@@ -47,7 +47,7 @@ def main():
         if k not in znane: print("  ! nieznany klub w dopelnienia.json:", k)
 
     # szczegoly.ts — wiersz „  "id": {…},”
-    p = os.path.join(D, "szczegoly.ts"); wiersze = open(p, encoding="utf-8").read().split("\n"); bez_ot = set()
+    p = os.path.join(D, "szczegoly.ts"); wiersze = open(p, encoding="utf-8").read().split("\n")
     for i, l in enumerate(wiersze):
         m = re.match(r'(\s*)("[^"]+"): (\{.*\})(,?)$', l)
         if not m: continue
@@ -61,7 +61,6 @@ def main():
         if kid in dop:
             for pole, x in d.items():
                 if isinstance(x, dict) and x.get("zr") and x["zr"] not in s.setdefault("zrodlaDod", []): s["zrodlaDod"].append(x["zr"])
-        bez_ot.add(kid)
         wiersze[i] = m.group(1) + m.group(2) + ": " + js(s) + m.group(4)
     if not sucho: open(p, "w", encoding="utf-8").write("\n".join(wiersze))
 

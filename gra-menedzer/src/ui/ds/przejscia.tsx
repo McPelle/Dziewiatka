@@ -80,7 +80,8 @@ export function KurtynaPrzejsc() {
           await koniec(b, 1500);
         } else {
           const a = p?.animate([{ transform: `translateX(${-k * 112}%) ${SKOS}` }, { transform: `translateX(0) ${SKOS}` }], { duration: CZAS_KURTYNY.zakryj, easing: KRZ_ZAKRYJ, fill: "forwards" });
-          zn?.animate([{ opacity: 0, transform: `translateX(${-k * 40}px) scale(0.72)` }, { opacity: 0, offset: 0.45, transform: `translateX(${-k * 24}px) scale(0.8)` }, { opacity: 1, transform: "translateX(0) scale(1)" }], { duration: CZAS_KURTYNY.zakryj + 120, easing: KRZ_ODKRYJ, fill: "forwards" });
+          // znak pojawia się dopiero, gdy panel zakrył środek ekranu (nigdy nie „wisi” nad starym ekranem)
+          zn?.animate([{ opacity: 0, transform: `translateX(${-k * 36}px) scale(0.78)` }, { opacity: 0, offset: 0.62, transform: `translateX(${-k * 22}px) scale(0.84)` }, { opacity: 1, transform: "translateX(0) scale(1)" }], { duration: CZAS_KURTYNY.zakryj + 140, easing: "ease-out", fill: "forwards" });
           await koniec(a, 2500);
           const t0 = performance.now();
           z.akcja(); // nowy ekran montuje się pod zasłoną
@@ -88,7 +89,7 @@ export function KurtynaPrzejsc() {
           const reszta = CZAS_KURTYNY.przytrzymaj - (performance.now() - t0);
           if (reszta > 0) await czekaj(reszta);
           const b = p?.animate([{ transform: `translateX(0) ${SKOS}` }, { transform: `translateX(${k * 112}%) ${SKOS}` }], { duration: CZAS_KURTYNY.odkryj, easing: KRZ_ZAKRYJ, fill: "forwards" });
-          zn?.animate([{ opacity: 1, transform: "translateX(0) scale(1)" }, { opacity: 0, transform: `translateX(${k * 70}px) scale(1.04)` }], { duration: CZAS_KURTYNY.odkryj * 0.6, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" });
+          zn?.animate([{ opacity: 1, transform: "translateX(0) scale(1)" }, { opacity: 0, transform: `translateX(${k * 70}px) scale(1.04)` }], { duration: CZAS_KURTYNY.odkryj * 0.4, easing: "cubic-bezier(0.5, 0, 0.75, 0)", fill: "forwards" });
           await koniec(b, 2500);
         }
       } catch { /* przejście to ozdoba — akcja niżej i tak się wykona */ }

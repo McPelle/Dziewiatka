@@ -11,6 +11,7 @@ import { edycjaMeczu, opaskaKapitana, opaskaZalobna, type EdycjaStroju, type Opa
 import { uriZasobu } from "./uriZasobu";
 import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "./odznakaRekawa";
 import { jasnyKolor, kontrastLogo, PLAKIETKA_ZAPAS } from "./kontrastLogo";
+import { nadrukiDruzyny, rejestrujNadruki, sliniakMeczu, type NadrukiDruzyny, type SliniakMeczu } from "../engine/kompletMeczowy";
 import { BETCLIC_CZERWONY, kolorEmblematu, uriNaszywkiLigi, uriZnakuBetclic, wariantyZnakuBetclic } from "./naszywkiWektorowe";
 
 /** Znak prawdziwego sponsora tytularnego rysowany wektorowo bez tła (śliniak 1./2./3. Ligi). */
@@ -102,6 +103,8 @@ export interface StrojMeczu {
   edycja: EdycjaStroju | null; edycjaProjektu?: EdycjaProjektu;
   kapitan: Opaska; zaloba: Opaska | null;
   /** opaski do projektu: zawodnik (kapitan = true → opaska kapitańska) */ opaski: (kapitan: boolean) => OpaskiProjektu | undefined;
+  /** numery i nazwiska wg szczebla (kompletMeczowy/nadruki) — zarejestrowane dla składu klubu (sceny 3D) */ nadruki: NadrukiDruzyny;
+  /** śliniak sponsora tytularnego w tym meczu (tylko liga/baraż Betclic 1.–3. Liga) */ sliniak: SliniakMeczu;
 }
 
 /** Wszystko do stroju klubu w meczu: naszywki (silnik + obrazy), reklamy (sponsorzy wg regulaminu), edycja okolicznościowa
@@ -112,7 +115,11 @@ export function strojMeczu(s: StanUI, mecz: MeczOpis, klubId: string, o: OpcjeSt
   const edycja = o.bezEdycji ? null : edycjaMeczu(s as never, r, klubId, { derby: o.derby, data: o.data, u_siebie: o.uSiebie, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined, wzor: o.kit?.wzor });
   const kapitan = opaskaKapitana(r, { data: o.data, barwy: o.kit ? [o.kit.baza, o.kit.dodatek] : undefined });
   const zaloba = opaskaZalobna(o.zaloba);
+  const k = s.kluby[klubId], lg = s.ligi.find((l) => l.kluby.includes(klubId));
+  const nadruki = nadrukiDruzyny(klubId, s.sezon, k?.poziom ?? r.poziom, lg?.nazwa ?? r.nazwaLigi);
+  rejestrujNadruki(k?.zawodnicy, nadruki); // ui/ubior3d: zawodnik bez nazwiska na plecach w ligach ZPN, które ich nie noszą
   return {
+    nadruki, sliniak: sliniakMeczu(naszywki),
     naszywki, projekt: naszywkiProjektu(naszywki), reklamy: reklamyStroju(s, mecz, klubId), edycja, edycjaProjektu: edycja?.projekt as EdycjaProjektu | undefined, kapitan, zaloba,
     opaski: (kap) => (kap || zaloba ? { kapitan: kap ? { kolor: kapitan.kolor, napis: kapitan.napis, obwodka: kapitan.obwodka } : undefined, zaloba: !!zaloba } : undefined),
   };

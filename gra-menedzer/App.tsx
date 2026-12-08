@@ -8,7 +8,6 @@ import { ActivityIndicator, Image, Platform, Pressable, SafeAreaView, Text, View
 import { zl } from "./src/engine/losuj";
 import { ileKolejek, mojaLiga } from "./src/engine/sezon";
 import type { StanGry } from "./src/engine/types";
-import { HerbGry } from "./src/ui/Grafika";
 import { Herb } from "./src/ui/Herb";
 import { MenuGlowne } from "./src/ui/MenuGlowne";
 import { TerazGra } from "./src/ui/Odtwarzacz";
@@ -16,6 +15,7 @@ import { startMuzyki } from "./src/ui/muzyka";
 import { SzybkiMecz } from "./src/ui/SzybkiMecz";
 import { Wyzwania } from "./src/ui/Wyzwania";
 import { koloryMotywu, M, motywKlubu, paletaKlubu, zastosujMotyw } from "./src/ui/motyw";
+import { BelkaEkranu } from "./src/ui/ds/naglowki";
 import { KurtynaPrzejsc, MOTYW_GRY, przejdz, PrzejscieZakladki, type MotywPrzejscia } from "./src/ui/ds/przejscia";
 import { klimat, zastosujKlimat } from "./src/ui/ds/klimat";
 import { wlaczPauzePortretow } from "./src/ui/ds/pauzaPrzewijania";
@@ -188,24 +188,9 @@ function AppGry() {
   );
 }
 
-// Pasek marki nad kreatorem nowej gry.
+// Pasek marki nad kreatorem nowej gry — wspólny renderer nagłówków (ds/naglowki).
 function HeroStart({ onWstecz }: { onWstecz?: () => void }) {
-  return (
-    <View style={{ backgroundColor: K.pas, borderBottomWidth: 2, borderBottomColor: K.akcent, paddingTop: Platform.OS === "android" ? 34 : 12, paddingBottom: 12, paddingHorizontal: 14, overflow: "hidden", ...cien, ...web({ backgroundImage: "linear-gradient(100deg, #17324d 0%, #0d1a2b 45%, #070c14 100%)", boxShadow: "0 6px 22px rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,206,71,0.35)" }) }}>
-      <View style={[st.wiersz, { alignItems: "center" }]}>
-        {onWstecz && (
-          <Pressable onPress={onWstecz} style={({ pressed }) => [{ paddingHorizontal: 8, paddingVertical: 6, marginRight: 6, opacity: pressed ? 0.7 : 1 }]}>
-            <Text style={{ color: "#fff", fontSize: 22, fontWeight: "900" }}>‹</Text>
-          </Pressable>
-        )}
-        <HerbGry rozmiar={44} />
-        <View style={{ flex: 1, marginLeft: 10 }}>
-          <Text style={{ color: "#fff", fontWeight: "900", fontSize: 20, letterSpacing: 0.5, fontFamily: CZCIONKA }}>DZIEWIĄTKA</Text>
-          <Text style={{ color: K.akcent, fontSize: 10.5, fontWeight: "800", letterSpacing: 3, textTransform: "uppercase", fontFamily: CZCIONKA }}>Nowa kariera</Text>
-        </View>
-      </View>
-    </View>
-  );
+  return <BelkaEkranu tytul="Nowa kariera" podtytul="Liga, województwo i klub — albo własny klub od zera" onWstecz={onWstecz} />;
 }
 
 // scena 3D paska nagłówka (szatnia, tablica tabeli, sala negocjacji…) — osobny kawałek JS, dochodzi po pokazaniu kariery
@@ -234,7 +219,7 @@ function NaglowekKlubu({ s, zakladka, onMenu, onNowa }: { s: StanGry; zakladka: 
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? mot.akcent : "rgba(255,255,255,0.85)", opacity: 0.75 }} />)}
       </View>
       <View style={st.wiersz}>
-      <Pressable onPress={onMenu} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", minHeight: 40, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
+      <Pressable onPress={onMenu} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", minHeight: 44, minWidth: 44, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
         <Text style={{ color: akc, fontSize: 16, fontWeight: "900", marginRight: 2 }}>‹</Text>
         <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>Menu</Text>
       </Pressable>
@@ -248,7 +233,7 @@ function NaglowekKlubu({ s, zakladka, onMenu, onNowa }: { s: StanGry; zakladka: 
         <Text numberOfLines={2} style={{ color: "#fff", fontWeight: "900", fontSize: klub.nazwa.length > 24 ? 13 : klub.nazwa.length > 16 ? 15 : 17, lineHeight: klub.nazwa.length > 24 ? 16 : klub.nazwa.length > 16 ? 18 : 21, letterSpacing: 0.2, textTransform: "uppercase", fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 8px rgba(0,0,0,0.7)" }) }}>{klub.nazwa}</Text>
         {pd ? <Text numberOfLines={1} style={{ color: akc, fontSize: 11, fontWeight: "800", fontStyle: "italic", marginTop: 1, fontFamily: CZCIONKA }}>„{pd}”</Text> : null}
       </View>
-      <Pressable onPress={onNowa} style={({ pressed }) => [{ marginLeft: 6, minHeight: 40, justifyContent: "center", backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, opacity: pressed ? 0.8 : 1 }]}>
+      <Pressable onPress={onNowa} style={({ pressed }) => [{ marginLeft: 6, minHeight: 44, minWidth: 44, justifyContent: "center", backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, opacity: pressed ? 0.8 : 1 }]}>
         <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>Nowa</Text>
       </Pressable>
       </View>

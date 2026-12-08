@@ -3,26 +3,16 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { mojaLiga } from "../engine/sezon";
 import type { StanGry, Wynik } from "../engine/types";
 import { Herb } from "./Herb";
-import { daneKs } from "../data/sedziowie";
-import { kartaObserwatora } from "../engine/generatorSedziow/smaczki";
 import { CZCIONKA, K, KOLOR_POZ, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
-import { PlakietkaPoz } from "./komponenty";
-import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
-import { dec, zl } from "./format";
-import { AnalizaPoMeczu } from "./realizm/AnalizaMeczu";
-import { analizaDlaWyniku } from "../engine/realizmMeczu/analiza";
 import { ostatniMecz, Relacja } from "./mecz/Relacja";
 import { KartaMeczu, type MeczKarty } from "./mecz/KartaMeczu";
 import { TerminarzLigi } from "./mecz/TerminarzLigi";
 
-const KOLOR_OCENY = (o: number) => (o >= 8.5 ? K.zielony : o >= 7 ? K.akcent : o >= 5.5 ? K.szary : K.czerwony);
-
 /** Relacja z ostatniego meczu + terminarz sezonu. */
 import { oknoFifa } from "../engine/realia5";
 import { dataKolejki, kalendarzSzczebla } from "../engine/kalendarz";
-import { opisGolaTla } from "../engine/generatorAkcji/tla";
 import { pogodaKolejki, type PogodaKolejki } from "../engine/pogoda/index";
 
 /** Kolor temperatury w terminarzu: mróz — niebieski, chłód — błękit, upał — pomarańcz. */

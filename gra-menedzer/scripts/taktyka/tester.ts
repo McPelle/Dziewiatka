@@ -139,7 +139,7 @@ if (!BEZ_SEZONOW) {
   ];
   for (const [n, sc, p] of przypadki) {
     const r = sezon(sc, p, "wszystko", ZIARNO + 11);
-    console.log(`\nB) ${n}: ${r.klub} (${r.liga}) — ${r.kolejki} kolejek z planem asystenta, ${r.zle} niezgodnych, ${r.wiad} raportów, ${r.pkt} pkt (${r.miejsce}. miejsce), ${r.sek.toFixed(0)} s`);
+    console.log(`\nB) ${n}: ${r.klub} (${r.liga}) — ${r.kolejki} kolejek z planem asystenta, ${r.zle} niezgodnych, ${r.pkt} pkt (${r.miejsce}. miejsce), ${r.sek.toFixed(0)} s`);
     console.log(`   formacje: ${Object.entries(r.forms).map(([f, c]) => `${f} ${c}`).join(", ")}`);
     ok(r.kolejki >= 8, `${n}: asystent zadziałał tylko w ${r.kolejki} kolejkach`);
     if (r.przyklad) console.log(`   ostatni raport:\n     ${r.przyklad.split("\n").slice(0, 9).join("\n     ")}`);

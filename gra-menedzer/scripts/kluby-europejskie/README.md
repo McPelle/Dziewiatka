@@ -54,10 +54,13 @@ python3 -I kity.py && python3 -I kity_klas.py              # grafiki strojów �
 python3 -I buduj.py            # → src/data/kluby-europejskie/{uzupelnienia,kadry,historia,szczegoly,otoczenie}.ts (+ osm_wej.json)
 python3 -I osm.py .dane/osm_wej.json 60 && python3 -I buduj.py   # otoczenie OSM stadionów, potem ponowne scalenie
 python3 -I osm_adresy.py && python3 -I buduj.py                  # adresy stadionów (OSM addr:*), położenie brakujących (Nominatim) → osm.py dla nowych
+python3 -I osm.py <wejście [{id,lat,lon}] z dopelnienia.json> 20 && python3 -I dopelnij.py   # poprawki ręczne ze źródłem (dopelnienia.json): miasto klubu po polsku, stadion, współrzędne + układ i otoczenie OSM
 npx tsx integracja.ts [--rywal "Real Madryt"] [--do 2026-09-30]  # kariera Lecha w LM: rywal w grze = prawdziwe dane (kadra, trener, stroje, herb, stadion)
 npx tsx herby.ts                # oryginalne herby 232 klubów (data/herbyObce) przez drogę UI (herbZNazwy)
 npx tsx przygotujZapis.ts --wyjscie zapis.json [--mecz N]       # zapis w dniu meczu pucharowego (zrzuty Playwright: zrzuty.mjs)
 npx tsx tester.ts [--klub "Real Madryt"] [--szczegoly]    # (z katalogu gra-menedzer: npx tsx scripts/kluby-europejskie/tester.ts)
+npx tsx tester.ts --herby [--herby-lista]   # tylko audyt herbów: prawdziwy vs generowany herb KAŻDEGO klubu obcego w grze (herbyGry.ts)
+bash arkusz_herbow.sh [katalog]             # zrzut dowodowy (iPhone/Pixel, dpr 2): prawdziwe komponenty HerbKlubuNazwa/HerbEuro/Herb, „przed” i „teraz”
 ```
 
 Dane pośrednie: `.dane/` (poza repo). Zmienna `KE_DANE` zmienia katalog, `GRA` — katalog gry.
@@ -114,3 +117,16 @@ Dane pośrednie: `.dane/` (poza repo). Zmienna `KE_DANE` zmienia katalog, `GRA` 
   dopisku, `{{efn}}` → usunięte. „→ Klub (loan)” = **wypożyczenie**: 6. pole wpisu = 1 (`WpisKarieryEuro`), nazwa bez „(wyp.)”;
   w podglądzie klubu (`ui/PodgladKlubuEuro.tsx`) dopisek „(wyp.)” dokłada UI.
 - Kontrola: w `historia.ts` 0 nazw z `{`/`}`, z dwukropkiem na początku, z „wyp.”, „loan”, `|`, `#`, `[[`.
+
+## Herby klubów obcych wszędzie (8.12)
+
+- Droga herbu: `ui/herbZNazwy.ts → herbDlaNazwy(s, nazwa, brak, kraj)` (HerbKlubuNazwa, HerbEuro) oraz `ui/Herb.tsx → kluczHerbu` (klub w świecie gry,
+  strój, portret 3D). Klub-gość pucharów (`uefaKlucz/krajUefa/goscUefa`) bez pola `herb` (stare zapisy, 201 klubów bez herbu w danych) →
+  `kluczHerbuKlubuObcego()` — oryginał po nazwie i kraju; wcześniej rysował się emblemat.
+- `ALIASY_OBCE` (w herbZNazwy.ts): skróty prasowe i inne zapisy TEGO SAMEGO klubu („RB Salzburg”, „FC Metz”, „Oxford United F.C.”);
+  sprawdzane ręcznie, kluby-następcy i kluby o tej samej nazwie z innych krajów (Fortaleza, Guarani, Lierse 1906, RFC Liège) — NIE.
+- `MIASTO_PL_KONIEC`: polska nazwa prasowa „klub + egzonim miasta” („Juventus Turyn”, „Lazio Rzym”) → sam klub, tylko dokładnie,
+  bez członów ogólnych („Sparta”, „Rapid”, „Dinamo”…).
+- Korekty błędnych dopasowań id UEFA: `KOREKTA_HERBU` w buduj.py (Inter = 50138, nie 50058 = AC Milan), korekty nazw w
+  `scripts/herby-obce/buduj.py` (CSKA 1948 Sofia; Araz, Kesla/Şamaxı, Sfântul Gheorghe, Kalev — ten sam id UEFA).
+- Tester (`herbyGry.ts`) zgłasza błąd, gdy ta sama nazwa prowadzi do różnych herbów w dwóch mapach albo dwa kluby pucharowe mają jeden herb.

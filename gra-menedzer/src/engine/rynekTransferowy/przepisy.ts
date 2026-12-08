@@ -13,8 +13,8 @@
 //  • Limity boiskowe: zawodnicy spoza UE (mecz.limitSpozaUE), młodzieżowiec (swiat.wymogMlodziezowca).
 import { dataGry } from "../extranet";
 import { oknoWDniu } from "../generatorRynku/okna";
-import { ligaZawodowa } from "../kalendarz";
-import { oknoOtwarte } from "../sezon";
+import { ligaZawodowa, oknoTransferowe } from "../kalendarz";
+import { ileKolejek, kalMojejLigi, oknoOtwarte } from "../sezon";
 import { ileSpozaUE, limitSpozaUE } from "../mecz";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../swiat";
 import type { Klub, StanGry, Zawodnik } from "../types";
@@ -38,18 +38,23 @@ export function kalendarzOkien(sezon: number, poziom: number): OknoKalendarza[] 
   return out;
 }
 
-export interface StanOkna { otwarte: boolean; nazwa: string | null; dniDoKonca: number | null; ostatniDzien: boolean; nastepne?: OknoKalendarza; biezace?: OknoKalendarza; zawodowe: boolean }
+export interface StanOkna { otwarte: boolean; nazwa: string | null; dniDoKonca: number | null; ostatniDzien: boolean; ostatniTydzien: boolean; nastepne?: OknoKalendarza; biezace?: OknoKalendarza; zawodowe: boolean }
 /** Stan okna dla klubu gracza: otwarte / ile dni do zamknięcia / następne okno (z datami). */
 export function stanOkna(s: StanGry, poziom = s.kluby[s.mojKlub]?.poziom ?? 1): StanOkna {
   const zawodowe = ligaZawodowa(poziom);
   const otwarte = oknoOtwarte(s);
-  let dzis: Date; try { dzis = dataGry(s); } catch { return { otwarte, nazwa: null, dniDoKonca: null, ostatniDzien: false, zawodowe }; }
+  let dzis: Date; try { dzis = dataGry(s); } catch { return { otwarte, nazwa: null, dniDoKonca: null, ostatniDzien: false, ostatniTydzien: false, zawodowe }; }
+  // okno w silniku zamyka się z kolejką (data meczu po terminie) — ostatni tydzień = następna kolejka już poza oknem
+  let ostatniTydzien = false;
+  if (otwarte && !s.koniecSezonu && !s.okres) { try { ostatniTydzien = !oknoTransferowe(s.sezon, ileKolejek(s), s.kolejka + 1, false, poziom, kalMojejLigi(s)).otwarte; } catch { /* */ } }
   const okna = [...kalendarzOkien(s.sezon - 1, poziom), ...kalendarzOkien(s.sezon, poziom), ...kalendarzOkien(s.sezon + 1, poziom)];
   const t = new Date(dzis.getFullYear(), dzis.getMonth(), dzis.getDate()).getTime();
-  const biezace = okna.find((o) => o.od.getTime() <= t && o.do.getTime() >= t);
-  const nastepne = okna.find((o) => o.od.getTime() > t);
-  const dni = biezace ? Math.round((biezace.do.getTime() - t) / 864e5) : null;
-  return { otwarte, nazwa: biezace?.nazwa ?? (otwarte ? "letnie" : null), dniDoKonca: dni, ostatniDzien: otwarte && dni === 0, nastepne, biezace, zawodowe };
+  let biezace = okna.find((o) => o.od.getTime() <= t && o.do.getTime() >= t);
+  let nastepne = okna.find((o) => o.od.getTime() > t);
+  if (otwarte && !biezace && nastepne && nastepne.od.getTime() - t < 45 * 864e5) { biezace = nastepne; nastepne = okna.find((o) => o.od.getTime() > biezace!.do.getTime()); } // przerwa letnia: okno „za pasem”
+  let dni = biezace ? Math.max(0, Math.round((biezace.do.getTime() - t) / 864e5)) : null;
+  if (ostatniTydzien) dni = Math.max(0, 4 - (s.dzien ?? 0));
+  return { otwarte, nazwa: biezace?.nazwa ?? (otwarte ? "letnie" : null), dniDoKonca: otwarte ? dni : null, ostatniDzien: otwarte && ostatniTydzien && dni === 0, ostatniTydzien, nastepne, biezace, zawodowe };
 }
 
 /** Limit wypożyczeń w danym sezonie wg FIFA RSTP art. 10 (okres przejściowy). */

@@ -17,6 +17,11 @@ import { zwolnijWidok } from "./sprzatanie";
 import { uruchomZwiedzanie, type ApiZwiedzania } from "./zwiedzanie";
 import { oznaczLampy } from "./zwiedzanie/pora";
 import { NakladkaZwiedzania, UjeciaZwiedzania } from "./zwiedzanie/PanelZwiedzania";
+import { stworzDucha, type DuchTrybuny } from "./duchTrybuny";
+
+/** Obrys trybuny ze sceny 3D (prostokąt osiowy) — do walidacji położenia nowej trybuny w projekcie. */
+export interface ObrysSceny { cx: number; cz: number; dl: number; gl: number; rot: number; nazwa: string }
+const NAZWA_OBRYSU: Record<string, string> = { S: "trybuna główna", N: "trybuna naprzeciw głównej", W: "trybuna za bramką", E: "trybuna za bramką" };
 
 /** Lekka grafika: włączona ręcznie, albo domyślnie na iPhonie/iPadzie (tam ciężkie shadery przygotowują się bardzo długo). */
 export const jestIOS = () => typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && (navigator as any).maxTouchPoints > 1));
@@ -24,8 +29,15 @@ export const lekkaGrafika = () => { if (typeof window === "undefined") return fa
 export const grafika3D = () => typeof window !== "undefined" && !!window.WebGLRenderingContext && window.localStorage?.getItem("dz_3d") !== "0";
 
 /** `s` — stan gry, gdy to klub gracza (budowy, sponsorzy); `swiat` — stan gry przy oglądaniu cudzego klubu (data, pogoda, pora roku). */
-export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: StanGry | null; swiat?: StanGry | null; klub: Klub; tlo?: boolean; wysokosc?: number; noc?: boolean }) {
+export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrzesunDucha, onObrysy }: { s: StanGry | null; swiat?: StanGry | null; klub: Klub; tlo?: boolean; wysokosc?: number; noc?: boolean;
+  /** projekt nowej trybuny: podświetlona bryła („duch”) — przesuwana palcem w scenie (onPrzesunDucha) */ duch?: DuchTrybuny | null; onPrzesunDucha?: (x: number, z: number) => void;
+  /** obrysy istniejących trybun ze sceny (walidacja kolizji w projekcie) */ onObrysy?: (o: ObrysSceny[]) => void }) {
   const host = useRef<any>(null);
+  const duchRef = useRef<DuchTrybuny | null | undefined>(duch); duchRef.current = duch;
+  const przesunRef = useRef(onPrzesunDucha); przesunRef.current = onPrzesunDucha;
+  const obrysyRef = useRef(onObrysy); obrysyRef.current = onObrysy;
+  const duch3d = useRef<ReturnType<typeof stworzDucha> | null>(null);
+  useEffect(() => { duch3d.current?.ustaw(duch ?? null); }, [duch?.cx, duch?.cz, duch?.rot, duch?.dl, duch?.gl, duch?.wys, duch?.ok, duch?.dach, !!duch]);
   const [awaria, ustawAwarie] = useState<false | string>(false); // 3D nie ruszyło → rysunek 2D zamiast czarnego tła
   const setAwaria = (a: false | string) => { if (a && typeof window !== "undefined") { (window as any).__dzAwaria3D = a; console.warn("Stadion3DWidok: " + a); } ustawAwarie(a); }; // powód widoczny w studiu grafiki (stadionWGrze.mjs)
   const [proba, setProba] = useState(0);
@@ -80,6 +92,8 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
     oznaczLampy(stad.grupa); // przed uproszczeniem materiałów — przełączanie pory dnia w zwiedzaniu
     if (lekka) { uproscMaterialy(stad.grupa); renderer.shadowMap.enabled = false; }
     scena.add(stad.grupa);
+    const du = stworzDucha(); scena.add(du.grupa); du.ustaw(duchRef.current ?? null); duch3d.current = du;
+    obrysyRef.current?.((stad.obrysy ?? []).map((o) => ({ cx: (o.min.x + o.max.x) / 2, cz: (o.min.z + o.max.z) / 2, dl: o.max.x - o.min.x, gl: o.max.z - o.min.z, rot: 0, nazwa: NAZWA_OBRYSU[o.klucz] ?? "narożnik trybun" })));
     const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.5, 1000);
     const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam));
     const bloom = lekka ? null : new UnrealBloomPass(new THREE.Vector2(W(), H()), jestNoc ? 0.8 : 0.15, 0.6, jestNoc ? 0.8 : 0.95);
@@ -91,6 +105,13 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
     const zw = tlo ? null : uruchomZwiedzanie({ cam, el: renderer.domElement, scena, stad, swiatla: swiatlaS, klub, s: stan, lekka, cienie: renderer.shadowMap.enabled, rozmiar,
       pora: jestNoc ? "noc" : jestWieczor ? "wieczor" : "dzien", mokro: war.deszcz || war.snieg, snieg: war.snieg, bloom });
     if (zw) { setApi(zw.api); (window as any).__dzZwiedzanie = zw.api; }
+    const ray = new THREE.Raycaster(), ziemia = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), pkt = new THREE.Vector3(); let ciagnie: { dx: number; dz: number; id: number } | null = null;
+    const naZiemi = (e: PointerEvent) => { const r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam); return ray.ray.intersectPlane(ziemia, pkt) ? pkt : null; };
+    const dDol = (e: PointerEvent) => { const d = duchRef.current; if (!d || !przesunRef.current) return; const q = naZiemi(e); if (!q || !du.trafienie(ray)) return;
+      e.stopPropagation(); e.preventDefault(); ciagnie = { dx: d.cx - q.x, dz: d.cz - q.z, id: e.pointerId }; };
+    const dRuch = (e: PointerEvent) => { if (!ciagnie || e.pointerId !== ciagnie.id) return; e.stopPropagation(); const q = naZiemi(e); if (q) przesunRef.current?.(q.x + ciagnie.dx, q.z + ciagnie.dz); };
+    const dGora = (e: PointerEvent) => { if (ciagnie && e.pointerId === ciagnie.id) { e.stopPropagation(); ciagnie = null; } };
+    el.addEventListener("pointerdown", dDol, true); window.addEventListener("pointermove", dRuch, true); window.addEventListener("pointerup", dGora, true); window.addEventListener("pointercancel", dGora, true);
     // oszczędzanie baterii: pauza, gdy karta w tle albo podgląd poza ekranem; limit klatek (iPhone 30/s), w spoczynku 12/s
     const fpsMax = lekka || jestIOS() ? 30 : 60;
     const io = typeof IntersectionObserver !== "undefined" && zw ? new IntersectionObserver((w) => { naEkranie = w.some((x) => x.isIntersecting); }) : null; io?.observe(el);
@@ -112,7 +133,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
         cam.position.set(Math.cos(kat + tiltX * 0.25) * r, 18 + wys * r * 0.55 + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
         cam.lookAt(0, 2, 0);
       }
-      stad.aktualizuj(t, tlo ? 0.15 : 0);
+      stad.aktualizuj(t, tlo ? 0.15 : 0); du.aktualizuj(t);
       try { if (zEfektami) composer.render(dt); else renderer.render(scena, cam); klatki++; info.current.klatki = klatki; info.current.w = renderer.domElement.width; info.current.h = renderer.domElement.height; if (klatki === 3) etap.current = "OK"; }
       catch (e) { info.current.blad = String((e as Error)?.message ?? e).slice(0, 50); if (zEfektami) zEfektami = false; else { cancelAnimationFrame(raf); setAwaria("rysowanie: " + String((e as Error)?.message ?? e).slice(0, 60)); } } // bez poświaty, a gdy i to nie działa — 2D
     };
@@ -130,6 +151,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
       anulowano = true; clearInterval(straznik); renderer.domElement.removeEventListener("webglcontextlost", strata);
       cancelAnimationFrame(raf); window.removeEventListener("resize", resize); window.removeEventListener("deviceorientation", orient);
       io?.disconnect(); ro?.disconnect();
+      el.removeEventListener("pointerdown", dDol, true); window.removeEventListener("pointermove", dRuch, true); window.removeEventListener("pointerup", dGora, true); window.removeEventListener("pointercancel", dGora, true); du.zwolnij(); duch3d.current = null;
       if (zw) { zw.zwolnij(); setApi(null); if ((window as any).__dzZwiedzanie === zw.api) (window as any).__dzZwiedzanie = undefined; }
       zwolnijWidok(renderer, scena, composer);
     };

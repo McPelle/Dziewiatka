@@ -191,7 +191,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
   // #65 Premie za zwycięstwa w klasach A–C (zamiast pensji): zarząd wypłaca „za wygraną".
   if (wynik && klasaAC(s) && moje > ich) { const kw = 14 * (typMojejLigi(s) === "A" ? 60 : 40); k.kasa -= kw; for (const id of s.taktyka.sklad) { const x = s.zawodnicy[id]; if (x) x.morale = Math.min(100, x.morale + 1); } if (r % 5 === 0) out.push(`💵 Premia za zwycięstwo dla zespołu: ${zl(kw)} (w klasach A–C zawodnicy grają za premie meczowe).`); }
   // #68 Konflikt z prezesem: ultimatum po serii porażek.
-  if ((k.seria ?? 0) <= -5 && s.zarzad < 40 && gw._ultimatum == null && szansa(0.6)) { gw._ultimatum = r; s.zarzad = Math.max(0, s.zarzad - 3); out.push(`📞 Prezes stawia ultimatum: „Dwa najbliższe mecze muszą przynieść punkty, inaczej rozmawiamy o przyszłości trenera."`); }
+  if ((k.seria ?? 0) <= -5 && s.zarzad < 40 && gw._ultimatum == null && szansa(0.6)) { gw._ultimatum = r; s.zarzad = Math.max(0, s.zarzad - 3); out.push(`📞 Prezes stawia ultimatum: „Dwa najbliższe mecze muszą przynieść punkty, inaczej rozmawiamy o przyszłości trenera.”`); }
   // #73 Zebranie z rodzicami juniorów (jesień): zaangażowanie albo rezygnacje.
   if (r === 4 && (k.juniorzy ?? []).length) {
     const zly = (k.juniorzy ?? []).length > 22 && szansa(0.4);

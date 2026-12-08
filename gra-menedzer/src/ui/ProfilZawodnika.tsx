@@ -1,13 +1,11 @@
 import { NagrodyZawodnika } from "./Trofea";
 import { odm } from "../engine/losuj";
 import { narzOsoby, imieINazwisko } from "../engine/odmiana";
-import { NegocjacjeModal } from "./Transfery";
-import { przelaczObserwowanego, wykupZWypozyczenia, zlozPrzedluzenie } from "../engine/transfery";
+import { AkcjeTransferowe } from "./rynekTransferowy/AkcjeTransferowe";
 import { useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { liczba, dec, zl, sezonTxt } from "./format";
 import { potwierdz } from "./okna";
-import { latDoKonca, oknoOtwarte, przedluzKontrakt, wykupKlauzula, wypozyczNaZewnatrz, zakonczWypozyczenieTeraz, zwolnijZawodnika } from "../engine/sezon";
 import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU } from "../engine/swiat";
 import { oknoZmianyNumerow, siatkaNumerow, szczebelNumeracji, zasadyNumeracji, zmienNumerGracza } from "../engine/poprawkiGracza/numery";
 import type { Cecha, StanGry, Zawodnik } from "../engine/types";
@@ -365,30 +363,9 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 );
               })()}
 
-              {!mojKlubowicz && !s.zwolniony && (z.klubId ? !s.kluby[z.klubId]?.pozaLiga : true) && (
-                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.zielony }]} onPress={() => setOferta(true)}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>💼 Złóż ofertę {z.klubId ? `(${s.kluby[z.klubId]?.nazwa})` : "(wolny zawodnik)"}</Text>
-                </Pressable>
-              )}
-              <NegocjacjeModal s={s} z={oferta ? z : null} onClose={() => setOferta(false)} odswiez={odswiez} />
-
-              {mojKlubowicz && z.wykup && (
-                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: M.akcent }]}
-                  onPress={() => { const b = wykupZWypozyczenia(s, z.id); odswiez(); komunikat(b ?? `Wykupiony: ${imieINazwisko(z)} zostaje na stałe.`); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🔁 {z.wykup.obowiazek ? "Wykup teraz (obowiązek po sezonie)" : "Skorzystaj z opcji wykupu"} — {zl(z.wykup.kwota)}</Text>
-                </Pressable>
-              )}
-              {!mojKlubowicz && (
-                <Pressable style={{ marginTop: 8, alignItems: "center" }} onPress={() => { przelaczObserwowanego(s, z.id); odswiez(); }}>
-                  <Text style={[st.maly, { color: M.akcent }]}>{(s.obserwowani ?? []).includes(z.id) ? "⭐ Obserwowany — dotknij, by usunąć" : "☆ Dodaj do obserwowanych"}</Text>
-                </Pressable>
-              )}
-              {!mojKlubowicz && z.klauzula && z.klubId && oknoOtwarte(s) && (
-                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: M.akcent }]}
-                  onPress={() => { const b = wykupKlauzula(s, z.id); odswiez(); if (b) komunikat(b); else { komunikat(`Klauzula aktywowana — ${imieINazwisko(z)} dołącza do klubu.`); onClose(); } }}>
-                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>💸 Zapłać klauzulę wykupu ({zl(z.klauzula)})</Text>
-                </Pressable>
-              )}
+              {/* rynekTransferowy: wszystkie decyzje transferowe (sprzedaż, wypożyczenie z warunkami, listy, wymiana, przedłużenie,
+                  rozwiązanie; cudzy: oferta, wypożyczenie, wymiana, obserwacja, odstępne, odkup) w jednej karcie */}
+              <AkcjeTransferowe s={s} z={z} odswiez={odswiez} onClose={onClose} />
 
               <View style={{ marginTop: 14 }}>
                 <SiatkaKafli kolumny={3} kafle={[
@@ -547,38 +524,6 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   </View>
                 );
               })()}
-              {mojKlubowicz && !z.macierzysty && (
-                <View style={[st.wiersz, { marginTop: 10, gap: 10 }]}>
-                  <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: M.akcent }]}
-                    onPress={() => { const b = zlozPrzedluzenie(s, z.id); odswiez(); komunikat(b ?? `📞 Rozpoczęto rozmowy o nowym kontrakcie z ${narzOsoby(z)}${z.agent ? ` (agent: ${z.agent})` : ""}. Oczekiwania jutro — Transfery → Negocjacje.`); }}>
-                    <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Przedłuż kontrakt</Text>
-                  </Pressable>
-                  <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.czerwony }]}
-                    onPress={() => {
-                      const odprawa = z.kontraktTyp === "amator" ? 0 : z.pensja * (4 + latDoKonca(s, z) * 6);
-                      potwierdz(`Rozwiązać umowę z ${narzOsoby(z)}?\n\n${odprawa ? `Odprawa: ${zl(odprawa)} (pozostała część kontraktu).` : "Bez odprawy (umowa amatorska)."} Zawodnik zostanie wolnym zawodnikiem — tej decyzji nie da się cofnąć.`,
-                        () => { const b = zwolnijZawodnika(s, z.id); odswiez(); if (b) komunikat(b); else onClose(); }, "Rozwiąż");
-                    }}>
-                    <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Rozwiąż umowę</Text>
-                  </Pressable>
-                </View>
-              )}
-              {/* Wypożyczenie swojego zawodnika do mniejszego klubu */}
-              {mojKlubowicz && !z.macierzysty && (
-                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.niebieski }]}
-                  onPress={() => { const b = wypozyczNaZewnatrz(s, z.id); odswiez(); if (b) komunikat(b); else onClose(); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>🔁 Wypożycz do innego klubu</Text>
-                </Pressable>
-              )}
-              {/* Zakończ wypożyczenie natychmiast (gracz u Ciebie z innego klubu, albo Twój oddany) */}
-              {z.macierzysty && (z.klubId === s.mojKlub || z.macierzysty === s.mojKlub) && (
-                <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: M.akcent }]}
-                  onPress={() => { const b = zakonczWypozyczenieTeraz(s, z.id); odswiez(); if (b) komunikat(b); else onClose(); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>
-                    {z.macierzysty === s.mojKlub ? "↩ Odwołaj z wypożyczenia" : "↩ Zakończ wypożyczenie (oddaj wcześniej)"}
-                  </Text>
-                </Pressable>
-              )}
 
               <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 14 }]} onPress={onClose}>
                 <Text style={st.przyciskTekst}>Zamknij</Text>

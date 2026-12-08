@@ -15,7 +15,7 @@ import path from "node:path";
 import { ARGUMENTY_GL, PROFILE, katalogRoboczy, licznikRysowania, odczytRysowania, playwright, serwer, statyKlatek, szybkiMecz } from "./urzadzenia.mjs";
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-const WY = path.resolve(arg("--wyjscie", katalogRoboczy("studio_meczu/plynnosc")));
+const WY = path.resolve(arg("--wyjscie", katalogRoboczy("studio_meczu/plynnosc"))); fs.mkdirSync(WY, { recursive: true });
 const STRONA = path.resolve(arg("--strona", katalogRoboczy("studio_grafiki/szybki")));
 const PROF = arg("--profile", "iphone,android,desktop").split(",");
 const SEK = +arg("--sekundy", 20);

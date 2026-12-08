@@ -142,7 +142,7 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
   <div id="naprawOpis" style="display:none;margin:8px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center">Pobiera grę od nowa. Twoje zapisy kariery zostają.</div>
 </div>
 <div id="root"></div>
-<div id="nowa-wersja"><button id="nw-ok">Uruchom ponownie</button>⚽ Nowa wersja gry jest gotowa. Zapisz grę i uruchom ponownie — albo włączy się sama przy następnym otwarciu.</div>
+<div id="nowa-wersja"><button id="nw-ok">Uruchom ponownie</button>⚽ Nowa wersja gry jest gotowa. Kariera zapisze się sama i wróci na ten sam ekran — albo nowa wersja włączy się przy następnym otwarciu.</div>
 <script>
   (function () {
     var start = document.getElementById("start");
@@ -166,13 +166,19 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
     var obs = new MutationObserver(function () { if (document.getElementById("root").children.length) { start.remove(); obs.disconnect(); } });
     obs.observe(document.getElementById("root"), { childList: true });
     if (!("serviceWorker" in navigator)) return;
+    var chcePrzeladowania = false, bylKontroler = !!navigator.serviceWorker.controller;
     // herby i portrety do pracy bez internetu: service worker dociąga je w tle, gdy gra już działa (i przy każdym powrocie do gry)
     function dociagnij() { navigator.serviceWorker.ready.then(function (r) { if (r.active && !(navigator.connection && navigator.connection.saveData)) r.active.postMessage("DOCIAGNIJ"); }).catch(function () {}); }
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").then(function (reg) {
         function pokaz(w) {
           var b = document.getElementById("nowa-wersja"); b.style.display = "block";
-          document.getElementById("nw-ok").onclick = function () { w.postMessage("AKTUALIZUJ"); };
+          // najpierw zapis kariery (App: window.__dzPrzedPrzeladowaniem, src/ui/stabilnosc/wznowienie.ts), potem aktywacja nowej wersji
+          document.getElementById("nw-ok").onclick = function () {
+            chcePrzeladowania = true; this.disabled = true; this.textContent = "Zapisywanie…";
+            var z = window.__dzPrzedPrzeladowaniem; var p = z ? Promise.resolve().then(z).catch(function () {}) : Promise.resolve();
+            p.then(function () { if (reg.waiting) reg.waiting.postMessage("AKTUALIZUJ"); else w.postMessage("AKTUALIZUJ"); setTimeout(function () { if (!przeladowano) { przeladowano = true; location.reload(); } }, 6000); });
+          };
         }
         if (reg.waiting && navigator.serviceWorker.controller) pokaz(reg.waiting);
         reg.addEventListener("updatefound", function () {
@@ -184,10 +190,23 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
         window.addEventListener("online", function () { reg.update().catch(function () {}); dociagnij(); });
         setTimeout(dociagnij, 15000);
       }).catch(function () {});
-      // przeładowanie tylko przy zmianie wersji (był już stary service worker); pierwsza instalacja przejmuje stronę bez przeładowania —
-      // inaczej gra restartowałaby się w trakcie pierwszej rozgrywki, gdy w tle skończy się pobieranie części offline
-      var przeladowano = false, bylKontroler = !!navigator.serviceWorker.controller;
-      navigator.serviceWorker.addEventListener("controllerchange", function () { if (!bylKontroler) { bylKontroler = true; return; } if (przeladowano) return; przeladowano = true; location.reload(); });
+      // pierwsza instalacja przejmuje stronę bez przeładowania (inaczej gra restartowałaby się w trakcie pierwszej rozgrywki).
+      // Przeładowanie TYLKO na życzenie gracza (przycisk „Uruchom ponownie”). Zmiana kontrolera z innego powodu (aktualizacja
+      // wywołana w drugiej karcie / w Safari obok PWA) nie restartuje gry w trakcie kariery — stara wersja gra dalej,
+      // a nowa włączy się przy następnym otwarciu (pasek informuje).
+      var przeladowano = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (przeladowano) return;
+        if (chcePrzeladowania) { przeladowano = true; location.reload(); return; }
+        if (bylKontroler) {
+          document.getElementById("nowa-wersja").style.display = "block";
+          document.getElementById("nw-ok").onclick = function () {
+            this.disabled = true; this.textContent = "Zapisywanie…"; var z = window.__dzPrzedPrzeladowaniem;
+            (z ? Promise.resolve().then(z).catch(function () {}) : Promise.resolve()).then(function () { przeladowano = true; location.reload(); });
+          };
+        }
+        bylKontroler = true;
+      });
     });
   })();
 </script>

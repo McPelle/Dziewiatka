@@ -66,4 +66,9 @@ python3 -I scripts/stadiony-dane/scal.py $K/braki.json $K/m90/propozycje.json $K
 - 90minut.pl: karty „Skarb – O klubie” — rok, pojemność, nazwa stadionu, adres; potwierdzenie miejscowością klubu
   (rdzeń `minut90_audyt.py`), odstęp 2 s, pamięć podręczna, uczciwy User-Agent, bez obchodzenia blokad.
 - Wikidane: P571 (rok), P115 → P1083 (pojemność); tylko jednoznaczna nazwa i zgodna miejscowość.
+- regiowyniki.pl (wszystkie 16 województw — `audyt-wojewodztw/uzupelnij.py --etap regio`): stadion/adres z protokołu
+  ostatniego meczu domowego, pojemność z karty obiektu → `regio_filtr.py <macierz.json> <uzup/propozycje.json> <uzup/cache> <wyj.json> [--pokaz]`
+  przepuszcza tylko OBIEKT WŁASNY klubu (ta sama miejscowość albo nazwa obiektu = nazwa klubu z miejscowością; bez nazw
+  ogólnych, bez obiektów innych klubów, w miastach z kilkoma klubami nazwa musi zawierać słowo nazwy klubu; pojemność
+  w granicach szczebla) → wynik do `scal.py` jak propozycje 90minut/Wikidanych.
 - `scal.py` dopisuje tylko to, czego nadal brakuje (nie nadpisuje, nie rusza wartości generowanych gdzie indziej).

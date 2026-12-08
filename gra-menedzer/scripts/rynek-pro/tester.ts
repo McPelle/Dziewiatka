@@ -112,7 +112,7 @@ function symuluj(poziom: number): Wynik {
       if (rw.length && kadra().length < 25) { const z = rw[opDnia % rw.length]; op("wypIn", zaproponujWypozyczenieDoSiebie(s, z.id, { proc: 50 + (opDnia % 3) * 15, oplata: 0, ...(opDnia % 2 ? { wykup: Math.round(z.umiej * 3000), obowiazek: false } : {}) })); }
       // wymiana: mój rezerwowy za zawodnika z ligi na tej samej pozycji
       const mz = kad[3]; const inni = s.ligi[m().poziom - 1].kluby.filter((id) => id !== s.mojKlub).flatMap((id) => s.kluby[id].zawodnicy).map((id) => s.zawodnicy[id]).filter((z) => z && mz && z.poz === mz.poz && !z.macierzysty && Math.abs(z.umiej - mz.umiej) < 6 && z.kontraktTyp === mz.kontraktTyp);
-      if (mz && inni.length) { const t = inni[opDnia % inni.length]; const bw = bilansWymiany(s, mz.id, t.id); op("wymiana", zaproponujWymiane(s, mz.id, t.id, bw.brakuje)); }
+      if (mz && inni.length && opDnia % 3 === 1) { const t = inni[opDnia % inni.length]; const bw = bilansWymiany(s, mz.id, t.id); op("wymiana", zaproponujWymiane(s, mz.id, t.id, bw.brakuje)); }
       if (ostRozw !== s.sezon) { const naj = kad[0]; const wr = warunkiRozwiazania(s, naj.id); if (wr.zgoda && kad.length > 17) { const k0 = m().kasa; const b = rozwiazZaPorozumieniem(s, naj.id); op("rozwiazanie", b); if (!b) { ostRozw = s.sezon; if (k0 - m().kasa !== wr.porozumienie) w.bledy.push(`saldo rozwiązania ${k0 - m().kasa} ≠ ${wr.porozumienie}`); } } }
     }
     if (d % 7 === 0 || (!otw && bylOtw)) {
@@ -133,10 +133,10 @@ function symuluj(poziom: number): Wynik {
 
 let bledow = 0;
 for (const p of POZIOMY) {
-  const t0 = Date.now();
+  const t0 = performance.now();
   const w = symuluj(p);
   bledow += w.bledy.length;
-  log(`\n══ poziom ${w.poziom} — ${w.liga} — ${w.klub} (${SEZONY} sez., ${Math.round((Date.now() - t0) / 1000)} s) ══`);
+  log(`\n══ poziom ${w.poziom} — ${w.liga} — ${w.klub} (${SEZONY} sez., ${Math.round((performance.now() - t0) / 1000)} s) ══`);
   log(`transferów w rejestrze (cały świat): ${w.transferyAI}; max wypożyczonych gracza w limicie: ${w.limityMax}`);
   for (const o of w.okna) log(`  okno: ${o}`);
   log("  operacje gracza (prób / udanych):");

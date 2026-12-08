@@ -205,9 +205,9 @@ export function dlugoscRzedu(ks: KsztaltStadionu, st: Strona, d: number): number
   return (st === "S" || st === "N" ? (bieznia ? 2 * BIEZ_A : DL + 4) : SZ + 4) * d;
 }
 export interface PlanBoku { st: Strona; d: number; miejsca: number; rzedy: number; n1: number; n2: number; n3: number } // n2 — wszystkie rzędy nad dolnym poziomem (w tym n3)
-/** Rzędy na poziomy: 1 poziom do 40 rzędów, 2 poziomy 26 + 24, 3 poziomy (wielkie stadiony) 32 + 28 + 34. */
+/** Rzędy na poziomy: 1 poziom do 40 rzędów, 2 poziomy 26 + 24, 3 poziomy (wielkie stadiony) 32 + 28 + 42. */
 function poziomy(p: number, rzedy: number): { n1: number; n2: number; n3: number } {
-  if (p === 3 && rzedy >= 40) { const n1 = Math.min(32, Math.round(rzedy * 0.36)), n2 = Math.min(28, Math.round(rzedy * 0.3)), n3 = Math.min(34, Math.max(8, rzedy - n1 - n2)); return { n1, n2: n2 + n3, n3 }; }
+  if (p === 3 && rzedy >= 40) { const n1 = Math.min(32, Math.round(rzedy * 0.36)), n2 = Math.min(28, Math.round(rzedy * 0.3)), n3 = Math.min(42, Math.max(8, rzedy - n1 - n2)); return { n1, n2: n2 + n3, n3 }; } // 3. pierścień do 42 rzędów (Camp Nou ~99 tys.)
   if (p >= 2 && rzedy >= 14) { const n1 = Math.min(26, Math.round(rzedy * 0.55)); return { n1, n2: Math.min(24, Math.max(6, rzedy - n1)), n3: 0 }; }
   if (p >= 2) return { n1: Math.min(26, Math.max(8, Math.round(rzedy * 0.6))), n2: 6, n3: 0 };
   return { n1: Math.min(40, rzedy), n2: 0, n3: 0 };
@@ -255,7 +255,7 @@ export function planTrybun(ks: KsztaltStadionu, poj: number): PlanBoku[] {
 export function dopasujDoPojemnosci(ks: KsztaltStadionu, poj: number): KsztaltStadionu {
   if (poj < 150) return ks;
   const lim = ks.reczny ? 40 : limitRzedow(poj); // ręczne kształty prawdziwych stadionów: tylko gdy pojemność się nie mieści
-  const limBoku = (t: TrybunaKsztalt) => ((t.p ?? 1) === 3 ? 32 + 28 + 34 : (t.p ?? 1) === 2 ? 26 + 24 : lim);
+  const limBoku = (t: TrybunaKsztalt) => ((t.p ?? 1) === 3 ? 32 + 28 + 42 : (t.p ?? 1) === 2 ? 26 + 24 : lim);
   const przekracza = (k: KsztaltStadionu) => planTrybun(k, poj).some((b) => b.rzedy > limBoku(k.trybuny[b.st]!) + 0.5);
   if (!przekracza(ks)) return ks;
   const tryb: Partial<Record<Strona, TrybunaKsztalt>> = {};

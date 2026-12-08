@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+// Zrzuty ekranu taktyki i asystenta (iPhone 390×844, DPR 2, dotyk; opcjonalnie Pixel 7) na szybkim buildzie studia grafiki.
+//   bash scripts/studio-grafiki/szybki.sh <katalog_buildu>
+//   node scripts/taktyka/zrzuty.mjs <katalog_buildu> <wyjście> [--klub "Górnik Zabrze"] [--liga "PKO BP Ekstraklasa"] [--woj Śląskie] [--android]
+// Przejście: menu → nowa kariera → klub → Skład → zakładka Taktyka (asystent: zakres AUTO, zakładki planu) → przewijanie.
+// Raport: <wyjście>/wynik.json (błędy strony, ucięte teksty, małe cele dotyku na ekranie taktyki).
+import { createRequire } from "node:module";
+import { spawn } from "node:child_process";
+import fs from "node:fs"; import path from "node:path";
+const require = createRequire(import.meta.url);
+let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
+const [KAT, WY] = process.argv.slice(2);
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
+const KLUB = arg("--klub", "Górnik Zabrze"), LIGA = arg("--liga", "PKO BP Ekstraklasa"), WOJ = arg("--woj", "Śląskie");
+if (!KAT || !WY) { console.error("użycie: zrzuty.mjs <katalog_buildu> <wyjście>"); process.exit(2); }
+fs.mkdirSync(WY, { recursive: true });
+const port = 9300 + Math.floor(Math.random() * 200);
+const serwer = spawn("python3", ["-m", "http.server", String(port)], { cwd: KAT, stdio: "ignore" }); await new Promise((r) => setTimeout(r, 1200));
+const PROFILE = { iphone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" } };
+if (process.argv.includes("--android")) PROFILE.android = { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" };
+const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const wynik = {};
+for (const [prof, o] of Object.entries(PROFILE)) {
+  const ctx = await b.newContext({ ...o, timezoneId: "Europe/Warsaw", locale: "pl-PL", serviceWorkers: "block" });
+  const p = await ctx.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("dialog", (d) => d.accept().catch(() => {}));
+  const klik = async (t, ex = false) => { try { const l = ex ? p.getByText(t, { exact: true }) : p.getByText(t); await l.last().click({ timeout: 8000 }); await p.waitForTimeout(900); return true; } catch { return false; } };
+  let nr = 0; const zrzut = async (n) => { const f = path.join(WY, `${prof}_${String(++nr).padStart(2, "0")}_${n}.png`); await p.screenshot({ path: f }); return f; };
+  const przewin = (y) => p.evaluate((y) => { const s = [...document.querySelectorAll("div")].filter((e) => { const c = getComputedStyle(e); return (c.overflowY === "auto" || c.overflowY === "scroll") && e.scrollHeight > e.clientHeight + 40 && e.clientHeight > 300; }).sort((a, b) => b.clientHeight - a.clientHeight)[0]; if (!s) return -1; s.scrollTop = y; return s.scrollHeight; }, y);
+  await p.goto(`http://localhost:${port}/`, { timeout: 120000 });
+  for (let i = 0; i < 40; i++) { if (/Nowa kariera/.test((await p.textContent("body").catch(() => "")) || "")) break; await p.waitForTimeout(2000); }
+  await klik("Nowa kariera"); if (!/Ekstraklasa|Liga/.test(LIGA)) await klik(WOJ, true);
+  await klik(LIGA); await klik(KLUB); await klik("Wybierz ›"); await p.waitForTimeout(6000); await klik("Pomiń samouczek");
+  await klik("Skład", true); await p.waitForTimeout(1500);
+  await zrzut("sklad");
+  await klik("Taktyka", true); await p.waitForTimeout(1500);
+  const h = await przewin(0); await zrzut("taktyka_gora");
+  // asystent: zakres „wszystko” i zakładki planu (jeśli jest nowy panel)
+  if (await klik("Wszystko", true)) { await p.waitForTimeout(1200); await zrzut("asystent_wszystko"); }
+  for (const z of ["Skład XI", "Stałe fragmenty", "Rywal", "Przepisy", "Uzasadnienie"]) if (await klik(z, true)) { await p.waitForTimeout(900); await zrzut(`asystent_${z.toLowerCase().replace(/\s+/g, "_")}`); }
+  for (let y = 700, i = 0; i < 6 && y < (h > 0 ? h : 0); y += 700, i++) { await przewin(y); await p.waitForTimeout(500); await zrzut(`taktyka_przewin${i + 1}`); }
+  const analiza = await p.evaluate(() => {
+    const uciete = [], male = [];
+    for (const e of document.querySelectorAll("body *")) {
+      const r = e.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) continue; const cs = getComputedStyle(e);
+      const tekst = [...e.childNodes].some((n) => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.textContent));
+      if (tekst && (cs.overflow === "hidden" || cs.overflowX === "hidden") && e.scrollWidth > e.clientWidth + 1 && cs.textOverflow !== "ellipsis" && !/\d/.test(cs.webkitLineClamp || "")) uciete.push(e.textContent.trim().slice(0, 40));
+      if (e.getAttribute("role") === "button" || e.tabIndex === 0) { if ((r.width < 44 || r.height < 36) && !(r.width >= 100)) male.push(`${(e.textContent || "").trim().slice(0, 24)} ${Math.round(r.width)}×${Math.round(r.height)}`); }
+    }
+    return { uciete: uciete.slice(0, 20), male: male.slice(0, 20) };
+  });
+  wynik[prof] = { bledy, ...analiza, zrzuty: nr };
+  console.log(prof, JSON.stringify(wynik[prof]));
+  await ctx.close();
+}
+await b.close(); serwer.kill();
+fs.writeFileSync(path.join(WY, "wynik.json"), JSON.stringify(wynik, null, 2));
+console.log("zrzuty:", WY);

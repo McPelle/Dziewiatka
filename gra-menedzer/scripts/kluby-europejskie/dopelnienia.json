@@ -1,0 +1,757 @@
+{
+ "_opis": "Poprawki/braki danych klubów europejskich potwierdzone ręcznie (dopelnij.py). miasto = miasto klubu po polsku (zamiast dzielnicy/gminy/regionu z Wikidanych P131), sprawdzone odwrotnym geokodowaniem OSM położenia stadionu; stadion/współrzędne — obiekty OSM (© autorzy OpenStreetMap, ODbL); nazwy stadionów bez dopisków miejscowości z infoboksu.",
+ "FRA-paris-saint-germain": {
+  "miasto": {
+   "v": "Paryż",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "GER-bayern-munchen": {
+  "miasto": {
+   "v": "Monachium",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ENG-liverpool": {
+  "miasto": {
+   "v": "Liverpool",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ENG-manchester-city": {
+  "miasto": {
+   "v": "Manchester",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ENG-arsenal": {
+  "miasto": {
+   "v": "Londyn",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ESP-fc-barcelona": {
+  "miasto": {
+   "v": "Barcelona",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "POR-sporting-cp-lisbon": {
+  "miasto": {
+   "v": "Lizbona",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "POR-fc-porto": {
+  "miasto": {
+   "v": "Porto",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ENG-manchester-united": {
+  "miasto": {
+   "v": "Manchester",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "FRA-lille-osc": {
+  "miasto": {
+   "v": "Lille",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ESP-villarreal": {
+  "miasto": {
+   "v": "Villarreal",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "TUR-fenerbahce": {
+  "miasto": {
+   "v": "Stambuł",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "TUR-galatasaray": {
+  "miasto": {
+   "v": "Stambuł",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "CZE-slavia-praha": {
+  "miasto": {
+   "v": "Praga",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "GER-vfb-stuttgart": {
+  "miasto": {
+   "v": "Stuttgart",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "GRE-aek-athens": {
+  "miasto": {
+   "v": "Ateny",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "AZE-sabah-fk": {
+  "miasto": {
+   "v": "Baku",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SCO-celtic": {
+  "miasto": {
+   "v": "Glasgow",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "FRA-olympique-lyon": {
+  "miasto": {
+   "v": "Lyon",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "BEL-union-saint-gilloise": {
+  "miasto": {
+   "v": "Bruksela",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "CZE-sparta-praha": {
+  "miasto": {
+   "v": "Praga",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "DEN-agf-aarhus": {
+  "miasto": {
+   "v": "Aarhus",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SUI-fc-thun": {
+  "miasto": {
+   "v": "Thun",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "CYP-omonia-nicosia": {
+  "miasto": {
+   "v": "Nikozja",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SWE-mjallby-aif": {
+  "miasto": {
+   "v": "Mjällby",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "CRO-dinamo-zagreb": {
+  "miasto": {
+   "v": "Zagrzeb",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SVN-nk-celje": {
+  "miasto": {
+   "v": "Celje",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "AUT-sturm-graz": {
+  "miasto": {
+   "v": "Graz",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "BUL-levski-sofia": {
+  "miasto": {
+   "v": "Sofia",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "IRL-shamrock-rovers": {
+  "miasto": {
+   "v": "Dublin",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ISL-vikingur-reykjavik": {
+  "miasto": {
+   "v": "Reykjavík",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ARM-ararat-armenia": {
+  "miasto": {
+   "v": "Erywań",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "KOS-fc-drita": {
+  "miasto": {
+   "v": "Gnjilane",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "FRO-ki-klaksvik": {
+  "miasto": {
+   "v": "Klaksvík",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "MLT-floriana": {
+  "miasto": {
+   "v": "Floriana",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ALB-egnatia-rrogozhine": {
+  "miasto": {
+   "v": "Rrogozhinë",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "LUX-atert-bissen": {
+  "miasto": {
+   "v": "Bissen",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stadion": {
+   "v": "Terrain ZAC Klengbousbierg",
+   "zr": "https://www.openstreetmap.org/way/607976048"
+  },
+  "lat": {
+   "v": 49.7876,
+   "zr": "https://www.openstreetmap.org/way/607976048"
+  },
+  "lon": {
+   "v": 6.08233,
+   "zr": "https://www.openstreetmap.org/way/607976048"
+  }
+ },
+ "MKD-vardar-skopje": {
+  "miasto": {
+   "v": "Skopje",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "BLR-ml-witebsk": {
+  "miasto": {
+   "v": "Witebsk",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "AND-inter-club-d-escaldes": {
+  "miasto": {
+   "v": "Escaldes-Engordany",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stadion": {
+   "v": "Estadi Nacional",
+   "zr": "https://www.openstreetmap.org/way/174919418"
+  },
+  "lat": {
+   "v": 42.50462,
+   "zr": "https://www.openstreetmap.org/way/174919418"
+  },
+  "lon": {
+   "v": 1.51758,
+   "zr": "https://www.openstreetmap.org/way/174919418"
+  }
+ },
+ "SMR-tre-fiori": {
+  "stadion": {
+   "v": "Stadio di Fiorentino",
+   "zr": "https://www.openstreetmap.org/way/362426475"
+  },
+  "lat": {
+   "v": 43.90866,
+   "zr": "https://www.openstreetmap.org/way/362426475"
+  },
+  "lon": {
+   "v": 12.44832,
+   "zr": "https://www.openstreetmap.org/way/362426475"
+  }
+ },
+ "POR-benfica": {
+  "miasto": {
+   "v": "Lizbona",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "FRA-olympique-marseille": {
+  "miasto": {
+   "v": "Marsylia",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "HUN-ferencvaros": {
+  "miasto": {
+   "v": "Budapeszt",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "AUT-fc-salzburg": {
+  "miasto": {
+   "v": "Salzburg",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "BEL-anderlecht": {
+  "miasto": {
+   "v": "Bruksela",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ENG-crystal-palace": {
+  "miasto": {
+   "v": "Londyn",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "TUR-besiktas": {
+  "miasto": {
+   "v": "Stambuł",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "POR-torreense": {
+  "miasto": {
+   "v": "Torres Vedras",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "NOR-lillestrm-sk": {
+  "miasto": {
+   "v": "Lillestrøm",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SCO-glasgow-rangers": {
+  "miasto": {
+   "v": "Glasgow",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "NED-fc-twente-enschede": {
+  "miasto": {
+   "v": "Enschede",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "DEN-fc-midtjylland": {
+  "miasto": {
+   "v": "Herning",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SWE-hammarby-if": {
+  "miasto": {
+   "v": "Sztokholm",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SVN-aluminij": {
+  "miasto": {
+   "v": "Kidričevo",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "AZE-qarabag-fk": {
+  "miasto": {
+   "v": "Baku",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "IRL-derry-city": {
+  "miasto": {
+   "v": "Derry",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ISL-vestri": {
+  "miasto": {
+   "v": "Ísafjörður",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stadion": {
+   "v": "Kerecisvöllurinn",
+   "zr": "https://www.openstreetmap.org/way/176174744"
+  },
+  "lat": {
+   "v": 66.07298,
+   "zr": "https://www.openstreetmap.org/way/176174744"
+  },
+  "lon": {
+   "v": -23.13591,
+   "zr": "https://www.openstreetmap.org/way/176174744"
+  }
+ },
+ "POR-sporting-braga": {
+  "miasto": {
+   "v": "Braga",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "FRA-as-monaco": {
+  "miasto": {
+   "v": "Monako",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "DEN-fc-kbenhavn": {
+  "miasto": {
+   "v": "Kopenhaga",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "GRE-panathinaikos": {
+  "miasto": {
+   "v": "Ateny",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ENG-brighton-hove-albion": {
+  "miasto": {
+   "v": "Brighton",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SUI-fc-lugano": {
+  "miasto": {
+   "v": "Lugano",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stadion": {
+   "v": "Stadio Cornaredo",
+   "zr": "https://www.openstreetmap.org/way/32639949"
+  }
+ },
+ "NOR-sk-brann-bergen": {
+  "miasto": {
+   "v": "Bergen",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "DEN-fc-nordsjlland": {
+  "miasto": {
+   "v": "Farum",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "TUR-istanbul-basaksehir": {
+  "miasto": {
+   "v": "Stambuł",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "AUT-rapid-wien": {
+  "miasto": {
+   "v": "Wiedeń",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SCO-motherwell": {
+  "miasto": {
+   "v": "Motherwell",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SUI-sion": {
+  "miasto": {
+   "v": "Sion",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "CYP-apollon-limassol": {
+  "miasto": {
+   "v": "Limassol",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SWE-gais": {
+  "miasto": {
+   "v": "Göteborg",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SWE-ifk-goteborg": {
+  "miasto": {
+   "v": "Göteborg",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "UKR-lnz-cherkasy": {
+  "miasto": {
+   "v": "Czerkasy",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SVN-nk-bravo": {
+  "miasto": {
+   "v": "Lublana",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "BUL-cska-1948-sofia": {
+  "miasto": {
+   "v": "Sofia",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "AZE-neftchi-baku": {
+  "miasto": {
+   "v": "Baku",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "IRL-shelbourne": {
+  "miasto": {
+   "v": "Dublin",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "MDA-zimbru-chisinau": {
+  "miasto": {
+   "v": "Kiszyniów",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ISL-valur-reykjavik": {
+  "miasto": {
+   "v": "Reykjavík",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "BIH-zrinjski-mostar": {
+  "miasto": {
+   "v": "Mostar",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "LVA-fk-auda": {
+  "miasto": {
+   "v": "Ryga",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "KOS-kf-dukagjini": {
+  "miasto": {
+   "v": "Klina",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stadion": {
+   "v": "Stadiumi „18 Qershori”",
+   "zr": "https://en.wikipedia.org/wiki/KF_Dukagjini"
+  }
+ },
+ "FRO-h-boltfelag": {
+  "miasto": {
+   "v": "Tórshavn",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "MLT-valletta": {
+  "miasto": {
+   "v": "Valletta",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "NIR-coleraine": {
+  "stadion": {
+   "v": "The Showgrounds",
+   "zr": "https://en.wikipedia.org/wiki/Coleraine_F.C."
+  }
+ },
+ "BIH-fk-sarajevo": {
+  "miasto": {
+   "v": "Sarajewo",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "BIH-velez-mostar": {
+  "miasto": {
+   "v": "Mostar",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ARM-pyunik-yerevan": {
+  "miasto": {
+   "v": "Erywań",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ARM-alashkert-fc": {
+  "miasto": {
+   "v": "Erywań",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "LVA-rfs": {
+  "miasto": {
+   "v": "Ryga",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "KOS-kf-malisheva": {
+  "miasto": {
+   "v": "Malishevë",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "KOS-fc-ballkani": {
+  "miasto": {
+   "v": "Suva Reka",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "lat": {
+   "v": 42.35331,
+   "zr": "https://www.openstreetmap.org/way/199459298"
+  },
+  "lon": {
+   "v": 20.82266,
+   "zr": "https://www.openstreetmap.org/way/199459298"
+  }
+ },
+ "FIN-ilves-tampere": {
+  "stadion": {
+   "v": "Tammela Stadion",
+   "zr": "https://en.wikipedia.org/wiki/Ilves_(football)"
+  }
+ },
+ "KAZ-elimai": {
+  "miasto": {
+   "v": "Semej",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "FRO-nsi-runavik": {
+  "miasto": {
+   "v": "Runavík",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "FRO-vikingur": {
+  "miasto": {
+   "v": "Gøta",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "LTU-fc-hegelmann": {
+  "miasto": {
+   "v": "Kowno",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "EST-paide-linnameeskond": {
+  "miasto": {
+   "v": "Paide",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "ALB-elbasani": {
+  "miasto": {
+   "v": "Elbasan",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "LUX-mondorf": {
+  "miasto": {
+   "v": "Mondorf-les-Bains",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stadion": {
+   "v": "Stade John Grün",
+   "zr": "https://www.openstreetmap.org/way/112503619"
+  },
+  "lat": {
+   "v": 49.5094,
+   "zr": "https://www.openstreetmap.org/way/112503619"
+  },
+  "lon": {
+   "v": 6.28963,
+   "zr": "https://www.openstreetmap.org/way/112503619"
+  }
+ },
+ "LUX-una-strassen": {
+  "miasto": {
+   "v": "Strassen",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "WAL-caernarfon-town": {
+  "miasto": {
+   "v": "Caernarfon",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stadion": {
+   "v": "The Oval",
+   "zr": "https://en.wikipedia.org/wiki/Caernarfon_Town_F.C."
+  }
+ },
+ "WAL-penybont": {
+  "miasto": {
+   "v": "Bridgend",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stadion": {
+   "v": "DragonBet Stadium",
+   "zr": "https://en.wikipedia.org/wiki/Penybont_F.C."
+  }
+ },
+ "BLR-bate-borisov": {
+  "miasto": {
+   "v": "Borysów",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "AND-atletic-club-d-escaldes": {
+  "miasto": {
+   "v": "Escaldes-Engordany",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  },
+  "stadion": {
+   "v": "Estadi Nacional",
+   "zr": "https://www.openstreetmap.org/way/174919418"
+  },
+  "lat": {
+   "v": 42.50462,
+   "zr": "https://www.openstreetmap.org/way/174919418"
+  },
+  "lon": {
+   "v": 1.51758,
+   "zr": "https://www.openstreetmap.org/way/174919418"
+  }
+ },
+ "AND-fc-santa-coloma": {
+  "miasto": {
+   "v": "Santa Coloma",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ },
+ "SMR-ac-virtus": {
+  "stadion": {
+   "v": "Stadio di Acquaviva",
+   "zr": "https://www.openstreetmap.org/way/770629944"
+  },
+  "lat": {
+   "v": 43.94694,
+   "zr": "https://www.openstreetmap.org/way/770629944"
+  },
+  "lon": {
+   "v": 12.4102,
+   "zr": "https://www.openstreetmap.org/way/770629944"
+  }
+ },
+ "AZE-zira-fk": {
+  "miasto": {
+   "v": "Baku",
+   "zr": "https://nominatim.openstreetmap.org (OSM, odwrotne geokodowanie położenia stadionu, accept-language=pl)"
+  }
+ }
+}

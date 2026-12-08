@@ -2130,9 +2130,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       rozbicie: () => { // profiler sceny dla LOD: ile kosztuje każda grupa (render z cieniami i efektami, jak w klatce)
         const raz = () => { renderer.info.autoReset = false; renderer.info.reset(); if (ust.lekka || jakosc <= 0) renderer.render(scena, cam); else composer.render(0.016); const w = { w: renderer.info.render.calls, t: renderer.info.render.triangles }; renderer.info.autoReset = true; return w; };
         const baza = raz(), wyn: { nazwa: string; wywolania: number; trojkaty: number }[] = [{ nazwa: "CAŁOŚĆ", wywolania: baza.w, trojkaty: baza.t }];
-        for (const o of scena.children) { if (!o.visible) continue; o.visible = false; const w = raz(); o.visible = true; const nazwa = o.name || (o as THREE.Mesh).geometry?.type || o.type;
-          if (baza.w - w.w > 0 || baza.t - w.t > 0) wyn.push({ nazwa: `${nazwa}#${scena.children.indexOf(o)}`, wywolania: baza.w - w.w, trojkaty: baza.t - w.t }); }
-        return wyn.sort((a, b) => b.trojkaty - a.trojkaty).slice(0, 25); },
+        // grupy > 25% trójkątów rozbijane głębiej (do 3 poziomów: stadion → trybuny → sektory), nazwa ze ścieżką
+        const zejdz = (rodzic: THREE.Object3D, sciezka: string, poziom: number) => { for (const o of rodzic.children) { if (!o.visible) continue; o.visible = false; const w = raz(); o.visible = true; const nazwa = `${sciezka}${o.name || (o as THREE.Mesh).geometry?.type || o.type}#${rodzic.children.indexOf(o)}`;
+          const dt = baza.t - w.t; if (baza.w - w.w > 0 || dt > 0) wyn.push({ nazwa, wywolania: baza.w - w.w, trojkaty: dt });
+          if (poziom < 3 && dt > baza.t * 0.25 && o.children.length) zejdz(o, nazwa + " › ", poziom + 1); } };
+        zejdz(scena, "", 1);
+        return wyn.sort((a, b) => b.trojkaty - a.trojkaty).slice(0, 40); },
       stanPowtorki: () => ({ trwa: powtorka > 0, ujecie: ujI, kamera: ujPowt[ujI]?.kam ?? (powtorka > 0 ? "bramka" : ""), postep: powtT1 > powtT0 ? +((powtT - powtT0) / (powtT1 - powtT0)).toFixed(3) : 0 }),
       ruch: () => ({ t: czas, p: [...postacie.values()].map((x) => [+x.g.position.x.toFixed(3), +x.g.position.z.toFixed(3)] as [number, number]), k: cam.position.toArray().map((v) => +v.toFixed(3)) as [number, number, number] }),
       murawa: () => wmM, murawaTest: (wzor: string, logo: boolean) => { for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: wzor as never, logo, pasy: 12 }); return true; },

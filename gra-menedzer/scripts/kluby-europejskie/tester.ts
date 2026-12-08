@@ -17,7 +17,7 @@ async function main() {
   const ids = Object.keys(p.szczegoly);
   const fl = ids.filter((id) => p.szczegoly[id].udzial.some((u) => u.etap === "faza ligowa"));
   const bledy: string[] = [], ostrz: string[] = [];
-  const st = { kadra: 0, zaw: 0, dob: 0, wzrost: 0, waga: 0, numer: 0, kraj: 0, hist: 0, trener: 0, sztab: 0, stadion: 0, poj: 0, geo: 0, osm: 0, stroje2: 0, stroje3: 0, wzor: 0, kolnierz: 0, sezon2627: 0, zrodla: 0, wsp: 0, bramkarze: 0, mecze: 0, meczeKl: 0, sukcesy: 0, legendy: 0, stSmaczki: 0, frekw: 0 };
+  const st = { kadra: 0, zaw: 0, dob: 0, wzrost: 0, waga: 0, numer: 0, kraj: 0, hist: 0, trener: 0, sztab: 0, stadion: 0, poj: 0, geo: 0, osm: 0, miasto: 0, adresSt: 0, stroje2: 0, stroje3: 0, wzor: 0, kolnierz: 0, sezon2627: 0, zrodla: 0, wsp: 0, bramkarze: 0, mecze: 0, meczeKl: 0, sukcesy: 0, legendy: 0, stSmaczki: 0, frekw: 0 };
   for (const id of ids) {
     const u = uz.get(id), s = p.szczegoly[id];
     if (!u) { bledy.push(`${id}: brak rekordu w uzupelnienia.ts`); continue; }
@@ -40,6 +40,8 @@ async function main() {
     if (u.stadion) st.stadion++; else ostrz.push(`${id}: brak stadionu`);
     if (u.pojemnosc) st.poj++;
     if (s.lat != null) st.geo++;
+    if (u.miasto) st.miasto++; else ostrz.push(`${id}: brak miasta`);
+    if (s.adresStadionu) st.adresSt++;
     if (p.otoczenie[id]) st.osm++;
     const k = kompletyPola(u.stroje);
     if (k.length >= 2) st.stroje2++; else ostrz.push(`${id}: stroje ${k.length}/3`);
@@ -66,7 +68,7 @@ async function main() {
   console.log(`  kadra ≥18             ${st.kadra}/${n}   data ur. ${proc(st.dob, st.zaw)} · wzrost ${proc(st.wzrost, st.zaw)} · waga ${proc(st.waga, st.zaw)} · numer ${proc(st.numer, st.zaw)} · narodowość ${proc(st.kraj, st.zaw)}`);
   console.log(`  historia kariery      ${proc(st.hist, st.zaw)} zawodników (Wikidane P54 + infoboksy en)`);
   console.log(`  trener                ${st.trener}/${n}   sztab: ${st.sztab}/${n}`);
-  console.log(`  stadion               ${st.stadion}/${n}   pojemność ${st.poj}/${n} · współrzędne ${st.geo}/${n} · otoczenie OSM ${st.osm}/${n}`);
+  console.log(`  stadion               ${st.stadion}/${n}   pojemność ${st.poj}/${n} · współrzędne ${st.geo}/${n} · otoczenie OSM ${st.osm}/${n} · miasto ${st.miasto}/${n} · adres stadionu ${st.adresSt}/${n}`);
   console.log(`  stroje                ≥2 komplety ${st.stroje2}/${n} · 3 komplety ${st.stroje3}/${n} · sezon 2026/27 ${st.sezon2627}/${n} · wzór ${st.wzor} · kołnierz ${st.kolnierz}`);
   console.log(`  bramkarze             ${st.bramkarze}/${n} realnych (artykuły sezonowe 2026/27) · reszta → generator gry (strojeDane.kity)`);
   console.log(`  współczynnik UEFA     ${st.wsp}/${n}`);

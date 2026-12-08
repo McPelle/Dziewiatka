@@ -17,6 +17,8 @@
 // w spodniach dresowych (IFAB 4.4). Wybór warstw deterministyczny z osoby (preferencja z hasza id) i wieku — nigdy per klatka.
 import { zrodloUbioru } from "./zrodla";
 import { h32, jasnosc, roznica } from "./wspolne";
+import { nogiZawodnika, type NogiZawodnika } from "../kompletMeczowy/getry";
+import { nadrukiZawodnika, type NadrukiDruzyny } from "../kompletMeczowy/nadruki";
 export { ZRODLA_UBIORU, zrodloUbioru } from "./zrodla";
 export * from "./lawka";
 
@@ -29,6 +31,7 @@ export interface WarunkiUbioru {
   opad?: Opad; /** wiatr m/s */ wiatr?: number;
   /** organizator rozgrywek (zasady skarpet, znaczników) */ organizator?: Organizator;
   /** klucz meczu/dnia (determinizm kontroli i drobnych zdarzeń) */ klucz?: string;
+  /** szczebel rozgrywek (buty w niższych ligach) i nawierzchnia (korki AG/TF na sztucznej) — kompletMeczowy/getry.ts */ poziom?: number; nawierzchnia?: "naturalna" | "sztuczna";
 }
 export interface StrojUbioru {
   koszulka: string; dodatek: string; wzor?: string; spodenki: string; getry: string;
@@ -50,6 +53,9 @@ export interface Ubior {
   getry: { kolor: string; bezStopy: true; tasma: string | null };
   skarpety: { kolor: string; antyposlizgowe: true; widoczne: true; zasada: string };
   komin: false;
+  /** komin dozwolony TYLKO poza grą (ławka, rozgrzewka w mrozie) — na boisku zakaz (IFAB 2011) */ kominNaLawce?: boolean;
+  /** getry (wariant), taśma, nagolenniki, buty — kompletMeczowy/getry.ts */ nogi?: NogiZawodnika;
+  /** numery/nazwiska drużyny wg szczebla (kompletMeczowy/nadruki.ts) — gdy znane z budowy stroju meczu */ nadruki?: NadrukiDruzyny;
   /** wierzch rezerwowego (parka/kurtka/przeciwdeszczowa/bluza/bezrękawnik, z herbem) albo znacznik na rozgrzewce */ wierzch: Wierzch | null;
   /** drobiazgi na ławce: ręcznik i bidon w upale, koc w mrozie */ akcesoria: ("recznik" | "bidon" | "koc")[];
   /** preferencja zawodnika (dla opisu): zmarzluch / twardziel / zwykly */ typ: "zmarzluch" | "twardziel" | "zwykly";
@@ -139,7 +145,9 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   else { const pR = upal ? 0 : T0 < 0 ? 0.85 : T0 < 5 ? 0.6 : T0 < 10 ? 0.22 : 0; if (u(osoba, "rekawiczki") < pR) rekawiczki = { kolor: u(osoba, "rekKol") < 0.7 ? "#111111" : kr, bramkarskie: false }; }
   // ——— getry bez stopy + skarpety antypoślizgowe (100% zawodników), taśma w kolorze getra ———
   const sk = kolorSkarpety(st, w);
-  const tasma = u(osoba, "tasma") < 0.22 ? st.getry : null; // część zawodników podtrzymuje getry taśmą — w kolorze getra (IFAB 4.2)
+  // getry (zrolowane / do kolana / nad kolano), taśma w kolorze getra (IFAB 4.2), nagolenniki (obowiązkowe), buty — kompletMeczowy/getry.ts
+  const nogi = nogiZawodnika(osoba, { temp: w.temp, opad: w.opad, nawierzchnia: w.nawierzchnia, poziom: w.poziom }, st.getry, br);
+  const tasma = nogi.tasma?.kolor ?? null;
   // ——— wierzch: rezerwowi i rozgrzewka ———
   let wierzch: Ubior["wierzch"] = null; const akcesoria: Ubior["akcesoria"] = [];
   if (rola === "rezerwowy" || rola === "rezerwowyBramkarz") {
@@ -151,7 +159,8 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   return {
     rola, koszulka: { kolor: st.koszulka, rekaw, kolorRekawa: kr }, termo, lajkry, spodnieBramkarza, rekawiczki,
     getry: { kolor: st.getry, bezStopy: true, tasma }, skarpety: { kolor: sk.kolor, antyposlizgowe: true, widoczne: true, zasada: sk.zasada },
-    komin: false, wierzch, akcesoria, typ, uwagi,
+    komin: false, kominNaLawce: (rola === "rezerwowy" || rola === "rezerwowyBramkarz") && T < 3 && u(osoba, "komin") < 0.45, wierzch, akcesoria, typ, uwagi,
+    nogi, nadruki: nadrukiZawodnika(osoba.id),
   };
 }
 
@@ -219,7 +228,9 @@ export function opisUbioru(ub: Ubior): string {
   if (ub.lajkry) t.push(ub.lajkry.dlugosc === "krotkie" ? "krótkie lajkry" : ub.lajkry.dlugosc === "udo" ? "lajkry do połowy uda" : ub.lajkry.dlugosc === "kolano" ? "lajkry do kolan" : "lajkry do łydek");
   if (ub.spodnieBramkarza) t.push("spodnie bramkarskie");
   if (ub.rekawiczki && !ub.rekawiczki.bramkarskie) t.push("rękawiczki");
+  if (ub.nogi) t.push(ub.nogi.getry.wariant === "zrolowane" ? "getry zrolowane" : ub.nogi.getry.wariant === "nadKolano" ? "getry nad kolano" : "getry do kolana");
   if (ub.getry.tasma) t.push("taśma na getrach");
+  if (ub.kominNaLawce) t.push("komin (tylko na ławce)");
   if (ub.wierzch) t.push(NAZWA_WIERZCHU[ub.wierzch.rodzaj]);
   return t.join(", ");
 }

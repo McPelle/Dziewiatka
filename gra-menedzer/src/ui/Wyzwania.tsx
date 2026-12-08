@@ -9,7 +9,7 @@ import { WYZWANIA, ustawWyzwanie, type DefWyzwania } from "../engine/wyzwania";
 import { Herb } from "./Herb";
 import { CZCIONKA, K, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
-import { PrzyciskWstecz } from "./PrzyciskWstecz";
+import { BelkaEkranu } from "./ds/naglowki";
 import { WyborRegionu } from "./WyborRegionu";
 
 export function Wyzwania({ onStart, onWstecz, ukonczone }: { onStart: (s: StanGry) => void; onWstecz: () => void; ukonczone?: Record<string, boolean | undefined> }) {
@@ -26,9 +26,9 @@ export function Wyzwania({ onStart, onWstecz, ukonczone }: { onStart: (s: StanGr
     onStart(w);
   };
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: K.tlo }} contentContainerStyle={{ padding: 14, paddingBottom: 40 }}>
-      <View style={{ flexDirection: "row", marginBottom: 10 }}><PrzyciskWstecz onPress={onWstecz} /></View>
-      <Text style={[st.tytul, { fontSize: 22, fontFamily: CZCIONKA }]}>🎯 Wyzwania</Text>
+    <View style={{ flex: 1, backgroundColor: K.tlo }}>
+    <BelkaEkranu tytul="Wyzwania" ikona="🎯" podtytul="Scenariusze z celem i terminem — klub dobiera gra" onWstecz={onWstecz} />
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 14, paddingBottom: 40 }}>
       <Text style={st.maly}>Gotowe scenariusze z celem i terminem. Klub dobiera gra — Ty masz dowieźć wynik. Po wyzwaniu kariera toczy się dalej normalnie.</Text>
       <TextInput value={trener} onChangeText={setTrener} placeholder="Imię i nazwisko trenera" placeholderTextColor={K.szary} style={[st.input, { marginTop: 12 }]} />
       <Text style={[st.naglowek, { marginTop: 12 }]}>Region</Text>
@@ -50,6 +50,7 @@ export function Wyzwania({ onStart, onWstecz, ukonczone }: { onStart: (s: StanGr
           </View> : <Text style={[st.maly, { marginTop: 6 }]}>Niedostępne w tym regionie.</Text>}
         </View>); })}
     </ScrollView>
+    </View>
   );
 }
 

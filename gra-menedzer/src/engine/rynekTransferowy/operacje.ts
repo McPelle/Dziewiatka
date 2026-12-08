@@ -224,6 +224,7 @@ function wykonajWypOut(s: StanGry, p: Propozycja, w: WarunkiWypozyczenia): strin
   const z = s.zawodnicy[p.z], k = s.kluby[p.k], m = moj(s);
   if (!z || !k || z.klubId !== m.id || z.macierzysty) { p.st = "odrzucona"; p.tekst = "Nieaktualne — zawodnik nie jest już w klubie."; return p.tekst; }
   const b = wypozyczDoKlubu(s, p.z, p.k, w.proc);
+  if (!b && / wypożyczony do /.test(s.wiadomosci[0]?.tekst ?? "")) s.wiadomosci.shift(); // zastąpiony pełnym komunikatem z warunkami
   if (b) { p.st = "odrzucona"; p.tekst = b; wiadomosc(s, `⚠ Wypożyczenie ${imieINazwisko(z)} nie doszło do skutku: ${b}`); return b; }
   if (w.oplata > 0) { k.kasa -= w.oplata; m.kasa += w.oplata; }
   if (w.wykup) z.wykup = { kwota: w.wykup, obowiazek: !!w.obowiazek, klubId: m.id };
@@ -260,6 +261,7 @@ function wykonajWypIn(s: StanGry, p: Propozycja, w: WarunkiWypozyczenia): string
   const domyslna = wl.poziom < m.poziom ? 0 : oplataWypozyczenia(s, z);
   if (m.kasa < Math.max(domyslna, w.oplata)) { p.st = "odrzucona"; p.tekst = `Brakuje na opłatę (${zl(w.oplata)}).`; return p.tekst; }
   const b = wypozyczDoSiebie(s, p.z);
+  if (!b && /^Wypożyczono /.test(s.wiadomosci[0]?.tekst ?? "")) s.wiadomosci.shift(); // komunikat z domyślną opłatą — zastąpiony pełnym (niżej)
   if (b) { p.st = "odrzucona"; p.tekst = b; wiadomosc(s, `⚠ Wypożyczenie ${imieINazwisko(z)} nie doszło do skutku: ${b}`); return b; }
   m.kasa += domyslna - w.oplata; wl.kasa += w.oplata; // uzgodniona opłata trafia do klubu macierzystego
   const pelna = z.pensjaPelna ?? z.pensja;

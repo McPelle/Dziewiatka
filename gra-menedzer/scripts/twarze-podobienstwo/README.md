@@ -12,6 +12,7 @@ wprost w publicznych danych tekstowych/strukturalnych. Od III ligi w dół osoby
 cd gra-menedzer
 npx tsx scripts/twarze-podobienstwo/eksport_osob.ts      # 1. realne osoby z danych gry → cache/osoby.json
 python3 scripts/twarze-podobienstwo/wikidane.py [--tylko-pl] [--offline]   # 2. dopasowanie do Wikidanych → cache/wikidane.json
+python3 scripts/twarze-podobienstwo/przydomki.py [--offline]  # 2b. przydomki (P1449) opisujące wygląd → cache/przydomki.json
 python3 scripts/twarze-podobienstwo/teksty.py [--offline]  # 3. zdania o wyglądzie w artykułach pl/en → cache/teksty_trafienia.json
 #    przegląd zdań → potwierdzone.json (ręcznie; tylko jednoznaczne opisy wyglądu danej osoby)
 python3 scripts/twarze-podobienstwo/buduj.py              # 4. src/data/cechyRealnych.ts + cache/raport.json (źródło każdej cechy)
@@ -34,6 +35,7 @@ Bez Facebooka, Instagrama, Google; bez obchodzenia zabezpieczeń.
 | broda / wąsy | Wikidane P8852 + zdania z artykułów | |
 | kolor oczu | Wikidane P1340 | |
 | fryzura (dredy, afro, kok), długość | zdania z artykułów | |
+| przydomki o wyglądzie („Łysy”, „el Pelado”, „Barba”, „Rasta”) | Wikidane P1449, cały przydomek = słowo o wyglądzie, nie część nazwiska | 12.2026: 36 przydomków u 6542 osób, 0 o wyglądzie |
 | okulary (tylko trener/sztab) | zdania z artykułów | zawodnik na boisku bez okularów |
 | tatuaże na rękach | zdania z artykułów | pole `ParametryTwarzy.tatuaze` — rysowanie na rękach modelu to hak dla agenta 3D |
 
@@ -46,6 +48,7 @@ Nie czytamy: P18 ani żadnych plików graficznych (w `teksty.py` pliki i galerie
   imienia i nazwiska realnej osoby (`engine/osobyGenerowane`), więc klucz po nazwisku jest bezpieczny.
 - `twarzParametry.ts`: `cechyRealne(o)`; cecha z danych ma pierwszeństwo, reszta z DNA. Karnacja z pochodzenia —
   osobny strumień losowy (średnia z losowań dla narodowości i krajów pochodzenia), kształt twarzy bez zmian.
+- Karnacja: rozkład wg narodowości i regiony w `src/engine/karnacja.ts` (buduj.py czyta stamtąd AFRYKA/AZJA/POLUDNIE).
 - Pamięć portretów: `WERSJA` bez zmian. `kluczPortretu` dostaje przyrostek `|r<hasz cech>` tylko dla osób z danymi —
   ich portrety renderują się na nowo, pozostałe zostają w IndexedDB.
 - `ustawCechyRealne(false)` — tylko narzędzia (zrzuty przed/po, tester).

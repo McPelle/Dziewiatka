@@ -12,7 +12,7 @@ import { MeczNaZywo } from "./MeczNaZywo";
 import { CZCIONKA, K, plyta3D, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { dec } from "./format";
-import { PrzyciskWstecz } from "./PrzyciskWstecz";
+import { BelkaEkranu } from "./ds/naglowki";
 import { WyborRegionu } from "./WyborRegionu";
 import { SzybkiMeczReprezentacji } from "./SzybkiMeczReprezentacji";
 
@@ -61,10 +61,8 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: K.tlo }}>
+      <BelkaEkranu tytul="Szybki mecz" ikona="⚡" podtytul="Dowolne dwie drużyny — mecz na żywo w 3D. Bez wpływu na karierę." onWstecz={onWstecz} />
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 40 }}>
-        <View style={{ flexDirection: "row", marginBottom: 10 }}><PrzyciskWstecz onPress={onWstecz} /></View>
-        <Text style={[st.tytul, { fontSize: 22, fontFamily: CZCIONKA }]}>⚡ Szybki mecz</Text>
-        <Text style={st.maly}>Dowolne dwie drużyny — mecz na żywo w 3D z przedmeczem, kibicami i oprawami. Bez wpływu na karierę.</Text>
         <View style={{ flexDirection: "row", gap: 6, marginTop: 10 }}>
           {([["kluby", "🏟 Kluby"], ["kadry", "🌍 Reprezentacje"]] as const).map(([r, n]) => <Pressable key={r} onPress={() => setRodzaj(r)} style={[st.chip, { marginBottom: 0 }, rodzaj === r && st.chipAktywny]}><Text style={{ color: rodzaj === r ? K.naZlocie : K.tekst, fontSize: 13, fontWeight: "700" }}>{n}</Text></Pressable>)}
         </View>

@@ -49,14 +49,15 @@ for (const [i, k] of kluby.entries()) for (let proba = 0; proba < 2; proba++) tr
   if (poza) { await p.waitForTimeout(35000); await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); }
   let jest = true; try { await p.waitForFunction(() => window.__dzZwiedzanie || window.__dzAwaria3D, null, { timeout: 60000 }); } catch { jest = false; }
   await p.waitForTimeout(6000);
-  const nazwa = k.klub.replace(/[^\p{L}\p{N}]+/gu, "_"); const wiersz = { ...k, poza, ujecia: {}, bledy: [] };
+  const pora = await p.evaluate(() => window.__dzZwiedzanie?.aktualnaPora?.() ?? "dzien"); // o zmierzchu/nocy zieleń jest ciemna — bez progu zieleni
+  const nazwa = k.klub.replace(/[^\p{L}\p{N}]+/gu, "_"); const wiersz = { ...k, poza, pora, ujecia: {}, bledy: [] };
   for (const u of UJ) {
     if (u !== "ptak" || UJ[0] !== "ptak") await p.evaluate((u) => window.__dzZwiedzanie?.przelec(u), u);
     else await p.evaluate(() => window.__dzZwiedzanie?.reset());
     await p.waitForTimeout(u === UJ[0] ? 1500 : 3500);
     const el = await p.$("canvas"); const plik = path.join(WY, `${nazwa}__${u}.png`);
     const buf = el ? await el.screenshot({ path: plik }) : await p.screenshot({ path: plik }); const st = await ocena(p, buf);
-    const bl = []; if (st.jas < 12) bl.push("czarny"); if (st.bialo > 0.35 && !k.zima) bl.push(`biało ${(st.bialo * 100) | 0}%`); if (u === "ptak" && st.ziel < 0.12) bl.push(`mało zieleni ${(st.ziel * 100) | 0}%`);
+    const bl = []; if (st.jas < 12) bl.push("czarny"); if (st.bialo > 0.35 && !k.zima) bl.push(`biało ${(st.bialo * 100) | 0}%`); if (u === "ptak" && st.ziel < 0.12 && pora === "dzien") bl.push(`mało zieleni ${(st.ziel * 100) | 0}%`);
     wiersz.ujecia[u] = { plik, ...st, bledy: bl }; wiersz.bledy.push(...bl.map((x) => `${u}: ${x}`));
   }
   const stan = await p.evaluate(() => ({ awaria: window.__dzAwaria3D ?? null, canvas: !!document.querySelector("canvas"), svg: !!document.querySelector("#root svg") && !document.querySelector("canvas"), info: window.__dzStadionInfo ?? null }));

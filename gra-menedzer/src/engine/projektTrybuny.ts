@@ -13,6 +13,8 @@ export type Sektor = "ogolny" | "rodzinny" | "kibice" | "goscie" | "vip";
 export interface ProjektTrybuny {
   strona: Strona; konstrukcja: Konstrukcja; zadaszenie: Zadaszenie; krzeselka: Krzeselka;
   kolor1: string; kolor2: string; wzor: Wzor; napis?: string; sektor: Sektor; nazwa?: string;
+  /** położenie na działce (m od środka boiska, obrót w stopniach) — wybrane palcem na planie 2D / w 3D (engine/ukladTrybun.ts); stare zapisy: brak */
+  poz?: { x: number; z: number; rot: number };
 }
 export interface Trybuna extends ProjektTrybuny { miejsca: number; sezon: number }
 

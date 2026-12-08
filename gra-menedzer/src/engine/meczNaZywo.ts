@@ -18,7 +18,8 @@ import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, szansa, wybierz, wybierzWazone } from "./losuj";
 import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
-import { atutSzczebla, kontekstMeczu, stanGry, xgSil } from "./modelWyniku"; // ten sam model wyniku co szybka symulacja (zagrajMecz)
+import { atutSzczebla, kontekstMeczu, korektaNaZywo, NA_ZYWO, stanGry, xgSil } from "./modelWyniku";
+import { komentarzModelu } from "./modelWyniku/relacja"; // ten sam model wyniku co szybka symulacja (zagrajMecz)
 import { bledySpalonego, szczebelPoziomu } from "./obsadaSedziowska";
 import { komentarzKorzysci, sedziaNaZywo, wstepSedziegoNaZywo } from "./generatorSedziow/obsada";
 import { wstepNaZywo } from "./generatorSedziow/zapowiedz";
@@ -35,7 +36,7 @@ import { blokDruzyny, NAZWA_BLOKU } from "./silnikSymulacja/blok"; // blok druż
 import { marginesGoluZeSpalonego, ocenSpalonego, opisSpalonego } from "./silnikSymulacja/spalony";
 import { uzupelnijFizyke } from "./silnikSymulacja/fizykaZagran";
 import { formacjaNaWynik, opisZmianyUstawienia } from "./silnikSymulacja/trenerMeczu";
-import { korektaGoliNaZywo } from "./silnikSymulacja/korekta"; // realizm: pogoda w symulacji, ławka, sędziowie, heatmapy
+// realizm: pogoda w symulacji, ławka, sędziowie, heatmapy
 import { losowanieKapitanow, losowanieKarnych, opaskaNaBoisku, przekazanieOpaski, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
 import { wMiejscowosci } from "./audyt2026/miejsce";
 import {
@@ -263,7 +264,7 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
   const nd = NAST[m.dom.nastawienie], ng = NAST[m.gosc.nastawienie];
   // Model wyniku (engine/modelWyniku) — identyczny jak w zagrajMecz: xG z malejącymi przychodami, atut szczebla, kontekst meczu.
   const pozModelu = m.puchar ? (s.kluby[m.dom.klubId].poziom + s.kluby[m.gosc.klubId].poziom) / 2 : s.kluby[m.dom.klubId].poziom;
-  const xg = (a: number, o: number) => xgSil(a, o, pozModelu);
+  const xg = (a: number, o: number) => xgSil(a, o, pozModelu, NA_ZYWO.nachylenie);
   const ktx = (m.modelWyniku ??= kontekstMeczu(s, m.dom.klubId, m.gosc.klubId, { poziom: pozModelu, silaD: sd, silaG: sg, derby: m.derby || m.bezp?.derby, puchar: !!m.puchar }));
   const eD = efektLive(s, m, m.dom), eG = efektLive(s, m, m.gosc);
   const kD = starcieKsztaltow(m.dom.formacja, m.gosc.formacja), kG = starcieKsztaltow(m.gosc.formacja, m.dom.formacja);
@@ -286,7 +287,7 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
   { const aiD = m.dom.klubId !== s.mojKlub, aiG = m.gosc.klubId !== s.mojKlub, mm = Math.min(90, m.min);
     lamD *= stanGry(m.gd - m.gg, mm, aiD, aiG); lamG *= stanGry(m.gg - m.gd, mm, aiG, aiD); }
   { const [rD, rG] = mnoznikRealizmu(s, m); lamD *= rD; lamG *= rG; } // pogoda (gole/atut jak w zagrajMecz, wiatr wg połowy)
-  { const kg = korektaGoliNaZywo(s.kluby[m.dom.klubId].poziom); lamD *= kg; lamG *= kg; } // korekta modelu minutowego per szczebel (engine/silnikSymulacja/korekta)
+  { const kg = korektaNaZywo(pozModelu); lamD *= kg; lamG *= kg; } // korekta średniej modelu minutowego per szczebel (modelWyniku.NA_ZYWO, zmierzona symulatorem)
   return [lamD / 90 * KALIBRACJA * tm, lamG / 90 * KALIBRACJA * tm];
 }
 
@@ -350,6 +351,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     }
   }
   const [lD, lG] = tempoGoli(s, m);
+  { const km = komentarzModelu(s, m); if (km) m.komentarz.unshift({ min: minTxt, typ: "info", tekst: km }); } // modelWyniku: motywacja, autobus, dzień konia
   let gol = false;
   // trybuny: race, rzucanie przedmiotów, wtargnięcia, bójki — zależnie od ochrony (mecz u siebie) i kibiców
   m.incydentTeraz = undefined;

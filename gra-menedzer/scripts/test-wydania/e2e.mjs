@@ -150,7 +150,13 @@ async function testProfilu(przegl, url, profil, pelny) {
   await krok("nowa kariera — wybór ligi", async () => { await kliknij("Nowa kariera"); await czekajNaTekst("PKO BP Ekstraklasa", 60000); }, { wymagaGry: false });
   const okStart = await krok("start kariery", async () => {
     if (pelny) await kliknij("PKO BP Ekstraklasa");
-    else { await kliknij(/^Pomorskie$/); await strona.waitForTimeout(800); const kl = strona.getByText(/^Klasa okręgowa|^Klasa A/).first(); if (await kl.isVisible().catch(() => false)) await kl.click(); else await strona.getByText("›").nth(2).click(); }
+    else {
+      await kliknij(/^Pomorskie$/); await strona.waitForTimeout(800);
+      const kl = strona.getByText(/^Klasa okręgowa|^Klasa A/).first(); if (await kl.isVisible().catch(() => false)) await kl.click(); else await strona.getByText("›").nth(2).click();
+      await strona.waitForTimeout(800);
+      const gr = strona.getByText(/Grupa \d|Grupa$/).last(); // „Wybierz grupę” (kilka grup na szczeblu)
+      if (await gr.isVisible().catch(() => false)) await gr.click({ timeout: 10000 });
+    }
     const w = strona.getByText("Wybierz ›"); await w.first().waitFor({ timeout: 60000 });
     const n = await w.count(); await w.nth(Math.min(3, n - 1)).click();
     await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki();
@@ -159,7 +165,7 @@ async function testProfilu(przegl, url, profil, pelny) {
   if (!okStart) { await kontekst.close(); return wynik; }
 
   // ——— 2. Dni gry z meczem ———
-  let mecze = 0, dni = 0, przewiniete = false;
+  let mecze = 0, dni = 0, przewiniete = false, zaslon = 0;
   await krok(`gra: ${pelny ? DNI : 4} dni z meczem`, async () => {
     await zakladka("Klub");
     if (pelny) { const um = strona.getByText("✔ Umów").first(); if (await um.isVisible().catch(() => false)) { await um.scrollIntoViewIfNeeded().catch(() => {}); await um.click({ timeout: 8000 }).catch(() => {}); await strona.waitForTimeout(500); } }
@@ -176,7 +182,9 @@ async function testProfilu(przegl, url, profil, pelny) {
       if (!(await b.isVisible().catch(() => false))) { await zakladka("Klub").catch(() => {}); await strona.waitForTimeout(500); if (!(await b.isVisible().catch(() => false))) throw new Error(`brak przycisku „Dalej” (dzień ${dni})`); }
       const t = (await b.innerText()).trim();
       await b.scrollIntoViewIfNeeded().catch(() => {});
-      await b.click({ timeout: 10000 });
+      try { await b.click({ timeout: 10000 }); } catch (e) { // coś zasłoniło przycisk (nakładka, animacja) — zamykamy i próbujemy jeszcze raz
+        if (++zaslon > 5) throw e; await strona.keyboard.press("Escape").catch(() => {}); await zamknijNakladki(); await strona.waitForTimeout(1000); continue;
+      }
       await strona.waitForTimeout(700);
       if (/Rozegraj|Sparing/.test(t)) { await strona.waitForTimeout(800); if (await strona.getByText(/^(▶ Rozpocznij mecz|⏭⏭ Dograj do końca|✅ Zakończ i zapisz wynik)/).first().isVisible().catch(() => false)) { await dograjMecz(); mecze++; } else if (/Rozegraj/.test(t)) mecze++; }
       else dni++;
@@ -217,7 +225,9 @@ async function testProfilu(przegl, url, profil, pelny) {
     await wiecej(/^Reprezentacje$/);
     await czekajNaTekst(/Kadry|Terminarz|Powołani|Ranking/, 45000);
   });
-  await krok("ekran: Stadion 3D (Mój klub)", async () => {
+  await krok("ekran: Więcej → powrót do Klub", async () => { await zakladka("Więcej"); await zakladka("Klub"); await czekajNaTekst(/FINANSE|Finanse/); });
+  if (pelny) await krok("ekran: Stadion 3D (Mój klub)", async () => {
+    const n0 = await strona.locator("canvas").count(); // płótna spoza stadionu (np. nagłówek) nie liczą się
     await wiecej(/^Mój klub$/);
     const nag = strona.getByText("🏟 Stadion z lotu ptaka").first();
     await nag.waitFor({ state: "attached", timeout: 30000 }); await nag.scrollIntoViewIfNeeded({ timeout: 15000 });
@@ -225,13 +235,13 @@ async function testProfilu(przegl, url, profil, pelny) {
     const webgl = await strona.evaluate(() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } });
     if (!webgl) { wynik.ostrzezenia.push({ krok: krokNazwa, tekst: "brak WebGL w przeglądarce testowej — sprawdzony plan 2D" }); return "bez WebGL"; }
     let n = 0; const t0 = Date.now();
-    while (Date.now() - t0 < 30000) { n = await strona.locator("canvas").count(); if (n > 0) break; await strona.waitForTimeout(700); }
-    if (!n) throw new Error("stadion 3D nie narysował się w 30 s (brak <canvas>)");
-    await strona.waitForTimeout(2500);
+    while (Date.now() - t0 < 30000) { n = await strona.locator("canvas").count() - n0; if (n > 0) break; await strona.waitForTimeout(700); }
+    if (!n) throw new Error("stadion 3D nie narysował się w 30 s (brak nowego <canvas>)");
+    await strona.waitForTimeout(1500);
     const wym = await strona.evaluate(() => [...document.querySelectorAll("canvas")].map((c) => `${c.width}×${c.height}`).join(", "));
     return `canvas: ${wym}`;
   });
-  await krok("ekran: Więcej → powrót do Klub", async () => { await zakladka("Więcej"); await zakladka("Klub"); await czekajNaTekst(/FINANSE|Finanse/); });
+  await strona.goto("about:blank").catch(() => {}); // zatrzymanie renderowania 3D przed zamknięciem
   await kontekst.close();
   return wynik;
 }

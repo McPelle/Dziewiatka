@@ -1,5 +1,5 @@
 import { komunikat, potwierdz } from "./okna";
-import { PrzyciskWstecz } from "./PrzyciskWstecz";
+import { BelkaEkranu } from "./ds/naglowki";
 import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import type { Klub, StanGry } from "../engine/types";
@@ -30,10 +30,7 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
 
   return (
     <View style={st.ekran}>
-      <View style={[st.wiersz, { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.liniaMocna }]}>
-        <PrzyciskWstecz onPress={onWstecz} />
-        <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "800", marginLeft: 12, fontFamily: CZCIONKA }}>💾 Wczytaj grę</Text>
-      </View>
+      <BelkaEkranu tytul="Wczytaj grę" ikona="💾" podtytul="Autozapis, zapisy w slotach i import z pliku" onWstecz={onWstecz} />
 
       <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 28 }}>
         {auto && auto.kluby?.[auto.mojKlub] ? (

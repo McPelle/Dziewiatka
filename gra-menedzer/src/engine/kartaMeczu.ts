@@ -54,7 +54,11 @@ export function absencjeKlubu(s: StanGry, klubId: string): AbsencjaZ[] {
 
 /** Przewidywany skład: Twój — z taktyki (asystent/ręczny), rywala — tak, jak ustawiłby go trener AI. */
 export function przewidywanySklad(s: StanGry, klubId: string): { formacja: string; ids: string[] } {
-  if (klubId === s.mojKlub) return { formacja: s.taktyka.formacja, ids: s.taktyka.sklad.filter((id) => s.zawodnicy[id]) };
+  if (klubId === s.mojKlub) {
+    const ids = s.taktyka.sklad.filter((id) => s.zawodnicy[id]?.klubId === klubId);
+    if (ids.length >= 11) return { formacja: s.taktyka.formacja, ids };
+    try { return { formacja: s.taktyka.formacja, ids: autoSklad(s, klubId, s.taktyka.formacja) }; } catch { return { formacja: s.taktyka.formacja, ids }; }
+  }
   const formacja = formacjaAI(klubId);
   try { return { formacja, ids: autoSklad(s, klubId, formacja) }; } catch { return { formacja, ids: [] }; }
 }

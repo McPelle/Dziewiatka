@@ -21,7 +21,7 @@ export function zycie(p: Postac, sila = 1): ZyciePostaci {
   return { p, mowca: new Mowca(), yaw: 0, pitch: 0, cel: null, unik: 0, sila, sakT: 0.5 + (p.faza % 1), sakY: 0, sakP: 0, faza: p.faza };
 }
 
-const _v = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, "YXZ");
+const _v = new THREE.Vector3(), _g = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, "YXZ");
 const kosci = (p: Postac) => {
   const r = p.rig; if (!r) return null;
   const u = p.g.userData as { zycieKosci?: { k: THREE.Object3D; q: THREE.Quaternion; baza: THREE.Quaternion; udzial: number; pion: number }[] };
@@ -45,9 +45,11 @@ export function krokZycia(z: ZyciePostaci, dt: number, t: number, teraz: number)
   // cel spojrzenia w układzie postaci (przód = +Z)
   let yawC = Math.sin(t * 0.23 + z.faza) * 0.08, pitchC = 0.04;
   if (z.cel) {
-    p.g.updateMatrixWorld(); _m.copy(p.g.matrixWorld).invert();
-    _v.copy(z.cel).applyMatrix4(_m); const oczy = 1.55; // wysokość oczu w układzie postaci (siedzący ~1,2 — ustawia wywołujący przez cel.y)
-    yawC = Math.atan2(_v.x, Math.max(0.05, _v.z)); pitchC = -Math.atan2(_v.y - oczy, Math.max(0.3, Math.hypot(_v.x, _v.z))) * 0.8;
+    // kierunek od GŁOWY (kość head — siedzący, stojący, różny wzrost) do celu, w układzie postaci bez skali
+    const g0 = (p.g.userData as { glowaKosc?: THREE.Object3D | null }).glowaKosc ?? ((p.g.userData as { glowaKosc?: THREE.Object3D | null }).glowaKosc = p.rig?.korzen.getObjectByName("head") ?? null);
+    if (g0) g0.getWorldPosition(_g); else _g.set(p.g.position.x, p.g.position.y + 1.2, p.g.position.z);
+    _v.copy(z.cel).sub(_g); p.g.getWorldQuaternion(_q).invert(); _v.applyQuaternion(_q);
+    yawC = Math.atan2(_v.x, Math.max(0.05, _v.z)); pitchC = -Math.atan2(_v.y, Math.max(0.3, Math.hypot(_v.x, _v.z))) * 0.8;
   }
   // odwrócenie wzroku: spojrzenie w dół i w bok (zakłopotanie / złość)
   yawC += z.unik * (z.faza % 2 > 1 ? 0.5 : -0.5); pitchC += z.unik * 0.25;

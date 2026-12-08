@@ -9,7 +9,8 @@ import { LogoMarki } from "./LogoMarki";
 import { K, st, web } from "./styl";
 
 import { kity, kompletRoli, type Kit } from "./strojeDane";
-import { naszywkaLigi, StrojSvg } from "./StrojSvg";
+import { naszywkaLigi, StrojSvg, StrojSvgPlaski } from "./StrojSvg";
+import { NAZWA_WARIANTU_GETROW, type WariantGetrow } from "../engine/kompletMeczowy";
 import { Stroj360, type Komplet360 } from "./stroj360/Stroj360";
 import { strojMeczu } from "./naszywkiObraz";
 import { NAZWA_MIEJSCA } from "../engine/generatorReklamStroju";
@@ -55,8 +56,9 @@ export function StrojZawodnika({ s, klub, numer, nazwisko, bramkarz }: { s: Stan
   const z = (klub.zawodnicy ?? []).map((id) => s.zawodnicy[id]).find((x) => x && x.nazwisko === nazwisko && (x.numer ?? 0) === (numer ?? 0));
   const sez = `${s.sezon}/${String(s.sezon + 1).slice(2)}`;
   const komplety: Komplet360[] = (bramkarz ? k.bramkarz : k.pole).map((kt) => ({ etykieta: /\d{4}/.test(kt.nazwa) ? kt.nazwa : `${kt.nazwa.replace(/^BR\s*/, "Bramkarski ")} ${sez}`, kit: kt, bramkarz }));
-  return <Stroj360 komplety={komplety} kompakt szer={104} wys={156} numer={numer || undefined} nazwisko={nazwisko ? nazwiskoNaKoszulce(nazwisko) : undefined} herb={uriHerbu(klub)}
-    sponsorzy={sponsorzyStroju(s, klub)} naszywki={strojMeczu(s, null, klub.id, { bezEdycji: true }).projekt} zawodnik={z} poziom={klub.poziom} tytul={`${nazwisko ?? ""} — stroje ${klub.nazwa} ${sez}`} />;
+  const smZ = strojMeczu(s, null, klub.id, { bezEdycji: true }); // nazwisko na plecach wg szczebla (ligi ZPN — często same numery)
+  return <Stroj360 komplety={komplety} kompakt szer={104} wys={156} numer={numer || undefined} nazwisko={nazwisko && smZ.nadruki.nazwiska ? nazwiskoNaKoszulce(nazwisko) : undefined} herb={uriHerbu(klub)}
+    sponsorzy={sponsorzyStroju(s, klub)} naszywki={smZ.projekt} zawodnik={z} poziom={klub.poziom} tytul={`${nazwisko ?? ""} — stroje ${klub.nazwa} ${sez}`} />;
 }
 
 /** Opis zestawu naszywek do podpisu (nazwy naszywek albo udokumentowany brak). */
@@ -130,6 +132,18 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
           ))}
         </>
       )}
+      <Text style={[st.naglowek, { marginTop: 8 }]}>Komplet meczowy</Text>
+      <Text style={[st.maly, { marginTop: 2 }]}>Śliniak pod kołnierzem: {sm.sliniak.jest ? `${sm.sliniak.marka ?? "sponsor tytularny"} na wszystkich kompletach (3 z pola i 3 bramkarskie)` : `brak — ${sm.sliniak.powod}`}.</Text>
+      <Text style={[st.maly, { marginTop: 2 }]}>Numery i nazwiska: {sm.nadruki.opis}.</Text>
+      <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "space-around", marginTop: 4 }]}>
+        {(["zrolowane", "doKolana", "nadKolano"] as WariantGetrow[]).map((w, i) => (
+          <View key={w} style={{ alignItems: "center", width: 96 }}>
+            <StrojSvgPlaski kit={dom} szer={64} nogi={{ wariant: w, tasma: i === 1 ? "podKolanem" : null, nagolennik: "#1e88e5", buty: ["#111111", "#f4f4f4", "#d4ff1e"][i] }} />
+            <Text style={[st.maly, { fontSize: 11, textAlign: "center" }]}>{NAZWA_WARIANTU_GETROW[w]}{i === 1 ? " + taśma" : ""}</Text>
+          </View>
+        ))}
+      </View>
+      <Text style={[st.maly, { marginTop: 2 }]}>Na mecz: nagolenniki obowiązkowe i zakryte getrem (przy zrolowanym — małe), taśma tylko w kolorze getra; w chłodzie długi rękaw albo koszulka termoaktywna w kolorze rękawa i legginsy w kolorze spodenek (cała drużyna jednakowo); rękawiczki dozwolone, komin na boisku zakazany — tylko na ławce; bramkarz w kolorze odróżniającym go od obu drużyn i sędziów, w mrozie może zagrać w spodniach dresowych; buty i korki dobierane do murawy (wkręty na mokrą trawę, korki na sztuczną).</Text>
       <Text style={[st.maly, { marginTop: 4 }]}>Na koszulce: {Object.entries(sponzy).filter(([m]) => m !== "producent").map(([m, n]) => `${n} (${NAZWA_MIEJSCA[m as keyof typeof NAZWA_MIEJSCA] ?? m})`).join(", ") || "bez reklam"}.</Text>
       {sm.reklamy.utraceni.length > 0 && (
         <Text style={[st.maly, { marginTop: 2, color: K.akcent }]}>Bez koszulki w tej wersji: {sm.reklamy.utraceni.map((e) => e.nazwa).join(", ")} — klauzula: ekspozycja zastępcza na stadionie i w programie.</Text>

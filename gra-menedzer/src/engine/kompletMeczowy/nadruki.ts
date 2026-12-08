@@ -1,0 +1,56 @@
+// Komplet meczowy — numery i nazwiska na koszulkach wg szczebla rozgrywek (realia polskiej piłki).
+//
+//  • Ekstraklasa — numery stałe 1–99 i nazwiska obowiązkowe (regulamin strojów Ekstraklasy S.A.).
+//  • Betclic 1./2./3. Liga — Podręcznik marketingowy PZPN 2025/26 art. 6: numery 1–99 przypisane na cały sezon (ust. 8–9),
+//    numer na plecach 25–35 cm (ust. 10), na prawej nogawce 10–12 cm (ust. 11), nazwisko OBOWIĄZKOWE nad numerem, wielkimi
+//    literami 5,5–7,5 cm, w kolorze numeru (ust. 13–16); dopuszczalne imię albo pseudonim.
+//  • Ligi ZPN (IV liga → klasa C) — Uchwała PZPN IX/140 § 11: zawodnicy MUSZĄ mieć ponumerowane koszulki zgodnie z protokołem,
+//    stałe numery tylko ZALECANE; nazwisk nikt nie wymaga. W praktyce: IV liga — większość klubów z nazwiskami i stałymi
+//    numerami, okręgówka — część, klasy A/B/C — zwykle same numery 1–18 z kompletu (koszulki „po kolei”, numer z protokołu).
+// Wybór dla klubu deterministyczny z (klub, sezon) — zmienia się dopiero z nowym kompletem (awans = nowe koszulki z nazwiskami).
+export type ZasadaNumerow = "stale" | "meczowe";
+export interface NadrukiDruzyny {
+  nazwiska: boolean; numery: ZasadaNumerow; /** zakres numerów */ zakres: [number, number];
+  /** numer na spodenkach */ numerSpodenki: boolean; opis: string; pewnosc: "V" | "gra"; zrodlo: string;
+}
+const h32 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const u = (t: string) => (h32(t) % 10000) / 10000;
+
+/** Szczebel „praktyczny” z poziomu i nazwy ligi (poziomy ZPN różnią się między województwami). */
+export function szczebelNadrukow(poziom: number, nazwaLigi?: string): "ekstraklasa" | "centralna" | "iv" | "v" | "okregowa" | "a" | "b" {
+  const n = (nazwaLigi ?? "").toLowerCase();
+  if (poziom <= 1) return "ekstraklasa";
+  if (poziom <= 4) return "centralna";
+  if (/klasa\s*[bc]\b|\bb[- ]klasa|\bc[- ]klasa/.test(n)) return "b";
+  if (/klasa\s*a\b|\ba[- ]klasa/.test(n)) return "a";
+  if (/okręgow|okregow/.test(n)) return "okregowa";
+  if (/\bv liga|5\. liga/.test(n)) return "v";
+  if (poziom === 5) return "iv";
+  return poziom === 6 ? "okregowa" : poziom === 7 ? "a" : "b";
+}
+
+/** Nadruki drużyny w sezonie (klub, rozgrywki ligowe klubu). Puchar/sparing — te same koszulki co w lidze. */
+export function nadrukiDruzyny(klubId: string, sezon: number, poziom: number, nazwaLigi?: string): NadrukiDruzyny {
+  const sz = szczebelNadrukow(poziom, nazwaLigi);
+  if (sz === "ekstraklasa" || sz === "centralna")
+    return { nazwiska: true, numery: "stale", zakres: [1, 99], numerSpodenki: true, pewnosc: "V", zrodlo: "pmBetclic2526",
+      opis: sz === "ekstraklasa" ? "numery stałe 1–99 i nazwiska nad numerem (obowiązek)" : "numery przypisane na cały sezon (1–99), nazwisko nad numerem obowiązkowe, numer na prawej nogawce" };
+  // ligi ZPN: prawdopodobieństwo nazwisk i stałych numerów maleje ze szczeblem (stałe dla klubu i sezonu)
+  const P: Record<typeof sz, [number, number]> = { iv: [0.7, 0.85], v: [0.45, 0.65], okregowa: [0.3, 0.55], a: [0.1, 0.3], b: [0.03, 0.15] } as Record<typeof sz, [number, number]>;
+  const [pN, pS] = P[sz];
+  const nazwiska = u(`nadruki:${klubId}:${sezon}:n`) < pN, stale = nazwiska || u(`nadruki:${klubId}:${sezon}:s`) < pS;
+  const numerSpodenki = sz === "iv" || u(`nadruki:${klubId}:${sezon}:sp`) < 0.4;
+  const opis = `${stale ? "stałe numery" : "numery 1–18 z kompletu wg protokołu"}${nazwiska ? ", nazwiska na plecach" : ", bez nazwisk"}${numerSpodenki ? "" : ", spodenki bez numeru"} — w lidze ZPN nazwiska nie są wymagane (obowiązkowe tylko ponumerowane koszulki zgodnie z protokołem)`;
+  return { nazwiska, numery: stale ? "stale" : "meczowe", zakres: stale ? [1, 99] : [1, 18], numerSpodenki, pewnosc: "gra", zrodlo: "ix140", opis };
+}
+
+// ——— rejestr zawodników → nadruki (sceny 3D, które znają tylko id zawodnika: generatorUbioru → ui/ubior3d) ———
+const REJESTR = new Map<string, NadrukiDruzyny>();
+/** Rejestruje nadruki dla składu drużyny (wołane przy budowie stroju meczu — ui/naszywkiObraz.strojMeczu). */
+export function rejestrujNadruki(ids: readonly string[] | undefined, n: NadrukiDruzyny) {
+  if (!ids) return;
+  if (REJESTR.size > 4000) REJESTR.clear(); // pamięć ograniczona: kilka składów naraz wystarcza
+  for (const id of ids) REJESTR.set(id, n);
+}
+/** Nadruki zawodnika (z ostatnio zbudowanego stroju jego drużyny) albo undefined. */
+export function nadrukiZawodnika(id: string): NadrukiDruzyny | undefined { return REJESTR.get(id); }

@@ -1,6 +1,7 @@
 // KOLIZJE OTOCZENIA Z BOISKIEM: dla każdego klubu z danymi OSM buduje plan otoczenia (src/ui/three/otoczenie/plan.ts, ta sama
 // funkcja co w grze) i sprawdza, czy żadna bryła ani powierzchnia nie wchodzi na murawę (prostokąt boiska z marginesem):
-// budynki (wielokąty), płoty, żywopłoty, drzewa, latarnie, słupy, auta, POI, parkingi, lasy, wody, użytki-zabudowa, inne boiska.
+// budynki (wielokąty), płoty, żywopłoty, drzewa, latarnie, słupy, auta, POI, parkingi, utwardzenia, inne boiska (bramki,
+// piłkochwyty). Lasy, wody i pola to warstwy gruntu pod murawą — tylko zliczane.
 //   npx tsx scripts/studio-grafiki/generatory/stadiony/kolizjeOtoczenia.ts [--json plik] [--klub nazwa] [--max N]
 import { writeFileSync } from "fs";
 import { OTOCZENIE_OSM } from "../../../../src/data/otoczenieOsm";
@@ -20,6 +21,7 @@ const polyNaBoisku = (p: P2[], zamk = true) => p.some(([x, z]) => wRect(x, z)) |
 const KL = arg("--klub"), MAX = +(arg("--max") ?? 1e9);
 const kluby = Object.keys(OTOCZENIE_OSM).filter((k) => !KL || k === KL).slice(0, MAX);
 const strefa = { hx: DL / 2 + 20, hz: SZ / 2 + 22 }; // najmniejsza strefa stadionu (bez trybun) — najostrzejszy test
+const grunt = { las: 0, woda: 0, pole: 0 };
 const wyn: { klub: string; kolizje: Record<string, number>; przyklad: string[] }[] = []; const suma: Record<string, number> = {};
 for (const k of kluby) {
   const d = otoczenieKlubu(k); if (!d) continue;
@@ -36,14 +38,15 @@ for (const k of kluby) {
   for (const t of plan.poi) if (wRect(t.x, t.z)) dodaj("poi", String(t.k));
   for (const p of plan.parkingi) if (polyNaBoisku(p)) dodaj("parking", "");
   for (const p of plan.utwardzenia) if (polyNaBoisku(p.p)) dodaj("utwardzenie", p.rodzaj);
-  for (const l of plan.lasy) if (polyNaBoisku(l.p)) dodaj("las", "");
-  for (const w of plan.wody) if (polyNaBoisku(w)) dodaj("woda", "");
+  // las, woda, pola uprawne to warstwy GRUNTU (bez zapisu głębi, pod murawą) — liczone osobno, nie są błędem
+  for (const l of plan.lasy) if (polyNaBoisku(l.p)) grunt.las++;
+  for (const w of plan.wody) if (polyNaBoisku(w)) grunt.woda++;
   for (const b of plan.boiska) { const ux = Math.cos(b.kat), uz = Math.sin(b.kat), vx = -uz, vz = ux, L = b.dl / 2, W = b.sz / 2; const r: P2[] = [[b.x - ux * L - vx * W, b.z - uz * L - vz * W], [b.x + ux * L - vx * W, b.z + uz * L - vz * W], [b.x + ux * L + vx * W, b.z + uz * L + vz * W], [b.x - ux * L + vx * W, b.z - uz * L + vz * W]]; if (polyNaBoisku(r)) dodaj("boisko", `${b.dl}×${b.sz}`); }
-  for (const p of plan.pola) if (p.wiel && polyNaBoisku(p.wiel)) dodaj("pole", "");
+  for (const p of plan.pola) if (p.wiel && polyNaBoisku(p.wiel)) grunt.pole++;
   if (Object.keys(kol).length) wyn.push({ klub: k, kolizje: kol, przyklad: prz });
 }
 console.log(`klubów z OSM: ${kluby.length}, z kolizjami na murawie: ${wyn.length}`);
-console.log("rodzaje:", JSON.stringify(suma));
+console.log("rodzaje:", JSON.stringify(suma), "· warstwy gruntu pod murawą (nie błąd):", JSON.stringify(grunt));
 for (const w of wyn.slice(0, 25)) console.log(` • ${w.klub}: ${w.przyklad.join(" | ")}`);
 if (arg("--json")) writeFileSync(arg("--json")!, JSON.stringify({ kluby: kluby.length, zle: wyn.length, suma, wyn }, null, 1));
 process.exitCode = wyn.length ? 1 : 0;

@@ -53,10 +53,11 @@ export interface PropsStroju { kit: StrojRysunek; szer?: number; bramkarz?: bool
   /** (3D) edycja okolicznościowa (generatorBrandinguLig/edycje) */ edycja?: import("./three/wzorStroju").EdycjaProjektu;
   /** (3D) opaski: kapitańska, żałobna */ opaski?: import("./three/wzorStroju").OpaskiProjektu;
   /** wymuś grafikę wektorową (bez 3D) */ plaski?: boolean;
+  /** (2D) nogi z kompletu meczowego (kompletMeczowy/getry): wariant getrów, taśma, kolor nagolennika i butów */ nogi?: { wariant: "zrolowane" | "doKolana" | "nadKolano"; tasma?: "podKolanem" | "kostka" | null; nagolennik?: string; buty?: string; skora?: string };
   /** dotknięcie otwiera okno „Strój 360°” (obrót palcem/myszą); obiekt — dodatkowe opcje (komplety do przełączania, zawodnik, tytuł) */ podglad360?: boolean | Partial<Opcje360> }
 
 /** Grafika wektorowa kompletu (zapas bez WebGL i do pierwszego wyrenderowania stroju 3D). */
-export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka: naszywkaLegacy, naszywki, sponsor, skora }: PropsStroju) {
+export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer, tyl, nazwisko, naszywka: naszywkaLegacy, naszywki, sponsor, skora, nogi }: PropsStroju) {
   // pełny układ naszywek meczu (rozgrywki TEGO meczu) zastępuje stałą naszywkę ligi — także w grafice wektorowej
   const naszywka = naszywki ? null : naszywkaLegacy;
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -259,12 +260,17 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
           <Path d={SPODENKI} fill={`url(#${cien}t)`} />
           <Path d="M50 97 L50 86" stroke="rgba(0,0,0,0.18)" strokeWidth={0.7} />
           {/* getry */}
+          {/* nogi z kompletu meczowego: getry zrolowane (skóra + krawędź nagolennika mini nad wałkiem) / nad kolano (getr pod spodenki) */}
+          {nogi && nogi.wariant !== "doKolana" ? [30, 56].map((x) => nogi.wariant === "zrolowane"
+            ? <G key={`n${x}`}><Path d={`M${x + 0.4} 112.5 L${x + 13.6} 112.5 L${x + 13.4} 124 L${x + 0.6} 124 Z`} fill={nogi.skora ?? "#d7a989"} /><Rect x={x + 3.5} y={118.5} width={7} height={5} rx={1.2} fill={nogi.nagolennik ?? "#111111"} /></G>
+            : <Path key={`n${x}`} d={`M${x + 0.2} 111 L${x + 13.8} 111 L${x + 14} 116 L${x} 116 Z`} fill={getry} stroke={kontur} strokeWidth={0.8} />) : null}
           {[30, 56].map((x) => (
             <G key={x}>
               <Path d={`M${x} 116 L${x + 14} 116 L${x + 13} 141 L${x + 1} 141 Z`} fill={getry} stroke={kontur} strokeWidth={0.8} />
-              <Rect x={x} y={116} width={14} height={5} fill={trimG} />
-              <Rect x={x + 0.4} y={123} width={13.4} height={2} fill={trimG} opacity={0.8} />
-              <Path d={`M${x + 1} 141 L${x + 13} 141 Q${x + 17} 143 ${x + 16} 148 L${x - 1} 148 Q${x - 1} 143 ${x + 1} 141 Z`} fill="#16181d" />
+              {nogi?.wariant === "zrolowane" ? <Rect x={x + 0.2} y={122.6} width={13.6} height={3.4} rx={1.4} fill={getry} stroke="rgba(0,0,0,0.35)" strokeWidth={0.5} /> : <Rect x={x} y={nogi?.wariant === "nadKolano" ? 111 : 116} width={14} height={nogi?.wariant === "nadKolano" ? 2.6 : 5} fill={trimG} />}
+              {nogi?.wariant === "zrolowane" ? null : <Rect x={x + 0.4} y={123} width={13.4} height={2} fill={trimG} opacity={0.8} />}
+              {nogi?.tasma ? <Rect x={x + 0.3} y={nogi.tasma === "kostka" ? 136.5 : 118} width={13.4} height={1.8} fill={getry} stroke="rgba(0,0,0,0.3)" strokeWidth={0.4} /> : null}
+              <Path d={`M${x + 1} 141 L${x + 13} 141 Q${x + 17} 143 ${x + 16} 148 L${x - 1} 148 Q${x - 1} 143 ${x + 1} 141 Z`} fill={nogi?.buty ?? "#16181d"} stroke={nogi?.buty ? "rgba(0,0,0,0.35)" : "none"} strokeWidth={0.5} />
               <Path d={`M${x} 116 L${x + 14} 116 L${x + 13} 141 L${x + 1} 141 Z`} fill={`url(#${cienS})`} />
               <Path d={`M${x + 3.5} 126 L${x + 3.7} 140 M${x + 7} 126 L${x + 7} 140 M${x + 10.5} 126 L${x + 10.3} 140`} stroke="rgba(0,0,0,0.12)" strokeWidth={0.5} />
               <Path d={`M${x} 116 L${x + 2.5} 116 L${x + 2.3} 141 L${x + 1} 141 Z`} fill="#000" opacity={0.16} />

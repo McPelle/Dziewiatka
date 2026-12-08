@@ -51,11 +51,18 @@ export function przewagaEfektywna(d: number, p: ParametrySzczebla): number {
   return nas + p.ogon * (d - nas);
 }
 
-/** Oczekiwane gole drużyny z siły ataku vs obrony rywala (bez atutu boiska, taktyki, pogody). */
-export function xgSil(atak: number, obronaRywala: number, poziom: number): number {
+/** Oczekiwane gole drużyny z siły ataku vs obrony rywala (bez atutu boiska, taktyki, pogody).
+ *  `skalaNachylenia` < 1 w meczu na żywo: tam przewaga działa dodatkowo w samej akcji (wykończenie vs bramkarz,
+ *  pewność strzelca, przewaga liczebna), więc wejście modelu jest łagodniejsze — wynik końcowy ten sam co w szybkim. */
+export function xgSil(atak: number, obronaRywala: number, poziom: number, skalaNachylenia = 1): number {
   const p = szczebel(poziom);
-  return p.baza * Math.exp(p.nachylenie * przewagaEfektywna(atak - obronaRywala, p));
+  return p.baza * Math.exp(p.nachylenie * skalaNachylenia * przewagaEfektywna(atak - obronaRywala, p));
 }
+
+/** Mecz na żywo / 3D (krokMinuty): skala nachylenia i korekta średniej goli per szczebel — zmierzone symulatorem
+ *  (scripts/model-wyniku/symulator.ts --model oba) tak, by oba silniki dawały te same rozkłady wyników. */
+export const NA_ZYWO = { nachylenie: 0.75, korekta: [0.86, 0.84, 0.85, 0.78, 0.8, 0.74, 0.8, 0.76, 0.79] as number[] };
+export const korektaNaZywo = (poziom: number) => NA_ZYWO.korekta[Math.max(0, Math.min(8, Math.round(poziom) - 1))];
 
 /** Atut własnego boiska szczebla (neutralny teren = 1). */
 export const atutSzczebla = (poziom: number, neutralny = false) => (neutralny ? 1 : szczebel(poziom).atut);
@@ -66,6 +73,10 @@ export interface KontekstMeczu {
   mn: [number, number];
   /** opis dla relacji (tylko gdy coś wyraźnego) */
   opis: string[];
+  /** dzień konia [gosp., gość] (1 = przeciętny), motywacja z tabeli, kto parkuje autobus — dla relacji na żywo */
+  dzien?: [number, number]; mot?: [string | undefined, string | undefined]; autobus?: "dom" | "gosc";
+  /** relacja: już powiedziane (bity: 1 motywacja, 2 autobus, 4 dzień konia) */
+  pow?: number;
 }
 
 /** Log-normalny los dnia drużyny (średnia 1). */
@@ -126,7 +137,7 @@ export function kontekstMeczu(s: StanGry, domId: string, goscId: string, o: { po
   if (bus < 0.95) opis.push(`${roz > 0 ? "goście" : "gospodarze"} parkują autobus`);
   // puchar: słabszy gospodarz „gra mecz życia”
   const pucharMn = o.puchar && roz < -3 ? 1.06 : 1;
-  return { mn: [kD * mD.mn * derby * bus * pucharMn, kG * mG.mn * derby * bus], opis };
+  return { mn: [kD * mD.mn * derby * bus * pucharMn, kG * mG.mn * derby * bus], opis, dzien: [kD, kG], mot: [mD.opis, mG.opis], autobus: bus < 0.95 ? (roz > 0 ? "gosc" : "dom") : undefined };
 }
 
 // ——— Stan gry (wynik na boisku) ———

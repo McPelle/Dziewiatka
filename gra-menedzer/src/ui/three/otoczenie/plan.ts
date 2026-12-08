@@ -532,10 +532,27 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
     poi.push(e);
   }
   licz("budynki", budynki.length);
+  // ——— OSTATNIE SITO: nic stojącego nie wchodzi na murawę ani trybuny (strefa stadionu) ———
+  // Płoty i żywopłoty posesji (tylna siatka, boki działki), auta z podjazdów, utwardzenia, przewody i „boiska obok” z OSM
+  // (całe kompleksy sportowe: środek poza strefą, a prostokąt z bramkami i piłkochwytami na naszym boisku) bywały w strefie.
+  // Test: npx tsx scripts/studio-grafiki/generatory/stadiony/kolizjeOtoczenia.ts (wszystkie kluby z OSM, 0 kolizji).
+  const wielWStrefie = (p: P2[], zamk = true) => p.some(([x, z]) => wStrefie(x, z, -1)) || (zamk && p.length >= 3 && wSrodku(0, 0, p)) || p.some((q, i) => (zamk || i < p.length - 1) && odcinekWStrefie(q, p[(i + 1) % p.length]));
+  const linieBezStrefy = <T extends { p: P2[] }>(l: T): T[] => { const out: T[] = []; let cur: P2[] = [];
+    for (let i = 0; i < l.p.length; i++) { const q = l.p[i]; if (wStrefie(q[0], q[1], -1)) { if (cur.length > 1) out.push({ ...l, p: cur }); cur = []; continue; }
+      if (cur.length && odcinekWStrefie(cur[cur.length - 1], q)) { if (cur.length > 1) out.push({ ...l, p: cur }); cur = []; } cur.push(q); }
+    if (cur.length > 1) out.push({ ...l, p: cur }); return out; };
+  const pr = { ploty: ploty.length, zyw: zywoploty.length, auta: auta.length, utw: utwardzenia.length, boiska: boiska.length };
+  const plotyOk = ploty.flatMap(linieBezStrefy), zywoOk = zywoploty.flatMap(linieBezStrefy);
+  const punktOk = (t: { x: number; z: number }) => !wStrefie(t.x, t.z, 0.5);
+  const autaOk = auta.filter(punktOk), drzewaOk = drzewa.filter(punktOk), lampyOk = lampy.filter(punktOk), slupyOk = slupy.filter(punktOk), poiOk = poi.filter(punktOk), kaluzeOk = kaluze.filter(punktOk);
+  const przewodyOk = przewody.filter((q) => !odcinekWStrefie([q.a[0], q.a[2]], [q.b[0], q.b[2]]));
+  const utwOk = utwardzenia.filter((u) => !wielWStrefie(u.p));
+  const boiskaOk = boiska.filter((b) => { const ux = Math.cos(b.kat), uz = Math.sin(b.kat); return !wielWStrefie(rogi({ cx: b.x, cz: b.z, ux, uz, L: b.dl, W: b.sz })); });
+  licz("sito_ploty", pr.ploty - plotyOk.length); licz("sito_auta", pr.auta - autaOk.length); licz("sito_boiska", pr.boiska - boiskaOk.length); licz("sito_utwardzenia", pr.utw - utwOk.length);
   return {
-    klucz, wies, miejskosc, w, siatka: S, strefa, budynki, ploty, zywoploty, drzewa, lampy, slupy, przewody, auta, drogi, utwardzenia, kaluze, pola, poi,
-    parkingi: d.parkingi.map((p) => p.p).filter((p) => !p.some(([x, z]) => wStrefie(x, z, -3))), tory: d.tory.map((t) => t.p), wody: d.wody.map((w2) => w2.p), cieki: d.cieki.map((c) => ({ p: c.p, w: c.k === 0 ? 12 : c.k === 1 ? 3.5 : 1.6 })),
-    boiska, uzytki, lasy: d.lasy, stat,
+    klucz, wies, miejskosc, w, siatka: S, strefa, budynki, ploty: plotyOk, zywoploty: zywoOk, drzewa: drzewaOk, lampy: lampyOk, slupy: slupyOk, przewody: przewodyOk, auta: autaOk, drogi, utwardzenia: utwOk, kaluze: kaluzeOk, pola, poi: poiOk,
+    parkingi: d.parkingi.map((p) => p.p).filter((p) => !wielWStrefie(p)), tory: d.tory.map((t) => t.p), wody: d.wody.map((w2) => w2.p), cieki: d.cieki.map((c) => ({ p: c.p, w: c.k === 0 ? 12 : c.k === 1 ? 3.5 : 1.6 })),
+    boiska: boiskaOk, uzytki, lasy: d.lasy, stat,
   };
 }
 
