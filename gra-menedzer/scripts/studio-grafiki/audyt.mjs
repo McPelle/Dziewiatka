@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// STUDIO GRAFICZNE — BRAMKA JAKOŚCI interfejsu. Przechodzi główne ekrany na dwóch profilach (iPhone 390×844 i Pixel 7 412×915)
+// STUDIO GRAFICZNE — BRAMKA JAKOŚCI interfejsu. Przechodzi główne ekrany na profilach urządzeń (domyślnie iPhone 390×844 i Pixel 7 412×915;
+// --profile: także tablety, laptop 1280×800, MacBook 1440×900, Full HD 1920×1080, Galaxy S, słaby Android z CPU ×4 — profile.mjs)
 // i dla każdego ekranu:
 //   • zrzut + porównanie piksel po pikselu z poprzednim przebiegiem (--porownaj <katalog>) → obraz różnic i % zmienionych pikseli,
 //   • ucięty tekst (scrollWidth > clientWidth przy overflow: hidden, bez wielokropka), nakładające się elementy klikalne,
@@ -10,7 +11,7 @@
 //   • budżet paczki startowej (--budzet-kb, domyślnie 9000 kB dla wejściowego JS).
 // Raport: <wyjście>/raport.html + wynik.json; kod wyjścia 1, gdy przekroczono progi (bramka).
 //   node scripts/studio-grafiki/audyt.mjs <nazwa> [--katalog dir | --url http://…] [--porownaj <katalog poprzedniego przebiegu>]
-//        [--klub "Górnik Zabrze"] [--liga "PKO BP Ekstraklasa"] [--cpu 2] [--budzet-kb 9000]
+//        [--klub "Górnik Zabrze"] [--liga "PKO BP Ekstraklasa"] [--cpu 2] [--budzet-kb 9000] [--profile iphone,android|telefony|tablety|komputery|wszystkie]
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import fs from "node:fs"; import net from "node:net"; import path from "node:path"; import os from "node:os";
@@ -24,10 +25,10 @@ const nazwa = process.argv[2] && !process.argv[2].startsWith("--") ? process.arg
 const WY = path.join(TMP, nazwa); fs.rmSync(WY, { recursive: true, force: true }); fs.mkdirSync(WY, { recursive: true });
 const POR = arg("--porownaj"); const KLUB = arg("--klub", "Górnik Zabrze"), LIGA = arg("--liga", "PKO BP Ekstraklasa"); const CPU = +arg("--cpu", "2");
 const PROGI = { kontrast: 0, ucietych: 0, malychCelow: 8, clsEkranu: 0.1, najdluzszeZadanieMs: 1500, budzetKB: +arg("--budzet-kb", "9000") };
-const PROFILE = {
-  iphone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" },
-  android: { viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36" },
-};
+// profile urządzeń ze wspólnego modułu (scripts/studio-grafiki/profile.mjs): --profile iphone,android (domyślnie),
+// grupy telefony | tablety | komputery | wszystkie, np. --profile desktop,fullhd,ipad,galaxy-s,android-slaby
+import { PROFILE as WSZYSTKIE_PROFILE, kontekstProfilu, wybierzProfile } from "./profile.mjs";
+const PROFILE = Object.fromEntries(wybierzProfile(arg("--profile")).map((n) => [n, kontekstProfilu(n)]));
 let url = arg("--url"), serwer = null, katalog = arg("--katalog", path.join(TMP, "szybki"));
 if (!url) { const port = await new Promise((r) => { const n = net.createServer(); n.listen(0, "127.0.0.1", () => { const q = n.address().port; n.close(() => r(q)); }); }); serwer = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: katalog, stdio: "ignore" }); url = `http://127.0.0.1:${port}/`; await new Promise((r) => setTimeout(r, 1200)); }
 
@@ -97,7 +98,7 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
     try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {}
   });
   const p = await ctx.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("dialog", (d) => d.accept().catch(() => {}));
-  const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU });
+  const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: WSZYSTKIE_PROFILE[prof]?.cpu ?? CPU }); // słabszy Android: własne spowolnienie profilu (×4)
   const ekrany = []; wynik.profile[prof] = { ekrany, bledy };
   const reset = () => p.evaluate(() => { window.__lt = []; window.__ev = []; window.__cls = 0; });
   const klik = async (t, ex = false) => { try { const l = ex ? p.getByText(t, { exact: true }) : p.getByText(t); await l.last().click({ timeout: 8000 }); return true; } catch { return false; } };

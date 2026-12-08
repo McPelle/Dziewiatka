@@ -22,8 +22,10 @@ export interface PrognozaDnia {
 /** Zaburzony („prognozowany") dzień — błąd rośnie z wyprzedzeniem. */
 export function dzienPrognozowany(lok: Lokalizacja, ziarno: number, d: DzienPogody, nrWydania: number): { df: DzienPogody; szansa: number; L: number } {
   const L = Math.max(0, d.nr - nrWydania);
-  const eT = gauss(ziarno, 51, d.nr, nrWydania, lok.id) * (0.6 + 0.5 * L);
-  const sW = 0.12 + 0.2 * L;
+  // błąd rośnie do ok. 10 dni; dalej prognoza to już klimatologia — bez ograniczenia mecz za 5 tygodni dostawał ±19°C (41°C w Białymstoku)
+  const Le = Math.min(L, 10);
+  const eT = gauss(ziarno, 51, d.nr, nrWydania, lok.id) * (0.6 + 0.5 * Le);
+  const sW = 0.12 + 0.2 * Le;
   const w2 = d.w + gauss(ziarno, 52, d.nr, nrWydania, lok.id) * sW;
   const szansa = Math.round(100 * (1 - fi((d.prog - w2) / Math.max(0.15, sW * 0.9 + 0.15))));
   let opad = d.opad, rodzaj = d.rodzaj, swiezySnieg = d.swiezySnieg;
@@ -33,8 +35,8 @@ export function dzienPrognozowany(lok: Lokalizacja, ziarno: number, d: DzienPogo
     opad = Math.round((2 + 5 * (w2 - d.prog)) * 10) / 10;
     rodzaj = tSr <= 0.3 ? (opad >= 8 ? "sniezyca" : "snieg") : tSr <= 2 ? "deszczSnieg" : d.mies >= 4 && d.mies <= 8 && d.tMax + eT >= 23 ? "burza" : "deszcz";
     swiezySnieg = rodzaj === "snieg" || rodzaj === "sniezyca" ? opad * 1.2 : rodzaj === "deszczSnieg" ? opad * 0.5 : 0;
-  } else if (d.opad >= 1) opad = Math.max(1, Math.round(d.opad * (1 + gauss(ziarno, 53, d.nr, nrWydania) * 0.15 * L) * 10) / 10);
-  const porywy = Math.max(10, Math.round(d.porywy * (1 + gauss(ziarno, 54, d.nr, nrWydania) * 0.07 * L)));
+  } else if (d.opad >= 1) opad = Math.max(1, Math.round(d.opad * (1 + gauss(ziarno, 53, d.nr, nrWydania) * 0.15 * Le) * 10) / 10);
+  const porywy = Math.max(10, Math.round(d.porywy * (1 + gauss(ziarno, 54, d.nr, nrWydania) * 0.07 * Le)));
   // mgłę prognozuje się słabo: na dłużej niż dzień — tylko „możliwe mgły" (tu: pomijamy), na jutro trafnie w ok. 70%
   const mgla: 0 | 1 | 2 = L <= 1 && d.mgla && u01(ziarno, 55, d.nr, nrWydania) < 0.7 ? d.mgla : 0;
   const df: DzienPogody = { ...d, tSr: r1(tSr), tMax: r1(d.tMax + eT), tMin: r1(d.tMin + eT), opad, rodzaj, swiezySnieg, porywy, mgla, mglaCalyDzien: mgla ? d.mglaCalyDzien : false, w: w2,

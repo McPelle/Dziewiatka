@@ -42,6 +42,11 @@ const sr = (x: number[]) => (x.length ? x.reduce((a, b) => a + b, 0) / x.length 
 export interface OpcjePlanu { formacja?: string; rywalId?: string; uSiebie?: boolean; puchar?: boolean }
 
 /** Pełny plan asystenta na najbliższy mecz (bez zmian stanu gry). */
+/** Plan bez ryzyka wyjątku (UI, narzędzia): przy nietypowym stanie świata zwraca null zamiast rzucać. */
+export function planAsystentaBezpieczny(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta | null {
+  try { return planAsystenta(s, o); } catch (e) { console.warn("generatorTaktyki: plan", e); return null; }
+}
+
 export function planAsystenta(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta {
   zarejestrujWarianty();
   const klubId = s.mojKlub; const k = s.kluby[klubId];

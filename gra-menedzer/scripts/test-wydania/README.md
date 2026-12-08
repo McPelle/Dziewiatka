@@ -7,13 +7,13 @@ bash scripts/test-wydania/pelny.sh                        # PRZED wydaniem: siln
 bash scripts/test-wydania/pelny.sh --strona <katalog>     # inny katalog builda (expo export + scripts/build-strona.mjs)
 bash scripts/test-wydania/pelny.sh --po-wydaniu [URL]     # PO wydaniu: https://mcpelle.github.io/Dziewiatka/
 ```
-Opcje: `--wyjscie <katalog>`, `--bez-grafiki`, `--tylko-e2e`, `--profile iphone,android`, `--scisle`.
+Opcje: `--wyjscie <katalog>`, `--bez-grafiki`, `--tylko-e2e`, `--profile iphone,android`, `--scisle`; `TEST_WYDANIA_MNOZNIK=2` wydłuża limity kroków, gdy maszynę dławią inne zadania (raport podaje obciążenie).
 Kod wyjścia 0 = ZIELONY (można wydawać), 1 = CZERWONY, 2 = brak builda albo zła opcja. Raport: `<wyjście>/raport.txt`
 (domyślnie `$SCRATCHPAD/test_wydania/<data>/`), logi każdego kroku obok.
 
 ## Co sprawdza (przed wydaniem, cel < 15 min)
 Faza 1 (równolegle, każdy krok z limitem czasu):
-- `npx tsc --noEmit` — czysty;
+- `npx tsc --noEmit` — czysty; strażnik `scripts/straznik/sprawdz.ts` — 0 błędów;
 - `scripts/testy-gry/uruchom.ts --szybko` (6 karier × 1 sezon, ziarno stałe w obrębie dnia);
 - fuzzer audytu 2026 (`scripts/audyt-2026/fuzzer.ts`, 150 dni) — wyjątek silnika albo „undefined/NaN” w tekście = błąd, reszta to uwagi;
 - `scripts/sztab/determinizm.ts --dni 30` — ta sama kariera dwa razy = ten sam stan, stałe DNA personelu.

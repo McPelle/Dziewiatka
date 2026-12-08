@@ -133,7 +133,7 @@ export function rozliczBonusy(s: StanGry, poSezonie = false): void {
     const spelniony = b.war === "awans" ? pl.poziom < b.pz : poSezonie && s.sezon === b.do && !!z && z.klubId === pl.id && (z.mecze ?? 0) >= (b.prog ?? 15);
     if (spelniony) {
       pl.kasa -= b.kw; dla.kasa += b.kw;
-      const co = b.war === "awans" ? `awans ${dopKlubu(pl.nazwa)}` : `${b.prog ?? 15} występów ${z ? `${z.imie} ${z.nazwisko}` : "zawodnika"}`;
+      const co = b.war === "awans" ? `awans ${dopKlubu(pl.nazwa)}` : `${b.prog ?? 15} występów ${z ? `${imieINazwisko(z)}` : "zawodnika"}`;
       if (dla.id === s.mojKlub) wiesc(s, "g", `💰 Bonus z umowy transferowej: ${co} — ${pl.nazwa} przelewa ${zl(b.kw)}.`, true);
       if (pl.id === s.mojKlub) wiesc(s, "g", `💸 Bonus z umowy transferowej dla ${dopKlubu(dla.nazwa)} (${co}): ${zl(b.kw)}.`, true);
       return false;

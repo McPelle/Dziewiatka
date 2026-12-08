@@ -89,6 +89,7 @@ export function studioPogodySwiatla(o: {
   // pory roku (engine/pogoda → sezonSceny): liście jesienią, grad, szron/śnieg na trybunach, kibice w czapkach
   let sezon: ReturnType<typeof zbudujSezon> = null;
   try { sezon = zbudujSezon(scena, p, o.stad.grupa, { renderer }); } catch (e) { if (typeof console !== "undefined") console.warn("sezon3d:", e); }
+  if (sezon && ustawieniaStudia() && typeof window !== "undefined") (window as unknown as { __sezonPogody?: unknown }).__sezonPogody = { wlacz: (b: boolean) => sezon?.wlacz(b), sezon: () => p.sezon }; // zrzuty przed/po pór roku w tym samym kadrze
   // studio (zrzuty/pomiary): przełącznik A/B w tej samej scenie — koszt klatki z efektami studia i bez nich
   if (ustawieniaStudia() && typeof window !== "undefined") (window as unknown as { __pogodaSwiatlo?: unknown }).__pogodaSwiatlo = {
     plan: () => ({ ...p, slonce: undefined, data: p.data.toISOString().slice(0, 10) }),

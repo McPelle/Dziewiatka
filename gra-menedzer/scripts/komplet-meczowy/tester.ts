@@ -30,10 +30,10 @@ console.warn = () => {}; const log0 = console.log; console.log = () => {};
 let bledy = 0, testy = 0; const bl: Map<string, number> = new Map();
 const ok = (w: boolean, kat: string, opis: string) => { testy++; if (!w) { bledy++; const n = (bl.get(kat) ?? 0) + 1; bl.set(kat, n); if (n <= 4 || SZCZ) log0(`    ✗ [${kat}] ${opis}`); } };
 
-const MECZE: [string, MeczOpis, boolean][] = [ // [etykieta, opis meczu, czy śliniak możliwy]
-  ["liga", null, true], ["baraż", { rodzaj: "baraz" }, true], ["STS PP", { rodzaj: "pucharPolski", nazwa: "STS Puchar Polski — 1/16 finału" }, false],
-  ["PP ZPN", { rodzaj: "pucharZPN", nazwa: "Puchar Polski (ZPN)" }, false], ["Superpuchar", { rodzaj: "superpuchar", nazwa: "Superpuchar Polski" }, false],
-  ["LK", { rodzaj: "uefa", uefa: "LK", fazaUefa: "ligowa" }, false], ["sparing", "Sparing", false],
+const MECZE: [string, MeczOpis, "Betclic" | "STS" | null][] = [ // [etykieta, opis meczu, marka śliniaka (dla szczebla 2–4 / każdego w STS PP)]
+  ["liga", null, "Betclic"], ["baraż", { rodzaj: "baraz" }, "Betclic"], ["STS PP", { rodzaj: "pucharPolski", nazwa: "STS Puchar Polski — 1/16 finału" }, "STS"],
+  ["PP ZPN", { rodzaj: "pucharZPN", nazwa: "Puchar Polski (ZPN)" }, null], ["Superpuchar", { rodzaj: "superpuchar", nazwa: "Superpuchar Polski" }, "STS"],
+  ["LK", { rodzaj: "uefa", uefa: "LK", fazaUefa: "ligowa" }, null], ["sparing", "Sparing", null],
 ];
 
 /** A + B: wszystkie kluby stanu — śliniak i naszywki bez tła. */
@@ -41,23 +41,23 @@ function sprawdzNaszywki(s: StanGry, etap: string) {
   const ile = { sliniak: 0, bez: 0 };
   for (const l of s.ligi) for (const id of l.kluby) {
     const k = s.kluby[id]; if (!k) continue;
-    for (const [et, m, mozliwy] of MECZE) {
+    for (const [et, m, marka] of MECZE) {
       if (et !== "liga" && l.poziom > 5 && et !== "PP ZPN") continue; // niższe ligi: liga + PP ZPN wystarczą (szybkość)
       const sm = strojMeczu(s, m, id, { bezEdycji: true });
       const ma = !!sm.projekt.sliniak;
-      const powinien = mozliwy && k.poziom >= 2 && k.poziom <= 4;
+      const powinien = marka === "STS" || (marka === "Betclic" && k.poziom >= 2 && k.poziom <= 4);
       ok(ma === powinien, "A-śliniak", `${etap}: ${k.nazwa} (poziom ${k.poziom}, ${et}) śliniak ${ma ? "JEST" : "brak"}, oczekiwano ${powinien ? "jest" : "brak"}`);
       ok(sm.sliniak.jest === ma, "A-opis", `${k.nazwa}: opis śliniaka niespójny`);
       if (ma) {
         ile.sliniak++;
         const sl = sm.projekt.sliniak!;
         ok(/^data:image\/svg\+xml/.test(sl.uri), "B-wektor", `${k.nazwa}: śliniak nie jest wektorem`);
-        ok((sl.warianty?.length ?? 0) >= 2, "B-warianty", `${k.nazwa}: śliniak bez wariantów koloru (czerwony/biały)`);
-        ok(sm.sliniak.marka === "Betclic" || s.sezon > 2026, "A-marka", `${k.nazwa}: marka śliniaka ${sm.sliniak.marka}`);
+        ok(!!sl.pole && !sl.warianty, "B-pole", `${k.nazwa}: śliniak bez własnego pola znaku (logotyp sponsora niezmieniony)`);
+        ok(sm.sliniak.marka === marka || (marka === "Betclic" && s.sezon > 2026), "A-marka", `${k.nazwa} ${et}: marka śliniaka ${sm.sliniak.marka}, oczekiwano ${marka}`);
       } else ile.bez++;
       for (const n of [...sm.projekt.prawy, ...sm.projekt.lewy, ...sm.projekt.nadHerbem, ...(sm.projekt.sliniak ? [sm.projekt.sliniak] : []), ...(sm.projekt.plecy ? [sm.projekt.plecy] : [])]) {
         ok(!n.tlo && n.obwodka === "transparent", "B-bez-tla", `${k.nazwa} ${et}: naszywka ${n.id} z tłem ${n.tlo ?? ""} / obwódką ${n.obwodka}`);
-        if (/^l[123]$/.test(n.id ?? "")) ok(/^data:image\/svg\+xml/.test(n.uri), "B-wektor", `${k.nazwa}: naszywka ligi ${n.id} nie jest wektorem`);
+        if (/^l[123]$/.test(n.id ?? "")) ok(/^data:image\/svg\+xml/.test(n.uri) && !!n.pole, "B-wektor", `${k.nazwa}: naszywka ligi ${n.id} nie jest wektorem z polem znaku`);
       }
     }
     // 6 kompletów: projekt naszywek jest wspólny dla pola i bramkarzy (Stroje.tsx / Mecz3D) — sprawdź, że są 3 + 3

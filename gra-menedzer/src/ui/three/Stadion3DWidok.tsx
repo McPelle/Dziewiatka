@@ -112,6 +112,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
       e.stopPropagation(); e.preventDefault(); ciagnie = { dx: d.cx - q.x, dz: d.cz - q.z, id: e.pointerId }; };
     const dRuch = (e: PointerEvent) => { if (!ciagnie || e.pointerId !== ciagnie.id) return; e.stopPropagation(); const q = naZiemi(e); if (q) przesunRef.current?.(q.x + ciagnie.dx, q.z + ciagnie.dz); };
     const dGora = (e: PointerEvent) => { if (ciagnie && e.pointerId === ciagnie.id) { e.stopPropagation(); ciagnie = null; } };
+    if (!tlo) (window as any).__dzScena3D = { scena, cam, renderer, stad }; // studio grafiki: liczenie trójkątów (generatory/trojkatyStadionu.mjs)
     if (!tlo) (window as any).__dzRzut = (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(cam), r = renderer.domElement.getBoundingClientRect(); return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }; }; // studio grafiki: punkt sceny → ekran (test przeciągania ducha)
     el.addEventListener("pointerdown", dDol, true); window.addEventListener("pointermove", dRuch, true); window.addEventListener("pointerup", dGora, true); window.addEventListener("pointercancel", dGora, true);
     // oszczędzanie baterii: pauza, gdy karta w tle albo podgląd poza ekranem; limit klatek (iPhone 30/s), w spoczynku 12/s
@@ -154,6 +155,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
       cancelAnimationFrame(raf); window.removeEventListener("resize", resize); window.removeEventListener("deviceorientation", orient);
       io?.disconnect(); ro?.disconnect();
       el.removeEventListener("pointerdown", dDol, true); window.removeEventListener("pointermove", dRuch, true); window.removeEventListener("pointerup", dGora, true); window.removeEventListener("pointercancel", dGora, true); du.zwolnij(); duch3d.current = null;
+      if ((window as any).__dzScena3D?.scena === scena) (window as any).__dzScena3D = undefined;
       if (zw) { zw.zwolnij(); setApi(null); if ((window as any).__dzZwiedzanie === zw.api) (window as any).__dzZwiedzanie = undefined; }
       zwolnijWidok(renderer, scena, composer);
     };

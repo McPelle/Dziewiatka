@@ -13,7 +13,7 @@ import path from "node:path";
 import { ARGUMENTY_GL, PROFILE, katalogRoboczy, playwright, serwer, szybkiMecz } from "./urzadzenia.mjs";
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-const WY = path.resolve(arg("--wyjscie", katalogRoboczy("studio_meczu/ruch")));
+const WY = path.resolve(arg("--wyjscie", katalogRoboczy("studio_meczu/ruch"))); fs.mkdirSync(WY, { recursive: true });
 const STRONA = path.resolve(arg("--strona", katalogRoboczy("studio_grafiki/szybki")));
 const PR = arg("--profil", "desktop"), SEK = +arg("--sekundy", 20), DT = +arg("--dt", 0.05);
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -25,7 +25,7 @@ const bledy = []; p.on("pageerror", (e) => bledy.push(e.message.slice(0, 200)));
 await p.goto(srv.url, { timeout: 180000 });
 await p.evaluate((dt) => { localStorage.clear(); localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("dz_studio", JSON.stringify({ tv: true, bezWyjscia: true, dtMaks: dt, jakosc: 0 })); }, DT);
 await p.reload({ timeout: 180000 });
-const ok = await szybkiMecz(p, { log });
+const ok = await szybkiMecz(p, { log }).catch(async (e) => { await p.screenshot({ path: path.join(WY, "blad_startu.png") }).catch(() => {}); bledy.push(String(e).slice(0, 200)); return false; });
 const w = { data: new Date().toISOString(), profil: PR, dt: DT, bledy };
 if (ok) {
   await p.getByText("1×").first().click({ timeout: 5000 }).catch(() => {});

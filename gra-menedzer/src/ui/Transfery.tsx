@@ -1,6 +1,6 @@
 import { przelaczWypozyczenie } from "../engine/rynekGracza";
 import { ProfilZawodnika } from "./ProfilZawodnika";
-import { dopKlubu, narzKlubu, narzOsoby } from "../engine/odmiana";
+import { dopKlubu, narzKlubu, narzOsoby, imieINazwisko } from "../engine/odmiana";
 import { przelaczObserwowanego, wypozyczZWykupem, zlozOferte, zlozPrzedluzenie } from "../engine/transfery";
 import { NegocjacjePanel } from "./NegocjacjePanel";
 import { GieldaPlotek } from "./GieldaPlotek";
@@ -143,7 +143,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               <View key={i} style={[st.wiersz, { paddingVertical: 6, gap: 6 }]}>
                 <HerbKlubuNazwa s={s} nazwa={o.zagr ?? s.kluby[o.klubId]?.nazwa} rozmiar={18} />
                 <Text style={[st.maly, { flex: 1, color: K.tekst }]}>
-                  {o.zagr ? `${o.zagr}` : `${oferentOferty(s, o)} (${s.ligi[s.kluby[o.klubId].poziom - 1]?.nazwa ?? ""})`}: {z.imie} {z.nazwisko} ({Math.floor(z.umiej)}) — {o.typ === "wypozyczenie" ? `🔁 wypożyczenie, pokrywa ${o.procPensji ?? 50}% pensji` : `za ${zl(o.kwota)}`}{kl ? ` ${kl}` : ""}{o.licytacja ? " · 🔨 licytacja" : ""}{(z.wystawiony ?? 0) > 0 ? " · wystawiony" : ""}{o.waznaDo != null ? ` · ważna do ${o.waznaDo + 1}. kol.` : ""}
+                  {o.zagr ? `${o.zagr}` : `${oferentOferty(s, o)} (${s.ligi[s.kluby[o.klubId].poziom - 1]?.nazwa ?? ""})`}: {imieINazwisko(z)} ({Math.floor(z.umiej)}) — {o.typ === "wypozyczenie" ? `🔁 wypożyczenie, pokrywa ${o.procPensji ?? 50}% pensji` : `za ${zl(o.kwota)}`}{kl ? ` ${kl}` : ""}{o.licytacja ? " · 🔨 licytacja" : ""}{(z.wystawiony ?? 0) > 0 ? " · wystawiony" : ""}{o.waznaDo != null ? ` · ważna do ${o.waznaDo + 1}. kol.` : ""}
                 </Text>
                 <View style={{ gap: 4 }}>
                   <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przyjmijOferteRynku(s, i); dzwiekUI("kasa"); odswiez(); if (b) komunikat(b); }}>
@@ -164,7 +164,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             <View key={z.id} style={[st.wiersz, { paddingVertical: 6, gap: 10, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
               <TwarzZawodnika s={s} z={z} rozmiar={40} />
               <View style={{ flex: 1 }}>
-                <Text style={{ color: K.tekst, fontWeight: "800", fontSize: 14 }} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
+                <Text style={{ color: K.tekst, fontWeight: "800", fontSize: 14 }} numberOfLines={1}>{imieINazwisko(z)}</Text>
                 <Text style={[st.maly, { color: latDoKonca(s, z) <= 0 ? K.czerwony : K.szary }]} numberOfLines={2}>
                   <Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "800" }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text> · OVR {Math.floor(z.umiej)} · {z.wiek} l. · do {dataKontraktu(z.kontraktDo)}{latDoKonca(s, z) <= 0 ? " · ostatni sezon!" : ""}
                 </Text>
@@ -182,7 +182,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {wypozyczeni.map((z) => (
             <View key={z.id} style={[st.wiersz, { paddingVertical: 5 }]}>
               <Text style={[st.maly, { flex: 1, color: K.tekst }]}>
-                {z.imie} {z.nazwisko} ({Math.floor(z.umiej)}) → {z.klubId ? s.kluby[z.klubId].nazwa : "?"}{z.doplataMacierzystego ? ` · dopłacasz ${zl(z.doplataMacierzystego)}/kol.` : ""}
+                {imieINazwisko(z)} ({Math.floor(z.umiej)}) → {z.klubId ? s.kluby[z.klubId].nazwa : "?"}{z.doplataMacierzystego ? ` · dopłacasz ${zl(z.doplataMacierzystego)}/kol.` : ""}
               </Text>
               <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => { const b = zakonczWypozyczenieTeraz(s, z.id); odswiez(); if (b) komunikat(b); }}>
                 <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>↩ Odwołaj</Text>
@@ -201,7 +201,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             <Text style={st.maly}>Zawodnicy na okresie próbnym (wolni albo za zgodą swojego klubu) — ocena sztabu wyostrza się z treningami i sparingami, potem decyzja.</Text>
             {testowani.map((z) => (
               <View key={z.id} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
-                <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko} · {z.wiek} l.</Text>
+                <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{z.poz} {imieINazwisko(z)} · {z.wiek} l.</Text>
                 <Text style={st.maly}>{raportTestu(z)}{z.test?.zKlubu ? ` · z ${s.kluby[z.test.zKlubu]?.nazwa ?? "klubu"} (za zgodą)` : ""} · do {z.test?.do}. kolejki</Text>
                 {(() => { const sp = statusPrawny(s, z); return <Text style={[st.maly, { fontSize: 11.5, marginTop: 2 }]}>{sp.etykieta} — {sp.punkty.join(" ")}</Text>; })()}
                 {raportSztabuTestu(s, z).map((r) => <Text key={r.rola} style={[st.maly, { fontSize: 11.5, color: r.rola.includes("Werdykt") ? M.akcent : K.szary }]}>{r.rola}: {r.ocena}</Text>)}
@@ -216,7 +216,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 </View>
               </View>
             ))}
-            {stanPoprawek(s).prosbyTesty.map((p) => { const z = s.zawodnicy[p.zId]; return z ? <Text key={p.zId} style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>📨 Czeka na zgodę {s.kluby[p.klubId]?.nazwa}: {z.imie} {z.nazwisko} ({z.pozS ?? z.poz}, {z.wiek} l.)</Text> : null; })}
+            {stanPoprawek(s).prosbyTesty.map((p) => { const z = s.zawodnicy[p.zId]; return z ? <Text key={p.zId} style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>📨 Czeka na zgodę {s.kluby[p.klubId]?.nazwa}: {imieINazwisko(z)} ({z.pozS ?? z.poz}, {z.wiek} l.)</Text> : null; })}
             <Text style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>Zawodnika z innego klubu (wypatrzonego w sparingu albo przez skauta) zaprosisz na testy z raportu skauta — klub musi się zgodzić.</Text>
             {!pelno && (
               <>
@@ -224,7 +224,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 {!kandydaci.length && <Text style={st.maly}>Brak kandydatów — lista zawodników bez klubu odświeży się w najbliższych dniach (albo poślij skauta po wolnych zawodników).</Text>}
                 {kandydaci.slice(0, 8).map((z) => (
                   <View key={z.id} style={[st.wiersz, { paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                    <Text style={[st.maly, { flex: 1, color: K.tekst }]} numberOfLines={2}>{z.poz} {z.imie} {z.nazwisko} · {z.wiek} l. · ~{z.test?.min ?? "?"}–{z.test?.max ?? "?"}{(z as { poKontuzji?: string }).poKontuzji ? ` · 🩹 po kontuzji (${(z as { poKontuzji?: string }).poKontuzji}) — wraca do gry, był w wyższej lidze` : ""}</Text>
+                    <Text style={[st.maly, { flex: 1, color: K.tekst }]} numberOfLines={2}>{z.poz} {imieINazwisko(z)} · {z.wiek} l. · ~{z.test?.min ?? "?"}–{z.test?.max ?? "?"}{(z as { poKontuzji?: string }).poKontuzji ? ` · 🩹 po kontuzji (${(z as { poKontuzji?: string }).poKontuzji}) — wraca do gry, był w wyższej lidze` : ""}</Text>
                     <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = wezNaTesty(s, z.id); odswiez(); if (b) komunikat(b); }}>
                       <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>Na testy ›</Text>
                     </Pressable>
@@ -356,7 +356,7 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
       <Pressable onPress={onProfil} disabled={!onProfil} style={st.wiersz}>
         <View style={{ marginRight: 10 }}><TwarzZawodnika s={s} z={z} rozmiar={44} /></View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800" }} numberOfLines={1}>{z.imie} {z.nazwisko}{onProfil ? <Text style={[st.maly, { color: K.niebieski }]}>  ⓘ</Text> : null}</Text>
+          <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800" }} numberOfLines={1}>{imieINazwisko(z)}{onProfil ? <Text style={[st.maly, { color: K.niebieski }]}>  ⓘ</Text> : null}</Text>
           <View style={[st.wiersz, { gap: 6, marginTop: 3 }]}>
             <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
             {parent ? <Herb klub={parent} rozmiar={14} /> : null}
@@ -416,7 +416,7 @@ function WierszSprzedazy({ s, z, odswiez }: { s: StanGry; z: Zawodnik; odswiez: 
       <View style={st.wiersz}>
         <View style={{ marginRight: 10 }}><TwarzZawodnika s={s} z={z} rozmiar={44} /></View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800" }} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
+          <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800" }} numberOfLines={1}>{imieINazwisko(z)}</Text>
           <View style={[st.wiersz, { gap: 6, marginTop: 3 }]}>
             <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
             <Text style={[st.maly, { flex: 1, fontSize: 12.5 }]} numberOfLines={1}>{z.wiek} l. · wartość ~{zl(wartosc(z))}</Text>
@@ -519,7 +519,7 @@ function NegocjacjeTresc({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik; 
           <View style={[st.wiersz, { gap: 12, marginTop: 6, marginBottom: 10 }]}>
             <TwarzZawodnika s={s} z={z} rozmiar={56} />
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[st.tytul, { fontSize: 19 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
+              <Text style={[st.tytul, { fontSize: 19 }]} numberOfLines={1}>{imieINazwisko(z)}</Text>
               <View style={[st.wiersz, { gap: 6, marginTop: 4 }]}>
                 <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
                 <Text style={[st.maly, { flex: 1 }]} numberOfLines={2}>{z.wiek} l. · {wolny ? "wolny zawodnik" : `${s.kluby[z.klubId!].nazwa} (do ${dataKontraktu(z.kontraktDo)})`}</Text>

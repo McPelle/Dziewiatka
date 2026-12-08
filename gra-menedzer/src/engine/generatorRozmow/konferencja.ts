@@ -6,7 +6,9 @@ import type { StanGry } from "../types";
 import { Generator, pamiecGlobalna, popraw, type Gramatyka } from "./gramatyka";
 import { slotyKontekstu, zbudujKontekst, type Kontekst } from "./kontekst";
 import { czy, losZ, tasujL, wez, type Los } from "./los";
-import { imieP, klubP, nazwiskoP, rozbierzKlub } from "./odmiana";
+import { imieP, klubP, nazwiskoP, odmL, rozbierzKlub } from "./odmiana";
+/** „4 porażki”, „5 porażek” — liczba z odmienionym rzeczownikiem. */
+const ileL = (n: number, a: string, b: string, c: string) => `${n} ${odmL(n, a, b, c)}`;
 import { osobaZKlucza, osobowoscOsoby } from "./osobowosc";
 import { kiedy, kolNr, swiezeEcha, zapewnijPamiecRozmow } from "./pamiec";
 import { WSPOLNE } from "./wspolne";
@@ -105,11 +107,11 @@ const PYTANIA: Record<string, string[]> = {
     "[Jesteście faworytem meczu {zRywalN}.|Na papierze {rywal} to łatwy rywal.] [Trzy punkty to obowiązek?|Czy nie boi się pan lekceważenia?|Wygrana to formalność?]",
   ],
   "Seria zwycięstw": [
-    "{seria} wygranych z rzędu. [Co jest receptą?|Skąd ta forma?|Gdzie jest sufit tej drużyny?]",
-    "[Seria trwa — {seria} zwycięstw.|Wygrywacie mecz za meczem.] [Nie boi się pan, że głowy odlecą?|Kiedy ostatnio coś pana zaniepokoiło?]",
+    "{seriaW} z rzędu. [Co jest receptą?|Skąd ta forma?|Gdzie jest sufit tej drużyny?]",
+    "[Seria trwa — {seriaZ}.|Wygrywacie mecz za meczem.] [Nie boi się pan, że głowy odlecą?|Kiedy ostatnio coś pana zaniepokoiło?]",
   ],
   "Kryzys": [
-    "{serieP} porażek z rzędu. [Czuje pan, że traci szatnię?|Czy pana posada jest zagrożona?|Co się stało z tą drużyną?]",
+    "{serieP} z rzędu. [Czuje pan, że traci szatnię?|Czy pana posada jest zagrożona?|Co się stało z tą drużyną?]",
     "[Kolejna porażka, kolejne pytania.|Seria bez zwycięstwa się wydłuża.] [Ma pan jeszcze pomysł na tę drużynę?|Kibice tracą cierpliwość — pan też?]",
   ],
   "Walka o utrzymanie": [
@@ -371,7 +373,8 @@ function generatorKonf(s: StanGry, kx: Kontekst, dz: Dziennikarz, r: Los, d: Dan
     ...k, dzImie: dz.imie, dzNazwisko: dz.nazwisko, redakcja: dz.redakcja, redakcjaD: dz.redakcja,
     rywal: ryw ? rozbierzKlub(ryw.nazwa, ryw.miasto).rdzen : null, rywalD: ryw ? klubP(ryw.nazwa, ryw.miasto, "D") : null, rywalN: ryw ? klubP(ryw.nazwa, ryw.miasto, "N") : null, rywalB: ryw ? klubP(ryw.nazwa, ryw.miasto, "B") : null,
     zRywalN: ryw ? zZ(klubP(ryw.nazwa, ryw.miasto, "N")) : null, rywalPozMs: kx.nastepny?.pozycjaRywala ? PORZ[kx.nastepny.pozycjaRywala - 1] : null,
-    seria: d.seria ?? (kx.seria > 0 ? kx.seria : null), serieP: kx.seria < 0 ? -kx.seria : null, pozycjaMs: PORZ[kx.pozycja - 1] ?? null,
+    seria: d.seria ?? (kx.seria > 0 ? kx.seria : null), serieP: kx.seria < 0 ? ileL(-kx.seria, "porażka", "porażki", "porażek") : null,
+    seriaW: (d.seria ?? kx.seria) > 0 ? ileL(+(d.seria ?? kx.seria), "wygrana", "wygrane", "wygranych") : null, seriaZ: (d.seria ?? kx.seria) > 0 ? ileL(+(d.seria ?? kx.seria), "zwycięstwo", "zwycięstwa", "zwycięstw") : null, pozycjaMs: PORZ[kx.pozycja - 1] ?? null,
     wynik: d.wynik ?? (kx.ostatni ? `${kx.ostatni.moje}:${kx.ostatni.ich}` : null), cel: s.cel,
     zawodnik: zw ? `${zw.imie} ${zw.nazwisko}` : null, zawodnikD: () => os("D"), zawodnikN: () => os("N"), zawodnikMs: () => os("Ms"), zawodnikB: () => os("B"), zZawodnikN: () => zZ(os("N")),
     ocena: d.zawodnikId ? (s.ostatnieOceny ?? []).find((o) => o.id === d.zawodnikId)?.ocena.toFixed(1).replace(".", ",") ?? null : null,
@@ -524,8 +527,8 @@ export function watkiDodatkowe(s: StanGry, typ: "przed" | "po", d: DaneKonf = {}
   }
   // ——— forma (po meczu) ———
   if (typ === "po" && Math.abs(kx.seria) >= 2 && czy(r, 0.7)) {
-    const g = G(); g.sloty = { ...g.sloty, seriaN: String(Math.abs(kx.seria)) };
-    dodaj("Forma", g, [kx.seria > 0 ? "[{seriaN} zwycięstwa z rzędu.|Seria trwa: {seriaN} wygrane.] [Gdzie jest sufit?|Co się zmieniło w drużynie?|Czy pana zespół jest już faworytem ligi?]" : "[{seriaN} mecze bez wygranej.|Seria bez zwycięstwa trwa — to już {seriaN} spotkania.] [Gdzie szukać przyczyn?|Czy drużyna wciąż panu wierzy?|Ma pan jeszcze pomysł?]"], [
+    const g = G(); const nS = Math.abs(kx.seria); g.sloty = { ...g.sloty, seriaZ: ileL(nS, "zwycięstwo", "zwycięstwa", "zwycięstw"), seriaW: ileL(nS, "wygrana", "wygrane", "wygranych"), seriaM: ileL(nS, "mecz", "mecze", "meczów"), seriaS: ileL(nS, "spotkanie", "spotkania", "spotkań") };
+    dodaj("Forma", g, [kx.seria > 0 ? "[{seriaZ} z rzędu.|Seria trwa: {seriaW}.] [Gdzie jest sufit?|Co się zmieniło w drużynie?|Czy pana zespół jest już faworytem ligi?]" : "[{seriaM} bez wygranej.|Seria bez zwycięstwa trwa — to już {seriaS}.] [Gdzie szukać przyczyn?|Czy drużyna wciąż panu wierzy?|Ma pan jeszcze pomysł?]"], [
       [[kx.seria > 0 ? "[Nie patrzę na serie — następny mecz jest najważniejszy.|Ciężka praca na treningach — tylko tyle i aż tyle.]" : "[Przełamiemy to razem. Szatnia jest ze mną.|Wiem, co nie działa, i nad tym pracujemy.]"], { morale: 2, zarzad: 1, odzew: "Spokojna, rzeczowa odpowiedź." }],
       [[kx.seria > 0 ? "[Tak, jesteśmy faworytem i się tego nie boimy.|Ta drużyna może wygrać z każdym.]" : "[Niektórzy muszą spojrzeć w lustro.|Nie wszyscy dają z siebie sto procent.]"], { morale: kx.seria > 0 ? 2 : -3, zarzad: kx.seria > 0 ? 0 : 1, kibice: kx.seria > 0 ? 2 : 0, motywacja: kx.seria > 0 ? -0.01 : 0.01, odzew: kx.seria > 0 ? "Pewność siebie — rywale to przeczytają." : "Ostre słowa — szatnia spięta." }],
       [["[Nie będę tego komentował.|Liczby mówią same za siebie.]"], { morale: 0, zarzad: 0, odzew: "Unik." }],

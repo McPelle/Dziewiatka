@@ -530,7 +530,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
       im.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0; im.count = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
         blisko = !!k3d && obrysK.distanceToPoint(cam.position) < LOD_3D * 1.2; lodS.value = blisko ? LOD_3D : 0; };
       limity.push(limit);
-      im.castShadow = false; grupa.add(im);
+      im.castShadow = false; im.name = "kibice:" + z.klucz; grupa.add(im);
       const prog = progDna;
       // szaliki: ok. 12% kibiców (w młynie 60%) — gruby pasiasty szalik w barwach klubu, unoszony nad głowę i wymachiwany
       let sx = 0, cnt = 0; for (let i = 0; i < n; i++) { sx += baza[i * 3]; cnt++; } const srX = cnt ? sx / cnt : 0;
@@ -557,7 +557,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
           const p3 = new Float32Array(m), g3a = new Float32Array(m), d3 = new Float32Array(m * 4);
           idx.forEach((i, j) => { im.getMatrixAt(i, mtx); im3.setMatrixAt(j, mtx); im.getColorAt(i, col); im3.setColorAt(j, col); p3[j] = aP.getX(i); g3a[j] = aG.getX(i); for (let c = 0; c < 4; c++) d3[j * 4 + c] = aD.array[i * 4 + c]; bx.expandByPoint(v.set(baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2])); });
           g3.setAttribute("aProg", new THREE.InstancedBufferAttribute(p3, 1)); g3.setAttribute("aGosc", new THREE.InstancedBufferAttribute(g3a, 1)); g3.setAttribute("aDna", new THREE.InstancedBufferAttribute(d3, 4));
-          im3.frustumCulled = false; im3.castShadow = false;
+          im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz;
           // widoczni ci sami co w sylwetkach: indeksy < bieżącej liczby (wychodzenie, schowana trybuna) — lista rosnąca, więc licznik od początku
           im3.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0, lim = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
             let c = 0; if (bx.distanceToPoint(cam.position) < LOD_3D * 1.1) while (c < m && idx[c] < lim) c++; im3.count = c; k3d.lod.value = LOD_3D; };

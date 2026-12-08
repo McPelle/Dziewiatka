@@ -1,6 +1,7 @@
 // Naszywki REPREZENTACJI (Polska i rywale, wszystkie kategorie wiekowe): odznaka rozgrywek na prawym rękawie (każde rozgrywki
 // — własny, oryginalny wzór gry: src/ui/odznakaRekawa.ts), kampania UEFA na lewym (RESPECT; w październikowych tygodniach akcji
-// przeciw rasizmowi — NO TO RACISM; do 2020 — #EQUALGAME), odznaka obrońcy tytułu Ligi Narodów (zamiast zwykłej), złota odznaka
+// przeciw rasizmowi — NO TO RACISM; do 2020 — #EQUALGAME; Liga Narodów 2026/27 art. 38.02), odznaka obrońcy tytułu Ligi Narodów
+// (zamiast zwykłej), odznaki zwycięzców EURO i LN w kolejnych rozgrywkach (UEFA Equipment Regulations 2026 art. 39), złota odznaka
 // mistrza świata (od finału do finału następnych MŚ) i gwiazdki mistrza świata nad herbem — tylko tam, gdzie to prawdziwe.
 // Towarzyskie — bez odznaki rozgrywek (ewentualnie okolicznościowa 11.11). Mistrzowie z ŻYWEGO stanu (archiwum świata reprezentacji).
 // Kontekst meczu „Obejrzyj” (świat 3D z klubami podmienionymi na reprezentacje) — WeakMap stanu, bez zmian w Mecz3D.
@@ -17,6 +18,7 @@ export type StanRepr = { swiatReprezentacji?: { archiwum?: Archiwum } };
 const GWIAZDKI_BAZA: Record<string, number> = { BRA: 5, GER: 4, ITA: 4, URU: 4, ARG: 3, FRA: 2, ESP: 2, ENG: 1 };
 const ROK_BAZY_MS = 2026, MISTRZ_MS_BAZA = "ESP";
 const ROK_BAZY_LN = 2025, MISTRZ_LN_BAZA = "POR";
+const ROK_BAZY_EURO = 2024, MISTRZ_EURO_BAZA = "ESP";
 const archiwum = (s?: StanRepr): Archiwum => s?.swiatReprezentacji?.archiwum ?? [];
 const kodN = (k: string) => (k === "FRG" ? "GER" : k);
 
@@ -35,6 +37,13 @@ export function mistrzSwiata(s?: StanRepr): { kod: string; rok: number } {
 export function obroncaLigiNarodow(s?: StanRepr): { kod: string; rok: number } {
   let naj = { kod: MISTRZ_LN_BAZA, rok: ROK_BAZY_LN };
   for (const a of archiwum(s)) if (/^Liga Narodów UEFA/.test(a.nazwa) && a.rok > naj.rok) naj = { kod: kodN(a.mistrz), rok: a.rok };
+  return naj;
+}
+
+/** Aktualny mistrz Europy (odznaka zwycięzcy EURO — UEFA Equipment Regulations 2026 art. 39.01): ostatni finał EURO z archiwum. */
+export function mistrzEuropy(s?: StanRepr): { kod: string; rok: number } {
+  let naj = { kod: MISTRZ_EURO_BAZA, rok: ROK_BAZY_EURO };
+  for (const a of archiwum(s)) if (/^(Mistrzostwa Europy|EURO)\b/i.test(a.nazwa) && !/U-?\d|kobiet/i.test(a.nazwa) && a.rok > naj.rok) naj = { kod: kodN(a.mistrz), rok: a.rok };
   return naj;
 }
 
@@ -206,6 +215,15 @@ export function naszywkiReprezentacji(s: StanRepr, r: Rozgrywki, o: { data?: Dat
       zrodla: obr ? [zrodlo("unlArt55")] : UEFA_REPR.has(repr) ? [zrodlo("uefaEq2026"), zrodlo("uefaArt37")] : repr.startsWith("turniejU") || repr.startsWith("eliminacjeU") ? [zrodlo("uefaU19Art39")] : [zrodlo("fifaEq2021")],
       uwaga: "prawy rękaw, środek strefy wolnej, ≤50 cm²; wzór odznaki — własny gry (logotypy rozgrywek chronione)",
     });
+    // odznaki zwycięzców (UEFA Equipment Regulations 2026 art. 39, kadra A): mistrz Europy — w el. MŚ, el. i turnieju EURO oraz
+    // w Lidze Narodów; zwycięzca Ligi Narodów — w el. MŚ i el./turnieju EURO (w samej LN nosi odznakę obrońcy zamiast zwykłej).
+    // Miejsce — pod odznaką rozgrywek na prawym rękawie (artykuł nie wskazuje miejsca; konwencja gry).
+    if (kat === "A" && kraj && (!r.konf || /UEFA/.test(r.konf))) {
+      const me = mistrzEuropy(s), lnm = obroncaLigiNarodow(s);
+      const euroOk = ["eliminacjeMS", "eliminacjeME", "turniejME", "turniej", "ligaNarodow", "ligaNarodowFinaly"].includes(repr);
+      if (euroOk && me.kod === kraj) out.push({ id: "repr:zwyciezcaEuro", nazwa: `Odznaka zwycięzcy EURO ${me.rok}`, emblemat: { typ: "odznaka", wzor: "zwyciezcaEuro", rok: me.rok }, miejsce: "rekawPrawyPod", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V", zrodla: [zrodlo("uefaEq2026")], uwaga: "art. 39.01 — obowiązkowa do kolejnego turnieju; miejsce: pod odznaką rozgrywek (konwencja gry)" });
+      if (["eliminacjeMS", "eliminacjeME", "turniejME", "turniej"].includes(repr) && lnm.kod === kraj) out.push({ id: "repr:zwyciezcaLn", nazwa: `Odznaka zwycięzcy Ligi Narodów ${lnm.rok}`, emblemat: { typ: "odznaka", wzor: "ln", wariant: "obronca", rok: lnm.rok }, miejsce: "rekawPrawyPod", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V", zrodla: [zrodlo("uefaEq2026")], uwaga: "art. 39.03 — w el. MŚ i el./turnieju EURO po zwycięstwie w LN" });
+    }
     // kampania na lewym rękawie: rozgrywki UEFA kadry A i U-21 (EURO — art. 59); FIFA — kampanie na opaskach i banerach, nie na rękawie
     if (UEFA_REPR.has(repr) && (!r.konf || /UEFA/.test(r.konf))) {
       const t = kampaniaUefa(o.data, r.sezon);

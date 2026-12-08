@@ -93,11 +93,18 @@ function puchary() {
     linia(`  ${"".padEnd(30)}   reklamy: ${Object.keys(rk.naKoszulce).filter((m) => m !== "producent").map((m) => NAZWA_MIEJSCA[m as keyof typeof NAZWA_MIEJSCA]).join(", ") || "brak"}${rk.zasady.stadion.czysty ? ` · stadion: ${rk.zasady.stadion.czysty}` : ""}`);
     ok(nm.naszywki.length > 0 || !!nm.brak, `${opis}: brak naszywki bez opisu`);
   }
-  const lm = naszywkaMeczu(s, "Liga Mistrzów — 2. runda eliminacji", ekstra);
-  ok(lm.naszywki[0]?.emblemat.typ === "odznaka" && (lm.naszywki[0].emblemat as { wzor: string }).wzor === "lm", "LM: odznaka rozgrywek (własny wzór gry) od eliminacji");
+  // Regulaminy LM/LE/LK 2026/27 art. 43: LM — odznaka od play-offów (eliminacje bez odznak UEFA), LE/LK — od fazy ligowej
+  const lmEl = naszywkaMeczu(s, "Liga Mistrzów — 2. runda eliminacji", ekstra);
+  ok(lmEl.naszywki.length === 0 && !!lmEl.brak, "LM: eliminacje bez odznak UEFA (art. 43.01 — od play-offów)");
+  const lm = naszywkaMeczu(s, { rodzaj: "uefa", uefa: "LM", fazaUefa: "playoff", nazwa: "Liga Mistrzów — play-off" }, ekstra);
+  ok(lm.naszywki[0]?.emblemat.typ === "odznaka" && (lm.naszywki[0].emblemat as { wzor: string }).wzor === "lm", "LM: odznaka rozgrywek od play-offów");
   ok(lm.naszywki[0]?.maxCm2 === 50, "LM: odznaka ≤50 cm² (art. 37.01)");
+  ok(lm.naszywki.some((n) => n.miejsce === "rekawPrawyPod" && n.emblemat.typ === "odznaka" && n.emblemat.wzor === "uefaFundacja"), "LM: kampania UEFA Foundation pod odznaką (art. 43.04)");
+  const le = naszywkaMeczu(s, { rodzaj: "uefa", uefa: "LE", fazaUefa: "playoff", nazwa: "Liga Europy — play-off" }, ekstra);
+  ok(le.naszywki.length === 0, "LE: play-off bez odznak UEFA (od fazy ligowej)");
+  // STS Puchar Polski (PZPN 19.08.2025): logo rozgrywek na rękawku + logo STS na śliniaku
   const pp = naszywkaMeczu(s, "STS Puchar Polski — 1/8 STS Pucharu Polski", ekstra);
-  ok(pp.naszywki.some((n) => n.miejsce === "rekawLewy") && pp.naszywki.some((n) => n.miejsce === "rekawPrawy"), "STS PP: logo na obu rękawach");
+  ok(pp.naszywki.some((n) => n.miejsce === "rekawPrawy") && pp.naszywki.some((n) => n.miejsce === "sliniak" && n.emblemat.typ === "sponsor" && n.emblemat.nazwa === "STS"), "STS PP: logo na rękawie i STS na śliniaku");
   const uefaR = reklamyStroju(s, "Liga Mistrzów — Faza ligowa", ekstra);
   ok(Object.keys(uefaR.naKoszulce).filter((m) => m !== "producent").every((m) => m === "piers" || m === "rekaw"), "UEFA: tylko pierś i lewy rękaw");
   ok(!!uefaR.zasady.stadion.czysty, "UEFA faza ligowa: stadion czysty");

@@ -111,7 +111,7 @@ export function wyjazdZaGranice(s: StanGry, z: Zawodnik, k: Kierunek, kwota: num
     const w = Object.values(s.kluby).find((x) => x.nazwa === z.wychowanek);
     if (w) { const kw = Math.round(kwota * 0.015 / 100) * 100; w.kasa += kw; klub.kasa -= kw; solid = w.id === s.mojKlub ? ` Wkład solidarnościowy FIFA dla Was (wychowanek): ${zl(kw)}.` : ""; }
   }
-  stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: klub.nazwa, do: etykietaZagr(k), kraj: k.kraj, s: s.sezon, kw: kwota, t: "wyjazd" });
+  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: klub.nazwa, do: etykietaZagr(k), kraj: k.kraj, s: s.sezon, kw: kwota, t: "wyjazd" });
   przytnijZagr(s);
   z.klubId = null; s.wolni = s.wolni.filter((x) => x !== z.id);
   delete s.zawodnicy[z.id]; // poza światem gry (jak zakończenie kariery) — historia zostaje w rejestrze transferów
@@ -140,7 +140,7 @@ export function przyjazdZZagranicy(s: StanGry, k: Klub, r: Rng): Zawodnik | null
   z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom); z.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, z.wiek), z.wiek);
   przejscieDoKlubu(s, z, k.nazwa); zapiszTransfer(s, z, `${skad} (${z.kraj})`, k.nazwa, kw > 0 ? "kupno" : "wolny", kw || undefined);
   nadajNumerNowemu(s, k, z);
-  stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: `${skad} (${z.kraj})`, do: k.nazwa, kraj: z.kraj!, s: s.sezon, kw, t: "przyjazd" });
+  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: `${skad} (${z.kraj})`, do: k.nazwa, kraj: z.kraj!, s: s.sezon, kw, t: "przyjazd" });
   przytnijZagr(s);
   return z;
 }
@@ -162,7 +162,7 @@ export function emigracja(s: StanGry, z: Zawodnik, r: Rng): string | null {
   const praca = r.wybierz(PRACA);
   k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
   zapiszTransfer(s, z, k.nazwa, `wyjazd do pracy (${kraj})`, "rozwiazanie");
-  stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: k.nazwa, do: `${gdzieKraj}, ${gdzie}`, kraj, s: s.sezon, kw: 0, t: "emigracja" });
+  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: k.nazwa, do: `${gdzieKraj}, ${gdzie}`, kraj, s: s.sezon, kw: 0, t: "emigracja" });
   przytnijZagr(s);
   const t = `✈️ ${imieINazwisko(z)} (${z.wiek} l.) wyjeżdża do pracy ${gdzieKraj} — ${praca} ${gdzie}. ${r.wybierz(["Pogra tam w miejscowej okręgówce.", "Mówi, że wróci „jak odłoży na mieszkanie”.", "Kartę zawodnika zostawia w klubie — „może kiedyś wrócę”.", "Prezes macha ręką: „Nie on pierwszy, nie ostatni”."])}`;
   if (s.kapitan === z.id) s.kapitan = null;
@@ -179,7 +179,7 @@ export function powrotZEmigracji(s: StanGry, poziom: number, r: Rng): Zawodnik {
   const [, gdzie, kraj] = r.wybierz(EMIGRACJA);
   z.kariera = [{ klub: `amatorski klub ${gdzie} (${kraj})`, od: s.sezon - r.int(1, 3), do: s.sezon, mecze: r.int(8, 40), gole: z.poz === "NAP" ? r.int(2, 15) : r.int(0, 4) }];
   z.klubId = null; if (!s.wolni.includes(z.id)) s.wolni.push(z.id);
-  stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: `amatorski klub ${gdzie}`, do: "bez klubu (szuka drużyny)", kraj, s: s.sezon, kw: 0, t: "powrot" });
+  stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: `amatorski klub ${gdzie}`, do: "bez klubu (szuka drużyny)", kraj, s: s.sezon, kw: 0, t: "powrot" });
   przytnijZagr(s);
   return z;
 }

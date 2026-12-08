@@ -404,8 +404,8 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     const ukryjWszystko = (cam: THREE.Camera) => { const [n, s] = wspol(cam); return n > front - 1 && n < front + uTyl + 1.5 && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 1.5) && cam.position.y < gb + 1.5; };
     const ukryjGorne = (cam: THREE.Camera) => { const [n, s] = wspol(cam); return n > front - 2 && n < front + uTyl + 35 && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 25) && cam.position.y < 80; };
     const cien = !o.lekka;
-    if (!gD.pusta) { const m = new THREE.Mesh(gD.zbuduj(), mat); m.castShadow = cien; m.receiveShadow = cien; ukrywana(m, ukryjWszystko); grupa.add(m); }
-    if (!gG.pusta) { const m = new THREE.Mesh(gG.zbuduj(), mat); m.castShadow = cien; m.receiveShadow = cien; ukrywana(m, (cam) => ukryjGorne(cam) || ukryjWszystko(cam)); grupa.add(m); }
+    if (!gD.pusta) { const m = new THREE.Mesh(gD.zbuduj(), mat); m.name = "trybuna:" + b.st + ":dol"; m.castShadow = cien; m.receiveShadow = cien; ukrywana(m, ukryjWszystko); grupa.add(m); }
+    if (!gG.pusta) { const m = new THREE.Mesh(gG.zbuduj(), mat); m.name = "trybuna:" + b.st + ":gora"; m.castShadow = cien; m.receiveShadow = cien; ukrywana(m, (cam) => ukryjGorne(cam) || ukryjWszystko(cam)); grupa.add(m); }
     // miejsca kibiców
     const dolne: number[] = [], gorne: number[] = [];
     for (const mj of b.prz.miejsca) {
@@ -426,7 +426,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
       }
       for (const mj of r.prz.miejsca) { const krok = 0.55 / (4 + mj.u); for (let t = r.s.t0 + krok / 2; t < r.s.t1; t += krok) { const v = r.s.map(t, mj.u, mj.y + 0.5); (mj.p ? gorne : dolne).push(v[0], v[1], v[2]); } }
     }
-    const m = new THREE.Mesh(g.zbuduj(), mat); m.castShadow = !o.lekka; m.receiveShadow = !o.lekka; grupa.add(m);
+    const m = new THREE.Mesh(g.zbuduj(), mat); m.name = "trybuna:rogi"; m.castShadow = !o.lekka; m.receiveShadow = !o.lekka; grupa.add(m);
     miejsca.push({ klucz: "X", dolne, gorne });
   }
   // ——— bieżnia ———

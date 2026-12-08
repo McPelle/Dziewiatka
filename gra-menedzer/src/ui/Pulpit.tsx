@@ -10,6 +10,7 @@ import { dopKlubu, narzKlubu } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
 import { Feta3D, KarieraTrenera, KonferencjaEkran } from "./leniwe/trojwymiar"; // ekrany z 3D ładowane przy pierwszym otwarciu
 import { grafika3D } from "./leniwe/grafika";
+import { KolumnyUkladu } from "./ds/uklad";
 import { bilansZRywalem } from "../engine/zywySwiat";
 import { Samouczek } from "./Samouczek";
 import { PodsumowanieSezonu } from "./PodsumowanieSezonu";
@@ -132,6 +133,8 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 24 }}>
       <Samouczek s={s} odswiez={odswiez} />
       {s.samouczekZrobiony && (() => { const n = nowiWKlubie(s)[0]; return n ? <Prezentacja s={s} id={n} onClose={() => { s.znaniZawodnicy = [...(s.znaniZawodnicy ?? []), n]; odswiez(); }} /> : null; })()}
+      {/* tablet poziomo / komputer: karty pulpitu w dwóch kolumnach (ds/uklad → KolumnyUkladu), telefon bez zmian */}
+      <KolumnyUkladu maks={2}>
       <Pressable style={[st.karta, st.wiersz, { overflow: "hidden", borderColor: M.akcentBrzeg }, web({ backgroundImage: `linear-gradient(120deg, ${koloryMotywu(klub.nazwa).tlo}f0 0%, rgba(16,27,42,0.96) 62%)` })]} onPress={() => setWidokKlub(klub.id)}>
         <ZnakWodny klub={klub} />
         <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: M.akcent }} />
@@ -216,7 +219,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
               const zj = p.zjawiska.find((z) => z.waga >= 0.3);
               return (
                 <Text style={[st.maly, { marginTop: -2, marginBottom: 4 }]} numberOfLines={2}>
-                  {p.miasto}: <Text style={{ color: p.temp <= 0 ? "#8fc1ff" : p.temp >= 28 ? "#ffa25a" : K.tekst, fontWeight: "800" }}>{p.temp}°C</Text> ({p.tMin}…{p.tMax}°C), {zj ? zj.opis : p.nazwa} · {p.poraNazwa}{p.poraTermNazwa !== p.poraNazwa ? ` (termicznie: ${p.poraTermNazwa})` : ""}
+                  Dziś, {p.miasto}: <Text style={{ color: p.temp <= 0 ? "#8fc1ff" : p.temp >= 28 ? "#ffa25a" : K.tekst, fontWeight: "800" }}>{p.temp}°C</Text> ({p.tMin}…{p.tMax}°C), {zj ? zj.opis : p.nazwa} · {p.poraNazwa}{p.poraTermNazwa !== p.poraNazwa ? ` (termicznie: ${p.poraTermNazwa})` : ""}
                 </Text>
               );
             })()}
@@ -505,6 +508,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           ))}
         </View>
       )}
+      </KolumnyUkladu>
       <WidokKlubu s={s} klubId={widokKlub} onClose={() => setWidokKlub(null)} odswiez={odswiez} />
       <KarieraTrenera s={s} widoczny={kariera} onClose={() => setKariera(false)} odswiez={odswiez} />
       {profilTr && <ProfilTrenera s={s} widoczny={profilTr} onClose={() => setProfilTr(false)} odswiez={odswiez} />}

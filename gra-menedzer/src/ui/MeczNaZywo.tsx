@@ -57,6 +57,7 @@ import { PasekKolejkiTV, PlanszaOtwarciaTV, PlanszaSkladowLigi, PlanszaWynikuTV,
 import { sedziaNaZywo } from "../engine/generatorSedziow/obsada";
 import { AnalizaMeczu } from "./realizm/AnalizaMeczu";
 import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
+import { useUklad } from "./ds/responsywnosc";
 
 type Zakl = "relacja" | "transmisja" | "staty" | "sklady" | "taktyka" | "zmiany";
 const KAMERY: [Kamera, string][] = [["auto", "🎬 Reżyser"], ["tv", "📺 TV"], ["bramka", "🥅 Zza bramki"], ["gora", "🛰 Z góry"], ["blisko", "🔍 Zbliżenie"], ["zawodnik", "👁 Kamera zawodnika"], ["obrot", "🔄 Obrotowa (przeciągnij)"], ["trybuna", "🚩 Trybuna kibiców"]];
@@ -180,6 +181,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
   });
   const ust = useMemo(() => ({ ...warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), ...zewn?.ust }), []);
   const [wersja, setWersja] = useState(0);
+  const uk = useUklad(); // ds/responsywnosc
   const [opcje, setOpcje] = useState(false);
   const [predkosc, setPredkosc] = useState(0);
   const [ostatniaPr, setOstatniaPr] = useState(1);
@@ -356,8 +358,8 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
               wyborStrojow={<WyborStrojow s={s} m={m} para={para} wybor={wyborStroju} setWybor={setWyborStroju} stroje={stroje} />} />
             <Pressable onPress={() => potwierdz("Wrócić bez oglądania? Mecz zostanie zasymulowany bez Twojego udziału.", () => { for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); onAnuluj(); }, "Wróć")} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 12, borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony, fontSize: 13 }]}>Wróć bez oglądania (mecz zostanie zasymulowany)</Text></Pressable>
           </>) : (<>
-          {/* obraz meczu */}
-          <View>
+          {/* obraz meczu — na szerokim ekranie (komputer, tablet poziomo) boisko 16:10 mieści się w wysokości okna: pełny ekran bez przewijania */}
+          <View style={uk.typ !== "telefon" && uk.poziomo ? { width: "100%", maxWidth: Math.max(480, Math.round((uk.wys - 150) * 1.6)), alignSelf: "center" } : undefined}>
             {!bez3D ? (
               <Mecz3D s={s} m={m} stroje={stroje} wersja={wersja} predkosc={predkosc} kamera={kamera} ust={ust} onKoniecSekwencji={krok} onPowtorka={setPowt} onBlad={() => setBez3D(true)} onGol={odslonGol} aktywny={!(przerwa(m) && grafika3D())} powtorkaAkcji={powtAkcji} zewn={zewn} />
             ) : <View>

@@ -9,6 +9,8 @@ import Svg, { Circle, Line, Path, Polyline, Rect } from "react-native-svg";
 import { IkonaLubEmoji } from "../Ikona";
 import { CIEN, DOTYK, GRAD, KOL, ODST, PROM, RUCH, TYP, WEB, akcentA } from "./tokeny";
 import { anim, ozdobnyRuch } from "./ruch";
+import { useWstecz } from "./wstecz";
+import { useUklad } from "./responsywnosc";
 
 export { Sekcja, SiatkaKafli, PustyStan, WierszKarta, Zakladki, WierszDanych, KropkiFormy, OcenaOVR, PlakietkaPoz, PasekAtrybutu, LiczbaOceny, kolorOceny, type Kafel } from "../komponenty";
 
@@ -18,6 +20,7 @@ const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 export const NaglowekEkranu = memo(function NaglowekEkranu({ tytul, nadtytul, podtytul, ikona, prawy, onWstecz }: {
   tytul: string; nadtytul?: string; podtytul?: string; ikona?: string; prawy?: ReactNode; onWstecz?: () => void;
 }) {
+  useWstecz(onWstecz, !!onWstecz); // Esc / „wstecz” systemu (ds/wstecz)
   return (
     <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: ODST.m, paddingTop: ODST.m, paddingBottom: ODST.s, gap: ODST.s, ...anim("wejscie-bok", { czas: RUCH.sredni }) }}>
       {onWstecz ? (
@@ -209,10 +212,12 @@ export function Szkielet({ wys = 16, szer = "100%" as number | string, promien =
 
 // ——— Okno (arkusz od dołu) ———
 export function Okno({ widoczny, onZamknij, tytul, nadtytul, children, stopka }: { widoczny: boolean; onZamknij: () => void; tytul: string; nadtytul?: string; children?: ReactNode; stopka?: ReactNode }) {
+  // telefon: arkusz od dołu; tablet/komputer (ds/responsywnosc): wyśrodkowane okno o ograniczonej szerokości
+  const srodek = useUklad().typ !== "telefon";
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onZamknij}>
-      <Pressable accessibilityLabel="Zamknij okno" onPress={onZamknij} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" }}>
-        <Pressable onPress={() => {}} style={{ maxHeight: "90%", backgroundColor: KOL.pow1, borderTopLeftRadius: PROM.xl, borderTopRightRadius: PROM.xl, borderTopWidth: 2, borderColor: akcentA(0.55), ...CIEN[3], ...web({ backgroundImage: GRAD.karta, paddingBottom: "env(safe-area-inset-bottom, 0px)" }) }}>
+    <Modal visible={widoczny} transparent animationType={srodek ? "fade" : "slide"} onRequestClose={onZamknij}>
+      <Pressable accessibilityLabel="Zamknij okno" onPress={onZamknij} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: srodek ? "center" : "flex-end", alignItems: srodek ? "center" : "stretch", padding: srodek ? ODST.xl : 0 }}>
+        <Pressable onPress={() => {}} style={{ maxHeight: srodek ? "88%" : "90%", ...(srodek ? { width: "100%", maxWidth: 720, borderRadius: PROM.xl, borderWidth: 1 } : {}), backgroundColor: KOL.pow1, borderTopLeftRadius: PROM.xl, borderTopRightRadius: PROM.xl, borderTopWidth: 2, borderColor: akcentA(0.55), ...CIEN[3], ...web({ backgroundImage: GRAD.karta, paddingBottom: "env(safe-area-inset-bottom, 0px)" }) }}>
           <View style={{ alignItems: "center", paddingTop: ODST.s }}><View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: KOL.liniaMocna }} /></View>
           <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: ODST.l, paddingTop: ODST.s, paddingBottom: ODST.m, gap: ODST.s }}>
             <View style={{ flex: 1 }}>

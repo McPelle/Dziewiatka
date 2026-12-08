@@ -11,6 +11,7 @@ import { grafika3D } from "./leniwe/grafika";
 import { Biuro3D, Stadion3DMenu } from "./leniwe/trojwymiar"; // 3D ładowane po pokazaniu menu
 import { LOGO_NAPIS, LOGO_NAPIS_WH } from "./zasoby/logo";
 import type { Klub } from "../engine/types";
+import { useUklad } from "./ds/responsywnosc";
 
 const KLUB_DEMO = { id: "demo", nazwa: "Dziewiątka", pojemnosc: 9000, poziom: 2, obiekty: { zadaszenie: 2, telebim: 1 }, oswietlenie: true, murawa: "naturalna", miasto: "", renoma: 0.6 } as unknown as Klub;
 import { CZCIONKA, cien, G, K, web } from "./styl";
@@ -32,6 +33,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
   const [dzw, setDzw] = useState(dzwiekiWlaczone);
   const [odtw, setOdtw] = useState(false);
   const { height: wys } = useWindowDimensions();
+  const szerokie = useUklad().typ !== "telefon"; // tablet/komputer: przyciski w wyśrodkowanej kolumnie (ds/responsywnosc)
   // scena tytułowa: 56% na dużych telefonach, mniej na niskich (iPhone SE) — przyciski i ustawienia mieszczą się na ekranie
   const wysSceny = Math.round(Math.min(wys * 0.46, Math.max(wys * 0.34, wys - 470)));
   const [biuro, setBiuro] = useState(() => typeof window !== "undefined" && window.localStorage?.getItem("dz_biuro") !== "0");
@@ -57,7 +59,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
       </View>
       {/* PRZYCISKI — własny obszar przewijania pod sceną (przycięty), z miękkim wygaszeniem przy górnej krawędzi */}
       <View style={{ flex: 1, overflow: "hidden" }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ flexGrow: 1 }, szerokie ? { width: "100%", maxWidth: 680, alignSelf: "center" } : null]} showsVerticalScrollIndicator={false}>
       <View style={{ padding: 18, paddingBottom: 34, flexGrow: 1, justifyContent: "center", ...web({ paddingBottom: "calc(34px + env(safe-area-inset-bottom, 0px))" }) }}>
         {klub ? (
           <Pressable onPress={naKontynuuj} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", opacity: pressed ? 0.96 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 6px 0 #9c6a07, 0 16px 30px rgba(0,0,0,0.5), 0 0 24px rgba(255,206,71,0.35), inset 0 2px 0 rgba(255,255,255,0.75)", transform: pressed ? "translateY(4px)" : "none" }) }]}>

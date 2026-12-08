@@ -42,6 +42,7 @@ import { CZCIONKA, cien, G, K, st, szklo3D, web } from "./styl";
 import { M } from "./motyw";
 import { KafelIkony, IkonaLubEmoji } from "./Ikona";
 import { leniwy } from "./leniwe/leniwy";
+import { useUklad } from "./ds/responsywnosc";
 // Reprezentacje: kawałek ładowany przy pierwszym otwarciu (generatorReprezentacji + ekran)
 const EkranReprezentacji = leniwy(() => import("./reprezentacje/EkranReprezentacji").then((m) => m.EkranReprezentacji));
 // Głosy gry i generator głosów (ui/glosy) — kawałek ładowany przy pierwszym otwarciu
@@ -88,6 +89,7 @@ const GRUPY = ["Zespół", "Klub", "Rozgrywki"];
 const KOLOR_GRUPY: Record<string, string> = { "Zespół": "#1ee68f", "Klub": "#ffce47", "Rozgrywki": "#5aa9ff" };
 export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [otw, setOtw] = useState<string | null>(null);
+  const u = useUklad(); const szerKafla = `${100 / (u.typ === "telefon" ? 2 : u.szer - u.szerMenu >= 900 ? 4 : 3)}%`; // kafle Centrum klubu: 2 / 3 / 4 w rzędzie (ds/responsywnosc)
   useEffect(() => przygotujZdjecieDruzyny(s), [s.mojKlub, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- zdjęcie drużyny 3D gotowe w tle (okno otwiera się od razu)
   const [oknoZapisu, setOknoZapisu] = useState(false);
   const [profil, setProfil] = useState<string | null>(null);
@@ -158,7 +160,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             <Text style={[st.naglowek, { marginHorizontal: 16, marginBottom: 8 }]}>{grupa}</Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8 }}>
               {WPISY.filter((w) => w.grupa === grupa).map((w) => (
-                <View key={w.key} style={{ width: "50%", padding: 4 }}>
+                <View key={w.key} style={{ width: szerKafla as unknown as number, padding: 4 }}>
                   <Pressable
                     onPress={() => setOtw(w.key)}
                     style={({ pressed }) => [{
@@ -244,7 +246,7 @@ function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
       <Prz t="Motyw w barwach klubu" opis="W karierze: akcenty, nagłówki, paski, zakładki, przyciski i tło w barwach Twojego klubu (menu gry bez zmian)." v={mot} on={() => { const n = !mot; ustawMotywKlubu(n); setMot(n); zastosujMotyw(klub ?? null); }} />
       <Prz t="Herb w tle (znak wodny)" opis="Duży, delikatny herb klubu w tle ekranów kariery." v={wm} on={() => { const n = !wm; ustawZnakWodny(n); setWm(n); zastosujMotyw(klub ?? null); }} />
       <Prz t="Postarzaj model 3D ze zdjęcia" opis="Osoby z Twoim zdjęciem: model 3D z czasem siwieje i łysieje jak inni, zaczynając od wyglądu ze zdjęcia. Samo zdjęcie się nie zmienia." v={postarz} on={() => { const n = !postarz; ustawPostarzanieZdjec(n); setPostarz(n); }} />
-      <Prz t="Lekka grafika" opis="Szybkie materiały, bez cieni i poświaty — grafika 3D startuje od razu i chodzi płynnie (na iPhonie domyślnie włączona)." v={lekka} on={() => { const n = !lekka; ls?.setItem("dz_lekka", n ? "1" : "0"); setLekka(n); }} />
+      <Prz t="Lekka grafika" opis={`Szybkie materiały, bez cieni i poświaty — grafika 3D startuje od razu i chodzi płynnie (na iPhonie domyślnie włączona).${ls?.getItem("dz_lekka_auto") === "1" ? " Włączona automatycznie — to urządzenie nie radziło sobie z pełną grafiką." : ""}`} v={lekka} on={() => { const n = !lekka; ls?.setItem("dz_lekka", n ? "1" : "0"); ls?.removeItem("dz_lekka_auto"); setLekka(n); }} />
     </View>
   );
 }

@@ -6,7 +6,7 @@ import type { StanGry } from "../types";
 import { naszywkiSponsoraLigi } from "../generatorBrandinguLig/sponsorLigi";
 import { naszywkiOkolicznosciowe } from "../generatorBrandinguLig/smaczki";
 import { rozgrywkiMeczu } from "./rozgrywki";
-import type { MeczOpis, Naszywka, NaszywkiMeczu, Rozgrywki, WersjaStroju } from "./typy";
+import type { MeczOpis, Naszywka, NaszywkiMeczu, PucharUefa, Rozgrywki, WersjaStroju } from "./typy";
 import { zrodlo } from "./zrodla";
 import { naszywkiReprezentacji, type StanRepr } from "./reprezentacje";
 import { honorowaLM, klubowyMistrzSwiata, obroncaUefa, skrotZpnKlubu, triumfyUefa } from "./kluby";
@@ -35,11 +35,13 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
       break;
     }
     case "pucharPolski": {
+      // STS Puchar Polski (od 2025/26): odświeżony logotyp rozgrywek na rękawku + logo sponsora tytularnego STS na śliniaku
+      // (komunikat PZPN 19.08.2025). Rękaw prawy jak w regulaminie strojów PZPN (logo rozgrywek, ≤81 cm²); 7×7 cm w połowie
+      // wysokości rękawa (dokument PP 2012/13). Śliniak — bukmacher: nie u niepełnoletnich (ustawa o grach hazardowych).
       wersja = "pucharowa";
-      const z = [zrodlo("pp1213"), zrodlo("regPP2627")];
-      const u = "odznaka PP na OBU rękawkach, 7×7 cm, w połowie wysokości rękawa (dokument 2012/13); wzór odznaki — własny gry (logotyp rozgrywek chroniony)";
-      out.push({ id: "pp:P", nazwa: "Odznaka Pucharu Polski (prawy rękaw)", emblemat: { typ: "odznaka", wzor: "pp" }, miejsce: "rekawPrawy", maxCm2: 49, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: u });
-      out.push({ id: "pp:L", nazwa: "Odznaka Pucharu Polski (lewy rękaw)", emblemat: { typ: "odznaka", wzor: "pp" }, miejsce: "rekawLewy", maxCm2: 49, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z });
+      const z = [zrodlo("stsPzpn2025"), zrodlo("pp1213"), zrodlo("regPP2627")];
+      out.push({ id: "pp:sts", nazwa: "Logo STS Pucharu Polski (rękaw)", emblemat: { typ: "odznaka", wzor: "pp" }, miejsce: "rekawPrawy", maxCm2: 49, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: "logotyp rozgrywek na rękawku (STS Puchar Polski, od 2025/26)" });
+      if (!o.niepelnoletni) out.push({ id: "pp:sliniak", nazwa: "Logo sponsora tytularnego STS (śliniak)", emblemat: { typ: "sponsor", nazwa: "STS" }, miejsce: "sliniak", maxCm2: 96, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: "przód pod kołnierzykiem; nie u zawodników niepełnoletnich" });
       break;
     }
     case "pucharZPN": {
@@ -52,21 +54,35 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
       break;
     }
     case "superpuchar": {
+      // STS Superpuchar Polski (od 2025): jak STS PP — logotyp rozgrywek na rękawku i STS na śliniaku (PZPN 19.08.2025)
       wersja = "pucharowa";
-      out.push({ id: "superpuchar", nazwa: "Odznaka Superpucharu Polski", emblemat: { typ: "odznaka", wzor: "superpuchar" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "NV", zrodla: [zrodlo("regPP2627")], uwaga: "mecz PZPN (mistrz vs zdobywca PP) — regulamin marketingowy niepubliczny; wzór odznaki — własny gry" });
+      const z = [zrodlo("stsPzpn2025"), zrodlo("regPP2627")];
+      out.push({ id: "superpuchar", nazwa: "Logo STS Superpucharu Polski (rękaw)", emblemat: { typ: "odznaka", wzor: "superpuchar" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: "logotyp rozgrywek na rękawku (STS Superpuchar Polski)" });
+      if (!o.niepelnoletni) out.push({ id: "superpuchar:sliniak", nazwa: "Logo sponsora tytularnego STS (śliniak)", emblemat: { typ: "sponsor", nazwa: "STS" }, miejsce: "sliniak", maxCm2: 96, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: "przód pod kołnierzykiem; nie u zawodników niepełnoletnich" });
       break;
     }
     case "superpucharZPN": wersja = "pucharowa"; brak = "Regionalne superpuchary ZPN — bez naszywek (brak przepisów)."; break;
     case "uefa": {
+      // Regulaminy LM/LE/LK 2026/27 art. 43: odznaka LM od PLAY-OFFÓW (I–III runda eliminacji bez odznak UEFA), LE i LK od fazy
+      // ligowej. Obrońca trofeum — odznaka obrońcy zamiast zwykłej; obrońca LE w LM / LK w LE — odznaka obrońcy (wydanie danych
+      // rozgrywek). Wielokrotny zwycięzca (3 z rzędu / 5 razy) — wydanie z liczbą triumfów. Kampania UEFA (UEFA Foundation for
+      // Children, od 2021/22 zamiast RESPECT) na prawym rękawie pod odznaką — od tego samego etapu.
       wersja = "uefa";
-      const u = r.uefa ?? "LM", k = u === "LE" ? "le" : u === "LK" ? "lk" : "lm";
-      const nazwa = { LM: "Ligi Mistrzów", LE: "Ligi Europy", LK: "Ligi Konferencji" }[u]; // dopełniacz: „Odznaka Ligi Mistrzów”
-      const obr = !!o.obroncaUefa || obroncaUefa(s, klubId, u), honor = u === "LM" && honorowaLM(s, klubId);
-      const liczba = triumfyUefa(s, klubId, u) || (obr ? 1 : undefined);
-      const wariant = obr ? ("obronca" as const) : honor ? ("honor" as const) : undefined;
-      out.push({ id: `uefa:${k}${wariant ? `:${wariant}` : ""}`, nazwa: `Odznaka ${obr ? "obrońcy trofeum — " : honor ? "honorowa (wielokrotny zwycięzca) — " : ""}${nazwa}${wariant && liczba ? ` (${liczba}×)` : ""}`, emblemat: { typ: "odznaka", wzor: k, wariant, liczba: wariant ? liczba : undefined }, miejsce: "rekawPrawy", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V", zrodla: [zrodlo("uefaEq2026"), zrodlo("uefaArt37"), ...(wariant ? [zrodlo("uefaArt38_2018")] : [])], uwaga: `wyśrodkowana w strefie wolnej prawego rękawa, ≤50 cm²${r.fazaUefa === "eliminacje" || r.fazaUefa === "playoff" ? "; od eliminacji (gdy UEFA dostarczy)" : ""}; wzór odznaki — własny gry` });
-      if (r.fazaUefa !== "eliminacje" && r.fazaUefa !== "playoff")
-        out.push({ id: "uefa:kampania", nazwa: "Odznaka kampanii UEFA (RESPECT)", emblemat: { typ: "tekst", tekst: "RESPECT", tlo: "#ffffff", kolor: "#0b1d4f" }, miejsce: "rekawPrawyPod", maxCm2: 30, styl: { obwodka: "#0b1d4f", promien: 2 }, pewnosc: "V", zrodla: [zrodlo("uefaEq2026")], uwaga: "pod odznaką rozgrywek na prawym rękawie, gdy UEFA dostarczy" });
+      const u = r.uefa ?? "LM", f = r.fazaUefa;
+      const odFazy = u === "LM" ? f !== "eliminacje" : f !== "eliminacje" && f !== "playoff";
+      if (!odFazy) { brak = `${u === "LM" ? "Eliminacje Ligi Mistrzów (do III rundy)" : u === "LE" ? "Eliminacje i play-off Ligi Europy" : "Eliminacje i play-off Ligi Konferencji"} — bez odznak UEFA: odznaka rozgrywek i kampanii obowiązują od ${u === "LM" ? "play-offów" : "fazy ligowej"}.`; break; }
+      // obrońca trofeum „niższych” rozgrywek grający wyżej (LE → LM, LK → LE)
+      const nizsze: PucharUefa | null = u === "LM" ? "LE" : u === "LE" ? "LK" : null;
+      const obrNizszych = nizsze && obroncaUefa(s, klubId, nizsze) && !obroncaUefa(s, klubId, u) ? nizsze : null;
+      const cel = obrNizszych ?? u, k = cel === "LE" ? "le" : cel === "LK" ? "lk" : "lm";
+      const nazwa = { LM: "Ligi Mistrzów", LE: "Ligi Europy", LK: "Ligi Konferencji" }[cel]; // dopełniacz
+      const obr = !!obrNizszych || (!!o.obroncaUefa || obroncaUefa(s, klubId, u));
+      const t = triumfyUefa(s, klubId, cel), wielokr = t >= 5 || (cel === "LM" && honorowaLM(s, klubId));
+      const liczba = t || (obr ? 1 : undefined);
+      const wariant = obr ? ("obronca" as const) : wielokr ? ("honor" as const) : undefined;
+      const wyd = obrNizszych ? ` (wydanie ${u === "LM" ? "Ligi Mistrzów" : "Ligi Europy"})` : "";
+      out.push({ id: `uefa:${k}${wariant ? `:${wariant}` : ""}${obrNizszych ? `:w${u}` : ""}`, nazwa: `Odznaka ${obr ? "obrońcy trofeum — " : wielokr ? "wielokrotnego zwycięzcy — " : ""}${nazwa}${wyd}${wariant && liczba ? ` (${liczba}×)` : ""}`, emblemat: { typ: "odznaka", wzor: k, wariant, liczba: wariant ? liczba : undefined }, miejsce: "rekawPrawy", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V", zrodla: [zrodlo(u === "LM" ? "ucl2627art43" : u === "LE" ? "uel2627art43" : "uecl2627art43"), zrodlo("uefaArt37"), zrodlo("fundacjaUcl2122")], uwaga: "wyśrodkowana w strefie wolnej prawego rękawa, ≤50 cm²" });
+      out.push({ id: "uefa:kampania", nazwa: "Odznaka kampanii UEFA (UEFA Foundation for Children)", emblemat: { typ: "odznaka", wzor: "uefaFundacja" }, miejsce: "rekawPrawyPod", maxCm2: 31, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: [zrodlo(u === "LM" ? "ucl2627art43" : u === "LE" ? "uel2627art43" : "uecl2627art43"), zrodlo("uefaEq2026"), zrodlo("fundacjaUcl2122")], uwaga: "pod odznaką rozgrywek na prawym rękawie (UEFA Equipment Regulations 36.01b)" });
       break;
     }
     case "reprezentacja": {

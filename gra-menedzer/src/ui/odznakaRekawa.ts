@@ -420,5 +420,7 @@ export function uriOdznakiRozgrywek(e: Extract<Emblemat, { typ: "odznaka" }>): O
     case "olimpijski": return odzOlimpijski(e.rok);
     case "mistrzSwiata": return odzMistrzSwiata(e.rok);
     case "gwiazdki": return odzGwiazdki(e.liczba ?? 1);
+    case "uefaFundacja": return uriOdznakiTekstowej("UEFA FOUNDATION", "#ffffff", "#0b1d4f"); // zapas (obraz wierny: odznakiOficjalne)
+    case "zwyciezcaEuro": return odzEuro(e.rok);
   }
 }

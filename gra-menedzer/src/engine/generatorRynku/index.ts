@@ -169,7 +169,7 @@ export function przyjmijOferteRynku(s: StanGry, idx: number): string | null {
     moj.kasa += o.kwota; rozliczWyjazdFIFA(s, z, o.kwota, o.zagr); moj.zawodnicy = moj.zawodnicy.filter((x) => x !== z.id); // rynekTransferowy: rekompensata FIFA i wkład solidarnościowy
     s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null;
     zapiszTransfer(s, z, moj.nazwa, o.zagr, "kupno", o.kwota);
-    stanRynku(s).zagr.push({ z: z.id, n: `${z.imie} ${z.nazwisko}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd" });
+    stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: moj.nazwa, do: o.zagr, kraj: o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "", s: s.sezon, kw: o.kwota, t: "wyjazd" });
     s.oferty = s.oferty.filter((x) => x.zawodnikId !== z.id);
     wiadomosc(s, `🌍 Sprzedano ${imieINazwisko(z)} za granicę — ${o.zagr}, ${zl(o.kwota)}.`);
     z.klubId = null; delete s.zawodnicy[z.id];

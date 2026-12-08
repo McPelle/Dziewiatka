@@ -1,19 +1,22 @@
-// Naszywki BEZ TŁA, maksymalnie ostre: wektorowy znak Betclic (czerwone pole oryginału usunięte) i wektorowe naszywki Betclic
-// 1./2./3. Ligi (src/data/naszywkiWektor.ts ← scripts/naszywki-wektor/wektoryzuj.py) oraz rysowanie naszywki bez plakietki na
-// tkaninie (2D płótno tekstury stroju 3D): gdy znak zlewa się z koszulką, dostaje cienką haftowaną obwódkę w kontrze —
-// nigdy prostokątne tło. Dobór wariantu koloru znaku (czerwony Betclic / biały / czarny) wg kontrastu z podłożem.
-import { BETCLIC_CZERWONY, UKLAD_NASZYWKI_LIGI, WARSTWY_LIG, ZNAK_BETCLIC } from "../data/naszywkiWektor";
+// Naszywki maksymalnie ostre (wektor): naszywki Betclic 1./2./3. Ligi jako CAŁY znak z jego polem (czerwone pole z białym
+// „Betclic”, białe pole z półkolem wokół emblematu, czerwona ramka — jak oryginał PZPN; poza kształtem naszywki nic) i śliniak
+// (czerwony prostokąt z białym znakiem Betclic — Podręcznik marketingowy 2025/26; logotypów sponsora nie wolno zmieniać).
+// Dane: src/data/naszywkiWektor.ts ← scripts/naszywki-wektor/wektoryzuj.py. Rysowanie znaku na tkaninie (płótno tekstury 3D):
+// `rysujZnakBezTla` — z cieniem grubości naszywki; obwódka haftu tylko dla znaków bez własnego pola.
+import { BETCLIC_CZERWONY, UKLAD_NASZYWKI_LIGI, UKLAD_SLINIAKA, WARSTWY_LIG, ZNAK_BETCLIC } from "../data/naszywkiWektor";
 import { KOLOR_NASZYWEK } from "../data/kolorNaszywek";
 
 export type KluczLigiWektor = keyof typeof WARSTWY_LIG;
 const uriSvg = (svg: string) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 
-/** SVG naszywki ligi (znak Betclic nad emblematem i napisem „N LIGA”), viewBox 184×200, bez tła. */
-export function svgNaszywkiLigi(k: KluczLigiWektor, kolorZnaku = BETCLIC_CZERWONY): string {
-  const { W, H, znakSzer, znakY } = UKLAD_NASZYWKI_LIGI; const zw = W * znakSzer, zs = zw / ZNAK_BETCLIC.w;
-  const znak = `<path fill="${kolorZnaku}" transform="translate(${((W - zw) / 2).toFixed(2)} ${(H * znakY).toFixed(2)}) scale(${zs.toFixed(5)})" d="${ZNAK_BETCLIC.d}"/>`;
+/** SVG naszywki ligi (viewBox 184×200): czerwone pole, biały wordmark, białe pole z półkolem, emblemat i „N LIGA”. */
+export function svgNaszywkiLigi(k: KluczLigiWektor): string {
+  const U = UKLAD_NASZYWKI_LIGI, b = U.ramka, [cx, cy, cr] = U.kolo, [zx0, zy0, zx1, zy1] = U.znak;
+  const zs = (zy1 - zy0) / ZNAK_BETCLIC.h, zw = ZNAK_BETCLIC.w * zs;
+  const pola = `<rect width="${U.W}" height="${U.H}" rx="${U.r}" fill="${BETCLIC_CZERWONY}"/><rect x="${b}" y="${U.poleY}" width="${U.W - 2 * b}" height="${U.poleDol - U.poleY}" rx="2" fill="#ffffff"/><circle cx="${cx}" cy="${cy}" r="${cr}" fill="#ffffff"/>`;
+  const znak = `<path fill="#ffffff" transform="translate(${((zx0 + zx1) / 2 - zw / 2).toFixed(2)} ${zy0.toFixed(2)}) scale(${zs.toFixed(5)})" d="${ZNAK_BETCLIC.d}"/>`;
   const warstwy = WARSTWY_LIG[k].map(([kol, d]) => `<path fill="${kol}" fill-rule="evenodd" d="${d}"/>`).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${znak}${warstwy}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${U.W} ${U.H}">${pola}${znak}${warstwy}</svg>`;
 }
 const PAMIEC = new Map<string, string>();
 /** data:URI naszywki ligi (pamięć: jedno kodowanie na klucz). */
@@ -21,7 +24,17 @@ export function uriNaszywkiLigi(k: KluczLigiWektor): { uri: string; prop: number
   let u = PAMIEC.get(k); if (!u) { u = uriSvg(svgNaszywkiLigi(k)); PAMIEC.set(k, u); }
   return { uri: u, prop: UKLAD_NASZYWKI_LIGI.W / UKLAD_NASZYWKI_LIGI.H };
 }
-/** Sam znak Betclic (wordmark) w zadanym kolorze — śliniak sponsora tytularnego 1./2./3. Ligi. */
+/** Śliniak Betclic: czerwony prostokąt z białym znakiem (≈2,9:1). */
+export function uriSliniakaBetclic(): { uri: string; prop: number } {
+  const U = UKLAD_SLINIAKA; let u = PAMIEC.get("sliniak");
+  if (!u) {
+    const zs = U.znakH / ZNAK_BETCLIC.h, zw = ZNAK_BETCLIC.w * zs;
+    u = uriSvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${U.W} ${U.H}"><rect width="${U.W}" height="${U.H}" rx="${U.r}" fill="${BETCLIC_CZERWONY}"/><path fill="#ffffff" transform="translate(${((U.W - zw) / 2).toFixed(2)} ${((U.H - U.znakH) / 2).toFixed(2)}) scale(${zs.toFixed(5)})" d="${ZNAK_BETCLIC.d}"/></svg>`);
+    PAMIEC.set("sliniak", u);
+  }
+  return { uri: u, prop: U.W / U.H };
+}
+/** Sam znak Betclic (wordmark) w zadanym kolorze — dla UI (np. napisy), nie na koszulkę. */
 export function uriZnakuBetclic(kolor: string = BETCLIC_CZERWONY): { uri: string; prop: number } {
   const k = `znak:${kolor}`; let u = PAMIEC.get(k);
   if (!u) { u = uriSvg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ZNAK_BETCLIC.w} ${ZNAK_BETCLIC.h}"><path fill="${kolor}" d="${ZNAK_BETCLIC.d}"/></svg>`); PAMIEC.set(k, u); }
@@ -60,7 +73,11 @@ export function obwodkaHaftu(kolorZnaku: string | undefined, podloze: string): s
 type Obraz = CanvasImageSource & { naturalWidth?: number; naturalHeight?: number; width?: number | SVGAnimatedLength; height?: number | SVGAnimatedLength };
 /** Rysuje znak naszywki bez tła w prostokącie (x, y, w, h) płótna; z obwódką haftu `obw` (grubość ~4% wysokości). Obwódka =
  *  sylwetka znaku przebarwiona na `obw` (osobne małe płótno, source-in) narysowana 12 razy wokół — kształt znaku, nie prostokąt. */
-export function rysujZnakBezTla(g: CanvasRenderingContext2D, im: Obraz, x: number, y: number, w: number, h: number, obw: string | null) {
+export function rysujZnakBezTla(g: CanvasRenderingContext2D, im: Obraz, x: number, y: number, w: number, h: number, obw: string | null, pole = false) {
+  if (pole) { // naszywka z własnym polem: lekki cień grubości materiału (termotransfer/haft odstaje od tkaniny o ułamek milimetra)
+    g.save(); g.shadowColor = "rgba(0,0,0,0.32)"; g.shadowBlur = Math.max(1, h * 0.05); g.shadowOffsetY = Math.max(0.5, h * 0.018);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(im, x, y, w, h); g.restore(); return;
+  }
   if (obw && typeof document !== "undefined") {
     const r = Math.max(1, h * 0.04), W = Math.ceil(w), H = Math.ceil(h);
     if (W > 0 && H > 0) {

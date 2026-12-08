@@ -12,9 +12,10 @@ import { uriZasobu } from "./uriZasobu";
 import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "./odznakaRekawa";
 import { jasnyKolor, kontrastLogo, PLAKIETKA_ZAPAS } from "./kontrastLogo";
 import { nadrukiDruzyny, rejestrujNadruki, sliniakMeczu, type NadrukiDruzyny, type SliniakMeczu } from "../engine/kompletMeczowy";
-import { BETCLIC_CZERWONY, kolorEmblematu, uriNaszywkiLigi, uriZnakuBetclic, wariantyZnakuBetclic } from "./naszywkiWektorowe";
+import { kolorEmblematu, uriNaszywkiLigi, uriSliniakaBetclic } from "./naszywkiWektorowe";
+import { uriZnakuOficjalnego, znakOficjalnySponsora } from "./odznakiOficjalne";
 
-/** Znak prawdziwego sponsora tytularnego rysowany wektorowo bez tła (śliniak 1./2./3. Ligi). */
+/** Znak prawdziwego sponsora tytularnego (śliniak Betclic 1./2./3. Ligi) — wektor z polem znaku, bez zmian w logotypie. */
 const jestBetclic = (e: Emblemat) => e.typ === "sponsor" && /^betclic$/i.test(e.nazwa.trim());
 
 /** Naszywka tekstowa (RESPECT, 11.11, „100 LAT”, odznaki reprezentacji, plakietka ligi) — oryginalne odznaki z generatora odznakaRekawa. */
@@ -28,12 +29,12 @@ export function skrotLigi(n: string): string {
 }
 
 /** Obraz emblematu (uri + proporcja) albo null. */
-export function obrazEmblematu(e: Emblemat): { uri: string; prop: number } | null {
+export function obrazEmblematu(e: Emblemat): { uri: string; prop: number; /** znak z własnym polem (naszywka = cały kształt znaku) */ pole?: boolean } | null {
   if (e.typ === "tekst") return uriNaszywkiTekstowej(e.tekst, e.tlo, e.kolor);
-  if (jestBetclic(e)) return uriZnakuBetclic(BETCLIC_CZERWONY); // wektor bez czerwonego pola (kolor dobierany do koszulki)
-  if (e.typ === "sponsor") return { uri: uriLogo(e.nazwa, { uklad: "poziomy" }), prop: 2.6 };
-  if (e.typ === "odznaka") return uriOdznakiRozgrywek(e);
-  if (e.typ === "zasob" && (e.klucz === "l1" || e.klucz === "l2" || e.klucz === "l3")) return uriNaszywkiLigi(e.klucz); // wektor bez tła, ostry w każdej skali
+  if (jestBetclic(e)) return { ...uriSliniakaBetclic(), pole: true }; // czerwony prostokąt z białym znakiem (oryginał, bez zmian)
+  if (e.typ === "sponsor") { const o = znakOficjalnySponsora(e.nazwa); if (o) return { ...o, pole: true }; return { uri: uriLogo(e.nazwa, { uklad: "poziomy" }), prop: 2.6 }; }
+  if (e.typ === "odznaka") { const o = uriZnakuOficjalnego(e); if (o) return { ...o, pole: true }; return uriOdznakiRozgrywek(e); }
+  if (e.typ === "zasob" && (e.klucz === "l1" || e.klucz === "l2" || e.klucz === "l3")) return { ...uriNaszywkiLigi(e.klucz), pole: true }; // cały znak z polem, wektor
   const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj);
   const uri = z ? uriZasobu(z.src) : undefined;
   if (uri && z) return { uri, prop: z.prop };
@@ -50,14 +51,14 @@ function kolorZnaku(e: Emblemat): string | undefined {
   if (e.typ === "tekst") return e.tlo;
   return undefined;
 }
-/** Naszywka → element projektu 3D (wzorStroju). KAŻDA naszywka jest BEZ TŁA (decyzja gracza): bez plakietki i ramki — sam znak,
- *  wektorowy tam, gdzie to możliwe (Betclic, ligi 1–3, odznaki SVG); gdy znak zlewa się z koszulką, wzorStroju dorysowuje
- *  haftowaną obwódkę w kształcie znaku (naszywkiWektorowe.obwodkaHaftu), nigdy prostokąt. */
+/** Naszywka → element projektu 3D (wzorStroju). Bez dodatkowej plakietki/prostokąta: naszywka to kształt samego znaku — z jego
+ *  własnym polem, jeśli pole jest częścią znaku (Betclic: czerwone pole; odznaki UEFA/PZPN), wektorowo; znak bez pola, który
+ *  zlewa się z koszulką, dostaje haftowaną obwódkę w kształcie znaku (naszywkiWektorowe.obwodkaHaftu), nigdy prostokąt. */
 export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
   const o = obrazEmblematu(n.emblemat); if (!o) return null;
   const prop = Math.max(0.5, Math.min(4.2, o.prop));
-  const warianty = jestBetclic(n.emblemat) ? wariantyZnakuBetclic() : undefined;
-  return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: kolorZnaku(n.emblemat), warianty };
+  // znak z własnym polem (Betclic, ligi 1–3, odznaki UEFA/PZPN): bez obwódki haftu, z cieniem grubości naszywki
+  return o.pole ? { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, pole: true } : { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: kolorZnaku(n.emblemat) };
 }
 
 /** (Dawniej: plakietka naszywki.) Tło i obwódka emblematu ligi na plakietce UI — naszywki na strojach są bez tła (naszywkaProjektu).

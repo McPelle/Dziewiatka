@@ -1,0 +1,150 @@
+// Odznaki rozgrywek na rękaw i śliniak WIERNE oryginałom tam, gdzie kształt da się pewnie odtworzyć (8.12, polecenie użytkownika):
+//  • Liga Mistrzów — starball z pliku Wikimedia Commons (src/data/znakiRozgrywek.ts) na białej odznace z czarną krawędzią
+//    (od 2024/25 odznaka dostała czarną obwódkę dla kontrastu); obrońca trofeum / wielokrotny zwycięzca — liczba triumfów nad
+//    starballem (od 2021/22 liczba tytułów na odznace zamiast osobnej odznaki na lewym rękawie);
+//  • Liga Konferencji — trofeum z zielonymi łukami z logo 2024 (Commons) na białej odznace;
+//  • Liga Europy — barwy marki 2024 (czerń + pomarańcz); trofeum z logo, gdy plik jest w pamięci (inaczej sam napis — bez
+//    zmyślonego kształtu pucharu);
+//  • kampania UEFA w rozgrywkach klubowych — UEFA Foundation for Children (zastąpiła RESPECT od 2021/22), poziomy pasek pod
+//    odznaką rozgrywek na prawym rękawie;
+//  • STS Puchar Polski / STS Superpuchar Polski — napisy rozgrywek (wzór graficzny logo z 2025 r. niepubliczny — bez wymyślania
+//    symboli) i śliniak STS (sponsor tytularny: „rękawek oraz tzw. śliniak” — komunikat PZPN 19.08.2025);
+//  • odznaka zwycięzcy EURO (UEFA Equipment Regulations 2026 art. 39.01);
+//  • reprezentacje — Liga Narodów (obrońca: TITLE HOLDER, finały: FINALS), European Qualifiers, EURO, el. i turniej MŚ FIFA:
+//    oficjalne napisy rozgrywek (po angielsku, jak na odznakach) w barwach rozgrywek; bez wymyślonych symboli (logotypy LN,
+//    European Qualifiers i MŚ 2030 niedostępne do pewnego odtworzenia).
+// Każda odznaka to kształt znaku z jego własnym polem — bez dodatkowej plakietki; SVG ostre w każdej skali.
+// Źródła: scripts/naszywki-wektor/README.md (lista), generatorNaszywek/zrodla.ts.
+import type { Emblemat } from "../engine/generatorNaszywek";
+import { PUCHAR_LE, PUCHAR_LK, STARBALL, type ZnakWarstw } from "../data/znakiRozgrywek";
+
+type Obraz = { uri: string; prop: number };
+const hasz = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+/** znacznik treści na końcu (klucze pamięci tekstur strojów 3D biorą końcówkę uri) */
+const uri = (svg: string) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`${svg}<!--of${hasz(svg)}-->`);
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const FONT = `font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900"`;
+const FONT2 = `font-family="Arial,Helvetica,sans-serif" font-weight="700"`;
+const svg = (W: number, H: number, tresc: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${tresc}</svg>`;
+const napis = (x: number, y: number, t: string, fs: number, kolor: string, gruby = true, ls = 0) =>
+  `<text x="${x}" y="${y.toFixed(1)}" text-anchor="middle" ${gruby ? FONT : FONT2} font-size="${fs.toFixed(1)}" letter-spacing="${ls}" fill="${kolor}">${esc(t)}</text>`;
+/** rozmiar czcionki mieszczący tekst w szerokości (wersaliki Arial Black ≈ 0,72 em) */
+const dopasuj = (t: string, w: number, max: number, gr = 0.72) => Math.max(5, Math.min(max, w / Math.max(1, t.length * gr)));
+const PAMIEC = new Map<string, Obraz>();
+const zPamieci = (k: string, f: () => Obraz) => { let o = PAMIEC.get(k); if (!o) { o = f(); PAMIEC.set(k, o); } return o; };
+
+/** Znak z warstw (trofeum) wpisany w prostokąt (x, y, w, h), wyśrodkowany. */
+function znakWarstw(z: ZnakWarstw, x: number, y: number, w: number, h: number): string {
+  const s = Math.min(w / z.w, h / z.h), dx = x + (w - z.w * s) / 2, dy = y + (h - z.h * s) / 2;
+  return `<g transform="translate(${dx.toFixed(2)} ${dy.toFixed(2)}) scale(${s.toFixed(4)})">${z.warstwy.map(([k, d]) => `<path fill="${k}" fill-rule="evenodd" d="${d}"/>`).join("")}</g>`;
+}
+/** Plakietka liczby triumfów nad odznaką (obrońca / wielokrotny zwycięzca). */
+const tabLiczby = (W: number, n: number, tlo: string, kolor: string, obw: string) =>
+  `<rect x="${W / 2 - 17}" y="1.5" width="34" height="21" rx="10.5" fill="${tlo}" stroke="${obw}" stroke-width="2.5"/>` + napis(W / 2, 17.6, String(n), n > 9 ? 14 : 15, kolor);
+
+/** Liga Mistrzów: biała odznaka z czarną krawędzią i starballem; z liczbą triumfów (obrońca / wielokrotny zwycięzca). */
+function odzLM(liczba?: number): Obraz {
+  return zPamieci(`lm:${liczba ?? ""}`, () => {
+    const W = 100, top = liczba ? 12 : 0, H = 100 + top;
+    const s = 74 / STARBALL.w, sb = `<path fill="${STARBALL.kolor}" transform="translate(${(W - STARBALL.w * s) / 2} ${top + 13}) scale(${s.toFixed(4)})" d="${STARBALL.d}"/>`;
+    const tresc = `<rect x="1.75" y="${top + 1.75}" width="96.5" height="96.5" rx="16" fill="#ffffff" stroke="#111111" stroke-width="3.5"/>` + sb + (liczba ? tabLiczby(W, liczba, STARBALL.kolor, "#ffffff", "#111111") : "");
+    return { uri: uri(svg(W, H, tresc)), prop: W / H };
+  });
+}
+/** Liga Europy (marka 2024: czerń i pomarańcz). */
+function odzLE(liczba?: number): Obraz {
+  return zPamieci(`le:${liczba ?? ""}`, () => {
+    const W = 100, top = liczba ? 12 : 0, H = 100 + top, POM = "#ff6900";
+    let t = `<rect x="1.75" y="${top + 1.75}" width="96.5" height="96.5" rx="16" fill="#111111" stroke="${POM}" stroke-width="3.5"/>`;
+    if (PUCHAR_LE) t += znakWarstw({ ...PUCHAR_LE, warstwy: PUCHAR_LE.warstwy.map(([k, d]) => [k === "#000000" ? "#ffffff" : k, d]) }, 14, top + 10, 72, 80);
+    else t += napis(50, top + 34, "UEFA", 13, POM, true, 2) + napis(50, top + 58, "EUROPA", dopasuj("EUROPA", 80, 20), "#ffffff") + napis(50, top + 80, "LEAGUE", dopasuj("LEAGUE", 80, 20), "#ffffff");
+    if (liczba) t += tabLiczby(W, liczba, POM, "#111111", "#111111");
+    return { uri: uri(svg(W, H, t)), prop: W / H };
+  });
+}
+/** Liga Konferencji (logo 2024: czarne trofeum i zielone łuki). */
+function odzLK(liczba?: number): Obraz {
+  return zPamieci(`lk:${liczba ?? ""}`, () => {
+    const W = 100, top = liczba ? 12 : 0, H = 100 + top;
+    let t = `<rect x="1.75" y="${top + 1.75}" width="96.5" height="96.5" rx="16" fill="#ffffff" stroke="#111111" stroke-width="3.5"/>`;
+    t += PUCHAR_LK ? znakWarstw(PUCHAR_LK, 12, top + 9, 76, 82) : napis(50, top + 46, "CONFERENCE", dopasuj("CONFERENCE", 84, 14), "#111111") + napis(50, top + 66, "LEAGUE", 16, "#01b223");
+    if (liczba) t += tabLiczby(W, liczba, "#01b223", "#ffffff", "#111111");
+    return { uri: uri(svg(W, H, t)), prop: W / H };
+  });
+}
+/** Kampania UEFA w rozgrywkach klubowych: UEFA Foundation for Children (pasek ≈ 100 × 31 mm pod odznaką rozgrywek). */
+function odzFundacja(): Obraz {
+  return zPamieci("fund", () => {
+    const W = 160, H = 50, GR = "#0b1d4f";
+    const t = `<rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="9" fill="#ffffff" stroke="${GR}" stroke-width="3"/>` +
+      napis(W / 2, 24, "UEFA FOUNDATION", dopasuj("UEFA FOUNDATION", W - 22, 15), GR, true, 0.4) + napis(W / 2, 40, "for children", 12, GR, false, 0.6);
+    return { uri: uri(svg(W, H, t)), prop: W / H };
+  });
+}
+/** STS Puchar Polski / STS Superpuchar Polski: znak rozgrywek z nazwą sponsora tytularnego (biało-czerwone pole PZPN). */
+function odzPucharuSts(superpuchar: boolean): Obraz {
+  return zPamieci(`sts:${superpuchar}`, () => {
+    const W = 100, H = 100, CZ = "#d4213d";
+    const w1 = superpuchar ? "SUPERPUCHAR" : "PUCHAR";
+    const t = `<rect x="1.75" y="1.75" width="96.5" height="96.5" rx="14" fill="#ffffff" stroke="${CZ}" stroke-width="3.5"/>` +
+      `<path d="M3.5,15.75 a12.25,12.25 0 0 1 12.25,-12.25 H84.25 a12.25,12.25 0 0 1 12.25,12.25 V40 H3.5 Z" fill="${CZ}"/>` +
+      napis(50, 32.5, "STS", 24, "#ffffff", true, 1.5) + napis(50, 63, w1, dopasuj(w1, 82, 18), CZ) + napis(50, 84, "POLSKI", 17, CZ);
+    return { uri: uri(svg(W, H, t)), prop: W / H };
+  });
+}
+/** Śliniak STS (sponsor tytularny STS PP i STS Superpucharu). */
+function sliniakSts(): Obraz {
+  return zPamieci("sts:sl", () => {
+    const W = 260, H = 100;
+    return { uri: uri(svg(W, H, `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="10" fill="#ffffff" stroke="#111111" stroke-width="4"/>` + napis(W / 2, 74, "STS", 68, "#111111", true, 6))), prop: W / H };
+  });
+}
+/** Odznaka zwycięzcy EURO (art. 39.01): złota, z rokiem turnieju. */
+function odzZwyciezcaEuro(rok?: number): Obraz {
+  return zPamieci(`zwE:${rok ?? ""}`, () => {
+    const W = 100, H = 100, ZL = "#d9b54a", ZC = "#6e5410";
+    const t = `<circle cx="50" cy="50" r="47.5" fill="${ZL}" stroke="${ZC}" stroke-width="4"/><circle cx="50" cy="50" r="38" fill="none" stroke="${ZC}" stroke-width="1.5"/>` +
+      napis(50, 40, "UEFA EURO", 12.5, ZC, true, 0.5) + napis(50, 62, rok ? String(rok) : "", 21, "#ffffff") + napis(50, 77, "WINNER", 11, ZC, true, 1.2);
+    return { uri: uri(svg(W, H, t)), prop: 1 };
+  });
+}
+
+/** Odznaka reprezentacji z oficjalnym napisem rozgrywek (napisy jak na prawdziwych odznakach — po angielsku; bez wymyślonych
+ *  symboli): pole w barwach rozgrywek, krawędź, 2–3 wiersze, rok turnieju; wariant — wstęga (FINALS / TITLE HOLDER / WINNER). */
+function odzKadry(klucz: string, wiersze: string[], tlo: string, akcent: string, napisK: string, rok?: number, wstega?: string): Obraz {
+  return zPamieci(`k:${klucz}:${rok ?? ""}:${wstega ?? ""}`, () => {
+    const W = 100, H = wstega ? 112 : 100;
+    let t = `<rect x="1.75" y="1.75" width="96.5" height="96.5" rx="16" fill="${tlo}" stroke="${akcent}" stroke-width="3.5"/>`;
+    const n = wiersze.length + (rok ? 1 : 0), krok = n >= 4 ? 17 : 20, y0 = 50 - ((n - 1) * krok) / 2 + 6;
+    wiersze.forEach((w, i) => { t += napis(50, y0 + i * krok, w, i === 0 && wiersze.length > 1 ? Math.min(12, dopasuj(w, 78, 12)) : dopasuj(w, 82, 17), i === 0 && wiersze.length > 1 ? akcent : napisK, true, i === 0 ? 1 : 0.3); });
+    if (rok) t += napis(50, y0 + wiersze.length * krok, String(rok), 15, akcent, true, 1);
+    if (wstega) t += `<path d="M6,96 H94 L88,104 L94,111 H6 L12,104 Z" fill="${akcent}"/>` + napis(50, 107.6, wstega, dopasuj(wstega, 70, 9), tlo, true, 1);
+    return { uri: uri(svg(W, H, t)), prop: W / H };
+  });
+}
+
+/** Odznaka rozgrywek wierna oryginałowi albo null (wtedy obraz z odznakaRekawa — własne wzory pozostałych rozgrywek). */
+export function uriZnakuOficjalnego(e: Extract<Emblemat, { typ: "odznaka" }>): Obraz | null {
+  const n = e.wariant ? e.liczba ?? 1 : undefined;
+  switch (e.wzor) {
+    case "lm": return odzLM(n);
+    case "le": return odzLE(n);
+    case "lk": return odzLK(n);
+    case "uefaFundacja": return odzFundacja();
+    case "pp": return odzPucharuSts(false);
+    case "superpuchar": return odzPucharuSts(true);
+    case "zwyciezcaEuro": return odzZwyciezcaEuro(e.rok);
+    // reprezentacje (kadra A): barwy rozgrywek jak dotąd w grze, napisy oficjalne
+    case "ln": return e.wariant === "obronca" ? odzKadry("lnO", ["UEFA", "NATIONS", "LEAGUE"], "#d9b54a", "#1d1f24", "#1d1f24", e.rok, "TITLE HOLDER") : odzKadry("ln", ["UEFA", "NATIONS", "LEAGUE"], "#1d1f24", "#14b8a6", "#ffffff");
+    case "lnFinaly": return odzKadry("lnF", ["UEFA", "NATIONS", "LEAGUE"], e.wariant === "obronca" ? "#d9b54a" : "#1d1f24", e.wariant === "obronca" ? "#1d1f24" : "#14b8a6", e.wariant === "obronca" ? "#1d1f24" : "#ffffff", undefined, "FINALS");
+    case "elEuro": return odzKadry("elE", ["UEFA", "EUROPEAN", "QUALIFIERS"], "#0b1d4f", "#c0c6d0", "#ffffff", e.rok);
+    case "euro": return odzKadry("euro", ["UEFA", "EURO"], "#1d3fa8", "#d9b54a", "#ffffff", e.rok);
+    case "elMs": return odzKadry("elMs", ["FIFA", "WORLD CUP", "QUALIFIERS"], "#0b5d3b", "#d9b54a", "#ffffff", e.rok);
+    case "ms": return odzKadry("ms", ["FIFA", "WORLD CUP"], "#6d0f2a", "#d9b54a", "#ffffff", e.rok);
+    default: return null;
+  }
+}
+/** Znak prawdziwego sponsora rozgrywek na śliniak (STS) albo null. */
+export function znakOficjalnySponsora(nazwa: string): Obraz | null {
+  return /^sts$/i.test(nazwa.trim()) ? sliniakSts() : null;
+}

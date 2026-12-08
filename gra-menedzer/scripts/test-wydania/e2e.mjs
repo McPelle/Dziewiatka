@@ -70,11 +70,11 @@ async function testProfilu(przegl, url, profil, pelny) {
   const kat = path.join(WYJ, profil); fs.mkdirSync(kat, { recursive: true });
   const kontekst = await przegl.newContext({ ...PROFILE_DEF[profil], locale: "pl-PL", timezoneId: "Europe/Warsaw", serviceWorkers: "block" });
   const strona = await kontekst.newPage();
-  let krokNazwa = "start";
+  let krokNazwa = "start", padla = false;
   const zrodlo = new URL(url).origin;
   strona.on("pageerror", (e) => wynik.bledy.push({ krok: krokNazwa, tekst: `wyjątek: ${e.message}\n${(e.stack ?? "").split("\n").slice(1, 5).join("\n")}` }));
   strona.on("console", (m) => { if (m.type() === "error" && !zaszumione(m.text())) wynik.bledy.push({ krok: krokNazwa, tekst: `console.error: ${m.text().slice(0, 500)}` }); });
-  strona.on("crash", () => wynik.bledy.push({ krok: krokNazwa, tekst: "awaria karty przeglądarki (Page crashed) — pamięć albo WebGL" }));
+  strona.on("crash", () => { padla = true; }); strona.on("crash", () => wynik.bledy.push({ krok: krokNazwa, tekst: "awaria karty przeglądarki (Page crashed) — pamięć albo WebGL" }));
   strona.on("dialog", (d) => { wynik.ostrzezenia.push({ krok: krokNazwa, tekst: `okno dialogowe: ${d.message().slice(0, 200)}` }); d.accept().catch(() => {}); });
   strona.on("requestfailed", (r) => { const u = r.url(); if (u.startsWith(zrodlo) && !/\.(mp3|ogg|wav)(\?|$)/.test(u) && !/net::ERR_ABORTED/.test(r.failure()?.errorText ?? "")) wynik.bledy.push({ krok: krokNazwa, tekst: `nieudane żądanie: ${u.slice(zrodlo.length)} (${r.failure()?.errorText})` }); });
   strona.on("response", (r) => { const u = r.url(); if (u.startsWith(zrodlo) && r.status() >= 400 && !/favicon/.test(u)) wynik.bledy.push({ krok: krokNazwa, tekst: `HTTP ${r.status()}: ${u.slice(zrodlo.length)}` }); });
@@ -83,13 +83,15 @@ async function testProfilu(przegl, url, profil, pelny) {
   const zrzut = async (nazwa) => { const f = path.join(kat, `${String(++nrZrzutu).padStart(2, "0")}-${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}.png`); await strona.screenshot({ path: f, timeout: 15000 }).catch(() => {}); return f; };
   const naMenuStartowym = async () => (await strona.getByText("Nowa kariera").first().isVisible().catch(() => false)) && !(await strona.getByText(/^Więcej$/).last().isVisible().catch(() => false));
   const krok = async (nazwa, f, { wymagaGry = true } = {}) => {
+    if (padla) { wynik.kroki.push({ nazwa, ok: false, ms: 0, uwagi: "pominięty — karta przeglądarki padła wcześniej" }); return false; }
     krokNazwa = nazwa; const t = Date.now(); const przed = wynik.bledy.length;
     try {
       const uw = await f();
       await strona.waitForTimeout(300);
       if (wymagaGry && (await naMenuStartowym())) throw new Error("gra wróciła do menu startowego (wyrzuciło z kariery)");
       const z = await zrzut(nazwa);
-      wynik.kroki.push({ nazwa, ok: wynik.bledy.length === przed, ms: Date.now() - t, uwagi: uw || undefined, zrzut: z });
+      const mb = await strona.evaluate(() => Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1048576)).catch(() => 0); // sterta JS (iOS ubija karty ~1–1,5 GB)
+      wynik.kroki.push({ nazwa, ok: wynik.bledy.length === przed, ms: Date.now() - t, uwagi: [uw, mb ? `JS ${mb} MB` : ""].filter(Boolean).join(" · ") || undefined, zrzut: z, pamiecMB: mb || undefined });
       return true;
     } catch (e) {
       const z = await zrzut(`BLAD-${nazwa}`);

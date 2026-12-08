@@ -3,7 +3,7 @@
 // motywację przed najbliższym meczem (±) oraz nagłówki prasy.
 // Treść pytań, dziennikarze (fikcyjne redakcje), nagłówki i dopytania: generatorRozmow/konferencja.ts.
 import { jestDerby } from "./derby";
-import { szansa, tasuj, wybierz } from "./losuj";
+import { odm, szansa, tasuj, wybierz } from "./losuj";
 import { ostatnioPytane, pytanieWyniku, ubierzKonferencje, watkiDodatkowe, type Dziennikarz, type PytanieKonfG } from "./generatorRozmow/konferencja";
 import { tabelaLigi } from "./swiat";
 import type { StanGry, Wynik } from "./types";
@@ -44,11 +44,11 @@ export function konferencjaPrzed(s: StanGry, rywalId: string, puchar: boolean): 
     { tekst: "Szanujemy rywala — każdy mecz trzeba wygrać na boisku.", morale: 2, zarzad: 2, motywacja: 0.01, odzew: "Pokora — zespół nie zlekceważy rywala." },
     { tekst: "Tak, każdy wynik poza zwycięstwem to porażka.", morale: 0, zarzad: 3, motywacja: 0, odzew: "Wysoko zawieszona poprzeczka — zarząd zadowolony, presja rośnie." },
     { tekst: "Wygramy pewnie, bez dwóch zdań.", morale: 1, zarzad: 0, motywacja: -0.02, odzew: "Pewność siebie graniczy z lekceważeniem — uwaga na wpadkę." } ] });
-  if (seria >= 3) pyt.push({ kontekst: "Seria zwycięstw", pytanie: `${seria} wygranych z rzędu. Co jest receptą na taką formę?`, opcje: [
+  if (seria >= 3) pyt.push({ kontekst: "Seria zwycięstw", pytanie: `${odm(seria, "wygrana", "wygrane", "wygranych")} z rzędu. Co jest receptą na taką formę?`, opcje: [
     { tekst: "Ciężka praca całej drużyny.", morale: 3, zarzad: 1, odzew: "Szatnia doceniona." },
     { tekst: "Nie liczę zwycięstw — liczy się następny mecz.", morale: 1, zarzad: 2, motywacja: 0.01, odzew: "Koncentracja utrzymana." },
     { tekst: "Mamy najlepszy skład w lidze.", morale: 2, zarzad: 0, kibice: 2, motywacja: -0.01, odzew: "Buta — rywale się zmobilizują." } ] });
-  if (seria <= -3) pyt.push({ kontekst: "Kryzys", pytanie: `${-seria} porażek z rzędu. Czujesz, że tracisz szatnię?`, opcje: [
+  if (seria <= -3) pyt.push({ kontekst: "Kryzys", pytanie: `${odm(-seria, "porażka", "porażki", "porażek")} z rzędu. Czujesz, że tracisz szatnię?`, opcje: [
     { tekst: "Szatnia jest ze mną. Przełamiemy się razem.", morale: 3, zarzad: 1, motywacja: 0.02, odzew: "Wotum zaufania podbudowało zespół." },
     { tekst: "Każdy musi spojrzeć w lustro, ja też.", morale: 0, zarzad: 2, odzew: "Uczciwe słowa — zarząd docenił." },
     { tekst: "Niektórzy zawodnicy grają poniżej poziomu.", morale: -4, zarzad: 1, motywacja: -0.01, odzew: "Szukanie winnych zmroziło szatnię." } ] });

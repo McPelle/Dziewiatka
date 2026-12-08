@@ -56,6 +56,36 @@ export const ZRODLA = {
     url: "https://rfef.es/sites/default/files/pdf/circulares/Circ_81_con_anexos_-_Equipment.pdf",
     fragment: "art. 8.04c (sleeve free zone: w pucharach klubowych prawy rękaw tylko odznaki UEFA, lewy — sponsor lub logo charytatywne; w reprezentacjach oba rękawy tylko odznaki), 14.03 (herb ≤100 cm²), 22.02 (producent ≤20 cm²), 26.01 (zakaz reklam na spodenkach i getrach), 26.02 (reklama na koszulce tylko w pucharach klubowych), 27.01–27.02 (zakaz tytoniu i mocnego alkoholu >15%, prawo kraju meczu), 28.01–28.04 (max 2 sponsorów: pierś ≤200 cm² — sponsor z rozgrywek krajowych; lewy rękaw ≤100 cm², wys. ≤12 cm), 31.07 (zamiennik zgodny z prawem kraju), 32 (logo charytatywne), 36.01b (kampania UEFA pod odznaką rozgrywek na prawym rękawie), 37.01 (odznaka rozgrywek ≤50 cm² na prawym rękawie), 38 (odznaki wielokrotnych zwycięzców), 39 (odznaki mistrzów — reprezentacje), 40 (Klubowe MŚ — na piersi)",
   },
+  stsPzpn2025: {
+    tytul: "PZPN, 19.08.2025: „STS Sponsorem Tytularnym Pucharu i Superpucharu Polski” (umowa na 3 sezony)",
+    url: "https://pzpn.pl/federacja/aktualnosci/2025-08-19/sts-sponsorem-tytularnym-pucharu-i-superpucharu-polski",
+    fragment: "nazwy STS Puchar Polski i STS Superpuchar Polski; odświeżone logotypy trafią na koszulki każdego z klubów grających w Pucharze i Superpucharze Polski (rękawek oraz tzw. śliniak)",
+  },
+  ucl2627art43: {
+    tytul: "Regulations of the UEFA Champions League 2026/27, Article 43 Badges",
+    url: "https://rfef.es/sites/default/files/uefa_ucl_2627.pdf",
+    fragment: "43.01 odznaka LM od play-offów (nie w eliminacjach), wydanie dla wielokrotnych zwycięzców (3 z rzędu lub 5 razy); 43.02 obrońca nosi odznakę obrońcy zamiast zwykłej; 43.03 obrońca LE — odznaka obrońcy LE (wydanie LM); 43.04 kampania UEFA na prawym rękawie od play-offów",
+  },
+  uel2627art43: {
+    tytul: "Regulations of the UEFA Europa League 2026/27, Article 43 Badges",
+    url: "https://documents.uefa.com/r/Regulations-of-the-UEFA-Europa-League-2026/27/Article-43-Badges-Online",
+    fragment: "odznaka LE od fazy ligowej (prawy rękaw), wydanie wielokrotnych zwycięzców; obrońca LK — odznaka obrońcy LK (wydanie LE); kampania UEFA od pierwszego meczu fazy ligowej",
+  },
+  uecl2627art43: {
+    tytul: "Regulations of the UEFA Conference League 2026/27, Article 43 Badges",
+    url: "https://documents.uefa.com/r/Regulations-of-the-UEFA-Conference-League-2026/27/Article-43-Badges-Online",
+    fragment: "odznaka LK od fazy ligowej (prawy rękaw), wydanie wielokrotnych zwycięzców; kampania UEFA od pierwszego meczu fazy ligowej",
+  },
+  unl2627art38: {
+    tytul: "Regulations of the UEFA Nations League 2026/27, Article 38 Badges",
+    url: "https://documents.uefa.com/r/Regulations-of-the-UEFA-Nations-League-2026/27/Article-38-Badges-Online",
+    fragment: "38.01 odznaka rozgrywek na prawym rękawie (obrońca — odznaka obrońcy w tym miejscu); 38.02 kampania UEFA na lewym rękawie",
+  },
+  fundacjaUcl2122: {
+    tytul: "Footy Headlines: UEFA Champions League 21-22 sleeve badge (odznaka UEFA Foundation zamiast RESPECT, liczba tytułów na starballu)",
+    url: "https://www.footyheadlines.com/2021/05/uefa-champions-league-21-22-sleeve-badge.html",
+    fragment: "od 2021/22: odznaka UEFA Foundation pod starballem zamiast RESPECT; liczba triumfów nad starballem; od 2024/25 czarna krawędź odznaki (footyheadlines 2024/05)",
+  },
   uefaArt28: {
     tytul: "UEFA Equipment Regulations — Article 28 Sponsor advertising on playing attire (documents.uefa.com)",
     url: "https://documents.uefa.com/r/kAuxpRxKhaqJDwAnTtB4CQ/jT6ByA7x9dsfPye5Rz1z6w",

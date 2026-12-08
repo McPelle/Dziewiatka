@@ -4,7 +4,7 @@
 // Przepisy i Uzasadnienie (raport asystenta po polsku). „Zastosuj” zapisuje plan w taktyce jednym dotknięciem.
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { nazwaRoli, OPIS_ZAKRESU, planAsystenta, zastosujPlan, type PlanAsystenta, type ZakresAuto } from "../../engine/generatorTaktyki";
+import { nazwaRoli, OPIS_ZAKRESU, planAsystentaBezpieczny, zastosujPlan, type PlanAsystenta, type ZakresAuto } from "../../engine/generatorTaktyki";
 import { KAT_POZ, SKROT_POZ } from "../../data/pozycje";
 import { imieINazwisko } from "../../engine/odmiana";
 import type { StanGry } from "../../engine/types";
@@ -36,17 +36,18 @@ export function AsystentTaktyki({ s, odswiez }: { s: StanGry; odswiez: () => voi
   const [wersja, setWersja] = useState(0);
   const [info, setInfo] = useState<string | null>(null);
   const zakres: ZakresAuto | "reczny" = !t.auto ? "reczny" : t.asystent?.zakres ?? "sklad";
-  const plan: PlanAsystenta | null = useMemo(() => { try { return planAsystenta(s); } catch { return null; } },
+  const plan: PlanAsystenta | null = useMemo(() => planAsystentaBezpieczny(s),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [wersja, s.sezon, s.kolejka, s.mojKlub, t.sklad.join(","), t.formacja, t.auto, zakres]);
   const nz = (id?: string) => (id && s.zawodnicy[id] ? s.zawodnicy[id].nazwisko : "—");
   const ustawZakres = (z: ZakresAuto | "reczny") => {
     if (z === "reczny") { t.auto = false; t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: !!t.reczneSloty }; }
-    else { t.auto = true; t.plan = undefined; t.asystent = { ...(t.asystent ?? {}), zakres: z }; const p = planAsystenta(s, z === "sklad" ? { formacja: t.formacja } : {}); if (p.poprawny) zastosujPlan(s, p, z); }
+    else { t.auto = true; t.plan = undefined; t.asystent = { ...(t.asystent ?? {}), zakres: z }; const p = planAsystentaBezpieczny(s, z === "sklad" ? { formacja: t.formacja } : {}); if (p?.poprawny) zastosujPlan(s, p, z); }
     setInfo(null); setWersja((x) => x + 1); odswiez();
   };
   const zastosuj = (formacja?: string) => {
-    const p = planAsystenta(s, formacja ? { formacja } : {});
+    const p = planAsystentaBezpieczny(s, formacja ? { formacja } : {});
+    if (!p) { setInfo("Asystent nie może teraz przygotować planu — ustaw skład ręcznie."); return; }
     if (!p.poprawny) { setInfo(`Plan niezgodny z przepisami: ${p.bledy.join(", ")}.`); return; }
     zastosujPlan(s, p, "wszystko");
     setInfo(`Zastosowano plan asystenta: ${p.formacja}, nastawienie ${NAST[p.nastawienie].toLowerCase()}.`);

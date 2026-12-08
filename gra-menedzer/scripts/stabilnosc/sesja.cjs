@@ -146,6 +146,27 @@ function monitor() {
     await l.click({ timeout: 6000 }).catch(async () => { await strona.keyboard.press("Escape").catch(() => {}); await zamknijNakladki(); await l.click({ timeout: 6000 }); });
     await strona.waitForTimeout(500);
   };
+  // --szczegoly: zrzut alokatorów Chromium (memory-infra) dla karty gry — CO zajmuje RSS (v8, malloc, partition_alloc, canvas, cc, obrazy…)
+  const alokatory = async () => {
+    const ev = []; const zbieraj = (e) => ev.push(...e.value);
+    cdp.on("Tracing.dataCollected", zbieraj);
+    try {
+      const koniec = new Promise((r) => cdp.once("Tracing.tracingComplete", r));
+      await cdp.send("Tracing.start", { traceConfig: { includedCategories: ["disabled-by-default-memory-infra"], memoryDumpConfig: { triggers: [] } }, transferMode: "ReportEvents" });
+      await cdp.send("Tracing.requestMemoryDump", { levelOfDetail: "detailed" });
+      await cdp.send("Tracing.end"); await koniec;
+    } catch (e) { return null; } finally { cdp.off("Tracing.dataCollected", zbieraj); }
+    let naj = null;
+    for (const e of ev) if (e.ph === "v" && e.args && e.args.dumps && e.args.dumps.allocators) {
+      const a = e.args.dumps.allocators; const MB = (k) => (a[k] && a[k].attrs && a[k].attrs.size ? Math.round(parseInt(a[k].attrs.size.value, 16) / 1048576) : 0);
+      if (!a.v8) continue;
+      const w = {}; for (const k of Object.keys(a)) if (!k.includes("/")) w[k] = MB(k);
+      for (const k of ["partition_alloc/partitions/buffer", "partition_alloc/partitions/array_buffer", "partition_alloc/partitions/fast_malloc", "partition_alloc/partitions/layout", "malloc/allocated_objects", "cc/tile_memory", "skia/sk_resource_cache", "web_cache/Image_resources", "gpu/gl"]) if (a[k]) w[k.replace("partition_alloc/partitions/", "pa/")] = MB(k);
+      if (!naj || w.v8 > naj.v8) naj = w;
+    }
+    if (!naj) return null;
+    return Object.fromEntries(Object.entries(naj).filter(([, v]) => v >= 2).sort((x, y) => y[1] - x[1]));
+  };
   const pomiar = async (opis) => {
     try { await cdp.send("HeapProfiler.collectGarbage"); } catch (e) { /* */ }
     const m = await strona.evaluate(() => { try { return window.__dzMon ? window.__dzMon.migawka() : { blad: "brak monitora" }; } catch (e) { return { blad: String(e && e.stack || e).slice(0, 300) }; } }).catch((e) => ({ blad: String(e.message).slice(0, 200) }));
@@ -154,6 +175,7 @@ function monitor() {
     const g = (n) => (metr.metrics.find((x) => x.name === n) || {}).value || 0;
     const r = rssMB();
     const p = { opis, t: Date.now(), heapMB: Math.round(g("JSHeapUsedSize") / 1048576), wezly: g("Nodes"), rssKartyMB: r.karta, rssGpuMB: r.gpu, ...(m || {}) };
+    if (flaga("--szczegoly")) { p.alokatory = await alokatory(); if (p.alokatory) console.log("    alokatory karty (MB): " + JSON.stringify(p.alokatory)); }
     raport.pomiary.push(p);
     console.log(`  [${opis}] RSS karty ${p.rssKartyMB} MB, GPU ${p.rssGpuMB} MB · heap ${p.heapMB} MB · DOM ${p.wezly} · WebGL żywe ${p.zywe} (utw. ${p.utworzone}, utr. ${p.utracone}) · GPU≈${p.gpuMB} MB · canvas w DOM ${p.canvasy} · płótna ${p.plotna} (${p.plotnaMB} MB) · starty ${p.starty} · load ${raport.ladowania}`);
     return p;

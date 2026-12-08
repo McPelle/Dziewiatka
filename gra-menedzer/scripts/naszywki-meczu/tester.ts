@@ -29,12 +29,13 @@ let bledy = 0, testy = 0;
 const ok = (w: boolean, opis: string) => { testy++; if (!w) { bledy++; log0(`    ✗ ${opis}`); } };
 
 /** Oczekiwane id naszywki na prawym rękawie (null = rękaw bez naszywki rozgrywek). */
-function oczekiwane(rodzaj: string, poziom: number, uefa?: string, mistrz?: boolean): RegExp | null {
+function oczekiwane(rodzaj: string, poziom: number, uefa?: string, mistrz?: boolean, faza?: string): RegExp | null {
   if (rodzaj === "liga" || rodzaj === "baraz") return poziom === 1 ? (mistrz ? /^mistrz$/ : /^ekstraklasa$/) : poziom <= 4 ? new RegExp(`^l${poziom - 1}$`) : /^zpn:/;
-  if (rodzaj === "pucharPolski") return /^pp:P$/;
+  if (rodzaj === "pucharPolski") return /^pp:sts$/;
   if (rodzaj === "pucharZPN") return /^ppzpn:/;
   if (rodzaj === "superpuchar") return /^(superpuchar|mistrz)$/;
-  if (rodzaj === "uefa") return new RegExp(`^uefa:${(uefa ?? "LM").toLowerCase()}`);
+  // art. 43 regulaminów 2026/27: LM od play-offów, LE/LK od fazy ligowej — wcześniej rękaw bez odznak UEFA
+  if (rodzaj === "uefa") return faza === "eliminacje" || (faza === "playoff" && uefa !== "LM") ? null : new RegExp(`^uefa:(${(uefa ?? "LM").toLowerCase()}|lm|le|lk)`);
   return null;
 }
 
@@ -77,10 +78,11 @@ function stan(nazwa: string): StanGry | null {
           const uri = sm.projekt.prawy[0]?.uri ?? "";
           if (moj || r.rodzaj === "uefa") {
             const mistrz = sm.naszywki.naszywki.some((n) => n.id === "mistrz");
-            const oc = oczekiwane(r.rodzaj, r.poziom, r.uefa, mistrz);
+            const oc = oczekiwane(r.rodzaj, r.poziom, r.uefa, mistrz, r.fazaUefa);
             const nazwaKl = s.kluby[strona]?.nazwa ?? strona;
+            if (r.rodzaj === "uefa" && !oc) ok(prawy.length === 0 && !!sm.naszywki.brak, `${nazwaKl} · ${r.nazwa}: odznaka UEFA przed etapem, od którego obowiązuje`);
             if (oc) { ok(!!prawy[0] && oc.test(prawy[0].id), `${nazwaKl} · ${m.puchar?.nazwa ?? r.nazwa}: prawy rękaw ${prawy[0]?.id ?? "—"} (oczekiwano ${oc})`); ok(!!sm.projekt.prawy[0], `${nazwaKl} · ${r.nazwa}: brak obrazu naszywki w projekcie 3D`); }
-            if (r.rodzaj === "pucharPolski") ok(lewy.some((n) => n.id === "pp:L") && sm.projekt.lewy.length > 0, `${nazwaKl} · STS PP: brak odznaki na lewym rękawie`);
+            if (r.rodzaj === "pucharPolski") ok(!!sm.projekt.sliniak, `${nazwaKl} · STS PP: brak śliniaka STS (PZPN 19.08.2025: rękawek + śliniak)`);
             if (r.rodzaj === "uefa" && r.fazaUefa === "ligowa") ok(prawy.some((n) => n.id === "uefa:kampania"), `${nazwaKl} · faza ligowa UEFA: brak odznaki kampanii pod naszywką`);
             if (r.rodzaj === "uefa") ok(!sm.naszywki.naszywki.some((n) => n.miejsce === "sliniak"), `${nazwaKl} · UEFA: śliniak sponsora ligi w meczu UEFA`);
           }

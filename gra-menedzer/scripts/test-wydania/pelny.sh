@@ -9,7 +9,7 @@
 #          --scisle (bramka grafiki, która nie zmieściła się w czasie, = błąd; domyślnie ostrzeżenie)
 #
 # Przed wydaniem (faza 1 równolegle, faza 2 po kolei):
-#   1) npx tsc --noEmit · scripts/testy-gry/uruchom.ts --szybko · fuzzer audytu 2026 (kariera botem) · scripts/sztab/determinizm.ts
+#   1) npx tsc --noEmit · strażnik (scripts/straznik/sprawdz.ts) · scripts/testy-gry/uruchom.ts --szybko · fuzzer audytu 2026 (kariera botem) · scripts/sztab/determinizm.ts
 #   2) scripts/studio-grafiki/bramka.sh (na tej samej stronie) · Playwright e2e (scripts/test-wydania/e2e.mjs): start, nowa kariera,
 #      ~2 tygodnie gry z meczem, autozapis → przeładowanie → Kontynuuj, ekrany Klub / Stadion 3D / Terminarz / Kadra / Taktyka /
 #      Transfery / Tabela / Reprezentacje, błędy konsoli; profile iPhone (pełny) i Android Pixel 7 (krótszy).
@@ -75,9 +75,11 @@ else
     uruchom testy_gry 600 npx tsx scripts/testy-gry/uruchom.ts --szybko --ziarno "$ZIARNO" --rownolegle 2 --wyjscie "$WYJ/testy-gry"
     uruchom fuzzer 540 npx tsx scripts/audyt-2026/fuzzer.ts "$ZIARNO" krakow-i 4 istniejacy 1 150
     uruchom determinizm 480 npx tsx scripts/sztab/determinizm.ts --dni 30 --ziarno "$ZIARNO"
-    log "faza 1: tsc, testy gry (--szybko), fuzzer, determinizm…"
+    uruchom straznik 420 npx tsx scripts/straznik/sprawdz.ts
+    log "faza 1: tsc, strażnik, testy gry (--szybko), fuzzer, determinizm…"
     wait
-    for n in tsc testy_gry fuzzer determinizm; do zbierz $n; done
+    for n in tsc testy_gry fuzzer determinizm straznik; do zbierz $n; done
+    OPIS[straznik]="$(grep -m1 "PODSUMOWANIE" "$WYJ/straznik.log" | cut -c1-160)$([ "${KOD[straznik]}" != 0 ] && grep -m2 "BŁĄD" "$WYJ/straznik.log" | cut -c1-200 | tr "\n" " ")"
     # fuzzer: wyjątki silnika i „dziury” w tekstach (undefined/NaN) = błąd; reszta (odmiana, realia) — ostrzeżenia
     if [ "${KOD[fuzzer]}" = 0 ]; then
       F=$(grep -o '@@WYNIK.*' "$WYJ/fuzzer.log" | node -e '
@@ -112,7 +114,7 @@ fi
 {
   echo "TEST WYDANIA $([ -n "$PO" ] && echo "PO WYDANIU ($URL_PUB)" || echo "PRZED WYDANIEM ($STRONA)") — $(date '+%d.%m.%Y %H:%M'), $(czas) s, obciążenie maszyny $OBC0 → $(cut -d" " -f1 /proc/loadavg) ($(nproc) rdzenie)"
   ZLE=0
-  for n in wersja pwa tsc testy_gry fuzzer determinizm grafika e2e; do
+  for n in wersja pwa tsc straznik testy_gry fuzzer determinizm grafika e2e; do
     [ -n "${KOD[$n]:-}" ] || continue
     if [ "${KOD[$n]}" = 0 ]; then echo "  ✔ $n — ${OPIS[$n]:-ok}"; else ZLE=1; echo "  ✘ $n (kod ${KOD[$n]}) — ${OPIS[$n]:-zob. $WYJ/$n.log}"; fi
   done

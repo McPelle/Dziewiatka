@@ -19,6 +19,7 @@ import { TwarzZawodnika } from "./Twarz";
 import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz, skalaPerspektywy } from "./Boisko";
 import { SIATKA, SLOT, nazwaUstawienia, opisUstawienia, siatkaAktualna, ustawSlot, usunFormacje, walidujSiatke, wczytajFormacje, zapiszFormacje } from "../engine/taktyka";
 import { PYTANIE_AWARYJNY } from "../engine/poprawkiGracza/bramkarz";
+import { uklad } from "./ds/responsywnosc";
 
 type Cel = string | "lawka" | null; // id slotu siatki / ławka
 interface Drag { id: string; from: number | null }
@@ -112,7 +113,8 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
     korzenRef.current?.measureInWindow((x, y) => { prost.current.kx = x; prost.current.ky = y; });
   };
   const najblizszy = (d: Drag, px: number, py: number): Cel => {
-    const lx = px - prost.current.bx, ly = py - prost.current.by;
+    const k = uklad().skala; // współrzędne dotyku/myszy są w pikselach okna, układ — w pikselach efektywnych (ds/responsywnosc)
+    const lx = (px - prost.current.bx) / k, ly = (py - prost.current.by) / k;
     if (ly > boiskoH + 6) return d.from != null ? "lawka" : null;
     let best: string | null = null, bd = Infinity;
     for (const id of kandydaci(d)) {
@@ -124,10 +126,10 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
   };
   const start = (d: Drag, g: PanResponderGestureState) => {
     zmierz(); setWybrany(null); setDrag(d); celRef.current = null; setCel(null);
-    duch.setValue({ x: g.x0 - prost.current.kx - 32, y: g.y0 - prost.current.ky - 40 });
+    const k = uklad().skala; duch.setValue({ x: (g.x0 - prost.current.kx) / k - 32, y: (g.y0 - prost.current.ky) / k - 40 });
   };
   const ruch = (d: Drag, g: PanResponderGestureState) => {
-    duch.setValue({ x: g.moveX - prost.current.kx - 32, y: g.moveY - prost.current.ky - 40 });
+    const k = uklad().skala; duch.setValue({ x: (g.moveX - prost.current.kx) / k - 32, y: (g.moveY - prost.current.ky) / k - 40 });
     const c = najblizszy(d, g.moveX, g.moveY);
     if (c !== celRef.current) { celRef.current = c; setCel(c); }
   };

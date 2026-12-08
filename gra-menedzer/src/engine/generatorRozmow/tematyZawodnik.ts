@@ -217,7 +217,7 @@ export const TEMATY_ZAWODNIK: DefTematu[] = [
     dostepny: (c) => Z(c).morale < 65 && c.kx.poziom <= 6 && (Z(c).rola === "gwiazda" || Z(c).rola === "podstawa"),
     pilnosc: (c) => 0.2 + c.r.os.ego * 0.3, powaga: 0.6,
     emocja: () => "determinacja",
-    npcZaczyna: ["[Gram dużo i dobrze.|{gole} w sezonie, {mecze} meczów.|Jestem w pierwszym składzie co tydzień.] [Uważam, że zasługuję na lepsze pieniądze.|Chciałbym pogadać o pensji.|Za {pensja} trudno wyżyć, mówię szczerze.]", "[Głupio mi o tym mówić, ale…|Wiem, że klub nie śpi na pieniądzach, ale…] [paliwo, dojazdy, wszystko drożeje.|inni w lidze zarabiają więcej za mniej.]"],
+    npcZaczyna: ["[Gram dużo i dobrze.|{gole} w sezonie, {mecze}.|Jestem w pierwszym składzie co tydzień.] [Uważam, że zasługuję na lepsze pieniądze.|Chciałbym pogadać o pensji.|Za {pensja} trudno wyżyć, mówię szczerze.]", "[Głupio mi o tym mówić, ale…|Wiem, że klub nie śpi na pieniądzach, ale…] [paliwo, dojazdy, wszystko drożeje.|inni w lidze zarabiają więcej za mniej.]"],
     trenerZaczyna: ["{zdrob}, [słyszałem, że chcesz pogadać o pieniądzach.|kierownik mówi, że masz sprawę finansową.]"],
     npcOdp: ["[No… tak.|Dokładnie.] [Nie chciałem robić afery.|Wolę wprost.]"],
     opcje: [

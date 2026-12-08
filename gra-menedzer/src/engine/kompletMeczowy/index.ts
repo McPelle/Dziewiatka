@@ -1,7 +1,8 @@
 // KOMPLET MECZOWY — jeden skrypt dla całej gry: co KAŻDY zawodnik (i bramkarz) ma na sobie w KAŻDYM meczu, wg przepisów
 // IFAB/PZPN/ZPN/UEFA i realiów polskiej piłki. Składa istniejące generatory zamiast je dublować:
 //   • generatorNaszywek (naszywki rozgrywek TEGO meczu: liga / STS PP / PP ZPN / UEFA / kadra / sparing) + generatorBrandinguLig
-//     (śliniak sponsora tytularnego Betclic 1./2./3. Liga — TYLKO mecze ligowe i baraże, na wszystkich 6 kompletach; puchar → brak;
+//     (śliniak sponsora tytularnego Betclic 1./2./3. Liga — TYLKO mecze ligowe i baraże, na wszystkich 6 kompletach; STS PP i
+//     STS Superpuchar → śliniak STS zamiast Betclic; PP ZPN, UEFA, sparing → brak;
 //     awans/spadek → automatycznie od nowego sezonu, bo szczebel z żywego stanu),
 //   • generatorUbioru (rękaw długi/krótki i termo wg pogody, lajkry, rękawiczki, spodnie bramkarza, wierzch ławki, kontrola sędziego),
 //   • getry.ts (getry zrolowane / do kolana / nad kolano, taśma, nagolenniki, buty i korki),
@@ -23,12 +24,17 @@ export type StanKompletu = Pick<StanGry, "ligi" | "kluby" | "sezon"> & Partial<P
 /** Śliniak sponsora tytularnego w tym meczu (Betclic 1./2./3. Liga): czy jest, marka i dlaczego (nie). */
 export interface SliniakMeczu { jest: boolean; marka: string | null; powod: string }
 export function sliniakMeczu(nm: NaszywkiMeczu): SliniakMeczu {
-  const n = nm.naszywki.find((x) => x.miejsce === "sliniak");
-  if (n) return { jest: true, marka: n.emblemat.typ === "sponsor" ? n.emblemat.nazwa : null, powod: "mecz ligowy szczebla centralnego — śliniak sponsora tytularnego na wszystkich kompletach (z pola i bramkarskich)" };
-  const r = nm.rozgrywki;
+  const n = nm.naszywki.find((x) => x.miejsce === "sliniak"), r = nm.rozgrywki;
+  if (n) {
+    const marka = n.emblemat.typ === "sponsor" ? n.emblemat.nazwa : null;
+    return { jest: true, marka, powod: r.rodzaj === "pucharPolski" || r.rodzaj === "superpuchar"
+      ? `${r.rodzaj === "superpuchar" ? "STS Superpuchar Polski" : "STS Puchar Polski"} — logo sponsora tytularnego rozgrywek na śliniaku (zamiast ligowego)`
+      : "mecz ligowy szczebla centralnego — śliniak sponsora tytularnego na wszystkich kompletach (z pola i bramkarskich)" };
+  }
   const powod = r.rodzaj === "liga" || r.rodzaj === "baraz" ? (r.poziom === 1 ? "Ekstraklasa — marka sponsora w naszywce ligi na rękawie, bez śliniaka" : r.poziom >= 5 ? "liga ZPN — bez obowiązku śliniaka" : "liga bez sponsora tytularnego")
-    : r.rodzaj === "pucharPolski" || r.rodzaj === "pucharZPN" || r.rodzaj === "superpuchar" || r.rodzaj === "superpucharZPN" ? "mecz pucharowy — śliniak ligowego sponsora znika (prawa marketingowe organizatora pucharu)"
-      : r.rodzaj === "uefa" ? "puchary europejskie — bez oznaczeń ligi krajowej" : r.rodzaj === "sparing" ? "sparing — bez oznaczeń rozgrywek" : "mecz reprezentacji";
+    : r.rodzaj === "pucharPolski" || r.rodzaj === "superpuchar" ? "zawodnik niepełnoletni — bez logo sponsora-bukmachera"
+      : r.rodzaj === "pucharZPN" || r.rodzaj === "superpucharZPN" ? "puchar na szczeblu ZPN — bez śliniaka (ligowy sponsor znika)"
+        : r.rodzaj === "uefa" ? "puchary europejskie — bez oznaczeń ligi krajowej" : r.rodzaj === "sparing" ? "sparing — bez oznaczeń rozgrywek" : "mecz reprezentacji";
   return { jest: false, marka: null, powod };
 }
 

@@ -325,7 +325,7 @@ function ArkuszWymiany({ s, z, onZamknij, wynik }: { s: StanGry; z: Zawodnik; on
             style={{ flexDirection: "row", alignItems: "center", gap: ODST.s, minHeight: 52, padding: ODST.s, marginTop: ODST.xs, borderRadius: PROM.m, borderWidth: 1, borderColor: wyb === x.id ? KOL.akcent : KOL.linia, backgroundColor: wyb === x.id ? akcentA(0.12) : "rgba(255,255,255,0.03)" }}>
             {k ? <Herb klub={k} rozmiar={24} /> : null}
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[TYP.trescMocna, { color: KOL.tekst }]} numberOfLines={1}>{x.imie} {x.nazwisko}</Text>
+              <Text style={[TYP.trescMocna, { color: KOL.tekst }]} numberOfLines={1}>{imieINazwisko(x)}</Text>
               <Text style={[TYP.mikro, { color: KOL.tekst3, fontWeight: "600" }]} numberOfLines={1}>{x.pozS ?? x.poz} · {x.wiek} l. · {k?.nazwa ?? ""}</Text>
             </View>
             <Text style={[TYP.liczba, { color: KOL.tekst }]}>{Math.floor(x.umiej)}</Text>

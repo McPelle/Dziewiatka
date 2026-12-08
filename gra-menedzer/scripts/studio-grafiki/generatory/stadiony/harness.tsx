@@ -2,6 +2,9 @@
 // klub, miasto, woj, poziom, poj, kolejka, moj=0/1, sponsorzy=1, poza=1 (podgląd startuje POD ekranem — jak w karcie klubu, gdzie trzeba przewinąć).
 import React from "react";
 import { createRoot } from "react-dom/client";
+import * as THREE from "three";
+import { zbudujStadion, swiatla } from "../../../../src/ui/three/stadion3d";
+import { DL, SZ } from "../../../../src/ui/three/trybuny3d";
 import { Stadion3DWidok } from "../../../../src/ui/three/Stadion3DWidok";
 import { nowaGra } from "../../../../src/engine/swiat";
 import { pojemnoscKlubu } from "../../../../src/data/pojemnosci";
@@ -33,4 +36,24 @@ function Scena() {
     {poza && <div id="odstep" style={{ height: 3000, color: "#789" }}>karta klubu…</div>}
     <Stadion3DWidok s={moj ? s : null} swiat={s} klub={klub} duch={duch} onPrzesunDucha={duchWl ? (x, z) => setPoz({ ...p, x, z }) : undefined} /></div>;
 }
-createRoot(document.getElementById("root")!).render(<Scena />);
+// mecz=1: scena MECZU bez Mecz3D — zbudujStadion z widzami (widzowie=liczba, domyślnie 90% pojemności) i kamera TV jak w Mecz3D
+// (FOV 34°, z boku 30 m nad ziemią); window.__dzScena3D + __dzKameraMeczu(rodzaj) dla generatora trojkatyStadionu.mjs
+function ScenaMeczu() {
+  const ref = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = ref.current!; const W = el.clientWidth, H = Math.round(W * 0.56);
+    const renderer = new THREE.WebGLRenderer({ antialias: false }); renderer.setSize(W, H); renderer.setPixelRatio(2); el.appendChild(renderer.domElement);
+    const scena = new THREE.Scene(); const lekka = q.get("lekka") === "1";
+    const stad = zbudujStadion(s, klub, { noc: false, wieczor: false, snieg: false, deszcz: false, widzowie: +(q.get("widzowie") ?? 0) || Math.round(klub.pojemnosc * 0.9), lekka });
+    scena.add(stad.grupa); swiatla(scena, false, false, lekka);
+    const cam = new THREE.PerspectiveCamera(34, W / H, 0.5, 900);
+    const ustaw = (r: string) => { if (r === "bramka") cam.position.set(-DL / 2 - 30, 14, 0); else if (r === "gora") cam.position.set(0, 90, 60); else cam.position.set(0, 30, SZ / 2 + 52); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); };
+    ustaw("tv"); (window as any).__dzKameraMeczu = ustaw;
+    (window as any).__dzScena3D = { scena, cam, renderer, stad };
+    let raf = 0; const petla = () => { (stad as any).aktualizuj?.(performance.now() / 1000, 0.3); renderer.render(scena, cam); raf = requestAnimationFrame(petla); };
+    try { petla(); } catch (e) { (window as any).__dzAwaria3D = String(e); }
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <div ref={ref} style={{ width: "100%" }} />;
+}
+createRoot(document.getElementById("root")!).render(q.get("mecz") === "1" ? <ScenaMeczu /> : <Scena />);

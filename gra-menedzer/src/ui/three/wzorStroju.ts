@@ -12,7 +12,8 @@ import { kontrast as kontrastWcag, planRekawow, REKAW, type ElementRekawa, type 
 
 export type WzorProjektu = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "gradient" | "tonalny";
 export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; prop: number; promien: number; /** id naszywki z generatora (klucz pamięci tekstur stroju) */ id?: string;
-  /** naszywka BEZ TŁA: kolor dominujący znaku (obwódka haftu, gdy zlewa się z tkaniną) */ kolor?: string; /** warianty koloru znaku (np. Betclic czerwony/biały/czarny) — wybór wg podłoża */ warianty?: { kolor: string; uri: string }[] }
+  /** naszywka BEZ TŁA: kolor dominujący znaku (obwódka haftu, gdy zlewa się z tkaniną) */ kolor?: string; /** warianty koloru znaku (np. Betclic czerwony/biały/czarny) — wybór wg podłoża */ warianty?: { kolor: string; uri: string }[];
+  /** znak z własnym polem (cała naszywka = kształt znaku): bez obwódki haftu, z cieniem grubości materiału */ pole?: boolean }
 /** Układ naszywek meczu (ui/naszywkiObraz.ts ← generatorNaszywek/generatorBrandinguLig): prawy rękaw góra→dół, lewy rękaw,
  *  śliniak (przód pod kołnierzykiem), plecy nad nazwiskiem (1. Liga), małe oznaczenia nad herbem (jubileusz, 11.11). */
 export interface NaszywkiProjektu { prawy: NaszywkaProjektu[]; lewy: NaszywkaProjektu[]; sliniak?: NaszywkaProjektu; plecy?: NaszywkaProjektu; nadHerbem: NaszywkaProjektu[] }
@@ -156,7 +157,7 @@ async function naszywkaNa(P: Panel, n: NaszywkaProjektu, cx: number, cy: number,
   const { g } = P;
   if (!n.tlo && podloze) { // naszywka bez tła (naszywkiWektorowe): znak w kolorze dobranym do tkaniny, w razie potrzeby obwódka haftu
     const w = n.warianty?.length ? wariantNaPodloze(n.warianty, podloze) : null; const im = await obraz(w?.uri ?? n.uri); if (!im) return;
-    const H = m2p(P, hM), W = H * n.prop; rysujZnakBezTla(g, im, px(P, cx) - W / 2, py(P, cy) - H / 2, W, H, obwodkaHaftu(w?.kolor ?? n.kolor, podloze)); return;
+    const H = m2p(P, hM), W = H * n.prop; rysujZnakBezTla(g, im, px(P, cx) - W / 2, py(P, cy) - H / 2, W, H, n.pole ? null : obwodkaHaftu(w?.kolor ?? n.kolor, podloze), n.pole); return;
   }
   const im = await obraz(n.uri);
   const H = m2p(P, hM), W = H * n.prop, r = m2p(P, hM * n.promien / 8);
@@ -342,7 +343,7 @@ async function malujElement(g: CanvasRenderingContext2D, e: ElementRekawa, k: { 
       const n = e.klucz ? k.nasz.get(e.klucz) : undefined; if (!n) break;
       if (!n.tlo) { // bez tła: znak na rękawie w proporcji fizycznej (kx/ky) + obwódka haftu, gdy zlewa się z rękawem
         const w = n.warianty?.length ? wariantNaPodloze(n.warianty, k.kolorRekawa) : null; const im = await obraz(w?.uri ?? n.uri); if (!im) break;
-        rysujZnakBezTla(g, im, x0, y0, wPx, hPx, obwodkaHaftu(w?.kolor ?? n.kolor, k.kolorRekawa)); break;
+        rysujZnakBezTla(g, im, x0, y0, wPx, hPx, n.pole ? null : obwodkaHaftu(w?.kolor ?? n.kolor, k.kolorRekawa), n.pole); break;
       }
       const im = await obraz(n.uri), r = Math.min(wPx, hPx) * (n.promien / 8);
       const zaokr = () => { g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x0 + wPx, y0, x0 + wPx, y1, r); g.arcTo(x0 + wPx, y1, x0, y1, r); g.arcTo(x0, y1, x0, y0, r); g.arcTo(x0, y0, x0 + wPx, y0, r); g.closePath(); };

@@ -38,7 +38,7 @@ export interface Negocjacja {
 /** Licznik dni gry (rośnie z każdym „Dalej" — w sezonie i w okresach przygotowawczych). */
 export const dzienGry = (s: StanGry) => s.licznikDni ?? 0;
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
-const nazwa = (s: StanGry, z: Zawodnik) => `${z.imie} ${z.nazwisko}`;
+const nazwa = (s: StanGry, z: Zawodnik) => `${imieINazwisko(z)}`;
 
 
 /** Charakter agenta (stały dla danego nazwiska): rzetelny, szybki, twardy negocjator albo „przeciągacz". */

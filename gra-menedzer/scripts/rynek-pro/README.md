@@ -26,12 +26,20 @@ Na końcu wypisuje `@@WYNIK bledy=N`. Dla gry bez błędów N = 0.
 
 ```
 bash scripts/studio-grafiki/szybki.sh <build>
-node scripts/rynek-pro/zrzuty.mjs <build> <katalog-wyjścia> [--klub "Lech Poznań"] [--liga "PKO BP Ekstraklasa"] [--woj ...] [--android]
+node scripts/rynek-pro/zrzuty.mjs <build> <katalog-wyjścia> [--klub "Lech Poznań"] [--liga "PKO BP Ekstraklasa"] [--woj ...] [--android] [--etapy wlasny,transfery,obcy]
 ```
 
 Zrzuty iPhone 390×844 (dpr 2) albo Android (`--android`):
 - profil własnego zawodnika z kartą „Transfery i kontrakt” i arkuszami Sprzedaj, Wypożycz, Lista, Rozwiąż;
 - zakładka Transfery z panelem „Rynek transferowy”;
 - profil zawodnika innego klubu (Złóż ofertę, Wypożycz, Wymiana, Obserwuj).
+
+## pierwokup.ts — scenariusz prawa pierwokupu i odkupu
+
+```
+npx tsx scripts/rynek-pro/pierwokup.ts [--ziarno 3] [--poziom 4]
+```
+
+Sprzedaż z prawem pierwokupu → licytacja w nowym klubie → wyrównanie oferty; sprzedaż z klauzulą odkupu → odkup. Sprawdza kasę obu klubów, kadry, wygaśnięcie praw. W klasie A/B sprawdza, że amator nie dostaje klauzul.
 
 Porównanie przed i po: `node scripts/studio-grafiki/generatory/porownanie.mjs`.

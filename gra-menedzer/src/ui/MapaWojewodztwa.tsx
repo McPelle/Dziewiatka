@@ -20,6 +20,7 @@ import { Mapa3D } from "./leniwe/trojwymiar";
 import { AUTOSTRADY, GRANICE_PANSTW_D, JEZIORA, KRAINY, KRAJE, LAD_D, MIASTA_MAPY, PODOKREGI, PODOKREGI_GRANICE, POLSKA_D, RAMA, RZEKI, SZCZYTY, WODY_D, WOJ_GEO } from "./zasoby/mapaPolski";
 import { RELIEF } from "./zasoby/mapaRelief";
 import { KATEGORIE, KOLOR_KAT, NAZWA_KAT, RANGA_KAT, WSP_DROGI, klastruj, km, klubyMapy, polozenie, rzut, wojMapy, wojZDanymi, type Kat, type Klaster, type PunktKlubu } from "./mapaKlubow";
+import { uklad } from "./ds/responsywnosc";
 
 type Widok = { vx: number; vy: number; z: number }; // lewy górny róg (km) i skala (px na km)
 const WEB = Platform.OS === "web";
@@ -243,7 +244,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
     const pts = new Map<number, [number, number]>();
     let g: { w: Widok; c: [number, number]; d: number } | null = null;
     let ostatniTap = 0, tw: ReturnType<typeof setTimeout> | undefined;
-    const lok = (e: { clientX: number; clientY: number }): [number, number] => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const lok = (e: { clientX: number; clientY: number }): [number, number] => { const r = el.getBoundingClientRect(), k = uklad().skala; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; }; // piksele okna → efektywne (ds/responsywnosc)
     const sr = () => { const a = [...pts.values()]; const c: [number, number] = [a.reduce((s, p) => s + p[0], 0) / a.length, a.reduce((s, p) => s + p[1], 0) / a.length]; return { c, d: a.length > 1 ? Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) : 0 }; };
     const start = () => { const { c, d } = sr(); g = { w: { ...zywy.current }, c, d }; };
     const move = (e: PointerEvent) => {

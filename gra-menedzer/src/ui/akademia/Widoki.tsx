@@ -18,6 +18,7 @@ import { OcenaOVR, PustyStan, WierszDanych, WierszKarta } from "../komponenty";
 import { Twarz, TwarzZawodnika } from "../Twarz";
 import { IkonaLubEmoji } from "../Ikona";
 import { Pasek } from "./KartaWychowanka";
+import { WierszKadrowicza } from "../reprezentacje/WierszKadrowicza";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 type P = { s: StanGry; sa: StanAkademii; odswiez: () => void; otworz: (id: string) => void };
@@ -62,14 +63,14 @@ function WpisKroniki({ ikona, tekst, sezon }: { ikona: string; tekst: string; se
 }
 
 // ——————————————————————————————————————— przegląd ———————————————————————————————————————
-export function PrzegladAkademii({ s, sa, odswiez }: P) {
+export function PrzegladAkademii({ s, sa, odswiez, otworz }: P) {
   const k = s.kluby[s.mojKlub];
   const prof = profilSzczebla(k.poziom);
   const oc = ocenaCertyfikatu(s, sa);
   const leg = legendaAkademii(sa);
   const iTeraz = KOLEJNOSC_CERT.indexOf(sa.cert.poziom), iMoze = KOLEJNOSC_CERT.indexOf(oc.osiagalny);
   const nastepny = KOLEJNOSC_CERT[Math.min(4, iTeraz + 1)] as Exclude<PoziomCertyfikatu, "brak">;
-  const puchar = sa.puchary[sa.puchary.length - 1];
+  const puchar = sa.puchary[0]; // najnowszy sezon (engine/akademia/tydzien.ts: unshift)
   return (
     <>
       <View style={{ marginTop: 14 }}>
@@ -121,7 +122,11 @@ export function PrzegladAkademii({ s, sa, odswiez }: P) {
           {sa.zloty && <WpisKroniki ikona="🌟" tekst={`Złoty rocznik ${sa.zloty.rocznik} — wyjątkowe pokolenie (od sezonu ${sezonTxt(sa.zloty.sezon)}).`} />}
           {puchar?.deyna && <WpisKroniki ikona="🏅" tekst={`Puchar im. K. Deyny (U-14): ${puchar.deyna}`} sezon={puchar.sezon} />}
           {puchar?.gorski && <WpisKroniki ikona="🏅" tekst={`Puchar im. K. Górskiego (U-13): ${puchar.gorski}`} sezon={puchar.sezon} />}
-          {puchar && puchar.powolani.length > 0 && <Text style={[st.maly, { marginTop: 4 }]}>Powołani do kadry wojewódzkiej: {puchar.powolani.join(", ")}</Text>}
+          {puchar && puchar.powolani.length > 0 && <View style={{ marginTop: 6 }}>
+            <Text style={[st.maly, { fontWeight: "800", marginBottom: 2 }]}>Powołani do kadry wojewódzkiej</Text>
+            {puchar.powolani.map((id) => { const z = s.zawodnicy[id]; if (!z) return null; const kl = s.kluby[z.klubId] ?? k; return (
+              <WierszKadrowicza key={id} s={s} imie={z.imie} nazwisko={z.nazwisko} klub={kl?.nazwa} onPress={() => otworz(id)} />); })}
+          </View>}
         </View>
       )}
 

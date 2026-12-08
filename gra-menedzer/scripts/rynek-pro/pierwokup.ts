@@ -27,7 +27,7 @@ m.kasa += 50_000_000; // test logiki, nie budżetu
 
 /** Sprzedaż z klauzulami: szuka klubu, który przyjmie (cena 60% wartości), i czeka na odpowiedź. */
 function sprzedajZPrawem(zId: string, opcje: { pierwokup?: boolean; odkup?: number }): string | null {
-  for (const k of Object.values(s.kluby).filter((k) => k.id !== m.id && !k.pozaLiga && k.poziom <= POZIOM + 1 && k.poziom >= POZIOM - 2 && k.kasa > 5_000).slice(0, 30)) {
+  for (const k of Object.values(s.kluby).filter((k) => k.id !== m.id && !k.pozaLiga && k.poziom <= POZIOM + 1 && k.kasa > 5_000).slice(0, 60)) {
     const b = zaproponujSprzedaz(s, zId, k.id, 1000, opcje); if (b) continue;
     for (let d = 0; d < 4; d++) { dalejDzien(s); const p = stanRynkuTr(s).prop.find((x) => x.z === zId && x.typ === "sprzedaz"); if (p && p.st !== "czeka") break; }
     if (s.zawodnicy[zId]?.klubId === k.id) return k.id;

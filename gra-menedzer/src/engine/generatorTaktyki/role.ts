@@ -35,7 +35,8 @@ const ZADANIE_ROLI: Record<string, Zadanie> = {
 export interface KontekstRol { formacja: string; sloty: PozycjaSzczegolowa[]; nastawienie: Nastawienie; wysokaLinia: boolean; slabaStronaRywala?: "lewa" | "prawa" }
 
 /** Wybór ról i zadań dla jedenastki (kolejność = sloty). Zwraca kody ról i zadania. */
-export function dobierzRole(s: StanGry, xi: Zawodnik[], k: KontekstRol): { role: string[]; zadania: Zadanie[] } {
+export function dobierzRole(s: StanGry, xiWe: Zawodnik[], k: KontekstRol): { role: string[]; zadania: Zadanie[] } {
+  const xi = xiWe.filter(Boolean);
   const role: string[] = new Array(xi.length).fill("");
   const zad: Zadanie[] = new Array(xi.length).fill("wsparcie");
   const uzyte = new Map<string, number>();
@@ -74,7 +75,8 @@ export function dobierzRole(s: StanGry, xi: Zawodnik[], k: KontekstRol): { role:
     zad[i] = ZADANIE_ROLI[kod] ?? "wsparcie";
   }
   // korekty zadań: nastawienie, równowaga boków (jeden boczny atakuje, drugi asekuruje), strona słabszego rywala
-  const boki = k.sloty.map((p, i) => ({ p, i })).filter((x) => ["LO", "PO", "LWA", "PWA"].includes(x.p));
+  // tylko obsadzone sloty (niepełna jedenastka: urazy, mała kadra — xi krótsze niż sloty formacji)
+  const boki = k.sloty.map((p, i) => ({ p, i })).filter((x) => x.i < xi.length && !!xi[x.i] && ["LO", "PO", "LWA", "PWA"].includes(x.p));
   if (boki.length === 2) {
     const naSlaba = k.slabaStronaRywala === "lewa" ? ["PO", "PWA"] : k.slabaStronaRywala === "prawa" ? ["LO", "LWA"] : null; // jego lewa = nasza prawa
     const atakuje = boki.find((b) => naSlaba?.includes(b.p)) ?? boki.sort((a, b) => A(xi[b.i], "dosr") + A(xi[b.i], "wytrz") - A(xi[a.i], "dosr") - A(xi[a.i], "wytrz"))[0];

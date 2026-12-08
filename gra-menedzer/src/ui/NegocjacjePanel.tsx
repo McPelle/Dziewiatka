@@ -1,3 +1,4 @@
+import { imieINazwisko } from "../engine/odmiana";
 import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { zl } from "./format";
@@ -43,7 +44,7 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
   );
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 8 }}>
-      <Text style={[st.tekst, { fontWeight: "800" }]}>{z.imie} {z.nazwisko} <Text style={st.maly}>· {z.poz} · {z.wiek} l. · {n.przedluzenie ? "przedłużenie umowy" : n.wstepna ? "umowa wstępna" : n.klubSprzedajacy ? s.kluby[n.klubSprzedajacy]?.nazwa : "wolny"}</Text></Text>
+      <Text style={[st.tekst, { fontWeight: "800" }]}>{imieINazwisko(z)} <Text style={st.maly}>· {z.poz} · {z.wiek} l. · {n.przedluzenie ? "przedłużenie umowy" : n.wstepna ? "umowa wstępna" : n.klubSprzedajacy ? s.kluby[n.klubSprzedajacy]?.nazwa : "wolny"}</Text></Text>
       <Text style={[st.maly, { color: aktywna ? M.akcent : K.szary }]}>{ETAP[n.etap]}{aktywna && !czeka ? ` · odpowiedź za ${Math.max(1, n.odpowiedz - dzienGry(s))} dn.` : aktywna ? " · czeka na Twoją decyzję" : ""}</Text>
       {n.dziennik.slice(n.przedluzenie ? -5 : -3).map((d, i) => <Text key={i} style={[st.maly, { fontSize: 11.5 }]}>• {d}</Text>)}
       {aktywna && n.etap === "klub" && czeka && (

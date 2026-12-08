@@ -47,7 +47,7 @@ function teksturaLogo(nazwy: string[], w: number, h: number, tlo: string | null,
     else { const kol = 3, rz = 4, cw = w / kol, ch = h / rz; for (let r = 0; r < rz; r++) for (let k = 0; k < kol; k++) { const i = (r * kol + k + (r % 2)) % nazwy.length, im = obrazy[i]; if (!im) continue; const L = logoSponsora(nazwy[i], { uklad: "poziomy" }), sk = Math.min((cw * 0.8) / L.w, (ch * 0.6) / L.h); x.drawImage(im, k * cw + (cw - L.w * sk) / 2, r * ch + (ch - L.h * sk) / 2, L.w * sk, L.h * sk); } }
     t.needsUpdate = true;
   };
-  nazwy.forEach((n, i) => { const im = new Image(); im.onload = () => { obrazy[i] = im; if (++gotowe === nazwy.length || !kafelki) rysuj(); }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(logoSponsora(n, { uklad: "poziomy", tlo: tlo ?? "#ffffff" }).svg); });
+  nazwy.forEach((n, i) => { const im = new Image(); im.onload = () => { obrazy[i] = im; if (++gotowe === nazwy.length || !kafelki) rysuj(); }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(logoSponsora(n, { uklad: "poziomy" }) /* logo bez tła — tablicę (jeśli jest) maluje płótno */.svg); });
   return t;
 }
 
@@ -59,10 +59,10 @@ export function dodajSponsorowStadionu(grupa: THREE.Group, s: StanGry | null, kl
   const S = o.obrysy.find((b) => b.klucz === "S"), N = o.obrysy.find((b) => b.klucz === "N");
   const g = new THREE.Group(); g.name = "sponsorzyStadionu";
   for (const n of plan) {
-    if (n.rodzaj === "dach" && S) { // napis na krawędzi dachu / szczycie trybuny głównej, zwrócony do boiska
-      const w = Math.min(46, (S.max.x - S.min.x) * 0.45), h = w / 6.5;
-      const m = plaszczyzna(teksturaLogo([n.sponsor], 1024, 158, null), w, h); m.position.set(0, S.max.y + h / 2 + 0.4, S.min.z + (S.max.z - S.min.z) * 0.15); m.rotation.y = Math.PI; g.add(m);
-      const tyl = m.clone(); tyl.position.z = S.max.z + 0.3; tyl.rotation.y = 0; g.add(tyl); // od strony ulicy
+    if (n.rodzaj === "dach" && S) { // nazwa obiektu: elewacja trybuny głównej od ulicy + napis na szczycie trybuny naprzeciw (widać go w transmisji z kamery głównej)
+      const w = Math.min(46, (S.max.x - S.min.x) * 0.45), h = w / 6.5, tex = teksturaLogo([n.sponsor], 1024, 158, null);
+      const ul = plaszczyzna(tex, w, h); ul.position.set(0, Math.max(h / 2 + 2.5, S.max.y * 0.6), S.max.z + 0.6); g.add(ul); // od strony ulicy (twarzą do +z)
+      if (N) { const w2 = Math.min(40, (N.max.x - N.min.x) * 0.4), h2 = w2 / 6.5; const m = plaszczyzna(tex, w2, h2); m.position.set(0, N.max.y + h2 / 2 + 0.6, N.min.z + 0.5); g.add(m); } // nad ostatnim rzędem, twarzą do boiska
     }
     if (n.rodzaj === "pylon") { // pylon przy wejściu (narożnik działki od strony trybuny głównej)
       const z = (S ? S.max.z : SZ / 2 + 12) + 10, x = DL / 2 - 6;

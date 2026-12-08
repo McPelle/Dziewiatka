@@ -29,9 +29,15 @@ await p.getByText("Nowa kariera").first().waitFor({ timeout: 90000 }).catch(() =
 await klik("Nowa kariera"); await klik(LIGA); await czekaj(800);
 const wiersz = p.locator("div", { hasText: KLUB }).filter({ hasText: "Wybierz ›" }).last();
 if (!(await klik(wiersz.getByText("Wybierz ›")))) await klik("Wybierz ›");
-await p.getByText(/· trener |Pomiń samouczek/).first().waitFor({ timeout: 90000 }).catch(() => {}); await czekaj(2000); // start kariery bywa wolny na obciążonej maszynie if (await p.getByText("Pomiń samouczek").first().waitFor({ timeout: 40000 }).then(() => true, () => false)) await klik("Pomiń samouczek"); // samouczek wjeżdża z opóźnieniem (obciążona maszyna: do 40 s)
+await p.getByText(/· trener |Pomiń samouczek/).first().waitFor({ timeout: 90000 }).catch(() => {}); await czekaj(2000); // start kariery bywa wolny na obciążonej maszynie
+for (let i = 0; i < 30; i++) { // samouczek wjeżdża z opóźnieniem (obciążona maszyna) — zamykamy, aż zniknie
+  const pom = p.getByText("Pomiń samouczek", { exact: true }); const n = await pom.count();
+  let wid = false; for (let j = 0; j < n; j++) if (await pom.nth(j).isVisible().catch(() => false)) { wid = true; await pom.nth(j).click({ force: true, timeout: 3000 }).catch(() => {}); }
+  if (!wid && (await p.getByText(/· trener /).first().isVisible().catch(() => false)) && i > 4) break; await czekaj(1500);
+}
 if (!(await klik(p.getByText(/· trener /)))) { await klik("Więcej", { dokladnie: true }); await klik("Mój klub"); }
-await klik(p.getByText("🎨 Projekt trybuny").last()); await czekaj(14000);
+for (let i = 0; i < 40 && !(await p.getByText("🎨 Projekt trybuny").count()); i++) { await p.mouse.move(195, 600); await p.mouse.wheel(0, 900); await czekaj(1500); } // karta klubu doczytuje sekcje leniwie
+await klik(p.getByText("🎨 Projekt trybuny").last(), { limit: 60000 }); await czekaj(14000);
 const wynik = { klub: KLUB };
 await zrzut("projekt_3d_duch");
 // przewiń okno do sekcji lokalizacji i zrób zrzut 3D z bliska

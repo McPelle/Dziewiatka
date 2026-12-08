@@ -22,6 +22,7 @@ const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftsha
 const wynik = {};
 for (const [prof, o] of Object.entries(PROFILE)) {
   const ctx = await b.newContext({ ...o, timezoneId: "Europe/Warsaw", locale: "pl-PL", serviceWorkers: "block" });
+  await ctx.addInitScript(() => { window.__dzPomiar = true; }); // window.__dz (ui/pomiarWydajnosci.ts) — podmiana formacji do zrzutu
   const p = await ctx.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("dialog", (d) => d.accept().catch(() => {}));
   const klik = async (t, ex = false) => {
     const l = p.locator(`${ex ? ":text-is" : ":text"}(${JSON.stringify(t)}):visible`).last();
@@ -29,7 +30,7 @@ for (const [prof, o] of Object.entries(PROFILE)) {
     try { await l.click({ timeout: 5000 }); await p.waitForTimeout(900); return true; } catch { /* zasłonięty — klik w środek */ }
     try { const bb = await l.boundingBox({ timeout: 3000 }); if (!bb) return false; await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.waitForTimeout(900); return true; } catch { return false; }
   };
-  let nr = 0; const zrzut = async (n) => { const f = path.join(WY, `${prof}_${String(++nr).padStart(2, "0")}_${n}.png`); await p.screenshot({ path: f }); return f; };
+  let nr = 0; const zrzut = async (n) => { const f = path.join(WY, `${prof}_${String(++nr).padStart(2, "0")}_${n}.png`); await p.screenshot({ path: f, timeout: 120000 }); return f; };
   const przewin = (y) => p.evaluate((y) => { const s = [...document.querySelectorAll("div")].filter((e) => { const c = getComputedStyle(e); return (c.overflowY === "auto" || c.overflowY === "scroll") && e.scrollHeight > e.clientHeight + 40 && e.clientHeight > 300; }).sort((a, b) => b.clientHeight - a.clientHeight)[0]; if (!s) return -1; s.scrollTop = y; return s.scrollHeight; }, y);
   await p.goto(`http://localhost:${port}/`, { timeout: 120000 });
   for (let i = 0; i < 40; i++) { if (/Nowa kariera/.test((await p.textContent("body").catch(() => "")) || "")) break; await p.waitForTimeout(2000); }

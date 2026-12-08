@@ -9,6 +9,7 @@ import { Image, Platform, Pressable, Text, View } from "react-native";
 import { IkonaLubEmoji } from "../Ikona";
 import { LOGO_TARCZA } from "../zasoby/logo";
 import { DOTYK, KOL, ODST, PROM, TYP, WEB } from "./tokeny";
+import { useWstecz } from "./wstecz";
 
 const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 
@@ -20,6 +21,7 @@ export const BelkaEkranu = memo(function BelkaEkranu({ tytul, nadtytul = "Dziewi
   tytul: string; nadtytul?: string; podtytul?: string; ikona?: string; znak?: ReactNode | null; prawy?: ReactNode; onWstecz?: () => void; barwy?: BarwyBelki;
 }) {
   const a2 = barwy.akcent2 ?? "#ffffff";
+  useWstecz(onWstecz, !!onWstecz); // Esc / „wstecz” systemu = przycisk „‹” belki (ds/wstecz)
   return (
     <View style={{
       paddingTop: Platform.OS === "android" ? 30 : ODST.s, paddingBottom: ODST.m, paddingHorizontal: ODST.m, backgroundColor: barwy.tlo,
