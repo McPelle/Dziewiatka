@@ -426,7 +426,7 @@ function wstepKlubu(los: Los, f: FaktyKlubu, legendy: Legenda[], ryw: Rywalizacj
   const zd: string[] = [];
   const gdzie = f.typMiejscowosci === "wies" ? `z miejscowości ${f.miasto}` : `z miasta ${f.miasto}`;
   zd.push(`${f.nazwa}${f.przydomek ? ` („${f.przydomek}”)` : ""} — klub ${gdzie}${f.zalozony ? `, założony w ${f.zalozony} roku` : ""}. Obecnie: ${f.liga || f.ligaOgolna}.`);
-  zd.push(`Mecze u siebie: ${f.stadion}${f.pojemnosc ? ` (${f.pojemnosc.toLocaleString("pl-PL")} miejsc)` : ""}.`);
+  zd.push(`Mecze u siebie: ${f.stadion}${f.pojemnosc ? ` (${odm(f.pojemnosc, "miejsce", "miejsca", "miejsc")})` : ""}.`);
   if (legendy.length) zd.push(los.z([
     `Kronika gry pamięta ${legendy.length === 1 ? "jedną legendę" : odm(legendy.length, "legendę", "legendy", "legend")} — na czele ${zZe(narzOsoby(legendy[0].osoba))}${legendy[0].przydomek ? ` „${legendy[0].przydomek}”` : ""}.`,
     `Najstarsi kibice wciąż wspominają czasy, gdy w drużynie grał ${imieINazwisko(legendy[0].osoba)} (kronika gry).`,

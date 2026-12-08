@@ -43,7 +43,7 @@ for (const k of kluby) {
       if (!o.isMesh || !o.geometry) return;
       const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3, ile = o.isInstancedMesh ? o.instanceMatrix.count : 1;
       let klucz = (o.name || "").split(":").slice(0, o.name?.startsWith("trybuna") ? 2 : 1).join(":");
-      if (!klucz) { let q = o.parent; while (q && !q.name) q = q.parent; klucz = q?.name ? "grupa:" + q.name : "reszta"; }
+      if (!klucz) { let q = o.parent; while (q && !q.name) q = q.parent; klucz = q?.name ? "grupa:" + q.name : "reszta:" + (o.isInstancedMesh ? "inst:" : "") + g.type + ":" + (o.material?.type ?? ""); }
       out[klucz] = (out[klucz] ?? 0) + Math.round(n * ile);
     });
     return out;

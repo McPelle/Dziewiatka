@@ -12,6 +12,7 @@ import { kontekstKlubu, nowyCzlonek, sredniaAtr, zOsobyKlubu, zPracownika, Z_ZYC
 import { DEF } from "./role";
 import { jakosc, personelOdczyt, rdzenRoli, stanPersonelu } from "./stan";
 import type { CzlonekSztabu, RolaPersonelu } from "./typy";
+import { odm } from "../losuj";
 
 const cl01 = (v: number) => Math.max(0, Math.min(1, v));
 const atrRoli = (s: StanGry, r: RolaPersonelu, a: string): number => {
@@ -53,7 +54,7 @@ export function obsadaLawki(s: StanGry, o: { uefa?: boolean; sparing?: boolean }
   }
   let i = 0;
   for (const m of chetni) { m.strefa = i < reg.osobFunkcyjnych ? "lawka" : i < reg.osobFunkcyjnych + reg.dodatkoweMiejsca ? "dodatkowe" : "trybuna"; i++; }
-  return { limit: reg.osobFunkcyjnych, miejsca: chetni, regulamin: `${reg.rezerwowych} rezerwowych i ${reg.osobFunkcyjnych} osób funkcyjnych (z trenerem)${reg.dodatkoweMiejsca ? `, ${reg.dodatkoweMiejsca} miejsca dodatkowe za zgodą sędziego` : ""}` };
+  return { limit: reg.osobFunkcyjnych, miejsca: chetni, regulamin: `${reg.rezerwowych} rezerwowych i ${odm(reg.osobFunkcyjnych, "osoba funkcyjna", "osoby funkcyjne", "osób funkcyjnych")} (z trenerem)${reg.dodatkoweMiejsca ? `, ${odm(reg.dodatkoweMiejsca, "miejsce dodatkowe", "miejsca dodatkowe", "miejsc dodatkowych")} za zgodą sędziego` : ""}` };
 }
 /** Osoby sztabu dla `lawkaDruzyny({ osobySztabu })` (generatorUbioru) — twarz i budowa z DNA w 3D. */
 export function osobySztabuLawki(s: StanGry): Partial<Record<RolaSztabuLawki, { id: string; wiek?: number; dna?: number }>> {

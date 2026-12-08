@@ -8,7 +8,7 @@ import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { KartaDnia } from "./KartaDnia";
-import { KartaMeczu, type MeczKarty } from "./mecz/KartaMeczu";
+import { KartaMeczu, kartaSparingu, type MeczKarty } from "./mecz/KartaMeczu";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { KATALOG, planNa } from "../engine/planDnia";
 import { wpisyBarazyKalendarz } from "./ZasadyLigi";
@@ -79,7 +79,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry
         if (d === o.dniUrlopu) dodaj(dt, { ikona: "🏃", tekst: "Start przygotowań" });
       }
       if (o.oboz) for (let d = 0; d < o.oboz.dni; d++) dodaj(dataOkresu(s, o.oboz.od + d), { ikona: "⛺", tekst: d === 0 ? "Obóz — wyjazd" : "Obóz" });
-      for (const sp of o.sparingi as any[]) dodaj(dataOkresu(s, sp.dzien), { ikona: "🤝", tekst: `Sparing: ${sp.rywal}${sp.wynik ? ` — ${sp.wynik}` : ""}` });
+      for (const sp of o.sparingi) dodaj(dataOkresu(s, sp.dzien), { ikona: "🤝", tekst: `Sparing: ${sp.rywal}${sp.wynik ? ` — ${sp.wynik}` : ""}`, mecz: kartaSparingu(s, sp) });
     }
     for (const b of s.budowy ?? []) { const d = new Date(dzis); d.setDate(d.getDate() + Math.max(0, b.dniRazem + b.opoznienie - b.dniMinelo)); dodaj(d, { ikona: "🏗", tekst: `Planowany odbiór: ${b.nazwa}` }); }
     for (const ng of s.negocjacje ?? []) if (ng.odpowiedz < 1e6 && ng.etap !== "zakonczona" && ng.etap !== "zerwana") {

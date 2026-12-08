@@ -18,6 +18,7 @@ import { K, st } from "../styl";
 import { M } from "../motyw";
 import { zl } from "../format";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
+import { odm } from "../../engine/losuj";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const potwierdz = (t: string, ok: () => void) => {
@@ -134,7 +135,7 @@ function KartaOferty({ s, of, odswiez }: { s: StanGry; of: OfertaSponsora; odswi
       </View>
       {of.opis ? <Maly>{of.opis}</Maly> : null}
       {opisWarunkow(sp, s.sezon).map((t, i) => <Maly key={i}>{t}</Maly>)}
-      <Maly>Wymogi: {[u.wymogi.bandy && "logo na bandach", u.wymogi.program && "program meczowy", u.wymogi.socialMies && `${u.wymogi.socialMies} posty/mies.`, u.wymogi.eventySezon && `${u.wymogi.eventySezon} eventy`, u.wymogi.wizytySezon && `${u.wymogi.wizytySezon} wizyty zawodników`, u.wymogi.lozaVip && `${u.wymogi.lozaVip} miejsc w loży`].filter(Boolean).join(", ") || "brak"}</Maly>
+      <Maly>Wymogi: {[u.wymogi.bandy && "logo na bandach", u.wymogi.program && "program meczowy", u.wymogi.socialMies && `${odm(u.wymogi.socialMies, "post", "posty", "postów")}/mies.`, u.wymogi.eventySezon && odm(u.wymogi.eventySezon, "event", "eventy", "eventów"), u.wymogi.wizytySezon && `${odm(u.wymogi.wizytySezon, "wizyta", "wizyty", "wizyt")} zawodników`, u.wymogi.lozaVip && `${odm(u.wymogi.lozaVip, "miejsce", "miejsca", "miejsc")} w loży`].filter(Boolean).join(", ") || "brak"}</Maly>
       {of.blokada ? <Maly kolor={K.czerwony} r={12}>⛔ {of.blokada}</Maly> : null}
       {konf.filter((x) => x !== of.blokada).map((x) => <Maly key={x} kolor={K.czerwony}>⚖ {x}</Maly>)}
       {of.ostatniaOdpowiedz ? <Maly kolor={M.akcent} r={12}>💬 {of.ostatniaOdpowiedz}</Maly> : null}
@@ -147,7 +148,7 @@ function KartaOferty({ s, of, odswiez }: { s: StanGry; of: OfertaSponsora; odswi
         <View style={[st.wiersz, { gap: 6 }]}>
           {!of.blokada && !konf.length ? <Pressable style={[st.przyciskMaly, { borderColor: K.zielony, marginBottom: 0 }]} onPress={podpisz}><Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>Podpisz</Text></Pressable> : null}
           <Pressable style={[st.przyciskMaly, { marginBottom: 0 }]} onPress={() => { odrzucOferte(s, of.id); odswiez(); }}><Text style={st.przyciskMalyTekst}>Odrzuć</Text></Pressable>
-          <Maly>ważna jeszcze {Math.max(0, of.wazna - (s.licznikDni ?? 0))} dni · cierpliwość {"●".repeat(of.cierpliwosc)}{"○".repeat(Math.max(0, 3 - of.cierpliwosc))}</Maly>
+          <Maly>ważna jeszcze {odm(Math.max(0, of.wazna - (s.licznikDni ?? 0)), "dzień", "dni", "dni")} · cierpliwość {"●".repeat(of.cierpliwosc)}{"○".repeat(Math.max(0, 3 - of.cierpliwosc))}</Maly>
         </View>
       ) : <Maly>{of.status === "podpisana" ? "✔ podpisana" : of.status === "odrzucona" ? "odrzucona" : "wycofana"}</Maly>}
     </View>
@@ -185,7 +186,7 @@ function Sprawy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           <View key={x.id} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 8 }}>
             <Text style={[st.tekst, { fontWeight: "800" }]}>{x.tytul}</Text>
             <Maly r={12.5}>{x.tekst}</Maly>
-            <Maly>Termin: {Math.max(0, x.termin - (s.licznikDni ?? 0))} dni (potem: „{x.opcje.find((o) => o.id === x.domyslna)?.etykieta}”)</Maly>
+            <Maly>Termin: {odm(Math.max(0, x.termin - (s.licznikDni ?? 0)), "dzień", "dni", "dni")} (potem: „{x.opcje.find((o) => o.id === x.domyslna)?.etykieta}”)</Maly>
             {x.opcje.map((o) => (
               <Pressable key={o.id} style={[st.przyciskMaly, { marginTop: 4 }]} onPress={() => { const t = rozstrzygnijSprawe(s, x.id, o.id); odswiez(); komunikat(t); }}>
                 <Text style={st.przyciskMalyTekst}>{o.etykieta}</Text>{o.opis ? <Text style={{ color: K.szary, fontSize: 11, textAlign: "center" }}>{o.opis}</Text> : null}

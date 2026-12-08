@@ -278,7 +278,7 @@ export interface Wynik {
   sedzia?: { glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
   oceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników w tym meczu (Mecze → relacja)
   doliczony?: [number, number]; // doliczony czas gry [I połowa, II połowa] w minutach
-  zt?: string; // mecz tła Twojej ligi: krótki zapis strzelców/kartek/urazów (engine/zdarzeniaKompakt.ts) — relacja w karcie meczu
+  zt?: string; // mecz tła (każda liga piramidy): krótki zapis strzelców/kartek/urazów (engine/zdarzeniaKompakt.ts) — relacja w karcie meczu
 }
 
 export interface Zdarzenie {

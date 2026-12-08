@@ -3,8 +3,7 @@
 //    (od 2024/25 odznaka dostała czarną obwódkę dla kontrastu); obrońca trofeum / wielokrotny zwycięzca — liczba triumfów nad
 //    starballem (od 2021/22 liczba tytułów na odznace zamiast osobnej odznaki na lewym rękawie);
 //  • Liga Konferencji — trofeum z zielonymi łukami z logo 2024 (Commons) na białej odznace;
-//  • Liga Europy — barwy marki 2024 (czerń + pomarańcz); trofeum z logo, gdy plik jest w pamięci (inaczej sam napis — bez
-//    zmyślonego kształtu pucharu);
+//  • Liga Europy — trofeum z pomarańczowym sześciokątem z logo 2024 (Commons) na białej odznace (bez pliku — sam napis);
 //  • kampania UEFA w rozgrywkach klubowych — UEFA Foundation for Children (zastąpiła RESPECT od 2021/22), poziomy pasek pod
 //    odznaką rozgrywek na prawym rękawie;
 //  • STS Puchar Polski / STS Superpuchar Polski — napisy rozgrywek (wzór graficzny logo z 2025 r. niepubliczny — bez wymyślania
@@ -51,13 +50,12 @@ function odzLM(liczba?: number): Obraz {
     return { uri: uri(svg(W, H, tresc)), prop: W / H };
   });
 }
-/** Liga Europy (marka 2024: czerń i pomarańcz). */
+/** Liga Europy (logo 2024: czarne trofeum i pomarańczowy sześciokąt) — jak LK: znak na białej odznace z czarną krawędzią. */
 function odzLE(liczba?: number): Obraz {
   return zPamieci(`le:${liczba ?? ""}`, () => {
     const W = 100, top = liczba ? 12 : 0, H = 100 + top, POM = "#ff6900";
-    let t = `<rect x="1.75" y="${top + 1.75}" width="96.5" height="96.5" rx="16" fill="#111111" stroke="${POM}" stroke-width="3.5"/>`;
-    if (PUCHAR_LE) t += znakWarstw({ ...PUCHAR_LE, warstwy: PUCHAR_LE.warstwy.map(([k, d]) => [k === "#000000" ? "#ffffff" : k, d]) }, 14, top + 10, 72, 80);
-    else t += napis(50, top + 34, "UEFA", 13, POM, true, 2) + napis(50, top + 58, "EUROPA", dopasuj("EUROPA", 80, 20), "#ffffff") + napis(50, top + 80, "LEAGUE", dopasuj("LEAGUE", 80, 20), "#ffffff");
+    let t = `<rect x="1.75" y="${top + 1.75}" width="96.5" height="96.5" rx="16" fill="#ffffff" stroke="#111111" stroke-width="3.5"/>`;
+    t += PUCHAR_LE ? znakWarstw(PUCHAR_LE, 12, top + 9, 76, 82) : napis(50, top + 34, "UEFA", 13, POM, true, 2) + napis(50, top + 58, "EUROPA", dopasuj("EUROPA", 80, 20), "#111111") + napis(50, top + 80, "LEAGUE", dopasuj("LEAGUE", 80, 20), "#111111");
     if (liczba) t += tabLiczby(W, liczba, POM, "#111111", "#111111");
     return { uri: uri(svg(W, H, t)), prop: W / H };
   });

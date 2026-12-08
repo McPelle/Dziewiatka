@@ -683,7 +683,7 @@ export function tydzienListy2o(s: StanGry, r: number, n: number): string[] {
       const sluzby = Math.max(10, Math.ceil((k.pojemnosc * 0.6) / 300) * 10); // rozporządzenie do ustawy: min. 10 członków służby porządkowej na każde 300 osób (prognoza ~60% pojemności)
       const koszt = Math.round(sluzby * (k.poziom <= 2 ? 250 : 120));
       k.kasa -= koszt;
-      out.push(`🛡 Impreza masowa (pojemność ${k.pojemnosc.toLocaleString("pl")} > 1000 miejsc): ${k.miasto ? `burmistrz/wójt (${k.miasto})` : "gmina"} wydał zgodę na sezon po opinii policji i straży pożarnej. Wymagany monitoring z rejestracją wizerunku i ${Math.round(sluzby)} osób służby informacyjnej i porządkowej — koszt ok. ${zl(koszt)} na pierwszy mecz.`);
+      out.push(`🛡 Impreza masowa (pojemność ${k.pojemnosc.toLocaleString("pl")} miejsc, powyżej 1000): ${k.miasto ? `burmistrz/wójt (${k.miasto})` : "gmina"} wydał zgodę na sezon po opinii policji i straży pożarnej. Wymagany monitoring z rejestracją wizerunku i ${odm(Math.round(sluzby), "osoba", "osoby", "osób")} służby informacyjnej i porządkowej — koszt ok. ${zl(koszt)} na pierwszy mecz.`);
     } else out.push(`🏟 Stadion do 1000 miejsc — mecze nie są imprezą masową w rozumieniu ustawy; wystarczą porządkowi z klubu i zgłoszenie meczu w ${z.skrot}.`);
   }
   // #108 Podatek od nieruchomości za obiekt sportowy (gdy jest własnością klubu; obiekty gminne — umowa użyczenia)

@@ -19,6 +19,7 @@ import { Twarz, TwarzZawodnika } from "../Twarz";
 import { IkonaLubEmoji } from "../Ikona";
 import { Pasek } from "./KartaWychowanka";
 import { WierszKadrowicza } from "../reprezentacje/WierszKadrowicza";
+import { odm } from "../../engine/losuj";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 type P = { s: StanGry; sa: StanAkademii; odswiez: () => void; otworz: (id: string) => void };
@@ -110,7 +111,7 @@ export function PrzegladAkademii({ s, sa, odswiez, otworz }: P) {
             <Twarz seed={`${leg.imie} ${leg.nazwisko}`} dna={leg.dna} rola="trener" wiek={leg.wiek} rozmiar={52} />
             <View style={{ flex: 1 }}>
               <Text style={[st.tekst, { fontWeight: "800" }]}>{imieINazwisko(leg)}</Text>
-              <Text style={st.maly}>{leg.wiek} lat · trener juniorów w klubie od {leg.od} r. ({s.sezon - leg.od} lat). Wychował pokolenia — chłopcy do 16 lat rozwijają się u niego szybciej.</Text>
+              <Text style={st.maly}>{odm(leg.wiek, "rok", "lata", "lat")} · trener juniorów w klubie od {leg.od} r. ({odm(s.sezon - leg.od, "rok", "lata", "lat")}). Wychował pokolenia — chłopcy do 16 lat rozwijają się u niego szybciej.</Text>
             </View>
           </View>
         </View>

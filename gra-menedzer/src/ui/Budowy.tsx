@@ -57,7 +57,7 @@ export function TrwajaceBudowy({ s }: { s: StanGry }) {
         return (
           <View key={b.id} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 7 }}>
             <Text style={[st.tekst, { fontWeight: "800" }]}>{b.nazwa}</Text>
-            <Text style={st.maly}>{firma(b.firmaId).nazwa} · zostało {Math.max(0, razem - b.dniMinelo)} dni{b.opoznienie ? ` (opóźnienie +${b.opoznienie})` : ""} · {zl(b.koszt)} (zapłacono {zl(b.zaplacono)})</Text>
+            <Text style={st.maly}>{firma(b.firmaId).nazwa} · zostało {odm(Math.max(0, razem - b.dniMinelo), "dzień", "dni", "dni")}{b.opoznienie ? ` (opóźnienie +${b.opoznienie})` : ""} · {zl(b.koszt)} (zapłacono {zl(b.zaplacono)})</Text>
             <View style={{ height: 8, backgroundColor: K.karta2, borderRadius: 4, marginVertical: 4, overflow: "hidden" }}>
               <View style={{ width: `${Math.round(proc * 100)}%`, height: 8, backgroundColor: b.opoznienie ? "#e0a030" : K.zielony }} />
             </View>

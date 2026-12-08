@@ -12,6 +12,7 @@ import type { WarunkiUbioru, StrojUbioru, OsobaUbioru, Organizator } from "./ind
 import { temperaturaOdczuwalna, kolorZnacznika } from "./index";
 import { zrodloUbioru, type KluczZrodlaUbioru } from "./zrodla";
 import { h32, jasnosc, roznica } from "./wspolne";
+import { odm } from "../losuj";
 
 const u = (id: string, cecha: string) => (h32(`${id}:${cecha}`) % 10000) / 10000;
 
@@ -158,7 +159,7 @@ export function wyposazenieLawki(reg: RegulaminLawki, w: WarunkiUbioru, klucz: s
   const podgrzewane = zaw && T < 8;
   const koce = T < 3 ? Math.round(reg.rezerwowych * (podgrzewane ? 0.35 : 0.7)) : 0;
   const bidony = w.temp >= 25 ? reg.rezerwowych + 4 : Math.max(6, Math.round(reg.rezerwowych * 0.8));
-  const opis = `${typ === "foteleStadionowe" ? `wiata z kubełkowymi fotelami${podgrzewane ? " (podgrzewane)" : ""}` : typ === "wiataAkrylowa" ? "akrylowa wiata z krzesełkami" : typ === "wiataProsta" ? "prosta wiata z ławką" : "drewniana ławka"}, ${miejsc} miejsc${koce ? `, ${koce} koców` : ""}, ${bidony} bidonów${reg.tablet ? ", tablet analityka" : ""}`;
+  const opis = `${typ === "foteleStadionowe" ? `wiata z kubełkowymi fotelami${podgrzewane ? " (podgrzewane)" : ""}` : typ === "wiataAkrylowa" ? "akrylowa wiata z krzesełkami" : typ === "wiataProsta" ? "prosta wiata z ławką" : "drewniana ławka"}, ${odm(miejsc, "miejsce", "miejsca", "miejsc")}${koce ? `, ${odm(koce, "koc", "koce", "koców")}` : ""}, ${odm(bidony, "bidon", "bidony", "bidonów")}${reg.tablet ? ", tablet analityka" : ""}`;
   return { typ, zadaszona: typ !== "lawkaDrewniana", podgrzewane, miejsc, koce, bidony, tablet: reg.tablet, skrzynkaNapojow: true, opis };
 }
 

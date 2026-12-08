@@ -9,6 +9,7 @@ import { zapowiedzMeczu, type ZnakFormy } from "../../engine/kartaMeczu";
 import { wynikDoRelacji } from "../../engine/zdarzeniaKompakt";
 import { imieINazwisko } from "../../engine/odmiana";
 import { Herb } from "../Herb";
+import { HerbKlubuNazwa } from "../HerbKlubuNazwa";
 import { PlakietkaPoz, WierszDanych } from "../komponenty";
 import { ProfilZawodnika } from "../ProfilZawodnika";
 import { CZCIONKA, K, st } from "../styl";
@@ -22,6 +23,19 @@ export interface MeczKarty {
   /** pełny wynik (relacja) */ wynik?: Wynik | null;
   /** sam wynik tekstem (np. pary pucharu: „2:1 (k. 4:3)”) */ wynikTekst?: string;
   rozgrywki?: string; kolejka?: number; liga?: Liga; data?: string;
+  /** nazwy drużyn spoza ligi gry (sparingi z rezerwami, juniorami, klubami zagranicznymi) — gdy brak klubu w s.kluby */ nazwy?: [string, string];
+  /** dopisek pod nagłówkiem (format sparingu, miejsce, widzowie) */ opis?: string;
+}
+
+/** Sparing (okres przygotowawczy) → karta meczu: relacja (pełna, jeśli to ostatni rozegrany mecz, inaczej wynik) albo zapowiedź. */
+export function kartaSparingu(s: StanGry, sp: { rywal: string; rywalId?: string; wynik?: string; uSiebie?: boolean; format?: string; miejsce?: string; opisWidowni?: string; odwolany?: string }, data?: string): MeczKarty {
+  const rid = sp.rywalId && s.kluby[sp.rywalId] ? sp.rywalId : Object.values(s.kluby).find((k) => k.nazwa === sp.rywal && k.id !== s.mojKlub)?.id ?? `?${sp.rywal}`;
+  const dom = sp.uSiebie === false ? rid : s.mojKlub, gosc = sp.uSiebie === false ? s.mojKlub : rid;
+  const moja = s.kluby[s.mojKlub]?.nazwa ?? "";
+  const rp = s.relacjaPuchar?.w; const m = sp.wynik?.match(/^(\d+):(\d+)/);
+  const pelny = rp && m && rp.dom === dom && rp.gosc === gosc && `${rp.gd}:${rp.gg}` === (sp.uSiebie === false ? `${m[2]}:${m[1]}` : `${m[1]}:${m[2]}`) ? rp : null;
+  return { dom, gosc, wynik: pelny, wynikTekst: m ? (sp.uSiebie === false ? `${m[2]}:${m[1]}` : `${m[1]}:${m[2]}`) : undefined, rozgrywki: "Sparing", data,
+    nazwy: sp.uSiebie === false ? [sp.rywal, moja] : [moja, sp.rywal], opis: [sp.format, sp.miejsce, sp.opisWidowni, sp.odwolany ? `odwołany (${sp.odwolany})` : ""].filter(Boolean).join(" · ") || undefined };
 }
 
 const KOLOR_ZNAKU: Record<ZnakFormy, string> = { W: K.zielony, R: "#e8c547", P: K.czerwony };
@@ -36,16 +50,17 @@ function Forma({ f }: { f: ZnakFormy[] }) {
 
 function Naglowek({ s, m, srodek }: { s: StanGry; m: MeczKarty; srodek: ReactNode }) {
   const d = s.kluby[m.dom], g = s.kluby[m.gosc];
-  const Strona = ({ k }: { k?: typeof d }) => (
+  const Strona = ({ k, nazwa }: { k?: typeof d; nazwa?: string }) => (
     <View style={{ flex: 1, alignItems: "center" }}>
-      {k ? <Herb klub={k} rozmiar={52} /> : null}
-      <Text numberOfLines={2} style={{ color: K.tekst, fontSize: 13.5, fontWeight: k?.id === s.mojKlub ? "900" : "700", textAlign: "center", marginTop: 6, fontFamily: CZCIONKA }}>{k?.nazwa ?? "?"}</Text>
+      {k ? <Herb klub={k} rozmiar={52} /> : nazwa ? <HerbKlubuNazwa s={s} nazwa={nazwa} rozmiar={52} brak="zagranica" /> : null}
+      <Text numberOfLines={2} style={{ color: K.tekst, fontSize: 13.5, fontWeight: k?.id === s.mojKlub ? "900" : "700", textAlign: "center", marginTop: 6, fontFamily: CZCIONKA }}>{k?.nazwa ?? nazwa ?? "?"}</Text>
     </View>
   );
   return (
     <View style={st.karta}>
       {(m.rozgrywki || m.kolejka != null || m.data) && <Text style={[st.maly, { textAlign: "center", marginBottom: 8 }]}>{[m.rozgrywki, m.kolejka != null ? `${m.kolejka + 1}. kolejka` : null, m.data].filter(Boolean).join(" · ")}</Text>}
-      <View style={[st.wiersz, { justifyContent: "space-between" }]}><Strona k={d} />{srodek}<Strona k={g} /></View>
+      <View style={[st.wiersz, { justifyContent: "space-between" }]}><Strona k={d} nazwa={m.nazwy?.[0]} />{srodek}<Strona k={g} nazwa={m.nazwy?.[1]} /></View>
+      {m.opis ? <Text style={[st.maly, { textAlign: "center", marginTop: 8 }]}>{m.opis}</Text> : null}
     </View>
   );
 }
@@ -139,13 +154,13 @@ export function KartaMeczu({ s, mecz, onClose }: { s: StanGry; mecz: MeczKarty |
                 <Text style={{ color: K.tekst, fontSize: m.wynikTekst && m.wynikTekst.length > 5 ? 20 : 32, fontWeight: "900", fontFamily: CZCIONKA, textAlign: "center" }}>{m.wynik ? `${m.wynik.gd}:${m.wynik.gg}` : m.wynikTekst}</Text>
                 <Text style={{ color: K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1.5, textAlign: "center" }}>{m.wynik?.walkower ? "WALKOWER" : m.wynik?.anulowany ? "ANULOWANY" : "KONIEC"}</Text>
               </View>} />
-              <View style={st.karta}><Text style={st.maly}>{m.wynik?.walkower ? "Wynik zweryfikowany jako walkower — mecz nie został rozegrany na boisku." : "Z tego meczu zachował się wynik — przebieg (strzelcy, kartki) zapisywany jest dla meczów Twojej ligi i Twojej drużyny."}</Text></View>
+              <View style={st.karta}><Text style={st.maly}>{m.wynik?.walkower ? "Wynik zweryfikowany jako walkower — mecz nie został rozegrany na boisku." : m.rozgrywki === "Sparing" ? "Mecz kontrolny — wynik nie wchodzi do oficjalnych statystyk; pełna relacja zostaje tylko z ostatniego meczu." : "Z tego meczu zachował się sam wynik (mecz rozegrany przed zapisem przebiegu lub z innych rozgrywek)."}</Text></View>
             </>
             : <>
               <Naglowek s={s} m={m} srodek={<View style={{ marginHorizontal: 10, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: akcentA(0.12), borderWidth: 1, borderColor: M.akcent }}>
                 <Text style={{ color: M.akcent, fontSize: 22, fontWeight: "900", fontFamily: CZCIONKA, textAlign: "center" }}>vs</Text>
               </View>} />
-              <Zapowiedz s={s} m={m} profil={setProfil} />
+              {s.kluby[m.dom] && s.kluby[m.gosc] ? <Zapowiedz s={s} m={m} profil={setProfil} /> : <View style={st.karta}><Text style={st.maly}>{m.rozgrywki === "Sparing" ? "Mecz kontrolny — wynik nie wchodzi do oficjalnych statystyk. Skład ustala sztab (rotacja, minuty dla całej kadry)." : "Rywal spoza rozgrywek gry — szczegóły po meczu."}</Text></View>}
             </>}
         </ScrollView>}
         <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />

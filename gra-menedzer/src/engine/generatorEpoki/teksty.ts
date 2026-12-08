@@ -99,7 +99,7 @@ export function tekstEpoki(s: StanGry, w: WpisKroniki): TekstWpisu {
     case "stadionNowy":
       ikona = "🏟";
       nag = los.z([`Nowy stadion ${Kd}: ${A}`, `${K} ma nowy dom — ${A}`, `Otwarcie obiektu: ${A}`, `Przeprowadzka ${Kd} na nowy stadion`]);
-      lead = `Inwestycja ${los.z(["gminy z dofinansowaniem z programu rządowego", "miasta i urzędu marszałkowskiego", "samorządu, klubu i sponsorów"])}: ${B} miejsc (wcześniej ${C}). ${los.z(["Szatnie z prawdziwego zdarzenia, oświetlenie i trybuna kryta.", "Pierwszy mecz przy komplecie publiczności.", "Działacze nie kryją wzruszenia — na starym boisku przebierano się w kontenerach."])}`;
+      lead = `Inwestycja ${los.z(["gminy z dofinansowaniem z programu rządowego", "miasta i urzędu marszałkowskiego", "samorządu, klubu i sponsorów"])}: ${odm(Number(d.b ?? 0), "miejsce", "miejsca", "miejsc")} (wcześniej ${C}). ${los.z(["Szatnie z prawdziwego zdarzenia, oświetlenie i trybuna kryta.", "Pierwszy mecz przy komplecie publiczności.", "Działacze nie kryją wzruszenia — na starym boisku przebierano się w kontenerach."])}`;
       break;
     case "stadionRozbudowa":
       ikona = "🏗";

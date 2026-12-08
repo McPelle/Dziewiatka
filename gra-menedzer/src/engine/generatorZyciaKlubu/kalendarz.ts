@@ -13,6 +13,7 @@ import type { StanGry } from "../types";
 import { szczebelZycia } from "./ludzie";
 import { stowarzyszenieKlubu, ustrojKlubu } from "./ustroj";
 import type { KodWydarzenia, WydarzenieKlubu } from "./typy";
+import { odm } from "../losuj";
 
 const iso = (r: number, m: number, d: number) => `${r}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 export const MIESIACE_D = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
@@ -66,7 +67,7 @@ function zbuduj(s: StanGry, klubId: string, sezon: number): WydarzenieKlubu[] {
     if (lat > 0 && lat % 5 === 0) {
       const wielki = lat % 25 === 0 || lat % 10 === 0;
       dodaj("jubileusz", iso(R, los.int(8, 10), los.int(2, 27)), `Jubileusz ${nazwaRocznicy(lat)} klubu (zał. ${rok})`,
-        wielki ? `Okrągła rocznica: ${lat} lat od założenia w ${rok} roku. Gala, mecz z udziałem legend, okolicznościowy herb na koszulkach.` : `${lat} lat od założenia w ${rok} roku — skromniejsze obchody, wspomnienia najstarszych członków.`, "medal", wielki ? 3 : 2);
+        wielki ? `Okrągła rocznica: ${odm(lat, "rok", "lata", "lat")} od założenia w ${rok} roku. Gala, mecz z udziałem legend, okolicznościowy herb na koszulkach.` : `${odm(lat, "rok", "lata", "lat")} od założenia w ${rok} roku — skromniejsze obchody, wspomnienia najstarszych członków.`, "medal", wielki ? 3 : 2);
     }
   }
   // ——— kontrola licencyjna (spójnie z licencjaKlubu.ts) ———

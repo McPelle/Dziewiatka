@@ -387,7 +387,7 @@ export function zaliczWystep(z: Zawodnik, klubId: string) {
 const wInnymZespole = (z: Zawodnik, klubId: string) => !!z.klubId && z.klubId !== klubId;
 function hashTekst(t: string): number { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 
-export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: boolean, opcje?: { domAtut?: number; derby?: boolean; mojTrening?: import("./types").Trening; mojaStrona?: "dom" | "gosc"; pogoda?: number; puchar?: "woj" | "polski"; /** stan boiska z generatora pogody: mnożnik ryzyka kontuzji */ boisko?: number; /** mecz tła Twojej ligi: zapisz krótki przebieg (Wynik.zt) */ kompakt?: boolean }): Wynik {
+export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami: boolean, opcje?: { domAtut?: number; derby?: boolean; mojTrening?: import("./types").Trening; mojaStrona?: "dom" | "gosc"; pogoda?: number; puchar?: "woj" | "polski"; /** stan boiska z generatora pogody: mnożnik ryzyka kontuzji */ boisko?: number; /** mecz tła (każda liga): zapisz krótki przebieg (Wynik.zt) */ kompakt?: boolean }): Wynik {
   // Mecz obejrzany na żywo — rozliczamy dokładnie to, co widziałeś (gole, kartki, zmiany, urazy).
   if (zZdarzeniami && !opcje?.puchar && s.meczLive?.koniec && s.meczLive.dom.klubId === dom.klubId && s.meczLive.gosc.klubId === gosc.klubId) {
     const m = s.meczLive; s.meczLive = undefined;

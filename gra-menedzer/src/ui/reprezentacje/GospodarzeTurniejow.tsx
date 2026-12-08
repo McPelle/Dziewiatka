@@ -11,6 +11,7 @@ import { dataSlownie, nazwaKraju, nazwaRz } from "../../engine/generatorSwiataRe
 import { K, st } from "../styl";
 import { M } from "../motyw";
 import { FlagaKraju } from "./FlagaKraju";
+import { odm } from "../../engine/losuj";
 
 type Filtr = "wszystkie" | "seniorzy" | "mlodziez" | "kobiety" | "kluby" | "polska";
 const FILTRY: [Filtr, string][] = [["wszystkie", "Wszystkie"], ["seniorzy", "Seniorzy"], ["mlodziez", "Młodzież"], ["kobiety", "Kobiety"], ["kluby", "Kluby"], ["polska", "Z Polską"]];
@@ -73,7 +74,7 @@ export function GospodarzeTurniejow({ s }: { s: StanGry }) {
             {d.auto === "max2" ? <Text style={[st.maly, { fontSize: 12 }]}>Awans z urzędu najwyżej dla dwóch gospodarzy.</Text> : null}
             {d.auto === "brak" && !CYKL[d.k]?.jeden && d.k !== "lnf" ? <Text style={[st.maly, { fontSize: 12 }]}>Gospodarze bez zagwarantowanego udziału.</Text> : null}
             {d.uw ? <Text style={[st.maly, { fontSize: 12 }]}>{d.uw}</Text> : null}
-            {d.st.slice(0, 16).map((x, i) => <Text key={i} style={[st.maly, { fontSize: 11.5 }]}>🏟 {x[0]}{x[1] ? `, ${x[1]}` : ""} — {x[2].toLocaleString("pl-PL")} miejsc</Text>)}
+            {d.st.slice(0, 16).map((x, i) => <Text key={i} style={[st.maly, { fontSize: 11.5 }]}>🏟 {x[0]}{x[1] ? `, ${x[1]}` : ""} — {odm(x[2], "miejsce", "miejsca", "miejsc")}</Text>)}
           </View> : null}
         </Pressable>;
       })}

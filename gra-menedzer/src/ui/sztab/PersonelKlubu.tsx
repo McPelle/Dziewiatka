@@ -17,6 +17,7 @@ import { K, st } from "../styl";
 import { M } from "../motyw";
 import { zl } from "../format";
 import { komunikat, potwierdz } from "../okna";
+import { odm } from "../../engine/losuj";
 
 type Zakl = "ludzie" | "zadania" | "umowy" | "rynek" | "licencje" | "sprawy";
 const ZAKL: [Zakl, string][] = [["ludzie", "👥 Ludzie"], ["zadania", "🎯 Zadania"], ["umowy", "📄 Umowy"], ["rynek", "🛒 Rynek"], ["licencje", "🪪 Licencje"], ["sprawy", "📌 Sprawy"]];
@@ -65,7 +66,7 @@ function KartaOsoby({ s, c, odswiez, onRozmowa }: { s: StanGry; c: CzlonekSztabu
       <Text style={[st.maly, { fontSize: 12 }]}>❤ konik: {ch.konik} · ➖ {ch.slabostka}</Text>
       <View style={[st.wiersz, { gap: 8, marginTop: 6 }]}><Text style={[st.maly, { width: 120, fontSize: 12 }]}>Zadowolenie {c.zadowolenie}</Text><Pasek v={c.zadowolenie} kolor={c.zadowolenie >= 60 ? K.zielony : c.zadowolenie >= 30 ? M.akcent : K.czerwony} /></View>
       <View style={[st.wiersz, { gap: 8, marginTop: 4 }]}><Text style={[st.maly, { width: 120, fontSize: 12 }]}>Zaufanie trenera {Math.round(c.relacjaTrener)}</Text><Pasek v={c.relacjaTrener} kolor={K.niebieski} /></View>
-      {c.byly && <Text style={[st.maly, { fontSize: 12, marginTop: 4 }]}>⚽ Był{plk(c, "", "a")} {c.byly.pozycja === "BR" ? "bramkarzem" : "zawodnikiem"} klubu w latach {c.byly.od}–{c.byly.do} ({c.byly.mecze} meczów){c.byly.legenda ? " — legenda z kroniki klubu" : ""}.</Text>}
+      {c.byly && <Text style={[st.maly, { fontSize: 12, marginTop: 4 }]}>⚽ Był{plk(c, "", "a")} {c.byly.pozycja === "BR" ? "bramkarzem" : "zawodnikiem"} klubu w latach {c.byly.od}–{c.byly.do} ({odm(c.byly.mecze, "mecz", "mecze", "meczów")}){c.byly.legenda ? " — legenda z kroniki klubu" : ""}.</Text>}
       {c.kuszony && <Text style={[st.maly, { fontSize: 12, color: K.czerwony }]}>📞 Kuszony przez {c.kuszony.klub} ({zl(c.kuszony.pensja)}/tydz.)</Text>}
       {c.smaczki.map((x) => <Text key={x.kod} style={[st.maly, { fontSize: 12, marginTop: 3, fontStyle: "italic" }]}>✦ {x.opis}</Text>)}
       <View style={[st.wiersz, { gap: 6, flexWrap: "wrap", marginTop: 8 }]}>

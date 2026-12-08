@@ -16,6 +16,7 @@ const sparingiSlowo = (n: number) => (n === 1 ? "sparing" : n % 10 >= 2 && n % 1
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
+import { KartaMeczu, kartaSparingu, type MeczKarty } from "./mecz/KartaMeczu";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const krotko = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -34,6 +35,7 @@ function Przycisk({ t, onPress, kolor, aktywny }: { t: string; onPress: () => vo
 export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const o = s.okres!; const g = genOkresu(s); const k = s.kluby[s.mojKlub];
   const [sklad, setSklad] = useState(false);
+  const [kartaM, setKartaM] = useState<MeczKarty | null>(null); // karta sparingu (relacja / zapowiedź)
   const [dziennikCaly, setDziennikCaly] = useState(false);
   const [pokazAI, setPokazAI] = useState(false);
   const [ekstra, setEkstra] = useState(false);
@@ -89,12 +91,13 @@ export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }
 
       <Text style={[st.naglowek, { marginTop: 12 }]}>🤝 Sparingi ({o.sparingi.filter((x) => !x.odwolany).length})</Text>
       {o.sparingi.map((sp, i) => (
-        <View key={i} style={[st.wiersz, { paddingVertical: 3, gap: 6 }]}>
+        <Pressable key={i} onPress={() => setKartaM(kartaSparingu(s, sp, krotko(dataOkresu(s, sp.dzien))))} style={({ pressed }) => [st.wiersz, { paddingVertical: 3, gap: 6, minHeight: 30, opacity: pressed ? 0.6 : 1 }]}>
           {HERB_SPARINGU.has(sp.typ) ? <HerbKlubuNazwa s={s} nazwa={sp.rywal} rozmiar={16} brak="zagranica" /> : null}
           <Text style={[st.maly, { flex: 1, textDecorationLine: sp.odwolany ? "line-through" : "none" }]}>{IK[sp.typ] ?? "⚽"} {nazwaDnia(dataOkresu(s, sp.dzien)).slice(0, 3)} {krotko(dataOkresu(s, sp.dzien))}: {sp.rywal}{sp.wynik ? ` — ${sp.wynik}` : ""}{sp.format ? ` · ${sp.format}` : ""}{sp.miejsce ? ` · ${sp.miejsce}` : ""}{sp.transmisja ? " · 📹" : ""}{sp.odwolany ? ` (${sp.odwolany})` : ""}</Text>
           {!sp.wynik && !sp.odwolany && sp.dzien > o.dzien && <Pressable onPress={() => { const b = odwolajSparing(s, sp.dzien); odswiez(); if (b) komunikat(b); }}><Text style={[st.maly, { color: K.czerwony }]}>✕</Text></Pressable>}
-        </View>
+        </Pressable>
       ))}
+      <KartaMeczu s={s} mecz={kartaM} onClose={() => setKartaM(null)} />
       {g.propozycje.length > 0 && <Text style={[st.maly, { marginTop: 6, fontWeight: "800", color: K.tekst }]}>Propozycje terminów:</Text>}
       {g.propozycje.slice(0, 8).map((p) => (
         <View key={p.id} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>

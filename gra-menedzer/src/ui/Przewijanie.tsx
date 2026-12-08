@@ -7,6 +7,7 @@ import { dniRazem } from "../engine/okres";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
+import { odm } from "../engine/losuj";
 
 const SKOKI: [number, string][] = [[1, "1 dzień"], [2, "2 dni"], [3, "3 dni"], [5, "5 dni"], [7, "Tydzień"], [14, "2 tygodnie"], [30, "Miesiąc"]];
 const NAZWY_DNI = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];
@@ -87,7 +88,7 @@ function Przewijanie({ s, onClose, odswiez, onMecz }: { s: StanGry; onClose: () 
                     <Pressable onPress={() => ust({ dni: doMeczu, mecze: false })} style={[st.chip, { borderColor: K.niebieski }]}><Text style={{ color: K.niebieski, fontWeight: "800", fontSize: 12.5 }}>⚽ Do meczu ({doMeczu} {doMeczu === 1 ? "dzień" : "dni"})</Text></Pressable>
                   )}
                   {doKoncaOkresu != null && (
-                    <Pressable onPress={() => ust({ dni: doKoncaOkresu })} style={[st.chip, { borderColor: K.niebieski }]}><Text style={{ color: K.niebieski, fontWeight: "800", fontSize: 12.5 }}>🏟 Do końca przygotowań ({doKoncaOkresu} dni)</Text></Pressable>
+                    <Pressable onPress={() => ust({ dni: doKoncaOkresu })} style={[st.chip, { borderColor: K.niebieski }]}><Text style={{ color: K.niebieski, fontWeight: "800", fontSize: 12.5 }}>🏟 Do końca przygotowań ({odm(doKoncaOkresu, "dzień", "dni", "dni")})</Text></Pressable>
                   )}
                 </View>
                 {/* wybór dokładnego dnia: − / + */}

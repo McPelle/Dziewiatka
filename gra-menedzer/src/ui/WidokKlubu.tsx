@@ -218,7 +218,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
 
               <View style={{ marginTop: 18 }}>
                 <Text style={st.naglowek}>🏟 Stadion z lotu ptaka</Text>
-                <Text style={[st.maly, { marginBottom: 6 }]}>{liczba(klub.pojemnosc)} miejsc · trybuny i obiekty rosną razem z rozbudową</Text>
+                <Text style={[st.maly, { marginBottom: 6 }]}>{odm(klub.pojemnosc, "miejsce", "miejsca", "miejsc")} · trybuny i obiekty rosną razem z rozbudową</Text>
                 {widok3D && projektW == null && Platform.OS === "web" && grafika3D() // okno projektu trybuny ma własny stadion 3D z duchem — jeden kontekst WebGL naraz (iOS)
                   ? <Stadion3DWidok s={moj ? s : null} swiat={s} klub={klub} />
                   : <WidokStadionu klub={klub} oswietlenie={maOswietlenie(klub)} budowy={moj ? budowyKlubu(s) : undefined} />}
@@ -242,7 +242,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     <View key={w.nazwa} style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
                       <View style={{ flex: 1 }}>
                         <Text style={st.tekst}>{w.nazwa}</Text>
-                        <Text style={st.maly}>+{liczba(w.miejsca)} miejsc → {liczba(klub.pojemnosc + w.miejsca)} · ok. {zl(w.koszt)}</Text>
+                        <Text style={st.maly}>+{odm(w.miejsca, "miejsce", "miejsca", "miejsc")} → {liczba(klub.pojemnosc + w.miejsca)} · ok. {zl(w.koszt)}</Text>
                         <Text style={[st.maly, { fontSize: 11 }]}>W trakcie: {opisUtrudnien({ rodzaj: "stadion", wariant: i })}</Text>
                       </View>
                       <Pressable style={[st.przyciskMaly, trwaBudowa(s, { rodzaj: "stadion", wariant: i }) ? { opacity: 0.4 } : null]} onPress={() => { if (trwaBudowa(s, { rodzaj: "stadion", wariant: i })) komunikat("Na stadionie trwa już budowa."); else setProjektW(i); }}>

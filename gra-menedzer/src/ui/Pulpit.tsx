@@ -36,6 +36,7 @@ import { pogodaDniaKlubu } from "../engine/pogoda/index";
 import { dataKolejki } from "../engine/kalendarz";
 import type { StanGry } from "../engine/types";
 import { KontraktTrenera } from "./KontraktTrenera";
+import { KartaMeczu, type MeczKarty } from "./mecz/KartaMeczu";
 import { PanelDnia } from "./PanelDnia";
 import { Finanse } from "./Finanse";
 import { Scouting } from "./Scouting";
@@ -65,6 +66,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
   const [profilTr, setProfilTr] = useState(false);
   const [kadrTrenera, setKadrTrenera] = useState<string | null>(null); // generator wizerunku: kadr zdjęcia trenera
   const [scout, setScout] = useState<string | null>(null);
+  const [kartaM, setKartaM] = useState<MeczKarty | null>(null); // karta meczu (zapowiedź najbliższego meczu)
   const [sztabOtw, setSztabOtw] = useState(false);
   const [finanse, setFinanse] = useState(false);
   const [podglad, setPodglad] = useState(false);
@@ -236,13 +238,14 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
               <Text numberOfLines={2} style={{ color: K.tekst, fontWeight: "900", fontSize: 13.5, textAlign: "center", marginTop: 6, textTransform: "uppercase", letterSpacing: 0.3, fontFamily: CZCIONKA }}>{k.nazwa}</Text>
             </View>);
             return (
-              <View style={[st.wiersz, { alignItems: "center", marginTop: 4, marginBottom: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: "rgba(0,0,0,0.25)", ...web({ backgroundImage: ("radial-gradient(80% 120% at 50% 50%, " + akcentA(0.10) + " 0%, rgba(0,0,0,0) 60%)") }) }]}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Zapowiedź meczu" onPress={() => setKartaM({ dom: dom.id, gosc: gosc.id, liga, kolejka: s.kolejka, rozgrywki: nazwaLigi(liga.nazwa) })} style={({ pressed }) => [st.wiersz, { alignItems: "center", marginTop: 4, marginBottom: 12, paddingVertical: 10, borderRadius: 14, backgroundColor: "rgba(0,0,0,0.25)", opacity: pressed ? 0.75 : 1, ...web({ backgroundImage: ("radial-gradient(80% 120% at 50% 50%, " + akcentA(0.10) + " 0%, rgba(0,0,0,0) 60%)") }) }]}>
                 {blok(dom, dom.id === s.mojKlub)}
                 <View style={{ alignItems: "center", paddingHorizontal: 6 }}>
                   <Text style={{ color: M.akcent, fontSize: 26, fontWeight: "900", fontStyle: "italic", fontFamily: CZCIONKA, ...web({ textShadow: ("0 0 14px " + akcentA(0.5)) }) }}>VS</Text>
+                  <Text style={{ color: K.szary, fontSize: 10, fontWeight: "800", marginTop: 2 }}>zapowiedź ›</Text>
                 </View>
                 {blok(gosc, gosc.id === s.mojKlub)}
-              </View>);
+              </Pressable>);
           })()}
           <View style={st.wiersz}>
             <View style={{ flex: 1 }}>
@@ -513,6 +516,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       <KarieraTrenera s={s} widoczny={kariera} onClose={() => setKariera(false)} odswiez={odswiez} />
       {profilTr && <ProfilTrenera s={s} widoczny={profilTr} onClose={() => setProfilTr(false)} odswiez={odswiez} />}
       <Scouting s={s} rywalId={scout} onClose={() => setScout(null)} />
+      <KartaMeczu s={s} mecz={kartaM} onClose={() => setKartaM(null)} />
       <Sztab s={s} widoczny={sztabOtw} onClose={() => setSztabOtw(false)} odswiez={odswiez} />
       <Finanse s={s} widoczny={finanse} onClose={() => setFinanse(false)} />
       <KonferencjaEkran s={s} odswiez={odswiez} />

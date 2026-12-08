@@ -22,7 +22,7 @@ export function podsumowanieSezonu(s: StanGry): Plansza[] {
     if (w) {
       const opis = i === 0 ? "MISTRZOSTWO LIGI!" : i <= 2 ? "Podium — sezon ponad plan" : i >= t.length - 3 ? "Strefa spadkowa — trudny sezon" : i < t.length / 2 ? "Górna połowa tabeli" : "Dolna połowa tabeli";
       out.push({ ikona: "📊", tytul: `${i + 1}. miejsce — ${w.pkt} pkt`, linie: [opis, `Bilans: ${w.w} zw. · ${w.r} rem. · ${w.p} por.`, `Bramki ${w.bz}:${w.bs}`, ...t.slice(0, 3).map((x, j) => `${j + 1}. ${s.kluby[x.klubId]?.nazwa} — ${x.pkt} pkt`)],
-        mowa: `${k.nazwa} kończy sezon na ${i + 1}. miejscu z dorobkiem ${w.pkt} punktów. ${w.w} ${odm(w.w, "zwycięstwo", "zwycięstwa", "zwycięstw")}, ${w.r} ${odm(w.r, "remis", "remisy", "remisów")} i ${w.p} ${odm(w.p, "porażka", "porażki", "porażek")}. ${i === 0 ? "To jest mistrzostwo! Wielkie brawa!" : i <= 2 ? "Podium — kibice mogą być zadowoleni." : i >= t.length - 3 ? "Niestety, to był sezon walki o przetrwanie." : ""}` });
+        mowa: `${k.nazwa} kończy sezon na ${i + 1}. miejscu z dorobkiem ${w.pkt} ${odm(w.pkt, "punktu", "punktów", "punktów")}. ${w.w} ${odm(w.w, "zwycięstwo", "zwycięstwa", "zwycięstw")}, ${w.r} ${odm(w.r, "remis", "remisy", "remisów")} i ${w.p} ${odm(w.p, "porażka", "porażki", "porażek")}. ${i === 0 ? "To jest mistrzostwo! Wielkie brawa!" : i <= 2 ? "Podium — kibice mogą być zadowoleni." : i >= t.length - 3 ? "Niestety, to był sezon walki o przetrwanie." : ""}` });
     }
   }
 

@@ -1,4 +1,5 @@
-// Krótki zapis przebiegu meczu tła (Wynik.zt) — strzelcy, kartki i urazy meczów Twojej ligi, które gra liczy szybkim
+// Krótki zapis przebiegu meczu tła (Wynik.zt) — strzelcy, kartki i urazy meczów WSZYSTKICH lig piramidy (≈72 B/mecz,
+// ≈130–150 KB/sezon przy 9 ligach; wyniki lig są czyszczone co sezon), które gra liczy szybkim
 // modelem (bez pełnych zdarzeń). Kilkadziesiąt bajtów na mecz zamiast kilku KB: relacja w karcie meczu (terminarz ligi,
 // wyniki kolejki) bez puchnięcia zapisu. Format: wpisy „<min><typ><idZawodnika>” rozdzielone przecinkami; typ:
 //   g gol, k gol z karnego, s gol samobójczy (id = autor samobója), z żółta, c czerwona, u uraz; WIELKA litera = drużyna gości.

@@ -469,6 +469,31 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
     const geoK = new THREE.PlaneGeometry(0.6, 1.2), matK = materialKibica();
     // bliski poziom szczegółu: kibic 3D (pełna grafika) — ta sama pozycja, kolor i DNA co sylwetka z atlasu
     const k3d = o.lekka ? null : materialKibica3D(U_KIB), geo3d = o.lekka ? null : geometriaKibica3D(), LOD_3D = 40;
+    // LOD kibiców 3D — wspólny budżet klatki (zgłoszenie agenta meczu: kamera TV z trybuny głównej miała w zasięgu 40 m
+    // ok. 3 tys. kibiców 3D × 260 trójkątów ≈ 0,86 mln trójkątów na klatkę). Raz na klatkę (renderer.info.render.frame):
+    // kafle poza stożkiem widzenia kamery odpadają, reszta od najbliższych, aż do BUDZET_3D osób; promień LOD R maleje do
+    // odległości pierwszego kafla ponad budżet — i ten sam R dostają sylwetki z atlasu (shader zwija je tylko bliżej niż R),
+    // więc nie ma dziur ani podwójnych postaci. Dalej zawsze sylwetka (2 trójkąty).
+    const BUDZET_3D = 700, lodKl: { frame: number; cam: THREE.Camera | null; R: number } = { frame: -1, cam: null, R: LOD_3D };
+    const kafle3d: { im: THREE.InstancedMesh; bx: THREE.Box3; bw?: THREE.Box3; idx: number[]; lim: (cam: THREE.Camera) => number; c: number }[] = [];
+    const frustum = new THREE.Frustum(), pmK = new THREE.Matrix4();
+    const wybierzLod = (r: THREE.WebGLRenderer, cam: THREE.Camera): number => {
+      if (!k3d) return 0;
+      if (r.info.render.frame === lodKl.frame && cam === lodKl.cam) return lodKl.R;
+      lodKl.frame = r.info.render.frame; lodKl.cam = cam;
+      pmK.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); frustum.setFromProjectionMatrix(pmK);
+      const kand: [number, (typeof kafle3d)[number]][] = [];
+      for (const kf of kafle3d) { kf.c = 0; kf.bw ??= kf.bx.clone().applyMatrix4(kf.im.matrixWorld).expandByScalar(1.5); const d = kf.bw.distanceToPoint(cam.position); if (d < LOD_3D * 1.2 && frustum.intersectsBox(kf.bw)) kand.push([d, kf]); }
+      kand.sort((a, b) => a[0] - b[0]);
+      let R = LOD_3D, suma = 0;
+      for (const [d, kf] of kand) {
+        if (d >= R * 1.2) break;
+        const lim = kf.lim(cam); let c = 0; while (c < kf.idx.length && kf.idx[c] < lim) c++;
+        if (suma + c > BUDZET_3D) { R = d / 1.2; break; }
+        suma += c; kf.c = c;
+      }
+      lodKl.R = R; k3d.lod.value = R; return R;
+    };
     (geoK as unknown as { parameters: { height: number } }).parameters.height = 0.9;
     const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), col = new THREE.Color();
     const kolory = [kol1, kol2, "#222222", "#3a4a6a", "#d0d0d0", "#7a2a2a", kol1];
@@ -527,8 +552,8 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
       const bMin = new THREE.Vector3(Infinity, Infinity, Infinity), bMax = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
       for (let i = 0; i < n; i++) { bMin.min(v.set(baza[i * 3], baza[i * 3 + 1], baza[i * 3 + 2])); bMax.max(v); }
       const obrysK = new THREE.Box3(bMin, bMax); let blisko = false;
-      im.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0; im.count = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
-        blisko = !!k3d && obrysK.distanceToPoint(cam.position) < LOD_3D * 1.2; lodS.value = blisko ? LOD_3D : 0; };
+      im.onBeforeRender = (r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0; im.count = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
+        blisko = !!k3d && obrysK.distanceToPoint(cam.position) < LOD_3D * 1.2; lodS.value = blisko ? wybierzLod(r, cam) : 0; };
       limity.push(limit);
       im.castShadow = false; im.name = "kibice:" + z.klucz; grupa.add(im);
       const prog = progDna;
@@ -559,8 +584,8 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
           g3.setAttribute("aProg", new THREE.InstancedBufferAttribute(p3, 1)); g3.setAttribute("aGosc", new THREE.InstancedBufferAttribute(g3a, 1)); g3.setAttribute("aDna", new THREE.InstancedBufferAttribute(d3, 4));
           im3.frustumCulled = false; im3.castShadow = false; im3.name = "kibice3d:" + z.klucz;
           // widoczni ci sami co w sylwetkach: indeksy < bieżącej liczby (wychodzenie, schowana trybuna) — lista rosnąca, więc licznik od początku
-          im3.onBeforeRender = (_r, _s, cam) => { const u = ukryj ? ukryj(cam) : 0, lim = Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n);
-            let c = 0; if (bx.distanceToPoint(cam.position) < LOD_3D * 1.1) while (c < m && idx[c] < lim) c++; im3.count = c; k3d.lod.value = LOD_3D; };
+          const kf = { im: im3, bx, idx, c: 0, lim: (cam: THREE.Camera) => { const u = ukryj ? ukryj(cam) : 0; return Math.min(limit.n, u === 2 ? 0 : u === 1 ? nDol : n); } }; kafle3d.push(kf);
+          im3.onBeforeRender = (r, _s, cam) => { wybierzLod(r, cam); im3.count = kf.c; };
           grupa.add(im3);
         }
       }

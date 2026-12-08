@@ -12,6 +12,7 @@ import { M } from "../motyw";
 import { OcenaOVR, WierszDanych } from "../komponenty";
 import { Twarz, TwarzZawodnika } from "../Twarz";
 import { IkonaLubEmoji } from "../Ikona";
+import { odm } from "../../engine/losuj";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -46,7 +47,7 @@ export function KartaWychowankaModal({ s, id, onClose, odswiez, onProfil }: { s:
               <TwarzZawodnika s={s} z={z} rozmiar={64} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={[st.tytul, { fontSize: 19 }]} numberOfLines={2}>{k.naglowek}</Text>
-                <Text style={st.maly}>{z.wiek} lat · urodzony w {["I", "II", "III", "IV"][k.kwartal - 1]} kwartale{z.wychowanek ? ` · wychowanek: ${z.wychowanek}` : ""}</Text>
+                <Text style={st.maly}>{odm(z.wiek, "rok", "lata", "lat")} · urodzony w {["I", "II", "III", "IV"][k.kwartal - 1]} kwartale{z.wychowanek ? ` · wychowanek: ${z.wychowanek}` : ""}</Text>
               </View>
               <OcenaOVR v={z.umiej} rozmiar={40} podpis={`pot. ${Math.floor(z.potencjal)}`} />
             </View>

@@ -20,7 +20,7 @@ const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftsha
 const ctx = await b.newContext({ ...PROF.kontekst, deviceScaleFactor: 2, locale: "pl-PL" }); const p = await ctx.newPage(); await p.addInitScript(licznikRysowania);
 const bledy = []; p.on("pageerror", (e) => bledy.push(e.message)); p.on("dialog", (d) => d.accept().catch(() => {}));
 const czekaj = (ms) => p.waitForTimeout(ms); let nr = 0; const pliki = [];
-const zrzut = async (n) => { await czekaj(600); const f = path.join(WY, `${String(++nr).padStart(2, "0")}_${n}.png`); await p.screenshot({ path: f }); pliki.push(f); console.log("zrzut", path.basename(f)); };
+const zrzut = async (n) => { await czekaj(600); const f = path.join(WY, `${String(++nr).padStart(2, "0")}_${n}.png`); await p.screenshot({ path: f, timeout: 180000 }).catch((e) => console.log("  zrzut nieudany", String(e.message).slice(0, 60))); pliki.push(f); console.log("zrzut", path.basename(f)); };
 const klik = async (t, o = {}) => { try { const el = (typeof t === "string" ? p.getByText(t, { exact: !!o.dokladnie }) : t).first(); await el.waitFor({ state: "visible", timeout: o.limit ?? 15000 }); await el.scrollIntoViewIfNeeded().catch(() => {}); await el.click({ timeout: 5000 }); await czekaj(1000); return true; } catch { console.log("  brak:", String(t)); return false; } };
 const tekstOkna = () => p.evaluate(() => { const o = [...document.querySelectorAll('[aria-modal="true"]')].pop(); return (o ?? document.body).innerText; });
 await p.goto(`http://localhost:${port}/`, { timeout: 120000 });

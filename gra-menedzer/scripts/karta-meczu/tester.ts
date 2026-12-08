@@ -1,6 +1,6 @@
 // Tester karty meczu (relacja / zapowiedź) i kolejności grup lig. Uruchom:
 //   npx tsx scripts/karta-meczu/tester.ts [--sezony N] [--kolejki N]
-// Sprawdza: krótki zapis meczów tła Twojej ligi (Wynik.zt) — zgodność goli z wynikiem i rozmiar zapisu, zapowiedź każdego
+// Sprawdza: krótki zapis meczów tła wszystkich lig (Wynik.zt) — zgodność goli z wynikiem i rozmiar zapisu, zapowiedź każdego
 // meczu kolejki (forma, tabela, bezpośrednie mecze, absencje, przewidywane składy, stadion, sędzia), dla Ekstraklasy,
 // III ligi i klasy B; oraz naturalną kolejność grup (I < II < … < X, 2 < 10) w danych wszystkich województw.
 import { nowaGra } from "../../src/engine/swiat";
@@ -64,6 +64,18 @@ function sprawdz(s: StanGry, opis: string) {
         } else ok(w.gd + w.gg === 0, `${opis}: mecz tła ${w.gd}:${w.gg} bez przebiegu`);
       }
     }
+    // wszystkie ligi piramidy (mecze tła spoza ligi gracza też mają krótki przebieg) — zgodność goli i rozmiar
+    { let n = 0, zz = 0, bb = 0;
+      for (const lg of s.ligi) for (const kol of lg.wyniki) for (const w of kol ?? []) {
+        if (!w || w.dom === s.mojKlub || w.gosc === s.mojKlub || w.walkower || w.anulowany) continue; n++;
+        if (w.zt) { zz++; bb += w.zt.length + 8; }
+        const p = wynikDoRelacji(w);
+        if (p.zdarzenia) { const gd = p.zdarzenia.filter((e) => (e.typ === "gol" || e.typ === "samoboj") && e.klubId === w.dom).length, gg = p.zdarzenia.filter((e) => (e.typ === "gol" || e.typ === "samoboj") && e.klubId === w.gosc).length;
+          ok(gd === w.gd && gg === w.gg, `${opis} (${lg.nazwa}): gole w relacji ${gd}:${gg} ≠ wynik ${w.gd}:${w.gg}`); }
+        else ok(w.gd + w.gg === 0, `${opis} (${lg.nazwa}): mecz tła ${w.gd}:${w.gg} bez przebiegu`);
+      }
+      ok(bb / 1024 < 170, `${opis}: przebieg meczów tła ${(bb / 1024).toFixed(0)} KB/sezon > 170 KB`);
+      console.log(`${opis}: sezon ${s.sezon} — wszystkie ligi (${s.ligi.length}): mecze tła ${n}, z przebiegiem ${zz}, ${(bb / 1024).toFixed(1)} KB`); }
     if (sez < SEZONY - 1) { while (!s.koniecSezonu) zagrajKolejke(s); nowySezon(s); }
   }
   console.log(`${opis}: zapowiedzi ${zap}, mecze tła ${mecze}, z zapisem przebiegu ${zt}, śr. ${(bajty / Math.max(1, zt)).toFixed(0)} B/mecz (≈ ${(bajty / SEZONY / 1024).toFixed(1)} KB/sezon)`);

@@ -7,6 +7,7 @@ import { MIN_SEKTOR_GOSCI } from "../engine/kibice";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { odm } from "../engine/losuj";
 
 export function Bezpieczenstwo({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const k = s.kluby[s.mojKlub]; const u = ustawieniaOchrony(s);
@@ -16,7 +17,7 @@ export function Bezpieczenstwo({ s, odswiez }: { s: StanGry; odswiez: () => void
   return (
     <View style={[st.karta, { marginHorizontal: 0 }]}>
       <Text style={st.naglowek}>🛡 Bezpieczeństwo meczów u siebie</Text>
-      <Text style={st.maly}>{k.pojemnosc >= 1000 ? `Stadion ma ${liczba(k.pojemnosc)} miejsc — mecze to IMPREZA MASOWA: ustawa wymaga min. 10 osób służby porządkowej na 300 widzów (podwyższone ryzyko: 15), kierownika ds. bezpieczeństwa i zabezpieczenia medycznego. Płaci klub; policja działa z urzędu, bez opłat.` : `Stadion poniżej 1000 miejsc — to nie impreza masowa. Wystarczą porządkowi klubowi (mogą być wolontariusze).`}</Text>
+      <Text style={st.maly}>{k.pojemnosc >= 1000 ? `Stadion ma ${odm(k.pojemnosc, "miejsce", "miejsca", "miejsc")} — mecze to IMPREZA MASOWA: ustawa wymaga min. 10 osób służby porządkowej na 300 widzów (podwyższone ryzyko: 15), kierownika ds. bezpieczeństwa i zabezpieczenia medycznego. Płaci klub; policja działa z urzędu, bez opłat.` : `Stadion poniżej 1000 miejsc — to nie impreza masowa. Wystarczą porządkowi klubowi (mogą być wolontariusze).`}</Text>
       <Text style={[st.naglowek, { marginTop: 8 }]}>Firma ochroniarska</Text>
       {(Object.keys(FIRMY_OCHRONY) as FirmaOchrony[]).map((f) => {
         const F = FIRMY_OCHRONY[f], zablok = f === "wolontariusze" && k.pojemnosc >= 1000;
@@ -36,7 +37,7 @@ export function Bezpieczenstwo({ s, odswiez }: { s: StanGry; odswiez: () => void
       <View style={[st.wiersz, { gap: 6, flexWrap: "wrap", marginTop: 4 }]}>
         {[0, MIN_SEKTOR_GOSCI, 0.06, 0.08, 0.1, 0.15].map((p) => { const akt = (s.sektorGosciProcent ?? 0.06) === p; return (
           <Pressable key={p} onPress={() => { s.sektorGosciProcent = p; odswiez(); }} style={[st.chip, { marginBottom: 0 }, akt && st.chipAktywny]}>
-            <Text style={{ color: akt ? K.naZlocie : p === 0 ? K.czerwony : K.tekst, fontSize: 12, fontWeight: "700" }}>{p === 0 ? "Zamknięty ⚠" : `${Math.round(p * 100)}% · ${liczba(Math.round(k.pojemnosc * p))} miejsc`}</Text>
+            <Text style={{ color: akt ? K.naZlocie : p === 0 ? K.czerwony : K.tekst, fontSize: 12, fontWeight: "700" }}>{p === 0 ? "Zamknięty ⚠" : `${Math.round(p * 100)}% · ${odm(Math.round(k.pojemnosc * p), "miejsce", "miejsca", "miejsc")}`}</Text>
           </Pressable>); })}
       </View>
       {(s.sektorGosciProcent ?? 0.06) === 0 && k.poziom <= 4 && <Text style={[st.maly, { color: K.czerwony }]}>Zamknięcie sektora gości bez decyzji służb narusza wymogi PZPN — wysoka kara Komisji Licencyjnej po każdym meczu u siebie.</Text>}
