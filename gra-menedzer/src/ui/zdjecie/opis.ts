@@ -12,7 +12,7 @@ import { sponsorzyStroju } from "../sponsorzyStroju";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, SztabNaZdjeciu3D, WejscieZdjecia3D } from "./typy";
 import { imieINazwisko } from "../../engine/odmiana";
 
-export const WERSJA_ZDJECIA_3D = 7;
+export const WERSJA_ZDJECIA_3D = 8; // 8: tło — trybuna główna stadionu klubu, cienie; wspólny renderer offscreen (obraz3d)
 /** Układ ustawienia (metry): rozstaw w rzędach stojących i na ławce. */
 export const UKLAD = { SP: 0.6, SP_PRZOD: 0.66 } as const;
 /** Połowa szerokości grupy (m) z liczności rzędów (z zapasem na barki skrajnych). */
@@ -64,6 +64,7 @@ export function wejscieZdjecia3D(s: StanGry, z: ZdjecieDruzyny, rzedy: { tyl: Os
   return {
     szer: Math.round(szerPx), wys: Math.round(szerPx * proporcjaZdjecia(tyl.length, srodek.length, przod.length)), klubNazwa: z.klubNazwa, podpisSezonu: sezTxt(z.sezon), podpisLigi: z.liga, herb: uriHerbu(klub), kolory: kol,
     pole: k.pole[0], bramkarz: k.bramkarz[0], sponsorzy, naszywki: sm?.projekt, opaskaKapitana: opaska, poziom: klub.poziom,
+    stadion: { klubNazwa: klub.nazwa, nazwa: klub.stadion ?? "", pojemnosc: klub.pojemnosc ?? 500, zadaszenie: klub.obiekty?.zadaszenie ?? 0, poziom: klub.poziom ?? 9 },
     tyl, srodek, przod,
   };
 }
@@ -73,7 +74,7 @@ export function kluczZdjecia3D(we: WejscieZdjecia3D): string {
   const os = (m: MiejsceNaZdjeciu) => m.typ === "zawodnik"
     ? [m.o.id, m.o.numer, m.o.poz, m.o.kapitan ? 1 : 0, m.z?.dna, m.z?.wiek, m.z?.wzrost, m.z?.waga, m.z?.kraj, JSON.stringify(m.o.twarz ?? m.z?.twarz ?? ""), wizerunekPoDna(m.z?.dna)?.klucz ?? ""].join(",")
     : [m.p.klucz, m.p.funkcja, m.p.dna, m.p.budowa?.wzrost, m.p.budowa?.waga, m.p.wiek, wizerunekPoDna(m.p.dna)?.klucz ?? ""].join(",");
-  const tekst = JSON.stringify([WERSJA_ZDJECIA_3D, we.szer, we.wys, we.klubNazwa, we.podpisSezonu, we.podpisLigi, we.kolory, we.pole, we.bramkarz, we.sponsorzy ?? null, we.naszywki ?? null, we.opaskaKapitana ?? null, we.herb ?? "",
+  const tekst = JSON.stringify([WERSJA_ZDJECIA_3D, we.szer, we.wys, we.klubNazwa, we.podpisSezonu, we.podpisLigi, we.kolory, we.pole, we.bramkarz, we.sponsorzy ?? null, we.naszywki ?? null, we.opaskaKapitana ?? null, we.herb ?? "", we.stadion ?? null,
     we.tyl.map(os), we.srodek.map(os), we.przod.map(os)]);
   let h1 = 2166136261, h2 = 5381;
   for (let i = 0; i < tekst.length; i++) { const c = tekst.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = (Math.imul(h2, 33) + c) | 0; }

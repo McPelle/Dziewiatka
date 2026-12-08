@@ -98,9 +98,9 @@ function odmien(nazwa: string, i: 0 | 1): string {
 export const dopKlubu = (nazwa: string) => odmien(nazwa, 0);
 /** Narzędnik nazwy klubu: „mecz z Olimpią Godzięcin”, „przewaga nad Koroną Kielce”. */
 export const narzKlubu = (nazwa: string) => odmien(nazwa, 1);
-/** Przyimek „z/ze” przed narzędnikiem: „ze Stalą”, „ze Szczecinem”, „ze Zniczem”, ale „z Wisłą”, „z Legią” (PWN: „ze” przed s-, z-, ś-, ź-, ż- + spółgłoska i przed mn-). */
+/** Przyimek „z/ze” przed narzędnikiem: „ze Stalą”, „ze Szczecinem”, „ze Zniczem”, ale „z Wisłą”, „z Szerszeniem” (sz + samogłoska), „z Legią” (PWN: „ze” przed s-, z-, ś-, ź-, ż- + spółgłoska i przed mn-). */
 export const zZe = (wyraz: string, duza = false) => {
-  const ze = /^(s|z|ś|ż|ź)[^aeiouyąęó\s.-]/i.test(wyraz) || /^(mn|lw)/i.test(wyraz); // „ze Lwem”, „ze mną”
+  const ze = (/^sz/i.test(wyraz) ? /^sz[^aeiouyąęó\s.-]/i.test(wyraz) : /^(s|z|ś|ż|ź)[^aeiouyąęó\s.-]/i.test(wyraz)) || /^(mn|lw)/i.test(wyraz); // „ze Lwem”, „ze mną”
   return `${duza ? (ze ? "Ze" : "Z") : ze ? "ze" : "z"} ${wyraz}`;
 };
 /** „z Legią Warszawa” / „ze Stalą Mielec” — narzędnik nazwy klubu z właściwym przyimkiem. */
