@@ -13,11 +13,11 @@
 <link rel="apple-touch-icon" href="./ikona-180.png?v=794b60db" />
 <link rel="icon" type="image/png" sizes="512x512" href="./ikona-512.png?v=794b60db" />
 <link rel="preload" as="script" href="./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js" />
-<link rel="preload" as="script" href="./_expo/static/js/web/index-de0a5a9018c95d5e.js" />
+<link rel="preload" as="script" href="./_expo/static/js/web/index-090f1529b2969788.js" />
 <style id="expo-reset">
   html, body { height: 100%; background: #06130d; }
   body { overflow: hidden; margin: 0; }
-  #root { display: flex; height: calc(100% - env(safe-area-inset-bottom, 0px)); flex: 1; } /* pasek „home" iPhone'a nie zasłania menu */
+  #root { display: flex; height: 100%; flex: 1; } /* pasek „home” iPhone’a: odstęp daje SafeAreaView gry (env(safe-area-inset-bottom)) — tu bez drugiego odjęcia, inaczej 34 px pustego pasa */
   #nowa-wersja { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 99999; display: none;
     background: #ffce47; color: #15300c; border-radius: 14px; padding: 12px 14px; font: 700 14px -apple-system, system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
   #nowa-wersja button { float: right; margin-left: 10px; background: #15300c; color: #ffce47; border: 0; border-radius: 10px; padding: 8px 12px; font: 800 13px -apple-system, system-ui, sans-serif; }
@@ -102,8 +102,8 @@
     });
   })();
 </script>
-<script>window.__WERSJA = "a2e43c";</script>
+<script>window.__WERSJA = "0f9212";</script>
 <script src="./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js" defer></script>
-<script src="./_expo/static/js/web/index-de0a5a9018c95d5e.js" defer></script>
+<script src="./_expo/static/js/web/index-090f1529b2969788.js" defer></script>
 </body>
 </html>
