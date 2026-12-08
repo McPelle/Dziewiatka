@@ -471,7 +471,7 @@ const pam9 = (s: StanGry): Pamiec9 => ((s as unknown as { _lista2i?: Pamiec9 }).
 const SASIAD: Partial<Record<string, [string, string]>> = {
   ...Object.fromEntries(WOJ_GEN.filter((w) => w.sasiadNazwa).map((w) => [w.kod, w.sasiadNazwa as [string, string]])), // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
   DOL: ["Czech", "czeskim"], OPO: ["Czech", "czeskim"], SLA: ["Czech", "czeskim"], MZPN: ["Słowacji", "słowackim"],
-  LUB: ["Niemiec", "niemieckim"], ZZPN: ["Niemiec", "niemieckim"], POD: ["Litwy", "litewskim"], WM: ["Litwy", "litewskim"],
+  LUB: ["Niemiec", "niemieckim"], ZZPN: ["Niemiec", "niemieckim"], POD: ["Litwy", "litewskim"], // WM: granica z obwodem królewieckim — sparingi z klubami rosyjskimi zawieszone (UEFA/FIFA od 2022)
 };
 
 /** Przed kolejką: #13 wypożyczony nie gra przeciw klubowi macierzystemu (standardowa klauzula umowy wypożyczenia). */
@@ -526,7 +526,7 @@ export function tydzienListy2i(s: StanGry, r: number, n: number): string[] {
   if (uSiebie && wynik) { const ryw = s.kluby[wynik.gosc]; if (ryw && RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === k.nazwa && x.b === ryw.nazwa) || (x.b === k.nazwa && x.a === ryw.nazwa)))) { const kw = k.poziom <= 3 ? 1200 : 450; k.kasa -= kw; out.push(`🧾 Mecz podwyższonego ryzyka: ${k.poziom <= 3 ? "PZPN" : z.skrot} wyznaczył delegata meczowego (koszt delegacji ${zl(kw)} po stronie gospodarza).`); } }
   // #81 Sparing z klubem zza granicy w okresie przygotowawczym (województwa przygraniczne).
   const sas = SASIAD[z.kod];
-  if (sas && r === pol - 1 && p.sparing !== s.sezon && k.poziom >= 3 && k.poziom <= 7 && szansa(0.35)) { p.sparing = s.sezon; out.push(`🌐 W przerwie zimowej zaplanowano sparing z klubem z ${sas[0]} (po ${sas[1]} stronie granicy) — wymiana doświadczeń i inny styl gry.`); }
+  if (sas && r === pol - 1 && p.sparing !== s.sezon && k.poziom >= 3 && k.poziom <= 7 && szansa(0.35)) { p.sparing = s.sezon; out.push(`🌐 W przerwie zimowej zaplanowano sparing z klubem z ${sas[0]} (po ${sas[1].replace(/im$/, "iej")} stronie granicy) — wymiana doświadczeń i inny styl gry.`); }
   return out;
 }
 

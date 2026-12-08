@@ -1,6 +1,7 @@
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { grafika3D } from "./leniwe/grafika";
-import { BazaTreningowa3D, LegendaBazy, Stadion3DWidok } from "./leniwe/trojwymiar"; // 3D ładowane przy pierwszym użyciu
+import { Osrodek3D, Stadion3DWidok } from "./leniwe/trojwymiar";
+import { LegendaOsrodka } from "./osrodek/LegendaOsrodka"; // 3D ładowane przy pierwszym użyciu
 import { Extranet } from "./Extranet";
 import { budowyKlubu, oglosPrzetarg, opisUtrudnien, trwaBudowa } from "../engine/budowy";
 import { PrzetargPanel, TrwajaceBudowy } from "./Budowy";
@@ -226,10 +227,10 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               </View>
 
               <View style={{ marginTop: 18 }}>
-                <Text style={st.naglowek}>🏋 Baza treningowa</Text>
-                <Text style={[st.maly, { marginBottom: 6 }]}>Boiska, szatnie, siłownia i boisko akademii — rosną z poziomem obiektu „Boiska treningowe” i akademii.</Text>
-                {baza3D && Platform.OS === "web" && grafika3D() ? <BazaTreningowa3D s={s} klub={klub} /> : <LegendaBazy klub={klub} />}
-                {Platform.OS === "web" && grafika3D() && <Pressable onPress={() => setBaza3D(!baza3D)} style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>{baza3D ? "✕ Zamknij widok 3D" : "🏋 Baza treningowa 3D"}</Text></Pressable>}
+                <Text style={st.naglowek}>🏋 Ośrodek treningowy</Text>
+                <Text style={[st.maly, { marginBottom: 6 }]}>Boiska, szatnie, sprzęt i boisko akademii — rosną ze szczeblem, z poziomem obiektu „Boiska treningowe” i akademii.</Text>
+                {baza3D && Platform.OS === "web" && grafika3D() ? <Osrodek3D s={moj ? s : null} klub={klub} /> : <LegendaOsrodka s={moj ? s : null} klub={klub} />}
+                {Platform.OS === "web" && grafika3D() && <Pressable onPress={() => setBaza3D(!baza3D)} style={[st.przyciskMaly, { marginTop: 6, alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>{baza3D ? "✕ Zamknij widok 3D" : "🏋 Ośrodek treningowy 3D"}</Text></Pressable>}
               </View>
 
               {moj && (

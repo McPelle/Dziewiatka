@@ -17,6 +17,7 @@ import type { DecyzjaZycia, KontekstZycia, OsobaKlubu, RelacjaOsob, SprawaDnia, 
 import { ustrojKlubu, type Ustroj } from "./ustroj";
 import { doKroniki, zdarzeniaDnia } from "./zdarzenia";
 import { imieINazwisko } from "../odmiana";
+import { rodzajNazwyKlubu } from "../audyt2026/rodzaj";
 
 type Z = StanGry & { zycieKlubu?: StanZyciaKlubu };
 /** Najwyżej tyle wiadomości Studia życia klubu na tydzień (decyzje, wydarzenia, podsumowanie tygodnia, wieści z okolicy). */
@@ -258,7 +259,7 @@ function podsumowanieTygodnia(st: StanZyciaKlubu): string | null {
   const los = new Los("zycie-tydz", st.klubId, st.tydzien);
   const od = (st.dziennik[0]?.d ?? 0) - 7;
   const zd = (st.kronika ?? []).filter((w) => w.d > od && !w.decyzja && w.waga <= 2).slice(0, 2).map((w) => ({ d: w.d, t: w.tekst }));
-  const wyb = [...zd, ...los.kilka(dni, 3 - zd.length)].sort((a, b) => a.d - b.d).map((d) => `• ${d.t}`);
+  const wyb = [...zd, ...los.kilka(dni, 3 - zd.length)].sort((a, b) => a.d - b.d).map((d) => `• ${d.t.charAt(0).toUpperCase()}${d.t.slice(1)}`);
   return `🗓 Tydzień w klubie:\n${wyb.join("\n")}`;
 }
 
@@ -269,7 +270,7 @@ function wiesciZOkolicy(s: StanGry, c: KontekstZycia): string | null {
     const k = s.kluby[id]; if (!k) continue;
     const w = kalendarzKlubu(s, id, s.sezon).concat(kalendarzKlubu(s, id, s.sezon - 1)).find((e) => { const n = nrIso(e.data); return n <= c.nr && c.nr - n <= 7 && (e.kod === "jubileusz" || (!k.prawdziwy && (e.kod === "wybory" || e.kod === "remont"))); });
     if (!w) continue;
-    if (w.kod === "jubileusz") return `🎉 W lidze: ${k.nazwa} świętuje — ${w.tytul.replace(/^Jubileusz /, "").replace(/ klubu/, "")}. ${los.z(["Okolicznościowy mecz i gala.", "Kibice przygotowują oprawę z rokiem założenia.", "Klub zaprasza na wystawę pamiątek."])}`;
+    if (w.kod === "jubileusz") return `🎉 W lidze: ${k.nazwa} ${rodzajNazwyKlubu(k.nazwa) === "mn" ? "świętują" : "świętuje"} — ${w.tytul.replace(/^Jubileusz /, "").replace(/ klubu/, "")}. ${los.z(["Okolicznościowy mecz i gala.", "Kibice przygotowują oprawę z rokiem założenia.", "Klub zaprasza na wystawę pamiątek."])}`;
     const os = osobyKlubu(s, id);
     const p = os.find((o) => o.rola === "prezes");
     if (w.kod === "wybory") return `🗳 W lidze: ${k.nazwa} po walnym sprawozdawczo-wyborczym — ${p ? `${imieINazwisko(p)} nadal prezesem` : "zarząd wybrany ponownie"}, ${los.z(["w zarządzie dwie nowe osoby", "skarbnik zrezygnował po 12 latach", "frekwencja na walnym rekordowa"])}.`;

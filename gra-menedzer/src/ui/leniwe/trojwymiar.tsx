@@ -10,6 +10,7 @@ import type * as Biuro from "../menu/BiuroTrenera3D";
 import type * as MapaM from "../menu/Mapa3D";
 import type * as Widok from "../three/Stadion3DWidok";
 import type * as Baza from "../three/BazaTreningowa3D";
+import type * as Osr from "../three/osrodek/Osrodek3D";
 import type * as Trofea from "../three/Trofea3D";
 import type * as Prez from "../three/Prezentacja3D";
 import type * as Konf from "../Konferencja";
@@ -53,6 +54,7 @@ export const Cwiczenia3D = leniwy<Props<typeof Cwiczenia.Cwiczenia3D>>(() => imp
 export const Stadion3DWidok = leniwy<Props<typeof Widok.Stadion3DWidok>>(() => Promise.all([import("../three/Stadion3DWidok"), zagraniczne()]).then(([m]) => m.Stadion3DWidok), { zastepczy: (p) => <Wczytywanie wysokosc={p.wysokosc} /> });
 export const BazaTreningowa3D = leniwy<Props<typeof Baza.BazaTreningowa3D>>(() => import("../three/BazaTreningowa3D").then((m) => m.BazaTreningowa3D), { zastepczy: (p) => <Wczytywanie wysokosc={p.wysokosc} /> });
 export const LegendaBazy = leniwy<Props<typeof Baza.LegendaBazy>>(() => import("../three/BazaTreningowa3D").then((m) => m.LegendaBazy));
+export const Osrodek3D = leniwy<Props<typeof Osr.Osrodek3D>>(() => import("../three/osrodek/Osrodek3D").then((m) => m.Osrodek3D), { zastepczy: (p) => <Wczytywanie wysokosc={p.wysokosc} /> });
 
 // ——— trofea, prezentacja nowego zawodnika ———
 export const Feta3D = leniwy<Props<typeof Trofea.Feta3D>>(() => import("../three/Trofea3D").then((m) => m.Feta3D), { zastepczy: () => <Wczytywanie /> });

@@ -858,8 +858,15 @@ async function przygotujStroj(o: OsobaTwarzy): Promise<void> {
   // tylko górny wiersz (koszulka) — portret nie pokazuje spodenek
   const c2 = document.createElement("canvas"); c2.width = plotno.width; c2.height = plotno.height / 2; c2.getContext("2d")!.drawImage(plotno, 0, 0);
   projekty.set(k, { klucz: k, plotno: c2, rekawy, dodatek: p.dodatek, kolnierz: kolnierzStroju(p.baza, p.dodatek, false) });
-  if (projekty.size > 64) projekty.delete(projekty.keys().next().value as string);
+  // pamięć: każdy projekt to ~1 MB płócien — na iOS (limit pamięci karty PWA) trzymamy mniej i od razu zwalniamy bufory
+  while (projekty.size > LIMIT_PROJEKTOW) {
+    const stary = projekty.keys().next().value as string;
+    const pr = projekty.get(stary); projekty.delete(stary);
+    if (pr) { pr.plotno.width = pr.plotno.height = 0; if (pr.rekawy) pr.rekawy.width = pr.rekawy.height = 0; }
+  }
+  plotno.width = plotno.height = 0; // pełny projekt już skopiowany do c2
 }
+const LIMIT_PROJEKTOW = typeof navigator !== "undefined" && /iPhone|iPad|iPod/.test(navigator.userAgent ?? "") ? 16 : 64;
 
 // ————————————————————————————— kolejka i pamięć —————————————————————————————
 const PAMIEC_MAX = 500, IDB_MAX = 4000;

@@ -86,7 +86,7 @@ function sprawaSkandalSponsora(s: StanGry): boolean {
   const kand = aktywniS(s).filter((x) => x.umowa && x.umowa.branza !== "samorzad"); if (!kand.length) return false;
   const sp = los.z(kand); const u = umowaS(s, sp);
   const co = los.z(["prokuratura bada zamówienia publiczne firmy", "pracownicy skarżą się na niewypłacone pensje", "firma zatruła rzekę — kontrola inspekcji środowiska", "zarzuty wyłudzenia VAT wobec zarządu", "afera z oszukanymi klientami na pierwszych stronach gazet"]);
-  nowa(s, { kod: "skandalSponsora", sponsor: sp.nazwa, typ: sp.typ, tytul: `Afera w firmie ${sp.nazwa}`,
+  nowa(s, { kod: "skandalSponsora", sponsor: sp.nazwa, typ: sp.typ, tytul: /^Firma\b/.test(sp.nazwa) ? `Afera: ${sp.nazwa}` : `Afera w firmie ${sp.nazwa}`,
     tekst: `Głośno o ${sp.nazwa}: ${co}. Kibice pytają, czy klub dalej będzie nosił to logo.${u.klauzule.skandal ? " Umowa ma klauzulę etyczną — rozwiązanie bez kary jest możliwe." : " Umowa nie ma klauzuli etycznej — zerwanie oznacza karę."}`,
     opcje: [{ id: "rozwiaz", etykieta: u.klauzule.skandal ? "Rozwiązać umowę z klauzuli etycznej" : "Zerwać mimo kary" }, { id: "czekaj", etykieta: "Poczekać na wyjaśnienia" }],
     domyslna: "czekaj", terminDni: 7 });

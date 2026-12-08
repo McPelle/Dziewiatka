@@ -35,6 +35,7 @@ const SLOWNIK: Record<string, [string, string]> = {
   Noteć: ["Noteci", "Notecią"], Drwęca: ["Drwęcy", "Drwęcą"], Gwda: ["Gwdy", "Gwdą"], Rega: ["Regi", "Regą"], Wel: ["Welu", "Welem"],
   Ekolog: ["Ekologa", "Ekologiem"], Zamek: ["Zamku", "Zamkiem"], Błysk: ["Błysku", "Błyskiem"], Barycz: ["Baryczy", "Baryczą"], Igloopol: ["Igloopolu", "Igloopolem"], Wikęd: ["Wikędu", "Wikędem"],
   Stomil: ["Stomilu", "Stomilem"], Wilczek: ["Wilczka", "Wilczkiem"], Lewart: ["Lewartu", "Lewartem"],
+  Szerszeń: ["Szerszenia", "Szerszeniem"], // Audyt 2026 r5
   Leśnik: ["Leśnika", "Leśnikiem"], Energetyk: ["Energetyka", "Energetykiem"], Stilon: ["Stilonu", "Stilonem"], Lider: ["Lidera", "Liderem"],
   Polonez: ["Poloneza", "Polonezem"], Ogniwo: ["Ogniwa", "Ogniwem"], Kłos: ["Kłosa", "Kłosem"], Jedność: ["Jedności", "Jednością"], Pionier: ["Pioniera", "Pionierem"],
   Zjednoczeni: ["Zjednoczonych", "Zjednoczonymi"], Budowlani: ["Budowlanych", "Budowlanymi"], Kryształ: ["Kryształu", "Kryształem"], Wiking: ["Wikinga", "Wikingiem"], Grunwald: ["Grunwaldu", "Grunwaldem"],
