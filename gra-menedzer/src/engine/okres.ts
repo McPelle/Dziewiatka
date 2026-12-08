@@ -22,7 +22,7 @@ import { dataDniaOkresu, dzienPrzygotowanGen, dzienUrlopuGen, genOkresu, odwolan
 import { opisZmian, widowniaSparingu } from "./generatorOkresuPrzygotowawczego/sparingi";
 import { rng as rngOkresu, ziarnoKariery } from "./generatorOkresuPrzygotowawczego/los";
 import type { StanOkresuGen, TypSparingu } from "./generatorOkresuPrzygotowawczego/typy";
-import { imieINazwisko } from "./odmiana";
+import { imieINazwisko, zKlubem } from "./odmiana";
 
 export type FazaOkresu = "urlop" | "przygotowania";
 export interface Sparing {
@@ -149,7 +149,7 @@ export function akceptujPropozycjeSparingu(s: StanGry, id: string): string | nul
 export function odwolajSparing(s: StanGry, dzien: number): string | null {
   const o = s.okres; const sp = o?.sparingi.find((x) => x.dzien === dzien && !x.wynik && !x.odwolany); if (!o || !sp) return "Brak takiego sparingu.";
   if (dzien <= o.dzien) return "Za późno — rywal już przyjechał.";
-  sp.odwolany = "odwołany przez nas"; if (genOkresu(s)) wpisDziennika(s, "❌", `Odwołany sparing z ${sp.rywal}.`, "sparing");
+  sp.odwolany = "odwołany przez nas"; if (genOkresu(s)) wpisDziennika(s, "❌", `Odwołany sparing ${zKlubem(sp.rywal)}.`, "sparing");
   return null;
 }
 
@@ -252,7 +252,7 @@ export function dzienOkresu(s: StanGry): { tytul: string; ikona: string; wpisy: 
     try { gen = dzienPrzygotowanGen(s, kadra); wpisy.push(...gen.wpisy); } catch { gen = null; }
     const kadraPelna = kadra; const kadraTren = gen ? kadra.filter((z) => !gen!.nieobecni.has(z.id)) : kadra;
     if (sp && !sp.naObozie) { const pw = odwolanieSparingu(s, o.dzien, sp.uSiebie ?? true, sp.rywalId ? s.kluby[sp.rywalId]?.miasto : undefined);
-      if (pw) { sp.odwolany = pw; wpisy.push(`❄️ Sparing z ${sp.rywal} odwołany: ${pw}.${o.rodzaj === "zima" ? " Zamiast meczu — gierka wewnętrzna w hali." : ""}`); if (genOkresu(s)) wpisDziennika(s, "🚫", `Sparing z ${sp.rywal} odwołany: ${pw}.`, "pogoda"); } }
+      if (pw) { sp.odwolany = pw; wpisy.push(`❄️ Sparing ${zKlubem(sp.rywal)} odwołany: ${pw}.${o.rodzaj === "zima" ? " Zamiast meczu — gierka wewnętrzna w hali." : ""}`); if (genOkresu(s)) wpisDziennika(s, "🚫", `Sparing ${zKlubem(sp.rywal)} odwołany: ${pw}.`, "pogoda"); } }
     const spGrany = sp && !sp.odwolany ? sp : undefined;
     if (o.dzien === o.dniUrlopu) { wpisy.push("Powrót z urlopu — testy wydolnościowe, pierwsze zajęcia."); for (const z of kadra) z.kondycja = Math.min(z.kondycja, 72); wpisy.push(...wazeniePoUrlopie(s, (z) => um(z, "wytrz"))); } // ważenie, VO₂max, regulamin wewnętrzny (engine/budowaGra.ts)
     if (testySzczebel(s) && o.dzien === o.dniUrlopu) {

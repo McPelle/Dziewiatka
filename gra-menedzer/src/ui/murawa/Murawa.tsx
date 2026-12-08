@@ -210,7 +210,7 @@ function Stan({ s, szer }: { s: StanGry; szer: number }) {
             <Text style={{ color: K.szary, fontSize: 12, width: 82 }}>{fmtNrMurawy(p.nr)}</Text>
             <Text style={{ color: K.tekst, fontSize: 12, width: 54 }}>{p.tGleby.toFixed(0)}°C gl.</Text>
             {!szt ? <Pasek wart={p.wzrost} max={4} kolor="#7fbf5a" /> : <View style={{ flex: 1 }} />}
-            <Text style={{ color: K.szary, fontSize: 11.5, width: 50, textAlign: "right" }}>{!szt ? `+${p.wzrost.toFixed(1)}` : ""}</Text>
+            <Text style={{ color: K.szary, fontSize: 11.5, width: 50, textAlign: "right" }}>{!szt ? `+${p.wzrost.toFixed(1).replace(".", ",")}` : ""}</Text>
             <Text style={{ color: p.ryzyko ? K.czerwony : K.szary, fontSize: 11.5, width: 92, textAlign: "right" }} numberOfLines={1}>{p.ryzyko ?? (p.podgrzewanie > 0 ? zl(p.podgrzewanie) : "")}</Text>
           </View>
         )) : <Text style={st.maly}>Brak prognozy.</Text>}

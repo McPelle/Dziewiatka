@@ -24,6 +24,7 @@ import { efektPrzygotowanAI, planyAI, zajetyAI } from "./ai";
 import type { ArchiwumOkresu, OfertaObozu, PropozycjaSparingu, StanOkresuGen, WpisDziennika, WynikTestow } from "./typy";
 import { dataKrotko, dataSlownie, iso, nrDnia, plusDni, rng, tasuj, ziarnoKariery, zIso } from "./los";
 import { odm } from "../losuj";
+import { zKlubem } from "../odmiana";
 
 type StanZArchiwum = StanGry & { okresyArchiwum?: ArchiwumOkresu[] };
 const okresGry = (s: StanGry): (Okres & { gen?: StanOkresuGen }) | undefined => s.okres as (Okres & { gen?: StanOkresuGen }) | undefined;
@@ -189,7 +190,7 @@ export function odswiezPropozycje(s: StanGry): void {
 export function odrzucPropozycje(s: StanGry, id: string): void {
   const g = genOkresu(s); if (!g) return; const p = g.propozycje.find((x) => x.id === id);
   g.propozycje = g.propozycje.filter((x) => x.id !== id);
-  if (p) wpis(s, g, "✋", `Odmowa sparingu z ${p.rywal}.`, "decyzja");
+  if (p) wpis(s, g, "✋", `Odmowa sparingu ${zKlubem(p.rywal)}.`, "decyzja");
 }
 export function propozycja(s: StanGry, id: string): PropozycjaSparingu | undefined { return genOkresu(s)?.propozycje.find((x) => x.id === id); }
 

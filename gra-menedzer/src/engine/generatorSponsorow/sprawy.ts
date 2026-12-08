@@ -62,7 +62,7 @@ function sprawaKonkurencja(s: StanGry): boolean {
   of.sponsor.wartosc = Math.max(of.sponsor.wartosc, zaokr(sp.wartosc * (1.15 + los.f() * 0.3))); of.sponsor.umowa.kwotaStala = of.sponsor.wartosc; of.kwotaWyjsciowa = of.sponsor.wartosc;
   stanSponsoringu(s).oferty.unshift(of);
   nowa(s, { kod: "konkurencja", sponsor: sp.nazwa, typ: sp.typ, tytul: `Konkurencja ${sp.nazwa} chce przejąć miejsce`,
-    tekst: `${of.sponsor.nazwa} (${u.branza === of.sponsor.umowa.branza ? "ta sama branża co obecny partner" : "inna branża"}) oferuje ${zlS(of.sponsor.wartosc)} za sezon zamiast obecnych ${zlS(sp.wartosc)} od ${sp.nazwa}. Zmiana oznacza karę za zerwanie umowy; oferta czeka w zakładce Oferty.`,
+    tekst: `${of.sponsor.nazwa} (${u.branza === of.sponsor.umowa.branza ? "ta sama branża co obecny partner" : "inna branża"}) oferuje ${zlS(of.sponsor.wartosc)} za sezon zamiast obecnych ${zlS(sp.wartosc)} od firmy ${sp.nazwa}. Zmiana oznacza karę za zerwanie umowy; oferta czeka w zakładce Oferty.`,
     opcje: [{ id: "lojalnosc", etykieta: "Zostać przy obecnym partnerze", opis: "lojalność się opłaca" }, { id: "renegocjacja", etykieta: "Pokazać ofertę obecnemu sponsorowi", opis: "może dołoży, może się obrazi" }, { id: "rozwaz", etykieta: "Rozważyć zmianę (oferta w zakładce Oferty)" }],
     domyslna: "rozwaz", terminDni: 8, dane: { oferta: of.id } });
   return true;

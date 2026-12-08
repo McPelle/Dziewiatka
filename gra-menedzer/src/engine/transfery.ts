@@ -278,7 +278,7 @@ export function przetworzNegocjacje(s: StanGry) {
       if (ekw.kwota > 0 && n.oferta.kwota === 0) {
         s.kluby[s.mojKlub].kasa -= ekw.kwota;
         const k = Object.values(s.kluby).find((x) => x.nazwa === ekw.klub); if (k) k.kasa += ekw.kwota;
-        wiad(s, `🎓 Ekwiwalent za wyszkolenie (PZPN): ${zl(ekw.kwota)} dla ${ekw.klub}.`);
+        wiad(s, `🎓 Ekwiwalent za wyszkolenie (PZPN): ${zl(ekw.kwota)} dla ${dopKlubu(ekw.klub)}.`);
       }
       {
         const moj = s.kluby[s.mojKlub];

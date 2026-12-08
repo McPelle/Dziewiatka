@@ -53,7 +53,7 @@ export const WYZWANIA: DefWyzwania[] = [
   { id: "derby", nazwa: "Pan miasta", ikona: "⚔️", trudnosc: 2, sezony: 1,
     opis: "Klub, który ma rywala derbowego we własnej lidze. Nie przegraj żadnych derbów w sezonie i wygraj co najmniej jedne.",
     wybierzKlub: (s) => { const poz = [...Array.from({ length: Math.max(0, s.ligi.length - 3) }, (_, i) => i + 4), 3, 2, 1]; for (const p of poz) for (const k of kluby(s, p)) if (kluby(s, p).some((r) => r.id !== k.id && jestDerby(s, k.id, r.id))) return k.id; return undefined; },
-    wTrakcie: (s, w) => { const nazwy = new Map(Object.values(s.kluby).map((x) => [x.nazwa, x.id])); const p = archSezonu(s, w).find((m) => { const id = nazwy.get(m.rywal); return id && jestDerby(s, s.mojKlub, id) && m.my < m.oni; }); return p ? `Przegrane derby z ${p.rywal} ${p.my}:${p.oni}.` : null; },
+    wTrakcie: (s, w) => { const nazwy = new Map(Object.values(s.kluby).map((x) => [x.nazwa, x.id])); const p = archSezonu(s, w).find((m) => { const id = nazwy.get(m.rywal); return id && jestDerby(s, s.mojKlub, id) && m.my < m.oni; }); return p ? `Przegrane derby ${zKlubem(p.rywal)} ${p.my}:${p.oni}.` : null; },
     koniecSezonu: (s, w) => { const nazwy = new Map(Object.values(s.kluby).map((x) => [x.nazwa, x.id])); return (s.archiwumMeczow ?? []).some((m) => m.sezon >= w.odSezonu && m.my > m.oni && jestDerby(s, s.mojKlub, nazwy.get(m.rywal) ?? "")) ? "sukces" : "porazka"; } },
   { id: "esa", nazwa: "Cud w Ekstraklasie", ikona: "⭐", trudnosc: 3, sezony: 1,
     opis: "Najsłabsza kadra Ekstraklasy. Utrzymaj klub w elicie.",

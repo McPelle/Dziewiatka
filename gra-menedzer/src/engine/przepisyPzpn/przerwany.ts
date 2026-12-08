@@ -13,6 +13,7 @@ import { obsadaCentralna, szczebelPoziomu } from "../obsadaSedziowska";
 import { zwiazekGracza } from "../generatorDyscypliny/organy";
 import type { StanGry, Wynik } from "../types";
 import { hasz, przepisyStan, type MeczPrzerwany } from "./typy";
+import { zKlubem } from "../odmiana";
 
 const KOSZT_DOKONCZENIA = [60000, 30000, 15000, 8000, 3000, 1500, 900, 600, 400, 300];
 
@@ -56,5 +57,5 @@ export function meczPrzerwanyPoKolejce(s: StanGry, w: Wynik | undefined, r: numb
   const rywal = s.kluby[dom ? w.gosc : w.dom]?.nazwa ?? "rywal";
   const p: MeczPrzerwany = { sezon: s.sezon, kolejka: r, rywal, dom, minuta, powod, wynikPrzerwania: `${pd}:${pg}`, wynikKoncowy: `${w.gd}:${w.gg}`, dokonczenie, koszt, organ };
   (st.przerwane ??= []).unshift(p); st.przerwane = st.przerwane.slice(0, 20);
-  return [`⛈ Mecz z ${rywal} przerwany w ${minuta}. minucie (${powod}) przy wyniku ${pd}:${pg}. ${organ} zarządził dokończenie ${dokonczenie} — od minuty przerwania, z zachowaniem wyniku. Po dokończeniu: ${w.gd}:${w.gg}.${koszt ? ` Jako gospodarz pokrywacie koszty dokończenia (noclegi sędziów, delegata i gości): ${koszt.toLocaleString("pl-PL")} zł.` : ""}`];
+  return [`⛈ Mecz ${zKlubem(rywal)} przerwany w ${minuta}. minucie (${powod}) przy wyniku ${pd}:${pg}. ${organ} zarządził dokończenie ${dokonczenie} — od minuty przerwania, z zachowaniem wyniku. Po dokończeniu: ${w.gd}:${w.gg}.${koszt ? ` Jako gospodarz pokrywacie koszty dokończenia (noclegi sędziów, delegata i gości): ${koszt.toLocaleString("pl-PL")} zł.` : ""}`];
 }

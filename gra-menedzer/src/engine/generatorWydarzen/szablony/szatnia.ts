@@ -6,6 +6,7 @@ import { nazwa, wagaLidera } from "../kontekst";
 import { dop, narz, ostatniMecz, pelne, zaw } from "../pomoc";
 import { kwota, media, zl } from "../teksty";
 import type { Kontekst, Szablon } from "../typy";
+import { zKlubem } from "../../odmiana";
 
 const POWODY_KLOTNI = [
   "to, kto zawalił przy straconej bramce", "podział premii meczowej", "to, kto ma wykonywać rzuty karne",
@@ -27,7 +28,7 @@ export const konfliktLiderow: Szablon = {
     start: (c, l, r) => {
       const a = zaw(c, l, "z1"), b = zaw(c, l, "z2"); if (!a || !b) return { koniec: true };
       const m = ostatniMecz(c);
-      const kiedy = m && m.my < m.oni ? `po porażce ${m.my}:${m.oni} z ${m.rywal}` : m ? `po meczu z ${m.rywal}` : "po treningu";
+      const kiedy = m && m.my < m.oni ? `po porażce ${m.my}:${m.oni} ${zKlubem(m.rywal)}` : m ? `po meczu ${zKlubem(m.rywal)}` : "po treningu";
       return {
         decyzja: {
           tytul: `Kłótnia w szatni: ${a.nazwisko} kontra ${b.nazwisko}`, etap: "reakcja",

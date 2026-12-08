@@ -52,6 +52,7 @@ for (const k of kluby) {
   for (const u of UJ) {
     await p.evaluate((u) => (window.__dzKameraMeczu ? window.__dzKameraMeczu(u) : u === "ptak" ? window.__dzZwiedzanie.reset() : window.__dzZwiedzanie.przelec(u)), u);
     await p.waitForTimeout(3500);
+    { const el = await p.$("canvas"); if (el) await el.screenshot({ path: path.join(WY, `${k.klub.replace(/[^\p{L}\p{N}]+/gu, "_")}__${u}.png`), timeout: 120000 }).catch(() => {}); }
     wiersz.ujecia[u] = await p.evaluate(() => { const { scena, cam, renderer } = window.__dzScena3D; const inf = renderer.info; const a = inf.autoReset; inf.autoReset = false; inf.reset(); renderer.render(scena, cam); const r = { trojkaty: inf.render.triangles, wywolania: inf.render.calls }; inf.autoReset = a; return r; });
   }
   const suma = Object.values(statyczne).reduce((a, b) => a + b, 0), tryb = Object.entries(statyczne).filter(([n]) => n.startsWith("trybuna")).reduce((a, [, v]) => a + v, 0);

@@ -270,13 +270,13 @@ function protesty(c: Ctx): string[] {
       dodaj(c, { organ, podmiot: "klub", klubId: ob.id, osobaId: `wo:${s.sezon}:${p.kolejka}:${w.dom}:${w.gosc}`, osoba: ob.nazwa, moje: false, pewne: NIEUPRAWNIONY.pewne, kwota,
         tresc: `${organ === "KO" ? "uchylić uchwałę Wydziału Gier i " : ""}uwzględnić protest ${sk.nazwa}: ${p.powod} — zawody ${s.kluby[w.dom]?.nazwa} – ${s.kluby[w.gosc]?.nazwa} (${przed}) zweryfikować jako walkower ${w.gd}:${w.gg}; kara pieniężna ${zl(kwota)} dla ${dopKlubu(ob.nazwa)}; opłata protestowa zwrócona`,
         podstawa: "Regulamin Dyscyplinarny PZPN — wystawienie zawodnika nieuprawnionego; regulamin rozgrywek" }); // NIEUPRAWNIONY.zrodlo
-      out.push(`📋 ${organ === "KO" ? c.org.odwolawczy : c.org.wydzialGier}: protest ${sk.nazwa} UWZGLĘDNIONY — mecz z ${ob.nazwa} (${przed}) zweryfikowany jako walkower ${w.dom === p.skarzacy ? "3:0" : "0:3"}. Tabela się zmienia.`);
+      out.push(`📋 ${organ === "KO" ? c.org.odwolawczy : c.org.wydzialGier}: protest ${sk.nazwa} UWZGLĘDNIONY — mecz ${zKlubem(ob.nazwa)} (${przed}) zweryfikowany jako walkower ${w.dom === p.skarzacy ? "3:0" : "0:3"}. Tabela się zmienia.`);
     } else {
       const odwola = p.etap === "WG" && p.zasadny && los.szansa(0.55);
       dodaj(c, { organ, podmiot: "klub", klubId: sk.id, osoba: sk.nazwa, moje: false, pewne: true,
-        tresc: `${organ === "KO" ? "utrzymać w mocy uchwałę Wydziału Gier — odwołanie" : "oddalić protest"} ${sk.nazwa} dotyczący zawodów z ${ob.nazwa} (${przed}): ${los.z(["zawodnik był uprawniony do gry", "brak wystarczających dowodów", "protest wniesiony z uchybieniem terminu", "zarzut nie potwierdził się w Extranecie"])}; opłata ${organ === "KO" ? "od odwołania" : "protestowa"} przepada`,
+        tresc: `${organ === "KO" ? "utrzymać w mocy uchwałę Wydziału Gier — odwołanie" : "oddalić protest"} ${sk.nazwa} dotyczący zawodów ${zKlubem(ob.nazwa)} (${przed}): ${los.z(["zawodnik był uprawniony do gry", "brak wystarczających dowodów", "protest wniesiony z uchybieniem terminu", "zarzut nie potwierdził się w Extranecie"])}; opłata ${organ === "KO" ? "od odwołania" : "protestowa"} przepada`,
         podstawa: "regulamin rozgrywek — tryb protestów" });
-      if (odwola) { p.etap = "KO"; p.decyzja = r + 1; out.push(`📋 ${c.org.wydzialGier} oddalił protest ${sk.nazwa} w sprawie meczu z ${ob.nazwa} — klub zapowiada odwołanie do ${c.org.odwolawczyDop}.`); continue; }
+      if (odwola) { p.etap = "KO"; p.decyzja = r + 1; out.push(`📋 ${c.org.wydzialGier} oddalił protest ${sk.nazwa} w sprawie meczu ${zKlubem(ob.nazwa)} — klub zapowiada odwołanie do ${c.org.odwolawczyDop}.`); continue; }
       p.status = "oddalony";
     }
   }

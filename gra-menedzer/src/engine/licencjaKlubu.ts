@@ -10,6 +10,7 @@
 // Gra sprawdza kryterium pojemności stadionu (miejsca siedzące) wobec szczebla, o który klub gracza może walczyć.
 import type { Klub, StanGry } from "./types";
 import { odm } from "./losuj";
+import { zKlubem } from "./odmiana";
 import { odlegloscDrogowa } from "../data/miasta";
 import { wojKlubu } from "./regiony";
 
@@ -59,7 +60,7 @@ export function proceduraLicencyjna(s: StanGry, r: number, n: number): string[] 
       const zast = znajdzStadionZastepczy(s, k, min);
       if (zast) {
         s.licencjaAwans = { sezon: s.sezon, przyznana: true, zastepczyId: zast.id };
-        out.push(`🟡 ${komisja}: licencja na ${nazwaCel} przyznana z nadzorem infrastrukturalnym — wasz stadion na ${odm(ma, "miejsce", "miejsca", "miejsc")} nie spełnia wymogu ${min.toLocaleString("pl")} miejsc, więc w razie awansu mecze u siebie rozegracie na obiekcie „${zast.stadion}” (${zast.miasto}, ${(zast.pojemnosc ?? 0).toLocaleString("pl")} miejsc) na podstawie umowy z ${zast.nazwa} — do czasu rozbudowy własnego obiektu.`);
+        out.push(`🟡 ${komisja}: licencja na ${nazwaCel} przyznana z nadzorem infrastrukturalnym — wasz stadion na ${odm(ma, "miejsce", "miejsca", "miejsc")} nie spełnia wymogu ${min.toLocaleString("pl")} miejsc, więc w razie awansu mecze u siebie rozegracie na obiekcie „${zast.stadion}” (${zast.miasto}, ${(zast.pojemnosc ?? 0).toLocaleString("pl")} miejsc) na podstawie umowy ${zKlubem(zast.nazwa)} — do czasu rozbudowy własnego obiektu.`);
       } else {
         s.licencjaAwans = { sezon: s.sezon, przyznana: false };
         out.push(`⛔ ${komisja}: odmowa licencji na ${nazwaCel} — stadion ma ${odm(ma, "miejsce", "miejsca", "miejsc")} (wymóg ${min.toLocaleString("pl")}), a w województwie nie ma obiektu, z którego klub mógłby korzystać. Nawet zajmując miejsce premiowane awansem, nie awansujecie ani nie zagracie w barażach — miejsce przejdzie na kolejną drużynę.`);

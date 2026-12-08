@@ -595,7 +595,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
       let szal: THREE.InstancedMesh | undefined;
       if (ileSz && !o.lekka) {
         // szalik: gruby (17 cm), oświetlony, w pasy barw klubu z frędzlami na końcach
-        const gSz = new THREE.BoxGeometry(1.0, 0.17, 0.04, 8, 1, 1), mSz = new THREE.MeshLambertMaterial({ color: 0xffffff }), kD = new THREE.Color(kol2);
+        const gSz = new THREE.BoxGeometry(1.0, 0.17, 0.04, 4, 1, 1), mSz = new THREE.MeshLambertMaterial({ color: 0xffffff }), kD = new THREE.Color(kol2);
         gSz.setAttribute("aFaza", new THREE.InstancedBufferAttribute(Float32Array.from({ length: ileSz }, (_, j) => j * 0.9), 1));
         mSz.onBeforeCompile = (sh) => { // wymachiwanie szalikiem nad głową — w shaderze (bez przeliczania macierzy na CPU)
           sh.uniforms.uCzas = U_KIB.uCzas;
@@ -614,7 +614,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
         for (let i = 0; i < ileSz; i++) { szal.setColorAt(i, col.set(kol1)); const b = szalIdx[i];
           v.set(baza[b * 3], baza[b * 3 + 1] + 1.05, baza[b * 3 + 2]); q.setFromAxisAngle(OS_Y, Math.atan2(-baza[b * 3], -baza[b * 3 + 2])); sc.set(1, 1, 1); mtx.compose(v, q, sc); szal.setMatrixAt(i, mtx); }
         szal.visible = mlyn;
-        szal.frustumCulled = false; if (ukryj) { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { sz0.count = ukryj(cam) === 0 ? ileSz : 0; }; } // trybuna przy kamerze schowana → bez „latających” szalików
+        szal.frustumCulled = false; { const sz0 = szal; sz0.onBeforeRender = (_r, _s, cam) => { sz0.count = (!ukryj || ukryj(cam) === 0) && obrysK.distanceToPoint(cam.position) < 110 ? ileSz : 0; }; } // trybuna przy kamerze schowana → bez „latających” szalików; LOD: dalej niż 110 m szalik ma < 1 px — nie rysujemy
         grupa.add(szal);
       }
       // młyn: flagi na drzewcach i flagi wywieszone na płocie przed pierwszym rzędem (barwy klubu; tylko pełna grafika)

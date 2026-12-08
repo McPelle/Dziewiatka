@@ -4,7 +4,7 @@
 // wiadomości). Ponieważ archiwum meczów i wiadomości są przycinane, momenty są zapisywane na trwałe
 // w s.dziennik (idempotentnie, po kluczu) — wystarczy wołać aktualizujDziennik(s) po każdej kolejce i po nowym sezonie.
 import { jestDerby } from "./derby";
-import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem, zKlubu } from "./odmiana";
 import { OSIAGNIECIA } from "./osiagniecia";
 import type { StanGry, WpisTrenera } from "./types";
 import { aktualizujMuzeum } from "./muzeum";
@@ -133,7 +133,7 @@ export function aktualizujDziennik(s: StanGry) {
         klucz: `odejscie|${kl}`, sezon: w.do, kolejka: ostatni && s.zwolniony && w.do === s.sezon ? s.kolejka : 99, klub: w.klub,
         typ: powod === "zwolniony" ? "zwolnienie" : "odejscie",
         ikona: powod === "zwolniony" ? "🚪" : powod === "wygasl" ? "📄" : "👋",
-        tytul: powod === "zwolniony" ? `Zwolniony z ${w.klub}` : powod === "wygasl" ? `Koniec kontraktu w ${w.klub}` : `Pożegnanie z ${w.klub}`,
+        tytul: powod === "zwolniony" ? `Zwolniony ${zKlubu(w.klub)}` : powod === "wygasl" ? `Koniec kontraktu w klubie ${w.klub}` : `Pożegnanie ${zKlubem(w.klub)}`,
         opis: `Bilans etapu: ${bilans}.`, waga: 3,
       });
     }

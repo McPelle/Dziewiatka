@@ -38,8 +38,8 @@ export function podsumowanieSezonu(s: StanGry): Plansza[] {
   if (arch.length) {
     const naj = [...arch].sort((a, b) => (b.my - b.oni) - (a.my - a.oni) || b.my - a.my)[0];
     const por = [...arch].filter((m) => m.my < m.oni).sort((a, b) => (a.my - a.oni) - (b.my - b.oni))[0];
-    out.push({ ikona: "🎬", tytul: "Mecz sezonu", herbRywala: naj.rywal, linie: [`${naj.dom ? `${k.nazwa} ${naj.my}:${naj.oni} ${naj.rywal}` : `${naj.rywal} ${naj.oni}:${naj.my} ${k.nazwa}`}`, `kolejka ${naj.kolejka + 1}`, ...(naj.strzelcy.length ? [`Gole: ${naj.strzelcy.slice(0, 6).join(", ")}`] : []), ...(por ? [`😣 Najboleśniej: ${por.dom ? "u siebie" : "na wyjeździe"} z ${por.rywal} ${por.my}:${por.oni}`] : [])],
-      mowa: `Mecz sezonu? Bez wątpienia ${naj.my} do ${naj.oni} ${/^[SsZzWw][^aeiouyąęó]/.test(naj.rywal) ? "ze" : "z"} ${naj.rywal}${naj.dom ? " przed własną publicznością" : " na wyjeździe"}.${por ? ` A najboleśniej zabolała porażka ${por.my} do ${por.oni} z ${por.rywal}.` : ""}` });
+    out.push({ ikona: "🎬", tytul: "Mecz sezonu", herbRywala: naj.rywal, linie: [`${naj.dom ? `${k.nazwa} ${naj.my}:${naj.oni} ${naj.rywal}` : `${naj.rywal} ${naj.oni}:${naj.my} ${k.nazwa}`}`, `kolejka ${naj.kolejka + 1}`, ...(naj.strzelcy.length ? [`Gole: ${naj.strzelcy.slice(0, 6).join(", ")}`] : []), ...(por ? [`😣 Najboleśniej: ${por.dom ? "u siebie" : "na wyjeździe"} ${zKlubem(por.rywal)} ${por.my}:${por.oni}`] : [])],
+      mowa: `Mecz sezonu? Bez wątpienia ${naj.my} do ${naj.oni} ${zKlubem(naj.rywal)}${naj.dom ? " przed własną publicznością" : " na wyjeździe"}.${por ? ` A najboleśniej zabolała porażka ${por.my} do ${por.oni} ${zKlubem(por.rywal)}.` : ""}` });
     // serie i dom/wyjazd
     let n = 0, max = 0, nw = 0, maxW = 0; for (const m of arch) { n = m.my >= m.oni ? n + 1 : 0; max = Math.max(max, n); nw = m.my > m.oni ? nw + 1 : 0; maxW = Math.max(maxW, nw); }
     const pkt = (d: boolean) => arch.filter((m) => m.dom === d).reduce((a, m) => a + (m.my > m.oni ? 3 : m.my === m.oni ? 1 : 0), 0);
@@ -72,7 +72,7 @@ export function podsumowanieSezonu(s: StanGry): Plansza[] {
   // trybuny
   const rf = s.rekordy?.rekordFrekwencji;
   const opr = (s.oprawyUzyte?.[k.nazwa] ?? []).length;
-  if ((rf && rf.sezon === s.sezon) || opr) out.push({ ikona: "🎆", tytul: "Trybuny", linie: [...(rf && rf.sezon === s.sezon ? [`Rekord frekwencji: ${rf.widzowie} widzów (z ${rf.rywal})`] : []), ...(opr ? [`Opraw kibiców w historii klubu: ${opr}`] : []), ...(s.opiniaPolicji != null ? [`Opinia policji: ${Math.round(s.opiniaPolicji)}/100`] : [])],
+  if ((rf && rf.sezon === s.sezon) || opr) out.push({ ikona: "🎆", tytul: "Trybuny", linie: [...(rf && rf.sezon === s.sezon ? [`Rekord frekwencji: ${rf.widzowie} widzów (${zKlubem(rf.rywal)})`] : []), ...(opr ? [`Opraw kibiców w historii klubu: ${opr}`] : []), ...(s.opiniaPolicji != null ? [`Opinia policji: ${Math.round(s.opiniaPolicji)}/100`] : [])],
     mowa: rf && rf.sezon === s.sezon ? `Na trybunach rekord: ${rf.widzowie} widzów na meczu ${zKlubem(rf.rywal)}.` : "Kibice nie zawiedli — młyn dopingował przez cały sezon." });
 
   out.push({ ikona: "👋", tytul: "Do zobaczenia!", linie: ["Za chwilę awanse, spadki i okno transferowe.", "Nowy sezon już niebawem."],

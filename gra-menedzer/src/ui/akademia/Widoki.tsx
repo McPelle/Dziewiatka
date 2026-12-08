@@ -125,7 +125,7 @@ export function PrzegladAkademii({ s, sa, odswiez, otworz }: P) {
           {puchar?.gorski && <WpisKroniki ikona="🏅" tekst={`Puchar im. K. Górskiego (U-13): ${puchar.gorski}`} sezon={puchar.sezon} />}
           {puchar && puchar.powolani.length > 0 && <View style={{ marginTop: 6 }}>
             <Text style={[st.maly, { fontWeight: "800", marginBottom: 2 }]}>Powołani do kadry wojewódzkiej</Text>
-            {puchar.powolani.map((id) => { const z = s.zawodnicy[id]; if (!z) return null; const kl = s.kluby[z.klubId] ?? k; return (
+            {puchar.powolani.map((id) => { const z = s.zawodnicy[id]; if (!z) return null; const kl = (z.klubId ? s.kluby[z.klubId] : undefined) ?? k; return (
               <WierszKadrowicza key={id} s={s} imie={z.imie} nazwisko={z.nazwisko} klub={kl?.nazwa} onPress={() => otworz(id)} />); })}
           </View>}
         </View>

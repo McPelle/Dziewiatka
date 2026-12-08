@@ -44,7 +44,7 @@ export const sponsorSieWycofuje: Szablon = {
         if (r.szansa(0.55 + (c.kibice - 50) / 200)) { const stara = sp.wartosc; sp.wartosc = kwota(sp.wartosc * (0.6 + r.f() * 0.2)); return { tekst: `🤝 Udało się: ${sp.nazwa} zostaje, ale obniża kwotę z ${zl(stara)} do ${zl(sp.wartosc)} za sezon.`, koniec: true }; }
         usun(); return { tekst: `🚪 Rozmowy nic nie dały — ${sp.nazwa} odchodzi.${skutki(zarzad(c.s, -2))}`, koniec: true };
       }
-      if (o === "zgoda") { usun(); return { tekst: `📄 Rozwiązanie umowy z ${sp.nazwa} za porozumieniem stron — odstępne ${zl(kwota(sp.wartosc * 0.1))}.${skutki(kasa(c.s, kwota(sp.wartosc * 0.1)))}`, koniec: true }; }
+      if (o === "zgoda") { usun(); return { tekst: `📄 Rozwiązanie umowy z firmą ${sp.nazwa} za porozumieniem stron — odstępne ${zl(kwota(sp.wartosc * 0.1))}.${skutki(kasa(c.s, kwota(sp.wartosc * 0.1)))}`, koniec: true }; }
       usun();
       if (r.szansa(0.5)) return { tekst: `⚖️ ${sp.nazwa} zapłacił karę umowną (${zl(kwota(sp.wartosc * 0.3))}), żeby nie iść do sądu. Mosty spalone.${skutki(kasa(c.s, kwota(sp.wartosc * 0.3)))}`, koniec: true };
       l.dane.wartosc = sp.wartosc;
@@ -52,7 +52,7 @@ export const sponsorSieWycofuje: Szablon = {
     },
     sad: (c, l, r) => {
       const w = Number(l.dane.wartosc);
-      return r.szansa(0.6) ? { tekst: `⚖️ Sąd przyznał klubowi rację w sporze z ${l.dane.nazwa}: kara umowna i koszty — ${zl(kwota(w * 0.35))}.${skutki(kasa(c.s, kwota(w * 0.35)))}`, koniec: true } : { tekst: `⚖️ Sąd oddalił pozew przeciwko ${l.dane.nazwa} — klub pokrywa koszty procesu.${skutki(kasa(c.s, -kwota(w * 0.05 + 800)), zarzad(c.s, -2))}`, koniec: true };
+      return r.szansa(0.6) ? { tekst: `⚖️ Sąd przyznał klubowi rację w sporze z firmą ${l.dane.nazwa}: kara umowna i koszty — ${zl(kwota(w * 0.35))}.${skutki(kasa(c.s, kwota(w * 0.35)))}`, koniec: true } : { tekst: `⚖️ Sąd oddalił pozew przeciwko firmie ${l.dane.nazwa} — klub pokrywa koszty procesu.${skutki(kasa(c.s, -kwota(w * 0.05 + 800)), zarzad(c.s, -2))}`, koniec: true };
     },
   },
 };

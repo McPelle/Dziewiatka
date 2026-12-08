@@ -101,7 +101,7 @@ function Droga({ s, sz }: { s: StanGry; sz: SezonUefa }) {
       {polskie.map((u) => (
         <View key={u.k} style={{ paddingVertical: 3 }}>
           <Text style={[st.tekst, { fontWeight: u.k === k ? "900" : "700", color: u.k === k ? M.akcent : K.tekst }]}>{u.nazwa} <Text style={st.maly}>· {u.opis} · start: {NAZWA_R[u.start!.r]}, {nazwaEtapu(u.start!.r, u.start!.e)} · wsp. {u.wsp.toFixed(3)}</Text></Text>
-          <Text style={st.maly}>→ {doszedl(sz, u.k).opis}{sz.odpadl[u.k] ? " (koniec)" : ""} · punkty sezonu: {(sz.pktKlub[u.k] ?? 0).toFixed(2)} · premie: {fmtEur((sz.premie[u.k] ?? []).reduce((a, p) => a + p.eur, 0))}</Text>
+          <Text style={st.maly}>→ {doszedl(sz, u.k).opis}{sz.odpadl[u.k] ? " (koniec)" : ""} · punkty sezonu: {(sz.pktKlub[u.k] ?? 0).toFixed(2).replace(".", ",")} · premie: {fmtEur((sz.premie[u.k] ?? []).reduce((a, p) => a + p.eur, 0))}</Text>
         </View>
       ))}
       {k ? (
@@ -300,9 +300,9 @@ function Ranking({ s, sz }: { s: StanGry; sz: SezonUefa }) {
         <View key={kod} style={[st.wiersz, { paddingVertical: 1, backgroundColor: kod === "POL" ? "rgba(255,206,71,0.14)" : undefined }]}>
           <Text style={[st.maly, { width: 24 }]}>{i + 1}.</Text>
           <Text style={[st.maly, { flex: 1, fontWeight: kod === "POL" ? "900" : "400" }]}>{KRAJE[kod]?.nazwa}</Text>
-          {[sz.rok - 4, sz.rok - 3, sz.rok - 2, sz.rok - 1].map((y) => <Text key={y} style={[st.maly, { width: 44, textAlign: "right", color: K.szary }]}>{wspSezonowyKraju(h, kod, y).toFixed(2)}</Text>)}
-          <Text style={[st.maly, { width: 44, textAlign: "right" }]}>{wspSezonuKraju(sz, kod).toFixed(2)}</Text>
-          <Text style={[st.maly, { width: 56, textAlign: "right", fontWeight: "900" }]}>{wspKraju5(tmp, kod, sz.rok).toFixed(2)}</Text>
+          {[sz.rok - 4, sz.rok - 3, sz.rok - 2, sz.rok - 1].map((y) => <Text key={y} style={[st.maly, { width: 44, textAlign: "right", color: K.szary }]}>{wspSezonowyKraju(h, kod, y).toFixed(2).replace(".", ",")}</Text>)}
+          <Text style={[st.maly, { width: 44, textAlign: "right" }]}>{wspSezonuKraju(sz, kod).toFixed(2).replace(".", ",")}</Text>
+          <Text style={[st.maly, { width: 56, textAlign: "right", fontWeight: "900" }]}>{wspKraju5(tmp, kod, sz.rok).toFixed(2).replace(".", ",")}</Text>
         </View>
       ))}
       <Text style={[st.maly, { color: K.szary, marginTop: 4 }]}>Kolumny: sezony {sz.rok - 4}/{String(sz.rok - 3).slice(2)} … {sz.rok}/{String(sz.rok + 1).slice(2)} (bieżący — na żywo), suma 5 lat.</Text>
