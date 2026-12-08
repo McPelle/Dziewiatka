@@ -18,17 +18,18 @@ export interface BarwyBelki { tlo: string; akcent: string; akcent2?: string }
 const GRA: BarwyBelki = { tlo: "#0d1a2b", akcent: "#ffce47", akcent2: "#f4f7fb" };
 
 /** Belka ekranu „pełnej strony” (poza karierą). `znak` domyślnie tarcza gry; `ikona` — emoji z mapy Ikona → ikona wektorowa. */
-export const BelkaEkranu = memo(function BelkaEkranu({ tytul, nadtytul = "Dziewiątka", podtytul, ikona, znak, prawy, onWstecz, barwy = GRA }: {
+export const BelkaEkranu = memo(function BelkaEkranu({ tytul, nadtytul = "Dziewiątka", podtytul, ikona, znak, prawy, onWstecz, barwy = GRA, wewnatrz }: {
   tytul: string; nadtytul?: string; podtytul?: string; ikona?: string; znak?: ReactNode | null; prawy?: ReactNode; onWstecz?: () => void; barwy?: BarwyBelki;
+  /** belka pod paskiem kariery (ekrany „Więcej”) — bez odstępu na wycięcie ekranu */ wewnatrz?: boolean;
 }) {
   const a2 = barwy.akcent2 ?? "#ffffff";
   useWstecz(onWstecz, !!onWstecz); // Esc / „wstecz” systemu = przycisk „‹” belki (ds/wstecz)
   return (
     <View style={{
-      paddingTop: Platform.OS === "android" ? 30 : ODST.s, paddingBottom: ODST.m, paddingHorizontal: ODST.m, backgroundColor: barwy.tlo,
+      paddingTop: wewnatrz ? ODST.s : Platform.OS === "android" ? 30 : ODST.s, paddingBottom: ODST.m, paddingHorizontal: ODST.m, backgroundColor: barwy.tlo,
       borderBottomWidth: 2, borderBottomColor: barwy.akcent, overflow: "hidden",
       ...web({
-        paddingTop: `max(${ODST.s}px, env(safe-area-inset-top))`,
+        paddingTop: wewnatrz ? ODST.s : `max(${ODST.s}px, env(safe-area-inset-top))`,
         backgroundImage: `linear-gradient(112deg, transparent 0 58%, rgba(255,255,255,0.05) 58% 66%, transparent 66% 100%), linear-gradient(100deg, ${barwy.tlo} 0%, ${barwy.tlo}e6 42%, #070c14 100%)`,
         boxShadow: `0 8px 22px rgba(0,0,0,0.5), inset 0 -1px 0 ${barwy.akcent}55`,
       }),

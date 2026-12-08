@@ -1,4 +1,5 @@
 // Dziennik kariery trenera — oś czasu kluczowych momentów (dane: src/engine/dziennik.ts).
+import { NaglowekArkusza } from "./ds/naglowki";
 import { useEffect, useMemo, useState } from "react";
 import { odm } from "../engine/losuj";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
@@ -108,8 +109,7 @@ export function Dziennik({ s, widoczny, onClose }: { s: StanGry; widoczny: boole
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <Text style={st.tytul}>📖 Dziennik kariery</Text>
-            <Text style={[st.maly, { marginBottom: 10 }]}>{s.trener} — najważniejsze chwile na ławce trenerskiej.</Text>
+            <NaglowekArkusza ikona="📖" nadtytul={s.trener} tytul="Dziennik kariery" podtytul="Najważniejsze chwile na ławce trenerskiej." onZamknij={onClose} />
             <View style={[st.wiersz, { justifyContent: "space-between", marginBottom: 12 }]}>
               {([["🏆", ile(["tytul", "puchar"]), "trofea"], ["⬆", ile(["awans"]), "awanse"], ["⚔️", ile(["derby"]), "derby"], ["🤝", ile(["start", "nowyKlub"]), "kluby"], ["🏅", ile(["osiagniecie"]), "osiągn."]] as const).map(([ik, n, et]) => (
                 <View key={et} style={{ alignItems: "center", flex: 1 }}>

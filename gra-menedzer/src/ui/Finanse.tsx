@@ -1,4 +1,5 @@
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { NaglowekArkusza } from "./ds/naglowki";
 import { zl } from "./format";
 import { aktywniSponsorzy, bilansKolejki, ileKolejek, nazwaSponsora } from "../engine/sezon";
 import { wplaconoUmowa, wplywySezonu } from "../engine/poprawkiGracza/sponsorzy";
@@ -27,10 +28,7 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "90%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <View style={[st.wiersz, { justifyContent: "space-between", marginBottom: 6 }]}>
-              <Text style={st.tytul}>💰 Finanse</Text>
-              <Pressable onPress={onClose} hitSlop={6} accessibilityLabel="Zamknij finanse" style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>✕</Text></Pressable>
-            </View>
+            <NaglowekArkusza ikona="💰" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Finanse" onZamknij={onClose} />
 
             <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
               <Text style={[st.maly, { marginBottom: 2 }]}>Stan konta</Text>

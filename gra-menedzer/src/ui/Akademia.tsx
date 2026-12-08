@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NaglowekArkusza } from "./ds/naglowki";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { dec, zl } from "./format";
 import { kosztAkademii, naborAkademii, poziomAkademii, rozbudujAkademie, wychowankowie } from "../engine/sezon";
@@ -40,8 +41,7 @@ export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widocz
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <Text style={st.tytul}>Akademia i juniorzy</Text>
-            <Text style={[st.maly, { marginTop: 2 }]}>{klub.nazwa} · budżet {zl(klub.kasa)}</Text>
+            <NaglowekArkusza ikona="🎓" nadtytul={klub.nazwa} tytul="Akademia i juniorzy" podtytul={`Budżet klubu ${zl(klub.kasa)}`} onZamknij={onClose} />
 
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 10 }]}>
               {WIDOKI.map(([w, etk]) => (

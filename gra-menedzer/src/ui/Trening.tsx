@@ -1,4 +1,5 @@
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { NaglowekArkusza } from "./ds/naglowki";
 import { treningiMoje, treningiWTygodniu, zakresTreningow } from "../engine/sezon";
 import {
   FOKUSY, INTENSYWNOSCI, autoFokus, fokus, ileIndywidualnych, ileNauki, intensywnosc,
@@ -48,8 +49,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <Text style={st.tytul}>🏋 Centrum treningowe</Text>
-            <Text style={[st.maly, { marginTop: 2, marginBottom: 4 }]}>Plan tygodnia, obciążenia, raporty asystenta i praca indywidualna — każda umiejętność ma swoje ćwiczenia.</Text>
+            <NaglowekArkusza ikona="🏋" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Centrum treningowe" onZamknij={onClose} podtytul="Plan tygodnia, obciążenia, raporty asystenta i praca indywidualna — każda umiejętność ma swoje ćwiczenia." />
             <Zakladki styl={{ marginHorizontal: 0, marginBottom: 10 }} opcje={[["plan", "Plan"], ["obc", "Obciąż."], ["rap", "Raporty"], ["kadra", "Kadra"], ["fokus", "Fokus"]]} wartosc={zakl} na={setZakl} />
             {zakl === "plan" && <PanelPlanu s={s} odswiez={odswiez} />}
             {zakl === "obc" && <PanelObciazen s={s} otworz={setPodglad} />}

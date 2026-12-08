@@ -1,4 +1,5 @@
 import { wiekOsoby } from "./wiekOsoby";
+import { NaglowekArkusza } from "./ds/naglowki";
 import { useState } from "react";
 import { charakterOsoby } from "../engine/charakter";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
@@ -45,10 +46,8 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "90%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <Text style={st.tytul}>🧰 Sztab szkoleniowy</Text>
-            <Text style={[st.maly, { marginTop: 2, marginBottom: 10 }]}>
-              Specjaliści realnie wpływają na zespół. Łączny koszt: <Text style={{ color: M.akcent, fontWeight: "700" }}>{zl(koszt)}/kolejkę</Text>.
-            </Text>
+            <NaglowekArkusza ikona="🧰" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Sztab szkoleniowy" onZamknij={onClose}
+              podtytul={<>Specjaliści realnie wpływają na zespół. Łączny koszt: <Text style={{ color: M.akcent, fontWeight: "700" }}>{zl(koszt)}/kolejkę</Text>.</>} />
 
             <SiatkaKafli kolumny={3} styl={{ marginBottom: 6 }} kafle={[
               { etykieta: "Obsadzone", wartosc: `${ROLE_SZTABU.filter((r) => sztab[r.rola]).length}/${ROLE_SZTABU.length}`, kolor: K.zielony },
