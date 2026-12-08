@@ -4,10 +4,16 @@
 import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
+// react-native-svg (StrojSvg przez <LogoEdycji> z ui/reprezentacje) sięga do rejestru zasobów RN i TurboModuleRegistry — zaślepki
+// (react-native = react-native-web + zaślepki ze studia grafiki)
+const stub = { name: "stub", setup(b) {
+  b.onResolve({ filter: /assets-registry\/registry$/ }, () => ({ path: "reg", namespace: "stub" }));
+  b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const getAssetByID = () => null;", loader: "js" }));
+} };
 const WY = path.resolve(process.argv[2] ?? "podglad-oprawy"); fs.mkdirSync(WY, { recursive: true });
 await build({
-  entryPoints: ["scripts/oprawa-rozgrywek/podglad.tsx"], bundle: true, outfile: path.join(WY, "podglad.js"), format: "iife", platform: "browser",
-  jsx: "automatic", alias: { "react-native": "react-native-web" }, resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".jsx", ".json"],
+  entryPoints: ["scripts/oprawa-rozgrywek/podglad.tsx"], bundle: true, plugins: [stub], outfile: path.join(WY, "podglad.js"), format: "iife", platform: "browser",
+  jsx: "automatic", alias: { "react-native": "./scripts/studio-grafiki/podglad/react-native.ts" }, resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".jsx", ".json"],
   loader: { ".png": "file", ".jpg": "file", ".jpeg": "file", ".webp": "file", ".glb": "file", ".ttf": "file", ".mp3": "file", ".wav": "file", ".ogg": "file" },
   assetNames: "a/[name]-[hash]", define: { __DEV__: "false", "process.env.NODE_ENV": '"production"', "process.env.EXPO_OS": '"web"', global: "window" },
   minify: true, logLevel: "warning", mainFields: ["browser", "module", "main"],

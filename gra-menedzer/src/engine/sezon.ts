@@ -3195,7 +3195,7 @@ function rekrutAI(s: StanGry, k: Klub, poz: import("./types").Pozycja): Zawodnik
   return z;
 }
 
-/** AI: wymienia najsłabszych na zawodników z poziomu ligi, trzyma kadrę wg szczebla (KALIBRACJA.kadraAI: 24 w Ekstraklasie … 18 w klasie C). */
+/** AI: wymienia najsłabszych na zawodników z poziomu ligi, trzyma kadrę wg szczebla (KALIBRACJA.kadraAI: 27 w Ekstraklasie … 18 w klasie C). */
 function odswiezAI(s: StanGry, klubId: string, chron?: Set<string>) {
   const k = s.kluby[klubId];
   const docel = zSzczebla(KALIBRACJA.kadraAI, k.poziom);

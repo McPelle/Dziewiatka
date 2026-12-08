@@ -128,7 +128,7 @@ export const KALIBRACJA: KalibracjaSilnika = {
   exodusPoSpadku: 0.6,
   exodusProg: [1, 1, 0.5, 0.45, 0.55, 0.65, 0.5, 0.7, 0.7],
   cenaTransferuAI: [1, 0.3, 0.15, 0.15, 0.12, 0.06, 0.05, 0.05, 0.05],
-  kadraAI: [24, 23, 22, 21, 20, 19, 19, 18, 18],
+  kadraAI: [27, 25, 24, 23, 22, 21, 20, 19, 18], // zgodnie z kadryLimity/przepisy celAI (Ekstraklasa 26–30 realnie)
 };
 
 /** „Temperatura meczu” na żywo — stała dla pary i terminu (pseudolosowa z nazw klubów i kolejki), w zakresie kalibracji. */

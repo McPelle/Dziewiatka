@@ -151,10 +151,12 @@ export class WolnaPilka {
     for (const b of this.siatkiCial[strona]) this.swiat.removeBody(b);
     const nowe: CANNON.Body[] = [], x0 = strona * this.DL / 2, H = 2.44, D = Math.max(Dg, Dd);
     const dodaj = (hx: number, hy: number, hz: number, x: number, y: number, z: number, rotZ = 0) => { const b = new CANNON.Body({ mass: 0, material: mat, shape: new CANNON.Box(new CANNON.Vec3(hx, hy, hz)) }); b.position.set(x, y, z); if (rotZ) b.quaternion.setFromEuler(0, 0, rotZ); this.swiat.addBody(b); nowe.push(b); };
-    const L = Math.hypot(H, Dd - Dg); // tył: od (Dg, H) do (Dd, 0)
-    dodaj(0.05, L / 2 + 0.06, 3.8, x0 + strona * ((Dg + Dd) / 2 + 0.05), H / 2, 0, Math.atan2(-strona * (Dg - Dd), H));
-    dodaj(D / 2, 1.3, 0.05, x0 + strona * D / 2, 1.3, -3.72); dodaj(D / 2, 1.3, 0.05, x0 + strona * D / 2, 1.3, 3.72); // boki
-    dodaj(Dg / 2, 0.05, 3.8, x0 + strona * Dg / 2, 2.5, 0); // dach
+    // ścianki GRUBE (T = 0,3 m) na zewnątrz: wewnętrzna powierzchnia tam, gdzie siatka; strzał 35–45 m/s nie przelatuje przez nie
+    // między krokami fizyki (dawne 10 cm przepuszczały mocne strzały w górne rogi — piłka uciekała za bramkę)
+    const T = 0.3, L = Math.hypot(H, Dd - Dg), kat = Math.atan2(-strona * (Dg - Dd), H), nx = Math.cos(kat); // tył: od (Dg, H) do (Dd, 0)
+    dodaj(T, L / 2 + 0.3, 3.67 + T, x0 + strona * ((Dg + Dd) / 2 + T / Math.max(0.5, nx)), H / 2, 0, kat);
+    dodaj(D / 2 + T, 1.3 + T, T, x0 + strona * D / 2, 1.3, -(3.67 + T)); dodaj(D / 2 + T, 1.3 + T, T, x0 + strona * D / 2, 1.3, 3.67 + T); // boki
+    dodaj(Dg / 2 + 0.1, T, 3.67 + T, x0 + strona * (Dg / 2 + 0.1), 2.45 + T, 0); // dach
     this.siatkiCial[strona] = nowe;
   }
   /** Uwolnienie piłki z pozycją i prędkością (oraz rotacją). */

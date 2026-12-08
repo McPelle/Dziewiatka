@@ -283,6 +283,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   { const wl = ((h >>> 13) % 1000) / 1000; zakola = S.zakola; lysina = S.lysina; linia = 0.035 * (wl - 0.4) + S.linia; } // Norwood z genów (część nigdy nie łysieje)
   if (K) { zakola = 0; lysina = 0; linia = 0.02 * (R2() - 0.5); }
   if (znane?.lysy != null) { zakola = clamp(znane.lysy * 1.1, 0, 1); lysina = znane.lysy > 0.5 ? (znane.lysy - 0.4) * 1.4 : 0; linia = znane.lysy * 0.18; }
+  else if (znane?.dlugosc != null && znane.dlugosc >= 1.4) { zakola = Math.min(zakola, 0.35); lysina = 0; } // długie włosy z danych (#52): bez łysienia z DNA, które zdjęłoby fryzurę z kart
   // fryzura i zarost: etapy życia z DNA (generator starzenia, styl.ts) — zmiana stylu z wiekiem, łysiejący skracają/golą,
   // starsi panowie częściej z wąsami; „ulubiony” styl z profilu DNA wraca w kolejnych etapach
   const sty = stylWCzasie(dna, wiek, { plec, pochodzenie: kS.pochodzenie, ciemna, azja: !!azjata, ulubionaFryzura: D.fryzura, ulubionyZarost: D.zarost });

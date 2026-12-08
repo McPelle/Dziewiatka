@@ -3,7 +3,7 @@
 // STS Superpuchar, puchary 16 ZPN (każda runda etapu wojewódzkiego i każdy okręg/podokręg etapu I), superpuchary ZPN,
 // LM/LE/LK (eliminacje, play-off, faza ligowa, pucharowa, finał). Sprawdza: emblemat, barwy nie-domyślne, kontrast,
 // nazwy bez prawdziwych stacji i źródeł, realia (realizacja, VAR, młodzieżowiec, dogrywka/karne) na żywych meczach.
-//   npx tsx scripts/oprawa-rozgrywek/tester.ts [wszystko|katalog|mecze] [--lista]
+//   npx tsx scripts/oprawa-rozgrywek/tester.ts [wszystko|katalog|mecze|kadry] [--lista]
 import { SCIEZKI } from "../../src/data/sciezki";
 import { ZPN } from "../../src/engine/zpn";
 import { PP_ZPN } from "../../src/engine/ppZpn";
@@ -14,6 +14,8 @@ import { rozpocznijMeczNaZywo, krokMinuty } from "../../src/engine/meczNaZywo";
 import { szczebelLigi } from "../../src/engine/obsadaSedziowska";
 import { wczytajPrzynaleznosc } from "../../src/data/przynaleznosc";
 import { kontrast, zpnLigi, oprawaRozgrywek, stanBelki, planszaOtwarcia, tabelaNaZywo, pasekKolejki, tozsamoscLigi, tozsamoscPucharuOkregowego, tozsamoscPucharuPolski, tozsamoscPucharuZpn, tozsamoscSuperpucharu, tozsamoscUefa, type TozsamoscRozgrywek } from "../../src/engine/realizmMeczu/oprawaRozgrywek";
+import { reprZEdycji, ustawKontekstReprezentacji } from "../../src/engine/generatorNaszywek";
+import { logoEdycjiSwiata } from "../../src/engine/naszywkiReprezentacji";
 import type { RundaPPOprawy } from "../../src/engine/realizmMeczu/oprawaRozgrywek/tozsamosc";
 
 const tryb = process.argv[2] ?? "wszystko";
@@ -132,7 +134,41 @@ async function mecze() {
   }
 }
 
+// ——— mecze kadr (świat reprezentacji „Obejrzyj”): belka z logo EDYCJI turnieju, nie emblemat ligi podmienionych klubów ———
+function kadry() {
+  console.log("\n══ MECZE KADR (logo edycji na belce) ══");
+  const E: [{ id: string; def: string; skrot: string; konf: string; kat: string; rok: number; nazwa: string; gosp?: string[] }, string, boolean][] = [
+    [{ id: "euro2028", def: "turniej", skrot: "EURO 2028", konf: "UEFA", kat: "A", rok: 2028, nazwa: "EURO 2028", gosp: ["ENG", "IRL", "SCO", "WAL"] }, "Grupa B — 2. kolejka", true],
+    [{ id: "elms2030", def: "el", skrot: "el. MŚ 2030", konf: "UEFA", kat: "A", rok: 2030, nazwa: "Eliminacje MŚ 2030" }, "Grupa G — 5. kolejka", true],
+    [{ id: "ms2030", def: "turniej", skrot: "MŚ 2030", konf: "FIFA", kat: "A", rok: 2030, nazwa: "Mistrzostwa Świata 2030", gosp: ["ESP", "POR", "MAR"] }, "Finał", true],
+    [{ id: "ln2026", def: "ln", skrot: "Liga Narodów", konf: "UEFA", kat: "A", rok: 2027, nazwa: "Liga Narodów UEFA 2026/27" }, "Dywizja A, grupa 1 — 3. kolejka", true],
+    [{ id: "copa2028", def: "turniej", skrot: "Copa América", konf: "CONMEBOL", kat: "A", rok: 2028, nazwa: "Copa América 2028" }, "Grupa A — 1. kolejka", true],
+    [{ id: "u21_2027", def: "turniej", skrot: "ME U-21 2027", konf: "UEFA", kat: "U21", rok: 2027, nazwa: "ME U-21 2027", gosp: ["SVK"] }, "Półfinał", true],
+    [{ id: "tow2026", def: "tow", skrot: "", konf: "UEFA", kat: "A", rok: 2026, nazwa: "Mecze towarzyskie" }, "towarzyski", false],
+  ];
+  const logaWidziane = new Set<string>();
+  for (const [e, f, maLogo] of E) {
+    const w = nowaGra("Test"); const [a, b] = w.ligi[0].kluby; rozpocznijKariere(w, a);
+    const r = reprZEdycji(e, f); const o0 = logoEdycjiSwiata(w, e, r.repr, r.skrot, r.konf);
+    ustawKontekstReprezentacji(w, { repr: r.repr, skrot: r.skrot, konf: r.konf, kat: e.kat, rok: e.rok, nazwa: `${e.nazwa} — ${f}`, kraje: { [a]: "POL", [b]: "ESP" }, edycja: e, logo: o0 ? { uri: o0.uri, prop: o0.prop } : undefined });
+    const m = rozpocznijMeczNaZywo(w, a, b); if (/fina/i.test(f)) m.puchar = { nazwa: `${e.nazwa} — ${f}`, dogrywka: true };
+    const o = oprawaRozgrywek(w, m);
+    spr(o.rodzaj === "reprezentacja", `${e.nazwa}: oprawa „${o.rodzaj}” zamiast reprezentacji`);
+    spr(!/Ekstraklasa|Betclic/i.test(`${o.nazwa} ${o.krotka} ${o.znak}`) && !o.logo, `${e.nazwa}: belka z ligą podmienionych klubów (${o.nazwa})`);
+    if (maLogo) { spr(!!o.logoObraz?.uri.startsWith("data:image/svg+xml"), `${e.nazwa}: brak logo edycji na belce`); if (o.logoObraz) { spr(!logaWidziane.has(o.logoObraz.uri), `${e.nazwa}: to samo logo co inna edycja`); logaWidziane.add(o.logoObraz.uri); } }
+    spr(o.realizacja === "tv", `${e.nazwa}: realizacja ${o.realizacja}`);
+    spr(o.zasady.var === (e.def !== "tow" && (e.kat === "A" || /U-21/.test(e.skrot))), `${e.nazwa}: VAR ${o.zasady.var}`);
+    sprawdzTozsamosc({ ...o, plikLogo: o.logoObraz ? "logo-edycji" : maLogo ? undefined : "brak-logo-towarzyski" }, `kadry ${e.nazwa}`);
+    console.log(`  ${o.nazwa.padEnd(28)} · ${o.znak} · ${o.organizator} · logo ${o.logoObraz ? "edycji" : "—"} · VAR ${o.zasady.var ? "tak" : "nie"}`);
+  }
+  // bez kontekstu świata (kadry PZPN): logo z rozgrywek PZPN
+  const w = nowaGra("Test"); const [a, b] = w.ligi[0].kluby; rozpocznijKariere(w, a);
+  ustawKontekstReprezentacji(w, { repr: "eliminacjeMS", kat: "A", rok: 2030, nazwa: "Eliminacje MŚ — grupa G", kraje: { [a]: "POL", [b]: "NED" } });
+  const o = oprawaRozgrywek(w, rozpocznijMeczNaZywo(w, a, b)); spr(!!o.logoObraz, "kadra PZPN (bez edycji świata): brak logo rozgrywek");
+}
+
 (async () => {
+if (tryb === "wszystko" || tryb === "kadry") kadry();
 if (tryb === "wszystko" || tryb === "mecze") await mecze();
 console.log(`\n${bledy ? "✘" : "✔"} ${ok} sprawdzeń OK, ${bledy} błędów`);
 if (bledy) process.exitCode = 1;

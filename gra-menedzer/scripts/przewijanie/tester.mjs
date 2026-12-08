@@ -206,7 +206,7 @@ for (const prof of PROF) {
       if (innyKlub) { await ekran(`Profil klubu (${innyKlub.nazwa})`, async () => { await escAz(); await zakladka("Tabela"); await klikTekst(new RegExp(`^${innyKlub.nazwa}$`)); await czekaj(1500); }); await escAz(); }
       await ekran("Karta meczu", async () => {
         await escAz(); await zakladka("Mecze");
-        const pkt = await p.evaluate(() => { const e = [...document.querySelectorAll("#root div")].filter((x) => x.childElementCount === 0 && /^\d{1,2}\s*[:–-]\s*\d{1,2}$/.test((x.textContent || "").trim()) && x.getBoundingClientRect().top > 0 && x.getBoundingClientRect().top < innerHeight - 120)[0]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+        const pkt = await p.evaluate(() => { const e = [...document.querySelectorAll("#root div")].filter((x) => x.childElementCount === 0 && /^\d{1,2}\s*[:–-]\s*\d{1,2}$/.test((x.textContent || "").trim()) && x.getBoundingClientRect().width > 0)[0]; if (!e) return null; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
         if (!pkt) throw new Error("brak rozegranego meczu na liście"); await p.mouse.click(pkt.x, pkt.y); await czekaj(1500);
       });
       await escAz();

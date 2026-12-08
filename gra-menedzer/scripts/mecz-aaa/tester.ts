@@ -123,13 +123,13 @@ if (wyniki.length >= 2) {
   const odbicia: number[] = [];
   for (const k of ksztalty) {
     let wszystkie = true, maxGl = 0, odb = 0;
-    for (const [y, z] of [[1.0, 0.5], [0.25, -3.0], [2.1, 2.8]]) {
-      const w = new WolnaPilka(DL, { sztuczna: false, mokro: false, snieg: false, zuzycie: 0 }); w.ustawSiatke(1, k);
-      const p = new THREE.Vector3(40, y, z * 0.6), cel = new THREE.Vector3(DL / 2 + 2.5, y, z), v = cel.clone().sub(p).setLength(26), q = new THREE.Quaternion(), vv = new THREE.Vector3();
+    for (const [y, z, sz, sx] of [[1.0, 0.5, 26, 1], [0.25, -3.0, 26, 1], [2.1, 2.8, 26, 1], [2.2, 2.8, 38, 1], [1.8, -3.3, 38, -1]]) { // + mocne strzały w górne rogi (dawniej przelatywały przez siatkę), obie bramki
+      const w = new WolnaPilka(DL, { sztuczna: false, mokro: false, snieg: false, zuzycie: 0 }); w.ustawSiatke(1, k); w.ustawSiatke(-1, k);
+      const p = new THREE.Vector3(sx * 40, y, z * 0.6), cel = new THREE.Vector3(sx * (DL / 2 + 2.5), y, z), v = cel.clone().sub(p).setLength(sz), q = new THREE.Quaternion(), vv = new THREE.Vector3();
       w.wypusc(p, v); let gl = 0, minVx = 0;
-      for (let i = 0; i < 180; i++) { w.krok(1 / 60, p, q); gl = Math.max(gl, p.x - DL / 2); w.predkosc(vv); if (p.x > DL / 2) minVx = Math.min(minVx, vv.x); }
-      if (!(p.x > DL / 2 && p.x - DL / 2 < Math.max(k.glebGora, k.glebDol) + 0.6 && Math.abs(p.z) < 3.8)) { wszystkie = false; }
-      maxGl = Math.max(maxGl, gl); odb += (gl - (p.x - DL / 2)) / 3; void minVx; // powrót piłki od najgłębszego punktu (średnio)
+      for (let i = 0; i < 180; i++) { w.krok(1 / 60, p, q); gl = Math.max(gl, sx * p.x - DL / 2); w.predkosc(vv); if (sx * p.x > DL / 2) minVx = Math.min(minVx, sx * vv.x); }
+      if (!(sx * p.x > DL / 2 && sx * p.x - DL / 2 < Math.max(k.glebGora, k.glebDol) + 0.6 && Math.abs(p.z) < 3.8)) { wszystkie = false; }
+      maxGl = Math.max(maxGl, gl); odb += (gl - (sx * p.x - DL / 2)) / 5; void minVx; // powrót piłki od najgłębszego punktu (średnio)
     }
     odbicia.push(odb);
     log(`  ${k.napiecie.padEnd(8)} gł. ${k.glebGora}/${k.glebDol} m: maks. wejście ${maxGl.toFixed(2)} m, powrót z głębi śr. ${odb.toFixed(2)} m, wybrzuszenie ×${napiecieSiatki(k).wybrzuszenie}`);

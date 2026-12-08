@@ -77,7 +77,7 @@ export function rozliczAwanseSpozaStrefy(s: StanGry, i: number, o: {
     const rezerwy = [...new Set(rez.flatMap((w) => w.pominieteRezerwy))].map(nazwa);
     const kto = rez.map((w) => `${w.id === s.mojKlub ? "Twój klub" : w.nazwa} (${w.miejsce}. miejsce)`).join(", ");
     const ja = rez.some((w) => w.id === s.mojKlub);
-    out.push(`${ja ? "🎉" : "📋"} ${ligaD}: awans do ${dopLigi(ligaG)} wywalczył${rez.length > 1 ? "y" : ""} ${kto}. Wyżej w tabeli ${rezerwy.length > 1 ? "były drużyny rezerw" : "była drużyna rezerw"} (${rezerwy.join(", ")}), a rezerwy nie mogą grać w tej samej klasie co pierwszy zespół ani wyżej — prawo awansu i gry w barażach przeszło na kolejne drużyny tabeli.`);
+    out.push(`${ja ? "🎉" : "📋"} ${ligaD}: awans do ${dopLigi(ligaG)} wywalczył${rez.length > 1 ? "y" : ""} ${kto}. Wyżej w tabeli ${rezerwy.length > 1 ? "były drużyny rezerw" : "była drużyna rezerw"} (${rezerwy.join(", ")}), a ${i + 1 <= 2 ? "drużyny rezerw nie mogą grać wyżej niż w 2. Lidze" : "rezerwy nie mogą grać w tej samej lidze co pierwszy zespół ani wyżej"} — prawo awansu i gry w barażach przeszło na kolejne drużyny tabeli.`);
     for (const w of rez) w.wyjasnienie = out[out.length - 1];
   }
   const uz = nowe.filter((w) => w.powod === "uzupelnienie" && w.id !== s.mojKlub); // klub gracza dostaje osobną wiadomość (sezon.ts)

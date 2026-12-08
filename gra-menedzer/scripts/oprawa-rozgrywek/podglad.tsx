@@ -14,8 +14,12 @@ import { sedziaNaZywo } from "../../src/engine/generatorSedziow/obsada";
 import { BelkaRozgrywek, PasekKolejkiTV, PlanszaOtwarciaTV, PlanszaSkladowLigi, PlanszaWynikuTV, PrzerywnikPowtorki, TabelaNaZywoTV } from "../../src/ui/realizm/OprawaTV";
 import type { StanGry } from "../../src/engine/types";
 import { haszDna } from "../../src/engine/dna";
+import { reprZEdycji, ustawKontekstReprezentacji } from "../../src/engine/generatorNaszywek";
+import { logoEdycjiSwiata } from "../../src/engine/naszywkiReprezentacji";
 
-type Scen = { id: string; tytul: string; sciezka?: RegExp; liga?: RegExp | number; dom?: string; gosc?: string; puchar?: MeczLive["puchar"]; obcy?: [string, string]; kolejka?: number; mlodyLiga?: boolean; paraKolejki?: boolean };
+/** Mecz świata reprezentacji (jak „Obejrzyj” — swiat3d.ts): kluby podmienione na kadry, kontekst edycji z logo edycji. */
+type KadraScen = { e: { id: string; def: string; skrot: string; konf: string; kat: string; rok: number; nazwa: string; gosp?: string[] }; f: string; a: [string, string]; b: [string, string] };
+type Scen = { kadra?: KadraScen; id: string; tytul: string; sciezka?: RegExp; liga?: RegExp | number; dom?: string; gosc?: string; puchar?: MeczLive["puchar"]; obcy?: [string, string]; kolejka?: number; mlodyLiga?: boolean; paraKolejki?: boolean };
 export const SCEN: Scen[] = [
   { id: "ekstraklasa", tytul: "PKO BP Ekstraklasa — Górnik Zabrze – Jagiellonia", liga: 1, dom: "Górnik Zabrze", gosc: "Jagiellonia Białystok", kolejka: 14 },
   { id: "1liga", tytul: "Betclic 1. Liga", liga: 2, dom: "Ruch Chorzów", gosc: "ŁKS Łódź", kolejka: 9 },
@@ -34,6 +38,13 @@ export const SCEN: Scen[] = [
   { id: "lm_liga", tytul: "Liga Mistrzów — faza ligowa", liga: 1, dom: "Lech Poznań", obcy: ["", "Brann Bergen"], puchar: { nazwa: "Liga Mistrzów — Faza ligowa", dogrywka: false } },
   { id: "le_puchar", tytul: "Liga Europy — 1/8 finału", liga: 1, dom: "Jagiellonia Białystok", obcy: ["", "Ferencvárosi TC"], puchar: { nazwa: "Liga Europy — 1/8 finału", dogrywka: true, bilans: { d: 0, g: 1 } } },
   { id: "lk_po", tytul: "Liga Konferencji — runda play-off", liga: 1, dom: "Raków Częstochowa", obcy: ["", "Brann Bergen"], puchar: { nazwa: "Liga Konferencji — Runda play-off eliminacji", dogrywka: false, remis: true } },
+  { id: "kadra_euro", tytul: "EURO 2028 — faza grupowa (kadry)", liga: 1, kadra: { e: { id: "euro2028", def: "turniej", skrot: "EURO 2028", konf: "UEFA", kat: "A", rok: 2028, nazwa: "EURO 2028", gosp: ["ENG", "IRL", "SCO", "WAL"] }, f: "Grupa B — 2. kolejka", a: ["Polska", "POL"], b: ["Hiszpania", "ESP"] } },
+  { id: "kadra_elms", tytul: "Eliminacje MŚ 2030 (kadry)", liga: 1, kadra: { e: { id: "elms2030", def: "el", skrot: "el. MŚ 2030", konf: "UEFA", kat: "A", rok: 2030, nazwa: "Eliminacje MŚ 2030" }, f: "Grupa G — 5. kolejka", a: ["Polska", "POL"], b: ["Holandia", "NED"] } },
+  { id: "kadra_ms_final", tytul: "MŚ 2030 — finał (kadry)", liga: 1, kadra: { e: { id: "ms2030", def: "turniej", skrot: "MŚ 2030", konf: "FIFA", kat: "A", rok: 2030, nazwa: "Mistrzostwa Świata 2030", gosp: ["ESP", "POR", "MAR"] }, f: "Finał", a: ["Hiszpania", "ESP"], b: ["Argentyna", "ARG"] } },
+  { id: "kadra_ln", tytul: "Liga Narodów 2026/27 (kadry)", liga: 1, kadra: { e: { id: "ln2026", def: "ln", skrot: "Liga Narodów", konf: "UEFA", kat: "A", rok: 2027, nazwa: "Liga Narodów UEFA 2026/27" }, f: "Dywizja A, grupa 1 — 3. kolejka", a: ["Polska", "POL"], b: ["Portugalia", "POR"] } },
+  { id: "kadra_copa", tytul: "Copa América 2028 (kadry)", liga: 1, kadra: { e: { id: "copa2028", def: "turniej", skrot: "Copa América", konf: "CONMEBOL", kat: "A", rok: 2028, nazwa: "Copa América 2028" }, f: "Grupa A — 1. kolejka", a: ["Brazylia", "BRA"], b: ["Urugwaj", "URU"] } },
+  { id: "kadra_u21", tytul: "ME U-21 2027 — półfinał (kadry)", liga: 1, kadra: { e: { id: "u21_2027", def: "turniej", skrot: "ME U-21 2027", konf: "UEFA", kat: "U21", rok: 2027, nazwa: "ME U-21 2027", gosp: ["SVK"] }, f: "Półfinał", a: ["Polska", "POL"], b: ["Francja", "FRA"] } },
+  { id: "kadra_tow", tytul: "Mecz towarzyski (kadry)", liga: 1, kadra: { e: { id: "tow2026", def: "tow", skrot: "", konf: "UEFA", kat: "A", rok: 2026, nazwa: "Mecze towarzyskie" }, f: "towarzyski", a: ["Polska", "POL"], b: ["Japonia", "JPN"] } },
 ];
 
 function przygotuj(sc: Scen): { s: StanGry; m: MeczLive; o: OprawaRozgrywek; sedzia?: string } {
@@ -48,9 +59,16 @@ function przygotuj(sc: Scen): { s: StanGry; m: MeczLive; o: OprawaRozgrywek; sed
   if (sc.obcy) { const wz = s.kluby[liga.kluby.find((k) => k !== dom)!]; const nid = "obcy_podglad"; s.kluby[nid] = { ...wz, id: nid, nazwa: sc.obcy[1], skrot: sc.obcy[1].slice(0, 3).toUpperCase(), poziom: 1, herb: undefined } as any; gosc = nid; }
   // wypełnij wyniki poprzednich kolejek (tabela na żywo, pasek kolejki) — prosty deterministyczny wynik z ziarna pary
   for (let k = 0; k < s.kolejka; k++) liga.wyniki[k] = (liga.terminarz[k] ?? []).map(([a, b]) => ({ dom: a, gosc: b, gd: hasz(`${a}${b}${k}`) % 4, gg: hasz(`${b}${a}${k}`) % 3 }));
+  if (sc.kadra) { // kluby → kadry (nazwa, skrót) i kontekst edycji, jak swiat3d.przygotujMeczSwiata3D
+    const K = sc.kadra; for (const [id0, [nazwa, kod]] of [[dom, K.a], [gosc, K.b]] as const) s.kluby[id0] = { ...s.kluby[id0], nazwa, skrot: kod, prawdziwy: false } as any;
+    const r = reprZEdycji(K.e, K.f); let logo: { uri: string; prop: number } | undefined;
+    try { const o = logoEdycjiSwiata(s, K.e, r.repr, r.skrot, r.konf); if (o) logo = { uri: o.uri, prop: o.prop }; } catch { /* brak */ }
+    ustawKontekstReprezentacji(s, { repr: r.repr, skrot: r.skrot, konf: r.konf, kat: K.e.kat, rok: K.e.rok, nazwa: `${K.e.nazwa} — ${K.f}`, kraje: { [dom]: K.a[1], [gosc]: K.b[1] }, edycja: K.e, logo } as any);
+  }
   rozpocznijKariere(s, dom);
   const m = rozpocznijMeczNaZywo(s, dom, gosc);
   if (sc.puchar) m.puchar = sc.puchar;
+  if (sc.kadra && /fina|półfina/i.test(sc.kadra.f)) m.puchar = { nazwa: `${sc.kadra.e.nazwa} — ${sc.kadra.f}`, dogrywka: true, neutralny: true } as any;
   m.bezp = { ryzyko: 0, derby: false, widzowie: Math.round((s.kluby[dom].pojemnosc ?? 1000) * 0.6) };
   try { startTransmisji(s, m, { widzowie: m.bezp.widzowie, puchar: sc.puchar?.nazwa }); } catch { /* transmisja opcjonalna */ }
   let sedzia: string | undefined; try { const g = sedziaNaZywo(s, m).obsada.glowny; sedzia = `${g.imie} ${g.nazwisko}`; } catch { /* brak */ }
