@@ -22,6 +22,7 @@ import { limitWypozyczenPro } from "./przepisy";
 import { dzisTr, losStalyTr, losTr, stanRynkuTr } from "./stan";
 import type { Propozycja, WarunkiWypozyczenia } from "./typy";
 import type { Klub, StanGry, Zawodnik } from "../types";
+import { czTer } from "../audyt2026/rodzaj";
 
 const aktywny = (k?: Klub) => !!k && !k.pozaLiga && !k.pozaPiramida && !k.wycofany && !k.rezerwaDla;
 const r100 = (x: number) => Math.round(x / 100) * 100;
@@ -118,7 +119,7 @@ function rozpatrzSprzedaz(s: StanGry, p: Propozycja): void {
     p.tekst = `${k.nazwa} proponuje ${zl(p.kontra)} za ${imieINazwisko(z)} (z Twoimi klauzulami). Oferta ważna 5 dni.`;
     wiadomosc(s, `↩ ${p.tekst}`); return;
   }
-  p.st = "odrzucona"; p.tekst = `${k.nazwa} odrzuca — ${zl(p.kw)} to dla nich za dużo (stać ich najwyżej na ok. ${zl(r100(maks))}).`; wiadomosc(s, `❌ ${p.tekst}`);
+  p.st = "odrzucona"; p.tekst = `${k.nazwa} ${czTer(k.nazwa, "odrzuca", "odrzucają")} — ${zl(p.kw)} to dla nich za dużo (stać ich najwyżej na ok. ${zl(r100(maks))}).`; wiadomosc(s, `❌ ${p.tekst}`);
 }
 
 function wykonajSprzedaz(s: StanGry, p: Propozycja, kwota: number): string | null {

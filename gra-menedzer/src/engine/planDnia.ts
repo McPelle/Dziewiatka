@@ -13,6 +13,7 @@ import type { Intensywnosc, StanGry, Trening } from "./types";
 import { sparingZagraniczny } from "./poprawkiGracza/sparingZagr";
 import { obserwujTestowanych } from "./testy";
 import { imieINazwisko } from "./odmiana";
+import { czTer } from "./audyt2026/rodzaj";
 import { generatorTreninguAktywny } from "./generatorTreningu/rozliczenie"; // urazy treningowe liczy generator (na sesję)
 
 export type RodzajAkt = "trening" | "regeneracja" | "wolne" | "wideo" | "sparing" | "integracja" | "zarzad" | "kibice" | "badania";
@@ -151,7 +152,7 @@ export function propozycjaSparingu(s: StanGry, rywalId: string, d: Date, uSiebie
     const pow = roznica >= 2 ? `${r.nazwa}: „Termin nam nie pasuje, mamy inne plany na gry kontrolne.”` : km > 120 ? `${r.nazwa}: „Za daleko na mecz w tygodniu (${Math.round(km)} km).”` : `${r.nazwa}: „W tym tygodniu mamy pełny kalendarz.”`;
     return { ok: false, powod: pow, oplata: 0 };
   }
-  return { ok: true, powod: `${r.nazwa} przyjmuje zaproszenie${oplata ? ` — gaża za przyjazd ${oplata.toLocaleString("pl")} zł` : ""} (${uSiebie ? "u Ciebie" : "na wyjeździe"}, ${Math.round(km)} km).`, oplata };
+  return { ok: true, powod: `${r.nazwa} ${czTer(r.nazwa, "przyjmuje", "przyjmują")} zaproszenie${oplata ? ` — gaża za przyjazd ${oplata.toLocaleString("pl")} zł` : ""} (${uSiebie ? "u Ciebie" : "na wyjeździe"}, ${Math.round(km)} km).`, oplata };
 }
 /** Rozegranie sparingu z prawdziwym klubem: wynik wg siły (rotacja składu), zgranie/forma, zmęczenie, rzadki uraz, wpływy/koszty. */
 function sparingZKlubem(s: StanGry, a: Aktywnosc): string[] {

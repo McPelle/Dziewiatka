@@ -1,6 +1,7 @@
 // Tryby gry (lista 2: #199 „sezon jednej rundy”, #200 wyzwanie „Ratuj klub przed upadłością”).
 import { zl } from "./losuj";
 import type { StanGry } from "./types";
+import { czTer } from "./audyt2026/rodzaj";
 
 export type TrybGry = "kariera" | "runda" | "ratuj";
 type Dane = { tryb?: TrybGry; ratuj?: { dlug: number; sezon: number; rozliczony?: boolean } };
@@ -25,7 +26,7 @@ export function ustawTryb(s: StanGry, tryb: TrybGry) {
     const dlug = Math.round(Math.max(15000, Math.abs(k.kasa) * 4) / 1000) * 1000;
     k.kasa = -dlug; s.zarzad = 55;
     dane(s).ratuj = { dlug, sezon: s.sezon };
-    wiadomosc(s, `🆘 Wyzwanie „Ratuj klub przed upadłością”: ${k.nazwa} ma ${zl(dlug)} długu (zaległe pensje, ZUS, faktury). Cel na koniec sezonu: wyjść na plus i utrzymać się w lidze. Grożą: odejścia zawodników z winy klubu, komornik, problemy z licencją i zgłoszeniem do rozgrywek.`);
+    wiadomosc(s, `🆘 Wyzwanie „Ratuj klub przed upadłością”: ${k.nazwa} ${czTer(k.nazwa, "ma", "mają")} ${zl(dlug)} długu (zaległe pensje, ZUS, faktury). Cel na koniec sezonu: wyjść na plus i utrzymać się w lidze. Grożą: odejścia zawodników z winy klubu, komornik, problemy z licencją i zgłoszeniem do rozgrywek.`);
   }
 }
 

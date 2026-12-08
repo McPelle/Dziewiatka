@@ -7,6 +7,7 @@
 // przechodzi (przesunięcia — symulacja.ts); jeśli z ligi miał tylko LE/LK, jego federacja traci jedno (najniższe) miejsce.
 // Klub bez licencji UEFA nie gra — miejsce przechodzi na kolejną drużynę ligi (art. 4.01c).
 import type { Etap, Pozycja, Rozg } from "./typy";
+import { czTer } from "../audyt2026/rodzaj";
 
 export interface Miejsce { r: Rozg; e: Etap }
 const M = (r: Rozg, e: Etap): Miejsce => ({ r, e });
@@ -81,7 +82,7 @@ export function przydzielFederacji(n: number, tabela: KandydatFederacji[], zdoby
   for (const m of lm) { const t = nastepny(); if (!t) break; zajete.add(t.x.k); out.push({ k: t.x.k, nazwa: t.x.nazwa, poz: Math.min(7, t.poz) as Pozycja, r: m.r, e: m.e, opis: opisPoz(t.poz) }); }
   // 2) miejsce pucharowe: zdobywca, jeśli wolny i z licencją; inaczej — kolejna drużyna ligi
   if (zdobywcaPucharu && ok(zdobywcaPucharu)) { zajete.add(zdobywcaPucharu.k); out.push({ k: zdobywcaPucharu.k, nazwa: zdobywcaPucharu.nazwa, poz: "P", r: puchar.r, e: puchar.e, opis: "zdobywca pucharu kraju" }); }
-  else if (!o.bezLigi) { const t = nastepny(); if (t) { zajete.add(t.x.k); out.push({ k: t.x.k, nazwa: t.x.nazwa, poz: Math.min(7, t.poz) as Pozycja, r: puchar.r, e: puchar.e, opis: `${opisPoz(t.poz)} (miejsce zdobywcy pucharu${zdobywcaPucharu ? ` — ${zdobywcaPucharu.nazwa} gra wyżej / bez licencji` : ""})` }); } }
+  else if (!o.bezLigi) { const t = nastepny(); if (t) { zajete.add(t.x.k); out.push({ k: t.x.k, nazwa: t.x.nazwa, poz: Math.min(7, t.poz) as Pozycja, r: puchar.r, e: puchar.e, opis: `${opisPoz(t.poz)} (miejsce zdobywcy pucharu${zdobywcaPucharu ? ` — ${zdobywcaPucharu.nazwa} ${czTer(zdobywcaPucharu.nazwa, "gra", "grają")} wyżej / bez licencji` : ""})` }); } }
   // 3) pozostałe miejsca ligowe (LE, LK) — kolejne drużyny (zdobywca pucharu i drużyny bez licencji pomijane)
   for (const m of liga.filter((x) => x.r !== "LM")) { const t = nastepny(); if (!t) break; zajete.add(t.x.k); out.push({ k: t.x.k, nazwa: t.x.nazwa, poz: Math.min(7, t.poz) as Pozycja, r: m.r, e: m.e, opis: opisPoz(t.poz) }); }
   // obrońcy tytułów dostają osobne miejsce (LM i LE → faza ligowa LM, LK → faza ligowa LE); ich miejsce krajowe zostaje wolne

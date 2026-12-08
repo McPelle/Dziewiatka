@@ -8,7 +8,7 @@
 import { dziennikarzeKlubu, type Dziennikarz } from "../generatorRozmow/konferencja";
 import { odm } from "../losuj";
 import { nazwiskoP } from "../generatorRozmow/odmiana";
-import { czKlubu as czKl } from "../audyt2026/rodzaj"; // Audyt 2026: „Legia zremisowała”, „Czarni pokonali”
+import { czKlubu as czKl, czTer } from "../audyt2026/rodzaj"; // Audyt 2026: „Legia zremisowała”, „Czarni pokonali”
 import { wMiesciePewny as wMiescie } from "../audyt2026/miejsce";
 import { dopKlubu, narzKlubu, zKlubem, zZe, imieINazwisko, bierKlubu } from "../odmiana";
 import { tabelaLigi } from "../swiat";
@@ -142,7 +142,7 @@ export function relacjaPoMeczu(s: StanGry, w: Wynik, derby: string | null): Arty
   else if (roz < 0 && sr.typ === "P") tresc.push(`${sr.n + 1}. porażka z rzędu — w szatni musi być poważna rozmowa.`);
   else if (roz > 0 && sr.typ === "P") tresc.push(`Koniec złej passy: po ${sr.n} porażkach znów jest powód do radości.`);
   const msc = miejscePoMeczu(s, s.mojKlub, roz > 0 ? 3 : roz === 0 ? 1 : 0, my - oni);
-  if (msc) tresc.push(msc.m === 1 ? `Po tym meczu ${moj.nazwa} jest liderem z ${msc.pkt} pkt — przynajmniej do końca kolejki.` : msc.m > msc.z - 3 ? `W tabeli na razie strefa spadkowa: ${msc.m}. miejsce, ${msc.pkt} pkt.` : `Po tym meczu: ${msc.pkt} pkt i ${msc.m}. miejsce w tabeli (przed pozostałymi meczami kolejki).`);
+  if (msc) tresc.push(msc.m === 1 ? `Po tym meczu ${moj.nazwa} ${czTer(moj.nazwa, "jest", "są")} liderem z ${msc.pkt} pkt — przynajmniej do końca kolejki.` : msc.m > msc.z - 3 ? `W tabeli na razie strefa spadkowa: ${msc.m}. miejsce, ${msc.pkt} pkt.` : `Po tym meczu: ${msc.pkt} pkt i ${msc.m}. miejsce w tabeli (przed pozostałymi meczami kolejki).`);
   if (moj.poziom >= 6 && czy(r, 0.5)) tresc.push(wez(r, ["Przy linii jak zwykle komplet stałych bywalców, a kiełbaski z grilla rozeszły się do przerwy.", "Kibice dopisali, choć wiało tak, że flagi trzeba było trzymać we dwóch.", "Na trybunie zasiadł wójt — po meczu gratulował w szatni.", "Mecz obejrzało kilka pokoleń kibiców, od dziadków po trampkarzy."]));
   const a = autor(s, r);
   const gazeta = a?.redakcja ?? "redakcja lokalna";

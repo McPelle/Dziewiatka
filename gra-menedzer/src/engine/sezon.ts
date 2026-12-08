@@ -112,7 +112,7 @@ import { karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, wplywyKol
 import { mnoznikOferty } from "./generatorReklamStroju/wycena";
 import { komunikatNaszywek } from "./generatorBrandinguLig/komunikat";
 import { wLidze } from "./audyt2026/ligi";
-import { czKlubu, ukaranyKlub } from "./audyt2026/rodzaj";
+import { czKlubu, ukaranyKlub, czTer } from "./audyt2026/rodzaj";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -1404,7 +1404,7 @@ export function trenerzyWTrakcie(s: StanGry) {
       if (liga === mL || klub.poziom <= 2) {
         // #173 w niższych ligach często drużynę do końca rundy prowadzi tymczasowo asystent / grający trener
         const tymcz = klub.poziom >= 4 && szansa(0.35);
-        wiadomosc(s, tymcz ? `🔴 ${klub.nazwa} rozstaje się z trenerem (${staryImie}) — ${rank}. miejsce. Do końca rundy drużynę tymczasowo poprowadzi ${imieINazwisko(nast)} (dotychczasowy asystent), zarząd szuka następcy z licencją wymaganą przez ${klub.poziom <= 4 ? "PZPN" : "ZPN"}.` : `🔴 ${klub.nazwa} zwalnia trenera (${staryImie}) po słabych wynikach — ${rank}. miejsce. Następca: ${imieINazwisko(nast)}.`);
+        wiadomosc(s, tymcz ? `🔴 ${klub.nazwa} rozstaje się z trenerem (${staryImie}) — ${rank}. miejsce. Do końca rundy drużynę tymczasowo poprowadzi ${imieINazwisko(nast)} (dotychczasowy asystent), zarząd szuka następcy z licencją wymaganą przez ${klub.poziom <= 4 ? "PZPN" : "ZPN"}.` : `🔴 ${klub.nazwa} ${czTer(klub.nazwa, "zwalnia", "zwalniają")} trenera (${staryImie}) po słabych wynikach — ${rank}. miejsce. Następca: ${imieINazwisko(nast)}.`);
       }
       if (zwolnien >= 2) return; // maks. 2 zwolnienia na kolejkę w całym świecie
     }
@@ -3011,7 +3011,7 @@ function nowySezonWlasciwy(s: StanGry) {
       if (d) nowy = wprowadzKlub(s, d, i + 1);
       else if (nowe[i + 1]) { nowy = (tabele[i + 1] ?? []).find((x) => nowe[i + 1].includes(x) && x !== s.mojKlub && !s.kluby[x]?.rezerwaDla); if (nowy) nowe[i + 1] = nowe[i + 1].filter((x) => x !== nowy); }
       if (nowy) { nowe[i].push(nowy); s.kluby[nowy].poziom = i + 1; }
-      if (k && (i === s.kluby[s.mojKlub].poziom - 1)) wiadomosc(s, `🗺 ${k.nazwa} gra w rozgrywkach swojego województwa (${wojKlubu(k)}) — korekta Wydziału Gier${nowy ? `; miejsce w ${dopKlubu(s.ligi[i].nazwa)} zajmuje ${s.kluby[nowy].nazwa}` : ""}.`);
+      if (k && (i === s.kluby[s.mojKlub].poziom - 1)) wiadomosc(s, `🗺 ${k.nazwa} ${czTer(k.nazwa, "gra", "grają")} w rozgrywkach swojego województwa (${wojKlubu(k)}) — korekta Wydziału Gier${nowy ? `; miejsce w ${dopKlubu(s.ligi[i].nazwa)} zajmuje ${s.kluby[nowy].nazwa}` : ""}.`);
     }
   }
   // Reorganizacja Podkarpackiego ZPN od 2027/28 (przepisyPzpn/reformaPkr): nowa V liga między IV ligą a okręgówką
@@ -4307,9 +4307,9 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
       /* przyjęte */
     } else if (eff >= asking * (wazny ? 0.9 : 0.8)) {
       const kontra = Math.round(((asking + eff) / 2) / 100) * 100;
-      return { ok: false, etap: "klub", powod: `${stary.nazwa} odrzuca, ale negocjuje. Kontroferta: ${zl(kontra)}.`, kontraKlub: kontra };
+      return { ok: false, etap: "klub", powod: `${stary.nazwa} ${czTer(stary.nazwa, "odrzuca", "odrzucają")}, ale negocjuje. Kontroferta: ${zl(kontra)}.`, kontraKlub: kontra };
     } else {
-      return { ok: false, etap: "klub", powod: `${stary.nazwa} odrzuca ofertę — zbyt niska (oczekują ~${zl(asking)}).`, kontraKlub: asking };
+      return { ok: false, etap: "klub", powod: `${stary.nazwa} ${czTer(stary.nazwa, "odrzuca", "odrzucają")} ofertę — zbyt niska (oczekują ~${zl(asking)}).`, kontraKlub: asking };
     }
   }
 

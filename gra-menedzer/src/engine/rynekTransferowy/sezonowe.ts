@@ -11,12 +11,13 @@ import { zrodloPlotki } from "../generatorRynku/plotki";
 import { rynekAI, strefyTabeli, wiadomosc } from "../sezon";
 import { tabelaLigi } from "../swiat";
 import { wpisyTransferow } from "../rejestrTransferow";
-import { imieINazwisko, dopKlubu } from "../odmiana";
+import { bierOsoby, imieINazwisko, dopKlubu } from "../odmiana";
 import { zl, odm } from "../losuj";
 import { kalendarzOkien, dataTxt, kategoriaFIFA, rekompensataFIFA, stanOkna, wkladSolidarnosciowy } from "./przepisy";
 import { prawoGracza, rozpatrzPropozycje } from "./operacje";
 import { dzisTr, losTr, stanRynkuTr } from "./stan";
 import type { StanGry, Zawodnik } from "../types";
+import { czTer } from "../audyt2026/rodzaj";
 
 function kronika(s: StanGry, t: string, poziom: number, waga = 2, wiad = true): void {
   const st = stanRynkuTr(s);
@@ -47,7 +48,7 @@ function pierwokupDnia(s: StanGry): void {
     const naj = [...l.of].sort((a, b) => b.kw - a.kw)[0];
     l.rozstrz = Math.max(l.rozstrz, dzis + 3); // klub musi poczekać na Twoją decyzję
     st.prop.push({ id: `pk${dzis.toString(36)}${(st.n++).toString(36)}`, typ: "pierwokup", z: z.id, k: u.id, kw: naj.kw, lic: l.id, dz: dzis, odp: dzis + 3, st: "czeka" });
-    wiadomosc(s, `✋ Prawo pierwokupu: ${u.nazwa} chce sprzedać ${imieINazwisko(z)} — najlepsza oferta ${zl(naj.kw)}${s.kluby[naj.k] ? ` (${s.kluby[naj.k].nazwa})` : ""}. Masz 3 dni, żeby ją wyrównać (Transfery).`);
+    wiadomosc(s, `✋ Prawo pierwokupu: ${u.nazwa} ${czTer(u.nazwa, "chce", "chcą")} sprzedać ${bierOsoby(z)} — najlepsza oferta ${zl(naj.kw)}${s.kluby[naj.k] ? ` (${s.kluby[naj.k].nazwa})` : ""}. Masz 3 dni, żeby ją wyrównać (Transfery).`);
   }
 }
 

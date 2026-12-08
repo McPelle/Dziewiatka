@@ -10,6 +10,7 @@ import { dataTxt } from "./teksty";
 import { kronikaSwiata } from "./wiesci";
 import type { Decyzja, Kontekst, Lancuch, StanRezysera, Szablon, WynikEtapu } from "./typy";
 import { zKlubem } from "../odmiana";
+import { czTer } from "../audyt2026/rodzaj";
 
 type Z = StanGry & { rezyser?: StanRezysera };
 export const MAX_DECYZJI = 2;
@@ -147,7 +148,7 @@ function obserwacje(c: Kontekst, st: StanRezysera) {
     const kiedy = st.pamiec[`miotla:${c.rywalId}`]; const klucz = `miotlaOgl:${c.rywalId}:${s.sezon}`;
     if (kiedy != null && c.dzien - kiedy <= 28 && !st.pamiec[klucz]) {
       st.pamiec[klucz] = 1; const k = s.kluby[c.rywalId];
-      wiad(s, `🧹 Nowa miotła u rywala: ${k.nazwa} prowadzi od niedawna ${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}. Mało materiałów do analizy — drużyny po zmianie trenera często grają na zwiększonej ambicji.`);
+      wiad(s, `🧹 Nowa miotła u rywala: ${k.nazwa} ${czTer(k.nazwa, "prowadzi", "prowadzą")} od niedawna ${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}. Mało materiałów do analizy — drużyny po zmianie trenera często grają na zwiększonej ambicji.`);
     }
   }
   // Termin zastępczy po przełożeniu meczu (sezon.ts: aura, naturalna murawa) — konkretna data od Wydziału Gier

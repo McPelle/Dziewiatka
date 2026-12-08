@@ -11,7 +11,7 @@ import { rng, type Rng } from "./los";
 import { firma, kwota, zl } from "./teksty";
 import type { Kontekst, StanRezysera } from "./typy";
 import { narzKlubu, imieINazwisko } from "../odmiana";
-import { ukaranyKlub } from "../audyt2026/rodzaj";
+import { ukaranyKlub, czTer } from "../audyt2026/rodzaj";
 
 interface News { waga: number; tekst: string; klucz: string; po?: () => void }
 const fikcyjny = (k: Klub | undefined, s: StanGry) => !!k && !k.prawdziwy && !k.wlasny && k.id !== s.mojKlub && !k.rezerwaDla;
@@ -67,8 +67,8 @@ function newsyLigi(s: StanGry, st: StanRezysera, liga: Liga, pref: string, r: Rn
   // 3) serie
   for (const w of t) {
     const k = s.kluby[w.klubId]; if (!k || k.id === s.mojKlub) continue; const se = k.seria ?? 0;
-    if (se >= 6) out.push({ waga: 1.2 + (se - 6) * 0.4, klucz: `seriaZ|${lid}|${k.id}|${Math.floor(se / 3)}`, tekst: `🔥 ${pref}: ${k.nazwa} wygrywa ${odm(se, "mecz", "mecze", "meczów")} z rzędu — ${t.indexOf(w) + 1}. miejsce w tabeli.` });
-    if (se <= -6) out.push({ waga: 1 + (-se - 6) * 0.3, klucz: `seriaP|${lid}|${k.id}|${Math.floor(-se / 3)}`, tekst: `🧊 ${pref}: ${k.nazwa} przegrywa ${odm(-se, "mecz", "mecze", "meczów")} z rzędu${fikcyjny(k, s) ? " — w klubie mówi się o zmianie trenera" : ""}.` });
+    if (se >= 6) out.push({ waga: 1.2 + (se - 6) * 0.4, klucz: `seriaZ|${lid}|${k.id}|${Math.floor(se / 3)}`, tekst: `🔥 ${pref}: ${k.nazwa} ${czTer(k.nazwa, "wygrywa", "wygrywają")} ${odm(se, "mecz", "mecze", "meczów")} z rzędu — ${t.indexOf(w) + 1}. miejsce w tabeli.` });
+    if (se <= -6) out.push({ waga: 1 + (-se - 6) * 0.3, klucz: `seriaP|${lid}|${k.id}|${Math.floor(-se / 3)}`, tekst: `🧊 ${pref}: ${k.nazwa} ${czTer(k.nazwa, "przegrywa", "przegrywają")} ${odm(-se, "mecz", "mecze", "meczów")} z rzędu${fikcyjny(k, s) ? " — w klubie mówi się o zmianie trenera" : ""}.` });
   }
   // 4) pogrom kolejki
   const wyn = (liga.wyniki[rr] ?? []).filter((w) => !w.walkower && w.dom !== s.mojKlub && w.gosc !== s.mojKlub).sort((a, b) => Math.abs(b.gd - b.gg) - Math.abs(a.gd - a.gg))[0];

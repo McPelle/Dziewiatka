@@ -19,7 +19,7 @@ execFileSync(path.join(GRA, "node_modules/.bin/esbuild"), [`${P}/katalog.tsx`, "
   `--alias:react-native=./${P}/react-native.ts`, `--alias:@react-native/assets-registry/registry=./${P}/assets-registry.ts`,
   "--loader:.png=file", "--loader:.jpg=file", "--loader:.webp=file", "--loader:.js=jsx", "--jsx=automatic", "--define:__DEV__=false", '--define:process.env.NODE_ENV="production"', "--define:global=window",
   "--resolve-extensions=.web.tsx,.web.ts,.web.js,.tsx,.ts,.js,.jsx,.json", "--log-level=error"], { cwd: GRA, stdio: "inherit" });
-fs.writeFileSync(path.join(KAT, "index.html"), `<!doctype html><html lang="pl"><head><meta charset="utf-8"><style>html,body,#root{height:100%;margin:0;background:#070c14}#root{display:flex}</style></head><body><div id="root"></div><script src="katalog.js"></script></body></html>`);
+fs.writeFileSync(path.join(KAT, "index.html"), `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body,#root{height:100%;margin:0;background:#070c14}#root{display:flex}</style></head><body><div id="root"></div><script src="katalog.js"></script></body></html>`);
 const port = 8890 + Math.floor(Math.random() * 100); const srv = spawn("python3", ["-m", "http.server", String(port)], { cwd: KAT, stdio: "ignore" });
 await new Promise((r) => setTimeout(r, 1000));
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });

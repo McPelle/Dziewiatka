@@ -62,8 +62,8 @@ function Zblizenia() {
   const mecz = { teksturaR: 256, rekawyR: 256 }; // Mecz3D: malujProjekt(…, 256) i malujRekawy(…, 256)
   const pole = (t: string, el: JSX.Element) => <View style={{ marginBottom: 10 }}><Text style={{ color: K.szary, fontSize: 11, marginBottom: 2 }}>{t}</Text>{el}</View>;
   return (<View style={{ padding: 8 }}>
-    {pole("2D miniatura — przód", <div data-zbl="2d_przod"><StrojSvg kit={KIT_Z} szer={W} naszywki={NASZ_Z} sponsorzy={SPON_Z} herb={HERB as unknown as string} numer={10} /></div>)}
-    {pole("2D miniatura — tył", <div data-zbl="2d_tyl"><StrojSvg kit={KIT_Z} szer={W} naszywki={NASZ_Z} sponsorzy={SPON_Z} herb={HERB as unknown as string} numer={10} nazwisko="Lewandowski" tyl /></div>)}
+    {pole("2D miniatura — przód", <div data-zbl="2d_przod" style={{ width: W }}><StrojSvg kit={KIT_Z} szer={W} naszywki={NASZ_Z} sponsorzy={SPON_Z} herb={HERB as unknown as string} numer={10} /></div>)}
+    {pole("2D miniatura — tył", <div data-zbl="2d_tyl" style={{ width: W }}><StrojSvg kit={KIT_Z} szer={W} naszywki={NASZ_Z} sponsorzy={SPON_Z} herb={HERB as unknown as string} numer={10} nazwisko="Lewandowski" tyl /></div>)}
     {pole("2D miniatura — rękaw", <Obraz3D id="2d_rekaw" szer={W} o={{ ...baza, widok: "prawy", piksele: Math.round(W * dpr) }} />)}
     {pole("3D mecz — przód", <Obraz3D id="3d_przod" szer={W} o={{ ...baza, ...mecz, piksele: Math.round(W * dpr) }} />)}
     {pole("3D mecz — tył", <Obraz3D id="3d_tyl" szer={W} o={{ ...baza, ...mecz, tyl: true, piksele: Math.round(W * dpr) }} />)}

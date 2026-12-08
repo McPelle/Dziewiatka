@@ -12,3 +12,6 @@
 - [x] Deterministycznie (bez Math.random).
 - [ ] Gdy PZPN opublikuje Regulamin Strojów Ekstraklasy — podnieść pewność V2 → V i sprawdzić wymiary.
 - [x] Bramkarz z rękami wzdłuż tułowia (stroj3d.ts, skinning).
+- [x] STS PP / Superpuchar: odznaka na prawym rękawie + śliniak STS (nie u niepełnoletnich); LM od baraży, LE/LK od fazy ligowej, wcześniej bez odznak; UEFA Foundation pod odznaką; zwycięzca EURO / obrońca LN (art. 39).
+- [x] Ostrość oznaczeń: SVG rasteryzowane w docelowym rozmiarze (wzorStroju.obrazOstry), atlas meczu 2048/1536 zamiast 512, rękawy z alfą premultiplikowaną i anizotropią, miniatury w pikselach urządzenia (stroj3d `piksele`). Zbliżenia: katalog.mjs `--s zblizenia --zblizenia` + generatory/zblizenia_strojow.py.
+- [ ] Logo STS (kolory, wzór) — zweryfikować, gdy PZPN/STS opublikują księgę znaku; łatka „DEBUT” UEFA 2026/27 — niezaimplementowana.

@@ -6,6 +6,7 @@ import { kasa, morale, relacja, skutki, kibice } from "../efekty";
 import { bier, dop, pelne, zaw } from "../pomoc";
 import { kwota, media, zl } from "../teksty";
 import type { Szablon } from "../typy";
+import { czTer } from "../../audyt2026/rodzaj";
 
 export const plotkaTransferowa: Szablon = {
   id: "plotkaTransferowa", kategoria: "plotki", ikona: "👀", cooldownDni: 45, ciezar: 9,
@@ -21,11 +22,11 @@ export const plotkaTransferowa: Szablon = {
   etapy: {
     start: (c, l, r) => {
       const z = zaw(c, l); const k = c.s.kluby[String(l.dane.klub)]; if (!z || !k) return { koniec: true };
-      const skad = l.dane.zrodlo === "skaut wypatrzony na trybunie" ? `Na ostatnim meczu na trybunie siedział skaut ${k.nazwa} — notował głównie przy akcjach ${dop(z)}.` : l.dane.zrodlo === "dziennikarz" ? `${((m) => m[0].toUpperCase() + m.slice(1))(media(c.szczebel, r))} donosi, że ${k.nazwa} pyta o ${bier(z)}.` : l.dane.zrodlo === "agent zawodnika" ? `Agent ${dop(z)} daje do zrozumienia, że ${k.nazwa} „bardzo konkretnie” pyta o jego klienta.` : `W szatni krąży wieść, że ${k.nazwa} chce ${dop(z)} — chłopak już o tym wie.`;
+      const skad = l.dane.zrodlo === "skaut wypatrzony na trybunie" ? `Na ostatnim meczu na trybunie siedział skaut ${k.nazwa} — notował głównie przy akcjach ${dop(z)}.` : l.dane.zrodlo === "dziennikarz" ? `${((m) => m[0].toUpperCase() + m.slice(1))(media(c.szczebel, r))} donosi, że ${k.nazwa} ${czTer(k.nazwa, "pyta", "pytają")} o ${bier(z)}.` : l.dane.zrodlo === "agent zawodnika" ? `Agent ${dop(z)} daje do zrozumienia, że ${k.nazwa} „bardzo konkretnie” pyta o jego klienta.` : `W szatni krąży wieść, że ${k.nazwa} ${czTer(k.nazwa, "chce", "chcą")} ${dop(z)} — chłopak już o tym wie.`;
       return {
         tekst: `👀 Plotka transferowa: ${skad}${skutki(morale(z, 3))}`,
         decyzja: {
-          tytul: `${k.nazwa} krąży wokół ${dop(z)}`, etap: "reakcja",
+          tytul: `${k.nazwa} ${czTer(k.nazwa, "krąży", "krążą")} wokół ${dop(z)}`, etap: "reakcja",
           tekst: `${pelne(z)} chodzi rozkojarzony. Kibice pytają, czy klub sprzeda swojego najlepszego zawodnika.`,
           opcje: [
             { id: "niesprzedajny", etykieta: "Publicznie: „nie jest na sprzedaż”" },

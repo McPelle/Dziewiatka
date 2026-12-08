@@ -259,7 +259,7 @@ function podsumowanieTygodnia(st: StanZyciaKlubu): string | null {
   const los = new Los("zycie-tydz", st.klubId, st.tydzien);
   const od = (st.dziennik[0]?.d ?? 0) - 7;
   const zd = (st.kronika ?? []).filter((w) => w.d > od && !w.decyzja && w.waga <= 2).slice(0, 2).map((w) => ({ d: w.d, t: w.tekst }));
-  const wyb = [...zd, ...los.kilka(dni, 3 - zd.length)].sort((a, b) => a.d - b.d).map((d) => `• ${d.t.charAt(0).toUpperCase()}${d.t.slice(1)}`);
+  const wyb = [...zd, ...los.kilka(dni, 3 - zd.length)].sort((a, b) => a.d - b.d).map((d) => `• ${(d.t ?? "").charAt(0).toUpperCase()}${(d.t ?? "").slice(1)}`);
   return `🗓 Tydzień w klubie:\n${wyb.join("\n")}`;
 }
 

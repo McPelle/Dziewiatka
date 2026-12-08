@@ -17,6 +17,7 @@ import type { StanGry, Zawodnik } from "./types";
 import { ryzykoMedyczne } from "./rynekTransferowy/przepisy";
 import { UDZIAL_ROLI, umowaZaMeczDostepna, ustawUmoweZaMecz } from "./lista2Reszta/zaMecz";
 import { korektaOceny, nastawienieDoRozmow, poPrzedluzeniu, reakcjaNaPropozycje } from "./poprawkiGracza/przedluzenie";
+import { czTer } from "./audyt2026/rodzaj";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
 export type Rola = "kluczowy" | "rotacja" | "rezerwowy" | "perspektywa";
@@ -205,15 +206,15 @@ export function przetworzNegocjacje(s: StanGry) {
       }
       if (eff >= ask) {
         n.etap = "zawodnik"; n.zadania = zadaniaKontraktowe(s, z); n.odpowiedz = dzis + 1;
-        n.dziennik.push(`✅ ${stary.nazwa} przyjmuje ofertę ${zl(n.oferta.kwota)}. Teraz rozmowy z zawodnikiem${z.agent ? ` i agentem (${z.agent})` : ""}.`);
+        n.dziennik.push(`✅ ${stary.nazwa} ${czTer(stary.nazwa, "przyjmuje", "przyjmują")} ofertę ${zl(n.oferta.kwota)}. Teraz rozmowy z zawodnikiem${z.agent ? ` i agentem (${z.agent})` : ""}.`);
         wiad(s, `✅ ${stary.nazwa} zgadza się sprzedać ${bierOsoby(z)} za ${zl(n.oferta.kwota)} — przejdź do negocjacji kontraktu (Transfery → Negocjacje).`);
       } else if (eff >= ask * 0.8 && n.rundyKlub < 4) {
         const kontra = Math.round((ask + eff) / 2 / 100) * 100;
         n.dziennik.push(`↩ ${stary.nazwa}: kontroferta ${zl(kontra)}.`); n.odpowiedz = dzis + 1e9;
-        wiad(s, `↩ ${stary.nazwa} odpowiada na ofertę za ${bierOsoby(z)}: chce ${zl(kontra)}.`);
+        wiad(s, `↩ ${stary.nazwa} ${czTer(stary.nazwa, "odpowiada", "odpowiadają")} na ofertę za ${bierOsoby(z)}: chce ${zl(kontra)}.`);
       } else {
-        n.etap = "zerwana"; n.dziennik.push(`❌ ${stary.nazwa} odrzuca — oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}.`);
-        wiad(s, `❌ ${stary.nazwa} odrzuca ofertę za ${bierOsoby(z)} (oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}).`);
+        n.etap = "zerwana"; n.dziennik.push(`❌ ${stary.nazwa} ${czTer(stary.nazwa, "odrzuca", "odrzucają")} — oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}.`);
+        wiad(s, `❌ ${stary.nazwa} ${czTer(stary.nazwa, "odrzuca", "odrzucają")} ofertę za ${bierOsoby(z)} (oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}).`);
       }
     } else if (n.etap === "zawodnik") {
       if (!n.zadania) n.zadania = zadaniaKontraktowe(s, z); // starszy zapis gry bez oczekiwań

@@ -21,3 +21,7 @@ export function ukaranyKlub(nazwa: string): string {
   const r = rodzajNazwyKlubu(nazwa);
   return r === "mn" ? "ukarani" : r === "z" ? "ukarana" : r === "n" ? "ukarane" : "ukarany";
 }
+/** Czas teraźniejszy zgodny z liczbą: „Legia odrzuca” / „Czarni odrzucają”. */
+export function czTer(nazwa: string, poj: string, mn: string): string {
+  return rodzajNazwyKlubu(nazwa) === "mn" ? mn : poj;
+}
