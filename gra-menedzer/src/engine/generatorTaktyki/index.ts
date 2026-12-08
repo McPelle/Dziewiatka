@@ -260,7 +260,8 @@ export function asystentTaktyki(s: StanGry): string[] | null {
     const plan = planAsystenta(s, zakres === "sklad" ? { formacja: FORMACJE[t.formacja] ? t.formacja : "4-4-2" } : {});
     if (!plan.poprawny || plan.xi.length < Math.min(11, s.kluby[s.mojKlub].zawodnicy.length)) return null;
     zastosujPlan(s, plan, zakres);
-    return zakres === "wszystko" ? plan.raport.slice(0, 7) : [];
+    const pilne = plan.uwagi.filter((u) => u.startsWith("Żaden bramkarz"));
+    return [...(zakres === "wszystko" ? plan.raport.slice(0, 7) : []), ...pilne];
   } catch (e) { console.warn("generatorTaktyki", e); return null; }
 }
 
