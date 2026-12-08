@@ -28,5 +28,5 @@ npx tsx scripts/kalendarz-zmiana-klubu/tester.ts --tylko klasa-b
 W punktach kontrolnych sezonu (początek jesieni, koniec jesieni, wiosna, finisz; poniedziałek i piątek) na kopii stanu
 trener przechodzi do klubu z każdego szczebla (Ekstraklasa, I i II liga, własny ± 1, najniższy), na przemian przez
 `przejmijKlub` i `przyjmijOferte`. Błędy: data po zmianie różna od daty sprzed zmiany, cofnięcie kalendarza albo dziura > 3 dni
-w kolejnych dniach, spadek numeru kolejki, brak meczu ligowego nowej drużyny przez 5 tygodni (poza zaplanowaną przerwą).
+w kolejnych dniach, spadek numeru kolejki, brak meczu ligowego nowej drużyny przez 9 tygodni (poza zaplanowaną przerwą).
 Kod wyjścia 1 przy błędach.

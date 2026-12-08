@@ -300,9 +300,10 @@ export function wyrownajKalendarzPoZmianieKlubu(s: StanGry, nrPrzed: number): vo
     if (roz < 0 && -roz > 21 && !s.tydzienPrzerwy && s.kolejka >= Math.ceil(ileKolejek(s) / 2) && s.zimaSezon !== s.sezon) {
       // liga nowego klubu jest już po przerwie zimowej w swoim terminarzu, a Ty jeszcze nie — przerwa zimowa z nowym klubem od dziś
       // do tygodnia jego najbliższej kolejki (urlop + przygotowania, min. 2 tygodnie przygotowań), zamiast kilkunastu „pustych” tygodni
+      const st = dataGry(s); st.setDate(st.getDate() + roz); // „dziś” — liczone przed startem okresu (potem dataGry zwraca datę okresu)
       s.zimaSezon = s.sezon; rozpocznijOkres(s, "zima");
       const okr = s.okres as import("./okres").Okres | undefined; // rozpocznijOkres ustawia okres — TS zawęża s.okres do never
-      if (okr) { const o = okr, st = new Date(dataGry(s)); st.setDate(st.getDate() + roz); o.start = st.toISOString(); o.dzien = 0;
+      if (okr) { const o = okr; o.start = st.toISOString(); o.dzien = 0;
         o.dniPrzygotowan = Math.min(Math.max(14, o.dniPrzygotowan), -roz); o.dniUrlopu = -roz - o.dniPrzygotowan; s.dzien = 0; }
       break;
     }

@@ -213,7 +213,9 @@ function rysujEq(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
   let t = `<path d="${KSZTALT.serce}" fill="#0b1d4f" stroke="#ffffff" stroke-width="3.5"/>` +
     `<path d="M50,86 C30,70 18,56 18,40 C18,27 27,19 36,19 C43,19 47,24 50,30 C53,24 57,19 64,19 C73,19 82,27 82,40 C82,56 70,70 50,86 Z" fill="none" stroke="#13a3e0" stroke-width="4"/>` +
     `<path d="M50,68 C40,60 32,52 32,42 C32,36 36,32 41,32 C45,32 48,35 50,39 C52,35 55,32 59,32 C64,32 68,36 68,42 C68,52 60,60 50,68 Z" fill="#ffffff"/>`;
-  if (tryb === "naszywka") return svg(100, 110, t);
+  // naszywka: pod sercem cel kampanii (EURO / WORLD CUP + rok) — w grze odróżnia eliminacje EURO od eliminacji MŚ (prawdziwa
+  // odznaka European Qualifiers jest wspólna; wstęga z celem to konwencja gry)
+  if (tryb === "naszywka") return e.cel ? svg(100, 122, t + napis(50, 112, e.cel, 10.5, "#ffffff", { obw: "#0b1d4f", sw: 3, maxW: 96 })) : svg(100, 110, t);
   t += napis(50, 124, "EUROPEAN QUALIFIERS", 9.5, "#ffffff", { obw: "#0b1d4f", sw: 2.6, maxW: 98 }) + (e.cel ? napis(50, 138, e.cel, 9, "#13a3e0", { obw: "#0b1d4f", sw: 2.4, maxW: 98 }) : "");
   return svg(100, 144, t);
 }

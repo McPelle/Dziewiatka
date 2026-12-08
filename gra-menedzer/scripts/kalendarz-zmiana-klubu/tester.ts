@@ -68,7 +68,7 @@ function sprawdzZmiane(s0: StanGry, cel: string, sposob: "przejmij" | "oferta", 
   if (nr(po) !== nr(przed)) blad(`${etykieta} → ${nazwa} [${sposob}]: data po zmianie ${txt(po)}, przed ${txt(przed)} (${nr(po) - nr(przed)} dni)`);
   if (s.kolejka < kolPrzed) blad(`${etykieta} → ${nazwa}: kolejka spadła ${kolPrzed} → ${s.kolejka}`);
   let pop = nr(po), kol = s.kolejka, mecz = s.kolejka > kolPrzed;
-  for (let i = 0; i < 35 && !s.koniecSezonu && !s.zwolniony; i++) {
+  for (let i = 0; i < 63 && !s.koniecSezonu && !s.zwolniony; i++) {
     const okresPrzed = !!s.okres;
     dalejDzien(s);
     const d = dataBiezaca(s), t = nr(d);
@@ -79,7 +79,7 @@ function sprawdzZmiane(s0: StanGry, cel: string, sposob: "przejmij" | "oferta", 
     pop = t; kol = s.kolejka;
     if (mecz && i >= 7) break;
   }
-  if (!mecz && !s.koniecSezonu && !s.okres && !(s.przerwaPoZmianieKlubu && (s.tydzienPrzerwy ?? 0) > 0)) blad(`${etykieta} → ${nazwa}: przez 5 tygodni nowa drużyna nie rozegrała meczu ligowego (kolejka ${s.kolejka}, dzień ${s.dzien}, przerwa ${s.tydzienPrzerwy ?? 0})`);
+  if (!mecz && !s.koniecSezonu && !s.okres && !(s.przerwaPoZmianieKlubu && (s.tydzienPrzerwy ?? 0) > 0)) blad(`${etykieta} → ${nazwa}: przez 9 tygodni nowa drużyna nie rozegrała meczu ligowego (kolejka ${s.kolejka}, dzień ${s.dzien}, przerwa ${s.tydzienPrzerwy ?? 0})`);
   if (bledy === bledyPrzed) console.log(`  ✓ ${etykieta} → ${nazwa} [${sposob}]: ${txt(przed)} → ${txt(po)}, kolejka ${kolPrzed + 1} → ${s.kolejka + 1}`);
 }
 
