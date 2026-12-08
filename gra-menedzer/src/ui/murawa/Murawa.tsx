@@ -27,6 +27,7 @@ import { odm } from "../../engine/losuj";
 import { leniwy } from "../leniwe/leniwy";
 import { Stadion3DWidok } from "../leniwe/trojwymiar";
 import { grafika3D } from "../leniwe/grafika";
+import { WyborSiatki } from "../osrodek/WyborSiatki"; // siatki bramkowe (engine/osrodek)
 import type { PropsPodgladu } from "./PodgladMurawy3D";
 
 const PodgladMurawy3D = leniwy<PropsPodgladu>(() => import("./PodgladMurawy3D").then((m) => m.PodgladMurawy3D), {
@@ -275,6 +276,7 @@ function Koszenie({ s, szer, odsw }: { s: StanGry; szer: number; odsw: () => voi
           <Text style={[st.maly, { fontSize: 11.5, marginTop: 6 }]}>Dzień przed meczem greenkeeper kosi płytę we wzór i maluje linie. Polanie przed meczem i w przerwie przyspiesza grę po ziemi.</Text>
         </Sekcja>
       ) : null}
+      <WyborSiatki s={s} odsw={odsw} />
     </>
   );
 }

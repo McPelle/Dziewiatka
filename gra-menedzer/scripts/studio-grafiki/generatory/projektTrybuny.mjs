@@ -37,7 +37,8 @@ for (let i = 0; i < 30; i++) { // samouczek wjeżdża z opóźnieniem (obciążo
 }
 if (!(await klik(p.getByText(/· trener /)))) { await klik("Więcej", { dokladnie: true }); await klik("Mój klub"); }
 for (let i = 0; i < 40 && !(await p.getByText("🎨 Projekt trybuny").count()); i++) { await p.mouse.move(195, 600); await p.mouse.wheel(0, 900); await czekaj(1500); } // karta klubu doczytuje sekcje leniwie
-await klik(p.getByText("🎨 Projekt trybuny").last(), { limit: 60000 }); await czekaj(14000);
+if (!(await klik(p.getByText("🎨 Projekt trybuny").last(), { limit: 60000 }))) await p.evaluate(() => { const e = [...document.querySelectorAll("div")].filter((d) => d.textContent?.trim() === "🎨 Projekt trybuny").pop(); (e?.closest("[tabindex]") ?? e)?.click(); }); // obciążona maszyna: klik Playwrighta nie zdąży — klik w DOM
+await czekaj(14000);
 const wynik = { klub: KLUB };
 await zrzut("projekt_3d_duch");
 // przewiń okno do sekcji lokalizacji i zrób zrzut 3D z bliska

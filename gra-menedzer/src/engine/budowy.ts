@@ -6,6 +6,7 @@ import { kosztObiektu, OBIEKTY_NAZWY, poziomObiektu, MAX_POZIOM_OBIEKTU, wariant
 import type { Obiekty, StanGry } from "./types";
 import { walidujPozycje, wymiaryTrybuny } from "./ukladTrybun";
 import { bladLicencyjny, NAZWY, STANDARD_MN, OPIS_STANDARDU, wplywProjektu, type ProjektTrybuny, type Standard } from "./projektTrybuny";
+import { zFirma } from "./audyt2026/firma";
 type TypObiektu = keyof Obiekty;
 
 export type CelBudowy = { rodzaj: "stadion"; wariant: number; projekt?: ProjektTrybuny } | { rodzaj: "obiekt"; typ: TypObiektu; standard?: Standard };
@@ -173,7 +174,7 @@ function zakonczBudowe(s: StanGry, b: Budowa) {
   }
   if (b.opoznienie > 0 && f.rzetelnosc < 0.9) {
     const kara = Math.round(b.koszt * Math.min(0.1, b.opoznienie * 0.003) / 100) * 100;
-    if (kara > 0) { k.kasa += kara; wiad(s, `⚖️ Kara umowna od firmy ${f.nazwa} za ${odm(b.opoznienie, "dzień", "dni", "dni")} opóźnienia: +${zl(kara)}.`); }
+    if (kara > 0) { k.kasa += kara; wiad(s, `⚖️ Kara umowna od ${zFirma(f.nazwa, "dop")} za ${odm(b.opoznienie, "dzień", "dni", "dni")} opóźnienia: +${zl(kara)}.`); }
   }
   s.budowy = budowyKlubu(s).filter((x) => x.id !== b.id);
 }

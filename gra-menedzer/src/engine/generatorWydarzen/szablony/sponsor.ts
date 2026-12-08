@@ -3,6 +3,7 @@ import type { Sponsor, SponsorTyp } from "../../types";
 import { kasa, kibice, skutki, zarzad } from "../efekty";
 import { firma, kwota, zl } from "../teksty";
 import type { Kontekst, Szablon } from "../typy";
+import { zFirma } from "../../audyt2026/firma";
 
 const pam = (c: Kontekst) => (c.s as unknown as { rezyser?: { pamiec: Record<string, number> } }).rezyser?.pamiec ?? {};
 const zwykly = (sp: Sponsor) => !/^(Dotacja —|Budżet Gminy)/.test(sp.nazwa) && sp.wartosc > 0;
@@ -44,15 +45,15 @@ export const sponsorSieWycofuje: Szablon = {
         if (r.szansa(0.55 + (c.kibice - 50) / 200)) { const stara = sp.wartosc; sp.wartosc = kwota(sp.wartosc * (0.6 + r.f() * 0.2)); return { tekst: `🤝 Udało się: ${sp.nazwa} zostaje, ale obniża kwotę z ${zl(stara)} do ${zl(sp.wartosc)} za sezon.`, koniec: true }; }
         usun(); return { tekst: `🚪 Rozmowy nic nie dały — ${sp.nazwa} odchodzi.${skutki(zarzad(c.s, -2))}`, koniec: true };
       }
-      if (o === "zgoda") { usun(); return { tekst: `📄 Rozwiązanie umowy z firmą ${sp.nazwa} za porozumieniem stron — odstępne ${zl(kwota(sp.wartosc * 0.1))}.${skutki(kasa(c.s, kwota(sp.wartosc * 0.1)))}`, koniec: true }; }
+      if (o === "zgoda") { usun(); return { tekst: `📄 Rozwiązanie umowy z ${zFirma(sp.nazwa, "narz")} za porozumieniem stron — odstępne ${zl(kwota(sp.wartosc * 0.1))}.${skutki(kasa(c.s, kwota(sp.wartosc * 0.1)))}`, koniec: true }; }
       usun();
-      if (r.szansa(0.5)) return { tekst: `⚖️ Firma ${sp.nazwa} zapłaciła karę umowną (${zl(kwota(sp.wartosc * 0.3))}), żeby nie iść do sądu. Mosty spalone.${skutki(kasa(c.s, kwota(sp.wartosc * 0.3)))}`, koniec: true };
+      if (r.szansa(0.5)) return { tekst: `⚖️ ${zFirma(sp.nazwa, "mian")} zapłaciła karę umowną (${zl(kwota(sp.wartosc * 0.3))}), żeby nie iść do sądu. Mosty spalone.${skutki(kasa(c.s, kwota(sp.wartosc * 0.3)))}`, koniec: true };
       l.dane.wartosc = sp.wartosc;
       return { tekst: `⚖️ ${sp.nazwa} odmówił zapłaty kary umownej — klub kieruje pozew do sądu gospodarczego.${skutki(kasa(c.s, -kwota(sp.wartosc * 0.04 + 500)))}`, dalej: { etap: "sad", zaDni: r.int(40, 90) } };
     },
     sad: (c, l, r) => {
       const w = Number(l.dane.wartosc);
-      return r.szansa(0.6) ? { tekst: `⚖️ Sąd przyznał klubowi rację w sporze z firmą ${l.dane.nazwa}: kara umowna i koszty — ${zl(kwota(w * 0.35))}.${skutki(kasa(c.s, kwota(w * 0.35)))}`, koniec: true } : { tekst: `⚖️ Sąd oddalił pozew przeciwko firmie ${l.dane.nazwa} — klub pokrywa koszty procesu.${skutki(kasa(c.s, -kwota(w * 0.05 + 800)), zarzad(c.s, -2))}`, koniec: true };
+      return r.szansa(0.6) ? { tekst: `⚖️ Sąd przyznał klubowi rację w sporze z ${zFirma(l.dane.nazwa, "narz")}: kara umowna i koszty — ${zl(kwota(w * 0.35))}.${skutki(kasa(c.s, kwota(w * 0.35)))}`, koniec: true } : { tekst: `⚖️ Sąd oddalił pozew przeciwko ${zFirma(l.dane.nazwa, "miejsc")} — klub pokrywa koszty procesu.${skutki(kasa(c.s, -kwota(w * 0.05 + 800)), zarzad(c.s, -2))}`, koniec: true };
     },
   },
 };
@@ -83,7 +84,7 @@ export const nowySponsor: Szablon = {
     reakcja: (c, l, r, o) => {
       if (o === "odrzuc") return { tekst: `✋ Podziękowałeś ${l.dane.nazwa} — temat zamknięty.`, koniec: true };
       let w = Number(l.dane.wartosc);
-      if (o === "negocjuj") { if (r.szansa(0.5)) w = kwota(w * 1.25); else return { tekst: `🙄 Właściciel firmy ${l.dane.nazwa} uznał, że „klub za dużo sobie wyobraża” i wycofał ofertę.`, koniec: true }; }
+      if (o === "negocjuj") { if (r.szansa(0.5)) w = kwota(w * 1.25); else return { tekst: `🙄 Właściciel ${zFirma(l.dane.nazwa, "dop")} uznał, że „klub za dużo sobie wyobraża” i wycofał ofertę.`, koniec: true }; }
       (c.s.sponsorzy ??= []).push({ nazwa: String(l.dane.nazwa), wartosc: w, typ: l.dane.typ as SponsorTyp, sezonDo: c.s.sezon, patron: c.szczebel === "amatorski" });
       return { tekst: `✍️ Umowa podpisana: ${l.dane.nazwa} — ${opisTypu(l.dane.typ as SponsorTyp)}, ${zl(w)} za sezon.${skutki(kibice(c.s, 1), zarzad(c.s, 2))}`, koniec: true, moment: { tytul: `Nowy partner: ${l.dane.nazwa}`, waga: 1, ikona: "✍️" } };
     },

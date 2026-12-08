@@ -10,6 +10,7 @@ import { dzienGry, losS, mojKlub, osobaPoId, stanSponsoringu, szczebelKlubu, wia
 import type { KodBranzy, SprawaSponsora } from "./typy";
 import { imieINazwisko, zKlubem } from "../odmiana";
 import { odm } from "../losuj";
+import { zFirma } from "../audyt2026/firma";
 
 type Wynik = string;
 interface RodzajSprawy {
@@ -61,8 +62,8 @@ function sprawaKonkurencja(s: StanGry): boolean {
   const of = generujOferte(s, sp.typ, `konk|${dzienGry(s)}`, { konkurencja: true, branza: u.branza === "samorzad" ? undefined : u.branza, mnoznik: 1.15 + los.f() * 0.25 });
   of.sponsor.wartosc = Math.max(of.sponsor.wartosc, zaokr(sp.wartosc * (1.15 + los.f() * 0.3))); of.sponsor.umowa.kwotaStala = of.sponsor.wartosc; of.kwotaWyjsciowa = of.sponsor.wartosc;
   stanSponsoringu(s).oferty.unshift(of);
-  nowa(s, { kod: "konkurencja", sponsor: sp.nazwa, typ: sp.typ, tytul: `Konkurencja ${/^Firma\b/.test(sp.nazwa) ? "" : "firmy "}${sp.nazwa} chce przejąć miejsce`,
-    tekst: `${of.sponsor.nazwa} (${u.branza === of.sponsor.umowa.branza ? "ta sama branża co obecny partner" : "inna branża"}) oferuje ${zlS(of.sponsor.wartosc)} za sezon zamiast obecnych ${zlS(sp.wartosc)} od firmy ${sp.nazwa}. Zmiana oznacza karę za zerwanie umowy; oferta czeka w zakładce Oferty.`,
+  nowa(s, { kod: "konkurencja", sponsor: sp.nazwa, typ: sp.typ, tytul: `Konkurencja ${zFirma(sp.nazwa, "dop")} chce przejąć miejsce`,
+    tekst: `${of.sponsor.nazwa} (${u.branza === of.sponsor.umowa.branza ? "ta sama branża co obecny partner" : "inna branża"}) oferuje ${zlS(of.sponsor.wartosc)} za sezon zamiast obecnych ${zlS(sp.wartosc)} od ${zFirma(sp.nazwa, "dop")}. Zmiana oznacza karę za zerwanie umowy; oferta czeka w zakładce Oferty.`,
     opcje: [{ id: "lojalnosc", etykieta: "Zostać przy obecnym partnerze", opis: "lojalność się opłaca" }, { id: "renegocjacja", etykieta: "Pokazać ofertę obecnemu sponsorowi", opis: "może dołoży, może się obrazi" }, { id: "rozwaz", etykieta: "Rozważyć zmianę (oferta w zakładce Oferty)" }],
     domyslna: "rozwaz", terminDni: 8, dane: { oferta: of.id } });
   return true;
@@ -86,7 +87,7 @@ function sprawaSkandalSponsora(s: StanGry): boolean {
   const kand = aktywniS(s).filter((x) => x.umowa && x.umowa.branza !== "samorzad"); if (!kand.length) return false;
   const sp = los.z(kand); const u = umowaS(s, sp);
   const co = los.z(["prokuratura bada zamówienia publiczne firmy", "pracownicy skarżą się na niewypłacone pensje", "firma zatruła rzekę — kontrola inspekcji środowiska", "zarzuty wyłudzenia VAT wobec zarządu", "afera z oszukanymi klientami na pierwszych stronach gazet"]);
-  nowa(s, { kod: "skandalSponsora", sponsor: sp.nazwa, typ: sp.typ, tytul: /^Firma\b/.test(sp.nazwa) ? `Afera: ${sp.nazwa}` : `Afera w firmie ${sp.nazwa}`,
+  nowa(s, { kod: "skandalSponsora", sponsor: sp.nazwa, typ: sp.typ, tytul: `Afera w ${zFirma(sp.nazwa, "miejsc")}`,
     tekst: `Głośno o ${sp.nazwa}: ${co}. Kibice pytają, czy klub dalej będzie nosił to logo.${u.klauzule.skandal ? " Umowa ma klauzulę etyczną — rozwiązanie bez kary jest możliwe." : " Umowa nie ma klauzuli etycznej — zerwanie oznacza karę."}`,
     opcje: [{ id: "rozwiaz", etykieta: u.klauzule.skandal ? "Rozwiązać umowę z klauzuli etycznej" : "Zerwać mimo kary" }, { id: "czekaj", etykieta: "Poczekać na wyjaśnienia" }],
     domyslna: "czekaj", terminDni: 7 });
