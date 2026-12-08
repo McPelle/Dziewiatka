@@ -37,12 +37,17 @@ const MIN_POZ: Record<Pozycja, number> = { BR: 2, OBR: 5, POM: 5, NAP: 3 };
 const aktywny = (k?: Klub) => !!k && !k.pozaLiga && !k.pozaPiramida && !k.wycofany;
 const wolne = (s: StanGry, k: Klub) => przepisyKadry(s, k.poziom).limit - k.zawodnicy.length;
 
+/** Start kariery (przegladKadrAI(s, true)): klub gracza też dostaje wypożyczonych „na ogranie” — kadrę skompletował jeszcze
+ *  poprzedni sztab, przed przyjściem trenera. Bez tego kluby AI III/IV ligi startowały z 23 nazwiskami (wypożyczeni z
+ *  Ekstraklasy/I ligi), a klub gracza z 18 — gracz bez transferów był najsłabszy w lidze i zwalniany w połowie wiosny. */
+let startKariery = false;
 /** Kluby, do których wolno wypożyczyć / sprzedać nadmiarowego zawodnika (niżej, aktywne, z miejscem, w regionie od IV ligi). */
-function cele(s: StanGry, k: Klub, z: Zawodnik, od: number, doP: number): Klub[] {
+function cele(s: StanGry, k: Klub, z: Zawodnik, od: number, doP: number, zKlubemGracza = false): Klub[] {
   const mojeZespoly = new Set(zespolyKlubu(s, s.mojKlub).map((x) => x.id));
   const out: Klub[] = [];
   for (const c of Object.values(s.kluby)) {
-    if (!aktywny(c) || c.id === k.id || c.rezerwaDla || mojeZespoly.has(c.id) || c.id === s.mojKlub) continue;
+    const gracz = c.id === s.mojKlub;
+    if (!aktywny(c) || c.id === k.id || c.rezerwaDla || (!gracz && mojeZespoly.has(c.id)) || (gracz && !zKlubemGracza)) continue;
     if (c.poziom < k.poziom + od || c.poziom > k.poziom + doP) continue;
     if (c.poziom >= 4 && (c.woj ?? "") !== (k.woj ?? "")) continue;
     if (wolne(s, c) < 2) continue;
@@ -53,9 +58,10 @@ function cele(s: StanGry, k: Klub, z: Zawodnik, od: number, doP: number): Klub[]
 }
 
 function wypozycz(s: StanGry, z: Zawodnik, k: Klub, r: Rng): Klub | null {
-  const lista = cele(s, k, z, 1, k.poziom <= 2 ? 2 : 1).filter((c) => wolnoWypozyczycAI(s, z, k, c));
+  const lista = cele(s, k, z, 1, k.poziom <= 2 ? 2 : 1, startKariery).filter((c) => wolnoWypozyczycAI(s, z, k, c));
   const c = r.wazone(lista, (x) => (x.poziom === k.poziom + 1 ? 2 : 1) * ((x.woj ?? "") === (k.woj ?? "") ? 2 : 1));
   if (!c) return null;
+  if (c.id === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🔁 ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}) dołącza do Was na wypożyczenie z ${dopKlubu(k.nazwa)} do końca sezonu — umowę dopiął jeszcze poprzedni sztab. Macierzysty klub chce, żeby grał.` });
   k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
   z.klubId = c.id; c.zawodnicy.push(z.id);
   z.macierzysty = k.id; z.wypozyczenieDo = s.koniecSezonu ? s.sezon + 1 : s.sezon;
@@ -227,6 +233,8 @@ export function przegladKadrAI(s: StanGry, start = false): void {
   const konc = new Map<number, boolean>();
   const koncP = (poziom: number) => { if (!konc.has(poziom)) konc.set(poziom, koncowkaOkna(s, poziom)); return konc.get(poziom)!; };
   const mojeZespoly = new Set(zespolyKlubu(s, s.mojKlub).map((x) => x.id));
+  startKariery = start;
+  try {
   for (const k of Object.values(s.kluby)) {
     if (!aktywny(k) || k.id === s.mojKlub || mojeZespoly.has(k.id)) continue;
     const p = przepisyKadry(s, k.poziom); const n = k.zawodnicy.length;
@@ -244,4 +252,5 @@ export function przegladKadrAI(s: StanGry, start = false): void {
     }
     if (cel != null && cel < n) porzadkujKadreAI(s, k, cel, okno);
   }
+  } finally { startKariery = false; }
 }

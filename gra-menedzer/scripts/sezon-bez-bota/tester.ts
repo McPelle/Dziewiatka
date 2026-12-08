@@ -1,0 +1,60 @@
+// Test regresji: jeden sezon BEZ żadnej decyzji gracza (tylko „Dalej” — dalejDzien) na kilku szczeblach.
+// Sezon musi dojść do końca (s.koniecSezonu) w rozsądnej liczbie dni, a kalendarz nie może stanąć.
+// Jedyną legalną blokadą jest zwolnienie trenera (Pulpit pokazuje wtedy ekran „Zostałeś zwolniony” z listą klubów) —
+// tester robi wtedy to samo co gracz: podpisuje pierwszy klub z listy i gra dalej (zgłasza to w raporcie).
+//   npx tsx scripts/sezon-bez-bota/tester.ts [--ziarna 2026,7] [--szczeble 1,2,4,5,B,max]  (B = klasa B, max = najniższa klasa ścieżki) [--dni 520] [--bez-zwolnien]
+//   --bez-zwolnien: zwolnienie traktowane jako błąd (do strojenia balansu „asystent prowadzi drużynę”).
+import "../testy-gry/srodowisko"; // zaślepki natywne — przed silnikiem
+import { ustawZiarno, przywrocLosowosc } from "../testy-gry/srodowisko";
+
+const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
+
+async function main() {
+  const { nowaGra, tabelaLigi } = await import("../../src/engine/swiat");
+  const { rozpocznijKariere, przejmijKlub, wolneKlubyDlaZwolnionego, mojaLiga } = await import("../../src/engine/sezon");
+  const { dalejDzien } = await import("../../src/engine/dzien");
+  const { dataGry } = await import("../../src/engine/extranet");
+  const { dataOkresu } = await import("../../src/engine/okres");
+  const ziarna = arg("--ziarna", "2026").split(",").map(Number);
+  const szczeble = arg("--szczeble", "1,2,4,5,B,max").split(",");
+  const maxDni = Number(arg("--dni", "520"));
+  const bezZwolnien = process.argv.includes("--bez-zwolnien");
+  let bledy = 0;
+  for (const ziarno of ziarna) for (const sz of szczeble) {
+    ustawZiarno(ziarno);
+    const s = nowaGra("Tester Bez Bota");
+    const kluby = Object.values(s.kluby).filter((k) => !k.rezerwaDla && !k.pozaPiramida && !(k as { pozaLiga?: boolean }).pozaLiga);
+    const poziom = sz === "max" ? Math.max(...kluby.map((k) => k.poziom)) : sz === "B" ? s.ligi.findIndex((l) => /klasa b/i.test(l.nazwa ?? "")) + 1 : Number(sz);
+    const klub = poziom === 1 ? (kluby.find((k) => k.nazwa === "Górnik Zabrze") ?? kluby.find((k) => k.poziom === 1)) : kluby.find((k) => k.poziom === poziom);
+    if (!klub) { console.log(`✗ [${ziarno}] szczebel ${sz}: brak klubu`); bledy++; continue; }
+    rozpocznijKariere(s, klub.id);
+    const liga = s.ligi[poziom - 1]?.nazwa ?? `poziom ${poziom}`;
+    const zwolnienia: string[] = [];
+    let stoi = 0, dni = 0, ostatnia = "", blad = "";
+    const data = () => (s.okres ? dataOkresu(s) : dataGry(s)).toISOString().slice(0, 10) + `|${s.kolejka}|${s.dzien ?? 0}|${s.okres?.dzien ?? ""}`;
+    for (; dni < maxDni && !s.koniecSezonu; dni++) {
+      if (s.zwolniony) {
+        const t = tabelaLigi(s, mojaLiga(s)); const m = t.findIndex((w) => w.klubId === s.mojKlub) + 1;
+        zwolnienia.push(`${s.kluby[s.mojKlub]?.nazwa} po ${s.kolejka}. kolejce (${m}/${t.length}, ${t[m - 1]?.pkt ?? 0} pkt)`);
+        const nowe = wolneKlubyDlaZwolnionego(s);
+        if (bezZwolnien || !nowe.length) { blad = nowe.length ? "zwolnienie (--bez-zwolnien)" : "zwolniony i brak klubów do objęcia — gracz utknąłby"; break; }
+        przejmijKlub(s, nowe[0]);
+        continue;
+      }
+      dalejDzien(s);
+      const d = data();
+      stoi = d === ostatnia ? stoi + 1 : 0; ostatnia = d;
+      if (stoi >= 10) { blad = `kalendarz stoi od 10 dni (${d}${s.okres ? `, okres ${s.okres.rodzaj}` : ""})`; break; }
+    }
+    if (!blad && !s.koniecSezonu) blad = `sezon nie skończył się po ${maxDni} dniach (kolejka ${s.kolejka}, dzień ${s.dzien ?? 0}${s.okres ? `, okres ${s.okres.rodzaj}` : ""})`;
+    let miejsce = "";
+    if (!s.zwolniony) { const t = tabelaLigi(s, mojaLiga(s)); const m = t.findIndex((w) => w.klubId === s.mojKlub) + 1; miejsce = `${m}/${t.length}, ${t[m - 1]?.pkt ?? 0} pkt`; }
+    const ok = !blad;
+    if (!ok) bledy++;
+    console.log(`${ok ? "✓" : "✗"} [${ziarno}] ${liga}: ${klub.nazwa} — ${dni} dni${miejsce ? `, ${s.kluby[s.mojKlub]?.nazwa}: ${miejsce}` : ""}${zwolnienia.length ? ` · zwolnienia: ${zwolnienia.join("; ")}` : ""}${blad ? ` · BŁĄD: ${blad}` : ""}`);
+  }
+  przywrocLosowosc();
+  console.log(bledy ? `\n${bledy} błędów` : "\nOK — każdy sezon bez decyzji gracza dobiegł końca");
+  process.exit(bledy ? 1 : 0);
+}
+main();

@@ -46,6 +46,8 @@ type SX = StanGry & { extranet?: StanExtranetu };
 export const extranetStan = (s: StanGry) => (s as SX).extranet;
 
 const PREFIKS = "📋 Extranet:";
+/** Po tylu dniach bez ważnego orzeczenia kierownik drużyny klubu amatorskiego sam umawia zaległe badania (gracz nie utknie). */
+export const ZWLOKA_BADAN = 7;
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
 
 /** Data „dziś" w kalendarzu gry (okres przygotowawczy albo tydzień kolejki: poniedziałek tygodnia kolejki + dzień tygodnia). */
@@ -128,7 +130,7 @@ export function aktualizujExtranet(s: StanGry) {
   const kadra = new Set(klub.zawodnicy);
   for (const id of Object.keys(e.karty)) if (!kadra.has(id)) delete e.karty[id];
   const wygasa: Zawodnik[] = [], wygasly: string[] = [], itcWydane: string[] = [], odnowione: string[] = [];
-  let kosztAuto = 0;
+  let kosztAuto = 0, kosztKier = 0; const zalegle: string[] = [];
   for (const id of klub.zawodnicy) {
     const z = s.zawodnicy[id]; if (!z) continue;
     let k = e.karty[id];
@@ -150,10 +152,16 @@ export function aktualizujExtranet(s: StanGry) {
     if ((klub.poziom <= 3 || e.autoBadania) && k.badaniaTermin === undefined && k.badaniaDo - dzis <= (klub.poziom <= 3 ? 10 : 7)) {
       k.badaniaTermin = dzis; kosztAuto += kosztBadan(s, z); odnowione.push(z.nazwisko);
     }
+    // zabezpieczenie (klub amatorski bez „auto”): zaległe badania > 7 dni — kierownik drużyny umawia je sam. Bez tego gracz,
+    // który nie zajrzał do Extranetu, tracił z protokołu kolejnych zawodników (pod koniec sezonu w składzie zostawało 5).
+    if (k.badaniaTermin === undefined && dzis - Math.max(k.badaniaDo, k.potwierdzony) > ZWLOKA_BADAN) {
+      k.badaniaTermin = dzis; kosztKier += kosztBadan(s, z); zalegle.push(z.nazwisko);
+    }
     if (k.badaniaTermin === undefined && k.badaniaDo >= dzis && k.badaniaDo - dzis <= 14 && k.ostrzezony !== k.badaniaDo) { k.ostrzezony = k.badaniaDo; wygasa.push(z); }
     else if (k.badaniaTermin === undefined && k.badaniaDo > 0 && k.badaniaDo < dzis && k.ostrzezony !== -k.badaniaDo) { k.ostrzezony = -k.badaniaDo; wygasly.push(z.nazwisko); }
   }
   if (kosztAuto > 0 || odnowione.length) { klub.kasa -= kosztAuto; wiad(s, `🩺 Dział medyczny odnowił badania okresowe: ${odnowione.join(", ")}${kosztAuto ? ` (${zl(kosztAuto)})` : ""}.`); }
+  if (zalegle.length) { klub.kasa -= kosztKier; wiad(s, `🩺 Kierownik drużyny nie czekał dłużej i sam umówił zaległe badania lekarskie: ${zalegle.join(", ")}${kosztKier ? ` (${zl(kosztKier)})` : ""} — orzeczenia jutro, potem znów do protokołu. Chcesz, żeby pilnował terminów z wyprzedzeniem? Włącz „auto” w Extranecie (widok klubu).`); }
   if (itcWydane.length) wiad(s, `✅ FIFA TMS: certyfikat ITC — ${itcWydane.join("; ")}. Zawodnik potwierdzony w Extranecie, może grać.`);
   if (wygasly.length) wiad(s, `⛔ Extranet: wygasły badania lekarskie — ${wygasly.join(", ")}. Do czasu nowego orzeczenia ${wygasly.length === 1 ? "nie może być wpisany" : "nie mogą być wpisani"} do protokołu meczowego.`);
   if (wygasa.length) wiad(s, `🩺 Extranet: wkrótce wygasają badania lekarskie — ${wygasa.map((z) => `${z.nazwisko} (do ${dataZNr(e.karty[z.id].badaniaDo)})`).join(", ")}. Umów badania albo zaplanuj „Badania medyczne” w kalendarzu.`);

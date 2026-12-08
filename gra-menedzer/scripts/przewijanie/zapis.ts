@@ -13,7 +13,7 @@ async function main() {
   const plik = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad/przewijanie/zapis.json";
   const poziom = arg("--poziom", "ekstraklasa"), sezony = Number(arg("--sezony", "0")), dni = Number(arg("--dni", "60"));
   const { nowaGra } = await import("../../src/engine/swiat");
-  const { rozpocznijKariere, nowySezon } = await import("../../src/engine/sezon");
+  const { rozpocznijKariere, nowySezon, przejmijKlub, wolneKlubyDlaZwolnionego } = await import("../../src/engine/sezon");
   const { dalejDzien } = await import("../../src/engine/dzien");
   ustawZiarno(2026);
   const s = nowaGra("Tester Przewijania");
@@ -23,8 +23,12 @@ async function main() {
     : kluby.find((k) => k.nazwa === "Górnik Zabrze") ?? kluby.find((k) => k.poziom === 1)!;
   rozpocznijKariere(s, klub.id);
   for (let n = 0; n < sezony; n++) {
-    for (let d = 0; d < 520 && !s.koniecSezonu; d++) dalejDzien(s);
-    if (!s.koniecSezonu) { console.warn(`sezon ${s.sezon} nie skończył się po 520 dniach`); break; }
+    for (let d = 0; d < 520 && !s.koniecSezonu; d++) {
+      // zwolnienie = jedyna blokada wymagająca decyzji (Pulpit: „Zostałeś zwolniony”) — jak gracz: pierwszy klub z listy
+      if (s.zwolniony) { const nowe = wolneKlubyDlaZwolnionego(s); if (!nowe.length) break; console.log(`  zwolniony po ${s.kolejka}. kolejce → ${s.kluby[nowe[0]]?.nazwa}`); przejmijKlub(s, nowe[0]); }
+      dalejDzien(s);
+    }
+    if (!s.koniecSezonu) { console.warn(`sezon ${s.sezon} nie skończył się po 520 dniach (kolejka ${s.kolejka}${s.zwolniony ? ", trener zwolniony" : ""}${s.okres ? `, okres ${s.okres.rodzaj}` : ""})`); break; }
     nowySezon(s);
     console.log(`  sezon zakończony → ${s.sezon}`);
   }

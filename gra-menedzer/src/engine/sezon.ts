@@ -1514,7 +1514,9 @@ function po_meczu(s: StanGry, uSiebie: boolean, gd: number, gg: number, dom: str
   s.zarzad = Math.max(0, Math.min(100, s.zarzad + zmiana));
   for (const id of s.taktyka.sklad) {
     const z = s.zawodnicy[id];
-    z.forma = Math.max(-5, Math.min(5, z.forma + (moje > ich ? 1 : moje < ich ? -1 : 0) + los(-1, 1)));
+    // forma po meczu wraca ku zeru (×0,8): bez tego seria porażek spychała całą XI do −5 (a seria zwycięstw do +5) i wynik
+    // napędzał sam siebie — gracz bez decyzji spadał na dno i był zwalniany, a mocny klub odjeżdżał lidze (kluby AI tej pętli nie mają)
+    z.forma = Math.max(-5, Math.min(5, z.forma * 0.8 + (moje > ich ? 0.8 : moje < ich ? -0.8 : 0) + los(-0.8, 0.8)));
   }
   wiadomosc(s, `${wynik[0].toUpperCase()}${wynik.slice(1)} ${moje}:${ich} ${zKlubem(rywal.nazwa)} (${uSiebie ? "dom" : "wyjazd"}).`);
 }
