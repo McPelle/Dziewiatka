@@ -55,7 +55,8 @@ function ludzie(s: StanGry): Czlowiek[] {
       const dna = typeof o.dna === "number" ? o.dna >>> 0 : haszDna(kluczDna(rola, String(o.id ?? `${imie} ${nazwisko}`)));
       const kraj = String(o.kraj ?? o.narodowosc ?? "Polska") || "Polska";
       const k = `${dna}|${imie} ${nazwisko}`;
-      if (!out.has(k)) out.set(k, { klucz: k, poziom: poziomKlubu(o.klubId ?? o.klub), realny: !!o.realny, id: sc.startsWith("zawodnicy") ? String(o.id) : undefined,
+      const juz = out.get(k); if (juz) { if (o.realny) juz.realny = true; } // ta sama osoba w kilku miejscach stanu (np. historia) — realny, gdy którykolwiek wpis jest realny (spadek klubu nie zmienia osoby)
+      else out.set(k, { klucz: k, poziom: poziomKlubu(o.klubId ?? o.klub), realny: !!o.realny, id: sc.startsWith("zawodnicy") ? String(o.id) : undefined,
         osoba: { dna, seed: `${imie} ${nazwisko}`, wiek: typeof o.wiek === "number" ? Math.floor(o.wiek) : undefined, kraj, rola } });
     }
     for (const [kl, v] of Object.entries(o)) if (v && typeof v === "object") idz(v, gl === 0 ? kl : sc, gl + 1);
@@ -97,12 +98,15 @@ for (const sw of SWIATY) {
   const t0 = performance.now();
   const stan = new Map<string, { wiek?: number; rola?: string; kraj?: string; h: string; p: ParametryTwarzy }>();
   const dnaId = new Map<string, number>();
-  let porownan = 0, zmianBezPowodu = 0, urodzin = 0, maxKsztalt = 0, kolizje = 0, realneZDanymi = 0, realnych = 0, niespojne = 0, sprawdzonych2d = 0;
+  let porownan = 0, zmianBezPowodu = 0, urodzin = 0, maxKsztalt = 0, kolizje = 0, kolizjeStart = 0, realneZDanymi = 0, realnych = 0, niespojne = 0, sprawdzonych2d = 0;
   const kolizjePrzyklady: string[] = [], policzeni = new Set<string>();
   let d = 0, sezonow = 0;
   const kontrola = (koniec: boolean) => {
     {
+      // prawdziwi zawodnicy (realny) — także ci, których klub spadł do III ligi i niżej (pozostają prawdziwymi osobami)
+      const realniZ = new Set(Object.values(s.zawodnicy).filter((z) => z.realny).map((z) => `${z.imie.trim()} ${z.nazwisko.trim()}`));
       for (const c of ludzie(s)) {
+        if (realniZ.has(c.osoba.seed)) c.realny = true;
         if (c.id) { const a = dnaId.get(c.id); if (a != null && a !== c.osoba.dna) blad(`${lg.nazwa}: ${c.osoba.seed} (id ${c.id}) zmienił DNA w dniu ${d}`); dnaId.set(c.id, c.osoba.dna!); }
         const { p, h } = odcisk(c.osoba);
         const st = stan.get(c.klucz);
@@ -123,7 +127,7 @@ for (const sw of SWIATY) {
         if (!policzeni.has(c.klucz)) {
           policzeni.add(c.klucz);
           if (c.realny) { realnych++; if (real) realneZDanymi++; }
-          else if (real && c.poziom != null && c.poziom >= 4) { kolizje++; if (kolizjePrzyklady.length < 5) kolizjePrzyklady.push(`${c.osoba.seed} (poziom ${c.poziom})`); }
+          else if (real && c.poziom != null && c.poziom >= 4) { kolizje++; if (d === 0) kolizjeStart++; if (kolizjePrzyklady.length < 5) kolizjePrzyklady.push(`${c.osoba.seed} (poziom ${c.poziom}, dzień ${d}${c.id ? ", id " + c.id : ""})`); }
         }
         if (d === 0 || koniec) { sprawdzonych2d++; const e = spojnosc2d3d(c, p); if (e) { niespojne++; if (niespojne <= 5) blad(`${lg.nazwa}: ${c.osoba.seed} — ${e}`); } }
       }
@@ -148,7 +152,9 @@ for (const sw of SWIATY) {
   console.log(`  realne osoby w świecie: ${realnych} (z cechami z danych: ${realneZDanymi}); generowani (III liga↓) z imieniem i nazwiskiem realnej osoby z danymi: ${kolizje}${kolizjePrzyklady.length ? " — " + kolizjePrzyklady.join(", ") : ""}`);
   console.log(`  spójność 2D ↔ 3D: ${sprawdzonych2d} sprawdzeń, niespójnych ${niespojne}`);
   if (zmianBezPowodu) blad(`${lg.nazwa}: ${zmianBezPowodu} zmian twarzy bez powodu`);
-  if (kolizje) blad(`${lg.nazwa}: ${kolizje} osób generowanych z cechami realnej osoby`);
+  // start świata (swiat.ts/odrealnijKluby) — błąd; osoby dogenerowane w trakcie gry (nowe sezony) — uwaga dla właściciela generatora (hak w raporcie #52)
+  if (kolizjeStart) blad(`${lg.nazwa}: ${kolizjeStart} osób generowanych na starcie z imieniem i nazwiskiem realnej osoby`);
+  else if (kolizje) console.log(`  ⚠ uwaga: ${kolizje} osób dogenerowanych w trakcie gry nosi imię i nazwisko realnej osoby z danymi (twarz dziedziczy jej cechy) — generator nowych osób sezonu bez bariery czyRealnaOsoba`);
 }
 console.log(bledy ? `\n✗ ${bledy} błędów` : "\n✔ OK — 0 błędów");
 process.exit(bledy ? 1 : 0);

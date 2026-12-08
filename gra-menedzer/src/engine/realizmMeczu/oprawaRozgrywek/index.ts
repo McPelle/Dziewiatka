@@ -137,7 +137,8 @@ export function zasadyOprawy(s: StanGry, m: MeczO, t: TozsamoscRozgrywek): Zasad
   const z = m.zasady; const zl = t.zpn ? Object.values(ZPN).find((x) => x.kod === t.zpn) : undefined;
   const limitLigi = (t.rodzaj === "liga" || t.rodzaj === "baraz") && zl && t.poziom >= 5 ? zl.zmiany[szczebelRegionalny(t.klucz.replace(/^(liga|baraz):/, "").split("@")[0], t.poziom)] : undefined;
   const centralne = sz === "ekstraklasa" || sz === "1liga" || sz === "2liga" || sz === "3liga" || t.rodzaj === "uefa" || t.rodzaj === "pucharPolski" || t.rodzaj === "superpuchar" || t.rodzaj === "reprezentacja";
-  const zmiany = centralne ? "5 zmian w maks. 3 przerwach" : limitLigi !== undefined ? (limitLigi >= 99 ? "zmiany powrotne bez limitu" : `${limitLigi} zmian`) : z ? (z.limit >= 99 ? "zmiany powrotne bez limitu" : `${z.limit} zmian${z.okna ? ` w maks. ${z.okna} przerwach` : ""}`) : "5 zmian w maks. 3 przerwach";
+  // towarzyski kadr A: Przepisy gry (IFAB, przepis 3) — w międzypaństwowych meczach towarzyskich najwyżej 6 zmian
+  const zmiany = t.rodzaj === "reprezentacja" && t.klucz.startsWith("repr:towarzyski:") ? "do 6 zmian (mecz towarzyski)" : centralne ? "5 zmian w maks. 3 przerwach" : limitLigi !== undefined ? (limitLigi >= 99 ? "zmiany powrotne bez limitu" : `${limitLigi} zmian`) : z ? (z.limit >= 99 ? "zmiany powrotne bez limitu" : `${z.limit} zmian${z.okna ? ` w maks. ${z.okna} przerwach` : ""}`) : "5 zmian w maks. 3 przerwach";
   const mlodz = t.rodzaj === "liga" || t.rodzaj === "baraz" ? wymogMlodziezowca(t.poziom, s.sciezka, t.klucz.replace(/^(liga|baraz):/, "")) : 0;
   const pu = m.puchar;
   const dwumecz = !!pu && (!!pu.remis || !!pu.bilans);
@@ -223,7 +224,7 @@ export function planszaOtwarcia(s: StanGry, m: MeczO & Partial<Pick<MeczLive, "t
   const stadion = bezStacji(neutr ?? (kd ? (`${kd.stadion ?? ""}${kd.stadion && kd.miasto && !kd.stadion.includes(kd.miasto) ? `, ${kd.miasto}` : !kd.stadion ? kd.miasto ?? "" : ""}` || `boisko ${kd.nazwa}`) : ""));
   const jub = o.klucz.startsWith("liga:") && o.poziom === 1 && s.sezon === 2026 ? "SEZON STULECIA LIGI · 1927–2027" : undefined;
   const linie: string[] = [];
-  if (o.zasady.var) linie.push(o.rodzaj === "uefa" ? "VAR w wozie realizacyjnym UEFA" : "VAR i AVAR w centrum VAR PZPN");
+  if (o.zasady.var) linie.push(o.rodzaj === "uefa" ? "VAR w wozie realizacyjnym UEFA" : o.rodzaj === "reprezentacja" ? `VAR w wozie realizacyjnym ${o.organizator}` : "VAR i AVAR w centrum VAR PZPN");
   else if (o.zasady.techniczny) linie.push("sędzia techniczny z elektroniczną tablicą");
   if (o.zasady.mlodziezowcy > 0) linie.push(`wymóg: ${o.zasady.mlodziezowcy} ${o.zasady.mlodziezowcy === 1 ? "młodzieżowiec" : "młodzieżowców"} na boisku`);
   if (o.rodzaj !== "liga") linie.push(o.zasady.remis);

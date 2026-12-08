@@ -116,7 +116,7 @@ export function kluczObrazuNaszywki(n: Pick<Naszywka, "emblemat">): string {
 }
 /** JEDNO miejsce deduplikacji naszywek w całej grze: pierwszy element wygrywa; to samo id nigdy dwa razy; w każdym miejscu
  *  najwyżej POJEMNOSC_MIEJSC; ten sam znak nie może się powtórzyć na tym samym rękawie (prawy + pod nim) ani na piersi.
- *  Jedyny wyjątek regulaminowy: logo STS Pucharu Polski na OBU rękawach (prawy i lewy to dwa różne miejsca). */
+ *  (Dawny wyjątek „logo PP na OBU rękawach” — dokument 2012/13 — od STS PP 2025/26 nie obowiązuje: rękawek + śliniak.) */
 export function deduplikujNaszywki(lista: Naszywka[]): Naszywka[] {
   const ids = new Set<string>(), ile = new Map<string, number>(), znakiStrefy = new Map<string, Set<string>>();
   const strefa = (m: Naszywka["miejsce"]) => (m === "rekawPrawy" || m === "rekawPrawyPod" ? "rekawPrawy" : m);

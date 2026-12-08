@@ -64,7 +64,7 @@ export type Emblemat =
 /** Miejsce na koszulce (perspektywa zawodnika: prawy rękaw = prawa ręka zawodnika). */
 export type MiejsceNaszywki =
   | "rekawPrawy" | "rekawPrawyPod"   // naszywka rozgrywek / pod nią druga (sponsor rozgrywek, kampania UEFA)
-  | "rekawLewy"                       // drugi rękaw (PP: logo pucharu na obu rękawach; reprezentacje: kampania)
+  | "rekawLewy"                       // drugi rękaw (reprezentacje: kampania UEFA; STS PP od 2025/26 tylko na prawym + śliniak)
   | "sliniak"                        // przód pod kołnierzykiem, centralnie (sponsor tytularny Betclic 1./2./3. Ligi)
   | "plecyNadNazwiskiem"             // 1. Liga: sponsor rozgrywek nad nazwiskiem
   | "piersNadHerbem";                // oznaczenia mistrza (gwiazdki, tarcza) — FIFA Club World Cup na piersi

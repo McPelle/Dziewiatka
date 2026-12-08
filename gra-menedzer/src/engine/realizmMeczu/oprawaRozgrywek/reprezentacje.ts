@@ -54,15 +54,15 @@ const wers = (t: string) => t.toUpperCase().replace(/\s+/g, " ").trim();
 /** Tożsamość meczu reprezentacji (belka, plansza otwarcia, przerywniki). `faza` — część nazwy meczu po „ — ” (np. „Grupa A — 2. kolejka”). */
 export function tozsamoscReprezentacji(r: Pick<Rozgrywki, "repr" | "kat" | "rok" | "skrot" | "konf" | "nazwa" | "organizator">, logo: { uri: string; prop: number } | null, faza = ""): TozsamoscRozgrywek {
   const repr = r.repr ?? "towarzyski";
-  const [pierwsza, ...reszta] = (r.nazwa ?? "").split(" — ");
-  const nazwa = (pierwsza || nazwaReprRodzaju(repr)).trim();
-  const etap = (faza || reszta.join(" — ")).trim();
-  const final = /^fina[łl]\b/i.test(etap);
   const tur = TURNIEJ.has(repr), tow = repr === "towarzyski";
+  const [pierwsza, ...reszta] = (r.nazwa ?? "").split(" — ");
+  const nazwa = tow ? "Mecz towarzyski" : (pierwsza || nazwaReprRodzaju(repr)).trim();
+  const etap = (faza || reszta.join(" — ")).trim();
+  const final = /^fina[łl]/i.test(etap) && !/^fina[łl]y/i.test(etap);
   const kat = r.kat && r.kat !== "A" ? ` ${r.kat.replace(/^U(\d+)/, "U-$1")}` : "";
   const p0 = paletaR(repr, r.konf);
   const paleta = final ? { ...p0, akcent2: "#f2c14e", zegarTlo: "#f2c14e", zegarTekst: p0.tlo } : !tur && !tow ? { ...p0, tlo: miesz(p0.tlo, "#1a1f2a", 0.25) } : p0;
-  const znak = etap ? wers(etap) : tow ? "MECZ TOWARZYSKI" : tur ? "TURNIEJ FINAŁOWY" : wers(nazwaReprRodzaju(repr));
+  const znak = etap && !/^towarzysk/i.test(etap) ? wers(etap) : tow ? "MECZ TOWARZYSKI" : tur ? "TURNIEJ FINAŁOWY" : wers(nazwaReprRodzaju(repr));
   return {
     klucz: `repr:${repr}:${r.kat ?? "A"}:${r.rok ?? ""}:${r.skrot ?? ""}`, rodzaj: "reprezentacja", nazwa: `${nazwa}${kat && !nazwa.includes(kat.trim()) ? kat : ""}`, krotka: wers(nazwa), znak,
     organizator: r.organizator === "FIFA" ? "FIFA" : r.konf && r.konf !== "UEFA" ? r.konf : "UEFA",

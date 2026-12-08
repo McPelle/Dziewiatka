@@ -38,6 +38,8 @@ MB = json.load(open(f"{KC}/mapa_baza.json"))
 UZ = json.load(open(f"{KC}/uefa_zawodnicy.json"))
 if os.path.exists(f"{KC}/uefa_poprzednie.json"):  # uefa_poprzedni.py --wyjscie uefa_poprzednie.json (wszystkie kluby, sezony 2025/26 i 2024/25)
     UZ += json.load(open(f"{KC}/uefa_poprzednie.json"))
+if os.path.exists(f"{KC}/uefa_starsze.json"):  # uefa_poprzedni.py --sezony 2024,2023 --wyjscie uefa_starsze.json
+    UZ += json.load(open(f"{KC}/uefa_starsze.json"))
 # id klubu w grze ↔ wpis pipeline'u (jak buduj.py: mapa_baza albo kraj-slug)
 po_id = {}
 for k in L:
@@ -79,6 +81,22 @@ for i in range(0, len(tyt), 50):
                 x = mapa[x]
         if cel.get(x):
             t2q[t] = cel[x]
+# linki międzyjęzykowe z kadry („:cs:Matěj Koubek”) — QID z artykułu w tamtej Wikipedii
+iw = {}
+for t in tyt:
+    m = re.match(r"^:?([a-z]{2,3}):(.+)$", t)
+    if m and t not in t2q:
+        iw.setdefault(m.group(1), []).append((t, m.group(2)))
+for jez, lst in iw.items():
+    for i in range(0, len(lst), 50):
+        d = wiki.api({"action": "query", "titles": "|".join(x[1] for x in lst[i:i + 50]), "redirects": 1, "prop": "pageprops", "ppprop": "wikibase_item"}, f"{jez}.wikipedia.org")
+        q = d.get("query", {}); mapa = {x["from"]: x["to"] for k in ("normalized", "redirects") for x in q.get(k, [])}
+        cel = {p["title"]: p.get("pageprops", {}).get("wikibase_item") for p in q.get("pages", []) if not p.get("missing")}
+        for t, x in lst[i:i + 50]:
+            for _ in range(3):
+                x = mapa.get(x, x)
+            if cel.get(x):
+                t2q[t] = cel[x]
 print("artykuły → QID:", len(t2q), "z", len(tyt))
 qs = sorted(set(t2q.values()))
 dane = {}
@@ -93,7 +111,7 @@ for i in range(0, len(qs), 150):
             o["pil"] = True
 
 # 2) zgłoszenia UEFA tego samego klubu (poprzednie sezony)
-uefa = {}
+uefa, uefa_nazw = {}, {}
 for z in UZ:
     t = z.get("translations", {})
     imie = (t.get("firstName", {}) or {}).get("EN") or ""
@@ -101,6 +119,8 @@ for z in UZ:
     for klucz in {n(imie + nazw), n(z.get("internationalName"))}:
         if klucz and z.get("birthDate"):
             uefa.setdefault((z.get("clubId"), klucz), []).append(z)
+    if nazw and z.get("birthDate"):
+        uefa_nazw.setdefault((z.get("clubId"), n(nazw)), []).append(z)
 
 wyn = {}
 for kid, imie, nazw, art, uid in braki:
@@ -111,6 +131,10 @@ for kid, imie, nazw, art, uid in braki:
         wyn[klucz] = {"dataUr": next(iter(o["dob"])), "zr": f"https://www.wikidata.org/wiki/{q}"}
         continue
     c = uefa.get((uid, n(imie + nazw)), [])
+    if not c and imie:  # to samo nazwisko i ten sam początek imienia (≥ 3 litery: „Aleksandar” / „Aleksandr”), jeden kandydat w klubie
+        c = [z for z in uefa_nazw.get((uid, n(nazw)), []) if n(imie)[:3] == n(((z.get("translations", {}).get("firstName") or {}).get("EN")))[:3]]
+        if len({z["id"] for z in c}) != 1:
+            c = []
     if len({z["birthDate"] for z in c}) == 1:
         z = c[0]
         wyn[klucz] = {"dataUr": z["birthDate"], "zr": f"https://comp.uefa.com/v2/players (id {z['id']}, sezon {z.get('_sezonUefa', 2027)})"}
