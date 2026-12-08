@@ -2681,6 +2681,10 @@ export const HERBY_OBCE: Record<string, ImageSourcePropType> = {
 
 /** Nazwa klubu (jak w danych gry albo etykieta klubu) → klucz w HERBY_OBCE. */
 export const HERB_OBCE_NAZWY: Record<string, string> = {
+  "Araz Nakhchivan": "obcy-uefa-2606484",
+  "Kesla FK": "obcy-uefa-74072",
+  "Sfântul Gheorghe": "obcy-uefa-2600716",
+  "Kalev Tallinn": "obcy-uefa-2600097",
   "08 Homburg": "obcy-fc-08-homburg-crest",
   "1. FC Heidenheim": "obcy-uefa-2603791",
   "1. FC Kaiserslautern": "obcy-uefa-3695",
@@ -3918,7 +3922,7 @@ export const HERB_OBCE_NAZWY: Record<string, string> = {
   "CSD Suchitepéquez": "obcy-cd-suchitepequez",
   "CSKA 1948": "obcy-uefa-2610262",
   "CSKA 1948 III": "obcy-uefa-2610262",
-  "CSKA 1948 Sofia": "obcy-uefa-2608297",
+  "CSKA 1948 Sofia": "obcy-uefa-2610262",
   "CSKA Moskwa": "obcy-uefa-54266",
   "CSKA Sofia": "obcy-uefa-2608297",
   "CSKA-Sofia": "obcy-uefa-2608297",

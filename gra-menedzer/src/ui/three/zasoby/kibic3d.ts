@@ -108,7 +108,7 @@ if (uLod > 0.0 && distance(wpK.xyz, cameraPosition) > uLod * (0.8 + 0.4 * aDna.x
       .replace("#include <color_fragment>", `#include <color_fragment>
 // wygląd z DNA miejsca
 float d1 = vDna, d2 = fract(vDna * 7.13 + vInd), d3 = fract(vDna * 13.7 + 0.31), d4 = fract(vInd * 5.9 + vDna * 3.1);
-vec3 skora = lin(d1 < 0.3 ? vec3(0.96, 0.8, 0.69) : d1 < 0.6 ? vec3(0.9, 0.72, 0.58) : d1 < 0.82 ? vec3(0.8, 0.6, 0.46) : d1 < 0.94 ? vec3(0.62, 0.44, 0.32) : vec3(0.42, 0.29, 0.21));
+vec3 skora = lin(d1 < 0.36 ? vec3(0.96, 0.8, 0.69) : d1 < 0.74 ? vec3(0.9, 0.72, 0.58) : d1 < 0.97 ? vec3(0.8, 0.6, 0.46) : d1 < 0.99 ? vec3(0.62, 0.44, 0.32) : vec3(0.42, 0.29, 0.21)); // karnacja polskich trybun (engine/karnacja.ts): jasne, rzadko śniadsze, pojedynczo ciemne
 vec3 wlosy = lin(d2 < 0.28 ? vec3(0.08, 0.07, 0.06) : d2 < 0.55 ? vec3(0.22, 0.15, 0.1) : d2 < 0.7 ? vec3(0.42, 0.3, 0.18) : d2 < 0.8 ? vec3(0.75, 0.62, 0.4) : d2 < 0.9 ? vec3(0.62, 0.62, 0.6) : skora * 1.0);
 // generator starzenia (engine/generatorStarzenia/tlo.ts): wiek z DNA kibica (vInd = ułamek DNA, ten sam co budowaGra.osobaTla) —
 // siwienie i łysina rosną z wiekiem; dzieci i młodzież bez zmian

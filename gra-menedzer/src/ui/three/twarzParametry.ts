@@ -3,6 +3,7 @@
 // i modeli w scenach 3D (twarzModelu.ts) — ta sama osoba wygląda tak samo na portrecie i na boisku.
 // Czysty TypeScript (bez three.js). Wszystkie przesunięcia bitowe — `>>>` (liczby bez znaku).
 import { CECHY_REALNYCH, cechyRealneWlaczone, type CechyRealne } from "../../data/cechyRealnych"; // twarze na podobieństwo (bez zdjęć): scripts/twarze-podobienstwo
+import { AZJA, POLUDNIE, probkaKarnacji } from "../../engine/karnacja";
 import { haszDna, plecZImienia, profilWygladu, type ProfilWygladu, type RolaOsoby } from "../../engine/dna";
 import { plecTla, postarzanieZdjec, punktZero, starzenieOdWygladu, starzenieTwarzy, stylWCzasie, wiekDomyslny, wiekZRejestru, zapamietajWiek, type StarzenieTwarzy } from "../../engine/generatorStarzenia"; // generator starzenia: siwienie, Norwood, zmarszczki, dojrzewanie
 export type { RolaOsoby } from "../../engine/dna";
@@ -33,10 +34,7 @@ export const KOLORY_SKORY = ["#f6d6b8", "#efc7a4", "#e3b08b", "#d29b73", "#bd825
 export const KOLORY_WLOSOW = ["#16110d", "#2a1d14", "#3d2b1c", "#5b3f26", "#7c5a35", "#a27b48", "#cdb07a", "#6f6a66", "#a9a6a2", "#d8c49a"];
 const KOLORY_OCZU = ["#4b3424", "#5e4630", "#3c5f7d", "#5a7a5a", "#6d8aa8", "#2f2a26", "#7a8a6a"];
 
-const AFRYKA = /Nigeria|Senegal|Ghana|Kamerun|Gwinea|Gambia|Angola|Kongo|Mali|Burkina|Wybrzeże|Uganda|Kenia|Erytrea|Komory|Zielonego|Tomasza|Mauretania|Martynika|Surinam|Dominikana|Honduras|Salwador|Haiti|Jamajka|Togo|Benin|Gabon|Zambia|Zimbabwe|Mozambik|Sierra|Liberia|Etiopia|Tanzania|RPA|Burundi|Rwanda|Sudan|Niger|Czad|Madagaskar/;
-const AZJA = /Japonia|Korea|Chiny|Wietnam|Tajlandia|Mongolia|Filipiny|Indonezja|Malezja|Kazachstan|Kirgistan|Singapur|Tajwan|Hongkong/;
-const POLUDNIE = /Brazylia|Hiszpania|Portugalia|Argentyna|Kolumbia|Wenezuela|Chile|Włochy|Grecja|Cypr|Albania|Kosowo|Turcja|Tunezja|Maroko|Algieria|Egipt|Irak|Iran|Armenia|Azerbejdżan|Gruzja|Uzbekistan|Izrael|Liban|Peru|Ekwador|Urugwaj|Paragwaj|Meksyk|Kuba|Malta|Macedonia|Czarnogóra|Bośnia|Serbia|Chorwacja|Bułgaria|Rumunia/;
-const MIESZANE = /Francja|Belgia|Holandia|Anglia|Stany|Kanada|Szwecja|Norwegia|Dania|Niemcy|Szwajcaria|Australia|Portugalia|Brazylia|Kolumbia|Kostaryka|Panama/;
+// regiony i rozkład karnacji wg narodowości/pochodzenia: engine/karnacja.ts (Polacy jasni, ciemniejsze tylko z narodowości/pochodzenia)
 
 export const normNazwy = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/[\s-]/g, "");
 
@@ -152,23 +150,12 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 14; // 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 15; // 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Cechy realnej osoby (Ekstraklasa – 2. Liga, trenerzy, kadry) z publicznych danych tekstowych — bez zdjęć; brak = undefined. */
 export function cechyRealne(o: Pick<OsobaTwarzy, "seed">): CechyRealne | undefined {
   if (!o.seed || !cechyRealneWlaczone()) return undefined;
   return CECHY_REALNYCH[normNazwy(o.seed)];
-}
-
-/** Losowanie karnacji 0..7 z rozkładu dla kraju (ten sam strumień i ta sama liczba losowań co dawniej). */
-function probkaKarnacji(kraj: string, R: () => number): number {
-  const g = () => (R() + R() + R()) / 3;
-  if (AFRYKA.test(kraj)) return 5 + R() * 2.6;
-  if (AZJA.test(kraj)) return 1 + R() * 2;
-  if (MIESZANE.test(kraj)) return R() < 0.62 ? R() * 2.5 : 2 + R() * 5.5;
-  if (POLUDNIE.test(kraj)) return 1 + R() * 3.5;
-  if (kraj === "Polska") return R() < 0.985 ? g() * 2.6 : 3 + R() * 4;
-  return R() * 3;
 }
 
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */

@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { warunkiWidokuStadionu } from "./warunkiWidoku";
 import { TloStadion } from "../TloStadion";
+import { WidokStadionu } from "../WidokStadionu";
 import { Text, View } from "react-native";
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
@@ -25,7 +26,8 @@ export const grafika3D = () => typeof window !== "undefined" && !!window.WebGLRe
 /** `s` — stan gry, gdy to klub gracza (budowy, sponsorzy); `swiat` — stan gry przy oglądaniu cudzego klubu (data, pogoda, pora roku). */
 export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: StanGry | null; swiat?: StanGry | null; klub: Klub; tlo?: boolean; wysokosc?: number; noc?: boolean }) {
   const host = useRef<any>(null);
-  const [awaria, setAwaria] = useState<false | string>(false); // 3D nie ruszyło → rysunek 2D zamiast czarnego tła
+  const [awaria, ustawAwarie] = useState<false | string>(false); // 3D nie ruszyło → rysunek 2D zamiast czarnego tła
+  const setAwaria = (a: false | string) => { if (a && typeof window !== "undefined") { (window as any).__dzAwaria3D = a; console.warn("Stadion3DWidok: " + a); } ustawAwarie(a); }; // powód widoczny w studiu grafiki (stadionWGrze.mjs)
   const [proba, setProba] = useState(0);
   const [start, setStart] = useState(!tlo); // tło menu: start 3D dopiero gdy gra jest już gotowa do klikania
   const [widoczny, setWidoczny] = useState(!tlo);
@@ -50,11 +52,16 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: !lekka || !tlo, failIfMajorPerformanceCaveat: false }); } catch (e) { setAwaria("brak WebGL: " + String((e as Error)?.message ?? e).slice(0, 60)); return; } // mały podgląd w zakładce klubu: wygładzanie krawędzi także na telefonie (tani przy ~360×260)
-    let klatki = 0, zEfektami = !lekka;
+    let klatki = 0, zEfektami = !lekka, naEkranie = true;
     try { const gl = renderer.getContext(); const dbg = gl.getExtension("WEBGL_debug_renderer_info"); info.current.gpu = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 28) + (renderer.capabilities.isWebGL2 ? " ·GL2" : " ·GL1"); } catch { /* */ }
     const strata = (e: Event) => { e.preventDefault(); setTimeout(() => setProba((p) => p + 1), 800); }; // iPhone wyłączył grafikę → start od nowa
     renderer.domElement.addEventListener("webglcontextlost", strata);
-    const straznik = setTimeout(() => { if (klatki === 0) setAwaria("grafika nie ruszyła w 30 s"); }, 30000);
+    // strażnik startu liczy WYŁĄCZNIE czas, gdy podgląd jest na ekranie: w karcie klubu stadion leży nisko na liście, a pętla
+    // nie rysuje poza ekranem — dawniej po 30 s przewijania gra uznawała 3D za zepsute i pokazywała rysunek tła menu (płaska
+    // murawa, jedna postać, bez trybun) zamiast stadionu klubu
+    let widoczneMs = 0, ostStr = performance.now();
+    const straznik = setInterval(() => { const n = performance.now(); if (!document.hidden && naEkranie) widoczneMs += n - ostStr; ostStr = n;
+      if (klatki > 0) clearInterval(straznik); else if (widoczneMs > 30000) { clearInterval(straznik); setAwaria("grafika nie ruszyła w 30 s"); } }, 500);
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 240;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tlo ? (lekka ? 1 : 1.5) : 2)); // podgląd klubu: ostry obraz na ekranach Retina (dawniej 1× → poszarpane piksele) renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !tlo && !lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -68,7 +75,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
     const swiatlaS = swiatla(scena, jestNoc, false, lekka, jestWieczor);
     etap.current = "budowa stadionu";
     let stad: ReturnType<typeof zbudujStadion>;
-    try { stad = zbudujStadion(stan, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: war.snieg, deszcz: war.deszcz, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka: lekka || !!tlo, budowy: s?.budowy }); } catch (e) { clearTimeout(straznik); renderer.dispose(); renderer.domElement.remove(); setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
+    try { stad = zbudujStadion(stan, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: war.snieg, deszcz: war.deszcz, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka: lekka || !!tlo, budowy: s?.budowy }); } catch (e) { clearInterval(straznik); renderer.dispose(); renderer.domElement.remove(); setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
     oznaczLampy(stad.grupa); // przed uproszczeniem materiałów — przełączanie pory dnia w zwiedzaniu
     if (lekka) { uproscMaterialy(stad.grupa); renderer.shadowMap.enabled = false; }
     scena.add(stad.grupa);
@@ -84,7 +91,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
       pora: jestNoc ? "noc" : jestWieczor ? "wieczor" : "dzien", mokro: war.deszcz || war.snieg, snieg: war.snieg, bloom });
     if (zw) { setApi(zw.api); (window as any).__dzZwiedzanie = zw.api; }
     // oszczędzanie baterii: pauza, gdy karta w tle albo podgląd poza ekranem; limit klatek (iPhone 30/s), w spoczynku 12/s
-    let naEkranie = true; const fpsMax = lekka || jestIOS() ? 30 : 60;
+    const fpsMax = lekka || jestIOS() ? 30 : 60;
     const io = typeof IntersectionObserver !== "undefined" && zw ? new IntersectionObserver((w) => { naEkranie = w.some((x) => x.isIntersecting); }) : null; io?.observe(el);
     // przechylanie telefonu → delikatna paralaksa (iPhone pyta o zgodę przy pierwszym dotknięciu)
     const orient = (e: DeviceOrientationEvent) => { tiltX = Math.max(-1, Math.min(1, (e.gamma ?? 0) / 30)); tiltY = Math.max(-1, Math.min(1, ((e.beta ?? 45) - 45) / 30)); };
@@ -119,14 +126,14 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc }: { s: Stan
     window.addEventListener("resize", resize); setTimeout(resize, 60);
     const ro = typeof ResizeObserver !== "undefined" && zw ? new ResizeObserver(() => resize()) : null; ro?.observe(el); // pełny ekran zwiedzania
     return () => {
-      anulowano = true; clearTimeout(straznik); renderer.domElement.removeEventListener("webglcontextlost", strata);
+      anulowano = true; clearInterval(straznik); renderer.domElement.removeEventListener("webglcontextlost", strata);
       cancelAnimationFrame(raf); window.removeEventListener("resize", resize); window.removeEventListener("deviceorientation", orient);
       io?.disconnect(); ro?.disconnect();
       if (zw) { zw.zwolnij(); setApi(null); if ((window as any).__dzZwiedzanie === zw.api) (window as any).__dzZwiedzanie = undefined; }
       zwolnijWidok(renderer, scena, composer);
     };
   }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo, proba, awaria, start, !!(s ?? swiat)]);
-  if (awaria) return tlo ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}><TloStadion /><Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.55)", fontSize: 9 }}>3D: {awaria}</Text></View> : <View style={{ width: "100%", height: wysokosc ?? 260, borderRadius: 10, overflow: "hidden" }}><TloStadion /></View>;
+  if (awaria) return tlo ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}><TloStadion /><Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.55)", fontSize: 9 }}>3D: {awaria}</Text></View> : <View style={{ width: "100%", borderRadius: 10, overflow: "hidden" }}><WidokStadionu klub={klub} oswietlenie={klub.oswietlenie ?? klub.poziom <= 3} budowy={s?.budowy} /></View>; // zapas: plan 2D TEGO stadionu (nigdy obraz tła menu)
   if (tlo) return (
     <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}>
       {/* grafika 3D zawsze w pełni widoczna (Safari na iPhonie nie pokazuje 3D pod przezroczystością) — to rysunek 2D na wierzchu znika */}

@@ -101,6 +101,12 @@ def main():
             continue
         t, kl = sorted(s)[0]
         nazwy[t] = kl; dod += 1
+    # ręczne korekty (sprawdzone wizualnie): katalog uefa.com przypisał nazwę innemu klubowi (CSKA 1948 ≠ CSKA Sofia), a nazwy klubów
+    # pucharowych z bazy gry (KLUBY_BAZA) inaczej zapisane niż w katalogu UEFA — ten sam id klubu UEFA i kraj (pewne)
+    for n, kl in {"CSKA 1948 Sofia": "obcy-uefa-2610262", "Araz Nakhchivan": "obcy-uefa-2606484", "Kesla FK": "obcy-uefa-74072",
+                  "Sfântul Gheorghe": "obcy-uefa-2600716", "Kalev Tallinn": "obcy-uefa-2600097"}.items():
+        if kl in zrodla:
+            nazwy[n] = kl
     # herb bez żadnej nazwy (klub przejęty przez wpis z uefa.com) — nie trafia do gry; osierocone pliki usuwane (odtwarzalne z .dane)
     uzyte = set(nazwy.values()) | {kl for d in nazwy_kraj.values() for kl in d.values()}
     zrodla = {k: v for k, v in zrodla.items() if k in uzyte}

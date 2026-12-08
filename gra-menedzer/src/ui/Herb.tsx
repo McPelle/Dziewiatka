@@ -6,6 +6,7 @@ import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
 import { barwyKlubu } from "../data/barwy";
 import { rokZalozenia } from "../data/zalozenie";
 import { HerbGenerowany } from "./HerbGen";
+import { kluczHerbuKlubuObcego } from "./herbZNazwy";
 import type { Klub } from "../engine/types";
 import { uriZasobu } from "./uriZasobu";
 
@@ -28,7 +29,11 @@ export function kluczHerbu(klub: Pick<Klub, "nazwa" | "herb">): string | undefin
   if (klub.herb && HERBY[klub.herb]) return klub.herb;
   if (klub.herb?.startsWith("obcy-") && HERBY_OBCE[klub.herb]) { HERBY[klub.herb] = HERBY_OBCE[klub.herb]; return klub.herb; } // klub-gość z pucharów (oryginalny herb obcy)
   const k = HERB_PO_NAZWIE[klub.nazwa];
-  return k && HERBY[k] ? k : undefined;
+  if (k && HERBY[k]) return k;
+  // klub obcy w świecie gry (klub-gość pucharów) bez pola `herb` (stare zapisy, kluby bez herbu w danych) → oryginał po nazwie i kraju
+  const o = kluczHerbuKlubuObcego(klub);
+  if (o && !HERBY[o] && HERBY_OBCE[o]) HERBY[o] = HERBY_OBCE[o];
+  return o && HERBY[o] ? o : undefined;
 }
 
 export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?: number; /** na stroju: bez jasnej poświaty (na webie rysowała się jako szary kwadrat) */ bezPoswiaty?: boolean }) {

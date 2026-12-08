@@ -19,6 +19,8 @@ import { M } from "../motyw";
 import { FlagaKraju } from "./FlagaKraju";
 import { MeczSwiata } from "./MeczSwiata";
 import { GospodarzeTurniejow } from "./GospodarzeTurniejow";
+import { WierszKadrowicza } from "./WierszKadrowicza";
+import { ProfilZawodnika } from "../ProfilZawodnika";
 
 type Zak = "rozgrywki" | "gospodarze" | "ranking" | "terminarz" | "archiwum" | "powolania" | "ciekawostki";
 const ZAK: [Zak, string, string][] = [["rozgrywki", "Rozgrywki", "🏆"], ["gospodarze", "Gospodarze", "🏟"], ["ranking", "Ranking FIFA", "🌍"], ["terminarz", "Terminarz", "📅"], ["archiwum", "Archiwum", "📖"], ["powolania", "Powołania", "📋"], ["ciekawostki", "Ciekawostki", "💡"]];
@@ -45,6 +47,7 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
   const [ile, setIle] = useState(50);
   const [otw, setOtw] = useState<string | null>(null); // rozwinięta karta meczu (stroje, naszywki, sędziowie, stadion 3D, pogoda/światło)
   const [meczeGr, setMeczeGr] = useState(false);
+  const [profil, setProfil] = useState<string | null>(null); const [, setT] = useState(0);
   const dzis = isoD(dataGry(s));
   const sw = stanSwiata(s);
   const edycje = useMemo(() => edycjeSwiata(s), [s, sw.dzien]);
@@ -136,9 +139,10 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
     const lista = sw.powolania.filter((p) => p.do >= dzis).sort((a, b) => a.od.localeCompare(b.od)).slice(0, 80);
     tresc = <View style={st.karta}><Naglowek ikona="📋" t="Zawodnicy z polskich lig w kadrach innych federacji" />
       <Text style={[st.maly, { marginBottom: 6 }]}>Powołanie zależy od siły kraju (ranking FIFA) — reprezentant Bahamów może grać nawet w IV lidze. Kadry A: obowiązkowe zwolnienie w oknach FIFA i na turnieje, kadry młodzieżowe — za zgodą klubu.</Text>
-      {lista.length ? lista.map((p, i) => { const z = s.zawodnicy[p.id]; if (!z) return null; const pod = podrozKadry(p.kraj); const moj = z.klubId === s.mojKlub; return <View key={i} style={{ paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }}>
-        <View style={[st.wiersz, { gap: 6 }]}><FlagaKraju kraj={nazwaRz(p.kraj)} kod={p.kraj} wys={14} /><Text style={[st.tekst, { fontSize: 13.5, color: moj ? M.akcent : K.tekst, flex: 1 }]} numberOfLines={1}>{z.imie} {z.nazwisko} <Text style={st.maly}>· {z.klubId ? s.kluby[z.klubId]?.nazwa : "—"}</Text></Text></View>
-        <Text style={[st.maly, { fontSize: 11.5 }]}>{nazwaKraju(p.kraj)}{p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`} · {dataSlownie(p.od)} – {dataSlownie(p.do)} · {pod.km.toLocaleString("pl-PL")} km{pod.strefy ? `, ${pod.strefy} h różnicy czasu` : ""}{p.ob ? " · obowiązkowe" : " · za zgodą klubu"}</Text>
+      {lista.length ? lista.map((p, i) => { const z = s.zawodnicy[p.id]; if (!z) return null; const moj = z.klubId === s.mojKlub; return <View key={i}>
+        <WierszKadrowicza s={s} imie={z.imie} nazwisko={z.nazwisko} klub={z.klubId ? s.kluby[z.klubId]?.nazwa : null} wyrozniony={moj} onPress={() => setProfil(z.id)}
+          lewy={<FlagaKraju kraj={nazwaRz(p.kraj)} kod={p.kraj} wys={14} />}
+          prawy={<Text style={[st.maly, { fontSize: 11.5, textAlign: "right" }]}>{nazwaKraju(p.kraj)}{p.kat === "A" ? "" : ` ${p.kat.replace("U", "U-")}`}{"\n"}{dataSlownie(p.od)}</Text>} />
       </View>; }) : <PustyStan maly ikona="📋" tytul="Brak bieżących powołań" podpowiedz="Federacje ogłaszają powołania ok. 10 dni przed oknem FIFA." />}
     </View>;
   } else {
@@ -160,5 +164,6 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
   return <View style={{ marginTop: 6 }}>
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>{ZAK.map(([k, t]) => <Chip key={k} t={t} aktywny={zak === k} onPress={() => { setZak(k); setEd(null); }} />)}</ScrollView>
     {tresc}
+    <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />
   </View>;
 }

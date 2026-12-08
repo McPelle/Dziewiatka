@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SCIEZKI } from "../data/sciezki";
+import { sortujGrupy } from "../engine/kolejnoscGrup";
 import { CZCIONKA, K, st } from "./styl";
 
 const czesci = (nazwa: string) => { const i = nazwa.indexOf(" — "); return i < 0 ? [nazwa, ""] : [nazwa.slice(0, i), nazwa.slice(i + 3)]; };
@@ -11,7 +12,7 @@ const etykietaWoj = (w: string) => (w === "Małopolska" ? "Małopolskie" : w.rep
 
 export function WyborRegionu({ region, onWybierz }: { region: number; onWybierz: (i: number) => void }) {
   const [woj, setWoj] = useState(() => czesci(SCIEZKI[region]?.nazwa ?? "")[0]);
-  const podokregi = SCIEZKI.map((x, i) => ({ i, n: czesci(x.nazwa) })).filter((x) => x.n[0] === woj);
+  const podokregi = sortujGrupy(SCIEZKI.map((x, i) => ({ i, n: czesci(x.nazwa) })).filter((x) => x.n[0] === woj), (x) => x.n[1]);
   const Chip = ({ akt, t, on }: { akt: boolean; t: string; on: () => void }) => (
     <Pressable onPress={on} style={[st.chip, { marginRight: 0, marginBottom: 0, paddingHorizontal: 12 }, akt && st.chipAktywny]}>
       <Text style={[{ color: K.tekst, fontSize: 13, fontWeight: "700", fontFamily: CZCIONKA }, akt && st.chipTekstAktywny]}>{t}</Text>

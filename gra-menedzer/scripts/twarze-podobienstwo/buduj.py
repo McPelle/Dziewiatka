@@ -24,7 +24,7 @@ POTW = os.path.join(TU, "potwierdzone.json")
 TRAF = os.path.join(TU, "cache", "teksty_trafienia.json")
 RAPORT = os.path.join(TU, "cache", "raport.json")
 DOCEL = os.path.join(GRA, "src", "data", "cechyRealnych.ts")
-TWARZ = os.path.join(GRA, "src", "ui", "three", "twarzParametry.ts")
+TWARZ = os.path.join(GRA, "src", "engine", "karnacja.ts")  # regiony karnacji: AFRYKA, AZJA, POLUDNIE
 
 
 def norm_nazwy(t: str) -> str:
@@ -35,11 +35,11 @@ def norm_nazwy(t: str) -> str:
 
 
 def grupy_regionow() -> dict[str, re.Pattern]:
-    """Te same wyrażenia co w twarzParametry.ts (AFRYKA, AZJA, POLUDNIE) — jedno źródło prawdy."""
+    """Te same wyrażenia co w engine/karnacja.ts (AFRYKA, AZJA, POLUDNIE) — jedno źródło prawdy."""
     src = open(TWARZ, encoding="utf-8").read()
     out = {}
     for g in ("AFRYKA", "AZJA", "POLUDNIE"):
-        m = re.search(rf"const {g} = /(.*?)/;", src)
+        m = re.search(rf"export const {g} = /(.*?)/;", src)
         out[g] = re.compile(m.group(1)) if m else re.compile(r"(?!)")
     return out
 

@@ -25,6 +25,7 @@ import { EmblematFederacji } from "./EmblematFederacji";
 import { bramkarzeZ, strojeMeczuZ } from "./strojeReprezentacji";
 import { roznicaKolorow } from "../strojeDane";
 import { HerbKlubuNazwa } from "../HerbKlubuNazwa";
+import { ProfilKadrowicza, WierszKadrowicza, type DaneKadrowicza } from "./WierszKadrowicza";
 
 type Zakladka = "kadra" | "sztab" | "stadion" | "stroje" | "historia" | "dane";
 const ZAK: [Zakladka, string][] = [["kadra", "Kadra"], ["sztab", "Sztab"], ["stadion", "Stadion"], ["stroje", "Stroje"], ["historia", "Historia"], ["dane", "Federacja"]];
@@ -38,26 +39,15 @@ function Chip({ t, aktywny, onPress, wyl }: { t: string; aktywny: boolean; onPre
     <Text style={[{ color: K.tekst, fontSize: 12.5, fontWeight: "700" }, aktywny && st.chipTekstAktywny]}>{t}</Text></Pressable>;
 }
 
-function Zawodnik({ z, kit }: { z: ZawodnikZ; kit?: KompletGry }) {
-  return (
-    <View style={[st.wiersz, { alignItems: "center", gap: 8, paddingVertical: 5, borderBottomWidth: 1, borderColor: K.linia }]}>
-      <Text style={[st.tekst, { width: 24, textAlign: "right", fontWeight: "800" }]}>{z.nr ?? ""}</Text>
-      <Twarz seed={z.id} dna={z.dna} rola={z.poz === "BR" ? "bramkarz" : (z.wiek ?? 20) < 19 ? "junior" : "zawodnik"} rozmiar={34} wiek={z.wiek} jersey={kit?.baza} dodatek={kit?.dodatek} wzor={kit?.wzor} />
-      <View style={{ flex: 1 }}>
-        <Text style={[st.tekst, { fontWeight: "700" }]} numberOfLines={1}>{z.imie} {z.nazwisko}{z.kapitan ? " (K)" : ""}</Text>
-        {z.klub ? <View style={[st.wiersz, { gap: 4 }]}><HerbKlubuNazwa nazwa={z.klub} kraj={z.klubKraj} rozmiar={13} /><Text style={st.maly} numberOfLines={1}>{z.klub}</Text></View> : null}
-        <Text style={st.maly} numberOfLines={2}>
-          {z.wiek != null ? (z.dataUr ? `${z.wiek} l. (${dataPl(z.dataUr)})` : `${z.wiek} l. (rocznik ${z.rocznik})`) : "data ur. —"}{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? ` · ${z.waga} kg` : ""}
-          {z.mecze != null ? ` · ${z.mecze} m.${z.gole != null ? `/${z.gole} g.` : ""}` : ""}
-        </Text>
-      </View>
-      {z.poz ? <PlakietkaPoz poz={z.poz} maly /> : null}
-    </View>
-  );
+function Zawodnik({ z, kit, onPress }: { z: ZawodnikZ; kit?: KompletGry; onPress: () => void }) {
+  // lista kadry: tylko imię i nazwisko (→ profil) oraz klub z herbem; wiek, wzrost, waga i występy — w profilu
+  return <WierszKadrowicza imie={z.imie} nazwisko={z.nazwisko} klub={z.klub} klubKraj={z.klubKraj} onPress={onPress}
+    lewy={<Twarz seed={z.id} dna={z.dna} rola={z.poz === "BR" ? "bramkarz" : (z.wiek ?? 20) < 19 ? "junior" : "zawodnik"} rozmiar={34} wiek={z.wiek} jersey={kit?.baza} dodatek={kit?.dodatek} wzor={kit?.wzor} />} />;
 }
 
 function Kadra({ r, kat, kit }: { r: ReprezentacjaPelnaZ; kat: KatZ; kit?: KompletGry }) {
   const k = r.kategorie[kat];
+  const [profil, setProfil] = useState<DaneKadrowicza | null>(null);
   if (!k) return <Text style={[st.maly, { marginTop: 8 }]}>Skład tej kadry nie został jeszcze ogłoszony.</Text>;
   if (!k.zawodnicy.length) return <Text style={[st.maly, { marginTop: 8 }]}>Kadra {NAZWA_KAT[kat]}: lista powołanych nie została jeszcze ogłoszona.</Text>;
   return (
@@ -69,10 +59,12 @@ function Kadra({ r, kat, kit }: { r: ReprezentacjaPelnaZ; kat: KatZ; kit?: Kompl
         return l.length ? (
           <View key={p} style={{ marginTop: 8 }}>
             <Text style={[st.tekst, { fontWeight: "800", color: K.akcent }]}>{POZ[p]} ({l.length})</Text>
-            {l.map((z) => <Zawodnik key={z.id} z={z} kit={kit} />)}
+            {l.map((z) => <Zawodnik key={z.id} z={z} kit={kit} onPress={() => setProfil({ id: z.id, dna: z.dna, imie: z.imie, nazwisko: z.nazwisko, poz: z.poz, klub: z.klub, klubKraj: z.klubKraj,
+              dataUr: z.dataUr ? dataPl(z.dataUr) : z.rocznik ? `rocznik ${z.rocznik}` : undefined, wiek: z.wiek, wzrost: z.wzrost ?? z.budowa?.wzrost, waga: z.waga ?? z.budowa?.waga, mecze: z.mecze, gole: z.gole, kadra: `${r.kraj}${kat === "A" ? "" : ` ${NAZWA_KAT[kat]}`}`, kapitan: z.kapitan })} />)}
           </View>
         ) : null;
       })}
+      <ProfilKadrowicza z={profil} onClose={() => setProfil(null)} />
     </View>
   );
 }

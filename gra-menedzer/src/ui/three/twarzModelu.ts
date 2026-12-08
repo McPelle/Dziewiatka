@@ -27,6 +27,8 @@ export interface TwarzModelu {
   ustawEmocje(e: EmocjaTwarzy, czas?: number): void;
   /** Jednorazowe mrugnięcie. */
   mrugnij(): void;
+  /** Usta w mowie (zywePostacie/mowa3d: e_szczeka, e_rozciag, e_zacisk) nakładane na emocję; null — koniec mowy. */
+  ustawMowe?(w: Record<string, number> | null): void;
   /** Zwolnienie materiałów utworzonych dla twarzy (geometrie są współdzielone — nie są zwalniane). */
   zwolnij(): void;
 }
@@ -329,6 +331,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // mimika w czasie
   let cel = morfyMimiki(p.mimika, emocja ?? {}), akt: Record<string, number> = { ...cel }, tempo = 6;
   let doMrug = 1 + Math.random() * 3, mrug = 0, ost = performance.now();
+  let mowa: Record<string, number> | null = null;
   const krok = () => {
     const t = performance.now(), dt = Math.min(0.1, (t - ost) / 1000); ost = t;
     const a = 1 - Math.exp(-tempo * dt);
@@ -338,6 +341,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     const w: Record<string, number> = {};
     for (const k of MIMIKA_MODELU) w[k] = akt[k] ?? 0;
     w.e_mrugL = Math.max(w.e_mrugL, m); w.e_mrugP = Math.max(w.e_mrugP, m);
+    if (mowa) for (const k in mowa) w[k] = Math.min(1, (w[k] ?? 0) * 0.5 + mowa[k]); // mowa: usta z osi głosek, emocja przytłumiona (mówiąc trudno się szeroko uśmiechać)
     ustaw(w);
   };
   const glowna = glowy[0], stary = glowna.onBeforeRender;
@@ -348,6 +352,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     parametry: p,
     ustawEmocje(e: EmocjaTwarzy, czas = 0.3) { cel = morfyMimiki(p.mimika, e); tempo = 3 / Math.max(0.05, czas); },
     mrugnij() { mrug = 0.16; },
+    ustawMowe(w) { mowa = w; },
     zwolnij() { glowna.onBeforeRender = stary; kartyW?.removeFromParent(); for (const m of nowe) m.dispose(); },
   };
 }

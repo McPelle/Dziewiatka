@@ -297,6 +297,9 @@ JEZ_KRAJU = {"ESP": "es", "ITA": "it", "FRA": "fr", "GER": "de", "AUT": "de", "S
              "AND": "ca", "SMR": "it", "GIB": "en", "ENG": "en", "SCO": "en", "WAL": "en", "NIR": "en", "IRL": "en", "FRO": "fo"}
 
 
+# Ręczne korekty herbu (sprawdzone wizualnie): lista klubów miała id UEFA innego klubu — 50058 to AC Milan, Inter to 50138.
+KOREKTA_HERBU = {"ITA-internazionale": "obcy-uefa-50138"}
+
 # ——— budowa ———
 UZUP, SZCZ, HIST, BRAKI = [], {}, {}, collections.defaultdict(list)
 for k in L:
@@ -316,6 +319,7 @@ for k in L:
         BRAKI["poza_baza"].append(kid)
     hk = f"obcy-uefa-{k.get('uefaId')}" if k.get("uefaId") and f"obcy-uefa-{k.get('uefaId')}" in HERB_KLUCZE else None
     hk = hk or next((HERB_NAZWY[x] for x in (k.get("tytul"), k["artykul"], k["nazwaEn"], k.get("uefaNazwa")) if x and x in HERB_NAZWY), None)
+    hk = KOREKTA_HERBU.get(kid, hk)  # błędne dopasowanie id UEFA w liście (Inter → 50058 = AC Milan)
     if hk:
         rec["herb"] = hk
     else:

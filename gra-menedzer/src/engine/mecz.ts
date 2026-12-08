@@ -1,8 +1,9 @@
 import { sedziaOdsuniety } from "./wydzialGier";
 import { maObywatelstwoPolskie } from "./lista2Reszta/obywatelstwo";
-import { KALIBRACJA, minutaGolu, udzialGoliDo, zSzczebla } from "./kalibracja";
+import { KALIBRACJA, tempoWMinucie, zSzczebla } from "./kalibracja";
+import { atutSzczebla, kontekstMeczu, przebiegGoli, xgSil } from "./modelWyniku"; // jeden model wyniku: szybka symulacja = mecz na żywo / 3D
 import { bonusTrudnosci } from "./osiagniecia";
-import { los, losInt, poisson, szansa, wybierz, wybierzWazone, odm } from "./losuj";
+import { los, losInt, szansa, wybierz, wybierzWazone, odm } from "./losuj";
 import { jestMlodziezowcem, wymogMlodziezowca, liczySieJakoMlodziezowiec, silaKlubu } from "./swiat";
 import { narodowoscKraju } from "../data/narodowosci";
 import { IMIONA, NAZWISKA } from "../data/nazwy";
@@ -340,10 +341,6 @@ const NAST: Record<Nastawienie, { swoje: number; rywala: number }> = {
 // Wartości per szczebel — engine/kalibracja.ts (KALIBRACJA.goleSzczebla), dostrojone laboratorium silnika.
 export function kalibracjaGoli(poziom: number): number { return zSzczebla(KALIBRACJA.goleSzczebla, Math.max(1, Math.min(9, poziom))) * (1 + (Math.min(9, poziom) - 1) * 0.025); }
 
-function xg(atak: number, obronaRywala: number, rozrzut = 1) {
-  // Łagodniejszy wpływ różnicy sił (/11) = więcej wyrównanych meczów i remisów, mniej pogromów.
-  return 1.48 * Math.exp((atak - obronaRywala) / 11 * rozrzut); // 1.48: kalibracja po wprowadzeniu kar za grę poza pozycją (cel ~4 gole/mecz)
-}
 
 interface Druzyna {
   klubId: string;
@@ -397,7 +394,6 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   }
   const nd = NAST[dom.nastawienie];
   const ng = NAST[gosc.nastawienie];
-  const amator = kalibracjaGoli(s.kluby[dom.klubId].poziom);
   const domAtut = opcje?.domAtut ?? 1.12;
   const emo = opcje?.derby ? 1.7 : 1;
   // Kalibracja (engine/kalibracja.ts): szczebel meczu, „temperatura meczu” (rozrzut kartek między meczami).
@@ -676,27 +672,27 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   // Krycie indywidualne najgroźniejszego rywala (drużyna gracza, pełne opcje taktyczne).
   const kryj = domMoj ? kryjNajEfekt(s, xiDz, xiGz) : goscMoj ? kryjNajEfekt(s, xiGz, xiDz) : { rywalAtak: 1, celWaga: 1, mojAtak: 1, cel: undefined };
   const kryjD = domMoj ? kryj.mojAtak : goscMoj ? kryj.rywalAtak : 1, kryjG = goscMoj ? kryj.mojAtak : domMoj ? kryj.rywalAtak : 1;
-  const rozrzut = zSzczebla(KALIBRACJA.rozrzutSil, pozMeczu);
-  const atutSz = opcje?.domAtut === 1 ? 1 : zSzczebla(KALIBRACJA.atutSzczebla, pozMeczu); // finał na neutralnym — bez atutu
-  const lamD = xg(sd.atak, sg.obrona, rozrzut) * domAtut * atutSz * nd.swoje * ng.rywala * amator * pog * murH.gole * murH.atut * (domMoj ? mojAtak : 1) * (goscMoj ? mojaObrona : 1) * anBoost(dom.klubId, gosc.klubId) * obrSzt(gosc.klubId) * seriaMod(dom.klubId)
+  // Model wyniku (engine/modelWyniku): xG z malejącymi przychodami z przewagi, atut szczebla, kontekst meczu (dzień konia,
+  // motywacja z tabeli, derby, autobus słabszego). W pucharze z różnicą klas — parametry średniego szczebla obu drużyn.
+  const pozModelu = opcje?.puchar ? (s.kluby[dom.klubId].poziom + s.kluby[gosc.klubId].poziom) / 2 : pozMeczu;
+  const atutSz = atutSzczebla(pozModelu, opcje?.domAtut === 1); // finał na neutralnym — bez atutu
+  const ktx = kontekstMeczu(s, dom.klubId, gosc.klubId, { poziom: pozModelu, silaD: sd, silaG: sg, derby: opcje?.derby, puchar: !!opcje?.puchar });
+  const lamD = xgSil(sd.atak, sg.obrona, pozModelu) * ktx.mn[0] * domAtut * atutSz * nd.swoje * ng.rywala * pog * murH.gole * murH.atut * (domMoj ? mojAtak : 1) * (goscMoj ? mojaObrona : 1) * anBoost(dom.klubId, gosc.klubId) * obrSzt(gosc.klubId) * seriaMod(dom.klubId)
     * efD.atak * efG.przeciek * kD.atak * kG.przeciek * uD.razem * kryjD;
-  const lamG = xg(sg.atak, sd.obrona, rozrzut) * 0.92 * ng.swoje * nd.rywala * amator * pog * murH.gole * (goscMoj ? mojAtak : 1) * (domMoj ? mojaObrona : 1) * anBoost(gosc.klubId, dom.klubId) * obrSzt(dom.klubId) * seriaMod(gosc.klubId)
+  const lamG = xgSil(sg.atak, sd.obrona, pozModelu) * ktx.mn[1] * 0.92 * ng.swoje * nd.rywala * pog * murH.gole * (goscMoj ? mojAtak : 1) * (domMoj ? mojaObrona : 1) * anBoost(gosc.klubId, dom.klubId) * obrSzt(dom.klubId) * seriaMod(gosc.klubId)
     * efG.atak * efD.przeciek * kG.atak * kD.przeciek * uG.razem * kryjG;
   const tempoAll = efD.tempo * efG.tempo;
   // Mecz w dwóch odcinkach: 1–60' i 61–90'. Po godzinie gry: plan na wynik (prowadzimy / przegrywamy) drużyny gracza,
   // a w końcówce liczą się wytrzymałość (zmęczenie) i koncentracja obrońców (błędy w ostatnich minutach).
   // Tempo goli narasta w trakcie meczu (kalibracja: ~13% goli w 1–15', ~22% w 76–90+') — udział odcinka 1–60'.
-  const u60 = udzialGoliDo(60);
-  const gd1 = poisson(lamD * tempoAll * u60), gg1 = poisson(lamG * tempoAll * u60);
+  // Gole minuta po minucie (modelWyniku.przebiegGoli): Poisson z narastającym tempem i STANEM GRY (prowadzący zwalnia,
+  // przegrywający ryzykuje, przegrywający wysoko się poddaje) — ten sam stan gry działa w meczu na żywo (tempoGoli).
+  const aiD = !domMoj, aiG = !goscMoj;
+  const p1 = przebiegGoli(lamD * tempoAll, lamG * tempoAll, 1, 60, 0, 0, { aiD, aiG, gestosc: (t) => tempoWMinucie(t) });
+  const gd1 = p1.gd, gg1 = p1.gg;
   let mD2 = 1, mG2 = 1, tempo2 = tempoAll;
   // Efekt wyniku (drużyny AI): prowadzący po godzinie gry cofa się, przegrywający idzie do przodu. Drużyna gracza — wg jej planu.
-  if (gd1 !== gg1) {
-    const EW = KALIBRACJA.efektWyniku, domProw = gd1 > gg1;
-    // charakter trenera AI (generatorAkcji/trenerAI): hazardzista goni mocniej i mniej się cofa, asekurant odwrotnie (średnio bez zmian)
-    const ryz = (k: string) => charakterTrenera(s, k).ryzyko - 0.5;
-    if (!domMoj) mD2 *= domProw ? EW.prowadzacy * (1 + ryz(dom.klubId) * 0.08) : EW.goniacy * (1 + ryz(dom.klubId) * 0.12);
-    if (!goscMoj) mG2 *= domProw ? EW.goniacy * (1 + ryz(gosc.klubId) * 0.12) : EW.prowadzacy * (1 + ryz(gosc.klubId) * 0.08);
-  }
+  // (efekt wyniku drużyn AI — w przebiegGoli/stanGry, minuta po minucie)
   if (domMoj || goscMoj) {
     const roz = domMoj ? gd1 - gg1 : gg1 - gd1;
     const plan = planNaWynik(s, roz, 61);
@@ -712,14 +708,14 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const sredniaU = (xi: Zawodnik[], k: KluczUm) => xi.length ? xi.reduce((a, z) => a + U(z, k) - z.umiej, 0) / xi.length : 0; // względem poziomu drużyny
   const obrK = (xi: Zawodnik[]) => sredniaU(xi.filter((z) => z.poz === "OBR" || z.poz === "BR" || z.poz === "POM"), "konc");
   const late = (a: Zawodnik[], b: Zawodnik[]) => Math.max(0.88, Math.min(1.15, 1 + (sredniaU(a, "wytrz") - sredniaU(b, "wytrz")) / 300 - obrK(b) / 220));
-  let gd = Math.min(8, gd1 + poisson(lamD * tempo2 * mD2 * late(xiDz, xiGz) * (1 - u60)));
-  let gg = Math.min(8, gg1 + poisson(lamG * tempo2 * mG2 * late(xiGz, xiDz) * (1 - u60)));
-  if (Math.abs(gd - gg) === 1 && szansa(0.10)) { if (gd > gg) gg++; else gd++; }
+  const p2 = przebiegGoli(lamD * tempo2 * mD2 * late(xiDz, xiGz), lamG * tempo2 * mG2 * late(xiGz, xiDz), 61, 90, gd1, gg1, { aiD, aiG, gestosc: (t) => tempoWMinucie(t) });
+  const gd = p2.gd, gg = p2.gg;
+  const minutyD = [...p1.minD, ...p2.minD], minutyG = [...p1.minG, ...p2.minG];
   // Minuty i rodzaje goli (rzut karny / wolny / rożny / z gry) wg udziałów stałych fragmentów obu drużyn.
-  const listaGoli = (n1: number, nAll: number, u: typeof uD) => Array.from({ length: nAll }, (_, i) => {
+  const listaGoli = (minuty: number[], u: typeof uD) => minuty.map((min) => {
     const r = Math.random() * u.razem;
     const typ: "karny" | "wolny" | "rozny" | "zGry" = r < u.karny * sedziaKarne ? "karny" : r < u.karny + u.wolny ? "wolny" : r < u.karny + u.wolny + u.rozny ? "rozny" : "zGry";
-    return { min: i < n1 ? minutaGolu(1, 60) : minutaGolu(61, 90), typ };
+    return { min, typ };
   });
 
   // Strzelcy z zawodników, którzy byli na boisku (XI + wchodzący) — wg umiejętności: wykończenie / gra bez piłki / opanowanie
@@ -787,8 +783,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       if (zZdarzeniami) ev.akcja = kodAkcjiGola(s, { domId: dom.klubId, goscId: gosc.klubId, klubId: d.klubId, min, strzelec, asystent: asystaGola && asystaGola.id !== strzelec.id ? asystaGola : undefined, typ: g.typ, rodz: rodz as "glowa" | "dystans" | "pole" | "sfg", nastawienie: d.nastawienie });
     }
   };
-  gole(dom, pD.naBoisku, pG.naBoisku, listaGoli(gd1, gd, uD));
-  gole(gosc, pG.naBoisku, pD.naBoisku, listaGoli(gg1, gg, uG));
+  gole(dom, pD.naBoisku, pG.naBoisku, listaGoli(minutyD, uD));
+  gole(gosc, pG.naBoisku, pD.naBoisku, listaGoli(minutyG, uG));
 
   const czysteKonto = (linia: string[], stracone: number, klubId: string, naBoisku: Set<string>) => {
     if (stracone > 0) return;

@@ -40,6 +40,7 @@ import { dzienSztabu, zglosBladSztabu } from "./generatorSztabu"; // sztab i per
 import { reprezentacjeDnia } from "./generatorReprezentacji";
 import { swiatReprezentacjiDnia } from "./generatorSwiataReprezentacji"; // świat reprezentacji: rozgrywki FIFA/konfederacji, ranking SUM, powołania obcokrajowców
 import { dzienTreningowy, generatorTreninguAktywny } from "./generatorTreningu/rozliczenie";
+import { komentarzPoMeczuDnia, wiadomosciPogodyDnia } from "./pogoda/index";
 import { opisDniaBezTreningu } from "./generatorTreningu/plan";
 import { imieINazwisko } from "./odmiana";
 import { dzienTreningu } from "./generatorTreningu/tydzien"; // trening klubowy: monitoring obciążeń (ACWR, wellness), raport asystenta co tydzień
@@ -172,6 +173,7 @@ export function dalejDzien(s: StanGry): boolean {
   s.licznikDni = (s.licznikDni ?? 0) + 1;
   for (const t of dzienBudowy(s, s.okres ? dataOkresu(s) : dataGry(s))) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); // waga: urlop, uraz, trening, „po weselu”
   try { for (const t of dzienTreningu(s, s.okres ? dataOkresu(s) : dataGry(s))) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); } catch { /* trening klubowy: obciążenia i raport tygodnia (generatorTreningu/tydzien.ts) */ }
+  try { for (const t of [...wiadomosciPogodyDnia(s, s.okres ? dataOkresu(s) : dataGry(s)), komentarzPoMeczuDnia(s)]) if (t) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); } catch { /* mechanizm pogody (engine/pogoda): pierwszy śnieg, grad, przymrozek, upał, konferencja po meczu */ }
   wydarzeniaZycia(s); // generatorKarier: wydarzenia z życia zawodników (lekko na morale/formę)
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
   przetworzNegocjacje(s); dzienPoprawek(s); dzienRynku(s); pzpnDzien(s); // dzienPoprawek: przedłużenia, sparingi (zaproszenia), testy z klubów, sieć skautów // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje

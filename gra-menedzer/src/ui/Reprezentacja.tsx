@@ -7,6 +7,7 @@ import { M } from "./motyw";
 import { PustyStan } from "./komponenty";
 import { Herb } from "./Herb";
 import { TwarzZawodnika } from "./Twarz";
+import { WierszKadrowicza } from "./reprezentacje/WierszKadrowicza";
 
 /** Reprezentacje: ostatnie mecze kadry Polski i U-21, Twoi reprezentanci i ich kariera w kadrze. */
 export function Reprezentacja({ s }: { s: StanGry }) {
@@ -21,7 +22,7 @@ export function Reprezentacja({ s }: { s: StanGry }) {
       <Text style={st.maly}>Przerwy na kadrę: wrzesień, październik, listopad, marzec. Powołania dostają najlepsi Polacy z całej gry (seniorzy i U-21) oraz wyróżniający się obcokrajowcy z Twojego klubu.</Text>
       {moi.length > 0 && (<>
         <Text style={[st.naglowek, { marginTop: 10 }]}>Twoi reprezentanci</Text>
-        {moi.map((z) => <Pressable key={z.id} onPress={() => setProfil(z.id)} style={{ minHeight: 44, justifyContent: "center" }}><Text style={[st.tekst, { fontSize: 13.5 }]}>🏅 {z.imie} {z.nazwisko} — {z.kadraStat!.kraj}: {z.kadraStat!.mecze} meczów, {z.kadraStat!.gole} goli{z.kadraStat!.debiut ? ` · debiut ${z.kadraStat!.debiut}` : ""}</Text></Pressable>)}
+        {moi.map((z) => <WierszKadrowicza key={z.id} s={s} imie={z.imie} nazwisko={z.nazwisko} klub={z.klubId ? s.kluby[z.klubId]?.nazwa : null} onPress={() => setProfil(z.id)} />)}
       </>)}
       <Text style={[st.naglowek, { marginTop: 10 }]}>Ostatnie mecze</Text>
       {mecze.length === 0 ? <PustyStan maly ikona="🇵🇱" tytul="Jeszcze bez meczów kadry" podpowiedz="Pierwsza przerwa na kadrę we wrześniu." /> : mecze.slice(0, 12).map((m, i) => (

@@ -9,6 +9,8 @@ import { portret3d, portret3dZPamieci, webglDostepny, type OsobaTwarzy } from ".
 import { dnaTwarzy, zapamietajOsobe } from "./three/twarzParametry";
 import { idPortretuPuli } from "./portretPuli";
 import { dnaOsoby, type RolaOsoby } from "../engine/dna";
+import { udzialCiemnejKarnacji } from "../engine/karnacja";
+import { indeksSkoryOsoby } from "./karnacjaPortretu";
 import { obrazPortretu, sluchajWizerunkow, wersjaWizerunkow } from "./wizerunek"; // generator wizerunku: zdjęcie gracza (trener, własni zawodnicy) wszędzie
 export { dnaOsoby } from "../engine/dna";
 
@@ -24,14 +26,15 @@ const POLUDNIE = /Brazylia|Hiszpania|Portugalia|Argentyna|Kolumbia|Wenezuela|Chi
 export function zakresSkory(kraj?: string): [number, number] {
   if (!kraj || kraj === "Polska") return [0, 2];
   if (AFRYKA.test(kraj)) return [5, 7];
+  if (udzialCiemnejKarnacji(kraj) > 0) return [0, 7]; // kraje o mieszanej populacji (engine/karnacja.ts)
   if (POLUDNIE.test(kraj)) return [1, 5];
-  if (/Francja|Belgia|Holandia|Anglia|Stany|Kanada|Szwecja|Norwegia|Dania|Niemcy|Szwajcaria|Australia/.test(kraj)) return [0, 7];
   return [0, 3];
 }
 export function domyslneCechy(seed: string, kraj?: string): TwarzCechy {
   const h = hashNazwy(seed);
   const [a, b] = zakresSkory(kraj);
-  const sk = b - a >= 6 ? ((h % 10) < 6 ? h % 3 : a + (h % (b - a + 1))) : a + (h % (b - a + 1));
+  // kraje mieszane: udział ciemniejszych karnacji wg kraju (Francja ok. 40%, Niemcy ok. 14%), reszta jasna
+  const sk = b - a >= 6 ? ((h % 1000) / 1000 >= udzialCiemnejKarnacji(kraj) ? h % 3 : 3 + ((h >>> 9) % 5)) : a + (h % (b - a + 1));
   const ciemna = sk >= 5;
   return {
     skora: sk,
@@ -154,6 +157,7 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   );
 
   const c = { ...domyslneCechy(seed || "?", kraj), ...(cechy ?? {}) };
+  if (cechy?.skora == null) c.skora = indeksSkoryOsoby(osoba); // ta sama karnacja co portret 3D (DNA + kraj + pochodzenie)
   const skora = SKORY[Math.abs(Math.floor(c.skora || 0)) % SKORY.length];
   const cien = mix(skora, "#3a2418", 0.32), swiatlo = mix(skora, "#ffffff", 0.22), rumieniec = mix(skora, "#c4574a", 0.18);
   let wlosy = WLOSY[Math.abs(Math.floor(c.wlosy || 0)) % WLOSY.length];

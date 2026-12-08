@@ -95,6 +95,7 @@ export interface Prognoza {
   sezon: number; kolejka: number; miasto: string; p: Pogoda; pewnosc: number; temp: number; final?: Pogoda; zmiana?: boolean;
   // generator pogody: dzień wydania prognozy (odświeżana codziennie), ryzyko przełożenia %, opis, gospodarz, final z generatora
   wydana?: number; ryzyko?: number; szczegoly?: string; dom?: string; finalGen?: boolean;
+  /** mechanizm pogody (engine/pogoda): wypowiedź o warunkach po meczu już podana */ skomentowana?: boolean;
 }
 /** Prognoza na mecz tej kolejki — z generatora pogody (klimat miejsca, data meczu, ciągłość dzień po dniu); odświeżana co dzień. */
 export function prognozaMeczu(s: StanGry, miasto: string, kolejka: number, liczba: number): Prognoza {

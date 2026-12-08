@@ -193,6 +193,11 @@ export function pogodaDnia(lok: Lokalizacja, ziarno: number, nr: number): DzienP
 }
 /** Okno dni (np. tydzień prognozy). */
 export const okno = przebieg;
+/** Norma klimatyczna dnia w danym miejscu: średnia, maksimum i minimum dobowe [°C] (bez pogody konkretnego roku). */
+export function normaDnia(lok: Lokalizacja, nr: number): { tSr: number; tMax: number; tMin: number } {
+  const tSr = norma(lok.T, nr), m = new Date(nr * 86400000).getUTCMonth(), a = AMPL[m] * lok.amplituda;
+  return { tSr: r1(tSr), tMax: r1(tSr + a * 0.55), tMin: r1(tSr - a * 0.45) };
+}
 /** Temperatura o danej godzinie (przebieg dobowy: minimum o świcie, maksimum ok. 15:00). */
 export function tempOGodzinie(d: DzienPogody, godz: number): number {
   const f = godz <= 5 ? 0 : godz <= 15 ? Math.sin(((godz - 5) / 10) * Math.PI / 2) : Math.max(0.15, 1 - (godz - 15) / 12);

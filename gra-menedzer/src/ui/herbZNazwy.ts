@@ -187,6 +187,15 @@ const MIASTA_PL: [RegExp, string][] = [
   [/\bCopenhagen\b/u, "Kopenhaga"], [/\bSofia\b/u, "Sofia"], [/\bMinsk\b/u, "Mińsk"], [/\bOdesa\b|\bOdessa\b/u, "Odessa"], [/\bRazgrad\b/u, "Razgrad"],
   [/\bTbilisi\b/u, "Tbilisi"], [/\bVilnius\b/u, "Wilno"], [/\bRiga\b/u, "Ryga"], [/\bTallinn\b/u, "Tallinn"], [/\bYerevan\b/u, "Erywań"], [/\bBaku\b/u, "Baku"],
 ];
+/** Polski egzonim / prasowa nazwa miasta na końcu nazwy klubu obcego („Juventus Turyn”, „Lazio Rzym”, „Ajax Amsterdam”). */
+const MIASTO_PL_KONIEC = /\s+(?:Turyn|Mediolan|Rzym|Neapol|Genua|Florencja|Bolonia|Werona|Madryt|Sewilla|Walencja|Lizbona|Monachium|Kolonia|Londyn|Glasgow|Edynburg|Amsterdam|Rotterdam|Eindhoven|Bruksela|Brugia|Antwerpia|Gandawa|Paryż|Marsylia|Ateny|Saloniki|Pireus|Stambuł|Praga|Wiedeń|Zurych|Bazylea|Berno|Genewa|Belgrad|Zagrzeb|Bukareszt|Kluż|Kijów|Charków|Moskwa|Petersburg|Kopenhaga|Sztokholm|Budapeszt|Bratysława|Lublana|Nikozja)$/u;
+/** Człony zbyt ogólne, by sam (bez miasta) wskazywał jeden klub („Sparta Rotterdam” ≠ Sparta Praga, „Rapid Wiedeń” ≠ Rapid Bukareszt). */
+const OGOLNY_CZLON = /^(?:sparta|union|dinamo|dynamo|lokomotiv|lokomotiw|spartak|slavia|olimpija|olympia|partizan|sporting|athletic|atletico|real|racing|rapid|austria|admira|hapoel|maccabi|beitar|torpedo|cska|levski|lewski|inter|steaua|universitatea|petrolul|vasco|nacional|olympique|stade|red star|crvena zvezda|zenit|zenith|ararat|shakhtar|szachtar|metalist|chornomorets|fc|ac|as|sc|sk|fk)$/;
+/** Skróty prasowe klubów obcych bez herbu pod tą nazwą → nazwa w herbach obcych (tylko pewne, ten sam klub). */
+const ALIASY_OBCE: Record<string, string> = {
+  "RB Salzburg": "Red Bull Salzburg", "RB Lipsk": "RB Leipzig", "Juventus Turyn": "Juventus", "Inter Mediolan": "Inter", "AC Mediolan": "AC Milan",
+  "Internazionale Mediolan": "Inter", "Bayer 04 Leverkusen": "Bayer Leverkusen", "PSG": "Paris Saint-Germain", "Paris SG": "Paris Saint-Germain",
+};
 export function wariantyNazwy(n: string): [string, boolean, boolean, boolean][] {
   const w: [string, boolean, boolean, boolean][] = []; const byl = new Set([n]);
   /** luz — wolno szukać luźno (bez FC/KS, po początku nazwy); pl — przyjmujemy tylko klub ze świata / plik herbu (polskie kluby) */
@@ -256,12 +265,12 @@ function barwyLuzno(n: string): string | undefined {
 export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: string | undefined | null, rodzajBrak: RodzajBezKlubu = "bezKlubu", krajKlubu?: string): ZrodloHerbu {
   let n = (nazwa ?? "").trim();
   if (!n) return { typ: "bez", rodzaj: rodzajBrak };
-  let kraj: string | undefined, zapas: string | undefined;
+  let kraj: string | undefined, zapas: string | undefined, opisWNawiasie = false;
   const m = n.match(KRAJ_NAWIAS);
   if (m) {
     const w = m[1].trim(), przed = n.slice(0, m.index).trim();
     if (narodowoscKraju(w)) { n = przed; kraj = w; }                                     // „Real Madryt (Hiszpania)”
-    else if (/^\p{Ll}/u.test(w) || /ekstraklasa|\bME\b|^u-?\d/i.test(w) || !przed) n = przed || w; // opis małą literą (asystent, tymczasowo…) / drużyna
+    else if (/^\p{Ll}/u.test(w) || /ekstraklasa|\bME\b|^u-?\d/i.test(w) || !przed) { n = przed || w; opisWNawiasie = true; } // opis małą literą (asystent, tymczasowo…) / drużyna
     else { n = `${przed} ${w}`; zapas = przed; }                                                             // „HNK Hajduk (Split)” → „HNK Hajduk Split”
   }
   if (!zlozNazwe(n)) return { typ: "bez", rodzaj: rodzajBrak };                           // „-”, „?” w danych = brak klubu
@@ -278,7 +287,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   const st = statyczne();
   const proba = (nn: string): ZrodloHerbu | undefined => {
     const k = zlozNazwe(nn); if (!k) return undefined;
-    if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, false); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl }; }
+    if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, false); const kl = id ? w.poId.get(id) : undefined; if (kl) { const o = obcyBezHerbu(kl) ? kluczHerbuKlubuObcego(kl) : undefined; return o ? { typ: "plik", klucz: o, nazwa: kl.nazwa } : { typ: "klub", klub: kl }; } } // klub-gość bez pliku → oryginał po nazwie i kraju
     const h = szukaj(st.herb, k, false); if (h) return { typ: "plik", klucz: st.klucz[h], nazwa: h };
     const o = szukajObcy(st.obce, k); if (o) return { typ: "plik", klucz: o, nazwa: nn };
     const kk = (krajKlubu ?? kraj)?.trim().toUpperCase();
@@ -293,7 +302,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   // luźno: bez prefiksów FC/KS…, bez roku; najpierw świat i pliki herbów, potem kluby spoza świata
   const luzno = (nn: string): ZrodloHerbu | undefined => {
     const k = zlozNazwe(nn); if (!k) return undefined;
-    if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, true); const kl = id ? w.poId.get(id) : undefined; if (kl) return { typ: "klub", klub: kl }; }
+    if (s) { const w = swiat(s.kluby); const id = szukaj(w.ix, k, true); const kl = id ? w.poId.get(id) : undefined; if (kl) { const o = obcyBezHerbu(kl) ? kluczHerbuKlubuObcego(kl) : undefined; return o ? { typ: "plik", klucz: o, nazwa: kl.nazwa } : { typ: "klub", klub: kl }; } }
     const h = szukaj(st.herb, k, true); if (h) return { typ: "plik", klucz: st.klucz[h], nazwa: h };
     // obcy klub luźno (bez FC/FK, roku) — tylko klucz co najmniej dwuczłonowy i jednoznaczny („Dinamo” samo nie wystarczy)
     const lk = luznyKlucz(k); const ol = lk.includes(" ") ? st.obce.luz.get(lk) : undefined; if (ol) return { typ: "plik", klucz: ol, nazwa: nn };
@@ -304,7 +313,7 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   const aliasDla = (nn: string) => st.aliasy.get(zlozNazwe(nn)) ?? st.aliasy.get(bezRezerwKlucz(zlozNazwe(nn)));
   const alias = aliasDla(n);
   const pelna = (nazwa ?? "").trim();
-  const wynik = (pelna !== n ? proba(pelna) : undefined) ?? proba(n) ?? (alias ? proba(alias) ?? luzno(alias) : undefined) ?? luzno(n);
+  const wynik = (pelna !== n && !opisWNawiasie ? proba(pelna) : undefined) ?? proba(n) ?? (alias ? proba(alias) ?? luzno(alias) : undefined) ?? luzno(n);
   if (wynik) return wynik;
   if (zapas) {
     const h = herbDlaNazwy(s, zapas, rodzajBrak);
@@ -312,6 +321,16 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
     const skrot = /^\p{Lu}{2,3}$/u.test((m?.[1] ?? "").trim());
     if (h.typ !== "nieznany" && !(skrot && h.typ === "plik" && h.klucz.startsWith("obcy-"))) return h;
   } // „Astana (Kazachstan)” → „Astana”
+  // polska nazwa prasowa klubu obcego: klub + polski egzonim miasta („Juventus Turyn”, „Benfica Lizbona”, „Celtic Glasgow”) → sam klub,
+  // tylko DOKŁADNIE w herbach obcych (z krajem, gdy nazwa bywa w kilku krajach); skróty prasowe („RB Salzburg”) — ALIASY_OBCE
+  const ao = ALIASY_OBCE[n];
+  if (ao) { const o = szukajObcy(st.obce, zlozNazwe(ao)); if (o) return { typ: "plik", klucz: o, nazwa: n }; }
+  const mc = n.match(MIASTO_PL_KONIEC);
+  if (mc && mc.index && !OGOLNY_CZLON.test(zlozNazwe(n.slice(0, mc.index)))) {
+    const r = zlozNazwe(n.slice(0, mc.index)); const kk = (krajKlubu ?? kraj)?.trim().toUpperCase();
+    const d = kk ? st.obceKraj.get(r) : undefined; const o = szukajObcy(st.obce, r) ?? d?.[kk!] ?? d?.[KOD_UEFA.get(kk!) ?? ""];
+    if (o && HERBY[o]) return { typ: "plik", klucz: o, nazwa: n };
+  }
   // szkoła / akademia klubu, nazwa sponsorska lub łączona, dawna nazwa miasta, polski egzonim → klub macierzysty / właściwy
   for (const [v, luz, pl, obciety] of wariantyNazwy(n)) {
     const a = aliasDla(v);
@@ -335,4 +354,20 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
 export function rodzajBrakuZTypu(t?: string, kierunek: "in" | "out" = "in"): RodzajBezKlubu {
   if (kierunek === "in") return t === "akademia" ? "akademia" : t === "nowy" ? "nizsze" : "bezKlubu";
   return t === "rozwiazanie" || t === "koniec" || t === "bosman" ? "bezKlubu" : "bezKlubu";
+}
+
+/** Klucz ORYGINALNEGO herbu klubu obcego obecnego w świecie gry (klub-gość z pucharów: uefaKlucz/krajUefa), gdy klub nie ma
+ *  własnego pliku herbu (stare zapisy, kluby bez pola `herb`) — po nazwie i kraju. Czytane przez ui/Herb.tsx (kluczHerbu). */
+export function kluczHerbuKlubuObcego(klub: Pick<Klub, "nazwa">): string | undefined {
+  const k = klub as Pick<Klub, "nazwa"> & { uefaKlucz?: string; krajUefa?: string; goscUefa?: number };
+  if (!k.uefaKlucz && !k.krajUefa && k.goscUefa == null) return undefined; // tylko kluby obce (polskich nie zgadujemy po nazwie)
+  const h = herbDlaNazwy(undefined, k.nazwa, "bezKlubu", k.krajUefa ?? k.uefaKlucz?.slice(0, 3));
+  return h.typ === "plik" && h.klucz.startsWith("obcy-") ? h.klucz : undefined;
+}
+/** Klub obcy ze świata gry (klub-gość pucharów) bez własnego pliku herbu — wtedy herb szukamy po nazwie w herbach obcych. */
+function obcyBezHerbu(kl: Klub): boolean {
+  const k = kl as Klub & { uefaKlucz?: string; krajUefa?: string; goscUefa?: number };
+  if (!k.uefaKlucz && !k.krajUefa && k.goscUefa == null) return false;
+  if (k.herbWlasny || (k.herb && (HERBY[k.herb] || HERBY_OBCE[k.herb]))) return false;
+  const p = HERB_PO_NAZWIE[k.nazwa]; return !(p && HERBY[p]);
 }

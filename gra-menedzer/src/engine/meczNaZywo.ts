@@ -17,7 +17,8 @@ import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, szansa, wybierz, wybierzWazone } from "./losuj";
-import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE, kalibracjaGoli } from "./mecz";
+import { autoSklad, dostepny, efektywna, FORMACJE, silaSkladu, przydzielSloty, czyUE, limitSpozaUE } from "./mecz";
+import { atutSzczebla, kontekstMeczu, stanGry, xgSil } from "./modelWyniku"; // ten sam model wyniku co szybka symulacja (zagrajMecz)
 import { bledySpalonego, szczebelPoziomu } from "./obsadaSedziowska";
 import { komentarzKorzysci, sedziaNaZywo, wstepSedziegoNaZywo } from "./generatorSedziow/obsada";
 import { wstepNaZywo } from "./generatorSedziow/zapowiedz";
@@ -84,6 +85,8 @@ export interface MeczLive {
   staty: { strz: [number, number]; celne: [number, number]; rozne: [number, number]; faule: [number, number]; spalone: [number, number]; posD: number; posN: number; xg: [number, number]; slupki: [number, number]; obrony: [number, number]; strzaly: { x: number; y: number; strona: "dom" | "gosc"; gol: boolean; xg: number }[] };
   pilka: { x: number; y: number; strona: "dom" | "gosc" }; zasady: ZasadyZmian; atut: number;
   kondStart: Record<string, number>;
+  /** engine/modelWyniku: kontekst meczu losowany raz (dzień konia, motywacja z tabeli, derby, autobus) — mnożniki goli [gosp., gość] */
+  modelWyniku?: { mn: [number, number]; opis: string[] }; derby?: boolean;
   oceny: Record<string, number>; momentum: number; sekwencja: PunktAkcji[]; wazne: Wazne | null;
   okrzyk?: { typ: Okrzyk; do: number }; mowa?: Mowa; motMoj: number; var: boolean; poziom: number;
   dotkniecia: Record<string, number>; // ile razy był przy piłce (heatmapa / aktywność)
@@ -198,6 +201,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
     m.oceny[id] = z ? 6.0 + (z.umiej - 50) / 100 * 0.8 + z.forma * 0.06 : 6;
   }
   if (opc?.atut) m.atut = opc.atut;
+  if (opc?.derby) m.derby = true;
   if (opc?.tlo) { // mecz tła: ten sam model gry, bez otoczki (losowanie monetą zamiast ceremonii kapitanów)
     m.tlo = true; m.pilka.strona = Math.random() < 0.5 ? "dom" : "gosc";
     m.komentarz.unshift({ min: "1'", typ: "info", tekst: `${s.kluby[domId].nazwa} – ${s.kluby[goscId].nazwa}: ${m.dom.formacja} kontra ${m.gosc.formacja}.` });
@@ -256,9 +260,10 @@ const KALIBRACJA = 1.15; // dopasowanie średniej goli do zwykłej symulacji (~3
 export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
   const sd = sila(s, m.dom), sg = sila(s, m.gosc);
   const nd = NAST[m.dom.nastawienie], ng = NAST[m.gosc.nastawienie];
-  const amator = kalibracjaGoli(s.kluby[m.dom.klubId].poziom);
-  const rozrzut = zSzczebla(KAL.rozrzutSil, s.kluby[m.dom.klubId].poziom);
-  const xg = (a: number, o: number) => 1.48 * Math.exp((a - o) / 11 * rozrzut);
+  // Model wyniku (engine/modelWyniku) — identyczny jak w zagrajMecz: xG z malejącymi przychodami, atut szczebla, kontekst meczu.
+  const pozModelu = m.puchar ? (s.kluby[m.dom.klubId].poziom + s.kluby[m.gosc.klubId].poziom) / 2 : s.kluby[m.dom.klubId].poziom;
+  const xg = (a: number, o: number) => xgSil(a, o, pozModelu);
+  const ktx = (m.modelWyniku ??= kontekstMeczu(s, m.dom.klubId, m.gosc.klubId, { poziom: pozModelu, silaD: sd, silaG: sg, derby: m.derby || m.bezp?.derby, puchar: !!m.puchar }));
   const eD = efektLive(s, m, m.dom), eG = efektLive(s, m, m.gosc);
   const kD = starcieKsztaltow(m.dom.formacja, m.gosc.formacja), kG = starcieKsztaltow(m.gosc.formacja, m.dom.formacja);
   const t = eD.tempo * eG.tempo;
@@ -267,8 +272,8 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
     const sr = (z: ZespolLive, k: KluczUm, f?: (p: Zawodnik) => boolean) => { const l = z.naBoisku.map((id) => s.zawodnicy[id]).filter((p) => p && (!f || f(p))); return l.length ? l.reduce((x, p) => x + u(p, k) - p.umiej, 0) / l.length : 0; };
     return Math.max(0.88, Math.min(1.15, 1 + (sr(a, "wytrz") - sr(b, "wytrz")) / 300 - sr(b, "konc", (p) => p.poz !== "NAP") / 220));
   } : () => 1;
-  let lamD = xg(sd.atak, sg.obrona) * m.atut * zSzczebla(KAL.atutSzczebla, s.kluby[m.dom.klubId].poziom) * nd.swoje * ng.rywala * amator * t * eD.atak * eG.przeciek * kD.atak * kG.przeciek * late(m.dom, m.gosc);
-  let lamG = xg(sg.atak, sd.obrona) * 0.92 * ng.swoje * nd.rywala * amator * t * eG.atak * eD.przeciek * kG.atak * kD.przeciek * late(m.gosc, m.dom);
+  let lamD = xg(sd.atak, sg.obrona) * ktx.mn[0] * m.atut * atutSzczebla(pozModelu, m.atut === 1) * nd.swoje * ng.rywala * t * eD.atak * eG.przeciek * kD.atak * kG.przeciek * late(m.dom, m.gosc);
+  let lamG = xg(sg.atak, sd.obrona) * ktx.mn[1] * 0.92 * ng.swoje * nd.rywala * t * eG.atak * eD.przeciek * kG.atak * kD.przeciek * late(m.gosc, m.dom);
   // okrzyk z ławki i mowa w szatni działają na Twoją drużynę
   const o = okrz(m);
   const [mojeL, ichL] = o === "naprzod" ? [1.12, 1.06] : o === "spokojnie" ? [0.95, 0.95] : o === "skrzydla" ? [1.04, 1] : o === "pressing" ? [1.05, 0.96] : o === "czas" ? [0.82, 0.88] : [1, 1];
@@ -276,11 +281,9 @@ export function tempoGoli(s: StanGry, m: MeczLive): [number, number] {
   if (m.rozruch && m.min <= m.rozruch.do) { if (m.moja === "dom") lamD *= m.rozruch.mn; else lamG *= m.rozruch.mn; }
   // Kalibracja (engine/kalibracja.ts): tempo goli narasta w trakcie meczu; drużyna AI prowadząca cofa się, goniąca ryzykuje.
   const tm = tempoWMinucie(m.min);
-  if (m.gd !== m.gg) {
-    const domProw = m.gd > m.gg, EW = KAL.efektWyniku;
-    if (m.dom.klubId !== s.mojKlub) lamD *= domProw ? EW.prowadzacy : EW.goniacy;
-    if (m.gosc.klubId !== s.mojKlub) lamG *= domProw ? EW.goniacy : EW.prowadzacy;
-  }
+  // stan gry (modelWyniku.stanGry): prowadzący AI zwalnia i rotuje, przegrywający ryzykuje, wysoko przegrywający się poddaje
+  { const aiD = m.dom.klubId !== s.mojKlub, aiG = m.gosc.klubId !== s.mojKlub, mm = Math.min(90, m.min);
+    lamD *= stanGry(m.gd - m.gg, mm, aiD, aiG); lamG *= stanGry(m.gg - m.gd, mm, aiG, aiD); }
   { const [rD, rG] = mnoznikRealizmu(s, m); lamD *= rD; lamG *= rG; } // pogoda (gole/atut jak w zagrajMecz, wiatr wg połowy)
   { const kg = korektaGoliNaZywo(s.kluby[m.dom.klubId].poziom); lamD *= kg; lamG *= kg; } // korekta modelu minutowego per szczebel (engine/silnikSymulacja/korekta)
   return [lamD / 90 * KALIBRACJA * tm, lamG / 90 * KALIBRACJA * tm];

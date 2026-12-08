@@ -11,6 +11,7 @@
 // (komentator, spiker z pogłosem stadionu, dziennikarz, chór kibiców), emocje i intonacja zmieniają wykonanie.
 // Bez pobranych modeli / bez WASM: głos systemowy jak dotąd, ale wysokość i tempo z tego samego generatora.
 import { czyWyciszony } from "./dzwiek";
+import { nadajMowe } from "./zywePostacie/sygnalMowy";
 import { parametryWebSpeech, profilGlosu, rozsunGlos, type RolaGlosu } from "../glosy/generator";
 import { glosyAktywne, osobaGlosu, silnikGlosow, wlasnyGlos } from "../glosy/stan";
 
@@ -54,14 +55,17 @@ const hash = (t: string) => { let h = 2166136261; for (const c of t) h = Math.im
  * `plec` — płeć mówiącego (domyślnie wg roli: dziennikarz losowo wg `kto`, reszta męska).
  */
 export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?: number; kto?: string; plec?: Plec; jezyk?: string; /** intonacja z emocji kwestii (generator rozmów): przesunięcie wysokości i tempa */ intonacja?: { ton?: number; tempo?: number }; /** DNA osoby (engine/dna) — głos spójny z wyglądem */ dna?: number; wiek?: number; /** województwo/okręg — akcent regionalny */ region?: string } = {}) {
-  if (wylaczony || czyWyciszony()) return;
   const czysty = tekst.replace(/[„"”]/g, "").replace(/[⚽🟨🟥🔄🚑📺🗣📋⏱🏁⏸❗🧤😱🥅📣🎵👕⚠⚖️▶🚩]/gu, "").replace(/\s+/g, " ").trim();
   if (!czysty) return;
+  // sceny 3D (zywePostacie/sygnalMowy): usta postaci w rytm wypowiedzi — także przy wyłączonym głosie (tempo tekstu)
+  const tempoM = 1 + (o.intonacja?.tempo ?? 0) * 2;
+  if (wylaczony || czyWyciszony() || !glosDostepny()) { nadajMowe({ typ: "start", rola, kto: o.kto, tekst: czysty, tempo: tempoM, dzwiek: false }); return; }
   // generator głosów: stały profil osoby (chór kibiców podawany dotąd jako „spiker” z kto „kibice-…”)
   const rolaG: RolaGlosu = rola === "spiker" && /^kibic/.test(o.kto ?? "") ? "kibice" : rola;
   const os = osobaGlosu(o.kto); // znana osoba ze stanu gry (trener gracza, własna kadra): DNA, wiek, region
   const profil = rozsunGlos(profilGlosu(rolaG, { kto: o.kto ?? rola, dna: o.dna ?? os?.dna, plec: o.plec, wiek: o.wiek ?? os?.wiek, region: o.region ?? os?.region, wlasny: wlasnyGlos(o.kto) }));
   if (glosyAktywne() && (!o.jezyk || o.jezyk.startsWith("pl"))) {
+    nadajMowe({ typ: "start", rola, kto: o.kto, tekst: czysty, tempo: tempoM, dzwiek: true });
     void silnikGlosow().then((m) => { if (!m.mowNeuronowo(czysty, rolaG, profil, { przerwij: o.przerwij, emocje: o.emocje, intonacja: o.intonacja })) mowSystemowo(czysty, rola, o, profil, rolaG); })
       .catch(() => mowSystemowo(czysty, rola, o, profil, rolaG));
     return;
@@ -97,6 +101,12 @@ function mowSystemowo(czysty: string, rola: Rola, o: Parameters<typeof mow>[2] &
     u.pitch = Math.max(0.1, Math.min(2, ws.pitch * bazaTonu / (plec === "M" ? 0.92 : 1.05)));
     u.rate = ws.rate;
     u.volume = 1;
+    // synchronizacja ust w scenach 3D: start (od razu i ponownie, gdy głos naprawdę ruszy), granice słów, koniec
+    const zd = { rola, kto: o.kto, tekst: czysty, tempo: u.rate, dzwiek: true };
+    nadajMowe({ typ: "start", ...zd });
+    u.onstart = () => nadajMowe({ typ: "start", ...zd });
+    u.onboundary = (e) => { if (e.name === "word" || e.name === undefined) nadajMowe({ typ: "slowo", ...zd, znak: e.charIndex }); };
+    u.onend = () => nadajMowe({ typ: "koniec", ...zd });
     window.speechSynthesis.speak(u);
   } catch { /* brak syntezy mowy */ }
 }

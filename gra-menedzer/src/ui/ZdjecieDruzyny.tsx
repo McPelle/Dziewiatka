@@ -14,6 +14,7 @@ import { StrojSvg } from "./StrojSvg";
 import { CZCIONKA, K, st, web } from "./styl";
 import { M } from "./motyw";
 import { domyslneCechy, SKORY, Twarz, dnaOsoby } from "./Twarz";
+import { indeksSkoryOsoby } from "./karnacjaPortretu";
 import { webglDostepny } from "./leniwe/twarz3d";
 import { proporcjaZdjecia, wejscieZdjecia3D } from "./zdjecie/opis";
 import { przygotujZdjecie3D, sluchajPodgladu, zdjecie3D, zdjecie3DZPamieci } from "./zdjecie/zdjecie3d";
@@ -30,7 +31,7 @@ function Postac({ seed, cechy, kraj, zdjecie, kit, numer, w, siedzi, dres, pilka
   seed: string; cechy?: TwarzCechy; kraj?: string; zdjecie?: string; kit: Kit; numer?: number; w: number; siedzi: boolean; dres?: boolean; pilka?: boolean;
 }) {
   const glowa = w * 0.7;
-  const skora = SKORY[(cechy ?? domyslneCechy(seed, kraj)).skora % SKORY.length];
+  const skora = SKORY[(cechy?.skora ?? indeksSkoryOsoby({ seed: seed || "?", dna, wiek, kraj, rola }) ?? domyslneCechy(seed, kraj).skora) % SKORY.length]; // ręce/kolana = karnacja twarzy (engine/karnacja)
   const szerStroju = w * 1.08;
   const wysStroju = szerStroju * 1.5;
   const top = glowa * 0.74; // koszulka zaczyna się pod brodą

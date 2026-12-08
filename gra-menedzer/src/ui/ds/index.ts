@@ -4,3 +4,4 @@ export * from "./tokeny";
 export * from "./ruch";
 export * from "./klimat";
 export * from "./komponenty";
+export * from "./przejscia";

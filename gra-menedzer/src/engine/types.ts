@@ -330,6 +330,8 @@ export interface Taktyka {
   kryjNaj?: { aktywne: boolean; kryjacy?: string }; // krycie indywidualne najgroźniejszego zawodnika rywala
   plany?: { prowadzimy?: PlanTaktyczny; przegrywamy?: PlanTaktyczny }; // plany na wynik (od danej minuty, automatycznie)
   instrukcjeZaw?: Record<string, string[]>; // instrukcje indywidualne: id zawodnika → kody (engine/taktyka.ts INSTRUKCJE_ZAW)
+  lawka?: string[]; // generatorTaktyki: ławka rezerwowych wybrana przez asystenta (mecz na żywo bierze ją przy auto)
+  asystent?: import("./generatorTaktyki/typy").StanAsystenta; // generatorTaktyki: zakres AUTO, raport, SFG, analiza rywala, plan zmian
 }
 /** Plan taktyczny na sytuację meczową (prowadzimy / przegrywamy) — włącza się automatycznie od minuty `odMinuty`. */
 export interface PlanTaktyczny { nastawienie?: Nastawienie; formacja?: string; tempo?: "wolne" | "normalne" | "szybkie"; graNaCzas?: boolean; odMinuty?: number }
@@ -634,6 +636,7 @@ export interface StanGry {
   konferencja?: Konferencja;
   motywacjaMeczu?: number;
   rynekGen?: import("./generatorRynku/typy").StanRynku; // generator rynku: licytacje, plotki, bonusy, wyjazdy za granicę
+  rynekTr?: import("./rynekTransferowy/typy").StanRynkuTr; // rynek transferowy gracza: propozycje sprzedaży/wypożyczeń/wymian, prawa (pierwokup, odkup), klauzule gry, raty, kronika okna
   negocjacje?: import("./transfery").Negocjacja[]; // transfery w toku (etapy rozłożone w dniach)
   licznikDni?: number; // licznik dni gry (kalendarz)
   obserwowani?: string[]; // lista obserwowanych zawodników

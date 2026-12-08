@@ -4,6 +4,7 @@ import { KafelIkony } from "./Ikona";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SCIEZKI } from "../data/sciezki";
+import { sortujGrupy } from "../engine/kolejnoscGrup";
 import { sciezkaDlaKlubu } from "../engine/regiony";
 import { nowaGra, silaKlubu } from "../engine/swiat";
 import { rozpocznijKariere } from "../engine/sezon";
@@ -75,7 +76,7 @@ const TRZECIA_GRUPY = (() => {
     const n = s.ligi[3]?.nazwa;
     if (n && !seen.has(n)) { seen.add(n); out.push({ nazwa: n, sciezkaId: s.id }); }
   }
-  return out;
+  return sortujGrupy(out, (g) => g.nazwa);
 })();
 // Klasyfikacja szczebla regionalnego po nazwie ligi.
 function poziomLabel(nazwa: string): string {
@@ -101,7 +102,7 @@ function szczebleWoj(woj: { sciezki: typeof SCIEZKI }) {
   // pogrupuj po szczeblu, zachowaj kolejność IV→C
   const poziomy: { label: string; grupy: typeof grupy }[] = [];
   for (const lab of KOLEJNOSC) {
-    const g = grupy.filter((x) => x.label === lab);
+    const g = sortujGrupy(grupy.filter((x) => x.label === lab), (x) => x.nazwa);
     if (g.length) poziomy.push({ label: lab, grupy: g });
   }
   return poziomy;
@@ -218,7 +219,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
   if (widok.typ === "budowaWoj") {
     const woj = WOJEWODZTWA[widok.wi];
     const seen = new Set<string>();
-    const grupy = woj.sciezki.map((s) => ({ s, n: s.ligi[s.ligi.length - 1].nazwa })).filter((x) => !seen.has(x.n) && seen.add(x.n));
+    const grupy = sortujGrupy(woj.sciezki.map((s) => ({ s, n: s.ligi[s.ligi.length - 1].nazwa })).filter((x) => !seen.has(x.n) && seen.add(x.n)), (x) => x.n);
     return (
       <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 28 }}>
         <Pasek tytul={`🏗 ${woj.label}`} pod="Wybierz grupę najniższej klasy (Twój podokręg)" onBack={() => setWidok({ typ: "budowa" })} />

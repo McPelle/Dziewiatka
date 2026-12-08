@@ -1,6 +1,10 @@
-// Konferencja prasowa w 3D: sala ze ścianką sponsorską (herb + sponsorzy klubu), stół z mikrofonami i butelkami wody,
-// trener w garniturze (gestykuluje przy odpowiedzi), rzecznik klubu, dziennikarze z aparatami i kamerami TV na statywach;
-// flesze przy pytaniach (poświata), kamera jak w transmisji. Pytania i odpowiedzi czytane polskim głosem.
+// Konferencja prasowa w 3D. Scenografia wg szczebla klubu (zywePostacie/scenografiaKonferencji): sala prasowa ze ścianką
+// i bandą LED sponsorów w Ekstraklasie … sala klubowa z roll-upami … świetlica … szatnia … barak przy boisku w klasie C.
+// Postacie żywe (zywePostacie/zycie3d): usta zsynchronizowane z wypowiedzią (sygnał z głosu gry — tempo, granice słów),
+// kontakt wzrokowy (trener patrzy na pytającego, sala na mówiącego), kiwanie głową na akcentach, gesty w rytm sylab,
+// sakkady i odwracanie wzroku przy unikach. Pytający dziennikarz (DNA z puli klubu) podnosi rękę i trzyma dyktafon,
+// kamera tnie jak realizator: pytający zza ramienia trenera → zbliżenie trenera przy odpowiedzi → plan ogólny.
+// Reakcja sali na odpowiedź (morale/kibice/zarząd): uśmiech i potakiwanie albo szmer — dziennikarze odwracają się do siebie.
 import { opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -15,11 +19,14 @@ import { barwyKlubu } from "../../data/barwy";
 import { strojSztabu } from "../strojOsoby"; // strój sztabu bieżącego klubu (kurtka w barwach klubu)
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
-import { animuj, emocja, grajPoze, skretGlowy, stworzPostac, type Postac } from "./zawodnik3d";
+import { emocja, gestZgiety, grajPoze, stworzPostac, type Postac } from "./zawodnik3d";
 import { ladujModele, modeleGotowe, przyczep, WYS_BLATU, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { telefonTeraz } from "./realizm3d/profilLod";
 import { zwolnijWidok } from "./sprzatanie";
+import { budujScenografie, planScenografii } from "./zywePostacie/scenografiaKonferencji";
+import { krokZycia, zycie, type ZyciePostaci } from "./zywePostacie/zycie3d";
+import { naMowe } from "./zywePostacie/sygnalMowy";
 
 export function uriObrazka(src: unknown): string | undefined {
   if (!src) return undefined;
@@ -50,12 +57,23 @@ function scianka(klub: Klub, sponsorzy: string[], gotowe: () => void): THREE.Can
   return tex;
 }
 
-export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpowiedzi, trenerDna }: {
+/** Dziennikarz z puli klubu (generatorRozmow/konferencja: dziennikarzeKlubu) — twarz i postura z DNA. */
+export interface DziennikarzSceny { klucz?: string; imie?: string; nazwisko?: string; dna?: number; plec?: "M" | "K" }
+
+const hasz = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+
+export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpowiedzi, trenerDna, poziom, dziennikarze, pytajacy, reakcja, unik }: {
   klub: Klub; sponsorzy: string[]; typ: "przed" | "po"; nastroj: number; nrPytania: number; nrOdpowiedzi: number; trenerDna?: number;
+  /** szczebel (1 = Ekstraklasa … 9 = klasa C) — scenografia; brak = klub.poziom */ poziom?: number;
+  /** pula dziennikarzy klubu (DNA) — siedzą na sali */ dziennikarze?: DziennikarzSceny[];
+  /** klucz albo „Imię Nazwisko” zadającego bieżące pytanie */ pytajacy?: string;
+  /** skutek ostatniej odpowiedzi (suma morale + kibice + zarząd): > 0 sala przychylna, < 0 szmer */ reakcja?: number; unik?: boolean;
 }) {
   const host = useRef<any>(null);
-  const zdarzenia = useRef({ pytanie: nrPytania, odpowiedz: nrOdpowiedzi });
-  zdarzenia.current.pytanie = nrPytania; zdarzenia.current.odpowiedz = nrOdpowiedzi;
+  const zdarzenia = useRef({ pytanie: nrPytania, odpowiedz: nrOdpowiedzi, pytajacy, reakcja: reakcja ?? 0, unik: !!unik });
+  Object.assign(zdarzenia.current, { pytanie: nrPytania, odpowiedz: nrOdpowiedzi, pytajacy, reakcja: reakcja ?? 0, unik: !!unik });
+  const plan = planScenografii(poziom ?? klub.poziom);
+  const kluczeDz = (dziennikarze ?? []).map((d) => d.klucz ?? `${d.imie} ${d.nazwisko}`).join("|");
   // postacie z Blendera (trener, rzecznik, dziennikarze — cywile); gdy model się nie wczyta — postacie proceduralne
   // 0 — czekamy, 1 — po 5 s postacie zastępcze, 2 — modele gotowe (scena przebudowuje się z postaciami z DNA, jak na portrecie)
   const [model, setModel] = useState(modeleGotowe() ? 2 : 0);
@@ -68,141 +86,189 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { return; }
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H());
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = plan.swiatlo === "jarzeniowka" ? 1.0 : 0.9;
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
     el.appendChild(renderer.domElement);
-    const scena = new THREE.Scene(); scena.background = new THREE.Color(0x15171c);
-    const [k1] = barwyKlubu(klub.nazwa);
-    // światło: miękkie studyjne + punktowe na stół
-    scena.add(new THREE.HemisphereLight(0xffffff, 0x333333, 0.55));
-    const key = new THREE.SpotLight(0xfff1dd, 18, 30, 0.6, 0.5, 1.2); key.position.set(2, 7, 6); key.target.position.set(0, 1, 0); key.castShadow = true;
+    const scena = new THREE.Scene(); scena.background = new THREE.Color(plan.rodzaj === "salaPrasowa" ? 0x15171c : plan.rodzaj === "barak" ? 0x2a2218 : 0x23262b);
+    const [k1, k2] = barwyKlubu(klub.nazwa);
+    // światło: studio (ciepły klucz + wypełnienie + kontra), w szatni i baraku zimna jarzeniówka i mniej kontrastu
+    const studio = plan.swiatlo === "studio";
+    scena.add(new THREE.HemisphereLight(plan.swiatlo === "jarzeniowka" ? 0xeef6ff : 0xffffff, 0x333333, studio ? 0.55 : 0.75));
+    const key = new THREE.SpotLight(plan.swiatlo === "jarzeniowka" ? 0xf0f6ff : 0xfff1dd, studio ? 18 : 9, 30, 0.6, 0.5, 1.2); key.position.set(2, 7, 6); key.target.position.set(0, 1, 0); key.castShadow = true;
     // cień bez „ząbków” na ciemnym garniturze (samocień skinned mesh = trądzik cieni): większa mapa, bias i normalBias, ciasny zakres
     key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0008; key.shadow.normalBias = 0.035; key.shadow.camera.near = 3; key.shadow.camera.far = 16; scena.add(key, key.target);
     const fill = new THREE.DirectionalLight(0xcfe0ff, 0.35); fill.position.set(-5, 4, 4); scena.add(fill);
     // kontra zza ścianki sponsorów: obrys sylwetek przy stole (oświetlenie trójpunktowe konferencji prasowej)
-    const kontra = new THREE.DirectionalLight(0xe8f0ff, 0.55); kontra.position.set(-2, 3.6, -3.5); kontra.target.position.set(0, 1.2, 0); scena.add(kontra, kontra.target);
-    // podłoga i ściany
-    const pod = new THREE.Mesh(new THREE.PlaneGeometry(30, 20), new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.95 })); pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; scena.add(pod);
-    const sciana = new THREE.Mesh(new THREE.PlaneGeometry(30, 8), new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: 1 })); sciana.position.set(0, 4, -3.2); scena.add(sciana);
-    // ścianka sponsorska
-    const sc = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 3.6), new THREE.MeshStandardMaterial({ map: scianka(klub, sponsorzy, () => {}), roughness: 0.6 }));
-    sc.position.set(0, 2.2, -3.0); scena.add(sc);
+    if (studio) { const kontra = new THREE.DirectionalLight(0xe8f0ff, 0.55); kontra.position.set(-2, 3.6, -3.5); kontra.target.position.set(0, 1.2, 0); scena.add(kontra, kontra.target); }
+    // scenografia wg szczebla (herb doczytywany — tekstura uzupełnia się sama)
+    const uriH = uriObrazka(HERBY[kluczHerbu(klub) ?? ""]);
+    const herbTex = uriH ? new THREE.TextureLoader().load(uriH, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; }) : null;
+    const sceno = budujScenografie(scena, plan, { nazwa: klub.nazwa, sponsorzy, k1, k2, herb: herbTex, tekstScianki: plan.tlo === "scianka" ? scianka(klub, sponsorzy, () => {}) : null });
+    const PODL = sceno.podloga;
     // trener na konferencji w ubiorze z ławki (garnitur/płaszcz/kurtka sztabu — generator ubioru, ui/ubiorSztabu3d.ts)
     const ubT = (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "trener", "trener-moj")); } catch { return null; } })();
-    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit.baza, dodatek: strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", ...(ubT ? { koszulka: ubT.koszulka, dodatek: ubT.dodatek, spodenki: ubT.spodenki, getry: ubT.getry, buty: ubT.buty, dlugiRekaw: ubT.dlugiRekaw } : {}), model: true, cywil: true });
-    const rzecznik = stworzPostac({ rola: "dziennikarz", koszulka: k1, dodatek: k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", model: true, cywil: true });
+    const strT = strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit;
+    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", ...(ubT ? { koszulka: ubT.koszulka, dodatek: ubT.dodatek, spodenki: ubT.spodenki, getry: ubT.getry, buty: ubT.buty, dlugiRekaw: ubT.dlugiRekaw } : {}), model: true, cywil: true });
+    // obok trenera: rzecznik prasowy (koszula w barwach), kierownik drużyny (kurtka klubowa) albo prezes (szary garnitur)
+    const ubK = plan.prowadzacy === "kierownik" ? (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "kierownik", "kierownik-moj")); } catch { return null; } })() : null;
+    const rzecznik = stworzPostac({ rola: plan.prowadzacy === "prezes" ? "prezes" : plan.prowadzacy === "kierownik" ? "sztab" : "dziennikarz", osoba: `${plan.prowadzacy}:${klub.id}`, koszulka: plan.prowadzacy === "prezes" ? "#5b6068" : k1, dodatek: plan.prowadzacy === "prezes" ? "#e9ecef" : k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", ...(ubK ? { koszulka: ubK.koszulka, dodatek: ubK.dodatek, spodenki: ubK.spodenki, getry: ubK.getry, buty: ubK.buty, dlugiRekaw: ubK.dlugiRekaw } : {}), model: true, cywil: true });
     const mdl = !!trener.rig && !!rzecznik.rig;
     // prawdziwy wzrost (sylwetka3d): krzesło dopasowane do osoby — przedramiona na blacie, nogi schowane za obrusem
     const dyStol = (q: Postac) => (q.rig ? (1 - q.g.scale.y) * WYS_BLATU : 0);
     const dS = mdl ? 0.3 + WYS_BLATU - 1.195 : 0; // model: stół na wysokość siedzącego (blat 0,76 m nad podestem)
-    // podest i stół z obrusem w barwach klubu
-    const podest = new THREE.Mesh(new THREE.BoxGeometry(6, 0.3, 2.6), new THREE.MeshStandardMaterial({ color: 0x1d2026 })); podest.position.set(0, 0.15, -1.6); podest.receiveShadow = true; scena.add(podest);
-    const stol = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.85, 0.9), new THREE.MeshStandardMaterial({ color: k1, roughness: 0.8 })); stol.position.set(0, 0.72 + dS / 2, -1.0); stol.scale.y = (0.85 + dS) / 0.85; stol.castShadow = true; stol.receiveShadow = true; scena.add(stol);
-    const blat = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.05, 1.0), new THREE.MeshStandardMaterial({ color: 0xf2f2f2 })); blat.position.set(0, 1.17 + dS, -1.0); scena.add(blat);
-    // mikrofony + butelki
+    // podest (sala prasowa) i stół: z obrusem w barwach klubu albo zwykły (drewniany / składany)
+    if (plan.podest) { const podest = new THREE.Mesh(new THREE.BoxGeometry(6, 0.3, 2.6), new THREE.MeshStandardMaterial({ color: 0x1d2026 })); podest.position.set(0, 0.15, -1.6); podest.receiveShadow = true; scena.add(podest); }
+    const kolStolu = plan.obrus ? k1 : plan.rodzaj === "barak" ? "#d9d4c7" : "#7a5a3a";
+    const stol = new THREE.Mesh(new THREE.BoxGeometry(plan.obrus ? 4.2 : 2.6, 0.85, 0.9), new THREE.MeshStandardMaterial({ color: kolStolu, roughness: 0.8 })); stol.position.set(0, 0.72 + dS / 2, -1.0); stol.scale.y = (0.85 + dS) / 0.85; stol.castShadow = true; stol.receiveShadow = true;
+    if (!plan.obrus) { stol.scale.y = 0.06 / 0.85; stol.position.y = 1.17 + dS - 0.03; for (const [x, z] of [[-1.2, -1.38], [1.2, -1.38], [-1.2, -0.62], [1.2, -0.62]]) { const n = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.86 + dS, 0.05), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, metalness: 0.5 })); n.position.set(x, 0.3 + (0.86 + dS) / 2, z); scena.add(n); } }
+    scena.add(stol);
+    if (plan.obrus) { const blat = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.05, 1.0), new THREE.MeshStandardMaterial({ color: 0xf2f2f2 })); blat.position.set(0, 1.17 + dS, -1.0); scena.add(blat); }
+    // mikrofony + butelki (sala), dyktafony i telefony położone na stole (niższe ligi)
+    const sala = plan.rodzaj === "salaPrasowa" || plan.rodzaj === "salaKlubowa";
     for (const x of [-0.75, 0.75]) {
-      const stat = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.35), new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.6 })); stat.position.set(x, 1.36 + dS, -0.75); stat.rotation.x = -0.4; scena.add(stat);
-      const mik = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshStandardMaterial({ color: 0x111111 })); mik.position.set(x, 1.5 + dS, -0.68); scena.add(mik);
-      const but = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.24, 10), new THREE.MeshStandardMaterial({ color: 0x9fd3ff, transparent: true, opacity: 0.55, roughness: 0.1 })); but.position.set(x + 0.3, 1.32 + dS, -0.85); scena.add(but);
+      if (sala) {
+        const stat = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.35), new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.6 })); stat.position.set(x, 1.36 + dS, -0.75); stat.rotation.x = -0.4; scena.add(stat);
+        const mik = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshStandardMaterial({ color: 0x111111 })); mik.position.set(x, 1.5 + dS, -0.68); scena.add(mik);
+      }
+      const but = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.24, 10), new THREE.MeshStandardMaterial({ color: plan.rodzaj === "barak" ? 0xd9a35a : 0x9fd3ff, transparent: true, opacity: 0.55, roughness: 0.1 })); but.position.set(x + 0.3, 1.32 + dS, -0.85); scena.add(but);
     }
-    // mikrofony telewizji (kostki z logo stacji)
-    for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), new THREE.MeshStandardMaterial({ color: [0xc8102e, 0x1e3d8f, 0xf2c230, 0x0d8a4a, 0x222222][i] })); m.position.set(-0.35 + i * 0.14, 1.27 + dS, -0.62); scena.add(m); }
-    // trener (garnitur) i rzecznik klubu — siedzą za stołem
+    // mikrofony telewizji (kostki stacji) — tyle, ile mediów na sali
+    const ileKostek = plan.rodzaj === "salaPrasowa" ? 5 : plan.rodzaj === "salaKlubowa" ? 2 : 0;
+    for (let i = 0; i < ileKostek; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.09), new THREE.MeshStandardMaterial({ color: [0xc8102e, 0x1e3d8f, 0xf2c230, 0x0d8a4a, 0x222222][i] })); m.position.set(-0.35 + i * 0.14, 1.27 + dS, -0.62); scena.add(m); }
+    if (!sala) for (let i = 0; i < Math.min(3, plan.sluchacze); i++) { const d = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.015, 0.14), new THREE.MeshStandardMaterial({ color: i % 2 ? 0x1b1b1b : 0x9aa0a6, metalness: 0.4 })); d.position.set(-0.3 + i * 0.22, 1.205 + dS, -0.62); d.rotation.y = (i - 1) * 0.3; scena.add(d); }
+    // trener (garnitur) i prowadzący — siedzą za stołem
     const siedz = (p: Postac) => { p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); p.g.position.y = -0.38; };
-    // model: siedzą na krzesłach na podeście (y ustawiane co klatkę), przedramiona na blacie
-    const krzesloPodest = (x: number, q?: Postac) => { const dy = q ? dyStol(q) + WYS_SIEDZISKA * (q.g.scale.y - 1) : 0; const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); k.position.set(x, 0.3 + dy + WYS_SIEDZISKA - 0.03, -1.78); scena.add(k); const o = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.06), new THREE.MeshStandardMaterial({ color: 0x1a1a1a })); o.position.set(x, 0.3 + dy + WYS_SIEDZISKA + 0.3, -2.03); scena.add(o); };
+    // model: siedzą na krzesłach (y ustawiane co klatkę), przedramiona na blacie
+    const mKrz = new THREE.MeshStandardMaterial({ color: plan.krzesla === "plastikowe" ? 0xeeeeee : 0x1a1a1a });
+    const krzesloPodest = (x: number, q?: Postac) => { const dy = q ? dyStol(q) + WYS_SIEDZISKA * (q.g.scale.y - 1) : 0; const k = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), mKrz); k.position.set(x, 0.3 + dy + WYS_SIEDZISKA - 0.03, -1.78); scena.add(k); const o = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.06), mKrz); o.position.set(x, 0.3 + dy + WYS_SIEDZISKA + 0.3, -2.03); scena.add(o); };
     const krawat = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.02), new THREE.MeshStandardMaterial({ color: k1 }));
     if (mdl) {
       for (const [q, x] of [[trener, -0.75], [rzecznik, 0.75]] as const) { q.g.position.set(x, 0.3 + dyStol(q), -1.7); q.poza = "przyStole"; q.pozaT = 1; scena.add(q.g); krzesloPodest(x, q); }
-      krawat.scale.set(0.9, 0.85, 1); krawat.position.set(0, 1.36, 0.155); krawat.rotation.x = -0.12; przyczep(trener.g, trener.rig, "spine_03", krawat);
+      if (ubT?.koszulka && plan.rodzaj !== "barak" && plan.rodzaj !== "szatnia") { krawat.scale.set(0.9, 0.85, 1); krawat.position.set(0, 1.36, 0.155); krawat.rotation.x = -0.12; przyczep(trener.g, trener.rig, "spine_03", krawat); }
     } else {
       trener.g.position.set(-0.75, 0.3, -1.65); scena.add(trener.g); siedz(trener);
       krawat.position.set(0, 0.45, 0.16); trener.tulow.add(krawat);
       rzecznik.g.position.set(0.75, 0.3, -1.65); scena.add(rzecznik.g); siedz(rzecznik);
     }
-    // dziennikarze (rzędy krzeseł), aparaty, kamery TV na statywach
-    const dzienn: { p: Postac; aparat: THREE.Mesh }[] = [];
-    // telefon (iPhone/Android, iPadOS po ekranie dotykowym): mniej dziennikarzy i limit 30 kl./s
+    // sala: dziennikarze z puli klubu (DNA), dalej fotoreporterzy i kamerzyści — tyle, ilu przychodzi na tym szczeblu
     const telefon = telefonTeraz();
     const ubrania = ["#3b4a63", "#5a4636", "#2f2f2f", "#6b7a8a", "#7a2a2a", "#44553a", "#8a7a5a"];
-    const ilu = lekka ? 8 : telefon ? 10 : 14;
+    const ilu = Math.max(1, lekka ? Math.min(8, plan.sluchaczeTelefon) : telefon ? plan.sluchaczeTelefon : plan.sluchacze);
+    const pula = (dziennikarze ?? []).slice(0, ilu);
+    const dzienn: { p: Postac; aparat: THREE.Mesh; z: ZyciePostaci; klucz: string; notuje: boolean }[] = [];
+    const mKrzD = new THREE.MeshStandardMaterial({ color: plan.krzesla === "plastikowe" ? 0xf0f0f0 : plan.krzesla === "lawki" ? 0x8a6a48 : 0x8c1d1d });
+    const naRzad = plan.rodzaj === "barak" ? 2 : plan.rodzaj === "szatnia" ? 3 : 5, odst = naRzad <= 3 ? 1.5 : 1.3;
     for (let i = 0; i < ilu; i++) {
-      const rz = Math.floor(i / 5), kol = i % 5;
-      const p = stworzPostac({ rola: "dziennikarz", koszulka: ubrania[i % ubrania.length], dodatek: ubrania[(i + 3) % ubrania.length], spodenki: "#25282e", getry: "#25282e", nr: 0, seed: 50 + i * 13, wzor: "jednolity", model: mdl, cywil: true });
-      p.g.position.set(-2.6 + kol * 1.3 + (rz % 2) * 0.4, 0, 1.6 + rz * 1.3); p.g.rotation.y = Math.PI; if (p.rig) { p.poza = "sluchaSiedzi"; p.pozaT = 1; } else siedz(p); scena.add(p.g);
-      const krzeslo = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0x8c1d1d })); krzeslo.position.set(p.g.position.x, p.rig ? WYS_SIEDZISKA * p.g.scale.y - 0.03 : 0.48, p.g.position.z + 0.05); scena.add(krzeslo);
-      const aparat = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.1), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0 }));
-      if (p.rig) { aparat.position.set(-0.53, 1.1, 0.31); przyczep(p.g, p.rig, "hand_r", aparat); } // aparat w prawej dłoni na kolanach
+      const rz = Math.floor(i / naRzad), kol = i % naRzad, dz = pula[i];
+      const klucz = dz ? dz.klucz ?? `${dz.imie} ${dz.nazwisko}` : `sala:${klub.id}:${i}`;
+      const p = stworzPostac({ rola: "dziennikarz", dna: dz?.dna, osoba: klucz, koszulka: ubrania[(hasz(klucz) + i) % ubrania.length], dodatek: ubrania[(i + 3) % ubrania.length], spodenki: "#25282e", getry: "#25282e", nr: 0, seed: 50 + i * 13, wzor: "jednolity", model: mdl, cywil: true });
+      p.g.position.set(-((naRzad - 1) * odst) / 2 + kol * odst + (rz % 2) * 0.4, PODL, 1.6 + rz * 1.3); p.g.rotation.y = Math.PI + (kol - (naRzad - 1) / 2) * 0.08; if (p.rig) { p.poza = "sluchaSiedzi"; p.pozaT = 1; } else siedz(p); scena.add(p.g);
+      if (plan.krzesla !== "lawki" || kol === 0) { const krzeslo = new THREE.Mesh(new THREE.BoxGeometry(plan.krzesla === "lawki" ? naRzad * odst : 0.5, 0.06, 0.5), mKrzD); krzeslo.position.set(plan.krzesla === "lawki" ? 0 : p.g.position.x, PODL + (p.rig ? WYS_SIEDZISKA * p.g.scale.y - 0.03 : 0.48), p.g.position.z + 0.05); scena.add(krzeslo); }
+      // aparat (fotoreporter, sala) albo dyktafon/telefon (niższe ligi) w prawej dłoni
+      const fot = sala && i % 3 === 1;
+      const aparat = new THREE.Mesh(fot ? new THREE.BoxGeometry(0.16, 0.11, 0.1) : new THREE.BoxGeometry(0.07, 0.14, 0.012), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0 }));
+      if (p.rig) { aparat.position.set(-0.53, 1.1, 0.31); przyczep(p.g, p.rig, "hand_r", aparat); } // w prawej dłoni na kolanach
       else { aparat.position.set(0, 0.78, -0.25); p.tulow.add(aparat); }
-      dzienn.push({ p, aparat });
-    }
-    for (const x of [-3.6, 3.6]) {
-      const kam = new THREE.Group();
-      const korpus = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.3, 0.6), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, metalness: 0.4 })); korpus.position.y = 1.55; kam.add(korpus);
-      const obiektyw = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.25, 12), new THREE.MeshStandardMaterial({ color: 0x0a0a0a })); obiektyw.rotation.x = Math.PI / 2; obiektyw.position.set(0, 1.55, -0.4); kam.add(obiektyw);
-      const dioda = new THREE.Mesh(new THREE.SphereGeometry(0.025), new THREE.MeshBasicMaterial({ color: 0xff2020 })); dioda.position.set(0.12, 1.72, -0.2); kam.add(dioda);
-      for (const a of [0, 2.1, 4.2]) { const n = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.5), new THREE.MeshStandardMaterial({ color: 0x555555 })); n.position.set(Math.sin(a) * 0.25, 0.7, Math.cos(a) * 0.25); n.rotation.z = Math.sin(a) * 0.2; n.rotation.x = Math.cos(a) * 0.2; kam.add(n); }
-      kam.position.set(x, 0, 3.8); kam.lookAt(0, 1.4, -1); scena.add(kam);
+      dzienn.push({ p, aparat, z: zycie(p, 0.8 + (hasz(klucz) % 40) / 100), klucz, notuje: i % 3 === 2 });
     }
     const cam = new THREE.PerspectiveCamera(38, W() / H(), 0.1, 100);
     // MSAA w buforze post-processingu (sam composer nie wygładza krawędzi — postrzępione sylwetki); telefon: 2 próbki, WebGL1 ignoruje
     const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: lekka ? 0 : telefon ? 2 : 4 })); composer.addPass(new RenderPass(scena, cam));
-    if (!lekka) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), 0.5, 0.4, 0.92));
+    if (!lekka && studio) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), 0.5, 0.4, 0.92));
     composer.addPass(new OutputPass());
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
-    // flesze: dwa wspólne światła punktowe przestawiane do błyskającego aparatu (zamiast światła na każdego dziennikarza —
-    // kilkanaście świateł punktowych to wielokrotny koszt cieniowania każdego piksela na telefonie)
+    // flesze: dwa wspólne światła punktowe przestawiane do błyskającego aparatu (zamiast światła na każdego dziennikarza)
     const lampy = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 6); scena.add(l); return l; }); let nrLampy = 0;
-    let ostP = -1, ostO = -1, t = 0, gest = 0, flesze = 0, ujecie = 0, ostT = performance.now(), raf = 0;
+    // życie postaci: trener (temperament z DNA — siła gestów), prowadzący, sala
+    const zT = zycie(trener, 0.85 + ((trenerDna ?? 7) % 35) / 100), zR = zycie(rzecznik, 0.8);
+    // pytający: wg klucza z generatora (pula klubu), inaczej z hasza — stały dla tego samego dziennikarza
+    const ktoPyta = (): number => { const k = zdarzenia.current.pytajacy; if (!k) return 0; const i = dzienn.findIndex((d) => d.klucz === k || k.includes(d.klucz)); return i >= 0 ? i : hasz(k) % dzienn.length; };
+    let iPyt = ktoPyta();
+    // sygnał mowy z głosu gry: dziennikarz → pytający, trener → trener
+    const wypisz = naMowe((e) => {
+      const z = e.rola === "trener" ? zT : e.rola === "dziennikarz" ? dzienn[iPyt]?.z : null; if (!z) return;
+      if (e.typ === "start") { z.mowca.start(e.tekst, e.tempo, e.t); if (e.rola === "dziennikarz") zT.mowca.przerwij(); else dzienn[iPyt]?.z.mowca.przerwij(); }
+      else if (e.typ === "slowo" && e.znak != null) z.mowca.slowo(e.znak, e.t);
+      else if (e.typ === "koniec") z.mowca.koniec(e.t);
+    });
+    let ostP = -1, ostO = zdarzenia.current.odpowiedz, t = 0, gest = 0, flesze = 0, ujecie = 0, ostT = performance.now(), raf = 0, reakT = 0, reakZnak = 0, unikT = 0, reka = 0, odpT = 0;
     const smutek = typeof nastroj === "number" && nastroj < 0;
     let ostR = 0;
+    const _cel = new THREE.Vector3(), _celT = new THREE.Vector3(), _celP = new THREE.Vector3(), _pc = new THREE.Vector3(), _lc = new THREE.Vector3();
+    const glowa = (p: Postac, v: THREE.Vector3, dy = 1.2) => v.set(p.g.position.x, p.g.position.y + dy * (p.rig ? p.g.scale.y : 1), p.g.position.z);
     const petla = () => {
       raf = requestAnimationFrame(petla);
       if (telefon && performance.now() - ostR < 1000 / 30 - 4) return; ostR = performance.now();
       const n = performance.now(), dt = Math.min(0.05, (n - ostT) / 1000); ostT = n; t += dt;
       const z = zdarzenia.current;
-      if (z.pytanie !== ostP) { ostP = z.pytanie; flesze = smutek ? 2.2 : 1.4; ujecie = (ujecie + 1) % 3; }
-      if (z.odpowiedz !== ostO) { ostO = z.odpowiedz; gest = 2.5; }
-      // flesze aparatów
-      flesze = Math.max(0, flesze - dt);
+      if (z.pytanie !== ostP) { ostP = z.pytanie; iPyt = ktoPyta(); flesze = (smutek ? 2.2 : 1.4) * plan.flesze; ujecie = (ujecie + 1) % 3; reka = 1.3; unikT = 0; }
+      if (z.odpowiedz !== ostO) { ostO = z.odpowiedz; odpT = 0.35; reakT = 5; reakZnak = z.reakcja; unikT = z.unik ? 3.5 : 0; }
+      // odpowiedź bez sygnału mowy (np. „Odmów”) — gesty jak dawniej
+      if (odpT > 0) { odpT -= dt; if (odpT <= 0 && !zT.mowca.mowi) gest = 2.5; }
+      flesze = Math.max(0, flesze - dt); reakT = Math.max(0, reakT - dt); unikT = Math.max(0, unikT - dt); reka = Math.max(0, reka - dt);
+      const pyt = dzienn[iPyt];
+      const mowiT = zT.mowca.mowi, mowiD = !!pyt?.z.mowca.mowi;
+      // flesze aparatów: przy pytaniu i przy odpowiedzi (fotoreporterzy łapią minę trenera)
       for (const l of lampy) l.intensity *= 0.6;
-      for (const d of dzienn) {
-        const blysk = flesze > 0 && Math.random() < 0.08 ? 1 : 0;
+      glowa(trener, _celT, 1.25); if (pyt) glowa(pyt.p, _celP, 1.15);
+      dzienn.forEach((d, i) => {
+        const blysk = (flesze > 0 || (mowiT && plan.flesze > 0.5)) && Math.random() < 0.05 * plan.flesze * (flesze > 0 ? 1.6 : 0.5) ? 1 : 0;
         if (blysk) { const l = lampy[nrLampy++ % lampy.length]; l.position.copy(d.p.g.position).add(_pLampy); l.intensity = 4; }
-        (d.aparat.material as THREE.MeshStandardMaterial).emissiveIntensity = blysk ? 3 : (d.aparat.material as THREE.MeshStandardMaterial).emissiveIntensity * 0.6;
-        if (d.p.rig) { grajPoze(d.p, "sluchaSiedzi", dt, d.p.faza / 7); emocja(d.p, "skupienie", 0.8); skretGlowy(d.p, Math.sin(t * 0.3 + d.p.faza) * 0.2); continue; }
-        d.p.ramiona[0].rotation.x = -1.3 + Math.sin(t * 0.7 + d.p.faza) * 0.05; d.p.ramiona[1].rotation.x = -1.3;
-        d.p.tulow.rotation.y = Math.sin(t * 0.3 + d.p.faza) * 0.15;
-      }
-      // trener: gesty przy odpowiedzi, oddech, lekkie kiwanie głową; po porażce zgarbiony
+        const ma = d.aparat.material as THREE.MeshStandardMaterial; ma.emissiveIntensity = blysk ? 3 : ma.emissiveIntensity * 0.6;
+        // spojrzenie: na mówiącego (trener / pytający kolega), notujący — w notes; po kontrowersyjnej odpowiedzi szmer: do sąsiada
+        if (i === iPyt) d.z.cel = _celT;
+        else if (reakT > 0 && reakZnak < 0 && i % 2 === 0 && dzienn[i + 1]) d.z.cel = glowa(dzienn[i + 1].p, _cel.clone(), 1.15);
+        else if (d.notuje && mowiT && Math.sin(t * 0.7 + i) > -0.2) d.z.cel = _cel.set(d.p.g.position.x, d.p.g.position.y + 0.55, d.p.g.position.z - 0.45).clone();
+        else d.z.cel = mowiD && pyt ? _celP : _celT;
+        d.z.unik = 0;
+        if (d.p.rig) {
+          grajPoze(d.p, "sluchaSiedzi", dt, d.p.faza / 7);
+          emocja(d.p, reakT > 0 ? (reakZnak > 0 ? "radosc" : reakZnak < 0 ? "zdziwienie" : "skupienie") : "skupienie", 0.8);
+          if (i === iPyt) { // pytający: podnosi rękę, potem trzyma dyktafon/telefon w stronę stołu
+            if (reka > 0.4) gestZgiety(d.p, 0, [-0.15, 1, 0.25], [0, 1, 0.1], Math.min(1, reka * 2));
+            else if (mowiD || reka > 0) gestZgiety(d.p, 0, [-0.1, -0.2, 1], [0, 0.35, 1], 0.8);
+          }
+        } else { d.p.ramiona[0].rotation.x = i === iPyt && reka > 0.4 ? -2.8 : -1.3 + Math.sin(t * 0.7 + d.p.faza) * 0.05; d.p.ramiona[1].rotation.x = -1.3; }
+        krokZycia(d.z, dt, t, n);
+      });
+      // trener: kontakt wzrokowy z pytającym (przy pytaniu i odpowiedzi), czasem rzut oka na salę; unik — wzrok w bok i w dół
       gest = Math.max(0, gest - dt);
-      if (mdl) { // model: przy stole; odpowiedź — gesty prawą ręką; po porażce przy stole spokojniej
-        grajPoze(trener, gest > 0 ? "mowiPrzyStole" : "przyStole", dt); trener.g.position.y = 0.3 + dyStol(trener); skretGlowy(trener, gest > 0 ? Math.sin(t * 1.5) * 0.15 : Math.sin(t * 0.4) * 0.05);
-        // mimika (twarzModelu.ustawEmocje): po porażce smutek, przy odpowiedzi skupienie; dziennikarze słuchają w skupieniu
-        emocja(trener, smutek ? "porazka" : gest > 0 ? "skupienie" : "neutralna", 0.6);
-        grajPoze(rzecznik, "przyStole", dt, 0.5); rzecznik.g.position.y = 0.3 + dyStol(rzecznik); skretGlowy(rzecznik, -0.35 + Math.sin(t * 0.5) * 0.05);
+      zT.cel = pyt && (mowiD || mowiT || reka > 0 || Math.sin(t * 0.21) > -0.6) ? _celP : dzienn[(iPyt + 2) % dzienn.length] ? glowa(dzienn[(iPyt + 2) % dzienn.length].p, _cel.clone(), 1.15) : null;
+      zT.unik = unikT > 0 ? Math.min(1, unikT) * 0.8 : 0;
+      zR.cel = mowiT ? _celT : pyt ? _celP : null; zR.unik = 0;
+      const gestyT = mowiT || gest > 0;
+      if (mdl) { // model: przy stole; odpowiedź — gesty prawą ręką w rytm sylab (siła z temperamentu)
+        grajPoze(trener, gestyT ? "mowiPrzyStole" : "przyStole", dt); trener.g.position.y = 0.3 + dyStol(trener);
+        if (mowiT) gestZgiety(trener, 0, [-0.2, -0.45, 0.9], [0.2 + Math.sin(t * 2.1) * 0.2, 0.2 + zT.mowca.glosnosc * 0.35 * zT.sila, 1], 0.55);
+        // mimika (twarzModelu.ustawEmocje): po porażce smutek, przy odpowiedzi skupienie, po odpowiedzi — reakcja na skutek
+        emocja(trener, unikT > 0 ? "skupienie" : reakT > 0 && reakT < 4.2 ? (reakZnak > 0 ? "radosc" : reakZnak < 0 ? "kartka" : "neutralna") : smutek ? "porazka" : gestyT ? "skupienie" : "neutralna", 0.6);
+        grajPoze(rzecznik, "przyStole", dt, 0.5); rzecznik.g.position.y = 0.3 + dyStol(rzecznik);
+        emocja(rzecznik, reakT > 0 && reakZnak < 0 ? "zdziwienie" : reakT > 0 && reakZnak > 0 ? "radosc" : "neutralna", 0.8);
+      } else {
+        const [r1, r2] = trener.ramiona;
+        r1.rotation.x = -0.9 - (gestyT ? Math.abs(Math.sin(t * 4)) * 0.6 : 0); r2.rotation.x = -0.9 - (gestyT ? Math.abs(Math.sin(t * 3 + 1)) * 0.4 : 0);
+        r1.rotation.z = -0.2 - (gestyT ? Math.sin(t * 2) * 0.25 : 0);
+        trener.tulow.rotation.x = (smutek ? 0.18 : 0.02) + Math.sin(t * 1.3) * 0.012;
       }
-      const [r1, r2] = trener.ramiona;
-      r1.rotation.x = -0.9 - (gest > 0 ? Math.abs(Math.sin(t * 4)) * 0.6 : 0); r2.rotation.x = -0.9 - (gest > 0 ? Math.abs(Math.sin(t * 3 + 1)) * 0.4 : 0);
-      r1.rotation.z = -0.2 - (gest > 0 ? Math.sin(t * 2) * 0.25 : 0);
-      trener.tulow.rotation.x = (smutek ? 0.18 : 0.02) + Math.sin(t * 1.3) * 0.012; trener.tulow.rotation.y = gest > 0 ? Math.sin(t * 1.5) * 0.15 : Math.sin(t * 0.4) * 0.05;
-      rzecznik.tulow.rotation.y = -0.3 + Math.sin(t * 0.5) * 0.05;
-      // kamera: 3 ujęcia jak w transmisji, powolny najazd
-      const najazd = Math.min(1, (t % 12) / 12) * 0.6;
-      const cele: [THREE.Vector3, THREE.Vector3][] = [
-        [new THREE.Vector3(0, 3.1, 7.0 - najazd), new THREE.Vector3(0, 1.5, -1.6)],
-        mdl ? [new THREE.Vector3(-0.05, 1.64, 0.95 - najazd * 0.4), new THREE.Vector3(-0.8, 1.52, -1.6)] : [new THREE.Vector3(-0.35, 1.9, 1.0 - najazd * 0.4), new THREE.Vector3(-0.75, 1.75, -1.6)], // model siedzi niżej
-        [new THREE.Vector3(3.3, 2.3, 0.7), new THREE.Vector3(-0.5, 1.6, -1.5)],
-      ];
-      const [pc, lc] = cele[gest > 0 ? 1 : ujecie];
-      cam.position.lerp(pc, 1 - Math.exp(-dt * 2)); cam.lookAt(lc);
+      krokZycia(zT, dt, t, n); krokZycia(zR, dt, t, n);
+      if (!trener.rig && trener.twarz) { /* postać proceduralna: minka w zawodnik3d obsługuje mówienie */ }
+      sceno.krok(dt, t);
+      // kamera jak realizator: pytający zza ramienia trenera → zbliżenie trenera przy odpowiedzi → plan ogólny / boczny
+      const najazd = Math.min(1, (t % 12) / 12) * 0.6, maly = plan.rodzaj === "barak" || plan.rodzaj === "szatnia";
+      if (mowiD && pyt) { _lc.copy(_celP); _pc.set(trener.g.position.x - 0.35, trener.g.position.y + 1.45, trener.g.position.z - 0.55); }
+      else if (gestyT) { if (mdl) { _pc.set(-0.05, 1.64, 0.95 - najazd * 0.4); _lc.set(-0.8, 1.52, -1.6); } else { _pc.set(-0.35, 1.9, 1.0 - najazd * 0.4); _lc.set(-0.75, 1.75, -1.6); } }
+      else if (ujecie === 2) { _pc.set(maly ? 2.6 : 3.3, 2.3, 0.7); _lc.set(-0.5, 1.6, -1.5); }
+      else { _pc.set(0, maly ? 2.4 : 3.1, (maly ? 5.0 : 7.0) - najazd); _lc.set(0, 1.5, -1.6); }
+      const ciecie = cam.position.distanceTo(_pc) > 2.5 && (mowiD || gestyT);
+      if (ciecie) cam.position.copy(_pc); else cam.position.lerp(_pc, 1 - Math.exp(-dt * 2));
+      cam.lookAt(_lc);
       if (lekka) renderer.render(scena, cam); else composer.render(dt);
     };
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
-  }, [klub.id, typ, model]);
+    return () => { cancelAnimationFrame(raf); wypisz(); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
+  }, [klub.id, typ, model, plan.rodzaj, kluczeDz]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "#15171c", borderRadius: 12, overflow: "hidden" }} />;
 }
 const _pLampy = new THREE.Vector3(0, 1.3, -0.4);

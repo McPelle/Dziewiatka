@@ -26,13 +26,17 @@ export const SCENARIUSZE = [
   { id: "pazdziernik_1900_deszcz_jupitery", liga: "PKO BP Ekstraklasa", dom: "Górnik Zabrze", gosc: "Raków Częstochowa", warunki: { noc: true, wieczor: false, pogoda: "deszcz" }, data: "2026-10-17", godz: "19:00" },
   { id: "listopad_mgla_dolina", liga: "Betclic 2. Liga", dom: "Sandecja Nowy Sącz", gosc: "Olimpia Grudziądz", warunki: { noc: false, wieczor: false, pogoda: "mgla" }, data: "2026-11-14", godz: "13:00" },
   { id: "styczen_snieg_sztuczna", liga: "Betclic 2. Liga", dom: "Zawisza Bydgoszcz", gosc: "Olimpia Grudziądz", warunki: { noc: false, wieczor: false, pogoda: "snieg" }, data: "2027-01-23", godz: "13:00", nadpisz: { murawa: "sztuczna" } },
+  // pory roku (mechanizm pogody: engine/pogoda — liście jesienią, szron na trybunach i czapki kibiców w grudniu, grad, upał)
+  { id: "pazdziernik_1445_liscie", liga: "PKO BP Ekstraklasa", dom: "Cracovia", gosc: "Lech Poznań", warunki: { noc: false, wieczor: false, pogoda: "slonce" }, data: "2026-10-24", godz: "14:45" },
+  { id: "grudzien_1230_mroz_szron", liga: "PKO BP Ekstraklasa", dom: "Jagiellonia Białystok", gosc: "Pogoń Szczecin", warunki: { noc: false, wieczor: false, pogoda: "slonce" }, data: "2026-12-05", godz: "12:30" },
+  { id: "lipiec_1800_upal", liga: "PKO BP Ekstraklasa", dom: "Raków Częstochowa", gosc: "Lech Poznań", warunki: { noc: false, wieczor: false, pogoda: "slonce" }, data: "2026-07-25", godz: "18:00" },
   { id: "klasaB_wrzesien_1730_bez_jupiterow", woj: "Śląskie", liga: "Klasa B", warunki: { noc: false, wieczor: true, pogoda: "slonce" }, data: "2026-09-26", godz: "17:30" },
 ];
 
 async function przebieg(b, sc, wariant) {
   const kat = path.join(WY, sc.id); fs.mkdirSync(kat, { recursive: true });
   const ip = devices["iPhone 13"];
-  const ctx = await b.newContext({ ...ip, viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: "pl-PL" });
+  const ctx = await b.newContext({ ...ip, viewport: { width: 390, height: 844 }, deviceScaleFactor: +arg("--dpr", 1), locale: "pl-PL" });
   const p = await ctx.newPage(); p.setDefaultTimeout(120000);
   const bledy = []; p.on("pageerror", (e) => bledy.push(e.message.slice(0, 300))); p.on("dialog", (d) => d.dismiss());
   p.on("console", (m) => { if (m.type() === "error" && !/favicon|429|net::|Failed to load resource/.test(m.text())) bledy.push("konsola: " + m.text().slice(0, 200)); });

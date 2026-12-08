@@ -19,10 +19,15 @@ from wspolne import norm, log  # noqa: E402
 
 REGIO = {"dolnośląskie": "Dolnoslaskie", "kujawsko-pomorskie": "Kujawsko-Pomorskie", "lubuskie": "Lubuskie", "małopolskie": "Malopolskie",
          "opolskie": "Opolskie", "podlaskie": "Podlaskie", "pomorskie": "Pomorskie", "śląskie": "Slaskie",
-         "warmińsko-mazurskie": "Warminsko-Mazurskie", "zachodniopomorskie": "Zachodniopomorskie"}
+         "warmińsko-mazurskie": "Warminsko-Mazurskie", "zachodniopomorskie": "Zachodniopomorskie",
+         # pozostałe 6 województw (regiowyniki.pl, sprawdzone 8.12.2026 — indeksy rozgrywek 2026/27 dostępne)
+         "lubelskie": "Lubelskie", "łódzkie": "Lodzkie", "mazowieckie": "Mazowieckie", "podkarpackie": "Podkarpackie",
+         "wielkopolskie": "Wielkopolskie", "świętokrzyskie": "Swietokrzyskie"}
 MIEJSCOWNIK = {"dolnośląskie": "dolnośląskim", "kujawsko-pomorskie": "kujawsko-pomorskim", "lubuskie": "lubuskim", "małopolskie": "małopolskim",
                "opolskie": "opolskim", "podlaskie": "podlaskim", "pomorskie": "pomorskim", "śląskie": "śląskim",
-               "warmińsko-mazurskie": "warmińsko-mazurskim", "zachodniopomorskie": "zachodniopomorskim"}
+               "warmińsko-mazurskie": "warmińsko-mazurskim", "zachodniopomorskie": "zachodniopomorskim",
+               "lubelskie": "lubelskim", "łódzkie": "łódzkim", "mazowieckie": "mazowieckim", "podkarpackie": "podkarpackim",
+               "wielkopolskie": "wielkopolskim", "świętokrzyskie": "świętokrzyskim"}
 PREFIKSY = {"ks", "lks", "gks", "mks", "uks", "luks", "gls", "lzs", "kp", "fc", "sks", "ts", "rks", "mlks", "glks", "ap", "zks", "oks", "pks", "wks", "cks", "kks", "ulks", "mgks", "klub", "sportowy", "ogks", "mgls", "gminny", "ludowy"}
 REZ = re.compile(r"\b(II|III|IV)\b")
 

@@ -4,7 +4,7 @@ import { LOGO_NAPIS, LOGO_NAPIS_WH, LOGO_TARCZA, LOGO_TARCZA_WH } from "./src/ui
 import { EkranLadowania } from "./src/ui/EkranLadowania";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Image, PanResponder, Platform, Pressable, SafeAreaView, Text, View } from "react-native";
+import { ActivityIndicator, Image, Platform, Pressable, SafeAreaView, Text, View } from "react-native";
 import { zl } from "./src/engine/losuj";
 import { ileKolejek, mojaLiga } from "./src/engine/sezon";
 import type { StanGry } from "./src/engine/types";
@@ -15,8 +15,8 @@ import { TerazGra } from "./src/ui/Odtwarzacz";
 import { startMuzyki } from "./src/ui/muzyka";
 import { SzybkiMecz } from "./src/ui/SzybkiMecz";
 import { Wyzwania } from "./src/ui/Wyzwania";
-import { losowaCiekawostka } from "./src/data/ciekawostki";
-import { koloryMotywu, M, motywKlubu, zastosujMotyw } from "./src/ui/motyw";
+import { koloryMotywu, M, motywKlubu, paletaKlubu, zastosujMotyw } from "./src/ui/motyw";
+import { KurtynaPrzejsc, MOTYW_GRY, przejdz, PrzejscieZakladki, type MotywPrzejscia } from "./src/ui/ds/przejscia";
 import { klimat, zastosujKlimat } from "./src/ui/ds/klimat";
 import { wlaczPauzePortretow } from "./src/ui/ds/pauzaPrzewijania";
 import { leniwy } from "./src/ui/leniwe/leniwy";
@@ -55,7 +55,21 @@ const ZAKLADKI: [Zakladka, string, string][] = [
 // ikony 3D z Blendera dla zakładek dolnego paska
 const KLUCZ_IKONY: Record<Zakladka, string> = { pulpit: "klub", sklad: "sklad", tabela: "tabela", mecze: "mecze", transfery: "transfery", wiecej: "wiecej" };
 
+// Kurtyna przejść (ds/przejscia) nad wszystkimi ekranami — także nad ekranami ładowania.
 export default function App() {
+  return <><AppGry /><KurtynaPrzejsc /></>;
+}
+
+// motyw kurtyny: poza karierą granat i złoto gry z tarczą, w karierze barwy i herb klubu
+const motywGry = (podpis: string, kierunek: 1 | -1 = 1): Partial<MotywPrzejscia> => ({ ...MOTYW_GRY, kierunek, podpis, znak: <Image source={{ uri: LOGO_TARCZA }} resizeMode="contain" style={{ width: 92, height: 104 }} /> });
+function motywKariery(s: StanGry | null, kierunek: 1 | -1 = 1): Partial<MotywPrzejscia> {
+  const klub = s?.kluby[s.mojKlub];
+  if (!klub) return motywGry("Dziewiątka", kierunek);
+  const p = paletaKlubu(klub.nazwa);
+  return { tlo: p.tlo, akcent: p.akcent, akcent2: p.akcent2, barwy: p.barwy, kierunek, podpis: klub.nazwa, znak: <Herb klub={klub} rozmiar={104} /> };
+}
+
+function AppGry() {
   useEffect(() => { // soundtrack startuje po pierwszym dotknięciu (zasady autoodtwarzania przeglądarek) i gra w całej grze
     if (Platform.OS !== "web" || typeof window === "undefined") return;
     const go = () => startMuzyki(); window.addEventListener("pointerdown", go, { once: true });
@@ -66,7 +80,9 @@ export default function App() {
   const [, setWersja] = useState(0);
   const [zakladka, setZakladka] = useState<Zakladka>("pulpit");
   const [ekran, setEkran] = useState<Ekran>("menu");
-  const [wczytywanie, setWczytywanie] = useState(false);
+  // kierunek przejścia zakładek (belka i treść jadą zgodnie z kolejnością na dolnym pasku)
+  const kierZakladki = useRef<1 | -1>(1);
+  const naZakladke = (z: Zakladka) => { kierZakladki.current = ZAKLADKI.findIndex(([id]) => id === z) >= ZAKLADKI.findIndex(([id]) => id === zakladka) ? 1 : -1; setZakladka(z); };
   const czasZapisu = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [czekaNaZapis, setCzekaNaZapis] = useState(false);
@@ -100,15 +116,17 @@ export default function App() {
   useEffect(() => podlaczPomiar(stan, odswiez)); // scripts/wydajnosc (aktywne tylko pod narzędziem pomiaru)
 
   // Krótki ekran wczytywania przy wejściu do gry (jak w grach na PC).
-  const wejdzDoGry = () => { setZakladka("pulpit"); setWczytywanie(true); setTimeout(() => { setWczytywanie(false); setEkran("gra"); }, 120); };
-  useEffect(() => { if (czekaNaZapis && !laduje) { setCzekaNaZapis(false); if (stan) wejdzDoGry(); } }, [czekaNaZapis, laduje, stan]);
+  // wejście do kariery za kurtyną w barwach klubu (ds/przejscia); kariera montuje się pod zasłoną z herbem
+  const wejdzDoGry = (s: StanGry | null = stan) => przejdz(() => { setZakladka("pulpit"); setEkran("gra"); }, motywKariery(s));
+  const doEkranu = (e: Ekran, podpis: string, kier: 1 | -1 = 1) => przejdz(() => setEkran(e), motywGry(podpis, kier));
+  useEffect(() => { if (czekaNaZapis && !laduje) { setCzekaNaZapis(false); if (stan) wejdzDoGry(stan); } }, [czekaNaZapis, laduje, stan]);
 
   const doMenu = async (nowa?: boolean) => {
     if (nowa) {
       const ok = Platform.OS === "web" ? window.confirm("Zacząć nową karierę? Obecny zapis zniknie.") : true;
       if (!ok) return;
-      await usunZapis(); setStan(null); setEkran("nowa");
-    } else setEkran("menu");
+      await usunZapis(); przejdz(() => { setStan(null); setEkran("nowa"); }, motywGry("Nowa kariera"));
+    } else przejdz(() => setEkran("menu"), motywKariery(stan, -1));
   };
 
   // motyw w barwach klubu tylko w karierze: zmienne CSS na <html> ustawiane po wejściu do gry, zdejmowane w menu/wyborze klubu
@@ -123,43 +141,37 @@ export default function App() {
 
   if (laduje && ekran !== "menu") return <EkranLadowania tekst="Wczytywanie kariery…" />;
   if (!daneGotowe && ekran !== "menu" && ekran !== "gra") return <EkranLadowania tekst="Wczytywanie danych gry…" />;
-  if (wczytywanie) return <EkranWczytywania />;
 
   return (
     <SafeAreaView style={st.ekran}>
       <StatusBar style="light" />
       <TerazGra />
-      {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => (laduje ? setCzekaNaZapis(true) : wejdzDoGry())} naNowa={() => setEkran("nowa")} naWczytaj={() => setEkran("wczytaj")} naSzybki={() => setEkran("szybki")} naWyzwania={() => setEkran("wyzwania")} />}
-      {ekran === "szybki" && <SzybkiMecz onWstecz={() => setEkran("menu")} />}
-      {ekran === "wyzwania" && <Wyzwania ukonczone={stan?.osiagnieciaFlagi} onWstecz={() => setEkran("menu")} onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(); }} />}
-      {ekran === "wczytaj" && <WczytajGre onWczytaj={(s) => { setStan(s); zapisz(s); wejdzDoGry(); }} onWstecz={() => setEkran("menu")} />}
+      {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => (laduje ? setCzekaNaZapis(true) : wejdzDoGry())} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")} />}
+      {ekran === "szybki" && <SzybkiMecz onWstecz={() => doEkranu("menu", "Menu", -1)} />}
+      {ekran === "wyzwania" && <Wyzwania ukonczone={stan?.osiagnieciaFlagi} onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} />}
+      {ekran === "wczytaj" && <WczytajGre onWczytaj={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} onWstecz={() => doEkranu("menu", "Menu", -1)} />}
       {ekran === "nowa" && (
         <>
-          <HeroStart onWstecz={stan ? () => setEkran("menu") : undefined} />
-          <NowaGra onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(); }} />
+          <HeroStart onWstecz={stan ? () => doEkranu("menu", "Menu", -1) : undefined} />
+          <NowaGra onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} />
         </>
       )}
       {ekran === "gra" && stan && (
         <View style={{ flex: 1 }}>
-          <NaglowekKlubu s={stan} zakladka={zakladka} onMenu={() => setEkran("menu")} onNowa={() => doMenu(true)} />
-          <PrzejscieTV klucz={zakladka} onSwipe={(d) => { const i = ZAKLADKI.findIndex(([id]) => id === zakladka); const n = ZAKLADKI[i + d]; if (n) setZakladka(n[0]); }}>
-            {zakladka === "pulpit" && <Pulpit s={stan} odswiez={odswiez} pokazMecz={() => setZakladka("mecze")} />}
+          <NaglowekKlubu s={stan} zakladka={zakladka} onMenu={() => doMenu()} onNowa={() => doMenu(true)} />
+          <PrzejscieZakladki klucz={zakladka} kierunek={kierZakladki.current} akcent={motywKlubu() ? M.akcent : K.akcent} akcent2={motywKlubu() ? M.akcent2 : "#ffffff"} onSwipe={(d) => { const i = ZAKLADKI.findIndex(([id]) => id === zakladka); const n = ZAKLADKI[i + d]; if (n) naZakladke(n[0]); }}>
+            {zakladka === "pulpit" && <Pulpit s={stan} odswiez={odswiez} pokazMecz={() => naZakladke("mecze")} />}
             {zakladka === "sklad" && <Sklad s={stan} odswiez={odswiez} />}
             {zakladka === "tabela" && <Tabela s={stan} />}
             {zakladka === "mecze" && <Terminarz s={stan} />}
             {zakladka === "transfery" && <Transfery s={stan} odswiez={odswiez} />}
             {zakladka === "wiecej" && <Wiecej s={stan} odswiez={odswiez} />}
-          </PrzejscieTV>
-          <PasekZakladek zakladka={zakladka} na={setZakladka} akcent={motywKlubu() ? M.akcent : K.akcent} />
+          </PrzejscieZakladki>
+          <PasekZakladek zakladka={zakladka} na={naZakladke} akcent={motywKlubu() ? M.akcent : K.akcent} />
         </View>
       )}
     </SafeAreaView>
   );
-}
-
-function EkranWczytywania() {
-  // wspólny ekran ładowania (żywa tarcza, jupitery, pasek postępu); pierwsza ciekawostka z encyklopedii jak dotąd, potem kolejne co 6 s
-  return <EkranLadowania tekst="Wczytywanie…" pierwszaCiekawostka={`💡 ${losowaCiekawostka()}`} />;
 }
 
 // Pasek marki nad kreatorem nowej gry.
@@ -258,28 +270,6 @@ function PasekZakladek({ zakladka, na, akcent = K.akcent }: { zakladka: Zakladka
           </Pressable>
         );
       })}
-    </View>
-  );
-}
-
-// Przejście jak w telewizji (#59): przy zmianie zakładki złota belka „wipe” przelatuje przez ekran, treść wjeżdża z boku.
-function PrzejscieTV({ klucz, children, onSwipe }: { klucz: string; children: React.ReactNode; onSwipe?: (kier: 1 | -1) => void }) {
-  const [a] = useState(() => new Animated.Value(1));
-  const pierwszy = useRef(true);
-  useEffect(() => {
-    if (pierwszy.current) { pierwszy.current = false; return; }
-    a.setValue(0); Animated.timing(a, { toValue: 1, duration: 380, useNativeDriver: Platform.OS !== "web" }).start();
-  }, [klucz]);
-  // gesty (#60): zdecydowane przesunięcie palcem w bok = następna / poprzednia zakładka
-  const sw = useRef(onSwipe); sw.current = onSwipe;
-  const pan = useRef(PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 30 && Math.abs(g.dx) > Math.abs(g.dy) * 2.5,
-    onPanResponderRelease: (_, g) => { if (Math.abs(g.dx) > 90 && Math.abs(g.vx) > 0.25) sw.current?.(g.dx < 0 ? 1 : -1); },
-  })).current;
-  return (
-    <View style={{ flex: 1, overflow: "hidden" }} {...pan.panHandlers}>
-      <Animated.View style={{ flex: 1, opacity: a.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 0.6, 1] }), transform: [{ translateX: a.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }}>{children}</Animated.View>
-      <Animated.View pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, width: 70, backgroundColor: motywKlubu() ? M.akcent : K.akcent, opacity: a.interpolate({ inputRange: [0, 0.8, 1], outputRange: [0.85, 0.5, 0] }), transform: [{ skewX: "-14deg" }, { translateX: a.interpolate({ inputRange: [0, 1], outputRange: [-90, 520] }) }] }} />
     </View>
   );
 }
