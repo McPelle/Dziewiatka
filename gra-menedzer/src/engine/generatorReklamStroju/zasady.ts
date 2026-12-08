@@ -33,9 +33,11 @@ export function zasadyReklam(r: Rozgrywki): ZasadyReklam {
     case "reprezentacja":
       return { miejsca: [], limity: {}, maxPrzod: 0, maxTyl: 0, stadion: { bandy: false, scianka: false, czysty: "mecz reprezentacji — powierzchnie PZPN/UEFA" }, opis: "Reprezentacje: reklamy na strojach meczowych zakazane", zrodla: [zrodlo("uefaEq2026")], pewnosc: "V" };
     case "pucharPolski":
-      return { miejsca: ["piers", "plecyGora", "plecyDol", "spodenki"], limity: { piers: 350, plecyGora: 80, plecyDol: 80, spodenki: 200 }, maxPrzod: 3, maxTyl: 2,
+      // od 2025/26 (STS): logotyp PP na JEDNYM rękawku (prawym, miejsce naszywki ligi) + STS na śliniaku (PZPN 19.08.2025) —
+      // lewy rękaw zostaje dla sponsora klubu; dawne „oba rękawy” (dokument 2012/13) już nie obowiązują
+      return { miejsca: ["piers", "rekaw", "plecyGora", "plecyDol", "spodenki"], limity: { piers: 350, rekaw: 64, plecyGora: 80, plecyDol: 80, spodenki: 200 }, maxPrzod: 3, maxTyl: 2,
         stadion: { bandy: !r.cwiercfinalPlus, scianka: false, ledLigi: "tablica centralna PP 6×1 m", czysty: r.cwiercfinalPlus ? "od 1/4 finału wszystkie powierzchnie reklamowe stadionu w dyspozycji PZPN" : undefined },
-        opis: "STS Puchar Polski: logo PP na obu rękawach — klubowy sponsor rękawa schodzi z koszulki; od 1/4 finału stadion „czysty” (PZPN)", zrodla: [zrodlo("pp1213"), zrodlo("regPP2627")], pewnosc: "V2" };
+        opis: "STS Puchar Polski: logo PP na prawym rękawie i STS na śliniaku — sponsor klubu zostaje na lewym rękawie; od 1/4 finału stadion „czysty” (PZPN)", zrodla: [zrodlo("stsPzpn2025"), zrodlo("pp1213"), zrodlo("regPP2627")], pewnosc: "V2" };
     case "superpuchar":
       return { miejsca: ["piers", "rekaw", "plecyGora", "plecyDol", "spodenki"], limity: PZPN_LIMITY, maxPrzod: 3, maxTyl: 2, stadion: { bandy: false, scianka: false, czysty: "mecz PZPN — powierzchnie organizatora" }, opis: "Superpuchar Polski (PZPN): jak w lidze, stadion w dyspozycji organizatora", zrodla: [zrodlo("regPP2627")], pewnosc: "NV" };
     case "sparing":

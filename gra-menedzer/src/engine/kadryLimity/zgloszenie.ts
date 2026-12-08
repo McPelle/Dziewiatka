@@ -106,7 +106,7 @@ export function listaZgloszen(s: StanGry, klubId: string, dodatkowy?: Zawodnik, 
       if (ok && kat === "federacja") ok = L.dowolni + L.federacja < A.dowolne + A.federacja;
       if (ok) { wyn.A.push(z.id); wyn.zgloszeni.push(z.id); if (kat === "dowolny") L.dowolni++; else if (kat === "federacja") L.federacja++; else L.klub++; continue; }
       wyn.poza.push({ id: z.id, powod: razem >= A.max ? `lista A pełna: ${A.max}`
-        : kat === "dowolny" ? `brak miejsca dla zawodnika nieszkolonego w Polsce: najwyżej ${A.dowolne} na liście A` : `miejsca ${A.max - A.klub + 1}–${A.max} listy A tylko dla wychowanków klubu` });
+        : kat === "dowolny" && L.dowolni >= A.dowolne ? `brak miejsca dla zawodnika nieszkolonego w Polsce: najwyżej ${A.dowolne} na liście A` : `miejsca ${A.max - A.klub + 1}–${A.max} listy A tylko dla wychowanków klubu` });
       continue;
     }
     if (wyn.zgloszeni.length < p.limit) { wyn.zgloszeni.push(z.id); continue; }

@@ -79,6 +79,7 @@ export function zasadyKadry(p: PrzepisyKadry): string[] {
   return [
     `Limit kadry pierwszego zespołu: ${p.limit} zawodników.${p.protokol ? ` Do protokołu meczowego wpisujesz najwyżej ${p.protokol} nazwisk.` : ""}`,
     "Zawodnik ponad limit nie jest zgłoszony — trenuje, ale nie zagra w meczu o punkty.",
+    ...(p.szczebel === "1liga" || p.szczebel === "2liga" || p.szczebel === "3liga" ? ["Zawodnicy spoza Unii Europejskiej: w kadrze bez ograniczeń, na boisku jednocześnie najwyżej dwóch."] : []),
     "Zrób miejsce: sprzedaż, wypożyczenie, rozwiązanie umowy albo przesunięcie do rezerw (jeśli klub ma drugi zespół).",
   ];
 }

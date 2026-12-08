@@ -65,16 +65,29 @@ function kluby() {
       // PP ZPN: znak związku-organizatora (decyzja gracza 4.12) — w lidze bez własnego logo liga też ma logo ZPN, więc obraz może
       // być ten sam co w lidze; pozostałe rozgrywki muszą się różnić
       const zpnJakLiga = (z: (typeof zest)[number]) => z.r.klucz === "ppzpn" && prawa(z.nm) && prawa(zest[0].nm) && obraz(prawa(z.nm)!.emblemat) === obraz(prawa(zest[0].nm)!.emblemat);
-      const obrazy = zest.filter((z) => !zpnJakLiga(z)).map((z) => z.nm.naszywki.map((n) => `${n.miejsce}=${obraz(n.emblemat)}`).join("|") || "—");
+      // obraz stroju = naszywki + miejsca reklam (eliminacje LM i sparing są bez naszywek, ale w UEFA zostają tylko pierś i lewy rękaw)
+      const reklamy = (z: (typeof zest)[number]) => Object.keys(reklamyStroju(s, z.r.mecz, id).naKoszulce).sort().join(",");
+      const obrazy = zest.filter((z) => !zpnJakLiga(z)).map((z) => (z.nm.naszywki.map((n) => `${n.miejsce}=${obraz(n.emblemat)}`).join("|") || "—") + "#" + reklamy(z));
       ok(new Set(obrazy).size === obrazy.length, `${l.nazwa}: dwa chipy dają ten sam obraz stroju`);
       const glowne = zest.filter((z) => z.r.klucz !== "lmel" && !zpnJakLiga(z)).map((z) => { const p = prawa(z.nm); return p ? obraz(p.emblemat) : "—"; });
       ok(new Set(glowne).size === glowne.length, `${l.nazwa}: dwa RÓŻNE rozgrywki mają ten sam obraz na prawym rękawie`);
       for (const z of zest) {
         if (z.r.klucz === "sparing") ok(!z.nm.naszywki.some((n) => n.miejsce.startsWith("rekaw")), `${l.nazwa}: sparing z naszywką rozgrywek`);
+        else if (z.r.klucz === "lmel") {
+          // UEFA Equipment Regulations 2026 art. 7.01c: w pucharach klubowych prawy rękaw tylko na odznaki UEFA, a te w eliminacjach LM
+          // (do III rundy) nie obowiązują (regulamin LM 2026/27 art. 43.01) — naszywka ligi krajowej też nie wolno; rękaw zostaje pusty
+          ok(!z.nm.naszywki.some((n) => n.miejsce.startsWith("rekawPrawy")), `${l.nazwa}: eliminacje LM z naszywką na prawym rękawie`);
+          ok(!z.nm.naszywki.some((n) => n.emblemat.typ === "liga" || n.id === "ekstraklasa" || n.id === "mistrz"), `${l.nazwa}: eliminacje LM z naszywką ligi krajowej`);
+          ok(!!z.nm.brak, `${l.nazwa}: eliminacje LM bez wyjaśnienia braku naszywek`);
+        }
         else if (z.r.klucz !== "liga" || l.poziom <= 4) ok(!!prawa(z.nm), `${l.nazwa} / ${z.r.etykieta}: brak naszywki rozgrywek`);
         if (/^(lm|le|lk)$/.test(z.r.klucz)) ok(z.nm.naszywki.some((n) => n.miejsce === "rekawPrawyPod"), `${l.nazwa} / ${z.r.etykieta}: faza ligowa bez RESPECT`);
         if (z.r.klucz === "lmel") ok(!z.nm.naszywki.some((n) => n.miejsce === "rekawPrawyPod"), `${l.nazwa}: eliminacje LM z RESPECT`);
-        if (z.r.klucz === "pp") ok(z.nm.naszywki.some((n) => n.miejsce === "rekawLewy"), `${l.nazwa}: PP bez lewego rękawa`);
+        // STS Puchar Polski od 2025/26: logotyp na JEDNYM rękawku (prawym) + STS na śliniaku (PZPN 19.08.2025); lewy rękaw — sponsor klubu
+        if (z.r.klucz === "pp") {
+          ok(prawa(z.nm)?.id === "pp:sts" && z.nm.naszywki.some((n) => n.miejsce === "sliniak"), `${l.nazwa}: PP bez logotypu na prawym rękawie / śliniaka STS`);
+          ok(!z.nm.naszywki.some((n) => n.miejsce === "rekawLewy"), `${l.nazwa}: PP z naszywką na lewym rękawie (miejsce sponsora klubu)`);
+        }
         const p = prawa(z.nm); if (p && z.r.klucz !== "liga") ok(p.emblemat.typ === "odznaka" || (z.r.klucz === "ppzpn" && p.emblemat.typ === "liga" && !!p.emblemat.zpn), `${l.nazwa} / ${z.r.etykieta}: puchar z chronionym logo (zasób) zamiast odznaki`);
       }
       if (!SZCZ && l.poziom > 2 && l.poziom !== 6 && l.poziom !== 8) continue;

@@ -52,7 +52,7 @@ export function ZgloszenieKadry({ s, odswiez, kompakt }: { s: StanGry; odswiez: 
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: ODST.xs, marginTop: ODST.s }}>
         {p.listaA && p.listaB ? <>
-          <Pasek etyk="Lista A" n={w.A.length} max={p.listaA.max} pod={`dowolni ${w.liczby.dowolni}/${p.listaA.dowolne} · szkoleni w Polsce ${w.liczby.federacja} · wychowankowie ${w.liczby.klub}`} />
+          <Pasek etyk="Lista A" n={w.A.length} max={p.listaA.max} pod={`dowolni ${w.liczby.dowolni}/${p.listaA.dowolne} · szkoleni w PL ${w.liczby.federacja} · wychow. ${w.liczby.klub}`} />
           <Pasek etyk="Lista B (młodzieżowcy)" n={w.B.length} max={p.listaB.maxGra} pod={`młodzi cudzoziemcy ${w.liczby.bObcy}/${p.listaB.obcyMax}`} />
         </> : <Pasek etyk="Kadra pierwszego zespołu" n={n} max={p.limit} pod={p.protokol ? `do protokołu meczowego ${p.protokol} nazwisk` : "zgłoszeni do gry w lidze"} />}
       </View>

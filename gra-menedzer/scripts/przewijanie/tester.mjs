@@ -22,6 +22,7 @@ const PLIK_ZAPISU = arg("--zapis", path.join(SCR, "przewijanie", "zapis.json"));
 const PROF = wybierzProfile(arg("--profile"), ["iphone", "android"]);
 const TYLKO = arg("--tylko") ? arg("--tylko").split(",") : null;
 const PODZAKL = !process.argv.includes("--bez-podzakladek");
+const FILTR = arg("--ekrany") ? new RegExp(arg("--ekrany"), "i") : null; // tylko wpisy „Więcej” pasujące do wzorca
 const chce = (grupa) => !TYLKO || TYLKO.includes(grupa);
 // strefa paska „home” iPhone'a (Chromium nie emuluje env(safe-area-inset-bottom)) — treść okien nie może kończyć się pod nim
 const STREFA = { iphone: 34, "iphone-se": 0, "iphone-max": 34, ipad: 20, "ipad-poziom": 20 };
@@ -113,6 +114,9 @@ for (const prof of PROF) {
       await czekaj(500); gesty.dotyk = Math.round((await pozycja()) - t0);
       await zeruj(); await czekaj(100); await p.mouse.move(w.gest.x, w.gest.y); await p.mouse.wheel(0, 300); await czekaj(450); gesty.kolko = Math.round((await pozycja()) - t0);
       await zeruj();
+      if (gesty.dotyk < 5 || gesty.kolko < 5) gesty.diagnoza = await p.evaluate(({ x, y }) => { // co leży pod palcem i które kontenery mogą się przewinąć
+        const ch = []; for (let e = document.elementFromPoint(x, y); e; e = e.parentElement) { const c = getComputedStyle(e); if (c.overflowY !== "visible" || c.touchAction !== "auto" || e.hasAttribute("data-prz-przodek")) ch.push(`${e.tagName}${e.hasAttribute("data-prz-przodek") ? "*" : ""} oy=${c.overflowY} ta=${c.touchAction} ${e.scrollTop}/${e.scrollHeight - e.clientHeight}`); }
+        return ch.slice(0, 8); }, w.gest).catch(() => null);
       if (gesty.dotyk < 5) w.problemy.push({ rodzaj: "gest dotyku zablokowany", przesuniecie: gesty.dotyk, punkt: [w.gest.x, w.gest.y] });
       if (gesty.kolko < 5) w.problemy.push({ rodzaj: "kółko zablokowane", przesuniecie: gesty.kolko });
     }
@@ -207,8 +211,9 @@ for (const prof of PROF) {
       await escAz();
     }
     // ——— każdy wpis „Więcej” ———
-    if (chce("wiecej")) for (const n of WPISY_WIECEJ) {
-      await ekran(`Więcej › ${n}`, async () => { if (!(await doHubu())) throw new Error("nie wrócono do Centrum klubu"); await klikTekst(n); await czekaj(2200); });
+    if (chce("wiecej")) for (const n of WPISY_WIECEJ.filter((x) => !FILTR || FILTR.test(x))) {
+      await ekran(`Więcej › ${n}`, async () => { if (!(await doHubu())) throw new Error("nie wrócono do Centrum klubu"); await klikTekst(n); await czekaj(1500);
+        for (let i = 0; i < 16 && /Centrum klubu/.test(await tekst()) && !(await okien()); i++) await czekaj(500); }); // okna ładowane leniwie
       if (n === "Sklep kibica") { // zrzut zgłoszenia gracza: Towar przewinięty do końca
         try {
           const pkt = await p.evaluate(() => { const e = [...document.querySelectorAll('[role="tab"]')].find((x) => x.textContent.trim() === "Towar"); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });

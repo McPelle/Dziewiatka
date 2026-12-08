@@ -154,6 +154,7 @@ function skanuj(plik: string, wszystko: boolean, kodTestowy?: string): Trafienie
     return "";
   };
   const tekstLiterału = (t: string, n: ts.Node, jsx: boolean) => {
+    if (t.length > 100000) return; // ogromne literały danych (klipy ruchu, paczki) — regex przepełniałby stos
     if (/^data:|^[A-Za-z0-9+/=]{300,}$/.test(t) || /^\s*<svg[\s>]/.test(t)) return; // obrazy (base64, SVG) — nie tekst
     if (wDanychZrodla(n, rel)) return;
     if (/^\s*[[{]/.test(t) && t.length > 200) { try { json(JSON.parse(t), n, ""); return; } catch { /* nie JSON */ } }

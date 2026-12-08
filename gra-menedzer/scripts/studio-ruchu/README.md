@@ -18,7 +18,7 @@ akcje meczowe. Dwa źródła ruchu:
 node scripts/studio-ruchu/studio.mjs mocap      # pobranie nagrań CMU (z kontrolą licencji) + wzorce/*.json
 node scripts/studio-ruchu/studio.mjs generuj [--klipy a,b] [--style neutralny,dynamiczny,oszczedny] [--dna 123,456] [--podglad [--podglad-klipy a,b]]
 node scripts/studio-ruchu/studio.mjs raport     # tabela metryk ostatniego generowania
-node scripts/studio-ruchu/studio.mjs pakuj      # → src/ui/three/zasoby/ruchStudioKlipy.ts (leniwie ładowana paczka gry)
+node scripts/studio-ruchu/studio.mjs pakuj      # → public3d/ruch-studio-<hasz>.glb (plik binarny, strona: 3d/) + mały src/ui/three/zasoby/ruchStudioKlipy.ts (metadane)
 python3 scripts/studio-ruchu/mocap/cmu.py przeglad 10_02   # tabela nagrania co 0,1 s (wybór okien)
 ```
 
@@ -69,7 +69,7 @@ Blender (`BLENDER`, rig z `SILNIK_BAZA` jak w `scripts/silnik`) uruchamiany jest
   ```bash
   grep -c '^KLIP' $STUDIO_TMP/wyjscie/blender.log && ls $STUDIO_TMP/wyjscie/studio_manifest.json  # wynik gotowy?
   node scripts/studio-ruchu/studio.mjs raport        # metryki: szukać ŚLIZG / PRZEPROST_ŁOKCIA / PENETRACJA_CIAŁA / SKOK
-  node scripts/studio-ruchu/studio.mjs pakuj         # → src/ui/three/zasoby/ruchStudioKlipy.ts
+  node scripts/studio-ruchu/studio.mjs pakuj         # → public3d/ruch-studio-<hasz>.glb + metadane w src/ui/three/zasoby/ruchStudioKlipy.ts
   npx tsx scripts/studio-ruchu/test_klipy.ts         # NaN, wybór z DNA, stałość wyboru, upadek → wstawanie
   npx tsc --noEmit -p . && bash $S/bin/bramka_strona.sh
   ```
@@ -88,3 +88,13 @@ Blender (`BLENDER`, rig z `SILNIK_BAZA` jak w `scripts/silnik`) uruchamiany jest
 * `Mecz3D`: wślizg trwa cały klip (ze wstaniem), ślizg na kolanach 1,9 s, bramkarz przy strzale z < 9 m nisko: gwiazda (piłka
   blisko) albo noga (w bok, płasko) zamiast rzutu.
 * Plik rigu: brak `scratchpad/mecz3d/k2/pilkarz3_anim3.blend` → `studio.mjs` odtwarza go z gry (`rig_z_gry.py`, w kolejce buildów).
+
+## Paczka klipów jako plik binarny (08.12)
+
+Dane klipów NIE są już w kodzie JS (dawniej 5,7 MB base64 w `ruchStudioKlipy.ts` — długie parsowanie na iPhonie, strażnik padał
+z przepełnieniem stosu). `pakuj` zapisuje glTF binarny (obroty int16 znormalizowane, co 2. klucz) do `public3d/ruch-studio-<hasz>.glb`;
+`scripts/build-strona.mjs` kopiuje `public3d/` → `strona/3d/`, `scripts/studio-grafiki/szybki.sh` → `<build>/3d/`.
+`ruchStudioKlipy.ts` (~4 KB) ma tylko `RUCH_STUDIO_PLIK`, `RUCH_STUDIO_BAJTY`, pętle, chwile kontaktu i grupy.
+`ladujRuchStudio()` pobiera plik przy wejściu w mecz 3D (Mecz3D) albo ceremonię, raz, z kopią w Cache API (`dz-ruch-studio`,
+stare hasze usuwane) — gra bez internetu ma klipy po pierwszym meczu; bez pliku zostają dawne klipy modelu.
+W node (testy): `ladujRuchStudio(bufor)` — `test_klipy.ts` czyta plik z `public3d/` i sprawdza rozmiar i to, że moduł TS jest mały.
