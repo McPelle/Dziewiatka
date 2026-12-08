@@ -16,7 +16,7 @@ export interface Sezon3D { grupa: THREE.Group; aktualizuj: (czas: number, kam: T
 /** Wspólne uniformy doklejek (materiały stadionu bywają współdzielone między scenami — wartość ustawia ostatnia scena). */
 const U_SZRON = { value: 0 }, U_SNIEG = { value: 0 }, U_CZAPKI = { value: 0 }, U_CZAPKA_Y = { value: 0.84 };
 
-const LIMIT = { komputer: { liscie: 700, naZiemi: 420, grad: 900 }, telefon: { liscie: 260, naZiemi: 180, grad: 420 }, lekki: { liscie: 110, naZiemi: 80, grad: 200 } } as const;
+const LIMIT = { komputer: { liscie: 1600, naZiemi: 420, grad: 900 }, telefon: { liscie: 650, naZiemi: 180, grad: 420 }, lekki: { liscie: 240, naZiemi: 80, grad: 200 } } as const;
 const KOLORY_LISCI = [0xc8641e, 0xe0a030, 0xa83a1c, 0x8a5a24, 0xd4b24a, 0x9c6b2e, 0xb8471f];
 
 // ——————— doklejki do shaderów materiałów stadionu (szron / śnieg na powierzchniach poziomych) ———————
@@ -187,7 +187,7 @@ function liscieNaZiemi(p: PlanPogodySwiatla, n: number): THREE.InstancedMesh {
   const L = (k: number) => losDnia(p.dna ^ 0x5eed, k);
   const geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
   const mokre = p.murawa.mokro > 0.3;
-  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: teksturaLisci(), alphaTest: 0.4, side: THREE.DoubleSide });
+  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: teksturaLisci(), alphaTest: 0.4, side: THREE.DoubleSide, emissive: 0x2a1406 }); // lekka poświata: liście jaśnieją na tle ciemnej murawy
   const im = new THREE.InstancedMesh(geo, mat, n); im.name = "liscieNaZiemiStudia"; im.receiveShadow = true;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), v = new THREE.Vector3(), c = new THREE.Color();
   for (let i = 0; i < n; i++) {
@@ -200,7 +200,7 @@ function liscieNaZiemi(p: PlanPogodySwiatla, n: number): THREE.InstancedMesh {
     e.set((r(5) - 0.5) * 0.5, r(6) * Math.PI * 2, (r(7) - 0.5) * 0.5); q.setFromEuler(e);
     const sk = 0.8 + r(8) * 1.6; s.set(sk, 1, sk * (0.7 + r(1) * 0.6)); // płaty liści 0,8–2,4 m
     im.setMatrixAt(i, m.compose(v, q, s));
-    c.setRGB(1, 1, 1).multiplyScalar((mokre ? 0.62 : 0.88) + r(2) * 0.2); // mokre liście ciemniejsze
+    c.setRGB(1, 1, 1).multiplyScalar((mokre ? 0.85 : 1.15) + r(2) * 0.25); // mokre liście ciemniejsze
     im.setColorAt(i, c);
   }
   if (im.instanceColor) im.instanceColor.needsUpdate = true;
@@ -244,7 +244,7 @@ export function zbudujSezon(scena: THREE.Scene, p: PlanPogodySwiatla, korzen: TH
   const pr = o.renderer ? o.renderer.getPixelRatio() : 1, wys = o.renderer ? o.renderer.domElement.height / pr : 800;
   const kier = p.wiatr.kier, sila = Math.min(6, p.wiatr.kmh / 7);
   const U: Record<string, THREE.IUniform> = {
-    uSrodek: { value: new THREE.Vector3() }, uRozmiar: { value: new THREE.Vector3(70, 26, 70) }, uWiatr: { value: new THREE.Vector3(kier[0] * sila, 0, kier[1] * sila) },
+    uSrodek: { value: new THREE.Vector3() }, uRozmiar: { value: new THREE.Vector3(56, 22, 56) }, uWiatr: { value: new THREE.Vector3(kier[0] * sila, 0, kier[1] * sila) },
     uCzas: { value: 0 }, uGest: { value: 1 }, uSkala: { value: wys * pr * 1.2 },
     ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
   };

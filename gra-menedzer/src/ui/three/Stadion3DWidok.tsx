@@ -100,7 +100,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     if (bloom) composer.addPass(bloom);
     composer.addPass(new OutputPass());
     const d0 = duchRef.current; // projekt trybuny: kadr obejmuje boisko i ducha (mały stadion + duża dobudowa)
-    const rozmiar = Math.max(70 + Math.sqrt(klub.pojemnosc) * 0.9, d0 ? Math.max(Math.abs(d0.cz) + d0.gl / 2 + 20, (Math.abs(d0.cx) + d0.gl / 2) * 0.75) * 1.15 : 0);
+    const rozmiar = Math.max(70 + Math.sqrt(klub.pojemnosc) * 0.9, d0 ? Math.max(Math.abs(d0.cz) + Math.max(d0.gl, d0.dl) / 2 + 8, (Math.max(Math.abs(d0.cx) + Math.max(d0.gl, d0.dl) / 2, 60) + 8) / 1.2) * 2.2 : 0); // ujęcie „z lotu ptaka” na wys. 1,25·r przy polu widzenia 40°
     let kat = 0.6, tiltX = 0, tiltY = 0; const wys = tlo ? 0.45 : 0.6;
     // podgląd (nie tło menu): zwiedzanie — gesty, przybliżanie, ujęcia, spacer, pora dnia (zwiedzanie/)
     const zw = tlo ? null : uruchomZwiedzanie({ cam, el: renderer.domElement, scena, stad, swiatla: swiatlaS, klub, s: stan, lekka, cienie: renderer.shadowMap.enabled, rozmiar,

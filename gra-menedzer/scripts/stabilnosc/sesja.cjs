@@ -113,7 +113,8 @@ function monitor() {
     } catch (e) { /* bez /proc */ }
     return w;
   };
-  const strona = kontekst.pages()[0] || await kontekst.newPage();
+  const strona = await kontekst.newPage(); // nowa karta: skrypty startowe (monitor) działają od pierwszej nawigacji
+  for (const p of kontekst.pages()) if (p !== strona) await p.close().catch(() => {});
   const cdp = await kontekst.newCDPSession(strona);
   await cdp.send("Performance.enable");
   const raport = { url, profil: PROFIL, iteracje: ITER, ladowania: 0, awarie: 0, bledy: [], pomiary: [], problemy: [], wznowienie: null };
