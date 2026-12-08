@@ -95,6 +95,8 @@ console.error(`JS: startowe ${startoweN.length} (${(startoweN.reduce((a, f) => a
 
 // 4) Ikony + manifest.
 for (const [z, d] of [["ikona9-180.png", "ikona-180.png"], ["ikona9-512.png", "ikona-512.png"]]) if (existsSync(join(IKONY, z))) cpSync(join(IKONY, z), join(OUT, d));
+// ikona ekranu ładowania wpisana w index.html (data URI) — bez osobnego zapytania, więc nie „dochodzi” po napisie
+const ikonaStartu = existsSync(join(IKONY, "ikona9-180.png")) ? "data:image/png;base64," + readFileSync(join(IKONY, "ikona9-180.png")).toString("base64") : "./ikona-180.png";
 // wersja ikon = skrót zawartości — po zmianie logo telefony i przeglądarki pobierają nową ikonę (inne adresy)
 const wIk = existsSync(join(IKONY, "ikona9-512.png")) ? sha(readFileSync(join(IKONY, "ikona9-512.png")), 8) : "0";
 writeFileSync(join(OUT, "manifest.webmanifest"), JSON.stringify({
@@ -127,12 +129,14 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
   #nowa-wersja { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 99999; display: none;
     background: #ffce47; color: #15300c; border-radius: 14px; padding: 12px 14px; font: 700 14px -apple-system, system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
   #nowa-wersja button { float: right; margin-left: 10px; background: #15300c; color: #ffce47; border: 0; border-radius: 10px; padding: 8px 12px; font: 800 13px -apple-system, system-ui, sans-serif; }
+  /* ikona i napis pojawiają się RAZEM: ikona jest w samym HTML (data URI), a napis czeka na jej zdekodowanie (awaryjnie 1,5 s) */
+  #start:not(.gotowy) .napis, #start:not(.gotowy) #startIkona { visibility: hidden; }
   #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; color: #ffce47; font: 800 22px -apple-system, system-ui, sans-serif; background: #06130d; z-index: 1; }
 </style>
 </head>
 <body>
 <noscript>Włącz JavaScript, aby uruchomić grę.</noscript>
-<div id="start"><img src="./ikona-180.png" width="96" height="96" style="border-radius:22px" alt="" /><div style="margin-top:14px">DZIEWIĄTKA</div><div style="font-size:12px;color:#9fb3a6;margin-top:6px">Ładowanie gry…</div>
+<div id="start"><img id="startIkona" src="${ikonaStartu}" width="96" height="96" decoding="sync" style="border-radius:22px" alt="" /><div class="napis" style="margin-top:14px">DZIEWIĄTKA</div><div class="napis" style="font-size:12px;color:#9fb3a6;margin-top:6px">Ładowanie gry…</div>
   <div id="blad" style="display:none;margin:14px 22px 0;font:600 12px -apple-system,system-ui,sans-serif;color:#ff8a8a;text-align:center;word-break:break-word"></div>
   <button id="napraw" style="display:none;margin-top:16px;background:#ffce47;color:#15300c;border:0;border-radius:12px;padding:12px 16px;font:800 14px -apple-system,system-ui,sans-serif">Napraw i uruchom ponownie</button>
   <div id="naprawOpis" style="display:none;margin:8px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center">Pobiera grę od nowa. Twoje zapisy kariery zostają.</div>
@@ -142,6 +146,11 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
 <script>
   (function () {
     var start = document.getElementById("start");
+    (function () { // pokaż ikonę i napis jednocześnie
+      var ik = document.getElementById("startIkona"), pokaz = function () { start.classList.add("gotowy"); };
+      if (ik.complete && ik.naturalWidth) pokaz(); else { ik.onload = ik.onerror = pokaz; setTimeout(pokaz, 1500); }
+      if (ik.decode) ik.decode().then(pokaz, pokaz);
+    })();
     // diagnostyka: błąd uruchomienia widoczny na ekranie ładowania + przycisk naprawy
     function pokazBlad(t) { var b = document.getElementById("blad"); if (b && start.isConnected) { b.style.display = "block"; b.textContent = "Błąd: " + t; } pokazNaprawe(); }
     function pokazNaprawe() { if (!start.isConnected) return; document.getElementById("napraw").style.display = "inline-block"; document.getElementById("naprawOpis").style.display = "block"; }
