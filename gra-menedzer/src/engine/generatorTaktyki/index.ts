@@ -138,7 +138,9 @@ export function planAsystenta(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta {
   const przepisy = przepisyMeczu(s, skladIds, lawka, !!rywal?.puchar);
   const uwagi: string[] = [];
   for (const id of skladIds) if (ryzyko.has(id)) uwagi.push(`${nz(s, id)}: ${(powodyZ.get(id) ?? []).join(", ")} — plan na ok. 60 minut.`);
-  if (!lawka.some((id) => s.zawodnicy[id]?.poz === "BR")) uwagi.push("Brak rezerwowego bramkarza w protokole — w razie urazu do bramki stanie zawodnik z pola.");
+  const wBramce = skladIds.find((id, i) => FORMACJE_SLOTY[formacja]?.[i] === "BR" && s.zawodnicy[id]?.poz !== "BR");
+  if (wBramce) uwagi.push(`Żaden bramkarz nie jest zdolny do gry — w bramce stanie ${nz(s, wBramce)}. Pilnie potrzebny bramkarz (transfer, wypożyczenie albo junior).`);
+  else if (!lawka.some((id) => s.zawodnicy[id]?.poz === "BR")) uwagi.push("Brak rezerwowego bramkarza w protokole — w razie urazu do bramki stanie zawodnik z pola.");
   if (pula.length < 11) uwagi.push(`Tylko ${pula.length} zdolnych do gry — brakuje zawodników na pełną jedenastkę.`);
   const plan: PlanAsystenta = {
     formacja, rankingFormacji: ranking.slice(0, 6), xi: miejsca, lawka, nastawienie: nast, instrukcje: ins, instrukcjeZaw, kryjNaj, sfg, kapitanowie, opaska,

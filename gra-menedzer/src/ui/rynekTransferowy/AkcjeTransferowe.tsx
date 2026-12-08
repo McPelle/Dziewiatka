@@ -116,8 +116,8 @@ export function AkcjeTransferowe({ s, z, odswiez, onClose }: { s: StanGry; z: Za
 
   return (
     <View style={{ marginTop: ODST.m, padding: ODST.m, borderRadius: PROM.l, borderWidth: 1, borderColor: akcentA(0.35), backgroundColor: "rgba(255,255,255,0.035)" }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: ODST.s }}>
-        <Text style={[TYP.etykieta, { color: KOL.akcent }]}>Transfery i kontrakt</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: ODST.s }}>
+        <Text style={[TYP.etykieta, { color: KOL.akcent }]} numberOfLines={1}>Transfery i kontrakt</Text>
         <Odznaka tekst={okno.otwarte ? (okno.ostatniDzien ? "ostatni dzień okna" : `okno ${okno.nazwa ?? ""}${okno.dniDoKonca != null ? ` · ${okno.dniDoKonca} dni` : ""}`) : "okno zamknięte"} kolor={okno.otwarte ? (okno.ostatniTydzien ? KOL.ostrzezenie : KOL.sukces) : KOL.tekst3} puls={okno.ostatniTydzien} />
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: ODST.xs, marginTop: ODST.s }}>
@@ -160,7 +160,7 @@ export function AkcjeTransferowe({ s, z, odswiez, onClose }: { s: StanGry; z: Za
         <Przyciski>
           <Akcja t="Złóż ofertę" ikona="💼" wariant="glowny" onPress={() => setArk("oferta")} podpis={z.klubId ? (klub?.nazwa ?? "") : "wolny zawodnik"} />
           {z.klubId && !z.macierzysty && <Akcja t="Wypożycz" ikona="🔁" onPress={() => setArk("wypIn")} podpis="do końca sezonu" />}
-          {z.klubId && !z.macierzysty && <Akcja t="Wymiana" ikona="🔄" onPress={() => setArk("wymiana")} podpis="Twój zawodnik + dopłata" />}
+          {z.klubId && !z.macierzysty && <Akcja t="Wymiana" ikona="🔄" onPress={() => setArk("wymiana")} podpis="+ dopłata" />}
           <Akcja t={obserw ? "Obserwowany" : "Obserwuj"} ikona={obserw ? "⭐" : "☆"} onPress={() => { przelaczObserwowanego(s, z.id); odswiez(); }} podpis={obserw ? "dotknij, by usunąć" : "lista życzeń"} />
           {z.klauzula && z.klubId && <Akcja t="Zapłać odstępne" ikona="💸" podpis={zl(z.klauzula)} wyl={!okno.otwarte} onPress={() => { const b = wykupKlauzula(s, z.id); odswiez(); if (b) komunikat(b); else { komunikat(`Klauzula aktywowana — ${imieINazwisko(z)} dołącza do klubu.`); onClose(); } }} />}
           {odkup && <Akcja t="Odkup" ikona="↩️" podpis={`${zl(odkup.kw ?? 0)} · do ${odkup.doS + 1}`} wyl={!okno.otwarte} onPress={() => potwierdz(`Skorzystać z klauzuli odkupu ${imieINazwisko(z)} za ${zl(odkup.kw ?? 0)}?`, () => { const b = wykonajOdkup(s, z.id); odswiez(); komunikat(b ?? `${imieINazwisko(z)} wraca do klubu.`); }, "Odkup")} />}

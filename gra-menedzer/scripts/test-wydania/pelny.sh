@@ -5,6 +5,7 @@
 #   bash scripts/test-wydania/pelny.sh --strona <katalog>    # inny katalog builda (expo export + scripts/build-strona.mjs)
 #   bash scripts/test-wydania/pelny.sh --po-wydaniu [URL]    # po wydaniu: https://mcpelle.github.io/Dziewiatka/ (czeka na nową wersję)
 #   opcje: --wyjscie <katalog>  --bez-grafiki (pomija bramkę studia grafiki)  --tylko-e2e  --profile iphone,android
+#          TEST_WYDANIA_MNOZNIK=2 — dłuższe limity kroków, gdy maszynę dławią inne zadania
 #          --scisle (bramka grafiki, która nie zmieściła się w czasie, = błąd; domyślnie ostrzeżenie)
 #
 # Przed wydaniem (faza 1 równolegle, faza 2 po kolei):
@@ -32,13 +33,15 @@ while [ $# -gt 0 ]; do case "$1" in
 esac; done
 WYJ="${WYJ:-$BAZA/$(date +%Y%m%d-%H%M%S)$([ -n "$PO" ] && echo -po)}"; mkdir -p "$WYJ"
 T0=$(date +%s)
+MN=${TEST_WYDANIA_MNOZNIK:-1}  # mnożnik limitów czasu (maszyna przeciążona innymi zadaniami: np. 2)
+OBC0=$(cut -d" " -f1 /proc/loadavg)
 ZIARNO=$(( $(date +%j) * 7 + 11 ))   # stałe w obrębie dnia (powtarzalne), inne każdego dnia (szersze pokrycie)
 declare -A KOD OPIS
 czas() { echo $(( $(date +%s) - T0 )); }
 log() { echo "[$(czas) s] $*"; }
 
 # uruchom <nazwa> <limit_s> <polecenie…> — w tle, log do $WYJ/<nazwa>.log, kod do $WYJ/<nazwa>.kod
-uruchom() { local n="$1" lim="$2"; shift 2; ( timeout --kill-after=20 "$lim" "$@" > "$WYJ/$n.log" 2>&1; echo $? > "$WYJ/$n.kod" ) & }
+uruchom() { local n="$1" lim=$(( $2 * MN )); shift 2; ( timeout --kill-after=20 "$lim" "$@" > "$WYJ/$n.log" 2>&1; echo $? > "$WYJ/$n.kod" ) & }
 zbierz() { # zbierz <nazwa> <opis gdy ok> — czyta kod i dopisuje skrót
   local n="$1" k; k=$(cat "$WYJ/$n.kod" 2>/dev/null || echo 99); KOD[$n]=$k
   if [ "$k" = 124 ] || [ "$k" = 137 ]; then OPIS[$n]="PRZEKROCZONY LIMIT CZASU"; fi
@@ -59,7 +62,7 @@ if [ -n "$PO" ]; then
   # zasoby PWA muszą odpowiadać 200
   ZAS=""; for z in manifest.webmanifest sw.js ikona-180.png; do c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$URL_PUB$z"); [ "$c" = 200 ] || ZAS="$ZAS $z=$c"; done
   if [ -n "$ZAS" ]; then KOD[pwa]=1; OPIS[pwa]="zasoby PWA:$ZAS"; else KOD[pwa]=0; OPIS[pwa]="manifest, sw.js, ikona: 200"; fi
-  uruchom e2e 840 node scripts/test-wydania/e2e.mjs --url "$URL_PUB" --wyjscie "$WYJ/e2e" --profile "$PROFILE" --limit-min 13
+  uruchom e2e 840 node scripts/test-wydania/e2e.mjs --url "$URL_PUB" --wyjscie "$WYJ/e2e" --profile "$PROFILE" --limit-min $(( 13 * MN ))
   wait; zbierz e2e
 else
   # ——— PRZED WYDANIEM ———
@@ -90,11 +93,11 @@ else
   fi
   # faza 2 — przeglądarka, po kolei (4 rdzenie: równoległe Playwright + 3D wzajemnie się dławią i zabijają kartę):
   # najpierw e2e (najważniejsze), potem bramka grafiki w czasie, który został do 15 min (min. 4 min)
-  uruchom e2e 600 node scripts/test-wydania/e2e.mjs --katalog "$STRONA" --wyjscie "$WYJ/e2e" --profile "$PROFILE" --limit-min 9
+  uruchom e2e 600 node scripts/test-wydania/e2e.mjs --katalog "$STRONA" --wyjscie "$WYJ/e2e" --profile "$PROFILE" --limit-min $(( 9 * MN ))
   log "faza 2a: Playwright e2e…"; wait; zbierz e2e
   if [ $GRAF = 1 ] && [ $TYLKO_E2E = 0 ]; then
-    LIM=$(( 870 - $(czas) )); [ $LIM -lt 240 ] && LIM=240
-    STUDIO_TMP="$WYJ/grafika" uruchom grafika $LIM bash scripts/studio-grafiki/bramka.sh bramka --katalog "$STRONA"
+    LIM=$(( 870 * MN - $(czas) )); [ $LIM -lt 240 ] && LIM=240
+    STUDIO_TMP="$WYJ/grafika" MN=1 uruchom grafika $LIM bash scripts/studio-grafiki/bramka.sh bramka --katalog "$STRONA"
     log "faza 2b: bramka grafiki (limit $LIM s)…"; wait; zbierz grafika
     if [ "${KOD[grafika]}" = 124 ] || [ "${KOD[grafika]}" = 137 ]; then
       # brak czasu to nie wada gry — ostrzeżenie (z --scisle: błąd); bramkę można dokończyć osobno
@@ -107,14 +110,14 @@ fi
 
 # ——— raport ———
 {
-  echo "TEST WYDANIA $([ -n "$PO" ] && echo "PO WYDANIU ($URL_PUB)" || echo "PRZED WYDANIEM ($STRONA)") — $(date '+%d.%m.%Y %H:%M'), $(czas) s"
+  echo "TEST WYDANIA $([ -n "$PO" ] && echo "PO WYDANIU ($URL_PUB)" || echo "PRZED WYDANIEM ($STRONA)") — $(date '+%d.%m.%Y %H:%M'), $(czas) s, obciążenie maszyny $OBC0 → $(cut -d" " -f1 /proc/loadavg) ($(nproc) rdzenie)"
   ZLE=0
   for n in wersja pwa tsc testy_gry fuzzer determinizm grafika e2e; do
     [ -n "${KOD[$n]:-}" ] || continue
     if [ "${KOD[$n]}" = 0 ]; then echo "  ✔ $n — ${OPIS[$n]:-ok}"; else ZLE=1; echo "  ✘ $n (kod ${KOD[$n]}) — ${OPIS[$n]:-zob. $WYJ/$n.log}"; fi
   done
   if [ -f "$WYJ/e2e.log" ] && [ "${KOD[e2e]:-0}" != 0 ]; then grep -E '^\s+(✘|⚠)' "$WYJ/e2e.log" | head -12; fi
-  [ $(czas) -gt 900 ] && echo "  ⚠ test trwał dłużej niż 15 min ($(czas) s)"
+  [ $(czas) -gt 900 ] && echo "  ⚠ test trwał dłużej niż 15 min ($(czas) s) — przy obciążeniu > 2× liczby rdzeni limity przekraczają się same; uruchom ponownie na spokojnej maszynie albo z TEST_WYDANIA_MNOZNIK=2"
   echo "WYNIK: $([ $ZLE = 0 ] && echo "ZIELONY — można wydawać" || echo "CZERWONY — NIE wydawać") · logi: $WYJ"
 } | tee "$WYJ/raport.txt"
 grep -q "WYNIK: ZIELONY" "$WYJ/raport.txt"

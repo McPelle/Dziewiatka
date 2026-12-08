@@ -43,8 +43,8 @@ export function PanelRynku({ s, odswiez }: { s: StanGry; odswiez: () => void }) 
 
   return (
     <View style={{ marginHorizontal: 12, marginTop: 12, padding: ODST.m, borderRadius: PROM.l, borderWidth: 1, borderColor: okno.ostatniTydzien ? KOL.ostrzezenie : akcentA(0.3), backgroundColor: "rgba(255,255,255,0.035)" }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: ODST.s }}>
-        <Text style={[TYP.etykieta, { color: KOL.akcent }]}>Rynek transferowy</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: ODST.s }}>
+        <Text style={[TYP.etykieta, { color: KOL.akcent }]} numberOfLines={1}>Rynek transferowy</Text>
         <Odznaka tekst={odznaka} kolor={okno.otwarte ? (okno.ostatniTydzien ? KOL.ostrzezenie : KOL.sukces) : KOL.tekst3} puls={okno.ostatniTydzien} />
       </View>
       <Text style={[TYP.maly, { color: KOL.tekst2, marginTop: ODST.xs }]}>

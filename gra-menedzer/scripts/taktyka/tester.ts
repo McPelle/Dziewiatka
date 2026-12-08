@@ -29,7 +29,7 @@ const wez = <T>(x: T[]) => x[Math.floor(rnd() * x.length)];
 
 // ——— A) losowe kluby ———
 const czasy: number[] = []; const formacje: Record<string, number> = {}; const role: Record<string, number> = {}; const nast: Record<string, number> = {};
-const poziomy: Record<number, number> = {}; let mlodziezowcyBR = 0;
+const poziomy: Record<number, number> = {}; let mlodziezowcyBR = 0, bezBR = 0;
 const gry = new Map<string, StanGry>();
 const t0 = performance.now();
 for (let n = 0; n < ILE; n++) {
@@ -66,7 +66,10 @@ for (let n = 0; n < ILE; n++) {
   plan.xi.forEach((m, i) => {
     const z = s!.zawodnicy[m.id];
     ok(m.slot === sloty[i], `${nazwa}: slot ${i} ≠ formacja`);
-    if (z.poz === "BR" || m.slot === "BR") ok(z.poz === "BR" && m.slot === "BR", `${nazwa}: ${imieINazwisko(z)} (${z.poz}) na ${m.slot}`);
+    // zawodnik z pola w bramce — tylko gdy żaden bramkarz nie jest zdolny do gry (i asystent ma to zgłosić w uwagach)
+    const brakBR = !k.zawodnicy.some((id) => { const b = s!.zawodnicy[id]; return b?.poz === "BR" && !b.kontuzja && !b.zawieszenie && !s!.niedostepni[id] && b.wiek >= 16; });
+    if (m.slot === "BR" && z.poz !== "BR" && brakBR) { ok(plan.uwagi.some((u) => u.includes("w bramce stanie")), `${nazwa}: brak uwagi o polowym w bramce`); bezBR++; }
+    else if (z.poz === "BR" || m.slot === "BR") ok(z.poz === "BR" && m.slot === "BR", `${nazwa}: ${imieINazwisko(z)} (${z.poz}) na ${m.slot}`);
     ok(!!ROLE_POZYCJI[z.poz].find((r) => r.kod === m.rola), `${nazwa}: rola ${m.rola} spoza katalogu (${z.poz})`);
     role[m.rola] = (role[m.rola] ?? 0) + 1;
     if (m.slot === "BR" && plan.przepisy[0]?.includes("musi być") && plan.przepisy[0].includes(z.nazwisko)) mlodziezowcyBR++;
@@ -100,7 +103,7 @@ czasy.sort((x, y) => x - y);
 console.log(`\nA) ${czasy.length} klubów w ${((performance.now() - t0) / 1000).toFixed(1)} s · plan: mediana ${czasy[czasy.length >> 1]?.toFixed(0)} ms, p95 ${czasy[Math.floor(czasy.length * 0.95)]?.toFixed(0)} ms`);
 console.log(`   szczeble: ${Object.entries(poziomy).sort((x, y) => +x[0] - +y[0]).map(([p, c]) => `${p}:${c}`).join(" ")} · województwa/ścieżki: ${gry.size}`);
 console.log(`   formacje: ${Object.entries(formacje).sort((x, y) => y[1] - x[1]).map(([f, c]) => `${f} ${c}`).join(", ")}`);
-console.log(`   nastawienie: ${Object.entries(nast).map(([f, c]) => `${f} ${c}`).join(", ")} · młody bramkarz jako młodzieżowiec: ${mlodziezowcyBR}`);
+console.log(`   nastawienie: ${Object.entries(nast).map(([f, c]) => `${f} ${c}`).join(", ")} · młody bramkarz jako młodzieżowiec: ${mlodziezowcyBR} · bez zdolnego bramkarza (polowy w bramce): ${bezBR}`);
 console.log(`   role: ${Object.entries(role).sort((x, y) => y[1] - x[1]).map(([f, c]) => `${f} ${c}`).join(", ")}`);
 
 // ——— B) sezony z asystentem ———

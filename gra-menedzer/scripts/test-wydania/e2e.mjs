@@ -65,7 +65,7 @@ const MIESIACE = "stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|wrz
 const RE_DATA = new RegExp(`\\b(\\d{1,2}) (${MIESIACE}) (20\\d\\d)\\b`, "i");
 
 async function testProfilu(przegl, url, profil, pelny) {
-  const wynik = { profil, kroki: [], bledy: [], ostrzezenia: [] };
+  const wynik = { profil, kroki: [], bledy: [], ostrzezenia: [] }; wyniki.push(wynik); // od razu na liście — przy przekroczeniu limitu raport ma kroki cząstkowe
   const kat = path.join(WYJ, profil); fs.mkdirSync(kat, { recursive: true });
   const kontekst = await przegl.newContext({ ...PROFILE_DEF[profil], locale: "pl-PL", timezoneId: "Europe/Warsaw", serviceWorkers: "block" });
   const strona = await kontekst.newPage();
@@ -253,6 +253,25 @@ async function testProfilu(przegl, url, profil, pelny) {
   return wynik;
 }
 
+function wypiszRaport(uwaga) {
+  let bledow = 0;
+  const linie = [];
+  for (const w of wyniki) {
+    linie.push(`  [${w.profil}]`);
+    for (const k of w.kroki) linie.push(`   ${k.ok ? "✔" : "✘"} ${k.nazwa} (${(k.ms / 1000).toFixed(1)} s)${k.uwagi ? ` — ${k.uwagi}` : ""}`);
+    // ten sam błąd z wielu kroków raportujemy raz
+    const unik = new Map(); for (const b of w.bledy) { const kl = b.tekst.split("\n")[0]; if (!unik.has(kl)) unik.set(kl, b); }
+    for (const b of unik.values()) linie.push(`   ✘ BŁĄD [${b.krok}] ${b.tekst.split("\n")[0].slice(0, 300)}`);
+    for (const o of w.ostrzezenia.slice(0, 5)) linie.push(`   ⚠ [${o.krok}] ${o.tekst.slice(0, 200)}`);
+    bledow += unik.size;
+  }
+  fs.writeFileSync(path.join(WYJ, "raport.json"), JSON.stringify({ url, uwaga, czasS: Math.round((Date.now() - start) / 1000), bledow, wyniki }, null, 1));
+  console.log(`E2E ${url} — ${uwaga ? `${uwaga}, ` : ""}${bledow ? `BŁĘDY: ${bledow}` : uwaga ? "" : "OK"} (${Math.round((Date.now() - start) / 1000)} s, zrzuty: ${WYJ})`);
+  console.log(linie.join("\n"));
+
+  return bledow;
+}
+
 const start = Date.now();
 let serwer, url = URL_ARG;
 if (!url) {
@@ -261,27 +280,13 @@ if (!url) {
   serwer = await serwuj(k); url = serwer.url;
 }
 const przegl = await chromium.launch({ headless: true, args: ["--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
-const straznik = setTimeout(() => { console.error(`PRZEKROCZONO LIMIT ${LIMIT_MIN} min`); fs.writeFileSync(path.join(WYJ, "raport.json"), JSON.stringify({ url, limit: true }, null, 1)); process.exit(3); }, LIMIT_MIN * 60000);
+const straznik = setTimeout(() => { wypiszRaport(`PRZEKROCZONO LIMIT ${LIMIT_MIN} min`); process.exit(3); }, LIMIT_MIN * 60000);
 const wyniki = [];
 try {
   for (const [i, p] of PROFILE.entries()) {
     if (!PROFILE_DEF[p]) { console.error(`nieznany profil: ${p}`); continue; }
-    wyniki.push(await testProfilu(przegl, url, p, i === 0));
+    await testProfilu(przegl, url, p, i === 0);
   }
 } finally { clearTimeout(straznik); await przegl.close().catch(() => {}); serwer?.zamknij(); }
 
-let bledow = 0;
-const linie = [];
-for (const w of wyniki) {
-  linie.push(`  [${w.profil}]`);
-  for (const k of w.kroki) linie.push(`   ${k.ok ? "✔" : "✘"} ${k.nazwa} (${(k.ms / 1000).toFixed(1)} s)${k.uwagi ? ` — ${k.uwagi}` : ""}`);
-  // ten sam błąd z wielu kroków raportujemy raz
-  const unik = new Map(); for (const b of w.bledy) { const kl = b.tekst.split("\n")[0]; if (!unik.has(kl)) unik.set(kl, b); }
-  for (const b of unik.values()) linie.push(`   ✘ BŁĄD [${b.krok}] ${b.tekst.split("\n")[0].slice(0, 300)}`);
-  for (const o of w.ostrzezenia.slice(0, 5)) linie.push(`   ⚠ [${o.krok}] ${o.tekst.slice(0, 200)}`);
-  bledow += unik.size;
-}
-fs.writeFileSync(path.join(WYJ, "raport.json"), JSON.stringify({ url, czasS: Math.round((Date.now() - start) / 1000), bledow, wyniki }, null, 1));
-console.log(`E2E ${url} — ${bledow ? `BŁĘDY: ${bledow}` : "OK"} (${Math.round((Date.now() - start) / 1000)} s, zrzuty: ${WYJ})`);
-console.log(linie.join("\n"));
-process.exit(bledow ? 1 : 0);
+process.exit(wypiszRaport() ? 1 : 0);

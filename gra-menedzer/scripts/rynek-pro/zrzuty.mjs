@@ -78,6 +78,7 @@ if (cel) {
   await zamknij();
 }
 // 2) zakładka Transfery + profil cudzego
+if (await p.getByText("Pomiń samouczek").first().isVisible().catch(() => false)) await klik("Pomiń samouczek");
 await klik("Transfery", { dokladnie: true }); await czekaj(1500);
 if (ETAPY.includes("transfery")) await przewin("transfery", 3);
 await p.evaluate(() => document.querySelectorAll("div").forEach((e) => { if (e.scrollTop > 0) e.scrollTop = 0; }));
