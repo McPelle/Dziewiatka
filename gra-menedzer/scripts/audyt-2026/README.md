@@ -44,3 +44,9 @@ npx tsx scripts/audyt-2026/cudzyslow.ts [--zapisz] plik.ts …
 - `odm(n, "mecz", "mecze", "meczów")` (`engine/losuj.ts`) — liczba + forma.
 - `zKlubem` / `zKlubu` / `zZe` / `bierOsoby` (`engine/odmiana.ts`) — „ze Stalą”, „ze Stali”, „ze Szymonem”, „o Michała Kozajdę”.
 - `wMiejscowosci` / `zMiejscowosci` / `doMiejscowosci` (`engine/audyt2026/miejsce.ts`) — „w Krasiejowie”, „z Opola”; niepewna odmiana → „w miejscowości X”.
+
+## Runda 7 (9.12) — testy i diagnostyka
+- `npx tsx scripts/audyt-2026/r7.ts` — testy regresji poprawek 274–288 (propozycje z zagranicy wg limitu szczebla, przyjazdy realnych zawodników, gospodarze turniejów, walkower, konferencja, Extranet).
+- `npx tsx scripts/audyt-2026/rozwoj_gracz_ai.ts [1,2,4,9] [2026,7]` — przyrost siły i umiejętności tych samych zawodników w sezonie samym „Dalej”: klub gracza vs kluby AI ligi.
+- `npx tsx scripts/audyt-2026/puchar_gracz_ai.ts [sezony] [poziom]` — STS Puchar Polski: jak daleko dochodzi klub gracza bez decyzji vs kluby AI tej ligi.
+- Stare zapisy: zapis starą wersją z gita (`git archive <commit> gra-menedzer/src gra-menedzer/scripts/testy-gry …` + `zrob_zapis.ts`), wczytanie nową (`zapisZTekstu`) i gra dalej botem z inwariantami testy-gry — opis w raporcie rundy 7 (CHECKLISTA).

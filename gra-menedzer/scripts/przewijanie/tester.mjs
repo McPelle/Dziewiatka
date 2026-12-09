@@ -89,10 +89,10 @@ for (const prof of PROF) {
     await escAz();
     for (let i = 0; i < 3; i++) {
       await zakladka("Więcej").catch(() => {});
-      if (/Centrum klubu/.test(await tekst())) return true;
+      if (/Centrum klubu/i.test(await tekst())) return true;
       await p.keyboard.press("Escape").catch(() => {}); await czekaj(600);
     }
-    return /Centrum klubu/.test(await tekst());
+    return /Centrum klubu/i.test(await tekst());
   };
   const doKariery = async () => { await klikTekst(/^Kontynuuj karierę/, { timeout: 60000 }); await p.getByText(/^Więcej$/).last().waitFor({ timeout: 120000 }); await czekaj(2500); await zamknijNakladki(); await escAz();
     await p.screenshot({ path: path.join(WY, `${prof}__start_kariery.png`) }).catch(() => {}); };
@@ -205,7 +205,7 @@ for (const prof of PROF) {
     if (chce("arkusze")) {
       await ekran("Arkusz Przewiń kalendarz", async () => { await escAz(); await zakladka("Klub"); await klikTekst(/^⏩ Przewiń…$/); });
       await escAz();
-      await ekran("Okno Zapisz jako…", async () => { await doHubu(); await klikTekst(/^💾 Zapisz jako…$/); });
+      await ekran("Okno Zapisz jako…", async () => { await doHubu(); await klikTekst(/^(💾 )?Zapisz jako…$/); });
       await escAz();
     }
     // ——— profile, karta meczu ———
@@ -222,7 +222,7 @@ for (const prof of PROF) {
     // ——— każdy wpis „Więcej” ———
     if (chce("wiecej")) for (const n of WPISY_WIECEJ.filter((x) => !FILTR || FILTR.test(x))) {
       await ekran(`Więcej › ${n}`, async () => { if (!(await doHubu())) throw new Error("nie wrócono do Centrum klubu"); await klikTekst(n); await czekaj(1500);
-        for (let i = 0; i < 16 && /Centrum klubu/.test(await tekst()) && !(await okien()); i++) await czekaj(500); }); // okna ładowane leniwie
+        for (let i = 0; i < 16 && /Centrum klubu/i.test(await tekst()) && !(await okien()); i++) await czekaj(500); }); // okna ładowane leniwie
       if (n === "Sklep kibica") { // zrzut zgłoszenia gracza: Towar przewinięty do końca
         try {
           const pkt = await p.evaluate(() => { const e = [...document.querySelectorAll('[role="tab"]')].find((x) => x.textContent.trim() === "Towar"); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
