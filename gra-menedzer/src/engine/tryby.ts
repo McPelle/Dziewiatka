@@ -2,13 +2,14 @@
 import { zl } from "./losuj";
 import type { StanGry } from "./types";
 import { czTer } from "./audyt2026/rodzaj";
+import { przytnijSkrzynke } from "./skrzynka";
 
 export type TrybGry = "kariera" | "runda" | "ratuj";
 type Dane = { tryb?: TrybGry; ratuj?: { dlug: number; sezon: number; rozliczony?: boolean } };
 const dane = (s: StanGry): Dane => s as unknown as Dane;
 export const trybGry = (s: StanGry): TrybGry => dane(s).tryb ?? "kariera";
 
-const wiadomosc = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
+const wiadomosc = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); przytnijSkrzynke(s); };
 
 /** Sezon jednej rundy: każdy z każdym raz (pierwsza połowa terminarza) — szybka gra. */
 export function przytnijDoJednejRundy(s: StanGry) {

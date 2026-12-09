@@ -13,6 +13,7 @@ import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
 import { obsadaMiedzynarodowa } from "../data/sedziowie";
 import { obsadaUefa, opisObsadyUefa } from "./generatorSedziow/uefa";
 import type { Europa, EuroRywal, MeczLigowy, StanGry } from "./types";
+import { przytnijSkrzynke } from "./skrzynka";
 
 type TypEtapu = "kwal" | "liga" | "ko" | "final";
 interface Etap { nazwa: string; typ: TypEtapu }
@@ -270,5 +271,5 @@ export function rundaEuropy(s: StanGry): { rozegrano: boolean; wynik?: string } 
 
 function wiadomosc(s: StanGry, tekst: string) {
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
 }

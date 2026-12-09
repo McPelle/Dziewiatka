@@ -18,6 +18,7 @@ import { mow, zamilknij } from "./three/glos";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
 import { imieINazwisko } from "../engine/odmiana";
+import { przytnijSkrzynke } from "../engine/skrzynka";
 
 /** Nowi zawodnicy w kadrze (od ostatniego sprawdzenia). Pierwsze wywołanie zapamiętuje obecną kadrę bez prezentacji. */
 export function nowiWKlubie(s: StanGry): string[] {
@@ -26,7 +27,7 @@ export function nowiWKlubie(s: StanGry): string[] {
   const znani = new Set(s.znaniZawodnicy);
   const nowi = kadra.filter((id) => !znani.has(id) && s.zawodnicy[id]).sort((a, b) => s.zawodnicy[b].umiej - s.zawodnicy[a].umiej);
   // wiadomość „Oficjalnie: …” — pozowanie z koszulką nowego klubu (numer, komplet, powrót) — engine/prezentacja.ts
-  for (const id of nowi.slice(0, 3)) { const tekst = wiadomoscPrezentacji(s, s.zawodnicy[id]); if (tekst && !s.wiadomosci.slice(0, 8).some((w) => w.tekst === tekst)) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); s.wiadomosci = s.wiadomosci.slice(0, 60); } }
+  for (const id of nowi.slice(0, 3)) { const tekst = wiadomoscPrezentacji(s, s.zawodnicy[id]); if (tekst && !s.wiadomosci.slice(0, 8).some((w) => w.tekst === tekst)) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); przytnijSkrzynke(s); } }
   if (nowi.length > 3) { s.znaniZawodnicy = [...s.znaniZawodnicy, ...nowi.slice(3)]; return nowi.slice(0, 3); } // przy masowych zmianach — prezentujemy 3 najlepszych
   return nowi;
 }

@@ -68,8 +68,9 @@ import { pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
 import { pogodaMeczuKlubu } from "./generatorPogody";
 import { rozwinAtrybuty } from "./atrybuty";
 import { losujUraz, nadajUraz, synchronizujUrazy } from "./urazy";
-import { kosztSztabuNaKolejke, modRozwoj, modRozwojBR, obsadzSztabKlubu, sztabNowySezon } from "./sztab";
+import { kosztSztabuNaKolejke, modRozwoj, obsadzSztabKlubu, sztabNowySezon } from "./sztab";
 import { przerwaWSzatni, regeneracjaSztabu } from "./rownowaga"; // równowaga gracz ↔ AI: sztab względem standardu szczebla
+import { graWRezerwachAI, kompensataPrzygotowan, mnoznikRozwojuKlubu, tygodniePrzygotowanAI } from "./rownowaga/rozwoj"; // rozwój: te same mnożniki dla wszystkich
 import { poMeczuAI } from "./rownowaga/morale";
 import { personelNowySezon } from "./generatorSztabu/nowySezon";
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
@@ -118,6 +119,7 @@ import { mnoznikOferty } from "./generatorReklamStroju/wycena";
 import { komunikatNaszywek } from "./generatorBrandinguLig/komunikat";
 import { wLidze } from "./audyt2026/ligi";
 import { czKlubu, ukaranyKlub, czTer } from "./audyt2026/rodzaj";
+import { przytnijSkrzynke } from "./skrzynka";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -318,7 +320,7 @@ function losujPowod(poziom: number): string {
 
 export const wiadomosc = (s: StanGry, tekst: string) => {
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
 };
 
 // ——— Regionalny rynek transferowy ———
@@ -1950,18 +1952,13 @@ export function rozwojTreningowy(s: StanGry, z: Zawodnik, frac: number,
   c: { moj: boolean; wSkladzie: boolean; graWRezerwach: boolean; freq: number; aMoj: number; maWeterana: boolean }, msg: (t: string) => void) {
   let bazaDelta = 0;
   if (z.umiej < z.potencjal) {
-    let mn = (z.wiek <= 20 ? 0.18 : z.wiek <= 24 ? 0.1 : 0.04) * (c.graWRezerwach ? 1.4 : 1) * treningMn(c.freq) * KALIBRACJA.rozwojTreningowy * (z.wiek <= 20 ? KALIBRACJA.rozwojWiek.do20 : z.wiek <= 24 ? KALIBRACJA.rozwojWiek.do24 : 1); // kalibracja: realne tempo rozwoju (engine/kalibracja.ts)
+    let mn = (z.wiek <= 20 ? 0.18 : z.wiek <= 24 ? 0.1 : 0.04) * treningMn(c.freq) * KALIBRACJA.rozwojTreningowy * (z.wiek <= 20 ? KALIBRACJA.rozwojWiek.do20 : z.wiek <= 24 ? KALIBRACJA.rozwojWiek.do24 : 1); // kalibracja: realne tempo rozwoju (engine/kalibracja.ts)
     if (z.tal) mn *= mnoznikRozwojuTalentu(z); // generatorTalentow: profil wczesny/późny + pracowitość (średnio neutralne)
-    if (c.moj) {
-      mn *= mnoznikFokus(s, z); // fokus (ogólny/gra/umiejętność/młodzież) + intensywność
-      if (z.wiek <= 21) mn *= 1.3 + c.aMoj * 0.5; // akademia przyspiesza juniorów
-      if (z.wiek <= 21 && c.wSkladzie) mn *= 1.25; // minuty w pierwszym składzie = szybszy rozwój młodzieżowca
-      if (z.wiek <= 21 && c.maWeterana) mn *= 1.12; // mentoring: weteran w kadrze przyspiesza młodych
-      mn *= modRozwoj(s); if (z.poz === "BR") mn *= 1 + modRozwojBR(s); // asystent/trener bramkarzy
-    } else if (z.wiek <= 21 && s.kolejka >= 4 && z.klubId) {
-      // kluby AI: rozwój młodego zależy od minut (udział w meczach drużyny) — grający rośnie szybciej, „ławkowicz” wolniej
-      mn *= 0.85 + 0.45 * Math.min(1, (z.mecze ?? 0) / Math.max(1, s.kolejka));
-    }
+    // engine/rownowaga/rozwoj: akademia, minuty i mentoring młodych, baza, asystent, trener bramkarzy, rezerwy — dla KAŻDEGO
+    // klubu i względem standardu szczebla (dawniej tylko gracz i bezwzględnie: ten sam zawodnik rósł u gracza 2–4× szybciej)
+    mn *= mnoznikRozwojuKlubu(s, z, { graWRezerwach: c.graWRezerwach || (!c.moj && graWRezerwachAI(s, z)), maWeterana: c.moj ? c.maWeterana : undefined });
+    if (c.moj) mn *= mnoznikFokus(s, z); // decyzja gracza: fokus (ogólny = standard) + intensywność
+    if (!s.okres && z.klubId) mn *= kompensataPrzygotowan(s, s.kluby[z.klubId]?.poziom ?? 9); // rok = rundy + przygotowania (bez inflacji)
     bazaDelta = mn * los(0.5, 1.5) * frac;
     rozwinAtrybuty(z, bazaDelta);
   }
@@ -1972,6 +1969,18 @@ export function rozwojTreningowy(s: StanGry, z: Zawodnik, frac: number,
       z.kontuzja = losInt(1, 2);
       msg(`🤕 ${imieINazwisko(z)} nabawił się drobnego urazu na treningu — pauza ${z.kontuzja} ${z.kontuzja === 1 ? "kolejka" : "kolejki"}.`);
     }
+  }
+}
+/** Okres przygotowawczy klubów AI (lato/zima): kluby AI też trenują w przerwie — dawniej rosła tylko kadra gracza
+ *  (+0,2…+1,0 OVR top 14 na sezon, AI 0). Standardowe przygotowania: tyle tygodni treningu, ile daje zwykły okres gracza. */
+export function rozwojPrzygotowanAI(s: StanGry, dniPrzygotowan: number) {
+  if (dniPrzygotowan <= 0) return;
+  const juniorzy = new Set(Object.values(s.kluby).flatMap((k) => k.juniorzy ?? []));
+  for (const z of Object.values(s.zawodnicy)) {
+    if (!z.klubId || z.klubId === s.mojKlub || z.kontuzja > 0 || juniorzy.has(z.id)) continue;
+    const k = s.kluby[z.klubId];
+    if (!k || k.pozaPiramida || k.pozaLiga || k.wycofany) continue;
+    rozwojTreningowy(s, z, tygodniePrzygotowanAI(dniPrzygotowan, k.poziom), { moj: false, wSkladzie: false, graWRezerwach: false, freq: treningiWTygodniu(k.poziom), aMoj: 0, maWeterana: false }, () => {});
   }
 }
 /** Kontekst treningu Twojej kadry (do treningu dziennego w kalendarzu). */
@@ -2295,6 +2304,7 @@ export function nowySezon(s: StanGry) {
   try { odrealnijImiennikow(s); } catch { /* siatka: generowani nie są imiennikami prawdziwych osób (osobyGenerowane/straz.ts) */ }
   try { straznikKarier(s); } catch { /* ścieżki klubowe po transferach i naborach lata (generatorKarier/sciezka.ts) */ }
   try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
+  przytnijSkrzynke(s); // przejście sezonu dodaje ~80 wiadomości — ważne (nagroda, zarząd, gala, Superpuchar, awanse) zostają (engine/skrzynka.ts)
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie
  *  zagrał w mniej niż 10% oficjalnych meczów klubu, może w ciągu 15 dni po ostatnim meczu sezonu rozwiązać umowę

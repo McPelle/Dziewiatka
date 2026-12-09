@@ -181,11 +181,13 @@ const NAGLOWKI: Record<string, string[]> = {
   unik: ["[Trener {klubD} unika odpowiedzi|Cisza w {klubMs}]: „{cytat}”", "„{cytat}”. [Trener {klubD} nie chce rozmawiać o problemach|Dyplomatycznie, ale bez konkretów]"],
   kibice: ["[Ukłon w stronę trybun|Trener {klubD} do kibiców]: „{cytat}”", "„{cytat}” — kibice {klubD} [zachwyceni|to kupią]"],
   pochwala: ["„{cytat}” — [trener {klubD} chwali {zawodnikB}|wielkie słowa o {zawodnikMs}]", "[Laurka dla {zawodnikD}|Trener stawia na {zawodnikB}]: „{cytat}”"],
+  // żal po absencji (uraz, kartki): „To ogromna strata…” to nie laurka — nagłówek o braku zawodnika (audyt r7, poz. 292)
+  strata: ["[Bez {zawodnikD} będzie trudno|Trener {klubD} o absencji {zawodnikD}|Kłopot {klubD}]: „{cytat}”", "„{cytat}” — [trener {klubD} martwi się o {zawodnikB}|kłopot w {klubMs}]"],
 };
 
 function kategoriaOdpowiedzi(o: OpcjaKonfG): keyof typeof NAGLOWKI {
   if (o.unik) return "unik";
-  if (o.zawodnik && o.zawodnik.morale > 3) return "pochwala";
+  if (o.zawodnik && o.zawodnik.morale > 3) return /strat|zastąpi|brak(uje|nie)|bez niego/i.test(o.tekst) ? "strata" : "pochwala";
   if ((o.kibice ?? 0) >= 3) return (o.zarzad ?? 0) < 0 ? "ogien" : "kibice";
   if ((o.motywacja ?? 0) >= 0.02 || /pokażemy|rządzi|zobaczymy, czy|skandal/i.test(o.tekst)) return "ogien";
   if (o.morale < 0) return "krytyka";

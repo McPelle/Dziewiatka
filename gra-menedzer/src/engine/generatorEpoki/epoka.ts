@@ -16,6 +16,7 @@ import { karuzelaTrenerska, rejestrKarier } from "./trenerzy";
 import { rejestrujKlub } from "./tozsamosc";
 import { nazwaLigi } from "../../data/nazwyLigOficjalne";
 import type { WpisKroniki } from "../generatorSwiata/stan";
+import { przytnijSkrzynke } from "../skrzynka";
 
 export interface PrzejscieEpoki { sezon: number; zmiany: Partial<Record<RodzajZmiany, number>>; straz: RaportStrazy; wiadomosci: string[] }
 
@@ -31,7 +32,7 @@ export function zapewnijEpoke(s: StanGry): void {
   for (const id of Object.keys(e.znane)) { const k = s.kluby[id]; if (k?.barwyWlasne && !k.wlasny) rejestrujKlub(k); }
 }
 
-const wiadomosc = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
+const wiadomosc = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); przytnijSkrzynke(s); };
 
 /** Hook 2 (sezon.ts, koniec nowySezonWlasciwy — po s.sezon++, trenerzyNowySezon, nowych ligach). Nigdy nie przerywa gry. */
 export function epokaPoSezonie(s: StanGry, m: Migawka | null): PrzejscieEpoki | null {

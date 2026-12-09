@@ -38,6 +38,7 @@ import { imieINazwisko } from "../odmiana";
 import { kompaktZdarzen } from "../zdarzeniaKompakt";
 import { odmSlowo } from "../losuj";
 import { bezImiennika } from "../osobyGenerowane/realne";
+import { przytnijSkrzynke } from "../skrzynka";
 
 void wczytajSedziowUefa(); // listy sędziów UEFA (generatorSedziow) — też leniwie
 
@@ -47,7 +48,7 @@ const NEUTRALNE: Record<string, string> = { UKR: "Polska", BLR: "Węgry", ISR: "
 const nazwaKraju = (kod: string) => KRAJE[kod]?.nazwa ?? kod;
 
 export function historia(s: StanGry): HistoriaUefa { return (s.uefaHist ??= { kraje: {}, kluby: {}, zwyciezcy: {}, polska: {} }); }
-function wiad(s: StanGry, tekst: string) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); if (s.wiadomosci.length > 60) s.wiadomosci.length = 60; }
+function wiad(s: StanGry, tekst: string) { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); przytnijSkrzynke(s); }
 
 /** Licencja UEFA klubu (art. 4.01c; PZPN — Podręcznik licencyjny): Ekstraklasa/I liga, bez zaległości finansowych (model gry). */
 export function licencjaUefa(s: StanGry, id: string): boolean {

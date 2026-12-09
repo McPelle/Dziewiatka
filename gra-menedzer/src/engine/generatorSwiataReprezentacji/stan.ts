@@ -13,6 +13,7 @@ import { nowyCtx, silaElo, type Ctx } from "./kontekst";
 import { miejsca, poMeczu, tabelaRankingu, WAGI } from "./ranking";
 import { symuluj, zwyciezca } from "./silnik";
 import type { Edycja, MeczS, StanSwiata } from "./typy";
+import { przytnijSkrzynke } from "../skrzynka";
 
 type SS = StanGry & { swiatReprezentacji?: StanSwiata };
 const START = "2026-07-01";
@@ -61,7 +62,7 @@ export function wiadS(s: StanGry, sw: StanSwiata, tekst: string, wymus = false):
   if (!wymus && sw.tydz.ile >= LIMIT_TYG_S) return false;
   sw.tydz.ile++;
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  if (s.wiadomosci.length > 60) s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
   for (const f of sluchaczeSwiata) f(tekst, s);
   return true;
 }

@@ -2,6 +2,7 @@
 import { haszDna, losDna } from "../dna";
 import type { StanGry } from "../types";
 import type { StanPoprawek } from "./typy";
+import { przytnijSkrzynke } from "../skrzynka";
 
 export const WERSJA_POPRAWEK = 1;
 
@@ -37,7 +38,7 @@ export function wiadomoscP(s: StanGry, tekst: string): void {
   if (!Array.isArray(s.wiadomosci)) return;
   if (s.wiadomosci.slice(0, 8).some((w) => w.tekst === tekst)) return;
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
 }
 export const dzienGryP = (s: StanGry) => s.licznikDni ?? 0;
 export const kolejekLigi = (s: StanGry) => Math.max(1, s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1]?.terminarz.length ?? 30);

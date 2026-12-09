@@ -3,6 +3,7 @@ import type { StanGry } from "../types";
 import { agentRealny, agentZPuli, nowyAgent } from "./agenci";
 import { losStaly } from "./los";
 import type { StanRynku } from "./typy";
+import { przytnijSkrzynke } from "../skrzynka";
 
 export const WERSJA_RYNKU = 1;
 
@@ -25,7 +26,7 @@ export function wiesc(s: StanGry, kanal: KanalWiesci, tekst: string, wymus = fal
   if (!wymus && st.wiad[kanal] >= BUDZET[kanal]) return false;
   st.wiad[kanal]++;
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
   return true;
 }
 

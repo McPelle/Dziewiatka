@@ -341,6 +341,7 @@ export interface Wiadomosc {
   sezon: number;
   kolejka: number;
   tekst: string;
+  wazna?: boolean; // ważna (nagroda, zarząd, trofeum, awans…) — nie wypada przy przycinaniu skrzynki (engine/skrzynka.ts)
 }
 
 export interface Oferta {
@@ -629,6 +630,7 @@ export interface StanGry {
   cel: string;
   celDlugo?: { opis: string; typ: "awans" | "gornapolowa" | "stabilizacja"; doSezonu: number; startPoziom: number }; // wieloletni cel zarządu (np. awans w ciągu 3 sezonów)
   wiadomosci: Wiadomosc[];
+  wiadomosciWazne?: Wiadomosc[]; // archiwum ważnych wiadomości (engine/skrzynka.ts) — przypinane na Pulpicie
   oferty: Oferta[];
   historia: Historia[];
   rejTr?: import("./rejestrTransferow").RejestrTransferow; // pełna historia transferów wszystkich klubów (zapis zwięzły)

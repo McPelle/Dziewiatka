@@ -18,6 +18,7 @@ import { ustrojKlubu, type Ustroj } from "./ustroj";
 import { doKroniki, zdarzeniaDnia } from "./zdarzenia";
 import { imieINazwisko } from "../odmiana";
 import { rodzajNazwyKlubu } from "../audyt2026/rodzaj";
+import { przytnijSkrzynke } from "../skrzynka";
 
 type Z = StanGry & { zycieKlubu?: StanZyciaKlubu };
 /** Najwyżej tyle wiadomości Studia życia klubu na tydzień (decyzje, wydarzenia, podsumowanie tygodnia, wieści z okolicy). */
@@ -48,7 +49,7 @@ function wiad(s: StanGry, st: StanZyciaKlubu, tekst: string, wymus = false): boo
   if (!wymus && st.wiadTydz >= LIMIT_TYG) return false;
   st.wiadTydz++;
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  if (s.wiadomosci.length > 60) s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
   for (const f of sluchaczeZycia) f(tekst, s);
   return true;
 }

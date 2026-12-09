@@ -55,6 +55,7 @@ const SLOWNIK: Record<string, [string, string]> = {
   Olimp: ["Olimpu", "Olimpem"], Gopło: ["Gopła", "Gopłem"], Twardy: ["Twardego", "Twardym"], Tajfun: ["Tajfunu", "Tajfunem"], Widok: ["Widoku", "Widokiem"], Cisy: ["Cisów", "Cisami"], Mazowsze: ["Mazowsza", "Mazowszem"], Okęcie: ["Okęcia", "Okęciem"],
   Złoci: ["Złotych", "Złotymi"], Koziołek: ["Koziołka", "Koziołkiem"], Przemysław: ["Przemysława", "Przemysławem"], Wiarusy: ["Wiarusów", "Wiarusami"], Sęp: ["Sępa", "Sępem"], Harnaś: ["Harnasia", "Harnasiem"], Wawel: ["Wawelu", "Wawelem"], Jurand: ["Juranda", "Jurandem"],
   Lew: ["Lwa", "Lwem"], Okręt: ["Okrętu", "Okrętem"], Grot: ["Grota", "Grotem"], Klon: ["Klonu", "Klonem"], Zalew: ["Zalewu", "Zalewem"], Drzewiarz: ["Drzewiarza", "Drzewiarzem"], Tytan: ["Tytana", "Tytanem"], Cyklon: ["Cyklonu", "Cyklonem"],
+  Podgórki: ["Podgórek", "Podgórkami"], Skawianin: ["Skawianina", "Skawianinem"], // audyt r7 (poz. 292)
   Rapid: ["Rapidu", "Rapidem"], Opolanin: ["Opolanina", "Opolaninem"], Ślimak: ["Ślimaka", "Ślimakiem"], Herkules: ["Herkulesa", "Herkulesem"], Neptun: ["Neptuna", "Neptunem"], Wiraż: ["Wirażu", "Wirażem"],
 };
 
@@ -69,6 +70,7 @@ function wzorzec(w: string): [string, string] | null {
   if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+iak$/.test(w)) return [w + "a", w + "iem"];
   if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+[iy]k$/.test(w)) return [w + "a", w + "iem"]; // Skalnik, Kurpik, Energetyk
   if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+owiec$/.test(w)) return [w.slice(0, -3) + "ca", w.slice(0, -3) + "cem"];
+  if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+anin$/.test(w)) return [w + "a", w + "em"]; // audyt r7: Skawianin, Opolanin, Lubuszanin → -a, -em
   if (!/^[A-ZŁŚŻŹĆŃÓ][a-ząćęłńóśźż]+a$/.test(w)) return null; // tylko „Wyraz…a" (rzeczownik żeński)
   const narz = w.slice(0, -1) + "ą";
   const dop = /[ij]a$/.test(w) ? w.slice(0, -1) + "i" : /[kg]a$/.test(w) ? w.slice(0, -1) + "i" : /(cz|sz|rz|ż|c|dz|j|l)a$/.test(w) ? w.slice(0, -1) + "y" : w.slice(0, -1) + "y";
@@ -173,12 +175,28 @@ function odmienNazwisko(w: string, i: 0 | 1): string {
   return w;
 }
 type Osoba = { imie: string; nazwisko: string; kraj?: string };
+/** Odmiana obcego imienia/nazwiska (audyt r7, poz. 292: „Licytację o Marco Komenda”): tylko pewne wzorce w samych literach
+ *  łacińskich — końcówka -a (Komenda → Komendy/Komendą/Komendę), -o po spółgłosce poza -io (Marco → Marca, Pablo → Pablem)
+ *  i spółgłoska twarda (Smith → Smitha/Smithem). Końcówki samogłoskowe (-e, -i, -y, -u, -io), znaki diakrytyczne — bez zmian.
+ *  p: 0 = dopełniacz, 1 = narzędnik, 2 = biernik. */
+function odmienObce(w: string, p: 0 | 1 | 2): string {
+  if (!/^[A-Z][a-z]+$/.test(w) || w.length < 3) return w;
+  if (/[^aeouy]a$/.test(w)) { const r = w.slice(0, -1); return p === 2 ? r + "ę" : p === 1 ? r + "ą" : r + (/[kglj]$|i$/.test(r) ? "i" : "y"); }
+  if (/[^aeiouy]o$/.test(w) && w.length >= 4) { const r = w.slice(0, -1); return p === 1 ? (/[ckg]$/.test(r) ? r.replace(/c$/, "k") + "iem" : r + "em") : r + "a"; }
+  if (/[bdfhklmnprstvwxz]$/.test(w)) return p === 1 ? w + (/[kg]$/.test(w) ? "iem" : "em") : w + "a";
+  return w;
+}
+const obca = (o: Osoba) => !!o.kraj && o.kraj !== "Polska";
+const odmienObca = (o: Osoba, p: 0 | 1 | 2) => {
+  const n = o.nazwisko.split("-").map((x) => odmienObce(x, p)).join("-");
+  return n === o.nazwisko ? dwa(o.imie, o.nazwisko) : dwa(o.imie ? odmienObce(o.imie, p) : "", n); // nieodmienne nazwisko (Novák) — całość w mianowniku
+};
 // Audyt 2026: pseudonim bez imienia (imie = "", np. „Nono”) — bez podwójnej spacji („Licytację o  Nono”).
 const dwa = (a: string, b: string) => (a ? `${a} ${b}` : b);
-const odmienOsobe = (o: Osoba, i: 0 | 1) => o.kraj && o.kraj !== "Polska" ? dwa(o.imie, o.nazwisko) : dwa(o.imie ? odmienImie(o.imie, i) : "", odmienNazwisko(o.nazwisko, i));
-/** Dopełniacz imienia i nazwiska: „transfer Jana Wieczorka”. Cudzoziemcy — bez odmiany. */
+const odmienOsobe = (o: Osoba, i: 0 | 1) => obca(o) ? odmienObca(o, i) : dwa(o.imie ? odmienImie(o.imie, i) : "", odmienNazwisko(o.nazwisko, i));
+/** Dopełniacz imienia i nazwiska: „transfer Jana Wieczorka”. Cudzoziemcy — tylko pewne wzorce (odmienObce). */
 export const dopOsoby = (o: Osoba) => odmienOsobe(o, 0);
-/** Narzędnik imienia i nazwiska: „rozmowy z Janem Wieczorkiem”. Cudzoziemcy — bez odmiany. */
+/** Narzędnik imienia i nazwiska: „rozmowy z Janem Wieczorkiem”. Cudzoziemcy — tylko pewne wzorce (odmienObce). */
 export const narzOsoby = (o: Osoba) => odmienOsobe(o, 1);
 /** Biernik („licytacja o Michała Kozajdę”, „oferta za Kubę Zawiszę”): u mężczyzn = dopełniacz, poza wyrazami na -a (Kozajda → Kozajdę). */
 const bier1 = (w: string, nazw: boolean): string => {
@@ -186,7 +204,7 @@ const bier1 = (w: string, nazw: boolean): string => {
   if (/^[A-ZŁŚŻŹĆ][a-ząćęłńóśźż]+a$/.test(w) && !/(ska|cka|dzka)$/.test(w)) return w.slice(0, -1) + "ę";
   return nazw ? odmienNazwisko(w, 0) : odmienImie(w, 0);
 };
-export const bierOsoby = (o: Osoba) => o.kraj && o.kraj !== "Polska" ? dwa(o.imie, o.nazwisko) : dwa(o.imie ? bier1(o.imie, false) : "", bier1(o.nazwisko, true));
+export const bierOsoby = (o: Osoba) => obca(o) ? odmienObca(o, 2) : dwa(o.imie ? bier1(o.imie, false) : "", bier1(o.nazwisko, true));
 
 /** „Jan Kowalski”, a dla zawodników z jednym członem (pseudonimy: Josema, Luquinhas — imie = "") samo „Josema” — bez podwójnej spacji. */
 export const imieINazwisko = (o: { imie?: string | null; nazwisko?: string | null }): string => [o.imie?.trim(), o.nazwisko?.trim()].filter(Boolean).join(" "); // Audyt 2026: pseudonim z imieniem " " dawał „Powrót:  Luquinhas”

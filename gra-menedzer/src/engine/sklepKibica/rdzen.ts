@@ -10,6 +10,7 @@ import type {
   KanalSprzedazy, KategoriaProduktu, OkazjaHandlu, PozycjaMagazynu, ProduktDynamiczny, SezonSklepuKibica, StanSklepuKibica, SzablonProduktu,
 } from "./typy";
 import type { Klub, StanGry, Zawodnik } from "../types";
+import { przytnijSkrzynke } from "../skrzynka";
 
 type SX = StanGry & { sklepKibica?: StanSklepuKibica };
 const ip = (p: number) => Math.max(0, Math.min(11, p - 1));
@@ -458,7 +459,7 @@ export function nazwaProduktu(s: StanGry, sz: SzablonProduktu, p?: PozycjaMagazy
 
 export const wiad = (s: StanGry, tekst: string) => {
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  if (s.wiadomosci.length > 60) s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
 };
 export function zdarzenie(st: StanSklepuKibica, dzien: number, tekst: string) {
   st.zdarzenia.unshift({ dzien, tekst });

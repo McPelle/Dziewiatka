@@ -150,13 +150,13 @@ export function autoFokus(s: StanGry): Trening {
 /** Mnożnik rozwoju z fokusu klubowego dla danego zawodnika (× intensywność). Dla NIE-moich klubów = 1. */
 export function mnoznikFokus(s: StanGry, z: Zawodnik): number {
   const f = fokus(s);
+  // Równowaga (audyt r7): „Ogólny” = standard, jak trenują kluby AI (×1; dawniej ×1,2 bez żadnej decyzji). Fokus na grupę
+  // przesuwa rozwój (wybrani szybciej, reszta wolniej), meczowy (SFG, zgranie) daje mniej rozwoju za efekt w meczu.
+  // Baza treningowa — engine/rownowaga/rozwoj (względem standardu szczebla, dla każdego klubu).
   let mn: number;
-  if (f.mlodziez) mn = z.wiek <= 21 ? 1.7 : 0.6;
-  else if (f.pozycje === "all") mn = f.meczowy ? 1.06 : 1.2;
-  else mn = f.pozycje.includes(z.poz) ? 1.5 : 0.7;
-  // Baza treningowa przy stadionie: do +15% tempa rozwoju młodych (U-23) przy poziomie 5.
-  const baza = s.kluby[s.mojKlub]?.obiekty.baza ?? 0;
-  if (baza && z.wiek <= 23) mn *= 1 + baza * 0.03;
+  if (f.mlodziez) mn = z.wiek <= 21 ? 1.6 : 0.75;
+  else if (f.pozycje === "all") mn = f.meczowy ? 0.9 : 1;
+  else mn = f.pozycje.includes(z.poz) ? 1.35 : 0.8;
   return mn * intensywnosc(s).rozwoj;
 }
 
@@ -171,6 +171,8 @@ export function zmeczenieIntensywnosci(s: StanGry): number {
 /** Trening ukierunkowany + indywidualny + nauka pozycji dla JEDNEGO mojego zawodnika.
  *  `baza` = bazowy przyrost overalla z tego tygodnia (po mnożnikach) — część idzie w atrybuty fokusu.
  *  Zwraca komunikaty (kamienie milowe: wyuczona pozycja). */
+/** Część bazowego przyrostu tygodnia, która dodatkowo trafia we wskazane fokusem cechy (kształt profilu, nie inflacja). */
+export const UDZIAL_FOKUSU = 0.25;
 export function treningGracza(s: StanGry, z: Zawodnik, baza: number, frac = 1): string[] {
   const msg: string[] = [];
   const intens = intensywnosc(s).rozwoj;
@@ -181,10 +183,12 @@ export function treningGracza(s: StanGry, z: Zawodnik, baza: number, frac = 1): 
   if (fu && fokusDotyczy(z, fu) && dotyczyWiek(f, z) && baza > 0) {
     // ta sama „pula” co fokus grupowy, skupiona na jednej umiejętności (grupa rozkłada ją na kilka) — bez inflacji rozwoju;
     // cechy charakteru i nawyki zmieniają się wolniej (tempo z katalogu ćwiczeń)
-    const d = Math.max(wGeneratorze ? 0.15 * frac : 0.05, baza * 0.6) * intens;
+    const d = baza * UDZIAL_FOKUSU;
     rozwinCel(z, fu, d * 1.6 * KATALOG[fu].tempo);
   } else if (dotyczy && baza > 0) {
-    const d = Math.max(wGeneratorze ? 0.15 * frac : 0.05, baza * 0.6) * intens; // generator dzieli dzień na sesje — minimalny przyrost proporcjonalnie (1/3 tygodnia = 0,05, jak dotąd)
+    // Równowaga (audyt r7): dawniej max(próg 0,15/tydz., 60% bazy) × intensywność PONAD rozwój bazowy — gracz bez decyzji
+    // rósł 2–4× szybciej niż AI. Teraz fokus kształtuje profil (część bazowego przyrostu trafia we wskazane cechy).
+    const d = baza * UDZIAL_FOKUSU;
     for (const k of f.atrybuty) rozwinAtrybut(z, k, d / f.atrybuty.length);
   }
   // 2) trening indywidualny — szybszy rozwój wskazanego atrybutu (ponad drużynę)

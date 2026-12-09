@@ -7,7 +7,7 @@ import { uzupelnijNumery } from "./swiat";
 import { los, losInt, poisson, szansa, tasuj, wybierz, zl } from "./losuj";
 import { zlozOferte } from "./transfery";
 import { autoSklad, silaSkladu } from "./mecz";
-import { kontekstTreningu, rozwojTreningowy } from "./sezon";
+import { kontekstTreningu, rozwojPrzygotowanAI, rozwojTreningowy } from "./sezon";
 import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
 import { generujKariere, kontraktTyp, dlugoscKontraktu, nowyZawodnik, pensjaDla, przejscieDoKlubu, KADRA } from "./swiat";
 import { okresyDlaPoziomu } from "./kalendarz";
@@ -289,6 +289,7 @@ export function dzienOkresu(s: StanGry): { tytul: string; ikona: string; wpisy: 
   o.dzien++;
   if (o.dzien >= dniRazem(o)) {
     try { const t = zakonczOkresGen(s); wynik!.wpisy.push(...t); for (const x of t) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: x }); } catch { /* podsumowanie i AI — generator okresu */ }
+    rozwojPrzygotowanAI(s, o.dniPrzygotowan); // równowaga rozwoju: kluby AI też trenują w okresie przygotowawczym (engine/rownowaga/rozwoj)
     wynik!.wpisy.push(`✅ Koniec okresu przygotowawczego — ${o.rodzaj === "lato" ? "start nowego sezonu" : "start rundy wiosennej"}!`); s.okres = undefined;
   }
   return wynik!;

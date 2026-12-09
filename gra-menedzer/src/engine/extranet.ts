@@ -27,6 +27,7 @@ import { dateKolejki, kalendarzSzczebla, poniedzialekTygodnia } from "./kalendar
 import { losInt, szansa, zl } from "./losuj";
 import type { StanGry, Zawodnik } from "./types";
 import { imieINazwisko } from "./odmiana";
+import { przytnijSkrzynke } from "./skrzynka";
 
 export interface KartaZawodnika {
   potwierdzony: number;          // nr dnia, od którego zawodnik jest potwierdzony w Extranecie (uprawniony)
@@ -48,7 +49,7 @@ export const extranetStan = (s: StanGry) => (s as SX).extranet;
 const PREFIKS = "📋 Extranet:";
 /** Po tylu dniach bez ważnego orzeczenia kierownik drużyny klubu amatorskiego sam umawia zaległe badania (gracz nie utknie). */
 export const ZWLOKA_BADAN = 7;
-const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
+const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); przytnijSkrzynke(s); };
 
 /** Data „dziś" w kalendarzu gry (okres przygotowawczy albo tydzień kolejki: poniedziałek tygodnia kolejki + dzień tygodnia). */
 export function dataGry(s: StanGry): Date {

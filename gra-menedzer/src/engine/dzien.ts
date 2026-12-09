@@ -48,6 +48,7 @@ import { intensywnosc } from "./trening";
 import { odnowaPrzedMeczem, zapiszZmeczenieTreningu } from "./rownowaga"; // równowaga gracz ↔ AI: zmęczenie zwykłego mikrocyklu odrabiane przed meczem
 
 export type TypDnia = "regeneracja" | "trening" | "puchar" | "europa" | "odprawa" | "mecz" | "wolne";
+import { przytnijSkrzynke } from "./skrzynka";
 export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc }
 const DNI = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"];
 const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
@@ -174,6 +175,7 @@ export function dalejDzien(s: StanGry): boolean {
   zapewnijDna(s as any, osoby); // nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu (dzień bez nowych osób — szybka ścieżka)
   zapewnijBudowe(s, { lista: osoby }); // nowe osoby — wzrost i waga (engine/budowaGra.ts)
   zapewnijBiografie(s, osoby); // generatorKarier: każdy nowy zawodnik (junior, regen, wolny, nowe województwo) dostaje biografię
+  przytnijSkrzynke(s); // skrzynka: wspólny limit + ochrona ważnych wiadomości (moduły dodające „na surowo”) — engine/skrzynka.ts
   if (s.koniecSezonu || s.zwolniony) return false;
   for (const t of synchronizujUrazy(s)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); // urazy liczone w dniach
   zakonczMisjeJesliCzas(s); // raporty skautów po realnej liczbie dni

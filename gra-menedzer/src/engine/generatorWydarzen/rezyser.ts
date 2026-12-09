@@ -11,6 +11,7 @@ import { kronikaSwiata } from "./wiesci";
 import type { Decyzja, Kontekst, Lancuch, StanRezysera, Szablon, WynikEtapu } from "./typy";
 import { zKlubem } from "../odmiana";
 import { czTer } from "../audyt2026/rodzaj";
+import { przytnijSkrzynke } from "../skrzynka";
 
 type Z = StanGry & { rezyser?: StanRezysera };
 export const MAX_DECYZJI = 2;
@@ -25,7 +26,7 @@ export function stanRezysera(s: StanGry): StanRezysera {
 const szablon = (id: string): Szablon | undefined => SZABLONY.find((t) => t.id === id);
 /** Podsłuch wiadomości reżysera (testy, statystyki) — nie zapisuje się w stanie gry. */
 export const sluchaczeWiadomosci: ((tekst: string, s: StanGry) => void)[] = [];
-const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); for (const f of sluchaczeWiadomosci) f(t, s); };
+const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); przytnijSkrzynke(s); for (const f of sluchaczeWiadomosci) f(t, s); };
 const losDnia = (s: StanGry, st: StanRezysera, co: string) => rng(`rez|${s.mojKlub}|${s.sezon}|${s.licznikDni ?? 0}|${st.licznik}|${co}`);
 
 /** Bazowa dzienna szansa na nowe wydarzenie klubowe wg szczebla (kalibrowane testem scripts/wydarzenia). */

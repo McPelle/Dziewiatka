@@ -7,6 +7,7 @@ import type { Obiekty, StanGry } from "./types";
 import { walidujPozycje, wymiaryTrybuny } from "./ukladTrybun";
 import { bladLicencyjny, NAZWY, STANDARD_MN, OPIS_STANDARDU, wplywProjektu, type ProjektTrybuny, type Standard } from "./projektTrybuny";
 import { zFirma } from "./audyt2026/firma";
+import { przytnijSkrzynke } from "./skrzynka";
 type TypObiektu = keyof Obiekty;
 
 export type CelBudowy = { rodzaj: "stadion"; wariant: number; projekt?: ProjektTrybuny } | { rodzaj: "obiekt"; typ: TypObiektu; standard?: Standard };
@@ -54,7 +55,7 @@ export function opisUtrudnien(c: CelBudowy): string {
   if (u.frekKara > 0) t.push(`−${Math.round(u.frekKara * 100)}% frekwencji (${c.rodzaj === "obiekt" && c.typ === "parking" ? "brak miejsc parkingowych" : c.rodzaj === "obiekt" && c.typ === "kasy" ? "kolejki do wejścia" : "hałas, objazdy, plac budowy"})`);
   return t.join(", ") || "praktycznie bez utrudnień";
 }
-const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
+const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); przytnijSkrzynke(s); };
 export const dzienBud = (s: StanGry) => s.licznikDni ?? 0;
 export function nazwaCelu(s: StanGry, c: CelBudowy): string {
   if (c.rodzaj === "stadion") return `${wariantyRozbudowy(s)[c.wariant]?.nazwa ?? "Rozbudowa stadionu"}${c.projekt ? ` — trybuna ${NAZWY.strona[c.projekt.strona].toLowerCase()}${c.projekt.nazwa ? ` „${c.projekt.nazwa}”` : ""}` : ""}`;

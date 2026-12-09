@@ -15,6 +15,7 @@ import type { MeczPuch, Rozgrywki, RundaPuch } from "./typy";
 import { kopciuszek, pucharowyKopciuszek, niespodzianka, niespodzianki, NAZWA_KLASY, noweRekordy, pogromcy, przegranyMeczu, zwyciezcaMeczu } from "./smaczki";
 import { zalegtySuperpuchar } from "../superpucharNaZywo";
 import { krolowieStrzelcow, strzelcyMeczu, tekstGola } from "./kadry";
+import { przytnijSkrzynke } from "../skrzynka";
 
 type Kursor = { sezon: number; do: string };
 const kursor = (s: StanGry) => s as unknown as { pucharyKursor?: Kursor };
@@ -113,5 +114,5 @@ export function pucharyKrajuDzien(s: StanGry, dzis: Date) {
     }
   }
   for (const t of nowe.slice(0, 6)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t });
-  if (nowe.length) s.wiadomosci = s.wiadomosci.slice(0, 60);
+  if (nowe.length) przytnijSkrzynke(s);
 }

@@ -5,6 +5,7 @@ import { nowaTozsamosc } from "../osobyGenerowane/osoby";
 import type { Klub, StanGry } from "../types";
 import { szczebelSponsorski } from "./szczebel";
 import type { OsobaSponsora, StanSponsoringu, SzczebelSponsorski } from "./typy";
+import { przytnijSkrzynke } from "../skrzynka";
 
 export function stanSponsoringu(s: StanGry): StanSponsoringu {
   const st = s.sponsoring;
@@ -34,7 +35,7 @@ export const zaokr = (x: number) => x >= 1_000_000 ? Math.round(x / 50_000) * 50
 
 export function wiad(s: StanGry, tekst: string): void {
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  if (s.wiadomosci.length > 60) s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
   const st = stanSponsoringu(s);
   st.dziennik.unshift({ dzien: dzienGry(s), sezon: s.sezon, tekst });
   if (st.dziennik.length > 150) st.dziennik.length = 150;

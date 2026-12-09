@@ -19,6 +19,7 @@ import { UDZIAL_ROLI, umowaZaMeczDostepna, ustawUmoweZaMecz } from "./lista2Resz
 import { korektaOceny, nastawienieDoRozmow, poPrzedluzeniu, reakcjaNaPropozycje } from "./poprawkiGracza/przedluzenie";
 import { czTer } from "./audyt2026/rodzaj";
 import { klauzulaKwota } from "./rynekTransferowy/wycena";
+import { przytnijSkrzynke } from "./skrzynka";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
 export type Rola = "kluczowy" | "rotacja" | "rezerwowy" | "perspektywa";
@@ -39,7 +40,7 @@ export interface Negocjacja {
 
 /** Licznik dni gry (rośnie z każdym „Dalej" — w sezonie i w okresach przygotowawczych). */
 export const dzienGry = (s: StanGry) => s.licznikDni ?? 0;
-const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
+const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); przytnijSkrzynke(s); };
 const nazwa = (s: StanGry, z: Zawodnik) => `${imieINazwisko(z)}`;
 
 

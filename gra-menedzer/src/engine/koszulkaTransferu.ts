@@ -13,6 +13,7 @@
 // • gdy „jego” numer jest zajęty — polski zwyczaj szatni: dokłada dziesiątkę (9 → 19), dubluje cyfrę (7 → 77), odwraca (17 → 71).
 import type { Klub, StanGry, Zawodnik } from "./types";
 import { dopKlubu, zKlubu, imieINazwisko } from "./odmiana";
+import { przytnijSkrzynke } from "./skrzynka";
 
 const odm = (n: number, a: string, b: string, c: string) => `${n} ${n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c}`;
 
@@ -106,7 +107,7 @@ export function wiadomoscKoszulki(s: StanGry, tekst: string) {
   if (!Array.isArray(s.wiadomosci)) return;
   if (s.wiadomosci.slice(0, 6).some((w) => w.tekst === tekst)) return;
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
 }
 
 /** Ciekawostka „powrót”: zawodnik wraca do klubu, w którym już grał (nie liczy się zwykły powrót z wypożyczenia — osobny tekst).

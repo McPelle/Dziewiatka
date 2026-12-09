@@ -24,6 +24,7 @@ import { dataGry } from "./extranet";
 import { kolejnoscZLosowania, losowanieRundy, losujRundeSilnika, type LosowanieRundy } from "./generatorPucharow/losowanie";
 import { awansZInnychOkregow, harmonogramWgDat, paraWstepna, rundaWejscia, schematWstepnej, sprzatnijGosci, uczestnicyCentralni, ulozPary, zdobywcaZpnWStsPP } from "./generatorPucharow/silnik";
 import { wMiejscowosci, doMiejscowosci } from "./audyt2026/miejsce";
+import { przytnijSkrzynke } from "./skrzynka";
 
 // Kluby z lig ogólnopolskich (poziomy 1–4: Ekstraklasa, I, II, III liga) grają główny PP od razu.
 // Poziomy 5+ (IV liga i niżej) grają najpierw wojewódzki (regionalny) Puchar Polski — nazwa zależna od regionu.
@@ -680,7 +681,7 @@ export function rundaPucharuAI(s: StanGry): boolean {
 // import opóźniony, by uniknąć cyklu z sezon.ts
 function wiadomosc(s: StanGry, tekst: string) {
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
 }
 
 export function etapPucharu(s: StanGry): string {

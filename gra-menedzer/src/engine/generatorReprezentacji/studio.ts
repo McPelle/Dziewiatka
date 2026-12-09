@@ -19,6 +19,7 @@ import { dataSlownie, dataKrotko, losStaly, nrIso, plusDni } from "./rozgrywki";
 import { decyzjePZPN, poMeczuSelekcjonera, sezonSelekcjonera } from "./selekcjoner";
 import type { Kat, MeczR, RozgrywkiR, StanReprezentacji, ZgrupowanieR } from "./typy";
 import { imieINazwisko } from "../odmiana";
+import { przytnijSkrzynke } from "../skrzynka";
 
 type SR = StanGry & { reprezentacjePZPN?: StanReprezentacji };
 // Laboratorium/tester: REPR_WYL=1 wyłącza generator bez zmian w skryptach (porównanie przed/po).
@@ -43,7 +44,7 @@ export function wiadR(s: StanGry, st: StanReprezentacji, tekst: string, wymus = 
   if (!wymus && st.tydzMsg.ile >= LIMIT_TYG_R) return false;
   st.tydzMsg.ile++;
   s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
-  if (s.wiadomosci.length > 60) s.wiadomosci = s.wiadomosci.slice(0, 60);
+  przytnijSkrzynke(s);
   for (const f of sluchaczeReprezentacji) f(tekst, s);
   return true;
 }

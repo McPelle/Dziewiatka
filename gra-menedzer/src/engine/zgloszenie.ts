@@ -21,6 +21,7 @@ import { obsadaCentralna, szczebelPoziomu, NAZWA_SZCZEBLA, type Szczebel } from 
 import { szansa, wybierz, zl } from "./losuj";
 import type { StanGry } from "./types";
 import { zpnSciezki } from "./zpn";
+import { przytnijSkrzynke } from "./skrzynka";
 
 export interface WycofanieDruzyny { klubId: string; poziom: number; kolejka: number; anulowane: boolean; powod: string }
 export interface WalkowerZaplanowany { poziom: number; runda: number; dom: string; gosc: string; wycofany: string }
@@ -35,7 +36,7 @@ export interface StanZgloszenia {
 /** Pole stanu gry (do dodania w StanGry: `zgloszenie?: import("./zgloszenie").StanZgloszenia`). */
 type SZ = StanGry & { zgloszenie?: StanZgloszenia };
 export const zgloszenieStan = (s: StanGry) => (s as SZ).zgloszenie;
-const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
+const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); przytnijSkrzynke(s); };
 
 export const OPLATA_WPISOWA: Record<Szczebel, number> = {
   ekstraklasa: 60000, "1liga": 30000, "2liga": 15000, "3liga": 6000, // szacunek gry (szczebel centralny)

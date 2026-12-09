@@ -10,6 +10,7 @@ import type { StanGry } from "../types";
 import { KADRY, PREZES_PZPN, SZTABY } from "./dane";
 import { losStaly, plusDni } from "./rozgrywki";
 import type { Kat, MeczR, OfertaPZPN, RozgrywkiR, StanReprezentacji } from "./typy";
+import { przytnijSkrzynke } from "../skrzynka";
 
 /** Dorobek trenera (tytuły + awanse) — jak ofertyPracy.dorobekTrenera (bez importu: ofertyPracy → sezon → cykl). */
 const dorobekTrenera = (s: StanGry) => (s.trenerKariera ?? []).reduce((a, w) => a + (w.tytuly ?? 0) + (w.awanse ?? 0), 0);
@@ -125,7 +126,7 @@ export function poMeczuSelekcjonera(s: StanGry, st: StanReprezentacji, m: MeczR,
   const g = st.gracz; if (!g || g.kat !== m.kat) return;
   g.mecze++; if (pl > ry) g.w++; else if (pl < ry) g.p++; else g.r++;
   g.ocena = Math.max(0, Math.min(100, g.ocena + (pl > ry ? 3 : pl < ry ? -4 : 0.5) + (pl - ry) * 0.5));
-  if (g.ocena < 30) { const t = `📰 Presja mediów: „${s.trener || "Selekcjoner"} na wylocie?” — kadra ${KADRY[g.kat].nazwa} rozczarowuje (ocena ${Math.round(g.ocena)}/100).`; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); }
+  if (g.ocena < 30) { const t = `📰 Presja mediów: „${s.trener || "Selekcjoner"} na wylocie?” — kadra ${KADRY[g.kat].nazwa} rozczarowuje (ocena ${Math.round(g.ocena)}/100).`; s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); przytnijSkrzynke(s); }
 }
 
 /** Tematy rozmów o kadrze (dla generatora rozmów — hak opisany w README): zawodnik/dziennikarz/prezes. */

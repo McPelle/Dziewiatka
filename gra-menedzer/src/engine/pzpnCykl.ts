@@ -9,8 +9,9 @@ import { przepisyPoKolejce } from "./przepisyPzpn";
 import { synchronizujZgloszenie } from "./kadryLimity/zgloszenie";
 import type { StanGry } from "./types";
 import { odm } from "./losuj";
+import { przytnijSkrzynke } from "./skrzynka";
 
-const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); s.wiadomosci = s.wiadomosci.slice(0, 60); };
+const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); przytnijSkrzynke(s); };
 
 /** Codziennie (dalejDzien): wyniki badań, decyzje ITC, potwierdzenia w Extranecie, wpisy do s.niedostepni. */
 export function pzpnDzien(s: StanGry) { aktualizujExtranet(s); synchronizujZgloszenie(s); } // kadryLimity: zawodnicy spoza listy zgłoszeń

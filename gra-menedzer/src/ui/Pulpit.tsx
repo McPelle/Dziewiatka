@@ -52,6 +52,7 @@ import { K, pasek3D, st, web, CZCIONKA } from "./styl";
 import { M, akcentA } from "./motyw";
 import { ZnakWodny } from "./ZnakWodny";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
+import { przypieteWiadomosci } from "../engine/skrzynka";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -479,6 +480,13 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         </View>
         {s.wiadomosci.length === 0 && <PustyStan maly ikona="📭" tytul="Skrzynka pusta" podpowiedz="Wiadomości od zarządu, mediów i sztabu pojawią się tutaj." />}
         {/* skrzynka jak w FM: ikona tematu w kółku, treść, nowa wiadomość wyróżniona */}
+        {/* ważne wiadomości (nagroda, zarząd, trofea, awanse) przypięte, gdy zasłania je natłok nowych (engine/skrzynka.ts) */}
+        {przypieteWiadomosci(s, wszystkieWiad ? 12 : 5).map((w, i) => (
+          <View key={`p${i}`} style={[st.wiersz, { alignItems: "flex-start", gap: 8, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
+            <Text style={{ color: M.akcent, fontSize: 9.5, fontWeight: "900", letterSpacing: 1.2, marginTop: 3 }}>WAŻNE</Text>
+            <Text style={[st.maly, { flex: 1, minWidth: 0, color: K.tekst, fontSize: 13, lineHeight: 18 }]}>{w.tekst.replace(/ {2,}/g, " ")}</Text>
+          </View>
+        ))}
         {s.wiadomosci.slice(0, wszystkieWiad ? 12 : 5).map((w, i) => {
           const m = w.tekst.match(/^([^\w\sĄĆĘŁŃÓŚŹŻąćęłńóśźż„"'(«\-–—]{1,4})\s+/);
           const ik = m ? m[1] : "📰"; const tekst = (m ? w.tekst.slice(m[0].length) : w.tekst).replace(/ {2,}/g, " ").replace(/ ([,.;:!?])(?=\s|$)/g, "$1"); // jednoimienni zawodnicy („ Adriano”) i puste wstawki nie zostawiają podwójnych spacji

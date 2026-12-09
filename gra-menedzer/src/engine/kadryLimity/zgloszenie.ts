@@ -8,6 +8,7 @@ import { nrZespolu, zespolyKlubu } from "../rezerwy";
 import { nadajNumerNowemu } from "../swiat";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { imieINazwisko } from "../odmiana";
+import { przytnijSkrzynke } from "../skrzynka";
 
 export type Kategoria = "klub" | "federacja" | "dowolny";
 export interface PozaListą { id: string; powod: string }
@@ -154,7 +155,7 @@ export function synchronizujZgloszenie(s: StanGry): WynikZgloszenia | undefined 
       const n = ponad.length, d = n % 10, ns = n % 100;
       const ile = n === 1 ? "1 zawodnik nie mieści się" : d >= 2 && d <= 4 && (ns < 12 || ns > 14) ? `${n} zawodnicy nie mieszczą się` : `${n} zawodników nie mieści się`;
       s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚠️ Lista zgłoszeń: ${ile} na liście (${ponad[0].powod}) — ${nazw}${ponad.length > 4 ? " i inni" : ""}. Nie zagrają w lidze, dopóki nie zrobisz miejsca: sprzedaż, wypożyczenie, rozwiązanie umowy albo rezerwy (Kadra → Zgłoszenie do rozgrywek).` });
-      s.wiadomosci = s.wiadomosci.slice(0, 60);
+      przytnijSkrzynke(s);
     }
   }
   return w;
