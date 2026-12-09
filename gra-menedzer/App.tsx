@@ -12,7 +12,7 @@ import { Herb } from "./src/ui/Herb";
 import { MenuGlowne } from "./src/ui/MenuGlowne";
 import { TerazGra } from "./src/ui/Odtwarzacz";
 import { startMuzyki } from "./src/ui/muzyka";
-import { SzybkiMecz } from "./src/ui/SzybkiMecz";
+import type { SzybkiMecz as SzybkiMeczT } from "./src/ui/SzybkiMecz";
 import { Wyzwania } from "./src/ui/Wyzwania";
 import { koloryMotywu, M, motywKlubu, paletaKlubu, zastosujMotyw } from "./src/ui/motyw";
 import { BelkaEkranu } from "./src/ui/ds/naglowki";
@@ -35,7 +35,7 @@ import { Tabela } from "./src/ui/Tabela";
 import { Terminarz } from "./src/ui/Terminarz";
 import { Transfery } from "./src/ui/Transfery";
 import { WczytajGre } from "./src/ui/WczytajGre";
-import { Wiecej } from "./src/ui/Wiecej";
+import type { Wiecej as WiecejT } from "./src/ui/Wiecej";
 import { usunZapis, wczytaj, wczytajDaneGry, zapisz } from "./src/ui/zapis";
 import { podlaczPomiar } from "./src/ui/pomiarWydajnosci";
 import { nazwaLigi } from "./src/data/nazwyLigOficjalne";
@@ -46,6 +46,7 @@ import { zainstalujStrazWebgl } from "./src/ui/stabilnosc/strazWebgl";
 import { zainstalujCzarnaSkrzynke } from "./src/ui/stabilnosc/czarnaSkrzynka";
 import { useUklad, zainstalujResponsywnosc, type Uklad } from "./src/ui/ds/responsywnosc";
 import { BocznyPasek, ObszarTresci } from "./src/ui/ds/uklad";
+import { ObszarZChowanymPaskiem } from "./src/ui/ds/chowanyPasek";
 import { ToastAktualizacji } from "./src/ui/wersja"; // „Zaktualizowano do wersji X — co nowego” (raz po łatce)
 import { ustawPodstaweWstecz, zainstalujWstecz } from "./src/ui/ds/wstecz";
 import { zainstalujAutoJakosc } from "./src/ui/ds/autoJakosc";
@@ -55,6 +56,14 @@ if (Platform.OS === "web") zainstalujCzarnaSkrzynke(); // przyczyna ostatniego r
 // jeden system układu dla telefonu, tabletu i komputera (skala, boczne menu, kolumny — src/ui/ds/responsywnosc.ts),
 // Esc / systemowe „wstecz” Androida / gest Safari → powrót w grze (src/ui/ds/wstecz.ts), auto-jakość grafiki 3D na słabszych urządzeniach
 if (Platform.OS === "web") { zainstalujResponsywnosc(); zainstalujWstecz(); zainstalujAutoJakosc(); }
+
+// Rzadziej otwierane ekrany jako osobne części JS (paczka startowa bez „Więcej”: encyklopedii, mapy Polski z reliefem,
+// ustawień itd. — ok. 1,1 MB źródeł mniej do pobrania i skompilowania przed menu; pomiar: scripts/wydajnosc/bramka.mjs).
+// „Więcej” dociąga się w tle kilka sekund po wejściu do kariery, więc pierwsze otwarcie zakładki jest natychmiastowe.
+type PropsEkranu<T> = T extends (p: infer P) => unknown ? P : never;
+const WczytywanieEkranu = () => <View style={{ padding: 40, alignItems: "center" }}><ActivityIndicator color={K.akcent} /></View>;
+const Wiecej = leniwy<PropsEkranu<typeof WiecejT>>(() => import("./src/ui/Wiecej").then((m) => m.Wiecej), { zastepczy: WczytywanieEkranu });
+const SzybkiMecz = leniwy<PropsEkranu<typeof SzybkiMeczT>>(() => import("./src/ui/SzybkiMecz").then((m) => m.SzybkiMecz), { zastepczy: WczytywanieEkranu });
 
 type Zakladka = "pulpit" | "sklad" | "tabela" | "mecze" | "transfery" | "wiecej";
 type Ekran = "szybki" | "wyzwania" | "menu" | "nowa" | "gra" | "wczytaj";
@@ -146,6 +155,8 @@ function AppGry() {
   useEffect(() => { if (czekaNaZapis && !laduje) { setCzekaNaZapis(false); if (stan) wejdzDoGry(stan, wznow && ekran === "menu" ? zakladka : "pulpit"); } }, [czekaNaZapis, laduje, stan]);
   // gdzie jest gracz — do wznowienia po ubiciu karty; wyjście do menu / nowa gra = świadome opuszczenie kariery
   useEffect(() => { if (Platform.OS === "web" && ekran === "gra" && stan) zapamietajKariere(zakladka); }, [ekran, zakladka, !!stan]);
+  // część „Więcej” w tle po wejściu do kariery (bez czekania przy pierwszym otwarciu zakładki)
+  useEffect(() => { if (ekran !== "gra") return; const t = setTimeout(() => { Wiecej.wczytaj().catch(() => { /* offline: wczyta się przy otwarciu */ }); }, 6000); return () => clearTimeout(t); }, [ekran === "gra"]);
   // wyjście z kariery do menu: oczekujący autozapis od razu (menu pokazuje „Kontynuuj” z aktualnym stanem)
   useEffect(() => { if (ekran !== "gra" && czekaZapis()) zapiszTeraz(); }, [ekran]);
 
@@ -215,6 +226,9 @@ function AppGry() {
             akcent={motywKlubu() ? M.akcent : K.akcent} gora={<GoraPaska />} dol={<DolPaska onMenu={() => doMenu()} onNowa={() => doMenu(true)} />} />}
           <View style={{ flex: 1, minWidth: 0 }}>
           <GranicaBledu nazwa="nagłówek" zapas={<View style={{ height: 8 }} />}><NaglowekKlubu s={stan} zakladka={zakladka} u={u} onMenu={() => doMenu()} onNowa={() => doMenu(true)} /></GranicaBledu>
+          {/* dolne zakładki chowają się przy przewijaniu w dół i wracają przy przewinięciu w górę (ds/chowanyPasek, #952/#960) */}
+          <ObszarZChowanymPaskiem klucz={zakladka} wlaczony={!u.boczneMenu}
+            pasek={!u.boczneMenu ? <PasekZakladek zakladka={zakladka} na={naZakladke} akcent={motywKlubu() ? M.akcent : K.akcent} u={u} /> : null}>
           <ObszarTresci>
           <PrzejscieZakladki klucz={zakladka} kierunek={kierZakladki.current} akcent={motywKlubu() ? M.akcent : K.akcent} akcent2={motywKlubu() ? M.akcent2 : "#ffffff"} onSwipe={(d) => { const i = ZAKLADKI.findIndex(([id]) => id === zakladka); const n = ZAKLADKI[i + d]; if (n) naZakladke(n[0]); }}>
             {/* błąd jednego ekranu nie zrywa gry: komunikat w miejscu zakładki + natychmiastowy zapis (src/ui/stabilnosc) */}
@@ -228,7 +242,7 @@ function AppGry() {
             </GranicaBledu>
           </PrzejscieZakladki>
           </ObszarTresci>
-          {!u.boczneMenu && <PasekZakladek zakladka={zakladka} na={naZakladke} akcent={motywKlubu() ? M.akcent : K.akcent} u={u} />}
+          </ObszarZChowanymPaskiem>
           </View>
         </View>
       )}

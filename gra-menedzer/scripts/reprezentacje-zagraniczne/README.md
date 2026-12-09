@@ -96,6 +96,7 @@ python3 -I parsuj.py         # → .dane/parsed.json, kluby_wiki.json, ranking.j
 python3 -I wikidane.py       # → .dane/wikidane.json
 python3 -I flagi.py          # → .dane/flagi/*.svg (Commons; przy 429 Special:FilePath, zapas flagcdn.com)
 python3 -I herby.py          # → assets/herby/reprezentacje/<KOD>.png (uefa.com, infoboks, Wikidata P154, inne wersje językowe; bez flag)
+python3 -I trzeci_stroj.py   # trzeci komplet z pola z fr/it/es/pt/de/nl/ca.wikipedii → .dane/trzeci.json (przy 429 — koniec)
 python3 -I inne_wiki.py      # luki kadry A (stroje, stadion, selekcjoner) z fr/it/es/pt/de/ar/ru.wikipedii → .dane/inne_wiki.json
                              #   wejście: .dane/braki_a.json (lista luk po poprzednim buduj.py)
 python3 -I uefa.py           # → .dane/uefa_*.json
@@ -123,7 +124,8 @@ Nikt nie może być za stary na swoją kategorię — w żadnej reprezentacji i 
   z puli zawodników federacji, nigdy pełne dane prawdziwej osoby; trwałe id `repz-gen:kraj:rocznik:n` → ten sam chłopak rok później
   w starszej kategorii; DNA z id). Podgląd pokazuje „rocznik RRRR” przy zawodnikach bez daty.
 - **Powołania**: PZPN (`generatorReprezentacji/powolania.ts`) — straż rocznika; federacje świata (`generatorSwiataReprezentacji/powolania.ts`,
-  `katMlodziezowa`) — kategoria U-17/U-19/U-21 wg rocznika, nie wieku.
+  `katMlodziezowa`) — kategoria wg rocznika, nie wieku, i wg konfederacji: UEFA U-17/U-19/U-21, pozostałe U-17/U-20/U-23
+  (turniej olimpijski: urodzeni od 1.01. roku igrzysk − 23, `rocznikU23`). Tester: `scripts/reprezentacje-paczka3/tester.ts`.
 - **Tester**: `npx tsx scripts/reprezentacje-zagraniczne/tester_wieku.ts [--kraj X] [--bez-pzpn]` — 0 za starych w danych i w sezonach
   2026/27–2028/29, kadry ≥ 18, generowani ≠ prawdziwi, determinizm, powołania PZPN przez 3 sezony.
 

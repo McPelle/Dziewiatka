@@ -11,6 +11,7 @@ import { poziomSztabu } from "./sztab";
 import type { StanGry, Zawodnik } from "./types";
 import { detale, IDX } from "./umiejetnosci";
 import { imieINazwisko } from "./odmiana";
+import { dniUrazu, wagaCiezkiegoUrazu } from "./trudnosc/haki";
 
 export interface Uraz {
   typ: string;    // nazwa urazu
@@ -59,7 +60,8 @@ export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?
   const pod = z.podatnosc ?? 1;
   // R161: sztuczna murawa — więcej skręceń stawu skokowego i urazów kolan (większa przyczepność korków), otarcia skóry
   const sztuczna = (x: TypUrazu) => (o.murawa !== "sztuczna" ? 1 : /stawu skokowego|kolana|krzyżowego/.test(x.typ) ? 1.5 : 1);
-  const t = wybierzWazone(pula, (x) => x.waga * (x.ciezki ? Math.min(1.8, pod) : 1) * sztuczna(x));
+  const moj = z.klubId === s.mojKlub;
+  const t = wybierzWazone(pula, (x) => x.waga * (x.ciezki ? Math.min(1.8, pod) * (moj ? wagaCiezkiegoUrazu(s) : 1) : 1) * sztuczna(x)); // trudnosc: ciężkie urazy rzadziej na Łatwym
   let dni = los(t.dni[0], t.dni[1]);
   const spraw = detale(z)[IDX.spraw];
   dni *= (1.15 - spraw / 330) * (z.wiek >= 31 ? 1.1 : 1) * (pod >= 1.2 ? 1.1 : 1);
@@ -67,6 +69,7 @@ export function losujUraz(s: StanGry, z: Zawodnik, o: { ciezki?: boolean; lekki?
     const fizjo = poziomSztabu(s, "fizjo");
     const baza = s.kluby[s.mojKlub]?.obiekty?.baza ?? 0;
     dni *= 1 - fizjo * 0.045 - baza * 0.015;
+    dni = dniUrazu(s, dni); // trudnosc (#1159): krótsze przerwy na Łatwym, dłuższe na trudniejszych
   }
   return { typ: t.typ, dni: Math.max(2, Math.round(dni)), ciezki: !!t.ciezki };
 }

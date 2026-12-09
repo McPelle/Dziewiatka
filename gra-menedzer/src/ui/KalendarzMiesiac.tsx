@@ -15,6 +15,7 @@ import { wpisyBarazyKalendarz } from "./ZasadyLigi";
 import { godzinaMeczuRealna } from "../engine/generatorZywegoSwiata/godziny";
 import { poraRoku, swietaRoku } from "../engine/generatorZywegoSwiata/pora";
 import { kalendarzKlubu, terminyZdarzen } from "../engine/generatorZyciaKlubu";
+import { wpisyKadrKalendarza } from "../engine/reprezentacjeKlubu";
 
 const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 const klucz = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -65,12 +66,12 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez }: { s: StanGry
         if (!m.has(klucz(d))) dodaj(d, { ikona: "⚽", tekst: `${kol + 1}. kolejka sezonu ${s.sezon + dz}/${String((s.sezon + dz + 1) % 100).padStart(2, "0")} (planowo; rywal po losowaniu terminarza)`, kolor: K.szary });
       }
     }
-    // przerwy na kadrę (FIFA): wrzesień, październik, listopad, marzec — orientacyjnie
-    for (let r = s.sezon; r <= s.sezon + 4; r++) for (const mm of [8, 9, 10, 14]) {
-      const rok = mm > 11 ? r + 1 : r, mies = mm % 12; const d = new Date(rok, mies, 1);
-      while (d.getDay() !== 4) d.setDate(d.getDate() + 1); d.setDate(d.getDate() + 7 * (mies === 2 ? 3 : 1));
-      dodaj(d, { ikona: "🇵🇱", tekst: "Przerwa na kadrę (FIFA) — powołania reprezentantów (orientacyjnie)" });
-    }
+    // reprezentacje (engine/reprezentacjeKlubu): okna FIFA wg kalendarza FIFA 2026–2030, powołania i powroty zawodników klubu
+    // (wszystkie federacje), mecze Polski, turnieje finałowe kadr A
+    try {
+      const dI = `${dzis.getFullYear()}-${String(dzis.getMonth() + 1).padStart(2, "0")}-${String(dzis.getDate()).padStart(2, "0")}`;
+      for (const w of wpisyKadrKalendarza(s, dI)) { const [r, mm, dd] = w.data.split("-").map(Number); dodaj(new Date(r, mm - 1, dd), { ikona: w.ikona, tekst: w.tekst, kolor: w.waga >= 3 ? K.akcent : w.waga === 1 ? K.szary : undefined }); }
+    } catch { /* brak danych reprezentacji — kalendarz bez wpisów kadr */ }
     if (s.okres) {
       const o = s.okres;
       for (let d = 0; d < o.dniUrlopu + o.dniPrzygotowan; d++) {

@@ -7,6 +7,7 @@ import { dniRazem } from "../engine/okres";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
+import { PrzyciskZamknij } from "./ds/zamknij";
 import { odm } from "../engine/losuj";
 
 const SKOKI: [number, string][] = [[1, "1 dzień"], [2, "2 dni"], [3, "3 dni"], [5, "5 dni"], [7, "Tydzień"], [14, "2 tygodnie"], [30, "Miesiąc"]];
@@ -57,7 +58,7 @@ function Przewijanie({ s, onClose, odswiez, onMecz }: { s: StanGry; onClose: () 
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }}>
             <View style={[st.wiersz, { justifyContent: "space-between" }]}>
               <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 18, fontFamily: CZCIONKA }}>⏩ Przewiń kalendarz</Text>
-              <Pressable onPress={onClose} hitSlop={6} accessibilityLabel="Zamknij" style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>✕</Text></Pressable>
+              <PrzyciskZamknij onPress={onClose} />
             </View>
             <Text style={[st.maly, { marginTop: 2 }]}>Dziś: {NAZWY_DNI[dzis.getDay()]} {fmtData(dzis)}. Każdy dzień wykonuje się normalnie (treningi z planu, regeneracja, negocjacje, budowy) — tylko szybciej.</Text>
 

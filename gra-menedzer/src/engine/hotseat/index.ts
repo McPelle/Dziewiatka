@@ -12,6 +12,8 @@ import { otworzKarieraTrenera, przygotujKolejke, wartoscKontraktuTrenera } from 
 import { przypiszTrenera, uwolnijTrenera } from "../../data/trenerzy";
 import { haszDna, zajeteDna } from "../dna";
 import { MAKS_MENEDZEROW, PROFIL_KLUCZE, domyslneProfilu, gospodarzKalendarza, hotseatWlaczony, type MenedzerHS, type StanHotseat, type ZnacznikHS } from "./stan";
+import { normalizujPoziom } from "../trudnosc/poziomy";
+import { ustawPoziomStart } from "../trudnosc/stan";
 
 export * from "./stan";
 
@@ -138,7 +140,7 @@ function dnaGoscia(s: StanGry, imie: string, klubId: string): number {
  * trenerów), menedżer dostaje kontrakt, licencję wymaganą na szczeblu, cel zarządu i agenta — jak przy przejęciu klubu.
  * Zwraca komunikat błędu albo null.
  */
-export function dodajMenedzera(s: StanGry, imieSurowe: string, klubId: string): string | null {
+export function dodajMenedzera(s: StanGry, imieSurowe: string, klubId: string, poziom?: string): string | null {
   const imie = imieSurowe.replace(/\s+/g, " ").trim().slice(0, 40);
   if (imie.length < 3) return "Podaj imię i nazwisko menedżera.";
   if (s.zwolniony || !s.kluby[s.mojKlub]) return "Gospodarz kariery musi prowadzić klub, żeby zaprosić innych.";
@@ -168,6 +170,7 @@ export function dodajMenedzera(s: StanGry, imieSurowe: string, klubId: string): 
   s.trenerKontraktDo = s.sezon + (k.poziom <= 3 ? 2 : 1); s.trenerPensja = wartoscKontraktuTrenera(k.poziom, k.renoma);
   s.zaufanieKibicow = 60;
   otworzKarieraTrenera(s, k.nazwa);
+  ustawPoziomStart(s, normalizujPoziom(poziom)); // engine/trudnosc (#1159): każdy menedżer ma własny poziom (w profilu)
   try { s.cel = celSezonuZgodny(s, celSezonu(s, klubId)); } catch { s.cel = ""; }
   try { if (!s.okres) przygotujKolejke(s); } catch (e) { console.warn("hotseat — przygotowanie kolejki gościa", e); }
   dodajWiadomosc(s, `👥 ${imie} obejmuje ${k.nazwa}. Witaj w karierze wieloosobowej: grasz na zmianę z innymi menedżerami na tym urządzeniu. Gdy skończysz swoją turę, naciśnij „Zakończ turę" i przekaż urządzenie. Gdy czekasz, Twój asystent gra Twoją taktyką i Twoją jedenastką (jeśli wszyscy są zdrowi).`, true);

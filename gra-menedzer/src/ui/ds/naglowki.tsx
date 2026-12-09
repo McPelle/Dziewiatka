@@ -11,6 +11,7 @@ import { M } from "../motyw";
 import { LOGO_TARCZA } from "../zasoby/logo";
 import { DOTYK, KOL, ODST, PROM, TYP, WEB } from "./tokeny";
 import { useWstecz } from "./wstecz";
+import { PrzyciskZamknij } from "./zamknij";
 
 const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 
@@ -81,10 +82,7 @@ export const NaglowekArkusza = memo(function NaglowekArkusza({ tytul, nadtytul, 
         </View>
         {prawy}
         {onZamknij ? (
-          <Pressable onPress={onZamknij} accessibilityRole="button" accessibilityLabel={`Zamknij: ${tytul}`} hitSlop={4}
-            style={({ pressed }) => ({ width: DOTYK, height: DOTYK, borderRadius: DOTYK / 2, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? KOL.pow3 : KOL.pow2, borderWidth: 1, borderColor: KOL.liniaMocna })}>
-            <Text style={{ color: KOL.tekst, fontSize: 17, fontWeight: "900" }}>✕</Text>
-          </Pressable>
+          <PrzyciskZamknij onPress={onZamknij} etykieta={`Zamknij: ${tytul}`} />
         ) : null}
       </View>
       {podtytul ? <Text style={[TYP.maly, { color: KOL.tekst2, marginTop: ODST.s }]}>{podtytul}</Text> : null}

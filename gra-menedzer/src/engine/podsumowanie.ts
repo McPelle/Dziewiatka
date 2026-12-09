@@ -2,6 +2,7 @@
 // puchar, zawodnik sezonu, młodzież, trybuny) z narracją prowadzącego. Liczone z archiwum meczów i statystyk kadry.
 import { jestDerby } from "./derby";
 import { tabelaLigi } from "./swiat";
+import { nazwaLigiTekst } from "./nazwaLigiTekst";
 import type { StanGry } from "./types";
 import { imieINazwisko, zKlubem } from "./odmiana";
 
@@ -13,8 +14,8 @@ export function podsumowanieSezonu(s: StanGry): Plansza[] {
   const k = s.kluby[s.mojKlub]; const liga = s.ligi[k.poziom - 1];
   const out: Plansza[] = [];
   const sezon = `${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`;
-  out.push({ ikona: "📺", tytul: `Magazyn sezonu ${sezon}`, linie: [k.nazwa, liga?.nazwa ?? "", `Trener: ${s.trener || "—"}`],
-    mowa: `Dobry wieczór Państwu. Zapraszamy na magazyn podsumowujący sezon ${s.sezon} na ${s.sezon + 1}. Dziś bierzemy pod lupę ${k.nazwa} i ${liga?.nazwa ?? "ich ligę"}.` });
+  out.push({ ikona: "📺", tytul: `Magazyn sezonu ${sezon}`, linie: [k.nazwa, nazwaLigiTekst(liga?.nazwa, "raport"), `Trener: ${s.trener || "—"}`],
+    mowa: `Dobry wieczór Państwu. Zapraszamy na magazyn podsumowujący sezon ${s.sezon} na ${s.sezon + 1}. Dziś bierzemy pod lupę ${k.nazwa} i ${liga ? `rozgrywki ${nazwaLigiTekst(liga.nazwa, "rozmowa", "D", k.poziom)}` : "ich ligę"}.` });
 
   // tabela
   if (liga) {

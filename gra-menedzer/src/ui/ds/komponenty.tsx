@@ -11,6 +11,7 @@ import { CIEN, DOTYK, GRAD, KOL, ODST, PROM, RUCH, TYP, WEB, akcentA } from "./t
 import { anim, ozdobnyRuch } from "./ruch";
 import { useWstecz } from "./wstecz";
 import { useUklad } from "./responsywnosc";
+import { PrzyciskZamknij } from "./zamknij";
 
 export { Sekcja, SiatkaKafli, PustyStan, WierszKarta, Zakladki, WierszDanych, KropkiFormy, OcenaOVR, PlakietkaPoz, PasekAtrybutu, LiczbaOceny, kolorOceny, type Kafel } from "../komponenty";
 
@@ -224,9 +225,7 @@ export function Okno({ widoczny, onZamknij, tytul, nadtytul, children, stopka }:
               {nadtytul ? <Text style={[TYP.etykieta, { color: KOL.akcent }]}>{nadtytul}</Text> : null}
               <Text style={[TYP.h2, { color: KOL.tekst }]} numberOfLines={2}>{tytul}</Text>
             </View>
-            <Pressable onPress={onZamknij} accessibilityRole="button" accessibilityLabel="Zamknij" style={({ pressed }) => ({ width: DOTYK, height: DOTYK, borderRadius: DOTYK / 2, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? KOL.pow3 : KOL.pow2 })}>
-              <Text style={{ color: KOL.tekst, fontSize: 18, fontWeight: "900" }}>✕</Text>
-            </Pressable>
+            <PrzyciskZamknij onPress={onZamknij} />
           </View>
           <ScrollView contentContainerStyle={{ paddingHorizontal: ODST.l, paddingBottom: ODST.xl }}>{children}</ScrollView>
           {stopka ? <View style={{ padding: ODST.l, borderTopWidth: 1, borderTopColor: KOL.linia }}>{stopka}</View> : null}

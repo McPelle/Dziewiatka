@@ -536,7 +536,8 @@ export interface StanGry {
   prognoza?: import("./pogoda").Prognoza; // prognoza pogody na mecz tej kolejki
   ziarnoPogody?: string; // ziarno generatora pogody (engine/generatorPogody) — stała historia pogody kariery
   wedrujacaOprawa?: import("./oprawy").WedrujacaOprawa; // biało-czerwona oprawa z orłami krążąca po klubach
-  trudnosc?: string; // poziom trudności: latwy | normalny | trudny | legendarny
+  trudnosc?: string; // poziom trudności (engine/trudnosc): latwy | sredni | trudny | bardzoTrudny | legendarny (dawny „normalny” = sredni)
+  trudnoscKariery?: import("./trudnosc/stan").StanTrudnosci; // historia poziomu: start, obniżenia, jeden zapis, pamięć kibiców
   osiagniecia?: Record<string, number>; // id osiągnięcia → sezon odblokowania
   osiagnieciaFlagi?: { trening?: boolean; mowa?: boolean; [k: string]: boolean | undefined };
   barazeGracza?: { sezon: number; kontekst: "awans" | "utrzymanie"; nazwa: string; dogrywka?: boolean; wolnyLos?: string; mecze: { runda: string; dom: string; gosc: string; wynik?: string; zwyc?: string; noga?: 1 | 2; gd?: number; gg?: number; rozegrany?: boolean }[];
@@ -741,7 +742,9 @@ export interface FiltrSkauta {
   kontrakt: "dowolny" | "wygasajacy"; // wygasający = do końca sezonu (wolny transfer / umowa wstępna)
   noga: "dowolna" | "lewa" | "prawa";
   maxCena: number; // 0 = bez limitu (szacowana wartość)
+  status?: import("./skautingZlecenia/typy").StatusWyszukiwania; // zlecenia wyszukiwania (#1157 B): wolny / do wypożyczenia / do kwoty / z klauzulą
   minDopasowanie?: number; // minimalne dopasowanie do naszej taktyki 0–100 (generatorTaktyki), 0/brak = bez progu
+  kraj?: string; // konkretny kraj (zasięg „wybrany kraj”)
 }
 export interface MisjaSkauta { id: string; region: string; kolejkiDo: number; dzienDo?: number; mecze?: number; filtr: FiltrSkauta; skautId?: string; koszt: number } // dzienDo: dzień powrotu (nrDnia), mecze: ile meczów obejrzy
 export interface RaportSkauta {
@@ -750,6 +753,7 @@ export interface RaportSkauta {
   ocena: "A" | "B" | "C" | "D"; // rekomendacja względem Twojej kadry
   mocne: string[]; slabe: string[]; uwagi: string[]; // w tym status prawny PZPN/FIFA
   cena: number; pensja: number; // szacunki
+  zl?: import("./skautingZlecenia/typy").DodatekRaportu; // zlecenia skautingowe (#1158): dopasowanie, koszty, ryzyka, charakter, smaczki
 }
 export type RolaSztabu = "asystent" | "bramkarzy" | "fizjo" | "kondycja" | "skaut" | "analityk";
 /** Jeden członek sztabu — działa jak piłkarz: kontrakt (typ + do kiedy), wiek, może być bez klubu (wolny). */

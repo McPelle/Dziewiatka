@@ -6,14 +6,20 @@ import type { RolaSztabu } from "../types";
 export type RolaPersonelu =
   // trenerzy
   | "asystent" | "asystent2" | "bramkarzy" | "kondycja" | "analityk" | "psycholog"
+  // trenerzy — rozbudowa #1153 (hierarchia i specjaliści)
+  | "asystentBramkarzy" | "kondycja2" | "analitykDanych" | "trenerIndywidualny" | "trenerSfg" | "trenerRozwoju"
   // medyczni i odnowa
   | "lekarz" | "fizjo" | "fizjo2" | "masazysta" | "dietetyk"
+  | "ortopeda" | "kucharz"
   // organizacja drużyny
   | "kierownik" | "kitman"
+  | "teamManager" | "kierowca"
   // skauting
   | "szefSkautingu" | "skaut"
+  | "analitykRynku"
   // klub i obiekt
-  | "dyrektorSportowy" | "koordynatorAkademii" | "greenkeeper" | "slo" | "bezpieczenstwo" | "rzecznik" | "dao";
+  | "dyrektorSportowy" | "koordynatorAkademii" | "greenkeeper" | "slo" | "bezpieczenstwo" | "rzecznik" | "dao"
+  | "bramkarzyAkademii" | "spiker" | "organizatorMeczu" | "ochronaDzieci";
 
 export type GrupaPersonelu = "trenerzy" | "medyczni" | "organizacja" | "skauting" | "klub";
 
@@ -74,6 +80,12 @@ export interface CzlonekSztabu {
   zrodlo: "sztab" | "zycie" | "rozmowy" | "rynek" | "trener" | "akademia" | "murawa";
   /** w niższych ligach: dostępny tylko na mecze / dyżur */
   tylkoMecze?: boolean;
+  /** staż / wyjazd szkoleniowy w toku (rozbudowa #1153) */
+  staz?: StazPersonelu;
+  /** liczba odbytych staży (karta osoby) */
+  staze?: number;
+  /** wolontariusz (klasy A–C: pomaga za darmo, bywa nieobecny) */
+  wolontariusz?: boolean;
 }
 
 /** Kandydat z rynku (wolny). Oczekiwania płacowe i minimalna długość umowy z osobowości. */
@@ -83,9 +95,27 @@ export interface KandydatSztabu extends CzlonekSztabu {
   skad: string;              // „ostatnio: asystent w …”, „bez pracy od …”
 }
 
+/** Staż w klubie zagranicznym / w Szkole Trenerów (rozbudowa #1153): nieobecność, potem premia do atrybutów. */
+export interface StazPersonelu { gdzie: string; dniZostalo: number; atr: string; koszt: number }
+
+/** Mierzalny wpływ całego personelu (rozbudowa #1153, wplyw.ts) — cache dla UI i innych modułów (czytane bez importu). */
+export interface EfektyPersonelu {
+  /** rozwój zawodników z treningu (+ ułamek, np. 0,08 = +8%) */ trening: number;
+  /** ryzyko urazów (− ułamek) */ urazy: number;
+  /** dodatkowa regeneracja kondycji (pkt / tydzień) */ regeneracja: number;
+  /** przygotowanie pod rywala (+ ułamek skuteczności) */ analiza: number;
+  /** stałe fragmenty gry (+ ułamek, mnożnik przygotowania SFG) */ sfg: number;
+  /** raporty skautów na tydzień i liczba regionów w zasięgu */ raporty: number; regiony: number;
+  /** rozwój juniorów akademii (+ ułamek) */ mlodziez: number;
+  /** tygodniowa zmiana morale szatni (pkt) */ morale: number;
+  /** chemia sztab–trener 0–100 */ chemia: number;
+  /** płace personelu (zł/tydz.) i pułap zarządu */ place: number; pulap: number;
+  /** osoby w sztabie sportowym (bez klubu i obiektu) i widełki szczebla */ sportowy: number; widelki: [number, number];
+}
+
 export interface DecyzjaSztabu {
   id: string;
-  kod: "sporPowrot" | "kuszenie" | "konflikt" | "zTrenerem" | "figurant" | "podwyzka";
+  kod: "sporPowrot" | "kuszenie" | "konflikt" | "zTrenerem" | "figurant" | "podwyzka" | "staz" | "wnuk";
   tytul: string;
   tekst: string;
   opcje: { kod: string; tekst: string; skutek: string }[];
@@ -116,4 +146,20 @@ export interface StanPersonelu {
   figurant?: string;
   kontrolaSezon?: number;
   odprawaOstatnia?: { sezon: number; kolejka: number; tekst: string[] };
+  /** wersja obsady (2 = rozbudowa #1153: hierarchia, specjaliści, limity etatów) — migracja starych zapisów */
+  wersja?: number;
+  /** wakaty funkcji wymaganych licencją: rola → licznik dnia powstania (obowiązek zastępstwa) */
+  wakaty?: Record<string, number>;
+  /** nadzór licencyjny Komisji (środek kontroli po nieuzupełnionym wakacie kat. A) */
+  nadzor?: { od: number; powod: string };
+  /** dzień wpisania „trenera w protokole” (na szczeblu centralnym najwyżej 30 dni) */
+  figurantOd?: number;
+  /** mierzalny wpływ personelu (wplyw.ts) */
+  efekty?: EfektyPersonelu;
+  /** ostatnia ankieta szatni o sztabie: sezon, tydzień, oceny osób (id → 1–10) */
+  ankieta?: { sezon: number; tydzien: number; oceny: Record<string, number>; komentarz: string };
+  /** trenerzy grup młodzieżowych (akademiaKadra.ts, #1157) */
+  kadraAkademii?: import("./akademiaKadra").TrenerGrupy[];
+  /** zlecenia obserwacji konkretnych zawodników (skautingZlecenia/obserwacja.ts, #1158) */
+  obserwacje?: import("../skautingZlecenia/typy").ZlecenieObserwacji[];
 }

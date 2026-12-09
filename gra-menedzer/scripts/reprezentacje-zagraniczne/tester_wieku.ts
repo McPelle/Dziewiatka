@@ -30,7 +30,7 @@ console.log("   kat   zawodników  za starych  bez daty  rocznik zgodny (data ni
 for (const k of MLODZ) { const t = tab[k] ?? { n: 0, zle: 0, bezDaty: 0, rocznik: 0 }; console.log(`   ${k.padEnd(5)} ${String(t.n).padStart(10)} ${String(t.zle).padStart(11)} ${String(t.bezDaty).padStart(9)} ${String(t.rocznik).padStart(8)}`); }
 
 // ——— 2. silnik: kadry w sezonach 2026/27, 2027/28, 2028/29 ———
-const DATY = ["2026-12-04", "2027-12-04", "2028-12-04"];
+const DATY = ["2026-12-04", "2027-12-04", "2028-12-04", "2029-12-04", "2030-09-25"]; // 5 sezonów: dwa cykle ME U-21 (2027, 2029, 2031), wrzesień = start nowego sezonu kadr
 for (const dzis of DATY) {
   const rJ = sezonZDaty(dzis);
   console.log(`\n2. Silnik (roczniki.ts) — sezon ${rJ}/${String(rJ + 1).slice(2)} (${dzis})`);

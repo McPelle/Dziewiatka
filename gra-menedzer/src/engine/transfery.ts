@@ -20,6 +20,7 @@ import { korektaOceny, nastawienieDoRozmow, poPrzedluzeniu, reakcjaNaPropozycje 
 import { czTer } from "./audyt2026/rodzaj";
 import { klauzulaKwota } from "./rynekTransferowy/wycena";
 import { przytnijSkrzynke } from "./skrzynka";
+import { cenaKlubuAI, progKontryAI, progZawodnika, rundyKlubuAI, rundyZawodnika, szansaKonkurencji, zadaniaZawodnika } from "./trudnosc/haki";
 
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
 export type Rola = "kluczowy" | "rotacja" | "rezerwowy" | "perspektywa";
@@ -96,6 +97,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   const ta = typAgenta(z.agent);
   if (!doKlubu) {
     n.zadania = zadaniaKontraktowe(s, z);
+    n.zadania.pensja = zadaniaZawodnika(s, n.zadania.pensja); // trudnosc: żądania płacowe wg poziomu
     if (ta === "twardy") n.zadania.pensja = Math.round(n.zadania.pensja * 1.08 / 10) * 10;
     if (ta === "przeciaga") n.odpowiedz += 2; else if (ta === "szybki") n.odpowiedz = Math.max(dzienGry(s) + 1, n.odpowiedz - 1);
     // Testowany / wyróżniony w sparingu: bez klubu, chce się zaczepić — skromniejsze żądania (chyba że ma agenta albo był świetny).
@@ -197,10 +199,10 @@ export function przetworzNegocjacje(s: StanGry) {
         else { n.etap = "zerwana"; n.dziennik.push(`❌ ${d.powod}.`); wiad(s, `❌ ${d.powod}.`); }
         continue;
       }
-      const ask = cenaWywolawcza(s, z.id) * (n.rundyKlub > 0 && szansa(0.15) ? 1.1 : 1);
+      const ask = cenaKlubuAI(s, cenaWywolawcza(s, z.id)) * (n.rundyKlub > 0 && szansa(0.15) ? 1.1 : 1); // trudnosc: żądania klubów AI wg poziomu
       const eff = n.oferta.kwota * (1 + (n.oferta.odsprzedazProc ?? 0) / 200) * (1 - Math.max(0, (n.oferta.ratySezony ?? 1) - 1) * 0.04);
       n.rundyKlub++;
-      if (szansa(0.12) && n.rundyKlub === 1) {
+      if (szansa(szansaKonkurencji(s)) && n.rundyKlub === 1) { // trudnosc: konkurencja / podkupowanie (Średni 12%)
         const konk = wybierz(Object.values(s.kluby).filter((k) => k.poziom <= s.kluby[s.mojKlub].poziom + 1 && k.id !== s.mojKlub && k.id !== stary.id && !k.pozaLiga && !k.pozaPiramida));
         n.dziennik.push(`⚔️ ${konk?.nazwa ?? "Inny klub"} też złożył ofertę — ${stary.nazwa} czeka na lepszą propozycję.`);
         wiad(s, `⚔️ Konkurencja o ${bierOsoby(z)}: ${konk?.nazwa ?? "inny klub"} też jest zainteresowany. Rozważ podbicie oferty.`);
@@ -210,7 +212,7 @@ export function przetworzNegocjacje(s: StanGry) {
         n.etap = "zawodnik"; n.zadania = zadaniaKontraktowe(s, z); n.odpowiedz = dzis + 1;
         n.dziennik.push(`✅ ${stary.nazwa} ${czTer(stary.nazwa, "przyjmuje", "przyjmują")} ofertę ${zl(n.oferta.kwota)}. Teraz rozmowy z zawodnikiem${z.agent ? ` i agentem (${z.agent})` : ""}.`);
         wiad(s, `✅ ${stary.nazwa} zgadza się sprzedać ${bierOsoby(z)} za ${zl(n.oferta.kwota)} — przejdź do negocjacji kontraktu (Transfery → Negocjacje).`);
-      } else if (eff >= ask * 0.8 && n.rundyKlub < 4) {
+      } else if (eff >= ask * progKontryAI(s) && n.rundyKlub < rundyKlubuAI(s)) { // trudnosc (Średni: 80%, 4 rundy)
         const kontra = Math.round((ask + eff) / 2 / 100) * 100;
         n.dziennik.push(`↩ ${stary.nazwa}: kontroferta ${zl(kontra)}.`); n.odpowiedz = dzis + 1e9;
         wiad(s, `↩ ${stary.nazwa} ${czTer(stary.nazwa, "odpowiada", "odpowiadają")} na ofertę za ${bierOsoby(z)}: chce ${zl(kontra)}.`);
@@ -246,7 +248,7 @@ export function przetworzNegocjacje(s: StanGry) {
         n.etap = n.wstepna ? "zakonczona" : "medyczne"; n.odpowiedz = dzis + 1;
         n.dziennik.push(`🤝 ${z.agent ? `${z.agent}: „Mamy porozumienie”` : `${z.imie}: „Zgoda!”`} — ${n.wstepna ? "umowa wstępna podpisana" : "jutro badania medyczne"}.`);
         if (n.wstepna) { z.przyszlyKlub = { klubId: s.mojKlub, warunki: p }; wiad(s, `✍️ Umowa wstępna: ${nazwa(s, z)} przejdzie do Was latem za darmo (koniec jego kontraktu).`); }
-      } else if (ocena >= 0.85 && n.rundyZaw < 3) {
+      } else if (ocena >= progZawodnika(s) && n.rundyZaw < rundyZawodnika(s)) { // trudnosc: cierpliwość zawodnika/agenta (Średni: 0,85, 3 rundy)
         w.pensja = Math.round(((w.pensja + p.pensja) / 2) / 10) * 10; n.odpowiedz = dzis + 1e9;
         n.dziennik.push(`↩ ${z.agent ?? z.imie}: „Za mało.” Nowe oczekiwania: ${zl(w.pensja)}/kol. (runda ${n.rundyZaw}/3).`);
         wiad(s, `↩ ${z.agent ? `Agent ${dopOsoby(z)}` : nazwa(s, z)} odrzuca propozycję — oczekuje ${zl(w.pensja)}/kol. (do końca rozmów: ${odm(3 - n.rundyZaw, "runda", "rundy", "rund")}).`);

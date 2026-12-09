@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { TekstZIkona } from "./Ikona";
 import { Pressable, Text, View } from "react-native";
-import { OSIAGNIECIA, TRUDNOSCI, trudnosc, type Trudnosc } from "../engine/osiagniecia";
+import { OSIAGNIECIA, TRUDNOSCI, trudnosc } from "../engine/osiagniecia";
 import type { StanGry } from "../engine/types";
 import { NAZWA_TRYBU_TLA, trybTla, ustawTrybTla, type TrybTla } from "../engine/silnikSymulacja/hakTla";
 import { K, st } from "./styl";
@@ -18,11 +18,7 @@ export function Osiagniecia({ s, odswiez }: { s: StanGry; odswiez: () => void })
         <TekstZIkona tekst={`🏅 Osiągnięcia — ${ile}/${OSIAGNIECIA.length} ${otw ? "▲" : "▼"}`} styl={[st.naglowek, { marginBottom: 0 }]} kolorIkony={M.akcent} />
         <View style={{ height: 5, backgroundColor: K.karta2, borderRadius: 3, marginTop: 4 }}><View style={{ width: `${(ile / OSIAGNIECIA.length) * 100}%`, height: 5, backgroundColor: M.akcent, borderRadius: 3 }} /></View>
       </Pressable>
-      <Text style={[st.naglowek, { marginTop: 10 }]}>🎚 Poziom trudności</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-        {(Object.keys(TRUDNOSCI) as Trudnosc[]).map((t) => <Pressable key={t} onPress={() => { s.trudnosc = t; odswiez(); }} style={[st.chip, { marginBottom: 0 }, trudnosc(s) === t && st.chipAktywny]}><Text style={{ color: trudnosc(s) === t ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{TRUDNOSCI[t].nazwa}</Text></Pressable>)}
-      </View>
-      <Text style={[st.maly, { marginTop: 4 }]}>{TRUDNOSCI[trudnosc(s)].opis}</Text>
+      <Text style={[st.maly, { marginTop: 10 }]}>Poziom trudności: {TRUDNOSCI[trudnosc(s)].nazwa} — {TRUDNOSCI[trudnosc(s)].opis} Zmiana (tylko w dół): panel „Poziom trudności” wyżej.</Text>
       <Text style={[st.naglowek, { marginTop: 10 }]}>⚙️ Symulacja meczów innych drużyn</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {(Object.keys(NAZWA_TRYBU_TLA) as TrybTla[]).map((t) => <Pressable key={t} onPress={() => { ustawTrybTla(s, t); odswiez(); }} style={[st.chip, { marginBottom: 0 }, trybTla(s) === t && st.chipAktywny]}><Text style={{ color: trybTla(s) === t ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{NAZWA_TRYBU_TLA[t].nazwa}</Text></Pressable>)}

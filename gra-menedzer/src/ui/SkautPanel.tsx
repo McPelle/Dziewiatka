@@ -16,6 +16,8 @@ import { przelaczObserwowanego, zlozOferte } from "../engine/transfery";
 import { mozeTesty, wezNaTesty } from "../engine/testy";
 import { ETYKIETA_POZ, KAT_POZ, SKROT_POZ } from "../data/pozycje";
 import { SiecSkautow } from "./SiecSkautow";
+import { OcenaRaportu } from "./Gwiazdki";
+import { ocenaGwiazdek, planObserwacji, zlecObserwacje } from "../engine/skautingZlecenia";
 import { statusPrawny, zaprosNaTestyZKlubu } from "../engine/poprawkiGracza/testy";
 import { siecSkautow, wolniSkauciSieci, poziomSkautaSieci } from "../engine/poprawkiGracza/siecSkautow";
 import { narodowoscKraju } from "../data/narodowosci";
@@ -51,7 +53,8 @@ function Rzad({ tytul, children }: { tytul: string; children: React.ReactNode })
 export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => void; profil: (id: string) => void }) {
   const [f, setF] = useState<FiltrSkauta>({ ...FILTR_DOMYSLNY });
   const [region, setRegion] = useState<RegionSkaut>("Moje województwo");
-  const [sort, setSort] = useState<"ocena" | "pot" | "ovr" | "wiek">("ocena");
+  const [sort, setSort] = useState<"gw" | "ocena" | "pot" | "ovr" | "wiek">("gw");
+  const [rozwin, setRozwin] = useState<string | null>(null);
   const [filtrPoz, setFiltrPoz] = useState<string>("wszystkie");
   const [ktoJedzie, setKtoJedzie] = useState<string | undefined>(undefined);
   const siec = siecSkautow(s);
@@ -70,6 +73,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
   const reg = regiony.includes(region) ? region : regiony[0];
   const raporty = Object.values(s.raportySkauta ?? {}).filter((r) => s.zawodnicy[r.zId]);
   const posort = raporty.filter((r) => filtrPoz === "wszystkie" || s.zawodnicy[r.zId].pozS === filtrPoz || (s.zawodnicy[r.zId].pozycjeDodatkowe ?? []).includes(filtrPoz as (typeof POZYCJE_SKAUT)[number])).sort((a, b) => {
+    if (sort === "gw") { const ga = ocenaGwiazdek(s, a), gb = ocenaGwiazdek(s, b); return gb.teraz + gb.potencjal * 0.6 - (ga.teraz + ga.potencjal * 0.6); }
     if (sort === "ocena") return a.ocena.localeCompare(b.ocena) || b.potMax - a.potMax;
     if (sort === "pot") return b.potMax + b.potMin - a.potMax - a.potMin;
     if (sort === "ovr") return b.ovrMax + b.ovrMin - a.ovrMax - a.ovrMin;
@@ -134,8 +138,14 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
               <Rzad tytul="Maks. wartość">
                 {CENA.map((c) => <Chip key={c} on={f.maxCena === c} t={c ? `≤ ${zl(c)}` : "bez limitu"} onPress={() => ust({ maxCena: c })} />)}
               </Rzad>
+              <Rzad tytul="Status zawodnika">
+                {([["dowolny", "Dowolny"], ["wypozyczenie", "Do wypożyczenia"], ["doKwoty", "Do kupienia (w limicie wartości)"], ["klauzula", "Z klauzulą odstępnego"]] as const).map(([k, tt]) => <Chip key={k} on={(f.status ?? "dowolny") === k} t={tt} onPress={() => ust({ status: k })} />)}
+              </Rzad>
             </>
           )}
+          <Rzad tytul="Dopasowanie do naszej taktyki (formacja i role)">
+            {[0, 60, 75, 90].map((d) => <Chip key={d} on={(f.minDopasowanie ?? 0) === d} t={d ? `≥ ${d}%` : "bez progu"} onPress={() => ust({ minDopasowanie: d || undefined })} />)}
+          </Rzad>
           <Rzad tytul="Lepsza noga">
             {(["dowolna", "lewa", "prawa"] as const).map((n) => <Chip key={n} on={f.noga === n} t={n} onPress={() => ust({ noga: n })} />)}
           </Rzad>
@@ -178,12 +188,28 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           : <Text style={st.maly}>Skaut/analityk obejrzy rywala przed meczem: siła, groźni zawodnicy, absencje, forma + bonus taktyczny.</Text>}
       </View>
 
+      {/* Krótka lista i zlecone obserwacje (#1158): gwiazdki z ostatniego raportu, termin raportu */}
+      {((s.obserwowani ?? []).length > 0 || (s.personel?.obserwacje ?? []).length > 0) && (
+        <View style={[st.karta, { marginTop: 10 }]}>
+          <TekstZIkona tekst={`⭐ Krótka lista (${(s.obserwowani ?? []).filter((id) => s.zawodnicy[id]).length})`} styl={[st.tekst, { fontWeight: "800" }]} />
+          {(s.personel?.obserwacje ?? []).map((o) => { const z = s.zawodnicy[o.zId]; return z ? <Text key={o.id} style={[st.maly, { marginTop: 3 }]}>Obserwacja: {z.imie} {z.nazwisko} — {o.skaut}, raport za {odm(Math.max(0, o.dzienDo - (s.licznikDni ?? 0)), "dzień", "dni", "dni")}{o.priorytet === "pilny" ? " (pilnie)" : ""}</Text> : null; })}
+          {(s.obserwowani ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && z.klubId !== s.mojKlub).slice(0, 25).map((z) => {
+            const r = s.raportySkauta?.[z.id];
+            return (
+              <Pressable key={z.id} onPress={() => profil(z.id)} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
+                <Text style={[st.tekst, { fontSize: 13 }]} numberOfLines={1}>{z.imie} {z.nazwisko} <Text style={st.maly}>· {z.wiek} l. · {z.pozS ? SKROT_POZ[z.pozS] : z.poz} · {z.klubId ? s.kluby[z.klubId]?.nazwa : "bez klubu"}</Text></Text>
+                {r ? <OcenaRaportu o={ocenaGwiazdek(s, r, z)} kompakt /> : <Text style={st.maly}>Brak raportu — zleć obserwację.</Text>}
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
       {/* Raporty */}
       {raporty.length > 0 && (
         <View style={[st.karta, { marginBottom: 8 }]}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>🗂 Raporty skautów ({raporty.length})</Text>
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 4 }]}>
-            {([["ocena", "Rekomendacja"], ["pot", "Potencjał"], ["ovr", "OVR"], ["wiek", "Wiek"]] as const).map(([k, t]) => <Chip key={k} on={sort === k} t={t} onPress={() => setSort(k)} kolor={M.akcent} />)}
+            {([["gw", "Gwiazdki"], ["ocena", "Rekomendacja"], ["pot", "Potencjał"], ["ovr", "OVR"], ["wiek", "Wiek"]] as const).map(([k, t]) => <Chip key={k} on={sort === k} t={t} onPress={() => setSort(k)} kolor={M.akcent} />)}
           </View>
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
             {["wszystkie", ...POZYCJE_SKAUT].map((p) => <Chip key={p} on={filtrPoz === p} t={p === "wszystkie" ? p : SKROT_POZ[p as (typeof POZYCJE_SKAUT)[number]]} onPress={() => setFiltrPoz(p)} />)}
@@ -204,6 +230,9 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                     <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{narodowoscKraju(z.kraj)?.flaga ?? "🇵🇱"} {z.imie} {z.nazwisko} {obserw ? "⭐" : ""}</Text>
                     <Text style={st.maly}>{z.wiek} l. · {z.pozS ? SKROT_POZ[z.pozS] : z.poz}{z.pozycjeDodatkowe?.length ? ` (${z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")})` : ""} · {klub ? klub.nazwa : z.klubId === s.mojKlub ? "Twój klub" : "bez klubu"} · noga {z.noga ?? "?"}</Text>
                     <Text style={st.maly}>OVR <Text style={{ color: K.tekst }}>{r.ovrMin === r.ovrMax ? r.ovrMin : `${r.ovrMin}–${r.ovrMax}`}</Text> · pot. <Text style={{ color: M.akcent }}>{r.potMin}–{r.potMax}</Text> · obserwacje: {r.obs}{r.cena ? ` · wart. ~${zl(r.cena)}` : ""} · pensja ~{zl(r.pensja)}/kol.</Text>
+                    <OcenaRaportu o={ocenaGwiazdek(s, r, z)} />
+                    {r.zl?.zrodlo === "agent" && <Text style={[st.maly, { color: K.czerwony, fontSize: 10.5 }]}>Raport od agenta zawodnika — bez potwierdzenia naszego skauta</Text>}
+                    {r.zl?.dopasowanie && <Text style={st.maly}>Pasuje: {r.zl.dopasowanie.slot.toLowerCase()} · {r.zl.dopasowanie.rola} · {r.zl.dopasowanie.proc}%</Text>}
                     {r.mocne.length > 0 && <Text style={[st.maly, { color: K.zielony }]}>＋ {r.mocne.join(", ")}</Text>}
                     {r.slabe.length > 0 && <Text style={[st.maly, { color: K.czerwony }]}>－ {r.slabe.join(", ")}</Text>}
                     {r.uwagi.map((u, i) => <Text key={i} style={[st.maly, { fontSize: 10 }]}>⚖️ {u}</Text>)}
@@ -213,7 +242,18 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
                     return <Pressable onPress={() => profil(z.id)} accessibilityLabel="Profil umiejętności"><RadarUmiejetnosci maly rozmiar={66} osie={osie.map((o) => o.etykieta)} wartosci={wartosciRadaru(z, osie)} porownanie={sredniaRadaru(moi, osie)} klucz={`sk${z.id}`} /></Pressable>;
                   })() : null}
                 </View>
+                {rozwin === z.id && r.zl && (
+                  <View style={{ marginTop: 6, padding: 8, borderRadius: 8, backgroundColor: akcentA(0.06), gap: 3 }}>
+                    {r.zl.skaut && <Text style={st.maly}>Obserwował(a): {r.zl.skaut}{r.zl.mecze ? ` · ${odm(r.zl.mecze, "mecz", "mecze", "meczów")}` : ""}{r.zl.dni ? ` · ${odm(r.zl.dni, "dzień", "dni", "dni")}` : ""}</Text>}
+                    {r.zl.charakter.length > 0 && <Text style={st.maly}>Charakter: {r.zl.charakter.join("; ")}</Text>}
+                    <Text style={st.maly}>Koszty: {r.zl.koszty.kwota ? `kwota ~${zl(r.zl.koszty.kwota)}` : "bez kwoty odstępnego"}{r.zl.koszty.klauzula ? ` · klauzula ${zl(r.zl.koszty.klauzula)}` : ""}{r.zl.koszty.wypozyczenie ? ` · wypożyczenie ~${zl(r.zl.koszty.wypozyczenie)}` : ""} · pensja ~{zl(r.zl.koszty.pensja)}/kol.{r.zl.koszty.agent ? ` · prowizja agenta ~${zl(r.zl.koszty.agent)}` : ""}{r.zl.koszty.ekwiwalent ? ` · ekwiwalent za wyszkolenie ~${zl(r.zl.koszty.ekwiwalent)}` : ""}</Text>
+                    {r.zl.ryzyka.map((x, i) => <Text key={`r${i}`} style={[st.maly, { color: K.czerwony }]}>Ryzyko: {x}</Text>)}
+                    {r.zl.smaczki.map((x, i) => <Text key={`s${i}`} style={[st.maly, { fontStyle: "italic" }]}>{x}</Text>)}
+                  </View>
+                )}
                 <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 4 }]}>
+                  {r.zl && <Chip on={rozwin === z.id} t={rozwin === z.id ? "Zwiń raport" : "Pełny raport"} onPress={() => setRozwin(rozwin === z.id ? null : z.id)} kolor={M.akcent} />}
+                  {z.klubId !== s.mojKlub && <Chip on={!!(s.personel?.obserwacje ?? []).find((o) => o.zId === z.id)} t={(s.personel?.obserwacje ?? []).find((o) => o.zId === z.id) ? "Obserwacja w toku" : "Zleć obserwację"} onPress={() => { const p = planObserwacji(s, z.id); const b = zlecObserwacje(s, z.id); info(b ?? `Pojedzie: ${p?.skaut.nazwa}. Raport za ok. ${p?.dni} dni (${p?.mecze} ${p?.mecze === 1 ? "mecz" : "mecze"}), koszt ${zl(p?.koszt ?? 0)}.`); odswiez(); }} kolor={K.niebieski} />}
                   <Chip on={false} t="🔍 Obserwuj ponownie" onPress={() => { const b = obserwujPonownie(s, z.id); if (b) info(b); odswiez(); }} />
                   <Chip on={obserw} t={obserw ? "⭐ Na liście" : "☆ Na listę obserwowanych"} onPress={() => { przelaczObserwowanego(s, z.id); odswiez(); }} kolor={M.akcent} />
                   {talent && z.wiek >= minW && <Chip on={false} t="✍️ Ściągnij do akademii" onPress={() => { const b = sciagnijTalent(s, z.id); if (b) info(b); else usunRaport(s, z.id); odswiez(); }} kolor={K.zielony} />}

@@ -1,4 +1,5 @@
 import { glowneTrofeum, trofeaSezonuGracza } from "../engine/nagrody";
+import { ujednolicNazwyLig } from "../engine/nazwaLigiTekst"; // audyt 307: wewnętrzne nazwy lig w starszych wiadomościach → oficjalne
 import { IkonaLubEmoji, KafelIkony, TekstZIkona } from "./Ikona";
 import { ikonaTrofeum } from "./Trofea";
 import type { WpisTrofeum } from "../engine/types";
@@ -34,6 +35,7 @@ import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react
 import { sezonTxt, zl } from "./format";
 import { jestDerby, jestPrzyjazn } from "../engine/derby";
 import { bilansKolejki, ileKolejek, kosztObozu, latTrenera, mojaLiga, nowySezon, OBOZY, obozDostepny, premiaZaCel, przejmijKlub, przyjmijOferteTrenera, stylRywala, wolneKlubyDlaZwolnionego, wyslijNaOboz, zagrajKolejke } from "../engine/sezon";
+import { sezonCelu } from "../engine/celeZarzadu"; // termin celu „2027/28”
 import { tabelaLigi } from "../engine/swiat";
 import { pogodaDniaKlubu } from "../engine/pogoda/index";
 import { dataKolejki } from "../engine/kalendarz";
@@ -428,7 +430,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
 
       <View style={st.karta}>
         <Text style={st.naglowek}>Zarząd · cel: {s.cel}</Text>
-        {s.celDlugo && <Text style={[st.maly, { marginBottom: 4 }]}>🎯 Długofalowo: {s.celDlugo.opis} (do sezonu {s.celDlugo.doSezonu})</Text>}
+        {s.celDlugo && <Text style={[st.maly, { marginBottom: 4 }]}>🎯 Długofalowo: {s.celDlugo.opis} (do sezonu {sezonCelu(s.celDlugo.doSezonu)})</Text>}
         <View style={{ height: 10, backgroundColor: K.karta2, borderRadius: 5, overflow: "hidden", ...pasek3D }}>
           <View style={{ width: `${s.zarzad}%`, height: 10, backgroundColor: s.zarzad > 50 ? K.zielony : s.zarzad > 25 ? M.akcent : K.czerwony }} />
         </View>
@@ -486,12 +488,12 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
         {przypieteWiadomosci(s, wszystkieWiad ? 12 : 5).map((w, i) => (
           <View key={`p${i}`} style={[st.wiersz, { alignItems: "flex-start", gap: 8, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
             <Text style={{ color: M.akcent, fontSize: 9.5, fontWeight: "900", letterSpacing: 1.2, marginTop: 3 }}>WAŻNE</Text>
-            <Text style={[st.maly, { flex: 1, minWidth: 0, color: K.tekst, fontSize: 13, lineHeight: 18 }]}>{w.tekst.replace(/ {2,}/g, " ")}</Text>
+            <Text style={[st.maly, { flex: 1, minWidth: 0, color: K.tekst, fontSize: 13, lineHeight: 18 }]}>{ujednolicNazwyLig(w.tekst, s.ligi).replace(/ {2,}/g, " ")}</Text>
           </View>
         ))}
         {s.wiadomosci.slice(0, wszystkieWiad ? 12 : 5).map((w, i) => {
           const m = w.tekst.match(/^([^\w\sĄĆĘŁŃÓŚŹŻąćęłńóśźż„"'(«\-–—]{1,4})\s+/);
-          const ik = m ? m[1] : "📰"; const tekst = (m ? w.tekst.slice(m[0].length) : w.tekst).replace(/ {2,}/g, " ").replace(/ ([,.;:!?])(?=\s|$)/g, "$1"); // jednoimienni zawodnicy („ Adriano”) i puste wstawki nie zostawiają podwójnych spacji
+          const ik = m ? m[1] : "📰"; const tekst = ujednolicNazwyLig(m ? w.tekst.slice(m[0].length) : w.tekst, s.ligi).replace(/ {2,}/g, " ").replace(/ ([,.;:!?])(?=\s|$)/g, "$1"); // jednoimienni zawodnicy („ Adriano”) i puste wstawki nie zostawiają podwójnych spacji
           return (
             <View key={i} style={[st.wiersz, { alignItems: "flex-start", gap: 10, paddingVertical: 9, paddingHorizontal: i === 0 ? 8 : 0, marginHorizontal: i === 0 ? -8 : 0, borderRadius: i === 0 ? 10 : 0, borderTopWidth: i > 1 ? 1 : 0, borderTopColor: K.linia, backgroundColor: i === 0 ? akcentA(0.07) : "transparent" }, kaskada(i, 35)]}>
               <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: i === 0 ? akcentA(0.16) : "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: i === 0 ? akcentA(0.6) : K.linia }}>

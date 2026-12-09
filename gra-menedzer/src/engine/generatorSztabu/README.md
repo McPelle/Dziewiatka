@@ -94,3 +94,15 @@ Moduł nie importuje `sztab.ts`, `licencje.ts` ani `generatorZyciaKlubu` w czasi
 ## Tester
 
 Instrukcje uruchomienia są w `scripts/sztab/README.md`.
+
+## Rozbudowa #1153 (obsada v2)
+- 37 ról (15 nowych: asystent bramkarzy, II trener przygotowania, analityk danych, trener indywidualny, SFG, rozwoju,
+  ortopeda, kucharz, team manager, kierowca, analityk rynku, trener bramkarzy akademii, spiker, organizator meczu,
+  ochrona dzieci); hierarchia `PRZELOZONY`/`glebokosc`, tytuły „I/II asystent”, „skaut zagraniczny” (`tytulOsoby`).
+- `obsada.ts` — liczebność wg szczebla, wymogi z podręczników licencyjnych (Ekstraklasa 2026/27 P.04–P.25, I/II liga),
+  `zasadyZastepstwa` (10 dni na wakat, 60 dni choroby, 30 dni trenera tylko przez I asystenta; UEFA 60 dni).
+- `etaty.ts` — widełki sztabu sportowego (Ekstraklasa 25–40 … klasa B 0–3), limity etatów na rolę, pułap płac.
+- `wplyw.ts` — mierzalny wpływ z malejącymi zwrotami (`premieEtatow`, `efektyPersonelu`), chemia sztab–trener, hak akademii.
+- `zycieRozbudowa.ts` — staże, wakaty i kary Komisji Licencyjnej, „trener w protokole”, ankieta szatni, decyzje.
+- `smaczki.ts` — smaczki ról i biografii; `akademiaKadra.ts` — trenerzy grup młodzieżowych (#1157 A, etap 2 — patrz STAN).
+- Migracja: `stanPersonelu` → `rozbudujObsade` (wersja 1 → 2, zachowuje osoby). Tester: `scripts/sztab-rozbudowa/`.

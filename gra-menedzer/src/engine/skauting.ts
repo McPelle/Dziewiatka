@@ -2,8 +2,10 @@ import { LIMIT_JUNIOROW } from "./juniorzy";
 // Rozbudowany scouting talentów — serce pracy skauta. Wysyłanie w regiony świata,
 // odkrywanie ukrytych, młodych, bezklubowych talentów; ściąganie zgodne z przepisami FIFA/PZPN.
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
+import { mglaRaportu } from "./trudnosc/haki";
 import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
 import { wycenaTransferowa } from "./rynekTransferowy/wycena";
+import { dopiszDodatek, pasujeZlecenie } from "./skautingZlecenia/filtry";
 import { los, losInt, szansa, wybierz, odm } from "./losuj";
 import { generujKariere, KADRA, kontraktTyp, nowyZawodnik, pensjaDla, przejscieDoKlubu , nadajNumerNowemu } from "./swiat";
 import { rozwinAtrybuty } from "./atrybuty";
@@ -275,6 +277,7 @@ function pasuje(s: StanGry, z: Zawodnik, f: FiltrSkauta): boolean {
   if ((f.maxPot ?? 0) > 0 && z.potencjal > f.maxPot!) return false;
   if (f.maxCena > 0 && wycenaTransferowa(s, z) > f.maxCena * 1.1) return false;
   if (f.kontrakt === "wygasajacy" && z.klubId && (z.kontraktDo ?? 0) > s.sezon) return false;
+  if ((f.status && f.status !== "dowolny") || f.kraj || f.minDopasowanie) return pasujeZlecenie(s, z, f); // skautingZlecenia (#1157 B)
   return true;
 }
 
@@ -299,6 +302,7 @@ function generujPasujacego(s: StanGry, region: RegionSkaut, m: MisjaSkauta, lvl:
     if (!s.wolni.includes(z.id)) s.wolni.push(z.id);
   }
   z.pozS = pozS;
+  if (f.kraj && f.kraj !== "Polska" && z.kraj !== f.kraj) { const n = NARODOWOSCI.find((x) => x.kraj === f.kraj); if (n) { z.kraj = n.kraj; z.imie = wybierz(n.imiona); z.nazwisko = wybierz(n.nazwiska); } } // zlecenie: wybrany kraj
   if (f.noga !== "dowolna") z.noga = f.noga;
   // dostosuj do minimalnych progów (skaut szukał właśnie takich)
   // dostosuj do widełek filtra — zawodnik MUSI się w nich mieścić (skaut szukał właśnie takich)
@@ -315,7 +319,7 @@ function generujPasujacego(s: StanGry, region: RegionSkaut, m: MisjaSkauta, lvl:
 
 /** Raport skauta: przedział oceny (dokładność = poziom skauta + specjalizacja + obserwacje). */
 export function sporzadzRaport(s: StanGry, z: Zawodnik, lvl: number, bonus = 0, obs = 1): RaportSkauta {
-  const w = Math.max(0, Math.round(9 - lvl * 1.3 - bonus * 1.5 - (obs - 1) * 2));
+  const w = mglaRaportu(s, Math.max(0, Math.round(9 - lvl * 1.3 - bonus * 1.5 - (obs - 1) * 2))); // engine/trudnosc (#1159): mgła wiedzy skautów wg poziomu
   const wp = Math.max(1, Math.round(w * 1.4 + (z.wiek <= 17 ? 3 : z.wiek <= 20 ? 1 : 0)));
   const off = () => los(-w / 2, w / 2); // skaut może się mylić także co do środka przedziału
   const o = z.umiej + off(), p = z.potencjal + off();
@@ -419,7 +423,7 @@ function zakonczMisjeFiltr(s: StanGry): void {
       while (znalezieni.length < ile) { const z = generujPasujacego(s, region, m, lvl); znalezieni.push(z); if (f.cel === "talenty") { s.odkryci ??= []; if (!s.odkryci.includes(z.id)) s.odkryci.push(z.id); } }
     }
     s.raportySkauta ??= {};
-    for (const z of znalezieni) s.raportySkauta[z.id] = dopasujDoFiltra(sporzadzRaport(s, z, lvl, bonus, Math.min(4, Math.max(1, Math.round((m.mecze ?? 1) / 2)))), f); // więcej obejrzanych meczów = węższy przedział
+    for (const z of znalezieni) { const r = dopasujDoFiltra(sporzadzRaport(s, z, lvl, bonus, Math.min(4, Math.max(1, Math.round((m.mecze ?? 1) / 2)))), f); dopiszDodatek(s, z, r, lvl, m.mecze ?? 1); s.raportySkauta[z.id] = r; } // więcej obejrzanych meczów = węższy przedział; dodatek: skautingZlecenia
     const najl = [...znalezieni].sort((a, b) => b.potencjal - a.potencjal)[0];
     const opis = `${f.pozycje?.length ? f.pozycje.map((p) => ETYKIETA_POZ[p]).join(", ") : f.pozycja === "dowolna" ? "wszystkie pozycje" : ETYKIETA_POZ[f.pozycja]}, ${f.wiekOd}–${f.wiekDo} l.`;
     s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: znalezieni.length

@@ -1,6 +1,7 @@
 // Fakty klubu (z danych gry — NIE zmyślane) + kontekst miejsca: typ miejscowości, samorząd, media lokalne (wymyślone),
 // branże regionu. Wszystko, co powstaje w generatorze, opiera się o te fakty, żeby nie było sprzeczności
 // (rok założenia, liga, miejscowość, stadion, pojemność).
+import { zwyklaNazwaLigi } from "../nazwaLigiTekst";
 import STADIONY_JSON from "../../../assets/stadiony.json";
 import { nazwaLigi } from "../../data/nazwyLigOficjalne";
 import { przydomek } from "../../data/przydomki";
@@ -39,18 +40,7 @@ export interface FaktyKlubu {
 
 /** Ogólna nazwa szczebla z nazwy ligi (bez sponsora i grupy). */
 export function ogolnaNazwaLigi(nazwa: string | undefined, poziom: number): string {
-  const n = nazwa ?? "";
-  if (/ekstraklasa/i.test(n)) return "Ekstraklasa";
-  if (/\b1\.\s*liga|\bI liga/i.test(n)) return "I liga";
-  if (/\b2\.\s*liga|\bII liga/i.test(n)) return "II liga";
-  if (/\b3\.\s*liga|\bIII liga/i.test(n)) return "III liga";
-  if (/\bIV liga/i.test(n)) return "IV liga";
-  if (/\bV liga/i.test(n)) return "V liga";
-  if (/okręgow/i.test(n)) return "klasa okręgowa";
-  if (/klasa a\b/i.test(n)) return "klasa A";
-  if (/klasa b\b/i.test(n)) return "klasa B";
-  if (/klasa c\b/i.test(n)) return "klasa C";
-  return ["Ekstraklasa", "I liga", "II liga", "III liga", "IV liga", "klasa okręgowa", "klasa A", "klasa B", "klasa C"][Math.min(8, Math.max(0, poziom - 1))];
+  return zwyklaNazwaLigi(nazwa, poziom); // jedna funkcja nazw lig (engine/nazwaLigiTekst, audyt 2026 uwaga 307)
 }
 
 /** Rok założenia — tylko wiarygodny (dane gry; odrzucamy np. daty lokacji wsi). */

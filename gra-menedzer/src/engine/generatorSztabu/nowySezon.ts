@@ -2,9 +2,10 @@
 // doszkalania, odejścia niezadowolonych, mistrz typera, uzupełnienie obsady po awansie (nowe wymogi) i odświeżenie rynku.
 import { Los } from "../generatorSwiata/los";
 import type { StanGry } from "../types";
+import { awanseKadryAkademii, kadraAkademii } from "./akademiaKadra";
 import { funkcjeLaczone } from "./obsada";
 import { nazwaRoli } from "./role";
-import { licencjaWazna, personelAktywny, personelOdczyt, przelicz, synchronizuj } from "./stan";
+import { licencjaWazna, personelAktywny, personelOdczyt, przelicz, synchronizuj, uzupelnijWymagane } from "./stan";
 import { imieINazwisko } from "../odmiana";
 
 export function personelNowySezon(s: StanGry): void {
@@ -30,6 +31,16 @@ export function personelNowySezon(s: StanGry): void {
     c.zadowolenie = Math.round(c.zadowolenie * 0.7 + 60 * 0.3); // nowe otwarcie
   }
   for (const c of st.osoby) if (!licencjaWazna(c, s.sezon)) msg.push(`🪪 ${imieINazwisko(c)}: licencja trenerska wygasła — bez doszkalania nie spełnia wymogów (wyślij na konferencję szkoleniową).`);
+  // zmiana szczebla (awans/spadek): zarząd obsadza funkcje wymagane licencją na nowym poziomie
+  if (st.pamiec.poziom != null && st.pamiec.poziom !== k.poziom) {
+    const nowi = uzupelnijWymagane(s, st);
+    if (nowi.length) msg.push(`Zarząd uzupełnił sztab pod wymogi licencyjne ${k.poziom < st.pamiec.poziom ? "wyższej" : "nowej"} ligi — ${nowi.join("; ")}.`);
+  }
+  st.pamiec.poziom = k.poziom;
+  for (const c of st.osoby) c.staz = undefined;
+  // trenerzy grup młodzieżowych: awanse z rocznikiem i do pierwszej drużyny, dopełnienie grup po zmianie szczebla
+  if (st.kadraAkademii) { msg.push(...awanseKadryAkademii(s, st)); kadraAkademii(s, st); }
+  st.wakaty = {}; st.nadzor = undefined;
   // funkcje łączone po zmianie obsady / szczebla
   const fl = funkcjeLaczone(k.poziom, new Set(st.osoby.map((o) => o.rola)));
   for (const o of st.osoby) o.funkcje = fl[o.rola];

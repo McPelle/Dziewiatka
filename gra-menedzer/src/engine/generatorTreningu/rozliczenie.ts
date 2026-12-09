@@ -81,6 +81,13 @@ export const skrot = (z: Zawodnik) => (z.imie ? `${z.imie[0]}. ${z.nazwisko}` : 
 const NAZWA_UM = (k: string) => DEF_UM[k as KluczUm]?.nazwa ?? k;
 const mnUrazNaw = (n: string | undefined) => (n === "sztuczna" ? 1.1 : n === "parkiet" ? 1.15 : 1);
 
+/** Linia raportu zaczyna się wielką literą (po ikonie, wcięciu i punktorze): „🗓 Okres przygotowawczy — siła…”.
+ *  Linie zaczynające się godziną albo liczbą zostają bez zmian. */
+export function zWielkiej(linia: string): string {
+  const m = /^([^\p{L}\p{N}]*)(\p{Ll})/u.exec(linia);
+  return m ? m[1] + m[2].toLocaleUpperCase("pl-PL") + linia.slice(m[0].length) : linia;
+}
+
 /** Lista sesji i ćwiczeń planu (do raportu dnia). */
 export function linieSesji(plan: DzienTreningu): string[] {
   const w: string[] = [];
@@ -89,7 +96,7 @@ export function linieSesji(plan: DzienTreningu): string[] {
     w.push(`⏰ ${ses.godz} · ${ses.typ === "silownia" ? "siłownia" : ses.typ === "wideo" ? (ses.bloki[0]?.rodzina === "trening_mentalny" ? "trening mentalny" : "odprawa wideo") : ses.typ === "odnowa" ? "odnowa" : "trening"} — ${ses.miejsce.nazwa} · ${ses.min} min${ses.typ === "boisko" || ses.typ === "sala" ? ` · obciążenie ${sr >= 6.3 ? "wysokie" : sr >= 4.5 ? "średnie" : "niskie"}` : ""}`);
     for (const b of ses.bloki) w.push(`   • ${b.nazwa} (${b.min}′)${b.grupa === "bramkarze" ? "" : ` — ${b.cel}`}`);
   }
-  return w;
+  return w.map(zWielkiej);
 }
 
 /** Opis dnia okresu przygotowawczego (tylko tekst — rozwój i urazy w okresie liczy okres.ts jak dotąd). */
@@ -104,7 +111,7 @@ export function opisDniaPrzygotowan(s: StanGry, data: Date, oboz?: string): stri
   w.push(...linieSesji(plan));
   const zdr = plan.obecni.length + plan.nieobecni.length;
   w.push(plan.nieobecni.length ? `👥 Na zajęciach ${plan.obecni.length}/${zdr} · nieobecni: ${plan.nieobecni.slice(0, 5).map((n) => `${s.zawodnicy[n.id] ? skrot(s.zawodnicy[n.id]) : "?"} (${n.powod})`).join(", ")}.` : `👥 Komplet: ${plan.obecni.length} zawodników.`);
-  return w;
+  return w.map(zWielkiej);
 }
 
 /** Trening dnia w kalendarzu (zastępuje dawny treningDnia w dzien.ts). Zwraca wpisy raportu dnia. */
@@ -119,10 +126,10 @@ export function dzienTreningowy(s: StanGry, d: Dzien, tydzien: Dzien[]): string[
   if (!plan.sesje.length) {
     wpisy.push(`🗓 ${plan.brakZajec ?? "Dzień bez zajęć."} (${pogT})`);
     for (const t of plan.rehabilitacja) wpisy.push(`🩹 ${t}`);
-    return wpisy;
+    return wpisy.map(zWielkiej);
   }
   const r = losZ("rozliczenie", s.mojKlub, s.sezon, klucz);
-  return zLosem(r, () => rozlicz(s, d, plan, live, wpisy, pogT, k.poziom));
+  return zLosem(r, () => rozlicz(s, d, plan, live, wpisy, pogT, k.poziom)).map(zWielkiej);
 }
 
 function rozlicz(s: StanGry, d: Dzien, plan: DzienTreningu, live: StanGry["treningLive"], wpisy: string[], pogT: string, poziom: number): string[] {

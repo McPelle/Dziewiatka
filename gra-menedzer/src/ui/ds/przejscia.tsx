@@ -201,3 +201,33 @@ export function PrzejscieZakladki({ klucz, kierunek = 1, akcent, akcent2, childr
     </View>
   );
 }
+
+/** Wejście podstrony (#1013: „przejścia w menu na wszystkich ekranach”) — strony „Więcej” otwierane w miejscu zakładki
+ *  (Sponsorzy, Stroje, Puchar, Reprezentacje…) i powrót do kafli: ta sama ukośna belka w barwach klubu co przy zakładkach,
+ *  treść wjeżdża z kierunku przejścia. Bez gestów (to robi PrzejscieZakladki), tylko transform/opacity na kompozytorze;
+ *  „ogranicz ruch” i słabe urządzenia (mozeAnimowac) — bez animacji. `animuj=false` — pierwsze pokazanie bez ruchu
+ *  (np. kafle Więcej przy wejściu w zakładkę: tam przeciera już przejście zakładek). */
+export function WejscieStrony({ klucz, kierunek = 1, akcent, akcent2, animuj = true, children }: {
+  klucz: string; kierunek?: 1 | -1; akcent: string; akcent2?: string; animuj?: boolean; children: ReactNode;
+}) {
+  const tresc = useRef<ComponentRef<typeof View> | null>(null);
+  const belka = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!animuj || !mozeAnimowac() || ograniczRuch()) return;
+    const t = tresc.current as unknown as HTMLElement | null, b = belka.current, k = kierunek;
+    try {
+      t?.animate?.([{ opacity: 0.1, transform: `translateX(${k * 34}px)` }, { opacity: 1, transform: "translateX(0)" }], { duration: CZAS_KURTYNY.zakladka, easing: KRZ_ODKRYJ });
+      b?.animate([{ transform: `translateX(${k === 1 ? -140 : 140}px) ${SKOS}`, opacity: 0.95 }, { opacity: 0.8, offset: 0.7 }, { transform: `translateX(${k === 1 ? "calc(100vw + 40px)" : "calc(-100vw - 140px)"}) ${SKOS}`, opacity: 0 }], { duration: CZAS_KURTYNY.zakladka + 40, easing: KRZ_ZAKRYJ });
+    } catch { /* ozdoba */ }
+  }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps -- animacja tylko przy zmianie strony
+  return (
+    <View style={{ flex: 1, overflow: "hidden" }}>
+      <View ref={tresc} style={{ flex: 1 }}>{children}</View>
+      {WEB ? createElement("div", {
+        ref: belka, "aria-hidden": true,
+        style: { position: "absolute", top: 0, bottom: 0, left: 0, width: 72, pointerEvents: "none", opacity: 0, willChange: "transform, opacity", transform: `translateX(-140px) ${SKOS}`,
+          background: `linear-gradient(90deg, transparent 0 8px, ${akcent2 ?? "#ffffff"} 8px 13px, transparent 13px 19px, ${akcent} 19px 100%)` },
+      }) : null}
+    </View>
+  );
+}

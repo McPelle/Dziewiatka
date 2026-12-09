@@ -1,7 +1,7 @@
 // Lista 2 urealnień — partia 1: statut i uchwały PZPN o zawodnikach + regulaminy rozgrywek.
 // Wołane co tydzień z sezon.ts (zagrajKolejke, przed s.kolejka++). r = indeks właśnie rozegranej kolejki (0-based).
 import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
-import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi, przejscieDoKlubu } from "./swiat";
+import { wpisKarieryOtwarty, naliczSezonDoKariery, tabelaLigi, przejscieDoKlubu, progCeluMiejsca } from "./swiat";
 import { wojKlubu } from "./regiony";
 import { zapiszTransfer } from "./rejestrTransferow";
 import { zpnGracza } from "./zpn";
@@ -404,6 +404,8 @@ export function tydzienListy2g(s: StanGry, r: number, n: number): string[] {
     const strefa = Math.max(1, tab.length - 3);
     if (/Awans|puchary/i.test(cel)) return poz <= 2 ? 2 : poz <= 4 ? 1 : poz <= tab.length / 2 ? 0 : -1;
     if (/Górna/i.test(cel)) return poz <= 3 ? 2 : poz <= tab.length / 2 ? 1 : poz < strefa ? 0 : -1;
+    const px = progCeluMiejsca(cel); // najniższa klasa: „Miejsce w pierwszej ósemce”
+    if (px) return poz <= pol ? 2 : poz <= px ? 1 : poz <= px + 2 ? 0 : -1;
     return poz <= tab.length / 2 ? 2 : poz < strefa ? 1 : poz === strefa ? 0 : -1;
   };
 

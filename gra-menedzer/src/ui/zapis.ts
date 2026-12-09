@@ -48,6 +48,8 @@ import { poprawCelDlugo } from "../engine/celeZarzadu";
 import { migrujStatystykiLigowe } from "../engine/statystykiLigowe/codzienne";
 import { migrujWizerunki, zEksportemWizerunkow } from "./wizerunek";
 import { migrujKsiegeFinansow } from "../engine/ksiegaFinansow/migracja";
+import { migrujTrudnosc } from "../engine/trudnosc/stan";
+import { odmowaJednegoZapisu, oznaczJedenZapis, slotJednegoZapisu } from "./trudnosc/jedenZapis";
 
 const KLUCZ = "menedzer-zapis-1";
 const KLUCZ_KOPII = "menedzer-zapis-1-kopia"; // kopia zapasowa autozapisu (co 10. zapis)
@@ -199,6 +201,7 @@ export function zapisz(s: StanGry): Promise<void> {
       try { if (k) window.localStorage.setItem("dz_meta", JSON.stringify({ nazwa: k.nazwa, herb: k.herb, liga: st.ligi[k.poziom - 1]?.nazwa ?? "", sezon: st.sezon })); } catch { /* */ }
       const t = JSON.stringify(st);
       await wstaw(KLUCZ, t);
+      oznaczJedenZapis(st); // trudnosc: Legendarny „jeden zapis” — najdalszy dzień kariery
       if (stanAutozapisu.zapisow++ % 10 === 0) await wstaw(KLUCZ_KOPII, t).catch(() => {});
       stanAutozapisu.ostatniOk = Date.now(); stanAutozapisu.bledyZRzedu = 0; stanAutozapisu.ostatniBlad = "";
     } catch (e) {
@@ -241,7 +244,7 @@ export async function listaZapisow(): Promise<MetaZapisu[]> {
  *  `nowy: true` wymusza nowy slot. Zwraca metę albo rzuca czytelny błąd. */
 export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: string } = {}): Promise<MetaZapisu> {
   const klub = s.kluby?.[s.mojKlub];
-  const id = opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now()));
+  const id = slotJednegoZapisu(s) ?? opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now())); // „jeden zapis” — zawsze ten sam slot
   s.slotId = id;
   const json = JSON.stringify(s);
   const meta: MetaZapisu = {
@@ -328,15 +331,21 @@ function przygotuj(s: StanGry): StanGry {
   krok("cel zarządu", () => { poprawCelDlugo(s); }); // celeZarzadu: cel długofalowy z innego szczebla (np. „górna połowa Ekstraklasy” po spadku) — liczony od nowa dla obecnej ligi
   krok("statystyki ligowe", () => { migrujStatystykiLigowe(s); }); // engine/statystykiLigowe: dorobek sezonu ligi gracza → agregat (bez minut sprzed aktualizacji)
   krok("księga finansów", () => { migrujKsiegeFinansow(s); }); // engine/ksiegaFinansow: księga kategorii finansów — start z kasy i znanych sum sezonu (sponsorzy, sklep)
+  krok("poziom trudności", () => { migrujTrudnosc(s); }); // engine/trudnosc (#1159): dawny „normalny” → „Średni” (też profile hot-seat), stan historii poziomu
   return s;
 }
 
+/** Powód odmowy ostatniego wczytania slotu (tryb „jeden zapis”) albo null. */
+let odmowaWczytania: string | null = null;
+export const powodOdmowyWczytania = () => odmowaWczytania;
 export async function wczytajSlot(id: string): Promise<StanGry | null> {
+  odmowaWczytania = null;
   await wczytajDaneGry();
   try {
     const t = await pobierz(SLOT(id));
     if (!t) return null;
     const s = przygotuj(JSON.parse(t) as StanGry);
+    odmowaWczytania = odmowaJednegoZapisu(s); if (odmowaWczytania) return null; // trudnosc: Legendarny „jeden zapis”
     s.slotId = id;
     return s;
   } catch {
@@ -381,7 +390,9 @@ export function zapisZTekstu(t: string): StanGry {
   try { s = JSON.parse(t.trim().replace(/^\uFEFF/, "")) as StanGry; } catch { throw new Error("To nie jest poprawny plik zapisu (plik uszkodzony albo w innym formacie)."); }
   if (!s || !s.kluby || !s.mojKlub || !s.ligi) throw new Error("To nie jest plik zapisu DZIEWIĄTKI.");
   delete s.slotId; // zaimportowany zapis dostanie własny slot przy zapisie
-  return przygotuj(s);
+  const w = przygotuj(s);
+  const odm = odmowaJednegoZapisu(w); if (odm) throw new Error(odm); // trudnosc: Legendarny „jeden zapis”
+  return w;
 }
 /** Kopiuje zapis do schowka (zapas, gdy plik nie chce się zapisać/otworzyć — np. przeniesienie przez notatkę lub wiadomość). */
 export async function kopiujZapisDoSchowka(s: StanGry): Promise<string> {

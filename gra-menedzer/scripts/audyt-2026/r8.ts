@@ -139,7 +139,7 @@ async function main() {
     }
     ok(!zle && n > 0, `karuzela: „poprowadził Kanię Gostyń”, „Zastępuje Michała Nowickiego”${zle ? ` — było: ${zle}` : ""}`);
     ok(czKlubu("Stal Pleszew", "wycofał", "wycofali") === "wycofała" && czKlubu("Pogoń Szczecin", "wygrał", "wygrali") === "wygrała" && czKlubu("Start Krasnystaw", "wygrał", "wygrali") === "wygrał", "rodzaj: Stal/Pogoń żeńskie, Start męski");
-    ok(wLidze("Betclic 3. Liga, gr. II") === "w 3. Lidze, gr. II", `nagroda za miejsce: „${wLidze("Betclic 3. Liga, gr. II")}”`);
+    ok(wLidze("Betclic 3. Liga, gr. II") === "w Betclic 3. Lidze, gr. II", `nagroda za miejsce: „${wLidze("Betclic 3. Liga, gr. II")}”`);
   }
 
   console.log("300. Konferencja „Sprawy lokalne”: murawa i warunki z engine/pogoda od III ligi w górę (niżej — dotychczasowe pytanie)");

@@ -186,7 +186,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
   const zesp = (id: string, rywal: string): ZespolLive => {
     const moj = id === s.mojKlub;
     const zad = id === domId ? opc?.dom : opc?.gosc;
-    const formacja = zad && FORMACJE[zad.formacja] ? zad.formacja : moj ? s.taktyka.formacja : formacjaAI(id);
+    const formacja = zad && FORMACJE[zad.formacja] ? zad.formacja : moj ? s.taktyka.formacja : formacjaAI(id, s, rywal);
     const xi = zad ? [...zad.sklad] : moj ? [...s.taktyka.sklad] : autoSklad(s, id, formacja);
     const law = s.kluby[id].zawodnicy.filter((x) => !xi.includes(x)).map((x) => s.zawodnicy[x]).filter((z) => z && dostepny(s, z))
       .sort((a, b) => efektywna(b) - efektywna(a));

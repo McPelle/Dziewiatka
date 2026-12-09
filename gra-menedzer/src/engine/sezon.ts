@@ -98,7 +98,7 @@ import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, o
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
-import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, straznikKarier, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
+import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, progCeluMiejsca, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, straznikKarier, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
 
 /** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — zależna od pensji i długości umowy. */
 export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
@@ -111,6 +111,7 @@ import { rundaPucharuAI, moznaPuchar, nowyPuchar, rundaPucharu } from "./puchar"
 import { tydzienJezykow } from "./jezyki";
 import { tydzienLicencji, wymaganaLicencja } from "./licencje";
 import { bonusTrudnosci, sprawdzOsiagniecia } from "./osiagniecia";
+import { oczekiwaniaZarzadu, ofertaKupcaAI, premiaRegeneracji, progZwolnieniaPoSezonie, szansaPrzeciazenia, zwolnienieWSezonie } from "./trudnosc/haki";
 import { nalozSankcje, losujIncydent, rozliczBezpieczenstwo, rozliczWyjazd, zuzyjSankcje } from "./bezpieczenstwo";
 import { akcjeKibicow, dojazdKibicow, karaZaAkcje, sektorGosci, szkodyZaAkcje, tydzienZgod, wsparcieKibicow, zgodaKibicow } from "./kibice";
 import { planOpraw, wedrownaOprawaTydzien } from "./oprawy";
@@ -631,14 +632,15 @@ function nastawienieAI(s: StanGry, klubId: string, rywalId: string): Nastawienie
   return "zrownowazone";
 }
 
-export function formacjaAI(klubId: string) {
+export function formacjaAI(klubId: string, _s?: StanGry, _rywalId?: string) {
+  // s i rywalId: na później (tożsamość trenera AI, karuzela trenerska) — dziś stała reguła
   const f = Object.keys(FORMACJE);
   return f[klubId.charCodeAt(klubId.length - 1) % f.length];
 }
 
 /** Opis stylu gry rywala (do podglądu meczu): nastawienie wg formacji + mocna/słaba strona składu. */
 export function stylRywala(s: StanGry, klubId: string): string {
-  const f = formacjaAI(klubId);
+  const f = formacjaAI(klubId, s);
   const czesci = f.split("-").map(Number);
   const obr = czesci[0] ?? 4;
   const nap = czesci[czesci.length - 1] ?? 2;
@@ -1104,8 +1106,8 @@ export function zagrajKolejke(s: StanGry) {
       const druz = (id: string, rywal: string) =>
         id === s.mojKlub
           ? { klubId: id, sklad: s.taktyka.sklad, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie }
-          : taktykaCzlowieka(s, id, () => autoSkladAI(s, id)) // engine/hotseat: klub czekającego menedżera gra jego ustawieniem
-            ?? { klubId: id, sklad: autoSkladAI(s, id), formacja: formacjaAI(id), nastawienie: nastawienieAI(s, id, rywal) };
+          : taktykaCzlowieka(s, id, () => autoSkladAI(s, id, rywal)) // engine/hotseat: klub czekającego menedżera gra jego ustawieniem
+            ?? { klubId: id, sklad: autoSkladAI(s, id, rywal), formacja: formacjaAI(id, s, rywal), nastawienie: nastawienieAI(s, id, rywal) };
       const moj = dom === s.mojKlub || gosc === s.mojKlub;
       // Niższe ligi (V liga → B klasa): czasem walkower za nieuprawnionego zawodnika (zawieszony / bez karty / błąd w składzie).
       if (moj && s.kluby[s.mojKlub].poziom >= 6 && szansa(0.012)) {
@@ -1528,31 +1530,7 @@ export function trenerzyWTrakcie(s: StanGry) {
   }
 }
 
-/** Przepis PZPN: zespół rezerw może wystawić zawodników pierwszej drużyny, którzy nie grają w niej na stałe
- *  (mała liczba minut / poza wyjściową XI danej kolejki — zwłaszcza młodzieżowców). Zwraca id powołanych. */
-function powolaniaRezerwy(s: StanGry, rezerwaId: string): string[] {
-  const rez = s.kluby[rezerwaId];
-  const pierwszyId = rez.rezerwaDla;
-  if (!pierwszyId || !s.kluby[pierwszyId]) return [];
-  const pierwszy = s.kluby[pierwszyId];
-  // Wyjściowa XI pierwszego zespołu tej kolejki — ci są „zajęci" i nie schodzą do rezerw.
-  const xiPierwszej = new Set(autoSklad(s, pierwszyId, formacjaAI(pierwszyId)));
-  // Kandydaci: zawodnicy pierwszego zespołu spoza XI (rezerwowi/ławka), dostępni.
-  let kandydaci = pierwszy.zawodnicy
-    .map((id) => s.zawodnicy[id])
-    .filter((z) => z && !xiPierwszej.has(z.id) && dostepny(s, z));
-  // Najpierw młodzi (U-23) — to oni realnie dostają minuty w rezerwach; potem najlepsi z reszty ławki.
-  kandydaci.sort((a, b) => {
-    const ma = a.wiek <= 23 ? 1 : 0, mb = b.wiek <= 23 ? 1 : 0;
-    if (ma !== mb) return mb - ma;
-    return b.umiej - a.umiej;
-  });
-  // Powołujemy kilku (rotacja): 2–5, ale nie więcej, niż ławka pozwala.
-  const ile = Math.min(kandydaci.length, losInt(2, 5));
-  return kandydaci.slice(0, ile).map((z) => z.id);
-}
-
-function autoSkladAI(s: StanGry, klubId: string) {
+function autoSkladAI(s: StanGry, klubId: string, rywalId?: string) {
   // AI też ma nieobecności amatorów (prosto: losowo wypada jeden-dwóch)
   const poziom = s.kluby[klubId].poziom;
   // Rezerwy: dołóż do puli powołanych z pierwszego zespołu (przepis PZPN), zanim wybierzemy XI.
@@ -1560,7 +1538,7 @@ function autoSkladAI(s: StanGry, klubId: string) {
   const powolani = kk.rezerwaDla && zespolyKlubu(s, klubId).length > 1
     ? powolaniaAI(s, klubId, new Set(zespolyKlubu(s, klubId).filter((z) => nrZespolu(z) < nrZespolu(kk)).flatMap((z) => s.ostatnieSklady?.[z.id] ?? [])))
     : undefined;
-  let sklad = autoSklad(s, klubId, formacjaAI(klubId), powolani);
+  let sklad = autoSklad(s, klubId, formacjaAI(klubId, s, rywalId), powolani);
   if (!sklad.some((id) => s.zawodnicy[id]?.poz === "BR")) { // brak dostępnego bramkarza: zmiennik z innego zespołu klubu (IX/140)
     const br = bramkarzZInnegoZespolu(s, klubId, new Set(zespolyKlubu(s, klubId).filter((z) => z.id !== klubId).flatMap((z) => s.ostatnieSklady?.[z.id] ?? [])));
     if (br && s.zawodnicy[br].klubId !== s.mojKlub) { s.niedostepni[br] = `powołany do ${dopKlubu(kk.nazwa)}`; sklad = [br, ...sklad.slice(1)]; }
@@ -1620,6 +1598,8 @@ function zasluzoneZaufanie(s: StanGry): number {
   if (s.cel === CEL_PUCHARY) return poz <= 4 ? 85 : poz <= 6 ? 60 : poz <= n / 2 ? 45 : 28;
   if (s.cel === "Awans") return poz <= promo ? 85 : poz <= promo + 2 ? 60 : poz <= n / 2 ? 45 : 28;
   if (s.cel === "Górna połowa tabeli") return poz <= n / 2 ? 75 : poz <= n / 2 + 2 ? 52 : poz <= nadSpadkiem ? 40 : 25;
+  const px = progCeluMiejsca(s.cel); // najniższa klasa: „Miejsce w pierwszej ósemce”
+  if (px) return poz <= Math.ceil(n / 2) ? 80 : poz <= px ? 68 : poz <= px + 2 ? 46 : 30;
   // Utrzymanie
   return poz <= n / 2 ? 82 : poz <= nadSpadkiem ? 62 : poz === nadSpadkiem + 1 ? 38 : 24;
 }
@@ -1714,9 +1694,9 @@ function tydzien(s: StanGry) {
     // Wcześniej jedenastka gracza odzyskiwała 10 pkt (rezerwy 12), a kluby AI — 18 wszyscy (silnik nie wie, kto u nich grał):
     // gracz bez decyzji wychodził na mecz zmęczony (klasa B: ~58% vs ~87%). Różnice robią decyzje: sztab ponad standard
     // szczebla (engine/rownowaga), liczba i intensywność treningów, fokus kondycyjny, rotacja (zmęczenie sezonowe).
-    z.kondycja = Math.min(100, z.kondycja + 18 * amatorFit + kondBonus - zmeczenie - zmeczSez + (z.klubId ? regeneracjaSztabu(s, z.klubId) : 0));
+    z.kondycja = Math.min(100, z.kondycja + 18 * amatorFit + kondBonus - zmeczenie - zmeczSez + (z.klubId ? regeneracjaSztabu(s, z.klubId) : 0) + (moj ? premiaRegeneracji(s) : 0)); // trudnosc: regeneracja klubu gracza
     // Przeciążenie: ogrywany zawodnik z niską kondycją późną wiosną łapie uraz mięśniowy (rotuj skład!).
-    if (moj && zmeczSez >= 3 && z.kondycja < 50 && z.kontuzja === 0 && z.zawieszenie === 0 && szansa(0.05)) {
+    if (moj && zmeczSez >= 3 && z.kondycja < 50 && z.kontuzja === 0 && z.zawieszenie === 0 && szansa(szansaPrzeciazenia(s, 0.05))) {
       z.kontuzja = losInt(1, 2);
       wiadomosc(s, `🧎 ${imieINazwisko(z)} nabawił się urazu z przeciążenia (zmęczenie sezonowe) — pauza ${z.kontuzja} kol. Rozważ rotację składu.`);
     }
@@ -1806,7 +1786,7 @@ function tydzien(s: StanGry) {
       if (!kupcy.length) continue;
       const kupiec = wybierzWazone(kupcy, (k) => wagaBliskosci(s, moj, k) * wieziRynkowe(moj.nazwa, k.nazwa));
       const mnoznik = stos <= 1 ? los(0.9, 1.0) : stos <= 1.3 ? los(0.8, 0.96) : los(0.65, 0.85);
-      let kwota = Math.round((ask * mnoznik) / 100) * 100;
+      let kwota = Math.round(ofertaKupcaAI(s, ask * mnoznik) / 100) * 100; // trudnosc: sprytniejsi kupcy na trudniejszych poziomach
       if (kupiec.kasa < kwota) kwota = Math.round((kupiec.kasa * 0.9) / 100) * 100;
       if (kwota < rynkowa * 0.4 || kwota < (moj.poziom <= 3 ? 1000 : 50)) continue; // za niska — kupiec odpuszcza (w klasach amatorskich kwoty są symboliczne)
       // ambitny zawodnik w sile wieku nie chce schodzić o 2+ szczeble — kupiec z niższej ligi dostaje odmowę od samego zawodnika
@@ -1877,14 +1857,14 @@ function tydzien(s: StanGry) {
   }
   // Główna ocena: zaufanie dryfuje do poziomu zasłużonego miejscem w tabeli (łagodnie, by nie skakało).
   if (mojaLiga(s).wyniki.length > 0) {
-    s.zarzad = Math.max(0, Math.min(100, s.zarzad * 0.86 + zasluzoneZaufanie(s) * 0.14));
+    s.zarzad = Math.max(0, Math.min(100, s.zarzad * 0.86 + oczekiwaniaZarzadu(s, zasluzoneZaufanie(s)) * 0.14)); // trudnosc: oczekiwania wg poziomu
   }
   if (moj.kasa < -SPONSOR_SEZON[moj.poziom - 1] * 0.1 && szansa(0.5)) {
     s.zarzad = Math.max(0, s.zarzad - 2);
     wiadomosc(s, "Zarząd: klub jest pod kreską! Sprzedaj kogoś albo obetnij pensje.");
   }
   // Zwolnienie dopiero przy naprawdę złej rundzie, w drugiej połowie sezonu.
-  if (s.zarzad <= 8 && s.kolejka >= Math.min(16, Math.ceil(ileKolejek(s) * 0.55))) {
+  if (zwolnienieWSezonie(s, ileKolejek(s))) { // trudnosc: próg i najwcześniejsza kolejka wg poziomu (Średni: ≤ 8 od 55% sezonu)
     const o = trenerOtwarty(s); if (o) o.do = s.sezon;
     s.zwolniony = true;
     s.powodWolny = "zwolniony";
@@ -2430,8 +2410,8 @@ function nowySezonWlasciwy(s: StanGry) {
       liga.wyniki[r] = liga.terminarz[r].map(([dom, gosc]) =>
         zagrajMecz(
           s,
-          { klubId: dom, sklad: autoSklad(s, dom, formacjaAI(dom)), formacja: formacjaAI(dom), nastawienie: "zrownowazone" },
-          { klubId: gosc, sklad: autoSklad(s, gosc, formacjaAI(gosc)), formacja: formacjaAI(gosc), nastawienie: "zrownowazone" },
+          { klubId: dom, sklad: autoSklad(s, dom, formacjaAI(dom, s, gosc)), formacja: formacjaAI(dom, s, gosc), nastawienie: "zrownowazone" },
+          { klubId: gosc, sklad: autoSklad(s, gosc, formacjaAI(gosc, s, dom)), formacja: formacjaAI(gosc, s, dom), nastawienie: "zrownowazone" },
           false,
         ),
       );
@@ -2874,6 +2854,7 @@ function nowySezonWlasciwy(s: StanGry) {
     if (s.cel === CEL_PUCHARY) stan = mojeMiejsce <= 2 ? "przekroczony" : mojeMiejsce <= 4 ? "spelniony" : "niespelniony"; // 1.–2. LM, 3.–4. LK (lista dostępu 2026/27)
     else if (s.cel === "Awans") stan = mojeMiejsce === 1 ? "przekroczony" : awans ? "spelniony" : "niespelniony";
     else if (s.cel === "Górna połowa tabeli") stan = mojeMiejsce <= 3 ? "przekroczony" : mojeMiejsce <= Math.ceil(n / 2) ? "spelniony" : "niespelniony";
+    else if (progCeluMiejsca(s.cel)) stan = mojeMiejsce <= Math.ceil(n / 2) ? "przekroczony" : mojeMiejsce <= progCeluMiejsca(s.cel)! ? "spelniony" : "niespelniony"; // najniższa klasa
     else stan = spadek ? "niespelniony" : mojeMiejsce <= Math.ceil(n / 2) ? "przekroczony" : "spelniony"; // Utrzymanie
     const premia = Math.round((NAGRODA_LIGA[mojPoziom - 1] * (stan === "przekroczony" ? 0.6 : stan === "spelniony" ? 0.35 : 0) * 0.5) / 100) * 100; // jak premia właściciela klubu AI (rownowaga.ts)
     if (premia > 0) { wplac(s, s.mojKlub, premia, "wlasciciel"); s.zarzad = Math.min(100, s.zarzad + (stan === "przekroczony" ? 10 : 5)); }
@@ -2939,6 +2920,7 @@ function nowySezonWlasciwy(s: StanGry) {
     start = beniaminek ? 48 : 34; // spadek beniaminka wybaczalny
   } else if (s.cel === CEL_PUCHARY) start = mojeMiejsce <= 4 ? 70 : mojeMiejsce <= 6 ? 52 : 40;
   else if (s.cel === "Awans") start = mojeMiejsce <= 5 ? 52 : 40; // nie awansował mimo celu
+  else if (progCeluMiejsca(s.cel) && mojeMiejsce > progCeluMiejsca(s.cel)!) start = 46; // najniższa klasa: poza pierwszą ósemką
   else start = 58; // utrzymanie/górna połowa osiągnięte
   zarzadPrzedOcena = s.zarzad; // ocena końcowa: fatalny sezon (zaufanie bliskie zera) = zwolnienie mimo nowego „otwarcia"
   s.zarzad = Math.round(s.zarzad * 0.25 + start * 0.75);
@@ -2999,7 +2981,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const mk = s.kluby[s.mojKlub];
     const w = ustalWlasciciela(s, mk);
     const baza = NAGRODA_LIGA[Math.max(0, nowyPoziom - 1)] || 50000;
-    const spelniony = wynik === "mistrz" || wynik === "awans" || (s.cel === CEL_PUCHARY ? mojeMiejsce <= 4 : s.cel !== "Awans" && wynik !== "spadek");
+    const spelniony = wynik === "mistrz" || wynik === "awans" || (s.cel === CEL_PUCHARY ? mojeMiejsce <= 4 : s.cel !== "Awans" && wynik !== "spadek" && !(mojeMiejsce > (progCeluMiejsca(s.cel) ?? 99)));
     const tys = (x: number) => Math.round(x / 1000) * 1000;
     if (w === "samorzad") {
       // równowaga gracz–AI: pieniądze gminy-właściciela są w planie budżetu (dopłata + umowa promocyjna) — bez drugiej wpłaty
@@ -3257,11 +3239,11 @@ function nowySezonWlasciwy(s: StanGry) {
     s.wypadlZPiramidy = undefined;
     s.propozycjaTrenera = undefined;
     ofertyPoWygasnieciu(s);
-  } else if (s.zarzad <= 5 || (zarzadPrzedOcena <= 10 && wynik === "spadek") || wygaslKontrakt) {
+  } else if (s.zarzad <= progZwolnieniaPoSezonie(s) || (zarzadPrzedOcena <= 10 && wynik === "spadek") || wygaslKontrakt) { // trudnosc: próg po sezonie wg poziomu (Średni: 5)
     const o = trenerOtwarty(s); if (o) o.do = s.sezon - 1; // zamknij etap na ostatnim prowadzonym sezonie
     s.zwolniony = true;
-    s.powodWolny = s.zarzad <= 5 || zarzadPrzedOcena <= 10 ? "zwolniony" : "wygasl";
-    wiadomosc(s, s.zarzad <= 5
+    s.powodWolny = s.zarzad <= progZwolnieniaPoSezonie(s) || zarzadPrzedOcena <= 10 ? "zwolniony" : "wygasl";
+    wiadomosc(s, s.powodWolny === "zwolniony"
       ? "Zarząd stracił cierpliwość — zostałeś zwolniony. Znajdź nowy klub bez trenera."
       : "Twój kontrakt wygasł i nie został przedłużony. Jesteś bez klubu — sprawdź oferty pracy.");
     s.propozycjaTrenera = undefined;
@@ -4117,7 +4099,7 @@ export function dynamiczneCele(s: StanGry) {
   // wypadło źle albo zaufanie jest niskie; awans celu tylko przy wyraźnie lepszym miejscu (górna tercja, nie 8. z 18).
   const kw = s.budzetSezonu?.kwartaly; const ostKw = kw?.length ? kw[kw.length - 1] : undefined;
   if (ostKw?.ocena === "niezadowolony" || (s.zarzad ?? 50) < 40) return;
-  if (s.cel === "Utrzymanie" && poz <= Math.ceil(n / 3)) nowy = poz <= 3 ? czolo : "Górna połowa tabeli";
+  if ((s.cel === "Utrzymanie" || progCeluMiejsca(s.cel)) && poz <= Math.ceil(n / 3)) nowy = poz <= 3 ? czolo : "Górna połowa tabeli";
   else if (s.cel === "Górna połowa tabeli" && poz <= 3) nowy = czolo;
   if (nowy && nowy !== s.cel) {
     s.cel = nowy; s.celPodniesiony = true;

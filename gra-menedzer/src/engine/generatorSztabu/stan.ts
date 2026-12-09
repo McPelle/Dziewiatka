@@ -6,7 +6,8 @@ import { Los } from "../generatorSwiata/los";
 import { brakiLicencyjne as brakiEtatow } from "../sztab";
 import { wymaganaLicencja } from "../licencje";
 import type { Pracownik, RolaSztabu, StanGry } from "../types";
-import { funkcjeLaczone, obsadaSzczebla, wymogiPersonelu } from "./obsada";
+import { funkcjeLaczone, obsadaSzczebla, wymogiPersonelu, zasadyZastepstwa } from "./obsada";
+import { efektyPersonelu, premieEtatow } from "./wplyw";
 import { kontekstKlubu, nowyCzlonek, poziomZAtr, zOsobyKlubu, zPracownika, Z_ZYCIA, kwZJakosci, pensjaRoli } from "./osoby";
 import { DEF, licencjaZKw, nazwaRoli, Z_RDZENIA } from "./role";
 import type { CzlonekSztabu, RolaPersonelu, StanPersonelu } from "./typy";
@@ -38,7 +39,7 @@ export function personelOdczyt(s: StanGry): StanPersonelu | null {
 /** Stan personelu klubu gracza (tworzy przy pierwszym użyciu i po zmianie klubu). */
 export function stanPersonelu(s: StanGry): StanPersonelu {
   const p = s.personel;
-  if (p && p.klubId === s.mojKlub) return p;
+  if (p && p.klubId === s.mojKlub) { if ((p.wersja ?? 1) < 2) rozbudujObsade(s, p); return p; }
   const nowy = zbudujPersonel(s, p ?? null);
   s.personel = nowy;
   synchronizuj(s);
@@ -47,7 +48,7 @@ export function stanPersonelu(s: StanGry): StanPersonelu {
 
 function zbudujPersonel(s: StanGry, poprzedni: StanPersonelu | null): StanPersonelu {
   const k = s.kluby[s.mojKlub];
-  const st: StanPersonelu = { v: 1, klubId: k.id, osoby: [], decyzje: [], dziennik: [], typer: {}, pamiec: {}, bonus: {}, kosztKolejki: 0, brakiLicencji: [] };
+  const st: StanPersonelu = { v: 1, wersja: 2, klubId: k.id, osoby: [], decyzje: [], dziennik: [], typer: {}, pamiec: {}, bonus: {}, kosztKolejki: 0, brakiLicencji: [] };
   const ctx = kontekstKlubu(k);
   const los = new Los("obsada", k.id, s.sezon);
   let ludzie: ReturnType<typeof osobyKlubu> = [];
@@ -72,6 +73,13 @@ function zbudujPersonel(s: StanGry, poprzedni: StanPersonelu | null): StanPerson
       st.osoby.push(c); uzyte.add(m.rola);
     }
   }
+  dopelnijHierarchie(st, k.poziom);
+  // amatorzy: gospodarz musi zapewnić opiekę medyczną — w klasie B/C to zwykle „pan z gąbką” (społecznie, tylko mecze)
+  if (k.poziom >= 6 && !st.osoby.some((o) => ["lekarz", "fizjo", "fizjo2", "masazysta"].includes(o.rola))) {
+    const m = nowyCzlonek(s, ctx, "masazysta", `${k.id}:masazysta:gabka`, { forma: "spolecznie", kwMax: 1, tylkoMecze: true });
+    m.wolontariusz = true; m.smaczki.push({ kod: "gabka", opis: "Na mecz przychodzi z wiadrem, gąbką i apteczką — w tygodniu pracuje na zmiany w zakładzie." }); st.osoby.push(m);
+  }
+  st.pamiec.poziom = k.poziom;
   // 3) psycholog ze współpracy w planie treningu
   if (s.planTreningu?.psycholog && !uzyte.has("psycholog")) st.osoby.push(nowyCzlonek(s, ctx, "psycholog", `${k.id}:psycholog:wsp`, { forma: "zlecenie", kwMax: 3 }));
   // 4) funkcje łączone (niższe ligi)
@@ -151,21 +159,7 @@ export const licencjaWazna = (c: CzlonekSztabu, sezon: number) => !DEF[c.rola].t
 /** Premie do poziomu etatów (czytane przez sztab.ts → poziomSztabu bez importu), koszt i braki licencyjne. */
 export function przelicz(s: StanGry, st: StanPersonelu): void {
   const k = s.kluby[s.mojKlub];
-  const q = (r: RolaPersonelu) => wRoli(st, r).reduce((a, c) => Math.max(a, jakosc(c)), 0);
-  const zad = (r: RolaPersonelu, kod: string) => wRoli(st, r).some((c) => c.zadanie === kod);
-  const b: StanPersonelu["bonus"] = {};
-  if (personelAktywny()) {
-    const as2 = q("asystent2");
-    b.asystent = (as2 >= 3 || (as2 >= 2 && zad("asystent2", "trening")) ? 1 : 0) + (zad("asystent", "trening") && q("asystent") >= 4 ? 1 : 0);
-    const med = 0.4 * q("fizjo2") + 0.2 * q("masazysta") + 0.25 * q("lekarz") * (zad("lekarz", "powroty") ? 1.3 : 1) + 0.1 * q("dietetyk") + (zad("kondycja", "rehab") ? 0.4 : 0);
-    b.fizjo = Math.min(2, Math.floor(med / 1.3));
-    b.kondycja = (q("dietetyk") >= 3 ? 1 : 0) + (zad("kondycja", "obciazenia") && q("kondycja") >= 3 ? 1 : 0);
-    const dron = st.osoby.some((o) => o.rola === "analityk" && o.smaczki.some((x) => x.kod === "dron") && o.zadanie === "dron");
-    b.analityk = (zad("asystent", "rywal") || zad("asystent2", "rywal") || zad("szefSkautingu", "rywale") || zad("skaut", "rywale") ? 1 : 0) + (dron ? 1 : 0);
-    const skauci = wRoli(st, "skaut").reduce((a, c) => a + (jakosc(c) >= 2 ? 0.5 : 0.25), 0) + (q("dyrektorSportowy") >= 3 ? 0.5 : 0);
-    b.skaut = Math.min(2, Math.floor(skauci));
-    for (const r of Object.keys(b) as RolaSztabu[]) { b[r] = Math.max(0, Math.min(r === "skaut" ? 2 : 1, b[r] ?? 0)); if (!b[r]) delete b[r]; } // umiarkowanie: personel dopełnia etat, nie zastępuje go
-  }
+  const b: StanPersonelu["bonus"] = personelAktywny() ? premieEtatow(st) : {};
   st.bonus = b;
   // koszt: osoby spoza etatów Klub.sztab (etaty liczy sztab.ts); psycholog płatny w planie treningu
   st.kosztKolejki = personelAktywny() ? st.osoby.filter((c) => !c.rdzen && c.rola !== "psycholog" && c.zrodlo !== "murawa").reduce((a, c) => a + c.pensja, 0) : 0;
@@ -178,6 +172,16 @@ export function przelicz(s: StanGry, st: StanPersonelu): void {
   try { for (const x of brakiEtatow(s)) braki.push(x.opis); } catch { /* */ }
   for (const c of st.osoby) if (DEF[c.rola].trener && !licencjaWazna(c, s.sezon)) braki.push(`${nazwaRoli(c.rola, c.plec).toLowerCase()} ${c.nazwisko}: licencja wygasła (brak doszkalania)`);
   st.brakiLicencji = [...new Set(braki)];
+  // obowiązek zastępstwa: licznik dni wakatu funkcji wymaganej (kat. A/B) — rozstrzyga zycieRozbudowa (tydzień)
+  const dz = s.licznikDni ?? 0;
+  const wak: Record<string, number> = {};
+  for (const w of wymogiPersonelu(k.poziom)) {
+    if (w.kat === "C") continue;
+    const ok = st.osoby.some((o) => (o.rola === w.rola || (w.zamienniki ?? []).includes(o.rola) || o.funkcje?.includes(w.rola)) && o.kw >= w.minKw);
+    if (!ok) wak[w.rola] = st.wakaty?.[w.rola] ?? dz;
+  }
+  st.wakaty = wak;
+  st.efekty = efektyPersonelu(s, st);
 }
 
 /** Licencja trenerska wymagana od pierwszego trenera na szczeblu klubu gracza (do figuranta i UI). */
@@ -189,7 +193,8 @@ const RANGA: Record<string, number> = { brak: -1, GC: 0, C: 0, B: 1, A: 2, PRO: 
 /** Członkowie sztabu z licencją wystarczającą do prowadzenia drużyny na tym szczeblu (kandydaci na „trenera w protokole”). */
 export function zLicencjaPierwszego(s: StanGry, st: StanPersonelu): CzlonekSztabu[] {
   const w = RANGA[wymaganaTrenera(s)];
-  return st.osoby.filter((o) => (o.rola === "asystent" || o.rola === "asystent2") && RANGA[licencjaZKw(o.rola, o.kw)] >= w && licencjaWazna(o, s.sezon));
+  const tylkoI = !!zasadyZastepstwa(s.kluby[s.mojKlub]?.poziom ?? 9)?.tylkoPierwszyAsystent; // szczebel centralny: trenera zastępuje tylko I asystent
+  return st.osoby.filter((o) => (o.rola === "asystent" || (!tylkoI && o.rola === "asystent2")) && RANGA[licencjaZKw(o.rola, o.kw)] >= w && licencjaWazna(o, s.sezon));
 }
 export { kwZJakosci, pensjaRoli };
 
@@ -199,5 +204,58 @@ export function migrujPersonel(s: StanGry): void {
   if (!p) return;
   if (!p.klubId || !Array.isArray(p.osoby)) { s.personel = undefined; return; }
   p.v ??= 1; p.decyzje ??= []; p.dziennik ??= []; p.typer ??= {}; p.pamiec ??= {}; p.bonus ??= {}; p.kosztKolejki ??= 0; p.brakiLicencji ??= [];
+  // rozbudowa #1153: wersja 1 → 2 dopełnia obsadę leniwie (stanPersonelu → rozbudujObsade), bez utraty dotychczasowych osób
+  if (p.wakaty && typeof p.wakaty !== "object") p.wakaty = undefined;
   for (const o of p.osoby) { o.atr ??= {}; o.smaczki ??= []; o.zadowolenie ??= 60; o.relacjaTrener ??= 50; o.urodziny ??= "01.01"; o.od ??= s.sezon; o.forma ??= "zlecenie"; o.kw ??= 0; }
+}
+
+/** Domyślne obszary skautów i wolontariusze w niższych ligach (hierarchia po budowie). */
+function dopelnijHierarchie(st: StanPersonelu, poziom: number): void {
+  const OBSZARY = ["region", "polska", "zagranica", "mlodziez", "rywale"];
+  st.osoby.filter((o) => o.rola === "skaut").forEach((o, i) => { o.zadanie ??= OBSZARY[i % OBSZARY.length]; });
+  if (poziom >= 6) for (const o of st.osoby) if (o.forma === "spolecznie" && !o.rdzen) o.wolontariusz = true;
+}
+
+/** Migracja obsady 1 → 2 (rozbudowa #1153): stary zapis zachowuje wszystkie osoby; dochodzą specjaliści i kolejne osoby
+ *  w rolach z hierarchią wg obsady szczebla (deterministycznie z klucza, jak przy nowej grze). */
+export function rozbudujObsade(s: StanGry, st: StanPersonelu): void {
+  const k = s.kluby[st.klubId]; if (!k) { st.wersja = 2; return; }
+  const ctx = kontekstKlubu(k);
+  const los = new Los("obsada-v2", k.id, s.sezon);
+  let dodano = 0;
+  for (const m of obsadaSzczebla(k.poziom)) {
+    if (RDZEN_Z[m.rola] || m.rola === "psycholog" || m.rola === "greenkeeper") continue;
+    const jest = st.osoby.filter((o) => o.rola === m.rola).length;
+    for (let i = jest; i < (m.ile ?? 1); i++) {
+      if (!los.szansa(m.szansa)) continue;
+      const c = nowyCzlonek(s, ctx, m.rola, `${k.id}:${m.rola}:${i}:v2`, { forma: m.forma, tylkoMecze: m.tylkoMecze, kwMax: m.kwMax, kwMin: m.kwMin });
+      if (st.osoby.some((x) => x.id === c.id)) continue;
+      st.osoby.push(c); dodano++;
+    }
+  }
+  const fl = funkcjeLaczone(k.poziom, new Set(st.osoby.map((o) => o.rola)));
+  for (const o of st.osoby) o.funkcje = fl[o.rola];
+  dopelnijHierarchie(st, k.poziom);
+  st.pamiec.poziom ??= k.poziom;
+  st.wersja = 2;
+  if (dodano) st.dziennik.unshift({ dzien: s.licznikDni ?? 0, tekst: `Zarząd uporządkował strukturę sztabu — nowe osoby w działach: ${dodano} (specjaliści i kolejni członkowie zespołów).` });
+  przelicz(s, st);
+}
+
+/** Po awansie/spadku: zarząd obsadza brakujące funkcje wymagane licencją (kat. A/B) — minimalne kwalifikacje, forma ze szczebla. */
+export function uzupelnijWymagane(s: StanGry, st: StanPersonelu): string[] {
+  const k = s.kluby[st.klubId]; if (!k) return [];
+  const ctx = kontekstKlubu(k);
+  const out: string[] = [];
+  for (const w of wymogiPersonelu(k.poziom)) {
+    if (w.kat === "C") continue;
+    const ok = st.osoby.some((o) => (o.rola === w.rola || (w.zamienniki ?? []).includes(o.rola) || o.funkcje?.includes(w.rola)) && o.kw >= w.minKw);
+    if (ok) continue;
+    const m = obsadaSzczebla(k.poziom).find((x) => x.rola === w.rola);
+    const c = nowyCzlonek(s, ctx, w.rola, `${k.id}:${w.rola}:wym:${s.sezon}`, { forma: m?.forma ?? "zlecenie", kwMin: w.minKw, kwMax: Math.max(w.minKw, m?.kwMax ?? w.minKw), tylkoMecze: m?.tylkoMecze });
+    st.osoby = st.osoby.filter((o) => !(o.rola === w.rola && o.kw < w.minKw && !o.rdzen));
+    st.osoby.push(c);
+    out.push(`${nazwaRoli(c.rola, c.plec).toLowerCase()}: ${imieINazwisko(c)}`);
+  }
+  return out;
 }

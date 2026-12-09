@@ -1,6 +1,6 @@
 // Budżet sezonu z zarządem (#84): na start sezonu ustalacie wariant budżetu (limit tygodniowych płac + budżet
 // transferowy), a co kwartał (¼ sezonu) zarząd rozlicza wydatki i wyniki względem celu — zaufanie rośnie albo spada.
-import { tabelaLigi } from "./swiat";
+import { progCeluMiejsca, tabelaLigi } from "./swiat";
 import { strefyTabeli } from "./sezon";
 import type { StanGry } from "./types";
 
@@ -46,7 +46,7 @@ export function kwartalZarzadu(s: StanGry, kolejek: number): string | null {
   const k = s.kluby[s.mojKlub]; const liga = s.ligi[k.poziom - 1];
   const t = liga ? tabelaLigi(s, liga) : []; const miejsce = t.findIndex((w) => w.klubId === s.mojKlub) + 1; const n = t.length || 16;
   const place = placeTygodnia(s); const przekr = place / Math.max(1, b.limitPlac);
-  const cel = s.cel ?? ""; const oczek = /Awans|puchary/i.test(cel) ? 3 : /Górna/i.test(cel) ? Math.ceil(n / 2) : n - strefyTabeli(s, k.poziom, n).spadek; // SIL-076: faktyczna strefa spadku
+  const cel = s.cel ?? ""; const oczek = /Awans|puchary/i.test(cel) ? 3 : /Górna/i.test(cel) ? Math.ceil(n / 2) : progCeluMiejsca(cel) ?? n - strefyTabeli(s, k.poziom, n).spadek; // SIL-076: faktyczna strefa spadku
   let zmiana = 0; const uw: string[] = [];
   if (przekr > 1.1) { zmiana -= b.wariant === "ambitny" ? 8 : 5; uw.push(`płace ${zl(place)} przekraczają limit ${zl(b.limitPlac)}`); }
   else if (przekr <= 1) { zmiana += 2; uw.push("płace w budżecie"); }

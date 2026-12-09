@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import WERSJA from "../data/wersja.json";
 import { CZCIONKA, K, web } from "./styl";
+import { PrzyciskZamknij } from "./ds/zamknij";
 import { klatkiKluczowe, ograniczRuch } from "./ds/ruch";
 
 export interface WpisWersji { numer: string; data: string; coNowego: string[] }
@@ -51,7 +52,7 @@ export function ToastAktualizacji() {
           <Text style={{ color: K.akcent, fontSize: 10.5, fontWeight: "900", letterSpacing: 1.4, fontFamily: CZCIONKA }}>ZAKTUALIZOWANO DO WERSJI {wpis.numer} — CO NOWEGO</Text>
           {wpis.coNowego.slice(0, 3).map((p, i) => <Text key={i} style={{ color: "#e9f1fb", fontSize: 13, lineHeight: 18, marginTop: i ? 3 : 5, fontFamily: CZCIONKA }}>• {p}</Text>)}
         </View>
-        <Text accessibilityLabel="Zamknij informację o aktualizacji" style={{ color: "#ffffff", fontSize: 18, fontWeight: "900", paddingHorizontal: 8, fontFamily: CZCIONKA }}>✕</Text>
+        <PrzyciskZamknij onPress={() => setWpis(null)} etykieta="Zamknij informację o aktualizacji" />
       </Pressable>
     </View>
   );

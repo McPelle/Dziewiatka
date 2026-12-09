@@ -113,6 +113,12 @@ Generatory:
 Uwaga: wszystkie narzędzia studia biorą wolny port od systemu (`--bind 127.0.0.1`) — losowy port 8xxx trafiał w serwery
 innych agentów i zrzuty pokazywały cudzy build.
 
+## Interfejs: chowany pasek, zamknięcie okien, przejścia podstron (paczka 6, 9.12)
+* `src/ui/ds/chowanyPasek.tsx` — `ObszarZChowanymPaskiem` (App.tsx, zakładki kariery na telefonie i tablecie pionowo): przewijanie w dół chowa dolny pasek, w górę / do góry listy — pokazuje (jak iOS/Android). Tylko transform na kompozytorze, rezerwa miejsca zmienia się raz i pod paskiem; schowany pasek wyjeżdża też poza strefę „home” (`env(safe-area-inset-bottom)`); histereza 28/18 px, blokada 320 ms, krótka lista — pasek zostaje, odbicie gumki iOS ignorowane; „ogranicz ruch” — bez animacji. `useChowanyPasek()`, `pokazPasekDolny()`, zdarzenie `dz-pokaz-pasek` (używają go `ekranyEtap5.mjs`, `ekranyKariery.mjs` i tester przewijania przed kliknięciem zakładki). Mecz 3D jest oknem nad wszystkim — pasek go nie zasłania.
+* `src/ui/ds/zamknij.tsx` — `PrzyciskZamknij`: wektorowy ✕ (ikona `zamknij`, nie znak czcionki — na części Androidów brak glifu), jasne kółko z obrysem, 44 px. Używają go `PasekArkusza`, `BelkaEkranu`, ds `Okno`, Przewiń kalendarz, karta klubu na mapie województwa. `PasekArkusza numer={…}` — numer na koszulce w pasku profilu zawodnika (#1039). `st.zaslona`: odstęp od wycięcia u góry i z boków (safe-area).
+* `WejscieStrony` (`ds/przejscia.tsx`) — belka w barwach klubu i wjazd treści przy otwarciu podstrony „Więcej” (Sponsorzy, Stroje, Puchar, Reprezentacje…) i przy powrocie do kafli (#1013).
+* Tester: `scripts/przewijanie/tester.mjs --tylko pasek`; silnik 307–309: `scripts/interfejs/tester.ts` (README tamże).
+
 ## Generatory stadionu (karta klubu → „Stadion z lotu ptaka”, projekt trybuny, otoczenie)
 
 | polecenie | co sprawdza |

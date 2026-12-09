@@ -11,6 +11,7 @@
 //  • Koniec sezonu: `zamknijSezonKsiegi` — sumy sezonu i kasa na koniec miesięcy idą do historii (15 sezonów),
 //    szczegóły kolejek i tygodni są kasowane.
 import type { StanGry } from "../types";
+import { korektaWplywu } from "../trudnosc/haki";
 import { KATEGORIE, type KategoriaKsiegi, type KsiegaKlubu, type SezonKsiegi, type StanKsiegi, type Sumy } from "./typy";
 
 const HISTORIA_MAX = 15;
@@ -63,6 +64,7 @@ export function ksieguj(s: StanGry, klubId: string, kwota: number, kat: Kategori
 /** Wpłata/wydatek z księgowaniem: zmienia kasę klubu i zapisuje kategorię. */
 export function wplac(s: StanGry, klubId: string, kwota: number, kat: KategoriaKsiegi): void {
   const k = s.kluby[klubId]; if (!k || !kwota || !Number.isFinite(kwota)) return;
+  kwota = korektaWplywu(s, klubId, kwota, kat); // engine/trudnosc (#1159): sponsorzy i dotacje klubu gracza wg poziomu trudności
   k.kasa += kwota;
   ksieguj(s, klubId, kwota, kat);
 }

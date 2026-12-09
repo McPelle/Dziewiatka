@@ -2,16 +2,14 @@
 import { jestDerby } from "./derby";
 import type { StanGry } from "./types";
 
-export type Trudnosc = "latwy" | "normalny" | "trudny" | "legendarny";
-export const TRUDNOSCI: Record<Trudnosc, { nazwa: string; opis: string; sila: number; budzet: number; cierpliwosc: number }> = {
-  latwy: { nazwa: "Łatwy", opis: "Twoja drużyna gra nieco lepiej, większy budżet, cierpliwy zarząd.", sila: 2, budzet: 1.3, cierpliwosc: 1.5 },
-  normalny: { nazwa: "Normalny", opis: "Realia polskiej piłki bez taryfy ulgowej.", sila: 0, budzet: 1, cierpliwosc: 1 },
-  trudny: { nazwa: "Trudny", opis: "Rywale mocniejsi, mniej pieniędzy, zarząd szybciej traci cierpliwość.", sila: -1.5, budzet: 0.8, cierpliwosc: 0.75 },
-  legendarny: { nazwa: "Legendarny", opis: "Dla mistrzów: wszystko pod górkę. Każdy punkt trzeba wyszarpać.", sila: -3, budzet: 0.65, cierpliwosc: 0.55 },
-};
-export const trudnosc = (s: StanGry): Trudnosc => (s.trudnosc ?? "normalny") as Trudnosc;
-/** Dodatek do siły Twojej drużyny (skala ocen zawodników) wg poziomu trudności. */
-export const bonusTrudnosci = (s: StanGry) => TRUDNOSCI[trudnosc(s)].sila;
+// Poziomy trudności: engine/trudnosc (#1159). Tu tylko zgodność wsteczna dla starych importów.
+import { OPISY, POZIOMY, poziomTrudnosci, type PoziomTrudnosci } from "./trudnosc/poziomy";
+import { calaKarieraNa } from "./trudnosc/stan";
+export type Trudnosc = PoziomTrudnosci;
+export const TRUDNOSCI: Record<Trudnosc, { nazwa: string; opis: string }> = Object.fromEntries(POZIOMY.map((p) => [p, { nazwa: OPISY[p].nazwa, opis: OPISY[p].krotko }])) as Record<Trudnosc, { nazwa: string; opis: string }>;
+export const trudnosc = (s: StanGry): Trudnosc => poziomTrudnosci(s);
+/** Silnik meczu jest uczciwy na każdym poziomie: trudność NIE zmienia siły drużyn (dawny dodatek ±3 usunięty, #1159). */
+export const bonusTrudnosci = (_s: StanGry) => 0;
 
 export interface Osiagniecie { id: string; nazwa: string; opis: string; ikona: string; warunek: (s: StanGry) => boolean }
 const arch = (s: StanGry) => s.archiwumMeczow ?? [];
@@ -58,7 +56,11 @@ export const OSIAGNIECIA: Osiagniecie[] = [
   { id: "bogaty", nazwa: "Skarbnik", opis: "Miej na koncie klubu 1 000 000 zł.", ikona: "💰", warunek: (s) => (s.kluby[s.mojKlub]?.kasa ?? 0) >= 1_000_000 },
   { id: "ratownik", nazwa: "Ratownik", opis: "Zalicz wyzwanie ratunkowe („Strażak” albo „Dziesięć punktów w plecy”).", ikona: "🚒", warunek: (s) => !!(s.osiagnieciaFlagi?.wyz_strazak || s.osiagnieciaFlagi?.wyz_minus10) },
   { id: "wyzwania3", nazwa: "Człowiek do zadań specjalnych", opis: "Zalicz trzy różne wyzwania.", ikona: "🎯", warunek: (s) => Object.keys(s.osiagnieciaFlagi ?? {}).filter((k) => k.startsWith("wyz_")).length >= 3 },
-  { id: "legenda", nazwa: "Legenda", opis: "Zdobądź mistrzostwo na poziomie Legendarnym.", ikona: "👑", warunek: (s) => trudnosc(s) === "legendarny" && suma(s, "tytuly") >= 1 },
+  { id: "legenda", nazwa: "Legenda", opis: "Zdobądź mistrzostwo na poziomie Legendarnym.", ikona: "👑", warunek: (s) => calaKarieraNa(s, "legendarny") && suma(s, "tytuly") >= 1 },
+  { id: "twardaSzkola", nazwa: "Twarda szkoła", opis: "Awansuj, prowadząc całą karierę co najmniej na poziomie Trudnym.", ikona: "🛡", warunek: (s) => calaKarieraNa(s, "trudny") && suma(s, "awanse") >= 1 },
+  { id: "bezTaryfy", nazwa: "Bez taryfy ulgowej", opis: "Awansuj, prowadząc całą karierę na poziomie Bardzo trudnym lub wyższym.", ikona: "🔥", warunek: (s) => calaKarieraNa(s, "bardzoTrudny") && suma(s, "awanse") >= 1 },
+  { id: "legendaAwans", nazwa: "Droga legendy", opis: "Awansuj na poziomie Legendarnym (bez obniżania poziomu).", ikona: "👑", warunek: (s) => calaKarieraNa(s, "legendarny") && suma(s, "awanse") >= 1 },
+  { id: "jedenZapis", nazwa: "Bez cofania czasu", opis: "Rozegraj pełny sezon na Legendarnym w trybie „jeden zapis”.", ikona: "💾", warunek: (s) => !!(s as { trudnoscKariery?: { jedenZapis?: boolean; sezony?: Record<string, number> } }).trudnoscKariery?.jedenZapis && ((s as { trudnoscKariery?: { sezony?: Record<string, number> } }).trudnoscKariery?.sezony?.legendarny ?? 0) >= 1 },
 ];
 
 /** Sprawdza i odblokowuje nowe osiągnięcia. Zwraca komunikaty do wiadomości. */

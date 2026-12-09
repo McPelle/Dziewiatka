@@ -60,7 +60,7 @@ export function przewidywanySklad(s: StanGry, klubId: string): { formacja: strin
     if (ids.length >= 11) return { formacja: s.taktyka.formacja, ids };
     try { return { formacja: s.taktyka.formacja, ids: autoSklad(s, klubId, s.taktyka.formacja) }; } catch { return { formacja: s.taktyka.formacja, ids }; }
   }
-  const formacja = formacjaAI(klubId);
+  const formacja = formacjaAI(klubId, s, s.mojKlub);
   try { return { formacja, ids: autoSklad(s, klubId, formacja) }; } catch { return { formacja, ids: [] }; }
 }
 

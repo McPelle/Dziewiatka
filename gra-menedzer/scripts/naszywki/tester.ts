@@ -442,7 +442,7 @@ async function uklad() {
   const piersMax = (r: any) => { try { const z = zasadyReklam(r); return z.miejsca.includes("piers") ? (z.limity.piers ?? 350) : r.rodzaj === "reprezentacja" ? 0 : 350; } catch { return 350; } };
   const sprawdz = (opis: string, nm: any, kroj: (typeof KROJE)[number], o: { sponsor?: boolean } = {}) => {
     const r = nm.rozgrywki, sl = nm.naszywki.find((n: any) => n.miejsce === "sliniak"), nh = nm.naszywki.filter((n: any) => n.miejsce === "piersNadHerbem");
-    const propSl = sl ? (/betclic/i.test(sl.emblemat?.nazwa ?? "") ? 2.9 : 2.6) : 0, max = piersMax(r), repr = r.rodzaj === "reprezentacja";
+    const propSl = sl ? (/betclic/i.test(sl.emblemat?.nazwa ?? "") ? 2.9 : /^sts$/i.test(sl.emblemat?.nazwa ?? "") ? 1 : 2.6) : 0, max = piersMax(r), repr = r.rodzaj === "reprezentacja";
     for (const jub of repr ? [false] : [false, true]) for (const pn of nh.length ? PROP_NAD : [1]) {
       komb++;
       const naszywki = { prawy: [], lewy: [], nadHerbem: nh.map(() => ({ prop: pn })), ...(sl ? { sliniak: { prop: propSl } } : {}), piersMaxCm2: max, numerPrzod: repr } as any;

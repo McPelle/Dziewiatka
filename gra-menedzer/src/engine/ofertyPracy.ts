@@ -8,6 +8,7 @@ import { przejmijKlub, wartoscKontraktuTrenera, wiadomosc } from "./sezon";
 import { dopKlubu, narzKlubu, zKlubem } from "./odmiana";
 import type { Klub, StanGry } from "./types";
 import { czKlubu } from "./audyt2026/rodzaj";
+import { liczbaOfertPracy, ofertyBezSukcesu, szansaOfertyPracy } from "./trudnosc/haki";
 
 export type OfertaTrenera = NonNullable<StanGry["ofertyTrenera"]>[number];
 /** Umowa trenera wg szczebla klubu (jak u zawodników): zawodowa do II ligi, półzawodowa III–IV, amatorska niżej. */
@@ -62,11 +63,11 @@ export function ofertyPoSezonie(s: StanGry, opt: { wynik: string; puchar: boolea
   s.ofertyTrenera = [];
   if (s.zwolniony) return;
   const dobrze = opt.wynik === "mistrz" || opt.wynik === "awans" || opt.puchar || opt.miejsce <= Math.max(2, Math.ceil(opt.liczba * 0.25)) || s.zarzad >= 75;
-  if (!dobrze) return;
+  if (!dobrze && !ofertyBezSukcesu(s)) return; // trudnosc: na Łatwym wystarcza dobra opinia zarządu
   const sukces = (opt.wynik === "mistrz" ? 2 : opt.wynik === "awans" ? 1 : 0) + (opt.puchar ? 1 : 0);
   const moj = s.kluby[s.mojKlub];
   const odP = najwyzszyMozliwy(s, sukces), doP = Math.min(s.ligi.length, moj.poziom + 1);
-  const lista = tasuj(kandydaci(s, odP, doP)).sort((a, b) => a.poziom - b.poziom).slice(0, sukces >= 2 ? 3 : 2);
+  const lista = tasuj(kandydaci(s, odP, doP)).sort((a, b) => a.poziom - b.poziom).slice(0, liczbaOfertPracy(s, sukces >= 2 ? 3 : 2)); // trudnosc: więcej ofert na Łatwym, mniej na trudniejszych
   for (const k of lista) dodajOferte(s, k, "latem");
 }
 
@@ -95,7 +96,7 @@ export function tydzienOfert(s: StanGry, r: number, n: number) {
   if (r < 3 || r > n - 4 || (pam.wSezonie ?? 0) >= 2 || (s.ofertyTrenera ?? []).some((o) => o.kiedy === "teraz")) return;
   const t = tabelaLigi(s, s.ligi[moj.poziom - 1]); const m = t.findIndex((w) => w.klubId === moj.id) + 1;
   const forma = (m && m <= Math.max(2, Math.ceil(t.length * 0.2)) ? 0.035 : m <= t.length / 2 ? 0.01 : 0) + ((moj.seria ?? 0) >= 4 ? 0.02 : 0) + Math.min(0.02, dorobekTrenera(s) * 0.005);
-  if (!szansa(forma)) return;
+  if (!szansa(szansaOfertyPracy(s, forma))) return; // trudnosc
   const odP = najwyzszyMozliwy(s, 0), doP = Math.min(s.ligi.length, moj.poziom + 1);
   const kand = kandydaci(s, odP, doP).filter((k) => { const p = pozycja(s, k); return p.m > p.z / 2; }); // w trakcie sezonu dzwonią kluby w kryzysie
   if (!kand.length) return;

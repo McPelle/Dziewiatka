@@ -5,6 +5,7 @@
 // reaguje szybciej i trafniej.
 import type { CharakterTrenera } from "../generatorAkcji/trenerAI";
 import type { StanGry } from "../types";
+import { bystroscTrenera } from "../trudnosc/haki";
 
 const GONI: Record<string, string> = {
   "5-4-1": "5-3-2", "5-3-2": "4-4-2", "5-2-3": "4-3-3", "4-5-1": "4-4-2", "4-1-4-1": "4-4-2", "4-3-2-1": "4-4-2",
@@ -18,8 +19,7 @@ const BRONI: Record<string, string> = {
 
 /** Mnożnik „bystrości” trenera AI rywala gracza wg poziomu trudności (reakcja szybsza / trafniejsza). */
 export function bystroscAI(s: StanGry): number {
-  const t = (s as { trudnosc?: string }).trudnosc ?? "normalny";
-  return t === "latwy" ? 0.8 : t === "trudny" ? 1.15 : t === "legendarny" ? 1.3 : 1;
+  return bystroscTrenera(s); // engine/trudnosc (#1159): 0,8 Łatwy … 1,35 Legendarny
 }
 
 /** Nowe ustawienie (albo null): `roznica` — bramki drużyny minus rywala, `zmeczenie` — średnia kondycja XI. */

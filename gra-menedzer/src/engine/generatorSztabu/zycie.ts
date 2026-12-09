@@ -11,6 +11,7 @@ import { DEF, nazwaKw, nazwaRoli } from "./role";
 import { jakosc, licencjaWazna, personelAktywny, pierwszy, przelicz, stanPersonelu, synchronizuj, wymaganaTrenera, zLicencjaPierwszego } from "./stan";
 import type { CzlonekSztabu, DecyzjaSztabu, StanPersonelu } from "./typy";
 import { odprawa } from "./zarzadzanie";
+import { dzienRozbudowy, odpowiedzRozbudowy } from "./zycieRozbudowa";
 import { imieINazwisko, dopKlubu, zKlubem, zKlubu } from "../odmiana";
 import { odm } from "../losuj";
 
@@ -95,6 +96,7 @@ export function dzienSztabu(s: StanGry, data: Date, mecz = false): void {
   nawroty(s, st);
   // tygodniowo
   if (dz % 7 === 0) tydzien(s, st, los);
+  dzienRozbudowy(s, st, mecz); // rozbudowa #1153: staże, obowiązek zastępstwa, chemia → morale, ankieta szatni, dzień meczowy
   // kontrola licencyjna kryteriów personalnych (raz w sezonie, po 3. kolejce — jak sztab.ts → karaLicencyjnaSztabu)
   if (!s.okres && s.kolejka >= 3 && st.kontrolaSezon !== s.sezon) kontrolaLicencyjna(s, st);
   przelicz(s, st);
@@ -142,7 +144,7 @@ function rozliczTypera(s: StanGry, st: StanPersonelu): void {
     if (dokl) { e.pkt += 3; e.trafione++; ileDokl++; najlepszy = c; } else if (tend) e.pkt += 1;
   }
   const los = new Los("typer", s.mojKlub, s.sezon, tk.kolejka);
-  if (najlepszy && los.szansa(0.6)) wpis(s, st, `🎯 Typer sztabu: ${kto(najlepszy)} trafił${najlepszy.plec === "K" ? "a" : ""} dokładny wynik (${w.moje}:${w.ich})${ileDokl > 1 ? ` — razem z ${ileDokl - 1} innymi` : ""}. ${los.z(["Przegrani stawiają pączki.", "Stawka: kawa dla całego biura.", "Kierownik prowadzi tabelę w zeszycie w kratkę.", "Kto ostatni — myje termosy po meczu."])}`);
+  if (najlepszy && los.szansa(0.6)) wpis(s, st, `🎯 Typer sztabu: ${kto(najlepszy)} trafił${najlepszy.plec === "K" ? "a" : ""} dokładny wynik (${w.moje}:${w.ich})${ileDokl > 1 ? ` — razem z ${ileDokl === 2 ? "jeszcze jedną osobą" : `${ileDokl - 1} innymi osobami`}` : ""}. ${los.z(["Przegrani stawiają pączki.", "Stawka: kawa dla całego biura.", "Kierownik prowadzi tabelę w zeszycie w kratkę.", "Kto ostatni — myje termosy po meczu."])}`);
   // gąbka i rytuały po meczu
   const gabka = st.osoby.find((o) => o.smaczki.some((x) => x.kod === "gabka"));
   if (gabka && los.szansa(0.25)) wpis(s, st, `🧽 ${kto(gabka)} i „magiczna gąbka” znów w akcji — ${los.z(["zawodnik po faulu zwijał się z bólu, po gąbce wstał i dograł do końca", "sędzia tylko pokręcił głową, gdy kolejny „ciężko kontuzjowany” wstał po zimnej wodzie", "kibice nagrodzili wbiegnięcie z wiadrem brawami"])}.`);
@@ -251,6 +253,8 @@ export function odpowiedzSztabu(s: StanGry, id: string, opcja: string): string |
     }
   } else if (d.kod === "figurant") {
     if (opcja === "tak") { const c = osoba("osoba"); if (c) { st.figurant = c.id; wpis(s, st, `📝 W protokołach jako pierwszy trener: ${kto(c)}.`); } }
+  } else if (d.kod === "staz" || d.kod === "wnuk") {
+    odpowiedzRozbudowy(s, st, d, opcja);
   } else if (d.kod === "podwyzka") {
     const c = osoba("osoba"); if (!c) return null;
     if (opcja === "tak") { const n = Math.round((c.pensja * 1.15) / 10) * 10; c.pensja = n; c.zadowolenie = Math.min(100, c.zadowolenie + 18); if (c.rdzen && k.sztab?.[c.rdzen]) k.sztab[c.rdzen]!.pensja = n; wpis(s, st, `💰 ${kto(c)} dostaje podwyżkę do ${n.toLocaleString("pl")} zł/tydz.`); }
@@ -274,7 +278,7 @@ function tydzien(s: StanGry, st: StanPersonelu, los: Los): void {
   const rozm = st.osoby.find((o) => (o.rola === "asystent" || o.rola === "asystent2" || o.rola === "psycholog") && (o.zadanie === "rozmowy" || o.zadanie === "indywidualne"));
   if (rozm) for (const z of kadra) if (z.morale < 45) z.morale = Math.min(100, z.morale + 0.4 + jakosc(rozm) * 0.15);
   // doszkalanie trenerów: konferencje szkoleniowe ZPN (ok. 3–4 w sezonie)
-  for (const c of st.osoby) if (DEF[c.rola].trener && c.licencjaOd != null && new Los("doszk", c.id, s.sezon, s.licznikDni).szansa(0.08)) {
+  for (const c of st.osoby) if (DEF[c.rola].trener && c.licencjaOd != null && (c.kw ?? 0) > 0 /* łowca N18: bez uprawnień — nie ma czego przedłużać */ && new Los("doszk", c.id, s.sezon, s.licznikDni).szansa(0.08)) {
     const h = new Los("doszk-h", c.id, s.licznikDni).z([4, 4, 5, 6, 8]);
     c.doszkalanie = (c.doszkalanie ?? 0) + h; k.kasa -= 150 + (6 - k.poziom) * 40;
     if (c.doszkalanie >= 15 && s.sezon >= (c.licencjaOd ?? s.sezon) + 2) { c.licencjaOd = s.sezon; c.doszkalanie = 0; wpis(s, st, `🪪 ${kto(c)} zaliczył${c.plec === "K" ? "a" : ""} doszkalanie (konferencja szkoleniowa ZPN) — licencja ${nazwaKw(c.rola, c.kw)} przedłużona na 3 lata.`); }

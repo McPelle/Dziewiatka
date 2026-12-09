@@ -31,7 +31,10 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
   const out: Naszywka[] = []; let brak: string | undefined; let wersja: WersjaStroju = "ligowa";
   switch (r.rodzaj) {
     case "liga": case "baraz": {
-      const n = naszywkaLigowa(r); if (n) out.push(n);
+      const n = naszywkaLigowa(r);
+      // województwo klubu: liga bez własnego emblematu w zasobach (np. ścieżka domyślna) → znak wojewódzkiego ZPN (naszywkiObraz)
+      if (n && n.emblemat.typ === "liga") { const k = s.kluby[klubId]; const woj = k?.przynaleznosc?.woj ?? k?.woj; if (woj) n.emblemat = { ...n.emblemat, woj }; }
+      if (n) out.push(n);
       out.push(...naszywkiSponsoraLigi(r, o).naszywki);
       break;
     }

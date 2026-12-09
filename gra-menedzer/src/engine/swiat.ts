@@ -972,7 +972,26 @@ export function celSezonu(s: StanGry, klubId: string): string {
   // rezerwy (sekcja klubu): bez prawa awansu do ligi pierwszego zespołu — cel czołówki to górna połowa (rezerwyKlubu/matka.ts)
   if (miejsce <= 3) return s.kluby[klubId] && !awansRezerwMozliwy(s, s.kluby[klubId]) ? "Górna połowa tabeli" : celCzolowki(s.kluby[klubId]?.poziom ?? 9); // SIL-010: w Ekstraklasie nie ma awansu
   if (miejsce <= n / 2) return "Górna połowa tabeli";
+  // najniższa klasa (B/C — bez spadku): „Utrzymanie” byłoby spełnione zawsze — zarząd stawia cel sportowy: miejsce w pierwszej ósemce
+  if ((s.kluby[klubId]?.poziom ?? 0) >= s.ligi.length) return celMiejsca(progMiejscaNajnizszej(n));
   return "Utrzymanie";
+}
+
+// ——— cel „Miejsce w pierwszej ósemce” (najniższa klasa) ———
+const ZBIOROWY_MS: Record<number, string> = { 3: "trójce", 4: "czwórce", 5: "piątce", 6: "szóstce", 7: "siódemce", 8: "ósemce", 9: "dziewiątce", 10: "dziesiątce", 12: "dwunastce" };
+const ZBIOROWY_ODWR: Record<string, number> = Object.fromEntries(Object.entries(ZBIOROWY_MS).map(([k, v]) => [v, Number(k)]));
+/** Próg celu w lidze bez spadku: ok. 60% tabeli (14 drużyn → 8), co najmniej 3, najwyżej przedostatnie miejsce. */
+export function progMiejscaNajnizszej(n: number): number {
+  const x = Math.max(3, Math.min(n - 2, Math.round(n * 0.6)));
+  return ZBIOROWY_MS[x] ? x : ZBIOROWY_MS[x - 1] ? x - 1 : x; // bez „pierwszej jedenastki” (dwuznaczne w piłce)
+}
+/** Nazwa celu: „Miejsce w pierwszej ósemce”. */
+export function celMiejsca(x: number): string { return `Miejsce w pierwszej ${ZBIOROWY_MS[x] ?? `${x}`}`; }
+/** Próg miejsca z celu „Miejsce w pierwszej …” albo null (inne cele). */
+export function progCeluMiejsca(cel: string | undefined | null): number | null {
+  const m = /^Miejsce w pierwszej (\S+)$/.exec(cel ?? "");
+  if (!m) return null;
+  return ZBIOROWY_ODWR[m[1]] ?? (Number(m[1]) || null);
 }
 
 export function silaKlubu(s: StanGry, klubId: string): number {

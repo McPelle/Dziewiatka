@@ -63,3 +63,12 @@ npx tsx scripts/swiat-reprezentacji/tester.ts --pokaz ms2030
 npx tsx scripts/swiat-reprezentacji/test3d.ts           # adapter „Obejrzyj” (kadry, stroje, symulacja meczu), sędziowie FIFA, pogoda poza Polską
 ```
 Dane: `python3 scripts/swiat-reprezentacji/buduj.py` (Wikipedia przez `scripts/kluby-europejskie/wiki.py`, z pamięcią podręczną).
+
+## Paczka 3 (9.12): kategorie młodzieżowe wg konfederacji, historia kariery, kalendarz klubu
+- `katMlodziezowa(z, data, konf)` — UEFA: U-17/U-19/U-21 (ME UEFA), pozostałe konfederacje: U-17/U-20 (MŚ FIFA, mistrzostwa
+  kontynentalne) i U-23 (turniej olimpijski i jego eliminacje — `rocznikU23`: urodzeni od 1.01. roku igrzysk − 23); zawsze wg ROCZNIKA.
+- `zapiszDorobek` (w `powrotyZKadr`) — występy powołanych obcokrajowców gry trafiają do `z.kadry` (profil „Kariera reprezentacyjna”,
+  biografia): każda kategoria, debiut „DD.MM.RRRR vs rywal”, turnieje finałowe; kadra A dodatkowo `kadraStat` jak dotąd.
+- Kalendarz i profil klubu gracza: `src/engine/reprezentacjeKlubu` (`wpisyKadrKalendarza`, `oknaKadry`, `powolaniaKlubu`,
+  `zgrupowanieTeraz`) — tylko odczyt wspólnego API powołań i stanów; podpięte w `ui/KalendarzMiesiac.tsx` i `ui/ProfilZawodnika.tsx`.
+- Tester: `npx tsx scripts/reprezentacje-paczka3/tester.ts`.

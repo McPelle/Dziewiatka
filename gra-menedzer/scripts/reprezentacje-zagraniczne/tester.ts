@@ -7,6 +7,7 @@ import { emblematSvg } from "../../src/ui/reprezentacje/emblematSvg";
 import { KRAJE } from "../../src/engine/generatorReprezentacji/kraje";
 import { kompletNaMecz, strojeRywala } from "../../src/engine/generatorReprezentacji/stroje";
 import { wczytajStrojeRywali } from "../../src/engine/reprezentacjeZagraniczne/stroje";
+import { roznicaKolorow } from "../../src/ui/strojeDane";
 
 const pelny = process.argv.includes("--pelny");
 const bledy: string[] = [], uwagi: string[] = [];
@@ -18,6 +19,7 @@ const MARKI = /\b(Allianz|Emirates|Etihad|Signal Iduna|Red Bull|Strawberry|Frien
 (async () => {
   const kraje = await krajeZ();
   const DZIS = "2026-12-03";
+  let rezerwowe = 0;
   let kadr = 0, zaw = 0, pole = 0, zWlasnymiStrojami = 0, flag = 0, emb = 0, tren = 0, stad = 0;
   const bezKat: Record<string, number> = {};
   for (const kraj of kraje) {
@@ -37,7 +39,16 @@ const MARKI = /\b(Allianz|Emirates|Etihad|Signal Iduna|Red Bull|Strawberry|Frien
       for (const t of [k.powolanie, k.stan]) if (t) ok(!ANG.test(t), `${kraj} ${kat}: angielski tekst w grze „${t.slice(0, 80)}”`);
       if (k.trener) tren += kat === "A" ? 1 : 0;
       const pk = kompletyZ(r, kat);
-      if (kat === "A") { pole += k.pole.length; if (k.pole.length) zWlasnymiStrojami++; if (pk.length < 3) uwagi.push(`${kraj}: ${pk.length} komplet(y) z pola — reszty brak w źródle (nie zgadujemy)`); }
+      if (kat === "A") { pole += k.pole.length; if (k.pole.length) zWlasnymiStrojami++; rezerwowe += k.pole.filter((c) => c.generowany).length; }
+      // paczka 3: KAŻDA kadra ma 3 komplety z pola (domowy, wyjazdowy, trzeci/rezerwowy), rozróżnialne między sobą (prawidło 4)
+      ok(pk.length >= 3, `${kraj} ${kat}: ${pk.length} komplet(y) z pola zamiast 3`);
+      if (pk.length >= 3) {
+        const zlewa = roznicaKolorow(pk[2].baza, pk[0].baza) < 120 || roznicaKolorow(pk[2].baza, pk[1].baza) < 120, tekst = `${kraj} ${kat}: trzeci komplet zlewa się z domowym/wyjazdowym (${pk.map((x) => x.baza).join(", ")})`;
+        // dobrany przez grę (rezerwowy / z kadry A) — musi kontrastować; prawdziwy z infoboksu — tylko uwaga (kolor tła spod nakładki
+        // wzoru Commons, której nie pobrano: .dane/kitimg/*.err — do odświeżenia kity.py, gdy Commons nie limituje)
+        if (pk[2].zrodlo === "generowany" || pk[2].zKadryA !== pk[0].zKadryA) ok(!zlewa, tekst); else if (zlewa && kat === "A") uwagi.push(tekst + " — dane źródła");
+      }
+      ok(new Set(pk.map((x) => x.nazwa)).size === pk.length, `${kraj} ${kat}: powtórzone nazwy kompletów`);
       const br = bramkarzeZ(kraj, pk);
       ok(br.length === 3 || !pk.length, `${kraj} ${kat}: ${br.length} komplety bramkarskie`);
     }
@@ -61,6 +72,8 @@ const MARKI = /\b(Allianz|Emirates|Etihad|Signal Iduna|Red Bull|Strawberry|Frien
   await wczytajStrojeRywali();
   for (const n of ["Szwecja", "Rumunia", "Bośnia i Hercegowina", "Serbia"]) ok(strojeRywala(n, "A").zrodlo === "modul", `${n}: generator reprezentacji nie dostaje prawdziwych strojów`);
   ok(kompletNaMecz("A", "Szwecja", false).rywalKomplet === "domowy", "kompletNaMecz: Szwecja gospodarzem nie w domowym");
+  // generator reprezentacji (mecze Polski): każdy rywal — także młodzieżówki — ma trzeci komplet
+  for (const n of gen) if (n !== "Polska") for (const kat of ["A", "U21", "U19", "U17"] as const) ok(!!strojeRywala(n, kat).trzeci, `${n} ${kat}: generator reprezentacji bez trzeciego kompletu rywala`);
   // kontrast strojów w meczu
   const sw = await reprezentacjaZ("Szwecja"), pl = await reprezentacjaZ("Polska"), ro = await reprezentacjaZ("Rumunia");
   for (const [d, g] of [[sw, pl], [pl, ro], [ro, sw]] as const) {
@@ -69,7 +82,7 @@ const MARKI = /\b(Allianz|Emirates|Etihad|Signal Iduna|Red Bull|Strawberry|Frien
   }
   console.log(`Kraje: ${kraje.length} (w tym wszyscy rywale z generatora: ${gen.length})`);
   console.log(`Kadry: ${kadr} · zawodnicy: ${zaw} · kadry ze stadionem: ${stad}`);
-  console.log(`Kadry A: komplety z pola ${pole} (kraje z własnymi strojami: ${zWlasnymiStrojami}) + 3 bramkarskie (generowane) · flagi ${flag} · emblematy ${emb} · selekcjonerzy ${tren}`);
+  console.log(`Kadry A: komplety z pola ${pole} (kraje z własnymi strojami: ${zWlasnymiStrojami}; trzecie rezerwowe gry z barw flagi: ${rezerwowe}) + 3 bramkarskie (generowane) · flagi ${flag} · emblematy ${emb} · selekcjonerzy ${tren}`);
   console.log(`Brak kategorii: ${Object.entries(bezKat).map(([k, n]) => `${k} ${n}`).join(", ")}`);
   if (uwagi.length) console.log(`Uwagi (${uwagi.length}):\n  ` + uwagi.slice(0, pelny ? 999 : 15).join("\n  ") + (uwagi.length > 15 && !pelny ? `\n  … (+${uwagi.length - 15}, --pelny)` : ""));
   if (bledy.length) { console.log(`BŁĘDY (${bledy.length}):\n  ` + bledy.slice(0, 40).join("\n  ")); process.exit(1); }

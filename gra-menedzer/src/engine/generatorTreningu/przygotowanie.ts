@@ -41,7 +41,8 @@ export function przygotowanieMeczu(s: StanGry): Przygotowanie {
   if (rywF >= 0.4) opis.push("drużyna dobrze przygotowana pod rywala"); else if (rywF <= -0.4 && poz <= 5) opis.push("słabe rozpoznanie rywala");
   const atak = klamp(1 + 0.012 * sfgF + 0.006 * rywF + sw, 0.95, 1.04);
   const obrona = klamp(1 - 0.008 * sfgF - 0.015 * rywF - sw * 0.8, 0.96, 1.05);
-  return { atak, obrona, sfg: klamp(1 + 0.15 * sfgF, 0.9, 1.15), opis };
+  const sfgSztab = s.personel?.klubId === s.mojKlub ? s.personel.efekty?.sfg ?? 0 : 0; // generatorSztabu (#1153): trener SFG i zadania asystentów — cache bez importu
+  return { atak, obrona, sfg: klamp((1 + 0.15 * sfgF) * (1 + sfgSztab), 0.9, 1.25), opis };
 }
 
 /** Skuteczność stałych fragmentów (mnożnik szansy gola z rożnego/wolnego) — hak dla silnika meczu na żywo i realizmu. */

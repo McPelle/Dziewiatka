@@ -1,6 +1,7 @@
 // generatorAwansowSpadkow — tekst dla gracza: zasady opisane naturalnie, BEZ źródeł (polecenie użytkownika: w grze nie pokazujemy
 // numerów uchwał, artykułów, paragrafów, URL-i ani dopisków „źródło”). Źródła zostają w danych (`PrzepisyLigi.zrodla`) dla
 // testerów i raportów (scripts/przepisy-rozgrywek, scripts/zgodnosc).
+import { nazwaLigiTekst } from "../nazwaLigiTekst";
 
 const ZNACZNIK = /(VI\/\d|IX\/\d|XII\/\d|III\/45|V\/65|XI\/\d|\bart\.|§|\bust\.|\bpkt\b|uchw|zał\.|załącznik|[Rr]egulamin\b|[Ss]ystem licencyjny|Aneks|ESA|https?:)/;
 /** Nawias z cytatem przepisu: „(VI/78 art. 11 III ust. 4)”, „(§ 19)”, „(zał. 7 pkt 6–7)”, „(regulamin ZPN)”. */
@@ -23,16 +24,9 @@ export function naturalnie(t: string): string {
   return x;
 }
 
-/** Dopełniacz nazwy ligi do zdań typu „awans do …”: „Klasa A — dolnośląska (Wrocław 1)” → „klasy A — dolnośląskiej (Wrocław 1)”,
- *  „IV liga śląska” → „IV ligi śląskiej”, „Betclic 3. Liga, gr. I” → „3. Ligi, gr. I”, „PKO BP Ekstraklasa” → „Ekstraklasy”. */
+/** Dopełniacz nazwy ligi do zdań typu „awans do …” — z jednej funkcji nazw lig (engine/nazwaLigiTekst, audyt 2026 uwaga 307):
+ *  oficjalna nazwa ze sponsorem („IV liga TEXOM małopolska” → „TEXOM Małopolskiej 4. Ligi”, „PKO BP Ekstraklasa” → „PKO BP Ekstraklasy”),
+ *  a liga bez nazwy oficjalnej — opisowo („Klasa A — dolnośląska (Wrocław 1)” → „klasy A — dolnośląskiej (Wrocław 1)”). */
 export function dopLigi(nazwa: string): string {
-  const przym = (w: string) => (/[kg]a$/.test(w) ? w.slice(0, -1) + "iej" : /a$/.test(w) ? w.slice(0, -1) + "ej" : w);
-  let x = nazwa.replace(/^(PKO BP |Betclic )/, "");
-  x = x.replace(/^Ekstraklasa/, "Ekstraklasy")
-    .replace(/^(\d\.) Liga/, "$1 Ligi")
-    .replace(/^([IV]+) liga/, "$1 ligi")
-    .replace(/^Klasa okręgowa/, "klasy okręgowej")
-    .replace(/^Klasa ([ABC])\b/, "klasy $1");
-  // pierwszy przymiotnik regionu (po głowie nazwy i ew. sponsorze tytularnym, przed nawiasem; „grupa” to nie przymiotnik — Audyt 2026): „— dolnośląska”, „śląska”, „zachodniopomorska — grupa IV”
-  return x.replace(/^((?:klasy okręgowej|klasy [ABC]|[IV]+ ligi)(?: —)? (?:[A-ZŁŚŻ0-9]{2,} )?)(?!grupa\b)([a-ząćęłńóśźż-]+a)\b/, (_m, a: string, b: string) => a + przym(b));
+  return nazwaLigiTekst(nazwa, "awans", "D");
 }

@@ -2,14 +2,16 @@ import { Odtwarzacz } from "./Odtwarzacz";
 import { UstawieniaDzwieku } from "./dzwiek/UstawieniaDzwieku";
 import { postarzanieZdjec, ustawPostarzanieZdjec } from "../engine/generatorStarzenia"; // generator starzenia: opcja dla osób ze zdjęciem
 import { HistoriaTransferow } from "./HistoriaTransferow";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Osiagniecia } from "./Osiagniecia";
+import { PanelTrudnosci } from "./trudnosc/WyborTrudnosci";
 import { MapaWojewodztwa } from "./MapaWojewodztwa";
 import { SerwisKraj } from "./SerwisKraj";
 import { DniKlubu } from "./DniKlubu";
 import { motywKlubu, paletaKlubu, ustawMotywKlubu, ustawZnakWodny, zastosujMotyw, znakWodny, akcentA } from "./motyw";
 import { BelkaEkranu } from "./ds/naglowki";
-import { tekstWersji, wersjaGry } from "./wersja"; // numer wersji w Ustawieniach (Grafika)
+import { WejscieStrony } from "./ds/przejscia";
+import { tekstWersji, wersjaGry } from "./wersja"; // numer wersji w Ustawieniach (Grafika) // #1013: przejście przy otwarciu podstrony i powrocie do kafli
 import { Herb } from "./Herb";
 import { SklepKibica } from "./sklepKibica/SklepKibica";
 import { Dziennik } from "./Dziennik";
@@ -105,13 +107,15 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   // baner informacji zwrotnej w motywie (zamiast blokującego window.alert)
   const [info, setInfo] = useState<{ t: string; blad?: boolean } | null>(null);
   const pokazInfo = (t: string, blad?: boolean) => { setInfo({ t, blad }); setTimeout(() => setInfo((x) => (x?.t === t ? null : x)), 3500); };
-  const zamknij = () => setOtw(null);
+  const wrocil = useRef(false); // powrót z podstrony „inline” → kafle wjeżdżają z lewej (przy wejściu w zakładkę przeciera już przejście zakładek)
+  const zamknij = () => { wrocil.current = !!(otw && WPISY.find((w) => w.key === otw)?.tryb === "inline"); setOtw(null); };
 
   // Ekran pełnoekranowy dla widoków typu „inline” (Sponsorzy, Stroje, Puchar) z paskiem powrotu.
   const inlineOtwarte = otw && WPISY.find((w) => w.key === otw)?.tryb === "inline" ? otw : null;
   if (inlineOtwarte) {
     const wpis = WPISY.find((w) => w.key === inlineOtwarte)!;
     return (
+      <WejscieStrony klucz={inlineOtwarte} kierunek={1} akcent={motywKlubu() ? M.akcent : K.akcent} akcent2={motywKlubu() ? M.akcent2 : "#ffffff"}>
       <View style={st.ekran}>
         {/* wspólny renderer nagłówków (ds/naglowki) w barwach klubu — ten sam język co kurtyna przejść i belki poza karierą */}
         <BelkaEkranu wewnatrz tytul={wpis.nazwa} ikona={wpis.ikona} podtytul={wpis.opis} nadtytul={s.kluby[s.mojKlub]?.nazwa ?? "Centrum klubu"} onWstecz={zamknij}
@@ -133,11 +137,14 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "wieluGraczy" && <GraWieloosobowa s={s} odswiez={odswiez} />}
         </View>
       </View>
+      </WejscieStrony>
     );
   }
 
   const klub = s.kluby[s.mojKlub];
+  const animKafle = wrocil.current; wrocil.current = false;
   return (
+    <WejscieStrony klucz="kafle" kierunek={-1} animuj={animKafle} akcent={motywKlubu() ? M.akcent : K.akcent} akcent2={motywKlubu() ? M.akcent2 : "#ffffff"}>
     <View style={st.ekran}>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
         {/* belka ekranu w barwach klubu — ten sam klocek co zakładki kariery (ds/ekrany NaglowekZakladki, etap 3) */}
@@ -195,6 +202,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         ))}
         {/* widżety klubu pod kafelkami działów — menu zaczyna się od razu pod zapisem */}
         <TytulSekcji tytul="Klub i otoczenie" styl={{ marginTop: 20 }} />
+        <PanelTrudnosci s={s} odswiez={odswiez} />
         <Osiagniecia s={s} odswiez={odswiez} />
         <MapaWojewodztwa s={s} odswiez={odswiez} />
         <WydzialGier s={s} odswiez={odswiez} />
@@ -224,6 +232,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <Encyklopedia widoczny={otw === "encyklopedia"} onClose={zamknij} />
       <AutorzyZdjec widoczny={otw === "autorzy"} onClose={zamknij} />
     </View>
+    </WejscieStrony>
   );
 }
 

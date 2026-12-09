@@ -46,7 +46,7 @@ if (ETAP4) {
       pr.sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth); if (pr[0]) pr[0].scrollTop = pr[0].scrollHeight;
     }).catch(() => {});
     const zrzutDol = async (n) => { await naDol(); await czekaj(700); await naDol(); await zrzut(`${n}_dol`); };
-    const klik = async (t, { dok = true, ostatni = true, timeout = 20000 } = {}) => { try { const l = p.getByText(t, { exact: dok }); const el = ostatni ? l.last() : l.first(); await el.waitFor({ state: "visible", timeout }); await el.scrollIntoViewIfNeeded().catch(() => {}); await el.click({ timeout: 15000 }); await czekaj(900); return true; } catch { console.log("  brak:", t); return false; } };
+    const klik = async (t, { dok = true, ostatni = true, timeout = 20000 } = {}) => { try { await p.evaluate(() => dispatchEvent(new Event("dz-pokaz-pasek"))).catch(() => {}); await czekaj(300); /* chowany dolny pasek (ds/chowanyPasek) */ const l = p.getByText(t, { exact: dok }); const el = ostatni ? l.last() : l.first(); await el.waitFor({ state: "visible", timeout }); await el.scrollIntoViewIfNeeded().catch(() => {}); await el.click({ timeout: 15000 }); await czekaj(900); return true; } catch { console.log("  brak:", t); return false; } };
     const wstecz = async () => { const w = p.getByRole("button", { name: /^Wstecz$/ }).last(); if (await w.isVisible().catch(() => false)) await w.click({ timeout: 5000 }).catch(() => {}); else await p.keyboard.press("Escape").catch(() => {}); await czekaj(1000); };
     // ——— A: bez kariery — menu, kreator, Szybki mecz (+ przedmeczowy), Wyzwania, Wczytaj ———
     await p.goto(`http://127.0.0.1:${port}/`, { timeout: 120000 });

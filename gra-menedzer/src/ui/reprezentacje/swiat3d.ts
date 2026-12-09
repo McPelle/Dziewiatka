@@ -12,6 +12,7 @@ import { STROJE_BRAMKARZY } from "../../data/strojeBramkarzy";
 import { bramkarzeZ } from "./strojeReprezentacji";
 import { reprZEdycji, ustawKontekstReprezentacji } from "../../engine/generatorNaszywek";
 import { logoEdycjiSwiata } from "../../engine/naszywkiReprezentacji";
+import { numeryKadry } from "../../engine/kompletMeczowy/nadruki";
 
 /** Obniżenie poziomu umiejętności kadr młodzieżowych względem kadry A. */
 const MLODZIEZ: Record<string, number> = { A: 0, U21: 7, U20: 9, U19: 12, U18: 14, U17: 16, U16: 18, U15: 20 };
@@ -26,6 +27,7 @@ function zamienKlub(w: StanGry, id: string, kod: string, r: ReprezentacjaPelnaZ,
   const k = w.kluby[id]; const nazwa = nazwaKraju(kod);
   for (const zid of k.zawodnicy) delete w.zawodnicy[zid];
   const L = poziomKadry(pkt, kat); const nowi: string[] = [];
+  const numery = numeryKadry(lista.slice(0, 26)); // bez dubli (dawniej nr ?? kolejność)
   lista.slice(0, 26).forEach((z, i) => {
     const poz: Pozycja = z.poz || "POM"; const wiek = z.wiek ?? 26;
     // siła: najlepsi (pierwsi w kadrze, kapitan) nieco wyżej — rozrzut ±4 wokół poziomu kraju
@@ -35,7 +37,7 @@ function zamienKlub(w: StanGry, id: string, kod: string, r: ReprezentacjaPelnaZ,
       id: `swiat3d:${z.id}`, imie: z.imie, nazwisko: z.nazwisko, poz, atrybuty: at, kraj: nazwa === "Polska" ? undefined : nazwa, wiek, umiej: um, potencjal: um,
       kondycja: 100, forma: 0, pensja: 0, klubId: id, kontuzja: 0, podatnosc: 1, urazy: 0, gole: 0, asysty: 0, czysteKonta: 0, mecze: 0,
       kontraktTyp: "zawodowy", kontraktDo: w.sezon + 2, kartki: 0, zawieszenie: 0, morale: 75, prosiOTransfer: false, noga: "prawa",
-      numer: z.nr ?? i + 1, kariera: [], dna: z.dna, wzrost: z.wzrost, waga: z.waga,
+      numer: numery[i], kariera: [], dna: z.dna, wzrost: z.wzrost, waga: z.waga,
     } as unknown as Zawodnik;
     w.zawodnicy[zz.id] = zz; nowi.push(zz.id);
   });

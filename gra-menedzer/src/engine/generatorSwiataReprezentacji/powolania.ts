@@ -67,13 +67,42 @@ export function powolaniaSwiata(s: StanGry, t: string): PowolanieInfo[] {
 rejestrujPowolania("swiat", powolaniaSwiata);
 hakiDnia.push(powolaniaDnia);
 
-/** Kadra młodzieżowa (U-17 / U-19 / U-21) wg ROCZNIKA w sezonie okna — najmłodsza, w której zawodnik się mieści (regulaminy ME U-17/U-19
- *  i U-21 UEFA, MŚ U-17/U-20 FIFA: „urodzeni od 1.01.…”; ta sama reguła co kadry PZPN — generatorReprezentacji/dane.ts). Za stary — null. */
-export function katMlodziezowa(z: Pick<Zawodnik, "dataUr" | "wiek">, dataIso: string): "U17" | "U19" | "U21" | null {
+/** Najstarszy rocznik U-23 w sezonie rJ/rJ+1: turniej olimpijski i jego eliminacje (Puchar Azji U-23, PNA U-23, Preolímpico) —
+ *  „urodzeni od 1.01. roku igrzysk − 23” (Paryż 2024: od 2001, Los Angeles 2028: od 2005); poza cyklem olimpijskim — rok turnieju − 23. */
+export const rocznikU23 = (rJ: number): number => { const io = [rJ + 1, rJ + 2].find((y) => y % 4 === 0); return (io ?? rJ + 1) - 23; };
+const rocznikKat = (k: KatMl, rJ: number): number => (k === "U23" ? rocznikU23(rJ) : KADRY[k].rocznik(rJ) ?? 0);
+export type KatMl = "U17" | "U19" | "U20" | "U21" | "U23";
+/** Kategorie młodzieżowe federacji wg konfederacji: UEFA — U-17, U-19, U-21 (ME UEFA); pozostałe — U-17, U-20 (MŚ FIFA i mistrzostwa
+ *  kontynentalne U-17/U-20) i U-23 (turniej olimpijski i jego eliminacje). */
+export const kategorieMlodziezowe = (konf: string | undefined): KatMl[] => (konf && konf !== "UEFA" ? ["U17", "U20", "U23"] : ["U17", "U19", "U21"]);
+
+/** Kadra młodzieżowa wg ROCZNIKA w sezonie okna — najmłodsza kategoria konfederacji, w której zawodnik się mieści (regulaminy
+ *  ME U-17/U-19 i U-21 UEFA, MŚ U-17/U-20 FIFA, turniej olimpijski U-23: „urodzeni od 1.01.…”; ta sama reguła co kadry PZPN —
+ *  generatorReprezentacji/dane.ts). Za stary — null. `konf` brak = UEFA. */
+export function katMlodziezowa(z: Pick<Zawodnik, "dataUr" | "wiek">, dataIso: string, konf?: string): KatMl | null {
   const rJ = Number(dataIso.slice(5, 7)) >= 7 ? Number(dataIso.slice(0, 4)) : Number(dataIso.slice(0, 4)) - 1;
   const rok = z.dataUr && /\d{4}$/.test(z.dataUr) ? Number(z.dataUr.slice(-4)) : Number(dataIso.slice(0, 4)) - z.wiek;
-  for (const k of ["U17", "U19", "U21"] as const) if (rok >= (KADRY[k].rocznik(rJ) ?? 0)) return k;
+  for (const k of kategorieMlodziezowe(konf)) if (rok >= rocznikKat(k, rJ)) return k;
   return null;
+}
+
+/** Dorobek w karierze reprezentacyjnej zawodnika gry (z.kadry — profil „Kariera reprezentacyjna”, biografia): każda kategoria
+ *  (A i młodzieżowe), debiut z datą i rywalem, turnieje finałowe. Kadra A — także kadraStat (zestawienia, kamienie milowe). */
+export function zapiszDorobek(z: Zawodnik, p: Pow, mecze: { e: Edycja; m: { d: string; a: string; b: string } }[], zagral: number, gole: number): boolean {
+  if (!zagral) return false;
+  const kraj = nazwaKraju(p.kraj), druzyna = p.kat === "A" ? kraj : `${kraj} ${p.kat.replace("U", "U-")}`;
+  const rJ = Number(p.od.slice(5, 7)) >= 7 ? Number(p.od.slice(0, 4)) : Number(p.od.slice(0, 4)) - 1;
+  const d = (z.kadry ??= []);
+  let w = d.find((x) => x.druzyna === druzyna);
+  if (!w) { w = { druzyna, od: rJ, do: null, mecze: 0, gole: 0 }; d.push(w); }
+  const debiut = !w.mecze;
+  if (!w.mecze && !w.debiut) {
+    const m0 = [...mecze].sort((a, b) => a.m.d.localeCompare(b.m.d))[0]?.m;
+    w.debiut = m0 ? `${m0.d.split("-").reverse().join(".")} vs ${nazwaKraju(m0.a === p.kraj ? m0.b : m0.a)}` : p.od.split("-").reverse().join(".");
+  }
+  w.mecze += zagral; w.gole += gole; w.do = null;
+  for (const { e } of mecze) if (e.def === "turniej" || e.def === "goldcup") { const t = e.nazwa; if (!(w.turnieje ??= []).includes(t)) w.turnieje.push(t); }
+  return debiut;
 }
 
 /** Kandydaci gry (obcokrajowcy z każdej ligi, z kodem FIFA) — raz na dzień ogłoszenia. */
@@ -100,7 +129,7 @@ export function powolajNaOkno(s: StanGry, sw: StanSwiata, o: OknoFifa, cichy: bo
     const pA = progPowolania(pkt, "A");
     const szansaA = Math.max(0, Math.min(1, (z.umiej - pA + 3) / 6)) * (z.wiek <= 34 ? 1 : 0.6);
     if (szansaA > 0 && r.f() < szansaA && (naKraj[`${kod}A`] ?? 0) < 23) kat = "A";
-    else if (z.wiek <= 22) { const kk = katMlodziezowa(z, o.od); if (!kk) continue; const p = progPowolania(pkt, kk); if (z.umiej >= p && r.szansa(Math.min(1, (z.umiej - p + 2) / 5)) && (naKraj[`${kod}${kk}`] ?? 0) < 23) kat = kk; }
+    else if (z.wiek <= 22) { const kk = katMlodziezowa(z, o.od, PO_KODZIE[kod]?.konf); if (!kk) continue; const p = progPowolania(pkt, kk); if (z.umiej >= p && r.szansa(Math.min(1, (z.umiej - p + 2) / 5)) && (naKraj[`${kod}${kk}`] ?? 0) < 23) kat = kk; }
     if (!kat) continue;
     naKraj[`${kod}${kat}`] = (naKraj[`${kod}${kat}`] ?? 0) + 1;
     const pod = podrozKadry(kod);
@@ -170,6 +199,7 @@ export function powrotyZKadr(s: StanGry, sw: StanSwiata, t: string, cichy: boole
     z.morale = Math.min(100, z.morale + (zagral ? 5 : 2));
     z.reprezentant = p.kat === "A" ? nazwaKraju(p.kraj) : `${nazwaKraju(p.kraj)} ${p.kat.replace("U", "U-")}`;
     if (p.kat === "A" && zagral) { const k = (z.kadraStat ??= { kraj: nazwaKraju(p.kraj), mecze: 0, gole: 0 }); if (k.kraj === nazwaKraju(p.kraj)) { const przed = k.mecze; k.mecze += zagral; k.gole += gole; if (!przed) k.debiut = p.od; milowy = kamienMilowy(przed, k.mecze); } }
+    if (zapiszDorobek(z, p, mecze.slice(0, zagral), zagral, gole) && !milowy) milowy = p.kat === "A" ? "debiut w reprezentacji" : `debiut w kadrze ${p.kat.replace("U", "U-")}`; // historia kariery: wszystkie kategorie, debiut z rywalem, turnieje
     let uraz = "";
     if (zagral && r.szansa(0.025 * zagral * (1 + pod.strefy / 12))) { const t2 = r.wazone(TYPY_URAZOW.filter((x) => x.lekki || x.dni[1] <= 42), (x) => x.waga)!; const dni = r.int(t2.dni[0], t2.dni[1]); nadajUraz(s, z, t2.typ, dni); uraz = `${t2.typ}, ok. ${dni} dni`; }
     // świadczenia dla klubu (tylko kadry A; Polaków rozlicza generator PZPN)

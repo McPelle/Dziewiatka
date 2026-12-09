@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import type { Klub, StanGry } from "../engine/types";
 import { Herb } from "./Herb";
-import { importujZPliku, wklejZapisZeSchowka, listaZapisow, usunSlot, wczytaj as wczytajAuto, wczytajSlot, type MetaZapisu } from "./zapis";
+import { importujZPliku, wklejZapisZeSchowka, listaZapisow, powodOdmowyWczytania, usunSlot, wczytaj as wczytajAuto, wczytajSlot, type MetaZapisu } from "./zapis";
 import { CZCIONKA, K, st } from "./styl";
 import { KartaWyboru } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
@@ -30,7 +30,7 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
   const wczytaj = async (m: MetaZapisu) => {
     const s = await wczytajSlot(m.id).catch(() => null);
     if (s) onWczytaj(s);
-    else komunikat(`Nie udało się wczytać zapisu „${m.nazwa}” — plik zapisu jest uszkodzony albo niekompletny.`);
+    else komunikat(powodOdmowyWczytania() ?? `Nie udało się wczytać zapisu „${m.nazwa}” — plik zapisu jest uszkodzony albo niekompletny.`);
   };
 
   return (
@@ -63,7 +63,7 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
               <Pressable onPress={() => wczytaj(m)} accessibilityRole="button" accessibilityLabel={`Wczytaj ${m.nazwa}`} style={{ flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center" }}>
                 <Text numberOfLines={1} style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }}>{m.nazwa}</Text>
                 <Text numberOfLines={1} style={{ color: K.szary, fontSize: 12, marginTop: 1, fontFamily: CZCIONKA }}>{m.liga} · sezon {m.sezon}{m.trener ? ` · ${m.trener}` : ""}</Text>
-                <Text style={{ color: K.szary, fontSize: 10.5, opacity: 0.8, marginTop: 1, fontFamily: CZCIONKA }}>zapisano {kiedyTekst(m.kiedy)}</Text>
+                <Text style={{ color: K.szary, fontSize: 10.5, opacity: 0.8, marginTop: 1, fontFamily: CZCIONKA }}>Zapisano {kiedyTekst(m.kiedy)}</Text>
               </Pressable>
               <Pressable onPress={() => wczytaj(m)} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 11, paddingHorizontal: 13, minHeight: 44, justifyContent: "center", marginLeft: 8, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
                 <Text style={{ color: K.naZlocie, fontWeight: "900", fontSize: 13, fontFamily: CZCIONKA }}>Wczytaj</Text>

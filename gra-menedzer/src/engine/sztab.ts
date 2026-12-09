@@ -303,15 +303,14 @@ export function kwalifikacjaSztabu(p: Pracownik): string {
 export interface WymogLicencyjny { rola: RolaSztabu; minPoziom: number; opis: string }
 /** Kryteria personalne licencji wg szczebla (uproszczenie Podręcznika Licencyjnego PZPN / regulaminów ZPN). */
 export function wymogiLicencyjne(poziomKlubu: number): WymogLicencyjny[] {
+  // Podręczniki Licencyjne PZPN (Ekstraklasa 2026/27 P.07/P.09/P.12; I liga 2023/24 P.07/P.09; 2 Liga 2023/24 P.06/P.08):
+  // I asystent — ważna licencja co najmniej UEFA A; trener bramkarzy pierwszego zespołu — UEFA Goalkeeper A (tylko Ekstraklasa);
+  // fizjoterapeuta z wykształceniem kierunkowym. Trener przygotowania motorycznego i analityk nie są kryterium licencyjnym.
   if (poziomKlubu <= 1) return [
-    { rola: "asystent", minPoziom: 4, opis: "II trener z licencją UEFA A" }, { rola: "bramkarzy", minPoziom: 4, opis: "trener bramkarzy UEFA GK A" },
-    { rola: "kondycja", minPoziom: 3, opis: "trener przygotowania motorycznego" }, { rola: "fizjo", minPoziom: 3, opis: "fizjoterapeuta (PWZFz)" },
-    { rola: "analityk", minPoziom: 2, opis: "analityk (Ekstraklasa — analiza wideo)" }];
-  if (poziomKlubu === 2) return [
-    { rola: "asystent", minPoziom: 3, opis: "II trener z licencją UEFA B" }, { rola: "bramkarzy", minPoziom: 3, opis: "trener bramkarzy UEFA GK B" },
-    { rola: "kondycja", minPoziom: 2, opis: "trener przygotowania motorycznego" }, { rola: "fizjo", minPoziom: 3, opis: "fizjoterapeuta (PWZFz)" }];
-  if (poziomKlubu === 3) return [
-    { rola: "asystent", minPoziom: 3, opis: "II trener z licencją UEFA B" }, { rola: "bramkarzy", minPoziom: 2, opis: "trener bramkarzy" }, { rola: "fizjo", minPoziom: 2, opis: "fizjoterapeuta/masażysta" }];
+    { rola: "asystent", minPoziom: 4, opis: "I asystent z licencją UEFA A" }, { rola: "bramkarzy", minPoziom: 4, opis: "trener bramkarzy UEFA GK A" },
+    { rola: "fizjo", minPoziom: 3, opis: "fizjoterapeuta (PWZFz)" }];
+  if (poziomKlubu === 2 || poziomKlubu === 3) return [
+    { rola: "asystent", minPoziom: 4, opis: "I asystent z licencją UEFA A" }, { rola: "fizjo", minPoziom: 2, opis: "fizjoterapeuta (wykształcenie kierunkowe)" }];
   if (poziomKlubu === 4) return [{ rola: "fizjo", minPoziom: 1, opis: "opieka medyczna (masażysta/fizjoterapeuta)" }];
   return [];
 }

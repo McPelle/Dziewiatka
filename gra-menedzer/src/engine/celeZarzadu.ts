@@ -6,7 +6,7 @@
 import { awansRezerwMozliwy } from "./rezerwyKlubu/matka";
 import type { StanGry } from "./types";
 import { CEL_PUCHARY, celSezonu, silaKlubu } from "./swiat";
-import { dopLigi } from "./generatorAwansowSpadkow/tekst";
+import { nazwaLigiTekst } from "./nazwaLigiTekst";
 
 export type CelDlugo = NonNullable<StanGry["celDlugo"]>;
 /** start — nowa kariera / przejęcie klubu; awans / spadek — klub zmienił szczebel; kolejny — poprzedni cel osiągnięty. */
@@ -38,8 +38,9 @@ function termin(s: StanGry, lata: number, poSezonie: boolean): number {
 export function wyznaczCelDlugo(s: StanGry, klubId: string, kontekst: KontekstCelu, poSezonie: boolean, podnies = false): CelDlugo | undefined {
   const k = s.kluby[klubId]; if (!k) return undefined;
   const p = k.poziom;
-  const liga = dopLigi(s.ligi[p - 1]?.nazwa ?? "ligi");
-  const wyzejN = s.ligi[p - 2]?.nazwa, wyzej = wyzejN ? dopLigi(wyzejN) : undefined;
+  // cel zarządu = mowa potoczna: zwykła nazwa szczebla („awans do IV ligi”), nie oficjalna ze sponsorem (engine/nazwaLigiTekst)
+  const liga = nazwaLigiTekst(s.ligi[p - 1]?.nazwa ?? "ligi", "cel", "D", p);
+  const wyzejN = s.ligi[p - 2]?.nazwa, wyzej = wyzejN ? nazwaLigiTekst(wyzejN, "cel", "D", p - 1) : undefined;
   const najnizsza = p >= s.ligi.length;
   const { sila, ranga } = rangaKlubuWLidze(s, klubId);
   const ren = k.renoma ?? 0.3;
@@ -99,7 +100,8 @@ export function celSezonuZgodny(s: StanGry, cel: string): string {
 }
 
 /** Stare zapisy: cel długofalowy z innego szczebla (np. „górna połowa Ekstraklasy” po spadku) — liczony od nowa;
- *  cel sezonu niemożliwy na tym szczeblu (awans w Ekstraklasie, puchary poza nią) — też. */
+ *  cel sezonu niemożliwy na tym szczeblu (awans w Ekstraklasie, puchary poza nią) — też; w najniższej klasie (bez spadku)
+ *  „Utrzymanie” → cel sportowy („Miejsce w pierwszej ósemce”). */
 export function poprawCelDlugo(s: StanGry): boolean {
   const k = s.kluby[s.mojKlub];
   if (s.zwolniony || !k) return false;
@@ -108,6 +110,6 @@ export function poprawCelDlugo(s: StanGry): boolean {
     const c = wyznaczCelDlugo(s, s.mojKlub, k.poziom > s.celDlugo!.startPoziom ? "spadek" : "awans", false);
     if (c) { s.celDlugo = c; zmiana = true; }
   }
-  if (zmiana || (k.poziom === 1 && s.cel === "Awans") || (k.poziom > 1 && s.cel === CEL_PUCHARY)) { s.cel = celSezonuZgodny(s, celSezonu(s, s.mojKlub)); zmiana = true; }
+  if (zmiana || (k.poziom === 1 && s.cel === "Awans") || (k.poziom > 1 && s.cel === CEL_PUCHARY) || (k.poziom >= s.ligi.length && s.cel === "Utrzymanie" && !s.celPodniesiony)) { s.cel = celSezonuZgodny(s, celSezonu(s, s.mojKlub)); zmiana = true; }
   return zmiana;
 }

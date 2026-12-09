@@ -17,9 +17,13 @@ import { LogoLigi, nazwaLogoSzczebla } from "./LogoLigi";
 import Svg, { Path } from "react-native-svg";
 import { kontur } from "../data/granice";
 import { KreatorKlubu } from "./KreatorKlubu";
+import { WyborTrudnosci } from "./trudnosc/WyborTrudnosci";
+import { ustawPoziomStart } from "../engine/trudnosc/stan";
+import type { PoziomTrudnosci } from "../engine/trudnosc/poziomy";
 import { stworzWlasnyKlub } from "../engine/wlasnyKlub";
 import { cien, CZCIONKA, ikona3D, K, st, szklo3D } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
+import { odm } from "../engine/losuj";
 import { ChipIkony, KartaWyboru, KrokiKreatora } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
 import { KOL, ODST, TYP, WEB } from "./ds/tokeny";
@@ -132,6 +136,8 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
   const [trener, setTrener] = useState("");
   const [tryb, setTryb] = useState<TrybGry>("kariera");
   const [ziarno, setZiarno] = useState(0);
+  const [trudn, setTrudn] = useState<PoziomTrudnosci>("sredni"); // poziom trudności (#1159)
+  const [jedenZapis, setJedenZapis] = useState(false);
   const [widok, setWidok] = useState<Widok>({ typ: "root" });
   const cache = useRef<Map<string, StanGry>>(new Map());
   const [, setGotowe] = useState(0);
@@ -166,7 +172,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
     const sw = budujSwiat(sciezkaId);
     sw.trener = trener.trim() || domyslnyTrener();
     rozpocznijKariere(sw, klubId);
-    ustawTryb(sw, tryb);
+    ustawTryb(sw, tryb); ustawPoziomStart(sw, trudn, { jedenZapis }); // engine/trudnosc (#1159)
     onStart(sw);
   };
 
@@ -197,7 +203,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
       sw.trener = trener.trim() || domyslnyTrener();
       const id = stworzWlasnyKlub(sw, o);
       rozpocznijKariere(sw, id);
-      ustawTryb(sw, tryb);
+      ustawTryb(sw, tryb); ustawPoziomStart(sw, trudn, { jedenZapis }); // engine/trudnosc (#1159)
       onStart(sw);
     }} />;
   }
@@ -253,7 +259,7 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
     const kluby = [...liga.kluby].sort((a, b) => sw.kluby[a].nazwa.localeCompare(sw.kluby[b].nazwa, "pl"));
     return (
       <View style={st.ekran}>
-        <Pasek tytul="Wybierz klub" pod={`${nazwaLigi(widok.tytul)} · ${kluby.length} klubów`} onBack={() => setWidok(widok.powrot)} krok={2} />
+        <Pasek tytul="Wybierz klub" pod={`${nazwaLigi(widok.tytul)} · ${odm(kluby.length, "klub", "kluby", "klubów")}`} onBack={() => setWidok(widok.powrot)} krok={2} />
         <FlatList
           data={kluby}
           keyExtractor={(id) => id}
@@ -341,6 +347,8 @@ export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
         </Pressable>
         {ziarno > 0 && <Text style={[st.maly, { color: K.zielony }]}>✓ Nowe kadry wylosowane (losowanie nr {ziarno}) — zobaczysz je po wybraniu klubu.</Text>}
       </View>
+
+      <WyborTrudnosci wybrany={trudn} onWybierz={(p) => { setTrudn(p); if (p !== "legendarny") setJedenZapis(false); }} jedenZapis={jedenZapis} onJedenZapis={setJedenZapis} />
 
       <KartaWyboru wyrozniona ikona="tarczaPlus" tytul="Załóż własny klub — droga od zera" linieTytulu={2} onPress={() => setWidok({ typ: "budowa" })} styl={{ marginTop: ODST.m }}
         podtytul={`Herb, barwy, stadion, kibice, rywal — start w najniższej klasie dowolnego z ${WOJEWODZTWA.length} województw i marsz aż do Ekstraklasy`} />

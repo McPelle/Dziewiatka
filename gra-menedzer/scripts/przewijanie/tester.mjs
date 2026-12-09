@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // AUDYT PRZEWIJANIA CAŁEJ GRY (Playwright, profile iPhone 390×844 i Pixel 7 412×915, dotyk).
 //   node scripts/przewijanie/tester.mjs [--katalog <szybki build>] [--zapis <zapis.json>] [--profile iphone,android] [--wyjscie <katalog>]
-//        [--tylko klub,sklad,…|wiecej|arkusze|profile|menu] [--bez-podzakladek]
+//        [--tylko klub,sklad,…|wiecej|arkusze|profile|menu|pasek] [--bez-podzakladek]
 // Build: bash scripts/studio-grafiki/szybki.sh <katalog>   Zapis: npx tsx scripts/przewijanie/zapis.ts <zapis.json>
 // Wchodzi w: 6 zakładek kariery, każdy wpis „Więcej” (inline i okna), podzakładki każdego ekranu (role="tab" i rzędy chipów,
 // do 2 poziomów), arkusze (Przewiń…, Zapisz jako…), profil zawodnika i klubu, kartę meczu, reprezentacje, akademię, stadion,
@@ -83,7 +83,9 @@ for (const prof of PROF) {
     await l.waitFor({ state: "attached", timeout }); await l.evaluate((e) => e.scrollIntoView({ block: "center" })).catch(() => {});
     await l.click({ timeout, force: true }); await czekaj(700);
   };
-  const zakladka = async (z) => { await zamknijNakladki(); await klikTekst(z, { ostatni: true }); await czekaj(500); };
+  // schowany dolny pasek (ds/chowanyPasek) — przed kliknięciem zakładki pokazujemy go jak palec przewijający w górę
+  const pokazPasek = async () => { await p.evaluate(() => dispatchEvent(new Event("dz-pokaz-pasek"))).catch(() => {}); await czekaj(380); };
+  const zakladka = async (z) => { await zamknijNakladki(); await pokazPasek(); await klikTekst(z, { ostatni: true }); await czekaj(500); };
   const escAz = async () => { for (let i = 0; i < 5 && (await okien()) > 0; i++) { await p.keyboard.press("Escape").catch(() => {}); await czekaj(500); } };
   const doHubu = async () => {
     await escAz();
@@ -154,6 +156,36 @@ for (const prof of PROF) {
     ekrany.push(e);
     console.log(`${prof} ${w.problemy.length ? "✘" : "✓"} ${nazwa}${w.problemy.length ? " — " + w.problemy.map((x) => x.rodzaj + (x.przyklady ? ` [${x.przyklady.join(" | ")}]` : x.opis ? ` [${x.opis} dół ${x.dol}/${x.granica}${x.zaslania ? ", zasłania: " + x.zaslania : ""}]` : "")).join("; ") : ""}`);
   };
+  // ——— chowany dolny pasek zakładek (paczka 6, ds/chowanyPasek): palec w górę (treść w dół) → pasek znika poza ekran razem ze
+  //     strefą „home”, treść dostaje miejsce; krótki ruch w dół (treść w górę) → pasek wraca. Tylko gdy lista ma zapas przewijania. ———
+  const audytPaska = async (nazwa) => {
+    const stanPaska = () => p.evaluate(() => {
+      const H = innerHeight; const w = [...document.querySelectorAll("#root div")].filter((e) => e.childElementCount === 0 && e.textContent === "Więcej" && e.getBoundingClientRect().top > H * 0.5);
+      if (!w.length || document.querySelector('[aria-modal="true"]')) return null;
+      let x = w[w.length - 1]; while (x && x.getBoundingClientRect().width < innerWidth * 0.9) x = x.parentElement;
+      const r = x.getBoundingClientRect();
+      const sc = [...document.querySelectorAll("#root div")].filter((e) => { const c = getComputedStyle(e); return (c.overflowY === "auto" || c.overflowY === "scroll") && e.scrollHeight > e.clientHeight + 1 && e.getBoundingClientRect().height > H * 0.3; }).sort((a, b) => b.clientHeight - a.clientHeight)[0];
+      const sr = sc?.getBoundingClientRect();
+      return { top: Math.round(r.top), dol: Math.round(r.bottom), H, zapas: sc ? sc.scrollHeight - sc.clientHeight : 0, x: sr ? Math.round(sr.left + sr.width / 2) : innerWidth / 2, y: sr ? Math.round(sr.top + sr.height * 0.6) : H / 2, dolListy: sr ? Math.round(sr.bottom) : 0 };
+    }).catch(() => null);
+    const palec = async (x, y, dy) => { const dot = (type, yy) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: Math.round(yy) }] }).catch(() => {});
+      await dot("touchStart", y); for (let i = 1; i <= 12; i++) { await dot("touchMove", y - (dy * i) / 12); await czekaj(16); } await dot("touchEnd"); await czekaj(650); };
+    const s0 = await stanPaska(); if (!s0) return;
+    const wynikP = { nazwa: `${nazwa} — chowany pasek`, problemy: [], pasek: { start: s0 } };
+    if (s0.zapas > 200) {
+      await palec(s0.x, s0.y, 260); const s1 = await stanPaska();
+      wynikP.pasek.wDol = s1;
+      if (!s1 || s1.top < s1.H - 1) wynikP.problemy.push({ rodzaj: "pasek nie chowa się przy przewijaniu w dół", top: s1?.top, H: s1?.H });
+      else if (s1.dolListy < s0.dolListy + 20) wynikP.problemy.push({ rodzaj: "treść nie dostała miejsca po schowaniu paska", przed: s0.dolListy, po: s1.dolListy });
+      await palec(s0.x, s0.y - 120, -90); const s2 = await stanPaska();
+      wynikP.pasek.wGore = s2;
+      if (!s2 || s2.dol > s2.H + 1 || s2.top > s2.H - 30) wynikP.problemy.push({ rodzaj: "pasek nie wraca przy przewijaniu w górę", top: s2?.top, H: s2?.H });
+    } else wynikP.pasek.pominiety = "krótka lista — pasek zostaje";
+    ekrany.push(wynikP);
+    console.log(`${prof} ${wynikP.problemy.length ? "✘" : "✓"} ${wynikP.nazwa}${wynikP.problemy.length ? " — " + wynikP.problemy.map((x) => x.rodzaj).join("; ") : wynikP.pasek.pominiety ? ` (${wynikP.pasek.pominiety})` : ""}`);
+    if (wynikP.problemy.length) await p.screenshot({ path: path.join(WY, `${prof}__pasek_${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}.png`) }).catch(() => {});
+    else if (s0.zapas > 200) await p.screenshot({ path: path.join(WY, `${prof}__pasek_schowany_${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}.png`) }).catch(() => {});
+  };
   // ——— podzakładki (rzędy tabów/chipów), rekurencyjnie do 2 poziomów; okna otwarte przez chip też audytujemy ———
   const podzakladki = async (nazwa, poziom = 1, znane = new Set()) => {
     if (!PODZAKL || poziom > 2) return;
@@ -185,6 +217,7 @@ for (const prof of PROF) {
       const awaria = /crash|closed|Target/i.test(m);
       if (awaria) { console.log(`${prof} ↻ ${nazwa} — awaria karty, nowa sesja`); await nowaSesja(); if (!/^Menu/.test(nazwa)) await doKariery(); if (proba < 1) return ekran(nazwa, idz, proba + 1); }
       ekrany.push({ nazwa, blad: m.slice(0, 160) }); console.log(`${prof} ? ${nazwa} — ${m.slice(0, 120)}`);
+      if (!awaria) await p.screenshot({ path: path.join(WY, `${prof}__NIE_OTWARTO_${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 60)}.png`) }).catch(() => {}); // zrzut stanu, w którym ekran się nie otworzył
     }
   };
 
@@ -201,6 +234,10 @@ for (const prof of PROF) {
     await doKariery();
     // ——— zakładki ———
     for (const z of ["Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej"]) if (chce("zakladki") || chce(z)) await ekran(`Zakładka ${z}`, async () => { await escAz(); await zakladka(z); await czekaj(800); });
+    // chowany dolny pasek na każdej zakładce (osobno: po audycie listy, od góry ekranu)
+    if (chce("zakladki") || chce("pasek")) for (const z of ["Klub", "Skład", "Tabela", "Mecze", "Transfery", "Więcej"]) {
+      try { await escAz(); await zakladka(z); await czekaj(900); await audytPaska(`Zakładka ${z}`); } catch (e) { console.log(`${prof} ? pasek ${z} — ${String(e.message).split("\n")[0].slice(0, 100)}`); }
+    }
     // ——— arkusze ———
     if (chce("arkusze")) {
       await ekran("Arkusz Przewiń kalendarz", async () => { await escAz(); await zakladka("Klub"); await klikTekst(/^⏩ Przewiń…$/); });

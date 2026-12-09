@@ -6,8 +6,11 @@
 //  • Liga Europy — trofeum z pomarańczowym sześciokątem z logo 2024 (Commons) na białej odznace (bez pliku — sam napis);
 //  • kampania UEFA w rozgrywkach klubowych — UEFA Foundation for Children (zastąpiła RESPECT od 2021/22), poziomy pasek pod
 //    odznaką rozgrywek na prawym rękawie;
-//  • STS Puchar Polski / STS Superpuchar Polski — napisy rozgrywek (wzór graficzny logo z 2025 r. niepubliczny — bez wymyślania
-//    symboli) i śliniak STS (sponsor tytularny: „rękawek oraz tzw. śliniak” — komunikat PZPN 19.08.2025);
+//  • STS Puchar Polski / Superpuchar Polski / śliniak STS — PRAWDZIWE logotypy (zgłoszenie #1161: wymyślony znak na rękawie),
+//    wycięte bez tła z publikacji PZPN: logo STS PP i znak STS z komunikatu PZPN 19.08.2025 (pzpn.pl, art. 13050, grafika 17818),
+//    zgodne z księgą znaku PP PZPN (sygnet piłki z wstęgami); Superpuchar — forma podstawowa (pion) z Księgi znaku Superpuchar
+//    Polski PZPN 2021, ten sam znak na paterze STS Superpucharu 2026 (pzpn.pl 23.06.2026). Pliki: assets/naszywki/*.png
+//    (scripts/naszywki-wektor/README.md → „Logotypy z publikacji PZPN”);
 //  • odznaka zwycięzcy EURO (UEFA Equipment Regulations 2026 art. 39.01);
 //  • reprezentacje — Liga Narodów (obrońca: TITLE HOLDER, finały: FINALS), European Qualifiers, EURO, el. i turniej MŚ FIFA:
 //    oficjalne napisy rozgrywek (po angielsku, jak na odznakach) w barwach rozgrywek; bez wymyślonych symboli (logotypy LN,
@@ -16,6 +19,7 @@
 // Źródła: scripts/naszywki-wektor/README.md (lista), generatorNaszywek/zrodla.ts.
 import type { Emblemat } from "../engine/generatorNaszywek";
 import { PUCHAR_LE, PUCHAR_LK, STARBALL, type ZnakWarstw } from "../data/znakiRozgrywek";
+import { uriZasobu } from "./uriZasobu";
 
 type Obraz = { uri: string; prop: number };
 const hasz = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
@@ -79,23 +83,22 @@ function odzFundacja(): Obraz {
     return { uri: uri(svg(W, H, t)), prop: W / H };
   });
 }
-/** STS Puchar Polski / STS Superpuchar Polski: znak rozgrywek z nazwą sponsora tytularnego (biało-czerwone pole PZPN). */
-function odzPucharuSts(superpuchar: boolean): Obraz {
-  return zPamieci(`sts:${superpuchar}`, () => {
-    const W = 100, H = 100, CZ = "#d4213d";
-    const w1 = superpuchar ? "SUPERPUCHAR" : "PUCHAR";
-    const t = `<rect x="1.75" y="1.75" width="96.5" height="96.5" rx="14" fill="#ffffff" stroke="${CZ}" stroke-width="3.5"/>` +
-      `<path d="M3.5,15.75 a12.25,12.25 0 0 1 12.25,-12.25 H84.25 a12.25,12.25 0 0 1 12.25,12.25 V40 H3.5 Z" fill="${CZ}"/>` +
-      napis(50, 32.5, "STS", 24, "#ffffff", true, 1.5) + napis(50, 63, w1, dopasuj(w1, 82, 18), CZ) + napis(50, 84, "POLSKI", 17, CZ);
-    return { uri: uri(svg(W, H, t)), prop: W / H };
-  });
-}
-/** Śliniak STS (sponsor tytularny STS PP i STS Superpucharu). */
-function sliniakSts(): Obraz {
-  return zPamieci("sts:sl", () => {
-    const W = 260, H = 100;
-    return { uri: uri(svg(W, H, `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="10" fill="#ffffff" stroke="#111111" stroke-width="4"/>` + napis(W / 2, 74, "STS", 68, "#111111", true, 6))), prop: W / H };
-  });
+/** Prawdziwe logotypy z publikacji PZPN i UEFA (PNG bez tła; z własnym polem znaku, poza znakiem PZPN). */
+const PNG_OFICJALNE = {
+  pp: [require("../../assets/naszywki/sts_puchar_polski.png"), 229 / 400],
+  superpuchar: [require("../../assets/naszywki/superpuchar_polski.png"), 351 / 400],
+  sts: [require("../../assets/naszywki/sts_znak.png"), 1],
+  // znak PZPN (bordowy, z PDF „LOGO PZPN Bordowe”, pzpn.pl → Materiały do pobrania → Logotypy PZPN; zgodny z Księgą znaku PZPN 2023)
+  pzpn: [require("../../assets/naszywki/pzpn_znak.png"), 265 / 400],
+  // UEFA Foundation for Children — prawdziwe logo z uefafoundation.org (plik fondationuefa.org, 205×73) na białym polu naszywki
+  fundacja: [require("../../assets/naszywki/uefa_foundation.png"), 442 / 178],
+} as const;
+/** Kolor znaku PZPN (bordo z PDF związku) — obwódka haftu na tkaninie w tym samym kolorze. */
+export const KOLOR_PZPN = "#8d181c";
+/** Znak PZPN bez tła (zapas: rozgrywki bez emblematu ligi i bez znaku wojewódzkiego ZPN). */
+export const logoPzpnZnak = (): Obraz | null => logoPliku("pzpn");
+function logoPliku(k: keyof typeof PNG_OFICJALNE): Obraz | null {
+  const [src, prop] = PNG_OFICJALNE[k]; const u = uriZasobu(src); return u ? { uri: u, prop } : null;
 }
 /** Odznaka zwycięzcy EURO (art. 39.01): złota, z rokiem turnieju. */
 function odzZwyciezcaEuro(rok?: number): Obraz {
@@ -128,9 +131,9 @@ export function uriZnakuOficjalnego(e: Extract<Emblemat, { typ: "odznaka" }>): O
     case "lm": return odzLM(n);
     case "le": return odzLE(n);
     case "lk": return odzLK(n);
-    case "uefaFundacja": return odzFundacja();
-    case "pp": return odzPucharuSts(false);
-    case "superpuchar": return odzPucharuSts(true);
+    case "uefaFundacja": return logoPliku("fundacja") ?? odzFundacja();
+    case "pp": return logoPliku("pp");
+    case "superpuchar": return logoPliku("superpuchar");
     case "zwyciezcaEuro": return odzZwyciezcaEuro(e.rok);
     // reprezentacje (kadra A): barwy rozgrywek jak dotąd w grze, napisy oficjalne
     case "ln": return e.wariant === "obronca" ? odzKadry("lnO", ["UEFA", "NATIONS", "LEAGUE"], "#d9b54a", "#1d1f24", "#1d1f24", e.rok, "TITLE HOLDER") : odzKadry("ln", ["UEFA", "NATIONS", "LEAGUE"], "#1d1f24", "#14b8a6", "#ffffff");
@@ -144,5 +147,5 @@ export function uriZnakuOficjalnego(e: Extract<Emblemat, { typ: "odznaka" }>): O
 }
 /** Znak prawdziwego sponsora rozgrywek na śliniak (STS) albo null. */
 export function znakOficjalnySponsora(nazwa: string): Obraz | null {
-  return /^sts$/i.test(nazwa.trim()) ? sliniakSts() : null;
+  return /^sts$/i.test(nazwa.trim()) ? logoPliku("sts") : null;
 }

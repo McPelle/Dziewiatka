@@ -10,12 +10,12 @@ import { DEF, nazwaKw, nazwaRoli, ROLE } from "./role";
 import { doPracownika, personelOdczyt, przelicz, rdzenRoli, stanPersonelu, zLicencjaPierwszego } from "./stan";
 import type { CzlonekSztabu, FormaUmowy, KandydatSztabu, RolaPersonelu, StanPersonelu } from "./typy";
 import { poziomZAtr } from "./osoby";
+import { limitRoli, roleZLimitem, zgodaNaEtat } from "./etaty";
 import { imieINazwisko } from "../odmiana";
 
 const wiad = (s: StanGry, tekst: string) => s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst });
 export const tydzienGry = (s: StanGry) => Math.floor((s.licznikDni ?? 0) / 7);
-/** Limity liczby osób w roli (reszta ról — jedna osoba). */
-export const LIMIT_ROLI: Partial<Record<RolaPersonelu, number>> = { skaut: 6, fizjo2: 2, masazysta: 2 };
+export { LIMIT_ROLI } from "./etaty";
 
 /** Kandydaci z rynku na rolę (5 osób, odświeżani co tydzień). Mocniejsi chcą więcej i dłuższej umowy. */
 export function rynekRoli(s: StanGry, rola: RolaPersonelu): KandydatSztabu[] {
@@ -28,12 +28,14 @@ export function rynekRoli(s: StanGry, rola: RolaPersonelu): KandydatSztabu[] {
   const mo = obsadaSzczebla(k.poziom).find((m) => m.rola === rola);
   const forma: FormaUmowy = mo?.forma ?? (k.poziom <= 2 ? "kontrakt" : k.poziom <= 4 ? "zlecenie" : "spolecznie");
   const lista: KandydatSztabu[] = [];
-  for (let i = 0; i < 5; i++) {
+  const ile = k.poziom <= 1 ? 7 : k.poziom <= 3 ? 6 : k.poziom <= 5 ? 5 : 4; // rynek pracy sztabu: szerszy wyżej
+  for (let i = 0; i < ile; i++) {
     const kl = `rynek:${s.mojKlub}:${klucz}:${i}`;
     const los = new Los("rynek-sztab", kl);
     const jak = Math.max(1, Math.min(sufit, Math.round(1 + los.f() * sufit)));
     const c = nowyCzlonek(s, ctx, rola, kl, { jakosc: jak, forma: forma === "spolecznie" && jak >= 3 ? "zlecenie" : forma, zrodlo: "rynek", od: s.sezon, tylkoMecze: mo?.tylkoMecze });
     if (c.byly) c.byly = undefined; // były bramkarz klubu tylko w obsadzie klubu (z kroniki)
+    c.smaczki = c.smaczki.filter((x) => x.kod !== "bylyZawodnik" && x.kod !== "legenda" && x.kod !== "wnukPrezesa");
     const ch = charakterCzlonka(s, c, k.poziom);
     const baza = pensjaRoli(rola, poziomZAtr(c.atr), k.poziom, c.forma);
     const oczekiwania = c.forma === "spolecznie" ? 0 : Math.round((baza * (0.95 + ch.ambicja * 0.35 + (los.f() - 0.5) * 0.2)) / 10) * 10;
@@ -71,9 +73,12 @@ export function zatrudnij(s: StanGry, kand: KandydatSztabu, warunki: { pensja: n
   if (rola === "greenkeeper" && s.murawa) return "Greenkeepera zatrudniasz w zakładce Murawa (tam są jego umiejętności i plan zabiegów).";
   const premia = warunki.pensja * 2;
   if (k.kasa < premia) return `Brakuje na premię za podpis (${premia.toLocaleString("pl")} zł).`;
-  const limit = LIMIT_ROLI[rola] ?? 1;
+  const limit = limitRoli(k.poziom, rola);
   const obecni = st.osoby.filter((o) => o.rola === rola);
-  if (obecni.length >= limit) { const b = zwolnij(s, obecni[0].id, { cicho: true }); if (b) return b; }
+  if (obecni.length >= limit && limit > 1) return `Limit na tym szczeblu: ${limit} ${limit < 5 ? "osoby" : "osób"} na tym stanowisku. Najpierw kogoś zwolnij.`;
+  const zastepuje = obecni.length >= limit ? obecni[0] : undefined;
+  const odm0 = zgodaNaEtat(s, st, rola, warunki.pensja, zastepuje); if (odm0) return odm0;
+  if (zastepuje) { const b = zwolnij(s, zastepuje.id, { cicho: true }); if (b) return b; }
   k.kasa -= premia;
   const { oczekiwania: _o, minLata: _m, skad: _s, ...c0 } = kand;
   const c: CzlonekSztabu = { ...c0, pensja: warunki.pensja, umowaDo: kand.forma === "spolecznie" || kand.forma === "dyzur" ? undefined : s.sezon + Math.max(1, warunki.lata) - 1, odprawaMies: warunki.odprawaMies, od: s.sezon, zadowolenie: 75, relacjaTrener: 55, zrodlo: "rynek" };
@@ -190,7 +195,38 @@ export function ustawFiguranta(s: StanGry, id: string | null): string | null {
 }
 
 /** Wszystkie role, które klub może obsadzić (z limitem). */
-export function roleDoObsadzenia(st: StanPersonelu): { rola: RolaPersonelu; jest: number; limit: number }[] {
-  return ROLE.map((d) => ({ rola: d.rola, jest: st.osoby.filter((o) => o.rola === d.rola).length, limit: LIMIT_ROLI[d.rola] ?? 1 }));
+export function roleDoObsadzenia(st: StanPersonelu, poziom = 1): { rola: RolaPersonelu; jest: number; limit: number }[] {
+  return roleZLimitem(st, poziom);
 }
 export { personelOdczyt };
+
+// ——— staże (rozbudowa #1153): wyjazd do klubu zagranicznego / Szkoły Trenerów — nieobecność, potem premia do atrybutu ———
+const STAZE: { gdzie: string; dni: number; koszt: number; minPoziom: number }[] = [
+  { gdzie: "staż w klubie Bundesligi", dni: 10, koszt: 9000, minPoziom: 1 },
+  { gdzie: "staż w akademii klubu holenderskiej Eredivisie", dni: 10, koszt: 8000, minPoziom: 1 },
+  { gdzie: "staż w klubie portugalskiej Primeira Liga", dni: 9, koszt: 7000, minPoziom: 2 },
+  { gdzie: "staż w klubie czeskiej ligi", dni: 7, koszt: 4000, minPoziom: 3 },
+  { gdzie: "warsztaty w Szkole Trenerów PZPN", dni: 3, koszt: 1500, minPoziom: 5 },
+  { gdzie: "staż w klubie Ekstraklasy", dni: 5, koszt: 1200, minPoziom: 9 },
+];
+/** Oferty staży dla osoby (wg szczebla klubu — im wyżej, tym dalej). */
+export function stazeDla(s: StanGry, c: CzlonekSztabu): { gdzie: string; dni: number; koszt: number }[] {
+  const p = s.kluby[s.mojKlub]?.poziom ?? 9;
+  if (!["trenerzy", "medyczni", "skauting"].includes(DEF[c.rola].grupa)) return [];
+  return STAZE.filter((x) => p <= x.minPoziom && !(x.gdzie.includes("Ekstraklasy") && p <= 1)).slice(0, 3).map((x) => ({ gdzie: x.gdzie, dni: x.dni, koszt: Math.round(x.koszt * (p <= 2 ? 1 : 0.7)) }));
+}
+export function wyslijNaStaz(s: StanGry, id: string, gdzie: string): string | null {
+  const st = stanPersonelu(s);
+  const k = s.kluby[s.mojKlub];
+  const c = st.osoby.find((x) => x.id === id); if (!c) return "Nie ma takiej osoby.";
+  if (c.staz || c.kurs) return "Ta osoba jest już na stażu albo kursie.";
+  const o = stazeDla(s, c).find((x) => x.gdzie === gdzie); if (!o) return "Nie ma takiej oferty stażu.";
+  if (k.kasa < o.koszt) return `Klub nie ma ${o.koszt.toLocaleString("pl")} zł na staż.`;
+  k.kasa -= o.koszt;
+  const atr = [...DEF[c.rola].atr].sort((a, b) => (c.atr[a] ?? 0) - (c.atr[b] ?? 0))[0];
+  c.staz = { gdzie: o.gdzie, dniZostalo: o.dni, atr, koszt: o.koszt };
+  c.zadowolenie = Math.min(100, c.zadowolenie + 6);
+  wiad(s, `${imieINazwisko(c)} (${nazwaRoli(c.rola, c.plec).toLowerCase()}) wyjeżdża: ${o.gdzie} — ${o.dni} dni. Klub pokrywa ${o.koszt.toLocaleString("pl")} zł.`);
+  przelicz(s, st);
+  return null;
+}

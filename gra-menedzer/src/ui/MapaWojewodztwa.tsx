@@ -2,6 +2,7 @@
 // rzeki i jeziora (Natural Earth), autostrady (OSM), miasta, szczyty i krainy. Kluby jako herby na boiskach z OSM:
 // skalowanie przy oddalaniu, klastry z liczbą, Twój klub pulsuje w barwach klubu, rywale z Twojej ligi podświetleni,
 // derby i rezerwy połączone liniami, filtr lig, karta klubu z odległością i podglądem. Szczypanie / przesuwanie palcem.
+import { PrzyciskZamknij } from "./ds/zamknij";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Defs, G, Image as SvgImage, LinearGradient, Path, Rect, Stop, Text as SvgText, Circle, Line } from "react-native-svg";
@@ -547,7 +548,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
                   <Text numberOfLines={1} style={{ color: KOLOR_KAT[p.kat], fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>● {nazwaLigi(p.liga) || NAZWA_KAT[p.kat]}</Text>
                   <Text numberOfLines={1} style={[st.maly, { fontSize: 12 }]}>📍 {p.k.miasto}{p.k.stadion ? ` · ${p.k.stadion}` : ""}</Text>
                 </View>
-                <Pressable onPress={() => setWyb(null)} hitSlop={10} style={{ alignSelf: "flex-start" }}><Text style={{ color: K.szary, fontSize: 18, fontWeight: "900" }}>✕</Text></Pressable>
+                <View style={{ alignSelf: "flex-start" }}><PrzyciskZamknij onPress={() => setWyb(null)} etykieta="Zamknij kartę klubu" rozmiar={44} /></View>
               </View>
               {prosta != null && <Text style={[st.tekst, { fontSize: 13, marginTop: 8 }]}>🚌 <Text style={{ fontWeight: "900", color: akcent }}>~{Math.max(1, Math.round(prosta * WSP_DROGI))} km</Text> drogą <Text style={{ color: K.szary, fontSize: 12 }}>· {prosta < 1 ? "<1" : Math.round(prosta)} km w linii prostej</Text></Text>}
               {tagi.length > 0 && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 7 }}>{tagi.map((t) => <Text key={t} style={{ color: "#e9f1fb", fontSize: 11, fontWeight: "700", paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, overflow: "hidden", backgroundColor: t === "Derby" ? "rgba(255,77,77,0.25)" : "rgba(255,255,255,0.08)", fontFamily: CZCIONKA }}>{t}</Text>)}</View>}

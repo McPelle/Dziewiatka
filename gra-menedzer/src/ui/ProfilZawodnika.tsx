@@ -20,6 +20,8 @@ import { stanTreninguOdczyt } from "../engine/generatorTreningu/stan";
 import { ustawPlanIndywidualny } from "../engine/generatorTreningu/indywidualne";
 import type { KluczUm } from "../engine/umiejetnosci";
 import { Ikona } from "./Ikona";
+import { OcenaRaportu } from "./Gwiazdki";
+import { ocenaGwiazdek, planObserwacji, zlecObserwacje } from "../engine/skautingZlecenia";
 import { PierscienOVR, RadarUmiejetnosci } from "./WykresyZawodnika";
 import {
   ileIndywidualnych, ileNauki, limitIndywidualnych, limitNauki, pozycjeDoNauki, przerwijNauke,
@@ -48,6 +50,7 @@ import { kolorOceny, Sekcja, SiatkaKafli } from "./komponenty";
 import { BiografiaZawodnika } from "./BiografiaZawodnika";
 import { SprzetZawodnika } from "./SprzetZawodnika"; // korki i sprzęt osobisty (#1156)
 import { HistoriaKariery, KarieraReprezentacyjna } from "./HistoriaKariery";
+import { zgrupowanieTeraz } from "../engine/reprezentacjeKlubu"; // paczka 3: bieżące powołanie (wszystkie federacje)
 import { BudowaInfo, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika, nadwaga } from "../engine/budowaGra";
 
@@ -378,6 +381,26 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               {/* rynekTransferowy: wszystkie decyzje transferowe (sprzedaż, wypożyczenie z warunkami, listy, wymiana, przedłużenie,
                   rozwiązanie; cudzy: oferta, wypożyczenie, wymiana, obserwacja, odstępne, odkup) w jednej karcie */}
               <AkcjeTransferowe s={s} z={z} odswiez={odswiez} onClose={onClose} />
+              {/* zlecenia skautingowe (#1158): gwiazdki z raportu i zlecenie obserwacji */}
+              {z.klubId !== s.mojKlub && (() => {
+                const r = s.raportySkauta?.[z.id]; const trwa = (s.personel?.obserwacje ?? []).find((o) => o.zId === z.id); const p = trwa ? null : planObserwacji(s, z.id);
+                return (
+                  <View style={[st.karta, { marginTop: 12 }]}>
+                    <View style={[st.wiersz, { gap: 6 }]}><Ikona nazwa="lupa" rozmiar={16} /><Text style={[st.tekst, { fontWeight: "800" }]}>Raport skauta</Text></View>
+                    {r ? <OcenaRaportu o={ocenaGwiazdek(s, r, z)} /> : <Text style={st.maly}>Nikt z naszych go jeszcze nie oglądał.</Text>}
+                    {trwa ? <Text style={[st.maly, { marginTop: 4 }]}>Obserwuje: {trwa.skaut} — raport za {odm(Math.max(0, trwa.dzienDo - (s.licznikDni ?? 0)), "dzień", "dni", "dni")}.</Text>
+                      : p && (
+                        <View style={[st.wiersz, { gap: 6, marginTop: 6, flexWrap: "wrap" }]}>
+                          {(["zwykly", "pilny"] as const).map((pr) => { const pl = planObserwacji(s, z.id, pr)!; return (
+                            <Pressable key={pr} style={st.przyciskMaly} onPress={() => { const b = zlecObserwacje(s, z.id, pr); if (b) komunikat(b); odswiez(); }}>
+                              <Text style={st.przyciskMalyTekst}>{pr === "pilny" ? "Pilnie" : "Zleć obserwację"} · {odm(pl.dni, "dzień", "dni", "dni")} · {zl(pl.koszt)}</Text>
+                            </Pressable>); })}
+                          <Text style={[st.maly, { width: "100%" }]}>Pojedzie: {p.skaut.nazwa}. Pilna obserwacja to jeden mecz — szybciej, ale mniej pewnie.</Text>
+                        </View>
+                      )}
+                  </View>
+                );
+              })()}
 
               <View style={{ marginTop: 14 }}>
                 <SiatkaKafli kolumny={3} kafle={[
@@ -418,6 +441,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 {!z.wychowanek && z.pochodzenie && <Wiersz etyk="Pochodzenie" wart={z.pochodzenie} />}
                 {z.reprezentant && <Wiersz etyk="Reprezentacja" wart={`🏟 ${z.reprezentant}${z.kadraStat?.mecze ? ` · ${z.kadraStat.mecze} m., ${z.kadraStat.gole} g.` : ""}`} kolor={K.akcent} />}
                 {z.kadraStat?.debiut && <Wiersz etyk="Debiut w kadrze" wart={z.kadraStat.debiut} />}
+                {(() => { const zg = zgrupowanieTeraz(s, z); return zg ? <Wiersz etyk="Na zgrupowaniu" wart={`🛫 ${zg}`} kolor={K.akcent} /> : null; })()}
                 {z.jun && z.jun.m > 0 && <Wiersz etyk={`Liga juniorów ${z.jun.kat} (sezon)`} wart={`${z.jun.m} m. · ${z.jun.g} g. · ${z.jun.a} as. · śr. ${dec(z.jun.oc / z.jun.m, 1)}${z.jun.wyr ? ` · ⭐×${z.jun.wyr}` : ""}`} kolor={K.zielony} />}
                 {(z.junKariera ?? []).map((j, i) => <Wiersz key={i} etyk={`Juniorzy ${j.kat} ${sezonTxt(j.sezon)}`} wart={`${j.m} m. · ${j.g} g. · ${j.a} as. · śr. ${j.sr}`} />)}
                 <Wiersz etyk="Morale" wart={`${Math.round(z.morale)}%${z.prosiOTransfer ? " — chce odejść" : ""}`} kolor={moraleKolor} />

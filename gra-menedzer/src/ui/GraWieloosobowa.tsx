@@ -1,6 +1,8 @@
 // Gra wieloosobowa na jednym urządzeniu (hot-seat) — ekran w „Więcej": zaproszenie menedżerów, kolejka, odejście.
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ChipyTrudnosci } from "./trudnosc/WyborTrudnosci";
+import type { PoziomTrudnosci } from "../engine/trudnosc/poziomy";
 import type { StanGry } from "../engine/types";
 import { MAKS_MENEDZEROW, dodajMenedzera, klubyDoObjecia, kolejkaTury, usunMenedzera } from "../engine/hotseat";
 import { CZCIONKA, K, st } from "./styl";
@@ -12,6 +14,7 @@ export function GraWieloosobowa({ s, odswiez }: { s: StanGry; odswiez: () => voi
   const [szukaj, setSzukaj] = useState("");
   const [poziom, setPoziom] = useState<number>(() => s.kluby[s.mojKlub]?.poziom ?? 1);
   const [klubId, setKlubId] = useState<string | null>(null);
+  const [trudnGoscia, setTrudnGoscia] = useState<PoziomTrudnosci>("sredni");
   const [info, setInfo] = useState<{ t: string; blad?: boolean } | null>(null);
   const h = s.hotseat;
   const kol = kolejkaTury(s);
@@ -22,7 +25,7 @@ export function GraWieloosobowa({ s, odswiez }: { s: StanGry; odswiez: () => voi
   const widoczne = wolne.filter((k) => fraza ? (k.nazwa.toLowerCase().includes(fraza) || k.miasto.toLowerCase().includes(fraza)) : k.poziom === poziom).slice(0, 40);
   const dodaj = () => {
     if (!klubId) { setInfo({ t: "Wybierz klub dla nowego menedżera.", blad: true }); return; }
-    const blad = dodajMenedzera(s, imie, klubId);
+    const blad = dodajMenedzera(s, imie, klubId, trudnGoscia); // każdy menedżer — własny poziom trudności (#1159)
     if (blad) { setInfo({ t: blad, blad: true }); return; }
     setInfo({ t: `Dołączył menedżer: ${imie.trim()}.` }); setImie(""); setKlubId(null); odswiez();
   };
@@ -70,6 +73,8 @@ export function GraWieloosobowa({ s, odswiez }: { s: StanGry; odswiez: () => voi
         <View style={st.karta}>
           <Text style={[st.tekst, { fontWeight: "900" }]}>Zaproś menedżera</Text>
           <TextInput style={[st.input, { marginTop: 8 }]} value={imie} onChangeText={setImie} placeholder="Imię i nazwisko" placeholderTextColor={K.szary} maxLength={40} />
+          <Text style={[st.maly, { marginTop: 8 }]}>Poziom trudności menedżera</Text>
+          <ChipyTrudnosci wybrany={trudnGoscia} onWybierz={setTrudnGoscia} />
           <TextInput style={[st.input, { marginTop: 8 }]} value={szukaj} onChangeText={setSzukaj} placeholder="Szukaj klubu lub miasta" placeholderTextColor={K.szary} />
           {!fraza && (
             <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 8 }]}>

@@ -60,6 +60,7 @@ export const IKONY: Record<string, [string, string?]> = {
   bilet: ["M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4zM14.5 7v2M14.5 11v2M14.5 15v2", "M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"],
   copyright: [o(12, 12, 9) + "M14.5 9.5c-1.5-1.5-5.5-1-5.5 2.5s4 4 5.5 2.5"],
   krzyz: ["M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z", "M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"],
+  zamknij: ["M6.5 6.5l11 11M17.5 6.5l-11 11"], // ✕ zamknięcia okien — wektor, nie znak czcionki (na części Androidów ✕ nie miał glifu)
   lupa: [o(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", o(10.5, 10.5, 6.5)],
   wGore: ["M12 19.5V5M6 11l6-6 6 6", "M6 11l6-6 6 6z"],
   gwiazda: ["M12 3.5l2.6 5.4 5.9.7-4.4 4 1.2 5.9L12 16.6l-5.3 2.9 1.2-5.9-4.4-4 5.9-.7z", "M12 3.5l2.6 5.4 5.9.7-4.4 4 1.2 5.9L12 16.6l-5.3 2.9 1.2-5.9-4.4-4 5.9-.7z"],

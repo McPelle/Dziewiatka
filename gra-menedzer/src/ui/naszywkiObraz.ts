@@ -14,7 +14,8 @@ import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "./odznakaRekawa";
 import { jasnyKolor, kontrastLogo, PLAKIETKA_ZAPAS } from "./kontrastLogo";
 import { nadrukiDruzyny, rejestrujNadruki, sliniakMeczu, type NadrukiDruzyny, type SliniakMeczu } from "../engine/kompletMeczowy";
 import { kolorEmblematu, uriNaszywkiLigi, uriSliniakaBetclic } from "./naszywkiWektorowe";
-import { uriZnakuOficjalnego, znakOficjalnySponsora } from "./odznakiOficjalne";
+import { logoPzpnZnak, uriZnakuOficjalnego, znakOficjalnySponsora, KOLOR_PZPN } from "./odznakiOficjalne";
+import { kluczZnakuZpn } from "./logoKlucz";
 import { obrazNaszywkiReprezentacji } from "../engine/naszywkiReprezentacji";
 
 /** Znak prawdziwego sponsora tytularnego (śliniak Betclic 1./2./3. Ligi) — wektor z polem znaku, bez zmian w logotypie. */
@@ -41,16 +42,24 @@ export function obrazEmblematu(e: Emblemat): { uri: string; prop: number; /** zn
   const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj);
   const uri = z ? uriZasobu(z.src) : undefined;
   if (uri && z) return { uri, prop: z.prop };
-  // PP ZPN bez znaku związku w zasobach (region losowy) — odznaka wojewódzkiego PP gry ze skrótem związku
-  if (e.typ === "liga" && e.zpn) return uriOdznakiRozgrywek({ typ: "odznaka", wzor: "ppZpn", podpis: e.podpis ?? "ZPN" });
-  // liga bez emblematu w zasobach (np. ogólne „Klasa B” regionu losowego) — tekstowa naszywka z nazwą rozgrywek
-  if (e.typ === "liga") return uriNaszywkiTekstowej(skrotLigi(e.nazwaLigi), "#ffffff", "#1d3557");
+  // liga / PP ZPN bez emblematu w zasobach (ścieżka domyślna, region losowy): PRAWDZIWY znak związku (#1162) — wojewódzki ZPN
+  // klubu, a gdy województwa brak — znak PZPN (organizator rozgrywek w Polsce); nigdy wymyślona odznaka ani sam napis
+  if (e.typ === "liga") {
+    const kz = kluczZnakuZpn(e.woj, e.nazwaLigi); const zz = kz ? zrodloZasobuLigi(kz as never) : null; const uz = zz ? uriZasobu(zz.src) : undefined;
+    if (uz && zz) return { uri: uz, prop: zz.prop };
+    const p = logoPzpnZnak(); if (p) return p;
+    return uriNaszywkiTekstowej(skrotLigi(e.nazwaLigi), "#ffffff", "#1d3557");
+  }
   return null;
 }
 
 /** Kolor dominujący znaku (obwódka haftu naszywki bez tła na tkaninie w tym samym kolorze). */
 function kolorZnaku(e: Emblemat): string | undefined {
-  if (e.typ === "zasob" || e.typ === "liga") { const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj); return kolorEmblematu(z?.plik); }
+  if (e.typ === "zasob" || e.typ === "liga") {
+    const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj);
+    if (!z && e.typ === "liga") { const kz = kluczZnakuZpn(e.woj, e.nazwaLigi); return kz ? kolorEmblematu(zrodloZasobuLigi(kz as never).plik) : KOLOR_PZPN; }
+    return kolorEmblematu(z?.plik);
+  }
   if (e.typ === "tekst") return e.tlo;
   return undefined;
 }

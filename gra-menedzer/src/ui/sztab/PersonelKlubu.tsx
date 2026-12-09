@@ -6,6 +6,7 @@ import {
   ATR, DEF, NAZWA_GRUPY, ROLE, charakterCzlonka, jakosc, kursDla, licencjaWazna, nazwaKw, nazwaRoli, negocjuj, obowiazkiTrenera, obsadaLawki,
   odpowiedzSztabu, odprawa, przedluz, przydzielZadanie, roleDoObsadzenia, rynekRoli, stanPersonelu, ustawFiguranta, wymogiPersonelu,
   wyslijNaKurs, zatrudnij, zLicencjaPierwszego, zwolnij, poziomZAtr, wymaganaTrenera,
+  GRUPY as GRUPY_MLODZ, IKONA_ROLI, glebokosc, kadraAkademii, kursTreneraGrupy, limitRoli, spelniaGrupy, stazeDla, tytulOsoby, wyslijNaStaz, wymaganaGrupy,
   type CzlonekSztabu, type FormaUmowy, type GrupaPersonelu, type KandydatSztabu, type RolaPersonelu, type WynikNegocjacji,
 } from "../../engine/generatorSztabu";
 import { rozmowcaPracownik, type Rozmowca } from "../../engine/generatorRozmow";
@@ -18,10 +19,12 @@ import { M } from "../motyw";
 import { zl } from "../format";
 import { komunikat, potwierdz } from "../okna";
 import { odm } from "../../engine/losuj";
+import { Ikona } from "../Ikona";
+import { Gwiazdki } from "../Gwiazdki";
 import { RaportDyrektora } from "../statystykiLigowe/RaportDyrektora"; // punkt 45: mój klub na tle ligi
 
-type Zakl = "ludzie" | "zadania" | "umowy" | "rynek" | "licencje" | "sprawy" | "raport";
-const ZAKL: [Zakl, string][] = [["ludzie", "👥 Ludzie"], ["zadania", "🎯 Zadania"], ["umowy", "📄 Umowy"], ["rynek", "🛒 Rynek"], ["licencje", "🪪 Licencje"], ["sprawy", "📌 Sprawy"], ["raport", "📊 Raport"]];
+type Zakl = "ludzie" | "wplyw" | "akademia" | "zadania" | "umowy" | "rynek" | "licencje" | "sprawy" | "raport";
+const ZAKL: [Zakl, string][] = [["ludzie", "Ludzie"], ["wplyw", "Wpływ"], ["akademia", "Akademia"], ["zadania", "Zadania"], ["umowy", "Umowy"], ["rynek", "Rynek"], ["licencje", "Licencje"], ["sprawy", "Sprawy"], ["raport", "Raport"]];
 const FORMA: Record<FormaUmowy, string> = { etat: "umowa o pracę", kontrakt: "kontrakt", b2b: "umowa B2B", zlecenie: "umowa zlecenie", zaMecz: "płatne za mecz", spolecznie: "społecznie", dyzur: "dyżur (za mecz)" };
 const gw = (n: number) => "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n));
 const info = (t: string | null) => { if (t) komunikat(t); };
@@ -97,20 +100,26 @@ function Ludzie({ s, odswiez, onRozmowa }: { s: StanGry; odswiez: () => void; on
           <View key={g} style={{ marginTop: 10 }}>
             <Text style={st.naglowek}>{NAZWA_GRUPY[g]} ({os.length})</Text>
             {!os.length && <Text style={[st.maly, { fontSize: 12 }]}>Nikt — {g === "trenerzy" ? "pracujesz sam" : "brak osób w tym dziale"}.</Text>}
-            {os.map((c) => (
-              <View key={c.id} style={[st.karta, { marginHorizontal: 0, marginTop: 6, padding: 10 }]}>
+            {os.map((c) => { const wRoli = os.filter((o) => o.rola === c.rola); const nr = wRoli.indexOf(c); const gl = glebokosc(c.rola, obsadzone as Set<RolaPersonelu>); return (
+              <View key={c.id} style={[st.karta, { marginHorizontal: 0, marginTop: 6, padding: 10, marginLeft: Math.min(3, gl) * 12, borderLeftWidth: gl ? 2 : 1, borderLeftColor: gl ? M.akcent : K.linia }]}>
                 <Pressable onPress={() => setOtw(otw === c.id ? null : c.id)} style={[st.wiersz, { gap: 10 }]}>
                   <Twarzyczka s={s} c={c} />
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={[st.tekst, { fontWeight: "800", fontSize: 14.5 }]} numberOfLines={1}>{DEF[c.rola].ikona} {c.imie} {c.nazwisko}{c.zTrenerem ? " 🤝" : ""}</Text>
-                    <Text style={[st.maly, { fontSize: 12 }]} numberOfLines={1}>{nazwaRoli(c.rola, c.plec)}{c.funkcje?.length ? ` + ${c.funkcje.length}` : ""} · <Text style={{ color: M.akcent }}>{gw(jakosc(c))}</Text></Text>
-                    <Text style={[st.maly, { fontSize: 11.5 }]} numberOfLines={1}>{nazwaKw(c.rola, c.kw)}{c.zadanie ? ` · 🎯 ${DEF[c.rola].zadania.find((z) => z.kod === c.zadanie)?.nazwa}` : ""}</Text>
+                    <View style={[st.wiersz, { gap: 5 }]}><Ikona nazwa={IKONA_ROLI[c.rola]} rozmiar={15} /><Text style={[st.tekst, { fontWeight: "800", fontSize: 14.5, flexShrink: 1 }]} numberOfLines={1}>{c.imie} {c.nazwisko}</Text>{c.zTrenerem && <Ikona nazwa="osoby" rozmiar={14} kolor={K.zielony} />}</View>
+                    <View style={[st.wiersz, { gap: 6 }]}><Text style={[st.maly, { fontSize: 12, flexShrink: 1 }]} numberOfLines={1}>{tytulOsoby(c, nr, wRoli.length)}{c.funkcje?.length ? ` + ${c.funkcje.length}` : ""}</Text><Gwiazdki wartosc={jakosc(c)} rozmiar={11} /></View>
+                    <Text style={[st.maly, { fontSize: 11.5 }]} numberOfLines={1}>{nazwaKw(c.rola, c.kw)}{c.zadanie ? ` · ${DEF[c.rola].zadania.find((z) => z.kod === c.zadanie)?.nazwa ?? c.zadanie}` : ""}{c.staz ? ` · na stażu (${c.staz.gdzie}, ${odm(c.staz.dniZostalo, "dzień", "dni", "dni")})` : ""}{wRoli.length > 1 && nr === 0 ? ` · ${wRoli.length}/${limitRoli(k.poziom, c.rola)} etatów` : ""}</Text>
                   </View>
-                  <Text style={{ color: c.zadowolenie >= 60 ? K.zielony : c.zadowolenie >= 30 ? M.akcent : K.czerwony, fontSize: 18 }}>{c.zadowolenie >= 60 ? "🙂" : c.zadowolenie >= 30 ? "😐" : "😠"}</Text>
+                  <View accessibilityLabel={`zadowolenie ${c.zadowolenie}`} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: c.zadowolenie >= 60 ? K.zielony : c.zadowolenie >= 30 ? M.akcent : K.czerwony }} />
                 </Pressable>
                 {otw === c.id && <KartaOsoby s={s} c={c} odswiez={odswiez} onRozmowa={onRozmowa} />}
+                {otw === c.id && !c.staz && stazeDla(s, c).length > 0 && (
+                  <View style={[st.wiersz, { flexWrap: "wrap", gap: 5, marginTop: 6 }]}>
+                    <Text style={[st.maly, { width: "100%" }]}>Staż w innym klubie (nieobecność, potem wyraźny postęp):</Text>
+                    {stazeDla(s, c).map((x) => <Chip key={x.gdzie} t={`${x.gdzie} · ${odm(x.dni, "dzień", "dni", "dni")} · ${zl(x.koszt)}`} on={() => { info(wyslijNaStaz(s, c.id, x.gdzie)); odswiez(); }} />)}
+                  </View>
+                )}
               </View>
-            ))}
+            ); })}
           </View>
         );
       })}
@@ -165,10 +174,10 @@ function Umowy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
 function Rynek({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const stn = stanPersonelu(s);
   const k = s.kluby[s.mojKlub];
-  const [rola, setRola] = useState<RolaPersonelu>(() => roleDoObsadzenia(stn).find((r) => !r.jest && wymogiPersonelu(k.poziom).some((w) => w.rola === r.rola))?.rola ?? "asystent2");
+  const [rola, setRola] = useState<RolaPersonelu>(() => roleDoObsadzenia(stn, k.poziom).find((r) => !r.jest && wymogiPersonelu(k.poziom).some((w) => w.rola === r.rola))?.rola ?? "asystent2");
   const [oferta, setOferta] = useState<Record<string, { mn: number; lata: number; wynik?: WynikNegocjacji }>>({});
   const lista = rynekRoli(s, rola);
-  const role = roleDoObsadzenia(stn);
+  const role = roleDoObsadzenia(stn, k.poziom);
   return (
     <View>
       <Text style={[st.maly, { marginTop: 8, fontSize: 12.5 }]}>Wybierz stanowisko. Kandydaci zmieniają się co tydzień; oczekiwania zależą od ambicji i szczebla klubu.</Text>
@@ -297,6 +306,71 @@ function Sprawy({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
 }
 
 /** Pełny sztab i personel (wstawiany w ekran Sztab). */
+/** Mierzalny wpływ personelu (generatorSztabu/wplyw.ts): co dają ludzie, ile kosztują, czy mieszczą się w widełkach. */
+function Wplyw({ s }: { s: StanGry }) {
+  const stn = stanPersonelu(s); const e = stn.efekty; const k = s.kluby[s.mojKlub];
+  if (!e) return <Text style={[st.maly, { marginTop: 8 }]}>Wpływ policzymy po pierwszym dniu pracy sztabu.</Text>;
+  const proc = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)}%`;
+  const wiersze: [string, string, string, number][] = [
+    ["wGore", "Rozwój zawodników na treningu", proc(e.trening), e.trening / 0.1],
+    ["krzyz", "Ryzyko urazów", proc(-e.urazy), e.urazy / 0.15],
+    ["serce", "Regeneracja", `+${e.regeneracja} pkt/tydz.`, e.regeneracja / 4],
+    ["slupki", "Przygotowanie pod rywala", proc(e.analiza), e.analiza / 0.08],
+    ["ekierka", "Stałe fragmenty gry", proc(e.sfg), e.sfg / 0.1],
+    ["lupa", "Raporty skautów", `${e.raporty}/tydz. · ${odm(e.regiony, "obszar", "obszary", "obszarów")}`, e.raporty / 6],
+    ["ksiazki", "Akademia (rozwój juniorów)", proc(e.mlodziez), e.mlodziez / 0.15],
+  ];
+  return (
+    <View>
+      <SiatkaKafli kolumny={3} styl={{ marginTop: 8 }} kafle={[
+        { etykieta: "Sztab sportowy", wartosc: `${e.sportowy} (${e.widelki[0]}–${e.widelki[1]})`, kolor: e.sportowy < e.widelki[0] ? K.czerwony : K.zielony },
+        { etykieta: "Chemia ze sztabem", wartosc: e.chemia, kolor: e.chemia >= 60 ? K.zielony : e.chemia >= 40 ? M.akcent : K.czerwony },
+        { etykieta: "Płace / pułap", wartosc: `${zl(e.place)} / ${zl(e.pulap)}`, kolor: e.place > e.pulap ? K.czerwony : K.akcent },
+      ]} />
+      {wiersze.map(([ik, t, w, f]) => (
+        <View key={t} style={[st.wiersz, { gap: 8, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }]}>
+          <Ikona nazwa={ik} rozmiar={16} />
+          <View style={{ flex: 1 }}><Text style={[st.tekst, { fontSize: 13 }]}>{t}</Text><Pasek v={Math.max(0, Math.min(1, f)) * 100} kolor={M.akcent} /></View>
+          <Text style={[st.tekst, { fontWeight: "800", fontSize: 13 }]}>{w}</Text>
+        </View>
+      ))}
+      <Text style={[st.maly, { marginTop: 8, fontSize: 11.5 }]}>Każda kolejna osoba w tej samej roli daje coraz mniej (drugi fizjoterapeuta ok. połowę pierwszego). Osoby tylko na mecze i wolontariusze liczą się częściowo. {k.poziom >= 6 ? "W lidze okręgowej i niżej większość pracy to społecznicy i łączone funkcje." : ""}</Text>
+    </View>
+  );
+}
+
+/** Trenerzy grup młodzieżowych (#1157): I trener i asystenci każdej grupy, licencje wg wymogów, kursy. */
+function KadraAkademii({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
+  const stn = stanPersonelu(s);
+  const kadra = kadraAkademii(s, stn);
+  if (!kadra.length) return <Text style={[st.maly, { marginTop: 8 }]}>Klub nie prowadzi grup młodzieżowych.</Text>;
+  return (
+    <View>
+      <Text style={[st.maly, { marginTop: 8, fontSize: 12 }]}>Trener grupy wpływa na rozwój juniorów w jej wieku. Brak wymaganej licencji to gorsze szkolenie i problem przy certyfikacji akademii.</Text>
+      {GRUPY_MLODZ.filter((g) => kadra.some((t) => t.grupa === g.kod)).map((g) => {
+        const os = kadra.filter((t) => t.grupa === g.kod).sort((a, b) => (a.funkcja === "trener" ? -1 : 1) - (b.funkcja === "trener" ? -1 : 1));
+        const wym = wymaganaGrupy(s, g.kod);
+        return (
+          <View key={g.kod} style={[st.karta, { marginHorizontal: 0, marginTop: 8, padding: 10 }]}>
+            <View style={[st.wiersz, { justifyContent: "space-between" }]}><Text style={[st.tekst, { fontWeight: "800" }]}>{g.nazwa}</Text><Text style={st.maly}>wymóg: {wym}</Text></View>
+            {os.map((t) => { const ok = t.funkcja !== "trener" || spelniaGrupy(s, t); return (
+              <View key={t.id} style={[st.wiersz, { gap: 8, marginTop: 6, marginLeft: t.funkcja === "trener" ? 0 : 12 }]}>
+                <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={t.id} seed={`${t.imie} ${t.nazwisko}`} dna={t.dna} rozmiar={30} plec={t.plec} wiek={t.wiek} rola="sztab" />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[st.tekst, { fontSize: 13.5 }]} numberOfLines={1}>{t.imie} {t.nazwisko} <Text style={st.maly}>· {t.funkcja === "trener" ? "I trener" : "asystent"} · {t.wiek} l.</Text></Text>
+                  <View style={[st.wiersz, { gap: 6 }]}><Text style={[st.maly, { color: ok ? K.szary : K.czerwony }]}>{t.licencja}{t.kurs ? ` → kurs ${t.kurs.licencja} (${odm(t.kurs.dni, "dzień", "dni", "dni")})` : ""} · {t.forma === "spolecznie" ? "społecznie" : `${zl(t.pensja)}/tydz.`}</Text><Gwiazdki wartosc={t.q} rozmiar={10} /></View>
+                  {t.smaczki.map((x) => <Text key={x} style={[st.maly, { fontStyle: "italic", fontSize: 11 }]}>{x}</Text>)}
+                </View>
+                {!t.kurs && !t.l2r && <Chip t="Kurs" on={() => { info(kursTreneraGrupy(s, t.id)); odswiez(); }} />}
+              </View>
+            ); })}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 export function PersonelKlubu({ s, odswiez, onRozmowa }: { s: StanGry; odswiez: () => void; onRozmowa?: (r: Rozmowca) => void }) {
   const [z, setZ] = useState<Zakl>("ludzie");
   const stn = stanPersonelu(s);
@@ -309,11 +383,14 @@ export function PersonelKlubu({ s, odswiez, onRozmowa }: { s: StanGry; odswiez: 
         { etykieta: "Płace / tydz.", wartosc: zl(placa), kolor: K.akcent },
         { etykieta: "Sprawy", wartosc: stn.decyzje.length, kolor: stn.decyzje.length ? K.czerwony : K.szary },
       ]} />
-      {stn.brakiLicencji.length > 0 && <Text style={[st.maly, { color: K.czerwony, fontSize: 12 }]}>⚠ Braki w kryteriach licencyjnych: {stn.brakiLicencji.length} ({s.ligi[k.poziom - 1]?.nazwa}) — zakładka Licencje.</Text>}
+      {stn.brakiLicencji.length > 0 && <View style={[st.wiersz, { gap: 6 }]}><Ikona nazwa="ostrzezenie" rozmiar={14} kolor={K.czerwony} /><Text style={[st.maly, { color: K.czerwony, fontSize: 12, flex: 1 }]}>Braki w kryteriach licencyjnych: {stn.brakiLicencji.length} ({s.ligi[k.poziom - 1]?.nazwa}) — zakładka Licencje.</Text></View>}
+      {Object.keys(stn.wakaty ?? {}).length > 0 && <Text style={[st.maly, { color: K.czerwony, fontSize: 12 }]}>Wakaty: {Object.entries(stn.wakaty ?? {}).map(([r, d]) => `${nazwaRoli(r as RolaPersonelu, "M").toLowerCase()} (${odm(d, "dzień", "dni", "dni")} bez obsady)`).join(", ")}{stn.nadzor ? " · klub pod nadzorem Komisji Licencyjnej" : ""}</Text>}
       <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
         {ZAKL.map(([v, t]) => <Chip key={v} t={v === "sprawy" && stn.decyzje.length ? `${t} (${stn.decyzje.length})` : t} akt={z === v} on={() => setZ(v)} />)}
       </View>
       {z === "ludzie" && <Ludzie s={s} odswiez={odswiez} onRozmowa={onRozmowa} />}
+      {z === "wplyw" && <Wplyw s={s} />}
+      {z === "akademia" && <KadraAkademii s={s} odswiez={odswiez} />}
       {z === "zadania" && <Zadania s={s} odswiez={odswiez} />}
       {z === "umowy" && <Umowy s={s} odswiez={odswiez} />}
       {z === "rynek" && <Rynek s={s} odswiez={odswiez} />}

@@ -16,6 +16,7 @@ import { odm } from "../losuj";
 import { DEF } from "./role";
 import type { CzlonekSztabu, FormaUmowy, RolaPersonelu, Smaczek } from "./typy";
 import { bezImiennika } from "../osobyGenerowane/bariera";
+import { smaczkiRozbudowy } from "./smaczki";
 
 const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -47,11 +48,16 @@ const ROLA_ZYCIA: Record<RolaPersonelu, RolaZycia> = {
   lekarz: "lekarz", fizjo: "fizjo", fizjo2: "fizjo", masazysta: "masazysta", dietetyk: "fizjo", kierownik: "kierownik", kitman: "kitman",
   szefSkautingu: "skaut", skaut: "skaut", dyrektorSportowy: "dyrektorSportowy", koordynatorAkademii: "dyrektorAkademii", greenkeeper: "gospodarz",
   slo: "dzialacz", bezpieczenstwo: "bezpieczenstwo", rzecznik: "rzecznik", dao: "wolontariusz",
+  // rozbudowa #1153
+  asystentBramkarzy: "bramkarzy", kondycja2: "kondycja", analitykDanych: "analityk", trenerIndywidualny: "asystent", trenerSfg: "asystent", trenerRozwoju: "trenerMlodziezy",
+  ortopeda: "lekarz", kucharz: "bufet", teamManager: "kierownik", kierowca: "dzialacz", analitykRynku: "skaut",
+  bramkarzyAkademii: "trenerMlodziezy", spiker: "spiker", organizatorMeczu: "dzialacz", ochronaDzieci: "wolontariusz",
 };
 /** Rola w „Życiu klubu” → rola personelu (osoby przejmowane z generatora życia klubu i rozmów). */
 export const Z_ZYCIA: Partial<Record<RolaZycia, RolaPersonelu>> = {
   kierownik: "kierownik", lekarz: "lekarz", masazysta: "masazysta", kitman: "kitman", gospodarz: "greenkeeper", rzecznik: "rzecznik",
   dyrektorAkademii: "koordynatorAkademii", bezpieczenstwo: "bezpieczenstwo", dyrektorSportowy: "dyrektorSportowy",
+  spiker: "spiker", bufet: "kucharz",
 };
 export const rolaZycia = (r: RolaPersonelu) => ROLA_ZYCIA[r];
 
@@ -69,6 +75,9 @@ export const kontekstKlubu = (k: Klub): KontekstKlubu => ({ klubId: k.id, poziom
 const MIESIECZNIE: Partial<Record<RolaPersonelu, number>> = {
   asystent2: 18000, psycholog: 12000, lekarz: 15000, fizjo2: 11000, masazysta: 8000, dietetyk: 9000, kierownik: 10000, kitman: 7000,
   skaut: 8000, dyrektorSportowy: 35000, koordynatorAkademii: 14000, greenkeeper: 9000, slo: 6500, bezpieczenstwo: 10000, rzecznik: 10000, dao: 3000,
+  // rozbudowa #1153 (Ekstraklasa, średnia jakość, brutto/mies.)
+  asystentBramkarzy: 9000, kondycja2: 11000, analitykDanych: 11000, trenerIndywidualny: 10000, trenerSfg: 13000, trenerRozwoju: 11000,
+  ortopeda: 6000, kucharz: 6500, teamManager: 12000, kierowca: 6500, analitykRynku: 9000, bramkarzyAkademii: 7000, spiker: 2000, organizatorMeczu: 8000, ochronaDzieci: 3500,
 };
 /** Mnożnik płac wg szczebla (Ekstraklasa = 1 … klasa C). */
 const POZIOM_PLAC = [1, 0.5, 0.28, 0.14, 0.07, 0.045, 0.03, 0.02, 0.02];
@@ -128,6 +137,7 @@ function smaczkiOsoby(rola: RolaPersonelu, c: CzlonekSztabu, los: Los, ctx: Kont
   if (rola === "skaut" || rola === "szefSkautingu") out.push({ kod: "kombi", opis: `Rocznie przejeżdża ${los.int(25, 60)} tys. km ${los.z(["starym kombi", "służbowym autem", "pociągami regionalnymi", "autem z zepsutym radiem"])} — termos z kawą zawsze na siedzeniu pasażera.` });
   if (rola === "asystent" && los.szansa(0.3)) out.push({ kod: "kapitan", opis: `Były kapitan klubu — kibice wciąż śpiewają ${K ? "jej" : "jego"} nazwisko przy rzutach rożnych.` });
   if (rola === "koordynatorAkademii" && los.szansa(0.5)) out.push({ kod: "orlik", opis: "Sam wozi pachołki na orlik, bo „trener dzieci nie może czekać na klucze”." });
+  out.push(...smaczkiRozbudowy(rola, c, los, ctx.poziom, sezon, out.map((x) => x.kod), ctx.nazwa));
   return out;
 }
 
@@ -192,6 +202,7 @@ export function zPracownika(s: StanGry, ctx: KontekstKlubu, rola: RolaPersonelu,
   const plec = /a$/.test(p.imie) && !/^(Kuba|Barnaba|Kosma)$/.test(p.imie) ? "K" : "M";
   Object.assign(c, { id: klucz, imie: p.imie, nazwisko: p.nazwisko, plec, wiek: p.wiek ?? c.wiek, dna: p.dna ?? c.dna, kraj: p.kraj, polski: p.polski, pensja: p.pensja, umowaDo: p.kontraktDo, kw: kwZJakosci(rola, p.poziom), od: s.sezon - Math.min(p.lata ?? 1, los.int(0, 6)) });
   if (c.byly && !c.byly.legenda) delete c.byly; // trener bramkarzy z rynku — nie wymyślamy przeszłości w klubie
+  c.smaczki = c.smaczki.filter((x) => x.kod !== "bylyZawodnik");
   if (c.byly?.legenda) { c.byly = undefined; c.smaczki = c.smaczki.filter((x) => x.kod !== "wierny"); }
   // atrybuty dopasowane do gwiazdek etatu (spójność z dotychczasowymi efektami)
   for (let i = 0; i < 6 && poziomZAtr(c.atr) !== p.poziom; i++) { const d = p.poziom > poziomZAtr(c.atr) ? 1 : -1; for (const k of Object.keys(c.atr)) c.atr[k] = cl(c.atr[k] + d, 1, 20); }

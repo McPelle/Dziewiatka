@@ -56,7 +56,7 @@ export const PROFIL_KLUCZE = [
   "trenerNarodowosc", "trenerBylyPilkarz", "trenerLicencjaOd", "trenerZdjecie", "trenerKariera", "trenerKontraktDo", "trenerPensja",
   "trenerAgent", "trenerLicencja", "kursLicencji", "jezykiTrenera", "naukaJezykaTrenera", "trenerAngielski", "wypadlZPiramidy",
   "powodWolny", "ofertyTrenera", "propozycjaTrenera", "zwolniony", "trofeaTrenera", "nagrodyTrenera", "dziennik", "osiagniecia",
-  "osiagnieciaFlagi", "startPoziom", "budowaWesele", "budowaUwaga", "wyzwanie",
+  "osiagnieciaFlagi", "startPoziom", "trudnosc", "trudnoscKariery", "budowaWesele", "budowaUwaga", "wyzwanie",
   // zespół
   "taktyka", "trening", "treningIntensywnosc", "treningAuto", "treningiTydzien", "planTreningu", "pamiecTreningu", "planDni",
   "kapitan", "wykonawcy", "powolaniKlubowi", "mlodziezoweWystepy", "obozSezon", "ostatnieOceny", "konferencja", "motywacjaMeczu",

@@ -1,4 +1,5 @@
 import { zapewnijDna } from "./dna";
+import { ujednolicSkrzynke } from "./nazwaLigiTekst"; // audyt 307: nazwy lig w wiadomościach dnia — oficjalne, nie wewnętrzne
 import { dzienBudowy, zapewnijBudowe } from "./budowaGra";
 import { zapewnijBiografie, wydarzeniaZycia } from "./generatorKarier";
 import { zapewnijUmiejetnosci } from "./umiejetnosci";
@@ -17,6 +18,7 @@ import { koniecDniaKsiegi } from "./ksiegaFinansow/haki";
 // Każdy dzień treningowy nalicza 1/3 tygodniowego treningu (reszta dolicza się przy meczu, gdy przeskoczysz do meczu).
 import { postepBudow } from "./budowy";
 import { dzienSklepuKibica } from "./sklepKibica";
+import { trudnoscDzien } from "./trudnosc/dzien";
 import { dzienSponsorow } from "./generatorSponsorow/haki"; // generatorSponsorow: oferty, sprawy, satysfakcja, raporty, barter // sklep kibica (fanshop): sprzedaż dzień po dniu
 import { dzienSprzetu } from "./generatorKorkow/smaczki"; // korki i sprzęt osobisty (#1156)
 import { dzienMurawy } from "./murawa/gra"; // murawa: wzrost i stan trawy, zabiegi, podgrzewanie, zużycie po meczach, licencja (engine/murawa)
@@ -180,7 +182,7 @@ function raportMedyczny(s: StanGry): string[] {
 export function dalejDzien(s: StanGry): boolean {
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   try { return dalejDzienRdzen(s); }
-  finally { try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } }
+  finally { try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
 }
 function dalejDzienRdzen(s: StanGry): boolean {
   const osoby = Object.values(s.zawodnicy ?? {}); // jedna lista dla strażników (żaden z nich nie dodaje ani nie usuwa zawodników)
@@ -219,6 +221,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   uzgodnij(s, "inne", "rezyser");
   zycieKlubuDnia(s); // studio życia klubu: ludzie, sprawy dnia, zebrania, decyzje (generatorZyciaKlubu/)
+  try { trudnoscDzien(s); } catch (e) { console.warn("trudnosc:", e); } // poziom trudności (#1159): skala zmian zaufania zarządu, cel, media, pamięć kibiców, asystent (engine/trudnosc)
   uzgodnij(s, "inne", "zycie-klubu");
   try { dzienSztabu(s, s.okres ? dataOkresu(s) : dataGry(s), !s.okres && dzisiaj(s).typ === "mecz"); } catch (e) { zglosBladSztabu(e); /* sztab i personel (generatorSztabu/): urodziny, kursy, odprawa, typer, spory, kuszenie, kontrola licencyjna */ }
   try { dzienStatystykLigowych(s); } catch { /* statystyki ligowe: rozliczenie planów rozwoju, raport dyrektora sportowego (engine/statystykiLigowe) */ }
