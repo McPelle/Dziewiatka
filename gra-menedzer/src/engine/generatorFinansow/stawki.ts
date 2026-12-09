@@ -44,7 +44,7 @@ export const KOSZTY_TYP: readonly (readonly [number, number, number, number, num
   [28_000, 22_000, 8_000, 15_000, 6_000, 18_000, 7_000],
   [6_000, 7_000, 4_000, 5_000, 2_500, 4_000, 1_500],
   [2_500, 6_000, 2_800, 2_500, 1_300, 1_200, 400],  // łatka 1.3: boisko (koszenie, nawóz, wapno, woda) ~5–6 tys. zł — jak murawa w grze
-  [1_200, 4_500, 2_000, 1_800, 900, 400, 250],
+  [1_200, 6_000, 2_000, 1_800, 900, 400, 250],      // łatka 1.5: boisko klasy B kosztuje tyle co w A (te same koszenie, wapno, woda; murawa w grze ~6 tys. zł)
 ];
 export const KOD_KOSZTU = ["sztab", "obiekt", "sedziowie", "wyjazdy", "licencja", "mlodziez", "administracja"] as const;
 

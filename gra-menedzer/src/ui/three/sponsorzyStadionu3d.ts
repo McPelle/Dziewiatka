@@ -7,7 +7,7 @@
 //   • rękaw tunelu (teleskopowy, w barwach klubu) z logo partnera medycznego/akademii,
 //   • pasy z logo na wiatach ławek rezerwowych (napoje, medyczny),
 //   • belka z logo nad telebimem / tablicą wyników,
-//   • niższe ligi (klasa okręgowa i niżej): banery z plandeki przywiązane do barierki wokół boiska.
+//   • niższe ligi (klasa okręgowa i niżej — wg szczebla z bandyTV): banery z plandeki przywiązane do barierki wokół boiska.
 // Bandy (LED / statyczne) rysuje stadion3d.ts — listę marek bierze stąd (`sponsorzyBand`).
 // Stadion „czysty” (UEFA od fazy ligowej, Puchar Polski od 1/4 finału): klubowe nośniki znikają, na bandach — plansze
 // rozgrywek i fair play. Kontekst meczu ustawia scena meczu: `ustawMeczReklam(mecz)` (domyślnie: mecz ligowy / zwykły dzień).
@@ -118,7 +118,7 @@ class Kwadraty {
 const plaszczyzna = (tex: THREE.Texture, w: number, h: number, przezr = true) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, transparent: przezr, alphaTest: przezr ? 0.05 : 0, roughness: 0.6, side: THREE.DoubleSide }));
 
 /** Dodaje nośniki reklam sponsorów do sceny stadionu. Zwraca nośniki (do diagnostyki / testów). */
-export function dodajSponsorowStadionu(grupa: THREE.Group, s: StanGry | null, klub: Klub, o: { obrysy: ObrysTrybuny[]; lekka: boolean; nisko: boolean }): NosnikReklamy[] {
+export function dodajSponsorowStadionu(grupa: THREE.Group, s: StanGry | null, klub: Klub, o: { obrysy: ObrysTrybuny[]; lekka: boolean; nisko: boolean; /** barierka z banerami zamiast band (okręgówka i niżej, wg szczebla) */ barierka?: boolean }): NosnikReklamy[] {
   if (typeof document === "undefined") return [];
   const pelny = planReklam(s, klub), plan = pelny.nosniki;
   const S = o.obrysy.find((b) => b.klucz === "S"), N = o.obrysy.find((b) => b.klucz === "N");
@@ -169,7 +169,7 @@ export function dodajSponsorowStadionu(grupa: THREE.Group, s: StanGry | null, kl
   }
   // niższe ligi: banery z plandeki na barierce wokół boiska (barierka stadion3d: z = ±(SZ/2 + 3), wys. 1,05 m)
   const pb = (() => { try { return planBand(s, klub); } catch { return null; } })();
-  if (o.nisko && pb && pb.rodzaj === "banery" && pb.lista.length) { // klasa A kilka, B 1–3, C najwyżej jeden (bandyTV)
+  if ((o.barierka ?? o.nisko) && pb && pb.rodzaj === "banery" && pb.lista.length) { // okręgówka do 8, klasa A kilka, B 1–3, C najwyżej jeden (bandyTV)
     const lista = pb.lista.slice(0, pb.maxBanerow || 8), tla = ["#ffffff", "#f3e7c9", "#1e3d8f", "#2f6b35", "#c8102e"];
     const idx = lista.map((nz, j) => kom(nz, tla[(j * 3 + nz.length) % tla.length]));
     // mało banerów (klasa B/C) — tylko na barierce naprzeciw kamery głównej, po jednym; więcej — obie strony, co trzecie pole wolne

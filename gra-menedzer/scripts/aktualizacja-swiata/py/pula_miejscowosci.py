@@ -76,7 +76,11 @@ def main():
     else:
         if we.get('bezSieci'): json.dump({'woj': woj, 'blad': 'bez sieci i bez pamięci podręcznej'}, open(wy, 'w')); return
         siec.log('overpass', woj)
-        js = siec.overpass_json(ZAP.replace('{woj}', woj), timeout=700)
+        js = None
+        for proba in range(3):  # uprzejme ponowienie z rosnącą przerwą (lustra przeciążone / limit) — bez obchodzenia blokad
+            js = siec.overpass_json(ZAP.replace('{woj}', woj), timeout=700)
+            if js: break
+            siec._martwe.clear(); time.sleep(90 * (proba + 1))
         if not js: json.dump({'woj': woj, 'blad': 'Overpass nie odpowiedział (limit/lustra) — wycofanie, ponów później'}, open(wy, 'w')); return
         json.dump(js, open(pc, 'w'))
     el = js.get('elements', [])
@@ -101,8 +105,23 @@ def main():
     kandydaci = list(przyp.values())
     adm = {}
     pa = os.path.join(cache, f'adm2_{norm(woj).replace(" ", "_")}.json')
-    ids = sorted(p['_m']['id'] for p in kandydaci)
     if os.path.exists(pa): adm = {int(k): v for k, v in json.load(open(pa)).items()}
+    # Limit zapytań adresowych (Overpass liczy granice każdej miejscowości ~10 s): wszystkie już pobrane + nowe po kolei
+    # z każdego okręgu (najbliższa miejscowość z klubem w grze), aż pula ma `limitKandydatow` — gra zużywa 0–3 na grupę w sezonie.
+    LIMIT = int(we.get('limitKandydatow') or os.environ.get('NOWE_KLUBY_LIMIT_KANDYDATOW') or 200)  # mniej zapytań adresowych przy krótkim budżecie
+    if len(kandydaci) > LIMIT:
+        def okreg(p):
+            return min(((km(p['_m']['lat'], p['_m']['lon'], z['lat'], z['lon']), z['tags']['name']) for z in zKlubem), default=(0, ''))[1]
+        wybrane = [p for p in kandydaci if p['_m']['id'] in adm]
+        grupy = {}
+        for p in sorted((p for p in kandydaci if p['_m']['id'] not in adm), key=lambda p: (1 if p['_mini'] else 0, p['_m']['id'])):
+            grupy.setdefault(okreg(p), []).append(p)
+        kolejka = [g for _, g in sorted(grupy.items())]
+        while len(wybrane) < LIMIT and any(kolejka):
+            for g in kolejka:
+                if g and len(wybrane) < LIMIT: wybrane.append(g.pop(0))
+        kandydaci = wybrane
+    ids = sorted(p['_m']['id'] for p in kandydaci)
     brak = [i for i in ids if i not in adm]
     if brak and not we.get('bezSieci'):
         PARTIA = int(we.get('partia', 20)); nieudane = 0
@@ -141,7 +160,7 @@ def main():
                     if not any(k in t for k in ('amenity', 'shop', 'leisure', 'office', 'club', 'sport')) and (t.get('building') in MIESZKALNE or not t.get('building')): continue
                     adm[cur]['obiekty'].append({'ulica': t.get('addr:street'), 'miejsce': t.get('addr:place'), 'nr': t['addr:housenumber'], 'kod': t.get('addr:postcode'), 'miasto': t.get('addr:city'),
                                                 'rodzaj': t.get('amenity') or t.get('shop') and 'shop' or t.get('leisure') or t.get('office') and 'office' or t.get('building'), 'nazwa': t.get('name')})
-            json.dump(adm, open(pa, 'w'), ensure_ascii=False)
+            json.dump(adm, open(pa + '.tmp', 'w'), ensure_ascii=False); os.replace(pa + '.tmp', pa)  # po każdej partii — limit kolejki (25 min) nie traci postępu
     out = []
     for p in kandydaci:
         m, b = p['_m'], p['b']

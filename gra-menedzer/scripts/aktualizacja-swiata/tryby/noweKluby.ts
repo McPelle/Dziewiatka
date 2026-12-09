@@ -30,7 +30,20 @@ function wczytajDane(): DaneNowych {
   return { PULA_MIEJSCOWOSCI: { ...m.PULA_MIEJSCOWOSCI }, OSM_BOISK_NOWYCH: { ...m.OSM_BOISK_NOWYCH }, CZESTOSC_NOWYCH: { ...m.CZESTOSC_NOWYCH } };
 }
 
+/** Wpis puli w wersji do paczki gry (src/data trafia do bundla): bez pustych pól, bez nazw obiektów, najwyżej 2 obiekty
+ *  z numerem na ulicę (najpierw boisko/szkoła/remiza/świetlica) i 12 na miejscowość — silnik bierze numer tylko z nich. */
+const WAGA_OB: Record<string, number> = { pitch: 9, sports_centre: 9, stadium: 9, school: 7, community_centre: 7, fire_station: 7, townhall: 6, kindergarten: 5, place_of_worship: 5, library: 5, shop: 4, post_office: 4, office: 3 };
+export function odchudzWpis(e: MiejscowoscPuli): MiejscowoscPuli {
+  const bezPustych = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== "")) as T;
+  const naUlice = new Map<string, number>();
+  const obiekty = [...e.obiekty].sort((a, b) => (WAGA_OB[b.rodzaj ?? ""] ?? 1) - (WAGA_OB[a.rodzaj ?? ""] ?? 1)).filter((o) => {
+    const u = o.ulica ?? `@${o.miejsce ?? ""}`; const n = naUlice.get(u) ?? 0; naUlice.set(u, n + 1); return n < 2;
+  }).slice(0, 12).map((o) => bezPustych({ ulica: o.ulica, miejsce: o.miejsce, nr: o.nr, kod: o.kod && o.kod !== e.kod ? o.kod : undefined, rodzaj: o.rodzaj }) as typeof o);
+  return bezPustych({ ...e, boisko: bezPustych(e.boisko), obiekty });
+}
+
 function zapiszDane(d: DaneNowych): void {
+  for (const w of Object.keys(d.PULA_MIEJSCOWOSCI)) d.PULA_MIEJSCOWOSCI[w] = d.PULA_MIEJSCOWOSCI[w].map(odchudzWpis);
   const src = readFileSync(join(KORZEN_REPO, PLIK), "utf8"); // nagłówek i typy z kodu gry (jedno źródło prawdy)
   const blok = (nazwa: string, typ: string, v: unknown) => `export const ${nazwa}: Record<string, ${typ}> = ${JSON.stringify(v, null, 0).replace(/^\{/, "{\n").replace(/\}$/, "\n}")};\n`;
   const out = src
@@ -64,7 +77,8 @@ export async function polecenieNoweKluby(o: OpcjeNowych): Promise<number> {
       const p = existsSync(wyP) ? JSON.parse(readFileSync(wyP, "utf8")) : { blad: r.stderr?.slice(-300) };
       if (p.blad || !p.pula?.length) { sekcje.push({ tytul: `${w}: brak puli`, linie: [p.blad ?? "0 miejscowości z pełnym prawdziwym adresem — ponów (Overpass)", ...(r.stderr ?? "").split("\n").slice(-4)] }); continue; }
       nowe.PULA_MIEJSCOWOSCI[w] = p.pula;
-      const rb = PY("scripts/aktualizacja-swiata/py/osm_boisk_nowych.py", [wyP, wyB, String(o.limitBoisk)]);
+      // --bez-sieci: układ boisk tylko z wcześniejszego przebiegu (plik boiska_<woj>.json), bez pobierania
+      const rb = o.bezSieci ? { stderr: "" } : PY("scripts/aktualizacja-swiata/py/osm_boisk_nowych.py", [wyP, wyB, String(o.limitBoisk)]);
       const b = existsSync(wyB) ? JSON.parse(readFileSync(wyB, "utf8")) as Record<string, ObiektOsmNowego> : {};
       Object.assign(nowe.OSM_BOISK_NOWYCH, b);
       const zNr = p.pula.filter((e: MiejscowoscPuli) => e.obiekty.length).length;

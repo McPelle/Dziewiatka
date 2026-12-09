@@ -100,3 +100,26 @@ Diagnoza „+12% dla gracza” w okręgówce: to nie była przewaga systemowa, t
 
 Pomiar okręgówki uruchomionej samej (ziarna 2026, 7, 42, 1, 2, 3): −16,5% → −6,5%. Pełny przebieg `--szczeble 5,6,7,8,B`:
 5: −2,7% · 6: −3,9% · 7: +6,3% · 8: −8,9% · B: −5,6% (wszystkie w progu 10%).
+
+## Łatka 1.5 — klasa A i B (wynik sezonu amatorów)
+
+Diagnoza „klasa A −8,9%”: to nie była przewaga systemowa AI, tylko trzy efekty.
+
+- **Pomiar zależny od kolejności.** Tester liczył wszystkie szczeble w jednym procesie, a generatory trzymają stan modułów
+  między karierami. Klasa A uruchomiona sama: −0,7%, po szczeblach 5–7: −8,9%. Teraz każdy przypadek szczebel × ziarno idzie w
+  osobnym procesie (`scripts/ekonomia-rownowaga`, README tam).
+- **Premie za zwycięstwo w klasach A–C** (`realia.ts` #65) zostają w „Pozostałych” i w wyniku operacyjnym. Próba
+  przeniesienia ich do „premii za wyniki” przesuwała gracza na +12% wobec AI, bo w A–C gracz płaci niższe diety (kadra
+  6–10 tys. zł wobec 13–15 tys. u AI): premia jest w praktyce częścią wynagrodzenia, a nie dodatkowym kosztem. Skutek
+  uboczny: mistrz klasy B (ziarno 42, awans) płaci 8–10 tys. zł premii i w pojedynczym sezonie wypada na −22%. To szum
+  jednego sezonu, a nie przewaga systemowa: średnia szczebla mieści się w progu.
+- **Boisko klasy B** miało w planie 4,5 tys. zł, a jego utrzymanie w grze (koszenie, wapno, woda) kosztuje tyle co w klasie A,
+  ok. 6 tys. zł. `KOSZTY_TYP` dla klasy B ma teraz 6 tys. zł, czyli tyle co klasa A.
+
+W realiach gminny klub klasy A zamyka sezon blisko zera: dotacja z otwartego konkursu gminy (ustawa o sporcie, art. 27–28)
+i kilku lokalnych sponsorów pokrywa diety, sędziów i dojazdy, a nadwyżek nikt nie planuje. Cel testera: średni wynik
+operacyjny gracza w klasie A w przedziale ok. −3%…+3% budżetu, a różnica do porównywalnych klubów AI w progu 10%.
+
+Pomiar po łatce (izolowane procesy, ziarna 2026, 7, 42, `--szczeble 5,6,7,8,B`): IV liga −1,3% · V liga −3,2% ·
+okręgówka −1,9% · **klasa A −3,0% (wynik sezonu gracza średnio +2,2% budżetu)** · klasa B −12,2% → **−8,4%**
+(wynik sezonu +7,7%).

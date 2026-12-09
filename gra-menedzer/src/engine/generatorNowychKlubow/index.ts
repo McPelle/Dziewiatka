@@ -60,7 +60,7 @@ export interface AdresNowego { tekst: string; ulica?: string; nr?: string; kod: 
 export function adresZPuli(e: MiejscowoscPuli, los: Los): AdresNowego {
   const ob = e.obiekty;
   const naUlicy = (u: string) => ob.filter((o) => o.ulica === u && o.nr).sort((a, b) => (PRIORYTET[b.rodzaj ?? ""] ?? 1) - (PRIORYTET[a.rodzaj ?? ""] ?? 1));
-  const zUl = (u: string) => (NIE_UL.test(u) ? u : `ul. ${u}`);
+  const zUl = (u: string) => (NIE_UL.test(u) || u === e.m ? u : `ul. ${u}`); // „ulica” o nazwie wsi (addr:street = miejscowość) — bez „ul.”
   const kodOb = (o?: ObiektAdresowy) => (o?.kod && /^\d\d-\d\d\d$/.test(o.kod) ? o.kod : e.kod);
   const ulicaBoiska = e.ulicaPrzyBoisku && e.ulice.includes(e.ulicaPrzyBoisku) ? e.ulicaPrzyBoisku : undefined; // tylko ulica tej miejscowości
   // 1) ulica boiska: numer boiska (addr:housenumber) albo obiekt niemieszkalny na niej, inaczej „(boisko)”

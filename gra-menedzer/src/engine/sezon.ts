@@ -2336,6 +2336,8 @@ let zarzadPrzedOcena = 50;
 function wycofanyKlub(s: StanGry, nazwa: string): boolean {
   return Object.values(s.kluby).some((k) => k.nazwa === nazwa && k.pozaPiramida && !!k.wycofany);
 }
+/** #1160: ile nowych klubów z puli zgłoszono już do grupy `ost` na nadchodzący sezon (limit 3 na grupę — wszystkie ścieżki). */
+const nowychZPuli = (s: StanGry, ost: number) => Object.values(s.kluby).filter((k) => k.adresUrzedowy && k.zalozony === s.sezon + 1 && k.poziom === ost + 1).length;
 function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
   const nazwa = s.ligi[ost].nazwa;
   // generatorAwansowSpadkow (IX/140 § 2 ust. 7): rezerwy nie wchodzą do klasy, w której (albo niżej) gra ich pierwszy zespół
@@ -2346,6 +2348,12 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
   const out: string[] = [];
   for (const d of tasuj(kandydaci).slice(0, ile)) { out.push(wprowadzKlub(s, d, ost + 1)); wprowadzoneTeraz.add(d.nazwa); }
   while (out.length < ile) {
+    // #1160: luka w najniższej klasie — najpierw nowe zgłoszenie z puli prawdziwych miejscowości (łącznie najwyżej 3 na grupę
+    // w sezonie), dopiero potem dotychczasowy model (nazwa z miejscowości okręgu)
+    if (ost === s.ligi.length - 1 && maPuleNowych(s, ost) && nowychZPuli(s, ost) < 3) {
+      const idP = zalozNowyKlub(s, ost, 10 + out.length);
+      if (idP) { out.push(idP); continue; }
+    }
     const okreg = miejscowosciOkregu(s, ost);
     const miasto = okreg.length ? okreg[(s.sezon * 7 + out.length * 13 + Object.keys(s.kluby).length) % okreg.length] : s.kluby[s.ligi[ost].kluby[out.length % s.ligi[ost].kluby.length]]?.miasto ?? "Gmina";
     const zajete = new Set([...Object.values(s.kluby).map((k) => k.nazwa), ...wprowadzoneTeraz]);
@@ -2705,7 +2713,9 @@ function nowySezonWlasciwy(s: StanGry) {
   // Działa w każdym województwie (także dodanym w przyszłości) — tylko na najniższym szczeblu.
   {
     const ost = s.ligi.length - 1;
-    if (/klasa (b|c)\b/i.test(s.ligi[ost].nazwa)) {
+    // najniższa klasa ŚCIEŻKI = najniższa klasa podokręgu (B/C, a tam, gdzie ZPN nie prowadzi klasy B — np. podlaskie, część
+    // zachodniopomorskiego, Gorlice — klasa A): tam zgłaszają się nowe kluby (#1160)
+    if (klasaZmienna(s.ligi[ost].nazwa)) {
       // #1160: wycofania drużyn najniższej klasy z częstością z list ZPN (tylko gdy zmierzona dla województwa) — jak wycofania
       // wyżej: reaktywacja po 1–4 sezonach, najlepsi zawodnicy z wolną kartą; zwolnione miejsce bierze nowy klub z puli.
       { const sz = szansaWycofaniaNajnizszej(wojLigi(s.ligi[ost].nazwa)?.[0], nowe[ost].length);
@@ -2732,11 +2742,15 @@ function nowySezonWlasciwy(s: StanGry) {
         wiadomosc(s, `🔁 Reaktywacja! ${k.nazwa} wraca do gry po ${przerwa} ${przerwa === 1 ? "sezonie" : "sezonach"} przerwy — długi spłacone, klub startuje w rozgrywkach: ${s.ligi[ost].nazwa}.`);
       }
       let ile = ileNowychWGrupie(wojLigi(s.ligi[ost].nazwa)?.[0]) ?? (szansa(0.45) ? 1 : 0) + (szansa(0.15) ? 1 : 0); // #1160: częstość z list ZPN, gdy zmierzona
-      ile = Math.min(ile, Math.max(0, sufit - nowe[ost].length));
+      // #1160: wolne miejsca w grupie (awanse, wycofania) wypełniają w pierwszej kolejności NOWE zgłoszenia — do 3 na grupę
+      // w sezonie (Wydział Gier przyjmuje zgłoszenia do najniższej klasy); resztę luki — drużyny z okręgu (dane gry)
+      if (LICZEBNOSC_STALA) ile = Math.max(ile, Math.min(3, typowa - nowe[ost].length));
+      ile = Math.min(ile, Math.max(0, 3 - nowychZPuli(s, ost)), Math.max(0, sufit - nowe[ost].length)); // łącznie z wcześniejszymi uzupełnieniami
       for (let j = 0; j < ile; j++) {
         const id = zalozNowyKlub(s, ost, j);
         if (id) nowe[ost].push(id);
       }
+      if (LICZEBNOSC_STALA && nowe[ost].length < typowa) nowe[ost] = nowe[ost].concat(uzupelnijLige(s, ost, typowa - nowe[ost].length));
     }
   }
   // PZPN IX/140 §2 ust.6–8: dwa zespoły klubu nie mogą grać w tej samej klasie — gdy I zespół spadnie do klasy rezerw

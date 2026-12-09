@@ -27,9 +27,27 @@ async function main() {
   const diag = process.argv.includes("--diag");
   const sc = SCIEZKI.find((x) => x.id === sciezkaId);
   if (!sc) { console.log(`brak ścieżki ${sciezkaId}`); process.exit(1); }
-  const roznice: { szczebel: string; d: number }[] = [];
+  const roznice: { szczebel: string; d: number; wynik: number }[] = [];
   let bledy = 0;
-  for (const sz of szczeble) for (const ziarno of ziarna) {
+  // Każdy przypadek (szczebel × ziarno) w OSOBNYM procesie: generatory trzymają stan modułów między karierami (pamięć
+  // ostatnio użytych treści, liczniki), więc w jednym przebiegu wynik szczebla zależał od tego, co liczono przed nim —
+  // klasa A sama: −0,7%, po szczeblach 5–7: −8,9% (łatka 1.5). `--wspolny-proces` przywraca stary tryb.
+  const jeden = arg("--jeden", "");
+  if (!jeden && !process.argv.includes("--wspolny-proces")) {
+    const { spawnSync } = await import("node:child_process");
+    const reszta = process.argv.slice(2).filter((a, i, l) => !["--ziarna", "--szczeble"].includes(a) && !["--ziarna", "--szczeble"].includes(l[i - 1]));
+    for (const sz of szczeble) for (const ziarno of ziarna) {
+      const r = spawnSync("npx", ["tsx", process.argv[1], "--jeden", `${sz}:${ziarno}`, ...reszta], { encoding: "utf8", maxBuffer: 64 << 20 });
+      const linie = (r.stdout ?? "").split("\n");
+      const w = linie.find((l) => l.startsWith("@@WYNIK "));
+      console.log(linie.filter((l) => !l.startsWith("@@WYNIK ") && !/^(✓|✗) (Szczebel|równowaga|błędy)/.test(l) && l.trim()).join("\n"));
+      if (!w) { bledy++; console.log(`✗ [${ziarno}] szczebel ${sz}: proces bez wyniku (kod ${r.status})\n${(r.stderr ?? "").slice(-2000)}`); continue; }
+      const x = JSON.parse(w.slice(8)) as { d: number; wynik: number; bledy: number };
+      bledy += x.bledy; roznice.push({ szczebel: sz, d: x.d, wynik: x.wynik });
+    }
+  }
+  const przypadki = jeden ? [jeden.split(":")] : process.argv.includes("--wspolny-proces") ? szczeble.flatMap((sz) => ziarna.map((z) => [sz, String(z)])) : [];
+  for (const [sz, zz] of przypadki) { const ziarno = Number(zz);
     ustawZiarno(ziarno);
     const s = nowaGra("Tester Ekonomii", sc);
     const kluby = Object.values(s.kluby).filter((k) => !k.rezerwaDla && !k.pozaPiramida && !k.pozaLiga);
@@ -74,10 +92,13 @@ async function main() {
     const wszyscyAI = Object.values(sumyAI).map(operacyjny).sort((a, b) => a - b);
     const mediana = wszyscyAI[Math.floor(wszyscyAI.length / 2)] ?? 0;
     const d = (opG - opAI) / Math.max(1, pg.budzet);
-    roznice.push({ szczebel: sz, d });
+    const wynikG = opG / Math.max(1, pg.budzet);
+    roznice.push({ szczebel: sz, d, wynik: wynikG });
     const ok = Math.abs(d) <= prog && spojna;
+    const bledyPrzed = bledy;
     if (!ok) bledy++;
-    console.log(`${ok ? "✓" : "✗"} [${ziarno}] ${h.liga}: ${h.nazwa}${zw ? ` (zwolnienia: ${zw})` : ""} — budżet planu ${tys(pg.budzet)}; wynik operacyjny gracza ${tys(opG)}, porównywalne AI ${tys(opAI)} (${ai.map((x) => s.kluby[x.id].nazwa).join(", ")}), mediana AI ${tys(mediana)} → różnica ${(d * 100).toFixed(1)}% budżetu`);
+    console.log(`${ok ? "✓" : "✗"} [${ziarno}] ${h.liga}: ${h.nazwa}${zw ? ` (zwolnienia: ${zw})` : ""} — budżet planu ${tys(pg.budzet)}; wynik operacyjny gracza ${tys(opG)} (${(wynikG * 100).toFixed(1)}% budżetu), porównywalne AI ${tys(opAI)} (${ai.map((x) => s.kluby[x.id].nazwa).join(", ")}), mediana AI ${tys(mediana)} → różnica ${(d * 100).toFixed(1)}% budżetu`);
+    if (jeden) console.log(`@@WYNIK ${JSON.stringify({ d, wynik: wynikG, bledy: bledy - bledyPrzed + (spojna ? 0 : 1) })}`);
     const kat = new Set<string>([...Object.keys(h.sumy), ...ai.flatMap((x) => Object.keys(sumyAI[x.id]))]);
     const wiersze: string[] = [];
     for (const k of K.KATEGORIE) {
@@ -97,7 +118,8 @@ async function main() {
     }
   }
   const sr = (l: number[]) => l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0;
-  for (const sz of szczeble) { const l = roznice.filter((x) => x.szczebel === sz).map((x) => x.d); const okS = Math.abs(sr(l)) <= progSredniej; if (!okS) bledy++; console.log(`${okS ? "✓" : "✗"} Szczebel ${sz}: średnia różnica gracz–AI ${(sr(l) * 100).toFixed(1)}% budżetu (n=${l.length}, próg ${progSredniej * 100}%)`); }
+  if (jeden) process.exit(0);
+  for (const sz of szczeble) { const p = roznice.filter((x) => x.szczebel === sz); const l = p.map((x) => x.d); const okS = Math.abs(sr(l)) <= progSredniej; if (!okS) bledy++; console.log(`${okS ? "✓" : "✗"} Szczebel ${sz}: średnia różnica gracz–AI ${(sr(l) * 100).toFixed(1)}% budżetu (n=${l.length}, próg ${progSredniej * 100}%); wynik sezonu gracza średnio ${(sr(p.map((x) => x.wynik)) * 100).toFixed(1)}% budżetu`); }
   console.log(bledy ? `✗ błędy: ${bledy}` : "✓ równowaga w progu");
   process.exit(bledy ? 1 : 0);
 }

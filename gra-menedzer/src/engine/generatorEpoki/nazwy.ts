@@ -10,6 +10,15 @@ import {
 
 export type TypNowegoKlubu = "uks" | "akademia" | "wiejski" | "miejski" | "fc";
 
+/** Przełącznik stylu nazw nowych (fikcyjnych) klubów (#1160, decyzja bezpieczna):
+ *  • tylkoTradycyjne — nowe kluby wyłącznie z tradycyjnych wzorców: LKS/LZS/GLKS/GKS/KS/MKS (albo bez formy) + przydomek
+ *    (Orzeł, Sokół, Iskra, rdzenie regionu) + miejscowość; bez UKS/akademii/FC. false — dawny pełny wachlarz typów.
+ *  • sponsorTytularny — wymyślona firma w nazwie fikcyjnego klubu („KS Stanplast Przecza”, „Czarni-Tom-Trans …”,
+ *    generatorEpoki/kluby.ts: nazwyKlubow). Wyłączone; włączenie przywraca dawne zachowanie (stare zapisy z taką nazwą
+ *    wracają do nazwy bazowej, gdy umowa wygaśnie — pole sponsorzyKlubow zostaje). */
+export const STYL_NAZW_NOWYCH = { tylkoTradycyjne: true, sponsorTytularny: false };
+const FORMY_TRADYCYJNE = new Set(["LKS", "LZS", "GLKS", "GKS", "KS", "MKS", ""]);
+
 /** Czy nazwa jest wolna: nie ma jej w świecie gry ani w danych innych regionów (realny klub o tej nazwie). */
 export function nazwaWolna(s: StanGry, nazwa: string, woj?: string): boolean {
   if (Object.values(s.kluby).some((k) => k.nazwa === nazwa)) return false;
@@ -43,7 +52,8 @@ function rdzenRegionu(los: Los, woj?: string): string {
 export function nazwaNowegoKlubu(s: StanGry, ziarno: number, miasto: string, woj: string | undefined, sezon: number, n = 0): { nazwa: string; typ: TypNowegoKlubu; rdzen?: string } {
   for (let p = 0; p < 30; p++) {
     const los = new Los(ziarno, "nowyKlub", miasto, sezon, n, p);
-    const typ = typNowegoKlubu(los, s, miasto, sezon);
+    const typ0 = typNowegoKlubu(los, s, miasto, sezon);
+    const typ: TypNowegoKlubu = STYL_NAZW_NOWYCH.tylkoTradycyjne && (typ0 === "uks" || typ0 === "akademia" || typ0 === "fc") ? (duzaMiejscowosc(s, miasto) ? "miejski" : "wiejski") : typ0;
     let nazwa = "", rdzen: string | undefined;
     if (typ === "uks") {
       const v = los.f();
@@ -59,12 +69,13 @@ export function nazwaNowegoKlubu(s: StanGry, ziarno: number, miasto: string, woj
     } else if (typ === "fc") {
       nazwa = los.szansa(0.6) ? `FC ${miasto}` : `${miasto} FC`;
     } else {
-      const formy = FORMY.filter((f) => f.gdzie === "*" || f.gdzie === (typ === "wiejski" ? "w" : "m")).filter((f) => f.f !== "UKS" && f.f !== "AP" && f.f !== "FC");
+      const formy = FORMY.filter((f) => f.gdzie === "*" || f.gdzie === (typ === "wiejski" ? "w" : "m")).filter((f) => f.f !== "UKS" && f.f !== "AP" && f.f !== "FC" && (!STYL_NAZW_NOWYCH.tylkoTradycyjne || FORMY_TRADYCYJNE.has(f.f)));
       const forma = los.wazone(formy, (f) => f.waga).f;
       rdzen = rdzenRegionu(los, woj);
       nazwa = los.szansa(0.12) && forma ? `${forma} ${miasto}` : `${forma ? forma + " " : ""}${rdzen} ${miasto}`;
     }
     nazwa = nazwa.replace(/\s+/g, " ").trim();
+    if (rdzen && miasto.toLowerCase().split(/[\s-]+/).includes(rdzen.toLowerCase())) continue; // nie „Stobrawa Stobrawa”
     if (nazwaWolna(s, nazwa, woj)) return { nazwa, typ, rdzen };
   }
   return { nazwa: `KS ${miasto} ${sezon % 100}`, typ: "miejski" };

@@ -85,6 +85,10 @@ zawsze od najniższego szczebla (regulaminy ZPN). Silnik: `src/engine/generatorN
 co obiekty klubów z danych: `scripts/stadiony`), ulica, kod pocztowy, gmina, powiat, województwo. Wymyślone: wyłącznie
 klub — człon nazwy, herb, stroje, ludzie, historia założenia.
 
+**Styl nazw** — przełącznik `STYL_NAZW_NOWYCH` w `src/engine/generatorEpoki/nazwy.ts`: domyślnie `tylkoTradycyjne: true`
+(LKS/LZS/GLKS/GKS/KS/MKS albo bez formy + przydomek Orzeł/Sokół/Iskra/rdzeń regionu + miejscowość; bez UKS, akademii, FC)
+i `sponsorTytularny: false` (bez wymyślonych firm w nazwie fikcyjnego klubu, np. „KS Stanplast Przecza”).
+
 **Nazwa** zawsze zawiera miejscowość w formie urzędowej (`LKS Orzeł Prężyna`); człon nie powtarza prawdziwego klubu tej
 miejscowości (dane gry 16 województw + listy ZPN 2026/27 + kluby w zapisie). Do puli trafiają tylko miejscowości BEZ
 klubu w grze.
@@ -106,7 +110,15 @@ sponsorzy, sklep, księga, rywale i derby z sąsiednich miejscowości, życie kl
 jak dla każdego innego. Herb własny jest też używany w meczu 3D (oprawy, telebim), szatni, konferencji, prezentacji.
 
 **Częstość** — `nowe` i `wycofane` na grupę najniższej klasy na sezon, z porównania list ZPN sezon do sezonu (raporty
-`analiza`). Bez pomiaru dla województwa — dotychczasowy model gry. Pula okręgu wyczerpana → nikt się nie zgłasza
+`analiza`). Do czasu pomiaru (łatka 1.4) wszystkie 16 województw ma szacunek modelu: 0,9 zgłoszenia i 0,6 wycofania na
+grupę (pole `zrodlo` mówi „szacunek”) — `czestosc --zastosuj` nadpisze go pomiarem.
+**Liczebność grup** (sezon.ts, blok „Nowo założone kluby”): najniższa klasa ŚCIEŻKI = najniższa klasa podokręgu (B/C, a gdzie
+ZPN nie prowadzi klasy B — np. podlaskie, część zachodniopomorskiego, Gorlice — klasa A). Wolne miejsca po awansach i
+wycofaniach wypełniają w pierwszej kolejności nowe zgłoszenia z puli (losowanie Poissona z częstości, najwyżej 3 na grupę
+w sezonie), resztę luki — drużyny z okręgu (`uzupelnijLige`); grupa nie rośnie ponad regulaminową liczebność.
+**Paczka gry** — `--zastosuj` zapisuje pulę odchudzoną (`odchudzWpis`: bez pustych pól i nazw obiektów, najwyżej 2 obiekty z
+numerem na ulicę i 12 na miejscowość); `pula --bez-sieci` scala gotowe wyniki (pamięć OSM + `boiska_<woj>.json`) bez
+pobierania. Pula okręgu wyczerpana → nikt się nie zgłasza
 (geografii nie wymyślamy); pulę odświeża `nowe-kluby pula` w kolejnych sezonach.
 
 ```
@@ -114,6 +126,7 @@ npx tsx scripts/nowy-sezon/index.ts nowe-kluby pula --sezon 2027/28 --woj opolsk
 npx tsx scripts/nowy-sezon/index.ts nowe-kluby czestosc --sezon 2027/28 [--woj …] [--zastosuj]
 npx tsx scripts/nowy-sezon/index.ts nowe-kluby podglad --sezon 2027/28 --woj opolskie --ile 3     # na sucho + herby SVG
 npx tsx scripts/nowy-sezon/index.ts cofnij --sezon 2027/28                                       # rollback src/data/noweKluby.ts
+npx tsx scripts/nowy-sezon/tester-sezony-nowe-kluby.ts [--woj opolskie,…] [--sezony 3] [--pule <katalog>]  # S1–S6, kolejka ciezka
 npx tsx scripts/nowy-sezon/tester-nowe-kluby.ts --pula dane/2027-28/nowe-kluby/pula_opolskie.json [--boiska …] [--zapis-ekranow z.json]
 npx tsx scripts/testy-gry/uruchom.ts --tylko-przegladarka --z-3d --zapis z.json                  # ekrany z nowym klubem (przez flock)
 ```

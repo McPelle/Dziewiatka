@@ -21,7 +21,7 @@ const miesiacGry = (s: StanGry | null) => { try { return s ? dzisiaj(s).data.get
 import { materialMurawy, ustawMurawe, wariantKoszenia } from "./zasoby/murawa";
 import { rysujReklame, zaladujReklamy } from "./zasoby/reklamy";
 import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBramki";
-import { dodajSponsorowStadionu, ledBand, sponsorzyBand } from "./sponsorzyStadionu3d";
+import { dodajSponsorowStadionu, ledBand, planBand, sponsorzyBand } from "./sponsorzyStadionu3d";
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { GLSL_RUCH, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d";
@@ -405,11 +405,13 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
     const lawka = new THREE.Mesh(new THREE.BoxGeometry(8, 1.6, 1.6), new THREE.MeshStandardMaterial({ color: 0x2a3340, transparent: true, opacity: 0.85, roughness: 0.3 }));
     lawka.position.set(sx * 9, 0.8, SZ / 2 + 2.3); lawka.castShadow = true; grupa.add(lawka);
   }
-  // bandy (sponsorzy) — od IV ligi wzwyż; niżej barierki
+  // bandy (sponsorzy) — IV/V liga i wyżej; okręgówka i niżej barierka z banerami (rodzaj wg SZCZEBLA z bandyTV, nie numeru
+  // poziomu — w części województw poziomy się przesuwają; banery na barierce rysuje dodajSponsorowStadionu)
   const lokalne = lokalneFirmy(klub.nazwa, klub.miasto ?? "", 8);
   const sponsorzy = sponsorzyBand(s, klub, lokalne); // sponsorzyStadionu3d: umowy z nośnikiem „bandy” (aktywne), czysty stadion w pucharach
+  const barierka = (() => { try { return planBand(s, klub).rodzaj === "banery"; } catch { return nisko; } })();
   let ledy: Ledy | undefined;
-  if (!nisko) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? 1.9 : 4, paletaBand(klub.nazwa, kol1, kol2)); grupa.add(b.g); ledy = b.ledy; }
+  if (!barierka) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? 1.9 : 4, paletaBand(klub.nazwa, kol1, kol2)); grupa.add(b.g); ledy = b.ledy; }
   else {
     // barierki z rur (jedna scalona siatka zamiast ~80 osobnych)
     const g = new Geo(), rura = kolor(0x9aa0a6);
@@ -803,7 +805,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   const latarki = (wl: boolean) => { U_KIB.uLatarki.value = wl ? 1 : 0; };
   const kibiceWychodza = (ulamek: number) => { const f = Math.max(0, Math.min(0.95, ulamek)); grupyKibicow.forEach((g, i) => { if (limity[i]) limity[i].n = Math.round((g.baza.length / 3) * (1 - f)); }); };
   fala(0); latarki(false);
-  try { dodajSponsorowStadionu(grupa, s, klub, { obrysy, lekka: !!o.lekka, nisko }); } catch { /* reklamy to dodatek — nigdy nie psują sceny */ }
+  try { dodajSponsorowStadionu(grupa, s, klub, { obrysy, lekka: !!o.lekka, nisko, barierka }); } catch { /* reklamy to dodatek — nigdy nie psują sceny */ }
   return { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag };
 }
 

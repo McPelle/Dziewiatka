@@ -1,11 +1,12 @@
 {
-  "numer": "1.4.2",
+  "numer": "1.5",
   "data": "09.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Każdy klub w Twojej karierze ma własny, niepowtarzalny kołnierz — także kluby wylosowane w świecie „Losowy region”, Twój własny klub i drużyny dołączające w trakcie gry (kołnierze znanych klubów bez zmian)",
-    "Finanse czytelniejsze: premie za gole, kary za oprawy, ulgi biletowe, bufet, delegat, obozy, karnety z prezentacji i wpłaty akcjonariuszy trafiają do właściwych pozycji zamiast do „Pozostałych” (saldo bez zmian)",
-    "Jeden, wyraźny przycisk zamykania także w Muzeum, Rozmowie, Sklepie kibica i oknie stroju 360°"
+    "Co sezon w najniższej klasie 11 województw powstają nowe kluby w prawdziwych miejscowościach — z prawdziwym boiskiem i adresem — o tradycyjnych nazwach (LKS, GKS, KS, przydomki Orzeł, Sokół, Iskra…)",
+    "Klasa okręgowa jak w rzeczywistości: zamiast pełnego pierścienia band kilka banerów lokalnych firm na barierce (IV i V liga bez zmian)",
+    "Finanse klas A i B pod kontrolą: gminny klub prowadzony rozsądnie kończy sezon blisko zera; poprawiony koszt utrzymania boiska w klasie B",
+    "Turnieje reprezentacji sprawdzone na 20 lat gry naprzód — zapis gry przestaje rosnąć"
   ],
   "historia": [
     {

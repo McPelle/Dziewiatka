@@ -13,6 +13,11 @@ npx tsx scripts/ekonomia-rownowaga/tester.ts --prog 0.2 --prog-sredniej 0.1   # 
 
 Szczeble: numer poziomu (`1` = Ekstraklasa, `4` = III liga) albo `B` (klasa B na ścieżce `--sciezka`, domyślnie krakow-i).
 
+**Izolacja przypadków (łatka 1.5).** Każdy przypadek szczebel × ziarno liczy się w osobnym procesie (`--jeden 8:7` — jeden
+przypadek ręcznie). Generatory trzymają stan modułów między karierami (pamięć ostatnio użytych treści, liczniki), więc w
+jednym procesie wynik szczebla zależał od kolejności: klasa A sama dawała −0,7%, a po szczeblach 5–7 −8,9%. Stary tryb:
+`--wspolny-proces`. Wiersz szczebla podaje też **wynik sezonu gracza** (wynik operacyjny / budżet planu).
+
 ## Co jest porównywane
 
 - **Wynik operacyjny** = przychody − koszty bez transferów, bez „nadwyżki na inwestycje” AI (decyzje o wydawaniu) i bez

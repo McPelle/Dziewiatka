@@ -5,7 +5,7 @@ import { barwyKlubu } from "../../data/barwy";
 import { PRZYDOMKI } from "../../data/przydomki";
 import { Los } from "../generatorSwiata/los";
 import type { Klub, StanGry } from "../types";
-import { firmaLokalna, nazwaWolna, skrotKlubu } from "./nazwy";
+import { firmaLokalna, nazwaWolna, skrotKlubu, STYL_NAZW_NOWYCH } from "./nazwy";
 import { zapiszZmiane, type StanEpoki } from "./stan";
 import { monogramKlubu, nadajTozsamosc, rejestrujKlub } from "./tozsamosc";
 import type { Migawka } from "./migawka";
@@ -81,7 +81,7 @@ export function nazwyKlubow(s: StanGry, e: StanEpoki, ziarno: number): ZmianaNaz
       if (nowa !== k.nazwa && nazwaWolna(s, nowa)) { const z = k.nazwa; zmienNazwe(s, k, nowa); out.push({ id, z, na: nowa, powod: "status" }); zapiszZmiane(e, { s: s.sezon, r: "zmianaNazwy", k: id, t: `${z} → ${nowa}` }); continue; }
     }
     // nowy sponsor tytularny (rzadko; częściej w klubach z ambicjami — wyższa renoma)
-    if (k.poziom >= 4 && !/Akademia|Academy|^AP |^FC | FC$/.test(k.nazwa) && los.szansa(0.025 + k.renoma * 0.03)) {
+    if (STYL_NAZW_NOWYCH.sponsorTytularny && k.poziom >= 4 && !/Akademia|Academy|^AP |^FC | FC$/.test(k.nazwa) && los.szansa(0.025 + k.renoma * 0.03)) {
       const firma = firmaLokalna(los);
       const sl = k.nazwa.split(" ");
       const forma = /^[A-ZŁŚŻ]{2,}$/.test(sl[0]) && sl.length > 2 ? sl[0] + " " : "";

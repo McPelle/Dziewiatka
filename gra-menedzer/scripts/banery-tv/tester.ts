@@ -38,6 +38,9 @@ for (const k of kluby) {
   if (["A", "B", "C"].includes(sz)) spr(p.rodzaj === "banery" && !p.led, `${k.nazwa} (${sz}): klasa A/B/C powinna mieć banery na barierce`);
   if (sz === "C") spr(p.lista.length <= 1 && marki(p.lista).length === p.lista.length, `${k.nazwa}: klasa C — najwyżej jeden baner sponsora (${p.lista.length})`);
   if (sz === "B") spr(p.lista.length <= 3, `${k.nazwa}: klasa B — najwyżej 3 banery`);
+  // łatka 1.5: okręgówka (wg szczebla, nie numeru poziomu) — kilka banerów na barierce/płocie, nie pełny pierścień band
+  if (sz === "okregowa" && !p.led) spr(p.rodzaj === "banery" && p.lista.length >= 2 && p.lista.length <= 8, `${k.nazwa}: okręgówka — 2–8 banerów na barierce (${p.rodzaj}, ${p.lista.length})`);
+  if (sz === "4liga" || sz === "5liga") spr(p.rodzaj !== "banery", `${k.nazwa} (${sz}): IV/V liga ma bandy, nie banery`);
   if (p.led) spr(p.lista.length >= 4 && p.lista.some((x) => odkodujPlansze(x)?.rodzaj === "liga"), `${k.nazwa}: rotacja LED bez slotu ligi (${p.lista.length})`);
   if (p.rodzaj === "banery") st.sumaBan += p.lista.length;
   st.sumaMarek += p.sponsorow; if (!p.sponsorow && p.lista.length) st.wlasne++;

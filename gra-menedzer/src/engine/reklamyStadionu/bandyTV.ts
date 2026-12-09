@@ -1,7 +1,8 @@
 // BANDY W TRANSMISJI (czysta logika) — co widać na bandach wzdłuż linii z kamery głównej, wg szczebla, obiektu i rozgrywek:
 //   • rodzaj nośnika: LED (Ekstraklasa, 1. i 2. Liga; 3. Liga na większych obiektach albo z telebimem/LED; niżej tylko z LED
-//     w obiektach klubu), bandy statyczne (3./4. Liga, V liga, okręgówka), banery z plandeki na barierce (klasa A — kilka,
-//     klasa B — 1–3, klasa C — najwyżej jeden, i to tylko od sponsora z umową),
+//     w obiektach klubu), bandy statyczne (3./4. Liga, V liga), banery z plandeki na barierce/płocie (okręgówka — kilka do
+//     kilkunastu, klasa A — kilka, klasa B — 1–3, klasa C — najwyżej jeden, i to tylko od sponsora z umową); decyduje
+//     SZCZEBEL ligi (szczebelLigi), nie numer poziomu — w części województw poziomy się przesuwają,
 //   • treść: WYŁĄCZNIE aktywne umowy sponsorów klubu (planReklamStadionu → generatorReklamStroju); brak sponsora → plansze
 //     własne klubu (karnety, sklep kibica, akademia) i ligi; na niższych szczeblach klasyczne „Tu może być Twoja reklama”,
 //   • stadion „czysty” (UEFA od fazy ligowej, STS PP od 1/4, Superpuchar, mecze kadr): tylko plansze rozgrywek w ich barwach
@@ -65,7 +66,10 @@ export function rodzajBandSzczebla(sz: Szczebel, klub: Pick<Klub, "pojemnosc" | 
   const led = (klub.obiekty?.telebim ?? 0) > 0;
   if (sz === "ekstraklasa" || sz === "1liga" || sz === "2liga") return "LED";
   if (sz === "3liga") return led || klub.pojemnosc >= 4000 ? "LED" : "statyczne";
-  if (sz === "4liga" || sz === "5liga" || sz === "okregowa") return led ? "LED" : "statyczne";
+  if (sz === "4liga" || sz === "5liga") return led ? "LED" : "statyczne";
+  // okręgówka: boiska gminne/OSiR z barierką lub płotem — kilka banerów z plandeki od lokalnych firm, nie pełny pierścień band
+  // (łatka 1.5); obiekt z telebimem/LED zostaje przy LED
+  if (sz === "okregowa") return led ? "LED" : "banery";
   return "banery";
 }
 
@@ -119,9 +123,9 @@ export function planBandTV(s: (Pick<StanGry, "ligi" | "kluby" | "sezon" | "mojKl
     // drukowane bandy: każda marka z umowy osobno, puste miejsca — plansze klubu i „Twoja reklama” (szczebel regionalny)
     lista = [...marki, ...wlasne.slice(0, marki.length ? 1 : 3), ...(CENTR.includes(sz) ? [liga] : [wolne])];
   } else {
-    // plandeki na barierce: klasa A kilka, B 1–3, C najwyżej jedna (tylko sponsor z umową)
-    const max = sz === "A" ? 6 : sz === "B" ? 3 : 1;
-    lista = sz === "C" ? marki.slice(0, 1) : [...marki.slice(0, max), ...(marki.length < max ? [wlasne[1], wolne].slice(0, sz === "B" ? 1 : 2) : [])].slice(0, max);
+    // plandeki na barierce: okręgówka do 8, klasa A kilka, B 1–3, C najwyżej jedna (tylko sponsor z umową)
+    const max = sz === "okregowa" ? 8 : sz === "A" ? 6 : sz === "B" ? 3 : 1;
+    lista = sz === "C" ? marki.slice(0, 1) : [...marki.slice(0, max), ...(marki.length < max ? (sz === "okregowa" ? [wlasne[1], wlasne[2], wolne] : [wlasne[1], wolne].slice(0, sz === "B" ? 1 : 2)) : [])].slice(0, max);
     return { rodzaj: rodz, led: false, lista, sponsorow: Math.min(marki.length, max), maxBanerow: max, czysty, szczebel: sz, opis: `${NAZWA_SZCZEBLA[sz]}: banery z plandeki na barierce (${lista.length})` };
   }
   return { rodzaj: rodz, led, lista, sponsorow: marki.length, maxBanerow: 0, czysty, szczebel: sz, opis: `${NAZWA_SZCZEBLA[sz]}: ${led ? "bandy LED z rotacją" : "bandy drukowane"} (${marki.length} marek z umów)` };
