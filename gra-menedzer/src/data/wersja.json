@@ -1,11 +1,18 @@
 {
   "numer": "1.3.1",
   "data": "09.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Naprawa: po aktualizacji gry ekrany (np. Więcej) i twarze nie kręcą się już bez końca — gra sama pobiera nową wersję, a gdy brak internetu, pokazuje przycisk „Spróbuj ponownie”"
   ],
   "historia": [
+    {
+      "numer": "1.3.1",
+      "data": "09.12.2026",
+      "coNowego": [
+        "Naprawa: po aktualizacji gry ekrany (np. Więcej) i twarze nie kręcą się już bez końca — gra sama pobiera nową wersję, a gdy brak internetu, pokazuje przycisk „Spróbuj ponownie”"
+      ]
+    },
     {
       "numer": "1.3",
       "data": "09.12.2026",
