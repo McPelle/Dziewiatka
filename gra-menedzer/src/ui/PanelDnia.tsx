@@ -17,6 +17,8 @@ import { TreningNaZywo } from "./TreningNaZywo";
 import { PrzyciskUefa } from "./PrzyciskUefa";
 import { PrzyciskSuperpucharu } from "./PrzyciskSuperpucharu";
 import { dzwiekUI } from "./muzyka";
+import { hotseatCzekaNaTure } from "../engine/hotseat/stan";
+import { TuraHotseat } from "./TuraHotseat";
 
 /** Panel kalendarza na pulpicie: dzisiejszy dzień, plan tygodnia, raport ostatniego dnia, przyciski Dalej / Do meczu. */
 export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => void; pokazMecz: () => void }) {
@@ -28,6 +30,7 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
   const [treningLive, setTreningLive] = useState(false);
   const [karta, setKarta] = useState<number | null>(null);
   const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy?: DzienKarty; licz?: () => DzienKarty | null } | null>(null);
+  if (hotseatCzekaNaTure(s)) return <TuraHotseat s={s} odswiez={odswiez} />; // gra wieloosobowa: dzień rusza, gdy wszyscy zakończą turę
   if (s.okres) return <PanelOkresu s={s} odswiez={odswiez} />;
   const plan = planTygodnia(s);
   const d = dzisiaj(s);

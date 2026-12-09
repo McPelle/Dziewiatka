@@ -144,6 +144,8 @@ export interface Zawodnik {
   bio?: import("./generatorKarier/typy").KotwicaBio; // kotwica biografii + wydarzenia z życia (engine/generatorKarier)
   tal?: import("./generatorTalentow/typy").KotwicaTalentu; // talent z akademii: profil rozwoju, pochodzenie, szkółka, perełka, wydarzenia (engine/generatorTalentow)
   koszulka?: import("./koszulkaTransferu").KoszulkaZawodnika; // numery noszone w klubach + ostatni wybór numeru po transferze (engine/koszulkaTransferu)
+  stL?: import("./statystykiLigowe/typy").StatySezonuZaw; // statystyki ligowe: minuty, oceny, forma, kartki wg rozgrywek (sezon; tylko liga gracza)
+  stLH?: import("./statystykiLigowe/typy").WierszStatHist[]; // statystyki ligowe: zamknięte sezony/kluby (kariera wg rozgrywek)
 }
 
 /** Cechy generowanego awatara (indeksy do palet w Twarz.tsx). */
@@ -428,7 +430,7 @@ export interface Puchar {
   pole?: string[]; // pełne pole uczestników (id klubów) wciąż w grze — do losowania par
   pary?: { dom: string; gosc: string; wynik: string }[]; // pełne losowanie par ostatniej rundy (wszystkie mecze, nie tylko mój)
   najblizszy?: { sezon: number; kolejka: number; runda: number; faza: string; rywal: string; uSiebie: boolean };
-  historia?: { nazwa: string; faza: string; pary: { dom: string; gosc: string; wynik: string }[] }[]; // wszystkie rozegrane rundy (pełna drabinka)
+  historia?: { nazwa: string; faza: string; pary: { dom: string; gosc: string; wynik: string }[]; wolnyLos?: string; wolneLosy?: string[] }[]; // wszystkie rozegrane rundy (pełna drabinka); wolneLosy — gdy więcej niż jeden
   grano?: number; // klucz sezon*100+kolejka — runda gracza rozegrana już w dniu pucharowym
   fazaGry?: "regionalny" | "glowny"; // w której fazie gracz odpadł (dalsze rundy toczą się bez niego)
   rundaAI?: number; // numer rundy rozgrywanej bez gracza
@@ -651,6 +653,11 @@ export interface StanGry {
   okres?: import("./okres").Okres; // trwający okres przygotowawczy (lato/zima)
   okresyArchiwum?: import("./generatorOkresuPrzygotowawczego/typy").ArchiwumOkresu[]; // przebyte okresy przygotowawcze klubu gracza (sparingi poza oficjalnymi statystykami)
   zimaSezon?: number; // sezon, w którym rozegrano już przerwę zimową
+  pilkaKobieca?: import("./pilkaKobieca").StanKobiecy; // engine/pilkaKobieca: sekcja kobieca (szczebel, historia), nabór dziewcząt — wyniki generowane z ziarna
+  uczciwosc?: import("./uczciwoscRozgrywek/stan").StanUczciwosci; // engine/uczciwoscRozgrywek: raport integralności (podejścia, zakłady, szkolenia)
+  fairPlayOgl?: number; // engine/fairPlay: sezon, w którym ogłoszono klasyfikację fair play ligi gracza
+  hotseat?: import("./hotseat/stan").StanHotseat; // engine/hotseat: gra kilku osób na jednym urządzeniu — menedżerowie, kolejka tury, profile czekających
+  wiekUr?: string; // engine/urodziny: wiek zawodników liczony wg dnia urodzin — ostatni przeliczony dzień (ISO); brak = dawny wiek sezonowy
   dzien?: number; // dzień tygodnia w kalendarzu (0 = poniedziałek … 6 = niedziela); mecz ligowy w sobotę
   tydzienPrzerwy?: number; // ile tygodni przerwy reprezentacyjnej (okno FIFA, liga pauzuje) zostało przed tygodniem bieżącej kolejki — dni symulowane, bez meczu ligowego
   przerwaPoZmianieKlubu?: boolean; // tygodnie tydzienPrzerwy wynikają z terminarza ligi nowego klubu (zmiana klubu w trakcie sezonu — liga gra kolejkę później), nie z okna FIFA
@@ -658,6 +665,7 @@ export interface StanGry {
   raportyDni?: { data: string; tytul: string; ikona: string; wpisy: string[] }[]; // dziennik kalendarza (ostatnie dni)
   powolaniKlubowi?: string[]; // zawodnicy z innych zespołów klubu (I/II/III) powołani na najbliższy mecz Twojego zespołu
   ostatnieSklady?: Record<string, string[]>; // ostatnia XI zespołów klubów wielozespołowych (do limitów powołań)
+  rezerwyKlubu?: import("./rezerwyKlubu/typy").StanRezerwKlubu; // rezerwy: minuty w półroczu (450 min), plan gracza na kolejkę, dziennik meczów rezerw, budżet sekcji
   rozmiaryStart?: number[];
   meczeJun?: { kat: KatJun; sezon: number; kolejka: number; rywal: string; dom: boolean; moje: number; ich: number; strzelcy: string[]; najlepszy?: string }[]; // ostatnie mecze juniorów Twojego klubu // typowe liczebności lig (z początku kariery) — klasy A/B/C wahają się wokół nich // efekt konferencji przedmeczowej (±) na najbliższy mecz gracza // oczekująca konferencja prasowa (pytanie + opcje odpowiedzi)
   europa?: Europa; // europejska kampania w tym sezonie (jeśli zakwalifikowani)
@@ -698,6 +706,7 @@ export interface StanGry {
   transmisja?: import("./generatorTransmisji/typy").PamiecTransmisji; // pamięć fraz komentatorów między meczami (bez powtórek)
   sponsoring?: import("./generatorSponsorow/typy").StanSponsoringu; // generatorSponsorow: oferty i negocjacje, sprawy, raporty ekwiwalentu, historia umów
   sponsorzy: Sponsor[]; // sponsorzy klubu gracza (główny, techniczny, stadionowy)
+  statyLigowe?: import("./statystykiLigowe/typy").StanStatystykLigowych; // statystyki ligi gracza: frekwencja, xG, fair play, rekordy, plany rozwoju (engine/statystykiLigowe)
 }
 
 /** Role w sztabie szkoleniowym. */

@@ -14,6 +14,8 @@ import { PlakietkaPoz, PustyStan } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { ZasadyLigi } from "./ZasadyLigi";
+import { TabelaFairPlay } from "./TabelaFairPlay";
+import { LigaWLiczbach } from "./statystykiLigowe/LigaWLiczbach"; // punkt 43
 import { CeremoniaMistrza } from "./CeremoniaMistrza";
 import { statyKlubowe } from "../engine/statyKlubowe";
 import { kwalifikacjaEuropejska } from "../engine/europa";
@@ -22,8 +24,8 @@ import { useUklad, uklad, wg } from "./ds/responsywnosc";
 
 /** Szerokości kolumn tabeli — wspólne dla nagłówka i wierszy (herb 22 px + odstęp 6). */
 const KOL = { nr: 30, herb: 28, ovr: 30, liczba: 24, br: 42, pkt: 30, rb: 34, forma: 56 };
-type Widok = "tabela" | "strzelcy" | "asysty" | "konta" | "xi";
-const WIDOKI: [Widok, string][] = [["tabela", "Tabela"], ["strzelcy", "Strzelcy"], ["asysty", "Asysty"], ["konta", "Czyste konta"], ["xi", "⭐ XI kolejki"]];
+type Widok = "tabela" | "strzelcy" | "asysty" | "konta" | "xi" | "fairplay" | "liczby";
+const WIDOKI: [Widok, string][] = [["tabela", "Tabela"], ["strzelcy", "Strzelcy"], ["asysty", "Asysty"], ["konta", "Czyste konta"], ["xi", "⭐ XI kolejki"], ["fairplay", "Fair play"], ["liczby", "Liczby"]];
 
 export function Tabela({ s }: { s: StanGry }) {
   const [poziom, setPoziom] = useState(s.kluby[s.mojKlub].poziom);
@@ -111,7 +113,11 @@ export function Tabela({ s }: { s: StanGry }) {
             { e: "Drużyn", v: tabela.length },
             { e: "Kolejki", v: `${rozegrane}/${liga.terminarz.length}` },
           ]} />
-        {widok === "xi" ? (
+        {widok === "liczby" ? (
+          <LigaWLiczbach s={s} liga={liga} onZawodnik={setProfil} onKlub={setPodglad} />
+        ) : widok === "fairplay" ? (
+          <TabelaFairPlay s={s} liga={liga} onKlub={setPodglad} />
+        ) : widok === "xi" ? (
           (() => {
             const hist = s.xiHistoria ?? (s.xiKolejki ? [s.xiKolejki] : []);
             if (!hist.length) return <View style={st.karta}><Text style={st.naglowek}>⭐ Najlepsza jedenastka kolejki</Text><PustyStan ikona="⭐" tytul="Jeszcze bez jedenastki kolejki" podpowiedz="Rozegraj kolejkę — po niej wybierzemy XI kolejki Twojej ligi." /></View>;

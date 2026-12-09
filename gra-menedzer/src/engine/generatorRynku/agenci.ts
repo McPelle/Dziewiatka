@@ -11,6 +11,8 @@ import { imiennikRealnej } from "../osobyGenerowane/bariera";
 import { AGENCI_REAL, AGENCJE_REAL } from "../../data/agenci";
 import { losStaly } from "./los";
 import type { Osobowosc, ProfilAgenta } from "./typy";
+import type { Zawodnik } from "../types";
+import { rozliczenieAgenta } from "./agenciFifa";
 
 const REALNI = new Set([...AGENCI_REAL, ...AGENCJE_REAL]);
 /** Czy nazwa agenta to prawdziwa osoba/agencja (stare zapisy) — do migracji na wymyślonego. */
@@ -44,7 +46,7 @@ export function agencjaAgenta(nazwa: string, woj?: string): string {
   }
   if (x < 0.72) return `Kancelaria Sportowa ${nazwisko} i Wspólnicy`;
   if (x < 0.88) return `${imie[0]}${nazwisko[0]} ${r.wybierz(AG_ANG)}`;
-  return `${nazwisko} — agent jednoosobowy (licencja PZPN)`;
+  return `${nazwisko} — agent jednoosobowy (licencja FIFA)`;
 }
 
 const OS_WAGI: [Osobowosc, number, number][] = [ // [osobowość, waga centralnie, waga regionalnie]
@@ -113,9 +115,8 @@ export function nowyAgent(poziom?: number, woj?: string, los: () => number = Mat
   return agentZPuli("kraj", Math.floor(los() * 120));
 }
 
-/** Prowizja agenta (zł) przy podpisaniu/przedłużeniu: % wartości kontraktu (pensja × ~30 kolejek × lata). */
-export function prowizjaAgentaDla(agent: string | undefined, pensjaKol: number, lata: number): number {
+/** Prowizja agenta (zł) przy podpisaniu/przedłużeniu: % pensji (× ~30 kolejek × lata), w limitach 5%/3% i bez prowizji za małoletniego bez umowy zawodowej. */
+export function prowizjaAgentaDla(agent: string | undefined, pensjaKol: number, lata: number, z?: Pick<Zawodnik, "wiek" | "kontraktTyp">): number {
   if (!agent) return 0;
-  const p = profilAgenta(agent).prowizja / 100;
-  return Math.round((pensjaKol * 30 * Math.max(1, lata) * p) / 10) * 10;
+  return rozliczenieAgenta(profilAgenta(agent).prowizja, pensjaKol, lata, z).kwota; // audyt r9 #7: limity regulaminu agentów (agenciFifa.ts)
 }

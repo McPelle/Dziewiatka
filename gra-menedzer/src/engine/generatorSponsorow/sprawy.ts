@@ -129,8 +129,9 @@ function sprawaHerbata(s: StanGry): boolean {
 function sprawaProsbaEvent(s: StanGry): boolean {
   const kand = aktywniS(s).filter((x) => x.umowa && (x.umowa.wymogi.wizytySezon > 0 || x.typ === "glowny")); if (!kand.length) return false;
   const sp = losS(s, "prosba", dzienGry(s)).z(kand);
-  const co = losS(s, "prosba2", dzienGry(s)).z(["dzień otwarty firmy w sobotę", "festyn dla rodzin pracowników", "otwarcie nowego salonu", "piknik firmowy z konkursem rzutów karnych"]);
-  nowa(s, { kod: "prosbaEvent", sponsor: sp.nazwa, typ: sp.typ, tytul: `${sp.nazwa} prosi o zawodników na ${co.split(" ").slice(0, 2).join(" ")}`,
+  // Audyt r9 pkt 9: tytuł z osobnej krótkiej etykiety (dawniej dwa pierwsze słowa: „…na festyn dla”).
+  const [co, krotko] = losS(s, "prosba2", dzienGry(s)).z<[string, string]>([["dzień otwarty firmy w sobotę", "dzień otwarty firmy"], ["festyn dla rodzin pracowników", "festyn rodzinny"], ["otwarcie nowego salonu", "otwarcie salonu"], ["piknik firmowy z konkursem rzutów karnych", "piknik firmowy"], ["turniej firmowy na orliku", "turniej firmowy"], ["jubileusz firmy w hali", "jubileusz firmy"]]);
+  nowa(s, { kod: "prosbaEvent", sponsor: sp.nazwa, typ: sp.typ, tytul: `${sp.nazwa} prosi o zawodników na ${krotko}`,
     tekst: `${sp.nazwa} prosi, żeby dwóch–trzech zawodników przyjechało na ${co} (autografy, zdjęcia). Termin wypada dzień po treningu siłowym.`,
     opcje: [{ id: "tak", etykieta: "Wysłać zawodników" }, { id: "nie", etykieta: "Odmówić — regeneracja ważniejsza" }], domyslna: "tak", terminDni: 4 });
   return true;
@@ -158,6 +159,7 @@ export function sprawaSkandalKlubu(s: StanGry, opis: string): void {
 
 // ——— losowanie spraw (raz w tygodniu) ———
 export function tydzienSpraw(s: StanGry): void {
+  if (mojKlub(s)?.rezerwaDla) return; // sekcja rezerw: umowy sponsorskie zawiera klub macierzysty (rezerwyKlubu/sekcja.ts)
   const st = stanSponsoringu(s); const sz = szczebelKlubu(s); const d = dzienGry(s);
   const otwarte = st.sprawy.filter((x) => !x.rozstrzygnieta).length; if (otwarte >= 3) return;
   const los = losS(s, "tydzien-spraw", d);

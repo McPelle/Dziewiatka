@@ -237,7 +237,7 @@ function nowyPucharWew(s: StanGry): Puchar {
     const start = startCentralny(s, s.mojKlub);
     p.runda = start; p.nazwaRundy = NAZWY_GLOWNY[start];
     // rundy rozegrane przed wejściem gracza (np. runda wstępna, gdy klub startuje od I rundy) — zwycięzcy są już w polu
-    const kand = kandydaciCentralni(s); sprzatnijGosci(s, new Set(kand));
+    const kand = kandydaciCentralni(s); sprzatnijGosci(s, new Set([...kand, ...(s.juniorRozgrywki?.ligi ?? []).flatMap((l) => l.kluby)])); // kluby lig juniorów zostają (w trakcie zmiany sezonu klub bywa chwilowo poza s.ligi)
     let pole = kand.filter((id) => id !== s.mojKlub && startCentralny(s, id) === 0);
     if (start === 99) { // klub bez prawa startu w tym sezonie (np. beniaminek 2. ligi — pkt 2.2: uprawnieni uczestnicy lig z poprzedniego sezonu)
       p.faza = "odpadl"; p.fazaGry = "glowny"; p.rundaAI = 0; p.pole = pole; p.nazwaRundy = NAZWY_GLOWNY[0];
@@ -431,7 +431,8 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   if (!p || (p.faza !== "regionalny" && p.faza !== "glowny")) return { rozegrano: false };
 
   const nazwyFazy = p.faza === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
-  const nazwa = nazwyFazy[Math.min(p.runda, nazwyFazy.length - 1)];
+  // etap wojewódzki ZPN: nazwa rundy z liczby drużyn w polu (jak w ścieżce AI), nie z indeksu — „Półfinał” dopiero przy 3–4 drużynach
+  const nazwa = p.faza === "regionalny" && (p.pole?.length ?? 0) > 2 && p.runda >= ileWstepnych(s, p) ? nazwaRundyPucharu(nazwyFazy, ileWstepnych(s, p), p.runda, p.pole!.length) : nazwyFazy[Math.min(p.runda, nazwyFazy.length - 1)];
   const { rywal: rywalId, uSiebie } = losowanieMojegoMeczu(s, p);
   p.najblizszy = undefined;
   p.przeciwnik = rywalId;
@@ -570,15 +571,19 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     const pozostali = losR ? kolejnoscZLosowania(losR, p.pole ?? [], [rywalId, s.mojKlub]) : p.faza === "glowny" ? ulozPary(s, p.runda, tasuj((p.pole ?? []).filter((id) => id !== rywalId && id !== s.mojKlub))) : tasuj((p.pole ?? []).filter((id) => id !== rywalId && id !== s.mojKlub));
     const pary: { dom: string; gosc: string; wynik: string }[] = [{ dom: uSiebie ? s.mojKlub : rywalId, gosc: uSiebie ? rywalId : s.mojKlub, wynik: wynikTekst }];
     const zwyciezcy: string[] = [awans ? s.mojKlub : rywalId];
-    for (let i = 0; i + 1 < pozostali.length; i += 2) {
+    // bez losowania silnika: wolne losy (jak w regulaminach ZPN) tylko w rundzie, po której zostaje 2ⁿ drużyn — nie w każdej rundzie
+    const graja = losR ? pozostali.length : pozostali.length - wolneDo2n(pozostali.length + 2);
+    for (let i = 0; i + 1 < graja; i += 2) {
       [pozostali[i], pozostali[i + 1]] = gospodarzNizszy(s, pozostali[i], pozostali[i + 1]);
       const r = rozegrajPare(s, pozostali[i], pozostali[i + 1], p.faza === "glowny" || dogrywkaWRundzie(s, p.runda), finalGlowny);
       pary.push({ dom: pozostali[i], gosc: pozostali[i + 1], wynik: r.tekst });
       zwyciezcy.push(r.winner);
     }
-    if (pozostali.length % 2 === 1) zwyciezcy.push(pozostali[pozostali.length - 1]); // wolny los (bye)
+    const wolne = pozostali.slice(pary.length * 2 - 2); // drużyny bez pary (wolne losy) — z losowania silnika albo dopełnienie do 2ⁿ niżej
+    for (const w of wolne) zwyciezcy.push(w); // wolny los (bye)
+    const wolny = wolne[0];
     p.pary = pary;
-    (p.historia ??= []).push({ nazwa, faza: p.faza, pary: pary.map((x) => ({ ...x })) });
+    (p.historia ??= []).push({ nazwa, faza: p.faza, pary: pary.map((x) => ({ ...x })), ...(wolny ? { wolnyLos: wolny } : {}), ...(wolne.length > 1 ? { wolneLosy: wolne } : {}) });
     p.pole = zwyciezcy; // zwycięzcy par przechodzą do następnej rundy
   }
 
@@ -640,6 +645,22 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   }
 }
 
+/** Ile wolnych losów w rundzie z `n` drużynami, żeby następna miała 2ⁿ (np. 37 → 27 wolnych, 10 par → 32; 3 → 1). */
+export function wolneDo2n(n: number): number { const p = 1 << Math.ceil(Math.log2(Math.max(1, n))); return p === n ? 0 : p - n; }
+
+const NAZWY_OD_KONCA = ["Finał", "Półfinał", "Ćwierćfinał", "1/8 finału", "1/16 finału", "1/32 finału", "1/64 finału"];
+/** Nazwa rundy pucharowej z liczby drużyn w polu (liczona od końca): 2 → finał, 3–4 → półfinał, 5–8 → ćwierćfinał, 9–16 → 1/8 finału…
+ *  `pierwszaII` — indeks pierwszej rundy etapu wojewódzkiego (etap I ma własne nazwy z regulaminu ZPN); -1 = szczebel centralny,
+ *  wtedy rozstrzyga wyłącznie liczba drużyn. Pełną nazwę z regulaminu (ostatni element `nazwy`) nosi finał. */
+export function nazwaRundyPucharu(nazwy: string[], pierwszaII: number, r: number, n: number): string {
+  if (pierwszaII >= 0 && r < pierwszaII) return nazwy[Math.min(r, nazwy.length - 1)] ?? `Runda ${r + 1}`; // rundy wstępne (podokręgi) — własne nazwy
+  const k = Math.max(1, Math.ceil(Math.log2(Math.max(2, n)))); // ile rund zostało do końca (nieparzysta liczba = wolny los)
+  const fin = nazwy[nazwy.length - 1] ?? "Finał";
+  if (k === 1) return fin;
+  // pełną nazwę rozgrywek nosi tylko finał (jak w komunikatach ZPN); wcześniejsze rundy — zwykłe nazwy od końca
+  return NAZWY_OD_KONCA[k - 1] ?? `Runda ${Math.max(1, r - Math.max(0, pierwszaII) + 1)}`;
+}
+
 /** Runda pucharu bez udziału gracza (po odpadnięciu): reszta drabinki toczy się do finału — pełny podgląd w zakładce Puchary. */
 export function rundaPucharuAI(s: StanGry): boolean {
   const p = s.puchar;
@@ -658,12 +679,18 @@ export function rundaPucharuAI(s: StanGry): boolean {
   const nazwy = p.fazaGry === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
   // SIL-046: finał wyznacza liczba drużyn (2), nie numer rundy — przy większym polu rundy trwają aż zostanie jeden zwycięzca
   const fin = pole.length === 2;
-  const r = fin ? nazwy.length - 1 : Math.max(0, Math.min(p.rundaAI ?? 0, nazwy.length - 2)); const nazwa = nazwy[r];
+  const r = fin ? nazwy.length - 1 : Math.max(0, Math.min(p.rundaAI ?? 0, nazwy.length - 2));
+  // Audyt r9 pkt 4: nazwa rundy liczona od końca z liczby drużyn (2 → finał, 4 → półfinał, 8 → ćwierćfinał, 16 → 1/8…),
+  // a nie z indeksu ściętego do „Półfinału” — przy dużym polu etapu wojewódzkiego wychodziło „Półfinał … zostało 19 drużyn”.
+  const nazwa = fin ? nazwy[r] : nazwaRundyPucharu(nazwy, p.fazaGry === "regionalny" ? ileWstepnych(s, p) : -1, r, pole.length);
   const losAI = losowanieSilnika(s, p.fazaGry, rundaPrzed, pole);
   const lista = losAI ? kolejnoscZLosowania(losAI, pole) : p.fazaGry === "glowny" ? ulozPary(s, rundaPrzed, tasuj([...pole])) : tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
-  for (let i = 0; i + 1 < lista.length; i += 2) { [lista[i], lista[i + 1]] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
-  if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
-  (p.historia ??= []).push({ nazwa, faza: p.fazaGry, pary }); p.pary = pary; p.pole = zw; p.rundaAI = r + 1;
+  const grajaAI = lista.length < 2 ? 0 : losAI ? lista.length - (lista.length % 2) : lista.length - wolneDo2n(lista.length); // bez losowania silnika: wolne losy tylko do 2ⁿ
+  for (let i = 0; i + 1 < grajaAI; i += 2) { [lista[i], lista[i + 1]] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
+  const wolneAI = lista.slice(grajaAI); // drużyny z wolnym losem (bez meczu)
+  for (const w of wolneAI) zw.push(w);
+  const wolnyLos = wolneAI[0];
+  (p.historia ??= []).push({ nazwa, faza: p.fazaGry, pary, ...(wolnyLos ? { wolnyLos } : {}), ...(wolneAI.length > 1 ? { wolneLosy: wolneAI } : {}) }); p.pary = pary; p.pole = zw; p.rundaAI = r + 1;
   const etapII = p.fazaGry !== "regionalny" || rundaPrzed >= ileWstepnych(s, p);
   if (zw.length === 1 && !etapII) { // koniec etapu I (podokręg/strefa) — zwycięzca podokręgu idzie dalej, to jeszcze nie zdobywca pucharu ZPN
     const z = zw[0]; const f = pary[0] ? (pary[0].dom === z ? pary[0].gosc : pary[0].dom) : undefined;
@@ -674,7 +701,7 @@ export function rundaPucharuAI(s: StanGry): boolean {
     if (p.fazaGry === "regionalny") p.zdobywcaRegion = z; else p.zdobywcaGlowny = z;
     { const f = pary[0] ? (pary[0].dom === z ? pary[0].gosc : pary[0].dom) : undefined; trofeumPucharu(s, p.fazaGry === "regionalny" ? "region" : "glowny", z, f); }
     wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"}: finał ${pary[0] ? `${s.kluby[pary[0].dom]?.nazwa} — ${s.kluby[pary[0].gosc]?.nazwa} ${String(pary[0].wynik ?? "").replace(/\.$/, "")}` : ""}. Trofeum zdobywa ${s.kluby[z]?.nazwa}${p.fazaGry === "regionalny" ? " — w przyszłym sezonie zagra w STS Pucharze Polski na szczeblu centralnym" : " — przepustka do europejskich pucharów"}.`);
-  } else wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"} — ${nazwa}: rozegrano ${odm(pary.length, "mecz", "mecze", "meczów")}, w grze ${odm(zw.length, "została", "zostały", "zostało").split(" ")[1]} ${odm(zw.length, "drużyna", "drużyny", "drużyn")} (zakładka Puchary).`);
+  } else wiadomosc(s, `🏆 ${p.fazaGry === "regionalny" ? pucharRegion(s).nom : "STS Puchar Polski"} — ${nazwa}: rozegrano ${odm(pary.length, "mecz", "mecze", "meczów")}, w grze ${odm(zw.length, "została", "zostały", "zostało").split(" ")[1]} ${odm(zw.length, "drużyna", "drużyny", "drużyn")}${wolneAI.length > 1 ? `, wolne losy: ${odm(wolneAI.length, "drużyna", "drużyny", "drużyn")}` : wolnyLos ? `, wolny los: ${s.kluby[wolnyLos]?.nazwa ?? "?"}` : ""} (zakładka Puchary).`);
   return true;
 }
 

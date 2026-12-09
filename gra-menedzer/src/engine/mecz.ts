@@ -5,6 +5,7 @@ import { KALIBRACJA, tempoWMinucie, zSzczebla } from "./kalibracja";
 import { atutSzczebla, kontekstMeczu, przebiegGoli, xgSil } from "./modelWyniku"; // jeden model wyniku: szybka symulacja = mecz na żywo / 3D
 import { bonusTrudnosci } from "./osiagniecia";
 import { los, losInt, szansa, wybierz, wybierzWazone, odm } from "./losuj";
+import { statystykiMeczuNaZywo, statystykiSzybkiegoMeczu } from "./statystykiLigowe/rejestr";
 import { jestMlodziezowcem, wymogMlodziezowca, liczySieJakoMlodziezowiec, silaKlubu } from "./swiat";
 import { narodowoscKraju } from "../data/narodowosci";
 import { IMIONA, NAZWISKA } from "../data/nazwy";
@@ -378,8 +379,11 @@ function bonusCech(s: StanGry, linia: string[]): { atak: number; obrona: number 
 const liderNaBoisku = (s: StanGry, linia: string[]) => linia.some((id) => s.zawodnicy[id]?.cechy?.includes("lider"));
 
 /** Stały hash tekstu (FNV-1a) — stała tendencja arbitra z jego nazwiska. */
-/** Obserwatorzy rozegranych meczów (symulacja szybka) — testy spójności statystyk (scripts/statystyki/tester.ts); w grze pusta lista. */
-export const obserwatorzyMeczu: ((m: { dom: string; gosc: string; gd: number; gg: number; zdarzenia: Zdarzenie[]; naBoisku: Record<string, Set<string>> }) => void)[] = [];
+/** Obserwatorzy rozegranych meczów (szybka symulacja i mecz na żywo) — testy spójności statystyk (scripts/statystyki/tester.ts)
+ *  oraz minuty zawodników klubów wielozespołowych (engine/rezerwyKlubu/minuty.ts: 450 min w półroczu, zasada 48 h). */
+import { sluchaczeMeczu, type ObserwatorMeczu } from "./rezerwyKlubu/sluchacze"; // liść: bez cyklu importów
+export { sluchaczeMeczu, type ObserwatorMeczu };
+export const obserwatorzyMeczu: ObserwatorMeczu[] = [];
 /** Występ zawodnika w meczu zespołu `klubId`: we własnym zespole → z.mecze; w innym zespole klubu (powołanie I↔II↔III,
  *  PZPN IX/140) → z.meczeRezerwy. Dzięki temu mecze sezonu nie przekraczają meczów własnej drużyny (scripts/statystyki). */
 export function zaliczWystep(z: Zawodnik, klubId: string) {
@@ -877,7 +881,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     };
   }
   // Obsada sędziowska (sedzia) policzona na początku meczu — patrz C2 wyżej.
-  if (obserwatorzyMeczu.length) for (const f of obserwatorzyMeczu) f({ dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia, naBoisku: { [dom.klubId]: pD.naBoisku, [gosc.klubId]: pG.naBoisku } });
+  if (obserwatorzyMeczu.length || sluchaczeMeczu.length) for (const f of [...obserwatorzyMeczu, ...sluchaczeMeczu]) f({ dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia, naBoisku: { [dom.klubId]: pD.naBoisku, [gosc.klubId]: pG.naBoisku }, s, puchar: !!opcje?.puchar });
+  statystykiSzybkiegoMeczu(s, { dom, gosc, gd, gg, zdarzenia, liniaD: pD.linia, liniaG: pG.linia, naBoiskuD: pD.naBoisku, naBoiskuG: pG.naBoisku, asysty: asyM, puchar: opcje?.puchar, xg: [lamD, lamG] }); // statystyki ligowe: minuty, oceny, kartki wg rozgrywek (engine/statystykiLigowe)
   return { dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia: zZdarzeniami ? zdarzenia : undefined, kara: karaMoja || undefined, staty, sedzia, doliczony, ...(!zZdarzeniami && opcje?.kompakt ? { zt: kompaktZdarzen(zdarzenia, dom.klubId) } : {}) };
 }
 
@@ -962,5 +967,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     xg: [Math.round((st.xg?.[0] ?? 0) * 10) / 10, Math.round((st.xg?.[1] ?? 0) * 10) / 10], slupki: st.slupki ?? [0, 0],
     obronione: st.obrony ?? [Math.max(0, st.celne[1] - m.gg), Math.max(0, st.celne[0] - m.gd)],
   };
+  for (const f of sluchaczeMeczu) f({ dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, naBoisku: { [m.dom.klubId]: new Set(m.dom.zagrali), [m.gosc.klubId]: new Set(m.gosc.zagrali) }, s }); // minuty (rezerwyKlubu)
+  statystykiMeczuNaZywo(s, m, zdarzenia, asyM); // statystyki ligowe: minuty z dziennika zmian (engine/statystykiLigowe)
   return { dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, zdarzenia, kara: karaMoja || undefined, staty, sedzia, doliczony: [Math.round(m.dolicz[0]), Math.round(m.dolicz[1])] };
 }

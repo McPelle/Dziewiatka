@@ -34,6 +34,7 @@ export interface SedziaGen {
   hist?: { s: number; k: KlasaSedziego; sr: number; m: number; d: "awans" | "spadek" | "utrzymanie" | "centralny" | "koniec" }[];
   koniec?: number;          // sezon zakończenia kariery (emerytura / awans do grupy centralnej)
   obserwator?: boolean;     // po karierze — obserwator kolegium
+  lam?: number;             // sezon, w którym wykorzystano ocenę „łamaną” (8,2 zamiast 7,9 — raz w sezonie)
   wzrost?: number; waga?: number; // budowa ciała (engine/budowaGra.ts; sędziowie wysportowani — testy kondycyjne)
   /** PRAWDZIWY sędzia z publicznej listy kolegium ZPN 2026/27 (indeks źródła w data/sedziowieZpnRealni.ts ZRODLA_ZPN).
    *  Klasa wg listy — gra nie przypisuje mu błędów ani spadków (jak realnym z list KS PZPN); rok urodzenia — modelowy (DNA). */
@@ -48,6 +49,8 @@ export interface MeczSedziego {
   sezon: number; kolejka: number; glowny: string; rywal: string; ocena?: number; wynik: "W" | "R" | "P"; zolte: number; czerwone: number; karne: number;
   /** klucz meczu `${dom}-${gosc}` (widok meczu) i karta obserwatora (historia; do skrzynki trafia tylko ocena skrajna / kontrowersja) */
   mecz?: string; etykieta?: string; uwagi?: string[]; obserwator?: string; var?: number;
+  /** mecz bez obserwatora kolegium (obserwacje.ts) */
+  bezObs?: boolean;
 }
 
 export interface KadraSedziow {

@@ -3,7 +3,7 @@
 // obowiązek drużyn młodzieżowych, powroty z emigracji, turniej o Puchar Wójta, dni miasta. Wołane z sezon.ts.
 import { nagrodyZpnGracza, trofeumPucharu } from "./nagrody";
 import { los, losInt, szansa, wybierz, zl, odm } from "./losuj";
-import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
+import { dopKlubu, narzKlubu, zKlubem, imieINazwisko, bierOsoby } from "./odmiana";
 import { nowyZawodnik, KADRA, tabelaLigi, silaKlubu } from "./swiat";
 import { mediaRegionu } from "./region";
 import { karaLicencyjnaSztabu } from "./sztab";
@@ -111,7 +111,7 @@ export function tydzienRealiow(s: StanGry, r: number, n: number): string[] {
     x.wiek = losInt(14, 16); x.potencjal = Math.min(90, Math.max(x.potencjal, Math.round(x.umiej + los(18, 30))));
     x.klubId = k.id; x.kontraktTyp = "amator"; x.pensja = 0; x.kariera = []; x.wychowanek = k.nazwa; x.pochodzenie = k.miasto;
     k.juniorzy = [...(k.juniorzy ?? []), x.id];
-    out.push(`🏫 Szkolny Związek Sportowy: nauczyciel WF ${zMiejscowosci(k.miasto)} poleca ${imieINazwisko(x)} (${x.wiek} l., ${x.poz}, pot. ~${Math.floor(x.potencjal)}) — dołącza do akademii.`);
+    out.push(`🏫 Szkolny Związek Sportowy: nauczyciel WF ${zMiejscowosci(k.miasto)} poleca ${bierOsoby(x)} (${x.wiek} l., ${x.poz}, pot. ~${Math.floor(x.potencjal)}) — dołącza do akademii.`);
   }
 
   // Sezon turystyczny (wybrzeże i góry): lipiec/sierpień — więcej turystów na meczach u siebie.
@@ -182,7 +182,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
   if (r === 3) {
     const wet = kadra(s).find((x) => x.wiek >= 30 && (x.cechy?.includes("lider") || (x.atrybuty?.prz ?? 0) >= 70));
     const mlody = wet && kadra(s).filter((x) => x.wiek <= 20 && x.poz === wet.poz).sort((a, b) => b.potencjal - a.potencjal)[0];
-    if (wet && mlody) { mlody.potencjal = Math.min(99, mlody.potencjal + 1); mlody.morale = Math.min(100, mlody.morale + 5); out.push(`🧓 ${imieINazwisko(wet)} bierze pod opiekę ${imieINazwisko(mlody)} — dodatkowe treningi po zajęciach, rady na boisku i w szatni.`); }
+    if (wet && mlody) { mlody.potencjal = Math.min(99, mlody.potencjal + 1); mlody.morale = Math.min(100, mlody.morale + 5); out.push(`🧓 ${imieINazwisko(wet)} bierze pod opiekę ${bierOsoby(mlody)} — dodatkowe treningi po zajęciach, rady na boisku i w szatni.`); }
   }
   // #55 Wychowanek wraca na koniec kariery do macierzystego klubu (wolny zawodnik po wygaśnięciu kontraktu).
   if (r === 1) {

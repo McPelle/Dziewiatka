@@ -15,6 +15,7 @@ import { stylZDna } from "./styl";
 import { komunikatEgzaminow, wyroznienieSezonu, limitWieku, przegladPoRundzie, sedziaKolejki, smaczkiPoMeczu } from "./smaczki";
 import { DOP_KLASY, KLASY, NAZWA_KLASY, type KadraSedziow, type SedziaGen } from "./typy";
 import { imieINazwisko } from "../odmiana";
+import { ocenaLamana } from "./obserwacje";
 
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); };
 
@@ -32,13 +33,19 @@ export function sedziowiePoKolejce(s: StanGry, w: Wynik | undefined, kolejka: nu
   const dom = w.dom === s.mojKlub; const my = dom ? w.gd : w.gg, oni = dom ? w.gg : w.gd;
   const z = w.zdarzenia ?? [];
   const oc = ocenaObserwatora(s, w, kolejka);
-  k.moje.push({ sezon: s.sezon, kolejka, glowny: w.sedzia.glowny, rywal: s.kluby[dom ? w.gosc : w.dom]?.nazwa ?? "?", ocena: oc.real ? undefined : oc.ocena,
+  const bezObs = oc.obecny === false; // obserwacje.ts — w klasach A–C większość meczów bez obserwatora
+  k.moje.push({ sezon: s.sezon, kolejka, glowny: w.sedzia.glowny, rywal: s.kluby[dom ? w.gosc : w.dom]?.nazwa ?? "?", ocena: oc.real || bezObs ? undefined : oc.ocena, ...(bezObs ? { bezObs: true } : {}),
     wynik: my > oni ? "W" : my < oni ? "P" : "R", zolte: z.filter((e) => e.typ === "zolta").length, czerwone: z.filter((e) => e.typ === "czerwona").length, karne: z.filter((e) => e.typ === "karny").length,
-    mecz: `${w.dom}-${w.gosc}`, etykieta: oc.etykieta, uwagi: oc.uwagi, obserwator: oc.real ? undefined : oc.obserwator, var: z.filter((e) => e.typ === "var").length });
+    mecz: `${w.dom}-${w.gosc}`, etykieta: bezObs ? "bez obserwatora" : oc.etykieta, uwagi: bezObs ? [] : oc.uwagi, obserwator: oc.real || bezObs ? undefined : oc.obserwator, var: z.filter((e) => e.typ === "var").length });
   k.moje = k.moje.slice(-80);
   const o = sedziaPoNazwie(s, w.sedzia.glowny);
   try { smaczkiPoMeczu(s, w, kolejka, oc, o); } catch { /* j.w. */ }
-  if (o && !oc.real) { o.oc = [(o.oc?.[0] ?? 0) + oc.ocena, (o.oc?.[1] ?? 0) + 1]; przerwaPoOcenie(s, o, oc.ocena, kolejka); }
+  if (o && !oc.real && !bezObs) {
+    // ocena „łamana” (WZPN): 8,3+ z jednym poważnym błędem → do klasyfikacji 8,2, raz w sezonie
+    const lam = ocenaLamana(oc.ocena, oc.bezBledu ?? 0, o.lam === s.sezon);
+    if (lam != null) { o.lam = s.sezon; wiad(s, `📋 Kolegium: ${imieINazwisko(o)} — mecz prowadzony dobrze, ale z jednym poważnym błędem (7,9). Do klasyfikacji liczy się ocena „łamana” 8,2 — taka ulga przysługuje raz w sezonie.`); }
+    o.oc = [(o.oc?.[0] ?? 0) + (lam ?? oc.ocena), (o.oc?.[1] ?? 0) + 1]; przerwaPoOcenie(s, o, oc.ocena, kolejka);
+  }
 }
 
 /** Bilans Twojej drużyny z danym sędzią (zapowiedź meczu, relacja). */

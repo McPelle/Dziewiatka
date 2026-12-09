@@ -9,6 +9,9 @@ import { kadraSedziow, kolegium, wiekSedziego } from "./kadra";
 import { obsadaNaMecz, zpnKlubu, type ObsadaMeczu, type OpcjeObsady } from "./obsada";
 import { kosztObsady, ktoPlaci, ryczaltMeczu } from "./ryczalty";
 import { rundaPP } from "./zasady";
+import { obserwacjaMeczu } from "./obserwacje";
+import { obsadaCentralna as obsadaCentralnaSz } from "../obsadaSedziowska";
+import { zapowiedzDelegata } from "../przepisyPzpn/delegat";
 import { etykietaStylu, opisStylu } from "./styl";
 import { DOP_KLASY, type OsobaObsady } from "./typy";
 
@@ -60,8 +63,11 @@ export function zapowiedzObsady(s: StanGry, domId: string, goscId: string, opts:
   {
     const rp = rundaPP(opts.runda);
     const r = ryczaltMeczu(ob.szczebel, { zpn: zpnKlubu(s.kluby[domId]), puchar: opts.puchar, runda: rp });
-    const koszt = kosztObsady(r, { asystenciZwiazkowi: ob.spoleczni ? 0 : 2, techniczny: !!ob.techniczny, var: !!ob.varSedzia, avar: !!ob.avarSedzia, obserwator: !!r.obserwator });
+    const obs = obserwacjaMeczu(ob.szczebel, `${s.sezon}|${s.kolejka}|${domId}|${goscId}`, { puchar: opts.puchar }); // obserwacje.ts — w klasach A–C rzadko
+    const koszt = kosztObsady(r, { asystenciZwiazkowi: ob.spoleczni ? 0 : 2, techniczny: !!ob.techniczny, var: !!ob.varSedzia, avar: !!ob.avarSedzia, obserwator: !!r.obserwator && obs.jest });
     t.push(`Ryczałty obsady: ${koszt.toLocaleString("pl-PL")} zł (płaci ${ktoPlaci(ob.szczebel, opts.puchar)}).`); // stawki: r.zrodlo (tylko w kodzie)
+    if (!opts.puchar && !obsadaCentralnaSz(ob.szczebel)) t.push(obs.jest ? `Kolegium wyznaczyło obserwatora${obs.rodzaj === "tv" ? " (ocena z nagrania)" : ""}.` : "Bez obserwatora kolegium.");
+    if (!opts.puchar) { const dl = zapowiedzDelegata(s, domId, goscId); if (dl) t.push(dl); } // przepisyPzpn/delegat.ts
   }
   t.push(`Styl: ${etykietaStylu(g.styl)} — ${opisStylu(g.dna, g.styl, g.real).replace(/^./, (c) => c.toLowerCase())}`);
   if (domId === s.mojKlub || goscId === s.mojKlub) {

@@ -9,6 +9,7 @@
 // systemy gry.
 import type { Klub, StanGry } from "../types";
 import { pensjaDla } from "../swiat";
+import { klubMatki } from "../rezerwyKlubu/matka";
 import { haszDna } from "../dna";
 import { budzetKlubu, kolejekKlubu, placeKlubu, placeTypowe, zaokrPlan } from "./budzet";
 import type { StanEkonomii } from "./typy";
@@ -49,6 +50,8 @@ export function planGracza(s: StanGry, informuj = false): NonNullable<StanEkonom
   if (!(e.gracz && e.gracz.sezon === s.sezon && e.gracz.klubId === s.mojKlub)) e.gracz = ulozPlanGracza(s);
   if (informuj && !e.gracz.ogloszony) {
     e.gracz.ogloszony = true;
+    const matka = klubMatki(s, k);
+    if (matka) { wiad(s, `🏛 Budżet sekcji rezerw na sezon: ${matka.nazwa} przydziela ${zl(e.gracz.doplata)} (pensje, wyjazdy, sprzęt). Rezerwy nie mają własnych sponsorów, dotacji ani sklepu — to część klubu macierzystego.`); return e.gracz; }
     const w = budzetKlubu(s, k).wlasciciel;
     const kto = w === "inwestor" ? "właściciel" : w === "spolka" ? "akcjonariusze" : w === "samorzad" ? "gmina (właściciel)" : "zarząd stowarzyszenia";
     wiad(s, `🏛 Budżet na sezon zatwierdzony: dotacja ${zl(e.gracz.dotacja)}, stali partnerzy ${zl(e.gracz.partnerzy)}, ${kto} — ${zl(e.gracz.doplata)}. Pensje i transfery planuj w tych granicach (Finanse → Struktura budżetu).`);
@@ -66,6 +69,8 @@ function ulozPlanGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
   // potrzeby: płace + sztab + połowa typowych kosztów pozapłacowych (resztę gra rozlicza zdarzeniami); źródła: plan + umowy
   const potrzeby = placeKlubu(s, k) * kolejek + sztab + b.kosztyPozaplacowe * 0.5;
   const zrodla = b.stale.dotacja + partnerzy + umowy + b.tvPlan + b.biletyPlan + b.stale.catering + b.stale.sklepik + b.stale.inne;
+  // drużyna rezerw = sekcja klubu: bez dotacji gminy i własnych partnerów — budżet przydziela klub macierzysty (rezerwyKlubu)
+  if (klubMatki(s, k)) return { sezon: s.sezon, klubId: s.mojKlub, doplata: Math.max(0, zaokrPlan(potrzeby - (b.tvPlan + b.biletyPlan + b.stale.catering))), dotacja: 0, partnerzy: 0 };
   const zaufanie = 0.8 + 0.4 * Math.max(0, Math.min(100, s.zarzad ?? 50)) / 100;
   const planowana = b.przychody.find((x) => x.kod === "wlasciciel")?.kwota ?? 0;
   const doplata = zaokrPlan(Math.min(b.limitDoplat, Math.max(planowana * 0.5, (potrzeby - zrodla) * b.gotowosc) * zaufanie));

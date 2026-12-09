@@ -130,7 +130,7 @@ export function tydzienListy2b(s: StanGry, r: number, n: number): string[] {
   // #61 Upał: przerwa na nawodnienie (cooling break) z decyzji sędziego.
   if (wynik && lato && szansa(0.22)) out.push(`🌡 Upał powyżej 30°C — sędzia zarządził przerwy na nawodnienie w ok. 30. i 75. minucie.`);
   // #73 Obserwator sędziów (od IV ligi w górę) ocenia arbitra — wpis do rankingu Kolegium Sędziów.
-  if (wynik && k.poziom <= 5 && szansa(0.08)) out.push(`📝 Na meczu był obserwator Kolegium Sędziów ${z.skrot} — ocena arbitra trafi do rankingu przed rundą ${r < pol ? "wiosenną" : "jesienną"}.`);
+  //     Przeniesione do generatorSedziow/obserwacje.ts + oceny.ts (audyt 9.12, poz. 26) — obecność obserwatora wg szczebla, bez dubla komunikatu.
   // #84 Testy motoryczne przed sezonem (wymóg licencyjny klubów centralnych).
   if (r === 0 && k.poziom <= 3 && p.testy !== s.sezon) { p.testy = s.sezon; const kw = kadra.length * 180; k.kasa -= kw; out.push(`🏃 Testy motoryczne kadry przed sezonem (wymóg licencyjny): ${zl(kw)}. Wyniki trafiły do sztabu przygotowania fizycznego.`); }
   // #85 GPS i analiza obciążeń od II ligi w górę — mniej urazów mięśniowych, ale abonament kosztuje.
@@ -528,8 +528,8 @@ export function tydzienListy2i(s: StanGry, r: number, n: number): string[] {
 
   // #64 Spiker i oprawa muzyczna na stadionie (od IV ligi w górę).
   if (r === 0 && k.poziom <= 5 && p.spiker !== s.sezon) { p.spiker = s.sezon; const kw = k.poziom <= 3 ? 12000 : 2500; k.kasa -= kw; out.push(`🎙 Spiker i nagłośnienie na sezon (zapowiedzi składów, muzyka po golach, hymn klubu): ${zl(kw)}.`); }
-  // #74 Delegat meczowy ZPN/PZPN na meczu podwyższonego ryzyka (u siebie) — koszt delegacji pokrywa gospodarz.
-  if (uSiebie && wynik) { const ryw = s.kluby[wynik.gosc]; if (ryw && RELACJE_KIBICOW.some((x) => x.typ === "kosa" && ((x.a === k.nazwa && x.b === ryw.nazwa) || (x.b === k.nazwa && x.a === ryw.nazwa)))) { const kw = k.poziom <= 3 ? 1200 : 450; k.kasa -= kw; out.push(`🧾 Mecz podwyższonego ryzyka: ${k.poziom <= 3 ? "PZPN" : z.skrot} wyznaczył delegata meczowego (koszt delegacji ${zl(kw)} po stronie gospodarza).`); } }
+  // #74 Delegat meczowy — przeniesiony do przepisyPzpn/delegat.ts (audyt 9.12, poz. 6 i 13): szczebel centralny — delegat PZPN
+  // na każdym meczu, koszty pokrywa PZPN; ZPN — delegat na meczu podwyższonego ryzyka, koszt po stronie gospodarza.
   // #81 Sparing z klubem zza granicy w okresie przygotowawczym (województwa przygraniczne).
   const sas = SASIAD[z.kod];
   if (sas && r === pol - 1 && p.sparing !== s.sezon && k.poziom >= 3 && k.poziom <= 7 && szansa(0.35)) { p.sparing = s.sezon; out.push(`🌐 W przerwie zimowej zaplanowano sparing z klubem z ${sas[0]} (po ${sas[1].replace(/im$/, "iej")} stronie granicy) — wymiana doświadczeń i inny styl gry.`); }

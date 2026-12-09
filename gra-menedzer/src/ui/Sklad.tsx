@@ -1,7 +1,7 @@
 import { dlaczegoNieGra, wymogiPrzedMeczem } from "../engine/asystentPrzepisow";
 import { czyUE, limitSpozaUE } from "../engine/mecz";
 import { EdytorZawodnika } from "./EdytorZawodnika";
-import { ZespolyKlubu } from "./ZespolyKlubu";
+import { EkranRezerw, maZespolyRezerw } from "./rezerwy/EkranRezerw"; // Skład → Rezerwy (plan zejść, przesunięcia, sekcja rezerw)
 import { ZgloszenieKadry } from "./kadryLimity/ZgloszenieKadry"; // limity kadr: lista zgłoszeń, ostrzeżenie, rezerwy
 import { KapitanowieWybor } from "./KapitanowieWybor";
 import { useState } from "react";
@@ -28,6 +28,8 @@ import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
 import { kolorOceny, OcenaOVR, PlakietkaPoz, PustyStan, Sekcja, Zakladki } from "./komponenty";
 import { NaglowekZakladki } from "./ds/ekrany";
+import { KartkiDruzyny } from "./statystykiLigowe/KartkiDruzyny"; // punkt 39
+import { MiniForma } from "./statystykiLigowe/StatystykiZawodnika"; // punkt 35: forma 5 ostatnich ocen
 import { KolumnyUkladu } from "./ds/uklad";
 import { KafelIkony, TekstZIkona } from "./Ikona";
 import { imieINazwisko } from "../engine/odmiana";
@@ -43,7 +45,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [trening, setTrening] = useState(false);
   const [sfg, setSfg] = useState<"karne" | "wolne" | "rozne" | null>(null);
   const [boisko, setBoisko] = useState(false);
-  const [widok, setWidok] = useState<"kadra" | "taktyka" | "klub">("kadra");
+  const [widok, setWidok] = useState<"kadra" | "taktyka" | "klub" | "rezerwy" | "kartki">("kadra");
   const t = s.taktyka;
   const kadra = [...s.kluby[s.mojKlub].zawodnicy, ...(s.powolaniKlubowi ?? [])]
     .map((id) => s.zawodnicy[id]).filter(Boolean)
@@ -88,7 +90,9 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <Text style={{ color: M.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
       </Pressable>
       <BoiskoEdytor s={s} widoczny={boisko} onClose={() => setBoisko(false)} odswiez={odswiez} />
-      <Zakladki opcje={[["kadra", "👥 Kadra"], ["taktyka", "📋 Taktyka"], ["klub", "⚙️ Ustawienia"]]} wartosc={widok} na={setWidok} />
+      <Zakladki opcje={maZespolyRezerw(s) ? [["kadra", "👥 Kadra"], ["taktyka", "📋 Taktyka"], ["rezerwy", "🔁 Rezerwy"], ["kartki", "Kartki"], ["klub", "⚙️ Ust."]] : [["kadra", "👥 Kadra"], ["taktyka", "📋 Taktyka"], ["kartki", "Kartki"], ["klub", "⚙️ Ust."]]} wartosc={widok} na={setWidok} />
+      {widok === "rezerwy" && <EkranRezerw s={s} odswiez={odswiez} />}
+      {widok === "kartki" && <KartkiDruzyny s={s} onZawodnik={setProfil} />}
       {widok === "kadra" && <>
         <Sekcja tytul="Wybór jedenastki" ikona="🤖">
             <View style={[st.wiersz, { justifyContent: "space-between", marginTop: 4 }]}>
@@ -166,6 +170,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                       </Text>
                       <View style={[st.wiersz, { gap: 6, marginTop: 3 }]}>
                         <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
+                        <MiniForma z={z} />
                         <Text style={{ flex: 1, color: brak ? K.czerwony : K.szary, fontSize: 12.5, lineHeight: 16, fontFamily: CZCIONKA }} numberOfLines={2}>
                           {brak ? brak : `${z.wiek} l. · do ${rok} · ${zl(z.pensja)}/kol.${z.pozycjeDodatkowe?.length ? ` · też ${z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")}` : ""}`}
                         </Text>
@@ -253,10 +258,9 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           <Text style={[st.maly, { marginTop: 3 }]}>• Dotknij kółka przy niedostępnym zawodniku — asystent wyjaśni, dlaczego nie może zagrać.</Text>
         </View>
         <View style={{ marginHorizontal: 12 }}>
-          {s.kluby[s.mojKlub].rezerwaId && (
-            <Text style={[st.maly, { marginTop: 4 }]}>Rezerwy: {s.kluby[s.kluby[s.mojKlub].rezerwaId!].nazwa} — zawodnicy poza składem grają tam (kondycja, rozwój).</Text>
+          {maZespolyRezerw(s) && (
+            <Pressable onPress={() => setWidok("rezerwy")} accessibilityRole="button"><Text style={[st.maly, { marginTop: 4, color: M.akcent }]}>🔁 {s.kluby[s.mojKlub].rezerwaId && s.kluby[s.kluby[s.mojKlub].rezerwaId!] ? `Rezerwy: ${s.kluby[s.kluby[s.mojKlub].rezerwaId!].nazwa}` : "Zespoły klubu"} — kto schodzi na mecz, przesunięcia i powołania: zakładka Rezerwy ›</Text></Pressable>
           )}
-          <ZespolyKlubu s={s} odswiez={odswiez} />
         </View>
       </>}
       <Modal visible={!!powod} transparent animationType="fade" onRequestClose={() => setPowod(null)}>

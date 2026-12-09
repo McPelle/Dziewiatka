@@ -9,6 +9,7 @@ import { SerwisKraj } from "./SerwisKraj";
 import { DniKlubu } from "./DniKlubu";
 import { motywKlubu, paletaKlubu, ustawMotywKlubu, ustawZnakWodny, zastosujMotyw, znakWodny, akcentA } from "./motyw";
 import { BelkaEkranu } from "./ds/naglowki";
+import { tekstWersji, wersjaGry } from "./wersja"; // numer wersji w Ustawieniach (Grafika)
 import { Herb } from "./Herb";
 import { SklepKibica } from "./sklepKibica/SklepKibica";
 import { Dziennik } from "./Dziennik";
@@ -17,6 +18,7 @@ import { GaleriaZdjec, przygotujZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { AlbumKart } from "./AlbumKart";
 import { WydzialGier } from "./WydzialGier";
 import { WydzialDyscypliny } from "./WydzialDyscypliny";
+import { GraWieloosobowa } from "./GraWieloosobowa";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import type { Klub, StanGry } from "../engine/types";
@@ -32,6 +34,8 @@ import { Trening } from "./Trening";
 import { Akademia } from "./Akademia";
 import { WidokKlubu } from "./WidokKlubu";
 import { Sponsorzy } from "./Sponsorzy";
+import { InfoSekcjiRezerw } from "./rezerwy/EkranRezerw"; // rezerwy = sekcja klubu: sponsorzy i sklep klubu-matki
+import { graczTrenerRezerw } from "../engine/rezerwyKlubu/matka";
 import { Stroje } from "./Stroje";
 import { PucharEkran } from "./PucharEkran";
 import { PrzegladLig } from "./PrzegladLig";
@@ -80,6 +84,7 @@ const WPISY: Wpis[] = [
   { key: "zdjecia", ikona: "📸", nazwa: "Zdjęcia drużyny", opis: "Galeria — jedno na sezon", grupa: "Zespół", tryb: "modal" },
   { key: "klub", ikona: "🏟", nazwa: "Mój klub", opis: "Stadion, infrastruktura, dane", grupa: "Klub", tryb: "modal" },
   { key: "kariera", ikona: "📈", nazwa: "Kariera trenera", opis: "Historia, trofea i licencja", grupa: "Klub", tryb: "modal" },
+  { key: "wieluGraczy", ikona: "👥", nazwa: "Gra wieloosobowa", opis: "Kilku menedżerów na jednym urządzeniu — na zmianę", grupa: "Rozgrywki", tryb: "inline" },
   { key: "puchar", ikona: "🏆", nazwa: "Puchar", opis: "Drabinka i wyniki pucharów", grupa: "Rozgrywki", tryb: "inline" },
   { key: "przepisy", ikona: "⚖️", nazwa: "Przepisy i regulaminy", opis: "Licencja, awanse i spadki, okna, wypożyczenia, cennik meczu, kartki", grupa: "Rozgrywki", tryb: "inline" },
   { key: "reprezentacje", ikona: "🇵🇱", nazwa: "Reprezentacje", opis: "Kadry PZPN od A do U-15: terminarz, tabele, powołani, ranking FIFA", grupa: "Rozgrywki", tryb: "inline" },
@@ -114,8 +119,8 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={{ flex: 1 }}>
           {inlineOtwarte === "muzyka" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><Odtwarzacz /><UstawieniaDzwieku /></ScrollView>}
           {inlineOtwarte === "historiaTr" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><HistoriaTransferow s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
-          {inlineOtwarte === "sponsorzy" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Sponsorzy s={s} odswiez={odswiez} /></ScrollView>}
-          {inlineOtwarte === "sklep" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><SklepKibica s={s} odswiez={odswiez} /></ScrollView>}
+          {inlineOtwarte === "sponsorzy" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}>{graczTrenerRezerw(s) ? <InfoSekcjiRezerw s={s} rodzaj="sponsorzy" /> : <Sponsorzy s={s} odswiez={odswiez} />}</ScrollView>}
+          {inlineOtwarte === "sklep" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>{graczTrenerRezerw(s) ? <InfoSekcjiRezerw s={s} rodzaj="sklep" /> : <SklepKibica s={s} odswiez={odswiez} />}</ScrollView>}
           {inlineOtwarte === "karty" && <View style={{ flex: 1 }}><AlbumKart s={s} /></View>}
           {inlineOtwarte === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
           {inlineOtwarte === "puchar" && <PucharEkran s={s} odswiez={odswiez} />}
@@ -125,6 +130,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "glosy" && <GeneratorGlosow s={s} odswiez={odswiez} />}
           {inlineOtwarte === "przepisy" && <PrzepisyPzpn s={s} odswiez={odswiez} />}
           {inlineOtwarte === "murawa" && <Murawa s={s} odswiez={odswiez} />}
+          {inlineOtwarte === "wieluGraczy" && <GraWieloosobowa s={s} odswiez={odswiez} />}
         </View>
       </View>
     );
@@ -246,6 +252,8 @@ function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
       <Prz t="Herb w tle (znak wodny)" opis="Duży, delikatny herb klubu w tle ekranów kariery." v={wm} on={() => { const n = !wm; ustawZnakWodny(n); setWm(n); zastosujMotyw(klub ?? null); }} />
       <Prz t="Postarzaj model 3D ze zdjęcia" opis="Osoby z Twoim zdjęciem: model 3D z czasem siwieje i łysieje jak inni, zaczynając od wyglądu ze zdjęcia. Samo zdjęcie się nie zmienia." v={postarz} on={() => { const n = !postarz; ustawPostarzanieZdjec(n); setPostarz(n); }} />
       <Prz t="Lekka grafika" opis={`Szybkie materiały, bez cieni i poświaty — grafika 3D startuje od razu i chodzi płynnie (na iPhonie domyślnie włączona).${ls?.getItem("dz_lekka_auto") === "1" ? " Włączona automatycznie — to urządzenie nie radziło sobie z pełną grafiką." : ""}`} v={lekka} on={() => { const n = !lekka; ls?.setItem("dz_lekka", n ? "1" : "0"); ls?.removeItem("dz_lekka_auto"); setLekka(n); }} />
+      <Text style={[st.maly, { marginTop: 10, textAlign: "center", opacity: 0.75 }]}>{tekstWersji()}</Text>
+      {wersjaGry().coNowego.length ? <Text style={[st.maly, { marginTop: 4, textAlign: "center", opacity: 0.6 }]}>Co nowego: {wersjaGry().coNowego.join(" · ")}</Text> : null}
     </View>
   );
 }

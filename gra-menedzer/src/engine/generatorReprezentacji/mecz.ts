@@ -1,6 +1,7 @@
 // Mecz reprezentacji Polski: wyjściowa jedenastka i zmiany z powołanych, siła z jedenastki, wynik (rozgrywki.ts),
 // strzelcy, kartki (UEFA: zawieszenie po 3. żółtej i każdej kolejnej nieparzystej w eliminacjach; czerwona — 1 mecz),
 // urazy (odesłanie do klubu), zmęczenie, występy i gole w karierze reprezentacyjnej (z.kadry / z.kadraStat), debiuty, kapitan.
+import { m20MeczKadry } from "../mlodziezowiec20";
 import { nadajUraz } from "../urazy";
 import type { StanGry, Zawodnik } from "../types";
 import { KADRY } from "./dane";
@@ -113,6 +114,7 @@ export function rozegrajMeczPolski(s: StanGry, st: StanReprezentacji, roz: Rozgr
       else if (o.p) { const d = zIso(dzien); d.setDate(d.getDate() + dni); o.p.uraz = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
     }
   }
+  m20MeczKadry(s, kat, roz.rodzaj, xi.map((o) => o.id), zmiennicy.map((o) => o.id), m.id); // Młodzieżowiec 2.0: minuty w kadrze (engine/mlodziezowiec20)
   // kapitan: najwięcej występów w kadrze wśród jedenastki
   const cz = (o: OsobaK) => (o.z ? (o.z.kadry ?? []).find((x) => x.druzyna === def.nazwa)?.mecze ?? 0 : o.p?.czapki[kat]?.[0] ?? 0);
   const kap = [...xi].sort((a, b) => cz(b) - cz(a))[0];

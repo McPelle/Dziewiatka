@@ -36,7 +36,8 @@ export function smaczkiPoMeczu(s: StanGry, w: Wynik, kolejka: number, oc: OcenaO
   //    pozostałe zostają w historii (k.moje → widok meczu, `kartaObserwatora`)
   const z = w.zdarzenia ?? [];
   const kontrowersja = z.some((e) => e.typ === "karny" || e.typ === "czerwona" || e.typ === "var");
-  if (!kontrowersja && (oc.real || (oc.ocena > 7.8 && oc.ocena < 8.6))) { /* tylko historia */ }
+  if (oc.obecny === false) { /* bez obserwatora (obserwacje.ts) — nic do skrzynki */ }
+  else if (!kontrowersja && (oc.real || (oc.ocena > 7.8 && oc.ocena < 8.6))) { /* tylko historia */ }
   else if (oc.real) wiad(s, `📋 Obserwator na meczu (${glowny}): ocena to dokument wewnętrzny kolegium — bez komentarza publicznego.`);
   else {
     const obs = oc.obserwator ?? `obserwator kolegium ${daneZpnKadry(k).skrot}`;
@@ -66,7 +67,7 @@ export function sedziaKolejki(s: StanGry, kolejka: number) {
     if (!w?.sedzia?.glowny || w.walkower) continue;
     const o = sedziaPoNazwie(s, w.sedzia.glowny); if (!generowany(o)) continue;
     let oc: OcenaObserwatora; try { oc = ocenaObserwatora(s, w, kolejka); } catch { continue; }
-    if (oc.real) continue;
+    if (oc.real || oc.obecny === false) continue;
     if (!best || oc.ocena > best.oc.ocena) best = { o, oc, w };
   }
   if (!best || best.oc.ocena < 8.5) return;
@@ -107,6 +108,7 @@ export function kartaObserwatora(s: StanGry, w: Pick<Wynik, "dom" | "gosc" | "se
   const moje = (s as unknown as { kadraSedziow?: KadraSedziow }).kadraSedziow?.moje ?? []; // tylko odczyt (render)
   const m = [...moje].reverse().find((x) => x.mecz === klucz && x.glowny === g);
   if (!m) return undefined;
+  if (m.bezObs) return "📋 Na meczu nie było obserwatora kolegium";
   if (m.ocena == null) return "📋 Obserwator: ocena — dokument wewnętrzny kolegium";
   return `📋 Obserwator${m.obserwator ? ` (${m.obserwator})` : ""}: ${String(m.ocena).replace(".", ",")} — ${m.etykieta ?? ""}${m.uwagi?.length ? `. ${m.uwagi.join("; ")}` : ""}`;
 }

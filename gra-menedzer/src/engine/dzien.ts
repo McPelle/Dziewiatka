@@ -36,6 +36,7 @@ import type { StanGry, Zawodnik } from "./types";
 import { tydzienKursu } from "./licencje";
 import { rezyserDnia, decyzjeRezysera } from "./generatorWydarzen";
 import { decyzjeZycia, zycieKlubuDnia } from "./generatorZyciaKlubu";
+import { dzienStatystykLigowych } from "./statystykiLigowe/codzienne"; // plany rozwoju, raport DS, statystyki ligi gracza
 import { dzienSztabu, zglosBladSztabu } from "./generatorSztabu"; // sztab i personel klubu: każda osoba z atrybutami, licencją, umową i smaczkami
 import { reprezentacjeDnia } from "./generatorReprezentacji";
 import { swiatReprezentacjiDnia } from "./generatorSwiataReprezentacji"; // świat reprezentacji: rozgrywki FIFA/konfederacji, ranking SUM, powołania obcokrajowców
@@ -49,6 +50,7 @@ import { odnowaPrzedMeczem, zapiszZmeczenieTreningu } from "./rownowaga"; // ró
 
 export type TypDnia = "regeneracja" | "trening" | "puchar" | "europa" | "odprawa" | "mecz" | "wolne";
 import { przytnijSkrzynke } from "./skrzynka";
+import { dodatkiDnia } from "./dodatkiDnia";
 export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc }
 const DNI = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"];
 const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
@@ -197,6 +199,8 @@ export function dalejDzien(s: StanGry): boolean {
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   zycieKlubuDnia(s); // studio życia klubu: ludzie, sprawy dnia, zebrania, decyzje (generatorZyciaKlubu/)
   try { dzienSztabu(s, s.okres ? dataOkresu(s) : dataGry(s), !s.okres && dzisiaj(s).typ === "mecz"); } catch (e) { zglosBladSztabu(e); /* sztab i personel (generatorSztabu/): urodziny, kursy, odprawa, typer, spory, kuszenie, kontrola licencyjna */ }
+  try { dzienStatystykLigowych(s); } catch { /* statystyki ligowe: rozliczenie planów rozwoju, raport dyrektora sportowego (engine/statystykiLigowe) */ }
+  dodatkiDnia(s); // engine/dodatkiDnia: urodziny (wiek z daty), fair play na koniec sezonu, piłka kobieca w tle
   reprezentacjeDnia(s); // kadry PZPN: powołania, mecze, tabele, ranking FIFA (generatorReprezentacji/)
   swiatReprezentacjiDnia(s); // świat reprezentacji (generatorSwiataReprezentacji/) — po kadrach PZPN (lustro wyników Polski)
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).

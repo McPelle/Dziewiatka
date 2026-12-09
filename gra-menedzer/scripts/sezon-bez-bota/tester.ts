@@ -4,6 +4,9 @@
 // tester robi wtedy to samo co gracz: podpisuje pierwszy klub z listy i gra dalej (zgłasza to w raporcie).
 //   npx tsx scripts/sezon-bez-bota/tester.ts [--ziarna 2026,7] [--szczeble 1,2,4,5,B,max]  (B = klasa B, max = najniższa klasa ścieżki) [--dni 520] [--bez-zwolnien]
 //   --bez-zwolnien: zwolnienie traktowane jako błąd (do strojenia balansu „asystent prowadzi drużynę”).
+//   [--sciezki krakow-i,opolskie-b11,…] — prawdziwe ścieżki (województwo → klasa B), po kolei dla kolejnych przebiegów;
+//   „losowy” = dawny sztuczny „Losowy region” (tylko jako zapas — tam „III liga” to kluby klasy A spod Krakowa).
+//   Klub szczebla ≥ 4 dostaje ścieżkę zgodną z województwem (sciezkaDlaKlubu), jak w ekranie Nowa gra.
 import "../testy-gry/srodowisko"; // zaślepki natywne — przed silnikiem
 import { ustawZiarno, przywrocLosowosc } from "../testy-gry/srodowisko";
 
@@ -22,15 +25,25 @@ async function main() {
   const { silaKlubu } = await import("../../src/engine/swiat");
   const { formacjaAI } = await import("../../src/engine/sezon");
   const { autoSklad, silaSkladu } = await import("../../src/engine/mecz");
+  const { SCIEZKI } = await import("../../src/data/sciezki");
+  const { sciezkaDlaKlubu } = await import("../../src/engine/regiony");
+  const sciezki = arg("--sciezki", "krakow-i,opolskie-b11,pomorskie-gdansk6,mazowieckie-warszawa-vi,lodzkie-sieradz-klasa-b-gr-viii").split(",");
   const rownowaga: number[] = [], rownowagaXI: number[] = [];
-  let bledy = 0;
+  let bledy = 0, przebieg = 0;
   for (const ziarno of ziarna) for (const sz of szczeble) {
     ustawZiarno(ziarno);
-    const s = nowaGra("Tester Bez Bota");
+    const idSc = sciezki[przebieg++ % sciezki.length];
+    const sc = idSc === "losowy" ? undefined : SCIEZKI.find((x) => x.id === idSc);
+    if (idSc !== "losowy" && !sc) { console.log(`✗ nieznana ścieżka ${idSc}`); bledy++; continue; }
+    let s = nowaGra("Tester Bez Bota", sc);
     const kluby = Object.values(s.kluby).filter((k) => !k.rezerwaDla && !k.pozaPiramida && !(k as { pozaLiga?: boolean }).pozaLiga);
     const poziom = sz === "max" ? Math.max(...kluby.map((k) => k.poziom)) : sz === "B" ? s.ligi.findIndex((l) => /klasa b/i.test(l.nazwa ?? "")) + 1 : Number(sz);
-    const klub = poziom === 1 ? (kluby.find((k) => k.nazwa === "Górnik Zabrze") ?? kluby.find((k) => k.poziom === 1)) : kluby.find((k) => k.poziom === poziom);
+    let klub = poziom === 1 ? (kluby.find((k) => k.nazwa === "Górnik Zabrze") ?? kluby.find((k) => k.poziom === 1)) : kluby.find((k) => k.poziom === poziom);
     if (!klub) { console.log(`✗ [${ziarno}] szczebel ${sz}: brak klubu`); bledy++; continue; }
+    if (sc) { // ścieżka zgodna z województwem klubu (jak NowaGra.wybierz / testy-gry/kariera.ts)
+      const sc2 = sciezkaDlaKlubu(klub, klub.poziom - 1);
+      if (sc2 && sc2.id !== sc.id) { ustawZiarno(ziarno); const nowy = nowaGra("Tester Bez Bota", sc2); const k2 = Object.values(nowy.kluby).find((x) => x.nazwa === klub!.nazwa); if (k2) { s = nowy; klub = k2; } }
+    }
     rozpocznijKariere(s, klub.id);
     const liga = s.ligi[poziom - 1]?.nazwa ?? `poziom ${poziom}`;
     const zwolnienia: string[] = [];
@@ -77,7 +90,7 @@ async function main() {
     if (!zwolnienia.length && !s.zwolniony) { const t = tabelaLigi(s, ligaStart); const m = t.findIndex((w) => w.klubId === s.mojKlub) + 1; if (m > 0) { rownowaga.push(m - rankSily); rownowagaXI.push(m - rankXI); miejsce += ` (siła kadry #${rankSily}, różnica ${m - rankSily >= 0 ? "+" : ""}${m - rankSily}; siła XI #${rankXI}, różnica ${m - rankXI >= 0 ? "+" : ""}${m - rankXI}; siła ${silaStart.toFixed(1)}→${silaKlubu(s, s.mojKlub).toFixed(1)}, na koniec #${ligaStart.kluby.slice().sort((a, b) => silaKlubu(s, b) - silaKlubu(s, a)).indexOf(s.mojKlub) + 1}; gracz ${sr(pr.moj)} | AI ${sr(pr.ai)})`; } }
     const ok = !blad;
     if (!ok) bledy++;
-    console.log(`${ok ? "✓" : "✗"} [${ziarno}] ${liga}: ${klub.nazwa} — ${dni} dni${miejsce ? `, ${s.kluby[s.mojKlub]?.nazwa}: ${miejsce}` : ""}${zwolnienia.length ? ` · zwolnienia: ${zwolnienia.join("; ")}` : ""}${blad ? ` · BŁĄD: ${blad}` : ""}`);
+    console.log(`${ok ? "✓" : "✗"} [${ziarno}] ${s.sciezka ? `${s.sciezka} · ` : ""}${liga}: ${klub.nazwa} — ${dni} dni${miejsce ? `, ${s.kluby[s.mojKlub]?.nazwa}: ${miejsce}` : ""}${zwolnienia.length ? ` · zwolnienia: ${zwolnienia.join("; ")}` : ""}${blad ? ` · BŁĄD: ${blad}` : ""}`);
   }
   przywrocLosowosc();
   const sr = (x: number[]) => (x.reduce((a, b) => a + b, 0) / x.length).toFixed(1), srAbs = (x: number[]) => sr(x.map(Math.abs));

@@ -172,7 +172,7 @@ export function juniorzyNowySezon(s: StanGry): void {
     const z = s.zawodnicy[id];
     if (!z) { k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id); continue; }
     if ((z as { _nabor?: number })._nabor === s.sezon) continue; // nabór z tego lata — wiek już aktualny
-    z.wiek++;
+    if (!s.wiekUr) z.wiek++; // engine/urodziny: po migracji wiek rośnie w dniu urodzin
     rozwinAtrybuty(z, (z.wiek <= 18 ? los(2, 5) : los(0, 2)) * mnoznikRozwojuTalentu(z));
     if (z.wiek > 19) {
       k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);

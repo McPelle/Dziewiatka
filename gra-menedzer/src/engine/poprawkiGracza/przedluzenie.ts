@@ -71,7 +71,7 @@ export function reakcjaNaPropozycje(s: StanGry, n: Negocjacja, z: Zawodnik, ocen
 }
 
 /** Szacunkowa prowizja agenta za umowę (UI). */
-export function prowizjaSzac(z: Zawodnik, w: WarunkiKontraktu): number { return prowizjaAgentaDla(z.agent, w.zaMecz ? 0 : w.pensja, w.lata); }
+export function prowizjaSzac(z: Zawodnik, w: WarunkiKontraktu): number { return prowizjaAgentaDla(z.agent, w.zaMecz ? 0 : w.pensja, w.lata, z); }
 
 /** Czy w umowie można zapisać opcję przedłużenia dla klubu (umowa zawodowa, pełnoletni, łącznie maks. 5 lat). */
 export function opcjaDozwolona(s: StanGry, z: Zawodnik, lata: number): boolean {

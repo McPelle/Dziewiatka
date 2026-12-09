@@ -25,6 +25,8 @@ const WYJ = path.resolve(arg("wyjscie", path.join(process.env.TMPDIR || "/tmp", 
 const PROFILE = arg("profile", "iphone,android").split(",").map((x) => x.trim()).filter(Boolean);
 const DNI = Number(arg("dni", "14"));
 const LIMIT_MIN = Number(arg("limit-min", "11"));
+// numer wersji dla gracza — jedno źródło: src/data/wersja.json; menu musi pokazać dokładnie „Wersja <numer>” (krok „numer wersji w menu”)
+const NUMER_WERSJI = (() => { try { return String(JSON.parse(fs.readFileSync(new URL("../../src/data/wersja.json", import.meta.url), "utf8")).numer); } catch { return null; } })();
 fs.mkdirSync(WYJ, { recursive: true });
 
 const PROFILE_DEF = {
@@ -158,6 +160,13 @@ async function testProfilu(przegl, url, profil, pelny) {
   const tStart = Date.now();
   await krok("menu startowe", async () => { await strona.goto(url, { waitUntil: "load", timeout: 120000 }); await czekajNaTekst("Nowa kariera", 90000); return `${Date.now() - tStart} ms do menu`; }, { wymagaGry: false });
   if (!wynik.kroki.at(-1).ok && !(await strona.getByText("Nowa kariera").first().isVisible().catch(() => false))) { await kontekst.close(); return wynik; }
+  if (NUMER_WERSJI) await krok("numer wersji w menu", async () => {
+    const t = await strona.innerText("body").catch(() => "");
+    const m = /Wersja (\d+\.\d+)/.exec(t);
+    if (!m) throw new Error(`brak „Wersja ${NUMER_WERSJI}” w stopce menu`);
+    if (m[1] !== NUMER_WERSJI) throw new Error(`menu pokazuje „Wersja ${m[1]}”, a wersja.json ma ${NUMER_WERSJI}`);
+    return `Wersja ${m[1]} = wersja.json`;
+  }, { wymagaGry: false });
   await krok("nowa kariera — wybór ligi", async () => { await kliknij("Nowa kariera"); await czekajNaTekst("PKO BP Ekstraklasa", 60000); }, { wymagaGry: false });
   const okStart = await krok("start kariery", async () => {
     if (pelny) await kliknij("PKO BP Ekstraklasa");

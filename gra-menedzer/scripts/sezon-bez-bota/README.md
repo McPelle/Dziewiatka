@@ -7,7 +7,13 @@ a kalendarz nie może stanąć (10 dni bez zmiany daty = błąd).
 npx tsx scripts/sezon-bez-bota/tester.ts                       # Ekstraklasa, 1. liga, III liga, IV liga, klasa B, najniższa klasa
 npx tsx scripts/sezon-bez-bota/tester.ts --ziarna 2026,7,42     # kilka światów
 npx tsx scripts/sezon-bez-bota/tester.ts --szczeble 4,5 --bez-zwolnien   # zwolnienie trenera = błąd (strojenie balansu)
+npx tsx scripts/sezon-bez-bota/tester.ts --sciezki opolskie-b11,krakow-i   # wybrane prawdziwe ścieżki (po kolei dla przebiegów)
 ```
+
+Każdy przebieg gra na **prawdziwej ścieżce** (domyślnie po kolei: Kraków I, Prudnik, Gdańsk VI, Warszawa VI, Sieradz VIII),
+a klub dostaje ścieżkę zgodną ze swoim województwem (`sciezkaDlaKlubu`, jak ekran Nowa gra). Dawny sztuczny „Losowy region”
+(gdzie „III liga” to kluby klasy A spod Krakowa) jest dostępny już tylko jako `--sciezki losowy`. Wszystkie polecenia —
+przez kolejkę ciężkich poleceń (`flock …/ciezkie.lock`).
 
 Jedyna legalna blokada to zwolnienie trenera (Pulpit pokazuje ekran „Zostałeś zwolniony” z listą klubów). Tester robi wtedy
 to samo co gracz: podpisuje pierwszy klub z listy i gra dalej (w raporcie: „zwolnienia: …”). Brak klubów do objęcia = błąd.

@@ -131,3 +131,8 @@ LOD: sylwetki dalekich postaci (zawodnicy > 95 m, służby > 45–52 m), mikser 
 `node scripts/twarze-podobienstwo/zrzuty.mjs --mecz --kluby "Cracovia" [--ile 10]` — esbuild + Playwright, modele meczowe
 (`stworzPostac` jak `wyglad3D`) z cechami z `src/data/cechyRealnych.ts` (wygląd na podobieństwo z publicznych danych tekstowych,
 bez zdjęć) — zrzut „przed” (tylko DNA) i „po”. Spójność portret ↔ boisko: `npx tsx scripts/twarze-podobienstwo/spojnosc.ts`.
+
+## Przepisy wokół meczu — tester `scripts/przepisy-r9` (audyt 9.12)
+`npx tsx scripts/przepisy-r9/tester.ts [--bez-sezonu]` (przez kolejkę ciężkich poleceń): minuty Młodzieżowca 2.0 z przebiegu meczu
+(zmiany, czerwone, doliczony czas i dogrywka), mnożniki PP / UEFA / kadr, delegat meczowy PZPN i jego koszty, obserwator sędziów
+wg szczebla, agenci z licencją FIFA, transfery małoletnich (art. 19) — przypadki graniczne + sezon bota. Opis: `scripts/przepisy-r9/README.md`.

@@ -59,6 +59,12 @@ if [ -n "$PO" ]; then
     log "opublikowana: ${PUB:-brak odpowiedzi} — czekam na $LOK (próba $i/24)"; sleep 15
   done
   if [ -n "$LOK" ] && [ "$PUB" != "$LOK" ]; then KOD[wersja]=1; OPIS[wersja]="opublikowana ${PUB:-?} ≠ zbudowana $LOK (Pages nie odświeżył się w 6 min)"; else KOD[wersja]=0; OPIS[wersja]="${PUB:-?}"; fi
+  # numer wersji dla gracza: opublikowany znacznik __WERSJA_NUMER (build-strona z src/data/wersja.json) = wersja.json w repo
+  NUM_LOK=$(node -e 'try{console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).numer)}catch{}' "$GRA/src/data/wersja.json")
+  NUM_PUB=$(curl -fsSL --max-time 30 "${URL_PUB}?t=$(date +%s)" 2>/dev/null | grep -o '__WERSJA_NUMER = "[^"]*"' | head -1 | cut -d'"' -f2)
+  if [ -z "$NUM_LOK" ]; then KOD[numer]=0; OPIS[numer]="brak src/data/wersja.json — pominięto"
+  elif [ "$NUM_PUB" = "$NUM_LOK" ]; then KOD[numer]=0; OPIS[numer]="Wersja $NUM_PUB na stronie = wersja.json"
+  else KOD[numer]=1; OPIS[numer]="na stronie Wersja ${NUM_PUB:-?} ≠ wersja.json $NUM_LOK"; fi
   # zasoby PWA muszą odpowiadać 200
   ZAS=""; for z in manifest.webmanifest sw.js ikona-180.png; do c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$URL_PUB$z"); [ "$c" = 200 ] || ZAS="$ZAS $z=$c"; done
   if [ -n "$ZAS" ]; then KOD[pwa]=1; OPIS[pwa]="zasoby PWA:$ZAS"; else KOD[pwa]=0; OPIS[pwa]="manifest, sw.js, ikona: 200"; fi
@@ -114,7 +120,7 @@ fi
 {
   echo "TEST WYDANIA $([ -n "$PO" ] && echo "PO WYDANIU ($URL_PUB)" || echo "PRZED WYDANIEM ($STRONA)") — $(date '+%d.%m.%Y %H:%M'), $(czas) s, obciążenie maszyny $OBC0 → $(cut -d" " -f1 /proc/loadavg) ($(nproc) rdzenie)"
   ZLE=0
-  for n in wersja pwa tsc straznik testy_gry fuzzer determinizm grafika e2e; do
+  for n in wersja numer pwa tsc straznik testy_gry fuzzer determinizm grafika e2e; do
     [ -n "${KOD[$n]:-}" ] || continue
     if [ "${KOD[$n]}" = 0 ]; then echo "  ✔ $n — ${OPIS[$n]:-ok}"; else ZLE=1; echo "  ✘ $n (kod ${KOD[$n]}) — ${OPIS[$n]:-zob. $WYJ/$n.log}"; fi
   done

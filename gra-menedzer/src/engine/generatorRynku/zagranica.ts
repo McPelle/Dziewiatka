@@ -19,6 +19,9 @@ import { stanRynku } from "./stan";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 import { sufitKupca, wycenaTransferowa } from "../rynekTransferowy/wycena";
 import { bezImiennika } from "../osobyGenerowane/realne";
+import { mozeWyjechac } from "../przepisyPzpn/maloletni";
+/** Czy niepełnoletni w ogóle może wyjechać (jakikolwiek kierunek w UE/EOG). */
+const wyjazdMaloletniegoMozliwy = (z: Zawodnik) => mozeWyjechac(z, "Niemcy").dozwolony;
 
 export const KRAJ_DOP: Record<string, string> = {
   Hiszpania: "Hiszpanii", Anglia: "Anglii", Niemcy: "Niemiec", Włochy: "Włoch", Francja: "Francji", Portugalia: "Portugalii", Holandia: "Holandii",
@@ -52,8 +55,15 @@ const OPISY_EGZOTYKA: [string, string][] = [
   ["Azerbejdżan", "klub z ligi azerskiej"], ["Szwecja", "klub z ligi szwedzkiej"], ["Norwegia", "klub z ligi norweskiej"], ["Słowenia", "klub z ligi słoweńskiej"],
 ];
 
-/** Dokąd realnie wyjeżdża zawodnik z danym OVR i wiekiem (silniejszy i młodszy → mocniejszy kierunek). */
+/** Dokąd realnie wyjeżdża zawodnik z danym OVR i wiekiem (silniejszy i młodszy → mocniejszy kierunek).
+ *  Niepełnoletni (16–17) — tylko kierunki z UE/EOG (RSTP FIFA art. 19, przepisyPzpn/maloletni.ts). */
 export function kierunekWyjazdu(z: Zawodnik, r: Rng): Kierunek {
+  if (z.wiek >= 18) return kierunekBezOgraniczen(z, r);
+  for (let proba = 0; proba < 8; proba++) { const k = kierunekBezOgraniczen(z, r); if (mozeWyjechac(z, k.kraj).dozwolony) return k; }
+  const ue = OPISY_SREDNIE.filter(([kraj]) => mozeWyjechac(z, kraj).dozwolony);
+  const [kraj, nazwa] = r.wybierz(ue.length ? ue : [["Niemcy", "klub z zaplecza ligi niemieckiej"]]); return { nazwa, kraj, realny: false };
+}
+function kierunekBezOgraniczen(z: Zawodnik, r: Rng): Kierunek {
   const u = z.umiej + (z.wiek <= 22 ? 3 : 0) - (z.wiek >= 30 ? 4 : 0);
   // prawdziwe kluby LM/LE/LK z pełnymi danymi (engine/klubyUefa/rynek.ts) — klasa klubu dobrana do zawodnika; stara lista w zapasie
   const uefa = (tab: EuroKlub[]): Kierunek => { const k = kierunekUefa(u, r); if (k) return { nazwa: k.nazwa, kraj: k.kraj, realny: true }; const e = r.wybierz(pula(tab)); return { nazwa: e.nazwa, kraj: e.kraj, realny: true }; };
@@ -94,6 +104,7 @@ export function kandydaciWyjazdu(s: StanGry): Zawodnik[] {
     for (const id of k.zawodnicy) {
       const z = s.zawodnicy[id];
       if (!z || z.macierzysty || z.przyszlyKlub || chron.has(id) || z.umiej < prog || z.wiek > 31) continue;
+      if (z.wiek < 18 && !wyjazdMaloletniegoMozliwy(z)) continue; // RSTP FIFA art. 19: przed 16. r.ż. nie; 16–17 tylko w UE/EOG (obywatel UE/EOG)
       out.push(z);
     }
   }

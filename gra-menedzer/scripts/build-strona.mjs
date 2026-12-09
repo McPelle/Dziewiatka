@@ -27,6 +27,9 @@ mkdirSync(join(OUT, JS_URL), { recursive: true });
 
 // 1) Skrypty startowe w kolejności z dist/index.html (runtime, wspólne, wejście); pozostałe pliki JS to części leniwe.
 const distHtml = readFileSync(join(DIST, "index.html"), "utf8");
+// numer wersji dla gracza (jedno źródło: src/data/wersja.json) — wklejany tylko jako znacznik dla test-wydania --po-wydaniu;
+// gra czyta go z importu JSON. __WERSJA (skrót plików) zostaje wewnętrzny: cache/PWA, pasek aktualizacji.
+const NUMER_WERSJI = (() => { try { return String(JSON.parse(readFileSync(join(REPO, "src/data/wersja.json"), "utf8")).numer); } catch { return "?"; } })();
 const startowe = [...distHtml.matchAll(/<script[^>]+src="\/?(_expo\/static\/js\/web\/[^"]+\.js)"/g)].map((m) => m[1].slice(JS_URL.length));
 const wszystkieJs = readdirSync(join(DIST, JS_URL)).filter((f) => f.endsWith(".js"));
 if (!startowe.length) throw new Error("Brak <script> w dist/index.html — inny format eksportu Expo?");
@@ -222,7 +225,7 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
     });
   })();
 </script>
-<script>window.__WERSJA = "${hash.slice(0, 6)}";</script>
+<script>window.__WERSJA = "${hash.slice(0, 6)}"; window.__WERSJA_NUMER = "${NUMER_WERSJI}";</script>
 ${startoweN.map((f) => `<script src="./${JS_URL}${f}" defer></script>`).join("\n")}
 </body>
 </html>`;

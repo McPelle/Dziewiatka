@@ -230,7 +230,7 @@ function PelnaDrabinka({ s, otworz }: { s: StanGry; otworz: (m: MeczKarty) => vo
           <View key={i} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 6 }}>
             <Pressable onPress={() => setOtwarta(otwarta === i ? null : i)}>
               <Text style={[st.tekst, { fontWeight: "800", fontSize: 14 }]}>{otwarta === i ? "▾" : "▸"} {h.nazwa}</Text>
-              <Text style={st.maly}>{odm(h.pary.length, "mecz", "mecze", "meczów")}{moja ? ` · nasz mecz: ${nazwaKlubu(moja.dom)} ${moja.wynik} ${nazwaKlubu(moja.gosc)}` : ""}</Text>
+              <Text style={st.maly}>{odm(h.pary.length, "mecz", "mecze", "meczów")}{moja ? ` · nasz mecz: ${nazwaKlubu(moja.dom)} ${moja.wynik} ${nazwaKlubu(moja.gosc)}` : ""}{h.wolneLosy && h.wolneLosy.length > 1 ? ` · wolne losy: ${odm(h.wolneLosy.length, "drużyna", "drużyny", "drużyn")}` : h.wolnyLos ? ` · wolny los: ${nazwaKlubu(h.wolnyLos)}` : ""}</Text>
             </Pressable>
             {otwarta === i && h.pary.map((x, j) => {
               const nasz = x.dom === s.mojKlub || x.gosc === s.mojKlub;

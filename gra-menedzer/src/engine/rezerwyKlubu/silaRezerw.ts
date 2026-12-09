@@ -1,0 +1,58 @@
+// Siła własnej kadry drużyn rezerw (punkt 2 audytu: „Cracovia II — 33 zwycięstwa z rzędu”).
+// Przyczyna: generator świata nadawał rezerwom zawodników z poziomu klubu-matki — w kadrze IV ligi 30–35-letni weterani
+// z OVR powyżej najlepszych klubów ligi. W rzeczywistości rezerwy klubów zawodowych to głównie młodzież (U-19–U-23) plus
+// kilku zawodników po kontuzjach / spoza kadry, a rezerwy klubów amatorskich — zawodnicy na poziomie ligi, w której grają.
+// Korekta (dotyczy wyłącznie zawodników generowanych, nigdy `realny`): weteran (24+) z OVR wyraźnie powyżej mediany
+// samodzielnych klubów tej ligi zostaje sprowadzony do jej poziomu (rozwinDetale — równomiernie po umiejętnościach,
+// potencjał przycięty). Młodzież zostaje nietknięta: talenty to sens rezerw. Na starcie świata — wszystkie rezerwy;
+// na przełomie sezonu — tylko rezerwy AI (drużyn gracza nie ruszamy w trakcie kariery).
+import type { Klub, StanGry, Zawodnik } from "../types";
+import { rozwinDetale } from "../umiejetnosci";
+import { stanRezerw } from "./minuty";
+
+/** O ile średnia najlepszej jedenastki rezerw może przewyższać medianę samodzielnych klubów ligi. */
+export const ZAPAS_SILY = { centralny: 1.5, amatorski: 0.5 } as const;
+/** Weteran: od tylu lat (wiek na starcie sezonu) korygujemy; próg OVR = cel + tyle punktów. */
+const WIEK_WETERANA = 24, TOLERANCJA = 2;
+
+const top11 = (s: StanGry, k: Klub): number => {
+  const u = k.zawodnicy.map((id) => s.zawodnicy[id]?.umiej ?? 0).sort((a, b) => b - a).slice(0, 11);
+  return u.length ? u.reduce((a, b) => a + b, 0) / u.length : 0;
+};
+
+/** Mediana siły (najlepsza jedenastka) samodzielnych klubów ligi; null — brak porównania. */
+function medianaLigi(s: StanGry, poziom: number): number | null {
+  const l = s.ligi[poziom - 1]; if (!l) return null;
+  const v = l.kluby.map((id) => s.kluby[id]).filter((k): k is Klub => !!k && !k.rezerwaDla && k.zawodnicy.length >= 11).map((k) => top11(s, k)).sort((a, b) => a - b);
+  return v.length >= 4 ? v[Math.floor(v.length / 2)] : null;
+}
+
+/** Korekta jednej drużyny rezerw; zwraca liczbę skorygowanych zawodników. */
+export function korygujRezerwe(s: StanGry, k: Klub): number {
+  const matka = k.rezerwaDla ? s.kluby[k.rezerwaDla] : undefined; if (!matka) return 0;
+  const med = medianaLigi(s, k.poziom); if (med == null) return 0;
+  const cel = med + (matka.poziom <= 3 ? ZAPAS_SILY.centralny : ZAPAS_SILY.amatorski);
+  if (top11(s, k) <= cel) return 0;
+  let n = 0;
+  const weterani = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z && !z.realny && z.wiek >= WIEK_WETERANA && z.umiej > cel + TOLERANCJA)
+    .sort((a, b) => b.umiej - a.umiej);
+  for (const z of weterani) {
+    if (top11(s, k) <= cel) break;
+    const nowy = cel - 1 + Math.random() * 3; // rozrzut: część weteranów nadal ponad średnią ligi
+    rozwinDetale(z, nowy - z.umiej);
+    z.potencjal = Math.min(z.potencjal, Math.max(z.umiej, nowy) + 1);
+    n++;
+  }
+  return n;
+}
+
+/** Wszystkie drużyny rezerw świata (start nowej gry / przełom sezonu). `bezGracza` — pomija zespoły klubu gracza. */
+export function korygujSileRezerw(s: StanGry, o: { bezGracza?: boolean } = {}): number {
+  const moj = s.kluby[s.mojKlub];
+  const rodzina = new Set<string>();
+  if (o.bezGracza && moj) { const glowny = moj.rezerwaDla ? s.kluby[moj.rezerwaDla] ?? moj : moj; rodzina.add(glowny.id); for (const k of Object.values(s.kluby)) if (k.rezerwaDla === glowny.id) rodzina.add(k.id); }
+  let n = 0;
+  for (const k of Object.values(s.kluby)) if (k.rezerwaDla && !rodzina.has(k.id) && !k.pozaLiga && !k.wycofany) n += korygujRezerwe(s, k);
+  stanRezerw(s).silaSezon = s.sezon;
+  return n;
+}

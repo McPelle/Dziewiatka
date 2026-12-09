@@ -32,6 +32,13 @@ Faza 2 (po kolei — na 4 rdzeniach równoległe przeglądarki z 3D dławią si�
 Czeka (do 6 min), aż GitHub Pages poda wersję `__WERSJA` z lokalnego `../strona/index.html`, sprawdza, czy manifest,
 `sw.js` i ikona odpowiadają 200, i puszcza `e2e.mjs` na opublikowanej grze.
 
+## Numer wersji (dla gracza)
+Jedno źródło: `src/data/wersja.json` (`numer` 1.0, 1.1…, `data`, `coNowego`, `historia`). Podbija go `$S/bin/wydaj_czysty.sh`
+(`scripts/wersja/podbij.mjs`: +0.1, `WERSJA_GLOWNA=1` → X.0). Testy:
+- `e2e.mjs` — krok „numer wersji w menu”: stopka menu startowego pokazuje „Wersja <numer>” równy `wersja.json` (przed i po wydaniu);
+- `--po-wydaniu` — pozycja `numer`: znacznik `__WERSJA_NUMER` na opublikowanej stronie = `wersja.json` w repo.
+Skrót `__WERSJA` (6 znaków) zostaje wewnętrzny: cache/PWA, pasek aktualizacji, porównanie „czy Pages się odświeżył”.
+
 ## Sam e2e
 ```
 node scripts/test-wydania/e2e.mjs --katalog ../strona [--profile iphone] [--dni 14] [--wyjscie K]

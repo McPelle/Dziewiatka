@@ -107,7 +107,7 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   }
   n.dziennik.push(doKlubu ? `Oferta ${zl(oferta.kwota)} wysłana do ${dopKlubu(s.kluby[z.klubId!].nazwa)} — odpowiedź za ${odm(n.odpowiedz - dzienGry(s), "dzień", "dni", "dni")}.`
     : opcje.wstepna ? `Rozmowy o umowie wstępnej ${zZe(narzOsoby(z))} (${z.agent ? `agent: ${z.agent}` : "bez agenta"}).` : `Rozmowy ${zZe(narzOsoby(z))} — ${z.agent ? `agent ${z.agent}` : "bez agenta"} przedstawi oczekiwania jutro.`);
-  if (ta) { const pa = profilAgenta(z.agent!); n.dziennik.push(`🕴 Agent ${z.agent} (${pa.agencja}): ${pa.opis}; prowizja ${pa.prowizja}% wartości kontraktu.`); void OPIS_AGENTA; }
+  if (ta) { const pa = profilAgenta(z.agent!); n.dziennik.push(`🕴 Agent ${z.agent} (${pa.agencja}): ${pa.opis}; prowizja ${Math.min(5, pa.prowizja)}% pensji (limit licencji FIFA: do 5%, 3% od nadwyżki ponad 800 tys. zł rocznie)${z.wiek < 18 ? "; za niepełnoletniego bez umowy zawodowej agent nie dostaje nic" : ""}.`); void OPIS_AGENTA; }
   (s.negocjacje ??= []).push(n);
   return null;
 }
@@ -232,7 +232,7 @@ export function przetworzNegocjacje(s: StanGry) {
       if (ocena >= 0.98) {
         if (n.przedluzenie && (z.klubId !== s.mojKlub || z.macierzysty)) { n.etap = "zerwana"; n.dziennik.push("❌ Zawodnik nie jest już w klubie — rozmowy o przedłużeniu nieaktualne."); continue; }
         if (n.przedluzenie) { // przedłużenie: bez badań i rejestracji — nowa umowa od razu
-          const moj = s.kluby[s.mojKlub]; const prow = z.agent ? prowizjaAgentaDla(z.agent, p.pensja, p.lata) : 0; // SIL-029 + generatorRynku: stawka wg profilu agenta
+          const moj = s.kluby[s.mojKlub]; const prow = z.agent ? prowizjaAgentaDla(z.agent, p.pensja, p.lata, z) : 0; // SIL-029 + generatorRynku: stawka wg profilu agenta
           if (moj.kasa < p.premia + prow) { n.etap = "zerwana"; n.dziennik.push(`❌ Brak środków na premię za podpis${prow ? " i prowizję agenta" : ""} (${zl(p.premia + prow)}).`); continue; }
           moj.kasa -= p.premia + prow; z.pensja = p.pensja; z.kontraktDo = koniecUmowy(s, p.lata, z.wiek); z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
           ustawUmoweZaMecz(s, z, p.zaMecz); // #127

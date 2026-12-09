@@ -140,3 +140,7 @@ Własny katalog szybkiego buildu (inni agenci przebudowują wspólny `szybki/`):
 - `node scripts/konferencja-restart/pamiec.mjs [--cykle 6] [--lekka 1|0] [--profil iphone|android]`: kolejne konferencje i rozmowy 3D bez kariery, na podglądzie z `studio-grafiki/podglad` i urządzeniach ze `studio-meczu/urzadzenia.mjs`. Po każdej scenie mierzy stertę, RSS karty i GPU, żywe obiekty WebGL (tekstury, bufory, programy, FBO), konteksty, workery, AudioContext i `blob:`. Symuluje też utratę kontekstu WebGL jak na iOS: scena musi się odbudować.
 - `node scripts/konferencja-restart/pasek.mjs [--strona DIR] [--stara]`: prawdziwy service worker wydaje łatkę w trakcie konferencji. Sprawdza pasek „Nowa wersja gry jest gotowa”, czarną skrzynkę przyczyny restartu i awarię karty (`Page.crash`) z wznowieniem.
 - Opis: `scripts/konferencja-restart/README.md`.
+
+## Rezerwy klubów: ekran Skład → Rezerwy i sekcja rezerw (9.12)
+
+- `npx tsx scripts/rezerwy/zapis.ts <e.json> --tryb E` i `… <rez.json> --tryb REZ` + `node scripts/rezerwy/zrzuty.mjs <wyjście> --katalog <build_szybki> --zapis-e e.json --zapis-rez rez.json [--profil iphone,android]` — ekran „Rezerwy” (plan zejść na mecz, kandydaci ze statusem przepisów, kadry i przesunięcia, liga rezerw, zasady) oraz panel sekcji rezerw i Więcej → Sponsorzy / Sklep kibica dla trenera rezerw, strona po stronie (DPR 2) + `pomiar.json`. Tester przepisów i siły rezerw: `scripts/rezerwy/README.md`.

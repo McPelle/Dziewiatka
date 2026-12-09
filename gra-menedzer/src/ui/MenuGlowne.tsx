@@ -1,4 +1,5 @@
 import { Image, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { tekstWersji } from "./wersja";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { mojaLiga } from "../engine/sezon";
 import { SCIEZKI } from "../data/sciezki";
@@ -89,11 +90,13 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
 
         {stan && <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", marginTop: 12, opacity: 0.8, fontFamily: CZCIONKA }}>Nowa kariera nadpisze obecny autozapis (zapisy w „Wczytaj grę” zostają).</Text>}
         <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 22, opacity: 0.55, fontFamily: CZCIONKA }}>
-          {new Set(SCIEZKI.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size} województw · od klasy C po Ekstraklasę{Platform.OS === "web" && (window as any).__WERSJA ? ` · v.${(window as any).__WERSJA}` : ""}{Platform.OS === "web" && !grafika3D() ? " · 3D wyłączone w Więcej → Grafika" : ""}
+          {new Set(SCIEZKI.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size} województw · od klasy C po Ekstraklasę{Platform.OS === "web" && !grafika3D() ? " · 3D wyłączone w Więcej → Grafika" : ""}
         </Text>
         <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 6, marginBottom: 8, opacity: 0.55, fontFamily: CZCIONKA }}>
           © {new Date().getFullYear()} McPelle. All rights reserved. · A McPelle project
         </Text>
+        {/* numer wersji — gracz widzi, czy łatka się wczytała (ten sam __WERSJA co pasek aktualizacji; w trybie dev „dev”) */}
+        <Text accessibilityLabel={`Wersja gry ${tekstWersji()}`} style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginBottom: 8, opacity: 0.55, fontFamily: CZCIONKA, letterSpacing: 0.4 }}>{tekstWersji()}</Text>
       </View>
       </ScrollView>
         <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 22, ...web({ backgroundImage: "linear-gradient(180deg, rgba(7,12,20,0.95) 0%, rgba(7,12,20,0) 100%)" }) }} />

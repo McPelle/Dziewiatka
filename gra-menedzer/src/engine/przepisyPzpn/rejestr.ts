@@ -13,6 +13,7 @@ import { zagrozeniPauza } from "./kartki";
 import { cennik, obciazeniaPlac, piwoDozwolone, PROG_IMPREZY_MASOWEJ } from "./ekonomia";
 import { stanReformyPkr, SEZON_REFORMY_PKR } from "./reformaPkr";
 import { przepisyStanBez } from "./typy";
+import { klasyfikacjaM20, PROGI_M20, PULE_M20 } from "../mlodziezowiec20";
 import { pojemnoscMeczowa } from "../licencjaKlubu";
 import { zKlubem } from "../odmiana";
 
@@ -58,6 +59,11 @@ export const REJESTR: WpisRejestru[] = [
   { id: "zgloszenie", punkt: "B", nazwa: "Zgłoszenie drużyny, wpisowe, wycofanie", gdzie: ["src/engine/zgloszenie.ts"], zrodlo: "tabele opłat ZPN 2025/26; szczebel centralny — szacunek", pewne: false },
   { id: "reorganizacja", punkt: "B", nazwa: "Reorganizacje lig (Podkarpacie: V liga od 2027/28)", gdzie: ["src/engine/przepisyPzpn/reformaPkr.ts", "src/engine/reorganizacja.ts"], zrodlo: "Regulamin Podkarpackiego ZPN 2026/27 zał. 15; komunikat 17.07.2026", pewne: true },
   { id: "obsada", punkt: "B", nazwa: "Obsada sędziowska wg szczebla", gdzie: ["src/engine/obsadaSedziowska.ts", "src/engine/generatorSedziow/zasady.ts"], zrodlo: "Konwencja Sędziowska PZPN, Postanowienia art. 6 pkt 10", pewne: true },
+  { id: "maloletni", punkt: "B", nazwa: "Zakaz transferów międzynarodowych małoletnich i wyjątki", gdzie: ["src/engine/przepisyPzpn/maloletni.ts", "src/engine/przepisyPzpn/maloletniZdarzenia.ts", "src/engine/generatorRynku/zagranica.ts"], zrodlo: "FIFA RSTP art. 19 (wyd. 02.2024): 18 lat; wyjątki a) rodzice, b) 16–18 UE/EOG, c) strefa 50+50 km / 100 km, d) uchodźcy, e) wymiana szkolna; zgoda Izby Statusu Zawodnika od 10 lat. Warunek obywatelstwa przy b) — wariant ostrożny", pewne: false },
+  { id: "delegat", punkt: "B", nazwa: "Delegat meczowy: obsada i koszty", gdzie: ["src/engine/przepisyPzpn/delegat.ts", "src/engine/generatorSedziow/zapowiedz.ts"], zrodlo: "Regulamin rozgrywek 1., 2. i 3. Ligi 2025/26 art. 3 ust. 4–5 (koszty sędziów, obserwatorów i delegatów pokrywa PZPN), art. 19 ust. 2 g (nagranie w 10 h, inaczej zwrot kosztów delegowania); Ekstraklasa — wariant ostrożny; delegat ZPN na mecze podwyższonego ryzyka — model", pewne: false },
+  { id: "obserwatorzy", punkt: "B", nazwa: "Obserwator sędziów wg szczebla (rzadko w klasach A–C)", gdzie: ["src/engine/generatorSedziow/obserwacje.ts", "src/engine/generatorSedziow/oceny.ts", "src/engine/generatorSedziow/cykl.ts"], zrodlo: "K-PZPN i WZPN — zasady klasyfikacji sędziów (minima obserwacji IV liga i okręgówka, brak minimum w A–C, ocena łamana); odsetki dla A–C — model", pewne: false },
+  { id: "agenci", punkt: "B", nazwa: "Agenci z licencją FIFA: limity wynagrodzeń, małoletni", gdzie: ["src/engine/generatorRynku/agenciFifa.ts", "src/engine/generatorRynku/agenci.ts", "src/engine/generatorRynku/umowy.ts"], zrodlo: "Regulamin Agentów Piłkarskich PZPN (VII/116, 8.08.2023, od 1.10.2023): 5%/3% ponad 800 tys. zł, podwójna 10%/6%, zwalniający 10%, płaci klient (klub do 800 tys. zł — 200 000 USD), małoletni; zawieszenie limitów przez FIFA — wariant ostrożny", pewne: false },
+  { id: "mlodziezowiec20", punkt: "B", nazwa: "Młodzieżowiec 2.0: realne minuty w lidze, PP, UEFA i kadrach", gdzie: ["src/engine/mlodziezowiec20/index.ts", "src/engine/mlodziezowiec20/zasady.ts", "src/engine/sezon.ts"], zrodlo: "Uchwała Zarządu PZPN V/65 z 19.05.2025 (pule E 10 mln, 1L 12 mln, 2L 6 mln; mnożniki; progi 270/5 i 450/10; wypożyczenia +20%; spadkowicz 50%)", pewne: true },
 ];
 
 export interface SekcjaPrzepisow { klucz: string; tytul: string; wiersze: string[] }
@@ -107,6 +113,8 @@ export function przepisyKlubu(s: StanGry): SekcjaPrzepisow[] {
     "Zawodnik z zagranicy gra dopiero po nadejściu certyfikatu transferowego (ITC); wniosek złożony przed końcem okna pozwala go uprawnić także po oknie.",
     "Ekwiwalent za wyszkolenie: gdy wolny zawodnik do 23 lat zmienia klub, nowy klub płaci za lata szkolenia (12–21 lat) z mnożnikiem zależnym od klasy nowego klubu; przy transferach międzynarodowych 5% kwoty trafia do klubów, które szkoliły zawodnika.",
     "Kontrakt: od końca sezonu do 5 lat; w okresie chronionym (3 lata, po 28. urodzinach 2 lata) zerwanie umowy bez uzasadnionej przyczyny grozi karami sportowymi. Dwie miesięczne pensje zaległości dają zawodnikowi prawo rozwiązania umowy z winy klubu.",
+    "Małoletni: transfer za granicę dopiero od 18 lat. Wyjątki: przeprowadzka rodziców niezwiązana z piłką, 16–18 lat w Unii Europejskiej i EOG (klub zapewnia szkołę i opiekę), strefa przygraniczna (do 50 km od granicy, najwyżej 100 km dom–klub), uchodźcy, wymiana szkolna do roku w klubie amatorskim. Od 10 lat każdy taki ruch zatwierdza FIFA.",
+    "Agenci: tylko z licencją FIFA. Wynagrodzenie do 5% pensji zawodnika (3% od nadwyżki ponad 800 tys. zł rocznie); klub płaci za zawodnika, gdy ten zarabia do 800 tys. zł rocznie, wyżej — przy podwójnej reprezentacji pokrywa najwyżej połowę. Agent klubu sprzedającego — do 10% kwoty transferu. Za niepełnoletniego bez umowy zawodowej agent nie dostaje nic.",
   ] });
 
   // — Pieniądze —
@@ -125,10 +133,21 @@ export function przepisyKlubu(s: StanGry): SekcjaPrzepisow[] {
     zag.length ? `Zagrożeni pauzą za kartki: ${zag.map((x) => `${x.z.nazwisko} (${x.kartki})`).join(", ")}.` : "Nikt z kadry nie jest o krok od pauzy za kartki.",
     `Strefa techniczna: ${p >= 2 && p <= 3 ? "na ławce 9 rezerwowych, trener i 6 osób sztabu (za zgodą sędziego 5 dodatkowych miejsc za ławką)" : p === 4 ? "na ławce 9 rezerwowych i 7 osób sztabu" : "rezerwowi i sztab według protokołu"}; wszyscy muszą być w Extranecie, palenie (także e-papierosów) jest zakazane. Trener może dostać żółtą lub czerwoną kartkę.`,
     "Gra na czas: opóźnianie wznowienia to żółta kartka, a sędzia dolicza stracony czas.",
+    p <= 4 ? `Delegat PZPN i obserwator sędziów są na każdym meczu — ich koszty pokrywa PZPN, nie gospodarz.${p >= 3 ? " Nagranie meczu trzeba wgrać w 10 godzin, inaczej klub zwraca koszty delegowania." : ""}` : "Delegat ZPN przyjeżdża tylko na mecze podwyższonego ryzyka (ryczałt płaci gospodarz). Obserwator kolegium sędziów bywa na części meczów — im niższa klasa, tym rzadziej.",
     "Mecz przerwany z przyczyn niezależnych od drużyn (burza, mgła, awaria światła, śnieg) dokańcza się od minuty przerwania z wynikiem z tej chwili — przy pogodzie zwykle następnego dnia za dnia. Koszty ponosi gospodarz.",
     ...przerw.map((x) => `W tym sezonie: mecz ${zKlubem(x.rywal)} przerwany w ${x.minuta}. minucie przy ${x.wynikPrzerwania}, dokończony ${x.dokonczenie} (${x.wynikKoncowy}).`),
     "Walkower to 0:3; trzy walkowery z własnej winy oznaczają wykluczenie z rozgrywek. Za race i burdy kibiców odpowiada klub: kary pieniężne, zamknięte sektory, mecze bez publiczności i zakazy wyjazdów.",
   ] });
+
+  // — Młodzieżowiec 2.0 —
+  if (p <= 3) {
+    const prog = PROGI_M20[p]; const kl = klasyfikacjaM20(s, p); const i = kl.findIndex((x) => x.klubId === k.id);
+    out.push({ klucz: "mlodziezowiec20", tytul: "Młodzieżowiec 2.0", wiersze: [
+      `Pula ${zl(PULE_M20[p])} dzielona wg punktów za realne minuty młodzieżowców (polskich, kończących najwyżej 21 lat w roku zakończenia sezonu): liga i Puchar Polski ×1, wychowanek ×2 i więcej, puchary europejskie od ×0,25 w eliminacjach Ligi Konferencji do ×2 w fazie ligowej Ligi Mistrzów, kadra A do ×3.`,
+      `Minuty zawodnika liczą się po przekroczeniu progu: ${prog.min} minut i ${prog.mecze} meczów w sezonie. Wejście w doliczonym czasie lub dogrywce to 1 minuta; baraże się nie liczą. Za wypożyczonego klub macierzysty dostaje dodatkowo 20% punktów, spadkowicz — połowę kwoty.`,
+      i >= 0 ? `Teraz: ${Math.round(kl[i].pkt).toLocaleString("pl-PL")} pkt zaliczonych — ${i + 1}. miejsce na ${kl.length} klubów z punktami.` : "Klub nie ma jeszcze punktów zaliczonych w programie.",
+    ] });
+  }
 
   // — Puchary —
   out.push({ klucz: "puchary", tytul: "Puchary", wiersze: [

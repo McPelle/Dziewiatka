@@ -153,7 +153,7 @@ export function dojrzewanieTalentow(s: StanGry): void {
   for (const id of lista) {
     const z = s.zawodnicy[id];
     if (!z) continue;
-    z.wiek++;
+    if (!s.wiekUr) z.wiek++; // engine/urodziny: po migracji wiek rośnie w dniu urodzin
     rozwinAtrybuty(z, z.wiek <= 19 ? los(2, 5) : los(0, 2));
   }
   // usuń z watchlisty za starych (>23) lub znikniętych

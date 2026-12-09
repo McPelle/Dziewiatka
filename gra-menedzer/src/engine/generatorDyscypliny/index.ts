@@ -452,3 +452,14 @@ export function tekstKomunikatu(s: StanGry, k: Komunikat): string {
   if (k.pouczenie) lin.push(`Pouczenie: ${k.pouczenie}`);
   return lin.join("\n");
 }
+
+/** Orzeczenie spoza przebiegu kolejki (engine/uczciwoscRozgrywek: korupcja, match-fixing, zakłady) — trafia do rejestru
+ *  uchwał (Wydział Dyscypliny w grze), z numerem uchwały organu. Hak dla innych modułów; nic nie odejmuje — skutki nakłada wołający. */
+export function orzeczenieSpecjalne(s: StanGry, o: Omit<Orzeczenie, "id" | "sezon" | "kolejka" | "nrUchwaly">): Orzeczenie {
+  const D = stanDyscypliny(s);
+  const los = new Los("dyscyplina-spec", s.sezon, s.kolejka, D.orzeczenia.length);
+  const nr = numerUchwaly(D, los, o.organ, rokJesieni(s.sezon) + (s.kolejka > 15 ? 1 : 0));
+  const p: Orzeczenie = { ...o, id: `orz_${s.sezon}_${s.kolejka}_spec${D.orzeczenia.length}_${o.organ}`, sezon: s.sezon, kolejka: s.kolejka, nrUchwaly: nr };
+  D.orzeczenia = [p, ...D.orzeczenia].slice(0, LIMIT_ORZ);
+  return p;
+}

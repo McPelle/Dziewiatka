@@ -46,6 +46,7 @@ import { zainstalujStrazWebgl } from "./src/ui/stabilnosc/strazWebgl";
 import { zainstalujCzarnaSkrzynke } from "./src/ui/stabilnosc/czarnaSkrzynka";
 import { useUklad, zainstalujResponsywnosc, type Uklad } from "./src/ui/ds/responsywnosc";
 import { BocznyPasek, ObszarTresci } from "./src/ui/ds/uklad";
+import { ToastAktualizacji } from "./src/ui/wersja"; // „Zaktualizowano do wersji X — co nowego” (raz po łatce)
 import { ustawPodstaweWstecz, zainstalujWstecz } from "./src/ui/ds/wstecz";
 import { zainstalujAutoJakosc } from "./src/ui/ds/autoJakosc";
 
@@ -195,6 +196,7 @@ function AppGry() {
     <SafeAreaView style={st.ekran}>
       <StatusBar style="light" />
       <TerazGra />
+      <ToastAktualizacji />
       {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => (laduje ? setCzekaNaZapis(true) : wejdzDoGry())} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")} />}
       {/* ekrany spoza kariery na szerokim ekranie: wyśrodkowany panel (formularze i listy nie rozciągają się na 1920 px) */}
       {ekran === "szybki" && <ObszarTresci maks={1100}><SzybkiMecz onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}

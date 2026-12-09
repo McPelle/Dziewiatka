@@ -27,6 +27,9 @@ export interface StanPrzepisowPzpn {
   cennik?: Cennik;
   cennikBilans?: { sezon: number; ulgi: number; piwo: number; kibice: number };
   ostatniaKolejka?: number;               // sezon*100+kolejka — ochrona przed podwójnym wywołaniem
+  delegaci?: import("./delegat").WpisDelegata[]; // raporty delegatów z ostatnich meczów (UI)
+  maloletni?: { rodzice?: number; strefa?: number }; // sezony ostatnich zdarzeń art. 19 (maloletniZdarzenia.ts)
+  m20?: import("../mlodziezowiec20/zasady").StanM20; // punkty Młodzieżowca 2.0 bieżącego sezonu (engine/mlodziezowiec20)
 }
 type SP = StanGry & { przepisyPzpn?: StanPrzepisowPzpn };
 export const przepisyStan = (s: StanGry): StanPrzepisowPzpn => ((s as SP).przepisyPzpn ??= {});
@@ -50,4 +53,6 @@ export function migrujPrzepisyPzpn(s: StanGry): void {
   if (p.ostrzezenia && typeof p.ostrzezenia !== "object") delete p.ostrzezenia;
   if (p.cennik) p.cennik = { ulgowe: !!p.cennik.ulgowe, rodzinne: !!p.cennik.rodzinne, piwo: !!p.cennik.piwo };
   if (p.licencja && (typeof p.licencja.sezon !== "number" || !Array.isArray(p.licencja.braki))) delete p.licencja;
+  if (p.delegaci && !Array.isArray(p.delegaci)) delete p.delegaci;
+  if (p.m20 && (typeof p.m20.sezon !== "number" || typeof p.m20.k !== "object" || !p.m20.k)) delete p.m20;
 }

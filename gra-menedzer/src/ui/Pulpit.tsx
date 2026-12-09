@@ -27,6 +27,7 @@ import { PustyStan } from "./komponenty";
 import { KartkaKalendarza, KropkiFormy, Odznaka } from "./ds/komponenty";
 import { kaskada } from "./ds/ruch";
 import { KafelSkrotu, NaglowekZakladki } from "./ds/ekrany";
+import { PasekTerminow } from "./statystykiLigowe/PasekTerminow";
 import { klimat } from "./ds/klimat";
 import { dataGry } from "../engine/extranet";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -156,6 +157,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           { e: "Bramki", v: `${wiersz.bz}:${wiersz.bs}` },
           { e: "Forma", v: <KropkiFormy forma={wiersz.forma} rozmiar={13} /> },
         ]} />
+      <PasekTerminow s={s} />{/* punkt 44: nadchodzące terminy z odliczaniem (engine/statystykiLigowe/terminy) */}
 
       <View style={[st.karta, { marginTop: 8 }]}>
         <Pressable style={[st.wiersz, { alignItems: "center" }]} onPress={() => setKariera(true)}>

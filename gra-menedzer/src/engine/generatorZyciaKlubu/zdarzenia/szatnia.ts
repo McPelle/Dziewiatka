@@ -2,7 +2,7 @@
 // kawalerski → ślub ze szpalerem), narodziny dziecka (oczekiwanie → poród → „kołyska” po golu), chrzest nowego zawodnika,
 // integracja, ksywki, nauka polskiego przez obcokrajowców (z szacunkiem), zakłady z trenerem.
 // Sprawy prywatne — tylko zawodnicy generowani (z.realny ≠ true). Urodziny — prawdziwa data (dataUr) albo data z DNA.
-import { haszDna } from "../../dna";
+import { dzienUrodzin } from "../../urodziny/data";
 import type { Zawodnik } from "../../types";
 import type { SzczebelZycia } from "../typy";
 import { cz, duza, gora, gosc, kw, odmL, pz, rola, zaw, zawId, zl } from "./pomoc";
@@ -14,10 +14,7 @@ const DOL: SzczebelZycia[] = ["regionalny", "gminny"];
 
 /** Dzień i miesiąc urodzin zawodnika: prawdziwy (dataUr „DD.MM.RRRR”) albo stały z DNA/id. */
 export function urodzinyZawodnika(z: Zawodnik): { d: number; m: number } {
-  const m = z.dataUr?.match(/^(\d{1,2})\.(\d{1,2})\./);
-  if (m) return { d: Number(m[1]), m: Number(m[2]) };
-  const h = haszDna(`ur:${z.id}`); const dzien = h % 365; const dt = new Date(2001, 0, 1 + dzien);
-  return { d: dt.getDate(), m: dt.getMonth() + 1 };
+  return dzienUrodzin(z); // engine/urodziny/data.ts — ta sama data co w profilu i w Dzisiaj (dawniej inny skrót id → inne urodziny w szatni)
 }
 const solenizanci = (x: XZ) => x.kadra.filter((z) => { const u = urodzinyZawodnika(z); return u.d === x.c.data.getDate() && u.m === x.c.miesiac; });
 

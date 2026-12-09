@@ -24,6 +24,10 @@ import ROSTERY_PELNE_JSON from "../../assets/rostery-pelne.json";
 import KARIERY_STARE from "../../assets/kariery-realne.json"; // dawna baza — tylko do migracji starych zapisów (odjęcie jej liczb)
 import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
 import { karieraZDanych, kadryZDanych, WERSJA_KARIER_REALNYCH } from "./generatorKarier/realne";
+import { dataUrodzeniaZ, ustawZegarUrodzin, zegarUrodzin } from "./urodziny/data";
+import { fairPlayWTabeli, punktyFairPlay } from "./fairPlay";
+import { awansRezerwMozliwy } from "./rezerwyKlubu/matka";
+import { korygujSileRezerw } from "./rezerwyKlubu/silaRezerw";
 import { kontekstZawodnika, naprawKariere, tenSamKlub, toRezerwy, uporzadkujKariery } from "./generatorKarier/sciezka";
 
 const ROSTERY = ROSTERY_JSON as unknown as Record<string, [string, string][]>;
@@ -38,18 +42,12 @@ export const ROSTERY_PELNE = ROSTERY_PELNE_JSON as unknown as Record<string, Wie
 /** Data urodzenia do pokazania w profilu: prawdziwa (jeśli znana) albo wygenerowana — stała dla zawodnika
  *  (dzień i miesiąc z jego id) i zgodna z wiekiem; rok nie zmienia się, bo wiek i sezon rosną razem. */
 export function dataUrodzenia(z: { id: string; wiek: number; dataUr?: string }, sezon: number): string {
-  if (z.dataUr) return z.dataUr;
-  let h = 0;
-  for (let i = 0; i < z.id.length; i++) h = (h * 31 + z.id.charCodeAt(i)) >>> 0;
-  const m = (h % 12) + 1;
-  const d = ((h >>> 5) % [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]) + 1;
-  const r = sezon - z.wiek - (m > 7 || (m === 7 && d > 1) ? 1 : 0);
-  return `${String(d).padStart(2, "0")}.${String(m).padStart(2, "0")}.${r}`;
+  return dataUrodzeniaZ(z, sezon); // engine/urodziny/data.ts — w trybie „wg urodzin” rok liczony z daty gry
 }
 /** Data urodzenia osoby (trener, sztab, tłumacz) — stała dla danej osoby, spójna z wiekiem. */
 export function dataUrOsoby(seed: string, wiek: number | undefined, sezon: number): string {
   if (wiek == null) return "";
-  return dataUrodzenia({ id: seed, wiek }, sezon);
+  return dataUrodzeniaZ({ id: seed, wiek }, sezon, true); // sztab i trenerzy starzeją się na przełomie sezonów
 }
 /** Opis osoby: „ur. 12.03.1978 (48 lat)”. */
 export function urodzony(seed: string, wiek: number | undefined, sezon: number): string {
@@ -673,6 +671,7 @@ import { dostrojSileLigi } from "./silaKlubow";
 export { SCIEZKA_DOMYSLNA };
 
 export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): StanGry {
+  ustawZegarUrodzin(null); // nowy świat: wiek sezonowy aż do pierwszego dnia gry (engine/urodziny)
   const s: StanGry = {
     wersja: 1,
     wersjaKalendarza: 2, // kalendarz.ts: migrujKalendarz — nowa gra od razu w aktualnym kalendarzu
@@ -850,6 +849,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
   zapewnijDna(s); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
   zapewnijBudowe(s, { przelicz: true }); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   zapewnijUmiejetnosci(s); // umiejętności szczegółowe (FM) — z atrybutów, pozycji, wieku, wzrostu/wagi, cech i DNA
+  korygujSileRezerw(s); // rezerwy: weterani generowani do poziomu ligi (punkt 2 audytu — bez dominacji rezerw)
   return s;
 }
 
@@ -886,7 +886,9 @@ export const WIEK_MLODZIEZOWCA = 20;
  *  (urodzony od 2 lipca do 31 grudnia ma już rocznik o rok starszy). Data urodzenia: prawdziwa (dataUr) albo stała z id. */
 export function jestMlodziezowcem(z: Zawodnik): boolean {
   if (z.wiek < WIEK_MLODZIEZOWCA) return true;
-  if (z.wiek > WIEK_MLODZIEZOWCA) return false;
+  if (z.wiek > WIEK_MLODZIEZOWCA + (zegarUrodzin() ? 1 : 0)) return false;
+  const zg = zegarUrodzin(); // tryb „wg urodzin” (engine/urodziny): młodzieżowiec rocznikowo — rocznik ≥ sezon − 20 przez cały sezon
+  if (zg) { const r = Number(dataUrodzenia(z, zg.sezon).slice(-4)); return r >= zg.sezon - WIEK_MLODZIEZOWCA; }
   const [d, m] = dataUrodzenia(z, 2000 + z.wiek).split(".").map(Number); // rok nieistotny — liczy się dzień i miesiąc
   return !(m > 7 || (m === 7 && d > 1));
 }
@@ -967,7 +969,8 @@ export function celSezonu(s: StanGry, klubId: string): string {
   const ranking = liga.kluby.slice().sort((a, b) => prestiz(b) - prestiz(a));
   const miejsce = ranking.indexOf(klubId) + 1;
   const n = ranking.length;
-  if (miejsce <= 3) return celCzolowki(s.kluby[klubId]?.poziom ?? 9); // SIL-010: w Ekstraklasie nie ma awansu
+  // rezerwy (sekcja klubu): bez prawa awansu do ligi pierwszego zespołu — cel czołówki to górna połowa (rezerwyKlubu/matka.ts)
+  if (miejsce <= 3) return s.kluby[klubId] && !awansRezerwMozliwy(s, s.kluby[klubId]) ? "Górna połowa tabeli" : celCzolowki(s.kluby[klubId]?.poziom ?? 9); // SIL-010: w Ekstraklasie nie ma awansu
   if (miejsce <= n / 2) return "Górna połowa tabeli";
   return "Utrzymanie";
 }
@@ -1036,11 +1039,15 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
     }
   }
   const m0 = { pkt: 0, bil: 0, bz: 0 };
+  // Ekstraklasa: po zwycięstwach na wyjeździe — mniej punktów karnych za kartki (engine/fairPlay; liczone tylko przy remisie wszystkich wcześniejszych kryteriów)
+  let fp: Record<string, number> | null = null;
+  const pktFp = (id: string) => { if (!fp) fp = fairPlayWTabeli(liga) ? punktyFairPlay(s, liga) : {}; return fp[id] ?? 0; };
   return Object.values(t).sort((a, b) => {
     if (b.pkt !== a.pkt) return b.pkt - a.pkt;
     const ma = mala[a.klubId] ?? m0, mb = mala[b.klubId] ?? m0;
     return mb.pkt - ma.pkt || mb.bil - ma.bil
       || b.bz - b.bs - (a.bz - a.bs) || b.bz - a.bz || b.w - a.w || (wWyj[b.klubId] ?? 0) - (wWyj[a.klubId] ?? 0)
+      || pktFp(a.klubId) - pktFp(b.klubId)
       || s.kluby[a.klubId].nazwa.localeCompare(s.kluby[b.klubId].nazwa);
   });
 }

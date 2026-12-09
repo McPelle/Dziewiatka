@@ -3,6 +3,7 @@
 // beniaminek walczy przede wszystkim o utrzymanie, potentaci Ekstraklasy — o europejskie puchary, kluby ze średniej półki —
 // o górną połowę, a amatorzy o stabilizację. Cel długofalowy jest liczony od nowa po awansie, spadku, zmianie klubu
 // i zwolnieniu (nowa praca = nowy klub = nowy cel), a wcześniej osiągnięty cel „górna połowa/puchary” podnosi poprzeczkę.
+import { awansRezerwMozliwy } from "./rezerwyKlubu/matka";
 import type { StanGry } from "./types";
 import { CEL_PUCHARY, celSezonu, silaKlubu } from "./swiat";
 import { dopLigi } from "./generatorAwansowSpadkow/tekst";
@@ -44,6 +45,8 @@ export function wyznaczCelDlugo(s: StanGry, klubId: string, kontekst: KontekstCe
   const ren = k.renoma ?? 0.3;
   const cel = (typ: CelDlugo["typ"], opis: string, lata: number): CelDlugo => ({ opis, typ, doSezonu: termin(s, lata, poSezonie), startPoziom: p });
 
+  if (k.rezerwaDla && s.kluby[k.rezerwaDla] && !awansRezerwMozliwy(s, k)) // rezerwy bez prawa awansu: cel sekcji — rozwój młodych, bez spadku
+    return cel("stabilizacja", `rezerwy klubu: ogrywać młodzieżowców, przygotowywać ich do pierwszego zespołu i utrzymać ${liga} — awans do ligi pierwszej drużyny jest niemożliwy`, 3);
   if (kontekst === "spadek" && wyzejN) {
     // Po spadku zarząd i kibice żądają powrotu — od razu, gdy kadra i marka na to pozwalają; słabszy spadkowicz dostaje 2 sezony.
     if (ranga <= 0.4 || sila <= 0.25 || ren >= 0.45) return cel("awans", `natychmiastowy powrót do ${wyzej} — awans w najbliższym sezonie`, 1);
@@ -91,7 +94,7 @@ export function celDlugoNieaktualny(s: StanGry): boolean {
 /** Cel sezonu zgodny z celem długofalowym: „natychmiastowy powrót” / awans z terminem na ten sezon = cel sezonu „Awans”. */
 export function celSezonuZgodny(s: StanGry, cel: string): string {
   const cd = s.celDlugo, k = s.kluby[s.mojKlub];
-  if (cd && k && k.poziom > 1 && cd.typ === "awans" && cd.startPoziom === k.poziom && cd.doSezonu <= s.sezon) return "Awans";
+  if (cd && k && k.poziom > 1 && cd.typ === "awans" && cd.startPoziom === k.poziom && cd.doSezonu <= s.sezon && awansRezerwMozliwy(s, k)) return "Awans"; // rezerwy bez prawa awansu — nie
   return cel;
 }
 

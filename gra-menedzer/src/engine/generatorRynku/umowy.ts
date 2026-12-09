@@ -12,6 +12,7 @@ import { bierOsoby, dopKlubu, dopOsoby, zKlubu, imieINazwisko } from "../odmiana
 import { zl } from "../losuj";
 import { jestAmatorem, zgodaNaZmiane } from "./amatorzy";
 import { profilAgenta } from "./agenci";
+import { prowizjaZwalniajacego } from "./agenciFifa";
 import { stanRynku, wiesc } from "./stan";
 import type { Rng } from "./los";
 import type { Klub, StanGry, Zawodnik } from "../types";
@@ -80,8 +81,8 @@ export function wykonajTransferAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, ku
   if (raty > 1) kupiec.raty = [...(kupiec.raty ?? []), { kwota: Math.round((w.kwota - teraz) / (raty - 1) / 100) * 100, sezonow: raty - 1 }];
   if (w.kwota > 0) wyplacOdsprzedaz(s, z, w.kwota, sprzedajacy.id); // stara klauzula sell-on (np. dla klubu-wychowawcy)
   if (w.ods) z.odsprzedaz = { klubId: sprzedajacy.id, proc: w.ods };
-  // agent bierze swoje od klubu sprzedającego (jeśli tak pracuje) — pieniądze wypływają ze świata klubów
-  if (z.agent && w.kwota > 0) { const p = profilAgenta(z.agent).prowizjaKlub; if (p > 0) sprzedajacy.kasa -= Math.round(w.kwota * p / 100 / 100) * 100; }
+  // agencja pracuje też na zlecenie klubu sprzedającego (osobna umowa, nie jako przedstawiciel zawodnika) — maks. 10% kwoty (agenciFifa.ts)
+  if (z.agent && w.kwota > 0) { const p = profilAgenta(z.agent).prowizjaKlub; if (p > 0) sprzedajacy.kasa -= prowizjaZwalniajacego(w.kwota, p); }
   if (w.bonus) stanRynku(s).bon.push({ z: z.id, dla: sprzedajacy.id, pl: kupiec.id, kw: w.bonus.kwota, war: w.bonus.war, prog: w.bonus.prog, pz: kupiec.poziom, do: (s.koniecSezonu ? s.sezon + 1 : s.sezon) + (w.bonus.war === "awans" ? 1 : 0) });
   sprzedajacy.zawodnicy = sprzedajacy.zawodnicy.filter((x) => x !== z.id);
   z.klubId = kupiec.id; if (!kupiec.zawodnicy.includes(z.id)) kupiec.zawodnicy.push(z.id);

@@ -112,6 +112,18 @@ function zastosuj(c: Kontekst, st: StanRezysera, l: Lancuch, t: Szablon, w: Wyni
   l.koniec = true;
 }
 
+/** Łańcuch konkretnego szablonu na żądanie innego modułu (np. sondaż kibiców zlecony przez gracza — zaufanieKibicow). */
+export function rozpocznijLancuch(s: StanGry, szablonId: string, dane: Record<string, string | number>): Lancuch | null {
+  const st = stanRezysera(s); const c = kontekst(s); const t = szablon(szablonId);
+  if (!c || !t) return null;
+  st.licznik++;
+  const l: Lancuch = { id: `L${s.sezon}-${st.licznik}`, szablon: t.id, kategoria: t.kategoria, start: c.dzien, sezon: s.sezon, etap: "start", dane };
+  st.aktywne.push(l);
+  uruchom(c, st, l, "start");
+  st.aktywne = st.aktywne.filter((x) => !x.koniec);
+  return l;
+}
+
 /** Odpowiedź gracza na decyzję. Zwraca tekst skutku (do okna) albo komunikat błędu. */
 export function odpowiedz(s: StanGry, l: Lancuch | string, opcja: string, brakDecyzji = false): string {
   const st = stanRezysera(s);

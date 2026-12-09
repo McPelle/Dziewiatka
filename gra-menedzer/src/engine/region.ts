@@ -7,6 +7,9 @@
 import { los, losInt, szansa, wybierz, zl } from "./losuj";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { zpnGracza } from "./zpn";
+import { dopMiejscowosci } from "./audyt2026/miejsce";
+/** Audyt r9 pkt 10: „z okolic Zalesia” (dopełniacz), a gdy odmiana niepewna — „z okolic miejscowości X”. */
+const zOkolic = (m: string) => { const d = dopMiejscowosci(m); return d ? `z okolic ${d}` : `z okolic miejscowości ${m}`; };
 import { tabelaLigi } from "./swiat";
 import { typLigi } from "./regulyZpn";
 import type { StanGry, Zawodnik } from "./types";
@@ -165,7 +168,7 @@ export function realiaNizszychLig(s: StanGry, r: number, n: number): string[] {
   if (r === 2 && k.poziom >= 5 && szansa(0.7)) {
     const br = wybierz(BRANZE_REGIONU[z.kod] ?? BRANZE_REGIONU.MZPN);
     const kw = Math.round((k.poziom <= 5 ? losInt(4000, 12000) : k.poziom <= 6 ? losInt(2000, 6000) : losInt(500, 2500)) / 100) * 100;
-    k.kasa += kw; out.push(`🤝 Lokalny sponsor: ${br} z okolic ${k.miasto} wspiera klub kwotą ${zl(kw)} na sezon (baner przy boisku, logo na dresach).`);
+    k.kasa += kw; out.push(`🤝 Lokalny sponsor: ${br} ${zOkolic(k.miasto)} wspiera klub kwotą ${zl(kw)} na sezon (baner przy boisku, logo na dresach).`);
   }
   // 3) Ryczałt sędziowski: w klasach A–C gospodarz płaci obsadzie sędziowskiej (ekwiwalent + dojazd) — wg ZPN.
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));

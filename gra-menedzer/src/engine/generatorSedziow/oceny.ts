@@ -7,14 +7,23 @@ import { haszDna, losDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { nowaOsoba } from "../generatorSwiata/osoby";
 import type { StanGry, Wynik } from "../types";
-import { daneZpnKadry, kadraSedziow, podokregGracza, sedziaPoNazwie, trendSedziego } from "./kadra";
+import { daneZpnKadry, kadraSedziow, podokregGracza, sedziaPoNazwie, trendSedziego, wiekSedziego } from "./kadra";
 import { obserwatorRealny } from "./realniZpn";
 import { osobaGen, osobaRealna, type OpcjeObsady } from "./obsada";
 import { formaSedziego, stylZDna } from "./styl";
 import { DOP_KLASY, type OsobaObsady, type SedziaGen } from "./typy";
 import { imieINazwisko } from "../odmiana";
+import { czestoscObserwacji, obserwacjaMeczu, type RodzajObserwacji } from "./obserwacje";
+import { szczebelPoziomu, type Szczebel } from "../obsadaSedziowska";
 
-export interface OcenaObserwatora { ocena: number; uwagi: string[]; etykieta: string; obserwator?: string; real: boolean }
+export interface OcenaObserwatora {
+  ocena: number; uwagi: string[]; etykieta: string; obserwator?: string; real: boolean;
+  /** czy na meczu był obserwator (obserwacje.ts — w klasach A–C rzadko); false = ocena tylko modelowa (np. do skargi klubu) */
+  obecny?: boolean;
+  rodzaj?: RodzajObserwacji;
+  /** ocena przed odjęciem za poważny błąd (ocena „łamana”) */
+  bezBledu?: number;
+}
 
 export const etykietaOceny = (o: number) => o >= 8.6 ? "bardzo dobra" : o >= 8.3 ? "zgodna z oczekiwaniami" : o >= 8.0 ? "poprawna, z uwagami" : o >= 7.8 ? "poniżej oczekiwań" : "słaba";
 
@@ -54,10 +63,17 @@ export function ocenaObserwatora(s: StanGry, w: Wynik, kolejka: number, opts: Op
   const klucz = `${s.sezon}|${kolejka}|${w.dom}|${w.gosc}`;
   const z = w.zdarzenia ?? [];
   const czerwone = z.filter((e) => e.typ === "czerwona").length, karne = z.filter((e) => e.typ === "karny").length;
+  // czy obserwator był na meczu (szczebel centralny — zawsze; ZPN — część meczów, A–C rzadko)
+  const poz = Math.min(s.kluby[w.dom]?.poziom ?? 9, s.kluby[w.gosc]?.poziom ?? 9);
+  const sz = szczebelPoziomu(s, poz);
+  const mlody = !!g?.gen && g.gen.real == null && wiekSedziego(g.gen, s.sezon) < 28;
+  const obs = obserwacjaMeczu(sz, klucz, { puchar: opts.puchar, mlodySedzia: mlody });
+  const zObs = (o: OcenaObserwatora): OcenaObserwatora => ({ ...o, obecny: obs.jest, ...(obs.rodzaj ? { rodzaj: obs.rodzaj } : {}),
+    ...(!obs.jest ? { obserwator: undefined, uwagi: ["na meczu nie było obserwatora kolegium — ocena tylko z analizy nagrania na wniosek klubu"] } : {}) });
   if (!g || g.real) {
     const r = losDna(haszDna(`ocena-ks:${g?.dna ?? 0}:${klucz}`));
     const ocena = Math.round((8.2 + r() * 0.35) * 10) / 10;
-    return { ocena, uwagi: [g ? "ocena obserwatora KS PZPN — dokument wewnętrzny kolegium, bez komentarza publicznego" : "ocena obserwatora — bez uwag"], etykieta: etykietaOceny(ocena), real: true };
+    return zObs({ ocena, uwagi: [g ? "ocena obserwatora KS PZPN — dokument wewnętrzny kolegium, bez komentarza publicznego" : "ocena obserwatora — bez uwag"], etykieta: etykietaOceny(ocena), real: true });
   }
   const forma = formaSedziego(g.dna, s.sezon, kolejka, false, trendSedziego(g.gen));
   const spoleczni = !(w.sedzia?.asystenci.length) || !!w.sedzia?.asystenci.some((a) => a.includes("asystent społeczny"));
@@ -67,6 +83,7 @@ export function ocenaObserwatora(s: StanGry, w: Wynik, kolejka: number, opts: Op
   const los = new Los(g.dna, "uwagi", ob.klucz);
   const uwagi: string[] = [];
   // przebieg meczu: dużo decyzji „na krawędzi” obciąża niekonsekwentnego arbitra
+  const bezBledu = Math.round(Math.max(7.3, Math.min(8.8, ocena)) * 10) / 10;
   if (czerwone + karne >= 2 && g.styl.konsekwencja < 0.45) { ocena -= 0.2; uwagi.push(los.z(["chaos w ocenie przewinień w drugiej połowie", "różna miara przy podobnych faulach", "niekonsekwencja w karaniu kartkami"])); }
   if (ob.spoleczni) uwagi.push("brak asystentów z obsady — spalone oceniane samodzielnie");
   const st = g.styl;
@@ -89,7 +106,9 @@ export function ocenaObserwatora(s: StanGry, w: Wynik, kolejka: number, opts: Op
   if (ocena >= 8.3) uwagi.unshift(los.z(najlepsze[1]));
   if (ocena < 8.3) uwagi.push(los.z(najgorsze[1]));
   if (ocena >= 8.6) uwagi.unshift("bardzo dobra kontrola meczu");
-  return { ocena, uwagi: [...new Set(uwagi)].slice(0, 3), etykieta: etykietaOceny(ocena), obserwator: obserwator(s, ob.klucz), real: false };
+  if (obs.rodzaj === "tv") uwagi.push("obserwacja telewizyjna — z nagrania meczu na serwerze związku");
+  if (obs.rodzaj === "komisja") uwagi.push("ocenę wystawił członek Komisji Szkoleniowej kolegium");
+  return zObs({ ocena, uwagi: [...new Set(uwagi)].slice(0, 3), etykieta: etykietaOceny(ocena), obserwator: obs.jest ? obserwator(s, ob.klucz) : undefined, real: false, bezBledu });
 }
 
 /** Średnia ocen sezonu sędziego: realne oceny z Twoich meczów + model pozostałych meczów (stała liczba wg klasy). */
@@ -98,7 +117,8 @@ export function sredniaSezonu(o: SedziaGen, sezon: number): { sr: number; m: num
   const ile = o.klasa === "3liga" ? los.int(10, 16) : o.klasa === "4liga" ? los.int(12, 20) : los.int(14, 24);
   let suma = o.oc?.[0] ?? 0, n = o.oc?.[1] ?? 0;
   // obserwowana jest część meczów (w niższych klasach rzadziej) — tyle ocen trafia do rankingu
-  const obserwowane = Math.max(3, Math.round(ile * (o.klasa === "3liga" || o.klasa === "4liga" ? 0.6 : 0.35)));
+  // klasy: 3liga (szczebel centralny — każdy mecz), 4liga ~45%, okręgówka ~27%, A ~17%, B ~11% (obserwacje.ts); min. 2 do klasyfikacji
+  const obserwowane = Math.max(2, Math.round(ile * (o.klasa === "3liga" ? 1 : czestoscObserwacji(o.klasa as Szczebel))));
   for (let i = 0; i < obserwowane; i++) {
     const forma = Math.sin(i * 0.9 + los.f() * 6) * 0.3 + (los.f() * 2 - 1) * 0.3;
     suma += ocenaWystepu(o.dna, stylGen(o), forma, `${sezon}:${i}`); n++;

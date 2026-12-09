@@ -75,7 +75,8 @@ function doRezerw(s: StanGry, z: Zawodnik, k: Klub): Klub | null {
   const rez = zespolyKlubu(s, k.id).find((x) => x.id !== k.id && x.id !== s.mojKlub && nrZespolu(x) > nr && aktywny(x) && wolne(s, x) >= 1);
   if (!rez) return null;
   // do rezerw schodzą młodzi i rezerwowi; zawodnik w sile wieku dużo lepszy od ligi rezerw — raczej odchodzi
-  if (z.wiek > 23 && z.wiek < 31 && z.umiej > zakresUmiej(rez.poziom)[1] + 6) return null;
+  // (także weteran: zawodnik wyraźnie ponad ligę rezerw raczej odchodzi albo kończy karierę, niż ogrywa się w IV lidze — rezerwyKlubu)
+  if (z.wiek > 23 && z.umiej > zakresUmiej(rez.poziom)[1] + (z.wiek >= 31 ? 3 : 6)) return null;
   k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
   z.klubId = rez.id; rez.zawodnicy.push(z.id);
   nadajNumerNowemu(s, rez, z);

@@ -50,6 +50,8 @@ import { HistoriaKariery, KarieraReprezentacyjna } from "./HistoriaKariery";
 import { BudowaInfo, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika, nadwaga } from "../engine/budowaGra";
 
+import { StatystykiZawodnika } from "./statystykiLigowe/StatystykiZawodnika"; // punkty 34–35: minuty, oceny, forma
+import { PlanRozwojuKarta } from "./statystykiLigowe/PlanRozwoju"; // punkt 42
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGA_NAZWA: Record<string, string> = { prawa: "prawa", lewa: "lewa", obie: "obie (oburęczny)" };
 const CECHA_NAZWA: Record<Cecha, string> = {
@@ -387,6 +389,8 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 ]} />
               </View>
               <RadarProfilu s={s} z={z} />
+              <StatystykiZawodnika s={s} z={z} />
+              <PlanRozwojuKarta s={s} z={z} odswiez={odswiez} />
               <Atrybuty s={s} z={z} odswiez={odswiez} />
               {z.klubId && (() => {
                 // #195 porównanie z zawodnikami ligi (percentyle): OVR, gole i asysty na tle tej samej ligi i pozycji

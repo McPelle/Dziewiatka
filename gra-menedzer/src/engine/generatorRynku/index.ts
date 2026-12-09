@@ -29,6 +29,7 @@ import type { StanGry, Zawodnik } from "../types";
 import { dzienRynkuTr, koniecSezonuRynkuTr, rozliczWyjazdFIFA } from "../rynekTransferowy/sezonowe";
 import { wczytajDaneRynkuUefa } from "../klubyUefa/rynek";
 import { propozycjeZagrDnia } from "../klubyUefa/propozycje";
+import { mozeWyjechac, notaMaloletniego } from "../przepisyPzpn/maloletni";
 import { czTer } from "../audyt2026/rodzaj";
 
 export { profilAgenta, nowyAgent, prowizjaAgentaDla, stylNegocjacji, agencjaAgenta } from "./agenci";
@@ -86,14 +87,15 @@ function zagranicaDnia(s: StanGry): void {
       if (z.klubId === s.mojKlub) {
         if (!s.oferty.some((o) => o.zawodnikId === z.id) && kw > 0) {
           s.oferty.push({ zawodnikId: z.id, klubId: "", zagr: etykietaZagr(k), kwota: kw, waznaDo: s.kolejka + 2, odDnia: s.licznikDni });
-          wiesc(s, "g", `🌍 Oferta z zagranicy: ${etykietaZagr(k)} chce ${bierOsoby(z)} — ${zl(kw)}. Decyzja w zakładce Transfery.`, true);
+          wiesc(s, "g", `🌍 Oferta z zagranicy: ${etykietaZagr(k)} chce ${bierOsoby(z)} — ${zl(kw)}. Decyzja w zakładce Transfery.${notaMaloletniego(z, mozeWyjechac(z, k.kraj))}`, true);
         }
       } else {
         const od = s.kluby[z.klubId!]!;
         const { zr, w } = zrodloPlotki(1, r, true);
         dodajPlotke(s, { z: z.id, t: `${imieINazwisko(z)} wyjeżdża ${doKierunku(k)}. ${od.nazwa} ${czTer(od.nazwa, "zarobi", "zarobią")} ${kw > 0 ? `${zl(kw)}` : "niewiele — kończył mu się kontrakt"}.`, zr, p: true, st: "potw", w });
+        const nota = notaMaloletniego(z, mozeWyjechac(z, k.kraj)); // RSTP FIFA art. 19 (przepisyPzpn/maloletni.ts)
         const solid = wyjazdZaGranice(s, z, k, kw);
-        const t = `🌍 ${[z.imie, z.nazwisko].filter(Boolean).join(" ")} (${Math.floor(z.umiej)}) odchodzi ${zKlubu(od.nazwa)} ${doKierunku(k)}${kw > 0 ? ` za ${zl(kw)}` : " (koniec kontraktu)"}.${solid}`;
+        const t = `🌍 ${[z.imie, z.nazwisko].filter(Boolean).join(" ")} (${Math.floor(z.umiej)}) odchodzi ${zKlubu(od.nazwa)} ${doKierunku(k)}${kw > 0 ? ` za ${zl(kw)}` : " (koniec kontraktu)"}.${solid}${nota}`;
         if (solid) wiadomosc(s, t); else if (od.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", t); else wiesc(s, "sw", t);
       }
     }

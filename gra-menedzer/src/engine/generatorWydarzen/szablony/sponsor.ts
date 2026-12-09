@@ -62,7 +62,8 @@ const WOLNE: SponsorTyp[] = ["rekaw", "plecy", "spodenki", "bandy", "napoje", "m
 const BAZA_SEZON = [700000, 250000, 70000, 25000, 9000, 4500, 2500, 1500, 900];
 export const nowySponsor: Szablon = {
   id: "nowySponsor", kategoria: "sponsor", ikona: "🤝", cooldownDni: 100, ciezar: 6,
-  waga: (c) => (c.seria >= 3 || (c.miejsce > 0 && c.miejsce <= 3 && c.frac > 0.25) || c.kibice > 72 ? 0.9 : 0.12) * (pam(c).nowySponsorSezon === c.s.sezon ? 0.2 : 1),
+  waga: (c) => c.k.rezerwaDla ? 0 // drużyna rezerw: umowy zawiera klub macierzysty (rezerwyKlubu/sekcja.ts)
+    : (c.seria >= 3 || (c.miejsce > 0 && c.miejsce <= 3 && c.frac > 0.25) || c.kibice > 72 ? 0.9 : 0.12) * (pam(c).nowySponsorSezon === c.s.sezon ? 0.2 : 1),
   obsada: (c, r) => {
     const zajete = new Set((c.s.sponsorzy ?? []).map((x) => x.typ)); const typ = r.wybierz(WOLNE.filter((t) => !zajete.has(t))); if (!typ) return null;
     const f = firma(c.s, c.szczebel, r, c.k.miasto);

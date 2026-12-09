@@ -40,6 +40,7 @@ function bazaJun(poziom: number): number {
  *  rywale = baza szczebla ± renoma/akademia. Dzięki temu rozgrywki są wyrównane na każdym poziomie. */
 export function silaJun(s: StanGry, klubId: string, kat: KatJun): number {
   const k = s.kluby[klubId];
+  if (!k) return bazaJun(7) * (kat === "U17" ? 0.93 : 1); // klub zniknął ze świata w trakcie sezonu (gość pucharu sprzątnięty przy nowym sezonie) — dogrywka siłą szczebla
   const youth = bazaJun(k.poziom);
   const katMn = kat === "U17" ? 0.93 : 1; // młodsi nieco słabsi
   if (klubId === s.mojKlub) {

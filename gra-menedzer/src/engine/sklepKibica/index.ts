@@ -22,7 +22,7 @@ export { KATALOG, KOLEJNOSC_KATEGORII, NAZWY_KATEGORII, KAMPANIE, cenaRef, nakla
   kosztLicencjiLigi, kosztZnakuTowarowego, moznaKarteKibica, moznaPunkty, sezonSklepu };
 
 /** Czy sklep kibica działa (klub gracza istnieje). Stary „sklep klubowy” jest wyłączony — wszystko liczy ten moduł. */
-export const sklepKibicaAktywny = (s: StanGry) => !!s.mojKlub && !!s.kluby?.[s.mojKlub] && !s.zwolniony;
+export const sklepKibicaAktywny = (s: StanGry) => !!s.mojKlub && !!s.kluby?.[s.mojKlub] && !s.zwolniony && !s.kluby[s.mojKlub].rezerwaDla; // rezerwy: gadżety sprzedaje klub macierzysty (rezerwyKlubu)
 
 /** Hak dzienny (dzien.ts → dalejDzien). Bezpieczny przy wielokrotnym wywołaniu tego samego dnia. */
 export function dzienSklepuKibica(s: StanGry, data: Date): void {

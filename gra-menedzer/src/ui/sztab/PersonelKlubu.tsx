@@ -18,9 +18,10 @@ import { M } from "../motyw";
 import { zl } from "../format";
 import { komunikat, potwierdz } from "../okna";
 import { odm } from "../../engine/losuj";
+import { RaportDyrektora } from "../statystykiLigowe/RaportDyrektora"; // punkt 45: mój klub na tle ligi
 
-type Zakl = "ludzie" | "zadania" | "umowy" | "rynek" | "licencje" | "sprawy";
-const ZAKL: [Zakl, string][] = [["ludzie", "👥 Ludzie"], ["zadania", "🎯 Zadania"], ["umowy", "📄 Umowy"], ["rynek", "🛒 Rynek"], ["licencje", "🪪 Licencje"], ["sprawy", "📌 Sprawy"]];
+type Zakl = "ludzie" | "zadania" | "umowy" | "rynek" | "licencje" | "sprawy" | "raport";
+const ZAKL: [Zakl, string][] = [["ludzie", "👥 Ludzie"], ["zadania", "🎯 Zadania"], ["umowy", "📄 Umowy"], ["rynek", "🛒 Rynek"], ["licencje", "🪪 Licencje"], ["sprawy", "📌 Sprawy"], ["raport", "📊 Raport"]];
 const FORMA: Record<FormaUmowy, string> = { etat: "umowa o pracę", kontrakt: "kontrakt", b2b: "umowa B2B", zlecenie: "umowa zlecenie", zaMecz: "płatne za mecz", spolecznie: "społecznie", dyzur: "dyżur (za mecz)" };
 const gw = (n: number) => "★".repeat(n) + "☆".repeat(Math.max(0, 5 - n));
 const info = (t: string | null) => { if (t) komunikat(t); };
@@ -318,6 +319,7 @@ export function PersonelKlubu({ s, odswiez, onRozmowa }: { s: StanGry; odswiez: 
       {z === "rynek" && <Rynek s={s} odswiez={odswiez} />}
       {z === "licencje" && <Licencje s={s} odswiez={odswiez} />}
       {z === "sprawy" && <Sprawy s={s} odswiez={odswiez} />}
+      {z === "raport" && <RaportDyrektora s={s} />}
     </View>
   );
 }

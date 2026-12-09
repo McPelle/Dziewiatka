@@ -9,6 +9,8 @@
 //     Licencje…) — u góry i przewinięty do końca (`*_dol.png`), w Pucharze także zakładki (Europa…), w Wszystkich ligach —
 //     pierwsza liga i pierwszy klub (podgląd);
 //   • arkusz Finanse (Rachunek wyników: kategorie, wykres kasy, historia) strona po stronie (`--tylko finanse`);
+//   • statystyki ligowe (`--tylko statystyki`): pasek terminów, Tabela → Liczby, Skład → Kartki i forma, profil (statystyki,
+//     plan rozwoju), Sztab → Raport dyrektora sportowego;
 //   • widżety „Klub i otoczenie” pod kaflami (mapa województwa, wydziały, serwis, dni klubu, prasa) — strona po stronie.
 // Na każdym ekranie pomiar w stronie: kontrast < WCAG AA, ucięte teksty, cele dotyku < 44 px, EMOJI w elementach sterujących
 // (przyciski/zakładki — mają być ikony wektorowe), poziome wyjście poza ekran (przewijanie strony w bok).
@@ -152,6 +154,34 @@ for (const prof of wybrane) {
       if (await klik(/Negocjuj kontrakt|Przedłuż/, { dok: false, ostatni: false, timeout: 5000 })) { await czekaj(1500); await zrzut("negocjacje_kontraktu"); await zrzutDol("negocjacje_kontraktu"); }
       await zamknijOkna();
     }
+  }
+  // ——— statystyki ligowe (pkt 34/35/39/42–45, src/ui/statystykiLigowe): pasek terminów, Tabela → Liczby (3 działy),
+  //     Skład → Kartki (liga / PP / UEFA), profil: statystyki + plan rozwoju (wybór celów), Sztab → Personel → Raport ———
+  if (chce("statystyki")) {
+    await zamknijOkna(); await wsteczBelki();
+    if (await klik("Klub")) { const t = p.getByText(/^Nadchodzące terminy$/).first(); if (await t.count().catch(() => 0)) { await t.evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {}); await zrzut("statystyki_pulpit_terminy"); } else console.log("  brak: Nadchodzące terminy"); }
+    if (await klik("Tabela")) {
+      if (await klik(/^Liczby$/, { dok: false, ostatni: false })) {
+        await naGore(); await zrzut("statystyki_tabela_liczby"); await strony("statystyki_tabela_liczby", 4);
+        for (const [d, n] of [[/^Drużyny$/, "druzyny"], [/^Kibice i xG$/, "kibice"]]) { await naGore(); if (await klik(d, { dok: false, ostatni: false, timeout: 5000 })) { await zrzut(`statystyki_tabela_${n}`); await strony(`statystyki_tabela_${n}`, 4); } }
+      } else console.log("  brak: zakładka Liczby");
+      await naGore();
+    }
+    if (await klik("Skład")) {
+      if (await klik(/Kartki$/, { dok: false, ostatni: false })) { await naGore(); await zrzut("statystyki_sklad_kartki"); await strony("statystyki_sklad_kartki", 3);
+        if (await klik(/^Puchar Polski/, { dok: false, ostatni: false, timeout: 4000 })) await zrzut("statystyki_sklad_kartki_pp"); }
+      await klik(/Kadra$/, { dok: false, ostatni: false, timeout: 4000 }); await naGore(); await zrzut("statystyki_sklad_forma");
+      const pz = p.locator('[aria-label^="Profil "]').first();
+      if (await pz.isVisible().catch(() => false)) { await pz.click({ timeout: 10000 }).catch(() => {}); await czekaj(1500);
+        const st = p.getByText(/^Statystyki$/).first(); if (await st.count().catch(() => 0)) { await st.evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {}); await zrzut("statystyki_profil"); }
+        const pl = p.getByText(/^Plan rozwoju$/).first(); if (await pl.count().catch(() => 0)) { await pl.evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {}); await zrzut("statystyki_profil_plan");
+          if (await klik(/^Ustal plan$/, { dok: false, ostatni: false, timeout: 4000 })) { await czekaj(800); const n = p.getByText(/^Nowy plan rozwoju$/).first(); await n.evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {}); await zrzut("statystyki_profil_plan_wybor"); await klik(/^Anuluj$/, { timeout: 3000 }); } }
+        await zamknijOkna(); }
+    }
+    if (await klik("Klub")) { const sz = p.getByText(/^Sztab$/).first(); if (await sz.count().catch(() => 0)) { await sz.scrollIntoViewIfNeeded().catch(() => {}); await sz.click().catch(() => {}); await czekaj(2000);
+      if (await klik(/Raport$/, { dok: false, ostatni: true, timeout: 8000 })) { await czekaj(800); const r = p.getByText(/^Raport · runda/i).first(); await r.evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {}); await zrzut("statystyki_sztab_raport"); await strony("statystyki_sztab_raport", 3); }
+      else console.log("  brak: Raport w Sztabie");
+      await zamknijOkna(); await wsteczBelki(); } }
   }
   // ——— Więcej: każdy kafel ———
   await klik("Więcej"); await czekaj(1200);

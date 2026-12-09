@@ -7,6 +7,8 @@ import { migrujTrening } from "../engine/generatorTreningu/stan";
 import { migrujAkademie } from "../engine/akademia";
 import { migrujPersonel } from "../engine/generatorSztabu/stan";
 import { migrujMurawe } from "../engine/murawa/gra";
+import { wlaczWiekWgUrodzin } from "../engine/urodziny";
+import { naprawHotseat } from "../engine/hotseat";
 import { ZMIANY_NAZW_SPONSOROW } from "../engine/sezon";
 import { migrujRynek } from "../engine/generatorRynku";
 import { pamiecTransmisji } from "../engine/generatorTransmisji";
@@ -43,6 +45,7 @@ import { wczytajFlagiKibicow } from "../engine/flagiRealne";
 import { migrujRynekTr } from "../engine/rynekTransferowy/stan";
 import { migrujKadryLim } from "../engine/kadryLimity/zgloszenie";
 import { poprawCelDlugo } from "../engine/celeZarzadu";
+import { migrujStatystykiLigowe } from "../engine/statystykiLigowe/codzienne";
 import { migrujWizerunki, zEksportemWizerunkow } from "./wizerunek";
 
 const KLUCZ = "menedzer-zapis-1";
@@ -319,7 +322,10 @@ function przygotuj(s: StanGry): StanGry {
   krok("rynek transferowy gracza", () => { migrujRynekTr(s); }); // rynekTransferowy: propozycje, prawa z umów, klauzule gry, raty (stare zapisy — pusty stan)
   krok("limity kadr", () => { migrujKadryLim(s); }); // kadryLimity: lista zgłoszeń gracza (wycofani) — stare zapisy: pusty stan, limity liczone z kadry
   krok("murawa", () => { migrujMurawe(s); }); // engine/murawa: stary zapis bez murawy działa (stan powstaje w pierwszym dniu), istniejący — uzupełnione pola; rejestr dla 3D
+  krok("hot-seat", () => { naprawHotseat(s); }); // engine/hotseat: gra wieloosobowa — menedżerowie bez klubu odpadają, indeksy w zakresie
+  krok("urodziny", () => { wlaczWiekWgUrodzin(s); }); // engine/urodziny: wiek sezonowy → wiek w dniu gry (dalej rośnie w dniu urodzin); daty urodzenia bez zmian
   krok("cel zarządu", () => { poprawCelDlugo(s); }); // celeZarzadu: cel długofalowy z innego szczebla (np. „górna połowa Ekstraklasy” po spadku) — liczony od nowa dla obecnej ligi
+  krok("statystyki ligowe", () => { migrujStatystykiLigowe(s); }); // engine/statystykiLigowe: dorobek sezonu ligi gracza → agregat (bez minut sprzed aktualizacji)
   return s;
 }
 

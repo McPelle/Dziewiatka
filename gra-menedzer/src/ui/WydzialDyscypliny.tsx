@@ -8,6 +8,7 @@ import { orzeczeniaKomunikatu, stanDyscypliny, zlozOdwolanie } from "../engine/g
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { zl } from "./format";
+import { RaportIntegralnosci } from "./RaportIntegralnosci";
 
 const STATUS: Record<string, string> = { mozliwe: "można się odwołać", zlozone: "⏳ odwołanie rozpatrywane", utrzymane: "❌ kara utrzymana", zlagodzone: "✅ kara złagodzona", uchylone: "✅ uchwała uchylona", prawomocne: "prawomocna" };
 
@@ -46,6 +47,7 @@ export function WydzialDyscypliny({ s, odswiez }: { s: StanGry; odswiez: () => v
               {k.pouczenie && <Text style={[st.maly, { marginTop: 4, fontStyle: "italic" }]}>Pouczenie: {k.pouczenie}</Text>}
             </View>)}
         </View>))}
+      <RaportIntegralnosci s={s} />
     </View>
   );
 }

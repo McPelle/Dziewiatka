@@ -18,6 +18,8 @@ import { zdobywcaPP } from "../generatorPucharow/kraj";
 import { tabelePoprzednie } from "../generatorPucharow/centralny";
 import { ziarnoPucharow } from "../generatorPucharow/model";
 import type { HistoriaUefa, MeczU, Rozg, SezonUefa } from "./typy";
+import { ETAPY_ELIM } from "./typy";
+import { m20MeczUefaTla, zRozgrywkamiUefa } from "../mlodziezowiec20";
 import { dodajDni, hasz, iso, poisson, rng } from "./los";
 import { NAZWA_R, nazwaEtapu } from "./dostep";
 import { obsadaSezonu, klubPoId, type PolskiKandydat } from "./obsada";
@@ -135,7 +137,7 @@ function silnikGry(s: StanGry): Silnik {
   return {
     graj: (m, sz, k) => (sz.mojKlub && (m.d === sz.mojKlub || m.g === sz.mojKlub) && s.kluby[s.mojKlub] ? grajGracza(s, sz, m, k) : undefined),
     sila: (k) => { const id = idGry(k); return id && s.kluby[id] ? silaKlubu(s, id) : undefined; },
-    poMeczu: (m, sz) => { if (m.d.startsWith("pl:") || m.g.startsWith("pl:")) otoczenie(s, sz, m); },
+    poMeczu: (m, sz) => { if (m.d.startsWith("pl:") || m.g.startsWith("pl:")) { otoczenie(s, sz, m); m20MeczUefaTla(s, [idGry(m.d), idGry(m.g)], m.r, ETAPY_ELIM.includes(m.e), m.id); } }, // mlodziezowiec20: minuty polskich klubów AI
     kadra: (k, sz) => kadraDoSkladu(s, sz, k),
   };
 }
@@ -334,7 +336,7 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   const rywD = { klubId: rywId, sklad: autoSklad(s, rywId, "4-3-3"), formacja: "4-3-3", nastawienie: "zrownowazone" as const };
   const live = s.meczLiveUefa; s.meczLiveUefa = undefined;
   const liveOk = !!live?.koniec && live.dom.klubId === domId && live.gosc.klubId === goscId;
-  let w: Wynik = liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? mojD : rywD, uSiebie ? rywD : mojD, true, { puchar: "polski", mojaStrona: uSiebie ? "dom" : "gosc", ...(m.neutr ? { domAtut: 1 } : {}) });
+  let w: Wynik = zRozgrywkamiUefa(m.r, ETAPY_ELIM.includes(m.e), () => liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? mojD : rywD, uSiebie ? rywD : mojD, true, { puchar: "polski", mojaStrona: uSiebie ? "dom" : "gosc", ...(m.neutr ? { domAtut: 1 } : {}) }));
   s.niedostepni = nied;
   for (const [id, [k0, zw0]] of snap) { const z = s.zawodnicy[id]; if (z) { z.kartki = k0; z.zawieszenie = zw0; } }
   // dogrywka i karne (dwumecz: suma bramek; finał: jeden mecz) — bez goli na wyjeździe

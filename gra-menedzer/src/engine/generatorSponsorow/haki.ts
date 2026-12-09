@@ -97,6 +97,7 @@ function skanujSkandale(s: StanGry): void {
 /** Oferty przychodzące (raz w tygodniu): wolne sloty, forma, frekwencja — od agencji, firm, lokalnych przedsiębiorców. */
 function ofertyPrzychodzace(s: StanGry): void {
   const k = mojKlub(s)!; const st = stanSponsoringu(s); const sz = szczebelKlubu(s);
+  if (k.rezerwaDla) return; // rezerwy = sekcja klubu macierzystego — firmy rozmawiają z klubem-matką (rezerwyKlubu)
   const otwarte = st.oferty.filter((o) => o.status === "otwarta" || o.status === "kontra").length; if (otwarte >= 6) return;
   const los = losS(s, "przychodzace", dzienGry(s));
   const atr = atrakcyjnosc(s).f;

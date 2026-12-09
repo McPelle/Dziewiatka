@@ -9,6 +9,8 @@ import { plotkaTransferowa } from "./plotki";
 import { gestKibicow, protestKibicow } from "./kibice";
 import { odsniezanie } from "./pogoda";
 import { klubWKlopotach, rozmowyFuzyjne } from "./swiat";
+import { SZABLONY_UCZCIWOSCI } from "../../uczciwoscRozgrywek/szablony";
+import { sekcjaKobieca } from "../../pilkaKobieca/szablon"; // piłka kobieca w tle (audyt r9 pkt 28) // uczciwość rozgrywek: podejścia, zakłady, szkolenia (audyt r9 pkt 23)
 
 export const SZABLONY: Szablon[] = [
   konfliktLiderow, klikaJezykowa, imprezaPrzedMeczem, urazNaTreningu,
@@ -20,4 +22,5 @@ export const SZABLONY: Szablon[] = [
   protestKibicow, gestKibicow,
   odsniezanie,
   klubWKlopotach, rozmowyFuzyjne,
+  ...SZABLONY_UCZCIWOSCI, sekcjaKobieca,
 ];
