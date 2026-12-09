@@ -39,12 +39,14 @@ for (const p of poziomy) for (const zr of ziarna) {
   const zapiszInfl = () => { if (inflacja) infl.push(`s${s.sezon}: ` + [1, 2, 4, 6, 9].map((q) => `${q}:${poziomLigi(s, q - 1).toFixed(2)}`).join(" ")); };
   zapiszInfl();
   for (let sez = 0; sez < sezony; sez++) {
+    // zwolnienie / wypadnięcie klubu z piramidy na przełomie sezonu — gracz bierze klub z listy (jak sezon-bez-bota)
+    if (s.zwolniony || !s.ligi[s.kluby[s.mojKlub].poziom - 1]?.kluby.includes(s.mojKlub)) { const w = wolneKlubyDlaZwolnionego(s); if (w.length) przejmijKlub(s, w[0]); }
     const kl = s.ligi[s.kluby[s.mojKlub].poziom - 1]; const moj = s.mojKlub;
     const um0 = new Map<string, number>();
     for (const k of kl.kluby) for (const z of s.kluby[k].zawodnicy) um0.set(z, s.zawodnicy[z].umiej);
     const top = (k: string) => s.kluby[k].zawodnicy.filter((z) => um0.has(z)).sort((a, b) => um0.get(b)! - um0.get(a)!).slice(0, 14);
     const topy = new Map(kl.kluby.map((k) => [k, top(k)]));
-    const dTop = (k: string) => { const ids = topy.get(k)!.filter((z) => s.zawodnicy[z]); return ids.reduce((a, z) => a + s.zawodnicy[z].umiej - um0.get(z)!, 0) / Math.max(1, ids.length); };
+    const dTop = (k: string) => { const ids = (topy.get(k) ?? []).filter((z) => s.zawodnicy[z]); return ids.reduce((a, z) => a + s.zawodnicy[z].umiej - um0.get(z)!, 0) / Math.max(1, ids.length); };
     const ai = kl.kluby.filter((k) => k !== moj && !s.kluby[k].rezerwaDla);
     const srAI = () => ai.reduce((a, k) => a + dTop(k), 0) / ai.length;
     // zapas rozwoju (potencjał − umiej top 14 na starcie): kluby blisko sufitu nie mają gdzie rosnąć — porównanie także

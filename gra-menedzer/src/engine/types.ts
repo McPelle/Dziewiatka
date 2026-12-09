@@ -628,7 +628,10 @@ export interface StanGry {
   zakazTrybun?: number; // liczba najbliższych meczów u siebie do rozegrania przy pustych/ograniczonych trybunach (kara ZPN za oprawy)
   celPodniesiony?: boolean; // czy zarząd podniósł już cel w tym sezonie (dynamiczne oczekiwania)
   cel: string;
-  celDlugo?: { opis: string; typ: "awans" | "gornapolowa" | "stabilizacja"; doSezonu: number; startPoziom: number }; // wieloletni cel zarządu (np. awans w ciągu 3 sezonów)
+  kotwiceSzczebli?: Record<string, number>; // rownowaga/szczeble: siła lig (top 14) z początku kariery — nabór AI trzyma rozkład szczebli
+  silaSzczebli?: Record<string, number>; // rownowaga/szczeble: siła lig na starcie bieżącego sezonu (pomiar po przełomie)
+  korektaSzczebli?: Record<string, number>; // rownowaga/szczeble: człon całkujący korekty naboru AI (szczeble głębiej/płycej)
+  celDlugo?: { opis: string; typ: "awans" | "gornapolowa" | "stabilizacja" | "puchary"; doSezonu: number; startPoziom: number }; // wieloletni cel zarządu (np. awans w ciągu 3 sezonów)
   wiadomosci: Wiadomosc[];
   wiadomosciWazne?: Wiadomosc[]; // archiwum ważnych wiadomości (engine/skrzynka.ts) — przypinane na Pulpicie
   oferty: Oferta[];

@@ -50,6 +50,8 @@ import { LICZEBNOSC_STALA, liczebnoscRegulaminowa } from "./generatorAwansowSpad
 import { prognozaGranic, SLAD_GRANIC } from "./generatorAwansowSpadkow/prognoza";
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
 import { dopLigi } from "./generatorAwansowSpadkow/tekst";
+import { glebokoscNaboru, indeksWolnegoAI, korektaProguExodusu, pomiarSzczebli, przesuniecieRekruta } from "./rownowaga/szczeble"; // stabilny rozkład siły szczebli (dryf OVR niższych lig)
+import { wyznaczCelDlugo, celDlugoOsiagniety, celSezonuZgodny, type KontekstCelu } from "./celeZarzadu"; // cele zarządu wg aktualnej ligi, siły, budżetu i ambicji
 import { rozliczAwanseSpozaStrefy, strefaRegulaminowa, wyczyscAwanseSpozaStrefy } from "./generatorAwansowSpadkow/awanseSpozaStrefy";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
@@ -370,15 +372,11 @@ export function mojaLiga(s: StanGry) {
   return ligaKlubu(s, s.mojKlub);
 }
 
-/** Wieloletni cel zarządu wg szczebla i renomy klubu (awans / górna połowa / stabilizacja). */
-function ustawCelDlugo(s: StanGry, klubId: string) {
-  const k = s.kluby[klubId]; if (!k) return;
-  const p = k.poziom;
-  if (p === 1) { s.celDlugo = { opis: "utrzymać klub w górnej połowie Ekstraklasy przez 3 sezony", typ: "gornapolowa", doSezonu: s.sezon + 3, startPoziom: p }; return; }
-  const ambitny = k.renoma >= 0.5;
-  if (ambitny) { const lata = k.renoma >= 0.6 ? 2 : 3; s.celDlugo = { opis: `awans o szczebel wyżej w ciągu ${lata} sezonów`, typ: "awans", doSezonu: s.sezon + lata, startPoziom: p }; }
-  else if (p >= s.ligi.length) { s.celDlugo = { opis: "awans z najniższej klasy w ciągu 3 sezonów i budowa klubu", typ: "awans", doSezonu: s.sezon + 3, startPoziom: p }; } // z najniższej klasy nie ma spadku
-  else { s.celDlugo = { opis: "stabilizacja — żadnego spadku przez 3 sezony i budowa klubu", typ: "stabilizacja", doSezonu: s.sezon + 3, startPoziom: p }; }
+/** Wieloletni cel zarządu dla OBECNEJ ligi klubu (engine/celeZarzadu): siła kadry, budżet, renoma; po spadku — powrót,
+ *  po awansie — utrzymanie (albo kolejny awans dla mocnych), w Ekstraklasie — puchary / górna połowa / stabilizacja. */
+function ustawCelDlugo(s: StanGry, klubId: string, kontekst: KontekstCelu = "start", poSezonie = false, podnies = false) {
+  const c = wyznaczCelDlugo(s, klubId, kontekst, poSezonie, podnies);
+  if (c) s.celDlugo = c;
 }
 
 /** Czytelny opis modelu własności klubu. */
@@ -441,12 +439,13 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
     s.powolaniKlubowi = []; s.wykonawcy = undefined; s.niedostepni = {};
   }
   s.mojKlub = klubId;
+  if (poczatek) try { pomiarSzczebli(s); } catch { /* rownowaga/szczeble: siła szczebli na starcie (kotwica naboru AI) */ }
   if (poczatek) try { przegladKadrAI(s, true); } catch (e) { console.warn("kadryLimity — start", e); } // limity kadr: kluby AI z realnymi kadrami (do 37 nazwisk) porządkują się przed sezonem
   if (!s.trenerAgent) s.trenerAgent = losujAgenta(s.kluby[klubId]?.poziom);
   otworzKarieraTrenera(s, s.kluby[klubId].nazwa);
   podpiszKontraktTrenera(s, s.kluby[klubId]);
-  s.cel = celSezonu(s, klubId);
-  ustawCelDlugo(s, klubId);
+  ustawCelDlugo(s, klubId); // nowy klub (także po zwolnieniu) = nowy cel, liczony dla jego obecnej ligi
+  s.cel = celSezonuZgodny(s, celSezonu(s, klubId));
   if (zmianaKlubu || poczatek) { s.zarzad = 60; s.zaufanieKibicow = 60; }
   // Licencja startowa wg szczebla: klub zatrudnia trenera z licencją wymaganą przez PZPN/ZPN (Ekstraklasa, I liga — UEFA Pro;
   // II–III liga — UEFA A; IV liga/okręgówka — UEFA B; klasy A–C — UEFA C). Kariera z niższej ligi zaczyna się od C.
@@ -2815,16 +2814,24 @@ function nowySezonWlasciwy(s: StanGry) {
   if (s.celDlugo && !s.zwolniony) {
     const cd = s.celDlugo;
     const teraz = s.kluby[s.mojKlub].poziom;
-    const osiag = cd.typ === "awans" ? teraz < cd.startPoziom
-      : cd.typ === "gornapolowa" ? mojeMiejsce <= Math.ceil(liczbaD / 2)
-      : teraz <= cd.startPoziom; // stabilizacja: brak spadku poniżej poziomu startowego
-    if (cd.typ === "awans" && osiag) {
-      s.zarzad = Math.min(100, s.zarzad + 15);
-      s.kluby[s.mojKlub].kasa += Math.round((NAGRODA_LIGA[Math.max(0, teraz - 1)] * 0.4) / 100) * 100;
-      wiadomosc(s, `🎯 Długofalowy cel zarządu ZREALIZOWANY: ${cd.opis}! Zarząd pełen uznania, stawia nowy cel.`);
-      ustawCelDlugo(s, s.mojKlub);
+    const osiag = celDlugoOsiagniety(cd, mojPoziom, teraz, mojeMiejsce, liczbaD);
+    const nowyCel = (kontekst: KontekstCelu, podnies = false) => { ustawCelDlugo(s, s.mojKlub, kontekst, true, podnies); if (s.celDlugo && s.celDlugo !== cd) wiadomosc(s, `🎯 Nowy długofalowy cel zarządu: ${s.celDlugo.opis} (do sezonu ${s.celDlugo.doSezonu}).`); };
+    if (teraz > mojPoziom) {
+      // spadek: cel z wyższej ligi przestaje mieć sens — zarząd żąda powrotu (realia: „natychmiastowy powrót”)
+      wiadomosc(s, `📉 Spadek przekreśla długofalowy cel „${cd.opis}”. Zarząd stawia nowe zadanie.`);
+      nowyCel("spadek");
+    } else if (osiag && cd.typ !== "stabilizacja") {
+      s.zarzad = Math.min(100, s.zarzad + (cd.typ === "awans" ? 15 : 12));
+      s.kluby[s.mojKlub].kasa += Math.round((NAGRODA_LIGA[Math.max(0, teraz - 1)] * (cd.typ === "awans" ? 0.4 : 0.25)) / 100) * 100;
+      wiadomosc(s, `🎯 Długofalowy cel zarządu ZREALIZOWANY: ${cd.opis}! Zarząd pełen uznania.`);
+      nowyCel(teraz < mojPoziom ? "awans" : "kolejny", teraz === mojPoziom);
+    } else if (teraz < mojPoziom) {
+      // awans ponad plan (cel: stabilizacja) — premia zaufania i cel na nowym szczeblu
+      s.zarzad = Math.min(100, s.zarzad + 10);
+      wiadomosc(s, `🎯 Awans ponad plan zarządu (cel: ${cd.opis}).`);
+      nowyCel("awans");
     } else if (s.sezon >= cd.doSezonu) {
-      if (osiag) { s.zarzad = Math.min(100, s.zarzad + 12); wiadomosc(s, `🎯 Długofalowy cel osiągnięty w terminie: ${cd.opis}. Zarząd wyznacza kolejny.`); ustawCelDlugo(s, s.mojKlub); }
+      if (osiag) { s.zarzad = Math.min(100, s.zarzad + 12); wiadomosc(s, `🎯 Długofalowy cel osiągnięty w terminie: ${cd.opis}.`); nowyCel("kolejny", true); }
       else { s.zarzad = Math.max(0, s.zarzad - 15); wiadomosc(s, `⌛ Długofalowy cel „${cd.opis}” nieosiągnięty w terminie — zarząd traci cierpliwość (daje jeszcze 2 sezony).`); s.celDlugo = { ...cd, doSezonu: s.sezon + 2 }; }
     } else {
       wiadomosc(s, `🎯 Długofalowy cel zarządu: ${cd.opis} — ${odm(cd.doSezonu - s.sezon, "został", "zostały", "zostało").split(" ")[1]} ${odm(cd.doSezonu - s.sezon, "sezon", "sezony", "sezonów")}.`);
@@ -3159,7 +3166,7 @@ function nowySezonWlasciwy(s: StanGry) {
   zakonczWypozyczenia(s);
   wygasanieKontraktow(s);
   uzupelnijWolnych(s);
-  s.cel = celSezonu(s, s.mojKlub);
+  s.cel = celSezonuZgodny(s, celSezonu(s, s.mojKlub)); // po spadku z celem „natychmiastowy powrót” — cel sezonu: awans
   (s as unknown as { _ppObronca?: string })._ppObronca = s.puchar?.zdobywcaRegion ?? undefined; // obrońca trofeum PP ZPN (MZPN, K-PZPN — od 1/8)
   s.puchar = nowyPuchar(s);
   dokonczLigiJun(s);      // SIL-075: zaległe kolejki lig juniorów
@@ -3196,6 +3203,7 @@ function nowySezonWlasciwy(s: StanGry) {
   epokaPoSezonie(s, migEpoki); // historia alternatywna świata: nazwy, sponsorzy lig, stadiony, trenerzy, sędziowie, legendy, strażnik piramidy
   przygotujKolejke(s);
   aktualizujKronike(s);
+  try { pomiarSzczebli(s); } catch (e) { console.warn("równowaga szczebli — pomiar", e); } // rownowaga/szczeble: siła lig na start sezonu + korekta naboru AI
 }
 
 /** Spadek klubu AI: część zawodników wyraźnie ponad poziom nowej ligi odchodzi (klauzule spadkowe, oferty z wyższych lig,
@@ -3204,7 +3212,7 @@ function nowySezonWlasciwy(s: StanGry) {
 function exodusPoSpadku(s: StanGry, k: Klub) {
   if (!k || k.id === s.mojKlub || k.rezerwaDla) return;
   const [lo, gora] = zakresUmiej(k.poziom);
-  const hi = lo + (gora - lo) * zSzczebla(KALIBRACJA.exodusProg, k.poziom); // od III ligi w dół próg niżej niż górna granica ligi
+  const hi = lo + (gora - lo) * zSzczebla(KALIBRACJA.exodusProg, k.poziom) + korektaProguExodusu(s, k.poziom); // od III ligi w dół próg niżej niż górna granica ligi; rownowaga/szczeble: niżej, gdy liga odpłynęła w górę
   for (const id of [...k.zawodnicy]) {
     const z = s.zawodnicy[id];
     if (!z || z.macierzysty || z.umiej <= hi || !szansa(KALIBRACJA.exodusPoSpadku)) continue;
@@ -3218,8 +3226,10 @@ function exodusPoSpadku(s: StanGry, k: Klub) {
  *  a nie graczami ze środka własnej ligi — inaczej co sezon zastąpienie 3 najsłabszych „średniakami” podnosiło średni OVR
  *  ligi o ~1 pkt (inflacja świata wykryta laboratorium silnika). Kontrakt i pensja — wg szczebla klubu. */
 function rekrutAI(s: StanGry, k: Klub, poz: import("./types").Pozycja): Zawodnik {
-  const o = zSzczebla(KALIBRACJA.naborAIOszczebel, k.poziom), oc = Math.floor(o);
-  const z = nowyZawodnik(s, k.poziom + oc + (Math.random() < o - oc ? 1 : 0), poz);
+  const o = glebokoscNaboru(s, k.poziom, zSzczebla(KALIBRACJA.naborAIOszczebel, k.poziom)), oc = Math.floor(o); // rownowaga/szczeble: korekta dryfu szczebla
+  const pr = k.poziom + oc + (Math.random() < o - oc ? 1 : 0);
+  const z = nowyZawodnik(s, pr, poz);
+  { const d = przesuniecieRekruta(pr); if (d < 0) { rozwinAtrybuty(z, d); z.potencjal = Math.max(z.umiej, z.potencjal + d); } } // dół piramidy: „głębiej” niż klasa C = słabszy rekrut
   z.klubId = k.id;
   z.pensja = pensjaDla(z.umiej, k.poziom); z.kontraktTyp = kontraktTyp(k.poziom);
   return z;
@@ -3265,7 +3275,7 @@ function uzupelnijKadreAI(s: StanGry, k: Klub) {
   const brakBR = () => k.zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").length < 2;
   for (let i = 0; i < 6 && (k.zawodnicy.length < MIN_KADRA_AI || brakBR()); i++) {
     const poz: import("./types").Pozycja = brakBR() ? "BR" : wybierz(KADRA);
-    const idx = s.wolni.findIndex((id) => { const z = s.zawodnicy[id]; return !!z && !z.klubId && !z.test && z.poz === poz && z.umiej >= zakresUmiej(k.poziom)[0] - 6 && wolnyPodpisze(s, z, k); });
+    const idx = indeksWolnegoAI(s, k, (z) => !z.klubId && !z.test && z.poz === poz && z.umiej >= zakresUmiej(k.poziom)[0] - 6 && wolnyPodpisze(s, z, k)); // rownowaga/szczeble: wolny na miarę ligi, nie najmocniejszy z puli
     if (idx >= 0) {
       const z = s.zawodnicy[s.wolni[idx]]; s.wolni.splice(idx, 1);
       zapiszTransfer(s, z, ostatniKlub(z), k.nazwa, "wolny");
@@ -3317,7 +3327,7 @@ export function rynekAI(s: StanGry, skala = 1) {
     const buyer = chetni[losInt(0, Math.max(0, chetni.length - 1))];
     if (!buyer) break;
     const wNeg = new Set((s.negocjacje ?? []).filter((n) => n.etap !== "zakonczona" && n.etap !== "zerwana").map((n) => n.zawodnikId));
-    const idx = s.wolni.findIndex((id) => { const z = s.zawodnicy[id]; return z && !z.klubId && !z.test && !wNeg.has(id) && z.umiej >= zakresUmiej(buyer.poziom)[0] - 6 && wolnyPodpisze(s, z, buyer); });
+    const idx = indeksWolnegoAI(s, buyer, (z) => !z.klubId && !z.test && !wNeg.has(z.id) && z.umiej >= zakresUmiej(buyer.poziom)[0] - 6 && wolnyPodpisze(s, z, buyer)); // rownowaga/szczeble: wolny na miarę ligi
     if (idx < 0) continue;
     const z = s.zawodnicy[s.wolni[idx]]; s.wolni.splice(idx, 1);
     zapiszTransfer(s, z, ostatniKlub(z), buyer.nazwa, "wolny");
