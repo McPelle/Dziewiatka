@@ -1,5 +1,5 @@
 {
-  "numer": "1.2",
+  "numer": "1.3",
   "data": "09.12.2026",
   "wydana": true,
   "coNowego": [
@@ -10,6 +10,17 @@
     "Bramkarz nie zlewa się już z rywalem, asystent pokazuje zmiany w składzie, krótki cel zarządu w rozmowach"
   ],
   "historia": [
+    {
+      "numer": "1.3",
+      "data": "09.12.2026",
+      "coNowego": [
+        "Reprezentacje zgodne z regulaminami UEFA, FIFA i konfederacji: kryteria tabel, karne i dogrywki, baraże, losowania, eliminacje i igrzyska 2028",
+        "Prawdziwi trenerzy i zawodnicy młodzieżówek: 513 kategorii z trenerem (wszystkie federacje UEFA w U-21 i U-17) i 800 nowych zawodników",
+        "Naszywki zgodne z przepisami: towarzyskie i eliminacje młodzieżowe bez odznaki, oficjalne naszywki rozgrywek Ameryki, Afryki, Azji i Oceanii",
+        "Ekonomia niższych lig: diety amatorów, realna frekwencja derbów, tańsza ochrona małych meczów; nowy klub nie wpada w długi",
+        "Bramkarz nie zlewa się już z rywalem, asystent pokazuje zmiany w składzie, krótki cel zarządu w rozmowach"
+      ]
+    },
     {
       "numer": "1.2",
       "data": "09.12.2026",
