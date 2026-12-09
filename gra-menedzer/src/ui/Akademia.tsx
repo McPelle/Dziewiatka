@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { NaglowekArkusza } from "./ds/naglowki";
+import { PasekLiczb } from "./ds/ekranyGry";
+import { kwotaSkrot } from "./ds/ekrany";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { dec, zl } from "./format";
 import { kosztAkademii, naborAkademii, poziomAkademii, rozbudujAkademie, wychowankowie } from "../engine/sezon";
@@ -43,6 +45,13 @@ export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widocz
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <NaglowekArkusza ikona="🎓" nadtytul={klub.nazwa} tytul="Akademia i juniorzy" podtytul={`Budżet klubu ${zl(klub.kasa)}`} onZamknij={onClose} />
 
+            {/* tablica akademii (ds/ekranyGry PasekLiczb): poziom, juniorzy U-19/U-17 względem limitu, budżet */}
+            <PasekLiczb wKarcie styl={{ marginTop: 0 }} statystyki={[
+              { e: "Poziom", v: `${poziom}/5`, kolor: M.akcent },
+              { e: "Juniorzy", v: `${(klub.juniorzy ?? []).length}/${LIMIT_JUNIOROW}` },
+              { e: "U-19 / U-17", v: `${skladJun(s, s.mojKlub, "U19").length}/${skladJun(s, s.mojKlub, "U17").length}` },
+              { e: "Budżet", v: kwotaSkrot(klub.kasa), kolor: klub.kasa < 0 ? K.czerwony : K.zielony },
+            ]} />
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 10 }]}>
               {WIDOKI.map(([w, etk]) => (
                 <Pressable key={w} onPress={() => setWidok(w)} style={[st.chip, w === widok && st.chipAktywny]}>

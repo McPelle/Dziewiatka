@@ -3,7 +3,7 @@
 // reklamowy, wpływy), Przepisy (pola reklamowe PZPN/UEFA, zakazy branż, zmiana sponsora w sezonie), Historia.
 // Logika: engine/generatorSponsorow (+ sezon.ts: sloty, kara za zerwanie). Loga sponsorów: LogoMarki (generowane, oryginalne).
 import { useState } from "react";
-import { Alert, Platform, Pressable, Text, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { zKlubem } from "../../engine/odmiana";
 import { zFirma } from "../../engine/audyt2026/firma";
 import { blokadaSlotu, karaZaZerwanie, nazwaSponsora, SPONSOR_GRUPY, umowaSponsora, zerwijSponsora } from "../../engine/sezon";
@@ -20,6 +20,8 @@ import { M } from "../motyw";
 import { zl } from "../format";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { odm } from "../../engine/losuj";
+import { ChipIkony, PasekLiczb } from "../ds/ekranyGry";
+import { TytulSekcji, kwotaSkrot } from "../ds/ekrany";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const potwierdz = (t: string, ok: () => void) => {
@@ -27,12 +29,13 @@ const potwierdz = (t: string, ok: () => void) => {
   else Alert.alert("Potwierdź", t, [{ text: "Anuluj", style: "cancel" }, { text: "Tak", onPress: ok }]);
 };
 type Zakl = "umowy" | "oferty" | "sprawy" | "obsluga" | "raporty" | "przepisy" | "historia";
+const IKONA_ZAKL: Record<Zakl, string> = { umowy: "umowa", oferty: "lupa", sprawy: "teczka", obsluga: "osoby", raporty: "slupki", przepisy: "ksiazka", historia: "kalendarz" };
 const ZAKL: [Zakl, string][] = [["umowy", "Umowy"], ["oferty", "Oferty"], ["sprawy", "Sprawy"], ["obsluga", "Obsługa"], ["raporty", "Raporty"], ["przepisy", "Przepisy"], ["historia", "Historia"]];
 const POCHODZENIE: Record<string, string> = { agencja: "agencja marketingowa", bezposrednio: "firma", lokalny: "lokalny przedsiębiorca", bylyZawodnik: "były zawodnik klubu", gmina: "samorząd", barter: "barter", konkurencja: "konkurencja", jubileusz: "jubileusz", przedluzenie: "przedłużenie", start: "umowa zastana" };
 const pochodzenieUmowy = (u: { ["zrodlo"]: string }): string => { const k = u["zrodlo"]; return POCHODZENIE[k] ?? k; };
 
 function Chip({ tekst, akt, onPress, kolor }: { tekst: string; akt?: boolean; onPress: () => void; kolor?: string }) {
-  return <Pressable onPress={onPress} style={[st.chip, akt && st.chipAktywny, { paddingVertical: 5, minHeight: 34, paddingHorizontal: 11 }, kolor ? { borderColor: kolor } : null]}><Text style={{ color: akt ? K.naZlocie : kolor ?? K.tekst, fontSize: 12.5, fontWeight: "800" }}>{tekst}</Text></Pressable>;
+  return <Pressable onPress={onPress} style={[st.chip, akt && st.chipAktywny, { paddingVertical: 5, minHeight: 44, paddingHorizontal: 12 }, kolor ? { borderColor: kolor } : null]}><Text style={{ color: akt ? K.naZlocie : kolor ?? K.tekst, fontSize: 12.5, fontWeight: "800" }}>{tekst}</Text></Pressable>;
 }
 const Maly = ({ children, kolor, r = 11 }: { children: React.ReactNode; kolor?: string; r?: number }) => <Text style={[st.maly, { fontSize: r, color: kolor ?? K.szary }]}>{children}</Text>;
 const kolorSat = (x: number) => (x >= 70 ? K.zielony : x >= 40 ? M.akcent : K.czerwony);
@@ -298,18 +301,22 @@ export function EkranSponsorow({ s, odswiez }: { s: StanGry; odswiez: () => void
   const doOfert = (t: SponsorTyp) => { setTyp(t); const r = szukajPartnerow(s, t); setZakl("oferty"); odswiez(); if (r.komunikat) komunikat(r.komunikat); };
   return (
     <View style={{ marginTop: 6 }}>
-      <Text style={st.naglowek}>Sponsorzy i partnerzy · {p.szczebel}</Text>
-      <SiatkaKafli kolumny={3} kafle={[
-        { etykieta: "gotówka / sezon", wartosc: zl(p.gotowka), kolor: K.zielony },
-        { etykieta: "barter i sprzęt", wartosc: zl(p.barter) },
-        { etykieta: "satysfakcja", wartosc: `${p.sat}/100`, kolor: kolorSat(p.sat) },
-        { etykieta: "ekwiwalent (sezon)", wartosc: zl(p.ekw) },
-        { etykieta: "oferty", wartosc: p.otwarteOferty },
-        { etykieta: "sprawy", wartosc: p.otwarteSprawy, kolor: p.otwarteSprawy ? M.akcent : undefined },
+      <TytulSekcji tytul={`Sponsorzy i partnerzy · ${p.szczebel}`} styl={{ marginHorizontal: 0, marginTop: 6 }} />
+      {/* tablice sponsoringu (ds/ekranyGry PasekLiczb) zamiast sześciu kafli — pełne kwoty w zakładkach poniżej */}
+      <PasekLiczb wKarcie statystyki={[
+        { e: "Gotówka / sezon", v: kwotaSkrot(p.gotowka), kolor: K.zielony },
+        { e: "Barter i sprzęt", v: kwotaSkrot(p.barter) },
+        { e: "Satysfakcja", v: `${p.sat}/100`, kolor: kolorSat(p.sat) },
       ]} />
-      <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 8 }}>
-        {ZAKL.map(([z, t]) => <Chip key={z} tekst={z === "sprawy" && p.otwarteSprawy ? `${t} (${p.otwarteSprawy})` : z === "oferty" && p.otwarteOferty ? `${t} (${p.otwarteOferty})` : t} akt={zakl === z} onPress={() => setZakl(z)} />)}
-      </View>
+      <PasekLiczb wKarcie statystyki={[
+        { e: "Ekwiwalent", v: kwotaSkrot(p.ekw) },
+        { e: "Oferty", v: p.otwarteOferty },
+        { e: "Sprawy", v: p.otwarteSprawy, kolor: p.otwarteSprawy ? M.akcent : undefined },
+      ]} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10, marginHorizontal: -12 }} contentContainerStyle={{ paddingHorizontal: 12 }}>
+        {ZAKL.map(([z, t]) => <ChipIkony key={z} ikona={IKONA_ZAKL[z]} tekst={t} aktywny={zakl === z} onPress={() => setZakl(z)}
+          licznik={z === "sprawy" && p.otwarteSprawy ? p.otwarteSprawy : z === "oferty" && p.otwarteOferty ? p.otwarteOferty : undefined} />)}
+      </ScrollView>
       {zakl === "umowy" && <Umowy s={s} odswiez={odswiez} doOfert={doOfert} />}
       {zakl === "oferty" && <Oferty s={s} odswiez={odswiez} typ={typ} setTyp={setTyp} />}
       {zakl === "sprawy" && <Sprawy s={s} odswiez={odswiez} />}

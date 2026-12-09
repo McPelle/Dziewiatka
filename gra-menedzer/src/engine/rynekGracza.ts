@@ -5,7 +5,7 @@ import { los, szansa, wybierz, wybierzWazone, zl } from "./losuj";
 import { wycenaTransferowa } from "./rynekTransferowy/wycena";
 import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
 import { ekwiwalentPZPN, oknoOtwarte, wiadomosc, wypozyczDoKlubu } from "./sezon";
-import { dopKlubu, dopOsoby, imieINazwisko } from "./odmiana";
+import { bierOsoby, dopKlubu, dopOsoby, imieINazwisko } from "./odmiana";
 import type { StanGry, Zawodnik } from "./types";
 import { czTer } from "./audyt2026/rodzaj";
 
@@ -56,7 +56,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     const kw = Math.min(Math.round(k.kasa * 0.9 / 100) * 100, Math.round(z.wystawiony! * (stos <= 1 ? los(0.9, 1) : stos <= 1.3 ? los(0.8, 0.96) : los(0.65, 0.85)) / 100) * 100);
     if (kw < rynkowa * 0.4 || kw < (moj.poziom <= 3 ? 1000 : 50)) continue;
     s.oferty.push({ zawodnikId: z.id, klubId: k.id, kwota: kw, waznaDo: s.kolejka + 2 });
-    wiadomosc(s, `🏷 ${k.nazwa} (${s.ligi[k.poziom - 1]?.nazwa ?? ""}) oferuje ${zl(kw)} za wystawionego ${imieINazwisko(z)} — wywoławcza ${zl(z.wystawiony!)}.`);
+    wiadomosc(s, `🏷 ${k.nazwa} (${s.ligi[k.poziom - 1]?.nazwa ?? ""}) oferuje ${zl(kw)} za wystawionego na sprzedaż ${bierOsoby(z)} — wywoławcza ${zl(z.wystawiony!)}.`);
   }
   // 3) amatorzy wystawieni „za zgodą na odejście” — sąsiedzi oferują symboliczną kwotę / ekwiwalent
   for (const z of kadra.filter((x) => (x.wystawiony ?? 0) > 0 && x.kontraktTyp === "amator")) {

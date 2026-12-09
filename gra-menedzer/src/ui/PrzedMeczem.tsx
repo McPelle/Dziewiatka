@@ -23,6 +23,10 @@ import { gwizdek } from "./three/dzwiek";
 import type { Ustawienia3D } from "./three/Mecz3D";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../engine/swiat";
 import { wMiejscowosci } from "../engine/audyt2026/miejsce";
+import { TablicaMeczu } from "./ds/ekranyGry";
+import { TytulSekcji } from "./ds/ekrany";
+import { Ikona } from "./Ikona";
+import { kaskada } from "./ds/ruch";
 
 type Etap = "start" | "szatnia" | "rozgrzewka" | "mowa";
 const PLAN_ROZGRZEWKI: Cwiczenie[] = ["rozruch", "rozciaganie", "dziadek", "podania", "sprinty", "strzaly"];
@@ -97,26 +101,18 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
 
   if (etap === "start") return (
     <View>
+      {/* zestawienie jak grafika TV (ds/ekranyGry TablicaMeczu): herby, VS, rozgrywki, stadion i godzina */}
+      <TablicaMeczu wKarcie styl={{ marginTop: 0 }} nadtytul={m.puchar?.nazwa ?? "Przed meczem"}
+        dom={{ znak: <Herb klub={s.kluby[m.dom.klubId]} rozmiar={56} />, nazwa: s.kluby[m.dom.klubId].nazwa, moj: m.dom.klubId === mojZ.klubId, podpis: "gospodarz" }}
+        gosc={{ znak: <Herb klub={s.kluby[m.gosc.klubId]} rozmiar={56} />, nazwa: s.kluby[m.gosc.klubId].nazwa, moj: m.gosc.klubId === mojZ.klubId, podpis: "gość" }}
+        podtytul={`${gospodarz.stadion ?? `Stadion ${wMiejscowosci(gospodarz.miasto)}`}${ust.godz ? ` · godz. ${ust.godz}` : ""}`} />
       <View style={[st.karta, { marginHorizontal: 0 }]}>
-        <Text style={st.naglowek}>⏳ Przed meczem</Text>
-        {/* zestawienie jak w grach konsolowych: herby, VS, stadion i godzina */}
-        <View style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 6 }]}>
-          {[m.dom.klubId, m.gosc.klubId].map((id, i) => (
-            <Fragment key={id}>
-              {i === 1 && <Text style={{ color: M.akcent, fontSize: 24, fontWeight: "900", fontStyle: "italic", marginHorizontal: 6, fontFamily: CZCIONKA }}>VS</Text>}
-              <View style={{ flex: 1, alignItems: "center" }}>
-                <Herb klub={s.kluby[id]} rozmiar={52} />
-                <Text numberOfLines={2} style={{ color: K.tekst, fontSize: 13, fontWeight: id === mojZ.klubId ? "900" : "600", textAlign: "center", marginTop: 6, fontFamily: CZCIONKA }}>{s.kluby[id].nazwa}</Text>
-              </View>
-            </Fragment>
-          ))}
-        </View>
-        <Text style={[st.maly, { textAlign: "center", marginTop: 4 }]} numberOfLines={2}>🏟 {gospodarz.stadion ?? `Stadion ${wMiejscowosci(gospodarz.miasto)}`}{ust.godz ? ` · ⏰ ${ust.godz}` : ""}</Text>
-        <View style={{ marginTop: 12, gap: 6 }}>
-          {[["👕", "Szatnia", "przebranie, rozmowy, wybór strojów"], ["🏃", "Rozgrzewka", "na boisku (3D), intensywność"], ["🗣", "Mowa trenera", "ostatnie słowa przed wyjściem"]].map(([ik, t, o], i) => (
-            <View key={t} style={[st.wiersz, { gap: 10, padding: 8, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.035)", borderWidth: 1, borderColor: K.linia }]}>
+        <TytulSekcji wKarcie tytul="Plan przedmeczu" licznik={3} styl={{ marginTop: 0, marginBottom: 6 }} />
+        <View style={{ gap: 6 }}>
+          {[["koszulka", "Szatnia", "przebranie, rozmowy, wybór strojów"], ["pacholek", "Rozgrzewka", "na boisku (3D), intensywność"], ["megafon", "Mowa trenera", "ostatnie słowa przed wyjściem"]].map(([ik, t, o], i) => (
+            <View key={t} style={[st.wiersz, { gap: 10, padding: 8, minHeight: 52, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.035)", borderWidth: 1, borderColor: K.linia, ...kaskada(i + 2, 50) }]}>
               <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: akcentA(0.16), borderWidth: 1, borderColor: akcentA(0.6), alignItems: "center", justifyContent: "center" }}><Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12 }}>{i + 1}</Text></View>
-              <Text style={{ fontSize: 16 }}>{ik}</Text>
+              <Ikona nazwa={ik} rozmiar={20} kolor={M.akcent} />
               <View style={{ flex: 1 }}><Text style={{ color: K.tekst, fontWeight: "800", fontSize: 14, fontFamily: CZCIONKA }}>{t}</Text><Text style={[st.maly, { fontSize: 12 }]}>{o}</Text></View>
             </View>
           ))}
@@ -134,7 +130,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
         ); })()}
       {(() => { const ryw = s.kluby[ich.klubId]; if (!ryw.trenerNazwisko) return null; const w = wypowiedzTrenera(ryw.trenerKraj, ryw.trenerPolski, Math.random() < 0.5 ? "szacunek" : "wygrac"); return (
         <View style={[st.karta, { marginHorizontal: 0 }]}>
-          <Text style={st.naglowek}>🎙 Trener rywala przed meczem</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 }}><Ikona nazwa="mikrofon" rozmiar={17} kolor={M.akcent} /><Text style={[st.naglowek, { marginBottom: 0, borderLeftWidth: 0, paddingLeft: 0 }]}>Trener rywala przed meczem</Text></View>
           <Text style={st.tekst}><Text style={{ color: K.niebieski, fontWeight: "800" }}>{trenerKlubu(ryw)}{w.jezyk !== "pl" ? ` (${w.poziom === "podstawy" ? "łamanym polskim" : NAZWA_JEZYKA[w.jezyk]})` : ""}: </Text>„{w.tekst}”</Text>
           {w.tlumaczenie && <Text style={[st.maly, { fontStyle: "italic", marginTop: 2 }]}>↳ {w.tlumacz ? "tłumacz" : "chodzi mu o to"}: „{w.tlumaczenie}”</Text>}
         </View>); })()}
@@ -146,7 +142,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
 
   if (etap === "szatnia") return (
     <View>
-      <Text style={[st.naglowek]}>👕 Szatnia — przebranie i rozmowy</Text>
+      <TytulSekcji tytul="Szatnia — przebranie i rozmowy" styl={{ marginHorizontal: 0, marginTop: 4, marginBottom: 6 }} />
       {g3 && <Szatnia3D s={s} klub={klub} zawodnicy={[...mojZ.naBoisku, ...mojZ.lawka]} kit={kit} kitBr={kitBr} nastroj={0.1} mowi={false} przed mowiId={mowiId} />}
       <Dymki />
       <View style={[st.wiersz, { gap: 8, marginTop: 12, alignItems: "stretch" }]}>
@@ -159,7 +155,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
 
   if (etap === "rozgrzewka") return (
     <View>
-      <Text style={st.naglowek}>🏃 Rozgrzewka — {ROZGRZEWKI[rozg].nazwa.toLowerCase()} · kibice się schodzą</Text>
+      <TytulSekcji tytul={`Rozgrzewka — ${ROZGRZEWKI[rozg].nazwa.toLowerCase()} · kibice się schodzą`} styl={{ marginHorizontal: 0, marginTop: 4, marginBottom: 6 }} />
       {g3 ? (
         <Cwiczenia3D s={s} klub={gospodarz} sedziowieMeczu={{ m, stroje }} widzowie={Math.round(ust.widzowie * 0.45)} noc={ust.noc} pogoda={ust.pogoda} tempo={rozg === "lekka" ? 0.75 : rozg === "intensywna" ? 1.35 : 1}
           grupy={[
@@ -168,7 +164,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
           ]} />
       ) : <View style={[st.karta, { marginHorizontal: 0 }]}><Text style={st.tekst}>Drużyna rozgrzewa się na boisku…</Text></View>}
       <Text style={[st.maly, { marginTop: 6 }]}>Teraz: {["rozruch", "rozciąganie", "dziadek", "podania w parach", "sprinty", "strzały na bramkarza"][cwT % 6]} · rywal rozgrzewa się na drugiej połowie</Text>
-      <Text style={[st.naglowek, { marginTop: 8 }]}>Intensywność rozgrzewki</Text>
+      <TytulSekcji tytul="Intensywność rozgrzewki" styl={{ marginHorizontal: 0, marginBottom: 4 }} />
       {(Object.keys(ROZGRZEWKI) as Rozgrzewka[]).map((r) => (
         <Pressable key={r} onPress={() => setRozg(r)} style={[st.karta, { marginHorizontal: 0, marginVertical: 3, borderColor: rozg === r ? M.akcent : K.linia, borderWidth: 1 }]}>
           <Text style={[st.tekst, { fontWeight: "800", color: rozg === r ? M.akcent : K.tekst }]}>{ROZGRZEWKI[r].ikona} {ROZGRZEWKI[r].nazwa}</Text>
@@ -181,18 +177,18 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
   // etap „mowa”
   return (
     <View>
-      <Text style={st.naglowek}>🗣 Szatnia — ostatnie minuty przed wyjściem</Text>
+      <TytulSekcji tytul="Szatnia — ostatnie minuty przed wyjściem" styl={{ marginHorizontal: 0, marginTop: 4, marginBottom: 6 }} />
       {g3 && <Szatnia3D s={s} klub={klub} zawodnicy={[...mojZ.naBoisku, ...mojZ.lawka]} kit={kit} kitBr={kitBr} nastroj={nastroj} mowi={mowiTrener} mowiId={mowiId === "trener" ? null : mowiId} />}
       {wpisy.map((w, i) => <Text key={i} style={[st.maly, { marginTop: 4, color: w.startsWith("🚑") ? K.czerwony : K.tekst }]}>{w}</Text>)}
       <Dymki />
       {!mowa ? (<>
-        <Text style={[st.naglowek, { marginTop: 6 }]}>Twoja mowa do drużyny</Text>
+        <TytulSekcji tytul="Twoja mowa do drużyny" styl={{ marginHorizontal: 0, marginBottom: 4 }} />
         {(Object.keys(MOWY_PRZED) as MowaPrzed[]).map((t) => (
           <Pressable key={t} onPress={() => powiedzMowe(t)} style={[st.karta, { marginHorizontal: 0, marginVertical: 3 }]}>
             <Text style={[st.tekst, { fontWeight: "800" }]}>{MOWY_PRZED[t].ikona} {MOWY_PRZED[t].nazwa}</Text>
             <Text style={st.maly}>{MOWY_PRZED[t].opis}</Text>
           </Pressable>))}
-        <Pressable onPress={() => { mowaPrzedMeczem(s, m, mowaAsystenta(s, m, !!ust.derby), { derby: ust.derby }); koniec(); }} style={{ alignItems: "center", marginTop: 6 }}><Text style={[st.maly, { color: K.niebieski }]}>⏩ Niech mówi asystent i wychodzimy</Text></Pressable>
+        <Pressable onPress={() => { mowaPrzedMeczem(s, m, mowaAsystenta(s, m, !!ust.derby), { derby: ust.derby }); koniec(); }} style={{ alignItems: "center", justifyContent: "center", marginTop: 6, minHeight: 44 }}><Text style={[st.maly, { color: K.niebieski }]}>⏩ Niech mówi asystent i wychodzimy</Text></Pressable>
       </>) : (
         <Pressable style={st.przycisk} onPress={koniec}><Text style={[st.przyciskTekst, { fontFamily: CZCIONKA }]}>🚶 Do tunelu ›</Text></Pressable>
       )}

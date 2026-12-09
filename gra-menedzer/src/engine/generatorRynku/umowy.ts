@@ -8,7 +8,7 @@ import { cenaKupna, wyplacOdsprzedaz, wiadomosc } from "../sezon";
 import { dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu } from "../swiat";
 import { zapiszTransfer, type TypTransferu } from "../rejestrTransferow";
 import { klauzulaOdstepnego, popytKupca, sufitKupca, wycenaTransferowa } from "../rynekTransferowy/wycena";
-import { dopKlubu, zKlubu, imieINazwisko } from "../odmiana";
+import { bierOsoby, dopKlubu, dopOsoby, zKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
 import { jestAmatorem, zgodaNaZmiane } from "./amatorzy";
 import { profilAgenta } from "./agenci";
@@ -121,7 +121,7 @@ export function rozliczWykupyAI(s: StanGry, r: Rng): string[] {
     z.kontraktDo = koniecUmowy({ sezon: s.sezon + 1 }, dlugoscKontraktu(kupiec.poziom, false, z.wiek), z.wiek);
     zapiszTransfer(s, z, wlasciciel.nazwa, kupiec.nazwa, "kupno", kw);
     const ob = z.wykup.obowiazek; z.wykup = undefined;
-    const t = `🔁 ${kupiec.nazwa} ${ob ? "wykupuje (obowiązek z umowy)" : "korzysta z opcji wykupu"} ${imieINazwisko(z)} ${zKlubu(wlasciciel.nazwa)} za ${zl(kw)}.`;
+    const t = `🔁 ${kupiec.nazwa} ${ob ? `${czTer(kupiec.nazwa, "wykupuje", "wykupują")} (obowiązek z umowy) ${bierOsoby(z)}` : `${czTer(kupiec.nazwa, "korzysta", "korzystają")} z opcji wykupu ${dopOsoby(z)}`} ${zKlubu(wlasciciel.nazwa)} za ${zl(kw)}.`; // audyt r7: przypadki osoby po czasowniku
     if (wlasciciel.id === s.mojKlub) wiadomosc(s, `${t} Pieniądze trafiają do Waszej kasy.`); else out.push(t);
   }
   return out;

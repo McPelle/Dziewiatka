@@ -12,9 +12,10 @@ import { Biuro3D, Stadion3DMenu } from "./leniwe/trojwymiar"; // 3D ładowane po
 import { LOGO_NAPIS, LOGO_NAPIS_WH } from "./zasoby/logo";
 import type { Klub } from "../engine/types";
 import { useUklad } from "./ds/responsywnosc";
+import { PrzyciskMenu } from "./ds/ekranyGry";
 
 const KLUB_DEMO = { id: "demo", nazwa: "Dziewiątka", pojemnosc: 9000, poziom: 2, obiekty: { zadaszenie: 2, telebim: 1 }, oswietlenie: true, murawa: "naturalna", miasto: "", renoma: 0.6 } as unknown as Klub;
-import { CZCIONKA, cien, G, K, web } from "./styl";
+import { CZCIONKA, K, web } from "./styl";
 import { useEffect, useState } from "react";
 import { nastepnaCiekawostka as losowaCiekawostka } from "./menu/ciekawostkiLadowania";
 import { dzwiekiWlaczone, muzykaWlaczona, startMuzyki, ustawDzwieki, ustawMuzyke } from "./muzyka";
@@ -60,64 +61,18 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
       {/* PRZYCISKI — własny obszar przewijania pod sceną (przycięty), z miękkim wygaszeniem przy górnej krawędzi */}
       <View style={{ flex: 1, overflow: "hidden" }}>
       <ScrollView style={{ flex: 1 }} contentContainerStyle={[{ flexGrow: 1 }, szerokie ? { width: "100%", maxWidth: 680, alignSelf: "center" } : null]} showsVerticalScrollIndicator={false}>
-      <View style={{ padding: 18, paddingBottom: 34, flexGrow: 1, justifyContent: "center", ...web({ paddingBottom: "calc(34px + env(safe-area-inset-bottom, 0px))" }) }}>
+      <View style={{ padding: 18, paddingTop: 6, paddingBottom: 34, flexGrow: 1, justifyContent: "center", ...web({ paddingBottom: "calc(34px + env(safe-area-inset-bottom, 0px))" }) }}>
+        {/* przyciski menu — wspólny kafel systemu wizualnego (ds/ekranyGry PrzyciskMenu): złoty dla akcji głównej, granat dla reszty,
+            ikony wektorowe w kafelkach 3D, kaskadowe wejście (wyłączane w trybie lekkim), cel dotyku ≥ 72 px */}
         {klub ? (
-          <Pressable onPress={naKontynuuj} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", opacity: pressed ? 0.96 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 6px 0 #9c6a07, 0 16px 30px rgba(0,0,0,0.5), 0 0 24px rgba(255,206,71,0.35), inset 0 2px 0 rgba(255,255,255,0.75)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
-            <View style={{ padding: 3 }}><Herb klub={klub} rozmiar={36} /></View>
-            <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={{ color: K.naZlocie, fontSize: 11.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase", fontFamily: CZCIONKA }}>Kontynuuj karierę</Text>
-              <Text numberOfLines={1} style={{ color: K.naZlocie, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>{klub.nazwa}</Text>
-              <Text numberOfLines={1} style={{ color: "rgba(29,20,5,0.72)", fontSize: 12, fontWeight: "700", fontFamily: CZCIONKA }}>{liga ? nazwaLigi(liga.nazwa) : ""} · sezon {sezonMenu}{czeka ? " · wczytywanie…" : ""}</Text>
-            </View>
-            <Text style={{ color: K.naZlocie, fontSize: 24, fontWeight: "900" }}>▶</Text>
-          </Pressable>
+          <PrzyciskMenu glowny onPress={naKontynuuj} nadtytul="Kontynuuj karierę" tytul={klub.nazwa} prawy="▶" indeks={0}
+            znak={<View style={{ padding: 3 }}><Herb klub={klub} rozmiar={38} /></View>}
+            podpis={`${liga ? nazwaLigi(liga.nazwa) : ""} · sezon ${sezonMenu}${czeka ? " · wczytywanie…" : ""}`} />
         ) : null}
-
-        <Pressable onPress={naNowa} style={({ pressed }) => [{ marginTop: stan ? 12 : 0, backgroundColor: stan ? K.karta : K.akcent, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: stan ? K.liniaMocna : K.akcent, opacity: pressed ? 0.9 : 1, ...cien }]}>
-          <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: stan ? K.karta2 : "rgba(0,0,0,0.12)", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: stan ? K.linia : "transparent" }}>
-            <Text style={{ fontSize: 22, color: stan ? K.akcent : K.naZlocie, fontWeight: "900" }}>＋</Text>
-          </View>
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ color: stan ? K.tekst : K.naZlocie, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>Nowa kariera</Text>
-            <Text style={{ color: stan ? K.szary : "rgba(29,20,5,0.72)", fontSize: 12, fontWeight: "700", fontFamily: CZCIONKA }}>Wybierz ligę, województwo i klub</Text>
-          </View>
-          <Text style={{ color: stan ? K.akcent : K.naZlocie, fontSize: 22, fontWeight: "900" }}>›</Text>
-        </Pressable>
-
-        {/* Wczytaj grę */}
-        <Pressable onPress={naWczytaj} style={({ pressed }) => [{ marginTop: 12, backgroundColor: K.karta, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", opacity: pressed ? 0.95 : 1, ...cien, ...web({ backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.25) 100%), linear-gradient(180deg, #1a2a40, #0d1726)", boxShadow: "0 6px 0 #03070d, 0 14px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
-          <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: G.ciemny, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
-            <Ikona nazwa="dyskietka" rozmiar={23} kolor={K.akcent} />
-          </View>
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ color: K.tekst, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>Wczytaj grę</Text>
-            <Text style={{ color: K.szary, fontSize: 12, fontWeight: "700", marginTop: 1, fontFamily: CZCIONKA }}>Twoje zapisane kariery</Text>
-          </View>
-          <Text style={{ color: K.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
-        </Pressable>
-
-        {/* Szybki mecz */}
-        {naSzybki && <Pressable onPress={naSzybki} style={({ pressed }) => [{ marginTop: 12, backgroundColor: K.karta, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", opacity: pressed ? 0.95 : 1, ...cien, ...web({ backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.25) 100%), linear-gradient(180deg, #1a2a40, #0d1726)", boxShadow: "0 6px 0 #03070d, 0 14px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
-          <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: G.ciemny, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
-            <Ikona nazwa="blyskawica" rozmiar={23} kolor={K.akcent} />
-          </View>
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ color: K.tekst, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>Szybki mecz</Text>
-            <Text style={{ color: K.szary, fontSize: 12, fontWeight: "700", marginTop: 1, fontFamily: CZCIONKA }}>Dowolne dwie drużyny, mecz na żywo w 3D</Text>
-          </View>
-          <Text style={{ color: K.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
-        </Pressable>}
-
-        {naWyzwania && <Pressable onPress={naWyzwania} style={({ pressed }) => [{ marginTop: 12, backgroundColor: K.karta, borderRadius: 16, padding: 15, flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", opacity: pressed ? 0.95 : 1, ...cien, ...web({ backgroundImage: "linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.25) 100%), linear-gradient(180deg, #1a2a40, #0d1726)", boxShadow: "0 6px 0 #03070d, 0 14px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14)", transform: pressed ? "translateY(4px)" : "none" }) }]}>
-          <View style={{ width: 44, height: 44, borderRadius: 13, backgroundColor: K.karta2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", ...web({ backgroundImage: G.ciemny, boxShadow: "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 6px rgba(0,0,0,0.5)" }) }}>
-            <Ikona nazwa="cel" rozmiar={23} kolor={K.akcent} />
-          </View>
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ color: K.tekst, fontSize: 17, fontWeight: "900", fontFamily: CZCIONKA }}>Wyzwania</Text>
-            <Text style={{ color: K.szary, fontSize: 12, fontWeight: "700", marginTop: 1, fontFamily: CZCIONKA }}>Scenariusze z celem: ratunek, z dna na szczyt, twierdza…</Text>
-          </View>
-          <Text style={{ color: K.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
-        </Pressable>}
+        <PrzyciskMenu glowny={!stan} onPress={naNowa} ikona="tarczaPlus" tytul="Nowa kariera" podpis="Wybierz ligę, województwo i klub" indeks={1} />
+        <PrzyciskMenu onPress={naWczytaj} ikona="dyskietka" tytul="Wczytaj grę" podpis="Twoje zapisane kariery" indeks={2} />
+        {naSzybki && <PrzyciskMenu onPress={naSzybki} ikona="blyskawica" tytul="Szybki mecz" podpis="Dowolne dwie drużyny, mecz na żywo w 3D" indeks={3} />}
+        {naWyzwania && <PrzyciskMenu onPress={naWyzwania} ikona="cel" tytul="Wyzwania" podpis="Scenariusze z celem: ratunek, z dna na szczyt, twierdza…" indeks={4} />}
 
         {(() => { const n = okazjeDnia(new Date()).napis; return n ? <Text style={{ color: K.akcent, fontSize: 12.5, fontWeight: "800", textAlign: "center", marginTop: 14, fontFamily: CZCIONKA }}>{n}</Text> : null; })()}
         <View style={{ marginTop: 14, backgroundColor: "rgba(255,206,71,0.08)", borderRadius: 12, padding: 12, borderWidth: 1, borderColor: "rgba(255,206,71,0.25)" }}>
@@ -125,10 +80,10 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
           <Text style={{ color: K.tekst, fontSize: 13, marginTop: 4, fontFamily: CZCIONKA }}>{ciek}</Text>
         </View>
         {Platform.OS === "web" && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, rowGap: 8, marginTop: 10, justifyContent: "center" }}>
-          <Pressable onPress={() => { ustawMuzyke(!muz); setMuz(!muz); }} style={{ paddingHorizontal: 12, minHeight: 40, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{muz ? "🎵 Muzyka: wł." : "🔇 Muzyka: wył."}</Text></Pressable>
-          <Pressable onPress={() => setOdtw(!odtw)} style={{ paddingHorizontal: 12, minHeight: 40, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: K.akcent }}><Text style={{ color: K.akcent, fontSize: 12, fontFamily: CZCIONKA }}>🎧 Soundtrack</Text></Pressable>
-          {stan && <Pressable onPress={() => { const n = !biuro; window.localStorage?.setItem("dz_biuro", n ? "1" : "0"); setBiuro(n); }} style={{ paddingHorizontal: 12, minHeight: 40, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{biuro ? "🎬 Tło: ujęcia (gabinet i stadion)" : "🏟 Tło: stadion"}</Text></Pressable>}
-          <Pressable onPress={() => { ustawDzwieki(!dzw); setDzw(!dzw); }} style={{ paddingHorizontal: 12, minHeight: 40, justifyContent: "center", borderRadius: 20, borderWidth: 1, borderColor: K.liniaMocna }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{dzw ? "🔔 Dźwięki: wł." : "🔕 Dźwięki: wył."}</Text></Pressable>
+          <ChipUstawien ikona="sluchawki" t={muz ? "Muzyka: wł." : "Muzyka: wył."} wl={muz} on={() => { ustawMuzyke(!muz); setMuz(!muz); }} />
+          <ChipUstawien ikona="sluchawki" t="Soundtrack" akcent wl={odtw} on={() => setOdtw(!odtw)} />
+          {stan && <ChipUstawien ikona={biuro ? "aparat" : "stadion"} t={biuro ? "Tło: ujęcia (gabinet i stadion)" : "Tło: stadion"} wl={biuro} on={() => { const n = !biuro; window.localStorage?.setItem("dz_biuro", n ? "1" : "0"); setBiuro(n); }} />}
+          <ChipUstawien ikona="megafon" t={dzw ? "Dźwięki: wł." : "Dźwięki: wył."} wl={dzw} on={() => { ustawDzwieki(!dzw); setDzw(!dzw); }} />
         </View>}
         {odtw && <View style={{ marginTop: 10 }}><Odtwarzacz kompakt /></View>}
 
@@ -144,5 +99,17 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 22, ...web({ backgroundImage: "linear-gradient(180deg, rgba(7,12,20,0.95) 0%, rgba(7,12,20,0) 100%)" }) }} />
       </View>
     </View>
+  );
+}
+
+/** Chip ustawień menu (muzyka, soundtrack, tło, dźwięki): ikona wektorowa zamiast emoji, cel dotyku 44 px, stan wł. w złocie. */
+function ChipUstawien({ ikona, t, on, wl, akcent }: { ikona: string; t: string; on: () => void; wl?: boolean; akcent?: boolean }) {
+  return (
+    <Pressable onPress={on} accessibilityRole="switch" accessibilityState={{ checked: !!wl }} accessibilityLabel={t}
+      style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 13, minHeight: 44, borderRadius: 22, borderWidth: 1,
+        borderColor: akcent || wl ? "rgba(255,206,71,0.55)" : K.liniaMocna, backgroundColor: wl ? "rgba(255,206,71,0.08)" : "rgba(255,255,255,0.03)", transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+      <Ikona nazwa={ikona} rozmiar={16} kolor={wl || akcent ? K.akcent : K.szary} />
+      <Text style={{ color: wl || akcent ? K.akcent : K.szary, fontSize: 12, fontWeight: "700", fontFamily: CZCIONKA }}>{t}</Text>
+    </Pressable>
   );
 }

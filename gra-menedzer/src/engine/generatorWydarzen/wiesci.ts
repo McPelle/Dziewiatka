@@ -108,7 +108,7 @@ function karuzela(s: StanGry, st: StanRezysera, moja: Liga | undefined): News | 
     for (const id of liga.kluby) {
       const k = s.kluby[id]; if (!k) continue;
       const h = haszNazwy(`${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}`); const kl = `tr:${id}`;
-      if (st.pamiec[kl] != null && st.pamiec[kl] !== h && k.trenerNazwisko) dopisz(`${k.nazwa} — ${k.trenerImie ?? ""} ${k.trenerNazwisko} (${nazwaLigi(liga.nazwa)})`, k.nazwa);
+      if (st.pamiec[kl] != null && st.pamiec[kl] !== h && k.trenerNazwisko) dopisz(`${k.nazwa} — ${[k.trenerImie, k.trenerNazwisko].filter(Boolean).join(" ")}, ${nazwaLigi(liga.nazwa)}`, k.nazwa); // audyt r7: bez nawiasu w nawiasie („Klasa A, Grupa 2 (Kielce II)”)
       st.pamiec[kl] = h;
     }
   }

@@ -14,13 +14,16 @@ import { SKROT_POZ, opisDopasowania } from "../data/pozycje";
 import { kolorOceny, Sekcja } from "./komponenty";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
-import { AsystentTaktyki } from "./taktyka/AsystentTaktyki"; // generatorTaktyki: asystent AUTO i plan na mecz
+import { AsystentTaktyki } from "./taktyka/AsystentTaktyki";
+import { PasekLiczb } from "./ds/ekranyGry";
+import { TytulSekcji } from "./ds/ekrany";
+import { Ikona } from "./Ikona"; // generatorTaktyki: asystent AUTO i plan na mecz
 
 type Opcja<T extends string> = [T, string];
 function Wybor<T extends string>({ tytul, opis, wartosc, opcje, na, blokada }: { tytul: string; opis?: string; wartosc: T; opcje: Opcja<T>[]; na: (v: T) => void; blokada?: string }) {
   return (
     <View style={{ marginTop: 8, opacity: blokada ? 0.55 : 1 }}>
-      <Text style={{ color: K.tekst, fontSize: 13, fontWeight: "800", fontFamily: CZCIONKA }}>{blokada ? "🔒 " : ""}{tytul}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>{blokada ? <Ikona nazwa="klodka" rozmiar={14} kolor={K.szary} /> : null}<Text style={{ color: K.tekst, fontSize: 13, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</Text></View>
       <View style={[st.wiersz, { flexWrap: "wrap" }]}>
         {opcje.map(([v, et]) => {
           const akt = v === wartosc;
@@ -57,8 +60,16 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
   const ustPlan = (k: "prowadzimy" | "przegrywamy", p: Partial<PlanTaktyczny> | null) => { t.plany = { ...(t.plany ?? {}), [k]: p ? { ...(t.plany?.[k] ?? {}), ...p } : undefined }; odswiez(); };
   const NAST: Opcja<Nastawienie>[] = [["autobus", "Autobus"], ["obronne", "Obronne"], ["zrownowazone", "Zrównoważone"], ["ofensywne", "Ofensywne"]];
 
+  const NAZWA_NAST: Record<string, string> = { autobus: "Autobus", obronne: "Obronne", zrownowazone: "Zrównow.", ofensywne: "Ofensywne" };
   return (
     <>
+      {/* tablica taktyki (ds/ekranyGry PasekLiczb) — ten sam język co belki zakładek kariery (etap 3) */}
+      <PasekLiczb tytul="Twoja taktyka" statystyki={[
+        { e: "Formacja", v: t.formacja.length > 9 ? t.formacja.slice(0, 9) + "…" : t.formacja, kolor: M.akcent },
+        { e: "Nastawienie", v: NAZWA_NAST[t.nastawienie] ?? t.nastawienie },
+        { e: "Wykonanie", v: `${Math.round(J * 100)}%`, kolor: kolorOceny(J * 100) },
+        { e: "Zgranie", v: `${zg}%`, kolor: kolorOceny(zg) },
+      ]} />
       <AsystentTaktyki s={s} odswiez={odswiez} />
       <Sekcja tytul="Twoje możliwości" ikona="🎓" styl={{ marginTop: 12 }}>
         <View style={[st.wiersz, { justifyContent: "space-between" }]}>
@@ -82,7 +93,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
       <Sekcja tytul="Ustawienie" ikona="📐">
         <Text style={[st.maly, { marginTop: 2 }]}>Aktualnie: <Text style={{ color: M.akcent, fontWeight: "800" }}>{t.formacja}</Text> · {opisUstawienia(siatka)}</Text>
         {wal.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: M.akcent }]}>⚠ {u}</Text>)}
-        <Text style={[st.naglowek, { marginTop: 8 }]}>Formacje standardowe</Text>
+        <TytulSekcji wKarcie tytul="Formacje standardowe" licznik={standard.length} />
         <View style={[st.wiersz, { flexWrap: "wrap" }]}>
           {standard.map((n) => (
             <Pressable key={n} onPress={() => { wczytajFormacje(s, n); if (t.auto) t.auto = true; odswiez(); }} style={[st.chip, n === t.formacja && st.chipAktywny]}>
@@ -90,7 +101,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
             </Pressable>
           ))}
         </View>
-        <Text style={[st.naglowek, { marginTop: 8 }]}>Własne formacje</Text>
+        <TytulSekcji wKarcie tytul="Własne formacje" licznik={wlasne.length || undefined} />
         <Text style={[st.maly, { fontSize: 11 }]}>Przesuwaj zawodników na boisku („Ustaw skład na boisku”) na dowolne pola siatki — 10 z pola + bramkarz. Powstaje ustawienie robocze; zapisz je pod nazwą. Nowa formacja wymaga zgrania (kilka meczów i treningów).</Text>
         {wlasne.length === 0 && <Text style={[st.maly, { marginTop: 4 }]}>Brak zapisanych.</Text>}
         {wlasne.map((f) => (
@@ -111,7 +122,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
           const role = przydzielSloty(s, t.sklad, t.formacja, !!t.reczneSloty);
           return (
             <View style={{ marginTop: 8 }}>
-              <Text style={st.naglowek}>Obsada pozycji</Text>
+              <TytulSekcji wKarcie tytul="Obsada pozycji" styl={{ marginTop: 0 }} />
               <View style={[st.wiersz, { flexWrap: "wrap", gap: 4 }]}>
                 {role.map((r, i) => {
                   const z = r.id ? s.zawodnicy[r.id] : null; const poza = r.dopas < 0.999; const o = opisDopasowania(r.dopas);
@@ -190,13 +201,13 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
             const p = plan(k);
             return (
               <View key={k} style={{ opacity: b ? 0.55 : 1, marginTop: 6, paddingTop: 6, borderTopWidth: k === "przegrywamy" ? 1 : 0, borderTopColor: K.linia }}>
-                <Text style={{ color: K.tekst, fontWeight: "900", fontFamily: CZCIONKA }}>{b ? "🔒 " : ""}Gdy {k}{p ? "" : " — bez zmian"}</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>{b ? <Ikona nazwa="klodka" rozmiar={14} kolor={K.szary} /> : null}<Text style={{ color: K.tekst, fontWeight: "900", fontFamily: CZCIONKA }}>Gdy {k}{p ? "" : " — bez zmian"}</Text></View>
                 {b ? <Text style={[st.maly, { fontSize: 11 }]}>{b}</Text> : <>
                   <Wybor tytul="Od minuty" wartosc={String(p?.odMinuty ?? 60) as "60"} opcje={(["55", "60", "70", "75", "80"] as const).map((m) => [m, `${m}'`] as Opcja<"60">)} na={(v) => ustPlan(k, { odMinuty: Number(v) })} />
                   <Wybor tytul="Nastawienie" wartosc={(p?.nastawienie ?? "bez") as Nastawienie | "bez"} opcje={[["bez", "Bez zmian"], ...NAST] as Opcja<Nastawienie | "bez">[]} na={(v) => ustPlan(k, { nastawienie: v === "bez" ? undefined : v })} />
                   <Wybor tytul="Formacja" wartosc={(p?.formacja ?? "bez") as string} opcje={[["bez", "Bez zmian"], ...wszystkieF.map((f) => [f, f] as Opcja<string>)]} na={(v) => ustPlan(k, { formacja: v === "bez" ? undefined : v })} />
                   {k === "prowadzimy" && <Wybor tytul="Gra na czas" wartosc={tak(p?.graNaCzas) as "tak" | "nie"} opcje={[["nie", "Nie"], ["tak", "Tak"]]} na={(v) => ustPlan(k, { graNaCzas: v === "tak" })} />}
-                  {p && <Pressable onPress={() => ustPlan(k, null)} style={{ marginTop: 4 }}><Text style={[st.maly, { color: K.czerwony }]}>Usuń plan</Text></Pressable>}
+                  {p && <Pressable onPress={() => ustPlan(k, null)} accessibilityRole="button" style={{ marginTop: 4, minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}><Text style={[st.maly, { color: K.czerwony, fontWeight: "700" }]}>Usuń plan</Text></Pressable>}
                 </>}
               </View>
             );
@@ -208,7 +219,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
       <Sekcja tytul="Instrukcje indywidualne" ikona="🗣">
         {(() => {
           const b = blok("instrukcjeZaw");
-          if (b) return <Text style={[st.maly, { opacity: 0.7 }]}>🔒 {b}</Text>;
+          if (b) return <View style={{ flexDirection: "row", alignItems: "center", gap: 6, opacity: 0.75 }}><Ikona nazwa="klodka" rozmiar={14} kolor={K.szary} /><Text style={[st.maly, { flex: 1 }]}>{b}</Text></View>;
           if (!xi.length) return <Text style={st.maly}>Ustaw jedenastkę, by dać zawodnikom zadania.</Text>;
           return xi.map((z) => {
             const ins = t.instrukcjeZaw?.[z.id] ?? [];

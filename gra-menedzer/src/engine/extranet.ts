@@ -137,7 +137,8 @@ export function aktualizujExtranet(s: StanGry) {
     if (!k) {
       k = e.karty[id] = nowaKarta(s, z, dzis, start, nazwyKlubow);
       if (k.itc) wiad(s, `🌍 ${imieINazwisko(z)} był ostatnio zarejestrowany za granicą (${k.itc.kraj}) — PZPN wystąpił przez FIFA TMS o certyfikat ITC${k.itc.maloletni ? " (zawodnik małoletni: wymagana zgoda FIFA — potrwa dłużej)" : ""}. Do czasu wydania nie może grać.`);
-      else if (!start && k.badaniaDo < dzis) wiad(s, `🩺 ${imieINazwisko(z)} nie ma ważnych badań lekarskich — umów badania (Extranet), inaczej nie wpiszesz go do protokołu.`);
+      // audyt r7: dział medyczny (szczebel centralny) albo „auto” umawia badania jeszcze dziś — bez sprzecznej prośby do gracza
+      else if (!start && k.badaniaDo < dzis && !(klub.poziom <= 3 || e.autoBadania)) wiad(s, `🩺 ${imieINazwisko(z)} nie ma ważnych badań lekarskich — umów badania (Extranet), inaczej nie wpiszesz go do protokołu.`);
     }
     if (k.badaniaTermin !== undefined && k.badaniaTermin < dzis) {
       if (szansa(0.03) && !k.dodatkowe) { k.badaniaTermin = dzis + 4; k.dodatkowe = true; wiad(s, `🩺 ${imieINazwisko(z)}: lekarz skierował na dodatkowe badania (np. ECHO serca) — orzeczenie za kilka dni.`); }

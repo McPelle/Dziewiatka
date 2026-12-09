@@ -6,14 +6,14 @@ import { silaKlubu } from "./swiat";
 // (Ekstraklasa, I–II liga). Kluby zawodowe startują od razu w fazie głównej.
 import { frekwencja } from "./derby";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl, odm } from "./losuj";
-import { autoSklad, meczZeScenariusza, zagrajMecz } from "./mecz";
+import { autoSklad, FORMACJE, meczZeScenariusza, zagrajMecz } from "./mecz";
 import { planOpraw } from "./oprawy";
 import { zgodaKibicow } from "./kibice";
 import { kulturaTrybun } from "./flagi";
 import { BILET, nadajNumery, noweId, nowyZawodnik } from "./swiat";
 import { wojKlubu, podokregKlubu } from "./regiony";
 import { odlegloscDrogowa, odlegloscMiast } from "../data/miasta";
-import type { Klub, Puchar, StanGry, Wynik } from "./types";
+import type { Klub, Nastawienie, Puchar, StanGry, Wynik } from "./types";
 import { zpnSciezki, zpnZnany } from "./zpn";
 import { regPP, gra, planEtapuI, kwotaOkregu, dogrywkaPP, warstwaKlubu, klasaPP, dobrowolny } from "./ppZpn";
 import { premiaOdpadniecieCentralny, premiePodokregu, premiePucharuWoj, trofeumPucharu } from "./nagrody";
@@ -450,7 +450,11 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     wiadomosc(s, `🟨 Puchar: pauzę za kartki odbywa ${pauzuja.map((id) => s.zawodnicy[id]?.nazwisko).filter(Boolean).join(", ")} — asystent uzupełnił skład.`);
   }
   const moj = { klubId: s.mojKlub, sklad: skladMoj, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie };
-  const ryw = { klubId: rywalId, sklad: autoSklad(s, rywalId, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const };
+  // audyt r7: rywal gra swoją formacją i nastawieniem jak w lidze (sezon.ts formacjaAI / nastawienieAI — bez importu sezonu, cykl),
+  // a nie zawsze 4-4-2 „zrównoważone” (podgląd meczu pokazywał inną formację niż ta, którą rywal grał)
+  const fRyw = Object.keys(FORMACJE)[rywalId.charCodeAt(rywalId.length - 1) % Object.keys(FORMACJE).length] ?? "4-4-2";
+  const dRen = (s.kluby[rywalId]?.renoma ?? 0) - (s.kluby[s.mojKlub]?.renoma ?? 0);
+  const ryw = { klubId: rywalId, sklad: autoSklad(s, rywalId, fRyw), formacja: fRyw, nastawienie: (dRen > 0.25 ? "ofensywne" : dRen < -0.25 ? "obronne" : "zrownowazone") as Nastawienie };
   // #155 Rotacja bramkarzy w pucharze: kluby Ekstraklasy i I ligi we wczesnych rundach często dają szansę drugiemu bramkarzowi
   if (p.faza === "glowny" && p.runda <= 2 && (s.kluby[rywalId]?.poziom ?? 9) <= 2 && szansa(0.55)) {
     const bramkarze = s.kluby[rywalId].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz === "BR" && z.kontuzja === 0 && z.zawieszenie === 0).sort((a, b) => b.umiej - a.umiej);

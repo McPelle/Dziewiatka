@@ -15,6 +15,11 @@ import { dec } from "./format";
 import { BelkaEkranu } from "./ds/naglowki";
 import { WyborRegionu } from "./WyborRegionu";
 import { SzybkiMeczReprezentacji } from "./SzybkiMeczReprezentacji";
+import { ChipIkony, PrzyciskMenu, TablicaMeczu } from "./ds/ekranyGry";
+import { TytulSekcji } from "./ds/ekrany";
+import { Ikona } from "./Ikona";
+import { KOL, ODST, PROM } from "./ds/tokeny";
+import { akcentA, M } from "./motyw";
 
 export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
   // świat gry per region (podokręg) — prawdziwe kluby od Ekstraklasy po B-klasę z oryginalnymi herbami; tworzony na żądanie
@@ -52,41 +57,46 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
     w.okres = undefined;
     setGra(w); setWynik(null); setGram([dom, g]);
   };
-  const Klub = ({ id, r }: { id: string | null; r: number }) => { const k = id ? swiat(r).kluby[id] : null; return (
-    <View style={{ flex: 1, alignItems: "center", padding: 8, backgroundColor: K.karta, borderRadius: 12, borderWidth: 1, borderColor: k ? K.akcent : K.linia, ...plyta3D }}>
-      {k ? <Herb klub={k} rozmiar={44} /> : <Text style={{ fontSize: 30 }}>❔</Text>}
-      <Text style={[st.tekst, { fontSize: 13, textAlign: "center", marginTop: 4 }]} numberOfLines={2}>{k ? k.nazwa : "wybierz"}</Text>
-      {k && <Text style={[st.maly, { fontSize: 10.5 }]}>{nazwaLigi(swiat(r).ligi[k.poziom - 1]?.nazwa)}</Text>}
-    </View>); };
+  // strona zestawienia (ds/ekranyGry TablicaMeczu): herb albo pusta tarcza „wybierz”, nazwa, liga
+  const strona = (id: string | null, r: number, rola: string) => { const k = id ? swiat(r).kluby[id] : null; return {
+    znak: k ? <Herb klub={k} rozmiar={52} /> : <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderStyle: "dashed" as const, borderColor: akcentA(0.6), backgroundColor: akcentA(0.08) }}><Ikona nazwa={rola === "gospodarz" ? "dom" : "autobus"} rozmiar={24} kolor={M.akcent} /></View>,
+    nazwa: k ? k.nazwa : `wybierz — ${rola}`, podpis: k ? nazwaLigi(swiat(r).ligi[k.poziom - 1]?.nazwa) : undefined, moj: !!k && rola === "gospodarz",
+  }; };
 
   return (
     <View style={{ flex: 1, backgroundColor: K.tlo }}>
       <BelkaEkranu tytul="Szybki mecz" ikona="⚡" podtytul="Dowolne dwie drużyny — mecz na żywo w 3D. Bez wpływu na karierę." onWstecz={onWstecz} />
       <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 40 }}>
         <View style={{ flexDirection: "row", gap: 6, marginTop: 10 }}>
-          {([["kluby", "🏟 Kluby"], ["kadry", "🌍 Reprezentacje"]] as const).map(([r, n]) => <Pressable key={r} onPress={() => setRodzaj(r)} style={[st.chip, { marginBottom: 0 }, rodzaj === r && st.chipAktywny]}><Text style={{ color: rodzaj === r ? K.naZlocie : K.tekst, fontSize: 13, fontWeight: "700" }}>{n}</Text></Pressable>)}
+          {([["kluby", "stadion", "Kluby"], ["kadry", "globus", "Reprezentacje"]] as const).map(([r, ik, n]) => <ChipIkony key={r} ikona={ik} tekst={n} aktywny={rodzaj === r} onPress={() => setRodzaj(r)} styl={{ marginBottom: 0 }} />)}
         </View>
         {rodzaj === "kadry" ? <SzybkiMeczReprezentacji s={s} /> : <>
-        <View style={[st.wiersz, { gap: 8, marginTop: 12, alignItems: "center" }]}>
-          <Klub id={dom} r={domR} /><Text style={[st.tytul, { fontSize: 18 }]}>vs</Text><Klub id={gosc} r={goscR} />
-        </View>
-        <Text style={[st.maly, { marginTop: 6 }]}>{!dom ? "Dotknij drużyny gospodarzy (nią sterujesz)." : !gosc ? "Teraz drużyna gości." : "Gotowe — możesz zmienić wybór, dotykając innej drużyny."}</Text>
-        <Pressable onPress={() => setPuchar(!puchar)} style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start", borderColor: puchar ? K.akcent : K.linia }]}>
-          <Text style={st.przyciskMalyTekst}>{puchar ? "✅" : "⬜"} Mecz pucharowy (przy remisie dogrywka i rzuty karne)</Text>
+        <TablicaMeczu wKarcie nadtytul={puchar ? "Mecz pucharowy" : "Mecz towarzyski"} dom={strona(dom, domR, "gospodarz")} gosc={strona(gosc, goscR, "gość")}
+          podtytul={!dom ? "Dotknij drużyny gospodarzy na liście poniżej (nią sterujesz)." : !gosc ? "Teraz drużyna gości." : "Gotowe — możesz zmienić wybór, dotykając innej drużyny."} />
+        <Pressable onPress={() => setPuchar(!puchar)} accessibilityRole="checkbox" accessibilityState={{ checked: puchar }}
+          style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, marginTop: ODST.s, paddingHorizontal: ODST.m, borderRadius: PROM.m, borderWidth: 1, borderColor: puchar ? M.akcent : KOL.linia, backgroundColor: puchar ? akcentA(0.1) : KOL.pow1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}>
+          <View style={{ width: 24, height: 24, borderRadius: 7, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: puchar ? M.akcent : KOL.liniaMocna, backgroundColor: puchar ? M.akcent : "transparent" }}>{puchar ? <Ikona nazwa="zaznacz" rozmiar={16} kolor={KOL.naAkcencie} grubosc={3} /> : null}</View>
+          <Text style={[st.tekst, { flex: 1, fontSize: 13.5 }]}>Mecz pucharowy — przy remisie dogrywka i rzuty karne</Text>
         </Pressable>
-        <Pressable disabled={!dom || !gosc} onPress={start} style={[st.przycisk, { opacity: dom && gosc ? 1 : 0.4 }]}><Text style={st.przyciskTekst}>▶ Graj mecz</Text></Pressable>
-        <Text style={[st.naglowek, { marginTop: 12 }]}>Region (województwo / podokręg)</Text>
+        <View style={{ opacity: dom && gosc ? 1 : 0.45 }} pointerEvents={dom && gosc ? "auto" : "none"}>
+          <PrzyciskMenu glowny ikona="pilka" tytul="Graj mecz" podpis="Na żywo w 3D: przedmecz, kibice, oprawa" prawy="▶" onPress={start} />
+        </View>
+        <TytulSekcji tytul="Region (województwo / podokręg)" styl={{ marginHorizontal: 0, marginBottom: ODST.s }} />
         <WyborRegionu region={region} onWybierz={(i) => { setRegion(i); setLiga(0); }} />
         <TextInput value={szukaj} onChangeText={setSzukaj} placeholder="Szukaj klubu lub miasta…" placeholderTextColor={K.szary} style={[st.input, { marginTop: 12 }]} />
         {!szukaj && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5, marginTop: 8 }}>
-          {s.ligi.map((l, i) => <Pressable key={i} onPress={() => setLiga(i)} style={[st.chip, { marginBottom: 0 }, liga === i && st.chipAktywny]}><Text style={{ color: liga === i ? K.naZlocie : K.tekst, fontSize: 12.5 }}>{nazwaLigi(l.nazwa)}</Text></Pressable>)}
+          {s.ligi.map((l, i) => <Pressable key={i} onPress={() => setLiga(i)} accessibilityRole="tab" accessibilityState={{ selected: liga === i }} style={[st.chip, { marginBottom: 0 }, liga === i && st.chipAktywny]}><Text style={{ color: liga === i ? K.naZlocie : K.tekst, fontSize: 12.5 }}>{nazwaLigi(l.nazwa)}</Text></Pressable>)}
         </View>}
-        {kluby.map((k) => (
-          <Pressable key={k.id} onPress={() => wybierz(k.id)} style={[st.wiersz, { gap: 10, paddingVertical: 7, minHeight: 44, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: k.id === dom || k.id === gosc ? "rgba(255,206,71,0.12)" : "transparent" }]}>
-            <Herb klub={k} rozmiar={28} />
-            <View style={{ flex: 1 }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{k.nazwa}</Text><Text style={st.maly}>{k.miasto} · {nazwaLigi(s.ligi[k.poziom - 1]?.nazwa)}</Text></View>
-            <Text style={{ color: K.akcent }}>{k.id === dom && domR === region ? "🏠" : k.id === gosc && goscR === region ? "🚌" : "›"}</Text>
-          </Pressable>))}
+        <TytulSekcji tytul={szukaj ? "Wyniki wyszukiwania" : "Drużyny"} licznik={kluby.length} styl={{ marginHorizontal: 0, marginBottom: ODST.xs }} />
+        {kluby.map((k) => { const jestD = k.id === dom && domR === region, jestG = k.id === gosc && goscR === region; return (
+          <Pressable key={k.id} onPress={() => wybierz(k.id)} accessibilityRole="button" accessibilityLabel={`Wybierz drużynę ${k.nazwa}`}
+            style={({ pressed }) => [st.wiersz, { gap: 10, paddingVertical: 7, paddingHorizontal: 6, minHeight: 52, borderBottomWidth: 1, borderBottomColor: K.linia, borderRadius: jestD || jestG ? PROM.s : 0, backgroundColor: jestD || jestG ? akcentA(0.12) : pressed ? "rgba(255,255,255,0.04)" : "transparent" }]}>
+            <Herb klub={k} rozmiar={30} />
+            <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={[st.tekst, { fontSize: 13.5, fontWeight: jestD || jestG ? "800" : "600" }]}>{k.nazwa}</Text><Text numberOfLines={1} style={st.maly}>{k.miasto} · {nazwaLigi(s.ligi[k.poziom - 1]?.nazwa)}</Text></View>
+            {jestD || jestG ? <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 26, borderRadius: PROM.pelny, backgroundColor: akcentA(0.16), borderWidth: 1, borderColor: M.akcentBrzeg }}>
+              <Ikona nazwa={jestD ? "dom" : "autobus"} rozmiar={14} kolor={M.akcent} /><Text style={{ color: M.akcent, fontSize: 11, fontWeight: "900" }}>{jestD ? "GOSP." : "GOŚĆ"}</Text></View>
+              : <Text style={{ color: K.akcent, fontSize: 18, fontWeight: "900" }}>›</Text>}
+          </Pressable>); })}
         </>}
       </ScrollView>
       {gram && gra && <MeczNaZywo s={gra} para={gram} puchar={puchar ? { nazwa: "Szybki mecz — puchar", dogrywka: true, neutralny: false } : undefined}
@@ -94,8 +104,9 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
       <Modal visible={!!wynik} transparent animationType="fade" onRequestClose={() => setWynik(null)}>
         <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.7)", justifyContent: "center", padding: 24 }}>
           {wynik && <View style={[st.karta, { marginHorizontal: 0 }]}>
-            <Text style={[st.tytul, { textAlign: "center" }]}>🏁 Koniec meczu</Text>
-            <Text style={[st.tytul, { fontSize: 26, textAlign: "center", marginVertical: 8 }]}>{gra?.kluby[wynik.dom.klubId]?.nazwa} {wynik.gd}:{wynik.gg} {gra?.kluby[wynik.gosc.klubId]?.nazwa}</Text>
+            {gra && <TablicaMeczu wKarcie styl={{ marginTop: 0 }} nadtytul="Koniec meczu" wynik={[wynik.gd, wynik.gg]} wynikPodpis={wynik.karne ? "PO KARNYCH" : "KONIEC"}
+              dom={{ znak: <Herb klub={gra.kluby[wynik.dom.klubId]} rozmiar={46} />, nazwa: gra.kluby[wynik.dom.klubId]?.nazwa ?? "", moj: true }}
+              gosc={{ znak: <Herb klub={gra.kluby[wynik.gosc.klubId]} rozmiar={46} />, nazwa: gra.kluby[wynik.gosc.klubId]?.nazwa ?? "" }} />}
             {wynik.karne && <Text style={[st.tekst, { textAlign: "center" }]}>Karne {wynik.karne.d.filter(Boolean).length}:{wynik.karne.g.filter(Boolean).length}</Text>}
             <Text style={[st.maly, { textAlign: "center" }]}>Strzały {wynik.staty.strz[0]}:{wynik.staty.strz[1]} · xG {dec(wynik.staty.xg[0], 1)}:{dec(wynik.staty.xg[1], 1)}</Text>
             <View style={{ flexDirection: "row", gap: 8, marginTop: 14 }}>
@@ -105,7 +116,7 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
                 const nd = gosc, ng = dom, ndR = goscR, ngR = domR;
                 setDom(nd); setGosc(ng); setDomR(ndR); setGoscR(ngR); setWynik(null);
                 setTimeout(() => startPara(nd, ndR, ng, ngR), 0);
-              }}><Text style={st.przyciskTekst}>🔁 Rewanż</Text></Pressable>
+              }}><Text style={st.przyciskTekst}>Rewanż</Text></Pressable>
               <Pressable style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0 }]} onPress={() => setWynik(null)}><Text style={st.przyciskDrugiTekst}>Inny mecz</Text></Pressable>
             </View>
             <Pressable style={st.przyciskDrugi} onPress={onWstecz}><Text style={st.przyciskDrugiTekst}>Menu główne</Text></Pressable>

@@ -17,7 +17,7 @@ import { realnyTransfer, wolnyPodpisze } from "../rynekRealia";
 import { wolnoWypozyczycAI } from "../rynekTransferowy/przepisy";
 import { maPrawoGracza } from "../rynekTransferowy/operacje";
 import { losStalyTr } from "../rynekTransferowy/stan";
-import { bierOsoby, dopKlubu, imieINazwisko } from "../odmiana";
+import { bierOsoby, dopKlubu, imieINazwisko, zKlubu } from "../odmiana";
 import { czTer } from "../audyt2026/rodzaj";
 import { zl } from "../losuj";
 import { przepisyKadry } from "./przepisy";
@@ -61,7 +61,7 @@ function wypozycz(s: StanGry, z: Zawodnik, k: Klub, r: Rng): Klub | null {
   const lista = cele(s, k, z, 1, k.poziom <= 2 ? 2 : 1, startKariery).filter((c) => wolnoWypozyczycAI(s, z, k, c));
   const c = r.wazone(lista, (x) => (x.poziom === k.poziom + 1 ? 2 : 1) * ((x.woj ?? "") === (k.woj ?? "") ? 2 : 1));
   if (!c) return null;
-  if (c.id === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🔁 ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}) dołącza do Was na wypożyczenie z ${dopKlubu(k.nazwa)} do końca sezonu — umowę dopiął jeszcze poprzedni sztab. Macierzysty klub chce, żeby grał.` });
+  if (c.id === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🔁 ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}) dołącza do Was na wypożyczenie ${zKlubu(k.nazwa)} do końca sezonu — umowę dopiął jeszcze poprzedni sztab. Macierzysty klub chce, żeby grał.` });
   k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
   z.klubId = c.id; c.zawodnicy.push(z.id);
   z.macierzysty = k.id; z.wypozyczenieDo = s.koniecSezonu ? s.sezon + 1 : s.sezon;

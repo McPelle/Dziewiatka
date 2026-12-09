@@ -1,5 +1,7 @@
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { NaglowekArkusza } from "./ds/naglowki";
+import { PasekLiczb, Przelacznik } from "./ds/ekranyGry";
+import { TytulSekcji } from "./ds/ekrany";
 import { treningiMoje, treningiWTygodniu, zakresTreningow } from "../engine/sezon";
 import {
   FOKUSY, INTENSYWNOSCI, autoFokus, fokus, ileIndywidualnych, ileNauki, intensywnosc,
@@ -50,6 +52,12 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <NaglowekArkusza ikona="🏋" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Centrum treningowe" onZamknij={onClose} podtytul="Plan tygodnia, obciążenia, raporty asystenta i praca indywidualna — każda umiejętność ma swoje ćwiczenia." />
+            {/* tablica tygodnia (ds/ekranyGry PasekLiczb): fokus, intensywność, treningi i praca indywidualna */}
+            <PasekLiczb wKarcie styl={{ marginTop: 0, marginBottom: 10 }} statystyki={[
+              { e: auto ? "Fokus (sztab)" : "Fokus", v: f.etykieta.length > 11 ? f.etykieta.slice(0, 10) + "…" : f.etykieta, kolor: M.akcent },
+              { e: "Intensywność", v: intens.etykieta, kolor: intens.klucz === "intensywny" ? K.czerwony : intens.klucz === "lekki" ? K.zielony : undefined },
+              { e: "Treningi / tydz.", v: `${ile}` },
+            ]} />
             <Zakladki styl={{ marginHorizontal: 0, marginBottom: 10 }} opcje={[["plan", "Plan"], ["obc", "Obciąż."], ["rap", "Raporty"], ["kadra", "Kadra"], ["fokus", "Fokus"]]} wartosc={zakl} na={setZakl} />
             {zakl === "plan" && <PanelPlanu s={s} odswiez={odswiez} />}
             {zakl === "obc" && <PanelObciazen s={s} otworz={setPodglad} />}
@@ -65,16 +73,13 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
                   <Text style={[st.tekst, { fontWeight: "800" }]}>🧠 Prowadzi sztab (asystent)</Text>
                   <Text style={st.maly}>Asystent sam dobiera fokus wg słabości kadry. Wyłącz, by decydować samodzielnie.</Text>
                 </View>
-                <Pressable onPress={() => { ustawAuto(s, !auto); odswiez(); }}
-                  style={{ width: 52, height: 30, borderRadius: 15, backgroundColor: auto ? K.zielony : K.linia, justifyContent: "center", padding: 3 }}>
-                  <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: "#fff", alignSelf: auto ? "flex-end" : "flex-start" }} />
-                </Pressable>
+                <Przelacznik wl={auto} etykieta="Prowadzi sztab (asystent)" onPress={() => { ustawAuto(s, !auto); odswiez(); }} />
               </View>
               {auto && <Text style={[st.maly, { marginTop: 6, color: K.zielony }]}>Asystent trenuje teraz: <Text style={{ fontWeight: "800" }}>{f.ikona} {f.etykieta}</Text></Text>}
             </View>
 
             {/* ——— Fokus ——— */}
-            <Text style={[st.naglowek, { opacity: auto ? 0.45 : 1 }]}>Fokus treningu</Text>
+            <TytulSekcji wKarcie tytul="Fokus treningu" styl={{ opacity: auto ? 0.45 : 1 }} />
             {GRUPY.map(({ grupa, tytul }) => (
               <View key={grupa} style={{ marginBottom: 6, opacity: auto ? 0.45 : 1 }}>
                 <Text style={[st.maly, { marginBottom: 3 }]}>{tytul}</Text>
@@ -103,7 +108,7 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
             </View>
 
             {/* ——— Intensywność ——— */}
-            <Text style={st.naglowek}>Intensywność</Text>
+            <TytulSekcji wKarcie tytul="Intensywność" />
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>
               {INTENSYWNOSCI.map((i) => {
                 const akt = (s.treningIntensywnosc ?? "normalny") === i.klucz;

@@ -6,7 +6,7 @@ import { haszDna, losDna } from "../dna";
 import { odm } from "../losuj";
 import { transferyKlubu, wpisyTransferow } from "../rejestrTransferow";
 import { rocznikZawodnika } from "../generatorTalentow/kategorie";
-import { dopKlubu, imieINazwisko } from "../odmiana";
+import { dopKlubu, imieINazwisko, zKlubu } from "../odmiana";
 import type { KatJun, LigaJun, StanGry, WierszJun, Zawodnik } from "../types";
 import { kronika, ksiega, legendaAkademii, stanAkademii } from "./stan";
 import { odejsciaPoSezonie, type FunkcjaEkwiwalentu } from "./umowy";
@@ -106,7 +106,7 @@ export function sezonAkademii(s: StanGry, dep: ZaleznosciRoku): void {
   const tr = transferyWychowankow(s, k.nazwa, zakonczony).filter((w) => (w.k ?? 0) > 0 && w.od !== k.nazwa);
   if (tr.length) {
     const top = tr.sort((a, b) => (b.k ?? 0) - (a.k ?? 0))[0];
-    kronika(s, st, "💸", `Wychowankowie na rynku w sezonie ${lata(zakonczony)}: ${tr.length} ${tr.length === 1 ? "transfer" : "transfery"}; najgłośniejszy — ${top.n} z ${dopKlubu(top.od ?? "?")} do ${dopKlubu(top.do ?? "?")} za ${zl(top.k ?? 0)}. Akademia, w której zaczynał, ma swój udział: mechanizm solidarnościowy przy transferach zagranicznych i zapisane w umowach procenty od dalszej sprzedaży.`, false);
+    kronika(s, st, "💸", `Wychowankowie na rynku w sezonie ${lata(zakonczony)}: ${odm(tr.length, "transfer", "transfery", "transferów")}; najgłośniejszy — ${top.n} ${zKlubu(top.od ?? "?")} do ${dopKlubu(top.do ?? "?")} za ${zl(top.k ?? 0)}. Akademia, w której zaczynał, ma swój udział: mechanizm solidarnościowy przy transferach zagranicznych i zapisane w umowach procenty od dalszej sprzedaży.`, false);
   }
 }
 

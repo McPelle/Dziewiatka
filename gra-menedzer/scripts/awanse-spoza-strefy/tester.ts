@@ -78,7 +78,9 @@ for (let ziarno = 1; ziarno <= 40 && !znaleziono; ziarno++) {
   const wpis = AWANSE_SPOZA_STREFY.wpisy.find((w) => w.id === id);
   ok(!!wpis && wpis.powod === "rezerwy", `rejestr: ${k(id).nazwa} z ${p}. miejsca — przyczyna „rezerwy” (${wpis?.powod ?? "brak wpisu"})`);
   ok(!!wpis && wpis.pominieteRezerwy.length === 3 && p - wpis.pominieteRezerwy.length <= 5, `po pominięciu rezerw miejsce ${p - (wpis?.pominieteRezerwy.length ?? 0)} ≤ 5 (mistrz + mini-baraż 2.–5.)`);
-  const wiad = s.wiadomosci.find((w) => w.tekst.includes(k(id).nazwa) && w.tekst.includes("rezerw"));
+  // audyt r7: nowySezon potrafi dodać > 60 wiadomości (skrzynka trzyma 60 najnowszych) — wiadomość mogła wypaść ze skrzynki;
+  // treść wysłana graczowi zostaje w rejestrze (wpis.wyjasnienie)
+  const wiad = s.wiadomosci.find((w) => w.tekst.includes(k(id).nazwa) && w.tekst.includes("rezerw")) ?? (wpis?.wyjasnienie && wpis.wyjasnienie !== "silnik" ? { tekst: wpis.wyjasnienie } : undefined);
   ok(!!wiad, `wiadomość dla gracza: ${wiad?.tekst.slice(0, 220) ?? "brak"}`);
   ok(!!wiad && !/§|art\.|uchwał|IX\/140|https?:/.test(wiad.tekst), "wiadomość bez źródeł i numerów przepisów");
   const wyn = kontrola(s, przed).filter((x) => !x.startsWith("[ostrzeżenie]"));

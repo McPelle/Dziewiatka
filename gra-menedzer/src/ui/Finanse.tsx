@@ -1,5 +1,7 @@
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { NaglowekArkusza } from "./ds/naglowki";
+import { PasekLiczb } from "./ds/ekranyGry";
+import { kwotaSkrot } from "./ds/ekrany";
 import { zl } from "./format";
 import { aktywniSponsorzy, bilansKolejki, ileKolejek, nazwaSponsora } from "../engine/sezon";
 import { wplaconoUmowa, wplywySezonu } from "../engine/poprawkiGracza/sponsorzy";
@@ -30,15 +32,14 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             <NaglowekArkusza ikona="💰" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Finanse" onZamknij={onClose} />
 
-            <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
-              <Text style={[st.maly, { marginBottom: 2 }]}>Stan konta</Text>
-              <Text style={{ fontSize: 28, fontWeight: "900", letterSpacing: -0.5, color: k.kasa < 0 ? K.czerwony : K.zielony, ...web({ textShadow: `0 2px 0 rgba(0,0,0,0.6), 0 0 18px ${k.kasa < 0 ? "rgba(255,100,112,0.45)" : "rgba(63,212,127,0.45)"}` }) }}>{zl(k.kasa)}</Text>
-              <SiatkaKafli kolumny={2} styl={{ marginTop: 10 }} kafle={[
-                { etykieta: "Bilans / kolejkę", wartosc: plus(Math.round(b.bilans)), kolor: b.bilans >= 0 ? K.zielony : K.czerwony },
-                { etykieta: `Prognoza (${kolejek} kol.)`, wartosc: plus(prognozaSezon), kolor: prognozaSezon >= 0 ? K.zielony : K.czerwony },
-              ]} />
-              {k.karaPunktowa ? <Text style={[st.maly, { color: K.czerwony, marginTop: 4 }]}>⚖️ Kara PZPN: −{k.karaPunktowa} pkt w tym sezonie (za zadłużenie). Ureguluj finanse, by ją cofnąć.</Text> : null}
-            </View>
+            {/* tablica finansów (ds/ekranyGry PasekLiczb): stan konta, bilans kolejki i prognoza sezonu — pełne kwoty niżej w sekcjach */}
+            <PasekLiczb wKarcie tytul="Stan konta" styl={{ marginTop: 0, marginBottom: 10 }} statystyki={[
+              { e: "Kasa", v: kwotaSkrot(k.kasa), kolor: k.kasa < 0 ? K.czerwony : K.zielony },
+              { e: "Bilans / kol.", v: `${b.bilans >= 0 ? "+" : ""}${kwotaSkrot(Math.round(b.bilans))}`, kolor: b.bilans >= 0 ? K.zielony : K.czerwony },
+              { e: `Prognoza (${kolejek})`, v: `${prognozaSezon >= 0 ? "+" : ""}${kwotaSkrot(prognozaSezon)}`, kolor: prognozaSezon >= 0 ? K.zielony : K.czerwony },
+            ]} />
+            <Text style={[st.maly, { marginBottom: 8 }]}>Na koncie: <Text style={{ color: k.kasa < 0 ? K.czerwony : K.zielony, fontWeight: "900" }}>{zl(k.kasa)}</Text></Text>
+            {k.karaPunktowa ? <Text style={[st.maly, { color: K.czerwony, marginBottom: 8 }]}>Kara PZPN: −{k.karaPunktowa} pkt w tym sezonie (za zadłużenie). Ureguluj finanse, by ją cofnąć.</Text> : null}
 
             <BudzetZarzadu s={s} />
             <StrukturaBudzetu s={s} />
@@ -77,7 +78,7 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
             <Sekcja tytul="Bilety i karnety" ikona="🎟" styl={{ marginHorizontal: 0 }}>
             {wiersz("Cena biletu", cena === 0.7 ? "Tani" : cena === 1.3 ? "Drożej" : cena === 1.6 ? "Premium" : "Normalny", K.tekst, true)}
             {wiersz("Karnety", karnety ? `${Math.round(karnety * 100)}% pojemności` : "Brak")}
-            <Text style={[st.maly, { marginTop: 6 }]}>Ceny biletów i karnety ustawiasz w: Więcej → Mój klub (albo dotknij herbu na pulpicie) → „🎟 Bilety i karnety”.</Text>
+            <Text style={[st.maly, { marginTop: 6 }]}>Ceny biletów i karnety ustawiasz w: Więcej → Mój klub (albo dotknij herbu na pulpicie) → „Bilety i karnety”.</Text>
             </Sekcja>
           </ScrollView>
         </View>

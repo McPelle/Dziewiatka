@@ -14,6 +14,18 @@ import { dec, zl } from "../format";
 import { AnalizaPoMeczu } from "../realizm/AnalizaMeczu";
 import { analizaDlaWyniku } from "../../engine/realizmMeczu/analiza";
 import { opisGolaTla } from "../../engine/generatorAkcji/tla";
+import { TablicaMeczu } from "../ds/ekranyGry";
+import { TytulSekcji, ZnakWyniku, rodzajWyniku } from "../ds/ekrany";
+import { Ikona } from "../Ikona";
+import { KOL, PROM } from "../ds/tokeny";
+import { kaskada } from "../ds/ruch";
+
+/** Znak zdarzenia w przebiegu meczu: ikona wektorowa (gol, zmiana, kontuzja, VAR) albo kartka w kolorze (zamiast emoji). */
+function ZnakZdarzenia({ typ }: { typ: string }) {
+  if (typ === "zolta" || typ === "czerwona") return <View style={{ width: 11, height: 15, borderRadius: 2, backgroundColor: typ === "zolta" ? KOL.kartkaZolta : KOL.kartkaCzerwona, transform: [{ rotate: "8deg" }] }} />;
+  const n = { gol: "pilka", samoboj: "pilka", var: "ekierka", kontuzja: "krzyz", zmiana: "transfer", zawieszenie: "klodka", karny: "cel" }[typ];
+  return n ? <Ikona nazwa={n} rozmiar={15} kolor={typ === "kontuzja" ? KOL.blad : typ === "samoboj" ? KOL.tekst3 : typ === "gol" ? M.akcent : KOL.tekst2} /> : <Text style={{ color: KOL.tekst3 }}>•</Text>;
+}
 
 const KOLOR_OCENY = (o: number) => (o >= 8.5 ? K.zielony : o >= 7 ? K.akcent : o >= 5.5 ? K.szary : K.czerwony);
 
@@ -31,22 +43,17 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
   const gosc = s.kluby[w.gosc];
   return (
     <View style={st.karta}>
-      <Text style={st.naglowek}>{tytul ?? "Ostatni mecz"}</Text>
-      <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-        <View style={{ alignItems: "center", flex: 1 }}>
-          <Herb klub={dom} rozmiar={48} />
-          <Text numberOfLines={2} style={{ color: K.tekst, fontSize: 13, fontWeight: dom.id === s.mojKlub ? "900" : "600", textAlign: "center", marginTop: 6, fontFamily: CZCIONKA }}>{dom.nazwa}</Text>
-        </View>
-        <View style={{ marginHorizontal: 10, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.35)", borderWidth: 1, borderColor: K.liniaMocna, ...web({ boxShadow: "inset 0 2px 6px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.08)" }) }}>
-          <Text style={{ color: K.tekst, fontSize: 34, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>{w.gd}<Text style={{ color: K.szary }}>:</Text>{w.gg}</Text>
-          <Text style={{ color: K.szary, fontSize: 10, fontWeight: "900", letterSpacing: 1.5, textAlign: "center" }}>KONIEC</Text>
-        </View>
-        <View style={{ alignItems: "center", flex: 1 }}>
-          <Herb klub={gosc} rozmiar={48} />
-          <Text numberOfLines={2} style={{ color: K.tekst, fontSize: 13, fontWeight: gosc.id === s.mojKlub ? "900" : "600", textAlign: "center", marginTop: 6, fontFamily: CZCIONKA }}>{gosc.nazwa}</Text>
-        </View>
-      </View>
-      <View style={{ marginTop: 10 }}>
+      {/* wynik jak grafika TV (ds/ekranyGry TablicaMeczu) + plakietka W/R/P z perspektywy Twojego klubu (ds/ekrany ZnakWyniku) */}
+      <TablicaMeczu wKarcie styl={{ marginTop: 0 }} nadtytul={tytul ?? "Ostatni mecz"} wynik={[w.gd, w.gg]} wynikPodpis="KONIEC"
+        dom={{ znak: <Herb klub={dom} rozmiar={50} />, nazwa: dom.nazwa, moj: dom.id === s.mojKlub }}
+        gosc={{ znak: <Herb klub={gosc} rozmiar={50} />, nazwa: gosc.nazwa, moj: gosc.id === s.mojKlub }}
+        dodatek={(dom.id === s.mojKlub || gosc.id === s.mojKlub) ? (() => { const moje = dom.id === s.mojKlub ? w.gd : w.gg, ich = dom.id === s.mojKlub ? w.gg : w.gd; const r = rodzajWyniku(moje, ich); return (
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingBottom: 10 }}>
+            <ZnakWyniku tekst={r === "W" ? "WYGRANA" : r === "P" ? "PORAŻKA" : "REMIS"} rodzaj={r} szer={92} />
+            {w.staty?.xg ? <Text style={[st.maly, { color: KOL.tekst3 }]}>xG {dec(w.staty.xg[0], 1)}:{dec(w.staty.xg[1], 1)}</Text> : null}
+          </View>); })() : null} />
+      <View style={{ marginTop: 6 }}>
+        <TytulSekcji wKarcie tytul="Przebieg meczu" />
         {(() => {
           // Relacja chronologiczna (minuta po minucie) z narastającym wynikiem.
           const zdarz = [...(w.zdarzenia ?? [])].filter((z) => z.typ !== "zawieszenie" && z.typ !== "karny").sort((a, b) => a.min - b.min);
@@ -55,20 +62,25 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
             const zaw = s.zawodnicy[z.zawodnikId];
             const nazw = zaw ? `${zaw.imie ? `${zaw.imie[0]}. ` : ""}${zaw.nazwisko}` : "—";
             const lewo = z.klubId === w.dom;
-            const ikona = { gol: "⚽", samoboj: "⚽", var: "📺", kontuzja: "🚑", zolta: "🟨", czerwona: "🟥", zawieszenie: "⛔", zmiana: "🔄", karny: "🎯" }[z.typ] ?? "•";
             if (z.typ === "gol" || z.typ === "samoboj") { if (lewo) gd++; else gg++; }
-            const wynikTxt = z.typ === "gol" || z.typ === "samoboj" ? `  ${gd}:${gg}` : "";
-            const opis = z.typ === "gol" ? `${ikona} ${nazw}${z.opis === "rzut karny" ? " (k.)" : ""}`
-              : z.typ === "samoboj" ? `${ikona} ${z.opis}`
-              : z.typ === "var" ? `${ikona} ${z.opis}`
-              : z.typ === "zolta" && z.opis.includes(" — rezerwowy") ? `${ikona} ${nazw} (${z.opis.split(" — ").slice(1).join(" — ")})` // #38 kartka dla rezerwowego
-              : `${ikona} ${nazw}`;
+            const gol = z.typ === "gol" || z.typ === "samoboj";
+            const opis = z.typ === "gol" ? `${nazw}${z.opis === "rzut karny" ? " (k.)" : ""}`
+              : z.typ === "samoboj" ? z.opis
+              : z.typ === "var" ? z.opis
+              : z.typ === "zolta" && z.opis.includes(" — rezerwowy") ? `${nazw} (${z.opis.split(" — ").slice(1).join(" — ")})` // #38 kartka dla rezerwowego
+              : nazw;
+            const Opis = <View style={{ flex: 1, flexDirection: lewo ? "row-reverse" : "row", alignItems: "center", gap: 6 }}>
+              <ZnakZdarzenia typ={z.typ} /><Text style={[st.tekst, { flexShrink: 1, fontSize: 14, textAlign: lewo ? "right" : "left", fontWeight: gol ? "800" : "500" }]}>{opis}</Text></View>;
             return (
               <View key={i}>
-              <View style={[st.wiersz, { paddingVertical: 3 }]}>
-                <Text style={[st.tekst, { flex: 1, textAlign: "right", opacity: lewo ? 1 : 0.25 }]}>{lewo ? opis : ""}</Text>
-                <Text style={[st.maly, { width: 58, textAlign: "center" }]}>{z.min}'{z.typ === "gol" ? <Text style={{ color: M.akcent, fontWeight: "800" }}>{wynikTxt}</Text> : null}</Text>
-                <Text style={[st.tekst, { flex: 1, opacity: lewo ? 0.25 : 1 }]}>{lewo ? "" : opis}</Text>
+              <View style={[st.wiersz, { paddingVertical: 4, minHeight: 32 }]}>
+                {lewo ? Opis : <View style={{ flex: 1 }} />}
+                <View style={{ width: 62, alignItems: "center" }}>
+                  <View style={{ minWidth: 40, paddingHorizontal: 6, minHeight: 22, borderRadius: PROM.pelny, alignItems: "center", justifyContent: "center", backgroundColor: gol ? akcentA(0.16) : "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: gol ? M.akcentBrzeg : K.linia }}>
+                    <Text style={[st.maly, { fontSize: 11.5, fontWeight: "800", color: gol ? M.akcent : KOL.tekst2 }]}>{z.min}'{gol ? ` ${gd}:${gg}` : ""}</Text>
+                  </View>
+                </View>
+                {lewo ? <View style={{ flex: 1 }} /> : Opis}
               </View>
               {(() => { const ak = z.typ === "gol" ? opisGolaTla(s, w, z) : null; return ak ? <Text style={[st.maly, { textAlign: lewo ? "left" : "right", fontStyle: "italic", opacity: 0.8, marginBottom: 2 }]}>{ak}</Text> : null; })() /* generator akcji: jak padł gol */}
               </View>
@@ -80,7 +92,8 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
       </View>
       {w.sedzia && (
         <View style={{ marginTop: 6 }}>
-          <Text style={[st.maly, { textAlign: "center" }]}>🧑‍⚖️ Sędzia: {w.sedzia.glowny}{w.sedzia.fifa ? " 🌐FIFA" : ""} ({w.sedzia.styl})</Text>
+          <TytulSekcji wKarcie tytul="Sędziowie" />
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}><Ikona nazwa="gwizdek" rozmiar={16} kolor={KOL.tekst2} /><Text style={[st.maly, { textAlign: "center", color: KOL.tekst }]}>{w.sedzia.glowny}{w.sedzia.fifa ? " · FIFA" : ""} ({w.sedzia.styl})</Text></View>
           {(() => { const [i0, ...r] = w.sedzia!.glowny.split(" "); const d = daneKs(i0, r.join(" ")); return d ? <Text style={[st.maly, { textAlign: "center", color: K.szary }]}>{[d.zpn, d.miasto, d.kat?.toLowerCase(), d.fifa].filter(Boolean).join(" · ")}</Text> : null; })()}
           {w.sedzia.klasa && <Text style={[st.maly, { textAlign: "center", color: w.sedzia.real ? K.zielony : K.szary }]}>{w.sedzia.klasa}</Text>}
           {w.sedzia.asystenci.length > 0 && <Text style={[st.maly, { textAlign: "center" }]}>Asystenci: {w.sedzia.asystenci.join(", ")}</Text>}
@@ -94,8 +107,8 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
         </View>
       )}
       {w.staty && (
-        <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 10 }}>
-          <Text style={st.naglowek}>Statystyki meczu</Text>
+        <View style={{ marginTop: 6 }}>
+          <TytulSekcji wKarcie tytul="Statystyki meczu" />
           {([
             ["Posiadanie", `${w.staty.pos[0]}%`, `${w.staty.pos[1]}%`],
             ...(w.staty.xg ? [["xG (oczek. gole)", dec(w.staty.xg[0], 1), dec(w.staty.xg[1], 1)] as const] : []),
@@ -145,23 +158,23 @@ function OcenyMeczu({ s, w }: { s: StanGry; w: Wynik }) {
   if (!oceny.length) return null;
   const best = oceny[0];
   return (
-    <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: 10 }}>
-      <Text style={st.naglowek}>Oceny zawodników</Text>
+    <View style={{ marginTop: 6 }}>
+      <TytulSekcji wKarcie tytul="Oceny zawodników" licznik={oceny.length} />
       {best && (
-        <View style={[st.wiersz, { backgroundColor: akcentA(0.14), borderRadius: 10, padding: 8, marginBottom: 6 }]}>
-          <Text style={{ fontSize: 18, marginRight: 6 }}>⭐</Text>
+        <View style={[st.wiersz, { backgroundColor: akcentA(0.14), borderRadius: 10, padding: 8, marginBottom: 6, minHeight: 48, borderWidth: 1, borderColor: M.akcentBrzeg }]}>
+          <View style={{ marginRight: 8 }}><Ikona nazwa="gwiazda" rozmiar={20} kolor={M.akcent} wypelnienie={0.9} /></View>
           <Text style={[st.tekst, { flex: 1, fontWeight: "800" }]}>Najlepszy w drużynie: {s.zawodnicy[best.id].imie} {s.zawodnicy[best.id].nazwisko}</Text>
           <Text style={{ color: KOLOR_OCENY(best.ocena), fontWeight: "900", fontSize: 18 }}>{dec(best.ocena, 1)}</Text>
         </View>
       )}
-      {oceny.map((o) => {
+      {oceny.map((o, i) => {
         const z = s.zawodnicy[o.id];
         return (
-          <View key={o.id} style={[st.wiersz, { paddingVertical: 5, minHeight: 40, borderTopWidth: 1, borderTopColor: K.linia }]}>
+          <View key={o.id} style={[st.wiersz, { paddingVertical: 5, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia, ...kaskada(i, 25) }]}>
             <TwarzZawodnika s={s} z={z} rozmiar={30} />
             <View style={{ marginHorizontal: 8 }}><PlakietkaPoz poz={z.poz} maly /></View>
             <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
-            <View style={{ width: 40, height: 24, borderRadius: 6, backgroundColor: KOLOR_OCENY(o.ocena), alignItems: "center", justifyContent: "center" }}>
+            <View style={{ width: 44, height: 26, borderRadius: PROM.xs, backgroundColor: KOLOR_OCENY(o.ocena), alignItems: "center", justifyContent: "center", ...web({ boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.4)" }) }}>
               <Text style={{ color: "#10231a", fontWeight: "900", fontSize: 13 }}>{dec(o.ocena, 1)}</Text>
             </View>
           </View>

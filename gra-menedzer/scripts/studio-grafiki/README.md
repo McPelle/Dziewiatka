@@ -91,13 +91,21 @@ odpowiedź, reakcja sali, unik). Wypowiedzi przez prawdziwy `mow()` — usta pos
   `BelkaEkranu wewnatrz barwy={paletaKlubu(…)}` — ekrany „Więcej” w karierze (herb, barwy klubu). `NaglowekArkusza` — nagłówek
   okien wysuwanych (uchwyt, ikona w kafelku, nadtytuł-klub, tytuł, ✕ 44 px): Finanse, Sztab, Akademia, Trening, Dziennik.
   Kurtyna: `motyw.obraz` (adres herbu) jest wczytywany i dekodowany przed startem (maks. 350 ms) — herb widać od pierwszej klatki.
+* `src/ui/ds/ekrany.tsx` (etap 3) — klocki zakładek kariery: `NaglowekZakladki`, `KafelSkrotu`, `TytulSekcji`, `ZnakWyniku`,
+  `LegendaStref`, `PasekArkusza`, `kwotaSkrot`.
+* `src/ui/ds/ekranyGry.tsx` (etap 4) — klocki pozostałych ekranów: `PasekLiczb` (tablica 2–4 liczb; w arkuszach pod
+  `NaglowekArkusza`: Finanse, Sztab, Trening, Akademia; Taktyka, Sponsorzy), `KartaWyboru` (wiersz wyboru: liga, województwo,
+  grupa, klub, zapis — znak, tytuł, podtytuł, pigułka akcji, kaskada), `PrzyciskMenu` (kafle menu startowego, złoty/granat),
+  `TablicaMeczu` (zestawienie meczu jak grafika TV: herby, VS albo wynik — przedmecz, raport meczu, Szybki mecz), `KrokiKreatora`
+  (Liga → Grupa → Klub), `ChipIkony` (chip 44 px z ikoną wektorową i licznikiem: Reprezentacje, Sponsorzy, tryby gry),
+  `Przelacznik` (wł./wył., cel 44 px). Nowy ekran poza zakładkami → te klocki zamiast własnych kart, chipów i nagłówków.
 
 Generatory:
 
 | polecenie | co robi |
 |---|---|
 | `node scripts/studio-grafiki/generatory/przejscia.mjs <wy> [--katalog <build>] [--profil iphone\|android\|oba] [--tlo-2d] [--cpu 4] [--ogranicz-ruch] [--wolniej 3]` | nagrywa prawdziwe klatki (CDP screencast) przejść: menu→Wczytaj, menu→Nowa kariera, wybór klubu→kariera, zakładka, kariera→Menu, Kontynuuj → taśmy `<profil>_<scena>_tasma.png` z czasem klatek + płynność rAF (`przejscia.json`, `index.html`) |
-| `node scripts/studio-grafiki/generatory/ekranyKariery.mjs <wy> [--katalog <build>] [--profil …] [--wiecej "Finanse,Sztab"]` | start kariery bez samouczka → sześć zakładek i wybrane ekrany „Więcej” (stałe nazwy do porównań przed/po) |
+| `node scripts/studio-grafiki/generatory/ekranyKariery.mjs <wy> [--katalog <build>] [--profil …] [--wiecej "Finanse,Sztab"]` | start kariery bez samouczka → sześć zakładek i wybrane ekrany „Więcej” (stałe nazwy do porównań przed/po); `--etap3` — zakładki + profil + Dziennik + Mój klub, każdy też przewinięty (`*_dol.png`); `--etap4 [--zapis <zapis.json>]` — menu (puste i z karierą), kreator (start, województwo, grupy III ligi, kluby), Szybki mecz, przedmecz, Wyzwania, Wczytaj, raport meczu z ocenami, Taktyka, Więcej, Trening, Akademia, Sztab, Finanse, Sponsorzy, Reprezentacje |
 | `node scripts/studio-grafiki/generatory/ekranyMenu.mjs <wy> [--katalog <build>]` | zrzuty ekranów wychodzących z menu (iPhone + Pixel 7, DPR 2) po zakończeniu kurtyny — para przed/po przez `porownanie.mjs` |
 
 Uwaga: wszystkie narzędzia studia biorą wolny port od systemu (`--bind 127.0.0.1`) — losowy port 8xxx trafiał w serwery

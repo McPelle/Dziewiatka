@@ -11,6 +11,7 @@
 // „awanse-spadki”), żeby odróżnić awans zgodny z regulaminem od błędu silnika. Tekst dla gracza bez źródeł (polecenie użytkownika).
 import type { StanGry } from "../types";
 import { dopLigi } from "./tekst";
+import { czKlubu, czTer } from "../audyt2026/rodzaj"; // audyt r7: zgodność czasownika z nazwą (Czarni wywalczyli, dwie drużyny awansują)
 
 export type PowodAwansuSpozaStrefy = "rezerwy" | "uzupelnienie" | "wycofanie" | "licencja";
 
@@ -77,13 +78,13 @@ export function rozliczAwanseSpozaStrefy(s: StanGry, i: number, o: {
     const rezerwy = [...new Set(rez.flatMap((w) => w.pominieteRezerwy))].map(nazwa);
     const kto = rez.map((w) => `${w.id === s.mojKlub ? "Twój klub" : w.nazwa} (${w.miejsce}. miejsce)`).join(", ");
     const ja = rez.some((w) => w.id === s.mojKlub);
-    out.push(`${ja ? "🎉" : "📋"} ${ligaD}: awans do ${dopLigi(ligaG)} wywalczył${rez.length > 1 ? "y" : ""} ${kto}. Wyżej w tabeli ${rezerwy.length > 1 ? "były drużyny rezerw" : "była drużyna rezerw"} (${rezerwy.join(", ")}), a ${i + 1 <= 2 ? "drużyny rezerw nie mogą grać wyżej niż w 2. Lidze" : "rezerwy nie mogą grać w tej samej lidze co pierwszy zespół ani wyżej"} — prawo awansu i gry w barażach przeszło na kolejne drużyny tabeli.`);
+    out.push(`${ja ? "🎉" : "📋"} ${ligaD}: awans do ${dopLigi(ligaG)} ${rez.length > 1 ? "wywalczyły" : rez[0].id === s.mojKlub ? "wywalczył" : czKlubu(rez[0].nazwa, "wywalczył", "wywalczyli")} ${kto}. Wyżej w tabeli ${rezerwy.length > 1 ? "były drużyny rezerw" : "była drużyna rezerw"} (${rezerwy.join(", ")}), a ${i + 1 <= 2 ? "drużyny rezerw nie mogą grać wyżej niż w 2. Lidze" : "rezerwy nie mogą grać w tej samej lidze co pierwszy zespół ani wyżej"} — prawo awansu i gry w barażach przeszło na kolejne drużyny tabeli.`);
     for (const w of rez) w.wyjasnienie = out[out.length - 1];
   }
   const uz = nowe.filter((w) => w.powod === "uzupelnienie" && w.id !== s.mojKlub); // klub gracza dostaje osobną wiadomość (sezon.ts)
   if (uz.length) {
     const kto = uz.map((w) => `${w.nazwa} (${w.miejsce}. miejsce)`).join(", ");
-    out.push(`📋 ${ligaD}: do ${dopLigi(ligaG)} awansuje także ${kto}. Z ligi wyżej spadło mniej drużyn z okręgu, niż z niej awansowało, a liczba drużyn w grupie jest stała — wolne miejsca uzupełniają kolejne drużyny tabeli klasy niższej.`);
+    out.push(`📋 ${ligaD}: do ${dopLigi(ligaG)} ${uz.length > 1 ? "awansują" : czTer(uz[0].nazwa, "awansuje", "awansują")} także ${kto}. Z ligi wyżej spadło mniej drużyn z okręgu, niż z niej awansowało, a liczba drużyn w grupie jest stała — wolne miejsca uzupełniają kolejne drużyny tabeli klasy niższej.`);
     for (const w of uz) w.wyjasnienie = out[out.length - 1];
   }
   return out;

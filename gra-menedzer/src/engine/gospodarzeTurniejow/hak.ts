@@ -34,7 +34,7 @@ export function tekstOgloszenia(s: StanGry, d: Decyzja): { nag: string; lead: st
   const gdzie = opisGospodarzy(d);
   const nag = polska
     ? r.wybierz([`Polska gospodarzem ${nazwa}!`, `${d.k === "lnf" ? `Turniej finałowy Ligi Narodów ${d.rok}` : `${def?.nazwa ?? "Turniej"} ${d.rok}`} w Polsce!`, `Mamy to: ${nazwa} zagrają w Polsce`])
-    : r.wybierz([`${kto} ${czas(kto, "wybrał", "wybrała")} gospodarza ${nazwa}: ${gdzie}`, `${nazwa[0].toUpperCase()}${nazwa.slice(1)}: gospodarzem ${gdzie}`, `Wiemy, gdzie odbędą się ${nazwa.startsWith("finał") ? nazwa : nazwa.replace(/^Mistrzostw/, "mistrzostwa")}: ${gdzie}`]);
+    : r.wybierz([`${kto} ${czas(kto, "wybrał", "wybrała")} ${d.kraje.length > 1 ? "gospodarzy" : "gospodarza"} ${nazwa}: ${gdzie}`, `${d.k === "lnf" ? `Turniej finałowy Ligi Narodów ${d.rok}` : `${def?.nazwa ?? "Turniej"} ${d.rok}`} — ${d.kraje.length > 1 ? "gospodarze" : "gospodarz"}: ${gdzie}` /* audyt r7: było „Klubowych Mistrzostw Świata 2029: gospodarzem Anglia” (dopełniacz jako podmiot) */, `Znamy ${d.kraje.length > 1 ? "gospodarzy" : "gospodarza"} ${nazwa}: ${gdzie}` /* audyt r7: było „odbędą się Klubowych Mistrzostw…” */]);
   const zd: string[] = [];
   // kandydatura wspólna „A i B” wyklucza osobne „A” i „B” w tym samym wyścigu (ta sama federacja nie startuje dwa razy)
   const wspolne = (d.kand ?? []).filter((x) => / i /.test(x));

@@ -103,7 +103,7 @@ function zagranicaDnia(s: StanGry): void {
     const kl = Object.values(s.kluby).filter((k) => k.poziom <= 3 && k.id !== s.mojKlub && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany
       && !!oknoSzczebla(s, k.poziom) && k.zawodnicy.length < zSzczebla(KALIBRACJA.kadraAI, k.poziom) + 1 && k.kasa > 0);
     const k = r.wazone(kl, (x) => 4 - x.poziom);
-    if (k) { const z = przyjazdZZagranicy(s, k, r); if (z && k.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", `🛬 ${k.nazwa} ${czTer(k.nazwa, "sprowadza", "sprowadzają")} ${bierOsoby(z)} (${z.kraj}, ${z.wiek} l.) — ${z.kariera[0]?.klub ?? "z zagranicy"}.`); }
+    if (k) { const z = przyjazdZZagranicy(s, k, r); if (z && k.poziom === PRZEDZIAL_MOJA(s)) wiesc(s, "l", `🛬 ${k.nazwa} ${czTer(k.nazwa, "sprowadza", "sprowadzają")} ${bierOsoby(z)} (${z.kraj}, ${z.wiek} l.) — ${(z.realny ? stanRynku(s).zagr.find((x) => x.z === z.id)?.od : z.kariera[z.kariera.length - 2]?.klub) ?? "z zagranicy"}.`); } // audyt r7: klub, z którego przychodzi (dotąd z.kariera[0] — u realnych zawodników klub juniorski)
   }
   // 3) emigracja zarobkowa (okręgówka i niżej, okna amatorskie) i powroty
   if (oknoSzczebla(s, 6) && r.szansa(0.18)) {

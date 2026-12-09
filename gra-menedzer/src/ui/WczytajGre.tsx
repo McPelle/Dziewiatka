@@ -5,7 +5,12 @@ import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import type { Klub, StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { importujZPliku, wklejZapisZeSchowka, listaZapisow, usunSlot, wczytaj as wczytajAuto, wczytajSlot, type MetaZapisu } from "./zapis";
-import { CZCIONKA, ikona3D, K, st, szklo3D } from "./styl";
+import { CZCIONKA, K, st } from "./styl";
+import { KartaWyboru } from "./ds/ekranyGry";
+import { TytulSekcji } from "./ds/ekrany";
+import { PustyStan } from "./komponenty";
+import { CIEN, GRAD, KOL, ODST, PROM, WEB } from "./ds/tokeny";
+import { kaskada } from "./ds/ruch";
 
 function kiedyTekst(ms: number): string {
   const d = new Date(ms);
@@ -32,47 +37,35 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
     <View style={st.ekran}>
       <BelkaEkranu tytul="Wczytaj grę" ikona="💾" podtytul="Autozapis, zapisy w slotach i import z pliku" onWstecz={onWstecz} />
 
-      <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 28 }}>
-        {auto && auto.kluby?.[auto.mojKlub] ? (
-          <Pressable onPress={() => onWczytaj(auto)} style={[st.karta, st.wiersz, { marginTop: 8, paddingVertical: 12, borderColor: K.akcent2, borderWidth: 1 }]}>
-            <View style={{ marginRight: 12 }}><Herb klub={auto.kluby[auto.mojKlub]} rozmiar={42} /></View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: K.akcent2, fontSize: 11, fontWeight: "900", fontFamily: CZCIONKA }}>AUTOZAPIS · OSTATNIA GRA</Text>
-              <Text numberOfLines={1} style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }}>{auto.kluby[auto.mojKlub].nazwa}</Text>
-              <Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>sezon {auto.sezon}</Text>
-            </View>
-            <Text style={{ color: K.akcent2, fontWeight: "900" }}>Kontynuuj ›</Text>
-          </Pressable>
-        ) : null}
-        {Platform.OS === "web" && (
-          <Pressable onPress={importuj} style={[st.karta, { marginTop: 8, paddingVertical: 12 }]}>
-            <Text style={{ color: K.niebieski, fontWeight: "900", fontFamily: CZCIONKA }}>⬆ Importuj z pliku</Text>
-            <Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>Wczytaj zapis wyeksportowany wcześniej (np. z innego urządzenia). Na iPhonie wybierz plik w „Przeglądaj” (Pliki / iCloud Drive / Pobrane).</Text>
-          </Pressable>
-        )}
-        {Platform.OS === "web" && (
-          <Pressable onPress={wklej} style={[st.karta, { marginTop: 8, paddingVertical: 12 }]}>
-            <Text style={{ color: K.niebieski, fontWeight: "900", fontFamily: CZCIONKA }}>📋 Wklej zapis ze schowka</Text>
-            <Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>Skopiuj cały tekst pliku zapisu (np. otwartego w Plikach lub Notatkach) i dotknij tutaj.</Text>
-          </Pressable>
-        )}
-        <Text style={[st.naglowek, { marginTop: 14 }]}>Zapisane gry</Text>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 4, paddingBottom: 40 }}>
+        {auto && auto.kluby?.[auto.mojKlub] ? (<>
+          <TytulSekcji tytul="Ostatnia gra" />
+          <KartaWyboru wyrozniona znak={<Herb klub={auto.kluby[auto.mojKlub]} rozmiar={42} />} tytul={auto.kluby[auto.mojKlub].nazwa} podtytul={`Autozapis · sezon ${auto.sezon}`}
+            akcja="Kontynuuj ›" etykieta={`Kontynuuj autozapis: ${auto.kluby[auto.mojKlub].nazwa}`} onPress={() => onWczytaj(auto)} />
+        </>) : null}
+        {Platform.OS === "web" && (<>
+          <TytulSekcji tytul="Z innego urządzenia" />
+          <KartaWyboru ikona="dokument" tytul="Importuj z pliku" indeks={1} onPress={importuj}
+            podtytul="Zapis wyeksportowany wcześniej. Na iPhonie wybierz plik w „Przeglądaj” (Pliki / iCloud Drive / Pobrane)." />
+          <KartaWyboru ikona="schowek" tytul="Wklej zapis ze schowka" indeks={2} onPress={wklej}
+            podtytul="Skopiuj cały tekst pliku zapisu (np. z Plików lub Notatek) i dotknij tutaj." />
+        </>)}
+        <TytulSekcji tytul="Zapisane gry" licznik={lista?.length ?? undefined} />
         {lista === null ? null : lista.length === 0 ? (
-          <View style={[st.karta, { alignItems: "center", paddingVertical: 30 }]}>
-            <Text style={{ fontSize: 34, marginBottom: 8 }}>🗂</Text>
-            <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }}>Brak zapisów</Text>
-            <Text style={{ color: K.szary, fontSize: 12.5, marginTop: 4, textAlign: "center", fontFamily: CZCIONKA }}>Zacznij nową karierę i użyj „Zapisz grę” w menu Więcej, aby utworzyć zapis.</Text>
+          <View style={[st.karta, { paddingVertical: 14 }]}>
+            <PustyStan ikona="dyskietka" tytul="Brak zapisów" podpowiedz="Zacznij nową karierę i użyj „Zapisz grę” w menu Więcej, aby utworzyć zapis." />
           </View>
         ) : (
-          lista.map((m) => (
-            <View key={m.id} style={[st.karta, st.wiersz, { marginTop: 8, paddingVertical: 12 }]}>
+          lista.map((m, i) => (
+            <View key={m.id} style={{ flexDirection: "row", alignItems: "center", marginHorizontal: ODST.m, marginTop: ODST.s, paddingVertical: ODST.s + 2, paddingLeft: ODST.m, paddingRight: ODST.s, borderRadius: PROM.l, borderWidth: 1, borderColor: KOL.linia, backgroundColor: KOL.pow1, ...CIEN[1],
+              ...(WEB ? { backgroundColor: "rgba(14,24,38,0.97)", backgroundImage: GRAD.karta } as object : {}), ...kaskada(i + 3, 30) }}>
               <View style={{ marginRight: 12 }}><Herb klub={{ nazwa: m.nazwa } as Klub} rozmiar={40} /></View>
-              <Pressable onPress={() => wczytaj(m)} style={{ flex: 1, minWidth: 0 }}>
+              <Pressable onPress={() => wczytaj(m)} accessibilityRole="button" accessibilityLabel={`Wczytaj ${m.nazwa}`} style={{ flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center" }}>
                 <Text numberOfLines={1} style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }}>{m.nazwa}</Text>
                 <Text numberOfLines={1} style={{ color: K.szary, fontSize: 12, marginTop: 1, fontFamily: CZCIONKA }}>{m.liga} · sezon {m.sezon}{m.trener ? ` · ${m.trener}` : ""}</Text>
                 <Text style={{ color: K.szary, fontSize: 10.5, opacity: 0.8, marginTop: 1, fontFamily: CZCIONKA }}>zapisano {kiedyTekst(m.kiedy)}</Text>
               </Pressable>
-              <Pressable onPress={() => wczytaj(m)} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 11, paddingHorizontal: 13, minHeight: 44, justifyContent: "center", marginLeft: 8, opacity: pressed ? 0.9 : 1 }]}>
+              <Pressable onPress={() => wczytaj(m)} style={({ pressed }) => [{ backgroundColor: K.akcent, borderRadius: 11, paddingHorizontal: 13, minHeight: 44, justifyContent: "center", marginLeft: 8, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
                 <Text style={{ color: K.naZlocie, fontWeight: "900", fontSize: 13, fontFamily: CZCIONKA }}>Wczytaj</Text>
               </Pressable>
               <Pressable onPress={() => usun(m)} accessibilityLabel={`Usuń zapis ${m.nazwa}`} style={({ pressed }) => [{ width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", marginLeft: 8, borderWidth: 1, borderColor: "rgba(255,100,112,0.45)", opacity: pressed ? 0.6 : 1 }]}>

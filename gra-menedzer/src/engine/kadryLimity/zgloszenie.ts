@@ -173,7 +173,7 @@ export function przelaczZgloszenie(s: StanGry, zId: string): string {
   }
   st.wyc.push(zId);
   synchronizujZgloszenie(s);
-  return `${z.imie} ${z.nazwisko} wycofany ze zgłoszenia — zwolnił miejsce na liście, w meczach ligowych nie zagra.`;
+  return `${imieINazwisko(z)} wycofany ze zgłoszenia — zwolnił miejsce na liście, w meczach ligowych nie zagra.`;
 }
 
 /** Gracz: przesuń zawodnika do niższego zespołu klubu (rezerwy) — zwalnia miejsce w kadrze pierwszego zespołu. */

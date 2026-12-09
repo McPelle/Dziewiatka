@@ -19,7 +19,7 @@ const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 
 export interface StatNaglowka { e: string; v: ReactNode; kolor?: string }
 /** Długie wartości paska liczb („6,03 mln zł”) zmniejszamy, żeby mieściły się w kolumnie telefonu (adjustsFontSizeToFit nie działa na webie). */
-const rozmiarLiczby = (t: string, duzy: boolean, ile: number) => {
+export const rozmiarLiczby = (t: string, duzy: boolean, ile: number) => {
   const miesci = (duzy ? 12 : 8) * (4 / Math.max(2, ile));
   return t.length <= miesci ? null : { fontSize: Math.max(11.5, Math.floor(((duzy ? 19 : 16) * miesci) / t.length * 10) / 10), lineHeight: duzy ? 24 : 21 };
 };

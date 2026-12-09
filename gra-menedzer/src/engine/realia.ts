@@ -17,7 +17,8 @@ import { proceduraLicencyjna } from "./licencjaKlubu";
 import { zezwolenieNaImprezy } from "./bezpieczenstwo";
 
 import { GWARA_GEN } from "../data/wojewodztwaGen";
-import { zMiejscowosci } from "./audyt2026/miejsce";
+import { doMiejscowosci, zMiejscowosci } from "./audyt2026/miejsce";
+import { czKlubu } from "./audyt2026/rodzaj";
 const moj = (s: StanGry) => s.kluby[s.mojKlub];
 const kadra = (s: StanGry): Zawodnik[] => moj(s).zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
 /** Typ mojej ligi wg nazwy (numer szczebla różni się między województwami — np. w MZPN okręgówka to poziom 7). */
@@ -265,7 +266,7 @@ export function tydzienRealiow4(s: StanGry, r: number, n: number): string[] {
     const cudze = (liga.wyniki[s.kolejka] ?? []).filter((w) => w.dom !== k.id && w.gosc !== k.id && !w.walkower);
     const w = cudze.length ? wybierz(cudze) : null;
     if (w) { w.gd = 3; w.gg = 0; w.walkower = true; const g = s.kluby[w.gosc]; if (g) g.kasa -= k.poziom >= 8 ? 400 : 600;
-      out.push(`📋 Wydział Gier ${z.skrot}: ${g?.nazwa} nie przyjechał na mecz do ${s.kluby[w.dom]?.miasto} (brak składu) — walkower 3:0, grzywna i zwrot kosztów organizacji meczu gospodarzowi.`); }
+      out.push(`📋 Wydział Gier ${z.skrot}: ${g?.nazwa} ${czKlubu(g?.nazwa ?? "", "nie przyjechał", "nie przyjechali")} na mecz ${doMiejscowosci(s.kluby[w.dom]?.miasto ?? "")} (brak składu) — walkower 3:0, grzywna i zwrot kosztów organizacji meczu gospodarzowi.`); }
   }
   // #11 Superpuchar regionu (zdobywca pucharu ZPN vs mistrz IV ligi) — tylko tam, gdzie ZPN go realnie organizuje (data/nagrodyZpn.ts:
   // np. Superpuchar Dolnego Śląska — patera i medale; nagród pieniężnych nie potwierdzono). Na otwarcie sezonu.

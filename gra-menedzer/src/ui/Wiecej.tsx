@@ -44,6 +44,9 @@ import { M } from "./motyw";
 import { KafelIkony } from "./Ikona";
 import { leniwy } from "./leniwe/leniwy";
 import { useUklad } from "./ds/responsywnosc";
+import { NaglowekZakladki, TytulSekcji, kwotaSkrot } from "./ds/ekrany";
+import { Ikona } from "./Ikona";
+import { kaskada } from "./ds/ruch";
 // Reprezentacje: kawałek ładowany przy pierwszym otwarciu (generatorReprezentacji + ekran)
 const EkranReprezentacji = leniwy(() => import("./reprezentacje/EkranReprezentacji").then((m) => m.EkranReprezentacji));
 // Głosy gry i generator głosów (ui/glosy) — kawałek ładowany przy pierwszym otwarciu
@@ -131,10 +134,13 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   return (
     <View style={st.ekran}>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        <View style={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 2 }}>
-          <Text style={st.tytul}>Centrum klubu</Text>
-          <Text style={[st.maly, { marginTop: 3 }]}>{klub.nazwa} — wszystkie działy w jednym miejscu.</Text>
-        </View>
+        {/* belka ekranu w barwach klubu — ten sam klocek co zakładki kariery (ds/ekrany NaglowekZakladki, etap 3) */}
+        <NaglowekZakladki nadtytul="Centrum klubu" tytul={klub.nazwa} podtytul="Wszystkie działy w jednym miejscu" znak={<Herb klub={klub} rozmiar={44} />}
+          statystyki={[
+            { e: "Działy", v: WPISY.length },
+            { e: "Kasa", v: kwotaSkrot(klub.kasa), kolor: klub.kasa < 0 ? K.czerwony : K.zielony },
+            { e: "Sezon", v: `${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}` },
+          ]} />
         <View style={{ flexDirection: "row", gap: 8, marginHorizontal: 12, marginTop: 10 }}>
           <Pressable
             onPress={async () => {
@@ -143,14 +149,14 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             }}
             style={({ pressed }) => [st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, borderColor: akcentA(0.55), opacity: pressed ? 0.9 : 1 }]}
           >
-            <Text style={st.przyciskDrugiTekst}>⚡ Szybki zapis</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}><Ikona nazwa="blyskawica" rozmiar={16} kolor={M.akcent} /><Text style={st.przyciskDrugiTekst}>Szybki zapis</Text></View>
             <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", fontFamily: CZCIONKA }}>{s.slotId ? "nadpisuje zapis tej kariery" : "tworzy zapis tej kariery"}</Text>
           </Pressable>
           <Pressable
             onPress={() => setOknoZapisu(true)}
             style={({ pressed }) => [{ flex: 1, backgroundColor: M.akcent, borderRadius: 14, paddingVertical: 14, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.9 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 4px 0 #9c6a07, 0 10px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.7)", transform: pressed ? "translateY(3px)" : "none" }) }]}
           >
-            <Text style={{ color: K.naZlocie, fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>💾 Zapisz jako…</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><Ikona nazwa="dyskietka" rozmiar={17} kolor={K.naZlocie} /><Text style={{ color: K.naZlocie, fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>Zapisz jako…</Text></View>
             <Text style={{ color: K.naZlocie, fontSize: 10.5, fontFamily: CZCIONKA }}>wybierz slot / nowy / plik</Text>
           </Pressable>
         </View>
@@ -160,16 +166,16 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <ZapiszGre s={s} otwarte={oknoZapisu} onClose={() => setOknoZapisu(false)} />
         {GRUPY.map((grupa) => (
           <View key={grupa} style={{ marginTop: 14 }}>
-            <Text style={[st.naglowek, { marginHorizontal: 16, marginBottom: 8 }]}>{grupa}</Text>
+            <TytulSekcji tytul={grupa} kolor={KOLOR_GRUPY[grupa]} licznik={WPISY.filter((w) => w.grupa === grupa).length} styl={{ marginTop: 0, marginBottom: 8 }} />
             <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8 }}>
-              {WPISY.filter((w) => w.grupa === grupa).map((w) => (
-                <View key={w.key} style={{ width: szerKafla as unknown as number, padding: 4 }}>
+              {WPISY.filter((w) => w.grupa === grupa).map((w, i) => (
+                <View key={w.key} style={{ width: szerKafla as unknown as number, padding: 4, ...kaskada(i, 30) }}>
                   <Pressable
-                    onPress={() => setOtw(w.key)}
+                    onPress={() => setOtw(w.key)} accessibilityRole="button" accessibilityLabel={`${w.nazwa}: ${w.opis}`}
                     style={({ pressed }) => [{
                       backgroundColor: K.karta, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: K.linia, borderTopWidth: 3, borderTopColor: KOLOR_GRUPY[grupa] ?? K.akcent2,
-                      opacity: pressed ? 0.9 : 1, minHeight: 112, ...cien,
-                      ...web({ backgroundColor: "rgba(16,27,42,0.84)", backgroundImage: `linear-gradient(160deg, ${(KOLOR_GRUPY[grupa] ?? "#1ee68f")}26 0%, rgba(255,255,255,0.03) 45%, rgba(10,16,26,0.4) 100%)`, boxShadow: pressed ? "0 1px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)" : "0 4px 0 rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10)", transform: pressed ? "translateY(3px)" : "none", transition: "transform 80ms, box-shadow 80ms" }),
+                      minHeight: 112, ...cien, transform: [{ translateY: pressed ? 3 : 0 }],
+                      ...web({ backgroundColor: "rgba(16,27,42,0.84)", backgroundImage: `linear-gradient(160deg, ${(KOLOR_GRUPY[grupa] ?? "#1ee68f")}26 0%, rgba(255,255,255,0.03) 45%, rgba(10,16,26,0.4) 100%)`, boxShadow: pressed ? "0 1px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)" : "0 4px 0 rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10)" }),
                     }]}
                   >
                     <View style={{ marginBottom: 10, alignSelf: "flex-start" }}><KafelIkony znak={w.ikona} kolor={KOLOR_GRUPY[grupa] ?? M.akcent} /></View>
@@ -182,7 +188,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           </View>
         ))}
         {/* widżety klubu pod kafelkami działów — menu zaczyna się od razu pod zapisem */}
-        <Text style={[st.naglowek, { marginHorizontal: 16, marginTop: 18, marginBottom: 0 }]}>Klub i otoczenie</Text>
+        <TytulSekcji tytul="Klub i otoczenie" styl={{ marginTop: 20 }} />
         <Osiagniecia s={s} odswiez={odswiez} />
         <MapaWojewodztwa s={s} odswiez={odswiez} />
         <WydzialGier s={s} odswiez={odswiez} />

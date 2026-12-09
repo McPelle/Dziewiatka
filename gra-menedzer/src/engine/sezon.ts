@@ -809,6 +809,15 @@ function konferencjaPrzedKolejka(s: StanGry) {
   if (k) ustawKonferencje(s, "przed", k.media, k.pytania);
 }
 
+/** Audyt r7: odzew zaczyna się od nazwiska/nazwy („Gorzędowski uskrzydlony”, „Legia…”) — po myślniku zostaje wielka litera. */
+function odzewOdNazwy(s: StanGry, odzew: string, zawId?: string): boolean {
+  const w = odzew.split(/[\s,.:;!?—–-]/)[0] ?? "";
+  if (!w || w.length < 2 || w.slice(1) === w.slice(1).toUpperCase()) return true; // skrót (PZPN, VAR) — bez zmian
+  const z = zawId ? s.zawodnicy[zawId] : undefined;
+  if (z && (w === z.nazwisko || w === z.imie)) return true;
+  const mk = s.kluby[s.mojKlub];
+  return !!mk && mk.nazwa.split(" ").includes(w);
+}
 /** Odpowiedź na pytanie konferencji: morale (drużyna i zawodnik), zarząd, kibice, motywacja; potem kolejne pytanie. */
 export function odpowiedzKonferencja(s: StanGry, idx: number) {
   const k = s.konferencja;
@@ -821,7 +830,7 @@ export function odpowiedzKonferencja(s: StanGry, idx: number) {
     if (o.motywacja) s.motywacjaMeczu = Math.max(-0.05, Math.min(0.05, (s.motywacjaMeczu ?? 0) + o.motywacja));
     if (o.zawodnik && s.zawodnicy[o.zawodnik.id]) { const z = s.zawodnicy[o.zawodnik.id]; z.morale = Math.max(0, Math.min(100, z.morale + o.zawodnik.morale)); }
     const red = k.dziennikarz?.redakcja ?? k.media;
-    wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? (/[„"]/.test(o.naglowek) ? `${o.naglowek} — ` : `„${o.naglowek}” — `) : ""}${o.naglowek && o.odzew ? o.odzew.charAt(0).toLowerCase() + o.odzew.slice(1) : o.odzew}`); // r6: po myślniku małą literą
+    wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? (/[„"]/.test(o.naglowek) ? `${o.naglowek} — ` : `„${o.naglowek}” — `) : ""}${o.naglowek && o.odzew && !odzewOdNazwy(s, o.odzew, o.zawodnik?.id) ? o.odzew.charAt(0).toLowerCase() + o.odzew.slice(1) : o.odzew}`); // r6: po myślniku małą literą
     // studio sędziów: publiczna krytyka sędziego → organ dyscyplinarny (upomnienie / nagana / kara pieniężna — generatorSedziow/kary.ts)
     { const ost = ostroscKrytyki(k.kontekst, o.tekst); if (ost) karaZaKrytyke(s, { kto: `trener ${dopKlubu(s.kluby[s.mojKlub]?.nazwa ?? "")}`.trim(), klubId: s.mojKlub, ostrosc: ost, klucz: `${s.sezon}:${s.kolejka}:${k.typ ?? "konf"}` }); }
   } else if (idx < 0 && k.typ) {
@@ -1731,7 +1740,7 @@ function tydzien(s: StanGry) {
       // ambitny zawodnik w sile wieku nie chce schodzić o 2+ szczeble — kupiec z niższej ligi dostaje odmowę od samego zawodnika
       if (kupiec.poziom >= moj.poziom + 2 && z.wiek <= 29 && !z.prosiOTransfer && szansa(0.6)) continue;
       s.oferty.push({ zawodnikId: z.id, klubId: kupiec.id, kwota, waznaDo: s.kolejka + 2 });
-      wiadomosc(s, `🏷 ${kupiec.nazwa} (${zasiegOferty(s, moj, kupiec)}) oferuje ${zl(kwota)} za wystawionego ${imieINazwisko(z)} — wywoławcza ${zl(ask)}.`);
+      wiadomosc(s, `🏷 ${kupiec.nazwa} (${zasiegOferty(s, moj, kupiec)}) oferuje ${zl(kwota)} za wystawionego na sprzedaż ${bierOsoby(z)} — wywoławcza ${zl(ask)}.`);
     }
     // 1b) Talent przerasta ligę: kluby z wyższych szczebli zgłaszają się same (również po amatorów — odstępne).
     for (const z of moj.zawodnicy.map((id) => s.zawodnicy[id])) {

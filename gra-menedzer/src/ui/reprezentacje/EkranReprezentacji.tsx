@@ -22,6 +22,9 @@ import { ProfilKadrowicza, WierszKadrowicza, type DaneKadrowicza } from "./Wiers
 import { KartaMeczuR } from "./KartaMeczuR";
 import { imieINazwisko } from "../../engine/odmiana";
 import { dec } from "../format";
+import { ChipIkony } from "../ds/ekranyGry";
+import { NaglowekZakladki, PasekArkusza } from "../ds/ekrany";
+import { KOL, TYP } from "../ds/tokeny";
 const SwiatReprezentacji = leniwy(() => import("./SwiatReprezentacji").then((m) => m.SwiatReprezentacji)); // generatorSwiataReprezentacji: rozgrywki świata, ranking, archiwum
 
 type Zakladka = "kadry" | "stroje" | "sztab" | "terminarz" | "tabele" | "powolani" | "ranking" | "historia" | "sciezka" | "regulaminy" | "selekcjoner" | "swiat";
@@ -33,8 +36,11 @@ function Chip({ t, aktywny, onPress }: { t: string; aktywny: boolean; onPress: (
   return <Pressable onPress={onPress} style={[st.chip, { marginRight: 6, marginBottom: 6, paddingHorizontal: 12, borderWidth: 1, borderColor: K.linia, backgroundColor: K.karta2 }, aktywny && st.chipAktywny]}>
     <Text style={[{ color: K.tekst, fontSize: 13, fontWeight: "700" }, aktywny && st.chipTekstAktywny]}>{t}</Text></Pressable>;
 }
+/** Nagłówek karty: pasek akcentu, ikona wektorowa, wersaliki (jak ds/ekrany TytulSekcji), linia do prawej. */
 function Naglowek({ ikona, t }: { ikona: string; t: string }) {
-  return <View style={[st.wiersz, { gap: 8, marginBottom: 6 }]}><IkonaLubEmoji znak={ikona} rozmiar={18} /><Text style={st.naglowek}>{t}</Text></View>;
+  return <View style={[st.wiersz, { gap: 8, marginBottom: 8, minHeight: 24 }]}>
+    <View style={{ width: 3, height: 16, borderRadius: 2, backgroundColor: M.akcent }} /><IkonaLubEmoji znak={ikona} rozmiar={17} kolor={M.akcent} />
+    <Text numberOfLines={1} style={[TYP.etykieta, { color: "#dce8f5", flexShrink: 1 }]}>{t}</Text><View style={{ flex: 1, height: 1, backgroundColor: KOL.linia }} /></View>;
 }
 
 export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
@@ -169,7 +175,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
       </View>
       <View style={st.karta}>
         <Naglowek ikona="🏅" t="Najwięcej występów w kadrze A (zawodnicy w grze)" />
-        {reprez.map((z, i) => <Pressable key={z.id} onPress={() => setProfil(z.id)} style={{ minHeight: 34, justifyContent: "center" }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{i + 1}. {z.imie} {z.nazwisko} — {z.kadraStat!.mecze} m., {z.kadraStat!.gole} g.</Text></Pressable>)}
+        {reprez.map((z, i) => <Pressable key={z.id} onPress={() => setProfil(z.id)} style={{ minHeight: 44, justifyContent: "center" }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{i + 1}. {z.imie} {z.nazwisko} — {z.kadraStat!.mecze} m., {z.kadraStat!.gole} g.</Text></Pressable>)}
       </View>
     </>;
   } else if (zak === "sciezka") {
@@ -182,7 +188,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
       </View>
       <View style={st.karta}>
         <Naglowek ikona="📋" t="Twoi zawodnicy w kadrach" />
-        {wKadrach.length ? wKadrach.map((z) => <Pressable key={z.id} onPress={() => setProfil(z.id)} style={{ minHeight: 34, justifyContent: "center" }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{z.imie} {z.nazwisko} <Text style={st.maly}>· {(z.kadry ?? []).filter((k) => k.druzyna.startsWith("Polska")).map((k) => `${k.druzyna}: ${k.mecze}/${k.gole}`).join(" · ")}</Text></Text></Pressable>) : <Text style={st.maly}>Na razie nikt — forma i minuty w klubie to przepustka do kadry.</Text>}
+        {wKadrach.length ? wKadrach.map((z) => <Pressable key={z.id} onPress={() => setProfil(z.id)} style={{ minHeight: 44, justifyContent: "center" }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{z.imie} {z.nazwisko} <Text style={st.maly}>· {(z.kadry ?? []).filter((k) => k.druzyna.startsWith("Polska")).map((k) => `${k.druzyna}: ${k.mecze}/${k.gole}`).join(" · ")}</Text></Text></Pressable>) : <Text style={st.maly}>Na razie nikt — forma i minuty w klubie to przepustka do kadry.</Text>}
         <Text style={[st.naglowek, { marginTop: 10 }]}>Kadry wojewódzkie (Twoja akademia)</Text>
         {kw.length ? kw.map((z) => <WierszKadrowicza key={z.id} s={s} imie={z.imie} nazwisko={z.nazwisko} klub={s.kluby[s.mojKlub]?.nazwa} onPress={() => setProfil(z.id)} />) : <Text style={st.maly}>Brak powołań do kadry wojewódzkiej w tym roku.</Text>}
       </View>
@@ -214,10 +220,19 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
 
   return <View style={{ flex: 1 }}>
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>
-      <View style={{ paddingHorizontal: 12, paddingTop: 8 }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>{ZAKLADKI.map(([k, t]) => <Chip key={k} t={t} aktywny={zak === k} onPress={() => { setZak(k); setInfo(null); }} />)}</ScrollView>
+      {/* belka ekranu (ds/ekrany NaglowekZakladki, etap 3): ranking FIFA, selekcjoner kadry A, Twoi kadrowicze */}
+      <NaglowekZakladki nadtytul="PZPN · kadry od A do U-15" tytul="Reprezentacje Polski" ikona="🇵🇱"
+        podtytul={`Selekcjoner kadry A: ${selekcjoner(st0, "A")}`}
+        statystyki={[
+          { e: "Ranking FIFA", v: `${st0.ranking.miejsce}.`, kolor: M.akcent },
+          { e: "Kadry", v: KATEGORIE.length },
+          { e: "Twoi w kadrach", v: s.kluby[s.mojKlub]?.zawodnicy.filter((id) => (s.zawodnicy[id]?.kadry ?? []).some((k) => k.druzyna.startsWith("Polska"))).length ?? 0 },
+        ]} />
+      <View style={{ paddingHorizontal: 12, paddingTop: 10 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -12 }} contentContainerStyle={{ paddingHorizontal: 12 }}>
+          {ZAKLADKI.map(([k, t, ik]) => <ChipIkony key={k} ikona={ik} tekst={t} aktywny={zak === k} onPress={() => { setZak(k); setInfo(null); }} />)}
+        </ScrollView>
         {zak !== "ranking" && zak !== "sciezka" && zak !== "selekcjoner" && zak !== "regulaminy" && zak !== "swiat" && wyborKat}
-        <Text style={[st.maly, { fontSize: 12 }]}>Ranking FIFA: {st0.ranking.miejsce}. · selekcjoner kadry A: {selekcjoner(st0, "A")}</Text>
         {info && <Text style={[st.maly, { color: M.akcent, marginTop: 4 }]}>{info}</Text>}
       </View>
       {tresc}
@@ -227,7 +242,7 @@ export function EkranReprezentacji({ s, odswiez }: { s: StanGry; odswiez: () => 
     <ProfilKadrowicza s={s} z={profilPoza} onClose={() => setProfilPoza(null)} />
     <Modal visible={!!rywal} animationType="slide" onRequestClose={() => setRywal(null)}>
       <View style={{ flex: 1, backgroundColor: K.tlo }}>
-        <Pressable onPress={() => setRywal(null)} style={{ padding: 12 }}><Text style={[st.tekst, { color: M.akcent, fontWeight: "700" }]}>← Zamknij podgląd rywala</Text></Pressable>
+        <PasekArkusza nadtytul={rywal ? `Rywal · ${rywal}` : "Rywal"} onZamknij={() => setRywal(null)} etykieta="Zamknij podgląd rywala" />
         {rywal && <PodgladReprezentacji s={s} kraj={rywal} katStart={kat} />}
       </View>
     </Modal>

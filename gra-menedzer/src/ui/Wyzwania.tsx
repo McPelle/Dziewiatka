@@ -11,6 +11,15 @@ import { CZCIONKA, K, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { BelkaEkranu } from "./ds/naglowki";
 import { WyborRegionu } from "./WyborRegionu";
+import { TytulSekcji } from "./ds/ekrany";
+import { Ikona, KafelIkony, ikonaDla } from "./Ikona";
+import { KOL, ODST, PROM, TYP, CIEN, GRAD, WEB } from "./ds/tokeny";
+import { kaskada } from "./ds/ruch";
+import { M, akcentA } from "./motyw";
+
+// ikona wektorowa scenariusza (emoji z engine/wyzwania → zestaw ikon gry; brak odpowiednika → emoji)
+const IKONA_WYZWANIA: Record<string, string> = { "🧗": "wykres", "🛟": "krzyz", "🏰": "tarcza", "⚔️": "flaga", "⚔": "flaga", "🚒": "ogien", "👠": "puchar" };
+const ikonaWyzwania = (e: string) => IKONA_WYZWANIA[e] ?? ikonaDla(e);
 
 export function Wyzwania({ onStart, onWstecz, ukonczone }: { onStart: (s: StanGry) => void; onWstecz: () => void; ukonczone?: Record<string, boolean | undefined> }) {
   const [region, setRegion] = useState(() => Math.max(0, SCIEZKI.findIndex((x) => x.nazwa.startsWith("Pomorskie"))));
@@ -30,23 +39,34 @@ export function Wyzwania({ onStart, onWstecz, ukonczone }: { onStart: (s: StanGr
     <BelkaEkranu tytul="Wyzwania" ikona="🎯" podtytul="Scenariusze z celem i terminem — klub dobiera gra" onWstecz={onWstecz} />
     <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 14, paddingBottom: 40 }}>
       <Text style={st.maly}>Gotowe scenariusze z celem i terminem. Klub dobiera gra — Ty masz dowieźć wynik. Po wyzwaniu kariera toczy się dalej normalnie.</Text>
-      <TextInput value={trener} onChangeText={setTrener} placeholder="Imię i nazwisko trenera" placeholderTextColor={K.szary} style={[st.input, { marginTop: 12 }]} />
-      <Text style={[st.naglowek, { marginTop: 12 }]}>Region</Text>
+      <TextInput value={trener} onChangeText={setTrener} placeholder="Imię i nazwisko trenera" placeholderTextColor={K.szary} accessibilityLabel="Imię i nazwisko trenera" style={[st.input, { marginTop: 12 }]} />
+      <TytulSekcji tytul="Region" styl={{ marginHorizontal: 0, marginBottom: ODST.s }} />
       <WyborRegionu region={region} onWybierz={setRegion} />
-      {WYZWANIA.map((d) => { const id = d.wybierzKlub(s); const k = id ? s.kluby[id] : null; const ok = ukonczone?.[`wyz_${d.id}`]; return (
-        <View key={d.id} style={[st.karta, { marginHorizontal: 0, padding: 14, borderColor: ok ? K.akcent2 : K.linia }]}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Text style={{ fontSize: 30 }}>{d.ikona}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={[st.tekst, { fontSize: 16, fontWeight: "900" }]}>{d.nazwa}{ok ? "  ✅" : ""}</Text>
-              <Text style={{ color: K.akcent, fontSize: 12 }}>{"★".repeat(d.trudnosc)}{"☆".repeat(3 - d.trudnosc)} · {d.sezony} {d.sezony === 1 ? "sezon" : "sezony"}</Text>
+      <TytulSekcji tytul="Scenariusze" licznik={WYZWANIA.length} styl={{ marginHorizontal: 0 }} />
+      {WYZWANIA.map((d, i) => { const id = d.wybierzKlub(s); const k = id ? s.kluby[id] : null; const ok = ukonczone?.[`wyz_${d.id}`]; const ik = ikonaWyzwania(d.ikona); return (
+        <View key={d.id} style={{ marginTop: ODST.m, padding: ODST.l - 2, borderRadius: PROM.l, overflow: "hidden", borderWidth: 1, borderColor: ok ? K.akcent2 : KOL.linia, backgroundColor: KOL.pow1, ...CIEN[1],
+          ...(WEB ? { backgroundColor: "rgba(14,24,38,0.97)", backgroundImage: GRAD.karta } as object : {}), ...kaskada(i, 35) }}>
+          <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: d.trudnosc === 3 ? KOL.blad : d.trudnosc === 2 ? KOL.ostrzezenie : KOL.sukces }} />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            {ik ? <KafelIkony nazwa={ik} rozmiar={46} /> : <Text style={{ fontSize: 30 }}>{d.ikona}</Text>}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text numberOfLines={1} style={[TYP.h3, { color: KOL.tekst }]}>{d.nazwa}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 2, marginTop: 2 }}>
+                {[1, 2, 3].map((n) => <Ikona key={n} nazwa="gwiazda" rozmiar={14} kolor={n <= d.trudnosc ? M.akcent : "rgba(255,255,255,0.2)"} wypelnienie={n <= d.trudnosc ? 0.9 : 0} />)}
+                <Text style={[TYP.mikro, { color: KOL.tekst3, marginLeft: 6 }]}>{d.sezony} {d.sezony === 1 ? "sezon" : "sezony"}</Text>
+              </View>
             </View>
+            {ok ? <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 26, borderRadius: PROM.pelny, backgroundColor: "rgba(63,212,127,0.14)", borderWidth: 1, borderColor: "rgba(63,212,127,0.5)" }}>
+              <Ikona nazwa="zaznacz" rozmiar={13} kolor={KOL.sukces} grubosc={2.6} /><Text style={{ color: KOL.sukces, fontSize: 11, fontWeight: "900" }}>ZALICZONE</Text></View> : null}
           </View>
-          <Text style={[st.maly, { marginTop: 6 }]}>{d.opis}</Text>
-          {k ? <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
-            <Herb klub={k} rozmiar={30} />
-            <View style={{ flex: 1 }}><Text style={[st.tekst, { fontSize: 13.5 }]}>{k.nazwa}</Text><Text style={[st.maly, { fontSize: 11.5 }]}>{nazwaLigi(s.ligi[k.poziom - 1]?.nazwa)}</Text></View>
-            <Pressable onPress={() => start(d)} style={[st.przyciskMaly, { borderColor: K.akcent, minHeight: 44, justifyContent: "center", marginBottom: 0 }]}><Text style={st.przyciskMalyTekst}>Podejmij ›</Text></Pressable>
+          <Text style={[st.maly, { marginTop: 8 }]}>{d.opis}</Text>
+          {k ? <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: KOL.linia }}>
+            <Herb klub={k} rozmiar={34} />
+            <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={[st.tekst, { fontSize: 13.5, fontWeight: "800" }]}>{k.nazwa}</Text><Text numberOfLines={1} style={[st.maly, { fontSize: 11.5 }]}>{nazwaLigi(s.ligi[k.poziom - 1]?.nazwa)}</Text></View>
+            <Pressable onPress={() => start(d)} accessibilityRole="button" accessibilityLabel={`Podejmij wyzwanie ${d.nazwa}`}
+              style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 14, borderRadius: PROM.pelny, justifyContent: "center", backgroundColor: akcentA(0.16), borderWidth: 1, borderColor: M.akcent, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+              <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 13 }}>Podejmij ›</Text>
+            </Pressable>
           </View> : <Text style={[st.maly, { marginTop: 6 }]}>Niedostępne w tym regionie.</Text>}
         </View>); })}
     </ScrollView>
