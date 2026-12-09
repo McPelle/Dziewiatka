@@ -2,7 +2,7 @@
 // Kompozycja z klocków (założyciele × obiekt × barwy × ambicje; sponsor × branża; stadion × źródło finansowania…),
 // deterministycznie z ziarna świata i danych wpisu — ten sam wpis zawsze daje ten sam tekst.
 import { bierKlubu, bierOsoby, dopKlubu, dopOsoby, narzKlubu, zKlubem } from "../odmiana";
-import { czKlubu } from "../audyt2026/rodzaj";
+import { czTer } from "../audyt2026/rodzaj";
 import { odm } from "../losuj";
 import type { StanGry } from "../types";
 import { faktyKlubu, mediaKlubu } from "../generatorSwiata/fakty";
@@ -117,7 +117,7 @@ export function tekstEpoki(s: StanGry, w: WpisKroniki): TekstWpisu {
       ikona = "🧢";
       { // audyt r8: „Błękitni sięga po Kowalczyk”, „poprowadził Kania Gostyń”, „Zastępuje Michał Nowicki” → liczba klubu i biernik
         const os = (x: string) => { const c = x.trim().split(/\s+/); return { imie: c.slice(0, -1).join(" "), nazwisko: c[c.length - 1] ?? "" }; };
-        nag = los.z([`${A} nowym trenerem ${Kd}`, `Awans trenera: ${A} przechodzi do ${dopKlubu(K)}`, `${K} ${czKlubu(K, "sięga", "sięgają")} po ${bierOsoby(os(A))}`]);
+        nag = los.z([`${A} nowym trenerem ${Kd}`, `Awans trenera: ${A} przechodzi do ${dopKlubu(K)}`, `${K} ${czTer(K, "sięga", "sięgają")} po ${bierOsoby(os(A))}`]);
         lead = `Szkoleniowiec, który poprowadził ${B ? bierKlubu(B) : "poprzedni klub"} do sukcesu, dostał angaż piętro wyżej. Zastępuje ${C ? bierOsoby(os(C)) : "poprzednika"}.`;
       }
       break;

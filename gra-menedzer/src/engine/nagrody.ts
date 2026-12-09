@@ -20,7 +20,7 @@ export function ligaWDopelniaczu(nazwa: string): string {
     .replace(/^Klasa /, "klasy ")
     .replace(/^((?:[IVX]+|Betclic \d\.|\d\.) )(L|l)iga\b/, (_m, a: string, l: string) => `${a}${l}igi`)
     // przymiotnik województwa zaraz po nazwie: „IV ligi pomorska” → „IV ligi pomorskiej”, „klasy A zachodniopomorska” → „…pomorskiej”
-    .replace(/^((?:klasy [ABC]|klasy okręgowej|ligi okręgowej|(?:[IVX]+|Betclic \d\.|\d\.) [Ll]igi) [a-ząćęłńóśźż-]+)(sk|ck|dzk)a\b/, (_m, a: string, b: string) => `${a}${b}iej`);
+    .replace(/^((?:klasy [ABC]|klasy okręgowej|ligi okręgowej|(?:[IVX]+|Betclic \d\.|\d\.) [Ll]igi)(?: —)? [a-ząćęłńóśźż-]+)(sk|ck|dzk)a\b/, (_m, a: string, b: string) => `${a}${b}iej`);
 }
 
 const MIES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];

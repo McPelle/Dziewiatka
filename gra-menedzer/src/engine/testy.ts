@@ -195,6 +195,8 @@ export function odrzucKandydata(s: StanGry, id: string): void {
   s.testRynek = (s.testRynek ?? []).filter((x) => x !== id);
   if (s.okres?.kandydaci) s.okres.kandydaci = s.okres.kandydaci.filter((x) => x !== id);
   zapamietajOdrzuconego(s, id);
+  // wyróżniony ze sparingu, który już jest u Ciebie na testach (wzięty z listy „Dostępni na testy”) — odrzucenie z listy wyróżnionych nie przerywa testu
+  if ((s.kluby[s.mojKlub]?.testowani ?? []).includes(id)) return;
   const z = s.zawodnicy[id]; if (!z) return;
   z.test = undefined;
   if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id);
