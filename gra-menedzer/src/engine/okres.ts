@@ -12,7 +12,7 @@ import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
 import { generujKariere, kontraktTyp, dlugoscKontraktu, nowyZawodnik, pensjaDla, przejscieDoKlubu, KADRA } from "./swiat";
 import { okresyDlaPoziomu } from "./kalendarz";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
-import { mozeTesty, obserwujTestowanych, odswiezRynekTestow, wezNaTesty } from "./testy";
+import { mozeTesty, obserwujTestowanych, odswiezRynekTestow, wezNaTesty, odrzucKandydata as odrzucNaTesty } from "./testy";
 import type { StanGry, Zawodnik } from "./types";
 import { wazeniePoUrlopie } from "./budowaGra";
 import { um } from "./umiejetnosci";
@@ -211,13 +211,14 @@ void kontraktTyp; void generujKariere; void przejscieDoKlubu; void zapiszTransfe
 
 /** Odrzucenie wyróżnionego — znika z listy (zostaje wolnym zawodnikiem na rynku; może go podpisać inny klub). */
 export function odrzucKandydata(s: StanGry, id: string): void {
-  if (s.okres) s.okres.kandydaci = (s.okres.kandydaci ?? []).filter((x) => x !== id);
+  odrzucNaTesty(s, id); // zapamiętany jako odrzucony — nie wraca też na listę „Dostępni na testy”
 }
 /** Odrzucenie wszystkich wyróżnionych naraz. */
 export function odrzucWszystkichKandydatow(s: StanGry): number {
-  const n = (s.okres?.kandydaci ?? []).filter((id) => s.zawodnicy[id] && !s.zawodnicy[id].klubId).length;
+  const ids = (s.okres?.kandydaci ?? []).filter((id) => s.zawodnicy[id] && !s.zawodnicy[id].klubId);
+  for (const id of [...(s.okres?.kandydaci ?? [])]) odrzucNaTesty(s, id);
   if (s.okres) s.okres.kandydaci = [];
-  return n;
+  return ids.length;
 }
 /** Wyróżniony na testy (IV liga i niżej, otwarte okno) — zamiast podpisywać od razu, sprawdzasz go na treningach. */
 export function kandydatNaTesty(s: StanGry, id: string): string | null {
@@ -225,7 +226,7 @@ export function kandydatNaTesty(s: StanGry, id: string): string | null {
   s.testRynek = [...new Set([...(s.testRynek ?? []), id])];
   const b = wezNaTesty(s, id);
   if (b) { s.testRynek = (s.testRynek ?? []).filter((x) => x !== id); return b; }
-  odrzucKandydata(s, id);
+  if (s.okres) s.okres.kandydaci = (s.okres.kandydaci ?? []).filter((x) => x !== id); // wzięty na testy — tylko znika z listy wyróżnionych
   return null;
 }
 

@@ -63,8 +63,7 @@ export function odswiezRynekTestow(s: StanGry): void {
   const skaut = poziomSztabu(s, "skaut");
   const [lo, hi] = zakresUmiej(moj.poziom);
   // 1) wolni zawodnicy z rynku pasujący poziomem
-  const odr = (s as unknown as { _odrzTesty?: { sezon: number; ids: string[] } })._odrzTesty;
-  const odrzuceni = new Set(odr && odr.sezon === s.sezon ? odr.ids : []);
+  const odrzuceni = odrzuceniNaTesty(s);
   const wolni = s.wolni.filter((id) => { const z = s.zawodnicy[id]; return z && !odrzuceni.has(id) && z.umiej >= lo - 8 && z.umiej <= hi + 2; });
   for (const id of wolni.slice(0, 5)) {
     if (s.testRynek.includes(id)) continue;
@@ -181,12 +180,21 @@ export function obserwujTestowanych(s: StanGry, ile: number): string[] {
   return out;
 }
 
-/** Odrzucenie kandydata na testy — znika z listy i nie wraca do końca sezonu (wraca na rynek wolnych zawodników). */
+/** Zawodnicy odrzuceni przez gracza (z listy testów albo wyróżnionych w okresie przygotowawczym) — nie wracają już na żadną z tych list.
+ *  Trzymane w zapisie (`_odrzTesty`, stare zapisy z polem `sezon` działają — pole jest ignorowane); limit 2000 ostatnich. */
+export function odrzuceniNaTesty(s: StanGry): Set<string> {
+  return new Set((s as unknown as { _odrzTesty?: { ids: string[] } })._odrzTesty?.ids ?? []);
+}
+function zapamietajOdrzuconego(s: StanGry, id: string): void {
+  const odr = ((s as unknown as { _odrzTesty?: { sezon?: number; ids: string[] } })._odrzTesty ??= { ids: [] });
+  if (!odr.ids.includes(id)) odr.ids.push(id);
+  if (odr.ids.length > 2000) odr.ids.splice(0, odr.ids.length - 2000);
+}
+/** Odrzucenie kandydata na testy — znika z listy i już nie wraca (ani na testy, ani wśród wyróżnionych); zostaje wolnym zawodnikiem dla innych klubów. */
 export function odrzucKandydata(s: StanGry, id: string): void {
   s.testRynek = (s.testRynek ?? []).filter((x) => x !== id);
-  const odr = ((s as unknown as { _odrzTesty?: { sezon: number; ids: string[] } })._odrzTesty ??= { sezon: s.sezon, ids: [] });
-  if (odr.sezon !== s.sezon) { odr.sezon = s.sezon; odr.ids = []; }
-  odr.ids.push(id);
+  if (s.okres?.kandydaci) s.okres.kandydaci = s.okres.kandydaci.filter((x) => x !== id);
+  zapamietajOdrzuconego(s, id);
   const z = s.zawodnicy[id]; if (!z) return;
   z.test = undefined;
   if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id);
