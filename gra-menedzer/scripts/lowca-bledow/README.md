@@ -70,6 +70,29 @@ punktem nadal jest ten sam przycisk — wcześniej klik w „Strzelcy/Czyste kon
 („▦ Pełna”, wiersze tabeli) trafiały w puste miejsce (fałszywe „martwe”). Pojedynczy ekran z tą samą procedurą sprawdza
 `sonda_tabela.mjs --zapis <plik> [--wiersze-najpierw]` (MARTWY/ok + okna aria-modal przed i po kliknięciu).
 
+## 3. Testy regresji łatek (`test_lataka10.ts` … `test_lataka14.ts`)
+
+Każda wydana łatka ma test sprawdzający KAŻDY punkt „Co nowego” z `src/data/wersja.json` (pole `historia`) na silniku
+i danych: symulacja dni/sezonu na prawdziwej ścieżce (Kraków I), deterministycznie (`ustawZiarno`), bez sieci i buildów.
+Ekrany czysto wizualne (pasek, przycisk zamknięcia, ekran Sprzęt, Rachunek wyników) — test sprawdza funkcję lub dane,
+które je zasilają. Wyjście kończy się linią `✓ łatka X: wszystko w porządku` (kod 0) albo `✗ błędów: N` (kod 1).
+
+```bash
+bash $S/bin/kolejka.sh ciezka 'for n in 10 11 12 13 14; do npx tsx scripts/lowca-bledow/test_lataka$n.ts || exit 1; done'
+```
+
+| test | łatka | co sprawdza | czas |
+|---|---|---|---|
+| `test_lataka10.ts` | 1.0 | rezerwy jako sekcja klubu (przepisy MZPN, limit 450 min, zasada klubu w każdym meczu rezerw), liga w liczbach, kartki, plany rozwoju, raport DS, Młodzieżowiec 2.0, delegat, agenci FIFA, urodziny, fair play, gra wieloosobowa | ~15 s |
+| `test_lataka11.ts` | 1.1 | kołnierze (unikalne w świecie, kadry), korki i ryzyko urazu, układ piersi (sponsor, śliniak), ubiór na pogodę, księga i rachunek sezonu (gracz = AI), asystent AUTO we wszystkich trybach, okna zimowe, data gry, cel zarządu, siła rezerw, korektor wiadomości — pełny sezon Ekstraklasy | ~40 s |
+| `test_lataka12.ts` | 1.2 | 5 poziomów trudności i „jeden zapis”, sztab (widełki, pułap płac, wpływ), zlecenia skautów i filtry, logika chowanego paska, przycisk zamknięcia, nazwy lig, naszywki STS PP/Superpuchar/UEFA i pliki logotypów, kategorie młodzieżowe wg konfederacji, debiut, zgrupowania w profilu | ~20 s |
+| `test_lataka13.ts` | 1.3 | bramkarze kontrastują, nowy klub bez długów, krótki cel zarządu | ~30 s |
+| `test_lataka14.ts` | 1.4 | rękawiczki ≠ rękaw, skarpety antypoślizgowe, ochraniacze | ~15 s |
+
+Ostrzeżenia `⚠` (nie psują wyniku; `--scisle` zamienia je na błędy): znane luki opisane w komentarzach testu
+(kołnierze klubów spoza rejestru `generatorKolnierzy/rejestr.ts`, okna zamykane jeszcze znakiem „✕”).
+Nowa łatka = nowy `test_latakaNN.ts` w tym samym stylu.
+
 ## Uwagi
 * Przewijanie i ucięte treści sprawdza `scripts/przewijanie/tester.mjs` (przyjmuje te same zapisy `--zapis`).
 * Kontrast, cele dotyku, emoji w przyciskach — `scripts/studio-grafiki/generatory/ekranyEtap5.mjs`.

@@ -39,5 +39,5 @@ for (const i of arg("--kluby", "114,191,20").split(",").map(Number)) {
 // (3) cel zarządu w rozmowie
 const cele: [string, string][] = [["Miejsce w pierwszej ósemce", "w pierwszej ósemce"], ["Europejskie puchary", "w strefie pucharowej"], ["Awans", "w strefie awansu"], ["Utrzymanie", "nad kreską"], ["Górna połowa tabeli", "w górnej połowie"]];
 for (const [c, ocz] of cele) if (celZarzaduKrotko(c) !== ocz) { bledy++; console.log(`✗ celZarzaduKrotko(${c}) = ${celZarzaduKrotko(c)}`); }
-console.log(bledy ? `✗ błędów: ${bledy}` : "✓ wszystko w porządku");
+console.log(bledy ? `✗ błędów: ${bledy}` : "✓ łatka 1.3: wszystko w porządku");
 process.exit(bledy ? 1 : 0);
