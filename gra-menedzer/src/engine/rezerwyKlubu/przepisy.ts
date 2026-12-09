@@ -84,8 +84,8 @@ export const POLITYKA_KLUBU = {
   maksZPierwszej: 5,        // łącznie zawodników kadry wyższego zespołu w meczu rezerw
   maksStarszych: 3,         // w tym starszych niż „wiek bez limitu” (seniorzy)
   maksStarszychNaJedenPoziom: 2, // pierwszy zespół tylko o szczebel wyżej — seniorzy rzadziej schodzą (rezerwy niewiele słabsze)
-  progPonadLige: 6,         // AI: OVR > najlepsza jedenastka rezerw + 6 = „klasa ponad ligę”
-  maksPonadLige: 2,         // AI: najwyżej tylu takich zawodników w jednym meczu rezerw
+  progPonadLige: 3,         // AI: OVR > mediana samodzielnych klubów ligi rezerw + 4 = „klasa ponad ligę”
+  maksPonadLige: 1,         // AI i asystent: najwyżej tylu takich zawodników w jednym meczu rezerw
 };
 
 /** Rok kalendarzowy zakończenia sezonu (2026/27 → 2027). */

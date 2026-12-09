@@ -2,7 +2,7 @@
 // Zasady (polska piłka): młody i zawodnik w najlepszym wieku nie schodzi definitywnie o kilka lig — idzie na wypożyczenie
 // „na ogranie” (do I, II, czasem III ligi). W dół definitywnie przechodzą weterani (30+), zawodnicy bez miejsca
 // w składzie (o jedną ligę) i — rzadko — gwiazdy ściągane przez bogaty klub z ambitnym sponsorem.
-import { zakresUmiej } from "./swiat";
+import { nowyZawodnik, uzupelnijNumery, zakresUmiej } from "./swiat";
 import { szansa } from "./losuj";
 import type { Klub, StanGry, Zawodnik } from "./types";
 
@@ -23,8 +23,14 @@ const wSkladzie = (s: StanGry, z: Zawodnik) => miejsceWKadrze(s, z) <= ({ BR: 1,
 
 export type Decyzja = "kupno" | "wypozyczenie" | null;
 
+/** Łowca N24: prawdziwe osoby grają tylko w Ekstraklasie, 1. i 2. Lidze (zasada gry: od III ligi w dół wszyscy generowani).
+ *  Realny zawodnik nie przechodzi do klubu III ligi i niżej (wyjątek: rezerwy klubu centralnego) — po karierze na szczeblu
+ *  centralnym wraca do kraju, zostaje wolny albo kończy karierę. */
+export const realnyPozaCentralnym = (z: Zawodnik, kupiec: Klub) => !!z.realny && kupiec.poziom >= 4 && !kupiec.rezerwaDla;
+
 /** Czy transfer z `sprzedajacy` do `kupiec` jest realny — i w jakiej formie. */
 export function realnyTransfer(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec: Klub): Decyzja {
+  if (realnyPozaCentralnym(z, kupiec)) return null;
   const spadek = kupiec.poziom - sprzedajacy.poziom; // >0 = zawodnik schodzi niżej
   const [, hiK] = zakresUmiej(kupiec.poziom);
   if (spadek <= 0) return "kupno"; // ten sam szczebel albo awans sportowy — normalny ruch
@@ -41,6 +47,7 @@ export function realnyTransfer(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupie
 
 /** Wolny zawodnik — czy podpisze z klubem tego szczebla (nikt w sile wieku nie idzie 4 ligi niżej, jeśli ma inne opcje). */
 export function wolnyPodpisze(s: StanGry, z: Zawodnik, kupiec: Klub): boolean {
+  if (realnyPozaCentralnym(z, kupiec)) return false; // łowca N24
   const [, hi] = zakresUmiej(kupiec.poziom);
   if (z.umiej <= hi + 6) return true;
   // Audyt 2026 r5: w piłce amatorskiej (IV liga i niżej) zawodnik ze szczebla centralnego to weteran z okolicy (33+)
@@ -51,4 +58,28 @@ export function wolnyPodpisze(s: StanGry, z: Zawodnik, kupiec: Klub): boolean {
     return z.wiek >= 33 || (kupiec.poziom <= 6 && bogatyKlub(s, kupiec));
   }
   return z.wiek >= 31 || bogatyKlub(s, kupiec);
+}
+
+/** Łowca N24 (zmiana sezonu): klub AI spadł do IV ligi lub niżej — zawodowcy z prawdziwymi danymi nie zostają w piłce
+ *  amatorskiej (kontrakty zawodowe wygasają przy spadku, zawodnicy szukają klubu na szczeblu centralnym). Ubytek poniżej 18
+ *  zawodników klub uzupełnia zawodnikiem z okolicy (generowanym); klub gracza i rezerwy klubów centralnych bez zmian. Zwraca liczbę zwolnionych. */
+export function realniOdchodzaPoSpadku(s: StanGry, zapisz?: (z: Zawodnik, klub: string) => void): number {
+  let ile = 0;
+  for (const k of Object.values(s.kluby)) {
+    if (k.id === s.mojKlub || k.rezerwaDla || k.poziom < 5) continue;
+    let zmiana = false;
+    for (const id of [...k.zawodnicy]) {
+      const z = s.zawodnicy[id]; if (!z?.realny || z.macierzysty) continue; // wypożyczeni i tak wracają do klubu macierzystego
+      k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
+      z.klubId = null; z.kontraktDo = s.sezon;
+      if (!s.wolni.includes(id)) s.wolni.push(id);
+      zapisz?.(z, k.nazwa); ile++; zmiana = true;
+      if (k.zawodnicy.length < 18) { // za mało ludzi — klub bierze zawodnika z okolicy (osoba generowana, z DNA z id) na tę samą pozycję
+        const x = nowyZawodnik(s, k.poziom, z.poz); x.klubId = k.id; x.kontraktTyp = "amator"; x.pensja = 0; x.kontraktDo = s.sezon + 1;
+        k.zawodnicy.push(x.id);
+      }
+    }
+    if (zmiana) uzupelnijNumery(s, k);
+  }
+  return ile;
 }

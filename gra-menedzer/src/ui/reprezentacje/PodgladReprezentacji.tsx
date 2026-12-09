@@ -120,7 +120,7 @@ function Stadion({ s: stan, r, kat }: { s: StanGry; r: ReprezentacjaPelnaZ; kat:
 
 function Stroje({ s, r, kat, kapitan, bramkarz, start }: { s: StanGry; r: ReprezentacjaPelnaZ; kat: KatZ; kapitan?: ZawodnikZ; bramkarz?: ZawodnikZ; start: number }) {
   const pole = useMemo(() => kompletyZ(r as unknown as ReprezentacjaZ, kat), [r, kat]);
-  const br = useMemo(() => bramkarzeZ(r.kraj, pole), [r.kraj, pole]);
+  const br = useMemo(() => bramkarzeZ(r.kraj, pole, kat), [r.kraj, pole, kat]);
   // rozgrywki kategorii (chipy): odznaki tego kraju — gwiazdki mistrza świata, odznaka mistrza / obrońcy LN — przełączane na żywo, także w oknie 360°
   const warianty = useMemo(() => { try { return wariantyNaszywekKadry(s, kat, r.kod, r.konf); } catch { return []; } }, [r.kod, kat]); // eslint-disable-line react-hooks/exhaustive-deps
   const [wyb, setWyb] = useState(start);
@@ -224,7 +224,7 @@ function NajblizszyMecz({ s, r, m, kat, pol }: { s: StanGry; r: ReprezentacjaZ; 
     const naGre = (k: KompletR): KompletGry => ({ nazwa: k.nazwa, baza: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry, zrodlo: "realny" });
     const kr = ich[{ domowy: 0, wyjazdowy: 1, trzeci: 2 }[w.rywalKomplet]] ?? ich[0];
     const plK = naGre(w.pole), plB = naGre(w.bramkarz);
-    const brR = bramkarzeZ(rywal, ich).sort((a, b) => Math.min(roznicaKolorow(b.baza, plK.baza), roznicaKolorow(b.baza, kr.baza), roznicaKolorow(b.baza, plB.baza)) - Math.min(roznicaKolorow(a.baza, plK.baza), roznicaKolorow(a.baza, kr.baza), roznicaKolorow(a.baza, plB.baza)))[0];
+    const brR = bramkarzeZ(rywal, ich, kat).sort((a, b) => Math.min(roznicaKolorow(b.baza, plK.baza), roznicaKolorow(b.baza, kr.baza), roznicaKolorow(b.baza, plB.baza)) - Math.min(roznicaKolorow(a.baza, plK.baza), roznicaKolorow(a.baza, kr.baza), roznicaKolorow(a.baza, plB.baza)))[0];
     return plDom ? { dom: plK, gosc: kr, brDom: plB, brGosc: brR, uwagi: [w.powod] } : { dom: kr, gosc: plK, brDom: brR, brGosc: plB, uwagi: [w.powod] };
   }, [m.id, pol, r]);
   const obsada = sedziowie && kat === "A" ? obsadaUefa({ rozgrywki: "LM", etap: "Faza ligowa", krajDom: m.dom, krajGosc: m.gosc, klucz: `repr:${m.id}` }) : undefined;

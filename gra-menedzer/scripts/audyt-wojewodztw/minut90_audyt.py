@@ -51,7 +51,7 @@ def main():
         ind = m90.strona(f"{m90.B}/ligireg-{INDEKS_90[woj]}.html", c)
         ligi90 = []
         for tx, h in m90.linki(ind):
-            if "2026/2027" in tx and "/liga/" in h:
+            if os.environ.get("DZ_SEZON_REGIO", "2026/2027") in tx and "/liga/" in h:  # hak aktualizacja-swiata (sezon)
                 kat = next((k for p, k in m90.KAT if re.search(r"(^|\s)" + re.escape(p) + r"\b", tx, re.I)), None)
                 if kat:
                     ligi90.append({"etykieta": tx, "kat": kat, "url": m90.B + h, "druzyny": []})

@@ -75,6 +75,9 @@ export const KATALOG: SzablonProduktu[] = [
   P("przypinka", "gadzety", "Przypinka (pin) z herbem", "Kolekcjonerska — co sezon nowy wzór.", 3, 15, 10, 1, 10, 100, 21, 0.6, { sezonowy: true }),
   P("plecak", "gadzety", "Plecak „{K}”", "Na trening i do szkoły.", 40, 149, 5, 1, 4, 50, 45, 0.1, { okazje: ["szkola"] }),
   P("worek", "gadzety", "Worek na buty", "Z herbem — dla dzieci z akademii i kibiców.", 7, 39, 8, 1, 10, 100, 21, 0.3, { okazje: ["szkola"], dzieci: true }),
+  // korki (generatorKorkow, #1156): oryginalne repliki — bez logotypów prawdziwych producentów
+  P("brelok-korki", "gadzety", "Brelok — mini korek w barwach „{K}”", "Miniaturowy but piłkarski (6 cm) z herbem na pięcie — własny projekt klubu.", 4, 29, 12, 1, 10, 200, 21, 0.4, { dzieci: true, okazje: ["mikolajki", "swieta"] }),
+  P("korki-derby", "limitowane", "Korki w barwach klubu — edycja derby {S}", "Krótka seria butów partnera technicznego w barwach klubu, z herbem na pięcie — takich jak zawodnicy na derbach.", 210, 499, 2, 1, 3, 40, 75, 0.1, { sezonowy: true }),
   P("pilka", "gadzety", "Piłka klubowa (rozm. 5)", "Z herbem i barwami klubu.", 35, 129, 5, 1, 6, 50, 45, 0.3),
   P("pilka-mini", "gadzety", "Piłka mini (rozm. 1)", "Do kolekcji i na autografy.", 12, 49, 5, 1, 6, 100, 30, 0.4),
   // ——— dzieci ———

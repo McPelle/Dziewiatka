@@ -69,7 +69,7 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     const tablica = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.1), new THREE.MeshStandardMaterial({ map: tt })); tablica.position.set(0.9, 1.8, -2.48); scena.add(tablica);
     // herb klubu w ramie
     const herbMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
-    const uri = uriObrazka(HERBY[kluczHerbu(klub) ?? ""]);
+    const uri = (klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]));
     if (uri) new THREE.TextureLoader().load(uri, (t) => { t.colorSpace = THREE.SRGBColorSpace; herbMat.map = t; herbMat.needsUpdate = true; });
     const rama = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.04), new THREE.MeshStandardMaterial({ color: 0x3a2a1a })); rama.position.set(-1.0, 2.0, -2.47); scena.add(rama);
     const herb = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), herbMat); herb.position.set(-1.0, 2.0, -2.44); scena.add(herb);

@@ -8,6 +8,7 @@ import type { Opcje360 } from "./stroj360/typy";
 import { stroj3d, stroj3dZPamieci, webglDostepny, type OpcjeStroju3D } from "./leniwe/stroj3d";
 import type { SponsorzyStroju } from "./sponsorzyStroju";
 import { uriZasobu } from "./uriZasobu";
+import { dekoduj, RODZINA_V } from "../engine/generatorKolnierzy/kod";
 import { uriNaszywkiLigi, wariantNaPodloze } from "./naszywkiWektorowe";
 export { uriZasobu } from "./uriZasobu";
 import Svg, { Circle, ClipPath, Defs, G, Image as SvgImage, LinearGradient, Path, Pattern, Rect, Stop, Text as SvgText } from "react-native-svg";
@@ -18,7 +19,10 @@ export interface StrojRysunek { baza: string; dodatek: string; wzor: string; wzo
 
 const rgb = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) || 0); };
 /** Krój kołnierza z danych kompletu → krój rysowany (jak wzorStroju.normalizujKolnierz; tu bez importu — 3D ładuje się leniwie). */
-const normalizujKolnierz = (k: string | undefined): "okragly" | "V" | "polo" | undefined => { const x = (k ?? "").toLowerCase(); return x === "v" ? "V" : x === "polo" || x === "stojka" ? "polo" : x === "okragly" ? "okragly" : undefined; };
+const normalizujKolnierz = (k: string | undefined): "okragly" | "V" | "polo" | undefined => {
+  const o = dekoduj(k); // kod generatora kołnierzy (#1155) → najbliższy krój rysunku 2D
+  if (o) return RODZINA_V.includes(o.typ) ? "V" : o.typ === "polo" || o.typ === "stojka" || o.typ === "mandaryn" ? "polo" : "okragly";
+  const x = (k ?? "").toLowerCase(); return x === "v" ? "V" : x === "polo" || x === "stojka" ? "polo" : x === "okragly" ? "okragly" : undefined; };
 const jasny = (h: string) => { const [r, g, b] = rgb(h); return (r * 299 + g * 587 + b * 114) / 1000 > 150; };
 
 // Kontury (viewBox 0 0 100 150): koszulka 0–78, spodenki 80–113, getry 115–150
@@ -75,6 +79,8 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
   const odcienCiemny = "rgba(0,0,0,0.45)";
   // krój kołnierza stały dla kompletu (deterministyczny z kolorów): okrągły / V / polo; bramkarz — okrągły
   const kolnierz: "okragly" | "V" | "polo" = normalizujKolnierz(kit.kolnierz) ?? (bramkarz ? "okragly" : (["okragly", "V", "polo", "okragly", "V"] as const)[(rgb(b).reduce((x, y) => x + y, 0) + rgb(d)[1] * 3) % 5]);
+  // kolory kołnierza z generatora (ściągacz, pasek / lamówka, guzik listwy „henley”) — ten sam kołnierz co w 3D
+  const opisK = dekoduj(kit.kolnierz), dK = opisK?.c1 ?? d, pasK = opisK?.pasy ? opisK.c2 : opisK?.lam ? opisK.c3 : null, listwaK = opisK?.typ === "henley";
   const roznica = (x: string, y: string) => { const [r1, g1, b1] = rgb(x), [r2, g2, b2] = rgb(y); return Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2); };
   /** wzór pod napisami (pasy, obręcze, szarfa, połówki, szachownica) — numer i nazwisko dostają obwódkę jak nadruk klubowy */
   const wzorzysty = wz !== "jednolity" && wz !== "rekaw";
@@ -177,24 +183,27 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
       <Path d={KORPUS} fill="none" stroke={kontur} strokeWidth={0.9} />
       {/* kołnierz: okrągły / V / polo (stały dla kompletu) — czyste, proste kształty */}
       {tyl ? (
-        <Path d="M36 5 Q50 12 64 5 L65.2 6.4 Q50 14.2 34.8 6.4 Z" fill={d} />
+        <Path d="M36 5 Q50 12 64 5 L65.2 6.4 Q50 14.2 34.8 6.4 Z" fill={dK} />
       ) : kolnierz === "V" ? (
         <>
           <Path d="M38.5 5 L50 16 L61.5 5 Q50 3.2 38.5 5 Z" fill={odcienCiemny} />
-          <Path d="M36 5 L50 19.5 L64 5 L61.2 5 L50 15.6 L38.8 5 Z" fill={d} />
+          <Path d="M36 5 L50 19.5 L64 5 L61.2 5 L50 15.6 L38.8 5 Z" fill={dK} />
+          {pasK && <Path d="M37.4 5 L50 17.5 L62.6 5" stroke={pasK} strokeWidth={0.6} fill="none" />}
         </>
       ) : kolnierz === "polo" ? (
         <>
           <Path d="M36 5 Q50 12 64 5 Q50 2.6 36 5 Z" fill={odcienCiemny} />
-          <Rect x={48.6} y={10} width={2.8} height={11} fill={d} opacity={0.9} />
-          <Path d="M50 10.5 L35 4.2 L37.5 13.5 Z" fill={d} stroke={kontur} strokeWidth={0.4} />
-          <Path d="M50 10.5 L65 4.2 L62.5 13.5 Z" fill={d} stroke={kontur} strokeWidth={0.4} />
+          <Rect x={48.6} y={10} width={2.8} height={11} fill={dK} opacity={0.9} />
+          <Path d="M50 10.5 L35 4.2 L37.5 13.5 Z" fill={dK} stroke={kontur} strokeWidth={0.4} />
+          <Path d="M50 10.5 L65 4.2 L62.5 13.5 Z" fill={dK} stroke={kontur} strokeWidth={0.4} />
           <Rect x={49.4} y={14} width={1.2} height={1.2} fill={b} /><Rect x={49.4} y={17.5} width={1.2} height={1.2} fill={b} />
         </>
       ) : (
         <>
           <Path d="M36 5 Q50 12 64 5 Q50 2.6 36 5 Z" fill={odcienCiemny} />
-          <Path d="M36 5 Q50 12 64 5 L65.5 6.6 Q50 15.2 34.5 6.6 Z" fill={d} />
+          <Path d="M36 5 Q50 12 64 5 L65.5 6.6 Q50 15.2 34.5 6.6 Z" fill={dK} />
+          {pasK && <Path d="M35.3 5.8 Q50 13.6 64.7 5.8" stroke={pasK} strokeWidth={0.6} fill="none" />}
+          {listwaK && <><Rect x={48.8} y={12} width={2.4} height={6} fill={dK} /><Rect x={49.5} y={14.2} width={1} height={1} fill={b} /></>}
         </>
       )}
       {/* naszywka ligi na prawym rękawie zawodnika: pionowo względem osi rękawa (góra ku barkowi), skrót perspektywy w poprzek rękawa,

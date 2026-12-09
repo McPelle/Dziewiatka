@@ -48,6 +48,7 @@ async function main() {
   }
   // na zrzut: plan na najbliższy mecz ustawiony
   if (tryb === "E") { RK.ustawTrybRezerw(s, "reczny"); RK.przyjmijPropozycje(s); }
+  s.samouczekZrobiony = true; s.konferencja = undefined; // samouczek i zaległa konferencja zasłoniłaby ekran na zrzutach
   przywrocLosowosc();
   fs.writeFileSync(plik, JSON.stringify(s));
   console.log = log;

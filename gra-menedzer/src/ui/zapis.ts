@@ -47,6 +47,7 @@ import { migrujKadryLim } from "../engine/kadryLimity/zgloszenie";
 import { poprawCelDlugo } from "../engine/celeZarzadu";
 import { migrujStatystykiLigowe } from "../engine/statystykiLigowe/codzienne";
 import { migrujWizerunki, zEksportemWizerunkow } from "./wizerunek";
+import { migrujKsiegeFinansow } from "../engine/ksiegaFinansow/migracja";
 
 const KLUCZ = "menedzer-zapis-1";
 const KLUCZ_KOPII = "menedzer-zapis-1-kopia"; // kopia zapasowa autozapisu (co 10. zapis)
@@ -326,6 +327,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("urodziny", () => { wlaczWiekWgUrodzin(s); }); // engine/urodziny: wiek sezonowy → wiek w dniu gry (dalej rośnie w dniu urodzin); daty urodzenia bez zmian
   krok("cel zarządu", () => { poprawCelDlugo(s); }); // celeZarzadu: cel długofalowy z innego szczebla (np. „górna połowa Ekstraklasy” po spadku) — liczony od nowa dla obecnej ligi
   krok("statystyki ligowe", () => { migrujStatystykiLigowe(s); }); // engine/statystykiLigowe: dorobek sezonu ligi gracza → agregat (bez minut sprzed aktualizacji)
+  krok("księga finansów", () => { migrujKsiegeFinansow(s); }); // engine/ksiegaFinansow: księga kategorii finansów — start z kasy i znanych sum sezonu (sponsorzy, sklep)
   return s;
 }
 

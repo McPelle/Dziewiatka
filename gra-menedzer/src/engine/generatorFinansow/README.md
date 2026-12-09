@@ -39,3 +39,19 @@ npx tsx scripts/finanse/symuluj-finanse.ts --profile 1          # plany budżet�
 npx tsx scripts/finanse/symuluj-finanse.ts --klub "Wisła" --sezony 0
 npx tsx scripts/finanse/symuluj-finanse.ts --sezony 3 --ziarno 7  # pełne sezony: pensje vs referencja, kasa, długi, kary
 ```
+
+## Równowaga gracz – AI (audyt 9.12, `rownowaga.ts`)
+
+Jedna zasada: **to samo źródło pieniędzy dla gracza i AI**. Klub AI żyje z planu, gracz z systemów gry — więc:
+
+- sponsorzy AI w skali umów gracza (`sponsorzyRynkowi`), nadwyżka planu jako „partnerzy poza umowami” (gracz też ją dostaje);
+- koszty planu, których gracz nie płaci w systemach gry (biuro, licencja, akademia, część obiektu, wyjazdów, sztabu),
+  gracz płaci jako narzut `plan × (1 − POKRYCIE[kategoria][poziom])` (`wplywyKolejkiGraczaKsiega`);
+- plan AI ma ochronę meczów (`ochronaAI`, zł/widz jak moduł bezpieczeństwa gracza) i wartość oczekiwaną Programu „KLUB”
+  oraz zbiórek w niższych ligach;
+- nagrody: miejsce i premia właściciela dla AI (`nagrodyKoncaSezonuAI`), premie Pucharu Polski dla AI (`premiaPucharuAI`
+  w puchar.ts); usunięte dodatki tylko dla gracza (podwójna dotacja amatorska, zastrzyki modelu właściciela);
+- dotacja miasta wg właściciela (ustawa o sporcie art. 27–28): gmina/stowarzyszenie — dotacja celowa, spółka i inwestor —
+  umowa promocyjna (`nazwaDotacji`, `premiaSamorzaduZaAwans`).
+
+Weryfikacja: `scripts/ekonomia-rownowaga/tester.ts` (README tam).

@@ -12,7 +12,7 @@ import path from "node:path";
 import { ustawZiarno, przywrocLosowosc } from "./srodowisko";
 
 export interface WynikPrzegladarki { url: string; ekrany: { nazwa: string; ok: boolean; ms: number; uwagi?: string; zrzut?: string }[]; bledy: { ekran: string; tekst: string }[] }
-interface Op { url?: string; dist?: string; html?: string; wyjscie: string; ziarno: number; z3d?: boolean }
+interface Op { url?: string; dist?: string; html?: string; wyjscie: string; ziarno: number; z3d?: boolean; zapis?: string /* gotowy zapis (JSON) zamiast zapisu z silnika — np. nowy klub #1160 */ }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function playwright(): any { // Playwright jest globalny (npm -g), nie w zależnościach projektu
@@ -162,7 +162,7 @@ export async function testPrzegladarki(op: Op): Promise<WynikPrzegladarki> {
     await zakladki("po meczach");
 
     // ——— 2. Zapis z silnika wstrzyknięty do IndexedDB → „Kontynuuj karierę” ———
-    const zapis = await zapisZSilnika(op.ziarno);
+    const zapis = op.zapis ? fs.readFileSync(op.zapis, "utf8") : await zapisZSilnika(op.ziarno);
     await krok("wstrzyknięty zapis (IndexedDB)", async () => {
       await strona.evaluate(async (t: string) => {
         await new Promise<void>((ok, zle) => { const r = indexedDB.open("dziewiatka", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onerror = () => zle(r.error);

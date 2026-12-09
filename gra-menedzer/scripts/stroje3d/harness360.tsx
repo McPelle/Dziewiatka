@@ -1,0 +1,41 @@
+// Studio strojów 3D — harness okna 360° (pełny podgląd Stroj360 jak w Okno360) na stanie scripts/zdjecie-druzyny/podglad/stan.json.
+// Parametry w adresie: ?br=1 (bramkarz), &kol=okragly|V|polo|guzik, &baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw, &zaw=<indeks zawodnika>,
+// &tryb=postac|stroj, &betclic=1 (Betclic 3. Liga: śliniak, naszywka ligi na prawym rękawie, herb, producent, sponsorzy — zgłoszenie Wikęd). Budowany przez zrzuty360.mjs (esbuild, react-native-web). Chipy i kadry klikane z Playwrighta.
+import { createRoot } from "react-dom/client";
+import { Text, View } from "react-native";
+import stan from "../zdjecie-druzyny/podglad/stan.json";
+import { Stroj360 } from "../../src/ui/stroj360/Stroj360";
+import { uriNaszywkiLigi, uriSliniakaBetclic } from "../../src/ui/naszywkiWektorowe";
+import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "../../src/ui/odznakaRekawa";
+
+const q = new URLSearchParams(location.search);
+const s: any = (stan as any).stan;
+const klub = s.kluby[s.mojKlub];
+const kadra = (klub.zawodnicy ?? []).map((id: string) => s.zawodnicy[id]).filter(Boolean);
+const br = q.get("br") === "1";
+const lista = kadra.filter((z: any) => (z.poz === "BR") === br);
+const zaw = lista[+(q.get("zaw") ?? "0") % Math.max(1, lista.length)];
+const kit = { baza: q.get("baza") ?? "#7b2fd6", dodatek: q.get("dod") ?? "#d9b8f5", wzor: q.get("wzor") ?? "rekaw", spodenki: q.get("spod") ?? undefined, getry: q.get("getry") ?? undefined, kolnierz: q.get("kol") ?? undefined };
+const H = window.innerHeight, W = window.innerWidth;
+// Betclic 3. Liga (zgłoszenie: Wikęd Luzino, komplet wyjazdowy): śliniak + naszywka ligi + herb + producent + sponsorzy (fikcyjni)
+const betclic = q.get("betclic") === "1";
+const herbSvg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><path d="M6 6h88v56c0 30-22 46-44 54C28 108 6 92 6 62z" fill="#d4213d" stroke="#ffffff" stroke-width="6"/><rect x="30" y="34" width="40" height="40" fill="#2e9e4a"/></svg>');
+const liga = q.get("liga") ?? "l3"; // l1/l2/l3 = Betclic 1./2./3. Liga, ekstra = PKO BP Ekstraklasa, lm/le = puchary UEFA, repr = reprezentacja (&mecz=elMs|tow, &gw=gwiazdki)
+const bez = { obwodka: "transparent", promien: 0 }, odz = (wzor: string, extra: any = {}) => ({ ...uriOdznakiRozgrywek({ typ: "odznaka", wzor, ...extra } as any), ...bez, pole: true });
+const respect = { ...uriOdznakiTekstowej("RESPECT", "#ffffff", "#0b1d4f"), obwodka: "#0b1d4f", promien: 2 };
+const repr = liga === "repr", uefa = liga === "lm" || liga === "le", meczR = q.get("mecz") ?? "elMs", gw = +(q.get("gw") ?? "0");
+const prawy = repr ? (meczR === "tow" ? [] : [odz("elMs")]) : uefa ? [odz(liga)] : liga === "ekstra" ? [{ ...uriOdznakiTekstowej("EKSTRAKLASA", "#0b1f3a", "#ffffff"), ...bez }] : [{ ...uriNaszywkiLigi(liga as "l1"), ...bez, pole: true }];
+const extra: any = betclic ? { herb: herbSvg, sponsorzy: { producent: "Adidas", ...(repr ? {} : { piers: q.get("piers") ?? "Kamionylan Ogrody", rekaw: q.get("rekaw") ?? "Pizzeria Stolarnia" }) },
+  naszywki: { prawy, lewy: (repr && meczR !== "tow") || uefa ? [respect] : [], nadHerbem: gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : {}),
+    piersMaxCm2: repr ? 0 : uefa ? 200 : 350, numerPrzod: repr } } : {};
+
+function Strona() {
+  return (
+    <View style={{ flex: 1, backgroundColor: "rgba(3,6,10,0.94)", padding: 10 }}>
+      <Text style={{ color: "#fff", fontSize: 16, fontWeight: "800", marginBottom: 8 }} numberOfLines={1}>{zaw?.nazwisko ?? "Zawodnik"} — stroje 360°</Text>
+      <Stroj360 pelny szer={W - 20} wys={Math.max(240, H - 20 - 30 - (W < 420 ? 190 : 150))} komplety={[{ etykieta: br ? "Bramkarski 1" : "Domowy", kit, bramkarz: br, numer: br ? 12 : 8 }]}
+        zawodnik={zaw} nazwisko={zaw?.nazwisko} poziom={klub.poziom} tryb={(q.get("tryb") as any) ?? "postac"} tytul="Stroje" {...extra} />
+    </View>
+  );
+}
+createRoot(document.getElementById("root")!).render(<Strona />);

@@ -15,8 +15,16 @@ export interface Komplet360 {
 }
 
 export type Tryb360 = "postac" | "stroj";
-/** Warstwy pogodowe (zimą: koszulka termoaktywna pod spodem, rękawiczki; bramkarz — i tak długi rękaw). */
-export type Pogoda360 = "lato" | "zima";
+/** Pogoda w podglądzie: temperatura dla generatora ubioru (generatorUbioru.ubiorZawodnika — nawyk z DNA + pogoda). */
+export type Pogoda360 = "upal" | "lato" | "chlod" | "zima" | "mroz";
+export const POGODY_360: { id: Pogoda360; etykieta: string; temp: number }[] = [
+  { id: "upal", etykieta: "Upał 29°", temp: 29 }, { id: "lato", etykieta: "Lato 18°", temp: 18 }, { id: "chlod", etykieta: "Chłód 8°", temp: 8 },
+  { id: "zima", etykieta: "Zima 2°", temp: 2 }, { id: "mroz", etykieta: "Mróz −6°", temp: -6 },
+];
+/** Ręczny wybór warstwy na ręce (auto = nawyk zawodnika z DNA i pogoda). */
+export type Rekaw360 = "auto" | "krotki" | "dlugi" | "termo";
+/** Getry: auto (zwyczaj z DNA) / wysoko (do kolana, nagolennik pod getrem) / opuszczone (zrolowane, nagolennik mini i taśma). */
+export type Getry360 = "auto" | "wysoko" | "opuszczone";
 
 /** Wariant rozgrywek (chip „Rozgrywki” w podglądzie): naszywki i reklamy wg regulaminu tych rozgrywek. */
 export interface Rozgrywki360 { etykieta: string; naszywki?: NaszywkiProjektu; sponsorzy?: SponsorzyStroju; /** opis naszywek pod chipami */ opis?: string }
@@ -33,6 +41,7 @@ export interface Opcje360 {
   /** poziom ligi klubu (budowa ciała) */ poziom?: number;
   /** trwały klucz modelu bez zawodnika (np. klub) — sylwetka manekina stała dla klubu */ osoba?: string;
   /** tryb startowy: z zawodnikiem / sam strój (domyślnie: z zawodnikiem, gdy jest zawodnik) */ tryb?: Tryb360;
+  /** pogoda startowa (np. z pogody najbliższego meczu) — generator ubioru dobiera warstwy */ pogoda?: Pogoda360;
   /** tytuł okna (np. „Wisła Kraków — stroje 2026/27”) */ tytul?: string;
   /** rozgrywki do przełączania na żywo (naszywki/reklamy zastępują `naszywki`/`sponsorzy`) i wybrany wariant na start */ rozgrywki?: Rozgrywki360[]; rozgrywkiStart?: number;
 }

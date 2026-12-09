@@ -11,6 +11,9 @@ import type { KadraZ, KatZ, OsobaZ, ReprezentacjaZ, WierszZ } from "../../data/r
 import { STADIONY_RYWALI } from "../../data/reprezentacje-zagraniczne/stadiony";
 import { kompletDoGry, type KompletGry } from "../klubyEuropejskieRealne";
 import { kadrySezonu, sezonZDaty, type WpisKadry } from "./roczniki";
+import { uzupelnijDo3 } from "./komplety3";
+import { kolnierzeDruzyny } from "../generatorKolnierzy/generator";
+import { druzynaKadry } from "../generatorKolnierzy/rejestr";
 import "./stroje"; // rejestracja prawdziwych strojów rywali w generatorze reprezentacji (dane leniwe)
 
 export type { KadraZ, KatZ, OsobaZ, ReprezentacjaZ, WierszZ, KompletGry };
@@ -125,12 +128,21 @@ export function stadionyRywala(kraj: string, kat: KatZ | string): string[] { ret
 /** Komplet do rysowania (StrojSvg/3D): + wygląd z danych (ui/three/wzorStroju.WygladKompletu — typ strukturalny, bez importu z UI). */
 export type KompletGryZ = KompletGry & { wyglad?: { rekawy?: { kolor?: string } } };
 /** Komplety z pola kadry (domowy/wyjazdowy/trzeci) w formacie generatora strojów 3D; brak → stroje kadry A (ta sama federacja
- *  i producent — młodzieżówki grają w kompletach seniorów; oznaczone w nazwie). */
-export function kompletyZ(r: ReprezentacjaZ, kat: KatZ): KompletGryZ[] {
+ *  i producent — młodzieżówki grają w kompletach seniorów; oznaczone w nazwie). Młodzieżówka z własnymi, ale niepełnymi
+ *  kompletami dostaje brakujący rodzaj z kadry A — każda kadra ma 3 komplety z pola. Komplet bez źródła (`generowany`, barwy
+ *  flagi) nazywa się „Rezerwowy”. */
+export function kompletyZ(r: ReprezentacjaZ, kat: KatZ): (KompletGryZ & { zKadryA?: boolean })[] {
   const nazwa = { domowy: "Domowy", wyjazdowy: "Wyjazdowy", trzeci: "Trzeci" } as const;
   const wlasne = r.kategorie[kat]?.pole ?? [];
-  const src = wlasne.length ? wlasne : r.kategorie.A?.pole ?? [];
-  return src.map((c) => ({ ...kompletDoGry(c, `${nazwa[c.rodzaj]}${c.sezon ? ` ${c.sezon}` : ""}${c.zBarwNarodowych ? " (barwy narodowe)" : ""}${!wlasne.length && kat !== "A" ? " (jak kadra A)" : ""}`), ...(c.rekawy ? { wyglad: { rekawy: { kolor: c.rekawy } } } : {}) }));
+  const a = r.kategorie.A?.pole ?? [];
+  type Pole = (typeof a)[number] & { zA?: boolean };
+  const src: Pole[] = !wlasne.length ? a.map((c) => ({ ...c, zA: kat !== "A" })) : kat === "A" ? wlasne.map((c) => ({ ...c, zA: false })) : uzupelnijDo3(r.kraj, wlasne, a);
+  const wynik = src.map((c) => ({ ...kompletDoGry(c, `${c.generowany && c.rodzaj === "trzeci" ? "Rezerwowy" : nazwa[c.rodzaj ?? "trzeci"]}${c.sezon ? ` ${c.sezon}` : ""}${c.zBarwNarodowych ? " (barwy narodowe)" : ""}${c.zA ? " (jak kadra A)" : ""}`),
+    ...(c.generowany ? { zrodlo: "generowany" as const } : {}), ...(c.zA ? { zKadryA: true } : {}), ...(c.rekawy ? { wyglad: { rekawy: { kolor: c.rekawy } } } : {}) }));
+  // kołnierz każdego kompletu: unikalny w świecie (generatorKolnierzy; krój z danych = podpowiedź rodziny), młodzieżówki — wariant kadry A
+  const ROLA = { domowy: "dom", wyjazdowy: "wyj", trzeci: "trzeci" } as const;
+  const kody = kolnierzeDruzyny(druzynaKadry(r.kraj, kat), wynik.map((k, i) => ({ rola: ROLA[src[i].rodzaj ?? (["domowy", "wyjazdowy", "trzeci"] as const)[Math.min(i, 2)]], baza: k.baza, dodatek: k.dodatek, wskazowka: k.kolnierz })));
+  return wynik.map((k, i) => ({ ...k, kolnierz: kody[i], ...(k.kolnierz ? { kolnierzDane: k.kolnierz } : {}), rolaK: ROLA[src[i].rodzaj ?? (["domowy", "wyjazdowy", "trzeci"] as const)[Math.min(i, 2)]] }));
 }
 
 /** Pokrycie danych (tester, raport). */

@@ -14,6 +14,8 @@ import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
 
 import { WOJ_GEN } from "../data/wojewodztwaGen";
 import { czKlubu } from "./audyt2026/rodzaj";
+import { dotacjaInwestycyjna, ksieguj } from "./ksiegaFinansow/ksiega";
+import { dopLigi as dopLigiTekst } from "./generatorAwansowSpadkow/tekst";
 type Pamiec = { dlugTyg?: number; solid?: number; ubezp?: number; godziny?: number; minPlaca?: number };
 const pam = (s: StanGry): Pamiec => ((s as unknown as { _lista2?: Pamiec })._lista2 ??= {});
 
@@ -83,7 +85,7 @@ export function tydzienListy2(s: StanGry, r: number, n: number): string[] {
     const oplata = Math.round(los(300_000, 6_000_000) / 10_000) * 10_000; // kwota transferu za granicą (euro przeliczone na zł)
     const kwota = Math.round(oplata * proc / 100 / 100) * 100;
     const kto = `${wybierz(IMIONA)} ${wybierz(["Nowak", "Kowalczyk", "Wiśniewski", "Mazur", "Krawczyk", "Zając", "Pawlak", "Sikora"])}`;
-    k.kasa += kwota;
+    k.kasa += kwota; ksieguj(s, k.id, kwota, "transfery"); // wpływ transferowy (księga finansów)
     out.push(`🌍 ${kto}, który trenował w waszej akademii od ${odW}. do ${doW}. roku życia, przeszedł między klubami z ${kraj} za ${zl(oplata)}. Wkład solidarnościowy FIFA: ${odm(doW - odW, "sezon", "sezony", "sezonów")} szkolenia = ${proc.toLocaleString("pl")}% kwoty (0,25% za sezon w wieku 12–15, 0,5% w wieku 16–23) — na konto wpływa ${zl(kwota)}.`);
   }
 
@@ -205,7 +207,7 @@ export function tydzienListy2c(s: StanGry, r: number, n: number): string[] {
   if (r === pol - 2 && k.poziom >= 5 && (!p.bo || p.bo.sezon < s.sezon - 1) && szansa(0.4)) { p.bo = { sezon: s.sezon, kwota: 0 }; out.push(`🗳 Klub zgłosił do budżetu obywatelskiego gminy projekt „Modernizacja szatni i oświetlenia boiska”. Głosowanie mieszkańców po przerwie zimowej.`); }
   if (r === pol + 2 && p.bo?.sezon === s.sezon && !p.bo.kwota) {
     const wygral = szansa(0.15 + (s.zaufanieKibicow ?? 60) / 400);
-    if (wygral) { const kw = Math.round(los(15000, 45000) / 1000) * 1000; p.bo.kwota = kw; k.kasa += kw; out.push(`🎉 Projekt klubu wygrał w budżecie obywatelskim — gmina przekazuje ${zl(kw)} na szatnię i oświetlenie.`); }
+    if (wygral) { const kw = Math.round(los(15000, 45000) / 1000) * 1000; p.bo.kwota = kw; dotacjaInwestycyjna(s, k.id, kw); out.push(`🎉 Projekt klubu wygrał w budżecie obywatelskim — gmina wydaje ${zl(kw)} na modernizację szatni i oświetlenia boiska (prace zlecone przez urząd, pieniądze nie przechodzą przez kasę klubu).`); }
     else { p.bo.kwota = -1; out.push(`🗳 Projekt klubu w budżecie obywatelskim przegrał minimalnie z placem zabaw. Za rok kolejna próba.`); }
   }
   // #134 Gala sponsorów na koniec sezonu — podziękowania, przedłużenie umów.
@@ -608,8 +610,8 @@ export function tydzienListy2k(s: StanGry, r: number, n: number): string[] {
   if (r === 0 && k.poziom >= 5 && p.dzierz !== s.sezon) { p.dzierz = s.sezon; out.push(`🏛 Gmina przedłużyła umowę użyczenia stadionu za symboliczną opłatę — w zamian klub dba o murawę i udostępnia boisko szkołom.`); }
   // #110/#111 Dofinansowanie infrastruktury: program ministerialny („Sportowa Polska”) albo LGD (fundusze unijne) — wkład własny gminy.
   if (r === pol + 2 && k.poziom >= 4 && p.dot !== s.sezon && szansa(0.2)) {
-    p.dot = s.sezon; const kw = Math.round(los(20000, 80000) / 1000) * 1000; k.kasa += kw;
-    out.push(`🏗 ${k.poziom >= 7 ? "Lokalna Grupa Działania (fundusze unijne)" : "Program „Sportowa Polska”"} przyznał dofinansowanie modernizacji obiektu — klub dostaje ${zl(kw)} (reszta to wkład własny gminy).`);
+    p.dot = s.sezon; const kw = Math.round(los(20000, 80000) / 1000) * 1000; dotacjaInwestycyjna(s, k.id, kw); // dotacja celowa: wydana na obiekt, nie na bieżące koszty (równowaga gracz–AI)
+    out.push(`🏗 ${k.poziom >= 7 ? "Lokalna Grupa Działania (fundusze unijne)" : "Program „Sportowa Polska”"} przyznał dofinansowanie modernizacji obiektu — ${zl(kw)} idzie na prace przy stadionie (reszta to wkład własny gminy); dotacja celowa, rozliczana fakturami.`);
   }
   // #162 Trener bramkarzy z licencją UEFA GK — wymóg licencyjny I ligi i Ekstraklasy.
   if (r === 1 && k.poziom <= 2 && !k.sztab?.bramkarzy && p.gk !== s.sezon) { p.gk = s.sezon; s.zarzad = Math.max(0, s.zarzad - 2); out.push(`🧤 Komisja licencyjna: brak trenera bramkarzy z licencją UEFA GK w sztabie — wymóg licencyjny ${k.poziom === 1 ? "Ekstraklasy" : "I ligi"}. Zatrudnij go w zakładce Sztab.`); }

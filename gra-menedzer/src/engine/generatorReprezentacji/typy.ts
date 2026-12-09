@@ -31,6 +31,8 @@ export interface MeczR {
   kartki?: { id: string; k: "Z" | "C" }[];
   sedzia?: string;
   mvp?: string;
+  /** odprawa asystenta AUTO (gracz-selekcjoner): ustawienie, ławka i zmiany wg przepisów meczu */
+  odprawa?: string[];
 }
 
 export interface GrupaR { nazwa: string; druzyny: string[] }

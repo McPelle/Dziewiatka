@@ -67,7 +67,7 @@ function sprawdzNaszywki(s: StanGry, etap: string) {
 }
 
 /** D + E: ubiór drużyny w różnych temperaturach. */
-const STAT = { dlugi: [0, 0], rekawiczki: [0, 0], getry: { zrolowane: 0, doKolana: 0, nadKolano: 0 } as Record<string, number>, tasma: 0, n: 0, korki: {} as Record<string, number> };
+const STAT = { dlugi: [0, 0], rekawiczki: [0, 0], getry: { zrolowane: 0, doKolana: 0, nadKolano: 0 } as Record<string, number>, tasma: 0, n: 0, korki: {} as Record<string, number>, fgSzt: 0 as number | undefined, szt: 0 as number | undefined };
 function sprawdzUbior(s: StanGry, id: string) {
   const k = s.kluby[id]; const kt = kity(k);
   const st = (x: (typeof kt.pole)[0]): StrojUbioru => ({ koszulka: x.baza, dodatek: x.dodatek, wzor: x.wzor, spodenki: x.spodenki ?? x.dodatek, getry: x.getry ?? x.baza });
@@ -82,7 +82,8 @@ function sprawdzUbior(s: StanGry, id: string) {
       ok(u.ubior.komin === false, "D-komin", `${z.nazwisko}: komin na boisku`);
       ok(!!u.nogi.nagolenniki, "D-nagolenniki", `${z.nazwisko}: brak nagolenników`);
       if (u.nogi.tasma) { ok(u.nogi.tasma.kolor === stz.getry, "D-tasma", `${z.nazwisko}: taśma ${u.nogi.tasma.kolor} na getrze ${stz.getry}`); STAT.tasma++; }
-      if (naw === "sztuczna") ok(u.nogi.buty.korki === "AG" || u.nogi.buty.korki === "TF", "D-korki", `${z.nazwisko}: ${u.nogi.buty.korki} na sztucznej`);
+      // generatorKorkow: amator bez pary AG/TF/MG gra na sztucznej w lanych (dopasowanie „słabe”, realne w ligach okręgowych) — nigdy SG
+      if (naw === "sztuczna") { ok(u.nogi.buty.korki === "AG" || u.nogi.buty.korki === "TF" || (u.nogi.buty.korki === "FG" && u.nogi.buty.dopasowanie === "slabe"), "D-korki", `${z.nazwisko}: ${u.nogi.buty.korki} na sztucznej`); if (u.nogi.buty.korki === "FG") STAT.fgSzt = (STAT.fgSzt ?? 0) + 1; STAT.szt = (STAT.szt ?? 0) + 1; }
       if (temp >= 30 && !z.bramkarz) ok(u.ubior.koszulka.rekaw === "krotki" && !u.ubior.termo, "D-upal", `${z.nazwisko}: warstwy w upale`);
       if (temp <= -5 && z.rezerwowy) ok(!!u.ubior.wierzch, "D-lawka", `${z.nazwisko}: rezerwowy bez kurtki w mrozie`);
       ok(km.nadruki.nazwiska ? u.nazwiskoNaPlecach === (z.nazwisko ?? null) : u.nazwiskoNaPlecach === null, "E-nazwisko", `${z.nazwisko}: nazwisko na plecach niezgodne z zasadą drużyny`);
@@ -159,6 +160,7 @@ for (const [et, nazwa] of scen) {
 }
 log0(`\nUbiór (zawodnicy z pola): długi rękaw/termo ${Math.round((STAT.dlugi[0] / Math.max(1, STAT.n * 0.4)) * 100)}% w chłodzie (<8°C) vs ${Math.round((STAT.dlugi[1] / Math.max(1, STAT.n * 0.6)) * 100)}% przy ≥12°C; rękawiczki ${Math.round((STAT.rekawiczki[0] / Math.max(1, STAT.n * 0.4)) * 100)}% w chłodzie`);
 const g = STAT.getry, sg = g.zrolowane + g.doKolana + g.nadKolano || 1;
+ok((STAT.fgSzt ?? 0) <= 0.12 * Math.max(1, STAT.szt ?? 0), "D-korki", `lane korki na sztucznej: ${STAT.fgSzt}/${STAT.szt} (limit 12%)`);
 log0(`Getry (12°C): ${Object.entries(g).map(([w, n]) => `${NAZWA_WARIANTU_GETROW[w as keyof typeof NAZWA_WARIANTU_GETROW]} ${Math.round((n / sg) * 100)}%`).join(", ")}; taśma: ${STAT.tasma}; korki: ${Object.entries(STAT.korki).map(([k, n]) => `${k} ${n}`).join(", ")}`);
 ok(g.zrolowane > 0 && g.doKolana > 0 && g.nadKolano > 0, "D-warianty", "brak któregoś wariantu getrów");
 log0(`\n${bledy ? "✗" : "✓"} testy: ${testy}, błędy: ${bledy}${bl.size ? ` (${[...bl.entries()].map(([k, n]) => `${k}: ${n}`).join(", ")})` : ""} · ${Math.round((performance.now() - t0) / 1000)} s`);

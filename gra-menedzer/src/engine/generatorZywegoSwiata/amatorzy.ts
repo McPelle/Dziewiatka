@@ -44,7 +44,8 @@ export function sprawyZawodnika(s: StanGry, z: Zawodnik, n: number): SprawaZycia
     const [kraj, wKraju, prace] = wez(r, KRAJE);
     const od = czy(r, 0.5) ? pol + zakres(r, 0, 1) : zakres(r, 2, n - 3);
     const dl = zakres(r, 2, 8);
-    out.push({ zawodnikId: z.id, rodzaj: "praca-zagranica", od, do: Math.min(n - 1, od + dl - 1), powod: `wyjazd do pracy do ${kraj} (${wez(r, prace)})`, zapowiedz: `✈️ ${nazwisko(z)} wyjeżdża do pracy ${wKraju} (${wez(r, prace)}) — nie będzie go przez ok. ${dl} ${dl >= 5 ? "kolejek" : "kolejki"}. „Trenerze, muszę dorobić, wrócę na koniec rundy.”` });
+    const praca = wez(r, prace); // łowca N21: jedno losowanie — ten sam powód w zapowiedzi i w odprawie
+    out.push({ zawodnikId: z.id, rodzaj: "praca-zagranica", od, do: Math.min(n - 1, od + dl - 1), powod: `wyjazd do pracy do ${kraj} (${praca})`, zapowiedz: `✈️ ${nazwisko(z)} wyjeżdża do pracy ${wKraju} (${praca}) — nie będzie go przez ok. ${dl} ${dl >= 5 ? "kolejek" : "kolejki"}. „Trenerze, muszę dorobić, wrócę na koniec rundy.”` });
   }
   // ślub: sezon wesel to maj–wrzesień → pierwsze kolejki jesieni albo końcówka wiosny
   if (z.wiek >= 23 && z.wiek <= 34 && czy(r, 0.045 * sk)) {

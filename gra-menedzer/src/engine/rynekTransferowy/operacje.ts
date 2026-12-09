@@ -9,7 +9,7 @@ import { przyjmijOferteRynku } from "../generatorRynku";
 import { oknoSzczebla } from "../generatorRynku/okna";
 import { stanRynku } from "../generatorRynku/stan";
 import { jestAmatorem } from "../generatorRynku/amatorzy";
-import { bogatyKlub, miejsceWKadrze, realnyTransfer } from "../rynekRealia";
+import { bogatyKlub, miejsceWKadrze, realnyPozaCentralnym, realnyTransfer } from "../rynekRealia";
 import { cenaWywolawcza, ekwiwalentPZPN, latDoKonca, oknoOtwarte, oplataWypozyczenia, wiadomosc, wypozyczDoKlubu, wypozyczDoSiebie, zadaniePlacowe, zwolnijZawodnika, zakonczWypozyczenieTeraz } from "../sezon";
 import { dlugoscKontraktu, koniecUmowy, kontraktTyp, nadajNumerNowemu, pensjaDla, przejscieDoKlubu, wartosc, zakresUmiej } from "../swiat";
 import { zapiszTransfer } from "../rejestrTransferow";
@@ -70,7 +70,7 @@ export function chetniNaZawodnika(s: StanGry, zId: string, ile = 8): Chetny[] {
     if (k.poziom < m.poziom - 2 || k.poziom > m.poziom + 2) continue;
     if (m.poziom >= 5 && (k.woj ?? "") !== (m.woj ?? "")) continue; // od V ligi w dół rynek regionalny (ten sam ZPN)
     if (!oknoSzczebla(s, k.poziom)) continue;
-    if (realnyTransfer(s, z, m, k) !== "kupno" && !(k.poziom > m.poziom && z.wiek >= 29)) continue;
+    if (realnyTransfer(s, z, m, k) !== "kupno" && !(k.poziom > m.poziom && z.wiek >= 29 && !realnyPozaCentralnym(z, k))) continue;
     const pot = potrzeba(s, k, z); if (pot < 0.8) continue;
     const kwota = ofertaKlubuZa(s, z, k);
     if (!amator && kwota < Math.max(500, wycenaTransferowa(s, z) * 0.15)) continue;
@@ -113,7 +113,7 @@ function rozpatrzSprzedaz(s: StanGry, p: Propozycja): void {
   const z = s.zawodnicy[p.z], k = s.kluby[p.k], m = moj(s);
   if (!z || !k || z.klubId !== m.id) { p.st = "odrzucona"; p.tekst = "Nieaktualne — zawodnik nie jest już w klubie."; return; }
   const maks = ofertaKlubuZa(s, z, k) * korektaKlauzul(p);
-  const chce = realnyTransfer(s, z, m, k) === "kupno" || (k.poziom > m.poziom && z.wiek >= 29);
+  const chce = realnyTransfer(s, z, m, k) === "kupno" || (k.poziom > m.poziom && z.wiek >= 29 && !realnyPozaCentralnym(z, k));
   if (!chce || maks <= 0) { p.st = "odrzucona"; p.tekst = `${k.nazwa}: „Dziękujemy, ale nie szukamy teraz zawodnika na tę pozycję”.`; wiadomosc(s, `❌ ${p.tekst}`); return; }
   if (p.kw <= maks) { wykonajSprzedaz(s, p, p.kw); return; }
   if (p.kw <= maks * 1.2) {

@@ -3,9 +3,12 @@
   "data": "09.12.2026",
   "wydana": true,
   "coNowego": [
-    "Drużyna rezerw jako sekcja klubu: nowy ekran Skład → Rezerwy, przepisy o grze zawodników z pierwszej drużyny i limity minut",
-    "Statystyki ligowe: liga w liczbach, zestawienie kartek, plany rozwoju zawodników i raport dyrektora sportowego",
-    "Nowe przepisy (Młodzieżowiec 2.0, delegat meczowy, agenci z licencją FIFA), urodziny zawodników, fair play i gra wieloosobowa"
+    "Każdy klub ma własny kołnierz koszulki: różne kroje i wykończenia, także w strojach reprezentacji",
+    "Korki i sprzęt: buty różnych marek, nowy ekran sprzętu w profilu zawodnika, a stan butów ma wpływ na ryzyko urazu",
+    "Stroje meczowe bliżej realiów: reklama na piersi według przepisów, ubiór na pogodę (termo, czapki, ochraniacze)",
+    "Nowa ekonomia: rachunek wyników sezonu w Finansach i te same zasady pieniędzy dla Ciebie i klubów AI",
+    "Asystent trenera w trybie AUTO dobiera taktykę i zmiany, a przed meczem przygotowuje odprawę",
+    "Poprawki: okna transferowe w przerwie zimowej, cele zarządu, siła rezerw i teksty wiadomości"
   ],
   "historia": [
     {

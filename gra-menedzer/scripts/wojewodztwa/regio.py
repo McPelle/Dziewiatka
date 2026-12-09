@@ -4,7 +4,8 @@ import re
 from wspolne import html_tekst, pobierz
 
 BAZA = "https://regiowyniki.pl"
-SEZON = "2026/2027"
+import os
+SEZON = os.environ.get("DZ_SEZON_REGIO", "2026/2027")  # hak programu aktualizacja-swiata (tryb sezon)
 
 KATEGORIE = {  # katalog regiowyniki → szczebel gry
     "4_Liga": "IV", "5_Liga": "V", "Klasa_okregowa": "OKR", "Liga_okregowa": "OKR",

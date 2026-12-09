@@ -9,6 +9,7 @@ import { jestStylemKart, kartyWlosow, type KartyWlosow } from "./wlosy/karty"; /
 import { atlasWlosow } from "./wlosy/tekstura";
 import { kluczPortretu, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { TK_KOSZULKA_N } from "./zasoby/tkaninyDane";
+import { KOLNIERZ3D_GLSL, parametryKolnierza3d, UNIFORMY_KOLNIERZA_GLSL } from "./kolnierz3d";
 import { kolnierzStroju, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy } from "./wzorStroju";
 
 export type { OsobaTwarzy } from "./twarzParametry";
@@ -376,15 +377,22 @@ float kolnierzY(vec3 p, float typ){
 }`;
 const FS_KOSZULKA = /* glsl */ `
 #include <common>
-uniform sampler2D tWzor, tSplot; uniform vec3 uDod; uniform float uKolTyp, uDY;
+uniform sampler2D tWzor, tSplot; uniform float uDY;
+${UNIFORMY_KOLNIERZA_GLSL}
 varying vec3 vRest; varying vec3 vN; varying vec3 vW; varying vec2 vUv;
 ${GLSL_SZUM}
 ${GLSL_SWIATLO}
 ${KOL_GLSL}
+${KOLNIERZ3D_GLSL}
 void main(){
   vec3 p = vRest;
-  float d = p.y - kolnierzY(p, uKolTyp);
-  if (d > 0.0) discard;
+  // kołnierz z kolnierz3d.ts (ten sam krój co w meczu, #1155): punkt w układzie modelu piłkarza — oś szyi z = −0,075 → 0,02,
+  // wysokość tak, by profil dekoltu głowy (kolnierzY) trafił w krawędź otworu modelu; bez elipsy (siatka kończy się na szyi)
+  float akK = abs(atan(p.x, p.z + 0.075));
+  vec3 pK = vec3(p.x, p.y + 1.586 + 0.036 * smoothstep(0.0, 1.5, akK) - 0.010 * smoothstep(1.8, 3.1, akK) - kolnierzY(p, 0.0), p.z + 0.095);
+  vec4 kk = kolnierz3dPE(pK, uKol, uKolP, 0.0);
+  if (kk.x < 0.0) discard;
+  float d = -kk.x;
   vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vW);
   // rzut projektu: układ modelu piłkarza (metry), dekolt głowy ↔ dekolt koszulki modelu
   vec3 b = vec3(p.x * 1.08, p.y + uDY, p.z);
@@ -395,11 +403,10 @@ void main(){
   // rękawy jak w meczu (wzorStroju.wlaczRekawy dokleja po tej linii kolor tekstury rękawów): pozycja w układzie modelu piłkarza
   vec3 vPozM = vec3(b.x, b.y, p.z + 0.08); vec4 diffuseColor = vec4(1.0);
   diffuseColor.rgb = mix(cT, cP, przod);
+  // ściągacz, pasy, lamówka, listwa, guziki, taśma na karku — jak na modelu piłkarza
+  diffuseColor.rgb = kolorKolnierza3dP(diffuseColor.rgb, uKolC, uKolC2, uKolC3, uKolC4, pK, kk, uKol, uKolP, uKolQ);
   vec3 alb = pow(diffuseColor.rgb, vec3(2.2));
-  // ściągacz kołnierza (prążek) w kolorze dodatku
-  float sc = smoothstep(-0.0145, -0.011, d);
-  vec3 dod = pow(uDod, vec3(2.2)) * (0.9 + 0.1 * sin(atan(p.x, p.z + 0.075) * 220.0));
-  alb = mix(alb, dod, sc);
+  float sc = 1.0 - smoothstep(kk.y - 0.0012, kk.y, kk.x);
   // dzianina: mapa normalnych splotu (kafel) + miękkie fałdy (szum) — nadruk dostaje to samo światło co materiał
   vec3 tn = texture2D(tSplot, vec2(p.x, p.y) * 34.0).xyz * 2.0 - 1.0;
   float f1 = szum(p * vec3(28.0, 16.0, 28.0)) - 0.5, f2 = szum(p * vec3(28.0, 16.0, 28.0) + 9.0) - 0.5;
@@ -601,7 +608,7 @@ function zbudujKoszulke(d: GlowaDane): KoszulkaSiatka {
   const splot = new THREE.Texture(); splot.wrapS = splot.wrapT = THREE.RepeatWrapping; splot.colorSpace = THREE.NoColorSpace;
   const im = new Image(); im.onload = () => { splot.image = im; splot.needsUpdate = true; }; im.src = TK_KOSZULKA_N;
   const mat = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_KOSZULKA, side: THREE.DoubleSide,
-    uniforms: { tWzor: { value: tex }, tSplot: { value: splot }, uDod: { value: new THREE.Color() }, uKolTyp: { value: 0 }, uDY: { value: 1.73 }, ...uniSwiatla() } });
+    uniforms: { tWzor: { value: tex }, tSplot: { value: splot }, uKol: { value: 0 }, uKolP: { value: new THREE.Vector4() }, uKolQ: { value: new THREE.Vector4() }, uKolC: { value: new THREE.Color() }, uKolC2: { value: new THREE.Color() }, uKolC3: { value: new THREE.Color() }, uKolC4: { value: new THREE.Color() }, uDY: { value: 1.73 }, ...uniSwiatla() } });
   const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.visible = false;
   // rękawy jak w meczu: osobna tekstura (naszywka rozgrywek, sponsor rękawa, opaska kapitana) — ten sam GLSL co model piłkarza
   const pR = document.createElement("canvas"); pR.width = pR.height = 4;
@@ -748,7 +755,9 @@ function renderuj(o: OsobaTwarzy, bezStrojuOk = false): string | null {
       ulozKoszulke(ks, s.pos, s.nor);
       if (ks.klucz !== pr.klucz) { ks.tex.image = pr.plotno; ks.tex.needsUpdate = true; if (pr.rekawy) { ks.texR.image = pr.rekawy; ks.texR.needsUpdate = true; } ks.klucz = pr.klucz; }
       ks.rekGot.value = pr.rekawy ? 1 : 0;
-      (ks.mat.uniforms.uDod.value as THREE.Color).set(pr.dodatek); ks.mat.uniforms.uKolTyp.value = pr.kolnierz === "V" ? 1 : pr.kolnierz === "polo" ? 2 : 0;
+      const kp = parametryKolnierza3d(pr.kolnierzKod, pr.kolnierz, pr.kolorKolnierza), u = ks.mat.uniforms; // kołnierz (#1155)
+      u.uKol.value = kp.typ; (u.uKolP.value as THREE.Vector4).fromArray(kp.P); (u.uKolQ.value as THREE.Vector4).fromArray(kp.Q);
+      (u.uKolC.value as THREE.Color).set(kp.c1); (u.uKolC2.value as THREE.Color).set(kp.c2); (u.uKolC3.value as THREE.Color).set(kp.c3); (u.uKolC4.value as THREE.Color).set(kp.c4);
       ks.mesh.visible = true;
     }
   }
@@ -841,14 +850,14 @@ function fryzura(s: Silnik, p: ParametryTwarzy): FryzuraSiatka | null {
 function ladujFryzury(): Promise<void> { teksturaWlosow(); return Promise.resolve(); }
 
 // ————————————————————————————— strój na portrecie —————————————————————————————
-const projekty = new Map<string, { klucz: string; plotno: HTMLCanvasElement; rekawy: HTMLCanvasElement | null; dodatek: string; kolnierz: string }>();
-function kluczStrojuPortretu(o: OsobaTwarzy): string { const k = o.stroj; return k ? `${k.baza}|${k.dodatek}|${k.wzor ?? ""}|${k.sponsor ?? ""}|${k.herb ? k.herb.length + k.herb.slice(-24) : ""}|${(k.naszywki?.prawy ?? []).map((n) => n.uri.length + n.uri.slice(-16)).join(",")}|${k.opaska ? k.opaska.kolor + k.opaska.napis : ""}|${k.wyglad ? JSON.stringify(k.wyglad.rekawy ?? {}) : ""}` : "brak"; }
+const projekty = new Map<string, { klucz: string; plotno: HTMLCanvasElement; rekawy: HTMLCanvasElement | null; dodatek: string; kolnierz: string; kolnierzKod?: string; kolorKolnierza: string }>();
+function kluczStrojuPortretu(o: OsobaTwarzy): string { const k = o.stroj; return k ? `${k.baza}|${k.dodatek}|${k.wzor ?? ""}|${k.sponsor ?? ""}|${k.herb ? k.herb.length + k.herb.slice(-24) : ""}|${(k.naszywki?.prawy ?? []).map((n) => n.uri.length + n.uri.slice(-16)).join(",")}|${k.opaska ? k.opaska.kolor + k.opaska.napis : ""}|${k.wyglad ? JSON.stringify(k.wyglad.rekawy ?? {}) : ""}|${k.kolnierz ?? ""}|${k.wyglad?.kolorKolnierza ?? ""}` : "brak"; }
 /** Płótno projektu koszulki dla portretu (asynchronicznie: obrazy herbu i logo sponsora). Domyślnie — zielona treningowa. */
 async function przygotujStroj(o: OsobaTwarzy): Promise<void> {
   if (o.przezroczyste) return;
   const k = kluczStrojuPortretu(o); if (projekty.has(k)) return;
   const st = o.stroj ?? { baza: "#1f7a43", dodatek: "#ffffff", wzor: "jednolity" };
-  const p = projektZOpcji({ baza: st.baza, dodatek: st.dodatek, wzor: st.wzor ?? "jednolity", herb: st.herb ?? null, sponsorzy: st.sponsor ? { piers: st.sponsor } : undefined,
+  const p = projektZOpcji({ baza: st.baza, dodatek: st.dodatek, wzor: st.wzor ?? "jednolity", herb: st.herb ?? null, sponsorzy: st.sponsor ? { piers: st.sponsor } : undefined, kolnierz: "kolnierz" in st ? st.kolnierz : undefined,
     naszywki: "naszywki" in st ? st.naszywki : undefined, opaski: "opaska" in st && st.opaska ? { kapitan: st.opaska } : undefined, wyglad: "wyglad" in st ? st.wyglad : undefined });
   const plotno = document.createElement("canvas");
   // rękawy jak w meczu: projekt bez rzutu rękawów + osobna tekstura rękawów (malujRekawy → wlaczRekawy w shaderze koszulki)
@@ -857,7 +866,8 @@ async function przygotujStroj(o: OsobaTwarzy): Promise<void> {
   catch { rekawy = null; await malujProjekt(p, 512, plotno); } // zapas: rękawy w rzucie projektu
   // tylko górny wiersz (koszulka) — portret nie pokazuje spodenek
   const c2 = document.createElement("canvas"); c2.width = plotno.width; c2.height = plotno.height / 2; c2.getContext("2d")!.drawImage(plotno, 0, 0);
-  projekty.set(k, { klucz: k, plotno: c2, rekawy, dodatek: p.dodatek, kolnierz: kolnierzStroju(p.baza, p.dodatek, false) });
+  projekty.set(k, { klucz: k, plotno: c2, rekawy, dodatek: p.dodatek,
+    kolnierz: p.kolnierzKod || ("kolnierz" in st && st.kolnierz) ? p.kolnierz : kolnierzStroju(p.baza, p.dodatek, false), kolnierzKod: p.kolnierzKod, kolorKolnierza: p.wyglad?.kolorKolnierza ?? p.dodatek });
   // pamięć: każdy projekt to ~1 MB płócien — na iOS (limit pamięci karty PWA) trzymamy mniej i od razu zwalniamy bufory
   while (projekty.size > LIMIT_PROJEKTOW) {
     const stary = projekty.keys().next().value as string;

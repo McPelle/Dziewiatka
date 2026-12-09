@@ -1,11 +1,9 @@
 // Decyzja zarządu: sekcja kobieca (reżyser wydarzeń — karta „Do decyzji”). Raz na kilka sezonów, gdy klubu nie ma sekcji.
 import type { Szablon } from "../generatorWydarzen/typy";
-import type { StanGry } from "../types";
 import { skutki, zarzad, kibice } from "../generatorWydarzen/efekty";
 import { zl } from "../generatorWydarzen/teksty";
 import { KOSZT_SEZONU, nazwaLigiKobiet, stanKobiecy, zalozSekcje } from "./index";
-// wpłata/wydatek klubu — do czasu wejścia księgi finansów (ksiegaFinansow/ksiega.wplac, ta sama sygnatura)
-const wplac = (s: StanGry, klubId: string, kwota: number, _kat: string): void => { const k = s.kluby[klubId]; if (k && kwota && Number.isFinite(kwota)) k.kasa += kwota; };
+import { wplac } from "../ksiegaFinansow/ksiega";
 
 export const sekcjaKobieca: Szablon = {
   id: "sekcjaKobieca", kategoria: "zarzad", ikona: "👩", cooldownDni: 400, ciezar: 6,

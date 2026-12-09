@@ -300,7 +300,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "korteo_race", faza: "przed", miejsce: "miasto", kto: "gospodarzy", tylkoRyzyko: true, minSila: 0.5, waga: 3, doping: 1, kara: 2, wizual: "pirotechnika",
-    tekst: c => `🔥 Przemarsz kibiców ${dopKlubu(c.D)} rozświetlają race – ulice ${c.miastoD} toną w czerwonym świetle, policja filmuje uczestników.`,
+    tekst: c => `🔥 Przemarsz kibiców ${dopKlubu(c.D)} rozświetlają race – ${wM(c.miastoD)} ulice toną w czerwonym świetle, policja filmuje uczestników.`,
     zatrzymani: [0, 4],
   },
 
@@ -437,7 +437,7 @@ export const KATALOG_AKCJI: WzorAkcji[] = [
   },
   {
     id: "ustawka_plotki", faza: "przed", miejsce: "okolice", kto: "obie", tylkoRyzyko: true, waga: 3, kara: 1,
-    tekst: c => `🌲 W mieście krążą plotki o porannej „ustawce” w lesie pod ${c.miastoD}. Policja zatrzymuje kilka busów z ochraniaczami na zębach i kominiarkami.`,
+    tekst: c => `🌲 W mieście krążą plotki o porannej „ustawce” w lesie za miastem. Policja zatrzymuje kilka busów z ochraniaczami na zębach i kominiarkami.`,
     zatrzymani: [5, 30],
   },
   {

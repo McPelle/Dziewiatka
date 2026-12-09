@@ -70,7 +70,7 @@ export const PROFIL_KLUCZE = [
   // klub: finanse, obiekty, sprawy
   "sponsorzy", "sponsoring", "cenaBiletu", "karnety", "zakazTrybun", "programKlub", "tvRegion", "ochrona", "licencjaAwans",
   "widzowieOstatniDom", "ostatnieZabezpieczenie", "sektorGosciProcent", "opiniaPolicji", "zgloszenie", "ekonomia",
-  "sklepKlubowy", "sklepKibica", "murawa", "osrodek", "wydzial", "przetarg", "budowy", "europa",
+  "frekwencjaSezonu", "sklepKlubowy", "sklepKibica", "murawa", "osrodek", "wydzial", "przetarg", "budowy", "europa",
   "kwalifikacjaPP", "barazeGracza", "statyLigowe", "xiKolejki", "xiHistoria", "kartyKolekcja", "poprawki", "lista2Reszta",
   "uczciwosc", "pilkaKobieca", "fairPlayOgl", "rekordy",
 ] as const;

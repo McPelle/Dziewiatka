@@ -256,8 +256,17 @@ function wpis(s: StanGry, z: Zawodnik, kat: KatJun) {
   return z.jun;
 }
 /** Rozkłada gole/asysty na juniorów Twojej drużyny i wystawia oceny; dobre mecze lekko przyspieszają rozwój. */
+/** Łowca N17: wyjściowa jedenastka kategorii. U-17 gra swoim składem; U-19 — starsi (+ najwyżej tylu młodszych z U-17,
+ *  ilu brakuje do jedenastki), więc ten sam 14-latek nie zbiera statystyk w obu ligach naraz (wpis() kasował je przy każdej zmianie kategorii). */
+function xiJun(s: StanGry, kat: KatJun): Zawodnik[] {
+  const sk = skladJun(s, s.mojKlub, kat);
+  if (kat !== "U19") return sk.slice(0, 11);
+  const u17 = new Set(skladJun(s, s.mojKlub, "U17").slice(0, 11).map((z) => z.id));
+  const starsi = sk.filter((z) => !u17.has(z.id));
+  return [...starsi, ...sk.filter((z) => u17.has(z.id))].slice(0, 11);
+}
 function statystykiMeczuJun(s: StanGry, kat: KatJun, moje: number, ich: number, rywal: string, dom: boolean): { strzelcy: string[]; najlepszy?: string } {
-  const xi = skladJun(s, s.mojKlub, kat).slice(0, 11);
+  const xi = xiJun(s, kat);
   if (!xi.length) return { strzelcy: [] };
   const strzelcy: string[] = [], asyst: string[] = [];
   for (let g = 0; g < moje; g++) {
@@ -283,7 +292,7 @@ function statystykiMeczuJun(s: StanGry, kat: KatJun, moje: number, ich: number, 
 }
 /** Junior miesiąca (co 4 kolejki): najwyższa średnia ocen (min. 3 mecze) — morale i reputacja w górę. */
 function juniorMiesiaca(s: StanGry, kat: KatJun) {
-  const xi = skladJun(s, s.mojKlub, kat).filter((z) => z.jun && z.jun.sezon === s.sezon && z.jun.m >= 3);
+  const xi = skladJun(s, s.mojKlub, kat).filter((z) => z.jun && z.jun.sezon === s.sezon && z.jun.kat === kat && z.jun.m >= 3); // N17: tylko statystyki tej kategorii
   if (!xi.length) return;
   const z = xi.sort((a, b) => b.jun!.oc / b.jun!.m - a.jun!.oc / a.jun!.m)[0];
   z.morale = Math.min(100, z.morale + 6);

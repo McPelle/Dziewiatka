@@ -90,8 +90,14 @@ export function opaski(r: Rozgrywki, o: { zaloba?: boolean } = {}): { kapitan: {
 
 
 /** Naszywka Fair Play: w ligach PZPN/Ekstraklasy NIE istnieje — klasyfikacja Fair Play daje nagrodę (Regulamin Ekstraklasy
- *  art. 36), nie oznaczenie na stroju; w UEFA rolę „fair play” pełni odznaka kampanii RESPECT (art. 36.01b) od fazy ligowej. */
+ *  art. 36), nie oznaczenie na stroju; w UEFA rolę „fair play” pełni odznaka kampanii UEFA (art. 36.01b; LM od play-offów, LE/LK od fazy ligowej). */
 export function fairPlay(r: Rozgrywki): { naszywka: boolean; opis: string; zrodlo: string } {
-  if (r.rodzaj === "uefa") return { naszywka: r.fazaUefa === "ligowa" || r.fazaUefa === "pucharowa" || r.fazaUefa === "final", opis: "odznaka kampanii UEFA (RESPECT) pod odznaką rozgrywek — od fazy ligowej; w eliminacjach brak", zrodlo: zrodlo("uefaEq2026") };
+  // Regulaminy 2026/27 art. 43: kampania UEFA (od 2021/22 UEFA Foundation for Children zamiast RESPECT) — w LM od play-offów (43.04),
+  // w LE i LK od pierwszego meczu fazy ligowej; w eliminacjach brak
+  if (r.rodzaj === "uefa") {
+    const lm = (r.uefa ?? "LM") === "LM", f = r.fazaUefa;
+    const jest = f === "ligowa" || f === "pucharowa" || f === "final" || (lm && f === "playoff");
+    return { naszywka: jest, opis: `odznaka kampanii UEFA pod odznaką rozgrywek — ${lm ? "od rundy play-off" : "od fazy ligowej"}; w eliminacjach brak`, zrodlo: zrodlo(lm ? "ucl2627art43" : (r.uefa === "LE" ? "uel2627art43" : "uecl2627art43")) };
+  }
   return { naszywka: false, opis: "brak naszywki Fair Play — klasyfikacja Fair Play (punkty od delegatów) kończy się nagrodą dla klubu, nie oznaczeniem na koszulce", zrodlo: zrodlo("regEkstra2021") };
 }

@@ -1,7 +1,7 @@
 // Rezerwy w rękach gracza: kto z kadry pierwszego zespołu schodzi do rezerw na mecz (plan na kolejkę), stałe przesunięcia
 // między zespołami klubu (z limitem kadry, listą zgłoszeń i oknem), dziennik meczów rezerw. Zasady gry w niższej drużynie —
 // rezerwy.ts (blokadaPowolania) i przepisy.ts; zasada klubu (najwyżej 5 z góry, w tym 3 starszych) — limitPolitykiKlubu.
-import { blokadaPowolania, limitPolitykiKlubu, nrZespolu, statusPrzepisow, wiekWRokuKonca, zespolyKlubu, type StatusPrzepisow } from "../rezerwy";
+import { blokadaPowolania, limitPolitykiKlubu, nrZespolu, ponadLige, statusPrzepisow, wiekWRokuKonca, zespolyKlubu, type StatusPrzepisow } from "../rezerwy";
 import { blokadaZgloszenia, przepisyKadry, przesunDoRezerw, synchronizujZgloszenie } from "../kadryLimity";
 import { oknoSzczebla } from "../generatorRynku/okna";
 import { nadajNumerNowemu, jestMlodziezowcem } from "../swiat";
@@ -71,10 +71,12 @@ export function propozycjaAsystenta(s: StanGry): string[] {
   const rez = rezerwyGracza(s); if (!rez) return [];
   const out: string[] = [];
   const kand = kandydaciDoRezerw(s).filter((w) => !w.blokada).sort((a, b) => Number(b.mlody) - Number(a.mlody) || a.z.mecze - b.z.mecze || (jestMlodziezowcem(b.z) ? 1 : 0) - (jestMlodziezowcem(a.z) ? 1 : 0));
+  const moj = s.kluby[s.mojKlub]; const { prog, maks } = ponadLige(s, rez, moj); let ponad = 0;
   for (const w of kand) {
     if (out.length >= POLITYKA_KLUBU.maksZPierwszej) break;
     if (!w.mlody && w.z.mecze > 4) continue; // grający regularnie senior zostaje z pierwszym zespołem
-    if (!limitPolitykiKlubu(s, rez.id, out, w.z)) out.push(w.z.id);
+    const pl = w.z.umiej > prog; if (pl && ponad >= maks) continue; // „klasa ponad ligę” — jak AI klubów
+    if (!limitPolitykiKlubu(s, rez.id, out, w.z)) { out.push(w.z.id); if (pl) ponad++; }
   }
   return out;
 }

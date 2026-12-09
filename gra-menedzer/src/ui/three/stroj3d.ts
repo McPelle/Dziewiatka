@@ -10,6 +10,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { przebudujButy } from "./korki3d";
+import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import { nalozTkanine } from "./zasoby/tkaniny";
 import { malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type ProjektStroju } from "./wzorStroju";
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
@@ -20,7 +21,7 @@ import { kopiaKlatki, PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
 import { KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
 import { odciskProjektu } from "../obraz3d/odcisk";
 
-const WERSJA = 6; // 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
+const WERSJA = 9; // 9: kołnierze z generatora kołnierzy (#1155: 12 krojów, pasy, lamówka, taśma na karku); 8: układ przodu z ukladPiersi (śliniak nad linią herbu, sponsor ≤ limit rozgrywek, numer z przodu kadr), sponsor rękawa ≤ 8 cm; 7: kołnierz przy szyi (kolnierz3d.ts: wąski ściągacz, V/polo/guzik/stójka); 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
 import type { OpcjeStroju3D } from "./wzorStroju";
 export type { OpcjeStroju3D } from "./wzorStroju";
 
@@ -96,33 +97,34 @@ function rekaWzdluzTulowia(m: Model, odch = 0.16): () => void {
 }
 
 // ————————————————————————————— materiał tkaniny z projektem —————————————————————————————
-const KOLNIERZ_GLSL = /* glsl */ `
-// gładki dekolt (z przodu niżej, z tyłu wyżej); V — wcięcie z przodu; ściągacz w kolorze dodatku; powyżej — brak materiału
-float kolnierzD(vec3 p, float typ){
-  float kat = atan(p.x, p.z - 0.005);
-  float yd = 1.566 + 0.042 * (1.0 - cos(kat)) * 0.5 - 0.012 * exp(-kat * kat * 9.0);
-  if (typ > 0.5 && typ < 1.5) yd -= 0.05 * exp(-kat * kat * 14.0);
-  if (typ > 1.5) yd += 0.008;
-  return p.y - yd;
-}`;
+// kołnierz: wspólny GLSL z modelem meczowym — kolnierz3d.ts (KOLNIERZ3D_GLSL)
+
+/** Uniformy kołnierza z projektu (kod generatora kołnierzy albo dawny krój + kolor ściągacza) — kolnierz3d.ts. */
+function uniformyKolnierza(p: ProjektStroju) {
+  const nad = p.edycja?.kolorKolnierza ?? p.wyglad?.kolorKolnierza;
+  const k = parametryKolnierza3d(p.kolnierzKod, p.kolnierz, nad ?? p.dodatek);
+  return { uKol: { value: k.typ }, uKolP: { value: new THREE.Vector4(...k.P) }, uKolQ: { value: new THREE.Vector4(...k.Q) }, uKolC: { value: new THREE.Color(nad ?? k.c1) },
+    uKolC2: { value: new THREE.Color(k.c2) }, uKolC3: { value: new THREE.Color(k.c3) }, uKolC4: { value: new THREE.Color(k.c4) } };
+}
 
 function materialProjektu(rodzaj: "koszulka" | "spodenki", tex: THREE.Texture, p: ProjektStroju): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, side: THREE.DoubleSide });
   const R = rodzaj === "koszulka" ? RZUT.koszulka : RZUT.spodenki;
   const uni = {
     uWzorTex: { value: tex }, uRzut: { value: new THREE.Vector3(R.x0, R.y1, R.s) }, uWiersz: { value: rodzaj === "koszulka" ? 0 : 1 },
-    uDod: { value: new THREE.Color(p.edycja?.kolorKolnierza ?? p.wyglad?.kolorKolnierza ?? p.dodatek) }, uKol: { value: p.kolnierz === "V" ? 1 : p.kolnierz === "polo" ? 2 : 0 }, uKosz: { value: rodzaj === "koszulka" ? 1 : 0 },
+    uKosz: { value: rodzaj === "koszulka" ? 1 : 0 }, ...uniformyKolnierza(p),
   };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uni);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vSP; varying vec3 vSN;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvSP = position; vSN = normal;");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>
-varying vec3 vSP; varying vec3 vSN; uniform sampler2D uWzorTex; uniform vec3 uRzut; uniform float uWiersz; uniform vec3 uDod; uniform float uKol; uniform float uKosz;
-${KOLNIERZ_GLSL}`)
+varying vec3 vSP; varying vec3 vSN; uniform sampler2D uWzorTex; uniform vec3 uRzut; uniform float uWiersz; uniform float uKosz;
+${UNIFORMY_KOLNIERZA_GLSL}
+${KOLNIERZ3D_GLSL}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
-float kD = uKosz > 0.5 && abs(vSP.x) < 0.17 && vSP.y > 1.44 ? kolnierzD(vSP, uKol) : -1.0;
-if (kD > 0.0) discard;`)
+vec4 kk = uKosz > 0.5 && abs(vSP.x) < 0.2 && vSP.y > 1.47 ? kolnierz3dP(vSP, uKol, uKolP) : vec4(1.0, 0.0, 0.0, 0.0);
+if (kk.x < 0.0) discard; // otwór dekoltu (kolnierz3d.ts — wąski, przy szyi)`)
       .replace("#include <color_fragment>", `#include <color_fragment>
 {
   vec3 nS = normalize(vSN);
@@ -133,7 +135,7 @@ if (kD > 0.0) discard;`)
   vec3 cP = texture2D(uWzorTex, vec2(uP.x * 0.5, 1.0 - (uWiersz + uP.y) * 0.5)).rgb;
   vec3 cT = texture2D(uWzorTex, vec2(0.5 + uT.x * 0.5, 1.0 - (uWiersz + uT.y) * 0.5)).rgb;
   diffuseColor.rgb = mix(cT, cP, przod);
-  if (kD > -0.02) { float sc = smoothstep(-0.021, -0.017, kD); diffuseColor.rgb = mix(diffuseColor.rgb, uDod * 0.92, sc); }
+  if (kk.y > 0.0) diffuseColor.rgb = kolorKolnierza3dP(diffuseColor.rgb, uKolC, uKolC2, uKolC3, uKolC4, vSP, kk, uKol, uKolP, uKolQ);
   if (!gl_FrontFacing) diffuseColor.rgb *= 0.38; // wnętrze (lewa strona dzianiny w cieniu)
 }`);
   };

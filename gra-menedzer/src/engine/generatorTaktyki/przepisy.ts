@@ -14,13 +14,38 @@ import { zpnSciezki } from "../zpn";
 import type { StanGry } from "../types";
 
 /** Liczba rezerwowych w protokole na mecz gracza (UEFA 12, PZPN 9, ZPN wg regulaminu). */
-export function rezerwowiWProtokole(s: StanGry): number { return zasadyZmian(s).lawka; }
+export function rezerwowiWProtokole(s: StanGry, rodzaj?: string): number {
+  if (rodzaj === "uefa" || rodzaj === "reprezentacja") return 12;
+  return zasadyZmian(s).lawka;
+}
+
+export interface RegulyZmianMeczu { limit: number; okienka: number | null; powrotne: boolean; rezerwowi: number; maxIIpol?: number; opis: string; dogrywka?: string }
+/** Zmiany i okienka wg rodzaju meczu: liga (PZPN 1.–3. Liga i ZPN wg regulaminów wojewódzkich — zmiany.ts), puchar
+ *  (Puchar Polski / puchary ZPN), UEFA (5 zmian w 3 przerwach + przerwa, w dogrywce 6. zmiana i dodatkowa przerwa,
+ *  12 rezerwowych), reprezentacja (eliminacje: jak UEFA; towarzyski: do 6 zmian — przepis 3 IFAB). */
+export function regulyZmianMeczu(s: StanGry, rodzaj: string = "liga", towarzyski = false): RegulyZmianMeczu {
+  if (rodzaj === "uefa") return { limit: 5, okienka: 3, powrotne: false, rezerwowi: 12, opis: "5 zmian w maks. 3 przerwach w grze (przerwa między połowami się nie liczy), 12 rezerwowych — regulamin UEFA", dogrywka: "w dogrywce szósta zmiana i dodatkowa przerwa" };
+  if (rodzaj === "reprezentacja") return towarzyski
+    ? { limit: 6, okienka: 3, powrotne: false, rezerwowi: 12, opis: "mecz towarzyski reprezentacji: do 6 zmian (przepis 3 IFAB), maks. 3 przerwy w grze" }
+    : { limit: 5, okienka: 3, powrotne: false, rezerwowi: 12, opis: "mecz o punkty reprezentacji: 5 zmian w maks. 3 przerwach w grze, 23 zawodników w protokole", dogrywka: "w dogrywce szósta zmiana" };
+  const p = s.kluby[s.mojKlub]?.poziom ?? 1;
+  const r = regulaZmian(s, p, rodzaj === "puchar", false);
+  const z = zasadyZmian(s);
+  return { limit: r.powrotne ? 99 : r.limit, okienka: r.okienka >= 99 ? null : r.okienka, powrotne: r.powrotne, rezerwowi: z.lawka, maxIIpol: r.maxIIpol, opis: r.opis,
+    dogrywka: rodzaj === "puchar" ? (p <= 4 ? "w dogrywce szósta zmiana i dodatkowa przerwa" : regulaZmian(s, p, true, true).opis) : undefined };
+}
 
 /** Przepisy dotyczące składu na najbliższy mecz — zdania po polsku. */
-export function przepisyMeczu(s: StanGry, xi: string[], lawka: string[], puchar: boolean): string[] {
+export function przepisyMeczu(s: StanGry, xi: string[], lawka: string[], puchar: boolean, rodzaj?: string): string[] {
   const k = s.kluby[s.mojKlub]; if (!k) return [];
   const p = k.poziom; const liga = s.ligi[p - 1]?.nazwa ?? "";
   const out: string[] = [];
+  if (rodzaj === "uefa" || rodzaj === "reprezentacja") {
+    const ru = regulyZmianMeczu(s, rodzaj);
+    out.push(`Zmiany: ${ru.opis}${ru.dogrywka ? `; ${ru.dogrywka}` : ""}.`);
+    out.push(rodzaj === "uefa" ? "Zagrać mogą tylko zawodnicy zgłoszeni na listę A lub B. Krajowy przepis o młodzieżowcu i limit spoza UE nie obowiązują; kartki ligowe też nie — liczy się osobna ewidencja UEFA (pauza po 3. żółtej)." : "Zagrać mogą tylko powołani i zgłoszeni do meczu zawodnicy; klubowe przepisy (młodzieżowiec, limit spoza UE) nie obowiązują.");
+    return out;
+  }
   const wym = wymogMlodziezowca(p, s.sciezka, liga);
   const mlodzi = xi.filter((id) => s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], p, s.sciezka));
   if (p <= 1) out.push(`Młodzieżowiec: w Ekstraklasie nie ma obowiązku — program „Młodzieżowiec 2.0” nagradza kluby za minuty młodzieżowców${mlodzi.length ? ` (w składzie: ${mlodzi.map((id) => imieINazwisko(s.zawodnicy[id])).join(", ")})` : ""}.`);
@@ -32,10 +57,15 @@ export function przepisyMeczu(s: StanGry, xi: string[], lawka: string[], puchar:
     if (p <= 4) out.push("Puchar: przy remisie dogrywka 2×15 min — dodatkowa, szósta zmiana i dodatkowa przerwa na zmiany (przepis 3 Przepisów gry), potem rzuty karne.");
     else { const rp = regulaZmian(s, p, true, true); out.push(`Puchar ZPN: ${rp.opis}.`); }
   }
+  return out.concat(kartkiIUE(s, xi, p, liga, k.zawodnicy));
+}
+
+function kartkiIUE(s: StanGry, xi: string[], p: number, liga: string, kadra: string[]): string[] {
+  const out: string[] = [];
   const lim = limitSpozaUE(p, s.sciezka, liga);
   if (lim < 99) {
     const ile = xi.filter((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]) && !(p >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
-    if (ile || k.zawodnicy.some((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]))) out.push(`Spoza UE na boisku jednocześnie: ${ile}/${lim}${p >= 5 ? " (obywatele Ukrainy nie liczą się do limitu ZPN)" : ""}.`);
+    if (ile || kadra.some((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]))) out.push(`Spoza UE na boisku jednocześnie: ${ile}/${lim}${p >= 5 ? " (obywatele Ukrainy nie liczą się do limitu ZPN)" : ""}.`);
   }
   const zag = zagrozeniPauza(s).filter((x) => xi.includes(x.z.id));
   if (zag.length) out.push(`Kartki: ${zag.map((x) => `${imieINazwisko(x.z)} (${x.kartki} ż.)`).join(", ")} — kolejna żółta oznacza pauzę.`);
@@ -43,7 +73,7 @@ export function przepisyMeczu(s: StanGry, xi: string[], lawka: string[], puchar:
 }
 
 /** Twarda kontrola poprawności składu (tester i strażnik asystenta). Pusta lista = skład zgodny z przepisami. */
-export function bledySkladu(s: StanGry, klubId: string, xi: string[], lawka: string[] = []): string[] {
+export function bledySkladu(s: StanGry, klubId: string, xi: string[], lawka: string[] = [], rodzaj?: string): string[] {
   const b: string[] = [];
   const k = s.kluby[klubId]; if (!k) return ["brak klubu"];
   const p = k.poziom;
@@ -57,13 +87,16 @@ export function bledySkladu(s: StanGry, klubId: string, xi: string[], lawka: str
   const maBR = k.zawodnicy.some((id) => ok(id) && s.zawodnicy[id].poz === "BR");
   if (br > 1) b.push("więcej niż jeden bramkarz w XI");
   if (br === 0 && maBR) b.push("brak bramkarza w XI");
-  const wym = wymogMlodziezowca(p, s.sciezka, s.ligi[p - 1]?.nazwa);
+  const krajowe = rodzaj !== "uefa" && rodzaj !== "reprezentacja"; // młodzieżowiec i limit spoza UE — tylko rozgrywki krajowe
+  const wym = krajowe ? wymogMlodziezowca(p, s.sciezka, s.ligi[p - 1]?.nazwa) : 0;
   const ileM = xi.filter((id) => s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], p, s.sciezka)).length;
   const dostM = k.zawodnicy.filter((id) => ok(id) && liczySieJakoMlodziezowiec(s.zawodnicy[id], p, s.sciezka)).length;
   if (ileM < wym && dostM >= wym) b.push(`młodzieżowców ${ileM}/${wym}`);
-  const lim = limitSpozaUE(p, s.sciezka, s.ligi[p - 1]?.nazwa);
+  const lim = krajowe ? limitSpozaUE(p, s.sciezka, s.ligi[p - 1]?.nazwa) : 99;
   const ue = xi.filter((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]) && !(p >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
   if (ue > lim) b.push(`spoza UE ${ue}/${lim}`);
-  if (lawka.length > zasadyZmian(s).lawka) b.push(`ławka ${lawka.length} > ${zasadyZmian(s).lawka}`);
+  const limL = rezerwowiWProtokole(s, rodzaj);
+  if (lawka.length > limL) b.push(`ławka ${lawka.length} > ${limL}`);
+  if ([...xi, ...lawka].some((id) => s.zawodnicy[id] && !dostepny(s, s.zawodnicy[id]))) b.push("w protokole zawodnik niedostępny (uraz, pauza, brak zgłoszenia)");
   return b;
 }

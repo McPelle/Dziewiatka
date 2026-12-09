@@ -12,6 +12,7 @@ import { jestMlodziezowcem } from "./swiat";
 import { rocznikZawodnika } from "./generatorTalentow/kategorie";
 import { POLITYKA_KLUBU, przepisyRezerw, rokKoncaSezonu } from "./rezerwyKlubu/przepisy";
 import { minutyWPolroczu, odswiezLiczniki, wystepyWKolejce } from "./rezerwyKlubu/minuty";
+import { medianaLigi } from "./rezerwyKlubu/silaRezerw";
 import { dopKlubu } from "./odmiana";
 import { odm, szansa } from "./losuj";
 import type { Klub, StanGry, Zawodnik } from "./types";
@@ -108,6 +109,14 @@ export function blokadaPowolania(s: StanGry, z: Zawodnik, doId: string, _juz: st
   }
   return null;
 }
+/** „Klasa ponad ligę” (zasada klubu, AI i propozycja asystenta): próg OVR = mediana samodzielnych klubów ligi rezerw
+ *  + progPonadLige (bez porównania — własna jedenastka rezerw + 6); ilu takich w meczu — POLITYKA_KLUBU.maksPonadLige. */
+export function ponadLige(s: StanGry, docel: Klub, zrodlo: Klub): { prog: number; maks: number } {
+  const med = medianaLigi(s, docel.poziom);
+  const prog = med != null ? med + POLITYKA_KLUBU.progPonadLige
+    : docel.zawodnicy.map((id) => s.zawodnicy[id]?.umiej ?? 0).sort((a, b) => b - a).slice(0, 11).reduce((a, b, _i, arr) => a + b / arr.length, 0) + 6;
+  return { prog, maks: POLITYKA_KLUBU.maksPonadLige };
+}
 /** Ilu zawodników z wyższych zespołów (łącznie / starszych niż wiek bez limitu) już powołano — zasada klubu (POLITYKA_KLUBU). */
 export function limitPolitykiKlubu(s: StanGry, doId: string, lista: string[], z: Zawodnik): string | null {
   const docel = s.kluby[doId]; const P = przepisyRezerw(s);
@@ -174,15 +183,15 @@ export function powolaniaAI(s: StanGry, klubId: string, xiWyzszych: Set<string>)
     kand.sort((a, b) => ocena(b) - ocena(a));
     // „klasa ponad ligę”: zawodnik wyraźnie silniejszy od własnej kadry rezerw — klub nie wysyła ich masowo (rezerwy to
     // ogrywanie młodych, nie zbieranie punktów); najwyżej POLITYKA_KLUBU.maksPonadLige w meczu i rzadziej
-    const silaRez = docel.zawodnicy.map((id) => s.zawodnicy[id]?.umiej ?? 0).sort((a, b) => b - a).slice(0, 11).reduce((a, b, _i, arr) => a + b / arr.length, 0);
+    const { prog: progPonad, maks: maksPonad } = ponadLige(s, docel, k);
     let ponad = 0;
     for (const z of kand) {
       if (out.length >= POLITYKA_KLUBU.maksZPierwszej) break;
       const mlody = wiekWRokuKonca(s, z) <= P.centralny.wiekBezLimitu;
-      const ponadLige = z.umiej > silaRez + POLITYKA_KLUBU.progPonadLige;
-      if (ponadLige && ponad >= POLITYKA_KLUBU.maksPonadLige) continue;
+      const ponadLige = z.umiej > progPonad;
+      if (ponadLige && ponad >= maksPonad) continue;
       // nie każdy kandydat schodzi: młody bez gry — zwykle tak; senior — rzadko (dodatkowy trening z pierwszym zespołem, odnowa)
-      const p = (mlody ? (z.mecze <= 3 ? 0.7 : 0.35) : (z.mecze <= 2 ? 0.3 : 0.08)) * (ponadLige ? 0.6 : 1);
+      const p = (mlody ? (z.mecze <= 3 ? 0.7 : 0.35) : (z.mecze <= 2 ? 0.3 : 0.08)) * (ponadLige ? (z.umiej > progPonad + 7 ? 0.15 : 0.5) : 1) * (docel.poziom - k.poziom >= 3 ? 0.7 : 1); // daleko niżej — rzadziej (trening z pierwszym zespołem, CLJ)
       if (!szansa(p)) continue;
       if (!blokadaPowolania(s, z, klubId) && !limitPolitykiKlubu(s, klubId, out, z)) { out.push(z.id); if (ponadLige) ponad++; }
     }

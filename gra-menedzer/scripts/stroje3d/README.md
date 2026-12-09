@@ -1,0 +1,38 @@
+# Studio strojów 3D — zrzuty okna 360° (`scripts/stroje3d/`)
+
+Narzędzie do oceny wzrokowej i pomiaru okna stroju 360° (`src/ui/stroj360`) w profilu telefonu: cała postać, zbliżenie
+kołnierza, getry i korki, płynność obrotu palcem. Buduje mały harness (esbuild, react-native-web) — bez buildu całej gry.
+
+```bash
+cd gra-menedzer
+# PO (bieżące źródła), iPhone 390×844, DPR 2
+flock $S/ciezkie.lock node scripts/stroje3d/zrzuty360.mjs po
+# PRZED (kopia źródeł sprzed zmiany: cp -r src assets <katalog>/gra-menedzer/)
+flock $S/ciezkie.lock node scripts/stroje3d/zrzuty360.mjs przed --zrodla <katalog>/gra-menedzer
+# słaby Android: Pixel 7, CPU 4× wolniej; tylko wybrane scenariusze
+flock $S/ciezkie.lock node scripts/stroje3d/zrzuty360.mjs android --urzadzenie pixel7 --cpu 4 --tylko br_zenit,pole_getry_nisko
+```
+
+Scenariusze (`SCEN` w `zrzuty360.mjs`): bramkarz z długim rękawem (fiolet + liliowe rękawy — zgłoszenie gracza), każdy krój
+kołnierza z pola (okrągły, V, polo z guzikami, okrągły z listwą i guzikiem), „krótki + termo”, getry wysoko / opuszczone,
+mróz. Chipy klikane po tekście (`Mróz −6°`, `Krótki + termo`, `Getry opuszczone`…).
+
+Wynik: `$S/stroje3d/<nazwa>/<scenariusz>_{caly,kolnierz,getry}.png` + `staty.json` (fps przy obrocie palcem, ms na klatkę,
+wywołania rysowania, trójkąty, geometrie/tekstury, opis ubioru z generatora).
+
+Harness: `harness360.tsx` — `Stroj360 pelny` na stanie `scripts/zdjecie-druzyny/podglad/stan.json`; parametry w adresie:
+`br=1`, `baza`, `dod`, `wzor`, `spod`, `getry`, `kol=okragly|V|polo|guzik|stojka`, `zaw=<indeks>`, `tryb=postac|stroj`.
+
+Powiązane: kołnierz — `src/ui/three/kolnierz3d.ts` (wspólny GLSL modelu meczowego i miniatur), ubiór — `generatorUbioru`
+(`kolorBielizny`, `nawykRekawa`, `ubiorZawodnika`) i `src/ui/ubior3d.ts` (`ubiorPodgladu`, `opcjeSedziego3d`, getry
+z zarysem nagolennika), tester kolorów i rozkładu: `npx tsx scripts/ubior/tester.ts kolory|rozklad`.
+
+## Mecz 3D: zbliżenia barków i getrów + pomiar
+
+```bash
+flock $S/ciezkie.lock node scripts/stroje3d/mecz.mjs mecz_po [--profil android --cpu 6] [--data 2027-01-20 --godz 19:00]
+```
+Szybki build (esbuild) do `$S/stroje3d/<nazwa>/strona`, „Szybki mecz” Lech – Legia (studio-meczu), kamera studia
+(`__studio.ujecie`) na bramkarzy i zawodnika najbliżej środka: `mecz_barki_*.png`, `mecz_getry_*.png`, `mecz_tv.png`;
+`mecz.json` — klatki/s, wywołania i trójkąty na klatkę (licznik WebGL z `urzadzenia.mjs`). `--data/--godz` — data gry sceny
+(zima: termo, rękawiczki, długie lajkry).

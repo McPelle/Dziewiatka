@@ -84,6 +84,10 @@ export interface PlanAsystenta {
   uwagi: string[];                       // ostrzeżenia (kartki, przeciążenia, braki)
   poprawny: boolean;
   bledy: string[];
+  /** tryb asystenta, który ułożył plan (auto, najmocniejszy, rotacja…) */ tryb?: import("./tryby").TrybAsystenta;
+  /** rodzaj meczu: liga, puchar, UEFA, reprezentacja */ rodzaj?: import("./kontekst").RodzajMeczu;
+  /** kontekst meczu: waga, następny mecz, pogoda, boisko, raport skauta */ kontekst?: import("./kontekst").KontekstMeczu;
+  /** odprawa przedmeczowa (z listą zmian względem poprzedniego ustawienia) */ odprawa?: import("./odprawa").Odprawa;
 }
 
 /** Stan generatora w zapisie (s.taktyka.asystent — opcjonalne, stare zapisy bez migracji). */
@@ -100,6 +104,9 @@ export interface StanAsystenta {
   ranking?: PlanAsystenta["rankingFormacji"];
   klucz?: string;                        // sezon-kolejka ostatniego planu
   tygodnieWFormacji?: number;            // ile kolejek z rzędu ta sama formacja (stabilność)
+  tryb?: import("./tryby").TrybAsystenta; // wybrany tryb AUTO (brak = „auto”)
+  odprawa?: import("./odprawa").Odprawa;  // ostatnia odprawa przedmeczowa
+  rodzaj?: import("./kontekst").RodzajMeczu;
 }
 
 /** Opis formacji w katalogu generatora. */

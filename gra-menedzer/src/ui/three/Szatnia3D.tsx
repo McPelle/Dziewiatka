@@ -59,7 +59,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     const pod = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshStandardMaterial({ color: 0x5a636b, roughness: 0.6 })); pod.rotation.x = -Math.PI / 2; pod.receiveShadow = true; scena.add(pod);
     // dywan z herbem klubu na środku
     const herbMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true });
-    const uri = uriObrazka(HERBY[kluczHerbu(klub) ?? ""]);
+    const uri = (klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]));
     // tekstura trafia do materiału, którego mesh faktycznie używa (w lekkiej grafice materiały są podmieniane) — bez herbu: brak białego kwadratu
     if (uri) new THREE.TextureLoader().load(uri, (t) => { t.colorSpace = THREE.SRGBColorSpace; const mm = herb.material as THREE.MeshStandardMaterial; mm.map = t; mm.color.set(0xffffff); mm.needsUpdate = true; herb.visible = true; });
     const dywan = new THREE.Mesh(new THREE.CircleGeometry(1.4, 40), new THREE.MeshStandardMaterial({ color: kit.baza, roughness: 0.9 })); dywan.rotation.x = -Math.PI / 2; dywan.position.y = 0.01; scena.add(dywan);

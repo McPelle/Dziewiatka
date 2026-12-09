@@ -7,6 +7,8 @@ import { jestDerby } from "./derby";
 import { dopKlubu, narzKlubu, zKlubem, zKlubu } from "./odmiana";
 import { OSIAGNIECIA } from "./osiagniecia";
 import type { StanGry, WpisTrenera } from "./types";
+import { dopLigi } from "./generatorAwansowSpadkow/tekst";
+import { wLidze } from "./audyt2026/ligi";
 import { aktualizujMuzeum } from "./muzeum";
 import { aktualizujZdjecia } from "./zdjeciaDruzyny";
 import { aktualizujKronikeSwiata } from "./generatorSwiata";
@@ -89,7 +91,7 @@ export function momentTransferu(s: StanGry, kierunek: "kupno" | "sprzedaz", zawo
     tytul: kierunek === "kupno"
       ? (pierwszy ? `Pierwszy transfer gotówkowy: ${zawodnik}` : `Rekordowy zakup: ${zawodnik}`)
       : (pierwszy ? `Pierwsza sprzedaż za gotówkę: ${zawodnik}` : `Rekordowa sprzedaż: ${zawodnik}`),
-    opis: `${kw}${drugiKlub ? (kierunek === "kupno" ? "" : ` · do ${drugiKlub}`) : ""}`,
+    opis: `${kw}${drugiKlub ? (kierunek === "kupno" ? "" : ` · do ${dopKlubu(drugiKlub)}`) : ""}`,
     waga: pierwszy ? 2 : 3,
   });
 }
@@ -196,11 +198,11 @@ export function aktualizujDziennik(s: StanGry) {
     }
     if (h.wynik === "awans") {
       awanse++;
-      zapiszMoment(s, { ...base, klucz: `awans|${h.sezon}`, typ: "awans", ikona: "⬆️", tytul: awanse === 1 ? `Pierwszy awans w karierze!` : `Awans z ${h.liga}`, opis: `${klub ?? ""}: ${h.miejsce}. miejsce w ${h.liga} — awans o szczebel wyżej.`, waga: 3 });
+      zapiszMoment(s, { ...base, klucz: `awans|${h.sezon}`, typ: "awans", ikona: "⬆️", tytul: awanse === 1 ? `Pierwszy awans w karierze!` : `Awans z ${dopLigi(h.liga)}`, opis: `${klub ?? ""}: ${h.miejsce}. miejsce ${wLidze(h.liga)} — awans o szczebel wyżej.`, waga: 3 });
     }
     if (h.wynik === "spadek") {
       spadki++;
-      zapiszMoment(s, { ...base, klucz: `spadek|${h.sezon}`, typ: "spadek", ikona: "⬇️", tytul: spadki === 1 ? `Pierwszy spadek w karierze` : `Spadek z ${h.liga}`, opis: `${klub ?? ""}: ${h.miejsce}. miejsce w ${h.liga}.`, waga: 3 });
+      zapiszMoment(s, { ...base, klucz: `spadek|${h.sezon}`, typ: "spadek", ikona: "⬇️", tytul: spadki === 1 ? `Pierwszy spadek w karierze` : `Spadek z ${dopLigi(h.liga)}`, opis: `${klub ?? ""}: ${h.miejsce}. miejsce ${wLidze(h.liga)}.`, waga: 3 });
     }
     if (h.puchar) {
       const nazwa = h.puchar === "glowny" ? "Puchar Polski" : "Puchar Polski na szczeblu regionu";

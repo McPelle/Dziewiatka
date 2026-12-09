@@ -1,0 +1,71 @@
+# Łowca błędów — gra „jak gracz” i polowanie na błędy
+
+Niezależny tester, który gra w „Dziewiątkę” na różnych szczeblach i zbiera błędy. Nie poprawia gry: wynik idzie do
+listy błędów z krokami odtworzenia (`scratchpad/lowca/bledy.md`). Uzupełnia istniejące narzędzia, nie dubluje ich:
+inwarianty i bot pochodzą z `scripts/testy-gry`, nawigacja po podzakładkach z `scripts/przewijanie/wykrywacz.mjs`,
+profile urządzeń ze `scripts/studio-grafiki/profile.mjs`.
+
+Ciężkie polecenia uruchamiaj przez kolejkę: `flock $SCRATCHPAD/ciezkie.lock -c '…'`.
+
+## 1. Kariery na silniku (`kariery.ts`)
+
+```bash
+npx tsx scripts/lowca-bledow/kariery.ts --preset wszystkie --sezony 2          # każdy preset w osobnym procesie
+npx tsx scripts/lowca-bledow/kariery.ts --preset uefa --sezony 2 --ziarno 7    # jeden preset
+```
+
+| preset | co gra |
+|---|---|
+| `klasaC` | klasa C śląska (Zabrze), 10. szczebel |
+| `ivliga` | IV liga małopolska |
+| `iiliga` | Betclic 2. Liga |
+| `ekstraklasa` | klub środka tabeli Ekstraklasy |
+| `uefa` | klub Ekstraklasy z listy dostępu UEFA 2026/27 (wykrywany z generatora pucharów) |
+| `kadra` | Lech Poznań + selekcjoner kadry A (licencja Pro, przyjęta oferta PZPN — praca łączona) |
+| `wlasnyB` | własny klub w klasie B (kreator) |
+
+Bot z `testy-gry` gra codziennie (konferencje, transfery, kontrakty, skład, sponsorzy, budowy). Po każdym sezonie:
+`nowySezon` → zapis i wczytanie (`zapisZTekstu`, migracje) → zapis stanu do `lowca/zapisy/<preset>-po-sezonie-N.json`;
+na końcu 40 dni kolejnego sezonu → `<preset>-sezon-N-jesien.json` (do klikacza).
+
+Co sprawdza ponad inwarianty `testy-gry`:
+* **korektor** (`korektor.ts`) każdej nowej wiadomości, raportu dnia i konferencji, a na koniec sezonu — każdego napisu
+  w całym stanie: puste wstawki (`undefined`, `NaN`, `null`, `[object Object]`, `${`, `{pole}`), odmiana liczebnik +
+  rzeczownik („5 punkty”, „1 punktów”, „zdobył 3 punktów”, „12 lata”), przyimek + liga w mianowniku („w Ekstraklasa”),
+  podwójne słowa, spacje przed przecinkiem, kwoty bez separatora tysięcy;
+* **zero dubli** — ta sama wiadomość (liczby pominięte) ≥ 6 razy w karierze;
+* **realia PZPN/FIFA/UEFA** — umowa zawodowa > 5 lat (RSTP art. 18 ust. 2), małoletni > 3 lata, senior < 15 lat,
+  kadra < 14 / > 40, kontrakt zawodowy od V ligi w dół, dwie identyczne osoby w kadrze, lista A UEFA > 25,
+  na koniec sezonu: nierówna liczba meczów w tabeli, średnia bramek poza 1,6–5, > 9 bramek drużyny na szczeblu
+  centralnym, liczba drużyn szczebla centralnego ≠ 18;
+* czas dnia (> 6 s), wyjątki, `console.error/warn` silnika.
+
+Wynik: `lowca/kariery/<preset>.json` + wypis w konsoli. Kod 1 przy błędach.
+
+## 2. Klikacz ekranów (`klikacz.mjs`)
+
+```bash
+node scripts/lowca-bledow/klikacz.mjs --katalog /home/user/Dziewiatka/strona \
+     --zapisy $S/lowca/zapisy/klasaC-sezon-3-jesien.json,$S/lowca/zapisy/uefa-sezon-3-jesien.json \
+     --profile iphone,android-slaby [--dni 10] [--bez-przyciskow] [--z-3d] [--tylko "Puchar|Reprezentacje"]
+```
+
+Wstrzykuje zapis do IndexedDB, „Kontynuuj karierę” (czas wczytania), potem: 6 zakładek + każdy wpis „Więcej”
++ podzakładki (rzędy tabów/chipów). Na każdym ekranie:
+* tekst najwyższej warstwy przez ten sam korektor (NaN/undefined/odmiana);
+* **martwe przyciski** — klik w każdy bezpieczny przycisk (lista zakazanych jak w audycie przewijania + akcje
+  zmieniające stan), brak zmiany DOM/okna/adresu = zgłoszenie (do ręcznej weryfikacji — część to przełączniki
+  wizualne bez zmiany HTML);
+* czas otwarcia (> 6 s na profilu telefonu = „wolny”), sterta JS;
+* wyjątki strony, `console.error`, awaria karty, nieudane żądania.
+
+Potem N dni „Dalej” z meczami (Rozpocznij → Dograj → Zakończ), limit 30 s na dzień i 180 s na mecz (zawieszenie),
+autozapis → przeładowanie → „Kontynuuj karierę” → data gry musi się zgadzać.
+Profil `android-slaby` (Galaxy A14, 360×800) ma CPU ×4 (CDP), `iphone` 390×844 z UA iOS i dotykiem.
+
+Wynik: `lowca/klikacz/raport.txt`, `wynik.json`, zrzuty błędów `<zapis>__<profil>/`.
+
+## Uwagi
+* Przewijanie i ucięte treści sprawdza `scripts/przewijanie/tester.mjs` (przyjmuje te same zapisy `--zapis`).
+* Kontrast, cele dotyku, emoji w przyciskach — `scripts/studio-grafiki/generatory/ekranyEtap5.mjs`.
+* Płynność meczu 3D na profilach — `scripts/studio-meczu/plynnosc.mjs`.

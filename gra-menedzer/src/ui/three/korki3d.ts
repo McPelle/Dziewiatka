@@ -4,7 +4,7 @@
 //  1. cholewka: palce zalane obwiednią (wypukła „kopyta” noska buta w stożku z punktu w śródstopiu) + wygładzenie Taubina —
 //     gładki nosek, bez palców; wagi skóry i morfy zostają (but zgina się na kości ball_*);
 //  2. atrybut aBut (t — od pięty do noska, h — wysokość od podeszwy do kołnierza, lat — bok zewnętrzny +/wewnętrzny −) do
-//     rysunku cholewki w shaderze: rant podeszwy, zapiętek, ukośna smuga „producenta” (bez marek), kołnierz z dzianiny;
+//     rysunku cholewki w shaderze: rant podeszwy, zapiętek, znak wymyślonej marki (SDF) i wzór cholewki z generatorKorkow (WzorButa3d), kołnierz z dzianiny;
 //  3. podeszwa z kołkami jako osobna siatka skórowana na foot_*/ball_*: warianty FG (lane), SG (wkręty, metal), AG (krótkie,
 //     gęste — sztuczna trawa), TF (turfy — drobne ząbki); scena zostawia jeden wariant (kompletMeczowy: nogi.buty.korki);
 //  4. getry nachodzą na but: dolna krawędź siatki „Skarpety” (getr/skarpeta nad butem) zjeżdża ~1,3 cm na kołnierz buta.
@@ -197,41 +197,99 @@ export function przebudujButy(scena: THREE.Object3D): boolean {
 }
 
 // ——— materiały ———
-export interface KolorButow { gorna: string; akcent: string; podeszwa: string; kolki: string }
+/** Wygląd butów z generatora korków (engine/generatorKorkow: wzorButa3d) — znak marki, wzór cholewki, krój, zużycie. */
+export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean }
+export interface KolorButow { gorna: string; akcent: string; podeszwa: string; kolki: string; wzor?: WzorButa3d }
 const KONTRA = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#151515" : "#f2f2f2"; };
-/** Kolory butów: cholewka (kompletMeczowy), akcent (smuga, zapiętek), podeszwa i kołki — z DNA, jeśli brak. */
-export function koloryButow(gorna: string, akcent: string | undefined, rodzaj: RodzajKorkow | null, h: number): KolorButow {
+/** Kolory butów: cholewka (kompletMeczowy), akcent (smuga, zapiętek), podeszwa i kołki — z DNA, jeśli brak; `wzor` — generator korków. */
+export function koloryButow(gorna: string, akcent: string | undefined, rodzaj: RodzajKorkow | null, h: number, wzor?: WzorButa3d): KolorButow {
   const ak = akcent ?? KONTRA(gorna);
   const pod = [ak, "#f0f0f0", "#161616", gorna][(h >>> 5) % 4];
   const kol = rodzaj === "SG" ? "#c9cdd3" : rodzaj === "TF" ? new THREE.Color(pod).multiplyScalar(0.8).getStyle() : pod;
-  return { gorna, akcent: ak, podeszwa: pod, kolki: kol };
+  return { gorna, akcent: ak, podeszwa: pod, kolki: kol, wzor };
 }
 
+/** Kształty znaków marek (SDF, p w [-1,1]) — kolejność jak ZNAKI w generatorKorkow/marki.ts; wyłącznie proste figury. */
+const GLSL_ZNAK = `
+float k3Box(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
+float k3Seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
+float k3Hex(vec2 p, float r) { const vec3 k = vec3(-0.866025404, 0.5, 0.577350269); p = abs(p); p -= 2.0 * min(dot(k.xy, p), 0.0) * k.xy; p -= vec2(clamp(p.x, -k.z * r, k.z * r), r); return length(p) * sign(p.y); }
+float k3Star(vec2 p, float r, float rf) { const vec2 k1 = vec2(0.809016994, -0.587785252); const vec2 k2 = vec2(-k1.x, k1.y); p.x = abs(p.x); p -= 2.0 * max(dot(k1, p), 0.0) * k1; p -= 2.0 * max(dot(k2, p), 0.0) * k2; p.x = abs(p.x); p.y -= r; vec2 ba = rf * vec2(-k1.y, k1.x) - vec2(0, 1); float h = clamp(dot(p, ba) / dot(ba, ba), 0.0, r); return length(p - ba * h) * sign(p.y * ba.x - p.x * ba.y); }
+float k3Tri(vec2 p, float r) { const float k = 1.732050808; p.x = abs(p.x) - r; p.y = p.y + r / k; if (p.x + k * p.y > 0.0) p = vec2(p.x - k * p.y, -k * p.x - p.y) / 2.0; p.x -= clamp(p.x, -2.0 * r, 0.0); return -length(p) * sign(p.y); }
+float k3Znak(vec2 p, float z, float pelny) {
+  float d = 1.0;
+  if (z < 0.5) d = pelny > 0.5 ? length(p) - 0.78 : abs(length(p) - 0.6) - 0.17;
+  else if (z < 1.5) d = k3Hex(p, 0.72);
+  else if (z < 2.5) d = k3Star(p, 0.92, 0.45);
+  else if (z < 3.5) d = min(min(k3Seg(p, vec2(-0.35, 0.85), vec2(0.15, 0.05)), k3Seg(p, vec2(0.15, 0.05), vec2(-0.15, -0.05))), k3Seg(p, vec2(-0.15, -0.05), vec2(0.35, -0.85))) - 0.16;
+  else if (z < 4.5) d = max(length(p) - 0.82, -(length(p - vec2(0.36, 0.18)) - 0.66));
+  else if (z < 5.5) d = min(k3Box(p, vec2(0.78, 0.22)), k3Box(p, vec2(0.22, 0.78)));
+  else if (z < 6.5) d = min(min(length(p - vec2(0.0, 0.5)) - 0.27, length(p - vec2(-0.48, -0.32)) - 0.27), length(p - vec2(0.48, -0.32)) - 0.27);
+  else if (z < 7.5) d = min(k3Box(p - vec2(-0.2, 0.2), vec2(0.42)), k3Box(p - vec2(0.24, -0.24), vec2(0.42)));
+  else d = k3Tri(p, 0.8);
+  if (pelny < 0.5 && z > 0.5) d = abs(d) - 0.1; // znak konturowy
+  return d;
+}
+float k3Szum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453), b = fract(sin(dot(i + vec2(1, 0), vec2(127.1, 311.7))) * 43758.5453), c = fract(sin(dot(i + vec2(0, 1), vec2(127.1, 311.7))) * 43758.5453), e = fract(sin(dot(i + vec2(1, 1), vec2(127.1, 311.7))) * 43758.5453); return mix(mix(a, b, f.x), mix(c, e, f.x), f.y); }
+`;
+
 const matCache = new Map<string, THREE.Material>();
-/** Materiał cholewki (wspólny dla postaci o tych samych kolorach — jeden program shadera). */
+/** Materiał cholewki — jeden program shadera dla wszystkich postaci (customProgramCacheKey), różnice w uniformach:
+ *  znak marki (SDF na obu bokach i mały na pięcie), wzór cholewki, krój (kołnierz-skarpeta, bez sznurówek, boczne sznurowanie),
+ *  zużycie (przetarcia noska, srebrna taśma przy „sklejonych”). Materiał wspólny dla identycznych butów (cache po kluczu). */
 export function materialButa(k: KolorButow, lekka: boolean): THREE.Material {
-  const klucz = `but|${k.gorna}|${k.akcent}|${k.podeszwa}|${lekka ? 1 : 0}`; let m = matCache.get(klucz);
+  const w = k.wzor;
+  const klucz = `but|${k.gorna}|${k.akcent}|${k.podeszwa}|${lekka ? 1 : 0}|${w ? `${w.znak}${w.pelny ? 1 : 0}|${w.wzor}|${w.sila.toFixed(2)}|${w.kroj}|${w.kolnierz}|${w.znakKolor}|${w.drugi}|${w.zuzycie.toFixed(1)}` : "-"}`; let m = matCache.get(klucz);
   if (m) return m;
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const mat = new M({ color: k.gorna }) as THREE.MeshStandardMaterial; if ("roughness" in mat) { mat.roughness = 0.38; mat.metalness = 0; }
-  const U = { uAkcent: { value: new THREE.Color(k.akcent) }, uPodeszwa: { value: new THREE.Color(k.podeszwa) } };
+  const U = {
+    uAkcent: { value: new THREE.Color(k.akcent) }, uPodeszwa: { value: new THREE.Color(k.podeszwa) },
+    uDrugi: { value: new THREE.Color(w?.drugi ?? k.akcent) }, uZnakK: { value: new THREE.Color(w?.znakKolor ?? k.akcent) }, uKolnierz: { value: new THREE.Color(w?.kolnierz ?? k.gorna) },
+    uP: { value: new THREE.Vector4(w ? w.znak : -1, w?.pelny ? 1 : 0, w ? w.wzor : 0, w ? w.kroj : 0) }, uP2: { value: new THREE.Vector4(w?.sila ?? 0, w?.zuzycie ?? 0, w ? 1 : 0, 0) },
+  };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBut; varying vec3 vBut;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvBut = aBut;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBut; uniform vec3 uAkcent; uniform vec3 uPodeszwa;").replace("#include <map_fragment>", `#include <map_fragment>
-{ float t = vBut.x, h = vBut.y, la = abs(vBut.z); vec3 c = diffuseColor.rgb;
-  float smuga = (1.0 - smoothstep(0.045, 0.07, abs(h - (0.6 - 0.62 * (t - 0.3))))) * smoothstep(0.26, 0.32, t) * (1.0 - smoothstep(0.66, 0.72, t)) * smoothstep(0.3, 0.55, la);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBut; uniform vec3 uAkcent; uniform vec3 uPodeszwa; uniform vec3 uDrugi; uniform vec3 uZnakK; uniform vec3 uKolnierz; uniform vec4 uP; uniform vec4 uP2;" + GLSL_ZNAK).replace("#include <map_fragment>", `#include <map_fragment>
+{ float t = vBut.x, h = vBut.y, la = abs(vBut.z); vec3 c = diffuseColor.rgb; float wz = uP.z, kr = uP.w, sila = uP2.x, zu = uP2.y, gen = uP2.z;
+  // wzór cholewki (gradient, kropki, plaster, poziomice, marmur, prążki dzianiny, szachownica)
+  float wm = 0.0;
+  if (wz > 0.5 && wz < 1.5) wm = smoothstep(0.25, 0.95, t);
+  else if (wz < 2.5 && wz > 1.5) { vec2 q = vec2(t * 46.0, h * 15.0); vec2 f = fract(q) - 0.5; wm = 1.0 - smoothstep(0.18 + 0.22 * t, 0.24 + 0.22 * t, length(f)); }
+  else if (wz < 3.5 && wz > 2.5) { vec2 q = vec2(t * 30.0, h * 11.0); q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5; vec2 f = abs(fract(q) - 0.5); wm = smoothstep(0.38, 0.46, max(f.x * 1.15, f.y)); }
+  else if (wz < 4.5 && wz > 3.5) { float n = k3Szum(vec2(t * 7.0, h * 4.0 + la * 2.0)) * 6.0; wm = 1.0 - smoothstep(0.06, 0.14, abs(fract(n) - 0.5)); }
+  else if (wz < 5.5 && wz > 4.5) { float n = k3Szum(vec2(t * 5.0 + k3Szum(vec2(h * 6.0, t * 3.0)) * 2.0, h * 3.0)); wm = smoothstep(0.55, 0.7, n) * (1.0 - smoothstep(0.7, 0.85, n)) * 2.0; }
+  else if (wz < 6.5 && wz > 5.5) wm = 0.22 * step(0.5, fract(h * 48.0)); // prążki dzianiny — delikatne (nie pasy)
+  else if (wz > 6.5) wm = step(0.5, fract(t * 34.0)) == step(0.5, fract(h * 12.0)) ? 1.0 : 0.0;
+  c = mix(c, uDrugi, clamp(wm, 0.0, 1.0) * sila * step(0.1, h));
+  float smuga = (1.0 - smoothstep(0.045, 0.07, abs(h - (0.6 - 0.62 * (t - 0.3))))) * smoothstep(0.26, 0.32, t) * (1.0 - smoothstep(0.66, 0.72, t)) * smoothstep(0.3, 0.55, la) * (1.0 - gen);
   float pieta = (1.0 - smoothstep(0.12, 0.17, t)) * (1.0 - smoothstep(0.5, 0.56, h)) * step(0.02, h);
-  float sznur = (1.0 - smoothstep(0.18, 0.26, la)) * smoothstep(0.42, 0.46, t) * (1.0 - smoothstep(0.76, 0.8, t)) * smoothstep(0.58, 0.64, h);
-  float kol = smoothstep(0.84, 0.9, h);
+  float bezSz = step(1.5, kr) * (1.0 - step(2.5, kr)), bok = step(2.5, kr);
+  float laS = abs(vBut.z - bok * 0.38);
+  float sznur = (1.0 - bezSz) * (1.0 - smoothstep(0.18, 0.26, laS)) * smoothstep(0.42, 0.46, t) * (1.0 - smoothstep(0.76, 0.8, t)) * smoothstep(0.58, 0.64, h);
+  float kol = kr > 0.5 && kr < 1.5 ? smoothstep(0.7, 0.75, h) : smoothstep(0.84, 0.9, h);
   float rant = 1.0 - smoothstep(0.075, 0.1, h);
   c = mix(c, uAkcent, max(smuga, pieta * 0.9));
   c = mix(c, c * 0.62, sznur * (0.45 + 0.55 * step(0.5, fract(t * 26.0))));
-  c = mix(c, c * 0.5 + vec3(0.02), kol);
+  c = mix(c, gen > 0.5 ? uKolnierz * 0.85 : c * 0.5 + vec3(0.02), kol);
+  // znak marki: na obu bokach (zewnętrzny większy) i mały na pięcie
+  if (uP.x > -0.5) {
+    float zew = step(0.0, vBut.z);
+    vec2 p = vec2((t - (zew > 0.5 ? 0.5 : 0.48)) / (zew > 0.5 ? 0.075 : 0.06), (h - 0.4) / (zew > 0.5 ? 0.15 : 0.12));
+    float d = k3Znak(p, uP.x, uP.y), znak = (1.0 - smoothstep(0.0, 0.09, d)) * smoothstep(0.42, 0.62, la);
+    vec2 pp = vec2(vBut.z / 0.32, (h - 0.62) / 0.11); float zp = (1.0 - smoothstep(0.0, 0.12, k3Znak(pp, uP.x, uP.y))) * (1.0 - smoothstep(0.035, 0.06, t));
+    c = mix(c, uZnakK, max(znak, zp));
+  }
   c = mix(c, uPodeszwa, rant);
+  // zużycie: przetarcia noska i boków, „sklejone” — srebrna taśma przy nosku
+  float brud = zu * smoothstep(0.78, 0.98, t) * (0.4 + 0.6 * k3Szum(vec2(t * 40.0, h * 20.0 + la * 9.0))) * (1.0 - smoothstep(0.35, 0.6, h));
+  c = mix(c, c * 0.55 + vec3(0.08, 0.07, 0.05), brud * 0.8);
+  float tasma = step(0.85, zu) * (1.0 - smoothstep(0.012, 0.02, abs(t - 0.9))) * (1.0 - smoothstep(0.3, 0.36, h));
+  c = mix(c, vec3(0.72, 0.73, 0.75), tasma);
   diffuseColor.rgb = c; }`);
   };
-  mat.customProgramCacheKey = () => "korki3d-cholewka";
+  mat.customProgramCacheKey = () => "korki3d-cholewka-2";
   mat.name = "Buty"; mat.userData.wspolny = true; matCache.set(klucz, mat); return mat;
 }
 /** Materiały podeszwy i kołków (SG — metal). */

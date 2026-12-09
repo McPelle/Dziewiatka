@@ -1,0 +1,4 @@
+# Wzór — reczne/<RRRR-RR>/sezon.csv. zmiana: awans|spadek|nowy|wycofany|grupa|nazwa-ligi
+# Dla nazwa-ligi: klub = nazwa wewnętrzna ligi w grze, do_ligi = nowa nazwa oficjalna.
+zmiana;klub;z_ligi;do_ligi;miasto;wojewodztwo;uwagi
+#nowy;LZS Przykładowo;;Klasa B — opolska gr. 3;Przykładowo;opolskie;terminarz OZPN

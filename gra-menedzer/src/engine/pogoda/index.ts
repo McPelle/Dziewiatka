@@ -119,6 +119,7 @@ export function wiadomosciPogodyDnia(s: StanGry, data?: Date): string[] {
       if (wczesniej(ile).some((d) => tMinGrunt(d) <= 0)) continue;
     }
     if (z.kod === "mrozSiarczysty" && wczesniej(5).some((d) => d.tMin <= -15)) continue;
+    if ((z.kod === "upal" || z.kod === "skwar") && wczesniej(7).some((d) => d.tMax >= 30)) continue; // łowca N15: fala upałów — komunikat raz, nie co kilka dni
     switch (z.kod) {
       case "pierwszySnieg":
         out.push(`❄️ Pierwszy śnieg tej zimy ${wMiescie(p.miasto)}! ${wez(h, [
@@ -130,7 +131,7 @@ export function wiadomosciPogodyDnia(s: StanGry, data?: Date): string[] {
         out.push(`🌨️ ${z.opis[0].toUpperCase()}${z.opis.slice(1)} przeszła nad okolicą. ${naw === "sztuczna" ? "Sztuczna trawa przetrwała, ale grad wybił dziurę w daszku nad ławką rezerwowych." : `Grad posiekał murawę — ${kier} ocenia straty, trening przeniesiony na boisko boczne.`}`); break;
       case "skwar": case "upal": {
         const cb = przerwaNaSchlodzenie(p.dzien, 17);
-        out.push(`🥵 ${z.kod === "skwar" ? "Skwar" : "Upał"} ${wMiescie(p.miasto)}: do ${p.tMax}°C. Trening przesunięty na wieczór, przy linii skrzynki wody i izotoniki.${cb.jest ? " Przy takiej temperaturze sędzia zarządzi w meczu przerwy na schłodzenie (ok. 30. i 75. minuty)." : ""}`); break;
+        out.push(`🥵 ${z.kod === "skwar" ? "Skwar" : "Upał"} ${wMiescie(p.miasto)}: do ${p.tMax}°C. ${wez(h, ["Trening przesunięty na wieczór, przy linii skrzynki wody i izotoniki.", "Zajęcia o 7:00 rano, zanim słońce rozgrzeje płytę — po południu tylko odnowa.", "Krótszy trening, częste przerwy na picie, a kierownik rozwiesił siatki cieniujące przy ławce.", "Zraszacze chodzą od świtu, sztab mierzy wagę zawodników przed i po zajęciach.", "Trening w dwóch turach: rano taktyka, wieczorem gierki — w środku dnia cisza w szatni."])}${cb.jest ? " Przy takiej temperaturze sędzia zarządzi w meczu przerwy na schłodzenie (ok. 30. i 75. minuty)." : ""}`); break;
       }
       case "przymrozek": case "przymrozekGrunt": case "zimniOgrodnicy":
         out.push(`🌡️ ${z.kod === "zimniOgrodnicy" ? `Zimni ogrodnicy nie odpuszczają — ` : ""}${z.opis[0].toUpperCase()}${z.opis.slice(1)}. ${wez(h, ["Rano murawa biała od szronu — trening dopiero od 11:00, żeby nie niszczyć zmrożonej trawy.", "Greenkeeper prosi, by nie wchodzić na płytę przed odmarznięciem — zmrożone źdźbła łamią się pod korkami.", "Rozgrzewka w kurtkach, potem i tak wszyscy w krótkich rękawkach."])}`); break;

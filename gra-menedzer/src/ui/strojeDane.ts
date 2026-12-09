@@ -6,6 +6,8 @@ import { barwyKlubu, hashNazwy, odcien } from "./barwy";
 import { zrodloBarw } from "../data/barwy";
 import { STROJE_BRAMKARZY } from "../data/strojeBramkarzy";
 import { STROJE_KLUBOW } from "../data/stroje";
+import { kolnierzeDruzyny, jestKodemKolnierza } from "../engine/generatorKolnierzy";
+import { druzynaKlubu } from "../engine/generatorKolnierzy/rejestr";
 
 export type Wzor = "jednolity" | "pasy" | "rekaw";
 /** Rola kompletu z pola (podpis w UI: Domowy / Wyjazdowy / Trzeci). */
@@ -14,7 +16,7 @@ export type RolaKompletu = "dom" | "wyj" | "trzeci";
 export type WzorSvg = "poziome" | "szarfa" | "polowki" | "szachownica" | "prazki" | "gradient" | "tonalny";
 /** Komplet. `wzor` (3 wzory) czyta też portret (Twarz.tsx); `wzorSvg` to bogatszy wzór grafiki stroju (StrojSvg.tsx), a
  *  `spodenki`/`getry` — kolory z danych strojów (gdy brak: spodenki w drugim kolorze, getry w kolorze koszulki). */
-export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: WzorSvg; spodenki?: string; getry?: string; /** krój kołnierza z danych ("okragly" | "v" | "polo" | "stojka"); brak — dobierany */ kolnierz?: string; /** kolor numerów, kołnierza, rękawy z danych */ wyglad?: import("./three/wzorStroju").WygladKompletu;
+export interface Kit { baza: string; dodatek: string; wzor: Wzor; nazwa: string; wzorSvg?: WzorSvg; spodenki?: string; getry?: string; /** kołnierz: kod generatora kołnierzy („K1.…”, nadawany w kity) albo krój z danych ("okragly" | "v" | "polo" | "stojka") */ kolnierz?: string; /** krój z danych (podpowiedź dla generatora kołnierzy) */ kolnierzDane?: string; /** kolor numerów, kołnierza, rękawy z danych */ wyglad?: import("./three/wzorStroju").WygladKompletu;
   /** rola kompletu z pola / bramkarski */ rola?: RolaKompletu | "br"; /** komplet z prawdziwych danych (nie z generatora) */ prawdziwy?: boolean }
 
 export const PODPIS_ROLI: Record<RolaKompletu, string> = { dom: "Domowy", wyj: "Wyjazdowy", trzeci: "Trzeci" };
@@ -111,12 +113,15 @@ function trzeciDo(nazwa: string, dom: Kit, wyj: Kit, p: string, d: string): Kit 
   return lista.find(dobry) ?? lista.sort((a, b) => Math.max(podobienstwo(a, dom), podobienstwo(a, wyj)) - Math.max(podobienstwo(b, dom), podobienstwo(b, wyj)))[0];
 }
 
+/** Czyści pamięć kompletów (budowa rejestru kołnierzy — scripts/kolnierze/buduj.ts). */
+export function wyczyscPamiecKitow() { pamiecKitow.clear(); }
 const pamiecKitow = new Map<string, { real: unknown; br: unknown; barwy: string; wynik: { pole: Kit[]; bramkarz: Kit[] } }>();
 /** Komplety klubu: 3 z pola w stałej kolejności [Domowy, Wyjazdowy, Trzeci] i 3 bramkarskie [Bramkarski 1–3].
  *  Prawdziwe komplety z danych (data/stroje.ts; rezerwy — jak pierwsza drużyna) zawsze zostają — rola wg podpisu w danych;
  *  brakujące role uzupełnia generator z barw klubu. Prawdziwy „domowy” bez daty sezonu, który nie ma nic wspólnego z barwami
  *  klubu (dane o barwach z prawdziwych źródeł / herbu), przechodzi na komplet trzeci — domowy jest w barwach klubu. */
-export function kity(klub: Pick<Klub, "nazwa">): { pole: Kit[]; bramkarz: Kit[] } {
+export function kity(klub: Pick<Klub, "nazwa">, kategoria?: string): { pole: Kit[]; bramkarz: Kit[] } {
+  if (kategoria) { const k = kity(klub); return { pole: kolnierzeKitow(klub.nazwa, k.pole, kategoria), bramkarz: kolnierzeKitow(klub.nazwa, k.bramkarz, kategoria, k.pole) }; }
   const bazaN = klub.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "");
   const real = STROJE_KLUBOW[klub.nazwa] ?? STROJE_KLUBOW[bazaN];
   const brReal = STROJE_BRAMKARZY[klub.nazwa] ?? STROJE_BRAMKARZY[bazaN];
@@ -152,10 +157,21 @@ export function kity(klub: Pick<Klub, "nazwa">): { pole: Kit[]; bramkarz: Kit[] 
   if (!sloty.wyj) sloty.wyj = wyjazdowyDo(klub.nazwa, sloty.dom, p, d);
   if (!sloty.trzeci) sloty.trzeci = trzeciDo(klub.nazwa, sloty.dom, sloty.wyj, p, d);
   const pole = (["dom", "wyj", "trzeci"] as const).map((r) => ({ ...sloty[r]!, rola: r, nazwa: PODPIS_ROLI[r] }));
-  const wynik = { pole, bramkarz: strojeBramkarza(klub.nazwa, pole) };
+  const br = strojeBramkarza(klub.nazwa, pole);
+  const wynik = { pole: kolnierzeKitow(klub.nazwa, pole), bramkarz: kolnierzeKitow(klub.nazwa, br, undefined, pole) };
   pamiecKitow.set(klub.nazwa, { real, br: brReal, barwy: kl, wynik });
   if (pamiecKitow.size > 3000) pamiecKitow.delete(pamiecKitow.keys().next().value as string);
   return wynik;
+}
+/** Kołnierze kompletów (#1155, generatorKolnierzy): każdy komplet dostaje pełny, unikalny w świecie kołnierz („K1.…” w
+ *  `kolnierz`) — krój z danych (np. "v") jest podpowiedzią rodziny kroju. Juniorzy (kategoria) — wariant kroju pierwszej drużyny. */
+function kolnierzeKitow(nazwa: string, k: Kit[], kategoria?: string, pole?: Kit[]): Kit[] {
+  const d = druzynaKlubu(nazwa.replace(/\|.*$/, ""), kategoria);
+  const we = (x: Kit) => ({ rola: x.rola === "br" || !x.rola ? ("br" as const) : x.rola, baza: x.baza, dodatek: x.dodatek, wskazowka: x.kolnierzDane ?? (jestKodemKolnierza(x.kolnierz) ? undefined : x.kolnierz) });
+  const wszystkie = [...(pole ?? []), ...k].map(we), od = pole?.length ?? 0;
+  const kody = kolnierzeDruzyny(d, wszystkie).slice(od);
+  return k.map((x, i) => (!kategoria && jestKodemKolnierza(x.kolnierz) && !x.kolnierzDane ? x : { ...x, kolnierz: kody[i], ...(x.kolnierzDane ?? (x.kolnierz && !jestKodemKolnierza(x.kolnierz)) ? { kolnierzDane: x.kolnierzDane ?? x.kolnierz } : {}) }));
+  // komplet z gotowym kodem kołnierza w danych (kadry jako drużyny świata — swiat3d) zostaje bez zmian
 }
 /** Komplet o danej roli (domowy — kapitan i żałoba, portrety, prezentacja). */
 export function kompletRoli(k: { pole: Kit[] }, rola: RolaKompletu): Kit { return k.pole.find((x) => x.rola === rola) ?? k.pole[0]; }

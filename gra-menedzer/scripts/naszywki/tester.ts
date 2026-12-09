@@ -3,13 +3,17 @@
 //   npx tsx scripts/naszywki/tester.ts [ligi|puchary|kariera|tydzien|reklamy|smaczki|determinizm|wszystko] [--sciezek N] [--pelny]
 // • ligi        — KAŻDA liga ze ścieżek gry: naszywka z emblematem (rozwiązywalnym w zasobach gry) lub udokumentowany brak
 // • puchary     — STS PP (w tym od 1/4), PP ZPN, Superpuchar, LM/LE/LK każda faza, reprezentacja, sparing
+// • fazy        — LM/LE/LK: eliminacje → play-off → faza ligowa → pucharowa → finał (art. 43, Eq. 34), obrońcy trofeum, kampania
 // • kariera     — klasa B → … → Ekstraklasa → spadek: naszywka i sponsor tytularny zmieniają się z każdym sezonem + komunikat
 // • tydzien     — wtorek el. LM → sobota Ekstraklasa → środa STS PP: inna naszywka i inne reklamy w każdym meczu
 // • reklamy     — klub z 17 umowami na każdym szczeblu i w każdych rozgrywkach: liczba reklam ≤ regulamin, nadmiar na stadionie
 // • smaczki     — mistrz Polski, jubileusz, 11 listopada, niepełnoletni (bez śliniaka Betclic), konflikty branżowe, prawo (alkohol)
 // • determinizm — identyczny wynik dla kopii stanu
 // • rekawy      — CAŁA gra: wszystkie kluby (każda liga, województwo, rezerwy), kluby europejskie, Polska U-15→A i kadry zagraniczne,
-//                 wszystkie komplety (z pola i bramkarskie) × rozgrywki: duplikaty, opaska widoczna (≥3:1), napisy ≥ 14 px, nachodzenie
+//                 wszystkie komplety (z pola i bramkarskie) × rozgrywki: duplikaty, opaska widoczna (≥3:1), napisy ≥ 14 px, nachodzenie,
+//                 znak/napis szerszy niż 8 cm (zawija się za rękaw — ucięty)
+// • uklad       — przód koszulki (ui/three/ukladPiersi): herb, producent, sponsor, śliniak Betclic/STS, znaki nad herbem, kołnierz
+//                 (5 krojów) × każdy klub, komplet i rozgrywki (liga, baraż, STS PP, Superpuchar, PP ZPN, LM/LE/LK), herb jubileuszowy: 0 kolizji
 import { readFileSync } from "node:fs";
 import { nowaGra } from "../../src/engine/swiat";
 import { SCIEZKI } from "../../src/data/sciezki";
@@ -111,6 +115,45 @@ function puchary() {
   ok(!reklamyStroju(s, "STS Puchar Polski — 1/8 STS Pucharu Polski", ekstra).naKoszulce.rekaw, "STS PP: brak klubowego sponsora rękawa (logo PP)");
   ok(reklamyStroju(s, "STS Puchar Polski — Ćwierćfinał STS Pucharu Polski", ekstra).ekspozycja.filter((e) => !e.naStroju).every((e) => e.miejsce === "program"), "STS PP od 1/4: klubowi sponsorzy stadionowi tylko w programie");
   ok(Object.keys(reklamyStroju(s, "Reprezentacja: Liga Narodów", ekstra).naKoszulce).filter((m) => m !== "producent").length === 0, "Reprezentacja: bez reklam");
+}
+
+// ——————————————————————————— fazy LM/LE/LK ———————————————————————————
+// Regulaminy LM/LE/LK 2026/27 art. 43 + UEFA Equipment Regulations 2026 art. 34/36/37: czy naszywka zmienia się z fazą.
+//  LM: I–III runda el. — brak; play-off → odznaka LM + kampania; faza ligowa i pucharowa — to samo; finał — + opis meczu na piersi.
+//  LE/LK: eliminacje i play-off — brak; od fazy ligowej odznaka + kampania; finał — + opis meczu. Obrońca: LM — odznaka obrońcy;
+//  LE/LK — brak odznaki obrońcy własnych rozgrywek; obrońca LE w LM i LK w LE — odznaka obrońcy niższych rozgrywek (wydanie wyższych).
+function fazy() {
+  linia("\n════════ NASZYWKI FAZ LM / LE / LK (regulaminy 2026/27 art. 43, Equipment Reg. 2026 art. 34) ════════");
+  const s = swiat(); const klub = s.ligi[0].kluby[0];
+  const F = ["eliminacje", "playoff", "ligowa", "pucharowa", "final"] as const;
+  const NAZWY: Record<(typeof F)[number], string> = { eliminacje: "2. runda eliminacji", playoff: "Runda play-off", ligowa: "Faza ligowa", pucharowa: "1/8 finału", final: "Finał" };
+  for (const u of ["LM", "LE", "LK"] as const) {
+    const klucze: string[] = [];
+    for (const f of F) {
+      const nm = naszywkaMeczu(s, { rodzaj: "uefa", uefa: u, fazaUefa: f, nazwa: `${u} — ${NAZWY[f]}`, obiekt: "Stadion, Madryt", data: "2027-06-05" } as never, klub);
+      klucze.push(nm.klucz);
+      linia(`  ${u} ${f.padEnd(10)} → ${opisNaszywek(nm)}`);
+      const odznaka = nm.naszywki.find((n) => n.miejsce === "rekawPrawy"), kamp = nm.naszywki.find((n) => n.id === "uefa:kampania"), fin = nm.naszywki.find((n) => n.id === "uefa:final");
+      const ma = u === "LM" ? f !== "eliminacje" : f !== "eliminacje" && f !== "playoff";
+      ok(!!odznaka === ma, `${u} ${f}: odznaka rozgrywek ${ma ? "wymagana" : "zakazana"} (art. 43.01)`);
+      ok(!!kamp === ma, `${u} ${f}: kampania UEFA ${ma ? "wymagana" : "zakazana"} (art. 43)`);
+      ok(!!fin === (f === "final"), `${u} ${f}: opis meczu na piersi tylko w finale (art. 34)`);
+      if (fin) ok(fin.emblemat.typ === "tekst" && /MADRYT/.test(fin.emblemat.tekst) && /05\.06\.2027/.test(fin.emblemat.tekst) && (fin.maxCm2 ?? 99) <= 50, `${u} finał: data i miasto w opisie, ≤50 cm²`);
+      ok(!nm.naszywki.some((n) => ["ekstraklasa", "l1", "l2", "l3", "mistrz"].includes(n.id)), `${u} ${f}: bez naszywki ligi krajowej (Eq. 7.01c)`);
+      const fp = fairPlay(nm.rozgrywki); ok(fp.naszywka === ma, `${u} ${f}: fairPlay/kampania spójne z generatorem naszywek`);
+    }
+    const [el, po, lg, ko, fi] = klucze;
+    ok(u === "LM" ? el !== po && po === lg : el === po && po !== lg, `${u}: zmiana naszywki ${u === "LM" ? "eliminacje → play-off" : "play-off → faza ligowa"}`);
+    ok(lg === ko, `${u}: faza ligowa = faza pucharowa (ta sama odznaka)`);
+    ok(ko !== fi, `${u}: finał różni się od wcześniejszych faz (opis meczu)`);
+  }
+  // obrońcy trofeum
+  const ob = (u: "LM" | "LE" | "LK") => naszywkaMeczu(s, { rodzaj: "uefa", uefa: u, fazaUefa: "ligowa", nazwa: `${u} — Faza ligowa` }, klub, { obroncaUefa: true });
+  const wariant = (nm: NaszywkiMeczu) => (nm.naszywki.find((n) => n.miejsce === "rekawPrawy")?.emblemat as { wariant?: string } | undefined)?.wariant;
+  ok(wariant(ob("LM")) === "obronca", "LM: obrońca nosi odznakę obrońcy (43.02)");
+  ok(wariant(ob("LE")) !== "obronca", "LE: regulamin nie przewiduje odznaki obrońcy LE w LE");
+  ok(wariant(ob("LK")) !== "obronca", "LK: regulamin nie przewiduje odznaki obrońcy LK w LK");
+  linia(`  obrońca: LM=${wariant(ob("LM")) ?? "—"}, LE=${wariant(ob("LE")) ?? "—"}, LK=${wariant(ob("LK")) ?? "—"}`);
 }
 
 // ——————————————————————————— kariera ———————————————————————————
@@ -369,7 +412,107 @@ async function rekawy() {
   linia(`  ${bl ? "✗" : "✓"} błędów: ${bl}`);
 }
 
-const T: Record<string, () => void | Promise<void>> = { ligi, puchary, kariera, tydzien, reklamy, smaczki, edycje, determinizm, rekawy };
+// ——— uklad: przód koszulki — herb, producent, sponsor, śliniak (Betclic/STS), znaki nad herbem, kołnierz: 0 kolizji ———
+async function uklad() {
+  linia("\n════════ UKŁAD PRZODU KOSZULKI — kolizje i regulaminy (cała gra, wszystkie rozgrywki świata) ════════");
+  const { ukladPiersi, kolizjePiersi } = await import("../../src/ui/three/ukladPiersi");
+  const { kolnierzStroju: kolnierzStrojuDawny, normalizujKolnierz } = await import("../../src/ui/three/wzorStroju");
+  // kołnierz z kodu generatora kołnierzy (#1155: Kit.kolnierz „K1.…” → krój bazowy, w którym mieści się cały kołnierz), inaczej dawny dobór
+  const kolnierzStroju = (b: string, d: string, br?: boolean, kod?: string) => normalizujKolnierz(kod) ?? kolnierzStrojuDawny(b, d, br);
+  const { naszywkiDlaRozgrywek: nDR } = await import("../../src/engine/generatorNaszywek/naszywki");
+  const { zasadyReklam } = await import("../../src/engine/generatorReklamStroju/zasady");
+  const { kity } = await import("../../src/ui/strojeDane");
+  const { klubyEuropejskie } = await import("../../src/data/kluby-europejskie");
+  const { KOMPLETY_2026 } = await import("../../src/engine/generatorReprezentacji/stroje");
+  const { KATEGORIE } = await import("../../src/engine/generatorReprezentacji/typy");
+  const { STROJE_RYWALI } = await import("../../src/data/reprezentacje-zagraniczne/stroje");
+  const { kodKraju, PO_KODZIE } = await import("../../src/engine/generatorSwiataReprezentacji/kraje");
+  // samokontrola: stary układ ze zgłoszeń (śliniak między producentem a herbem / pod ich linią, Wikęd i Busko) MUSI zostać złapany
+  { const stary = { elementy: [{ id: "herb", cx: 0.088, cy: 1.455, w: 0.085, h: 0.085 }, { id: "producent", cx: -0.088, cy: 1.465, w: 0.045, h: 0.045 }, { id: "sliniak", cx: 0, cy: 1.432, w: 0.094, h: 0.032 }, { id: "sponsor", cx: 0, cy: 1.325, w: 0.27, h: 0.105 }] };
+    const k = kolizjePiersi(stary, "V"); ok(k.some((x) => x.startsWith("kolejność")) && k.some((x) => x.includes("×")), `samokontrola: stary układ niezłapany (${k.join("; ")})`); linia(`  samokontrola (stary układ Wikęd/Busko): ${k.join("; ")}`); }
+  const s = swiat(); const sezon = s.sezon;
+  const KROJE = ["okragly", "V", "polo", "guzik", "stojka"] as const;
+  const PROP_NAD = [0.5, 1, 2.6, 4.2]; // proporcje znaków nad herbem: od pionowej odznaki po szeroki napis (opis finału UEFA)
+  // mistrzostwa świata FIFA (gwiazdki nad herbem, FIFA Equipment Regulations art. 9.3/13.7.3; UEFA ER 2026 art. 33.04) — niezależna lista;
+  // Urugwaj: 2 MŚ + 2 turnieje olimpijskie uznane przez FIFA = 4 gwiazdki; Hiszpania: 2010 + 2026 w świecie gry
+  const GWIAZDKI: Record<string, number> = { BRA: 5, GER: 4, ITA: 4, URU: 4, ARG: 3, FRA: 2, ESP: 2, ENG: 1 };
+  let komb = 0, bl = 0; const typy = new Map<string, number>(), przyklady: string[] = [];
+  const blad = (t: string, opis: string) => { bl++; typy.set(t, (typy.get(t) ?? 0) + 1); if (przyklady.length < 14) przyklady.push(`${opis}: ${t}`); };
+  // jak ui/naszywkiObraz.naszywkiProjektu: limit sponsora na piersi i numer z przodu wg rozgrywek
+  const piersMax = (r: any) => { try { const z = zasadyReklam(r); return z.miejsca.includes("piers") ? (z.limity.piers ?? 350) : r.rodzaj === "reprezentacja" ? 0 : 350; } catch { return 350; } };
+  const sprawdz = (opis: string, nm: any, kroj: (typeof KROJE)[number], o: { sponsor?: boolean } = {}) => {
+    const r = nm.rozgrywki, sl = nm.naszywki.find((n: any) => n.miejsce === "sliniak"), nh = nm.naszywki.filter((n: any) => n.miejsce === "piersNadHerbem");
+    const propSl = sl ? (/betclic/i.test(sl.emblemat?.nazwa ?? "") ? 2.9 : 2.6) : 0, max = piersMax(r), repr = r.rodzaj === "reprezentacja";
+    for (const jub of repr ? [false] : [false, true]) for (const pn of nh.length ? PROP_NAD : [1]) {
+      komb++;
+      const naszywki = { prawy: [], lewy: [], nadHerbem: nh.map(() => ({ prop: pn })), ...(sl ? { sliniak: { prop: propSl } } : {}), piersMaxCm2: max, numerPrzod: repr } as any;
+      const u = ukladPiersi({ kolnierz: kroj, herb: "herb", sponsorzy: { producent: "P", ...(o.sponsor === false ? {} : { piers: "S" }) } as any, naszywki, edycja: jub ? { herbJubileuszowy: { kolor: "#c9a227", od: 1925, do: 2025 } } as any : {} });
+      for (const k of kolizjePiersi(u, kroj)) blad(k.replace(/\d/g, ""), `${opis} [${kroj}${jub ? ", jubileusz" : ""}, nad herbem ${nh.length}×${pn}]`);
+      // regulaminy: pole sponsora ≤ limit rozgrywek (UEFA 200 cm², PZPN 350 cm²); reprezentacje bez sponsora (FIFA 12.1), numer z przodu 10–15 cm (FIFA 13.4.2, UEFA 10.10)
+      if (u.sponsor && u.sponsor.w * u.sponsor.h * 1e4 > max + 0.5) blad(`sponsor ${Math.round(u.sponsor.w * u.sponsor.h * 1e4)} cm² > ${max} cm²`, opis);
+      if (repr && u.sponsor) blad("reprezentacja ze sponsorem na piersi", opis);
+      if (repr && (!u.numer || u.numer.h < 0.1 || u.numer.h > 0.15)) blad("reprezentacja bez numeru z przodu 10–15 cm", opis);
+      if (!repr && u.numer) blad("klub z numerem z przodu", opis);
+    }
+    // sparing: bez naszywek rozgrywek i śliniaka
+    if (r.rodzaj === "sparing" && nm.naszywki.some((n: any) => n.miejsce === "rekawPrawy" || n.miejsce === "sliniak")) blad("sparing z naszywką rozgrywek", opis);
+    // śliniak tylko w lidze/barażu Betclic 1.–3. Liga (poziom 2–4) i w STS PP / Superpucharze
+    if (sl && !((r.rodzaj === "liga" || r.rodzaj === "baraz") && r.poziom >= 2 && r.poziom <= 4) && r.rodzaj !== "pucharPolski" && r.rodzaj !== "superpuchar") blad(`śliniak poza Betclic/STS (${r.rodzaj} ${r.poziom})`, opis);
+    // gwiazdki mistrza świata tylko realnie
+    const gw = nm.naszywki.find((n: any) => n.emblemat?.wzor === "gwiazdki");
+    if (gw) { const kod = r.kraj; if (!repr || !kod || (GWIAZDKI[kod] ?? 0) !== gw.emblemat.liczba) blad(`gwiazdki ${gw.emblemat.liczba} u ${kod ?? r.rodzaj}`, opis); }
+    else if (repr && r.kraj && GWIAZDKI[r.kraj]) blad(`brak gwiazdek mistrza świata (${r.kraj})`, opis);
+  };
+  const UEFA_FAZY = ["eliminacje", "playoff", "ligowa", "pucharowa", "final"] as const;
+  const fin = { miastoFinalu: "Budapeszt", druzynyFinalu: ["LEC", "RMA"] as [string, string], data: new Date(sezon + 1, 4, 29) };
+  const rozgrywkiKlubu = (poziom: number, nazwaLigi: string) => [
+    { rodzaj: "liga", nazwa: nazwaLigi, poziom, nazwaLigi, organizator: poziom === 1 ? "Ekstraklasa S.A." : poziom <= 4 ? "PZPN" : "ZPN", sezon },
+    { rodzaj: "baraz", nazwa: nazwaLigi, poziom, nazwaLigi, organizator: "PZPN", sezon },
+    { rodzaj: "pucharPolski", nazwa: "STS Puchar Polski", poziom, nazwaLigi, cwiercfinalPlus: false, organizator: "PZPN", sezon },
+    { rodzaj: "superpuchar", nazwa: "STS Superpuchar Polski", poziom, nazwaLigi, organizator: "PZPN", sezon },
+    { rodzaj: "pucharZPN", nazwa: "Puchar Polski ZPN", poziom, nazwaLigi, organizator: "ZPN", sezon },
+    { rodzaj: "sparing", nazwa: "Sparing", poziom, nazwaLigi, organizator: "klub", sezon },
+    ...(poziom <= 2 ? (["LM", "LE", "LK"] as const).flatMap((u) => UEFA_FAZY.map((f) => ({ rodzaj: "uefa", uefa: u, fazaUefa: f, nazwa: u, poziom, nazwaLigi, organizator: "UEFA", sezon }))) : []),
+  ];
+  let kluby = 0, ze = 0; const widziane = new Set<string>();
+  const sciezki = opt("sciezek", SCIEZKI.length);
+  const swiaty = function* () { yield s; for (const sc of SCIEZKI.slice(0, sciezki)) { try { yield nowaGra("Tester", sc); } catch { /* ścieżka bez świata */ } } };
+  for (const sw of swiaty()) for (const l of sw.ligi) for (const id of l.kluby) {
+    const k = sw.kluby[id]; if (!k) continue;
+    const klucz = `${k.nazwa}|${l.nazwa}`; if (widziane.has(klucz)) continue; widziane.add(klucz); kluby++;
+    const kk = kity(k);
+    for (const r of rozgrywkiKlubu(l.poziom, l.nazwa)) {
+      const nm = nDR(sw, r as any, id, r.fazaUefa === "final" ? fin : {}); if (nm.naszywki.some((n: any) => n.miejsce === "sliniak")) ze++;
+      for (const [i, kit] of [...kk.pole.map((x) => [0, x] as const), ...kk.bramkarz.map((x) => [1, x] as const)]) sprawdz(`${k.nazwa} — ${r.nazwa}${r.fazaUefa ? ` ${r.fazaUefa}` : ""} — ${kit.nazwa}`, nm, kolnierzStroju(kit.baza, kit.dodatek, i === 1, kit.kolnierz));
+      for (const kroj of KROJE) sprawdz(`${k.nazwa} — ${r.nazwa}${r.fazaUefa ? ` ${r.fazaUefa}` : ""} — krój ${kroj}`, nm, kroj); // każdy krój (edycje, komplety z danych)
+    }
+  }
+  // kluby zagraniczne: LM/LE/LK każda faza (finał z opisem meczu), sparing, ich liga krajowa (bez polskich znaków: śliniak/odznaki PZPN)
+  let euro = 0;
+  for (const ke of klubyEuropejskie()) {
+    euro++;
+    const lista = [...(["LM", "LE", "LK"] as const).flatMap((u) => UEFA_FAZY.map((f) => ({ rodzaj: "uefa", uefa: u, fazaUefa: f, nazwa: u, poziom: 1, organizator: "UEFA", sezon }))),
+      { rodzaj: "sparing", nazwa: "Sparing", poziom: 1, organizator: "klub", sezon }];
+    for (const r of lista) { const nm = nDR(s, r as any, `euro:${ke.id}`, (r as any).fazaUefa === "final" ? fin : {}); for (const kroj of KROJE) sprawdz(`${ke.nazwa} ${r.nazwa} ${(r as any).fazaUefa ?? ""}`, nm, kroj); }
+  }
+  // reprezentacje: Polska (wszystkie kategorie) i WSZYSTKIE kadry zagraniczne (STROJE_RYWALI) × każdy rodzaj meczu, także towarzyskie
+  const RODZAJE = ["towarzyski", "ligaNarodow", "ligaNarodowFinaly", "eliminacjeME", "turniejME", "eliminacjeMS", "turniejMS", "eliminacjeU21", "turniejU21", "eliminacjeU19", "turniejU19", "eliminacjeU17", "turniejU17", "msU20", "msU17", "kontynentalny", "eliminacjeKontynentalne", "olimpijski"];
+  let kadry = 0; const konfy = new Set<string>();
+  const reprR = (kod: string | undefined, kat: string, x: string) => ({ rodzaj: "reprezentacja", repr: x, nazwa: x, poziom: 1, organizator: "UEFA", sezon, kraj: kod, kat, konf: kod ? (PO_KODZIE as any)[kod]?.konf : undefined });
+  for (const kat of KATEGORIE) { kadry++; for (const x of RODZAJE) { const r = reprR("POL", kat, x); const nm = nDR(s, r as any, "repr:POL"); for (const kp of KOMPLETY_2026) sprawdz(`Polska ${kat} ${x} ${kp.nazwa}`, nm, kolnierzStroju(kp.baza, kp.dodatek, kp.bramkarz)); } }
+  for (const [kraj, kat] of Object.entries(STROJE_RYWALI)) {
+    const kod = kodKraju(kraj); if (kod) konfy.add((PO_KODZIE as any)[kod]?.konf ?? "?");
+    for (const [kt, lista] of Object.entries(kat as any)) { kadry++; for (const x of RODZAJE) { const r = reprR(kod, kt, x); const nm = nDR(s, r as any, `repr:${kraj}`); (lista as any[]).forEach((kp, i) => sprawdz(`${kraj} ${kt} ${x}`, nm, kolnierzStroju(kp.koszulka, kp.kolor2 ?? kp.spodenki, i >= 3))); } }
+  }
+  linia(`  sprawdzone: ${kluby} par klub×liga (${sciezki} ścieżek; liga, baraż, STS PP, Superpuchar, PP ZPN, sparing, LM/LE/LK × 5 faz), ${ze} klub×rozgrywki ze śliniakiem,`);
+  linia(`              ${euro} klubów zagranicznych (LM/LE/LK × 5 faz, finał z opisem meczu, sparing), ${kadry} kadr (Polska ${KATEGORIE.length} kategorii + ${Object.keys(STROJE_RYWALI).length} krajów; konfederacje: ${[...konfy].sort().join(", ")}) × ${RODZAJE.length} rodzajów meczów — układów: ${komb}`);
+  for (const [t, n] of typy) linia(`  ✗ ${t}: ${n}`);
+  for (const p of przyklady) linia(`    np. ${p}`);
+  testy += komb; bledy += bl;
+  linia(`  ${bl ? "✗" : "✓"} kolizji i naruszeń regulaminu: ${bl}`);
+}
+
+const T: Record<string, () => void | Promise<void>> = { ligi, puchary, fazy, kariera, tydzien, reklamy, smaczki, edycje, determinizm, rekawy, uklad };
 (async () => {
   for (const [n, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === n) await f();
   linia(`\n${bledy ? "✗" : "✓"} testów: ${testy}, błędów: ${bledy}`);

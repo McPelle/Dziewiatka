@@ -1,0 +1,13 @@
+{
+  "_opis": "Nazwy klubów w źródłach → nazwa w grze (gdy dopasowanie słów nie wystarcza). Klucz bez znaczenia wielkości liter.",
+  "kluby": {
+    "Termalica Bruk-Bet Nieciecza": "Bruk-Bet Termalica Nieciecza",
+    "Bruk-Bet Termalica": "Bruk-Bet Termalica Nieciecza",
+    "Resovia Rzeszów": "Resovia",
+    "Śląsk Wrocław II": "Śląsk II Wrocław",
+    "Legia Warszawa II": "Legia II Warszawa",
+    "Lechia Zielona Gora": "Lechia Zielona Góra",
+    "KS Cracovia": "Cracovia",
+    "GKS Katowice SA": "GKS Katowice"
+  }
+}

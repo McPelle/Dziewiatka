@@ -3,6 +3,7 @@
 // Używane w Stroje (podgląd wersji ligowej / pucharowej / UEFA), Mecz3D (projekt drużyny) i portretach.
 import { naszywkaMeczu, type Emblemat, type MeczOpis, type Naszywka, type NaszywkiMeczu, type OpcjeNaszywek } from "../engine/generatorNaszywek";
 import { reklamyStroju, type ReklamyStroju } from "../engine/generatorReklamStroju";
+import { zasadyReklam } from "../engine/generatorReklamStroju/zasady";
 import type { StanGry } from "../engine/types";
 import { zrodloLogoLigi, zrodloZasobuLigi } from "./LogoLigi";
 import { uriLogo } from "./logoSponsora";
@@ -80,6 +81,9 @@ export function tloNaszywki(n: Naszywka): { tlo?: string; obwodka: string } {
 /** Zestaw naszywek meczu → układ na koszulce (prawy rękaw: góra→dół; lewy; śliniak; plecy nad nazwiskiem; nad herbem). */
 export function naszywkiProjektu(nm: NaszywkiMeczu): NaszywkiProjektu {
   const w: NaszywkiProjektu = { prawy: [], lewy: [], nadHerbem: [] };
+  // pole sponsora na piersi i numer z przodu wg rozgrywek (UEFA 200 cm², PZPN 350 cm²; reprezentacje: bez sponsora, numer z przodu)
+  try { const z = zasadyReklam(nm.rozgrywki); w.piersMaxCm2 = z.miejsca.includes("piers") ? (z.limity.piers ?? 350) : nm.rozgrywki.rodzaj === "reprezentacja" ? 0 : undefined; } catch { /* rozgrywki bez zasad */ }
+  if (nm.rozgrywki.rodzaj === "reprezentacja") w.numerPrzod = true;
   let glowna: NaszywkaProjektu | null = null;
   for (const n of nm.naszywki) {
     const p = naszywkaProjektu(n); if (!p) continue;

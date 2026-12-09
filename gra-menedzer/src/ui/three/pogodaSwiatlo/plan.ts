@@ -196,6 +196,7 @@ export interface PogodaUbioru {
   opad: "brak" | "deszcz" | "snieg"; /** natężenie opadu 0..1 */ natezenie: number;
   /** wiatr średni i porywy [km/h] */ wiatr: number; porywy: number;
   /** IFAB/PZPN: przerwa na nawodnienie (odczuwalna ≥ 32°C) */ przerwaNaNawodnienie: boolean;
+  /** nisko stojące, razące słońce (pogodnie, wysokość 2–35°) — czapka bramkarza (generatorUbioru) */ slonceNisko?: boolean;
   kategoria: KategoriaPogody;
 }
 export function pogodaUbioruMeczu(s: StanGry, klub: Klub, data: Date, godz?: string, pogoda?: KategoriaPogody): PogodaUbioru {
@@ -207,5 +208,5 @@ export function pogodaUbioruMeczu(s: StanGry, klub: Klub, data: Date, godz?: str
   if (t <= 10 && v > 4.8) odcz = 13.12 + 0.6215 * t - 11.37 * Math.pow(v, 0.16) + 0.3965 * t * Math.pow(v, 0.16); // wind chill (JAG/TI)
   else if (t >= 26) odcz = t + (p.pogoda === "slonce" ? (1 - p.zachm) * 3 : 1) + Math.max(0, t - 30) * 0.4; // słońce i parność
   odcz = Math.round(odcz * 10) / 10;
-  return { temp: Math.round(t * 10) / 10, odczuwalna: odcz, opad: p.opad.rodzaj, natezenie: p.opad.natezenie, wiatr: Math.round(v), porywy: Math.round(p.wiatr.porywy), przerwaNaNawodnienie: odcz >= 32, kategoria: p.pogoda };
+  return { temp: Math.round(t * 10) / 10, odczuwalna: odcz, opad: p.opad.rodzaj, natezenie: p.opad.natezenie, wiatr: Math.round(v), porywy: Math.round(p.wiatr.porywy), przerwaNaNawodnienie: odcz >= 32, kategoria: p.pogoda, slonceNisko: p.pogoda === "slonce" && p.zachm < 0.5 && p.wysSt > 2 && p.wysSt < 35 };
 }

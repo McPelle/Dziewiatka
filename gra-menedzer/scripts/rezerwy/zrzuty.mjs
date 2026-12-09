@@ -28,7 +28,7 @@ const b = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsaf
 try {
   for (const [nz, zapis] of zapisy) for (const prof of profile) {
     const ctx = await b.newContext({ ...kontekstProfilu(prof), deviceScaleFactor: 2 });
-    await ctx.addInitScript(() => { try { localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_3d", "0"); localStorage.setItem("dz_samouczek", "1"); localStorage.setItem("dz_animDnia", "0"); } catch {} });
+    await ctx.addInitScript(() => { try { localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_3d", "0"); localStorage.setItem("dz_samouczek", "1"); localStorage.setItem("dz_animDnia", "0"); } catch {} window.__dzPomiar = true; });
     const p = await ctx.newPage(); const bledy = []; p.on("pageerror", (e) => bledy.push(String(e).slice(0, 200)));
     const W = (wynik[`${nz}_${prof}`] = { ekrany: {}, bledy });
     const pomiar = () => p.evaluate(() => { const uciete = [], male = [], wBok = [];
@@ -55,19 +55,25 @@ try {
     await p.getByText(/^Kontynuuj karierę/).first().click().catch(() => {}); await p.getByText(/^Więcej$/).last().waitFor({ timeout: 120000 }).catch(() => {}); await czekaj(3000);
     for (let i = 0; i < 6; i++) { const n = p.getByText(/^(Pomiń samouczek|Rozumiem|Zaczynamy!)$/).last(); if (!(await n.isVisible().catch(() => false))) break; await n.click().catch(() => {}); await czekaj(600); }
     for (let i = 0; i < 4; i++) { await p.keyboard.press("Escape").catch(() => {}); await czekaj(300); }
+    // zaległa konferencja / okna z zapisu zasłaniają ekran — hak pomiaru __dz (jak ekranyEtap5)
+    await p.evaluate(() => { const d = window.__dz; const s = d?.stan(); if (s) { s.konferencja = undefined; s.samouczekZrobiony = true; d.odswiez(); } }).catch(() => {}); await czekaj(1200);
+    for (let i = 0; i < 6; i++) { const n = p.getByText(/^(Pomiń samouczek|Rozumiem|Zaczynamy!)$/).last(); if (!(await n.isVisible().catch(() => false))) break; await n.click().catch(() => {}); await czekaj(600); }
 
     await klik(/^Skład$/); await klik(/Rezerwy$/);
     if (nz === "e") {
       await strony("najblizszy_mecz", 6);
       await doGory(); if (await klik(/^Kadry$/)) await strony("kadry", 6);
-      await doGory(); if (await klik(/^Liga rezerw$/)) await strony("liga", 4);
-      await doGory(); await klik(/^Najbliższy mecz$/);
+      await doGory(); if (await klik(/^Liga$/)) await strony("liga", 4);
+      await doGory(); await klik(/^Na mecz$/);
       if (await klik(/Zasady gry w drużynach klubu/)) { await p.getByText(/Zasady gry w drużynach klubu/).last().evaluate((e) => e.scrollIntoView({ block: "start" })).catch(() => {}); await zrzut("zasady"); }
     } else {
       await strony("sekcja", 6);
-      await klik(/^Więcej$/); await klik(/^Sponsorzy$/); await zrzut("sponsorzy");
-      await p.keyboard.press("Escape").catch(() => {}); await klik(/^‹|Wróć|Powrót/);
-      await klik(/^Więcej$/); await klik(/^Sklep kibica$/); await zrzut("sklep");
+      // Więcej → kafle (jak studio-grafiki/generatory/ekranyEtap5.mjs: chowany pasek, kafel po aria-label, „Wstecz”)
+      const wiecej = async () => { await p.evaluate(() => dispatchEvent(new Event("dz-pokaz-pasek"))).catch(() => {}); await czekaj(300); await klik(/^Więcej$/); };
+      const kafel = async (t) => { const el = p.locator(`[role="button"][aria-label^="${t}:"]`).first(); try { await el.scrollIntoViewIfNeeded(); await el.click({ timeout: 8000 }); await czekaj(2000); return true; } catch { return false; } };
+      const wstecz = async () => { for (let i = 0; i < 2; i++) { const w = p.getByRole("button", { name: /^Wstecz$/ }).last(); if (await w.isVisible().catch(() => false)) { await w.click().catch(() => {}); await czekaj(700); } } };
+      await wiecej(); if (await kafel("Sponsorzy")) await zrzut("sponsorzy");
+      await wstecz(); await wiecej(); if (await kafel("Sklep kibica")) await zrzut("sklep");
     }
     await ctx.close();
   }

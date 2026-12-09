@@ -3,6 +3,7 @@
 import { BARWY_WLASNE } from "../../data/barwy";
 import { PRZYDOMKI } from "../../data/przydomki";
 import { haszDna } from "../dna";
+import { rejestrujNowyKlub } from "../generatorNowychKlubow/rejestr";
 import { Los } from "../generatorSwiata/los";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojKlubu, wojLigi } from "../regiony";
 import type { Klub, StanGry } from "../types";
@@ -55,6 +56,7 @@ export function nadajTozsamosc(s: StanGry, k: Klub, sezonZal: number): void {
 export function rejestrujKlub(k: Klub): void {
   if (k.barwyWlasne) BARWY_WLASNE[k.nazwa] = k.barwyWlasne;
   if (k.tozsamosc?.przydomek) PRZYDOMKI[k.nazwa] = k.tozsamosc.przydomek;
+  if (k.adresUrzedowy) rejestrujNowyKlub(k); // #1160: prawdziwa miejscowość i boisko z OSM fikcyjnego klubu
 }
 
 /** Miejscowości okręgu najniższej ligi (z danych gry: ta grupa, grupy-rodzeństwo, liga nadrzędna) — tylko takie,

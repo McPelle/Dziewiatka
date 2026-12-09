@@ -201,6 +201,9 @@ if (require.main === module) {
   const kod = process.argv[2];
   const op: Opcje = { sezony: 1, ...(JSON.parse(process.argv[3] ?? "{}") as Partial<Opcje>) };
   if (!kod) { console.error("Użycie: npx tsx scripts/testy-gry/kariera.ts <kod scenariusza> ['{\"sezony\":2}']"); process.exit(2); }
-  const w = grajKariere(zKodu(kod), op, emit);
-  emit({ typ: "wynik", wynik: w });
+  // łowca N16: najpierw moduły ładowane przez import() (puchary UEFA, flagi, kadry zagraniczne) — inaczej bot nie gra w Europie
+  void import("./leniwe").then((m) => m.zaladujLeniwe()).catch(() => false).then(() => {
+    const w = grajKariere(zKodu(kod), op, emit);
+    emit({ typ: "wynik", wynik: w });
+  });
 }

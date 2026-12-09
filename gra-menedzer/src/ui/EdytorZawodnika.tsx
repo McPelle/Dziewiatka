@@ -166,7 +166,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   // portret w stroju klubu zawodnika (kreator: klub gracza) — ta sama koszulka 3D co w grze
   const klubP = s.kluby[z?.klubId ?? s.mojKlub];
   const kitP = strojPortretu(s, { id: z?.id ?? "nowy", klubId: klubP?.id, poz: KAT_POZ[pozS] });
-  const strojP = { jersey: kitP.baza, dodatek: kitP.dodatek, wzor: kitP.wzorSvg ?? kitP.wzor, sponsor: klubP ? sponsorzyStroju(s, klubP).piers : undefined, herb: klubP ? uriHerbu(klubP) : null };
+  const strojP = { jersey: kitP.baza, dodatek: kitP.dodatek, wzor: kitP.wzorSvg ?? kitP.wzor, sponsor: klubP ? sponsorzyStroju(s, klubP).piers : undefined, herb: klubP ? uriHerbu(klubP) : null, kolnierz: kitP.kolnierz };
   const Karta = () => (
     <View style={[st.karta, { marginHorizontal: 0, flexDirection: "row", gap: 12, alignItems: "center", borderColor: KOLOR_POZ[poz] }]}>
       <Twarz seed={imie + nazwisko} rozmiar={70} zdjecie={tryb === "zdjecie" ? zdjecie : undefined} cechy={twarz} kraj={kraj} wiek={liczba(wiek, 15, 45, 0) || undefined} {...strojP} />

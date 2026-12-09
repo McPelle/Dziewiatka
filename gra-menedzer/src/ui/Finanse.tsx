@@ -10,6 +10,7 @@ import type { StanGry } from "../engine/types";
 import { K, st, web } from "./styl";
 import { BudzetZarzadu } from "./BudzetZarzadu";
 import { StrukturaBudzetu } from "./StrukturaBudzetu";
+import { RachunekSezonu } from "./RachunekSezonu";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych } from "./komponenty";
 
 /** Centrum finansów klubu (R1): kasa, przychody/koszty na kolejkę, sponsorzy, bilety/karnety, kara PZPN, prognoza sezonu. */
@@ -43,10 +44,12 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
 
             <BudzetZarzadu s={s} />
             <StrukturaBudzetu s={s} />
+            <RachunekSezonu s={s} />
             <Sekcja tytul="Bilans na kolejkę" ikona="📊" styl={{ marginHorizontal: 0 }}>
             {wiersz("Sponsorzy i stałe wpływy (plan)", `+${zl(Math.round(b.sponsor))}`, K.zielony, true)}
             {wiersz("Bilety (dzień meczowy)", `+${zl(Math.round(b.bilety))}`, K.zielony)}
             {wiersz("Pensje i dopłaty", `−${zl(Math.round(b.pensje))}`, K.czerwony)}
+            {b.stale ? wiersz("Koszty klubu (biuro, obiekt, sztab, wyjazdy)", `−${zl(Math.round(b.stale))}`, K.czerwony) : null}
             {wiersz("Bilans", `${b.bilans >= 0 ? "+" : ""}${zl(Math.round(b.bilans))}/kolejkę`, b.bilans >= 0 ? K.zielony : K.czerwony)}
             {wiersz("Prognoza na sezon", `${prognozaSezon >= 0 ? "+" : ""}${zl(prognozaSezon)}`, prognozaSezon >= 0 ? K.zielony : K.czerwony)}
             </Sekcja>

@@ -2,18 +2,24 @@
 // Przyczyna: generator świata nadawał rezerwom zawodników z poziomu klubu-matki — w kadrze IV ligi 30–35-letni weterani
 // z OVR powyżej najlepszych klubów ligi. W rzeczywistości rezerwy klubów zawodowych to głównie młodzież (U-19–U-23) plus
 // kilku zawodników po kontuzjach / spoza kadry, a rezerwy klubów amatorskich — zawodnicy na poziomie ligi, w której grają.
-// Korekta (dotyczy wyłącznie zawodników generowanych, nigdy `realny`): weteran (24+) z OVR wyraźnie powyżej mediany
+// Korekta (dotyczy wyłącznie zawodników generowanych, nigdy `realny`): zawodnik spoza wieku talentów z OVR wyraźnie powyżej mediany
 // samodzielnych klubów tej ligi zostaje sprowadzony do jej poziomu (rozwinDetale — równomiernie po umiejętnościach,
-// potencjał przycięty). Młodzież zostaje nietknięta: talenty to sens rezerw. Na starcie świata — wszystkie rezerwy;
+// potencjał przycięty; do 20 lat potencjał zostaje — talent jest dziś surowy, ale może dorosnąć). Cel: mediana ligi
+// (realnie rezerwy klubów zawodowych kończą zwykle w środku tabeli III/IV ligi). Na starcie świata — wszystkie rezerwy;
 // na przełomie sezonu — tylko rezerwy AI (drużyn gracza nie ruszamy w trakcie kariery).
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { rozwinDetale } from "../umiejetnosci";
 import { stanRezerw } from "./minuty";
 
 /** O ile średnia najlepszej jedenastki rezerw może przewyższać medianę samodzielnych klubów ligi. */
-export const ZAPAS_SILY = { centralny: 1.5, amatorski: 0.5 } as const;
-/** Weteran: od tylu lat (wiek na starcie sezonu) korygujemy; próg OVR = cel + tyle punktów. */
-const WIEK_WETERANA = 24, TOLERANCJA = 2;
+//   ujemny zapas: w trakcie sezonu młodzież rezerw rośnie (trening), a zejścia z pierwszej drużyny dokładają ~1 OVR —
+//   start nieco poniżej mediany daje w praniu środek tabeli (pomiar: scripts/rezerwy/tester.ts, rozkład miejsc).
+export const ZAPAS_SILY = { centralny: -2, amatorski: -1 } as const;
+/** Od tylu lat (wiek na starcie sezonu) korygujemy: klub zawodowy chroni młode talenty (do 20 lat), w klubie amatorskim
+ *  rezerwy to po prostu zawodnicy „na ławce” klubu — od 19 lat. Próg OVR = cel + TOLERANCJA. */
+const WIEK_OD = { centralny: 17, amatorski: 19 } as const, TOLERANCJA = 2;
+/** Do tylu lat korekta nie rusza potencjału: młody talent jest dziś „surowy”, ale dalej może dorosnąć do pierwszego zespołu. */
+const WIEK_TALENTU = 20;
 
 const top11 = (s: StanGry, k: Klub): number => {
   const u = k.zawodnicy.map((id) => s.zawodnicy[id]?.umiej ?? 0).sort((a, b) => b - a).slice(0, 11);
@@ -21,7 +27,7 @@ const top11 = (s: StanGry, k: Klub): number => {
 };
 
 /** Mediana siły (najlepsza jedenastka) samodzielnych klubów ligi; null — brak porównania. */
-function medianaLigi(s: StanGry, poziom: number): number | null {
+export function medianaLigi(s: StanGry, poziom: number): number | null {
   const l = s.ligi[poziom - 1]; if (!l) return null;
   const v = l.kluby.map((id) => s.kluby[id]).filter((k): k is Klub => !!k && !k.rezerwaDla && k.zawodnicy.length >= 11).map((k) => top11(s, k)).sort((a, b) => a - b);
   return v.length >= 4 ? v[Math.floor(v.length / 2)] : null;
@@ -34,13 +40,13 @@ export function korygujRezerwe(s: StanGry, k: Klub): number {
   const cel = med + (matka.poziom <= 3 ? ZAPAS_SILY.centralny : ZAPAS_SILY.amatorski);
   if (top11(s, k) <= cel) return 0;
   let n = 0;
-  const weterani = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z && !z.realny && z.wiek >= WIEK_WETERANA && z.umiej > cel + TOLERANCJA)
+  const doKorekty = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z && !z.realny && z.wiek >= (matka.poziom <= 3 ? WIEK_OD.centralny : WIEK_OD.amatorski) && z.umiej > cel + TOLERANCJA)
     .sort((a, b) => b.umiej - a.umiej);
-  for (const z of weterani) {
+  for (const z of doKorekty) {
     if (top11(s, k) <= cel) break;
     const nowy = cel - 1 + Math.random() * 3; // rozrzut: część weteranów nadal ponad średnią ligi
     rozwinDetale(z, nowy - z.umiej);
-    z.potencjal = Math.min(z.potencjal, Math.max(z.umiej, nowy) + 1);
+    if (z.wiek > WIEK_TALENTU) z.potencjal = Math.min(z.potencjal, Math.max(z.umiej, nowy) + 1);
     n++;
   }
   return n;

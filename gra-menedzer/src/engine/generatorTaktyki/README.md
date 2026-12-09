@@ -4,6 +4,50 @@ Asystent trenera przygotowuje pełny plan na najbliższy mecz i (gdy gracz włą
 Silnik meczu dostaje wszystko przez **istniejące** pola taktyki (`engine/taktyka.ts`, `data/role.ts`, `s.wykonawcy`,
 `s.taktyka.lawka` w meczu na żywo) — model wyniku meczu się nie zmienia.
 
+## AUTO = cała drużyna, w 6 trybach (9.12)
+
+AUTO zawsze przygotowuje drużynę w CAŁOŚCI (dawny zakres „tylko skład” ze starych zapisów działa jak pełny). Tryb
+(`s.taktyka.asystent.tryb`, `tryby.ts`) to osobny mechanizm na każdym etapie: ocena zawodników (kogo wystawić), ranking
+formacji, mentalność, instrukcje, plan zmian i plany na wynik:
+
+| tryb | co robi |
+|---|---|
+| `auto` | najlepsza drużyna na TEN mecz z myślą o terminarzu: zagrożony pauzą nie gra przed hitem tych samych rozgrywek, kluczowi lekko oszczędzani przed bliskim ważniejszym meczem, pogoda, boisko, raport skauta |
+| `najmocniejszy` | najsilniejsza XI bez kalkulacji (zmęczenie tylko < 65%), mniej przywiązania do starej formacji, wyższy pressing przy świeżym składzie |
+| `rotacja` | najświeżsi: kondycja, ACWR, ryzyko urazu (podatność, wiek), kto grał ostatnio, dni do następnego meczu; znane ustawienie, bez wysokiego pressingu, wcześniejsze zmiany |
+| `mlodziez` | U-21/U-23 z potencjałem do XI, weterani odpoczywają |
+| `podRywala` | zawodnicy i formacja pod słabości rywala (powietrze, wolni obrońcy, wysoki pressing, bramkarz) |
+| `oszczedzanie` | przed pucharem/Europą/hitem: kluczowi i zagrożeni pauzą odpoczywają, spokojniejsza taktyka, zmiany od 55' |
+
+* **Przydział ról** (`przydzial.ts`): algorytm węgierski na kolumnach „rola × kopia” z rosnącą karą (drugi rozgrywający
+  z głębi, drugi „słup”…) — optimum globalne sumy przydatności zawodników w rolach przy ograniczeniach układu drużyny.
+  Wybór XI i ustawienie na slotach też węgierskie, z lekkim składnikiem roli (box-to-box idzie do środka, nie na skrzydło).
+  Błąd gracza (135% box-to-box → „niszczyciel”) — test: `npx tsx scripts/asystent-auto/rola.ts`.
+* **Kontekst meczu** (`kontekst.ts`): rodzaj (liga/puchar/UEFA/reprezentacja), waga („hit”: derby, czołówka, dół tabeli,
+  końcówka, finał pucharu), następny mecz i dni przerwy (liga, puchar, UEFA), pogoda i boisko z `generatorPogody`,
+  murawa (`murawa/hak`), raport skauta (`s.raportRywala`), miejsca w tabeli.
+* **Przepisy wg rodzaju meczu** (`przepisy.ts: regulyZmianMeczu`): PZPN/ZPN (zmiany.ts), puchar (dogrywka), UEFA
+  (5 zmian/3 przerwy, 12 rezerwowych, bez krajowego młodzieżowca i limitu spoza UE, osobne kartki), reprezentacja
+  (o punkty / towarzyski do 6 zmian). Plan zmian: maks. limit − 1, w dozwolonych okienkach, młodzieżowiec za młodzieżowca.
+* **Odprawa** (`odprawa.ts`): dlaczego to ustawienie, co zmieniłem względem poprzedniego (formacja, kto za kogo z powodami,
+  role, mentalność, pressing, rozegranie, wykonawcy SFG, tryb), zadania, na co uważać u rywala (+ raport skauta),
+  warunki, terminarz, zmiany i przepisy. Warianty zdań deterministyczne z ziarna.
+* **Model meczu** (`modelMeczu.ts`): asystent ocenia kandydatów TYM SAMYM wzorem, którym gra silnik — `silaSkladu`
+  (dopasowanie slotów, linie, kształt), `xgSil` (nachylenie i nasycenie szczebla), atut boiska, `NAST_MN`,
+  `starcieKsztaltow`, `efektTaktyki` (jakość wykonania wg licencji/sztabu/zgrania), zgranie z ustawieniem — i z rozkładu
+  Poissona liczy oczekiwane punkty. Ranking formacji (×10 + małe dodatki trybu i +0,8 za znane ustawienie), wybór
+  nastawienia (w granicach trybu; pomysł trenera zostaje przy różnicy < 0,02 pkt) i strażnik instrukcji (instrukcja
+  kosztująca > 0,01 pkt wraca do neutralnej). Statystyka i diagnoza: `scripts/asystent-auto/porownanie.ts`.
+* **Haki** (`haki.ts`, liść bez cyklu importów): `mecz` — puchar.ts (`rundaPucharu`, rodzaj „puchar”, pauzujący w PP
+  poza składem); `kadra` — generatorReprezentacji/mecz.ts (`ustawSklad`, gracz-selekcjoner z AUTO: `reprezentacja.ts`,
+  formacja i XI algorytmem węgierskim, 12 rezerwowych, zmiany wg meczu towarzyskiego / o punkty, `MeczR.odprawa`);
+  `zmianyLive` — meczNaZywo.ts (co minutę: plan zmian AUTO przez `zmianaGracza`, te same przepisy co zmiana gracza).
+* API: `planAsystenta(s, { tryb, rodzaj, rywalId… })`, `zastosujTryb(s, tryb)`, `asystentMeczu(s, { rywalId, uSiebie, rodzaj })`
+  (hak meczów UEFA), `TRYBY`, `kontekstMeczu`, `regulyZmianMeczu`, `optymalneRole`, `najlepszeRolePelne`.
+* UI: `ui/taktyka/AsystentTaktyki.tsx` (Ręcznie/AUTO, tryby, zakładka „Odprawa”), `ui/taktyka/TrybyAsystenta.tsx` (przyciski
+  trybów na ekranie składu zamiast dawnych „Najmocniejszy / Rotacja / Szansa dla młodych”).
+* Tester: `npx tsx scripts/asystent-auto/tester.ts [--ziarna 2026,7]` (README: `scripts/asystent-auto/README.md`).
+
 ## Co decyduje asystent
 
 | obszar | jak | plik |

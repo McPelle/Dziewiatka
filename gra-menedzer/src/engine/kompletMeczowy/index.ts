@@ -16,6 +16,7 @@ import { opaskaKapitana, type Opaska } from "../generatorBrandinguLig/edycje";
 import { ubiorZawodnika, opisUbioru, type Ubior, type WarunkiUbioru, type StrojUbioru } from "../generatorUbioru";
 import { nadrukiDruzyny, rejestrujNadruki, type NadrukiDruzyny } from "./nadruki";
 import { nogiZawodnika, NAZWA_WARIANTU_GETROW, type NogiZawodnika } from "./getry";
+import { rejestrujKlubSprzetu } from "../generatorKorkow";
 export * from "./getry";
 export * from "./nadruki";
 
@@ -54,6 +55,7 @@ export function kompletMeczowy(s: StanKompletu, mecz: MeczOpis, klubId: string, 
   const lg = s.ligi.find((l) => l.kluby.includes(klubId));
   const nadruki = nadrukiDruzyny(klubId, s.sezon, k?.poziom ?? r.poziom, lg?.nazwa ?? r.nazwaLigi);
   rejestrujNadruki(k?.zawodnicy, nadruki);
+  try { rejestrujKlubSprzetu(s as never, klubId, o.data); } catch { /* generatorKorkow: rejestr unikalności butów w drużynie */ }
   const kapitan = opaskaKapitana(r, { data: o.data, barwy: o.barwy });
   const uwagi: string[] = [nadruki.opis];
   const zaw: UbiorKompletu[] = [];

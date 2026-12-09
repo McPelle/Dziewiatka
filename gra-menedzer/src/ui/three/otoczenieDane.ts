@@ -3,6 +3,7 @@
 // koduj.py). Dekodujemy LENIWIE tylko klub, którego stadion budujemy (pamięć: ostatnie 2 kluby).
 // Układ współrzędnych = układ gry: środek boiska w (0,0), x wzdłuż boiska, z poprzecznie (z>0 = strona trybuny głównej S).
 import { OTOCZENIE_OSM } from "../../data/otoczenieOsm";
+import { OTOCZENIE_NOWYCH } from "../../data/noweKluby";
 import { otoczenieZagraniczne } from "./otoczenieZagraniczne";
 
 export type P2 = [number, number];
@@ -72,7 +73,7 @@ export function otoczenieKlubu(nazwa: string): OtoczenieOsm | null {
   if (_cache.has(nazwa)) return _cache.get(nazwa)!;
   // rezerwy („Hutnik II Kraków”, „Cracovia II”) bez własnych danych grają zwykle na obiekcie klubu macierzystego
   // rywale z pucharów / reprezentacje zagraniczne: otoczenieZagraniczne.ts (wczytane przed sceną; brak → nie zapamiętujemy)
-  const s = OTOCZENIE_OSM[nazwa] ?? OTOCZENIE_OSM[nazwa.replace(/\s+(II|III)(?=\s|$)/, "")] ?? otoczenieZagraniczne(nazwa);
+  const s = OTOCZENIE_OSM[nazwa] ?? OTOCZENIE_OSM[nazwa.replace(/\s+(II|III)(?=\s|$)/, "")] ?? OTOCZENIE_NOWYCH[nazwa] ?? otoczenieZagraniczne(nazwa);
   let d: OtoczenieOsm | null = null;
   if (s) { try { d = dekodujOtoczenie(s); } catch { d = null; } }
   if (!s) return null;

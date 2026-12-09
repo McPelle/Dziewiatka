@@ -232,6 +232,7 @@ export interface Klub {
   murawa?: "podgrzewana" | "naturalna" | "sztuczna"; // rodzaj boiska: podgrzewana (Ekstraklasa/I liga), naturalna (środek), sztuczna (niższe ligi — gra zimą)
   pojemnosc: number; // pojemność stadionu
   adres: string; // adres klubu (edytowalny)
+  adresUrzedowy?: { ulica?: string; nr?: string; kod: string; miejscowosc: string; gmina: string; powiat: string; woj: string; obiekt?: string; lat: number; lon: number; osmBoisko?: string; osmMiejsce?: string; teryt?: string }; // #1160: prawdziwy adres nowego klubu (OSM/TERYT; numer tylko z obiektu niemieszkalnego)
   obiekty: Obiekty; // obiekty wokół stadionu (poziomy 0–4)
   akademia?: number; // poziom akademii młodzieży 1–5 (wpływa na liczbę i jakość wychowanków)
   numeryZastrzezone?: number[]; // numery zastrzeżone po legendach klubu (nie nadawane nowym zawodnikom)
@@ -548,6 +549,9 @@ export interface StanGry {
   zgloszenie?: import("./zgloszenie").StanZgloszenia; // zgłoszenie drużyny do rozgrywek (opłata wpisowa, wycofania)
   kartyKolekcja?: import("./karty").StanKart; // karty kolekcjonerskie: zdobyte karty specjalne
   ekonomia?: import("./generatorFinansow/typy").StanEkonomii; // generatorFinansow: wersja modelu finansów (migracja) + zatwierdzony plan klubu gracza na sezon
+  frekwencjaSezonu?: { sezon: number; klubId: string; suma: number; mecze: number }; // średnia frekwencja ligowa u siebie (klub gracza, bieżący sezon) — popyt sklepu kibica
+  ksiega?: import("./ksiegaFinansow/typy").StanKsiegi; // księga operacji finansowych: sumy kategorii sezonu (gracz + kluby jego ligi), kasa co tydzień, historia sezonów (engine/ksiegaFinansow)
+  uefaKoszty?: import("./ksiegaFinansow/uefaKosztyKadry").WpisUefaKoszty[]; // wskaźnik kosztów kadry UEFA (70%): ostrzeżenia, kary, ograniczenie listy A
   sklepKlubowy?: import("./sklep").StanSklepu; // sklep klubowy: projekt szalika/koszulki, ceny, statystyki sezonów
   sklepKibica?: import("./sklepKibica/typy").StanSklepuKibica; // sklep kibica (fanshop): asortyment, magazyn, kanały, akcje, statystyki (engine/sklepKibica)
   murawa?: import("./murawa/typy").StanMurawy; // murawa jako gałąź klubu gracza (engine/murawa): nawierzchnia, wzrost i stan trawy, zużycie, zabiegi, podgrzewanie, licencja, greenkeeper
@@ -737,6 +741,7 @@ export interface FiltrSkauta {
   kontrakt: "dowolny" | "wygasajacy"; // wygasający = do końca sezonu (wolny transfer / umowa wstępna)
   noga: "dowolna" | "lewa" | "prawa";
   maxCena: number; // 0 = bez limitu (szacowana wartość)
+  minDopasowanie?: number; // minimalne dopasowanie do naszej taktyki 0–100 (generatorTaktyki), 0/brak = bez progu
 }
 export interface MisjaSkauta { id: string; region: string; kolejkiDo: number; dzienDo?: number; mecze?: number; filtr: FiltrSkauta; skautId?: string; koszt: number } // dzienDo: dzień powrotu (nrDnia), mecze: ile meczów obejrzy
 export interface RaportSkauta {

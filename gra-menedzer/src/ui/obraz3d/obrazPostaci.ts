@@ -10,7 +10,7 @@ import { wizerunekPoDna } from "../wizerunek/rejestr";
 import { zarejestrujDiag } from "./diag";
 import { odciskZnany, ustalOdcisk } from "./wersja";
 
-export const WERSJA_OBRAZU_POSTACI = 2; // 2: nogi z kompletu meczowego (buty, getry, taśma), kodowanie poza rendererem
+export const WERSJA_OBRAZU_POSTACI = 4; // 4: układ przodu (ukladPiersi); 3: ubiór z generatora (nawyk z DNA + pogoda), kołnierz przy szyi, luźne ręce; 2: nogi z kompletu meczowego (buty, getry, taśma), kodowanie poza rendererem
 const pamiec = new PamiecObrazow("postacie", { ramKB: 10 * 1024, idbWpisy: 160 });
 const kolejka = new KolejkaBezczynnosci();
 let modul: Promise<typeof Postac> | null = null;

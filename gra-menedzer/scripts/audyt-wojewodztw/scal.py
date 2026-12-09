@@ -14,7 +14,7 @@ tuż przed zapisem, a istniejące klucze nie są nadpisywane.
 """
 import json, os, re, sys
 
-GRA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+GRA = os.environ.get("DZ_GRA") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")  # DZ_GRA: hak aktualizacja-swiata (kopia danych)
 ODRZUC = {
     ("UKS Ruch Chorzów", "zalozenie"), ("UKS Ruch Chorzów", "barwy"),  # artykuł o Ruchu Chorzów, nie o UKS
     ("AP Olimpia Grudziądz", "zalozenie"), ("AP Olimpia Grudziądz", "barwy"),  # artykuł o Olimpii, nie o akademii

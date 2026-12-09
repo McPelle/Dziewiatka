@@ -136,3 +136,6 @@ bez zdjęć) — zrzut „przed” (tylko DNA) i „po”. Spójność portret �
 `npx tsx scripts/przepisy-r9/tester.ts [--bez-sezonu]` (przez kolejkę ciężkich poleceń): minuty Młodzieżowca 2.0 z przebiegu meczu
 (zmiany, czerwone, doliczony czas i dogrywka), mnożniki PP / UEFA / kadr, delegat meczowy PZPN i jego koszty, obserwator sędziów
 wg szczebla, agenci z licencją FIFA, transfery małoletnich (art. 19) — przypadki graniczne + sezon bota. Opis: `scripts/przepisy-r9/README.md`.
+
+## Łowca błędów — `scripts/lowca-bledow` (9.12)
+Kariery automatyczne na wielu szczeblach (klasa C … Ekstraklasa, puchary UEFA, selekcjoner kadry) z inwariantami testy-gry, korektorem tekstów (NaN/undefined, liczebniki, przypadki), realiami PZPN/UEFA i zapisem/odczytem co sezon (`kariery.ts`), oraz klikacz przeglądarki na profilach iphone/android-slaby (martwe przyciski, wolne ekrany, przewijanie, zapis po przeładowaniu — `klikacz.mjs`). Szczegóły: `scripts/lowca-bledow/README.md`. Ciężkie — tylko przez `kolejka.sh ciezka`.

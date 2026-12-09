@@ -17,7 +17,9 @@ import { wydzial } from "../wydzialGier";
 import { brakiMurawy } from "../murawa/licencja";
 import { dataGry } from "../extranet";
 import type { StanGry } from "../types";
+import { odmSlowo } from "../losuj";
 import { przepisyStan, type LicencjaSezonu, type WynikLicencji } from "./typy";
+import { wLidze } from "../audyt2026/ligi";
 
 const RANGA_LIC: Record<string, number> = { C: 0, B: 1, A: 2, PRO: 3 };
 export const NAZWA_WYNIKU: Record<WynikLicencji, string> = {
@@ -39,7 +41,7 @@ export function brakiLicencyjne(s: StanGry): { infra: string[]; fin: string[]; p
   const infra: string[] = [], fin: string[] = [], personel: string[] = [];
   if (!k) return { infra, fin, personel };
   const min = minPojemnoscLicencji(k.poziom), ma = pojemnoscMeczowa(s, k);
-  if (ma < min) infra.push(`stadion: ${ma.toLocaleString("pl-PL")} miejsc siedzących, wymóg ${min.toLocaleString("pl-PL")}`);
+  if (ma < min) infra.push(`stadion: ${ma.toLocaleString("pl-PL")} ${odmSlowo(ma, "miejsce siedzące", "miejsca siedzące", "miejsc siedzących")}, wymóg ${min.toLocaleString("pl-PL")}`);
   if (k.poziom <= 2 && !k.oswietlenie && k.murawa !== "podgrzewana") infra.push("oświetlenie i podgrzewana murawa poniżej standardu szczebla");
   if (s.murawa?.klubId === k.id) for (const b of brakiMurawy(s.murawa, k.poziom, s.murawa.pamiec.ostatniNr)) if (!(b.startsWith("podgrzewana murawa") && infra.some((x) => x.includes("podgrzewana")))) infra.push(b); // engine/murawa: wymiary, nawierzchnia, podgrzewanie z protokołem i okresem obowiązkowym
   if (k.kasa < 0) fin.push(`ujemne saldo klubu (${Math.round(k.kasa).toLocaleString("pl-PL")} zł) — brak zaświadczeń o niezaleganiu`);
@@ -83,8 +85,8 @@ export function cyklLicencyjny(s: StanGry): string[] {
     L.wynik = glebokiDlug ? "odmowa" : b.infra.length && b.fin.length ? "nadzor_oba" : b.infra.length ? "nadzor_infra" : b.fin.length ? "nadzor_fin" : "bez_nadzoru";
     if (L.wynik !== "bez_nadzoru") s.zarzad = Math.max(0, s.zarzad - (L.wynik === "odmowa" ? 10 : 3));
     out.push(L.wynik === "odmowa"
-      ? `⛔ ${KOMISJA}: odmowa licencji na ${nazwa} (zadłużenie i zaległości wobec zawodników). Klub składa odwołanie do komisji odwoławczej — do maja trzeba uregulować zobowiązania.`
-      : `${L.wynik === "bez_nadzoru" ? "✅" : "🟡"} ${KOMISJA}: ${NAZWA_WYNIKU[L.wynik]} na ${nazwa}.${L.braki.length ? ` Do poprawy: ${L.braki.join("; ")}.` : ""}${L.wynik === "nadzor_fin" || L.wynik === "nadzor_oba" ? " Nadzór finansowy: kwartalne sprawozdania i plan spłaty zobowiązań." : ""}${L.wynik === "nadzor_infra" || L.wynik === "nadzor_oba" ? " Nadzór infrastrukturalny: harmonogram modernizacji obiektu do kontroli komisji." : ""}`);
+      ? `⛔ ${KOMISJA}: odmowa licencji na grę ${wLidze(nazwa)} (zadłużenie i zaległości wobec zawodników). Klub składa odwołanie do komisji odwoławczej — do maja trzeba uregulować zobowiązania.`
+      : `${L.wynik === "bez_nadzoru" ? "✅" : "🟡"} ${KOMISJA}: ${NAZWA_WYNIKU[L.wynik]} na grę ${wLidze(nazwa)}.${L.braki.length ? (L.wynik === "bez_nadzoru" ? ` Zalecenia komisji (bez wpływu na licencję): ${L.braki.join("; ")}.` : ` Do poprawy: ${L.braki.join("; ")}.`) : ""}${L.wynik === "nadzor_fin" || L.wynik === "nadzor_oba" ? " Nadzór finansowy: kwartalne sprawozdania i plan spłaty zobowiązań." : ""}${L.wynik === "nadzor_infra" || L.wynik === "nadzor_oba" ? " Nadzór infrastrukturalny: harmonogram modernizacji obiektu do kontroli komisji." : ""}`);
     (st.licencjeHist ??= []).push({ sezon: s.sezon, wynik: L.wynik }); st.licencjeHist = st.licencjeHist.slice(-12);
     if (L.wynik !== "odmowa") L.etap = "ostateczna";
   }

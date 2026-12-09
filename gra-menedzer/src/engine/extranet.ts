@@ -51,12 +51,21 @@ const PREFIKS = "📋 Extranet:";
 export const ZWLOKA_BADAN = 7;
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); przytnijSkrzynke(s); };
 
+/** Łowca B1: dzień ostatniego meczu rundy jesiennej po rozegraniu kolejki, zanim ruszy przerwa zimowa (s.okres). */
+export function poOstatnimMeczuJesieni(s: StanGry, n?: number): boolean {
+  if (s.okres || s.koniecSezonu || s.tydzienPrzerwy || s.zimaSezon === s.sezon || s.kolejka <= 0) return false;
+  const lg = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
+  return s.kolejka === Math.ceil((n ?? Math.max(1, lg?.terminarz.length ?? 30)) / 2);
+}
 /** Data „dziś" w kalendarzu gry (okres przygotowawczy albo tydzień kolejki: poniedziałek tygodnia kolejki + dzień tygodnia). */
 export function dataGry(s: StanGry): Date {
   if (s.okres) { const d = new Date(s.okres.start); d.setDate(d.getDate() + s.okres.dzien); return d; }
   const lg = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
   const n = Math.max(1, lg?.terminarz.length ?? 30);
-  const d = dateKolejki(s.sezon, n, Math.min(s.kolejka, n - 1), kalendarzSzczebla(lg?.nazwa ?? "", lg?.poziom ?? 1));
+  // łowca B1: dzień ostatniego meczu jesieni — kolejka już podbita (sezon.ts), a przerwa zimowa (s.okres) rusza dopiero
+  // w poMeczuLigowym (dzien.ts). Do tej chwili „dziś” = dzień rozegranej kolejki, nie tydzień 1. kolejki wiosny (marzec).
+  const kol = poOstatnimMeczuJesieni(s, n) ? s.kolejka - 1 : Math.min(s.kolejka, n - 1);
+  const d = dateKolejki(s.sezon, n, kol, kalendarzSzczebla(lg?.nazwa ?? "", lg?.poziom ?? 1));
   // poniedziałek prawdziwego tygodnia kolejki (jak planTygodnia); mecz gracza w sobotę lub niedzielę (dzienMeczuTygodnia — także przełożenia z powodu pucharów UEFA)
   const pon = poniedzialekTygodnia(d); pon.setDate(pon.getDate() + Math.min(6, s.dzien ?? 0) + (s.koniecSezonu ? 7 : 0) - 7 * Math.max(0, s.tydzienPrzerwy ?? 0)); // tydzień przerwy reprezentacyjnej (dzien.ts)
   return pon;

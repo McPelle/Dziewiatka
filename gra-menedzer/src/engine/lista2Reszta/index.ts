@@ -349,7 +349,10 @@ function tydzienAkademii(s: StanGry, r: number, n: number, out: string[]) {
   // decyzja (jedna naraz)
   if (!st.decyzje.some((d) => d.kod === "licencjaAkademii")) {
     const t = braki.find((x) => !x.kurs);
-    if (t) {
+    if (t && (t.zwloka ?? 0) >= 1) { // łowca N30: zamiast tej samej decyzji co 2 tygodnie — jedna eskalacja: dyrektor akademii zapisuje trenera na kurs (licencja klubu zagrożona)
+      const k = KURS[t.rola]; s.kluby[s.mojKlub].kasa -= k.koszt; t.kurs = { licencja: k.licencja, doTyg: tydz + k.tyg };
+      out.push(`⚠ Akademia: ${imieINazwisko(t)} (${NAZWA_ROLI[t.rola]}) wciąż bez wymaganej licencji ${WYMOG_ROLI[t.rola]} — dyrektor akademii, w trosce o licencję klubu, zapisał go na kurs ${k.licencja} (${zl(k.koszt)}, ok. ${k.tyg} tyg.). Do końca kursu na meczach CLJ grozi kara finansowa.`);
+    } else if (t) {
       const kurs = KURS[t.rola];
       nowaDecyzja(s, {
         kod: "licencjaAkademii", tytul: `Licencja: ${NAZWA_ROLI[t.rola]}`,
@@ -418,7 +421,7 @@ export function podejmijDecyzjeL2R(s: StanGry, id: string, opcja: string): strin
       const nowy = nowyTrener(s, ak, tr.rola, lic); const odprawa = Math.round(tr.pensja * 2);
       moj.kasa -= odprawa; ak.trenerzy = ak.trenerzy.map((x) => (x.id === tr.id ? nowy : x));
       t = `🎓 Nowy ${NAZWA_ROLI[tr.rola]}: ${imieINazwisko(nowy)} (${lic}). ${imieINazwisko(tr)} odchodzi (odprawa ${zl(odprawa)}).`;
-    } else t = `${imieINazwisko(tr)} pracuje dalej bez wymaganej licencji.`;
+    } else { tr.zwloka = (tr.zwloka ?? 0) + 1; t = `${imieINazwisko(tr)} pracuje dalej bez wymaganej licencji.`; }
   }
   zapiszHistorie(st, s.sezon, t);
   return t;

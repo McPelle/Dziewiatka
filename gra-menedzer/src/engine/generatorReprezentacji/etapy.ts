@@ -415,6 +415,15 @@ function turniej(s: StanGry, st: StanReprezentacji, o: { id: string; kat: Kat; r
 }
 export const defTurnieju = (roz: RozgrywkiR) => (roz as RozgrywkiR & { _def?: DefTurnieju })._def;
 
+/** Łowca N6: Polska bez awansu na ME U-21 2027 — jej miejsce w grupie A zajmuje drużyna spoza turnieju (bez dubla w grupach). */
+function bezPolskiMeU21(st: StanReprezentacji): string | null {
+  const t = st.rozgrywki["meu21-2027"]; if (!t || !t.grupy.some((g) => g.druzyny.includes("Polska"))) return null;
+  const zajete = new Set(t.grupy.flatMap((g) => g.druzyny));
+  const za = ["Słowacja", "Szwecja", "Dania", "Ukraina", "Austria", "Szwajcaria", "Rumunia"].find((d) => !zajete.has(d)) ?? "Słowacja";
+  for (const id of t.mecze) { const m = st.mecze[id]; if (!m) continue; if (m.dom === "Polska") m.dom = za; if (m.gosc === "Polska") m.gosc = za; }
+  t.grupy = t.grupy.map((x) => ({ ...x, druzyny: x.druzyny.map((d) => (d === "Polska" ? za : d)) }));
+  return za;
+}
 function meU21(s: StanGry, st: StanReprezentacji, rok: number, realne: boolean) {
   return turniej(s, st, { id: `meu21-${rok}`, kat: "U21", rodzaj: "ME_U21", rok, nazwa: rok === 2027 ? "ME U-21 2027 (Serbia i Albania)" : `ME U-21 ${rok}`, skrot: "ME U-21", realne,
     zasady: ["16 drużyn, 4 grupy; dwie pierwsze z każdej grupy → ćwierćfinały, półfinały, finał.", "Pojedyncze żółte kartki anulowane po fazie grupowej.", "Kadra turniejowa: 23 zawodników."],
@@ -567,7 +576,7 @@ export function rozstrzygnij(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR)
       // najlepszy wicelider (1 z 9) awansuje bezpośrednio — 2026/27 realnie Polska; dalej: próg ≥ 2,3 pkt/mecz
       if (msc === 1 || (msc === 2 && (roz.realne || pkt / Math.max(1, mm) >= 2.3))) { wynik = `${msc}. miejsce — awans na ME U-21 ${roz.rok}!`; if (roz.rok !== 2027) meU21(s, st, roz.rok, false); }
       else if (msc === 2) { wynik = "2. miejsce — baraże o ME U-21 (listopad)."; barazU21(s, st, roz, r); }
-      else wynik = `${msc}. miejsce — bez awansu na ME U-21 ${roz.rok}.`;
+      else { wynik = `${msc}. miejsce — bez awansu na ME U-21 ${roz.rok}.`; if (roz.rok === 2027) bezPolskiMeU21(st); } // łowca N6
       break;
     }
     case "BARAZ_U21": {
@@ -575,7 +584,7 @@ export function rozstrzygnij(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR)
       const bil = pl(m1) + pl(m2) - ryw(m1) - ryw(m2); const k = m2.karne; const wygr = bil > 0 || (bil === 0 && !!k && (m2.dom === "Polska" ? k[0] > k[1] : k[1] > k[0]));
       wynik = wygr ? `Baraż wygrany — awans na ME U-21 ${roz.rok}!` : `Baraż przegrany — bez ME U-21 ${roz.rok}.`;
       if (wygr && roz.rok !== 2027) meU21(s, st, roz.rok, false);
-      if (!wygr && roz.rok === 2027) { const t = st.rozgrywki["meu21-2027"]; if (t) { for (const id of t.mecze) { const m = st.mecze[id]; if (m.dom === "Polska") m.dom = "Grecja"; if (m.gosc === "Polska") m.gosc = "Grecja"; } t.grupy = t.grupy.map((x) => ({ ...x, druzyny: x.druzyny.map((d) => (d === "Polska" ? "Grecja" : d)) })); } }
+      if (!wygr && roz.rok === 2027) bezPolskiMeU21(st);
       break;
     }
     case "EL_U20": wynik = `${msc}. miejsce w Elite League (${pkt} pkt).`; break;
@@ -669,12 +678,16 @@ export function wykonajZadanie(s: StanGry, st: StanReprezentacji, z: { typ: stri
   switch (z.typ) {
     case "los-euro": { const r = losujEliminacje(s, st, "EL_EURO", z.rok); if (!r) return null; const g = r.grupy.find((x) => x.druzyny.includes("Polska"))!; return `🎱 Losowanie eliminacji EURO ${z.rok}${z.rok === 2028 ? " (Belfast)" : ""}: Polska w grupie ${g.nazwa} — rywale: ${g.druzyny.filter((d) => d !== "Polska").join(", ")}.`; }
     case "los-ms": { const r = losujEliminacje(s, st, "EL_MS", z.rok); if (!r) return null; const g = r.grupy.find((x) => x.druzyny.includes("Polska"))!; return `🎱 Losowanie eliminacji MŚ ${z.rok}: Polska w grupie ${g.nazwa} — ${g.druzyny.filter((d) => d !== "Polska").join(", ")}.`; }
-    case "los-me-u21": { meU21(s, st, 2027, true); return "🎱 Losowanie ME U-21 2027 (Belgrad): Polska w grupie A z Serbią (gospodarz), Anglią i Francją. Start 16 czerwca 2027."; }
+    case "los-me-u21": {
+      meU21(s, st, 2027, true);
+      const el = st.rozgrywki["elu21-2027"];
+      if (el?.wynik && /bez awansu|bez ME U-21/.test(el.wynik)) { const za = bezPolskiMeU21(st); return `🎱 Losowanie ME U-21 2027 (Belgrad) bez Polski (${el.wynik.split(" — ")[0]} w eliminacjach): w grupie A Serbia (gospodarz), Anglia, Francja i ${za ?? "Słowacja"}. Start 16 czerwca 2027.`; }
+      return "🎱 Losowanie ME U-21 2027 (Belgrad): Polska w grupie A z Serbią (gospodarz), Anglią i Francją. Start 16 czerwca 2027."; }
     case "los-u19-wiosna": case "los-u17-wiosna": {
       const kat: Kat = z.typ === "los-u19-wiosna" ? "U19" : "U17"; const rJ = z.rok - 1;
       const roz = utworzMiniTurniej(s, st, kat, kat === "U19" ? "U19_R3" : "U17_R2", rJ, losStaly(s, `wiosna|${kat}|${z.rok}`), true, " (liga A)");
       if (!roz) return null; const g = roz.grupy[0];
-      return `🎱 ${KADRY[kat].nazwa} — losowanie rundy wiosennej eliminacji ME: grupa z ${g.druzyny.filter((d) => d !== "Polska").join(", ")} (marzec ${z.rok}).`;
+      return `🎱 ${KADRY[kat].nazwa} — losowanie rundy wiosennej eliminacji ME: rywale w grupie — ${g.druzyny.filter((d) => d !== "Polska").join(", ")} (marzec ${z.rok}).`;
     }
     case "tow": towarzyskieOkna(s, st, z.rok, Number(z.arg ?? 0)); return null;
   }

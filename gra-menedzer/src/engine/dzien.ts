@@ -10,12 +10,15 @@ import { ofertyRynkuGracza } from "./rynekGracza";
 import { uzupelnijNumery } from "./swiat";
 import { pzpnDzien } from "./pzpnCykl";
 import { dataGry, nrDnia } from "./extranet";
+import { uzgodnij } from "./ksiegaFinansow/ksiega"; // księga operacji finansowych
+import { koniecDniaKsiegi } from "./ksiegaFinansow/haki";
 // Kalendarz dzień po dniu (jak w Football Managerze). Silnik rozgrywek pozostaje „kolejkowy" (1 kolejka = 1 tydzień),
 // a gracz przechodzi przez dni tygodnia: regeneracja → treningi (z raportami) → [środa: puchar] → odprawa → MECZ → odpoczynek.
 // Każdy dzień treningowy nalicza 1/3 tygodniowego treningu (reszta dolicza się przy meczu, gdy przeskoczysz do meczu).
 import { postepBudow } from "./budowy";
 import { dzienSklepuKibica } from "./sklepKibica";
 import { dzienSponsorow } from "./generatorSponsorow/haki"; // generatorSponsorow: oferty, sprawy, satysfakcja, raporty, barter // sklep kibica (fanshop): sprzedaż dzień po dniu
+import { dzienSprzetu } from "./generatorKorkow/smaczki"; // korki i sprzęt osobisty (#1156)
 import { dzienMurawy } from "./murawa/gra"; // murawa: wzrost i stan trawy, zabiegi, podgrzewanie, zużycie po meczach, licencja (engine/murawa)
 import { pucharyKrajuDzien } from "./generatorPucharow/dzien"; // puchary kraju: wiadomości, zdobywcy PP ZPN / STS PP (generatorPucharow)
 import { meczUefaDnia, uefaDzien } from "./generatorPucharowEuropejskich/most"; // LM/LE/LK — silnik ładowany leniwie (most)
@@ -26,6 +29,7 @@ import { moznaPuchar, rundaPucharu, rundaPucharuAI } from "./puchar";
 import { generujKonferencje } from "./sezon";
 import "./silnikSymulacja"; // rejestracja meczów tła modelem meczu na żywo (hak w sezon.ts)
 import { ileKolejek, kontekstTreningu, przygotujBarazeGracza, rozwojTreningowy, ustawHakKalendarzaZmianyKlubu, zagrajKolejke } from "./sezon";
+import { dzienWydarzenKlubu } from "./wydarzeniaKlubu";
 import { ETYKIETA_ATRYB } from "./atrybuty";
 import { dataOkresu, dniRazem, dzienOkresu, nazwaDnia, rozpocznijOkres } from "./okres";
 import { czekaNaCiebie, przetworzNegocjacje } from "./transfery";
@@ -171,7 +175,14 @@ function raportMedyczny(s: StanGry): string[] {
 }
 
 /** Przejdź do następnego dnia. Zwraca true, jeśli tego dnia rozegrano mecz Twojej drużyny (UI pokazuje relację). */
+/** Jeden dzień gry z księgą finansów (engine/ksiegaFinansow): etapy dnia przypisują kategorie zmian kasy, raz w tygodniu
+ *  próbka kasy do wykresu. Księga nie może zatrzymać dnia. */
 export function dalejDzien(s: StanGry): boolean {
+  try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
+  try { return dalejDzienRdzen(s); }
+  finally { try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } }
+}
+function dalejDzienRdzen(s: StanGry): boolean {
   const osoby = Object.values(s.zawodnicy ?? {}); // jedna lista dla strażników (żaden z nich nie dodaje ani nie usuwa zawodników)
   zapewnijUmiejetnosci(s, osoby); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
   zapewnijDna(s as any, osoby); // nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu (dzień bez nowych osób — szybka ścieżka)
@@ -188,28 +199,44 @@ export function dalejDzien(s: StanGry): boolean {
   try { for (const t of dzienTreningu(s, s.okres ? dataOkresu(s) : dataGry(s))) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); } catch { /* trening klubowy: obciążenia i raport tygodnia (generatorTreningu/tydzien.ts) */ }
   try { for (const t of [...wiadomosciPogodyDnia(s, s.okres ? dataOkresu(s) : dataGry(s)), komentarzPoMeczuDnia(s)]) if (t) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); } catch { /* mechanizm pogody (engine/pogoda): pierwszy śnieg, grad, przymrozek, upał, konferencja po meczu */ }
   wydarzeniaZycia(s); // generatorKarier: wydarzenia z życia zawodników (lekko na morale/formę)
+  uzgodnij(s, "inne", "dzien-start");
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
   przetworzNegocjacje(s); dzienPoprawek(s); dzienRynku(s); pzpnDzien(s); // dzienPoprawek: przedłużenia, sparingi (zaproszenia), testy z klubów, sieć skautów // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
+  uzgodnij(s, "transfery", "rynek-poprawki-pzpn");
   postepBudow(s); // budowy na stadionie idą dzień po dniu
+  uzgodnij(s, "budowy", "budowy");
   try { dzienSklepuKibica(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* sklep kibica: sprzedaż dnia, dostawy, zarządca, akcje */ }
+  uzgodnij(s, "sklep", "sklep-dzien");
+  try { for (const t of dzienWydarzenKlubu(s, s.okres ? dataOkresu(s) : dataGry(s))) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); } catch { /* łowca B3: opłatek w grudniu, plebiscyty w styczniu */ }
   try { dzienSponsorow(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch (e) { if (typeof console !== "undefined") console.warn("generatorSponsorow:", e); }
+  uzgodnij(s, "sponsorzy", "sponsorzy-dzien");
   try { dzienMurawy(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch (e) { console.warn("murawa:", e); } // murawa dnia — PRZED meczem (koszenie, plandeki, odśnieżanie, polewanie; ocena po meczu następnego dnia)
+  uzgodnij(s, "obiekt", "murawa");
+  try { dzienSprzetu(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* generatorKorkow (#1156): wiadomości sprzętowe (kontrakty butowe, pęcherze, szczęśliwe buty) */ }
   try { pucharyKrajuDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary kraju — tylko wiadomości i archiwum */ }
   try { uefaDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary europejskie: losowania, mecze (także klubu gracza), premie */ }
+  uzgodnij(s, "nagrody", "puchary-uefa-dzien");
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
+  uzgodnij(s, "inne", "rezyser");
   zycieKlubuDnia(s); // studio życia klubu: ludzie, sprawy dnia, zebrania, decyzje (generatorZyciaKlubu/)
+  uzgodnij(s, "inne", "zycie-klubu");
   try { dzienSztabu(s, s.okres ? dataOkresu(s) : dataGry(s), !s.okres && dzisiaj(s).typ === "mecz"); } catch (e) { zglosBladSztabu(e); /* sztab i personel (generatorSztabu/): urodziny, kursy, odprawa, typer, spory, kuszenie, kontrola licencyjna */ }
   try { dzienStatystykLigowych(s); } catch { /* statystyki ligowe: rozliczenie planów rozwoju, raport dyrektora sportowego (engine/statystykiLigowe) */ }
+  uzgodnij(s, "sztab", "zycie-sztab");
   dodatkiDnia(s); // engine/dodatkiDnia: urodziny (wiek z daty), fair play na koniec sezonu, piłka kobieca w tle
   reprezentacjeDnia(s); // kadry PZPN: powołania, mecze, tabele, ranking FIFA (generatorReprezentacji/)
+  uzgodnij(s, "inne", "reprezentacje");
   swiatReprezentacjiDnia(s); // świat reprezentacji (generatorSwiataReprezentacji/) — po kadrach PZPN (lustro wyników Polski)
+  uzgodnij(s, "transfery", "przepisy-kadrowe");
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).
   const pol = Math.ceil(ileKolejek(s) / 2);
   if (!s.okres && s.kolejka === pol && (s.dzien ?? 0) === 0 && s.zimaSezon !== s.sezon) { s.zimaSezon = s.sezon; rozpocznijOkres(s, "zima"); }
+  uzgodnij(s, "inne", "swiat-repr");
   if (s.okres) {
     if (s.kursLicencji && (s.licznikDni ?? 0) % 7 === 0) { const t = tydzienKursu(s); if (t) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); } // SIL-084: kurs trwa też w przerwie
     const dzO = dataOkresu(s);
     const r = dzienOkresu(s);
+    uzgodnij(s, "inne", "okres");
     if (r) zapiszRaport(s, { idx: 0, nazwa: nazwaDnia(dzO), data: dzO, typ: "wolne", tytul: r.tytul, ikona: r.ikona }, r.wpisy);
     if (!s.okres) {
       // koniec okresu przygotowawczego: tydzień meczowy rusza od następnego dnia (bez cofania kalendarza).
@@ -222,6 +249,7 @@ export function dalejDzien(s: StanGry): boolean {
     return s.relacjaPuchar?.licznik === s.licznikDni; // sparing rozegrany dziś — pokaż relację
   }
   const d = dzisiaj(s);
+  uzgodnij(s, "inne", "reprezentacje-okres");
   if (d.typ === "mecz") {
     zagrajKolejke(s);
     // Mecz oglądany na żywo nie odbył się (walkower / przełożenie) — scenariusz przepada.
@@ -237,7 +265,9 @@ export function dalejDzien(s: StanGry): boolean {
   else if (d.typ === "puchar" && moznaPuchar(s) && s.puchar && s.puchar.grano !== s.sezon * 100 + s.kolejka) {
     // Mecz pucharowy rozgrywany w swoim dniu (środa) — jak mecz ligowy: szybka symulacja albo wcześniej obejrzany na żywo.
     const zLive = !!s.meczLivePuchar;
+    uzgodnij(s, "inne", "przed-pucharem");
     const r = rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka;
+    uzgodnij(s, "nagrody", "puchar-dzien"); // bilety i premie PZPN za rundę
     if (r.rozegrano && r.wynik) {
       const w = r.wynik; const uS = w.dom === s.mojKlub; const moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd;
       s.ostatnieOceny = s.taktyka.sklad.map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));

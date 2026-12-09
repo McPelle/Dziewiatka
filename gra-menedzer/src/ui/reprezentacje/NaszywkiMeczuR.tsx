@@ -4,6 +4,7 @@
 import { useMemo } from "react";
 import { Image, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
+import { kolnierzeKadry } from "../../engine/generatorKolnierzy/kadry";
 import { KOMPLETY_2026, herbKadryUri, strojeRywala, type MeczR, type StanReprezentacji } from "../../engine/generatorReprezentacji";
 import { kodKraju } from "../../engine/generatorSwiataReprezentacji";
 import { naszywkaMeczu, reprZEdycji, reprZRodzajuR } from "../../engine/generatorNaszywek";
@@ -36,7 +37,7 @@ export function StrojeMeczuR({ s, st0, m }: { s: StanGry; st0: StanReprezentacji
       const kod = kraj === "Polska" ? "POL" : kodKraju(kraj);
       let nm; try { nm = naszywkaMeczu(s, { rodzaj: "reprezentacja", repr, kraj: kod, kat: m.kat, nazwa: m.faza }, s.mojKlub, { data: data(m) }); } catch { nm = undefined; }
       let kit;
-      if (kraj === "Polska") { const pl = KOMPLETY_2026.find((k) => k.id === m.stroje?.pl) ?? KOMPLETY_2026.find((k) => !k.bramkarz); kit = pl ? { baza: pl.baza, dodatek: pl.dodatek, wzor: pl.wzor, spodenki: pl.spodenki, getry: pl.getry } : undefined; }
+      if (kraj === "Polska") { const pl = KOMPLETY_2026.find((k) => k.id === m.stroje?.pl) ?? KOMPLETY_2026.find((k) => !k.bramkarz); kit = pl ? { baza: pl.baza, dodatek: pl.dodatek, wzor: pl.wzor, spodenki: pl.spodenki, getry: pl.getry, kolnierz: kolnierzeKadry("Polska", String(m.kat), KOMPLETY_2026)[KOMPLETY_2026.indexOf(pl)] } : undefined; }
       else { const r = strojeRywala(kraj, m.kat); const k = (m.stroje?.rywal === "wyjazdowy" ? r.wyj : m.stroje?.rywal === "trzeci" ? r.trzeci : r.dom) ?? r.dom; kit = { baza: k.baza, dodatek: k.dodatek ?? k.spodenki, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry ?? k.baza }; }
       return { kraj, kit, naszywki: nm ? naszywkiProjektu(nm) : undefined, opis: nm?.naszywki.filter((n) => n.miejsce.startsWith("rekaw")).map((n) => n.nazwa).join(" · ") ?? "" };
     });

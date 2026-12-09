@@ -42,6 +42,12 @@ export interface BudzetKlubu {
   /** szacowane wpływy z biletów (plan) i prawa TV na sezon */
   biletyPlan: number;
   tvPlan: number;
+  /** lokalni partnerzy spoza systemu umów sponsorskich gracza (gdy pula planu > skala umów) */
+  partnerzyPozaUmowami?: number;
+  /** ochrona i służby meczów u siebie zawarte w koszcie „sedziowie” (u gracza liczy je moduł bezpieczeństwa) */
+  ochrona?: number;
+  /** drobne koszty klubu amatorskiego w „administracja” (u gracza płacą je wydarzenia gry: badania, OC, NNW, sprzęt, opłatek…) */
+  drobne?: number;
 }
 
 /** Stan ekonomii w zapisie gry (StanGry.ekonomia). */

@@ -223,8 +223,13 @@ async function main() {
   console.log(`najdłuższa seria wygranych: rezerwy ${Math.max(0, ...rez.map((r) => r.seria))}, samodzielne ${Math.max(0, ...sam.map((x) => x.seria))}`);
   const topR = [...rez].sort((a, b) => b.w / Math.max(1, b.m) - a.w / Math.max(1, a.m)).slice(0, 6);
   for (const r of topR) console.log(`   ${r.nazwa.padEnd(30)} ${r.liga.slice(0, 34).padEnd(34)} ${r.miejsce}/${r.n}  ${r.w}-${r.r}-${r.p}  seria ${r.seria}  (1. zespół: poziom ${r.matkaPoziom})`);
-  const dominacja = rez.filter((r) => r.m >= 10 && (r.w / r.m >= 0.85 || r.seria >= 15));
+  // Błąd: rezerwy poza zakresem klubów samodzielnych tych samych lig (≥ 85% zwycięstw i więcej niż najlepszy samodzielny,
+  // seria ≥ 15 dłuższa niż najdłuższa samodzielnych) albo seria ≥ 20 (objaw z audytu: 33 z rzędu). W zakresie — ostrzeżenie.
+  const maxW = Math.max(0, ...sam.map((x) => x.procW)), maxS = Math.max(0, ...sam.map((x) => x.seria));
+  const skrajne = rez.filter((r) => r.m >= 10 && (r.w / r.m >= 0.85 || r.seria >= 15));
+  const dominacja = skrajne.filter((r) => (r.w / r.m >= 0.85 && r.w / r.m > maxW) || (r.seria >= 15 && r.seria > maxS) || r.seria >= 20);
   if (dominacja.length) { bledy++; console.log(`✗ DOMINACJA rezerw: ${dominacja.map((r) => `${r.nazwa} ${r.w}/${r.m}, seria ${r.seria}`).join("; ")}`); }
+  else if (skrajne.length) console.log(`⚠ skrajne, ale w zakresie klubów samodzielnych (max ${(maxW * 100).toFixed(0)}%, seria ${maxS}): ${skrajne.map((r) => `${r.nazwa} ${r.w}/${r.m}, seria ${r.seria}`).join("; ")}`);
   else console.log("✓ żadna drużyna rezerw nie wygrywa ≥ 85% meczów ani 15 z rzędu");
   if (rez.length >= 10 && rez.filter((r) => r.miejsce === 1).length / rez.length > 0.25) { bledy++; console.log("✗ rezerwy wygrywają ponad 25% lig"); }
 

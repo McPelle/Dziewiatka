@@ -71,7 +71,7 @@ import { stadionNeutralny } from "../../engine/generatorPucharow/stadionFinalu";
 import { okazjeMeczu } from "../../engine/generatorKibicow/okazje";
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "./wzorStroju";
 import { ubiorZawodnika, wierzchRezerwowego, znacznikiMeczu, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
-import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch } from "../ubior3d";
+import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d } from "../ubior3d";
 import { pogodaUbioruMeczu } from "./pogodaSwiatlo";
 import type { ProjektTekstura } from "./pilkarzModel";
 import { ustawMurawe } from "./zasoby/murawa";
@@ -94,6 +94,7 @@ import { klipyStudia, ladujRuchStudio } from "./ruchStudio"; // studio sędziów
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ustawKamereDzwieku } from "../dzwiek/zgodnosc";
 import { planOtoczeniaMeczu, nowyRezyserTrybun, wierzchLawki, miejscePodajacego, celRozgrzewki } from "./otoczenieMeczu"; // otoczenie meczu wg szczebla: służby, media, podający, rozgrzewka, ławka, reakcje trybun
 import { aparatFoto, racaNaMurawie, rekwizytyPrzyBoisku, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
+const uriHerbuKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]); // #1160: herb własny (fikcyjne nowe kluby, klub gracza) przed plikiem
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot" | "trybuna";
 export interface Ustawienia3D { noc: boolean; pogoda: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie: number; lekka: boolean; derby?: boolean; pusto?: boolean; godz?: string; wieczor?: boolean }
@@ -458,11 +459,11 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const dlugiSedz = zimno;
     const kompletS = (stroje as { kompletSedziow?: KompletSedziego }).kompletSedziow;
     const kS = kompletS ? { ...parametrySedziego3d(kompletS, dlugiSedz) } : { koszulka: stroje.sedzia.baza, dodatek: stroje.sedzia.dodatek, wzor: stroje.sedzia.wzor, spodenki: "#111111", getry: "#111111", skarpety: "#111111", dlugiRekaw: dlugiSedz, naszywka: true };
-    const sedzia = stworzPostac({ ...kS, dna: obsSedz?.glowny.dna ?? dnaOsoby("sedzia", idM), budowa: obsSedz ? budowaSedziego(obsSedz.glowny, s.sezon) : undefined, rola: "sedzia", osoba: `sedzia-${idM}`, nr: 0, seed: 5, sedzia: true, model: true, lekka: ust.lekka }); scena.add(sedzia.g);
+    const sedzia = stworzPostac({ ...kS, ...opcjeSedziego3d({ id: `sedzia-${idM}`, dna: obsSedz?.glowny.dna }, warunkiUb(), kS), dna: obsSedz?.glowny.dna ?? dnaOsoby("sedzia", idM), budowa: obsSedz ? budowaSedziego(obsSedz.glowny, s.sezon) : undefined, rola: "sedzia", osoba: `sedzia-${idM}`, nr: 0, seed: 5, sedzia: true, model: true, lekka: ust.lekka }); scena.add(sedzia.g);
     const kDom = barwyKlubu(kd.nazwa), kGosc = barwyKlubu(kg.nazwa);
     const asystenci = spoleczni
       ? [stworzPostac({ dna: dnaTla("inna", m.dom.klubId, 11), rola: "inna", osoba: `asyst-${m.dom.klubId}`, ...parametryKlubowegoAsystenta3d(kDom[0]), nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ dna: dnaTla("inna", m.gosc.klubId, 11), rola: "inna", osoba: `asyst-${m.gosc.klubId}`, ...parametryKlubowegoAsystenta3d(kGosc[0]), nr: 0, seed: 17, model: true, lekka: ust.lekka })] // asystenci klubowi w dresach klubów (art. 6 pkt 10 Postanowień PZPN)
-      : [stworzPostac({ ...kS, dna: obsSedz?.asystenci[0]?.dna ?? dnaOsoby("sedzia", idM + ":as1"), budowa: obsSedz?.asystenci[0] ? budowaSedziego(obsSedz.asystenci[0], s.sezon) : undefined, rola: "sedzia", osoba: `as1-${idM}`, nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ ...kS, dna: obsSedz?.asystenci[1]?.dna ?? dnaOsoby("sedzia", idM + ":as2"), budowa: obsSedz?.asystenci[1] ? budowaSedziego(obsSedz.asystenci[1], s.sezon) : undefined, rola: "sedzia", osoba: `as2-${idM}`, nr: 0, seed: 17, model: true, lekka: ust.lekka })];
+      : [stworzPostac({ ...kS, ...opcjeSedziego3d({ id: `as1-${idM}`, dna: obsSedz?.asystenci[0]?.dna }, warunkiUb(), kS), dna: obsSedz?.asystenci[0]?.dna ?? dnaOsoby("sedzia", idM + ":as1"), budowa: obsSedz?.asystenci[0] ? budowaSedziego(obsSedz.asystenci[0], s.sezon) : undefined, rola: "sedzia", osoba: `as1-${idM}`, nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ ...kS, ...opcjeSedziego3d({ id: `as2-${idM}`, dna: obsSedz?.asystenci[1]?.dna }, warunkiUb(), kS), dna: obsSedz?.asystenci[1]?.dna ?? dnaOsoby("sedzia", idM + ":as2"), budowa: obsSedz?.asystenci[1] ? budowaSedziego(obsSedz.asystenci[1], s.sezon) : undefined, rola: "sedzia", osoba: `as2-${idM}`, nr: 0, seed: 17, model: true, lekka: ust.lekka })];
     asystenci.forEach((a, i) => { a.g.position.set(i ? 25 : -25, 0, i ? -SZ / 2 - 1 : SZ / 2 + 1); scena.add(a.g); });
     for (const q of [sedzia, ...asystenci]) if (q.rig) q.rig.stopyIK = true;
     // chorągiewki asystentów (podnoszone przy spalonym)
@@ -708,7 +709,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     })();
     // oflagowanie: flagi dzielnic, fanklubów i grup — gospodarze za bramką i wzdłuż trybuny głównej, goście na płocie klatki
     const uFlagi = { value: 0 };
-    const herbDom = uriObrazka(HERBY[kluczHerbu(kd) ?? ""]), herbGosc = uriObrazka(HERBY[kluczHerbu(kg) ?? ""]);
+    const herbDom = (kd.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(kd) ?? ""])), herbGosc = (kg.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(kg) ?? ""]));
     const flagaMesh = (tekst: string, k1: string, k2: string, w: number, druga?: [string, string], f?: Flaga, herbUri?: string) => {
       const prop = f ? Math.min(6, Math.max(1.5, proporcjaFlagi(f))) : 4; // płot 4:1, transparent 6:1, sektorówka / flaga na kiju 1,5:1
       const c = document.createElement("canvas"); c.width = 384; c.height = Math.round(384 / prop); const g = c.getContext("2d")!;
@@ -865,7 +866,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // sektorówka (oprawa) nad trybuną główną — na wyjście drużyn i pierwsze minuty
     // oprawa (każda inna) — sektorówka / kartoniada / folie… nad trybuną gospodarzy; oprawa gości na klatce
     const rysujOprawe = (o: Oprawa, klubO: typeof kd, w: number, h: number) => {
-      const rg = (o as Partial<OprawaGen>).render; if (rg) return meshOprawy(rg, w, h, uriObrazka(HERBY[kluczHerbu(klubO) ?? ""])); // oprawa z generatora kibiców (warstwy)
+      const rg = (o as Partial<OprawaGen>).render; if (rg) return meshOprawy(rg, w, h, uriHerbuKlubu(klubO)); // oprawa z generatora kibiców (warstwy)
       const c = document.createElement("canvas"); c.width = 1024; c.height = Math.round(1024 * h / w); const g = c.getContext("2d")!; const W2 = c.width, H2 = c.height;
       const [a, b] = o.kolory;
       const tlo = () => {
@@ -915,7 +916,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (o.rodzaj === "folie") { g.fillStyle = "rgba(255,255,255,0.18)"; for (let k2 = 0; k2 < 60; k2++) g.fillRect(Math.random() * W2, Math.random() * H2, 30, 4); }
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       // herb klubu na środku sektorówki (gdy motyw = herb)
-      if (o.herb) { const uri = uriObrazka(HERBY[kluczHerbu(klubO) ?? ""]); if (uri) { const im = new Image(); im.onload = () => { const r = H2 * 0.8; g.drawImage(im, W2 / 2 - r / 2, H2 / 2 - r / 2, r, r); t.needsUpdate = true; }; im.src = uri; } }
+      if (o.herb) { const uri = uriHerbuKlubu(klubO); if (uri) { const im = new Image(); im.onload = () => { const r = H2 * 0.8; g.drawImage(im, W2 / 2 - r / 2, H2 / 2 - r / 2, r, r); t.needsUpdate = true; }; im.src = uri; } }
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
       return mesh;
     };

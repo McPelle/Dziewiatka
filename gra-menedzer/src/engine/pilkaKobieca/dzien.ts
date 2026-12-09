@@ -2,8 +2,7 @@
 import type { StanGry } from "../types";
 import { Los } from "../generatorSwiata/los";
 import { dodajWiadomosc } from "../skrzynka";
-// wpłata/wydatek klubu — do czasu wejścia księgi finansów (ksiegaFinansow/ksiega.wplac, ta sama sygnatura)
-const wplac = (s: StanGry, klubId: string, kwota: number, _kat: string): void => { const k = s.kluby[klubId]; if (k && kwota && Number.isFinite(kwota)) k.kasa += kwota; };
+import { wplac } from "../ksiegaFinansow/ksiega";
 import { rankingSwiata } from "../generatorSwiataReprezentacji";
 import { KOSZT_SEZONU, nazwaLigiKobiet, sezonSekcji, stanKobiecy } from "./index";
 

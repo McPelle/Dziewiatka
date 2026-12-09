@@ -26,7 +26,8 @@ export interface KadraZ {
   stadiony: StadionZ[];
   /** komplety z pola (domowy, wyjazdowy, trzeci) — kolory/wzór/kołnierz z infoboksu en.wikipedii i grafik Commons (bez logo) */
   /** zBarwNarodowych: kraj bez żadnego stroju w źródłach — komplet domowy w barwach flagi (oznaczony). */
-  pole: (KompletEuro & { rodzaj: "domowy" | "wyjazdowy" | "trzeci"; sezon?: string; zBarwNarodowych?: boolean; /** kolor rękawów (inny niż koszulki) */ rekawy?: string })[];
+  pole: (KompletEuro & { rodzaj: "domowy" | "wyjazdowy" | "trzeci"; sezon?: string; zBarwNarodowych?: boolean; /** kolor rękawów (inny niż koszulki) */ rekawy?: string;
+    /** komplet REZERWOWY gry (brak w źródłach — barwy flagi, kontrast z pozostałymi; buduj.py: trzeci_generowany) */ generowany?: boolean })[];
   /** ostatnie powołanie (dla jakich meczów) i data stanu kadry */
   powolanie?: string; stan?: string;
   najwiecejMeczow?: { nazwa: string; liczba?: number }; krolStrzelcow?: { nazwa: string; liczba?: number };

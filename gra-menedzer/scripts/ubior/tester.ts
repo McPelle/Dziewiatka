@@ -1,5 +1,9 @@
 // Tester generatora ubioru (src/engine/generatorUbioru): warstwy pogodowe, getry bez stopy + skarpety, ławka i sztab.
-// Uruchom: npx tsx scripts/ubior/tester.ts [zawodnicy|progi|determinizm|lawka|wszystko] [--sciezek=N]
+// Uruchom: npx tsx scripts/ubior/tester.ts [zawodnicy|progi|determinizm|lawka|kolory|rozklad|wszystko] [--sciezek=N]
+//  • kolory: WSZYSTKIE kluby (+ ścieżki), reprezentacje, komplety sędziów — każdy komplet, 7 temperatur, cała kadra meczowa:
+//    termo = kolorBielizny (dominujący kolor rękawa, nigdy spoza barw kompletu), nigdy termo pod długim rękawem, lajkry u KAŻDEGO
+//    zawodnika meczowego (poza bramkarzem w spodniach) w kolorze spodenek, skarpeta i taśma w kolorze getra, jeden kolor w drużynie;
+//  • rozklad: odsetek długiego rękawa / termo / rękawiczek / długich lajkr / spodni bramkarza w 8 temperaturach + klimat (ESP, NOR).
 // Sprawdza na WSZYSTKICH klubach świata (+ ścieżki), reprezentacjach (Polska + zagraniczne) i kompletach (pole + bramkarskie):
 //  • zgodność kolorów z IFAB 4 (termo = kolor rękawa, lajkry = kolor spodenek, taśma = kolor getra, UEFA: skarpeta w kolorze getra),
 //  • 100% getrów bez stopy + widoczna skarpeta antypoślizgowa, 0 kominów (zakaz od 2011),
@@ -16,6 +20,8 @@ import {
   zdarzenieStrefy, instruujacy, ZASADY_STREFY, wierzchRezerwowego, type StrojUbioru, type WarunkiUbioru, type RolaUbioru, type Organizator, type RozgrywkiLawki,
 } from "../../src/engine/generatorUbioru";
 import { roznica } from "../../src/engine/generatorUbioru/wspolne";
+import { kolorBielizny, nawykRekawa } from "../../src/engine/generatorUbioru";
+import { KOMPLETY_UEFA, KOMPLETY_PZPN, KOMPLETY_ZPN } from "../../src/engine/generatorSedziow/stroje";
 
 const arg = process.argv.slice(2), tryb = arg.find((a) => !a.startsWith("--")) ?? "wszystko";
 const opt = (n: string, d: number) => { const a = arg.find((x) => x.startsWith(`--${n}=`)); return a ? +a.split("=")[1] : d; };
@@ -127,8 +133,81 @@ function lawka(K: Kompl[]) {
   console.log(`  ławek: ${n}`);
 }
 
+function kolory(K: Kompl[]) {
+  console.log("════════ KOLORY BIELIZNY (IFAB 4, UEFA 42, PZPN): termo, lajkry, skarpety, taśma — wszystkie komplety ════════");
+  const sedz: Kompl[] = [...KOMPLETY_UEFA, ...KOMPLETY_PZPN, ...KOMPLETY_ZPN].map((k, i) => ({ opis: `sędziowie ${k.nazwa}`, br: false, id: `sedz:${i}`, st: { koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry } }));
+  const wsz = [...K, ...sedz];
+  const TEMPY = [-8, -3, 2, 8, 15, 25, 31];
+  let n = 0, zle = 0;
+  const low = (x?: string | null) => (x ?? "").toLowerCase();
+  for (const [i, k] of wsz.entries()) {
+    const kb = kolorBielizny(k.st), barwy = new Set([k.st.koszulka, k.st.dodatek, k.st.spodenki, k.st.getry, k.st.rekaw].filter(Boolean).map((x) => low(x)));
+    ok(barwy.has(low(kb.termo)), `${k.opis}: termo ${kb.termo} spoza barw kompletu`);
+    for (const t of TEMPY) {
+      const w: WarunkiUbioru = { temp: t, opad: t < 0 ? "snieg" : t < 9 ? "deszcz" : null, wiatr: 5, organizator: ORG[i % ORG.length], klucz: `k${i}:${t}` };
+      const osoby = Array.from({ length: 22 }, (_, j) => ({ osoba: { id: `${k.id}:${j}`, wiek: 17 + ((i + j * 7) % 19), dna: i * 131 + j * 17, kraj: j % 5 === 0 ? "ESP" : undefined }, rola: (k.br ? (j ? "rezerwowyBramkarz" : "bramkarz") : j < 11 ? "pole" : j < 18 ? "rezerwowy" : "rozgrzewka") as RolaUbioru }));
+      const ubs = ubiorDruzyny(osoby, w, k.st);
+      const kolT = new Set<string>(), kolL = new Set<string>();
+      for (const ub of ubs) {
+        n++;
+        const bl: string[] = [];
+        if (ub.termo && low(ub.termo.kolor) !== low(kb.termo)) bl.push(`termo ${ub.termo.kolor} ≠ ${kb.termo}`);
+        if (ub.termo && ub.koszulka.rekaw === "dlugi") bl.push("termo pod długim rękawem");
+        if (!ub.lajkry && !ub.spodnieBramkarza) bl.push("brak lajkr");
+        if (ub.lajkry && low(ub.lajkry.kolor) !== low(kb.lajkry)) bl.push(`lajkry ${ub.lajkry.kolor} ≠ spodenki ${kb.lajkry}`);
+        if (ub.spodnieBramkarza && low(ub.spodnieBramkarza.kolor) !== low(kb.lajkry)) bl.push(`spodnie bramkarza ${ub.spodnieBramkarza.kolor} ≠ ${kb.lajkry}`);
+        if (low(ub.skarpety.kolor) !== low(kb.skarpety)) bl.push(`skarpeta ${ub.skarpety.kolor} ≠ getr ${kb.skarpety}`);
+        if (ub.getry.tasma && low(ub.getry.tasma) !== low(kb.tasma)) bl.push(`taśma ${ub.getry.tasma} ≠ getr ${kb.tasma}`);
+        if (ub.nogi?.tasma && low(ub.nogi.tasma.kolor) !== low(kb.tasma)) bl.push(`taśma nóg ${ub.nogi.tasma.kolor}`);
+        if (ub.komin) bl.push("komin");
+        if (zgodnoscZPrzepisami(ub, k.st, w).length) bl.push(zgodnoscZPrzepisami(ub, k.st, w)[0].opis);
+        if (ub.termo) kolT.add(low(ub.termo.kolor)); if (ub.lajkry) kolL.add(low(ub.lajkry.kolor));
+        if (bl.length) zle++;
+        ok(!bl.length, `${k.opis} ${t}°C: ${bl.join("; ")}`);
+      }
+      ok(kolT.size <= 1 && kolL.size <= 1, `${k.opis} ${t}°C: różne kolory termo/lajkr w drużynie`);
+    }
+  }
+  console.log(`  kompletów: ${wsz.length} (kluby, reprezentacje, sędziowie), ubiorów: ${n}, niezgodnych: ${zle}`);
+}
+
+function rozklad(K: Kompl[]) {
+  console.log("════════ ROZKŁAD UBIORU (nawyk z DNA + pogoda) — 1000 zawodników z pola / 300 bramkarzy ════════");
+  const st = K[0].st;
+  const osoby = (kraj?: string) => Array.from({ length: 1000 }, (_, j) => ({ id: `r${j}`, wiek: 18 + (j % 17), dna: j * 7919, kraj }));
+  const pr = (x: number) => `${(x * 100).toFixed(0).padStart(3)}%`;
+  const wiersz = (t: number, kraj?: string, br = false) => {
+    const os = osoby(kraj).slice(0, br ? 300 : 1000);
+    const u = os.map((o) => ubiorZawodnika(o, { temp: t, wiatr: 3, organizator: "PZPN" }, st, br ? "bramkarz" : "pole"));
+    const f = (g: (x: (typeof u)[number]) => boolean) => u.filter(g).length / u.length;
+    return { dl: f((x) => x.koszulka.rekaw === "dlugi"), termo: f((x) => !!x.termo), krotki: f((x) => x.koszulka.rekaw === "krotki" && !x.termo), rek: f((x) => !!x.rekawiczki && !x.rekawiczki.bramkarskie), lajD: f((x) => !!x.lajkry && x.lajkry.dlugosc !== "krotkie"), lajK: f((x) => !!x.lajkry && x.lajkry.dlugosc === "krotkie"), spodnie: f((x) => !!x.spodnieBramkarza) };
+  };
+  const R: Record<number, ReturnType<typeof wiersz>> = {};
+  for (const t of [-8, -3, 2, 8, 12, 18, 25, 31]) {
+    const r = (R[t] = wiersz(t)), b = wiersz(t, undefined, true), e = wiersz(t, "ESP"), nr = wiersz(t, "NOR");
+    console.log(`  ${String(t).padStart(3)}°C pole: długi ${pr(r.dl)} termo ${pr(r.termo)} krótki ${pr(r.krotki)} rękawiczki ${pr(r.rek)} lajkry dł. ${pr(r.lajD)} kr. ${pr(r.lajK)} | z Hiszpanii warstwa ${pr(e.dl + e.termo)}, z Norwegii ${pr(nr.dl + nr.termo)} | bramkarz: długi ${pr(b.dl)} spodnie ${pr(b.spodnie)}`);
+    ok(r.lajD + r.lajK > 0.999, `${t}°C: zawodnik bez lajkr`);
+    ok(e.dl + e.termo >= nr.dl + nr.termo - 0.001, `${t}°C: klimat — Hiszpanie nie cieplej ubrani niż Norwegowie`);
+  }
+  ok(R[25].dl < 0.03 && R[31].dl === 0 && R[31].termo === 0, "25–31°C: długi rękaw/termo w upale");
+  ok(R[-3].dl + R[-3].termo > 0.8, "−3°C: większość z długim rękawem/termo");
+  ok(R[-3].rek > 0.5, "−3°C: większość w rękawiczkach");
+  ok(R[-8].lajD > 0.8, "−8°C: długie lajkry");
+  ok(R[-3].krotki > 0.02, "−3°C: brak „twardzieli” w krótkim rękawie");
+  const naw = osoby().map((o) => nawykRekawa(o)); const ileZ = naw.filter((x) => x === "zawszeDlugi").length / naw.length;
+  console.log(`  nawyk „zawsze długi rękaw”: ${pr(ileZ)}, „termo”: ${pr(naw.filter((x) => x === "termo").length / naw.length)}, „twardziel”: ${pr(naw.filter((x) => x === "krotkiMimoChlodu").length / naw.length)}`);
+  ok(ileZ > 0.03 && ileZ < 0.1, "nawyk zawsze długi rękaw — realna skala");
+  // czapka bramkarza (IFAB 4.4): tylko bramkarz na boisku, tylko w razącym słońcu i bez opadu; ~70% bramkarzy
+  const st0 = K[0].st, os = osoby();
+  const cz = (w: any, rola: any) => os.filter((o) => ubiorZawodnika(o, w, st0, rola).czapka).length / os.length;
+  const brS = cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "bramkarz"), brC = cz({ temp: 22, organizator: "PZPN" }, "bramkarz"), brD = cz({ temp: 12, slonceNisko: true, opad: "deszcz", organizator: "PZPN" }, "bramkarz");
+  console.log(`  czapka bramkarza: słońce nisko ${pr(brS)}, pochmurno ${pr(brC)}, deszcz ${pr(brD)}, zawodnik z pola ${pr(cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "pole"))}`);
+  ok(brS > 0.5 && brS < 0.9 && brC === 0 && brD === 0, "czapka bramkarza: zły rozkład");
+  ok(cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "pole") === 0 && cz({ temp: 22, slonceNisko: true, organizator: "PZPN" }, "rezerwowyBramkarz") === 0, "czapka poza bramkarzem na boisku");
+}
+
 const K = komplety();
-const T: Record<string, (k: Kompl[]) => void> = { zawodnicy, progi, determinizm, lawka };
+const T: Record<string, (k: Kompl[]) => void> = { zawodnicy, progi, determinizm, lawka, kolory, rozklad };
 for (const [nz, f] of Object.entries(T)) if (tryb === "wszystko" || tryb === nz) f(K);
 for (const p of przyklady) console.log("  ✗ " + p);
 console.log(`\n${bledy ? "✗" : "✓"} testów: ${testy}, błędów: ${bledy}`);

@@ -4,7 +4,7 @@
 // Przepisy i Uzasadnienie (raport asystenta po polsku). „Zastosuj” zapisuje plan w taktyce jednym dotknięciem.
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { nazwaRoli, OPIS_ZAKRESU, planAsystentaBezpieczny, zastosujPlan, type PlanAsystenta, type ZakresAuto } from "../../engine/generatorTaktyki";
+import { nazwaRoli, planAsystentaBezpieczny, zastosujPlan, zastosujTryb, TRYBY, TRYBY_LISTA, type PlanAsystenta, type TrybAsystenta } from "../../engine/generatorTaktyki";
 import { KAT_POZ, SKROT_POZ } from "../../data/pozycje";
 import { imieINazwisko } from "../../engine/odmiana";
 import type { StanGry } from "../../engine/types";
@@ -12,8 +12,8 @@ import { PlakietkaPoz, Sekcja } from "../komponenty";
 import { CZCIONKA, K, KOLOR_POZ, st } from "../styl";
 import { M } from "../motyw";
 
-type Widok = "plan" | "xi" | "sfg" | "rywal" | "przepisy" | "raport";
-const WIDOKI: [Widok, string][] = [["plan", "Plan"], ["xi", "Skład XI"], ["sfg", "Stałe fragmenty"], ["rywal", "Rywal"], ["przepisy", "Przepisy"], ["raport", "Uzasadnienie"]];
+type Widok = "odprawa" | "plan" | "xi" | "sfg" | "rywal" | "przepisy" | "raport";
+const WIDOKI: [Widok, string][] = [["odprawa", "Odprawa"], ["plan", "Plan"], ["xi", "Skład XI"], ["sfg", "Stałe fragmenty"], ["rywal", "Rywal"], ["przepisy", "Przepisy"], ["raport", "Uzasadnienie"]];
 const NAST: Record<string, string> = { autobus: "Autobus", obronne: "Obronne", zrownowazone: "Zrównoważone", ofensywne: "Ofensywne" };
 const KOL_ZAD: Record<string, string> = { obrona: K.niebieski, wsparcie: K.akcent2, atak: K.czerwony };
 const T = { fontFamily: CZCIONKA } as const;
@@ -32,21 +32,29 @@ function Punkty({ lista, kolor }: { lista: string[]; kolor?: string }) {
 
 export function AsystentTaktyki({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const t = s.taktyka;
-  const [widok, setWidok] = useState<Widok>("plan");
+  const [widok, setWidok] = useState<Widok>("odprawa");
   const [wersja, setWersja] = useState(0);
   const [info, setInfo] = useState<string | null>(null);
-  const zakres: ZakresAuto | "reczny" = !t.auto ? "reczny" : t.asystent?.zakres ?? "sklad";
-  const plan: PlanAsystenta | null = useMemo(() => planAsystentaBezpieczny(s),
+  const zakres: "auto" | "reczny" = !t.auto ? "reczny" : "auto";
+  const tryb: TrybAsystenta = t.asystent?.tryb ?? "auto";
+  const [podglad, setPodglad] = useState<TrybAsystenta>(tryb);
+  const plan: PlanAsystenta | null = useMemo(() => planAsystentaBezpieczny(s, { tryb: podglad }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [wersja, s.sezon, s.kolejka, s.mojKlub, t.sklad.join(","), t.formacja, t.auto, zakres]);
+    [wersja, s.sezon, s.kolejka, s.mojKlub, t.sklad.join(","), t.formacja, t.auto, podglad]);
   const nz = (id?: string) => (id && s.zawodnicy[id] ? s.zawodnicy[id].nazwisko : "—");
-  const ustawZakres = (z: ZakresAuto | "reczny") => {
+  const ustawZakres = (z: "auto" | "reczny") => {
     if (z === "reczny") { t.auto = false; t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: !!t.reczneSloty }; }
-    else { t.auto = true; t.plan = undefined; t.asystent = { ...(t.asystent ?? {}), zakres: z }; const p = planAsystentaBezpieczny(s, z === "sklad" ? { formacja: t.formacja } : {}); if (p?.poprawny) zastosujPlan(s, p, z); }
-    setInfo(null); setWersja((x) => x + 1); odswiez();
+    else { const p = zastosujTryb(s, podglad); if (p && !p.poprawny) setInfo(`Plan niezgodny z przepisami: ${p.bledy.join(", ")}.`); }
+    setWersja((x) => x + 1); odswiez();
+  };
+  const wybierzTryb = (tr: TrybAsystenta) => {
+    setPodglad(tr);
+    if (t.auto) { const p = zastosujTryb(s, tr); setInfo(p?.poprawny ? `Tryb „${TRYBY[tr].nazwa}”: asystent przygotował całą drużynę — ${p.formacja}, ${NAST[p.nastawienie].toLowerCase()}.` : "Asystent nie może teraz przygotować planu w tym trybie."); }
+    else setInfo(null);
+    setWersja((x) => x + 1); odswiez();
   };
   const zastosuj = (formacja?: string) => {
-    const p = planAsystentaBezpieczny(s, formacja ? { formacja } : {});
+    const p = planAsystentaBezpieczny(s, formacja ? { formacja, tryb: podglad } : { tryb: podglad });
     if (!p) { setInfo("Asystent nie może teraz przygotować planu — ustaw skład ręcznie."); return; }
     if (!p.poprawny) { setInfo(`Plan niezgodny z przepisami: ${p.bledy.join(", ")}.`); return; }
     zastosujPlan(s, p, "wszystko");
@@ -58,7 +66,7 @@ export function AsystentTaktyki({ s, odswiez }: { s: StanGry; odswiez: () => voi
     <Sekcja tytul="Asystent trenera" ikona="🧑‍🏫" styl={{ marginTop: 12 }}>
       <Text style={{ ...T, color: K.tekst, fontSize: 13, fontWeight: "800", marginTop: 2 }}>Kto decyduje przed meczem?</Text>
       <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
-        {([["reczny", "Ręcznie"], ["sklad", "Skład"], ["wszystko", "Wszystko"]] as [ZakresAuto | "reczny", string][]).map(([v, et]) => {
+        {([["reczny", "Ręcznie"], ["auto", "Asystent (AUTO)"]] as ["auto" | "reczny", string][]).map(([v, et]) => {
           const akt = v === zakres;
           return (
             <Pressable key={v} onPress={() => ustawZakres(v)} style={[st.chip, akt && st.chipAktywny]} accessibilityRole="radio" accessibilityState={{ selected: akt }}>
@@ -67,16 +75,28 @@ export function AsystentTaktyki({ s, odswiez }: { s: StanGry; odswiez: () => voi
           );
         })}
       </View>
-      <Text style={[st.maly, { fontSize: 12 }]}>{zakres === "reczny" ? "Ty ustawiasz skład i taktykę — asystent tylko podpowiada poniżej." : OPIS_ZAKRESU[zakres]}</Text>
+      <Text style={[st.maly, { fontSize: 12 }]}>{zakres === "reczny" ? "Ty ustawiasz skład i taktykę — asystent tylko podpowiada poniżej." : "Asystent przed każdym meczem przygotowuje całą drużynę: skład i ławkę, ustawienie, role i zadania, instrukcje, stałe fragmenty, kapitana, plany na wynik i zmiany — zgodnie z przepisami meczu."}</Text>
+      <Text style={{ ...T, color: K.tekst, fontSize: 13, fontWeight: "800", marginTop: 10 }}>Tryb asystenta</Text>
+      <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
+        {TRYBY_LISTA.map((tr) => {
+          const akt = tr === podglad;
+          return (
+            <Pressable key={tr} onPress={() => wybierzTryb(tr)} style={[st.chip, akt && st.chipAktywny, { minHeight: 40, justifyContent: "center" }]} accessibilityRole="radio" accessibilityState={{ selected: akt }}>
+              <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 13 }}>{TRYBY[tr].krotko}{t.auto && tr === tryb ? " ✓" : ""}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={[st.maly, { fontSize: 12 }]}>{TRYBY[podglad].opis}{!t.auto ? " Podgląd — „Zastosuj” ustawi całą drużynę." : ""}</Text>
       {!plan ? <Text style={[st.maly, { marginTop: 8 }]}>Asystent nie może teraz przygotować planu.</Text> : <>
         <View style={{ marginTop: 10, padding: 10, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.04)", borderWidth: 1, borderColor: K.linia }}>
           <Text style={{ ...T, color: K.szary, fontSize: 11.5, fontWeight: "800", letterSpacing: 0.6 }}>{r ? `${r.puchar ? "PUCHAR · " : ""}${r.uSiebie ? "U SIEBIE" : "NA WYJEŹDZIE"}` : "NAJBLIŻSZY MECZ"}</Text>
           <Text style={{ ...T, color: K.tekst, fontSize: 16, fontWeight: "900", marginTop: 2 }} numberOfLines={2}>{r ? r.nazwa : "Brak meczu w tej kolejce"}</Text>
           <Text style={[st.maly, { marginTop: 2 }]}>Plan: <Text style={{ color: M.akcent, fontWeight: "800" }}>{plan.formacja}</Text> · {NAST[plan.nastawienie]}{r ? ` · rywal ${r.formacja}` : ""}</Text>
         </View>
-        {zakres !== "wszystko" && (
+        {(zakres === "reczny" || podglad !== tryb) && (
           <Pressable onPress={() => zastosuj()} style={[st.przyciskMaly, { marginTop: 10, minHeight: 44, justifyContent: "center", borderColor: M.akcent }]} accessibilityRole="button">
-            <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Zastosuj plan asystenta</Text>
+            <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Zastosuj plan: {TRYBY[podglad].nazwa.toLowerCase()}</Text>
           </Pressable>
         )}
         {info ? <Text style={[st.maly, { marginTop: 6, color: K.zielony, fontWeight: "700" }]}>{info}</Text> : null}
@@ -91,6 +111,15 @@ export function AsystentTaktyki({ s, odswiez }: { s: StanGry; odswiez: () => voi
             );
           })}
         </View>
+        {widok === "odprawa" && plan.odprawa && <View>
+          <Text style={{ ...T, color: M.akcent, fontSize: 14.5, fontWeight: "900", marginTop: 2 }}>{plan.odprawa.tytul}</Text>
+          {plan.odprawa.sekcje.map((sk) => (
+            <View key={sk.naglowek} style={{ marginTop: 10 }}>
+              <Text style={{ ...T, color: sk.naglowek === "Co zmieniłem" ? K.akcent : K.tekst, fontSize: 13, fontWeight: "800" }}>{sk.naglowek}</Text>
+              <Punkty lista={sk.zdania} />
+            </View>
+          ))}
+        </View>}
         {widok === "plan" && <View>
           <Wiersz et="Ustawienie" w={plan.formacja} kolor={M.akcent} />
           <Wiersz et="Mentalność" w={NAST[plan.nastawienie]} />

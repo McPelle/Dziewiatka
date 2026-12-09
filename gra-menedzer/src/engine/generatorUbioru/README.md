@@ -22,3 +22,22 @@ Lubuskiego ZPN) są w `zrodla.ts` i komentarzach.
 `npx tsx scripts/ubior/tester.ts [zawodnicy|progi|determinizm|lawka] [--sciezek=N]` — wszystkie kluby (świat + ścieżki),
 Polska i 211 kadr zagranicznych, komplety z pola i bramkarskie: kolory IFAB, 100% getrów bez stopy + skarpet, 0 kominów,
 progi temperatur, determinizm, limity ławki, kolory sztabu i znaczników, brak źródeł w tekstach.
+
+## Zasady twarde (polecenie gracza 9.12) i rozszerzenia
+- `kolorBielizny(stroj)` → `{ termo, lajkry, skarpety, tasma }` — JEDNO źródło kolorów w całej grze (mecz 3D, okno 360°, obraz
+  postaci, zdjęcie drużyny, sędziowie; `wzorStroju.kolorRekawaProjektu` deleguje tutaj): termo = dominujący kolor rękawa
+  (`stroj.rekaw` z wyglądu kompletu → wzór „rękaw”/„połówki” → kolor główny; nigdy barwa spoza kompletu), lajkry = kolor główny
+  spodenek albo ich dołu, skarpeta antypoślizgowa i taśma = kolor dołu getra (UEFA 42.01c — w całej grze).
+- Termo WYKLUCZA długi rękaw meczówki (na termo zawsze krótki rękaw); `zgodnoscZPrzepisami` to sprawdza.
+- KAŻDY zawodnik meczowy (pole, bramkarz, rezerwowi, rozgrzewka) ma lajkry — krótkie, dłuższe w chłodzie; bramkarz w mrozie
+  może mieć spodnie zamiast lajkr.
+- `nawykRekawa(osoba)` (z DNA, stały): „zawsze długi rękaw” (~6%, poza ciepłymi dniami ≥20°C), „długi rękaw” / „termo” w chłodzie,
+  „twardziel” — krótki rękaw mimo chłodu (do ok. −4°C odczuwalnej). `Ubior.nawyk`.
+- `przesuniecieKlimatu(kraj)` — `OsobaUbioru.kraj`: zawodnicy z ciepłych krajów marzną wcześniej (+3°C do progu), z mroźnych —
+  później (−2°C). Temperatura meczu z klimatu miejsca i pory (pogodaSwiatlo: szerokość geograficzna, godzina meczu).
+- 3D: `ubior3d.ubiorPodgladu(k, projekt)` (okno 360° i obraz postaci: pogoda z chipu + ręczne nadpisania rękawa i getrów),
+  `ubior3d.opcjeSedziego3d` (sędziowie w Mecz3D z tego samego generatora), getry z zarysem nagolennika pod dzianiną
+  (`zakresNagolennika`, bump bez tekstur; na słabej jakości tylko kolor), zrolowany getr: wałek + taśma + najwyżej ~8 mm krawędzi
+  nagolennika mini.
+- Tester: `npx tsx scripts/ubior/tester.ts kolory` (wszystkie kluby, kadry, komplety sędziów × 7 temperatur — 0 niezgodności),
+  `rozklad` (odsetki długiego rękawa / termo / rękawiczek / lajkr w 8 temperaturach, klimat ESP vs NOR).

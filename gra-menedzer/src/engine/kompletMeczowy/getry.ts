@@ -8,6 +8,7 @@
 // sztucznej murawie (orliki, boiska ze sztuczną trawą w niższych ligach). Kolory butów z kolekcji producentów (neon, biel,
 // czerń…); w niższych ligach częściej czarne/klasyczne.
 import { profilWygladu } from "../dna";
+import { butyKompletu } from "../generatorKorkow";
 
 export type WariantGetrow = "zrolowane" | "doKolana" | "nadKolano";
 export type Korki = "FG" | "SG" | "AG" | "TF";
@@ -15,7 +16,9 @@ export interface NogiZawodnika {
   getry: { wariant: WariantGetrow; /** wysokość górnej krawędzi getra w metrach modelu 3D (kolano ≈ 0,50) */ gora: number };
   /** taśma na getrach (IFAB 4.2: kolor części getra, którą zakrywa) — miejsce i kolor */ tasma: { kolor: string; miejsce: "podKolanem" | "kostka" } | null;
   nagolenniki: { rodzaj: "mini" | "standard" | "zKostka"; kolor: string; /** krawędź widoczna nad zrolowanym getrem */ widoczne: boolean };
-  buty: { kolor: string; akcent: string; korki: Korki; opis: string };
+  buty: { kolor: string; akcent: string; korki: Korki; opis: string;
+    /** generatorKorkow (#1156): marka, model, podeszwa FG/SG/AG/TF/MG/IC, wygląd 3D (znak marki, wzór, krój), dopasowanie do boiska */
+    marka?: string; model?: string; podeszwa?: import("../generatorKorkow").Podeszwa; wzor?: import("../generatorKorkow").WzorButa3d; dopasowanie?: import("../generatorKorkow").Dopasowanie; drugaPara?: import("../generatorKorkow").Podeszwa | null };
 }
 export interface WarunkiNog { temp: number; opad?: "deszcz" | "snieg" | null; /** nawierzchnia boiska meczu */ nawierzchnia?: "naturalna" | "sztuczna"; /** szczebel (1 = Ekstraklasa … 10 = klasa C) */ poziom?: number }
 
@@ -45,17 +48,15 @@ export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number }, w:
   const g = wariantGetrow(o.id, o.dna, w, bramkarz);
   // taśma: część zawodników podtrzymuje getr pod kolanem (częściej przy getrze do kolana) albo przy kostce (nagolennik z osłoną)
   const xt = u(o.id, o.dna, "tasma");
-  const tasma = g.wariant === "zrolowane" ? null : xt < 0.18 ? { kolor: getry, miejsce: "podKolanem" as const } : xt < 0.24 ? { kolor: getry, miejsce: "kostka" as const } : null;
+  // zrolowany getr: najczęściej owinięty taśmą tuż pod wałkiem (trzyma nagolennik mini — moda ostatnich sezonów)
+  const tasma = g.wariant === "zrolowane" ? (xt < 0.7 ? { kolor: getry, miejsce: "podKolanem" as const } : null) : xt < 0.18 ? { kolor: getry, miejsce: "podKolanem" as const } : xt < 0.24 ? { kolor: getry, miejsce: "kostka" as const } : null;
   // nagolenniki: mini przy zrolowanym getrze, z osłoną kostki u juniorów i części obrońców, reszta standard
   const wiek = o.wiek ?? 25, xn = u(o.id, o.dna, "nagolenniki");
   const rodzaj: NogiZawodnika["nagolenniki"]["rodzaj"] = g.wariant === "zrolowane" ? "mini" : wiek <= 18 ? (xn < 0.6 ? "zKostka" : "standard") : xn < 0.12 ? "zKostka" : "standard";
   const nag = { rodzaj, kolor: NAGOLENNIKI[h32(`${o.dna ?? ""}:${o.id}:nagKol`) % NAGOLENNIKI.length], widoczne: g.wariant === "zrolowane" };
-  // buty: kolekcja z DNA (zmienia się co sezon w realu — tu stała dla osoby), w niższych ligach częściej czarne/białe
-  const p = w.poziom ?? 3, xb = u(o.id, o.dna, "buty");
-  const kol = p >= 6 && xb < 0.45 ? BUTY_KOLEKCJE[xb < 0.3 ? 0 : 1] : BUTY_KOLEKCJE[h32(`${o.dna ?? ""}:${o.id}:butyKol`) % BUTY_KOLEKCJE.length];
-  const korki: Korki = w.nawierzchnia === "sztuczna" ? (p >= 8 && u(o.id, o.dna, "turf") < 0.3 ? "TF" : "AG") : w.opad === "deszcz" || w.opad === "snieg" ? (u(o.id, o.dna, "sg") < 0.7 ? "SG" : "FG") : "FG";
-  const opisK = { FG: "korki lane", SG: "wkręty (mokra murawa)", AG: "korki na sztuczną trawę", TF: "turfy" }[korki];
-  return { getry: g, tasma, nagolenniki: nag, buty: { kolor: kol[0], akcent: kol[1], korki, opis: `${kol[2]} buty, ${opisK}` } };
+  // buty: generatorKorkow (#1156) — marka, model, kolorystyka unikalna w drużynie (rejestr), podeszwa wg nawierzchni i pogody
+  const bk = butyKompletu({ id: o.id, dna: o.dna, wiek: o.wiek, bramkarz }, { nawierzchnia: w.nawierzchnia ?? (w.poziom != null && w.poziom >= 5 ? "sztuczna" : "naturalna"), opad: w.opad ?? null, temp: w.temp, twardo: w.temp < -1, poziom: w.poziom });
+  return { getry: g, tasma, nagolenniki: nag, buty: bk };
 }
 
 export const NAZWA_WARIANTU_GETROW: Record<WariantGetrow, string> = { zrolowane: "getry zrolowane w dół", doKolana: "getry do kolana", nadKolano: "getry naciągnięte nad kolano" };

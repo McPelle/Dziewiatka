@@ -30,6 +30,7 @@ export function zapewnijEpoke(s: StanGry): void {
   const e = stanEpoki(s);
   odtworzNazwyLig(s);
   for (const id of Object.keys(e.znane)) { const k = s.kluby[id]; if (k?.barwyWlasne && !k.wlasny) rejestrujKlub(k); }
+  for (const k of Object.values(s.kluby)) if (k.adresUrzedowy && !e.znane[k.id]) rejestrujKlub(k); // #1160: nowe kluby z puli (także wycofane)
 }
 
 const wiadomosc = (s: StanGry, tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); przytnijSkrzynke(s); };

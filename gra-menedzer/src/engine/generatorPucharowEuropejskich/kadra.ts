@@ -8,6 +8,7 @@ import type { StanGry, Zawodnik } from "../types";
 import { przesunDate } from "./terminy";
 import { inicjalINazwisko } from "../odmiana";
 import { odm } from "../losuj";
+import { limitListyA } from "../ksiegaFinansow/uefaKosztyKadry";
 
 export const TERMINY_ZGLOSZEN_2026 = ["2026-07-02", "2026-07-16", "2026-07-30", "2026-08-13", "2026-09-02", "2027-02-03"];
 export const terminyZgloszen = (rok: number) => TERMINY_ZGLOSZEN_2026.map((d) => przesunDate(d, rok));
@@ -40,7 +41,7 @@ export function zglosKadre(s: StanGry, klubId: string, rok: number, data: string
   // min. 2 bramkarzy na liście A (jeśli są w kadrze)
   const br = A.filter((z) => z.poz === "BR").length;
   if (br < 2) { const zapas = doA.filter((z) => z.poz === "BR" && !A.includes(z)).slice(0, 2 - br); for (const z of zapas) { const i = A.findIndex((x) => x.poz !== "BR" && !lokWybrani.includes(x)); if (i >= 0) A.splice(i, 1, z); else A.push(z); } }
-  A = A.slice(0, 25);
+  A = A.slice(0, limitListyA(s, klubId)); // 25; po istotnym naruszeniu wskaźnika kosztów kadry UEFA — mniej (ksiegaFinansow)
   if (lokWybrani.length < 8) uwagi.push(`Za mało zawodników szkolonych lokalnie (${lokWybrani.length}/8) — lista A ma tylko ${odm(A.length, "miejsce", "miejsca", "miejsc")}.`);
   const poza = doA.filter((z) => !A.includes(z));
   if (poza.length) uwagi.push(`Poza listą A (nie mogą grać w meczach UEFA): ${poza.slice(0, 6).map((z) => inicjalINazwisko(z)).join(", ")}${poza.length > 6 ? ` i ${poza.length - 6} innych` : ""}.`);

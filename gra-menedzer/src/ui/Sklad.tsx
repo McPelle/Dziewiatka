@@ -34,6 +34,8 @@ import { KolumnyUkladu } from "./ds/uklad";
 import { KafelIkony, TekstZIkona } from "./Ikona";
 import { imieINazwisko } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
+import { TRYBY, zastosujTryb } from "../engine/generatorTaktyki"; // tryby asystenta AUTO
+import { TrybyAsystenta } from "./taktyka/TrybyAsystenta";
 
 
 export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
@@ -90,7 +92,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <Text style={{ color: M.akcent, fontSize: 22, fontWeight: "900" }}>›</Text>
       </Pressable>
       <BoiskoEdytor s={s} widoczny={boisko} onClose={() => setBoisko(false)} odswiez={odswiez} />
-      <Zakladki opcje={maZespolyRezerw(s) ? [["kadra", "👥 Kadra"], ["taktyka", "📋 Taktyka"], ["rezerwy", "🔁 Rezerwy"], ["kartki", "Kartki"], ["klub", "⚙️ Ust."]] : [["kadra", "👥 Kadra"], ["taktyka", "📋 Taktyka"], ["kartki", "Kartki"], ["klub", "⚙️ Ust."]]} wartosc={widok} na={setWidok} />
+      <Zakladki opcje={maZespolyRezerw(s) ? [["kadra", "Kadra"], ["taktyka", "Taktyka"], ["rezerwy", "Rezerwy"], ["kartki", "Kartki"], ["klub", "Ust."]] /* 5 zakładek na 390 px — bez ikon, żeby nazwy się mieściły */ : [["kadra", "👥 Kadra"], ["taktyka", "📋 Taktyka"], ["kartki", "Kartki"], ["klub", "⚙️ Ust."]]} wartosc={widok} na={setWidok} />
       {widok === "rezerwy" && <EkranRezerw s={s} odswiez={odswiez} />}
       {widok === "kartki" && <KartkiDruzyny s={s} onZawodnik={setProfil} />}
       {widok === "kadra" && <>
@@ -101,26 +103,16 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               </Text>
               <Pressable
                 style={[st.przyciskMaly, t.auto && { borderColor: M.akcent }]}
-                onPress={() => { t.auto = !t.auto; t.reczneSloty = false; if (t.auto) { t.sklad = autoSklad(s, s.mojKlub, t.formacja); t.reczneSloty = true; t.plan = undefined; } else t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: false }; odswiez(); }}
+                onPress={() => { t.auto = !t.auto; t.reczneSloty = false; if (t.auto) { const p = zastosujTryb(s, t.asystent?.tryb ?? "auto"); if (!p?.poprawny) { t.sklad = autoSklad(s, s.mojKlub, t.formacja); t.reczneSloty = true; t.plan = undefined; } } else t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: false }; odswiez(); }}
               >
-                <Text style={[st.przyciskMalyTekst, t.auto && { color: M.akcent }]}>{t.auto ? "✓ Auto skład" : "Auto skład"}</Text>
+                <Text style={[st.przyciskMalyTekst, t.auto && { color: M.akcent }]}>{t.auto ? "✓ AUTO (asystent)" : "AUTO (asystent)"}</Text>
               </Pressable>
             </View>
             <Text style={[st.maly, { marginTop: 4, color: t.auto ? M.akcent : K.zielony }]}>
-              {t.auto ? (t.asystent?.zakres === "wszystko" ? "🤖 Asystent decyduje o wszystkim przed każdym meczem: ustawienie, jedenastka, ławka, role, kapitan, stałe fragmenty i instrukcje pod rywala (Taktyka → Asystent trenera)." : "🤖 Asystent wybiera jedenastkę przed każdym meczem (forma, kondycja, pozycje, przepisy PZPN).") : t.plan ? "📌 Twój skład jest zapamiętany — po każdej kolejce wraca dokładnie ten sam. Za niedostępnych (kontuzja, kartki) wchodzi rezerwowy na tę samą pozycję, a po meczu Twoja jedenastka wraca." : "Ustaw skład ręcznie albo włącz auto skład."}
+              {t.auto ? `🤖 Asystent (tryb: ${TRYBY[t.asystent?.tryb ?? "auto"].krotko.toLowerCase()}) przygotowuje przed każdym meczem całą drużynę: skład, ławkę, ustawienie, role i zadania, instrukcje, stałe fragmenty, kapitana, plany na wynik i zmiany — wg przepisów meczu (Taktyka → Asystent trenera → Odprawa).` : t.plan ? "📌 Twój skład jest zapamiętany — po każdej kolejce wraca dokładnie ten sam. Za niedostępnych (kontuzja, kartki) wchodzi rezerwowy na tę samą pozycję, a po meczu Twoja jedenastka wraca." : "Ustaw skład ręcznie albo włącz auto skład."}
             </Text>
-            {/* Szybkie warianty składu (od asystenta) */}
-            <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 8 }]}>
-              {([
-                ["💪 Najmocniejszy", () => autoSklad(s, s.mojKlub, t.formacja)],
-                ["🔄 Rotacja (świeży)", () => { const kop = { ...s.niedostepni }; for (const id of s.kluby[s.mojKlub].zawodnicy) { const z = s.zawodnicy[id]; if (z && z.kondycja < 82 && z.poz !== "BR") s.niedostepni[id] = "odpoczynek"; } const x = autoSklad(s, s.mojKlub, t.formacja); s.niedostepni = kop; return x; }],
-                ["🧒 Szansa dla młodych", () => { const kop = { ...s.niedostepni }; const kadra = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean); const mlodzi = kadra.filter((z) => z.wiek <= 21 && z.poz !== "BR").length; if (mlodzi >= 4) for (const z of kadra) if (z.wiek >= 29 && z.poz !== "BR") s.niedostepni[z.id] = "odpoczynek"; const x = autoSklad(s, s.mojKlub, t.formacja); s.niedostepni = kop; return x; }],
-              ] as [string, () => string[]][]).map(([n, f]) => (
-                <Pressable key={n} style={st.przyciskMaly} onPress={() => { t.sklad = f(); t.auto = false; t.reczneSloty = true; t.plan = { formacja: t.formacja, sklad: [...t.sklad], reczneSloty: true }; odswiez(); }}>
-                  <Text style={st.przyciskMalyTekst}>{n}</Text>
-                </Pressable>
-              ))}
-            </View>
+            {/* Tryby asystenta (generatorTaktyki): każdy przygotowuje CAŁĄ drużynę — skład, ławkę, formację, role, instrukcje, SFG, plany i zmiany */}
+            <TrybyAsystenta s={s} odswiez={odswiez} />
             {(() => { // ostrzeżenia o ustawieniu
               const pr = przydzielSloty(s, t.sklad, t.formacja, !!t.reczneSloty);
               const zle = pr.filter((r) => r.id && ((s.zawodnicy[r.id]?.poz === "BR") !== (r.slot === "BR")));

@@ -36,6 +36,7 @@ import { fmtEur, zl } from "./premie";
 import { finalSezonu, finalyGeneratora } from "./terminy";
 import { terminyZgloszen, zglosKadre, zgloszony } from "./kadra";
 import { przedMeczemUefa } from "./przedmeczowe";
+import { asystentMeczu } from "../generatorTaktyki"; // asystent AUTO na mecz UEFA
 import { imieINazwisko } from "../odmiana";
 import { kompaktZdarzen } from "../zdarzeniaKompakt";
 import { odmSlowo } from "../losuj";
@@ -329,6 +330,8 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
     if ((kart.pauza[id] ?? 0) > 0) { s.niedostepni[id] = "pauza za kartki (UEFA)"; pauzuja.push(id); }
     else if (!zgloszony(sz.kadraGracza, id)) s.niedostepni[id] = "niezgłoszony do rozgrywek UEFA";
   }
+  const odpAs = s.taktyka.auto && !s.meczLiveUefa ? asystentMeczu(s, { rywalId: rywId, uSiebie, rodzaj: "uefa" }) : null; // generatorTaktyki: AUTO układa całą drużynę wg przepisów UEFA
+  if (odpAs?.length) wiad(s, `🧑‍🏫 ${NAZWA_R[m.r]} — odprawa asystenta: ${odpAs.join(" ")}`);
   const zle = s.taktyka.sklad.filter((id) => s.niedostepni[id] || !s.zawodnicy[id] || s.zawodnicy[id].kontuzja > 0);
   const mojSklad = zle.length ? autoSklad(s, moj, s.taktyka.formacja) : s.taktyka.sklad;
   if (zle.length) wiad(s, `📋 ${NAZWA_R[m.r]}: poza składem ${zle.map((id) => s.zawodnicy[id]?.nazwisko).filter(Boolean).join(", ")} (${zle.map((id) => s.niedostepni[id] ?? "uraz").filter((x, i, t) => t.indexOf(x) === i).join("; ")}) — asystent uzupełnił skład.`);

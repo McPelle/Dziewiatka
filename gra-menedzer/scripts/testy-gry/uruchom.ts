@@ -1,7 +1,7 @@
 // Generator testów gry — przechodzi grę headless na prawdziwym silniku i wyłapuje błędy.
 //   npx tsx scripts/testy-gry/uruchom.ts [--sezony N] [--kariery K] [--szybko] [--ziarno Z] [--rownolegle P]
 //        [--scenariusz "<kod>[,<kod>…]"] [--wyjscie <katalog>] [--limit-zawieszenia <s>] [--prog-dnia <ms>]
-//        [--przegladarka] [--tylko-przegladarka] [--url <adres>] [--dist <katalog builda>] [--html <plik>] [--z-3d]
+//        [--przegladarka] [--tylko-przegladarka] [--url <adres>] [--dist <katalog builda>] [--html <plik>] [--z-3d] [--zapis <plik.json>]
 // Każda kariera to osobny proces (kariera.ts) — zawieszenie wykrywa strażnik (brak pulsu przez --limit-zawieszenia s).
 import "./srodowisko";
 import { spawn } from "node:child_process";
@@ -88,7 +88,7 @@ async function main() {
   if (flaga("przegladarka") || tylkoPrzegl) {
     const { testPrzegladarki } = await import("./przegladarka");
     console.log("▶ Tryb przeglądarkowy (Playwright)…");
-    przebieg.przegladarka = await testPrzegladarki({ url: arg("url"), dist: arg("dist"), html: arg("html"), wyjscie, ziarno, z3d: flaga("z-3d") });
+    przebieg.przegladarka = await testPrzegladarki({ url: arg("url"), dist: arg("dist"), html: arg("html"), wyjscie, ziarno, z3d: flaga("z-3d"), zapis: arg("zapis") });
     console.log(`   ekranów ${przebieg.przegladarka.ekrany.length}, nieudanych ${przebieg.przegladarka.ekrany.filter((e) => !e.ok).length}, błędów JS ${przebieg.przegladarka.bledy.length}`);
     for (const b of przebieg.przegladarka.bledy.slice(0, 8)) console.log(`      ❌ [${b.ekran}] ${b.tekst.split("\n")[0].slice(0, 200)}`);
   }

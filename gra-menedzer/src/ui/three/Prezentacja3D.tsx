@@ -41,7 +41,7 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     g.fillStyle = kit.baza; g.fillRect(0, 0, 1024, 512); g.fillStyle = kit.dodatek; g.font = "bold 34px Arial"; g.textAlign = "center";
     for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) g.fillText(klub.nazwa.toUpperCase(), 110 + x * 205 + (y % 2) * 100, 80 + y * 120);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const uri = uriObrazka(HERBY[kluczHerbu(klub) ?? ""]);
+    const uri = (klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]));
     if (uri) { const im = new Image(); im.onload = () => { for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) g.drawImage(im, 20 + x * 205 + ((y + 1) % 2) * 100, 30 + y * 120, 70, 70); tex.needsUpdate = true; }; im.src = uri; }
     const scianka = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.5), new THREE.MeshLambertMaterial({ map: tex })); scianka.position.set(0, 2.25, -1.6); scena.add(scianka);
     const pod = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshLambertMaterial({ color: 0x2b2f36 })); pod.rotation.x = -Math.PI / 2; scena.add(pod);

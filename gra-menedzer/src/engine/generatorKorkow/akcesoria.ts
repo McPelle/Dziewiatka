@@ -1,0 +1,80 @@
+// Akcesoria osobiste zawodnika (unikalne, z DNA): rękawice bramkarskie (marka, krój, lateks, usztywniacze, kolory),
+// opaski na nadgarstek, taśmy (palce bramkarza, kinezjologiczne), opaska na włosy (ta sama co w twarzy 3D — dna.detale.opaska),
+// getry nacinane na łydkach, biżuteria do zdjęcia przed meczem (IFAB Prawo 4: zakaz wszelkiej biżuterii, także zaklejonej).
+// Pogoda (termo, lajkry, rękawiczki zawodników z pola, czapka bramkarza) i nawyk getrów zostają w generatorUbioru /
+// kompletMeczowy/getry.ts — tu tylko osobiste dodatki niezależne od pogody (uzgodnione z agentem strojów).
+import { profilWygladu } from "../dna";
+import { MARKI_REKAWIC, type MarkaRekawic } from "./marki";
+import { h32, u01, wybierz, hsl, komorkaKoloru } from "./kolory";
+import type { OsobaSprzetu, KontekstSprzetu } from "./typy";
+
+export type KrojRekawic = "negatyw" | "plaski" | "rolowany" | "hybryda";
+export const NAZWA_KROJU_REKAWIC: Record<KrojRekawic, string> = { negatyw: "krój negatywowy (szwy do środka)", plaski: "krój płaski (klasyczny)", rolowany: "palce rolowane", hybryda: "hybryda: negatyw + rolowany kciuk" };
+export interface Rekawice {
+  marka: MarkaRekawic; model: string; kroj: KrojRekawic; lateks: "meczowyMiekki" | "twardy"; usztywniacze: boolean; mankiet: "dlugiBandaz" | "krotkiRzep";
+  kolor: string; akcent: string; dlon: string; cena: number; parNaSezon: number; nawyk: string; odcisk: string;
+}
+const NAZWY_MODELI_R = ["Pazur", "Pewny Chwyt", "Mur", "Sejf", "Kleszcze", "Klamra", "Twierdza", "Żelazna Ręka", "Magnes", "Ostatnia Linia", "Bastion", "Przyczepność"];
+const NAWYKI_R = ["przed meczem zwilża lateks wodą z bidonu", "chucha i klaszcze w rękawice przed każdym rzutem karnym", "zakłada najpierw lewą rękawicę — zawsze", "zmienia rękawice w przerwie, gdy pada", "nosi nowe rękawice tylko na mecz, na trening stare", "okleja palce taśmą pod rękawicami", "rękawice meczowe trzyma w osobnym pokrowcu", "pierwsze 10 minut rozgrzewki w starych rękawicach"];
+
+/** Rękawice bramkarskie (marka, krój, kolory) — unikalne z DNA; poziom wpływa na markę i lateks. */
+export function rekawiceBramkarskie(o: OsobaSprzetu, ctx: KontekstSprzetu): Rekawice {
+  const k = `${o.dna ?? ""}:${o.id}${ctx.wariant ? `#${ctx.wariant}` : ""}`, p = o.poziom ?? 4, sez = ctx.sezon;
+  const kand = MARKI_REKAWIC.filter((m) => p <= 2 ? m.segment === "premium" || m.segment === "sredni" : p <= 5 ? m.segment !== "dzieciecy" : true);
+  const marka = kand[h32(`${k}|rmarka|${Math.floor(sez / 2)}`) % kand.length];
+  const kroj = wybierz<KrojRekawic>(["negatyw", "negatyw", "hybryda", "rolowany", "plaski"], k + "|rkroj");
+  const hh = h32(`${k}|rkol|${sez}`) % 360, x = u01(`${k}|rkx|${sez}`);
+  const kolor = x < 0.18 ? "#f2f2f2" : x < 0.32 ? "#111111" : x < 0.5 ? hsl([60, 75, 15, 320, 190][h32(k + "|rn") % 5], 1, 0.55) : hsl(hh, 0.8, 0.45);
+  const akcent = x < 0.32 ? hsl((hh + 30) % 360, 0.9, 0.5) : x < 0.5 ? "#111111" : "#f2f2f2";
+  const lateks = p >= 6 && u01(k + "|rlat") < 0.6 ? "twardy" : "meczowyMiekki";
+  const cena = Math.round((p <= 1 ? 450 + u01(k + "|rc") * 350 : p <= 3 ? 250 + u01(k + "|rc") * 200 : 90 + u01(k + "|rc") * 150) / 10) * 10 - 1;
+  const model = `${marka.nazwa} ${wybierz(NAZWY_MODELI_R, `${k}|rmod|${marka.id}`)}${p <= 2 ? " Pro" : ""}`;
+  return {
+    marka, model, kroj, lateks, usztywniacze: u01(k + "|rusz") < (p >= 6 ? 0.35 : 0.15), mankiet: u01(k + "|rman") < 0.7 ? "dlugiBandaz" : "krotkiRzep",
+    kolor, akcent, dlon: lateks === "twardy" ? "#6d6d6d" : u01(k + "|rdl") < 0.6 ? "#e9e4d6" : "#1c1c1c", cena,
+    parNaSezon: p <= 1 ? 20 + (h32(k) % 15) : p <= 3 ? 6 + (h32(k) % 5) : 1 + (h32(k) % 2), nawyk: wybierz(NAWYKI_R, k + "|rnaw"),
+    odcisk: `${marka.id}|${kroj}|${komorkaKoloru(kolor)}|${komorkaKoloru(akcent)}`,
+  };
+}
+
+export interface Akcesoria {
+  opaskaNadgarstek: { rodzaj: "frotka" | "tasma" | "silikon"; kolor: string; reka: "lewa" | "prawa" | "obie" } | null;
+  opaskaWlosy: { rodzaj: "opaska" | "gumka" | "przepaska"; kolor: string } | null;
+  tasmaKinezjo: { miejsce: "lydka" | "udo" | "bark" | "kolano"; kolor: string } | null;
+  tasmaPalce: boolean; getryNaciete: boolean; okularySportowe: boolean;
+  /** biżuteria, którą sędzia każe zdjąć (IFAB 4.1) — kolczyk z twarzy DNA, obrączka, łańcuszek */ bizuteria: string[];
+  nawyki: string[];
+}
+const NAWYKI = ["zawiązuje sznurówki dwa razy, zawsze od lewego buta", "wkłada wkładki z własnym profilem od fizjoterapeuty", "przed wyjściem stuka korkami o próg szatni", "nosi pod getrami dwie pary skarpet antypoślizgowych", "przycina getry tuż nad kostką", "rozcina getry na łydkach, żeby nie uciskały", "czyści korki sam, nie daje kierownikowi", "na rozgrzewce w starych butach, na mecz zmienia", "sznurówki tylko płaskie, zawsze białe", "zakleja sznurówki taśmą, żeby się nie rozwiązały", "smaruje buty wazeliną przed deszczowym meczem", "trzyma buty w gazetach, żeby szybciej wyschły"];
+
+/** Osobiste akcesoria zawodnika — z DNA (stałe), bez pogody. */
+export function akcesoriaZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu, barwy?: [string, string]): Akcesoria {
+  const k = `${o.dna ?? ""}:${o.id}`, p = o.poziom ?? 4, wiek = o.wiek ?? 24;
+  const pw = o.dna != null ? profilWygladu(o.dna >>> 0, "zawodnik") : null;
+  const x = u01(k + "|nad");
+  const kolBarw = barwy?.[0] ?? "#111111";
+  const opaskaNadgarstek = x < 0.1 ? { rodzaj: "frotka" as const, kolor: u01(k + "|nk") < 0.5 ? "#f4f4f4" : "#111111", reka: wybierz(["lewa", "prawa", "obie"] as const, k + "|nr") } : x < 0.2 ? { rodzaj: "tasma" as const, kolor: u01(k + "|nk2") < 0.6 ? "#f4f4f4" : kolBarw, reka: wybierz(["lewa", "prawa", "obie"] as const, k + "|nr2") } : x < 0.24 ? { rodzaj: "silikon" as const, kolor: hsl(h32(k + "|sil") % 360, 0.8, 0.5), reka: "lewa" as const } : null;
+  const opaskaWlosy = pw?.detale.opaska ? { rodzaj: wybierz(["opaska", "przepaska", "gumka"] as const, k + "|ow"), kolor: u01(k + "|owk") < 0.6 ? "#111111" : "#f4f4f4" } : null;
+  const t = u01(k + "|kin");
+  const tasmaKinezjo = t < (p <= 3 ? 0.16 : 0.08) ? { miejsce: wybierz(["lydka", "udo", "bark", "kolano"] as const, k + "|kinm"), kolor: wybierz(["#e8c9a8", "#111111", "#1e88e5", "#ff4f8b"], k + "|kink") } : null;
+  const getryNaciete = u01(k + "|naciete") < (p <= 2 ? 0.14 : p <= 5 ? 0.07 : 0.03) && wiek < 34;
+  const bizuteria: string[] = [];
+  if (pw?.detale.kolczyk) bizuteria.push("kolczyk");
+  if (wiek >= 25 && u01(k + "|obr") < 0.25) bizuteria.push("obrączka");
+  if (u01(k + "|lan") < 0.08) bizuteria.push("łańcuszek");
+  const nawyki = [wybierz(NAWYKI, k + "|naw1")];
+  if (u01(k + "|naw2p") < 0.4) { const n2 = wybierz(NAWYKI, k + "|naw2"); if (n2 !== nawyki[0]) nawyki.push(n2); }
+  if (getryNaciete && !nawyki.some((n) => n.includes("rozcina"))) nawyki.push("rozcina getry na łydkach, żeby nie uciskały");
+  return { opaskaNadgarstek, opaskaWlosy, tasmaKinezjo, tasmaPalce: !!o.bramkarz && u01(k + "|tp") < 0.5, getryNaciete, okularySportowe: u01(k + "|oku") < 0.003, bizuteria, nawyki };
+}
+
+/** Rękawice bramkarzy drużyny — bez powtórek w zespole (wariant podbijany jak w rejestrze butów). */
+export function rekawiceDruzyny(bramkarze: OsobaSprzetu[], ctx: KontekstSprzetu): Map<string, Rekawice> {
+  const out = new Map<string, Rekawice>(), zaj = new Set<string>();
+  for (const o of [...bramkarze].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    let w = 0, r = rekawiceBramkarskie(o, { ...ctx, wariant: 0 });
+    while (zaj.has(r.odcisk) && w < 20) r = rekawiceBramkarskie(o, { ...ctx, wariant: ++w });
+    zaj.add(r.odcisk); out.set(o.id, r);
+  }
+  return out;
+}

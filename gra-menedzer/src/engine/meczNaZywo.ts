@@ -6,6 +6,7 @@
 // • Zachodniopomorski ZPN — IV liga, okręgówka, A klasa 7, B klasa: zmiany powrotne bez limitu;
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
+import { hakiAsystenta } from "./generatorTaktyki/haki";
 import { dodatkoweZmianyL2R, redukcjaMlodziezowcowL2R, wymuszZejscieL2R, wyjatekBramkarzaL2R, zdarzeniaMinutyL2R, zmianaWstrzasnieniaL2R } from "./lista2Reszta/naZywo";
 import { zasadyZmianUefa } from "./generatorPucharowEuropejskich/most";
 import { KALIBRACJA as KAL, temperaturaMeczu, tempoWMinucie, zSzczebla } from "./kalibracja";
@@ -14,6 +15,9 @@ import { dopKlubu, narzKlubu } from "./odmiana";
 import { losujIncydent } from "./bezpieczenstwo";
 import { krokZadymy, moznaZadyma, startZadymy } from "./zadyma";
 import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
+import { ryzykoUrazuSprzetu } from "./generatorKorkow/wplyw";
+import { zgubionyBut } from "./generatorKorkow/smaczki";
+import { u01 as u01Sprzetu, h32 as h32Sprzetu } from "./generatorKorkow/kolory"; // podeszwa niedopasowana do nawierzchni (#1156)
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
 import { los, losInt, szansa, wybierz, wybierzWazone } from "./losuj";
@@ -337,6 +341,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   // zaległe zmiany AI po kontuzji (zawodnik opatrzony na murawie, zmiana minutę później)
   if (m.zmianyAIPo?.length) { const teraz = m.zmianyAIPo.filter((x) => x.min <= m.min); m.zmianyAIPo = m.zmianyAIPo.filter((x) => x.min > m.min); for (const x of teraz) { const z = x.sd === "dom" ? m.dom : m.gosc; if (z.naBoisku.includes(x.id)) zmienAI(s, m, z, x.id, "kontuzja"); } }
   planyLive(s, m, minTxt);
+  hakiAsystenta.zmianyLive?.(s, m); // generatorTaktyki: AUTO przeprowadza zaplanowane zmiany (zmianaGracza — te same przepisy)
   { const wyk = (zz: ZespolLive, a: string, b: string, pw: string) => wykonajZmiane(s, m, zz, a, b, pw); zdarzeniaMinutyL2R(s, m, minZap, minTxt, wyk); wymuszZejscieL2R(s, m, wyk); } // lista 2 #38/#42: rezerwowi w strefie rozgrzewki, urazy głowy
   if (m.chlodzenie?.includes(m.min) && m.polowa <= 2) {
     m.chlodzenie = m.chlodzenie.filter((x) => x !== m.min); dolicz(m, 3, minTxt);
@@ -679,9 +684,11 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       const czerw = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.5 : 1) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))?.id ?? wybierz(z.naBoisku);
       dajKartke(s, m, z, czerw, minZap, minTxt, "czerwona", wybierz(["brutalny faul", "przerwanie realnej szansy na bramkę", "uderzenie rywala"]));
     }
+    // zgubiony but (IFAB 4: gra do najbliższej przerwy w grze) — hasz zamiast losowania, by nie przesuwać strumienia RNG meczu
+    if (z.naBoisku.length && u01Sprzetu(`but|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${minTxt}|${z.klubId}`) < 0.0007) { const zz = s.zawodnicy[z.naBoisku[h32Sprzetu(`${minTxt}|${z.klubId}`) % z.naBoisku.length]]; if (zz) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: zgubionyBut(zz.nazwisko, `${m.dom.klubId}|${minTxt}|${zz.id}`) }); }
     // urazy
     if (szansa(KAL.urazy.naZywoNaMinute) && z.naBoisku.length) {
-      const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * ryzykoNawrotu(s, p) * (1.15 - u(p, "spraw") / 330) * ryzykoUrazuBudowy(p))!.id, ciezka = szansa(0.15);
+      const id = wybierzZ(s, z.naBoisku, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * ryzykoNawrotu(s, p) * (1.15 - u(p, "spraw") / 330) * ryzykoUrazuBudowy(p) * ryzykoUrazuSprzetu(s, p, m.dom.klubId))!.id, ciezka = szansa(0.15);
       const ur = losujUraz(s, s.zawodnicy[id], { ciezki: ciezka });
       const tyg = Math.max(1, Math.ceil(ur.dni / 7)), opis = ur.typ;
       m.urazy.push({ min: minZap, klubId: z.klubId, id, tyg, dni: ur.dni, opis });

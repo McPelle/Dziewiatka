@@ -6,6 +6,7 @@ import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../swiat";
 import { dopasowanieDoSlotu, KAT_POZ } from "../../data/pozycje";
 import { acwr, stanTreninguOdczyt } from "../generatorTreningu/stan";
 import { dzisiaj } from "../urazy";
+import { najlepszaRolaNaSlocie, przydzialWegierski } from "./przydzial";
 import type { Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "../types";
 
 export interface OcenaTygodnia { ocena: number; powody: string[]; ryzyko: boolean }
@@ -47,10 +48,11 @@ export function dostepniNaMecz(s: StanGry, klubId: string, dodatkowi: string[] =
 
 export interface WynikWyboru { sklad: string[]; dopas: number[]; suma: number; mlodziezowcy: number; wymog: number; spozaUE: number; limitUE: number }
 
-/** Najlepsza jedenastka dla formacji: przydział zawodnik ↔ slot (zachłannie po wartości pary), poprawa zamianami
+/** Najlepsza jedenastka dla formacji: przydział zawodnik ↔ slot (algorytm węgierski, z dopasowaniem do roli), poprawa zamianami
  *  (2-opt: zamiana slotów w XI i wymiana z rezerwowym), potem przepisy: młodzieżowiec i limit spoza UE (najmniejsza strata).
  *  Przy młodzieżowcu asystent lekko woli młodego bramkarza — gra 90 minut i nie blokuje zmian (zwyczaj niższych lig). */
-export function wybierzJedenastke(s: StanGry, klubId: string, formacja: string, oceny: Map<string, number>, pula: Zawodnik[]): WynikWyboru {
+export function wybierzJedenastke(s: StanGry, klubId: string, formacja: string, oceny: Map<string, number>, pula: Zawodnik[], rodzaj?: string): WynikWyboru {
+  const krajowe = rodzaj !== "uefa" && rodzaj !== "reprezentacja"; // przepisy PZPN/ZPN o młodzieżowcu i limicie spoza UE nie obowiązują w UEFA
   const sloty = FORMACJE_SLOTY[formacja] ?? FORMACJE_SLOTY["4-4-2"];
   const n = pula.length, m = sloty.length;
   const ocena = pula.map((z) => oceny.get(z.id) ?? ocenaNaMecz(z));
@@ -60,14 +62,17 @@ export function wybierzJedenastke(s: StanGry, klubId: string, formacja: string, 
     return ocena[j] * dopasowanieDoSlotu(z, sloty[i]);
   };
   const Wm: number[][] = sloty.map((_, i) => pula.map((_, j) => W(i, j)));
-  // 1) zachłannie: najcenniejsze pary
-  const pary: [number, number, number][] = [];
-  for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) pary.push([Wm[i][j], i, j]);
-  pary.sort((a, b) => b[0] - a[0] || ocena[b[2]] - ocena[a[2]] || a[1] - b[1]);
+  // 1) przydział optymalny (algorytm węgierski) — wartość pary z lekkim składnikiem roli: zawodnik idzie tam, gdzie
+  //    może zagrać swoją najlepszą rolę (pomocnik box-to-box do środka pola, nie na skrzydło)
+  const Wr: number[][] = sloty.map((slot, i) => pula.map((z, j) => (Wm[i][j] <= -500 ? Wm[i][j] : Wm[i][j] * (1 + 0.1 * (najlepszaRolaNaSlocie(z, slot) - 1)))));
   const przyp = new Array<number>(m).fill(-1); const uzyty = new Uint8Array(n);
-  for (const [, i, j] of pary) { if (przyp[i] >= 0 || uzyty[j]) continue; przyp[i] = j; uzyty[j] = 1; }
+  if (n >= m) przydzialWegierski(Wr).forEach((j, i) => { przyp[i] = j; if (j >= 0) uzyty[j] = 1; });
+  else {
+    const T = pula.map((_, j) => sloty.map((_, i) => Wr[i][j]));
+    przydzialWegierski(T).forEach((i, j) => { if (i >= 0) { przyp[i] = j; uzyty[j] = 1; } });
+  }
   // 2) poprawa: zamiany w XI i wymiana z rezerwowym, dopóki coś zyskuje
-  const wartosc = (i: number, j: number) => (j < 0 ? -2000 : Wm[i][j]);
+  const wartosc = (i: number, j: number) => (j < 0 ? -2000 : Wr[i][j]);
   for (let iter = 0; iter < 6; iter++) {
     let lepiej = false;
     for (let a = 0; a < m; a++) for (let b = a + 1; b < m; b++) {
@@ -82,7 +87,7 @@ export function wybierzJedenastke(s: StanGry, klubId: string, formacja: string, 
   }
   // 3) przepisy: młodzieżowiec (U-21 wg szczebla)
   const pz = s.kluby[klubId]?.poziom ?? 1;
-  const wymog = wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
+  const wymog = krajowe ? wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa) : 0;
   const mlody = pula.map((z) => liczySieJakoMlodziezowiec(z, pz, s.sciezka));
   const ileM = () => przyp.filter((j) => j >= 0 && mlody[j]).length;
   let straz = 0;
@@ -103,7 +108,7 @@ export function wybierzJedenastke(s: StanGry, klubId: string, formacja: string, 
     przyp[best.i] = best.j; uzyty[best.j] = 1;
   }
   // 4) przepisy: limit zawodników spoza UE na boisku (na szczeblu ZPN Ukraińcy nie są liczeni)
-  const limitUE = limitSpozaUE(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
+  const limitUE = krajowe ? limitSpozaUE(pz, s.sciezka, s.ligi[pz - 1]?.nazwa) : 99;
   const ue = pula.map(czyUE);
   const liczony = pula.map((z, j) => !ue[j] && !(pz >= 5 && z.kraj === "Ukraina"));
   const ileUE = () => przyp.filter((j) => j >= 0 && liczony[j]).length;
@@ -132,13 +137,13 @@ export function wybierzJedenastke(s: StanGry, klubId: string, formacja: string, 
 
 /** Ławka rezerwowych wg przepisów szczebla: rezerwowy bramkarz, rezerwowy młodzieżowiec (gdy jest wymóg — zmiana
  *  młodzieżowca tylko na młodzieżowca), pokrycie każdej linii, potem najlepsi i najbardziej uniwersalni. */
-export function wybierzLawke(s: StanGry, klubId: string, xi: string[], oceny: Map<string, number>, pula: Zawodnik[], ile: number): string[] {
+export function wybierzLawke(s: StanGry, klubId: string, xi: string[], oceny: Map<string, number>, pula: Zawodnik[], ile: number, rodzaj?: string): string[] {
   const wolni = pula.filter((z) => !xi.includes(z.id)).sort((a, b) => (oceny.get(b.id) ?? 0) - (oceny.get(a.id) ?? 0));
   const out: string[] = [];
   const dodaj = (z?: Zawodnik) => { if (z && !out.includes(z.id) && out.length < ile) out.push(z.id); };
   dodaj(wolni.find((z) => z.poz === "BR"));
   const pz = s.kluby[klubId]?.poziom ?? 1;
-  if (wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa) > 0) dodaj(wolni.find((z) => z.poz !== "BR" && liczySieJakoMlodziezowiec(z, pz, s.sciezka)));
+  if (rodzaj !== "uefa" && rodzaj !== "reprezentacja" && wymogMlodziezowca(pz, s.sciezka, s.ligi[pz - 1]?.nazwa) > 0) dodaj(wolni.find((z) => z.poz !== "BR" && liczySieJakoMlodziezowiec(z, pz, s.sciezka)));
   for (const linia of ["OBR", "POM", "NAP"] as Pozycja[]) if (!out.some((id) => s.zawodnicy[id]?.poz === linia)) dodaj(wolni.find((z) => z.poz === linia));
   const uniw = (z: Zawodnik) => (oceny.get(z.id) ?? 0) * (1 + Math.min(3, z.pozycjeDodatkowe?.length ?? 0) * 0.03);
   for (const z of [...wolni].filter((z) => z.poz !== "BR").sort((a, b) => uniw(b) - uniw(a))) dodaj(z);

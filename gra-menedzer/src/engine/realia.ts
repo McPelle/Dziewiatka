@@ -27,6 +27,8 @@ const klasaAC = (s: StanGry) => { const t = typMojejLigi(s); return t === "A" ||
 const wiejski = (s: StanGry) => { const k = moj(s); return klasaAC(s) || (k.pojemnosc ?? 0) < 600; };
 
 /** Nieobecności kalendarzowe (dopisywane do losowych przed każdą kolejką): żniwa, matura, wesela, praca sezonowa. */
+/** Łowca N31: zasięg skrótu meczu wg szczebla (klasa C to nie kilkadziesiąt tysięcy wyświetleń). */
+const zasiegSkrotu = (s: StanGry) => { const p = s.kluby[s.mojKlub]?.poziom ?? 9; return p <= 2 ? "kilkaset tysięcy" : p <= 4 ? "kilkadziesiąt tysięcy" : p <= 6 ? "kilkanaście tysięcy" : "kilka tysięcy"; };
 export function sezonoweNieobecnosci(s: StanGry, n: number): void {
   const k = moj(s); if (!k || k.poziom < 6) return;
   const r = s.kolejka, pol = Math.ceil(n / 2);
@@ -57,7 +59,9 @@ export function tydzienRealiow(s: StanGry, r: number, n: number): string[] {
   if (uSiebie && k.poziom >= 5) {
     const wo = s.widzowieOstatniDom; // SIL-091: rzeczywista frekwencja meczu (gdy znana)
     const widz = wo && wo.sezon === s.sezon && wo.kolejka === s.kolejka ? wo.widzowie : Math.round((k.poziom >= 8 ? 60 : k.poziom >= 7 ? 110 : k.poziom >= 6 ? 220 : 400) * los(0.7, 1.4) * (0.6 + (s.zaufanieKibicow ?? 60) / 100));
-    const bufet = Math.round(widz * los(4, 9) / 10) * 10;
+    // grill i bufet wolontariuszy: 4–9 zł/widz; przy dużych tłumach (powyżej ~600) obsługę przejmuje dzierżawca — klubowi zostaje
+    // czynsz ok. 0,5–1 zł/widz (równowaga gracz–AI: wcześniej Unia Tarnów w IV lidze miała ~0,9 mln zł z samego grilla)
+    const bufet = Math.round((Math.min(widz, 600) * los(4, 9) + Math.max(0, widz - 600) * los(0.5, 1)) / 10) * 10;
     const ochrona = k.poziom <= 5 ? 900 : k.poziom === 6 ? 450 : 0; // służba porządkowa i kierownik ds. bezpieczeństwa — wymóg regulaminów rozgrywek ZPN (IV liga, okręgówka)
     const prad = k.oswietlenie && r % 2 === 0 && (r < 4 || r >= pol - 3) ? (k.poziom <= 5 ? 600 : 250) : 0; // mecze wieczorne jesienią/wiosną
     k.kasa += bufet - ochrona - prad;
@@ -200,7 +204,7 @@ export function tydzienRealiow2(s: StanGry, r: number, n: number): string[] {
     else out.push(`👪 Zebranie z rodzicami juniorów: plan treningów, wyjazdy na turnieje, składki — rodzice zadowoleni, deklarują pomoc przy dowozach.`);
   }
   // #82 Media społecznościowe po derbach / efektownym zwycięstwie.
-  if (wynik && moje - ich >= 3) { zmienKib(2); out.push(`📱 Skrót meczu (${moje}:${ich}) krąży po lokalnych grupach — kilkadziesiąt tysięcy wyświetleń, memy z rywala, nowi obserwujący profil klubu.`); }
+  if (wynik && moje - ich >= 3) { zmienKib(2); out.push(`📱 Skrót meczu (${moje}:${ich}) krąży po lokalnych grupach — ${zasiegSkrotu(s)} wyświetleń, memy z rywala, nowi obserwujący profil klubu.`); }
   // #94 Ranking trenerów województwa (koniec sezonu).
   if (r === n - 1 && liga && k.poziom >= 4) {
     const t = tabelaLigi(s, liga); const poz = t.findIndex((w) => w.klubId === k.id) + 1;

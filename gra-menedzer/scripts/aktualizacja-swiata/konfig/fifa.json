@@ -1,0 +1,23 @@
+{
+ "_opis": "Zasady FIFA wspólne dla sezonów (zmieniane rzadko — przy zmianie RSTP popraw tu).",
+ "wypozyczenia": {
+  "maxWypozyczonychDo": 6,
+  "maxWypozyczonychZ": 6,
+  "maxMiedzyDwomaKlubami": 3,
+  "wiekBezLimitu": 21,
+  "szkoleniWKlubieBezLimitu": true,
+  "zakazDalszegoWypozyczenia": true,
+  "maxDlugoscMiesiecy": 12,
+  "minDlugosc": "okres między dwoma oknami rejestracyjnymi",
+  "zakres": "wypożyczenia międzynarodowe (RSTP art. 10); dla krajowych — wg przepisów PZPN (pole krajowe)",
+  "krajowe": null,
+  "zrodlo": "FIFA Regulations on the Status and Transfer of Players, art. 10 (zasady wypożyczeń od 1.07.2022; limit 6/6 od 1.07.2024)."
+ },
+ "wolniPozaOknem": {
+  "opis": "Zawodnik zawodowy, którego kontrakt wygasł przed końcem ostatniego okna, może zostać zarejestrowany poza oknem (RSTP art. 6.1).",
+  "zrodlo": "FIFA RSTP art. 6.1"
+ },
+ "zgloszenia": {
+  "opis": "Limity kadr i list zgłoszeń bierzemy z silnika gry (src/engine/kadryLimity/przepisy.ts: Ekstraklasa lista A 25 + lista B; I–II liga granica gry 28/26, protokół 20) — jedno źródło prawdy z grą."
+ }
+}

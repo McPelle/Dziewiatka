@@ -8,8 +8,7 @@
 //    trenerów rezerw w Polsce — awans z drugiej drużyny po zwolnieniu szkoleniowca pierwszej).
 import { planGracza } from "../generatorFinansow";
 import { kolejekKlubu } from "../generatorFinansow/budzet";
-// wpłata/wydatek klubu — do czasu wejścia księgi finansów (ksiegaFinansow/ksiega.wplac, ta sama sygnatura)
-const wplac = (s: StanGry, klubId: string, kwota: number, _kat: string): void => { const k = s.kluby[klubId]; if (k && kwota && Number.isFinite(kwota)) k.kasa += kwota; };
+import { wplac } from "../ksiegaFinansow/ksiega";
 import { szansa } from "../losuj";
 import { klubMatki } from "./matka";
 import { stanRezerw } from "./minuty";
@@ -39,6 +38,8 @@ export function kolejkaSekcji(s: StanGry): void {
       wiad(s, `📞 Prezes ${m.nazwa} zaprasza na rozmowę: chce, żebyś poprowadził pierwszy zespół. Decyzja w zakładce Skład → Rezerwy.`);
     }
   }
+  // umowa, która mimo to trafiła na listę (wydarzenie, sondaż, stary moduł) — przechodzi do klubu macierzystego
+  if (s.sponsorzy?.length) { wiad(s, `🤝 ${s.sponsorzy.map((x) => x.nazwa).join(", ")} — umowę podpisuje ${m.nazwa}: firmy wspierają klub jako całość, nie sekcję rezerw.`); s.sponsorzy = []; }
   // przydział płaci klub-matka (co kolejkę, tyle ile sekcja dostaje z planu)
   m.kasa -= Math.round((st.sekcja.przydzial ?? 0) / kolejekKlubu(s, k));
 }

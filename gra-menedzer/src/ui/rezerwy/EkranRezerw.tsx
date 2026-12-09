@@ -163,7 +163,7 @@ function PanelPierwszego({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   return (
     <>
       <KartaZespolu s={s} k={rez} podpis="Drużyna rezerw Twojego klubu" />
-      <Zakladki opcje={[["mecz", "Najbliższy mecz"], ["kadra", "Kadry"], ["liga", "Liga rezerw"]]} wartosc={widok} na={setWidok} />
+      <Zakladki opcje={[["mecz", "Na mecz"], ["kadra", "Kadry"], ["liga", "Liga"]]} wartosc={widok} na={setWidok} />
       {widok === "mecz" && <>
         <Karta>
           <TytulSekcji tytul="Kto decyduje o zejściach do rezerw" wKarcie />

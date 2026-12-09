@@ -12,7 +12,7 @@ import { sponsorzyStroju } from "../sponsorzyStroju";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, SztabNaZdjeciu3D, WejscieZdjecia3D } from "./typy";
 import { imieINazwisko } from "../../engine/odmiana";
 
-export const WERSJA_ZDJECIA_3D = 8; // 8: tło — trybuna główna stadionu klubu, cienie; wspólny renderer offscreen (obraz3d)
+export const WERSJA_ZDJECIA_3D = 10; // 10: numer na piersi z ukladPiersi (pod sponsorem, bez kolizji), śliniak nad linią herbu; 9: 9: ubiór z generatora ubioru (lajkry, skarpety, getry z nagolennikiem), kołnierz przy szyi; 8: tło — trybuna główna stadionu klubu, cienie; wspólny renderer offscreen (obraz3d)
 /** Układ ustawienia (metry): rozstaw w rzędach stojących i na ławce. */
 export const UKLAD = { SP: 0.6, SP_PRZOD: 0.66 } as const;
 /** Połowa szerokości grupy (m) z liczności rzędów (z zapasem na barki skrajnych). */

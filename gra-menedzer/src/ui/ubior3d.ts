@@ -11,7 +11,10 @@
 // klucz programu (jedna kompilacja), wszystko liczone RAZ przy tworzeniu postaci — zero alokacji na klatkę.
 import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
-import type { Ubior, WarunkiUbioru, StrojUbioru, Wierzch, Organizator, DlugoscLajkr } from "../engine/generatorUbioru";
+import { POGODY_360, type Getry360, type Pogoda360, type Rekaw360 } from "./stroj360/typy";
+import { kolorRekawaProjektu, type ProjektStroju } from "./three/wzorStroju";
+import type { Zawodnik } from "../engine/types";
+import { kolorBielizny, ubiorZawodnika, type Ubior, type WarunkiUbioru, type StrojUbioru, type Wierzch, type Organizator, type DlugoscLajkr } from "../engine/generatorUbioru";
 import type { Rozgrywki } from "../engine/generatorNaszywek/typy";
 
 /** Organizator dla zasad ubioru (skarpety w UEFA, znaczniki bez fluo) z rozgrywek meczu (generatorNaszywek). */
@@ -24,9 +27,9 @@ export function organizatorUbioru(r: Pick<Rozgrywki, "rodzaj" | "poziom" | "repr
 }
 
 /** Warunki ubioru z pogody meczu (pogodaUbioruMeczu: temp °C, opad, wiatr km/h). */
-export function warunkiUbioru(p: { temp: number; opad?: "brak" | "deszcz" | "snieg" | null; wiatr?: number } | undefined, organizator: Organizator, klucz: string, zapas?: { temp: number; opad?: "deszcz" | "snieg" | null }): WarunkiUbioru {
+export function warunkiUbioru(p: { temp: number; opad?: "brak" | "deszcz" | "snieg" | null; wiatr?: number; slonceNisko?: boolean } | undefined, organizator: Organizator, klucz: string, zapas?: { temp: number; opad?: "deszcz" | "snieg" | null }): WarunkiUbioru {
   if (!p) return { temp: zapas?.temp ?? 15, opad: zapas?.opad ?? null, organizator, klucz };
-  return { temp: p.temp, opad: p.opad === "brak" || !p.opad ? null : p.opad, wiatr: p.wiatr != null ? p.wiatr / 3.6 : undefined, organizator, klucz };
+  return { temp: p.temp, opad: p.opad === "brak" || !p.opad ? null : p.opad, wiatr: p.wiatr != null ? p.wiatr / 3.6 : undefined, organizator, klucz, slonceNisko: !!p.slonceNisko };
 }
 
 /** StrojUbioru z kompletu gry (Kit: baza/dodatek/wzór; spodenki i getry jak w Mecz3D). */
@@ -36,11 +39,38 @@ export function strojUbioru(k: { baza: string; dodatek: string; wzor?: string; s
 
 /** Opcje modelu (stworzPostac / stworzModel) z opisu ubioru. Buty z kompletu meczowego (kolor z DNA, korki wg murawy); w ligach ZPN
  *  bez nazwisk (kompletMeczowy/nadruki) klucz `nazwisko: undefined` nadpisuje nazwisko w opcjach postaci (rozwinięcie po nazwisku). */
-export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: string; lajkry?: string; skarpety: string; rekawiczki?: string; buty?: string; butyAkcent?: string; korki?: import("./three/korki3d").RodzajKorkow; nazwisko?: undefined } {
+export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: string; lajkry?: string; skarpety: string; rekawiczki?: string; buty?: string; butyAkcent?: string; korki?: import("./three/korki3d").RodzajKorkow; butyWzor?: import("./three/korki3d").WzorButa3d; nazwisko?: undefined } {
   const o: ReturnType<typeof opcjeModeluUbioru> = { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, lajkry: (ub.spodnieBramkarza ?? ub.lajkry)?.kolor, skarpety: ub.skarpety.kolor, rekawiczki: ub.rekawiczki?.kolor };
-  if (ub.nogi) { o.buty = ub.nogi.buty.kolor; o.butyAkcent = ub.nogi.buty.akcent; o.korki = ub.nogi.buty.korki; } // korki3d: akcent cholewki i kołki wg murawy
+  if (ub.nogi) { o.buty = ub.nogi.buty.kolor; o.butyAkcent = ub.nogi.buty.akcent; o.korki = ub.nogi.buty.korki; o.butyWzor = ub.nogi.buty.wzor; } // korki3d: akcent cholewki i kołki wg murawy
   if (ub.nadruki && !ub.nadruki.nazwiska) o.nazwisko = undefined;
   return o;
+}
+
+/** Ubiór sędziego (główny, asystenci) z TEGO SAMEGO generatora co zawodnicy: nawyk z DNA + pogoda meczu (długi rękaw albo termo
+ *  w kolorze rękawa, lajkry w kolorze spodenek, czarne rękawiczki w mrozie). `kit` — parametry stroju sędziego (parametrySedziego3d). */
+export function opcjeSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbioru, kit: { koszulka: string; dodatek?: string; wzor?: string; spodenki: string; getry: string; dlugiRekaw?: boolean }): { dlugiRekaw: boolean; termo?: string; lajkry?: string; rekawiczki?: string } {
+  try {
+    const ub = ubiorZawodnika(o, w, strojUbioru({ baza: kit.koszulka, dodatek: kit.dodatek ?? kit.koszulka, wzor: kit.wzor, spodenki: kit.spodenki, getry: kit.getry }), "pole");
+    return { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, lajkry: ub.lajkry?.kolor, rekawiczki: ub.rekawiczki ? "#111111" : undefined };
+  } catch { return { dlugiRekaw: !!kit.dlugiRekaw }; }
+}
+
+/** Ubiór do podglądu: generator ubioru (nawyk zawodnika z DNA + temperatura wybranej pogody) i ręczne nadpisania z chipów.
+ *  Twarde zasady (IFAB 4, UEFA 42): termo w kolorze rękawa i NIGDY pod długim rękawem, lajkry w kolorze spodenek, taśma i skarpeta
+ *  w kolorze getra, nagolenniki zakryte (zrolowany getr: najwyżej krawędź nagolennika mini). */
+export function ubiorPodgladu(k: { pogoda?: Pogoda360; zawodnik?: Zawodnik; osoba?: string; poziom?: number; rekaw?: Rekaw360; getry?: Getry360 }, p: ProjektStroju): Ubior {
+  const br = !!p.bramkarz, temp = POGODY_360.find((x) => x.id === k.pogoda)?.temp ?? 18;
+  const st: StrojUbioru = { koszulka: p.baza, dodatek: p.dodatek, wzor: p.wzor, spodenki: p.spodenki, getry: p.getry, rekaw: kolorRekawaProjektu(p) };
+  const z = k.zawodnik;
+  const ub = ubiorZawodnika({ id: z?.id ?? k.osoba ?? `manekin:${p.baza}${p.dodatek}`, wiek: z?.wiek, dna: z?.dna, kraj: z?.kraj }, { temp, opad: null, organizator: "PZPN", poziom: k.poziom, slonceNisko: k.pogoda === "upal" }, st, br ? "bramkarz" : "pole");
+  const kb = kolorBielizny(st);
+  if (k.rekaw === "krotki") { ub.koszulka.rekaw = "krotki"; ub.termo = null; }
+  else if (k.rekaw === "dlugi") { ub.koszulka.rekaw = "dlugi"; ub.termo = null; }
+  else if (k.rekaw === "termo") { ub.koszulka.rekaw = "krotki"; ub.termo = { kolor: kb.termo }; }
+  if (ub.nogi && k.getry === "wysoko") { ub.nogi = { ...ub.nogi, getry: { wariant: "doKolana", gora: 0.506 }, nagolenniki: { ...ub.nogi.nagolenniki, rodzaj: ub.nogi.nagolenniki.rodzaj === "mini" ? "standard" : ub.nogi.nagolenniki.rodzaj, widoczne: false }, tasma: ub.nogi.tasma && ub.nogi.getry.wariant === "zrolowane" ? null : ub.nogi.tasma }; }
+  else if (ub.nogi && k.getry === "opuszczone") { ub.nogi = { ...ub.nogi, getry: { wariant: "zrolowane", gora: ub.nogi.getry.wariant === "zrolowane" ? ub.nogi.getry.gora : 0.41 }, nagolenniki: { ...ub.nogi.nagolenniki, rodzaj: "mini", widoczne: true }, tasma: { kolor: kb.tasma, miejsce: "podKolanem" } }; }
+  if (ub.nogi) ub.getry.tasma = ub.nogi.tasma?.kolor ?? null;
+  return ub;
 }
 
 // ——— długie lajkry / spodnie bramkarza: kolor nóg poniżej spodenek w shaderze skóry (pozycja spoczynkowa, y w metrach) ———
@@ -68,6 +98,7 @@ function lajkryWSkorze(mat: THREE.Material): UniformyLajkr {
 export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   if (!rig) return;
   if (ub.nogi) getryKompletu(rig, ub);
+  czapkaBramkarza(rig, ub.czapka?.kolor ?? null);
   const dl = ub.spodnieBramkarza ? "spodnie" : ub.lajkry?.dlugosc;
   if (!dl || dl === "krotkie") return;
   const kolor = (ub.spodnieBramkarza ?? ub.lajkry)!.kolor;
@@ -108,26 +139,53 @@ export function zdejmijWierzch(rig: Rig | undefined) {
 
 // ——— getry kompletu meczowego (kompletMeczowy/getry.ts): nad kolano, zrolowane z nagolennikiem, taśma ———
 // Siatka „Getry” kończy się na ~0,506 m (pod kolanem); pilkarzModel u zawodników z DNA „getry opuszczone” pokazuje skórę powyżej
-// progu (0,36–0,47). Tu: (1) nad kolano — pas skóry 0,50…góra w kolorze getra (shader skóry, ten sam program co lajkry);
-// (2) zrolowane — wałek zrolowanego getra tuż pod progiem (ciemniejszy pas) i krawędź nagolennika mini z przodu goleni nad nim;
-// (3) taśma pod kolanem / przy kostce w kolorze getra (lekko ciemniejsza i błyszcząca — jak taśma na tkaninie).
-type UniformyGetrow = { uWal: { value: THREE.Vector2 }; uWalK: { value: THREE.Color }; uNag: { value: THREE.Vector2 }; uNagK: { value: THREE.Color }; uTas: { value: THREE.Vector2 }; uTasK: { value: THREE.Color } };
+// progu (0,36–0,47). Tu (IFAB 4: nagolenniki obowiązkowe i ZAKRYTE getrem; taśma w kolorze getra):
+// (1) nad kolano — pas skóry 0,50…góra w kolorze getra (shader skóry, ten sam program co lajkry);
+// (2) zarys nagolennika POD getrem: wybrzuszenie z przodu goleni (bump z pochodnych ekranowych — zero tekstur, kilka instrukcji;
+//     na słabej jakości — materiał Lambert — tylko jaśniejsza, napięta dzianina i cień krawędzi, bez liczenia normalnych);
+// (3) zrolowane (moda: mini nagolennik „slip-in”) — wałek zrolowanego getra, pod nim pasek taśmy w kolorze getra, a nad wałkiem
+//     najwyżej ~8 mm krawędzi nagolennika mini (nigdy cały ochraniacz na wierzchu);
+// (4) taśma pod kolanem / przy kostce w kolorze getra (lekko ciemniejsza i błyszcząca — jak taśma na tkaninie).
+type UniformyGetrow = { uWal: { value: THREE.Vector2 }; uWalK: { value: THREE.Color }; uNag: { value: THREE.Vector4 }; uNagK: { value: THREE.Color }; uTas: { value: THREE.Vector2 }; uTasK: { value: THREE.Color } };
+/** Wysokości nagolennika (m, model w pozie spoczynkowej; kostka ≈ 0,1, kolano ≈ 0,5) wg rodzaju i wariantu getra. */
+export function zakresNagolennika(n: NonNullable<Ubior["nogi"]>, prog: number): { od: number; do: number; krawedz: [number, number] | null } {
+  if (n.getry.wariant === "zrolowane" && prog < 1) return { od: prog - 0.115, do: prog + 0.006, krawedz: [prog + 0.002, prog + 0.009] };
+  if (n.nagolenniki.rodzaj === "mini") return { od: 0.26, do: 0.385, krawedz: null };
+  if (n.nagolenniki.rodzaj === "zKostka") return { od: 0.085, do: 0.40, krawedz: null };
+  return { od: 0.17, do: 0.415, krawedz: null };
+}
 function getryWMaterial(mat: THREE.Material): UniformyGetrow {
   const ud = mat.userData as { getryU?: UniformyGetrow };
   if (ud.getryU) return ud.getryU;
-  const U: UniformyGetrow = { uWal: { value: new THREE.Vector2(9, 9) }, uWalK: { value: new THREE.Color() }, uNag: { value: new THREE.Vector2(9, 9) }, uNagK: { value: new THREE.Color() }, uTas: { value: new THREE.Vector2(9, 9) }, uTasK: { value: new THREE.Color() } };
+  const U: UniformyGetrow = { uWal: { value: new THREE.Vector2(9, 9) }, uWalK: { value: new THREE.Color() }, uNag: { value: new THREE.Vector4(9, 9, 9, 9) }, uNagK: { value: new THREE.Color() }, uTas: { value: new THREE.Vector2(9, 9) }, uTasK: { value: new THREE.Color() } };
+  const lekka = (mat as THREE.Material).type === "MeshLambertMaterial";
   const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey;
   mat.onBeforeCompile = (sh, r) => {
     prev.call(mat, sh, r);
     Object.assign(sh.uniforms, U);
     sh.vertexShader = "varying float vYg; varying float vNz;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vYg = position.y; vNz = objectNormal.z;");
-    // po kolorze z pilkarzModel (skóra nad progiem getra opuszczonego) — przed oświetleniem: kotwica emissivemap_fragment
-    sh.fragmentShader = "varying float vYg; varying float vNz;\nuniform vec2 uWal; uniform vec3 uWalK; uniform vec2 uNag; uniform vec3 uNagK; uniform vec2 uTas; uniform vec3 uTasK;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", `if (vYg > uWal.x && vYg < uWal.y) diffuseColor.rgb = uWalK;
- if (vYg > uNag.x && vYg < uNag.y && vNz > 0.35) diffuseColor.rgb = uNagK;
+    // wysokość „pod dzianiną” (m): nagolennik z przodu goleni + wałek zrolowanego getra + grzbiet taśmy
+    const wys = `float hNag = smoothstep(uNag.x, uNag.x + 0.014, vYg) * (1.0 - smoothstep(uNag.y - 0.012, uNag.y, vYg)) * smoothstep(0.2, 0.62, vNz);
+ float hWal = smoothstep(uWal.x, uWal.x + 0.005, vYg) * (1.0 - smoothstep(uWal.y - 0.006, uWal.y, vYg));
+ float hTas = step(uTas.x, vYg) * step(vYg, uTas.y);
+ float hG = hNag * 0.0042 + hWal * 0.0035 + hTas * 0.0006;`;
+    sh.fragmentShader = "varying float vYg; varying float vNz;\nuniform vec2 uWal; uniform vec3 uWalK; uniform vec4 uNag; uniform vec3 uNagK; uniform vec2 uTas; uniform vec3 uTasK;\n" + sh.fragmentShader
+      .replace("#include <normal_fragment_begin>", `${wys}\n#include <normal_fragment_begin>`)
+      .replace("#include <emissivemap_fragment>", `diffuseColor.rgb *= 1.0 + 0.05 * hNag - 0.12 * hNag * (1.0 - smoothstep(0.0, 0.25, hNag)); // napięta dzianina na nagolenniku, cień przy krawędzi
+ if (vYg > uWal.x && vYg < uWal.y) diffuseColor.rgb = uWalK;
+ if (vYg > uNag.z && vYg < uNag.w && vNz > 0.35) diffuseColor.rgb = uNagK;
  if (vYg > uTas.x && vYg < uTas.y) diffuseColor.rgb = uTasK;
 #include <emissivemap_fragment>`);
+    if (!lekka) sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+{ // zarys nagolennika i wałka: bump z pochodnych ekranowych (jak bumpMap three.js, bez tekstury); hG w metrach → nachylenie
+ vec2 dH = vec2(dFdx(hG), dFdy(hG)) * 1.6;
+ vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition);
+ vec3 R1 = cross(sY, normal), R2 = cross(normal, sX);
+ float fDet = dot(sX, R1) * faceDirection;
+ normal = normalize(abs(fDet) * normal - sign(fDet) * (dH.x * R1 + dH.y * R2));
+}`);
   };
-  mat.customProgramCacheKey = () => `${prevKey.call(mat)}|getryKM`;
+  mat.customProgramCacheKey = () => `${prevKey.call(mat)}|getryKM2${lekka ? "L" : ""}`;
   mat.needsUpdate = true; ud.getryU = U; return U;
 }
 function getryKompletu(rig: Rig, ub: Ubior) {
@@ -135,14 +193,46 @@ function getryKompletu(rig: Rig, ub: Ubior) {
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
     const cz = sm.userData.czesc as string | undefined;
-    if (cz === "Skora" && n.getry.wariant === "nadKolano") { const U = lajkryWSkorze(sm.material as THREE.Material); U.uGetK.value.copy(kolor); U.uGetOd.value = 0.49; U.uGetDo.value = n.getry.gora; }
+    if (cz === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); if (n.getry.wariant === "nadKolano") { U.uGetK.value.copy(kolor); U.uGetOd.value = 0.49; U.uGetDo.value = n.getry.gora; } else { U.uGetOd.value = 9; U.uGetDo.value = 9; } }
     if (cz !== "Getry") return;
     const U = getryWMaterial(sm.material as THREE.Material);
     const prog = (rig as { styl?: { getry?: number } }).styl?.getry ?? 9; // próg getra opuszczonego w modelu (DNA) — ten sam co w pilkarzModel
-    if (n.getry.wariant === "zrolowane" && prog < 1) {
-      const g = prog; U.uWal.value.set(g - 0.022, g + 0.002); U.uWalK.value.copy(kolor).multiplyScalar(0.72); // wałek zrolowanej tkaniny
-      U.uNag.value.set(g + 0.002, g + 0.05); U.uNagK.value.set(n.nagolenniki.kolor); // krawędź nagolennika mini nad wałkiem (z przodu)
-    }
-    if (n.tasma) { const y = n.tasma.miejsce === "kostka" ? 0.115 : 0.46; U.uTas.value.set(y, y + 0.018); U.uTasK.value.copy(kolor).multiplyScalar(0.84); }
+    const zr = n.getry.wariant === "zrolowane" && prog < 1;
+    const z = zakresNagolennika(n, prog);
+    U.uNag.value.set(z.od, z.do, z.krawedz?.[0] ?? 9, z.krawedz?.[1] ?? 9); U.uNagK.value.set(n.nagolenniki.kolor);
+    if (zr) { U.uWal.value.set(prog - 0.014, prog + 0.002); U.uWalK.value.copy(kolor).multiplyScalar(0.74); } else U.uWal.value.set(9, 9);
+    // taśma: na zrolowanym getrze tuż pod wałkiem (trzyma nagolennik mini), inaczej pod kolanem albo przy kostce
+    if (n.tasma) { const y = zr ? prog - 0.034 : n.tasma.miejsce === "kostka" ? 0.115 : 0.46; U.uTas.value.set(y, y + 0.018); U.uTasK.value.set(n.tasma.kolor).multiplyScalar(0.86); } else U.uTas.value.set(9, 9);
   });
+}
+
+// ——— czapka z daszkiem bramkarza (razące słońce; IFAB 4.4): półkula + daszek przypięte do kości głowy ———
+const geoCzapki = new Map<string, THREE.BufferGeometry>(), matCzapki = new Map<string, THREE.Material>();
+function geometriaCzapki(): { kopula: THREE.BufferGeometry; daszek: THREE.BufferGeometry } {
+  let k = geoCzapki.get("k"), d = geoCzapki.get("d");
+  if (!k || !d) {
+    k = new THREE.SphereGeometry(0.1, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.5); k.scale(0.93, 0.78, 1.05);
+    d = new THREE.CircleGeometry(0.085, 14, 0, Math.PI); d.rotateX(-Math.PI / 2); d.scale(1, 1, 0.85); d.translate(0, 0, 0.085); // półkole przed czołem
+    geoCzapki.set("k", k); geoCzapki.set("d", d);
+  }
+  return { kopula: k, daszek: d };
+}
+/** Zakłada (kolor) albo zdejmuje (null) czapkę bramkarza. Pozycja liczona w pozie bazowej: nad kością głowy, daszek do przodu (+Z modelu). */
+export function czapkaBramkarza(rig: Rig, kolor: string | null) {
+  const glowa = rig.kosci.head; if (!glowa) return;
+  const stara = glowa.getObjectByName("czapkaBramkarza"); if (stara) glowa.remove(stara);
+  if (!kolor) return;
+  let m = matCzapki.get(kolor); if (!m) { m = new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.8, metalness: 0, side: THREE.DoubleSide }); m.userData.wspolny = true; matCzapki.set(kolor, m); }
+  const { kopula, daszek } = geometriaCzapki();
+  const g = new THREE.Group(); g.name = "czapkaBramkarza";
+  g.add(new THREE.Mesh(kopula, m)); const dz = new THREE.Mesh(daszek, m); dz.position.set(0, 0.012, 0); dz.rotation.x = 0.12; g.add(dz);
+  // ustawienie w świecie: środek czaszki ~0,1 m nad kością głowy, przodem jak model (+Z korzenia)
+  rig.korzen.updateMatrixWorld(true);
+  const pG = new THREE.Vector3().setFromMatrixPosition(glowa.matrixWorld), qK = rig.korzen.getWorldQuaternion(new THREE.Quaternion());
+  const sK = rig.korzen.getWorldScale(new THREE.Vector3()).y || 1;
+  const cel = pG.clone().add(new THREE.Vector3(0, 0.105 * sK, 0.005 * sK).applyQuaternion(qK));
+  glowa.add(g); g.position.copy(glowa.worldToLocal(cel));
+  const qG = glowa.getWorldQuaternion(new THREE.Quaternion()); g.quaternion.copy(qG.invert().multiply(qK));
+  const sG = glowa.getWorldScale(new THREE.Vector3()).y || 1; g.scale.setScalar(sK / sG);
+  g.traverse((o) => { (o as THREE.Mesh).castShadow = true; });
 }

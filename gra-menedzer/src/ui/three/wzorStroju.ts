@@ -4,6 +4,10 @@
 // tył — lustrzanie (widz patrzy na plecy). Wzór (pasy, obręcze, szarfa, połówki, szachownica, rękawy), herb, logo producenta,
 // sponsorzy (wersja jednokolorowa z logoSponsora — nadruk w kontrze do materiału), naszywka ligi, nazwisko i numer.
 // Shader rzutuje panel na tkaninę: nadruk dostaje fałdy, splot i światło materiału (wtopiony, nie naklejony).
+import { kolorBielizny } from "../../engine/generatorUbioru";
+import { jestKodemKolnierza, krojBazowyZKodu } from "../../engine/generatorKolnierzy/kod";
+import { ukladPiersi } from "./ukladPiersi";
+export { ukladPiersi, kolizjePiersi, KOLNIERZ_PRZOD, type ProstokatPiersi } from "./ukladPiersi";
 import type * as THREE from "three";
 import { kolorNadruku, uriLogo } from "../logoSponsora";
 import type { SponsorzyStroju } from "../sponsorzyStroju";
@@ -16,17 +20,20 @@ export interface NaszywkaProjektu { uri: string; tlo?: string; obwodka: string; 
   /** znak z własnym polem (cała naszywka = kształt znaku): bez obwódki haftu, z cieniem grubości materiału */ pole?: boolean }
 /** Układ naszywek meczu (ui/naszywkiObraz.ts ← generatorNaszywek/generatorBrandinguLig): prawy rękaw góra→dół, lewy rękaw,
  *  śliniak (przód pod kołnierzykiem), plecy nad nazwiskiem (1. Liga), małe oznaczenia nad herbem (jubileusz, 11.11). */
-export interface NaszywkiProjektu { prawy: NaszywkaProjektu[]; lewy: NaszywkaProjektu[]; sliniak?: NaszywkaProjektu; plecy?: NaszywkaProjektu; nadHerbem: NaszywkaProjektu[] }
+export interface NaszywkiProjektu { prawy: NaszywkaProjektu[]; lewy: NaszywkaProjektu[]; sliniak?: NaszywkaProjektu; plecy?: NaszywkaProjektu; nadHerbem: NaszywkaProjektu[];
+  /** limit sponsora na piersi w tych rozgrywkach (cm²; UEFA 200, PZPN 350; reprezentacje 0 — FIFA 12.1) — ukladPiersi */ piersMaxCm2?: number;
+  /** numer z przodu koszulki (reprezentacje: regulamin turnieju; FIFA 13.4.2 / UEFA 10.10 — 10–15 cm w strefie piersi) */ numerPrzod?: boolean }
 /** Edycja okolicznościowa (generatorBrandinguLig/edycje.ts → ProjektEdycji): obszycia, napisy, herb jubileuszowy, logo charytatywne. */
 export interface EdycjaProjektu {
-  wzor?: WzorProjektu; kolnierz?: "okragly" | "V" | "polo"; kolorKolnierza?: string; mankiety?: string[]; napisKark?: string; flagaKark?: boolean;
+  wzor?: WzorProjektu; kolnierz?: KrojKolnierza; kolorKolnierza?: string; mankiety?: string[]; napisKark?: string; flagaKark?: boolean;
   herbJubileuszowy?: { od: number; do: number; kolor: string }; piersCharytatywna?: string; kolorNapisow?: string;
 }
 /** Opaski na rękawach: kapitana (lewy rękaw) i czarna żałobna (lewy; u kapitana — prawy). */
 export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string }; zaloba?: boolean }
 export interface ProjektStroju {
   baza: string; dodatek: string; wzor: WzorProjektu; spodenki: string; getry: string;
-  bramkarz?: boolean; kolnierz: "okragly" | "V" | "polo";
+  bramkarz?: boolean; /** krój kołnierza (kolnierz3d.ts): okrągły, V, polo z guzikami, okrągły z listwą i guzikiem, stójka (polo bez guzików) */ kolnierz: KrojKolnierza;
+  /** pełny kołnierz z generatora kołnierzy (#1155, kod „K1.…”; `kolnierz` = krój bazowy dla układu przodu) — kolnierz3d.ts */ kolnierzKod?: string;
   numer?: string; nazwisko?: string; herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju;
   /** pełny układ naszywek meczu (zastępuje `naszywka`) */ naszywki?: NaszywkiProjektu;
   edycja?: EdycjaProjektu; opaski?: OpaskiProjektu;
@@ -53,21 +60,27 @@ export interface OpcjeStroju3D {
   /** (studio) wymuszony bok panelu tekstury projektu / rękawów — podgląd tekstur takich jak w meczu 3D */ teksturaR?: number; rekawyR?: number;
 }
 /** Krój kołnierza z danych → krój rysowany (stójka ≈ polo bez wyłogów: wyższy ściągacz). */
-export function normalizujKolnierz(k: string | undefined): "okragly" | "V" | "polo" | undefined {
+export type KrojKolnierza = "okragly" | "V" | "polo" | "guzik" | "stojka";
+export function normalizujKolnierz(k: string | undefined): KrojKolnierza | undefined {
+  if (jestKodemKolnierza(k)) return krojBazowyZKodu(k); // kod generatora kołnierzy → krój bazowy (zawiera cały kołnierz)
   const x = (k ?? "").toLowerCase();
-  return x === "v" ? "V" : x === "polo" || x === "stojka" ? "polo" : x === "okragly" ? "okragly" : undefined;
+  return x === "v" ? "V" : x === "polo" ? "polo" : x === "stojka" ? "stojka" : x === "guzik" ? "guzik" : x === "okragly" ? "okragly" : undefined;
 }
 const rgbK = (h: string) => { const x = h.replace("#", ""); const f = x.length === 3 ? x.split("").map((c) => c + c).join("") : x.slice(0, 6); const n = parseInt(f, 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const ok = (h: unknown, d: string) => (typeof h === "string" && /^#[0-9a-fA-F]{3,8}$/.test(h) ? h : d);
 /** Krój kołnierza stały dla kompletu (jak w StrojSvg — deterministyczny z kolorów); bramkarz — okrągły. */
-export function kolnierzStroju(baza: string, dodatek: string, bramkarz?: boolean): "okragly" | "V" | "polo" {
-  return bramkarz ? "okragly" : (["okragly", "V", "polo", "okragly", "V"] as const)[(rgbK(baza).reduce((x, y) => x + y, 0) + rgbK(dodatek)[1] * 3) % 5];
+export function kolnierzStroju(baza: string, dodatek: string, bramkarz?: boolean): KrojKolnierza {
+  // ten sam wybór co StrojSvg (okrągły / V / polo); w 3D część „okrągłych” ma listwę z guzikiem, część „polo” — stójkę bez guzików
+  const h = rgbK(baza).reduce((x, y) => x + y, 0) + rgbK(dodatek)[1] * 3, h2 = (rgbK(dodatek)[0] + rgbK(baza)[2] * 7) % 4;
+  const k = bramkarz ? "okragly" : (["okragly", "V", "polo", "okragly", "V"] as const)[h % 5];
+  return k === "okragly" && h2 === 0 ? "guzik" : k === "polo" && h2 === 1 ? "stojka" : k;
 }
 export function projektZOpcji(o: OpcjeStroju3D): ProjektStroju {
   const baza = ok(o.baza, "#1f7a43"), dodatek = ok(o.dodatek, "#ffffff");
   return {
     baza, dodatek, wzor: o.edycja?.wzor ?? ((o.wzor as WzorProjektu) || "jednolity"), spodenki: ok(o.spodenki, o.bramkarz ? baza : dodatek), getry: ok(o.getry, baza),
-    bramkarz: o.bramkarz, kolnierz: o.edycja?.kolnierz && !o.bramkarz ? o.edycja.kolnierz : normalizujKolnierz(o.kolnierz) ?? kolnierzStroju(baza, dodatek, o.bramkarz), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
+    bramkarz: o.bramkarz, kolnierz: o.edycja?.kolnierz && !o.bramkarz ? o.edycja.kolnierz : normalizujKolnierz(o.kolnierz) ?? kolnierzStroju(baza, dodatek, o.bramkarz),
+    ...(jestKodemKolnierza(o.kolnierz) && !(o.edycja?.kolnierz && !o.bramkarz) ? { kolnierzKod: o.kolnierz } : {}), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
     nazwisko: o.nazwisko, herb: o.herb ?? null, naszywka: o.naszywka ?? null, sponsorzy: o.sponsorzy, naszywki: o.naszywki, edycja: o.edycja, opaski: o.opaski, wyglad: o.wyglad,
   };
 }
@@ -236,7 +249,7 @@ function wieniec(P: Panel, cx: number, cy: number, kolor: string, od: number, do
   g.save(); g.translate(px(P, cx), py(P, cy)); g.strokeStyle = kolor; g.fillStyle = kolor; g.lineWidth = Math.max(1, R * 0.06);
   for (const st of [-1, 1]) { g.beginPath(); g.arc(0, 0, R, Math.PI / 2 + st * 0.35, Math.PI / 2 + st * 2.6, st < 0); g.stroke();
     for (let i = 0; i < 7; i++) { const a = Math.PI / 2 + st * (0.55 + i * 0.3); g.save(); g.translate(Math.cos(a) * R, Math.sin(a) * R); g.rotate(a + st * 0.9); g.beginPath(); g.ellipse(0, 0, R * 0.16, R * 0.06, 0, 0, Math.PI * 2); g.fill(); g.restore(); } }
-  g.font = `900 ${R * 0.36}px Arial Black, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(`${od}`, -R * 0.62, R * 1.12); g.fillText(`${doR}`, R * 0.62, R * 1.12);
+  g.font = `900 ${R * 0.3}px Arial Black, Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(`${od}`, -R * 0.62, R * 0.98); g.fillText(`${doR}`, R * 0.62, R * 0.98); // lata nad sponsorem głównym (ukladPiersi: herb+wieniec)
   g.restore();
 }
 
@@ -252,6 +265,8 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   const tyl: Panel = { g, R, ox: R, oy: 0, x0: K.x0, y1: K.y1, s: K.s, tyl: true };
   wzorKoszulki(przod, p); wzorKoszulki(tyl, p);
   const ed = p.edycja ?? {};
+  // krój i kolor kołnierza dla shadera modelu (pilkarzModel.materialStroju czyta dataset płótna — kolnierz3d.ts)
+  const ds = (c as HTMLCanvasElement).dataset; if (ds) { ds.kolnierz = p.kolnierz; ds.kolnierzKod = p.kolnierzKod ?? ""; ds.kolorKolnierza = ed.kolorKolnierza ?? p.wyglad?.kolorKolnierza ?? ""; }
   // mankiety edycji (obszycie: 1–2 paski przy brzegu rękawa; bramkarz — przy nadgarstku)
   if (rzutRekawow && ed.mankiety?.length) for (const P of [przod, tyl]) for (const st of [1, -1] as const) ed.mankiety.slice(0, 2).forEach((k, i) => p.bramkarz ? pasRekawa(P, st, 0.1 + i * 0.012, 0.112 + i * 0.012, k, true) : pasRekawa(P, st, 0.112 + i * 0.012, 0.124 + i * 0.012, k));
   // opaski: kapitańska na lewym rękawie (+x), żałobna na lewym (u kapitana — na prawym)
@@ -265,25 +280,25 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   const wzorzysty = p.wzor !== "jednolity" && p.wzor !== "rekaw";
   const obwNapisu = wzorzysty ? (jasnosc(kolN) > 0.5 ? "#151515" : "#ffffff") : roznica(p.dodatek, p.baza) > 200 && roznica(p.dodatek, kolN) > 200 ? p.dodatek : null;
   // ——— przód: herb (lewa pierś zawodnika = +x), producent (prawa pierś), sponsor główny, naszywka ligi (prawy rękaw = −x), sponsor rękawa (lewy) ———
-  if (p.herb) { const im = await obrazOstry(p.herb, m2p(przod, 0.085)); if (im) { const s = m2p(przod, 0.085), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s : s * a, h = a > 1 ? s / a : s; g.drawImage(im, px(przod, 0.088) - w / 2, py(przod, 1.455) - h / 2, w, h); } }
-  if (ed.herbJubileuszowy) wieniec(przod, 0.088, 1.455, ed.herbJubileuszowy.kolor, ed.herbJubileuszowy.od, ed.herbJubileuszowy.do);
+  const uk = ukladPiersi(p); // jedno źródło położeń przodu (ukladPiersi.ts): kołnierz → śliniak → herb i producent → sponsor; malowanie i tester kolizji
+  if (p.herb) { const im = await obrazOstry(p.herb, m2p(przod, 0.085)); if (im) { const s = m2p(przod, 0.085), a = im.naturalWidth / Math.max(1, im.naturalHeight); const w = a > 1 ? s : s * a, h = a > 1 ? s / a : s; g.drawImage(im, px(przod, uk.herb.cx) - w / 2, py(przod, uk.herb.cy) - h / 2, w, h); } }
+  if (ed.herbJubileuszowy) wieniec(przod, uk.herb.cx, uk.herb.cy, ed.herbJubileuszowy.kolor, ed.herbJubileuszowy.od, ed.herbJubileuszowy.do);
   if (sp.producent) {
     const kol = kolorNadruku(p.baza);
     const im = await obrazOstry(uriLogo(sp.producent, { uklad: "znak", mono: kol }), m2p(przod, 0.045));
-    if (im) { const s = m2p(przod, 0.045); g.drawImage(im, px(przod, -0.088) - s / 2, py(przod, 1.465) - s / 2, s, s); }
+    if (im) { const s = m2p(przod, 0.045); g.drawImage(im, px(przod, uk.producent.cx) - s / 2, py(przod, uk.producent.cy) - s / 2, s, s); }
   }
-  await nadruk(przod, ed.piersCharytatywna ?? sp.piers, p.baza, 0, p.kolnierz === "V" ? 1.325 : 1.34, 0.27, 0.105, "poziomy", wzorzysty);
+  if (uk.sponsor) await nadruk(przod, ed.piersCharytatywna ?? sp.piers, p.baza, uk.sponsor.cx, uk.sponsor.cy, uk.sponsor.w, uk.sponsor.h, "poziomy", wzorzysty);
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
   // prawy rękaw (−x): naszywka rozgrywek, pod nią druga (sponsor rozgrywek 1. Ligi / kampania UEFA) — mniejsza
   if (rzutRekawow) for (const [i, n] of nzw.prawy.slice(0, 2).entries()) await naszywkaNa(przod, n, -0.275, i ? 1.41 : nzw.prawy.length > 1 ? 1.482 : 1.47, i ? 0.048 : nzw.prawy.length > 1 ? 0.062 : 0.072, kolorRekawaProjektu(p));
   // lewy rękaw (+x): naszywka (np. kampania reprezentacji; STS Puchar Polski jest na prawym rękawie i na śliniaku) — sponsor rękawa niżej
   if (rzutRekawow) for (const n of nzw.lewy.slice(0, 1)) await naszywkaNa(przod, n, 0.275, 1.482, 0.062, kolorRekawaProjektu(p));
   // śliniak: przód pod kołnierzykiem, centralnie (sponsor tytularny Betclic 1./2./3. Ligi; logo STS w Pucharze i Superpucharze Polski)
-  if (nzw.sliniak) { // szeroki znak (Betclic ≈4:1) tuż pod kołnierzem, nad herbem; ≤96 cm² (Podręcznik 2025/26 art. 3 ust. 1c)
-    const sl = nzw.sliniak, hS = Math.min(0.036, (p.kolnierz === "V" ? 0.094 : 0.112) / Math.max(0.5, sl.prop));
-    await naszywkaNa(przod, sl, 0, sl.prop > 1.6 ? (p.kolnierz === "V" ? 1.432 : p.kolnierz === "polo" ? 1.5 : 1.518) : p.kolnierz === "V" ? 1.425 : 1.445, hS, p.baza);
-  }
-  for (const [i, n] of nzw.nadHerbem.slice(0, 2).entries()) await naszywkaNa(przod, n, 0.088 + i * 0.05 - (nzw.nadHerbem.length > 1 ? 0.025 : 0), 1.512, 0.022, p.baza);
+  // śliniak i znaki nad herbem — ukladPiersi (Podręcznik PZPN art. 6 ust. 22: pod kołnierzykiem, centralnie; bez kolizji z herbem i producentem)
+  if (uk.numer && p.numer) napis(przod, p.numer, uk.numer.cx, uk.numer.cy, uk.numer.h, uk.numer.w, kolN, obwNapisu, 0.13); // numer z przodu (reprezentacje)
+  if (nzw.sliniak && uk.sliniak) await naszywkaNa(przod, nzw.sliniak, uk.sliniak.cx, uk.sliniak.cy, uk.sliniak.h, p.baza);
+  for (const [i, n] of nzw.nadHerbem.slice(0, 2).entries()) { const r = uk.nadHerbem[i]; await naszywkaNa(przod, { ...n, prop: r.w / r.h }, r.cx, r.cy, r.h, p.baza); }
   const kolRekawa = p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza;
   if (rzutRekawow) await nadruk(przod, sp.rekaw, kolRekawa, 0.275, nzw.lewy.length ? 1.415 : 1.475, 0.09, nzw.lewy.length ? 0.04 : 0.05, "napis");
   // ——— tył: kark, sponsor nad nazwiskiem, nazwisko, numer, sponsor pod numerem ———
@@ -320,7 +335,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
 // zewnętrzna strona; na lewym rękawie kąt rośnie w lewo, żeby napisy czytały się z zewnątrz), oś pionowa — odległość od barku
 // (0 … REKAW.TL m). Co i gdzie — WYŁĄCZNIE z planu engine/generatorNaszywek/rekawy.ts (planRekawow), ten sam w testerze.
 /** Kolor rękawa koszulki (wzór „rękaw” i połówki — kolor dodatkowy). */
-export function kolorRekawaProjektu(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad">): string { return p.wyglad?.rekawy?.kolor ?? (p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza); }
+export function kolorRekawaProjektu(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad">): string { return kolorBielizny({ koszulka: p.baza, dodatek: p.dodatek, wzor: p.wzor, spodenki: p.baza, getry: p.baza, rekaw: p.wyglad?.rekawy?.kolor }).termo; } // jedno źródło: generatorUbioru.kolorBielizny
 /** Wejście planu rękawów z projektu stroju. */
 export function wejscieRekawow(p: ProjektStroju): WejscieRekawow {
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };

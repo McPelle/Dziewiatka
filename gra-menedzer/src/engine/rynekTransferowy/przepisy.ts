@@ -57,7 +57,7 @@ export function stanOkna(s: StanGry, poziom = s.kluby[s.mojKlub]?.poziom ?? 1): 
   if (otwarte && !biezace && nastepne && nastepne.od.getTime() - t < 45 * 864e5) { biezace = nastepne; nastepne = okna.find((o) => o.od.getTime() > biezace!.do.getTime()); } // przerwa letnia: okno „za pasem”
   let dni = biezace ? Math.max(0, Math.round((biezace.do.getTime() - t) / 864e5)) : null;
   if (ostatniTydzien) dni = Math.max(0, 4 - (s.dzien ?? 0));
-  return { otwarte, nazwa: biezace?.nazwa ?? (otwarte ? "letnie" : null), dniDoKonca: otwarte ? dni : null, ostatniDzien: otwarte && ostatniTydzien && dni === 0, ostatniTydzien, nastepne, biezace, zawodowe };
+  return { otwarte, nazwa: biezace?.nazwa ?? (otwarte ? (dzis.getMonth() >= 5 && dzis.getMonth() <= 9 ? "letnie" : "zimowe") : null), dniDoKonca: otwarte ? dni : null, ostatniDzien: otwarte && ostatniTydzien && dni === 0, ostatniTydzien, nastepne, biezace, zawodowe };
 }
 
 /** Limit wypożyczeń w danym sezonie wg FIFA RSTP art. 10 (okres przejściowy). */

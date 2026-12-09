@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from wspolne import pobierz, log  # noqa: E402
 
 BAZA = "https://regiowyniki.pl"
-SEZON = "2026/2027"
+SEZON = os.environ.get("DZ_SEZON_REGIO", "2026/2027")  # hak programu aktualizacja-swiata (tryb sezon)
 # Województwa audytu — wszystkie 16 (10 ręcznych + 6 z generatora scripts/wojewodztwa).
 WOJ = ["Dolnoslaskie", "Kujawsko-Pomorskie", "Lubuskie", "Malopolskie", "Opolskie", "Podlaskie", "Pomorskie",
        "Slaskie", "Warminsko-Mazurskie", "Zachodniopomorskie",

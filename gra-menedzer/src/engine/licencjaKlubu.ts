@@ -13,6 +13,7 @@ import { odm } from "./losuj";
 import { zKlubem } from "./odmiana";
 import { odlegloscDrogowa } from "../data/miasta";
 import { wojKlubu } from "./regiony";
+import { wLidze } from "./audyt2026/ligi";
 
 /** Minimalna liczba miejsc siedzących wg szczebla (1 = Ekstraklasa): PZPN 2026/27 — ESA 4500 (1000 zadaszonych),
  *  1. Liga 2000, 2. Liga 900, 3. Liga 500. Niżej — bez wymogu pojemności w licencji. */
@@ -49,21 +50,21 @@ export function proceduraLicencyjna(s: StanGry, r: number, n: number): string[] 
   const pol = Math.ceil(n / 2);
   if (r === pol - 1) {
     out.push(ma >= min
-      ? `📑 Wniosek licencyjny (${komisja}): klub ubiega się także o licencję na ${nazwaCel} — stadion na ${odm(ma, "miejsce", "miejsca", "miejsc")} spełnia wymóg ${min.toLocaleString("pl")} miejsc.`
-      : `📑 Wniosek licencyjny (${komisja}): licencja na ${nazwaCel} wymaga stadionu z min. ${min.toLocaleString("pl")} miejscami siedzącymi — wasz ma ${ma.toLocaleString("pl")}. Do decyzji wiosną rozbudujcie trybuny (Stadion → budowy) albo komisja oceni umowę na stadion zastępczy w województwie. Bez licencji nie ma awansu ani baraży o awans.`);
+      ? `📑 Wniosek licencyjny (${komisja}): klub ubiega się także o licencję na grę ${wLidze(nazwaCel)} — stadion na ${odm(ma, "miejsce", "miejsca", "miejsc")} spełnia wymóg ${min.toLocaleString("pl")} miejsc.`
+      : `📑 Wniosek licencyjny (${komisja}): licencja na grę ${wLidze(nazwaCel)} wymaga stadionu z min. ${min.toLocaleString("pl")} miejscami siedzącymi — wasz ma ${ma.toLocaleString("pl")}. Do decyzji wiosną rozbudujcie trybuny (Stadion → budowy) albo komisja oceni umowę na stadion zastępczy w województwie. Bez licencji nie ma awansu ani baraży o awans.`);
   }
   if (r === n - 6 && s.licencjaAwans?.sezon !== s.sezon) {
     if (ma >= min) {
       s.licencjaAwans = { sezon: s.sezon, przyznana: true };
-      out.push(`✅ ${komisja}: licencja na ${nazwaCel} przyznana — w razie awansu klub może grać na własnym stadionie.`);
+      out.push(`✅ ${komisja}: licencja na grę ${wLidze(nazwaCel)} przyznana — w razie awansu klub może grać na własnym stadionie.`);
     } else {
       const zast = znajdzStadionZastepczy(s, k, min);
       if (zast) {
         s.licencjaAwans = { sezon: s.sezon, przyznana: true, zastepczyId: zast.id };
-        out.push(`🟡 ${komisja}: licencja na ${nazwaCel} przyznana z nadzorem infrastrukturalnym — wasz stadion na ${odm(ma, "miejsce", "miejsca", "miejsc")} nie spełnia wymogu ${min.toLocaleString("pl")} miejsc, więc w razie awansu mecze u siebie rozegracie na obiekcie „${zast.stadion}” (${zast.miasto}, ${odm(zast.pojemnosc ?? 0, "miejsce", "miejsca", "miejsc")}) na podstawie umowy ${zKlubem(zast.nazwa)} — do czasu rozbudowy własnego obiektu.`);
+        out.push(`🟡 ${komisja}: licencja na grę ${wLidze(nazwaCel)} przyznana z nadzorem infrastrukturalnym — wasz stadion na ${odm(ma, "miejsce", "miejsca", "miejsc")} nie spełnia wymogu ${min.toLocaleString("pl")} miejsc, więc w razie awansu mecze u siebie rozegracie na obiekcie „${zast.stadion}” (${zast.miasto}, ${odm(zast.pojemnosc ?? 0, "miejsce", "miejsca", "miejsc")}) na podstawie umowy ${zKlubem(zast.nazwa)} — do czasu rozbudowy własnego obiektu.`);
       } else {
         s.licencjaAwans = { sezon: s.sezon, przyznana: false };
-        out.push(`⛔ ${komisja}: odmowa licencji na ${nazwaCel} — stadion ma ${odm(ma, "miejsce", "miejsca", "miejsc")} (wymóg ${min.toLocaleString("pl")}), a w województwie nie ma obiektu, z którego klub mógłby korzystać. Nawet zajmując miejsce premiowane awansem, nie awansujecie ani nie zagracie w barażach — miejsce przejdzie na kolejną drużynę.`);
+        out.push(`⛔ ${komisja}: odmowa licencji na grę ${wLidze(nazwaCel)} — stadion ma ${odm(ma, "miejsce", "miejsca", "miejsc")} (wymóg ${min.toLocaleString("pl")}), a w województwie nie ma obiektu, z którego klub mógłby korzystać. Nawet zajmując miejsce premiowane awansem, nie awansujecie ani nie zagracie w barażach — miejsce przejdzie na kolejną drużynę.`);
       }
     }
   }

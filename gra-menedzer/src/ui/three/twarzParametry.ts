@@ -29,6 +29,7 @@ export interface OsobaTwarzy {
   cechy?: { skora?: number; wlosy?: number; stylWlosow?: number; zarost?: number };
   /** strój na portrecie (koszulka 3D z kołnierzem): barwy i wzór kompletu, sponsor na piersi, herb (uri) */
   stroj?: { baza: string; dodatek: string; wzor?: string; sponsor?: string; herb?: string;
+    /** kołnierz kompletu (Kit.kolnierz: kod generatora „K1.…” #1155 albo dawny krój); brak — gra dobiera krój z barw */ kolnierz?: string;
     /** rękawy jak w meczu (wzorStroju.malujRekawy): naszywki rozgrywek, opaska kapitana, wygląd rękawów kompletu */
     naszywki?: import("./wzorStroju").NaszywkiProjektu; opaska?: { kolor: string; napis: string; obwodka?: string }; wyglad?: import("./wzorStroju").WygladKompletu };
 }
@@ -406,7 +407,7 @@ export function dnaTwarzy(o: OsobaTwarzy): number { return o.dna != null ? o.dna
 export function kluczPortretu(o: OsobaTwarzy): string {
   const n = o.nastroj ?? 0, nb = n > 0.35 ? 1 : n < -0.35 ? -1 : 0;
   const c = o.cechy ? `${o.cechy.skora ?? ""},${o.cechy.wlosy ?? ""},${o.cechy.stylWlosow ?? ""},${o.cechy.zarost ?? ""}` : "";
-  const st = o.stroj && !o.przezroczyste ? `${o.stroj.baza}${o.stroj.dodatek}${o.stroj.wzor ?? ""}${o.stroj.sponsor ?? ""}${o.stroj.herb ? o.stroj.herb.length + o.stroj.herb.slice(-24) : ""}` : "";
+  const st = o.stroj && !o.przezroczyste ? `${o.stroj.baza}${o.stroj.dodatek}${o.stroj.wzor ?? ""}${o.stroj.sponsor ?? ""}${o.stroj.herb ? o.stroj.herb.length + o.stroj.herb.slice(-24) : ""}${o.stroj.kolnierz ?? ""}` : "";
   const pz = o.cechy?.wlosy != null && postarzanieZdjec() ? "|pz" : ""; // wygląd ze zdjęcia postarzany (ustawienie gracza)
   const zn = cechyRealne(o), rz = zn ? `|r${hash32(JSON.stringify(zn)).toString(36)}` : ""; // cechy realnej osoby — zmiana danych = nowy portret tylko tej osoby
   return `v${WERSJA}${pz}${rz}|${st}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;

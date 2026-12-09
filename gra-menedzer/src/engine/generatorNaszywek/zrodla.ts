@@ -51,6 +51,11 @@ export const ZRODLA = {
     url: "https://www.pzpn.pl/public/system/files/site_content/691/316-Puchar%20Polski%202012-2013%20-%20Prawa%20marketingowe%20i%20medialne.pdf",
     fragment: "od 1/32 logotyp PP na OBU rękawkach koszulki (7×7 cm, połowa wysokości rękawa); tablica centralna 6×1 m; od 1/4 finału — udostępnienie PZPN wszelkich powierzchni reklamowych stadionu i ścianek sponsorskich",
   },
+  uefaEq2026art34: {
+    tytul: "UEFA Equipment Regulations (Edition 2026), Article 34 Match-related representations",
+    url: "https://rfef.es/sites/default/files/pdf/circulares/Circ_81_con_anexos_-_Equipment.pdf",
+    fragment: "34.01 w finałach pucharów klubowych (oraz w meczach eliminacji i turniejów reprezentacji) na koszulce może być opis meczu: data, miasto i oznaczenie obu drużyn; 34.02 na wysokości piersi, ≤50 cm², litery ≤2 cm; 34.03 innych oznaczeń nie wolno bez zgody UEFA",
+  },
   uefaEq2026: {
     tytul: "UEFA Equipment Regulations (Edition 2026), zał. do okólnika UEFA nr 36/2026 (okólnik RFEF nr 81)",
     url: "https://rfef.es/sites/default/files/pdf/circulares/Circ_81_con_anexos_-_Equipment.pdf",

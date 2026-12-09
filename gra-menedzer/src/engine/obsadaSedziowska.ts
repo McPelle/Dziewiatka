@@ -18,6 +18,7 @@ import { wybierz } from "./losuj";
 import { IMIONA, NAZWISKA } from "../data/nazwy";
 import type { StanGry, Wynik } from "./types";
 import { czKlubu } from "./audyt2026/rodzaj";
+import { dopKlubu, dopOsoby } from "./odmiana";
 
 export type Szczebel = "ekstraklasa" | "1liga" | "2liga" | "3liga" | "4liga" | "5liga" | "okregowa" | "A" | "B" | "C";
 
@@ -119,7 +120,7 @@ export function obsadaPoMeczu(s: StanGry, w: Wynik | undefined, wiad: (t: string
   if (gole.length && r < 0.4) {
     const g = wybierz(gole); const z = s.zawodnicy[g.zawodnikId]; const k = s.kluby[g.klubId];
     const rywal = g.klubId === w.dom ? gosc : dom;
-    opis = `W ${g.min}. min gol ${z ? `${z.imie ? `${z.imie[0]}. ` : ""}${z.nazwisko}` : "zawodnika"} (${k?.nazwa}) padł — zdaniem ${rywal.nazwa} — z pozycji spalonej. Sędzia był sam, uznał bramkę; protesty ławki ${rywal.nazwa}.`;
+    opis = `W ${g.min}. min gol ${z ? `${z.imie ? `${z.imie[0]}. ` : ""}${dopOsoby({ imie: "", nazwisko: z.nazwisko, kraj: z.kraj })}` : "zawodnika"} (${k?.nazwa}) padł — zdaniem ${dopKlubu(rywal.nazwa)} — z pozycji spalonej. Sędzia był sam, uznał bramkę; protesty ławki ${dopKlubu(rywal.nazwa)}.`; // łowca N2: dopełniacz
   } else if (r < 0.65) {
     const k = wybierz([dom, gosc]);
     opis = `${k.nazwa} ${czKlubu(k.nazwa, "miał", "mieli")} anulowaną bramkę za „spalonego”, którego — wg relacji z trybun — nie było. Sędzia bez asystentów z obsady musiał ocenić sytuację z kilkudziesięciu metrów.`;

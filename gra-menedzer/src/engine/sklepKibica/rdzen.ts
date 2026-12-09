@@ -75,7 +75,12 @@ const MN_BAZY = [4.2, 3.6, 3.8, 3.6, 3.4, 3.1, 3, 3, 3, 3, 3, 3];
 /** Średnia frekwencja szacowana (jak bilans kolejki) — ograniczona pojemnością. */
 export function sredniaFrekwencja(s: StanGry, k = mojKlub(s)): number {
   const w = WIDZOWIE[ip(k.poziom)] * (0.6 + k.renoma * 0.8);
-  return Math.max(10, Math.min(w, (k.pojemnosc || w) * 0.95));
+  const szac = Math.max(10, Math.min(w, (k.pojemnosc || w) * 0.95));
+  // Audyt 9.12 (pkt 8, hak agenta finansów): po kilku meczach u siebie liczy się PRAWDZIWA frekwencja sezonu (wyniki, passa,
+  // zaufanie kibiców) — popyt idzie za kibicami, nie za samym szczeblem. Średnia ważona: im więcej meczów, tym więcej faktów.
+  const f = s.frekwencjaSezonu;
+  if (f && f.klubId === k.id && f.mecze > 0) { const wf = Math.min(0.85, f.mecze / 8); return Math.max(10, szac * (1 - wf) + (f.suma / f.mecze) * wf); }
+  return szac;
 }
 /** Baza kibiców kupujących pamiątki (frekwencja × zasięg × zaufanie; online poszerza zasięg). */
 export function bazaKibicow(s: StanGry, st = stanSklepuKibica(s)): number {
@@ -308,6 +313,9 @@ function sprzedaj(s: StanGry, st: StanSklepuKibica, sz: SzablonProduktu, p: Pozy
       rozdzielNazwiska(s, st, ileN, los);
     }
   }
+  // Audyt 9.12 (pkt 8, hak agenta finansów): ceny w sklepie są brutto — do kasy klubu trafia przychód NETTO (VAT należny
+  // odprowadza się do urzędu skarbowego): 23% na odzież i gadżety, 5% na drukowane programy i gazetki meczowe.
+  przychod /= sz.id === "program" || sz.id === "gazetka" ? 1.05 : 1.23;
   p.stan -= szt; p.szt += szt; p.przychod += przychod;
   w.szt += szt; w.przychod += przychod; w.koszt += koszt + biezace; w.biezace += biezace;
   for (const [kn, v] of Object.entries(kanal) as [KanalSprzedazy, number][]) w.kanaly[kn] = (w.kanaly[kn] ?? 0) + przychod * (v / sumaK);

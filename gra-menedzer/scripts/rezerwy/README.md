@@ -10,7 +10,7 @@ Ciężkie polecenia tylko przez kolejkę: `flock …/scratchpad/ciezkie.lock -c 
 
 | polecenie | co robi |
 |---|---|
-| `npx tsx scripts/rezerwy/tester.ts [--ziarna 2026,7,42] [--sezony 2] [--kariery E,III,B,REZ,POM]` | kariery na prawdziwych ścieżkach (każda w osobnym procesie). Sprawdza: brak dominacji rezerw (% zwycięstw, najdłuższa seria, odsetek mistrzostw, porównanie z klubami samodzielnymi tej samej ligi), przepisy niezależnym licznikiem minut (48 h, 450 min w półroczu dla rocznika > 22, 2/3 meczów, zasada klubu 5/3), sekcję rezerw (brak sponsorów, dotacji gminy, sklepu, celu „Awans” bez prawa awansu, klub-matka płaci przydział), akcje gracza (plan na kolejkę, odmowy, stałe przesunięcia w obie strony). Kod wyjścia 1 = błąd. |
+| `npx tsx scripts/rezerwy/tester.ts [--ziarna 2026,7,42] [--sezony 2] [--kariery E,III,B,REZ,POM]` | kariery na prawdziwych ścieżkach (każda w osobnym procesie). Sprawdza: brak dominacji rezerw (% zwycięstw, najdłuższa seria, odsetek mistrzostw, porównanie z klubami samodzielnymi tej samej ligi; błąd: ≥ 85% zwycięstw lub seria ≥ 15 ponad najlepszy klub samodzielny tych lig albo seria ≥ 20), przepisy niezależnym licznikiem minut (48 h, 450 min w półroczu dla rocznika > 22, 2/3 meczów, zasada klubu 5/3), sekcję rezerw (brak sponsorów, dotacji gminy, sklepu, celu „Awans” bez prawa awansu, klub-matka płaci przydział), akcje gracza (plan na kolejkę, odmowy, stałe przesunięcia w obie strony). Kod wyjścia 1 = błąd. |
 | `npx tsx scripts/rezerwy/tester.ts --jedna <ziarno> <tryb> <sezony>` | jedna kariera (wynik JSON) — do diagnozy |
 | `npx tsx scripts/rezerwy/zapis.ts <plik.json> [--tryb E\|REZ] [--kolejki 6]` | zapis kariery do zrzutów: E — trener klubu Ekstraklasy z rezerwami (plan ręczny, przesunięcia, dziennik meczów rezerw), REZ — trener drużyny rezerw (sekcja) |
 | `bash scripts/studio-grafiki/szybki.sh <build>` + `node scripts/rezerwy/zrzuty.mjs <wyjście> --katalog <build> --zapis-e e.json --zapis-rez rez.json [--profil iphone,android]` | zrzuty DPR 2 (iPhone 390×844, Pixel 7 412×915): zakładki ekranu Rezerwy strona po stronie, zasady, panel sekcji, Więcej → Sponsorzy / Sklep kibica w sekcji; `pomiar.json` (ucięte teksty, cele < 44 px, tekst poza ekranem, błędy strony) |
@@ -27,4 +27,6 @@ drużynie w półroczu (1.07–31.12 / od 1.01); III liga i niżej — po 2/3 me
 zakończeniu sezonu wyższej drużyny — tylko zawodnicy z ponad połową meczów drużyny niższej. Inne ZPN: wariant ostrożny
 (wzór) z oznaczeniem „do potwierdzenia” w kodzie (`src/engine/rezerwyKlubu/przepisy.ts`, nagłówek ze źródłami).
 Liczba zawodników z pierwszej drużyny w meczu rezerw nie jest regulowana przez przepisy — w grze to zasada klubu
-(`POLITYKA_KLUBU`: najwyżej 5, w tym 3 starszych niż młodzieżowcy; 2, gdy rezerwy są tylko jeden poziom niżej).
+(`POLITYKA_KLUBU`: najwyżej 5, w tym 3 starszych niż młodzieżowcy; 2, gdy rezerwy są tylko jeden poziom niżej; AI i asystent:
+najwyżej 2 zawodników „klasy ponad ligę” — OVR > mediana ligi rezerw + 4 — a 1, gdy rezerwy grają 3+ szczeble niżej).
+Kadry rezerw: `src/engine/rezerwyKlubu/silaRezerw.ts` (generowani zawodnicy spoza wieku talentów sprowadzeni do poziomu ligi).

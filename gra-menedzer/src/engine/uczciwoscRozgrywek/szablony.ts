@@ -2,7 +2,7 @@
 // skutki w Wydziale Dyscypliny (orzeczenieSpecjalne), kasie, zaufaniu, pauzach zawodników i zakazie ławki trenera.
 // Zasady treści: bez prawdziwych osób i firm (zawodnicy wyłącznie generowani — realnym nie przypisujemy afer), bez nazw
 // bukmacherów, bez zachęty do hazardu: hazard i ustawianie meczów zawsze kończą się źle, a uczciwe zgłoszenie — dobrze.
-import type { StanGry, Zawodnik } from "../types";
+import type { Zawodnik } from "../types";
 import type { Kontekst, Szablon, Lancuch } from "../generatorWydarzen/typy";
 import type { Rng } from "../generatorWydarzen/los";
 import { kibice, morale, moraleDruzyny, relacja, skutki, zarzad } from "../generatorWydarzen/efekty";
@@ -12,8 +12,7 @@ import { orzeczenieSpecjalne, stanDyscypliny } from "../generatorDyscypliny";
 import { KANAL, KARA, PODSTAWA, POSREDNICY, ZAMOWIENIA, meczeZaMiesiace } from "./przepisy";
 import { stanUczciwosci, wpisz } from "./stan";
 import { zKlubem } from "../odmiana";
-// wpłata/wydatek klubu — do czasu wejścia księgi finansów (ksiegaFinansow/ksiega.wplac, ta sama sygnatura)
-const wplac = (s: StanGry, klubId: string, kwota: number, _kat: string): void => { const k = s.kluby[klubId]; if (k && kwota && Number.isFinite(kwota)) k.kasa += kwota; };
+import { wplac } from "../ksiegaFinansow/ksiega";
 
 const generowani = (c: Kontekst) => c.kadra.filter((z) => !z.realny && z.wiek >= 17);
 const meczeMian = (n: number) => (n === 1 ? "1 mecz" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? `${n} mecze` : `${n} meczów`);

@@ -157,6 +157,12 @@ function wykluczenie(c: Ctx, k: Klub, z: Zawodnik, pauza: number, opisMoj: strin
 
 // ——— 2. Trener gracza: napomnienia i wydalenia z ławki ———
 const POWODY_TRENERA_Z = ["protesty po odgwizdanym spalonym", "wyjście ze strefy technicznej", "dyskusja z sędzią technicznym o zmianie", "ironiczne oklaski po decyzji sędziego", "kopnięcie butelki z wodą po straconym golu", "głośne komentowanie decyzji asystenta"];
+/** Łowca N5: bez sędziego technicznego (IV sędziego) poniżej szczebla centralnego i bez asystentów w klasach A–C (sam sędzia główny). */
+function powodyNaSzczebel(s: StanGry, poziom: number, lista: string[]): string[] {
+  const klasa = /klasa [abc]/i.test(s.ligi[poziom - 1]?.nazwa ?? "");
+  const out = lista.filter((p) => !(poziom > 3 && /sędzi\S* techniczn/.test(p)) && !(klasa && /asystent/.test(p)));
+  return out.length ? out : lista;
+}
 const POWODY_TRENERA_C = ["niesportowe zachowanie wobec sędziego po końcowym gwizdku", "drugie napomnienie w meczu (dalsze protesty)", "wbiegnięcie na boisko w trakcie gry", "obraźliwe słowa pod adresem sędziego asystenta"];
 
 function trener(c: Ctx, w: Wynik | undefined): string[] {
@@ -165,7 +171,7 @@ function trener(c: Ctx, w: Wynik | undefined): string[] {
   // odbywanie kary: mecz klubu po kolejce nałożenia
   if (w && D.trener.zakaz > 0 && D.trener.odKolejki < r) {
     D.trener.zakaz--;
-    out.push(D.trener.zakaz > 0 ? `🪑 Mecz z trybun — kara zakazu ławki: zostało ${meczeMian(D.trener.zakaz)}. Drużynę z linii prowadził asystent.` : "🪑 Kara odbyta — w następnym meczu wracasz na ławkę.");
+    out.push(D.trener.zakaz > 0 ? `🪑 Mecz z trybun — kara zakazu ławki: ${D.trener.zakaz === 1 ? "został 1 mecz" : D.trener.zakaz % 10 >= 2 && D.trener.zakaz % 10 <= 4 && (D.trener.zakaz % 100 < 12 || D.trener.zakaz % 100 > 14) ? `zostały ${D.trener.zakaz} mecze` : `zostało ${D.trener.zakaz} meczów`}. Drużynę z linii prowadził asystent.` : "🪑 Kara odbyta — w następnym meczu wracasz na ławkę.");
   }
   if (!w || w.walkower) return out;
   const los = new Los("dyscyplina-trener", (s as { trenerDna?: number }).trenerDna, s.sezon, r);
@@ -178,7 +184,7 @@ function trener(c: Ctx, w: Wynik | undefined): string[] {
   const live = zBoiska ? (zBoiska.some((k) => k.typ === "czerwona") ? "czerwona" : zBoiska.length ? "zolta" : null) : undefined;
   const powLive = zBoiska?.find((k) => k.typ === live)?.powod;
   if (live === "czerwona" || (live === undefined && los.szansa(0.009 * emocje))) {
-    const pow = powLive ?? los.z(POWODY_TRENERA_C); const ciezkie = /obraźliwe|niesportowe/.test(pow);
+    const pow = powLive ?? los.z(powodyNaSzczebel(s, mk.poziom, POWODY_TRENERA_C)); const ciezkie = /obraźliwe|niesportowe/.test(pow);
     const wym = 1 + (ciezkie ? los.int(1, 2) : 0); const kwota = ciezkie ? zaokr(skalaKar(mk.poziom) * 0.1) : 0;
     D.trener.zakaz += wym; D.trener.odKolejki = r; if (kwota) mk.kasa -= kwota;
     const o = dodaj(c, { organ: c.org.kod, podmiot: "trener", klubId: mk.id, osoba: "trener pierwszej drużyny", moje: true, pewne: !ciezkie, wymiar: wym, kwota: kwota || undefined,
@@ -189,7 +195,7 @@ function trener(c: Ctx, w: Wynik | undefined): string[] {
   } else if (live === "zolta" || (live === undefined && los.szansa(baza * emocje))) {
     D.trener.zolte++;
     const pauza = PAUZA_ZA_NAPOMNIENIA.pauza(D.trener.zolte);
-    const pow = powLive ?? los.z(POWODY_TRENERA_Z);
+    const pow = powLive ?? los.z(powodyNaSzczebel(s, mk.poziom, POWODY_TRENERA_Z));
     if (pauza) {
       D.trener.zakaz += pauza; D.trener.odKolejki = r;
       dodaj(c, { organ: c.org.kod, podmiot: "trener", klubId: mk.id, osoba: "trener pierwszej drużyny", moje: true, pewne: true, wymiar: pauza,

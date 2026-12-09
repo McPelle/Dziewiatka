@@ -1,0 +1,120 @@
+{
+ "sezon": "2026/27",
+ "_opis": "Konfiguracja sezonu dla programu aktualizacji świata. Plik na KAŻDY sezon (konfig/sezony/RRRR-RR.json); brakujący tworzy program z poprzedniego (szablon) i wypisuje pola do potwierdzenia. Daty włącznie RRRR-MM-DD.",
+ "status": {
+  "potwierdzone": [
+   "zrodla.id90",
+   "zrodla.ligiTM",
+   "okna",
+   "ligi.nazwy",
+   "ligi.liczebnosc",
+   "przepisy.mlodziezowiec",
+   "przepisy.limityKadr"
+  ],
+  "doPotwierdzenia": [
+   "kalendarz (daty rund — w grze typowe terminy z src/engine/kalendarz.ts; tu formalne granice sezonu PZPN)"
+  ],
+  "utworzony": "2026-12-09"
+ },
+ "zrodla": {
+  "id90": 109,
+  "rokTM": 2026,
+  "regio": "2026/2027",
+  "pelny": "2026/2027",
+  "en": "2026–27",
+  "ligiTM": [
+   {
+    "poziom": 1,
+    "kod": "PL1",
+    "slug": "pko-bp-ekstraklasa"
+   },
+   {
+    "poziom": 2,
+    "kod": "PL2",
+    "slug": "betclic-1-liga"
+   },
+   {
+    "poziom": 3,
+    "kod": "PL3",
+    "slug": "betclic-2-liga"
+   }
+  ]
+ },
+ "okna": {
+  "zawodowe": {
+   "lato": [
+    "2026-07-01",
+    "2026-09-08"
+   ],
+   "zima": [
+    "2027-02-01",
+    "2027-02-25"
+   ]
+  },
+  "amatorskie": {
+   "lato": [
+    "2026-07-01",
+    "2026-09-30"
+   ],
+   "zima": [
+    "2027-02-01",
+    "2027-04-10"
+   ]
+  },
+  "zrodlo": "Uchwała PZPN VIII/124 §23 (t.j. 23.10.2026) — letnie wg DRK, zimowe; letnie okno Ekstraklasy 2026 zamykane 9.09 (komunikat). Do lat 16: 1.07–30.09 i 1.02–start rundy wiosennej."
+ },
+ "ligi": {
+  "nazwy": {
+   "PKO BP Ekstraklasa": "PKO BP Ekstraklasa",
+   "Betclic 1. Liga": "Betclic 1. Liga",
+   "Betclic 2. Liga": "Betclic 2. Liga",
+   "Betclic 3. Liga": "Betclic 3. Liga"
+  },
+  "liczebnosc": {
+   "E": 18,
+   "1L": 18,
+   "2L": 18,
+   "3L": 18
+  },
+  "grupyIIIligi": 4,
+  "zrodlo": "PZPN / 90minut.pl (składy 2026/27); nazwy jak w grze (src/data/kluby.ts LIGI_NAZWY)"
+ },
+ "przepisy": {
+  "mlodziezowiec": {
+   "rocznikOd": 2006,
+   "liczba": {
+    "E": 0,
+    "1L": 1,
+    "2L": 2,
+    "3L": 2
+   },
+   "zrodlo": "Uchwała PZPN VI/78 art. 5 ust. 4 (wpis w src/engine/przepisyPzpn/rejestr.ts)"
+  },
+  "limityKadr": {
+   "ekstraklasa": 33,
+   "1liga": 28,
+   "2liga": 26,
+   "3liga": 26,
+   "protokol": 20
+  },
+  "listaA": {
+   "max": 25,
+   "dowolne": 17,
+   "federacja": 5,
+   "klub": 3
+  },
+  "listaB": {
+   "wiekMax": 21,
+   "obcyMax": 5,
+   "maxGra": 8
+  },
+  "zrodlo": "src/engine/kadryLimity/przepisy.ts (regulamin Ekstraklasy art. 9; I–III liga granice gry)"
+ },
+ "kalendarz": {
+  "startSezonu": "2026-07-01",
+  "koniecRundyJesiennej": "2026-12-13",
+  "startRundyWiosennej": "2027-01-30",
+  "koniecSezonu": "2027-06-30",
+  "zrodlo": "formalne granice sezonu PZPN (1.07–30.06); rundy wg typowych terminów gry (src/engine/kalendarz.ts) — do potwierdzenia terminarzem"
+ }
+}

@@ -16,6 +16,7 @@ export interface TrenerAkademii {
   id: string; imie: string; nazwisko: string; dna: number; rola: RolaAkademii; licencja: LicencjaTrenera; wiek: number; pensja: number;
   /** kurs w toku: licencja po zakończeniu (tydzień gry sezon*100+kolejka) */
   kurs?: { licencja: LicencjaTrenera; doTyg: number };
+  zwloka?: number; // ile razy decyzja o licencji skończyła się „na razie nic” (łowca N30: druga zwłoka → eskalacja, kurs z urzędu)
 }
 export interface AkademiaL2R { klubId: string; trenerzy: TrenerAkademii[]; naruszenia: number; sezonKontroli?: number; licznik: number }
 

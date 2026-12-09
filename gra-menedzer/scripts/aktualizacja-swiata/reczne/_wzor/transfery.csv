@@ -1,0 +1,4 @@
+# Wzór — skopiuj do reczne/<RRRR-RR>/transfery.csv (np. reczne/2027-28/). Separator „;”, UTF-8, linie od # pomijane.
+# typ: przyjscie|odejscie; rodzaj: transfer|wypozyczenie|powrot|wolny|rozwiazanie|bez_klubu|koniec_kariery|rezerwy|junior
+data;typ;klub;osoba;inny;rodzaj;pozS;dataUr;kraj;numer;uwagi
+#2027-07-15;przyjscie;Lech Poznań;Jan Kowalski;Wisła Płock;transfer;SP;01.02.2001;;8;komunikat klubu

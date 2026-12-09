@@ -116,7 +116,7 @@ export async function otoczenieStadionuEuro(id: string): Promise<string | null> 
 export type WzorGry = "jednolity" | "pasy" | "rekaw" | "poziome" | "szarfa" | "polowki" | "szachownica";
 const WZOR: Record<NonNullable<KompletEuro["wzor"]>, WzorGry> = { gladki: "jednolity", pasy: "pasy", pasyPoziome: "poziome", polowki: "polowki", szarfa: "szarfa", kratka: "szachownica", rekawy: "rekaw" };
 /** Komplet w formacie generatora strojów gry (OpcjeStroju3D bez numeru/nazwiska/herbu/sponsorów). */
-export interface KompletGry { nazwa: string; baza: string; dodatek: string; wzor: WzorGry; spodenki: string; getry: string; kolnierz?: KompletEuro["kolnierz"]; zrodlo: "realny" | "generowany" }
+export interface KompletGry { nazwa: string; baza: string; dodatek: string; wzor: WzorGry; spodenki: string; getry: string; /** krój z danych ("okragly" | "v" | …) albo kod generatora kołnierzy („K1.…”) */ kolnierz?: string; /** krój z danych (podpowiedź generatora kołnierzy) */ kolnierzDane?: string; /** rola kompletu (kołnierze) */ rolaK?: "dom" | "wyj" | "trzeci"; zrodlo: "realny" | "generowany" }
 const ciemny = (h: string) => { const x = parseInt(h.slice(1), 16); return ((x >> 16) & 255) * 0.299 + ((x >> 8) & 255) * 0.587 + (x & 255) * 0.114 < 128; };
 export function kompletDoGry(c: KompletEuro, nazwa: string): KompletGry {
   const dodatek = c.kolor2 ?? (c.spodenki !== c.koszulka ? c.spodenki : ciemny(c.koszulka) ? "#ffffff" : "#111111");

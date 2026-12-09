@@ -12,7 +12,8 @@ import { naszywkiReprezentacji, type StanRepr } from "./reprezentacje";
 import { honorowaLM, klubowyMistrzSwiata, obroncaUefa, skrotZpnKlubu, triumfyUefa } from "./kluby";
 
 export type StanNaszywek = Pick<StanGry, "ligi" | "kluby" | "sezon"> & { trofeaKlubow?: StanGry["trofeaKlubow"]; historia?: StanGry["historia"]; mojKlub?: string } & StanRepr;
-export interface OpcjeNaszywek { /** zawodnik niepełnoletni (bez logotypu sponsora tytularnego-bukmachera) */ niepelnoletni?: boolean; /** data meczu (okolicznościowe) */ data?: Date; /** obrońca tytułu UEFA (odznaka titleholder) */ obroncaUefa?: boolean }
+export interface OpcjeNaszywek { /** zawodnik niepełnoletni (bez logotypu sponsora tytularnego-bukmachera) */ niepelnoletni?: boolean; /** data meczu (okolicznościowe) */ data?: Date; /** obrońca tytułu UEFA (odznaka titleholder) */ obroncaUefa?: boolean;
+  /** finał UEFA: miasto finału i skróty obu drużyn (opis meczu na piersi — UEFA Equipment Regulations 2026 art. 34.01) */ miastoFinalu?: string; druzynyFinalu?: [string, string] }
 
 const BETCLIC = { obwodka: "#9d0f1b", promien: 0.5 };
 
@@ -78,12 +79,21 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
       const obrNizszych = nizsze && obroncaUefa(s, klubId, nizsze) && !obroncaUefa(s, klubId, u) ? nizsze : null;
       const cel = obrNizszych ?? u, k = cel === "LE" ? "le" : cel === "LK" ? "lk" : "lm";
       const nazwa = { LM: "Ligi Mistrzów", LE: "Ligi Europy", LK: "Ligi Konferencji" }[cel]; // dopełniacz
-      const obr = !!obrNizszych || (!!o.obroncaUefa || obroncaUefa(s, klubId, u));
+      // odznaka obrońcy we WŁASNYCH rozgrywkach istnieje tylko w LM (43.02); regulaminy LE i LK 2026/27 art. 43 nie przewidują
+      // odznaki obrońcy LE w LE ani LK w LK (zwycięzca LE gra w LM, zwycięzca LK — w LE) — wtedy zwykła odznaka rozgrywek
+      const obr = !!obrNizszych || (u === "LM" && (!!o.obroncaUefa || obroncaUefa(s, klubId, u)));
       const t = triumfyUefa(s, klubId, cel), wielokr = t >= 5 || (cel === "LM" && honorowaLM(s, klubId));
       const liczba = t || (obr ? 1 : undefined);
       const wariant = obr ? ("obronca" as const) : wielokr ? ("honor" as const) : undefined;
       const wyd = obrNizszych ? ` (wydanie ${u === "LM" ? "Ligi Mistrzów" : "Ligi Europy"})` : "";
       out.push({ id: `uefa:${k}${wariant ? `:${wariant}` : ""}${obrNizszych ? `:w${u}` : ""}`, nazwa: `Odznaka ${obr ? "obrońcy trofeum — " : wielokr ? "wielokrotnego zwycięzcy — " : ""}${nazwa}${wyd}${wariant && liczba ? ` (${liczba}×)` : ""}`, emblemat: { typ: "odznaka", wzor: k, wariant, liczba: wariant ? liczba : undefined }, miejsce: "rekawPrawy", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V", zrodla: [zrodlo(u === "LM" ? "ucl2627art43" : u === "LE" ? "uel2627art43" : "uecl2627art43"), zrodlo("uefaArt37"), zrodlo("fundacjaUcl2122")], uwaga: "wyśrodkowana w strefie wolnej prawego rękawa, ≤50 cm²" });
+      // finał (UEFA Equipment Regulations 2026 art. 34.01–34.02): opis meczu na piersi — data, miasto i oznaczenia obu drużyn,
+      // ≤50 cm², litery ≤2 cm; w pozostałych fazach nie wolno (34.03). Wzór opisu jak w regulaminie: „18 JUNE 2016 · MARSEILLE”.
+      if (f === "final") {
+        const d = o.data, dz = d ? `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}` : "";
+        const tekst = ["FINAŁ", o.miastoFinalu?.toUpperCase(), dz, o.druzynyFinalu?.join(" – ")].filter(Boolean).join(" · ");
+        out.push({ id: "uefa:final", nazwa: "Opis meczu finałowego (data, miasto, drużyny)", emblemat: { typ: "tekst", tekst, tlo: "transparent", kolor: "#c9a227" }, miejsce: "piersNadHerbem", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V", zrodla: [zrodlo("uefaEq2026art34")], uwaga: "na wysokości piersi, ≤50 cm², litery ≤2 cm — tylko w finale" });
+      }
       out.push({ id: "uefa:kampania", nazwa: "Odznaka kampanii UEFA (UEFA Foundation for Children)", emblemat: { typ: "odznaka", wzor: "uefaFundacja" }, miejsce: "rekawPrawyPod", maxCm2: 31, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: [zrodlo(u === "LM" ? "ucl2627art43" : u === "LE" ? "uel2627art43" : "uecl2627art43"), zrodlo("uefaEq2026"), zrodlo("fundacjaUcl2122")], uwaga: "pod odznaką rozgrywek na prawym rękawie (UEFA Equipment Regulations 36.01b)" });
       break;
     }
@@ -133,7 +143,11 @@ export function deduplikujNaszywki(lista: Naszywka[]): Naszywka[] {
 
 /** API dla meczu (MeczLive, nazwa rozgrywek albo opis jawny) — naszywki klubu `klubId` w TYM meczu. */
 export function naszywkaMeczu(s: StanNaszywek, mecz: MeczOpis, klubId: string, o: OpcjeNaszywek = {}): NaszywkiMeczu {
-  return naszywkiDlaRozgrywek(s, rozgrywkiMeczu(s, mecz, klubId), klubId, o);
+  // finał UEFA: miasto z opisu meczu (generator pucharów: obiekt „stadion, miasto”), data z opisu, gdy nie podano jawnie
+  const m = mecz && typeof mecz === "object" ? (mecz as { obiekt?: string; miasto?: string; data?: string }) : {};
+  const miasto = o.miastoFinalu ?? m.miasto ?? (typeof m.obiekt === "string" && m.obiekt.includes(",") ? m.obiekt.split(",").pop()!.trim() : undefined);
+  const data = o.data ?? (typeof m.data === "string" && /^\d{4}-\d{2}-\d{2}/.test(m.data) ? new Date(`${m.data.slice(0, 10)}T12:00:00`) : undefined);
+  return naszywkiDlaRozgrywek(s, rozgrywkiMeczu(s, mecz, klubId), klubId, { ...o, ...(miasto ? { miastoFinalu: miasto } : {}), ...(data ? { data } : {}) });
 }
 
 /** Naszywka główna (prawy rękaw) — skrót dla list i podglądów. */

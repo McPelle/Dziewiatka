@@ -9,11 +9,10 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ladujModelPilkarza } from "../three/pilkarzModel";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D } from "../three/zawodnik3d";
-import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
+import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
 import { zwolnijScene } from "../three/sprzatanie";
-import { nogiZawodnika } from "../../engine/kompletMeczowy";
-import { warstwyPoUtworzeniu } from "../ubior3d";
-import type { Ubior } from "../../engine/generatorUbioru";
+import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3d";
+import { rozluznijRece } from "../stroj360/poza360";
 import { poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
 import { kopiaKlatki, plotnoDoBloba } from "./pamiec";
 import type { OpcjePostaci3D } from "./typy";
@@ -57,18 +56,19 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       sw(2.0, 1.4, 1.8, 0xdfe8ff, 0.75); sw(0.4, 2.2, -2.6, 0xffffff, 1.35); sw(-2.2, 0.8, -1.2, 0xffe9d0, 0.45);
       scena.add(new THREE.HemisphereLight(0xe4ebf5, 0x2c3038, 0.55));
 
-      const br = !!p.bramkarz, zima = o.pogoda === "zima";
+      const br = !!p.bramkarz;
       const w = o.zawodnik ? wyglad3D(o.zawodnik, { poziom: o.poziom }) : { osoba: o.osoba ?? `manekin:${p.baza}${p.dodatek}`, rola: br ? ("bramkarz" as const) : ("zawodnik" as const) };
       const seed = hasz(o.zawodnik?.id ?? o.osoba ?? p.baza) % 997;
-      // komplet meczowy (agent strojów: engine/kompletMeczowy) — buty, getry (zrolowane / do kolana / nad kolano), taśma, nagolennik
-      // z DNA tej osoby: na obrazie ten sam ubiór nóg co w meczu 3D
-      const nogi = nogiZawodnika({ id: o.zawodnik?.id ?? o.osoba ?? p.baza, dna: o.zawodnik?.dna, wiek: o.zawodnik?.wiek }, { temp: zima ? 2 : 16, poziom: o.poziom }, p.getry, br);
-      const post = stworzPostac({ ...w, buty: nogi.buty.kolor, butyAkcent: nogi.buty.akcent, korki: nogi.buty.korki, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
-        projekt: { tex, gotowe: { value: 1 } }, dlugiRekaw: br, rekawiczki: br ? p.dodatek : zima ? "#16181d" : undefined, termo: zima && !br ? kolorRekawaProjektu(p) : undefined });
+      // ubiór z generatora ubioru (ten sam co w meczu 3D i oknie 360°): nawyk z DNA + pogoda (termo w kolorze rękawa, lajkry w kolorze
+      // spodenek, rękawiczki), komplet meczowy nóg (getry zrolowane / do kolana / nad kolano, taśma, nagolennik pod getrem, buty)
+      const ub = ubiorPodgladu({ pogoda: o.pogoda ?? "lato", zawodnik: o.zawodnik, osoba: o.osoba, poziom: o.poziom }, p);
+      const { nazwisko: _bezN, ...warstwy } = opcjeModeluUbioru(ub);
+      const post = stworzPostac({ ...w, koszulka: p.baza, dodatek: p.dodatek, wzor: "jednolity", spodenki: p.spodenki, getry: p.getry, nr: 0, nazwisko: p.nazwisko, seed, model: okModel,
+        projekt: { tex, gotowe: { value: 1 } }, ...warstwy });
       const kosz = post.rig?.stroj?.kosz;
       if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
-      try { warstwyPoUtworzeniu(post.rig, { nogi, getry: { kolor: p.getry } } as unknown as Ubior); } catch { /* model bez rig */ }
-      try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); } catch { /* postać proceduralna */ }
+      try { warstwyPoUtworzeniu(post.rig, ub); } catch { /* model bez rig */ }
+      try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); } catch { /* postać proceduralna */ }
       post.g.traverse((x) => {
         const m = x as THREE.Mesh; if (!m.isMesh) return;
         if (m.geometry instanceof THREE.CircleGeometry && !m.userData?.czesc) { m.visible = false; return; } // plama cienia pod stopami

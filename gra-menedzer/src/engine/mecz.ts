@@ -16,6 +16,7 @@ import { bonusRol, wagaRoli } from "../data/role";
 import { bonusInstrukcji, efektTaktyki, kluczZnajomosci, kryjNajEfekt, NAST_MN, planNaWynik, starcieKsztaltow, udzialyGoli, wagaStrzelcaInstr, type EfektTaktyki } from "./taktyka";
 import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
+import { ryzykoUrazuSprzetu } from "./generatorKorkow/wplyw"; // podeszwa niedopasowana do nawierzchni (#1156)
 /** Umiejętność szczegółowa zawodnika (1–99). */
 const U = (z: Zawodnik, k: KluczUm) => detale(z)[IDX[k]];
 
@@ -510,7 +511,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     if (szansa(KALIBRACJA.urazy.meczBaza * kontuzjaMn * (d.klubId === s.mojKlub ? modKontuzja(s) : 1))) {
       // Wybór poszkodowanego ważony PODATNOŚCIĄ na urazy — „szklani" zawodnicy łapią kontuzje częściej.
       const kandydaci = d.sklad.map((id) => s.zawodnicy[id]).filter(Boolean);
-      const z = kandydaci.length ? wybierzWazone(kandydaci, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * (p.cechy?.includes("profesjonalista") ? 0.7 : 1) * ryzykoNawrotu(s, p) * (1.15 - U(p, "spraw") / 330) * ryzykoUrazuBudowy(p)) : undefined; // budowa: wysokie BMI/nadwaga
+      const z = kandydaci.length ? wybierzWazone(kandydaci, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * (p.cechy?.includes("profesjonalista") ? 0.7 : 1) * ryzykoNawrotu(s, p) * (1.15 - U(p, "spraw") / 330) * ryzykoUrazuBudowy(p) * ryzykoUrazuSprzetu(s, p, dom.klubId)) : undefined; // budowa: wysokie BMI/nadwaga
       if (z) {
         const pod = z.podatnosc ?? 1;
         const ciezka = szansa(0.15 * Math.min(1.6, pod)); // podatni częściej łapią poważny uraz

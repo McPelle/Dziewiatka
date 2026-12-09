@@ -6,6 +6,12 @@ import type { SzczebelZycia } from "../typy";
 import { cz, duza, firma, gora, gosc, kw, media, odmL, pot, prezes, pz, rola, zaw, zawId, zl } from "./pomoc";
 import type { DefZd } from "./typy";
 
+// łowca N1: odmiana typu medium po przyimku („w magazynie „Ekstra Sport””, „do portalu …”); nazwa bez wyrazu typu → „w serwisie X”
+const TYP_MED: Record<string, [string, string]> = { portal: ["portalu", "portalu"], serwis: ["serwisie", "serwisu"], magazyn: ["magazynie", "magazynu"], dziennik: ["dzienniku", "dziennika"], tygodnik: ["tygodniku", "tygodnika"], gazeta: ["gazecie", "gazety"] };
+const odmMedium = (p: string, i: 0 | 1) => { const m = /^(\S+)\s(.*)$/.exec(p); const typ = m && TYP_MED[m[1].toLowerCase()]; return typ ? `${m![1][0] === m![1][0].toUpperCase() ? duza(typ[i]) : typ[i]} ${m![2]}` : `${i ? "serwisu" : "serwisie"} ${p}`; };
+const wMedium = (p: string) => `w ${odmMedium(p, 0)}`;
+const doMedium = (p: string) => `do ${odmMedium(p, 1)}`;
+
 const GORA: SzczebelZycia[] = ["elita", "centralny"];
 const SREDNI: SzczebelZycia[] = ["elita", "centralny", "trzecia"];
 const NIE_ELITA: SzczebelZycia[] = ["centralny", "trzecia", "regionalny", "gminny"];
@@ -65,7 +71,7 @@ export const ZD_SPONSORZY_MEDIA: DefZd[] = [
   { kod: "radioLokalne", kat: "media", ikona: "mikrofon", sz: NIE_ELITA, cd: 120, waga: 0.6, ef: { wiz: 1 },
     tekst: (x, los) => { const m = media(x); return `${m.radio}: ${los.z(["trener gościem porannej audycji", "kapitan w rozmowie o derbach", "relacja na żywo z meczu domowego", "prezes opowiada o historii klubu"])}. ${los.z(["Słuchacze dzwonili z pytaniami.", "Rozmowa przeciągnęła się o kwadrans.", "Redaktor w szaliku klubowym — „neutralnie”."])}`; } },
   { kod: "portalKomentarze", kat: "media", ikona: "dymek", cd: 80, waga: (x) => (x.c.seria <= -2 ? 1 : 0.3), ef: { trybuny: -1 },
-    tekst: (x, los) => { const m = media(x); return `Pod artykułem w ${m.portal} — ${los.int(80, 400)} komentarzy. ${los.z(["Połowa domaga się zmian w składzie.", "Ktoś liczy, ile kosztuje klub podatników.", "Najwięcej o sędziowaniu w ostatnim meczu.", "Starsi kibice bronią trenera."])} ${los.z(["Rzecznik prosi zawodników, by nie czytali.", "Zawodnicy i tak czytają.", "Prezes skomentował krótko: „Każdy jest trenerem”."])}`; } },
+    tekst: (x, los) => { const m = media(x); return `Pod artykułem ${wMedium(m.portal)} — ${los.int(80, 400)} komentarzy. ${los.z(["Połowa domaga się zmian w składzie.", "Ktoś liczy, ile kosztuje klub podatników.", "Najwięcej o sędziowaniu w ostatnim meczu.", "Starsi kibice bronią trenera."])} ${los.z(["Rzecznik prosi zawodników, by nie czytali.", "Zawodnicy i tak czytają.", "Prezes skomentował krótko: „Każdy jest trenerem”."])}`; } },
   { kod: "telewizjaKlubowa", kat: "media", ikona: "aparat", sz: SREDNI, cd: 60, waga: 0.9, ef: { wiz: 1, trybuny: 1 },
     tekst: (x, los) => { const r = rola(x, "rzecznik"); return `Klubowa telewizja: ${los.z(["kulisy wyjazdu — od zbiórki po powrót", "magazyn tygodnia z bramkami i wywiadami", "materiał o kitmanie, który pierze 60 kompletów tygodniowo", "dzień z życia zawodnika akademii", "„Szatnia od środka” — przed meczem i po"])}. ${los.z(["Rekord wyświetleń na kanale klubu.", "Kibice proszą o więcej takich materiałów.", "Trener zgodził się na kamerę w szatni — tylko do przerwy."])}${r ? ` Montaż: ${r.potocznie}.` : ""}`; } },
   { kod: "mediaSpolecznosciowe", kat: "media", ikona: "aparat", cd: 70, waga: 0.8, ef: { wiz: 1 },
@@ -73,9 +79,9 @@ export const ZD_SPONSORZY_MEDIA: DefZd[] = [
   { kod: "transmisjaTelefon", kat: "media", ikona: "aparat", sz: DOL, cd: 120, waga: 0.6,
     tekst: (x, los) => { const w = rola(x, "wolontariusz") ?? rola(x, "dzialacz"); return `${w ? duza(w.potocznie) : "Działacz"} ${cz(w, "transmitował", "transmitowała")} mecz na żywo z telefonu na profilu klubu — ze statywu na drabinie. ${los.z(["Oglądało kilkaset osób, w tym kibice z Anglii.", "Bateria padła w 70. minucie.", "Komentarz na żywo — z humorem i bez cenzury… prawie.", "Wiatr przewrócił drabinę, obraz do góry nogami przez pięć minut."])}`; } },
   { kod: "plotkaTransferLokalna", kat: "media", ikona: "transfer", cd: 100, waga: (x) => ([7, 8, 1, 2].includes(x.c.miesiac) ? 1 : 0.2),
-    tekst: (x, los) => { const z = zaw(x, los, (q) => q.umiej >= 0); if (!z) return null; const m = media(x); return `${m.portal} pisze, że ${pz(z)} ${los.z(["ma ofertę z klubu z wyższej ligi", "był widziany na testach u rywala", "dostał propozycję wyjazdu do pracy za granicę", "rozmawia z sąsiednim klubem"])}. ${los.z(["Zawodnik dementuje: „Jestem tu i gram”.", "Agent milczy.", "W szatni żarty, w bufecie poważne miny.", "Prezes: „Nikt do nas nie dzwonił”."])}`; } },
+    tekst: (x, los) => { const z = zaw(x, los, (q) => q.umiej >= 0); if (!z) return null; const m = media(x); return `${duza(m.portal)} pisze, że ${pz(z)} ${los.z(["ma ofertę z klubu z wyższej ligi", "był widziany na testach u rywala", "dostał propozycję wyjazdu do pracy za granicę", "rozmawia z sąsiednim klubem"])}. ${los.z(["Zawodnik dementuje: „Jestem tu i gram”.", "Agent milczy.", "W szatni żarty, w bufecie poważne miny.", "Prezes: „Nikt do nas nie dzwonił”."])}`; } },
   { kod: "sprostowanie", kat: "media", ikona: "dokument", sz: NIE_GMINNY, cd: 400, waga: 0.25,
-    tekst: (x, los) => { const m = media(x); return `Klub wysłał do ${m.portal} żądanie sprostowania: ${los.z(["nieprawdziwa informacja o zaległościach wobec zawodników", "pomylona kwota dotacji z gminy", "błędna informacja o kontuzji kapitana"])}. Redakcja ${los.z(["opublikowała sprostowanie", "zamieściła wyjaśnienie pod tekstem", "odpowiedziała, że „podtrzymuje”"])}.`; } },
+    tekst: (x, los) => { const m = media(x); return `Klub wysłał ${doMedium(m.portal)} żądanie sprostowania: ${los.z(["nieprawdziwa informacja o zaległościach wobec zawodników", "pomylona kwota dotacji z gminy", "błędna informacja o kontuzji kapitana"])}. Redakcja ${los.z(["opublikowała sprostowanie", "zamieściła wyjaśnienie pod tekstem", "odpowiedziała, że „podtrzymuje”"])}.`; } },
   { kod: "fotoreporter", kat: "media", ikona: "aparat", sz: NIE_ELITA, cd: 160, waga: 0.4,
     tekst: (x, los) => { const g = gosc(x, "fotograf", 0, { wiek: [20, 70] }); return `${g.pelne} — ${los.z(["emerytowany nauczyciel z aparatem", "studentka fotografii", "pasjonat z sąsiedniej wsi"])} — od lat robi zdjęcia na każdym meczu domowym. ${los.z(["Klub dał mu kamizelkę z napisem „Foto”.", "Jego zdjęcie wygrało konkurs regionalnej gazety.", "Archiwum liczy już kilkadziesiąt tysięcy zdjęć."])}`; } },
   { kod: "podcastKibicow", kat: "media", ikona: "sluchawki", sz: NIE_GMINNY, cd: 250, waga: 0.3,

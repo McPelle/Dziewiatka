@@ -298,6 +298,11 @@ def zapisz_otoczenie(wyn):  # zapis atomowy (plik tymczasowy + os.replace) — g
 NAW = {'artificial_turf': 'sztuczna', 'artificial': 'sztuczna', 'grass': 'naturalna', '': None}
 def zapisz_ksztalty(W):
     """Układ obiektów (dane/obiekty.json) → src/data/stadionyOsm.ts (KSZTALTY_OSM + OBIEKTY_OSM) — jak dawny osm_do_gry.py."""
+    ks, obiekty = ksztalty_z(W)
+    return _zapisz_ks(ks, obiekty)
+
+def ksztalty_z(W):
+    """Układ obiektów → (KSZTALTY_OSM, OBIEKTY_OSM) bez zapisu (też dla boisk nowych klubów #1160)."""
     ks = {}; obiekty = {}
     for n, v in W.items():
         b = v.get('boisko')
@@ -319,6 +324,9 @@ def zapisz_ksztalty(W):
         nazwy = {'S': 'główna', 'N': 'naprzeciw głównej', 'W': 'za bramką', 'E': 'za bramką'}
         opis = f"Boisko {b['dl']}×{b['sz']} m" + (f", murawa {naw}" if naw else "") + "; trybuny: " + ", ".join(f"{nazwy[k]}{' (zadaszona)' if x.get('dach') else ''}" for k, x in trybuny.items()) + ("; bieżnia lekkoatletyczna" if v.get('bieznia') else "") + "."
         ks[n] = {'trybuny': trybuny, **({'bieznia': 'lekkoatletyczna'} if v.get('bieznia') else {}), 'opis': opis}
+    return ks, obiekty
+
+def _zapisz_ks(ks, obiekty):
     body = lambda d: ''.join(f'  {json.dumps(k, ensure_ascii=False)}: {json.dumps(x, ensure_ascii=False)},\n' for k, x in sorted(d.items()))
     open(PLIK_KS + '.tmp', 'w', encoding='utf-8').write(
         "// Układ obiektów klubów odwzorowany z OpenStreetMap (dane otwarte ODbL, © autorzy OpenStreetMap): wymiary boiska, nawierzchnia,\n"

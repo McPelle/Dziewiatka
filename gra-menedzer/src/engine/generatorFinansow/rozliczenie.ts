@@ -12,7 +12,10 @@ import { pensjaDla } from "../swiat";
 import { klubMatki } from "../rezerwyKlubu/matka";
 import { haszDna } from "../dna";
 import { budzetKlubu, kolejekKlubu, placeKlubu, placeTypowe, zaokrPlan } from "./budzet";
-import type { StanEkonomii } from "./typy";
+import { narzutGracza } from "./rownowaga";
+import type { KodKosztu, StanEkonomii } from "./typy";
+import { ksieguj, wplac } from "../ksiegaFinansow/ksiega";
+import type { KategoriaKsiegi } from "../ksiegaFinansow/typy";
 
 const zl = (n: number) => `${Math.round(n).toLocaleString("pl-PL")} zł`;
 const wiad = (s: StanGry, tekst: string) => { s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst } as StanGry["wiadomosci"][number]); };
@@ -42,7 +45,23 @@ export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: numbe
   // idzie w premie, obiekt i młodzież (~3% nadwyżki na kolejkę ≈ 2/3 nadwyżki w sezonie; równowaga ok. 30% budżetu).
   if (k.kasa > budzet * 0.25) koszty += (k.kasa - budzet * 0.25) * 0.03;
   k.kasa += wplywy + doplata - koszty - place;
+  // księga finansów (kluby ligi gracza): te same kategorie, co u gracza — porównanie gracz–AI
+  if (s.ksiega?.kluby[k.id]) {
+    const tvK = tv / n, bilK = bezMeczu ? b.biletyPlan / n : 0;
+    ksieguj(s, k.id, st.dotacja / n, "dotacje"); ksieguj(s, k.id, st.sponsorzy / n, "sponsorzy");
+    ksieguj(s, k.id, st.catering / n, "dzienMeczowy"); ksieguj(s, k.id, st.sklepik / n, "sklep");
+    ksieguj(s, k.id, st.inne / n, "inne"); ksieguj(s, k.id, tvK, "tv"); ksieguj(s, k.id, bilK, "bilety");
+    ksieguj(s, k.id, doplata, "wlasciciel"); ksieguj(s, k.id, -place, "pensje");
+    let plan = 0;
+    for (const x of b.koszty) {
+      if (x.kod === "pensje") continue;
+      const kw = x.kwota / n; plan += kw;
+      ksieguj(s, k.id, -kw, KAT_KOSZTU[x.kod]);
+    }
+    ksieguj(s, k.id, -(koszty - plan), "inwestycje"); // nadwyżka ponad bufor: obiekt, młodzież, spłata pożyczek
+  }
 }
+const KAT_KOSZTU: Record<KodKosztu, KategoriaKsiegi> = { pensje: "pensje", sztab: "sztab", obiekt: "obiekt", sedziowie: "kosztyMeczowe", wyjazdy: "wyjazdy", licencja: "administracja", mlodziez: "akademia", administracja: "administracja" };
 
 /** Plan klubu gracza zatwierdzony na sezon (dopłata właściciela stała w sezonie — gracz zarządza w jej granicach). */
 export function planGracza(s: StanGry, informuj = false): NonNullable<StanEkonomii["gracz"]> {
@@ -59,21 +78,33 @@ export function planGracza(s: StanGry, informuj = false): NonNullable<StanEkonom
   return e.gracz;
 }
 
+/** Sekcja rezerw: przydział z klubu macierzystego najwyżej taką częścią jego rocznych przychodów. */
+const UDZIAL_SEKCJI = 0.3;
+
 function ulozPlanGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
   const k = s.kluby[s.mojKlub];
   const b = budzetKlubu(s, k);
   const kolejek = kolejekKlubu(s, k);
   const sztab = Object.values(k.sztab ?? {}).reduce((a, x) => a + ((x as { pensja?: number } | undefined)?.pensja ?? 0), 0) * kolejek;
   const umowy = (s.sponsorzy ?? []).filter((x) => x.sezonDo >= s.sezon).reduce((a, x) => a + x.wartosc, 0);
-  const partnerzy = Math.round(b.stale.sponsorzy * 0.7);
-  // potrzeby: płace + sztab + połowa typowych kosztów pozapłacowych (resztę gra rozlicza zdarzeniami); źródła: plan + umowy
-  const potrzeby = placeKlubu(s, k) * kolejek + sztab + b.kosztyPozaplacowe * 0.5;
+  // równowaga gracz–AI (rownowaga.ts): z planu tylko partnerzy spoza systemu umów (umowy sponsorskie gracza są w skali puli AI)
+  const partnerzy = Math.round(b.partnerzyPozaUmowami ?? 0);
+  // potrzeby: płace + sztab + koszty pozapłacowe (narzut planu + systemy gry); źródła: plan + umowy
+  const potrzeby = placeKlubu(s, k) * kolejek + sztab + b.kosztyPozaplacowe;
   const zrodla = b.stale.dotacja + partnerzy + umowy + b.tvPlan + b.biletyPlan + b.stale.catering + b.stale.sklepik + b.stale.inne;
   // drużyna rezerw = sekcja klubu: bez dotacji gminy i własnych partnerów — budżet przydziela klub macierzysty (rezerwyKlubu)
-  if (klubMatki(s, k)) return { sezon: s.sezon, klubId: s.mojKlub, doplata: Math.max(0, zaokrPlan(potrzeby - (b.tvPlan + b.biletyPlan + b.stale.catering))), dotacja: 0, partnerzy: 0 };
-  const zaufanie = 0.8 + 0.4 * Math.max(0, Math.min(100, s.zarzad ?? 50)) / 100;
+  //   — najwyżej UDZIAL_SEKCJI budżetu klubu-matki (rezerwy klubu z klasy A nie kosztują tyle, co pierwszy zespół)
+  const matka = klubMatki(s, k);
+  if (matka) return { sezon: s.sezon, klubId: s.mojKlub, doplata: Math.max(0, zaokrPlan(Math.min(potrzeby - (b.tvPlan + b.biletyPlan + b.stale.catering), budzetKlubu(s, matka).przychodyRazem * UDZIAL_SEKCJI))), dotacja: 0, partnerzy: 0 };
+  // równowaga gracz–AI: ta sama reguła dopłaty, co u klubu AI (rozliczKolejkeAI) — luka do planu w całości, ponad plan wg
+  // gotowości właściciela, gruba poduszka w kasie = brak dopłat; zaufanie zarządu tylko ±10%
+  const zaufanie = 0.9 + 0.2 * Math.max(0, Math.min(100, s.zarzad ?? 50)) / 100;
   const planowana = b.przychody.find((x) => x.kod === "wlasciciel")?.kwota ?? 0;
-  const doplata = zaokrPlan(Math.min(b.limitDoplat, Math.max(planowana * 0.5, (potrzeby - zrodla) * b.gotowosc) * zaufanie));
+  const luka = Math.max(0, potrzeby - zrodla);
+  let dop = Math.min(luka, planowana) + Math.max(0, luka - planowana) * b.gotowosc;
+  const budzet = Math.max(1, b.przychodyRazem);
+  if (k.kasa > budzet * 0.6) dop = 0; else if (k.kasa > budzet * 0.3) dop *= 0.4;
+  const doplata = zaokrPlan(Math.min(b.limitDoplat, dop * zaufanie));
   return { sezon: s.sezon, klubId: s.mojKlub, doplata: Math.max(0, doplata), dotacja: b.stale.dotacja, partnerzy };
 }
 
@@ -87,6 +118,26 @@ export function wplywyStaleGracza(s: StanGry): number {
 export function wplywyKolejkiGracza(s: StanGry, kolejek: number, tv: number): number {
   planGracza(s, true); // pierwsza kolejka sezonu: zatwierdzenie budżetu (komunikat dla gracza)
   return (wplywyStaleGracza(s) + tv) / Math.max(1, kolejek);
+}
+
+/** Jedna kolejka klubu gracza z księgowaniem kategorii (dotacja, stali partnerzy, dopłata właściciela, prawa TV). */
+export function wplywyKolejkiGraczaKsiega(s: StanGry, kolejek: number, tv: number): void {
+  planGracza(s, true);
+  const g = planGracza(s); const n = Math.max(1, kolejek); const id = s.mojKlub;
+  wplac(s, id, g.dotacja / n, "dotacje"); wplac(s, id, g.partnerzy / n, "sponsorzy");
+  wplac(s, id, g.doplata / n, "wlasciciel"); wplac(s, id, tv / n, "tv");
+  // narzut kosztów stałych z planu — to, czego gra nie liczy osobnymi systemami (biuro, licencja, akademia, obiekt, podróże…)
+  const b = budzetKlubu(s, s.kluby[id]);
+  for (const x of b.koszty) {
+    const plan = x.kod === "sedziowie" ? Math.max(0, x.kwota - (b.ochrona ?? 0)) : x.kod === "administracja" ? Math.max(0, x.kwota - (b.drobne ?? 0)) : x.kwota;
+    const nz = narzutGracza(x.kod, plan, b.poziom);
+    if (nz > 0) wplac(s, id, -nz / n, KAT_KOSZTU[x.kod]);
+  }
+}
+/** Narzut kosztów stałych gracza na sezon (do UI i bilansu kolejki). */
+export function narzutSezonuGracza(s: StanGry): number {
+  const b = budzetKlubu(s, s.kluby[s.mojKlub]);
+  return b.koszty.reduce((a, x) => a + narzutGracza(x.kod, x.kod === "sedziowie" ? Math.max(0, x.kwota - (b.ochrona ?? 0)) : x.kod === "administracja" ? Math.max(0, x.kwota - (b.drobne ?? 0)) : x.kwota, b.poziom), 0);
 }
 
 /** Próg zadłużenia, od którego PZPN/ZPN karze punktami: 3 pkt (< −20% rocznego budżetu), 6 (< −40%), 9 (< −70%). */

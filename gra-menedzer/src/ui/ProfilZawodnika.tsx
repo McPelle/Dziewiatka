@@ -46,6 +46,7 @@ import { PasekArkusza } from "./ds/ekrany";
 import { M, akcentA } from "./motyw";
 import { kolorOceny, Sekcja, SiatkaKafli } from "./komponenty";
 import { BiografiaZawodnika } from "./BiografiaZawodnika";
+import { SprzetZawodnika } from "./SprzetZawodnika"; // korki i sprzęt osobisty (#1156)
 import { HistoriaKariery, KarieraReprezentacyjna } from "./HistoriaKariery";
 import { BudowaInfo, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika, nadwaga } from "../engine/budowaGra";
@@ -411,6 +412,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   </Sekcja>
                 );
               })()}
+              <SprzetZawodnika s={s} z={z} />
               <Sekcja tytul="Dane i kontrakt" ikona="📄" styl={{ marginHorizontal: 0, marginTop: 14 }}>
                 {z.wychowanek && <Wiersz etyk="Wychowanek" wart={`🎓 ${z.wychowanek}${z.pochodzenie ? ` · ${z.pochodzenie}` : ""}`} kolor={K.zielony} />}
                 {!z.wychowanek && z.pochodzenie && <Wiersz etyk="Pochodzenie" wart={z.pochodzenie} />}

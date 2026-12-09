@@ -18,6 +18,7 @@ import { gminaKlubu, samorzadNazwa } from "./gminy";
 import { firmaDuza, firmaLokalna, firmaRoli } from "./firmy";
 import { KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, zPoziomu } from "./stawki";
 import type { BudzetKlubu, KodKosztu, KodPrzychodu, Pozycja, UmowaSponsorska } from "./typy";
+import { ochronaAI, sponsorzyRynkowi } from "./rownowaga";
 import { imieINazwisko } from "../odmiana";
 
 const u01 = (klucz: string) => (haszDna(klucz) % 100000) / 100000;
@@ -36,18 +37,26 @@ export function wlascicielKlubu(k: Klub): WlasnoscKlubu {
 }
 
 /** Udziały wpływów pozameczowych wg właściciela: [dotacja, sponsorzy, właściciel, inne]. */
+// Audyt 9.12 (pkt 27) — realia finansowania przez samorząd (ustawa o sporcie, art. 27–28: dotacja celowa tylko dla klubu,
+// który NIE działa w celu osiągnięcia zysku, w trybie konkursu na cel publiczny — szkolenie, sprzęt, zawody):
+//  • klub gminny / spółka miejska (samorzad) — gmina jest właścicielem: dopłaty kapitałowe + umowa promocyjna miasta;
+//  • stowarzyszenie — dotacja celowa z konkursu (najważniejsze źródło w niższych ligach), składki, 1,5% podatku;
+//  • prywatna spółka z inwestorem (inwestor) — dotacji nie dostaje; z miastem najwyżej umowa promocyjna (zakup usług
+//    reklamowych), resztę dokłada właściciel;
+//  • spółka akcyjna z udziałem gminy (spolka) — miasto jako akcjonariusz i zleceniodawca promocji, główny ciężar: sponsorzy.
 const UDZIALY: Record<WlasnoscKlubu, [number, number, number, number]> = {
   samorzad: [0.56, 0.26, 0.08, 0.10],
   stowarzyszenie: [0.40, 0.34, 0.08, 0.18],
-  inwestor: [0.14, 0.30, 0.50, 0.06],
-  spolka: [0.16, 0.48, 0.30, 0.06],
+  inwestor: [0.05, 0.32, 0.57, 0.06],
+  spolka: [0.13, 0.48, 0.33, 0.06],
 };
 /** Ile ponad plan właściciel może dołożyć w sezonie (pokrycie bieżącej luki) — wielokrotność planowanej dopłaty + część budżetu. */
 const LIMIT_DOPLAT: Record<WlasnoscKlubu, number> = { inwestor: 0.30, spolka: 0.20, samorzad: 0.16, stowarzyszenie: 0.08 };
 
 /** Catering/bufet i sklepik (zł na widza na mecz) — u klubów AI w całości w planie; klub gracza ma własne systemy. */
 const CATERING_WIDZ = [9, 7, 6, 5, 4.5, 4, 3.5, 3, 3];
-const SKLEPIK_WIDZ = [4, 2.5, 1.5, 1, 0.7, 0.5, 0.35, 0.25, 0.2];
+// zysk netto sklepu na widza (po VAT, towarze i obsłudze) — jak sklep kibica gracza przy „Dalej” (scripts/ekonomia-rownowaga)
+const SKLEPIK_WIDZ = [7, 4, 1.5, 0.3, 0.15, 0.1, 0.05, 0.02, 0.02];
 
 const PULA_TV_ESA = 301_000_000;
 /** Prawa TV na sezon: Ekstraklasa wg zasad podziału ESA (jak sezon.ts), wyżej ryczałt PZPN, niżej brak. */
@@ -101,6 +110,14 @@ export function osobaWlasciciela(k: Klub): { id: string; imie: string; nazwisko:
   return { id, imie: los.z(IMIONA_WL), nazwisko: los.z(NAZW_WL), dna: dnaOsoby("prezes", id) };
 }
 
+/** Nazwa i opis wpływu od samorządu wg modelu własności (ustawa o sporcie art. 27–28: dotacja celowa tylko dla klubu
+ *  niedziałającego dla zysku; spółki prywatne — umowa promocyjna, czyli zakup usług reklamowych przez miasto). */
+function nazwaDotacji(wl: WlasnoscKlubu, p: number, sam: string): { nazwa: string; opis: string } {
+  if (wl === "inwestor" || wl === "spolka") return { nazwa: `Umowa promocyjna — ${sam}`, opis: wl === "spolka" ? "miasto jako akcjonariusz zamawia promocję na stadionie i koszulkach" : "zakup usług reklamowych — prywatna spółka nie dostaje dotacji" };
+  if (wl === "samorzad") return p <= 4 ? { nazwa: `Dopłata i umowa promocyjna — ${sam}`, opis: "gmina jest właścicielem spółki: promocja miasta i wsparcie bieżące" } : { nazwa: `Budżet gminy — ${sam}`, opis: "klub gminny: utrzymanie drużyny i obiektu z budżetu gminy" };
+  return { nazwa: `Dotacja celowa — ${sam}`, opis: "otwarty konkurs na rozwój sportu: szkolenie, sprzęt, udział w rozgrywkach" };
+}
+
 /** Plan finansowy klubu na bieżący sezon (zapamiętany w obrębie sezonu). */
 export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   const pm = pamiec(s);
@@ -124,7 +141,11 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   const kTyp = zPoziomu(KOSZTY_TYP, p);
   const skalaNizej = p > KOSZTY_TYP.length ? Math.pow(0.85, p - KOSZTY_TYP.length) : 1;
   const kosztyTyp = kTyp.reduce((a, x) => a + x, 0) * skalaNizej;
-  const budzetTyp = (placeTyp + kosztyTyp) * (1 + zPoziomu(MARGINES, p));
+  // równowaga gracz–AI (tester ekonomia-rownowaga, klasa A/B): gracz płaci w wydarzeniach gry ~12 tys. zł drobnych kosztów
+  // rocznie (badania lekarskie, OC i NNW, sprzęt, ekwiwalent sędziów, opłatek, sprawozdanie), których plan nie miał —
+  // plan dostaje je jako koszt klubu AI („administracja”) i tyle samo wpływów; gracz nie płaci ich drugi raz w narzucie
+  const drobne = p >= 8 ? 12000 : 0;
+  const budzetTyp = (placeTyp + kosztyTyp + drobne) * (1 + zPoziomu(MARGINES, p));
   const budzet = budzetTyp * zamoznosc;
 
   // — wpływy meczowe i TV (plan) —
@@ -142,11 +163,20 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   const gminaF = p <= 3
     ? ogr(Math.pow(gmina.tys / 120, 0.3), 0.55, 1.7) / Math.sqrt(Math.max(1, klubowMiasta - 1) * 0.5 + 1)
     : ogr(Math.pow(gmina.tys / 10, 0.22), 0.75, 1.6) / Math.sqrt(Math.max(1, klubowMiasta) * 0.6 + 0.4);
-  const dotacja = Math.min(reszta * 0.82, reszta * uD * gminaF * (p >= 6 ? 1.15 : 1) * (0.9 + 0.2 * los.f()));
+  // prywatny klub: umowa promocyjna z miastem nie rośnie z wielkością miasta tak jak dotacja klubu gminnego
+  const gminaW = wl === "inwestor" ? Math.min(1, gminaF) : wl === "spolka" ? Math.min(1.25, gminaF) : gminaF;
+  const dotacja = Math.min(reszta * 0.82, reszta * uD * gminaW * (p >= 6 ? 1.15 : 1) * (0.9 + 0.2 * los.f()));
   const pozostale = reszta - dotacja, sumaUdz = uS + uW + uI;
-  const sponsorzyKw = pozostale * uS / sumaUdz;
-  const wlasciciel = pozostale * uW / sumaUdz;
-  const inne = pozostale * uI / sumaUdz;
+  const sponsorzyPlan = pozostale * uS / sumaUdz;
+  // równowaga gracz–AI (rownowaga.ts): pula sponsorów w skali umów sponsorskich gracza; o tyle mniej dokłada właściciel
+  const rynkowi = sponsorzyRynkowi(k);
+  const sponsorzyKw = Math.max(sponsorzyPlan, rynkowi);
+  const partnerzyPozaUmowami = Math.max(0, sponsorzyPlan - rynkowi);
+  const wlasciciel = Math.max(0, pozostale * uW / sumaUdz - (sponsorzyKw - sponsorzyPlan));
+  // równowaga gracz–AI: gracz amatorski składa wniosek do Programu „KLUB” (MSiT) i robi zbiórki (region.ts, realia.ts);
+  // klub AI dostaje ich wartość oczekiwaną (≈60% wniosków przyznanych, ~12,5 tys. zł bazowo; zbiórka ~50% szans)
+  const programKlub = p >= 5 ? 0.6 * 12500 * (p === 5 ? 1 : p === 6 ? 0.7 : 0.45) + 0.5 * (p >= 7 ? 1900 : 5000) : 0;
+  const inne = pozostale * uI / sumaUdz + programKlub;
   const gotowosc = 0.62 + 0.38 * u01(`gotowosc:${k.id}:${Math.floor(s.sezon / 3)}`); // zmienia się co ~3 sezony (zmiana zarządu)
   const limitDoplat = wlasciciel * (1.3 + gotowosc) + budzet * LIMIT_DOPLAT[wl];
 
@@ -167,6 +197,7 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
 
   // — koszty —
   const fK = Math.pow(zamoznosc, 0.85);
+  const ochrona = ochronaAI(widz, dom, p);
   const placeTeraz = placeKlubu(s, k) * kolejek;
   const koszty: Pozycja<KodKosztu>[] = [{ kod: "pensje", nazwa: NAZWY_KOSZTOW.pensje(p), kwota: zaokrPlan(placeTeraz) }];
   KOD_KOSZTU.forEach((kod, i) => {
@@ -174,6 +205,8 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
     if (kod === "obiekt" && wl === "samorzad") x *= 0.65;                          // obiekt gminny/MOSiR — symboliczna dzierżawa
     if (kod === "obiekt") x *= ogr(Math.pow((k.pojemnosc || 500) / Math.max(200, zPoziomu(WIDZOWIE, p) * 3), 0.2), 0.8, 1.3);
     if (kod === "mlodziez") x *= 0.6 + 0.15 * (k.akademia ?? 2);
+    if (kod === "sedziowie") x += ochrona;
+    if (kod === "administracja") x += drobne * zamoznosc; // służby porządkowe i medyczne meczów u siebie (u gracza: moduł bezpieczeństwa)
     koszty.push({ kod, nazwa: NAZWY_KOSZTOW[kod](p), kwota: zaokrPlan(x) });
   });
   const kosztyPozaplacowe = koszty.slice(1).reduce((a, x) => a + x.kwota, 0);
@@ -186,7 +219,7 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
     : wl === "samorzad" ? `${p <= 4 ? "spółka miejska" : "klub gminny"} — ${sam}`
     : "stowarzyszenie kultury fizycznej (zarząd społeczny)";
   const przychody: Pozycja<KodPrzychodu>[] = [
-    { kod: "dotacja", nazwa: p <= 3 ? `Umowa promocyjna — ${sam}` : `Dotacja — ${sam}`, kwota: zaokrPlan(dotacja), opis: p <= 3 ? "promocja miasta na koszulkach i stadionie" : "konkurs na upowszechnianie kultury fizycznej" },
+    { kod: "dotacja", ...nazwaDotacji(wl, p, sam), kwota: zaokrPlan(dotacja) },
     { kod: "sponsorzy", nazwa: `Sponsorzy (${sponsorzy.length} ${sponsorzy.length >= 2 && sponsorzy.length <= 4 ? "umowy" : "umów"})`, kwota: sponsorzy.reduce((a, x) => a + x.kwota, 0) },
     { kod: "wlasciciel", nazwa: wl === "inwestor" ? "Dopłaty właściciela" : wl === "spolka" ? "Dokapitalizowanie przez akcjonariuszy" : wl === "samorzad" ? "Dopłaty z budżetu gminy (właściciel)" : "Darowizny członków zarządu", kwota: zaokrPlan(wlasciciel), opis: `w razie potrzeby do ${zaokrPlan(limitDoplat).toLocaleString("pl-PL")} zł` },
     { kod: "bilety", nazwa: p <= 5 ? "Bilety i karnety" : "Bilety (cegiełki na mecz)", kwota: zaokrPlan(bilety) },
@@ -206,6 +239,7 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
     limitDoplat: zaokrPlan(limitDoplat), gotowosc: Math.round(gotowosc * 100) / 100,
     stale: { dotacja: przychody[0].kwota, sponsorzy: przychody[1].kwota, catering: przychody[4].kwota, sklepik: przychody[5].kwota, inne: przychody.find((x) => x.kod === "inne")!.kwota },
     kosztyPozaplacowe, biletyPlan: zaokrPlan(bilety), tvPlan: tv,
+    partnerzyPozaUmowami: zaokrPlan(partnerzyPozaUmowami), ochrona: zaokrPlan(ochrona), drobne: zaokrPlan(drobne * zamoznosc),
   };
   pm.plany.set(klucz, b);
   return b;

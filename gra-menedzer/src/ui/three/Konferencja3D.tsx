@@ -42,7 +42,7 @@ function scianka(klub: Klub, sponsorzy: string[], gotowe: () => void): THREE.Can
   g.fillStyle = "#f4f5f7"; g.fillRect(0, 0, 1024, 512);
   const lista = [klub.nazwa, ...(sponsorzy.length ? sponsorzy : ["Partner klubu"])];
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const herb = new Image(); const uri = uriObrazka(HERBY[kluczHerbu(klub) ?? ""]);
+  const herb = new Image(); const uri = (klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]));
   const rysuj = (img?: HTMLImageElement) => {
     let i = 0;
     for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) {
@@ -106,7 +106,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     // kontra zza ścianki sponsorów: obrys sylwetek przy stole (oświetlenie trójpunktowe konferencji prasowej)
     if (studio) { const kontra = new THREE.DirectionalLight(0xe8f0ff, 0.55); kontra.position.set(-2, 3.6, -3.5); kontra.target.position.set(0, 1.2, 0); scena.add(kontra, kontra.target); }
     // scenografia wg szczebla (herb doczytywany — tekstura uzupełnia się sama)
-    const uriH = uriObrazka(HERBY[kluczHerbu(klub) ?? ""]);
+    const uriH = (klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]));
     const herbTex = uriH ? new THREE.TextureLoader().load(uriH, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; }) : null;
     const sceno = budujScenografie(scena, plan, { nazwa: klub.nazwa, sponsorzy, k1, k2, herb: herbTex, tekstScianki: plan.tlo === "scianka" ? scianka(klub, sponsorzy, () => {}) : null });
     const PODL = sceno.podloga;

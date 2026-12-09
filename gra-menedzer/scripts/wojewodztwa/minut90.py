@@ -24,7 +24,7 @@ from wspolne import ODSTEP, katalog_woj, konfig, log, norm, pobierz, wczytaj_jso
 
 B = "http://www.90minut.pl"
 ODSTEP["www.90minut.pl"] = 2.0
-SEZON = 109  # 2026/2027 w numeracji 90minut
+SEZON = int(os.environ.get("DZ_SEZON_90", "109"))  # 2026/2027 w numeracji 90minut; hak aktualizacja-swiata
 INDEKS = {"łódzkie": 4, "mazowieckie": 6, "lubelskie": 2, "wielkopolskie": 14, "podkarpackie": 8, "świętokrzyskie": 12}
 PREF = {"ks", "lks", "gks", "mks", "uks", "luks", "gls", "lzs", "kp", "fc", "sks", "ts", "rks", "mlks", "glks", "ap", "zks", "oks", "pks", "wks",
         "cks", "kks", "ulks", "mgks", "klub", "sportowy", "ogks", "mgls", "gminny", "ludowy", "aks", "kts", "gkp", "sp", "ksp", "umks", "gluks", "mluks"}

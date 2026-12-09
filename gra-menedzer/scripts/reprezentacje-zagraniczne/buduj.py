@@ -17,6 +17,7 @@ FL = json.load(open(f"{B}/flagi.json")) if os.path.exists(f"{B}/flagi.json") els
 OSM = json.load(open(f"{B}/osm_euro.json")) if os.path.exists(f"{B}/osm_euro.json") else {}  # wynik scripts/kluby-europejskie/osm.py uruchomionego z KE_DANE=.dane
 IW = json.load(open(f"{B}/inne_wiki.json")) if os.path.exists(f"{B}/inne_wiki.json") else {}   # inne_wiki.py: braki z es/fr/pt/it/de/ar/ru.wikipedii
 MIW = json.load(open(f"{B}/mlodziez_iw.json")) if os.path.exists(f"{B}/mlodziez_iw.json") else {}   # mlodziez_iw.py: kadry młodzieżowe z innych Wikipedii
+TRZ = json.load(open(f"{B}/trzeci.json")) if os.path.exists(f"{B}/trzeci.json") else {}   # trzeci_stroj.py: trzecie komplety z innych Wikipedii
 MWD = json.load(open(f"{B}/mlodziez_wd.json")) if os.path.exists(f"{B}/mlodziez_wd.json") else {}   # mlodziez_wd.py: kadry młodzieżowe z Wikidanych
 EMB = json.load(open(os.path.join(TU, "emblematy.json"))) if os.path.exists(os.path.join(TU, "emblematy.json")) else {}
 D = os.path.join(GRA, "src", "data", "reprezentacje-zagraniczne")
@@ -290,6 +291,70 @@ def kolory_flagi(kod):
     return out[:3]
 
 
+# barwy klasyczne kompletów rezerwowych kadr (granat, czerń, antracyt, bordo, butelkowa zieleń, ecru, błękit) — gdy flaga nie daje kontrastu
+REZ = ["#14213d", "#151515", "#3d4149", "#6b1a2a", "#0f4d33", "#ece4cf", "#6fa8dc"]
+
+
+def roznica(a, b):
+    """Odległość barw jak ui/strojeDane.roznicaKolorow (redmean)."""
+    r1, g1, b1 = (int(a[i:i + 2], 16) for i in (1, 3, 5))
+    r2, g2, b2 = (int(b[i:i + 2], 16) for i in (1, 3, 5))
+    rm = (r1 + r2) / 2
+    return ((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2) ** 0.5
+
+
+def barwy_flagi(kod):
+    """Czyste barwy flagi (≥ 6% powierzchni po kwantyzacji — bez mieszanin z wygładzania krawędzi i drobnych godeł); bliskie bieli → biel."""
+    import subprocess, tempfile
+    from PIL import Image
+    sv = f"{B}/flagi/{kod}.svg"
+    if not os.path.exists(sv):
+        return []
+    with tempfile.TemporaryDirectory() as t:
+        p = os.path.join(t, "f.png")
+        subprocess.run(["inkscape", sv, "-w", "150", "-o", p], capture_output=True, timeout=120)
+        if not os.path.exists(p):
+            return []
+        im = Image.open(p).convert("RGB").quantize(8).convert("RGB")
+    n = im.size[0] * im.size[1]
+    out = []
+    for ile, c in sorted(im.getcolors(10000), reverse=True):
+        if ile < 0.06 * n:
+            break
+        h = "#ffffff" if min(c) > 215 else "#%02x%02x%02x" % c
+        if all(roznica(h, o) > 120 for o in out):
+            out.append(h)
+    return out[:4]
+
+
+def trzeci_generowany(kod, pole):
+    """Komplet rezerwowy (trzeci z pola) kraju bez trzeciego kompletu w źródłach: barwa z flagi (albo klasyczna barwa rezerwowa),
+    kontrastująca z domowym i wyjazdowym (koszulka i spodenki), detale w drugiej barwie flagi; deterministycznie z kodu FIFA."""
+    import hashlib
+    h = int(hashlib.md5(kod.encode()).hexdigest(), 16)
+    fl = barwy_flagi(kod)
+    koszulki = [c["koszulka"] for c in pole]
+    kand = fl + REZ[h % len(REZ):] + REZ[:h % len(REZ)]
+    kos = next((k for k in kand if all(roznica(k, o) >= 170 for o in koszulki)), None) \
+        or next((k for k in kand if all(roznica(k, o) >= 130 for o in koszulki)), None)
+    if not kos:
+        return None
+    det = max(fl + ["#ffffff", "#151515"], key=lambda k: roznica(k, kos))
+    c = {"koszulka": kos, "kolor2": det}
+    w = h % 10
+    if w >= 7:
+        c["wzor"] = "rekawy"   # rękawy w barwie detali (częsty krój kompletów rezerwowych); pasy/szarfy kadry noszą tylko z tradycji
+    kol = next((x["kolnierz"] for x in pole if x.get("kolnierz")), None)
+    if kol:
+        c["kolnierz"] = kol
+    # spodenki: zwykle w barwie koszulki (komplet jednolity), co trzeci kraj — w barwie detali, jeśli nie zlewa się z innymi kompletami
+    sp = det if h % 3 == 0 and all(roznica(det, x["spodenki"]) >= 120 for x in pole) else kos
+    c["spodenki"], c["getry"] = sp, kos
+    c["rodzaj"] = "trzeci"
+    c["generowany"] = True
+    return c
+
+
 def stadiony(kod, kat, d):
     out, widz = [], set()
     kand = list(WD["druzyny"].get(d.get("qid") or "", []))
@@ -466,6 +531,24 @@ for kod, k in P.items():
             x["pole"].append({"koszulka": kf[0], "spodenki": kf[1] if len(kf) > 1 else kf[0], "getry": kf[0], **({"kolor2": kf[1]} if len(kf) > 1 else {}),
                               "rodzaj": "domowy", "zBarwNarodowych": True})
             x["zrodla"].append(f"https://commons.wikimedia.org/wiki/File:{FL[kod]['plik'].replace(' ', '_')} (barwy flagi)" if kod in FL else "barwy flagi")
+        while kat == "A" and 0 < len(x["pole"]) < 3:
+            brak = next(r_ for r_ in ("domowy", "wyjazdowy", "trzeci") if not any(c_["rodzaj"] == r_ for c_ in x["pole"]))
+            t3 = TRZ.get(kod) if brak == "trzeci" else None   # trzeci_stroj.py: trzeci komplet z innej wersji Wikipedii
+            c = komplet(f"{kod}:{kat}", t3["kit"], "3") if t3 else None
+            if c:
+                x["pole"].append(c); staty["kity"] += 1; x["zrodla"].append(t3["zrodlo"])
+                continue
+            c = trzeci_generowany(kod, x["pole"])
+            if not c:
+                break
+            # brak kompletu w źródłach (większość federacji ma tylko domowy i wyjazdowy) → komplet REZERWOWY gry z barw flagi,
+            # kontrastujący z pozostałymi (Przepisy gry, prawidło 4: barwy obu drużyn muszą się od siebie odróżniać); oznaczony `generowany`
+            c["rodzaj"] = brak
+            x["pole"].append(c); staty["trzeci_gen"] = staty.get("trzeci_gen", 0) + 1
+            x["pole"].sort(key=lambda c_: ("domowy", "wyjazdowy", "trzeci").index(c_["rodzaj"]))
+            zr_ = f"https://commons.wikimedia.org/wiki/File:{FL[kod]['plik'].replace(' ', '_')} (barwy flagi — komplet rezerwowy gry)" if kod in FL else "https://commons.wikimedia.org (barwy flagi)"
+            if zr_ not in x["zrodla"]:
+                x["zrodla"].append(zr_)
         x["zrodla"] += sorted({s["zrodlo"].split(" ")[0] for s in x["stadiony"] if s["zrodlo"].startswith("https://www.wikidata")})
         if any(s["id"].startswith("uefa:") for s in x["stadiony"] if s.get("id")):
             x["zrodla"].append("https://match.uefa.com/v5/matches (stadiony meczów domowych)")
@@ -607,6 +690,7 @@ for r in wynik.values():
             if s.get("lat") is not None and s.get("id"):
                 wej[s["id"]] = {"id": s["id"], "nazwa": s["nazwa"], "lat": s["lat"], "lon": s["lon"]}
 json.dump(list(wej.values()), open(f"{B}/osm_wej.json", "w"), ensure_ascii=False)
+print("komplety rezerwowe gry (brak w źródłach):", staty.get("trzeci_gen", 0))
 print("kraje", len(wynik), "zawodnicy", staty["zaw"], "z wzrostem", staty["wzrost"], "komplety z pola", staty["kity"], "flagi", len(flagi),
       "emblematy", sum(1 for r in wynik.values() if "emblemat" in r), "stadiony do OSM", len(wej), "otoczenie", sum(1 for v in OSM.values() if "ot" in v), "z UEFA", staty.get("uefa", 0))
 print("wiek kadr młodzieżowych:", {k[6:]: v for k, v in staty.items() if k.startswith("mlodz_")})

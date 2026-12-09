@@ -2,6 +2,7 @@
 // strzelcy, kartki (UEFA: zawieszenie po 3. żółtej i każdej kolejnej nieparzystej w eliminacjach; czerwona — 1 mecz),
 // urazy (odesłanie do klubu), zmęczenie, występy i gole w karierze reprezentacyjnej (z.kadry / z.kadraStat), debiuty, kapitan.
 import { m20MeczKadry } from "../mlodziezowiec20";
+import { hakiAsystenta } from "../generatorTaktyki/haki";
 import { nadajUraz } from "../urazy";
 import type { StanGry, Zawodnik } from "../types";
 import { KADRY } from "./dane";
@@ -42,6 +43,12 @@ export function ustawSklad(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, 
   const ludzie = (zg.powolani ?? []).filter((p) => !p.rez && !(zg.zwolnieni ?? []).some((x) => x.id === p.id)).map((p) => osobaK(s, st, p.id)).filter((o): o is OsobaK => !!o)
     .filter((o) => !(o.z && o.z.kontuzja > 0) && !(o.p?.uraz && o.p.uraz >= m.data) && !pauzuje(st, roz, m, o.id));
   const r = losStaly(s, `sklad|${m.id}`);
+  // gracz-selekcjoner z włączonym AUTO: asystent (generatorTaktyki) ustawia XI i ławkę wg przepisów meczu reprezentacji
+  if (st.gracz?.kat === m.kat && s.taktyka?.auto && hakiAsystenta.kadra) {
+    const as = hakiAsystenta.kadra(s, ludzie.map((o) => ({ id: o.id, poz: o.poz, umiej: o.umiej, forma: o.forma, kondycja: o.z?.kondycja, nazwisko: o.nazwisko })), roz.typ === "towarzyskie" || roz.typ === "turniej-towarzyski");
+    const po = (ids: string[]) => ids.map((id) => ludzie.find((o) => o.id === id)).filter((o): o is OsobaK => !!o);
+    if (as && as.xi.length === 11) { m.odprawa = as.zdania; return { xi: po(as.xi), lawka: po(as.lawka) }; }
+  }
   const oc = (o: OsobaK) => o.umiej + o.forma * 0.4 + r.f() * 1.5;
   const xi: OsobaK[] = [];
   for (const poz of ["BR", "OBR", "POM", "NAP"] as Poz[]) xi.push(...ludzie.filter((o) => o.poz === poz).sort((a, b) => oc(b) - oc(a)).slice(0, FORMACJA[poz]));
