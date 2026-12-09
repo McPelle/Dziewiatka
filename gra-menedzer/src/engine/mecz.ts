@@ -28,7 +28,8 @@ function dopasZaw(z: Zawodnik, poz: Pozycja): number {
 function naturalnyW(z: Zawodnik, poz: Pozycja): boolean {
   return z.poz === poz || (z.pozycjeDodatkowe ?? []).some((p) => KAT_POZ[p] === poz) || dopasZaw(z, poz) >= 1;
 }
-import { modKontuzja, modZmeczenie, poziomSztabu, skrocenieKontuzji } from "./sztab";
+import { modKontuzja, skrocenieKontuzji } from "./sztab";
+import { mnoznikAnalityka, mnoznikObronySztabu, mnoznikZmeczeniaSztabu } from "./rownowaga"; // sztab każdego klubu względem standardu szczebla
 import { losujUraz, nadajUraz, ryzykoNawrotu } from "./urazy";
 import { regulaZmian } from "./zmiany";
 import { charakterTrenera, kodAkcjiGola, opisSposobuZKodu, opisVarTla } from "./generatorAkcji";
@@ -466,7 +467,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         * (d.klubId === s.mojKlub && s.kapitan && d.sklad.includes(s.kapitan) && s.kapitan !== z.id ? 0.92 : 1) * (sedziaStr[d.klubId] ?? 1); // presja na sędziego (generatorSedziow); kapitan (jedyny uprawniony do rozmowy z sędzią) tonuje dyskusje
       if (d.klubId === s.mojKlub && (z.meczeKariera ?? 0) % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${imieINazwisko(z)} rozegrał ${z.meczeKariera}. mecz w karierze!` });
       { const intens = d.klubId === s.mojKlub ? efekt(d.klubId).zmeczenie : 1; // pressing/tempo (taktyka) — i wytrzymałość zawodnika
-        z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (1.1 - U(z, "wytrz") / 500) * (domMurawa === "sztuczna" ? 1.05 : 1) * (d.klubId === s.mojKlub ? modZmeczenie(s) : 1)); } // R161: sztuczna murawa bardziej obciąża stawy i mięśnie
+        z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (1.1 - U(z, "wytrz") / 500) * (domMurawa === "sztuczna" ? 1.05 : 1) * mnoznikZmeczeniaSztabu(s, d.klubId)); } // R161: sztuczna murawa bardziej obciąża stawy i mięśnie
       if (szansa(KK.czerwonaBezposrednia * czerwMn * emo * sedziaMn * kartkaMn)) {
         const razacy = szansa(0.3); // rażący faul / brutalność — sprawą zajmie się komisja
         z.zawieszenie = Math.max(z.zawieszenie, razacy ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // PZPN: bezpośrednia czerwona — 2 mecze (1 za pozbawienie szansy na gola), brutalność min. 3
@@ -652,9 +653,10 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const sd = sila(dom.sklad, pD.linia, dom.formacja, dom.klubId);
   const sg = sila(gosc.sklad, pG.linia, gosc.formacja, gosc.klubId);
 
-  // Sztab: analityk podnosi skuteczność Twojej drużyny, trener bramkarzy/analityk zmniejszają straty (tylko klub gracza).
-  const anBoost = (k: string, r: string) => (k === s.mojKlub ? (1 + poziomSztabu(s, "analityk") * 0.012) * bonusRaportuRywala(s, k, r) : 1);
-  const obrSzt = (k: string) => (k === s.mojKlub ? 1 - (poziomSztabu(s, "bramkarzy") * 0.02 + poziomSztabu(s, "analityk") * 0.008) : 1);
+  // Sztab: analityk podnosi skuteczność, trener bramkarzy/analityk zmniejszają straty — każdy klub, względem standardu szczebla.
+  // engine/rownowaga: sztab KAŻDEGO klubu względem standardu szczebla (wcześniej tylko gracz — darmowa przewaga bez decyzji).
+  const anBoost = (k: string, r: string) => mnoznikAnalityka(s, k) * bonusRaportuRywala(s, k, r);
+  const obrSzt = (k: string) => mnoznikObronySztabu(s, k);
   // Passa: zwycięska seria dodaje pewności, seria porażek odbiera (±5% maks.).
   const seriaMod = (k: string) => 1 + Math.max(-0.05, Math.min(0.05, (s.kluby[k]?.seria ?? 0) * 0.012));
   // ——— Oczekiwane gole: siła składów × nastawienie × taktyka (instrukcje, kształt formacji) × stałe fragmenty ———

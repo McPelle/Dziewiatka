@@ -19,6 +19,10 @@ async function main() {
   const szczeble = arg("--szczeble", "1,2,4,5,B,max").split(",");
   const maxDni = Number(arg("--dni", "520"));
   const bezZwolnien = process.argv.includes("--bez-zwolnien");
+  const { silaKlubu } = await import("../../src/engine/swiat");
+  const { formacjaAI } = await import("../../src/engine/sezon");
+  const { autoSklad, silaSkladu } = await import("../../src/engine/mecz");
+  const rownowaga: number[] = [], rownowagaXI: number[] = [];
   let bledy = 0;
   for (const ziarno of ziarna) for (const sz of szczeble) {
     ustawZiarno(ziarno);
@@ -31,6 +35,26 @@ async function main() {
     const liga = s.ligi[poziom - 1]?.nazwa ?? `poziom ${poziom}`;
     const zwolnienia: string[] = [];
     let stoi = 0, dni = 0, ostatnia = "", blad = "";
+    // Równowaga (gracz bez decyzji vs AI): ranking siły kadry na starcie, średnie morale/kondycja/forma 14 najlepszych
+    // zawodników klubu gracza i klubów AI tej ligi, próbkowane przy każdej nowej kolejce.
+    const ligaStart = mojaLiga(s);
+    const rankSily = ligaStart.kluby.slice().sort((a, b) => silaKlubu(s, b) - silaKlubu(s, a)).indexOf(s.mojKlub) + 1;
+    const silaStart = silaKlubu(s, s.mojKlub);
+    // druga miara: siła jedenastki tak, jak ustawiłby ją sztab AI (autoSklad w formacji AI, pozycje, kondycja, morale, forma
+    // na starcie) — średnia 11 najlepszych nie widzi dziur na pozycjach ani nadmiaru zawodników jednej formacji
+    const silaXI = (id: string) => { const f = formacjaAI(id); const x = silaSkladu(s, autoSklad(s, id, f), f); return x.atak + x.obrona; };
+    const rankXI = ligaStart.kluby.slice().sort((a, b) => silaXI(b) - silaXI(a)).indexOf(s.mojKlub) + 1;
+    const pr = { moj: { m: 0, k: 0, f: 0, n: 0 }, ai: { m: 0, k: 0, f: 0, n: 0 } };
+    let kolPr = -1;
+    const probka = () => {
+      if (s.kolejka === kolPr || s.zwolniony) return; kolPr = s.kolejka;
+      for (const kid of mojaLiga(s).kluby) {
+        const zs = (s.kluby[kid]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && z.kontuzja === 0).sort((a, b) => b.umiej - a.umiej).slice(0, 14);
+        const c = kid === s.mojKlub ? pr.moj : pr.ai;
+        for (const z of zs) { c.m += z.morale; c.k += z.kondycja; c.f += z.forma; c.n++; }
+      }
+    };
+    const sr = (c: { m: number; k: number; f: number; n: number }) => c.n ? `m ${(c.m / c.n).toFixed(0)} k ${(c.k / c.n).toFixed(0)} f ${(c.f / c.n).toFixed(1)}` : "-";
     const data = () => (s.okres ? dataOkresu(s) : dataGry(s)).toISOString().slice(0, 10) + `|${s.kolejka}|${s.dzien ?? 0}|${s.okres?.dzien ?? ""}`;
     for (; dni < maxDni && !s.koniecSezonu; dni++) {
       if (s.zwolniony) {
@@ -42,6 +66,7 @@ async function main() {
         continue;
       }
       dalejDzien(s);
+      probka();
       const d = data();
       stoi = d === ostatnia ? stoi + 1 : 0; ostatnia = d;
       if (stoi >= 10) { blad = `kalendarz stoi od 10 dni (${d}${s.okres ? `, okres ${s.okres.rodzaj}` : ""})`; break; }
@@ -49,11 +74,14 @@ async function main() {
     if (!blad && !s.koniecSezonu) blad = `sezon nie skończył się po ${maxDni} dniach (kolejka ${s.kolejka}, dzień ${s.dzien ?? 0}${s.okres ? `, okres ${s.okres.rodzaj}` : ""})`;
     let miejsce = "";
     if (!s.zwolniony) { const t = tabelaLigi(s, mojaLiga(s)); const m = t.findIndex((w) => w.klubId === s.mojKlub) + 1; miejsce = `${m}/${t.length}, ${t[m - 1]?.pkt ?? 0} pkt`; }
+    if (!zwolnienia.length && !s.zwolniony) { const t = tabelaLigi(s, ligaStart); const m = t.findIndex((w) => w.klubId === s.mojKlub) + 1; if (m > 0) { rownowaga.push(m - rankSily); rownowagaXI.push(m - rankXI); miejsce += ` (siła kadry #${rankSily}, różnica ${m - rankSily >= 0 ? "+" : ""}${m - rankSily}; siła XI #${rankXI}, różnica ${m - rankXI >= 0 ? "+" : ""}${m - rankXI}; siła ${silaStart.toFixed(1)}→${silaKlubu(s, s.mojKlub).toFixed(1)}, na koniec #${ligaStart.kluby.slice().sort((a, b) => silaKlubu(s, b) - silaKlubu(s, a)).indexOf(s.mojKlub) + 1}; gracz ${sr(pr.moj)} | AI ${sr(pr.ai)})`; } }
     const ok = !blad;
     if (!ok) bledy++;
     console.log(`${ok ? "✓" : "✗"} [${ziarno}] ${liga}: ${klub.nazwa} — ${dni} dni${miejsce ? `, ${s.kluby[s.mojKlub]?.nazwa}: ${miejsce}` : ""}${zwolnienia.length ? ` · zwolnienia: ${zwolnienia.join("; ")}` : ""}${blad ? ` · BŁĄD: ${blad}` : ""}`);
   }
   przywrocLosowosc();
+  const sr = (x: number[]) => (x.reduce((a, b) => a + b, 0) / x.length).toFixed(1), srAbs = (x: number[]) => sr(x.map(Math.abs));
+  if (rownowaga.length) console.log(`\nRównowaga (n=${rownowaga.length}; dodatnie = gracz bez decyzji gorszy niż jego kadra):\n  miejsce − ranking siły kadry (top 11): średnio ${sr(rownowaga)}, |średnio| ${srAbs(rownowaga)}\n  miejsce − ranking siły XI (jak AI):    średnio ${sr(rownowagaXI)}, |średnio| ${srAbs(rownowagaXI)}`);
   console.log(bledy ? `\n${bledy} błędów` : "\nOK — każdy sezon bez decyzji gracza dobiegł końca");
   process.exit(bledy ? 1 : 0);
 }

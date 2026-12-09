@@ -247,7 +247,10 @@ export const INWARIANTY: Inwariant[] = [
       const sk = s.taktyka?.sklad ?? [];
       if (new Set(sk).size !== sk.length) out.push(`skład z duplikatami: ${sk.join(",")}`);
       if (sk.length > 11) out.push(`skład ma ${sk.length} zawodników`);
-      for (const id of sk) if (!k?.zawodnicy.includes(id)) out.push(`w składzie zawodnik spoza kadry: ${s.zawodnicy[id] ? `${s.zawodnicy[id].nazwisko} (${s.zawodnicy[id].klubId})` : id}`);
+      // powołani z innego zespołu klubu na najbliższy mecz (PZPN IX/140 §4 — np. bramkarz z rezerw, gdy w kadrze brak
+      // dostępnego) legalnie stoją w składzie do meczu; po meczu wracają (przygotujKolejke czyści s.powolaniKlubowi)
+      const powolani = new Set(s.powolaniKlubowi ?? []);
+      for (const id of sk) if (!k?.zawodnicy.includes(id) && !(powolani.has(id) && s.zawodnicy[id])) out.push(`w składzie zawodnik spoza kadry: ${s.zawodnicy[id] ? `${s.zawodnicy[id].nazwisko} (${s.zawodnicy[id].klubId})` : id}`);
       if (k && k.zawodnicy.length < 11) out.push(`kadra ma tylko ${k.zawodnicy.length} zawodników`);
       return out;
     },

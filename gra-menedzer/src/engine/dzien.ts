@@ -44,6 +44,8 @@ import { komentarzPoMeczuDnia, wiadomosciPogodyDnia } from "./pogoda/index";
 import { opisDniaBezTreningu } from "./generatorTreningu/plan";
 import { imieINazwisko } from "./odmiana";
 import { dzienTreningu } from "./generatorTreningu/tydzien"; // trening klubowy: monitoring obciążeń (ACWR, wellness), raport asystenta co tydzień
+import { intensywnosc } from "./trening";
+import { odnowaPrzedMeczem, zapiszZmeczenieTreningu } from "./rownowaga"; // równowaga gracz ↔ AI: zmęczenie zwykłego mikrocyklu odrabiane przed meczem
 
 export type TypDnia = "regeneracja" | "trening" | "puchar" | "europa" | "odprawa" | "mecz" | "wolne";
 export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc }
@@ -109,8 +111,15 @@ function zapiszRaport(s: StanGry, d: Dzien, wpisy: string[]) {
   s.raportyDni = s.raportyDni.slice(0, 21);
 }
 
-/** Trening jednego dnia: 1/3 tygodnia, raport kto co poprawił, urazy, wyróżnieni. */
+/** Trening jednego dnia + zapis zmęczenia z zajęć (engine/rownowaga: sztab odrabia zwykły mikrocykl przed meczem). */
 function treningDnia(s: StanGry, d: Dzien): string[] {
+  const przed = new Map((s.kluby[s.mojKlub]?.zawodnicy ?? []).map((id) => [id, s.zawodnicy[id]?.kondycja ?? 0] as [string, number]));
+  const w = treningDniaBaza(s, d);
+  zapiszZmeczenieTreningu(s, przed);
+  return w;
+}
+/** Trening jednego dnia: 1/3 tygodnia, raport kto co poprawił, urazy, wyróżnieni. */
+function treningDniaBaza(s: StanGry, d: Dzien): string[] {
   if (generatorTreninguAktywny()) return dzienTreningowy(s, d, planTygodnia(s)); // generator treningów (engine/generatorTreningu)
   const kadra = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.kontuzja === 0);
   const przed = new Map(kadra.map((z) => [z.id, { u: z.umiej, a: { ...(z.atrybuty ?? {}) } as Record<string, number>, k: z.kontuzja }]));
@@ -242,6 +251,7 @@ export function dalejDzien(s: StanGry): boolean {
   zapiszRaport(s, d, wpisy);
   s.dzien = (s.dzien ?? 0) + 1;
   if ((s.tydzienPrzerwy ?? 0) > 0 && s.dzien >= 7) { s.tydzienPrzerwy = (s.tydzienPrzerwy ?? 1) - 1; s.dzien = 0; } // koniec tygodnia przerwy reprezentacyjnej
+  if (dzisiaj(s).typ === "mecz") odnowaPrzedMeczem(s, intensywnosc(s).zmeczenie); // engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć
   return s.relacjaPuchar?.licznik === s.licznikDni; // sparing w tygodniu — relacja w zakładce Mecze
 }
 /** Po meczu ligowym Twojej drużyny: nowy tydzień (kolejna kolejka), start przerwy zimowej po ostatnim meczu rundy jesiennej,

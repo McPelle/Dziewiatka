@@ -1,0 +1,99 @@
+// RÓWNOWAGA klub gracza ↔ kluby AI — te same mechanizmy dla wszystkich, tylko decyzje dają przewagę.
+//
+// Sztab: każdy klub świata ma swój sztab (sztab.ts → obsadzSztabKlubu), ale silnik czytał go wyłącznie dla klubu gracza
+// (poziomSztabu). Gracz bez żadnej decyzji miał więc darmowe +5% skuteczności (analityk) i −9% straconych goli (trener
+// bramkarzy) w I lidze, a kluby AI — nic, choć realnie też mają trenera bramkarzy, analityka i trenera przygotowania.
+// Teraz efekt sztabu liczy się WZGLĘDEM STANDARDU SZCZEBLA (średnia sztabów klubów AI tego poziomu): klub ze
+// standardowym sztabem = mnożnik 1 (kalibracja meczów AI–AI bez zmian), lepszy sztab = przewaga, wakat = strata.
+// Dotyczy obu stron: kluby AI z mocniejszym sztabem też zyskują.
+//
+// Kondycja: zajęcia treningowe klubu gracza (generatorTreningu / dzien.ts) zabierały kondycję dzień po dniu, a kluby AI
+// nie trenują „w dniach” — gracz wychodził na mecz zmęczony (klasa B: kondycja ~58 vs ~87 w AI). Teraz zmęczenie
+// zwykłego mikrocyklu sztab odrabia do dnia meczu (rozruch, odnowa — realny tydzień MD-1), a koszt zostaje tylko
+// z treningu ponad standard (intensywny / więcej jednostek) — to decyzja gracza.
+import { poziomSztabu } from "../sztab";
+import type { Klub, RolaSztabu, StanGry } from "../types";
+
+const aktywny = (k?: Klub) => !!k && !k.rezerwaDla && !k.pozaLiga && !k.pozaPiramida && !k.wycofany;
+
+/** Poziom specjalisty w klubie (0 = wakat). Klub gracza — poziomSztabu (z personelem i tłumaczami), AI — jego sztab. */
+export function poziomSztabuKlubu(s: StanGry, klubId: string, rola: RolaSztabu): number {
+  if (klubId === s.mojKlub) return poziomSztabu(s, rola);
+  const p = s.kluby[klubId]?.sztab?.[rola];
+  if (!p) return 0;
+  // cudzoziemiec słabo mówiący po polsku: klub AI ma tłumacza (jak gracz z tłumaczem — ×0,9)
+  return p.kraj && p.kraj !== "Polska" && rola !== "skaut" && (p.polski ?? 0) < 55 ? Math.max(1, Math.round(p.poziom * 0.9)) : p.poziom;
+}
+
+const ROLE: RolaSztabu[] = ["asystent", "bramkarzy", "fizjo", "kondycja", "skaut", "analityk"];
+const cache = new WeakMap<StanGry, { klucz: string; sr: Map<number, Record<RolaSztabu, number>> }>();
+/** Standard szczebla: średni poziom specjalisty w klubach AI danego poziomu (cache na sezon). */
+export function standardSztabu(s: StanGry, poziom: number, rola: RolaSztabu): number {
+  const klucz = `${s.sezon}`;
+  let c = cache.get(s);
+  if (!c || c.klucz !== klucz) { c = { klucz, sr: new Map() }; cache.set(s, c); }
+  let sr = c.sr.get(poziom);
+  if (!sr) {
+    const suma = Object.fromEntries(ROLE.map((r) => [r, 0])) as Record<RolaSztabu, number>; let n = 0;
+    for (const k of Object.values(s.kluby)) {
+      if (k.poziom !== poziom || k.id === s.mojKlub || !aktywny(k)) continue;
+      n++; for (const r of ROLE) suma[r] += poziomSztabuKlubu(s, k.id, r);
+    }
+    sr = Object.fromEntries(ROLE.map((r) => [r, n ? suma[r] / n : 0])) as Record<RolaSztabu, number>;
+    c.sr.set(poziom, sr);
+  }
+  return sr[rola];
+}
+const poz = (s: StanGry, klubId: string) => s.kluby[klubId]?.poziom ?? 9;
+/** Różnica poziomu specjalisty klubu względem standardu jego szczebla (ujemna = słabszy sztab niż u rywali). */
+export const ponadStandard = (s: StanGry, klubId: string, rola: RolaSztabu) => poziomSztabuKlubu(s, klubId, rola) - standardSztabu(s, poz(s, klubId), rola);
+
+/** Analityk: skuteczność ataku (dawniej 1 + poziom × 1,2% tylko dla gracza). */
+export function mnoznikAnalityka(s: StanGry, klubId: string): number {
+  const p = poz(s, klubId);
+  return (1 + poziomSztabuKlubu(s, klubId, "analityk") * 0.012) / (1 + standardSztabu(s, p, "analityk") * 0.012);
+}
+/** Trener bramkarzy + analityk: mnożnik goli traconych (dawniej 1 − (br × 2% + an × 0,8%) tylko dla gracza). */
+export function mnoznikObronySztabu(s: StanGry, klubId: string): number {
+  const p = poz(s, klubId);
+  const f = (br: number, an: number) => 1 - (br * 0.02 + an * 0.008);
+  return f(poziomSztabuKlubu(s, klubId, "bramkarzy"), poziomSztabuKlubu(s, klubId, "analityk")) / f(standardSztabu(s, p, "bramkarzy"), standardSztabu(s, p, "analityk"));
+}
+/** Trener przygotowania + fizjo: mnożnik spadku kondycji w meczu (dawniej modZmeczenie tylko dla gracza). */
+export function mnoznikZmeczeniaSztabu(s: StanGry, klubId: string): number {
+  const p = poz(s, klubId);
+  const f = (k: number, fz: number) => 1 - (k * 0.07 + fz * 0.02);
+  // słabszy sztab niż standard: najwyżej +4% zmęczenia (tydzień regeneracji 18 pkt ledwo równoważy mecz — bez limitu wakat
+  // trenera przygotowania spychałby kadrę w dół co kolejkę); lepszy sztab: pełny zysk (decyzja: zatrudnij specjalistę)
+  return Math.min(1.04, f(poziomSztabuKlubu(s, klubId, "kondycja"), poziomSztabuKlubu(s, klubId, "fizjo")) / f(standardSztabu(s, p, "kondycja"), standardSztabu(s, p, "fizjo")));
+}
+/** Trener przygotowania + fizjo: tygodniowa regeneracja kondycji ponad standard szczebla (pkt, może być ujemna). */
+export function regeneracjaSztabu(s: StanGry, klubId: string): number {
+  return Math.max(-1, ponadStandard(s, klubId, "kondycja") * 2 + ponadStandard(s, klubId, "fizjo") * 1.5); // strata ograniczona (j.w.)
+}
+
+// ——— Mikrocykl klubu gracza: zmęczenie z zajęć w tygodniu, odrabiane przed meczem ———
+type ZTreningu = { zmeczenieTreningu?: Record<string, number> };
+/** Zapamiętaj, ile kondycji zabrały dzisiejsze zajęcia (wołane z dzien.ts wokół treningu dnia). */
+export function zapiszZmeczenieTreningu(s: StanGry, przed: Map<string, number>): void {
+  const m = ((s as ZTreningu).zmeczenieTreningu ??= {});
+  for (const [id, k] of przed) { const z = s.zawodnicy[id]; if (z && z.kondycja < k) m[id] = (m[id] ?? 0) + (k - z.kondycja); }
+}
+/** Przed meczem: sztab odrabia zmęczenie zwykłego tygodnia treningowego (rozruch, odnowa). Trening ponad standard
+ *  (intensywność > 1 w generatorze treningu) zostawia nadwyżkę — to świadoma decyzja trenera. Zwraca liczbę zawodników. */
+export function odnowaPrzedMeczem(s: StanGry, intensZmeczenie = 1): number {
+  const m = (s as ZTreningu).zmeczenieTreningu;
+  if (!m) return 0;
+  const czesc = 1 / Math.max(1, intensZmeczenie * 0.6 + 0.4); // ta część zmęczenia, którą dałby zwykły (normalny) tydzień
+  let n = 0;
+  for (const [id, d] of Object.entries(m)) { const z = s.zawodnicy[id]; if (z && z.klubId === s.mojKlub && d > 0) { z.kondycja = Math.min(100, z.kondycja + d * czesc); n++; } }
+  (s as ZTreningu).zmeczenieTreningu = undefined;
+  return n;
+}
+
+/** Szybki model meczu (mecz gracza bez oglądania) nie ma przerwy w szatni, a mecze tła w lidze gracza liczy model na żywo,
+ *  w którym obie jedenastki odzyskują w przerwie 3 pkt kondycji (meczNaZywo). Bez tego klub gracza tracił w każdym meczu
+ *  ~3–4 pkt więcej niż rywale z jego ligi (klasa B: kondycja XI ~68% vs ~86%). Dotyczy obu drużyn meczu gracza. */
+export function przerwaWSzatni(s: StanGry, sklady: readonly string[][]): void {
+  for (const sk of sklady) for (const id of sk) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.min(100, z.kondycja + 3); }
+}
