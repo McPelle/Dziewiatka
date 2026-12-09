@@ -12,7 +12,7 @@ const ileL = (n: number, a: string, b: string, c: string) => `${n} ${odmL(n, a, 
 import { osobaZKlucza, osobowoscOsoby } from "./osobowosc";
 import { kiedy, kolNr, swiezeEcha, zapewnijPamiecRozmow } from "./pamiec";
 import { WSPOLNE } from "./wspolne";
-import { oznaczPogodeSkomentowana, pogodaOstatniegoMeczu, wypowiedzRywalaOPogodzie } from "../pogoda/index";
+import { komentarzPogodyPoMeczu, oznaczPogodeSkomentowana, pogodaOstatniegoMeczu, wypowiedzRywalaOPogodzie } from "../pogoda/index";
 
 export type StylDziennikarza = "dociekliwy" | "zyczliwy" | "prowokator" | "analityk" | "weteran" | "mlody";
 export interface Dziennikarz { imie: string; nazwisko: string; plec: "M" | "K"; redakcja: string; styl: StylDziennikarza; /** v2: DNA (twarz, głos, charakter) i trwały klucz */ dna?: number; klucz?: string; /** v2: krótki opis charakteru */ opis?: string }
@@ -183,14 +183,23 @@ const NAGLOWKI: Record<string, string[]> = {
   pochwala: ["„{cytat}” — [trener {klubD} chwali {zawodnikB}|wielkie słowa o {zawodnikMs}]", "[Laurka dla {zawodnikD}|Trener stawia na {zawodnikB}]: „{cytat}”"],
   // żal po absencji (uraz, kartki): „To ogromna strata…” to nie laurka — nagłówek o braku zawodnika (audyt r7, poz. 292)
   strata: ["[Bez {zawodnikD} będzie trudno|Trener {klubD} o absencji {zawodnikD}|Kłopot {klubD}]: „{cytat}”", "„{cytat}” — [trener {klubD} martwi się o {zawodnikB}|kłopot w {klubMs}]"],
+  // audyt r8: wsparcie po słabym meczu / dla obcokrajowca to nie laurka; słowa przeciw jednemu zawodnikowi to nie „krytyka zespołu”;
+  // ostrożność („remis będzie dobrym wynikiem”) i zwykła informacja („szukamy zawodników”) to nie krytyka
+  wsparcie: ["[Trener {klubD} broni {zawodnikD}|Kredyt zaufania dla {zawodnikD}|Trener {klubD} murem za {zawodnikMs}]: „{cytat}”", "„{cytat}” — trener {klubD} [wspiera {zawodnikB}|nie skreśla {zawodnikD}]"],
+  krytykaZaw: ["[Trener {klubD} krytykuje {zawodnikB}|Trener {klubD} wymaga więcej od {zawodnikD}]: „{cytat}”", "„{cytat}” — [{zawodnik} pod presją|chłodny prysznic dla {zawodnikD}]"],
+  dystans: ["[Chłodno o {zawodnikMs}|Trener {klubD} bez sentymentów]: „{cytat}”", "„{cytat}” — [chłodny prysznic dla {zawodnikD}|trener {klubD} bez sentymentów]"],
+  obawa: ["[Trener {klubD} studzi nastroje|Ostrożnie w {klubMs}]: „{cytat}”", "„{cytat}” — [trener {klubD} bez złudzeń|minorowe nastroje w {klubMs}]"],
 };
+/** Słowa krytyki (zespołu albo zawodnika) — bez nich ujemne morale to ostrożność albo zwykła informacja, nie „krytyka”. */
+const KRYTYKA_RE = /muszą|musi się szybciej|musi jeszcze|musimy grać|nie dojechał|poniżej|lustr|nie można|konsekwencj|kto chce grać|wiem więcej o zawodnikach|zawiedl|wstyd|problem|z gry już mniej|grać lepiej|nie ciągnie/i;
 
 function kategoriaOdpowiedzi(o: OpcjaKonfG): keyof typeof NAGLOWKI {
   if (o.unik) return "unik";
-  if (o.zawodnik && o.zawodnik.morale > 3) return /strat|zastąpi|brak(uje|nie)|bez niego/i.test(o.tekst) ? "strata" : "pochwala";
+  if (o.zawodnik && o.zawodnik.morale > 3) return /strat|zastąpi|brak(uje|nie)|bez niego/i.test(o.tekst) ? "strata" : /wierzę|wsparci|pomaga|uczy się|pracuje nad|kurs|tłumacz|gorszy mecz/i.test(o.tekst) ? "wsparcie" : "pochwala";
+  if (o.zawodnik && o.zawodnik.morale < 0) return KRYTYKA_RE.test(o.tekst) ? "krytykaZaw" : "dystans";
   if ((o.kibice ?? 0) >= 3) return (o.zarzad ?? 0) < 0 ? "ogien" : "kibice";
   if ((o.motywacja ?? 0) >= 0.02 || /pokażemy|rządzi|zobaczymy, czy|skandal/i.test(o.tekst)) return "ogien";
-  if (o.morale < 0) return "krytyka";
+  if (o.morale < 0) return KRYTYKA_RE.test(o.tekst) ? "krytyka" : /remis|stracon|przegramy|nic do stracenia|bez złudzeń/i.test(o.tekst) ? "obawa" : "spokoj";
   return "spokoj";
 }
 const UNIK_RE = /nie komentuj|nie składam obietnic|krok po kroku|to sprawa klubu|jak każdy inny|nie wyróżniam|w cztery oczy|każdy ma prawo do opinii|nie liczę zwycięstw|bez paniki/i;
@@ -491,8 +500,13 @@ export function watkiDodatkowe(s: StanGry, typ: "przed" | "po", d: DaneKonf = {}
   }
   // ——— sprawy lokalne ———
   const widz = s.widzowieOstatniDom?.widzowie;
+  // audyt r8 (koordynator): murawa/warunki — wypowiedź z engine/pogoda (komentarzPogodyPoMeczu) zamiast stałych zdań; tylko III liga
+  // i wyżej (niżej o pogodzie mówi portal lokalny i rozmowa przy linii — engine/pogoda/README); null → dotychczasowy tekst
+  const kp = typ === "po" && (s.kluby[s.mojKlub]?.poziom ?? 99) <= 4 && pogodaOstatniegoMeczu(s) ? komentarzPogodyPoMeczu(s, s.prognoza?.final, d.rywalId) : null;
+  const pogodaLok = kp ? ((t: string) => t.charAt(0).toUpperCase() + t.slice(1))(kp.replace(/^🎙\s*/, "").replace(/[[\]{}|#<>]/g, "")) : null;
+  let pogodaUzyta = false;
   const lokalne: (() => void)[] = [
-    () => { const g = G(); dodaj("Sprawy lokalne", g, [kx.poraRoku === "zima" || kx.poraRoku === "jesien" ? "[Murawa po ostatnich opadach wygląda jak kartoflisko.|Boisko jest w fatalnym stanie.|Po deszczach trawa zamieniła się w błoto.] [Jak się na tym gra?|To wymówka czy realny problem?|Kto za to odpowiada?]" : "[Murawa w tym roku wygląda lepiej niż kiedykolwiek.|Kibice chwalą nowe ławki na trybunie.] [Czuć różnicę?|Pomaga to drużynie?]"], [
+    () => { const g = G(); if (pogodaLok) { pogodaUzyta = true; oznaczPogodeSkomentowana(s); } dodaj("Sprawy lokalne", g, [pogodaLok ? `${pogodaLok} [Jak się na tym gra?|To wymówka czy realny problem?|Kto za to odpowiada?]` : kx.poraRoku === "zima" || kx.poraRoku === "jesien" ? "[Murawa po ostatnich opadach wygląda jak kartoflisko.|Boisko jest w fatalnym stanie.|Po deszczach trawa zamieniła się w błoto.] [Jak się na tym gra?|To wymówka czy realny problem?|Kto za to odpowiada?]" : "[Murawa w tym roku wygląda lepiej niż kiedykolwiek.|Kibice chwalą nowe ławki na trybunie.] [Czuć różnicę?|Pomaga to drużynie?]"], [
       [["[Gramy na tym samym boisku co rywal — bez wymówek.|Murawa to nie powód. Przegrywa się głową, nie trawą.]"], { morale: 1, zarzad: 1, odzew: "Bez szukania wymówek." }],
       [["[Apeluję do ośrodka sportu — potrzebujemy lepszych warunków.|Gospodarze obiektu wiedzą, co trzeba zrobić. Czekamy.]"], { morale: 1, zarzad: -1, kibice: 2, odzew: "Apel w sprawie obiektu — trafi do lokalnych mediów." }],
       [["[Dziękuję ludziom, którzy o to dbają — robią to często za darmo.|Wielkie słowa uznania dla gospodarza obiektu i wolontariuszy.]"], { morale: 1, zarzad: 1, kibice: 2, odzew: "Ukłon w stronę ludzi z klubu." }],
@@ -531,7 +545,7 @@ export function watkiDodatkowe(s: StanGry, typ: "przed" | "po", d: DaneKonf = {}
   // ——— warunki (po meczu w trudnej pogodzie: deszcz, śnieg, mróz, upał, mgła, wiatr, zła murawa) — engine/pogoda ———
   if (typ === "po") {
     const wyp = wypowiedzRywalaOPogodzie(s, pogodaOstatniegoMeczu(s), d.rywalId);
-    if (wyp && czy(r, kx.szczebel === "amator" ? 0.6 : 0.8)) {
+    if (wyp && !pogodaUzyta && czy(r, kx.szczebel === "amator" ? 0.6 : 0.8)) { // r8: bez drugiego pytania o te same warunki
       const g = G(); g.sloty = { ...g.sloty, trenerRywala: wyp.trener, cytatRywala: wyp.cytat.replace(/[[\]{}|]/g, "") };
       const zima = wyp.mroz || wyp.kod === "snieg", upal = wyp.upal;
       const przed = out.length;

@@ -22,7 +22,7 @@ export const PRZYPIETE_KOLEJEK = 2;
 // Superpuchar, gala (podsumowanie i nagrody dla Twojego klubu), awanse i spadki (z wyjaśnieniami), licencja, zwolnienie.
 const WAZNE: RegExp[] = [
   /^Nagroda za \d+\. miejsce/u, /\bnagrod[aęy] za (miejsce|zajęte|awans|mistrz)/iu, /premi[aię] za (miejsce|awans|mistrz|utrzymanie)/iu,
-  /^(✅ )?Cel zarządu/u, /^Zarząd (rozczarowany|zadowolony|zachwycony)/u, /Cel zarządu: /u, /Długofalowy cel zarządu/u, /\bocen[aęy] (zarządu|pracy trenera)/iu,
+  /^(✅ )?Cel zarządu/u, /^Zarząd (rozczarowany|zadowolony|zachwycony)/u, /Cel zarządu: /u, /długofalowy cel/iu, /Awans ponad plan zarządu/u, /* r8: także „📉 Spadek przekreśla długofalowy cel…”, „⌛ Długofalowy cel „…” nieosiągnięty” */ /\bocen[aęy] (zarządu|pracy trenera)/iu,
   /Kontrakt kończy się po tym sezonie/u,
   /Superpuchar/u, /^🎤 Gala/u,
   /\b(awans do|awansują także|prawo awansu|miejsce rezerw|uzupełnienie wolnych miejsc|reorganizacj)/iu,

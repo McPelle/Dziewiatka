@@ -68,6 +68,11 @@ export function wyznaczCelDlugo(s: StanGry, klubId: string, kontekst: KontekstCe
   return cel("stabilizacja", "stabilizacja — żadnego spadku przez 3 sezony i budowa klubu", 3);
 }
 
+/** Termin celu po polsku jak w całej grze: sezon 2027 = „2027/28” (audyt r8: „do sezonu 2027” bywał czytany jako rok). */
+export function sezonCelu(rok: number): string {
+  return `${rok}/${String((rok + 1) % 100).padStart(2, "0")}`;
+}
+
 /** Czy cel jest osiągnięty po sezonie rozegranym na szczeblu `grany` (miejsce `miejsce` z `n`), gdy klub gra teraz na `teraz`. */
 export function celDlugoOsiagniety(cd: CelDlugo, grany: number, teraz: number, miejsce: number, n: number): boolean {
   if (cd.typ === "awans") return teraz < cd.startPoziom;

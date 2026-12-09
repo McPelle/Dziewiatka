@@ -175,7 +175,7 @@ export const SZABLONY_DECYZJI: SzablonDecyzji[] = [
       if (o === "zbiorka") { const zebrano = kwota(k * (0.6 + los.f() * 0.6)); return { tekst: `Zbiórka: ${zl(zebrano)} w trzy dni (${zebrano >= k ? "starczyło z naddatkiem" : "brakującą resztę dołożył zarząd"}). Kibice dopisali się na liście „na autokar”.`, ef: { kasa: zebrano - k, kibice: 2, sympatia: dz ? [[dz.id, 8]] : [], nastroj: 2 } }; }
       if (o === "prezes") return { tekst: `${p ? duza(p.potocznie) : "Prezes"} ${cz(p, "pożyczył", "pożyczyła")} klubowi na autokar — „oddacie, jak wpłynie dotacja”. Dług zapisany w zeszycie skarbnika.`, ef: { sympatia: p ? [[p.id, -4]] : [], pamiec: { dlugPrezesa: k } } };
       if (o === "budzet") return { tekst: `Autokar opłacony z budżetu klubu (${zl(k)}).`, ef: { kasa: -k } };
-      return { tekst: `Jedziemy autami — ${los.int(4, 5)} samochody, zwrot za paliwo „jak będzie”. Kierowcy marudzą, ale wszyscy dojadą.`, ef: { nastroj: -2 } };
+      return { tekst: `Jedziemy autami — ${los.szansa(0.5) ? "cztery samochody" : "pięć samochodów"}, zwrot za paliwo „jak będzie”. Kierowcy marudzą, ale wszyscy dojadą.`, ef: { nastroj: -2 } };
     } },
   // ——— MEDIA (wyższe szczeble) ———
   { kod: "media", ikona: "aparat", waga: (x) => (gora(x) ? 1.1 : x.c.szczebel === "trzecia" ? 0.5 : 0),

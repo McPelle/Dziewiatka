@@ -6,8 +6,9 @@ const MNOGIE = /^(Czarni|Błękitni|Zieloni|Biali|Wiślanie|Górale|Kolejarze|Hu
 export function rodzajNazwyKlubu(nazwa: string): Rodzaj {
   const w = nazwa.split(" ")[0] ?? "";
   if (/^[A-ZŁŚŻ0-9.\-]{2,}$/.test(w)) return "m"; // LKS, KS, GKS… → „klub”
-  if (MNOGIE.test(w)) return "mn";
+  if (MNOGIE.test(w) || /^\p{Lu}\p{Ll}+(rzy|[^ia]cy|dzy|owie)$/u.test(w)) return "mn"; // audyt r8: „Kosynierzy Łuczyce pytają”, „Strzelcy”, „Rycerze”-podobne na -rzy/-cy/-dzy/-owie
   if (/a$/.test(w) && !/^(Kuba|Zawisza)$/.test(w)) return "z";
+  if (/^(Stal|Pogoń|Jedność|Młodość|Wolność|Przyjaźń|Sól)$/.test(w)) return "z"; // audyt r8: „Stal Pleszew wycofała się”
   if (/(ie|ze|łe|ce|um|o)$/.test(w)) return "n"; // Zagłębie, Wybrzeże, Podbeskidzie, Pogórze, Ogniwo
   return "m";
 }

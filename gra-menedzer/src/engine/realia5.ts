@@ -419,10 +419,16 @@ export function tydzienListy2g(s: StanGry, r: number, n: number): string[] {
 
   // #192 Raport sezonu dla zarządu: wynik sportowy, finanse, akademia, kibice.
   if (r === n - 1 && p.raport !== s.sezon && w) {
-    p.raport = s.sezon; const o = ocena();
+    // audyt r8: raport zgodny z rozliczeniem celu po sezonie (sezon.ts): „Górna połowa” poza połową = niezrealizowany (było „na granicy”),
+    // w najniższej klasie nie ma spadku — utrzymanie zawsze zrealizowane (było „niezrealizowany” i chwilę później „✅ zrealizowany”)
+    p.raport = s.sezon;
+    const najnizsza = k.poziom >= s.ligi.length;
+    const o = /puchary/i.test(cel) ? (poz <= 4 ? 2 : -1) : /Awans/i.test(cel) ? (poz === 1 ? 2 : poz <= 2 ? 0 : -1)
+      : /Górna/i.test(cel) ? (poz <= 3 ? 2 : poz <= Math.ceil(tab.length / 2) ? 1 : -1)
+      : najnizsza ? 2 : ocena();
     const bilans = k.kasa - (p.kasaStart ?? k.kasa);
     const mlodzi = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && x.wiek <= 21).length;
-    out.push(`📊 Raport sezonu dla zarządu: ${poz}. miejsce — ${liga.nazwa} (${w.pkt} pkt, bramki ${w.bz}:${w.bs}). Cel „${cel}”: ${o >= 1 ? "zrealizowany" : o === 0 ? "na granicy" : "niezrealizowany"}. Finanse: ${bilans >= 0 ? "+" : "−"}${zl(Math.abs(bilans))} w sezonie, stan konta ${zl(k.kasa)}. W kadrze ${mlodzi} zawodników do 21 lat. Zaufanie kibiców: ${Math.round(s.zaufanieKibicow ?? 60)}/100.`);
+    out.push(`📊 Raport sezonu dla zarządu: ${poz}. miejsce — ${liga.nazwa} (${w.pkt} pkt, bramki ${w.bz}:${w.bs}). Cel „${cel}”: ${o >= 1 ? "zrealizowany" : o === 0 ? "na granicy" : "niezrealizowany"}. Finanse: ${bilans >= 0 ? "+" : "−"}${zl(Math.abs(bilans))} w sezonie, stan konta ${k.kasa < 0 ? "−" + zl(-k.kasa) : zl(k.kasa)}. W kadrze ${odm(mlodzi, "zawodnik", "zawodników", "zawodników")} do 21 lat. Zaufanie kibiców: ${Math.round(s.zaufanieKibicow ?? 60)}/100.`);
   }
   return out;
 }

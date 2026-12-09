@@ -1,7 +1,8 @@
 // Teksty epoki: wpisy kroniki świata (typ „epoka”, wyświetlane w kronice klubu) i wiadomości dla gracza.
 // Kompozycja z klocków (założyciele × obiekt × barwy × ambicje; sponsor × branża; stadion × źródło finansowania…),
 // deterministycznie z ziarna świata i danych wpisu — ten sam wpis zawsze daje ten sam tekst.
-import { dopKlubu, dopOsoby, narzKlubu, zKlubem } from "../odmiana";
+import { bierKlubu, bierOsoby, dopKlubu, dopOsoby, narzKlubu, zKlubem } from "../odmiana";
+import { czKlubu } from "../audyt2026/rodzaj";
 import { odm } from "../losuj";
 import type { StanGry } from "../types";
 import { faktyKlubu, mediaKlubu } from "../generatorSwiata/fakty";
@@ -114,8 +115,11 @@ export function tekstEpoki(s: StanGry, w: WpisKroniki): TekstWpisu {
       lead = A === "podgrzewana" ? `Instalacja podgrzewania murawy — wymóg licencyjny na najwyższych szczeblach.` : `Boisko ze sztuczną nawierzchnią z programu dofinansowania — koniec odwoływanych meczów jesienią i wiosną.`; break;
     case "trenerAwans":
       ikona = "🧢";
-      nag = los.z([`${A} nowym trenerem ${Kd}`, `Awans trenera: ${A} przechodzi do ${dopKlubu(K)}`, `${K} sięga po ${A.split(" ").slice(-1)[0]}`]);
-      lead = `Szkoleniowiec, który poprowadził ${B} do sukcesu, dostał angaż piętro wyżej. Zastępuje ${C || "poprzednika"}.`;
+      { // audyt r8: „Błękitni sięga po Kowalczyk”, „poprowadził Kania Gostyń”, „Zastępuje Michał Nowicki” → liczba klubu i biernik
+        const os = (x: string) => { const c = x.trim().split(/\s+/); return { imie: c.slice(0, -1).join(" "), nazwisko: c[c.length - 1] ?? "" }; };
+        nag = los.z([`${A} nowym trenerem ${Kd}`, `Awans trenera: ${A} przechodzi do ${dopKlubu(K)}`, `${K} ${czKlubu(K, "sięga", "sięgają")} po ${bierOsoby(os(A))}`]);
+        lead = `Szkoleniowiec, który poprowadził ${B ? bierKlubu(B) : "poprzedni klub"} do sukcesu, dostał angaż piętro wyżej. Zastępuje ${C ? bierOsoby(os(C)) : "poprzednika"}.`;
+      }
       break;
     case "legenda":
       ikona = "⭐";
@@ -143,5 +147,5 @@ export function tekstEpoki(s: StanGry, w: WpisKroniki): TekstWpisu {
 /** Krótka wiadomość dla gracza (skrzynka) z wpisu epoki. */
 export function wiadomoscEpoki(s: StanGry, w: WpisKroniki): string {
   const t = tekstEpoki(s, w);
-  return `${t.ikona} ${t.naglowek} — ${t.lead}`;
+  return `${t.ikona} ${t.naglowek}${/[.!?…]$/.test(t.naglowek) ? "" : "."} ${t.lead}`; // audyt r8: lead to osobne zdanie (było „… — Szkoleniowiec, który…”)
 }

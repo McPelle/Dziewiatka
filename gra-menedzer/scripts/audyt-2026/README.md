@@ -50,3 +50,7 @@ npx tsx scripts/audyt-2026/cudzyslow.ts [--zapisz] plik.ts …
 - `npx tsx scripts/audyt-2026/rozwoj_gracz_ai.ts [1,2,4,9] [2026,7]` — przyrost siły i umiejętności tych samych zawodników w sezonie samym „Dalej”: klub gracza vs kluby AI ligi.
 - `npx tsx scripts/audyt-2026/puchar_gracz_ai.ts [sezony] [poziom]` — STS Puchar Polski: jak daleko dochodzi klub gracza bez decyzji vs kluby AI tej ligi.
 - Stare zapisy: zapis starą wersją z gita (`git archive <commit> gra-menedzer/src gra-menedzer/scripts/testy-gry …` + `zrob_zapis.ts`), wczytanie nową (`zapisZTekstu`) i gra dalej botem z inwariantami testy-gry — opis w raporcie rundy 7 (CHECKLISTA).
+
+## Runda 8 (9.12) — testy i ścieżki rzadkie
+- `npx tsx scripts/audyt-2026/r8.ts [--bez-karier]` — testy regresji poprawek 293–304: nagłówki konferencji wg treści cytatu (wsparcie, krytyka zawodnika, ostrożność), szablony pytań pomeczowych zgodne z meczem i ligą, race w doliczonym czasie a przerwa, termin celu „2027/28”, karuzela trenerska (biernik, liczba klubu), rodzaj nazw klubów, „Sprawy lokalne” z wypowiedzią z engine/pogoda (od III ligi).
+  Bez `--bez-karier` także dwie ścieżki rzadkie botem (~6 min): spadek z Ekstraklasy → cel „natychmiastowy powrót” → awans → nowy cel w E (raport sezonu zgodny z rozliczeniem celu); zwolnienie w III lidze → nowy klub w innym województwie (cel nowego klubu, wiadomości powitalne, sezon do końca) + kontrola wolnych zawodników podpisanych przez AI (rownowaga/szczeble: na miarę ligi).

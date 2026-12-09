@@ -755,6 +755,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   // koniec połowy / meczu
   if (m.polowa === 1 && m.min >= kon1) {
     m.polowa = 2; m.min = 45;
+    m.przerwaRac = undefined; // audyt r8: race odpalone w doliczonym czasie — murawę sprzątają w przerwie, 2. połowa bez „gra przerwana” w 46'
     m.komentarz.unshift({ min: "45'", typ: "info", tekst: `⏸ Koniec pierwszej połowy. ${s.kluby[m.dom.klubId].nazwa} ${m.gd}:${m.gg} ${s.kluby[m.gosc.klubId].nazwa}. Drużyny schodzą do szatni.` });
     for (const z of [m.dom, m.gosc]) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.min(100, p.kondycja + 3); }
     { const r2: "dom" | "gosc" = m.losowanie ? (m.losowanie.rozpoczyna === "dom" ? "gosc" : "dom") : "gosc"; // Przepis 8.1: 2. połowę rozpoczyna druga drużyna

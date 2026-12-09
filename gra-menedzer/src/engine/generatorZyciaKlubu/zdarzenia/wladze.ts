@@ -12,6 +12,11 @@ import type { FormaKlubu } from "../ustroj";
 import type { SzczebelZycia } from "../typy";
 import { cz, dol, dop, duza, firma, gminaD, gora, gosc, kw, ktos, media, odmL, pot, prezes, rola, wies, zaw, pz, zl } from "./pomoc";
 import type { DefZd, XZ } from "./typy";
+/** Audyt r8: wykonawca budowy to firma budowlana z lokalnego generatora (było np. „Studio Fryzjerskie „Kogucik””). */
+function firmaBudowlana(x: XZ) {
+  for (let i = 0; i < 80; i++) { const f = firma(x, "budowa", x.s.sezon, i); if (f.branza === "budowlanka") return f; }
+  return { nazwa: "Usługi Remontowo-Budowlane", branza: "budowlanka" };
+}
 
 const STOW: FormaKlubu[] = ["stowarzyszenie", "uks"];
 const SPOLKA: FormaKlubu[] = ["sa", "spzoo", "spolkaMiejska"];
@@ -228,7 +233,7 @@ export const ZD_WLADZE: DefZd[] = [
     tekst: (x, los) => { const ok = los.szansa(0.45); return { t: ok ? `Jest dofinansowanie z programu infrastruktury sportowej! ${duza(x.u.gmina.wlodarz)} zapowiada przetarg jeszcze w tym roku, prace — w przerwie między rundami.` : "Lista rankingowa programu infrastruktury: wniosek gminy pod kreską. Urząd zapowiada, że spróbuje za rok.", dane: { ok: ok ? 1 : 0 } }; },
     dalej: (x, los, dd) => (Number(dd.ok) ? { kod: "programInfraBudowa", za: [80, 160] } : null) },
   { kod: "programInfraBudowa", nazwa: "Start budowy (program infrastruktury)", kat: "gmina", ikona: "zebatka", krok: true, wazne: 3, ef: { nastroj: 4, gmina: 3, wiz: 2 },
-    tekst: (x, los) => { const f = firma(x, "budowa", x.s.sezon); return `Ruszyła budowa sfinansowana z programu infrastruktury: wykonawca — ${f.nazwa}. ${los.z(["Koparki na bocznym boisku, treningi na orliku.", "Kontener-szatnia odjeżdża na złom — wszyscy machają.", "Plac budowy ogrodzony, prezes codziennie robi zdjęcia postępów."])}`; } },
+    tekst: (x, los) => { const f = firmaBudowlana(x); return `Ruszyła budowa sfinansowana z programu infrastruktury: wykonawca — ${f.nazwa}. ${los.z(["Koparki na bocznym boisku, treningi na orliku.", "Kontener-szatnia odjeżdża na złom — wszyscy machają.", "Plac budowy ogrodzony, prezes codziennie robi zdjęcia postępów."])}`; } },
   { kod: "korektaDotacji", kat: "gmina", ikona: "dokument", sz: AMAT, cd: 300, waga: 0.4, ef: { gmina: -1 },
     tekst: (x, los) => `Kontrola rozliczenia dotacji w urzędzie: ${los.z(["faktura za kiełbaski na turniej uznana za koszt niekwalifikowany", "zakup kurtki dla kierownika poza kosztorysem", "brak listy obecności z jednego miesiąca"])} — klub musi zwrócić ${zl(kw(x, los.int(1, 4) * 100))} z odsetkami. ${los.z(["Skarbnik obiecuje, że „to ostatni raz”.", "Prezes płaci z własnej kieszeni, żeby było szybciej.", "W klubie wszyscy uczą się na pamięć słowa „kwalifikowalny”."])}` },
   { kod: "radaSportu", kat: "gmina", ikona: "osoby", cd: 300, waga: 0.4,

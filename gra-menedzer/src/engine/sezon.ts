@@ -51,7 +51,7 @@ import { prognozaGranic, SLAD_GRANIC } from "./generatorAwansowSpadkow/prognoza"
 import { poKolejceLigi, zapiszBaraz as dziennikBaraz } from "./generatorAwansowSpadkow/wydarzenia";
 import { dopLigi } from "./generatorAwansowSpadkow/tekst";
 import { glebokoscNaboru, indeksWolnegoAI, korektaProguExodusu, pomiarSzczebli, przesuniecieRekruta } from "./rownowaga/szczeble"; // stabilny rozkład siły szczebli (dryf OVR niższych lig)
-import { wyznaczCelDlugo, celDlugoOsiagniety, celSezonuZgodny, type KontekstCelu } from "./celeZarzadu"; // cele zarządu wg aktualnej ligi, siły, budżetu i ambicji
+import { wyznaczCelDlugo, celDlugoOsiagniety, celSezonuZgodny, sezonCelu, type KontekstCelu } from "./celeZarzadu"; // cele zarządu wg aktualnej ligi, siły, budżetu i ambicji
 import { rozliczAwanseSpozaStrefy, strefaRegulaminowa, wyczyscAwanseSpozaStrefy } from "./generatorAwansowSpadkow/awanseSpozaStrefy";
 import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
@@ -120,7 +120,7 @@ import { karaZaDlug, PRAWA_TV, przelomSezonuFinanse, rozliczKolejkeAI, wplywyKol
 import { mnoznikOferty } from "./generatorReklamStroju/wycena";
 import { komunikatNaszywek } from "./generatorBrandinguLig/komunikat";
 import { wLidze } from "./audyt2026/ligi";
-import { czKlubu, ukaranyKlub, czTer } from "./audyt2026/rodzaj";
+import { czKlubu, ukaranyKlub, czTer, rodzajNazwyKlubu } from "./audyt2026/rodzaj";
 import { przytnijSkrzynke } from "./skrzynka";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
@@ -474,7 +474,7 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   const w = ustalWlasciciela(s, k);
   wiadomosc(s, `Witaj w klubie ${k.nazwa}! Cel zarządu: „${s.cel}”. Budżet: ${zl(k.kasa)}.`);
   wiadomosc(s, `🏷 Właściciel klubu: ${opisWlasciciela(w)}${w === "inwestor" ? " — pieniądze są, ale inwestor patrzy na wyniki." : w === "stowarzyszenie" ? " — kasy mało, ale kibice stoją za Wami murem." : w === "samorzad" ? " — stabilna dotacja, bez wielkich ambicji." : " — profesjonalne zarządzanie i stabilne wpływy."}`);
-  if (s.celDlugo) wiadomosc(s, `🎯 Długofalowy cel zarządu: ${s.celDlugo.opis}.`);
+  if (s.celDlugo) wiadomosc(s, `🎯 Długofalowy cel zarządu: ${s.celDlugo.opis} (do sezonu ${sezonCelu(s.celDlugo.doSezonu)}).`);
   // start kariery: osoby wygenerowane przy starcie (akademie, puchary, sztab) w III lidze i niżej — bez imion i nazwisk prawdziwych osób
   if (poczatek && !(s.historia ?? []).length) odrealnijKluby(s, "start"); // tylko pierwszy start (nie zmiana klubu w trakcie kariery)
   straznikKarier(s); // ścieżki klubowe kadr dołożonych przy starcie kariery (generatorKarier/sciezka.ts)
@@ -723,7 +723,7 @@ const KONF_WYGRANA: KonfSzablon[] = [
     { tekst: "Liczą się trzy punkty, gra przyjdzie.", morale: 2, zarzad: 2, odzew: "Pragmatyzm doceniony." },
     { tekst: "Musimy grać ładniej i pewniej.", morale: -1, zarzad: 1, odzew: "Wymagający ton — zawodnicy pod presją." },
     { tekst: "Charakter zespołu robi różnicę.", morale: 3, zarzad: 1, odzew: "Pochwała charakteru zmotywowała szatnię." } ] },
-  { kontekst: "Po wygranej", pytanie: "Trzecie zwycięstwo z rzędu. Wasza forma zachwyca.", opcje: [
+  { kontekst: "Po wygranej", pytanie: "Kolejne zwycięstwo z rzędu. Wasza forma zachwyca.", opcje: [
     { tekst: "Jedziemy po serię i awans.", morale: 3, zarzad: 2, odzew: "Ambitnie — oczekiwania rosną." },
     { tekst: "Nie czarujmy się, sezon długi.", morale: 1, zarzad: 2, odzew: "Chłodna głowa doceniona." } ] },
   { kontekst: "Po wygranej", pytanie: "Młodzieżowiec znów błysnął. Przyszłość klubu?", opcje: [
@@ -778,6 +778,26 @@ const KONF_DERBY_P: KonfSzablon[] = [
     { tekst: "Bez dramatów, to tylko trzy punkty.", morale: 0, zarzad: 0, kibice: -4, odzew: "Bagatelizowanie derbów rozwścieczyło trybuny." } ] },
 ];
 
+/** Audyt r8: pytanie szablonu musi pasować do meczu i ligi — „hat-trick” tylko po hat-tricku, „prowadziliście” tylko po
+ *  prowadzeniu, „kolejne zwycięstwo z rzędu” tylko w serii, „plotki o zwolnieniu” tylko przy niskim zaufaniu zarządu,
+ *  a w Ekstraklasie zamiast „awansu” — mistrzostwo / puchary. */
+function szablonKonf(s: StanGry, pula: KonfSzablon[], moje: number, ich: number, w?: Wynik): KonfSzablon {
+  const moj = s.kluby[s.mojKlub];
+  const zd = w?.zdarzenia ?? [];
+  const pasuje = (k: KonfSzablon): boolean => {
+    if (/hat-trick/.test(k.pytanie)) { const ile: Record<string, number> = {}; for (const e of zd) if ((e.typ === "gol" || e.typ === "karny") && e.klubId === s.mojKlub) ile[e.zawodnikId] = (ile[e.zawodnikId] ?? 0) + 1; return Object.values(ile).some((n) => n >= 3); }
+    if (/Prowadziliście/.test(k.pytanie)) { const g = zd.filter((e) => e.typ === "gol" || e.typ === "karny" || e.typ === "samoboj").sort((a, b) => a.min - b.min)[0]; return !!w && moje > 0 && moje === ich && !!g && g.klubId === s.mojKlub; }
+    if (/z rzędu/.test(k.pytanie)) return (moj?.seria ?? 0) >= 2;
+    if (/plotki o zwolnieniu/.test(k.pytanie)) return s.zarzad < 45;
+    return true;
+  };
+  const ok = pula.filter(pasuje);
+  const k = wybierz(ok.length ? ok : KONF_WYGRANA.concat(KONF_REMIS, KONF_PORAZKA).filter((x) => pasuje(x) && (moje > ich ? x.kontekst === "Po wygranej" : moje < ich ? x.kontekst === "Po porażce" : x.kontekst === "Po remisie")));
+  if ((moj?.poziom ?? 2) > 1) return k;
+  const e = (t: string) => t.replace("kandydat do awansu", "kandydat do mistrzostwa").replace("Idziemy po awans", "Idziemy po mistrzostwo").replace("serię i awans", "serię i europejskie puchary");
+  return { ...k, pytanie: e(k.pytanie), opcje: k.opcje.map((o) => ({ ...o, tekst: e(o.tekst) })) };
+}
+
 /** Po meczu gracza czasem pojawia się konferencja prasowa — 3–4 pytania: wynik, sędzia, zawodnik meczu, kibice. */
 export function generujKonferencje(s: StanGry, moje: number, ich: number, derby: boolean, w?: Wynik) {
   s.motywacjaMeczu = 0; // efekt konferencji przedmeczowej wykorzystany
@@ -789,7 +809,7 @@ export function generujKonferencje(s: StanGry, moje: number, ich: number, derby:
   if (roznica > 0) pula = derby ? KONF_DERBY_W : roznica >= 3 ? KONF_WYSOKA : KONF_WYGRANA;
   else if (roznica < 0) pula = derby ? KONF_DERBY_P : roznica <= -3 ? KONF_WYSOKA_PORAZKA : KONF_PORAZKA;
   else pula = KONF_REMIS;
-  const k = wybierz(pula);
+  const k = szablonKonf(s, pula, moje, ich, w);
   const pakiet = w ? konferencjaPo(s, w, moje, ich, k) : { media: "prasa", pytania: [k] };
   ustawKonferencje(s, "po", pakiet.media, pakiet.pytania);
 }
@@ -831,7 +851,12 @@ export function odpowiedzKonferencja(s: StanGry, idx: number) {
     if (o.motywacja) s.motywacjaMeczu = Math.max(-0.05, Math.min(0.05, (s.motywacjaMeczu ?? 0) + o.motywacja));
     if (o.zawodnik && s.zawodnicy[o.zawodnik.id]) { const z = s.zawodnicy[o.zawodnik.id]; z.morale = Math.max(0, Math.min(100, z.morale + o.zawodnik.morale)); }
     const red = k.dziennikarz?.redakcja ?? k.media;
-    wiadomosc(s, `🎙 ${red ? red + ": " : ""}${o.naglowek ? (/[„"]/.test(o.naglowek) ? `${o.naglowek} — ` : `„${o.naglowek}” — `) : ""}${o.naglowek && o.odzew && !odzewOdNazwy(s, o.odzew, o.zawodnik?.id) ? o.odzew.charAt(0).toLowerCase() + o.odzew.slice(1) : o.odzew}`); // r6: po myślniku małą literą
+    // r6: po myślniku małą literą; r8: nagłówek z własnym myślnikiem („„…” — wielkie słowa o X”) → odzew po kropce, bez łańcucha „ — … — ”;
+    // redakcja na początku wiadomości wielką literą („Radio studenckie Akademik FM:”)
+    const redW = red ? red.charAt(0).toUpperCase() + red.slice(1) : "";
+    const kropka = !!o.naglowek && (/ — /.test(o.naglowek.replace(/„[^”]*”/g, "")) || / — /.test(o.odzew ?? ""));
+    const nagl = o.naglowek ? (/[„"]/.test(o.naglowek) ? o.naglowek : `„${o.naglowek}”`) + (kropka ? (/[.!?…]$/.test(o.naglowek) ? " " : ". ") : " — ") : "";
+    wiadomosc(s, `🎙 ${redW ? redW + ": " : ""}${nagl}${o.naglowek && o.odzew && !kropka && !odzewOdNazwy(s, o.odzew, o.zawodnik?.id) ? o.odzew.charAt(0).toLowerCase() + o.odzew.slice(1) : o.odzew}`);
     // studio sędziów: publiczna krytyka sędziego → organ dyscyplinarny (upomnienie / nagana / kara pieniężna — generatorSedziow/kary.ts)
     { const ost = ostroscKrytyki(k.kontekst, o.tekst); if (ost) karaZaKrytyke(s, { kto: `trener ${dopKlubu(s.kluby[s.mojKlub]?.nazwa ?? "")}`.trim(), klubId: s.mojKlub, ostrosc: ost, klucz: `${s.sezon}:${s.kolejka}:${k.typ ?? "konf"}` }); }
   } else if (idx < 0 && k.typ) {
@@ -877,7 +902,7 @@ function wycofanieKlubow(s: StanGry) {
       while (k.zawodnicy.length < 18) { const z = nowyZawodnik(s, k.poziom, wybierz(KADRA)); z.klubId = k.id; k.zawodnicy.push(z.id); }
       nadajNumery(s, k);
       wycofanych++;
-      wiadomosc(s, `${staraNazwa} wycofał się z rozgrywek z powodów finansowych. W jego miejsce zgłoszono nowy klub: ${k.nazwa} (${liga.nazwa}).`);
+      wiadomosc(s, `${staraNazwa} ${czKlubu(staraNazwa, "wycofał", "wycofali")} się z rozgrywek z powodów finansowych. W ${rodzajNazwyKlubu(staraNazwa) === "mn" ? "ich" : rodzajNazwyKlubu(staraNazwa) === "z" ? "jej" : "jego"} miejsce zgłoszono nowy klub: ${k.nazwa} (${liga.nazwa}).`);
     }
   }
 }
@@ -2794,7 +2819,7 @@ function nowySezonWlasciwy(s: StanGry) {
   const liczbaD = tabele[mojPoziom - 1].length;
   const nagroda = Math.round((NAGRODA_LIGA[mojPoziom - 1] * (liczbaD - mojeMiejsce + 1)) / liczbaD / 100) * 100;
   s.kluby[s.mojKlub].kasa += nagroda; // nagroda należy się klubowi także po zwolnieniu trenera
-  if (!s.zwolniony) wiadomosc(s, `Nagroda za ${mojeMiejsce}. miejsce w ${stara}: ${zl(nagroda)}.`);
+  if (!s.zwolniony) wiadomosc(s, `Nagroda za ${mojeMiejsce}. miejsce ${wLidze(stara)}: ${zl(nagroda)}.`); // r8: „w Betclic 3. Lidze, gr. II”
   // Realizacja celu zarządu = premia finansowa i zaufanie (SIL-043: tylko dla trenera, który dalej prowadzi klub).
   if (!s.zwolniony) {
     const n = liczbaD;
@@ -2815,7 +2840,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const cd = s.celDlugo;
     const teraz = s.kluby[s.mojKlub].poziom;
     const osiag = celDlugoOsiagniety(cd, mojPoziom, teraz, mojeMiejsce, liczbaD);
-    const nowyCel = (kontekst: KontekstCelu, podnies = false) => { ustawCelDlugo(s, s.mojKlub, kontekst, true, podnies); if (s.celDlugo && s.celDlugo !== cd) wiadomosc(s, `🎯 Nowy długofalowy cel zarządu: ${s.celDlugo.opis} (do sezonu ${s.celDlugo.doSezonu}).`); };
+    const nowyCel = (kontekst: KontekstCelu, podnies = false) => { ustawCelDlugo(s, s.mojKlub, kontekst, true, podnies); if (s.celDlugo && s.celDlugo !== cd) wiadomosc(s, `🎯 Nowy długofalowy cel zarządu: ${s.celDlugo.opis} (do sezonu ${sezonCelu(s.celDlugo.doSezonu)}).`); };
     if (teraz > mojPoziom) {
       // spadek: cel z wyższej ligi przestaje mieć sens — zarząd żąda powrotu (realia: „natychmiastowy powrót”)
       wiadomosc(s, `📉 Spadek przekreśla długofalowy cel „${cd.opis}”. Zarząd stawia nowe zadanie.`);

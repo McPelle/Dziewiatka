@@ -85,6 +85,8 @@ function odmien(nazwa: string, i: 0 | 1): string {
   if (k > 0) return nazwa; // „LKS Wińsko", „KS Sparta" — zostawiamy (skrót jest nieodmienny, a resztę i tak czyta się poprawnie)
   if (sl[0] === "Biały" && sl[1] === "Orzeł") { sl[0] = i === 0 ? "Białego" : "Białym"; sl[1] = i === 0 ? "Orła" : "Orłem"; return sl.join(" "); }
   if (sl[0] === "Białe" && sl[1] === "Orły") { sl[0] = i === 0 ? "Białych" : "Białymi"; sl[1] = i === 0 ? "Orłów" : "Orłami"; return sl.join(" "); }
+  // audyt r8: przymiotnik na początku („Okocimski KS Brzesko”) — „kibice Okocimskiego KS Brzesko”, „z Okocimskim KS Brzesko”
+  if (sl.length > 1 && /^\p{Lu}\p{Ll}+(sk|ck|dzk)i$/u.test(sl[0])) { sl[0] = sl[0].slice(0, -1) + (i === 0 ? "iego" : "im"); return sl.join(" "); }
   const w = wzorzec(sl[0]);
   if (!w) return nazwa;
   // Audyt 2026: „Orzeł Biały” / „Biały Orzeł” — przymiotnik odmienia się razem z rdzeniem
