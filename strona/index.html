@@ -13,14 +13,22 @@
 <link rel="apple-touch-icon" href="./ikona-180.png?v=794b60db" />
 <link rel="icon" type="image/png" sizes="512x512" href="./ikona-512.png?v=794b60db" />
 <link rel="preload" as="script" href="./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js" />
-<link rel="preload" as="script" href="./_expo/static/js/web/index-3c2d487172e06b53.js" />
+<link rel="preload" as="script" href="./_expo/static/js/web/index-8ded5035b370178d.js" />
 <style id="expo-reset">
   html, body { height: 100%; background: #06130d; overscroll-behavior: none; } /* iOS/Android: bez „gumki” całego dokumentu — gest zostaje w liście, którą przewija palec */
   body { overflow: hidden; margin: 0; }
   #root { display: flex; height: 100%; flex: 1; } /* pasek „home” iPhone’a: odstęp daje SafeAreaView gry (env(safe-area-inset-bottom)) — tu bez drugiego odjęcia, inaczej 34 px pustego pasa */
-  #nowa-wersja { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 99999; display: none;
-    background: #ffce47; color: #15300c; border-radius: 14px; padding: 12px 14px; font: 700 14px -apple-system, system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
-  #nowa-wersja button { float: right; margin-left: 10px; background: #15300c; color: #ffce47; border: 0; border-radius: 10px; padding: 8px 12px; font: 800 13px -apple-system, system-ui, sans-serif; }
+  /* pasek nowej wersji (scripts/paczka/pasekAktualizacji.js): u GÓRY pod wycięciem — nie na przyciskach gry i dolnym pasku zakładek;
+     pierwsze 1,5 s bez dotyku (.blokada: tapnięcie przechodzi do gry), w trakcie meczu/konferencji/rozmowy niewidoczny */
+  #nowa-wersja { position: fixed; left: 10px; right: 10px; top: calc(8px + env(safe-area-inset-top)); z-index: 99999; display: none;
+    background: #ffce47; color: #15300c; border-radius: 14px; padding: 10px 12px; font: 700 13px -apple-system, system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.45);
+    transform: translateY(-140%); opacity: 0; transition: transform .35s ease-out, opacity .35s ease-out; max-width: 560px; margin: 0 auto; }
+  #nowa-wersja.widoczny { transform: none; opacity: 1; }
+  #nowa-wersja.blokada { pointer-events: none; }
+  #nowa-wersja.blokada button { opacity: .55; }
+  #nowa-wersja .nw-przyciski { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+  #nowa-wersja button { min-height: 40px; background: #15300c; color: #ffce47; border: 0; border-radius: 10px; padding: 8px 14px; font: 800 13px -apple-system, system-ui, sans-serif; }
+  #nowa-wersja button#nw-pozniej { background: transparent; color: #15300c; border: 1px solid rgba(21,48,12,.45); }
   /* ikona i napis pojawiają się RAZEM: ikona jest w samym HTML (data URI), a napis czeka na jej zdekodowanie (awaryjnie 1,5 s) */
   #start:not(.gotowy) .napis, #start:not(.gotowy) #startIkona { visibility: hidden; }
   #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; color: #ffce47; font: 800 22px -apple-system, system-ui, sans-serif; background: #06130d; z-index: 1; }
@@ -34,7 +42,75 @@
   <div id="naprawOpis" style="display:none;margin:8px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center">Pobiera grę od nowa. Twoje zapisy kariery zostają.</div>
 </div>
 <div id="root"></div>
-<div id="nowa-wersja"><button id="nw-ok">Uruchom ponownie</button>⚽ Nowa wersja gry jest gotowa. Kariera zapisze się sama i wróci na ten sam ekran — albo nowa wersja włączy się przy następnym otwarciu.</div>
+<div id="nowa-wersja" role="status">⚽ Nowa wersja gry jest gotowa. Kariera zapisze się i wróci na ten sam ekran.<div class="nw-przyciski"><button id="nw-pozniej" type="button">Później</button><button id="nw-ok" type="button">Uruchom ponownie</button></div></div>
+<script>// Pasek „Nowa wersja gry jest gotowa” (index.html, wklejany przez scripts/build-strona.mjs; test: scripts/konferencja-restart/pasek.mjs).
+// Zgłoszenie gracza (iPhone, PWA, dzień z kilkoma łatkami): w trakcie konferencji pomeczowej pasek wyskoczył nagle na dole
+// ekranu, dokładnie pod palcem — w miejscu przycisków odpowiedzi — i tapnięcie trafiło w „Uruchom ponownie”: ekran „9”,
+// wczytanie kariery i powrót do tej samej konferencji. Zasady paska:
+//  • przeładowanie TYLKO na wyraźne życzenie gracza (przycisk), nigdy samo;
+//  • nie pojawia się w trakcie meczu, konferencji, rozmowy ani żadnego innego okna gry (react-native-web Modal:
+//    [aria-modal="true"]; gra może też oznaczyć ekran przez window.__dzSkrzynka.zajety()) — czeka na zwykły ekran
+//    i 2 s spokoju (bez dotyku), a gdy okno otworzy się przy widocznym pasku — pasek chowa się i wraca później;
+//  • przez 1,5 s po pojawieniu się nie przyjmuje tapnięć (pointer-events: none — tapnięcie przechodzi do gry, w którą gracz
+//    celował), a przycisk reaguje tylko na dotyk ZACZĘTY co najmniej 1,5 s po pokazaniu;
+//  • stoi u góry ekranu pod wycięciem (safe-area), nie na dolnym pasku zakładek i przyciskach odpowiedzi;
+//  • „Później” chowa pasek do następnego powrotu do gry (albo na 10 min).
+(function () {
+  var BLOKADA_MS = 1500, SPOKOJ_MS = 2000, POZNIEJ_MS = 600000;
+  var el = null, akcja = null, widoczny = false, pokazanoT = 0, dotykT = 0, wolnyOd = 0, odlozonyDo = 0, timer = 0;
+  function zajety() {
+    try {
+      if (document.querySelector('[aria-modal="true"]')) return true;
+      var s = window.__dzSkrzynka; if (s && s.zajety && s.zajety()) return true;
+    } catch (e) { /* */ }
+    return false;
+  }
+  function przycisk() { return document.getElementById("nw-ok"); }
+  function schowaj() { if (!el) return; widoczny = false; el.classList.remove("widoczny"); el.style.display = "none"; }
+  function pokazTeraz() {
+    widoczny = true; pokazanoT = Date.now(); el.style.display = "block";
+    el.classList.add("blokada"); el.classList.remove("widoczny"); void el.offsetWidth; el.classList.add("widoczny");
+    setTimeout(function () { if (widoczny && Date.now() - pokazanoT >= BLOKADA_MS - 20) el.classList.remove("blokada"); }, BLOKADA_MS);
+  }
+  function sprawdz() {
+    if (!el || !akcja) return;
+    var t = Date.now();
+    if (zajety()) { wolnyOd = 0; if (widoczny) schowaj(); return; }
+    if (!wolnyOd) wolnyOd = t;
+    if (widoczny || t < odlozonyDo) return;
+    if (t - wolnyOd < SPOKOJ_MS || t - dotykT < SPOKOJ_MS) return; // tuż po zamknięciu okna albo palec w ruchu — jeszcze nie
+    pokazTeraz();
+  }
+  var gotowy = false;
+  function uruchom() {
+    el = document.getElementById("nowa-wersja"); if (!el) return false;
+    document.addEventListener("pointerdown", function () { dotykT = Date.now(); }, true);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") odlozonyDo = 0; });
+    var ok = przycisk(), pozniej = document.getElementById("nw-pozniej"), naOk = 0;
+    ok.addEventListener("pointerdown", function () { naOk = Date.now(); });
+    ok.addEventListener("click", function (e) {
+      var t = Date.now();
+      // dotyk zaczęty przed upływem blokady (albo zanim pasek się pokazał) — to nie była decyzja gracza
+      if (!widoczny || t - pokazanoT < BLOKADA_MS || (naOk && naOk - pokazanoT < BLOKADA_MS)) { e.preventDefault(); e.stopPropagation(); return; }
+      ok.disabled = true; ok.textContent = "Zapisywanie…"; if (pozniej) pozniej.style.display = "none";
+      try { var s = window.__dzSkrzynka; if (s && s.przeladowanie) s.przeladowanie("aktualizacja"); } catch (x) { /* */ }
+      var a = akcja; akcja = null; clearInterval(timer); timer = 0; a && a(); // timer = 0: kolejne zgłoszenie (np. druga łatka) znów uruchamia sprawdzanie
+    });
+    if (pozniej) pozniej.addEventListener("click", function () { if (Date.now() - pokazanoT < BLOKADA_MS) return; odlozonyDo = Date.now() + POZNIEJ_MS; schowaj(); });
+    return true;
+  }
+  /** Nowa wersja czeka — `a` przeładowuje grę (po zapisie kariery). Pasek pokaże się, gdy gracz będzie na zwykłym ekranie. */
+  window.__dzPasekAktualizacji = {
+    zglos: function (a) {
+      if (!gotowy) gotowy = uruchom();
+      if (!gotowy) return;
+      akcja = a; if (!timer) timer = setInterval(sprawdz, 500); sprawdz();
+    },
+    stan: function () { return { widoczny: widoczny, blokada: !!(el && el.classList && el.classList.contains("blokada")), czeka: !!akcja, zajety: zajety(), pokazanoT: pokazanoT }; },
+    BLOKADA_MS: BLOKADA_MS,
+  };
+})();
+</script>
 <script>
   (function () {
     var start = document.getElementById("start");
@@ -53,6 +129,7 @@
       var p = [];
       if ("serviceWorker" in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
       if (window.caches) p.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }));
+      try { var sk = window.__dzSkrzynka; if (sk && sk.przeladowanie) sk.przeladowanie("naprawa"); } catch (e) { /* */ }
       Promise.all(p).catch(function () {}).then(function () { location.reload(); });
     };
     var obs = new MutationObserver(function () { if (document.getElementById("root").children.length) { start.remove(); obs.disconnect(); } });
@@ -64,13 +141,14 @@
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").then(function (reg) {
         function pokaz(w) {
-          var b = document.getElementById("nowa-wersja"); b.style.display = "block";
-          // najpierw zapis kariery (App: window.__dzPrzedPrzeladowaniem, src/ui/stabilnosc/wznowienie.ts), potem aktywacja nowej wersji
-          document.getElementById("nw-ok").onclick = function () {
-            chcePrzeladowania = true; this.disabled = true; this.textContent = "Zapisywanie…";
+          // pasek pokaże się dopiero na zwykłym ekranie (nie w meczu/konferencji/rozmowie) i przez 1,5 s nie przyjmie tapnięcia;
+          // po „Uruchom ponownie”: najpierw zapis kariery (App: window.__dzPrzedPrzeladowaniem, src/ui/stabilnosc/wznowienie.ts),
+          // potem aktywacja nowej wersji
+          window.__dzPasekAktualizacji.zglos(function () {
+            chcePrzeladowania = true;
             var z = window.__dzPrzedPrzeladowaniem; var p = z ? Promise.resolve().then(z).catch(function () {}) : Promise.resolve();
             p.then(function () { if (reg.waiting) reg.waiting.postMessage("AKTUALIZUJ"); else w.postMessage("AKTUALIZUJ"); setTimeout(function () { if (!przeladowano) { przeladowano = true; location.reload(); } }, 6000); });
-          };
+          });
         }
         if (reg.waiting && navigator.serviceWorker.controller) pokaz(reg.waiting);
         reg.addEventListener("updatefound", function () {
@@ -91,19 +169,18 @@
         if (przeladowano) return;
         if (chcePrzeladowania) { przeladowano = true; location.reload(); return; }
         if (bylKontroler) {
-          document.getElementById("nowa-wersja").style.display = "block";
-          document.getElementById("nw-ok").onclick = function () {
-            this.disabled = true; this.textContent = "Zapisywanie…"; var z = window.__dzPrzedPrzeladowaniem;
+          window.__dzPasekAktualizacji.zglos(function () {
+            var z = window.__dzPrzedPrzeladowaniem;
             (z ? Promise.resolve().then(z).catch(function () {}) : Promise.resolve()).then(function () { przeladowano = true; location.reload(); });
-          };
+          });
         }
         bylKontroler = true;
       });
     });
   })();
 </script>
-<script>window.__WERSJA = "4df093";</script>
+<script>window.__WERSJA = "41fe76";</script>
 <script src="./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js" defer></script>
-<script src="./_expo/static/js/web/index-3c2d487172e06b53.js" defer></script>
+<script src="./_expo/static/js/web/index-8ded5035b370178d.js" defer></script>
 </body>
 </html>
