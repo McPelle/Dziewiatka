@@ -159,7 +159,7 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
           </View>
         ))}
       </View>
-      <Text style={[st.maly, { marginTop: 2 }]}>Na mecz: nagolenniki obowiązkowe i zakryte getrem (przy zrolowanym — małe), taśma tylko w kolorze getra; w chłodzie długi rękaw albo koszulka termoaktywna w kolorze rękawa i legginsy w kolorze spodenek (cała drużyna jednakowo); rękawiczki dozwolone, komin na boisku zakazany — tylko na ławce; bramkarz w kolorze odróżniającym go od obu drużyn i sędziów, w mrozie może zagrać w spodniach dresowych; buty i korki dobierane do murawy (wkręty na mokrą trawę, korki na sztuczną).</Text>
+      <Text style={[st.maly, { marginTop: 2 }]}>Na mecz: ochraniacze obowiązkowe w każdym wieku i zakryte getrem (spod opuszczonej getry wystają — sędzia zwraca uwagę), taśma tylko w kolorze getra; w chłodzie długi rękaw albo koszulka termoaktywna w kolorze rękawa i legginsy w kolorze spodenek (cała drużyna jednakowo); rękawiczki dozwolone, komin na boisku zakazany — tylko na ławce; bramkarz w kolorze odróżniającym go od obu drużyn i sędziów, w mrozie może zagrać w spodniach dresowych; buty i korki dobierane do murawy (wkręty na mokrą trawę, korki na sztuczną).</Text>
       <Text style={[st.maly, { marginTop: 4 }]}>Na koszulce: {Object.entries(sponzy).filter(([m]) => m !== "producent").map(([m, n]) => `${n} (${NAZWA_MIEJSCA[m as keyof typeof NAZWA_MIEJSCA] ?? m})`).join(", ") || "bez reklam"}.</Text>
       {sm.reklamy.utraceni.length > 0 && (
         <Text style={[st.maly, { marginTop: 2, color: K.akcent }]}>Bez koszulki w tej wersji: {sm.reklamy.utraceni.map((e) => e.nazwa).join(", ")} — klauzula: ekspozycja zastępcza na stadionie i w programie.</Text>

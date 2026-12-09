@@ -53,6 +53,7 @@ async function main() {
     for (const id of liga.kluby) { const b = budzetKlubu(s, s.kluby[id]); plan[id] = { budzet: b.przychodyRazem, bilety: b.biletyPlan }; }
     const mojId = s.mojKlub;
     const frek = s.frekwencjaSezonu; const sumaWidzow = frek?.klubId === mojId ? frek.suma : 0; const meczeDom = frek?.mecze ?? 0;
+    const sumyGraczaPrzed: K.Sumy = JSON.parse(JSON.stringify(ks.kluby[mojId]?.sumy ?? {})), ligaPrzed = liga.nazwa;
     nowySezon(s);
     const h = K.stanKsiegi(s).historia.find((x) => x.klubId === mojId);
     if (!h) { console.log(`✗ [${ziarno}] ${liga.nazwa}: brak podsumowania sezonu w historii księgi`); bledy++; continue; }
@@ -65,7 +66,10 @@ async function main() {
     // porównywalne kluby AI: najbliższe budżetem planu i biletami (frekwencja)
     const pg = plan[mojId];
     const ai = Object.keys(sumyAI).map((id) => ({ id, odl: Math.abs(Math.log(plan[id].budzet / pg.budzet)) + 0.5 * Math.abs(Math.log(Math.max(1, plan[id].bilety) / Math.max(1, pg.bilety))) })).sort((a, b) => a.odl - b.odl).slice(0, 3);
-    const opG = operacyjny(h.sumy);
+    // przełom sezonu gracza (premia samorządu i właściciela za awans/cel, Młodzieżowiec 2.0, rozliczenie planu) liczony
+    // jak u AI: zależy od wyniku sportowego, więc wypada z wyniku operacyjnego (wcześniej u gracza zostawał w „dotacjach”
+    // i „właścicielu”, a u AI szedł do „nagród” — awans gracza w okręgówce dawał mu +30–40% budżetu przewagi)
+    const opG = operacyjny(sumyGraczaPrzed);
     const opAI = ai.reduce((a, x) => a + operacyjny(sumyAI[x.id]), 0) / Math.max(1, ai.length);
     const wszyscyAI = Object.values(sumyAI).map(operacyjny).sort((a, b) => a - b);
     const mediana = wszyscyAI[Math.floor(wszyscyAI.length / 2)] ?? 0;
@@ -83,6 +87,8 @@ async function main() {
       wiersze.push(`    ${K.NAZWA_KATEGORII[k].padEnd(44)} gracz ${tys(g[0]).padStart(14)} ${tys(-g[1]).padStart(14)} | AI ${tys(a[0]).padStart(14)} ${tys(-a[1]).padStart(14)}`);
     }
     console.log(wiersze.join("\n"));
+    { const pr = K.KATEGORIE.map((k) => { const a = h.sumy[k] ?? [0, 0], b = sumyGraczaPrzed[k] ?? [0, 0]; return [k, (a[0] - b[0]) - (a[1] - b[1])] as const; }).filter(([, v]) => Math.abs(v) >= 500);
+      console.log(`    przełom sezonu gracza (${ligaPrzed} → ${h.liga}): ${pr.map(([k, v]) => `${k} ${tys(v)}`).join(" · ") || "—"}`); }
     if (sumaWidzow > 0) { const och = D?.gracz.get("kosztyMeczowe:ochrona") ?? 0; const skl = (h.sumy.sklep?.[0] ?? 0) - (h.sumy.sklep?.[1] ?? 0); console.log(`    frekwencja gracza: ${Math.round(sumaWidzow / Math.max(1, meczeDom))} na mecz (${meczeDom} u siebie); ochrona ${(-och / sumaWidzow).toFixed(2)} zł/widz; sklep netto ${(skl / sumaWidzow).toFixed(2)} zł/widz`); }
     if (D) {
       const top = (m: Map<string, number>, n: number) => [...m.entries()].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, n).map(([e, v]) => `${e} ${tys(v)}`).join(" · ");

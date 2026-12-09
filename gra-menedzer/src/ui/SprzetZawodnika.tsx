@@ -12,6 +12,7 @@ import { Sekcja } from "./komponenty";
 import { Ikona } from "./Ikona";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
+import { nawykSkarpet, przepisKoloruSkarpet, ochraniaczeZawodnika } from "../engine/kompletMeczowy/getry";
 
 const Pr = ({ e, w }: { e: string; w: string }) => (
   <View style={{ flexDirection: "row", paddingVertical: 3, gap: 8 }}>
@@ -32,11 +33,15 @@ export function SprzetZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
       const os = { id: z.id, dna: z.dna, wiek: z.wiek, imie: z.imie, nazwisko: z.nazwisko, umiej: z.umiej, kraj: z.kraj, poz: z.poz, bramkarz: z.poz === "BR", poziom: k?.poziom ?? 8, klubId: z.klubId };
       const b = sprzetZRejestru(os, { sezon: s.sezon, data });
       const naw = ((k?.murawa as NawierzchniaMeczu | undefined) ?? nawierzchniaDomyslna(k?.poziom ?? 8)) as NawierzchniaMeczu;
-      return { b, op: opisSprzetu(b), mecz: butyNaMecz(b, { nawierzchnia: naw }), naw, r: z.poz === "BR" ? rekawiceBramkarskie(os, { sezon: s.sezon }) : null, ak: akcesoriaZawodnika(os, { sezon: s.sezon }, k?.barwyWlasne) };
+      const ns = nawykSkarpet({ id: z.id, dna: z.dna, wiek: z.wiek }, z.poz === "BR"), scisle = przepisKoloruSkarpet({ poziom: k?.poziom ?? 8 });
+      const skarpety = ns.styl === "klasyczne" ? "klasyczne getry ze stopą"
+        : `getry cięte nad kostką, skarpety antypoślizgowe ${ns.ulubiony === "biale" ? "białe" : ns.ulubiony === "czarne" ? "czarne" : "w kolorze getrów"}${scisle && ns.ulubiony !== "wKolorGetra" ? " (w lidze: w kolorze getrów albo pod taśmą)" : ""}`;
+      const ochraniacze = ochraniaczeZawodnika({ id: z.id, dna: z.dna, wiek: z.wiek, wzrost: z.wzrost, poziom: k?.poziom ?? 8, bramkarz: z.poz === "BR" }).opis;
+      return { skarpety, ochraniacze, b, op: opisSprzetu(b), mecz: butyNaMecz(b, { nawierzchnia: naw }), naw, r: z.poz === "BR" ? rekawiceBramkarskie(os, { sezon: s.sezon }) : null, ak: akcesoriaZawodnika(os, { sezon: s.sezon }, k?.barwyWlasne) };
     } catch { return null; }
   }, [s, z]);
   if (!dane) return null;
-  const { b, op, mecz, r, ak } = dane, k = b.kolorystyka;
+  const { b, op, mecz, r, ak, skarpety, ochraniacze } = dane, k = b.kolorystyka;
   const akc: string[] = [];
   if (ak.opaskaNadgarstek) akc.push(`${ak.opaskaNadgarstek.rodzaj === "frotka" ? "frotka" : ak.opaskaNadgarstek.rodzaj === "tasma" ? "taśma" : "silikonowa opaska"} na ${ak.opaskaNadgarstek.reka === "obie" ? "obu nadgarstkach" : `${ak.opaskaNadgarstek.reka === "lewa" ? "lewym" : "prawym"} nadgarstku`}`);
   if (ak.opaskaWlosy) akc.push(ak.opaskaWlosy.rodzaj === "gumka" ? "gumka do włosów" : "opaska na włosy");
@@ -54,6 +59,8 @@ export function SprzetZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
       <Pr e="Na swoje boisko" w={`${NAZWA_PODESZWY[mecz.podeszwa]} — ${mecz.uwaga.split(" — ").slice(1).join(" — ") || "dobrane"}`} />
       {r ? <Pr e="Rękawice" w={`${r.model}, ${NAZWA_KROJU_REKAWIC[r.kroj]}, lateks ${r.lateks === "twardy" ? "twardy (sztuczna)" : "meczowy"}${r.usztywniacze ? ", usztywniacze palców" : ""}; ${r.parNaSezon} ${r.parNaSezon === 1 ? "para" : r.parNaSezon < 5 ? "pary" : "par"} na sezon`} /> : null}
       {r ? <Pr e="Rytuał" w={r.nawyk} /> : null}
+      <Pr e="Skarpety" w={skarpety} />
+      <Pr e="Ochraniacze" w={ochraniacze} />
       {akc.length ? <Pr e="Dodatki" w={akc.join(", ")} /> : null}
       <Pr e="Nawyki" w={ak.nawyki.join("; ")} />
       {op.smaczki.map((t, i) => <Text key={i} style={[st.maly, { fontSize: 11.5, marginTop: 4, color: M.akcent }]}>{t}</Text>)}

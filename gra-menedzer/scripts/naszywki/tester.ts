@@ -112,7 +112,12 @@ function puchary() {
   const uefaR = reklamyStroju(s, "Liga Mistrzów — Faza ligowa", ekstra);
   ok(Object.keys(uefaR.naKoszulce).filter((m) => m !== "producent").every((m) => m === "piers" || m === "rekaw"), "UEFA: tylko pierś i lewy rękaw");
   ok(!!uefaR.zasady.stadion.czysty, "UEFA faza ligowa: stadion czysty");
-  ok(!reklamyStroju(s, "STS Puchar Polski — 1/8 STS Pucharu Polski", ekstra).naKoszulce.rekaw, "STS PP: brak klubowego sponsora rękawa (logo PP)");
+  // PZPN 19.08.2025: logotyp STS PP na JEDNYM rękawku (prawym — miejsce naszywki ligi) + STS na śliniaku; lewy rękaw zostaje
+  // dla sponsora klubu (dawne „oba rękawy” — dokument PP 2012/13 — już nie obowiązują)
+  const ppR = reklamyStroju(s, "STS Puchar Polski — 1/8 STS Pucharu Polski", ekstra), ligaR = reklamyStroju(s, null, ekstra);
+  ok(!pp.naszywki.some((n) => n.miejsce === "rekawLewy"), "STS PP: logo rozgrywek tylko na prawym rękawie (lewy wolny)");
+  ok(!!ligaR.naKoszulce.rekaw, "Liga: klub ma sponsora lewego rękawa (próbka do testu PP)");
+  ok(ppR.naKoszulce.rekaw === ligaR.naKoszulce.rekaw && !ppR.utraceni.some((e) => e.napis === ligaR.naKoszulce.rekaw), "STS PP: klubowy sponsor lewego rękawa zostaje (jak w lidze)");
   ok(reklamyStroju(s, "STS Puchar Polski — Ćwierćfinał STS Pucharu Polski", ekstra).ekspozycja.filter((e) => !e.naStroju).every((e) => e.miejsce === "program"), "STS PP od 1/4: klubowi sponsorzy stadionowi tylko w programie");
   ok(Object.keys(reklamyStroju(s, "Reprezentacja: Liga Narodów", ekstra).naKoszulce).filter((m) => m !== "producent").length === 0, "Reprezentacja: bez reklam");
 }

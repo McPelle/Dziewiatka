@@ -38,7 +38,7 @@ const POKRYCIE: Record<Exclude<KodKosztu, "pensje">, number[]> = {
   sztab:         [0.45, 0.5, 0.6, 0.7, 0.7, 0.45, 0.9, 0.9, 0.9],  // łatka 1.3: IV/V liga — przy „Dalej” sztab w grze to ~40–60% planu (asystent, kierownik i fizjo z planu)  // trenerzy i sztab w grze; reszta: medycy, analitycy, kierownicy, magazynierzy
   obiekt:        [0.3, 0.3, 0.45, 0.7, 0.9, 1, 1, 1, 1],            // murawa w grze (niżej to prawie cały koszt boiska); wyżej reszta: dzierżawa, media, sprzątanie
   sedziowie:     [1, 1, 1, 1, 0.6, 0.5, 0.5, 0.5, 0.5],             // ochrona i delegaci w grze (centralne); niżej ekwiwalent sędziów płaci gospodarz
-  wyjazdy:       [0.05, 0.1, 0.4, 0.5, 0.6, 0.6, 0.6, 0.6, 0.6],    // w grze tylko przejazd; reszta: hotele, obozy, posiłki, charter
+  wyjazdy:       [0.05, 0.1, 0.4, 0.5, 0.6, 0.6, 0.6, 1, 1],        // w grze tylko przejazd; reszta: hotele, obozy, posiłki, charter; łatka 1.4: klasa A/B — plan to same dojazdy (busy, paliwo), które gra liczy w całości
   licencja:      [0, 0, 0.1, 0.2, 0.3, 0.3, 0.3, 0.3, 0.3],          // badania i część opłat w grze (Extranet)
   mlodziez:      [0, 0, 0.1, 0.2, 0.3, 0.3, 0.3, 0.3, 0.3],          // akademia w grze nie płaci trenerów grup, obozów, sprzętu
   administracja: [0, 0, 0, 0, 0, 0, 0, 0, 0],                         // biuro, księgowość, marketing — brak systemu w grze

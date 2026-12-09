@@ -47,6 +47,14 @@ const SCEN = [
   { id: "brazylia", q: "betclic=1&liga=repr&mecz=tow&gw=5&baza=%23ffdf00&dod=%23009c3b&spod=%23002776&getry=%23ffffff&wzor=jednolity&kol=V", kadry: [["piers", 0, 2.6]] },
   { id: "senegal", q: "betclic=1&liga=repr&mecz=tow&baza=%23ffffff&dod=%2300853f&spod=%23ffffff&wzor=jednolity&kol=polo", kadry: [["piers", 0, 2.6]] },
   { id: "betclic_polo", q: "betclic=1&baza=%23ffffff&dod=%23d4213d&wzor=jednolity&kol=polo", kadry: [["piers", 0, 2.6]] },
+  // łatka 1.4: getry cięte nad kostką + skarpety antypoślizgowe (nawyk z DNA — kilku zawodników kadry) i łydka nad opuszczonym getrem
+  // w mrozie (zgłoszenie: Zenit Łęczyce, „Opaska kapitana”) — odcień skóry z DNA, różne karnacje
+  ...[0, 1, 2, 3, 4, 5].map((z) => ({ id: `skarpety_z${z}`, q: `baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}` })),
+  ...[0, 1, 2, 4].map((z) => ({ id: `skarpety_klB_z${z}`, q: `baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}&poziom=9` })), // klasa B: dowolny kolor skarpet
+  // ochraniacze: spod opuszczonego getra widać ochraniacz (kolor, obrys, opaska), getr normalny — lekkie wybrzuszenie
+  ...[1, 3, 5, 6].map((z) => ({ id: `ochr_nisko_z${z}`, q: `baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}`, chipy: ["Getry opuszczone"] })),
+  ...[1, 3].map((z) => ({ id: `ochr_wysoko_z${z}`, q: `baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}`, chipy: ["Getry wysoko"] })),
+  ...[0, 2, 4, 7].map((z) => ({ id: `lydka_mroz_z${z}`, q: `baza=%237b2fd6&dod=%23ffffff&wzor=jednolity&kol=V&zaw=${z}`, chipy: ["Mróz −6°", "Getry opuszczone"] })),
 ].filter((s) => !arg("--tylko") || arg("--tylko").split(",").includes(s.id));
 
 // ——— build ———
@@ -70,7 +78,7 @@ fs.writeFileSync(path.join(BUD, "index.html"), `<!doctype html><html lang="pl"><
 const srv = spawn("python3", ["-m", "http.server", "0", "--bind", "127.0.0.1"], { cwd: BUD, stdio: ["ignore", "pipe", "pipe"] });
 const port = await new Promise((ok) => { const f = (d) => { const m = /port (\d+)/.exec(String(d)); if (m) ok(+m[1]); }; srv.stdout.on("data", f); srv.stderr.on("data", f); });
 const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-const ctx = await b.newContext({ viewport: { width: URZ.w, height: URZ.h }, deviceScaleFactor: URZ.dpr, userAgent: URZ.ua, isMobile: true, hasTouch: true });
+const ctx = await b.newContext({ viewport: { width: URZ.w, height: URZ.h }, deviceScaleFactor: +arg("--dpr", URZ.dpr), userAgent: URZ.ua, isMobile: true, hasTouch: true });
 const wyniki = {}; const bledy = [];
 try {
   for (const sc of SCEN) {

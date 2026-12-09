@@ -6,7 +6,8 @@
 //  • rozklad: odsetek długiego rękawa / termo / rękawiczek / długich lajkr / spodni bramkarza w 8 temperaturach + klimat (ESP, NOR).
 // Sprawdza na WSZYSTKICH klubach świata (+ ścieżki), reprezentacjach (Polska + zagraniczne) i kompletach (pole + bramkarskie):
 //  • zgodność kolorów z IFAB 4 (termo = kolor rękawa, lajkry = kolor spodenek, taśma = kolor getra, UEFA: skarpeta w kolorze getra),
-//  • 100% getrów bez stopy + widoczna skarpeta antypoślizgowa, 0 kominów (zakaz od 2011),
+//  • getry cięte + skarpeta antypoślizgowa = nawyk z DNA (łatka 1.4: ta sama częstość na każdym szczeblu); widoczna skarpeta
+//    w kolorze getra tam, gdzie przepis (UEFA/FIFA, PZPN do III ligi), w ligach ZPN dowolna; rękawiczki ≠ kolor rękawa; 0 kominów,
 //  • progi temperatur (upał → bez warstw; mróz → większość w warstwach), determinizm (ten sam wynik 2×),
 //  • ławka: limity regulaminowe, kolory sztabu odróżnialne od zawodników i sędziów, znaczniki inne niż obie drużyny i sędziowie,
 //    jedna osoba instruuje, brak źródeł w tekstach widocznych dla gracza.
@@ -22,6 +23,8 @@ import {
 import { roznica } from "../../src/engine/generatorUbioru/wspolne";
 import { kolorBielizny, nawykRekawa } from "../../src/engine/generatorUbioru";
 import { KOMPLETY_UEFA, KOMPLETY_PZPN, KOMPLETY_ZPN } from "../../src/engine/generatorSedziow/stroje";
+import { kontrastRekawiczek, KONTRAST_REKAWICZEK, widocznePrzyDloni } from "../../src/engine/generatorUbioru/rekawiczki";
+import { przepisKoloruSkarpet } from "../../src/engine/kompletMeczowy/getry";
 
 const arg = process.argv.slice(2), tryb = arg.find((a) => !a.startsWith("--")) ?? "wszystko";
 const opt = (n: string, d: number) => { const a = arg.find((x) => x.startsWith(`--${n}=`)); return a ? +a.split("=")[1] : d; };
@@ -63,7 +66,8 @@ function zawodnicy(K: Kompl[]) {
       n++;
       const nar = zgodnoscZPrzepisami(ub, k.st, w);
       ok(nar.length === 0, `${k.opis}: ${nar.map((x) => x.opis).join("; ")}`);
-      ok(ub.getry.bezStopy && ub.skarpety.widoczne && ub.skarpety.antyposlizgowe, `${k.opis}: brak getrów bez stopy/skarpety`);
+      ok(ub.getry.bezStopy === ub.skarpety.widoczne && ub.skarpety.antyposlizgowe && (ub.skarpety.styl === "ciete") === ub.skarpety.widoczne, `${k.opis}: niespójne getry cięte / skarpety`);
+      if (ub.rekawiczki) ok(kontrastRekawiczek(ub.rekawiczki.kolor, widocznePrzyDloni(ub)) >= KONTRAST_REKAWICZEK, `${k.opis}: rękawiczki ${ub.rekawiczki.kolor} zlewają się z rękawem ${ub.koszulka.kolorRekawa}`);
       ok(ub.komin === false, `${k.opis}: komin`);
       ok(!ZRODLO_W_UI.test(opisUbioru(ub)) && !ub.uwagi.some((u) => ZRODLO_W_UI.test(u)) && !ZRODLO_W_UI.test(ub.skarpety.zasada), `${k.opis}: źródło w tekście dla gracza: ${opisUbioru(ub)}`);
       if (ub.wierzch?.rodzaj === "znacznik") ok(roznica(ub.wierzch.kolor, k.st.koszulka) >= 120, `${k.opis}: znacznik zbyt podobny do koszulki`);
@@ -156,7 +160,7 @@ function kolory(K: Kompl[]) {
         if (!ub.lajkry && !ub.spodnieBramkarza) bl.push("brak lajkr");
         if (ub.lajkry && low(ub.lajkry.kolor) !== low(kb.lajkry)) bl.push(`lajkry ${ub.lajkry.kolor} ≠ spodenki ${kb.lajkry}`);
         if (ub.spodnieBramkarza && low(ub.spodnieBramkarza.kolor) !== low(kb.lajkry)) bl.push(`spodnie bramkarza ${ub.spodnieBramkarza.kolor} ≠ ${kb.lajkry}`);
-        if (low(ub.skarpety.kolor) !== low(kb.skarpety)) bl.push(`skarpeta ${ub.skarpety.kolor} ≠ getr ${kb.skarpety}`);
+        if (ub.skarpety.widoczne && przepisKoloruSkarpet(w) && low(ub.skarpety.kolor) !== low(kb.skarpety)) bl.push(`skarpeta ${ub.skarpety.kolor} ≠ getr ${kb.skarpety}`);
         if (ub.getry.tasma && low(ub.getry.tasma) !== low(kb.tasma)) bl.push(`taśma ${ub.getry.tasma} ≠ getr ${kb.tasma}`);
         if (ub.nogi?.tasma && low(ub.nogi.tasma.kolor) !== low(kb.tasma)) bl.push(`taśma nóg ${ub.nogi.tasma.kolor}`);
         if (ub.komin) bl.push("komin");

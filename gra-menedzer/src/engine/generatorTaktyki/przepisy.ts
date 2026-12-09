@@ -85,7 +85,9 @@ export function bledySkladu(s: StanGry, klubId: string, xi: string[], lawka: str
   if (xi.length !== 11 && dostepnych >= 11) b.push(`XI ma ${xi.length} zawodników`);
   const br = xi.filter((id) => s.zawodnicy[id]?.poz === "BR").length;
   const maBR = k.zawodnicy.some((id) => ok(id) && s.zawodnicy[id].poz === "BR");
-  if (br > 1) b.push("więcej niż jeden bramkarz w XI");
+  // drugi bramkarz w polu jest zgodny z przepisami gry (w bramce stoi jeden, w stroju bramkarza) — błąd tylko, gdy zabiera
+  // miejsce zdolnemu zawodnikowi z pola (klasa B: 9 zdolnych do gry, w tym 2 bramkarzy — lepiej 9 niż 8 na boisku)
+  if (br > 1 && k.zawodnicy.some((id) => !xi.includes(id) && ok(id) && s.zawodnicy[id].poz !== "BR")) b.push("więcej niż jeden bramkarz w XI");
   if (br === 0 && maBR) b.push("brak bramkarza w XI");
   const krajowe = rodzaj !== "uefa" && rodzaj !== "reprezentacja"; // młodzieżowiec i limit spoza UE — tylko rozgrywki krajowe
   const wym = krajowe ? wymogMlodziezowca(p, s.sciezka, s.ligi[p - 1]?.nazwa) : 0;

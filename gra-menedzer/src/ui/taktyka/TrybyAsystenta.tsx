@@ -26,7 +26,11 @@ export function TrybyAsystenta({ s, odswiez }: { s: StanGry; odswiez: () => void
       else {
         const zmian = s.taktyka.sklad.filter((id) => !przed.has(id)).length;
         const zmiany = zmian === 0 ? "jedenastka bez zmian" : `${zmian} ${zmian === 1 ? "zmiana" : zmian < 5 ? "zmiany" : "zmian"} w jedenastce`;
-        setInfo({ tytul: `${TRYBY[tr].nazwa}: ${p.formacja} · ${zmiany}`, zdania: (p.odprawa?.zmiany ?? []).slice(0, 4) });
+        // łatka 1.5 (#76): tryb ustawia drużynę od A do Z — jedno zdanie o tym, co poza jedenastką przygotował asystent
+        const nzw = (id?: string | null) => (id && s.zawodnicy[id] ? s.zawodnicy[id].nazwisko : null);
+        const opaska = nzw(p.opaska), karne = nzw(p.sfg.karne[0]), rozne = nzw(p.sfg.rozneLewa ?? p.sfg.rozneP);
+        const calosc = [`ławka ${p.lawka.length}`, opaska && `opaska: ${opaska}`, karne && `karne: ${karne}`, rozne && `rożne: ${rozne}`, p.planZmian.length ? `plan zmian: ${p.planZmian.length}` : null].filter(Boolean).join(" · ");
+        setInfo({ tytul: `${TRYBY[tr].nazwa}: ${p.formacja} · ${zmiany}`, zdania: [calosc, ...(p.odprawa?.zmiany ?? []).slice(0, 4)] });
       }
       setPracuje(null); odswiez();
     }, 30);

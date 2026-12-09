@@ -9,6 +9,8 @@ import { dzisiaj } from "../urazy";
 import { najlepszaRolaNaSlocie, przydzialWegierski } from "./przydzial";
 import type { Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "../types";
 
+const NOGA_BOKU: Partial<Record<PozycjaSzczegolowa, "lewa" | "prawa">> = { LO: "lewa", LWA: "lewa", PO: "prawa", PWA: "prawa" };
+
 export interface OcenaTygodnia { ocena: number; powody: string[]; ryzyko: boolean }
 
 /** Ocena gotowości zawodnika na najbliższy mecz (wyżej = lepszy wybór). Bazą jest ocena asystenta silnika (`ocenaNaMecz`:
@@ -59,7 +61,10 @@ export function wybierzJedenastke(s: StanGry, klubId: string, formacja: string, 
   const W = (i: number, j: number) => {
     const z = pula[j];
     if ((z.poz === "BR") !== (sloty[i] === "BR")) return -1000 + ocena[j] * 0.01;
-    return ocena[j] * dopasowanieDoSlotu(z, sloty[i]);
+    // boczni obrońcy i wahadłowi na stronie swojej lepszej nogi (lewonożny na lewej) — przy niemal równej wartości
+    // trener ustawia ich „po nodze” (łatka 1.5: prawonożny prawy obrońca na lewej, a lewonożny na prawej)
+    const nb = NOGA_BOKU[sloty[i]];
+    return ocena[j] * dopasowanieDoSlotu(z, sloty[i]) * (nb && z.noga === nb ? 1.02 : 1);
   };
   const Wm: number[][] = sloty.map((_, i) => pula.map((_, j) => W(i, j)));
   // 1) przydział optymalny (algorytm węgierski) — wartość pary z lekkim składnikiem roli: zawodnik idzie tam, gdzie
@@ -128,6 +133,16 @@ export function wybierzJedenastke(s: StanGry, klubId: string, formacja: string, 
     }
     if (!best) break;
     uzyty[przyp[best.i]] = 0; przyp[best.i] = best.j; uzyty[best.j] = 1;
+  }
+  // 5) po przepisach (młodzieżowiec, limit spoza UE podmieniają zawodników) — jeszcze raz zamiany slotów W OBRĘBIE XI
+  //    (skład się nie zmienia, przepisy zostają spełnione): np. dwaj boczni po „złych” stronach wracają na swoje nogi
+  for (let iter = 0; iter < 6; iter++) {
+    let lepiej = false;
+    for (let a = 0; a < m; a++) for (let b = a + 1; b < m; b++) {
+      const ja = przyp[a], jb = przyp[b];
+      if (wartosc(a, jb) + wartosc(b, ja) > wartosc(a, ja) + wartosc(b, jb) + 1e-9) { przyp[a] = jb; przyp[b] = ja; lepiej = true; }
+    }
+    if (!lepiej) break;
   }
   const sklad = przyp.map((j) => (j >= 0 ? pula[j].id : "")).filter(Boolean);
   const dopas = przyp.map((j, i) => (j >= 0 ? dopasowanieDoSlotu(pula[j], sloty[i]) : 0));

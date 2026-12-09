@@ -23,9 +23,11 @@ export interface PlanWyjazdu {
   tekst: string;             // komunikat do skrzynki
 }
 
-/** Koszt transportu niższych lig (tam i z powrotem): zł/km wg szczebla — bus, kierowca, paliwo, opłaty drogowe. */
+/** Koszt transportu niższych lig (tam i z powrotem): zł/km wg szczebla — bus, kierowca, paliwo, opłaty drogowe.
+ *  Łatka 1.4: klasa A i niżej — dwa busy 9-osobowe zwykle użyczone (gmina, OSP, sponsor) i prowadzone przez działaczy:
+ *  klub płaci paliwo i drobny ryczałt (~1,75 zł/km za busa), a nie stawkę przewoźnika (jak w planie AI „Dojazdy na mecze”). */
 export function kosztBusa(poziom: number, km: number): number {
-  const stawka = poziom <= 4 ? 9 : poziom <= 6 ? 6 : 4.5;
+  const stawka = poziom <= 4 ? 9 : poziom <= 6 ? 6 : poziom <= 7 ? 4.5 : 3.5;
   return Math.round(km * 2 * stawka / 10) * 10;
 }
 

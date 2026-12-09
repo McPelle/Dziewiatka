@@ -4,6 +4,7 @@
 // sponsorzy, naszywki ligi, opaska kapitana), bramkarze w prawdziwych strojach bramkarskich klubu, sztab w strojach klubowych
 // (każda funkcja inaczej), pozy z klipów modelu: górny rząd na podeście z rękami za plecami, środkowy stoi, pierwszy siedzi na ławce.
 // Wynik: jeden obraz WebP/JPEG (Blob) — UI trzyma go w pamięci i IndexedDB (zdjecie3d.ts), kolejne otwarcia są natychmiastowe.
+import { kolorKontrastowy } from "../../engine/generatorUbioru/rekawiczki"; // rękawice bramkarza zawsze inne niż rękaw (łatka 1.4)
 import { ubiorZawodnika } from "../../engine/generatorUbioru";
 import { warstwyPoUtworzeniu } from "../ubior3d";
 import { opcjePostaciSztabu, ubiorSztabuZBarw } from "../ubiorSztabu3d";
@@ -191,10 +192,10 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
         const h = hasz(o.id);
         // ubiór z generatora ubioru (jak w meczu 3D i oknie 360°): sesja latem — lajkry w kolorze spodenek, skarpety i taśma w kolorze
         // getra, getry wg zwyczaju z DNA (nagolennik pod getrem), buty z kompletu meczowego
-        const ub = (() => { try { return ubiorZawodnika({ id: o.id, dna: z?.dna, wiek: z?.wiek, kraj: o.kraj }, { temp: 18, organizator: "PZPN", poziom: we.poziom }, { koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry }, br ? "bramkarz" : "pole"); } catch { return null; } })();
+        const ub = (() => { try { return ubiorZawodnika({ id: o.id, dna: z?.dna, wiek: z?.wiek, kraj: o.kraj, wzrost: z?.wzrost }, { temp: 18, organizator: "PZPN", poziom: we.poziom }, { koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry }, br ? "bramkarz" : "pole"); } catch { return null; } })();
         const bt = ub?.nogi?.buty ?? (() => { try { return nogiZawodnika({ id: o.id, dna: z?.dna, wiek: z?.wiek }, { temp: 16, poziom: we.poziom }, km.getry, br).buty; } catch { return null; } })(); // korki z kompletu meczowego (jak w meczu)
         p = stworzPostac({ ...w, ...(bt ? { buty: bt.kolor, butyAkcent: bt.akcent, korki: bt.korki, butyWzor: bt.wzor } : {}), koszulka: km.baza, dodatek: km.dodatek, wzor: km.k.wzor, spodenki: km.spodenki, getry: km.getry, nr: 0, nazwisko: o.nazwisko, seed: h % 997, model: true,
-          projekt: projektZawodnika(km, o.numer), sponsor: we.sponsorzy?.piers, sponsorzy: we.sponsorzy, dlugiRekaw: br, rekawiczki: br ? RAKIWICE[h % RAKIWICE.length] : undefined, lajkry: ub?.lajkry?.kolor, skarpety: ub?.skarpety.kolor });
+          projekt: projektZawodnika(km, o.numer), sponsor: we.sponsorzy?.piers, sponsorzy: we.sponsorzy, dlugiRekaw: br, rekawiczki: br ? (ub?.rekawiczki?.kolor ?? kolorKontrastowy([RAKIWICE[h % RAKIWICE.length]], [km.baza])) : undefined, lajkry: ub?.lajkry?.kolor, skarpety: ub?.skarpety.kolor, skarpetyStyl: ub?.skarpety.styl, skarpetyTasma: ub?.skarpety.tasma });
         if (ub) try { warstwyPoUtworzeniu(p.rig, ub); } catch { /* model bez rig */ }
         const kosz = p.rig?.stroj?.kosz;
         if (km.rekawy && kosz) wlaczRekawy(kosz, km.rekawy, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });

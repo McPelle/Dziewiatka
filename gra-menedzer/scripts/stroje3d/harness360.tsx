@@ -34,7 +34,7 @@ function Strona() {
     <View style={{ flex: 1, backgroundColor: "rgba(3,6,10,0.94)", padding: 10 }}>
       <Text style={{ color: "#fff", fontSize: 16, fontWeight: "800", marginBottom: 8 }} numberOfLines={1}>{zaw?.nazwisko ?? "Zawodnik"} — stroje 360°</Text>
       <Stroj360 pelny szer={W - 20} wys={Math.max(240, H - 20 - 30 - (W < 420 ? 190 : 150))} komplety={[{ etykieta: br ? "Bramkarski 1" : "Domowy", kit, bramkarz: br, numer: br ? 12 : 8 }]}
-        zawodnik={zaw} nazwisko={zaw?.nazwisko} poziom={klub.poziom} tryb={(q.get("tryb") as any) ?? "postac"} tytul="Stroje" {...extra} />
+        zawodnik={zaw} nazwisko={zaw?.nazwisko} poziom={q.get("poziom") ? +q.get("poziom")! : klub.poziom} tryb={(q.get("tryb") as any) ?? "postac"} tytul="Stroje" {...extra} />
     </View>
   );
 }

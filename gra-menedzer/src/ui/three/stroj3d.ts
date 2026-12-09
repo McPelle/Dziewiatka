@@ -12,7 +12,8 @@ import { PILKARZ_GLB } from "./modelPilkarza";
 import { przebudujButy } from "./korki3d";
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import { nalozTkanine } from "./zasoby/tkaniny";
-import { malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type ProjektStroju } from "./wzorStroju";
+import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy, type ProjektStroju } from "./wzorStroju";
+import { kolorKontrastowy } from "../../engine/generatorUbioru/rekawiczki";
 export { kolnierzStroju, projektZOpcji } from "./wzorStroju";
 import { kluczSponsorow } from "../sponsorzyStroju";
 // obrazy 3D (src/ui/obraz3d): wspólny krótko żyjący renderer offscreen, kolejka w bezczynności, pamięć obrazów (Blob)
@@ -21,7 +22,7 @@ import { kopiaKlatki, PamiecObrazow, plotnoDoBloba } from "../obraz3d/pamiec";
 import { KolejkaBezczynnosci, haszKlucza } from "../obraz3d/kolejka";
 import { odciskProjektu } from "../obraz3d/odcisk";
 
-const WERSJA = 9; // 9: kołnierze z generatora kołnierzy (#1155: 12 krojów, pasy, lamówka, taśma na karku); 8: układ przodu z ukladPiersi (śliniak nad linią herbu, sponsor ≤ limit rozgrywek, numer z przodu kadr), sponsor rękawa ≤ 8 cm; 7: kołnierz przy szyi (kolnierz3d.ts: wąski ściągacz, V/polo/guzik/stójka); 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
+const WERSJA = 10; // 10: rękawice bramkarza zawsze w kolorze innym niż rękaw (łatka 1.4); 9: 9: kołnierze z generatora kołnierzy (#1155: 12 krojów, pasy, lamówka, taśma na karku); 8: układ przodu z ukladPiersi (śliniak nad linią herbu, sponsor ≤ limit rozgrywek, numer z przodu kadr), sponsor rękawa ≤ 8 cm; 7: kołnierz przy szyi (kolnierz3d.ts: wąski ściągacz, V/polo/guzik/stójka); 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
 import type { OpcjeStroju3D } from "./wzorStroju";
 export type { OpcjeStroju3D } from "./wzorStroju";
 
@@ -258,7 +259,7 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
       case "Skarpety": mat = tylko ? null : getry; dy = podniesienie; break;
       case "Buty": mat = tylko ? null : buty; dy = podniesienie; break;
       case "Korki": mat = tylko ? null : korki; dy = podniesienie; break;
-      case "Dlonie": mat = p.bramkarz ? new THREE.MeshStandardMaterial({ color: p.dodatek, roughness: 0.7 }) : skora; break;
+      case "Dlonie": mat = p.bramkarz ? new THREE.MeshStandardMaterial({ color: kolorKontrastowy([p.dodatek, p.baza], [kolorRekawaProjektu(p)]), roughness: 0.7 }) : skora; break; // rękawice ≠ rękaw
       case "Skora": mat = skora && !tylko ? skora : null; break;
       default: mat = null;
     }

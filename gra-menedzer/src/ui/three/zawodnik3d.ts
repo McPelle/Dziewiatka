@@ -19,7 +19,7 @@ function teksturaNumeru(nr: number, kolor: string, tlo: string, nazwisko?: strin
 }
 const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#111111" : "#ffffff"; };
 
-export function stworzPostac(o: { budowa?: BudowaCiala; skocz?: number; sponsor?: string; projekt?: import("./pilkarzModel").ProjektTekstura; sponsorzy?: import("../sponsorzyStroju").SponsorzyStroju; twarzOs?: OsobaTwarzy; bezTwarzy?: boolean; dna?: number; rola?: import("../../engine/dna").RolaOsoby; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean; twarz?: boolean; koszulka: string; dodatek?: string; spodenki: string; getry: string; nr: number; nazwisko?: string; seed: number; sedzia?: boolean; wzor?: "pasy" | "rekaw" | "jednolity"; model?: boolean; lekka?: boolean; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; /** kolor butów (np. sztab: buty treningowe) — brak = korki z ziarna */ buty?: string; /** korki3d: akcent cholewki, rodzaj kołków (null — bez kołków) */ butyAkcent?: string; korki?: import("./korki3d").RodzajKorkow | null }): Postac {
+export function stworzPostac(o: { budowa?: BudowaCiala; skocz?: number; sponsor?: string; projekt?: import("./pilkarzModel").ProjektTekstura; sponsorzy?: import("../sponsorzyStroju").SponsorzyStroju; twarzOs?: OsobaTwarzy; bezTwarzy?: boolean; dna?: number; rola?: import("../../engine/dna").RolaOsoby; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean; twarz?: boolean; koszulka: string; dodatek?: string; spodenki: string; getry: string; nr: number; nazwisko?: string; seed: number; sedzia?: boolean; wzor?: "pasy" | "rekaw" | "jednolity"; model?: boolean; lekka?: boolean; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; /** łatka 1.4: getry cięte + skarpety antypoślizgowe / klasyczne; taśma na skarpecie */ skarpetyStyl?: import("../../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma?: boolean; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; /** kolor butów (np. sztab: buty treningowe) — brak = korki z ziarna */ buty?: string; /** korki3d: akcent cholewki, rodzaj kołków (null — bez kołków) */ butyAkcent?: string; korki?: import("./korki3d").RodzajKorkow | null }): Postac {
   if (o.model) {
     const md = stworzModel({ ...o, skora: o.skora, wlosy: o.siwy ? "#a7a7a2" : o.wlosy });
     if (md) {
@@ -40,7 +40,11 @@ export function stworzPostac(o: { budowa?: BudowaCiala; skocz?: number; sponsor?
         if (!kolS) md.g.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm?.map && mm.color && !mm.userData?.kolorSkoryDekoltu) kolS ??= mm.color; });
         // kolor materiału skóry to mnożnik tekstury — dekolt (bez tekstury) dostaje karnację osoby wprost
         const abs = twarzM ? kolorSkory3D(twarzM.parametry) : kolS ? kolS.clone().multiply(new THREE.Color(0xe6c2a6)) : undefined;
-        if (abs) for (const mm of kos) (mm.userData.kolorSkoryDekoltu as { value: THREE.Color }).value.copy(abs).multiplyScalar(0.9); }
+        if (abs) for (const mm of kos) (mm.userData.kolorSkoryDekoltu as { value: THREE.Color }).value.copy(abs).multiplyScalar(0.9);
+        // łydka nad opuszczonym getrem: dokładnie karnacja osoby (jak ręce i twarz), bez przyciemnienia dekoltu
+        //  = mnożnik skóry tej postaci (kolor materiału „Skora” po nałożeniu twarzy) × średnia tekstury skóry na kolanach (pilkarzModel)
+        md.g.traverse((x) => { const ud = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData; const u = ud?.kolorSkoryNogi as { value: THREE.Color } | undefined; if (!u) return;
+          const tn = ud!.teksturaNog as THREE.Color | null | undefined; if (tn && kolS) u.value.copy(kolS).multiply(tn); else if (abs) u.value.copy(abs); }); }
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
     }
   }

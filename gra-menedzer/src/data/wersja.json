@@ -1,9 +1,13 @@
 {
-  "numer": "1.3.1",
+  "numer": "1.4",
   "data": "09.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Naprawa: po aktualizacji gry ekrany (np. Więcej) i twarze nie kręcą się już bez końca — gra sama pobiera nową wersję, a gdy brak internetu, pokazuje przycisk „Spróbuj ponownie”"
+    "Ochraniacze dla każdego zawodnika w każdym wieku — prawdziwe, nie mini, rozmiar wg wzrostu, widoczne przy opuszczonych getrach; kontrola sprzętu przed meczem wg przepisów IFAB/PZPN",
+    "Skarpety antypoślizgowe i obcinane getry (tak samo od Ekstraklasy po klasę B i C) oraz poprawiony kolor skóry łydki przy opuszczonych getrach",
+    "Rękawiczki zawsze w innym kolorze niż długi rękaw, koszulka termoaktywna czy bluza — w całej grze",
+    "Asystent AUTO: każdy tryb ustawia drużynę od A do Z — kapitan, role pasujące do pozycji, młodzieżowiec, ławka, karne, rożne i plan zmian; podsumowanie po wyborze trybu",
+    "Ekonomia: poprawione koszty klasy A, B i okręgówki (bez podwójnych kosztów wyjazdów), naszywka STS Pucharu Polski zgodna z wytycznymi PZPN, kluby komputera mają tydzień jak gracz"
   ],
   "historia": [
     {

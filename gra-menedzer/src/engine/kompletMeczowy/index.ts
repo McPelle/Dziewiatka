@@ -65,11 +65,11 @@ export function kompletMeczowy(s: StanKompletu, mecz: MeczOpis, klubId: string, 
       const st = z.bramkarz ? o.strojBr ?? o.stroj : o.stroj;
       const rola = z.bramkarz ? (z.rezerwowy ? "rezerwowyBramkarz" : "bramkarz") : z.rezerwowy ? "rezerwowy" : "pole";
       const ub = ubiorZawodnika({ id: z.id, wiek: z.wiek, dna: z.dna, nazwisko: z.nazwisko }, w, st, rola);
-      const nogi = ub.nogi ?? nogiZawodnika(z, { temp: w.temp, opad: w.opad, nawierzchnia: w.nawierzchnia, poziom: w.poziom }, st.getry, !!z.bramkarz);
+      const nogi = ub.nogi ?? nogiZawodnika(z, { temp: w.temp, opad: w.opad, nawierzchnia: w.nawierzchnia, poziom: w.poziom, organizator: w.organizator }, st.getry, !!z.bramkarz, st.getryDol);
       const numer = nadruki.numery === "stale" ? z.numer ?? null : i + 1; // ligi ZPN bez stałych numerów: numer z protokołu (kolejność)
       const naPlecach = nadruki.nazwiska && z.nazwisko ? z.nazwisko : null;
       const opaska = z.kapitan ? kapitan : null;
-      const opis = [opisUbioru(ub), NAZWA_WARIANTU_GETROW[nogi.getry.wariant], nogi.tasma ? `taśma ${nogi.tasma.miejsce === "kostka" ? "przy kostce" : "pod kolanem"} w kolorze getra` : "", `nagolenniki ${nogi.nagolenniki.rodzaj === "mini" ? "mini" : nogi.nagolenniki.rodzaj === "zKostka" ? "z osłoną kostki" : "standardowe"}`, nogi.buty.opis, opaska ? "opaska kapitana" : ""].filter(Boolean).join(", ");
+      const opis = [opisUbioru(ub), NAZWA_WARIANTU_GETROW[nogi.getry.wariant], nogi.tasma ? `taśma ${nogi.tasma.miejsce === "kostka" ? "przy kostce" : "pod kolanem"} w kolorze getra` : "", `ochraniacze: ${nogi.nagolenniki.opis}${nogi.nagolenniki.wystajeCm ? ` (wystają ${nogi.nagolenniki.wystajeCm.toString().replace(".", ",")} cm nad getrą)` : ""}`, nogi.buty.opis, opaska ? "opaska kapitana" : ""].filter(Boolean).join(", ");
       zaw.push({ id: z.id, ubior: ub, nogi, nazwiskoNaPlecach: naPlecach, numer, opaska, opis });
     }
   }

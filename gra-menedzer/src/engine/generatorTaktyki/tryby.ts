@@ -15,6 +15,7 @@ import { zagrozeniPauza } from "../przepisyPzpn/kartki";
 import { acwr, stanTreninguOdczyt } from "../generatorTreningu/stan";
 import { detale, IDX, type KluczUm } from "../umiejetnosci";
 import { opisFormacji } from "./formacje";
+import { liczySieJakoMlodziezowiec } from "../swiat";
 import type { Nastawienie, StanGry, Zawodnik } from "../types";
 import type { AnalizaRywala, PlanAsystenta } from "./typy";
 import type { KontekstMeczu } from "./kontekst";
@@ -63,7 +64,9 @@ export function ocenaWTrybie(s: StanGry, z: Zawodnik, baza: number, kt: Kontekst
     case "najmocniejszy": {
       // siła bez kalkulacji: zmęczenie tylko przy realnym ryzyku (kondycja < 65)
       o = (z.umiej * (0.9 + 0.1 * Math.min(1, k / 100)) + z.forma * 0.6) * (0.95 + (z.morale ?? 68) / 1360);
-      if (k < 65) { o *= 0.8; powod = "za mało sił nawet na najmocniejszy skład"; }
+      // bramkarz biega najmniej — jego zmęczenie nie odbiera miejsca najlepszemu (łatka 1.5: 80-latek z kondycją 63% siadał
+      // na ławce za rezerwowego o 16 pkt słabszego)
+      if (k < (z.poz === "BR" ? 45 : 65)) { o *= 0.8; powod = "za mało sił nawet na najmocniejszy skład"; }
       break;
     }
     case "rotacja": {
@@ -78,8 +81,12 @@ export function ocenaWTrybie(s: StanGry, z: Zawodnik, baza: number, kt: Kontekst
       break;
     }
     case "mlodziez": {
-      if (z.wiek <= 21) { o *= 1.14 + Math.max(0, Math.min(0.08, (z.potencjal - z.umiej) / 250)); powod = "młody z potencjałem — dostaje minuty"; }
-      else if (z.wiek <= 23) o *= 1.06;
+      // łatka 1.5 (#76): młodzieżowiec wg przepisu PZPN/ZPN tej ligi (rocznik, obywatelstwo, szkolenie w Polsce) i U-21 mają
+      // wyraźne pierwszeństwo — dawne ×1,14 przegrywało z kondycją i formą seniorów w co szóstym meczu (auto = młodzież)
+      const pz = (z.klubId ? s.kluby[z.klubId]?.poziom : undefined) ?? 1;
+      const mlodziezowiec = liczySieJakoMlodziezowiec(z, pz, s.sciezka);
+      if (z.wiek <= 21 || mlodziezowiec) { o *= 1.22 + Math.max(0, Math.min(0.1, (z.potencjal - z.umiej) / 200)) + (mlodziezowiec ? 0.04 : 0) + (z.wiek <= 19 ? 0.03 : 0); powod = mlodziezowiec ? "młodzieżowiec z potencjałem — dostaje minuty" : "młody z potencjałem — dostaje minuty"; }
+      else if (z.wiek <= 23) o *= 1.07;
       else if (z.wiek >= 30) { o *= 0.9; powod = "doświadczony — odpoczywa, miejsce dla młodych"; }
       break;
     }

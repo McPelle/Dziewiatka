@@ -11,7 +11,7 @@
 //   bledySkladu(s, klubId, xi, lawka)                               — kontrola przepisów (tester)
 import { autoSklad, FORMACJE, FORMACJE_SLOTY, silaSkladu } from "../mecz";
 import { dostepnaOpcja, najgrozniejszy, poziomOpcji, siatkaFormacji, starcieKsztaltow, zgranieTaktyczne } from "../taktyka";
-import { hierarchiaKapitanow, opaskaNaBoisku } from "../kapitanowie";
+import { hierarchiaKapitanow, opaskaNaBoisku, utrwalKapitanow } from "../kapitanowie";
 import { hakMurawyMeczu } from "../murawa/hak";
 import { bierOsoby, imieINazwisko, narzKlubu, zZe } from "../odmiana";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../swiat";
@@ -182,7 +182,7 @@ export function planAsystenta(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta {
   const ovrR = sr(rywalXi.map((z) => z.umiej));
   if (gw && rywal) {
     const wSkaucie = !!ktx.raportSkauta?.some((x) => x.includes(gw.nazwisko));
-    const wyrozniaSie = gw.umiej >= ovrR + (wSkaucie ? 3 : 5); // raport skauta wskazał go jako najgroźniejszego
+    const wyrozniaSie = gw.umiej >= ovrR + (tryb === "podRywala" ? 2 : wSkaucie ? 3 : 5); // tryb „Pod rywala” pilnuje lidera rywala już przy mniejszej przewadze // raport skauta wskazał go jako najgroźniejszego
     const strona = gw.pozS === "LS" || gw.pozS === "LP" ? ["PO", "PWA"] : gw.pozS === "PS" || gw.pozS === "PP" ? ["LO", "LWA"] : ["DP", "SP", "SO"];
     const kandydat = miejsca.filter((m) => strona.includes(m.slot)).map((m) => s.zawodnicy[m.id]).sort((a, b) => kryc(b) - kryc(a))[0];
     if (wyrozniaSie && kandydat && dostepnaOpcja(s, "kryjNaj")) {
@@ -196,6 +196,15 @@ export function planAsystenta(s: StanGry, o: OpcjePlanu = {}): PlanAsystenta {
   if (rywal?.slabyBramkarz) instrukcjeRywal.push({ kod: "dystans", tekst: "Bramkarz rywala to słabszy punkt — uderzać z dystansu i dobijać." });
   if (rywal?.wysokiPressing) instrukcjeRywal.push({ kod: "pressing", tekst: ins.wznowienie === "dlugo" ? "Rywal pressuje wysoko — omijamy pressing długą piłką od bramkarza." : "Rywal pressuje wysoko — szybka wymiana podań i przerzut na wolną stronę." });
   if (rywal) { const st = opisStarcia(formacja, rywal.formacja); if (st) instrukcjeRywal.push({ kod: "starcie", tekst: `Rywal gra ${rywal.formacja}: ${st}.` }); }
+  // tryb „Pod rywala”: zawsze konkretny plan na tego przeciwnika — gdy analiza nie znalazła wyraźnej słabości,
+  // plan wynika z różnicy sił i jego ustawienia (łatka 1.5, #76: wcześniej co szósty mecz bez żadnej instrukcji)
+  if (tryb === "podRywala" && rywal && !instrukcjeRywal.length) {
+    instrukcjeRywal.push(rywal.silaWzgl < -2
+      ? { kod: "ogolne", tekst: `Rywal jest mocniejszy i nie ma wyraźnej słabości — zagęszczamy środek, czekamy na jego błąd w rozegraniu i wychodzimy szybką kontrą.` }
+      : rywal.silaWzgl > 2
+        ? { kod: "ogolne", tekst: "Rywal jest słabszy, ale dobrze zorganizowany — cierpliwie rozgrywamy, przenosimy grę ze skrzydła na skrzydło i szukamy przewagi ze stałych fragmentów." }
+        : { kod: "ogolne", tekst: `Siły wyrównane, rywal bez wyraźnej słabości (${rywal.formacja}) — decydują druga piłka, pojedynki w środku pola i stałe fragmenty; po odbiorze szybko do przodu.` });
+  }
   if (rywal?.derby) instrukcjeRywal.push({ kod: "derby", tekst: `${/ryzyka/i.test(rywal.derby) ? "Mecz podwyższonego ryzyka" : "Derby"}: dużo emocji i ostrych wejść — zawodnicy zagrożeni pauzą unikają dyskusji z sędzią.` });
   // ławka i plan zmian
   const lawka = wybierzLawke(s, klubId, skladIds, oceny, pula, rezerwowiWProtokole(s, rodzaj), rodzaj);
@@ -354,6 +363,9 @@ export function zastosujPlan(s: StanGry, p: PlanAsystenta, zakres: ZakresAuto = 
     t.graNaCzas = !!p.plany.prowadzimy?.graNaCzas;
     s.wykonawcy = { karne: p.sfg.karne[0], wolne: p.sfg.wolneStrzal, rozne: p.sfg.rozneLewa ?? p.sfg.rozneP };
     st.zadania = Object.fromEntries(p.xi.map((m) => [m.id, m.zadanie]));
+    // kapitan: AUTO ustawia drużynę od A do Z — gdy klub gracza nie ma kapitana (nowa kariera, kapitan odszedł),
+    // utrwala hierarchię z planu (wybór gracza w profilu zawodnika zostaje nietknięty)
+    if (!s.kapitan || !s.kluby[s.mojKlub]?.zawodnicy.includes(s.kapitan)) utrwalKapitanow(s, s.mojKlub);
   }
   t.asystent = st;
 }
@@ -367,7 +379,8 @@ export function asystentTaktyki(s: StanGry): string[] | null {
     // dawny zakres „tylko skład” ze starych zapisów traktujemy jak pełny (polecenie gracza 9.12)
     const zakres: ZakresAuto = "wszystko";
     const plan = planAsystenta(s, {});
-    if (!plan.poprawny || plan.xi.length < Math.min(11, s.kluby[s.mojKlub].zawodnicy.length)) return null;
+    // stary automat przejmuje skład — ławka z poprzedniego planu (z zawodnikami, którzy dziś są niedostępni) nie zostaje
+    if (!plan.poprawny || plan.xi.length < Math.min(11, dostepniNaMecz(s, s.mojKlub, s.powolaniKlubowi ?? []).length)) { t.lawka = undefined; return null; }
     zastosujPlan(s, plan, zakres);
     const pilne = plan.uwagi.filter((u) => u.startsWith("Żaden bramkarz"));
     const odp = plan.odprawa ? [`📋 ${plan.odprawa.tytul} (${TRYBY[plan.tryb ?? "auto"].krotko.toLowerCase()}):`, ...plan.odprawa.sekcje.filter((x) => ["Odprawa", "Dlaczego tak", "Co zmieniłem"].includes(x.naglowek)).flatMap((x) => x.zdania).slice(0, 8)] : plan.raport.slice(0, 7);

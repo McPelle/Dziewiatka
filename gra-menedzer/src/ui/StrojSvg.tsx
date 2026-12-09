@@ -1,6 +1,7 @@
 // Grafika kompletu meczowego (SVG, projekt wektorowy jak w Inkscape): koszulka z rękawami, kołnierzem, mankietami
 // i wzorem (jednolity, pasy pionowe, obręcze, rękawy w drugim kolorze, szarfa, połówki, szachownica), spodenki z lampasem,
 // getry z wywinięciem i korkami. Bramkarz — długie rękawy, łokciówki i rękawice. Kolory zgodnie z danymi strojów (strojeDane.ts).
+import { kolorKontrastowy } from "../engine/generatorUbioru/rekawiczki"; // rękawice zawsze inne niż rękaw (łatka 1.4)
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Image, PixelRatio, Platform, Pressable, View } from "react-native";
 import { leniwy } from "./leniwe/leniwy";
@@ -139,8 +140,8 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
           <Path d="M7.5 44 L16 46 L15 52 L6.5 50 Z" fill={d} opacity={0.9} />
           <Path d="M92.5 44 L84 46 L85 52 L93.5 50 Z" fill={d} opacity={0.9} />
           {/* rękawice */}
-          <Path d="M1 62 Q0 72 4 75 Q9 77 12 72 L13 64 Z" fill={d} stroke={kontur} strokeWidth={0.8} />
-          <Path d="M99 62 Q100 72 96 75 Q91 77 88 72 L87 64 Z" fill={d} stroke={kontur} strokeWidth={0.8} />
+          <Path d="M1 62 Q0 72 4 75 Q9 77 12 72 L13 64 Z" fill={kolorKontrastowy([d, b], [rekawKolor, wz === "polowki" ? d : rekawKolor])} stroke={kontur} strokeWidth={0.8} />
+          <Path d="M99 62 Q100 72 96 75 Q91 77 88 72 L87 64 Z" fill={kolorKontrastowy([d, b], [rekawKolor, wz === "polowki" ? d : rekawKolor])} stroke={kontur} strokeWidth={0.8} />
         </>
       ) : (
         <>
@@ -269,9 +270,9 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
           <Path d={SPODENKI} fill={`url(#${cien}t)`} />
           <Path d="M50 97 L50 86" stroke="rgba(0,0,0,0.18)" strokeWidth={0.7} />
           {/* getry */}
-          {/* nogi z kompletu meczowego: getry zrolowane (skóra + krawędź nagolennika mini nad wałkiem) / nad kolano (getr pod spodenki) */}
+          {/* nogi z kompletu meczowego: getry zrolowane (skóra + ochraniacz normalnej wielkości wystający nad wałek, z obrysem i paskiem) / nad kolano (getr pod spodenki) */}
           {nogi && nogi.wariant !== "doKolana" ? [30, 56].map((x) => nogi.wariant === "zrolowane"
-            ? <G key={`n${x}`}><Path d={`M${x + 0.4} 112.5 L${x + 13.6} 112.5 L${x + 13.4} 124 L${x + 0.6} 124 Z`} fill={nogi.skora ?? "#d7a989"} /><Rect x={x + 3.5} y={118.5} width={7} height={5} rx={1.2} fill={nogi.nagolennik ?? "#111111"} /></G>
+            ? <G key={`n${x}`}><Path d={`M${x + 0.4} 112.5 L${x + 13.6} 112.5 L${x + 13.4} 124 L${x + 0.6} 124 Z`} fill={nogi.skora ?? "#d7a989"} /><Rect x={x + 2.8} y={115.2} width={8.4} height={8.6} rx={2.2} fill={nogi.nagolennik ?? "#111111"} stroke="rgba(0,0,0,0.55)" strokeWidth={0.5} /><Rect x={x + 0.5} y={117} width={13} height={1.3} fill="#1a1a1a" opacity={0.85} /></G>
             : <Path key={`n${x}`} d={`M${x + 0.2} 111 L${x + 13.8} 111 L${x + 14} 116 L${x} 116 Z`} fill={getry} stroke={kontur} strokeWidth={0.8} />) : null}
           {[30, 56].map((x, _i, _a, gT = nogi?.wariant === "zrolowane" ? 124 : 116 /* górna krawędź getra: zrolowany — od wałka */) => (
             <G key={x}>

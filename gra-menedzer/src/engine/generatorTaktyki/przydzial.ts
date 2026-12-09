@@ -84,6 +84,23 @@ export interface KontekstRol {
   /** sloty bocznych obrońców, którzy podłączają się do ataku (reszta bocznych asekuruje) */ atakujaceBoki?: number[];
 }
 
+/** Kara za rolę spoza listy slotu (większa niż cała rozpiętość dopasowania do roli 0,4–1,4 i kar za kopie). */
+export const KARA_SPOZA_SLOTU = 2.5;
+/** Charakter slotu: −1 defensywny, +1 ofensywny, 0 neutralny. */
+const CHARAKTER_SLOTU: Partial<Record<PozycjaSzczegolowa, number>> = { SO: -1, LO: -1, PO: -1, DP: -1, OP: 1, LS: 1, PS: 1, NAP: 1, DN: 1 };
+const SLOT_SRODEK = new Set<PozycjaSzczegolowa>(["SO", "DP", "SP", "OP", "NAP", "DN"]);
+/** Role „przy linii bocznej” — nie na środku boiska. */
+const ROLE_BOCZNE = new Set(["skrzydlowy", "odwr_skrzydl", "odwrocony", "boczny_of", "wahadlowy", "odwrocony_obr"]);
+/** Role ściśle środkowe — nie na bokach (kryjący jest też bocznym obrońcą, ale nie skrzydłowym). */
+const ROLE_SRODKOWE = new Set(["stoper", "libero", "kotwica", "niszczyciel", "regista", "slup", "falszywa9"]);
+/** Rola sprzeczna z miejscem na boisku: boczna na środku, środkowa na boku, ofensywna na defensywnym slocie
+ *  (i odwrotnie — przewaga ataku/obrony roli > 0,25). Bramkarz ma własne role. */
+export function rolaSprzecznaZeSlotem(r: { kod: string; atak: number; obrona: number }, slot: PozycjaSzczegolowa): boolean {
+  if (slot === "BR") return false;
+  if (SLOT_SRODEK.has(slot) ? ROLE_BOCZNE.has(r.kod) : ROLE_SRODKOWE.has(r.kod) || (r.kod === "kryjacy" && ["LP", "PP", "LS", "PS"].includes(slot))) return true;
+  const ch = CHARAKTER_SLOTU[slot] ?? 0;
+  return ch < 0 ? r.atak - r.obrona > 0.25 : ch > 0 ? r.obrona - r.atak > 0.25 : false;
+}
 const LEWE = new Set<PozycjaSzczegolowa>(["LO", "LWA", "LP", "LS"]), PRAWE = new Set<PozycjaSzczegolowa>(["PO", "PWA", "PP", "PS"]);
 /** Odwrócony: lewonożny na prawej stronie albo prawonożny na lewej — ścina do środka na strzał. */
 export function odwrotnaNoga(z: Zawodnik, slot: PozycjaSzczegolowa): boolean {
@@ -103,7 +120,10 @@ export function kandydaciRol(z: Zawodnik, slot: PozycjaSzczegolowa, k: KontekstR
   const atakuje = bok && !!k.atakujaceBoki?.includes(slotIdx);
   return lista.map((r) => {
     const idx = pref.indexOf(r.kod);
-    let w = dopasowanieRoli(z, r) - (idx < 0 ? (maPref ? 0.3 : 0) : idx * 0.005);
+    // rola spoza listy slotu: zwykle lekka kara (0,3 — np. rozgrywający na skrzydle to realny wariant), ale rola SPRZECZNA
+    // z miejscem na boisku jest praktycznie zakazana (łatka 1.5, #76 — audyt trybów znalazł „niszczyciela” na skrzydle,
+    // „odwróconego skrzydłowego” na środku ataku i na „szóstce”, skrzydłowego na stoperze, „wysuniętego napastnika” na DP)
+    let w = dopasowanieRoli(z, r) - (idx >= 0 ? idx * 0.005 : rolaSprzecznaZeSlotem(r, slot) ? KARA_SPOZA_SLOTU : maPref ? 0.3 : 0);
     if (r.kod === "rozgrywajacy" && !k.wysokaLinia) w -= 0.4;            // bramkarz-libero tylko przy wysokiej linii
     if (r.kod === "falszywa9" && (!maSkrzydla || ileNap > 1)) w -= 0.6;  // fałszywa 9 potrzebuje skrzydłowych, nie gra w parze
     if (slot === "SO" && r.kod === "stoper") w += 0.04;

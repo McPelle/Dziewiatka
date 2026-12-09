@@ -17,11 +17,14 @@
 // w spodniach dresowych (IFAB 4.4). Wybór warstw deterministyczny z osoby (preferencja z hasza id) i wieku — nigdy per klatka.
 import { zrodloUbioru } from "./zrodla";
 import { h32, jasnosc, roznica } from "./wspolne";
-import { nogiZawodnika, type NogiZawodnika } from "../kompletMeczowy/getry";
+import { kolorRekawiczekPola, kolorRekawicBramkarza, widocznePrzyDloni } from "./rekawiczki";
+import { kontrolaOchraniaczy } from "../kompletMeczowy/kontrolaOchraniaczy";
+import { nogiZawodnika, przepisKoloruSkarpet, type NogiZawodnika, type StylSkarpet } from "../kompletMeczowy/getry";
 import { rekawiceBramkarskie, czasSprzetu } from "../generatorKorkow";
 import { nadrukiZawodnika, type NadrukiDruzyny } from "../kompletMeczowy/nadruki";
 export { ZRODLA_UBIORU, zrodloUbioru } from "./zrodla";
 export * from "./lawka";
+export * from "./rekawiczki";
 
 export type RolaUbioru = "pole" | "bramkarz" | "rezerwowy" | "rezerwowyBramkarz" | "rozgrzewka" | "trening" | "portret";
 export type Opad = "deszcz" | "snieg" | null;
@@ -41,7 +44,7 @@ export interface StrojUbioru {
   /** dolna część getra (widoczna nad butem), gdy inna */ getryDol?: string;
   /** dominujący kolor rękawa, gdy inny niż wynika z wzoru (wzorStroju: wyglad.rekawy.kolor) — termo zawsze w tym kolorze */ rekaw?: string;
 }
-export interface OsobaUbioru { id: string; wiek?: number; dna?: number; nazwisko?: string; /** kraj pochodzenia (kod jak w danych gry: POL, ESP, BRA…) — przyzwyczajenie do klimatu */ kraj?: string }
+export interface OsobaUbioru { id: string; wiek?: number; dna?: number; nazwisko?: string; /** wzrost (cm) — rozmiar ochraniaczy; brak = typowy dla wieku z DNA */ wzrost?: number; /** kraj pochodzenia (kod jak w danych gry: POL, ESP, BRA…) — przyzwyczajenie do klimatu */ kraj?: string }
 
 export type RodzajWierzchu = "parka" | "kurtka" | "przeciwdeszczowa" | "bluza" | "bezrekawnik" | "znacznik";
 export interface Wierzch { rodzaj: RodzajWierzchu; kolor: string; /** kolor wykończenia (zamek, lamówka, kaptur) */ dodatek: string; herb: boolean; /** długość: do pół uda (parka do kolan) */ dlugi: boolean; rekaw: "dlugi" | "brak" }
@@ -54,8 +57,10 @@ export interface Ubior {
   spodnieBramkarza: { kolor: string } | null;
   rekawiczki: { kolor: string; bramkarskie: boolean } | null;
   /** czapka z daszkiem bramkarza w razącym słońcu (IFAB Prawo 4.4: bramkarz może nosić czapkę; miękka, bez twardych elementów) */ czapka: { kolor: string } | null;
-  getry: { kolor: string; bezStopy: true; tasma: string | null };
-  skarpety: { kolor: string; antyposlizgowe: true; widoczne: true; zasada: string };
+  /** bezStopy — getr cięty nad kostką (nawyk z DNA, kompletMeczowy/getry.ts: skarpetyZawodnika) */ getry: { kolor: string; bezStopy: boolean; tasma: string | null };
+  /** skarpeta antypoślizgowa: widoczna pod getrem ciętym (styl „ciete”), przy klasycznych getrach ukryta w bucie; `kolor` — widoczny
+   *  (skarpeta albo taśma na niej), `wlasny` — kolor samej skarpety, `tasma` — owinięta taśmą w kolorze getra (przepis ligi) */
+  skarpety: { kolor: string; antyposlizgowe: true; widoczne: boolean; zasada: string; styl: StylSkarpet; wlasny: string; tasma: boolean };
   komin: false;
   /** komin dozwolony TYLKO poza grą (ławka, rozgrzewka w mrozie) — na boisku zakaz (IFAB 2011) */ kominNaLawce?: boolean;
   /** getry (wariant), taśma, nagolenniki, buty — kompletMeczowy/getry.ts */ nogi?: NogiZawodnika;
@@ -88,11 +93,13 @@ export function kolorBielizny(st: StrojUbioru): { termo: string; lajkry: string;
 /** Kolor lajkr / spodenek spodnich: główny kolor spodenek albo ich najniższej części (IFAB 4.3). */
 export function kolorLajkr(st: StrojUbioru): string { return kolorBielizny(st).lajkry; }
 /** Kolor widocznej skarpety pod getrem bez stopy: UEFA — kolor dolnej części getra (42.01c.ii), poza UEFA — biała antypoślizgowa. */
-export function kolorSkarpety(st: StrojUbioru, w: Pick<WarunkiUbioru, "organizator">): { kolor: string; zasada: string } {
-  // UEFA Equipment Regulations art. 42.01c: skarpeta/taśma w kolorze części getra, na którą ją nałożono. Polecenie gracza (9.12):
-  // ta sama zasada w CAŁEJ grze (PZPN, ZPN, reprezentacje, sparingi) — skarpeta antypoślizgowa w kolorze dołu getra.
+export function kolorSkarpety(st: StrojUbioru, w: Pick<WarunkiUbioru, "organizator" | "poziom">): { kolor: string; zasada: string } {
+  // UEFA Equipment Regulations art. 42.01c: skarpeta/taśma w kolorze części getra, na którą ją nałożono; IFAB Prawo 4.2 — materiał
+  // na zewnątrz getra w kolorze części, którą zakrywa. Łatka 1.4 (zgłoszenie gracza): UEFA/FIFA i szczeble centralne PZPN — kolor
+  // getra (albo taśma w tym kolorze); ligi ZPN i sparingi — dowolność (kolor z nawyku zawodnika: kompletMeczowy/getry.ts).
   if (w.organizator === "UEFA") return { kolor: st.getryDol ?? st.getry, zasada: "w pucharach europejskich widoczna skarpeta w kolorze dolnej części getra" };
-  return { kolor: st.getryDol ?? st.getry, zasada: "skarpeta antypoślizgowa pod getrem bez stopy w kolorze dołu getra" };
+  if (przepisKoloruSkarpet(w)) return { kolor: st.getryDol ?? st.getry, zasada: "widoczna skarpeta antypoślizgowa w kolorze dołu getra albo owinięta taśmą w tym kolorze" };
+  return { kolor: st.getryDol ?? st.getry, zasada: "w tej lidze skarpeta antypoślizgowa w dowolnym kolorze" };
 }
 
 /** Klimat pochodzenia: zawodnicy z ciepłych krajów marzną wcześniej (+°C do progu warstw), z mroźnych — później. */
@@ -181,15 +188,18 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   if (spodnieBramkarza) { lajkry = null; uwagi.push("bramkarz w spodniach dresowych"); } // IFAB 4.4
   // ——— rękawiczki ———
   let rekawiczki: Ubior["rekawiczki"] = null;
-  if (br && rola !== "rezerwowyBramkarz") rekawiczki = { kolor: rekawiceBramkarskie({ id: osoba.id, dna: osoba.dna, wiek: osoba.wiek, poziom: w.poziom, bramkarz: true }, { sezon: czasSprzetu().sezon }).kolor, bramkarskie: true }; // generatorKorkow: marka, krój i kolor rękawic z DNA
-  else { const pR = upal ? 0 : T0 < 0 ? 0.85 : T0 < 5 ? 0.6 : T0 < 10 ? 0.22 : 0; if (u(osoba, "rekawiczki") < pR) rekawiczki = { kolor: u(osoba, "rekKol") < 0.7 ? "#111111" : kr, bramkarskie: false }; }
+  // kolor rękawiczek dobierany niżej (po wierzchu rezerwowego): zawsze wyraźnie inny niż widoczny rękaw / termo / rękaw bluzy
+  const rekBr = br && rola !== "rezerwowyBramkarz" ? rekawiceBramkarskie({ id: osoba.id, dna: osoba.dna, wiek: osoba.wiek, poziom: w.poziom, bramkarz: true }, { sezon: czasSprzetu().sezon }) : null; // generatorKorkow: marka, krój i kolor rękawic z DNA
+  if (rekBr) rekawiczki = { kolor: rekBr.kolor, bramkarskie: true };
+  else { const pR = upal ? 0 : T0 < 0 ? 0.85 : T0 < 5 ? 0.6 : T0 < 10 ? 0.22 : 0; if (u(osoba, "rekawiczki") < pR) rekawiczki = { kolor: "#111111", bramkarskie: false }; }
   // ——— czapka bramkarza: razące niskie słońce, bez opadu; nawyk z DNA (~70% bramkarzy ją zakłada), kolor stroju bramkarskiego albo czarna ———
   const czapka: Ubior["czapka"] = br && rola === "bramkarz" && w.slonceNisko && !w.opad && u(osoba, "czapka") < 0.7 ? { kolor: u(osoba, "czapkaKol") < 0.6 ? "#111111" : st.koszulka } : null;
   if (czapka) uwagi.push("bramkarz w czapce z daszkiem (razące słońce)");
-  // ——— getry bez stopy + skarpety antypoślizgowe (100% zawodników), taśma w kolorze getra ———
+  // ——— getry cięte nad kostką + skarpety antypoślizgowe (nawyk z DNA, ta sama częstość na każdym szczeblu), taśma w kolorze getra ———
   const sk = kolorSkarpety(st, w);
   // getry (zrolowane / do kolana / nad kolano), taśma w kolorze getra (IFAB 4.2), nagolenniki (obowiązkowe), buty — kompletMeczowy/getry.ts
-  const nogi = nogiZawodnika(osoba, { temp: w.temp, opad: w.opad, nawierzchnia: w.nawierzchnia, poziom: w.poziom }, st.getry, br);
+  const nogi = nogiZawodnika(osoba, { temp: w.temp, opad: w.opad, nawierzchnia: w.nawierzchnia, poziom: w.poziom, organizator: w.organizator }, st.getry, br, st.getryDol);
+  const sz = nogi.skarpety;
   const tasma = nogi.tasma?.kolor ?? null;
   // ——— wierzch: rezerwowi i rozgrzewka ———
   let wierzch: Ubior["wierzch"] = null; const akcesoria: Ubior["akcesoria"] = [];
@@ -199,9 +209,13 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
     if (T < 0 && u(osoba, "koc") < 0.55) akcesoria.push("koc");
   } else if (rola === "rozgrzewka") wierzch = { rodzaj: "znacznik", kolor: kolorZnacznika(st, w), dodatek: kolorZnacznika(st, w), herb: false, dlugi: false, rekaw: "brak" };
   if (upal && (rola === "pole" || rola === "bramkarz")) uwagi.push("upał: bez warstw, przerwy na schłodzenie");
+  if (rekawiczki) { // widoczne przy dłoni: rękaw koszulki (długi albo krótki), termo pod spodem, rękaw wierzchu (bluza, kurtka, parka)
+    const widoczne = widocznePrzyDloni({ koszulka: { kolorRekawa: kr }, termo, wierzch });
+    rekawiczki.kolor = rekBr ? kolorRekawicBramkarza(rekBr, widoczne) : kolorRekawiczekPola(u(osoba, "rekKol"), widoczne, roznica(st.dodatek, kr) > 60 ? st.dodatek : st.koszulka);
+  }
   return {
     rola, koszulka: { kolor: st.koszulka, rekaw, kolorRekawa: kr }, termo, lajkry, spodnieBramkarza, rekawiczki, czapka,
-    getry: { kolor: st.getry, bezStopy: true, tasma }, skarpety: { kolor: sk.kolor, antyposlizgowe: true, widoczne: true, zasada: sk.zasada },
+    getry: { kolor: st.getry, bezStopy: sz.styl === "ciete", tasma }, skarpety: { kolor: sz.kolor, antyposlizgowe: true, widoczne: sz.styl === "ciete", zasada: sk.zasada, styl: sz.styl, wlasny: sz.wlasny, tasma: sz.tasma },
     komin: false, kominNaLawce: (rola === "rezerwowy" || rola === "rezerwowyBramkarz") && T < 3 && u(osoba, "komin") < 0.45, wierzch, akcesoria, typ, nawyk, uwagi,
     nogi, nadruki: nadrukiZawodnika(osoba.id),
   };
@@ -225,11 +239,11 @@ export function zgodnoscZPrzepisami(ub: Ubior, st: StrojUbioru, w: WarunkiUbioru
     n.push({ czesc: "termo", opis: `koszulka termoaktywna ${ub.termo.kolor} ≠ kolor rękawa ${kolorRekawa(st)}`, zrodlo: zrodloUbioru("ifab4") });
   if (ub.lajkry && ub.lajkry.kolor.toLowerCase() !== kolorLajkr(st).toLowerCase()) n.push({ czesc: "lajkry", opis: `lajkry ${ub.lajkry.kolor} ≠ spodenki ${kolorLajkr(st)}`, zrodlo: zrodloUbioru("ifab4") });
   if (ub.getry.tasma && ub.getry.tasma.toLowerCase() !== st.getry.toLowerCase()) n.push({ czesc: "tasma", opis: `taśma ${ub.getry.tasma} na getrze ${st.getry}`, zrodlo: zrodloUbioru("ifab4") });
-  if (w.organizator === "UEFA" && ub.skarpety.kolor.toLowerCase() !== (st.getryDol ?? st.getry).toLowerCase()) n.push({ czesc: "skarpety", opis: "w UEFA widoczna skarpeta w kolorze getra", zrodlo: zrodloUbioru("uefa42") });
   if (ub.termo && ub.koszulka.rekaw === "dlugi") n.push({ czesc: "termo", opis: "termo pod koszulką z długim rękawem (na termo — krótki rękaw)", zrodlo: zrodloUbioru("ifab4") });
-  if (ub.skarpety.kolor.toLowerCase() !== (st.getryDol ?? st.getry).toLowerCase()) n.push({ czesc: "skarpety", opis: `skarpeta ${ub.skarpety.kolor} ≠ dół getra ${st.getryDol ?? st.getry}`, zrodlo: zrodloUbioru("uefa42") });
+  // widoczna skarpeta antypoślizgowa: w UEFA/FIFA i na szczeblach centralnych PZPN w kolorze dołu getra (albo zakryta taśmą w tym kolorze)
+  if (ub.skarpety.widoczne && przepisKoloruSkarpet(w) && ub.skarpety.kolor.toLowerCase() !== (st.getryDol ?? st.getry).toLowerCase())
+    n.push({ czesc: "skarpety", opis: w.organizator === "UEFA" ? "w UEFA widoczna skarpeta w kolorze getra" : `widoczna skarpeta antypoślizgowa w innym kolorze niż getry — trzeba ją owinąć taśmą w kolorze getrów`, zrodlo: zrodloUbioru("uefa42") });
   if (ub.komin) n.push({ czesc: "komin", opis: "komin zakazany", zrodlo: zrodloUbioru("ifabKomin") });
-  if (!ub.getry.bezStopy || !ub.skarpety.widoczne) n.push({ czesc: "getry", opis: "brak getrów bez stopy / skarpety", zrodlo: zrodloUbioru("ifab4") });
   return n;
 }
 
@@ -248,10 +262,19 @@ export function kontrolaUbioru(druzyna: { id: string; nazwisko?: string; ubior: 
     const x = zWarstwami[h32(`${kl}:kto`) % zWarstwami.length];
     const czego = x.ubior.termo ? "czarnej koszulce termoaktywnej pod rękawem w innym kolorze" : "legginsach w kolorze innym niż spodenki";
     out.push({ kto: "sedzia", zawodnikId: x.id, tekst: `Sędzia przy kontroli w tunelu: ${x.nazwisko ?? "zawodnik"} wyszedł w ${czego} — musi się przebrać. Kierownik drużyny przynosi przepisową z torby.`, zrodlo: zrodloUbioru("ifab4") });
+  } else if (!zbyt.length && przepisKoloruSkarpet(w) && druzyna.some((x) => x.ubior.skarpety.tasma) && h32(`${kl}:tasmaSkarpet:${nazwaDruzyny}`) % 6 === 0) {
+    // smaczek z szatni: zawodnik gra w swoich białych/czarnych skarpetach antypoślizgowych — przy kontroli kierownik owija je taśmą
+    // w kolorze getrów (IFAB 4.2; w Premier League i UEFA codzienność, u nas od Ekstraklasy po III ligę)
+    const x = druzyna.filter((d) => d.ubior.skarpety.tasma)[h32(`${kl}:tasmaKto`) % druzyna.filter((d) => d.ubior.skarpety.tasma).length];
+    out.push({ kto: "kierownik", zawodnikId: x.id, tekst: `Kierownik drużyny przy kontroli sprzętu: ${x.nazwisko ?? "zawodnik"} gra w swoich ${x.ubior.skarpety.wlasny.toLowerCase() === "#141414" ? "czarnych" : "białych"} skarpetach antypoślizgowych — owinęliśmy je taśmą w kolorze getrów, sędzia przepuścił.`, zrodlo: zrodloUbioru("ifab4") });
   } else if (!zbyt.length) {
+    const ileC = druzyna.filter((x) => x.ubior.skarpety.styl === "ciete").length, scisle = przepisKoloruSkarpet(w);
     const ileT = druzyna.filter((x) => x.ubior.termo || x.ubior.koszulka.rekaw === "dlugi").length, ileL = druzyna.filter((x) => x.ubior.lajkry && x.ubior.lajkry.dlugosc !== "krotkie").length;
-    out.push({ kto: "kierownik", tekst: `Kierownik drużyny: sędzia sprawdził sprzęt — wszystko przepisowo${ileT ? `, ${ileT} z długim rękawem/termo w kolorze rękawa` : ""}${ileL ? `, ${ileL} w dłuższych lajkrach w kolorze spodenek` : ""}, getry bez stopy, skarpety antypoślizgowe w kolorze getrów.`, zrodlo: zrodloUbioru("ifab4") });
+    out.push({ kto: "kierownik", tekst: `Kierownik drużyny: sędzia sprawdził sprzęt — wszystko przepisowo${ileT ? `, ${ileT} z długim rękawem/termo w kolorze rękawa` : ""}${ileL ? `, ${ileL} w dłuższych lajkrach w kolorze spodenek` : ""}, ${ileC ? `, ${ileC} w getrach ciętych nad kostką ze skarpetami antypoślizgowymi${scisle ? " w kolorze getrów" : ""}` : ""}.`, zrodlo: zrodloUbioru("ifab4") });
   }
+  // ochraniacze (IFAB 4.2: obowiązkowe i zakryte getrem; PZPN — także u dzieci): wystający spod opuszczonej getry, zapomniane, stare
+  for (const q of kontrolaOchraniaczy(druzyna.map((x) => ({ id: x.id, nazwisko: x.nazwisko, nogi: x.ubior.nogi })), { poziom: w.poziom, klucz: kl, temp: w.temp }))
+    out.push({ kto: q.kto === "sedzia" ? "sedzia" : "kierownik", zawodnikId: q.zawodnikId, tekst: q.tekst, zrodlo: zrodloUbioru("ifab4") });
   return out;
 }
 
@@ -276,6 +299,7 @@ export function opisUbioru(ub: Ubior): string {
   if (ub.rekawiczki && !ub.rekawiczki.bramkarskie) t.push("rękawiczki");
   if (ub.nogi) t.push(ub.nogi.getry.wariant === "zrolowane" ? "getry zrolowane" : ub.nogi.getry.wariant === "nadKolano" ? "getry nad kolano" : "getry do kolana");
   if (ub.getry.tasma) t.push("taśma na getrach");
+  if (ub.skarpety.styl === "ciete") t.push(ub.skarpety.tasma ? "skarpety antypoślizgowe pod taśmą" : `getry cięte, skarpety antypoślizgowe${ub.skarpety.wlasny.toLowerCase() === BIALA_SKARPETA ? " białe" : ub.skarpety.wlasny.toLowerCase() === "#141414" ? " czarne" : ""}`);
   if (ub.kominNaLawce) t.push("komin (tylko na ławce)");
   if (ub.wierzch) t.push(NAZWA_WIERZCHU[ub.wierzch.rodzaj]);
   return t.join(", ");

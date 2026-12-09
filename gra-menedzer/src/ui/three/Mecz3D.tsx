@@ -337,7 +337,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const warunkiUb = (): WarunkiUbioru => (warUb ??= warunkiUbioru(zewn?.temp != null ? { temp: zewn.temp } : pogUb ?? (osw ? { temp: osw.temp } : undefined), organizatorUbioru(smSd.dom.naszywki.rozgrywki), `${m.dom.klubId}-${m.gosc.klubId}`, { temp: zimno ? 2 : chlodno ? 8 : 16, opad: ust.pogoda === "deszcz" ? "deszcz" : ust.pogoda === "snieg" ? "snieg" : null }));
     const ubiorPogodowy = (id: string, br: boolean, baza: string, dodatek: string, sd: "dom" | "gosc" = "dom") => {
       const z = s.zawodnicy[id], k = br ? stroje[sd].br : stroje[sd].pole;
-      const ub = ubiorZawodnika({ id, wiek: z?.wiek, dna: z?.dna }, warunkiUb(), strojUbioru({ baza, dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza }), br ? "bramkarz" : "pole");
+      const ub = ubiorZawodnika({ id, wiek: z?.wiek, dna: z?.dna, wzrost: z?.wzrost }, warunkiUb(), strojUbioru({ baza, dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza }), br ? "bramkarz" : "pole");
       ubiory.set(id, ub); return opcjeModeluUbioru(ub);
     };
     // stan strojów (tkaniny PBR): brud rośnie z minutą, błoto przy deszczu (więcej w niższych ligach i na łysej murawie), przemoczenie w deszczu

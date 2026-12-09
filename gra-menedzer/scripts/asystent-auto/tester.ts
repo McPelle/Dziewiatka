@@ -20,7 +20,7 @@ import { dalejDzien } from "../../src/engine/dzien";
 import { bledySkladu, planAsystenta, regulyZmianMeczu, najlepszeRolePelne, wartoscRol, TRYBY_LISTA, type PlanAsystenta, type TrybAsystenta } from "../../src/engine/generatorTaktyki";
 import { atakujacyBok } from "../../src/engine/generatorTaktyki/role";
 import { ocenaWTrybie, kluczowiKadry } from "../../src/engine/generatorTaktyki/tryby";
-import { FORMACJE_SLOTY } from "../../src/engine/mecz";
+import { dostepny, FORMACJE_SLOTY } from "../../src/engine/mecz";
 import { ROLE_POZYCJI } from "../../src/data/role";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../../src/engine/swiat";
 import { dostepnaOpcja } from "../../src/engine/taktyka";
@@ -122,7 +122,9 @@ function sezon(nazwa: string, sciezkaId: string | undefined, poziom: (s: StanGry
         if (mecze % 3 === 1) sprawdzRole(s, p, `${nazwa} kol. ${s.kolejka + 1} [${tr}]`);
       }
       const podp = new Set([...plany.values()].map(podpis)); if (podp.size >= 3) staty.rozne++;
-      ok(podp.size >= 2, `${nazwa} kol. ${s.kolejka + 1}: wszystkie tryby dały identyczny plan`);
+      // przy ≤ 12 zdolnych do gry (klasa B, amatorzy w pracy) wybór praktycznie nie istnieje — tryby mogą dać ten sam plan
+      const zdolni = s.kluby[s.mojKlub].zawodnicy.filter((id) => s.zawodnicy[id] && dostepny(s, s.zawodnicy[id])).length;
+      ok(podp.size >= 2 || zdolni <= 12, `${nazwa} kol. ${s.kolejka + 1}: wszystkie tryby dały identyczny plan (zdolnych ${zdolni})`);
       const kondXI = (p?: PlanAsystenta) => sr((p?.xi ?? []).map((m) => s.zawodnicy[m.id].kondycja));
       const ra = plany.get("rotacja"), au = plany.get("auto");
       if (ra && au) { staty.porRot++; if (kondXI(ra) >= kondXI(au) - 1e-9) staty.swiezsza++; else ok(kondXI(ra) >= kondXI(au) - 2, `${nazwa} kol. ${s.kolejka + 1}: rotacja wyraźnie mniej świeża (${kondXI(ra).toFixed(1)} < ${kondXI(au).toFixed(1)})`); }

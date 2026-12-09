@@ -7,6 +7,7 @@ import type { StanGry, Zawodnik } from "./types";
 import { jezykZawodnika, PO_JEZYKU, polski, rozumienie, type Kat } from "./jezyki";
 import { imieINazwisko } from "./odmiana";
 import { czKlubu } from "./audyt2026/rodzaj";
+import { kontrolaOchraniaczy } from "./kompletMeczowy/kontrolaOchraniaczy"; // łatka 1.4: kontrola ochraniaczy przed meczem
 
 export type MowaPrzed = "motywacja" | "spokoj" | "taktyka" | "kibice" | "presja" | "kapitan";
 export type Rozgrzewka = "lekka" | "normalna" | "intensywna";
@@ -78,6 +79,9 @@ export function rozmowySzatni(s: StanGry, m: MeczLive, etap: "przebranie" | "wyj
     if (uczy) out.push({ id: uczy.id, tekst: "Kto stawia pizzę po meczu?", kat: "pizza" });
     dodaj("asystent", `Panowie, za pięć minut wychodzimy na rozgrzewkę. ${br ? `${br.nazwisko} — ty wcześniej, z trenerem bramkarzy.` : ""}`);
   } else {
+    // kontrola sprzętu przed wyjściem: ochraniacze (obowiązkowe, zakryte getrem) — deterministyczne smaczki, bez kar w meczu
+    for (const q of kontrolaOchraniaczy(xi.map((z) => ({ id: z.id, nazwisko: z.nazwisko, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR" })), { poziom: k.ja.poziom, klucz: `${s.sezon}:${k.ja.id}:${k.on.id}:${m.moja}` }).slice(0, 2))
+      dodaj(q.kto === "trener" ? "trener" : q.kto === "sedzia" ? "asystent" : "kitman", q.tekst);
     if (br) dodaj(br, "Obrona, gadamy ze sobą przy stałych fragmentach. Każdy ma swojego!");
     if (weteran && weteran.id !== kap?.id) dodaj(weteran, "Pierwsze piętnaście minut — pełna koncentracja. Zero głupich strat.");
     if (k.underdog) dodaj(kap, `Nikt na nas nie stawia. I bardzo dobrze — niech ${k.on.nazwa} się zdziwi.`);

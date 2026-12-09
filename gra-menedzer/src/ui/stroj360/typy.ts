@@ -23,7 +23,7 @@ export const POGODY_360: { id: Pogoda360; etykieta: string; temp: number }[] = [
 ];
 /** Ręczny wybór warstwy na ręce (auto = nawyk zawodnika z DNA i pogoda). */
 export type Rekaw360 = "auto" | "krotki" | "dlugi" | "termo";
-/** Getry: auto (zwyczaj z DNA) / wysoko (do kolana, nagolennik pod getrem) / opuszczone (zrolowane, nagolennik mini i taśma). */
+/** Getry: auto (zwyczaj z DNA) / wysoko (do kolana, nagolennik pod getrem) / opuszczone (zrolowane, ochraniacz wystaje spod wałka, taśma). */
 export type Getry360 = "auto" | "wysoko" | "opuszczone";
 
 /** Wariant rozgrywek (chip „Rozgrywki” w podglądzie): naszywki i reklamy wg regulaminu tych rozgrywek. */

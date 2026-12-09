@@ -3,24 +3,29 @@
 //
 // Realia (źródła w zrodla.ts): nagolenniki OBOWIĄZKOWE i zakryte getrem (IFAB 4.2); taśma na getrze w kolorze getra albo
 // przezroczysta (IFAB 4.2, UEFA 42.01d); getry bez stopy + skarpeta antypoślizgowa (generatorUbioru); zawodnik z getrem
-// zrolowanym nosi małe nagolenniki („mini”), których krawędź bywa widoczna — gra je pokazuje; getry naciągnięte nad kolano
+// zrolowanym ma ochraniacz wystający nad wałek (kompletMeczowy/ochraniacze.ts — sędzia zwraca uwagę); getry naciągnięte nad kolano
 // to zwyczaj części zawodników (i wielu bramkarzy). Korki: FG na suchej trawie, SG (wkręty) w deszczu i na błocie, AG/TF na
 // sztucznej murawie (orliki, boiska ze sztuczną trawą w niższych ligach). Kolory butów z kolekcji producentów (neon, biel,
 // czerń…); w niższych ligach częściej czarne/klasyczne.
 import { profilWygladu } from "../dna";
 import { butyKompletu } from "../generatorKorkow";
+import { ochraniaczeZawodnika, type Ochraniacze } from "./ochraniacze";
+export * from "./ochraniacze";
 
 export type WariantGetrow = "zrolowane" | "doKolana" | "nadKolano";
 export type Korki = "FG" | "SG" | "AG" | "TF";
 export interface NogiZawodnika {
   getry: { wariant: WariantGetrow; /** wysokość górnej krawędzi getra w metrach modelu 3D (kolano ≈ 0,50) */ gora: number };
   /** taśma na getrach (IFAB 4.2: kolor części getra, którą zakrywa) — miejsce i kolor */ tasma: { kolor: string; miejsce: "podKolanem" | "kostka" } | null;
-  nagolenniki: { rodzaj: "mini" | "standard" | "zKostka"; kolor: string; /** krawędź widoczna nad zrolowanym getrem */ widoczne: boolean };
+  /** ochraniacze (obowiązkowe — IFAB 4.2, PZPN unifikacja od Skrzata do Juniora): nawyk z ochraniacze.ts + jak wystają spod
+   *  zrolowanego getra (wystajeCm > 0 — przepis każe je zakryć; sędzia zwraca uwagę) */
+  nagolenniki: Ochraniacze & { rodzaj: "standard" | "zKostka"; /** widoczne nad zrolowanym getrem */ widoczne: boolean; wystajeCm: number };
+  /** getry cięte nad kostką + skarpeta antypoślizgowa (grip socks) albo klasyczne getry ze stopą — nawyk z DNA (łatka 1.4) */ skarpety: SkarpetyZawodnika;
   buty: { kolor: string; akcent: string; korki: Korki; opis: string;
     /** generatorKorkow (#1156): marka, model, podeszwa FG/SG/AG/TF/MG/IC, wygląd 3D (znak marki, wzór, krój), dopasowanie do boiska */
     marka?: string; model?: string; podeszwa?: import("../generatorKorkow").Podeszwa; wzor?: import("../generatorKorkow").WzorButa3d; dopasowanie?: import("../generatorKorkow").Dopasowanie; drugaPara?: import("../generatorKorkow").Podeszwa | null };
 }
-export interface WarunkiNog { temp: number; opad?: "deszcz" | "snieg" | null; /** nawierzchnia boiska meczu */ nawierzchnia?: "naturalna" | "sztuczna"; /** szczebel (1 = Ekstraklasa … 10 = klasa C) */ poziom?: number }
+export interface WarunkiNog { /** organizator rozgrywek (zasady koloru skarpet) — generatorUbioru.Organizator */ organizator?: string; temp: number; opad?: "deszcz" | "snieg" | null; /** nawierzchnia boiska meczu */ nawierzchnia?: "naturalna" | "sztuczna"; /** szczebel (1 = Ekstraklasa … 10 = klasa C) */ poziom?: number }
 
 const h32 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const u = (id: string, dna: number | undefined, cecha: string) => (h32(`${dna ?? ""}:${id}:${cecha}`) % 10000) / 10000;
@@ -31,32 +36,79 @@ const BUTY_KOLEKCJE: [string, string, string][] = [
   ["#ff3d8b", "#1b1b1b", "różowe"], ["#1e88e5", "#f4f4f4", "niebieskie"], ["#d81e2a", "#f4f4f4", "czerwone"], ["#c9a227", "#111111", "złote"],
   ["#b9bec4", "#1e88e5", "srebrne"], ["#14c8c0", "#111111", "turkusowe"], ["#6a2cd8", "#d4ff1e", "fioletowe"], ["#ffe600", "#111111", "żółte"],
 ];
-const NAGOLENNIKI = ["#111111", "#f4f4f4", "#1e88e5", "#d81e2a", "#d4ff1e"];
 
 /** Wariant getrów osoby: zrolowane — ten sam zwyczaj z DNA co w modelu 3D (dna.ts zwyczaje.getry, pilkarzModel), nad kolano —
  *  osobny zwyczaj (≈6% z pola, ≈18% bramkarzy, w mrozie częściej). Wysokość krawędzi spójna z siatką 3D. */
-export function wariantGetrow(id: string, dna: number | undefined, w: Pick<WarunkiNog, "temp">, bramkarz = false): { wariant: WariantGetrow; gora: number } {
-  const zw = dna != null ? profilWygladu(dna >>> 0, "zawodnik").zwyczaje.getry : u(id, dna, "getryZw") < 0.25 ? 1 : 0;
+export function wariantGetrow(id: string, dna: number | undefined, w: Pick<WarunkiNog, "temp">, bramkarz = false, wiek?: number): { wariant: WariantGetrow; gora: number } {
+  // dzieci (≤12): getry za duże „na wyrost” zsuwają się w trakcie meczu — częściej opuszczone (trener podciąga w przerwie)
+  const zw = (dna != null ? profilWygladu(dna >>> 0, "zawodnik").zwyczaje.getry : u(id, dna, "getryZw") < 0.25 ? 1 : 0) || (wiek != null && wiek <= 12 && u(id, dna, "getryZsuw") < 0.15 ? 1 : 0);
   if (zw) return { wariant: "zrolowane", gora: 0.36 + u(id, dna, "getryWys") * 0.11 };
   const pNad = (bramkarz ? 0.18 : 0.06) + (w.temp < 3 ? 0.08 : 0);
   if (u(id, dna, "nadKolano") < pNad) return { wariant: "nadKolano", gora: 0.565 + u(id, dna, "nadKolanoWys") * 0.025 };
   return { wariant: "doKolana", gora: 0.506 };
 }
 
+// ——— skarpety antypoślizgowe (grip socks) pod getrem ciętym nad kostką (łatka 1.4) ———
+// Moda ostatnich sezonów: getr meczowy w barwach klubu obcięty nad kostką („cut socks”), pod nim krótka skarpeta antypoślizgowa
+// z gumowymi kropkami na podeszwie (i pod piętą). Nawyk zawodnika z DNA — TA SAMA częstość na każdym szczeblu, od Ekstraklasy
+// po klasę C (polecenie gracza). Kolor (IFAB Prawo 4, ust. 2: taśma lub materiał noszony na zewnątrz getra w kolorze tej części
+// getra, którą zakrywa; UEFA Equipment Regulations art. 42.01c.ii: widoczne skarpety spodnie w kolorze odpowiadającej części
+// getra): w UEFA/FIFA i rozgrywkach centralnych PZPN (Ekstraklasa–III liga, sędziowie z kontrolą sprzętu) skarpeta w kolorze
+// dołu getra albo owinięta taśmą w tym kolorze; w ligach ZPN (IV liga i niżej) i sparingach — dowolność (najczęściej białe).
+// Źródła (tylko w kodzie): theifab.com/laws/latest/the-players-equipment, thefa.com Law 4 2026/27, UEFA Equipment Regulations.
+export type StylSkarpet = "ciete" | "klasyczne";
+export interface SkarpetyZawodnika {
+  styl: StylSkarpet;
+  /** kolor WIDOCZNY nad butem (skarpeta albo taśma na niej); przy klasycznych — kolor getra */ kolor: string;
+  /** kolor samej skarpety antypoślizgowej (ulubiony zawodnika) — pod taśmą może być inny niż widoczny */ wlasny: string;
+  /** skarpeta owinięta taśmą w kolorze getra (przepis ligi, a zawodnik gra w swoich białych/czarnych) */ tasma: boolean;
+  /** w tych rozgrywkach obowiązuje zgodność koloru z getrem */ przepisKoloru: boolean;
+  opis: string;
+}
+export const SKARPETA_BIALA = "#f4f4f4", SKARPETA_CZARNA = "#141414";
+/** Najniższy szczebel z kontrolą koloru skarpet jak w UEFA (1 Ekstraklasa … 4 III liga — rozgrywki centralne PZPN). */
+export const SZCZEBEL_PRZEPISU_SKARPET = 4;
+/** Czy w tych rozgrywkach widoczna skarpeta musi mieć kolor getra (UEFA/FIFA i szczeble centralne PZPN). */
+export function przepisKoloruSkarpet(w: { organizator?: string; poziom?: number }): boolean {
+  if (w.organizator === "UEFA" || w.organizator === "FIFA") return true;
+  if (w.organizator === "ZPN" || w.organizator === "towarzyski") return false;
+  return (w.poziom ?? 1) <= SZCZEBEL_PRZEPISU_SKARPET;
+}
+/** Udział zawodników z getrami ciętymi + skarpetami antypoślizgowymi (ten sam na każdym szczeblu). */
+export function udzialCietychGetrow(bramkarz: boolean, wiek = 25): number { return (bramkarz ? 0.45 : 0.66) * (wiek >= 34 ? 0.7 : wiek <= 12 ? 0.35 : wiek <= 16 ? 0.8 : 1); } // dzieci: rodzice kupują komplet getr ze stopą
+/** Nawyk skarpet zawodnika (stały z DNA): styl i ulubiony kolor skarpety antypoślizgowej. */
+export function nawykSkarpet(o: { id: string; dna?: number; wiek?: number }, bramkarz = false): { styl: StylSkarpet; ulubiony: "biale" | "czarne" | "wKolorGetra" } {
+  const styl: StylSkarpet = u(o.id, o.dna, "cieteGetry") < udzialCietychGetrow(bramkarz, o.wiek) ? "ciete" : "klasyczne";
+  const x = u(o.id, o.dna, "kolorGrip");
+  return { styl, ulubiony: x < 0.5 ? "biale" : x < 0.72 ? "czarne" : "wKolorGetra" };
+}
+/** Skarpety zawodnika na mecz: nawyk z DNA + przepis koloru rozgrywek. `getryDol` — kolor dolnej części getra. */
+export function skarpetyZawodnika(o: { id: string; dna?: number; wiek?: number }, w: { organizator?: string; poziom?: number }, getryDol: string, bramkarz = false): SkarpetyZawodnika {
+  const n = nawykSkarpet(o, bramkarz), przepis = przepisKoloruSkarpet(w);
+  if (n.styl === "klasyczne") return { styl: "klasyczne", kolor: getryDol, wlasny: getryDol, tasma: false, przepisKoloru: przepis, opis: "klasyczne getry ze stopą" };
+  const wlasny = n.ulubiony === "biale" ? SKARPETA_BIALA : n.ulubiony === "czarne" ? SKARPETA_CZARNA : getryDol;
+  const nazwa = n.ulubiony === "biale" ? "białe" : n.ulubiony === "czarne" ? "czarne" : "w kolorze getrów";
+  if (!przepis || wlasny.toLowerCase() === getryDol.toLowerCase()) return { styl: "ciete", kolor: wlasny, wlasny, tasma: false, przepisKoloru: przepis, opis: `getry cięte nad kostką, skarpety antypoślizgowe ${nazwa}` };
+  // przepis: klub daje skarpety antypoślizgowe w kolorze getrów (częściej) albo zawodnik zostaje przy swoich i kierownik owija je taśmą
+  if (u(o.id, o.dna, "gripTasma") < 0.3) return { styl: "ciete", kolor: getryDol, wlasny, tasma: true, przepisKoloru: true, opis: `getry cięte nad kostką, ${nazwa} skarpety antypoślizgowe owinięte taśmą w kolorze getrów` };
+  return { styl: "ciete", kolor: getryDol, wlasny: getryDol, tasma: false, przepisKoloru: true, opis: "getry cięte nad kostką, klubowe skarpety antypoślizgowe w kolorze getrów" };
+}
+
 /** Komplet „nóg” zawodnika na mecz. `getry` — kolor getrów kompletu (taśma w tym samym kolorze). */
-export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number }, w: WarunkiNog, getry: string, bramkarz = false): NogiZawodnika {
-  const g = wariantGetrow(o.id, o.dna, w, bramkarz);
-  // taśma: część zawodników podtrzymuje getr pod kolanem (częściej przy getrze do kolana) albo przy kostce (nagolennik z osłoną)
+export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzrost?: number }, w: WarunkiNog, getry: string, bramkarz = false, getryDol?: string): NogiZawodnika {
+  const g = wariantGetrow(o.id, o.dna, w, bramkarz, o.wiek);
+  const och = ochraniaczeZawodnika({ id: o.id, dna: o.dna, wiek: o.wiek, wzrost: o.wzrost, poziom: w.poziom, bramkarz });
+  // taśma: część zawodników podtrzymuje getr pod kolanem (częściej przy getrze do kolana i płytce wsuwanej bez paska — taśma trzyma ochraniacz) albo przy kostce
   const xt = u(o.id, o.dna, "tasma");
-  // zrolowany getr: najczęściej owinięty taśmą tuż pod wałkiem (trzyma nagolennik mini — moda ostatnich sezonów)
-  const tasma = g.wariant === "zrolowane" ? (xt < 0.7 ? { kolor: getry, miejsce: "podKolanem" as const } : null) : xt < 0.18 ? { kolor: getry, miejsce: "podKolanem" as const } : xt < 0.24 ? { kolor: getry, miejsce: "kostka" as const } : null;
-  // nagolenniki: mini przy zrolowanym getrze, z osłoną kostki u juniorów i części obrońców, reszta standard
-  const wiek = o.wiek ?? 25, xn = u(o.id, o.dna, "nagolenniki");
-  const rodzaj: NogiZawodnika["nagolenniki"]["rodzaj"] = g.wariant === "zrolowane" ? "mini" : wiek <= 18 ? (xn < 0.6 ? "zKostka" : "standard") : xn < 0.12 ? "zKostka" : "standard";
-  const nag = { rodzaj, kolor: NAGOLENNIKI[h32(`${o.dna ?? ""}:${o.id}:nagKol`) % NAGOLENNIKI.length], widoczne: g.wariant === "zrolowane" };
+  // zrolowany getr: najczęściej owinięty taśmą tuż pod wałkiem (trzyma ochraniacz pod wałkiem — moda ostatnich sezonów)
+  const tasma = g.wariant === "zrolowane" ? (xt < 0.7 ? { kolor: getry, miejsce: "podKolanem" as const } : null) : xt < (och.model === "wsuwany" ? 0.36 : 0.18) ? { kolor: getry, miejsce: "podKolanem" as const } : xt < (och.model === "wsuwany" ? 0.42 : 0.24) ? { kolor: getry, miejsce: "kostka" as const } : null;
+  // ochraniacze: KAŻDY zawodnik (nawyk: model, rozmiar wg wzrostu, kolor, nadruk, klasa sprzętu); przy zrolowanym getrze płytka
+  // normalnej wielkości wystaje ponad wałek (3–7,5 cm) — widać ją z kolorem, obrysem i paskiem
+  const zr = g.wariant === "zrolowane";
+  const nag: NogiZawodnika["nagolenniki"] = { ...och, rodzaj: och.model === "zKostka" ? "zKostka" : "standard", widoczne: zr, wystajeCm: zr ? Math.round((3 + u(o.id, o.dna, "wystaje") * 4.5) * 10) / 10 : 0 };
   // buty: generatorKorkow (#1156) — marka, model, kolorystyka unikalna w drużynie (rejestr), podeszwa wg nawierzchni i pogody
   const bk = butyKompletu({ id: o.id, dna: o.dna, wiek: o.wiek, bramkarz }, { nawierzchnia: w.nawierzchnia ?? (w.poziom != null && w.poziom >= 5 ? "sztuczna" : "naturalna"), opad: w.opad ?? null, temp: w.temp, twardo: w.temp < -1, poziom: w.poziom });
-  return { getry: g, tasma, nagolenniki: nag, buty: bk };
+  return { getry: g, tasma, nagolenniki: nag, buty: bk, skarpety: skarpetyZawodnika(o, w, getryDol ?? getry, bramkarz) };
 }
 
 export const NAZWA_WARIANTU_GETROW: Record<WariantGetrow, string> = { zrolowane: "getry zrolowane w dół", doKolana: "getry do kolana", nadKolano: "getry naciągnięte nad kolano" };

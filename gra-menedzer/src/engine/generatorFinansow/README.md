@@ -71,3 +71,32 @@ Weryfikacja: `scripts/ekonomia-rownowaga/tester.ts` (README tam).
 
 Pomiar: `scripts/finanse/symuluj-finanse.ts` (kolumna „saldo %” = zmiana kasy / przychody planu) i
 `scripts/ekonomia-rownowaga/tester.ts --szczeble 5,6,7,8,B`.
+
+## Łatka 1.4 — dojazdy klasy A/B
+
+Klub gracza w klasie A płacił za wyjazdy 2–3× więcej niż porównywalne AI (księga: `wyjazdy:bus` 4–7 tys. zł vs plan AI
+„Dojazdy na mecze” ok. 2,5 tys.): bus z `generatorZywegoSwiata/podroz.ts` liczony stawką przewoźnika **i dodatkowo** narzut
+40% planu wyjazdów (`POKRYCIE.wyjazdy` 0,6). Teraz:
+
+- `POKRYCIE.wyjazdy` od klasy A = 1 — plan amatorów to same dojazdy, które gra liczy w całości (bez hoteli i obozów);
+- `kosztBusa` od klasy A 3,5 zł/km (dwa użyczone busy 9-osobowe: paliwo i ryczałt), okręgówka bez zmian (4,5 zł/km).
+
+Tester `ekonomia-rownowaga --szczeble 5,6,7,8,B` (ziarna 2026, 7, 42): klasa A −5,8% → −3,2%, klasa B −4,6% → −1,9%,
+szczeble 5–7 bez zmian (−0,7 / +1,7 / +12,0 — okręgówka odchylona na plus już przed łatką, niezależnie od dojazdów).
+
+## Łatka 1.4 — klasa okręgowa (szczebel 7)
+
+Diagnoza „+12% dla gracza” w okręgówce: to nie była przewaga systemowa, tylko dwa efekty pomiaru i jeden realny koszt.
+
+- **Tester liczył przełom sezonu niesymetrycznie.** Premia samorządu i właściciela za awans/cel zostawała u gracza w
+  „dotacjach” i „właścicielu”, a u AI szła do „nagród”, czyli poza wynik operacyjny. Awans gracza z okręgówki dawał mu
+  +30–40% budżetu przewagi (ziarno 42: +27,1%). Teraz wynik operacyjny gracza też liczy się bez przełomu, jak u AI.
+  Tester wypisuje też wiersz „przełom sezonu gracza”.
+- **Kolejność szczebli w jednym przebiegu zmienia wynik** (stan generatorów między karierami). Okręgówka uruchomiona sama
+  dawała −16,5% (6 ziaren), a po szczeblach 5–6 +12,0%.
+- **Realna różnica: gracz w okręgówce płacił drobne koszty z wydarzeń** (sprzęt, OC, zwroty dojazdów, gala sponsorów,
+  ekwiwalent sędziów), których plan nie miał. W klasie A/B wyrównuje to `drobne` w `budzet.ts`, a w okręgówce `drobne`
+  wynosiło 0. Teraz `drobne` obejmuje szczebel 7 i wyżej (12 tys. zł).
+
+Pomiar okręgówki uruchomionej samej (ziarna 2026, 7, 42, 1, 2, 3): −16,5% → −6,5%. Pełny przebieg `--szczeble 5,6,7,8,B`:
+5: −2,7% · 6: −3,9% · 7: +6,3% · 8: −8,9% · B: −5,6% (wszystkie w progu 10%).

@@ -77,7 +77,7 @@ function sprawdzUbior(s: StanGry, id: string) {
     const km = kompletMeczowy(s, null, id, { zawodnicy: zaw, warunki: { temp, opad, organizator: k.poziom >= 5 ? "ZPN" : "PZPN", klucz: `${id}:${temp}` }, stroj: st(kt.pole[0]), strojBr: st(kt.bramkarz[0]), nawierzchnia: naw });
     for (const [i, u] of km.zawodnicy.entries()) {
       const z = zaw[i]; const stz = z.bramkarz ? st(kt.bramkarz[0]) : st(kt.pole[0]);
-      const nar = zgodnoscZPrzepisami(u.ubior, stz, { temp, opad, organizator: "PZPN" });
+      const nar = zgodnoscZPrzepisami(u.ubior, stz, { temp, opad, organizator: k.poziom >= 5 ? "ZPN" : "PZPN", poziom: k.poziom }); // te same warunki co komplet (łatka 1.4: kolor skarpet wg szczebla)
       ok(nar.length === 0, "D-przepisy", `${k.nazwa} ${temp}°C ${z.nazwisko}: ${nar.map((x) => x.opis).join("; ")}`);
       ok(u.ubior.komin === false, "D-komin", `${z.nazwisko}: komin na boisku`);
       ok(!!u.nogi.nagolenniki, "D-nagolenniki", `${z.nazwisko}: brak nagolenników`);

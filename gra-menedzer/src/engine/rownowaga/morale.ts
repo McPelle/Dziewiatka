@@ -21,7 +21,7 @@ export function poMeczuAI(s: StanGry, klubId: string, sklad: readonly string[], 
   const k = s.kluby[klubId];
   if (!k || klubId === s.mojKlub) return;
   const wynik = strzelone - stracone;
-  const xi = new Set(sklad);
+  const xi: ReadonlySet<string> = new Set(sklad);
   for (const id of sklad) {
     const z = s.zawodnicy[id]; if (!z) continue;
     z.forma = Math.max(-5, Math.min(5, z.forma * 0.8 + (wynik > 0 ? 0.8 : wynik < 0 ? -0.8 : 0) + los(-0.8, 0.8)));
@@ -41,4 +41,47 @@ export function poMeczuAI(s: StanGry, klubId: string, sklad: readonly string[], 
     z.morale = Math.max(0, Math.min(100, (z.morale ?? 68) + d));
     z.forma = Math.max(-5, Math.min(5, z.forma + (z.morale > 70 ? 0.1 : z.morale < 35 ? -0.1 : 0)));
   }
+  tydzienKlubuAI(s, klubId, xi, wynik);
+}
+
+// ——— N33 (łatka 1.5): tydzień klubu AI poza meczem ———
+// Klub gracza ma w tygodniu źródła morale i formy, których kluby AI nie miały wcale: „najlepszy na zajęciach” każdego dnia
+// treningowego (+2 morale, dzien.ts), wyróżniony tygodnia w rozliczeniu treningu (+2 morale, +0,1 formy,
+// generatorTreningu/rozliczenie.ts), konferencje po meczu (+1…+4 całej kadrze, sezon.ts), oprawa derbów i wieczorne
+// transmisje (+1…+2 jedenastce), życie klubu (generatorZyciaKlubu, wydarzeniaKlubu). Pomiar sezonów bez decyzji
+// (scripts/asystent-auto/n33.ts, Ekstraklasa, Górnik #2 i Korona #14 kadry, 4 ziarna): morale 14 najlepszych gracza
+// ~89 przy ~77 u klubów AI z tych samych miejsc tabeli, forma ~1,7 vs ~1,0 → 2,5% przewagi efektywnej siły nad
+// sąsiadami w tabeli (3,7% nad całą ligą), +0,59 pkt/mecz ponad siłę kadry; Korona (14. kadra) wygrywała ligę.
+// Teraz klub AI przeżywa „ten sam tydzień” w uproszczeniu: trening (wyróżnieni wg formy, morale i losu — jak
+// w dzien.ts, liczba jednostek wg szczebla), wyróżniony tygodnia, szatnia po meczu (trener AI odpowiada jak przeciętny
+// trener na konferencji: po zwycięstwie motywuje, po porażce bierze winę na siebie) — bez wiadomości i kosztów.
+// Po: 0,6% przewagi nad sąsiadami (1,4% nad ligą), +0,36 pkt/mecz — zostaje przewaga z decyzji asystenta AUTO (role,
+// formacja z modelu meczu, instrukcje, plan zmian). Decyzje gracza (rozmowy, trening na żywo, obozy, premie) nadal
+// dają przewagę — wyrównany jest tylko „darmowy” tydzień.
+/** Dni treningowe tygodnia z wyróżnieniem „najlepszy na zajęciach” (dzien.ts: +2 morale jednemu zawodnikowi dziennie) —
+ *  jak tydzień gracza na szczeblu: zawodowcy 5 jednostek, III–IV liga 4, okręgówka i V liga 3, klasy A–C 2. */
+export const treningiAI = (poziom: number) => (poziom <= 2 ? 5 : poziom <= 4 ? 4 : poziom <= 6 ? 3 : 2);
+/** Średni wpływ konferencji / szatni po meczu na morale całej kadry (wygrana, remis, porażka). */
+export const SZATNIA_AI: Record<"w" | "r" | "p", number> = { w: 1.2, r: 0.6, p: 0.4 };
+
+/** Tydzień klubu AI poza meczem (po meczu ligowym, raz na kolejkę): trening, szatnia, wyróżnienia — jak u gracza. */
+export function tydzienKlubuAI(s: StanGry, klubId: string, xi: ReadonlySet<string>, wynik: number): void {
+  const k = s.kluby[klubId];
+  if (!k || klubId === s.mojKlub) return;
+  const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z && z.kontuzja === 0);
+  if (kadra.length < 2) return;
+  // trening: każdego dnia wyróżniony ten, kto ma formę, morale i dobry dzień (dzien.ts — ta sama ocena)
+  const ocena = (z: Zawodnik) => z.forma * 0.6 + ((z.morale ?? 68) - 60) * 0.05 + los(0, 3);
+  for (let d = 0, n = treningiAI(k.poziom); d < n; d++) {
+    let best: Zawodnik | null = null, bw = -Infinity;
+    for (const z of kadra) { const w = ocena(z); if (w > bw) { bw = w; best = z; } }
+    if (best) best.morale = Math.min(100, (best.morale ?? 68) + 2);
+  }
+  // wyróżniony tygodnia (rozliczenie treningu): +2 morale, +0,1 formy
+  const wyr = kadra[Math.floor(los(0, kadra.length))];
+  if (wyr) { wyr.morale = Math.min(100, (wyr.morale ?? 68) + 2); wyr.forma = Math.min(5, wyr.forma + 0.1); }
+  // szatnia po meczu (konferencja trenera AI)
+  const dSz = wynik > 0 ? SZATNIA_AI.w : wynik < 0 ? SZATNIA_AI.p : SZATNIA_AI.r;
+  for (const z of kadra) z.morale = Math.max(0, Math.min(100, (z.morale ?? 68) + dSz));
+  void xi;
 }

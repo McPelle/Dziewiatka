@@ -160,7 +160,9 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   // równowaga gracz–AI (tester ekonomia-rownowaga, klasa A/B): gracz płaci w wydarzeniach gry ~12 tys. zł drobnych kosztów
   // rocznie (badania lekarskie, OC i NNW, sprzęt, ekwiwalent sędziów, opłatek, sprawozdanie), których plan nie miał —
   // plan dostaje je jako koszt klubu AI („administracja”) i tyle samo wpływów; gracz nie płaci ich drugi raz w narzucie
-  const drobne = p >= 8 ? 12000 : 0;
+  // łatka 1.4: także klasa okręgowa (szczebel 7) — gracz płaci tam te same wydarzenia (sprzęt, OC, zwroty dojazdów
+  // amatorom, gala sponsorów, ekwiwalent sędziów), a plan ich nie miał: w okręgówce gracz tracił ~10–12 tys. zł/sezon do AI
+  const drobne = p >= 7 ? 12000 : 0;
   const budzetTyp = (placeTyp + kosztyTyp + drobne) * (1 + zPoziomu(MARGINES, p));
   const budzet = budzetTyp * zamoznosc;
 

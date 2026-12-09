@@ -36,3 +36,16 @@ Szybki build (esbuild) do `$S/stroje3d/<nazwa>/strona`, „Szybki mecz” Lech �
 (`__studio.ujecie`) na bramkarzy i zawodnika najbliżej środka: `mecz_barki_*.png`, `mecz_getry_*.png`, `mecz_tv.png`;
 `mecz.json` — klatki/s, wywołania i trójkąty na klatkę (licznik WebGL z `urzadzenia.mjs`). `--data/--godz` — data gry sceny
 (zima: termo, rękawiczki, długie lajkry).
+
+## Łatka 1.4: skarpety antypoślizgowe, łydka nad opuszczonym getrem, rękawiczki
+
+```bash
+bash $S/bin/kolejka.sh ciezka "node scripts/stroje3d/zrzuty360.mjs l14_po --dpr 1 --tylko skarpety_z0,skarpety_klB_z0,lydka_mroz_z4"
+npx tsx scripts/lowca-bledow/test_lataka14.ts      # rękawiczki ≠ rękaw (wszystkie kluby i komplety), skarpety wg szczebla
+```
+- `skarpety_z*` (Ekstraklasa — skarpeta w kolorze getra albo pod taśmą), `skarpety_klB_z*` (`&poziom=9`, klasa B — dowolny
+  kolor), `lydka_mroz_z*` (mróz −6°, getry opuszczone: skóra łydki z DNA, brzeg ochraniacza mini, rękawiczki ≠ rękaw).
+- `--dpr N` — skala urządzenia (domyślnie 2), `&poziom=N` w harnessie — szczebel ligi podglądu.
+- Kod: `engine/kompletMeczowy/getry.ts` (`skarpetyZawodnika`, `nawykSkarpet`, `przepisKoloruSkarpet`), `ui/three/skarpety3d.ts`
+  (shader skarpety: kropki, ściągacz, taśma; obręb getra ciętego), `engine/generatorUbioru/rekawiczki.ts` (`kolorKontrastowy`,
+  `widocznePrzyDloni`) — używaj ich zamiast własnego doboru kolorów rękawiczek/skarpet.

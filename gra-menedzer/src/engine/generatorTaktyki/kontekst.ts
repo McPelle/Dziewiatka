@@ -102,7 +102,7 @@ export function kontekstMeczu(s: StanGry, r: { klubId: string; uSiebie: boolean;
     const rap = s.raportRywala;
     if (rap && rap.klubId === r.klubId && rap.sezon === s.sezon && rap.kolejka === s.kolejka) out.raportSkauta = rap.tekst;
   }
-  const liga = s.ligi.find((l) => l.kluby.includes(s.mojKlub)); if (liga) out.kolejkaSezonu = { nr: s.kolejka + 1, z: liga.terminarz.length };
+  const liga = s.ligi.find((l) => l.kluby.includes(s.mojKlub)); if (liga?.terminarz) out.kolejkaSezonu = { nr: s.kolejka + 1, z: liga.terminarz.length }; // odporność: stan bez terminarza (scripts/taktyka/odpornosc.ts)
   out.nastepny = nastepnyMecz(s, rodzaj);
   return out;
 }
