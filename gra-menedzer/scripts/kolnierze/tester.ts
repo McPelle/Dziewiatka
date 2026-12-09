@@ -1,6 +1,6 @@
 // Tester kołnierzy (#1155): KAŻDA drużyna świata gry × KAŻDY komplet (pole + bramkarskie) — unikalność, zgodność z danymi
 // realnymi i podpowiedziami kroju, krój bazowy układu przodu (ukladPiersi), lustro GLSL, kontrast pasów, rozkład krojów.
-// Uruchom: npx tsx scripts/kolnierze/tester.ts [--bez-juniorow] [--bez-kadr] [--pokaz=N] [--druzyna="Legia Warszawa"]
+// Uruchom: npx tsx scripts/kolnierze/tester.ts [--bez-juniorow] [--bez-kadr] [--bez-swiatow] [--swiatow=8] [--pokaz=N] [--druzyna="Legia Warszawa"]
 import { wszystkieDruzyny } from "./swiat";
 import { dekoduj, kolnierzeDruzyny, krojBazowy, opisSlowny, KOLNIERZE_REALNE, KOPERTY, roznica, rodzinaKroju } from "./wspolne";
 import { KOLNIERZ_PRZOD } from "../../src/ui/three/ukladPiersi";
@@ -52,6 +52,44 @@ async function main() {
   const pokaz = Number(arg("pokaz") ?? 0), dr = arg("druzyna");
   const lista = dr ? swiat.filter((x) => x.opis.startsWith(dr)) : pokaz ? swiat.filter((_, i) => i % Math.max(1, Math.floor(swiat.length / pokaz)) === 0) : [];
   for (const ds of lista) { console.log(`  · ${ds.opis} (${ds.szczebel})`); ds.kody.forEach((k, i) => console.log(`      ${ds.nazwy[i].padEnd(22)} ${opisSlowny(dekoduj(k)!)}`)); }
+  // 7) światy gry: kluby spoza rejestru (wylosowane przy nowaGra — „Losowy region”, ścieżki z niepełnymi ligami, klub dodany w trakcie
+  //    gry) — unikalność w KAŻDYM świecie, kołnierze klubów z rejestru bez zmian, determinizm rozstrzygnięcia (ui/kolnierzeSwiata.ts)
+  if (!arg("bez-swiatow")) {
+    console.warn = () => {};
+    const { SCIEZKI } = await import("../../src/data/sciezki");
+    const { nowaGra } = await import("../../src/engine/swiat");
+    const { kity } = await import("../../src/ui/strojeDane");
+    const { wRejestrze } = await import("../../src/engine/generatorKolnierzy/rejestr");
+    const { rozstrzygnijKolnierzeSwiata } = await import("../../src/ui/kolnierzeSwiata");
+    const kanonKod = new Map<string, string[]>(); for (const ds of swiat) if (!ds.d.id.includes("|")) kanonKod.set(ds.d.id, ds.kody);
+    const nSc = Number(arg("swiatow") ?? 8);
+    const sciezki = [undefined, undefined, undefined, ...SCIEZKI.filter((_, i) => i % Math.max(1, Math.floor(SCIEZKI.length / nSc)) === 0).slice(0, nSc)];
+    let swiatow = 0, klubow = 0, pozaR = 0, zSol = 0, dupS = 0;
+    for (const sc of sciezki) {
+      const s = sc ? nowaGra("T", sc) : nowaGra("T"); swiatow++;
+      const sprawdz = (etap: string) => {
+        const w = new Map<string, string>();
+        for (const k of Object.values(s.kluby)) {
+          const kk = kity(k), kody = [...kk.pole, ...kk.bramkarz].map((x) => x.kolnierz ?? "");
+          if (wRejestrze(k.nazwa)) { const kan = kanonKod.get(k.nazwa); if (kan && kan.join() !== kody.join()) bl(`${s.sciezka}: kołnierz klubu z rejestru ${k.nazwa} zmieniony w świecie`); }
+          for (const kod of kody) { const inny = w.get(kod); if (inny && inny !== k.nazwa) { dupS++; bl(`${s.sciezka} (${etap}): ${k.nazwa} = ${inny}`); } else w.set(kod, k.nazwa); }
+        }
+      };
+      for (const k of Object.values(s.kluby)) { klubow++; if (!wRejestrze(k.nazwa)) { pozaR++; if (Object.keys(k.kolnierzSol ?? {}).some((g) => !g.startsWith("^"))) zSol++; } }
+      sprawdz("start");
+      // determinizm: ponowne rozstrzygnięcie (jak po wczytaniu zapisu) daje te same numery
+      const przed = JSON.stringify(Object.values(s.kluby).map((k) => k.kolnierzSol ?? null));
+      rozstrzygnijKolnierzeSwiata(s.kluby);
+      if (JSON.stringify(Object.values(s.kluby).map((k) => k.kolnierzSol ?? null)) !== przed) bl(`${s.sciezka}: rozstrzygnięcie kołnierzy niedeterministyczne`);
+      // klub dodany w trakcie gry (własny klub / puchar) — kopie nazw-wariantów klubów świata, by wymusić podobne ziarna
+      if (swiatow <= 3) {
+        const baza = Object.values(s.kluby).find((k) => !wRejestrze(k.nazwa))!;
+        for (let i = 0; i < 6; i++) s.kluby[`k${900000 + i}`] = { ...baza, id: `k${900000 + i}`, nazwa: `${baza.nazwa.split(" ")[0]} Nowy Klub ${i}`, kolnierzSol: undefined };
+        sprawdz("nowe kluby");
+      }
+    }
+    console.log(`  światy gry: ${swiatow} (w tym 3× „Losowy region”), klubów ${klubow}, spoza rejestru ${pozaR} (z nadanym rozwiązaniem ${zSol}), duplikatów w świecie: ${dupS}`);
+  }
   console.log(`${bledy ? "✗" : "✓"} błędów: ${bledy} (czas ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
   process.exit(bledy ? 1 : 0);
 }

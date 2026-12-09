@@ -858,13 +858,15 @@ export function tydzienListy2s(s: StanGry, r: number, n: number): string[] {
   // #121 Inwestor z zagranicy kupuje udziały w spółce — wymaga ujawnienia struktury właścicielskiej w procesie licencyjnym PZPN
   if ((k.wlasciciel === "spolka" || k.wlasciciel === "inwestor") && k.poziom <= 3 && r === pol && p.inw !== s.sezon && szansa(0.08)) {
     p.inw = s.sezon; const kw = Math.round(k.poziom === 1 ? losInt(8, 20) * 1e6 : k.poziom === 2 ? losInt(2, 6) * 1e6 : losInt(4, 12) * 1e5);
-    k.kasa += kw; s.zarzad = Math.min(100, s.zarzad + 4); s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 3);
+    k.kasa += kw; ksieguj(s, k.id, kw, "wlasciciel"); // księga (1.4.2): kapitał od akcjonariuszy — wcześniej „Pozostałe”
+    s.zarzad = Math.min(100, s.zarzad + 4); s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 3);
     out.push(`🌍 Zagraniczny fundusz obejmuje mniejszościowy pakiet akcji klubu za ${zl(kw)}. Zmiana struktury właścicielskiej musi zostać zgłoszona w procesie licencyjnym PZPN (weryfikacja źródła finansowania). Kibice podchodzą do inwestora z rezerwą.`);
   }
   // #122 Akcjonariat kibicowski — emisja akcji dla kibiców (spółka akcyjna)
   if (k.wlasciciel === "spolka" && r === 2 && p.akcje !== s.sezon && szansa(0.12)) {
     p.akcje = s.sezon; const kw = Math.round((k.pojemnosc * losInt(8, 25)) / 1000) * 1000;
-    k.kasa += kw; s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 6);
+    k.kasa += kw; ksieguj(s, k.id, kw, "wlasciciel"); // księga (1.4.2): kapitał od akcjonariuszy — wcześniej „Pozostałe”
+    s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 6);
     out.push(`📈 Emisja akcji dla kibiców zakończona — ${zl(kw)} z zapisów. Stowarzyszenie kibiców ma teraz swojego przedstawiciela na walnym zgromadzeniu akcjonariuszy.`);
   }
   // #70 Nietypowe boisko rywala w niższych ligach (wymiary w granicach przepisów, ale „trudny teren”)

@@ -14,6 +14,7 @@
 // • Szczebel ZPN (IV liga i niżej): delegat tylko na meczach podwyższonego ryzyka albo z decyzji związku; koszt delegacji
 //   wg taryf ZPN — gospodarz (MODEL: 450 zł; stawki ZPN nie są jednolite i nie wszystkie są publiczne).
 // Kary za uchybienia organizacyjne z raportu delegata — MODEL (wysokość ustala organ dyscyplinarny w każdej sprawie).
+import { ksieguj } from "../ksiegaFinansow/ksiega";
 import { Los } from "../generatorSwiata/los";
 import { nowaOsoba } from "../generatorSwiata/osoby";
 import { RELACJE_KIBICOW } from "../../data/relacjeKibicow";
@@ -143,12 +144,12 @@ export function delegatPoMeczu(s: StanGry, w: Wynik | undefined, r: number): str
     if (rap.ryzyko) {
       if (central) out.push(`🚨 Mecz podwyższonego ryzyka ${uSiebie ? "u siebie" : "na wyjeździe"} (${rywal}): delegat ${pelne(d)} prowadził odprawę z policją i szefem stewardów, sprawdził separację sektora gości i decydował o kolejności otwarcia bram.`);
       else {
-        if (uSiebie) k.kasa -= koszt.gospodarz;
+        if (uSiebie) { k.kasa -= koszt.gospodarz; ksieguj(s, k.id, -koszt.gospodarz, "kosztyMeczowe"); } // księga (1.4.2)
         out.push(`🧾 Mecz podwyższonego ryzyka: ${d.kto.replace(/^delegat/, "związek wyznaczył delegata")} — ${pelne(d)} (${d.profil}).${uSiebie ? ` Koszt delegacji ${koszt.gospodarz} zł po stronie gospodarza.` : ""}`);
       }
     }
     if (uSiebie && rap.ocena !== "bez zastrzeżeń") {
-      if (rap.kara) k.kasa -= rap.kara;
+      if (rap.kara) { k.kasa -= rap.kara; ksieguj(s, k.id, -rap.kara, "kary"); }
       out.push(`📝 Raport delegata (${pelne(d)}): ${rap.ocena} — ${rap.uwagi.join("; ")}.${rap.kara ? ` Organ dyscyplinarny nałożył karę ${rap.kara.toLocaleString("pl-PL")} zł.` : " Na razie bez kary — powtórka grozi postępowaniem dyscyplinarnym."}`);
     }
   }
@@ -156,7 +157,7 @@ export function delegatPoMeczu(s: StanGry, w: Wynik | undefined, r: number): str
   if (uSiebie && (sz === "2liga" || sz === "3liga") && !(sz === "2liga" && meczTelewizyjny2Ligi(s.sezon, r, w.dom))) {
     const p = (sz === "3liga" ? 0.012 : 0.008) * (k.kasa < 0 ? 2 : 1);
     if (hasz("nagranie", s.sezon, r, w.dom) < p) {
-      nagranie = zwrotZaNagranie(s, k.poziom); k.kasa -= nagranie;
+      nagranie = zwrotZaNagranie(s, k.poziom); k.kasa -= nagranie; ksieguj(s, k.id, -nagranie, "kosztyMeczowe");
       out.push(`📼 Nagranie meczu ${zKlubem(rywal)} nie trafiło na serwer PZPN w ciągu 10 godzin (padł dysk kamery na trybunie). Klub zwraca PZPN koszty delegowania sędziów, obserwatora i delegata: ${nagranie.toLocaleString("pl-PL")} zł.`);
     }
   }

@@ -1260,7 +1260,8 @@ export function zagrajKolejke(s: StanGry) {
       // derby innych klubów też bywają gorące — sankcje działają w całym świecie gry (np. zakaz wyjazdowy rywala)
       if (!moj && derbyNazwa && widzowie > 0 && szansa(0.12)) { const i = losujIncydent(losInt(5, 88), undefined, true); nalozSankcje(s, i.sektor === "gosci" ? kg : kd, kd, [i], true); }
       const incLive = moj && s.meczLive?.koniec ? s.meczLive.incydenty : undefined;
-      if (moj) { uzgodnij(s, "inne", "mecz-przed"); const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); uzgodnij(s, "wyjazdy", "bus"); } // wyjazd PRZED meczem: zmęczenie podróżą liczy się w meczu (generatorZywegoSwiata/podroz)
+      if (moj) { uzgodnij(s, "kosztyMeczowe", "mecz-przed"); // księga (1.4.2): wcześniejsze mecze kolejki (koszty meczowe klubów ligi — jak „mecze-kolejki”)
+         const bus = wyjazdBusem(s, dom); if (bus) wiadomosc(s, bus); uzgodnij(s, "wyjazdy", "bus"); } // wyjazd PRZED meczem: zmęczenie podróżą liczy się w meczu (generatorZywegoSwiata/podroz)
       const dD = druz(dom, gosc), dG = druz(gosc, dom); // mecze tła: model meczu na żywo (engine/silnikSymulacja — ustawienie „silnik tła”), inaczej szybki model kolejki
       const w = (moj ? null : meczTlaModelemNaZywo(s, liga === mojaL, dD, dG, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * atutGosci, derby: !!derbyNazwa })) ?? zagrajMecz(s, dD, dG, moj, { domAtut: atutBoiska(widzowie, kd.pojemnosc, !!derbyNazwa) * pog.atut * atutGosci, derby: !!derbyNazwa, mojTrening: moj ? s.trening : undefined, mojaStrona: moj ? (dom === s.mojKlub ? "dom" : "gosc") : undefined, pogoda: pog.gole, boisko: pog.kontuzje, kompakt: !moj });
       if (!moj) { const prz = przerwanieMeczu(liga.poziom, w.gd, w.gg); if (prz) { w.gd = prz.gd; w.gg = prz.gg; w.walkower = true; } } // rzadko: mecz przerwany (modelWyniku)
@@ -1270,7 +1271,7 @@ export function zagrajKolejke(s: StanGry) {
       if (moj) {
         poMeczu(s, w, derbyNazwa ?? null);
         if (pog.zmeczenie) for (const id of skladMoj) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(30, z.kondycja - pog.zmeczenie); } // upał / ciężkie boisko (generator pogody)
-        uzgodnij(s, "inne", "mecz-silnik");
+        uzgodnij(s, "premie", "mecz-silnik"); // księga (1.4.2): premie kontraktowe za gole (silnik meczu) i drobne kary za kartki — wcześniej „Pozostałe”
         if (w.dom === s.mojKlub) for (const t of rozliczBezpieczenstwo(s, kd, kg, widzowie, !!derbyNazwa, incLive)) wiadomosc(s, t);
         else for (const t of rozliczWyjazd(s, kd, s.kluby[s.mojKlub], gosci, !!derbyNazwa)) wiadomosc(s, t);
         uzgodnij(s, "kosztyMeczowe", "ochrona"); // nasi kibice w klatce gości
@@ -1319,7 +1320,7 @@ export function zagrajKolejke(s: StanGry) {
           for (const id of s.kluby[s.mojKlub].zawodnicy) { const z = s.zawodnicy[id]; z.morale = Math.min(100, z.morale + 2); }
         }
         s.ostatnieOceny = s.taktyka.sklad.map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
-        uzgodnij(s, "inne", "mecz-sankcje");
+        uzgodnij(s, "kary", "mecz-sankcje"); // księga (1.4.2): kary Komisji Ligi za oprawy/pirotechnikę i rachunki za zniszczenia kibiców — wcześniej „Pozostałe”
         po_meczu(s, w.dom === s.mojKlub, w.gd, w.gg, w.dom, w.gosc);
         uzgodnij(s, "premie", "po-meczu");
         generujKonferencje(s, w.dom === s.mojKlub ? w.gd : w.gg, w.dom === s.mojKlub ? w.gg : w.gd, !!derbyNazwa, w);

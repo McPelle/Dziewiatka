@@ -8,6 +8,7 @@
 import type { Klub, StanGry, Zawodnik } from "../types";
 import type { Okres } from "../okres";
 import { um } from "../umiejetnosci";
+import { ksieguj } from "../ksiegaFinansow/ksiega"; // księga (1.4.2): obóz, dzień medialny, karnety — właściwe kategorie zamiast „Pozostałe”
 import { rozwinAtrybuty } from "../atrybuty";
 import { losujUraz, nadajUraz } from "../urazy";
 import { transferyKlubu } from "../rejestrTransferow";
@@ -129,7 +130,7 @@ export function wybierzObozGen(s: StanGry, id: string): string | null {
   const blok = dniZablokowane(g.terminy);
   for (let d = od; d < od + of.dni; d++) if (blok.has(iso(dataDniaOkresu(o, d))) && of.zagr) return "Obóz zagraniczny koliduje z meczem o punkty lub w pucharach — wybierz inny termin lub obóz krajowy.";
   if (o.sparingi.some((sp) => sp.dzien >= od && sp.dzien < od + of.dni && !sp.wynik && !sp.naObozie)) return "W terminie obozu masz zaplanowane sparingi u siebie — najpierw je odwołaj.";
-  k.kasa -= of.kosztKlubu;
+  k.kasa -= of.kosztKlubu; ksieguj(s, k.id, -of.kosztKlubu, "wyjazdy");
   o.oboz = { id: of.id, od, dni: of.dni };
   g.oboz = { ...of, od };
   if (!g.skladObozu) g.skladObozu = domyslnySkladObozu(s);
@@ -346,7 +347,7 @@ export function dzienPrzygotowanGen(s: StanGry, kadraWszyscy: Zawodnik[]): { wpi
 function dzienMedialny(s: StanGry, g: StanOkresuGen, kadra: Zawodnik[]): string[] {
   const k = mojKlub(s); const r = rng(ziarnoKariery(s), "media", s.sezon, g.rodzaj);
   for (const z of kadra) z.morale = Math.min(100, z.morale + 1);
-  if (k.poziom <= 3) k.kasa += Math.round([60000, 20000, 6000][k.poziom - 1] * (0.7 + r() * 0.6));
+  if (k.poziom <= 3) { const kw = Math.round([60000, 20000, 6000][k.poziom - 1] * (0.7 + r() * 0.6)); k.kasa += kw; ksieguj(s, k.id, kw, "sponsorzy"); } // materiały dla partnerów
   try { zrobZdjecieDruzyny(s, false); } catch { /* zdjęcie drużyny — opcjonalne */ }
   const lider = [...kadra].sort((a, b) => b.umiej - a.umiej)[0];
   return [wpis(s, g, "📸", k.poziom <= 3
@@ -357,7 +358,7 @@ function prezentacjaDruzyny(s: StanGry, g: StanOkresuGen, kadra: Zawodnik[]): st
   const k = mojKlub(s); const r = rng(ziarnoKariery(s), "prezentacja", s.sezon);
   for (const z of kadra) z.morale = Math.min(100, z.morale + 1.5);
   const karnety = Math.round(([350000, 90000, 25000, 6000, 1500, 0, 0, 0, 0][k.poziom - 1] ?? 0) * (0.6 + r() * 0.8));
-  k.kasa += karnety;
+  k.kasa += karnety; ksieguj(s, k.id, karnety, "bilety");
   const gdzie = k.poziom <= 2 ? "na stadionie, przy kilku tysiącach kibiców" : k.poziom <= 4 ? "na rynku miasta, z kibicami i dziećmi z akademii" : "przed sparingiem, przy grillu dla kibiców";
   return [wpis(s, g, "🎽", `Prezentacja drużyny i strojów na sezon ${gdzie}: zawodnicy wychodzą po kolei z numerami, nowi gracze przedstawieni przez spikera.${karnety ? ` Ruszyła sprzedaż karnetów — ${karnety.toLocaleString("pl-PL")} zł w pierwszy weekend.` : ""}`, "media")];
 }

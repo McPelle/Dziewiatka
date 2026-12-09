@@ -8,6 +8,7 @@
 // (tak samo opisuje to regulamin ligi futsalu PZPN; w IX/140 dokładnego brzmienia nie odczytano).
 // Na szczeblu ZPN o dokończeniu decyduje wydział gier związku (regulaminy ZPN odsyłają do IX/140).
 // Wynik meczu w silniku liczy się bez zmian — gra opisuje go jako złożony z dwóch części (do przerwania i dokończenie).
+import { ksieguj } from "../ksiegaFinansow/ksiega";
 import { dataGry } from "../extranet";
 import { obsadaCentralna, szczebelPoziomu } from "../obsadaSedziowska";
 import { zwiazekGracza } from "../generatorDyscypliny/organy";
@@ -53,7 +54,7 @@ export function meczPrzerwanyPoKolejce(s: StanGry, w: Wynik | undefined, r: numb
   // pogoda i awaria światła: zwykle dzień następny przy świetle dziennym; gdy warunki nie pozwalają — najbliższy wolny termin
   const dokonczenie = hasz("dzien", s.sezon, r) < 0.7 ? "następnego dnia przy świetle dziennym" : "w najbliższym wolnym terminie (środa)";
   const koszt = dom ? KOSZT_DOKONCZENIA[Math.min(KOSZT_DOKONCZENIA.length - 1, k.poziom - 1)] : 0;
-  if (koszt) k.kasa -= koszt;
+  if (koszt) { k.kasa -= koszt; ksieguj(s, k.id, -koszt, "kosztyMeczowe"); } // księga (1.4.2): dokończenie meczu
   const rywal = s.kluby[dom ? w.gosc : w.dom]?.nazwa ?? "rywal";
   const p: MeczPrzerwany = { sezon: s.sezon, kolejka: r, rywal, dom, minuta, powod, wynikPrzerwania: `${pd}:${pg}`, wynikKoncowy: `${w.gd}:${w.gg}`, dokonczenie, koszt, organ };
   (st.przerwane ??= []).unshift(p); st.przerwane = st.przerwane.slice(0, 20);

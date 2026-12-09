@@ -668,6 +668,7 @@ export function terminarz(kluby: string[]): [string, string][][] {
 
 import { SCIEZKA_DOMYSLNA } from "../data/sciezkaDomyslna";
 import { dostrojSileLigi } from "./silaKlubow";
+import { rozstrzygnijKolnierzeSwiata } from "../ui/kolnierzeSwiata"; // unikalne kołnierze klubów spoza rejestru (wylosowanych) w świecie
 export { SCIEZKA_DOMYSLNA };
 
 export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): StanGry {
@@ -850,6 +851,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
   zapewnijBudowe(s, { przelicz: true }); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
   zapewnijUmiejetnosci(s); // umiejętności szczegółowe (FM) — z atrybutów, pozycji, wieku, wzrostu/wagi, cech i DNA
   korygujSileRezerw(s); // rezerwy: weterani generowani do poziomu ligi (punkt 2 audytu — bez dominacji rezerw)
+  rozstrzygnijKolnierzeSwiata(s.kluby); // kołnierze: kluby spoza rejestru (wylosowane) bez kołnierza zajętego w tym świecie
   return s;
 }
 

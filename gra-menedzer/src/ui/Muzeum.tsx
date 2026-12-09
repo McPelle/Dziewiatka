@@ -26,6 +26,7 @@ import { SkrotArchiwum } from "./SkrotArchiwum";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { osobaWEpoce } from "../engine/generatorStarzenia";
 import type { RolaOsoby } from "../engine/dna";
+import { PrzyciskZamknij } from "./ds/zamknij";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -120,9 +121,7 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
                 {klub.trybunaImienia ? <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 12 }}>Trybuna im. {klub.trybunaImienia}</Text> : null}
               </View>
               {/* zamknięcie 44 px jak w NaglowekArkusza (ds) */}
-              <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Zamknij: Muzeum klubu" style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignSelf: "flex-start", alignItems: "center", justifyContent: "center", backgroundColor: pressed ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.3)", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)" })}>
-                <Text style={{ color: "#fff", fontSize: 17, fontWeight: "900" }}>✕</Text>
-              </Pressable>
+              <View style={{ alignSelf: "flex-start" }}><PrzyciskZamknij onPress={onClose} etykieta="Zamknij: Muzeum klubu" jasny /></View>
             </View>
             <Text style={[st.maly, { marginTop: 6, fontSize: 11.5 }]}>
               {poziomMuzeum > 0 ? `Budynek muzeum: poziom ${poziomMuzeum} — eksponaty oglądają kibice w dni meczowe.` : "Klub nie ma jeszcze budynku muzeum (Stadion → obiekty) — zbiory czekają w magazynie."}

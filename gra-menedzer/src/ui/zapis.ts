@@ -1,4 +1,5 @@
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
+import { rozstrzygnijKolnierzeSwiata } from "./kolnierzeSwiata";
 import { stanKlubowUefa } from "../engine/klubyUefa/rynek";
 import { migrujPrzepisyPzpn } from "../engine/przepisyPzpn/typy";
 import { migrujSklepKibica } from "../engine/sklepKibica";
@@ -332,6 +333,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("statystyki ligowe", () => { migrujStatystykiLigowe(s); }); // engine/statystykiLigowe: dorobek sezonu ligi gracza → agregat (bez minut sprzed aktualizacji)
   krok("księga finansów", () => { migrujKsiegeFinansow(s); }); // engine/ksiegaFinansow: księga kategorii finansów — start z kasy i znanych sum sezonu (sponsorzy, sklep)
   krok("poziom trudności", () => { migrujTrudnosc(s); }); // engine/trudnosc (#1159): dawny „normalny” → „Średni” (też profile hot-seat), stan historii poziomu
+  krok("kołnierze świata", () => { rozstrzygnijKolnierzeSwiata(s.kluby); }); // ui/kolnierzeSwiata (1.4.2): kluby spoza rejestru — unikalne kołnierze w świecie (stare zapisy bez Klub.kolnierzSol)
   return s;
 }
 

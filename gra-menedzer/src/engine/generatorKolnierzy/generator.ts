@@ -151,18 +151,23 @@ function profilId(d: DruzynaKolnierza): string {
   return PRODUCENT_REALNY[kl] ?? profilDruzyny(hasz(kl + "|producent"), d.poziom, d.kraj && !d.id.startsWith("repr:") ? "euro" : rodzajDruzyny(d.id));
 }
 
+/** Numery rozwiązań kolizji nadane w czasie gry (kluby spoza rejestru — kolnierzeSwiata.ts): `grupa` → numer drużyny,
+ *  `^grupa` → numer drużyny nadrzędnej (rezerwy klubu spoza rejestru). Brak klucza = rejestr (solDla). */
+export type SolKolnierza = Partial<Record<string, number>>;
 const pamSz = new Map<string, SzablonKolnierza>();
-/** Szablon grupy kompletów drużyny (deterministyczny; `sol` — numer rozwiązania kolizji z rejestru). */
-export function szablonGrupy(d: DruzynaKolnierza, grupa: GrupaKompletu | "wyj", dozw?: TypKroju[], solW?: number): SzablonKolnierza {
+/** Szablon grupy kompletów drużyny (deterministyczny; `sol` — numer rozwiązania kolizji z rejestru albo nadany w świecie gry;
+ *  `solRodzica` — numery drużyny nadrzędnej nadane w świecie gry). */
+export function szablonGrupy(d: DruzynaKolnierza, grupa: GrupaKompletu | "wyj", dozw?: TypKroju[], solW?: number, solRodzica?: SolKolnierza): SzablonKolnierza {
   const sol = solW ?? solDla(`${d.id}#${grupa}`);
-  const kl = `${d.id}#${grupa}#${sol}#${d.poziom}#${dozw?.join(",") ?? ""}`;
+  const solR = solRodzica?.[`^${grupa}`];
+  const kl = `${d.id}#${grupa}#${sol}#${d.poziom}#${dozw?.join(",") ?? ""}#${solR ?? ""}`;
   const z = pamSz.get(kl); if (z) return z;
   const br = grupa === "bramkarz";
   const rodzic = rodzicDruzyny(d.id);
   let s: SzablonKolnierza;
   if (rodzic && sol < 64) {
     const rr = KOLNIERZE_REALNE[rodzic]?.[grupa === "pole" ? "dom" : grupa === "trzeci" ? "trzeci" : grupa === "wyj" ? "wyj" : "br"];
-    const baza = rr ? { ...DOMYSLNE, glab: GLAB_DOM[rr.typ] ?? 0, ...rr } : szablonGrupy(rodzic.startsWith("repr:") ? druzynaKadry(rodzic.split(":")[1], "A") : druzynaKlubu(rodzic), grupa, dozw);
+    const baza = rr ? { ...DOMYSLNE, glab: GLAB_DOM[rr.typ] ?? 0, ...rr } : szablonGrupy(rodzic.startsWith("repr:") ? druzynaKadry(rodzic.split(":")[1], "A") : druzynaKlubu(rodzic), grupa, dozw, solR);
     s = mutuj(baza, sol, hasz(d.id), kategoriaPochodnej(d.id));
   } else {
     const L = los(hasz(`${d.id}|${grupa}|${sol}`));
@@ -212,16 +217,16 @@ export function grupaKompletu(d: DruzynaKolnierza, k: KompletWe, dom?: KompletWe
 }
 
 /** Szablon kołnierza konkretnego kompletu (dane realne → szablon grupy). */
-export function szablonKompletu(d: DruzynaKolnierza, k: KompletWe, dom?: KompletWe, sol?: number): SzablonKolnierza {
+export function szablonKompletu(d: DruzynaKolnierza, k: KompletWe, dom?: KompletWe, sol?: number, solSwiata?: SolKolnierza): SzablonKolnierza {
   const rr = KOLNIERZE_REALNE[d.id]?.[k.rola];
   if (rr) return { ...DOMYSLNE, glab: GLAB_DOM[rr.typ] ?? 0, ...rr };
   const g = grupaKompletu(d, k, dom);
   const wsk = g === "pole" ? (dom?.wskazowka ?? k.wskazowka) : k.wskazowka;
-  return szablonGrupy(d, g, rodzinaZWskazowki(wsk), sol);
+  return szablonGrupy(d, g, rodzinaZWskazowki(wsk), sol ?? solSwiata?.[g], solSwiata);
 }
 
 /** Kody kołnierzy kompletów drużyny (w kolejności wejścia) — wpisywane do `Kit.kolnierz`. */
-export function kolnierzeDruzyny(d: DruzynaKolnierza, komplety: KompletWe[]): string[] {
+export function kolnierzeDruzyny(d: DruzynaKolnierza, komplety: KompletWe[], solSwiata?: SolKolnierza): string[] {
   const dom = komplety.find((k) => k.rola === "dom");
-  return komplety.map((k) => koduj(rozwiaz(szablonKompletu(d, k, dom), k.baza, k.dodatek, d)));
+  return komplety.map((k) => koduj(rozwiaz(szablonKompletu(d, k, dom, undefined, solSwiata), k.baza, k.dodatek, d)));
 }

@@ -9,7 +9,8 @@ Każdy komplet (domowy, wyjazdowy, trzeci, bramkarskie) każdej drużyny w grze 
 - `realne.ts`: kroje z prawdziwych strojów 2026/27. Źródła są w komentarzach: flashscore.pl (przegląd koszulek Ekstraklasy), footyheadlines.com oraz opisy kompletów Polski.
 - `rejestr.ts`: szczebel i kraj drużyny oraz kanoniczna lista drużyn. `kadry.ts`: obsługa reprezentacji.
 - `rozwiazania.ts` (WYGENEROWANY): spakowany rejestr rozwiązań kolizji całego świata. Plik trzeba przebudować po każdej zmianie danych strojów lub barw: `npx tsx scripts/kolnierze/buduj.ts`.
+- `swiat.ts` + `src/ui/kolnierzeSwiata.ts` (1.4.2): kluby SPOZA rejestru (wylosowane przy `nowaGra`, np. „Losowy region”, własny klub gracza, rywale spoza ścieżek) dostają numery rozwiązań kolizji w świecie gry — deterministycznie: kluby z rejestru zajmują swoje stałe kołnierze, potem kluby spoza rejestru w kolejności ID (pierwsze zespoły, potem rezerwy). Wynik w `Klub.kolnierzSol` (zapis); wołane w `nowaGra` i przy wczytaniu (`przygotuj`), a po dodaniu klubów w trakcie gry — samo przy pierwszym `kity()` klubu spoza rejestru. Kołnierze klubów kanonicznych się nie zmieniają.
 
 Testy:
-- `npx tsx scripts/kolnierze/tester.ts [--pokaz=8] [--druzyna="Legia Warszawa"]` sprawdza unikalność między drużynami, zgodność z danymi realnymi i podpowiedziami, koperty `ukladPiersi`, stałe GLSL i kontrast oraz pokazuje rozkład krojów.
+- `npx tsx scripts/kolnierze/tester.ts [--pokaz=8] [--druzyna="Legia Warszawa"] [--bez-swiatow] [--swiatow=8]` sprawdza unikalność między drużynami (także w światach gry z klubami wylosowanymi i dodanymi w trakcie gry), zgodność z danymi realnymi i podpowiedziami, koperty `ukladPiersi`, stałe GLSL i kontrast oraz pokazuje rozkład krojów.
 - `npx tsx scripts/naszywki/tester.ts uklad` sprawdza układ przodu. Tester liczy już krój z kodu.

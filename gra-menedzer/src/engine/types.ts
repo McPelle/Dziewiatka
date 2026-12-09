@@ -226,6 +226,8 @@ export interface Klub {
   juniorPoziom?: number; // szczebel w piramidzie juniorskiej (niezależny od seniorów; awanse/spadki wg wyników juniorów)
   raty?: { kwota: number; sezonow: number }[]; // zaległe raty transferowe (płacone co sezon)
   rezerwaDla?: string; // id pierwszego zespołu (dla rezerw)
+  /** kołnierze klubu spoza rejestru: numery rozwiązań kolizji nadane w świecie gry (ui/kolnierzeSwiata.ts) */
+  kolnierzSol?: Record<string, number>;
   znajomoscFormacji?: Record<string, number>; // zgranie z ustawieniem: ile meczów rozegrano w danej formacji (rośnie znajomość)
   karaPunktowa?: number; // ujemne punkty nałożone przez PZPN w TYM sezonie (zadłużenie/licencja) — odejmowane w tabeli
   stadion: string; // nazwa stadionu

@@ -29,6 +29,9 @@ export function druzynaKlubu(nazwa: string, kategoria?: string): DruzynaKolnierz
   if (e) return { id, poziom: 0, kraj: e.kraj, ...(e.barwy?.length ? { barwy: e.barwy } : {}) };
   return { id, poziom: /\s(II|III|IV)$/.test(nazwa) ? 7 : 6 };
 }
+/** Czy klub jest w rejestrze kołnierzy (ścieżki gry lub kluby UEFA) — jego kołnierze są stałe (rozwiazania.ts); kluby spoza
+ *  rejestru (wylosowane przy nowaGra, własny klub gracza) dostają rozwiązania kolizji w świecie gry (ui/kolnierzeSwiata.ts). */
+export function wRejestrze(nazwa: string): boolean { return pl().has(nazwa) || euro().has(nazwa); }
 /** Reprezentacja (kraj po polsku, kategoria: A, U21 … U15, także kobiece K-A itd.). */
 export function druzynaKadry(kraj: string, kat: string): DruzynaKolnierza { return { id: `repr:${kraj}:${kat}`, poziom: 0, kraj }; }
 

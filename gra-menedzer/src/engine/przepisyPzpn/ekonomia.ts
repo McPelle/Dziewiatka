@@ -9,6 +9,7 @@
 //   pracownik: społeczne 13,71%, zdrowotna 9%, PIT 12%/32%. Kontrakty piłkarzy: umowa o pracę albo cywilnoprawna
 //   (Uchwała VIII/124 PZPN — kontrakt profesjonalny); amatorzy: zwrot kosztów / stypendium sportowe gminy (ustawa o sporcie).
 // • Ulgi biletowe — praktyka klubów (dzieci i młodzież, seniorzy, bilety rodzinne 2+1/2+2); stopień ulgi przyjęty w grze.
+import { ksieguj } from "../ksiegaFinansow/ksiega";
 import { BILET } from "../swiat";
 import { jestDerby } from "../derby";
 import { pojemnoscMeczowa } from "../licencjaKlubu";
@@ -48,7 +49,7 @@ export function rozliczCennik(s: StanGry, w: Wynik | undefined): string[] {
     else out.push(`🚫 Bufet bez piwa: ${p.powod}.`);
   }
   ulgi = Math.round(ulgi);
-  k.kasa += piwo - ulgi;
+  k.kasa += piwo - ulgi; ksieguj(s, k.id, piwo, "dzienMeczowy"); ksieguj(s, k.id, -ulgi, "bilety"); // księga (1.4.2): bufet z piwem / ulgi w cenie biletów — wcześniej „Pozostałe”
   if (kibice) s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + kibice);
   const b = st.cennikBilans && st.cennikBilans.sezon === s.sezon ? st.cennikBilans : (st.cennikBilans = { sezon: s.sezon, ulgi: 0, piwo: 0, kibice: 0 });
   b.ulgi += ulgi; b.piwo += piwo; b.kibice += kibice;

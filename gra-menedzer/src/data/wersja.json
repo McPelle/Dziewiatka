@@ -1,11 +1,11 @@
 {
-  "numer": "1.4.1",
+  "numer": "1.4.2",
   "data": "09.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Reprezentacje: każdy turniej świata ma kolejne edycje bez końca, każda z własnymi eliminacjami wg UEFA/FIFA i konfederacji (ME i MŚ wszystkich kategorii, Puchar Narodów Afryki, Puchar Azji, Gold Cup, OFC, MŚ kobiet) — z logo, naszywką, maskotką i hasłem każdej edycji; poprawiona liczba awansów z eliminacji EURO i MŚ",
-    "Banery w transmisji meczu jak na prawdziwych stadionach: w wyższych ligach ekrany LED z reklamami Twoich sponsorów, niżej drukowane bandy i plandeki na barierce; telebim lub tablica wg stadionu; w pucharach europejskich, Pucharze Polski od 1/4 i meczach kadry stadion bez reklam klubu, w barwach rozgrywek",
-    "Naprawa: pusty podgląd stroju (np. wyjazdowego) na iPhonie — gdy grafika 3D nie zdąży się narysować, gra rysuje ją ponownie, a w razie kłopotów pokazuje rysunek stroju zamiast pustego miejsca"
+    "Każdy klub w Twojej karierze ma własny, niepowtarzalny kołnierz — także kluby wylosowane w świecie „Losowy region”, Twój własny klub i drużyny dołączające w trakcie gry (kołnierze znanych klubów bez zmian)",
+    "Finanse czytelniejsze: premie za gole, kary za oprawy, ulgi biletowe, bufet, delegat, obozy, karnety z prezentacji i wpłaty akcjonariuszy trafiają do właściwych pozycji zamiast do „Pozostałych” (saldo bez zmian)",
+    "Jeden, wyraźny przycisk zamykania także w Muzeum, Rozmowie, Sklepie kibica i oknie stroju 360°"
   ],
   "historia": [
     {

@@ -16,6 +16,7 @@ import { K, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { TekstZIkona } from "./Ikona";
 import { DOTYK, TYP } from "./ds/tokeny";
+import { PrzyciskZamknij } from "./ds/zamknij";
 
 const ROLA_TWARZY: Record<string, "zawodnik" | "sztab" | "prezes" | "dziennikarz" | "inna"> = { zawodnik: "zawodnik", prezes: "prezes", dziennikarz: "dziennikarz", agent: "inna" };
 const NAZWA_ROLI: Record<string, string> = { zawodnik: "zawodnik", asystent: "asystent trenera", bramkarzy: "trener bramkarzy", fizjo: "fizjoterapeuta", kondycja: "trener przygotowania", skaut: "skaut", analityk: "analityk", lekarz: "lekarz klubowy", kierownik: "kierownik drużyny", prezes: "prezes", agent: "agent", dziennikarz: "dziennikarz" };
@@ -114,9 +115,7 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
                   : <Text style={st.maly}>{NAZWA_ROLI[r.rola] ?? r.rola}{r.rola === "agent" && r.opis ? ` · ${r.opis}` : ""}</Text>}
                 {zz && polski(zz) < 100 && <Text style={[st.maly, { color: K.niebieski }]}>🗣 {NAZWA_JEZYKA[jezykZawodnika(zz)]} · polski {Math.round(polski(zz))}% ({NAZWA_POZIOMU[poziom(polski(zz))]}){polski(zz) < 55 ? ((jezykiTrenera(s)[jezykZawodnika(zz)] ?? 0) >= 30 ? ` · rozmawiasz z nim ${PO_JEZYKU[jezykZawodnika(zz)]}` : tlumaczDla(s, jezykZawodnika(zz)) ? ` · tłumaczy ${tlumaczDla(s, jezykZawodnika(zz))!.imie} ${tlumaczDla(s, jezykZawodnika(zz))!.nazwisko}` : " · bez tłumacza — dogadujecie się z trudem") : ""}</Text>}
               </View>
-              <Pressable onPress={onClose} hitSlop={8} accessibilityLabel="Zamknij rozmowę" style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna }}>
-                <Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900" }}>✕</Text>
-              </Pressable>
+              <View style={{ alignSelf: "flex-start" }}><PrzyciskZamknij onPress={onClose} etykieta="Zamknij rozmowę" /></View>
             </View>
 
             {!ses ? (

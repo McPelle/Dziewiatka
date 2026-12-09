@@ -13,6 +13,7 @@ import { CZCIONKA, K, web } from "../styl";
 import type { OpcjeStroju3D } from "../three/wzorStroju";
 import type { PropsWidoku360 } from "./Widok360";
 import { POGODY_360, type Api360, type Cel360, type Getry360, type Komplet360, type Opcje360, type Pogoda360, type Rekaw360, type Tryb360 } from "./typy";
+import { PrzyciskZamknij } from "../ds/zamknij";
 export type { Api360, Cel360, Komplet360, Opcje360, Rozgrywki360 } from "./typy";
 
 const Scena = leniwy<PropsWidoku360>(() => import("./Widok360").then((m) => m.Widok360Scena));
@@ -160,10 +161,7 @@ export function Okno360({ widoczny, onZamknij, opcje }: { widoczny: boolean; onZ
       <View style={{ flex: 1, backgroundColor: "rgba(3,6,10,0.94)", paddingTop: 10, paddingHorizontal: 10, paddingBottom: 12 }}>
         <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8, maxWidth: 720, width: "100%", alignSelf: "center" }}>
           <Text style={{ flex: 1, color: K.tekst, fontSize: 16, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={1}>{opcje.tytul ?? "Strój 360°"}</Text>
-          <Pressable onPress={onZamknij} hitSlop={10} accessibilityRole="button" accessibilityLabel="Zamknij podgląd stroju"
-            style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.3)" }}>
-            <Text style={{ color: K.tekst, fontWeight: "800", fontFamily: CZCIONKA }}>✕ Zamknij</Text>
-          </Pressable>
+          <PrzyciskZamknij onPress={onZamknij} etykieta="Zamknij podgląd stroju" />
         </View>
         <OknoTresc opcje={opcje} />
       </View>

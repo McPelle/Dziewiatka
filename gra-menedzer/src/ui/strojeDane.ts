@@ -7,7 +7,9 @@ import { zrodloBarw } from "../data/barwy";
 import { STROJE_BRAMKARZY } from "../data/strojeBramkarzy";
 import { STROJE_KLUBOW } from "../data/stroje";
 import { kolnierzeDruzyny, jestKodemKolnierza } from "../engine/generatorKolnierzy";
-import { druzynaKlubu } from "../engine/generatorKolnierzy/rejestr";
+import { druzynaKlubu, wRejestrze } from "../engine/generatorKolnierzy/rejestr";
+import { solKlubuWSwiecie } from "../engine/generatorKolnierzy/swiat";
+import type { SolKolnierza } from "../engine/generatorKolnierzy/generator";
 
 export type Wzor = "jednolity" | "pasy" | "rekaw";
 /** Rola kompletu z pola (podpis w UI: Domowy / Wyjazdowy / Trzeci). */
@@ -115,20 +117,29 @@ function trzeciDo(nazwa: string, dom: Kit, wyj: Kit, p: string, d: string): Kit 
 
 /** Czyści pamięć kompletów (budowa rejestru kołnierzy — scripts/kolnierze/buduj.ts). */
 export function wyczyscPamiecKitow() { pamiecKitow.clear(); }
-const pamiecKitow = new Map<string, { real: unknown; br: unknown; barwy: string; wynik: { pole: Kit[]; bramkarz: Kit[] } }>();
+const pamiecKitow = new Map<string, { real: unknown; br: unknown; barwy: string; sol: string; wynik: { pole: Kit[]; bramkarz: Kit[] } }>();
 /** Komplety klubu: 3 z pola w stałej kolejności [Domowy, Wyjazdowy, Trzeci] i 3 bramkarskie [Bramkarski 1–3].
  *  Prawdziwe komplety z danych (data/stroje.ts; rezerwy — jak pierwsza drużyna) zawsze zostają — rola wg podpisu w danych;
  *  brakujące role uzupełnia generator z barw klubu. Prawdziwy „domowy” bez daty sezonu, który nie ma nic wspólnego z barwami
  *  klubu (dane o barwach z prawdziwych źródeł / herbu), przechodzi na komplet trzeci — domowy jest w barwach klubu. */
-export function kity(klub: Pick<Klub, "nazwa">, kategoria?: string): { pole: Kit[]; bramkarz: Kit[] } {
-  if (kategoria) { const k = kity(klub); return { pole: kolnierzeKitow(klub.nazwa, k.pole, kategoria), bramkarz: kolnierzeKitow(klub.nazwa, k.bramkarz, kategoria, k.pole) }; }
+/** Numery rozwiązań kolizji kołnierzy klubu spoza rejestru (zapisane w klubie albo z aktywnego świata gry). */
+function solKlubu(klub: Pick<Klub, "nazwa"> & { kolnierzSol?: SolKolnierza }): SolKolnierza | undefined {
+  return wRejestrze(klub.nazwa) ? undefined : (klub.kolnierzSol ?? solKlubuWSwiecie(klub.nazwa));
+}
+export function kity(klub: Pick<Klub, "nazwa"> & { kolnierzSol?: SolKolnierza }, kategoria?: string): { pole: Kit[]; bramkarz: Kit[] } {
+  if (kategoria) {
+    const k = kity(klub), s = solKlubu(klub);
+    const solR = s ? Object.fromEntries(Object.entries(s).filter(([g]) => !g.startsWith("^")).map(([g, v]) => [`^${g}`, v])) : undefined;
+    return { pole: kolnierzeKitow(klub.nazwa, k.pole, kategoria, undefined, solR), bramkarz: kolnierzeKitow(klub.nazwa, k.bramkarz, kategoria, k.pole, solR) };
+  }
+  const sol = solKlubu(klub), solKl = sol && Object.keys(sol).length ? JSON.stringify(sol) : "";
   const bazaN = klub.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "");
   const real = STROJE_KLUBOW[klub.nazwa] ?? STROJE_KLUBOW[bazaN];
   const brReal = STROJE_BRAMKARZY[klub.nazwa] ?? STROJE_BRAMKARZY[bazaN];
   const [p, d] = barwyKlubu(klub.nazwa);
   const kl = `${p}${d}`;
   const z = pamiecKitow.get(klub.nazwa);
-  if (z && z.real === real && z.br === brReal && z.barwy === kl) return z.wynik;
+  if (z && z.real === real && z.br === brReal && z.barwy === kl && z.sol === solKl) return z.wynik;
   const sloty: Partial<Record<RolaKompletu, Kit>> = {};
   const bezRoli: Kit[] = [];
   for (const r of (real ?? []).slice(0, 3)) {
@@ -158,18 +169,18 @@ export function kity(klub: Pick<Klub, "nazwa">, kategoria?: string): { pole: Kit
   if (!sloty.trzeci) sloty.trzeci = trzeciDo(klub.nazwa, sloty.dom, sloty.wyj, p, d);
   const pole = (["dom", "wyj", "trzeci"] as const).map((r) => ({ ...sloty[r]!, rola: r, nazwa: PODPIS_ROLI[r] }));
   const br = strojeBramkarza(klub.nazwa, pole);
-  const wynik = { pole: kolnierzeKitow(klub.nazwa, pole), bramkarz: kolnierzeKitow(klub.nazwa, br, undefined, pole) };
-  pamiecKitow.set(klub.nazwa, { real, br: brReal, barwy: kl, wynik });
+  const wynik = { pole: kolnierzeKitow(klub.nazwa, pole, undefined, undefined, sol), bramkarz: kolnierzeKitow(klub.nazwa, br, undefined, pole, sol) };
+  pamiecKitow.set(klub.nazwa, { real, br: brReal, barwy: kl, sol: solKl, wynik });
   if (pamiecKitow.size > 3000) pamiecKitow.delete(pamiecKitow.keys().next().value as string);
   return wynik;
 }
 /** Kołnierze kompletów (#1155, generatorKolnierzy): każdy komplet dostaje pełny, unikalny w świecie kołnierz („K1.…” w
  *  `kolnierz`) — krój z danych (np. "v") jest podpowiedzią rodziny kroju. Juniorzy (kategoria) — wariant kroju pierwszej drużyny. */
-function kolnierzeKitow(nazwa: string, k: Kit[], kategoria?: string, pole?: Kit[]): Kit[] {
+function kolnierzeKitow(nazwa: string, k: Kit[], kategoria?: string, pole?: Kit[], sol?: SolKolnierza): Kit[] {
   const d = druzynaKlubu(nazwa.replace(/\|.*$/, ""), kategoria);
   const we = (x: Kit) => ({ rola: x.rola === "br" || !x.rola ? ("br" as const) : x.rola, baza: x.baza, dodatek: x.dodatek, wskazowka: x.kolnierzDane ?? (jestKodemKolnierza(x.kolnierz) ? undefined : x.kolnierz) });
   const wszystkie = [...(pole ?? []), ...k].map(we), od = pole?.length ?? 0;
-  const kody = kolnierzeDruzyny(d, wszystkie).slice(od);
+  const kody = kolnierzeDruzyny(d, wszystkie, sol).slice(od);
   return k.map((x, i) => (!kategoria && jestKodemKolnierza(x.kolnierz) && !x.kolnierzDane ? x : { ...x, kolnierz: kody[i], ...(x.kolnierzDane ?? (x.kolnierz && !jestKodemKolnierza(x.kolnierz)) ? { kolnierzDane: x.kolnierzDane ?? x.kolnierz } : {}) }));
   // komplet z gotowym kodem kołnierza w danych (kadry jako drużyny świata — swiat3d) zostaje bez zmian
 }

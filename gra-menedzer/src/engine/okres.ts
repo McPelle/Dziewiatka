@@ -1,4 +1,5 @@
 import { wynikLiveSparingu, zapiszRelacjeSparingu } from "./sparingRelacja";
+import { ksieguj } from "./ksiegaFinansow/ksiega";
 import { uzupelnijNumery } from "./swiat";
 // Okresy przygotowawcze: LATO (po sezonie) i ZIMA (po rundzie jesiennej) — urlop, przygotowania, sparingi, obozy, mecze testowe.
 // Długości zależą od szczebla (KALENDARZ_SZCZEBLI w kalendarz.ts). Urlop można skrócić (dłuższe przygotowania, ale zawodnicy
@@ -92,7 +93,7 @@ export function wybierzOboz(s: StanGry, id: string): string | null {
   if (k.kasa < koszt) return `Brakuje ${zl(koszt - k.kasa)}.`;
   const od = Math.max(o.dzien + 1, o.dniUrlopu + 3);
   if (od + ob.dni > dniRazem(o)) return "Za mało dni do końca przygotowań na ten obóz.";
-  k.kasa -= koszt;
+  k.kasa -= koszt; ksieguj(s, k.id, -koszt, "wyjazdy"); // księga (1.4.2): obóz przygotowawczy
   o.oboz = { id, od, dni: ob.dni };
   return null;
 }

@@ -20,6 +20,7 @@ import { Miniatura } from "./Miniatura";
 import { SzalikPodglad } from "../Sklep";
 import { barwyKlubu } from "../barwy";
 import { imieINazwisko } from "../../engine/odmiana";
+import { PrzyciskZamknij } from "../ds/zamknij";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 type Zakl = "przeglad" | "towar" | "akcje" | "kanaly" | "zasady";
@@ -92,7 +93,7 @@ function KartaProduktu({ s, w, onZamknij, odswiez }: { s: StanGry; w: WierszProd
           <ScrollView contentContainerStyle={{ padding: 16 }}>
             <View style={[st.wiersz, { justifyContent: "space-between" }]}>
               <Text style={[st.tytul, { flex: 1, fontSize: 18 }]} numberOfLines={2}>{w.nazwa}</Text>
-              <Pressable onPress={onZamknij} hitSlop={6} accessibilityLabel="Zamknij" style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: K.karta2 }}><Text style={{ color: K.tekst, fontSize: 17, fontWeight: "900" }}>✕</Text></Pressable>
+              <PrzyciskZamknij onPress={onZamknij} etykieta="Zamknij sklep kibica" />
             </View>
             <View style={{ alignItems: "center", marginVertical: 10 }}>
               <Miniatura s={s} klub={klub} sz={w.sz} szer={koszulka ? 170 : 150} duza tyl={tyl} nazwisko={w.nazwisko?.split(" ").slice(-1)[0] ?? gw?.nazwisko} numer={gw?.numer} />
