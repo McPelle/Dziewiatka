@@ -4,7 +4,7 @@
 // odcisk kodu nadruków (agent strojów) + strój, naszywki, rozgrywki, reklamy, wygląd osoby (DNA, wizerunek) + rozmiar w px.
 import type * as Postac from "./postac";
 import { KolejkaBezczynnosci, haszKlucza } from "./kolejka";
-import { PamiecObrazow } from "./pamiec";
+import { obrazSprawdzony, obrazWidoczny, PamiecObrazow, zapomnijSprawdzenie } from "./pamiec";
 import type { OpcjePostaci3D } from "./typy";
 import { wizerunekPoDna } from "../wizerunek/rejestr";
 import { zarejestrujDiag } from "./diag";
@@ -27,8 +27,33 @@ export function kluczPostaci(o: OpcjePostaci3D): string {
   return `p${WERSJA_OBRAZU_POSTACI}-${odciskZnany()}-` + haszKlucza(JSON.stringify([o.stroj, os, o.poziom ?? 0, o.osoba ?? "", o.pogoda ?? "lato", o.kat ?? null, o.szer, o.wys]));
 }
 
-/** Gotowy obraz z RAM (synchronicznie). */
-export function obrazPostaciZPamieci(o: OpcjePostaci3D): string | null { return odciskZnany() ? pamiec.zRam(kluczPostaci(o)) : null; }
+let odrzucone = 0;
+zarejestrujDiag("postacieOdrzucone", () => ({ odrzucone }));
+
+/** Gotowy, sprawdzony obraz z RAM (synchronicznie). */
+export function obrazPostaciZPamieci(o: OpcjePostaci3D): string | null {
+  if (!odciskZnany()) return null;
+  const u = pamiec.zRam(kluczPostaci(o));
+  return u && obrazSprawdzony(u) ? u : null;
+}
+
+/** Usuwa obraz z pamięci (RAM + IndexedDB) — następne obrazPostaci wyrenderuje go od nowa. */
+export function odrzucObrazPostaci(o: OpcjePostaci3D, u?: string | null) {
+  odrzucone++; if (u) zapomnijSprawdzenie(u);
+  pamiec.usun(kluczPostaci(o));
+}
+
+/** Obraz postaci sprawdzony (dekoduje się, nie jest pusty): zły obraz z pamięci → usunięty i wyrenderowany jeszcze raz;
+ *  druga porażka → null (UI pokazuje rysunek 2D stroju zamiast pustego miejsca). */
+export async function obrazPostaciSprawdzony(o: OpcjePostaci3D, opc: { pilne?: boolean } = {}): Promise<string | null> {
+  for (let proba = 0; proba < 2; proba++) {
+    const u = await obrazPostaci(o, opc);
+    if (!u) return null;
+    if (await obrazWidoczny(u)) return u;
+    odrzucObrazPostaci(o, u);
+  }
+  return null;
+}
 
 /** Obraz postaci w stroju (adres blob:) albo null (brak WebGL / błąd — UI zostaje przy rysunku). `pilne` — ktoś na niego patrzy. */
 export function obrazPostaci(o: OpcjePostaci3D, opc: { pilne?: boolean } = {}): Promise<string | null> {
@@ -40,7 +65,8 @@ export function obrazPostaci(o: OpcjePostaci3D, opc: { pilne?: boolean } = {}): 
       const m = await zaladuj(); ustalOdcisk(m.odciskProjektu());
       const k = kluczPostaci(o); // po wczytaniu kawałka odcisk mógł się zmienić (nowe nadruki)
       const z = await pamiec.czytaj(k); if (z) return z;
-      const wynik = await m.renderujPostac(o);
+      // pusta klatka / utracony kontekst: jedna ponowna próba na świeżym kontekście (renderer budowany od nowa)
+      const wynik = (await m.renderujPostac(o)) ?? (await m.renderujPostac(o));
       if (!wynik) return null;
       czasy.push(wynik.czasy); if (czasy.length > 20) czasy.shift();
       return pamiec.zapisz(k, wynik.blob);

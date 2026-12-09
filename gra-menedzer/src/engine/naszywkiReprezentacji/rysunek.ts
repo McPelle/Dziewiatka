@@ -6,6 +6,7 @@
 //  • tryb „logo” — pełne logo edycji (ekran turnieju, karta meczu, belka): znak + nazwa + rok + gospodarze.
 import type { RozgrywkaR } from "./katalog";
 import { barwyGospodarzy, jasnosc, motywKraju, najkontrastowsza, type Motyw } from "./motywy";
+import type { TozWizualna } from "./tozsamosc";
 
 export interface EdycjaRys {
   rok?: number;
@@ -15,6 +16,7 @@ export interface EdycjaRys {
   wariant?: "finaly" | "obronca" | "playoff";
   /** prawdziwa edycja z ręcznie odtworzonym wyglądem (MŚ 2026) */ real?: boolean;
   /** cel eliminacji w logo („EURO 2032”, „WORLD CUP 2030”) */ cel?: string;
+  /** tożsamość wizualna wygenerowanej edycji (tozsamosc.ts): wariant układu, wzór wypełnienia, paleta i motyw gospodarza */ toz?: TozWizualna;
 }
 export type Tryb = "naszywka" | "logo";
 export interface Rysunek { svg: string; w: number; h: number }
@@ -123,11 +125,28 @@ function znakMs(e: EdycjaRys, id: string, zloty = false, kolPucharu = ZLOTO): { 
   let fill = zloty ? ZLOTO : "#111111", defs = "";
   if (!e.real && !zloty && e.gosp?.length) {
     const b = barwyGospodarzy(e.gosp, ["#111111"], 4).filter((c) => jasnosc(c) < 0.85);
-    if (b.length) { defs = `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1">${b.map((c, i) => `<stop offset="${f(i / b.length)}" stop-color="${c}"/><stop offset="${f((i + 1) / b.length)}" stop-color="${c}"/>`).join("")}</linearGradient>`; fill = `url(#${id}g)`; }
+    if (b.length) { defs = wypelnienie(`${id}g`, b, e.toz); fill = `url(#${id}g)`; }
   }
   const t = napis(24, 94, cyfry[0], 72, fill, { obw: "#ffffff", sw: 7 }) + napis(76, 94, cyfry[1], 72, fill, { obw: "#ffffff", sw: 7 }) +
     `<g transform="translate(27 1) scale(0.46 0.94)">${puchar("kula", kolPucharu, zloty ? "#6e5410" : ZLOTO_C, 4)}</g>`;
   return { t, defs };
+}
+
+/** Wypełnienie w barwach gospodarza wg wzoru edycji: ukośne pasy (kąt z wariantu), pionowe pasy, fale, mozaika trójkątów. */
+function wypelnienie(id: string, b: string[], toz?: TozWizualna): string {
+  const stopy = (l: string[]) => l.map((c, i) => `<stop offset="${f(i / l.length)}" stop-color="${c}"/><stop offset="${f((i + 1) / l.length)}" stop-color="${c}"/>`).join("");
+  const w = toz?.wzor ?? "pasy", war = toz?.wariant ?? 0;
+  if (w === "pionowe" || b.length < 2) return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">${stopy(b)}</linearGradient>`;
+  if (w === "fala") {
+    const h = 30, pas = h / b.length;
+    return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="40" height="${h}"><rect width="40" height="${h}" fill="${b[b.length - 1]}"/>${b.map((c, i) => `<path d="M-2,${f(i * pas + pas)} Q10,${f(i * pas + pas - 6)} 20,${f(i * pas + pas)} T42,${f(i * pas + pas)} V${f(i * pas - 6)} H-2 Z" fill="${c}"/>`).reverse().join("")}</pattern>`;
+  }
+  if (w === "mozaika") {
+    const s = 14, c = (i: number) => b[i % b.length];
+    return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${s * 2}" height="${s * 2}"><rect width="${s * 2}" height="${s * 2}" fill="${c(0)}"/><path d="M0,0 L${s},0 L0,${s} Z M${s},${s} L${s * 2},${s} L${s},${s * 2} Z" fill="${c(1)}"/><path d="M${s},0 L${s * 2},0 L${s * 2},${s} Z M0,${s} L${s},${s * 2} L0,${s * 2} Z" fill="${c(2)}"/></pattern>`;
+  }
+  const kat = [[0, 0, 1, 1], [0, 1, 1, 0], [0, 0, 0.6, 1], [0.2, 0, 1, 0.9]][war];
+  return `<linearGradient id="${id}" x1="${kat[0]}" y1="${kat[1]}" x2="${kat[2]}" y2="${kat[3]}">${stopy(b)}</linearGradient>`;
 }
 
 function rysujFifaMs(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb, zloty = false): Rysunek {
@@ -155,12 +174,13 @@ function rysujFifaEl(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
 /** Turnieje FIFA młodzieżowe / kobiece: puchar na tle pierścienia w barwach gospodarzy (otwartego u dołu) i plakietka kategorii. */
 function rysujFifaMl(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb, etyk: string): Rysunek {
   const barwy = barwyGospodarzy(e.gosp, [r.barwy[0], r.barwy[2]], 5);
-  const n = 18, seg: string[] = [];
+  const n = e.toz ? [16, 18, 20, 22][e.toz.wariant] : 18, seg: string[] = [], przes = e.toz ? e.toz.ziarno % barwy.length : 0;
   for (let i = 0; i < n; i++) {
     const a0 = Math.PI * (0.75 + (i * 1.5) / n), a1 = Math.PI * (0.75 + ((i + 1) * 1.5) / n) - 0.03;
     const p = (a: number, rr: number) => `${f(50 + Math.cos(a) * rr)},${f(50 + Math.sin(a) * rr)}`;
-    seg.push(`<path d="M${p(a0, 46)} A46,46 0 0 1 ${p(a1, 46)} L${p(a1, 36)} A36,36 0 0 0 ${p(a0, 36)} Z" fill="${barwy[i % barwy.length]}" stroke="#111111" stroke-width="0.8"/>`);
+    seg.push(`<path d="M${p(a0, 46)} A46,46 0 0 1 ${p(a1, 46)} L${p(a1, 36)} A36,36 0 0 0 ${p(a0, 36)} Z" fill="${barwy[(i + przes) % barwy.length]}" stroke="#111111" stroke-width="0.8"/>`);
   }
+  if (e.toz && e.gosp?.[0]) seg.push(g(41, 77, 0.18, symbolMotywu(e.toz.motyw, najkontrastowsza(barwy, "#111111"), "#111111")));
   const kp = r.klucz === "fifa:msK" ? "#d4af37" : SREBRO, kc = r.klucz === "fifa:msK" ? ZLOTO_C : SREBRO_C;
   let t = seg.join("") + g(27, 16, 0.46, puchar("kula", kp, kc, 4)) + napis(50, 98, etyk, 15, r.barwy[0], { obw: "#ffffff", sw: 4.5, maxW: 64 });
   if (tryb === "logo") t += napis(50, 116, r.napis.join(" "), 9, "#ffffff", { obw: "#111111", sw: 2.4, maxW: 98 }) + napis(50, 130, `${e.rok ?? ""}${nazwyLinia(e) ? " · " + nazwyLinia(e) : ""}`, 8.5, "#ffffff", { obw: "#111111", sw: 2.2, maxW: 98 });
@@ -222,13 +242,21 @@ function rysujEq(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
 /** EURO: puchar Henri Delaunay w pierścieniu z segmentów (styl logo EURO 2024) — segmenty w barwach gospodarzy edycji. */
 function rysujEuro(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb, zloty = false): Rysunek {
   const barwy = zloty ? ["#d9b54a", "#f3d98a", "#b8922f"] : barwyGospodarzy(e.gosp, ["#143cdb", "#c8102e", "#ffffff", "#2bb673", "#f2c500"], 5);
-  const n = 24, p = (a: number, rr: number) => `${f(50 + Math.cos(a) * rr)},${f(50 + Math.sin(a) * rr)}`;
+  const n = e.toz && !zloty ? [16, 20, 24, 28][e.toz.wariant] : 24, p = (a: number, rr: number) => `${f(50 + Math.cos(a) * rr)},${f(50 + Math.sin(a) * rr)}`;
   let t = "";
+  // wygenerowana edycja: wewnętrzny pierścień kropek w barwach gospodarza (wzór „mozaika” / „fala”) albo cienki pierścień
+  if (e.toz && !zloty) {
+    const pal = e.toz.paleta;
+    if (e.toz.wzor === "mozaika" || e.toz.wzor === "fala") for (let i = 0; i < n; i++) { const a = (i + 0.5) * 2 * Math.PI / n - Math.PI / 2; t += `<circle cx="${f(50 + Math.cos(a) * 33)}" cy="${f(50 + Math.sin(a) * 33)}" r="1.9" fill="${pal[i % pal.length]}" stroke="#111111" stroke-width="0.4"/>`; }
+    else t += `<circle cx="50" cy="50" r="33.5" fill="none" stroke="${pal[0]}" stroke-width="1.6"/>`;
+  }
   for (let i = 0; i < n; i++) { const a0 = (i * 2 * Math.PI) / n - Math.PI / 2, a1 = a0 + (2 * Math.PI) / n - 0.035; t += `<path d="M${p(a0, 48)} A48,48 0 0 1 ${p(a1, 48)} L${p(a1, 37)} A37,37 0 0 0 ${p(a0, 37)} Z" fill="${barwy[(i + hasz(String(e.rok)) ) % barwy.length]}" stroke="#111111" stroke-width="0.7"/>`; }
   t += g(24, 20, 0.52, puchar("uszy", zloty ? ZLOTO : SREBRO, zloty ? ZLOTO_C : SREBRO_C, 4));
   let h = 100;
   if (zloty) { t += napis(50, 112, `WINNER ${e.rok ?? ""}`.trim(), 11, ZLOTO, { obw: "#3a2a05", sw: 2.6, maxW: 96 }); h = 116; }
-  if (tryb === "logo") { t += napis(50, h + 14, `UEFA EURO ${e.rok ?? ""}`.trim(), 11, "#ffffff", { obw: "#143cdb", sw: 3, maxW: 98 }) + (nazwyLinia(e) ? napis(50, h + 28, nazwyLinia(e), 8, "#ffffff", { obw: "#111111", sw: 2, maxW: 98 }) : ""); h += nazwyLinia(e) ? 34 : 20; }
+  // wygenerowana edycja: rok pod pierścieniem na naszywce — ten sam gospodarz po latach nie dostaje identycznej naszywki
+  else if (tryb === "naszywka" && e.toz && e.rok) { t += napis(50, 112, String(e.rok), 11, "#ffffff", { obw: "#111111", sw: 3 }); h = 116; }
+  if (tryb === "logo") { t += napis(50, h + 14, `${r.klucz === "uefa:euk" ? "WOMEN'S EURO" : "UEFA EURO"} ${e.rok ?? ""}`.trim(), 11, "#ffffff", { obw: "#143cdb", sw: 3, maxW: 98 }) + (nazwyLinia(e) ? napis(50, h + 28, nazwyLinia(e), 8, "#ffffff", { obw: "#111111", sw: 2, maxW: 98 }) : ""); h += nazwyLinia(e) ? 34 : 20; }
   return svg(100, h, t);
 }
 /** Młodzieżowe UEFA (U-21, U-19, U-17): puchar w półpierścieniu barw gospodarzy + duży napis kategorii; eliminacje — granatowy
@@ -238,14 +266,15 @@ function rysujUefaMl(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
   const barwy = el ? [r.barwy[0], r.barwy[2], "#ffffff"] : barwyGospodarzy(e.gosp, [r.barwy[0], r.barwy[2], "#ffffff"], 5);
   const n = 12, p = (a: number, rr: number) => `${f(50 + Math.cos(a) * rr)},${f(46 + Math.sin(a) * rr)}`;
   let t = "";
-  for (let i = 0; i < n; i++) { const a0 = Math.PI + (i * Math.PI) / n, a1 = a0 + Math.PI / n - 0.04; t += `<path d="M${p(a0, 44)} A44,44 0 0 1 ${p(a1, 44)} L${p(a1, 35)} A35,35 0 0 0 ${p(a0, 35)} Z" fill="${barwy[i % barwy.length]}" stroke="#111111" stroke-width="0.7"/>`; }
+  const przes = e.toz && !el ? e.toz.ziarno % barwy.length : 0;
+  for (let i = 0; i < n; i++) { const a0 = Math.PI + (i * Math.PI) / n, a1 = a0 + Math.PI / n - 0.04; t += `<path d="M${p(a0, 44)} A44,44 0 0 1 ${p(a1, 44)} L${p(a1, 35)} A35,35 0 0 0 ${p(a0, 35)} Z" fill="${barwy[(i + przes) % barwy.length]}" stroke="#111111" stroke-width="0.7"/>`; }
   t += g(31, 8, 0.38, puchar("uszy", SREBRO, SREBRO_C, 4));
-  const kat = r.napis.find((x) => /UNDER/.test(x))?.replace("UNDER-", "U") ?? "U21";
+  const kat = (r.kat.includes("K") ? "W" : "") + (r.napis.find((x) => /UNDER/.test(x))?.replace("UNDER-", "U") ?? "U21");
   t += napis(50, 76, kat, 24, r.barwy[0], { obw: "#ffffff", sw: 5, maxW: 80 });
   let h = 84;
   if (el) { t += `<path d="M6,82 H94 L88,90 L94,98 H6 L12,90 Z" fill="${r.barwy[0]}" stroke="#ffffff" stroke-width="1.4"/>` + napis(50, 94, "QUALIFYING", 8.5, "#ffffff", { maxW: 70, ls: 0.6 }); h = 100; }
   else if (e.rok) { t += napis(50, 96, String(e.rok), 11, "#ffffff", { obw: r.barwy[0], sw: 3 }); h = 100; }
-  if (tryb === "logo") { t += napis(50, h + 13, `UEFA EUROPEAN ${r.napis.find((x) => /UNDER/.test(x)) ?? ""}`, 8, "#ffffff", { obw: r.barwy[0], sw: 2.2, maxW: 98 }) + (nazwyLinia(e) && !el ? napis(50, h + 26, nazwyLinia(e), 8, "#ffffff", { obw: "#111111", sw: 2, maxW: 98 }) : ""); h += 32; }
+  if (tryb === "logo") { t += napis(50, h + 13, `UEFA ${r.kat.includes("K") ? "WOMEN'S" : "EUROPEAN"} ${r.napis.find((x) => /UNDER/.test(x)) ?? ""}`, 8, "#ffffff", { obw: r.barwy[0], sw: 2.2, maxW: 98 }) + (nazwyLinia(e) && !el ? napis(50, h + 26, nazwyLinia(e), 8, "#ffffff", { obw: "#111111", sw: 2, maxW: 98 }) : ""); h += 32; }
   return svg(100, h, t);
 }
 /** Kampanie (RESPECT, NO TO RACISM, #EQUALGAME): sam znak słowny z obwódką haftu — bez plakietki. */
@@ -271,7 +300,10 @@ function rysujKonf(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
   t += pasy(id, ks, host ?? [A, r.barwy[2]], 70, 20, host ? -14 + (hasz(id) % 9) : -10);
   // motyw kraju-gospodarza w tle pola (półprzezroczysty, duży) — każda edycja inna, zawsze ta sama dla tych samych gospodarzy
   if (host && e.gosp?.[0]) t += `<g clip-path="url(#${id})" opacity="0.22">${g(48, 4, 0.5, symbolMotywu(motywKraju(e.gosp[0], r.org), "#ffffff", "#ffffff"))}</g>`;
+  if (host && e.toz) t += ornament(id, e.toz, host);
   t += `<path d="${ks}" fill="none" stroke="${A}" stroke-width="4"/>`;
+  // wariant 1 i 3: podwójna krawędź (wewnętrzny obrys w barwie gospodarza) — jak odświeżane co edycję logotypy konfederacji
+  if (host && e.toz && e.toz.wariant % 2 === 1) t += `<g transform="translate(50 55) scale(0.9) translate(-50 -55)"><path d="${ks}" fill="none" stroke="${najkontrastowsza(host, B)}" stroke-width="1.6"/></g>`;
   // znak
   if (liga) t += `<path d="M24,58 L50,34 L76,58 M24,44 L50,20 L76,44" fill="none" stroke="${r.barwy[1]}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M24,58 L50,34 L76,58" fill="none" stroke="${r.barwy[2]}" stroke-width="3" stroke-linecap="round"/>`;
   else t += g(28, 10, 0.44, puchar(r.znak, r.klucz === "conmebol:copa" || r.klucz === "fifa:finalissima" ? SREBRO : ZLOTO, r.klucz === "conmebol:copa" || r.klucz === "fifa:finalissima" ? SREBRO_C : ZLOTO_C, 4));
@@ -287,13 +319,23 @@ function rysujKonf(r: RozgrywkaR, e: EdycjaRys, tryb: Tryb): Rysunek {
   return svg(100, h, t, "");
 }
 
+/** Ornament edycji w górnej części znaku (przycięty do kształtu `id`): promienie, pionowe smugi, fale albo mozaika. */
+function ornament(id: string, toz: TozWizualna, host: string[]): string {
+  let o = "";
+  if (toz.wzor === "pasy") for (let i = 0; i < 9; i++) { const a = Math.PI * (1.08 + i * 0.105); o += `<path d="M50,58 L${f(50 + Math.cos(a) * 90)},${f(58 + Math.sin(a) * 90)} L${f(50 + Math.cos(a + 0.05) * 90)},${f(58 + Math.sin(a + 0.05) * 90)} Z" fill="${host[i % host.length]}"/>`; }
+  else if (toz.wzor === "pionowe") for (let i = 0; i < 6; i++) o += `<rect x="${f(8 + i * 15)}" y="0" width="5" height="60" fill="${host[i % host.length]}"/>`;
+  else if (toz.wzor === "fala") for (let i = 0; i < 3; i++) o += `<path d="M0,${12 + i * 14} Q25,${4 + i * 14} 50,${12 + i * 14} T100,${12 + i * 14}" fill="none" stroke="${host[i % host.length]}" stroke-width="3.5"/>`;
+  else for (let x = 0; x < 6; x++) for (let y = 0; y < 3; y++) o += `<path d="M${f(4 + x * 16)},${f(4 + y * 16)} l8,14 l-16,0 Z" fill="${host[(x + y) % host.length]}"/>`;
+  return `<g clip-path="url(#${id})" opacity="0.3">${o}</g>`;
+}
+
 /** Rysunek wpisu katalogu w danej edycji. */
 export function rysuj(r: RozgrywkaR, e: EdycjaRys = {}, tryb: Tryb = "naszywka"): Rysunek {
   const ed: EdycjaRys = { ...e, wariant: e.wariant ?? r.wariant };
   switch (r.styl) {
     case "fifaMs": return rysujFifaMs(r, ed, tryb);
     case "fifaEl": return rysujFifaEl(r, ed, tryb);
-    case "fifaMl": return rysujFifaMl(r, ed, tryb, r.klucz === "fifa:msU17" ? "U-17" : "U-20");
+    case "fifaMl": return rysujFifaMl(r, ed, tryb, r.napis.join(" ").match(/U-\d\d/)?.[0] ?? "U-20");
     case "fifaK": return rysujFifaMl(r, ed, tryb, "WOMEN'S");
     case "io": return rysujIo(r, ed, tryb);
     case "fifaSeria": return rysujSeria(r, ed);

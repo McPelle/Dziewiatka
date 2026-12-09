@@ -26,6 +26,24 @@ karta meczu kadr PZPN, karta meczu świata, lista i szczegóły edycji świata, 
 * Eliminacje EURO i eliminacje MŚ (UEFA) — wspólne serce European Qualifiers; w grze z wstęgą celu (EURO / WORLD CUP + rok), by chipy się różniły.
 * Obrońca LN w finałach — złota odznaka z wstęgą FINALS · HOLDER.
 
+## Przyszłe edycje — tożsamość edycji (#1162 E)
+Edycje po ostatniej ogłoszonej dostają komplet identyfikacji w stylu organizatora (`src/engine/naszywkiReprezentacji/tozsamosc.ts`,
+`maskotka.ts`, API `pelnaEdycjaCyklu` / `pelnaEdycjaSwiata`):
+- gospodarze z `engine/gospodarzeTurniejow` (rotacja konfederacji FIFA, wymogi stadionowe, współgospodarze, wykluczenia; nowy cykl
+  Pucharu Arabskiego FIFA: Katar 2025/2029/2033, potem członkowie UAFA);
+- logo i naszywka: rodzina marki turnieju (MŚ — puchar przed cyframi roku, EURO — pierścień segmentów, konfederacje — kształt
+  organizatora) + motyw gospodarza: paleta flag, wariant układu (0–3), wzór wypełnienia (pasy, pionowe, fale, mozaika), symbol kraju;
+- naszywka na rękaw tylko w turnieju finałowym (eliminacje — wspólna odznaka eliminacji, niezależna od gospodarzy);
+- maskotka (gatunek kojarzony z krajem, imię z sylab „w języku” gospodarza, para dla dwóch gospodarzy), hasło (EN + PL), obrońca
+  tytułu z archiwum świata reprezentacji; w UI oznaczone dyskretnie „projekt gry” (zakładka Gospodarze, ekran turnieju świata);
+- deterministyczne: (rozgrywki, rok, gospodarze) → ten sam SVG; gospodarze zależą od ziarna kariery. Prawdziwe logo/maskotki/hasła
+  nie są kopiowane (lista `ZAKAZANE`, `HASLA_PRAWDZIWE`).
+
+Tester: `npx tsx scripts/naszywki-reprezentacji/tester_edycje.ts [--ziaren 20] [--do 2210] [--probka] [--arkusz <katalog>]`
+(`--do` — horyzont lat; imiona maskotek, hasła, logo i naszywki muszą być unikalne w cyklu przez cały horyzont: imiona — para
+sylab niepowtarzalna w oknie n·(n−1) lat + sylaba „epoki” dla kolejnych okien, hasła — szablon + drugi człon (16 dopisków),
+naszywka EURO wygenerowanej edycji — z rokiem pod pierścieniem).
+
 ## Testy i grafika
 ```bash
 npx tsx scripts/naszywki-reprezentacji/tester.ts --lata 4 --tlo   # macierz 217×10, edycje 2026–2066 (stabilność), gra N lat, tło

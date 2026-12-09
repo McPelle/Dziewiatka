@@ -11,7 +11,7 @@ import { dataSlownie, nazwaKraju, nazwaRz } from "../../engine/generatorSwiataRe
 import { K, st } from "../styl";
 import { M } from "../motyw";
 import { FlagaKraju } from "./FlagaKraju";
-import { LogoEdycji } from "./NaszywkiMeczuR";
+import { TozsamoscCyklu } from "./TozsamoscEdycjiR";
 import { logoCyklu } from "../../engine/naszywkiReprezentacji";
 import { odm } from "../../engine/losuj";
 
@@ -70,7 +70,7 @@ export function GospodarzeTurniejow({ s }: { s: StanGry }) {
             {d.miasto ? <Text style={[st.maly, { fontSize: 12.5 }]}>· {d.miasto}</Text> : null}
           </View> : <Text style={[st.maly, { fontSize: 12, color: K.szary }]}>{d.kand?.length && d.data > dzis ? `Kandydaci: ${d.kand.join("; ")} · ` : ""}wybór gospodarza: {dataSlownie(d.data)}</Text>}
           {zn && otw === kl ? <View style={{ marginTop: 4 }}>
-            {logoCyklu(d.k, d.rok, d.kraje) ? <View style={{ alignItems: "center", marginVertical: 4 }}><LogoEdycji o={logoCyklu(d.k, d.rok, d.kraje)} wys={96} /></View> : null}
+            {logoCyklu(d.k, d.rok, d.kraje) ? <TozsamoscCyklu s={s} k={d.k} rok={d.rok} gosp={d.kraje} /> : null}
             <Text style={[st.maly, { fontSize: 12 }]}>Decyzja: {dataSlownie(d.data)} · {opisGospodarzy(d)}</Text>
             {d.kand?.length ? <Text style={[st.maly, { fontSize: 12 }]}>Inne kandydatury: {d.kand.join("; ")}</Text> : null}
             {d.auto === "wszyscy" && !CYKL[d.k]?.jeden && d.k !== "lnf" ? <Text style={[st.maly, { fontSize: 12 }]}>Gospodarze mają awans z urzędu.</Text> : null}

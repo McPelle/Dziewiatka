@@ -11,3 +11,6 @@
 - [x] Wiadomości gracza i kronika (wielkie turnieje i Polska); zakładka „Gospodarze” w Świecie reprezentacji; finały LM/LE/LK po 2029 z generatora.
 - [x] Tester `scripts/gospodarze-turniejow/tester.ts` (40 karier × 30 lat + świat 12 lat) — 0 błędów.
 - [ ] Gdy UEFA/FIFA ogłoszą kolejne decyzje (Klubowe MŚ 2029, EURO 2036, LN 2029, ME U-21 2029, Złoty Puchar 2027) — dopisać do `dane/znani.ts`.
+- [x] Puchar Arabski FIFA (`arab`): Katar 2025, 2029, 2033 (dane), od 2037 generator wśród członków UAFA (`tylko` w DefCyklu), jeden gospodarz, bez Kataru tuż po jego serii (#1162 E).
+- [x] Tożsamość przyszłych edycji (logo, rękaw, maskotki, hasło, obrońca) — `naszywkiReprezentacji/tozsamosc.ts` (#1162 E).
+- [x] Kariera bez końca: decyzje starsze niż 65 lat i znaczniki minionych ogłoszeń przycinane 1 sierpnia (`przytnijGospodarzy`) — generator patrzy najwyżej 60 lat wstecz; tester `scripts/horyzont-reprezentacji/tester.ts` (gospodarze i tożsamość edycji każdego cyklu do 2210, deterministycznie).

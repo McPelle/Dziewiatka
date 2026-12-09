@@ -15,7 +15,7 @@ import { CZCIONKA, K, web } from "../styl";
 import { opcjeKompletu, Stroj360, przygotuj360, type PropsStroj360 } from "../stroj360/Stroj360";
 import type { Opcje360 } from "../stroj360/typy";
 import { dprObrazu } from "./kolejka";
-import { obrazPostaci, obrazPostaciZPamieci } from "./obrazPostaci";
+import { obrazPostaciSprawdzony, obrazPostaciZPamieci, odrzucObrazPostaci } from "./obrazPostaci";
 import type { OpcjePostaci3D } from "./typy";
 
 const Okno360 = leniwy<{ widoczny: boolean; onZamknij: () => void; opcje: Opcje360 }>(() => import("../stroj360/Stroj360").then((m) => m.Okno360), { ladujGdy: (x) => x.widoczny });
@@ -64,21 +64,25 @@ function Obraz(p0: PropsStrojObraz3D) {
   const o = opcje(k);
   const klucz = o ? JSON.stringify([o.stroj, o.zawodnik?.id, o.zawodnik?.dna, o.osoba, o.szer, o.wys]) : "";
   const [obraz, setObraz] = useState<string | null>(() => (o ? obrazPostaciZPamieci(o) : null));
-  const [blad, setBlad] = useState(false);
   const zyje = useRef(true); useEffect(() => () => { zyje.current = false; }, []);
+  // obraz pokazywany TYLKO po sprawdzeniu (dekoduje się i ma postać); render się nie udał / pusta klatka → rysunek 2D stroju
+  // (StrojSvg) zamiast pustego miejsca — zgłoszenie 1.4 (iPhone): pusty „Wyjazdowy” KSZO, bo pusta klatka z utraconego
+  // kontekstu WebGL siedziała w pamięci obrazów i w IndexedDB
+  const [proba, setProba] = useState(0);
   useEffect(() => {
     if (!o) return;
-    const z = obrazPostaciZPamieci(o); setObraz(z); setBlad(false);
+    const z = obrazPostaciZPamieci(o); setObraz(z);
     let akt = true;
     const pozostale = () => { // w bezczynności: pozostałe komplety (przełączenie chipem bez czekania)
-      for (const x of komplety) { if (x === k) continue; const ox = opcje(x); if (ox) void obrazPostaci(ox); }
+      for (const x of komplety) { if (x === k) continue; const ox = opcje(x); if (ox) void obrazPostaciSprawdzony(ox); }
     };
     if (z) { pozostale(); return; }
-    obrazPostaci(o, { pilne: true }).then((u) => { if (!akt || !zyje.current) return; if (u) { setObraz(u); pozostale(); } else setBlad(true); }, () => akt && setBlad(true));
+    obrazPostaciSprawdzony(o, { pilne: true }).then((u) => { if (!akt || !zyje.current) return; setObraz(u); if (u) pozostale(); }, () => akt && setObraz(null));
     return () => { akt = false; };
-  }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [klucz, proba]); // eslint-disable-line react-hooks/exhaustive-deps
+  // obraz nie wczytał się na ekranie (np. zwolniony adres blob:) — wpis do kosza i jedna ponowna próba, potem rysunek 2D
+  const bladObrazu = () => { if (!o) return; odrzucObrazPostaci(o, obraz); setObraz(null); if (proba < 1) setProba((x) => x + 1); };
   if (!k || !o) return null;
-  if (blad && !obraz) { const { modele: _m, ...reszta } = p0; return <Stroj360 {...reszta} />; } // render się nie udał — żywy podgląd jak dawniej
   const z = model(k);
   const opcjeOkna: Opcje360 = (({ szer: _s, wys: _w, pelny: _p, kompakt: _k, style: _st, modele: _m, ...x }) => ({ ...x, start: idx, rozgrywkiStart: ir, zawodnik: z, numer: o.stroj.numer, tryb: z ? "postac" : x.tryb }))(p0);
   const wysRys = wys * 0.94, szerRys = Math.min(szer * 0.62, wysRys / 1.5);
@@ -87,7 +91,7 @@ function Obraz(p0: PropsStrojObraz3D) {
       <Pressable onPress={() => setOkno(true)} onPressIn={przygotuj360} accessibilityRole="imagebutton" accessibilityLabel={`Strój ${k.etykieta}${z ? ` na zawodniku ${z.nazwisko}` : ""} — dotknij, aby obrócić o 360 stopni`}
         style={[{ width: "100%", height: wys, alignItems: "center", justifyContent: "center" }, web({ cursor: "zoom-in" }) as ViewStyle]}>
         {obraz ? (
-          <Image source={{ uri: obraz }} style={{ width: "100%", height: wys }} resizeMode="contain" />
+          <Image source={{ uri: obraz }} style={{ width: "100%", height: wys }} resizeMode="contain" onError={bladObrazu} />
         ) : (
           <View style={{ opacity: 0.9 }} /* placeholder: rysunek stroju (miniatura 3D z pamięci albo wektor) */>
             <StrojSvg kit={k.kit} szer={szerRys} bramkarz={k.bramkarz} numer={o.stroj.numer} herb={p.herb ?? null} sponsorzy={p.sponsorzy} naszywka={p.naszywka} naszywki={p.naszywki} edycja={o.stroj.edycja} opaski={o.stroj.opaski} />

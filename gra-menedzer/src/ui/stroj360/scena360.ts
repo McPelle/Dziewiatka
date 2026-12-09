@@ -17,6 +17,7 @@ import { rozluznijRece } from "./poza360";
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy, type OpcjeStroju3D } from "../three/wzorStroju";
 import { nalozTkanine } from "../three/zasoby/tkaniny";
 import { zwolnijScene } from "../three/sprzatanie";
+import { pokrycie, PROG_PUSTEGO } from "../obraz3d/pamiec";
 import type { Cel360, Getry360, Pogoda360, Rekaw360, Tryb360 } from "./typy";
 import type { Zawodnik } from "../../engine/types";
 
@@ -59,7 +60,7 @@ function planujZwolnienie() {
 }
 
 // ————————————————————————————— statystyki (pomiary, testy) —————————————————————————————
-interface Statystyki { ubior?: string; widoki: number; aktywny: number; fps: number; klatki: number; msKlatki: number; kat: number; zoom: number; pochyl: number; tryb: string; gotowy: boolean; pamiec?: { geometrie: number; tekstury: number }; wywolania?: number; trojkaty?: number }
+interface Statystyki { ubior?: string; widoki: number; aktywny: number; fps: number; klatki: number; msKlatki: number; kat: number; zoom: number; pochyl: number; tryb: string; gotowy: boolean; pamiec?: { geometrie: number; tekstury: number }; pokrycie?: number; wywolania?: number; trojkaty?: number }
 const staty: Statystyki = { widoki: 0, aktywny: 0, fps: 0, klatki: 0, msKlatki: 0, kat: 0, zoom: 1, pochyl: 0, tryb: "", gotowy: false };
 if (typeof window !== "undefined") (window as unknown as { __stroj360?: unknown }).__stroj360 = {
   staty,
@@ -193,7 +194,7 @@ export class Widok360 {
   }
 
   // ——— komplet ———
-  async ustawKomplet(k: Komplet3D): Promise<boolean> {
+  async ustawKomplet(k: Komplet3D, proba = false): Promise<boolean> {
     const nr = ++this.wersja;
     const okModel = await ladujModelPilkarza();
     if (this.zniszczony || nr !== this.wersja) return false;
@@ -251,11 +252,29 @@ export class Widok360 {
     this.postac = post; this.obrotnica.add(post.g);
     post.g.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(post.g);
-    this.wysP = ogr(box.max.y - Math.min(0, box.min.y), 1.4, 2.2); this.skala = post.g.scale.y || 1;
-    if (!this.gotowy) { this.cy = this.cyDomyslne(); }
-    this.gotowy = true; this.tryb = k.tryb; staty.gotowy = true; staty.tryb = k.tryb;
+    this.wysP = ogr(box.max.y - Math.min(0, box.min.y), 1.4, 2.2); if (!Number.isFinite(this.wysP)) this.wysP = 1.85; // bryła w NaN — kadr domyślny this.skala = post.g.scale.y || 1;
+    if (!this.gotowy || !Number.isFinite(this.cy)) { this.cy = this.cyDomyslne(); }
+    this.gotowy = true; this.tryb = k.tryb;
+    // kontrola pierwszej klatki: postać naprawdę narysowana (kontekst żywy, bryła skończona, piksele kryjące) — inaczej jedna
+    // ponowna próba, potem zapas 2D (Stroj360: obrót przód/tył StrojSvg) zamiast pustej sceny (zgłoszenie 1.4, iPhone)
+    if (!this.klatkaWidoczna()) {
+      if (!proba) return this.ustawKomplet(k, true);
+      this.gotowy = false; staty.gotowy = false; this.onGotowy?.(false); return false;
+    }
+    staty.gotowy = true; staty.tryb = k.tryb;
     this.onGotowy?.(true); this.budz();
     return true;
+  }
+  /** Czy bieżąca klatka pokazuje postać (render teraz + odczyt w tym samym zadaniu — bez preserveDrawingBuffer). Gdy podgląd
+   *  nie trzyma kontekstu (okno nad nim) albo pomiar niemożliwy — true (nie da się sprawdzić, nie blokujemy). */
+  private klatkaWidoczna(): boolean {
+    if (!Number.isFinite(this.wysP) || !this.postac) return false;
+    const w = wspolny; if (!w || !this.aktywny) return true;
+    try { if (w.r.getContext().isContextLost()) return false; } catch { return false; }
+    if (w.r.domElement.width < 8 || w.r.domElement.height < 8) return true;
+    this.rysuj(w.r);
+    const pk = pokrycie(w.r.domElement); staty.pokrycie = pk;
+    return pk < 0 || pk >= PROG_PUSTEGO * 0.5;
   }
 
   // ——— sterowanie ———

@@ -8,7 +8,7 @@ import { rng } from "../generatorWydarzen/los";
 import type { StanGry } from "../types";
 import type { StanSwiata } from "../generatorSwiataReprezentacji/typy";
 import { listaKrajow } from "./generator";
-import { CYKL, edycjeGospodarzy, opisGospodarzy, stanGospodarzy } from "./stan";
+import { CYKL, edycjeGospodarzy, opisGospodarzy, przytnijGospodarzy, stanGospodarzy } from "./stan";
 import type { Decyzja } from "./typy";
 import { odm } from "../losuj";
 import { dopKlubu } from "../odmiana";
@@ -56,6 +56,7 @@ export function tekstOgloszenia(s: StanGry, d: Decyzja): { nag: string; lead: st
 
 function gospodarzeDnia(s: StanGry, sw: StanSwiata, t: string, cichy: boolean) {
   const st = stanGospodarzy(s); const rok = Number(t.slice(0, 4));
+  if (t.endsWith("-08-01")) przytnijGospodarzy(s, rok);
   const od = plus(t, -7);
   for (const d of edycjeGospodarzy(s, rok, rok + 12)) {
     const kl = `${d.k}|${d.rok}`;

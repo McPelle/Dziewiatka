@@ -2,6 +2,7 @@
 // ma własny projekt — paletę, znak graficzny branży, krój i układ. Pozostałe nazwy (lokalne firmy, partnerzy branżowi)
 // dostają tablicę rysowaną W LOCIE w canvasie tą samą stylistyką (ten sam hasz nazwy → paleta, układ, znak, hasło).
 import * as THREE from "three";
+import { rysujPlanszeBandy } from "./planszeBand";
 import { REKLAMY_ATLAS, REKLAMY_H, REKLAMY_INDEKS, REKLAMY_KOL, REKLAMY_W, REKLAMY_WIER } from "./reklamyDane";
 
 let _atlas: THREE.Texture | null = null;
@@ -120,6 +121,7 @@ function rysujZnak(g: CanvasRenderingContext2D, z: Znak, cx: number, cy: number,
 
 /** Tablica reklamowa dla dowolnej nazwy — w stylistyce atlasu (paleta, układ, znak branży, hasło), deterministycznie z nazwy. */
 export function rysujTabliceWLocie(g: CanvasRenderingContext2D, nazwa: string, x: number, y: number, w: number, h: number): void {
+  if (rysujPlanszeBandy(g, nazwa, x, y, w, h)) return; // plansze rozgrywek / klubu / ligi (bandyTV) — bez logo marki
   const hs = hasz(nazwa); let z = hs || 1; const los = () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };
   const low = nazwa.toLowerCase();
   let zn: Znak = "kolo", haslo = "partner klubu";

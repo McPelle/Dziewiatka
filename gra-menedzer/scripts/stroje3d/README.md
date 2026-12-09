@@ -49,3 +49,19 @@ npx tsx scripts/lowca-bledow/test_lataka14.ts      # rękawiczki ≠ rękaw (wsz
 - Kod: `engine/kompletMeczowy/getry.ts` (`skarpetyZawodnika`, `nawykSkarpet`, `przepisKoloruSkarpet`), `ui/three/skarpety3d.ts`
   (shader skarpety: kropki, ściągacz, taśma; obręb getra ciętego), `engine/generatorUbioru/rekawiczki.ts` (`kolorKontrastowy`,
   `widocznePrzyDloni`) — używaj ich zamiast własnego doboru kolorów rękawiczek/skarpet.
+
+## Ekran „Stroje” na stanie gry: każdy komplet każdego klubu (zgłoszenie 1.4.1: pusty „Wyjazdowy” KSZO na iPhonie)
+
+```bash
+npx tsx scripts/stroje3d/stanKlubow.ts                                   # $S/stroj141/stan.json: Świętokrzyskie — Kielce I (Ekstraklasa … klasa B, KSZO)
+bash $S/bin/kolejka.sh ciezka "node scripts/stroje3d/zrzutyStroje.mjs po --kluby p1,p4,p8"            # Chromium, iPhone 390×844
+bash $S/bin/kolejka.sh ciezka "node scripts/stroje3d/zrzutyStroje.mjs po_webkit --przegladarka webkit --kluby p4"
+bash $S/bin/kolejka.sh ciezka "node scripts/stroje3d/zrzutyStroje.mjs po_psuj --psuj --kluby p4"      # symulacja utraty kontekstu WebGL
+```
+- `harnessStroje.tsx` renderuje prawdziwy ekran `Stroje` (obraz z 3D + chipy, okno 360°) dla klubu `?klub=<id>` (`p1`… — po jednym
+  klubie z każdego szczebla, `p4` = KSZO). Runner klika chipy Domowy → Wyjazdowy → Trzeci → Bramkarski 1–3, mierzy udział pikseli
+  kryjących obrazu (`pelne`, %), zbiera `pageerror` i `console.error`, otwiera okno 360° na wyjazdowym (`okno360staty.pokrycie`).
+- `--psuj`: wywołania rysowania WebGL nic nie rysują (jak po utracie kontekstu na iOS) — przed poprawką puste miejsce, po: rysunek 2D.
+- `--zrodla <katalog gra-menedzer>` — build ze starych źródeł (przed/po, `git archive <commit> gra-menedzer/src gra-menedzer/assets`).
+- Ochrona w kodzie: `obraz3d/pamiec.ts` (`pokrycie`, `obrazWidoczny`, `usun`), `obrazPostaci.obrazPostaciSprawdzony`, kontrola
+  pierwszej klatki w `stroj360/scena360.ts` (`klatkaWidoczna`) — pusty obraz/klatka nigdy nie trafia na ekran ani do IndexedDB.

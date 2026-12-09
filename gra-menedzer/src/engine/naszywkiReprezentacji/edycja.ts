@@ -11,6 +11,7 @@ import type { StanGry } from "../types";
 import { PO_KLUCZU, type RozgrywkaR } from "./katalog";
 import { rysuj, type EdycjaRys, type Tryb } from "./rysunek";
 import { logoOficjalne } from "./oficjalne";
+import { tozWizualna } from "./tozsamosc";
 
 /** Rok najbliższej edycji turnieju cyklu `cykl` w dniu meczu (eliminacje i turniej — ten sam rok turnieju). */
 export function rokEdycji(cykl: string | undefined, data: Date, eliminacje = false): number | undefined {
@@ -55,7 +56,9 @@ export function obrazEdycji(o: OpisEdycji, tryb: Tryb = "naszywka", r0?: Rozgryw
   const k = kluczObrazu(o, tryb); const p = PAMIEC.get(k); if (p) return p;
   const real = REAL.has(`${r.klucz}|${o.rok}`);
   const cel = r.typ === "eliminacje" && o.rok ? (r.cykl === "ms" ? `WORLD CUP ${o.rok}` : r.cykl === "euro" ? `EURO ${o.rok}` : String(o.rok)) : undefined;
-  const rys = rysuj(r, { rok: o.rok, gosp: o.gosp, nazwyGosp: (o.gosp ?? []).length > 3 ? [...(o.gosp ?? []).slice(0, 3).map((g) => nazwaKraju(g)), "…"] : (o.gosp ?? []).map((g) => nazwaKraju(g)), kat: o.kat, wariant: o.wariant, real, cel }, tryb);
+  // edycja wygenerowana (bez prawdziwego logo): tożsamość wizualna gospodarza — wariant układu, wzór, paleta, motyw
+  const toz = !real && o.gosp?.length && r.typ !== "eliminacje" && r.typ !== "kampania" && r.typ !== "wyroznienie" ? tozWizualna(r, o.rok, o.gosp) : undefined;
+  const rys = rysuj(r, { toz, rok: o.rok, gosp: o.gosp, nazwyGosp: (o.gosp ?? []).length > 3 ? [...(o.gosp ?? []).slice(0, 3).map((g) => nazwaKraju(g)), "…"] : (o.gosp ?? []).map((g) => nazwaKraju(g)), kat: o.kat, wariant: o.wariant, real, cel }, tryb);
   // znacznik treści na końcu (pamięć tekstur 3D bierze końcówkę uri)
   const uri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`${rys.svg}<!--nr${hasz(rys.svg)}-->`);
   const out: ObrazR = { uri, prop: rys.w / rys.h, svg: rys.svg, w: rys.w, h: rys.h, real };

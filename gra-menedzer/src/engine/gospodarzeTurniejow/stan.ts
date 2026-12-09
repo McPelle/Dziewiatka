@@ -65,6 +65,14 @@ export function awansGospodarzy(d: Decyzja | null, wEliminacjach?: (kod: string)
   return [];
 }
 
+/** Rozmiar zapisu w nieskończonej karierze: decyzje starsze niż 65 lat (generator patrzy najwyżej 60 lat wstecz, więc nowe decyzje
+ *  się nie zmieniają; usunięte i tak odtwarza się deterministycznie z ziarna) i znaczniki ogłoszeń minionych lat. */
+export function przytnijGospodarzy(s: StanGry, rok: number): void {
+  const st = stanGospodarzy(s);
+  for (const k of Object.keys(st.d)) if (st.d[k].rok < rok - 65) delete st.d[k];
+  for (const k of Object.keys(st.ogl)) if (Number(k.split("|")[1]) < rok - 1) delete st.ogl[k];
+}
+
 /** Wszystkie edycje (prawdziwe i wygenerowane) w latach — dla UI, testera i kroniki. */
 export function edycjeGospodarzy(s: StanGry, od: number, doR: number, klucze?: KluczT[]): Decyzja[] {
   const out: Decyzja[] = [];

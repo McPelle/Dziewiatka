@@ -4,7 +4,7 @@
 /** Klucz turnieju (cykl edycji). */
 export type KluczT =
   // FIFA / MKOl
-  | "ms" | "msu20" | "msu17" | "msk" | "msu20k" | "msu17k" | "kms" | "kmsk" | "io"
+  | "ms" | "msu20" | "msu17" | "msk" | "msu20k" | "msu17k" | "kms" | "kmsk" | "io" | "arab"
   // UEFA
   | "euro" | "euk" | "lnf" | "meu21" | "meu19" | "meu17" | "meu19k" | "meu17k" | "spuefa" | "flm" | "fle" | "flk"
   // CONMEBOL
@@ -52,7 +52,7 @@ export interface Decyzja {
   otw?: string[];
   kand?: string[];          // pokonani kandydaci (opis decyzji: „wybrany spośród …”)
   uw?: string;
-  lag?: number;             // łagodzenie zasad (2 — powrót niedawnego gospodarza, 3+ — wyjątek od rotacji); do testów
+  lag?: number;             // łagodzenie zasad (3 — wyjątek od rotacji, próbowany przed 2 — powrotem niedawnego gospodarza; 4 — wszystkie konfederacje); do testów
 }
 
 export interface StanGospodarzy {

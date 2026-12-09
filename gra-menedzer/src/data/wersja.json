@@ -1,13 +1,11 @@
 {
-  "numer": "1.4",
+  "numer": "1.4.1",
   "data": "09.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Ochraniacze dla każdego zawodnika w każdym wieku — prawdziwe, nie mini, rozmiar wg wzrostu, widoczne przy opuszczonych getrach; kontrola sprzętu przed meczem wg przepisów IFAB/PZPN",
-    "Skarpety antypoślizgowe i obcinane getry (tak samo od Ekstraklasy po klasę B i C) oraz poprawiony kolor skóry łydki przy opuszczonych getrach",
-    "Rękawiczki zawsze w innym kolorze niż długi rękaw, koszulka termoaktywna czy bluza — w całej grze",
-    "Asystent AUTO: każdy tryb ustawia drużynę od A do Z — kapitan, role pasujące do pozycji, młodzieżowiec, ławka, karne, rożne i plan zmian; podsumowanie po wyborze trybu",
-    "Ekonomia: poprawione koszty klasy A, B i okręgówki (bez podwójnych kosztów wyjazdów), naszywka STS Pucharu Polski zgodna z wytycznymi PZPN, kluby komputera mają tydzień jak gracz"
+    "Reprezentacje: każdy turniej świata ma kolejne edycje bez końca, każda z własnymi eliminacjami wg UEFA/FIFA i konfederacji (ME i MŚ wszystkich kategorii, Puchar Narodów Afryki, Puchar Azji, Gold Cup, OFC, MŚ kobiet) — z logo, naszywką, maskotką i hasłem każdej edycji; poprawiona liczba awansów z eliminacji EURO i MŚ",
+    "Banery w transmisji meczu jak na prawdziwych stadionach: w wyższych ligach ekrany LED z reklamami Twoich sponsorów, niżej drukowane bandy i plandeki na barierce; telebim lub tablica wg stadionu; w pucharach europejskich, Pucharze Polski od 1/4 i meczach kadry stadion bez reklam klubu, w barwach rozgrywek",
+    "Naprawa: pusty podgląd stroju (np. wyjazdowego) na iPhonie — gdy grafika 3D nie zdąży się narysować, gra rysuje ją ponownie, a w razie kłopotów pokazuje rysunek stroju zamiast pustego miejsca"
   ],
   "historia": [
     {

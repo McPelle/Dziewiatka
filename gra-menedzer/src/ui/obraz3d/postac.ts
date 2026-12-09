@@ -14,7 +14,7 @@ import { zwolnijScene } from "../three/sprzatanie";
 import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3d";
 import { rozluznijRece } from "../stroj360/poza360";
 import { poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
-import { kopiaKlatki, plotnoDoBloba } from "./pamiec";
+import { kopiaKlatki, plotnoDoBloba, pokrycie, PROG_PUSTEGO } from "./pamiec";
 import type { OpcjePostaci3D } from "./typy";
 
 const hasz = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -91,8 +91,12 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       // twarz i mimika dochodzą przez kilka klatek (tekstury twarzy, wizerunek gracza)
       try { if (r.compileAsync) await r.compileAsync(scena, kam); else r.compile(scena, kam); } catch { /* skompiluje się przy renderze */ }
       await klatka(); await klatka();
+      // utrata kontekstu w trakcie pracy (iOS zabiera kontekst przy braku pamięci) — render nic nie narysował: bez obrazu
+      // (inaczej pusta klatka trafiłaby do pamięci obrazów i IndexedDB na stałe — zgłoszenie 1.4: pusty strój wyjazdowy KSZO)
+      if (r.getContext().isContextLost()) throw new Error("kontekst WebGL utracony");
       r.render(scena, kam);
       odc("render");
+      if (r.getContext().isContextLost()) throw new Error("kontekst WebGL utracony");
       return kopiaKlatki(r.domElement);
     } finally {
       scena.environment = null; // mapa otoczenia zostaje na kolejne obrazy tego kontekstu
@@ -102,6 +106,9 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
     }
   });
   if (!klatkaObrazu) return null;
+  // pusta klatka (brak postaci: kontekst, kamera w NaN, wyjątek w shaderze) — nie zapisujemy, UI zostaje przy rysunku 2D
+  const pk = pokrycie(klatkaObrazu); czasy.pokrycie = Math.round(pk * 1000) / 10;
+  if (pk >= 0 && pk < PROG_PUSTEGO) { klatkaObrazu.width = klatkaObrazu.height = 1; return null; }
   // kodowanie (WebP/PNG) poza rendererem — kontekst już wolny
   const blob = await plotnoDoBloba(klatkaObrazu, true, 0.92);
   klatkaObrazu.width = klatkaObrazu.height = 1; odc("eksport");

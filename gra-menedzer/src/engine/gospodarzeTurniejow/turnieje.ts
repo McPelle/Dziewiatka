@@ -29,6 +29,8 @@ export interface DefCyklu {
   jeden?: boolean;
   /** blok kolejnych edycji u jednego gospodarza (MŚ U-17: 5 lat) */
   blok?: number;
+  /** tylko te kraje mogą gościć (Puchar Arabski FIFA — członkowie Związku Arabskich Federacji, UAFA) */
+  tylko?: string[];
   /** grupy w kilku krajach (eliminacje CONCACAF U-17: gospodarz każdej grupy) */
   grupy?: number;
   /** szansa wspólnej kandydatury, gdy jeden kraj też spełnia wymogi */
@@ -38,6 +40,8 @@ export interface DefCyklu {
   wiadomosc: "zawsze" | "polska" | "nie";
 }
 
+/** Członkowie Związku Arabskich Federacji Piłkarskich (UAFA) — ta sama lista co REG.UAFA w generatorSwiataReprezentacji/katalog.ts. */
+export const UAFA = ["ALG", "BHR", "COM", "DJI", "EGY", "IRQ", "JOR", "KUW", "LBN", "LBY", "MTN", "MAR", "OMA", "PLE", "QAT", "KSA", "SOM", "SDN", "SYR", "TUN", "UAE", "YEM"];
 const co = (n: number, r0: number) => (r: number) => r >= r0 && (r - r0) % n === 0;
 const D = (o: Partial<DefCyklu> & Pick<DefCyklu, "k" | "nazwa" | "dop" | "org" | "rok" | "decyzja" | "n" | "min">): DefCyklu =>
   ({ konf: null, duzy: 0, maxGosp: 2, bezPowt: 3, wagaDuzych: 0.3, auto: "wszyscy", wspolna: 0.15, od: 2027, wiadomosc: "polska", ...o });
@@ -52,6 +56,9 @@ export const CYKLE: DefCyklu[] = [
   D({ k: "msu17k", nazwa: "MŚ U-17 kobiet", dop: "MŚ U-17 kobiet", org: "FIFA", rok: (r) => r >= 2025, decyzja: [4, "03-14"], n: 4, min: 8000, duzy: 15000, maxGosp: 1, bezPowt: 1, wagaDuzych: 0.2, blok: 5, wspolna: 0, od: 2030 }),
   D({ k: "kms", nazwa: "Klubowe Mistrzostwa Świata", dop: "Klubowych Mistrzostw Świata", org: "FIFA", rok: co(4, 2025), decyzja: [2, "12-10"], n: 10, min: 40000, duzy: 70000, maxGosp: 2, bezPowt: 2, wagaDuzych: 1, wspolna: 0.2, od: 2029, wiadomosc: "zawsze" }),
   D({ k: "kmsk", nazwa: "Klubowe Mistrzostwa Świata kobiet", dop: "Klubowych Mistrzostw Świata kobiet", org: "FIFA", rok: co(4, 2028), decyzja: [2, "12-10"], n: 4, min: 25000, duzy: 40000, bezPowt: 2, wagaDuzych: 0.8, od: 2032 }),
+  // Puchar Arabski FIFA: od 2021 turniej FIFA dla członków UAFA; Katar gospodarzem 2021, 2025, 2029 i 2033 (decyzja FIFA) — dalej
+  // generator wśród członków UAFA z obiektami (zawsze jeden gospodarz, jak dotąd), bez Kataru tuż po jego czterech edycjach.
+  D({ k: "arab", nazwa: "Puchar Arabski FIFA", dop: "Pucharu Arabskiego FIFA", org: "FIFA", konf: ["AFC", "CAF"], tylko: UAFA, rok: co(4, 2021), decyzja: [4, "12-10"], n: 5, min: 25000, duzy: 45000, maxGosp: 1, bezPowt: 1, wagaDuzych: 0.7, wspolna: 0, od: 2037, wiadomosc: "nie" }),
   D({ k: "io", nazwa: "Igrzyska olimpijskie", dop: "igrzysk olimpijskich", org: "MKOl", rok: co(4, 2028), decyzja: [9, "07-21"], n: 6, min: 20000, duzy: 50000, maxGosp: 1, rotKonf: 1, bezPowt: 6, wagaDuzych: 1, wspolna: 0, od: 2036, wiadomosc: "zawsze" }),
   // ——— UEFA ———
   D({ k: "euro", nazwa: "EURO", dop: "EURO", org: "UEFA", konf: ["UEFA"], rok: co(4, 2028), decyzja: [5, "10-10"], n: 10, min: 30000, duzy: 60000, maxGosp: 4, bezPowt: 3, wagaDuzych: 1, wspolna: 0.35, od: 2036, wiadomosc: "zawsze" }),
@@ -94,7 +101,7 @@ export const CYKL: Record<KluczT, DefCyklu> = Object.fromEntries(CYKLE.map((d) =
 
 /** Klucz i rok z id edycji świata reprezentacji (katalog generatorSwiataReprezentacji) albo generatora PZPN. */
 const WZORY: [RegExp, KluczT][] = [
-  [/^ms(\d{4})$/, "ms"], [/^msu20-(\d{4})$/, "msu20"], [/^msu17-(\d{4})$/, "msu17"], [/^msk(\d{4})$/, "msk"], [/^io(\d{4})$/, "io"],
+  [/^ms(\d{4})$/, "ms"], [/^msu20-(\d{4})$/, "msu20"], [/^msu17-(\d{4})$/, "msu17"], [/^msk(\d{4})$/, "msk"], [/^io(\d{4})$/, "io"], [/^arab(\d{4})$/, "arab"],
   [/^euro(\d{4})$/, "euro"], [/^ln(\d{4})$/, "lnf"], [/^meu21-(\d{4})$/, "meu21"], [/^meu19-(\d{4})$/, "meu19"], [/^meu17-(\d{4})$/, "meu17"],
   [/^copa(\d{4})$/, "copa"], [/^sudu20-(\d{4})$/, "sudu20"], [/^sudu17-(\d{4})$/, "sudu17"], [/^preo(\d{4})$/, "preo"],
   [/^pna(\d{4})$/, "pna"], [/^pnau23-(\d{4})$/, "pnau23"], [/^pnau20-(\d{4})$/, "pnau20"], [/^pnau17-(\d{4})$/, "pnau17"], [/^chan(\d{4})$/, "chan"],

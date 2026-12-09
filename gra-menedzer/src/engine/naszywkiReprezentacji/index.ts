@@ -9,7 +9,9 @@ import type { Emblemat, ReprRodzaj } from "../generatorNaszywek/typy";
 import type { StanGry } from "../types";
 import { KAMPANIE_TEKST, wpis, wpisDlaRozgrywek } from "./dobor";
 import { gospodarzeR, logoEdycji, obrazEdycji, rokEdycji, type ObrazR } from "./edycja";
-import { KATALOG as KATALOG_, katR } from "./katalog";
+import { KATALOG as KATALOG_, katR, type RozgrywkaR } from "./katalog";
+import { tozsamoscEdycji, type Maskotka, type TozsamoscEdycji } from "./tozsamosc";
+import { rysujMaskotke, type RysunekMaskotki } from "./maskotka";
 
 export { KATALOG, PO_KLUCZU, ROZGRYWKI_MECZOWE, KATEGORIE_WSZYSTKIE, KONFEDERACJE_R, rozgrywkiDla, katR, type RozgrywkaR, type KatR } from "./katalog";
 export { wpisDlaRozgrywek, uzupelnijNaszywkiReprezentacji, wpisZastepczy, KAMPANIE_TEKST } from "./dobor";
@@ -60,4 +62,35 @@ export function logoRozgrywekPZPN(s: Partial<StanGry> | undefined, repr: ReprRod
 export function logoCyklu(k: string, rok: number, gosp: string[]): ObrazR | null {
   const w = KATALOG_.find((x) => x.cykl === k && (x.typ === "turniej" || x.typ === "finaly"));
   return w ? obrazEdycji({ klucz: w.klucz, rok, gosp, kat: w.kat[0] }, "logo", w) : null;
+}
+
+// ——— TOŻSAMOŚĆ EDYCJI (#1162 E): logo + naszywka na rękaw + maskotki + hasło + obrońca tytułu (ekrany turnieju) ———
+export { tozsamoscEdycji, tozWizualna, obroncaTytulu, HASLA_PRAWDZIWE, type TozsamoscEdycji, type Maskotka, type TozWizualna, type Wzor } from "./tozsamosc";
+export { rysujMaskotke, type RysunekMaskotki } from "./maskotka";
+export interface PelnaEdycja {
+  wpis: RozgrywkaR; rok: number; gosp: string[];
+  /** pełne logo (ekrany) i naszywka (rękaw — tylko turniej finałowy; eliminacje mają własną odznakę) */ logo: ObrazR | null; naszywka: ObrazR | null;
+  /** true — projekt gry (edycja bez prawdziwego logo) */ generowana: boolean;
+  toz: TozsamoscEdycji;
+  maskotki: (Maskotka & { obraz: RysunekMaskotki })[];
+}
+/** Pełna tożsamość edycji turnieju z cyklu gospodarzy (zakładka Gospodarze, ekran turnieju). Null — cykl bez wpisu katalogu. */
+export function pelnaEdycjaCyklu(s: Partial<StanGry> | undefined, k: string, rok: number, gosp?: string[]): PelnaEdycja | null {
+  const w = KATALOG_.find((x) => x.cykl === k && (x.typ === "turniej" || x.typ === "finaly")); if (!w) return null;
+  return pelna(s, w, rok, gosp ?? gospodarzeR(w, rok, s));
+}
+/** Pełna tożsamość edycji świata reprezentacji (Edycja z generatorSwiataReprezentacji). */
+export function pelnaEdycjaSwiata(s: Partial<StanGry> | undefined, e: { id: string; skrot?: string; konf?: string; kat?: string; rok: number; nazwa?: string; gosp?: string[] }, repr: ReprRodzaj, skrot?: string, konf?: string): PelnaEdycja | null {
+  const w = wpisDlaRozgrywek({ repr, skrot: skrot ?? e.skrot, konf: konf ?? e.konf, kat: e.kat, nazwa: e.nazwa });
+  if (w.typ === "towarzyski") return null;
+  const g = gospodarzeR(w, e.rok, s);
+  return pelna(s, w, e.rok, g.length ? g : e.gosp ?? []);
+}
+function pelna(s: Partial<StanGry> | undefined, w: RozgrywkaR, rok: number, gosp: string[]): PelnaEdycja {
+  const kat = w.kat[0];
+  const logo = obrazEdycji({ klucz: w.klucz, rok, gosp, kat }, "logo", w), naszywka = obrazEdycji({ klucz: w.klucz, rok, gosp, kat }, "naszywka", w);
+  const generowana = !(logo?.real ?? false);
+  const toz = tozsamoscEdycji(w, rok, gosp, generowana, s);
+  const nr = String(rok % 100).padStart(2, "0");
+  return { wpis: w, rok, gosp, logo, naszywka, generowana, toz, maskotki: toz.maskotki.map((m) => ({ ...m, obraz: rysujMaskotke(m, toz.paleta, nr) })) };
 }

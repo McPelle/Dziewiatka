@@ -21,6 +21,7 @@ import { MeczSwiata } from "./MeczSwiata";
 import { GospodarzeTurniejow } from "./GospodarzeTurniejow";
 import { WierszKadrowicza } from "./WierszKadrowicza";
 import { LogoEdycji, logoSwiata } from "./NaszywkiMeczuR";
+import { TozsamoscSwiata } from "./TozsamoscEdycjiR";
 import { ProfilZawodnika } from "../ProfilZawodnika";
 import { dec } from "../format";
 
@@ -97,6 +98,7 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
         <Pressable onPress={() => setEd(null)} style={{ minHeight: 36, justifyContent: "center" }}><Text style={[st.maly, { color: K.niebieski }]}>‹ wszystkie rozgrywki</Text></Pressable>
         <Naglowek ikona="🏆" t={e.nazwa} />
         <View style={{ alignItems: "center", marginBottom: 6 }}><LogoEdycji o={logoSwiata(s, e)} wys={120} /></View>
+        <TozsamoscSwiata s={s} e={e} />
         {e.mistrz && <Text style={[st.tekst, { color: M.akcent, marginBottom: 6 }]}>Zwycięzca: {nazwaKraju(e.mistrz)}{e.finalista ? ` · finał z ${nazwaKraju(e.finalista)}` : ""}{e.trzeci ? ` · 3. miejsce: ${nazwaKraju(e.trzeci)}` : ""}</Text>}
         {e.awans && !e.mistrz && e.stan === "koniec" && <Text style={[st.maly, { marginBottom: 6 }]}>Awans: {e.awans.map(nazwaKraju).join(", ")}</Text>}
         {e.losowanie && <Text style={[st.maly, { marginBottom: 6 }]}>Losowanie: {dataSlownie(e.losowanie.data)}{e.losowanie.miejsce ? ` (${e.losowanie.miejsce})` : ""}</Text>}

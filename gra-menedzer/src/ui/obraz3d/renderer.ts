@@ -30,7 +30,8 @@ export function obrazy3dMozliwe(): boolean { return !wylaczony && typeof documen
 export function poZwolnieniu(f: () => void): () => void { sprzatacze.add(f); return () => sprzatacze.delete(f); }
 
 function zbuduj(): THREE.WebGLRenderer | null {
-  if (r) return r;
+  // kontekst zabrany przez system, a zdarzenie webglcontextlost jeszcze nie doszło — renderer od nowa (bez rysowania w próżnię)
+  if (r) { let stracony = false; try { stracony = r.getContext().isContextLost(); } catch { stracony = true; } if (!stracony) return r; diagRenderera.utraty++; r = null; diagRenderera.zywy = false; sprzataj(); }
   if (wylaczony || teraz() < budowaPo || typeof document === "undefined") return null;
   try {
     const canvas = document.createElement("canvas"); canvas.width = 2; canvas.height = 2;

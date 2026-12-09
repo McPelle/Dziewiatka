@@ -7,6 +7,7 @@ import { Image, PixelRatio, Platform, Pressable, View } from "react-native";
 import { leniwy } from "./leniwe/leniwy";
 import type { Opcje360 } from "./stroj360/typy";
 import { stroj3d, stroj3dZPamieci, webglDostepny, type OpcjeStroju3D } from "./leniwe/stroj3d";
+import { obrazSprawdzony, obrazWidoczny, zapomnijSprawdzenie } from "./obraz3d/pamiec";
 import type { SponsorzyStroju } from "./sponsorzyStroju";
 import { uriZasobu } from "./uriZasobu";
 import { dekoduj, RODZINA_V } from "../engine/generatorKolnierzy/kod";
@@ -334,15 +335,17 @@ function StrojSvgObraz(p: PropsStroju) {
     naszywka: p.naszywka ? (() => { const u = uriZasobu(p.naszywka!.logo); return u ? { uri: u, tlo: p.naszywka!.tlo, obwodka: p.naszywka!.obwodka, prop: p.naszywka!.prop, promien: p.naszywka!.promien } : null; })() : null,
   } : null;
   const klucz = o ? JSON.stringify(o) : "";
-  const [obraz, setObraz] = useState<string | null>(() => (o ? stroj3dZPamieci(o) : null));
+  // obraz z 3D tylko sprawdzony (dekoduje się, nie jest pustą klatką z utraconego kontekstu WebGL) — inaczej wektor
+  const zPamieci = (oo: OpcjeStroju3D) => { const u = stroj3dZPamieci(oo); return u && obrazSprawdzony(u) ? u : null; };
+  const [obraz, setObraz] = useState<string | null>(() => (o ? zPamieci(o) : null));
   useEffect(() => {
     if (!o) { setObraz(null); return; }
-    const z = stroj3dZPamieci(o); setObraz(z); if (z) return;
+    const z = zPamieci(o); setObraz(z); if (z) return;
     let zyje = true;
-    stroj3d(o).then((u) => { if (zyje && u) setObraz(u); }).catch(() => undefined);
+    stroj3d(o).then(async (u) => { if (zyje && u && (await obrazWidoczny(u)) && zyje) setObraz(u); }).catch(() => undefined);
     return () => { zyje = false; };
   }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!obraz) return <StrojSvgPlaski {...p} />;
   const h = (szer * (tylkoKoszulka ? 80 : 150)) / 100;
-  return <View style={{ width: szer, height: h }}><Image source={{ uri: obraz }} style={{ width: szer, height: h }} resizeMode="contain" /></View>;
+  return <View style={{ width: szer, height: h }}><Image source={{ uri: obraz }} style={{ width: szer, height: h }} resizeMode="contain" onError={() => { zapomnijSprawdzenie(obraz); setObraz(null); }} /></View>;
 }

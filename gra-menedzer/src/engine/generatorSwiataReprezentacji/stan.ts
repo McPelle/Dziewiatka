@@ -27,10 +27,24 @@ export const hakiDnia: ((s: StanGry, sw: StanSwiata, t: string, cichy: boolean) 
 export function ustawSwiat(wl: boolean) { _aktywny = wl; }
 
 // —— katalog (leniwy, wspólny dla wszystkich zapisów) ——
-let _kat: Wpis[] | null = null;
-export const KATALOG_DO = 2060; // kariera do ~30 lat (gospodarze turniejów — generator do 2060+)
-export function wpisy(): Wpis[] { if (!_kat) _kat = katalog(2026, KATALOG_DO).sort((a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id)); return _kat; }
-const wpisPoId = (id: string) => wpisy().find((w) => w.id === id);
+// Katalog jest NIESKOŃCZONY: kolejne edycje wszystkich rozgrywek (pętle „cykl od 2029” w katalog.ts) dobudowywane leniwie, zawsze
+// z zapasem ≥ 12 lat przed bieżącym rokiem gry (eliminacje MŚ startują ~3 lata przed turniejem, decyzje gospodarzy ~7 lat).
+let _kat: Wpis[] | null = null; let _katDo = 0; let _poId = new Map<string, Wpis>();
+export const KATALOG_DO = 2060; // horyzont początkowy; dalej rośnie z czasem gry (bez końca)
+const ZAPAS_KAT = 12, KROK_KAT = 40;
+/** Wpisy katalogu posortowane po dacie, pokrywające co najmniej rok `rok` + 12. */
+export function wpisy(rok = 0): Wpis[] {
+  const cel = Math.max(KATALOG_DO, rok + ZAPAS_KAT);
+  if (!_kat || _katDo < cel) {
+    _katDo = Math.max(KATALOG_DO, cel + (_kat ? KROK_KAT : 0));
+    _kat = katalog(2026, _katDo).sort((a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id));
+    _poId = new Map(_kat.map((w) => [w.id, w]));
+  }
+  return _kat;
+}
+const wpisPoId = (id: string) => { wpisy(); return _poId.get(id); };
+/** Pierwszy indeks wpisu z datą ≥ `od` (wyszukiwanie binarne — dzień nie przegląda całej historii katalogu). */
+function odIndeksu(lista: Wpis[], od: string): number { let a = 0, b = lista.length; while (a < b) { const m = (a + b) >> 1; if (lista[m].data < od) a = m + 1; else b = m; } return a; }
 
 /** Nowy stan: ranking z publikacji FIFA 25.11.2026, ranking kobiet, archiwum finałów MŚ/EURO. */
 function nowyStan(): StanSwiata {
@@ -82,8 +96,10 @@ export function swiatDo(s: StanGry, t: string, cichyWymus = false) {
 // —— jeden dzień ——
 function dzienS(s: StanGry, sw: StanSwiata, t: string, cichy: boolean) {
   const c = nowyCtx(s, sw, t, cichy);
-  // 1) nowe edycje (losowania)
-  for (const w of wpisy()) {
+  // 1) nowe edycje (losowania) — wpisy od dwóch lat wstecz (dni przetwarzane po kolei, starsze dawno utworzone)
+  const rokT = Number(t.slice(0, 4)); const lista = wpisy(rokT);
+  for (let i = odIndeksu(lista, `${rokT - 2}${t.slice(4)}`); i < lista.length; i++) {
+    const w = lista[i];
     if (w.data > t) break;
     if (sw.utw[w.id]) continue;
     sw.utw[w.id] = 1;
@@ -273,6 +289,12 @@ function publikuj(c: Ctx, t: string) {
 
 // —— porządki (rozmiar zapisu) ——
 function przytnij(sw: StanSwiata, rok: number) {
+  // rozmiar zapisu stały w nieskończonej karierze: edycje starsze niż 12 lat usuwane (zwycięzcy zostają w archiwum), znaczniki
+  // „utworzone” starsze niż 2 lata (pętla dnia ich już nie ogląda), archiwum — ostatnie 60 lat + prawdziwa historia sprzed gry
+  for (const e of Object.values(sw.edycje)) if (e.rok < rok - 12) delete sw.edycje[e.id];
+  const prog = `${rok - 2}-08-01`;
+  for (const id of Object.keys(sw.utw)) { const w = wpisPoId(id); if (w && w.data < prog) delete sw.utw[id]; }
+  sw.archiwum = sw.archiwum.filter((a) => a.rok <= 2026 || a.rok >= rok - 60);
   for (const e of Object.values(sw.edycje)) {
     if (e.stan !== "koniec" || e.rok > rok - 3) continue;
     if (e.def === "tow") { delete sw.edycje[e.id]; continue; }

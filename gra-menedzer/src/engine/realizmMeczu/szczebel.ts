@@ -64,7 +64,8 @@ export function oprawaSzczebla(s: StanGry, o: OpcjeOprawy): OprawaSzczebla {
   const grafika = GRAFIKA[medium];
   // sędziowie
   const klubowi = o.spoleczni ?? (sklad.mozliwiKlubowi && tylkoSedziaGlowny(s, poziom));
-  const tablica = szDom === "ekstraklasa" && poj >= 10000 ? "telebim" : CENTRALNY(szDom) || poj >= 2000 ? "elektroniczna" : nisko && szDom !== "A" ? (h % 4 === 0 ? "reczna" : "brak") : "reczna";
+  // telebim: Ekstraklasa od 10 tys. miejsc, 1. Liga na dużych stadionach (≥ 15 tys.) i każdy obiekt z kupionym telebimem (obiekty klubu)
+  const tablica = (szDom === "ekstraklasa" && poj >= 10000) || (szDom === "1liga" && poj >= 15000) || (kd?.obiekty?.telebim ?? 0) > 0 ? "telebim" : CENTRALNY(szDom) || poj >= 2000 ? "elektroniczna" : nisko && szDom !== "A" ? (h % 4 === 0 ? "reczna" : "brak") : "reczna";
   const tablicaZmian = sklad.techniczny ? "elektroniczna" : CENTRALNY(sz) || ZPN_WYZSZY(sz) ? "reczna" : "brak";
   const podajacy = sz === "ekstraklasa" ? 12 : sz === "1liga" ? 8 : sz === "2liga" ? 6 : sz === "3liga" ? 4 : ZPN_WYZSZY(sz) ? 2 : 0;
   const fotoreporterzy = sz === "ekstraklasa" ? 12 + (h % 9) : sz === "1liga" ? 5 + (h % 3) : sz === "2liga" ? 3 : sz === "3liga" ? 2 : ZPN_WYZSZY(sz) ? 1 : (h % 3 === 0 ? 1 : 0);

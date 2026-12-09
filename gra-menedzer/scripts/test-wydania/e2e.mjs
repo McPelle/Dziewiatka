@@ -76,11 +76,13 @@ async function testProfilu(przegl, url, profil, pelny) {
   let krokNazwa = "start", padla = false;
   const zrodlo = new URL(url).origin;
   strona.on("pageerror", (e) => wynik.bledy.push({ krok: krokNazwa, tekst: `wyjątek: ${e.message}\n${(e.stack ?? "").split("\n").slice(1, 5).join("\n")}` }));
-  strona.on("console", (m) => { if (m.type() === "error" && !zaszumione(m.text())) wynik.bledy.push({ krok: krokNazwa, tekst: `console.error: ${m.text().slice(0, 500)}` }); });
+  strona.on("console", (m) => { if (m.type() === "error" && /Failed to load resource: the server responded with a status of 50[234]/.test(m.text())) return; if (m.type() === "error" && !zaszumione(m.text())) wynik.bledy.push({ krok: krokNazwa, tekst: `console.error: ${m.text().slice(0, 500)}` }); });
   strona.on("crash", () => { padla = true; }); strona.on("crash", () => { let oom = ""; try { const d = require("child_process").execSync("dmesg 2>/dev/null | tail -40", { encoding: "utf8" }); const ost = d.split("\n").filter((x) => /out of memory: Killed process \d+ \(chrome/.test(x)).pop(); if (ost) oom = ` · OOM-KILLER systemu (dmesg: ${ost.trim().slice(0, 140)}) — to wina maszyny testowej, nie gry; powtórz test przy wolnej pamięci`; } catch { /* brak dmesg */ } wynik.bledy.push({ krok: krokNazwa, oom: !!oom, tekst: `awaria karty przeglądarki (Page crashed) — pamięć albo WebGL; maszyna: wolne ${Math.round(os.freemem() / 1048576)} MB, obciążenie ${os.loadavg()[0].toFixed(1)}${oom}` }); });
   strona.on("dialog", (d) => { wynik.ostrzezenia.push({ krok: krokNazwa, tekst: `okno dialogowe: ${d.message().slice(0, 200)}` }); d.accept().catch(() => {}); });
   strona.on("requestfailed", (r) => { const u = r.url(); if (u.startsWith(zrodlo) && !/\.(mp3|ogg|wav)(\?|$)/.test(u) && !/net::ERR_ABORTED/.test(r.failure()?.errorText ?? "")) wynik.bledy.push({ krok: krokNazwa, tekst: `nieudane żądanie: ${u.slice(zrodlo.length)} (${r.failure()?.errorText})` }); });
-  strona.on("response", (r) => { const u = r.url(); if (u.startsWith(zrodlo) && r.status() >= 400 && !/favicon/.test(u)) wynik.bledy.push({ krok: krokNazwa, tekst: `HTTP ${r.status()}: ${u.slice(zrodlo.length)}` }); });
+  // 502/503/504 = chwilowa niedostępność hostingu (GitHub Pages) — sprawdzane ponownie na końcu; błąd tylko, gdy plik dalej nie przychodzi
+  const serwer5xx = new Map();
+  strona.on("response", (r) => { const u = r.url(); if (!u.startsWith(zrodlo) || r.status() < 400 || /favicon/.test(u)) return; if ([502, 503, 504].includes(r.status())) { if (!serwer5xx.has(u)) serwer5xx.set(u, { krok: krokNazwa, status: r.status() }); return; } wynik.bledy.push({ krok: krokNazwa, tekst: `HTTP ${r.status()}: ${u.slice(zrodlo.length)}` }); });
 
   let nrZrzutu = 0;
   const zrzut = async (nazwa) => { const f = path.join(kat, `${String(++nrZrzutu).padStart(2, "0")}-${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}.png`); await strona.screenshot({ path: f, timeout: 15000 }).catch(() => {}); return f; };
@@ -271,6 +273,12 @@ async function testProfilu(przegl, url, profil, pelny) {
   });
   await strona.goto("about:blank").catch(() => {}); // zatrzymanie renderowania 3D przed zamknięciem
   await kontekst.close();
+  for (const [u, o] of serwer5xx) {
+    let kod = "";
+    for (let i = 0; i < 3 && kod !== "200"; i++) { try { kod = require("child_process").execSync(`curl -s -o /dev/null -w "%{http_code}" --max-time 30 ${JSON.stringify(u)}`, { encoding: "utf8" }).trim(); } catch { kod = "błąd"; } if (kod !== "200") await new Promise((z) => setTimeout(z, 3000)); }
+    if (kod === "200") wynik.ostrzezenia.push({ krok: o.krok, tekst: `chwilowe HTTP ${o.status} hostingu, ponownie 200: ${u.slice(zrodlo.length)}` });
+    else wynik.bledy.push({ krok: o.krok, tekst: `HTTP ${o.status}: ${u.slice(zrodlo.length)} (ponownie: ${kod})` });
+  }
   return wynik;
 }
 

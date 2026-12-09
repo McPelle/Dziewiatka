@@ -58,6 +58,11 @@ export class PamiecObrazow {
     this.trafienia++;
     const u = URL.createObjectURL(b); this.wstaw(k, u, b.size); return u;
   }
+  /** Usunięcie wpisu (RAM + IndexedDB) — obraz okazał się pusty albo nie do odczytania (np. render na utraconym kontekście). */
+  usun(k: string) {
+    const w = this.ram.get(k); if (w) { this.ram.delete(k); this.bajty -= w.b; zwolnijPozniej(w.u); }
+    void this.idb().then((db) => { if (!db) return; try { db.transaction("o", "readwrite").objectStore("o").delete(k); } catch { /* */ } });
+  }
   /** Zapis nowego obrazu: RAM + IndexedDB. Zwraca adres blob:. */
   zapisz(k: string, b: Blob): string {
     const u = URL.createObjectURL(b); this.wstaw(k, u, b.size);
@@ -88,6 +93,41 @@ export function plotnoDoBloba(c: HTMLCanvasElement, przezroczyste: boolean, jako
         ok(b);
       }, "image/webp", jakosc);
     } catch { ok(null); }
+  });
+}
+
+/** Udział pikseli kryjących (alfa > 8%) w obrazie, 0–1 — na pomniejszonej kopii 48×64 (≈0,1 ms). Pusty obraz (render na
+ *  utraconym kontekście WebGL, kamera w NaN, brak postaci) ma ~0; postać w stroju na przezroczystym tle — kilkanaście procent.
+ *  -1: nie da się zmierzyć (brak płótna 2D, obraz z innego źródła) — traktować jak „nie wiadomo”, nie jak pusty. */
+export function pokrycie(zrodlo: CanvasImageSource): number {
+  try {
+    const c = document.createElement("canvas"); c.width = 48; c.height = 64;
+    const g = c.getContext("2d", { willReadFrequently: true }); if (!g) return -1;
+    g.drawImage(zrodlo, 0, 0, 48, 64);
+    const d = g.getImageData(0, 0, 48, 64).data; let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++;
+    c.width = c.height = 1;
+    return n / (48 * 64);
+  } catch { return -1; }
+}
+/** Próg pustego obrazu postaci (udział pikseli kryjących). */
+export const PROG_PUSTEGO = 0.01;
+
+// obrazy sprawdzone (dekodują się i mają treść) — UI pokazuje od razu tylko takie, resztę przepuszcza przez obrazWidoczny
+const sprawdzone = new Set<string>();
+export const obrazSprawdzony = (u: string) => sprawdzone.has(u);
+export const zapomnijSprawdzenie = (u: string) => { sprawdzone.delete(u); };
+/** Czy obraz pod adresem się dekoduje i ma treść (nie jest pustą klatką — np. zapisaną w IndexedDB przez wersję 1.4, gdy iOS
+ *  zabrał kontekst WebGL w trakcie renderu, albo adres blob: już zwolniony). Wynik pozytywny zapamiętany dla adresu. */
+export function obrazWidoczny(u: string): Promise<boolean> {
+  if (sprawdzone.has(u)) return Promise.resolve(true);
+  if (typeof Image === "undefined" || typeof document === "undefined") return Promise.resolve(true);
+  return new Promise<boolean>((ok) => {
+    const img = new Image();
+    const gotowe = () => { const pk = pokrycie(img); const dobry = pk < 0 || pk >= PROG_PUSTEGO; if (dobry) { if (sprawdzone.size > 400) sprawdzone.clear(); sprawdzone.add(u); } img.src = ""; ok(dobry); };
+    img.onload = () => { if (img.decode) img.decode().then(gotowe, gotowe); else gotowe(); };
+    img.onerror = () => ok(false);
+    img.src = u;
   });
 }
 

@@ -194,7 +194,7 @@ function sprawdzEdycje(sw: StanSwiata) {
   console.log(`karne bez dogrywki (Copa/U-17/Finalissima): ${karneBez}`);
   // kryteria tabel: eliminacje MŚ wszystkich konfederacji, Copa i Złoty Puchar — bilans (k: "b"); EURO i el. EURO — mecze bezpośrednie
   for (const e of Object.values(E)) {
-    const bil = /^elms/.test(e.id) || /^(copa|gc20|cnl|sudu|preo|concu)/.test(e.id), h2h = /^(euro|eleuro|ln20|pna20|elpna|pa20|elpa|ms20|meu|msu|msk)/.test(e.id);
+    const bil = /^elms\d/.test(e.id) || /^(copa|gc20|cnl|sudu|preo|concu)/.test(e.id), h2h = /^(euro|eleuro|ln20|pna20|elpna|pa20|elpa|ms20|meu|msu|msk)/.test(e.id);
     for (const g of e.grupy) { if (bil) ok(g.k === "b", `${e.id} grupa ${g.n}: kryteria bez bilansu przed meczami bezpośrednimi`); if (h2h) ok(g.k !== "b", `${e.id} grupa ${g.n}: kryteria bilansu zamiast meczów bezpośrednich`); }
   }
   // CAF → baraż interkontynentalny tylko zwycięzca; baraż interkontynentalny: rozstawieni w finałach, ścieżki bez dwóch drużyn jednej konfederacji
@@ -214,7 +214,7 @@ function sprawdzEdycje(sw: StanSwiata) {
   const dniDruzyny: Record<string, string[]> = {};
   for (const e of Object.values(E)) {
     if (e.kat !== "A") continue;
-    const turniej = e.def === "turniej" || e.def === "goldcup" || e.def === "cnl" && false;
+    const turniej = e.def === "turniej" || e.def === "goldcup" || e.def === "elim-chan"; // el. CHAN — tylko zawodnicy lig krajowych, poza oknami (jak turniej finałowy)
     for (const m of e.mecze) {
       if (!m.real && !turniej && !["ln", "ln18"].includes(e.def) || (["ln", "ln18"].includes(e.def) && !m.real && !/finał|o 3\./.test(m.f))) {
         if (!(e.def === "ln" || e.def === "ln18") || !/półfinał|finał|3\. miejsce/.test(m.f)) ok(!!oknoDnia(m.d) || e.def === "cnl" || e.def === "finalissima" && !!oknoDnia(m.d), `${e.id}: mecz ${m.a}–${m.b} (${m.f}) ${m.d} poza oknem FIFA`);

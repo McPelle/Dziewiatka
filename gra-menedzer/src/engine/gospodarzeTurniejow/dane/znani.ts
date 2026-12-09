@@ -45,6 +45,8 @@ export const ZNANI: Partial<Record<KluczT, Record<number, Znany>>> = {
   msu17k: Object.fromEntries([2025, 2026, 2027, 2028, 2029].map((r) => [r, { kraje: ["MAR"], decyzja: "2024-03-14", zrodlo: "FIFA Council 2024 — MŚ U-17 kobiet co roku w Maroku 2025–2029" }])),
   kms: { 2025: { kraje: ["USA"], decyzja: "2023-06-23", zrodlo: "inside.fifa.com 'fifa council appoints united states as host of new and expanded fifa club world cup'" } },
   kmsk: { 2028: { kraje: ["USA"], decyzja: "2025-10", uwaga: "Pierwsze Klubowe Mistrzostwa Świata kobiet (5–30.01.2028).", zrodlo: "inside.fifa.com — Women's Club World Cup 2028 (USA)" } },
+  // Puchar Arabski FIFA: Katar trzy kolejne edycje (2025, 2029, 2033) — decyzja FIFA i Katarskiej Federacji (2024)
+  arab: Object.fromEntries([2025, 2029, 2033].map((r) => [r, { kraje: ["QAT"], decyzja: "2024", uwaga: r === 2025 ? undefined : "Katar gospodarzem trzech kolejnych edycji (2025, 2029, 2033).", zrodlo: "inside.fifa.com — FIFA Arab Cup Qatar 2025, 2029, 2033; en.wikipedia FIFA Arab Cup" }])),
   io: {
     2028: { kraje: ["USA"], miasto: "Los Angeles", decyzja: "2017-09-13", stadiony: ST_IO2028, zrodlo: "Sesja MKOl Lima 13.09.2017" },
     2032: { kraje: ["AUS"], miasto: "Brisbane", decyzja: "2021-07-21", stadiony: ST_IO2032, zrodlo: "Sesja MKOl Tokio 21.07.2021" },
@@ -118,6 +120,7 @@ export const ZNANI: Partial<Record<KluczT, Record<number, Znany>>> = {
 export const HISTORIA: Partial<Record<KluczT, [number, string[]][]>> = {
   ms: [[1930, ["URU"]], [1934, ["ITA"]], [1938, ["FRA"]], [1950, ["BRA"]], [1954, ["SUI"]], [1958, ["SWE"]], [1962, ["CHI"]], [1966, ["ENG"]], [1970, ["MEX"]], [1974, ["GER"]], [1978, ["ARG"]],
     [1982, ["ESP"]], [1986, ["MEX"]], [1990, ["ITA"]], [1994, ["USA"]], [1998, ["FRA"]], [2002, ["KOR", "JPN"]], [2006, ["GER"]], [2010, ["RSA"]], [2014, ["BRA"]], [2018, ["RUS"]], [2022, ["QAT"]]],
+  arab: [[1963, ["LBN"]], [1964, ["KUW"]], [1966, ["IRQ"]], [1985, ["KSA"]], [1988, ["JOR"]], [1992, ["SYR"]], [1998, ["QAT"]], [2002, ["KUW"]], [2012, ["KSA"]], [2021, ["QAT"]]],
   euro: [[1960, ["FRA"]], [1964, ["ESP"]], [1968, ["ITA"]], [1972, ["BEL"]], [1976, ["SRB"]], [1980, ["ITA"]], [1984, ["FRA"]], [1988, ["GER"]], [1992, ["SWE"]], [1996, ["ENG"]], [2000, ["BEL", "NED"]],
     [2004, ["POR"]], [2008, ["AUT", "SUI"]], [2012, ["POL", "UKR"]], [2016, ["FRA"]], [2020, ["ENG", "ITA", "ESP", "GER", "NED", "DEN", "SCO", "HUN", "ROU", "AZE", "RUS"]], [2024, ["GER"]]],
   copa: [[1993, ["ECU"]], [1995, ["URU"]], [1997, ["BOL"]], [1999, ["PAR"]], [2001, ["COL"]], [2004, ["PER"]], [2007, ["VEN"]], [2011, ["ARG"]], [2015, ["CHI"]], [2016, ["USA"]], [2019, ["BRA"]], [2021, ["BRA"]]],

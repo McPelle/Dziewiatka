@@ -19,6 +19,8 @@ import type { MeczOpis } from "../../engine/generatorNaszywek/typy";
 import { planReklamStadionu as planSilnika, type NosnikReklamy, type PlanReklamStadionu } from "../../engine/reklamyStadionu";
 import type { ObrysTrybuny } from "./stadion3d";
 import { logoSponsora } from "../logoSponsora";
+import { planBandTV, type PlanBandTV } from "../../engine/reklamyStadionu/bandyTV";
+import { czyPlansza, rysujPlanszeBandy } from "./zasoby/planszeBand";
 import { barwyKlubu } from "../../data/barwy";
 import { DL, SZ } from "./trybuny3d";
 
@@ -44,14 +46,16 @@ export function planReklamStadionu(s: StanGry | null, klub: Klub): NosnikReklamy
   return out;
 }
 
-/** Marki na bandach (stadion3d.ts → bandy): umowy klubu z nośnikiem „bandy/banery”, dopełnione lokalnymi firmami;
- *  stadion czysty — plansze rozgrywek. */
-export function sponsorzyBand(s: StanGry | null, klub: Klub, lokalne: string[]): string[] {
-  let p: PlanReklamStadionu | null = null; try { p = planReklam(s, klub); } catch { p = null; }
-  if (p?.czysty) return ["Fair Play", "Szacunek dla rywala", "Respektuj sędziego", "Stop rasizmowi"];
-  const lista = p?.bandy.lista ?? [];
-  return [...lista, ...lokalne.filter((x) => !lista.includes(x))].slice(0, Math.max(8, lista.length + 2));
+/** Plan band w transmisji (engine/reklamyStadionu/bandyTV): rodzaj (LED / statyczne / banery), rotacja i treść — tylko aktywne
+ *  umowy klubu, brak sponsora → plansze klubu i ligi; stadion czysty — rozgrywki i fair play. */
+export function planBand(s: StanGry | null, klub: Klub): PlanBandTV { return planBandTV(s, klub, meczReklam); }
+
+/** Marki/plansze na bandach (stadion3d.ts → bandy). `lokalne` — zgodność wywołania (firmy bez umowy nie trafiają już na bandy). */
+export function sponsorzyBand(s: StanGry | null, klub: Klub, _lokalne?: string[]): string[] {
+  try { return planBand(s, klub).lista; } catch { return []; }
 }
+/** Czy bandy meczu są ekranami LED (rotacja reklam, animacja gola, plansze rozgrywek). */
+export function ledBand(s: StanGry | null, klub: Klub): boolean { try { return planBand(s, klub).led; } catch { return klub.poziom <= 3; } }
 
 /** Tekstura z logo (SVG → canvas, przezroczyste tło). Rysowana asynchronicznie; do tego czasu — sam napis. */
 function teksturaLogo(nazwy: string[], w: number, h: number, tlo: string | null, kafelki = false): THREE.CanvasTexture {
@@ -79,6 +83,7 @@ function atlasLogo(komorki: { nazwa: string; tlo: string }[]): { tex: THREE.Canv
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   komorki.forEach((k, i) => {
     const cx = (i % kol) * CW, cy = Math.floor(i / kol) * CH;
+    if (czyPlansza(k.nazwa)) { rysujPlanszeBandy(x, k.nazwa, cx, cy, CW, CH); return; }
     x.fillStyle = k.tlo; x.fillRect(cx, cy, CW, CH);
     const ciemne = new THREE.Color(k.tlo).getHSL({ h: 0, s: 0, l: 0 }).l < 0.45;
     x.fillStyle = ciemne ? "#ffffff" : "#1b1f24"; x.font = "bold 54px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(k.nazwa.toUpperCase(), cx + CW / 2, cy + CH / 2, CW * 0.9);
@@ -163,10 +168,13 @@ export function dodajSponsorowStadionu(grupa: THREE.Group, s: StanGry | null, kl
     }
   }
   // niższe ligi: banery z plandeki na barierce wokół boiska (barierka stadion3d: z = ±(SZ/2 + 3), wys. 1,05 m)
-  if (o.nisko && pelny.bandy.rodzaj === "banery" && pelny.bandy.lista.length) {
-    const lista = pelny.bandy.lista.slice(0, 8), tla = ["#ffffff", "#f3e7c9", "#1e3d8f", "#2f6b35", "#c8102e"];
+  const pb = (() => { try { return planBand(s, klub); } catch { return null; } })();
+  if (o.nisko && pb && pb.rodzaj === "banery" && pb.lista.length) { // klasa A kilka, B 1–3, C najwyżej jeden (bandyTV)
+    const lista = pb.lista.slice(0, pb.maxBanerow || 8), tla = ["#ffffff", "#f3e7c9", "#1e3d8f", "#2f6b35", "#c8102e"];
     const idx = lista.map((nz, j) => kom(nz, tla[(j * 3 + nz.length) % tla.length]));
-    zad.push((uv, q) => { let j = 0; for (const z of [SZ / 2 + 2.96, -SZ / 2 - 2.96]) for (let x = -DL / 2 + 8; x <= DL / 2 - 8 && j < idx.length * 2; x += 13, j++) { if (j % 3 === 2) continue; q.dodaj(new THREE.Vector3(x, 0.62, z), 3, 0.85, z > 0 ? Math.PI : 0, uv(idx[j % idx.length]), (j % 2 ? 0.03 : -0.02)); } }); // twarzą do boiska
+    // mało banerów (klasa B/C) — tylko na barierce naprzeciw kamery głównej, po jednym; więcej — obie strony, co trzecie pole wolne
+    const ile = idx.length <= 3 ? idx.length : idx.length * 2;
+    zad.push((uv, q) => { let j = 0, n = 0; for (const z of [-SZ / 2 - 2.96, SZ / 2 + 2.96]) for (let x = -DL / 2 + 8 + (idx.length <= 3 ? 18 : 0); x <= DL / 2 - 8 && n < ile; x += idx.length <= 3 ? 21 : 13, j++) { if (idx.length > 3 && j % 3 === 2) continue; q.dodaj(new THREE.Vector3(x, 0.62, z), 3, 0.85, z > 0 ? Math.PI : 0, uv(idx[n % idx.length]), (j % 2 ? 0.03 : -0.02)); n++; } }); // twarzą do boiska
   }
   if (komorki.length && zad.length) { const at = atlasLogo(komorki), q = new Kwadraty(); for (const f of zad) f(at.uv, q); const m = q.mesh(at.tex); if (m) { m.name = "reklamyAtlas"; g.add(m); } }
   if (!o.lekka) g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = true; });

@@ -19,11 +19,10 @@ import { czesciDetalu } from "./zasobyBlender";
 import { dzisiaj } from "../../engine/dzien";
 const miesiacGry = (s: StanGry | null) => { try { return s ? dzisiaj(s).data.getMonth() + 1 : 9; } catch { return 9; } };
 import { materialMurawy, ustawMurawe, wariantKoszenia } from "./zasoby/murawa";
-import { rysujReklame, teksturaReklamy, zaladujReklamy } from "./zasoby/reklamy";
-import { logoSponsora, uriLogo } from "../logoSponsora";
+import { rysujReklame, zaladujReklamy } from "./zasoby/reklamy";
 import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBramki";
-import { dodajSponsorowStadionu, sponsorzyBand } from "./sponsorzyStadionu3d";
-import { rodzajBand } from "../../engine/reklamyStadionu";
+import { dodajSponsorowStadionu, ledBand, sponsorzyBand } from "./sponsorzyStadionu3d";
+import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
 import { GLSL_RUCH, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d";
 import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, ubiorKibica, uniformyBarw, zimaZDaty } from "./zasoby/ubiorKibicow";
@@ -172,20 +171,7 @@ export interface Ledy { aktualizuj: (dt: number) => void; gol: (kolor: string, a
 
 function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"]): { g: THREE.Group; ledy?: Ledy } {
   const g = new THREE.Group();
-  const tex = (tekst: string, i: number) => {
-    const tr = teksturaReklamy(tekst); if (tr) return tr; // projekt marki: atlas (fikcyjni sponsorzy) albo tablica w locie (firmy lokalne)
-    const c = canvas(512, 64), x = c.getContext("2d")!;
-    const kol = paleta[i % paleta.length];
-    x.fillStyle = kol; x.fillRect(0, 0, 512, 64);
-    x.fillStyle = new THREE.Color(kol).getHSL({ h: 0, s: 0, l: 0 }).l > 0.55 ? "#111" : "#fff"; x.font = "bold 40px Arial"; x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillText(tekst.toUpperCase().slice(0, 22), 256, 34);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    // logo marki (logoSponsora: znak + krój z DNA nazwy, to samo co na koszulkach i ekranie sponsorów) — podmienia napis po wczytaniu SVG
-    if (typeof Image !== "undefined" && !/reklama tutaj/i.test(tekst)) { const im = new Image(); im.onload = () => { const L = logoSponsora(tekst, { uklad: "poziomy" }), sk = Math.min(470 / L.w, 54 / L.h), w = L.w * sk, h = L.h * sk;
-      x.fillStyle = "#f6f6f2"; x.fillRect(0, 0, 512, 64); x.drawImage(im, 256 - w / 2, 32 - h / 2, w, h); t.needsUpdate = true; }; im.src = uriLogo(tekst, { uklad: "poziomy" }); }
-    return t;
-  };
-  const lista = sponsorzy.length ? sponsorzy : ["Twoja reklama tutaj", "Sklep u Basi", "Auto-Serwis", "Piekarnia"];
+  const lista = (sponsorzy.length ? sponsorzy : ["Twoja reklama tutaj"]).slice(0, led ? 8 : 16); // LED: pas ≤ 8 × 512 px (limit tekstur telefonu 4096)
   // LED: jeden długi pas ze wszystkimi reklamami (siatka pikseli), przewijany w zsynchronizowanym rytmie na wszystkich bandach
   let pas: THREE.CanvasTexture | undefined, golTex: THREE.CanvasTexture | undefined, golCanvas: HTMLCanvasElement | undefined;
   const matyLed: THREE.MeshStandardMaterial[] = [];
@@ -199,17 +185,18 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
     pas = new THREE.CanvasTexture(c); pas.colorSpace = THREE.SRGBColorSpace; pas.wrapS = THREE.RepeatWrapping; pas.repeat.x = 1 / n;
     golCanvas = canvas(512, 64); golTex = new THREE.CanvasTexture(golCanvas); golTex.colorSpace = THREE.SRGBColorSpace;
   }
-  let i = 0;
-  const segment = (x: number, z: number, rot: number, w: number) => {
-    const mat = led
-      ? new THREE.MeshStandardMaterial({ map: pas, emissive: new THREE.Color(0xffffff), emissiveMap: pas, emissiveIntensity: 0.55, roughness: 0.5 })
-      : new THREE.MeshStandardMaterial({ map: tex(lista[i % lista.length], i), roughness: 0.6 });
-    if (led) matyLed.push(mat);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.9, 0.15), mat); m.position.set(x, 0.45, z); m.rotation.y = rot; m.castShadow = true; g.add(m); i++;
-  };
+  // wszystkie segmenty jako JEDNA siatka (bandyScalone: 1 wywołanie rysowania); drukowane — wspólny atlas canvas
+  let i = 0; const segs: SegmentBandy[] = [];
+  const segment = (x: number, z: number, rot: number, w: number) => { segs.push({ x, z, rot, w, i: i++ % lista.length }); };
   const W = 10;
   for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); segment(x, SZ / 2 + odl, Math.PI, W - 0.2); }
   for (const sx of [-1, 1]) for (const z of [-24, -14, 14, 24]) segment(sx * (DL / 2 + 4.5), z, sx * Math.PI / 2, W - 0.2);
+  if (typeof document !== "undefined") {
+    const at = led ? null : atlasBand(lista);
+    const mat = led ? new THREE.MeshStandardMaterial({ map: pas, emissive: new THREE.Color(0xffffff), emissiveMap: pas, emissiveIntensity: 0.55, roughness: 0.5 }) : new THREE.MeshStandardMaterial({ map: at!.tex, roughness: 0.6 });
+    if (led) matyLed.push(mat);
+    const m = new THREE.Mesh(geometriaBand(segs, at?.uv), mat); m.name = "bandy"; m.castShadow = true; g.add(m);
+  }
   if (!led || !pas || !golTex || !golCanvas) return { g };
   // rytm: reklama stoi ~5 s, potem płynnie przesuwa się na następną (0,6 s)
   let tPas = 0, golT = 0, golKolor = "#c8102e", golAkcent = "#ffffff", golNapis = "GOOOL!", plansza = false;
@@ -422,7 +409,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const lokalne = lokalneFirmy(klub.nazwa, klub.miasto ?? "", 8);
   const sponsorzy = sponsorzyBand(s, klub, lokalne); // sponsorzyStadionu3d: umowy z nośnikiem „bandy” (aktywne), czysty stadion w pucharach
   let ledy: Ledy | undefined;
-  if (!nisko) { const b = bandy(sponsorzy, rodzajBand(klub) === "LED", ks.bieznia ? 1.9 : 4, paletaBand(klub.nazwa, kol1, kol2)); grupa.add(b.g); ledy = b.ledy; }
+  if (!nisko) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? 1.9 : 4, paletaBand(klub.nazwa, kol1, kol2)); grupa.add(b.g); ledy = b.ledy; }
   else {
     // barierki z rur (jedna scalona siatka zamiast ~80 osobnych)
     const g = new Geo(), rura = kolor(0x9aa0a6);
