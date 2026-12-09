@@ -20,7 +20,7 @@ export const FIRMY_OCHRONY: Record<FirmaOchrony, { nazwa: string; stawka: number
   premium: { nazwa: "„Tarcza Arena Services” — firma stadionowa", stawka: 320, jakosc: 0.88, opis: "Specjaliści od meczów podwyższonego ryzyka: wywiad kibicowski, monitoring, grupy interwencyjne.", licencja: true },
 };
 export interface UstawieniaOchrony { firma: FirmaOchrony; obsada: number /* 1 = minimum ustawowe */; wsparcieOpraw?: boolean }
-export const ustawieniaOchrony = (s: StanGry): UstawieniaOchrony => (s.ochrona ??= { firma: (s.kluby[s.mojKlub]?.pojemnosc ?? 0) < 1000 ? "wolontariusze" : "lokalna", obsada: 1.1 }); // małe boiska: porządkowi-wolontariusze (bez imprezy masowej)
+export const ustawieniaOchrony = (s: StanGry): UstawieniaOchrony => (s.ochrona ??= { firma: (s.kluby[s.mojKlub]?.pojemnosc ?? 0) < 1000 || (s.kluby[s.mojKlub]?.poziom ?? 1) >= 5 ? "wolontariusze" : "lokalna", obsada: 1.1 }); // małe boiska: porządkowi-wolontariusze (bez imprezy masowej)
 
 export interface Zabezpieczenie {
   masowa: boolean; podwyzszoneRyzyko: boolean; minimum: number; ochroniarze: number; koordynatorzy: number;
@@ -30,7 +30,10 @@ export interface Zabezpieczenie {
 /** Plan zabezpieczenia meczu u siebie: ile osób wymaga ustawa, ile wystawia firma, ile policji, koszt. */
 export function planZabezpieczenia(s: StanGry, kd: Klub, widzowie: number, ryzyko: boolean): Zabezpieczenie {
   const u = ustawieniaOchrony(s);
-  const masowa = kd.pojemnosc >= 1000 && widzowie > 0;
+  // Łatka 1.3: od IV ligi w dół klub, który nie spodziewa się tysiąca widzów, udostępnia najwyżej 999 miejsc (częsta praktyka
+  // klubów amatorskich na dawnych dużych stadionach) — mecz nie jest wtedy imprezą masową; wcześniej okręgówka na stadionie
+  // na 1000+ miejsc płaciła licencjonowanej ochronie ~3 tys. zł za mecz przy 80 widzach.
+  const masowa = kd.pojemnosc >= 1000 && widzowie > 0 && (kd.poziom <= 4 || widzowie >= 1000);
   const naTrzysta = ryzyko ? 15 : 10;
   const minimum = masowa ? Math.ceil(widzowie / 300) * naTrzysta : Math.max(widzowie > 0 ? 4 : 0, Math.ceil(widzowie / 120));
   let firma = u.firma;

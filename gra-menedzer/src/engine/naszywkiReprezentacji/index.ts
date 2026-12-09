@@ -15,6 +15,7 @@ export { KATALOG, PO_KLUCZU, ROZGRYWKI_MECZOWE, KATEGORIE_WSZYSTKIE, KONFEDERACJ
 export { wpisDlaRozgrywek, uzupelnijNaszywkiReprezentacji, wpisZastepczy, KAMPANIE_TEKST } from "./dobor";
 export { obrazEdycji, logoEdycji, gospodarzeR, rokEdycji, type ObrazR, type OpisEdycji } from "./edycja";
 export { rysuj } from "./rysunek";
+export { LOGA_OFICJALNE, logoOficjalne, rejestrujLogaOficjalne, type LogoOficjalne } from "./oficjalne";
 
 type Odznaka = Extract<Emblemat, { typ: "odznaka" }> & { klucz?: string; gosp?: string[]; kat?: string };
 const WZOR_REPR: Partial<Record<Odznaka["wzor"], ReprRodzaj>> = {

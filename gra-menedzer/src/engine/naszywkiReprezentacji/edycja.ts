@@ -10,6 +10,7 @@ import { nazwaKraju } from "../generatorSwiataReprezentacji/kraje";
 import type { StanGry } from "../types";
 import { PO_KLUCZU, type RozgrywkaR } from "./katalog";
 import { rysuj, type EdycjaRys, type Tryb } from "./rysunek";
+import { logoOficjalne } from "./oficjalne";
 
 /** Rok najbliższej edycji turnieju cyklu `cykl` w dniu meczu (eliminacje i turniej — ten sam rok turnieju). */
 export function rokEdycji(cykl: string | undefined, data: Date, eliminacje = false): number | undefined {
@@ -43,6 +44,14 @@ export const kluczObrazu = (o: OpisEdycji, tryb: Tryb) => `${tryb}|${o.klucz}|${
 /** Obraz (naszywka albo logo) edycji. Nieznany klucz — null. */
 export function obrazEdycji(o: OpisEdycji, tryb: Tryb = "naszywka", r0?: RozgrywkaR): ObrazR | null {
   const r = r0 ?? PO_KLUCZU[o.klucz]; if (!r) return null;
+  // prawdziwy plik logo (assets/naszywki, rejestr oficjalne.ts — wypełnia go warstwa UI) ma pierwszeństwo przed rysunkiem
+  const of = logoOficjalne(r.klucz, o.rok, o.wariant, tryb);
+  if (of) {
+    const ko = `of|${of.id}|${tryb}`; const po = PAMIEC.get(ko); if (po) return po;
+    const h = 100, w = Math.round(h * of.prop * 100) / 100;
+    const out: ObrazR = { uri: of.uri, prop: of.prop, w, h, real: true, svg: `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image width="${w}" height="${h}" href="${of.uri}" xlink:href="${of.uri}"/></svg>` };
+    PAMIEC.set(ko, out); return out;
+  }
   const k = kluczObrazu(o, tryb); const p = PAMIEC.get(k); if (p) return p;
   const real = REAL.has(`${r.klucz}|${o.rok}`);
   const cel = r.typ === "eliminacje" && o.rok ? (r.cykl === "ms" ? `WORLD CUP ${o.rok}` : r.cykl === "euro" ? `EURO ${o.rok}` : String(o.rok)) : undefined;

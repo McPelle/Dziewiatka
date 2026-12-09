@@ -55,3 +55,19 @@ Jedna zasada: **to samo źródło pieniędzy dla gracza i AI**. Klub AI żyje z 
   umowa promocyjna (`nazwaDotacji`, `premiaSamorzaduZaAwans`).
 
 Weryfikacja: `scripts/ekonomia-rownowaga/tester.ts` (README tam).
+
+## Łatka 1.3 — balans szczebli 5–8 (IV liga … klasa A/B)
+
+- **Diety amatorów** (`placeWyplacane`, `POZIOM_DIET = 6`, `UDZIAL_DIET`): od szczebla 6 klub płaci pełną kwotę tylko
+  jedenastce, pozostałym amatorom 30% (zwrot dojazdu) — tak jak klub gracza w `sezon.ts`; teraz także kluby AI, plan budżetu
+  (fundusz płac × 0,84) i dopłata właściciela gracza (`ulozPlanGracza`). Wcześniej gracz dostawał dotację/dopłatę na pełne
+  pensje, a płacił diety.
+- **Ochrona AI** od IV ligi 0,8–2 zł/widz (mecz poniżej 1000 widzów nie jest imprezą masową); w `bezpieczenstwo.ts` klub
+  szczebla 5+ udostępnia 999 miejsc, gdy nie spodziewa się tłumu (bez licencjonowanej firmy przy 80 widzach).
+- **Frekwencja derbów/zgody** od IV ligi: „komplet” liczony od skali szczebla (WIDZOWIE × 6 / × 4), nie od pojemności dawnego
+  dużego stadionu.
+- **Program „KLUB”** tylko raz (region.ts); grant akademii od IV ligi w dół to mały grant lokalnej fundacji.
+- **Obiekt** klasy A/B w planie 4,5–6 tys. zł (koszty murawy w grze); **sztab** IV/V ligi — wyższy narzut gracza.
+
+Pomiar: `scripts/finanse/symuluj-finanse.ts` (kolumna „saldo %” = zmiana kasy / przychody planu) i
+`scripts/ekonomia-rownowaga/tester.ts --szczeble 5,6,7,8,B`.

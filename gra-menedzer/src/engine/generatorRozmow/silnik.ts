@@ -98,7 +98,7 @@ function slotyRozmowy(s: StanGry, r: Rozmowca, kx: Kontekst, cel: Record<string,
     pozycjaMs: PORZ_MS[kx.pozycja - 1] ?? `${kx.pozycja}.`,
     prezesNastroj: s.zarzad >= 70 || kx.strefa === "awans" ? "[Jestem zadowolony, ale apetyt rośnie.|Ludzie w mieście są zachwyceni — oby tak dalej.|Na meczach coraz więcej ludzi.]" : s.zarzad < 45 || kx.strefa === "spadek" || kx.strefa === "dol" ? "[Cierpliwość zarządu nie jest z gumy.|Ludzie w mieście gadają, a ja muszę coś odpowiadać.|Sponsor pyta, czy to ma sens.]" : "[Nie jest źle, ale nie jest też dobrze.|Muszę wiedzieć, czy idziemy w dobrą stronę.|Środek tabeli nikogo nie rozgrzewa.]",
     godzina: kx.szczebel === "amator" ? wez(losGry, ["17:30", "18:00", "18:30", "19:00"]) : wez(losGry, GODZINY),
-    celZarzadu: s.cel, celZarzaduKrotko: /awans/i.test(s.cel) ? "w strefie awansu" : /utrzym/i.test(s.cel) ? "nad kreską" : "w górnej połowie",
+    celZarzadu: s.cel, celZarzaduKrotko: celZarzaduKrotko(s.cel),
     strataLiczba: String(9 + (haszDna(String(kx.kolejka)) % 9)),
     wiek: r.wiek,
     poraOpis: ({ zima: "[Na zewnątrz sypie śnieg.|Mróz szczypie w uszy.|Szyby zaparowane od zimna.|Z dachu kapie roztopiony śnieg.]", wiosna: "[Pachnie świeżo skoszoną trawą.|Kwietniowe słońce przebija się przez chmury.|Za płotem kwitną mirabelki.]", lato: "[Upał nie odpuszcza nawet wieczorem.|Muchy brzęczą przy oknie.|Asfalt na parkingu jeszcze grzeje.]", jesien: "[Liście zalegają przy bandach.|Mgła wisi nad boiskiem.|Robi się szaro już po siedemnastej.|Wiatr szarpie flagami przy trybunie.]" } as Record<string, string>)[kx.poraRoku],
@@ -267,6 +267,19 @@ const DIALOG: Gramatyka = {
 // ——— odbiór ———
 const BAZA_TONU: Record<TonOdp, number> = { wspierajacy: 0.45, stanowczy: 0.22, zartobliwy: 0.12, obietnica: 0.5, grozba: -0.15, krytyczny: -0.08, neutralny: 0.15 };
 function powagaTematu(t: DefTematu, c: Ctx): number { return typeof t.powaga === "function" ? t.powaga(c) : t.powaga ?? 0.4; }
+/** Cel zarządu w formie do zdania „do końca rundy będziemy {celZarzaduKrotko}” (łatka 1.3: także cel miejsca w najniższej
+ *  klasie — „Miejsce w pierwszej ósemce” → „w pierwszej ósemce” — i puchary w Ekstraklasie). */
+export function celZarzaduKrotko(cel: string | undefined): string {
+  const c = (cel ?? "").trim();
+  const miejsce = /^miejsce\s+(w\s+.+)$/i.exec(c);
+  if (miejsce) return miejsce[1].charAt(0).toLowerCase() + miejsce[1].slice(1);
+  if (/puchar|europ/i.test(c)) return "w strefie pucharowej";
+  if (/awans/i.test(c)) return "w strefie awansu";
+  if (/utrzym/i.test(c)) return "nad kreską";
+  if (/podium|czołow|top/i.test(c)) return "w czołówce";
+  return "w górnej połowie";
+}
+
 export function ocenOdbior(c: Ctx, t: DefTematu | undefined, ton: TonOdp): { odbior: Odbior; wynik: number } {
   const os = c.r.os, pw = t ? powagaTematu(t, c) : 0.4;
   const zaufanie = (c.r.z?.relacja ?? 60) / 100, sym = sympatia(c.s, c.r.klucz);

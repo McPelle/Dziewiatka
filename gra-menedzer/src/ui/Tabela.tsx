@@ -74,7 +74,7 @@ export function Tabela({ s }: { s: StanGry }) {
           {s.ligi.map((l) => {
             const ak = l.poziom === poziom;
             return (
-              <Pressable key={l.poziom} onPress={() => setPoziom(l.poziom)} onLayout={(e) => { pozycjeLig.current[l.poziom] = e.nativeEvent.layout.x; if (l.poziom === poziom && !przewinieto.current) { przewinieto.current = true; pasekLig.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 12), animated: false }); } }}
+              <Pressable key={l.poziom} onPress={() => setPoziom(l.poziom)} accessibilityRole="tab" accessibilityState={{ selected: ak }} onLayout={(e) => { pozycjeLig.current[l.poziom] = e.nativeEvent.layout.x; if (l.poziom === poziom && !przewinieto.current) { przewinieto.current = true; pasekLig.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 12), animated: false }); } }}
                 style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: ak ? M.akcent : K.linia, backgroundColor: ak ? "rgba(255,196,0,0.16)" : "rgba(255,255,255,0.04)" }}>
                 <LogoLigi nazwa={l.nazwa} poziom={l.poziom} rozmiar={16} plakietka />
                 <Text style={{ color: ak ? M.akcent : K.tekst, fontWeight: ak ? "900" : "700", fontSize: 13 }}>{nazwaLigi(l.nazwa)}</Text>
@@ -88,7 +88,7 @@ export function Tabela({ s }: { s: StanGry }) {
         {WIDOKI.map(([id, n]) => {
           const ak = widok === id;
           return (
-            <Pressable key={id} onPress={() => setWidok(id)} style={{ height: 48, justifyContent: "center", paddingHorizontal: 12, borderBottomWidth: 3, borderBottomColor: ak ? M.akcent : "transparent" }}>
+            <Pressable key={id} onPress={() => setWidok(id)} accessibilityRole="tab" accessibilityState={{ selected: ak }} style={{ height: 48, justifyContent: "center", paddingHorizontal: 12, borderBottomWidth: 3, borderBottomColor: ak ? M.akcent : "transparent" }}>
               <Text style={{ color: ak ? K.tekst : K.szary, fontWeight: ak ? "900" : "600", fontSize: 14, lineHeight: 20 }}>{n}</Text>
             </Pressable>
           );
@@ -100,7 +100,7 @@ export function Tabela({ s }: { s: StanGry }) {
         <NaglowekZakladki znak={<View style={{ width: 48, height: 46, alignItems: "center", justifyContent: "center", overflow: "hidden" }}><LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={36} znak maxSzer={46} plakietka /></View>}
           nadtytul={widok === "tabela" ? `Tabela · ${tabela.length} drużyn` : WIDOKI.find(([id]) => id === widok)?.[1].replace("⭐ ", "") ?? "Tabela"} tytul={nazwaLigi(liga.nazwa)}
           prawy={widok === "tabela" ? (
-            <Pressable onPress={() => setPelna((x) => !x)} accessibilityLabel="Przełącz kolumny tabeli" style={[st.przyciskMaly, { minHeight: 44, justifyContent: "center", marginBottom: 0, paddingHorizontal: 10 }]}>
+            <Pressable onPress={() => setPelna((x) => !x)} accessibilityRole="switch" accessibilityState={{ checked: pelna }} accessibilityLabel="Przełącz kolumny tabeli" style={[st.przyciskMaly, { minHeight: 44, justifyContent: "center", marginBottom: 0, paddingHorizontal: 10 }]}>
               <Text style={[st.przyciskMalyTekst, { fontSize: 12.5 }]}>{pelna ? "◧ Skrót" : "▦ Pełna"}</Text>
             </Pressable>) : undefined}
           statystyki={mojeMiejsce >= 0 ? [

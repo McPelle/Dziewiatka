@@ -71,6 +71,22 @@ export function prawaTV(s: StanGry, k: Klub): number {
 
 /** Fundusz płac (zł/sezon) z bieżącej kadry. */
 export const placeKlubu = (s: StanGry, k: Klub) => k.zawodnicy.reduce((a, id) => a + (s.zawodnicy[id]?.pensja ?? 0), 0);
+/** Łatka 1.3 — od szczebla 6 (okręgówka; na ścieżkach z V ligą: V liga) amatorzy nie mają stałych pensji: „dieta” za mecz
+ *  dla tych, którzy zagrali (jedenastka), pozostali amatorzy — zwrot kosztów dojazdu (30%). Tak płaci klub gracza (sezon.ts,
+ *  tydzien: #127) — teraz tak samo kluby AI i plan budżetu (wcześniej plan i dopłata właściciela gracza liczyły pełne
+ *  pensje całej kadry, więc gracz dostawał ~25% funduszu płac ponad potrzeby, a AI płaciło więcej niż realny klub A-klasowy). */
+export const POZIOM_DIET = 6;
+const DIETA_REZERWOWY = 0.3;
+/** Udział funduszu płac typowej kadry wypłacany przy dietach (11 grających w pełni, reszta 30%; grający zarabiają więcej —
+ *  zmierzone na świecie gry: okręgówka 0,83, klasa A 0,83, B 0,86, C 0,88). */
+export const UDZIAL_DIET = 0.84;
+/** Fundusz płac na kolejkę, który klub faktycznie wypłaca (u amatorów: diety za mecz). Gracz — wg jego jedenastki. */
+export function placeWyplacane(s: StanGry, k: Klub): number {
+  if (k.poziom < POZIOM_DIET) return placeKlubu(s, k);
+  const zs = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z): z is NonNullable<typeof z> => !!z);
+  const gra = new Set(k.id === s.mojKlub && s.taktyka?.sklad?.length ? s.taktyka.sklad : [...zs].sort((a, b) => b.umiej - a.umiej).slice(0, 11).map((z) => z.id));
+  return zs.reduce((a, z) => a + (z.kontraktTyp === "amator" && !gra.has(z.id) ? Math.round(z.pensja * DIETA_REZERWOWY) : z.pensja), 0);
+}
 export const kolejekKlubu = (s: StanGry, k: Klub) => Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30);
 
 const NAZWY_KOSZTOW: Record<KodKosztu, (p: number) => string> = {
@@ -137,7 +153,7 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   const zamoznosc = ogr((0.82 + 0.36 * relR) * trwala * wahanie * hojnyInwestor, 0.6, 1.6);
 
   // — typowy budżet szczebla —
-  const placeTyp = zPoziomu(KADRA_TYP, p) * zPoziomu(PENSJA_BAZA, p) * kolejek;
+  const placeTyp = zPoziomu(KADRA_TYP, p) * zPoziomu(PENSJA_BAZA, p) * kolejek * (p >= POZIOM_DIET ? UDZIAL_DIET : 1);
   const kTyp = zPoziomu(KOSZTY_TYP, p);
   const skalaNizej = p > KOSZTY_TYP.length ? Math.pow(0.85, p - KOSZTY_TYP.length) : 1;
   const kosztyTyp = kTyp.reduce((a, x) => a + x, 0) * skalaNizej;
@@ -198,7 +214,7 @@ export function budzetKlubu(s: StanGry, k: Klub): BudzetKlubu {
   // — koszty —
   const fK = Math.pow(zamoznosc, 0.85);
   const ochrona = ochronaAI(widz, dom, p);
-  const placeTeraz = placeKlubu(s, k) * kolejek;
+  const placeTeraz = placeWyplacane(s, k) * kolejek;
   const koszty: Pozycja<KodKosztu>[] = [{ kod: "pensje", nazwa: NAZWY_KOSZTOW.pensje(p), kwota: zaokrPlan(placeTeraz) }];
   KOD_KOSZTU.forEach((kod, i) => {
     let x = kTyp[i] * skalaNizej * fK * (0.9 + 0.2 * new Los("koszt", k.id, kod, s.sezon).f());

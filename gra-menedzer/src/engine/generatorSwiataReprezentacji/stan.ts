@@ -11,7 +11,7 @@ import { katalog, type Wpis } from "./katalog";
 import { kodKraju, nazwaKraju, PO_KODZIE } from "./kraje";
 import { nowyCtx, silaElo, type Ctx } from "./kontekst";
 import { miejsca, poMeczu, tabelaRankingu, WAGI } from "./ranking";
-import { symuluj, zwyciezca } from "./silnik";
+import { bezDogrywki, karne, symuluj, zwyciezca } from "./silnik";
 import type { Edycja, MeczS, StanSwiata } from "./typy";
 import { przytnijSkrzynke } from "../skrzynka";
 
@@ -152,14 +152,16 @@ function graj(c: Ctx, e: Edycja, m: MeczS) {
     const w = symuluj(r, pA, pB, { neutralny: !!m.n });
     m.ga = w.ga; m.gb = w.gb;
     const sA = (pierwszy.gb ?? 0) + m.ga, sB = (pierwszy.ga ?? 0) + m.gb;
-    if (sA === sB) {
+    // reguła goli na wyjeździe (CONCACAF): A (gospodarz rewanżu) strzelał na wyjeździe w 1. meczu, B — w rewanżu
+    const wyjRozstrzyga = !!e.par?.wyjazdowe && !m.n && (pierwszy.gb ?? 0) !== m.gb;
+    if (sA === sB && !wyjRozstrzyga) {
       const dg = symuluj(r, pA, pB, { neutralny: !!m.n }); const da = Math.round(dg.ga / 3.2), db = Math.round(dg.gb / 3.2);
       m.ga += da; m.gb += db; m.dg = 1;
-      if (da === db) { let a = 0, b = 0; for (let i = 0; i < 5; i++) { if (r.szansa(0.76)) a++; if (r.szansa(0.76)) b++; } while (a === b) { a += r.szansa(0.74) ? 1 : 0; b += r.szansa(0.74) ? 1 : 0; } m.k = [a, b]; }
+      if (da === db) m.k = karne(r);
     }
     return;
   }
-  const w = symuluj(r, pA, pB, { neutralny: !!m.n, ko: !!m.ko && !m.dw });
+  const w = symuluj(r, pA, pB, { neutralny: !!m.n, ko: !!m.ko && !m.dw, bezDogrywki: bezDogrywki(e.par, m.f) });
   m.ga = w.ga; m.gb = w.gb; if (w.k) m.k = w.k; if (w.dg) m.dg = 1;
 }
 const FAZY_KO = ["ćwierćfinał", "półfinał", "mecz o 3. miejsce", "finał"];
@@ -214,6 +216,8 @@ function towarzyskieOkna(c: Ctx, t: string) {
   const dni = o.mecze === 4 ? [3, 6, 10, 13] : [3, 6];
   const zajete: Record<string, Set<string>> = {};
   for (const x of Object.values(c.sw.edycje)) if (x.kat === "A" && x !== e) for (const m of x.mecze) if (m.d >= o.od && m.d <= o.do) { (zajete[m.a] ??= new Set()).add(m.d); (zajete[m.b] ??= new Set()).add(m.d); }
+  // drużyny rozstawione do rundy 2 (CONCACAF) zaczynają grę w drugiej połowie tego okna — ich mecze powstają dopiero po rundzie 1
+  for (const x of Object.values(c.sw.edycje)) if (x.kat === "A" && x.stan !== "koniec") { const r2 = x.inne?.r2; if (r2?.some((d) => d >= o.od && d <= o.do)) for (const k of x.inne?.top13 ?? []) (zajete[k] ??= new Set()).add(r2[0]); }
   for (const pm of Object.values(c.pzpn?.mecze ?? {})) if (pm.kat === "A" && pm.data >= o.od && pm.data <= o.do) zajete.POL = (zajete.POL ?? new Set()).add(pm.data);
   const wszyscy = Object.values(PO_KODZIE).filter((k) => k.fifa && !k.zawieszony && k.kod !== "POL").map((k) => k.kod);
   for (const off of dni) {

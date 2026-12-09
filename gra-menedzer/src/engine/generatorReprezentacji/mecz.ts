@@ -71,7 +71,7 @@ export function rozegrajMeczPolski(s: StanGry, st: StanReprezentacji, roz: Rozgr
   const plDom = m.dom === "Polska";
   if (m.gd == null) {
     const sD = plDom ? sPL : mlodziezowaSila(m.dom, kat), sG = plDom ? mlodziezowaSila(m.gosc, kat) : sPL;
-    const w = symulujWynik(r, sD, sG, !!m.neutralny, !!m.pucharowy, pierwszyMecz(st, m));
+    const w = symulujWynik(r, sD, sG, !!m.neutralny, !!m.pucharowy, pierwszyMecz(st, m), m.kat === "U17" && !m.rewanzZa);
     m.gd = w.gd; m.gg = w.gg; if (w.karne) m.karne = w.karne;
   }
   // zmiany: 3–5 z ławki (w młodszych kadrach więcej)
@@ -139,6 +139,6 @@ export function rozegrajMeczPolski(s: StanGry, st: StanReprezentacji, roz: Rozgr
 export function rozegrajMeczInny(s: StanGry, m: MeczR) {
   if (m.gd != null) return;
   const r = losStaly(s, `mecz|${m.id}`);
-  const w = symulujWynik(r, mlodziezowaSila(m.dom, m.kat), mlodziezowaSila(m.gosc, m.kat), !!m.neutralny, !!m.pucharowy);
+  const w = symulujWynik(r, mlodziezowaSila(m.dom, m.kat), mlodziezowaSila(m.gosc, m.kat), !!m.neutralny, !!m.pucharowy, undefined, m.kat === "U17");
   m.gd = w.gd; m.gg = w.gg; if (w.karne) m.karne = w.karne;
 }

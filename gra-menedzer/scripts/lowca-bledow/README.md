@@ -65,6 +65,11 @@ Profil `android-slaby` (Galaxy A14, 360×800) ma CPU ×4 (CDP), `iphone` 390×84
 
 Wynik: `lowca/klikacz/raport.txt`, `wynik.json`, zrzuty błędów `<zapis>__<profil>/`.
 
+Martwe przyciski (łatka 1.3): zakładki (`role="tab"`) są pomijane, a przed każdym kliknięciem klikacz sprawdza, czy pod
+punktem nadal jest ten sam przycisk — wcześniej klik w „Strzelcy/Czyste konta” zmieniał widok Tabeli i następne kliknięcia
+(„▦ Pełna”, wiersze tabeli) trafiały w puste miejsce (fałszywe „martwe”). Pojedynczy ekran z tą samą procedurą sprawdza
+`sonda_tabela.mjs --zapis <plik> [--wiersze-najpierw]` (MARTWY/ok + okna aria-modal przed i po kliknięciu).
+
 ## Uwagi
 * Przewijanie i ucięte treści sprawdza `scripts/przewijanie/tester.mjs` (przyjmuje te same zapisy `--zapis`).
 * Kontrast, cele dotyku, emoji w przyciskach — `scripts/studio-grafiki/generatory/ekranyEtap5.mjs`.

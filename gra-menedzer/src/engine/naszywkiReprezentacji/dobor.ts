@@ -2,7 +2,7 @@
 // generatorNaszywek/reprezentacje.ts (hak `uzupelnijNaszywkiReprezentacji`) — jedno miejsce dla wszystkich reprezentacji
 // (Polska A → U-15, rywale, świat 3D, wszystkie konfederacje).
 //  • każda odznaka rozgrywek dostaje klucz katalogu, rok edycji i gospodarzy (obraz: obrazEdycji);
-//  • mecz towarzyski — FIFA „Football Unites the World” na prawym rękawie (FIFA Series — odznaka FIFA Series);
+//  • mecz towarzyski — bez odznaki rozgrywek (#1162 C, regulaminy UEFA/FIFA); FIFA Series — odznaka FIFA Series;
 //  • rozgrywki FIFA (MŚ, el. MŚ poza UEFA, MŚ U-20/U-17, MŚ kobiet) — kampania FIFA na lewym rękawie;
 //  • rozgrywki spoza listy (nowy turniej w danych) — odznaka organizatora z nazwą (nigdy brak).
 import type { Emblemat, Naszywka, Rozgrywki } from "../generatorNaszywek/typy";
@@ -83,11 +83,13 @@ export function uzupelnijNaszywkiReprezentacji(s: StanLuzny, r: Rozgrywki, w: { 
   }
   const prawy = out.some((n) => n.miejsce === "rekawPrawy");
   const wp = wpisDlaRozgrywek(r);
-  if (!prawy) {
-    // mecz towarzyski (i każdy mecz bez odznaki rozgrywek): odznaka FIFA — Football Unites the World / FIFA Series
-    out.unshift({ id: `repr:${wp.klucz}`, nazwa: wp.klucz === "fifa:seria" ? "Odznaka FIFA Series" : "Odznaka FIFA „Football Unites the World” (mecz towarzyski)",
+  // mecz towarzyski: BEZ odznaki rozgrywek (#1162 C — UEFA i FIFA wydają odznaki tylko na swoje rozgrywki; regulaminy LN 2026/27
+  // art. 38, EURO 2026–28 art. 42, UEFA Equipment Regulations 2026 art. 37.01 „only when provided by the UEFA administration”).
+  // Wyjątek: FIFA Series — turniej FIFA z własną odznaką na rękawie.
+  if (!prawy && wp.klucz === "fifa:seria") {
+    out.unshift({ id: `repr:${wp.klucz}`, nazwa: "Odznaka FIFA Series",
       emblemat: { typ: "odznaka", wzor: "kontynentalny", podpis: wp.skrot ?? wp.etykieta, konf: "FIFA", rok: r.rok, klucz: wp.klucz, gosp: [], kat: katR(r.kat) } as Odznaka,
-      miejsce: "rekawPrawy", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "gra", zrodla: [zrodlo("fifaEq2021")], uwaga: "prawy rękaw; mecze towarzyskie — kampania FIFA (konwencja gry: FIFA nosi ją w el. MŚ i na MŚ 2026)" });
+      miejsce: "rekawPrawy", maxCm2: 50, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: [zrodlo("fifaEq2021")], uwaga: "prawy rękaw; FIFA Series — odznaka turnieju FIFA" });
     brak = undefined;
   }
   // rozgrywki FIFA poza strefą UEFA: kampanie UEFA (RESPECT…) nie obowiązują — na lewym rękawie kampania FIFA

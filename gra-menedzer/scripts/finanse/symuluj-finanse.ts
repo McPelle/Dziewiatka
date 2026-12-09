@@ -49,7 +49,7 @@ if (KLUB) {
   if (!SEZONY) process.exit(0);
 }
 
-interface Pomiar { pensje: number[]; kasa: number[]; zmiana: number[]; minus: number; kary: number; kary6: number; wycofani: number; kluby: number; wplywy: number[]; place: number[] }
+interface Pomiar { pensje: number[]; kasa: number[]; zmiana: number[]; minus: number; kary: number; kary6: number; wycofani: number; kluby: number; wplywy: number[]; place: number[]; saldo: number[] }
 const wyniki: Record<number, Pomiar[]> = {};
 const t0 = Date.now();
 for (let sz = 0; sz < SEZONY; sz++) {
@@ -59,7 +59,7 @@ for (let sz = 0; sz < SEZONY; sz++) {
   while (!s.koniecSezonu && dni++ < 800) { s.zarzad = Math.max(s.zarzad, 70); s.zwolniony = false; ustawAutoBadania(s, true); dalejDzien(s); }
   const pom: Record<number, Pomiar> = {};
   for (const l of s.ligi) {
-    const P: Pomiar = pom[l.poziom] = { pensje: [], kasa: [], zmiana: [], minus: 0, kary: 0, kary6: 0, wycofani: 0, kluby: 0, wplywy: [], place: [] };
+    const P: Pomiar = pom[l.poziom] = { pensje: [], kasa: [], zmiana: [], minus: 0, kary: 0, kary6: 0, wycofani: 0, kluby: 0, wplywy: [], place: [], saldo: [] };
     for (const id of l.kluby) {
       const k = s.kluby[id]; if (!k) continue;
       P.kluby++;
@@ -68,7 +68,8 @@ for (let sz = 0; sz < SEZONY; sz++) {
       P.place.push(zs.reduce((a, z) => a + z.pensja, 0) * l.terminarz.length);
       P.kasa.push(k.kasa); P.zmiana.push(k.kasa - (kasa0.get(id) ?? k.kasa));
       if (k.kasa < 0) P.minus++;
-      P.wplywy.push(budzetKlubu(s, k).przychodyRazem);
+      const wpl = budzetKlubu(s, k).przychodyRazem; P.wplywy.push(wpl);
+      if (wpl > 0) P.saldo.push((k.kasa - (kasa0.get(id) ?? k.kasa)) / wpl); // wynik sezonu jako % rocznych przychodów planu
     }
   }
   const poziomPrzed = new Map(Object.values(s.kluby).map((k) => [k.id, k.poziom]));
@@ -83,12 +84,12 @@ for (let sz = 0; sz < SEZONY; sz++) {
 }
 
 out(`TESTER FINANSÓW — sezony: ${SEZONY}${ZIARNO ? `, ziarno ${ZIARNO}` : ""} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
-out("szczebel             | kluby | pensja mies. (med.) | ref.   | płace/sez. (med.) | przychody plan | kasa (med.) | Δkasy/sez. | pod kreską | kary pkt (≥6) | wycofani");
+out("szczebel             | kluby | pensja mies. (med.) | ref.   | płace/sez. (med.) | przychody plan | kasa (med.) | Δkasy/sez. | saldo % (med./śr.) | pod kreską | kary pkt (≥6) | wycofani");
 for (const l of s.ligi) {
   const t = wyniki[l.poziom]; if (!t) continue;
   const all = <K extends keyof Pomiar>(f: K) => t.flatMap((x) => x[f] as number[]);
   const suma = (f: "minus" | "kary" | "kary6" | "wycofani" | "kluby") => t.reduce((a, x) => a + x[f], 0);
   const n = suma("kluby");
-  out(`${l.nazwa.slice(0, 20).padEnd(20)} | ${pad(Math.round(n / t.length), 5)} | ${pad(tys(med(all("pensje"))), 19)} | ${pad(tys(PENSJA_REF_MIES[l.poziom - 1] ?? NaN), 6)} | ${pad(tys(med(all("place"))), 17)} | ${pad(tys(med(all("wplywy"))), 14)} | ${pad(tys(med(all("kasa"))), 11)} | ${pad(tys(med(all("zmiana"))), 10)} | ${pad(`${Math.round(100 * suma("minus") / Math.max(1, n))}%`, 10)} | ${pad(`${suma("kary")} (${suma("kary6")})`, 13)} | ${pad(suma("wycofani"), 8)}`);
+  out(`${l.nazwa.slice(0, 20).padEnd(20)} | ${pad(Math.round(n / t.length), 5)} | ${pad(tys(med(all("pensje"))), 19)} | ${pad(tys(PENSJA_REF_MIES[l.poziom - 1] ?? NaN), 6)} | ${pad(tys(med(all("place"))), 17)} | ${pad(tys(med(all("wplywy"))), 14)} | ${pad(tys(med(all("kasa"))), 11)} | ${pad(tys(med(all("zmiana"))), 10)} | ${pad(`${(100 * med(all("saldo"))).toFixed(1)}% / ${(100 * all("saldo").reduce((a, x) => a + x, 0) / Math.max(1, all("saldo").length)).toFixed(1)}%`, 18)} | ${pad(`${Math.round(100 * suma("minus") / Math.max(1, n))}%`, 10)} | ${pad(`${suma("kary")} (${suma("kary6")})`, 13)} | ${pad(suma("wycofani"), 8)}`);
 }
 void logOrg;

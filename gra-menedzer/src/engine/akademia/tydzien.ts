@@ -154,6 +154,9 @@ function grant(s: StanGry, st: StanAkademii, r: () => number): void {
   const clj = (k.juniorPoziom ?? k.poziom) <= 2;
   let kwota: number, tekst: string;
   if (clj) { kwota = Math.round((40_000 + r() * 60_000) / 1000) * 1000; tekst = `Ministerialny program wsparcia drużyn Centralnej Ligi Juniorów: ${zl(kwota)} na obozy, sprzęt i badania zawodników CLJ.`; }
+  // Łatka 1.3: od IV ligi w dół Program „KLUB” (MSiT) obsługuje region.ts (wniosek zimą, decyzja wiosną) — tu był drugi raz
+  // (+10–15 tys. zł, czyli do 1/3 budżetu klasy A). Niżej akademia dostaje tylko mały grant lokalny (fundacja, LGD, gmina).
+  else if (k.poziom >= 5) { const sk = k.poziom === 5 ? 1.6 : k.poziom === 6 ? 1 : 0.6; kwota = r() < 0.5 ? Math.round(((1500 + r() * 3500) * sk) / 100) * 100 : 0; tekst = kwota ? `Grant lokalnej fundacji na zajęcia dla dzieci: ${zl(kwota)} na piłki, znaczniki i stroje roczników. Rozliczenie fakturami do końca roku.` : "Wniosek o grant lokalnej fundacji na zajęcia dla dzieci odrzucony — w tym roku pieniądze poszły do szkółki z sąsiedniej gminy."; }
   else if (k.poziom >= 4) { kwota = r() < 0.6 ? (r() < 0.5 ? 10_000 : 15_000) : 0; tekst = kwota ? `Ministerialny program dla małych klubów przyznał ${zl(kwota)} na wynagrodzenia trenerów dzieci i sprzęt. Rozliczenie do końca roku — faktury zbiera skarbnik.` : "Wniosek do ministerialnego programu dla małych klubów odrzucony — zabrakło kilku punktów (rok wcześniej klub dostał pieniądze)."; }
   else { kwota = Math.round((8_000 + r() * 22_000) / 1000) * 1000; tekst = `Fundacja lokalnego biznesu ufundowała ${zl(kwota)} na stypendia sportowe dla najzdolniejszych juniorów z mniej zamożnych rodzin.`; }
   if (kwota) { k.kasa += kwota; ksiega(st, s.sezon).granty += kwota; }

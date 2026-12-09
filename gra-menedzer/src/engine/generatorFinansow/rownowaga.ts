@@ -35,7 +35,7 @@ export function sponsorzyRynkowi(k: Klub): number {
 /** Jaką część planowanego kosztu kategorii pokrywają u gracza systemy gry (przy ustawieniach domyślnych, „Dalej”).
  *  Reszta (1 − pokrycie) to narzut płacony przez gracza co kolejkę. Indeks: szczebel (1 = Ekstraklasa … 9+ = klasa C). */
 const POKRYCIE: Record<Exclude<KodKosztu, "pensje">, number[]> = {
-  sztab:         [0.45, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.9, 0.9],  // trenerzy i sztab w grze; reszta: medycy, analitycy, kierownicy, magazynierzy
+  sztab:         [0.45, 0.5, 0.6, 0.7, 0.7, 0.45, 0.9, 0.9, 0.9],  // łatka 1.3: IV/V liga — przy „Dalej” sztab w grze to ~40–60% planu (asystent, kierownik i fizjo z planu)  // trenerzy i sztab w grze; reszta: medycy, analitycy, kierownicy, magazynierzy
   obiekt:        [0.3, 0.3, 0.45, 0.7, 0.9, 1, 1, 1, 1],            // murawa w grze (niżej to prawie cały koszt boiska); wyżej reszta: dzierżawa, media, sprzątanie
   sedziowie:     [1, 1, 1, 1, 0.6, 0.5, 0.5, 0.5, 0.5],             // ochrona i delegaci w grze (centralne); niżej ekwiwalent sędziów płaci gospodarz
   wyjazdy:       [0.05, 0.1, 0.4, 0.5, 0.6, 0.6, 0.6, 0.6, 0.6],    // w grze tylko przejazd; reszta: hotele, obozy, posiłki, charter
@@ -53,7 +53,10 @@ export function narzutGracza(kod: KodKosztu, kwotaPlanu: number, poziom: number)
 
 /** Ochrona, służby medyczne i porządkowe na mecz u siebie (zł na widza) — jak bezpieczenstwo.ts przy ustawieniach domyślnych
  *  (służby: ok. 10 osób na 300 widzów przy imprezie masowej, stawki firm ochrony, zabezpieczenie medyczne). */
-const OCHRONA_WIDZ = [10.5, 10.5, 10, 10, 9, 7, 5, 4.5, 4.5];
+// Łatka 1.3: od IV ligi w dół mecz zwykle nie jest imprezą masową (ustawa o bezpieczeństwie imprez masowych: próg 1000 miejsc
+// na stadionie) — porządek trzymają wolontariusze i kierownik ds. bezpieczeństwa z klubu, a gracz przy ustawieniach domyślnych
+// płaci w module bezpieczeństwa ok. 0,5–1 zł na widza. Wcześniej plan AI liczył 5–9 zł/widz (jak firma ochroniarska).
+const OCHRONA_WIDZ = [10.5, 10.5, 10, 10, 2, 1.2, 1, 0.8, 0.8];
 export function ochronaAI(widzowieMeczu: number, meczeDomowe: number, poziom: number): number {
   return widzowieMeczu * meczeDomowe * zPoziomu(OCHRONA_WIDZ, poziom);
 }

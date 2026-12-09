@@ -117,7 +117,13 @@ for (const plik of ZAPISY) for (const prof of PROF) {
   const badajPrzyciski = async (nazwa, idz) => {
     if (!PRZYCISKI) return;
     const lista = await kandydaci();
+    // łatka 1.3: przycisk musi nadal być pod wskazanym punktem — poprzedni klik mógł przełączyć widok wewnątrz ekranu
+    // (np. Tabela → „Czyste konta”), a wtedy klik w nieaktualne współrzędne dawał fałszywe „martwe” przyciski
+    const naMiejscu = (k) => p.evaluate(({ t, x, y }) => { const n = document.elementFromPoint(x, y); let e = n;
+      while (e && !(e.matches?.('[role="button"],[role="switch"],[tabindex="0"],button,a[href]'))) e = e.parentElement;
+      return !!e && (e.innerText || e.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim() === t; }, k).catch(() => false);
     for (const k of lista) {
+      if (!(await naMiejscu(k))) { try { await idz(); } catch { return; } if (!(await naMiejscu(k))) continue; }
       const s0 = await sygnatura(); const ok0 = await okien(); const bl0 = P.bledy.length;
       await p.mouse.click(k.x, k.y).catch(() => {}); await czekaj(900);
       const s1 = await sygnatura();

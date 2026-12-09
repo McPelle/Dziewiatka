@@ -11,7 +11,7 @@ import type { Klub, StanGry } from "../types";
 import { pensjaDla } from "../swiat";
 import { klubMatki } from "../rezerwyKlubu/matka";
 import { haszDna } from "../dna";
-import { budzetKlubu, kolejekKlubu, placeKlubu, placeTypowe, zaokrPlan } from "./budzet";
+import { budzetKlubu, kolejekKlubu, placeKlubu, placeTypowe, placeWyplacane, zaokrPlan } from "./budzet";
 import { narzutGracza } from "./rownowaga";
 import type { KodKosztu, StanEkonomii } from "./typy";
 import { ksieguj, wplac } from "../ksiegaFinansow/ksiega";
@@ -28,7 +28,7 @@ export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: numbe
   const n = Math.max(1, kolejek);
   const st = b.stale;
   const wplywy = (st.dotacja + st.sponsorzy + st.catering + st.sklepik + st.inne + tv) / n + (bezMeczu ? b.biletyPlan / n : 0);
-  const place = placeKlubu(s, k);
+  const place = placeWyplacane(s, k); // łatka 1.3: amatorzy (szczebel 6+) — diety za mecz, jak u gracza
   let koszty = b.kosztyPozaplacowe / n;
   // luka bieżąca (z oczekiwanymi biletami) — pokrywa właściciel/samorząd do limitu, z jego gotowością
   const luka = place + koszty - wplywy - (bezMeczu ? 0 : b.biletyPlan / n);
@@ -90,7 +90,7 @@ function ulozPlanGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
   // równowaga gracz–AI (rownowaga.ts): z planu tylko partnerzy spoza systemu umów (umowy sponsorskie gracza są w skali puli AI)
   const partnerzy = Math.round(b.partnerzyPozaUmowami ?? 0);
   // potrzeby: płace + sztab + koszty pozapłacowe (narzut planu + systemy gry); źródła: plan + umowy
-  const potrzeby = placeKlubu(s, k) * kolejek + sztab + b.kosztyPozaplacowe;
+  const potrzeby = placeWyplacane(s, k) * kolejek + sztab + b.kosztyPozaplacowe;
   const zrodla = b.stale.dotacja + partnerzy + umowy + b.tvPlan + b.biletyPlan + b.stale.catering + b.stale.sklepik + b.stale.inne;
   // drużyna rezerw = sekcja klubu: bez dotacji gminy i własnych partnerów — budżet przydziela klub macierzysty (rezerwyKlubu)
   //   — najwyżej UDZIAL_SEKCJI budżetu klubu-matki (rezerwy klubu z klasy A nie kosztują tyle, co pierwszy zespół)

@@ -61,7 +61,7 @@ export function nowyMecz(st: StanReprezentacji, roz: RozgrywkiR, m: Omit<MeczR, 
 // ——— symulacja wyniku ———
 
 /** Wynik meczu z siły (Poisson). Atut własnego boiska ~0,3 gola; mecz na neutralnym terenie bez atutu. */
-export function symulujWynik(r: Rng, sD: number, sG: number, neutralny = false, pucharowy = false, pierwszy?: { gd: number; gg: number }): { gd: number; gg: number; karne?: [number, number]; dogrywka?: boolean } {
+export function symulujWynik(r: Rng, sD: number, sG: number, neutralny = false, pucharowy = false, pierwszy?: { gd: number; gg: number }, bezDogrywki = false): { gd: number; gg: number; karne?: [number, number]; dogrywka?: boolean } {
   const atut = neutralny ? 0 : 1.6;
   const lamD = 1.28 * Math.exp((sD + atut - sG) / 13.5), lamG = 1.08 * Math.exp((sG - sD - atut) / 13.5);
   const pois = (l: number) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r.f(); } while (p > L); return Math.min(8, k - 1); };
@@ -69,11 +69,12 @@ export function symulujWynik(r: Rng, sD: number, sG: number, neutralny = false, 
   // rewanż dwumeczu: rozstrzyga suma bramek (gospodarz rewanżu był gościem 1. meczu); dogrywka i karne tylko przy remisie w dwumeczu
   const remis = () => (pierwszy ? gd + pierwszy.gg === gg + pierwszy.gd : gd === gg);
   if (!pucharowy || !remis()) return { gd, gg };
-  gd += pois(lamD / 3); gg += pois(lamG / 3);
+  const dg = !bezDogrywki; // ME U-17 i MŚ U-17: remis po 90 min — od razu karne (regulaminy UEFA U-17 i FIFA U-17 od 2025)
+  if (dg) gd += pois(lamD / 3), gg += pois(lamG / 3);
   if (!remis()) return { gd, gg, dogrywka: true };
   let a = 0, b = 0; for (let i = 0; i < 5; i++) { if (r.szansa(0.76)) a++; if (r.szansa(0.76)) b++; }
   while (a === b) { const x = r.szansa(0.75), y = r.szansa(0.75); a += x ? 1 : 0; b += y ? 1 : 0; }
-  return { gd, gg, karne: [a, b], dogrywka: true };
+  return { gd, gg, karne: [a, b], dogrywka: dg || undefined };
 }
 
 // ——— tabele ———
@@ -105,6 +106,15 @@ export function tabelaGrupy(st: StanReprezentacji, roz: RozgrywkiR, g: GrupaR): 
   }
   const mm = (d: string) => mala.get(d) ?? [0, 0, 0];
   void h2h;
+  // eliminacje MŚ (regulamin FIFA fazy wstępnej): punkty → bilans → gole → dopiero potem mecze bezpośrednie
+  if (roz.rodzaj === "EL_MS") {
+    const mb = new Map<string, [number, number, number]>();
+    for (const x of wiersze) { const grupa = wiersze.filter((y) => y.pkt === x.pkt && y.bz - y.bs === x.bz - x.bs && y.bz === x.bz).map((y) => y.d); const t: [number, number, number] = [0, 0, 0];
+      for (const m of mecze) if (grupa.includes(m.dom) && grupa.includes(m.gosc) && (m.dom === x.d || m.gosc === x.d)) { const z = m.dom === x.d ? m.gd! : m.gg!, s2 = m.dom === x.d ? m.gg! : m.gd!; t[0] += z > s2 ? 3 : z === s2 ? 1 : 0; t[1] += z - s2; t[2] += z; }
+      mb.set(x.d, t); }
+    const b = (d: string) => mb.get(d)!;
+    return wiersze.sort((a, c) => c.pkt - a.pkt || (c.bz - c.bs) - (a.bz - a.bs) || c.bz - a.bz || b(c.d)[0] - b(a.d)[0] || b(c.d)[1] - b(a.d)[1] || b(c.d)[2] - b(a.d)[2] || a.d.localeCompare(c.d));
+  }
   return wiersze.sort((a, b) => b.pkt - a.pkt || mm(b.d)[0] - mm(a.d)[0] || mm(b.d)[1] - mm(a.d)[1] || mm(b.d)[2] - mm(a.d)[2] || (b.bz - b.bs) - (a.bz - a.bs) || b.bz - a.bz || b.w - a.w || a.d.localeCompare(b.d));
 }
 

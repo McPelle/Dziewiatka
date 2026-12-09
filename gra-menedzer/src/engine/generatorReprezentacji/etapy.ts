@@ -427,7 +427,7 @@ function bezPolskiMeU21(st: StanReprezentacji): string | null {
 function meU21(s: StanGry, st: StanReprezentacji, rok: number, realne: boolean) {
   return turniej(s, st, { id: `meu21-${rok}`, kat: "U21", rodzaj: "ME_U21", rok, nazwa: rok === 2027 ? "ME U-21 2027 (Serbia i Albania)" : `ME U-21 ${rok}`, skrot: "ME U-21", realne,
     zasady: ["16 drużyn, 4 grupy; dwie pierwsze z każdej grupy → ćwierćfinały, półfinały, finał.", "Pojedyncze żółte kartki anulowane po fazie grupowej.", "Kadra turniejowa: 23 zawodników."],
-    def: { druzyn: 16, grup: 4, wychodzi: 2, trzecie: 0, start: `${rok}-06-16`, dniGrup: [0, 3, 6], dniKO: [11, 15, 17 + 1], nazwaKO: ["ćwierćfinał", "półfinał", "finał"], gospodarz: rok === 2027 ? "Serbia" : "—" },
+    def: { druzyn: 16, grup: 4, wychodzi: 2, trzecie: 0, start: `${rok}-06-16`, dniGrup: [0, 3, 6], dniKO: [11, 14, 17], nazwaKO: ["ćwierćfinał", "półfinał", "finał"], gospodarz: rok === 2027 ? "Serbia" : "—" },
     pula: UEFA, grupy: rok === 2027 ? ME_U21_2027_GRUPY : undefined, meczeGrupy: rok === 2027 ? ["u21m1", "u21m2", "u21m3", "u21m4", "u21m5", "u21m6"] : undefined });
 }
 
@@ -601,9 +601,9 @@ export function rozstrzygnij(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR)
       if (msc === 1) {
         wynik = `1. miejsce — awans na ME ${etykieta} ${roz.rok}!`;
         turniej(s, st, kat === "U19" ? { id: `meu19-${roz.rok}`, kat, rodzaj: "ME_U19", rok: roz.rok, nazwa: `ME U-19 ${roz.rok}${roz.rok === 2027 ? " (Czechy)" : ""}`, skrot: "ME U-19", zasady: ["8 drużyn, 2 grupy; dwie pierwsze → półfinały i finał.", "Półfinaliści i zwycięzca baraży o 5. miejsce — awans na MŚ U-20."], pula: UEFA,
-          def: { druzyn: 8, grup: 2, wychodzi: 2, trzecie: 0, start: `${roz.rok}-06-28`, dniGrup: [0, 3, 6], dniKO: [10, 14], nazwaKO: ["półfinał", "finał"], gospodarz: roz.rok === 2027 ? "Czechy" : "—" } }
+          def: { druzyn: 8, grup: 2, wychodzi: 2, trzecie: 0, start: `${roz.rok}-06-18`, dniGrup: [0, 3, 6], dniKO: [10, 13], nazwaKO: ["półfinał", "finał"], gospodarz: roz.rok === 2027 ? "Czechy" : "—" } }
           : { id: `meu17-${roz.rok}`, kat, rodzaj: "ME_U17", rok: roz.rok, nazwa: `ME U-17 ${roz.rok}${roz.rok === 2027 ? " (Łotwa)" : ""}`, skrot: "ME U-17", zasady: ["8 drużyn, 2 grupy; dwie pierwsze → półfinały i finał.", "Uczestnicy turnieju finałowego kwalifikują się na MŚ U-17 (Katar, listopad)."], pula: UEFA,
-          def: { druzyn: 8, grup: 2, wychodzi: 2, trzecie: 0, start: `${roz.rok}-05-19`, dniGrup: [0, 3, 6], dniKO: [10, 14], nazwaKO: ["półfinał", "finał"], gospodarz: roz.rok === 2027 ? "Łotwa" : "—" } });
+          def: { druzyn: 8, grup: 2, wychodzi: 2, trzecie: 0, start: `${roz.rok}-05-24`, dniGrup: [0, 3, 6], dniKO: [10, 13], nazwaKO: ["półfinał", "finał"], gospodarz: roz.rok === 2027 ? "Łotwa" : "—" } });
       } else wynik = `${msc}. miejsce — bez awansu na ME ${etykieta} ${roz.rok}.`;
       break;
     }
@@ -667,10 +667,10 @@ function mistrzostwaSwiata(s: StanGry, st: StanReprezentacji, kat: "U20" | "U17"
   const pula = KRAJE.map((k) => k.n);
   if (kat === "U20") return turniej(s, st, { id: `msu20-${rok}`, kat, rodzaj: "MS_U20", rok, nazwa: `MŚ U-20 ${rok}`, skrot: "MŚ U-20", pula,
     zasady: ["24 drużyny, 6 grup; dwie pierwsze i 4 najlepsze trzecie → 1/8 finału.", "Turniej poza oknami FIFA — kluby nie mają obowiązku zwalniania zawodników."],
-    def: { druzyn: 24, grup: 6, wychodzi: 2, trzecie: 4, start: `${rok}-09-24`, dniGrup: [0, 3, 6], dniKO: [10, 14, 18, 22], nazwaKO: ["1/8 finału", "ćwierćfinał", "półfinał", "finał"], gospodarz: "—" } });
+    def: { druzyn: 24, grup: 6, wychodzi: 2, trzecie: 4, start: `${rok}-09-17`, dniGrup: [0, 3, 6], dniKO: [10, 14, 18, 22], nazwaKO: ["1/8 finału", "ćwierćfinał", "półfinał", "finał"], gospodarz: "—" } });
   return turniej(s, st, { id: `msu17-${rok}`, kat, rodzaj: "MS_U17", rok, nazwa: `MŚ U-17 ${rok}`, skrot: "MŚ U-17", pula,
     zasady: [`48 drużyn, 12 grup; dwie pierwsze i 8 najlepszych trzecich → 1/16 finału. Turniej coroczny${rok <= 2029 ? " w Katarze (2025–2029)" : " — gospodarz wybierany przez FIFA"}.`],
-    def: { druzyn: 48, grup: 12, wychodzi: 2, trzecie: 8, start: `${rok}-11-05`, dniGrup: [0, 3, 6], dniKO: [10, 13, 16, 20, 24], nazwaKO: ["1/16 finału", "1/8 finału", "ćwierćfinał", "półfinał", "finał"], gospodarz: rok <= 2029 ? "Katar" : "—" } });
+    def: { druzyn: 48, grup: 12, wychodzi: 2, trzecie: 8, start: `${rok}-11-19`, dniGrup: [0, 3, 6], dniKO: [12, 15, 18, 21, 24], nazwaKO: ["1/16 finału", "1/8 finału", "ćwierćfinał", "półfinał", "finał"], gospodarz: rok <= 2029 ? "Katar" : "—" } });
 }
 
 /** Wykonanie zadania z kalendarza (losowania, nowe rundy). */

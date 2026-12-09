@@ -12,12 +12,24 @@ export function TrybyAsystenta({ s, odswiez }: { s: StanGry; odswiez: () => void
   const t = s.taktyka;
   const [info, setInfo] = useState<{ tytul: string; zdania: string[]; blad?: boolean } | null>(null);
   const akt: TrybAsystenta | null = t.auto ? t.asystent?.tryb ?? "auto" : null;
+  // Łatka 1.3 (klikacz: „martwy” przycisk Rotacja na słabym Androidzie): plan asystenta liczy się kilkaset ms na wolnym
+  // telefonie — najpierw natychmiastowa odpowiedź („przygotowuje…”), plan w następnej klatce; po nim — ile zmian w jedenastce.
+  const [pracuje, setPracuje] = useState<TrybAsystenta | null>(null);
   const wybierz = (tr: TrybAsystenta) => {
-    const p = zastosujTryb(s, tr, true);
-    if (!p) setInfo({ tytul: "Asystent nie może teraz przygotować planu.", zdania: [], blad: true });
-    else if (!p.poprawny) setInfo({ tytul: `Plan niezgodny z przepisami: ${p.bledy.join(", ")}.`, zdania: [], blad: true });
-    else setInfo({ tytul: `${TRYBY[tr].nazwa}: ${p.formacja}`, zdania: (p.odprawa?.zmiany ?? []).slice(0, 4) });
-    odswiez();
+    if (pracuje) return;
+    setPracuje(tr); setInfo({ tytul: `${TRYBY[tr].nazwa}: asystent przygotowuje skład…`, zdania: [] });
+    setTimeout(() => {
+      const przed = new Set(s.taktyka.sklad);
+      const p = zastosujTryb(s, tr, true);
+      if (!p) setInfo({ tytul: "Asystent nie może teraz przygotować planu.", zdania: [], blad: true });
+      else if (!p.poprawny) setInfo({ tytul: `Plan niezgodny z przepisami: ${p.bledy.join(", ")}.`, zdania: [], blad: true });
+      else {
+        const zmian = s.taktyka.sklad.filter((id) => !przed.has(id)).length;
+        const zmiany = zmian === 0 ? "jedenastka bez zmian" : `${zmian} ${zmian === 1 ? "zmiana" : zmian < 5 ? "zmiany" : "zmian"} w jedenastce`;
+        setInfo({ tytul: `${TRYBY[tr].nazwa}: ${p.formacja} · ${zmiany}`, zdania: (p.odprawa?.zmiany ?? []).slice(0, 4) });
+      }
+      setPracuje(null); odswiez();
+    }, 30);
   };
   return (
     <View style={{ marginTop: 8 }}>
@@ -25,7 +37,7 @@ export function TrybyAsystenta({ s, odswiez }: { s: StanGry; odswiez: () => void
         {TRYBY_LISTA.map((tr) => (
           <Pressable key={tr} onPress={() => wybierz(tr)} accessibilityRole="button" accessibilityState={{ selected: akt === tr }}
             style={[st.przyciskMaly, { minHeight: 40, justifyContent: "center" }, akt === tr && { borderColor: M.akcent }]}>
-            <Text style={[st.przyciskMalyTekst, akt === tr && { color: M.akcent }]}>{TRYBY[tr].krotko}{akt === tr ? " ✓" : ""}</Text>
+            <Text style={[st.przyciskMalyTekst, akt === tr && { color: M.akcent }]}>{TRYBY[tr].krotko}{pracuje === tr ? " …" : akt === tr ? " ✓" : ""}</Text>
           </Pressable>
         ))}
       </View>

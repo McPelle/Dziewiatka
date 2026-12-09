@@ -16,7 +16,8 @@ export interface MeczS {
   g?: string[]; // strzelcy (zawodnicy gry powołani przez federacje / Polacy z generatora PZPN)
 }
 /** `f` — prefiks fazy meczów liczonych do tabeli (np. faza finałowa Sudamericano: punkty z grup nie przechodzą). */
-export interface GrupaS { n: string; d: string[]; f?: string }
+/** `k: "b"` — kryteria „bilans przed meczami bezpośrednimi” (eliminacje MŚ wg regulaminu FIFA, CONMEBOL, CONCACAF); brak — UEFA/CAF/AFC/FIFA (mecze bezpośrednie). */
+export interface GrupaS { n: string; d: string[]; f?: string; k?: "b" }
 
 export interface Edycja {
   id: string; def: string; nazwa: string; skrot: string; kat: KatS; konf: string; rok: number;
@@ -35,7 +36,11 @@ export interface Edycja {
   losowanie?: { data: string; miejsce?: string; koszyki?: string[][] };
   krol?: [string, number]; // król strzelców (nazwisko, gole) — gdy znany
   /** parametry formatu (turnieje: grupy, awans, daty fazy pucharowej) */
-  par?: { grup?: number; wych?: number; trzecie?: number; start?: string; ko?: [string, string][]; mecz3?: boolean; lustro?: string; neutral?: boolean; miejsce?: string; dw?: boolean; zwol?: "brak" | "krajowi" };
+  par?: { grup?: number; wych?: number; trzecie?: number; start?: string; ko?: [string, string][]; mecz3?: boolean; lustro?: string; neutral?: boolean; miejsce?: string; dw?: boolean; zwol?: "brak" | "krajowi";
+    /** remis w meczu pucharowym: „wszystkie” — od razu karne (ME U-17, MŚ U-17, Finalissima); „pozaFinalem” — karne bez dogrywki poza finałem (Copa América) */
+    bezDg?: "wszystkie" | "pozaFinalem";
+    /** dwumecz: przy remisie w sumie decydują gole na wyjeździe, dopiero potem dogrywka (CONCACAF: el. Złotego Pucharu, Play-in LN) */
+    wyjazdowe?: boolean };
 }
 
 export interface Publikacja { data: string; top: string[]; pl: [number, number] }

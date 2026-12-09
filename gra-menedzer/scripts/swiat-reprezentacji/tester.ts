@@ -19,6 +19,9 @@ import { reprezentacjeDo } from "../../src/engine/generatorReprezentacji";
 import { powolaniNaDzien } from "../../src/engine/generatorReprezentacji/powolaniaApi";
 import type { StanGry } from "../../src/engine/types";
 import { dateKolejki, kalendarzSzczebla } from "../../src/engine/kalendarz";
+import { symuluj, tabela, zwyciezca, karne as seriaKarnych, type Rng } from "../../src/engine/generatorSwiataReprezentacji/silnik";
+import { paryPodrozy } from "../../src/engine/generatorSwiataReprezentacji/katalog";
+import type { MeczS } from "../../src/engine/generatorSwiataReprezentacji/typy";
 import { PO_KODZIE, poMeczu, PRZYKLAD_FIFA, sluchaczeSwiata, stanSwiata, swiatDo, ustawSwiat, oknoDnia, isoZNr, nazwaKraju, tabelaGrupyS, type Edycja, type StanSwiata } from "../../src/engine/generatorSwiataReprezentacji";
 
 const argv = process.argv.slice(2);
@@ -39,6 +42,32 @@ const wiad: string[] = []; sluchaczeSwiata.push((t) => wiad.push(t));
   ok(Math.round(a) === PRZYKLAD_FIFA.oczekA && Math.round(b) === PRZYKLAD_FIFA.oczekB, `SUM: ${a}/${b} zamiast ${PRZYKLAD_FIFA.oczekA}/${PRZYKLAD_FIFA.oczekB}`);
   const [c2, d2] = poMeczu(1600, 1400, 0, 1, 50, { koFinalow: true }); ok(c2 === 1600 && d2 > 1400, "SUM: porażka w fazie pucharowej turnieju nie odbiera punktów");
   console.log(`SUM (przykład FIFA): A 1300 → ${a}, B 1500 → ${b}`); }
+
+// —— 1b) regulaminy (łatka 1.4): kryteria tabel, dogrywki, gole na wyjeździe ——
+{ const M = (a: string, b: string, ga: number, gb: number, n?: 1): MeczS => ({ d: "2027-01-01", a, b, f: "Grupa A — 1. kolejka", ga, gb, n });
+  // A, B, C po 6 pkt; mała tabela A-B-C: każdy po 3 pkt, A i B bilans +1, C −2 → ponowne zastosowanie dla A i B: A wygrał z B
+  // A, B, C po 6 pkt: cykl B>A>C>B, mała tabela — wszyscy 3 pkt i bilans 0, C strzelił 5 (A i B po 4) → C; dla A i B ponownie: B wygrał z A
+  const mm = [M("B", "A", 2, 1), M("A", "C", 3, 2), M("C", "B", 3, 2), M("A", "D", 1, 0), M("B", "D", 1, 0), M("C", "D", 1, 0)];
+  const t = tabela({ n: "A", d: ["A", "B", "C", "D"] }, mm).map((w) => w.d);
+  console.log(`kryteria UEFA (ponowne mecze bezpośrednie): ${t.join(" ")}`);
+  ok(t.join(" ") === "C B A D", `UEFA: oczekiwane C B A D (ponowne mecze bezpośrednie: B wygrał z A), jest ${t.join(" ")}`);
+  // X wygrał z Y 1:0, ale Y ma lepszy bilans: UEFA/CAF/AFC/FIFA-finały → X; eliminacje MŚ, CONMEBOL, CONCACAF → Y
+  const m2 = [M("X", "Y", 1, 0), M("W", "X", 1, 0), M("Y", "Z", 5, 0), M("W", "Z", 1, 0)];
+  const h = tabela({ n: "B", d: ["W", "X", "Y", "Z"] }, m2).map((w) => w.d), b = tabela({ n: "B", d: ["W", "X", "Y", "Z"], k: "b" }, m2).map((w) => w.d);
+  console.log(`kryteria: mecze bezpośrednie ${h.join(" ")}, bilans ${b.join(" ")}`);
+  ok(h.indexOf("X") < h.indexOf("Y"), "kryteria UEFA: mecz bezpośredni przed bilansem"); ok(b.indexOf("Y") < b.indexOf("X"), "kryteria FIFA (eliminacje MŚ)/CONMEBOL/CONCACAF: bilans przed meczem bezpośrednim");
+  // gole na wyjeździe nie liczą się na terenie neutralnym
+  const w = tabela({ n: "C", d: ["P", "Q"] }, [M("P", "Q", 2, 2, 1)]); ok(w.every((x) => x.wyj === 0), "gole „na wyjeździe” liczone w meczu na terenie neutralnym");
+  // karne bez dogrywki / z dogrywką
+  let bezDg = 0, zDg = 0; for (let i = 0; i < 400; i++) { let x = i * 7919 + 1; const r = { f: () => ((x = (x * 16807) % 2147483647) / 2147483647), szansa: (p: number) => ((x = (x * 16807) % 2147483647) / 2147483647) < p } as unknown as Rng;
+    const a = symuluj(r, 1500, 1500, { neutralny: true, ko: true, bezDogrywki: true }); if (a.k) { bezDg++; ok(!a.dg, "remis bez dogrywki oznaczony jako dogrywka"); ok(a.ga === a.gb, "karne bez remisu"); }
+    const z = symuluj(r, 1500, 1500, { neutralny: true, ko: true }); if (z.k) { zDg++; ok(!!z.dg, "karne bez dogrywki w rozgrywkach z dogrywką"); } }
+  console.log(`karne: bez dogrywki ${bezDg}/400, po dogrywce ${zDg}/400`); ok(bezDg > zDg, "bez dogrywki karne powinny być częstsze");
+  { let x = 7; const r = { szansa: (p: number) => ((x = (x * 16807) % 2147483647) / 2147483647) < p } as unknown as Rng; const k = seriaKarnych(r); ok(k[0] !== k[1] && Math.min(...k) >= 0, "seria karnych bez rozstrzygnięcia"); }
+  // dwumecz z regułą goli na wyjeździe: 1:1 i 0:0 → gospodarz rewanżu przegrywa (gość 1. meczu strzelił na wyjeździe)
+  // dwumecz 1:1 (u HAI) i 0:0 (u CUW): CUW strzelił gola na wyjeździe → awans CUW bez dogrywki (regulamin CONCACAF)
+  const m1: MeczS = { d: "2027-03-25", a: "HAI", b: "CUW", f: "eliminacje", ga: 1, gb: 1, dw: "Z" }, mr: MeczS = { d: "2027-03-29", a: "CUW", b: "HAI", f: "eliminacje", ga: 0, gb: 0, dw: "Z", ko: 1 };
+  ok(zwyciezca(mr, m1) === "CUW", `gole na wyjeździe: oczekiwane CUW, jest ${zwyciezca(mr, m1)}`); }
 
 function przebieg(s: StanGry, lata: number, swiat = true) {
   ustawSwiat(swiat);
@@ -137,10 +166,50 @@ function sprawdzEdycje(sw: StanSwiata) {
   if (E.copa2028 && pelna("copa2028")) { const k = konfy(ucz(E.copa2028)); ok(k.CONMEBOL === 10 && k.CONCACAF === 6, `Copa 2028: ${JSON.stringify(k)}`); }
   if (E.io2028 && pelna("io2028")) { const k = konfy(ucz(E.io2028)); ok(k.UEFA === 3 && k.AFC === 2 && k.CAF === 2 && k.CONMEBOL === 2 && k.OFC === 1 && k.CONCACAF === 2, `IO 2028: ${JSON.stringify(k)}`); }
   if (E.ms2030 && pelna("ms2030")) { const k = konfy(ucz(E.ms2030)); console.log("MŚ 2030 — podział:", JSON.stringify(k));
-    ok(k.UEFA === 16 && k.CONMEBOL >= 6 && k.CONMEBOL <= 7 && k.CAF >= 9 && k.CAF <= 10 && k.AFC >= 8 && k.AFC <= 9 && k.CONCACAF >= 6 && k.CONCACAF <= 7 && k.OFC >= 1 && k.OFC <= 2, `MŚ 2030: podział ${JSON.stringify(k)}`);
+    ok(k.UEFA === 16 && k.CONMEBOL >= 6 && k.CONMEBOL <= 7 && k.CAF >= 9 && k.CAF <= 11 /* 2 miejsca baraży interkont.: zwycięzca i (założenie 2030) finalista baraży CAF */ && k.AFC >= 8 && k.AFC <= 9 && k.CONCACAF >= 6 && k.CONCACAF <= 7 && k.OFC >= 1 && k.OFC <= 2, `MŚ 2030: podział ${JSON.stringify(k)}`);
     for (const g of E.ms2030.grupy) { const kk = konfy(g.d); for (const [c, v] of Object.entries(kk)) ok(v <= (c === "UEFA" ? 2 : 1), `MŚ 2030 grupa ${g.n}: ${c} × ${v}`); } }
   for (const id of ["elms2030-uefa", "elms2030-conmebol", "elms2030-concacaf", "elms2030-caf", "elms2030-afc", "elms2030-ofc", "ic2030"]) { const e = E[id]; if (!e) { bledy.push(`brak ${id}`); continue; } ok(e.stan === "koniec", `${id}: nie zakończone (${e.etap})`); console.log(`${id}: awans ${(e.awans ?? []).length} (${(e.awans ?? []).join(" ")}) baraż ${(e.inne?.baraz ?? []).join(" ")}`); }
   if (E.eleuro2028) console.log(`eleuro2028: awans ${(E.eleuro2028.awans ?? []).length}`), ok((E.eleuro2028.awans ?? []).length === 24, `el. EURO 2028: awans ${(E.eleuro2028.awans ?? []).length}`);
+  // —— regulaminy (łatka 1.4) ——
+  const pelnaE = (id: string) => !!E[id] && (E[id].rok > 2026 + LATA - 4);
+  if (pelnaE("msu20-2027")) { const k = konfy(ucz(E["msu20-2027"])); console.log("MŚ U-20 2027 — podział:", JSON.stringify(k));
+    ok(k.AFC >= 5 && k.CAF === 4 && k.CONCACAF === 4 && k.CONMEBOL >= 4 && k.OFC >= 1 && k.UEFA >= 5 && (k.AFC + k.CONMEBOL + k.OFC + k.UEFA) === 16, `MŚ U-20 2027: podział ${JSON.stringify(k)} (FIFA: AFC 5, CAF 4, CONCACAF 4, CONMEBOL 4, OFC 1, UEFA 5 + 1 z baraży AFC/CONMEBOL/OFC/UEFA)`);
+    ok(ucz(E["msu20-2027"]).includes("AZE") && ucz(E["msu20-2027"]).includes("UZB"), "MŚ U-20 2027: gospodarze"); }
+  if (pelnaE("msk2027")) { const k = konfy(ucz(E.msk2027)); console.log("MŚ kobiet 2027 — podział:", JSON.stringify(k));
+    ok(k.UEFA >= 11 && k.UEFA <= 12 && k.AFC >= 6 && k.AFC <= 8 && k.CAF >= 4 && k.CAF <= 6 && k.CONCACAF >= 4 && k.CONCACAF <= 6 && k.CONMEBOL >= 3 && k.CONMEBOL <= 5 && k.OFC >= 1 && k.OFC <= 2
+      && (k.UEFA - 11) + (k.AFC - 6) + (k.CAF - 4) + (k.CONCACAF - 4) + (k.CONMEBOL - 3) + (k.OFC - 1) === 3, `MŚ kobiet 2027: podział ${JSON.stringify(k)} (FIFA: 31 + Brazylia, 3 z baraży)`); }
+  if (pelnaE("io2028")) { const u = ucz(E.io2028); ok(!u.some((x) => ["ENG", "SCO", "WAL", "NIR"].includes(x)), "IO 2028: drużyna brytyjska (Wielka Brytania nie startuje)"); ok(u.includes("MEX"), "IO 2028: Meksyk (mistrz CONCACAF U-20 2026)");
+    const po = E.iopo2027; if (po) { ok(po.mecze.length === 1 && po.mecze[0].d === "2027-07-03" && !!po.mecze[0].ko, "baraż olimpijski ME U-21: jeden mecz 3.07.2027"); ok(po.mecze[0].ga != null, "baraż olimpijski rozegrany"); }
+    const mu = E["meu21-2027"]; const fin = mu?.mecze.find((m) => m.f === "finał"); if (fin) ok(fin.d === "2027-07-03", `ME U-21 2027: finał ${fin.d} zamiast 3.07`); }
+  const finalDnia = (id: string, d: string) => { const f = E[id]?.mecze.find((m) => m.f === "finał"); if (f && pelnaE(id)) ok(f.d === d, `${id}: finał ${f.d} zamiast ${d}`); };
+  finalDnia("meu19-2027", "2027-07-01"); finalDnia("meu17-2027", "2027-06-06"); finalDnia("msu20-2027", "2027-10-09");
+  if (pelnaE("pnau23-2027")) { const e = E["pnau23-2027"]; ok((e.par?.start ?? "") >= "2027-11-19" && ucz(e).includes("EGY"), `PNA U-23 2027: Egipt od 19.11 (start ${e.par?.start})`); }
+  if (pelnaE("pau23-2028")) { const e = E["pau23-2028"]; ok((e.par?.start ?? "").startsWith("2028-01") && ucz(e).includes("JPN"), `Puchar Azji U-23 2028: Japonia, styczeń (start ${e.par?.start})`); }
+  if (E.preo2027) ok(E.preo2027.mecze.every((m) => m.d.startsWith("2027-06") || m.d.startsWith("2027-07")), "Preolímpico 2027: czerwiec 2027 (Ekwador)");
+  ok(!E.preo2028, "Preolímpico do IO 2028 rozgrywane w 2027, nie w 2028");
+  // dogrywki: Copa (poza finałem), ME U-17, MŚ U-17, Finalissima — karne bez dogrywki; ME U-19, ME U-21, EURO — z dogrywką
+  const bezDgId = Object.values(E).filter((e) => /^(copa|meu17|msu17|finalissima)/.test(e.id));
+  let karneBez = 0; for (const e of bezDgId) for (const m of e.mecze) if (m.ko && !m.dw && m.k) { if (!(e.id.startsWith("copa") && m.f === "finał")) { ok(!m.dg, `${e.id}: ${m.f} ${m.a}–${m.b} z dogrywką (regulamin: od razu karne)`); karneBez++; } }
+  for (const e of Object.values(E).filter((x) => /^(meu19|meu21|euro|ms20)/.test(x.id))) for (const m of e.mecze) if (m.ko && m.k) ok(!!m.dg, `${e.id}: karne bez dogrywki (${m.f})`);
+  console.log(`karne bez dogrywki (Copa/U-17/Finalissima): ${karneBez}`);
+  // kryteria tabel: eliminacje MŚ wszystkich konfederacji, Copa i Złoty Puchar — bilans (k: "b"); EURO i el. EURO — mecze bezpośrednie
+  for (const e of Object.values(E)) {
+    const bil = /^elms/.test(e.id) || /^(copa|gc20|cnl|sudu|preo|concu)/.test(e.id), h2h = /^(euro|eleuro|ln20|pna20|elpna|pa20|elpa|ms20|meu|msu|msk)/.test(e.id);
+    for (const g of e.grupy) { if (bil) ok(g.k === "b", `${e.id} grupa ${g.n}: kryteria bez bilansu przed meczami bezpośrednimi`); if (h2h) ok(g.k !== "b", `${e.id} grupa ${g.n}: kryteria bilansu zamiast meczów bezpośrednich`); }
+  }
+  // CAF → baraż interkontynentalny tylko zwycięzca; baraż interkontynentalny: rozstawieni w finałach, ścieżki bez dwóch drużyn jednej konfederacji
+  if (E["elms2030-caf"]?.stan === "koniec") ok((E["elms2030-caf"].inne?.baraz ?? []).length === 1, `el. MŚ 2030 CAF: do baraży interkontynentalnych ${(E["elms2030-caf"].inne?.baraz ?? []).length} drużyny (regulamin: 1)`);
+  if (E.ic2030) { const sf = E.ic2030.mecze.filter((m) => m.f === "półfinał"), fi = E.ic2030.mecze.filter((m) => m.f === "finał"); ok(sf.length === 2 && fi.length === 2, "baraż interkontynentalny: 2 półfinały i 2 finały");
+    for (const f of fi) { const sfm = sf.find((m) => [m.a, m.b].includes(f.b)); if (sfm) ok(new Set([f.a, sfm.a, sfm.b].map((x) => PO_KODZIE[x]?.konf)).size === 3, `baraż interkontynentalny: dwie drużyny jednej konfederacji w ścieżce (${f.a}, ${sfm.a}, ${sfm.b})`); } }
+  // OFC: runda 1 (4 drużyny) we wrześniu dwa lata przed MŚ, grupy jesienią, półfinały i finał w marcu roku przed MŚ
+  if (E["elms2030-ofc"]) { const e = E["elms2030-ofc"]; ok(e.mecze.filter((m) => m.f.startsWith("runda 1")).length === 3, "el. MŚ 2030 OFC: runda 1 (2 półfinały + finał)");
+    ok(e.mecze.filter((m) => m.f.startsWith("Runda 2")).every((m) => m.d.startsWith("2028")), "el. MŚ 2030 OFC: runda 2 jesienią 2028"); ok(e.mecze.filter((m) => /^(półfinał|finał)$/.test(m.f)).every((m) => m.d.startsWith("2029-03")), "el. MŚ 2030 OFC: runda 3 w marcu 2029");
+    ok(e.grupy.length === 2 && e.grupy.every((g) => g.d.length === 4), "el. MŚ 2030 OFC: 2 grupy po 4"); }
+  // losowanie el. EURO 2028: najwyżej jedna para „nadmiernej podróży” w grupie
+  if (E.eleuro2028 && !/generatora/.test(E.eleuro2028.losowanie?.miejsce ?? "")) for (const g of E.eleuro2028.grupy) ok(paryPodrozy(g.d) <= 1, `el. EURO 2028 grupa ${g.n}: ${paryPodrozy(g.d)} pary nadmiernej podróży`);
+  // pary zakazane UEFA (konflikty polityczne) — w żadnej grupie rozgrywek UEFA
+  const ZAKAZ = [["ARM", "AZE"], ["BLR", "UKR"], ["GIB", "ESP"], ["KOS", "BIH"], ["KOS", "SRB"]];
+  for (const e of Object.values(E)) if (e.konf === "UEFA" && e.def !== "tow" && !/generatora/.test(e.losowanie?.miejsce ?? "")) for (const g of e.grupy) for (const [a, b] of ZAKAZ) ok(!(g.d.includes(a) && g.d.includes(b)) || g.d.includes("POL"), `${e.id} grupa ${g.n}: para zakazana ${a}/${b}`);
   // okna FIFA i kolizje
   const dniDruzyny: Record<string, string[]> = {};
   for (const e of Object.values(E)) {

@@ -626,6 +626,10 @@ for kod, k in P.items():
         del stad_sync[kraj]
     wynik[kraj] = r
 
+# ——— łatka 1.4: prawdziwi trenerzy, sztaby i zawodnicy młodzieżówek (UEFA: protokoły i zgłoszenia, FIFA: kadry MŚ U-17/U-20, Wikidane P286) ———
+import mlodziez_nakladka  # noqa: E402
+print("młodzieżówki (mlodziez_nakladka.py):", mlodziez_nakladka.naloz(wynik, kadry))
+
 NAGL = "// WYGENEROWANE przez scripts/reprezentacje-zagraniczne/buduj.py — nie edytuj ręcznie (README tamże).\n"
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
 with open(f"{D}/kraje.ts", "w", encoding="utf-8") as f:

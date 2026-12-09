@@ -4,6 +4,8 @@ import { PRZYDOMKI } from "../data/przydomki";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { DERBY } from "../data/derby";
 import { RENOMA_POZIOM } from "../data/renoma";
+import { MIASTA, wspolrzedneMiasta } from "../data/miasta";
+import { MIASTA_WOJ } from "../data/miastaWoj";
 import { KADRA, KASA_START, nadajNumery, noweId, nowyZawodnik, terminarz } from "./swiat";
 import type { StanGry, WlasnoscKlubu } from "./types";
 
@@ -29,9 +31,42 @@ export interface OpcjeKlubu {
 /** Klasy A/B/C mają zmienną liczbę drużyn (nowe zgłoszenia do ZPN) — tam nowy klub dołącza, a nie zastępuje. */
 export const ligaOtwarta = (nazwaLigi: string) => /klasa [ABC]\b|[ABC] klasa|klasa-[abc]|kl\. [ABC]/i.test(nazwaLigi);
 
+/** Łatka 1.3: miejscowość wpisana przez gracza (często wieś spoza bazy miejscowości) nie miała współrzędnych — odległości
+ *  liczyły się wtedy od domyślnego środka mapy, więc nowy klub z klasy B/C płacił za każdy wyjazd jak za trasę przez pół
+ *  Polski (kilka tysięcy zł w pierwszych tygodniach → kasa pod kreską). Bez współrzędnych klub dostaje środek swojej grupy
+ *  (średnia miejscowości rywali z ligi) — deterministycznie, także po wczytaniu zapisu. */
+export function zakotwiczMiejscowosc(s: StanGry, klubId: string): void {
+  const k = s.kluby[klubId]; if (!k?.miasto || wspolrzedneMiasta(k.miasto, k.woj)) return;
+  const liga = s.ligi.find((l) => l.kluby.includes(klubId));
+  const pkt = (liga?.kluby ?? []).filter((id) => id !== klubId).map((id) => s.kluby[id]).filter(Boolean)
+    .map((r) => wspolrzedneMiasta(r.miasto, r.woj)).filter((w): w is [number, number] => !!w);
+  if (!pkt.length) return;
+  const w: [number, number] = [pkt.reduce((a, x) => a + x[0], 0) / pkt.length, pkt.reduce((a, x) => a + x[1], 0) / pkt.length];
+  if (k.woj) MIASTA_WOJ[`${k.woj}|${k.miasto}`] = w; else MIASTA[k.miasto] = w;
+}
+
+/** Sprzęt na sezon i polisa OC pobierane w 1. kolejce (realia5.ts #129, #135) — tu tylko do wyliczenia poduszki startowej. */
+const SPRZET_START = [0, 90000, 45000, 22000, 9000, 5000, 3200, 2200, 1500, 1100];
+/** Łatka 1.3: nowy klub z najniższych klas zaczynał z kasą mniejszą niż wydatki pierwszych tygodni (sprzęt, OC, wpisowe,
+ *  murawa, pensje/zwroty kosztów, wyjazdy) — dotacja z gminy i raty partnerów przychodzą co kolejkę, więc kasa spadała
+ *  pod kreskę po ok. 5–6 tygodniach mimo dodatniego bilansu sezonu. Założyciele (stowarzyszenie) w praktyce dostają na
+ *  start „mały grant” z gminy (ustawa o pożytku publicznym, art. 19a: do 10 tys. zł, zadanie do 90 dni) albo zrzutkę
+ *  członków. Klub dostaje więc tyle, by pokryć wydatki startowe i pensje za ok. 12 kolejek (prawie cała runda jesienna, z zapasem
+ *  na losowe wydatki; wariant „skromny” — 80%), najwyżej 10 tys. zł ponad budżet z kreatora. */
+export function zapewnijPoduszkeStartowa(s: StanGry, klubId: string, budzet: OpcjeKlubu["budzet"]): number {
+  const k = s.kluby[klubId]; if (!k) return 0;
+  const pensjeKol = k.zawodnicy.reduce((a, id) => a + (s.zawodnicy[id]?.pensja ?? 0), 0);
+  const start = (SPRZET_START[Math.min(9, k.poziom)] ?? 1100) + Math.max(300, Math.round(k.pojemnosc * (k.poziom <= 3 ? 1.2 : 0.6) / 10) * 10);
+  const potrzeba = Math.round((start + pensjeKol * 12) * (budzet === "skromny" ? 0.8 : 1) / 100) * 100;
+  const grant = Math.max(0, Math.min(10_000, potrzeba - k.kasa));
+  k.kasa += grant;
+  return grant;
+}
+
 /** Rejestruje barwy i tożsamość klubów gracza (po wczytaniu zapisu): przydomek, grupa kibiców (flagi), derby z rywalem. */
 export function zarejestrujBarwy(s: StanGry) {
   for (const k of Object.values(s.kluby)) {
+    if (k.wlasny) zakotwiczMiejscowosc(s, k.id);
     if (k.barwyWlasne) BARWY_WLASNE[k.nazwa] = k.barwyWlasne;
     const t = k.tozsamosc; if (!t) continue;
     if (t.przydomek) PRZYDOMKI[k.nazwa] = t.przydomek;
@@ -69,9 +104,11 @@ export function stworzWlasnyKlub(s: StanGry, o: OpcjeKlubu): string {
   // Akademia i infrastruktura na start kosztują (inwestycja z budżetu założycielskiego).
   k.kasa = Math.max(0, k.kasa - ((k.akademia ?? 1) - 1) * Math.round(KASA_START[k.poziom - 1] * 0.12) - (o.oswietlenie ? Math.round(KASA_START[k.poziom - 1] * 0.08) : 0) - (o.murawa === "podgrzewana" ? Math.round(KASA_START[k.poziom - 1] * 0.15) : 0));
   BARWY_WLASNE[k.nazwa] = o.barwy;
+  zakotwiczMiejscowosc(s, k.id);
   zarejestrujBarwy(s);
   // Kadra generowana na poziomie ligi (nowy klub — bez gwiazd, ale pełny skład).
   for (const poz of KADRA) { const z = nowyZawodnik(s, k.poziom, poz); z.klubId = k.id; k.zawodnicy.push(z.id); }
   nadajNumery(s, k);
+  zapewnijPoduszkeStartowa(s, k.id, o.budzet);
   return k.id;
 }

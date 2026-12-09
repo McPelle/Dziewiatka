@@ -68,6 +68,8 @@ Przy każdym zbiorze zapisany jest URL. Korzystamy tylko z publicznego dostępu:
   - `match.uefa.com/v5/matches`: stadiony rzeczywistych meczów domowych kadr A, U-21, U-19 i U-17 w sezonach 2026 i 2027 (kraj stadionu = kraj drużyny);
   - `comp.uefa.com/v2/players`: kadry zgłoszone do rozgrywek UEFA 2026/27, używane dla U-21, U-19 i U-17 oraz dla kadr A bez kadry w Wikipedii;
   - `comp.uefa.com/v2/teams`: kluby.
+- **uefa.com — protokoły meczowe** (`match.uefa.com/v5/matches/{id}/lineups`): trenerzy kadr młodzieżowych i A (łatka 1.4).
+- **fifa.com — publiczne API** (`api.fifa.com/api/v3`): kadry MŚ U-17 i U-20 z oficjelami (łatka 1.4).
 - **Wikimedia Commons**: flagi SVG oraz parametry strojów (szablony kit).
 - **OpenStreetMap** (Overpass, © autorzy OSM, ODbL): otoczenie stadionów. Używamy modułów `scripts/stadiony` bez ich modyfikacji.
 
@@ -103,10 +105,32 @@ python3 -I uefa.py           # → .dane/uefa_*.json
 KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/kity.py && KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/kity_klas.py   # grafiki strojów (Commons) → kity_klas.json
 python3 -I mlodziez_wd.py    # kadry młodzieżowe z Wikidanych (P54, data ur., pozycja, klub) → .dane/mlodziez_wd.json
 python3 -I mlodziez_iw.py    # kadry młodzieżowe z innych Wikipedii (de, es, fr, it, nl, pl, hr…; tylko właściwy rocznik) → .dane/mlodziez_iw.json
-python3 -I buduj.py          # → src/data/reprezentacje-zagraniczne/*.ts + .dane/osm_wej.json (wiek kadr: mlodziez.py)
+python3 -I mlodziez_sztaby.py  # trenerzy, asystenci i zawodnicy młodzieżówek (UEFA, FIFA, Wikidane, inne Wikipedie) → .dane/mlodziez_sztaby.json
+python3 -I buduj.py          # → src/data/reprezentacje-zagraniczne/*.ts + .dane/osm_wej.json (wiek kadr: mlodziez.py; młodzieżówki: mlodziez_nakladka.py)
 KE_DANE=$PWD/.dane python3 -I ../kluby-europejskie/osm.py .dane/osm_wej.json 50   # otoczenie OSM (limit minut)
 python3 -I buduj.py          # ponownie, z otoczeniem
 ```
+
+## Trenerzy, sztaby i kadry młodzieżówek (łatka 1.4)
+
+`mlodziez_sztaby.py` (pobieranie, pamięć podręczna w `.dane/cache` albo w katalogu z `RZ_DANE`) + `mlodziez_nakladka.py` (scalanie;
+wołane z `buduj.py` tuż przed zapisem). Bez pełnego `.dane/` z Wikipedii nakładkę można nałożyć na już wygenerowane pliki gry:
+`RZ_DANE=<katalog> python3 -I mlodziez_nakladka.py --na-danych` (najlepiej na wersji z gita — nakładka jest idempotentna).
+
+| część | źródło | co daje |
+|---|---|---|
+| `uefa` | `match.uefa.com/v5/matches/{id}/lineups` — protokoły meczów el. ME U-21 2027, el. ME U-19/U-17 2027, ME U-19/U-17 2026, Liga Narodów 2026/27 | trener prowadzący kadrę w NAJNOWSZYM meczu (asystent, gdy podany), zawodnicy z datą ur.; kadra A — tylko gdy infoboks nie ma selekcjonera |
+| `zgloszenia` | `comp.uefa.com/v2/players` (odświeżone) | zawodnicy zgłoszeni do rozgrywek (data ur., pozycja, numer, klub, wzrost/waga) |
+| `fifa` | `api.fifa.com/api/v3/teams/{id}/squad` — MŚ U-17 Katar 2026 i 2025, MŚ U-20 Chile 2025 (MŚ U-20 2027, gdy kadry zgłoszone) | trener główny (Role 0), asystenci (Role 1) z datą ur. i krajem; zawodnicy (data ur., pozycja, wzrost) |
+| `wikidane` | SPARQL: drużyny młodzieżowe (artykuł en.wikipedii „… national under-NN … team”), P286 bez P582 | trener (od 2022 r.), imię/nazwisko P735/P734, data ur. P569, obywatelstwo P27 |
+| `inne_wiki` | infoboksy de/es/fr/it/pt/nl/pl/… Wikipedii (API, partie po 40) — tylko kategorie nadal bez trenera | trener z artykułu edytowanego od 2025 r.; sprzeczność z nowszą edycją innej wersji → pomijamy |
+
+Kolejność pewności trenera: protokół UEFA (sezon 2026/27) → kadra MŚ U-17 2026 → dotychczasowy infoboks en.wikipedii → Wikidane →
+kadra MŚ U-20 2025 → inne Wikipedie. W Europie MŚ U-17 2026 (XI 2026) gra rocznik 2009, czyli w sezonie 2026/27 kadra **U-18**
+(U-17 UEFA = rocznik 2010) — dlatego trener z kadry FIFA trafia tam do U-18. Nowa kategoria powstaje tylko, gdy źródło potwierdza
+drużynę. Zawodnicy trafiają do kategorii wg rocznika (`mlodziez.oczysc`), bez dubli (ta sama osoba z inną datą — data z kadry
+oficjalnej). Nakładka usuwa też zaślepki z infoboksów („Vacant”, „TBD”, „unknown”) i dopiski typu „U19/U20:”.
+Czego brak w źródłach (trenerzy U-16/U-15 większości federacji, pełne sztaby młodzieżówek), uzupełnia generator gry.
 
 ## Wiek kadr młodzieżowych (roczniki)
 

@@ -257,12 +257,36 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
   let g1 = mojaStrona === "gosc" && moj && brOk(kg.bramkarz[moj[1]]) && !zlewaSieBr(kg.bramkarz[moj[1]], kd.bramkarz[d1]) ? moj[1] : wolnyBr(kg.bramkarz, [...pola, kd.bramkarz[d1]]);
   if (g1 < 0) g1 = najlepszy(kg.bramkarz, [...pola, kd.bramkarz[d1]]);
   if (mojaStrona === "gosc" && moj && g1 !== moj[1]) uwagi.push("🧤 Koszulka Twojego bramkarza nie kontrastowała z drużynami — bramkarz zmienił ją na polecenie sędziego.");
-  const wszystkie = [kd.pole[d0], kg.pole[g0], kd.bramkarz[d1], kg.bramkarz[g1]];
+  // Łatka 1.3: żaden z 3 kompletów bramkarskich nie kontrastuje (np. Raków: grafitowy bramkarz przy czarnym domowym, dwa
+  // niebieskie u obu bramkarzy) — bramkarz zakłada zapasową koszulkę w kolorze odmiennym od obu drużyn i drugiego bramkarza
+  // (§ 13 ust. 3; kierownik drużyny wozi zapasowe koszulki bramkarskie w kilku kolorach).
+  let brD = kd.bramkarz[d1], brG = kg.bramkarz[g1];
+  if (pola.some((p) => zlewaSieBr(brD, p))) { brD = zapasowyBr(brD, pola, dom.nazwa); if (mojaStrona === "dom") uwagi.push(`🧤 Żaden komplet bramkarski nie kontrastował z drużynami — bramkarz gra w zapasowej ${opisKoloru(brD.baza)} koszulce.`); }
+  if ([...pola, brD].some((p) => zlewaSieBr(brG, p))) { brG = zapasowyBr(brG, [...pola, brD], gosc.nazwa); if (mojaStrona === "gosc") uwagi.push(`🧤 Żaden komplet bramkarski nie kontrastował z drużynami — bramkarz gra w zapasowej ${opisKoloru(brG.baza)} koszulce.`); }
+  const wszystkie = [kd.pole[d0], kg.pole[g0], brD, brG];
   // sędzia: najpierw komplet wyraźnie odmienny (ostry próg jak u bramkarza — np. czarny sędzia nie do czarno-białych pasów),
   // potem zwykły próg, na końcu najmniej podobny
   const sedzia = SEDZIA.find((k) => !wszystkie.some((w) => zlewaSieBr(k, w))) ?? SEDZIA.find((k) => !wszystkie.some((w) => zlewaSie(k, w))) ?? SEDZIA[najlepszy(SEDZIA, wszystkie)];
-  return { dom: { pole: kd.pole[d0], br: kd.bramkarz[d1] }, gosc: { pole: kg.pole[g0], br: kg.bramkarz[g1] }, sedzia, wyborDom: [d0, d1], wyborGosc: [g0, g1], kolizja, uwagi };
+  return { dom: { pole: kd.pole[d0], br: brD }, gosc: { pole: kg.pole[g0], br: brG }, sedzia, wyborDom: [d0, d1], wyborGosc: [g0, g1], kolizja, uwagi };
 }
+/** Zapasowa koszulka bramkarza (łatka 1.3): pierwszy kolor z palety bramkarskiej (kolejność z nazwy klubu — każdy klub wozi
+ *  inne zapasowe), który wyraźnie odróżnia się od `inne` (obie drużyny i drugi bramkarz) i zostawia sędziom kolor PZPN;
+ *  gdy żaden — najbardziej odległy. Krój i kołnierz zostają z wybranego kompletu (zmienia się tylko koszulka). */
+function zapasowyBr(baza: Kit, inne: Kit[], nazwa: string): Kit {
+  const paleta: [string, string][] = [...RODZINY_BR.flat(), ["#e6f52a", "#141414"], ["#ff1744", "#ffffff"], ["#00e5ff", "#111111"], ["#ec407a", "#111111"], ["#76ff03", "#111111"], ["#9e9e9e", "#111111"]];
+  const h = hashNazwy(nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, ""));
+  const kand: Kit[] = paleta.map((_, i) => paleta[(i + h) % paleta.length]).map(([b, d]) => ({ ...baza, baza: b, dodatek: d, wzor: "rekaw" as Wzor, wzorSvg: undefined, nazwa: "Bramkarski zapasowy", prawdziwy: false }));
+  const dobre = kand.filter((k) => !inne.some((x) => zlewaSieBr(k, x)));
+  return dobre.find((k) => SEDZIA.some((sd) => ![...inne, k].some((w) => zlewaSie(sd, w)))) ?? dobre[0]
+    ?? kand.map((k) => [k, Math.min(...inne.map((x) => roznicaKolorow(k.baza, x.baza) - 300 * podobienstwo(k, x)))] as const).sort((a, b) => b[1] - a[1])[0][0];
+}
+const opisKoloru = (hex: string): string => {
+  const [r, g, b] = rgb(hex); const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  if (mx < 60) return "czarnej"; if (mn > 215) return "białej"; if (mx - mn < 30) return "szarej";
+  if (r > 200 && g > 200 && b < 120) return "żółtej"; if (r > 200 && g > 90 && g < 180 && b < 80) return "pomarańczowej";
+  if (g >= r && g >= b) return b > 150 && r < 120 ? "turkusowej" : "zielonej"; if (b >= r && b >= g) return r > 120 ? "fioletowej" : "niebieskiej";
+  return b > 120 ? "różowej" : "czerwonej";
+};
 /** Które komplety może wybrać gracz (pole i bramkarz) — z powodem blokady. */
 export function dostepneStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc", wybranePole: number): { pole: (string | null)[]; br: (string | null)[] } {
   const kd = kity(dom), kg = kity(gosc);

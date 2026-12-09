@@ -59,7 +59,13 @@ export interface DefTurnieju {
   dniKol?: number;
   /** turniej poza kalendarzem FIFA: „brak” — kluby nie muszą zwalniać; „krajowi” — tylko zawodnicy lig krajowych (CHAN) */
   zwol?: "brak" | "krajowi";
+  /** kryteria tabel: „bilans” — bilans przed meczami bezpośrednimi (CONMEBOL, CONCACAF, FIFA-eliminacje); domyślnie wg konfederacji */
+  kryt?: "h2h" | "bilans";
+  /** remis w fazie pucharowej bez dogrywki (od razu karne): wszystkie mecze albo wszystkie poza finałem */
+  bezDg?: "wszystkie" | "pozaFinalem";
 }
+/** Konfederacje, których regulaminy stawiają bilans bramek przed meczami bezpośrednimi (Copa América 2024 art. 24, Złoty Puchar). */
+export const KONF_BILANS = new Set(["CONMEBOL", "CONCACAF"]);
 /** Utworzenie turnieju: koszyki wg siły (gospodarze w koszyku 1), losowanie, terminarz grup. */
 export function utworzTurniej(c: Ctx, d: DefTurnieju, uczestnicy: string[]): Edycja {
   const r = c.los(`turniej|${d.id}`);
@@ -67,7 +73,7 @@ export function utworzTurniej(c: Ctx, d: DefTurnieju, uczestnicy: string[]): Edy
   const gx = gospodarzeTurnieju(c.s, d, uczestnicy, (k) => pkt(c, k));
   if (gx) { d = gx.d; uczestnicy = gx.ucz; }
   const e = nowaEdycja({ id: d.id, def: d.def, nazwa: d.nazwa, skrot: d.skrot, kat: d.kat, konf: d.konf, rok: d.rok, I: d.I, gosp: d.gosp, zasady: d.zasady, zrodla: d.zrodla, orient: d.orient,
-    par: { grup: d.grup, wych: d.wych, trzecie: d.trzecie, start: d.start, ko: d.ko.map(([n, o]) => [n, plus(d.start, o)] as [string, string]), mecz3: d.mecz3 != null, lustro: d.lustro, neutral: !d.uSiebie, miejsce: d.miejsce, dw: d.koDw || undefined, zwol: d.zwol } });
+    par: { grup: d.grup, wych: d.wych, trzecie: d.trzecie, start: d.start, ko: d.ko.map(([n, o]) => [n, plus(d.start, o)] as [string, string]), mecz3: d.mecz3 != null, lustro: d.lustro, neutral: !d.uSiebie, miejsce: d.miejsce, dw: d.koDw || undefined, zwol: d.zwol, bezDg: d.bezDg } });
   if (d.mecz3 != null) e.par!.ko!.splice(e.par!.ko!.length - 1, 0, ["mecz o 3. miejsce", plus(d.start, d.mecz3)]);
   if (gx) { e.stadiony = gx.st; if (gx.otw?.length) e.otw = gx.otw; }
   const sila = (k: string) => (d.kat === "K" ? c.sw.pktK[k] ?? 1000 : pkt(c, k));
@@ -88,7 +94,8 @@ export function utworzTurniej(c: Ctx, d: DefTurnieju, uczestnicy: string[]): Edy
     grupy = losujGrupy(r, pule, d.grup, { konf: d.konfLimit, rozdziel: d.rozdziel, stale, maks: per });
   }
   const nazwy = d.grupyStale ? Object.keys(d.grupyStale) : LITERY;
-  e.grupy = grupy.map((g, i) => ({ n: nazwy[i], d: g }));
+  const bil = (d.kryt ?? (KONF_BILANS.has(d.konf) ? "bilans" : "h2h")) === "bilans";
+  e.grupy = grupy.map((g, i) => ({ n: nazwy[i], d: g, ...(bil ? { k: "b" as const } : {}) }));
   e.losowanie = { data: c.dzis, koszyki: [] };
   e.grupy.forEach((g, gi) => {
     if (pl && g.d.includes("POL")) { lustroGrupy(e, g, pl.mecze); return; }

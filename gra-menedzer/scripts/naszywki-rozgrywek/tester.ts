@@ -113,10 +113,14 @@ function reprezentacje() {
       const lista = rozgrywkiKadry(kat, konf);
       const zest = lista.map((r) => ({ r, nm: naszywkaMeczu(s, { rodzaj: "reprezentacja", repr: r.klucz, nazwa: r.nazwa, kraj, kat, skrot: r.skrot, konf: r.konf }, s.mojKlub, { data }) }));
       if (konf !== "UEFA") ok(!zest.some((z) => /^ligaNarodow|^eliminacjeME|^turniejME|U21|U19/.test(z.r.klucz)) && !zest.some((z) => z.nm.naszywki.some((n) => n.id.startsWith("repr:kampania") && n.id !== "repr:kampania:FUTW")), `${kraj} ${kat}: rozgrywki/kampania UEFA u drużyny spoza UEFA`);
-      const k = zest.map((z) => z.nm.klucz); ok(new Set(k).size === k.length, `${kraj} ${kat}: dwa chipy, ten sam zestaw`);
-      const ob = zest.map((z) => { const p = prawa(z.nm); return p ? obraz(p.emblemat) : "—"; }); ok(new Set(ob).size === ob.length, `${kraj} ${kat}: dwa chipy, ten sam obraz`);
+      // #1162 C: towarzyskie i eliminacje młodzieżowe UEFA — BEZ odznaki rozgrywek (regulaminy: odznaki tylko na rozgrywki
+      // UEFA/FIFA, w młodzieżowych tylko w turnieju finałowym); pozostałe chipy — każdy inny zestaw i inny obraz
+      const bezOdz = (z: (typeof zest)[number]) => z.r.klucz === "towarzyski" && !/FIFA Series/i.test(z.r.skrot ?? "") || /^eliminacjeU(21|19|17)$/.test(z.r.klucz);
+      const zo = zest.filter((z) => !bezOdz(z));
+      const k = zo.map((z) => z.nm.klucz); ok(new Set(k).size === k.length, `${kraj} ${kat}: dwa chipy, ten sam zestaw`);
+      const ob = zo.map((z) => { const p = prawa(z.nm); return p ? obraz(p.emblemat) : "—"; }); ok(new Set(ob).size === ob.length, `${kraj} ${kat}: dwa chipy, ten sam obraz`);
       for (const z of zest) {
-        if (z.r.klucz === "towarzyski") ok(/^repr:fifa:(tow|seria)$/.test(prawa(z.nm)?.id ?? ""), `${kraj} ${kat}: towarzyski bez odznaki FIFA (Football Unites the World / FIFA Series)`);
+        if (bezOdz(z)) ok(!prawa(z.nm) && !z.nm.naszywki.some((n) => n.id.startsWith("repr:kampania")), `${kraj} ${kat} ${z.r.etykieta}: odznaka rozgrywek/kampanii tam, gdzie regulamin jej nie przewiduje`);
         else ok(!!prawa(z.nm), `${kraj} ${kat} ${z.r.etykieta}: brak odznaki`);
         ok(Object.keys(reklamyStroju(s, { rodzaj: "reprezentacja", repr: z.r.klucz, kraj, kat }, s.mojKlub).naKoszulce).filter((m) => m !== "producent").length === 0, `${kraj} ${kat}: reklama na stroju reprezentacji`);
         const gw = z.nm.naszywki.find((n) => n.emblemat.typ === "odznaka" && n.emblemat.wzor === "gwiazdki");
@@ -139,7 +143,7 @@ function reprezentacje() {
   ok(paz.naszywki.some((n) => n.id === "repr:kampania:NO TO RACISM"), "październik: brak NO TO RACISM");
   // 11.11 — towarzyski Polski: okolicznościowa
   const nl = naszywkaMeczu(s, { rodzaj: "reprezentacja", repr: "towarzyski", kraj: "POL", kat: "A" }, s.mojKlub, { data: new Date(2026, 10, 14) });
-  ok(nl.naszywki.some((n) => n.id === "repr:11listopada") && prawa(nl)?.id === "repr:fifa:tow", "towarzyski 11.11: brak naszywki okolicznościowej / brak odznaki FIFA");
+  ok(nl.naszywki.some((n) => n.id === "repr:11listopada") && !prawa(nl), "towarzyski 11.11: brak naszywki okolicznościowej / odznaka rozgrywek w meczu towarzyskim");
   // rok na odznakach
   ok(rokTurnieju("eliminacjeME", new Date(2027, 2, 25)) === 2028 && rokTurnieju("eliminacjeMS", new Date(2026, 9, 1)) === 2030 && rokTurnieju("turniejU21", new Date(2027, 5, 20)) === 2027, "rok turnieju");
   // mapowanie generatora reprezentacji (RodzajR) i świata (edycje)

@@ -103,7 +103,8 @@ export function reprZEdycji(e: { id: string; def?: string; skrot?: string; konf?
   if (/^ln\d/.test(id) && uefa) return { repr: /fina|półfina|ćwierćfina|baraż/i.test(faza) ? "ligaNarodowFinaly" : "ligaNarodow" };
   if (/^eleuro/.test(id)) return { repr: "eliminacjeME" };
   if (/^euro\d/.test(id)) return { repr: "turniejME" };
-  if (/^(elms|ic)\d/.test(id)) return { repr: "eliminacjeMS" };
+  // konfederacja strefy → znak eliminacji konfederacji (ui/naszywkiKonfederacji: AFC Asian Qualifiers, Concacaf Qualifiers)
+  if (/^(elms|ic)\d/.test(id)) return { repr: "eliminacjeMS", konf: e.konf };
   if (/^ms\d/.test(id) && !/kobiet/i.test(nazwa)) return { repr: "turniejMS" };
   if (/MŚ U-20/.test(sk)) return { repr: "msU20" };
   if (/MŚ U-17/.test(sk)) return { repr: "msU17" };
@@ -194,10 +195,14 @@ const NAZWY: Record<ReprRodzaj, string> = {
 export const nazwaReprRodzaju = (r: ReprRodzaj) => NAZWY[r];
 const WZOR: Partial<Record<ReprRodzaj, import("./typy").WzorOdznaki>> = {
   ligaNarodow: "ln", ligaNarodowFinaly: "lnFinaly", eliminacjeME: "elEuro", turniejME: "euro", turniej: "euro", eliminacjeMS: "elMs", turniejMS: "ms",
-  eliminacjeU21: "elU21", turniejU21: "u21", eliminacjeU19: "elU19", turniejU19: "u19", eliminacjeU17: "elU17", turniejU17: "u17", msU20: "msU20", msU17: "msU17",
+  // młodzieżowe UEFA: odznaka TYLKO w turnieju finałowym (ME U-21 2025–27 art. 37 „Badges in the final tournament”, ME U-19 2026/27
+  // art. 39.01/39.03: „none of the badges may be used in the qualifying competition”) — eliminacje bez odznaki rozgrywek
+  turniejU21: "u21", turniejU19: "u19", turniejU17: "u17", msU20: "msU20", msU17: "msU17",
   kontynentalny: "kontynentalny", eliminacjeKontynentalne: "elKontynentalny", olimpijski: "olimpijski",
 };
-const UEFA_REPR = new Set<ReprRodzaj>(["ligaNarodow", "ligaNarodowFinaly", "eliminacjeME", "turniejME", "turniej", "eliminacjeMS", "eliminacjeU21", "turniejU21"]);
+const UEFA_REPR = new Set<ReprRodzaj>(["ligaNarodow", "ligaNarodowFinaly", "eliminacjeME", "turniejME", "turniej", "eliminacjeMS", "turniejU21"]);
+/** Eliminacje młodzieżowe UEFA — bez odznak (regulaminy ME U-21/U-19/U-17: odznaki tylko w turnieju finałowym). */
+const ELIM_MLODZIEZOWE = new Set<ReprRodzaj>(["eliminacjeU21", "eliminacjeU19", "eliminacjeU17"]);
 
 /** Kampania UEFA na lewym rękawie: RESPECT; październikowe tygodnie akcji przeciw rasizmowi (sieć FARE) — NO TO RACISM;
  *  sezony do 2020 — #EQUALGAME (kampania UEFA 2017–2021). */
@@ -214,7 +219,9 @@ export function naszywkiReprezentacji(s: StanRepr, r: Rozgrywki, o: { data?: Dat
   const data = o.data ?? new Date(r.sezon, 9, 1);
   const wzor = WZOR[repr];
   let brak: string | undefined;
-  if (!wzor) brak = "Mecz towarzyski — bez odznaki rozgrywek (UEFA/FIFA dostarczają odznaki tylko na swoje rozgrywki); reklam na strojach reprezentacji nie ma.";
+  if (!wzor) brak = ELIM_MLODZIEZOWE.has(repr)
+    ? "Eliminacje młodzieżowych ME — bez odznaki rozgrywek i kampanii (UEFA wydaje odznaki tylko na turniej finałowy); reklam na strojach reprezentacji nie ma."
+    : "Mecz towarzyski — bez odznaki rozgrywek (UEFA/FIFA dostarczają odznaki tylko na swoje rozgrywki); reklam na strojach reprezentacji nie ma.";
   else {
     const rok = r.rok ?? rokTurnieju(repr, data);
     const ln = repr === "ligaNarodow" || repr === "ligaNarodowFinaly";

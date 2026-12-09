@@ -32,8 +32,11 @@ const obrazy = new Map<string, string>(); // klucz → svg (do testu tła)
 
 // stan minimalny (bez kariery): generator naszywek potrzebuje lig/klubów tylko dla klubów
 const S0 = { ligi: [], kluby: {}, sezon: 2026, mojKlub: "x" } as never;
+const BEZ_ODZNAKI = new Set(["fifa:tow", "uefa:elU21", "uefa:elU19", "uefa:elU17"]);
 function sprawdzNaszywki(etyk: string, lista: Naszywka[], oczekKlucz?: string) {
   const prawy = lista.filter((n) => n.miejsce === "rekawPrawy");
+  // #1162 C: towarzyski (poza FIFA Series) i eliminacje młodzieżowe UEFA — bez odznaki rozgrywek i bez kampanii (regulaminy)
+  if (prawy.length === 0 && (oczekKlucz ? BEZ_ODZNAKI.has(oczekKlucz) : true)) { if (lista.some((n) => n.miejsce === "rekawLewy")) blad(`${etyk}: kampania na lewym rękawie bez odznaki rozgrywek`); return; }
   if (prawy.length !== 1) { blad(`${etyk}: prawy rękaw ma ${prawy.length} naszywek`); return; }
   for (const n of lista) {
     if (n.emblemat.typ === "odznaka" && n.emblemat.wzor === "gwiazdki") continue; // gwiazdki nad herbem — rysunek herbu
