@@ -10,6 +10,18 @@ import { podokregLigi } from "./regiony";
 import { jestMlodziezowcem, tabelaLigi } from "./swiat";
 import type { Historia, Liga, StanGry, WpisNagrody, WpisTrofeum, Zawodnik } from "./types";
 import { zpnGracza, zpnZnany, podokregSciezki } from "./zpn";
+import { odm } from "./losuj";
+
+/** Nazwa ligi w dopełniaczu na początku („Klasa A podlaska” → „klasy A podlaska”, „IV liga” → „IV ligi”, „Betclic 3. Liga” → „Betclic 3. Ligi”). */
+export function ligaWDopelniaczu(nazwa: string): string {
+  return nazwa
+    .replace(/^Klasa okręgowa/, "klasy okręgowej")
+    .replace(/^Liga okręgowa/, "ligi okręgowej")
+    .replace(/^Klasa /, "klasy ")
+    .replace(/^((?:[IVX]+|Betclic \d\.|\d\.) )(L|l)iga\b/, (_m, a: string, l: string) => `${a}${l}igi`)
+    // przymiotnik województwa zaraz po nazwie: „IV ligi pomorska” → „IV ligi pomorskiej”, „klasy A zachodniopomorska” → „…pomorskiej”
+    .replace(/^((?:klasy [ABC]|klasy okręgowej|ligi okręgowej|(?:[IVX]+|Betclic \d\.|\d\.) [Ll]igi) [a-ząćęłńóśźż-]+)(sk|ck|dzk)a\b/, (_m, a: string, b: string) => `${a}${b}iej`);
+}
 
 const MIES = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec", "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
 export const sezonNagrody = (sezon: number) => { const r = rokJesieni(sezon); return `${r}/${String((r + 1) % 100).padStart(2, "0")}`; };
@@ -232,7 +244,7 @@ export function nagrodyIndywidualneSezonu(s: StanGry, ligaMoja: Liga, tabMoja: {
   if (eks && eks.kluby.length) {
     const zE = zaw(eks);
     const krol = [...zE].sort((a, b) => b.gole - a.gole)[0];
-    if (krol && krol.gole > 0) dodaj(krol, "eks-krol", NAGRODY_IND_CENTRALNE["eks-krol"]!.nazwa, `👟 Gala Ekstraklasy — Król strzelców: ${krol.imie} ${krol.nazwisko} (${nazwaKlubu(krol)}, ${krol.gole} goli).`, `${krol.gole} goli`, "👟");
+    if (krol && krol.gole > 0) dodaj(krol, "eks-krol", NAGRODY_IND_CENTRALNE["eks-krol"]!.nazwa, `👟 Gala Ekstraklasy — Król strzelców: ${krol.imie} ${krol.nazwisko} (${nazwaKlubu(krol)}, ${odm(krol.gole, "gol", "gole", "goli")}).`, odm(krol.gole, "gol", "gole", "goli"), "👟");
     const naPoz = (poz: Zawodnik["poz"]) => [...zE].filter((z) => z.poz === poz && z.mecze >= 10).sort((a, b) => ocenaSezonu(b) - ocenaSezonu(a))[0];
     const naj = [...zE].filter((z) => z.mecze >= 10).sort((a, b) => ocenaSezonu(b) - ocenaSezonu(a))[0];
     if (naj) dodaj(naj, "eks-pilkarz", NAGRODY_IND_CENTRALNE["eks-pilkarz"]!.nazwa, `🏆 Gala Ekstraklasy — Piłkarz Sezonu (głosują piłkarze ligi): ${naj.imie} ${naj.nazwisko} (${nazwaKlubu(naj)}).`, undefined, "🏆");
@@ -274,7 +286,7 @@ export function nagrodyIndywidualneSezonu(s: StanGry, ligaMoja: Liga, tabMoja: {
   if (ligaMoja !== eks) {
     const zL = zaw(ligaMoja);
     const krol = [...zL].sort((a, b) => b.gole - a.gole || b.mecze - a.mecze)[0];
-    if (krol && krol.gole > 0) dodaj(krol, "krol-strzelcow", `Król strzelców — ${ligaMoja.nazwa}`, `👟 Król strzelców ${ligaMoja.nazwa}: ${krol.imie} ${krol.nazwisko} (${nazwaKlubu(krol)}, ${krol.gole} goli) — tytuł z klasyfikacji strzelców.`, `${krol.gole} goli`, "👟");
+    if (krol && krol.gole > 0) dodaj(krol, "krol-strzelcow", `Król strzelców — ${ligaMoja.nazwa}`, `👟 Król strzelców ${ligaWDopelniaczu(ligaMoja.nazwa)}: ${krol.imie} ${krol.nazwisko} (${nazwaKlubu(krol)}, ${odm(krol.gole, "gol", "gole", "goli")}) — tytuł z klasyfikacji strzelców.`, odm(krol.gole, "gol", "gole", "goli"), "👟");
   }
   // —— Plebiscyty regionalne (tylko potwierdzone w danych ZPN)
   const nz = nagrodyZpnGracza(s);
