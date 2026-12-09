@@ -1,7 +1,7 @@
 {
   "numer": "1.5",
-  "data": "09.12.2026",
-  "wydana": false,
+  "data": "10.12.2026",
+  "wydana": true,
   "coNowego": [
     "Co sezon w najniższej klasie 11 województw powstają nowe kluby w prawdziwych miejscowościach — z prawdziwym boiskiem i adresem — o tradycyjnych nazwach (LKS, GKS, KS, przydomki Orzeł, Sokół, Iskra…)",
     "Klasa okręgowa jak w rzeczywistości: zamiast pełnego pierścienia band kilka banerów lokalnych firm na barierce (IV i V liga bez zmian)",
@@ -9,6 +9,16 @@
     "Turnieje reprezentacji sprawdzone na 20 lat gry naprzód — zapis gry przestaje rosnąć"
   ],
   "historia": [
+    {
+      "numer": "1.5",
+      "data": "10.12.2026",
+      "coNowego": [
+        "Co sezon w najniższej klasie 11 województw powstają nowe kluby w prawdziwych miejscowościach — z prawdziwym boiskiem i adresem — o tradycyjnych nazwach (LKS, GKS, KS, przydomki Orzeł, Sokół, Iskra…)",
+        "Klasa okręgowa jak w rzeczywistości: zamiast pełnego pierścienia band kilka banerów lokalnych firm na barierce (IV i V liga bez zmian)",
+        "Finanse klas A i B pod kontrolą: gminny klub prowadzony rozsądnie kończy sezon blisko zera; poprawiony koszt utrzymania boiska w klasie B",
+        "Turnieje reprezentacji sprawdzone na 20 lat gry naprzód — zapis gry przestaje rosnąć"
+      ]
+    },
     {
       "numer": "1.4.2",
       "data": "09.12.2026",
