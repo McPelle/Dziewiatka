@@ -1,5 +1,5 @@
 {
-  "numer": "1.1",
+  "numer": "1.2",
   "data": "09.12.2026",
   "wydana": true,
   "coNowego": [
@@ -10,6 +10,17 @@
     "Reprezentacje: wiek kadr młodzieżowych według konfederacji, debiuty w historii zawodnika i zgrupowania widoczne w profilu"
   ],
   "historia": [
+    {
+      "numer": "1.2",
+      "data": "09.12.2026",
+      "coNowego": [
+        "Pięć poziomów trudności przy nowej grze, od Łatwego do Legendarnego z jednym zapisem; poziom można później tylko obniżyć",
+        "Rozbudowany sztab: etaty, wpływ ludzi na drużynę i zlecenia dla skautów (kraj, status zawodnika, dopasowanie do taktyki)",
+        "Wygodniejszy interfejs: dolny pasek chowa się przy przewijaniu, jeden przycisk zamykania okien i poprawne nazwy lig",
+        "Nowe naszywki oficjalne: STS Puchar Polski, Superpuchar, PZPN i kampania UEFA",
+        "Reprezentacje: wiek kadr młodzieżowych według konfederacji, debiuty w historii zawodnika i zgrupowania widoczne w profilu"
+      ]
+    },
     {
       "numer": "1.1",
       "data": "09.12.2026",
