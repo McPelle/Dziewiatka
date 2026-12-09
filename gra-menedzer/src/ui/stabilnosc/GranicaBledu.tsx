@@ -2,6 +2,7 @@
 // Bez niej React odmontowuje całe drzewo — na telefonie zostawał pusty ekran, a gracz zamykał i otwierał grę od nowa (menu).
 // Zamiast tego: komunikat w miejscu ekranu + „Spróbuj ponownie” (ponowny render) i opcjonalnie „Wróć” (np. do zakładki Klub).
 // Przed pokazaniem komunikatu wołany jest `naBlad` (App: natychmiastowy autozapis kariery).
+import { KafelIkony } from "../Ikona";
 import { Component, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { CZCIONKA, K } from "../styl";
@@ -27,8 +28,12 @@ export class GranicaBledu extends Component<P, S> {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
         <View style={{ maxWidth: 360, width: "100%", backgroundColor: "rgba(16,26,40,0.96)", borderRadius: 16, borderWidth: 1, borderColor: "rgba(255,206,71,0.35)", padding: 18 }}>
-          <Text style={{ color: K.akcent, fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>Ten ekran chwilowo się nie wyświetlił</Text>
-          <Text style={{ color: "rgba(255,255,255,0.78)", fontSize: 12.5, lineHeight: 18, marginTop: 6, fontFamily: CZCIONKA }}>
+          {/* stan błędu w języku systemu wizualnego (ds): ikona wektorowa w kafelku + tytuł */}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <KafelIkony nazwa="ostrzezenie" rozmiar={44} kolor={K.akcent} />
+            <Text style={{ flex: 1, color: K.akcent, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>Ten ekran chwilowo się nie wyświetlił</Text>
+          </View>
+          <Text style={{ color: "rgba(255,255,255,0.82)", fontSize: 13, lineHeight: 19, marginTop: 10, fontFamily: CZCIONKA }}>
             Kariera jest zapisana i gra działa dalej. Spróbuj ponownie albo przejdź do innej zakładki.
           </Text>
           <View style={{ flexDirection: "row", gap: 8, marginTop: 14 }}>

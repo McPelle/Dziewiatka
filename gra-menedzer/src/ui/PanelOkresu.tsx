@@ -1,4 +1,5 @@
 import { narzOsoby, imieINazwisko } from "../engine/odmiana";
+import { TekstZIkona } from "./Ikona";
 import { PrzyciskPrzewijania } from "./Przewijanie";
 import { PrzejscieDnia, type DzienKarty } from "./PrzejscieDnia";
 import { useState } from "react";
@@ -36,7 +37,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
         <Text style={{ flex: 1, color: K.niebieski, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA, lineHeight: 17 }}>
           {o.rodzaj === "lato" ? "☀️ OKRES LETNI" : "❄️ PRZERWA ZIMOWA"}{"\n"}{nazwaDnia(d).toUpperCase()} {fmtData(d)}
         </Text>
-        <Pressable onPress={() => setMiesiac(true)} style={[st.przyciskMaly, { paddingVertical: 6 }]}><Text style={st.przyciskMalyTekst}>📅 Miesiąc</Text></Pressable>
+        <Pressable onPress={() => setMiesiac(true)} style={[st.przyciskMaly, { paddingVertical: 6 }]}><TekstZIkona tekst={`📅 Miesiąc`} styl={st.przyciskMalyTekst} /></Pressable>
       </View>
       <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} odswiez={odswiez} />
       <Text style={[st.tekst, { fontSize: 17, fontWeight: "900", marginTop: 6 }]}>
@@ -54,7 +55,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
               const ok = Platform.OS !== "web" || window.confirm(`Skrócić urlop o ${odm(n, "dzień", "dni", "dni")}? Dłuższe przygotowania, ale zawodnicy będą niezadowoleni (morale ↓, zaufanie do trenera ↓).`);
               if (ok) { const b = skrocUrlop(s, n); odswiez(); if (b) komunikat(b); }
             }}>
-              <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>✂ Skróć urlop o {odm(n, "dzień", "dni", "dni")}</Text>
+              <TekstZIkona tekst={`✂ Skróć urlop o ${odm(n, "dzień", "dni", "dni")}`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
             </Pressable>
           ))}
         </View>
@@ -86,7 +87,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
               </View>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
               <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.zielony }]} onPress={() => { const b = pozyskajKandydata(s, z.id); odswiez(); komunikat(b ?? `Rozmowy kontraktowe z ${narzOsoby(z)} — oczekiwania jutro (Transfery → Negocjacje).`); }}>
-                <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>🤝 Negocjuj</Text>
+                <TekstZIkona tekst={`🤝 Negocjuj`} styl={[st.przyciskMalyTekst, { color: K.zielony }]} kolorIkony={K.zielony} />
               </Pressable>
               {testySzczebel(s) && (
                 <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.niebieski }]} onPress={() => { const b = kandydatNaTesty(s, z.id); odswiez(); komunikat(b ?? `${imieINazwisko(z)} na testach (Transfery → Testy).`); }}>

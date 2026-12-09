@@ -1,5 +1,6 @@
 // Panel „Wydział Gier i Kolegium Sędziów”: protesty po meczach, oceny sędziów ze skargą, zaległości płacowe i Izba PZPN.
 import { useState } from "react";
+import { TekstZIkona } from "./Ikona";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { oplataSkargi, wydzial, zlozProtest, zlozSkarge } from "../engine/wydzialGier";
@@ -42,7 +43,7 @@ export function WydzialGier({ s, odswiez }: { s: StanGry; odswiez: () => void })
             <BudowaInfo b={budowaSedziegoPoNazwie(s, o.sedzia)} maly />
             {o.uwagi.length > 0 && <Text style={st.maly}>{o.uwagi.join(" · ")}</Text>}
             {o.skarga ? <Text style={st.maly}>Skarga: {o.skarga === "zlozona" ? "⏳ rozpatrywana" : o.skarga === "uznana" ? "✅ uznana" : "❌ oddalona"}</Text>
-              : i < 2 && <Pressable onPress={() => { setInfo(zlozSkarge(s, i)); odswiez(); }} style={[st.przyciskMaly, { alignSelf: "flex-start", marginTop: 4 }]}><Text style={st.przyciskMalyTekst}>📝 Skarga do Kolegium ({zl(oplataSkargi(mk.poziom))})</Text></Pressable>}
+              : i < 2 && <Pressable onPress={() => { setInfo(zlozSkarge(s, i)); odswiez(); }} style={[st.przyciskMaly, { alignSelf: "flex-start", marginTop: 4 }]}><TekstZIkona tekst={`📝 Skarga do Kolegium (${zl(oplataSkargi(mk.poziom))})`} styl={st.przyciskMalyTekst} /></Pressable>}
           </View>))}
     </View>
   );

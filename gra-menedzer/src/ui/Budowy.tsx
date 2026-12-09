@@ -1,4 +1,5 @@
 import { odm } from "../engine/losuj";
+import { TekstZIkona } from "./Ikona";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { dopKlubu, narzKlubu, zKlubem } from "../engine/odmiana";
 import { anulujPrzetarg, budowyKlubu, firma, opisUtrudnien, wybierzOferte } from "../engine/budowy";
@@ -32,7 +33,7 @@ export function PrzetargPanel({ s, odswiez }: { s: StanGry; odswiez: () => void 
             <Text style={[st.maly, { fontSize: 11 }]}>Terminowość {gwiazdki(f.rzetelnosc)} · Jakość {gwiazdki(f.jakosc)}</Text>
             <Pressable style={[st.przyciskMaly, { marginTop: 5, alignSelf: "flex-start", borderColor: K.zielony }]}
               onPress={() => { const b = wybierzOferte(s, i); odswiez(); komunikat(b ?? `🏗 Umowa ${zKlubem(f.nazwa)} podpisana — robotnicy wchodzą na plac budowy.`); }}>
-              <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>✍️ Wybierz tę firmę</Text>
+              <TekstZIkona tekst={`✍️ Wybierz tę firmę`} styl={[st.przyciskMalyTekst, { color: K.zielony }]} kolorIkony={K.zielony} />
             </Pressable>
           </View>
         );

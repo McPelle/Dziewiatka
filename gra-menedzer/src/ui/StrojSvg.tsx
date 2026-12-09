@@ -294,9 +294,13 @@ export function opcje360ZMiniatury(p: PropsStroju): Opcje360 {
 }
 function StrojZPodgladem360(p: PropsStroju) {
   const [okno, setOkno] = useState(false);
+  // mała miniatura (np. 24 px w historii kariery): pole dotyku ≥ 44 px przez padding + ujemny margines — układ wiersza bez zmian
+  const szer = p.szer ?? 60, wys = (szer * (p.tylkoKoszulka ? 80 : 150)) / 100;
+  const padH = Math.max(0, Math.ceil((44 - szer) / 2)), padV = Math.max(0, Math.ceil((44 - wys) / 2));
+  const pole = padH || padV ? { paddingHorizontal: padH, marginHorizontal: -padH, paddingVertical: padV, marginVertical: -padV } : null;
   return (
     <>
-      <Pressable onPress={() => setOkno(true)} accessibilityRole="imagebutton" accessibilityLabel="Obejrzyj strój w 360°" style={Platform.OS === "web" ? ({ cursor: "zoom-in" } as object) : undefined}>
+      <Pressable onPress={() => setOkno(true)} accessibilityRole="imagebutton" accessibilityLabel="Obejrzyj strój w 360°" style={[pole, Platform.OS === "web" ? ({ cursor: "zoom-in" } as object) : null]}>
         <StrojSvgObraz {...p} />
       </Pressable>
       {okno ? <Okno360 widoczny onZamknij={() => setOkno(false)} opcje={opcje360ZMiniatury(p)} /> : null}

@@ -20,11 +20,15 @@ import { LogoLigi } from "./LogoLigi";
 import { zl } from "./format";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { NaglowekArkusza } from "./ds/naglowki";
+import { ChipIkony } from "./ds/ekranyGry";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { KartaMeczu, type MeczKarty, type WpisPrzebiegu } from "./mecz/KartaMeczu";
 
 type Zakladka = "droga" | "sts" | "zpn" | "super" | "terminy" | "archiwum";
 const ZAKLADKI: [Zakladka, string][] = [["droga", "Nasza droga"], ["sts", "STS Puchar Polski"], ["zpn", "PP ZPN (16)"], ["super", "Superpuchary"], ["terminy", "Terminarz"], ["archiwum", "Archiwum"]];
+/** ikony wektorowe zakładek (ds ChipIkony) */
+const IK_ZAKL: Record<Zakladka, string> = { droga: "mapa", sts: "puchar", zpn: "tarcza", super: "medal", terminy: "kalendarz", archiwum: "ksiazki" };
 const dataPl = (t: string) => (t ? t.split("-").reverse().join(".") : "termin wg kolejki");
 /** Podgląd zawodnika z kadry pucharowej: utrwala drużynę w świecie gry (skauting, obserwacja, transfer) i otwiera profil. */
 const PokazZawodnika = createContext<(d: Druzyna, g: { dna?: number; id?: string; kto: string }) => void>(() => {});
@@ -279,21 +283,15 @@ export function PucharyKraju({ s, widoczny, onClose }: { s: StanGry; widoczny: b
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "94%" }]}>
           <ScrollView contentContainerStyle={{ padding: 12 }} stickyHeaderIndices={[1]}>
-            <View style={[st.wiersz, { gap: 10, alignItems: "center" }]}>
-              <LogoLigi nazwa="Puchar Polski" rozmiar={36} plakietka />
-              <View style={{ flex: 1 }}>
-                <Text style={st.tytul}>Puchary w Polsce</Text>
-                <Text style={st.maly}>Podokręgi → 16 × Puchar Polski ZPN → STS Puchar Polski → Superpuchar. Wyniki innych drużyn — symulacja z ziarna kariery; mecze Twojego klubu — z gry.</Text>
-              </View>
+            <View style={{ paddingHorizontal: 6, paddingTop: 6 }}>
+              {/* nagłówek arkusza (ds/naglowki) z logo Pucharu Polski; ✕ 44 px */}
+              <NaglowekArkusza nadtytul="PZPN i 16 ZPN" tytul="Puchary w Polsce" onZamknij={onClose} prawy={<LogoLigi nazwa="Puchar Polski" rozmiar={34} plakietka />}
+                podtytul="Podokręgi → 16 × Puchar Polski ZPN → STS Puchar Polski → Superpuchar. Wyniki innych drużyn — symulacja z ziarna kariery; mecze Twojego klubu — z gry." />
             </View>
             <View style={{ backgroundColor: K.tlo, paddingVertical: 6 }}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View style={[st.wiersz, { gap: 6 }]}>
-                  {ZAKLADKI.map(([k, t]) => (
-                    <Pressable key={k} onPress={() => setTab(k)} style={[st.przyciskMaly, { borderColor: tab === k ? M.akcent : K.linia }]}>
-                      <Text style={[st.przyciskMalyTekst, { color: tab === k ? M.akcent : K.szary }]}>{t}</Text>
-                    </Pressable>
-                  ))}
+                  {ZAKLADKI.map(([k, t]) => <ChipIkony key={k} tekst={t} ikona={IK_ZAKL[k]} aktywny={tab === k} onPress={() => setTab(k)} styl={{ marginRight: 0, marginBottom: 0 }} />)}
                 </View>
               </ScrollView>
             </View>
@@ -305,9 +303,7 @@ export function PucharyKraju({ s, widoczny, onClose }: { s: StanGry; widoczny: b
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 6 }}>
                   <View style={[st.wiersz, { gap: 6 }]}>
                     {sp.wojewodzkie.map((w) => (
-                      <Pressable key={w.kod} onPress={() => setKod(w.kod)} style={[st.przyciskMaly, { borderColor: w.kod === kod ? M.akcent : K.linia }]}>
-                        <Text style={[st.przyciskMalyTekst, { color: w.kod === kod ? M.akcent : K.szary }]}>{w.kod}{w.kod === mojKod ? " ★" : ""}</Text>
-                      </Pressable>
+                      <ChipIkony key={w.kod} tekst={`${w.kod}${w.kod === mojKod ? " ★" : ""}`} aktywny={w.kod === kod} onPress={() => setKod(w.kod)} styl={{ marginRight: 0, marginBottom: 0 }} />
                     ))}
                   </View>
                 </ScrollView>

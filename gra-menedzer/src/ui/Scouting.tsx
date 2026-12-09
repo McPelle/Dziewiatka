@@ -6,6 +6,8 @@ import { Herb } from "./Herb";
 import { KropkiFormy } from "./komponenty";
 import { K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
+import { NaglowekArkusza } from "./ds/naglowki";
+import { PasekLiczb } from "./ds/ekranyGry";
 
 
 function Info({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: string }) {
@@ -29,13 +31,11 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           {d && rywalId && (
             <ScrollView contentContainerStyle={{ padding: 18 }}>
-              <View style={[st.wiersz, { gap: 14 }]}>
-                <Herb klub={s.kluby[rywalId]} rozmiar={50} />
-                <View style={{ flex: 1 }}>
-                  <Text style={st.tytul}>🔍 {d.nazwa}</Text>
-                  <Text style={st.maly}>{d.pozycja}. miejsce z {d.liczba} · {d.pkt} pkt po {d.m === 1 ? "1 meczu" : `${d.m} meczach`}</Text>
-                </View>
-              </View>
+              {/* nagłówek arkusza (ds/naglowki) + tablica liczb rywala (ds/ekranyGry) */}
+              <NaglowekArkusza ikona="🔍" nadtytul="Scouting rywala" tytul={d.nazwa} onZamknij={onClose} prawy={<Herb klub={s.kluby[rywalId]} rozmiar={44} />} />
+              <PasekLiczb wKarcie styl={{ marginTop: 0 }} statystyki={[
+                { e: "Miejsce", v: `${d.pozycja}/${d.liczba}`, kolor: M.akcent }, { e: "Punkty", v: d.pkt }, { e: "Mecze", v: d.m },
+              ]} />
 
               {(derby || przyjazn) && (
                 <View style={{ marginTop: 10, alignSelf: "flex-start", backgroundColor: derby ? "rgba(255,100,112,0.16)" : "rgba(63,212,127,0.16)", borderWidth: 1, borderColor: derby ? K.czerwony : K.zielony, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>

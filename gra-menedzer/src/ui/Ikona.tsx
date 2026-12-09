@@ -61,6 +61,7 @@ export const IKONY: Record<string, [string, string?]> = {
   copyright: [o(12, 12, 9) + "M14.5 9.5c-1.5-1.5-5.5-1-5.5 2.5s4 4 5.5 2.5"],
   krzyz: ["M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z", "M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"],
   lupa: [o(10.5, 10.5, 6.5) + "M15.3 15.3L20.5 20.5", o(10.5, 10.5, 6.5)],
+  wGore: ["M12 19.5V5M6 11l6-6 6 6", "M6 11l6-6 6 6z"],
   gwiazda: ["M12 3.5l2.6 5.4 5.9.7-4.4 4 1.2 5.9L12 16.6l-5.3 2.9 1.2-5.9-4.4-4 5.9-.7z", "M12 3.5l2.6 5.4 5.9.7-4.4 4 1.2 5.9L12 16.6l-5.3 2.9 1.2-5.9-4.4-4 5.9-.7z"],
   gazeta: ["M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M7 8h7M7 11.5h7M7 15h4", "M7 8h7v0"],
   schowek: ["M8.5 3.5h7v3h-7zM8 5H5v16h14V5h-3M8 11h8M8 14.5h8M8 18h5", "M8.5 3.5h7v3h-7z"],
@@ -85,6 +86,33 @@ export const IKONY: Record<string, [string, string?]> = {
   wzrost: ["M17 3v18M15 3h4M15 21h4M17 7h2M17 11h2M17 15h2" + o(8.5, 5, 2) + "M8.5 8v6.5M5 10.5l3.5-1.5 3.5 1.5M8.5 14.5L6.5 21M8.5 14.5l2 6.5", o(8.5, 5, 2)],
   waga: ["M4 6h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1zM7.5 12a4.5 4.5 0 019 0M12 12l2-2.5M9 16.5h6", "M7.5 12a4.5 4.5 0 019 0z"],
   sylwetka: [o(12, 4.5, 2.2) + "M8 9h8l1 6h-2l-.5 6.5h-5L9 15H7z", "M8 9h8l1 6h-2l-.5 6.5h-5L9 15H7z"],
+  // #69 etap 5 — ikony elementów sterujących, które dotąd były emoji (odtwarzacz, filtry, rozmowy, sklep, kontrakty)
+  tv: ["M3 7h18v12H3zM8 3l4 4 4-4M7 22h10", "M3 7h18v12H3z"],
+  drzwi: ["M6 21V3h12v18M3 21h18M14.5 12.5v.5", "M6 3h12v18H6z"],
+  plus: [o(12, 12, 9) + "M12 7.5v9M7.5 12h9", o(12, 12, 9)],
+  magnes: ["M5 4h4v8a3 3 0 006 0V4h4v8a7 7 0 01-14 0zM5 8h4M15 8h4", "M5 4h4v4H5zM15 4h4v4h-4z"],
+  korona: ["M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z", "M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"],
+  odtworz: ["M8 5.5v13l10.5-6.5z", "M8 5.5v13l10.5-6.5z"],
+  pauza: ["M7 5h3.5v14H7zM13.5 5H17v14h-3.5z", "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"],
+  poprzedni: ["M6 5v14M18 5.5v13L8.5 12z", "M18 5.5v13L8.5 12z"],
+  nastepny: ["M18 5v14M6 5.5v13l9.5-6.5z", "M6 5.5v13l9.5-6.5z"],
+  losowo: ["M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.6 0 2.8-1.2 3.9-2.8M13.6 9.8C14.7 8.2 15.9 7 17.5 7H21M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5"],
+  glosnik: ["M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11", "M4 9.5h3.5L12 5.5v13l-4.5-4H4z"],
+  slonce: [o(12, 12, 4) + "M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7", o(12, 12, 4)],
+  sniezka: ["M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 6.5l2.5-2M9.5 19.5l2.5-2 2.5 2M3.8 10.3l3.1-.6-1-3M20.2 13.7l-3.1.6 1 3M3.8 13.7l3.1.6-1 3M20.2 10.3l-3.1-.6 1-3"],
+  kostka: ["M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" + o(8.5, 8.5, 0.9) + o(15.5, 15.5, 0.9) + o(12, 12, 0.9) + o(15.5, 8.5, 0.9) + o(8.5, 15.5, 0.9), "M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"],
+  pobierz: ["M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19.5h16"],
+  wyslij: ["M12 15V4M7.5 8.5L12 4l4.5 4.5M4 14v5.5h16V14"],
+  olowek: ["M4 20l1-4.5L16 4.5l3.5 3.5-11 11zM14 7l3.5 3.5", "M4 20l1-4.5L16 4.5l3.5 3.5-11 11z"],
+  telefon: ["M6.5 3.5l3 .5 1.5 4-2 1.5c1 2.4 2.6 4 5 5l1.5-2 4 1.5.5 3c-.2 1.2-1.3 2-2.5 2C10.5 19 5 13.5 4.5 6c0-1.2.8-2.3 2-2.5z", "M6.5 3.5l3 .5 1.5 4-2 1.5c1 2.4 2.6 4 5 5l1.5-2 4 1.5.5 3c-.2 1.2-1.3 2-2.5 2C10.5 19 5 13.5 4.5 6c0-1.2.8-2.3 2-2.5z"],
+  ucho: ["M7 9.5a5 5 0 0110 0c0 3-2.5 4-3 6.5-.4 2-1.6 3.5-3.5 3.5-1.6 0-2.8-1-3-2.5M10 10a2 2 0 014 0c0 1.2-1 1.6-1.5 2.5"],
+  kosz: ["M3 10h18l-2 10H5zM7 10l3-6M17 10l-3-6M9 13.5V17M12 13.5V17M15 13.5V17", "M3 10h18l-2 10H5z"],
+  etykieta: ["M3.5 12.5V4h8.5l8.5 8.5-8 8z" + o(8, 8.5, 1.5), "M3.5 12.5V4h8.5l8.5 8.5-8 8z"],
+  nozyczki: [o(6.5, 7, 2.5) + o(6.5, 17, 2.5) + "M8.7 8.3L20 17M8.7 15.7L20 7"],
+  zakaz: [o(12, 12, 8.5) + "M6 6l12 12"],
+  tort: ["M4 20h16M5 20v-6.5h14V20M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 13.5V9.5M12 7c-.9-.9-.9-2 0-3 .9 1 .9 2.1 0 3z", "M5 13.5h14V20H5z"],
+  bramka: ["M3 19V6h18v13M3 6l3 4h12l3-4M6 10v9M18 10v9M9 10v9M12 10v9M15 10v9M6 13h12M6 16h12"],
+  paleta: ["M12 3a9 9 0 000 18c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.2-1.6-1.2-2.8 0-.9.7-1.5 1.6-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z" + o(7.5, 11, 1.2) + o(10, 7, 1.2) + o(15, 7.5, 1.2), "M12 3a9 9 0 000 18c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.2-1.6-1.2-2.8 0-.9.7-1.5 1.6-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z"],
 };
 
 /** Emoji używane w interfejsie → ikona wektorowa (wariant z „️” jest normalizowany). */
@@ -98,6 +126,10 @@ export const EMOJI: Record<string, keyof typeof IKONY> = {
   "🎟": "bilet", "🎫": "bilet", "©": "copyright", "🚑": "krzyz", "🩺": "krzyz", "🔍": "lupa", "🔎": "lupa", "⭐": "gwiazda", "🌟": "gwiazda", "📰": "gazeta", "🗞": "gazeta",
   "📋": "schowek", "⚙": "zebatka", "🛠": "zebatka", "🗺": "mapa", "🎙": "mikrofon", "🎤": "mikrofon", "⚠": "ostrzezenie", "✅": "zaznacz", "✔": "zaznacz", "🏠": "dom", "🏡": "dom",
   "💾": "dyskietka", "⚡": "blyskawica", "🚩": "flaga", "🏁": "flaga", "🇵🇱": "flaga", "❤": "serce", "🔥": "ogien", "🏥": "szpital", "🧤": "rekawica", "🕐": "zegar", "⏰": "zegar", "🚌": "autobus", "📏": "wzrost", "⚖": "waga",
+  // #69 etap 5
+  "👑": "korona", "▶": "odtworz", "⏸": "pauza", "⏮": "poprzedni", "⏭": "nastepny", "🔀": "losowo", "🔊": "glosnik", "🔉": "glosnik", "🔈": "glosnik", "☀": "slonce", "🌞": "slonce",
+  "❄": "sniezka", "🎲": "kostka", "⬇": "pobierz", "📥": "pobierz", "📤": "wyslij", "✏": "olowek", "✎": "olowek", "🖊": "olowek", "📞": "telefon", "☎": "telefon",
+  "👂": "ucho", "🧺": "kosz", "🏷": "etykieta", "🆓": "etykieta", "✂": "nozyczki", "🚫": "zakaz", "⛔": "zakaz", "🎂": "tort", "🥅": "bramka", "🎨": "paleta", "⏳": "zegar", "📺": "tv", "🚪": "drzwi", "➕": "plus", "🧲": "magnes", "⬆": "wGore", "🎥": "aparat", "📑": "dokument", "👏": "gwiazda", "✓": "zaznacz", "📭": "gazeta", "🔇": "zakaz", "⌛": "zegar", "📒": "ksiazka", "🧬": "osoba", "🎚": "zebatka", "🏢": "dom",
 };
 
 const norm = (z: string) => z.replace(/[︎️]/g, "").trim();
@@ -137,7 +169,7 @@ export function KafelIkony({ znak, nazwa, rozmiar = 42, kolor = M.akcent }: { zn
   );
 }
 
-const WIODACE = /^([\p{Extended_Pictographic}©®↔✔][️︎‍\p{Extended_Pictographic}]*)\s*/u;
+const WIODACE = /^((?:[\u{1F1E6}-\u{1F1FF}]{2})|[\p{Extended_Pictographic}©®↔✔✓][️︎‍\p{Extended_Pictographic}]*)\s*/u; // także flagi (para liter regionalnych)
 /** Rozdziela wiodące emoji napisu: ["💰", "Finanse"]; bez emoji → [null, tekst]. */
 export function rozdzielEmoji(t: string): [string | null, string] {
   const m = WIODACE.exec(t);

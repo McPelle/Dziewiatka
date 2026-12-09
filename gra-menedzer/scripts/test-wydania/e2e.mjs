@@ -221,7 +221,10 @@ async function testProfilu(przegl, url, profil, pelny) {
       const po = await sygnatura();
       if (!po) throw new Error("po wczytaniu brak daty gry na ekranie Klub");
       if (przed && po !== przed) throw new Error(`wczytany zapis z innego dnia: przed ${przed}, po ${po}`);
-      return `data ${po}`;
+      // czarna skrzynka (src/ui/stabilnosc/czarnaSkrzynka.ts): zwykłe przeładowanie ≠ awaria; „awaria” = strona zginęła na ekranie
+      const r = await strona.evaluate(() => window.__dzSkrzynka?.ostatniRestart?.() ?? null).catch(() => null);
+      if (r && r.przyczyna === "awaria") throw new Error(`czarna skrzynka: przeładowanie zapisane jako awaria (${r.opis})`);
+      return `data ${po}${r ? ` · restart: ${r.przyczyna}` : ""}`;
     }, { wymagaGry: false });
   }
 

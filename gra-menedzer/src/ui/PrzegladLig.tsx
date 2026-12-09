@@ -1,7 +1,6 @@
 import { LiczbaOceny, PlakietkaPoz } from "./komponenty";
 import { TekstJednaLinia } from "./TekstJednaLinia";
 import { LogoLigi } from "./LogoLigi";
-import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { useMemo, useState } from "react";
 import { odm } from "../engine/losuj";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
@@ -16,7 +15,10 @@ import { Herb } from "./Herb";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { WidokKlubu } from "./WidokKlubu";
 import { CZCIONKA, K, KOLOR_POZ, st, szklo3D } from "./styl";
-import { M, akcentA } from "./motyw";
+import { M, akcentA, motywKlubu, paletaKlubu } from "./motyw";
+import { BelkaEkranu } from "./ds/naglowki";
+import { PasekLiczb } from "./ds/ekranyGry";
+import { rozdzielEmoji } from "./Ikona";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
 import { WOJ_GEN } from "../data/wojewodztwaGen";
@@ -139,7 +141,7 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
           {tab.map((r, i) => {
             const k = s.kluby[r.klubId];
             return (
-              <Pressable key={r.klubId} onPress={() => setKlubId(r.klubId)} style={[st.wiersz, { paddingVertical: 7, borderTopWidth: 1, borderTopColor: K.linia, backgroundColor: r.klubId === s.mojKlub ? akcentA(0.08) : undefined }]}>
+              <Pressable key={r.klubId} onPress={() => setKlubId(r.klubId)} accessibilityRole="button" style={[st.wiersz, { paddingVertical: 7, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia, backgroundColor: r.klubId === s.mojKlub ? akcentA(0.08) : undefined }]}>
                 <Text style={{ color: K.szary, width: 24, fontWeight: "700" }}>{i + 1}</Text>
                 <Herb klub={k} rozmiar={24} />
                 <Text style={[st.tekst, { flex: 1, marginLeft: 8, fontSize: 14 }]} numberOfLines={1}>{k.nazwa}</Text>
@@ -187,14 +189,28 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
     );
   }
 
+  // belka ekranu (ds/naglowki) w barwach klubu gracza: herb/logo bieżącego widoku, ścieżka w nadtytule, „‹” 44 px (Esc = wstecz)
+  const [ikTyt, tytulBelki] = rozdzielEmoji(tytul);
+  const moj = s.kluby[s.mojKlub];
+  const znakBelki = w.t === "liga" ? <LogoLigi nazwa={w.l.nazwa} poziom={w.l.poziom} rozmiar={26} maxSzer={38} znak plakietka />
+    : w.t === "klubPodglad" ? <Herb klub={pseudoKlub(w.d, w.l.poziom)} rozmiar={34} /> : moj ? <Herb klub={moj} rozmiar={34} /> : undefined;
+  const nadtytulBelki = w.t === "root" ? "Rozgrywki" : w.t === "woj" ? "Wszystkie ligi" : w.t === "szczebel" ? WOJ_ETYK[w.w] : w.t === "liga" ? `Poziom ${w.l.poziom}` : nazwaLigi(w.l.nazwa);
   return (
     <Modal visible={widoczny} animationType="slide" onRequestClose={wstecz}>
       <View style={st.ekran}>
-        <View style={[st.wiersz, { paddingHorizontal: 12, paddingVertical: 10, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.liniaMocna }]}>
-          <PrzyciskWstecz onPress={wstecz} etykieta={hist.length > 1 ? "Wstecz" : "Zamknij"} />
-          <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", marginLeft: 12, flex: 1, fontFamily: CZCIONKA }} numberOfLines={1}>{tytul}</Text>
-        </View>
-        <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 30 }}>{tresc}</ScrollView>
+        <BelkaEkranu tytul={tytulBelki} ikona={ikTyt ?? undefined} nadtytul={nadtytulBelki} onWstecz={wstecz} znak={znakBelki}
+          barwy={motywKlubu() && moj ? paletaKlubu(moj.nazwa) : undefined} />
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 12, paddingBottom: 40 }}>
+          {w.t === "root" ? <PasekLiczb wKarcie styl={{ marginTop: 0, marginBottom: 10 }} statystyki={[
+            { e: "Centralne", v: kat.centralne.length }, { e: "Grupy III ligi", v: kat.trzecia.length },
+            { e: "Województwa", v: WOJ.filter((x) => kat.woj[x]).length },
+            { e: "Lig razem", v: kat.centralne.length + kat.trzecia.length + WOJ.reduce((a, x) => a + (kat.woj[x] ? Object.values(kat.woj[x]).flat().length : 0), 0) },
+          ]} /> : w.t === "liga" ? <PasekLiczb wKarcie styl={{ marginTop: 0, marginBottom: 10 }} statystyki={[
+            { e: "Kluby", v: w.l.kluby.length }, { e: "Poziom", v: w.l.poziom },
+            { e: "Rozgrywki", v: zyjaca(w.l) ? "na żywo" : "podgląd", kolor: zyjaca(w.l) ? K.zielony : K.szary },
+          ]} /> : null}
+          {tresc}
+        </ScrollView>
       </View>
       <WidokKlubu s={s} klubId={klubId} onClose={() => setKlubId(null)} odswiez={odswiez} onZawodnik={(id) => setZawId(id)} />
       <ProfilZawodnika s={s} zawodnikId={zawId} onClose={() => setZawId(null)} odswiez={odswiez} />

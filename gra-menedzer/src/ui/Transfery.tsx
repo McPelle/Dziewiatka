@@ -23,7 +23,7 @@ import { K, KOLOR_POZ, st, web } from "./styl";
 import { M } from "./motyw";
 import { OcenaOVR, PlakietkaPoz, PustyStan } from "./komponenty";
 import { Herb } from "./Herb";
-import { Ikona } from "./Ikona";
+import { Ikona, TekstZIkona } from "./Ikona";
 import { dzwiekUI } from "./muzyka";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { PropozycjeZagr } from "./klubyUefa/PropozycjeZagr";
@@ -183,7 +183,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 </Text>
               </View>
               <Pressable style={st.przyciskMaly} onPress={() => { const b = zlozPrzedluzenie(s, z.id); odswiez(); komunikat(b ?? `📞 Rozmowy o nowym kontrakcie z ${narzOsoby(z)}${z.agent ? ` (agent: ${z.agent})` : ""} — oczekiwania jutro (panel „Negocjacje w toku”).`); }}>
-                <Text style={st.przyciskMalyTekst}>{(s.negocjacje ?? []).some((n) => n.zawodnikId === z.id && n.przedluzenie && n.etap !== "zakonczona" && n.etap !== "zerwana") ? "⏳ Rozmowy" : "Negocjuj"}</Text>
+                <TekstZIkona tekst={(s.negocjacje ?? []).some((n) => n.zawodnikId === z.id && n.przedluzenie && n.etap !== "zakonczona" && n.etap !== "zerwana") ? "⏳ Rozmowy" : "Negocjuj"} styl={st.przyciskMalyTekst} />
               </Pressable>
             </View>
           ))}
@@ -219,9 +219,9 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 {(() => { const sp = statusPrawny(s, z); return <Text style={[st.maly, { fontSize: 11.5, marginTop: 2 }]}>{sp.etykieta} — {sp.punkty.join(" ")}</Text>; })()}
                 {raportSztabuTestu(s, z).map((r) => <Text key={r.rola} style={[st.maly, { fontSize: 11.5, color: r.rola.includes("Werdykt") ? M.akcent : K.szary }]}>{r.rola}: {r.ocena}</Text>)}
                 <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap" }]}>
-                  {!z.test?.przedluzony && <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = przedluzTesty(s, z.id); odswiez(); if (b) komunikat(b); }}><Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>⏱ Przedłuż testy</Text></Pressable>}
+                  {!z.test?.przedluzony && <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { const b = przedluzTesty(s, z.id); odswiez(); if (b) komunikat(b); }}><TekstZIkona tekst="⏱ Przedłuż testy" styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} /></Pressable>}
                   <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = podpiszTestowanego(s, z.id); dzwiekUI("kartka"); odswiez(); komunikat(b ?? (z.test?.zKlubu ? "Oferta wysłana do klubu — Negocjacje w toku." : "Rozmowy rozpoczęte — Negocjacje w toku.")); }}>
-                    <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>{(s.negocjacje ?? []).some((n) => n.zawodnikId === z.id && n.etap !== "zakonczona" && n.etap !== "zerwana") ? "⏳ W negocjacjach" : "🤝 Negocjuj kontrakt"}</Text>
+                    <TekstZIkona tekst={(s.negocjacje ?? []).some((n) => n.zawodnikId === z.id && n.etap !== "zakonczona" && n.etap !== "zerwana") ? "⏳ W negocjacjach" : "🤝 Negocjuj kontrakt"} styl={[st.przyciskMalyTekst, { color: K.zielony }]} kolorIkony={K.zielony} />
                   </Pressable>
                   <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { odeslijZTestow(s, z.id); odswiez(); }}>
                     <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Odeślij</Text>
@@ -408,8 +408,8 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
           </>
         ) : (
           // kupno i podpisanie wolnego zawsze przez negocjacje — jeden przycisk zamiast dwóch robiących to samo
-          <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 40, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: M.akcent }]} onPress={() => { dzwiekUI("kartka"); onNeg(); }}>
-            <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🤝 {cena ? "Negocjuj transfer" : "Negocjuj kontrakt"}</Text>
+          <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: M.akcent }]} onPress={() => { dzwiekUI("kartka"); onNeg(); }}>
+            <TekstZIkona tekst={`🤝 ${cena ? "Negocjuj transfer" : "Negocjuj kontrakt"}`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
           </Pressable>
         )}
       </View>

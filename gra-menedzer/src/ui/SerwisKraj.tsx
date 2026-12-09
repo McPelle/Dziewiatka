@@ -16,7 +16,7 @@ export function SerwisKraj({ s }: { s: StanGry }) {
           <Text style={[st.tekst, { fontWeight: "800", fontSize: 13.5 }]}>{x.ikona} {x.tytul}</Text>
           <Text style={[st.maly, { fontSize: 12 }]}>{x.tekst} · kolejka {x.kolejka + 1}</Text>
         </View>))}
-      {n.length > ile && <Pressable onPress={() => setIle(ile + 10)}><Text style={[st.maly, { color: M.akcent, marginTop: 6 }]}>Więcej ›</Text></Pressable>}
+      {n.length > ile && <Pressable onPress={() => setIle(ile + 10)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start", paddingRight: 16 }}><Text style={[st.maly, { color: M.akcent, fontWeight: "700" }]}>Więcej ›</Text></Pressable>}
     </View>
   );
 }

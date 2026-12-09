@@ -77,15 +77,20 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
   // postacie z Blendera (trener, rzecznik, dziennikarze — cywile); gdy model się nie wczyta — postacie proceduralne
   // 0 — czekamy, 1 — po 5 s postacie zastępcze, 2 — modele gotowe (scena przebudowuje się z postaciami z DNA, jak na portrecie)
   const [model, setModel] = useState(modeleGotowe() ? 2 : 0);
+  // utrata kontekstu WebGL (iOS pod presją pamięci, strażnik kontekstów): scena przebudowuje się po odzyskaniu, zamiast czarnego płótna
+  const [odbudowa, setOdbudowa] = useState(0);
   useEffect(() => { if (model === 2) return; let ok = true; const t = setTimeout(() => ok && setModel((m) => Math.max(m, 1)), 5000); ladujModele().then((g) => { if (ok) setModel(g ? 2 : 1); }, () => { if (ok) setModel(1); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!model || !el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
+    // telefon (iPhone / Android) bez lekkiej grafiki: bez post-processingu (bufor HalfFloat z MSAA + 5 poziomów bloom = kilkanaście
+    // dodatkowych buforów GPU), piksele 1,5× i mniejsza mapa cieni — konferencja otwiera się zwykle tuż po meczu 3D, gdy pamięci jest najmniej
+    const telefon = telefonTeraz();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { return; }
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H());
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : telefon ? 1.5 : 2)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = plan.swiatlo === "jarzeniowka" ? 1.0 : 0.9;
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
     el.appendChild(renderer.domElement);
@@ -96,7 +101,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     scena.add(new THREE.HemisphereLight(plan.swiatlo === "jarzeniowka" ? 0xeef6ff : 0xffffff, 0x333333, studio ? 0.55 : 0.75));
     const key = new THREE.SpotLight(plan.swiatlo === "jarzeniowka" ? 0xf0f6ff : 0xfff1dd, studio ? 18 : 9, 30, 0.6, 0.5, 1.2); key.position.set(2, 7, 6); key.target.position.set(0, 1, 0); key.castShadow = true;
     // cień bez „ząbków” na ciemnym garniturze (samocień skinned mesh = trądzik cieni): większa mapa, bias i normalBias, ciasny zakres
-    key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0008; key.shadow.normalBias = 0.035; key.shadow.camera.near = 3; key.shadow.camera.far = 16; scena.add(key, key.target);
+    key.shadow.mapSize.set(telefon ? 512 : 1024, telefon ? 512 : 1024); key.shadow.bias = -0.0008; key.shadow.normalBias = 0.035; key.shadow.camera.near = 3; key.shadow.camera.far = 16; scena.add(key, key.target);
     const fill = new THREE.DirectionalLight(0xcfe0ff, 0.35); fill.position.set(-5, 4, 4); scena.add(fill);
     // kontra zza ścianki sponsorów: obrys sylwetek przy stole (oświetlenie trójpunktowe konferencji prasowej)
     if (studio) { const kontra = new THREE.DirectionalLight(0xe8f0ff, 0.55); kontra.position.set(-2, 3.6, -3.5); kontra.target.position.set(0, 1.2, 0); scena.add(kontra, kontra.target); }
@@ -151,7 +156,6 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
       rzecznik.g.position.set(0.75, 0.3, -1.65); scena.add(rzecznik.g); siedz(rzecznik);
     }
     // sala: dziennikarze z puli klubu (DNA), dalej fotoreporterzy i kamerzyści — tyle, ilu przychodzi na tym szczeblu
-    const telefon = telefonTeraz();
     const ubrania = ["#3b4a63", "#5a4636", "#2f2f2f", "#6b7a8a", "#7a2a2a", "#44553a", "#8a7a5a"];
     const ilu = Math.max(1, lekka ? Math.min(8, plan.sluchaczeTelefon) : telefon ? plan.sluchaczeTelefon : plan.sluchacze);
     const pula = (dziennikarze ?? []).slice(0, ilu);
@@ -172,10 +176,14 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
       dzienn.push({ p, aparat, z: zycie(p, 0.8 + (hasz(klucz) % 40) / 100), klucz, notuje: i % 3 === 2 });
     }
     const cam = new THREE.PerspectiveCamera(38, W() / H(), 0.1, 100);
-    // MSAA w buforze post-processingu (sam composer nie wygładza krawędzi — postrzępione sylwetki); telefon: 2 próbki, WebGL1 ignoruje
-    const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: lekka ? 0 : telefon ? 2 : 4 })); composer.addPass(new RenderPass(scena, cam));
-    if (!lekka && studio) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), 0.5, 0.4, 0.92));
-    composer.addPass(new OutputPass());
+    // komputer: MSAA w buforze post-processingu (sam composer nie wygładza krawędzi — postrzępione sylwetki) + bloom w sali prasowej;
+    // telefon i lekka grafika: rysowanie wprost (antialias płótna), bez buforów post-processingu
+    const composer = lekka || telefon ? null : new EffectComposer(renderer, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: 4 }));
+    if (composer) {
+      composer.addPass(new RenderPass(scena, cam));
+      if (studio) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), 0.5, 0.4, 0.92));
+      composer.addPass(new OutputPass());
+    }
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
     // flesze: dwa wspólne światła punktowe przestawiane do błyskającego aparatu (zamiast światła na każdego dziennikarza)
     const lampy = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 6); scena.add(l); return l; }); let nrLampy = 0;
@@ -196,7 +204,9 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     let ostR = 0;
     const _cel = new THREE.Vector3(), _celT = new THREE.Vector3(), _celP = new THREE.Vector3(), _pc = new THREE.Vector3(), _lc = new THREE.Vector3();
     const glowa = (p: Postac, v: THREE.Vector3, dy = 1.2) => v.set(p.g.position.x, p.g.position.y + dy * (p.rig ? p.g.scale.y : 1), p.g.position.z);
+    let stracony = false;
     const petla = () => {
+      if (stracony) return;
       raf = requestAnimationFrame(petla);
       if (telefon && performance.now() - ostR < 1000 / 30 - 4) return; ostR = performance.now();
       const n = performance.now(), dt = Math.min(0.05, (n - ostT) / 1000); ostT = n; t += dt;
@@ -262,13 +272,21 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
       const ciecie = cam.position.distanceTo(_pc) > 2.5 && (mowiD || gestyT);
       if (ciecie) cam.position.copy(_pc); else cam.position.lerp(_pc, 1 - Math.exp(-dt * 2));
       cam.lookAt(_lc);
-      if (lekka) renderer.render(scena, cam); else composer.render(dt);
+      if (composer) composer.render(dt); else renderer.render(scena, cam);
     };
     raf = requestAnimationFrame(petla);
-    const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
-    window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); wypisz(); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
-  }, [klub.id, typ, model, plan.rodzaj, kluczeDz]);
+    const resize = () => { if (stracony) return; renderer.setSize(W(), H()); composer?.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
+    window.addEventListener("resize", resize); const tR = setTimeout(resize, 60);
+    const cv = renderer.domElement;
+    const utrata = (e: Event) => { e.preventDefault(); stracony = true; cancelAnimationFrame(raf); };
+    const odzysk = () => setOdbudowa((n) => n + 1);
+    cv.addEventListener("webglcontextlost", utrata); cv.addEventListener("webglcontextrestored", odzysk);
+    return () => {
+      stracony = true; cancelAnimationFrame(raf); clearTimeout(tR); wypisz(); window.removeEventListener("resize", resize);
+      cv.removeEventListener("webglcontextlost", utrata); cv.removeEventListener("webglcontextrestored", odzysk);
+      zwolnijWidok(renderer, scena, composer ?? undefined);
+    };
+  }, [klub.id, typ, model, plan.rodzaj, kluczeDz, odbudowa]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "#15171c", borderRadius: 12, overflow: "hidden" }} />;
 }
 const _pLampy = new THREE.Vector3(0, 1.3, -0.4);

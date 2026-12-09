@@ -1,5 +1,6 @@
 // Muzeum klubu: gablota trofeów, zastrzeżone numery, legendy (mecze / gole w barwach klubu), historia sezonów,
 // rekordy i galeria zdjęć drużyny. Dane: src/engine/muzeum.ts (+ dziennik, zdjęcia drużyny).
+import { TekstZIkona } from "./Ikona";
 import { StrojSvg } from "./StrojSvg";
 import { useEffect, useState } from "react";
 import { odm } from "../engine/losuj";
@@ -111,13 +112,17 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
             <View style={{ borderRadius: 14, padding: 14, backgroundColor: kol1, borderWidth: 2, borderColor: kol2, flexDirection: "row", alignItems: "center", gap: 12 }}>
               <Herb klub={klub} rozmiar={58} />
               <View style={{ flex: 1 }}>
-                <Text style={{ color: kol2 === kol1 ? "#fff" : kol2, fontSize: 11, fontWeight: "900", letterSpacing: 1.5 }}>🏛 MUZEUM KLUBU</Text>
+                <TekstZIkona tekst="🏛 MUZEUM KLUBU" styl={{ color: kol2 === kol1 ? "#fff" : kol2, fontSize: 11, fontWeight: "900", letterSpacing: 1.5 }} kolorIkony={kol2 === kol1 ? "#fff" : kol2} rozmiarIkony={14} />
                 <Text style={{ color: "#fff", fontSize: 20, fontWeight: "900", textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 3 }} numberOfLines={2}>{klub.nazwa}</Text>
                 <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 2 }}>
                   {klub.zalozony ? `Założony ${klub.zalozony} · ` : ""}{klub.miasto} · {klub.stadion}
                 </Text>
                 {klub.trybunaImienia ? <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 12 }}>Trybuna im. {klub.trybunaImienia}</Text> : null}
               </View>
+              {/* zamknięcie 44 px jak w NaglowekArkusza (ds) */}
+              <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Zamknij: Muzeum klubu" style={({ pressed }) => ({ width: 44, height: 44, borderRadius: 22, alignSelf: "flex-start", alignItems: "center", justifyContent: "center", backgroundColor: pressed ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.3)", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)" })}>
+                <Text style={{ color: "#fff", fontSize: 17, fontWeight: "900" }}>✕</Text>
+              </Pressable>
             </View>
             <Text style={[st.maly, { marginTop: 6, fontSize: 11.5 }]}>
               {poziomMuzeum > 0 ? `Budynek muzeum: poziom ${poziomMuzeum} — eksponaty oglądają kibice w dni meczowe.` : "Klub nie ma jeszcze budynku muzeum (Stadion → obiekty) — zbiory czekają w magazynie."}

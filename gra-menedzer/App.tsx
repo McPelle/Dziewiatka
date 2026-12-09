@@ -43,12 +43,14 @@ import "./src/engine/generatorSpolecznosci"; // rejestruje hak „po meczu” (w
 import { GranicaBledu } from "./src/ui/stabilnosc/GranicaBledu";
 import { anulujAutozapis, czekaZapis, planujAutozapis, podepnijZapisPrzyWyjsciu, wznowienieNaStarcie, zapamietajKariere, zapiszTeraz, zapomnijKariere } from "./src/ui/stabilnosc/wznowienie";
 import { zainstalujStrazWebgl } from "./src/ui/stabilnosc/strazWebgl";
+import { zainstalujCzarnaSkrzynke } from "./src/ui/stabilnosc/czarnaSkrzynka";
 import { useUklad, zainstalujResponsywnosc, type Uklad } from "./src/ui/ds/responsywnosc";
 import { BocznyPasek, ObszarTresci } from "./src/ui/ds/uklad";
 import { ustawPodstaweWstecz, zainstalujWstecz } from "./src/ui/ds/wstecz";
 import { zainstalujAutoJakosc } from "./src/ui/ds/autoJakosc";
 
 if (Platform.OS === "web") zainstalujStrazWebgl(); // konteksty WebGL: porzucone sceny zwalniane, limit jednoczesnych (iOS)
+if (Platform.OS === "web") zainstalujCzarnaSkrzynke(); // przyczyna ostatniego restartu strony (localStorage dz_ostatni_restart)
 // jeden system układu dla telefonu, tabletu i komputera (skala, boczne menu, kolumny — src/ui/ds/responsywnosc.ts),
 // Esc / systemowe „wstecz” Androida / gest Safari → powrót w grze (src/ui/ds/wstecz.ts), auto-jakość grafiki 3D na słabszych urządzeniach
 if (Platform.OS === "web") { zainstalujResponsywnosc(); zainstalujWstecz(); zainstalujAutoJakosc(); }

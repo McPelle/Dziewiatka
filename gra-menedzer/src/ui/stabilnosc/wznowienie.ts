@@ -9,6 +9,8 @@
 //    klikaniu „Dalej”, oraz natychmiastowy zapis, gdy aplikacja idzie w tło / strona jest zamykana (iOS ubija karty w tle).
 // Bez react-native — testowalne w Node (scripts/stabilnosc).
 
+import { oznaczZakladke } from "./czarnaSkrzynka";
+
 const KLUCZ = "dz_wznow";
 const STABILNIE_MS = 15000; // tyle gry bez awarii = wznowienie udane (licznik prób zerowany)
 const MAX_PROB = 2;
@@ -33,10 +35,11 @@ let stabilnyT: ReturnType<typeof setTimeout> | null = null;
 export function zapamietajKariere(zakladka: string) {
   const w = czytaj();
   pisz({ ekran: "gra", zakladka, t: Date.now(), proby: w?.proby ?? 0 });
+  oznaczZakladke(zakladka); // czarna skrzynka: gdzie był gracz, gdy strona zginęła
   if (w?.proby && !stabilnyT) stabilnyT = setTimeout(() => { stabilnyT = null; const x = czytaj(); if (x) pisz({ ...x, proby: 0 }); }, STABILNIE_MS);
 }
 /** Gracz świadomie wyszedł z kariery (menu, nowa gra) — następny start pokaże menu. */
-export function zapomnijKariere() { if (stabilnyT) { clearTimeout(stabilnyT); stabilnyT = null; } pisz(null); }
+export function zapomnijKariere() { if (stabilnyT) { clearTimeout(stabilnyT); stabilnyT = null; } pisz(null); oznaczZakladke(undefined); }
 
 // ——— autozapis ———
 type Zapis = () => unknown;

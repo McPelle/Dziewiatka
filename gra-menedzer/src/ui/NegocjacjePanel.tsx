@@ -1,4 +1,5 @@
 import { imieINazwisko } from "../engine/odmiana";
+import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { zl } from "./format";
@@ -10,6 +11,7 @@ import { UDZIAL_ROLI, umowaZaMeczDostepna } from "../engine/lista2Reszta/zaMecz"
 import { opcjaDozwolona, prowizjaSzac } from "../engine/poprawkiGracza/przedluzenie";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+const KROK = { width: 44, paddingHorizontal: 0, alignItems: "center" as const, marginBottom: 0 };
 const ETAP: Record<Negocjacja["etap"], string> = { klub: "🏢 Rozmowy z klubem", zawodnik: "🤝 Kontrakt z zawodnikiem", medyczne: "🩺 Badania medyczne", rejestracja: "📝 Rejestracja w Extranecie", zakonczona: "✅ Zakończone", zerwana: "❌ Zerwane" };
 
 /** Negocjacje transferowe w toku — etapy, dziennik i Twoje decyzje. */
@@ -36,9 +38,10 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
     <View style={[st.wiersz, { justifyContent: "space-between", paddingVertical: 2 }]}>
       <Text style={st.maly}>{et}</Text>
       <View style={[st.wiersz, { gap: 6 }]}>
-        <Pressable style={st.przyciskMaly} onPress={() => set(Math.max(0, v - krok))}><Text style={st.przyciskMalyTekst}>−</Text></Pressable>
+        {/* kroki 44×44 (były 37 px szerokości) */}
+        <Pressable style={[st.przyciskMaly, KROK]} accessibilityRole="button" accessibilityLabel={`${et}: mniej`} onPress={() => set(Math.max(0, v - krok))}><Text style={st.przyciskMalyTekst}>−</Text></Pressable>
         <Text style={[st.tekst, { minWidth: 84, textAlign: "center", fontWeight: "700", fontSize: 13 }]}>{zl(v)}</Text>
-        <Pressable style={st.przyciskMaly} onPress={() => set(v + krok)}><Text style={st.przyciskMalyTekst}>+</Text></Pressable>
+        <Pressable style={[st.przyciskMaly, KROK]} accessibilityRole="button" accessibilityLabel={`${et}: więcej`} onPress={() => set(v + krok)}><Text style={st.przyciskMalyTekst}>+</Text></Pressable>
       </View>
     </View>
   );
@@ -86,7 +89,7 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
             {(Object.keys(ROLA_NAZWA) as Rola[]).map((r) => <Pressable key={r} onPress={() => setW({ ...w, rola: r })} style={[st.chip, w.rola === r && st.chipAktywny]}><Text style={{ color: w.rola === r ? K.naZlocie : K.tekst, fontSize: 12 }}>{ROLA_NAZWA[r]}</Text></Pressable>)}
           </View>
           <Pressable style={[st.przyciskMaly, { marginTop: 6, borderColor: K.zielony }]} onPress={() => { const b = zaproponujKontrakt(s, n.id, w); odswiez(); if (b) komunikat(b); }}>
-            <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>📞 Wyślij propozycję {z.agent ? "agentowi" : "zawodnikowi"}</Text>
+            <TekstZIkona tekst={`📞 Wyślij propozycję ${z.agent ? "agentowi" : "zawodnikowi"}`} styl={[st.przyciskMalyTekst, { color: K.zielony }]} kolorIkony={K.zielony} />
           </Pressable>
           <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}>Obiecana rola „kluczowy/rotacja” = obietnica minut (rozliczana po kilku kolejkach).</Text>
         </View>

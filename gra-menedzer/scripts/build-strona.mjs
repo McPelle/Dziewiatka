@@ -106,6 +106,8 @@ writeFileSync(join(OUT, "manifest.webmanifest"), JSON.stringify({
   icons: [{ src: `./ikona-180.png?v=${wIk}`, sizes: "180x180", type: "image/png" }, { src: `./ikona-512.png?v=${wIk}`, sizes: "512x512", type: "image/png", purpose: "any maskable" }],
 }, null, 2));
 
+// pasek „Nowa wersja gry jest gotowa” — logika w osobnym pliku (test bez budowania gry: scripts/konferencja-restart/pasek.mjs)
+const PASEK_AKTUALIZACJI = readFileSync(join(REPO, "scripts/paczka/pasekAktualizacji.js"), "utf8").replace(/<\/script/gi, "<\\/script");
 // 5) index.html z rejestracją service workera i komunikatem o nowej wersji.
 const html = `<!doctype html>
 <html lang="pl">
@@ -126,9 +128,17 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
   html, body { height: 100%; background: #06130d; overscroll-behavior: none; } /* iOS/Android: bez „gumki” całego dokumentu — gest zostaje w liście, którą przewija palec */
   body { overflow: hidden; margin: 0; }
   #root { display: flex; height: 100%; flex: 1; } /* pasek „home” iPhone’a: odstęp daje SafeAreaView gry (env(safe-area-inset-bottom)) — tu bez drugiego odjęcia, inaczej 34 px pustego pasa */
-  #nowa-wersja { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 99999; display: none;
-    background: #ffce47; color: #15300c; border-radius: 14px; padding: 12px 14px; font: 700 14px -apple-system, system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
-  #nowa-wersja button { float: right; margin-left: 10px; background: #15300c; color: #ffce47; border: 0; border-radius: 10px; padding: 8px 12px; font: 800 13px -apple-system, system-ui, sans-serif; }
+  /* pasek nowej wersji (scripts/paczka/pasekAktualizacji.js): u GÓRY pod wycięciem — nie na przyciskach gry i dolnym pasku zakładek;
+     pierwsze 1,5 s bez dotyku (.blokada: tapnięcie przechodzi do gry), w trakcie meczu/konferencji/rozmowy niewidoczny */
+  #nowa-wersja { position: fixed; left: 10px; right: 10px; top: calc(8px + env(safe-area-inset-top)); z-index: 99999; display: none;
+    background: #ffce47; color: #15300c; border-radius: 14px; padding: 10px 12px; font: 700 13px -apple-system, system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.45);
+    transform: translateY(-140%); opacity: 0; transition: transform .35s ease-out, opacity .35s ease-out; max-width: 560px; margin: 0 auto; }
+  #nowa-wersja.widoczny { transform: none; opacity: 1; }
+  #nowa-wersja.blokada { pointer-events: none; }
+  #nowa-wersja.blokada button { opacity: .55; }
+  #nowa-wersja .nw-przyciski { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+  #nowa-wersja button { min-height: 40px; background: #15300c; color: #ffce47; border: 0; border-radius: 10px; padding: 8px 14px; font: 800 13px -apple-system, system-ui, sans-serif; }
+  #nowa-wersja button#nw-pozniej { background: transparent; color: #15300c; border: 1px solid rgba(21,48,12,.45); }
   /* ikona i napis pojawiają się RAZEM: ikona jest w samym HTML (data URI), a napis czeka na jej zdekodowanie (awaryjnie 1,5 s) */
   #start:not(.gotowy) .napis, #start:not(.gotowy) #startIkona { visibility: hidden; }
   #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; color: #ffce47; font: 800 22px -apple-system, system-ui, sans-serif; background: #06130d; z-index: 1; }
@@ -142,7 +152,8 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
   <div id="naprawOpis" style="display:none;margin:8px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center">Pobiera grę od nowa. Twoje zapisy kariery zostają.</div>
 </div>
 <div id="root"></div>
-<div id="nowa-wersja"><button id="nw-ok">Uruchom ponownie</button>⚽ Nowa wersja gry jest gotowa. Kariera zapisze się sama i wróci na ten sam ekran — albo nowa wersja włączy się przy następnym otwarciu.</div>
+<div id="nowa-wersja" role="status">⚽ Nowa wersja gry jest gotowa. Kariera zapisze się i wróci na ten sam ekran.<div class="nw-przyciski"><button id="nw-pozniej" type="button">Później</button><button id="nw-ok" type="button">Uruchom ponownie</button></div></div>
+<script>${PASEK_AKTUALIZACJI}</script>
 <script>
   (function () {
     var start = document.getElementById("start");
@@ -161,6 +172,7 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
       var p = [];
       if ("serviceWorker" in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
       if (window.caches) p.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }));
+      try { var sk = window.__dzSkrzynka; if (sk && sk.przeladowanie) sk.przeladowanie("naprawa"); } catch (e) { /* */ }
       Promise.all(p).catch(function () {}).then(function () { location.reload(); });
     };
     var obs = new MutationObserver(function () { if (document.getElementById("root").children.length) { start.remove(); obs.disconnect(); } });
@@ -172,13 +184,14 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").then(function (reg) {
         function pokaz(w) {
-          var b = document.getElementById("nowa-wersja"); b.style.display = "block";
-          // najpierw zapis kariery (App: window.__dzPrzedPrzeladowaniem, src/ui/stabilnosc/wznowienie.ts), potem aktywacja nowej wersji
-          document.getElementById("nw-ok").onclick = function () {
-            chcePrzeladowania = true; this.disabled = true; this.textContent = "Zapisywanie…";
+          // pasek pokaże się dopiero na zwykłym ekranie (nie w meczu/konferencji/rozmowie) i przez 1,5 s nie przyjmie tapnięcia;
+          // po „Uruchom ponownie”: najpierw zapis kariery (App: window.__dzPrzedPrzeladowaniem, src/ui/stabilnosc/wznowienie.ts),
+          // potem aktywacja nowej wersji
+          window.__dzPasekAktualizacji.zglos(function () {
+            chcePrzeladowania = true;
             var z = window.__dzPrzedPrzeladowaniem; var p = z ? Promise.resolve().then(z).catch(function () {}) : Promise.resolve();
             p.then(function () { if (reg.waiting) reg.waiting.postMessage("AKTUALIZUJ"); else w.postMessage("AKTUALIZUJ"); setTimeout(function () { if (!przeladowano) { przeladowano = true; location.reload(); } }, 6000); });
-          };
+          });
         }
         if (reg.waiting && navigator.serviceWorker.controller) pokaz(reg.waiting);
         reg.addEventListener("updatefound", function () {
@@ -199,11 +212,10 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
         if (przeladowano) return;
         if (chcePrzeladowania) { przeladowano = true; location.reload(); return; }
         if (bylKontroler) {
-          document.getElementById("nowa-wersja").style.display = "block";
-          document.getElementById("nw-ok").onclick = function () {
-            this.disabled = true; this.textContent = "Zapisywanie…"; var z = window.__dzPrzedPrzeladowaniem;
+          window.__dzPasekAktualizacji.zglos(function () {
+            var z = window.__dzPrzedPrzeladowaniem;
             (z ? Promise.resolve().then(z).catch(function () {}) : Promise.resolve()).then(function () { przeladowano = true; location.reload(); });
-          };
+          });
         }
         bylKontroler = true;
       });

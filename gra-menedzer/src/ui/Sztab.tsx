@@ -1,4 +1,5 @@
 import { wiekOsoby } from "./wiekOsoby";
+import { TekstZIkona } from "./Ikona";
 import { NaglowekArkusza } from "./ds/naglowki";
 import { PasekLiczb } from "./ds/ekranyGry";
 import { TytulSekcji, kwotaSkrot } from "./ds/ekrany";
@@ -61,8 +62,8 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
             <TytulSekcji wKarcie tytul="Rozmowy w klubie" licznik={3} />
             <View style={[st.wiersz, { gap: 8, flexWrap: "wrap", marginBottom: 6 }]}>
               {([["🏛 Prezes", () => rozmowcaPrezes(s)], ["🩺 Lekarz klubowy", () => rozmowcaLekarz(s)], ["🧺 Kierownik drużyny", () => rozmowcaKierownik(s)]] as [string, () => Rozmowca][]).map(([et, f]) => (
-                <Pressable key={et} style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => setRozmowa(f())}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>{et}</Text>
+                <Pressable key={et} accessibilityRole="button" style={[st.przyciskMaly, { borderColor: K.niebieski, justifyContent: "center" }]} onPress={() => setRozmowa(f())}>
+                  <TekstZIkona tekst={et} styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} />
                 </Pressable>
               ))}
             </View>
@@ -106,7 +107,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                     <View style={{ gap: 6 }}>
                       {czlonek && (
                         <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => setRozmowa(rozmowcaPracownik(s, r.rola as RolaRozmowcy, czlonek))}>
-                          <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>💬 Rozmowa</Text>
+                          <TekstZIkona tekst="💬 Rozmowa" styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} />
                         </Pressable>
                       )}
                       <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => setRynek(otwarty ? null : { rola: r.rola, lista: rynekSztabu(s, r.rola) })}>

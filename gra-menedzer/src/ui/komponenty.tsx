@@ -70,13 +70,15 @@ export function PasekAtrybutu({ etykieta, v, wyrozniony, szerEtykiety = 112 }: {
 export function KropkiFormy({ forma, ile = 5, rozmiar = 22 }: { forma: string[]; ile?: number; rozmiar?: number }) {
   const ost = forma.slice(-ile);
   const puste = Math.max(0, ile - ost.length);
-  const kol = (r: string) => (r === "W" || r === "Z" ? K.zielony : r === "P" ? K.czerwony : "#8a9bb0");
+  // jasne tło + ciemna litera (paleta ZnakWyniku z ds/ekrany) — kontrast litery ≥ 4,5 (WCAG AA); biała litera na zielonym miała 1,9
+  const kol = (r: string) => (r === "W" || r === "Z" ? "#4fd98a" : r === "P" ? "#ff7a84" : "#a9b7c8");
+  const kolLit = (r: string) => (r === "W" || r === "Z" ? "#062012" : r === "P" ? "#2a0508" : "#0b1424");
   const lit = (r: string) => (r === "Z" ? "W" : r);
   return (
     <View style={{ flexDirection: "row", gap: 4 }}>
       {ost.map((r, i) => (
         <View key={i} style={{ width: rozmiar, height: rozmiar, borderRadius: rozmiar / 2, backgroundColor: kol(r), alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ color: "#fff", fontSize: rozmiar * 0.5, fontWeight: "900", fontFamily: CZCIONKA }}>{lit(r)}</Text>
+          <Text style={{ color: kolLit(r), fontSize: rozmiar * 0.5, fontWeight: "900", fontFamily: CZCIONKA }}>{lit(r)}</Text>
         </View>
       ))}
       {Array.from({ length: puste }).map((_, i) => (

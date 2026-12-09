@@ -1,6 +1,7 @@
 // Kreator / edytor zawodnika (profesjonalny): zakładki Dane · Wygląd · Pozycja · Atrybuty · Cechy · Kontrakt.
 // Wygląd: kreator twarzy albo własne zdjęcie (telefon/komputer). Atrybuty: archetyp (styl gry) + ręczne strojenie,
 // OVERALL liczony na żywo z atrybutów (jak u wszystkich zawodników gry). Tryb realistyczny pilnuje poziomu ligi.
+import { TekstZIkona } from "./Ikona";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { Atrybuty, AtrybutKlucz, Cecha, KontraktTyp, Noga, Pozycja, PozycjaSzczegolowa, StanGry, TwarzCechy, Zawodnik } from "../engine/types";
@@ -241,11 +242,11 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                       <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{STYLE.map((n, i) => <Chip key={n} akt={twarz.stylWlosow === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, stylWlosow: i })} />)}</View>
                       <Text style={[st.maly, { fontWeight: "800" }]}>Zarost</Text>
                       <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{ZAROST.map((n, i) => <Chip key={n} akt={twarz.zarost === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, zarost: i })} />)}</View>
-                      <Pressable onPress={() => setTwarz(wKreatorze({ ...domyslneCechy(imie + nazwisko + Math.random(), kraj), wektor: true }))} style={[st.przyciskMaly, { alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>🎲 Losuj twarz</Text></Pressable>
+                      <Pressable onPress={() => setTwarz(wKreatorze({ ...domyslneCechy(imie + nazwisko + Math.random(), kraj), wektor: true }))} style={[st.przyciskMaly, { alignSelf: "flex-start" }]}><TekstZIkona tekst={`🎲 Losuj twarz`} styl={st.przyciskMalyTekst} /></Pressable>
                     </View>
                   ) : (
                     <View style={{ flex: 1, gap: 8 }}>
-                      <Pressable style={[st.przyciskMaly, { alignItems: "center", borderColor: K.niebieski }]} onPress={wgraj}><Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>📷 {zdjecie ? "Zmień zdjęcie" : "Wgraj zdjęcie"}</Text></Pressable>
+                      <Pressable style={[st.przyciskMaly, { alignItems: "center", borderColor: K.niebieski }]} onPress={wgraj}><TekstZIkona tekst={`📷 ${zdjecie ? "Zmień zdjęcie" : "Wgraj zdjęcie"}`} styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} /></Pressable>
                       {zdjecie && <Pressable style={[st.przyciskMaly, { alignItems: "center", borderColor: K.czerwony }]} onPress={() => { setZdjecie(undefined); setTryb("kreator"); }}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Usuń zdjęcie</Text></Pressable>}
                       <Text style={[st.maly, { marginTop: 4 }]}>{TEKST_PRYWATNOSCI} Zdjęcie trafi na twarz zawodnika także w 3D (mecz, zbliżenia, zdjęcie drużyny).</Text>
                       <Text style={st.maly}>Twoje zdjęcie (np. selfie) z telefonu lub komputera — najlepiej twarz na wprost, jasne tło. Zostaje tylko na tym urządzeniu i pojawia się w składzie, profilu, na kartach i w meczu.</Text>

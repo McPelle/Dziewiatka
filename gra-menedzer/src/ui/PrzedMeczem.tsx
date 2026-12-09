@@ -25,7 +25,7 @@ import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../engine/swiat";
 import { wMiejscowosci } from "../engine/audyt2026/miejsce";
 import { TablicaMeczu } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
-import { Ikona } from "./Ikona";
+import { Ikona, TekstZIkona } from "./Ikona";
 import { kaskada } from "./ds/ruch";
 
 type Etap = "start" | "szatnia" | "rozgrzewka" | "mowa";
@@ -146,7 +146,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
       {g3 && <Szatnia3D s={s} klub={klub} zawodnicy={[...mojZ.naBoisku, ...mojZ.lawka]} kit={kit} kitBr={kitBr} nastroj={0.1} mowi={false} przed mowiId={mowiId} />}
       <Dymki />
       <View style={[st.wiersz, { gap: 8, marginTop: 12, alignItems: "stretch" }]}>
-        <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 52, paddingVertical: 0, justifyContent: "center" }]} onPress={naRozgrzewke}><Text style={st.przyciskTekst}>🏃 Na rozgrzewkę ›</Text></Pressable>
+        <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 52, paddingVertical: 0, justifyContent: "center" }]} onPress={naRozgrzewke}><TekstZIkona tekst={`🏃 Na rozgrzewkę ›`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
         <Pressable style={[st.przyciskMaly, { flex: 1, minHeight: 52, marginBottom: 0, alignItems: "center", justifyContent: "center" }]} onPress={() => poRozgrzewce("normalna")}><Text style={st.przyciskMalyTekst}>⏩ Rozgrzewka bez Ciebie</Text></Pressable>
       </View>
       {wyborStrojow}
@@ -170,7 +170,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
           <Text style={[st.tekst, { fontWeight: "800", color: rozg === r ? M.akcent : K.tekst }]}>{ROZGRZEWKI[r].ikona} {ROZGRZEWKI[r].nazwa}</Text>
           <Text style={st.maly}>{ROZGRZEWKI[r].opis}</Text>
         </Pressable>))}
-      <Pressable style={st.przycisk} onPress={() => poRozgrzewce(rozg)}><Text style={st.przyciskTekst}>🚪 Koniec rozgrzewki — do szatni ›</Text></Pressable>
+      <Pressable style={st.przycisk} onPress={() => poRozgrzewce(rozg)}><TekstZIkona tekst={`🚪 Koniec rozgrzewki — do szatni ›`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
     </View>
   );
 

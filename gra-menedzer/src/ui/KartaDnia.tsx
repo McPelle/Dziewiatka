@@ -1,4 +1,5 @@
 import { wiadomosc } from "../engine/sezon";
+import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { dopKlubu, narzKlubu, zKlubem } from "../engine/odmiana";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -117,13 +118,13 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
                       </>);
                     })() : (
                     <Pressable style={[st.przycisk, { marginHorizontal: 0 }]} onPress={() => ustaw(rodzaj === "trening" ? { rodzaj, fokus, intens } : { rodzaj })}>
-                      <Text style={st.przyciskTekst}>✔ Zaplanuj</Text>
+                      <TekstZIkona tekst={`✔ Zaplanuj`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} />
                     </Pressable>)}
                   </View>
                 )}
                 {plan && (
                   <View style={[st.wiersz, { gap: 8, marginTop: 10, flexWrap: "wrap" }]}>
-                    <Pressable style={st.przyciskMaly} onPress={() => { const n = powielTygodniowo(s, data, 8); setKom(n === 1 ? "Powtórzono w kolejnym tygodniu (ten sam dzień tygodnia)." : n === 0 ? "Nie powtórzono — tych zajęć nie da się powtarzać albo dni są już zajęte." : `Powtórzono w ${n} kolejnych tygodniach (ten sam dzień tygodnia).`); odswiez(); }}><Text style={st.przyciskMalyTekst}>🔁 Powtarzaj co tydzień (8 tyg.)</Text></Pressable>
+                    <Pressable style={st.przyciskMaly} onPress={() => { const n = powielTygodniowo(s, data, 8); setKom(n === 1 ? "Powtórzono w kolejnym tygodniu (ten sam dzień tygodnia)." : n === 0 ? "Nie powtórzono — tych zajęć nie da się powtarzać albo dni są już zajęte." : `Powtórzono w ${n} kolejnych tygodniach (ten sam dzień tygodnia).`); odswiez(); }}><TekstZIkona tekst={`🔁 Powtarzaj co tydzień (8 tyg.)`} styl={st.przyciskMalyTekst} /></Pressable>
                     <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => ustaw(null)}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Usuń plan</Text></Pressable>
                   </View>
                 )}

@@ -1,6 +1,7 @@
 // Sekcja „Gdzie stanie trybuna” w oknie projektu: stadion 3D z podświetlonym duchem nowej bryły (przesuwanie palcem w scenie)
 // i plan 2D z góry (przesuwanie, obrót dwoma palcami / przyciskami, przyciąganie do boku). Walidacja kolizji wspólna
 // (engine/ukladTrybun.ts): w 3D z rzeczywistych obrysów trybun sceny, bez 3D — z typowego układu wg pojemności.
+import { TekstZIkona } from "../Ikona";
 import { useEffect, useMemo, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import type { Klub, StanGry } from "../../engine/types";
@@ -47,7 +48,7 @@ export function LokalizacjaTrybuny({ s, klub, p, miejsca, rozbudowa = false, ust
           <Stadion3DWidok s={s} swiat={s} klub={klub} wysokosc={260} duch={duch} onPrzesunDucha={(x, z) => ustaw({ ...u.poz, x: Math.round(x * 2) / 2, z: Math.round(z * 2) / 2 })} onObrysy={setObrysy3d} />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6, justifyContent: "center" }}>
             {([["⟲ 15°", 15], ["5° ⟳", -5], ["15° ⟳", -15]] as [string, number][]).map(([t, d]) => <Pressable key={t} onPress={() => ustaw({ ...u.poz, rot: u.poz.rot + d })} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>{t}</Text></Pressable>)}
-            <Pressable onPress={przyciagnij} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>🧲 Do boku</Text></Pressable>
+            <Pressable onPress={przyciagnij} style={st.przyciskMaly}><TekstZIkona tekst={`🧲 Do boku`} styl={st.przyciskMalyTekst} /></Pressable>
           </View>
           <Text style={[st.maly, { color: K.szary, textAlign: "center", marginTop: 2 }]}>Złap podświetloną bryłę palcem i przesuń · zielona = miejsce wolne, czerwona = kolizja</Text>
           {u.wal.bledy.map((b, i) => <Text key={i} style={[st.maly, { color: K.czerwony, marginTop: 2 }]}>⛔ {b}</Text>)}

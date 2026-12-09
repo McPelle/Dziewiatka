@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { oznaczEkran } from "./stabilnosc/czarnaSkrzynka";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { Konferencja3D } from "./three/Konferencja3D";
 import { grafika3D } from "./three/Stadion3DWidok";
@@ -7,7 +8,10 @@ import { odpowiedzKonferencja } from "../engine/sezon";
 import { dziennikarzeKlubu, zapamietajOdpowiedzKonf } from "../engine/generatorRozmow/konferencja";
 import type { StanGry } from "../engine/types";
 import { CZCIONKA, K, st, web } from "./styl";
-import { M } from "./motyw";
+import { M, akcentA } from "./motyw";
+import { NaglowekArkusza } from "./ds/naglowki";
+import { Ikona } from "./Ikona";
+import { DOTYK } from "./ds/tokeny";
 
 const Efekt = ({ et, v }: { et: string; v?: number }) => (!v ? null : (
   <Text style={[st.maly, { color: v > 0 ? K.zielony : K.czerwony, marginRight: 10 }]}>{et} {v > 0 ? "▲" : "▼"}</Text>
@@ -26,6 +30,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
   const INT: Record<string, { ton: number; tempo: number }> = { prowokator: { ton: 0.05, tempo: 0.07 }, dociekliwy: { ton: 0.02, tempo: 0.04 }, zyczliwy: { ton: 0.01, tempo: -0.03 }, weteran: { ton: -0.04, tempo: -0.05 }, analityk: { ton: -0.01, tempo: 0 }, mlody: { ton: 0.04, tempo: 0.06 } };
   useEffect(() => { if (k) { const b = INT[k.dziennikarz?.styl ?? ""] ?? { ton: 0, tempo: 0 }; mow(k.pytanie, "dziennikarz", { przerwij: true, kto: k.dziennikarz ? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko}` : `${k.media ?? "media"}-${k.nr ?? 0}`, plec: k.dziennikarz?.plec, intonacja: k.dopytanieNr ? { ton: b.ton + 0.04, tempo: b.tempo + 0.08 } : b }); } }, [k?.pytanie]);
   useEffect(() => () => zamilknij(), []);
+  useEffect(() => (k ? oznaczEkran("konferencja") : undefined), [!!k]); // czarna skrzynka + pasek nowej wersji czeka
   const mojKlub = s.kluby[s.mojKlub];
   // pula dziennikarzy klubu (DNA) — zasiadają na sali 3D (stała lista: scena nie przebudowuje się co pytanie;
   // gość konferencji spoza puli dostaje miejsce na sali z hasza swojego klucza)
@@ -53,17 +58,21 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
                   <View style={{ position: "absolute", left: 8, bottom: 8, backgroundColor: "rgba(0,0,0,0.65)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}>
                     <Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "800", fontFamily: CZCIONKA }}>🔴 NA ŻYWO · {k.media ?? "Media"}</Text>
                   </View>
-                  {glosDostepny() && <Pressable onPress={() => { ustawGlos(!glos); setGlos(!glos); }} style={{ position: "absolute", right: 8, bottom: 8, backgroundColor: "rgba(0,0,0,0.65)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}>
-                    <Text style={{ color: "#fff", fontSize: 11 }}>{glos ? "🗣 Głos wł." : "🔇 Głos wył."}</Text>
+                  {glosDostepny() && <Pressable onPress={() => { ustawGlos(!glos); setGlos(!glos); }} accessibilityRole="switch" accessibilityState={{ checked: glos }} accessibilityLabel="Głos dziennikarzy"
+                    style={{ position: "absolute", right: 6, bottom: 6, minHeight: DOTYK, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(0,0,0,0.65)", paddingHorizontal: 12, borderRadius: DOTYK / 2 }}>
+                    <Ikona nazwa={glos ? "megafon" : "zakaz"} rozmiar={16} kolor="#fff" />
+                    <Text style={{ color: "#fff", fontSize: 12, fontWeight: "700" }}>{glos ? "Głos wł." : "Głos wył."}</Text>
                   </Pressable>}
                 </View>
               )}
-              <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-                <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA }}>
-                  🎙 {k.typ === "przed" ? "KONFERENCJA PRZEDMECZOWA" : "KONFERENCJA POMECZOWA"}
-                </Text>
-                {k.ile ? <Text style={st.maly}>pytanie {k.nr}/{k.ile}</Text> : null}
-              </View>
+              {/* nagłówek arkusza (ds/naglowki): mikrofon w kafelku, media w nadtytule, licznik pytań w pigułce */}
+              <NaglowekArkusza ikona="🎙" nadtytul={k.media ?? "Media"} tytul={k.typ === "przed" ? "Konferencja przedmeczowa" : "Konferencja pomeczowa"}
+                prawy={k.ile ? (
+                  <View accessibilityLabel={`pytanie ${k.nr} z ${k.ile}`} style={{ alignItems: "center", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: akcentA(0.5), backgroundColor: akcentA(0.12) }}>
+                    <Text style={{ color: M.akcent, fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>{k.nr}/{k.ile}</Text>
+                    <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "800", letterSpacing: 1 }}>PYTANIE</Text>
+                  </View>
+                ) : undefined} />
               {k.scena ? <Text style={[st.maly, { marginTop: 4, fontStyle: "italic", color: K.szary }]}>🎬 {k.scena}</Text> : null}
               <Text style={[st.maly, { marginTop: 4 }]}>{k.dziennikarz ? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko} (${k.dziennikarz.redakcja})` : k.media ?? ""} · {k.kontekst}{k.dopytanieNr ? " · 🔁 dopytuje" : ""}</Text>
               {k.dziennikarz?.opis ? <Text style={[st.maly, { color: K.szary }]}>🧬 {k.dziennikarz.opis}</Text> : null}
@@ -82,7 +91,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
                     <Efekt et="Kibice" v={o.kibice} />
                     <Efekt et="Motywacja na mecz" v={o.motywacja} />
                     {o.zawodnik ? <Efekt et={s.zawodnicy[o.zawodnik.id]?.nazwisko ?? "Zawodnik"} v={o.zawodnik.morale} /> : null}
-                    {o.unik ? <Text style={[st.maly, { color: K.szary, marginRight: 10 }]}>🫥 wymijająco</Text> : null}
+                    {o.unik ? <View style={{ flexDirection: "row", alignItems: "center", marginRight: 10 }}><Ikona nazwa="zakaz" rozmiar={13} kolor={K.szary} /><Text style={[st.maly, { color: K.szary, marginLeft: 4 }]}>wymijająco</Text></View> : null}
                   </View>
                 </Pressable>
               ))}

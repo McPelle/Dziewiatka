@@ -1,6 +1,7 @@
 // Ekran „Europejskie puchary” (generatorPucharowEuropejskich): nasza droga, eliminacje, faza ligowa 36 drużyn, drabinka,
 // losowania (także w 3D: gala w Monako / Nyon), premie UEFA, ranking federacji i lista dostępu dla Polski, historia. Ładowany WYŁĄCZNIE leniwie
 // (import() z PucharEkran) — razem z silnikiem i danymi 420 klubów. Emblematy rozgrywek własne (logo UEFA jest chronione).
+import { TekstZIkona } from "./Ikona";
 import { dec } from "./format";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
@@ -19,6 +20,8 @@ import { dataGry } from "../engine/extranet";
 import { dataOkresu } from "../engine/okres";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { NaglowekArkusza } from "./ds/naglowki";
+import { ChipIkony } from "./ds/ekranyGry";
 import { leniwy } from "./leniwe/leniwy";
 import type { LosowanieUefa3DProps, OdslonaLosowania } from "./three/LosowanieUefa3D";
 import { KartaMeczuEuro, type CelKartyEuro } from "./mecz/KartaMeczuEuro";
@@ -30,6 +33,8 @@ const Losowanie3D = leniwy<LosowanieUefa3DProps>(() => import("./three/Losowanie
 
 type Zakl = "droga" | "elim" | "liga" | "drabinka" | "strzelcy" | "losowania" | "premie" | "ranking" | "historia";
 const ZAKL: [Zakl, string][] = [["droga", "Nasza droga"], ["elim", "Eliminacje"], ["liga", "Faza ligowa"], ["drabinka", "Drabinka"], ["strzelcy", "Strzelcy"], ["losowania", "Losowania"], ["premie", "Premie"], ["ranking", "Ranking UEFA"], ["historia", "Historia"]];
+/** ikony wektorowe zakładek (ds ChipIkony) */
+const IK_ZAKL: Record<Zakl, string> = { droga: "mapa", elim: "cel", liga: "slupki", drabinka: "puchar", strzelcy: "pilka", losowania: "kostka", premie: "monety", ranking: "wykres", historia: "ksiazka" };
 const dt = (t?: string) => (t ? `${t.slice(8)}.${t.slice(5, 7)}.${t.slice(0, 4)}` : "—");
 const ETAPY_EL: Etap[] = ["Q1", "Q2M", "Q2L", "Q3M", "Q3L", "POM", "POL"];
 
@@ -51,22 +56,16 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
         <OtworzMecz.Provider value={setKarta}>
         <View style={[st.arkusz, { maxHeight: "94%" }]}>
           <ScrollView contentContainerStyle={{ padding: 12 }} stickyHeaderIndices={[1]}>
-            <View style={[st.wiersz, { gap: 10, alignItems: "center" }]}>
-              <EmblematRozgrywek rozgrywki="LM" rozmiar={40} /><EmblematRozgrywek rozgrywki="LE" rozmiar={34} /><EmblematRozgrywek rozgrywki="LK" rozmiar={30} />
-              <View style={{ flex: 1 }}>
-                <Text style={st.tytul}>Europejskie puchary {sz ? `${sz.rok}/${String(sz.rok + 1).slice(2)}` : ""}</Text>
-                <Text style={st.maly}>Liga Mistrzów · Liga Europy · Liga Konferencji — eliminacje, faza ligowa 36 drużyn, drabinka, premie UEFA i ranking federacji.</Text>
-              </View>
-              <Pressable onPress={onClose} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>✕</Text></Pressable>
+            <View style={{ paddingHorizontal: 6, paddingTop: 6 }}>
+              {/* nagłówek arkusza (ds/naglowki) z emblematami trzech rozgrywek; ✕ 44 px */}
+              <NaglowekArkusza nadtytul={sz ? `Sezon ${sz.rok}/${String(sz.rok + 1).slice(2)}` : "UEFA"} tytul="Europejskie puchary" onZamknij={onClose}
+                podtytul="Liga Mistrzów · Liga Europy · Liga Konferencji — eliminacje, faza ligowa 36 drużyn, drabinka, premie UEFA i ranking federacji."
+                prawy={<View style={[st.wiersz, { gap: 4 }]}><EmblematRozgrywek rozgrywki="LM" rozmiar={30} /><EmblematRozgrywek rozgrywki="LE" rozmiar={26} /><EmblematRozgrywek rozgrywki="LK" rozmiar={24} /></View>} />
             </View>
             <View style={{ backgroundColor: K.tlo, paddingVertical: 6 }}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View style={[st.wiersz, { gap: 6 }]}>
-                  {ZAKL.map(([k, t]) => (
-                    <Pressable key={k} onPress={() => setTab(k)} style={[st.przyciskMaly, { borderColor: tab === k ? M.akcent : K.linia }]}>
-                      <Text style={[st.przyciskMalyTekst, { color: tab === k ? M.akcent : K.szary }]}>{t}</Text>
-                    </Pressable>
-                  ))}
+                  {ZAKL.map(([k, t]) => <ChipIkony key={k} tekst={t} ikona={IK_ZAKL[k]} aktywny={tab === k} onPress={() => setTab(k)} styl={{ marginRight: 0, marginBottom: 0 }} />)}
                 </View>
               </ScrollView>
               {["elim", "liga", "drabinka", "strzelcy", "losowania"].includes(tab) && (
@@ -243,7 +242,7 @@ function Losowania({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {
       {Object.entries(st0.losowano).map(([e, d]) => (
         <View key={e} style={[st.wiersz, { alignItems: "center" }]}>
           <Text style={[st.maly, { flex: 1 }]}>• {nazwaEtapu(r, e as Etap)} — {dt(d)}{e === "LP" ? " · Monako" : " · Nyon"}</Text>
-          {(e === "LP" ? !!st0.koszyki?.length : !!st0.pary[e as Etap]?.length) && <Pressable onPress={() => setScena(e as Etap)} style={[st.przyciskMaly, { marginBottom: 2, paddingVertical: 4 }]}><Text style={st.przyciskMalyTekst}>🎥 3D</Text></Pressable>}
+          {(e === "LP" ? !!st0.koszyki?.length : !!st0.pary[e as Etap]?.length) && <Pressable onPress={() => setScena(e as Etap)} style={[st.przyciskMaly, { marginBottom: 2, paddingVertical: 4 }]}><TekstZIkona tekst={`🎥 3D`} styl={st.przyciskMalyTekst} /></Pressable>}
         </View>
       ))}
       {scena && o && (

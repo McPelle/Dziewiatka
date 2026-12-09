@@ -10,6 +10,7 @@ import { M } from "./motyw";
 import { IkonaLubEmoji } from "./Ikona";
 import { kaskada } from "./ds/ruch";
 import { TytulSekcji } from "./ds/ekrany";
+import { ChipIkony } from "./ds/ekranyGry";
 import { web } from "./styl";
 
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -91,7 +92,7 @@ export function DziennikSkrot({ s, ile = 4, onWiecej }: { s: StanGry; ile?: numb
         </View>
       ))}
       {onWiecej && (
-        <Pressable onPress={onWiecej} style={{ marginTop: 6 }}><Text style={[st.maly, { color: K.niebieski }]}>Cały dziennik ({odm(momentyDziennika(s).length, "wpis", "wpisy", "wpisów")}) →</Text></Pressable>
+        <Pressable onPress={onWiecej} accessibilityRole="button" style={{ marginTop: 2, minHeight: 44, justifyContent: "center", alignSelf: "flex-start", paddingRight: 12 }}><Text style={[st.maly, { color: K.niebieski }]}>Cały dziennik ({odm(momentyDziennika(s).length, "wpis", "wpisy", "wpisów")}) →</Text></Pressable>
       )}
     </View>
   );
@@ -125,9 +126,7 @@ export function Dziennik({ s, widoczny, onClose }: { s: StanGry; widoczny: boole
             {/* filtry w jednym przewijanym rzędzie (zamiast trzech rzędów chipów) */}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -18, marginBottom: 8 }} contentContainerStyle={{ paddingHorizontal: 18 }}>
               {FILTRY.map((x) => (
-                <Pressable key={x.id} onPress={() => setFiltr(x.id)} accessibilityRole="tab" accessibilityState={{ selected: filtr === x.id }} style={[st.chip, { marginBottom: 0 }, filtr === x.id && st.chipAktywny]}>
-                  <Text style={{ color: filtr === x.id ? K.naZlocie : K.tekst, fontSize: 12.5, fontWeight: "700" }}>{x.nazwa}</Text>
-                </Pressable>
+                <ChipIkony key={x.id} tekst={x.nazwa} aktywny={filtr === x.id} onPress={() => setFiltr(x.id)} styl={{ marginBottom: 0 }} />
               ))}
             </ScrollView>
             <OsCzasu momenty={momenty} />

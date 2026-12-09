@@ -106,6 +106,7 @@ Generatory:
 |---|---|
 | `node scripts/studio-grafiki/generatory/przejscia.mjs <wy> [--katalog <build>] [--profil iphone\|android\|oba] [--tlo-2d] [--cpu 4] [--ogranicz-ruch] [--wolniej 3]` | nagrywa prawdziwe klatki (CDP screencast) przejść: menu→Wczytaj, menu→Nowa kariera, wybór klubu→kariera, zakładka, kariera→Menu, Kontynuuj → taśmy `<profil>_<scena>_tasma.png` z czasem klatek + płynność rAF (`przejscia.json`, `index.html`) |
 | `node scripts/studio-grafiki/generatory/ekranyKariery.mjs <wy> [--katalog <build>] [--profil …] [--wiecej "Finanse,Sztab"]` | start kariery bez samouczka → sześć zakładek i wybrane ekrany „Więcej” (stałe nazwy do porównań przed/po); `--etap3` — zakładki + profil + Dziennik + Mój klub, każdy też przewinięty (`*_dol.png`); `--etap4 [--zapis <zapis.json>]` — menu (puste i z karierą), kreator (start, województwo, grupy III ligi, kluby), Szybki mecz, przedmecz, Wyzwania, Wczytaj, raport meczu z ocenami, Taktyka, Więcej, Trening, Akademia, Sztab, Finanse, Sponsorzy, Reprezentacje |
+| `node scripts/studio-grafiki/generatory/ekranyEtap5.mjs <wy> [--katalog <build>] [--profil iphone\|android\|oba\|wszystkie] [--zapis <zapis.json>] [--tylko "frag1,frag2"]` | etap 5 (#69): wstrzyknięty zapis kariery → ładowanie, wiadomości, konferencja, negocjacje transferu/kontraktu, rozmowa, każdy kafel „Więcej” (góra + `_dol`), puchary kraju/europejskie, podgląd ligi i klubu, strony Mój klub, widżety otoczenia, pusty stan i ekran błędu; na każdym ekranie pomiar (kontrast < AA, ucięty tekst, cele < 44 px, emoji w przyciskach, tekst poza ekranem, przewijanie w bok) → `pomiar.json` + `pomiar.txt` |
 | `node scripts/studio-grafiki/generatory/ekranyMenu.mjs <wy> [--katalog <build>]` | zrzuty ekranów wychodzących z menu (iPhone + Pixel 7, DPR 2) po zakończeniu kurtyny — para przed/po przez `porownanie.mjs` |
 
 Uwaga: wszystkie narzędzia studia biorą wolny port od systemu (`--bind 127.0.0.1`) — losowy port 8xxx trafiał w serwery
@@ -134,3 +135,8 @@ Własny katalog szybkiego buildu (inni agenci przebudowują wspólny `szybki/`):
   — macierz kluczowych ekranów (menu, pulpit, kadra, taktyka, terminarz, tabela, transfery, stadion 3D, mecz) na każdym profilu
   + płynność (przewijanie kółkiem/dotykiem, długie zadania, kl./s scen 3D, rozdzielczość płótna). Zapis kariery wstrzykiwany do
   IndexedDB (jeden stan dla wszystkich profili). Arkusze `arkusz_<profil>.png` (przed | po). System układu: `scripts/responsywnosc/README.md`.
+
+## Restart w trakcie konferencji: pamięć, WebGL i pasek nowej wersji (9.12)
+- `node scripts/konferencja-restart/pamiec.mjs [--cykle 6] [--lekka 1|0] [--profil iphone|android]`: kolejne konferencje i rozmowy 3D bez kariery, na podglądzie z `studio-grafiki/podglad` i urządzeniach ze `studio-meczu/urzadzenia.mjs`. Po każdej scenie mierzy stertę, RSS karty i GPU, żywe obiekty WebGL (tekstury, bufory, programy, FBO), konteksty, workery, AudioContext i `blob:`. Symuluje też utratę kontekstu WebGL jak na iOS: scena musi się odbudować.
+- `node scripts/konferencja-restart/pasek.mjs [--strona DIR] [--stara]`: prawdziwy service worker wydaje łatkę w trakcie konferencji. Sprawdza pasek „Nowa wersja gry jest gotowa”, czarną skrzynkę przyczyny restartu i awarię karty (`Page.crash`) z wznowieniem.
+- Opis: `scripts/konferencja-restart/README.md`.

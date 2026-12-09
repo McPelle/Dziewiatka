@@ -13,6 +13,8 @@ import { kity, type Kit } from "./strojeDane";
 import { StrojSvg } from "./StrojSvg";
 import { CZCIONKA, K, st, web } from "./styl";
 import { M } from "./motyw";
+import { NaglowekArkusza } from "./ds/naglowki";
+import { TekstZIkona } from "./Ikona";
 import { domyslneCechy, SKORY, Twarz, dnaOsoby } from "./Twarz";
 import { indeksSkoryOsoby } from "./karnacjaPortretu";
 import { webglDostepny } from "./leniwe/twarz3d";
@@ -293,8 +295,8 @@ export function GaleriaZdjec({ s, widoczny, onClose, odswiez, klubId }: { s: Sta
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "94%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <Text style={st.tytul}>📸 Zdjęcia drużyny</Text>
-            <Text style={[st.maly, { marginBottom: 10 }]}>Pamiątkowe zdjęcie całej kadry na początek każdego sezonu.</Text>
+            <NaglowekArkusza ikona="📸" nadtytul={(klubId ? s.kluby[klubId]?.nazwa : s.kluby[s.mojKlub]?.nazwa) ?? "Klub"} tytul="Zdjęcia drużyny" onZamknij={onClose}
+              podtytul="Pamiątkowe zdjęcie całej kadry na początek każdego sezonu." />
             {lista.length > 0 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
                 {lista.map((z, i) => (
@@ -315,7 +317,7 @@ export function GaleriaZdjec({ s, widoczny, onClose, odswiez, klubId }: { s: Sta
             ) : <Text style={st.maly}>Brak zdjęć — pierwsze powstanie po starcie sezonu.</Text>}
             {!s.zwolniony && (!klubId || klubId === s.mojKlub) && (
               <Pressable style={[st.przyciskMaly, { marginTop: 12, alignItems: "center", borderColor: M.akcent }]} onPress={() => { const zr = zrobZdjecieDruzyny(s, !!zdjecieSezonu(s)); if (zr) setWybrane(zdjeciaDruzyny(s).filter((z) => !klubId || z.klubId === klubId).length - 1); odswiezWszystko(); }}>
-                <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{zdjecieSezonu(s) ? `🔁 Powtórz zdjęcie na sezon ${sezTxt(s.sezon)}` : `📸 Zrób zdjęcie na sezon ${sezTxt(s.sezon)}`}</Text>
+                <TekstZIkona tekst={zdjecieSezonu(s) ? `🔁 Powtórz zdjęcie na sezon ${sezTxt(s.sezon)}` : `📸 Zrób zdjęcie na sezon ${sezTxt(s.sezon)}`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
               </Pressable>
             )}
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>

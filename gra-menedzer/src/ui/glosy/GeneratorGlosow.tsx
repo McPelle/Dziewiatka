@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import { CZCIONKA, K, st } from "../styl";
+import { TekstZIkona } from "../Ikona";
 import { odlegloscGlosow, profilGlosu, type Akcent, type Emocje, type ProfilGlosu, type RolaGlosu, type WlasnyGlos } from "./generator";
 import { glosyAktywne, glosyObslugiwane, glosyPobrane, glosyWlaczone, manifestPobranych, silnikGlosow, subskrybujGlosy, ustawGlosyWlaczone, ustawWlasnyGlos, zarejestrujGlosyZeStanu } from "./stan";
 import { parametryWebSpeech } from "./generator";
@@ -32,15 +33,22 @@ function posluchaj(profil: ProfilGlosu, rola: RolaGlosu, tekst: string, e: Emocj
   }
 }
 
+const KROK = { width: 44, height: 44, borderRadius: 22, alignItems: "center" as const, justifyContent: "center" as const, backgroundColor: K.karta2, borderWidth: 1, borderColor: K.liniaMocna };
+const KROK_T = { color: K.tekst, fontSize: 20, fontWeight: "900" as const, marginTop: -2 };
 function Suwak({ et, v, od, do: dd, krok, f, opis }: { et: string; v: number; od: number; do: number; krok: number; f: (x: number) => void; opis?: string }) {
   const n = Math.round((dd - od) / krok) + 1;
   return (
     <View style={{ marginTop: 10 }}>
       <View style={st.wiersz}><Text style={[st.maly, { flex: 1 }]}>{et}</Text><Text style={[st.maly, { color: K.tekst }]}>{opis ?? v.toFixed(2)}</Text></View>
-      <View style={[st.wiersz, { gap: 3, marginTop: 5 }]}>
-        {Array.from({ length: n }, (_, i) => { const x = od + i * krok; const akt = x <= v + 1e-6; return (
-          <Pressable key={i} onPress={() => f(+x.toFixed(3))} accessibilityLabel={`${et}: ${x.toFixed(2)}`} style={{ flex: 1, height: 22, borderRadius: 4, backgroundColor: akt ? K.akcent : "rgba(255,255,255,0.13)" }} />
-        ); })}
+      {/* suwak krokowy: „−” / „+” 44 px po bokach, pasek pokazuje wartość (segmenty były celami 27×22 px) */}
+      <View style={[st.wiersz, { gap: 6, marginTop: 2 }]}>
+        <Pressable onPress={() => f(+Math.max(od, v - krok).toFixed(3))} accessibilityRole="button" accessibilityLabel={`${et}: mniej`} style={KROK}><Text style={KROK_T}>−</Text></Pressable>
+        <View accessibilityRole="adjustable" accessibilityLabel={`${et}: ${opis ?? v.toFixed(2)}`} style={[st.wiersz, { gap: 3, flex: 1 }]}>
+          {Array.from({ length: n }, (_, i) => { const x = od + i * krok; const akt = x <= v + 1e-6; return (
+            <View key={i} style={{ flex: 1, height: 22, borderRadius: 4, backgroundColor: akt ? K.akcent : "rgba(255,255,255,0.13)" }} />
+          ); })}
+        </View>
+        <Pressable onPress={() => f(+Math.min(dd, v + krok).toFixed(3))} accessibilityRole="button" accessibilityLabel={`${et}: więcej`} style={KROK}><Text style={KROK_T}>+</Text></Pressable>
       </View>
     </View>
   );
@@ -48,7 +56,7 @@ function Suwak({ et, v, od, do: dd, krok, f, opis }: { et: string; v: number; od
 function Chip({ et, akt, f }: { et: string; akt?: boolean; f: () => void }) {
   return (
     <Pressable onPress={f} accessibilityRole="button" style={[st.chip, { paddingVertical: 6, paddingHorizontal: 11 }, akt && st.chipAktywny]}>
-      <Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 12.5, fontWeight: akt ? "800" : "500", fontFamily: CZCIONKA }}>{et}</Text>
+      <TekstZIkona tekst={et} styl={{ color: akt ? K.naZlocie : K.tekst, fontSize: 12.5, fontWeight: akt ? "800" : "500", fontFamily: CZCIONKA }} kolorIkony={akt ? K.naZlocie : undefined} />
     </Pressable>
   );
 }
@@ -82,7 +90,7 @@ export function GeneratorGlosow({ s, odswiez }: { s: StanGry; odswiez: () => voi
         <Text style={st.maly}>Naturalne polskie głosy dla wszystkich postaci: komentatora, spikera, dziennikarzy, zawodników, trenerów, prezesów, sztabu i kibiców. Każda osoba ma własny, stały głos. Po pobraniu działają bez internetu.</Text>
         {!obsl && <Text style={[st.maly, { marginTop: 8, color: K.czerwony ?? "#ff6b6b" }]}>Ta przeglądarka nie obsługuje głosów gry — postacie mówią głosem systemowym (też z indywidualną wysokością i tempem).</Text>}
         {obsl && !man && !postep && (
-          <Pressable onPress={pobierz} style={[st.przyciskMaly, { marginTop: 10, alignSelf: "flex-start" }]}><Text style={st.przyciskMalyTekst}>⬇ Pobierz głosy gry — 32 MB</Text></Pressable>
+          <Pressable onPress={pobierz} style={[st.przyciskMaly, { marginTop: 10, alignSelf: "flex-start" }]}><TekstZIkona tekst="⬇ Pobierz głosy gry — 32 MB" styl={st.przyciskMalyTekst} /></Pressable>
         )}
         {postep && (
           <View style={{ marginTop: 10 }}>
@@ -106,8 +114,8 @@ export function GeneratorGlosow({ s, odswiez }: { s: StanGry; odswiez: () => voi
         </View>
         <Text style={[st.maly, { marginTop: 8 }]}>{opisProfilu(losowa)}</Text>
         <View style={[st.wiersz, { gap: 8, marginTop: 10 }]}>
-          <Pressable onPress={() => setZiarno((Math.random() * 1e9) | 0)} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>🎲 Losuj osobę</Text></Pressable>
-          <Pressable onPress={() => posluchaj(losowa, rolaLos, ZDANIA[rolaLos])} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>▶ Posłuchaj</Text></Pressable>
+          <Pressable onPress={() => setZiarno((Math.random() * 1e9) | 0)} style={st.przyciskMaly}><TekstZIkona tekst="🎲 Losuj osobę" styl={st.przyciskMalyTekst} /></Pressable>
+          <Pressable onPress={() => posluchaj(losowa, rolaLos, ZDANIA[rolaLos])} style={st.przyciskMaly}><TekstZIkona tekst="▶ Posłuchaj" styl={st.przyciskMalyTekst} /></Pressable>
         </View>
       </View>
 
@@ -129,9 +137,9 @@ export function GeneratorGlosow({ s, odswiez }: { s: StanGry; odswiez: () => voi
         </View>
         <Text style={[st.maly, { marginTop: 8 }]}>{opisProfilu(wlasny)} · różnica od głosu z DNA: {odlegloscGlosow(wlasny, zDna).toFixed(1)}</Text>
         <View style={[st.wiersz, { gap: 8, marginTop: 10, flexWrap: "wrap" }]}>
-          <Pressable onPress={() => posluchaj(wlasny, "trener", ZDANIA.trener)} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>▶ Posłuchaj</Text></Pressable>
-          <Pressable onPress={() => posluchaj(wlasny, "trener", "Co to było?! Tak się nie gra! Chcę widzieć walkę!", { emocje: 0.9 })} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>▶ Ochrzan w szatni</Text></Pressable>
-          <Pressable onPress={() => { s.glosTrenera = { ...w }; ustawWlasnyGlos(s.trener, s.glosTrenera as WlasnyGlos); odswiez(); }} style={[st.przyciskMaly, przypisany && { borderColor: K.akcent }]}><Text style={st.przyciskMalyTekst}>✓ Przypisz trenerowi</Text></Pressable>
+          <Pressable onPress={() => posluchaj(wlasny, "trener", ZDANIA.trener)} style={st.przyciskMaly}><TekstZIkona tekst="▶ Posłuchaj" styl={st.przyciskMalyTekst} /></Pressable>
+          <Pressable onPress={() => posluchaj(wlasny, "trener", "Co to było?! Tak się nie gra! Chcę widzieć walkę!", { emocje: 0.9 })} style={st.przyciskMaly}><TekstZIkona tekst="▶ Ochrzan w szatni" styl={st.przyciskMalyTekst} /></Pressable>
+          <Pressable onPress={() => { s.glosTrenera = { ...w }; ustawWlasnyGlos(s.trener, s.glosTrenera as WlasnyGlos); odswiez(); }} style={[st.przyciskMaly, przypisany && { borderColor: K.akcent }]}><TekstZIkona tekst={`✓ Przypisz trenerowi`} styl={st.przyciskMalyTekst} /></Pressable>
           {przypisany && <Pressable onPress={() => { delete s.glosTrenera; ustawWlasnyGlos(s.trener, undefined); odswiez(); }} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>↺ Głos z DNA</Text></Pressable>}
         </View>
       </View>

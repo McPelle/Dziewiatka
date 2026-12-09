@@ -1,5 +1,6 @@
 // Karta ofert pracy dla trenera: szczegóły (liga, miejsce w tabeli, pensja, długość umowy, kiedy, odstępne, termin)
 // i decyzje: przyjmij / negocjuj / rozmowa z zarządem (kontroferta) / odrzuć.
+import { TekstZIkona } from "./Ikona";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { Herb } from "./Herb";
 import { K, st } from "./styl";
@@ -48,16 +49,16 @@ export function OfertyPracyKarta({ s, odswiez }: { s: StanGry; odswiez: () => vo
             {!licOk && <Text style={[st.maly, { color: K.czerwony, marginTop: 2 }]}>⚠ Wymagana licencja UEFA {wymaganaLicencja(kl.poziom, liga?.nazwa, s.sciezka)} — PZPN nie zatwierdzi umowy.</Text>}
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 8 }]}>
               <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => potwierdz("Zmiana klubu", o.obecny ? `Podpisać nową umowę ${zKlubem(kl.nazwa)}?` : `Przyjąć ofertę ${dopKlubu(kl.nazwa)} i odejść ${zKlubu(moj.nazwa)}${o.kiedy === "teraz" ? " w trakcie sezonu" : " po sezonie"}?`, () => { const b = przyjmijOferte(s, i); info(b ?? (o.obecny ? "Nowa umowa podpisana." : `Jesteś trenerem ${dopKlubu(kl.nazwa)}.`)); odswiez(); }, "Przyjmij")}>
-                <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>✅ Przyjmij</Text>
+                <TekstZIkona tekst={`✅ Przyjmij`} styl={[st.przyciskMalyTekst, { color: K.zielony }]} kolorIkony={K.zielony} />
               </Pressable>
               {!o.obecny && (
                 <Pressable style={[st.przyciskMaly, { borderColor: M.akcent, opacity: o.negocjowana ? 0.5 : 1 }]} onPress={() => { info(negocjujOferte(s, i)); odswiez(); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🤝 Negocjuj</Text>
+                  <TekstZIkona tekst={`🤝 Negocjuj`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
                 </Pressable>
               )}
               {!o.obecny && (
                 <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski, opacity: o.kontra ? 0.5 : 1 }]} onPress={() => { info(rozmowaZZarzadem(s, i)); odswiez(); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>🏛 Rozmowa z zarządem</Text>
+                  <TekstZIkona tekst={`🏛 Rozmowa z zarządem`} styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} />
                 </Pressable>
               )}
               <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => potwierdz("Odrzucić ofertę?", `${kl.nazwa} dostanie odmowę — klub zatrudni kogoś innego.`, () => { const b = odrzucOferte(s, i); if (b) info(b); odswiez(); }, "Odrzuć")}>

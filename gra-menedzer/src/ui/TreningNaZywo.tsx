@@ -1,5 +1,6 @@
 // Trening na żywo (dla chętnych): ok. 2 godziny zajęć w 2–3 minuty. Boisko 3D, cały sztab, program ćwiczeń,
 // intensywność, pochwały / upomnienia, indywidualna praca z zawodnikiem i zdarzenia z decyzjami trenera.
+import { TekstZIkona } from "./Ikona";
 import { wycisz } from "./muzyka";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -108,9 +109,9 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
           </View>
           {wybrany && (
             <View style={[st.wiersz, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>
-              <Pressable style={st.przyciskMaly} onPress={() => { const t = uwagaTrenera(s, wybrany, true); dopisz(t); powiedz(t); }}><Text style={st.przyciskMalyTekst}>👏 Pochwal</Text></Pressable>
-              <Pressable style={st.przyciskMaly} onPress={() => { const t = uwagaTrenera(s, wybrany, false); dopisz(t); powiedz(t); }}><Text style={st.przyciskMalyTekst}>📢 Upomnij</Text></Pressable>
-              <Pressable style={st.przyciskMaly} onPress={() => { if (ses.wyroznieni.includes(wybrany)) return; if (ses.wyroznieni.length >= 3) { dopisz("⚠ Najwyżej trzech zawodników na indywidualne zajęcia."); return; } ses.wyroznieni.push(wybrany); dopisz(`🎯 Indywidualna praca: ${s.zawodnicy[wybrany]?.nazwisko} — szybszy rozwój po tych zajęciach.`); odsw(); }}><Text style={st.przyciskMalyTekst}>🎯 Indywidualnie</Text></Pressable>
+              <Pressable style={st.przyciskMaly} onPress={() => { const t = uwagaTrenera(s, wybrany, true); dopisz(t); powiedz(t); }}><TekstZIkona tekst={`👏 Pochwal`} styl={st.przyciskMalyTekst} /></Pressable>
+              <Pressable style={st.przyciskMaly} onPress={() => { const t = uwagaTrenera(s, wybrany, false); dopisz(t); powiedz(t); }}><TekstZIkona tekst={`📢 Upomnij`} styl={st.przyciskMalyTekst} /></Pressable>
+              <Pressable style={st.przyciskMaly} onPress={() => { if (ses.wyroznieni.includes(wybrany)) return; if (ses.wyroznieni.length >= 3) { dopisz("⚠ Najwyżej trzech zawodników na indywidualne zajęcia."); return; } ses.wyroznieni.push(wybrany); dopisz(`🎯 Indywidualna praca: ${s.zawodnicy[wybrany]?.nazwisko} — szybszy rozwój po tych zajęciach.`); odsw(); }}><TekstZIkona tekst={`🎯 Indywidualnie`} styl={st.przyciskMalyTekst} /></Pressable>
             </View>
           )}
           {/* dziennik zajęć */}
@@ -120,7 +121,7 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
             {!!sztab.length && <Text style={[st.maly, { marginTop: 6, fontSize: 10.5 }]}>Sztab na boisku: {sztab.join(" · ")}</Text>}
           </View>
           {koniec ? (
-            <Pressable style={st.przycisk} onPress={zakoncz}><Text style={st.przyciskTekst}>✅ Koniec zajęć — raport dnia</Text></Pressable>
+            <Pressable style={st.przycisk} onPress={zakoncz}><TekstZIkona tekst={`✅ Koniec zajęć — raport dnia`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
           ) : (
             <Pressable onPress={() => { setZd(null); setKoniec(true); dopisz("⏩ Resztę zajęć prowadzi asystent."); }} style={{ alignItems: "center", marginTop: 10 }}><Text style={[st.maly, { color: K.niebieski }]}>⏩ Zasymuluj resztę zajęć</Text></Pressable>
           )}

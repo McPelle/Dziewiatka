@@ -1,5 +1,6 @@
 // Kreator własnego klubu (profesjonalny): Herb · Klub · Barwy · Stadion · Tożsamość i kibice · Zarząd i budżet · Liga.
 // Herb: projektant (kształt, wzór heraldyczny, monogram, barwy) ALBO własny plik herbu (PNG z przezroczystością).
+import { TekstZIkona } from "./Ikona";
 import { useMemo, useState } from "react";
 import { Alert, Image, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { silaKlubu } from "../engine/swiat";
@@ -157,7 +158,7 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
 
         {zak === "klub" && (<>
           <Pole etyk="Nazwa klubu" v={nazwa} set={setNazwa} ph="np. KS Orły Zalesie" />
-          <Pressable onPress={losujNazwe} style={[st.przyciskMaly, { alignSelf: "flex-start", marginTop: 6 }]}><Text style={st.przyciskMalyTekst}>🎲 Podpowiedz nazwę</Text></Pressable>
+          <Pressable onPress={losujNazwe} style={[st.przyciskMaly, { alignSelf: "flex-start", marginTop: 6 }]}><TekstZIkona tekst={`🎲 Podpowiedz nazwę`} styl={st.przyciskMalyTekst} /></Pressable>
           <Pole etyk="Skrót (3–4 litery)" v={skrot} set={setSkrot} ph="np. ORZ" max={4} />
           <Pole etyk="Miasto / miejscowość" v={miasto} set={setMiasto} ph="np. Zalesie" />
           <Pole etyk="Rok założenia" v={rok} set={(x) => setRok(x.replace(/\D/g, "").slice(0, 4))} ph="2026" max={4} />
@@ -246,7 +247,7 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
           tozsamosc: { przydomek: przydomek.trim() || undefined, motto: motto.trim() || undefined, hymn, maskotka, grupaKibicow: grupa.trim() || undefined, rywal: rywal && rywal !== zastep ? rywal : undefined, historia: historia.trim() || undefined },
           akademia, murawa, oswietlenie,
         })} style={[st.przycisk, { marginHorizontal: 0, marginTop: 18, opacity: ok ? 1 : 0.4 }]}>
-          <Text style={st.przyciskTekst}>⚽ Zakładamy klub!</Text>
+          <TekstZIkona tekst={`⚽ Zakładamy klub!`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} />
         </Pressable>
         {!ok ? <Text style={[st.maly, { textAlign: "center", marginTop: 6 }]}>Podaj nazwę (min. 3 znaki) i miasto — zakładka 📋 Klub.</Text> : null}
       </ScrollView>

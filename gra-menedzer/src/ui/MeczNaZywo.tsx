@@ -1,4 +1,6 @@
 import { wycisz as wyciszMuzyke } from "./muzyka";
+import { oznaczEkran } from "./stabilnosc/czarnaSkrzynka";
+import { TekstZIkona } from "./Ikona";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "../engine/odmiana";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -121,6 +123,7 @@ function zapiszTeraz(s: StanGry, para: [string, string], m0: MeczLive) {
 export interface MeczZewn extends MeczZewn3D { ust?: Partial<Ustawienia3D>; kitSedziow?: "uefa" | "fifa" }
 
 export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: StanGry; para: [string, string]; puchar?: { nazwa: string; dogrywka: boolean; neutralny: boolean; remis?: boolean; bilans?: { d: number; g: number }; oprawa?: OprawaMeczu }; zewn?: MeczZewn; onKoniec: (m: MeczLive) => void; onAnuluj: () => void }) {
+  useEffect(() => oznaczEkran("mecz"), []); // czarna skrzynka + pasek nowej wersji czeka
   useEffect(() => { wyciszMuzyke(true); return () => wyciszMuzyke(false); }, []); // soundtrack cichnie na czas transmisji
   const [m] = useState<MeczLive>(() => {
     const z = zapisanyMecz(s, para);
@@ -549,11 +552,11 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
               <View style={[st.wiersz, { flexWrap: "wrap" }]}>{(m.skroty ?? []).map((k, i) => <Btn key={i} t={`${k.gol ? "⚽" : "🔥"} ${k.min}`} on={() => { setPowtAkcji({ sek: k.sek.map((p) => ({ ...p })), id: Date.now() }); setKamera(i % 2 ? "blisko" : "bramka"); setKom(k.tekst); if (predkosc <= 0) setPredkosc(1); }} />)}</View>
             </View>)}
           {m.koniec && m.puchar && (/PGE Narodowy/.test(m.puchar.obiekt ?? "") || /superpuchar/i.test(m.puchar.nazwa)) && (
-            <Pressable style={[st.przycisk, { backgroundColor: "#9c0d22" }]} onPress={() => setCeremonia(true)}><Text style={[st.przyciskTekst, { color: "#fff" }]}>🏆 Ceremonia wręczenia trofeum (3D)</Text></Pressable>)}
+            <Pressable style={[st.przycisk, { backgroundColor: "#9c0d22" }]} onPress={() => setCeremonia(true)}><TekstZIkona tekst={`🏆 Ceremonia wręczenia trofeum (3D)`} styl={[st.przyciskTekst, { color: "#fff" }]} kolorIkony={"#fff"} /></Pressable>)}
           {ceremonia && m.puchar && (() => { const wD = m.karne?.zwyciezca ? m.karne.zwyciezca === "dom" : m.gd > m.gg; const zw = wD ? m.dom.klubId : m.gosc.klubId, fi = wD ? m.gosc.klubId : m.dom.klubId;
             return <Modal visible animationType="fade" onRequestClose={() => setCeremonia(false)}><CeremoniaPucharu3D s={s} zwyciezca={zw} finalista={fi} rodzaj={/superpuchar/i.test(m.puchar.nazwa) ? "superpuchar" : "pp"} wynik={`${m.gd}:${m.gg}${m.karne ? ` k. ${(m.karne.d.filter(Boolean).length)}:${m.karne.g.filter(Boolean).length}` : ""}`} onZamknij={() => setCeremonia(false)} /></Modal>; })()}
           {m.koniec ? (
-            <Pressable style={st.przycisk} onPress={() => { stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); usunZapisMeczu(); if (!zewn) zapiszAnalize(s, m, op ? opisOprawy(op) : undefined); onKoniec(m); }}><Text style={st.przyciskTekst}>✅ Zakończ i zapisz wynik ({m.gd}:{m.gg})</Text></Pressable>
+            <Pressable style={st.przycisk} onPress={() => { stopDzwieku(); dzwiekMeczu.stop(); zamilknij(); usunZapisMeczu(); if (!zewn) zapiszAnalize(s, m, op ? opisOprawy(op) : undefined); onKoniec(m); }}><TekstZIkona tekst={`✅ Zakończ i zapisz wynik (${m.gd}:${m.gg})`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
           ) : m.min > 0 ? (
             <Pressable onPress={() => { zapiszMecz(s, para, m); for (const [id, k] of Object.entries(m.kondStart)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; stopDzwieku(); dzwiekMeczu.stop(); onAnuluj(); }} style={[st.przyciskMaly, { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 10, borderColor: K.niebieski }]}>
               <Text style={[st.przyciskMalyTekst, { color: K.niebieski, fontSize: 13 }]}>⏏ Wyjdź — mecz zapisany, dokończysz później („▶ Wznów”)</Text>

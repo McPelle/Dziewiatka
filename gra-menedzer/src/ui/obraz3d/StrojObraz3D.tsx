@@ -26,9 +26,11 @@ export interface PropsStrojObraz3D extends PropsStroj360 {
 }
 
 const Chip = ({ t, on, akt, maly }: { t: string; on: () => void; akt?: boolean; maly?: boolean }) => (
-  <Pressable onPress={on} hitSlop={4} accessibilityRole="button" accessibilityState={{ selected: !!akt }}
-    style={{ paddingVertical: maly ? 3 : 5, paddingHorizontal: maly ? 7 : 10, borderRadius: 14, borderWidth: 1, borderColor: akt ? K.akcent : "rgba(255,255,255,0.22)", backgroundColor: akt ? "rgba(255,206,71,0.22)" : "rgba(5,8,13,0.55)", marginRight: 5, marginBottom: 5, minHeight: maly ? 26 : 32, justifyContent: "center" }}>
-    <Text style={{ color: akt ? K.akcent : K.tekst, fontSize: maly ? 10.5 : 12, fontWeight: "700", fontFamily: CZCIONKA }}>{t}</Text>
+  // cel dotyku 44 px (#69 etap 5) — pigułka zostaje mała, przezroczysty margines dotyku dookoła
+  <Pressable onPress={on} accessibilityRole="button" accessibilityState={{ selected: !!akt }} style={{ minHeight: 44, justifyContent: "center", marginRight: 5 }}>
+    <View style={{ paddingVertical: maly ? 3 : 5, paddingHorizontal: maly ? 7 : 10, borderRadius: 14, borderWidth: 1, borderColor: akt ? K.akcent : "rgba(255,255,255,0.22)", backgroundColor: akt ? "rgba(255,206,71,0.22)" : "rgba(5,8,13,0.55)", minHeight: maly ? 26 : 32, justifyContent: "center" }}>
+      <Text style={{ color: akt ? K.akcent : K.tekst, fontSize: maly ? 10.5 : 12, fontWeight: "700", fontFamily: CZCIONKA }}>{t}</Text>
+    </View>
   </Pressable>
 );
 

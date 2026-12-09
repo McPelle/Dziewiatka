@@ -1,5 +1,6 @@
 // Extranet PZPN: karty zawodników (potwierdzenie, badania lekarskie, ITC), zgłoszenie drużyny do rozgrywek
 // (opłata wpisowa, wycofanie) i informacja o obsadzie sędziowskiej szczebla.
+import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { aktualizujExtranet, dataZNr, extranetStan, kartyKadry, OPIS_POWODU, ustawAutoBadania, zaplanujBadania } from "../engine/extranet";
@@ -51,7 +52,7 @@ export function Extranet({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               </View>
             </View>
           ) : (
-            <Pressable onPress={() => setPotwierdzWycofanie(true)} style={[st.przyciskMaly, { marginTop: 5, borderColor: K.linia }]}><Text style={[st.przyciskMalyTekst, { color: K.szary }]}>🚫 Wycofaj drużynę z rozgrywek…</Text></Pressable>
+            <Pressable onPress={() => setPotwierdzWycofanie(true)} style={[st.przyciskMaly, { marginTop: 5, borderColor: K.linia }]}><TekstZIkona tekst={`🚫 Wycofaj drużynę z rozgrywek…`} styl={[st.przyciskMalyTekst, { color: K.szary }]} kolorIkony={K.szary} /></Pressable>
           ))}
           {z.wycofania.filter((w) => w.klubId !== s.mojKlub).map((w, i) => (
             <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {s.kluby[w.klubId]?.nazwa} wycofany z {s.ligi[w.poziom - 1]?.nazwa} po {w.kolejka}. kolejce ({w.anulowane ? "wyniki anulowane" : "walkowery w pozostałych meczach"}).</Text>
@@ -63,7 +64,7 @@ export function Extranet({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <Text style={[st.naglowek, { marginTop: 10 }]}>🩺 Karty zawodników i badania lekarskie</Text>
       <Text style={[st.maly, { fontSize: 11 }]}>Orzeczenie lekarskie ważne 12 mies. (do 16 lat — 6 mies.). Bez ważnych badań, potwierdzenia w Extranecie lub certyfikatu ITC (zawodnik z zagranicy) nie wpiszesz zawodnika do protokołu meczowego. Badania U-23 — NFZ (bez kosztu w grze).</Text>
       <View style={[st.wiersz, { gap: 6, flexWrap: "wrap", marginTop: 5 }]}>
-        <Pressable onPress={() => akcja(zaplanujBadania(s))} style={[st.przyciskMaly, { maxWidth: "100%" }]}><Text style={[st.przyciskMalyTekst, { flexShrink: 1 }]}>🩺 Umów badania (wygasłe i wygasające ≤ 30 dni)</Text></Pressable>
+        <Pressable onPress={() => akcja(zaplanujBadania(s))} style={[st.przyciskMaly, { maxWidth: "100%" }]}><TekstZIkona tekst={`🩺 Umów badania (wygasłe i wygasające ≤ 30 dni)`} styl={[st.przyciskMalyTekst, { flexShrink: 1 }]} /></Pressable>
         {k.poziom > 3 && (
           <Pressable onPress={() => { ustawAutoBadania(s, !e.autoBadania); odswiez(); }} style={st.przyciskMaly}>
             <Text style={st.przyciskMalyTekst}>{e.autoBadania ? "✅" : "⬜"} Kierownik drużyny pilnuje terminów</Text>

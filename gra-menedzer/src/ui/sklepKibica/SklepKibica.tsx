@@ -2,6 +2,7 @@
 // (kategorie, podgląd produktu — koszulki rysowane rendererem stroju z herbem i barwami klubu, ceny, przeceny,
 // zamówienia), akcje (kampanie, konkurs na szalik, maskotka, podróbki, szalik autorski, nowy produkt), kanały i umowy,
 // zasady. Logika: engine/sklepKibica.
+import { TekstZIkona } from "../Ikona";
 import { useMemo, useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { StanGry } from "../../engine/types";
@@ -31,7 +32,8 @@ function Przycisk({ tekst, onPress, drugi, maly }: { tekst: string; onPress: () 
   return <Pressable onPress={onPress} style={[drugi ? st.przyciskDrugi : st.przycisk, { marginHorizontal: 0 }]}><Text style={drugi ? st.przyciskDrugiTekst : st.przyciskTekst}>{tekst}</Text></Pressable>;
 }
 function Chip({ tekst, akt, onPress }: { tekst: string; akt?: boolean; onPress: () => void }) {
-  return <Pressable onPress={onPress} style={[st.chip, akt && st.chipAktywny, { paddingVertical: 5, minHeight: 34 }]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 12.5, fontWeight: "800" }}>{tekst}</Text></Pressable>;
+  // cel dotyku 44 px (st.chip), wiodące emoji → ikona wektorowa
+  return <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!akt }} style={[st.chip, akt && st.chipAktywny, { paddingVertical: 5 }]}><TekstZIkona tekst={tekst} styl={{ color: akt ? K.naZlocie : K.tekst, fontSize: 12.5, fontWeight: "800" }} kolorIkony={akt ? K.naZlocie : undefined} /></Pressable>;
 }
 
 /** Wykres słupkowy przychodów z ostatnich miesięcy (sprzedaż + marża). */

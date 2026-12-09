@@ -1,5 +1,6 @@
 // Panel „Wydział Dyscypliny” (generatorDyscypliny): komunikaty organów (numer, data, skład, uchwały, pouczenie),
 // uchwały dotyczące Twojego klubu z możliwością odwołania do Komisji Odwoławczej, zakaz ławki trenera.
+import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
@@ -28,7 +29,7 @@ export function WydzialDyscypliny({ s, odswiez }: { s: StanGry; odswiez: () => v
           <Text style={st.maly}>{o.tresc}{o.odwolanie ? ` · ${STATUS[o.odwolanie.status]}` : ""}</Text>
           {o.odwolanie?.status === "mozliwe" && s.kolejka <= o.odwolanie.termin && (
             <Pressable onPress={() => { setInfo(zlozOdwolanie(s, o.id)); odswiez(); }} style={[st.przyciskMaly, { alignSelf: "flex-start", marginTop: 4 }]}>
-              <Text style={st.przyciskMalyTekst}>⚖️ Odwołaj się ({zl(o.odwolanie.oplata)})</Text>
+              <TekstZIkona tekst={`⚖️ Odwołaj się (${zl(o.odwolanie.oplata)})`} styl={st.przyciskMalyTekst} />
             </Pressable>)}
         </View>))}
       <Text style={[st.maly, { fontWeight: "800", marginTop: 10, marginBottom: 4 }]}>Komunikaty</Text>

@@ -51,8 +51,11 @@ export function Slupki({ wartosci, wys = 70, kolor = M.akcent2, podpisy, co = 1,
 
 function Przelacznik({ wl, na }: { wl: boolean; na: () => void }) {
   return (
-    <Pressable onPress={na} accessibilityRole="switch" accessibilityState={{ checked: wl }} style={{ width: 50, height: 28, borderRadius: 14, backgroundColor: wl ? K.zielony : K.linia, justifyContent: "center", padding: 3 }}>
-      <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: "#fff", alignSelf: wl ? "flex-end" : "flex-start" }} />
+    // cel dotyku 44 px (#69 etap 5): tor 50×28 w środku Pressable 56×44
+    <Pressable onPress={na} accessibilityRole="switch" accessibilityState={{ checked: wl }} style={{ minWidth: 56, minHeight: 44, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: 50, height: 28, borderRadius: 14, backgroundColor: wl ? K.zielony : K.linia, justifyContent: "center", padding: 3 }}>
+        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: "#fff", alignSelf: wl ? "flex-end" : "flex-start" }} />
+      </View>
     </Pressable>
   );
 }

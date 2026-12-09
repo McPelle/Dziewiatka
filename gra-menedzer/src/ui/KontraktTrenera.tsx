@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TekstZIkona } from "./Ikona";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { zl, sezonTxt } from "./format";
 import { latTrenera, negocjujKontraktTrenera, odrzucPropozycjeTrenera, przyjmijPropozycjeTrenera } from "../engine/sezon";
@@ -43,10 +44,10 @@ export function KontraktTrenera({ s, odswiez }: { s: StanGry; odswiez: () => voi
       {!neg ? (
         <View style={[st.wiersz, { gap: 6, marginTop: 10, flexWrap: "wrap" }]}>
           <Pressable style={[st.przyciskMaly, { borderColor: K.zielony }]} onPress={() => { const b = przyjmijPropozycjeTrenera(s); odswiez(); komunikat(b ?? "Kontrakt przedłużony!"); }}>
-            <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>✍ Przyjmij</Text>
+            <TekstZIkona tekst={`✍ Przyjmij`} styl={[st.przyciskMalyTekst, { color: K.zielony }]} kolorIkony={K.zielony} />
           </Pressable>
           <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => { setPensja(Math.round(p.pensja * 1.15 / 100) * 100); setLata(p.lata); setNeg(true); }}>
-            <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🤝 Negocjuj (agent)</Text>
+            <TekstZIkona tekst={`🤝 Negocjuj (agent)`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
           </Pressable>
           <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => { odrzucPropozycjeTrenera(s); odswiez(); }}>
             <Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Odrzuć</Text>
@@ -73,7 +74,7 @@ export function KontraktTrenera({ s, odswiez }: { s: StanGry; odswiez: () => voi
             <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => {
               const r = negocjujKontraktTrenera(s, pensja, lata); setOdp(r.tekst); if (r.status !== "kontra") setNeg(false); odswiez();
             }}>
-              <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>📞 Wyślij żądanie</Text>
+              <TekstZIkona tekst={`📞 Wyślij żądanie`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
             </Pressable>
             <Pressable style={st.przyciskMaly} onPress={() => setNeg(false)}><Text style={st.przyciskMalyTekst}>Wróć</Text></Pressable>
           </View>

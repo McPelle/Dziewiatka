@@ -1,5 +1,6 @@
 // Panel sieci skautów: misje z filtrem (cel, region, dokładna pozycja BR→DN, wiek, OVR, potencjał, szczebel, kontrakt,
 // noga, limit ceny), aktywne misje, analiza najbliższego rywala i raporty z przedziałem oceny + akcje (oferta, testy, obserwacja).
+import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { zl } from "./format";
@@ -146,7 +147,7 @@ export function SkautPanel({ s, odswiez, profil }: { s: StanGry; odswiez: () => 
           )}
           <Pressable disabled={misje.length >= limit} onPress={() => { const b = wyslijMisje(s, reg, f, ktoJedzie && wolniSieci.some((x) => x.id === ktoJedzie) ? ktoJedzie : undefined); if (b) info(b); else setKtoJedzie(undefined); odswiez(); }}
             style={[st.przyciskMaly, { marginTop: 10, alignItems: "center", borderColor: K.zielony, opacity: misje.length >= limit ? 0.5 : 1 }]}>
-            <Text style={[st.przyciskMalyTekst, { color: K.zielony }]}>📤 Wyślij skauta · {zl(kosztMisjiFiltr(s, reg, f))} · ok. {odm(planMisji(s, reg, f).dni, "dzień", "dni", "dni")}</Text>
+            <TekstZIkona tekst={`📤 Wyślij skauta · ${zl(kosztMisjiFiltr(s, reg, f))} · ok. ${odm(planMisji(s, reg, f).dni, "dzień", "dni", "dni")}`} styl={[st.przyciskMalyTekst, { color: K.zielony }]} kolorIkony={K.zielony} />
           </Pressable>
           <Text style={[st.maly, { fontSize: 10, marginTop: 4 }]}>Przepisy: pierwszy kontrakt od 15 lat, cudzoziemcy z UE od 16, spoza UE od 18; niepełnoletni maks. na 3 lata. Wolni zawodnicy mogą być rejestrowani także poza oknem.</Text>
 

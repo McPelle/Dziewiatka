@@ -183,7 +183,7 @@ function RadarProfilu({ s, z }: { s: StanGry; z: Zawodnik }) {
   const koledzy = (s.kluby[s.mojKlub]?.zawodnicy ?? []).map((id) => s.zawodnicy[id]).filter((x) => x && x.id !== z.id && x.poz === z.poz).sort((a, b) => b.umiej - a.umiej).slice(0, 8);
   return (
     <Sekcja tytul="Profil umiejętności" ikona="🕸" styl={{ marginHorizontal: 0, marginTop: 12 }}
-      prawy={pula.length >= 4 ? <Pressable onPress={() => setPorown(!porown)} accessibilityRole="switch" accessibilityState={{ checked: porown }}><Text style={{ color: porown ? M.akcent : K.szary, fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>{porown ? "◉" : "○"} średnia ligi</Text></Pressable> : undefined}>
+      prawy={pula.length >= 4 ? <Pressable onPress={() => setPorown(!porown)} accessibilityRole="switch" accessibilityState={{ checked: porown }} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 6 }}><Text style={{ color: porown ? M.akcent : K.szary, fontSize: 11, fontWeight: "800", fontFamily: CZCIONKA }}>{porown ? "◉" : "○"} średnia ligi</Text></Pressable> : undefined}>
       <RadarUmiejetnosci osie={osie.map((o) => o.etykieta)} wartosci={v} porownanie={sr} klucz={`${z.id}${drugi ?? ""}`} rozmiar={250}
         podpisPorownania={kolega ? `${imieINazwisko(kolega)} (OVR ${Math.floor(kolega.umiej)})` : sr && liga ? `średnia: ${{ BR: "bramkarze", OBR: "obrońcy", POM: "pomocnicy", NAP: "napastnicy" }[z.poz]} — ${liga.nazwa} (${pula.length})` : undefined} />
       {(() => { // porównanie budowy ciała: z kolegą albo ze średnią pozycji w lidze (wzrost, waga)
@@ -339,7 +339,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   </Pressable>
                 )}
                 <Pressable style={[st.przyciskMaly, { flexGrow: 1, minWidth: 100, minHeight: 44, marginBottom: 0, alignItems: "center", justifyContent: "center", borderColor: K.niebieski }]} onPress={() => setEdycja(true)}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>✎ Edytuj</Text>
+                  <TekstZIkona tekst={`✎ Edytuj`} styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} />
                 </Pressable>
               </View>
               {numerOkno && mojKlubowicz && z.klubId && (() => {

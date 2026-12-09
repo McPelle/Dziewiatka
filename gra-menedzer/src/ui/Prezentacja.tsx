@@ -1,5 +1,6 @@
 // Prezentacja nowego zawodnika: koszulka z numerem i nazwiskiem, pierwsze słowa (cudzoziemiec — w swoim języku z tłumaczeniem),
 // reakcja kibiców. Pokazywana automatycznie dla każdego nowego zawodnika w kadrze.
+import { TekstZIkona } from "./Ikona";
 import { StrojSvg } from "./StrojSvg";
 import { odm } from "../engine/losuj";
 import { uriHerbu } from "./Stroje";
@@ -71,7 +72,7 @@ export function Prezentacja({ s, id, onClose }: { s: StanGry; id: string; onClos
         </View>
         <View style={[st.wiersz, { gap: 8 }]}>
           <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center" }]} onPress={() => setAuto(!auto)}><Text style={st.przyciskMalyTekst}>{auto ? "⏸ Pauza" : "▶ Dalej samo"}</Text></Pressable>
-          <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center" }]} onPress={() => setNr(Math.min(linie.length, nr + 1))}><Text style={st.przyciskMalyTekst}>⏭ Następna kwestia</Text></Pressable>
+          <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center" }]} onPress={() => setNr(Math.min(linie.length, nr + 1))}><TekstZIkona tekst={`⏭ Następna kwestia`} styl={st.przyciskMalyTekst} /></Pressable>
         </View>
         <Pressable style={st.przycisk} onPress={() => { zamilknij(); onClose(); }}><Text style={st.przyciskTekst}>{nr >= linie.length - 1 ? "Witamy w drużynie!" : "Pomiń prezentację"}</Text></Pressable>
       </ScrollView>

@@ -15,6 +15,7 @@ import { K, KOLOR_POZ, st } from "./styl";
 import { M, akcentA } from "./motyw";
 import { OcenaOVR, PlakietkaPoz, PustyStan, WierszKarta } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
+import { Ikona } from "./Ikona";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { imieINazwisko } from "../engine/odmiana";
 import { stanAkademii } from "../engine/akademia";
@@ -118,11 +119,11 @@ function AkademiaWidok({ s, poziom, nabor, kosztAk, rozbuduj, otworz }: any) {
       {mlodzi.length === 0 ? (
         <PustyStan maly ikona="🎓" tytul="Brak U-21 w pierwszym zespole" podpowiedz="Powołuj juniorów do seniorów w zakładkach U-19/U-17." />
       ) : mlodzi.map((z: any) => {
-        const roznica = z.potencjal - z.umiej; const znak = roznica >= 20 ? "🌟" : roznica >= 12 ? "⬆" : "";
+        const roznica = z.potencjal - z.umiej; const znak = roznica >= 20 ? "gwiazda" : roznica >= 12 ? "wGore" : "";
         return (
           <WierszKarta key={z.id} onPress={() => otworz(z.id)}
             lewy={<TwarzZawodnika s={s} z={z} rozmiar={40} />}
-            tytul={`${imieINazwisko(z)} ${znak}`}
+            tytul={<>{imieINazwisko(z)}{znak ? <>{" "}<Ikona nazwa={znak} rozmiar={15} kolor={M.akcent} /></> : null}</>}
             meta={<><Text style={{ color: KOLOR_POZ[z.poz], fontWeight: "900" }}>{z.pozS ? SKROT_POZ[z.pozS as keyof typeof SKROT_POZ] : z.poz}</Text> · {z.wiek} lat{z.potencjal - z.umiej >= 12 ? ` · rośnie o ${Math.floor(z.potencjal - z.umiej)}` : ""}</>}
             prawy={<OcenaOVR v={z.umiej} rozmiar={36} podpis={`pot. ${Math.floor(z.potencjal)}`} />} />
         );

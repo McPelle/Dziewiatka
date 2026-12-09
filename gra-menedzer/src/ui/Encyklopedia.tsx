@@ -7,6 +7,10 @@ import { ENCYKLOPEDIA } from "../data/encyklopedia";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
 import { bezZrodel } from "../engine/bezZrodel";
+import { NaglowekArkusza } from "./ds/naglowki";
+import { ChipIkony } from "./ds/ekranyGry";
+import { DOTYK } from "./ds/tokeny";
+import { rozdzielEmoji } from "./Ikona";
 
 const ZAKLADKI: [string, string][] = [
   ["mistrzowie", "🏆 Mistrzowie"], ["puchar", "🥇 Puchar i Superpuchar"], ["krolowieStrzelcow", "👑 Królowie strzelców"],
@@ -91,7 +95,7 @@ function Sekcja({ nazwa, v, q, gl }: { nazwa: string; v: unknown; q: string; gl:
   if (gl === 0) return tresc;
   return (
     <View style={{ marginTop: 8, borderLeftWidth: 2, borderLeftColor: M.akcent, paddingLeft: 8 }}>
-      <Pressable onPress={() => setOtw(!otw)}>
+      <Pressable onPress={() => setOtw(!otw)} accessibilityRole="button" accessibilityState={{ expanded: otw }} style={{ minHeight: DOTYK, justifyContent: "center" }}>
         <Text style={[st.tekst, { fontWeight: "800", fontSize: 14 }]}>{otw ? "▾" : "▸"} {etyk(nazwa)}{Array.isArray(v) ? ` (${v.length})` : ""}</Text>
       </Pressable>
       {(otw || !!q) && tresc}
@@ -110,8 +114,9 @@ export function Encyklopedia({ widoczny, onClose }: { widoczny: boolean; onClose
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 16 }} stickyHeaderIndices={[1]}>
             <View>
-              <Text style={st.tytul}>{meta.tytul}</Text>
-              <Text style={[st.maly, { marginBottom: 6 }]}>Historia polskiej piłki w pigułce: mistrzowie, puchary, rekordy, reprezentacja, kluby i legendy. Stan na {meta.stanNa}.</Text>
+              {/* nagłówek arkusza (ds/naglowki): wiodące emoji tytułu z danych → ikona wektorowa w kafelku, ✕ 44 px */}
+              <NaglowekArkusza ikona={rozdzielEmoji(meta.tytul)[0] ?? "📚"} nadtytul="Rozgrywki" tytul={rozdzielEmoji(meta.tytul)[1]} onZamknij={onClose}
+                podtytul={`Historia polskiej piłki w pigułce: mistrzowie, puchary, rekordy, reprezentacja, kluby i legendy. Stan na ${meta.stanNa}.`} />
             </View>
             <View style={{ backgroundColor: K.tlo ?? "#0d1117", paddingBottom: 6 }}>
               <TextInput value={q} onChangeText={setQ} placeholder="Szukaj: klub, piłkarz, sezon, stadion…" placeholderTextColor={K.szary}
@@ -121,9 +126,7 @@ export function Encyklopedia({ widoczny, onClose }: { widoczny: boolean; onClose
                   {ZAKLADKI.map(([k, t]) => {
                     const on = tab === k, traf = trafienia.includes(k);
                     return (
-                      <Pressable key={k} onPress={() => setTab(k)} style={[st.przyciskMaly, { borderColor: on ? M.akcent : traf ? K.zielony : K.linia, backgroundColor: on ? akcentA(0.15) : "transparent" }]}>
-                        <Text style={[st.przyciskMalyTekst, { color: on ? M.akcent : traf ? K.zielony : K.szary }]}>{t}{traf && !on ? " •" : ""}</Text>
-                      </Pressable>
+                      <ChipIkony key={k} tekst={`${t}${traf && !on ? " •" : ""}`} aktywny={on} kolor={traf && !on ? K.zielony : undefined} onPress={() => setTab(k)} styl={{ marginBottom: 0, marginRight: 0 }} />
                     );
                   })}
                 </View>

@@ -9,6 +9,10 @@ import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { rodzajBrakuZTypu } from "./herbZNazwy";
 import { K, st } from "./styl";
 import { PustyStan } from "./komponenty";
+import { ChipIkony } from "./ds/ekranyGry";
+
+/** chipy filtrów w rzędzie z `gap` — bez własnych marginesów ChipIkony */
+const CHIP = { marginRight: 0, marginBottom: 0 };
 
 type Filtr = "wszystko" | "definitywne" | "wypozyczenia" | "wolne";
 const FILTRY: [Filtr, string][] = [["wszystko", "Wszystkie"], ["definitywne", "💰 Kupno/sprzedaż"], ["wypozyczenia", "🔁 Wypożyczenia"], ["wolne", "🆓 Wolne / akademia"]];
@@ -34,7 +38,7 @@ export function HistoriaTransferow({ s, klub, onZawodnik }: { s: StanGry; klub: 
     const inny = kierunek === "in" ? w.od : w.do;
     const zaw = s.zawodnicy[w.z];
     return (
-      <Pressable disabled={!zaw || !onZawodnik} onPress={() => zaw && onZawodnik?.(w.z)} style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, gap: 8 }]}>
+      <Pressable disabled={!zaw || !onZawodnik} onPress={() => zaw && onZawodnik?.(w.z)} style={[st.wiersz, { paddingVertical: 6, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia, gap: 8 }]}>
         <Text style={{ fontSize: 16, width: 22, textAlign: "center" }}>{IKONA_TYPU[w.t]}</Text>
         <View style={{ flex: 1 }}>
           <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "700" }]} numberOfLines={1}>{w.n} <Text style={st.maly}>· {w.p} · {w.w} l. · OVR {w.u}</Text></Text>
@@ -59,17 +63,15 @@ export function HistoriaTransferow({ s, klub, onZawodnik }: { s: StanGry; klub: 
       <Text style={st.maly}>Wszystkie ruchy kadrowe w sezonie: kto przyszedł i skąd, kto odszedł i dokąd, na jakich zasadach i za ile.</Text>
       <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 8 }]}>
         {sezony.map((x) => (
-          <Pressable key={x} onPress={() => setSezon(x)} style={[st.chip, x === sezon && st.chipAktywny]}>
-            <Text style={{ color: x === sezon ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 12.5 }}>{x}/{String((x + 1) % 100).padStart(2, "0")}</Text>
-          </Pressable>
+          <ChipIkony key={x} tekst={`${x}/${String((x + 1) % 100).padStart(2, "0")}`} aktywny={x === sezon} onPress={() => setSezon(x)} styl={CHIP} />
         ))}
       </View>
       <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 6 }]}>
         {([["oba", "Oba okna"], ["L", "☀️ Lato"], ["Z", "❄️ Zima"]] as const).map(([id, n]) => (
-          <Pressable key={id} onPress={() => setOkno(id)} style={[st.chip, okno === id && st.chipAktywny]}><Text style={{ color: okno === id ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 12 }}>{n}</Text></Pressable>
+          <ChipIkony key={id} tekst={n} aktywny={okno === id} onPress={() => setOkno(id)} styl={CHIP} />
         ))}
         {FILTRY.map(([id, n]) => (
-          <Pressable key={id} onPress={() => setFiltr(id)} style={[st.chip, filtr === id && st.chipAktywny]}><Text style={{ color: filtr === id ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 12 }}>{n}</Text></Pressable>
+          <ChipIkony key={id} tekst={n} aktywny={filtr === id} onPress={() => setFiltr(id)} styl={CHIP} />
         ))}
       </View>
 

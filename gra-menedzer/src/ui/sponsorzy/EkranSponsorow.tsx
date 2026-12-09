@@ -2,6 +2,7 @@
 // podpis), Sprawy (decyzje), Obsługa (wymogi i realizacja świadczeń, eventy, wizyty, poziom obsługi), Raporty (ekwiwalent
 // reklamowy, wpływy), Przepisy (pola reklamowe PZPN/UEFA, zakazy branż, zmiana sponsora w sezonie), Historia.
 // Logika: engine/generatorSponsorow (+ sezon.ts: sloty, kara za zerwanie). Loga sponsorów: LogoMarki (generowane, oryginalne).
+import { Ikona } from "../Ikona";
 import { useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { zKlubem } from "../../engine/odmiana";
@@ -78,12 +79,12 @@ function Umowy({ s, odswiez, doOfert }: { s: StanGry; odswiez: () => void; doOfe
             const prezes = osobaPoId(s, u?.prezesId);
             return (
               <View key={typ} style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 7 }}>
-                <Pressable onPress={() => setRozw(otw ? null : typ)} style={[st.wiersz, { gap: 8 }]}>
+                <Pressable onPress={() => setRozw(otw ? null : typ)} accessibilityRole="button" accessibilityState={{ expanded: otw }} style={[st.wiersz, { gap: 8, minHeight: 44 }]}>
                   {sp ? <LogoMarki nazwa={sp.nazwa} rozmiar={30} /> : <View style={{ width: 30, height: 30, borderRadius: 6, borderWidth: 1, borderColor: K.linia, borderStyle: "dashed" }} />}
                   <View style={{ flex: 1 }}>
                     <Maly>{nazwaSponsora(typ)}{sp?.patron ? " · patron" : ""}{u ? ` · ${BRANZE[u.branza]?.nazwa ?? ""}` : ""}</Maly>
                     {sp ? <Text style={st.tekst} numberOfLines={2}>{sp.nazwa} <Text style={st.maly}>· {sp.wartosc > 0 ? `${zl(sp.wartosc)}/sez.` : "barter"}</Text></Text>
-                      : blok ? <Maly>🔒 {blok}</Maly> : <Text style={{ color: K.czerwony, fontSize: 13 }}>wolne miejsce</Text>}
+                      : blok ? <View style={[st.wiersz, { gap: 5 }]}><Ikona nazwa="klodka" rozmiar={13} kolor={K.szary} /><Maly>{blok}</Maly></View> : <Text style={{ color: K.czerwony, fontSize: 13 }}>wolne miejsce</Text>}
                     {u ? <Maly kolor={kolorSat(u.satysfakcja)}>Satysfakcja {Math.round(u.satysfakcja)}/100{u.zgloszenie?.stan === "oczekuje" ? " · strój w zgłoszeniu" : ""}{u.nieprzedluzy ? " · nie przedłuży" : ""}</Maly> : null}
                   </View>
                   {!blok && !sp ? <Pressable style={[st.przyciskMaly, { marginBottom: 0 }]} onPress={() => doOfert(typ)}><Text style={st.przyciskMalyTekst}>Szukaj</Text></Pressable> : <Text style={{ color: K.szary }}>{otw ? "▲" : "▼"}</Text>}

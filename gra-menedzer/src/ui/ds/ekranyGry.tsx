@@ -13,7 +13,7 @@
 // wyłączają się w trybie lekkim i przy „ogranicz ruch”), rozmiary tylko z useUklad (bez własnych progów).
 import { memo, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import { Ikona, KafelIkony, ikonaDla } from "../Ikona";
+import { IKONY, Ikona, KafelIkony, ikonaDla, rozdzielEmoji } from "../Ikona";
 import { M, akcentA } from "../motyw";
 import { G } from "../styl";
 import { CIEN, DOTYK, GRAD, KOL, ODST, PROM, RUCH, TYP, WEB } from "./tokeny";
@@ -187,7 +187,10 @@ export const KrokiKreatora = memo(function KrokiKreatora({ kroki, aktywny, styl 
 
 /** Chip z ikoną wektorową (emoji z mapy Ikona albo nazwa ikony) — cel dotyku 44 px, aktywny w akcencie motywu. */
 export function ChipIkony({ tekst, ikona, aktywny, onPress, licznik, kolor, styl }: { tekst: string; ikona?: string; aktywny?: boolean; onPress: () => void; licznik?: number | string; kolor?: string; styl?: object }) {
-  const n = ikona ? (ikonaDla(ikona) ?? ikona) : undefined;
+  // wiodące emoji napisu („🏆 Mistrzowie”) → ikona wektorowa; emoji bez odpowiednika w Ikona → bez ikony (nigdy systemowe emoji)
+  const [em, reszta] = ikona ? [null, tekst] : rozdzielEmoji(tekst);
+  if (em) { tekst = reszta; ikona = em; }
+  const n = ikona ? (ikonaDla(ikona) ?? (IKONY[ikona] ? ikona : undefined)) : undefined;
   const kTekst = aktywny ? KOL.naAkcencie : kolor ?? KOL.tekst;
   return (
     <Pressable onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: !!aktywny }} accessibilityLabel={licznik ? `${tekst} (${licznik})` : tekst}

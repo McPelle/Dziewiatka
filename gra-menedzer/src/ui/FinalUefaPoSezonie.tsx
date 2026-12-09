@@ -1,5 +1,6 @@
 // Mecze UEFA klubu gracza po zakończeniu sezonu ligowego (finały LM / LE / LK na przełomie maja i czerwca): karta na pulpicie
 // „Koniec sezonu” z meczem na żywo (MeczNaZywo z zasadami UEFA) albo rozegraniem silnikiem gry — przed przejściem do nowego sezonu.
+import { TekstZIkona } from "./Ikona";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
@@ -27,7 +28,7 @@ export function FinalUefaPoSezonie({ s, odswiez }: { s: StanGry; odswiez: () => 
       <View style={[st.wiersz, { gap: 8, marginTop: 8 }]}>
         {mu.para && (
           <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, paddingVertical: 0, justifyContent: "center" }]} onPress={() => { ustawMeczUefaNaZywo(s, true); setLive(true); }}>
-            <Text style={st.przyciskTekst}>📺 Na żywo</Text>
+            <TekstZIkona tekst={`📺 Na żywo`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} />
           </Pressable>)}
         <Pressable style={[st.przyciskMaly, { flex: 1, minHeight: 50, marginBottom: 0, alignItems: "center", justifyContent: "center" }]} onPress={() => { rozegrajUefaPoSezonie(s, mu.m.data); odswiez(); }}>
           <Text style={st.przyciskMalyTekst}>⏩ Rozegraj</Text>

@@ -112,7 +112,7 @@ export function Stroje({ s, klub }: { s: StanGry; klub: Klub }) {
       <Text style={[st.maly, { marginTop: 4, fontWeight: "700" }]}>Rozgrywki — naszywki i reklamy wg regulaminu:</Text>
       <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap" }]}>
         {lista.map((r, i) => (
-          <Pressable key={r.klucz} onPress={() => setWybor(i)} accessibilityRole="button" accessibilityState={{ selected: i === iw }} style={{ paddingVertical: 5, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: i === iw ? K.akcent : K.liniaMocna, backgroundColor: i === iw ? K.akcent + "33" : "transparent" }}>
+          <Pressable key={r.klucz} onPress={() => setWybor(i)} accessibilityRole="button" accessibilityState={{ selected: i === iw }} style={{ minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 22, borderWidth: 1, borderColor: i === iw ? K.akcent : K.liniaMocna, backgroundColor: i === iw ? K.akcent + "33" : "transparent" }}>
             <Text style={[st.maly, { fontWeight: "700" }]}>{r.etykieta}</Text>
           </Pressable>
         ))}

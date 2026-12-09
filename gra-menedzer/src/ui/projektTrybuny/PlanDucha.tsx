@@ -1,6 +1,7 @@
 // Plan 2D działki stadionu (z góry) z „duchem” projektowanej trybuny: przesuwanie jednym palcem / myszą, obrót dwoma palcami
 // albo przyciskami, przyciąganie do najbliższego boku; boisko z pasem bezpieczeństwa, istniejące trybuny (czerwone przy kolizji),
 // granica działki. Dane i walidacja: engine/ukladTrybun.ts (to samo, co duch 3D i przetarg).
+import { TekstZIkona } from "../Ikona";
 import { useMemo, useRef, useState } from "react";
 import { PanResponder, Pressable, Text, View } from "react-native";
 import Svg, { G, Line, Polygon, Rect, Circle, Text as SvgText } from "react-native-svg";
@@ -64,7 +65,7 @@ export function PlanDucha({ poz, w, istniejace, wal, ustaw, kolor1, kolor2, przy
         {([["⟲ 15°", 15], ["⟲ 5°", 5], ["5° ⟳", -5], ["15° ⟳", -15]] as [string, number][]).map(([t, d]) => (
           <Pressable key={t} onPress={() => ustaw({ ...poz, rot: poz.rot + d })} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>{t}</Text></Pressable>
         ))}
-        <Pressable onPress={przyciagnij} style={st.przyciskMaly}><Text style={st.przyciskMalyTekst}>🧲 Do boku</Text></Pressable>
+        <Pressable onPress={przyciagnij} style={st.przyciskMaly}><TekstZIkona tekst={`🧲 Do boku`} styl={st.przyciskMalyTekst} /></Pressable>
       </View>
       <Text style={[st.maly, { marginTop: 4, color: K.szary, textAlign: "center" }]}>Przesuń trybunę palcem · obróć dwoma palcami · strzałka pokazuje, gdzie patrzą kibice</Text>
       {wal.bledy.map((b, i) => <Text key={i} style={[st.maly, { color: K.czerwony, marginTop: 2 }]}>⛔ {b}</Text>)}

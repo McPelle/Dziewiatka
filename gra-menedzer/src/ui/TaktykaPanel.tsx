@@ -17,7 +17,7 @@ import { M } from "./motyw";
 import { AsystentTaktyki } from "./taktyka/AsystentTaktyki";
 import { PasekLiczb } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
-import { Ikona } from "./Ikona"; // generatorTaktyki: asystent AUTO i plan na mecz
+import { Ikona, TekstZIkona } from "./Ikona"; // generatorTaktyki: asystent AUTO i plan na mecz
 
 type Opcja<T extends string> = [T, string];
 function Wybor<T extends string>({ tytul, opis, wartosc, opcje, na, blokada }: { tytul: string; opis?: string; wartosc: T; opcje: Opcja<T>[]; na: (v: T) => void; blokada?: string }) {
@@ -114,7 +114,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
         <View style={[st.wiersz, { gap: 6, marginTop: 8 }]}>
           <TextInput value={nazwaF} onChangeText={setNazwaF} placeholder="nazwa, np. 4-2-3-1 na wyjazdy" placeholderTextColor={K.szary} maxLength={24} style={[st.input, { flex: 1, minWidth: 0, width: 0, paddingVertical: 9 }]} />
           <Pressable style={[st.przyciskMaly, { minHeight: 44, justifyContent: "center", marginBottom: 0 }]} onPress={() => { const b = zapiszFormacje(s, nazwaF); setInfo(b ?? `✓ Zapisano „★ ${nazwaF.trim()}”.`); if (!b) setNazwaF(""); odswiez(); }}>
-            <Text style={st.przyciskMalyTekst}>💾 Zapisz ustawienie</Text>
+            <TekstZIkona tekst={`💾 Zapisz ustawienie`} styl={st.przyciskMalyTekst} />
           </Pressable>
         </View>
         {info ? <Text style={[st.maly, { marginTop: 4, color: info.startsWith("✓") ? K.zielony : K.czerwony }]}>{info}</Text> : null}

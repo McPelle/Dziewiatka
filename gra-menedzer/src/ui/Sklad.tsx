@@ -29,7 +29,7 @@ import { M } from "./motyw";
 import { kolorOceny, OcenaOVR, PlakietkaPoz, PustyStan, Sekcja, Zakladki } from "./komponenty";
 import { NaglowekZakladki } from "./ds/ekrany";
 import { KolumnyUkladu } from "./ds/uklad";
-import { KafelIkony } from "./Ikona";
+import { KafelIkony, TekstZIkona } from "./Ikona";
 import { imieINazwisko } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
 
@@ -183,7 +183,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         </KolumnyUkladu>
         <Text style={[st.maly, { marginHorizontal: 12, marginTop: 10 }]}>Dotknij kółka, by wstawić/zdjąć ze składu. Dotknij nazwiska, by otworzyć profil (kontrakt, morale, kariera).</Text>
         <Pressable onPress={() => setTworz(true)} style={[st.przyciskMaly, { marginHorizontal: 12, marginTop: 12, minHeight: 44, justifyContent: "center", alignItems: "center" }]}>
-          <Text style={st.przyciskMalyTekst}>➕ Stwórz zawodnika (kreator twarzy albo własne zdjęcie)</Text>
+          <TekstZIkona tekst={`➕ Stwórz zawodnika (kreator twarzy albo własne zdjęcie)`} styl={st.przyciskMalyTekst} />
         </Pressable>
       </>}
       {widok === "taktyka" && <TaktykaPanel s={s} odswiez={odswiez} />}
@@ -201,7 +201,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             </View>
           </Pressable>
           <Pressable style={[st.przyciskMaly, { marginTop: 8, alignItems: "center", borderColor: K.niebieski }]} onPress={() => setAkademia(true)}>
-            <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>🎓 Akademia młodzieży (poziom {poziomAkademii(s.kluby[s.mojKlub])}/5)</Text>
+            <TekstZIkona tekst={`🎓 Akademia młodzieży (poziom ${poziomAkademii(s.kluby[s.mojKlub])}/5)`} styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} />
           </Pressable>
         </Sekcja>
         <Sekcja tytul="Kapitan i stałe fragmenty" ikona="©️">
@@ -231,7 +231,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                 const byl = (t.zapisane ?? []).some((x) => x.nazwa === nazwa);
                 t.zapisane = [...(t.zapisane ?? []).filter((x) => x.nazwa !== nazwa), { nazwa, formacja: t.formacja, sklad: [...t.sklad] }].slice(-10);
                 setNazwaSkladu(""); setInfoZapis(byl ? `✓ Nadpisano skład „${nazwa}”.` : `✓ Zapisano skład „${nazwa}”.`); odswiez();
-              }}><Text style={st.przyciskMalyTekst}>💾 Zapisz</Text></Pressable>
+              }}><TekstZIkona tekst={`💾 Zapisz`} styl={st.przyciskMalyTekst} /></Pressable>
             </View>
             {t.sklad.length !== 11 ? <Text style={[st.maly, { marginTop: 4 }]}>Aby zapisać, ustaw 11 zawodników (teraz: {t.sklad.length}).</Text>
               : infoZapis ? <Text style={[st.maly, { marginTop: 4, color: K.zielony, fontWeight: "700" }]}>{infoZapis}</Text> : null}

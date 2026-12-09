@@ -12,6 +12,10 @@ import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { PustyStan, SiatkaKafli } from "./komponenty";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { NaglowekArkusza } from "./ds/naglowki";
+import { PasekLiczb } from "./ds/ekranyGry";
+import { TekstZIkona } from "./Ikona";
+import { DOTYK } from "./ds/tokeny";
 import { useEffect, useState } from "react";
 import { aktualizujKronike } from "../engine/dziennik";
 import { Dziennik, DziennikSkrot } from "./Dziennik";
@@ -58,6 +62,12 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             {profil && <ProfilTrenera s={s} widoczny={profil} onClose={() => setProfil(false)} odswiez={odswiez} />}
+            {/* nagłówek arkusza + tablica liczb kariery (ds) — ten sam język co Finanse/Sztab/Akademia */}
+            <NaglowekArkusza ikona="📈" nadtytul={s.trener} tytul="Kariera trenera" onZamknij={onClose} />
+            <PasekLiczb wKarcie styl={{ marginTop: 0, marginBottom: 12 }} statystyki={[
+              { e: "Mecze", v: sum.mecze }, { e: "Zwycięstwa", v: sum.w, kolor: K.zielony },
+              { e: "Punkty", v: `${pktProc}%`, kolor: M.akcent }, { e: "Kluby", v: kariera.length },
+            ]} />
             {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Gablota3D historia={s.historia ?? []} trofea={gablota} woj={s.kluby[s.mojKlub] ? wojKlubu(s.kluby[s.mojKlub]) : undefined} /></View>}
             {(() => { const r = rekordyKlubu(s); return r.mecze > 0 ? (
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
@@ -74,7 +84,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 <Text style={st.maly}>Trener · {kariera.length} {kariera.length === 1 ? "klub" : "kluby/klubów"} w karierze</Text>
                 {s.trenerAgent ? <Text style={st.maly}>Agent: {s.trenerAgent}</Text> : null}
                 {s.trenerMiasto || s.trenerBylyPilkarz ? <Text style={st.maly}>{[s.trenerMiasto ? zMiejscowosci(s.trenerMiasto) : "", s.trenerBylyPilkarz ? `były piłkarz: ${s.trenerBylyPilkarz}` : ""].filter(Boolean).join(" · ")}</Text> : null}
-                <Pressable onPress={() => setProfil(true)}><Text style={[st.maly, { color: M.akcent, marginTop: 2 }]}>✏️ Edytuj profil i licencję ›</Text></Pressable>
+                <Pressable onPress={() => setProfil(true)} accessibilityRole="button" style={{ minHeight: DOTYK, justifyContent: "center", alignSelf: "flex-start" }}><TekstZIkona tekst="✏️ Edytuj profil i licencję ›" styl={[st.maly, { color: M.akcent, fontWeight: "700" }]} kolorIkony={M.akcent} /></Pressable>
               </View>
             </View>
 
@@ -82,8 +92,8 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
               <DziennikSkrot s={s} onWiecej={() => setOkno("dziennik")} />
               <View style={[st.wiersz, { gap: 8, marginTop: 10 }]}>
                 {([["dziennik", "📖 Dziennik"], ["muzeum", "🏛 Muzeum klubu"], ["zdjecia", "📸 Zdjęcia drużyny"]] as const).map(([k, et]) => (
-                  <Pressable key={k} style={[st.przyciskMaly, { flex: 1, alignItems: "center", paddingHorizontal: 6 }]} onPress={() => setOkno(k)}>
-                    <Text style={[st.przyciskMalyTekst, { fontSize: 12.5 }]} numberOfLines={1}>{et}</Text>
+                  <Pressable key={k} accessibilityRole="button" style={[st.przyciskMaly, { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }]} onPress={() => setOkno(k)}>
+                    <TekstZIkona tekst={et} styl={[st.przyciskMalyTekst, { fontSize: 12.5 }]} linie={1} rozmiarIkony={15} />
                   </Pressable>
                 ))}
               </View>
@@ -169,7 +179,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 <Text style={[st.naglowek, { marginTop: 10 }]}>🎖 Nagrody indywidualne trenera</Text>
                 <ListaNagrod nagrody={s.nagrodyTrenera ?? []} />
               </>)}
-              <Pressable style={[st.przyciskMaly, { marginTop: 8 }]} onPress={() => setOkno("galeria")}><Text style={st.przyciskMalyTekst}>🌟 Galeria Sław i katalog nagród</Text></Pressable>
+              <Pressable style={[st.przyciskMaly, { marginTop: 8, justifyContent: "center" }]} onPress={() => setOkno("galeria")} accessibilityRole="button"><TekstZIkona tekst="🌟 Galeria Sław i katalog nagród" styl={st.przyciskMalyTekst} /></Pressable>
             </View>
 
             {historia.length > 0 && (

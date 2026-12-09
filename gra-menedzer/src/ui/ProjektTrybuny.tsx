@@ -1,4 +1,5 @@
 // Okno projektu trybuny: lokalizacja, konstrukcja, zadaszenie, krzesełka, kolory, wzór/napis, sektor + podgląd i koszt.
+import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { K, st } from "./styl";
@@ -113,7 +114,7 @@ export function ProjektTrybunyModal({ s, wariant, onAnuluj, onOglos }: { s: Stan
               {blPoz && <Text style={[st.maly, { color: K.czerwony, marginTop: 4 }]}>⚠ Położenie: {blPoz}</Text>}
             </View>
             <View style={[st.wiersz, { gap: 8, marginTop: 12, marginBottom: 20 }]}>
-              <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, opacity: bl || blPoz ? 0.5 : 1 }]} disabled={!!bl || !!blPoz} onPress={() => onOglos(p)}><Text style={st.przyciskTekst}>📑 Ogłoś przetarg</Text></Pressable>
+              <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, opacity: bl || blPoz ? 0.5 : 1 }]} disabled={!!bl || !!blPoz} onPress={() => onOglos(p)}><TekstZIkona tekst={`📑 Ogłoś przetarg`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
               <Pressable style={[st.przyciskMaly, { justifyContent: "center" }]} onPress={onAnuluj}><Text style={st.przyciskMalyTekst}>Anuluj</Text></Pressable>
             </View>
           </ScrollView>

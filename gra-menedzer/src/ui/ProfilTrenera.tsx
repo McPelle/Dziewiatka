@@ -1,4 +1,5 @@
 // Edycja profilu trenera gracza + licencja trenerska (ważność, uprawnienia na szczeblach, doszkalanie) wg realiów PZPN.
+import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { StanGry } from "../engine/types";
@@ -42,7 +43,7 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
             <View style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 0, gap: 12, borderColor: akcentA(0.45) }]}>
               <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} rozmiar={60} zdjecie={s.trenerZdjecie} rola="trener" dna={s.trenerDna} />
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={[st.maly, { fontSize: 11, fontWeight: "900", letterSpacing: 1.2, textTransform: "uppercase" }]}>🪪 Profil trenera</Text>
+                <Text style={[st.maly, { fontSize: 11, fontWeight: "900", letterSpacing: 1.6, textTransform: "uppercase", color: M.akcent }]}>Profil trenera</Text>
                 <Text style={[st.tytul, { fontSize: 19 }]} numberOfLines={1}>{imie} {nazwisko}</Text>
                 <View style={[st.wiersz, { gap: 6, marginTop: 4, flexWrap: "wrap" }]}>
                   <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: akcentA(0.16), borderWidth: 1, borderColor: M.akcent }}><Text style={{ color: M.akcent, fontSize: 11.5, fontWeight: "900" }}>UEFA {s.trenerLicencja ?? "C"}</Text></View>
@@ -76,7 +77,7 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
               {upr.map((u) => <Text key={u.szczebel} style={[st.maly, { color: u.ok ? K.tekst : K.szary }]}>{u.ok ? "✅" : "🔒"} {u.szczebel} (wymagana UEFA {u.wymagana})</Text>)}
               {nast && <Text style={[st.maly, { marginTop: 8 }]}>Kolejny kurs: UEFA {nast} — {KURSY[nast].opis} Koszt {zl(KURSY[nast].koszt)}, ok. {KURSY[nast].tygodnie} tyg. Dorobek: {punktyDorobku(s)}/{KURSY[nast].pkt} pkt.</Text>}
               <View style={[st.wiersz, { gap: 8, marginTop: 8, flexWrap: "wrap" }]}>
-                {nast && !s.kursLicencji && <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => { setInfo(zapiszNaKurs(s) ?? `✔ Zapisano na kurs UEFA ${nast}.`); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>📚 Zapisz się na kurs</Text></Pressable>}
+                {nast && !s.kursLicencji && <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => { setInfo(zapiszNaKurs(s) ?? `✔ Zapisano na kurs UEFA ${nast}.`); odswiez(); }}><TekstZIkona tekst={`📚 Zapisz się na kurs`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} /></Pressable>}
                 {s.kursLicencji && <Text style={st.maly}>📚 Trwa kurs UEFA {s.kursLicencji.cel} — zostało {s.kursLicencji.pozostalo} tyg.</Text>}
                 <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { setInfo(doszkalanie(s) ?? "✔ Doszkalanie zaliczone — licencja przedłużona."); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>🧑‍🏫 Doszkalanie (przedłużenie)</Text></Pressable>
               </View>

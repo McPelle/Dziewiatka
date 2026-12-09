@@ -25,7 +25,7 @@ export function BiografiaZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
         </View>
       ))}
       {!pelna && bio.sekcje.length > 2 && (
-        <Pressable onPress={() => setPelna(true)} style={{ paddingTop: 4 }}>
+        <Pressable onPress={() => setPelna(true)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start", paddingRight: 12 }}>
           <Text style={[st.maly, { color: M.akcent }]}>Pokaż całą biografię ({bio.sekcje.length - 2} więcej)</Text>
         </Pressable>
       )}

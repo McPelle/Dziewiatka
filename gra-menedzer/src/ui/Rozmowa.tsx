@@ -2,6 +2,7 @@
 // Każda kwestia ma emocję (mimika 3D, intonacja głosu, etykieta), mowę ciała (didaskalia), pauzy, przerwania;
 // rozmowa ma scenę (miejsce, kto zaczyna), wątki poboczne, eskalację i dopytania, a na końcu bilans skutków.
 import { useEffect, useRef, useState } from "react";
+import { oznaczEkran } from "./stabilnosc/czarnaSkrzynka";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { Rozmowa3D } from "./three/Rozmowa3D";
 import { grafika3D } from "./three/Stadion3DWidok";
@@ -13,12 +14,15 @@ import { infoEmocji, kartaRozmowcy, odpowiedzWRozmowie, przerwijRozmowe, rozmowc
 import { Twarz, TwarzSztabu, TwarzZawodnika } from "./Twarz";
 import { K, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
+import { TekstZIkona } from "./Ikona";
+import { DOTYK, TYP } from "./ds/tokeny";
 
 const ROLA_TWARZY: Record<string, "zawodnik" | "sztab" | "prezes" | "dziennikarz" | "inna"> = { zawodnik: "zawodnik", prezes: "prezes", dziennikarz: "dziennikarz", agent: "inna" };
 const NAZWA_ROLI: Record<string, string> = { zawodnik: "zawodnik", asystent: "asystent trenera", bramkarzy: "trener bramkarzy", fizjo: "fizjoterapeuta", kondycja: "trener przygotowania", skaut: "skaut", analityk: "analityk", lekarz: "lekarz klubowy", kierownik: "kierownik drużyny", prezes: "prezes", agent: "agent", dziennikarz: "dziennikarz" };
 
 export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s: StanGry; z?: Zawodnik; rozmowca?: Rozmowca; cel?: Record<string, string>; widoczny: boolean; onClose: () => void; odswiez: () => void }) {
   const [ses, setSes] = useState<Sesja | null>(null);
+  useEffect(() => (widoczny ? oznaczEkran("rozmowa") : undefined), [widoczny]); // czarna skrzynka + pasek nowej wersji czeka
   const [widoczne, setWidoczne] = useState<Kwestia[]>([]);
   const [czeka, setCzeka] = useState(false);
   const [mowi, setMowi] = useState<"trener" | "zawodnik" | null>(null);
@@ -103,7 +107,9 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
             <View style={[st.wiersz, { gap: 12 }]}>
               {zz ? <TwarzZawodnika s={s} z={zz} rozmiar={44} /> : <Twarz seed={r.klucz} rozmiar={44} dna={r.dna} rola={ROLA_TWARZY[r.rola] ?? "sztab"} nastroj={emocja} />}
               <View style={{ flex: 1 }}>
-                <Text style={st.tytul}>Rozmowa: {r.imie} {r.nazwisko}</Text>
+                {/* nagłówek jak NaglowekArkusza (ds): nadtytuł wersalikami w akcencie, nazwisko TYP.h2 */}
+                <Text numberOfLines={1} style={[TYP.etykieta, { color: M.akcent, letterSpacing: 2 }]}>Rozmowa</Text>
+                <Text numberOfLines={2} style={[TYP.h2, { color: "#fff" }]}>{r.imie} {r.nazwisko}</Text>
                 {zz ? <Text style={st.maly}>morale {Math.round(zz.morale)}% · zaufanie do trenera {Math.round(zz.relacja ?? 60)}%{zz.prosiOTransfer ? " · chce odejść" : ""}{zz.obietnica ? ` · 🤞 obietnica: ${zz.obietnica.typ === "minuty" ? "minuty" : "kontrakt"}` : ""}</Text>
                   : <Text style={st.maly}>{NAZWA_ROLI[r.rola] ?? r.rola}{r.rola === "agent" && r.opis ? ` · ${r.opis}` : ""}</Text>}
                 {zz && polski(zz) < 100 && <Text style={[st.maly, { color: K.niebieski }]}>🗣 {NAZWA_JEZYKA[jezykZawodnika(zz)]} · polski {Math.round(polski(zz))}% ({NAZWA_POZIOMU[poziom(polski(zz))]}){polski(zz) < 55 ? ((jezykiTrenera(s)[jezykZawodnika(zz)] ?? 0) >= 30 ? ` · rozmawiasz z nim ${PO_JEZYKU[jezykZawodnika(zz)]}` : tlumaczDla(s, jezykZawodnika(zz)) ? ` · tłumaczy ${tlumaczDla(s, jezykZawodnika(zz))!.imie} ${tlumaczDla(s, jezykZawodnika(zz))!.nazwisko}` : " · bez tłumacza — dogadujecie się z trudem") : ""}</Text>}
@@ -132,20 +138,20 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
                   if (!lista.length) return null;
                   return (
                     <View key={g} style={{ marginTop: 8 }}>
-                      <Text style={[st.maly, { fontWeight: "800", opacity: 0.8 }]}>{et}</Text>
+                      <TekstZIkona tekst={et} styl={[st.maly, { fontWeight: "800", color: K.szary }]} kolorIkony={M.akcent} />
                       {lista.map((t) => (
-                        <Pressable key={t.id} style={[st.przyciskMaly, { marginTop: 6, alignItems: "flex-start" }]} onPress={() => start(t.id, "trener")}>
-                          <Text style={st.przyciskMalyTekst}>{t.ikona} {t.etykieta}{t.pilnosc >= 0.6 ? "  ❗" : ""}</Text>
+                        <Pressable key={t.id} accessibilityRole="button" style={[st.przyciskMaly, { marginTop: 6, alignItems: "flex-start", justifyContent: "center", minHeight: DOTYK }]} onPress={() => start(t.id, "trener")}>
+                          <TekstZIkona tekst={`${t.ikona} ${t.etykieta}`} styl={st.przyciskMalyTekst} prawy={t.pilnosc >= 0.6 ? <Text style={{ color: K.czerwony, fontWeight: "900" }}>{"  !"}</Text> : undefined} />
                         </Pressable>
                       ))}
                     </View>
                   );
                 })}
                 {tematy.length > 0 && <Pressable style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start", borderColor: K.niebieski }]} onPress={() => start(undefined, "npc")}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>👂 Wysłuchaj — niech {r.plec === "K" ? "sama" : "sam"} zacznie</Text>
+                  <TekstZIkona tekst={`👂 Wysłuchaj — niech ${r.plec === "K" ? "sama" : "sam"} zacznie`} styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} />
                 </Pressable>}
                 {!agent && z && !rozmowca && (z.prosiOTransfer || z.kontraktDo - s.sezon <= 1 || !!z.agent) && z.kontraktTyp !== "amator" && <Pressable style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start", borderColor: M.akcent }]} onPress={() => { setAgent(rozmowcaAgent(s, z)); setSes(null); setWidoczne([]); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>📞 Zadzwoń do agenta zawodnika</Text>
+                  <TekstZIkona tekst="📞 Zadzwoń do agenta zawodnika" styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
                 </Pressable>}
                 {agent && <Pressable style={[st.przyciskMaly, { marginTop: 8, alignItems: "flex-start" }]} onPress={() => setAgent(null)}><Text style={st.przyciskMalyTekst}>← Wróć do rozmowy z zawodnikiem</Text></Pressable>}
                 {(tematy.length === 0 || blad) && <>
@@ -166,7 +172,7 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
                         <Text style={[st.maly, { marginTop: 4, color: M.akcent }]}>{TON_ETYKIETA[o.ton as Ton] ?? o.ton}{o.uwaga ? ` · ${o.uwaga}` : ""}</Text>
                       </Pressable>
                     ))}
-                    <Pressable onPress={zakoncz} style={{ marginTop: 10 }}><Text style={[st.maly, { color: K.szary }]}>↩ Utnij rozmowę</Text></Pressable>
+                    <Pressable onPress={zakoncz} accessibilityRole="button" style={{ marginTop: 6, minHeight: DOTYK, justifyContent: "center", alignSelf: "flex-start", paddingRight: 12 }}><Text style={[st.maly, { color: K.szary }]}>↩ Utnij rozmowę</Text></Pressable>
                   </View>
                 )}
                 {!czeka && ses.zakonczona && b && (

@@ -3,6 +3,7 @@ import { grafika3D } from "./leniwe/grafika";
 import { Osrodek3D, Stadion3DWidok } from "./leniwe/trojwymiar";
 import { LegendaOsrodka } from "./osrodek/LegendaOsrodka"; // 3D ładowane przy pierwszym użyciu
 import { Extranet } from "./Extranet";
+import { Ikona, TekstZIkona } from "./Ikona";
 import { budowyKlubu, oglosPrzetarg, opisUtrudnien, trwaBudowa } from "../engine/budowy";
 import { PrzetargPanel, TrwajaceBudowy } from "./Budowy";
 import { useState } from "react";
@@ -173,8 +174,8 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                           {urBlad ? <Text style={[st.maly, { color: K.czerwony, marginTop: 4 }]}>{urBlad}</Text> : null}
                         </View>
                       ) : (
-                        <Pressable onPress={() => { setUrTekst(s.trenerDataUr ?? ""); setUrEdycja(true); }} style={{ minHeight: 40, justifyContent: "center" }}>
-                          <Text style={st.maly}>🎂 {s.trenerDataUr ? `ur. ${s.trenerDataUr} (${odm(wiekTrenera(s.trenerDataUr), "rok", "lata", "lat")})` : "data urodzenia — dotknij, aby ustawić"} ✎</Text>
+                        <Pressable onPress={() => { setUrTekst(s.trenerDataUr ?? ""); setUrEdycja(true); }} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start" }}>
+                          <View style={[st.wiersz, { gap: 5 }]}><Ikona nazwa="tort" rozmiar={14} kolor={M.akcent} /><Text style={st.maly}>{s.trenerDataUr ? `ur. ${s.trenerDataUr} (${odm(wiekTrenera(s.trenerDataUr), "rok", "lata", "lat")})` : "data urodzenia — dotknij, aby ustawić"} ✎</Text></View>
                         </Pressable>
                       )
                     ) : (
@@ -327,7 +328,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                         ) : (
                           trwaBudowa(s, { rodzaj: "obiekt", typ }) ? <Text style={[st.maly, { color: "#e0a030" }]}>🚧 w budowie</Text> :
                           <Pressable style={[st.przyciskMaly, wym ? { opacity: 0.4 } : null]} onPress={() => (wym ? komunikat(`🔒 ${wym}`) : setStdTyp(typ))}>
-                            <Text style={st.przyciskMalyTekst}>📑 {poz ? "Rozbuduj" : "Zbuduj"} · ok. {zl(kosztObiektu(s, typ))}</Text>
+                            <TekstZIkona tekst={`📑 ${poz ? "Rozbuduj" : "Zbuduj"} · ok. ${zl(kosztObiektu(s, typ))}`} styl={st.przyciskMalyTekst} />
                           </Pressable>
                         )}
                       </View>
@@ -368,7 +369,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
 
               <Text style={[st.naglowek, { marginTop: 18 }]}>Kadra ({kadra.length})</Text>
               {kadra.map((z) => (
-                <Pressable key={z.id} onPress={() => (onZawodnik ? onZawodnik(z.id) : setProfil(z.id))} style={[st.wiersz, { paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }]}>
+                <Pressable key={z.id} onPress={() => (onZawodnik ? onZawodnik(z.id) : setProfil(z.id))} accessibilityRole="button" style={[st.wiersz, { paddingVertical: 5, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia }]}>
                   <Text style={{ color: KOLOR_POZ[z.poz], width: 30, fontWeight: "700", fontSize: 12 }}>{z.poz}</Text>
                   <Text style={{ width: 28, color: K.szary }}>{z.numer || ""}</Text>
                   <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
@@ -379,7 +380,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               <View style={[st.wiersz, { gap: 10, marginTop: 16 }]}>
                 {moj && (
                   <Pressable style={[st.przyciskMaly, { flex: 1, alignItems: "center", borderColor: K.niebieski }]} onPress={() => setEdycja(true)}>
-                    <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>✎ Edytuj klub</Text>
+                    <TekstZIkona tekst={`✎ Edytuj klub`} styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} />
                   </Pressable>
                 )}
                 <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0, marginTop: 0 }]} onPress={onClose}>

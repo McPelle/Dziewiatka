@@ -9,6 +9,7 @@ import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { jestDerby } from "../engine/derby";
 import type { Klub, StanGry } from "../engine/types";
 import { Herb } from "./Herb";
+import { Ikona, ikonaDla, rozdzielEmoji } from "./Ikona";
 import { CZCIONKA, K, st, web } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { barwyKlubu } from "../data/barwy";
@@ -423,7 +424,9 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
 
   const chip = (akt: boolean, t: string, on: () => void, kolor?: string, key?: string) => (
     <Pressable key={key ?? t} onPress={on} style={[st.chip, { marginBottom: 0, marginRight: 6, minHeight: 44, justifyContent: "center", paddingVertical: 6, paddingHorizontal: 12 }, akt && st.chipAktywny]}>
-      <Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: akt ? "800" : "600", fontFamily: CZCIONKA }}>{kolor ? <Text style={{ color: kolor }}>● </Text> : null}{t}</Text>
+      {/* wiodące emoji (⭐ Twoja liga) → ikona wektorowa */}
+      {rozdzielEmoji(t)[0] && ikonaDla(rozdzielEmoji(t)[0]) ? <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}><Ikona nazwa={ikonaDla(rozdzielEmoji(t)[0])!} rozmiar={14} kolor={akt ? K.naZlocie : K.akcent} /><Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: akt ? "800" : "600", fontFamily: CZCIONKA }}>{rozdzielEmoji(t)[1]}</Text></View>
+        : <Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: akt ? "800" : "600", fontFamily: CZCIONKA }}>{kolor ? <Text style={{ color: kolor }}>● </Text> : null}{t}</Text>}
     </Pressable>);
   const przycisk = (t: string, on: () => void, opis: string) => (
     <Pressable key={opis} accessibilityLabel={opis} onPress={on} style={{ width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(8,15,28,0.88)", borderWidth: 1, borderColor: "rgba(255,255,255,0.16)", ...web({ boxShadow: "0 4px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.12)" }) }}>
@@ -570,7 +573,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
         <Legenda znak={<View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: "#fff6dc", borderWidth: 1, borderColor: "#081221" }} />} t="miasto woj." />
         <Legenda znak={<Text style={{ color: "#f3e6c4", fontSize: 10 }}>▲</Text>} t="szczyt" />
         {(PODOKREGI[woj]?.length ?? 0) > 0 && <Legenda znak={<Kreska kolor="rgba(255,255,255,0.6)" dash />} t={PODOKREGI[woj]?.[0]?.t === "strefa" ? "granica stref grup" : "granica podokręgu ZPN"} />}
-        <Pressable onPress={() => setRelacje(!relacje)}><Legenda znak={<Text style={{ fontSize: 11 }}>{relacje ? "☑" : "☐"}</Text>} t="zgody / kosy kibiców" /></Pressable>
+        <Pressable onPress={() => setRelacje(!relacje)} accessibilityRole="checkbox" accessibilityState={{ checked: relacje }} style={{ minHeight: 44, justifyContent: "center", paddingRight: 8 }}><Legenda znak={<Text style={{ fontSize: 11 }}>{relacje ? "☑" : "☐"}</Text>} t="zgody / kosy kibiców" /></Pressable>
       </View>
       {(PODOKREGI[woj]?.length ?? 0) > 0 && <Text style={[st.maly, { fontSize: 10.5, marginTop: 4 }]}>{PODOKREGI[woj]?.[0]?.t === "strefa" ? "Strefy terytorialne grup (ZPN bez podokręgów w nazwach lig) odwzorowane z powiatów wg siedzib klubów — B → A → okręgówka jak w przydziale grup (przybliżenie; powiaty mieszane bez przydziału)." : "Podokręgi ZPN odwzorowane z powiatów wg siedzib klubów lig podokręgów (przybliżenie; powiaty mieszane bez przydziału)."}</Text>}
 
@@ -578,7 +581,10 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
       {rywaleLista.map(({ p, d }) => (
         <Pressable key={p.id} onPress={() => { setWyb(p.id); doPunktu(p.x, p.y, Math.max(r.z, zFit * 2.5), true); }} style={[st.wiersz, { gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: p.id === wyb ? "rgba(255,206,71,0.1)" : "transparent" }]}>
           <Herb klub={p.k} rozmiar={26} />
-          <Text style={[st.tekst, { fontSize: 13, flex: 1 }]} numberOfLines={1}>{p.k.nazwa}{derby.has(p.id) ? "  🔥" : ""}</Text>
+          <Text style={[st.tekst, { fontSize: 13, flexShrink: 1 }]} numberOfLines={1}>{p.k.nazwa}</Text>
+          {/* derby: ikona wektorowa (było emoji 🔥) */}
+          {derby.has(p.id) ? <Ikona nazwa="ogien" rozmiar={14} kolor="#ff7a45" /> : null}
+          <View style={{ flex: 1 }} />
           <Text style={st.maly}>{p.k.miasto} · ~{d} km</Text>
         </Pressable>))}
       <WidokKlubu s={s} klubId={podglad} onClose={() => setPodglad(null)} odswiez={odswiez ?? (() => {})} />
