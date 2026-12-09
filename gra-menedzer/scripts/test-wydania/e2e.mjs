@@ -240,8 +240,8 @@ async function testProfilu(przegl, url, profil, pelny) {
   // ——— 4. Kluczowe ekrany ———
   await krok("ekran: Klub", async () => { await zakladka("Klub"); await czekajNaTekst(/FINANSE|Finanse/); });
   await krok("ekran: Terminarz", async () => { await zakladka("Mecze"); await czekajNaTekst(/kolejka|Kolejka|KOLEJKA/); });
-  await krok("ekran: Kadra", async () => { await zakladka("Skład"); await kliknij(/^👥 Kadra$/); await czekajNaTekst(/\b(BR|OBR|POM|NAP)\b/); });
-  await krok("ekran: Taktyka", async () => { await zakladka("Skład"); await kliknij(/📋 Taktyka$/); await czekajNaTekst(/Ustawienie|Formacja|formacja|1-4-|4-4-2|4-3-3|4-2-3-1/); });
+  await krok("ekran: Kadra", async () => { await zakladka("Skład"); await kliknij(/^(👥 )?Kadra$/); await czekajNaTekst(/\b(BR|OBR|POM|NAP)\b/); });
+  await krok("ekran: Taktyka", async () => { await zakladka("Skład"); await kliknij(/^(📋 )?Taktyka$/); await czekajNaTekst(/Ustawienie|Formacja|formacja|1-4-|4-4-2|4-3-3|4-2-3-1/); });
   await krok("ekran: Transfery", async () => { await zakladka("Transfery"); await strona.waitForTimeout(800); });
   await krok("ekran: Tabela", async () => { await zakladka("Tabela"); await czekajNaTekst(/pkt|Pkt|PKT|M\b/); });
   await krok("ekran: Reprezentacje", async () => {
