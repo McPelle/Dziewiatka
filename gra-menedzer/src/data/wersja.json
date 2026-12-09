@@ -1,13 +1,22 @@
 {
   "numer": "1.4.2",
   "data": "09.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Każdy klub w Twojej karierze ma własny, niepowtarzalny kołnierz — także kluby wylosowane w świecie „Losowy region”, Twój własny klub i drużyny dołączające w trakcie gry (kołnierze znanych klubów bez zmian)",
     "Finanse czytelniejsze: premie za gole, kary za oprawy, ulgi biletowe, bufet, delegat, obozy, karnety z prezentacji i wpłaty akcjonariuszy trafiają do właściwych pozycji zamiast do „Pozostałych” (saldo bez zmian)",
     "Jeden, wyraźny przycisk zamykania także w Muzeum, Rozmowie, Sklepie kibica i oknie stroju 360°"
   ],
   "historia": [
+    {
+      "numer": "1.4.2",
+      "data": "09.12.2026",
+      "coNowego": [
+        "Każdy klub w Twojej karierze ma własny, niepowtarzalny kołnierz — także kluby wylosowane w świecie „Losowy region”, Twój własny klub i drużyny dołączające w trakcie gry (kołnierze znanych klubów bez zmian)",
+        "Finanse czytelniejsze: premie za gole, kary za oprawy, ulgi biletowe, bufet, delegat, obozy, karnety z prezentacji i wpłaty akcjonariuszy trafiają do właściwych pozycji zamiast do „Pozostałych” (saldo bez zmian)",
+        "Jeden, wyraźny przycisk zamykania także w Muzeum, Rozmowie, Sklepie kibica i oknie stroju 360°"
+      ]
+    },
     {
       "numer": "1.4.1",
       "data": "09.12.2026",
