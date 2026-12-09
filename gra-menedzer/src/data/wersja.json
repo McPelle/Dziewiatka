@@ -1,13 +1,22 @@
 {
   "numer": "1.4.1",
   "data": "09.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Reprezentacje: każdy turniej świata ma kolejne edycje bez końca, każda z własnymi eliminacjami wg UEFA/FIFA i konfederacji (ME i MŚ wszystkich kategorii, Puchar Narodów Afryki, Puchar Azji, Gold Cup, OFC, MŚ kobiet) — z logo, naszywką, maskotką i hasłem każdej edycji; poprawiona liczba awansów z eliminacji EURO i MŚ",
     "Banery w transmisji meczu jak na prawdziwych stadionach: w wyższych ligach ekrany LED z reklamami Twoich sponsorów, niżej drukowane bandy i plandeki na barierce; telebim lub tablica wg stadionu; w pucharach europejskich, Pucharze Polski od 1/4 i meczach kadry stadion bez reklam klubu, w barwach rozgrywek",
     "Naprawa: pusty podgląd stroju (np. wyjazdowego) na iPhonie — gdy grafika 3D nie zdąży się narysować, gra rysuje ją ponownie, a w razie kłopotów pokazuje rysunek stroju zamiast pustego miejsca"
   ],
   "historia": [
+    {
+      "numer": "1.4.1",
+      "data": "09.12.2026",
+      "coNowego": [
+        "Reprezentacje: każdy turniej świata ma kolejne edycje bez końca, każda z własnymi eliminacjami wg UEFA/FIFA i konfederacji (ME i MŚ wszystkich kategorii, Puchar Narodów Afryki, Puchar Azji, Gold Cup, OFC, MŚ kobiet) — z logo, naszywką, maskotką i hasłem każdej edycji; poprawiona liczba awansów z eliminacji EURO i MŚ",
+        "Banery w transmisji meczu jak na prawdziwych stadionach: w wyższych ligach ekrany LED z reklamami Twoich sponsorów, niżej drukowane bandy i plandeki na barierce; telebim lub tablica wg stadionu; w pucharach europejskich, Pucharze Polski od 1/4 i meczach kadry stadion bez reklam klubu, w barwach rozgrywek",
+        "Naprawa: pusty podgląd stroju (np. wyjazdowego) na iPhonie — gdy grafika 3D nie zdąży się narysować, gra rysuje ją ponownie, a w razie kłopotów pokazuje rysunek stroju zamiast pustego miejsca"
+      ]
+    },
     {
       "numer": "1.4",
       "data": "09.12.2026",
