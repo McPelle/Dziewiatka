@@ -20,6 +20,7 @@ export interface UchwytStudia {
   /** profiler sceny: koszt (wywołania, trójkąty, w tym cienie i efekty) każdej grupy najwyższego poziomu — ukrycie i pomiar */ rozbicie?: () => { nazwa: string; wywolania: number; trojkaty: number }[];
   /** pokaz cieszynki z generatora (realizm3d/cieszynki): typ 0–6, wariant; strzelec — napastnik gospodarzy */ cieszynka?: (typ: number, wariant?: string) => string | null;
   /** stan powtórki (studio ujęć): czy trwa, nr ujęcia, kamera, postęp czasu nagrania 0..1 */ stanPowtorki?: () => { trwa: boolean; ujecie: number; kamera: string; postep: number } | null;
+  /** otoczenie meczu (otoczenieMeczu): plan wg szczebla, wymiary boiska, log reakcji trybun; wymuszenie reakcji do zrzutów */ otoczenie?: { stan: () => unknown; wymus: (typ: string) => void };
   /** próbka ruchu do testu płynności animacji: pozycje postaci na boisku [x, z] i kamery [x, y, z] w tej klatce */ ruch?: () => { t: number; p: [number, number][]; k: [number, number, number] };
 }
 const czasy: number[] = []; let ost = 0;

@@ -41,7 +41,7 @@ const mulberry = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t 
 export function nowyRezyserTrybun(plan: PlanOtoczenia, ziarno: number): RezyserTrybun {
   const los = mulberry(ziarno ^ 0x9e3779b9);
   const S = plan.trybuny.sila;
-  let nKart = -1, nKom = -1, koniecByl = false, czas = 0;
+  let falaPrzerwa = 0, nKart = -1, nKom = -1, koniecByl = false, czas = 0, karnyMin = "";
   // stany zanikające (sekundy)
   let gwT = 0, gwS = 0, ochT = 0, emDT = 0, emDS = 0, emGT = 0, emGS = 0, dopT = 0, dopGT = 0, falaT = 0, latT = 0, wychodza = 0, poKoncuT = 0;
   const FALA = 14;
@@ -70,14 +70,14 @@ export function nowyRezyserTrybun(plan: PlanOtoczenia, ziarno: number): RezyserT
       const nowe = m.komentarz.slice(0, m.komentarz.length - nKom); nKom = m.komentarz.length;
       for (const c of nowe.reverse()) {
         const t = c.tekst;
-        if (c.typ === "karny" && !m.karne && c.strona) {
+        if (c.typ === "karny" && !m.karne && c.strona && karnyMin !== c.min + c.strona) { karnyMin = c.min + c.strona; // jedna reakcja na rzut karny (podyktowanie + wykonanie to dwa wpisy)
           if (c.strona === "dom") { radoscD(0.75, 3); ochT = Math.max(ochT, 1.4); zapisz("karny dla gospodarzy — trybuna wstaje", m); }
           else { gwizdy(1, 6); radoscG(0.8, 3); zapisz("karny dla gości — gwizdy", m); }
         } else if (c.typ === "var") {
           const nieuzn = /nieuzna|anulow|odwołuje|nie uzna/i.test(t);
           if (nieuzn && c.strona === "dom") { gwizdy(1, 8); emDT = 0; zapisz("gol gospodarzy nieuznany — gwizdy", m); }
           else if (nieuzn && c.strona === "gosc") { radoscD(0.9, 3.5); kolejka.push({ typ: "gol", sila: 0.5 * S, dom: true }); zapisz("gol gości nieuznany — ulga i radość", m); }
-          else { ochT = Math.max(ochT, 1.2); zapisz("VAR — napięcie na trybunach", m); }
+          else { ochT = Math.max(ochT, 1.2); zapisz("decyzja sędziego pod lupą — napięcie na trybunach", m); }
         } else if (c.typ === "akcja" && /spalon/i.test(t) && c.strona === "dom") { gwizdy(0.35, 1.5); }
         else if (c.typ === "info" && /doliczon/i.test(t) && m.polowa === 2 && m.gd - m.gg === 0) dopT = Math.max(dopT, 8); // końcówka na remis — doping
       }
@@ -93,11 +93,11 @@ export function nowyRezyserTrybun(plan: PlanOtoczenia, ziarno: number): RezyserT
     if (m.koniec) poKoncuT += dt;
     // ——— fala: tylko duże stadiony, przy prowadzeniu ≥ 2, w spokojnej fazie gry (albo po radości z gola) ———
     const prow = m.gd - m.gg;
-    if (plan.trybuny.fala.mozliwa && falaT <= 0 && !m.koniec && k.gra && !k.akcjaPodBramka) {
+    if (plan.trybuny.fala.mozliwa && falaT <= 0 && falaPrzerwa <= 0 && !m.koniec && k.gra && !k.akcjaPodBramka) {
       const p = (prow >= 2 ? plan.trybuny.fala.szansa : prow === 1 && m.min >= 75 ? plan.trybuny.fala.szansa * 0.3 : 0) * dt + (k.celebracjaDom ? 0.08 * dt : 0);
-      if (los() < p) { falaT = FALA; zapisz("fala meksykańska", m); }
+      if (los() < p) { falaT = FALA; falaPrzerwa = 150 + los() * 240; zapisz("fala meksykańska", m); } // kolejna nie wcześniej niż za 3–6 min
     }
-    falaT = Math.max(0, falaT - dt);
+    falaT = Math.max(0, falaT - dt); falaPrzerwa -= dt;
     // ——— latarki telefonów: wieczorem na dużym obiekcie — końcówka wygranego/ważnego meczu, fala, koniec ———
     const wazny = !!(m.derby || m.puchar);
     const latTeraz = wymLat > 0 || (plan.trybuny.latarki.mozliwe && !!k.wieczor && (latT > 0 || falaT > 0 || (m.min >= 85 && (prow > 0 || wazny) && !m.koniec)));

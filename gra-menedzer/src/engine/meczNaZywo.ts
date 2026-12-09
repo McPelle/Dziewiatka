@@ -109,6 +109,8 @@ export interface MeczLive {
   oprawa?: import("./oprawy").Oprawa; oprawaGosci?: import("./oprawy").Oprawa;
   oprawyPlan?: import("./oprawy").PokazOprawy[];
   zadyma?: import("./zadyma").Zadyma; zadymaPrzerwa?: boolean;
+  /** raca na murawie (akcja kibiców „pirotechnika” z opóźnieniem ≥ 7 min): ile minut gra jeszcze stoi — czas doliczany z opóźnienia akcji */
+  przerwaRac?: number;
   zgodaMecz?: boolean; // mecz zgody/układu — kibice obu klubów razem na jednej trybunie
   wsparcie?: { dom: { nazwa: string; kolory: [string, string] }[]; gosc: { nazwa: string; kolory: [string, string] }[] }; // zgody/układy/obóz na trybunach
   kultura?: { dom: import("./flagi").KulturaTrybun; gosc: import("./flagi").KulturaTrybun };
@@ -379,6 +381,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   if (moznaZadyma(m)) startZadymy(m);
   { const t = krokZadymy(m); if (t) { m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: t }); if (m.zadyma && (m.zadyma.faza === "starcie" || m.zadyma.faza === "opor")) m.wazne = { typ: "var", tekst: "Zadyma na trybunach!" }; } }
   if (m.zadymaPrzerwa) { m.min--; m.sekwencja = [{ x: 50, y: 50 }]; return false; } // gra przerwana — zegar stoi, piłkarze w środku boiska
+  if (m.przerwaRac) { m.przerwaRac--; m.sekwencja = [{ x: 50, y: 50 }]; m.komentarz.unshift({ min: tekstMinuty(m), typ: "kibice", tekst: m.przerwaRac ? "🧯 Gra przerwana — stewardzi gaszą race na murawie, dym snuje się nad polem karnym. Piłkarze czekają w środku boiska." : "🟢 Murawa uprzątnięta, dym opadł — sędzia wznawia grę." }); return false; } // otoczenieMeczu: przerwa po racach na murawie
   // zaplanowane akcje kibiców (transparenty, przyśpiewki, flaga, przepychanki przy klatce)
   while (m.akcjeKibicow && (m.akcjeIdx ?? 0) < m.akcjeKibicow.length && m.akcjeKibicow[m.akcjeIdx ?? 0].min <= m.min) {
     const a = m.akcjeKibicow[m.akcjeIdx ?? 0]; m.akcjeIdx = (m.akcjeIdx ?? 0) + 1;
@@ -388,6 +391,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (a.kara) (m.incydenty ??= []).push({ typ: a.szkody ? "bojka" : a.kara >= 2 ? "race" : "transparent", min: m.min, sektor: a.sektor, opis: a.tekst.replace(/^\S+\s/, ""), opanowany: (a.kara ?? 0) < 3 });
     if (a.wizual) m.wizualTeraz = { typ: a.wizual, sektor: a.sektor, min: m.min };
     if (a.opoznienie) dolicz(m, a.opoznienie);
+    if (a.wizual === "pirotechnika" && (a.opoznienie ?? 0) >= 7 && !m.tlo) m.przerwaRac = 2; // race na murawie — sędzia przerywa grę (3D: raca i dym na boisku)
   }
   if (m.bezp && m.bezp.widzowie > 0 && m.min > 2 && Math.random() < m.bezp.ryzyko / 85) {
     const inc = losujIncydent(m.polowa === 1 ? Math.min(45, m.min) : m.min, m.bezp.plan, m.bezp.derby);

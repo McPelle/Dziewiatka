@@ -74,7 +74,7 @@ for (const [nazwa, liga] of LIGI) {
     // ——— ławka ———
     for (const id of kd.zawodnicy.slice(11, 18)) { st.lawka++; const w = wierzchLawki(null, plan, id, temp, ["#c8102e", "#ffffff"]); if (w) st.kurtki++; }
     // ——— mecz na żywo + reżyser trybun ———
-    const m = rozpocznijMeczNaZywo(s, domId, goscId);
+    s.mojKlub = domId; const m = rozpocznijMeczNaZywo(s, domId, goscId);
     m.bezp = { ryzyko: 0, plan: zab, derby, widzowie, poziom: kd.poziom };
     const rez = nowyRezyserTrybun(plan, haszDna(`${domId}-${goscId}:${sezon}`));
     let falaPop = 0, nKart = 0, nKom = 0, wychPop = 0;
@@ -104,5 +104,14 @@ for (const [nazwa, liga] of LIGI) {
   if (st.koniec !== st.mecze) blad(`${nazwa}: brak reakcji na koniec meczu`);
   if (st.wychBezStraty) blad(`${nazwa}: kibice wychodzą bez wysokiej porażki (${st.wychBezStraty} s)`);
 }
+// ——— fala i latarki na syntetycznym meczu: Ekstraklasa, wieczór, gospodarze prowadzą 3:0 od 60. minuty ———
+{ const p = planOtoczeniaMeczu({ szczebel: "ekstraklasa", widzowie: 30000, pojemnosc: 42000, wieczor: true, klucz: "test" });
+  const r = nowyRezyserTrybun(p, 7); const m = { min: 60, polowa: 2, gd: 3, gg: 0, koniec: false, kartki: [], komentarz: [], dom: { klubId: "a" }, gosc: { klubId: "b" } } as never as Parameters<typeof r.krok>[1];
+  let fale = 0, lat = 0, pop = 0; for (let t = 0; t < 1800; t++) { (m as { min: number }).min = 60 + Math.floor(t / 60); const x = r.krok(1, m, { gra: true, wieczor: true }); if (x.fala > 0 && !pop) fale++; pop = x.fala; if (x.latarki) lat++; }
+  console.log(`\nsyntetyczny mecz 3:0 (Ekstraklasa, wieczór, 30 min): fale ${fale}, latarki ${lat} s`);
+  if (!fale) blad("brak fali przy prowadzeniu 3:0 na pełnym stadionie"); if (!lat) blad("brak latarek w końcówce wieczornego meczu");
+  const pb = planOtoczeniaMeczu({ szczebel: "B", widzowie: 120, pojemnosc: 300, wieczor: true, klucz: "test" }); const rb = nowyRezyserTrybun(pb, 7);
+  let fb = 0; for (let t = 0; t < 1800; t++) { const x = rb.krok(1, m, { gra: true, wieczor: true }); if (x.fala > 0 || x.latarki) fb++; }
+  if (fb) blad("klasa B: fala/latarki"); }
 console.log(bledy ? `\n✗ błędów: ${bledy}` : "\n✓ otoczenie meczu 3D — bez błędów");
 process.exit(bledy ? 1 : 0);

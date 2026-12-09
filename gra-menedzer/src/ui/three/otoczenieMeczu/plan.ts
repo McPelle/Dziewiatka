@@ -111,7 +111,7 @@ export function planOtoczeniaMeczu(w: WejscieOtoczenia): PlanOtoczenia {
 
   // ——— trybuny ———
   const rodzajT = w.op?.trybuny.rodzaj ?? (w.pojemnosc >= 8000 ? "stadion" : w.pojemnosc >= 1000 ? "trybuna_glowna" : w.pojemnosc >= 200 ? "lawki" : "brak");
-  const fala = { mozliwa: widz >= 4000 && (rodzajT === "stadion" || (rodzajT === "trybuna_glowna" && widz >= 6000)), szansa: widz >= 15000 ? 0.012 : 0.006 };
+  const fala = { mozliwa: widz >= 4000 && (rodzajT === "stadion" || (rodzajT === "trybuna_glowna" && widz >= 6000)), szansa: widz >= 15000 ? 0.004 : 0.002 };
   const latarki = { mozliwe: !!w.wieczor && widz >= 3000 && grupa !== "amatorska" && (rodzajT === "stadion" || rodzajT === "trybuna_glowna") };
   const wychodzenie = grupa === "centralna" ? { odStraty: 3, odMin: 68, maks: 0.5 } : grupa === "regionalna" ? { odStraty: 3, odMin: 72, maks: 0.35 } : { odStraty: 4, odMin: 75, maks: 0.2 };
   const barierka = widz <= 0 ? 0 : rodzajT === "brak" || rodzajT === "lawki" ? clamp(Math.round(widz * (rodzajT === "brak" ? 0.8 : 0.35)), 6, 60) : 0;

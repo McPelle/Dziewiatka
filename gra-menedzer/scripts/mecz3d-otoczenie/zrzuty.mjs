@@ -18,7 +18,7 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 const SCEN = [
   { id: "esa", liga: "PKO BP Ekstraklasa", dom: "Lech Poznań", gosc: "Legia Warszawa", warunki: { noc: false, wieczor: true, pogoda: "slonce" }, data: "2026-10-03", godz: "20:15", D: 105, S: 68 },
-  { id: "iii", ligaRe: "III liga", warunki: { noc: false, wieczor: false, pogoda: "slonce" }, data: "2026-09-19", godz: "15:00", D: 102, S: 65 },
+  { id: "iii", liga: "Betclic 3. Liga", warunki: { noc: false, wieczor: false, pogoda: "slonce" }, data: "2026-09-19", godz: "15:00", D: 102, S: 65 },
   { id: "b", woj: "Śląskie", ligaRe: "Klasa B", warunki: { noc: false, wieczor: false, pogoda: "slonce" }, data: "2026-10-11", godz: "15:00", D: 96, S: 58 },
 ];
 const wybrane = arg("--scenariusze", "esa,iii,b").split(",");
@@ -58,7 +58,8 @@ try {
       await klik(ligaLoc); await czekaj(1500);
       if (sc.dom) { await klik(sc.dom, { dokladnie: true }); await klik(sc.gosc, { dokladnie: true }); }
       else { const kl = p.locator('[role="button"], [tabindex="0"]').filter({ hasText: "›" }); await klik(kl.nth(0)); await klik(kl.nth(1)); }
-      await klik("▶ Graj mecz", { dokladnie: true }); await czekaj(8000);
+      await p.screenshot({ path: path.join(kat, "00_wybor.png") }).catch(() => {});
+      await klik("Graj mecz", { dokladnie: true }); await czekaj(8000);
       if (await klik("Zasymuluj przedmecz", { limit: 60000 })) await czekaj(5000);
       await klik("Rozpocznij mecz", { limit: 90000 }); await czekaj(8000);
       const c = await p.$("canvas"); const bb = c && await c.boundingBox(); if (bb) await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
@@ -91,8 +92,8 @@ try {
         await seria("gol", "gol", UJ.trybuna);
         await seria("kartka", "kartkaDom", UJ.trybuna);
         await seria("fala", "fala", UJ.trybuna, 6, 700);
-        await seria("zmiana", "zmiana", UJ.lawka, 5, 700);
-        await seria("rozgrzewka", "rozgrzewka", [[-(D / 2 - 18), 5, S / 2 - 12], [-(D / 2 + 2), 1, S / 2 - 6]], 4, 900);
+        await seria("zmiana", "zmiana", [[-6, 3.6, S / 2 - 12], [-12, 1.6, S / 2 + 2]], 5, 700);
+        await seria("rozgrzewka", "rozgrzewka", [[-(D / 2 - 18), 5, S / 2 - 12], [-(D / 2 + 2), 1, S / 2 - 6]], 4, 15000); // SwiftShader: ok. 0,5 s sceny na 1 s — rezerwowi idą ~45 m z ławki
         await seria("latarki", "latarki", UJ.trybuna, 3, 600);
         await seria("wychodza", "wychodza", UJ.trybuna, 4, 1500);
         st.log = await p.evaluate(() => window.__studio.otoczenie.stan()?.log ?? []);
@@ -102,6 +103,6 @@ try {
     await ctx.close();
   }
 } finally { await b.close(); srv.zamknij(); }
-fs.writeFileSync(path.join(WY, "wyniki.json"), JSON.stringify(wyniki, null, 1));
-log("wyniki:", path.join(WY, "wyniki.json"));
+fs.writeFileSync(path.join(WY, `wyniki_${wybrane.join("_")}.json`), JSON.stringify(wyniki, null, 1));
+log("wyniki:", path.join(WY, `wyniki_${wybrane.join("_")}.json`));
 void TU;

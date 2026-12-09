@@ -90,6 +90,8 @@ import { parametryKlubowegoAsystenta3d, parametrySedziego3d } from "./strojSedzi
 import { gestStudia } from "./sedziowie3d";
 import { klipyStudia, ladujRuchStudio } from "./ruchStudio"; // studio sędziów: gesty IFAB z klipów studia ruchu (rozgrzewka sędziów — Cwiczenia3D)
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ustawKamereDzwieku } from "../dzwiek/zgodnosc";
+import { planOtoczeniaMeczu, nowyRezyserTrybun, wierzchLawki, miejscePodajacego, celRozgrzewki } from "./otoczenieMeczu"; // otoczenie meczu wg szczebla: służby, media, podający, rozgrzewka, ławka, reakcje trybun
+import { aparatFoto, racaNaMurawie, rekwizytyPrzyBoisku, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot" | "trybuna";
 export interface Ustawienia3D { noc: boolean; pogoda: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie: number; lekka: boolean; derby?: boolean; pusto?: boolean; godz?: string; wieczor?: boolean }
@@ -448,6 +450,9 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const obsSedz = zewnS ? { glowny: osZ(zewnS.glowny), asystenci: zewnS.asystenci.map(osZ), techniczny: zewnS.czwarty ? osZ(zewnS.czwarty) : undefined, spoleczni: false }
       : (() => { try { return sedziaNaZywo(s, m).obsada; } catch { return undefined; } })(); // DNA sędziów z obsady (trwałe osoby)
     const szczebel = szczebelPoziomu(s, m.poziom), spoleczni = obsSedz ? obsSedz.spoleczni : tylkoSedziaGlowny(s, m.poziom);
+    // otoczenie meczu wg szczebla (otoczenieMeczu/plan): służby, policja, media, podający, rozgrzewka, ławka, reguły trybun + reżyser reakcji
+    const otoP = planOtoczeniaMeczu({ szczebel, op, widzowie: ust.pusto ? 0 : ust.widzowie, pojemnosc: kdS.pojemnosc, plan: m.bezp?.plan, derby: !!ust.derby, puchar: !!m.puchar, sektorGosci: m.sektorGosci, lekka: ust.lekka, wieczor: !!(ust.noc || ust.wieczor || wieczor), klucz: idM });
+    const rezTryb = nowyRezyserTrybun(otoP, dnaTla("inna", idM, 7));
     const dlugiSedz = zimno;
     const kompletS = (stroje as { kompletSedziow?: KompletSedziego }).kompletSedziow;
     const kS = kompletS ? { ...parametrySedziego3d(kompletS, dlugiSedz) } : { koszulka: stroje.sedzia.baza, dodatek: stroje.sedzia.dodatek, wzor: stroje.sedzia.wzor, spodenki: "#111111", getry: "#111111", skarpety: "#111111", dlugiRekaw: dlugiSedz, naszywka: true };
@@ -528,9 +533,9 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       if (!p.rig) { p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); } else { p.poza = "siedzi"; p.pozaT = 1; }
       lawkowiSet.add(p);
       // ławka: parka / kurtka / bluza / bezrękawnik w barwach klubu wg pogody (generator ubioru); w upale sama koszulka meczowa
-      { const id = [...postacie].find(([, x]) => x === p)?.[0]; const k = stroje[sd].pole; if (id && p.rig) nalozWierzch(p.rig, wierzchRezerwowego({ id, wiek: s.zawodnicy[id]?.wiek }, warunkiUb(), strojUbioru({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor })), ust.lekka); }
+      { const id = [...postacie].find(([, x]) => x === p)?.[0]; const k = stroje[sd].pole; if (id && p.rig) nalozWierzch(p.rig, wierzchLawki(wierzchRezerwowego({ id, wiek: s.zawodnicy[id]?.wiek }, warunkiUb(), strojUbioru({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor })), otoP, id, warunkiUb().temp, [k.baza, k.dodatek ?? k.baza]), ust.lekka); }
     };
-    const rozgrzewka = new Set<Postac>(); let rozgrzewkaStart = false; // rezerwowi rozgrzewający się przy linii (2. połowa)
+    const rozgrzewka = new Set<Postac>(); let rozgrzewkaStart = false, rozgWymus = false; // rezerwowi rozgrzewający się przy linii (2. połowa)
     const wstanZLawki = (p: Postac) => { // rezerwowy wchodzi: wstaje, prostuje nogi, zostaje zwykłym zawodnikiem
       if (!lawkowiSet.delete(p) && !rozgrzewka.delete(p)) return;
       zdejmijWierzch(p.rig); // wchodzący zdejmuje kurtkę albo znacznik
@@ -615,10 +620,10 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     let trzymaj = 0, murCzekaj = 0, murPkt: THREE.Vector3 | null = null, murIds: string[] = [], murSi = -1, murSrodek0: THREE.Vector3 | null = null;
     // ——— służby: stewardzi w kamizelkach wzdłuż trybun, policja przy sektorze gości, radiowozy przed stadionem ———
     const plan = m.bezp?.plan;
-    const ileSteward = ust.widzowie <= 0 ? 0 : Math.max(6, Math.min(ust.lekka ? 12 : 30, Math.round(Math.sqrt(plan?.ochroniarze ?? ust.widzowie / 30) * 2.6)));
+    const ileSteward = otoP.sluzby.ile; // wg szczebla: stewardzi (impreza masowa) albo porządkowi z klubu
     const stewardzi: { p: Postac; baza: THREE.Vector3 }[] = [];
     for (let i = 0; i < ileSteward; i++) {
-      const p = stworzPostac({ dna: dnaTla("steward", m.dom.klubId, i), budowa: osobaTla("porzadkowy", m.dom.klubId, i).budowa, rola: "steward", osoba: `steward-${m.dom.klubId}-${i}`, koszulka: i % 2 ? "#ffd400" : "#ff8a00", spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 300 + i, model: true, cywil: true, lekka: ust.lekka, napis: "OCHRONA", napisKolor: "#111111" });
+      const p = stworzPostac({ dna: dnaTla("steward", m.dom.klubId, i), budowa: osobaTla("porzadkowy", m.dom.klubId, i).budowa, rola: "steward", osoba: `steward-${m.dom.klubId}-${i}`, koszulka: otoP.sluzby.kolory[i % 2], spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 300 + i, model: true, cywil: true, lekka: ust.lekka, napis: otoP.sluzby.napis, napisKolor: otoP.sluzby.napisKolor });
       // stewardzi parami (rozmawiają ze sobą), pary rozstawione wzdłuż czterech stron boiska
       const para = i >> 1, strona = para % 4, nPar = Math.max(1, Math.ceil(ileSteward / 2) / 4), obok = (i & 1) * 1.2; let x = 0, z = 0, ry = 0;
       if (strona < 2) { x = -DL / 2 + 6 + ((para >> 2) / nPar) * (DL - 12) + obok; z = (strona ? -1 : 1) * (SZ / 2 + 5.2); ry = strona ? Math.PI : 0; }
@@ -628,13 +633,13 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       if (p.rig) { p.rig.maniera = true; if (p.rig.styl?.telefon) { const tel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.14, 0.012), new THREE.MeshBasicMaterial({ color: 0x111418 })); wDloni(p, 0, tel, 0.06); p.g.userData.telefon = true; } }
       p.g.position.set(x, 0, z); p.g.rotation.y = ry; scena.add(p.g); stewardzi.push({ p, baza: new THREE.Vector3(x, 0, z) });
     }
-    const ilePolicji = ust.widzowie <= 0 ? 0 : Math.min(ust.lekka ? 8 : 18, Math.round((plan?.policja ?? (ust.derby ? 60 : ust.widzowie > 1500 ? 8 : 0)) / 5));
+    const ilePolicji = otoP.policja.ile; // wg szczebla i planu zabezpieczenia (klasa B — bez policji)
     const policja: { p: Postac; baza: THREE.Vector3 }[] = [];
     const mKask = new THREE.MeshLambertMaterial({ color: 0x0f1c38 });
     for (let i = 0; i < ilePolicji; i++) {
       const p = stworzPostac({ dna: dnaTla("policjant", idM, i), budowa: osobaTla("policja", idM, i).budowa, rola: "policjant", osoba: `policja-${idM}-${i}`, koszulka: "#14264a", spodenki: "#14264a", getry: "#0d0d0d", nr: 0, seed: 500 + i, model: true, cywil: true, lekka: ust.lekka, napis: "POLICJA" });
       const kask = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), mKask); naGlowie(p, kask); p.g.traverse((o) => (o.castShadow = false)); if (p.rig) p.rig.maniera = !ust.derby;
-      const tarcza = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.04), new THREE.MeshLambertMaterial({ color: 0xbfd4ff, transparent: true, opacity: 0.55 })); tarcza.rotation.x = Math.PI / 2; if (ust.derby) wDloni(p, 1, tarcza, 0.05);
+      const tarcza = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.04), new THREE.MeshLambertMaterial({ color: 0xbfd4ff, transparent: true, opacity: 0.55 })); tarcza.rotation.x = Math.PI / 2; if (otoP.policja.tarcze) wDloni(p, 1, tarcza, 0.05);
       const x = DL / 2 - 4 - (i % 6) * 1.1, z = -SZ / 2 - 5.2 - Math.floor(i / 6) * 1.1;
       p.g.position.set(x, 0, z); p.g.rotation.y = Math.PI; scena.add(p.g); policja.push({ p, baza: new THREE.Vector3(x, 0, z) });
     }
@@ -653,8 +658,8 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute("color", new THREE.Float32BufferAttribute(kol, 3)); bg.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
       const sm = new THREE.Mesh(bg, matSylw); sm.visible = false; p.g.add(sm); sylwetki.push({ p, s: sm, d });
     };
-    stewardzi.forEach((x, i) => sylwetka(x.p, i % 2 ? "#ffd400" : "#ff8a00", "#1b1b1b")); policja.forEach((x) => sylwetka(x.p, "#14264a", "#14264a"));
-    if (ilePolicji) for (let i = 0; i < Math.min(4, Math.max(1, Math.round(ilePolicji / 4))); i++) { // radiowozy / suki policyjne za trybuną gości
+    stewardzi.forEach((x, i) => sylwetka(x.p, otoP.sluzby.kolory[i % 2], "#1b1b1b")); policja.forEach((x) => sylwetka(x.p, "#14264a", "#14264a"));
+    if (ilePolicji) for (let i = 0; i < otoP.policja.radiowozy; i++) { // radiowozy / suki policyjne za trybuną gości
       const v = new THREE.Group(); const kar = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2, 1.9), new THREE.MeshLambertMaterial({ color: 0xf2f2f2 })); kar.position.y = 1.1; v.add(kar);
       const pas = new THREE.Mesh(new THREE.BoxGeometry(4.62, 0.35, 1.92), new THREE.MeshLambertMaterial({ color: 0x1846b8 })); pas.position.y = 0.9; v.add(pas);
       const kog = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.3), new THREE.MeshBasicMaterial({ color: 0x3a7bff })); kog.position.y = 2.2; v.add(kog);
@@ -795,6 +800,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (typ === "balony") { for (let i = 0; i < 18; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 8), new THREE.MeshLambertMaterial({ color: i % 2 ? kol.baza : kol.dodatek })); b.position.set(xS - 6 + Math.random() * 12, 4 + Math.random() * 2, zS); g.add(b); efekty.push({ obj: b, t: Math.random(), typ: "balon", g }); } }
       if (typ === "kukla") { const p = stworzPostac({ koszulka: sektor === "gosci" ? stroje.dom.pole.baza : stroje.gosc.pole.baza, spodenki: "#333", getry: "#333", nr: 0, seed: 950, rola: "kibic" }); p.g.position.set(xS, 4, zS); g.add(p.g); const ogien = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.6, 10), new THREE.MeshBasicMaterial({ color: 0xff6a00, transparent: true, opacity: 0.8 })); ogien.position.set(xS, 5, zS); g.add(ogien); efekty.push({ obj: ogien, t: 0, typ: "ogien", g }); }
       if (typ === "pirotechnika" && race && dym) { raceT = 9; }
+      if (typ === "pirotechnika" && /murawę/.test(m.komentarz.find((c) => c.typ === "kibice")?.tekst ?? "")) racaM.start(xS + (Math.random() - 0.5) * 12, Math.sign(zS) * (SZ / 2 - 2 - Math.random() * 5)); // raca na murawie: gra przerwana (silnik: przerwaRac)
       scena.add(g); timery.push(setTimeout(() => usunGrupe(g), 30000));
     };
     // mecz zgody: wspólny blok kibiców obu klubów za bramką (przemieszani w swoich barwach), flagi gości na płocie gospodarzy
@@ -824,18 +830,17 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // ——— osoby przy boisku: fotoreporterzy za bramkami, chłopcy od podawania piłek, kierownik drużyny i asystent trenera ———
     const fotografowie: Postac[] = [], chlopcy: { p: Postac; baza: THREE.Vector3 }[] = [], sztabLawki: Postac[] = [];
     // liczby z oprawy szczebla (realizmMeczu: fotoreporterzy — łącznie za obiema bramkami, podający — chłopcy od piłek); limit dla telefonu
-    const ileFoto = ust.widzowie <= 0 ? 0 : op ? Math.min(ust.lekka ? 2 : 4, Math.ceil(op.fotoreporterzy / 2)) : szczebel === "ekstraklasa" || szczebel === "1liga" ? (ust.lekka ? 2 : 4) : szczebel === "2liga" ? 2 : 1;
-    const ileChlopcow = op ? Math.min(ust.lekka ? 4 : 6, op.podajacy) : ust.lekka ? 4 : 6;
+    const ileFoto = otoP.foto.naBramke; // fotoreporterzy z oprawy szczebla (amatorsko: działacz z telefonem)
+    const ileChlopcow = otoP.podajacy.ile; // chłopcy od piłek / juniorzy / działacz (klasa B)
     for (const sx of [-1, 1]) for (let i = 0; i < ileFoto; i++) {
-      const p = stworzPostac({ dna: dnaTla("dziennikarz", idM, sx * 10 + i), rola: "dziennikarz", osoba: `foto-${idM}-${sx}-${i}`, koszulka: ["#2a2d33", "#3d4a5c", "#1f1f1f", "#5a4a3a"][i % 4], spodenki: "#22252b", getry: "#22252b", nr: 0, seed: 1100 + i * 7 + sx, model: true, cywil: true, lekka: ust.lekka, napis: "MEDIA", napisKolor: "#ffd400" });
-      const aparat = new THREE.Group(); const korp = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.08), new THREE.MeshLambertMaterial({ color: 0x151515 })); aparat.add(korp);
-      const obiektyw = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.22, 10), new THREE.MeshLambertMaterial({ color: 0x222222 })); obiektyw.rotation.x = Math.PI / 2; obiektyw.position.z = 0.13; aparat.add(obiektyw); wDloni(p, 0, aparat, 0.05);
+      const p = stworzPostac({ dna: dnaTla("dziennikarz", idM, sx * 10 + i), rola: "dziennikarz", osoba: `foto-${idM}-${sx}-${i}`, koszulka: ["#2a2d33", "#3d4a5c", "#1f1f1f", "#5a4a3a"][i % 4], spodenki: "#22252b", getry: "#22252b", nr: 0, seed: 1100 + i * 7 + sx, model: true, cywil: true, lekka: ust.lekka, napis: otoP.foto.napis || undefined, napisKolor: "#ffd400" });
+      wDloni(p, 0, aparatFoto(otoP.foto.amator), 0.05);
       const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 3.5); p.g.position.set(sx * (DL / 2 + 2.4), 0, z); p.g.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; p.g.traverse((o) => (o.castShadow = false)); scena.add(p.g); fotografowie.push(p);
     }
-    if (ust.widzowie > 0) for (let i = 0; i < ileChlopcow; i++) { // chłopcy od piłek (mniejsi), z zapasową piłką w dłoni
-      const p = stworzPostac({ dna: dnaTla("inna", idM, 300 + i), osoba: `chlopiec-${idM}-${i}`, koszulka: i % 2 ? "#e8e8e8" : kd ? barwyKlubu(kd.nazwa)[0] : "#2050c0", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 1300 + i, model: true, lekka: ust.lekka });
-      p.g.scale.multiplyScalar(0.78); const zap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshLambertMaterial({ color: ust.pogoda === "snieg" ? 0xff7a1a : 0xf2f2f2 })); wDloni(p, 1, zap, 0.05);
-      const poz = i < 4 ? new THREE.Vector3((i % 2 ? 1 : -1) * (DL / 2 + 3.2), 0, (i < 2 ? -1 : 1) * (SZ / 2 - 6)) : new THREE.Vector3((i % 2 ? 1 : -1) * 26, 0, -SZ / 2 - 2.6);
+    for (let i = 0; i < ileChlopcow; i++) { const dzial = otoP.podajacy.kto === "dzialacz"; // chłopcy od piłek (mniejsi), z zapasową piłką w dłoni
+      const p = stworzPostac({ dna: dnaTla("inna", idM, 300 + i), osoba: `chlopiec-${idM}-${i}`, ...(dzial ? { rola: "sztab" as const, cywil: true } : {}), koszulka: dzial ? (i % 2 ? "#2b3038" : "#3b4250") : i % 2 ? "#e8e8e8" : kd ? barwyKlubu(kd.nazwa)[0] : "#2050c0", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 1300 + i, model: true, lekka: ust.lekka });
+      p.g.scale.multiplyScalar(otoP.podajacy.skala); const zap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshLambertMaterial({ color: ust.pogoda === "snieg" ? 0xff7a1a : 0xf2f2f2 })); wDloni(p, 1, zap, 0.05);
+      const [pxP, pzP] = miejscePodajacego(otoP, i, DL, SZ), poz = new THREE.Vector3(pxP, 0, pzP);
       p.g.position.copy(poz); p.g.rotation.y = Math.atan2(-poz.x, -poz.z); p.g.traverse((o) => (o.castShadow = false)); scena.add(p.g); chlopcy.push({ p, baza: poz.clone() });
     }
     if (!ust.lekka) for (const sd of ["dom", "gosc"] as const) for (let i = 0; i < 2; i++) { // kierownik drużyny i asystent trenera (z notatnikiem) przy ławce
@@ -849,6 +854,10 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (p.rig) p.rig.maniera = true;
       p.g.position.set(sd === "dom" ? -13.6 + i * 0.9 : 12.6 + i * 0.9, 0, SZ / 2 + 2.0); p.g.rotation.y = Math.PI; p.g.userData.sd = sd; p.g.userData.rolaSztabu = i ? "asystent" : "kierownik"; scena.add(p.g); sztabLawki.push(p);
     }
+    if (otoP.podajacy.stojaki || otoP.rozgrzewka.trener) scena.add(rekwizytyPrzyBoisku(otoP, DL, SZ, ust.pogoda === "snieg" ? "#ff7a1a" : "#f2f2f2")); // system wielu piłek, strefa rozgrzewki
+    const tabR = tablicaReczna(); let tabRT = 0, tabRP: Postac | null = null; // ręczna tabliczka zmian (kierownik drużyny) — bez sędziego technicznego
+    const pokazTabR = (sd: "dom" | "gosc", a: string, b: string) => { const kp = sztabLawki.find((x) => x.g.userData.sd === sd && x.g.userData.rolaSztabu === "kierownik"); if (!kp) return; kp.g.add(tabR.obj); tabR.obj.position.set(0, 2.05, 0.2); tabR.pokaz(a, b); tabRP = kp; tabRT = 5; };
+    const racaM = racaNaMurawie(); scena.add(racaM.obj); // raca rzucona z sektora na murawę
     const intruz = stworzPostac({ dna: dnaTla("kibic", idM, 999), budowa: osobaTla("kibic", idM, 999).budowa, rola: "kibic", osoba: `intruz-${idM}`, koszulka: "#7a1f2b", spodenki: "#3a3a3a", getry: "#3a3a3a", nr: 0, seed: 777, model: true, cywil: true, lekka: ust.lekka }); intruz.g.visible = false; scena.add(intruz.g);
     let intruzT = 0, ostInc = (m.incydenty ?? []).length, interwencja: THREE.Vector3 | null = null, interwencjaT = 0;
     // sektorówka (oprawa) nad trybuną główną — na wyjście drużyn i pierwsze minuty
@@ -1716,6 +1725,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           const ps = postacie.get(x.schodzi); if (ps) ps.g.userData.doLinii = true;
           if (pw) { pw.g.position.set(1.2, 0, SZ / 2 + 1.1); pw.g.userData.czekaDo = czas + 3.4; } // wchodzący czeka przy linii obok sędziego technicznego
           kolejkaTab.push(() => rysujTab(String(s.zawodnicy[x.schodzi]?.numer ?? ""), String(s.zawodnicy[x.wchodzi]?.numer ?? "")));
+          if (!techniczny.g.visible && otoP.tablicaZmian === "reczna") pokazTabR(x.klubId === m.dom.klubId ? "dom" : "gosc", String(s.zawodnicy[x.schodzi]?.numer ?? ""), String(s.zawodnicy[x.wchodzi]?.numer ?? ""));
           przebitka = stan.current.kamera === "auto" ? { typ: "trener", t: 2.5, sd: x.klubId === m.dom.klubId ? "dom" : "gosc", potem: { typ: "lawka", t: 1.6, sd: x.klubId === m.dom.klubId ? "dom" : "gosc" } } : przebitka;
         }
         for (const [id, p] of postacie) {
@@ -1893,12 +1903,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         for (const gz of gniazdowi) { const zyw = 0.5 + (gz.gosc ? emG : emD); anim(gz.p, 0, dt); gz.p.g.position.y = gz.baza.y + Math.abs(Math.sin(czas * 4 * zyw)) * 0.18 * zyw; gest(gz.p, 1, [0.25, 0.25, 1]); gest(gz.p, 0, [-0.3, 1, 0.3 + Math.abs(Math.sin(czas * 6)) * 0.5 * zyw]); } // megafon przy ustach, druga ręka nakręca młyn
       }
       // rozgrzewka: od 55. minuty po dwóch rezerwowych z każdej drużyny truchta przy linii, przy chorągiewce rożnej
-      if (!rozgrzewkaStart && m.polowa === 2 && m.min >= 55 && !m.koniec) {
+      if (!rozgrzewkaStart && ((m.polowa === 2 && m.min >= otoP.rozgrzewka.odMin) || rozgWymus) && !m.koniec) {
         rozgrzewkaStart = true;
-        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < 2 && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const zn = znacznikiMeczu(strojUbioru(stroje.dom.pole), strojUbioru(stroje.gosc.pole), [stroje.dom.br.baza, stroje.gosc.br.baza], warunkiUb().organizator); nalozWierzch(p.rig, { rodzaj: "znacznik", kolor: zn[sd], dodatek: "#ffffff", herb: false, dlugi: false, rekaw: "brak" }, ust.lekka); } }
+        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < otoP.rozgrzewka.ile && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const zn = znacznikiMeczu(strojUbioru(stroje.dom.pole), strojUbioru(stroje.gosc.pole), [stroje.dom.br.baza, stroje.gosc.br.baza], warunkiUb().organizator); nalozWierzch(p.rig, { rodzaj: "znacznik", kolor: zn[sd], dodatek: "#ffffff", herb: false, dlugi: false, rekaw: "brak" }, ust.lekka); } }
       }
       { let j = 0; for (const p of rozgrzewka) { j++;
-        const sdX = p.g.userData.sd === "dom" ? -1 : 1, cel = tmp.set(sdX * (DL / 2 - 9 + Math.sin(czas * 0.22 + j * 1.3) * 6), 0, SZ / 2 + 2.3 + (j % 2) * 0.8);
+        const [rx, rz] = celRozgrzewki(otoP, p.g.userData.sd === "dom" ? "dom" : "gosc", j, czas, DL, SZ), cel = tmp.set(rx, 0, rz); // strefa rozgrzewki wg szczebla
         const d = p.g.position.distanceTo(cel); if (p.g.position.y !== 0) p.g.position.y = 0;
         if (d > 0.2) { p.g.position.add(tmp2.subVectors(cel, p.g.position).normalize().multiplyScalar(Math.min(d, 2.6 * dt))); obrocDo(p.g, Math.atan2(cel.x - p.g.position.x, cel.z - p.g.position.z), dt, 5); }
         anim(p, d > 0.2 ? 2.6 : 0, dt); } }
@@ -1915,6 +1925,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       for (const p of fotografowie) { const sx = Math.sign(p.g.position.x); anim(p, 0, dt); if (Math.sign(pilka.position.x) === sx && Math.abs(pilka.position.x) > 22) { gestZgiety(p, 0, [-0.25, -0.25, 1], [0.35, 0.85, 0.45]); gestZgiety(p, 1, [0.25, -0.3, 1], [-0.3, 0.6, 0.7]); obrocDo(p.g, Math.atan2(pilka.position.x - p.g.position.x, pilka.position.z - p.g.position.z), dt, 2); } }
       if (eskorta && wyjscie <= 2.4 && eskorta.obiekt.visible) { if (!eskorta.zejscie(dt, tunelEsk) && wyjscie <= 0) eskorta.obiekt.visible = false; } // dzieci schodzą do tunelu
       for (const x of chlopcy) { anim(x.p, 0, dt); if (autKierT > 1.6 && x.p.g.position.distanceTo(pilka.position) < 22) { x.p.poza = "aut"; x.p.pozaT = 0.5; } }
+      tabRT = Math.max(0, tabRT - dt); tabR.obj.visible = tabRT > 0; if (tabRT > 0 && tabRP?.rig) { tabRP.poza = "trzymaSzal"; tabRP.pozaT = 0.2; } // kierownik z tabliczką nad głową
       for (const p of sztabLawki) { const sdS = p.g.userData.sd as "dom" | "gosc";
         if (p.g.userData.czerwonaSztab && kartkaT <= 0) { delete p.g.userData.czerwonaSztab; naTrybune(p, sdS, false); }
         if (ruchTrybuny(p, dt)) continue;
@@ -1976,15 +1987,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         cienie4.count = n; cienie4.instanceMatrix.needsUpdate = true;
       }
       stad.aktualizuj(czas, emD, { emG, doping: Math.min(1, doping * 1.4), dopingG: Math.min(1, dopingG * 1.4), takt: 2.1, och: Math.min(1, ochT), gwizdy: Math.min(1, gwizdyT) }); stad.ledy?.aktualizuj(dt);
-      // trybuny (API stadionu): fala przy prowadzeniu gospodarzy / po golu, latarki wieczorem w ważnych meczach, wychodzenie przy wysokiej porażce
-      if (klatkaNr % 10 === 0) {
-        const prow = m.gd - m.gg;
-        if (falaT <= 0 && !m.koniec && gra && ((prow >= 2 && Math.random() < 0.004) || (golSd === "dom" && celebracja > 0 && celebracja < 1 && Math.random() < 0.5))) falaT = 14;
-        stad.fala?.(falaT > 0 ? Math.min(1, falaT / 3, (14 - falaT) / 2) : 0);
-        const wazny = !!(ust.derby || m.puchar || ust.widzowie > 3000);
-        stad.latarki?.(!!(ust.wieczor || ust.noc) && wazny && (celebracja > 0 || falaT > 0 || m.min >= 85 || wyjscie > 0 || losT > 0));
-        const strata = m.gg - m.gd; stad.kibiceWychodza?.(strata >= 3 && m.polowa >= 2 && m.min >= 72 ? Math.min(0.55, (m.min - 72) / 18 * 0.22 * (strata - 1.5)) : 0);
-      }
+      // trybuny: reżyser reakcji (otoczenieMeczu/rezyserTrybun) — kartki, karne, VAR, koniec; fala, latarki i wychodzenie wg szczebla
+      { const r = rezTryb.krok(dt, m, { gra, celebracjaDom: golSd === "dom" && celebracja > 0 && celebracja < 1, akcjaPodBramka: Math.abs(pilka.position.x) > DL / 2 - 22, wieczor: !!(ust.noc || ust.wieczor || wieczor) });
+        emD = Math.max(emD, r.emD); emG = Math.max(emG, r.emG); ochT = Math.max(ochT, r.och); gwizdyT = Math.max(gwizdyT, r.gwizdy); doping = Math.max(doping, r.doping); dopingG = Math.max(dopingG, r.dopingG);
+        if (klatkaNr % 10 === 0) { stad.fala?.(Math.max(r.fala, falaT > 0 ? Math.min(1, falaT / 3, (14 - falaT) / 2) : 0)); stad.latarki?.(r.latarki); stad.kibiceWychodza?.(r.wychodza); }
+        for (const d of rezTryb.dzwieki()) { if (d.typ === "gwizdy") gwizdyTrybun(d.sila); else if (d.typ === "oklaski") oklaski(d.sila, 3); else reakcjaTrybun(d.typ, !!d.dom, d.sila); }
+        racaM.krok(dt); }
       falaT = Math.max(0, falaT - dt);
       if (stad.tablica && oprR && wersjaBelki !== wersjaRef.current) { wersjaBelki = wersjaRef.current; try { const sb = stanBelki(m); zegarBelki = sb.zegar + (sb.dolicz ?? ""); } catch { zegarBelki = undefined; } }
       if (stad.tablica) { const bie = (id: string) => m.gole.filter((g) => g.min >= m.min && g.klubId === id).length; stad.tablica(s.kluby[m.dom.klubId]?.skrot ?? "GOSP", s.kluby[m.gosc.klubId]?.skrot ?? "GOŚĆ", Math.max(golTab[0], m.gd - bie(m.dom.klubId)), Math.max(golTab[1], m.gg - bie(m.gosc.klubId)), m.min, m.karne ? `${m.karne.d.filter(Boolean).length}:${m.karne.g.filter(Boolean).length}` : undefined, oprR ? { tlo: oprR.paleta.tlo, akcent: oprR.paleta.akcent, wynikTlo: oprR.paleta.wynikTlo, wynikTekst: oprR.paleta.wynikTekst, napis: oprR.krotka + (oprR.faza ? ` · ${oprR.faza}` : ""), zegar: zegarBelki } : undefined); }
@@ -2157,6 +2165,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         return wyn.sort((a, b) => b.trojkaty - a.trojkaty).slice(0, 40); },
       stanPowtorki: () => ({ trwa: powtorka > 0, ujecie: ujI, kamera: ujPowt[ujI]?.kam ?? (powtorka > 0 ? "bramka" : ""), postep: powtT1 > powtT0 ? +((powtT - powtT0) / (powtT1 - powtT0)).toFixed(3) : 0 }),
       ruch: () => ({ t: czas, p: [...postacie.values()].map((x) => [+x.g.position.x.toFixed(3), +x.g.position.z.toFixed(3)] as [number, number]), k: cam.position.toArray().map((v) => +v.toFixed(3)) as [number, number, number] }),
+      otoczenie: { stan: () => ({ plan: otoP, dl: DL, szer: SZ, log: rezTryb.log.slice(-40) }), wymus: (typ: string) => { if (typ === "zmiana") { const nr = (sd: "dom" | "gosc", i: number) => String(s.zawodnicy[m[sd].lawka[i] ?? m[sd].naBoisku[i]]?.numer ?? ""); kolejkaTab.push(() => rysujTab("9", nr("dom", 0))); if (!techniczny.g.visible) pokazTabR("dom", "9", nr("dom", 0)); return; } if (typ === "rozgrzewka") { rozgWymus = true; return; } if (typ === "raca") { racaM.start(DL / 2 - 12, -SZ / 2 + 4); return; } if (typ === "gol") { radoscTrenera = "dom"; radoscT = 4; } rezTryb.wymus(typ); } },
       murawa: () => wmM, murawaTest: (wzor: string, logo: boolean) => { for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: wzor as never, logo, pasy: 12 }); return true; },
       cieszynka: (typ: number, wariant = "brak") => { if (celebracja > 0 || powtorka > 0) return null; const id = [...m.dom.naBoisku].reverse().find((x) => s.zawodnicy[x]?.poz !== "BR" && postacie.get(x)); if (!id) return null;
         strzelec = id; golSd = "dom"; planC = { typ: Math.max(0, Math.min(6, typ)) as PlanCieszynki["typ"], wariant: wariant as PlanCieszynki["wariant"], koledzy: typ !== 6 }; cieszynka = planC.typ; celebracja = 4.2; celebrT = 0; cieszTest = true;
