@@ -1,0 +1,245 @@
+// TWARZ ŻYWA — dopracowanie twarzy modeli 3D (mecz, ławka, sędziowie, trenerzy; też rozmowy i zdjęcie drużyny):
+//  • LOD z wielkości głowy na ekranie: plan ogólny bez mimiki i bez morfów tożsamości (tańszy shader wierzchołków, zero pracy
+//    procesora), plan średni z wzmocnioną mimiką, zbliżenie z pełnym detalem skóry (zmarszczki wiekowe i mimiczne, piegi,
+//    pieprzyki, blizna — te same co na portrecie), potem, rumieńcem i bladością;
+//  • oczy: mruganie z tempem osoby (rzadziej w skupieniu, częściej w zmęczeniu, z mrugnięciem przy sakkadzie), ruch gałek
+//    za piłką (sakkady + śledzenie), w zbliżeniu lekki skręt głowy, gdy piłka ucieka z pola widzenia;
+//  • emocje meczowe (emocjeMeczu.ts) rzutowane na 12 morfów modelu i na farbę skóry (mrużenie, lwia zmarszczka, kurze łapki);
+//  • zadyszka: usta otwarte w rytmie oddechu z wysiłku i zmęczenia (rig.wysilek / rig.zmeczenie / rig.oddechF).
+// Bez nowych atrybutów wierzchołków (iOS: limit 16) — tylko uniformy i gałęzie shadera zależne od uniformu „detal”.
+// Podpięcie: twarzModelu.ustawTwarz (hak: uniformy + GLSL_ZYWA + klatka), zawodnik3d.stworzPostac (polaczRig),
+// Mecz3D (ustawCelWzroku — piłka; zbliżenia kamery TV: zblizeniaTwarzy.ts).
+import * as THREE from "three";
+import type { ParametryTwarzy } from "../twarzParametry";
+import type { Rig } from "../pilkarzModel";
+import {
+  EMOCJE_MECZU, MORFY_MIMIKI_MODELU, krokMrugania, krokWzroku, nowyMruganie, nowyWzrok, oddechUst, pikseleGlowy, poziomLod, przesuniecieTeczowki, rzutMimiki,
+  skoraWysilku, wzmocnienieLod, ZAKRES_OKA, type EmocjaZywa, type LodTwarzy, type MimikaSkory,
+} from "./emocjeMeczu";
+
+export { EMOCJE_MECZU, type EmocjaZywa, type LodTwarzy } from "./emocjeMeczu";
+
+/** GLSL wstawiany do shadera twarzy (twarzModelu: przed twarzKolor; korzysta z szumT i vTw). */
+export const GLSL_ZYWA = /* glsl */ `
+uniform vec4 uZOko;   // otwarcie oka L, P (1 — zwykłe), przesunięcie tęczówki x, y [m, układ głowy portretu]
+uniform vec4 uZMim;   // mimika na skórze: czoło, lwia zmarszczka, kurze łapki, bruzdy nosowo-wargowe
+uniform vec4 uZSkora; // detal (0/1 — zbliżenie), rumieniec, pot, bladość
+uniform vec4 uZStarz; // wiek (generator starzenia): czoło, kurze łapki, bruzdy, lwia zmarszczka
+uniform vec4 uZDet;   // piegi, ziarno, rumieniec stały, mrużenie (dolna powieka w górę)
+uniform vec4 uZPiep0, uZPiep1, uZPiep2, uZPiep3; // pieprzyki (osobne uniformy — indeksowanie tablic uniformów zawodzi w części sterowników)
+uniform vec4 uZBlizna;
+uniform vec4 uZUsta;  // otwarcie ust (e_szczeka po mowie i oddechu), -, -, -
+float zOtw(float x){ return max(x > 0.0 ? uZOko.x : uZOko.y, 0.0); }
+vec2 zWzrok(float x){ return vec2(uZOko.z * sign(x), uZOko.w); }
+// wnętrze ust: pas styku warg (w spoczynku 5 mm) rozciągany przy otwarciu — ciemny jak jama ustna, nie różowa „warga-język”
+float zUsta(vec3 p, float ax){ return uZUsta.x <= 0.02 ? 0.0 : smoothstep(0.0022, 0.001, abs(p.y + 0.0712) - (p.y < -0.0712 ? 0.0006 : 0.0)) * smoothstep(0.024, 0.016, ax) * step(0.008, p.z) * smoothstep(0.04, 0.3, uZUsta.x); }
+float zDolna(){ return 1.0 - uZDet.w * 0.45; }
+float zPieprz(vec4 m, vec2 q){ return m.w > 0.0 ? 1.0 - smoothstep(m.w * 0.4, m.w, length(q - m.xy)) : 0.0; }
+vec3 zywaPodklad(vec3 alb, vec3 p, float ax){
+  float tw = smoothstep(-0.04, 0.0, p.z);
+  float pol = exp(-pow(length(vec2(ax - 0.04, p.y + 0.03)) / 0.024, 2.0)) * tw;
+  float nos = exp(-pow(length(vec2(ax, p.y + 0.035)) / 0.014, 2.0)) * tw;
+  float czol = smoothstep(-0.01, 0.05, p.y) * smoothstep(0.065, 0.03, ax) * tw;
+  // rumieniec (stały z portretu + wysiłek/złość) i bladość (ból) — także w planie średnim (widać z daleka)
+  alb *= mix(vec3(1.0), vec3(1.17, 0.86, 0.84), clamp((pol + nos * 0.6) * (uZDet.z * 0.5 + uZSkora.y) + czol * uZSkora.y * 0.4, 0.0, 1.0));
+  alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.55, 0.15))) * vec3(0.97, 1.0, 1.03) * 1.05, uZSkora.w * 0.5 * tw);
+  if (uZSkora.x < 0.5) return alb;
+  // ——— zbliżenie: zmarszczki (wiek + mimika), piegi, pieprzyki, blizna — wzory jak w portrecie 3D (twarz3d.ts, FS_SKORA) ———
+  float q = p.y + 0.004; // górna część twarzy modelu leży ~4 mm niżej niż na głowie portretowej (oko, brwi)
+  // czoło: miękkie fałdy (bez twardych krawędzi), wygaszane ku brwiom, skroniom i linii włosów; siła z wieku i z uniesienia brwi
+  float czolo = smoothstep(0.026, 0.046, q) * smoothstep(0.082, 0.056, q) * smoothstep(0.058, 0.02, ax) * tw;
+  float fz = (q + szumT(p * 60.0) * 0.004) * 6.2832 / 0.0085;
+  float linieCz = pow(abs(sin(fz)), 3.0) * (0.6 + 0.4 * szumT(p * vec3(90.0, 30.0, 90.0))), grzbiet = pow(abs(cos(fz)), 4.0);
+  float kurze = smoothstep(0.016, 0.0, abs(length(vec2(ax - 0.05, q)) - 0.009)) * pow(abs(sin(atan(q, ax - 0.05) * 7.0 + szumT(p * 200.0))), 4.0) * smoothstep(0.044, 0.05, ax) * tw;
+  vec2 b0 = vec2(0.018, -0.038), b1 = vec2(0.033, -0.078); vec2 pa = vec2(ax, p.y) - b0, ba = b1 - b0; float hh = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  float bruzda = smoothstep(0.0045, 0.0, length(pa - ba * hh)) * tw;
+  float lwia = smoothstep(0.0045, 0.0, abs(ax - 0.0045 - 0.0015 * sin(p.y * 300.0))) * smoothstep(0.006, 0.014, q) * smoothstep(0.038, 0.024, q) * tw;
+  float aCz = clamp(uZStarz.x * 0.7 + uZMim.x * 0.8, 0.0, 1.1), aKu = clamp(uZStarz.y * 0.9 + uZMim.z, 0.0, 1.3);
+  float aBr = clamp(0.12 + uZStarz.z * 0.85 + uZMim.w * 0.8, 0.0, 1.4), aLw = clamp(uZStarz.w * 0.8 + uZMim.y, 0.0, 1.3);
+  alb *= 1.0 - (czolo * (linieCz * 0.075 - grzbiet * 0.02) * aCz + kurze * 0.24 * aKu + bruzda * 0.22 * aBr + lwia * 0.2 * aLw);
+  float piegiR = smoothstep(0.0, 0.05, p.z + 0.02) * (exp(-pow(length(vec2(ax - 0.025, p.y + 0.025)) / 0.035, 2.0)) + 0.3);
+  float pg = smoothstep(0.55, 0.8, szumT(p * 520.0 + uZDet.y * 50.0)) * piegiR * uZDet.x;
+  alb *= mix(vec3(1.0), vec3(0.72, 0.58, 0.46), pg * 0.7);
+  alb *= mix(vec3(1.0), vec3(0.4, 0.28, 0.22), (zPieprz(uZPiep0, p.xy) + zPieprz(uZPiep1, p.xy) + zPieprz(uZPiep2, p.xy) + zPieprz(uZPiep3, p.xy)) * 0.85 * tw);
+  if (uZBlizna.w > 0.0) { vec2 qb = p.xy - uZBlizna.xy; float a = uZBlizna.z; vec2 r = vec2(cos(a) * qb.x + sin(a) * qb.y, -sin(a) * qb.x + cos(a) * qb.y);
+    float bl = smoothstep(0.0011, 0.0003, abs(r.y)) * smoothstep(uZBlizna.w, uZBlizna.w * 0.7, abs(r.x)) * tw; alb = mix(alb, alb * vec3(1.25, 1.05, 1.02), bl * 0.8); }
+  return alb;
+}
+// pot: połysk czoła, nosa i policzków (mniejsza szorstkość) — tylko materiały PBR
+float zPolysk(float r){
+  vec3 p = vTw; float ax = abs(p.x);
+  if (uZSkora.z <= 0.01 || p.y < -0.13 || p.y > 0.11 || ax > 0.09 || p.z < -0.03) return r;
+  float tw = smoothstep(-0.03, 0.0, p.z);
+  float strefa = (smoothstep(-0.005, 0.045, p.y) * smoothstep(0.065, 0.035, ax) + exp(-pow(length(vec2(ax, p.y + 0.03)) / 0.012, 2.0)) + 0.35) * tw;
+  float kropl = uZSkora.x > 0.5 ? smoothstep(0.55, 0.85, szumT(p * 260.0)) : 0.5;
+  return mix(r, r * 0.35, clamp(uZSkora.z * strefa * (0.6 + 0.5 * kropl), 0.0, 0.85));
+}
+`;
+
+/** Uniformy twarzy żywej (wspólne dla skóry i czapki włosów jednej osoby — te same obiekty { value }). */
+export interface UniformyZywe {
+  uZOko: { value: THREE.Vector4 }; uZMim: { value: THREE.Vector4 }; uZSkora: { value: THREE.Vector4 }; uZStarz: { value: THREE.Vector4 };
+  uZDet: { value: THREE.Vector4 }; uZUsta: { value: THREE.Vector4 }; uZPiep0: { value: THREE.Vector4 }; uZPiep1: { value: THREE.Vector4 }; uZPiep2: { value: THREE.Vector4 }; uZPiep3: { value: THREE.Vector4 }; uZBlizna: { value: THREE.Vector4 };
+}
+
+/** Losowanie jak w portrecie 3D (twarz3d.losowyZ) — pieprzyki w tych samych miejscach co na portrecie. */
+function losowyZ(z: number) { let a = Math.floor(z * 1e6) >>> 0; return () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; }; }
+
+/** Uniformy osoby: stałe (wiek, piegi, pieprzyki, blizna — z parametrów portretu) i zmienne (oczy, mimika, skóra). */
+export function uniformyZywe(p: ParametryTwarzy): UniformyZywe {
+  const a = p.starzenie, z = p.zmarszczki;
+  const piep = Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)); // w = 0 — brak pieprzyka (Vector4 domyślnie ma w = 1!)
+  const R = losowyZ(p.ziarno);
+  for (let i = 0; i < Math.min(4, p.pieprzyki); i++) { const x = (R() * 2 - 1) * 0.06, y = -0.1 + R() * 0.17; R; piep[i].set(x, y, 0, 0.0012 + R() * 0.0012); }
+  const bl = p.blizna;
+  return {
+    uZOko: { value: new THREE.Vector4(1, 1, 0, 0) }, uZMim: { value: new THREE.Vector4() }, uZSkora: { value: new THREE.Vector4(1, 0, 0, 0) },
+    uZStarz: { value: new THREE.Vector4(a?.czolo ?? z * 0.7, a?.kurze ?? z * 0.6, a?.bruzdy ?? z * 0.7, a?.lwia ?? z * 0.4) },
+    uZDet: { value: new THREE.Vector4(p.piegi, p.ziarno, p.rumieniec, 0) }, uZUsta: { value: new THREE.Vector4(0, 0, 0, 0) }, uZPiep0: { value: piep[0] }, uZPiep1: { value: piep[1] }, uZPiep2: { value: piep[2] }, uZPiep3: { value: piep[3] },
+    uZBlizna: { value: new THREE.Vector4(...((bl === 1 ? [0.036, 0.02, 1.2, 0.008] : bl === 2 ? [-0.045, -0.04, 0.5, 0.01] : bl === 4 ? [0.008, -0.11, 0.2, 0.007] : [0, 0, 0, 0]) as [number, number, number, number])) },
+  };
+}
+
+/** Doklejka do onBeforeCompile materiału twarzy: połysk potu w szorstkości (tylko MeshStandardMaterial). */
+export function doklejPolysk(fragmentShader: string): string {
+  return fragmentShader.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = zPolysk(roughnessFactor);");
+}
+
+// ——— cel wzroku sceny (piłka) ———
+const celeWzroku = new WeakMap<THREE.Object3D, THREE.Object3D | THREE.Vector3>();
+/** Cel spojrzeń wszystkich postaci sceny (mecz: piłka). null — każdy patrzy przed siebie i się rozgląda. */
+export function ustawCelWzroku(scena: THREE.Object3D, cel: THREE.Object3D | THREE.Vector3 | null) { if (cel) celeWzroku.set(scena, cel); else celeWzroku.delete(scena); }
+
+/** Statystyka LOD (studio: ile twarzy na którym poziomie w ostatniej klatce) i licznik czasu pracy klatek twarzy. */
+export const statTwarzy = { lod: [0, 0, 0] as [number, number, number], ms: 0, klatki: 0, ramka: -1 };
+if (typeof window !== "undefined") (window as unknown as { __twarze?: typeof statTwarzy }).__twarze = statTwarzy; // studio: scripts/twarze-mecz/mecz.mjs
+
+const _M = new THREE.Matrix4(), _Mi = new THREE.Matrix4(), _v = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, "YXZ");
+/** Morfy, które zostają w planie ogólnym (sylwetka głowy: objętość włosów, tusza, kształt czaszki). */
+const MORFY_DALEKO = ["lysy", "tusza", "glowa_szer", "glowa_dl", "kobieta"];
+
+export interface OpcjeZywej {
+  p: ParametryTwarzy;
+  /** siatka skóry (głowa) — położenie i kość głowy do wzroku */ skora: THREE.Mesh;
+  /** wagi morfów tożsamości (ustawiane przy powrocie z planu ogólnego) */ baza: Record<string, number>;
+  /** ustawia wagi morfów na wszystkich siatkach twarzy */ ustaw: (w: Record<string, number>) => void;
+  uni: UniformyZywe;
+  /** układ głowy portretu → geometria modelu: x_model = x_portret / S + T */ S: number; T: THREE.Vector3;
+  /** zmiana poziomu szczegółu (twarzModelu: gęstsze karty włosów w zbliżeniu) */
+  naLod?: (l: LodTwarzy, poprz: LodTwarzy) => void;
+}
+
+export interface TwarzZywa {
+  lod: LodTwarzy;
+  emocja: EmocjaZywa;
+  rig?: Rig;
+  /** Poziom szczegółu w tej klatce (przy zmianie przestawia morfy: plan ogólny bez mimiki i morfów tożsamości). */
+  sprawdzLod(r: THREE.WebGLRenderer, cam: THREE.Camera): LodTwarzy;
+  /** Klatka (poziom ≥ 1): `w` — wagi mimiki (morfyMimiki + mowa) do zmiany w miejscu; ustawia uniformy oczu i skóry. */
+  klatka(w: Record<string, number>, dt: number, r: THREE.WebGLRenderer, scena: THREE.Object3D): void;
+  /** Wymusza poziom szczegółu (studio, zdjęcia; null — automatycznie). */
+  wymusLod(l: LodTwarzy | null): void;
+  /** Ustawia bieżące spojrzenie (studio): kąty [rad] względem twarzy albo null. */
+  wymusWzrok(k: { yaw: number; pitch: number } | null): void;
+  mrugnij(): void;
+}
+
+/** Sterownik twarzy żywej jednej osoby. */
+export function twarzZywa(o: OpcjeZywej): TwarzZywa {
+  const { p, uni } = o;
+  const sm = o.skora as THREE.SkinnedMesh;
+  const glowa = sm.isSkinnedMesh ? sm.skeleton.bones.find((b) => b.name === "head") ?? null : null;
+  const ik = glowa ? sm.skeleton.bones.indexOf(glowa) : -1;
+  const okoG = new THREE.Vector3(0, -0.0032, 0.02).divideScalar(o.S).add(o.T); // środek między oczami w geometrii modelu
+  const mrug = nowyMruganie(p.ziarno), wz = nowyWzrok(p.ziarno);
+  const mim: MimikaSkory = { czolo: 0, lwia: 0, kurze: 0, bruzdy: 0, mruz: 0, szer: 0 };
+  const daleko: Record<string, number> = {}; for (const k of Object.keys(o.baza)) daleko[k] = MORFY_DALEKO.includes(k) ? o.baza[k] : 0;
+  for (const k of MORFY_MIMIKI_MODELU) daleko[k] = 0;
+  let lod: LodTwarzy = 1 /* pierwsza klatka mierzy poziom; 1 — bez gęstych włosów na starcie */, wymus: LodTwarzy | null = null, wzrokW: { yaw: number; pitch: number } | null = null, nr = 0;
+  let otw = 1, glowaYaw = 0, glowaPitch = 0, glowaWpis: { q: THREE.Quaternion; baza: THREE.Quaternion } | null | undefined;
+  const ciemna = Math.max(0, Math.min(1, (0.55 - (p.skora[0] * 0.3 + p.skora[1] * 0.55 + p.skora[2] * 0.15)) / 0.3));
+  const ziel: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 };
+  const api: TwarzZywa = {
+    lod, emocja: {},
+    wymusLod(l) { wymus = l; },
+    wymusWzrok(k) { wzrokW = k; },
+    mrugnij() { if (mrug.faza < 0) mrug.faza = 0; },
+    sprawdzLod(r, cam) {
+      nr++;
+      // poziom szczegółu z wielkości głowy na ekranie (co 4. klatkę; głowa z macierzy kości — bez przeliczeń)
+      if (nr % 4 === 1 || wymus != null) {
+        let l: LodTwarzy;
+        if (wymus != null) l = wymus;
+        else {
+          const m = (glowa ?? sm).matrixWorld.elements; _v.set(m[12], m[13], m[14]);
+          const odl = _v.distanceTo(cam.position);
+          const fov = (cam as THREE.PerspectiveCamera).isPerspectiveCamera ? (cam as THREE.PerspectiveCamera).fov / Math.max(0.01, (cam as THREE.PerspectiveCamera).zoom) : 30;
+          l = poziomLod(pikseleGlowy(odl, fov, r.domElement.height || 800), lod);
+        }
+        if (l !== lod) {
+          if (l === 0) { o.ustaw(daleko); uni.uZSkora.value.x = 0; }
+          else if (lod === 0) o.ustaw(o.baza);
+          const poprz = lod; lod = l; api.lod = l; o.naLod?.(l, poprz);
+        }
+      }
+      const f = r.info.render.frame; if (statTwarzy.ramka !== f) { statTwarzy.ramka = f; statTwarzy.lod[0] = statTwarzy.lod[1] = statTwarzy.lod[2] = 0; }
+      statTwarzy.lod[lod]++;
+      return lod;
+    },
+    klatka(w, dt, _r, scena) {
+      const t0 = performance.now();
+      const e = api.emocja, rig = api.rig;
+      // rzut mimiki na morfy modelu i skórę (mrużenie, nos, policzki); w planie średnim wzmocniona
+      rzutMimiki(w, wzmocnienieLod(lod), mim);
+      const bol = e.bol ?? 0, zm = e.zmeczenie ?? 0;
+      // zadyszka: usta w rytmie oddechu (wysiłek z biegu, zmęczenie z kondycji i minuty)
+      const wys = rig?.wysilek ?? 0, zmR = rig?.zmeczenie ?? 0;
+      const odd = oddechUst(wys, Math.max(zmR, zm * 0.7), rig?.oddechF ?? 0); if (odd > 0) w.e_szczeka = Math.min(1, Math.max(w.e_szczeka ?? 0, odd + (w.e_szczeka ?? 0) * 0.5));
+      // wzrok za piłką (gałki), w zbliżeniu też głowa; w planie średnim co drugą klatkę
+      let cel: { yaw: number; pitch: number } | null = wzrokW;
+      const celS = !wzrokW && !e.bezPilki ? celeWzroku.get(scena) : undefined;
+      if (celS && glowa && ik >= 0 && (lod === 2 || nr % 2 === 0)) {
+        _M.multiplyMatrices(sm.matrixWorld, sm.bindMatrixInverse).multiply(glowa.matrixWorld).multiply(sm.skeleton.boneInverses[ik]).multiply(sm.bindMatrix);
+        _Mi.copy(_M).invert();
+        if ((celS as THREE.Object3D).isObject3D) (celS as THREE.Object3D).getWorldPosition(_c); else _c.copy(celS as THREE.Vector3);
+        _c.applyMatrix4(_Mi).sub(okoG);
+        ziel.yaw = Math.atan2(_c.x, _c.z); ziel.pitch = Math.atan2(_c.y, Math.hypot(_c.x, _c.z));
+        // piłka za plecami — patrzy przed siebie (nie wykręca oczu)
+        cel = Math.abs(ziel.yaw) < 1.6 ? ziel : null;
+      } else if (celS && lod === 1) cel = { yaw: wz.celYaw, pitch: wz.celPitch };
+      const skok = krokWzroku(wz, dt, cel, e);
+      // głowa dogania wzrok w zbliżeniu (lekko, tylko gdy cel poza wygodnym zakresem oka)
+      if (lod === 2 && rig) {
+        const yH = cel ? Math.max(-0.45, Math.min(0.45, (cel.yaw - Math.sign(cel.yaw) * ZAKRES_OKA.yaw * 0.6) * 0.6)) * (Math.abs(cel.yaw) > ZAKRES_OKA.yaw * 0.6 ? 1 : 0) : 0;
+        const pH = -(e.wzrokDol ?? 0) * 0.3 + (cel ? Math.max(-0.25, Math.min(0.2, (cel.pitch - Math.sign(cel.pitch) * ZAKRES_OKA.pitch * 0.6) * 0.5)) * (Math.abs(cel.pitch) > ZAKRES_OKA.pitch * 0.6 ? 1 : 0) : 0);
+        const a = 1 - Math.exp(-dt * 4); glowaYaw += (yH - glowaYaw) * a; glowaPitch += (pH - glowaPitch) * a;
+        if (glowaWpis === undefined) { const wp = rig.postawa.find(([k]) => k.name === "head"); glowaWpis = wp ? { q: wp[1], baza: wp[1].clone() } : null; }
+        if (glowaWpis) { _e.set(-glowaPitch, glowaYaw, 0); glowaWpis.q.copy(glowaWpis.baza).multiply(_q.setFromEuler(_e)); }
+      } else if (glowaWpis && (Math.abs(glowaYaw) > 1e-3 || Math.abs(glowaPitch) > 1e-3)) {
+        glowaYaw *= 0.9; glowaPitch *= 0.9; _e.set(-glowaPitch, glowaYaw, 0); glowaWpis.q.copy(glowaWpis.baza).multiply(_q.setFromEuler(_e));
+      }
+      // mruganie (tempo osoby; skupienie rzadziej, zmęczenie i złość częściej; z dużą sakkadą)
+      const zamk = krokMrugania(mrug, dt, p.mimika.mruganie, { wpatrzenie: e.wpatrzenie, zmeczenie: Math.max(zm, zmR), zlosc: e.zlosc }, skok);
+      // powieki malowanego oka: mrużenie, ciężkie powieki, zaciśnięte przy bólu, szeroko w zdziwieniu
+      const otwCel = Math.max(0.05, 1 - mim.mruz * 0.42 - Math.max(zm, zmR * 0.6) * 0.22 - bol * 0.85 + mim.szer * 0.38);
+      otw += (otwCel - otw) * (1 - Math.exp(-dt * 10));
+      const o2 = otw * (1 - zamk);
+      const [tx, ty] = przesuniecieTeczowki(wz.yaw, wz.pitch);
+      uni.uZOko.value.set(o2, o2, tx, ty);
+      w.e_mrugL = Math.max(w.e_mrugL ?? 0, zamk * 0.55, bol * 0.5); w.e_mrugP = Math.max(w.e_mrugP ?? 0, zamk * 0.55, bol * 0.5);
+      // skóra: mimika, rumieniec, pot, bladość; detal tylko w zbliżeniu
+      const sk = skoraWysilku(e, wys, zmR, ciemna); sk.bladosc *= 1 - ciemna * 0.75; // ciemna karnacja nie „szarzeje”
+      uni.uZMim.value.set(mim.czolo, Math.max(mim.lwia, bol * 0.7), Math.max(mim.kurze, bol * 0.8), mim.bruzdy);
+      uni.uZSkora.value.set(lod === 2 ? 1 : 0, sk.rumieniec, sk.pot, sk.bladosc);
+      uni.uZDet.value.w = Math.max(mim.mruz, bol * 0.8);
+      // usta: model nie ma zębów ani języka — w zbliżeniu otwarcie umiarkowane (krzyk czytelny, bez „wywalonej” wargi)
+      if (lod === 2) w.e_szczeka = Math.min(w.e_szczeka ?? 0, 0.45);
+      uni.uZUsta.value.x = w.e_szczeka ?? 0;
+      statTwarzy.ms += performance.now() - t0; statTwarzy.klatki++;
+    },
+  };
+  return api;
+}
+
+/** Emocja meczowa po nazwie (EMOCJE_MECZU) albo obiekt (zgodność z EMOCJE z twarzModelu). */
+export const emocjaMeczu = (n: string): EmocjaZywa | undefined => EMOCJE_MECZU[n];

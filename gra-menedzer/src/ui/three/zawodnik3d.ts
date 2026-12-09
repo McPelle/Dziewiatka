@@ -33,7 +33,7 @@ export function stworzPostac(o: { budowa?: BudowaCiala; skocz?: number; sponsor?
       // twarz z DNA osoby (ta sama co na portrecie): morfy kształtu, karnacja, włosy, mimika i mruganie
       let twarzM: TwarzModelu | null = null;
       if (!o.bezTwarzy) { try { twarzM = ustawTwarz(md.g, o.twarzOs ?? { dna: o.dna, seed: o.osoba ?? `seed:${o.seed}`, rola: o.rola }); } catch { twarzM = null; } }
-      if (twarzM) md.g.userData.twarz = twarzM;
+      if (twarzM) { md.g.userData.twarz = twarzM; if (twarzM.zywa) twarzM.zywa.rig = md.rig; } // twarz żywa: zadyszka i pot z wysiłku postaci
       // kołnierzyk: kolor skóry nad gładkim dekoltem = kolor skóry tej postaci (po nałożeniu karnacji przez twarz)
       { let kolS: THREE.Color | undefined; const kos: THREE.Material[] = [];
         md.g.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (!mm) return; if (mm.name === "Skora" || mm === (md.rig as unknown as { _s?: unknown })._s) kolS ??= mm.color; if (mm.userData?.kolorSkoryDekoltu) kos.push(mm); });

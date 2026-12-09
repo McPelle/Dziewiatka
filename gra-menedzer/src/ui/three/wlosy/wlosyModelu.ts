@@ -17,20 +17,27 @@ export function maKartyWScenie(p: ParametryTwarzy): boolean { return stylObjetos
 export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color): THREE.Mesh | null {
   if (!maKartyWScenie(p)) return null;
   const tex = teksturaWlosow(); if (!tex) return null;
-  const k = kluczKart(p, LOD_SCENY);
+  const geo = geometriaWlosow(p, LOD_SCENY); if (!geo) return null;
+  const mat = new THREE.MeshStandardMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.6, metalness: 0 });
+  mat.name = "WlosyKarty";
+  const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = false; m.userData.czesc = "WlosyKarty";
+  return m;
+}
+
+/** Geometria kart włosów osoby w danym poziomie szczegółu (wspólna, w pamięci podręcznej). Zbliżenie twarzy (twarzMeczu) bierze
+ *  gęstość portretu (lod 1) — rzadkie, szerokie karty planu sceny z bliska wyglądają jak kolce. */
+export function geometriaWlosow(p: ParametryTwarzy, lod: number): THREE.BufferGeometry | null {
+  const k = kluczKart(p, lod);
   let geo = geometrie.get(k);
   if (!geo) {
-    const w = kartyOsoby(p, LOD_SCENY); if (!w || !w.nV) return null;
+    const w = kartyOsoby(p, lod); if (!w || !w.nV) return null;
     geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(w.base, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(w.uv, 2));
     geo.setIndex(new THREE.BufferAttribute(w.idx, 1)); geo.computeVertexNormals(); geo.computeBoundingSphere();
     geometrie.set(k, geo);
     if (geometrie.size > 80) { const [k0, g0] = geometrie.entries().next().value as [string, THREE.BufferGeometry]; geometrie.delete(k0); g0.dispose(); }
   }
-  const mat = new THREE.MeshStandardMaterial({ color: kolor, map: tex, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.6, metalness: 0 });
-  mat.name = "WlosyKarty";
-  const m = new THREE.Mesh(geo, mat); m.name = "wlosyKarty"; m.castShadow = false; m.receiveShadow = false; m.userData.czesc = "WlosyKarty";
-  return m;
+  return geo;
 }
 
 /** Przyczepia siatkę (w układzie głowy portretowej) do kości głowy modelu: x_model = x_portret / S + T (dopasowanie z twarzModelu). */

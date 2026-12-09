@@ -418,13 +418,17 @@ if (uProj > 0.5) { // projekt kompletu (przód/tył z jednej tekstury, jak stroj
 if ((uWzor > 0.5 && uWzor < 1.5 && fract((vPozM.x + 0.5) * 7.5) > 0.5 && abs(vPozM.x) < 0.2) || (uWzor > 1.5 && abs(vPozM.x) > 0.21)) diffuseColor.rgb = uDod;
 if (vPozM.y > 1.45 && abs(vPozM.x) < 0.17) {
   float kat = atan(vPozM.x, vPozM.z - 0.005);
-  float yd = 1.566 + 0.042 * (1.0 - cos(kat)) * 0.5 - 0.012 * exp(-kat * kat * 9.0); // gładki dekolt (lekko w serek z przodu)
+  // dekolt przy szyi (twarze-mecz): górna krawędź siatki koszulki to ok. 1,588 z przodu i 1,629 z tyłu, skóra szyi od 1,585 — kołnierz
+  // przylega jak na portrecie: ściągacz sięga krawędzi siatki (bez beżowego pasa skóry na koszulce), wnętrze kołnierza ciemniejsze
+  float yd = 1.580 + 0.044 * (1.0 - cos(kat)) * 0.5 - 0.006 * exp(-kat * kat * 9.0);
   float d = vPozM.y - yd;
-  float sciagacz = smoothstep(-0.021, -0.017, d) * (1.0 - smoothstep(-0.0015, 0.0005, d));
+  float sciagacz = smoothstep(-0.0105, -0.0075, d);
   diffuseColor.rgb = mix(diffuseColor.rgb, uDod * 0.92, sciagacz);
-  diffuseColor.rgb = mix(diffuseColor.rgb, uSk, smoothstep(-0.0005, 0.0015, d));
-}`);
+  diffuseColor.rgb = mix(diffuseColor.rgb, uDod * 0.6, smoothstep(0.006, 0.012, d) * 0.35); // krawędź kołnierza od strony szyi w cieniu
+}
+if (!gl_FrontFacing) diffuseColor.rgb = (vPozM.y > 1.45 ? uDod : diffuseColor.rgb) * 0.3; // wnętrze koszulki widoczne nad kołnierzem — ciemne, nie tło`);
   };
+  m.side = THREE.DoubleSide; // szpara między kołnierzem a szyją: widać wnętrze koszulki, nie tło (tylne ściany zasłonięte — tani test głębi)
   if (projekt) m.userData.uProj = projekt.gotowe;
   m.customProgramCacheKey = () => projekt ? "stroj|proj" : "stroj";
   return m;
