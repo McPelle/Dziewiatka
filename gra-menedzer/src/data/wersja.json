@@ -1,5 +1,5 @@
 {
-  "numer": "1.0",
+  "numer": "1.1",
   "data": "09.12.2026",
   "wydana": true,
   "coNowego": [
@@ -11,6 +11,18 @@
     "Poprawki: okna transferowe w przerwie zimowej, cele zarządu, siła rezerw i teksty wiadomości"
   ],
   "historia": [
+    {
+      "numer": "1.1",
+      "data": "09.12.2026",
+      "coNowego": [
+        "Każdy klub ma własny kołnierz koszulki: różne kroje i wykończenia, także w strojach reprezentacji",
+        "Korki i sprzęt: buty różnych marek, nowy ekran sprzętu w profilu zawodnika, a stan butów ma wpływ na ryzyko urazu",
+        "Stroje meczowe bliżej realiów: reklama na piersi według przepisów, ubiór na pogodę (termo, czapki, ochraniacze)",
+        "Nowa ekonomia: rachunek wyników sezonu w Finansach i te same zasady pieniędzy dla Ciebie i klubów AI",
+        "Asystent trenera w trybie AUTO dobiera taktykę i zmiany, a przed meczem przygotowuje odprawę",
+        "Poprawki: okna transferowe w przerwie zimowej, cele zarządu, siła rezerw i teksty wiadomości"
+      ]
+    },
     {
       "numer": "1.0",
       "data": "09.12.2026",
