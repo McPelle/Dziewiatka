@@ -162,7 +162,7 @@ async function testProfilu(przegl, url, profil, pelny) {
   if (!wynik.kroki.at(-1).ok && !(await strona.getByText("Nowa kariera").first().isVisible().catch(() => false))) { await kontekst.close(); return wynik; }
   if (NUMER_WERSJI) await krok("numer wersji w menu", async () => {
     const t = await strona.innerText("body").catch(() => "");
-    const m = /Wersja (\d+\.\d+)/.exec(t);
+    const m = /Wersja (\d+\.\d+(?:\.\d+)?)/.exec(t);
     if (!m) throw new Error(`brak „Wersja ${NUMER_WERSJI}” w stopce menu`);
     if (m[1] !== NUMER_WERSJI) throw new Error(`menu pokazuje „Wersja ${m[1]}”, a wersja.json ma ${NUMER_WERSJI}`);
     return `Wersja ${m[1]} = wersja.json`;
