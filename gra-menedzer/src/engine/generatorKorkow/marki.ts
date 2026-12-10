@@ -132,14 +132,33 @@ for (const m of MARKI) m.logo = true;
 export const MARKA = Object.fromEntries(MARKI.map((m) => [m.id, m])) as Record<string, Marka>;
 
 /** Marki rękawic bramkarskich (wymyślone): specjaliści + premium producenci butów (rekawice: true). */
-export interface MarkaRekawic { id: string; nazwa: string; znak: ZnakMarki; pelny: boolean; segment: Segment; opis: string }
-export const MARKI_REKAWIC: MarkaRekawic[] = [
-  { id: "parado", nazwa: "Parado", znak: "pierscien", pelny: true, segment: "premium", opis: "specjalista od rękawic bramkarskich, lateks meczowy" },
-  { id: "klamra", nazwa: "Klamra", znak: "kwadraty", pelny: true, segment: "sredni", opis: "polska marka rękawic, popularna w akademiach" },
-  { id: "gripnor", nazwa: "Gripnor", znak: "trojkat", pelny: true, segment: "premium", opis: "rękawice z usztywniaczami palców i szerokim mankietem" },
-  { id: "chwytak", nazwa: "Chwytak", znak: "krzyzyk", pelny: false, segment: "budzet", opis: "tanie rękawice treningowe z twardego lateksu" },
-  ...MARKI.filter((m) => m.rekawice).map((m) => ({ id: m.id, nazwa: m.nazwa, znak: m.znak, pelny: m.pelny, segment: m.segment, opis: `rękawice marki ${m.nazwa}` })),
+export interface MarkaRekawic { id: string; nazwa: string; znak: ZnakMarki; pelny: boolean; segment: Segment; opis: string;
+  /** 1.6.3: tylko rękawice (specjalista) czy gigant robiący też buty (ta sama marka w MARKI) */ specjalista: boolean; pochodzenie?: Pochodzenie;
+  /** waga udziału (elita / pro / niżej) */ udzial: [number, number, number] }
+// 1.6.3: 50 marek rękawic bramkarskich — 36 wyłącznie rękawicowych (polskie i zagraniczne) + 14 gigantów z rejestru butów
+// (umowa „jedna marka”: korki i rękawice bramkarza tej samej marki). Dopisanie wiersza = nowa marka (cel: 100).
+type DefR = [nazwa: string, poch: Pochodzenie, segment: Segment, udzial: [number, number, number]];
+const SPECJALISCI_REKAWIC: DefR[] = [
+  ["Parado", "global", "premium", [3, 2.5, 1]], ["Klamra", "PL", "sredni", [0.6, 1.4, 2]], ["Gripnor", "SKAND", "premium", [2.4, 2, 1]], ["Chwytak", "PL", "budzet", [0, 0.3, 2.5]],
+  ["Robin", "PL", "sredni", [0.4, 1, 1.6]], ["Piąstka", "PL", "budzet", [0, 0.4, 2]], ["Pewniak", "PL", "sredni", [0.5, 1, 1.4]], ["Zasieki", "PL", "sredni", [0.3, 0.8, 1.2]],
+  ["Wykop", "PL", "budzet", [0, 0.3, 1.8]], ["Szczupak", "PL", "sredni", [0.6, 1.2, 1.2]], ["Bastion", "PL", "premium", [1, 1, 0.8]], ["Kapsel", "PL", "budzet", [0, 0.2, 1.5]],
+  ["Manopla", "ES", "premium", [1.6, 1.2, 0.6]], ["Guanto", "IT", "premium", [1.8, 1.3, 0.6]], ["Presa", "IT", "sredni", [0.8, 0.9, 0.8]], ["Fangen", "DE", "premium", [2, 1.6, 0.8]],
+  ["Griffo", "IT", "sredni", [0.7, 0.9, 0.8]], ["Haltar", "DE", "sredni", [0.9, 1, 0.9]], ["Keepwell", "EN", "premium", [1.4, 1.1, 0.6]], ["Palmora", "ES", "sredni", [0.6, 0.8, 0.8]],
+  ["Latexa", "global", "sredni", [0.5, 0.8, 1.1]], ["Fingtec", "global", "premium", [1.5, 1.2, 0.6]], ["Catchley", "EN", "sredni", [0.6, 0.8, 0.8]], ["Grabbit", "EN", "budzet", [0, 0.3, 1.4]],
+  ["Saveur", "global", "sredni", [0.5, 0.7, 0.7]], ["Parata", "IT", "premium", [1.2, 1, 0.5]], ["Defenso", "global", "budzet", [0, 0.4, 1.6]], ["Torwand", "DE", "sredni", [0.7, 0.9, 0.9]],
+  ["Handvik", "SKAND", "sredni", [0.6, 0.7, 0.6]], ["Greppa", "SKAND", "sredni", [0.4, 0.6, 0.6]], ["Maozinha", "BR", "sredni", [0.5, 0.6, 0.7]], ["Defesa", "BR", "premium", [1, 0.8, 0.5]],
+  ["Agarre", "ES", "sredni", [0.5, 0.7, 0.7]], ["Atajo", "ES", "budzet", [0, 0.3, 1.2]], ["Tsukamu", "JP", "premium", [0.9, 0.7, 0.4]], ["Mamoru", "JP", "sredni", [0.4, 0.5, 0.5]],
 ];
+/** Giganci z rękawicami (marka butów robi też rękawice): 3 dawne (Velkor, Tarnis, Zefira) + 11 pierwszych gigantów strojowych. */
+export const GIGANCI_REKAWIC = ["velkor", "tarnis", "zefira", ...MARKI.filter((m) => m.strojowa).slice(0, 11).map((m) => m.id)];
+const idM = (n: string) => n.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
+export const MARKI_REKAWIC: MarkaRekawic[] = [
+  ...SPECJALISCI_REKAWIC.map(([nazwa, poch, segment, udzial], i) => ({ id: idM(nazwa), nazwa, znak: ZNAKI[(i * 5 + 1) % ZNAKI.length], pelny: i % 2 === 0, segment, specjalista: true, pochodzenie: poch, udzial,
+    opis: `${NAZWA_POCHODZENIA[poch]} marka rękawic bramkarskich${segment === "premium" ? " — lateks meczowy zawodowców" : segment === "budzet" ? " — tanie modele treningowe" : ""}` })),
+  ...GIGANCI_REKAWIC.map((id) => { const m = MARKA[id]; return { id: m.id, nazwa: m.nazwa, znak: m.znak, pelny: m.pelny, segment: m.segment, specjalista: false, pochodzenie: m.pochodzenie ?? "global" as Pochodzenie,
+    udzial: [m.udzial[0] * 0.5, m.udzial[1] * 0.5, m.udzial[2] * 0.3] as [number, number, number], opis: `rękawice marki ${m.nazwa} (ta sama marka robi buty)` }; }),
+];
+export const MARKA_REKAWIC = Object.fromEntries(MARKI_REKAWIC.map((m) => [m.id, m])) as Record<string, MarkaRekawic>;
 
 /** Motywy, których NIE wolno użyć (kojarzone z prawdziwymi producentami) — tester sprawdza znaki i wzory cholewki. */
 export const ZAKAZANE_MOTYWY = ["trzyPaski", "haczyk", "lukOdPiety", "podwojnyRomb", "jodelka", "literaN", "lapa", "ptak", "skrzyzowanePaski", "kogut", "kangur", "literaJ", "kotwica", "listki"] as const;

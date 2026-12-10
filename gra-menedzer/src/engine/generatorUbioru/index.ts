@@ -56,7 +56,8 @@ export interface Ubior {
   /** kroj: okrągły dekolt (wystaje kilka mm nad kołnierzem) albo golf (wysoki kołnierz pod szyją) — łatka 1.6.2 */ termo: { kolor: string; kroj?: KrojTermo } | null;
   lajkry: { kolor: string; dlugosc: DlugoscLajkr } | null;
   spodnieBramkarza: { kolor: string } | null;
-  rekawiczki: { kolor: string; bramkarskie: boolean; /** 1.6.3: pasek mankietu */ akcent?: string; /** lateks wnętrza dłoni */ dlon?: string; /** napis na rzepie (personalizacja z DNA; null — tylko logo marki) */ napis?: string | null; /** 1.6.3: marka (znak zawsze na rękawicy) */ marka?: string } | null;
+  rekawiczki: { kolor: string; bramkarskie: boolean; /** 1.6.3: pasek mankietu */ akcent?: string; /** lateks wnętrza dłoni */ dlon?: string; /** napis na rzepie (personalizacja z DNA; null — tylko logo marki) */ napis?: string | null; /** 1.6.3: marka (znak zawsze na rękawicy) */ marka?: string;
+    /** 1.6.3: model z linii marki, wzór silikonowego chwytu (0–7), kolor chwytu, odcisk pary */ model?: string; chwyt?: number; kolorChwytu?: string; odcisk?: string } | null;
   /** czapka z daszkiem bramkarza w razącym słońcu (IFAB Prawo 4.4: bramkarz może nosić czapkę; miękka, bez twardych elementów) */ czapka: { kolor: string } | null;
   /** bezStopy — getr cięty nad kostką (nawyk z DNA, kompletMeczowy/getry.ts: skarpetyZawodnika) */ getry: { kolor: string; bezStopy: boolean; tasma: string | null };
   /** skarpeta antypoślizgowa: widoczna pod getrem ciętym (styl „ciete”), przy klasycznych getrach ukryta w bucie; `kolor` — widoczny
@@ -237,6 +238,14 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   if (rekawiczki) { // widoczne przy dłoni: rękaw koszulki (długi albo krótki), termo pod spodem, rękaw wierzchu (bluza, kurtka, parka)
     const widoczne = widocznePrzyDloni({ koszulka: { kolorRekawa: kr }, termo, wierzch });
     rekawiczki.kolor = rekBr ? kolorRekawicBramkarza(rekBr, widoczne) : kolorRekawiczekPola(u(osoba, "rekKol"), widoczne, roznica(st.dodatek, kr) > 60 ? st.dodatek : st.koszulka);
+    if (!rekBr) { // 1.6.3: zimowe zawodnika — linia producenta stroju, wariant z DNA (model, ściągacz, silikonowy chwyt)
+      const CH = ["#9e9e9e", "#e53935", "#fdd835", "#1e88e5", "#43a047", "#ffffff", "#111111", "#fb8c00", "#8e24aa", "#00acc1", "#d81b60", "#c0ca33"];
+      const mdl = ["Termo", "Grip", "Thermo Pro", "Field", "Polar", "Warm Fit"][Math.floor(u(osoba, "rkModel") * 6)];
+      rekawiczki.model = `${rekawiczki.marka} ${mdl}`; rekawiczki.chwyt = Math.floor(u(osoba, "rkChwyt") * 8);
+      rekawiczki.kolorChwytu = CH[Math.floor(u(osoba, "rkChwytK") * CH.length)];
+      rekawiczki.akcent = [st.dodatek, "#ffffff", "#8a8f96", "#111111", st.koszulka].find((x) => roznica(x, rekawiczki!.kolor) > 90) ?? "#8a8f96";
+      rekawiczki.odcisk = `${rekawiczki.marka}|${mdl}|${rekawiczki.kolor}|${rekawiczki.akcent}|${rekawiczki.chwyt}|${rekawiczki.kolorChwytu}`;
+    }
     if (rekBr && rekawiczki.akcent && roznica(rekawiczki.akcent, rekawiczki.kolor) < 60) rekawiczki.akcent = roznica(rekawiczki.kolor, "#111111") > 200 ? "#111111" : "#f2f2f2";
   }
   return {

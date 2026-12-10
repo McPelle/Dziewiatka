@@ -7,7 +7,7 @@
 //    juniorzy w butach po starszym bracie, sklejanie taśmą; na sztucznych boiskach AG/TF;
 //  • przesądni: „szczęśliwe buty” noszone do rozpadu; spór kontraktowy: buty innej marki zamalowane na czarno.
 import { profilWygladu } from "../dna";
-import { MARKI, MARKA, CENA_POZIOMU, type Marka, type Linia, type Poziom, type KategoriaLinii, type Kroj, type Material } from "./marki";
+import { MARKI, MARKA, GIGANCI_REKAWIC, CENA_POZIOMU, type Marka, type Linia, type Poziom, type KategoriaLinii, type Kroj, type Material } from "./marki";
 import { pakiet, klasyczne, budzetowe, hsl, h32, u01, wybierz, komorkaKoloru, WZORY, jasnosc, type WzorCholewki } from "./kolory";
 import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, KontraktButowy, Zuzycie, Kolorystyka, Personalizacja, Podeszwa, NawierzchniaMeczu, Edycja, DetalButa } from "./typy";
 
@@ -48,7 +48,7 @@ export function kontraktButowy(o: OsobaSprzetu, ctx: KontekstSprzetu): KontraktB
   if (x < pK && wiek >= 16) {
     const marka = markaK(nr), gw = (p === 0 && um >= 80) || (p <= 1 && um >= 84) || (!!o.reprezentant && um >= 78);
     const premia = gw ? Math.round((p === 0 ? 400 + um * 30 : 120 + (um - 70) * 18) * 1000 / 1000) * 1000 : (p <= 1 && um >= 70 ? Math.round(10 + (um - 60) * 2.2) * 1000 : 0);
-    const spor = u01(`${klucz(o)}|spor|${nr}`) < (p <= 1 ? 0.035 : 0.02);
+    const spor = !umowaBramkarza(o, ctx.sezon) && u01(`${klucz(o)}|spor|${nr}`) < (p <= 1 ? 0.035 : 0.02); // bramkarz z umową „jedna marka” — bez sporu
     const rodzaj = gw ? "gwiazda" : premia > 0 ? "sprzetowyPremia" : "sprzetowy";
     const m = MARKA[marka];
     const opis = rodzaj === "gwiazda" ? `umowa indywidualna z marką ${m.nazwa}: edycje sygnowane, premia ${zl(premia)} rocznie, sesje zdjęciowe` : rodzaj === "sprzetowyPremia" ? `umowa sprzętowa z marką ${m.nazwa}: ${p === 0 ? 10 : 6} par na sezon i premia ${zl(premia)}` : `umowa sprzętowa z marką ${m.nazwa}: darmowe pary w zamian za noszenie butów w meczach`;
@@ -190,6 +190,16 @@ function kolorystyka(o: OsobaSprzetu, ctx: KontekstSprzetu, m: Marka, poz: Pozio
 }
 
 /** Buty zawodnika — pełny opis (marka, model, krój, kolorystyka, kontrakt, zużycie, szafka). `ctx.wariant` z rejestru drużyny. */
+/** 1.6.3: umowa bramkarza — „jedna marka” (gigant: korki i rękawice tej samej marki; ok. 58% w Ekstraklasie/UEFA, 40% w I–II lidze,
+ *  18% niżej) albo osobne umowy (rękawice zwykle u specjalisty, korki z osobnego wyboru). Okres umowy: 2 sezony. Niezależna od
+ *  producenta strojów klubu. Zwraca id giganta albo null. */
+export function umowaBramkarza(o: OsobaSprzetu, sezon: number): string | null {
+  if (!o.bramkarz) return null;
+  const p = poziomOs(o), okres = Math.floor(sezon / 2), pJ = p <= 1 ? 0.58 : p <= 3 ? 0.4 : 0.18;
+  if (u01(`${klucz(o)}|umowaGK|${okres}`) >= pJ) return null;
+  const idx = p <= 1 ? 0 : p <= 3 ? 1 : 2;
+  return wazony(GIGANCI_REKAWIC.map((id) => [id, MARKA[id].udzial[idx] + 0.05] as [string, number]), u01(`${klucz(o)}|umowaGKm|${okres}`));
+}
 const SZNUROWKI = ["#ffffff", "#111111", "#e53935", "#fdd835", "#1e88e5", "#43a047", "#fb8c00", "#d81b60", "#9e9e9e", "#00acc1", "#8e24aa", "#c6ff00", "#ff80ab", "#795548"];
 const WKLADKI = ["#111111", "#e0e0e0", "#1565c0", "#c62828", "#2e7d32", "#f9a825", "#6a1b9a", "#ef6c00", "#00838f", "#4e342e"];
 /** Drobne cechy pary (1.6.3) — z DNA/ID, sezonu i pakietu (nowa para = nowe detale); krój bez sznurówek → sznurowanie „brak”. */
@@ -219,8 +229,10 @@ export function butyZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu): SprzetButo
   if (k.marka && !k.spor) m = MARKA[k.marka];
   else if (k.spor) { const inne = MARKI.filter((x) => x.segment === "premium" && x.id !== k.marka); m = inne[h32(klucz(o) + "|sporM") % inne.length]; }
   else { m = wybierzMarke(o, sezZak, poz, `z${ok.sezon}`); if (U(o, `wierny|${ok.sezon}`) < 0.55) { const m0 = wybierzMarke(o, sezZak - 1, poz, `z${ok.sezon - 1}`); if (m0.linie.some((l) => l.poziomy.includes(poz))) m = m0; } }
+  // bramkarz z umową „jedna marka”: korki tej samej marki co rękawice (1.6.3)
+  const gkU = umowaBramkarza(o, ctx.sezon); if (gkU && !k.spor) m = MARKA[gkU];
   // dziecko — marka dziecięca często
-  if (wiek <= 13 && U(o, "dziecko") < 0.5) m = MARKA.kolibro;
+  if (wiek <= 13 && !gkU && U(o, "dziecko") < 0.5) m = MARKA.kolibro;
   let linie = m.linie.filter((l) => l.poziomy.includes(poz));
   if (!linie.length) { linie = m.linie; poz = m.linie[0].poziomy[0]; }
   const linia = wazony(linie.map((l) => [l, wagaKategorii(o, l.kategoria) + 0.05] as [Linia, number]), u01(`${klucz(o)}|linia|${m.id}`));

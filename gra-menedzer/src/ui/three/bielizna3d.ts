@@ -155,8 +155,10 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
     Object.assign(sh.uniforms, U);
     // grubość: bramkarskie +4,5 mm (piana lateksu), zimowe +2,2 mm — zawsze NA mankiecie termo (koniec termo pod rękawicą)
     vert(sh, "vBzP", `\nvBzN = objectNormal; transformed = bzNadgarstek(transformed); vBzP = transformed;
-{ float rr, aa; float tt = bzRamie(transformed, rr, aa); float mank = smoothstep(0.19, 0.196, tt) * (1.0 - smoothstep(0.245, 0.255, tt));
-  transformed += objectNormal * (uRkB > 0.5 ? 0.0045 + 0.0035 * mank : 0.0022 + 0.0008 * mank); } // mankiet rękawicy zachodzi na termo`);
+{ float rr, aa; float tt = bzRamie(transformed, rr, aa);
+  // mankiet przylega do nadgarstka: 3,2 → 2,6 mm nad skórą (termo ma 1,5 mm), lekko zwężony ku dłoni; dalej grubsza dłoń bramkarska
+  float mank = mix(0.0032, 0.0026, smoothstep(0.193, 0.24, tt));
+  transformed += objectNormal * (uRkB > 0.5 ? mix(mank, 0.0045, smoothstep(0.24, 0.27, tt)) : mix(mank, 0.0018, smoothstep(0.22, 0.24, tt))); }`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzN; uniform float uRkB;\n${GLSL_RAMIE}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying vec3 vBzN; uniform vec3 uRkA; uniform vec3 uRkD; uniform float uRkB; uniform float uRkJ; uniform sampler2D uRkT; uniform vec3 uRkTK; uniform float uRkTN; uniform sampler2D uRkL; uniform vec3 uRkLK; uniform float uRkLN;\n${GLSL_RAMIE}`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
@@ -200,7 +202,7 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
   diffuseColor.rgb = c;
 }`);
   };
-  m.customProgramCacheKey = () => `rekawice6${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `rekawice7${lekka ? "L" : ""}`;
   m.userData.rekawice = true;
   return m;
 }

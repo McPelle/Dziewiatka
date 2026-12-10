@@ -5,7 +5,7 @@
 // z chipem „Krótki + termo” i getrami wysoko:
 //  • POMIAR KRAWĘDZI (światło sceny): średni kolor pasa zewnętrznej warstwy tuż przy brzegu vs pasa warstwy spodniej tuż pod nim —
 //    rękaw koszulki / rękaw termo, nogawka spodenek / lajkry, getr / skarpeta antypoślizgowa, kołnierz koszulki / szyja (termo);
-//    kontrast = max kanał / 2,55 [%]; bramka: rękaw, nogawka i getr ≥ --prog (domyślnie 8%) — „czytelnie odróżnialne”;
+//    kontrast = max kanał / 2,55 [%]; bramka: rękaw, nogawka, getr oraz opaska i taśma nad kostką (1.6.3) ≥ --prog (domyślnie 8%) — „czytelnie odróżnialne”;
 //  • ZGODNOŚĆ KOLORÓW (Przepis 4, albedo): rękaw koszulki z dala od brzegu vs termo z dala od brzegu, spodenki vs lajkry —
 //    ≤ --zgodnosc (domyślnie 25%: ten sam kolor, inna tkanina — matowa dzianina termo o ton ciemniejsza, splot/AO tkaniny spodenek;
 //    przed łatką, przy identycznym materiale, pomiar dawał 15–25% — ścisła zgodność kolorów: test_lataka162.ts);
@@ -53,6 +53,7 @@ const PASY = {
   lajkryZ: { c: "Lajkry", f: "y", od: 0.759, do: 0.768 }, // 1.6.3: pasek krótkich lajkr ma 0,8–1,5 cm — próbka w jego środku
   lajkryZ2: { c: "Skora", f: "y", od: 0.70, do: 0.74, xMax: 0.11 }, // długie lajkry (do kostki): lajkry malowane na skórze uda
   getrA: { c: "Getry", f: "y", od: 0.186, do: 0.192, dy: 5 }, getrB: { c: "Skarpety", f: "y", od: 0.184, do: 0.192, dy: -5 },
+  opA: { c: "Getry", f: "op", s: "A" }, opB: { c: "Getry", f: "op", s: "B" }, // 1.6.3: opaska/taśma nad kostką vs getr tuż nad nią
   kolnierzA: { c: "Koszulka", f: "y", od: 1.55, do: 1.6, xMax: 0.09 }, szyjaB: { c: "Skora", f: "y", od: 1.6, do: 1.64, xMax: 0.06 },
 };
 // ——— build ———
@@ -95,10 +96,12 @@ async function probki(p, pasy) {
         if (!o.isMesh || !o.visible || o.userData.czesc !== d.c) return;
         const g = o.geometry, pos = g.getAttribute("position"); const v = cam.position.clone();
         for (let i = 0; i < pos.count; i++) {
-          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-          if (d.f === "y") { if (y < d.od || y > d.do || (d.xMax != null && Math.abs(x) > d.xMax) || y > 0.95 && d.od < 0.9) continue; }
+          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); let dyOp = 0;
+          if (d.f === "op") { const U = o.material.userData.getryU; const P = U?.uOpK.value; if (!P || P.z < 0.5) continue; const w = P.y - P.x;
+            const cel = d.s === "A" ? P.x + 0.5 * w : P.y + 0.009; if (Math.abs(y - cel) > 0.03) continue; dyOp = cel - y; } // siatka rzadka: wierzchołek przesuwany wzdłuż nogi na wysokość pasa
+          else if (d.f === "y") { if (y < d.od || y > d.do || (d.xMax != null && Math.abs(x) > d.xMax) || y > 0.95 && d.od < 0.9) continue; }
           else { if (Math.abs(x) < 0.2) continue; const a = ramie(x, y, z); if (a.r > 0.11) continue; const dd = d.f === "rekaw" ? a.brzeg - a.t : a.t - a.brzeg; if (dd < d.od || dd > d.do) continue; }
-          o.getVertexPosition(i, v); o.localToWorld(v); const wv = v.clone(); v.project(cam);
+          o.getVertexPosition(i, v); v.y += dyOp; dyOp = 0; o.localToWorld(v); const wv = v.clone(); v.project(cam);
           if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) continue;
           // widoczność: najbliższa powierzchnia w tym pikselu — test głębi przez raycast byłby drogi; odrzucamy wierzchołki z tyłu
           // postaci (dalej od kamery niż środek kończyny o > 3 cm) — wystarcza przy kadrach bocznych/przednich
@@ -168,6 +171,12 @@ try {
         if (n === "ramie" || n === "udo" || n === "szyja" || n === "kostka") {
           const pasy = n === "ramie" ? ["rekawA", "rekawB"] : n === "udo" ? ["nogawkaA", "nogawkaB", "nogawkaB2"] : n === "szyja" ? ["kolnierzA", "szyjaB"] : ["getrA", "getrB"];
           const s = await probki(p, Object.fromEntries(pasy.map((k) => [k, PASY[k]]))); Object.assign(m, s.wyn);
+          if (n === "kostka") for (const rz of [1, 2]) { // oba warianty na tym samym komplecie: opaska (gumka) i taśma (zwoje)
+            const stary = await p.evaluate((rz) => { let st = null; window.__stroj360.widok().scena.traverse((o) => { const U = o.isMesh && o.userData.czesc === "Getry" && o.material.userData.getryU; if (U) { st ??= [U.uOpK.value.z, U.uOpZ.value.y]; U.uOpK.value.z = rz; U.uOpZ.value.y = rz === 2 ? 3 : 1; } }); return st; }, rz);
+            const o = await probki(p, { opA: PASY.opA, opB: PASY.opB }); m[`op${rz}A`] = o.wyn.opA; m[`op${rz}B`] = o.wyn.opB;
+            await kadr(p, 2.3, [-0.1, 0.225, 0.02], 8); await p.screenshot({ path: path.join(OUT, `${sc.id}_opaska${rz}.png`) }); await kadr(p, kat, pt, zoom);
+            await p.evaluate((st) => window.__stroj360.widok().scena.traverse((o) => { const U = o.isMesh && o.userData.czesc === "Getry" && o.material.userData.getryU; if (U && st) { U.uOpK.value.z = st[0]; U.uOpZ.value.y = st[1]; } }), stary);
+          }
           if (n === "ramie" || n === "udo") { await albedo(p, true); const a = await probki(p, Object.fromEntries((n === "ramie" ? ["rekawZ", "termoZ"] : ["spodenkiZ", "lajkryZ", "lajkryZ2"]).map((k) => [k, PASY[k]]))); await albedo(p, false); for (const [k, v] of Object.entries(a.wyn)) m[`alb_${k}`] = v; }
         }
       }
@@ -178,9 +187,9 @@ try {
         await kadr(p, 0.45, [-0.11, 0.42, 0.06], 4.4); await p.screenshot({ path: path.join(OUT, `${sc.id}_lydka.png`) });
         await albedo(p, true); lydka = await skoraLydki(p); await albedo(p, false); }
       const ub = await p.evaluate(() => window.__stroj360.staty.ubior);
-      const kraw = { rekaw: odch(m.rekawA, m.rekawB), nogawka: odch(m.nogawkaA, m.nogawkaB ?? m.nogawkaB2), getr: odch(m.getrA, m.getrB), kolnierz: odch(m.kolnierzA, m.szyjaB) };
+      const kraw = { rekaw: odch(m.rekawA, m.rekawB), nogawka: odch(m.nogawkaA, m.nogawkaB ?? m.nogawkaB2), getr: odch(m.getrA, m.getrB), opaska: odch(m.op1A, m.op1B), tasma: odch(m.op2A, m.op2B), kolnierz: odch(m.kolnierzA, m.szyjaB) };
       const zgod = { termoRekaw: odch(m.alb_rekawZ, m.alb_termoZ), lajkrySpodenki: odch(m.alb_spodenkiZ, m.alb_lajkryZ ?? (/długie lajkry/.test(ub ?? "") ? m.alb_lajkryZ2 : null)) };
-      const okK = ["rekaw", "nogawka", "getr"].every((k) => kraw[k] != null && kraw[k] >= PROG), okZ = Object.values(zgod).every((v) => v != null && v <= ZGOD);
+      const okK = ["rekaw", "nogawka", "getr", "opaska", "tasma"].every((k) => kraw[k] != null && kraw[k] >= PROG), okZ = Object.values(zgod).every((v) => v != null && v <= ZGOD);
       const okL = !lydka || !lydka.dlugie || (lydka.probek > 20 && lydka.skora === 0);
       const ok = sc.tylkoRece || (okK && okZ && okL); if (!ok) zle++;
       wyniki[sc.id] = { ok, ubior: ub, krawedzie: kraw, zgodnoscPrzepis4: zgod, lydka, probki: m };

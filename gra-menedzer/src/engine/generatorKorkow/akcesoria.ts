@@ -4,7 +4,8 @@
 // Pogoda (termo, lajkry, rękawiczki zawodników z pola, czapka bramkarza) i nawyk getrów zostają w generatorUbioru /
 // kompletMeczowy/getry.ts — tu tylko osobiste dodatki niezależne od pogody (uzgodnione z agentem strojów).
 import { profilWygladu } from "../dna";
-import { MARKI_REKAWIC, type MarkaRekawic } from "./marki";
+import { MARKI_REKAWIC, MARKA_REKAWIC, type MarkaRekawic } from "./marki";
+import { umowaBramkarza } from "./buty";
 import { h32, u01, wybierz, hsl, komorkaKoloru } from "./kolory";
 import type { OsobaSprzetu, KontekstSprzetu } from "./typy";
 
@@ -13,27 +14,33 @@ export const NAZWA_KROJU_REKAWIC: Record<KrojRekawic, string> = { negatyw: "kró
 export interface Rekawice {
   marka: MarkaRekawic; model: string; kroj: KrojRekawic; lateks: "meczowyMiekki" | "twardy"; usztywniacze: boolean; mankiet: "dlugiBandaz" | "krotkiRzep";
   kolor: string; akcent: string; dlon: string; cena: number; parNaSezon: number; nawyk: string; odcisk: string;
+  /** 1.6.3: umowa „jedna marka” (korki i rękawice tego samego giganta) */ jednaMarka: boolean; /** wzór grzbietu (0–7) */ wzor: number;
 }
+const wazonyR = <T>(t: [T, number][], x: number): T => { const s = t.reduce((a, [, w]) => a + w, 0); let r = x * s; for (const [v, w] of t) { r -= w; if (r <= 0) return v; } return t[t.length - 1][0]; };
 const NAZWY_MODELI_R = ["Pazur", "Pewny Chwyt", "Mur", "Sejf", "Kleszcze", "Klamra", "Twierdza", "Żelazna Ręka", "Magnes", "Ostatnia Linia", "Bastion", "Przyczepność"];
 const NAWYKI_R = ["przed meczem zwilża lateks wodą z bidonu", "chucha i klaszcze w rękawice przed każdym rzutem karnym", "zakłada najpierw lewą rękawicę — zawsze", "zmienia rękawice w przerwie, gdy pada", "nosi nowe rękawice tylko na mecz, na trening stare", "okleja palce taśmą pod rękawicami", "rękawice meczowe trzyma w osobnym pokrowcu", "pierwsze 10 minut rozgrzewki w starych rękawicach"];
 
 /** Rękawice bramkarskie (marka, krój, kolory) — unikalne z DNA; poziom wpływa na markę i lateks. */
 export function rekawiceBramkarskie(o: OsobaSprzetu, ctx: KontekstSprzetu): Rekawice {
   const k = `${o.dna ?? ""}:${o.id}${ctx.wariant ? `#${ctx.wariant}` : ""}`, p = o.poziom ?? 4, sez = ctx.sezon;
-  const kand = MARKI_REKAWIC.filter((m) => p <= 2 ? m.segment === "premium" || m.segment === "sredni" : p <= 5 ? m.segment !== "dzieciecy" : true);
-  const marka = kand[h32(`${k}|rmarka|${Math.floor(sez / 2)}`) % kand.length];
+  // 1.6.3: umowa „jedna marka” (gigant: te same korki i rękawice) albo osobna umowa rękawicowa — wg udziałów szczebla, częściej
+  // specjalista; polscy bramkarze częściej polskie marki. Nigdy z producenta strojów klubu.
+  const gk = umowaBramkarza({ ...o, bramkarz: true }, sez), idx = p <= 1 ? 0 : p <= 3 ? 1 : 2, pl = !o.kraj || o.kraj === "POL";
+  const marka: MarkaRekawic = gk ? MARKA_REKAWIC[gk] : wazonyR(MARKI_REKAWIC.map((m) => [m, (m.udzial[idx] + 0.03) * (m.specjalista ? 2.2 : 1) * (pl && m.pochodzenie === "PL" ? 3 : 1)] as [MarkaRekawic, number]), u01(`${k}|rmarka|${Math.floor(sez / 2)}`));
   const kroj = wybierz<KrojRekawic>(["negatyw", "negatyw", "hybryda", "rolowany", "plaski"], k + "|rkroj");
   const hh = h32(`${k}|rkol|${sez}`) % 360, x = u01(`${k}|rkx|${sez}`);
-  const kolor = x < 0.18 ? "#f2f2f2" : x < 0.32 ? "#111111" : x < 0.5 ? hsl([60, 75, 15, 320, 190][h32(k + "|rn") % 5], 1, 0.55) : hsl(hh, 0.8, 0.45);
-  const akcent = x < 0.32 ? hsl((hh + 30) % 360, 0.9, 0.5) : x < 0.5 ? "#111111" : "#f2f2f2";
+  const kolor = x < 0.18 ? "#f2f2f2" : x < 0.32 ? "#111111" : x < 0.5 ? hsl([60, 75, 15, 320, 190][h32(k + "|rn") % 5] + (hh % 13) - 6, 1, 0.5 + (hh % 7) * 0.016) : hsl(hh, 0.8, 0.45);
+  const akcent = x < 0.32 ? hsl((hh + 30) % 360, 0.9, 0.5) : x < 0.5 ? hsl(hh, 0.6, 0.16) : hsl((hh + 180) % 360, 0.25, 0.93); // 1.6.3: odcień z DNA (unikalne pary)
   const lateks = p >= 6 && u01(k + "|rlat") < 0.6 ? "twardy" : "meczowyMiekki";
   const cena = Math.round((p <= 1 ? 450 + u01(k + "|rc") * 350 : p <= 3 ? 250 + u01(k + "|rc") * 200 : 90 + u01(k + "|rc") * 150) / 10) * 10 - 1;
   const model = `${marka.nazwa} ${wybierz(NAZWY_MODELI_R, `${k}|rmod|${marka.id}`)}${p <= 2 ? " Pro" : ""}`;
+  const dlon = lateks === "twardy" ? "#6d6d6d" : u01(k + "|rdl") < 0.6 ? "#e9e4d6" : "#1c1c1c";
   return {
     marka, model, kroj, lateks, usztywniacze: u01(k + "|rusz") < (p >= 6 ? 0.35 : 0.15), mankiet: u01(k + "|rman") < 0.7 ? "dlugiBandaz" : "krotkiRzep",
-    kolor, akcent, dlon: lateks === "twardy" ? "#6d6d6d" : u01(k + "|rdl") < 0.6 ? "#e9e4d6" : "#1c1c1c", cena,
+    kolor, akcent, dlon, cena,
     parNaSezon: p <= 1 ? 20 + (h32(k) % 15) : p <= 3 ? 6 + (h32(k) % 5) : 1 + (h32(k) % 2), nawyk: wybierz(NAWYKI_R, k + "|rnaw"),
-    odcisk: `${marka.id}|${kroj}|${komorkaKoloru(kolor)}|${komorkaKoloru(akcent)}`,
+    jednaMarka: !!gk, wzor: h32(`${k}|rwz|${sez}`) % 8,
+    odcisk: `${marka.id}|${kroj}|${kolor}|${akcent}|${dlon}|${h32(`${k}|rwz|${sez}`) % 8}|${u01(k + "|rman") < 0.7 ? "b" : "r"}`,
   };
 }
 
