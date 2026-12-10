@@ -28,7 +28,10 @@ const ZAW = [{ id: "pole", q: "baza=%231d428a&dod=%23ffffff&spod=%23ffffff&getry
   { id: "br_masywny", q: "br=1&baza=%2300a651&dod=%23111111&spod=%23111111&getry=%2300a651&wzor=jednolity&kol=okragly&zaw=0&waga=102&wzrost=181&poziom=8" },
 ].filter((z) => !arg("--zaw") || arg("--zaw").split(",").includes(z.id));
 const TYLKO = arg("--tylko") ? arg("--tylko").split(";").map((x) => x.split("/")) : null; // np. --tylko "Lato 18°/Krótki + termo;Mróz −8°/Długi"
-const KADRY = [["przod", 0, [0, 1.0, 0.05], 2.6], ["prawa", 1.45, [-0.33, 1.0, 0.05], 4.2], ["lewa", -1.45, [0.33, 1.0, 0.05], 4.2]];
+const KADRY0 = [["przod", 0, [0, 1.0, 0.05], 2.6], ["prawa", 1.45, [-0.33, 1.0, 0.05], 4.2], ["lewa", -1.45, [0.33, 1.0, 0.05], 4.2]];
+const KADRY = KADRY0.filter((k) => !arg("--kadry") || arg("--kadry").split(",").includes(k[0]));
+// --zaw-lista 0-30: ten sam wariant dla wielu zawodników (parametr zaw harnessu), jedna strona
+const ZLISTA = arg("--zaw-lista") ? (([a, b]) => b == null ? a.split(",").map(Number) : Array.from({ length: +b - +a + 1 }, (_, i) => +a + i))(arg("--zaw-lista").split("-")) : [null];
 // ——— build ———
 const esbuild = await import(GRA + "/node_modules/esbuild/lib/main.js");
 const H = path.join(ZR, "scripts/stroje3d");
@@ -67,23 +70,37 @@ const pole = (p) => p.evaluate(() => {
   const nPost = licz();
   const bialy = new (window.__stroj360.THREE?.MeshBasicMaterial ?? dl[0]?.material.constructor)({ color: 0xffffff }); if (bialy.emissive) { bialy.emissive.setHex(0xffffff); }
   const mats = dl.map((o) => o.material); dl.forEach((o) => { o.material = bialy; }); const nWz = licz(); dl.forEach((o, i) => { o.material = mats[i]; }); bialy.dispose();
-  for (const [o, v] of zap) o.visible = v; sc.background = tlo; sc.environment = env; sc.fog = mgla; r.setClearColor(cc, ca); for (const [m, e, i] of ex) if (m.emissive) { m.emissive.setHex(e); m.emissiveIntensity = i; }
-  return { post: nPost, wzor: nWz };
+  // ZASŁONA: dłonie (biała emisja) przy pozostałych siatkach rysujących tylko głębię — z i bez spodenek/lajkr
+  const inne = zap.filter(([o, v]) => v && o.isMesh && o.userData.czesc !== "Dlonie").map(([o]) => o);
+  const wspolne = new Set(dl.map((o) => o.material));
+  const zm = inne.map((o) => { const m = o.material; if (Array.isArray(m)) return [o, m, null];
+    if (wspolne.has(m)) { const c = m.clone(); c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.colorWrite = false; o.material = c; return [o, m, c]; }
+    const cw = m.colorWrite; m.colorWrite = false; return [o, m, cw]; });
+  for (const o of inne) o.visible = true;
+  const spod = inne.filter((o) => /^(Spodenki|lajkry)$/.test(o.userData.czesc));
+  const nZas = licz(); spod.forEach((o) => { o.visible = false; }); const nBez = licz();
+  for (const [o, m, c] of zm) { if (c && c.isMaterial) { o.material = m; c.dispose(); } else if (c != null) m.colorWrite = c; o.visible = false; }
+  sc.background = tlo; sc.environment = env; sc.fog = mgla; r.setClearColor(cc, ca); for (const [m, e, i] of ex) if (m.emissive) { m.emissive.setHex(e); m.emissiveIntensity = i; }
+  for (const [o, v] of zap) o.visible = v;
+  return { post: nPost, wzor: nWz, zas: nZas, bezSpod: nBez };
 });
 const klik = async (p, c) => { const loc = p.getByText(c, { exact: true }).first(); if (!(await loc.count())) return false;
   await p.evaluate(() => { window.__stroj360.staty.gotowy = false; }); await loc.click(); await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 180000 }).catch(() => undefined); return true; };
 try {
   for (const z of ZAW) {
     const p = await ctx.newPage(); p.on("pageerror", (e) => bledy.push(`${z.id}: ${e.message}`));
-    await p.goto(`http://127.0.0.1:${port}/index.html?${z.q}${arg("--q") ? "&" + arg("--q") : ""}`); /* --q: dodatkowe parametry harnessu (np. zaw=3) */ await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 180000 });
+    for (const zn of ZLISTA) {
+    await p.goto(`http://127.0.0.1:${port}/index.html?${z.q}${arg("--q") ? "&" + arg("--q") : ""}${zn != null ? "&zaw=" + zn : ""}`); /* --q: dodatkowe parametry harnessu (np. zaw=3) */ await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 180000 });
     for (const pog of TYLKO ?? POGODY.flatMap((a) => REKAWY.map((b) => [a, b]))) {
       const [pg, rk] = pog; if (!(await klik(p, pg)) || !(await klik(p, rk))) { bledy.push(`${z.id}: brak chipu ${pg}/${rk}`); continue; }
-      const id = `${z.id}_${pg.replace(/[^A-Za-zŁłóę0-9]+/g, "")}_${rk.replace(/[^A-Za-z0-9]+/g, "")}`;
+      const id = `${z.id}${zn != null ? "_z" + zn : ""}_${pg.replace(/[^A-Za-zŁłóę0-9]+/g, "")}_${rk.replace(/[^A-Za-z0-9]+/g, "")}`;
       const ub = await p.evaluate(() => window.__stroj360.staty.ubior); const m = {};
       for (const [n, kat, pt, zoom] of KADRY) { await kadr(p, kat, pt, zoom); await p.screenshot({ path: path.join(OUT, `${id}_${n}.png`) }); m[n] = await pole(p); }
       const proc = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.wzor ? Math.round(100 * v.post / v.wzor) : null]));
-      const ok = Object.values(proc).every((v) => v != null && v >= PROG); if (!ok) zle++;
-      wyniki[id] = { ok, ubior: ub, pole: m, procWzorca: proc }; console.log(id, ok ? "OK" : "DŁOŃ NIEPEŁNA", JSON.stringify(proc), ub);
+      const spodZas = Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.bezSpod ? Math.round(100 * v.zas / v.bezSpod) : null])); // % dłoni NIE zasłoniętej przez spodenki
+      const ok = Object.values(proc).every((v) => v != null && v >= PROG) && (spodZas.przod == null || spodZas.przod >= PROG); if (!ok) zle++;
+      wyniki[id] = { ok, ubior: ub, pole: m, procWzorca: proc, spodZas }; console.log(id, ok ? "OK" : "DŁOŃ NIEPEŁNA", JSON.stringify(proc), "spodenki:", JSON.stringify(spodZas), ub);
+    }
     }
     await p.close();
   }
