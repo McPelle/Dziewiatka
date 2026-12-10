@@ -3,7 +3,7 @@
 //   node scripts/test-wydania/e2e.mjs --url https://mcpelle.github.io/Dziewiatka/ …
 // Scenariusz (profil iPhone — pełny): menu → Nowa kariera → Ekstraklasa → klub → samouczek → umówiony sparing →
 //   ~2 tygodnie „Dalej” z rozegranym meczem (Rozpocznij → Dograj do końca → Zakończ i zapisz) → autozapis → przeładowanie
-//   strony → „Kontynuuj karierę” (data i klub muszą się zgadzać) → ekrany: Klub, Stadion 3D (canvas WebGL), Terminarz,
+//   strony → wznowienie kariery (albo „Kontynuuj karierę”), potem menu → „Kontynuuj karierę” (data musi się zgadzać) → ekrany: Klub, Stadion 3D (canvas WebGL), Terminarz,
 //   Kadra, Taktyka, Transfery, Reprezentacje, Tabela, Więcej.
 // Profil Android (Pixel 7, krótszy): menu → kariera w niższej lidze województwa → kilka dni → te same ekrany + Stadion 3D dwa razy (odmontowanie sceny).
 // Błąd = wyjątek strony, console.error, awaria karty, nieudane żądanie zasobu gry (JS/JSON/obraz z tego samego źródła),
@@ -226,16 +226,37 @@ async function testProfilu(przegl, url, profil, pelny) {
       const przed = await sygnatura();
       await strona.waitForTimeout(4000); // autozapis gry po 1,5 s spokoju + zapis IndexedDB
       await strona.reload({ waitUntil: "load", timeout: 120000 });
-      await czekajNaTekst("Kontynuuj karierę", 90000);
-      await kliknij("Kontynuuj karierę", 60000);
+      // Po przeładowaniu W TRAKCIE kariery gra sama wznawia karierę (src/ui/stabilnosc/wznowienie.ts, „Wznawianie kariery…” →
+      // ta sama zakładka) — menu z „Kontynuuj karierę” mignie wtedy tylko pod kurtyną przejścia (~0,4 s). Dawniej test czekał na to
+      // mignięcie i klikał znikający przycisk (zaliczał dopiero przez Esc → menu po 15 s); od 1.6.4 skrypty startowe ładują się po
+      // zdarzeniu „load” i mignięcie przestało trafiać w okno testu. Teraz: stan USTALONY — kariera (wznowienie) albo menu
+      // (przycisk widoczny ≥ 1,5 s bez „Wznawianie”), potem data gry; ścieżkę menu („Kontynuuj karierę”) sprawdzamy osobno niżej.
+      const wiecejL = strona.getByText(/^Więcej$/).last(), kontL = strona.getByText("Kontynuuj karierę").first(), wznL = strona.getByText(/^Wznawianie kariery/).first();
+      let sposob = null, kontOd = 0;
+      for (const t0 = Date.now(); !sposob && Date.now() - t0 < 90000; await strona.waitForTimeout(250)) {
+        if (await wiecejL.isVisible().catch(() => false) && !(await kontL.isVisible().catch(() => false))) sposob = "wznowienie";
+        else if (await kontL.isVisible().catch(() => false) && !(await wznL.isVisible().catch(() => false))) { kontOd ||= Date.now(); if (Date.now() - kontOd > 1500) sposob = "menu"; }
+        else kontOd = 0;
+      }
+      if (!sposob) throw new Error("po przeładowaniu ani wznowienia kariery, ani „Kontynuuj karierę” w menu (90 s)");
+      if (sposob === "menu") await kliknij("Kontynuuj karierę", 60000);
       await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki(); await zakladka("Klub");
       const po = await sygnatura();
       if (!po) throw new Error("po wczytaniu brak daty gry na ekranie Klub");
       if (przed && po !== przed) throw new Error(`wczytany zapis z innego dnia: przed ${przed}, po ${po}`);
+      // menu główne → „Kontynuuj karierę” (Esc na zakładce Klub = wyjście do menu, jak „‹ Menu”)
+      if (sposob === "wznowienie") {
+        await strona.waitForTimeout(1500); await strona.keyboard.press("Escape");
+        await czekajNaTekst("Kontynuuj karierę", 30000); await strona.waitForTimeout(1000);
+        await kliknij("Kontynuuj karierę", 60000);
+        await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki(); await zakladka("Klub");
+        const po2 = await sygnatura();
+        if (przed && po2 !== przed) throw new Error(`„Kontynuuj karierę” wczytało inny dzień: przed ${przed}, po ${po2}`);
+      }
       // czarna skrzynka (src/ui/stabilnosc/czarnaSkrzynka.ts): zwykłe przeładowanie ≠ awaria; „awaria” = strona zginęła na ekranie
       const r = await strona.evaluate(() => window.__dzSkrzynka?.ostatniRestart?.() ?? null).catch(() => null);
       if (r && r.przyczyna === "awaria") throw new Error(`czarna skrzynka: przeładowanie zapisane jako awaria (${r.opis})`);
-      return `data ${po}${r ? ` · restart: ${r.przyczyna}` : ""}`;
+      return `data ${po} · ${sposob === "wznowienie" ? "wznowienie automatyczne + menu → Kontynuuj" : "menu → Kontynuuj"}${r ? ` · restart: ${r.przyczyna}` : ""}`;
     }, { wymagaGry: false });
   }
 
