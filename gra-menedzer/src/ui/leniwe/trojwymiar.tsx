@@ -19,6 +19,7 @@ import type * as Muz from "../Muzeum";
 import type * as Kar from "../KarieraTrenera";
 import { TloStadion } from "../TloStadion";
 import { leniwy } from "./leniwy";
+import { TloMenuZKadru } from "./kadrTla";
 
 type Props<T> = T extends (p: infer P) => any ? P : never;
 
@@ -33,7 +34,7 @@ function Wczytywanie({ wysokosc = 220, napis = "Wczytywanie grafiki 3D…" }: { 
 }
 
 // ——— tło menu i biuro: najpierw klikalne menu z tłem 2D, 3D dochodzi po chwili ———
-export const Stadion3DMenu = leniwy<Props<typeof Menu.Stadion3DMenu>>(() => import("../three/Stadion3DMenu").then((m) => m.Stadion3DMenu), { zastepczy: () => <TloStadion />, opoznij: 1200 });
+export const Stadion3DMenu = leniwy<Props<typeof Menu.Stadion3DMenu>>(() => import("../three/Stadion3DMenu").then((m) => m.Stadion3DMenu), { zastepczy: () => <TloMenuZKadru />, opoznij: 400 }); // 1.6.1: od razu ostatni kadr stadionu 3D
 // biuro trenera: nowa scena (pora dnia z zegara i słońca w mieście klubu, okazje sezonowe, pulpit na monitorze) — src/ui/menu/BiuroTrenera3D.tsx
 export const Biuro3D = leniwy<Props<typeof Biuro.BiuroTrenera3D>>(() => import("../menu/BiuroTrenera3D").then((m) => m.BiuroTrenera3D), { zastepczy: () => <TloStadion />, opoznij: 600 });
 

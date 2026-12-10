@@ -2,6 +2,7 @@
 // Stadion 3D do oglądania: w zakładce klubu (obracanie palcem, widać trwające budowy) i jako tło menu
 // (wolno krążąca kamera, pora dnia wg zegara w telefonie, lekki ruch obrazu przy przechylaniu telefonu).
 import { zwolnijWidok } from "./sprzatanie";
+import { odczytajKadr, zapiszKadr } from "../leniwe/kadrTla";
 import { warunkiWidokuStadionu } from "./warunkiWidoku";
 import { useEffect, useRef } from "react";
 import { View } from "react-native";
@@ -31,6 +32,9 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : tlo ? 1.5 : 2)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = false; // tło menu: bez cieni — błyskawiczne przygotowanie grafiki na iPhonie renderer.toneMapping = THREE.ACESFilmicToneMapping;
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });
+    // 1.6.1: tło menu — do pierwszej klatki widać zapamiętany kadr (bez mignięcia), potem płynne przejście w żywe 3D
+    const kadr = tlo ? odczytajKadr() : null;
+    if (kadr) { Object.assign(el.style, { backgroundImage: `url("${kadr}")`, backgroundSize: "cover", backgroundPosition: "center" }); Object.assign(renderer.domElement.style, { opacity: "0", transition: "opacity 0.45s ease-out" }); }
     el.appendChild(renderer.domElement);
     const war = warunkiWidokuStadionu(s, klub, { noc }); // pora roku i aura z daty gry + generatora pogody
     const scena = new THREE.Scene();
@@ -69,7 +73,7 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     window.addEventListener("deviceorientation", orient);
     const zgoda = () => { const D = (window as any).DeviceOrientationEvent; if (D?.requestPermission) D.requestPermission().catch(() => {}); };
     renderer.domElement.addEventListener("click", zgoda, { once: true });
-    let raf = 0, ost = performance.now(), t = 0;
+    let raf = 0, ost = performance.now(), t = 0, klatki = 0;
     const petla = () => {
       raf = requestAnimationFrame(petla);
       const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt;
@@ -79,6 +83,9 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
       cam.lookAt(0, 2, 0);
       stad.aktualizuj(t, tlo ? 0.15 : 0); swiatlo.aktualizuj(t, cam);
       renderer.render(scena, cam); void composer;
+      klatki++;
+      if (klatki === 2 && kadr) renderer.domElement.style.opacity = "1";
+      if (tlo && klatki === 90) zapiszKadr(renderer.domElement); // kadr na następne uruchomienie (po ~1,5 s — scena już pełna)
     };
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
