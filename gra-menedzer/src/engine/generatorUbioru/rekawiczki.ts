@@ -29,7 +29,8 @@ export function kolorRekawiczekPola(x: number, widoczne: string[], akcent?: stri
 /** Rękawice bramkarskie: kolor z generatora korków (marka, kolorystyka z DNA), a gdy zlewa się z rękawem — akcent tej pary,
  *  potem czarne/białe. */
 export function kolorRekawicBramkarza(r: { kolor: string; akcent?: string }, widoczne: string[]): string {
-  return kolorKontrastowy([r.kolor, r.akcent], widoczne);
+  // 1.6.3: rękawice bramkarskie kolorowe — przed czernią/bielą jeszcze typowe barwy lateksu (neon, pomarańcz, turkus)
+  return kolorKontrastowy([r.kolor, r.akcent, "#d7ff1f", "#ff7a00", "#00c8e6", "#ff2d6f"], widoczne);
 }
 
 /** Kolory widoczne tuż przy dłoni: rękaw wierzchu (bluza, kurtka, parka — zakrywa koszulkę), inaczej rękaw koszulki i termo. */

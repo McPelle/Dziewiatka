@@ -22,7 +22,7 @@ const URZ = { iphone: { w: 390, h: 844, dpr: 2, ua: "Mozilla/5.0 (iPhone; CPU iP
 // scenariusze: zgłoszenie gracza (bramkarz Zenitu, fiolet + liliowe rękawy), wszystkie kołnierze z pola, warstwy pogodowe
 const SCEN = [
   { id: "br_zenit", q: "br=1&baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw" },
-  { id: "br_zenit_zima", q: "br=1&baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw", chipy: ["Mróz −6°"] },
+  { id: "br_zenit_zima", q: "br=1&baza=%237b2fd6&dod=%23d9b8f5&wzor=rekaw", chipy: ["Mróz −8°"] },
   { id: "pole_okragly", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly" },
   { id: "pole_V", q: "baza=%231d428a&dod=%23ffffff&wzor=jednolity&kol=V" },
   { id: "pole_polo", q: "baza=%23ffffff&dod=%23006b3f&wzor=pasy&kol=polo" },
@@ -30,7 +30,7 @@ const SCEN = [
   { id: "pole_termo", q: "baza=%231d428a&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Krótki + termo"] },
   { id: "pole_getry_nisko", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Getry opuszczone"] },
   { id: "pole_getry_wysoko", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Getry wysoko"] },
-  { id: "pole_zima", q: "baza=%23006b3f&dod=%23ffffff&wzor=jednolity&kol=V&zaw=3", chipy: ["Mróz −6°"] },
+  { id: "pole_zima", q: "baza=%23006b3f&dod=%23ffffff&wzor=jednolity&kol=V&zaw=3", chipy: ["Mróz −8°"] },
   // zgłoszenie: Wikęd Luzino (Betclic 3. Liga), komplet wyjazdowy — śliniak Betclic między producentem a herbem, ucięty napis na rękawie
   { id: "betclic_wiked", q: "betclic=1&baza=%231d2b5a&dod=%23d4213d&spod=%23d4213d&wzor=jednolity&kol=V", kadry: ["herb", ["rekawL", 55, 2.4], ["rekawP", -55, 2.4], ["piers", 0, 2.6]] },
   { id: "betclic_okragly", q: "betclic=1&baza=%231d2b5a&dod=%23d4213d&spod=%23d4213d&wzor=jednolity&kol=okragly", kadry: ["herb", ["rekawL", 55, 2.4], ["piers", 0, 2.6]] },
@@ -54,7 +54,7 @@ const SCEN = [
   // ochraniacze: spod opuszczonego getra widać ochraniacz (kolor, obrys, opaska), getr normalny — lekkie wybrzuszenie
   ...[1, 3, 5, 6].map((z) => ({ id: `ochr_nisko_z${z}`, q: `baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}`, chipy: ["Getry opuszczone"] })),
   ...[1, 3].map((z) => ({ id: `ochr_wysoko_z${z}`, q: `baza=%23005ca9&dod=%23ffffff&wzor=jednolity&kol=okragly&zaw=${z}`, chipy: ["Getry wysoko"] })),
-  ...[0, 2, 4, 7].map((z) => ({ id: `lydka_mroz_z${z}`, q: `baza=%237b2fd6&dod=%23ffffff&wzor=jednolity&kol=V&zaw=${z}`, chipy: ["Mróz −6°", "Getry opuszczone"] })),
+  ...[0, 2, 4, 7].map((z) => ({ id: `lydka_mroz_z${z}`, q: `baza=%237b2fd6&dod=%23ffffff&wzor=jednolity&kol=V&zaw=${z}`, chipy: ["Mróz −8°", "Getry opuszczone"] })),
 ].filter((s) => !arg("--tylko") || arg("--tylko").split(",").includes(s.id));
 
 // ——— build ———

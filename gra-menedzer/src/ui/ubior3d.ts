@@ -41,8 +41,8 @@ export function strojUbioru(k: { baza: string; dodatek: string; wzor?: string; s
 
 /** Opcje modelu (stworzPostac / stworzModel) z opisu ubioru. Buty z kompletu meczowego (kolor z DNA, korki wg murawy); w ligach ZPN
  *  bez nazwisk (kompletMeczowy/nadruki) klucz `nazwisko: undefined` nadpisuje nazwisko w opcjach postaci (rozwinięcie po nazwisku). */
-export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; skarpety: string; skarpetyStyl: import("../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma: boolean; rekawiczki?: string; buty?: string; butyAkcent?: string; korki?: import("./three/korki3d").RodzajKorkow; butyWzor?: import("./three/korki3d").WzorButa3d; nazwisko?: undefined } {
-  const o: ReturnType<typeof opcjeModeluUbioru> = { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, termoGolf: ub.termo ? ub.termo.kroj === "golf" : undefined, lajkry: (ub.spodnieBramkarza ?? ub.lajkry)?.kolor, skarpety: ub.skarpety.kolor, skarpetyStyl: ub.skarpety.styl, skarpetyTasma: ub.skarpety.tasma, rekawiczki: ub.rekawiczki?.kolor }; // łatka 1.4: getry cięte + skarpety antypoślizgowe
+export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; skarpety: string; skarpetyStyl: import("../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma: boolean; rekawiczki?: string; rekawiceBr?: { akcent?: string; dlon?: string; napis?: string }; rekawiceMarka?: string; buty?: string; butyAkcent?: string; korki?: import("./three/korki3d").RodzajKorkow; butyWzor?: import("./three/korki3d").WzorButa3d; nazwisko?: undefined } {
+  const o: ReturnType<typeof opcjeModeluUbioru> = { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, termoGolf: ub.termo ? ub.termo.kroj === "golf" : undefined, lajkry: (ub.spodnieBramkarza ?? ub.lajkry)?.kolor, skarpety: ub.skarpety.kolor, skarpetyStyl: ub.skarpety.styl, skarpetyTasma: ub.skarpety.tasma, rekawiczki: ub.rekawiczki?.kolor, rekawiceBr: ub.rekawiczki?.bramkarskie ? { akcent: ub.rekawiczki.akcent, dlon: ub.rekawiczki.dlon, napis: ub.rekawiczki.napis ?? undefined } : undefined, rekawiceMarka: ub.rekawiczki?.marka }; // łatka 1.4: getry cięte + skarpety antypoślizgowe
   if (ub.nogi) { o.buty = ub.nogi.buty.kolor; o.butyAkcent = ub.nogi.buty.akcent; o.korki = ub.nogi.buty.korki; o.butyWzor = ub.nogi.buty.wzor; } // korki3d: akcent cholewki i kołki wg murawy
   if (ub.nadruki && !ub.nadruki.nazwiska) o.nazwisko = undefined;
   return o;
@@ -64,7 +64,7 @@ export function ubiorPodgladu(k: { pogoda?: Pogoda360; zawodnik?: Zawodnik; osob
   const br = !!p.bramkarz, temp = POGODY_360.find((x) => x.id === k.pogoda)?.temp ?? 18;
   const st: StrojUbioru = { koszulka: p.baza, dodatek: p.dodatek, wzor: p.wzor, spodenki: p.spodenki, getry: p.getry, rekaw: kolorRekawaProjektu(p) };
   const z = k.zawodnik;
-  const ub = ubiorZawodnika({ id: z?.id ?? k.osoba ?? `manekin:${p.baza}${p.dodatek}`, wiek: z?.wiek, dna: z?.dna, kraj: z?.kraj, wzrost: z?.wzrost }, { temp, opad: null, organizator: "PZPN", poziom: k.poziom, slonceNisko: k.pogoda === "upal" }, st, br ? "bramkarz" : "pole");
+  const ub = ubiorZawodnika({ id: z?.id ?? k.osoba ?? `manekin:${p.baza}${p.dodatek}`, wiek: z?.wiek, dna: z?.dna, kraj: z?.kraj, wzrost: z?.wzrost, imie: z?.imie, nazwisko: z?.nazwisko }, { temp, opad: null, organizator: "PZPN", poziom: k.poziom, slonceNisko: k.pogoda === "upal" }, st, br ? "bramkarz" : "pole");
   const kb = kolorBielizny(st);
   if (k.rekaw === "krotki") { ub.koszulka.rekaw = "krotki"; ub.termo = null; }
   else if (k.rekaw === "dlugi") { ub.koszulka.rekaw = "dlugi"; ub.termo = null; }
@@ -89,9 +89,13 @@ export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   const dl = ub.spodnieBramkarza ? "spodnie" : ub.lajkry?.dlugosc;
   if (!dl || dl === "krotkie") return;
   const kolor = (ub.spodnieBramkarza ?? ub.lajkry)!.kolor;
+  const ciecie = ciecieLajkr(dl, Math.round((rig.faza ?? 0) * 1e6)); // długość z DNA (faza ruchu = hasz osoby)
+  const c = new THREE.Color(kolor);
   rig.korzen.traverse((o) => {
-    const sm = o as THREE.Mesh; if (!sm.isMesh || sm.userData.czesc !== "Skora") return;
-    const U = lajkryWSkorze(sm.material as THREE.Material); U.uLajk.value.set(kolor); U.uCut.value = ciecieLajkr(dl, Math.round((rig.faza ?? 0) * 1e6)); // długość z DNA (faza ruchu = hasz osoby)
+    const sm = o as THREE.Mesh; if (!sm.isMesh) return;
+    if (sm.userData.czesc === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); U.uLajk.value.copy(c); U.uCut.value = ciecie; }
+    // 1.6.3: getr opuszczony/zrolowany — nad nim lajkry (długie do kostki), nie skóra łydki
+    if (sm.userData.czesc === "Getry") (sm.material as THREE.Material).userData.uLajG?.value.set(c.r, c.g, c.b, ciecie);
   });
 }
 

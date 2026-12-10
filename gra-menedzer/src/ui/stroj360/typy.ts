@@ -19,7 +19,7 @@ export type Tryb360 = "postac" | "stroj";
 export type Pogoda360 = "upal" | "lato" | "chlod" | "zima" | "mroz";
 export const POGODY_360: { id: Pogoda360; etykieta: string; temp: number }[] = [
   { id: "upal", etykieta: "Upał 29°", temp: 29 }, { id: "lato", etykieta: "Lato 18°", temp: 18 }, { id: "chlod", etykieta: "Chłód 8°", temp: 8 },
-  { id: "zima", etykieta: "Zima 2°", temp: 2 }, { id: "mroz", etykieta: "Mróz −6°", temp: -6 },
+  { id: "zima", etykieta: "Zima 2°", temp: 2 }, { id: "mroz", etykieta: "Mróz −8°", temp: -8 },
 ];
 /** Ręczny wybór warstwy na ręce (auto = nawyk zawodnika z DNA i pogoda). */
 export type Rekaw360 = "auto" | "krotki" | "dlugi" | "termo";

@@ -22,15 +22,22 @@
 // koszulka przy szyi: przód 1,598, tył 1,629; spodenki od 0,774; skóra uda do ~0,76 (wyżej siatka „Lajkry”).
 // Pomiar i test: scripts/stroje3d/termo360.mjs (README), kolory: generatorUbioru.kolorBielizny (Przepis 4 IFAB).
 import * as THREE from "three";
+import { teksturaLogo } from "./teksturaLogo";
 
 /** Dolna krawędź nogawki spodenek (m). */
 export const BRZEG_SPODENEK = 0.774;
 /** Cięcie lajkr (dolna krawędź, m) wg długości. Krótkie — z DNA (ciecieLajkr). */
-export const CIECIE_LAJKR = { udo: 0.655, kolano: 0.5, lydka: 0.3, spodnie: 0.3 } as const;
-/** Krótkie lajkry: dolny brzeg 0,705–0,728 m → spod nogawki wystaje 4,6–6,9 cm (różne modele i rozmiary, stałe dla osoby). */
+// 1.6.3 (zgłoszenie gracza: mróz, getry opuszczone — pod lajkrami „do połowy nogi” goła łydka): długie lajkry (kolano, łydka)
+// i spodnie bramkarza to pełne legginsy do kostki — kończą się POD skarpetą antypoślizgową (siatka „Skarpety” 0,113–0,188 m).
+// Kolejność warstw: długie lajkry → skarpeta → ochraniacz → getr cięty; po opuszczeniu getra widać lajkry, nigdy skórę.
+export const CIECIE_LAJKR = { udo: 0.655, kolano: 0.135, lydka: 0.135, spodnie: 0.135 } as const;
+/** Najniższe cięcie długich lajkr (kolano/łydka/spodnie) — wciąż wewnątrz skarpety (dół skarpety 0,113 m). */
+export const KOSTKA_LAJKR = 0.135 - 6 * 0.003;
+/** Krótkie lajkry: kończą się tuż pod brzegiem spodenek — widoczny pasek 0,8–1,5 cm (z DNA, stały dla osoby); 1.6.3: wcześniej 4,6–6,9 cm
+ *  i lajkry wyglądały na dłuższe od spodenek. Czytelność daje połysk lycry, cień pod nogawką i prążkowany ściągacz. */
 export function ciecieLajkr(dlugosc: "krotkie" | "udo" | "kolano" | "lydka" | "spodnie", h: number): number {
   if (dlugosc !== "krotkie") return CIECIE_LAJKR[dlugosc] - ((h >>> 5) % 7) * 0.003;
-  return 0.705 + ((h >>> 11) % 24) * 0.001;
+  return BRZEG_SPODENEK - 0.008 - ((h >>> 11) % 8) * 0.001;
 }
 
 /** Wspólny GLSL: współrzędne ramienia (t wzdłuż osi, r od osi, kąt a) i gładki brzeg rękawa. */
@@ -42,6 +49,14 @@ float bzRamie(vec3 q, out float r, out float a) {
   r = length(vec2(x1, x2)); a = atan(x2, x1); return t;
 }
 float bzBrzeg(float a) { return -0.203 + 0.045 * cos(a - 0.785); }
+// 1.6.3: domknięcie nadgarstka. Siatki „Przedramie” i „Dlonie” stykają się postrzępionym szwem (t od 0,193 do 0,249 — te same
+// wierzchołki po obu stronach). Wierzchołki pasa szwu (blisko osi) zsunięte wzdłuż osi ramienia na płaszczyznę t = 0,193:
+// szew staje się równym pierścieniem — termo, rękawica i dłoń kończą/zaczynają się w tym samym miejscu, bez „zębów”.
+vec3 bzNadgarstek(vec3 p) {
+  if (abs(p.x) < 0.2) return p;
+  float rr, aa; float t = bzRamie(p, rr, aa);
+  return (t > 0.193 && t < 0.2495 && rr < 0.06) ? p - vec3(sign(p.x) * 0.587, -0.567, 0.578) * (t - 0.193) : p;
+}
 `;
 /** Górna krawędź termo przy szyi: 1 — okrągły dekolt (tuż nad ściągaczem koszulki), 2 — golf. */
 const GLSL_SZYJA = /* glsl */ `
@@ -83,12 +98,13 @@ export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: TH
   lancuch(m, "bzKosz1", (sh) => {
     Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT });
     // rękaw odstaje od ramienia przy brzegu (grubość, luz) — tylko na rękawie, przy krótkim rękawie
-    vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamie(position, rr, aa); if (rr < 0.11) transformed += objectNormal * 0.0035 * smoothstep(-0.06, 0.0, tt - bzBrzeg(aa)); }`);
+    vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamie(position, rr, aa); if (rr < 0.11) transformed += objectNormal * 0.002 * smoothstep(-0.06, 0.0, tt - bzBrzeg(aa)); }`); // 1.6.3: 2 mm (było 3,5 — szpara pod rękawem)
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uBzK;\n${GLSL_RAMIE}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_SZYJA}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
 float bzD = 1.0;
 if (uBzK > 0.5 && abs(vBzP.x) > 0.2) { float rr, aa; float tt = bzRamie(vBzP, rr, aa); if (rr < 0.11) { bzD = bzBrzeg(aa) - tt; if (bzD < 0.0) discard; } }`)
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nif (bzD < 0.045 && !gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) totalEmissiveRadiance += diffuseColor.rgb * 0.38;")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 if (bzD < 0.02 && gl_FrontFacing) {
   // lamówka/mankiet 9 mm, nitka obszycia, zawinięty brzeg (1,8 mm ciemniej — grubość podwójnej warstwy)
@@ -96,11 +112,97 @@ if (bzD < 0.02 && gl_FrontFacing) {
   diffuseColor.rgb *= 1.0 - 0.28 * smoothstep(0.0098, 0.0106, bzD) * (1.0 - smoothstep(0.0112, 0.0122, bzD));
   diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(0.0, 0.0018, bzD));
 }
+// 1.6.3 (zgłoszenie: czarna/fioletowa szpara pod krótkim rękawem): wnętrze rękawu przy brzegu = podwinięta lamówka, nie ciemne tło
+if (bzD < 0.045 && !gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) diffuseColor.rgb = uBzL * 0.82;
 ${maKolnierz ? `if (uBzTT > 0.5 && vBzP.y > 1.47 && abs(vBzP.x) < 0.2) { // termo w otworze dekoltu (V, polo, stójka) zamiast skóry
   vec4 kkB = kolnierz3dP(vBzP, uKol, uKolP); float otB = 1.0 - smoothstep(-0.0008, 0.0008, kkB.x);
   diffuseColor.rgb = mix(diffuseColor.rgb, uBzT * 0.93, otB * (1.0 - step(bzGoraTermo(vBzP, uBzTT), vBzP.y)));
 }` : ""}`);
   });
+}
+
+/** Koniec mankietu termo na osi ramienia (t, m) — równe cięcie przed końcem siatki przedramienia (0,249). Siatka „Dlonie” zaczyna
+ *  się postrzępionym brzegiem od t = 0,193 (pełny pierścień od ~0,22): termo jest tam 1,5 mm grubsze, więc ją przykrywa. */
+const TERMO_KONIEC = "0.193";
+/** RĘKAWICE (siatka „Dlonie”): zimowe zawodnika/sędziego — dzianina z prążkowanym ściągaczem w kontrastowym tonie;
+ *  bramkarskie — wyraźnie grubsze od dłoni, lateksowe wnętrze w innym kolorze, grzbiet z panelami, szeroki mankiet z paskiem
+ *  na rzep i kontrastową lamówką, równa krawędź na nadgarstku (rękawica NA mankiecie termo). Ten sam shader w meczu 3D,
+ *  podglądzie 360, studiu i zdjęciach (pilkarzModel), Lambert i Standard. */
+export interface RekawiceModelu { kolor: string; bramkarskie?: boolean; akcent?: string; dlon?: string; /** napis na rzepie (1.6.3) */ napis?: string; /** marka — znak bez tła na grzbiecie (i na rzepie bez napisu) */ marka?: string }
+/** Napis na rzepie: tekstura alfa 256×64 (biały tekst, bez tła) — kolor kontrastowy nadaje shader. */
+const texNapisu = new Map<string, THREE.Texture>();
+function teksturaNapisu(t?: string): THREE.Texture {
+  const k = t ?? ""; let x = texNapisu.get(k); if (x) return x;
+  if (!t || typeof document === "undefined") { x = new THREE.DataTexture(new Uint8Array(4), 1, 1); x.needsUpdate = true; texNapisu.set(k, x); return x; }
+  const c = document.createElement("canvas"); c.width = 256; c.height = 64; const g = c.getContext("2d")!;
+  const F = (n: number) => `italic 900 ${n}px "Arial Black", Impact, "Helvetica Neue", sans-serif`; // sportowy krój: gruby, pochyły
+  let fs = 46; g.font = F(fs); while (g.measureText(t).width > 236 && fs > 18) { fs -= 2; g.font = F(fs); }
+  g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, 128, 34);
+  x = new THREE.CanvasTexture(c); x.anisotropy = 4; texNapisu.set(k, x); return x;
+}
+export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Material {
+  const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
+  const m = new M({ color: r.kolor }) as THREE.MeshStandardMaterial;
+  const br = !!r.bramkarskie;
+  if ("roughness" in m) { m.roughness = br ? 0.62 : 0.9; m.metalness = 0; }
+  const baza = new THREE.Color(r.kolor), jas = baza.r * 0.3 + baza.g * 0.59 + baza.b * 0.11;
+  const akc = new THREE.Color(r.akcent ?? (jas > 0.5 ? "#1a1a1a" : "#f2f2f2"));
+  const dlon = new THREE.Color(r.dlon ?? (br ? "#e6e1d3" : r.kolor));
+  const ja = akc.r * 0.3 + akc.g * 0.59 + akc.b * 0.11;
+  const U = { uRkA: { value: akc }, uRkD: { value: dlon }, uRkB: { value: br ? 1 : 0 }, uRkJ: { value: jas }, uRkT: { value: teksturaNapisu(br ? r.napis : undefined) }, uRkTK: { value: new THREE.Color(ja > 0.5 ? "#141414" : "#f4f4f4") }, uRkTN: { value: br && r.napis ? 1 : 0 },
+    uRkL: { value: teksturaLogo(r.marka) }, uRkLK: { value: new THREE.Color(jas > 0.5 ? "#141414" : "#f4f4f4") }, uRkLN: { value: r.marka ? 1 : 0 } };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    // grubość: bramkarskie +4,5 mm (piana lateksu), zimowe +2,2 mm — zawsze NA mankiecie termo (koniec termo pod rękawicą)
+    vert(sh, "vBzP", `\nvBzN = objectNormal; transformed = bzNadgarstek(transformed); vBzP = transformed;
+{ float rr, aa; float tt = bzRamie(transformed, rr, aa); float mank = smoothstep(0.19, 0.196, tt) * (1.0 - smoothstep(0.245, 0.255, tt));
+  transformed += objectNormal * (uRkB > 0.5 ? 0.0045 + 0.0035 * mank : 0.0022 + 0.0008 * mank); } // mankiet rękawicy zachodzi na termo`);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzN; uniform float uRkB;\n${GLSL_RAMIE}`);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying vec3 vBzN; uniform vec3 uRkA; uniform vec3 uRkD; uniform float uRkB; uniform float uRkJ; uniform sampler2D uRkT; uniform vec3 uRkTK; uniform float uRkTN; uniform sampler2D uRkL; uniform vec3 uRkLK; uniform float uRkLN;\n${GLSL_RAMIE}`)
+      .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
+{
+  float rr, aa; float tt = bzRamie(vBzP, rr, aa);
+  // równa krawędź mankietu: szew nadgarstka domknięty w shaderze wierzchołków (bzNadgarstek, t = 0,193)
+  vec3 c = diffuseColor.rgb;
+  float sx = vBzP.x > 0.0 ? 1.0 : -1.0;
+  if (uRkB > 0.5) {
+    // wnętrze dłoni (strona przyśrodkowa w pozie spoczynkowej) — lateks w kolorze wnętrza, drobna faktura
+    float wn = smoothstep(-0.05, -0.35, vBzN.x * sx) * smoothstep(0.24, 0.255, tt);
+    float faktura = 0.94 + 0.06 * fract(sin(dot(floor(vBzP.xz * 900.0), vec2(12.9898, 78.233))) * 43758.5453);
+    c = mix(c, uRkD * faktura, wn);
+    // grzbiet: panele (przeszycia co ~1,6 cm wzdłuż dłoni)
+    float pan = (1.0 - wn) * step(0.25, tt) * (1.0 - smoothstep(0.0006, 0.0014, abs(fract(tt * 62.0) - 0.5) / 62.0));
+    c *= 1.0 - 0.22 * pan;
+    // mankiet: szeroki pasek na rzep (t 0,228–0,262) w kolorze akcentu z kontrastową lamówką i ściągacz pod nim
+    float pas = smoothstep(0.1975, 0.199, tt) * (1.0 - smoothstep(0.2385, 0.24, tt));
+    float lam = (1.0 - smoothstep(0.0009, 0.0016, abs(tt - 0.197))) + (1.0 - smoothstep(0.0009, 0.0016, abs(tt - 0.2405)));
+    c = mix(c, uRkA, pas * 0.92);
+    // personalizacja na rzepie (z DNA): napis na grzbiecie nadgarstka, kolor kontrastowy do paska
+    if (uRkTN > 0.5) { float a0 = -1.049, da = atan(sin(aa - a0), cos(aa - a0));
+      vec2 uvN = vec2(0.5 + sx * da * rr / 0.042, (tt - 0.2) / (0.238 - 0.2));
+      float wnN = step(0.0, uvN.x) * step(uvN.x, 1.0) * step(0.0, uvN.y) * step(uvN.y, 1.0);
+      c = mix(c, uRkTK, texture2D(uRkT, vec2(uvN.x, uvN.y)).a * wnN * pas); }
+    else if (uRkLN > 0.5) { float da = atan(sin(aa + 1.049), cos(aa + 1.049)); vec2 uvL = vec2(0.5 + sx * da * rr / 0.034, (tt - 0.202) / 0.034);
+      c = mix(c, uRkTK, texture2D(uRkL, vec2(uvL.x, 1.0 - uvL.y)).a * step(0.0, uvL.x) * step(uvL.x, 1.0) * step(0.0, uvL.y) * step(uvL.y, 1.0) * pas); } // bez napisu: znak marki na rzepie
+    c = mix(c, uRkJ > 0.5 ? vec3(0.08) : vec3(0.95), clamp(lam, 0.0, 1.0));
+    c *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.0025, tt - 0.193)); // grubość brzegu mankietu
+  } else {
+    // zimowe: dzianina (drobny splot) i prążkowany ściągacz 2,2 cm w kontrastowym tonie
+    float spl = 0.93 + 0.07 * (0.5 + 0.5 * sin(aa * rr * 3600.0) * sin(tt * 2400.0));
+    float sc = 1.0 - smoothstep(0.216, 0.218, tt);
+    c = mix(c * spl, mix(c, uRkA, 0.55) * (0.9 + 0.1 * (0.5 + 0.5 * sin(aa * rr * 2513.0))), sc);
+    c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.002, tt - 0.193));
+  }
+  // znak marki na grzbiecie dłoni (zawsze; bramkarskie i zimowe) — kontrastowy do koloru rękawicy
+  if (uRkLN > 0.5) { float da = atan(sin(aa + 1.049), cos(aa + 1.049)); vec2 uvG = vec2(0.5 + sx * da * rr / 0.042, (tt - 0.252) / 0.042);
+    float gr = smoothstep(0.1, 0.35, vBzN.x * sx);
+    c = mix(c, uRkLK, texture2D(uRkL, vec2(uvG.x, 1.0 - uvG.y)).a * step(0.0, uvG.x) * step(uvG.x, 1.0) * step(0.0, uvG.y) * step(uvG.y, 1.0) * gr); }
+  diffuseColor.rgb = c;
+}`);
+  };
+  m.customProgramCacheKey = () => `rekawice6${lekka ? "L" : ""}`;
+  m.userData.rekawice = true;
+  return m;
 }
 
 /** TERMO na przedramieniu: matowa dzianina, cień pod brzegiem rękawa, szew, prążkowany mankiet. */
@@ -110,20 +212,25 @@ export function materialTermo(kolor: string, lekka: boolean): THREE.Material {
   if ("roughness" in m) { m.roughness = 0.94; m.metalness = 0; }
   m.userData.termo = true;
   m.onBeforeCompile = (sh) => {
-    vert(sh, "vBzP");
+    // 1.6.3: mankiet termo kończy się równo (TERMO_KONIEC); wcześniej z-fighting z postrzępionym brzegiem siatki dłoni = „zęby”;
+    // od t 0,17 termo 1,5 mm grubsze — przykrywa początek dłoni bez migotania
+    vert(sh, "vBzP", `\nif (abs(position.x) > 0.2) { transformed = bzNadgarstek(transformed); vBzP = transformed; float rr, aa; float tt = bzRamie(position, rr, aa); transformed += objectNormal * 0.0015 * smoothstep(0.15, 0.17, tt); }`);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${GLSL_RAMIE}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP;\n${GLSL_RAMIE}`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 {
   float rr, aa; float tt = bzRamie(vBzP, rr, aa); float d = tt - bzBrzeg(aa);
   diffuseColor.rgb *= 0.93; // gęsta, matowa dzianina: o ton ciemniej niż poliester koszulki
-  diffuseColor.rgb *= mix(0.38, 1.0, smoothstep(-0.002, 0.03, d)); // cień kontaktowy pod brzegiem rękawa (rękaw odstaje)
+  // równy brzeg mankietu: szew nadgarstka domknięty w shaderze wierzchołków (bzNadgarstek) — dalej dłoń / rękawica
+  diffuseColor.rgb *= mix(0.72, 1.0, smoothstep(-0.001, 0.004, d)); // cień kontaktowy pod brzegiem rękawa: wąski (4 mm), miękki, przyciemnia kolor termo — nie czerń
   float s = abs(atan(sin(aa - 3.1416), cos(aa - 3.1416))) * rr; // płaski szew (flatlock) na spodzie ramienia
   diffuseColor.rgb *= 1.0 - 0.2 * (1.0 - smoothstep(0.0008, 0.0014, s)) + 0.07 * smoothstep(0.0014, 0.0018, s) * (1.0 - smoothstep(0.0024, 0.0028, s));
-  float mk = smoothstep(0.203, 0.206, tt); // mankiet ściągaczowy przy nadgarstku: prążki co 2,5 mm, szew na górze
-  diffuseColor.rgb *= 1.0 - mk * (0.05 + 0.07 * (0.5 + 0.5 * sin(aa * rr * 2513.0))) - 0.18 * smoothstep(0.2, 0.203, tt) * (1.0 - mk);
+  float mk = smoothstep(0.17, 0.173, tt); // mankiet ściągaczowy przy nadgarstku (2,4 cm): prążki co 2,5 mm, szew na górze, zawinięty brzeg
+  diffuseColor.rgb *= 1.0 - mk * (0.05 + 0.07 * (0.5 + 0.5 * sin(aa * rr * 2513.0))) - 0.18 * smoothstep(0.167, 0.17, tt) * (1.0 - mk);
+  diffuseColor.rgb *= mix(1.0, 0.8, smoothstep(${TERMO_KONIEC} - 0.0015, ${TERMO_KONIEC}, tt));
 }`);
   };
-  m.customProgramCacheKey = () => `termoRamie${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `termoRamie5${lekka ? "L" : ""}`;
   return m;
 }
 
@@ -150,7 +257,7 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color) {
 const GLSL_LAJKRY = (y: string, x: string, z: string) => `
   bzR = 0.42; // lycra: gładka, z lekkim połyskiem
   diffuseColor.rgb = uLajk;
-  diffuseColor.rgb *= mix(0.5, 1.0, smoothstep(0.0, 0.022, ${BRZEG_SPODENEK} - ${y})); // cień kontaktowy pod nogawką spodenek
+  diffuseColor.rgb *= mix(0.55, 1.0, smoothstep(0.0, 0.005, ${BRZEG_SPODENEK} - ${y})); // cień kontaktowy pod nogawką spodenek (wąski — pasek lajkr ma ~1 cm)
   float sci = 1.0 - smoothstep(uCut + 0.014, uCut + 0.016, ${y}); // elastyczny ściągacz 1,5 cm: prążki pionowe, szew u góry
   float kat = atan(${z} - 0.035, abs(${x}) - 0.135);
   diffuseColor.rgb *= 1.0 - sci * (0.06 + 0.06 * (0.5 + 0.5 * sin(kat * 190.0))) - 0.2 * smoothstep(uCut + 0.0145, uCut + 0.016, ${y}) * (1.0 - smoothstep(uCut + 0.0165, uCut + 0.0185, ${y}));
@@ -213,11 +320,20 @@ if (uTermoTyp > 0.5 && abs(vBzK.x) < 0.2 && vBzK.y > 1.3) {
 
 /** Ustawienia bielizny postaci zapisane przez stworzModel (g.userData.bielizna) — nakładane na skórę po twarzy (stworzPostac). */
 export interface BieliznaPostaci { lajkry?: string; ciecie: number; termo?: string; termoTyp: number }
+/** 1.6.3: domknięcie szwu nadgarstka na skórze (siatki „Dlonie”/„Przedramie” w kolorze skóry) — przy termo i rękawicach. */
+export function domknijNadgarstek(mat: THREE.Material) {
+  if (mat.userData.nadgarstek || mat.userData.termo || mat.userData.rekawice) return; mat.userData.nadgarstek = true;
+  lancuch(mat, "nadg1", (sh) => {
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${GLSL_RAMIE}`).replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed = bzNadgarstek(transformed);");
+  });
+}
 /** Po nałożeniu twarzy i jednolitej skóry: lajkry (krótkie) i termo przy szyi na materiale siatki „Skora”. */
 export function nalozBieliznePostaci(korzen: THREE.Object3D) {
   const b = korzen.userData.bielizna as BieliznaPostaci | undefined; if (!b || (!b.lajkry && !b.termo)) return;
   korzen.traverse((o) => {
-    const sm = o as THREE.Mesh; if (!sm.isMesh || sm.userData.czesc !== "Skora") return;
+    const sm = o as THREE.Mesh;
+    if (sm.isMesh && b.termo && (sm.userData.czesc === "Dlonie" || sm.userData.czesc === "Przedramie")) domknijNadgarstek(sm.material as THREE.Material);
+    if (!sm.isMesh || sm.userData.czesc !== "Skora") return;
     const U = bieliznaWSkorze(sm.material as THREE.Material);
     if (b.lajkry) { U.uLajk.value.set(b.lajkry); U.uCut.value = b.ciecie; }
     if (b.termo) { U.uTermo.value.set(b.termo); U.uTermoTyp.value = b.termoTyp; }

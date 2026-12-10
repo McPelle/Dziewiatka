@@ -5,7 +5,9 @@
 //  (2) krój termo (okrągły dekolt / golf): deterministyczny z DNA, golf częściej w mrozie i u bramkarzy, oba kroje występują;
 //  (3) brzegi warstw (bielizna3d.kolorLamowki): lamówka rękawa i nogawki wyraźnie inna niż kolor termo/lajkr dla KAŻDEJ
 //      kombinacji barw klubów (max kanał ≥ 12%) — także przy kompletach jednobarwnych (biel na bieli, czerń na czerni);
-//  (4) getry: każdy zawodnik w getrach ciętych nad kostką, lajkry krótkie wystają 4,6–6,9 cm spod nogawki.
+//  (4) getry: każdy zawodnik w getrach ciętych nad kostką, lajkry krótkie wystają 0,8–1,5 cm spod nogawki (1.6.3).
+//  (5) długie lajkry / spodnie bramkarza (1.6.3, mróz + getry opuszczone): pełne legginsy do kostki — cięcie wewnątrz skarpety
+//      (0,113–0,188 m) dla KAŻDEGO ubioru z długimi lajkrami, więc od pasa do kostki 0 widocznej skóry w każdym stanie getrów.
 //   npx tsx scripts/lowca-bledow/test_lataka162.ts [--sciezek 3]
 // Test obrazu (kontrast krawędzi w 3D, zgodność kolorów po wyrenderowaniu): scripts/stroje3d/termo360.mjs.
 import * as THREE from "three";
@@ -14,7 +16,7 @@ import { SCIEZKI } from "../../src/data/sciezki";
 import { kity } from "../../src/ui/strojeDane";
 import { ubiorDruzyny, ubiorZawodnika, kolorBielizny, krojTermo, zgodnoscZPrzepisami, type RolaUbioru, type Organizator, type StrojUbioru } from "../../src/engine/generatorUbioru";
 import { skarpetyZawodnika } from "../../src/engine/kompletMeczowy/getry";
-import { kolorLamowki, ciecieLajkr, BRZEG_SPODENEK } from "../../src/ui/three/bielizna3d";
+import { kolorLamowki, ciecieLajkr, BRZEG_SPODENEK, KOSTKA_LAJKR } from "../../src/ui/three/bielizna3d";
 
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const low = (x: string) => x.toLowerCase();
@@ -75,8 +77,21 @@ bledy += zle + slabaLam;
 {
   let nieCiete = 0; for (let i = 0; i < 5000; i++) if (skarpetyZawodnika({ id: `g${i}`, dna: i * 31 }, { organizator: "ZPN", poziom: 8 }, "#ffffff", i % 9 === 0).styl !== "ciete") nieCiete++;
   const wyst: number[] = []; for (let h = 0; h < 200000; h += 997) wyst.push((BRZEG_SPODENEK - ciecieLajkr("krotkie", h)) * 100);
-  const ok = nieCiete === 0 && Math.min(...wyst) >= 4.5 && Math.max(...wyst) <= 7.0;
+  const ok = nieCiete === 0 && Math.min(...wyst) >= 0.79 && Math.max(...wyst) <= 1.51;
   console.log(`${ok ? "✓" : "✗"} getry bez stopy: ${nieCiete} zawodników w getrach ze stopą; krótkie lajkry wystają ${Math.min(...wyst).toFixed(1)}–${Math.max(...wyst).toFixed(1)} cm spod nogawki`);
+  if (!ok) bledy++;
+}
+// (5) długie lajkry do kostki — 0 skóry od pasa do kostki (getry wysoko / opuszczone / zrolowane: nad getrem lajkry, ciecie < dół getra)
+{
+  const SKARPETA = [0.113, 0.188]; let dlugich = 0, skora = 0; const przyk: string[] = [];
+  for (let i = 0; i < 20000; i++) {
+    const t = -10 + (i % 15); const u = ubiorZawodnika({ id: `l${i}`, dna: i * 7919 }, { temp: t }, { koszulka: "#ffffff", dodatek: "#000000", spodenki: "#1d428a", getry: "#c8102e" }, i % 11 === 0 ? "bramkarz" : "pole");
+    const dl = u.spodnieBramkarza ? "spodnie" : u.lajkry?.dlugosc; if (!dl || dl === "krotkie" || dl === "udo") continue;
+    dlugich++;
+    for (let h = 0; h < 1 << 16; h += 4099) { const c = ciecieLajkr(dl, h + i); if (c < SKARPETA[0] || c > SKARPETA[1]) { skora++; if (przyk.length < 3) przyk.push(`${dl} ${c.toFixed(3)}`); } }
+  }
+  const ok = dlugich > 1000 && skora === 0 && KOSTKA_LAJKR >= SKARPETA[0];
+  console.log(`${ok ? "✓" : "✗"} długie lajkry do kostki: ${dlugich} ubiorów z długimi lajkrami/spodniami, cięć z widoczną skórą łydki ${skora} ${przyk.join(", ")}`);
   if (!ok) bledy++;
 }
 console.log(bledy ? `✗ łatka 1.6.2: błędów ${bledy}` : "✓ łatka 1.6.2: wszystko w porządku");

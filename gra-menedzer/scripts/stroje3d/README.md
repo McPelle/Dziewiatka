@@ -15,7 +15,7 @@ flock $S/ciezkie.lock node scripts/stroje3d/zrzuty360.mjs android --urzadzenie p
 
 Scenariusze (`SCEN` w `zrzuty360.mjs`): bramkarz z długim rękawem (fiolet + liliowe rękawy — zgłoszenie gracza), każdy krój
 kołnierza z pola (okrągły, V, polo z guzikami, okrągły z listwą i guzikiem), „krótki + termo”, getry wysoko / opuszczone,
-mróz. Chipy klikane po tekście (`Mróz −6°`, `Krótki + termo`, `Getry opuszczone`…).
+mróz. Chipy klikane po tekście (`Mróz −8°`, `Krótki + termo`, `Getry opuszczone`…).
 
 Wynik: `$S/stroje3d/<nazwa>/<scenariusz>_{caly,kolnierz,getry}.png` + `staty.json` (fps przy obrocie palcem, ms na klatkę,
 wywołania rysowania, trójkąty, geometrie/tekstury, opis ubioru z generatora).
@@ -98,7 +98,7 @@ npx tsx scripts/lowca-bledow/test_lataka162.ts                                  
   kolorów Przepisu 4 — `test_lataka162.ts`). Wynik `termo.json`.
 - `test_lataka162.ts`: wszystkie kluby kilku ścieżek × komplety × mróz/zima/chłód — termo (i golf) = kolor rękawa, lajkry = spodenki,
   taśma = getry, jeden kolor w drużynie, 0 naruszeń `zgodnoscZPrzepisami`; golf częściej w mrozie i u bramkarzy, deterministyczny;
-  lamówka brzegu ≥ 12% od koloru termo/lajkr dla KAŻDEGO kompletu; każdy w getrach ciętych; krótkie lajkry wystają 4,6–6,9 cm.
+  lamówka brzegu ≥ 12% od koloru termo/lajkr dla KAŻDEGO kompletu; każdy w getrach ciętych; krótkie lajkry wystają 0,8–1,5 cm (1.6.3; wcześniej 4,6–6,9 cm).
 - Kod: `src/ui/three/bielizna3d.ts` (brzeg rękawa i nogawki, termo, lajkry, golf — shadery, zero tekstur i atrybutów, Lambert),
   `skarpety3d.ts` (frotte, cień pod getrem, obręb i odstawanie brzegu getra), kolory: `generatorUbioru.kolorBielizny`, krój:
   `generatorUbioru.krojTermo`, skarpety: `kompletMeczowy/getry.ts` (`skarpetyZawodnika` — Przepis 4 na każdym szczeblu).

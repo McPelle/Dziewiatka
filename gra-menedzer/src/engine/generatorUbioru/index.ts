@@ -20,7 +20,7 @@ import { h32, jasnosc, roznica } from "./wspolne";
 import { kolorRekawiczekPola, kolorRekawicBramkarza, widocznePrzyDloni } from "./rekawiczki";
 import { kontrolaOchraniaczy } from "../kompletMeczowy/kontrolaOchraniaczy";
 import { nogiZawodnika, przepisKoloruSkarpet, type NogiZawodnika, type StylSkarpet } from "../kompletMeczowy/getry";
-import { rekawiceBramkarskie, czasSprzetu } from "../generatorKorkow";
+import { rekawiceBramkarskie, czasSprzetu, MARKI } from "../generatorKorkow";
 import { nadrukiZawodnika, type NadrukiDruzyny } from "../kompletMeczowy/nadruki";
 export { ZRODLA_UBIORU, zrodloUbioru } from "./zrodla";
 export * from "./lawka";
@@ -40,22 +40,23 @@ export interface WarunkiUbioru {
 }
 export interface StrojUbioru {
   koszulka: string; dodatek: string; wzor?: string; spodenki: string; getry: string;
+  /** 1.6.3: producent strojów klubu (umowa) — marka odzieży klubowej i rękawiczek zimowych zawodników */ producent?: string;
   /** dolna część spodenek, gdy inna niż główny kolor (lamówka na dole) */ spodenkiDol?: string;
   /** dolna część getra (widoczna nad butem), gdy inna */ getryDol?: string;
   /** dominujący kolor rękawa, gdy inny niż wynika z wzoru (wzorStroju: wyglad.rekawy.kolor) — termo zawsze w tym kolorze */ rekaw?: string;
 }
-export interface OsobaUbioru { id: string; wiek?: number; dna?: number; nazwisko?: string; /** wzrost (cm) — rozmiar ochraniaczy; brak = typowy dla wieku z DNA */ wzrost?: number; /** kraj pochodzenia (kod jak w danych gry: POL, ESP, BRA…) — przyzwyczajenie do klimatu */ kraj?: string }
+export interface OsobaUbioru { id: string; wiek?: number; dna?: number; nazwisko?: string; /** 1.6.3: imię i numer — personalizacja rzepu rękawic bramkarskich */ imie?: string; numer?: number; /** wzrost (cm) — rozmiar ochraniaczy; brak = typowy dla wieku z DNA */ wzrost?: number; /** kraj pochodzenia (kod jak w danych gry: POL, ESP, BRA…) — przyzwyczajenie do klimatu */ kraj?: string }
 
 export type RodzajWierzchu = "parka" | "kurtka" | "przeciwdeszczowa" | "bluza" | "bezrekawnik" | "znacznik";
 export interface Wierzch { rodzaj: RodzajWierzchu; kolor: string; /** kolor wykończenia (zamek, lamówka, kaptur) */ dodatek: string; herb: boolean; /** długość: do pół uda (parka do kolan) */ dlugi: boolean; rekaw: "dlugi" | "brak" }
-export type DlugoscLajkr = "krotkie" | "udo" | "kolano" | "lydka";
+export type DlugoscLajkr = "krotkie" | "udo" | "kolano" | "lydka"; // „kolano” i „łydka” (zapisy) = pełne legginsy do kostki pod skarpetą (1.6.3)
 export interface Ubior {
   rola: RolaUbioru;
   koszulka: { kolor: string; rekaw: "krotki" | "dlugi"; kolorRekawa: string };
   /** kroj: okrągły dekolt (wystaje kilka mm nad kołnierzem) albo golf (wysoki kołnierz pod szyją) — łatka 1.6.2 */ termo: { kolor: string; kroj?: KrojTermo } | null;
   lajkry: { kolor: string; dlugosc: DlugoscLajkr } | null;
   spodnieBramkarza: { kolor: string } | null;
-  rekawiczki: { kolor: string; bramkarskie: boolean } | null;
+  rekawiczki: { kolor: string; bramkarskie: boolean; /** 1.6.3: pasek mankietu */ akcent?: string; /** lateks wnętrza dłoni */ dlon?: string; /** napis na rzepie (personalizacja z DNA; null — tylko logo marki) */ napis?: string | null; /** 1.6.3: marka (znak zawsze na rękawicy) */ marka?: string } | null;
   /** czapka z daszkiem bramkarza w razącym słońcu (IFAB Prawo 4.4: bramkarz może nosić czapkę; miękka, bez twardych elementów) */ czapka: { kolor: string } | null;
   /** bezStopy — getr cięty nad kostką (nawyk z DNA, kompletMeczowy/getry.ts: skarpetyZawodnika) */ getry: { kolor: string; bezStopy: boolean; tasma: string | null };
   /** skarpeta antypoślizgowa: widoczna pod getrem ciętym (styl „ciete”), przy klasycznych getrach ukryta w bucie; `kolor` — widoczny
@@ -160,6 +161,21 @@ export function kolorZnacznika(st: StrojUbioru, w: Pick<WarunkiUbioru, "organiza
 
 // ————————————————————————————— główna funkcja —————————————————————————————
 /** Pełny ubiór osoby w danych warunkach i stroju. Deterministyczny: ta sama osoba + warunki + strój = ten sam wynik. */
+/** 1.6.3: personalizacja paska na rzep rękawic bramkarskich — z DNA, stała: imię ALBO nazwisko (wielkie litery, pisownia z bazy,
+ *  z diakrytykami). Przepisy: bez treści politycznych i obraźliwych — tylko imię/nazwisko. Bez napisu (samo logo marki): ~12%
+ *  w Ekstraklasie i za granicą, ~20% w I–III lidze, ~32% w IV lidze i klasach A–C (średnio ok. 20%). */
+/** 1.6.3: marka odzieży klubowej (rękawiczki zimowe, termo…) = producent strojów z umowy klubu; bez danych — stały gigant z barw. */
+export function producentOdziezy(st: StrojUbioru): string {
+  if (st.producent) return st.producent;
+  const s = MARKI.filter((m) => (m as { strojowa?: boolean }).strojowa), g = s.length ? s : MARKI.filter((m) => m.segment === "premium");
+  return g[h32(`prod|${st.koszulka}|${st.dodatek}`) % g.length].nazwa;
+}
+export function napisRzepu(o: OsobaUbioru, poziom?: number): string | null {
+  const naz = (o.nazwisko ?? "").trim(), im = (o.imie ?? "").trim(); if (!naz && !im) return null;
+  const p = poziom ?? 4; if (u(o, "rzepBrak") < (p <= 1 ? 0.12 : p <= 4 ? 0.2 : 0.32)) return null;
+  const t = (u(o, "rzepTyp") < 0.35 && im ? im : naz || im).toLocaleUpperCase("pl");
+  return t.length > 13 ? t.slice(0, 13) : t;
+}
 export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUbioru, rola: RolaUbioru = "pole"): Ubior {
   const T = temperaturaOdczuwalna(w);
   const typ = typZawodnika(osoba);
@@ -199,8 +215,8 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   let rekawiczki: Ubior["rekawiczki"] = null;
   // kolor rękawiczek dobierany niżej (po wierzchu rezerwowego): zawsze wyraźnie inny niż widoczny rękaw / termo / rękaw bluzy
   const rekBr = br && rola !== "rezerwowyBramkarz" ? rekawiceBramkarskie({ id: osoba.id, dna: osoba.dna, wiek: osoba.wiek, poziom: w.poziom, bramkarz: true }, { sezon: czasSprzetu().sezon }) : null; // generatorKorkow: marka, krój i kolor rękawic z DNA
-  if (rekBr) rekawiczki = { kolor: rekBr.kolor, bramkarskie: true };
-  else { const pR = upal ? 0 : T0 < 0 ? 0.85 : T0 < 5 ? 0.6 : T0 < 10 ? 0.22 : 0; if (u(osoba, "rekawiczki") < pR) rekawiczki = { kolor: "#111111", bramkarskie: false }; }
+  if (rekBr) rekawiczki = { kolor: rekBr.kolor, bramkarskie: true, akcent: rekBr.akcent, dlon: rekBr.dlon, napis: napisRzepu(osoba, w.poziom), marka: rekBr.marka.nazwa };
+  else { const pR = upal ? 0 : T0 < 0 ? 0.85 : T0 < 5 ? 0.6 : T0 < 10 ? 0.22 : 0; if (u(osoba, "rekawiczki") < pR) rekawiczki = { kolor: "#111111", bramkarskie: false, marka: producentOdziezy(st) }; }
   // ——— czapka bramkarza: razące niskie słońce, bez opadu; nawyk z DNA (~70% bramkarzy ją zakłada), kolor stroju bramkarskiego albo czarna ———
   const czapka: Ubior["czapka"] = br && rola === "bramkarz" && w.slonceNisko && !w.opad && u(osoba, "czapka") < 0.7 ? { kolor: u(osoba, "czapkaKol") < 0.6 ? "#111111" : st.koszulka } : null;
   if (czapka) uwagi.push("bramkarz w czapce z daszkiem (razące słońce)");
@@ -221,6 +237,7 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   if (rekawiczki) { // widoczne przy dłoni: rękaw koszulki (długi albo krótki), termo pod spodem, rękaw wierzchu (bluza, kurtka, parka)
     const widoczne = widocznePrzyDloni({ koszulka: { kolorRekawa: kr }, termo, wierzch });
     rekawiczki.kolor = rekBr ? kolorRekawicBramkarza(rekBr, widoczne) : kolorRekawiczekPola(u(osoba, "rekKol"), widoczne, roznica(st.dodatek, kr) > 60 ? st.dodatek : st.koszulka);
+    if (rekBr && rekawiczki.akcent && roznica(rekawiczki.akcent, rekawiczki.kolor) < 60) rekawiczki.akcent = roznica(rekawiczki.kolor, "#111111") > 200 ? "#111111" : "#f2f2f2";
   }
   return {
     rola, koszulka: { kolor: st.koszulka, rekaw, kolorRekawa: kr }, termo, lajkry, spodnieBramkarza, rekawiczki, czapka,
@@ -302,7 +319,7 @@ export function opisUbioru(ub: Ubior): string {
   const t: string[] = [];
   t.push(ub.koszulka.rekaw === "dlugi" ? "długi rękaw" : "krótki rękaw");
   if (ub.termo) t.push(ub.termo.kroj === "golf" ? "termo z golfem pod spodem" : "termo pod spodem");
-  if (ub.lajkry) t.push(ub.lajkry.dlugosc === "krotkie" ? "krótkie lajkry" : ub.lajkry.dlugosc === "udo" ? "lajkry do połowy uda" : ub.lajkry.dlugosc === "kolano" ? "lajkry do kolan" : "lajkry do łydek");
+  if (ub.lajkry) t.push(ub.lajkry.dlugosc === "krotkie" ? "krótkie lajkry" : ub.lajkry.dlugosc === "udo" ? "lajkry do połowy uda" : "długie lajkry do kostki");
   if (ub.spodnieBramkarza) t.push("spodnie bramkarskie");
   if (ub.czapka) t.push("czapka z daszkiem (słońce)");
   if (ub.rekawiczki && !ub.rekawiczki.bramkarskie) t.push("rękawiczki");
