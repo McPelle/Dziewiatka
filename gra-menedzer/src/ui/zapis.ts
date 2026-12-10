@@ -1,3 +1,4 @@
+import { migrujNazwyMarek } from "../engine/migracjaMarek";
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
 import { rozstrzygnijKolnierzeSwiata } from "./kolnierzeSwiata";
 import { stanKlubowUefa } from "../engine/klubyUefa/rynek";
@@ -319,6 +320,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("poprawki gracza", () => { migrujPoprawkiGracza(s); }); // poprawkiGracza: stan (sieć skautów, zaproszenia na sparingi, księga sponsorów), nazwy sponsorów bez podobieństwa do prawdziwych firm
   krok("glosy", () => { zarejestrujGlosyZeStanu(s); }); // generator głosów (ui/glosy): głos trenera gracza (własny/z DNA) i DNA własnej kadry dla mow() // generatorReprezentacji: kadry PZPN, rozgrywki i ranking (stare zapisy — stan od 1 lipca sezonu, dni do dziś po cichu)
   krok("przepisy pzpn", () => { migrujPrzepisyPzpn(s); }); // engine/przepisyPzpn: licencja, mecze przerwane, cennik, reforma PKR (stare zapisy — pusty stan)
+  krok("nazwy marek", () => { migrujNazwyMarek(s); }); // 1.6.3: dawne nazwy fikcyjnych marek (Pumax → Wichura) — PRZED sponsoringiem
   krok("sponsoring", () => { migrujSponsoring(s); }); // generatorSponsorow: stan (oferty, sprawy, raporty), warunki umów, sponsor techniczny = marka sprzętu
   krok("sklep kibica", () => { migrujSklepKibica(s); }); // sklep kibica: stary sklep klubowy (szalik autorski, statystyki) → pełny fanshop (asortyment, magazyn, kanały)
   krok("trening klubowy", () => { migrujTrening(s); }); // generatorTreningu/stan.ts: plan tygodnia, monitoring obciążeń, plany indywidualne (stare zapisy — tworzony przy pierwszym dniu)

@@ -9,6 +9,7 @@
 import { ubiorZawodnika, napisRzepu, zasadaZnacznika, type StrojUbioru } from "../../src/engine/generatorUbioru";
 import { MARKI, MARKI_REKAWIC, PRAWDZIWE_MARKI, rekawiceBramkarskie, rekawiceDruzyny, butyZawodnika } from "../../src/engine/generatorKorkow";
 import { PRODUCENCI } from "../../src/engine/sezon";
+import { migrujNazwyMarek } from "../../src/engine/migracjaMarek";
 import { kompletyRozgrywek, wybierzKomplet, partnerSedziow, roznica, PROG_KONTRASTU, KOLEGIA_ZPN, MARKI_SEDZIOWSKIE, kontekstMeczu, type KontekstStroju } from "../../src/engine/generatorSedziow/stroje";
 import { opcjeSedziego3d } from "../../src/ui/ubior3d";
 import { umowyKlubu, producentKlubu } from "../../src/engine/generatorReklamStroju/sponsorzyKlubu";
@@ -131,9 +132,9 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
 // (9) odzież klubowa: jedno źródło marki (producent z umowy), PRODUCENCI 46→50 (dopisane na końcu), umowy AI okresowe,
 //     znaczniki różne od obu drużyn i sędziów, niższe ligi — mieszanka kolekcji
 {
-  const DAWNE = ["Kolos", "Sportivo", "Vigor", "Aero", "Pulsar", "Atleta", "Rexon", "Volt", "Kadar", "Orkan", "Rapid", "Zenit", "Primo", "Falcon", "Olimp", "Strefa", "Taurus", "Nord", "Legio", "Victor", "Arena", "Kondor", "Spark", "Furia", "Impuls", "Dynamo", "Tytan", "Grom", "Fenix", "Kometa", "Sprinter", "Maraton", "Gladiator", "Atom", "Lider", "Mistral", "Wulkan", "Huragan", "Lawina", "Szpada", "Rekin", "Pumax", "Sfera", "Kobra", "Tarcza", "Oszczep"];
+  const DAWNE = ["Kolos", "Sportivo", "Vigor", "Aero", "Pulsar", "Atleta", "Rexon", "Volt", "Kadar", "Orkan", "Rapid", "Zenit", "Primo", "Falcon", "Olimp", "Strefa", "Taurus", "Nord", "Legio", "Victor", "Arena", "Kondor", "Spark", "Furia", "Impuls", "Dynamo", "Tytan", "Grom", "Fenix", "Kometa", "Sprinter", "Maraton", "Gladiator", "Atom", "Lider", "Mistral", "Wulkan", "Huragan", "Lawina", "Szpada", "Rekin", "Wichura", "Sfera", "Kobra", "Tarcza", "Oszczep"];
   const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const nowe = PRODUCENCI.slice(46), blisko = nowe.filter((n) => PRAWDZIWE_MARKI.some((p) => norm(p) === norm(n) || (norm(p).length >= 4 && norm(n).includes(norm(p)))));
+  const nowe = [...PRODUCENCI.slice(46), PRODUCENCI[41]], blisko = nowe.filter((n) => PRAWDZIWE_MARKI.some((p) => norm(p) === norm(n) || (norm(p).length >= 4 && norm(n).includes(norm(p)))));
   ok(PRODUCENCI.length === 50 && DAWNE.every((n, i) => PRODUCENCI[i] === n) && new Set(PRODUCENCI).size === 50 && !blisko.length, `PRODUCENCI: ${PRODUCENCI.length} (dawne 46 bez zmian i w tej samej kolejności; nowe: ${nowe.join(", ")})`);
   let zle = 0, n = 0, stare = 0, nN = 0;
   for (let i = 0; i < 4000; i++) {
@@ -176,6 +177,14 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
   const os = { id: "rz1", dna: 77 }, st0 = { ...ST[0], producent: "Kolos" };
   const zima = ubiorZawodnika(os, { temp: -3, organizator: "PZPN", poziom: 2 }, st0, "rozgrzewka").wierzch, lato = ubiorZawodnika(os, { temp: 26, organizator: "PZPN", poziom: 2 }, st0, "rozgrzewka").wierzch;
   ok(zima?.rodzaj === "znacznik" && zima.pod?.rodzaj === "kurtka" && zima.rekaw === "dlugi" && lato?.rodzaj === "znacznik" && !lato.pod && lato.rekaw === "brak", `ubiór rozgrzewki: zima ${zima?.rodzaj}+${zima?.pod?.rodzaj}, lato ${lato?.rodzaj}`);
+}
+// (11) zmiana nazwy producenta „Pumax” → „Wichura” (ten sam indeks 41) — migracja starych zapisów
+{
+  const zapis = { sponsorzy: [{ typ: "techniczny", nazwa: "Pumax", umowa: { branza: "odziezSportowa" } }], wiadomosci: [{ tekst: "Nowa umowa z firmą Pumax na 3 sezony." }],
+    oferty: [["Pumax", 120000]], cennik: { Pumax: 5, Kolos: 3 }, klub: { producent: "Pumax", inny: "Pumaxowy" } } as Record<string, unknown>;
+  const n = migrujNazwyMarek(zapis), j = JSON.stringify(zapis), n2 = migrujNazwyMarek(zapis);
+  ok(PRODUCENCI[41] === "Wichura" && !PRODUCENCI.includes("Pumax") && n === 5 && n2 === 0 && !/\bPumax\b/.test(j) && j.includes("Pumaxowy") && (zapis.cennik as Record<string, number>).Wichura === 5,
+    `migracja „Pumax” → „Wichura”: zmienionych ${n}, ponownie ${n2}; zapis po migracji: ${j.slice(0, 120)}…`);
 }
 console.log(bledy ? `✗ łatka 1.6.3: błędów ${bledy}` : "✓ łatka 1.6.3: wszystko w porządku");
 process.exit(bledy ? 1 : 0);
