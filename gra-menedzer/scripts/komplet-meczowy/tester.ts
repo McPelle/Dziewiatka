@@ -51,9 +51,10 @@ function sprawdzNaszywki(s: StanGry, etap: string) {
       if (ma) {
         ile.sliniak++;
         const sl = sm.projekt.sliniak!;
-        ok(/^data:image\/svg\+xml/.test(sl.uri), "B-wektor", `${k.nazwa}: śliniak nie jest wektorem`);
+        // Betclic: wektor generowany; STS PP / Superpuchar: oryginalny plik logo rozgrywek z zasobów (odznakiOficjalne.logoPliku) — też cały znak z polem
+        ok(marka === "STS" ? /^zasob:naszywki\//.test(sl.uri) || /^data:image\/svg\+xml/.test(sl.uri) : /^data:image\/svg\+xml/.test(sl.uri), "B-wektor", `${k.nazwa} ${et}: śliniak nie jest wektorem ani oryginałem (${sl.uri.slice(0, 40)})`);
         ok(!!sl.pole && !sl.warianty, "B-pole", `${k.nazwa}: śliniak bez własnego pola znaku (logotyp sponsora niezmieniony)`);
-        ok(sm.sliniak.marka === marka || (marka === "Betclic" && s.sezon > 2026), "A-marka", `${k.nazwa} ${et}: marka śliniaka ${sm.sliniak.marka}, oczekiwano ${marka}`);
+        ok(sm.sliniak.marka === marka || (marka === "STS" && /^STS (Super)?[Pp]uchar Polski$/.test(sm.sliniak.marka ?? "")) || (marka === "Betclic" && s.sezon > 2026), "A-marka", `${k.nazwa} ${et}: marka śliniaka ${sm.sliniak.marka}, oczekiwano ${marka}`);
       } else ile.bez++;
       for (const n of [...sm.projekt.prawy, ...sm.projekt.lewy, ...sm.projekt.nadHerbem, ...(sm.projekt.sliniak ? [sm.projekt.sliniak] : []), ...(sm.projekt.plecy ? [sm.projekt.plecy] : [])]) {
         ok(!n.tlo && n.obwodka === "transparent", "B-bez-tla", `${k.nazwa} ${et}: naszywka ${n.id} z tłem ${n.tlo ?? ""} / obwódką ${n.obwodka}`);
