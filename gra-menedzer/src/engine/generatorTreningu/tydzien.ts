@@ -13,6 +13,7 @@ import { zapiszMigawkeTygodnia } from "./blizniak";
 import { nazwaCelu, opisCelu } from "./katalogUm";
 import { acwr, nowyLicznik, sprzatnijTrening, stanTreningu, type StanTreningu } from "./stan";
 import { imieINazwisko } from "../odmiana";
+import { ksieguj } from "../ksiegaFinansow/ksiega"; // łatka 1.6: kategorie księgi (wcześniej „Pozostałe”)
 
 const kluczTyg = (s: StanGry, data: Date) => { const d = new Date(data); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return `${s.sezon}-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; };
 const fmt = (d: Date) => `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -75,7 +76,7 @@ function raportTygodnia(s: StanGry, st: StanTreningu, data: Date): string | null
   if (st.hist.length > 40) st.hist.splice(0, st.hist.length - 40);
   for (const z of kadra) { const h = (st.ovrHist[z.id] ??= []); h.push(Math.round(z.umiej * 10) / 10); if (h.length > 26) h.splice(0, h.length - 26); }
   // psycholog: koszt tygodnia
-  if (st.psycholog) { const c = kosztPsychologa(k.poziom); k.kasa -= c; t.koszt += c; }
+  if (st.psycholog) { const c = kosztPsychologa(k.poziom); k.kasa -= c; ksieguj(s, k.id, -c, "sztab"); t.koszt += c; }
   if (!t.sesje) return null;
   const w: string[] = [];
   const mon = poziomMonitoringu(s);

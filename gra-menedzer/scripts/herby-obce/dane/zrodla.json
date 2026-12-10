@@ -2109,13 +2109,16 @@
 "licencja": "Fair use",
 "nonfree": true,
 "artykuly": [
-"Al-Ula FC"
+"Al-Ula FC",
+"Al-Ula FC (women)"
 ],
 "q": [
-"Q12247500"
+"Q12247500",
+"Q125131719"
 ],
 "nazwy": [
-"Al-Ula"
+"Al-Ula",
+"Al-Ula FC"
 ]
 },
 "obcy-al-wahda-fc-logo": {
@@ -2273,14 +2276,17 @@
 "licencja": "Fair use",
 "nonfree": true,
 "artykuly": [
-"Albacete Balompié"
+"Albacete Balompié",
+"Atlético Albacete"
 ],
 "q": [
-"Q576285"
+"Q576285",
+"Q4708966"
 ],
 "nazwy": [
 "Albacete Balompié",
-"Albacete Balompié B"
+"Albacete Balompié B",
+"Atlético Albacete"
 ]
 },
 "obcy-albion-fc-crest": {
@@ -12927,15 +12933,18 @@
 "licencja": "Public domain",
 "nonfree": false,
 "artykuly": [
-"FK Dukla Prague"
+"FK Dukla Prague",
+"Dukla Prague"
 ],
 "q": [
-"Q2757426"
+"Q2757426",
+"Q1199965"
 ],
 "nazwy": [
 "Dukla Prague",
 "FK Dukla Prague",
-"FK Dukla Praga"
+"FK Dukla Praga",
+"Dukla Praga"
 ]
 },
 "obcy-fk-imt-logo": {
@@ -23113,10 +23122,12 @@
 "licencja": "Fair use",
 "nonfree": true,
 "artykuly": [
-"Rayo Cantabria"
+"Rayo Cantabria",
+"Racing de Santander"
 ],
 "q": [
-"Q3019930"
+"Q3019930",
+"Q12236"
 ],
 "nazwy": [
 "Rayo Cantabria"
@@ -24860,6 +24871,1888 @@
 "nazwy": [
 "Ponferradina",
 "SD Ponferradina"
+]
+},
+"obcy-sdb-133878": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/zoo96h1747995489.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/133878",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:133878 Real Murcia (Spain, Spanish Primera Federación Group 2)"
+],
+"q": [],
+"nazwy": [
+"Real Murcia"
+]
+},
+"obcy-sdb-134105": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/iwio2w1626201723.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/134105",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:134105 Olhanense (Portugal, Taca de Portugal)"
+],
+"q": [],
+"nazwy": [
+"SC Olhanense"
+]
+},
+"obcy-sdb-134475": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/4uj8271759632738.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/134475",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:134475 Wellington Phoenix (New Zealand, Australian A-League)"
+],
+"q": [],
+"nazwy": [
+"Wellington Phoenix"
+]
+},
+"obcy-sdb-134477": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/wwvsqx1473454564.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/134477",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:134477 Melbourne Victory (Australia, Australian A-League)"
+],
+"q": [],
+"nazwy": [
+"Melbourne Victory"
+]
+},
+"obcy-sdb-134655": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/vu12jt1724088984.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/134655",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:134655 Bassano (Italy, Italy Serie D Girone C)"
+],
+"q": [],
+"nazwy": [
+"Bassano"
+]
+},
+"obcy-sdb-134691": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/8mb87j1608238882.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/134691",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:134691 Sandhausen (Germany, German Regionalliga SudWest)"
+],
+"q": [],
+"nazwy": [
+"SV Sandhausen"
+]
+},
+"obcy-sdb-135164": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/eki4nd1580842605.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/135164",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:135164 Independiente (Argentina, Argentinian Primera Division)"
+],
+"q": [],
+"nazwy": [
+"Independiente"
+]
+},
+"obcy-sdb-137639": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/gnzf5e1639000928.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/137639",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:137639 Metropolitanos (Venezuela, Venezuela Primera Division)"
+],
+"q": [],
+"nazwy": [
+"Metropolitanos"
+]
+},
+"obcy-sdb-137644": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/c7p2081766113170.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/137644",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:137644 Deportivo La Guaira (Venezuela, Venezuela Primera Division)"
+],
+"q": [],
+"nazwy": [
+"Deportivo La Guaira"
+]
+},
+"obcy-sdb-137729": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/3yo4ag1779074331.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/137729",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:137729 Everton de Viña del Mar (Chile, Chile Primera Division)"
+],
+"q": [],
+"nazwy": [
+"Everton"
+]
+},
+"obcy-sdb-137748": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/vtxbel1784094189.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/137748",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:137748 Ibiza (Spain, Spanish Primera Federación Group 2)"
+],
+"q": [],
+"nazwy": [
+"UD Ibiza"
+]
+},
+"obcy-sdb-137754": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/9ef43k1690954396.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/137754",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:137754 Marbella (Spain, Spanish Segunda RFEF Group 4)"
+],
+"q": [],
+"nazwy": [
+"Marbella FC"
+]
+},
+"obcy-sdb-138076": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/iy1sn51579467152.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138076",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138076 Podgorica (Montenegro, Montenegrin Second League)"
+],
+"q": [],
+"nazwy": [
+"FK Podgorica"
+]
+},
+"obcy-sdb-138295": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/uv7z921579989369.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138295",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138295 Club Nacional (Paraguay, Paraguayan Primera Division)"
+],
+"q": [],
+"nazwy": [
+"Nacional"
+]
+},
+"obcy-sdb-138411": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/z079go1677573926.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138411",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138411 Elversberg (Germany, German Bundesliga)"
+],
+"q": [],
+"nazwy": [
+"SV Elversberg"
+]
+},
+"obcy-sdb-138449": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/0erwxi1597533225.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138449",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138449 Rukh Lviv (Ukraine, Ukrainian Second League)"
+],
+"q": [],
+"nazwy": [
+"Ruh Lviv"
+]
+},
+"obcy-sdb-138853": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/0a09qc1690493592.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138853",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138853 Farense (Portugal, Portuguese LigaPro)"
+],
+"q": [],
+"nazwy": [
+"SC Farense"
+]
+},
+"obcy-sdb-138930": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/cbjteh1730928843.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138930",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138930 Csíkszereda Miercurea Ciuc (Romania, Romanian Liga I)"
+],
+"q": [],
+"nazwy": [
+"Csikszereda"
+]
+},
+"obcy-sdb-138933": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/sl5sym1580765165.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138933",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138933 Ripensia Timisoara (Romania, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Ripensia Timișoara"
+]
+},
+"obcy-sdb-138939": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/5uv4ni1657195692.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138939",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138939 Boluspor (Turkey, Turkish 1 Lig)"
+],
+"q": [],
+"nazwy": [
+"Boluspor"
+]
+},
+"obcy-sdb-138951": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/ivoq4l1679510278.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138951",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138951 Çorum (Turkey, Turkish Super Lig)"
+],
+"q": [],
+"nazwy": [
+"Çorum"
+]
+},
+"obcy-sdb-138970": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/e4ynam1580904361.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138970",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138970 Bandırmaspor (Turkey, Turkish 1 Lig)"
+],
+"q": [],
+"nazwy": [
+"Bandırmaspor"
+]
+},
+"obcy-sdb-138974": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/2njed61657195683.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/138974",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:138974 Bodrum (Turkey, Turkish 1 Lig)"
+],
+"q": [],
+"nazwy": [
+"Bodrum",
+"Bodrumspor"
+]
+},
+"obcy-sdb-139047": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/d42gnh1581257444.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139047",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139047 Hvidovre (Denmark, Danish 1st Division)"
+],
+"q": [],
+"nazwy": [
+"Hvidovre"
+]
+},
+"obcy-sdb-139286": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/3wt4y51788217757.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139286",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139286 Génération Foot (Senegal, Senegal Ligue 1)"
+],
+"q": [],
+"nazwy": [
+"Génération Foot"
+]
+},
+"obcy-sdb-139413": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/tlwz911583516645.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139413",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139413 Kapfenberger SV (Austria, Austrian Erste Liga)"
+],
+"q": [],
+"nazwy": [
+"Kapfenberger SV"
+]
+},
+"obcy-sdb-139436": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/qwet071770822967.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139436",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139436 Punjab (India, Indian Super League)"
+],
+"q": [],
+"nazwy": [
+"Punjab"
+]
+},
+"obcy-sdb-139439": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/2dcje31694990604.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139439",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139439 East Bengal (India, Indian Super League)"
+],
+"q": [],
+"nazwy": [
+"East Bengal"
+]
+},
+"obcy-sdb-139455": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/bsoohh1583349862.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139455",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139455 Eastern Suburbs (New Zealand, New Zealand Northern League)"
+],
+"q": [],
+"nazwy": [
+"East Suburbs"
+]
+},
+"obcy-sdb-139515": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/grq9681583952832.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139515",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139515 Kitchee (Hong Kong, Hong-Kong Premier League)"
+],
+"q": [],
+"nazwy": [
+"Kitchee"
+]
+},
+"obcy-sdb-139771": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/zm49rw1789748507.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139771",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139771 Rahimo (Burkina Faso, Burkina Faso 1ere Division)"
+],
+"q": [],
+"nazwy": [
+"Rahimo"
+]
+},
+"obcy-sdb-139811": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/epch1w1589658580.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139811",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139811 Dekedaha (Somalia, Somali Premier League)"
+],
+"q": [],
+"nazwy": [
+"Dekedaha"
+]
+},
+"obcy-sdb-139852": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/dfpdle1729784943.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139852",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139852 ZED (Egypt, Egyptian Premier League)"
+],
+"q": [],
+"nazwy": [
+"ZED"
+]
+},
+"obcy-sdb-139888": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/5akmlf1590070888.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/139888",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:139888 Kyoto Sanga (Japan, Japanese J1 League)"
+],
+"q": [],
+"nazwy": [
+"Kyoto Sanga"
+]
+},
+"obcy-sdb-140093": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/b74chi1787428584.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/140093",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:140093 Pardubice (Czechia, Czech First League)"
+],
+"q": [],
+"nazwy": [
+"Pardubice",
+"FK Pardubice"
+]
+},
+"obcy-sdb-140365": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/c8sh7d1739376549.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/140365",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:140365 Eskhata Khujand (Tajikistan, Tajikistan Vysshaya Liga)"
+],
+"q": [],
+"nazwy": [
+"Eskhata"
+]
+},
+"obcy-sdb-140497": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/4f60su1639481382.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/140497",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:140497 Alcoyano (Spain, Spanish Segunda Federación Group 3)"
+],
+"q": [],
+"nazwy": [
+"CD Alcoyano"
+]
+},
+"obcy-sdb-140643": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/hnv7fi1784829453.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/140643",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:140643 Garde Républicaine (Djibouti, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Garde Républicaine"
+]
+},
+"obcy-sdb-140646": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/xdvtau1758434085.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/140646",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:140646 Mogadishu City (Somalia, Somali Premier League)"
+],
+"q": [],
+"nazwy": [
+"Mogadishu City"
+]
+},
+"obcy-sdb-140803": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/wu4g171615130421.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/140803",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:140803 Alianza Atlético (Peru, Peruvian Primera Division)"
+],
+"q": [],
+"nazwy": [
+"Alianza Atlético"
+]
+},
+"obcy-sdb-141027": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/70017i1615830053.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/141027",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:141027 Dire Dawa Kenema (Ethiopia, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Dire Dawa City"
+]
+},
+"obcy-sdb-141110": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/ambnck1784000159.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/141110",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:141110 Artis Brno (Czechia, Czech First League)"
+],
+"q": [],
+"nazwy": [
+"Artis Brno"
+]
+},
+"obcy-sdb-141683": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/rtnmxk1742607962.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/141683",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:141683 Valentine (Australia, Australia Northern NSW NPL)"
+],
+"q": [],
+"nazwy": [
+"Valentine"
+]
+},
+"obcy-sdb-141812": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/umrof11768234590.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/141812",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:141812 Comerciantes Unidos (Peru, Peruvian Primera Division)"
+],
+"q": [],
+"nazwy": [
+"Comerciantes Unidos"
+]
+},
+"obcy-sdb-141862": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/ciscys1691128473.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/141862",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:141862 Sébaco (Nicaragua, Nicaragua Primera Division)"
+],
+"q": [],
+"nazwy": [
+"CS Sebaco",
+"Sébaco"
+]
+},
+"obcy-sdb-142444": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/e4zpf41638304473.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/142444",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:142444 US GN (Niger, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"US GN"
+]
+},
+"obcy-sdb-142449": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/621jm11626019468.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/142449",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:142449 Musongati (Burundi, Burundi Ligue A)"
+],
+"q": [],
+"nazwy": [
+"Musongati"
+]
+},
+"obcy-sdb-142456": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/6j71m81758430200.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/142456",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:142456 Horseed FC (Somalia, Somali Premier League)"
+],
+"q": [],
+"nazwy": [
+"Horseed"
+]
+},
+"obcy-sdb-142459": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/w7vax81626019652.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/142459",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:142459 Renaissance FC (Chad, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Renaissance"
+]
+},
+"obcy-sdb-142640": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/kpvnep1754277331.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/142640",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:142640 Aubagne Air Bel (France, French Ligue 3)"
+],
+"q": [],
+"nazwy": [
+"Aubagne"
+]
+},
+"obcy-sdb-143382": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/3k2pot1783788506.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/143382",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:143382 Serikspor (Turkey, Turkish 2 Lig)"
+],
+"q": [],
+"nazwy": [
+"Serikspor"
+]
+},
+"obcy-sdb-143536": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/wgmllf1629159139.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/143536",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:143536 Raj Pracha (Thailand, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Raj Pracha Thailand F.C."
+]
+},
+"obcy-sdb-143542": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/cn0n8s1759165270.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/143542",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:143542 Royal Leopards (Swaziland, Eswatini Premier League)"
+],
+"q": [],
+"nazwy": [
+"Royal Leopard"
+]
+},
+"obcy-sdb-143548": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/uopu1o1721323610.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/143548",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:143548 Red Arrows (Zambia, Zambia Super League)"
+],
+"q": [],
+"nazwy": [
+"Red Arrows"
+]
+},
+"obcy-sdb-143562": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/q795gj1629163067.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/143562",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:143562 Dikhil (Djibouti, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Dikhil"
+]
+},
+"obcy-sdb-143884": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/9liw3m1786942161.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/143884",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:143884 Newroz (Iraq, Iraqi Premier League)"
+],
+"q": [],
+"nazwy": [
+"Newroz"
+]
+},
+"obcy-sdb-144246": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/asdjgc1733549950.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/144246",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:144246 Eldense (Spain, Spanish La Liga 2)"
+],
+"q": [],
+"nazwy": [
+"CD Eldense"
+]
+},
+"obcy-sdb-144736": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/5mb5er1640278767.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/144736",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:144736 Kafue Celtic (Zambia, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Kafue Celtic"
+]
+},
+"obcy-sdb-145091": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/cldxq71720115159.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145091",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145091 Nasinu (Fiji, Fijian Premier League)"
+],
+"q": [],
+"nazwy": [
+"Nasinu"
+]
+},
+"obcy-sdb-145092": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/54kvau1720115490.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145092",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145092 Tailevu Naitasiri (Fiji, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Tailevu Naitasiri"
+]
+},
+"obcy-sdb-145314": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/vannm61645225583.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145314",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145314 Dakota (Aruba, Aruban Division di Honor)"
+],
+"q": [],
+"nazwy": [
+"Dakota"
+]
+},
+"obcy-sdb-145411": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/tegkij1792337896.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145411",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145411 BEA Mountain (Liberia, Liberian LFA First Division)"
+],
+"q": [],
+"nazwy": [
+"Bea Mountain"
+]
+},
+"obcy-sdb-145413": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/xtd9zo1748715448.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145413",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145413 Heaven Eleven (Liberia, Liberian LFA First Division)"
+],
+"q": [],
+"nazwy": [
+"Heaven Eleven"
+]
+},
+"obcy-sdb-145420": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/uzum0p1748715837.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145420",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145420 Watanga (Liberia, Liberian LFA First Division)"
+],
+"q": [],
+"nazwy": [
+"Watanga"
+]
+},
+"obcy-sdb-145471": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/4y6xak1728072513.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145471",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145471 Majestic (Burkina Faso, Burkina Faso 1ere Division)"
+],
+"q": [],
+"nazwy": [
+"Majestic"
+]
+},
+"obcy-sdb-145552": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/sx92du1787593904.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145552",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145552 Entebbe UPPC (Uganda, Ugandan Premier League)"
+],
+"q": [],
+"nazwy": [
+"Entebbe UPPC"
+]
+},
+"obcy-sdb-145578": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/j4f2z51787610586.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145578",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145578 Gicumbi (Rwanda, Rwandan National Soccer League)"
+],
+"q": [],
+"nazwy": [
+"Gicumbi"
+]
+},
+"obcy-sdb-145579": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/ua1jhk1764194331.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145579",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145579 Gorilla (Rwanda, Rwandan National Soccer League)"
+],
+"q": [],
+"nazwy": [
+"Gorilla"
+]
+},
+"obcy-sdb-145589": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/veymjr1666899395.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145589",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145589 Al Ta'awon (Libya, Libyan Premier League)"
+],
+"q": [],
+"nazwy": [
+"Al Ta'awon"
+]
+},
+"obcy-sdb-145597": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/d1k2iq1792726258.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145597",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145597 Asswehly (Libya, Libyan Premier League)"
+],
+"q": [],
+"nazwy": [
+"Asswehly"
+]
+},
+"obcy-sdb-145600": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/rj6w0u1666899443.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/145600",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:145600 Olympic Azzaweya (Libya, Libyan Premier League)"
+],
+"q": [],
+"nazwy": [
+"Olympic Azzaweya"
+]
+},
+"obcy-sdb-146358": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/e8s0h31654873493.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/146358",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:146358 ABM Galaxy (Vanuatu, OFC Mens Champions League)"
+],
+"q": [],
+"nazwy": [
+"ABM Galaxy"
+]
+},
+"obcy-sdb-146359": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/ygb1wi1654873495.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/146359",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:146359 Central Coast (Solomon Islands, OFC Mens Champions League)"
+],
+"q": [],
+"nazwy": [
+"Central Coast"
+]
+},
+"obcy-sdb-146448": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/7g579j1694900767.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/146448",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:146448 Matagalpa (Nicaragua, Nicaragua Primera Division)"
+],
+"q": [],
+"nazwy": [
+"Matagalpa"
+]
+},
+"obcy-sdb-146502": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/zqxqmf1657897144.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/146502",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:146502 Göfis (Austria, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Göfis"
+]
+},
+"obcy-sdb-146763": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/36alcp1660230585.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/146763",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:146763 Deportivo Mongomo (Equatorial Guinea, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Deportivo Mongomo"
+]
+},
+"obcy-sdb-146766": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/kd3z4s1759165523.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/146766",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:146766 Nigelec (Niger, CAF Champions League)"
+],
+"q": [],
+"nazwy": [
+"ASN Nigelec"
+]
+},
+"obcy-sdb-146911": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/8qmhat1789748624.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/146911",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:146911 Réal du Faso (Burkina Faso, Burkina Faso 1ere Division)"
+],
+"q": [],
+"nazwy": [
+"Réal du Faso"
+]
+},
+"obcy-sdb-147059": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/p70mk21674118683.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/147059",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:147059 Hamilton Parish (Bermuda, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Hamilton Parish"
+]
+},
+"obcy-sdb-147060": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/nhwml41674118697.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/147060",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:147060 UMECIT (Panama, Panama Liga Panamena de Futbol)"
+],
+"q": [],
+"nazwy": [
+"UMECIT"
+]
+},
+"obcy-sdb-147082": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/xtof4v1675332828.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/147082",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:147082 Deportivo Rayo Zuliano (Venezuela, Venezuela Primera Division)"
+],
+"q": [],
+"nazwy": [
+"Deportivo Rayo Zuliano"
+]
+},
+"obcy-sdb-147101": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/oes7761675713455.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/147101",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:147101 Tabasalu (Estonia, Estonian Esiliiga B)"
+],
+"q": [],
+"nazwy": [
+"Tabasalu Charma"
+]
+},
+"obcy-sdb-147194": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/fzxqjo1677497654.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/147194",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:147194 Namtha United (Laos, Lao Premier League)"
+],
+"q": [],
+"nazwy": [
+"Namtha United"
+]
+},
+"obcy-sdb-147205": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/31h9ak1789228337.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/147205",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:147205 Phoenix Chapelton Maroons (Jamaica, Jamaican Premier League)"
+],
+"q": [],
+"nazwy": [
+"Chapelton Maroons F.C.",
+"Phoenix Chapelton Maroons"
+]
+},
+"obcy-sdb-147446": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/uy8vil1718491570.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/147446",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:147446 Naxxar Lions (Malta, Maltese Challenge League)"
+],
+"q": [],
+"nazwy": [
+"Naxxar Lions"
+]
+},
+"obcy-sdb-147648": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/s39ehl1690813552.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/147648",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:147648 Al-Merreikh Juba (South Sudan, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Al Merreikh"
+]
+},
+"obcy-sdb-147854": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/bswh0q1700305340.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/147854",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:147854 Rhode Island FC (United States, American USL Championship)"
+],
+"q": [],
+"nazwy": [
+"Rhode Island FC"
+]
+},
+"obcy-sdb-148493": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/f60z6y1718621318.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/148493",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:148493 Port Layola (Belize, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Port Layola"
+]
+},
+"obcy-sdb-149025": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/hl8efx1729785429.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/149025",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:149025 Olympique Akbou (Algeria, Algerian Ligue 1)"
+],
+"q": [],
+"nazwy": [
+"Olympique Akbou"
+]
+},
+"obcy-sdb-149030": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/28y1si1792339875.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/149030",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:149030 Juticalpa (Honduras, Honduras Liga Nacional de Futbol)"
+],
+"q": [],
+"nazwy": [
+"Juticalpa"
+]
+},
+"obcy-sdb-149202": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/ii961c1723610998.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/149202",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:149202 Young Apostles (Ghana, Ghanaian Premier League)"
+],
+"q": [],
+"nazwy": [
+"Young Apostles"
+]
+},
+"obcy-sdb-149240": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/q1sjfk1724346396.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/149240",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:149240 Calvi Noale (Italy, Italy Serie D Girone C)"
+],
+"q": [],
+"nazwy": [
+"Calvi Noale"
+]
+},
+"obcy-sdb-149377": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/fn7am21727368578.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/149377",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:149377 CBE SA (Ethiopia, Ethiopian Premier League)"
+],
+"q": [],
+"nazwy": [
+"CBE SA"
+]
+},
+"obcy-sdb-150034": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/jzenen1756944367.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/150034",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:150034 Castrense (Portugal, Taca de Portugal)"
+],
+"q": [],
+"nazwy": [
+"Castrense"
+]
+},
+"obcy-sdb-150140": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/pt77kg1734112092.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/150140",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:150140 Skanstes (Latvia, Latvian First League)"
+],
+"q": [],
+"nazwy": [
+"Skanstes SK"
+]
+},
+"obcy-sdb-150379": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/ks4d591735019926.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/150379",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:150379 Atlético Malagueño (Spain, Spanish Tercera Federación Group 9)"
+],
+"q": [],
+"nazwy": [
+"Atlético Malagueño"
+]
+},
+"obcy-sdb-150613": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/wnhcn51737394498.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/150613",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:150613 Stop Out (New Zealand, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Stop Out"
+]
+},
+"obcy-sdb-150953": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/6szh6e1739380326.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/150953",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:150953 Royal Puma (American Samoa, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Royal Puma"
+]
+},
+"obcy-sdb-150960": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/dy98lw1759508290.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/150960",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:150960 Foresters (Seychelles, CAF Champions League)"
+],
+"q": [],
+"nazwy": [
+"Foresters Mont Fleuri"
+]
+},
+"obcy-sdb-151103": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/2c93l11739771080.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/151103",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:151103 Universidade de Macau (Macau, Macau Liga de Elite)"
+],
+"q": [],
+"nazwy": [
+"Universidade de Macau"
+]
+},
+"obcy-sdb-151162": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/xsi36v1759508400.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/151162",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:151162 Saint Louis Suns United (Seychelles, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Saint Louis Suns United"
+]
+},
+"obcy-sdb-151163": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/4dlsjg1759941571.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/151163",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:151163 Disciples (Madagascar, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Disciples FC"
+]
+},
+"obcy-sdb-151942": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/oykgpr1746033660.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/151942",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:151942 Academia Rebeja (Moldova, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Academia Rebeja"
+]
+},
+"obcy-sdb-152405": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/f83r0j1750629064.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/152405",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:152405 Vindbjart (Norway, Norwegian Cupen)"
+],
+"q": [],
+"nazwy": [
+"Vindbjart FK"
+]
+},
+"obcy-sdb-152429": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/aukj7k1750647511.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/152429",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:152429 Skjetten (Norway, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Skjetten"
+]
+},
+"obcy-sdb-152579": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/l4j84u1753054881.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/152579",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:152579 Chauray (France, French National 1 Group B)"
+],
+"q": [],
+"nazwy": [
+"Chauray"
+]
+},
+"obcy-sdb-152723": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/ej9tgg1754281976.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/152723",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:152723 Pattani (Thailand, Thai Premier League)"
+],
+"q": [],
+"nazwy": [
+"Pattani"
+]
+},
+"obcy-sdb-152897": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/u4i9c91755367271.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/152897",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:152897 ISCA (Ivory Coast, Ivory Coast Ligue 1)"
+],
+"q": [],
+"nazwy": [
+"ISCA"
+]
+},
+"obcy-sdb-153020": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/2jchbk1756795526.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153020",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153020 Alcochetense (Portugal, Campeonato de Portugal Serie D)"
+],
+"q": [],
+"nazwy": [
+"Alcochetense"
+]
+},
+"obcy-sdb-153076": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/txibpd1756831730.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153076",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153076 Treasure Beach (Jamaica, Jamaican Premier League)"
+],
+"q": [],
+"nazwy": [
+"Treasure Beach"
+]
+},
+"obcy-sdb-153077": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/phfrx21756831970.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153077",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153077 Spanish Town Police (Jamaica, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Spanish Town Police"
+]
+},
+"obcy-sdb-153207": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/xhfv0t1758103690.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153207",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153207 Silver Strikers (Malawi, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Silver Strikers"
+]
+},
+"obcy-sdb-153215": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/byxz651759160988.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153215",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153215 15 de Agosto (Equatorial Guinea, CAF Champions League)"
+],
+"q": [],
+"nazwy": [
+"15 de Agosto"
+]
+},
+"obcy-sdb-153217": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/c22eja1759163430.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153217",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153217 Nairobi United (Kenya, Kenyan Premier League)"
+],
+"q": [],
+"nazwy": [
+"Nairobi United"
+]
+},
+"obcy-sdb-153338": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/x5pvhv1758816550.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153338",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153338 Weymouth Wales (Barbados, Barbados Premier League)"
+],
+"q": [],
+"nazwy": [
+"Weymouth",
+"Weymouth Wales"
+]
+},
+"obcy-sdb-153345": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/66dp4z1758840703.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153345",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153345 La Clery (Saint Lucia, CFU Club Shield)"
+],
+"q": [],
+"nazwy": [
+"La Clery"
+]
+},
+"obcy-sdb-153355": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/9co1st1758857221.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153355",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153355 KMC (Tanzania, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"KMC"
+]
+},
+"obcy-sdb-153398": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/vuhyk91759206320.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153398",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153398 AS Port (Djibouti, CAF Champions League)"
+],
+"q": [],
+"nazwy": [
+"AS Port"
+]
+},
+"obcy-sdb-153708": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/m8hnqd1792338127.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153708",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153708 Wologizi (Liberia, Liberian LFA First Division)"
+],
+"q": [],
+"nazwy": [
+"Wologizi"
+]
+},
+"obcy-sdb-153855": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/has8b01763050866.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/153855",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:153855 Torcy (France, French National 2 Group F)"
+],
+"q": [],
+"nazwy": [
+"Torcy"
+]
+},
+"obcy-sdb-154392": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/68swkm1789008684.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/154392",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:154392 Casa de Portugal (Andorra, Andorran 1a Divisió)"
+],
+"q": [],
+"nazwy": [
+"Casa de Portugal"
+]
+},
+"obcy-sdb-154614": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/klfecz1770181209.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/154614",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:154614 UNSW (Australia, Australia New South Wales NPL)"
+],
+"q": [],
+"nazwy": [
+"University of New South Wales"
+]
+},
+"obcy-sdb-155194": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/nvrxp01774022604.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/155194",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:155194 Paradise (Barbados, Barbados Premier League)"
+],
+"q": [],
+"nazwy": [
+"Paradise"
+]
+},
+"obcy-sdb-155197": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/6t42jp1774024244.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/155197",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:155197 KickStart Rush (Barbados, Barbados Premier League)"
+],
+"q": [],
+"nazwy": [
+"Kickstart Rush"
+]
+},
+"obcy-sdb-155547": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/bdtxcv1778000171.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/155547",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:155547 BFF Academy (Bhutan, Bhutan Premier League)"
+],
+"q": [],
+"nazwy": [
+"BFF Academy"
+]
+},
+"obcy-sdb-155778": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/fn41ie1780697645.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/155778",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:155778 Renown (Sri Lanka, _No League Soccer)"
+],
+"q": [],
+"nazwy": [
+"Renown Sports Club"
+]
+},
+"obcy-sdb-155931": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/9doqdz1781200489.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/155931",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:155931 Inter de San Carlos (Costa Rica, Costa-Rica Liga FPD)"
+],
+"q": [],
+"nazwy": [
+"Inter San Carlos",
+"Inter de San Carlos"
+]
+},
+"obcy-sdb-156229": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/5k382v1784002351.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/156229",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:156229 Vorwärts Nordhorn (Germany, German Oberliga Niedersachsen)"
+],
+"q": [],
+"nazwy": [
+"SV Vorwärts Nordhorn"
+]
+},
+"obcy-sdb-156305": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/j254ix1784744584.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/156305",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:156305 Kruger United (South Africa, South African Premier Soccer League)"
+],
+"q": [],
+"nazwy": [
+"Kruger United"
+]
+},
+"obcy-sdb-156494": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/9amngv1786057661.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/156494",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:156494 El Qanah (Egypt, Egyptian Premier League)"
+],
+"q": [],
+"nazwy": [
+"Qanah"
+]
+},
+"obcy-sdb-156561": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/d0utjq1786249184.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/156561",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:156561 Aiglons (Chad, CAF Champions League)"
+],
+"q": [],
+"nazwy": [
+"Aiglons"
+]
+},
+"obcy-sdb-156789": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/c09w291787330894.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/156789",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:156789 Tonota (Botswana, Botswana Premier League)"
+],
+"q": [],
+"nazwy": [
+"Tonota"
+]
+},
+"obcy-sdb-156799": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/j42vk51787334328.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/156799",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:156799 Lesotho Correctional Services (Lesotho, Lesotho Premier League)"
+],
+"q": [],
+"nazwy": [
+"Lesotho Correctional Services"
+]
+},
+"obcy-sdb-156804": {
+"plik": "https://r2.thesportsdb.com/images/media/team/badge/t1bs2u1787335981.png",
+"wiki": "thesportsdb.com",
+"opis": "https://www.thesportsdb.com/team/156804",
+"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
+"nonfree": true,
+"artykuly": [
+"thesportsdb:156804 Limkokwing University (Lesotho, Lesotho Premier League)"
+],
+"q": [],
+"nazwy": [
+"Limkokwing University"
 ]
 },
 "obcy-seattle-sounders-logo": {

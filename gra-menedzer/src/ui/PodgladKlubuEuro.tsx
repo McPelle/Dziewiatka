@@ -12,6 +12,8 @@ import { HerbEuro } from "./HerbEuro";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { StrojSvg } from "./StrojSvg";
 import { kity } from "./strojeDane";
+import { naszywkiDlaRozgrywek, LIGI_ZAGRANICZNE } from "../engine/generatorNaszywek";
+import { naszywkiProjektu } from "./naszywkiObraz";
 import { Twarz } from "./Twarz";
 import { Zakladki, WierszDanych, PlakietkaPoz } from "./komponenty";
 import { K, st } from "./styl";
@@ -137,6 +139,9 @@ function Stroje({ k, komplety }: { k: KlubEuroPelny; komplety: KompletGry[] }) {
   // sponsorzy: fikcyjne marki z generatora reklam gry (deterministycznie z klubu), rozmieszczone wg zasad UEFA (pierś + rękaw)
   const sponsorzy = useMemo(() => rozmiescUmowy(umowyKlubu(null, { id: k.id, nazwa: k.nazwa, poziom: 1 }),
     zasadyReklam({ rodzaj: "uefa", nazwa: "", poziom: 1, organizator: "UEFA", sezon: 2026, fazaUefa: "ligowa" })).naKoszulce, [k.id]);
+  // naszywka ligi krajowej klubu (stroje ligowe) — tylko prawdziwy znak ligi; liga bez oryginału: bez naszywki (#84, łatka 1.7)
+  const liga = LIGI_ZAGRANICZNE[k.kraj];
+  const naszywki = useMemo(() => { try { return naszywkiProjektu(naszywkiDlaRozgrywek({ ligi: [], kluby: {}, sezon: 2026 } as never, { rodzaj: "liga", nazwa: liga?.nazwa ?? "", poziom: 1, organizator: "klub", sezon: 2026, krajKlubu: k.kraj }, `euro:${k.id}`)); } catch { return undefined; } }, [k.id, k.kraj]);
   const dom = komplety[0]?.baza ?? k.barwy?.[0] ?? "#ffffff", wyj = komplety[1]?.baza ?? k.barwy?.[1] ?? "#111111";
   const realneBr = useMemo(() => kompletyBramkarzy(k.stroje), [k.stroje]);
   const br = useMemo(() => (realneBr.length ? realneBr : kity({ nazwa: k.nazwa } as Klub).bramkarz), [k.nazwa, dom, wyj, realneBr]);
@@ -148,9 +153,9 @@ function Stroje({ k, komplety }: { k: KlubEuroPelny; komplety: KompletGry[] }) {
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 6 }]}>
         {komplety.map((c, i) => (
           <View key={i} style={{ alignItems: "center", width: 104 }}>
-            <StrojSvg kit={c} szer={92} sponsorzy={sponsorzy} podglad360={{ komplety: [...komplety.map((x) => ({ etykieta: x.nazwa, kit: x, numer: kapitan?.numer ?? 10, nazwisko: kapitan?.nazwisko })), ...br.map((x) => ({ etykieta: x.nazwa, kit: x, bramkarz: true, numer: bramkarz?.numer ?? 1, nazwisko: bramkarz?.nazwisko }))], start: i, tytul: `${k.nazwa} — stroje` }} />
+            <StrojSvg kit={c} szer={92} sponsorzy={sponsorzy} naszywki={naszywki} podglad360={{ komplety: [...komplety.map((x) => ({ etykieta: x.nazwa, kit: x, numer: kapitan?.numer ?? 10, nazwisko: kapitan?.nazwisko })), ...br.map((x) => ({ etykieta: x.nazwa, kit: x, bramkarz: true, numer: bramkarz?.numer ?? 1, nazwisko: bramkarz?.nazwisko }))], start: i, tytul: `${k.nazwa} — stroje` }} />
             <Text style={[st.maly, { fontWeight: "700" }]}>{c.nazwa}</Text>
-            <StrojSvg kit={c} szer={60} tyl tylkoKoszulka numer={kapitan?.numer ?? 10} nazwisko={kapitan?.nazwisko} sponsorzy={sponsorzy} podglad360={{ tytul: `${k.nazwa} — ${c.nazwa}` }} />
+            <StrojSvg kit={c} szer={60} tyl tylkoKoszulka numer={kapitan?.numer ?? 10} nazwisko={kapitan?.nazwisko} sponsorzy={sponsorzy} naszywki={naszywki} podglad360={{ tytul: `${k.nazwa} — ${c.nazwa}` }} />
           </View>
         ))}
       </View>
@@ -158,13 +163,14 @@ function Stroje({ k, komplety }: { k: KlubEuroPelny; komplety: KompletGry[] }) {
       <View style={[st.wiersz, { flexWrap: "wrap", justifyContent: "center", gap: 6 }]}>
         {br.map((c, i) => (
           <View key={i} style={{ alignItems: "center", width: 104 }}>
-            <StrojSvg kit={c} szer={80} bramkarz sponsorzy={sponsorzy} numer={bramkarz?.numer} podglad360={{ nazwisko: bramkarz?.nazwisko, tytul: `${k.nazwa} — ${c.nazwa}` }} />
+            <StrojSvg kit={c} szer={80} bramkarz sponsorzy={sponsorzy} naszywki={naszywki} numer={bramkarz?.numer} podglad360={{ nazwisko: bramkarz?.nazwisko, tytul: `${k.nazwa} — ${c.nazwa}` }} />
             <Text style={st.maly}>{c.nazwa}</Text>
           </View>
         ))}
       </View>
       <Text style={[st.maly, { color: K.szary, marginTop: 6 }]}>
         Komplety z pola w kolorach, wzorach i z kołnierzami jak w oryginale — bez logotypów producentów.
+        {naszywki?.prawy.length && liga ? ` Na prawym rękawie naszywka ${liga.nazwa}.` : ""}{liga?.numerPrzod ? ` W ${liga.nazwa} numer także z przodu koszulki.` : ""}
         {realneBr.length ? "" : " Stroje bramkarskie dobrane tak, by odróżniały się od kompletów drużyny."} Sponsorzy: marki fikcyjne.
       </Text>
     </View>

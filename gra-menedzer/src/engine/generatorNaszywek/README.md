@@ -36,6 +36,8 @@ obraz rozwiązuje UI: `src/ui/naszywkiObraz.ts` (`obrazEmblematu`, `naszywkiProj
 | reprezentacje: LN (faza ligowa / finały, obrońca), el. EURO, EURO, el. MŚ, MŚ | osobna odznaka każdych rozgrywek (prawy rękaw) + kampania UEFA na lewym (RESPECT; NO TO RACISM w październiku; #EQUALGAME przed 2021) | V / V2 | UEFA Eq. Reg., UNL art. 55, EURO art. 59 |
 | reprezentacje młodzieżowe: el./turniej U-21, U-19, U-17, MŚ U-20/U-17 | odznaki młodzieżowe (kategoria w odznace) | V2 / gra | UEFA U-19 art. 39 |
 | inne konfederacje: Copa América, PNA, Puchar Azji, Złoty Puchar, LN CONCACAF, OFC, IO | odznaka kontynentalna (skrót + kolor konfederacji), bez kampanii UEFA | gra | — |
+| klub zagraniczny (kluby europejskie) — liga krajowa / baraż | prawdziwy znak ligi na prawym rękawie: Premier League, Bundesliga, Eredivisie (`zagraniczne.ts`, obraz `ui/naszywkiZagraniczne.ts`); inne ligi — bez naszywki (brak oryginału); nigdy polska naszywka; numer z przodu w LaLiga i Ligue 1 | V2 | `scripts/naszywki/ZRODLA_ZAGRANICZNE.md` |
+| klub zagraniczny — krajowy puchar | bez naszywki (brak oryginału bez partnera tytularnego) | V2 | j.w. |
 | zwycięzca EURO / LN (kadra A UEFA) | odznaka zwycięzcy EURO i obrońcy LN w kolejnych rozgrywkach (prawy rękaw pod odznaką rozgrywek) | V2 (miejsce — konwencja gry) | UEFA Eq. Reg. 2026 art. 39, unl2627art38 |
 | mistrz świata | złota odznaka mistrza (kat. A, do następnego MŚ) + gwiazdki nad herbem tylko realnym mistrzom (BRA 5, GER 4, ITA 4, URU 4, ARG 3, FRA 2, ESP 2+, ENG 1) + nowe z archiwum gry | V | FIFA Equipment Reg. |
 | towarzyski | brak (Polska 7–18 XI: naszywka 11.11) | V | — |

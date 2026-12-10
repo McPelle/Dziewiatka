@@ -544,7 +544,7 @@ export function zbudujPlan(we: WejsciePlanu): Plan {
   const pr = { ploty: ploty.length, zyw: zywoploty.length, auta: auta.length, utw: utwardzenia.length, boiska: boiska.length };
   const plotyOk = ploty.flatMap(linieBezStrefy), zywoOk = zywoploty.flatMap(linieBezStrefy);
   const punktOk = (t: { x: number; z: number }) => !wStrefie(t.x, t.z, 0.5);
-  const autaOk = auta.filter(punktOk), drzewaOk = drzewa.filter(punktOk), lampyOk = lampy.filter(punktOk), slupyOk = slupy.filter(punktOk), poiOk = poi.filter(punktOk), kaluzeOk = kaluze.filter(punktOk);
+  const autaOk = auta.filter(punktOk), drzewaOk = drzewa.filter(punktOk), lampyOk = lampy.filter(punktOk), slupyOk = slupy.filter(punktOk), poiOk = poi.filter((t) => !wStrefie(t.x, t.z, t.k === 3 ? 42 : 0.5)) /* wiatrak: łopaty 40 m nad murawą */, kaluzeOk = kaluze.filter(punktOk);
   const przewodyOk = przewody.filter((q) => !odcinekWStrefie([q.a[0], q.a[2]], [q.b[0], q.b[2]]));
   const utwOk = utwardzenia.filter((u) => !wielWStrefie(u.p));
   const boiskaOk = boiska.filter((b) => { const ux = Math.cos(b.kat), uz = Math.sin(b.kat); return !wielWStrefie(rogi({ cx: b.x, cz: b.z, ux, uz, L: b.dl, W: b.sz })); });

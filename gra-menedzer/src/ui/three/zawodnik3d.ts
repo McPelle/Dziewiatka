@@ -2,6 +2,7 @@
 // Stroje: koszulka/spodenki/getry w barwach klubu, numer na plecach, osobny strój bramkarza; kolor skóry i włosów z nasionka.
 import * as THREE from "three";
 import { animujModel, klatkaRig, stworzModel, type Rig } from "./pilkarzModel";
+import { ujednolicSkore } from "./skoraJednolita";
 import { EMOCJE, ustawTwarz, type OsobaTwarzy, type TwarzModelu } from "./twarzModelu";
 
 export interface Twarz3D { usta: THREE.Mesh; brwi: [THREE.Mesh, THREE.Mesh]; oczy: [THREE.Mesh, THREE.Mesh]; glowa: THREE.Object3D }
@@ -34,17 +35,9 @@ export function stworzPostac(o: { budowa?: BudowaCiala; skocz?: number; sponsor?
       let twarzM: TwarzModelu | null = null;
       if (!o.bezTwarzy) { try { twarzM = ustawTwarz(md.g, o.twarzOs ?? { dna: o.dna, seed: o.osoba ?? `seed:${o.seed}`, rola: o.rola }); } catch { twarzM = null; } }
       if (twarzM) { md.g.userData.twarz = twarzM; if (twarzM.zywa) twarzM.zywa.rig = md.rig; } // twarz żywa: zadyszka i pot z wysiłku postaci
-      // kołnierzyk: kolor skóry nad gładkim dekoltem = kolor skóry tej postaci (po nałożeniu karnacji przez twarz)
-      { let kolS: THREE.Color | undefined; const kos: THREE.Material[] = [];
-        md.g.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (!mm) return; if (mm.name === "Skora" || mm === (md.rig as unknown as { _s?: unknown })._s) kolS ??= mm.color; if (mm.userData?.kolorSkoryDekoltu) kos.push(mm); });
-        if (!kolS) md.g.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm?.map && mm.color && !mm.userData?.kolorSkoryDekoltu) kolS ??= mm.color; });
-        // kolor materiału skóry to mnożnik tekstury — dekolt (bez tekstury) dostaje karnację osoby wprost
-        const abs = twarzM ? kolorSkory3D(twarzM.parametry) : kolS ? kolS.clone().multiply(new THREE.Color(0xe6c2a6)) : undefined;
-        if (abs) for (const mm of kos) (mm.userData.kolorSkoryDekoltu as { value: THREE.Color }).value.copy(abs).multiplyScalar(0.9);
-        // łydka nad opuszczonym getrem: dokładnie karnacja osoby (jak ręce i twarz), bez przyciemnienia dekoltu
-        //  = mnożnik skóry tej postaci (kolor materiału „Skora” po nałożeniu twarzy) × średnia tekstury skóry na kolanach (pilkarzModel)
-        md.g.traverse((x) => { const ud = ((x as THREE.Mesh).material as THREE.Material | undefined)?.userData; const u = ud?.kolorSkoryNogi as { value: THREE.Color } | undefined; if (!u) return;
-          const tn = ud!.teksturaNog as THREE.Color | null | undefined; if (tn && kolS) u.value.copy(kolS).multiply(tn); else if (abs) u.value.copy(abs); }); }
+      // jedna skóra na całym ciele (łatka 1.6, skoraJednolita.ts): dekolt, przedramiona, dłonie i łydka nad opuszczonym getrem —
+      // ten sam mnożnik karnacji, ta sama funkcja ożywienia co twarz i uda, ta sama szorstkość (także bez twarzy z DNA)
+      ujednolicSkore(md.g);
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
     }
   }

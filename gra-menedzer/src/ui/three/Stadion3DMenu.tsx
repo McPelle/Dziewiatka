@@ -11,7 +11,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
-import { zbudujStadion } from "./stadion3d";
+import { wysokoscKameryOrbity, zbudujStadion } from "./stadion3d";
 import { planPogodySwiatla, swiatloMenu } from "./pogodaSwiatlo";
 import { dataGry } from "../../engine/extranet";
 import { ziarnoPogody } from "../../engine/generatorPogody";
@@ -75,7 +75,7 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
       const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt;
       if (tlo || !przeciaganie) kat += dt * (tlo ? 0.05 : 0.08);
       const r = rozmiar * (tlo ? 1.15 : 1);
-      cam.position.set(Math.cos(kat + tiltX * 0.25) * r, 18 + wys * r * 0.55 + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
+      cam.position.set(Math.cos(kat + tiltX * 0.25) * r, wysokoscKameryOrbity(stad.grupa, r, 18 + wys * r * 0.55) + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
       cam.lookAt(0, 2, 0);
       stad.aktualizuj(t, tlo ? 0.15 : 0); swiatlo.aktualizuj(t, cam);
       renderer.render(scena, cam); void composer;

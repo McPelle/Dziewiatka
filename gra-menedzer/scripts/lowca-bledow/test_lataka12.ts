@@ -13,7 +13,7 @@
 //      wspólnym PrzyciskZamknij zamiast znaku „✕” (pozostałe miejsca: ostrzeżenie, --scisle = błąd); nazwy lig: w skrzynce
 //      wiadomości po symulacji brak wewnętrznych nazw lig (jak scripts/interfejs, uwaga 307);
 //  (4) „Nowe naszywki oficjalne: STS Puchar Polski, Superpuchar, PZPN i kampania UEFA” — naszywki rozgrywek (generatorNaszywek):
-//      STS PP i Superpuchar na rękawie + śliniak STS (nie u niepełnoletnich), kampania UEFA Foundation w pucharach UEFA;
+//      STS PP i Superpuchar na rękawie + logo rozgrywek na przodzie/śliniaku (od 1.6; nie u niepełnoletnich), kampania UEFA Foundation w pucharach UEFA;
 //      pliki PNG logotypów istnieją, są poprawnymi PNG, a proporcje zgadzają się z deklarowanymi w ui/odznakiOficjalne.ts;
 //  (5) „Reprezentacje: wiek kadr młodzieżowych według konfederacji, debiuty w historii zawodnika i zgrupowania widoczne
 //      w profilu” — kategorie UEFA (U-17/U-19/U-21) i pozostałych konfederacji (U-17/U-20/U-23), rocznik → kategoria;
@@ -149,7 +149,9 @@ async function main() {
   const sp = naszywkiDlaRozgrywek(s, R("superpuchar", { nazwa: "STS Superpuchar Polski" }) as never, moj.id);
   const ue = naszywkiDlaRozgrywek(s, R("uefa", { uefa: "LE", fazaUefa: "ligowa", nazwa: "LE", organizator: "UEFA" }) as never, moj.id);
   const wz = (nm: typeof pp, w: string) => nm.naszywki.some((n) => (n.emblemat as { wzor?: string }).wzor === w);
-  const sl = (nm: typeof pp) => nm.naszywki.some((n) => n.miejsce === "sliniak" && /sts/i.test((n.emblemat as { nazwa?: string }).nazwa ?? ""));
+  // od łatki 1.6: na przodzie (śliniak) logo ROZGRYWEK (STS PP / Superpuchar — PZPN: „updated logos … on the sleeve and front”),
+  // a nie sam znak STS; niepełnoletni nadal bez (logo zawiera znak bukmachera)
+  const sl = (nm: typeof pp) => nm.naszywki.some((n) => n.miejsce === "sliniak" && /^(pp|superpuchar)$/.test((n.emblemat as { wzor?: string }).wzor ?? ""));
   ok(wz(pp, "pp") && sl(pp) && !sl(ppJ) && wz(sp, "superpuchar") && sl(sp) && wz(ue, "uefaFundacja"),
     `naszywki: STS PP (rękaw ${wz(pp, "pp") ? "tak" : "NIE"}, śliniak ${sl(pp) ? "tak" : "NIE"}, junior bez śliniaka ${!sl(ppJ) ? "tak" : "NIE"}), Superpuchar ${wz(sp, "superpuchar") ? "tak" : "NIE"}, kampania UEFA ${wz(ue, "uefaFundacja") ? "tak" : "NIE"}`);
   // logotypy PNG: istnieją, nagłówek PNG, proporcje jak w ui/odznakiOficjalne.ts (PNG_OFICJALNE)

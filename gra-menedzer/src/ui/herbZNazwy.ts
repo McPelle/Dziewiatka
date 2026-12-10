@@ -291,7 +291,8 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
     else { n = `${przed} ${w}`; zapas = przed; }                                                             // „HNK Hajduk (Split)” → „HNK Hajduk Split”
   }
   if (!zlozNazwe(n)) return { typ: "bez", rodzaj: rodzajBrak };                           // „-”, „?” w danych = brak klubu
-  if (/^(?:unattached|free agent|without (?:a )?club|no club|clubless|retired|bez klubu|wolny zawodnik)$/i.test(n)) return { typ: "bez", rodzaj: "bezKlubu" }; // angielskie „bez klubu” z kadr Wikipedii
+  if (/^(?:unattached|free agent|free|unknown|without (?:a )?club|no club|clubless|retired|bez klubu|wolny zawodnik)$/i.test(n)) return { typ: "bez", rodzaj: "bezKlubu" }; // angielskie „bez klubu” z kadr Wikipedii („Unknown”/„Free” — klub nieznany/wolny)
+  if (/^youth academy$/i.test(n)) return { typ: "bez", rodzaj: "akademia" };          // „Youth academy” w kadrach młodzieżowych = akademia (bez nazwy klubu)
   if (/^reprezentacja\b|\bnational\b.*\bteam\b|^kadra\b|^państwo\s/i.test(n) || narodowoscKraju(n)) return { typ: "bez", rodzaj: "reprezentacja", kraj: kraj ?? n };
   if (OPIS.test(n)) {
     if (/^wyjazd do pracy/i.test(n)) return { typ: "bez", rodzaj: "praca", kraj };

@@ -12,6 +12,7 @@ import { dopMiejscowosci } from "./audyt2026/miejsce";
 const zOkolic = (m: string) => { const d = dopMiejscowosci(m); return d ? `z okolic ${d}` : `z okolic miejscowości ${m}`; };
 import { tabelaLigi } from "./swiat";
 import { typLigi } from "./regulyZpn";
+import { ksieguj } from "./ksiegaFinansow/ksiega";
 import type { StanGry, Zawodnik } from "./types";
 
 import { MEDIA_GEN, BRANZE_GEN } from "../data/wojewodztwaGen";
@@ -110,7 +111,7 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
     s.programKlub.zlozony = false;
     if (szansa(mlodziez ? 0.7 : 0.5)) {
       const kw = Math.round((mlodziez ? wybierz([15000, 20000]) : 10000) * (k.poziom <= 5 ? 1 : k.poziom === 6 ? 0.7 : 0.45) / 500) * 500;
-      k.kasa += kw; out.push(`✅ Program „KLUB”: przyznano ${zl(kw)} — na wynagrodzenia trenerów i sprzęt${mlodziez ? " (dodatkowo za szkolenie dzieci i młodzieży)" : ""}.`);
+      k.kasa += kw; ksieguj(s, k.id, kw, "dotacje"); out.push(`✅ Program „KLUB”: przyznano ${zl(kw)} — na wynagrodzenia trenerów i sprzęt${mlodziez ? " (dodatkowo za szkolenie dzieci i młodzieży)" : ""}.`);
     } else out.push(`❌ Program „KLUB”: wniosek nie zmieścił się na liście rankingowej. Spróbujcie za rok — ministerstwo premiuje kluby z grupami młodzieżowymi.`);
   }
 
@@ -118,7 +119,7 @@ export function tydzienRegionu(s: StanGry, r: number, n: number): string[] {
   if (k.poziom >= 4 && (k.wlasciciel === "stowarzyszenie" || k.wlasciciel === undefined) && r === 1 && (s.historia ?? []).length > 0) { // przelew z urzędów skarbowych w lipcu (za poprzedni rok)
     const kib = s.zaufanieKibicow ?? 60;
     const kw = Math.round((k.poziom <= 5 ? losInt(3000, 9000) : losInt(600, 3500)) * (0.6 + kib / 100) / 100) * 100;
-    k.kasa += kw; out.push(`💚 1,5% podatku: kibice i mieszkańcy przekazali klubowi (OPP) ${zl(kw)}. ${kib >= 70 ? "Rekordowa kampania „Twój podatek zostaje w klubie”." : "Akcja na festynie i w mediach społecznościowych pomogła."}`);
+    k.kasa += kw; ksieguj(s, k.id, kw, "dotacje"); out.push(`💚 1,5% podatku: kibice i mieszkańcy przekazali klubowi (OPP) ${zl(kw)}. ${kib >= 70 ? "Rekordowa kampania „Twój podatek zostaje w klubie”." : "Akcja na festynie i w mediach społecznościowych pomogła."}`);
   }
 
   // 7) Dziennik regionalny: podsumowanie rundy jesiennej (ostatnia kolejka jesieni).
@@ -162,13 +163,13 @@ export function realiaNizszychLig(s: StanGry, r: number, n: number): string[] {
   if (r === 1 && k.poziom >= 4) {
     // badania lekarskie rozlicza Extranet (ważność orzeczeń) — tu tylko obowiązkowe ubezpieczenie NNW zawodników
     const koszt = kadra.length * 35;
-    k.kasa -= koszt; out.push(`🛡 Ubezpieczenie NNW dla ${kadra.length} zawodników na sezon — ${zl(koszt)} (wymóg zgłoszenia do rozgrywek; badania lekarskie — w Extranecie).`);
+    k.kasa -= koszt; ksieguj(s, k.id, -koszt, "administracja"); out.push(`🛡 Ubezpieczenie NNW dla ${kadra.length} zawodników na sezon — ${zl(koszt)} (wymóg zgłoszenia do rozgrywek; badania lekarskie — w Extranecie).`);
   }
   // 2) Lokalny sponsor z branży regionu — niższe ligi żyją z miejscowych firm.
   if (r === 2 && k.poziom >= 5 && szansa(0.7)) {
     const br = wybierz(BRANZE_REGIONU[z.kod] ?? BRANZE_REGIONU.MZPN);
     const kw = Math.round((k.poziom <= 5 ? losInt(4000, 12000) : k.poziom <= 6 ? losInt(2000, 6000) : losInt(500, 2500)) / 100) * 100;
-    k.kasa += kw; out.push(`🤝 Lokalny sponsor: ${br} ${zOkolic(k.miasto)} wspiera klub kwotą ${zl(kw)} na sezon (baner przy boisku, logo na dresach).`);
+    k.kasa += kw; ksieguj(s, k.id, kw, "sponsorzy"); out.push(`🤝 Lokalny sponsor: ${br} ${zOkolic(k.miasto)} wspiera klub kwotą ${zl(kw)} na sezon (baner przy boisku, logo na dresach).`);
   }
   // 3) Ryczałt sędziowski: w klasach A–C gospodarz płaci obsadzie sędziowskiej (ekwiwalent + dojazd) — wg ZPN.
   const liga = s.ligi.find((l) => l.kluby.includes(k.id));
@@ -177,13 +178,13 @@ export function realiaNizszychLig(s: StanGry, r: number, n: number): string[] {
   if (para && para[0] === k.id && typ) {
     // ekwiwalent sędziowski płaci gospodarz (rozgrywki prowadzone przez ZPN); w klasach B/C często jeden sędzia
     const kw = typ === "IV" ? 900 : typ === "V" || typ === "OKR" ? 600 : typ === "A" ? 360 : 220;
-    k.kasa -= kw; if (r % 6 === 1) out.push(`🧑‍⚖️ Ekwiwalent dla sędziów (${z.skrot}) za mecz u siebie: ${zl(kw)} — w rozgrywkach wojewódzkich płaci gospodarz.`);
+    k.kasa -= kw; ksieguj(s, k.id, -kw, "kosztyMeczowe"); if (r % 6 === 1) out.push(`🧑‍⚖️ Ekwiwalent dla sędziów (${z.skrot}) za mecz u siebie: ${zl(kw)} — w rozgrywkach wojewódzkich płaci gospodarz.`);
   }
   // 4) Zimą: halowy turniej (niższe ligi) — morale, zgranie, czasem nagroda.
   if (r === pol - 1 && k.poziom >= 4) {
     const miejsce = losInt(1, 6);
     for (const x of kadra) { x.zgranie = Math.min(100, (x.zgranie ?? 70) + 2); if (miejsce <= 2) x.morale = Math.min(100, x.morale + 4); }
-    const nagroda = miejsce === 1 ? (k.poziom <= 5 ? 3000 : 1000) : 0; k.kasa += nagroda;
+    const nagroda = miejsce === 1 ? (k.poziom <= 5 ? 3000 : 1000) : 0; k.kasa += nagroda; ksieguj(s, k.id, nagroda, "nagrody");
     out.push(`🏟 Halowy turniej piłkarski w przerwie zimowej (${k.miasto} i okolice): ${miejsce}. miejsce${nagroda ? ` — puchar i ${zl(nagroda)} nagrody` : ""}. Drużyna trzyma rytm meczowy.`);
   }
   return out;

@@ -84,3 +84,25 @@ pamięć podręczna `.dane/cache` (wznawianie po przerwaniu), przy 429/503 coraz
 40… s), po serii odmów przerwanie. `upload.wikimedia.org` odmawia oryginałów spoza swojej pamięci (429) — pobieramy
 miniatury z `thumb.wikimedia.org` (standardowe szerokości 120/250/330/500), oryginał tylko jako zapas. Bez udawania
 przeglądarki, proxy, logowania, Google/Facebooka/Instagrama.
+
+## Uzupełnianie braków kadr (paczka 1, 09.12): `braki.ts`, `reczne.py`, `sportsdb.py`
+
+```bash
+npx tsx scripts/herby-obce/braki.ts                          # kluby kadrowiczów bez oryginału → .dane/braki_kadry.json (~5 s)
+python3 -I scripts/herby-obce/reczne.py [--sprawdz] [--lista] # ręcznie wskazane artykuły Wikipedii (dane/artykuly_reczne.json)
+python3 -I scripts/herby-obce/sportsdb.py [--sucho] [--arkusz PLIK.png]   # zapas: TheSportsDB (publiczne API, robots.txt Allow)
+python3 -I scripts/herby-obce/wytnij.py && python3 -I scripts/herby-obce/buduj.py && npx tsx scripts/herby-obce/tester.ts
+```
+
+- **`reczne.py`** — `dane/artykuly_reczne.json`: `{nazwa, kraj, art, wiki?, plik?, szukaj?, uwagi}` dla klubów, których automat nie
+  dopasował (inna nazwa artykułu, nazwa krótka używana w wielu krajach, drużyny uczelniane USA z infoboksem „college athletics”).
+  Wpis w `rozw.json` ma `zr: "reczne"` i `pobierz.py --etap rozstrzygnij` go nie nadpisuje. Pole `szukaj` — nazwa klubu dla
+  `sportsdb.py`, gdy różni się od nazwy w grze.
+- **`sportsdb.py`** — TheSportsDB `searchteams.php` (klucz testowy `123`): tylko `strSport = Soccer`, kraj klubu = kraj z kadry
+  (kod → nazwa angielska), wszystkie znaczące człony nazwy, dokładnie jeden wynik; bez kraju — nazwa identyczna. Herb (`strBadge/small`,
+  PNG z alfą) przez `wytnij.przetworz` (bez tła, 96 px, test strażnika) → `assets/herby/obce/sdb-<id>.png`; `buduj.py` wpina go tylko
+  dla nazw bez herbu z uefa.com i Wikipedii (nazwa z kilku krajów → `HERB_OBCE_NAZWY_KRAJ`). Wynik i powody: `.dane/sdb_rozw.json`.
+- **`HERBY_429=stop`** (domyślnie w `reczne.py` i `sportsdb.py`): pierwsza odpowiedź 429 przerywa przebieg — bez ponawiania i bez
+  obchodzenia limitu; pamięć podręczna zostaje, wystarczy uruchomić ponownie później.
+- `herbZNazwy.ts`: „Unknown”, „Free” (klub nieznany / wolny zawodnik) i „Youth academy” z kadr Wikipedii to brak klubu, a nie klub
+  bez herbu (ikona „bez klubu” / „akademia”).

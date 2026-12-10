@@ -10,3 +10,4 @@ export { deduplikujNaszywki, kluczObrazuNaszywki, POJEMNOSC_MIEJSC } from "./nas
 export { planRekawow, sprawdzPlan, opaskaNaRekaw, kontrast, wejscieZNaszywek, wierszeSponsora, REKAW, type PlanRekawow, type WejscieRekawow, type ElementRekawa } from "./rekawy";
 export { rozgrywkiKadry, reprZRodzajuR, reprZEdycji, reprZNazwy, gwiazdkiMistrza, mistrzSwiata, obroncaLigiNarodow, rokTurnieju, kampaniaUefa, nazwaReprRodzaju, ustawKontekstReprezentacji, kontekstReprezentacji, naszywkiReprezentacji, type RozgrywkiKadry, type KontekstReprezentacji } from "./reprezentacje";
 export { rozgrywkiKlubu, triumfyUefa, obroncaUefa, honorowaLM, klubowyMistrzSwiata, skrotZpnKlubu, type RozgrywkiKlubu } from "./kluby";
+export { LIGI_ZAGRANICZNE, krajKlubuZagranicznego, naszywkiLigiZagranicznej, type LigaZagraniczna } from "./zagraniczne";

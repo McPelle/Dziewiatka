@@ -13,6 +13,7 @@ import { klubMatki } from "../rezerwyKlubu/matka";
 import { haszDna } from "../dna";
 import { budzetKlubu, kolejekKlubu, placeKlubu, placeTypowe, placeWyplacane, zaokrPlan } from "./budzet";
 import { narzutGracza } from "./rownowaga";
+import { KADRA_MECZOWA_PREMII, PREMIA_ZWYCIESTWA_AMATOROW, klasaAmatorska } from "./stawki";
 import type { KodKosztu, StanEkonomii } from "./typy";
 import { ksieguj, wplac } from "../ksiegaFinansow/ksiega";
 import type { KategoriaKsiegi } from "../ksiegaFinansow/typy";
@@ -63,6 +64,12 @@ export function rozliczKolejkeAI(s: StanGry, k: Klub, kolejek: number, tv: numbe
 }
 const KAT_KOSZTU: Record<KodKosztu, KategoriaKsiegi> = { pensje: "pensje", sztab: "sztab", obiekt: "obiekt", sedziowie: "kosztyMeczowe", wyjazdy: "wyjazdy", licencja: "administracja", mlodziez: "akademia", administracja: "administracja" };
 
+/** Wartość oczekiwana (zł/sezon) lokalnych partnerów z wydarzeń realiów gracza (region.ts #2, realia.ts sponsor tytularny). */
+export function lokalniPartnerzyRealiow(poziom: number, klasaAC: boolean): number {
+  if (poziom < 5) return 0;
+  const lokalny = 0.7 * (poziom <= 5 ? 8000 : poziom === 6 ? 4000 : 1500);
+  return Math.round(lokalny + (klasaAC ? 0.3 * 2750 : 0));
+}
 /** Plan klubu gracza zatwierdzony na sezon (dopłata właściciela stała w sezonie — gracz zarządza w jej granicach). */
 export function planGracza(s: StanGry, informuj = false): NonNullable<StanEkonomii["gracz"]> {
   const e = stanEkonomii(s); const k = s.kluby[s.mojKlub];
@@ -88,7 +95,10 @@ function ulozPlanGracza(s: StanGry): NonNullable<StanEkonomii["gracz"]> {
   const sztab = Object.values(k.sztab ?? {}).reduce((a, x) => a + ((x as { pensja?: number } | undefined)?.pensja ?? 0), 0) * kolejek;
   const umowy = (s.sponsorzy ?? []).filter((x) => x.sezonDo >= s.sezon).reduce((a, x) => a + x.wartosc, 0);
   // równowaga gracz–AI (rownowaga.ts): z planu tylko partnerzy spoza systemu umów (umowy sponsorskie gracza są w skali puli AI)
-  const partnerzy = Math.round(b.partnerzyPozaUmowami ?? 0);
+  // łatka 1.6: lokalnych partnerów spoza umów gracz dostaje też jako wydarzenia realiów (region.ts: lokalny sponsor z branży
+  //   regionu, 70%; realia.ts: sponsor tytularny drużyny w klasach A–C, 30%) — w planie AI to ta sama pula sponsorów, więc plan
+  //   gracza pomniejszamy o ich wartość oczekiwaną (wcześniej klasa A: +2 tys. zł sponsorów ponad AI przy budżecie ~45 tys.)
+  const partnerzy = Math.round(Math.max(0, (b.partnerzyPozaUmowami ?? 0) - lokalniPartnerzyRealiow(k.poziom, !!klasaAmatorska(s.ligi[k.poziom - 1]?.nazwa))));
   // potrzeby: płace + sztab + koszty pozapłacowe (narzut planu + systemy gry); źródła: plan + umowy
   const potrzeby = placeWyplacane(s, k) * kolejek + sztab + b.kosztyPozaplacowe;
   const zrodla = b.stale.dotacja + partnerzy + umowy + b.tvPlan + b.biletyPlan + b.stale.catering + b.stale.sklepik + b.stale.inne;
@@ -178,4 +188,18 @@ export function przelomSezonuFinanse(s: StanGry): number {
   }
   stanEkonomii(s).ratunki = { sezon: s.sezon, ile };
   return ile;
+}
+
+/** Łatka 1.6 — premie za zwycięstwo w klasach A–C dla klubów AI (te same stawki, co u gracza: realia.ts #65). Wcześniej
+ *  płacił je tylko klub gracza, więc w klasach A–C gracz miał koszt, którego porównywalne kluby AI nie znały. Walkower to
+ *  nie mecz — bez premii. Klub gracza pomijany (u niego premię z komunikatem i morale wypłaca tydzienRealiow2). */
+export function premieZwyciestwAmatorow(s: StanGry, liga: { nazwa: string }, wyniki: readonly { dom: string; gosc: string; gd: number; gg: number; walkower?: boolean }[]): void {
+  const kl = klasaAmatorska(liga.nazwa); if (!kl) return;
+  const kw = KADRA_MECZOWA_PREMII * PREMIA_ZWYCIESTWA_AMATOROW[kl];
+  for (const w of wyniki) {
+    if (w.walkower || w.gd === w.gg) continue;
+    const id = w.gd > w.gg ? w.dom : w.gosc; const k = s.kluby[id];
+    if (!k || id === s.mojKlub || k.rezerwaDla) continue;
+    k.kasa -= kw; ksieguj(s, id, -kw, "premie");
+  }
 }

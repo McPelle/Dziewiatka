@@ -10,9 +10,8 @@ import { BETON_TEX, BLACHA_TEX } from "./zasoby/konstrukcje";
 import type { Klub, StanGry } from "../../engine/types";
 import type { Budowa } from "../../engine/budowy";
 import { barwyKlubu } from "../../data/barwy";
-import { ksztaltOgolny, ksztaltZDachami } from "./ksztaltTrybun";
-import { ksztaltStadionu } from "../../data/ksztaltyStadionow";
-import { DL, SZ, Geo, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
+import { ksztaltOgolny, ksztaltRealny, ksztaltZDachami } from "./ksztaltTrybun";
+import { DL, SZ, Geo, frontBoku, kolor, zbudujTrybuny, type MiejscaKibicow, type Strona, type Trybuny3D } from "./trybuny3d";
 import { typOtoczenia, zbudujOtoczenieKlubu } from "./otoczenie3d";
 import { dodajDetale, dnaStadionu, lokalneFirmy, paletaBand, type OprawaTablicy } from "./detaleStadionu";
 import { czesciDetalu } from "./zasobyBlender";
@@ -31,6 +30,10 @@ import { dnaTla, profilWygladu } from "../../engine/dna";
 import { osobaTla } from "../../engine/budowaGra";
 
 export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
+/** Wyposażenie boiska, które WOLNO postawić w pasie bezpieczeństwa wokół pola gry (bramki, chorągiewki, ławki rezerwowych,
+ *  bandy, barierki, piłkochwyty, maty/ścianka/tunel sponsorów, ludzie) — tester kolizji (scripts/studio-grafiki/generatory/stadiony/kolizjeBoiska.ts) pomija je w pasie;
+ *  każda inna bryła (trybuny, budynki, kontenery, tablice, maszty, otoczenie OSM) musi stać poza boiskiem z pasem 6 m / 7,5 m. */
+export function oznaczWyposazenie<T extends THREE.Object3D>(o: T, rodzaj: string): T { o.userData.wyposazenie = rodzaj; return o; }
 
 function rng(seed: string) {
   let h = 2166136261;
@@ -242,7 +245,14 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   return { g, ledy };
 }
 
+/** Wysokość kamery orbitalnej podglądu (tło menu, start podglądu stadionu) nad sceną stadionu: nad wysoką misą (dach > 30 m)
+ *  kamera wznosi się (do ~42°), żeby krawędź dachu nie zasłaniała murawy. `y` — wysokość z dotychczasowej formuły. */
+export function wysokoscKameryOrbity(grupa: THREE.Object3D, r: number, y: number): number {
+  const h = (grupa.userData.wysokoscTrybun as number | undefined) ?? 0;
+  return h <= 30 ? y : Math.max(y, r * Math.min(0.9, ((h - 30) / 30) * 0.9));
+}
 export interface OpcjeStadionu { noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
+  /** mróz w dniu meczu (temperatura ≤ 0 °C z pogody meczu) — zasuwa dach rozsuwany jak deszcz i śnieg */ mroz?: boolean;
   /** rodzaj tablicy wyników z oprawy szczebla meczu (realizmMeczu) — brak: z DNA obiektu */ tablica?: "telebim" | "elektroniczna" | "reczna" | "brak";
   /** kibice gości w sektorze gości (róg trybuny za bramką gości): barwy i liczba — reagują osobno (emocje gości) */ goscie?: { kolory: [string, string]; ile: number } }
 /** Bieżące zachowanie trybun (Mecz3D → stadion): emocje gości, doping w rytmie, „och”, gwizdy. */
@@ -365,7 +375,8 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const [kol1, kol2] = barwyKlubu(klub.nazwa);
   const poj = klub.pojemnosc;
   const nisko = klub.poziom >= 7;
-  const ksReal = ksztaltStadionu(klub.nazwa);
+  // duże obiekty (≥ 30 tys.) — typ obiektu z danych (pierścienie, narożniki, dach, bieżnia); reszta — ręczne opracowania i OSM
+  const ksReal = ksztaltRealny(klub);
   const ks = ksztaltZDachami(ksReal ?? ksztaltOgolny(klub, kol1, kol2), klub);
   const matBeton = new THREE.MeshStandardMaterial({ color: 0x8d8f8a, roughness: 0.95 });
   // teren
@@ -386,24 +397,24 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const dnaS = dnaStadionu(klub.nazwa);
   const kolSiatki = dnaS() < 0.55 ? "255,255,255" : ["30,60,160", "200,30,40", "240,200,40", "40,140,60", "20,20,20"][Math.floor(dnaS() * 5)];
   const wzorSiatki = siatkaDlaStadionu(s, klub); // generator siatek (engine/osrodek): wybór gracza albo DNA obiektu + szczebel
-  for (const st of [-1, 1] as const) { const b = bramka(st, !nisko || r() < 0.4, kolSiatki, wzorSiatki); grupa.add(b); b.traverse((x) => { if (x.name === "siatka") siatki.push(x as THREE.Mesh); }); }
+  for (const st of [-1, 1] as const) { const b = bramka(st, !nisko || r() < 0.4, kolSiatki, wzorSiatki); oznaczWyposazenie(b, "bramka"); grupa.add(b); b.traverse((x) => { if (x.name === "siatka") siatki.push(x as THREE.Mesh); }); }
   // chorągiewki rożne
   const choragiewkiRozne: THREE.Mesh[] = [];
   const kolChor = [kol1, kol1, "#f2c230", "#ff6a1a", "#e0e83a", "#c8102e"][Math.floor(dnaS() * 6)];
   for (const x of [-DL / 2, DL / 2]) for (const z of [-SZ / 2, SZ / 2]) {
     const kij = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-    kij.position.set(x, 0.75, z); grupa.add(kij);
+    kij.position.set(x, 0.75, z); oznaczWyposazenie(kij, "choragiewka"); grupa.add(kij);
     const gFl = new THREE.PlaneGeometry(0.45, 0.32); gFl.translate(Math.sign(x) * 0.22, 0, 0); // płachta na zewnątrz boiska, obrót wokół drzewca
-    const fl = new THREE.Mesh(gFl, new THREE.MeshStandardMaterial({ color: kolChor, side: THREE.DoubleSide })); fl.position.set(x, 1.35, z); grupa.add(fl); choragiewkiRozne.push(fl);
+    const fl = new THREE.Mesh(gFl, new THREE.MeshStandardMaterial({ color: kolChor, side: THREE.DoubleSide })); fl.position.set(x, 1.35, z); oznaczWyposazenie(fl, "choragiewka"); grupa.add(fl); choragiewkiRozne.push(fl);
   }
   // ławki rezerwowych + strefa techniczna
   for (const sx of [-1, 1]) {
     const wiata = klub.poziom >= 6 ? czesciDetalu("wiata") : null; // niższe ligi: rama z rur, poliwęglan, drewniana ławka
-    if (wiata) { const w = new THREE.Group(); for (const c of wiata) { const m = new THREE.Mesh(c.geo, c.mat); m.castShadow = !o.lekka; w.add(m); } w.position.set(sx * 9, 0, SZ / 2 + 2.6); w.rotation.y = Math.PI; grupa.add(w); continue; }
+    if (wiata) { const w = new THREE.Group(); for (const c of wiata) { const m = new THREE.Mesh(c.geo, c.mat); m.castShadow = !o.lekka; w.add(m); } w.position.set(sx * 9, 0, SZ / 2 + 2.6); w.rotation.y = Math.PI; oznaczWyposazenie(w, "lawka"); grupa.add(w); continue; }
     const lb = obiekt("lawka"); // ławka z Blendera: wiata z pleksi i krzesełka kubełkowe
-    if (lb) { lb.position.set(sx * 9, 0, SZ / 2 + 2.3); lb.rotation.y = Math.PI; lb.scale.set(1.3, 1, 1); grupa.add(lb); continue; }
+    if (lb) { lb.position.set(sx * 9, 0, SZ / 2 + 2.3); lb.rotation.y = Math.PI; lb.scale.set(1.3, 1, 1); oznaczWyposazenie(lb, "lawka"); grupa.add(lb); continue; }
     const lawka = new THREE.Mesh(new THREE.BoxGeometry(8, 1.6, 1.6), new THREE.MeshStandardMaterial({ color: 0x2a3340, transparent: true, opacity: 0.85, roughness: 0.3 }));
-    lawka.position.set(sx * 9, 0.8, SZ / 2 + 2.3); lawka.castShadow = true; grupa.add(lawka);
+    lawka.position.set(sx * 9, 0.8, SZ / 2 + 2.3); lawka.castShadow = true; oznaczWyposazenie(lawka, "lawka"); grupa.add(lawka);
   }
   // bandy (sponsorzy) — IV/V liga i wyżej; okręgówka i niżej barierka z banerami (rodzaj wg SZCZEBLA z bandyTV, nie numeru
   // poziomu — w części województw poziomy się przesuwają; banery na barierce rysuje dodajSponsorowStadionu)
@@ -411,7 +422,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const sponsorzy = sponsorzyBand(s, klub, lokalne); // sponsorzyStadionu3d: umowy z nośnikiem „bandy” (aktywne), czysty stadion w pucharach
   const barierka = (() => { try { return planBand(s, klub).rodzaj === "banery"; } catch { return nisko; } })();
   let ledy: Ledy | undefined;
-  if (!barierka) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? 1.9 : 4, paletaBand(klub.nazwa, kol1, kol2)); grupa.add(b.g); ledy = b.ledy; }
+  if (!barierka) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? 1.9 : 4, paletaBand(klub.nazwa, kol1, kol2)); oznaczWyposazenie(b.g, "bandy"); grupa.add(b.g); ledy = b.ledy; }
   else {
     // barierki z rur (jedna scalona siatka zamiast ~80 osobnych)
     const g = new Geo(), rura = kolor(0x9aa0a6);
@@ -419,7 +430,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
       g.box(0, 1.05, z, DL + 6, 0.06, 0.06, rura);
       for (let x = -DL / 2 - 3; x <= DL / 2 + 3; x += 3) g.box(x, 0.52, z, 0.05, 1.05, 0.05, rura);
     }
-    grupa.add(new THREE.Mesh(g.zbuduj(), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.6, roughness: 0.4 })));
+    grupa.add(oznaczWyposazenie(new THREE.Mesh(g.zbuduj(), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.6, roughness: 0.4 })), "barierka"));
   }
   // ——— trybuny: prawdziwy kształt stadionu (#31) albo typowy wg pojemności ———
   const matTryb = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
@@ -452,17 +463,19 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
     // klasa B: ławeczki i kilka krzesełek przy linii
     const lawkiPoz: number[] = [];
     const g = new Geo(), drewno = kolor(o.snieg ? 0xb8a890 : 0x8a5a2b), noga = kolor(0x555555);
+    const zL = frontBoku("S") + 0.3; // ławeczki za pasem bezpieczeństwa (było SZ/2 + 6: przód ławki 5,8 m od linii)
     for (let i = 0; i < 4; i++) {
       const x0 = -15 + i * 10;
-      g.box(x0, 0.45, SZ / 2 + 6, 5, 0.08, 0.4, drewno);
-      for (const dx of [-2.2, 2.2]) g.box(x0 + dx, 0.2, SZ / 2 + 6, 0.08, 0.4, 0.35, noga);
-      for (let x = -2; x <= 2; x += 0.6) lawkiPoz.push(x0 + x, 1.0, SZ / 2 + 6.4);
+      g.box(x0, 0.45, zL, 5, 0.08, 0.4, drewno);
+      for (const dx of [-2.2, 2.2]) g.box(x0 + dx, 0.2, zL, 0.08, 0.4, 0.35, noga);
+      for (let x = -2; x <= 2; x += 0.6) lawkiPoz.push(x0 + x, 1.0, zL + 0.4);
     }
     const m = new THREE.Mesh(g.zbuduj(), matTryb); m.castShadow = !o.lekka; grupa.add(m);
     zrodla.push({ klucz: "L", dolne: lawkiPoz, gorne: [] });
   } else {
-    tryb = zbudujTrybuny(ks, poj, matTryb, { lekka: !!o.lekka, snieg: o.snieg, kol1, kol2, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9 }, Math.floor(r() * 1e6));
+    tryb = zbudujTrybuny(ks, poj, matTryb, { lekka: !!o.lekka, snieg: o.snieg, kol1, kol2, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9, dachZamkniety: o.deszcz || o.snieg || !!o.mroz }, Math.floor(r() * 1e6));
     grupa.add(tryb.grupa); zrodla.push(...tryb.miejsca);
+    grupa.userData.wysokoscTrybun = tryb.gora; // kamery orbitalne podglądu (Stadion3DWidok/Menu): wyżej nad wysoką misą
   }
   const strony = tryb?.strony ?? {};
   // ——— kibice (instancje; osobno dla każdej trybuny, by chować je razem z trybuną przy kamerze „na trybunie") ———
@@ -681,7 +694,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
       const wm = dnaS();
       if (!ks.bieznia && klub.poziom >= 3 && wm < 0.4) {
         const ile = wm < 0.22 ? 3 : 4, hB = klub.poziom >= 6 ? 16 : 20;
-        maszty = [-1, 1].flatMap((sz) => Array.from({ length: ile }, (_, i) => ({ x: (-0.5 + i / (ile - 1)) * (DL - 20), z: sz * (SZ / 2 + 6 + (strony[sz > 0 ? "S" : "N"] ?? 0) + 3), h: hB, boczny: true })));
+        maszty = [-1, 1].flatMap((sz) => Array.from({ length: ile }, (_, i) => ({ x: (-0.5 + i / (ile - 1)) * (DL - 20), z: sz * (frontBoku("S") + (strony[sz > 0 ? "S" : "N"] ?? 0) + 3), h: hB, boczny: true })));
       }
     }
     const matMaszt = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, metalness: 0.7, roughness: 0.3 });
@@ -722,7 +735,12 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     const dP = dnaStadionu("plot:" + klub.nazwa), rodzPlotu = dP() < 0.6 ? "siatka" : dP() < 0.65 ? "panele" : "beton"; // ogrodzenie z DNA obiektu
     const g = new Geo(), slup = kolor(rodzPlotu === "panele" ? 0x2f5a3a : [0x4f6b52, 0x6a6e72, 0x3a4a6a][Math.floor(dP() * 3)]);
     const mur = kolor([0xf0ead8, 0xe8e0c8, 0xdfe6e0, 0xe9d6b0, 0xd8dfe8, 0xc9b49a, 0xf2e6c8, 0xb5523a][Math.floor(dP() * 8)]), dachK = kolor(o.snieg ? 0xeef2f5 : [0x5a5d62, 0x8a3b2a, 0x3d3f44, 0x6b2e22][Math.floor(dP() * 4)]);
-    const zS = Math.max(SZ / 2 + 16, SZ / 2 + 6 + (strony.S ?? 0) + 5), zN = Math.max(SZ / 2 + 14, SZ / 2 + 6 + (strony.N ?? 0) + 5), xE = DL / 2 + 14 + (strony.E ?? 0), xW = DL / 2 + 14 + (strony.W ?? 0);
+    const zS0 = Math.max(SZ / 2 + 16, frontBoku("S") + (strony.S ?? 0) + 5), zN = Math.max(SZ / 2 + 14, frontBoku("N") + (strony.N ?? 0) + 5), xE = DL / 2 + 14 + (strony.E ?? 0), xW = DL / 2 + 14 + (strony.W ?? 0);
+    // budynek klubowy (szatnie) przy narożniku trybuny głównej (losy z DNA w tej samej kolejności co dotąd)
+    const bW = 10 + Math.floor(dP() * 10), bD = 6 + Math.floor(dP() * 4), pietro = klub.poziom <= 6 && dP() < 0.3, bH = pietro ? 6.6 : 3.6 + dP() * 0.8;
+    // przód budynku 8 m od linii bocznej (było min(…) z płotem: przy płytkiej działce budynek i maszt flagi wchodziły w pas
+    // bezpieczeństwa 6 m) — płot odsuwamy za budynek
+    const bx = (dP() < 0.5 ? -1 : 1) * (DL / 2 + 2 - bW / 2 + dP() * 6), bz = Math.max(frontBoku("S") + 2.2, SZ / 2 + 8) + bD / 2, zS = Math.max(zS0, bz + bD / 2 + 2);
     const pts: [number, number][] = [[-xW, -zN], [xE, -zN], [xE, zS], [-xW, zS]];
     const siatkaPos: number[] = [], siatkaUv: number[] = [];
     for (let i = 0; i < 4; i++) {
@@ -737,9 +755,6 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
       siatkaPos.push(x0, 0, z0, x1, 0, z1, x1, H, z1, x0, 0, z0, x1, H, z1, x0, H, z0);
       siatkaUv.push(0, 0, L / 1.2, 0, L / 1.2, H / 1.2, 0, 0, L / 1.2, H / 1.2, 0, H / 1.2);
     }
-    // budynek klubowy (szatnie) przy narożniku trybuny głównej
-    const bW = 10 + Math.floor(dP() * 10), bD = 6 + Math.floor(dP() * 4), pietro = klub.poziom <= 6 && dP() < 0.3, bH = pietro ? 6.6 : 3.6 + dP() * 0.8;
-    const bx = (dP() < 0.5 ? -1 : 1) * (DL / 2 + 2 - bW / 2 + dP() * 6), bz = Math.min(zS - bD / 2 - 2, SZ / 2 + 8 + bD / 2);
     if (klub.poziom < 8 || dP() < 0.45) { // w klasie A/B często same kontenery (detale stadionu)
     grupa.userData.budynekKlubowy = { x: bx, z: bz, w: bW, d: bD, h: bH }; // zwiedzanie stadionu (zwiedzanie/ujecia.ts): ujęcie „Budynek klubowy”
     g.box(bx, bH / 2, bz, bW, bH, bD, mur);
@@ -763,7 +778,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   const typ = typOtoczenia(klub, s, ksReal);
   { // prawdziwe otoczenie z OSM (bez zabudowy w prostokącie stadionu) albo proceduralne
     const bz = !!ks.bieznia, mx = Math.max(strony.E ?? 0, strony.W ?? 0), mz = Math.max(strony.S ?? 0, strony.N ?? 0);
-    const strefa = { hx: Math.max(DL / 2 + 20, (bz ? 89.6 : DL / 2 + 6) + mx + 8), hz: Math.max(SZ / 2 + 22, (bz ? 47.9 : SZ / 2 + 6) + mz + 8) };
+    const strefa = { hx: Math.max(DL / 2 + 20, (bz ? 89.6 : frontBoku("W")) + mx + 8), hz: Math.max(SZ / 2 + 22, frontBoku("S", bz) + mz + 8) };
     const ot = zbudujOtoczenieKlubu(klub, typ, r, (tryb?.zasieg ?? 75) + 18, matTryb, { noc: o.noc, wieczor: o.wieczor, snieg: o.snieg, deszcz: o.deszcz, miesiac: miesiacGry(s), lekka: !!o.lekka }, 70 + Math.sqrt(poj) * 0.9, strefa); // orbita kamery menu (Stadion3DMenu/Widok)
     if (ot.osm) teren.visible = false; // podłoże daje otoczenie OSM (warstwy użytków, dróg, wód)
     grupa.add(ot.grupa);
@@ -805,7 +820,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   const latarki = (wl: boolean) => { U_KIB.uLatarki.value = wl ? 1 : 0; };
   const kibiceWychodza = (ulamek: number) => { const f = Math.max(0, Math.min(0.95, ulamek)); grupyKibicow.forEach((g, i) => { if (limity[i]) limity[i].n = Math.round((g.baza.length / 3) * (1 - f)); }); };
   fala(0); latarki(false);
-  try { dodajSponsorowStadionu(grupa, s, klub, { obrysy, lekka: !!o.lekka, nisko, barierka }); } catch { /* reklamy to dodatek — nigdy nie psują sceny */ }
+  try { dodajSponsorowStadionu(grupa, s, klub, { obrysy, lekka: !!o.lekka, nisko, barierka }); const gs = grupa.getObjectByName("sponsorzyStadionu"); if (gs) oznaczWyposazenie(gs, "reklamy"); } catch { /* reklamy to dodatek — nigdy nie psują sceny */ }
   return { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag };
 }
 

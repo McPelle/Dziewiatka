@@ -45,7 +45,9 @@ function zamienKlub(w: StanGry, id: string, kod: string, r: ReprezentacjaPelnaZ,
   if (kity.length) STROJE_KLUBOW[nazwa] = kity.slice(0, 3).map((x): StrojPole => ({ nazwa: x.nazwa, baza: x.baza, dodatek: x.dodatek, wzor: (WZORY.has(x.wzor) ? x.wzor : "jednolity") as StrojPole["wzor"], spodenki: x.spodenki, getry: x.getry, ...(x.kolnierz ? { kolnierz: x.kolnierz } : {}) }) as StrojPole); // kołnierz kadry (#1155) — ten sam co w podglądzie
   const br = bramkarzeZ(nazwa, kity, kat); if (br.length) STROJE_BRAMKARZY[nazwa] = br.map((x) => ({ nazwa: x.nazwa, baza: x.baza, dodatek: x.dodatek, wzor: "jednolity", ...(x.kolnierz ? { kolnierz: x.kolnierz } : {}) }) as (typeof STROJE_BRAMKARZY)[string][number]);
   w.kluby[id] = { ...k, nazwa, skrot: kod, miasto: stadion?.miasto ?? nazwa, stadion: stadion?.nazwa ?? `Stadion narodowy (${nazwa})`, pojemnosc: stadion?.pojemnosc ?? 30000,
-    renoma: Math.min(1, 0.6 + L / 200), zawodnicy: nowi, juniorzy: [], herbWlasny: flaga ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(flaga)}` : undefined, prawdziwy: false } as Klub;
+    renoma: Math.min(1, 0.6 + L / 200), zawodnicy: nowi, juniorzy: [],
+    trenerImie: kadra?.trener?.imie, trenerNazwisko: kadra?.trener?.nazwisko, // selekcjoner na planszy składu TV (realizmMeczu/oprawaTV)
+    herbWlasny: flaga ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(flaga)}` : undefined, prawdziwy: false } as Klub;
   return true;
 }
 

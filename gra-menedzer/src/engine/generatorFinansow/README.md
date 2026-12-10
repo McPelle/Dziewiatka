@@ -123,3 +123,58 @@ operacyjny gracza w klasie A w przedziale ok. −3%…+3% budżetu, a różnica 
 Pomiar po łatce (izolowane procesy, ziarna 2026, 7, 42, `--szczeble 5,6,7,8,B`): IV liga −1,3% · V liga −3,2% ·
 okręgówka −1,9% · **klasa A −3,0% (wynik sezonu gracza średnio +2,2% budżetu)** · klasa B −12,2% → **−8,4%**
 (wynik sezonu +7,7%).
+
+## Łatka 1.6 — niższe ligi: wspólne zasady płac amatorów, III liga, „Pozostałe”
+
+**1. Klasy A–C: te same zasady dla gracza i AI.**
+- *Diety* (`stawki.ts` `DIETA_AMATORA`, `budzet.ts` `placeWyplacane`): w klasach A–C nikt nie ma pensji — zawodnik, który
+  zagrał, dostaje zwrot kosztów („dietę”, paliwo), pozostali 30% tej kwoty. Wcześniej dieta = pensja ze wzoru umiejętności
+  (sześcian), więc mocniejsze kluby AI płaciły 80–90 zł za mecz, a słabsze 5–10 zł (gracz 6–10 tys. zł za sezon, porównywalne AI
+  13–15 tys.). Teraz te same, wąskie widełki szczebla: klasa A 35–40 zł, B 23–27 zł, C 17–21 zł za mecz (środek ≈ `PENSJA_BAZA`).
+  Klub gracza płaci tę samą funkcją co AI (`sezon.ts`, tydzień: `placeWyplacane`).
+- *Premie za zwycięstwo* (`PREMIA_ZWYCIESTWA_AMATOROW`, `rozliczenie.ts` `premieZwyciestwAmatorow`): płaci je teraz każdy
+  klub klas A–C (wcześniej tylko gracz), „drobna premia” 30 zł (A) / 20 zł (B, C) na zawodnika kadry meczowej (14 osób) —
+  wcześniej 60/40 zł, czyli mistrz klasy A oddawał w premiach ok. 1/4 budżetu. Walkower to nie mecz — bez premii. Premie idą
+  do kategorii „Premie dla zawodników” (wcześniej „Pozostałe”).
+- Realia: w gminnych klubach klas A–C zarząd stowarzyszenia ustala jedną stawkę „na paliwo” dla całej drużyny (kilkadziesiąt zł za
+  mecz) i drobną premię za wygraną z kasy klubu (składki, dotacja z otwartego konkursu gminy — ustawa o sporcie, art. 27–28,
+  pokrywa sprzęt, sędziów i dojazdy, ale nie wynagrodzenia zawodników amatorów).
+
+**2. III liga (szczebel 4 testera): wynik sezonu gracza −15% budżetu.** Przyczyny:
+- *Premia za gola 2000 zł* w silniku meczu (`mecz.ts`, stała `PREMIA_ZA_GOLA` w `stawki.ts`): płacił ją praktycznie tylko klub
+  gracza — kluby AI tylko w meczach z graczem (szybki model meczów tła nie ma premii) — 117–154 tys. zł za sezon (8–10% budżetu)
+  wobec 8–10 tys. u AI. W III lidze kontrakty to 2–4 tys. zł miesięcznie, a premie strzeleckie, jeśli są, to kilkaset zł; teraz
+  500 zł za gola (Ekstraklasa–II liga bez zmian).
+- *Narzut obiektu i sztabu* (`rownowaga.ts` `POKRYCIE`): murawa w grze przy „Dalej” kosztuje 160–185 tys. zł, czyli więcej niż cały
+  plan obiektu klubu AI (110–150 tys.), a gracz płacił jeszcze 30% planu narzutu; sztab w grze to ~90–95% planu, a narzut liczył
+  30%. Pokrycie III ligi: obiekt 0,7 → 1, sztab 0,7 → 0,95.
+- Nie zmieniono (realne): ochrona meczów 10 zł/widz przy imprezie masowej (10 porządkowych na 300 osób — ustawa o bezpieczeństwie
+  imprez masowych), kary za pirotechnikę kibiców klubu gracza.
+Rozsądnie prowadzony klub III ligi (w realiach: budżet 1–3 mln zł, dotacja miasta i sponsor strategiczny pokrywają koszty, nagrody
+z miejsca w tabeli i Pucharu Polski to „nadwyżka”) zamyka sezon operacyjnie w okolicach zera: cel testera −5%…+5% budżetu.
+
+**3. „Pozostałe” u gracza.** Drobne pozycje realiów (`realia.ts`, `realia5.ts`, `region.ts`, `planDnia.ts`, `generatorTreningu`,
+`poprawkiGracza/sparingZagr.ts`) księgują się wprost do kategorii (`ksieguj`), kwoty bez zmian: bufet/grill i festyny → „Loże,
+catering, bufet”; służba porządkowa, ratownik, ekwiwalent sędziów → „Koszty meczowe”; prąd, wynajem obiektu, porządki boiska,
+sprzęt na sezon, koszty zajęć → „Utrzymanie obiektu”; NNW, OC → „Biuro, licencja”; lokalny sponsor, zbiórka, sponsor tytularny,
+gala sponsorów → „Sponsorzy”; Program „KLUB”, 1,5% → „Dotacje”; zwroty dojazdów, wyjazd na sparing → „Wyjazdy”; kary
+dyscyplinarne, komornik → „Kary”; pożyczka prezesa → „Właściciel”; Klub Kibica → „Sklep”; bilety sparingów → „Bilety”; premia za
+zwycięstwo, wyjazd integracyjny → „Premie”; badania wydolnościowe, psycholog → „Sztab”. Tester wypisuje udział „Pozostałych”
+w obrocie gracza.
+
+Pomiar (izolowane procesy, ziarna 2026, 7, 42; różnica gracz–AI / wynik sezonu gracza): Ekstraklasa −2,4% → −2,6% (wynik
++9,6% → +8,7%) · **III liga −8,4% → −2,2% (wynik −15,0% → −4,2%)** · klasa B −8,4% → −1,2% (wynik +7,7% → +8,2%; ziarno 42,
+awans Milenium Radziemice: −21,8% → +6,3%) · „Pozostałe” w klasie B ~10–20% → 3,4–5,6% obrotu. Otwarte: klasa A (szczebel 8)
+−3,0% → +16,2% — dawną równowagę trzymała premia płacona tylko przez gracza (840 zł za wygraną); po wyrównaniu diet i premii
+widać przewagę gracza w przychodach (dopłata właściciela z planu ~4 tys. zł przy AI ≈ 0, sponsorzy +4 tys., dotacje +5 tys.) —
+do zbadania w następnej łatce.
+
+**Poprawka klasy A (1.6, po pomiarze).** Przewaga gracza w przychodach miała dwa źródła, których kluby AI nie miały:
+- *pożyczka prezesa* przy ujemnej kasie (`realia.ts` #37) wynosiła co najmniej 3 tys. zł (~7% budżetu klasy A), nawet przy
+  deficycie kilkuset złotych — teraz prezes pożycza tyle, ile brakuje (jak dopłata właściciela AI: tylko do faktycznego deficytu);
+- *lokalni partnerzy*: plan gracza dawał partnerów spoza umów (`partnerzyPozaUmowami`), a realia dodawały jeszcze lokalnego
+  sponsora z branży regionu (70%) i sponsora tytularnego drużyny w klasach A–C (30%) — w planie AI to ta sama pula sponsorów.
+  Plan gracza jest pomniejszany o ich wartość oczekiwaną (`lokalniPartnerzyRealiow`, klasa A ok. 1,9 tys. zł).
+Pomiar: klasa A +16,2% → **+1,7%** (wynik sezonu gracza −1,9%); ziarno 42 (Szreniawa) −22,1% — szum jednego sezonu:
+Program „KLUB” (4,5–9 tys. zł, przyznawany z szansą 50–70%) tym razem nie przyszedł (dotacje 28 → 19 tys. zł), a plan AI liczy
+go jako wartość oczekiwaną. Klasa B −7,7%, III liga −2,2%, Ekstraklasa −2,6%.

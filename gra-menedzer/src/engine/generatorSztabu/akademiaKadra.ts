@@ -11,11 +11,13 @@
 import { druzynyDzieciece } from "../akademia/certyfikacja";
 import { zarejestrujWplywSztabuAkademii } from "../akademia/rozwoj";
 import { Los } from "../generatorSwiata/los";
-import type { LicencjaTrenera } from "../lista2Reszta/typy";
+import { akademiaL2R } from "../lista2Reszta";
+import type { LicencjaTrenera, TrenerAkademii } from "../lista2Reszta/typy";
 import type { StanGry, Zawodnik } from "../types";
 import { odm } from "../losuj";
 import { kontekstKlubu, nowyCzlonek } from "./osoby";
-import type { StanPersonelu } from "./typy";
+import { limitRoli } from "./etaty";
+import type { CzlonekSztabu, DecyzjaSztabu, RolaPersonelu, StanPersonelu } from "./typy";
 
 export type GrupaMlodziezowa = "U19" | "U17" | "U15" | "U13" | "U11" | "U9" | "U7";
 export const GRUPY: { kod: GrupaMlodziezowa; nazwa: string; wiek: [number, number]; kat: string }[] = [
@@ -37,6 +39,7 @@ export interface TrenerGrupy {
   smaczki: string[];
   /** ta sama osoba co w lista2Reszta (I trener grupy objętej wymogami) */ l2r?: boolean;
   kurs?: { licencja: LicencjaTrenera; dni: number; koszt: number };
+  /** sezon uzyskania obecnej licencji (UEFA: między stopniami co najmniej rok praktyki) */ licOd?: number;
 }
 
 /** Grupy, które klub ma w grze (deterministycznie ze szczebla, liczności roczników i klucza klubu). */
@@ -88,20 +91,36 @@ export function kadraAkademii(s: StanGry, st: StanPersonelu): TrenerGrupy[] {
   const kadra = (st.kadraAkademii ??= []);
   const grupy = grupyKlubu(s, k.id);
   const ctx = kontekstKlubu(k);
-  const l2r = s.lista2Reszta?.akademia?.klubId === k.id ? s.lista2Reszta.akademia.trenerzy : [];
+  // moduł licencji akademii (lista2Reszta) tworzony od razu, a nie „przy pierwszym użyciu” — ci sami ludzie od startu kariery
+  let l2r: TrenerAkademii[] = [];
+  try { l2r = (k.id === s.mojKlub ? akademiaL2R(s)?.trenerzy : undefined) ?? []; } catch { l2r = s.lista2Reszta?.akademia?.klubId === k.id ? s.lista2Reszta.akademia.trenerzy : []; }
+  const ko = l2r.find((t) => t.rola === "koordynator");
+  if (ko) zgrajKoordynatora(s, st, ko, ctx);
+  // klucz osoby jeszcze nieużyty (po awansie do sztabu albo odejściu ta sama pozycja dostaje NOWĄ osobę — inne id i DNA)
+  const zajete = (id: string) => kadra.some((x) => x.id === id) || st.osoby.some((x) => x.id === id) || st.pamiec[`out:${id}`] != null || st.pamiec[`akadByl:${id}`] != null;
+  const wolnyKlucz = (kl: string) => { let n = 0; while (zajete(`akad:${kl}${n ? `:${n}` : ""}`)) n++; return `${kl}${n ? `:${n}` : ""}`; };
   const mapL2R: Partial<Record<GrupaMlodziezowa, string>> = { U19: "U19", U17: "U17", U15: "U15", U13: "U13", U11: "U10" };
   for (const g of grupy) {
     const t2 = l2r.find((t) => t.rola === mapL2R[g]);
     const jest = kadra.filter((t) => t.grupa === g);
     if (t2) {
       let t = jest.find((x) => x.l2r);
-      if (!t) { kadra.filter((x) => x.grupa === g && x.funkcja === "trener").forEach((x) => { x.funkcja = "asystent"; }); t = { id: t2.id, imie: t2.imie, nazwisko: t2.nazwisko, plec: /a$/.test(t2.imie) ? "K" : "M", dna: t2.dna ?? 0, wiek: t2.wiek ?? 40, grupa: g, funkcja: "trener", licencja: t2.licencja, q: 3, od: s.sezon - 2, pensja: Math.round((t2.pensja ?? 3000) / 4.3), forma: "etat", smaczki: [], l2r: true }; kadra.push(t); }
+      if (t && t.id !== t2.id) { kadra.splice(kadra.indexOf(t), 1); t = undefined; } // moduł licencji wymienił trenera
+      if (!t) {
+        kadra.filter((x) => x.grupa === g && x.funkcja === "trener").forEach((x) => { x.funkcja = "asystent"; });
+        const lq = new Los("akad-l2r", t2.id);
+        const q = Math.max(1, Math.min(5, 2 + Math.floor((RANGA[t2.licencja] + 1) / 2) + (lq.szansa(0.25) ? -1 : lq.szansa(0.2) ? 1 : 0)));
+        t = { id: t2.id, imie: t2.imie, nazwisko: t2.nazwisko, plec: /a$/.test(t2.imie) && !/^(Kuba|Barnaba|Kosma)$/.test(t2.imie) ? "K" : "M", dna: t2.dna ?? 0, wiek: t2.wiek ?? 40, grupa: g, funkcja: "trener", licencja: t2.licencja, q, od: s.sezon - lq.int(1, 6), pensja: Math.round((t2.pensja ?? 3000) / 4.3 / 10) * 10, forma: "etat", smaczki: lq.szansa(0.6) ? [lq.z(SMACZKI)] : [], l2r: true, licOd: s.sezon - 1 };
+        kadra.push(t);
+      }
+      if (RANGA[t2.licencja] > RANGA[t.licencja]) { t.q = Math.min(5, t.q + 1); t.licOd = s.sezon; }
       t.licencja = t2.licencja; // źródło prawdy o licencji: lista2Reszta (kursy, kary CLJ)
-    } else if (!jest.some((x) => x.funkcja === "trener")) kadra.push(nowyTrenerGrupy(s, ctx, g, "trener", `${k.id}:${g}:t`));
+    } else if (!jest.some((x) => x.funkcja === "trener")) kadra.push(nowyTrenerGrupy(s, ctx, g, "trener", wolnyKlucz(`${k.id}:${g}:t`)));
     const ileAs = (k.poziom <= 1 ? 2 : k.poziom <= 3 ? 1 : k.poziom <= 5 ? (g === "U19" || g === "U17" ? 1 : 0) : 0) + (g === "U7" || g === "U9" ? 0 : 0);
-    for (let i = kadra.filter((x) => x.grupa === g && x.funkcja === "asystent").length; i < ileAs; i++) kadra.push(nowyTrenerGrupy(s, ctx, g, "asystent", `${k.id}:${g}:a${i}`));
+    for (let i = kadra.filter((x) => x.grupa === g && x.funkcja === "asystent").length; i < ileAs; i++) kadra.push(nowyTrenerGrupy(s, ctx, g, "asystent", wolnyKlucz(`${k.id}:${g}:a${i}`)));
   }
   // grupy, których klub już nie ma — trenerzy odchodzą
+  for (const t of kadra) if (!grupy.includes(t.grupa)) st.pamiec[`akadByl:${t.id}`] = s.sezon;
   st.kadraAkademii = kadra.filter((t) => grupy.includes(t.grupa));
   return st.kadraAkademii;
 }
@@ -131,10 +150,18 @@ export const grupaWieku = (wiek: number): GrupaMlodziezowa | undefined => GRUPY.
 export function wplywGrupy(s: StanGry, z: Zawodnik): number {
   const st = s.personel?.klubId === s.mojKlub ? s.personel : undefined;
   const g = grupaWieku(z.wiek); if (!st?.kadraAkademii?.length || !g) return 1;
-  const kadra = st.kadraAkademii.filter((t) => t.grupa === g && !t.kurs);
+  return mnoznikGrupy(s, st.kadraAkademii.filter((t) => t.grupa === g));
+}
+/** Jakość efektywna: trener na kursie (zjazdy w weekendy, mniej czasu dla grupy) liczy się o stopień niżej. */
+const qEf = (t: TrenerGrupy) => Math.max(1, t.q - (t.kurs ? 1 : 0));
+/** Krzywa wkładu I trenera — malejące zwroty (q 1→5: 0 / +4,8 / +7,4 / +8,7 / +9,4%). */
+export const wkladTrenera = (q: number) => 0.1 * (1 - Math.exp(-(q - 1) / 1.5));
+/** Mnożnik rozwoju dla kadry jednej grupy (do testerów i UI). */
+export function mnoznikGrupy(s: StanGry, kadra: TrenerGrupy[]): number {
   const tr = kadra.find((t) => t.funkcja === "trener"); if (!tr) return 0.95; // grupa bez trenera — prowadzi ją ktoś „z doskoku”
-  const as = kadra.filter((t) => t.funkcja === "asystent").map((t) => t.q).sort((a, b) => b - a);
-  const m = 1 + (tr.q - 3) * 0.025 + as.reduce((a, q, i) => a + q * 0.004 * Math.pow(0.5, i), 0) + (spelnia(s, tr) ? 0.01 : -0.02);
+  // asystenci: każdy kolejny daje połowę poprzedniego (drugi asystent w grupie U-11 to głównie pomoc przy pachołkach)
+  const as = kadra.filter((t) => t.funkcja === "asystent").map(qEf).sort((a, b) => b - a);
+  const m = 0.95 + wkladTrenera(qEf(tr)) + as.reduce((a, q, i) => a + q * 0.004 * Math.pow(0.5, i), 0) + (spelnia(s, tr) ? 0.01 : -0.02);
   return Math.max(0.9, Math.min(1.12, m));
 }
 
@@ -145,6 +172,10 @@ export function kursTreneraGrupy(s: StanGry, id: string): string | null {
   if (t.l2r) return "Kursem tego trenera zarządzasz w sprawach akademii (licencje trenerów młodzieży).";
   if (t.kurs) return "Już jest na kursie.";
   const i = DRABINA.indexOf(t.licencja); const cel = DRABINA[i + 1]; if (!cel) return "Najwyższa licencja młodzieżowa.";
+  // UEFA: między stopniami co najmniej rok pracy z obecną licencją (C → B → A); Grassroots C → UEFA C bez karencji
+  const od = t.licOd ?? t.od;
+  if (RANGA[cel] >= 2 && s.sezon - od < 1) return `${t.imie} ${t.nazwisko} ma licencję ${t.licencja} od tego sezonu — na kurs ${cel} trzeba roku praktyki (od sezonu ${od + 1}/${String((od + 2) % 100).padStart(2, "0")}).`;
+  if ((st?.kadraAkademii ?? []).filter((x) => x.kurs).length >= 3) return "Na kursach jest już trzech trenerów akademii — grupy nie mogą zostać bez opieki.";
   const koszt = { "Grassroots C": 600, "UEFA C": 2500, "UEFA B": 7000, "UEFA Youth B": 7000, "UEFA A": 16000, "UEFA Elite Youth A": 16000, "UEFA PRO": 45000 }[cel];
   if (k.kasa < koszt) return `Klub nie ma ${koszt.toLocaleString("pl")} zł na kurs.`;
   k.kasa -= koszt;
@@ -154,7 +185,7 @@ export function kursTreneraGrupy(s: StanGry, id: string): string | null {
 
 /** Dzień: kursy trenerów grup. Przełom sezonu: awanse trenerów między grupami i do pierwszej drużyny. */
 export function dzienKadryAkademii(s: StanGry, st: StanPersonelu, wpis: (t: string) => void): void {
-  for (const t of st.kadraAkademii ?? []) if (t.kurs && --t.kurs.dni <= 0) { t.licencja = t.kurs.licencja; t.q = Math.min(5, t.q + 1); t.kurs = undefined; wpis(`${t.imie} ${t.nazwisko} (${GRUPY.find((g) => g.kod === t.grupa)?.nazwa.toLowerCase()}) ${t.plec === "K" ? "zdała" : "zdał"} egzamin — licencja ${t.licencja}.`); }
+  for (const t of st.kadraAkademii ?? []) if (t.kurs && --t.kurs.dni <= 0) { t.licencja = t.kurs.licencja; t.q = Math.min(5, t.q + 1); t.kurs = undefined; t.licOd = s.sezon; if (t.forma !== "spolecznie") t.pensja = Math.round((t.pensja * 1.15) / 10) * 10; wpis(`${t.imie} ${t.nazwisko} (${GRUPY.find((g) => g.kod === t.grupa)?.nazwa.toLowerCase()}) ${t.plec === "K" ? "zdała" : "zdał"} egzamin — licencja ${t.licencja}.`); }
 }
 export function awanseKadryAkademii(s: StanGry, st: StanPersonelu): string[] {
   const kadra = st.kadraAkademii ?? []; const out: string[] = [];
@@ -168,19 +199,104 @@ export function awanseKadryAkademii(s: StanGry, st: StanPersonelu): string[] {
       t.grupa = wyzej; tw.grupa = g; out.push(`${t.imie} ${t.nazwisko} przechodzi z rocznikiem do grupy ${wyzej.replace("U", "U-")}, a ${tw.imie} ${tw.nazwisko} przejmuje ${g.replace("U", "U-")}.`);
     }
   }
-  // najlepszy trener juniorów do pierwszej drużyny (II asystent / trener rozwoju) — gdy jest miejsce
-  const naj = kadra.filter((x) => (x.grupa === "U19" || x.grupa === "U17") && x.q >= 4 && RANGA[x.licencja] >= 4 && !x.l2r).sort((a, b) => b.q - a.q)[0];
-  if (naj && !st.osoby.some((o) => o.rola === "trenerRozwoju") && los.szansa(0.4)) {
-    const k = s.kluby[st.klubId];
-    const c = nowyCzlonek(s, kontekstKlubu(k), "trenerRozwoju", `awans:${naj.id}`, { forma: "kontrakt", jakosc: naj.q, kwMin: 3 });
-    Object.assign(c, { id: naj.id, imie: naj.imie, nazwisko: naj.nazwisko, plec: naj.plec, dna: naj.dna, wiek: naj.wiek, od: s.sezon });
-    c.smaczki.push({ kod: "zAkademii", opis: `Awansował${naj.plec === "K" ? "a" : ""} z akademii — ${odm(s.sezon - naj.od, "sezon", "sezony", "sezonów")} prowadził${naj.plec === "K" ? "a" : ""} grupę ${naj.grupa.replace("U", "U-")}.` });
-    st.osoby.push(c);
-    st.kadraAkademii = kadra.filter((x) => x !== naj);
-    out.push(`${naj.imie} ${naj.nazwisko} z akademii (${naj.grupa.replace("U", "U-")}) dołącza do sztabu pierwszej drużyny jako trener rozwoju.`);
+  // najlepszy trener juniorów do pierwszej drużyny (trener rozwoju) — gdy jest miejsce, na przełomie sezonu
+  const naj = kandydatAwansu(s, st, 4);
+  if (naj && naj.q >= 4 && limitRoli(s.kluby[st.klubId]?.poziom ?? 9, "trenerRozwoju") >= 1 && !st.osoby.some((o) => o.rola === "trenerRozwoju") && los.szansa(0.4)) {
+    awansujDoSztabu(s, st, naj, "trenerRozwoju");
+    out.push(`${naj.imie} ${naj.nazwisko} z akademii (${grupaTxt(naj.grupa)}) dołącza do sztabu pierwszej drużyny jako trener rozwoju.`);
   }
   for (const t of st.kadraAkademii ?? []) t.wiek++;
   return out;
 }
 
 zarejestrujWplywSztabuAkademii(wplywGrupy);
+
+// ————————————————————————— etap 2 (łatka 1.7): spójność z modułem licencji i awanse do pierwszej drużyny —————————————————————————
+
+/** Koordynator szkolenia z modułu licencji akademii (lista2Reszta) = koordynator akademii w sztabie (ta sama osoba, id, DNA). */
+function zgrajKoordynatora(s: StanGry, st: StanPersonelu, ko: TrenerAkademii, ctx: ReturnType<typeof kontekstKlubu>): void {
+  const kw = RANGA[ko.licencja] >= 5 ? 3 : RANGA[ko.licencja] >= 4 ? 2 : RANGA[ko.licencja] >= 2 ? 1 : 0;
+  let c = st.osoby.find((o) => o.rola === "koordynatorAkademii");
+  if (c?.id === ko.id) { c.kw = kw; return; }
+  if (!c) { c = nowyCzlonek(s, ctx, "koordynatorAkademii", `l2r:${ko.id}`, { forma: "etat" }); st.osoby.push(c); }
+  Object.assign(c, { id: ko.id, imie: ko.imie, nazwisko: ko.nazwisko, dna: ko.dna, wiek: ko.wiek, plec: /a$/.test(ko.imie) && !/^(Kuba|Barnaba|Kosma)$/.test(ko.imie) ? "K" : "M", kw, licencjaOd: c.licencjaOd ?? s.sezon });
+  if (st.wakaty?.koordynatorAkademii != null) delete st.wakaty.koordynatorAkademii;
+}
+
+const ROLE_AWANSU: { rola: RolaPersonelu; minLic: number; nazwa: string }[] = [
+  { rola: "asystent2", minLic: 2, nazwa: "drugiego asystenta" },
+  { rola: "trenerRozwoju", minLic: 2, nazwa: "trenera rozwoju (łącznika z akademią)" },
+];
+const grupaTxt = (g: GrupaMlodziezowa) => g.replace("U", "U-");
+
+/** Kandydat z akademii na wakat w sztabie pierwszej drużyny (najlepszy trener starszych grup spoza modułu licencji). */
+function kandydatAwansu(s: StanGry, st: StanPersonelu, minLic: number, bezOdmow = false): TrenerGrupy | undefined {
+  return (st.kadraAkademii ?? []).filter((x) => (x.grupa === "U19" || x.grupa === "U17" || x.grupa === "U15") && !x.l2r && !x.kurs && x.q >= 3 && RANGA[x.licencja] >= minLic
+    && !(bezOdmow && st.pamiec[`awansNie:${x.id}`] === s.sezon))
+    .sort((a, b) => b.q - a.q || RANGA[b.licencja] - RANGA[a.licencja])[0];
+}
+
+/** Tydzień: wakat (np. po odejściu asystenta) → koordynator poleca trenera z akademii; decyzja gracza. */
+export function propozycjaAwansu(s: StanGry, st: StanPersonelu, wpis: (t: string) => void): void {
+  const k = s.kluby[st.klubId]; if (!k || k.poziom > 6 || st.decyzje.some((d) => d.kod === "awansAkad")) return;
+  const dz = s.licznikDni ?? 0;
+  if (dz - (st.pamiec.awansAkadT ?? -999) < 112 || (st.pamiec[`awansAkadN:${s.sezon}`] ?? 0) >= 2) return; // najwyżej co 16 tygodni, 2 razy w sezonie
+  const los = new Los("akad-prop", st.klubId, dz);
+  for (const r of ROLE_AWANSU) {
+    if (st.osoby.some((o) => o.rola === r.rola) || limitRoli(k.poziom, r.rola) < 1) continue;
+    // wakat „świeży” (ktoś odszedł) albo rola typowa dla szczebla — w niższych ligach rzadziej
+    const odszedl = Object.keys(st.pamiec).some((x) => x.startsWith("out:") && st.pamiec[x] === s.sezon);
+    if (!los.szansa(odszedl ? 0.3 : k.poziom <= 3 ? 0.08 : 0.03)) continue;
+    const t = kandydatAwansu(s, st, r.minLic, true); if (!t) continue;
+    st.pamiec.awansAkadT = dz; st.pamiec[`awansAkadN:${s.sezon}`] = (st.pamiec[`awansAkadN:${s.sezon}`] ?? 0) + 1;
+    const kord = st.osoby.find((o) => o.rola === "koordynatorAkademii");
+    const pensja = Math.round(Math.max(t.pensja * 1.4, t.pensja + 150) / 10) * 10;
+    const d: DecyzjaSztabu = {
+      id: `awansAkad:${t.id}:${dz}`, kod: "awansAkad", tytul: `Awans z akademii: ${t.imie} ${t.nazwisko}?`,
+      tekst: `W sztabie pierwszej drużyny brakuje ${r.nazwa}. ${kord ? `${kord.imie} ${kord.nazwisko} (koordynator akademii) poleca` : "W akademii wyróżnia się"} ${t.imie} ${t.nazwisko} — I trener grupy ${grupaTxt(t.grupa)}, licencja ${t.licencja}, w klubie od ${t.od} r. ${los.z([
+        "Zna wszystkich juniorów, którzy pukają do pierwszej drużyny.",
+        "Jego zespół gra tym samym systemem co seniorzy — przejście byłoby płynne.",
+        "Juniorzy mówią o nim „trener od detali”.",
+      ]).replace("Jego", t.plec === "K" ? "Jej" : "Jego").replace("o nim", t.plec === "K" ? "o niej" : "o nim")} Oczekiwana pensja: ok. ${pensja.toLocaleString("pl")} zł/tydz.`,
+      opcje: [
+        { kod: "tak", tekst: "Awansuję", skutek: `dołącza do sztabu, grupę ${grupaTxt(t.grupa)} przejmuje asystent albo nowa osoba` },
+        { kod: "nie", tekst: "Zostaje w akademii", skutek: "szukasz na rynku; trener może poczuć się pominięty" },
+      ],
+      domyslna: "nie", doDnia: dz + 7, dane: { osoba: t.id, rola: r.rola, pensja },
+    };
+    st.decyzje.push(d);
+    wpis(`Koordynator akademii proponuje awans trenera ${grupaTxt(t.grupa)} do sztabu pierwszej drużyny — decyzja w Sztab → Sprawy.`);
+    return;
+  }
+}
+
+/** Przeniesienie trenera grupy do sztabu pierwszej drużyny (ta sama osoba: id, DNA). */
+function awansujDoSztabu(s: StanGry, st: StanPersonelu, t: TrenerGrupy, rola: RolaPersonelu, pensja?: number): CzlonekSztabu {
+  const k = s.kluby[st.klubId];
+  const c = nowyCzlonek(s, kontekstKlubu(k), rola, `awans:${t.id}`, { forma: "kontrakt", jakosc: t.q, kwMin: rola === "trenerRozwoju" ? Math.min(4, Math.max(0, RANGA[t.licencja] - 1)) : Math.min(4, RANGA[t.licencja] + 1) });
+  Object.assign(c, { id: t.id, imie: t.imie, nazwisko: t.nazwisko, plec: t.plec, dna: t.dna, wiek: t.wiek, od: s.sezon, licencjaOd: t.licOd ?? s.sezon });
+  if (pensja) c.pensja = pensja;
+  c.relacjaTrener = Math.max(c.relacjaTrener, 65); c.zadowolenie = Math.max(c.zadowolenie, 80);
+  c.smaczki = [{ kod: "zAkademii", opis: `${t.plec === "K" ? "Awansowała" : "Awansował"} z akademii — ${odm(Math.max(1, s.sezon - t.od), "sezon", "sezony", "sezonów")} ${t.plec === "K" ? "prowadziła" : "prowadził"} grupę ${grupaTxt(t.grupa)}.` }, ...c.smaczki].slice(0, 2);
+  st.osoby.push(c);
+  // grupa nie zostaje bez trenera: najlepszy asystent tej grupy przejmuje prowadzenie (inaczej kadraAkademii dobierze nową osobę)
+  const nast = (st.kadraAkademii ?? []).filter((x) => x.grupa === t.grupa && x.funkcja === "asystent").sort((a, b) => b.q - a.q)[0];
+  if (nast) nast.funkcja = "trener";
+  st.kadraAkademii = (st.kadraAkademii ?? []).filter((x) => x !== t);
+  return c;
+}
+
+/** Odpowiedź na decyzję „awansAkad” (zycieRozbudowa.odpowiedzRozbudowy). */
+export function awansZAkademii(s: StanGry, st: StanPersonelu, d: DecyzjaSztabu, opcja: string, wpis: (t: string) => void): void {
+  const t = (st.kadraAkademii ?? []).find((x) => x.id === String(d.dane.osoba)); if (!t) return;
+  const rola = String(d.dane.rola) as RolaPersonelu;
+  if (opcja === "tak" && !st.osoby.some((o) => o.rola === rola)) {
+    const c = awansujDoSztabu(s, st, t, rola, Number(d.dane.pensja) || undefined);
+    kadraAkademii(s, st);
+    wpis(`${t.imie} ${t.nazwisko} z akademii (${grupaTxt(t.grupa)}) ${t.plec === "K" ? "dołączyła" : "dołączył"} do sztabu pierwszej drużyny — ${c.rola === "asystent2" ? (t.plec === "K" ? "druga asystentka" : "drugi asystent") : "trener rozwoju"}. Juniorzy żegnali ${t.plec === "K" ? "ją" : "go"} szpalerem po ostatnim treningu.`);
+  } else if (opcja !== "tak") {
+    st.pamiec[`awansNie:${t.id}`] = s.sezon; // w tym sezonie już go nie proponujemy
+    t.q = Math.max(1, t.q - (new Los("akad-odm", t.id, s.sezon).szansa(0.3) ? 1 : 0));
+    wpis(`${t.imie} ${t.nazwisko} zostaje w akademii. Przyjął${t.plec === "K" ? "a" : ""} to spokojnie, ale koordynator mówi, że „następnym razem może już nie czekać”.`);
+  }
+}

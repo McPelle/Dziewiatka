@@ -3135,6 +3135,17 @@ export const HERB_PO_NAZWIE: Record<string, string> = {
   "Zawada Nowy Sącz": "5775",
   "KS Koszyce Wielkie": "5569",
   "Kolejarz/Prokocim Kraków": "5919", // Prokocim Kraków = KS Kolejarz-Prokocim Kraków (pełna nazwa: en.wikipedia Prokocim Kraków; KRS 0000043027) — rezerwy „Kolejarz/Prokocim II Kraków”
+  // paczka 1 (09.12): pierwsza drużyna spoza świata gry — nazwa wyprowadzona z rezerw dostaje TEN SAM znak klubu co rezerwy
+  // (herb rezerw = herb klubu; sprawdzone wzrokowo na arkuszu scratchpad/paczka1/rez_przed.png — napis na herbie = klub)
+  "Pogoń Skotniki": "zn-pogon-skotniki", // Pogoń II Skotniki (KS Pogoń Skotniki Kraków, radarmeczy.pl/klub/4012)
+  "Victoria KS Skibno": "zn-victoria-ii-ks-skibno", // Victoria II/KS Skibno — znak „KS Skibno”
+  "Dąb Przybyszów": "nowy-lub-dab-ii-przybyszow", // Dąb II Przybyszów — znak „Sława KS Dąb Przybyszów”
+  "LZS Stary Ujazd": "nowy-opo-lzs-ii-stary-ujazd", // LZS II Stary Ujazd — znak „LZS Stary Ujazd 1983”
+  "Piast Żerniki": "nowy-dol-piast-zerniki-wroclaw", // Piast II Żerniki — znak Piasta Żerniki Wrocław (1992)
+  "Gmina Miękinia": "nowy-dol-uks-gminy-miekinia", // Gmina II Miękinia — znak „UKS Gminy Miękinia”
+  "Błękitni Kościelec": "nowy-dol-legsad-koscielec", // Błękitni II Kościelec — klub KS „Błękitni” Legsad Kościelec (napis na herbie) = Legsad Kościelec
+  "Polonia 1912/Dąb Zaborowo": "9369", // Polonia 1912 II/Dąb Zaborowo — rezerwy KP Polonia 1912 Leszno (znak na herbie)
+  "Polonia 1912 Leszno": "9369",
   // ── herby-brakujace/dopisz.py — początek (blok przebudowywany automatycznie; źródła: scripts/herby-brakujace/dane/znalezione.json)
   "Błysk Aleksandrów": "hb-lodzkie-blysk-aleksandrow", // https://epiotrkow.pl/news/i-halowy-turniej-pilki-noznej-rocznika-2014-w-aleksandrowie,61281 — plakat turnieju organizowanego przez LKS „Błysk” Aleksandrów i Wójta Gminy Aleksandrów (pow. piotrkowski, 08.02.2026) — znak klubu z napisem BŁYSK i nazwą Aleksandrów; barwy czarno-czerwono-białe jak na karcie 90minut.pl (id_klub=4320)
   "KS Osiek": "hb-lodzkie-ks-osiek", // https://futbolowe.abceo.pl/klub/ks-osiek — karta klubu KS Osiek (gm. Galewice, pow. wieruszowski — Osiek 120, podokręg Sieradz) — napis OSIEK KS 1975 na herbie

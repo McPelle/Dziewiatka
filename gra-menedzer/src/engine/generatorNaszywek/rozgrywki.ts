@@ -5,6 +5,7 @@ import { nazwaLigi } from "../../data/nazwyLigOficjalne";
 import type { StanGry } from "../types";
 import type { FazaUefa, MeczOpis, PucharUefa, Rozgrywki } from "./typy";
 import { kontekstReprezentacji, reprZNazwy } from "./reprezentacje";
+import { krajKlubuZagranicznego, LIGI_ZAGRANICZNE } from "./zagraniczne";
 
 /** Nazwa ligi klubu (wewnętrzna) w bieżącym sezonie: liga piramidy, w której klub gra. */
 export function ligaKlubuWSezonie(s: Pick<StanGry, "ligi" | "kluby">, klubId: string): { nazwa: string; poziom: number } {
@@ -29,12 +30,14 @@ const ROK = (s: Pick<StanGry, "sezon">) => s.sezon;
 
 /** Rozgrywki meczu z perspektywy klubu `klubId`. */
 export function rozgrywkiMeczu(s: Pick<StanGry, "ligi" | "kluby" | "sezon">, mecz: MeczOpis, klubId: string): Rozgrywki {
-  const liga = ligaKlubuWSezonie(s, klubId);
+  // klub zagraniczny (kluby europejskie: „euro:ENG-…”): jego liga krajowa, nie polska piramida (dawniej s.ligi[8] — klasa C)
+  const zagr = krajKlubuZagranicznego(klubId, !!s.kluby[klubId]);
+  const liga = zagr ? { nazwa: LIGI_ZAGRANICZNE[zagr]?.nazwa ?? "Liga krajowa", poziom: 1 } : ligaKlubuWSezonie(s, klubId);
   const o = typeof mecz === "string" ? { nazwa: mecz } : mecz ?? {};
   const nazwaP = o.nazwa ?? o.puchar?.nazwa ?? "";
   const poziom = liga.poziom;
-  const baza = { poziom, nazwaLigi: liga.nazwa, sezon: ROK(s) };
-  const ligowe = (): Rozgrywki => ({ ...baza, rodzaj: "liga", nazwa: nazwaLigi(liga.nazwa), organizator: poziom === 1 ? "Ekstraklasa S.A." : poziom <= 4 ? "PZPN" : "ZPN" });
+  const baza = { poziom, nazwaLigi: liga.nazwa, sezon: ROK(s), ...(zagr ? { krajKlubu: zagr } : {}) };
+  const ligowe = (): Rozgrywki => ({ ...baza, rodzaj: "liga", nazwa: zagr ? liga.nazwa : nazwaLigi(liga.nazwa), organizator: zagr ? "klub" : poziom === 1 ? "Ekstraklasa S.A." : poziom <= 4 ? "PZPN" : "ZPN" });
   // świat meczu reprezentacji („Obejrzyj” w 3D): kluby podmienione na kadry — rozgrywki z kontekstu (bez zmian w Mecz3D)
   const kr = kontekstReprezentacji(s);
   if (kr && !o.rodzaj) {

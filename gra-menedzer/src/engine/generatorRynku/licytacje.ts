@@ -13,6 +13,7 @@ import { zl } from "../losuj";
 import { profilAgenta } from "./agenci";
 import { jestAmatorem } from "./amatorzy";
 import { koncowkaOkna, oknoSzczebla } from "./okna";
+import { pozyskanyWTymSezonie } from "../aktualizacjaSwiata"; // #78: klub AI nie odsprzedaje świeżo pozyskanego
 import { pelne, dodajPlotke, rozstrzygnijPlotki, tekstLicytacji, tekstZainteresowania, zrodloPlotki, kwotaPlotki } from "./plotki";
 import { losRynku, type Rng } from "./los";
 import { stanRynku, wiesc } from "./stan";
@@ -70,7 +71,7 @@ export function noweLicytacjeDnia(s: StanGry): void {
     if (!kluby.length) continue;
     const sprz = r.wybierz(kluby);
     const gr = sprz.id === s.mojKlub;
-    const kand = sprz.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.macierzysty && !z.przyszlyKlub && !zajeci.has(z.id) && (gr || !chron.has(z.id)));
+    const kand = sprz.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && !z.macierzysty && !z.przyszlyKlub && !zajeci.has(z.id) && (gr || (!chron.has(z.id) && !pozyskanyWTymSezonie(s, z))));
     const z = r.wazone(kand, (x) => wyrozniaSie(s, x, sprz));
     if (!z) continue;
     if (gr && (s.oferty.some((o) => o.zawodnikId === z.id) || r.szansa(0.5))) continue; // gracz i tak dostaje oferty tygodniowo
@@ -130,7 +131,7 @@ export function postepLicytacji(s: StanGry): void {
 function rozstrzygnij(s: StanGry, l: Licytacja, z: Zawodnik, sprz: Klub, r: Rng): void {
   l.faza = "koniec";
   const ask = kwotaAI(s, z, sprz, sprz) * (z.umiej >= zakresUmiej(sprz.poziom)[1] - 3 && (z.kontraktDo ?? 0) > s.sezon + 1 ? 1.2 : 1);
-  const akcept = l.of.filter((o) => { const k = s.kluby[o.k]; return k && k.kasa >= o.kw / Math.max(1, o.raty ?? 1) && (jestAmatorem(z) || wartoscOferty(s, z, o) >= ask * 0.9); })
+  const akcept = l.of.filter((o) => { const k = s.kluby[o.k]; return k && !!oknoSzczebla(s, k.poziom) && !!oknoSzczebla(s, sprz.poziom) /* #78: rejestracja tylko w oknie obu szczebli */ && k.kasa >= o.kw / Math.max(1, o.raty ?? 1) && (jestAmatorem(z) || wartoscOferty(s, z, o) >= ask * 0.9); })
     .sort((a, b) => wartoscOferty(s, z, b) - wartoscOferty(s, z, a));
   if (!akcept.length) {
     l.wyn = "zostaje"; rozstrzygnijPlotki(s, l.id, false);

@@ -31,7 +31,8 @@ export function obroncaUefa(s: S, klubId: string, u: PucharUefa): boolean {
 export function honorowaLM(s: S, klubId: string): boolean { return HONOR_LM.test(s.kluby[klubId]?.nazwa ?? "") || triumfyUefa(s, klubId, "LM") >= 5; }
 /** Klubowy mistrz świata (rok tytułu) albo null. */
 export function klubowyMistrzSwiata(s: S, klubId: string): number | null {
-  const n = s.kluby[klubId]?.nazwa ?? "";
+  // klub zagraniczny spoza s.kluby (kluby europejskie, id „euro:ENG-chelsea”): nazwa ze sluga id
+  const n = s.kluby[klubId]?.nazwa ?? (/^(?:euro:)?[A-Z]{3}-(.+)$/.exec(klubId)?.[1].replace(/-/g, " ") ?? "");
   return KLUBOWY_MS.wzor.test(n) && s.sezon < KLUBOWY_MS.do ? KLUBOWY_MS.rok : null;
 }
 

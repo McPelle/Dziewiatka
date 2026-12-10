@@ -8,6 +8,7 @@ import { pensjaDla } from "../swiat";
 import { zakresUmiej } from "../zakresUmiej";
 import { los } from "../losuj";
 import type { StanGry, Zawodnik } from "../types";
+import { kalendarzTygodniaAI } from "./kalendarzAI";
 
 /** Oczekiwania płacowe zawodnika na szczeblu (jak zadaniePlacowe w sezon.ts — bez importu sezonu). */
 function zadanie(z: Zawodnik, poziom: number): number {
@@ -61,8 +62,12 @@ export function poMeczuAI(s: StanGry, klubId: string, sklad: readonly string[], 
 /** Dni treningowe tygodnia z wyróżnieniem „najlepszy na zajęciach” (dzien.ts: +2 morale jednemu zawodnikowi dziennie) —
  *  jak tydzień gracza na szczeblu: zawodowcy 5 jednostek, III–IV liga 4, okręgówka i V liga 3, klasy A–C 2. */
 export const treningiAI = (poziom: number) => (poziom <= 2 ? 5 : poziom <= 4 ? 4 : poziom <= 6 ? 3 : 2);
-/** Średni wpływ konferencji / szatni po meczu na morale całej kadry (wygrana, remis, porażka). */
-export const SZATNIA_AI: Record<"w" | "r" | "p", number> = { w: 1.2, r: 0.6, p: 0.4 };
+/** Szansa konfliktu na zajęciach (generatorTreningu/zdarzenia.ts: 0,09 × gierki 1,3 przy normalnej intensywności). */
+export const KONFLIKT_AI = 0.11;
+/** Średni wpływ konferencji / szatni po meczu na morale całej kadry (wygrana, remis, porażka). Łatka 1.10: konferencja po meczu
+ *  odbywa się w ~55% meczów (sezon.ts generujKonferencje: zawsze po derbach i wysokich wynikach, inaczej 55%) — wcześniej klub AI
+ *  dostawał ją co kolejkę (1,2 / 0,6 / 0,4), choć gracz bez odpowiedzi na konferencję nie dostaje nic. */
+export const SZATNIA_AI: Record<"w" | "r" | "p", number> = { w: 0.66, r: 0.33, p: 0.22 };
 
 /** Tydzień klubu AI poza meczem (po meczu ligowym, raz na kolejkę): trening, szatnia, wyróżnienia — jak u gracza. */
 export function tydzienKlubuAI(s: StanGry, klubId: string, xi: ReadonlySet<string>, wynik: number): void {
@@ -70,18 +75,24 @@ export function tydzienKlubuAI(s: StanGry, klubId: string, xi: ReadonlySet<strin
   if (!k || klubId === s.mojKlub) return;
   const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z && z.kontuzja === 0);
   if (kadra.length < 2) return;
-  // trening: każdego dnia wyróżniony ten, kto ma formę, morale i dobry dzień (dzien.ts — ta sama ocena)
+  // trening: każdego dnia zajęć wyróżniony ten, kto ma formę, morale i dobry dzień (generatorTreningu/rozliczenie.ts u gracza:
+  // +2 morale i +0,1 formy codziennie), a w gierkach czasem iskrzy (konflikt: −1/−2/−4 morale dwóm zawodnikom, ~10% zajęć).
+  // Łatka 1.10: wcześniej klub AI dostawał „najlepszego na zajęciach” (+2) i OSOBNO wyróżnionego tygodnia (+2, +0,1 formy) —
+  // u gracza to jedno i to samo zdarzenie, a konfliktów na treningu AI nie było wcale (pomiar: zrodlaMorale.ts).
   const ocena = (z: Zawodnik) => z.forma * 0.6 + ((z.morale ?? 68) - 60) * 0.05 + los(0, 3);
   for (let d = 0, n = treningiAI(k.poziom); d < n; d++) {
     let best: Zawodnik | null = null, bw = -Infinity;
     for (const z of kadra) { const w = ocena(z); if (w > bw) { bw = w; best = z; } }
-    if (best) best.morale = Math.min(100, (best.morale ?? 68) + 2);
+    if (best) { best.morale = Math.min(100, (best.morale ?? 68) + 2); best.forma = Math.min(5, best.forma + 0.1); }
+    if (kadra.length >= 6 && los(0, 1) < KONFLIKT_AI) {
+      const x = los(0, 1), dm = x < 0.6 ? 1 : x < 0.9 ? 2 : 4;
+      const a = kadra[Math.floor(los(0, kadra.length))], b = kadra[Math.floor(los(0, kadra.length))];
+      if (a && b && a !== b) for (const z of [a, b]) z.morale = Math.max(0, (z.morale ?? 68) - dm);
+    }
   }
-  // wyróżniony tygodnia (rozliczenie treningu): +2 morale, +0,1 formy
-  const wyr = kadra[Math.floor(los(0, kadra.length))];
-  if (wyr) { wyr.morale = Math.min(100, (wyr.morale ?? 68) + 2); wyr.forma = Math.min(5, wyr.forma + 0.1); }
   // szatnia po meczu (konferencja trenera AI)
   const dSz = wynik > 0 ? SZATNIA_AI.w : wynik < 0 ? SZATNIA_AI.p : SZATNIA_AI.r;
   for (const z of kadra) z.morale = Math.max(0, Math.min(100, (z.morale ?? 68) + dSz));
+  kalendarzTygodniaAI(s, k); // łatka 1.10: chemia sztabu i opłatek — jak u gracza (rownowaga/kalendarzAI.ts)
   void xi;
 }

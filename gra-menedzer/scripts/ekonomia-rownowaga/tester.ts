@@ -108,6 +108,9 @@ async function main() {
       wiersze.push(`    ${K.NAZWA_KATEGORII[k].padEnd(44)} gracz ${tys(g[0]).padStart(14)} ${tys(-g[1]).padStart(14)} | AI ${tys(a[0]).padStart(14)} ${tys(-a[1]).padStart(14)}`);
     }
     console.log(wiersze.join("\n"));
+    // łatka 1.6: udział „Pozostałych” w obrocie gracza (wpływy + wydatki wszystkich kategorii) — cel ≤ 3%
+    { const ob = K.KATEGORIE.reduce((a, k) => a + (h.sumy[k]?.[0] ?? 0) + (h.sumy[k]?.[1] ?? 0), 0); const ine = (h.sumy.inne?.[0] ?? 0) + (h.sumy.inne?.[1] ?? 0);
+      console.log(`    „Pozostałe” gracza: ${(ine / Math.max(1, ob) * 100).toFixed(1)}% obrotu (${tys(ine)} z ${tys(ob)})`); }
     { const pr = K.KATEGORIE.map((k) => { const a = h.sumy[k] ?? [0, 0], b = sumyGraczaPrzed[k] ?? [0, 0]; return [k, (a[0] - b[0]) - (a[1] - b[1])] as const; }).filter(([, v]) => Math.abs(v) >= 500);
       console.log(`    przełom sezonu gracza (${ligaPrzed} → ${h.liga}): ${pr.map(([k, v]) => `${k} ${tys(v)}`).join(" · ") || "—"}`); }
     if (sumaWidzow > 0) { const och = D?.gracz.get("kosztyMeczowe:ochrona") ?? 0; const skl = (h.sumy.sklep?.[0] ?? 0) - (h.sumy.sklep?.[1] ?? 0); console.log(`    frekwencja gracza: ${Math.round(sumaWidzow / Math.max(1, meczeDom))} na mecz (${meczeDom} u siebie); ochrona ${(-och / sumaWidzow).toFixed(2)} zł/widz; sklep netto ${(skl / sumaWidzow).toFixed(2)} zł/widz`); }

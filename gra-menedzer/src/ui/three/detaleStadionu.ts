@@ -8,7 +8,7 @@ import { haszDna, losDna, dnaTla, profilWygladu } from "../../engine/dna";
 import { czesciDetalu, type Detal } from "./zasobyBlender";
 import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
 import { U_UBIOR, ubiorKibica } from "./zasoby/ubiorKibicow";
-import { DL, SZ } from "./trybuny3d";
+import { DL, SZ, frontBoku, pelnyBok } from "./trybuny3d";
 import type { BokTrybuny, KsztaltStadionu } from "../../data/ksztaltyStadionow";
 
 export interface KontekstDetali {
@@ -115,7 +115,7 @@ function rysujTablice(c: HTMLCanvasElement, led: boolean, dom: string, gosc: str
 export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   const r = dnaStadionu(k.nazwa), p = k.poziom, lek = k.lekka;
   const g = new THREE.Group(); g.name = "detale-stadionu"; grupa.add(g);
-  const zS = SZ / 2 + 6 + (k.strony.S ?? 0), zN = SZ / 2 + 6 + (k.strony.N ?? 0);
+  const zS = frontBoku("S") + (k.strony.S ?? 0), zN = frontBoku("N") + (k.strony.N ?? 0); // tył trybuny (front poza pasem bezpieczeństwa)
   const bieznia = !!k.ks.bieznia;
   const animacje: ((t: number) => void)[] = [];
   // ——— piłkochwyty za bramkami (gdy za bramką nie ma trybuny; niższe ligi prawie zawsze) ———
@@ -136,7 +136,9 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
     }
     if (pos.length) {
       const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); sg.computeVertexNormals();
-      g.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: texSiatki(), transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, depthWrite: false })), slupy);
+      const siatkaP = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: texSiatki(), transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, depthWrite: false }));
+      siatkaP.userData.wyposazenie = slupy.userData.wyposazenie = "pilkochwyt"; // wolno w pasie za bramką (tester kolizji boiska)
+      g.add(siatkaP, slupy);
     }
   }
   // ——— zaplecze niższych lig: kontenery szatni, budka spikera, bufet z grillem i ludźmi ———
@@ -170,7 +172,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   }
   // kibice przy barierce za bramką / na nasypie (niższe ligi bez trybun za bramkami)
   if (p >= 6) for (let i = 0; i < 4 + Math.floor(r() * 10); i++) { const sx = r() < 0.6 ? -1 : 1; ludzieMiejsca.push({ x: sx * (DL / 2 + 4.5 + r() * 2), z: (r() - 0.5) * SZ * 0.8, rot: sx > 0 ? -Math.PI / 2 : Math.PI / 2 }); }
-  { const im = ludzie(k.nazwa, ludzieMiejsca, 0, [k.kol1, k.kol2]); if (im) g.add(im); }
+  { const im = ludzie(k.nazwa, ludzieMiejsca, 0, [k.kol1, k.kol2]); if (im) { im.userData.wyposazenie = "ludzie"; g.add(im); } }
   // ——— flagi na masztach przy wejściu (Polska, klub, trzecia: barwy gminy/regionu z DNA) ———
   const flagi: THREE.Mesh[] = [];
   if (p <= 8 && r() < 0.75) {
@@ -221,8 +223,8 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   // ——— napis z krzesełek na trybunie głównej (jednopoziomowej) ———
   const tS = k.ks.trybuny.S;
   if (tS && (tS.p ?? 1) === 1 && (k.strony.S ?? 0) > 6 && p <= 6 && r() < 0.7) {
-    const front = bieznia ? 47.86 : SZ / 2 + 6, y0 = tS.stara ? 0.6 : k.y0, R1 = tS.stara ? 0.34 : 0.4, GL = 0.8;
-    const n1 = Math.round(((k.strony.S ?? 0) - 0.4) / GL), L = (bieznia ? 84.39 : DL + 4) * Math.max(0.1, Math.min(1, tS.d ?? 1));
+    const front = frontBoku("S", bieznia), y0 = tS.stara ? 0.6 : k.y0, R1 = tS.stara ? 0.34 : 0.4, GL = 0.8;
+    const n1 = Math.round(((k.strony.S ?? 0) - 0.4) / GL), L = (bieznia ? 84.39 : pelnyBok("S")) * Math.max(0.1, Math.min(1, tS.d ?? 1));
     const tekst = (k.skrot.length >= 3 ? k.skrot : k.nazwa.split(" ")[0]).toUpperCase().slice(0, 8);
     const w = Math.min(L * 0.8, tekst.length * Math.min(11, n1 * 0.8 * 1.25)), n = Math.min(n1 - 1, 22);
     if (n >= 6 && w > 8) {

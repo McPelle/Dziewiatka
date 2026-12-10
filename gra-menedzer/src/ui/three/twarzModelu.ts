@@ -11,6 +11,7 @@ import { zbudujOkulary } from "./twarz3d";
 import { geometriaWlosow, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { materialZTatuazami } from "./tatuaze3d"; // tatuaże na przedramionach (generowane wzory)
+import { GLSL_SKORA_JEDNOLITA, jasnoscKarnacji, PAS_NOGI, skoraJednolitaCPU, sredniaTekstury, stanSkory, ujednolicSkore } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
 import { dnaTwarzy, morfyMimiki, parametryTwarzy, uzupelnijOsobe, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { doklejPolysk, EMOCJE_MECZU, GLSL_ZYWA, twarzZywa, uniformyZywe, type TwarzZywa, type UniformyZywe } from "./twarzMeczu/twarzZywa"; // twarz żywa: LOD, oczy, emocje meczowe, skóra w zbliżeniu
 
@@ -106,11 +107,13 @@ float liniaT(float az){
   return radians(h) + uLinT.x * przod + uLinT.y * 0.26 * exp(-pow((a - 40.0) / 16.0, 2.0)) + uLinT.y * 0.05 * przod;
 }
 ${GLSL_ZYWA}
+${GLSL_SKORA_JEDNOLITA}
 vec3 twarzKolor(vec3 alb){
   vec3 p = vTw; float ax = abs(p.x);
   // karnacja jak na portrecie: tekstura MakeHuman × mnożnik wychodzi szarawa (nasycenie ~0,24 wobec ~0,35 na portrecie) — żywsza skóra
   // (portret: „krew pod naskórkiem”); cała siatka skóry (twarz, szyja, kark), więc bez szwu
-  if (uSkoraP.r > 0.0) { float jas = dot(uSkoraP, vec3(0.3, 0.55, 0.15)); alb = max(mix(vec3(dot(alb, vec3(0.3, 0.55, 0.15))), alb, mix(1.08, 1.38, smoothstep(0.05, 0.2, jas))), 0.0) * 1.08; }
+  // jedna funkcja skóry dla całego ciała (skoraJednolita.ts: przedramiona, dłonie, łydka nad getrem, dekolt — łatka 1.6)
+  if (uSkoraP.r > 0.0) alb = skoraJednolita(alb, dot(uSkoraP, vec3(0.3, 0.55, 0.15)));
   if (p.y < -0.2 || p.y > 0.2 || ax > 0.13) return alb;
   alb = zywaPodklad(alb, p, ax); // twarz żywa: rumieniec, bladość, w zbliżeniu zmarszczki, piegi, pieprzyki, blizna
   vec3 kW = mix(uWlosyT * uWlosyT, vec3(0.3), uSiwT);
@@ -309,6 +312,12 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   const skoraPlaska = kolorSkory3D(p).multiplyScalar(0.6);
   { const l = skoraPlaska.r * 0.3 + skoraPlaska.g * 0.55 + skoraPlaska.b * 0.15, k = l > 0.12 ? 1.3 : 1.05; // nasycenie jak skóra twarzy (shader: mnożnik 1,38)
     skoraPlaska.setRGB(Math.max(0, l + (skoraPlaska.r - l) * k), Math.max(0, l + (skoraPlaska.g - l) * k), Math.max(0, l + (skoraPlaska.b - l) * k)); }
+  // łatka 1.6 (jedna skóra): odcień płaskiej karnacji (styk z czapką, łysina, skóra pod włosami) = odcień skóry ciała (średnia
+  // tekstury nóg po tej samej funkcji skóry — pomiar: czoło po shaderze twarzy ma ten odcień, a tekstura czoła jest czerwieńsza);
+  // jasność zostaje (dopasowana pomiarem zrzutów — brwi i pas nad okiem liczą się od niej). Wcześniej u jasnych karnacji: blady,
+  // sinawy pas nad czołem i dekolt.
+  { const mm0 = skoraM?.material as THREE.MeshStandardMaterial | undefined, sr = mm0?.map ? sredniaTekstury(skoraM!.geometry, mm0.map, PAS_NOGI) : null;
+    if (sr) { const l0 = jasnoscKarnacji(skoraPlaska), c = skoraJednolitaCPU(skoraKol.clone().multiply(sr), l0), l1 = jasnoscKarnacji(c); if (l1 > 1e-4) skoraPlaska.copy(c.multiplyScalar(l0 / l1)); } }
   const zu = uniformyZywe(p); // twarz żywa: wspólne uniformy skóry i czapki włosów
   if (skoraM) {
     zalepOczodoly(skoraM.geometry);
@@ -334,6 +343,8 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     nm.color.copy(skoraPlaska); if ("roughness" in nm) { nm.roughness = 0.8; nm.metalness = 0; }
     nowe.push(nm); m.material = nm;
   }
+  // skóra całego ciała jak twarz (łatka 1.6): przedramiona, dłonie, łydka nad getrem, dekolt — ta sama funkcja i jasność karnacji
+  if (skoraM) { stanSkory(root).jas.value = jasnoscKarnacji(skoraPlaska); ujednolicSkore(root); }
   let foto = false; try { foto = nalozWizerunekNaModel(root, osoba); } catch { foto = false; } // zdjęcie z generatora wizerunku (src/ui/wizerunek)
   // okulary — jak na portrecie (trener, prezes, dziennikarz…): przyczepione do kości głowy, w miejscu oczu modelu
   // fryzura z kart włosów (wlosy/karty.ts — ta sama co na portrecie, LOD sceny) przy kości głowy; krótkie — malowane na czapce

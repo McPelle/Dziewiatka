@@ -12,7 +12,7 @@ import { danePrzynaleznosci } from "../../data/przynaleznosc";
 import { wMiejscowosci } from "../audyt2026/miejsce";
 import { miejscowosciOkregu, nadajTozsamosc, nazwaNowegoKlubu, skrotKlubu } from "../generatorEpoki";
 import { dnaKlubu } from "../generatorEpoki/tozsamosc";
-import { przynaleznoscKlubu, wszystkieKlubyDanych } from "../generatorPrzynaleznosci";
+import { przynaleznoscKlubu, trafiaDoLigi, wszystkieKlubyDanych, type PrzynaleznoscZapis } from "../generatorPrzynaleznosci";
 import { nowaOsoba } from "../generatorSwiata/osoby";
 import { Los } from "../generatorSwiata/los";
 import { stanSwiata } from "../generatorSwiata/stan";
@@ -128,16 +128,48 @@ export function szansaWycofaniaNajnizszej(woj: string | undefined, rozmiarGrupy:
 }
 
 /** Wolne miejscowości puli dla grupy (bez klubu w grze, boisko niezajęte); okręg grupy — po najbliższej miejscowości z klubem. */
+/** Po ilu sezonach od wycofania miejscowość klubu wraca do puli nowych klubów. */
+export const LAT_DO_ODNOWY = 5;
+
 export function wolneMiejscowosci(s: StanGry, ost: number): MiejscowoscPuli[] {
   const woj = wojLigi(s.ligi[ost]?.nazwa ?? "")?.[0];
   const pula = woj ? PULA_MIEJSCOWOSCI[woj] : undefined;
   if (!woj || !pula?.length) return [];
-  const zajete = new Set(Object.values(s.kluby).filter((k) => (k.woj ?? woj) === woj).map((k) => k.miasto));
-  const boiska = new Set(Object.values(s.kluby).map((k) => k.adresUrzedowy?.osmBoisko).filter(Boolean));
+  // miejscowość klubu, który się wycofał i od lat nie wrócił, znów może mieć klub (jak w rzeczywistości: po upadku klubu
+  // ktoś po latach zakłada nowy) — pula się odnawia, kluby nigdy się nie kończą, a każdy jest w prawdziwej miejscowości
+  const trwa = (k: Klub) => !(k.wycofany && s.sezon - k.wycofany.sezon >= LAT_DO_ODNOWY);
+  const zajete = new Set(Object.values(s.kluby).filter((k) => (k.woj ?? woj) === woj && trwa(k)).map((k) => k.miasto));
+  const boiska = new Set(Object.values(s.kluby).filter(trwa).map((k) => k.adresUrzedowy?.osmBoisko).filter(Boolean));
   const okreg = new Set(miejscowosciOkregu(s, ost));
+  const liga = s.ligi[ost].nazwa;
   const wolne = pula.filter((e) => !zajete.has(e.m) && !boiska.has(e.boisko.osm));
-  const wOkregu = wolne.filter((e) => e.sasiad && okreg.has(e.sasiad));
+  // okręg wg GMINY kandydata (jednostka ZPN z TERC — kluby z danych z tej gminy, a gdy ich brak — z powiatu); „sąsiad” (najbliższa
+  // miejscowość z klubem, dopasowana po nazwie) tylko, gdy gminy nie da się przypisać — homonimy (np. dwie Połomie) wciągały
+  // do grupy wsie z innego podokręgu (Gogołowa, gm. Mszana → klasa B Bytom)
+  const wOkregu = wolne.filter((e) => {
+    const p = przynaleznoscMiejscowosci(woj, e);
+    if (p) return trafiaDoLigi({ nazwa: `__nowy__ ${e.m}`, miasto: e.m, woj, przynaleznosc: p }, liga) === true;
+    return !!e.sasiad && okreg.has(e.sasiad);
+  });
   return okreg.size ? wOkregu : wolne;
+}
+
+const _przynM = new Map<string, PrzynaleznoscZapis | null>();
+/** Przynależność ZPN prawdziwej miejscowości z puli: gmina (TERC) z podziału administracyjnego → jednostka (podokręg) klubów
+ *  z danych gry z tej gminy, a gdy w gminie nie ma klubu — z tego powiatu. null — gminy nie da się dopasować. */
+export function przynaleznoscMiejscowosci(woj: string, e: MiejscowoscPuli): PrzynaleznoscZapis | null {
+  const kl = `${woj}|${e.gmina}|${e.powiat}`;
+  if (_przynM.has(kl)) return _przynM.get(kl)!;
+  const terc = tercGminy(woj, e.gmina, e.powiat);
+  let wynik: PrzynaleznoscZapis | null = null;
+  if (terc) {
+    const kluby = wszystkieKlubyDanych().filter((d) => d.woj === woj);
+    const czesta = (xs: { jedn: string }[]) => { const c = new Map<string, number>(); for (const x of xs) c.set(x.jedn, (c.get(x.jedn) ?? 0) + 1); return [...c].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0]; };
+    const jedn = czesta(kluby.filter((d) => d.terc === terc)) ?? czesta(kluby.filter((d) => d.terc?.slice(0, 4) === terc.slice(0, 4)));
+    if (jedn) wynik = { woj, jednostka: jedn, terc };
+  }
+  _przynM.set(kl, wynik);
+  return wynik;
 }
 
 /** Czy dla województwa grupy jest pula (true → nowe kluby tylko z puli; false → stary model gry). */
@@ -182,7 +214,9 @@ export function zalozKlubZPuli(s: StanGry, ost: number, wprowadz: Wprowadz, n = 
     k.murawa = osm?.obiekt?.murawa ?? (/artificial|artifical|syntetic|plastic|tartan/.test(naw) ? "sztuczna" : /grass|natural/.test(naw) ? "naturalna" : k.murawa);
     if (osm?.obiekt?.oswietlenie) k.oswietlenie = true;
     // przynależność ZPN: jednostka z okręgu grupy, gmina (TERYT TERC) z prawdziwego podziału administracyjnego
-    const pz = przynaleznoscKlubu({ nazwa, miasto: e.m, woj }, s.ligi[ost].nazwa);
+    // (jednostka z gminy miejscowości — ta sama reguła co dobór puli okręgu; zapas: najbliższy klub z danych)
+    const pg = przynaleznoscMiejscowosci(woj, e);
+    const pz = pg ?? przynaleznoscKlubu({ nazwa, miasto: e.m, woj }, s.ligi[ost].nazwa);
     const terc = tercGminy(woj, e.gmina, e.powiat);
     if (pz) k.przynaleznosc = { woj: pz.woj, jednostka: pz.jednostka, ...(terc ?? pz.terc ? { terc: terc ?? pz.terc } : {}), liga: s.ligi[ost].nazwa };
     nadajTozsamosc(s, k, rok); // barwy, herbProjekt (HerbGen — zapas), przydomek; rejestruje miejscowość i boisko OSM

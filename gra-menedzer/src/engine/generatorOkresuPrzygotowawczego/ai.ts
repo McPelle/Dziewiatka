@@ -8,6 +8,7 @@ import { zagraniczniDla } from "./rywaleZagraniczni";
 import { formatSparingu, km, lokKlubu, wynikSparingu } from "./sparingi";
 import { datyUefaKlubu, ramyOkresu, type RamyOkresu } from "./terminy";
 import type { PlanAI, SparingAI } from "./typy";
+import { moralePrzygotowanAI } from "../rownowaga/kalendarzAI";
 import { datyRundZpn } from "../generatorPucharow/terminy";
 import { zpnSciezki } from "../zpn";
 import { calk, iso, plusDni, rng, tasuj, wez, ziarnoKariery, zIso } from "./los";
@@ -139,5 +140,6 @@ export function efektPrzygotowanAI(s: StanGry, rodzaj: Rodzaj): void {
       z.kondycja = Math.max(z.kondycja, kond - Math.round(r() * 6));
       z.zgranie = Math.min(100, (z.zgranie ?? 70) + 2 + ob * 2 + Math.min(4, p.sparingi.length * 0.6));
       z.forma = Math.max(-5, Math.min(5, z.forma * 0.5 + (r() - 0.45) * 0.8)); }
+    if (k.id !== s.mojKlub) moralePrzygotowanAI(s, k, p); // łatka 1.10: urlop, dni wolne, dzień medialny, prezentacja — jak u gracza
   }
 }

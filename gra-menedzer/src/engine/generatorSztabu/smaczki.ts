@@ -98,6 +98,8 @@ export function smaczkiRozbudowy(rola: RolaPersonelu, c: CzlonekSztabu, los: Los
       break;
   }
 
+  // — trener bramkarzy z przeszłością w młodzieżowej reprezentacji (etap 2; gościnny trening: zycieSmaczki.ts) —
+  if (rola === "bramkarzy" && poziom <= 5 && los.szansa(poziom <= 2 ? 0.3 : 0.15)) dodaj({ kod: "reprezentant", opis: `Za młodu ${a("bronił", "broniła")} w młodzieżowej reprezentacji Polski (${los.z(["U-17", "U-19", "U-21", "U-18 i U-19", "U-20"])}) — w kanciapie wisi oprawiona bluza z orzełkiem, a ${a("jego", "jej")} bramkarze wiedzą, że „na zgrupowaniu nikt nie narzekał na zimną wodę”.` });
   // — były zawodnik klubu (asystenci, trenerzy, kierownik) —
   if ((rola === "asystent" || rola === "asystent2" || rola === "trenerIndywidualny" || rola === "trenerRozwoju" || rola === "kierownik") && !c.byly && los.szansa(niskie ? 0.45 : 0.25)) {
     const doR = sezon - los.int(2, Math.max(3, c.wiek - 32)); const od = doR - los.int(3, 11);

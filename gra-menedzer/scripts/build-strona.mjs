@@ -97,7 +97,7 @@ const hash = sha(startoweN.join("|") + leniweN.join("|"), 10);
 console.error(`JS: startowe ${startoweN.length} (${(startoweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB), części leniwe ${leniweN.length} (${(leniweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB); obrazy wyjęte z JS: ${osadzone} (${(osadzoneB / 1048576).toFixed(1)} MB base64)`);
 
 // 4) Ikony + manifest.
-for (const [z, d] of [["ikona9-180.png", "ikona-180.png"], ["ikona9-512.png", "ikona-512.png"]]) if (existsSync(join(IKONY, z))) cpSync(join(IKONY, z), join(OUT, d));
+for (const [z, d] of [["ikona9-180.png", "ikona-180.png"], ["ikona9-512.png", "ikona-512.png"], ["ikona9-android-512.png", "ikona-android-512.png"]]) if (existsSync(join(IKONY, z))) cpSync(join(IKONY, z), join(OUT, d));
 // ikona ekranu ładowania wpisana w index.html (data URI) — bez osobnego zapytania, więc nie „dochodzi” po napisie
 const ikonaStartu = existsSync(join(IKONY, "ikona9-180.png")) ? "data:image/png;base64," + readFileSync(join(IKONY, "ikona9-180.png")).toString("base64") : "./ikona-180.png";
 // wersja ikon = skrót zawartości — po zmianie logo telefony i przeglądarki pobierają nową ikonę (inne adresy)
@@ -106,7 +106,9 @@ writeFileSync(join(OUT, "manifest.webmanifest"), JSON.stringify({
   name: "Dziewiątka — Menedżer Piłkarski", short_name: "Dziewiątka", lang: "pl",
   start_url: "./", scope: "./", display: "standalone", orientation: "portrait",
   background_color: "#0b1626", theme_color: "#0e1a2e",
-  icons: [{ src: `./ikona-180.png?v=${wIk}`, sizes: "180x180", type: "image/png" }, { src: `./ikona-512.png?v=${wIk}`, sizes: "512x512", type: "image/png", purpose: "any maskable" }],
+  icons: [{ src: `./ikona-180.png?v=${wIk}`, sizes: "180x180", type: "image/png" }, { src: `./ikona-512.png?v=${wIk}`, sizes: "512x512", type: "image/png", purpose: "any" },
+    // Android sam przycina ikonę (koło, zaokrąglony kwadrat…): osobna wersja z okrągłą tablicą w aluminiowej ramie — brzeg zawsze szary
+    ...(existsSync(join(IKONY, "ikona9-android-512.png")) ? [{ src: `./ikona-android-512.png?v=${wIk}`, sizes: "512x512", type: "image/png", purpose: "maskable" }] : [])],
 }, null, 2));
 
 // pasek „Nowa wersja gry jest gotowa” — logika w osobnym pliku (test bez budowania gry: scripts/konferencja-restart/pasek.mjs)

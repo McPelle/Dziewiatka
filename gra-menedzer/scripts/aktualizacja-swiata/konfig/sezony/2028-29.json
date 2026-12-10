@@ -1,0 +1,120 @@
+{
+ "sezon": "2028/29",
+ "_opis": "Konfiguracja sezonu dla programu aktualizacji świata. Plik na KAŻDY sezon (konfig/sezony/RRRR-RR.json); brakujący tworzy program z poprzedniego (szablon) i wypisuje pola do potwierdzenia. Daty włącznie RRRR-MM-DD.",
+ "status": {
+  "potwierdzone": [],
+  "utworzony": "2026-12-10T07:59:39.233Z",
+  "zSzablonu": "2027/28",
+  "doPotwierdzenia": [
+   "zrodla.id90 (90minut: id_sezon rośnie o 1 — sprawdź w adresie dowolnej ligi sezonu)",
+   "zrodla.ligiTM (slug ligi na Transfermarkcie zmienia się ze sponsorem)",
+   "okna (komunikat PZPN o terminach okien transferowych)",
+   "ligi.nazwy (sponsor tytularny Ekstraklasy, I, II, III ligi)",
+   "ligi.liczebnosc / ligi.grupyIIIligi (reforma rozgrywek?)",
+   "przepisy.mlodziezowiec (rocznik i liczba na boisku wg szczebla)",
+   "przepisy.limityKadr / listaA / listaB (regulamin Ekstraklasy, regulaminy lig)",
+   "kalendarz (terminarze PZPN i ZPN)"
+  ]
+ },
+ "zrodla": {
+  "id90": 111,
+  "rokTM": 2028,
+  "regio": "2028/2029",
+  "pelny": "2028/2029",
+  "en": "2028–29",
+  "ligiTM": [
+   {
+    "poziom": 1,
+    "kod": "PL1",
+    "slug": "pko-bp-ekstraklasa"
+   },
+   {
+    "poziom": 2,
+    "kod": "PL2",
+    "slug": "betclic-1-liga"
+   },
+   {
+    "poziom": 3,
+    "kod": "PL3",
+    "slug": "betclic-2-liga"
+   }
+  ]
+ },
+ "okna": {
+  "zawodowe": {
+   "lato": [
+    "2028-07-01",
+    "2028-09-08"
+   ],
+   "zima": [
+    "2029-02-01",
+    "2029-02-25"
+   ]
+  },
+  "amatorskie": {
+   "lato": [
+    "2028-07-01",
+    "2028-09-30"
+   ],
+   "zima": [
+    "2029-02-01",
+    "2029-04-10"
+   ]
+  },
+  "zrodlo": "SZABLON z 2027/28 (daty +1 r.) — podmień na komunikat PZPN o oknach 2028/29"
+ },
+ "ligi": {
+  "nazwy": {
+   "PKO BP Ekstraklasa": "PKO BP Ekstraklasa",
+   "Betclic 1. Liga": "Betclic 1. Liga",
+   "Betclic 2. Liga": "Betclic 2. Liga",
+   "Betclic 3. Liga": "Betclic 3. Liga"
+  },
+  "liczebnosc": {
+   "E": 18,
+   "1L": 18,
+   "2L": 18,
+   "3L": 18
+  },
+  "grupyIIIligi": 4,
+  "zrodlo": "SZABLON z 2027/28 — nazwy sponsorów i liczebności do potwierdzenia (tryb sezon wpisuje wykryte w „wykryte”)"
+ },
+ "przepisy": {
+  "mlodziezowiec": {
+   "rocznikOd": 2008,
+   "liczba": {
+    "E": 0,
+    "1L": 1,
+    "2L": 2,
+    "3L": 2
+   },
+   "zrodlo": "Uchwała PZPN VI/78 art. 5 ust. 4 (wpis w src/engine/przepisyPzpn/rejestr.ts)"
+  },
+  "limityKadr": {
+   "ekstraklasa": 33,
+   "1liga": 28,
+   "2liga": 26,
+   "3liga": 26,
+   "protokol": 20
+  },
+  "listaA": {
+   "max": 25,
+   "dowolne": 17,
+   "federacja": 5,
+   "klub": 3
+  },
+  "listaB": {
+   "wiekMax": 21,
+   "obcyMax": 5,
+   "maxGra": 8
+  },
+  "zrodlo": "SZABLON z 2027/28 — sprawdź uchwały PZPN i regulaminy rozgrywek 2028/29"
+ },
+ "kalendarz": {
+  "startSezonu": "2028-07-01",
+  "koniecRundyJesiennej": "2028-12-13",
+  "startRundyWiosennej": "2029-01-30",
+  "koniecSezonu": "2029-06-30",
+  "zrodlo": "SZABLON z 2027/28 (daty +1 r.) — potwierdź terminarze PZPN/ZPN"
+ }
+}

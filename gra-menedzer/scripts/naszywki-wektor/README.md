@@ -24,6 +24,13 @@ Generatory znaków naszywek używanych na strojach 2D i 3D (`src/ui/naszywkiWekt
 | `pzpn_znak.png` (265×400) | pzpn.pl → Materiały do pobrania → Logotypy PZPN („LOGO PZPN Bordowe”, PDF wektor, 900 dpi) | Księga znaku PZPN 2023 (site_content/903/5733) | alfa z odległości od bieli, kolor #8d181c |
 | `uefa_foundation.png` (442×178) | uefafoundation.org — logo w nagłówku (plik fondationuefa.org/…/uefa_foundation_logo_en205_73…png) | regulaminy LM/LE/LK 2026/27 art. 43.04 (kampania UEFA na prawym rękawie od play-offów) + kit LM 2025/26 | logo na białym polu naszywki (r 14 px) |
 
+**Przód koszulki (łatka 1.6, zgłoszenie gracza):** PZPN 19.08.2025 — „odświeżone logotypy, które trafią na koszulki każdego z
+klubów (rękawek oraz tzw. śliniak)”, wersja angielska pzpn.pl/en: „updated logos … (on the sleeve and front of the shirt)”. Na
+przodzie pod kołnierzykiem jest więc logo ROZGRYWEK (`sts_puchar_polski.png`; Superpuchar — `superpuchar_polski.png`), a nie sam
+znak STS (`sts_znak.png` zostaje tylko jako zapas dla emblematu „sponsor STS”). Poziomej wersji logo STS PP (jeśli istnieje dla
+śliniaka) nie ma w publikacjach PZPN ani na Commons (sprawdzone 10.12.2026: pzpn.pl art. 13050, pl/en; Commons „STS Puchar Polski
+logo.png” — brak pliku), więc gra używa jedynej oficjalnej formy — pionowej tarczy.
+
 Logo „STS Superpuchar Polski” z nazwą sponsora nie zostało znalezione w oficjalnych źródłach (na paterze 2026 — „SUPERPUCHAR POLSKI”), więc gra używa formy podstawowej z księgi znaku. Wycinanie: `python3 -I <skrypt> obraz wynik x0,y0,x1,y1 H` (biel połączona z krawędzią → alfa).
 - UEFA: Equipment Regulations 2026 art. 36–40; regulaminy UCL/UEL/UECL 2026/27 art. 43; UNL 2026/27 art. 38.
 - Commons (domena publiczna): `UEFA_Champions_League_logo_no_text.svg`, `UEFA_Europa_League_logo_(2024_version).svg`, `UEFA_Conference_League_full_logo_(2024_version).svg`.

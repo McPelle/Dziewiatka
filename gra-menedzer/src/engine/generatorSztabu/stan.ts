@@ -1,6 +1,7 @@
 // Stan sztabu i personelu klubu gracza (`s.personel`, opcjonalny — stare zapisy dostają go leniwie): budowa z obecnego
 // sztabu (`Klub.sztab`), z ludzi „Życia klubu” (kierownik, lekarz, masażysta, kitman, gospodarz, rzecznik…) i z obsady
 // szczebla; synchronizacja lustra `Klub.sztab` (gwiazdki z atrybutów) i cache dla innych modułów (premie, koszt, braki).
+import { kadraAkademii } from "./akademiaKadra";
 import { osobyKlubu } from "../generatorZyciaKlubu/ludzie";
 import { Los } from "../generatorSwiata/los";
 import { brakiLicencyjne as brakiEtatow } from "../sztab";
@@ -39,10 +40,16 @@ export function personelOdczyt(s: StanGry): StanPersonelu | null {
 /** Stan personelu klubu gracza (tworzy przy pierwszym użyciu i po zmianie klubu). */
 export function stanPersonelu(s: StanGry): StanPersonelu {
   const p = s.personel;
-  if (p && p.klubId === s.mojKlub) { if ((p.wersja ?? 1) < 2) rozbudujObsade(s, p); return p; }
+  if (p && p.klubId === s.mojKlub) {
+    if ((p.wersja ?? 1) < 2) rozbudujObsade(s, p);
+    if (!p.kadraAkademii) { p.kadraAkademii = []; try { kadraAkademii(s, p); } catch { /* bardzo stary zapis */ } } // migracja: trenerzy grup od razu
+    return p;
+  }
   const nowy = zbudujPersonel(s, p ?? null);
   s.personel = nowy;
   synchronizuj(s);
+  // trenerzy grup młodzieżowych od startu kariery (etap 2): ci sami I trenerzy co w module licencji akademii, koordynator = osoba ze sztabu
+  try { kadraAkademii(s, nowy); } catch { /* stary zapis bez akademii */ }
   return nowy;
 }
 

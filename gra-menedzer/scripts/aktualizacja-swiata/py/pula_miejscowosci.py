@@ -113,8 +113,17 @@ def main():
         def okreg(p):
             return min(((km(p['_m']['lat'], p['_m']['lon'], z['lat'], z['lon']), z['tags']['name']) for z in zKlubem), default=(0, ''))[1]
         wybrane = [p for p in kandydaci if p['_m']['id'] in adm]
+        # Dociąganie okolicy (okręg z wyczerpaną pulą): NOWE_KLUBY_OKOLICE="lat,lon,km[;lat,lon,km]" — kandydaci z tych kół
+        # najpierw, ponad dotychczasową pulę (+NOWE_KLUBY_DOCIAG, domyślnie 30); przydział do okręgu i tak sprawdza gra (gmina → jednostka ZPN)
+        kola = [tuple(map(float, k.split(','))) for k in (os.environ.get('NOWE_KLUBY_OKOLICE') or '').split(';') if k.strip()]
+        if kola:
+            ile = len(wybrane) + int(os.environ.get('NOWE_KLUBY_DOCIAG') or 30); LIMIT = max(LIMIT, ile)
+            for p in sorted((p for p in kandydaci if p['_m']['id'] not in adm), key=lambda p: (1 if p['_mini'] else 0, p['_m']['id'])):
+                if len(wybrane) >= ile: break
+                if any(km(p['_m']['lat'], p['_m']['lon'], a, b) <= r for a, b, r in kola): wybrane.append(p)
+        juz = {p['_m']['id'] for p in wybrane}
         grupy = {}
-        for p in sorted((p for p in kandydaci if p['_m']['id'] not in adm), key=lambda p: (1 if p['_mini'] else 0, p['_m']['id'])):
+        for p in sorted((p for p in kandydaci if p['_m']['id'] not in adm and p['_m']['id'] not in juz), key=lambda p: (1 if p['_mini'] else 0, p['_m']['id'])):
             grupy.setdefault(okreg(p), []).append(p)
         kolejka = [g for _, g in sorted(grupy.items())]
         while len(wybrane) < LIMIT and any(kolejka):

@@ -96,7 +96,7 @@ function geoDrzewa(iglaste: boolean): THREE.BufferGeometry {
  *  danych nie ma — proceduralne, deterministycznie unikalne (ziarno z nazwy klubu + cechy regionu). `osm` = użyto danych OSM. */
 export function zbudujOtoczenieKlubu(klub: Klub, typ: TypOtoczenia, r: () => number, R0: number, mat: THREE.Material, o: OpcjeOtoczenia, orbita: number, strefa: StrefaStadionu): { grupa: THREE.Group; osm: boolean } {
   const d = otoczenieKlubu(klub.nazwa), reg = cechyRegionu(klub), dna = losDna(haszDna("stadion-tlo:" + klub.nazwa));
-  const grupa = d ? zbudujOtoczenieRozwiniete(d, strefa, { klucz: klub.nazwa, miasto: klub.miasto, woj: (klub as any).woj, noc: o.noc, wieczor: o.wieczor, snieg: o.snieg, deszcz: o.deszcz, miesiac: o.miesiac, lekka: o.lekka, wies: typ === "wies" }).grupa : zbudujOtoczenie(typ, r, R0, mat, o, orbita, klub);
+  const grupa = d ? zbudujOtoczenieRozwiniete(d, strefa, { klucz: klub.nazwa, miasto: klub.miasto, woj: (klub as any).woj, noc: o.noc, wieczor: o.wieczor, snieg: o.snieg, deszcz: o.deszcz, miesiac: o.miesiac, lekka: o.lekka, wies: typ === "wies" }).grupa : zbudujOtoczenie(typ, r, R0, mat, o, orbita, klub, strefa);
   // góry na południowym horyzoncie (Beskidy, Tatry, Sudety…) — kierunek z danych OSM albo umownie +z
   const pd: [number, number] = d ? [-d.polnoc[0], -d.polnoc[1]] : [0, 1];
   const gory = zbudujGory(reg, pd, dna, o); if (gory) grupa.add(gory);
@@ -105,7 +105,7 @@ export function zbudujOtoczenieKlubu(klub: Klub, typ: TypOtoczenia, r: () => num
 }
 
 /** Buduje otoczenie wokół stadionu. R0 — promień wolny od zabudowy (stadion + plac). */
-export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, mat: THREE.Material, o: OpcjeOtoczenia, orbita = 0, klub?: Klub): THREE.Group {
+export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, mat: THREE.Material, o: OpcjeOtoczenia, orbita = 0, klub?: Klub, strefaSt?: StrefaStadionu): THREE.Group {
   void klub;
   const grupa = new THREE.Group(); grupa.name = "otoczenie";
   const reg = klub ? cechyRegionu(klub) : null, rd = losDna(haszDna("stadion:" + (klub?.nazwa ?? "")));
@@ -244,8 +244,17 @@ export function zbudujOtoczenie(typ: TypOtoczenia, r: () => number, R0: number, 
   }
   // parking przy stadionie (miasto)
   if (typ !== "wies") {
-    const kat = katDrogi + Math.PI, d = R0 - 14, cx = Math.cos(kat) * d, cz = Math.sin(kat) * d, cs = Math.cos(katDrogi), sn = Math.sin(katDrogi);
+    const kat = katDrogi + Math.PI, cs = Math.cos(katDrogi), sn = Math.sin(katDrogi);
+    // plac nie może wejść w strefę stadionu (boisko + pas bezpieczeństwa + trybuny): przy rogu boiska prostokąt parkingu 60 × 18 m
+    // na odległości R0 − 14 wcinał się w pas za bramką (auta 1,5 m w pasie — tester kolizji boiska, kluby UEFA bez danych OSM)
+    const wStrefie = (x: number, z: number) => !!strefaSt && Math.abs(x) < strefaSt.hx && Math.abs(z) < strefaSt.hz;
+    let d = R0 - 14, cx = 0, cz = 0;
     const v = (dx: number, dz: number): [number, number, number] => [cx + dx * cs + dz * sn, 0.05, cz - dx * sn + dz * cs];
+    for (let k = 0; k < 40; k++, d += 2) {
+      cx = Math.cos(kat) * d; cz = Math.sin(kat) * d; let wolny = true;
+      for (let dx = -30; dx <= 30 && wolny; dx += 3) for (let dz = -9; dz <= 9; dz += 3) { const q = v(dx, dz); if (wStrefie(q[0], q[2])) { wolny = false; break; } }
+      if (wolny) break;
+    }
     rozne.quad(v(-30, -9), v(30, -9), v(30, 9), v(-30, 9), asfalt);
     const auta = [0xc8102e, 0x1d3f94, 0xdddddd, 0x222222, 0x8a8f96, 0x2f6b3a].map(kolor);
     for (let i = 0; i < (o.lekka ? 8 : 22); i++) { const p = v(-27 + (i % 11) * 5.4, i < 11 ? -5 : 5); rozne.box(p[0], 0.75, p[2], 2, 1.5, 4.4, auta[Math.floor(r() * auta.length)], -katDrogi); }

@@ -2,15 +2,24 @@
 // Czyste dane (bez canvasu/WebGL) — używane przez stadion3d.ts i audyt scripts/stadiony/audyt_widoku.ts.
 import type { Klub } from "../../engine/types";
 import { podzialTrybun } from "../../data/podzialTrybun";
-import type { KsztaltStadionu, TrybunaKsztalt } from "../../data/ksztaltyStadionow";
-import { DL, SZ, type Strona } from "./trybuny3d";
+import { ksztaltDuzegoStadionu, ksztaltDuzyTypowy } from "../../data/ksztaltyDuzychStadionow";
+import { ksztaltStadionu, type KsztaltStadionu, type TrybunaKsztalt } from "../../data/ksztaltyStadionow";
+import { pelnyBok, type Strona } from "./trybuny3d";
+
+/** Prawdziwy kształt obiektu klubu: duże areny (≥ 30 tys.: kluby z pucharów, areny finałów, stadiony reprezentacji) —
+ *  typ obiektu z danych po nazwie stadionu albo klubu (data/ksztaltyDuzychStadionow.ts); reszta — ręczne opracowania i OSM.
+ *  Brak — stadion typowy (ksztaltOgolny). Jedno źródło dla sceny 3D (stadion3d.ts) i testerów pojemności. */
+export function ksztaltRealny(klub: Pick<Klub, "nazwa" | "pojemnosc"> & { stadion?: string }): KsztaltStadionu | undefined {
+  return (klub.pojemnosc >= 30000 ? ksztaltDuzegoStadionu(klub.stadion, klub.nazwa) : undefined) ?? ksztaltStadionu(klub.nazwa);
+}
 
 /** Typowy stadion (kluby bez prawdziwego kształtu): trybuny wg pojemności — jak dotąd (podzialTrybun). */
 export function ksztaltOgolny(klub: Klub, kol1: string, kol2: string): KsztaltStadionu {
+  if (klub.pojemnosc >= 36000) return ksztaltDuzyTypowy(klub.pojemnosc, kol1, kol2, klub.stadion || klub.nazwa); // typ dużego obiektu z danych (pierścienie, misa, dach)
   const { strony, narozniki } = podzialTrybun(klub.pojemnosc);
   const trybuny: Partial<Record<Strona, TrybunaKsztalt>> = {};
   for (const st of Object.keys(strony) as Strona[]) {
-    const m = strony[st]!, pelna = st === "S" || st === "N" ? DL + 4 : SZ + 4;
+    const m = strony[st]!, pelna = pelnyBok(st);
     const dl = m < 1200 ? Math.min(pelna, 12 + m * 0.05) : pelna;
     trybuny[st] = { u: m, d: dl / pelna, p: klub.pojemnosc >= 20000 && (st === "S" || st === "N") ? 2 : 1, stara: klub.poziom >= 6 };
   }

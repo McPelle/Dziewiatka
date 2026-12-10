@@ -10,6 +10,7 @@ import type { MeczOpis, Naszywka, NaszywkiMeczu, PucharUefa, Rozgrywki, WersjaSt
 import { zrodlo } from "./zrodla";
 import { naszywkiReprezentacji, type StanRepr } from "./reprezentacje";
 import { honorowaLM, klubowyMistrzSwiata, obroncaUefa, skrotZpnKlubu, triumfyUefa } from "./kluby";
+import { naszywkiLigiZagranicznej } from "./zagraniczne";
 
 export type StanNaszywek = Pick<StanGry, "ligi" | "kluby" | "sezon"> & { trofeaKlubow?: StanGry["trofeaKlubow"]; historia?: StanGry["historia"]; mojKlub?: string } & StanRepr;
 export interface OpcjeNaszywek { /** zawodnik niepełnoletni (bez logotypu sponsora tytularnego-bukmachera) */ niepelnoletni?: boolean; /** data meczu (okolicznościowe) */ data?: Date; /** obrońca tytułu UEFA (odznaka titleholder) */ obroncaUefa?: boolean;
@@ -29,7 +30,10 @@ function naszywkaLigowa(r: Rozgrywki): Naszywka | null {
 /** Pełny zestaw naszywek meczu dla klubu. */
 export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: string, o: OpcjeNaszywek = {}): NaszywkiMeczu {
   const out: Naszywka[] = []; let brak: string | undefined; let wersja: WersjaStroju = "ligowa";
-  switch (r.rodzaj) {
+  // klub zagraniczny w lidze / pucharze SWOJEGO kraju: naszywka jego ligi (tylko oryginał) — nigdy polska (#84, łatka 1.7)
+  const zagr = r.krajKlubu && r.rodzaj !== "uefa" && r.rodzaj !== "reprezentacja" && r.rodzaj !== "sparing" ? naszywkiLigiZagranicznej(r, r.krajKlubu) : null;
+  if (zagr) { out.push(...zagr.naszywki); brak = zagr.brak; if (r.rodzaj !== "liga" && r.rodzaj !== "baraz") wersja = "pucharowa"; }
+  else switch (r.rodzaj) {
     case "liga": case "baraz": {
       const n = naszywkaLigowa(r);
       // województwo klubu: liga bez własnego emblematu w zasobach (np. ścieżka domyślna) → znak wojewódzkiego ZPN (naszywkiObraz)
@@ -39,13 +43,16 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
       break;
     }
     case "pucharPolski": {
-      // STS Puchar Polski (od 2025/26): odświeżony logotyp rozgrywek na rękawku + logo sponsora tytularnego STS na śliniaku
-      // (komunikat PZPN 19.08.2025). Rękaw prawy jak w regulaminie strojów PZPN (logo rozgrywek, ≤81 cm²); 7×7 cm w połowie
-      // wysokości rękawa (dokument PP 2012/13). Śliniak — bukmacher: nie u niepełnoletnich (ustawa o grach hazardowych).
+      // STS Puchar Polski (od 2025/26): odświeżony LOGOTYP ROZGRYWEK na rękawku ORAZ na przodzie koszulki (śliniak) — komunikat
+      // PZPN 19.08.2025: „odświeżone logotypy, które trafią na koszulki każdego z klubów (rękawek oraz tzw. śliniak)”, w wersji
+      // angielskiej „updated logos … on the sleeve and front of the shirt”. Na przodzie jest więc logo STS Pucharu Polski (tarcza
+      // z sygnetem piłki), a nie sam znak bukmachera (zgłoszenie gracza 1.6). Rękaw prawy jak w regulaminie strojów PZPN (logo
+      // rozgrywek, ≤81 cm²); 7×7 cm w połowie wysokości rękawa (dokument PP 2012/13). Logo zawiera znak STS (bukmacher) — na
+      // przodzie nie u niepełnoletnich (ustawa o grach hazardowych).
       wersja = "pucharowa";
       const z = [zrodlo("stsPzpn2025"), zrodlo("pp1213"), zrodlo("regPP2627")];
       out.push({ id: "pp:sts", nazwa: "Logo STS Pucharu Polski (rękaw)", emblemat: { typ: "odznaka", wzor: "pp" }, miejsce: "rekawPrawy", maxCm2: 49, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: "logotyp rozgrywek na rękawku (STS Puchar Polski, od 2025/26)" });
-      if (!o.niepelnoletni) out.push({ id: "pp:sliniak", nazwa: "Logo sponsora tytularnego STS (śliniak)", emblemat: { typ: "sponsor", nazwa: "STS" }, miejsce: "sliniak", maxCm2: 96, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: "przód pod kołnierzykiem; nie u zawodników niepełnoletnich" });
+      if (!o.niepelnoletni) out.push({ id: "pp:sliniak", nazwa: "Logo STS Pucharu Polski (przód)", emblemat: { typ: "odznaka", wzor: "pp" }, miejsce: "sliniak", maxCm2: 96, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: "logotyp rozgrywek na przodzie pod kołnierzykiem (śliniak); nie u zawodników niepełnoletnich" });
       break;
     }
     case "pucharZPN": {
@@ -58,11 +65,11 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
       break;
     }
     case "superpuchar": {
-      // STS Superpuchar Polski (od 2025): jak STS PP — logotyp rozgrywek na rękawku i STS na śliniaku (PZPN 19.08.2025)
+      // STS Superpuchar Polski (od 2025): jak STS PP — logotyp rozgrywek na rękawku i na przodzie (śliniak) (PZPN 19.08.2025)
       wersja = "pucharowa";
       const z = [zrodlo("stsPzpn2025"), zrodlo("regPP2627")];
       out.push({ id: "superpuchar", nazwa: "Logo STS Superpucharu Polski (rękaw)", emblemat: { typ: "odznaka", wzor: "superpuchar" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: "logotyp rozgrywek na rękawku (STS Superpuchar Polski)" });
-      if (!o.niepelnoletni) out.push({ id: "superpuchar:sliniak", nazwa: "Logo sponsora tytularnego STS (śliniak)", emblemat: { typ: "sponsor", nazwa: "STS" }, miejsce: "sliniak", maxCm2: 96, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: "przód pod kołnierzykiem; nie u zawodników niepełnoletnich" });
+      if (!o.niepelnoletni) out.push({ id: "superpuchar:sliniak", nazwa: "Logo STS Superpucharu Polski (przód)", emblemat: { typ: "odznaka", wzor: "superpuchar" }, miejsce: "sliniak", maxCm2: 96, styl: { obwodka: "transparent", promien: 0 }, pewnosc: "V2", zrodla: z, uwaga: "logotyp rozgrywek na przodzie pod kołnierzykiem (śliniak); nie u zawodników niepełnoletnich" });
       break;
     }
     case "superpucharZPN": wersja = "pucharowa"; brak = "Regionalne superpuchary ZPN — bez naszywek (brak przepisów)."; break;
@@ -111,7 +118,8 @@ export function naszywkiDlaRozgrywek(s: StanNaszywek, r: Rozgrywki, klubId: stri
   const kms = r.rodzaj !== "reprezentacja" && r.rodzaj !== "sparing" ? klubowyMistrzSwiata(s, klubId) : null;
   if (kms) out.push({ id: "klubowyMS", nazwa: `Złota odznaka Klubowego Mistrza Świata ${kms}`, emblemat: { typ: "odznaka", wzor: "klubowyMS", rok: kms }, miejsce: "piersNadHerbem", maxCm2: 40, styl: { obwodka: "transparent", promien: 0, zlota: true }, pewnosc: "V2", zrodla: [zrodlo("fifaChampionsBadge")], uwaga: "FIFA: odznaka zwycięzcy Klubowych MŚ 2025 noszona do kolejnej edycji (2029)" });
   // smaczki: mistrz Polski (złota naszywka ZAMIAST zwykłej), jubileusz, 11 listopada
-  for (const n of naszywkiOkolicznosciowe(s, r, klubId, o.data)) {
+  // okolicznościowe (mistrz Polski, jubileusz, 11.11) — tylko kluby polskie
+  for (const n of r.krajKlubu ? [] : naszywkiOkolicznosciowe(s, r, klubId, o.data)) {
     if (n.id === "mistrz") { const i = out.findIndex((x) => x.id === "ekstraklasa"); if (i >= 0) out[i] = n; else if (!out.some((x) => x.miejsce === "rekawPrawy")) out.unshift(n); } // Superpuchar: zostaje jego odznaka
     else out.push(n);
   }
@@ -129,7 +137,7 @@ export function kluczObrazuNaszywki(n: Pick<Naszywka, "emblemat">): string {
 }
 /** JEDNO miejsce deduplikacji naszywek w całej grze: pierwszy element wygrywa; to samo id nigdy dwa razy; w każdym miejscu
  *  najwyżej POJEMNOSC_MIEJSC; ten sam znak nie może się powtórzyć na tym samym rękawie (prawy + pod nim) ani na piersi.
- *  (Dawny wyjątek „logo PP na OBU rękawach” — dokument 2012/13 — od STS PP 2025/26 nie obowiązuje: rękawek + śliniak.) */
+ *  (Dawny wyjątek „logo PP na OBU rękawach” — dokument 2012/13 — od STS PP 2025/26 nie obowiązuje: logo na rękawku + na przodzie.) */
 export function deduplikujNaszywki(lista: Naszywka[]): Naszywka[] {
   const ids = new Set<string>(), ile = new Map<string, number>(), znakiStrefy = new Map<string, Set<string>>();
   const strefa = (m: Naszywka["miejsce"]) => (m === "rekawPrawy" || m === "rekawPrawyPod" ? "rekawPrawy" : m);

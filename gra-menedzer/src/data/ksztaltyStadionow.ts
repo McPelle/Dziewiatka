@@ -31,6 +31,10 @@ export interface KsztaltStadionu {
   narozniki?: boolean;
   /** kształt dachu: płaski (domyślnie) albo łukowy/falisty */
   dachTyp?: "plaski" | "luk";
+  /** część dachu od strony boiska z przezroczystego poliwęglanu/ETFE/membrany (0..1 głębokości dachu) — murawa widoczna z lotu ptaka */
+  dachPrzezr?: number;
+  /** dach rozsuwany nad murawą: domyślnie otwarty, zamknięty przy deszczu, śniegu albo mrozie */
+  dachRozsuwany?: boolean;
   /** bieżnia wokół boiska: lekkoatletyczna (czerwony tartan) albo żużlowa */
   bieznia?: "lekkoatletyczna" | "zuzlowa";
   /** paleta krzesełek (powtórzenie koloru = większy udział); brak → barwy klubu */
@@ -49,6 +53,8 @@ export interface KsztaltStadionu {
   opis: string;
   /** kształt opracowany ręcznie (KSZTALTY_STADIONOW) — dopasowanie do pojemności (trybuny3d) rusza go tylko, gdy miejsca się nie mieszczą */
   reczny?: boolean;
+  /** ustalony typ obiektu (pierścienie, narożniki, dach — data/ksztaltyDuzychStadionow): dopasowanie do pojemności zmienia tylko rzędy */
+  typ?: boolean;
 }
 
 // pomocnicze: pełna zamknięta misa (4 trybuny + narożniki, pełny dach)

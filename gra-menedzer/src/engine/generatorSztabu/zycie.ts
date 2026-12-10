@@ -253,7 +253,7 @@ export function odpowiedzSztabu(s: StanGry, id: string, opcja: string): string |
     }
   } else if (d.kod === "figurant") {
     if (opcja === "tak") { const c = osoba("osoba"); if (c) { st.figurant = c.id; wpis(s, st, `📝 W protokołach jako pierwszy trener: ${kto(c)}.`); } }
-  } else if (d.kod === "staz" || d.kod === "wnuk") {
+  } else if (d.kod === "staz" || d.kod === "wnuk" || d.kod === "awansAkad") {
     odpowiedzRozbudowy(s, st, d, opcja);
   } else if (d.kod === "podwyzka") {
     const c = osoba("osoba"); if (!c) return null;

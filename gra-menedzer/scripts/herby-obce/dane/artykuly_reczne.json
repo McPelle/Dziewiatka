@@ -1,0 +1,1478 @@
+[
+ {
+  "nazwa": "Bodrum",
+  "kraj": "TUR",
+  "art": "Bodrum FK",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Bodrumspor",
+  "kraj": "TUR",
+  "art": "Bodrum FK",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Çorum",
+  "kraj": "TUR",
+  "art": "Çorum FK",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "SV Elversberg",
+  "kraj": "GER",
+  "art": "SV Elversberg",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Pardubice",
+  "kraj": "CZE",
+  "art": "FK Pardubice",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "FK Pardubice",
+  "kraj": "CZE",
+  "art": "FK Pardubice",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Ruh Lviv",
+  "kraj": "UKR",
+  "art": "FC Rukh Lviv",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Csikszereda",
+  "kraj": "ROU",
+  "art": "FK Csíkszereda Miercurea Ciuc",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Melbourne Victory",
+  "kraj": "AUS",
+  "art": "Melbourne Victory FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Wellington Phoenix",
+  "kraj": "NZL",
+  "art": "Wellington Phoenix FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Brisbane Roar",
+  "kraj": "NZL",
+  "art": "Brisbane Roar FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al-Karma",
+  "kraj": "IRQ",
+  "art": "Al-Karma SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al-Faisaly",
+  "kraj": "KSA",
+  "art": "Al-Faisaly FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Olympique Akbou",
+  "kraj": "ALG",
+  "art": "Olympique Akbou",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "ZED",
+  "kraj": "EGY",
+  "art": "ZED FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Génération Foot",
+  "kraj": "SEN",
+  "art": "Génération Foot",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Douanes",
+  "kraj": "SEN",
+  "art": "AS Douanes (Senegal)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Independiente",
+  "kraj": "ARG",
+  "art": "Club Atlético Independiente",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Nacional",
+  "kraj": "PAR",
+  "art": "Club Nacional",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Deportivo La Guaira",
+  "kraj": "VEN",
+  "art": "Deportivo La Guaira F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Deportivo Rayo Zuliano",
+  "kraj": "VEN",
+  "art": "Rayo Zuliano",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Metropolitanos",
+  "kraj": "VEN",
+  "art": "Metropolitanos F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Everton",
+  "kraj": "CHI",
+  "art": "Everton de Viña del Mar",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Hvidovre",
+  "kraj": "DEN",
+  "art": "Hvidovre IF",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Alianza Atlético",
+  "kraj": "PER",
+  "art": "Alianza Atlético",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Comerciantes Unidos",
+  "kraj": "PER",
+  "art": "Comerciantes Unidos",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "CD Baskonia",
+  "kraj": "ESP",
+  "art": "CD Baskonia",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Juticalpa",
+  "kraj": "HON",
+  "art": "Juticalpa F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "C. Olimpia D.",
+  "kraj": "HON",
+  "art": "C.D. Olimpia",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "C. Olimpia D. Reservas",
+  "kraj": "HON",
+  "art": "C.D. Olimpia",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Real C. D. España",
+  "kraj": "HON",
+  "art": "Real C.D. España",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Real C. D. España Reservas",
+  "kraj": "HON",
+  "art": "Real C.D. España",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Girona F. C. \"B\"",
+  "kraj": "ESP",
+  "art": "Girona FC B",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Juventud Independiente",
+  "kraj": "SLV",
+  "art": "C.D. Juventud Independiente",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Almere City",
+  "kraj": "NED",
+  "art": "Almere City FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Atlético Malagueño",
+  "kraj": "ESP",
+  "art": "Atlético Malagueño",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Weymouth Wales",
+  "kraj": "BRB",
+  "art": "Weymouth Wales FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Red Arrows",
+  "kraj": "ZAM",
+  "art": "Red Arrows F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Kafue Celtic",
+  "kraj": "ZAM",
+  "art": "Kafue Celtic F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Olympic Azzaweya",
+  "kraj": "LBY",
+  "art": "Olympic Azzaweya SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Mashujaa",
+  "kraj": "TAN",
+  "art": "Mashujaa F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "JKT Tanzania",
+  "kraj": "TAN",
+  "art": "JKT Tanzania SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "KMC",
+  "kraj": "TAN",
+  "art": "KMC F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Silver Strikers",
+  "kraj": "MWI",
+  "art": "Silver Strikers FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Civil Service United",
+  "kraj": "MWI",
+  "art": "Civil Service United F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Royal Leopard",
+  "kraj": "ESW",
+  "art": "Royal Leopards F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Kick4Life",
+  "kraj": "LES",
+  "art": "Kick4Life F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Dire Dawa City",
+  "kraj": "ETH",
+  "art": "Dire Dawa City S.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "East Bengal",
+  "kraj": "IND",
+  "art": "East Bengal FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Punjab",
+  "kraj": "IND",
+  "art": "Punjab FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Kitchee",
+  "kraj": "HKG",
+  "art": "Kitchee SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Tampines",
+  "kraj": "SIN",
+  "art": "Tampines Rovers FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Malut United",
+  "kraj": "IDN",
+  "art": "Malut United F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Kigwancha",
+  "kraj": "PRK",
+  "art": "Kigwancha Sports Club",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Sobaeksu",
+  "kraj": "PRK",
+  "art": "Sobaeksu Sports Club",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Sonbong",
+  "kraj": "PRK",
+  "art": "Sonbong Sports Club",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Barkchi Hisor",
+  "kraj": "TJK",
+  "art": "FC Barkchi",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al-Hidd",
+  "kraj": "BHR",
+  "art": "Al-Hidd SCC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al-Arabi",
+  "kraj": "KUW",
+  "art": "Al-Arabi SC (Kuwait)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al-Arabi SC",
+  "kraj": "KSA",
+  "art": "Al-Arabi SC (Saudi Arabia)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Aubagne",
+  "kraj": "FRA",
+  "art": "Aubagne FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Henderson Eels",
+  "kraj": "SOL",
+  "art": "Henderson Eels F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Central Coast",
+  "kraj": "SOL",
+  "art": "Central Coast F.C. (Solomon Islands)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Erakor Golden Star",
+  "kraj": "VAN",
+  "art": "Erakor Golden Star F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Erakor Gold Star",
+  "kraj": "VAN",
+  "art": "Erakor Golden Star F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "AS Central Sport",
+  "kraj": "TAH",
+  "art": "A.S. Central Sport",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Central Sport",
+  "kraj": "TAH",
+  "art": "A.S. Central Sport",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Ironi Kiryat Gat",
+  "kraj": "ISR",
+  "art": "Ironi Kiryat Gat F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Linth 04",
+  "kraj": "SUI",
+  "art": "FC Linth 04",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Grobina",
+  "kraj": "LVA",
+  "art": "FK Grobiņa",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Viladecans",
+  "kraj": "ESP",
+  "art": "UD Viladecans",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Bassano",
+  "kraj": "ITA",
+  "art": "Bassano Virtus 55 S.T.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "FIU Panthers",
+  "kraj": "USA",
+  "art": "FIU Panthers",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Wake Forest Demon Deacons",
+  "kraj": "USA",
+  "art": "Wake Forest Demon Deacons",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "University of Louisville",
+  "kraj": "USA",
+  "art": "Louisville Cardinals",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Niagara Purple Eagles",
+  "kraj": "USA",
+  "art": "Niagara Purple Eagles",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Stetson University",
+  "kraj": "USA",
+  "art": "Stetson Hatters",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "University of Illinois Chicago",
+  "kraj": "USA",
+  "art": "UIC Flames",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "NC State Wolfpack",
+  "kraj": "USA",
+  "art": "NC State Wolfpack",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "New Hampshire Wildcats",
+  "kraj": "USA",
+  "art": "New Hampshire Wildcats",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Howard Bison",
+  "kraj": "USA",
+  "art": "Howard Bison",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "North Carolina Tar Heels",
+  "kraj": "USA",
+  "art": "North Carolina Tar Heels",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Lehigh Mountain Hawks",
+  "kraj": "USA",
+  "art": "Lehigh Mountain Hawks",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Dartmouth Big Green",
+  "kraj": "USA",
+  "art": "Dartmouth Big Green",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "UAB Blazers",
+  "kraj": "USA",
+  "art": "UAB Blazers",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Loyola Marymount Lions",
+  "kraj": "USA",
+  "art": "Loyola Marymount Lions",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Merrimack Warriors",
+  "kraj": "USA",
+  "art": "Merrimack Warriors",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Cal State Bakersfield Roadrunners",
+  "kraj": "USA",
+  "art": "Cal State Bakersfield Roadrunners",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Christopher Newport Captains",
+  "kraj": "USA",
+  "art": "Christopher Newport Captains",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Rhode Island FC",
+  "kraj": "USA",
+  "art": "Rhode Island FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Pune Pioneers",
+  "kraj": "IND",
+  "art": "Pune Pioneers",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Queens Park Rangers",
+  "kraj": "GRN",
+  "art": "Queens Park Rangers F.C. (Grenada)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Kruger United",
+  "kraj": "RSA",
+  "art": "Kruger United F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Entebbe UPPC",
+  "kraj": "UGA",
+  "art": "Entebbe UPPC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Nairobi United",
+  "kraj": "KEN",
+  "art": "Nairobi United F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Gicumbi",
+  "kraj": "RWA",
+  "art": "Gicumbi F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Gorilla",
+  "kraj": "RWA",
+  "art": "Gorilla F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Musongati",
+  "kraj": "BDI",
+  "art": "Musongati FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Asswehly",
+  "kraj": "LBY",
+  "art": "Asswehly SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al-Wefaq Ajdabiya",
+  "kraj": "LBY",
+  "art": "Al-Wefaq Ajdabiya",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al Ta'awon",
+  "kraj": "LBY",
+  "art": "Al Ta'awon SC (Libya)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al Ta'awon SC",
+  "kraj": "SDN",
+  "art": "Al-Taawon SC (Sudan)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "ASN Nigelec",
+  "kraj": "NIG",
+  "art": "ASN Nigelec",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "AS Police",
+  "kraj": "NIG",
+  "art": "AS Police (Niger)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "US GN",
+  "kraj": "NIG",
+  "art": "US Gendarmerie Nationale",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Renaissance",
+  "kraj": "CHA",
+  "art": "Renaissance FC (Chad)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Gazelle FA de Garoua",
+  "kraj": "CMR",
+  "art": "Gazelle FA",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Deportivo Mongomo",
+  "kraj": "EQG",
+  "art": "Deportivo Mongomo",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "15 de Agosto",
+  "kraj": "EQG",
+  "art": "CD 15 de Agosto",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Mogadishu City",
+  "kraj": "SOM",
+  "art": "Mogadishu City Club",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Horseed",
+  "kraj": "SOM",
+  "art": "Horseed FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Dekedaha",
+  "kraj": "SOM",
+  "art": "Dekedaha FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Arta Solar 7",
+  "kraj": "DJI",
+  "art": "AS Arta/Solar7",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Dikhil",
+  "kraj": "DJI",
+  "art": "AS Dikhil",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Garde Républicaine",
+  "kraj": "DJI",
+  "art": "Garde Républicaine SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Anse Réunion",
+  "kraj": "SEY",
+  "art": "Anse Réunion FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Light Stars",
+  "kraj": "SEY",
+  "art": "Light Stars FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Foresters Mont Fleuri",
+  "kraj": "SEY",
+  "art": "Foresters FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Saint Louis Suns United",
+  "kraj": "SEY",
+  "art": "St Louis Suns United",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al Merreikh",
+  "kraj": "SSD",
+  "art": "Al-Merrikh Juba",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Royal Puma",
+  "kraj": "ASM",
+  "art": "Royal Puma FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Utulei Youth",
+  "kraj": "ASM",
+  "art": "Utulei Youth",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Lupe o le Soaga",
+  "kraj": "SAM",
+  "art": "Lupe o le Soaga",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Tigers FC",
+  "kraj": "CAY",
+  "art": "Tigers FC (Cayman Islands)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Inter Nassau",
+  "kraj": "BAH",
+  "art": "Inter Nassau FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Western Warriors",
+  "kraj": "BAH",
+  "art": "Western Warriors SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Dakota",
+  "kraj": "ARU",
+  "art": "SV Dakota",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Sporting Ayo",
+  "kraj": "ARU",
+  "art": "SV Sporting Ayo",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Point Michel",
+  "kraj": "DMA",
+  "art": "Point Michel FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Hamilton Parish",
+  "kraj": "BER",
+  "art": "Hamilton Parish F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "BAA Wanderers",
+  "kraj": "BER",
+  "art": "BAA Wanderers",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "St. George's Colts",
+  "kraj": "BER",
+  "art": "St. George's Colts",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Paradise",
+  "kraj": "BRB",
+  "art": "Paradise FC (Barbados)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Weymouth",
+  "kraj": "BRB",
+  "art": "Weymouth Wales FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "System 3",
+  "kraj": "SVG",
+  "art": "System 3 FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Royal Grenada Police Force",
+  "kraj": "GRN",
+  "art": "Royal Grenada Police Force FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Choiseul",
+  "kraj": "LCA",
+  "art": "Choiseul FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Police",
+  "kraj": "GUY",
+  "art": "Guyana Police Force FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Santos",
+  "kraj": "GUY",
+  "art": "Santos FC (Guyana)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Inter San Carlos",
+  "kraj": "CRC",
+  "art": "Inter San Carlos",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Inter de San Carlos",
+  "kraj": "CRC",
+  "art": "Inter San Carlos",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Matagalpa",
+  "kraj": "NCA",
+  "art": "Matagalpa FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Sébaco",
+  "kraj": "NIC",
+  "art": "Sébaco FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "CS Sebaco",
+  "kraj": "NCA",
+  "art": "Sébaco FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Port Layola",
+  "kraj": "BLZ",
+  "art": "Port Layola FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Universidade de Macau",
+  "kraj": "MACAU",
+  "art": "University of Macau",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "MS ABDB",
+  "kraj": "BRU",
+  "art": "MS ABDB",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Kasuka",
+  "kraj": "BRU",
+  "art": "Kasuka FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Eskhata",
+  "kraj": "TJK",
+  "art": "Eskhata Khujand",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Prime Bangkok",
+  "kraj": "THA",
+  "art": "Prime Bangkok F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Pattani",
+  "kraj": "THA",
+  "art": "Pattani F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Raj Pracha Thailand F.C.",
+  "kraj": "THA",
+  "art": "Raj Pracha F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Namtha United",
+  "kraj": "LAO",
+  "art": "Namtha United F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Druk Lhayul",
+  "kraj": "BHU",
+  "art": "Druk Lhayul FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Paritasi",
+  "kraj": "SOL",
+  "art": "Paritasi F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Green Shield",
+  "kraj": "SOL",
+  "art": "Green Shield F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Nasinu",
+  "kraj": "FIJ",
+  "art": "Nasinu F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Tailevu Naitasiri",
+  "kraj": "FIJ",
+  "art": "Tailevu Naitasiri F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Seaqaqa",
+  "kraj": "FIJ",
+  "art": "Seaqaqa F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "AS Teva",
+  "kraj": "TAH",
+  "art": "A.S. Teva",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Yatel",
+  "kraj": "VAN",
+  "art": "Yatel FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Mauriki",
+  "kraj": "VAN",
+  "art": "Mauriki FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Lavengatonga",
+  "kraj": "TGA",
+  "art": "Lavengatonga FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Longoteme",
+  "kraj": "TGA",
+  "art": "Longoteme FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Navutoka",
+  "kraj": "TGA",
+  "art": "Navutoka FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Marist",
+  "kraj": "TGA",
+  "art": "Marist FC (Tonga)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Strickland Brothers Lepea",
+  "kraj": "SAM",
+  "art": "Lepea FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Salelologa",
+  "kraj": "SAM",
+  "art": "Salelologa FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "UNC",
+  "kraj": "NCL",
+  "art": "UNC (New Caledonia)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Kashima Gakuen High School",
+  "kraj": "JPN",
+  "art": "Kashima Gakuen High School",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Tokai University",
+  "kraj": "JPN",
+  "art": "Tokai University",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Dubai Irish",
+  "kraj": "UAE",
+  "art": "Dubai Irish",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al-Shabab",
+  "kraj": "OMA",
+  "art": "Al-Shabab Club (Seeb)",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Bisha",
+  "kraj": "KSA",
+  "art": "Bisha FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Al-Ittifaq Maqaba",
+  "kraj": "BHR",
+  "art": "Al-Ittifaq Maqaba",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Dibba Al-Hisn",
+  "kraj": "UAE",
+  "art": "Dibba Al-Hisn SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Rimal Al-Sahra",
+  "kraj": "UAE",
+  "art": "Rimal Al-Sahra",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Newroz",
+  "kraj": "IRQ",
+  "art": "Newroz SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Qanah",
+  "kraj": "EGY",
+  "art": "El Qanah FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "UNAM",
+  "kraj": "NAM",
+  "art": "UNAM F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Highbury",
+  "kraj": "RSA",
+  "art": "Highbury F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Blue Eagles",
+  "kraj": "MWI",
+  "art": "Blue Eagles F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Tonota",
+  "kraj": "BOT",
+  "art": "Tonota F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Bea Mountain",
+  "kraj": "LBR",
+  "art": "Bea Mountain FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Watanga",
+  "kraj": "LBR",
+  "art": "Watanga FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Heaven Eleven",
+  "kraj": "LBR",
+  "art": "Heaven Eleven FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Holy Family",
+  "kraj": "SSD",
+  "art": "Holy Family FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "AS Tempête",
+  "kraj": "CTA",
+  "art": "AS Tempête Mocaf",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "DFC8",
+  "kraj": "CTA",
+  "art": "DFC 8ème Arrondissement",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Lambarene AC",
+  "kraj": "GAB",
+  "art": "AC Lambaréné",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Foullah Edifice",
+  "kraj": "CHA",
+  "art": "Foullah Edifice FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Denden",
+  "kraj": "ERI",
+  "art": "Denden FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Red Sea",
+  "kraj": "ERI",
+  "art": "Red Sea FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Mavlon",
+  "kraj": "NGA",
+  "art": "Mavlon F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Real Sapphire",
+  "kraj": "NGA",
+  "art": "Real Sapphire F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Ablaze",
+  "kraj": "NGA",
+  "art": "Ablaze F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Majestic",
+  "kraj": "BFA",
+  "art": "Majestic SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Rahimo",
+  "kraj": "BFA",
+  "art": "Rahimo FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Réal du Faso",
+  "kraj": "BFA",
+  "art": "Real du Faso",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Disciples FC",
+  "kraj": "MAD",
+  "art": "Disciples FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Jamus",
+  "kraj": "SUD",
+  "art": "Jamus FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Silver Strikers FC",
+  "kraj": "MWI",
+  "art": "Silver Strikers FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Classic FA",
+  "kraj": "IND",
+  "art": "Classic Football Academy",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "FC Madras",
+  "kraj": "IND",
+  "art": "FC Madras",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "AIFF Academy",
+  "kraj": "IND",
+  "art": "AIFF Elite Academy",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Renown Sports Club",
+  "kraj": "SRI",
+  "art": "Renown SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Abdul FC",
+  "kraj": "PAK",
+  "art": "Abdul FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Kemps Creek United",
+  "kraj": "AUS",
+  "art": "Kemps Creek United SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Westvale Olympic",
+  "kraj": "AUS",
+  "art": "Westvale Olympic FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Waikato Unicol",
+  "kraj": "NZL",
+  "art": "Waikato Unicol AFC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "East Suburbs",
+  "kraj": "NZL",
+  "art": "Eastern Suburbs AFC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Olé Football Academy",
+  "kraj": "NZL",
+  "art": "Olé Football Academy",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Balga SC",
+  "kraj": "AUS",
+  "art": "Balga SC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Valentine",
+  "kraj": "AUS",
+  "art": "Valentine Phoenix FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Auburn",
+  "kraj": "AUS",
+  "art": "Auburn FC",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "ASK Köflach",
+  "kraj": "AUT",
+  "art": "ASK Köflach",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Skjetten",
+  "kraj": "NOR",
+  "art": "Skjetten SK",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Vindbjart FK",
+  "kraj": "NOR",
+  "art": "Vindbjart FK",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "SV Linx",
+  "kraj": "GER",
+  "art": "SV Linx",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Rot-Weiß Walldorf",
+  "kraj": "GER",
+  "art": "Rot-Weiß Walldorf",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "TSV Wiesbaden",
+  "kraj": "GER",
+  "art": "TSV Wiesbaden",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "SV Vorwärts Nordhorn",
+  "kraj": "GER",
+  "art": "SV Vorwärts Nordhorn",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "FC Emmelshausen-Karbach",
+  "kraj": "GER",
+  "art": "FC Emmelshausen-Karbach",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "SV Fellbach",
+  "kraj": "GER",
+  "art": "SV Fellbach",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Bad Aibling",
+  "kraj": "GER",
+  "art": "TuS Bad Aibling",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "VfL Kamen",
+  "kraj": "GER",
+  "art": "VfL Kamen",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Alcochetense",
+  "kraj": "POR",
+  "art": "GD Alcochetense",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Castrense",
+  "kraj": "POR",
+  "art": "CD Castrense",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "AD Bobadelense",
+  "kraj": "POR",
+  "art": "AD Bobadelense",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Hinton",
+  "kraj": "ENG",
+  "art": "Hinton F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Anstey Town",
+  "kraj": "ENG",
+  "art": "Anstey Town F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Chauray",
+  "kraj": "FRA",
+  "art": "ES Chauray",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Torcy",
+  "kraj": "FRA",
+  "art": "US Torcy",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Cavigal Nice",
+  "kraj": "FRA",
+  "art": "Cavigal Nice Sports",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Lorentzweiler",
+  "kraj": "LUX",
+  "art": "FC Lorentzweiler",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Naxxar Lions",
+  "kraj": "MLT",
+  "art": "Naxxar Lions F.C.",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Trebisacce Calcio",
+  "kraj": "ITA",
+  "art": "Trebisacce Calcio",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Pietracuta",
+  "kraj": "ITA",
+  "art": "A.S.D. Pietracuta",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Calvi Noale",
+  "kraj": "ITA",
+  "art": "Calvi Noale",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "CD Almuñécar City",
+  "kraj": "ESP",
+  "art": "CD Almuñécar City",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Celtic Castilla",
+  "kraj": "ESP",
+  "art": "Celtic Castilla",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Göfis",
+  "kraj": "AUT",
+  "art": "FC Göfis",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Tabasalu Charma",
+  "kraj": "EST",
+  "art": "Tabasalu JK",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Skanstes SK",
+  "kraj": "LVA",
+  "art": "Skanstes SK",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Academia Rebeja",
+  "kraj": "MDA",
+  "art": "Academia Rebeja",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ },
+ {
+  "nazwa": "Dinamo Ferizaj",
+  "kraj": "KVX",
+  "art": "KF Dinamo Ferizaj",
+  "uwagi": "sprawdzone: kraj i nazwa klubu zgodne z kadrą (artykuł o tym klubie); nazwa artykułu / szukaj dla sportsdb.py"
+ }
+]

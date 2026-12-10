@@ -1,3 +1,4 @@
+import { formacjaAIPodRywala } from "./rownowaga/formacjaAI";
 import { lambdy, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { silaKlubu } from "./swiat";
@@ -6,7 +7,7 @@ import { silaKlubu } from "./swiat";
 // (Ekstraklasa, I–II liga). Kluby zawodowe startują od razu w fazie głównej.
 import { frekwencja } from "./derby";
 import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl, odm } from "./losuj";
-import { autoSklad, FORMACJE, meczZeScenariusza, zagrajMecz } from "./mecz";
+import { autoSklad, meczZeScenariusza, zagrajMecz } from "./mecz";
 import { hakiAsystenta } from "./generatorTaktyki/haki";
 import { planOpraw } from "./oprawy";
 import { zgodaKibicow } from "./kibice";
@@ -468,7 +469,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   const moj = { klubId: s.mojKlub, sklad: skladMoj, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie };
   // audyt r7: rywal gra swoją formacją i nastawieniem jak w lidze (sezon.ts formacjaAI / nastawienieAI — bez importu sezonu, cykl),
   // a nie zawsze 4-4-2 „zrównoważone” (podgląd meczu pokazywał inną formację niż ta, którą rywal grał)
-  const fRyw = Object.keys(FORMACJE)[rywalId.charCodeAt(rywalId.length - 1) % Object.keys(FORMACJE).length] ?? "4-4-2";
+  const fRyw = formacjaAIPodRywala(s, rywalId, s.mojKlub); // N33: formacja pod rywala jak w lidze (rownowaga/formacjaAI)
   const dRen = (s.kluby[rywalId]?.renoma ?? 0) - (s.kluby[s.mojKlub]?.renoma ?? 0);
   const ryw = { klubId: rywalId, sklad: autoSklad(s, rywalId, fRyw), formacja: fRyw, nastawienie: (dRen > 0.25 ? "ofensywne" : dRen < -0.25 ? "obronne" : "zrownowazone") as Nastawienie };
   // #155 Rotacja bramkarzy w pucharze: kluby Ekstraklasy i I ligi we wczesnych rundach często dają szansę drugiemu bramkarzowi

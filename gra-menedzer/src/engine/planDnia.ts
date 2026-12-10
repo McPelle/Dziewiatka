@@ -14,6 +14,7 @@ import { sparingZagraniczny } from "./poprawkiGracza/sparingZagr";
 import { obserwujTestowanych } from "./testy";
 import { imieINazwisko } from "./odmiana";
 import { czTer } from "./audyt2026/rodzaj";
+import { ksieguj } from "./ksiegaFinansow/ksiega"; // łatka 1.6: kategorie księgi (wcześniej „Pozostałe”)
 import { generatorTreninguAktywny } from "./generatorTreningu/rozliczenie"; // urazy treningowe liczy generator (na sesję)
 
 export type RodzajAkt = "trening" | "regeneracja" | "wolne" | "wideo" | "sparing" | "integracja" | "zarzad" | "kibice" | "badania";
@@ -110,7 +111,7 @@ export function wykonajAktywnosc(s: StanGry, a: Aktywnosc, trening: () => string
       return [`🤝 Sparing z ${a.rywal ?? "rywalem z niższej ligi"}: ${gs}:${gr}${gs && strz.length ? ` (gole: ${Array.from({ length: gs }, () => wybierz(strz).nazwisko).join(", ")})` : ""}.`, `Zagrali głównie rezerwowi (${graja.length}) — lepsza forma i zgranie, lekkie zmęczenie.`];
     }
     case "integracja": {
-      const koszt = KATALOG.integracja.koszt!(s); k.kasa -= koszt;
+      const koszt = KATALOG.integracja.koszt!(s); k.kasa -= koszt; ksieguj(s, k.id, -koszt, "premie");
       for (const z of kadra) { z.morale = Math.min(100, z.morale + 5); z.zgranie = Math.min(100, (z.zgranie ?? 80) + 4); z.relacja = Math.min(100, (z.relacja ?? 60) + 2); }
       return [`🎳 Wyjazd integracyjny (${wybierz(["kręgle i pizza", "paintball", "grill nad jeziorem", "kajaki", "escape room"])}): morale +5, zgranie +4. Koszt ${koszt.toLocaleString("pl")} zł.`];
     }
@@ -124,7 +125,7 @@ export function wykonajAktywnosc(s: StanGry, a: Aktywnosc, trening: () => string
     }
     case "kibice": {
       const przych = Math.round([30000, 15000, 8000, 4000, 2000, 1000, 600, 400, 300][Math.min(8, k.poziom - 1)] * (0.7 + Math.random() * 0.6));
-      k.kasa += przych; s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 4);
+      k.kasa += przych; ksieguj(s, k.id, przych, "dzienMeczowy"); s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 4);
       return [`🎉 Dzień otwarty: kibice na treningu, autografy, zdjęcia, sklepik. Zaufanie kibiców +4, przychód ${przych.toLocaleString("pl")} zł.`];
     }
     case "badania":
@@ -179,10 +180,10 @@ function sparingZKlubem(s: StanGry, a: Aktywnosc): string[] {
     if (szansa(0.01)) { z.kontuzja = losInt(1, 2); wp.push(`🤕 ${imieINazwisko(z)} doznał urazu w sparingu (${z.kontuzja} kol.).`); }
   }
   // Pieniądze: gospodarz ma drobne wpływy z biletów, gość płaci za dojazd; gaża dla wyżej notowanego rywala.
-  if (a.uSiebie !== false) { const wplyw = Math.round(Math.max(200, 20000 / Math.pow(2, k.poziom - 1)) * (r.poziom < k.poziom ? 1.6 : 1) / 100) * 100; k.kasa += wplyw; wp.push(`🎟 Bilety na sparing: +${wplyw.toLocaleString("pl")} zł.`); }
-  else { const koszt = Math.round((odlegloscDrogowa(k.miasto, r.miasto, k.woj, r.woj) || 60) * 6 / 10) * 10; k.kasa -= koszt; wp.push(`🚌 Wyjazd na sparing: −${koszt.toLocaleString("pl")} zł.`); }
+  if (a.uSiebie !== false) { const wplyw = Math.round(Math.max(200, 20000 / Math.pow(2, k.poziom - 1)) * (r.poziom < k.poziom ? 1.6 : 1) / 100) * 100; k.kasa += wplyw; ksieguj(s, k.id, wplyw, "bilety"); wp.push(`🎟 Bilety na sparing: +${wplyw.toLocaleString("pl")} zł.`); }
+  else { const koszt = Math.round((odlegloscDrogowa(k.miasto, r.miasto, k.woj, r.woj) || 60) * 6 / 10) * 10; k.kasa -= koszt; ksieguj(s, k.id, -koszt, "wyjazdy"); wp.push(`🚌 Wyjazd na sparing: −${koszt.toLocaleString("pl")} zł.`); }
   // Mecz przyjaźni: sparing z klubem, z którym kibice mają zgodę/układ — wspólna oprawa, wymiana szalików, kibice zadowoleni.
-  { const zg = zgodaKibicow(s, k, r); if (zg) { s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2); if (a.uSiebie !== false) k.kasa += Math.round(Math.max(300, 6000 / Math.pow(2, k.poziom - 1)) / 100) * 100; wp.push(`🤝 Mecz przyjaźni (${zg}) — kibice obu klubów razem na trybunie, wymiana szalików i wspólna oprawa. Zaufanie kibiców w górę.`); } }
+  { const zg = zgodaKibicow(s, k, r); if (zg) { s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2); if (a.uSiebie !== false) { const kw = Math.round(Math.max(300, 6000 / Math.pow(2, k.poziom - 1)) / 100) * 100; k.kasa += kw; ksieguj(s, k.id, kw, "bilety"); } wp.push(`🤝 Mecz przyjaźni (${zg}) — kibice obu klubów razem na trybunie, wymiana szalików i wspólna oprawa. Zaufanie kibiców w górę.`); } }
   // Wypatrzeni u rywala: 1–2 wyróżniających się zawodników trafia do raportów (z obserwacji na żywo — dokładniej niż „na oko").
   {
     const ich = r.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.kontuzja === 0).sort((x, y) => (y.umiej + (y.wiek <= 21 ? (y.potencjal - y.umiej) * 0.6 : 0) + los(-6, 6)) - (x.umiej + (x.wiek <= 21 ? (x.potencjal - x.umiej) * 0.6 : 0) + los(-6, 6)));

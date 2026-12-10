@@ -383,6 +383,7 @@ const liderNaBoisku = (s: StanGry, linia: string[]) => linia.some((id) => s.zawo
 /** Obserwatorzy rozegranych meczów (szybka symulacja i mecz na żywo) — testy spójności statystyk (scripts/statystyki/tester.ts)
  *  oraz minuty zawodników klubów wielozespołowych (engine/rezerwyKlubu/minuty.ts: 450 min w półroczu, zasada 48 h). */
 import { sluchaczeMeczu, type ObserwatorMeczu } from "./rezerwyKlubu/sluchacze"; // liść: bez cyklu importów
+import { PREMIA_ZA_GOLA } from "./generatorFinansow/stawki"; // łatka 1.6: premia za gola wg szczebla (III liga 500 zł)
 export { sluchaczeMeczu, type ObserwatorMeczu };
 export const obserwatorzyMeczu: ObserwatorMeczu[] = [];
 /** Występ zawodnika w meczu zespołu `klubId`: we własnym zespole → z.mecze; w innym zespole klubu (powołanie I↔II↔III,
@@ -774,7 +775,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       if (d.klubId === s.mojKlub && [25, 50, 100, 150, 200].includes(strzelec.goleKariera)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `⚽ Rekord: ${imieINazwisko(strzelec)} strzelił ${strzelec.goleKariera}. gola w karierze!` });
       strzelec.forma = Math.min(5, strzelec.forma + 0.6); // gol napędza gorącą passę
       // Premia kontraktowa za gola (zawodowcy, poziom 1–4) — wypłacana z kasy klubu, podnosi morale.
-      { const pr = [25000, 12000, 5000, 2000][s.kluby[d.klubId].poziom - 1] ?? 0;
+      { const pr = PREMIA_ZA_GOLA[s.kluby[d.klubId].poziom - 1] ?? 0;
         if (pr) { s.kluby[d.klubId].kasa -= pr; strzelec.morale = Math.min(100, strzelec.morale + 1); } }
       goleM.set(strzelec.id, (goleM.get(strzelec.id) ?? 0) + 1);
       const ev: Zdarzenie = { min, klubId: d.klubId, typ: "gol", zawodnikId: strzelec.id, opis: karny ? "rzut karny" : wolny ? "rzut wolny" : rozny ? "główką po rzucie rożnym" : rodz === "glowa" ? "główką" : rodz === "dystans" ? "strzał z dystansu" : "" };
@@ -939,7 +940,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     if (g.typ === "samoboj") { zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "samoboj", zawodnikId: g.strzelec, opis: "gol samobójczy" }); continue; }
     const z = s.zawodnicy[g.strzelec]; if (!z) continue;
     if (wInnymZespole(z, g.klubId)) z.goleRezerwy = (z.goleRezerwy ?? 0) + 1; else z.gole++; z.goleKariera = (z.goleKariera ?? 0) + 1; z.forma = Math.min(5, z.forma + 0.6);
-    const pr = [25000, 12000, 5000, 2000][s.kluby[g.klubId].poziom - 1] ?? 0; if (pr) { s.kluby[g.klubId].kasa -= pr; z.morale = Math.min(100, z.morale + 1); }
+    const pr = PREMIA_ZA_GOLA[s.kluby[g.klubId].poziom - 1] ?? 0; if (pr) { s.kluby[g.klubId].kasa -= pr; z.morale = Math.min(100, z.morale + 1); }
     goleM.set(z.id, (goleM.get(z.id) ?? 0) + 1);
     zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "gol", zawodnikId: z.id, opis: g.typ === "karny" ? "rzut karny" : opisSposobuZKodu(g.akcja), ...(g.akcja ? { akcja: g.akcja } : {}) }); // kod akcji z relacji na żywo (generatorAkcji/tla.ts)
     if (g.typ === "karny") zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "karny", zawodnikId: z.id, opis: "wykorzystany" });

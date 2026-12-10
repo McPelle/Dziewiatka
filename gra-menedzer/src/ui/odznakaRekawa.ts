@@ -422,5 +422,7 @@ export function uriOdznakiRozgrywek(e: Extract<Emblemat, { typ: "odznaka" }>): O
     case "gwiazdki": return odzGwiazdki(e.liczba ?? 1);
     case "uefaFundacja": return uriOdznakiTekstowej("UEFA FOUNDATION", "#ffffff", "#0b1d4f"); // zapas (obraz wierny: odznakiOficjalne)
     case "zwyciezcaEuro": return odzEuro(e.rok);
+    // liga zagraniczna: tylko prawdziwy znak (ui/naszywkiZagraniczne.ts) — nigdy rysowana odznaka zastępcza; tu pusty obraz
+    case "ligaZagraniczna": return { uri: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E", prop: 1 };
   }
 }

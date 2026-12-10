@@ -312,6 +312,43 @@ export function nagrodyIndywidualneSezonu(s: StanGry, ligaMoja: Liga, tabMoja: {
 
 // ———————————————————————————— NAGRODY MIESIĘCZNE ————————————————————————————
 
+/** Okres nagrody „miesiąca” dla każdej kolejki (N13). Zwykle miesiąc kalendarzowy, ale samotna końcówka rundy
+ *  na początku miesiąca (wszystkie kolejki ≤ 10. dnia, potem przerwa > 30 dni albo koniec sezonu) dołącza do poprzedniego
+ *  miesiąca („listopad–grudzień 2026”), a samotny początek rundy pod koniec miesiąca (wszystkie ≥ 20. dnia, przed nim
+ *  przerwa > 30 dni albo start sezonu) — do następnego („styczeń–luty 2027”). Tak jak w realnych plebiscytach Ekstraklasy. */
+export function miesiaceKolejek(daty: Date[]): string[] {
+  const DZ = 86400000;
+  const mk = (d: Date) => d.getFullYear() * 12 + d.getMonth();
+  // grupy kolejnych kolejek w tym samym miesiącu
+  const grupy: { od: number; do: number }[] = [];
+  for (let i = 0; i < daty.length; i++) {
+    const g = grupy[grupy.length - 1];
+    if (g && mk(daty[g.do]) === mk(daty[i])) g.do = i; else grupy.push({ od: i, do: i });
+  }
+  const etyk = (d: Date) => `${MIES[d.getMonth()]} ${d.getFullYear()}`;
+  const scal: { od: number; do: number; nazwa: string }[] = grupy.map((g) => ({ ...g, nazwa: etyk(daty[g.od]) }));
+  for (let gi = 0; gi < scal.length; gi++) {
+    const g = scal[gi];
+    const poGap = g.do + 1 >= daty.length || daty[g.do + 1].getTime() - daty[g.do].getTime() > 30 * DZ;
+    const przedGap = g.od === 0 || daty[g.od].getTime() - daty[g.od - 1].getTime() > 30 * DZ;
+    const wszystkieWczesne = daty.slice(g.od, g.do + 1).every((d) => d.getDate() <= 10);
+    const wszystkiePozne = daty.slice(g.od, g.do + 1).every((d) => d.getDate() >= 20);
+    const pop = scal[gi - 1], nast = scal[gi + 1];
+    if (wszystkieWczesne && poGap && !przedGap && pop && mk(daty[pop.do]) === mk(daty[g.od]) - 1) {
+      const p = daty[pop.od], k = daty[g.do];
+      pop.nazwa = p.getFullYear() === k.getFullYear() ? `${MIES[p.getMonth()]}–${MIES[k.getMonth()]} ${k.getFullYear()}` : `${etyk(p)} – ${etyk(k)}`;
+      pop.do = g.do; scal.splice(gi, 1); gi--;
+    } else if (wszystkiePozne && przedGap && !poGap && nast && mk(daty[nast.od]) === mk(daty[g.do]) + 1) {
+      const p = daty[g.od], k = daty[nast.do];
+      nast.nazwa = p.getFullYear() === k.getFullYear() ? `${MIES[p.getMonth()]}–${MIES[k.getMonth()]} ${k.getFullYear()}` : `${etyk(p)} – ${etyk(k)}`;
+      nast.od = g.od; scal.splice(gi, 1); gi--;
+    }
+  }
+  const out: string[] = [];
+  for (const g of scal) for (let i = g.od; i <= g.do; i++) out[i] = g.nazwa;
+  return out;
+}
+
 /** Piłkarz/Młodzieżowiec Miesiąca PKO BP Ekstraklasy i Piłkarz Miesiąca Betclic 1. Ligi — po ostatniej kolejce miesiąca kalendarzowego
  *  (data kolejki z kalendarza szczebla). Dorobek liczony od migawki z poprzedniego miesiąca. Wołane po każdej kolejce gracza. */
 export function nagrodyMiesieczne(s: StanGry, r: number, liczbaKolejek: number) {
@@ -319,9 +356,10 @@ export function nagrodyMiesieczne(s: StanGry, r: number, liczbaKolejek: number) 
     const kal = kalendarzSzczebla(liga.nazwa, liga.poziom);
     const n = liga.terminarz.length || liczbaKolejek;
     if (r >= n) continue;
-    const d = dateKolejki(s.sezon, n, r, kal), dn = r + 1 < n ? dateKolejki(s.sezon, n, r + 1, kal) : null;
-    if (dn && dn.getMonth() === d.getMonth()) continue; // miesiąc jeszcze trwa
-    const mies = `${MIES[d.getMonth()]} ${d.getFullYear()}`;
+    const daty = Array.from({ length: n }, (_, i) => dateKolejki(s.sezon, n, i, kal));
+    const grupy = miesiaceKolejek(daty);
+    if (r + 1 < n && grupy[r + 1] === grupy[r]) continue; // miesiąc (okres nagrody) jeszcze trwa
+    const mies = grupy[r];
     s.miesiacLigi ??= {};
     const klucz = liga.poziom === 1 ? "E" : "L1";
     const snap = s.miesiacLigi[klucz]?.sezon === s.sezon ? s.miesiacLigi[klucz].snap : {};

@@ -159,6 +159,7 @@ export function porzadkujKadreAI(s: StanGry, k: Klub, cel: number, okno: boolean
   for (const z of kand) {
     if (drogi.length >= nadmiar) break;
     const teraz = kadra();
+    if (z.poz === "BR" && teraz.filter((x) => x.poz === "BR").length <= MIN_POZ.BR) continue; // #78: drugi bramkarz zostaje zawsze (inaczej co tydzień podpisywany i skreślany na nowo)
     if (!poza.has(z.id)) {
       if (teraz.filter((x) => x.poz === z.poz).length <= MIN_POZ[z.poz]) continue;
       if (minMlodych && liczySieJakoMlodziezowiec(z, k.poziom, s.sciezka) && teraz.filter((x) => liczySieJakoMlodziezowiec(x, k.poziom, s.sciezka)).length <= minMlodych) continue;

@@ -6,7 +6,7 @@ import {
   ATR, DEF, NAZWA_GRUPY, ROLE, charakterCzlonka, jakosc, kursDla, licencjaWazna, nazwaKw, nazwaRoli, negocjuj, obowiazkiTrenera, obsadaLawki,
   odpowiedzSztabu, odprawa, przedluz, przydzielZadanie, roleDoObsadzenia, rynekRoli, stanPersonelu, ustawFiguranta, wymogiPersonelu,
   wyslijNaKurs, zatrudnij, zLicencjaPierwszego, zwolnij, poziomZAtr, wymaganaTrenera,
-  GRUPY as GRUPY_MLODZ, IKONA_ROLI, glebokosc, kadraAkademii, kursTreneraGrupy, limitRoli, spelniaGrupy, stazeDla, tytulOsoby, wyslijNaStaz, wymaganaGrupy,
+  GRUPY as GRUPY_MLODZ, IKONA_ROLI, glebokosc, kadraAkademii, kursTreneraGrupy, mnoznikGrupy, limitRoli, spelniaGrupy, stazeDla, tytulOsoby, wyslijNaStaz, wymaganaGrupy,
   type CzlonekSztabu, type FormaUmowy, type GrupaPersonelu, type KandydatSztabu, type RolaPersonelu, type WynikNegocjacji,
 } from "../../engine/generatorSztabu";
 import { rozmowcaPracownik, type Rozmowca } from "../../engine/generatorRozmow";
@@ -346,13 +346,13 @@ function KadraAkademii({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   if (!kadra.length) return <Text style={[st.maly, { marginTop: 8 }]}>Klub nie prowadzi grup młodzieżowych.</Text>;
   return (
     <View>
-      <Text style={[st.maly, { marginTop: 8, fontSize: 12 }]}>Trener grupy wpływa na rozwój juniorów w jej wieku. Brak wymaganej licencji to gorsze szkolenie i problem przy certyfikacji akademii.</Text>
+      <Text style={[st.maly, { marginTop: 8, fontSize: 12 }]}>Trener grupy wpływa na rozwój juniorów w jej wieku — dobry trener daje dużo, każdy kolejny asystent coraz mniej. Brak wymaganej licencji to gorsze szkolenie i problem przy certyfikacji akademii. Na kurs kolejnego stopnia trener idzie po roku pracy z obecną licencją; w czasie kursu (zjazdy) poświęca grupie mniej czasu. Najlepsi mogą awansować do sztabu pierwszej drużyny.</Text>
       {GRUPY_MLODZ.filter((g) => kadra.some((t) => t.grupa === g.kod)).map((g) => {
         const os = kadra.filter((t) => t.grupa === g.kod).sort((a, b) => (a.funkcja === "trener" ? -1 : 1) - (b.funkcja === "trener" ? -1 : 1));
         const wym = wymaganaGrupy(s, g.kod);
         return (
           <View key={g.kod} style={[st.karta, { marginHorizontal: 0, marginTop: 8, padding: 10 }]}>
-            <View style={[st.wiersz, { justifyContent: "space-between" }]}><Text style={[st.tekst, { fontWeight: "800" }]}>{g.nazwa}</Text><Text style={st.maly}>wymóg: {wym}</Text></View>
+            <View style={[st.wiersz, { justifyContent: "space-between" }]}><Text style={[st.tekst, { fontWeight: "800" }]}>{g.nazwa}</Text><Text style={st.maly}>wymóg: {wym} · rozwój {(() => { const m = mnoznikGrupy(s, os); return `${m >= 1 ? "+" : "−"}${Math.abs((m - 1) * 100).toFixed(1).replace(".", ",")}%`; })()}</Text></View>
             {os.map((t) => { const ok = t.funkcja !== "trener" || spelniaGrupy(s, t); return (
               <View key={t.id} style={[st.wiersz, { gap: 8, marginTop: 6, marginLeft: t.funkcja === "trener" ? 0 : 12 }]}>
                 <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={t.id} seed={`${t.imie} ${t.nazwisko}`} dna={t.dna} rozmiar={30} plec={t.plec} wiek={t.wiek} rola="sztab" />
@@ -361,7 +361,7 @@ function KadraAkademii({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                   <View style={[st.wiersz, { gap: 6 }]}><Text style={[st.maly, { color: ok ? K.szary : K.czerwony }]}>{t.licencja}{t.kurs ? ` → kurs ${t.kurs.licencja} (${odm(t.kurs.dni, "dzień", "dni", "dni")})` : ""} · {t.forma === "spolecznie" ? "społecznie" : `${zl(t.pensja)}/tydz.`}</Text><Gwiazdki wartosc={t.q} rozmiar={10} /></View>
                   {t.smaczki.map((x) => <Text key={x} style={[st.maly, { fontStyle: "italic", fontSize: 11 }]}>{x}</Text>)}
                 </View>
-                {!t.kurs && !t.l2r && <Chip t="Kurs" on={() => { info(kursTreneraGrupy(s, t.id)); odswiez(); }} />}
+                {!t.kurs && !t.l2r && <Chip t="Kurs" on={() => { const e = kursTreneraGrupy(s, t.id); info(e ?? (t.kurs ? `${t.imie} ${t.nazwisko} zaczyna kurs ${t.kurs.licencja}: ${odm(t.kurs.dni, "dzień", "dni", "dni")}, koszt ${zl(t.kurs.koszt)}.` : null)); odswiez(); }} />}
               </View>
             ); })}
           </View>

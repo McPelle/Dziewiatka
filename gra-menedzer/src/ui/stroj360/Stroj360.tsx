@@ -158,7 +158,7 @@ export function Okno360({ widoczny, onZamknij, opcje }: { widoczny: boolean; onZ
   if (!widoczny) return null;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onZamknij}>
-      <View style={{ flex: 1, backgroundColor: "rgba(3,6,10,0.94)", paddingTop: 10, paddingHorizontal: 10, paddingBottom: 12 }}>
+      <View style={{ flex: 1, backgroundColor: "rgba(3,6,10,0.94)", paddingTop: 10, paddingHorizontal: 10, ...web({ paddingTop: "max(10px, env(safe-area-inset-top))" }) }}>
         <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8, maxWidth: 720, width: "100%", alignSelf: "center" }}>
           <Text style={{ flex: 1, color: K.tekst, fontSize: 16, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={1}>{opcje.tytul ?? "Strój 360°"}</Text>
           <PrzyciskZamknij onPress={onZamknij} etykieta="Zamknij podgląd stroju" />
@@ -168,11 +168,25 @@ export function Okno360({ widoczny, onZamknij, opcje }: { widoczny: boolean; onZ
     </Modal>
   );
 }
+// Okno na telefonie (zgłoszenie 1.6: iPhone ucinał dolne przełączniki): podgląd 3D o elastycznej wysokości + przewijana część
+// sterowania z dolną bezpieczną strefą. Scena w pełnym widoku łapie dotyk (touch-action: none — obrót palcem), więc przewija
+// się, ciągnąc palcem po przełącznikach; dlatego scena zostawia na telefonie ok. 40% wysokości na widoczne przełączniki.
+/** Wysokość sceny w oknie 360° dla obszaru w × h (px). */
+export function wysokoscSceny360(w: number, h: number): number {
+  const reszta = h - (w < 420 ? 118 : 96);
+  const udzial = w < 600 || h < 760 ? 0.6 : 0.74;
+  return Math.max(220, Math.min(reszta, Math.round(h * udzial)));
+}
 function OknoTresc({ opcje }: { opcje: Opcje360 }) {
   const [rozm, setRozm] = useState<{ w: number; h: number } | null>(null);
   return (
     <View style={{ flex: 1, maxWidth: 720, width: "100%", alignSelf: "center" }} onLayout={(e) => setRozm({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      {rozm ? <Stroj360 {...opcje} pelny szer={rozm.w} wys={Math.max(240, rozm.h - (rozm.w < 420 ? 118 : 96))} /> : null}
+      {rozm ? (
+        <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingBottom: 16, ...web({ paddingBottom: "max(16px, calc(env(safe-area-inset-bottom, 0px) + 12px))" }) }}>
+          <Stroj360 {...opcje} pelny szer={rozm.w} wys={wysokoscSceny360(rozm.w, rozm.h)} />
+        </ScrollView>
+      ) : null}
     </View>
   );
 }

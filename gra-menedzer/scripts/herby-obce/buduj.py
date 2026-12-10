@@ -76,6 +76,36 @@ def main():
         if all(x in C for x in h): continue
         nazwy_kraj[n] = {x: nazwy[n] for x in h if x in C}
         del nazwy[n]
+    # TheSportsDB (sportsdb.py) — zapas dla nazw bez herbu z uefa.com i Wikipedii: pewne dopasowanie (piłka nożna, kraj klubu = kraj
+    # z kadry, człony nazwy, jeden wynik), herb wycięty i sprawdzony testem strażnika; wpinany tylko tam, gdzie nie ma innego źródła.
+    # Nazwa używana w kilku krajach → tylko z krajem (HERB_OBCE_NAZWY_KRAJ), jak wyżej.
+    SR = wczytaj("sdb_rozw.json")
+    for n, r in SR.items():
+        if not r.get("slug") or not os.path.exists(os.path.join(GRA, "assets/herby/obce", r["slug"] + ".png")):
+            continue
+        kod = (r.get("kod") or "").upper()
+        if n in nazwy or (n in nazwy_kraj and (not kod or kod in nazwy_kraj[n])):
+            continue
+        if n in nazwy_kraj and kod:  # ten sam kraj innym kodem (VIN/SVG) — herb już jest (Wikipedia/uefa.com ma pierwszeństwo)
+            rodz = kody_uefa(kod) | next((g for g in ({"SVG", "VIN"}, {"NCA", "NIC"}, {"SUD", "SDN"}, {"NIG", "NER"}, {"MALAYSIA", "MAS", "MYS"},
+                                                     {"MACAU", "MAC"}, {"KVX", "KOS", "XKX"}, {"CHA", "TCD"}, {"TAH", "PYF"}) if kod in g), set())
+            ten_sam = [kl for x, kl in nazwy_kraj[n].items() if x in rodz]
+            if ten_sam:
+                nazwy_kraj[n][kod] = ten_sam[0]; nie.pop(n, None); continue
+        kl = "obcy-" + r["slug"]
+        z = zrodla.setdefault(kl, {"plik": r["badge"], "wiki": "thesportsdb.com", "opis": f"https://www.thesportsdb.com/team/{r['id']}",
+                                   "licencja": "logotyp klubu (znak towarowy) — TheSportsDB", "nonfree": True,
+                                   "artykuly": [f"thesportsdb:{r['id']} {r['team']} ({r.get('kraj')}, {r.get('liga')})"], "q": [], "nazwy": []})
+        z["nazwy"].append(n); nie.pop(n, None)
+        # kraje z danych gry bywają po polsku („Hiszpania”) — to ten sam kraj co kod klubu, nie drugi klub o tej nazwie
+        pl_kod = {"NIEMCY": "GER", "HISZPANIA": "ESP", "CZECHY": "CZE", "SŁOWACJA": "SVK", "PORTUGALIA": "POR", "UKRAINA": "UKR",
+                  "AUSTRIA": "AUT", "TURCJA": "TUR", "BUŁGARIA": "BUL", "JAPONIA": "JPN", "KOREA PŁD.": "KOR", "KAZACHSTAN": "KAZ",
+                  "RUMUNIA": "ROU", "GRUZJA": "GEO", "AZERBEJDŻAN": "AZE", "SZWECJA": "SWE", "CYPR": "CYP"}
+        inne = {pl_kod.get(x.upper(), x.upper()) for x in N.get(n, {}).get("kraje", [])} - {kod}
+        if n in nazwy_kraj or (kod and len(inne) > 0):
+            nazwy_kraj.setdefault(n, {})[kod] = kl
+        else:
+            nazwy[n] = kl
     # etykiety (jednoznaczne) — ta sama nazwa w innych miejscach gry (transfery z generatora, wiadomości)
     et = {}
     for q, kl in qklucz.items():

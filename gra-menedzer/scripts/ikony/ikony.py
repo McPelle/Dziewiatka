@@ -5,6 +5,10 @@ import base64, io, os, re, sys
 from PIL import Image, ImageDraw, ImageFilter
 
 G = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Herb z generatora studia grafiki (scripts/studio-grafiki/generatory/logoGry, `komponuj.py wepnij N`) ma własne, dopracowane
+# ikony (osobne tło, strefy bezpieczne iOS/Android, favicon) — znacznik assets/ikona/wersja.txt: nie nadpisujemy ich tutaj.
+if os.path.exists(os.path.join(G, 'assets/ikona/wersja.txt')):
+    print('ikony z generatora logoGry (assets/ikona/wersja.txt) — bez zmian'); sys.exit(0)
 src = open(os.path.join(G, 'src/ui/zasoby/logo.ts'), encoding='utf-8').read()
 m = re.search(r'LOGO_TARCZA\s*=\s*"data:image/[a-z]+;base64,([^"]+)"', src)
 if not m: sys.exit('brak LOGO_TARCZA w logo.ts')

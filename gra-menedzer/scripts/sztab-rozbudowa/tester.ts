@@ -13,7 +13,7 @@ import {
   stanPersonelu, tytulOsoby, widelki, wymogiPersonelu, wyslijNaStaz, stazeDla, zatrudnij, zwolnij, pulapPlac, przelicz, type CzlonekSztabu, type RolaPersonelu,
 } from "../../src/engine/generatorSztabu";
 import { nowyCzlonek, kontekstKlubu } from "../../src/engine/generatorSztabu/osoby";
-import { GRUPY, grupyKlubu, kadraAkademii, spelnia as spelniaGrupy, wplywGrupy, wymaganaGrupy } from "../../src/engine/generatorSztabu/akademiaKadra";
+import { GRUPY, grupyKlubu, kadraAkademii, kursTreneraGrupy, mnoznikGrupy, spelnia as spelniaGrupy, wkladTrenera, wplywGrupy, wymaganaGrupy, type TrenerGrupy } from "../../src/engine/generatorSztabu/akademiaKadra";
 import type { StanGry } from "../../src/engine/types";
 
 const argv = process.argv.slice(2);
@@ -88,6 +88,7 @@ function probka(ziarno: number) {
     log(`   akademia: ${gr.join(", ") || "—"} · ${kad.length} trenerów (${kad.filter((t) => t.l2r).length} wspólnych z modułem licencji akademii), bez wymaganej licencji: ${nieSp.map((t) => `${t.grupa} ${t.licencja}<${wymaganaGrupy(s, t.grupa)}`).join(", ") || "—"}`);
     const mn = gr.map((g) => { const w = GRUPY.find((x) => x.kod === g)!.wiek[0]; return `${g} ×${wplywGrupy(s, { wiek: w, poz: "S" } as never).toFixed(3)}`; });
     log(`   rozwój juniorów (mnożnik grupy): ${mn.join(", ")}`);
+    spojnoscL2R(s, et);
     for (const g of gr) { const v = wplywGrupy(s, { wiek: GRUPY.find((x) => x.kod === g)!.wiek[0], poz: "S" } as never); if (!(v >= 0.9 && v <= 1.12)) blad(`${et}: mnożnik grupy ${g} = ${v}`); }
     // AI też buduje sztab
     const rywal = s.ligi[k.poziom - 1].kluby.find((x) => x !== k.id)!;
@@ -99,6 +100,33 @@ function probka(ziarno: number) {
     if (new Set(r.map((x) => x.dna)).size !== r.length) blad(`${et}: rynek — powtórzone DNA`);
     for (const c of r) sprawdzOsobe(c, `${et} rynek`);
   }
+}
+
+/** Etap 2: trenerzy grup z modułu licencji akademii (lista2Reszta) to te same osoby; koordynator = koordynator akademii sztabu. */
+function spojnoscL2R(s: StanGry, et: string) {
+  const st = stanPersonelu(s);
+  const ak = s.lista2Reszta?.akademia?.klubId === s.mojKlub ? s.lista2Reszta.akademia : undefined;
+  const k = s.kluby[s.mojKlub];
+  const objeta = !k.rezerwaDla && (k.poziom === 1 || (k.juniorPoziom ?? k.poziom) <= 2);
+  if (objeta && !ak) { blad(`${et}: klub objęty wymogami, a moduł licencji akademii nie istnieje na starcie`); return; }
+  if (!ak) return;
+  const kad = st.kadraAkademii ?? [];
+  const map: Record<string, string> = { U19: "U19", U17: "U17", U15: "U15", U13: "U13", U10: "U11" };
+  for (const t of ak.trenerzy) {
+    if (t.rola === "koordynator") {
+      const c = st.osoby.find((o) => o.rola === "koordynatorAkademii");
+      if (!c || c.id !== t.id || c.dna !== t.dna) blad(`${et}: koordynator szkolenia ${t.nazwisko} ≠ koordynator akademii w sztabie (${c?.nazwisko ?? "brak"})`);
+      continue;
+    }
+    const g = map[t.rola];
+    if (!grupyKlubu(s, k.id).includes(g as never)) continue;
+    const x = kad.find((y) => y.id === t.id);
+    if (!x || x.grupa !== g || x.funkcja !== "trener" || x.licencja !== t.licencja) blad(`${et}: trener ${t.rola} ${t.nazwisko} nie jest I trenerem grupy ${g} w kadrze akademii`);
+  }
+  const ids = [...st.osoby.map((o) => o.id), ...kad.map((o) => o.id)];
+  const dup = ids.filter((id, i) => ids.indexOf(id) !== i && !st.osoby.some((o) => o.rola === "koordynatorAkademii" && o.id === id));
+  if (dup.length) blad(`${et}: ta sama osoba dwa razy: ${dup.join(", ")}`);
+  log(`   spójność: ${kad.filter((t) => t.l2r).length}/${ak.trenerzy.filter((t) => t.rola !== "koordynator").length} trenerów z modułu licencji, koordynator ${st.osoby.find((o) => o.rola === "koordynatorAkademii")?.nazwisko ?? "—"}`);
 }
 
 /** Malejące zwroty i mierzalność: dokładamy kolejnych fizjoterapeutów/skautów i patrzymy na premie. */
@@ -136,6 +164,39 @@ function wplyw(ziarno: number) {
   for (const kand of r) { const w = zatrudnij(s, kand, { pensja: Math.max(kand.oczekiwania, 100), lata: 2 }); if (w) { odm++; log(`   zatrudnienie odrzucone: ${w}`); sprawdzTekst(w, "odmowa etatu"); break; } }
   if (!odm) blad("limit II asystentów nie zadziałał");
   log(`   pułap płac ${pulapPlac(s)} zł/tydz., kasa ${Math.round(k2.kasa)}`);
+  // akademia: krzywa I trenera i kolejni asystenci — malejące zwroty, kurs (czas, koszt, rok praktyki), na kilku szczeblach
+  const kr = [1, 2, 3, 4, 5].map(wkladTrenera); const dk = kr.slice(1).map((v, i) => v - kr[i]);
+  log(`   akademia: wkład I trenera q1–5 ${kr.map((v) => `+${(v * 100).toFixed(1)}%`).join(" ")} (przyrosty ${dk.map((v) => (v * 100).toFixed(1)).join(", ")})`);
+  if (dk.some((v, i) => i && v >= dk[i - 1])) blad("akademia: brak malejących zwrotów jakości I trenera");
+  const baza: TrenerGrupy = { id: "x", imie: "A", nazwisko: "B", plec: "M", dna: 1, wiek: 40, grupa: "U17", funkcja: "trener", licencja: "UEFA A", q: 3, od: s.sezon, pensja: 0, forma: "etat", smaczki: [] };
+  const mm = [0, 1, 2, 3].map((n) => mnoznikGrupy(s, [baza, ...Array.from({ length: n }, (_, i) => ({ ...baza, id: `a${i}`, funkcja: "asystent" as const, q: 3 }))]));
+  const da = mm.slice(1).map((v, i) => v - mm[i]);
+  log(`   akademia: asystenci 0–3 ×${mm.map((v) => v.toFixed(3)).join(" → ×")}`);
+  if (da.some((v, i) => i && v >= da[i - 1]) || da[0] <= 0) blad("akademia: asystenci bez malejących zwrotów");
+  for (const [poz, re, et] of [SZCZEBLE[0], SZCZEBLE[3], SZCZEBLE[5]]) {
+    const s2 = start(ziarno, poz, re); const st2 = stanPersonelu(s2); const kk = s2.kluby[s2.mojKlub];
+    const kad = st2.kadraAkademii ?? [];
+    const sr = kad.length ? grupyKlubu(s2, kk.id).map((g) => wplywGrupy(s2, { wiek: GRUPY.find((x) => x.kod === g)!.wiek[0], poz: "S" } as never)) : [];
+    log(`   ${et}: ${kad.length} trenerów grup od startu, średni mnożnik ×${(sr.reduce((a, b) => a + b, 0) / Math.max(1, sr.length)).toFixed(3)}`);
+    if (!kad.length && grupyKlubu(s2, kk.id).length) blad(`${et}: kadra akademii nie powstała na starcie kariery`);
+    const t = kad.find((x) => !x.l2r && !x.kurs);
+    if (t) {
+      kk.kasa += 100000; const k0 = kk.kasa; const lic0 = t.licencja; t.licOd = s2.sezon;
+      const e1 = kursTreneraGrupy(s2, t.id);
+      const wymRok = ["Grassroots C"].includes(lic0) ? null : e1;
+      if (lic0 !== "Grassroots C" && lic0 !== "UEFA Elite Youth A" && !wymRok) blad(`${et}: kurs bez roku praktyki`);
+      t.licOd = s2.sezon - 2; t.kurs = undefined;
+      const e2 = kursTreneraGrupy(s2, t.id);
+      if (e2 && lic0 !== "UEFA Elite Youth A") blad(`${et}: kurs odrzucony: ${e2}`);
+      if (t.kurs) {
+        const dni = t.kurs.dni; const q0 = t.q;
+        for (let i = 0; i < dni + 1; i++) dalejDzien(s2);
+        const po = stanPersonelu(s2).kadraAkademii?.find((x) => x.id === t.id);
+        log(`   ${et}: kurs ${lic0} → ${t.kurs?.licencja ?? po?.licencja} (${dni} dni, ${Math.round(k0 - kk.kasa)} zł z dniami gry) — po kursie ${po?.licencja}, q ${q0}→${po?.q}`);
+        if (po && po.licencja === lic0) blad(`${et}: kurs nie podniósł licencji`);
+      }
+    }
+  }
 }
 
 /** Migracja: stary zapis (personel w wersji 1, bez nowych ról) → wersja 2 bez utraty osób. */
@@ -158,6 +219,10 @@ function migracja(ziarno: number) {
     if (st2.wersja !== 2) blad(`${et}: wersja obsady ${st2.wersja}`);
     log(`   ${et}: ${ids.length} → ${st2.osoby.length} osób (nowe: ${st2.osoby.filter((o) => nowe.has(o.rola)).map((o) => o.rola).join(", ") || "brak"})`);
     // hotseat: drugi odczyt deterministyczny
+    // etap 2: zapis bez kadry akademii (sprzed 1.7) — po wczytaniu trenerzy grup są od razu i zgodni z modułem licencji
+    const s4 = JSON.parse(tekst) as StanGry; delete s4.personel!.kadraAkademii;
+    const s5 = zapisZTekstu(JSON.stringify(s4));
+    if (s5) { const st5 = stanPersonelu(s5); if (!st5.kadraAkademii?.length && grupyKlubu(s5, s5.mojKlub).length) blad(`${et}: migracja nie odtworzyła kadry akademii`); spojnoscL2R(s5, `${et} (migracja)`); }
     const s3 = zapisZTekstu(tekst)!; const st3 = stanPersonelu(s3);
     if (JSON.stringify(st3.osoby.map((o) => o.id)) !== JSON.stringify(st2.osoby.map((o) => o.id))) blad(`${et}: migracja niedeterministyczna`);
   }
@@ -190,10 +255,16 @@ function sezony(ziarno: number) {
         }
         dalejDzien(s);
         for (const w of s.personel!.dziennik) { const kl = `${w.dzien}|${w.tekst}`; if (widziane.has(kl)) continue; widziane.add(kl); sprawdzTekst(w.tekst, `${et} dziennik`);
-          inc(/ankieta/.test(w.tekst) ? "ankieta" : /Komisja/.test(w.tekst) ? "komisja" : /Wakat/.test(w.tekst) ? "wakat" : /staż|wrócił|wróciła/.test(w.tekst) ? "staz" : /Nieporozumienie/.test(w.tekst) ? "nieporozumienie" : "inne"); }
+          inc(/czerwoną kartkę/.test(w.tekst) ? "kartkaTrenera" : /z trybuny/.test(w.tekst) ? "asystentNaLawce" : /pensji|podwyżk/.test(w.tekst) ? "podwyzka" : /akademii.*sztab|sztabu pierwszej/.test(w.tekst) ? "awansAkademia" : /egzamin — licencja/.test(w.tekst) ? "kursAkademii" : /reprezentacji/.test(w.tekst) ? "goscReprezentant" : /ankieta/.test(w.tekst) ? "ankieta" : /Komisja/.test(w.tekst) ? "komisja" : /Wakat/.test(w.tekst) ? "wakat" : /staż|wrócił|wróciła/.test(w.tekst) ? "staz" : /Nieporozumienie/.test(w.tekst) ? "nieporozumienie" : "inne"); }
       }
       const st = stanPersonelu(s); const k = s.kluby[s.mojKlub];
       for (const c of st.osoby) sprawdzOsobe(c, `${et} sezon ${s.sezon}`);
+      const kad = kadraAkademii(s, st);
+      for (const g of grupyKlubu(s, k.id)) if (!kad.some((t) => t.grupa === g && t.funkcja === "trener")) blad(`${et}: po sezonie grupa ${g} bez I trenera`);
+      spojnoscL2R(s, `${et} sezon ${s.sezon}`);
+      // gracz wysyła na kurs jednego trenera akademii na sezon
+      const kand = kad.find((t) => !t.l2r && !t.kurs && t.licencja !== "UEFA Elite Youth A");
+      if (kand) { const e = kursTreneraGrupy(s, kand.id); inc(e ? "kursOdmowa" : "kursStart"); }
       const ef = efektyPersonelu(s, st);
       for (const v of Object.values(ef)) if (typeof v === "number" && !Number.isFinite(v)) blad(`${et}: NaN w efektach po sezonie`);
       if (!Number.isFinite(k.kasa)) blad(`${et}: kasa NaN`);

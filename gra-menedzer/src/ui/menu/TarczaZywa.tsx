@@ -8,7 +8,8 @@
 // Poza webem / bez canvasa — dawny, statyczny obraz tarczy.
 import { useEffect, useRef, useState } from "react";
 import { Image, Platform, View } from "react-native";
-import { LOGO_TARCZA, LOGO_TARCZA_WH } from "../zasoby/logo";
+import { LOGO_TARCZA, LOGO_TARCZA_3D, LOGO_TARCZA_WH } from "../zasoby/logo";
+import { HerbZywy } from "./HerbZywy";
 import { lekkaGrafika } from "../leniwe/grafika";
 import { poraDnia } from "./poraDnia";
 
@@ -62,7 +63,12 @@ function pilka(g: CanvasRenderingContext2D, a: number) {
   g.restore();
 }
 
+/** Logo gry w menu i na ekranie ładowania: herb 3D ze studia grafiki (LOGO_TARCZA_3D) albo dawna tarcza z żywym boiskiem. */
 export function TarczaZywa({ szer = 132, miasto }: { szer?: number; miasto?: string }) {
+  return LOGO_TARCZA_3D ? <HerbZywy szer={szer} /> : <TarczaBoisko szer={szer} miasto={miasto} />;
+}
+
+function TarczaBoisko({ szer = 132, miasto }: { szer?: number; miasto?: string }) {
   const wys = szer * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0];
   const [rama, setRama] = useState<string | null>(null);
   const host = useRef<any>(null);

@@ -179,19 +179,19 @@ export function tydzienListy2c(s: StanGry, r: number, n: number): string[] {
   const dlug = -k.kasa;
 
   // #129 Sprzęt sportowy co sezon: piłki, stroje, znaczniki, siatki — koszt rośnie ze szczeblem.
-  if (r === 0 && p.sprzet !== s.sezon) { p.sprzet = s.sezon; const kw = [0, 90000, 45000, 22000, 9000, 5000, 3200, 2200, 1500, 1100][Math.min(9, k.poziom)] ?? 1100; k.kasa -= kw; out.push(`⚽ Sprzęt na sezon (piłki meczowe i treningowe, komplety strojów, siatki, apteczka): ${zl(kw)}.`); }
+  if (r === 0 && p.sprzet !== s.sezon) { p.sprzet = s.sezon; const kw = [0, 90000, 45000, 22000, 9000, 5000, 3200, 2200, 1500, 1100][Math.min(9, k.poziom)] ?? 1100; k.kasa -= kw; ksieguj(s, k.id, -kw, "obiekt"); out.push(`⚽ Sprzęt na sezon (piłki meczowe i treningowe, komplety strojów, siatki, apteczka): ${zl(kw)}.`); }
   // #135 Ubezpieczenie OC organizatora imprezy (wymóg przy zgłoszeniu meczów).
-  if (r === 0 && p.oc !== s.sezon) { p.oc = s.sezon; const kw = Math.max(300, Math.round(k.pojemnosc * (k.poziom <= 3 ? 1.2 : 0.6) / 10) * 10); k.kasa -= kw; out.push(`📑 Polisa OC organizatora imprez sportowych na sezon (stadion na ${odm(k.pojemnosc, "miejsce", "miejsca", "miejsc")}): ${zl(kw)}.`); }
+  if (r === 0 && p.oc !== s.sezon) { p.oc = s.sezon; const kw = Math.max(300, Math.round(k.pojemnosc * (k.poziom <= 3 ? 1.2 : 0.6) / 10) * 10); k.kasa -= kw; ksieguj(s, k.id, -kw, "administracja"); out.push(`📑 Polisa OC organizatora imprez sportowych na sezon (stadion na ${odm(k.pojemnosc, "miejsce", "miejsca", "miejsc")}): ${zl(kw)}.`); }
   // #130 Ryczałty sędziowskie na szczeblu centralnym rozlicza PZPN (w rozgrywkach wojewódzkich — gospodarz).
   if (r === 0 && k.poziom <= 3 && p.sedz !== s.sezon) { p.sedz = s.sezon; out.push(`🧑‍⚖️ Na szczeblu centralnym ryczałty i delegacje sędziów rozlicza PZPN — klub nie płaci ekwiwalentu za mecz u siebie.`); }
   // #124 Sparing z dużym klubem w okresie przygotowawczym: wpływy z biletów i promocja.
   if ((r === 0 || r === pol) && k.poziom >= 4 && k.poziom <= 6 && p.mecz !== s.sezon && szansa(0.15)) {
-    p.mecz = s.sezon; const rywal = wybierz(DUZE_KLUBY.filter((x) => x !== k.nazwa)); const kw = Math.round(los(3000, k.poziom === 4 ? 20000 : 9000) / 100) * 100; k.kasa += kw;
+    p.mecz = s.sezon; const rywal = wybierz(DUZE_KLUBY.filter((x) => x !== k.nazwa)); const kw = Math.round(los(3000, k.poziom === 4 ? 20000 : 9000) / 100) * 100; k.kasa += kw; ksieguj(s, k.id, kw, "bilety");
     s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 2);
     out.push(`🤝 Sparing ${zKlubem(rywal)} w ramach obozu przygotowawczego rywala — komplet na trybunach, wpływy z biletów i bufetu: ${zl(kw)}.`);
   }
   // #128 Zwrot kosztów dojazdu zawodnikom-amatorom (mecze wyjazdowe i treningi).
-  if (wynik && wynik.gosc === k.id && k.poziom >= 6) { const kw = Math.min(kadra.length, 16) * (k.poziom >= 8 ? 15 : 25); k.kasa -= kw; if (r % 6 === 2) out.push(`⛽ Zwrot kosztów dojazdu dla zawodników (wyjazd, auta prywatne): ${zl(kw)} — w klasach amatorskich to zamiast pensji.`); }
+  if (wynik && wynik.gosc === k.id && k.poziom >= 6) { const kw = Math.min(kadra.length, 16) * (k.poziom >= 8 ? 15 : 25); k.kasa -= kw; ksieguj(s, k.id, -kw, "wyjazdy"); if (r % 6 === 2) out.push(`⛽ Zwrot kosztów dojazdu dla zawodników (wyjazd, auta prywatne): ${zl(kw)} — w klasach amatorskich to zamiast pensji.`); }
   // #117 Licencja / zgłoszenie: zaświadczenia o niezaleganiu z ZUS i US (szczebel centralny i IV liga).
   if (r === pol && k.poziom <= 4 && p.licFin !== s.sezon) {
     p.licFin = s.sezon;
@@ -200,7 +200,7 @@ export function tydzienListy2c(s: StanGry, r: number, n: number): string[] {
   }
   // #118 Komornik na koncie przy długach: koszty egzekucji (raz w sezonie).
   if (dlug > Math.max(15000, (k.poziom <= 3 ? 400000 : k.poziom <= 5 ? 60000 : 15000)) && p.komornik !== s.sezon && szansa(0.25)) {
-    p.komornik = s.sezon; const kw = Math.round(dlug * 0.05 / 100) * 100; k.kasa -= kw; s.zarzad = Math.max(0, s.zarzad - 5);
+    p.komornik = s.sezon; const kw = Math.round(dlug * 0.05 / 100) * 100; k.kasa -= kw; ksieguj(s, k.id, -kw, "kary"); s.zarzad = Math.max(0, s.zarzad - 5);
     out.push(`⚖️ Komornik zajął rachunek klubu na wniosek wierzyciela (zadłużenie ${zl(dlug)}). Koszty egzekucji: ${zl(kw)}. Pensje i faktury idą teraz przez komornika.`);
   }
   // #123 Budżet obywatelski gminy: projekt „Nowa szatnia/oświetlenie boiska” — głosowanie mieszkańców.
@@ -211,7 +211,7 @@ export function tydzienListy2c(s: StanGry, r: number, n: number): string[] {
     else { p.bo.kwota = -1; out.push(`🗳 Projekt klubu w budżecie obywatelskim przegrał minimalnie z placem zabaw. Za rok kolejna próba.`); }
   }
   // #134 Gala sponsorów na koniec sezonu — podziękowania, przedłużenie umów.
-  if (r === n - 1 && p.gala !== s.sezon && k.poziom <= 6) { p.gala = s.sezon; const kw = k.poziom <= 3 ? 25000 : 2500; k.kasa -= kw; s.zarzad = Math.min(100, s.zarzad + 2); out.push(`🥂 Gala sponsorów na zakończenie sezonu (${zl(kw)}) — partnerzy dostali podziękowania i zdjęcie z drużyną; łatwiej o przedłużenie umów.`); }
+  if (r === n - 1 && p.gala !== s.sezon && k.poziom <= 6) { p.gala = s.sezon; const kw = k.poziom <= 3 ? 25000 : 2500; k.kasa -= kw; ksieguj(s, k.id, -kw, "sponsorzy"); s.zarzad = Math.min(100, s.zarzad + 2); out.push(`🥂 Gala sponsorów na zakończenie sezonu (${zl(kw)}) — partnerzy dostali podziękowania i zdjęcie z drużyną; łatwiej o przedłużenie umów.`); }
   // #133 Nieuregulowane opłaty związkowe: ostrzeżenie Wydziału Gier przed zawieszeniem.
   if (r === pol + 1 && k.kasa < -5000 && k.poziom >= 4) out.push(`📮 Wydział Gier ${z.skrot}: wezwanie do uregulowania opłat związkowych w 14 dni — inaczej drużyna może zostać zawieszona w rozgrywkach.`);
   return out;

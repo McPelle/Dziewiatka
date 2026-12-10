@@ -12,7 +12,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
-import { swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
+import { swiatla, uproscMaterialy, wysokoscKameryOrbity, zbudujStadion } from "./stadion3d";
 import { zwolnijWidok } from "./sprzatanie";
 import { kompilujWTle } from "../stabilnosc/kompilacja";
 import { uruchomZwiedzanie, type ApiZwiedzania } from "./zwiedzanie";
@@ -145,7 +145,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
       else {
         kat += dt * 0.05;
         const r = rozmiar * 1.15;
-        cam.position.set(Math.cos(kat + tiltX * 0.25) * r, 18 + wys * r * 0.55 + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
+        cam.position.set(Math.cos(kat + tiltX * 0.25) * r, wysokoscKameryOrbity(stad.grupa, r, 18 + wys * r * 0.55) + tiltY * 6, Math.sin(kat + tiltX * 0.25) * r);
         cam.lookAt(0, 2, 0);
       }
       stad.aktualizuj(t, tlo ? 0.15 : 0); du.aktualizuj(t);

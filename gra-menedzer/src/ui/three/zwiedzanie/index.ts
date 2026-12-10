@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import type { Klub, StanGry } from "../../../engine/types";
 import { DL, SZ } from "../trybuny3d";
-import { zuzycieMurawy, type Stadion3D, type SwiatlaSceny } from "../stadion3d";
+import { wysokoscKameryOrbity, zuzycieMurawy, type Stadion3D, type SwiatlaSceny } from "../stadion3d";
 import { KameraZwiedzania, type TrybKamery } from "./kamera";
 import { zbudujSiatkeKolizji } from "./kolizje";
 import { startSpaceru, ujeciaStadionu, type UjecieNazwane } from "./ujecia";
@@ -41,7 +41,7 @@ export function uruchomZwiedzanie(a: {
   const gran = { x: DL / 2 + 75, z: SZ / 2 + 75 };
   const kam = new KameraZwiedzania(cam, a.el, {
     granice: { ...gran, yMax: 40 }, dystMin: 1.2, dystMax: rozmiar * 2.3, autoObrot: true, startSpaceru: startSpaceru(),
-    start: { cel: new THREE.Vector3(0, 2, 0), poz: new THREE.Vector3(Math.cos(0.6) * rozmiar, 18 + 0.6 * rozmiar * 0.55, Math.sin(0.6) * rozmiar) }, // jak dawny podgląd
+    start: { cel: new THREE.Vector3(0, 2, 0), poz: new THREE.Vector3(Math.cos(0.6) * rozmiar, wysokoscKameryOrbity(stad.grupa, rozmiar, 18 + 0.6 * rozmiar * 0.55), Math.sin(0.6) * rozmiar) }, // jak dawny podgląd
   });
   let ujecie: string | null = null;
   kam.onZmiana = () => { if (kam.tryb === "spacer") ujecie = null; };

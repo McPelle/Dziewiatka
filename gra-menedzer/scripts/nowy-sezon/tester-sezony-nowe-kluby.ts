@@ -1,6 +1,6 @@
 // TESTER WIELOSEZONOWY NOWYCH KLUBÓW (#1160) — prawdziwe ścieżki województw, kilka sezonów samym „Dalej” (dalejDzien +
 // nowySezon), pula z src/data/noweKluby.ts (albo z plików `nowe-kluby pula` przez --pule <katalog>).
-//   npx tsx scripts/nowy-sezon/tester-sezony-nowe-kluby.ts [--woj opolskie,śląskie] [--sezony 3] [--ziarno 1160] [--pule <katalog>]
+//   npx tsx scripts/nowy-sezon/tester-sezony-nowe-kluby.ts [--woj opolskie,śląskie] [--sezony 3] [--ziarno 1160] [--pule <katalog>] [--sciezka id,…]
 //
 //  S1 liczebność: każda liga ścieżki po przejściu sezonu ma tyle drużyn, ile na starcie (regulaminowa liczebność ZPN)
 //  S2 nowe kluby z puli: 0–3 na sezon, tylko w najniższej klasie ścieżki (klasa B/C, gdzie nie ma — A)
@@ -53,7 +53,8 @@ async function main() {
     // ścieżka województwa (deterministycznie: kolejna dla kolejnych ziaren), najniższa klasa = klasa A/B/C
     const sc = (SCIEZKI as { id: string; ligi: unknown[] }[]).filter((x) => { const l = x.ligi[x.ligi.length - 1] as string | { nazwa: string }; return wojLigi(typeof l === "string" ? l : l.nazwa)?.[0] === woj; });
     if (!sc.length) { T("S0", `${woj}: ścieżka`, false); continue; }
-    const sciezka = sc[(ziarno + wi) % sc.length];
+    const wskazana = arg("sciezka")?.split(",").map((id) => sc.find((x) => x.id === id)).find(Boolean); // --sciezka id[,id] — konkretna grupa
+    const sciezka = wskazana ?? sc[(ziarno + wi) % sc.length];
     ustawZiarno(ziarno + wi);
     const s = nowaGra("Tester #1160 sezony", sciezka as never);
     let ost = s.ligi.length - 1;

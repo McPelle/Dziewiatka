@@ -4,6 +4,7 @@
 import { silaKlubu } from "../swiat";
 import type { StanGry } from "../types";
 import { rngP, stanPoprawek } from "./stan";
+import { ksieguj } from "../ksiegaFinansow/ksiega"; // łatka 1.6: kategorie księgi (wcześniej „Pozostałe”)
 
 export interface SparingZagrAkt { rywal?: string; uSiebie?: boolean; graja?: "rezerwowi" | "mieszany" | "pierwszy"; zagr?: { kraj: string; p: number } }
 
@@ -35,8 +36,8 @@ export function sparingZagraniczny(s: StanGry, a: SparingZagrAkt): string[] {
     z.kondycja = Math.max(45, z.kondycja - (a.graja === "pierwszy" ? 12 : 8));
     z.morale = Math.min(100, z.morale + 1); // mecz z zagranicznym rywalem — nowe doświadczenie
   }
-  if (a.uSiebie !== false) { const wplyw = Math.round(Math.max(300, 26000 / Math.pow(2, k.poziom - 1)) / 100) * 100; k.kasa += wplyw; wp.push(`🎟 Bilety (rywal z zagranicy przyciąga kibiców): +${wplyw.toLocaleString("pl")} zł.`); }
-  else { const koszt = Math.round(Math.max(1500, 16000 / Math.pow(1.6, k.poziom - 1)) / 100) * 100; k.kasa -= koszt; wp.push(`🚌 Wyjazd za granicę (autokar, nocleg, ubezpieczenie): −${koszt.toLocaleString("pl")} zł.`); }
+  if (a.uSiebie !== false) { const wplyw = Math.round(Math.max(300, 26000 / Math.pow(2, k.poziom - 1)) / 100) * 100; k.kasa += wplyw; ksieguj(s, k.id, wplyw, "bilety"); wp.push(`🎟 Bilety (rywal z zagranicy przyciąga kibiców): +${wplyw.toLocaleString("pl")} zł.`); }
+  else { const koszt = Math.round(Math.max(1500, 16000 / Math.pow(1.6, k.poziom - 1)) / 100) * 100; k.kasa -= koszt; ksieguj(s, k.id, -koszt, "wyjazdy"); wp.push(`🚌 Wyjazd za granicę (autokar, nocleg, ubezpieczenie): −${koszt.toLocaleString("pl")} zł.`); }
   wp.push(`Zagrali: ${a.graja === "pierwszy" ? "podstawowy skład" : a.graja === "mieszany" ? "skład mieszany" : "głównie rezerwowi"} (${graja.length}) — mecz nie liczy się do statystyk ligowych.`);
   return wp;
 }

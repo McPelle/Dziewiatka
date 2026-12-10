@@ -12,6 +12,7 @@ Moduł dokłada do meczu na żywo realia polskiej piłki zależne od szczebla �
 | `sedziowieLive.ts` | asystenci związkowi (chorągiewka) vs klubowi (tylko auty — spalone ocenia sam główny), tablica sędziego technicznego / ręczna tabliczka kierownika / zmiany powrotne, cichy „check complete” VAR |
 | `analiza.ts` | heatmapy zawodników (hak `ruchZawodnikow`), minuta i wykonawca każdego strzału, `skrotyMeczu`, `analizaMeczu`, `zapiszAnalize` (ostatnie 12 w `s.analizyMeczow`), `analizaDlaWyniku`, `kartkiSztabuZMeczu` (dla dyscypliny), `przebiegXg` |
 | `grafikaTV.ts` | `profilGrafikiTV(poziom)` (pełna / regionalna / stream / amatorska / brak), `planszaSkladu`, `planszaStatystyk`, `zegarBelki` |
+| `oprawaTV/` | oprawa TV transmisji KAŻDYCH rozgrywek (#74): `profilOprawyTV(o, sezon)` (pakiet ligi / organizatora UEFA i FIFA / nadawcy / stream / telefon: plansza składu pół/pełny ekran/lista, MM:SS, VAR, tablica sędziego, stinger, jubileusz), `planszaSkladuTV`, `planszaSedziowTV` (UEFA i kadry — neutralne zespoły), `sedziaGlownyTV`, `zdarzeniaTV`, `statystykiTV`, `zestawGrafikTV`; UI `src/ui/realizm/oprawaTV/`, kadry `src/ui/transmisja/kadry/`; testery `scripts/oprawa-tv/`, `scripts/oprawa-kadr/` |
 | `silnik.ts` | JEDYNY import silnika (bez cykli): `mnoznikRealizmu`, `ruchZawodnikow`, `realizmMinuty`, `trenerPozaLawka`, `ustawRealizmMeczu` (laboratorium), dla 3D: `wiatrNaBoisku`, `kartkiSztabuTeraz`, `oprawaMeczuLive` |
 
 Haki: `meczNaZywo.ts` (tempoGoli, po heatmapie drużyn, przed wpisami kibiców, `okrzyk`), `generatorDyscypliny/index.ts`

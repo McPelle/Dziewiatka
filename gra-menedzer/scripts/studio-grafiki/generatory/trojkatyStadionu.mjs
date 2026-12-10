@@ -8,7 +8,13 @@
 //   --mecz: scena meczu z widzami (90% pojemności) i kamera TV jak w Mecz3D (ujęcia tv,bramka,gora); --lekka: tryb oszczędny.
 //   node scripts/studio-grafiki/generatory/trojkatyStadionu.mjs <wyjście> [--mecz] [--lekka] [--kluby "Lech Poznań:1:42837,Legia Warszawa:1:31103"] [--ujecia ptak,glowna,bramka]
 //   --hash "pora=2026-12-05&godz=12:30&goscie=%23ffffff_%230033aa": pora roku ze studia pogody (czapki, szron) i sektor gości (harness mecz=1);
-//   ujęcia meczu: tv, bramka, gora, trybuna (zbliżenie teleobiektywem ~28 m), blisko (pierwsze rzędy z linii), mlyn, goscie
+//   ujęcia meczu: tv, bramka, gora, trybuna (zbliżenie teleobiektywem ~28 m), blisko (pierwsze rzędy z linii), mlyn, goscie,
+//   ukos (ukośnie z góry ~35°), orbita (start podglądu / tło menu), lotptaka (zwiedzanie „Z lotu ptaka”) — np. murawa pod dachem areny;
+//   --kluby "Real Madryt:1:83186:Estadio Santiago Bernabéu" — 4. pole = nazwa obiektu (kształt dużej areny z danych);
+//   --hash "deszcz=1&pas=1" — pogoda (deszcz/snieg/mroz zasuwa dach rozsuwany) i obrys pasa bezpieczeństwa;
+//   --profil iphone|android|desktop (scripts/studio-meczu/urzadzenia.mjs, domyślnie iphone);
+//   --przed REF [--pliki a.ts,b.ts]: scena ZE STANU GIT REF (np. HEAD) dla plików stadionu — zrzuty „przed” do arkusza
+//   porownanie.mjs (domyślne pliki: stadion3d, trybuny3d, ksztaltTrybun, detaleStadionu, otoczenie/plan, ukladTrybun, kształty).
 import { createRequire } from "node:module";
 import fs from "node:fs"; import path from "node:path";
 import * as esbuild from "esbuild";
@@ -19,12 +25,18 @@ const WY = path.resolve(process.argv[2] ?? "trojkaty_stadionu"); fs.mkdirSync(WY
 const MECZ = process.argv.includes("--mecz"); // scena meczu z widzami (harness mecz=1) zamiast podglądu karty klubu
 const UJ = arg("--ujecia", MECZ ? "tv,bramka,gora" : "ptak,glowna,bramka").split(",");
 const kluby = arg("--kluby", "PGE Narodowy:1:58580,Lech Poznań:1:42837,Legia Warszawa:1:31103,Wisła Płock:1:15004,Karkonosze Jelenia Góra:5:3000,Orlęta Krosnowice:8:300")
-  .split(",").map((x) => { const [klub, poziom, poj] = x.split(":"); return { klub, poziom: +poziom, poj: +poj }; });
+  .split(",").map((x) => { const [klub, poziom, poj, stadion] = x.split(":"); return { klub, poziom: +poziom, poj: +poj, ...(stadion ? { stadion } : {}) }; });
+// --przed REF: pliki z gita (stan sprzed zmian) zamiast roboczych; pliku nieobecnego w REF (nowy) nie podmienia — import zostaje
+const PRZED = arg("--przed"), PLIKI_PRZED = arg("--pliki", "src/ui/three/stadion3d.ts,src/ui/three/trybuny3d.ts,src/ui/three/ksztaltTrybun.ts,src/ui/three/detaleStadionu.ts,src/ui/three/otoczenie/plan.ts,src/ui/three/Stadion3DWidok.tsx,src/ui/three/Stadion3DMenu.tsx,src/ui/three/zwiedzanie/index.ts,src/engine/ukladTrybun.ts,src/data/ksztaltyStadionow.ts").split(",");
+const { execFileSync } = await import("node:child_process");
+const przedZGita = PRZED ? Object.fromEntries(PLIKI_PRZED.map((f) => { try { const top = execFileSync("git", ["rev-parse", "--show-prefix"], { cwd: GRA }).toString().trim(); return [path.join(GRA, f), execFileSync("git", ["show", `${PRZED}:${top}${f}`], { cwd: GRA, maxBuffer: 64 << 20 }).toString()]; } catch { return [path.join(GRA, f), null]; } }).filter(([, v]) => v !== null)) : {};
+if (PRZED) console.log(`PRZED ${PRZED}: ${Object.keys(przedZGita).length}/${PLIKI_PRZED.length} plików z gita`);
 const H = path.join(WY, ".harness"); fs.mkdirSync(H, { recursive: true });
 const stub = { name: "stub", setup(b) {
   b.onResolve({ filter: /^react-native$/ }, () => ({ path: GRA + "/node_modules/react-native-web/dist/cjs/index.js" }));
   b.onResolve({ filter: /assets-registry\/registry$/ }, () => ({ path: "reg", namespace: "stub" }));
   b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const getAssetByID = () => null;", loader: "js" }));
+  if (PRZED) b.onLoad({ filter: /\.tsx?$/ }, (a) => przedZGita[a.path] !== undefined ? { contents: przedZGita[a.path], loader: a.path.endsWith("x") ? "tsx" : "ts", resolveDir: path.dirname(a.path) } : undefined);
 } };
 await esbuild.build({ entryPoints: [path.join(TU, "stadiony/harness.tsx")], bundle: true, outfile: H + "/harness.js", format: "iife", plugins: [stub], nodePaths: [GRA + "/node_modules"],
   loader: { ".png": "dataurl", ".webp": "dataurl", ".jpg": "dataurl", ".ttf": "dataurl", ".glb": "dataurl", ".mp3": "dataurl", ".ogg": "dataurl" }, define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" },
@@ -38,7 +50,7 @@ const wyniki = []; let bledyShaderow = 0;
 // się zlinkować i mieć ≤ 16 slotów atrybutów (mat4 = 4 sloty, mat3 = 3); „Shader Error” w konsoli = błąd.
 const LIMIT_ATR = 16;
 for (const k of kluby) {
-  const ctx = await b.newContext({ ...PROFILE.iphone.kontekst, deviceScaleFactor: 2 }); const p = await ctx.newPage();
+  const ctx = await b.newContext({ ...PROFILE[arg("--profil", "iphone")].kontekst, ...(arg("--profil", "iphone") === "iphone" ? { deviceScaleFactor: 2 } : {}) }); const p = await ctx.newPage();
   const konsola = []; p.on("console", (m) => { if (/Shader Error|VALIDATE_STATUS|Too many attributes/i.test(m.text())) konsola.push(m.text().slice(0, 300)); });
   await p.goto("file://" + H + "/index.html#" + new URLSearchParams(Object.entries({ ...k, ...(MECZ ? { mecz: 1, lekka: process.argv.includes("--lekka") ? 1 : 0 } : {}), ...Object.fromEntries(new URLSearchParams(arg("--hash", ""))) }).map(([a, v]) => [a, String(v)])).toString());
   try { await p.waitForFunction((m) => window.__dzScena3D && (m || window.__dzZwiedzanie) || window.__dzAwaria3D, MECZ, { timeout: 120000 }); } catch { console.log("brak sceny", k.klub); await ctx.close(); continue; }

@@ -9,6 +9,7 @@ import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
 import { CYWIL_GLB } from "./zasoby/cywil";
 import { nalozTkanine } from "./zasoby/tkaniny";
+import { PAS_NOGI, SZORSTKOSC_SKORY, sredniaTeksturySkory } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
 import { RZUT } from "./wzorStroju";
 import type { SponsorzyStroju } from "../sponsorzyStroju";
 const RZUT_K = RZUT.koszulka;
@@ -443,31 +444,6 @@ if (!gl_FrontFacing) diffuseColor.rgb = (vPozM.y > 1.45 ? uKolC : diffuseColor.r
   return m;
 }
 
-/** Średni kolor tekstury skóry na łydkach/kolanach (siatka „Skora”, wys. 0,49–0,62 m) — liczony raz na model. Odsłonięta łydka
- *  nad opuszczonym getrem (siatka getrów, bez tekstury skóry) = mnożnik skóry osoby × ta średnia → dokładnie odcień nóg nad nią
- *  (zgłoszenie gracza: łydka jaśniejsza i bardziej różowa niż reszta ciała, z wyraźną granicą). */
-function sredniaSkoryNog(zr: GLTF & { _skoraNog?: THREE.Color | null }): THREE.Color | null {
-  if (zr._skoraNog !== undefined) return zr._skoraNog;
-  zr._skoraNog = null;
-  try {
-    let sk: THREE.Mesh | undefined; zr.scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && !Array.isArray(m.material) && (m.material as THREE.Material).name === "Skora") sk ??= m; });
-    const mapa = (sk?.material as THREE.MeshStandardMaterial | undefined)?.map, img = mapa?.image as CanvasImageSource & { width: number; height: number } | undefined;
-    const P = sk?.geometry.getAttribute("position"), UV = sk?.geometry.getAttribute("uv");
-    if (!img || !P || !UV || typeof document === "undefined") return null;
-    const W = 128, c = document.createElement("canvas"); c.width = W; c.height = W; const g = c.getContext("2d", { willReadFrequently: true }); if (!g) return null;
-    g.drawImage(img, 0, 0, W, W); const d = g.getImageData(0, 0, W, W).data;
-    const lin = (v: number) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
-    let r = 0, gg = 0, b = 0, n = 0;
-    for (let i = 0; i < P.count; i++) {
-      const y = P.getY(i); if (y < 0.49 || y > 0.62) continue;
-      const u = UV.getX(i), v = UV.getY(i), px = Math.min(W - 1, Math.max(0, Math.floor(u * W))), py = Math.min(W - 1, Math.max(0, Math.floor((mapa!.flipY ? 1 - v : v) * W))), k = (py * W + px) * 4;
-      r += lin(d[k]); gg += lin(d[k + 1]); b += lin(d[k + 2]); n++;
-    }
-    if (n > 8) zr._skoraNog = new THREE.Color(r / n, gg / n, b / n);
-  } catch { zr._skoraNog = null; }
-  return zr._skoraNog;
-}
-
 /** Getry: powyżej progu (wys. w modelu) widać skórę — getry opuszczone do łydek u części zawodników. Próg jako uniform
  *  (`m.userData.uProg`) — okno 360° przełącza „getry wysoko / opuszczone” bez przebudowy postaci (ustawProgGetrow). */
 function materialGetrow(kolor: string, prog: number, skora: THREE.Color, lekka: boolean, ciete = false, teksturaNog: THREE.Color | null = null): THREE.Material {
@@ -483,7 +459,7 @@ function materialGetrow(kolor: string, prog: number, skora: THREE.Color, lekka: 
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform vec3 uSk; uniform float uProg; uniform float uCiete;")
       .replace("#include <color_fragment>", "#include <color_fragment>\nif (vYM > uProg) diffuseColor.rgb = uSk;\n" + OBREB_GETRA_GLSL) // obręb getra ciętego nad kostką
       .replace("#include <aomap_fragment>", "if (vYM <= uProg) {\n#include <aomap_fragment>\n}") // AO splotu getra nie przyciemnia skóry
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif (vYM > uProg) roughnessFactor = 0.75;") // skóra jak materiał „Skora”
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\nif (vYM > uProg) roughnessFactor = ${SZORSTKOSC_SKORY.toFixed(3)};`) // skóra jak materiał „Skora” (ta sama stała)
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP\nif (vYM > uProg) normal = nonPerturbedNormal;\n#endif"); // bez splotu dzianiny na skórze (tkanina dokleja swój kod PRZED tym)
   };
   m.customProgramCacheKey = () => "getry-opuszczone";
@@ -531,7 +507,8 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     if (matSkory) return matSkory;
     const zr = zrodlo as GLTF & { _mapaSkory?: THREE.Texture | null };
     if (zr._mapaSkory === undefined) { zr._mapaSkory = null; zr.scene.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mm && mm.name === "Skora" && mm.map) { zr._mapaSkory = mm.map; mm.map.anisotropy = 8; } }); } // anizotropia: skóra ostra pod kątem kamery TV (audyt silnika)
-    matSkory = new M({ color: odcienSkory(o.skora), map: zr._mapaSkory }); return matSkory;
+    matSkory = new M({ color: odcienSkory(o.skora), map: zr._mapaSkory }); if ("roughness" in matSkory) (matSkory as THREE.MeshStandardMaterial).roughness = SZORSTKOSC_SKORY;
+    matSkory.userData.skoraPostaci = true; return matSkory; // skoraJednolita: źródło koloru skóry całego ciała
   }
   // korki (korki3d): jeden wariant kołków wg nawierzchni/roli, reszta usuwana z klonu; cholewka z rysunkiem (kolor, akcent, rant)
   const rodzajK: RodzajKorkow | null = o.korki !== undefined ? o.korki : korkiDlaRoli(o.rola, o.cywil);
@@ -550,16 +527,16 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     const nazwa = (sm.material as THREE.Material).name; sm.userData.czesc = nazwa; // część ciała/stroju — materiały są podmieniane (twarzModelu.ts rozpoznaje skórę i włosy)
     if (nazwa === "Koszulka") sm.material = matKosz;
     else if (nazwa === "Spodenki") sm.material = matSpod ??= new M({ color: o.spodenki });
-    else if (nazwa === "Getry") sm.material = matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, !o.cywil && skarp.styl === "ciete", sredniaSkoryNog(zrodlo)); // część zawodników z getrami opuszczonymi
+    else if (nazwa === "Getry") sm.material = matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, !o.cywil && skarp.styl === "ciete", sredniaTeksturySkory(zrodlo.scene, PAS_NOGI)); // część zawodników z getrami opuszczonymi
     else if (nazwa === "Buty") sm.material = sm.geometry.getAttribute("aBut") ? materialButa(kolB, lekka) : new M({ color: kolB.gorna });
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();
     else if (nazwa === "Lajkry") sm.material = new M({ color: o.lajkry ?? o.spodenki }); // lajkry w kolorze spodenek
-    else if (nazwa === "Skarpety") sm.material = o.cywil ? new M({ color: o.skarpety ?? "#f4f4f4" }) : skarp.styl === "klasyczne" ? (matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, false, sredniaSkoryNog(zrodlo))) // klasyczny getr ze stopą: ta sama tkanina do buta
+    else if (nazwa === "Skarpety") sm.material = o.cywil ? new M({ color: o.skarpety ?? "#f4f4f4" }) : skarp.styl === "klasyczne" ? (matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, false, sredniaTeksturySkory(zrodlo.scene, PAS_NOGI))) // klasyczny getr ze stopą: ta sama tkanina do buta
       : (matSkarpet = materialSkarpety(skarp, lekka)); // getr cięty nad kostką, pod nim skarpeta antypoślizgowa (kropki, ściągacz, taśma)
     else if (nazwa === "Przedramie") sm.material = o.dlugiRekaw ? matKosz : o.termo ? new M({ color: o.termo }) : skora(); // koszulka z długim rękawem albo termoaktywna pod spodem
     else if (nazwa === "Dlonie") sm.material = o.rekawiczki ? new M({ color: o.rekawiczki }) : skora();
-    for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka" && !mm.userData.skarpety) { mm.roughness = nazwa === "Buty" ? 0.35 : 0.75; mm.metalness = 0; }
+    for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka" && !mm.userData.skarpety) { mm.roughness = nazwa === "Buty" ? 0.35 : mm.userData.skoraPostaci ? SZORSTKOSC_SKORY : 0.75; mm.metalness = 0; }
   });
   for (const z of zbedneKorki) z.parent?.remove(z); // inne warianty kołków — poza klonem (LOD nie może ich pokazać)
   // numer i nazwisko na plecach (przyczepione do kręgosłupa — ruszają się z ciałem)

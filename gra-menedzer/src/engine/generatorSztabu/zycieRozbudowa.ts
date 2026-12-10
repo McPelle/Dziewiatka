@@ -5,7 +5,8 @@
 // • chemia sztab–trener → morale szatni co tydzień; ankieta szatni o sztabie (co ok. 10 tygodni);
 // • drobne nieporozumienia w sztabie, zaproszenia na staż, „wnuk prezesa”, dzień meczowy (kierowca, kucharz, spiker,
 //   kitman), wolontariusze niższych lig, pułap płac po spadku.
-import { dzienKadryAkademii, kadraAkademii } from "./akademiaKadra";
+import { awansZAkademii, dzienKadryAkademii, kadraAkademii, propozycjaAwansu } from "./akademiaKadra";
+import { dzienSmaczkow, tydzienSmaczkow } from "./zycieSmaczki";
 import { dzienObserwacji, tydzienZlecen } from "../skautingZlecenia/obserwacja";
 import { Los } from "../generatorSwiata/los";
 import type { StanGry } from "../types";
@@ -55,7 +56,8 @@ export function dzienRozbudowy(s: StanGry, st: StanPersonelu, mecz: boolean): vo
     c.staz = undefined;
   }
   if (mecz) dzienMeczowy(s, st, los);
-  if (dz % 7 === 0) tydzienRozbudowy(s, st, los);
+  dzienSmaczkow(s, st, mecz, (t, w) => wpis(s, st, t, w)); // etap 2: czerwona kartka trenera → asystent na ławce
+  if (dz % 7 === 0) { tydzienRozbudowy(s, st, los); tydzienSmaczkow(s, st, (t, w) => wpis(s, st, t, w)); propozycjaAwansu(s, st, (t) => wpis(s, st, t, true)); }
 }
 
 function dzienMeczowy(s: StanGry, st: StanPersonelu, los: Los): void {
@@ -170,6 +172,7 @@ function ankieta(s: StanGry, st: StanPersonelu, tydz: number, los: Los): void {
 
 /** Decyzje rozbudowy (z odpowiedzSztabu). */
 export function odpowiedzRozbudowy(s: StanGry, st: StanPersonelu, d: DecyzjaSztabu, opcja: string): void {
+  if (d.kod === "awansAkad") { awansZAkademii(s, st, d, opcja, (t) => wpis(s, st, t, true)); return; }
   const c = st.osoby.find((o) => o.id === String(d.dane.osoba)); if (!c) return;
   if (d.kod === "staz") {
     if (opcja === "tak") { const b = wyslijNaStaz(s, c.id, String(d.dane.gdzie)); if (b) wpis(s, st, b); }

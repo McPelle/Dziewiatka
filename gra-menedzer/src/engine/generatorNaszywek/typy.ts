@@ -25,7 +25,8 @@ export type WzorOdznaki =
   | "elU21" | "u21" | "elU19" | "u19" | "elU17" | "u17" | "msU20" | "msU17"
   | "kontynentalny" | "elKontynentalny" | "olimpijski" | "mistrzSwiata" | "gwiazdki"
   | "uefaFundacja"      // kampania UEFA w pucharach klubowych: UEFA Foundation for Children (pod odznaką rozgrywek)
-  | "zwyciezcaEuro";    // odznaka zwycięzcy EURO (UEFA Equipment Regulations 2026 art. 39.01)
+  | "zwyciezcaEuro"     // odznaka zwycięzcy EURO (UEFA Equipment Regulations 2026 art. 39.01)
+  | "ligaZagraniczna";  // znak ligi krajowej klubu zagranicznego (podpis = kod federacji; obraz: ui/naszywkiZagraniczne.ts, tylko oryginał)
 export type FazaUefa = "eliminacje" | "playoff" | "ligowa" | "pucharowa" | "final";
 export type Organizator = "UEFA" | "FIFA" | "PZPN" | "Ekstraklasa S.A." | "ZPN" | "klub";
 /** Pewność zasady: V — zweryfikowane w tekście dokumentu; V2 — źródło wtórne / praktyka udokumentowana; NV — niezweryfikowane
@@ -46,6 +47,7 @@ export interface Rozgrywki {
   /** rozgrywki kontynentalne spoza UEFA/FIFA: skrót (np. „Copa América”) i konfederacja — generowana odznaka */ skrot?: string; konf?: string;
   organizator: Organizator;
   sezon: number;
+  /** klub zagraniczny (kod federacji UEFA, np. ENG): rozgrywki jego kraju — naszywki generatorNaszywek/zagraniczne.ts */ krajKlubu?: string;
 }
 
 /** Zasób graficzny gry (UI → src/ui/naszywkiObraz.ts). Loga UEFA/Ekstraklasy/Betclic — wg zasad gry (README, „Logo chronione”). */

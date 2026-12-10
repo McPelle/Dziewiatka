@@ -17,6 +17,14 @@ export interface Walidacja { ok: boolean; bledy: string[]; uwagi: string[]; koli
 export const DL_BOISKA = 105, SZ_BOISKA = 68;
 /** Strefa wokół pola gry, w którą nie wolno wejść konstrukcją (pas boczny 6 m, za bramkami 7,5 m). */
 export const PAS_BOCZNY = 6, PAS_ZA_BRAMKA = 7.5;
+/** Zapas (m) między pasem bezpieczeństwa a frontem trybuny (mur pierwszego rzędu, słupy starych wiat, krawędź dachu)
+ *  i promień wewnętrzny narożnika misy — łuk rogu nie wcina się w pas (0,8 × (1 − cos 45°) ≈ 0,23 m < zapas). */
+export const ZAPAS_PASA = 0.25, R_ROGU = 0.8;
+type Bok = "S" | "N" | "W" | "E";
+/** Odległość frontu trybuny (pierwszy rząd) od środka boiska — wspólna dla sceny 3D (trybuny3d.ts), planu 2D i projektu trybuny. */
+export const frontTrybuny = (st: Bok, dl = DL_BOISKA, sz = SZ_BOISKA) => (st === "S" || st === "N" ? sz / 2 + PAS_BOCZNY : dl / 2 + PAS_ZA_BRAMKA) + ZAPAS_PASA;
+/** Pełna długość boku trybuny (bez bieżni): wzdłuż boiska do łuku narożnika, za bramką na szerokość boiska z pasami. */
+export const dlugoscBoku = (st: Bok, dl = DL_BOISKA, sz = SZ_BOISKA) => 2 * (frontTrybuny(st === "S" || st === "N" ? "E" : "S", dl, sz) - R_ROGU);
 export const DZIALKA = 160; // pół boku działki (m) — dalej ogrodzenie, ulice, sąsiedzi
 export const MAKS_WIDZENIE = 190;
 const MIEJSCE = 0.55, RZAD = 0.8;
@@ -39,13 +47,13 @@ export function obrysyIstniejacych(pojemnosc: number, zbudowane: { miejsca: numb
   for (const [st, m] of Object.entries(strony) as [string, number][]) {
     if (!m) continue;
     const wzdluz = st === "S" || st === "N";
-    const pelna = wzdluz ? DL_BOISKA + 4 : SZ_BOISKA + 4, L = m < 1200 ? Math.min(pelna, 12 + m * 0.05) : pelna;
-    const gl = glebokosc(m, L), F = wzdluz ? SZ_BOISKA / 2 + 6 : DL_BOISKA / 2 + 6;
+    const pelna = dlugoscBoku(st as Bok), L = m < 1200 ? Math.min(pelna, 12 + m * 0.05) : pelna;
+    const gl = glebokosc(m, L), F = frontTrybuny(st as Bok);
     const zn = st === "S" || st === "E" ? 1 : -1;
     out.push(wzdluz ? { cx: 0, cz: zn * (F + gl / 2), dl: L, gl, rot: zn > 0 ? 0 : 180, nazwa: st === "S" ? "trybuna główna" : "trybuna naprzeciw głównej" }
       : { cx: zn * (F + gl / 2), cz: 0, dl: L, gl, rot: zn > 0 ? 90 : -90, nazwa: "trybuna za bramką" });
   }
-  if (narozniki > 0) { const g = Math.min(30, glebokosc(narozniki / 4, 20)); for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) out.push({ cx: sx * (DL_BOISKA / 2 + 6 + g / 2), cz: sz * (SZ_BOISKA / 2 + 6 + g / 2), dl: g, gl: g, rot: 0, nazwa: "narożnik" }); }
+  if (narozniki > 0) { const g = Math.min(30, glebokosc(narozniki / 4, 20)); for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) out.push({ cx: sx * (frontTrybuny("E") + g / 2), cz: sz * (frontTrybuny("S") + g / 2), dl: g, gl: g, rot: 0, nazwa: "narożnik" }); }
   for (const t of zbudowane) if (t.poz) { const w = wymiaryTrybuny(t.miejsca, t.konstrukcja); out.push({ cx: t.poz.x, cz: t.poz.z, dl: w.dl, gl: w.gl, rot: t.poz.rot, nazwa: "Twoja trybuna" }); }
   return out;
 }

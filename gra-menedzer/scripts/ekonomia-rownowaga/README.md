@@ -17,6 +17,8 @@ Szczeble: numer poziomu (`1` = Ekstraklasa, `4` = III liga) albo `B` (klasa B na
 przypadek ręcznie). Generatory trzymają stan modułów między karierami (pamięć ostatnio użytych treści, liczniki), więc w
 jednym procesie wynik szczebla zależał od kolejności: klasa A sama dawała −0,7%, a po szczeblach 5–7 −8,9%. Stary tryb:
 `--wspolny-proces`. Wiersz szczebla podaje też **wynik sezonu gracza** (wynik operacyjny / budżet planu).
+Łatka 1.6: przy każdym przypadku tester podaje też **udział „Pozostałych” w obrocie gracza** (wpływy + wydatki wszystkich
+kategorii) — drobne pozycje realiów mają trafiać do właściwych kategorii (cel ≤ 3%).
 
 ## Co jest porównywane
 

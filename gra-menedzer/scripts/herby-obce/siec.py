@@ -55,6 +55,8 @@ def pobierz(url: str, rodzaj="api", cache=True) -> bytes | None:
         except urllib.error.HTTPError as e:
             if e.code in (429, 503, 502, 504):
                 _odmowy[0] += 1
+                if e.code == 429 and os.environ.get("HERBY_429") == "stop":  # tryb ostrożny: pierwsza odmowa = koniec (bez ponawiania)
+                    raise Przerwij(f"429 {url[:90]} — wycofuję się (HERBY_429=stop), uruchom ponownie później")
                 if _odmowy[0] > 40:
                     raise Przerwij(f"seria odmów ({e.code}) — przerywam, uruchom ponownie później")
                 ra = e.headers.get("Retry-After", "")

@@ -26,7 +26,7 @@ export function najblizszyRywal(s: StanGry): { klubId: string; uSiebie: boolean;
 
 /** Przewidywana jedenastka rywala (ten sam dobór, którego używa silnik dla klubów AI). */
 export function przewidywanaXI(s: StanGry, klubId: string): { formacja: string; xi: Zawodnik[]; sloty: ReturnType<typeof przydzielSloty> } {
-  const formacja = formacjaAI(klubId);
+  const formacja = formacjaAI(klubId, s, s.mojKlub); // N33: AI dobiera ustawienie pod nas (to samo zagra w silniku)
   const sklad = autoSklad(s, klubId, formacja);
   const sloty = przydzielSloty(s, sklad, formacja, true);
   return { formacja, xi: sklad.map((id) => s.zawodnicy[id]).filter(Boolean), sloty };

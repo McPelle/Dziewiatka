@@ -55,3 +55,25 @@ export const KADRA_TYP = [24, 23, 22, 21, 20, 19, 19, 18, 18, 18, 18, 18];
 export const MARGINES = [0.06, 0.05, 0.04, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03];
 
 export const zPoziomu = <T>(t: readonly T[], poziom: number): T => t[Math.max(0, Math.min(t.length - 1, Math.round(poziom) - 1))];
+
+// ── Łatka 1.6: wspólne zasady płac amatorów (klasy A–C) dla klubu gracza i klubów AI ──
+// W klasach A–C nikt nie ma pensji: zawodnik dostaje zwrot kosztów (paliwo, „dieta”) za mecz, w którym zagrał, a zarząd
+// dokłada drobną premię za zwycięstwo. Stawki w gminnych klubach są podobne bez względu na to, czy w drużynie grają lepsi,
+// czy słabsi amatorzy (uchwały zarządów stowarzyszeń, rozmowy działaczy w mediach regionalnych: klasa A — kilkadziesiąt zł
+// za mecz, klasa B/C — „na paliwo”). Wcześniej dieta = pensja ze wzoru umiejętności (sześcian), więc silniejsze kluby AI
+// płaciły po 80–90 zł za mecz, a słabsze 5–10 zł; teraz obowiązują te same widełki szczebla (środek ≈ PENSJA_BAZA).
+// Premia za zwycięstwo: wcześniej tylko gracz, 60/40 zł na osobę (840/560 zł za wygraną — przy budżecie klasy A ~45 tys. zł
+// mistrz oddawał w premiach ponad 1/4 budżetu); teraz „drobna premia” 30/20 zł na osobę dla każdego klubu.
+/** Widełki diety za mecz (zł, zawodnik, który zagrał) wg typu ligi. */
+export const DIETA_AMATORA: Readonly<Record<"A" | "B" | "C", readonly [number, number]>> = { A: [35, 40], B: [23, 27], C: [17, 21] };
+/** Premia za zwycięstwo w klasach A–C (zł na zawodnika kadry meczowej) — płaci ją każdy klub, nie tylko gracz. */
+export const PREMIA_ZWYCIESTWA_AMATOROW: Readonly<Record<"A" | "B" | "C", number>> = { A: 30, B: 20, C: 20 };
+/** Kadra meczowa, która dostaje premię (jedenastka + zmiennicy). */
+export const KADRA_MECZOWA_PREMII = 14;
+/** Typ klasy amatorskiej z nazwy ligi („Klasa A (Kraków I)” → "A"); null — liga powyżej klasy A. Bez importów silnika. */
+export function klasaAmatorska(nazwaLigi: string | undefined): "A" | "B" | "C" | null {
+  const m = /klasa ([abc])\b/i.exec(nazwaLigi ?? "");
+  return m ? (m[1].toUpperCase() as "A" | "B" | "C") : null;
+}
+/** Premia za gola (zł) z kontraktów zawodowych — szczeble 1–4 (silnik meczu). Łatka 1.6: III liga 2000 → 500 zł. */
+export const PREMIA_ZA_GOLA = [25000, 12000, 5000, 500];

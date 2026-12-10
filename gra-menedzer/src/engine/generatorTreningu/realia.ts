@@ -10,6 +10,7 @@ import { losZ, wez, type Los } from "./los";
 import { stanTreningu } from "./stan";
 import type { DzienTreningu } from "./typy";
 import { odm } from "../losuj";
+import { ksieguj } from "../ksiegaFinansow/ksiega"; // łatka 1.6: kategorie księgi (wcześniej „Pozostałe”)
 
 const skr = (z: Zawodnik) => (z.imie ? `${z.imie[0]}. ${z.nazwisko}` : z.nazwisko);
 
@@ -45,7 +46,7 @@ export function realiaDnia(s: StanGry, plan: DzienTreningu, obecni: Zawodnik[], 
   const w: string[] = [];
   // koszty obiektów
   const ko = kosztObiektow(s, plan, r);
-  if (ko.zl > 0) { k.kasa -= ko.zl; st.tydz.koszt += ko.zl; w.push(`💸 Koszty zajęć: ${ko.opis.join(", ")}.`); }
+  if (ko.zl > 0) { k.kasa -= ko.zl; ksieguj(s, k.id, -ko.zl, "obiekt"); st.tydz.koszt += ko.zl; w.push(`💸 Koszty zajęć: ${ko.opis.join(", ")}.`); }
   // kary regulaminowe za spóźnienia
   if (st.sezonKar !== s.sezon) { st.sezonKar = s.sezon; st.karySezon = {}; }
   for (const sp of plan.spoznieni.slice(0, 3)) {
@@ -55,7 +56,7 @@ export function realiaDnia(s: StanGry, plan: DzienTreningu, obecni: Zawodnik[], 
     st.karySezon[z.id] = (st.karySezon[z.id] ?? 0) + kara; st.tydz.kary += kara;
     z.morale = Math.max(0, z.morale - 1);
     if (plan.szczebel === "amator") w.push(`🐷 ${skr(z)}: ${kara} zł do skarbonki drużyny za spóźnienie${recydywa ? " — znowu! Skarbnik już nawet nie komentuje" : ""}. Z kasy drużyny pójdzie na grilla po sezonie.`);
-    else { if (plan.szczebel === "pro") k.kasa += kara; w.push(`📕 ${skr(z)}: kara ${kara.toLocaleString("pl")} zł z regulaminu wewnętrznego za spóźnienie${recydywa ? " (kolejne w sezonie — rozmowa z trenerem)" : ""}.`); }
+    else { if (plan.szczebel === "pro") { k.kasa += kara; ksieguj(s, k.id, kara, "kary"); } w.push(`📕 ${skr(z)}: kara ${kara.toLocaleString("pl")} zł z regulaminu wewnętrznego za spóźnienie${recydywa ? " (kolejne w sezonie — rozmowa z trenerem)" : ""}.`); }
   }
   // zawodnicy na testach — trenują z drużyną
   for (const id of (k.testowani ?? []).slice(0, 2)) {

@@ -115,7 +115,7 @@ export interface EfektyPersonelu {
 
 export interface DecyzjaSztabu {
   id: string;
-  kod: "sporPowrot" | "kuszenie" | "konflikt" | "zTrenerem" | "figurant" | "podwyzka" | "staz" | "wnuk";
+  kod: "sporPowrot" | "kuszenie" | "konflikt" | "zTrenerem" | "figurant" | "podwyzka" | "staz" | "wnuk" | "awansAkad";
   tytul: string;
   tekst: string;
   opcje: { kod: string; tekst: string; skutek: string }[];

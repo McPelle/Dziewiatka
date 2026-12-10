@@ -309,6 +309,8 @@ def rozstrzygnij(N, WD, S, R):
     # R uzupełniany (partie --tylko nie kasują wcześniejszych rozstrzygnięć)
     for w in N:
         n = w["n"]; hint = w["kraje"]; rez = rezerwa(n)
+        if (R.get(n) or {}).get("zr") == "reczne":  # wpis z reczne.py (artykuł wskazany i sprawdzony ręcznie) — nie nadpisujemy
+            continue
         wybor = None; powod = ""
         def ocen(q, zr, tytul, etyk_dod=()):
             e = E.get(q)

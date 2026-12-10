@@ -93,6 +93,63 @@ Ostrzeżenia `⚠` (nie psują wyniku; `--scisle` zamienia je na błędy): znane
 (kołnierze klubów spoza rejestru `generatorKolnierzy/rejestr.ts`, okna zamykane jeszcze znakiem „✕”).
 Nowa łatka = nowy `test_latakaNN.ts` w tym samym stylu.
 
+## 4. Regresje poprawek łowcy (`regresje.ts`)
+
+Wołane z `kariery.ts` (po każdym dniu, na koniec sezonu i po przejściu): B1, B2, B3, N17, N24, N28 oraz od łatki 1.6:
+* **N13** — wiadomość „📅 … Miesiąca (grudzień RRRR)” / „(czerwiec RRRR)” = błąd (samotna końcówka rundy ma iść jako
+  „listopad–grudzień”, „maj–czerwiec”);
+* **N23** — na koniec sezonu gracza każda liga świata ma rozegrane wszystkie kolejki (dłuższe ligi dograne przy `koniecSezonu`).
+
+Samodzielnie (bez symulacji sezonu, ~20 s) — testy jednostkowe łatki 1.6:
+
+```bash
+npx tsx scripts/lowca-bledow/regresje.ts
+```
+* N13: okresy nagrody miesiąca w kalendarzach Ekstraklasy i 1. Ligi (2026–2030; każdy okres ≥ 2 kolejki, ciągły, bez
+  osobnego „grudnia”) + przypadki syntetyczne (5.12 → „listopad–grudzień”, samotny 27.02 po przerwie → „luty–marzec”,
+  5.06 → „maj–czerwiec”, 12.12 zostaje grudniem);
+* N33: `formacjaAI` pod rywala — ta sama odpowiedź przy drugim pytaniu (liczone raz na kolejkę), część klubów AI
+  zmienia ustawienie, w klasach okręgowych tylko 4-4-2 lub ulubione, analiza rywala asystenta AUTO = formacja, którą
+  AI zagra, koszt całej kolejki świata < 8 s. Pomiar przewagi gracza: `scripts/asystent-auto/n33.ts` (wypisuje też
+  kalibrację lig: gole/mecz, remisy, wygrane gospodarzy na każdym poziomie).
+
+Pomiar łatki 1.6 (Górnik Zabrze, ziarna 2026, 7, 42, 11; przed = wydana 1.5, po = formacja AI pod rywala):
+
+| miara | przed | po |
+|---|---|---|
+| n33: przewaga efektywnej siły (morale × forma) | 1,55% | 1,37% |
+| n33: reszta punktowa gracza | +0,40 pkt/mecz | +0,40 pkt/mecz |
+| n33: miejsca / punkty | 2., 3., 1., 1. / śr. 66,0 | 2., 4., 2., 1. / śr. 63,3 |
+| sezon-bez-bota `--szczeble 1`: miejsca / punkty | 3., 4., 1., 1. / śr. 69,3 | 1., 2., 2., 1. / śr. 66,8 |
+| gole/mecz poziom 1…10 | 2,79 2,61 2,80 3,29 3,27 3,39 3,54 3,67 4,04 4,08 | 2,82 2,69 2,71 3,18 3,29 3,38 3,47 3,70 3,90 4,00 |
+
+Wszystkie poziomy w ±3,5%. Pierwsza wersja bez ograniczenia łącznych goli podnosiła średnią o 6–8% (poziomy 2, 5, 6),
+stąd `TOLERANCJA_GOLI` w `rownowaga/formacjaAI.ts`.
+
+### Łatka 1.10 — kalendarz morale klubów AI (`rownowaga/kalendarzAI.ts`)
+
+Źródła morale i formy: `npx tsx scripts/asystent-auto/zrodlaMorale.ts [--ziarno 2026] [--klub "Górnik Zabrze"]` — przechwytuje
+każdą zmianę `forma`/`morale` zawodników ligi gracza, grupuje po miejscu w kodzie (plik:linia) i porównuje sumę na zawodnika
+kadry: gracz vs średni klub AI, plus przebieg sezonu (forma i morale 14 najlepszych co kilka kolejek). Wynik przed: klub
+gracza bez decyzji wchodził w 1. kolejkę z morale 75 przy 69 u AI (okres przygotowawczy, chemia sztabu, derby/zgody/wieczorne
+transmisje, opłatek — u AI nic), a kluby AI dostawały podwójne wyróżnienie treningowe i szatnię co kolejkę. `n33.ts` podaje
+teraz także przewagę nad kadrami o podobnej sile (ranking ±2) i resztę punktową takich klubów AI (kontrola krzywizny regresji).
+
+| miara (Górnik, ziarna 2026, 7, 42, 11) | przed (1.6) | po (1.10) |
+|---|---|---|
+| n33: przewaga efektywnej siły vs cała liga AI | 1,37% | 0,27% |
+| n33: … vs sąsiedzi w tabeli / vs kadry o podobnej sile | 0,72% / — | −0,17% / −0,19% |
+| n33: morale gracz vs AI | 86,5 vs 83,6 | 86,2 vs 88,8 |
+| n33: forma gracz vs AI (sąsiedzi) | 1,50 vs 0,30 (0,82) | 1,39 vs 0,51 (0,86) |
+| n33: reszta punktowa gracza (AI o podobnej sile) | +0,40 (—) | +0,34 (+0,07) |
+| n33: miejsca / punkty | 2., 4., 2., 1. / śr. 63,3 | 8., 1., 2., 1. / śr. 63,3 |
+| sezon-bez-bota `--szczeble 1`: miejsca / punkty / morale gracz vs AI | 1., 2., 2., 1. / śr. 66,8 / 86 vs 83 | 4., 2., 3., 2. / śr. 61,8 / 84 vs 88 |
+| gole/mecz poziom 1…10 | 2,82 2,69 2,71 3,18 3,29 3,38 3,47 3,70 3,90 4,00 | 2,86 2,65 2,76 3,20 3,19 3,36 3,62 3,71 3,92 4,14 |
+
+Wszystkie poziomy goli w ±5% (najwięcej poziom 7: +4,3%). Przewaga morale × forma bota zniknęła (vs kadry o podobnej sile
+−0,19%), ale reszta punktowa +0,34 pkt/mecz została i ma duży rozrzut (−0,01…+0,60) — nie wynika już z morale ani formy,
+tylko z meczu (decyzje asystenta AUTO: role, ustawienie z modelu meczu, instrukcje, zmiany) — kolejny punkt do zbadania.
+
 ## Uwagi
 * Przewijanie i ucięte treści sprawdza `scripts/przewijanie/tester.mjs` (przyjmuje te same zapisy `--zapis`).
 * Kontrast, cele dotyku, emoji w przyciskach — `scripts/studio-grafiki/generatory/ekranyEtap5.mjs`.

@@ -179,6 +179,7 @@ export function zastosujReformePkr(s: StanGry, nowe: string[][], tabele: string[
   for (const id of [...V, ...OKR]) wGrze.add(s.kluby[id].nazwa);
   for (const id of odchodza) wGrze.delete(s.kluby[id].nazwa);
   const zajete = new Set([...wGrze, ...nowe.flat().map((id) => s.kluby[id]?.nazwa)]);
+  for (const k of Object.values(s.kluby)) if (k.wycofany) zajete.add(k.nazwa); // #78: klub wycofany (przerwa do reaktywacji, fuzja) nie wraca do gry przez uzupełnienie z danych
   for (const d of klubyDanychVLigi(grupa)) {
     if (V.length >= LICZEBNOSC_REFORMY.v) break;
     if (zajete.has(d.nazwa) || /\s(II|III|IV)(\s|$)/.test(d.nazwa) && zajete.has(d.nazwa.replace(/\s(II|III|IV)(?=\s|$)/, ""))) continue;

@@ -65,3 +65,17 @@ bash $S/bin/kolejka.sh ciezka "node scripts/stroje3d/zrzutyStroje.mjs po_psuj --
 - `--zrodla <katalog gra-menedzer>` — build ze starych źródeł (przed/po, `git archive <commit> gra-menedzer/src gra-menedzer/assets`).
 - Ochrona w kodzie: `obraz3d/pamiec.ts` (`pokrycie`, `obrazWidoczny`, `usun`), `obrazPostaci.obrazPostaciSprawdzony`, kontrola
   pierwszej klatki w `stroj360/scena360.ts` (`klatkaWidoczna`) — pusty obraz/klatka nigdy nie trafia na ekran ani do IndexedDB.
+
+## Łatka 1.6: jednolita skóra na całym ciele — pomiar i bramka (`skora360.mjs`)
+
+```bash
+bash $S/bin/kolejka.sh ciezka "node scripts/stroje3d/skora360.mjs skora_po"                 # kod 1, gdy odchyłka > 3,5%
+bash $S/bin/kolejka.sh ciezka "node scripts/stroje3d/skora360.mjs przed --zrodla <kopia>/gra-menedzer --bez-bramki"
+node scripts/stroje3d/skora360.mjs android --urzadzenie pixel7 --tylko sk0_nisko,sk3_nisko,sk6_nisko
+```
+Karnacje jasna/średnia/ciemna (`&sk=0|3|6` w harnessie) × getry wysoko/opuszczone. Tryb albedo (równe światło otoczenia):
+próbki RGB w punktach ciała (czoło, policzek, szyja, ramię, przedramię, dłoń, udo, kolano, łydka nad getrem, szew kolano/łydka)
+odczytane z bufora WebGL w tej samej klatce co rzut wierzchołków (`__stroj360.widok()`, `__stroj360.renderer()`); bramka:
+czoło, szyja, ramię, przedramię, dłoń, łydka i szew ≤ `--prog` (max kanał / 255, domyślnie 3,5%). Wynik: `<id>_caly.png`,
+`<id>_noga.png` (wycinek nóg w świetle sceny), `<id>_noga_albedo.png`, `skora.json` (próbki, mnożnik, kolor łydki/dekoltu, jasność).
+Źródło koloru skóry: `src/ui/three/skoraJednolita.ts` (`ujednolicSkore`, `GLSL_SKORA_JEDNOLITA`, `SZORSTKOSC_SKORY`).

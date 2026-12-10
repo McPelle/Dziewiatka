@@ -67,6 +67,9 @@ if (typeof window !== "undefined") (window as unknown as { __stroj360?: unknown 
   /** do testów: ustawia kąt (stopnie) i przybliżenie aktywnego podglądu */
   ustaw: (katSt: number, zoom = 1) => stos[stos.length - 1]?.ustaw((katSt * Math.PI) / 180, zoom),
   pokaz: (c: Cel360) => stos[stos.length - 1]?.pokaz(c),
+  /** do testów (scripts/stroje3d/skora360.mjs): aktywny podgląd — scena i kamera do pomiaru karnacji w punktach ciała */
+  widok: () => stos[stos.length - 1],
+  renderer: () => wspolny?.r,
 };
 
 // ————————————————————————————— materiały trybu „sam strój” —————————————————————————————

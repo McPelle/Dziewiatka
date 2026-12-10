@@ -57,6 +57,9 @@ import { BelkaTV, KartaOprawy, PlanszaSkladow } from "./realizm/GrafikaTV";
 import { oprawaRozgrywek } from "../engine/realizmMeczu/oprawaRozgrywek"; // oprawa transmisji wg rozgrywek (liga / runda PP / faza UEFA)
 import { PasekKolejkiTV, PlanszaOtwarciaTV, PlanszaSkladowLigi, PlanszaWynikuTV, PrzerywnikPowtorki, TabelaNaZywoTV } from "./realizm/OprawaTV";
 import { sedziaNaZywo } from "../engine/generatorSedziow/obsada";
+import { oprawaTVAktywna, WarstwaOprawyTV } from "./realizm/oprawaTV/WarstwaOprawyTV"; // grafiki TV meczu: belki zdarzeń, VAR, tablica sędziego, stinger
+import { SekwencjaPrzedmeczowaTV } from "./realizm/oprawaTV/SekwencjaPrzedmeczowaTV"; // plansze składów przed pierwszym gwizdkiem
+import { sedziaGlownyTV } from "../engine/realizmMeczu/oprawaTV";
 import { AnalizaMeczu } from "./realizm/AnalizaMeczu";
 import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 import { useUklad } from "./ds/responsywnosc";
@@ -231,7 +234,8 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
   const op = useMemo(() => oprawaMeczuLive(s, m), []); // oprawa wg szczebla (boisko, media, sędziowie) — engine/realizmMeczu
   const prof = useMemo(() => profilGrafikiTV(op?.grafika ?? (m.transmisja?.ekipa.medium === "tv" ? "pelna" : "stream"), m.transmisja?.ekipa.stacja, !!op?.var), []);
   const opr = useMemo(() => { try { return oprawaRozgrywek(s, m); } catch { return undefined; } }, []); // belka, plansze i przerywniki w stylu rozgrywek
-  const sedziaOpr = useMemo(() => { try { const g = sedziaNaZywo(s, m).obsada.glowny; return `${imieINazwisko(g)}`; } catch { return undefined; } }, []);
+  const tvOpr = useMemo(() => oprawaTVAktywna(opr, s.sezon), []); // oprawa TV rysuje belki gola/kartki/zmiany (realizm/oprawaTV)
+  const sedziaOpr = useMemo(() => { try { const tv = opr && sedziaGlownyTV(s, m, opr); if (tv) return tv; const g = sedziaNaZywo(s, m).obsada.glowny; return `${imieINazwisko(g)}`; } catch { return undefined; } }, []); // UEFA/kadry: ten sam sędzia co na planszy sędziów TV
   const moj = m.moja === "dom" ? m.dom : m.gosc;
   const odswiez = () => setWersja((v) => v + 1);
   // B18: wynik, „GOOOL!”, komentarz i lektor dopiero, gdy piłka wpadnie do siatki w 3D (sygnał onGol z Mecz3D)
@@ -377,7 +381,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
             {(() => {
               const k = m.kartki[m.kartki.length - 1], z = m.zmianyLog[m.zmianyLog.length - 1];
               const swiezaK = k && m.min - k.min <= 1 && !m.koniec, swiezaZ = z && m.min - z.min <= 1 && !m.koniec;
-              if (!swiezaK && !swiezaZ) return null;
+              if ((!swiezaK && !swiezaZ) || tvOpr) return null;
               const pokazZmiane = swiezaZ && (!swiezaK || z.min >= k.min);
               const klub = s.kluby[pokazZmiane ? z.klubId : k.klubId];
               return (
@@ -416,11 +420,13 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
                 <Text style={{ color: "#c9d4e2", fontSize: 9.5, fontWeight: "700", marginLeft: 5, fontFamily: CZCIONKA }}>{(s.kluby[m.dom.klubId]?.miasto ?? "").toUpperCase()} · {m.realizm.pogoda.nazwa.toLowerCase()}</Text>
               </View>
             )}
-            {powt && opr?.elementy.przerywnikPowtorki && <PrzerywnikPowtorki o={opr} />}
+            {powt && opr?.elementy.przerywnikPowtorki && <PrzerywnikPowtorki o={opr} s={s} />}
+            {!bez3D && !startTxt && opr && tvOpr && <WarstwaOprawyTV s={s} m={m} o={opr} powt={powt} ukryjWynik={!!odslon} wersja={wersja} />}
             {powt && !opr?.elementy.przerywnikPowtorki && <View style={{ position: "absolute", top: 8, left: 8, backgroundColor: "#c8102e", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 11 }}>⟲ POWTÓRKA</Text></View>}
-            {golNapis && predkosc > 0 && <View style={{ position: "absolute", top: "38%", alignSelf: "center", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 18, paddingVertical: 6, borderRadius: 8 }}><Text style={{ color: M.akcent, fontWeight: "900", fontSize: 28, fontFamily: CZCIONKA }}>GOOOL!</Text>{(() => { const g = m.gole[m.gole.length - 1], z = g && s.zawodnicy[g.strzelec]; return z ? <View style={{ alignItems: "center" }}><View style={{ marginVertical: 3 }}><TwarzZawodnika s={s} z={z} rozmiar={54} /></View><Text style={{ color: "#fff", fontWeight: "800", fontSize: 12, textAlign: "center", fontFamily: CZCIONKA }}>⚽ {z.numer} {z.nazwisko.toUpperCase()}{g.typ === "samoboj" ? " (sam.)" : ""} · {g.min}'</Text></View> : null; })()}</View>}
+            {golNapis && predkosc > 0 && !tvOpr && <View style={{ position: "absolute", top: "38%", alignSelf: "center", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 18, paddingVertical: 6, borderRadius: 8 }}><Text style={{ color: M.akcent, fontWeight: "900", fontSize: 28, fontFamily: CZCIONKA }}>GOOOL!</Text>{(() => { const g = m.gole[m.gole.length - 1], z = g && s.zawodnicy[g.strzelec]; return z ? <View style={{ alignItems: "center" }}><View style={{ marginVertical: 3 }}><TwarzZawodnika s={s} z={z} rozmiar={54} /></View><Text style={{ color: "#fff", fontWeight: "800", fontSize: 12, textAlign: "center", fontFamily: CZCIONKA }}>⚽ {z.numer} {z.nazwisko.toUpperCase()}{g.typ === "samoboj" ? " (sam.)" : ""} · {g.min}'</Text></View> : null; })()}</View>}
             {startTxt && <Pressable onPress={() => graj(1)} style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" } as any}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text><Text style={[st.maly, { color: "#ddd" }]}>⚽ {pilkaMeczu(s, m.poziom, { gospodarz: s.kluby[m.dom.klubId]?.nazwa, klubGosp: s.kluby[m.dom.klubId], puchar: !m.puchar || /sparing|towarzysk/i.test(m.puchar.nazwa ?? "") ? undefined : /super/i.test(m.puchar.nazwa ?? "") ? "superpuchar" : s.puchar?.faza === "regionalny" ? "woj" : "polski" }).nazwa}</Text></Pressable>}
           </View>
+          {startTxt && !bez3D && opr && <SekwencjaPrzedmeczowaTV s={s} m={m} o={opr} stroje={stroje} sedzia={sedziaOpr} />}
           {m.min === 0 && opr && <PlanszaOtwarciaTV s={s} m={m} o={opr} sedzia={sedziaOpr} />}
           {m.min === 0 && op && <KartaOprawy op={op} pogoda={{ slonce: "☀️ pogodnie", deszcz: "🌧 deszcz", snieg: "❄️ śnieg — pomarańczowa piłka", mgla: "🌫 mgła" }[ust.pogoda]} />}
           {m.min === 0 && (opr?.elementy.skladyGraficzne ? <PlanszaSkladowLigi s={s} m={m} o={opr} /> : <PlanszaSkladow s={s} m={m} prof={prof} />)}

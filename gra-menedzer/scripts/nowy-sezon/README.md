@@ -120,13 +120,18 @@ w sezonie), resztę luki — drużyny z okręgu (`uzupelnijLige`); grupa nie ro�
 numerem na ulicę i 12 na miejscowość); `pula --bez-sieci` scala gotowe wyniki (pamięć OSM + `boiska_<woj>.json`) bez
 pobierania. Pula okręgu wyczerpana → nikt się nie zgłasza
 (geografii nie wymyślamy); pulę odświeża `nowe-kluby pula` w kolejnych sezonach.
+**Okręg kandydata** (łatka 1.6) — miejscowość z puli trafia tylko do grupy SWOJEGO podokręgu: gmina (TERC z granic OSM) →
+jednostka ZPN klubów z danych z tej gminy (gdy w gminie nie ma klubu — z powiatu) → linia klubu (`trafiaDoLigi`). Dawny dobór po
+„najbliższej miejscowości z klubem” zostaje zapasem, gdy gminy nie da się dopasować (homonimy wciągały np. Gogołową z gm. Mszana
+do klasy B Bytom). Wyczerpany okręg → dociąganie kandydatów z okolicy: `NOWE_KLUBY_OKOLICE="lat,lon,km[;…]"`
+(+`NOWE_KLUBY_DOCIAG`, domyślnie 30) przy `nowe-kluby pula` — kandydaci z tych kół mają pierwszeństwo w zapytaniach adresowych.
 
 ```
 npx tsx scripts/nowy-sezon/index.ts nowe-kluby pula --sezon 2027/28 --woj opolskie [--limit-boisk 40] [--zastosuj]
 npx tsx scripts/nowy-sezon/index.ts nowe-kluby czestosc --sezon 2027/28 [--woj …] [--zastosuj]
 npx tsx scripts/nowy-sezon/index.ts nowe-kluby podglad --sezon 2027/28 --woj opolskie --ile 3     # na sucho + herby SVG
 npx tsx scripts/nowy-sezon/index.ts cofnij --sezon 2027/28                                       # rollback src/data/noweKluby.ts
-npx tsx scripts/nowy-sezon/tester-sezony-nowe-kluby.ts [--woj opolskie,…] [--sezony 3] [--pule <katalog>]  # S1–S6, kolejka ciezka
+npx tsx scripts/nowy-sezon/tester-sezony-nowe-kluby.ts [--woj opolskie,…] [--sezony 3] [--pule <katalog>] [--sciezka id,…]  # S1–S6
 npx tsx scripts/nowy-sezon/tester-nowe-kluby.ts --pula dane/2027-28/nowe-kluby/pula_opolskie.json [--boiska …] [--zapis-ekranow z.json]
 npx tsx scripts/testy-gry/uruchom.ts --tylko-przegladarka --z-3d --zapis z.json                  # ekrany z nowym klubem (przez flock)
 ```

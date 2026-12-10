@@ -12,5 +12,5 @@ export { rynekRoli, negocjuj, zatrudnij, zwolnij, przedluz, przydzielZadanie, ku
 export { dzienSztabu, odpowiedzSztabu, zglosBladSztabu, BLEDY_SZTABU } from "./zycie";
 export { personelNowySezon } from "./nowySezon";
 export { obsadaLawki, osobySztabuLawki, personelKlubu, jakoscGreenkeepera, jakoscKoordynatora, mnoznikIncydentow, jakoscRzecznika, jakoscKierownika, bonusSfgSztabu, type MiejsceLawki } from "./efekty";
-export { GRUPY, awanseKadryAkademii, grupaWieku, grupyKlubu, kadraAkademii, kursTreneraGrupy, spelnia as spelniaGrupy, wplywGrupy, wymaganaGrupy } from "./akademiaKadra";
+export { GRUPY, awanseKadryAkademii, grupaWieku, grupyKlubu, kadraAkademii, kursTreneraGrupy, mnoznikGrupy, spelnia as spelniaGrupy, wplywGrupy, wymaganaGrupy } from "./akademiaKadra";
 export type { GrupaMlodziezowa, TrenerGrupy } from "./akademiaKadra";

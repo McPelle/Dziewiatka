@@ -16,7 +16,7 @@ import { dnaOsoby, haszDna } from "../dna";
 import { Los } from "../generatorSwiata/los";
 import { gminaKlubu, samorzadNazwa } from "./gminy";
 import { firmaDuza, firmaLokalna, firmaRoli } from "./firmy";
-import { KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, zPoziomu } from "./stawki";
+import { DIETA_AMATORA, KADRA_TYP, KOD_KOSZTU, KOSZTY_TYP, MARGINES, PENSJA_BAZA, PRAWA_TV, klasaAmatorska, zPoziomu } from "./stawki";
 import type { BudzetKlubu, KodKosztu, KodPrzychodu, Pozycja, UmowaSponsorska } from "./typy";
 import { ochronaAI, sponsorzyRynkowi } from "./rownowaga";
 import { imieINazwisko } from "../odmiana";
@@ -85,7 +85,10 @@ export function placeWyplacane(s: StanGry, k: Klub): number {
   if (k.poziom < POZIOM_DIET) return placeKlubu(s, k);
   const zs = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z): z is NonNullable<typeof z> => !!z);
   const gra = new Set(k.id === s.mojKlub && s.taktyka?.sklad?.length ? s.taktyka.sklad : [...zs].sort((a, b) => b.umiej - a.umiej).slice(0, 11).map((z) => z.id));
-  return zs.reduce((a, z) => a + (z.kontraktTyp === "amator" && !gra.has(z.id) ? Math.round(z.pensja * DIETA_REZERWOWY) : z.pensja), 0);
+  // łatka 1.6: w klasach A–C te same widełki diety szczebla dla gracza i AI (stawki.ts DIETA_AMATORA) — dieta nie zależy od umiejętności
+  const kl = klasaAmatorska(s.ligi[k.poziom - 1]?.nazwa); const wid = kl ? DIETA_AMATORA[kl] : null;
+  const dieta = (z: { pensja: number; kontraktTyp?: string }) => wid && z.kontraktTyp === "amator" ? Math.max(wid[0], Math.min(wid[1], z.pensja)) : z.pensja;
+  return zs.reduce((a, z) => a + (z.kontraktTyp === "amator" && !gra.has(z.id) ? Math.round(dieta(z) * DIETA_REZERWOWY) : dieta(z)), 0);
 }
 export const kolejekKlubu = (s: StanGry, k: Klub) => Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30);
 

@@ -53,3 +53,8 @@ generatora (`HERB_NAZWY_GEN` tylko uzupełnia), więc działa też dla wojewódz
 `npx tsx scripts/herby-brakujace/rezerwy.ts [--json plik]` — dla każdej ścieżki porównuje plik (MD5) herbu rezerw
 z herbem pierwszej drużyny (logika `ui/Herb.tsx: kluczHerbu`). Rozbieżne nazwy 1. drużyny (np. „Termalica Bruk-Bet
 Nieciecza” vs „Bruk-Bet Termalica Nieciecza”) naprawia alias w `herbyNazwy.ts` (blok „zasada rezerw”).
+
+`--szybko` (09.12): bez `nowaGra` — kluby wprost z `data/sciezki.ts` (~20 s; ligi centralne pominięte). „Oba bez herbu” nie jest
+naruszeniem (rezerwy i 1. drużyna mają ten sam emblemat generowany z nazwy 1. drużyny) — wypisywane osobno jako informacja.
+Kod wyjścia 1 = naruszenie. 1. drużyna spoza świata gry: alias nazwy 1. drużyny → klucz herbu rezerw (ten sam znak klubu,
+sprawdzony wzrokowo) w bloku „zasada rezerw” w `herbyNazwy.ts` (paczka 1: 9 aliasów, 10 → 0 naruszeń).
