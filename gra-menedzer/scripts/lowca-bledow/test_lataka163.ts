@@ -11,6 +11,8 @@ import { MARKI, MARKI_REKAWIC, PRAWDZIWE_MARKI, rekawiceBramkarskie, rekawiceDru
 import { PRODUCENCI } from "../../src/engine/sezon";
 import { kompletyRozgrywek, wybierzKomplet, partnerSedziow, roznica, PROG_KONTRASTU, KOLEGIA_ZPN, MARKI_SEDZIOWSKIE, kontekstMeczu, type KontekstStroju } from "../../src/engine/generatorSedziow/stroje";
 import { opcjeSedziego3d } from "../../src/ui/ubior3d";
+import { umowyKlubu, producentKlubu } from "../../src/engine/generatorReklamStroju/sponsorzyKlubu";
+import { znacznikiMeczu, lawkaDruzyny } from "../../src/engine/generatorUbioru/lawka";
 import { butySedziego } from "../../src/engine/generatorKorkow";
 
 let bledy = 0;
@@ -125,6 +127,38 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
   ok(rekaw === 0 && skarp === 0 && laj === 0, `zespół sędziowski: inna długość rękawa ${rekaw}, getry cięte/antypoślizgowe ${skarp}, krótkie lajkry albo termo pod długim ${laj}`);
   ok(nRek > 0 && rek === 0, `rękawiczki zimowe sędziów w marce partnera kolegium: ${nRek - rek}/${nRek}`);
   ok(syg.size === n && ciemne === n, `buty sędziów: ciemne ze znakiem marki ${ciemne}/${n}, unikalne pary ${syg.size}/${n}`);
+}
+// (9) odzież klubowa: jedno źródło marki (producent z umowy), PRODUCENCI 46→50 (dopisane na końcu), umowy AI okresowe,
+//     znaczniki różne od obu drużyn i sędziów, niższe ligi — mieszanka kolekcji
+{
+  const DAWNE = ["Kolos", "Sportivo", "Vigor", "Aero", "Pulsar", "Atleta", "Rexon", "Volt", "Kadar", "Orkan", "Rapid", "Zenit", "Primo", "Falcon", "Olimp", "Strefa", "Taurus", "Nord", "Legio", "Victor", "Arena", "Kondor", "Spark", "Furia", "Impuls", "Dynamo", "Tytan", "Grom", "Fenix", "Kometa", "Sprinter", "Maraton", "Gladiator", "Atom", "Lider", "Mistral", "Wulkan", "Huragan", "Lawina", "Szpada", "Rekin", "Pumax", "Sfera", "Kobra", "Tarcza", "Oszczep"];
+  const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const nowe = PRODUCENCI.slice(46), blisko = nowe.filter((n) => PRAWDZIWE_MARKI.some((p) => norm(p) === norm(n) || (norm(p).length >= 4 && norm(n).includes(norm(p)))));
+  ok(PRODUCENCI.length === 50 && DAWNE.every((n, i) => PRODUCENCI[i] === n) && new Set(PRODUCENCI).size === 50 && !blisko.length, `PRODUCENCI: ${PRODUCENCI.length} (dawne 46 bez zmian i w tej samej kolejności; nowe: ${nowe.join(", ")})`);
+  let zle = 0, n = 0, stare = 0, nN = 0;
+  for (let i = 0; i < 4000; i++) {
+    const P = PRODUCENCI[i % 50], st = { ...ST[i % ST.length], producent: P }, poz = 1 + (i % 9), os = { id: `oz${i}`, dna: i * 2246822519 >>> 0 };
+    const w = { temp: -6 + (i % 20), poziom: poz };
+    const a = ubiorZawodnika(os, w, st, "pole"), r = ubiorZawodnika(os, w, st, "rezerwowy"), z = ubiorZawodnika(os, w, st, "rozgrzewka");
+    const marki = [a.termo?.marka, a.lajkry?.marka, a.rekawiczki?.marka, z.wierzch?.marka].filter((x) => x !== undefined); n++;
+    if (marki.some((m) => m !== P)) zle++;
+    if (r.wierzch) { if (poz < 5 && r.wierzch.marka !== P) zle++; if (poz >= 5) { nN++; if (r.wierzch.starsza) stare++; else if (r.wierzch.marka !== P) zle++; } }
+    const l = lawkaDruzyny({ klubId: `k${i}`, barwy: [st.koszulka, st.dodatek], stroj: st, rywal: ST[(i + 1) % ST.length], sedziowie: ["#141414"], warunki: w, szczebel: "ekstraklasa" } as never);
+    if (l.marka !== P) zle++;
+  }
+  ok(zle === 0 && nN > 0 && stare / nN > 0.25 && stare / nN < 0.45, `odzież klubowa w marce producenta z umowy (termo, lajkry, rękawiczki, znaczniki, kurtki ławki, sztab): błędów ${zle}/${n}; niższe ligi — starsze kolekcje ${(stare / Math.max(1, nN) * 100).toFixed(0)}%`);
+  // znaczniki: różne od obu drużyn i sędziów
+  let zz = 0; const SED = ["#141414", "#e6f52a", "#16b6b0", "#ff7a1a"];
+  for (let i = 0; i < ST.length; i++) for (let j = 0; j < ST.length; j++) { if (i === j) continue; const sd = SED[(i + j) % 4]; const zn = znacznikiMeczu(ST[i], ST[j], [sd], undefined);
+    for (const c of [zn.dom, zn.gosc]) if ([ST[i].koszulka, ST[j].koszulka, sd].some((k) => roznica(c, k) < 100)) zz++; }
+  ok(zz === 0, `znaczniki różne od koszulek obu drużyn i sędziów: kolizji ${zz}`);
+  // umowy AI: zmiana producenta po końcu umowy (3–5 sezonów), stała w trakcie
+  let zmiany = 0, kluby = 0, zaCzesto = 0;
+  for (let i = 0; i < 300; i++) { const kl = { id: `ai${i}`, nazwa: `Klub Testowy ${i}`, poziom: 1 + (i % 8) }; let prev = ""; let zm = 0;
+    for (let sz = 2026; sz <= 2041; sz++) { const p = producentKlubu({ mojKlub: "x", sezon: sz } as never, kl)!; if (prev && p !== prev) zm++; prev = p; }
+    kluby++; if (zm > 0) zmiany++; if (zm > 6) zaCzesto++; }
+  ok(zmiany / kluby > 0.8 && zaCzesto === 0, `kluby AI zmieniają producenta po końcu umowy: ${zmiany}/${kluby} w 16 sezonach (za często: ${zaCzesto})`);
+  void umowyKlubu;
 }
 console.log(bledy ? `✗ łatka 1.6.3: błędów ${bledy}` : "✓ łatka 1.6.3: wszystko w porządku");
 process.exit(bledy ? 1 : 0);

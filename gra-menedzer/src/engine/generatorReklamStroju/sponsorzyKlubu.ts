@@ -19,6 +19,18 @@ export function umowyKlubu(s: (Pick<StanGry, "mojKlub" | "sezon"> & { sponsorzy?
   for (let i = 0; i < ile; i++) { const n = gen(typy[i], i); if (!lista.some((x) => x.nazwa === n)) lista.push({ nazwa: n, typ: typy[i], wartosc: 100 - i * 10 }); }
   // kluby AI wyżej: także partnerzy stadionowi (bandy/telebim/program) — wymyślone marki z tej samej puli
   if (p <= 4) for (const [i, t] of (["bandy", "napoje", "medialny"] as SponsorTyp[]).entries()) { const n = gen(t, 31 + i); if (!lista.some((x) => x.nazwa === n)) lista.push({ nazwa: n, typ: t, wartosc: 40 - i * 5 }); }
-  if (p <= 8) lista.push({ nazwa: nazwaSponsoraGen("producent", uzyte, `ai|${klub.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, "")}|stroje`), typ: "producent", wartosc: 0 }); void PRODUCENCI; void SPONSORZY_NAZWY;
+  // 1.6.3: producent strojów AI — umowa 3–5 sezonów; po jej końcu nowy przetarg (zmiana od nowego sezonu, 1 lipca). Okres obejmujący
+  // sezon 2026 zachowuje dawną markę (ciągłość zapisów).
+  if (p <= 8) { const kl = klub.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, ""), dl = 3 + (h % 3), faza = (h >>> 3) % dl, okres = (x: number) => Math.floor((x + faza) / dl);
+    const nr = okres(s?.sezon ?? 2026), dalej = hasz(`stroje|przedluz|${kl}|${nr}`) % 100 < 40;
+    const nrM = dalej ? nr - 1 : nr;
+    lista.push({ nazwa: nazwaSponsoraGen("producent", uzyte, nrM === okres(2026) ? `ai|${kl}|stroje` : `ai|${kl}|stroje|${nrM}`), typ: "producent", wartosc: 0 }); } void PRODUCENCI; void SPONSORZY_NAZWY;
   return lista;
+}
+
+/** 1.6.3: JEDNO źródło marki odzieży klubu (termo, lajkry, kurtki ławki, przeciwdeszczowe, puchówki, znaczniki, odzież sztabu,
+ *  dresy) — producent strojów z aktualnej umowy (klub gracza: s.sponsorzy typu „producent”; AI: umowa okresowa jak wyżej). */
+export function producentKlubu(s: Parameters<typeof umowyKlubu>[0], klub: Pick<Klub, "id" | "nazwa" | "poziom"> | null | undefined): string | undefined {
+  if (!klub) return undefined;
+  return umowyKlubu(s, klub).find((x) => x.typ === "producent")?.nazwa;
 }

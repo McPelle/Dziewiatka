@@ -48,13 +48,13 @@ export interface StrojUbioru {
 export interface OsobaUbioru { id: string; wiek?: number; dna?: number; nazwisko?: string; /** 1.6.3: imię i numer — personalizacja rzepu rękawic bramkarskich */ imie?: string; numer?: number; /** wzrost (cm) — rozmiar ochraniaczy; brak = typowy dla wieku z DNA */ wzrost?: number; /** kraj pochodzenia (kod jak w danych gry: POL, ESP, BRA…) — przyzwyczajenie do klimatu */ kraj?: string }
 
 export type RodzajWierzchu = "parka" | "kurtka" | "przeciwdeszczowa" | "bluza" | "bezrekawnik" | "znacznik";
-export interface Wierzch { rodzaj: RodzajWierzchu; kolor: string; /** kolor wykończenia (zamek, lamówka, kaptur) */ dodatek: string; herb: boolean; /** długość: do pół uda (parka do kolan) */ dlugi: boolean; rekaw: "dlugi" | "brak" }
+export interface Wierzch { /** 1.6.3: marka odzieży (producent z umowy klubu; niższe ligi — część z dawnych kolekcji) */ marka?: string; /** starsza kolekcja (poprzedni producent) */ starsza?: boolean; rodzaj: RodzajWierzchu; kolor: string; /** kolor wykończenia (zamek, lamówka, kaptur) */ dodatek: string; herb: boolean; /** długość: do pół uda (parka do kolan) */ dlugi: boolean; rekaw: "dlugi" | "brak" }
 export type DlugoscLajkr = "krotkie" | "udo" | "kolano" | "lydka"; // „kolano” i „łydka” (zapisy) = pełne legginsy do kostki pod skarpetą (1.6.3)
 export interface Ubior {
   rola: RolaUbioru;
   koszulka: { kolor: string; rekaw: "krotki" | "dlugi"; kolorRekawa: string };
-  /** kroj: okrągły dekolt (wystaje kilka mm nad kołnierzem) albo golf (wysoki kołnierz pod szyją) — łatka 1.6.2 */ termo: { kolor: string; kroj?: KrojTermo } | null;
-  lajkry: { kolor: string; dlugosc: DlugoscLajkr } | null;
+  /** kroj: okrągły dekolt (wystaje kilka mm nad kołnierzem) albo golf (wysoki kołnierz pod szyją) — łatka 1.6.2 */ termo: { kolor: string; kroj?: KrojTermo; /** 1.6.3: producent z umowy klubu */ marka?: string } | null;
+  lajkry: { kolor: string; dlugosc: DlugoscLajkr; /** 1.6.3: producent z umowy klubu */ marka?: string } | null;
   spodnieBramkarza: { kolor: string } | null;
   rekawiczki: { kolor: string; bramkarskie: boolean; /** 1.6.3: pasek mankietu */ akcent?: string; /** lateks wnętrza dłoni */ dlon?: string; /** napis na rzepie (personalizacja z DNA; null — tylko logo marki) */ napis?: string | null; /** 1.6.3: marka (znak zawsze na rękawicy) */ marka?: string;
     /** 1.6.3: model z linii marki, wzór silikonowego chwytu (0–7), kolor chwytu, odcisk pary */ model?: string; chwyt?: number; kolorChwytu?: string; odcisk?: string } | null;
@@ -146,7 +146,8 @@ export function kolorWierzchu(st: StrojUbioru): { kolor: string; dodatek: string
  *  umiarkowanie → bluza / bezrękawnik, upał (≥24°C) → sama koszulka meczowa (ręcznik, bidon). Deterministyczne z osoby. */
 export function wierzchRezerwowego(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUbioru): Wierzch | null {
   const T = temperaturaOdczuwalna(w), k = kolorWierzchu(st), x = u(osoba, "wierzch");
-  const w0 = (rodzaj: RodzajWierzchu, dlugi: boolean, rekaw: Wierzch["rekaw"] = "dlugi"): Wierzch => ({ rodzaj, kolor: k.kolor, dodatek: k.dodatek, herb: true, dlugi, rekaw });
+  const mw = markaOdziezyKlubu(osoba, w, st);
+  const w0 = (rodzaj: RodzajWierzchu, dlugi: boolean, rekaw: Wierzch["rekaw"] = "dlugi"): Wierzch => ({ rodzaj, kolor: k.kolor, dodatek: k.dodatek, herb: true, dlugi, rekaw, ...mw });
   if (w.temp >= 24) return null;
   if (T < 4) return x < 0.85 ? w0("parka", true) : w0("kurtka", false);
   if (w.opad === "deszcz" || w.opad === "snieg") return x < 0.7 ? w0("przeciwdeszczowa", false) : w0("parka", true);
@@ -170,6 +171,13 @@ export function producentOdziezy(st: StrojUbioru): string {
   if (st.producent) return st.producent;
   const s = MARKI.filter((m) => (m as { strojowa?: boolean }).strojowa), g = s.length ? s : MARKI.filter((m) => m.segment === "premium");
   return g[h32(`prod|${st.koszulka}|${st.dodatek}`) % g.length].nazwa;
+}
+/** 1.6.3: marka odzieży treningowej/ławkowej osoby: producent z umowy; IV liga i niżej (poziom ≥ 5) — część odzieży z dawnych
+ *  kolekcji innego producenta (~35%: mieszanka po zmianie umowy). Mecz — zawsze strój bieżącego producenta. */
+export function markaOdziezyKlubu(osoba: OsobaUbioru, w: Pick<WarunkiUbioru, "poziom">, st: StrojUbioru): { marka: string; starsza?: boolean } {
+  const m = producentOdziezy(st);
+  if ((w.poziom ?? 1) >= 5 && u(osoba, "odzStara") < 0.35) { const s2 = MARKI.filter((x) => (x as { strojowa?: boolean }).strojowa && x.nazwa !== m); if (s2.length) return { marka: s2[h32(`stara|${osoba.id}|${m}`) % s2.length].nazwa, starsza: true }; }
+  return { marka: m };
 }
 export function napisRzepu(o: OsobaUbioru, poziom?: number): string | null {
   const naz = (o.nazwisko ?? "").trim(), im = (o.imie ?? "").trim(); if (!naz && !im) return null;
@@ -233,7 +241,7 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
     wierzch = wierzchRezerwowego(osoba, w, st);
     if (w.temp >= 24) akcesoria.push("bidon"); if (w.temp >= 27 && u(osoba, "recznik") < 0.6) akcesoria.push("recznik");
     if (T < 0 && u(osoba, "koc") < 0.55) akcesoria.push("koc");
-  } else if (rola === "rozgrzewka") wierzch = { rodzaj: "znacznik", kolor: kolorZnacznika(st, w), dodatek: kolorZnacznika(st, w), herb: false, dlugi: false, rekaw: "brak" };
+  } else if (rola === "rozgrzewka") wierzch = { rodzaj: "znacznik", kolor: kolorZnacznika(st, w), dodatek: kolorZnacznika(st, w), herb: false, dlugi: false, rekaw: "brak", marka: producentOdziezy(st) };
   if (upal && (rola === "pole" || rola === "bramkarz")) uwagi.push("upał: bez warstw, przerwy na schłodzenie");
   if (rekawiczki) { // widoczne przy dłoni: rękaw koszulki (długi albo krótki), termo pod spodem, rękaw wierzchu (bluza, kurtka, parka)
     const widoczne = widocznePrzyDloni({ koszulka: { kolorRekawa: kr }, termo, wierzch });
@@ -249,7 +257,7 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
     if (rekBr && rekawiczki.akcent && roznica(rekawiczki.akcent, rekawiczki.kolor) < 60) rekawiczki.akcent = roznica(rekawiczki.kolor, "#111111") > 200 ? "#111111" : "#f2f2f2";
   }
   return {
-    rola, koszulka: { kolor: st.koszulka, rekaw, kolorRekawa: kr }, termo, lajkry, spodnieBramkarza, rekawiczki, czapka,
+    rola, koszulka: { kolor: st.koszulka, rekaw, kolorRekawa: kr }, termo: termo && { ...termo, marka: producentOdziezy(st) }, lajkry: lajkry && { ...lajkry, marka: producentOdziezy(st) }, spodnieBramkarza, rekawiczki, czapka,
     getry: { kolor: st.getry, bezStopy: sz.styl === "ciete", tasma }, skarpety: { kolor: sz.kolor, antyposlizgowe: true, widoczne: sz.styl === "ciete", zasada: sk.zasada, styl: sz.styl, wlasny: sz.wlasny, tasma: sz.tasma },
     komin: false, kominNaLawce: (rola === "rezerwowy" || rola === "rezerwowyBramkarz") && T < 3 && u(osoba, "komin") < 0.45, wierzch, akcesoria, typ, nawyk, uwagi,
     nogi, nadruki: nadrukiZawodnika(osoba.id),

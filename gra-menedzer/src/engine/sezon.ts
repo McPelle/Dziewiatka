@@ -3551,7 +3551,8 @@ export const PRODUCENCI = [
   "Primo", "Falcon", "Olimp", "Strefa", "Taurus", "Nord", "Legio", "Victor", "Arena", "Kondor", "Spark", "Furia",
   "Impuls", "Dynamo", "Tytan", "Grom", "Fenix", "Kometa", "Sprinter", "Maraton", "Gladiator", "Atom", "Lider", "Mistral",
   "Wulkan", "Huragan", "Lawina", "Szpada", "Rekin", "Pumax", "Sfera", "Kobra", "Tarcza", "Oszczep",
-]; // ponad 40 fikcyjnych marek strojów
+  "Halny", "Bryza", "Iskra", "Brzask", // 1.6.3: +4 na końcu (kolejność i dawne nazwy bez zmian — zapisy)
+]; // 50 fikcyjnych marek strojów
 // Udział w bazowej puli sponsorskiej. Kluczowe 4 jak dotąd; dodatkowe sloty są mniejsze (razem ~+30% przy komplecie).
 const SPONSOR_UDZIAL: Record<SponsorTyp, number> = {
   glowny: 1, techniczny: 0.4, stadionowy: 0.3, producent: 0.5,

@@ -89,6 +89,7 @@ import { dnaTreneraKlubu } from "../../engine/generatorAkcji/trenerAI";
 import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
 import type { KompletSedziego } from "../../engine/generatorSedziow/stroje";
 import { parametryKlubowegoAsystenta3d, parametrySedziego3d } from "./strojSedziego3d";
+import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import { gestStudia } from "./sedziowie3d";
 import { klipyStudia, ladujRuchStudio } from "./ruchStudio"; // studio sędziów: gesty IFAB z klipów studia ruchu (rozgrzewka sędziów — Cwiczenia3D)
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ustawKamereDzwieku } from "../dzwiek/zgodnosc";
@@ -188,6 +189,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     const dataMeczu = (() => { try { if (zewn?.data && !isNaN(+zewn.data)) return zewn.data; if (studio?.data) { const d = new Date(studio.data + "T12:00:00"); if (!isNaN(+d)) return d; } return dzisiaj(s).data; } catch { return new Date(2026, 8, 12); } })();
     ustawZycie(tvObraz);
     const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
+    const prodKl = { dom: producentKlubu(s, kd), gosc: producentKlubu(s, kg) }; // 1.6.3: marka odzieży = producent z umowy klubu
     // oprawa szczebla (engine/realizmMeczu): wymiary boiska (niższe ligi — mniejsze, Przepis 1 IFAB: 90–120 × 45–90 m), tablica wyników,
     // spiker, chłopcy od piłek, fotoreporterzy, grafika; mecz świata reprezentacji — bez oprawy (stadiony pełnowymiarowe)
     let op: OprawaSzczebla | undefined; try { op = zewn ? undefined : oprawaMeczuLive(s, m); } catch { op = undefined; }
@@ -337,7 +339,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const warunkiUb = (): WarunkiUbioru => (warUb ??= warunkiUbioru(zewn?.temp != null ? { temp: zewn.temp } : pogUb ?? (osw ? { temp: osw.temp } : undefined), organizatorUbioru(smSd.dom.naszywki.rozgrywki), `${m.dom.klubId}-${m.gosc.klubId}`, { temp: zimno ? 2 : chlodno ? 8 : 16, opad: ust.pogoda === "deszcz" ? "deszcz" : ust.pogoda === "snieg" ? "snieg" : null }));
     const ubiorPogodowy = (id: string, br: boolean, baza: string, dodatek: string, sd: "dom" | "gosc" = "dom") => {
       const z = s.zawodnicy[id], k = br ? stroje[sd].br : stroje[sd].pole;
-      const ub = ubiorZawodnika({ id, wiek: z?.wiek, dna: z?.dna, wzrost: z?.wzrost, imie: z?.imie, nazwisko: z?.nazwisko }, warunkiUb(), strojUbioru({ baza, dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza }), br ? "bramkarz" : "pole");
+      const ub = ubiorZawodnika({ id, wiek: z?.wiek, dna: z?.dna, wzrost: z?.wzrost, imie: z?.imie, nazwisko: z?.nazwisko }, warunkiUb(), strojUbioru({ baza, dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza }, prodKl[sd]), br ? "bramkarz" : "pole");
       ubiory.set(id, ub); return opcjeModeluUbioru(ub);
     };
     // stan strojów (tkaniny PBR): brud rośnie z minutą, błoto przy deszczu (więcej w niższych ligach i na łysej murawie), przemoczenie w deszczu
@@ -536,7 +538,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       if (!p.rig) { p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); } else { p.poza = "siedzi"; p.pozaT = 1; }
       lawkowiSet.add(p);
       // ławka: parka / kurtka / bluza / bezrękawnik w barwach klubu wg pogody (generator ubioru); w upale sama koszulka meczowa
-      { const id = [...postacie].find(([, x]) => x === p)?.[0]; const k = stroje[sd].pole; if (id && p.rig) nalozWierzch(p.rig, wierzchLawki(wierzchRezerwowego({ id, wiek: s.zawodnicy[id]?.wiek }, warunkiUb(), strojUbioru({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor })), otoP, id, warunkiUb().temp, [k.baza, k.dodatek ?? k.baza]), ust.lekka); }
+      { const id = [...postacie].find(([, x]) => x === p)?.[0]; const k = stroje[sd].pole; if (id && p.rig) nalozWierzch(p.rig, wierzchLawki(wierzchRezerwowego({ id, wiek: s.zawodnicy[id]?.wiek }, warunkiUb(), strojUbioru({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor }, prodKl[sd])), otoP, id, warunkiUb().temp, [k.baza, k.dodatek ?? k.baza]), ust.lekka); }
     };
     const rozgrzewka = new Set<Postac>(); let rozgrzewkaStart = false, rozgWymus = false; // rezerwowi rozgrzewający się przy linii (2. połowa)
     const wstanZLawki = (p: Postac) => { // rezerwowy wchodzi: wstaje, prostuje nogi, zostaje zwykłym zawodnikiem
@@ -1908,7 +1910,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // rozgrzewka: od 55. minuty po dwóch rezerwowych z każdej drużyny truchta przy linii, przy chorągiewce rożnej
       if (!rozgrzewkaStart && ((m.polowa === 2 && m.min >= otoP.rozgrzewka.odMin) || rozgWymus) && !m.koniec) {
         rozgrzewkaStart = true;
-        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < otoP.rozgrzewka.ile && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const zn = znacznikiMeczu(strojUbioru(stroje.dom.pole), strojUbioru(stroje.gosc.pole), [stroje.dom.br.baza, stroje.gosc.br.baza], warunkiUb().organizator); nalozWierzch(p.rig, { rodzaj: "znacznik", kolor: zn[sd], dodatek: "#ffffff", herb: false, dlugi: false, rekaw: "brak" }, ust.lekka); } }
+        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < otoP.rozgrzewka.ile && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const zn = znacznikiMeczu(strojUbioru(stroje.dom.pole, prodKl.dom), strojUbioru(stroje.gosc.pole, prodKl.gosc), [stroje.dom.br.baza, stroje.gosc.br.baza], warunkiUb().organizator); nalozWierzch(p.rig, { rodzaj: "znacznik", kolor: zn[sd], dodatek: "#ffffff", herb: false, dlugi: false, rekaw: "brak" }, ust.lekka); } }
       }
       { let j = 0; for (const p of rozgrzewka) { j++;
         const [rx, rz] = celRozgrzewki(otoP, p.g.userData.sd === "dom" ? "dom" : "gosc", j, czas, DL, SZ), cel = tmp.set(rx, 0, rz); // strefa rozgrzewki wg szczebla

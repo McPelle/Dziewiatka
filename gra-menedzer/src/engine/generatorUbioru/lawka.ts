@@ -8,6 +8,7 @@
 // UEFA LM 2026/27 art. 57 (ławka 12+15, rozgrzewka 5/3), UEFA Equipment 44 (odzież niemeczowa: herb ≤100 cm²), 47 (znaczniki),
 // Regulamin Ekstraklasy art. 29 (9 rezerwowych + trener + 6, rozgrzewka 3–7 + trener), PZPN 1.–3. Liga 2025/26 art. 6,
 // regulamin ZPN (przykład: Lubuski ZPN 2025/26 — 9 rezerwowych + 7 osób).
+import { producentOdziezy } from "./index";
 import type { WarunkiUbioru, StrojUbioru, OsobaUbioru, Organizator } from "./index";
 import { temperaturaOdczuwalna, kolorZnacznika } from "./index";
 import { zrodloUbioru, type KluczZrodlaUbioru } from "./zrodla";
@@ -191,7 +192,7 @@ export function zdarzenieStrefy(klucz: string, klubId: string, minuta: number, e
 /** Pełny opis ławki jednej drużyny na mecz (do 3D, zdjęcia drużyny i transmisji). */
 export interface LawkaDruzyny {
   regulamin: RegulaminLawki; sztab: { rola: RolaSztabuLawki; id: string; ubior: UbiorSztabu }[];
-  kolorSztabu: { kolor: string; dodatek: string }; znacznik: string; wyposazenie: WyposazenieLawki;
+  kolorSztabu: { kolor: string; dodatek: string }; znacznik: string; wyposazenie: WyposazenieLawki; /** 1.6.3: marka odzieży sztabu i ławki (dresy, kurtki, puchówki) = producent z umowy klubu */ marka: string;
 }
 export function lawkaDruzyny(o: { klubId: string; barwy: [string, string]; stroj: StrojUbioru; rywal: StrojUbioru; sedziowie: string[]; bramkarze?: string[]; warunki: WarunkiUbioru; szczebel: string; uefa?: boolean; reprezentacja?: boolean; sparing?: boolean; uSiebie?: boolean; klucz?: string; osobySztabu?: Partial<Record<RolaSztabuLawki, { id: string; wiek?: number; dna?: number }>> }): LawkaDruzyny {
   const reg = regulaminLawki(rozgrywkiLawki(o.szczebel, o));
@@ -199,7 +200,7 @@ export function lawkaDruzyny(o: { klubId: string; barwy: [string, string]; stroj
   const ks = kolorSztabu(o.barwy, zaw, o.sedziowie);
   const zn = znacznikiMeczu(o.uSiebie === false ? o.rywal : o.stroj, o.uSiebie === false ? o.stroj : o.rywal, [...o.sedziowie, ...(o.bramkarze ?? [])], o.warunki.organizator);
   const sztab = sztabNaLawce(o.klubId, reg).map((rola) => { const os = o.osobySztabu?.[rola] ?? { id: `${o.klubId}:${rola}` }; return { rola, id: os.id, ubior: ubiorSztabu(os, rola, o.warunki, reg, ks) }; });
-  return { regulamin: reg, sztab, kolorSztabu: ks, znacznik: o.uSiebie === false ? zn.gosc : zn.dom, wyposazenie: wyposazenieLawki(reg, o.warunki, o.klucz ?? o.klubId) };
+  return { regulamin: reg, sztab, kolorSztabu: ks, marka: producentOdziezy(o.stroj), znacznik: o.uSiebie === false ? zn.gosc : zn.dom, wyposazenie: wyposazenieLawki(reg, o.warunki, o.klucz ?? o.klubId) };
 }
 
 /** Jasność koloru (pomocniczo dla UI: kolor napisu na kamizelce). */
