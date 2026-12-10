@@ -19,6 +19,7 @@ import { pogodaUbioruMeczu } from "./three/pogodaSwiatlo";
 import { barwyKlubu } from "./barwy";
 import { kity } from "./strojeDane";
 import type { Postac } from "./three/zawodnik3d";
+import type { OdziezSztabu3d } from "./three/pilkarzModel";
 
 const SZCZEBLE = ["ekstraklasa", "1liga", "2liga", "3liga"];
 
@@ -45,7 +46,14 @@ export function ubiorSztabuZBarw(poziom: number, barwy: [string, string], kit: {
 }
 
 /** Opcje stworzPostac (model cywila) z ubioru sztabu. */
-export function opcjePostaciSztabu(ub: UbiorSztabu): { koszulka: string; dodatek: string; wzor: "jednolity" | "rekaw"; spodenki: string; getry: string; buty: string; napis?: string; napisKolor?: string; dlugiRekaw: boolean } {
+/** 1.6.3: z `odziez` (marka producenta z umowy — producentKlubu, herb, nazwa klubu) — dres, kurtka, bluza, polo i odzież medyczna dostają
+ *  znak producenta (prawa pierś), herb (lewa) i nazwę klubu na plecach; garnitur i płaszcz — bez oznaczeń (odzież prywatna/oficjalna). */
+export function opcjePostaciSztabu(ub: UbiorSztabu, odziez?: OdziezSztabu3d): { koszulka: string; dodatek: string; wzor: "jednolity" | "rekaw"; spodenki: string; getry: string; buty: string; napis?: string; napisKolor?: string; dlugiRekaw: boolean; odziez?: OdziezSztabu3d } {
+  const o = opcjeBez(ub);
+  if (odziez && ub.gora !== "garnitur" && ub.gora !== "plaszcz") o.odziez = { marka: odziez.marka, herb: ub.herb || ub.gora === "dres" ? odziez.herb : undefined, nazwa: odziez.nazwa };
+  return o;
+}
+function opcjeBez(ub: UbiorSztabu): ReturnType<typeof opcjePostaciSztabu> {
   const ciemneButy = "#16181c";
   switch (ub.gora) {
     case "garnitur": return { koszulka: ub.kolor, dodatek: ub.krawat ?? "#e9ecef", wzor: "jednolity", spodenki: ub.spodnie, getry: ub.spodnie, buty: ciemneButy, dlugiRekaw: true };

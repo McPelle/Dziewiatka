@@ -550,11 +550,12 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     for (const [zz, sd] of [[m.dom, "dom"], [m.gosc, "gosc"]] as const) zz.lawka.slice(0, 7).forEach((id, i) => posadz(postac(id, sd), sd, i));
     // ubiór sztabu (generator ubioru → ubiorSztabu3d): barwy klubu, pogoda i data meczu, regulamin ławki rozgrywek (UEFA, reprezentacja)
     const opUbSztabu = { data: dataMeczu, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), reprezentacja: !!(meczKadry || zewn), ...(tempM != null ? { temp: tempM } : {}) };
+    const odzSd = (sd: "dom" | "gosc") => { const kl = s.kluby[m[sd].klubId]; return kl ? { marka: prodKl[sd], herb: uriHerbuKlubu(kl), nazwa: kl.nazwa } : undefined; }; // 1.6.3: odzież sztabu w marce producenta, z herbem i nazwą
     const ubiorSztabuSd = (sd: "dom" | "gosc", rola: RolaSztabuLawki, osobaId: string) => { const kl = s.kluby[m[sd].klubId]; try { return kl ? ubiorSztabuKlubu(s, kl, rola, osobaId, opUbSztabu) : undefined; } catch { return undefined; } };
     const trenerzy = (["dom", "gosc"] as const).map((sd) => {
       const kTr = sd === "dom" ? m.dom.klubId : m.gosc.klubId;
       const ubT = ubiorSztabuSd(sd, "trener", kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`);
-      const t = stworzPostac({ dna: dnaTreneraKlubu(s, kTr), budowa: kTr !== s.mojKlub && s.kluby[kTr] ? budowaTreneraKlubu(s.kluby[kTr]) : undefined, rola: "trener", osoba: kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka, ...(ubT ? opcjePostaciSztabu(ubT) : {}) });
+      const t = stworzPostac({ dna: dnaTreneraKlubu(s, kTr), budowa: kTr !== s.mojKlub && s.kluby[kTr] ? budowaTreneraKlubu(s.kluby[kTr]) : undefined, rola: "trener", osoba: kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka, ...(ubT ? opcjePostaciSztabu(ubT, odzSd(sd)) : {}) });
       if (ubT) dodajAkcesoriaSztabu(t, ubT);
       t.g.position.set(sd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); t.g.rotation.y = Math.PI; if (t.rig) t.rig.maniera = true; scena.add(t.g); return { t, sd };
     });
@@ -580,7 +581,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       const klubId = m[sd].klubId;
       const osoba = (rola: "fizjoterapeuta" | "lekarz", i: number) => {
         const id = `${rola === "lekarz" ? "lekarz" : "fizjo"}-${klubId}`, ub = ubiorSztabuSd(sd, rola, id);
-        const p = stworzPostac({ dna: dnaOsoby("sztab", id), rola: "sztab", osoba: id, koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 33 + i + (sd === "dom" ? 0 : 7), model: true, cywil: true, lekka: ust.lekka, ...(ub ? opcjePostaciSztabu(ub) : {}) });
+        const p = stworzPostac({ dna: dnaOsoby("sztab", id), rola: "sztab", osoba: id, koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 33 + i + (sd === "dom" ? 0 : 7), model: true, cywil: true, lekka: ust.lekka, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
         const akc = ub ? dodajAkcesoriaSztabu(p, ub) : [];
         if (rola === "fizjoterapeuta" && !ub?.akcesoria.includes("torbaMedyczna")) { const torba = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.18), new THREE.MeshLambertMaterial({ color: 0xc81818 })); wDloni(p, 1, torba, 0.12); akc.push(torba); }
         if (p.rig) p.rig.maniera = true;
@@ -851,7 +852,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     if (!ust.lekka) for (const sd of ["dom", "gosc"] as const) for (let i = 0; i < 2; i++) { // kierownik drużyny i asystent trenera (z notatnikiem) przy ławce
       const klubId = sd === "dom" ? m.dom.klubId : m.gosc.klubId;
       const ub = ubiorSztabuSd(sd, i ? "asystent" : "kierownik", `sztab-${klubId}-${i}`); // dres/kurtka/garnitur w barwach klubu wg pogody i regulaminu ławki
-      const p = stworzPostac({ dna: dnaOsoby("sztab", `${klubId}-${i ? "asystent" : "kierownik"}`), rola: "sztab", osoba: `sztab-${klubId}-${i}`, koszulka: i ? "#2b3448" : "#3a3f47", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 1500 + i + (sd === "dom" ? 0 : 9), model: true, cywil: true, lekka: ust.lekka, ...(ub ? opcjePostaciSztabu(ub) : {}) });
+      const p = stworzPostac({ dna: dnaOsoby("sztab", `${klubId}-${i ? "asystent" : "kierownik"}`), rola: "sztab", osoba: `sztab-${klubId}-${i}`, koszulka: i ? "#2b3448" : "#3a3f47", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 1500 + i + (sd === "dom" ? 0 : 9), model: true, cywil: true, lekka: ust.lekka, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
       const wLewej = ub?.akcesoria.some((a) => a === "notatnik" || a === "tablet" || a === "tablicaTaktyczna");
       if (ub) dodajAkcesoriaSztabu(p, ub);
       if (i && !wLewej) { const notes = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.015), new THREE.MeshLambertMaterial({ color: 0xf0f0e8 })); wDloni(p, 1, notes, 0.06); }
