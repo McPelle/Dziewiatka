@@ -16,7 +16,9 @@ const br = q.get("br") === "1";
 const lista = kadra.filter((z: any) => (z.poz === "BR") === br);
 const zaw0 = lista[+(q.get("zaw") ?? "0") % Math.max(1, lista.length)];
 // &sk=0..7 — karnacja zawodnika (cechy twarzy: 0 jasna … 7 bardzo ciemna) — pomiar jednolitej skóry (skora360.mjs)
-const zaw = q.get("sk") != null && zaw0 ? { ...zaw0, twarz: { ...(zaw0.twarz ?? {}), skora: +q.get("sk")! } } : zaw0;
+const zaw1 = q.get("sk") != null && zaw0 ? { ...zaw0, twarz: { ...(zaw0.twarz ?? {}), skora: +q.get("sk")! } } : zaw0;
+// &waga=98&wzrost=178 — budowa zawodnika (1.6.4: masywni gracze niższych lig — dłonie przy szerokich biodrach, dlonie360.mjs)
+const zaw = zaw1 && (q.get("waga") || q.get("wzrost")) ? { ...zaw1, ...(q.get("waga") ? { waga: +q.get("waga")! } : {}), ...(q.get("wzrost") ? { wzrost: +q.get("wzrost")! } : {}) } : zaw1;
 const kit = { baza: q.get("baza") ?? "#7b2fd6", dodatek: q.get("dod") ?? "#d9b8f5", wzor: q.get("wzor") ?? "rekaw", spodenki: q.get("spod") ?? undefined, getry: q.get("getry") ?? undefined, kolnierz: q.get("kol") ?? undefined };
 const H = window.innerHeight, W = window.innerWidth;
 // Betclic 3. Liga (zgłoszenie: Wikęd Luzino, komplet wyjazdowy): śliniak + naszywka ligi + herb + producent + sponsorzy (fikcyjni)
