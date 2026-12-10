@@ -1,9 +1,12 @@
 {
-  "numer": "1.6.1",
+  "numer": "1.6.2",
   "data": "10.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Menu od razu ze stadionem: zamiast rysunku na start gra pokazuje ostatni kadr Twojego stadionu 3D i płynnie przechodzi w żywą scenę (szybszy start 3D)"
+    "Termo pod krótkim rękawem: wyraźny brzeg rękawa z lamówką, cień i matowa dzianina – rękaw koszulki już nie zlewa się z bielizną",
+    "Termo przy szyi: okrągły dekolt albo golf (częściej w mrozie i u bramkarzy), w kolorze rękawa zgodnie z Przepisem 4",
+    "Lajkry wystają spod spodenek: połysk lycry, ściągacz i cień, kolor spodenek; zawodnicy bez lajkr mają gołe uda",
+    "Getry bez stopy i skarpety antypoślizgowe u każdego zawodnika, w kolorze getrów – granica getr/skarpeta widoczna nawet przy bieli na bieli"
   ],
   "historia": [
     {
