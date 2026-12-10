@@ -86,3 +86,14 @@ export function butyKompletu(o: OsobaSprzetu, w: WarunkiMeczuSprzetu & { poziom?
   return { kolor: b.kolorystyka.baza, akcent: b.kolorystyka.akcent, korki: m.korki3d, podeszwa: m.podeszwa, marka: b.marka.nazwa, model: b.model, wzor: wzorButa3d(b), dopasowanie: m.dopasowanie, drugaPara: m.drugaPara,
     opis: `${b.model} (${b.kolorystyka.nazwa}), ${m.uwaga}` };
 }
+
+/** 1.6.3: buty sędziego — ciemne (Przepisy: strój sędziego bez jaskrawych butów), marka i model z prywatnego wyboru (50 marek),
+ *  znak marki kontrastowy (widoczny), para unikalna (sygnatura z rejestru jak u zawodników). */
+const CIEMNE_BUTY = ["#121212", "#1a1a1a", "#161b24", "#1f1f22", "#14181a", "#231d1d"];
+export function butySedziego(o: OsobaSprzetu): { kolor: string; akcent: string; wzor: WzorButa3d; marka: string; model: string; sygnatura: string } {
+  const b = sprzetZRejestru({ ...o, bramkarz: false });
+  const kolor = CIEMNE_BUTY[[...b.sygnatura].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % CIEMNE_BUTY.length];
+  const w = wzorButa3d(b), akcent = "#2a2a2a";
+  return { kolor, akcent, marka: b.marka.nazwa, model: b.model, sygnatura: `sedzia|${b.sygnatura}`,
+    wzor: { ...w, kolnierz: kolor, drugi: akcent, pelny: false, wykonczenie: w.wykonczenie === 2 || w.wykonczenie === 3 ? 0 : w.wykonczenie, znakKolor: znakKontrast(w.znakKolor, kolor) } };
+}

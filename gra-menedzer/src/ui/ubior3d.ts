@@ -10,6 +10,7 @@
 // Wydajność: materiały wierzchu i warstw w pamięci podręcznej wg koloru (współdzielone przez wszystkich), shader lajkr ma jeden
 // klucz programu (jedna kompilacja), wszystko liczone RAZ przy tworzeniu postaci — zero alokacji na klatkę.
 import { kolorKontrastowy } from "../engine/generatorUbioru/rekawiczki";
+import { butySedziego } from "../engine/generatorKorkow";
 import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
 import { bieliznaWSkorze, ciecieLajkr } from "./three/bielizna3d";
@@ -50,12 +51,21 @@ export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: str
 
 /** Ubiór sędziego (główny, asystenci) z TEGO SAMEGO generatora co zawodnicy: nawyk z DNA + pogoda meczu (długi rękaw albo termo
  *  w kolorze rękawa, lajkry w kolorze spodenek, czarne rękawiczki w mrozie). `kit` — parametry stroju sędziego (parametrySedziego3d). */
-export function opcjeSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbioru, kit: { koszulka: string; dodatek?: string; wzor?: string; spodenki: string; getry: string; dlugiRekaw?: boolean }): { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; rekawiczki?: string } {
+export function opcjeSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbioru, kit: { koszulka: string; dodatek?: string; wzor?: string; spodenki: string; getry: string; dlugiRekaw?: boolean; producent?: string }, zespol?: { id: string; dna?: number }): OpcjeSedziego {
   try {
-    const ub = ubiorZawodnika(o, w, strojUbioru({ baza: kit.koszulka, dodatek: kit.dodatek ?? kit.koszulka, wzor: kit.wzor, spodenki: kit.spodenki, getry: kit.getry }), "pole");
-    return { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, termoGolf: ub.termo?.kroj === "golf", lajkry: ub.lajkry?.kolor, rekawiczki: ub.rekawiczki ? kolorKontrastowy([], [ub.koszulka.kolorRekawa, ub.termo?.kolor ?? ""]) : undefined }; // czarne, a przy czarnym rękawie — białe
-  } catch { return { dlugiRekaw: !!kit.dlugiRekaw }; }
+    const st = strojUbioru({ baza: kit.koszulka, dodatek: kit.dodatek ?? kit.koszulka, wzor: kit.wzor, spodenki: kit.spodenki, getry: kit.getry });
+    const ub = ubiorZawodnika(o, w, { ...st, producent: kit.producent }, "pole");
+    // 1.6.3 (Postanowienia PZPN pkt 37): cały zespół — ta sama długość rękawa (decyduje sędzia główny); termo w kolorze rękawa,
+    // tylko pod krótkim; lajkry wyłącznie długie (do kostki); getry klasyczne ze stopą (bez cięcia i skarpet antypoślizgowych);
+    // rękawiczki zimowe w marce partnera kolegium; ciemne buty z rejestru 50 marek (para unikalna, widoczny znak)
+    const dlugi = (zespol && zespol.id !== o.id ? ubiorZawodnika(zespol, w, st, "pole") : ub).koszulka.rekaw === "dlugi";
+    const b = butySedziego({ id: o.id, dna: o.dna });
+    return { dlugiRekaw: dlugi, termo: dlugi ? undefined : ub.termo?.kolor, termoGolf: !dlugi && ub.termo?.kroj === "golf", lajkry: ub.lajkry?.kolor, lajkryDlugie: !!ub.lajkry, skarpetyStyl: "klasyczne", skarpetyTasma: false,
+      rekawiczki: ub.rekawiczki ? kolorKontrastowy([], [ub.koszulka.kolorRekawa, ub.termo?.kolor ?? ""]) : undefined, rekawiceMarka: ub.rekawiczki ? kit.producent ?? ub.rekawiczki.marka : undefined, // czarne, a przy czarnym rękawie — białe
+      buty: b.kolor, butyAkcent: b.akcent, butyWzor: b.wzor };
+  } catch { return { dlugiRekaw: !!kit.dlugiRekaw, skarpetyStyl: "klasyczne", skarpetyTasma: false }; }
 }
+export interface OpcjeSedziego { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; lajkryDlugie?: boolean; skarpetyStyl: "klasyczne"; skarpetyTasma: false; rekawiczki?: string; rekawiceMarka?: string; buty?: string; butyAkcent?: string; butyWzor?: import("../engine/generatorKorkow").WzorButa3d }
 
 /** Ubiór do podglądu: generator ubioru (nawyk zawodnika z DNA + temperatura wybranej pogody) i ręczne nadpisania z chipów.
  *  Twarde zasady (IFAB 4, UEFA 42): termo w kolorze rękawa i NIGDY pod długim rękawem, lajkry w kolorze spodenek, taśma i skarpeta
@@ -157,15 +167,24 @@ vec3 opKolor(vec4 P, vec3 K, float zw, float y, float a, vec3 base) {
   vec3 c;
   if (P.z < 1.5) { // gumka: prążki co ~2,4 mm, połysk; jasne getry — gumka o ton ciemniejsza, ciemne — jaśniejszy połysk
     float rib = 0.5 + 0.5 * sin((y - P.x) * 2600.0);
-    c = mix(K * 0.72, K * 0.85 + 0.075, ciem) * (0.88 + 0.16 * rib);
+    c = mix(K * 0.72, K, ciem) * (0.88 + 0.16 * rib);
     c *= 0.9 + 0.12 * smoothstep(0.3, 0.0, abs(y - 0.5 * (P.x + P.y)) / (P.y - P.x)); // wypukły grzbiet łapie światło
   } else { // taśma: zwoje po skosie, ciemniejsza linia na krawędzi każdego zwoju, zakładka/koniec taśmy
     float w = P.y - P.x, s = (y - P.x + a * 0.0019) / (w / zw);
-    c = mix(K * 0.66, K * 0.88 + 0.06, ciem) * (0.8 + 0.2 * smoothstep(0.0, 0.12, fract(s)));
+    c = mix(K * 0.66, K, ciem) * (0.8 + 0.2 * smoothstep(0.0, 0.12, fract(s)));
     float dA = abs(mod(a - P.w + 3.14159, 6.28318) - 3.14159);
     if (dA < 0.11 && dA > 0.06) c *= 0.62; else if (dA < 0.06) c *= 1.06; // koniec taśmy (zakładka)
   }
   return mix(b, c, m);
+}
+// połysk (światło, nie albedo): ciemne getry — kolor bazowy zostaje, czytelność z refleksów gumki/krawędzi zwojów taśmy
+float opBlask(vec4 P, vec3 K, float zw, float y, float a) {
+  float m = opMaska(P, y, a); if (m <= 0.0) return 0.0;
+  float ciem = 1.0 - smoothstep(0.12, 0.55, dot(K, vec3(0.299, 0.587, 0.114)));
+  float brzeg = 1.0 - smoothstep(0.0, 0.0014, min(y - P.x, P.y - y));
+  if (P.z < 1.5) { float rib = 0.5 + 0.5 * sin((y - P.x) * 2600.0); return m * ciem * (0.16 * pow(rib, 3.0) + 0.1 * brzeg); }
+  float s = (y - P.x + a * 0.0019) / ((P.y - P.x) / zw); float kr = 1.0 - smoothstep(0.0, 0.1, abs(fract(s) - 0.06));
+  return m * ciem * (0.13 * kr + 0.09 * brzeg + 0.03);
 }
 `;
 type UniformyGetrow = { /** 1.6.3: grubość nagolennika pod getrem (m) */ uNagG: { value: number }; uWal: { value: THREE.Vector2 }; uWalK: { value: THREE.Color }; uNag: { value: THREE.Vector4 }; uNagK: { value: THREE.Color }; uOpN: { value: THREE.Vector4 }; uOpK: { value: THREE.Vector4 }; uOpNK: { value: THREE.Color }; uOpKK: { value: THREE.Color }; uOpZ: { value: THREE.Vector2 };
@@ -219,7 +238,8 @@ function getryWMaterial(mat: THREE.Material): UniformyGetrow {
    if (abs(vYg - uNagP.x) < 0.009) diffuseColor.rgb = uPasK * (abs(vYg - uNagP.x) > 0.0062 ? 0.55 : 1.0); // pasek / rzep / taśma dookoła łydki
  }
  diffuseColor.rgb = opKolor(uOpN, uOpNK, uOpZ.x, vYg, opA, opKolor(uOpK, uOpKK, uOpZ.y, vYg, opA, diffuseColor.rgb)); // 1.6.3: opaski / taśma na getrze
-#include <emissivemap_fragment>`);
+#include <emissivemap_fragment>
+ totalEmissiveRadiance += vec3(opBlask(uOpN, uOpNK, uOpZ.x, vYg, opA) + opBlask(uOpK, uOpKK, uOpZ.y, vYg, opA));`);
     if (!lekka) sh.fragmentShader = sh.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
  { float oA = atan(vNx, vNz); float g = (uOpN.z > 0.5 && uOpN.z < 1.5 ? opMaska(uOpN, vYg, oA) : 0.0) + (uOpK.z > 0.5 && uOpK.z < 1.5 ? opMaska(uOpK, vYg, oA) : 0.0);
    float t = (uOpN.z > 1.5 ? opMaska(uOpN, vYg, oA) : 0.0) + (uOpK.z > 1.5 ? opMaska(uOpK, vYg, oA) : 0.0);
@@ -233,7 +253,7 @@ function getryWMaterial(mat: THREE.Material): UniformyGetrow {
  normal = normalize(abs(fDet) * normal - sign(fDet) * (dH.x * R1 + dH.y * R2));
 }`);
   };
-  mat.customProgramCacheKey = () => `${prevKey.call(mat)}|getryKM4${lekka ? "L" : ""}`;
+  mat.customProgramCacheKey = () => `${prevKey.call(mat)}|getryKM5${lekka ? "L" : ""}`;
   mat.needsUpdate = true; ud.getryU = U; return U;
 }
 function getryKompletu(rig: Rig, ub: Ubior) {

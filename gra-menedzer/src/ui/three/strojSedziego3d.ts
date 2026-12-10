@@ -15,14 +15,14 @@ export function kompletDlaStrojow(st: Pick<StrojeMeczu, "dom" | "gosc">, konteks
 }
 
 /** StrojeMeczu z kompletem sędziów z rozgrywek (zamiast ogólnej palety strojeDane). */
-export function zKompletemSedziow(st: StrojeMeczu, nazwaLigi: string, poziom: number, puchar?: string, fifa?: boolean): StrojeMeczu & { kompletSedziow: KompletSedziego } {
-  const k = kompletDlaStrojow(st, kontekstMeczu(nazwaLigi, poziom, puchar, fifa));
+export function zKompletemSedziow(st: StrojeMeczu, nazwaLigi: string, poziom: number, puchar?: string, fifa?: boolean, zpn?: string, sezon?: number): StrojeMeczu & { kompletSedziow: KompletSedziego } {
+  const k = kompletDlaStrojow(st, kontekstMeczu(nazwaLigi, poziom, puchar, fifa, zpn, sezon));
   return { ...st, sedzia: kitSedziego(k), kompletSedziow: k };
 }
 
 /** Parametry stworzPostac() dla sędziego / asystenta związkowego. */
 export function parametrySedziego3d(k: KompletSedziego, dlugiRekaw: boolean) {
-  return { koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry, skarpety: k.getryDetal?.kolor ?? k.getry, dlugiRekaw, naszywka: true } as const;
+  return { koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.spodenki, getry: k.getry, skarpety: k.getryDetal?.kolor ?? k.getry, dlugiRekaw, naszywka: true, producent: k.producent } as const;
 }
 /** Parametry stworzPostac() dla klubowego asystenta (dres w barwie klubu, bez naszywki kolegium). */
 export function parametryKlubowegoAsystenta3d(barwaKlubu: string) {

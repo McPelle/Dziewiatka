@@ -9,6 +9,9 @@
 import { ubiorZawodnika, napisRzepu, type StrojUbioru } from "../../src/engine/generatorUbioru";
 import { MARKI, MARKI_REKAWIC, PRAWDZIWE_MARKI, rekawiceBramkarskie, rekawiceDruzyny, butyZawodnika } from "../../src/engine/generatorKorkow";
 import { PRODUCENCI } from "../../src/engine/sezon";
+import { kompletyRozgrywek, wybierzKomplet, partnerSedziow, roznica, PROG_KONTRASTU, KOLEGIA_ZPN, MARKI_SEDZIOWSKIE, kontekstMeczu, type KontekstStroju } from "../../src/engine/generatorSedziow/stroje";
+import { opcjeSedziego3d } from "../../src/ui/ubior3d";
+import { butySedziego } from "../../src/engine/generatorKorkow";
 
 let bledy = 0;
 const ok = (w: boolean, opis: string) => { console.log(`${w ? "✓" : "✗"} ${opis}`); if (!w) bledy++; };
@@ -85,6 +88,43 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
   ok(n > 19000 && brakK === 0 && zlyKolor === 0, `opaska/taśma nad kostką: ${n - brakK}/${n}, kolor ≠ getr: ${zlyKolor}`);
   ok(c.ko && c.kt && P(c.ko) >= 0.58 && P(c.ko) <= 0.72, `nad kostką: opaska ${(P(c.ko) * 100).toFixed(0)}%, taśma ${(P(c.kt) * 100).toFixed(0)}%`);
   ok(P(c.no) >= 0.55 && P(c.no) <= 0.65 && P(c.nt) >= 0.15 && P(c.nt) <= 0.2, `pod kolanem: opaska ${(P(c.no) * 100).toFixed(0)}%, taśma ${(P(c.nt) * 100).toFixed(0)}%, nic ${(100 - P(c.no + c.nt) * 100).toFixed(0)}%`);
+}
+// (8) sędziowie: komplet w każdych rozgrywkach, partner techniczny organu (wieloletnia umowa), zespół w jednym kolorze i z tą
+//     samą długością rękawa, getry ze stopą, lajkry tylko długie, kolor różny od obu drużyn i bramkarzy, buty ciemne i unikalne
+{
+  const SZ = ["ekstraklasa", "1liga", "2liga", "3liga", "4liga", "5liga", "okregowa", "A", "B", "C"] as const;
+  const PU = [undefined, "polski", "woj", "superpuchar", "superpuchar-woj", "podokreg"] as const;
+  const ctxs: KontekstStroju[] = [{ typ: "uefa", rozgrywki: "LM" }, { typ: "uefa", rozgrywki: "LE" }, { typ: "uefa", rozgrywki: "LK" }, { typ: "reprezentacje", organizator: "UEFA" }, { typ: "reprezentacje", organizator: "FIFA" }];
+  for (const sz of SZ) for (const pu of PU) for (const zpn of KOLEGIA_ZPN) ctxs.push({ typ: "pzpn", szczebel: sz, puchar: pu, zpn });
+  let brak = 0, zlyPartner = 0, starsze = 0, nisko = 0;
+  for (const sezon of [2026, 2027, 2029]) for (const c of ctxs) {
+    const l = kompletyRozgrywek({ ...c, sezon });
+    if (!l.length || l.some((k) => !k.producent || !MARKI_SEDZIOWSKIE.includes(k.producent))) { brak++; continue; }
+    for (const k of l) { const p = partnerSedziow(k.organ!, k.sezonKompletu!); if (p.marka !== k.producent || p.do - p.od < 2) zlyPartner++; }
+    if (c.typ === "pzpn" && ["A", "B", "C"].includes(c.szczebel) && !c.puchar) { nisko++; if (l[0].sezonKompletu! < sezon) starsze++; }
+  }
+  ok(brak === 0, `komplet sędziów w każdych rozgrywkach (Ekstraklasa–klasa C, PP, Superpuchar, puchary ZPN, UEFA, FIFA): ${ctxs.length * 3 - brak}/${ctxs.length * 3}`);
+  ok(zlyPartner === 0 && starsze === nisko, `marka kompletu = partner organu (umowy 3–4 sezony), błędów ${zlyPartner}; niższe ligi w starszych kompletach ${starsze}/${nisko}`);
+  const kontekstyNazw = [["Ekstraklasa", 1, undefined], ["Klasa B", 9, undefined], ["", 1, "STS Puchar Polski"], ["", 1, "Superpuchar Polski"], ["", 6, "Puchar Polski — Mazowiecki ZPN"], ["", 1, "Liga Narodów"], ["", 1, "Eliminacje Mistrzostw Świata"]] as const;
+  const typy = kontekstyNazw.map(([n, p, pu]) => kontekstMeczu(n, p, pu).typ);
+  ok(typy.includes("reprezentacje") && typy.filter((t) => t === "reprezentacje").length === 2, `mecze reprezentacji rozpoznane (UEFA/FIFA): ${typy.join(", ")}`);
+  // kolor zespołu vs drużyny i bramkarze
+  let zly = 0, prob = 0; const hue = (h: number, l: number) => { const f = (n: number) => { const k = (n + h / 30) % 12, a = 0.8 * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); }; return `#${f(0)}${f(8)}${f(4)}`; };
+  for (let i = 0; i < 3000; i++) { const kol = [hue((i * 37) % 360, 0.45), hue((i * 91 + 120) % 360, 0.5), hue((i * 53 + 200) % 360, 0.55), hue((i * 13 + 60) % 360, 0.4)];
+    const k = wybierzKomplet({ typ: "pzpn", szczebel: SZ[i % 10], sezon: 2026 }, kol); prob++; if (Math.min(...kol.map((c) => roznica(k.baza, c))) < PROG_KONTRASTU * 0.6) zly++; }
+  ok(zly / prob < 0.01, `kolor sędziów różny od obu drużyn i obu bramkarzy: ${prob - zly}/${prob}`);
+  // zespół: ten sam rękaw; getry ze stopą; lajkry długie; rękawiczki w marce partnera
+  let rekaw = 0, skarp = 0, laj = 0, rek = 0, nRek = 0; const syg = new Set<string>(); let ciemne = 0, n = 0;
+  for (let i = 0; i < 1500; i++) {
+    const kit = { koszulka: "#141414", spodenki: "#111111", getry: "#111111", producent: MARKI_SEDZIOWSKIE[i % MARKI_SEDZIOWSKIE.length] }, w = { temp: -8 + (i % 30), poziom: 1 + (i % 9) } as never;
+    const g = { id: `sg${i}`, dna: i * 2654435761 >>> 0 }, t = [g, { id: `sa${i}`, dna: i * 97 + 1 }, { id: `sb${i}`, dna: i * 89 + 3 }].map((o) => opcjeSedziego3d(o, w, kit, g));
+    if (new Set(t.map((x) => x.dlugiRekaw)).size > 1) rekaw++;
+    for (const x of t) { if (x.skarpetyStyl !== "klasyczne") skarp++; if (x.lajkry && !x.lajkryDlugie) laj++; if (x.rekawiczki) { nRek++; if (x.rekawiceMarka !== kit.producent) rek++; } if (x.dlugiRekaw && x.termo) laj++; }
+    const b = butySedziego(g); syg.add(b.sygnatura); n++; if (/^#[0-2][0-9a-f][0-2][0-9a-f][0-2][0-9a-f]$/i.test(b.kolor) && b.wzor.znakKolor !== b.kolor) ciemne++;
+  }
+  ok(rekaw === 0 && skarp === 0 && laj === 0, `zespół sędziowski: inna długość rękawa ${rekaw}, getry cięte/antypoślizgowe ${skarp}, krótkie lajkry albo termo pod długim ${laj}`);
+  ok(nRek > 0 && rek === 0, `rękawiczki zimowe sędziów w marce partnera kolegium: ${nRek - rek}/${nRek}`);
+  ok(syg.size === n && ciemne === n, `buty sędziów: ciemne ze znakiem marki ${ciemne}/${n}, unikalne pary ${syg.size}/${n}`);
 }
 console.log(bledy ? `✗ łatka 1.6.3: błędów ${bledy}` : "✓ łatka 1.6.3: wszystko w porządku");
 process.exit(bledy ? 1 : 0);
