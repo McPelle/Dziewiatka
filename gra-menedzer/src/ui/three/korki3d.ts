@@ -10,6 +10,7 @@
 //  4. getry nachodzą na but: dolna krawędź siatki „Skarpety” (getr/skarpeta nad butem) zjeżdża ~1,3 cm na kołnierz buta.
 // Układ modelu: Y w górę, palce w +Z, stopa lewa x > 0 (kości foot_l, ball_l). Kolory: kompletMeczowy (kolekcje bez marek).
 import * as THREE from "three";
+import { teksturaLogo } from "./teksturaLogo";
 
 export type RodzajKorkow = "FG" | "SG" | "AG" | "TF";
 export const RODZAJE_KORKOW: RodzajKorkow[] = ["FG", "SG", "AG", "TF"];
@@ -198,7 +199,7 @@ export function przebudujButy(scena: THREE.Object3D): boolean {
 
 // ——— materiały ———
 /** Wygląd butów z generatora korków (engine/generatorKorkow: wzorButa3d) — znak marki, wzór cholewki, krój, zużycie. */
-export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean }
+export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: number; kroj: number; kolnierz: string; znakKolor: string; drugi: string; zuzycie: number; sygnowana: boolean; /** 1.6.3 */ logo?: string; sznurowki?: string; wykonczenie?: number }
 export interface KolorButow { gorna: string; akcent: string; podeszwa: string; kolki: string; wzor?: WzorButa3d }
 const KONTRA = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#151515" : "#f2f2f2"; };
 /** Kolory butów: cholewka (kompletMeczowy), akcent (smuga, zapiętek), podeszwa i kołki — z DNA, jeśli brak; `wzor` — generator korków. */
@@ -239,19 +240,20 @@ const matCache = new Map<string, THREE.Material>();
  *  zużycie (przetarcia noska, srebrna taśma przy „sklejonych”). Materiał wspólny dla identycznych butów (cache po kluczu). */
 export function materialButa(k: KolorButow, lekka: boolean): THREE.Material {
   const w = k.wzor;
-  const klucz = `but|${k.gorna}|${k.akcent}|${k.podeszwa}|${lekka ? 1 : 0}|${w ? `${w.znak}${w.pelny ? 1 : 0}|${w.wzor}|${w.sila.toFixed(2)}|${w.kroj}|${w.kolnierz}|${w.znakKolor}|${w.drugi}|${w.zuzycie.toFixed(1)}` : "-"}`; let m = matCache.get(klucz);
+  const klucz = `but|${k.gorna}|${k.akcent}|${k.podeszwa}|${lekka ? 1 : 0}|${w ? `${w.znak}${w.pelny ? 1 : 0}|${w.wzor}|${w.sila.toFixed(2)}|${w.kroj}|${w.kolnierz}|${w.znakKolor}|${w.drugi}|${w.zuzycie.toFixed(1)}|${w.logo ?? ""}|${w.sznurowki ?? ""}|${w.wykonczenie ?? 0}` : "-"}`; let m = matCache.get(klucz);
   if (m) return m;
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
-  const mat = new M({ color: k.gorna }) as THREE.MeshStandardMaterial; if ("roughness" in mat) { mat.roughness = 0.38; mat.metalness = 0; }
+  const mat = new M({ color: k.gorna }) as THREE.MeshStandardMaterial; if ("roughness" in mat) { const wk = w?.wykonczenie ?? 0; mat.roughness = [0.5, 0.26, 0.3, 0.32][wk] ?? 0.38; mat.metalness = wk === 2 ? 0.35 : 0; }
   const U = {
     uAkcent: { value: new THREE.Color(k.akcent) }, uPodeszwa: { value: new THREE.Color(k.podeszwa) },
     uDrugi: { value: new THREE.Color(w?.drugi ?? k.akcent) }, uZnakK: { value: new THREE.Color(w?.znakKolor ?? k.akcent) }, uKolnierz: { value: new THREE.Color(w?.kolnierz ?? k.gorna) },
-    uP: { value: new THREE.Vector4(w ? w.znak : -1, w?.pelny ? 1 : 0, w ? w.wzor : 0, w ? w.kroj : 0) }, uP2: { value: new THREE.Vector4(w?.sila ?? 0, w?.zuzycie ?? 0, w ? 1 : 0, 0) },
+    uP: { value: new THREE.Vector4(w ? w.znak : -1, w?.pelny ? 1 : 0, w ? w.wzor : 0, w ? w.kroj : 0) }, uP2: { value: new THREE.Vector4(w?.sila ?? 0, w?.zuzycie ?? 0, w ? 1 : 0, w?.logo ? 1 : 0) },
+    uLogo: { value: teksturaLogo(w?.logo) }, uSzn: { value: new THREE.Color(w?.sznurowki ?? k.gorna) }, uSznJ: { value: w?.sznurowki ? 1 : 0 },
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBut; varying vec3 vBut;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvBut = aBut;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBut; uniform vec3 uAkcent; uniform vec3 uPodeszwa; uniform vec3 uDrugi; uniform vec3 uZnakK; uniform vec3 uKolnierz; uniform vec4 uP; uniform vec4 uP2;" + GLSL_ZNAK).replace("#include <map_fragment>", `#include <map_fragment>
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBut; uniform vec3 uAkcent; uniform vec3 uPodeszwa; uniform vec3 uDrugi; uniform vec3 uZnakK; uniform vec3 uKolnierz; uniform vec4 uP; uniform vec4 uP2; uniform sampler2D uLogo; uniform vec3 uSzn; uniform float uSznJ;" + GLSL_ZNAK).replace("#include <map_fragment>", `#include <map_fragment>
 { float t = vBut.x, h = vBut.y, la = abs(vBut.z); vec3 c = diffuseColor.rgb; float wz = uP.z, kr = uP.w, sila = uP2.x, zu = uP2.y, gen = uP2.z;
   // wzór cholewki (gradient, kropki, plaster, poziomice, marmur, prążki dzianiny, szachownica)
   float wm = 0.0;
@@ -271,14 +273,24 @@ export function materialButa(k: KolorButow, lekka: boolean): THREE.Material {
   float kol = kr > 0.5 && kr < 1.5 ? smoothstep(0.7, 0.75, h) : smoothstep(0.84, 0.9, h);
   float rant = 1.0 - smoothstep(0.075, 0.1, h);
   c = mix(c, uAkcent, max(smuga, pieta * 0.9));
-  c = mix(c, c * 0.62, sznur * (0.45 + 0.55 * step(0.5, fract(t * 26.0))));
+  c = mix(c, mix(c * 0.62, uSzn * 0.92, uSznJ), sznur * (0.45 + 0.55 * step(0.5, fract(t * 26.0)))); // sznurówki w kolorze pary (1.6.3)
   c = mix(c, gen > 0.5 ? uKolnierz * 0.85 : c * 0.5 + vec3(0.02), kol);
   // znak marki: na obu bokach (zewnętrzny większy) i mały na pięcie
   if (uP.x > -0.5) {
     float zew = step(0.0, vBut.z);
     vec2 p = vec2((t - (zew > 0.5 ? 0.5 : 0.48)) / (zew > 0.5 ? 0.075 : 0.06), (h - 0.4) / (zew > 0.5 ? 0.15 : 0.12));
-    float d = k3Znak(p, uP.x, uP.y), znak = (1.0 - smoothstep(0.0, 0.09, d)) * smoothstep(0.42, 0.62, la);
-    vec2 pp = vec2(vBut.z / 0.32, (h - 0.62) / 0.11); float zp = (1.0 - smoothstep(0.0, 0.12, k3Znak(pp, uP.x, uP.y))) * (1.0 - smoothstep(0.035, 0.06, t));
+    vec2 pp = vec2(vBut.z / 0.32, (h - 0.62) / 0.11);
+    float znak, zp;
+    if (uP2.w > 0.5) { // logo marki (tekstura alfa): duże na boku, małe na pięcie; strona wewnętrzna — lustro, by znak nie był odwrócony
+      vec2 q = vec2((t - 0.47) / 0.12, (h - 0.42) / 0.25); vec2 uv = vec2(zew > 0.5 ? q.x : -q.x, q.y) * 0.5 + 0.5;
+      float wn = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+      znak = texture2D(uLogo, uv).a * wn * smoothstep(0.42, 0.62, la);
+      vec2 uvp = vec2(pp.x * 0.62, (h - 0.6) / 0.24) * 0.5 + 0.5;
+      zp = texture2D(uLogo, uvp).a * step(0.0, uvp.y) * step(uvp.y, 1.0) * step(abs(pp.x), 0.8) * (1.0 - smoothstep(0.035, 0.06, t));
+    } else {
+      float d = k3Znak(p, uP.x, uP.y); znak = (1.0 - smoothstep(0.0, 0.09, d)) * smoothstep(0.42, 0.62, la);
+      zp = (1.0 - smoothstep(0.0, 0.12, k3Znak(pp, uP.x, uP.y))) * (1.0 - smoothstep(0.035, 0.06, t));
+    }
     c = mix(c, uZnakK, max(znak, zp));
   }
   c = mix(c, uPodeszwa, rant);
@@ -289,7 +301,7 @@ export function materialButa(k: KolorButow, lekka: boolean): THREE.Material {
   c = mix(c, vec3(0.72, 0.73, 0.75), tasma);
   diffuseColor.rgb = c; }`);
   };
-  mat.customProgramCacheKey = () => "korki3d-cholewka-2";
+  mat.customProgramCacheKey = () => "korki3d-cholewka-3";
   mat.name = "Buty"; mat.userData.wspolny = true; matCache.set(klucz, mat); return mat;
 }
 /** Materiały podeszwy i kołków (SG — metal). */

@@ -7,7 +7,8 @@
 // Czysty TypeScript (bez React i three.js) — używany przez LogoMarki (UI), stroje 3D (tekstura nadruku) i może przez bandy.
 
 export type UkladLogo = "poziomy" | "pionowy" | "znak" | "napis";
-export interface OpcjeLogo { uklad?: UkladLogo; /** jeden kolor (nadruk) — np. "#ffffff" */ mono?: string; /** tło (prostokąt pod logo); brak = przezroczyste */ tlo?: string | null }
+export interface OpcjeLogo { uklad?: UkladLogo; /** jeden kolor (nadruk) — np. "#ffffff" */ mono?: string; /** tło (prostokąt pod logo); brak = przezroczyste */ tlo?: string | null;
+  /** 1.6.3: marka sprzętu (buty, rękawice, stroje) — bez rodzin znaku kojarzonych z prawdziwymi producentami (pochylone belki, liść) */ sprzet?: boolean }
 export interface LogoSvg { svg: string; w: number; h: number }
 
 function fnv(s: string): number { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
@@ -33,11 +34,13 @@ const KROJE = [
 ];
 
 /** Parametry marki z nazwy — stałe dla danej nazwy (DNA logo). */
-export function dnaLogo(nazwa: string) {
+/** Rodziny znaku zakazane dla marek sprzętu: 2 — trzy pochylone belki, 9 — liść (ZAKAZANE_MOTYWY w generatorKorkow/marki.ts). */
+export const ZNAKI_ZAKAZANE_SPRZET = [2, 9];
+export function dnaLogo(nazwa: string, sprzet = false) {
   const h = fnv("logo:" + nazwa.trim().toLowerCase()), R = los(h);
   const [kolor, akcent] = PALETY[h % PALETY.length];
   return {
-    kolor, akcent, znak: Math.floor(R() * 14), kroj: KROJE[Math.floor(R() * KROJE.length)], wersaliki: R() < 0.68, rozstaw: R() < 0.4 ? 0.12 : R() < 0.5 ? 0.04 : 0,
+    kolor, akcent, znak: ((z) => sprzet && ZNAKI_ZAKAZANE_SPRZET.includes(z) ? [0, 1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13][h % 12] : z)(Math.floor(R() * 14)), kroj: KROJE[Math.floor(R() * KROJE.length)], wersaliki: R() < 0.68, rozstaw: R() < 0.4 ? 0.12 : R() < 0.5 ? 0.04 : 0,
     obrot: Math.floor(R() * 4), proporcja: 0.85 + R() * 0.3, akcentLitera: R() < 0.3, kreska: R() < 0.35, ziarno: R(),
   };
 }
@@ -97,7 +100,7 @@ function szerokoscNapisu(t: string, sz: number, d: ReturnType<typeof dnaLogo>): 
 
 /** Logo sponsora jako SVG. Domyślnie układ poziomy, kolor, przezroczyste tło. */
 export function logoSponsora(nazwa: string, o: OpcjeLogo = {}): LogoSvg {
-  const d = dnaLogo(nazwa); const uklad = o.uklad ?? "poziomy";
+  const d = dnaLogo(nazwa, !!o.sprzet); const uklad = o.uklad ?? "poziomy";
   const mono = o.mono ?? null;
   const k1 = mono ?? d.kolor, k2 = mono ? mono : d.akcent;
   // w wersji jednokolorowej wycięcia są przezroczyste (maska) — na koszulce prześwituje materiał

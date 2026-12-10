@@ -2,10 +2,12 @@
 // (buty + WzorButa3d) → pilkarzModel → korki3d (shader: znak marki, wzór, krój, zużycie).
 //  ?tryb=pary    — 44 pary butów różnych zawodników (Ekstraklasa … klasa B, kadry) z boku, podpis: model i kolorystyka;
 //  ?tryb=druzyna — 11 zawodników jednej drużyny (zbliżenie na stopy w scenie meczu) + pomiar czasu klatki (22 postacie z butami).
+import { teksturaLogo, logaGotowe } from "../../src/ui/three/teksturaLogo";
 import * as THREE from "three";
 import { ladujModelPilkarza } from "../../src/ui/three/pilkarzModel";
 import { animuj, stworzPostac, type Postac } from "../../src/ui/three/zawodnik3d";
-import { rejestrujDruzyneSprzetu, butyNaMecz, wzorButa3d, type OsobaSprzetu } from "../../src/engine/generatorKorkow";
+import { rejestrujDruzyneSprzetu, butyNaMecz, wzorButa3d, MARKI, type OsobaSprzetu } from "../../src/engine/generatorKorkow";
+import { uriLogo } from "../../src/ui/logoSponsora";
 import { haszDna } from "../../src/engine/dna";
 
 const tryb = new URLSearchParams(location.search).get("tryb") ?? "pary";
@@ -32,6 +34,7 @@ export async function start() {
   };
   if (pary) {
     const lista = [...druzyna("Ekstraklasa", 1, 12), ...druzyna("Kadra", 0, 6), ...druzyna("ILiga", 2, 6), ...druzyna("IIIliga", 4, 8), ...druzyna("Okregowka", 6, 6), ...druzyna("KlasaB", 8, 8)];
+    for (const b of lista) teksturaLogo(b.marka.logo ? b.marka.nazwa : undefined); await logaGotowe(); // 1.6.3: znaki marek (tekstury SVG) przed pierwszą klatką
     const tab = document.createElement("div"); tab.style.cssText = `display:grid;grid-template-columns:repeat(5,${W}px);gap:5px;padding:6px`; document.body.appendChild(tab);
     for (const [i, b] of lista.entries()) {
       const p = mk(b, i % 11 === 0 ? 1 : i, "#f4f4f4", "naturalna"); scena.add(p.g); animuj(p, 0, 0.016); p.g.updateMatrixWorld(true);
@@ -39,6 +42,15 @@ export async function start() {
       const box = document.createElement("div"); const c = document.createElement("canvas"); c.width = W; c.height = H; c.getContext("2d")!.drawImage(r.domElement, 0, 0, W, H); box.appendChild(c);
       const t = document.createElement("div"); t.style.cssText = "padding:2px 3px;line-height:1.25"; t.textContent = `${b.model} · ${b.kolorystyka.nazwa} · ${b.kroj}${b.zuzycie.stan === "sklejone" ? " · sklejone" : ""}`; box.appendChild(t); tab.appendChild(box);
     }
+    // 1.6.3: znaki marek butów bez tła — na jasnym, ciemnym i kolorowym tle (przezroczystość)
+    const zn = document.createElement("div"); zn.style.cssText = "display:grid;grid-template-columns:repeat(10,116px);gap:4px;padding:6px"; document.body.appendChild(zn);
+    for (const m of MARKI) {
+      const box = document.createElement("div"); box.style.cssText = "font:11px sans-serif;text-align:center";
+      const rz = document.createElement("div"); rz.style.cssText = "display:flex";
+      for (const tlo of ["#f2f2f2", "#141820", m.kolor]) { const im = document.createElement("img"); im.src = uriLogo(m.nazwa, { uklad: "znak", sprzet: true }); im.style.cssText = `width:36px;height:36px;padding:1px;background:${tlo}`; rz.appendChild(im); }
+      box.appendChild(rz); const t = document.createElement("div"); t.textContent = m.nazwa; box.appendChild(t); zn.appendChild(box);
+    }
+    await new Promise((ok) => setTimeout(ok, 800));
   } else {
     const d = druzyna("Lech-test", 1, 11);
     const tytul = document.createElement("div"); tytul.style.cssText = "padding:6px;font-weight:700"; tytul.textContent = "11 zawodników jednej drużyny — buty unikalne (rejestr drużyny)"; document.body.appendChild(tytul);

@@ -9,7 +9,7 @@
 import { profilWygladu } from "../dna";
 import { MARKI, MARKA, CENA_POZIOMU, type Marka, type Linia, type Poziom, type KategoriaLinii, type Kroj, type Material } from "./marki";
 import { pakiet, klasyczne, budzetowe, hsl, h32, u01, wybierz, komorkaKoloru, WZORY, jasnosc, type WzorCholewki } from "./kolory";
-import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, KontraktButowy, Zuzycie, Kolorystyka, Personalizacja, Podeszwa, NawierzchniaMeczu, Edycja } from "./typy";
+import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, KontraktButowy, Zuzycie, Kolorystyka, Personalizacja, Podeszwa, NawierzchniaMeczu, Edycja, DetalButa } from "./typy";
 
 const ROK_DNI = 365;
 /** Dzień sezonu (0 = 1 lipca) — pakiety kolorystyczne i zużycie. Brak daty: połowa października (typowy mecz jesieni). */
@@ -77,7 +77,8 @@ function wybierzMarke(o: OsobaSprzetu, sezon: number, poziom: Poziom, sol: strin
   const dz = (o.wiek ?? 24) <= 13;
   const kand = MARKI.filter((m) => m.linie.some((l) => l.poziomy.includes(poziom)) && (dz || m.segment !== "dzieciecy") && (!dz || m.segment !== "premium" || poziom !== "market"));
   const idx = poziom === "elita" ? 0 : poziom === "pro" ? 1 : 2;
-  return wazony(kand.map((m) => [m, m.udzial[idx] + (m.segment === "dzieciecy" && dz ? 20 : 0) + 0.5] as [Marka, number]), u01(`${klucz(o)}|marka|${sol}|${poziom}`));
+  // 1.6.3: prywatny kontrakt/wybór niezależny od umowy klubu na stroje — tylko udziały rynkowe szczebla (zbieżność z marką klubu przypadkowa)
+  return wazony(kand.map((m) => [m, m.udzial[idx] + (m.segment === "dzieciecy" && dz ? 20 : 0) + 0.05] as [Marka, number]), u01(`${klucz(o)}|marka|${sol}|${poziom}`));
 }
 
 /** Preferencje kategorii (pozycja, wiek, DNA) — obrońca woli siłę/stabilność, skrzydłowy szybkość, rozgrywający kontrolę. */
@@ -189,6 +190,18 @@ function kolorystyka(o: OsobaSprzetu, ctx: KontekstSprzetu, m: Marka, poz: Pozio
 }
 
 /** Buty zawodnika — pełny opis (marka, model, krój, kolorystyka, kontrakt, zużycie, szafka). `ctx.wariant` z rejestru drużyny. */
+const SZNUROWKI = ["#ffffff", "#111111", "#e53935", "#fdd835", "#1e88e5", "#43a047", "#fb8c00", "#d81b60", "#9e9e9e", "#00acc1", "#8e24aa", "#c6ff00", "#ff80ab", "#795548"];
+const WKLADKI = ["#111111", "#e0e0e0", "#1565c0", "#c62828", "#2e7d32", "#f9a825", "#6a1b9a", "#ef6c00", "#00838f", "#4e342e"];
+/** Drobne cechy pary (1.6.3) — z DNA/ID, sezonu i pakietu (nowa para = nowe detale); krój bez sznurówek → sznurowanie „brak”. */
+function detalButa(o: OsobaSprzetu, sezon: number, pakiet: number, w: number, kroj: Kroj, poz: Poziom, baza: string): DetalButa {
+  const k = `${klucz(o)}|det|${sezon}|${pakiet}|${w}`, R = (c: string) => u01(`${k}|${c}`);
+  const szn = R("sz") < 0.45 ? baza : SZNUROWKI[Math.floor(R("szk") * SZNUROWKI.length)];
+  const sznurowanie = kroj === "bezSznurowek" ? "brak" : (["krzyzowe", "krzyzowe", "drabinka", "pominieteOczko", "podwojnyWezel"] as const)[Math.floor(R("sw") * 5)];
+  const wykonczenie = (["mat", "polysk", "metalik", "perla"] as const)[Math.floor(R("wk") * (poz === "elita" || poz === "pro" ? 4 : 2))];
+  return { sznurowki: szn, sznurowanie, wykonczenie, kolki: (["okragle", "ostrza", "mieszane", "hybryda"] as const)[Math.floor(R("ko") * 4)],
+    odcien: Math.round((R("od") - 0.5) * 48), wkladka: WKLADKI[Math.floor(R("wl") * WKLADKI.length)], przeszycia: SZNUROWKI[Math.floor(R("pr") * SZNUROWKI.length)],
+    rozmiar: 39 + Math.floor(u01(`${klucz(o)}|rozmiar`) * 18) / 2 };
+}
 export function butyZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu): SprzetButow {
   const p = poziomOs(o), um = o.umiej ?? (p <= 1 ? 62 : p <= 3 ? 52 : 40), wiek = o.wiek ?? 24, w = ctx.wariant ?? 0;
   const k = kontraktButowy(o, ctx);
@@ -231,7 +244,10 @@ export function butyZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu): SprzetButo
   const zawszeWkrety = (p <= 2 || pro) && U(o, "wkrety") < 0.06;
   const odciskWizualny = `${m.znak}${m.pelny ? "+" : "-"}|${komorkaKoloru(kol.baza)}|${komorkaKoloru(kol.akcent)}|${kol.wzor}`;
   const odcisk = `${odciskWizualny}|${model}|${kroj}|${komorkaKoloru(kol.podeszwa)}|${komorkaKoloru(kol.kolnierz)}|${material}|${pers?.tekst ?? ""}`;
+  const detal = detalButa(o, ok.sezon, ok.pakiet, w, kroj, poz, kol.baza);
+  const sygnatura = `${odcisk}|${detal.sznurowki}|${detal.sznurowanie}|${detal.wykonczenie}|${detal.kolki}|${detal.odcien}|${detal.wkladka}|${detal.przeszycia}|${detal.rozmiar}`;
   return {
+    detal, sygnatura,
     id: o.id, marka: m, linia, model, poziom: poz, kategoria: linia.kategoria, kroj, material, generacja: gen, kolorystyka: kol, personalizacja: pers, kontrakt: k,
     zuzycie: zu, szafka: szafka(o, k, p, ctx.nawierzchniaDomowa), cena: k.rodzaj === "sklepLokalny" ? Math.min(cena, 259) : cena,
     szczesliwe: szcz, poBracie, zawszeWkrety, od: { sezon: sezZak, pakiet: ok.pakiet, powod: ok.powod }, odcisk, odciskWizualny, wariant: w,

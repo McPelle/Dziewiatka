@@ -1,5 +1,5 @@
 // Tester GENERATORA KORKÓW I SPRZĘTU (#1156) — src/engine/generatorKorkow:
-//  A. marki: 8–15 wymyślonych, znaki tylko z dozwolonych figur, żaden motyw z ZAKAZANE_MOTYWY, nazwy dalekie od prawdziwych
+//  A. marki: ≥ 50 wymyślonych (1.6.3: ≥ 25 wspólnych gigantów, logo bez tła, udziały top 4 ≥ 45% w elicie/pro), znaki tylko z dozwolonych figur, żaden motyw z ZAKAZANE_MOTYWY, nazwy dalekie od prawdziwych
 //     (odległość edycyjna ≥ 3 i brak zawierania), para (znak, pełny/kontur) unikalna;
 //  B. nawierzchnia → podeszwa: sucha trawa FG/MG, mokra SG (kto ma), sztuczna AG/TF/MG (nigdy SG), hala IC/TF, zmrożona TF/AG/MG;
 //  C. szczeble → ceny, marki, kontrakty (Ekstraklasa droższe i premium, klasa B — market/budżet, premie tylko na górze);
@@ -22,6 +22,7 @@ import {
   MARKI, MARKI_REKAWIC, ZNAKI, ZAKAZANE_MOTYWY, PRAWDZIWE_MARKI, butyZawodnika, butyNaMecz, ocenaPodeszwy, rejestrujDruzyneSprzetu, rekawiceBramkarskie,
   akcesoriaZawodnika, rekawiceDruzyny, sprzetZRejestru, rejestrujKlubSprzetu, type OsobaSprzetu, type SprzetButow, type NawierzchniaMeczu, type Podeszwa,
 } from "../../src/engine/generatorKorkow";
+import { logoSponsora, dnaLogo, ZNAKI_ZAKAZANE_SPRZET } from "../../src/ui/logoSponsora";
 import { ryzykoUrazuSprzetu } from "../../src/engine/generatorKorkow/wplyw";
 import { przedmeczSprzetu, opisSprzetu, wiadomosciSprzetu } from "../../src/engine/generatorKorkow/smaczki";
 import type { StanGry } from "../../src/engine/types";
@@ -38,14 +39,25 @@ const t0 = performance.now();
 const lev = (a: string, b: string) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
 const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/[^a-z0-9]/g, "");
 log0("■ A. Marki (wymyślone)");
-ok(MARKI.length >= 8 && MARKI.length <= 15, "A-marki", `liczba marek butów ${MARKI.length} (8–15)`);
+ok(MARKI.length >= 50, "A-marki", `liczba marek butów ${MARKI.length} (≥ 50, łatka 1.6.3)`);
+ok(new Set(MARKI.map((m) => m.id)).size === MARKI.length && new Set(MARKI.map((m) => norm(m.nazwa))).size === MARKI.length, "A-marki", "powtórzone id/nazwy marek");
+ok(MARKI.filter((m) => m.strojowa).length >= 25, "A-marki", `wspólnych gigantów (buty + stroje) ${MARKI.filter((m) => m.strojowa).length} (≥ 25)`);
+ok(new Set(MARKI.map((m) => m.pochodzenie ?? "global")).size >= 8, "A-marki", "za mało pochodzeń marek");
+// znaki-logo bez tła (kanał alfa): SVG „znak” bez prostokąta tła, dla każdej marki inny kształt/inicjały
+{ const svgi = new Set<string>(); for (const m of MARKI.filter((x) => x.logo)) { const s = logoSponsora(m.nazwa, { uklad: "znak", mono: "#ffffff", sprzet: true }).svg; ok(!ZNAKI_ZAKAZANE_SPRZET.includes(dnaLogo(m.nazwa, true).znak), "A-logo", `${m.nazwa}: znak z rodziny zakazanej (belki/liść)`); ok(!/<rect[^>]*(width="100%"|x="0" y="0" width="100" height="100")/.test(s) && !/fill="#000000"/.test(s.slice(0, 300)), "A-logo", `${m.nazwa}: logo z tłem`); svgi.add(s); }
+  ok(svgi.size === MARKI.filter((x) => x.logo).length, "A-logo", "powtórzone logo marek"); }
+// udziały: elita/pro — top 4 ≥ 45%, niżej płaściej
+{ const ud = [0, 1, 2].map(() => new Map<string, number>()); for (let i = 0; i < 30000; i++) { const p = i % 9, b = butyZawodnika({ id: `u${i}`, dna: (i * 2654435761) >>> 0, wiek: 18 + (i % 17), umiej: 40 + (i % 50), poziom: p }, { sezon: 2025 }); const g = p === 0 ? 0 : p <= 2 ? 1 : 2; ud[g].set(b.marka.id, (ud[g].get(b.marka.id) ?? 0) + 1); }
+  const top4 = ud.map((m) => { const v = [...m.values()].sort((a, b) => b - a), t = v.reduce((a, b) => a + b, 0); return v.slice(0, 4).reduce((a, b) => a + b, 0) / t; });
+  log0(`  udział top 4 marek: elita ${(top4[0] * 100).toFixed(0)}%, pro ${(top4[1] * 100).toFixed(0)}%, niższe ligi ${(top4[2] * 100).toFixed(0)}%`);
+  ok(top4[0] >= 0.45 && top4[1] >= 0.45 && top4[2] < top4[1], "A-udzial", "udziały marek nierealistyczne"); }
 const pary = new Set<string>();
 for (const m of [...MARKI, ...MARKI_REKAWIC]) {
   const n = norm(m.nazwa);
   for (const p of PRAWDZIWE_MARKI) { const q = norm(p); ok(lev(n, q) >= 3 && !(q.length >= 4 && n.includes(q)) && !(n.length >= 4 && q.includes(n)), "A-nazwa", `${m.nazwa} za blisko prawdziwej marki`); }
   ok(ZNAKI.includes(m.znak) && !(ZAKAZANE_MOTYWY as readonly string[]).includes(m.znak), "A-znak", `${m.nazwa}: znak ${m.znak}`);
 }
-for (const m of MARKI) { const k = `${m.znak}${m.pelny}`; ok(!pary.has(k), "A-znak", `${m.nazwa}: znak ${k} powtarza się`); pary.add(k); }
+for (const m of MARKI.filter((x) => !x.logo)) { const k = `${m.znak}${m.pelny}`; ok(!pary.has(k), "A-znak", `${m.nazwa}: znak ${k} powtarza się`); pary.add(k); }
 log0(`  ${MARKI.length} marek butów (${MARKI.map((m) => m.nazwa).join(", ")}), ${MARKI_REKAWIC.length} marek rękawic; znaki: ${[...new Set(MARKI.map((m) => m.znak))].join(", ")}`);
 
 // ——— B. nawierzchnia → podeszwa ———
@@ -157,6 +169,10 @@ log0(`  odcisk wizualny (znak+kolor cholewki+akcent+wzór): ${wiz.size} różnyc
 log0(`  różnorodność: ${modele} modeli, ${kolek} kolorystyk/kolekcji`);
 ok(dublWDruzynie === 0, "D-druzyna", "powtórzenia w drużynach");
 ok(unikPelne / N > 0.6, "D-swiat", `unikalny odcisk pełny tylko ${(unikPelne / N * 100).toFixed(1)}%`);
+// 1.6.3: sygnatura pary (odcisk + detale: sznurówki, sznurowanie, wykończenie, kołki, odcień, wkładka, przeszycia, rozmiar) — 0 powtórzeń w świecie
+{ const syg = new Set(swiat.map((x) => x.b.sygnatura)); log0(`  sygnatura pary: ${syg.size} różnych na ${N} zawodników — powtórzeń ${N - syg.size} (wymóg 0)`); ok(syg.size === N, "D-sygnatura", `powtórzone sygnatury par: ${N - syg.size}`); }
+{ const M = 50000, syg = new Set<string>(); for (let i = 0; i < M; i++) syg.add(butyZawodnika({ id: `s${i}`, dna: (i * 2246822519) >>> 0, wiek: 16 + (i % 22), umiej: 35 + (i % 55), poziom: i % 11, poz: ["BR", "OBR", "POM", "NAP"][i % 4] }, { sezon: 2026 }).sygnatura);
+  log0(`  próba ${M} zawodników: powtórzeń sygnatury ${M - syg.size}`); ok(syg.size === M, "D-sygnatura", `próba ${M}: powtórzeń ${M - syg.size}`); }
 
 // ——— E. stabilność w czasie ———
 log0("■ E. Stabilność");

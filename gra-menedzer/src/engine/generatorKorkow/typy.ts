@@ -31,6 +31,13 @@ export interface Kolorystyka {
   nazwa: string; edycja: Edycja; styl: StylPakietu | "klasyczny" | "budzetowy" | "personalny";
   baza: string; akcent: string; podeszwa: string; kolnierz: string; znak: string; wzor: WzorCholewki; /** 0–1: ile wzoru widać */ sila: number;
 }
+/** 1.6.3: drobne cechy pary — sznurówki, sznurowanie, wykończenie, układ kołków, odcień akcentu, wkładka. Razem z odciskiem dają
+ *  sygnaturę pary niepowtarzalną w całej grze (test: ≥ 50 tys. zawodników, 0 powtórzeń). */
+export interface DetalButa {
+  sznurowki: string; sznurowanie: "krzyzowe" | "drabinka" | "pominieteOczko" | "podwojnyWezel" | "brak";
+  wykonczenie: "mat" | "polysk" | "metalik" | "perla"; kolki: "okragle" | "ostrza" | "mieszane" | "hybryda";
+  /** przesunięcie odcienia akcentu (°) */ odcien: number; wkladka: string; /** kolor przeszyć/obszycia kołnierza */ przeszycia: string; /** rozmiar (EU) z DNA */ rozmiar: number;
+}
 export interface Personalizacja { rodzaj: "inicjaly" | "flaga" | "imieDziecka" | "numer" | "data" | "napis"; tekst: string; miejsce: "pieta" | "jezyk" | "bok" }
 export type RodzajKontraktu = "brak" | "rabat" | "sklepLokalny" | "sprzetowy" | "sprzetowyPremia" | "gwiazda";
 export interface KontraktButowy {
@@ -49,6 +56,7 @@ export interface SprzetButow {
   szczesliwe: boolean; poBracie: boolean; /** nawyk: zawsze wkręty na naturalnej (część zawodowców) */ zawszeWkrety: boolean;
   /** sezon zakupu/otrzymania tej pary i powód ostatniej zmiany */ od: { sezon: number; pakiet: number; powod: string };
   odcisk: string; odciskWizualny: string; wariant: number;
+  /** 1.6.3 */ detal: DetalButa; /** odcisk + detal — sygnatura pary (0 powtórzeń w grze) */ sygnatura: string;
 }
 
 export type Dopasowanie = "idealne" | "dobre" | "slabe" | "zle";
