@@ -128,7 +128,6 @@ const html = `<!doctype html>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./ikona-180.png?v=${wIk}" />
 <link rel="icon" type="image/png" sizes="512x512" href="./ikona-512.png?v=${wIk}" />
-${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" />`).join("\n")}
 <style id="expo-reset">
   html, body { height: 100%; background: #06130d; overscroll-behavior: none; } /* iOS/Android: bez „gumki” całego dokumentu — gest zostaje w liście, którą przewija palec */
   body { overflow: hidden; margin: 0; }
@@ -151,10 +150,12 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
 </head>
 <body>
 <noscript>Włącz JavaScript, aby uruchomić grę.</noscript>
-<div id="start"><img id="startIkona" src="${ikonaStartu}" width="96" height="96" decoding="sync" style="border-radius:22px" alt="" /><div class="napis" style="margin-top:14px">DZIEWIĄTKA</div><div class="napis" style="font-size:12px;color:#9fb3a6;margin-top:6px">Ładowanie gry…</div>
+<div id="start"><img id="startIkona" src="${ikonaStartu}" width="96" height="96" decoding="sync" style="border-radius:22px" alt="" /><div class="napis" style="margin-top:14px">DZIEWIĄTKA</div><div class="napis" id="startNapis" style="font-size:12px;color:#9fb3a6;margin-top:6px">Ładowanie gry…</div>
+  <div id="postep" style="display:none;margin-top:10px;width:220px;height:6px;border-radius:3px;background:#1c3326;overflow:hidden"><div id="postepPasek" style="height:100%;width:0;background:#ffce47;transition:width .3s"></div></div>
+  <div id="wolno" style="display:none;margin:10px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center"></div>
   <div id="blad" style="display:none;margin:14px 22px 0;font:600 12px -apple-system,system-ui,sans-serif;color:#ff8a8a;text-align:center;word-break:break-word"></div>
   <button id="napraw" style="display:none;margin-top:16px;background:#ffce47;color:#15300c;border:0;border-radius:12px;padding:12px 16px;font:800 14px -apple-system,system-ui,sans-serif">Napraw i uruchom ponownie</button>
-  <div id="naprawOpis" style="display:none;margin:8px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center">Pobiera grę od nowa. Twoje zapisy kariery zostają.</div>
+  <div id="naprawOpis" style="display:none;margin:8px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center">Ponawia pobieranie tego, czego brakuje. Twoje zapisy kariery zostają.</div>
 </div>
 <div id="root"></div>
 <div id="nowa-wersja" role="status">⚽ Nowa wersja gry jest gotowa. Kariera zapisze się i wróci na ten sam ekran.<div class="nw-przyciski"><button id="nw-pozniej" type="button">Później</button><button id="nw-ok" type="button">Uruchom ponownie</button></div></div>
@@ -172,20 +173,84 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
     function pokazNaprawe() { if (!start.isConnected) return; document.getElementById("napraw").style.display = "inline-block"; document.getElementById("naprawOpis").style.display = "block"; }
     window.addEventListener("error", function (e) { pokazBlad((e && (e.message || (e.error && e.error.message))) || "nieznany"); });
     window.addEventListener("unhandledrejection", function (e) { if (!document.getElementById("root").children.length) pokazBlad(String(e && e.reason && (e.reason.message || e.reason))); });
-    setTimeout(pokazNaprawe, 20000);
+    // 1.6.4: ŁADOWANIE Z POSTĘPEM (zgłoszenie: iPhone, PWA, 3G — „Ładowanie gry…” bez końca po aktualizacji). Skrypty startowe
+    // pobierane fetch() z licznikiem bajtów („Pobieranie aktualizacji X / Y MB”), zapisywane w pamięci podręcznej (ta sama co
+    // service workera) i dopiero potem wstawiane jako <script src> po kolei — drugie zapytanie trafia w pamięć, nie w sieć.
+    // Przycisk naprawy: dopiero gdy pobieranie STOI (25 s bez bajtów) albo gra nie wystartowała 20 s po wczytaniu skryptów.
+    var L = window.__dzLadowanie = { skrypty: ${JSON.stringify(startoweN.map((f) => ["./" + JS_URL + f, statSync(join(OUT, JS_URL, f)).size]))}, bajty: 0, gotowe: false, ostatni: Date.now(), t0: Date.now(), ab: null };
+    var MB = function (b) { return (b / 1048576).toFixed(1).replace(".", ","); };
+    var RAZEM = L.skrypty.reduce(function (a, s) { return a + s[1]; }, 0);
+    var aktualizacja = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+    function znacznik(wl) { // znacznik dla instalującego się service workera: strona pobiera — nie konkuruj o łącze
+      if (!window.caches) return; caches.open("dz-stan").then(function (c) { return wl ? c.put("./__laduje", new Response(String(Date.now()))) : c.delete("./__laduje"); }).catch(function () {});
+    }
+    function pokazPostep() {
+      if (L.gotowe || !start.isConnected) return;
+      var el = Date.now() - L.t0; if (el < 1200) return;
+      document.getElementById("postep").style.display = "block";
+      document.getElementById("postepPasek").style.width = Math.min(100, 100 * L.bajty / RAZEM).toFixed(1) + "%";
+      document.getElementById("startNapis").textContent = (aktualizacja ? "Pobieranie aktualizacji " : "Pobieranie gry ") + MB(L.bajty) + " / " + MB(RAZEM) + " MB";
+      var c = navigator.connection, v = L.bajty / Math.max(1, el / 1000), wolne = (c && /(^|-)2g|3g/.test(c.effectiveType || "")) || (el > 6000 && v < 200 * 1024);
+      if (wolne) { var w = document.getElementById("wolno"); w.style.display = "block"; var zost = v > 1 ? Math.ceil((RAZEM - L.bajty) / v / 60) : 0;
+        w.textContent = "Wolne połączenie — to może potrwać" + (zost > 0 ? " ok. " + zost + " min" : " kilka minut") + ". Gra uruchomi się sama, nie zamykaj jej."; }
+      if (Date.now() - L.ostatni > 25000) pokazNaprawe();
+    }
+    var tik = setInterval(function () { pokazPostep(); if (L.gotowe || !start.isConnected) clearInterval(tik); else if (Date.now() - L.t0 > 4000) znacznik(true); }, 1000);
+    function pobierz(u, ponow) { // już w pamięci (zwykły start) — bez czytania 18 MB do pamięci strony
+      var bez = function () { return pobierzSiec(u, ponow); };
+      if (ponow || !window.caches || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return bez();
+      return caches.match(new URL(u, location.href).href, { ignoreSearch: true }).then(function (m) { if (!m) return bez(); L.bajty += L.skrypty.filter(function (s) { return s[0] === u; })[0][1]; }, bez);
+    }
+    function pobierzSiec(u, ponow) {
+      var ab = window.AbortController ? new AbortController() : null; L.ab = ab; var mam = 0;
+      return fetch(u, { cache: ponow ? "reload" : "default", signal: ab ? ab.signal : undefined }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status + " " + u.split("/").pop());
+        if (!r.body || !r.body.getReader || !window.ReadableStream) return r.blob().then(function (b) { L.bajty += b.size; L.ostatni = Date.now(); return b; });
+        var rd = r.body.getReader(), kaw = [];
+        return (function czytaj() { return rd.read().then(function (x) { if (x.done) return new Blob(kaw, { type: "application/javascript" }); kaw.push(x.value); mam += x.value.length; L.bajty += x.value.length; L.ostatni = Date.now(); return czytaj(); }); })();
+      }).then(function (b) {
+        // do pamięci podręcznej gry (dz-pliki — pliki z hashem, przeżywają aktualizacje); <script src> trafi w nią przez service workera
+        return (window.caches && navigator.serviceWorker && navigator.serviceWorker.controller ? caches.open("dz-pliki").then(function (c) { return c.put(new URL(u, location.href).href, new Response(b, { headers: { "Content-Type": "application/javascript" } })); }).catch(function () {}) : Promise.resolve());
+      }, function (e) { L.bajty -= mam; throw e; });
+    }
+    function wstaw(i) {
+      if (i >= L.skrypty.length) { L.gotowe = true; znacznik(false); document.getElementById("postep").style.display = "none"; document.getElementById("wolno").style.display = "none"; document.getElementById("startNapis").textContent = "Uruchamianie gry…"; setTimeout(pokazNaprawe, 20000); return; }
+      var s = document.createElement("script"); s.src = L.skrypty[i][0]; s.async = false;
+      s.onload = function () { wstaw(i + 1); }; s.onerror = function () { pokazBlad("nie wczytano " + L.skrypty[i][0].split("/").pop()); };
+      document.body.appendChild(s);
+    }
+    function laduj(ponow) {
+      L.bajty = 0; L.ostatni = Date.now(); L.t0 = Date.now() - (ponow ? 1200 : 0);
+      Promise.all(L.skrypty.map(function (s) { return pobierz(s[0], ponow); })).then(function () { wstaw(0); }, function (e) {
+        if (e && e.name === "AbortError") return;
+        // pobieranie z postępem nie wyszło (stara przeglądarka, błąd sieci) — zwykłe <script src> (sieć albo pamięć przeglądarki)
+        if (!ponow) { L.awaria = String(e && e.message || e); wstaw(0); } else pokazBlad(String(e && e.message || e));
+      });
+    }
+    L.laduj = laduj;
+    if (window.fetch && window.Promise && window.Blob) laduj(false); else wstaw(0);
+    // NAPRAW (1.6.4): nie wyrzuca działającej pamięci gry. 1) pobieranie stoi → ponów je od razu (bez przeładowania, z postępem);
+    // 2) skrypty są, a gra nie startuje → usuń z pamięci tylko skrypty startowe tej wersji (mogły się uszkodzić), wyrejestruj service
+    //    workera (strona pójdzie prosto do sieci) i przeładuj; 3) dopiero trzecia próba w tej sesji czyści całą pamięć jak dawniej.
     document.getElementById("napraw").onclick = function () {
-      var p = [];
+      var n = 0; try { n = +(sessionStorage.getItem("dzNaprawa") || 0); sessionStorage.setItem("dzNaprawa", String(n + 1)); } catch (e) { /* */ }
+      document.getElementById("napraw").style.display = "none"; document.getElementById("naprawOpis").style.display = "none"; document.getElementById("blad").style.display = "none";
+      if (!L.gotowe && n < 2) { try { L.ab && L.ab.abort(); } catch (e) { /* */ } laduj(true); return; }
+      var p = [], pelna = n >= 2;
       if ("serviceWorker" in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
-      if (window.caches) p.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }));
+      if (window.caches) p.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) {
+        if (pelna) return /glosy/.test(x) ? null : caches.delete(x);
+        return caches.open(x).then(function (c) { return Promise.all(L.skrypty.map(function (s) { return c.delete(new URL(s[0], location.href).href, { ignoreSearch: true }); })); });
+      })); }));
       try { var sk = window.__dzSkrzynka; if (sk && sk.przeladowanie) sk.przeladowanie("naprawa"); } catch (e) { /* */ }
       Promise.all(p).catch(function () {}).then(function () { location.reload(); });
     };
-    var obs = new MutationObserver(function () { if (document.getElementById("root").children.length) { start.remove(); obs.disconnect(); } });
+    var obs = new MutationObserver(function () { if (document.getElementById("root").children.length) { start.remove(); obs.disconnect(); znacznik(false); try { sessionStorage.removeItem("dzNaprawa"); } catch (e) { /* */ } } });
     obs.observe(document.getElementById("root"), { childList: true });
     if (!("serviceWorker" in navigator)) return;
     var chcePrzeladowania = false, bylKontroler = !!navigator.serviceWorker.controller;
     // herby i portrety do pracy bez internetu: service worker dociąga je w tle, gdy gra już działa (i przy każdym powrocie do gry)
-    function dociagnij() { navigator.serviceWorker.ready.then(function (r) { if (r.active && !(navigator.connection && navigator.connection.saveData)) r.active.postMessage("DOCIAGNIJ"); }).catch(function () {}); }
+    function dociagnij() { var c = navigator.connection; if (start.isConnected || (c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "")))) return; navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage("DOCIAGNIJ"); }).catch(function () {}); } // 1.6.4: paczki offline (ok. 90 MB) nie w trakcie startu i nie na wolnym łączu
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").then(function (reg) {
         function pokaz(w) {
@@ -206,7 +271,7 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
         // sprawdzaj aktualizacje przy powrocie do gry (np. po włączeniu internetu)
         document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { reg.update().catch(function () {}); dociagnij(); } });
         window.addEventListener("online", function () { reg.update().catch(function () {}); dociagnij(); });
-        setTimeout(dociagnij, 15000);
+        setTimeout(dociagnij, 15000); setTimeout(dociagnij, 60000);
       }).catch(function () {});
       // pierwsza instalacja przejmuje stronę bez przeładowania (inaczej gra restartowałaby się w trakcie pierwszej rozgrywki).
       // Przeładowanie TYLKO na życzenie gracza (przycisk „Uruchom ponownie”). Zmiana kontrolera z innego powodu (aktualizacja
@@ -228,7 +293,6 @@ ${startoweN.map((f) => `<link rel="preload" as="script" href="./${JS_URL}${f}" /
   })();
 </script>
 <script>window.__WERSJA = "${hash.slice(0, 6)}"; window.__WERSJA_NUMER = "${NUMER_WERSJI}";</script>
-${startoweN.map((f) => `<script src="./${JS_URL}${f}" defer></script>`).join("\n")}
 </body>
 </html>`;
 writeFileSync(join(OUT, "index.html"), html);
@@ -261,13 +325,14 @@ const PACZKI = [];
 const pliki = [];
 (function chodz(d) { for (const e of readdirSync(d)) { const p = join(d, e); if (statSync(p).isDirectory()) chodz(p); else pliki.push("./" + relative(OUT, p).split("\\").join("/")); } })(OUT);
 const zHashem = (p) => p.startsWith("./" + JS_URL) || p.startsWith("./assets/");
-const RDZEN = ["./", ...pliki.filter((p) => !zHashem(p))];                                   // index.html, manifest, ikony
+const RDZEN = ["./", ...pliki.filter((p) => !zHashem(p) && !p.startsWith("./glosy/"))];     // index.html, manifest, ikony, modele 3D (1.6.4: bez głosów — 31 MB, pobierane leniwie przez ui/glosy do własnej pamięci)
 const CZESCI = [...startoweN, ...leniweN].map((f) => "./" + JS_URL + f);                      // cały kod gry (także 3D) — offline od razu
 const ZASOBY = pliki.filter((p) => p.startsWith("./assets/") && !p.startsWith("./assets/paczki/"));                               // herby, logotypy, obrazy wyjęte z JS — w tle
 const wersja = sha(pliki.join("|") + hash, 12);
 const sw = `// Service worker gry „Dziewiątka" — wersja ${wersja} (scripts/build-strona.mjs, opis: scripts/paczka/README.md)
 const WERSJA = "dz-rdzen-${wersja}", TRWALE = "dz-pliki"; // TRWALE: pliki z hashem w nazwie — niezmienne, zostają między wersjami
 const RDZEN = ${JSON.stringify(RDZEN.filter((p) => !/\/(sw\.js|_headers|\.nojekyll)$/.test(p)))};
+const START = ${JSON.stringify(startoweN.map((f) => "./" + JS_URL + f))}; // skrypty startowe tej wersji — pobierane PIERWSZE
 const CZESCI = ${JSON.stringify(CZESCI)};
 const ZASOBY = ${JSON.stringify(ZASOBY)};
 const PACZKI = ${JSON.stringify(PACZKI)}; // [paczka, [pliki w środku]] — patrz scripts/build-strona.mjs, krok 6
@@ -276,19 +341,25 @@ async function zapewnij(c, lista, rownolegle, stop) {
   const brak = []; for (const p of lista) if (!(await c.match(bezw(p)))) brak.push(p);
   let i = 0, bledy = 0;
   let wstrzymaj = false; // GitHub Pages ogranicza liczbę zapytań — przy 429 przerywamy dociąganie (dokończy się przy kolejnym starcie)
-  async function watek() { while (i < brak.length && !wstrzymaj && !(stop && stop())) { const p = brak[i++]; try { const r = await fetch(bezw(p)); if (r.ok) await c.put(bezw(p), r); else { bledy++; if (r.status === 429) { wstrzymaj = true; break; } } } catch (e) { bledy++; if (stop) return; throw e; } if (stop) await new Promise((ok) => setTimeout(ok, 250)); } }
+  async function watek() { while (i < brak.length && !wstrzymaj && !(stop && stop())) { const p = brak[i++]; if (await c.match(bezw(p))) continue; /* 1.6.4: mogła je w międzyczasie zapisać strona */ try { const r = await fetch(bezw(p)); if (r.ok) await c.put(bezw(p), r); else { bledy++; if (r.status === 429) { wstrzymaj = true; break; } } } catch (e) { bledy++; if (stop) return; throw e; } if (stop) await new Promise((ok) => setTimeout(ok, 250)); } }
   await Promise.all(Array.from({ length: rownolegle }, watek));
   return bledy;
 }
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
+    // 1.6.4: atomowo — stara wersja działa (jej pamięć nietknięta), dopóki ta nie ma WSZYSTKIEGO; błąd = instalacja od nowa później.
+    // Gdy strona właśnie pobiera skrypty startowe (znacznik dz-stan), czekamy (maks. 150 s), żeby nie dzielić łącza 3G na dwa.
     await (await caches.open(WERSJA)).addAll(RDZEN);
-    if (await zapewnij(await caches.open(TRWALE), CZESCI, 4)) throw new Error("nie pobrano wszystkich części gry");
+    const st = await caches.open("dz-stan");
+    for (let n = 0; n < 60; n++) { const m = await st.match(bezw("./__laduje")); if (!m || Date.now() - +(await m.text()) > 15000) break; await new Promise((ok) => setTimeout(ok, 2500)); }
+    const c = await caches.open(TRWALE);
+    if (await zapewnij(c, START, 1)) throw new Error("nie pobrano skryptów startowych");
+    if (await zapewnij(c, CZESCI, 3)) throw new Error("nie pobrano wszystkich części gry");
   })());
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== WERSJA && k !== TRWALE) await caches.delete(k); // stare wersje (także dawne „dziewiatka-*”)
+    for (const k of await caches.keys()) if (k !== WERSJA && k !== TRWALE && k !== "dz-stan" && !/glosy/.test(k)) await caches.delete(k); // stare wersje (także dawne „dziewiatka-*”; 1.6.4: bez pamięci głosów)
     const znane = new Set([...CZESCI, ...ZASOBY].map(bezw)); const c = await caches.open(TRWALE);
     for (const r of await c.keys()) if (!znane.has(r.url)) await c.delete(r); // pliki nieużywane przez tę wersję
     await self.clients.claim();
@@ -336,8 +407,18 @@ self.addEventListener("fetch", (e) => {
   const r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
   if (r.mode === "navigate") {
-    const zSieci = new Promise((ok, nie) => { const t = setTimeout(nie, 3500); fetch(r).then((res) => { clearTimeout(t); res.ok ? ok(res) : nie(); }, nie); });
-    e.respondWith(zSieci.catch(() => caches.match(bezw("./index.html"), { ignoreSearch: true })).then((x) => x || caches.match(bezw("./"))));
+    // 1.6.4: ATOMOWA ZMIANA WERSJI. index.html z sieci (świeży) tylko wtedy, gdy WSZYSTKIE jego skrypty startowe są już w pamięci;
+    // inaczej zapamiętana, kompletna wersja (gra startuje od razu, także na 3G), a nowa instaluje się w tle — pasek „Nowa wersja”.
+    // Bez zapamiętanej wersji (pierwsze uruchomienie, po naprawie) — sieć, ładowanie z postępem w index.html.
+    e.respondWith((async () => {
+      const zap = (await caches.match(bezw("./index.html"), { ignoreSearch: true })) || (await caches.match(bezw("./")));
+      const zSieci = (async () => { const res = await fetch(r); if (!res.ok) throw new Error(String(res.status)); if (!zap) return res;
+        const html = await res.clone().text(), skr = [...new Set([...html.matchAll(/\\.\\/_expo\\/static\\/js\\/web\\/[^"'\\s]+\\.js/g)].map((m) => m[0]))];
+        for (const s of skr) if (!(await caches.match(bezw(s), { ignoreSearch: true }))) return zap;
+        return res; })();
+      if (!zap) return zSieci.catch(() => Response.error());
+      return Promise.race([zSieci, new Promise((ok) => setTimeout(() => ok(zap), 3500))]).catch(() => zap);
+    })());
     return;
   }
   const zPaczki = () => (W_PACZCE.has(r.url.split(/[?#]/)[0]) ? rozpakuj(W_PACZCE.get(r.url.split(/[?#]/)[0])).then(() => caches.match(r, { ignoreSearch: true })) : Promise.resolve(undefined));
