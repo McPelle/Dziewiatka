@@ -1,7 +1,7 @@
 {
   "numer": "1.6.2",
   "data": "10.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Termo pod krótkim rękawem: wyraźny brzeg rękawa z lamówką, cień i matowa dzianina – rękaw koszulki już nie zlewa się z bielizną",
     "Termo przy szyi: okrągły dekolt albo golf (częściej w mrozie i u bramkarzy), w kolorze rękawa zgodnie z Przepisem 4",
@@ -9,6 +9,16 @@
     "Getry bez stopy i skarpety antypoślizgowe u każdego zawodnika, w kolorze getrów – granica getr/skarpeta widoczna nawet przy bieli na bieli"
   ],
   "historia": [
+    {
+      "numer": "1.6.2",
+      "data": "10.12.2026",
+      "coNowego": [
+        "Termo pod krótkim rękawem: wyraźny brzeg rękawa z lamówką, cień i matowa dzianina – rękaw koszulki już nie zlewa się z bielizną",
+        "Termo przy szyi: okrągły dekolt albo golf (częściej w mrozie i u bramkarzy), w kolorze rękawa zgodnie z Przepisem 4",
+        "Lajkry wystają spod spodenek: połysk lycry, ściągacz i cień, kolor spodenek; zawodnicy bez lajkr mają gołe uda",
+        "Getry bez stopy i skarpety antypoślizgowe u każdego zawodnika, w kolorze getrów – granica getr/skarpeta widoczna nawet przy bieli na bieli"
+      ]
+    },
     {
       "numer": "1.6.1",
       "data": "10.12.2026",
