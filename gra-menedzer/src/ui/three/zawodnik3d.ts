@@ -1,6 +1,7 @@
 // Zawodnik 3D z przegubami (biodra, kolana, ramiona) — animacja biegu, strzału, wślizgu, rzutu bramkarza i cieszynki.
 // Stroje: koszulka/spodenki/getry w barwach klubu, numer na plecach, osobny strój bramkarza; kolor skóry i włosów z nasionka.
 import * as THREE from "three";
+import { nalozBieliznePostaci } from "./bielizna3d";
 import { animujModel, klatkaRig, stworzModel, type Rig } from "./pilkarzModel";
 import { ujednolicSkore } from "./skoraJednolita";
 import { EMOCJE, ustawTwarz, type OsobaTwarzy, type TwarzModelu } from "./twarzModelu";
@@ -38,6 +39,7 @@ export function stworzPostac(o: { budowa?: BudowaCiala; skocz?: number; sponsor?
       // jedna skóra na całym ciele (łatka 1.6, skoraJednolita.ts): dekolt, przedramiona, dłonie i łydka nad opuszczonym getrem —
       // ten sam mnożnik karnacji, ta sama funkcja ożywienia co twarz i uda, ta sama szorstkość (także bez twarzy z DNA)
       ujednolicSkore(md.g);
+      nalozBieliznePostaci(md.g); // łatka 1.6.2: lajkry na udzie, termo/golf przy szyi (bielizna3d) — po twarzy, na jej materiale skóry
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
     }
   }

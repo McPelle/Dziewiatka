@@ -52,7 +52,7 @@ export type DlugoscLajkr = "krotkie" | "udo" | "kolano" | "lydka";
 export interface Ubior {
   rola: RolaUbioru;
   koszulka: { kolor: string; rekaw: "krotki" | "dlugi"; kolorRekawa: string };
-  termo: { kolor: string } | null;
+  /** kroj: okrągły dekolt (wystaje kilka mm nad kołnierzem) albo golf (wysoki kołnierz pod szyją) — łatka 1.6.2 */ termo: { kolor: string; kroj?: KrojTermo } | null;
   lajkry: { kolor: string; dlugosc: DlugoscLajkr } | null;
   spodnieBramkarza: { kolor: string } | null;
   rekawiczki: { kolor: string; bramkarskie: boolean } | null;
@@ -99,13 +99,22 @@ export function kolorSkarpety(st: StrojUbioru, w: Pick<WarunkiUbioru, "organizat
   // getra (albo taśma w tym kolorze); ligi ZPN i sparingi — dowolność (kolor z nawyku zawodnika: kompletMeczowy/getry.ts).
   if (w.organizator === "UEFA") return { kolor: st.getryDol ?? st.getry, zasada: "w pucharach europejskich widoczna skarpeta w kolorze dolnej części getra" };
   if (przepisKoloruSkarpet(w)) return { kolor: st.getryDol ?? st.getry, zasada: "widoczna skarpeta antypoślizgowa w kolorze dołu getra albo owinięta taśmą w tym kolorze" };
-  return { kolor: st.getryDol ?? st.getry, zasada: "w tej lidze skarpeta antypoślizgowa w dowolnym kolorze" };
+  return { kolor: st.getryDol ?? st.getry, zasada: "skarpeta antypoślizgowa w kolorze getra (Przepis 4 obowiązuje też w ligach okręgowych)" };
 }
 
 /** Klimat pochodzenia: zawodnicy z ciepłych krajów marzną wcześniej (+°C do progu warstw), z mroźnych — później. */
 const KRAJE_CIEPLE = new Set(["ESP", "POR", "ITA", "GRE", "CYP", "MLT", "TUR", "ISR", "BRA", "ARG", "URU", "COL", "VEN", "ECU", "PER", "CHI", "PAR", "BOL", "MEX", "CRC", "PAN", "HON", "JAM", "HAI", "CUB", "USA", "NGA", "GHA", "CIV", "SEN", "CMR", "MLI", "GUI", "GAM", "BFA", "TOG", "BEN", "COD", "CGO", "GAB", "ANG", "ZAM", "ZIM", "RSA", "KEN", "ETH", "MAR", "ALG", "TUN", "EGY", "CPV", "GNB", "MOZ", "AUS", "JPN", "KOR", "IRN", "IRQ", "KSA", "QAT", "UAE"]);
 const KRAJE_MROZNE = new Set(["FIN", "NOR", "SWE", "ISL", "EST", "LVA", "LTU", "RUS", "BLR", "UKR", "KAZ", "CAN", "FRO", "GEO", "ARM"]);
 export function przesuniecieKlimatu(kraj: string | undefined): number { const k = (kraj ?? "").toUpperCase(); return KRAJE_CIEPLE.has(k) ? 3 : KRAJE_MROZNE.has(k) ? -2 : 0; }
+
+/** Krój koszulki termoaktywnej (łatka 1.6.2): golf częściej w mrozie i u bramkarzy (stoją, marzną szyja i kark), okrągły dekolt
+ *  u reszty. Stały dla osoby w danych warunkach (u z DNA) — ten sam zawodnik w tym samym chłodzie zawsze w tym samym kroju.
+ *  Golf w kolorze rękawa jak całe termo (IFAB Przepis 4: bielizna w głównym kolorze rękawa koszulki). */
+export type KrojTermo = "okragly" | "golf";
+export function krojTermo(o: OsobaUbioru, temp: number, bramkarz = false): KrojTermo {
+  const p = (temp < 0 ? 0.42 : temp < 5 ? 0.28 : 0.14) + (bramkarz ? 0.2 : 0);
+  return u(o, "termoGolf") < p ? "golf" : "okragly";
+}
 
 /** Nawyk zawodnika (stały, z DNA): część ZAWSZE gra w długim rękawie (poza upałem), część woli termo pod krótkim, część
  *  w długim rękawie meczówki, „twardziele” zostają w krótkim mimo chłodu. Rozpoznawalny w każdym meczu. */
@@ -169,8 +178,8 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   else if (nawyk === "zawszeDlugi" && !upal && w.temp < 20) rekaw = "dlugi"; // „zawsze w długim” — rozpoznawalny nawyk (poza ciepłymi dniami)
   else if (u(osoba, "warstwa") < pWarstwy) { if (nawyk === "dlugiRekaw" || (nawyk === "krotkiMimoChlodu" && T0 < -4)) rekaw = "dlugi"; else termo = { kolor: kr }; }
   // twarda zasada: termo z długim rękawem WYKLUCZA długi rękaw meczówki (na termo zawsze krótki rękaw)
-  if (termo) rekaw = "krotki";
-  if (termo) uwagi.push(`koszulka termoaktywna w kolorze rękawa (${kr})`); // IFAB 4.3
+  if (termo) { rekaw = "krotki"; termo.kroj = krojTermo(osoba, T, br); }
+  if (termo) uwagi.push(`koszulka termoaktywna${termo.kroj === "golf" ? " z golfem" : ""} w kolorze rękawa (${kr})`); // IFAB 4.3
   // ——— lajkry: krótkie u części zawodników zawsze (wygoda/mięśnie), dłuższe w chłodzie ———
   let lajkry: Ubior["lajkry"] = null;
   const kl = kolorLajkr(st);
@@ -292,7 +301,7 @@ export const NAZWA_WIERZCHU: Record<RodzajWierzchu, string> = { parka: "parka ł
 export function opisUbioru(ub: Ubior): string {
   const t: string[] = [];
   t.push(ub.koszulka.rekaw === "dlugi" ? "długi rękaw" : "krótki rękaw");
-  if (ub.termo) t.push("termo pod spodem");
+  if (ub.termo) t.push(ub.termo.kroj === "golf" ? "termo z golfem pod spodem" : "termo pod spodem");
   if (ub.lajkry) t.push(ub.lajkry.dlugosc === "krotkie" ? "krótkie lajkry" : ub.lajkry.dlugosc === "udo" ? "lajkry do połowy uda" : ub.lajkry.dlugosc === "kolano" ? "lajkry do kolan" : "lajkry do łydek");
   if (ub.spodnieBramkarza) t.push("spodnie bramkarskie");
   if (ub.czapka) t.push("czapka z daszkiem (słońce)");

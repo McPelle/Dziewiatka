@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+// Studio strojów 3D — BIELIZNA TERMOAKTYWNA I BRZEGI STROJU w oknie 360° (łatka 1.6.2, zgłoszenie gracza: „termo i lajkry są
+// niewidoczne”, „termo przy kołnierzu”, „granica getr/skarpeta”). Dla zestawów kolorów (jasne, ciemne, biel na bieli, rękawy
+// w innym kolorze) × kołnierzy (okrągły, V, polo, stójka) × kroju termo (okrągły dekolt / golf, z DNA zawodnika), w mrozie −6°
+// z chipem „Krótki + termo” i getrami wysoko:
+//  • POMIAR KRAWĘDZI (światło sceny): średni kolor pasa zewnętrznej warstwy tuż przy brzegu vs pasa warstwy spodniej tuż pod nim —
+//    rękaw koszulki / rękaw termo, nogawka spodenek / lajkry, getr / skarpeta antypoślizgowa, kołnierz koszulki / szyja (termo);
+//    kontrast = max kanał / 2,55 [%]; bramka: rękaw, nogawka i getr ≥ --prog (domyślnie 8%) — „czytelnie odróżnialne”;
+//  • ZGODNOŚĆ KOLORÓW (Przepis 4, albedo): rękaw koszulki z dala od brzegu vs termo z dala od brzegu, spodenki vs lajkry —
+//    ≤ --zgodnosc (domyślnie 25%: ten sam kolor, inna tkanina — matowa dzianina termo o ton ciemniejsza, splot/AO tkaniny spodenek;
+//    przed łatką, przy identycznym materiale, pomiar dawał 15–25% — ścisła zgodność kolorów: test_lataka162.ts);
+//  • zrzuty: <id>_{caly,ramie,udo,szyja,szyja34,szyjaBok,kostka}.png.
+//   node scripts/stroje3d/termo360.mjs <nazwa> [--zrodla <gra-menedzer>] [--tylko id,id] [--prog 8] [--bez-bramki]
+// Kod wyjścia 1, gdy którakolwiek krawędź < progu albo kolor niezgodny. Wynik: <scratch>/stroje3d/<nazwa>/termo.json.
+import { createRequire } from "node:module";
+import { spawn } from "node:child_process";
+import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { fileURLToPath } from "node:url";
+const require = createRequire(import.meta.url);
+let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
+const TU = path.dirname(fileURLToPath(import.meta.url)), GRA = path.resolve(TU, "../..");
+const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
+const TMP = process.env.STUDIO_TMP || (fs.existsSync(SCR) ? SCR : os.tmpdir());
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
+const nazwa = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "teraz";
+const ZR = path.resolve(arg("--zrodla", GRA));
+const OUT = path.join(TMP, "stroje3d", nazwa); fs.mkdirSync(OUT, { recursive: true });
+const URZ = { w: 390, h: 844, ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1" };
+const { PNG } = require("pngjs");
+const PROG = +arg("--prog", "8"), ZGOD = +arg("--zgodnosc", "25");
+const CHIPY = ["Mróz −6°", "Krótki + termo", "Getry wysoko"];
+// zaw (kadra stan.json, mróz): 0, 4, 7 — golf; 1, 2 — okrągły dekolt (generatorUbioru.krojTermo z DNA)
+const SCEN = [
+  { id: "bialy_stojka_golf", q: "baza=%23ffffff&dod=%23c8102e&spod=%23ffffff&getry=%23ffffff&wzor=jednolity&kol=stojka&zaw=0" },
+  { id: "granat_okragly", q: "baza=%231d428a&dod=%23ffffff&spod=%231d428a&getry=%231d428a&wzor=jednolity&kol=okragly&zaw=1" },
+  { id: "czerwony_rekawy_V_golf", q: "baza=%23c8102e&dod=%23ffffff&spod=%23ffffff&getry=%23c8102e&wzor=rekaw&kol=V&zaw=4" },
+  { id: "czarny_polo", q: "baza=%23111111&dod=%23ffd400&spod=%23111111&getry=%23111111&wzor=jednolity&kol=polo&zaw=2" },
+  { id: "zolty_pasy_golf", q: "baza=%23ffe500&dod=%231d428a&spod=%231d428a&getry=%23ffe500&wzor=pasy&kol=okragly&zaw=7" },
+].filter((s) => !arg("--tylko") || arg("--tylko").split(",").includes(s.id));
+// kadry: [nazwa, kąt (rad), punkt modelu, zoom]
+const KADRY = [["ramie", 1.3, [-0.25, 1.3, 0.03], 5], ["udo", 0.45, [-0.11, 0.73, 0.08], 5.5], ["szyja", 0, [0, 1.6, 0.06], 6], ["szyja34", 0.75, [0, 1.6, 0.04], 6], ["szyjaBok", 1.57, [0, 1.6, 0.02], 6], ["kostka", 2.3, [-0.1, 0.25, 0], 4.6]];
+// pasy krawędzi: zewnętrzna warstwa tuż przy brzegu (A) i spodnia tuż pod nim (B), kolor z dala od brzegu (Z — Przepis 4)
+const PASY = {
+  rekawA: { c: "Koszulka", f: "rekaw", od: 0.0, do: 0.012 }, rekawB: { c: "Przedramie", f: "termo", od: 0.0, do: 0.016 },
+  rekawZ: { c: "Koszulka", f: "rekaw", od: 0.03, do: 0.06 }, termoZ: { c: "Przedramie", f: "termo", od: 0.07, do: 0.16 },
+  nogawkaA: { c: "Spodenki", f: "y", od: 0.774, do: 0.786 }, nogawkaB: { c: "Lajkry", f: "y", od: 0.735, do: 0.772 }, nogawkaB2: { c: "Skora", f: "y", od: 0.72, do: 0.76 },
+  spodenkiZ: { c: "Spodenki", f: "y", od: 0.80, do: 0.86 },
+  lajkryZ: { c: "Lajkry", f: "y", od: 0.728, do: 0.746 }, // z dala od cienia nogawki i od ściągacza
+  getrA: { c: "Getry", f: "y", od: 0.186, do: 0.192, dy: 5 }, getrB: { c: "Skarpety", f: "y", od: 0.184, do: 0.192, dy: -5 },
+  kolnierzA: { c: "Koszulka", f: "y", od: 1.55, do: 1.6, xMax: 0.09 }, szyjaB: { c: "Skora", f: "y", od: 1.6, do: 1.64, xMax: 0.06 },
+};
+// ——— build ———
+const esbuild = await import(GRA + "/node_modules/esbuild/lib/main.js");
+const H = path.join(ZR, "scripts/stroje3d");
+if (ZR !== GRA) { fs.mkdirSync(H, { recursive: true }); fs.copyFileSync(path.join(TU, "harness360.tsx"), path.join(H, "harness360.tsx")); fs.mkdirSync(path.join(ZR, "scripts/zdjecie-druzyny/podglad"), { recursive: true }); fs.copyFileSync(path.join(GRA, "scripts/zdjecie-druzyny/podglad/stan.json"), path.join(ZR, "scripts/zdjecie-druzyny/podglad/stan.json")); }
+const stub = { name: "stub", setup(b) {
+  b.onResolve({ filter: /^react-native$/ }, () => ({ path: GRA + "/node_modules/react-native-web/dist/cjs/index.js" }));
+  b.onResolve({ filter: /assets-registry\/registry$/ }, () => ({ path: "reg", namespace: "stub" }));
+  b.onResolve({ filter: /\/naszywkiObraz$/ }, () => ({ path: "nasz", namespace: "stub" }));
+  b.onResolve({ filter: /data\/herby$/ }, () => ({ path: "herby", namespace: "stub" }));
+  b.onLoad({ filter: /.*/, namespace: "stub" }, (a) => ({ contents: a.path === "nasz" ? "export function strojMeczu() { throw new Error('stub'); } export const tloNaszywki = () => null;" : a.path === "herby" ? "export const HERBY = {};" : "export const getAssetByID = () => null; export const registerAsset = () => 0;", loader: "js" }));
+} };
+const BUD = path.join(OUT, "build"); fs.mkdirSync(BUD, { recursive: true });
+await esbuild.build({ entryPoints: [path.join(H, "harness360.tsx")], bundle: true, outdir: BUD, format: "esm", splitting: true, plugins: [stub], nodePaths: [GRA + "/node_modules"],
+  loader: { ".png": "dataurl", ".webp": "dataurl", ".jpg": "dataurl", ".ttf": "dataurl", ".glb": "dataurl", ".js": "jsx" }, define: { "process.env.NODE_ENV": '"production"', __DEV__: "false", global: "window" }, jsx: "automatic", logLevel: "error", minify: true,
+  resolveExtensions: [".web.tsx", ".web.ts", ".web.js", ".tsx", ".ts", ".js", ".mjs", ".json"], mainFields: ["browser", "module", "main"] });
+fs.writeFileSync(path.join(BUD, "index.html"), `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body,#root{height:100%;margin:0;background:#05080d}#root{display:flex}</style></head><body><div id="root"></div><script type="module" src="harness360.js"></script></body></html>`);
+
+// ——— serwer + przeglądarka (jedna naraz) ———
+const srv = spawn("python3", ["-m", "http.server", "0", "--bind", "127.0.0.1"], { cwd: BUD, stdio: ["ignore", "pipe", "pipe"] });
+const port = await new Promise((ok) => { const f = (d) => { const m = /port (\d+)/.exec(String(d)); if (m) ok(+m[1]); }; srv.stdout.on("data", f); srv.stderr.on("data", f); });
+const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const ctx = await b.newContext({ viewport: { width: URZ.w, height: URZ.h }, deviceScaleFactor: +arg("--dpr", 2), userAgent: URZ.ua, isMobile: true, hasTouch: true });
+const wyniki = {}; const bledy = []; let zle = 0;
+async function probki(p, pasy) {
+  return p.evaluate((P) => {
+    const w = window.__stroj360.widok(), r = window.__stroj360.renderer(); const cam = w.kamera, sc = w.scena;
+    // oś ramienia i brzeg rękawa — lustro GLSL z src/ui/three/bielizna3d.ts (bzRamie, bzBrzeg)
+    const ramie = (x, y, z) => { const d = [Math.abs(x) - 0.417, y - 1.278, z - 0.088]; const t = d[0] * 0.587 - d[1] * 0.567 + d[2] * 0.578;
+      const x1 = d[0] * 0.404 + d[1] * 0.824 + d[2] * 0.398, x2 = -d[0] * 0.702 + d[2] * 0.713; const a = Math.atan2(x2, x1); return { t, r: Math.hypot(x1, x2), brzeg: -0.203 + 0.045 * Math.cos(a - 0.785) }; };
+    r.render(sc, cam);
+    const gl = r.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, buf = new Uint8Array(W * H * 4);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+    const wyn = {}, pkt = {}; const can = r.domElement, R = can.getBoundingClientRect();
+    const dz = new Float32Array(1);
+    for (const [n, d] of Object.entries(P)) {
+      const px = [], pts = [];
+      sc.traverse((o) => {
+        if (!o.isMesh || !o.visible || o.userData.czesc !== d.c) return;
+        const g = o.geometry, pos = g.getAttribute("position"); const v = cam.position.clone();
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+          if (d.f === "y") { if (y < d.od || y > d.do || (d.xMax != null && Math.abs(x) > d.xMax) || y > 0.95 && d.od < 0.9) continue; }
+          else { if (Math.abs(x) < 0.2) continue; const a = ramie(x, y, z); if (a.r > 0.11) continue; const dd = d.f === "rekaw" ? a.brzeg - a.t : a.t - a.brzeg; if (dd < d.od || dd > d.do) continue; }
+          o.getVertexPosition(i, v); o.localToWorld(v); const wv = v.clone(); v.project(cam);
+          if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) continue;
+          // widoczność: najbliższa powierzchnia w tym pikselu — test głębi przez raycast byłby drogi; odrzucamy wierzchołki z tyłu
+          // postaci (dalej od kamery niż środek kończyny o > 3 cm) — wystarcza przy kadrach bocznych/przednich
+          const X = Math.round((v.x + 1) / 2 * (W - 1)), Y = Math.round((v.y + 1) / 2 * (H - 1)) + (d.dy ?? 0), k = (Y * W + X) * 4; // dy: przesunięcie w pionie ekranu (px bufora) w głąb warstwy
+          px.push([buf[k], buf[k + 1], buf[k + 2], wv.distanceTo(cam.position)]); pts.push([R.x + (v.x + 1) / 2 * R.width, R.y + (1 - v.y) / 2 * R.height]);
+        }
+      });
+      pkt[n] = pts; void dz;
+      if (px.length < 3) { wyn[n] = null; continue; }
+      const dmin = Math.min(...px.map((q) => q[3])); const blisko = px.filter((q) => q[3] < dmin + 0.04); // strona zwrócona do kamery
+      wyn[n] = [0, 1, 2].map((c) => Math.round(blisko.reduce((a, q) => a + q[c], 0) / blisko.length));
+    }
+    return { wyn, pkt };
+  }, pasy);
+}
+const odch = (a, b) => (a && b ? +(Math.max(...[0, 1, 2].map((c) => Math.abs(a[c] - b[c]))) / 2.55).toFixed(1) : null);
+async function albedo(p, wlacz) {
+  await p.evaluate((wl) => {
+    const w = window.__stroj360.widok(), sc = w.scena;
+    if (wl) { w.__env = sc.environment; sc.environment = null; sc.traverse((o) => { if (o.isLight) { o.userData.__zap = { v: o.visible, i: o.intensity, c: o.color?.getHex(), g: o.groundColor?.getHex() }; if (o.isHemisphereLight) { o.color.setHex(0xffffff); o.groundColor.setHex(0xffffff); o.intensity = 0.6; } else o.visible = false; } }); }
+    else { sc.environment = w.__env; sc.traverse((o) => { const z = o.userData.__zap; if (o.isLight && z) { o.visible = z.v; o.intensity = z.i; if (o.isHemisphereLight) { o.color.setHex(z.c); o.groundColor.setHex(z.g); } } }); }
+  }, wlacz);
+  await p.waitForTimeout(700);
+}
+const kadr = async (p, kat, pt, zoom) => { await p.evaluate(({ kat, pt, zoom }) => { const w = window.__stroj360.widok(); const s = w.skala || 1; const t = w.tgt.clone().set(pt[0] * s, pt[1] * s, pt[2] * s).applyAxisAngle(w.tgt.clone().set(0, 1, 0), kat);
+  const k = w.kat + Math.atan2(Math.sin(kat - w.kat), Math.cos(kat - w.kat)); w.auto = false; w.v = 0; w.cel = { kat: k, zoom, pochyl: 0.04, t }; w.budz(); }, { kat, pt, zoom }); await p.waitForTimeout(2400); };
+try {
+  for (const sc of SCEN) {
+    const p = await ctx.newPage(); p.on("pageerror", (e) => bledy.push(`${sc.id}: ${e.message}`)); p.on("console", (m) => { if (m.type() === "error") bledy.push(`${sc.id}: ${m.text().slice(0, 400)}`); });
+    try {
+      await p.goto(`http://127.0.0.1:${port}/index.html?${sc.q}`);
+      await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 180000 });
+      for (const c of CHIPY) {
+        const loc = p.getByText(c, { exact: true }).first();
+        if (await loc.count()) { await p.evaluate(() => { window.__stroj360.staty.gotowy = false; }); await loc.click(); await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 180000 }).catch(() => undefined); }
+        else bledy.push(`${sc.id}: brak chipu „${c}”`);
+      }
+      await p.evaluate(() => window.__stroj360.ustaw(0, 1)); await p.waitForTimeout(1500);
+      await p.screenshot({ path: path.join(OUT, `${sc.id}_caly.png`) });
+      const m = {};
+      for (const [n, kat, pt, zoom] of KADRY) {
+        await kadr(p, kat, pt, zoom); await p.screenshot({ path: path.join(OUT, `${sc.id}_${n}.png`) });
+        if (n === "ramie" || n === "udo" || n === "szyja" || n === "kostka") {
+          const pasy = n === "ramie" ? ["rekawA", "rekawB"] : n === "udo" ? ["nogawkaA", "nogawkaB", "nogawkaB2"] : n === "szyja" ? ["kolnierzA", "szyjaB"] : ["getrA", "getrB"];
+          const s = await probki(p, Object.fromEntries(pasy.map((k) => [k, PASY[k]]))); Object.assign(m, s.wyn);
+          if (n === "ramie" || n === "udo") { await albedo(p, true); const a = await probki(p, Object.fromEntries((n === "ramie" ? ["rekawZ", "termoZ"] : ["spodenkiZ", "lajkryZ"]).map((k) => [k, PASY[k]]))); await albedo(p, false); for (const [k, v] of Object.entries(a.wyn)) m[`alb_${k}`] = v; }
+        }
+      }
+      const ub = await p.evaluate(() => window.__stroj360.staty.ubior);
+      const kraw = { rekaw: odch(m.rekawA, m.rekawB), nogawka: odch(m.nogawkaA, m.nogawkaB ?? m.nogawkaB2), getr: odch(m.getrA, m.getrB), kolnierz: odch(m.kolnierzA, m.szyjaB) };
+      const zgod = { termoRekaw: odch(m.alb_rekawZ, m.alb_termoZ), lajkrySpodenki: odch(m.alb_spodenkiZ, m.alb_lajkryZ) };
+      const okK = ["rekaw", "nogawka", "getr"].every((k) => kraw[k] != null && kraw[k] >= PROG), okZ = Object.values(zgod).every((v) => v != null && v <= ZGOD);
+      const ok = okK && okZ; if (!ok) zle++;
+      wyniki[sc.id] = { ok, ubior: ub, krawedzie: kraw, zgodnoscPrzepis4: zgod, probki: m };
+      console.log(sc.id, ok ? "OK" : "ZA SŁABO / NIEZGODNE", JSON.stringify({ ub, kraw, zgod }));
+    } catch (e) { wyniki[sc.id] = { blad: String(e).split("\n")[0] }; zle++; }
+    await p.close();
+  }
+} finally { await b.close(); srv.kill(); fs.rmSync(BUD, { recursive: true, force: true }); }
+fs.writeFileSync(path.join(OUT, "termo.json"), JSON.stringify({ prog: PROG, zgodnosc: ZGOD, wyniki, bledy }, null, 1));
+console.log(JSON.stringify({ OUT, zle, bledy }));
+process.exit(zle && !process.argv.includes("--bez-bramki") ? 1 : 0);

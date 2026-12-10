@@ -12,10 +12,11 @@
 import { kolorKontrastowy } from "../engine/generatorUbioru/rekawiczki";
 import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
+import { bieliznaWSkorze, ciecieLajkr } from "./three/bielizna3d";
 import { POGODY_360, type Getry360, type Pogoda360, type Rekaw360 } from "./stroj360/typy";
 import { kolorRekawaProjektu, type ProjektStroju } from "./three/wzorStroju";
 import type { Zawodnik } from "../engine/types";
-import { kolorBielizny, ubiorZawodnika, type Ubior, type WarunkiUbioru, type StrojUbioru, type Wierzch, type Organizator, type DlugoscLajkr } from "../engine/generatorUbioru";
+import { kolorBielizny, krojTermo, ubiorZawodnika, type Ubior, type WarunkiUbioru, type StrojUbioru, type Wierzch, type Organizator, type DlugoscLajkr } from "../engine/generatorUbioru";
 import type { Rozgrywki } from "../engine/generatorNaszywek/typy";
 
 /** Organizator dla zasad ubioru (skarpety w UEFA, znaczniki bez fluo) z rozgrywek meczu (generatorNaszywek). */
@@ -40,8 +41,8 @@ export function strojUbioru(k: { baza: string; dodatek: string; wzor?: string; s
 
 /** Opcje modelu (stworzPostac / stworzModel) z opisu ubioru. Buty z kompletu meczowego (kolor z DNA, korki wg murawy); w ligach ZPN
  *  bez nazwisk (kompletMeczowy/nadruki) klucz `nazwisko: undefined` nadpisuje nazwisko w opcjach postaci (rozwinięcie po nazwisku). */
-export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: string; lajkry?: string; skarpety: string; skarpetyStyl: import("../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma: boolean; rekawiczki?: string; buty?: string; butyAkcent?: string; korki?: import("./three/korki3d").RodzajKorkow; butyWzor?: import("./three/korki3d").WzorButa3d; nazwisko?: undefined } {
-  const o: ReturnType<typeof opcjeModeluUbioru> = { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, lajkry: (ub.spodnieBramkarza ?? ub.lajkry)?.kolor, skarpety: ub.skarpety.kolor, skarpetyStyl: ub.skarpety.styl, skarpetyTasma: ub.skarpety.tasma, rekawiczki: ub.rekawiczki?.kolor }; // łatka 1.4: getry cięte + skarpety antypoślizgowe
+export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; skarpety: string; skarpetyStyl: import("../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma: boolean; rekawiczki?: string; buty?: string; butyAkcent?: string; korki?: import("./three/korki3d").RodzajKorkow; butyWzor?: import("./three/korki3d").WzorButa3d; nazwisko?: undefined } {
+  const o: ReturnType<typeof opcjeModeluUbioru> = { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, termoGolf: ub.termo ? ub.termo.kroj === "golf" : undefined, lajkry: (ub.spodnieBramkarza ?? ub.lajkry)?.kolor, skarpety: ub.skarpety.kolor, skarpetyStyl: ub.skarpety.styl, skarpetyTasma: ub.skarpety.tasma, rekawiczki: ub.rekawiczki?.kolor }; // łatka 1.4: getry cięte + skarpety antypoślizgowe
   if (ub.nogi) { o.buty = ub.nogi.buty.kolor; o.butyAkcent = ub.nogi.buty.akcent; o.korki = ub.nogi.buty.korki; o.butyWzor = ub.nogi.buty.wzor; } // korki3d: akcent cholewki i kołki wg murawy
   if (ub.nadruki && !ub.nadruki.nazwiska) o.nazwisko = undefined;
   return o;
@@ -49,10 +50,10 @@ export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: str
 
 /** Ubiór sędziego (główny, asystenci) z TEGO SAMEGO generatora co zawodnicy: nawyk z DNA + pogoda meczu (długi rękaw albo termo
  *  w kolorze rękawa, lajkry w kolorze spodenek, czarne rękawiczki w mrozie). `kit` — parametry stroju sędziego (parametrySedziego3d). */
-export function opcjeSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbioru, kit: { koszulka: string; dodatek?: string; wzor?: string; spodenki: string; getry: string; dlugiRekaw?: boolean }): { dlugiRekaw: boolean; termo?: string; lajkry?: string; rekawiczki?: string } {
+export function opcjeSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbioru, kit: { koszulka: string; dodatek?: string; wzor?: string; spodenki: string; getry: string; dlugiRekaw?: boolean }): { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; rekawiczki?: string } {
   try {
     const ub = ubiorZawodnika(o, w, strojUbioru({ baza: kit.koszulka, dodatek: kit.dodatek ?? kit.koszulka, wzor: kit.wzor, spodenki: kit.spodenki, getry: kit.getry }), "pole");
-    return { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, lajkry: ub.lajkry?.kolor, rekawiczki: ub.rekawiczki ? kolorKontrastowy([], [ub.koszulka.kolorRekawa, ub.termo?.kolor ?? ""]) : undefined }; // czarne, a przy czarnym rękawie — białe
+    return { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, termoGolf: ub.termo?.kroj === "golf", lajkry: ub.lajkry?.kolor, rekawiczki: ub.rekawiczki ? kolorKontrastowy([], [ub.koszulka.kolorRekawa, ub.termo?.kolor ?? ""]) : undefined }; // czarne, a przy czarnym rękawie — białe
   } catch { return { dlugiRekaw: !!kit.dlugiRekaw }; }
 }
 
@@ -67,7 +68,7 @@ export function ubiorPodgladu(k: { pogoda?: Pogoda360; zawodnik?: Zawodnik; osob
   const kb = kolorBielizny(st);
   if (k.rekaw === "krotki") { ub.koszulka.rekaw = "krotki"; ub.termo = null; }
   else if (k.rekaw === "dlugi") { ub.koszulka.rekaw = "dlugi"; ub.termo = null; }
-  else if (k.rekaw === "termo") { ub.koszulka.rekaw = "krotki"; ub.termo = { kolor: kb.termo }; }
+  else if (k.rekaw === "termo") { ub.koszulka.rekaw = "krotki"; ub.termo = { kolor: kb.termo, kroj: krojTermo({ id: z?.id ?? k.osoba ?? `manekin:${p.baza}${p.dodatek}`, dna: z?.dna }, temp, br) }; }
   if (ub.nogi && k.getry === "wysoko") { ub.nogi = { ...ub.nogi, getry: { wariant: "doKolana", gora: 0.506 }, nagolenniki: { ...ub.nogi.nagolenniki, widoczne: false, wystajeCm: 0 }, tasma: ub.nogi.tasma && ub.nogi.getry.wariant === "zrolowane" ? null : ub.nogi.tasma }; }
   else if (ub.nogi && k.getry === "opuszczone") { ub.nogi = { ...ub.nogi, getry: { wariant: "zrolowane", gora: ub.nogi.getry.wariant === "zrolowane" ? ub.nogi.getry.gora : 0.41 }, nagolenniki: { ...ub.nogi.nagolenniki, widoczne: true, wystajeCm: ub.nogi.nagolenniki.wystajeCm || 3 + (ub.nogi.nagolenniki.wysokoscCm % 1) * 4.5 }, tasma: { kolor: kb.tasma, miejsce: "podKolanem" } }; }
   if (ub.nogi) ub.getry.tasma = ub.nogi.tasma?.kolor ?? null;
@@ -76,23 +77,8 @@ export function ubiorPodgladu(k: { pogoda?: Pogoda360; zawodnik?: Zawodnik; osob
 
 // ——— długie lajkry / spodnie bramkarza: kolor nóg poniżej spodenek w shaderze skóry (pozycja spoczynkowa, y w metrach) ———
 // Siatka Skora: 0,493–1,843 m; spodenki od 0,774 m, getry do 0,506 m — ręce i głowa są wyżej niż 1,0 m, więc cięcie dotyczy tylko nóg.
-const CIECIE: Record<DlugoscLajkr | "spodnie", number> = { krotkie: -1, udo: 0.66, kolano: 0.5, lydka: 0.3, spodnie: 0.3 };
-type UniformyLajkr = { uLajk: { value: THREE.Color }; uCut: { value: number }; uGetK: { value: THREE.Color }; uGetOd: { value: number }; uGetDo: { value: number } };
-function lajkryWSkorze(mat: THREE.Material): UniformyLajkr {
-  const ud = mat.userData as { lajkryU?: UniformyLajkr };
-  if (ud.lajkryU) return ud.lajkryU;
-  const U: UniformyLajkr = { uLajk: { value: new THREE.Color() }, uCut: { value: -1 }, uGetK: { value: new THREE.Color() }, uGetOd: { value: 9 }, uGetDo: { value: 9 } };
-  const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey;
-  mat.onBeforeCompile = (sh, r) => {
-    prev.call(mat, sh, r);
-    Object.assign(sh.uniforms, U);
-    sh.vertexShader = "varying float vYb;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vYb = position.y;");
-    // getry naciągnięte nad kolano: pas skóry [uGetOd, uGetDo] w kolorze getra (siatka getra kończy się pod kolanem)
-    sh.fragmentShader = "varying float vYb;\nuniform vec3 uLajk;\nuniform float uCut;\nuniform vec3 uGetK;\nuniform float uGetOd;\nuniform float uGetDo;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\n if (vYb < uCut) diffuseColor.rgb = uLajk;\n if (vYb > uGetOd && vYb < uGetDo) diffuseColor.rgb = uGetK;");
-  };
-  mat.customProgramCacheKey = () => `${prevKey.call(mat)}|lajkryDl2`; // jeden program dla wszystkich postaci z długimi lajkrami / getrami nad kolano
-  mat.needsUpdate = true; ud.lajkryU = U; return U;
-}
+// shader bielizny na skórze (lajkry, getry nad kolano, termo przy szyi) — jedno źródło: three/bielizna3d.ts (łatka 1.6.2)
+const lajkryWSkorze = bieliznaWSkorze;
 
 /** Warstwy wymagające modelu (po stworzModel/stworzPostac): długie lajkry albo spodnie bramkarskie, getry (nad kolano / zrolowane
  *  z widocznym nagolennikiem, taśma). Raz przy tworzeniu. */
@@ -105,7 +91,7 @@ export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   const kolor = (ub.spodnieBramkarza ?? ub.lajkry)!.kolor;
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh || sm.userData.czesc !== "Skora") return;
-    const U = lajkryWSkorze(sm.material as THREE.Material); U.uLajk.value.set(kolor); U.uCut.value = CIECIE[dl];
+    const U = lajkryWSkorze(sm.material as THREE.Material); U.uLajk.value.set(kolor); U.uCut.value = ciecieLajkr(dl, Math.round((rig.faza ?? 0) * 1e6)); // długość z DNA (faza ruchu = hasz osoby)
   });
 }
 

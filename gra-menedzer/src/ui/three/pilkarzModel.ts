@@ -18,7 +18,8 @@ import { budowaDo3D, nalozSylwetke, postawaSylwetki, type Sylwetka } from "./syl
 import type { BudowaCiala } from "../../engine/budowa";
 import { starzenieCiala, wiekDomyslny, wiekZRejestru } from "../../engine/generatorStarzenia"; // generator starzenia: postawa i chód z wiekiem
 import { koloryButow, korkiDlaRoli, materialButa, materialyPodeszwy, przebudujButy, type RodzajKorkow } from "./korki3d"; // prawdziwe korki: cholewka, podeszwa z kołkami, getr na bucie
-import { materialSkarpety, kolorSkarpety3d, skarpetyDomyslne, OBREB_GETRA_GLSL } from "./skarpety3d"; // łatka 1.4: getry cięte nad kostką + skarpety antypoślizgowe
+import { materialSkarpety, kolorSkarpety3d, skarpetyDomyslne, OBREB_GETRA_GLSL, OBREB_GETRA_VERT } from "./skarpety3d"; // łatka 1.4: getry cięte nad kostką + skarpety antypoślizgowe
+import { hakKoszulki, hakSpodenek, materialTermo, materialLajkr, ciecieLajkr, kolorLamowki, type BieliznaPostaci } from "./bielizna3d"; // łatka 1.6.2: brzegi rękawa/nogawki, termo, lajkry, golf
 import { klipStudia } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
 
 let gltf: GLTF | null = null;
@@ -455,7 +456,7 @@ function materialGetrow(kolor: string, prog: number, skora: THREE.Color, lekka: 
   m.userData.uProg = uProg; m.userData.uCiete = uCiete; m.userData.kolorSkoryNogi = uSk; m.userData.teksturaNog = teksturaNog;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSk = uSk; sh.uniforms.uProg = uProg; sh.uniforms.uCiete = uCiete;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYM;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYM = position.y;");
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform float uCiete;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvYM = position.y;\n" + OBREB_GETRA_VERT); // brzeg getra ciętego odstaje (łatka 1.6.2)
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vYM; uniform vec3 uSk; uniform float uProg; uniform float uCiete;")
       .replace("#include <color_fragment>", "#include <color_fragment>\nif (vYM > uProg) diffuseColor.rgb = uSk;\n" + OBREB_GETRA_GLSL) // obręb getra ciętego nad kostką
       .replace("#include <aomap_fragment>", "if (vYM <= uProg) {\n#include <aomap_fragment>\n}") // AO splotu getra nie przyciemnia skóry
@@ -483,7 +484,7 @@ const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r *
 
 // korki w realnych kolorach kolekcji producentów: czarne, białe, neonowe, pomarańczowe, różowe, niebieskie, czerwone, złote, srebrne, turkusowe
 const KORKI = ["#111111", "#f4f4f4", "#d4ff1e", "#ff5a1f", "#ff3d8b", "#1e88e5", "#d81e2a", "#c9a227", "#b9bec4", "#14c8c0", "#111111", "#f4f4f4", "#6a2cd8", "#ffe600"];
-export interface OpcjeModelu { /** getry cięte nad kostką + skarpeta antypoślizgowa / klasyczne (generatorUbioru: skarpety.styl); brak — nawyk z DNA */ skarpetyStyl?: import("../../engine/kompletMeczowy/getry").StylSkarpet; /** skarpeta owinięta taśmą w kolorze getra */ skarpetyTasma?: boolean; /** wiek osoby (generator starzenia: postawa, chód); brak — z twarzy, rejestru wieku albo typowy dla roli */ wiek?: number; /** budowa ciała (engine/budowa.ts: budowaOsoby) — brak = z DNA i roli */ budowa?: BudowaCiala; /** skoczność 1–100 (wyskok do główki) */ skocz?: number; /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** projekt kompletu z ekranu Stroje (tekstura drużyny) */ projekt?: ProjektTekstura; /** sponsorzy na miejscach stroju (sponsorzyStroju) — hak dla naszywki/decalu rękawa */ sponsorzy?: SponsorzyStroju; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string; /** akcent butów (kompletMeczowy: nogi.buty.akcent) */ butyAkcent?: string; /** wygląd butów z generatora korków (znak marki, wzór, krój, zużycie) — korki3d.WzorButa3d */ butyWzor?: import("./korki3d").WzorButa3d; /** kołki (kompletMeczowy: nogi.buty.korki); null — buty bez kołków; brak — wg roli */ korki?: RodzajKorkow | null }
+export interface OpcjeModelu { /** getry cięte nad kostką + skarpeta antypoślizgowa / klasyczne (generatorUbioru: skarpety.styl); brak — nawyk z DNA */ skarpetyStyl?: import("../../engine/kompletMeczowy/getry").StylSkarpet; /** skarpeta owinięta taśmą w kolorze getra */ skarpetyTasma?: boolean; /** wiek osoby (generator starzenia: postawa, chód); brak — z twarzy, rejestru wieku albo typowy dla roli */ wiek?: number; /** budowa ciała (engine/budowa.ts: budowaOsoby) — brak = z DNA i roli */ budowa?: BudowaCiala; /** skoczność 1–100 (wyskok do główki) */ skocz?: number; /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** projekt kompletu z ekranu Stroje (tekstura drużyny) */ projekt?: ProjektTekstura; /** sponsorzy na miejscach stroju (sponsorzyStroju) — hak dla naszywki/decalu rękawa */ sponsorzy?: SponsorzyStroju; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; /** termo z golfem (wysoki kołnierz pod szyją) zamiast okrągłego dekoltu — generatorUbioru: termo.kroj */ termoGolf?: boolean; lajkry?: string; skarpety?: string; termo?: string; rekawiczki?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string; /** akcent butów (kompletMeczowy: nogi.buty.akcent) */ butyAkcent?: string; /** wygląd butów z generatora korków (znak marki, wzór, krój, zużycie) — korki3d.WzorButa3d */ butyWzor?: import("./korki3d").WzorButa3d; /** kołki (kompletMeczowy: nogi.buty.korki); null — buty bez kołków; brak — wg roli */ korki?: RodzajKorkow | null }
 
 /** Tworzy postać z modelu (zwraca null, gdy model nie jest jeszcze wczytany). */
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
@@ -531,12 +532,12 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     else if (nazwa === "Buty") sm.material = sm.geometry.getAttribute("aBut") ? materialButa(kolB, lekka) : new M({ color: kolB.gorna });
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();
-    else if (nazwa === "Lajkry") sm.material = new M({ color: o.lajkry ?? o.spodenki }); // lajkry w kolorze spodenek
+    else if (nazwa === "Lajkry") sm.material = o.lajkry ? materialLajkr(o.lajkry, ciecieLajkr("krotkie", h0), lekka) : skora(); // lajkry w kolorze spodenek (bielizna3d); bez lajkr — skóra uda (dawniej zawsze „dłuższe spodenki”)
     else if (nazwa === "Skarpety") sm.material = o.cywil ? new M({ color: o.skarpety ?? "#f4f4f4" }) : skarp.styl === "klasyczne" ? (matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, false, sredniaTeksturySkory(zrodlo.scene, PAS_NOGI))) // klasyczny getr ze stopą: ta sama tkanina do buta
       : (matSkarpet = materialSkarpety(skarp, lekka)); // getr cięty nad kostką, pod nim skarpeta antypoślizgowa (kropki, ściągacz, taśma)
-    else if (nazwa === "Przedramie") sm.material = o.dlugiRekaw ? matKosz : o.termo ? new M({ color: o.termo }) : skora(); // koszulka z długim rękawem albo termoaktywna pod spodem
+    else if (nazwa === "Przedramie") sm.material = o.dlugiRekaw ? matKosz : o.termo ? materialTermo(o.termo, lekka) : skora(); // koszulka z długim rękawem albo termoaktywna pod spodem
     else if (nazwa === "Dlonie") sm.material = o.rekawiczki ? new M({ color: o.rekawiczki }) : skora();
-    for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka" && !mm.userData.skarpety) { mm.roughness = nazwa === "Buty" ? 0.35 : mm.userData.skoraPostaci ? SZORSTKOSC_SKORY : 0.75; mm.metalness = 0; }
+    for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka" && !mm.userData.skarpety && !mm.userData.termo && !mm.userData.bzLajkry) { mm.roughness = nazwa === "Buty" ? 0.35 : mm.userData.skoraPostaci ? SZORSTKOSC_SKORY : 0.75; mm.metalness = 0; }
   });
   for (const z of zbedneKorki) z.parent?.remove(z); // inne warianty kołków — poza klonem (LOD nie może ich pokazać)
   // numer i nazwisko na plecach (przyczepione do kręgosłupa — ruszają się z ciałem)
@@ -607,6 +608,14 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
   const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) dodajFalowanie(matKosz, falowanie);
+  // łatka 1.6.2 (bielizna3d): brzeg krótkiego rękawa i nogawki (lamówka, nitka, grubość, odstawanie), termo w dekolcie; skórę
+  // (lajkry na udzie, termo/golf przy szyi) nakłada stworzPostac po twarzy — nalozBieliznePostaci(g.userData.bielizna)
+  if (!o.cywil) {
+    const termoTyp = o.termo ? (o.termoGolf ?? ((h0 >>> 7) % 100) < 22 ? 2 : 1) : 0;
+    hakKoszulki(matKosz, { krotki: !o.dlugiRekaw, lamowka: kolorLamowki(o.termo ?? o.koszulka, dod, o.koszulka), termo: o.termo, termoTyp });
+    if (matSpod) hakSpodenek(matSpod, kolorLamowki(o.spodenki, o.dodatek, o.koszulka));
+    g.userData.bielizna = { lajkry: o.lajkry, ciecie: ciecieLajkr("krotkie", h0), termo: o.termo, termoTyp } satisfies BieliznaPostaci;
+  }
   const rig: Rig = { syl, gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr, skarpety: matSkarpet, skarpetyWKolorGetra: !!matSkarpet && skarp.kolor.toLowerCase() === o.getry.toLowerCase() }, falowanie };
   let pierwsza: THREE.Object3D | null = null;
   korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });

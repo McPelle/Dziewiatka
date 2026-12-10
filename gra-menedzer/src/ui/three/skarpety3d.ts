@@ -25,7 +25,8 @@ export interface OpcjeSkarpet3d { styl: StylSkarpet; kolor: string; tasma: boole
 export function skarpetyDomyslne(o: { osoba?: string; seed: number; dna?: number; getry: string; skarpety?: string; skarpetyStyl?: StylSkarpet; skarpetyTasma?: boolean; rola?: string }): OpcjeSkarpet3d {
   const n = nawykSkarpet({ id: o.osoba ?? `seed:${o.seed}`, dna: o.dna }, o.rola === "bramkarz");
   const styl = o.skarpetyStyl ?? n.styl;
-  const kolor = o.skarpety ?? (styl === "klasyczne" ? o.getry : n.ulubiony === "biale" ? SKARPETA_BIALA : n.ulubiony === "czarne" ? SKARPETA_CZARNA : o.getry);
+  // łatka 1.6.2 — IFAB Przepis 4 także poza meczem ligowym: widoczna skarpeta w kolorze getra (własne białe/czarne tylko pod taśmą)
+  const kolor = o.skarpety ?? o.getry; void n; void SKARPETA_BIALA; void SKARPETA_CZARNA;
   return { styl, kolor, tasma: !!o.skarpetyTasma };
 }
 
@@ -39,7 +40,7 @@ function kolorKropek(c: THREE.Color): THREE.Color {
 export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const m = new M({ color: o.kolor }) as THREE.MeshStandardMaterial;
-  if ("roughness" in m) { m.roughness = o.tasma ? 0.42 : 0.82; m.metalness = 0; }
+  if ("roughness" in m) { m.roughness = o.tasma ? 0.42 : 0.95; m.metalness = 0; } // frotte: zupełnie matowa (getr 0,75)
   const uKrop = { value: kolorKropek(m.color) }, uTasma = { value: o.tasma ? 1 : 0 };
   m.userData.skarpety = { uKrop, uTasma };
   m.onBeforeCompile = (sh) => {
@@ -54,8 +55,9 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
     float f = fract(y * 72.0 + vPSk.x * 22.0 + vPSk.z * 9.0);
     diffuseColor.rgb *= 1.0 - 0.22 * smoothstep(0.88, 0.97, f) + 0.05 * smoothstep(0.2, 0.5, f) * (1.0 - smoothstep(0.5, 0.8, f));
   } else {
-    // inna dzianina niż getr (gęsty, matowy splot): o ton ciemniejsza — przy skarpecie w kolorze getra linia cięcia nadal widoczna
-    diffuseColor.rgb *= 0.9;
+    // inna dzianina niż getr (frotte, gęsty matowy splot): o ton ciemniejsza, ziarnista pętelka — przy skarpecie w kolorze getra
+    // (także biel na bieli) linia cięcia nadal wyraźna (łatka 1.6.2)
+    diffuseColor.rgb *= 0.88 + 0.05 * fract(sin(dot(floor(vec2(atan(vPSk.z, vPSk.x) * 140.0, y * 900.0)), vec2(12.9898, 78.233))) * 43758.5453);
     // ściągacz u góry skarpety (poziome prążki 1,2 cm pod linią cięcia getra)
     float sci = smoothstep(${(LINIA_CIECIA - 0.014).toFixed(4)}, ${(LINIA_CIECIA - 0.011).toFixed(4)}, y);
     diffuseColor.rgb *= 1.0 - sci * 0.10 * (0.5 + 0.5 * sin(y * 1700.0));
@@ -65,6 +67,10 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
     float strefa = (1.0 - smoothstep(-0.012, 0.018, vPSk.z)) * (1.0 - smoothstep(0.152, 0.162, y)) * smoothstep(0.112, 0.118, y);
     diffuseColor.rgb = mix(diffuseColor.rgb, uKrop, strefa * (1.0 - smoothstep(0.2, 0.27, d)));
   }
+  // ciemne skarpety: pętelka frotte rozprasza światło — wyraźnie szarawa wobec gładkiego getra (czerń na czerni nadal czytelna)
+  float jasS = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); if (jasS < 0.2) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26), 0.45 * (1.0 - jasS / 0.2));
+  // cień kontaktowy pod odstającym brzegiem getra (łatka 1.6.2): 1,2 cm pod linią cięcia, najciemniej tuż pod brzegiem
+  diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(0.0, 0.012, ${LINIA_CIECIA.toFixed(4)} - y));
 }`);
   };
   m.customProgramCacheKey = () => `skarpetyGrip${lekka ? "L" : ""}`;
@@ -79,4 +85,11 @@ export function kolorSkarpety3d(m: THREE.Material | undefined, kolor: string) {
 
 /** Fragment GLSL obrębu getra ciętego: wstawiany do materiału getrów (pilkarzModel.materialGetrow) — `vYM` to wysokość w modelu,
  *  `uCiete` (0/1) — czy getr jest cięty nad kostką. Cień 7 mm nad krawędzią i jaśniejsza nitka obszycia. */
-export const OBREB_GETRA_GLSL = `if (uCiete > 0.5 && vYM < ${(LINIA_CIECIA + 0.014).toFixed(4)}) diffuseColor.rgb *= vYM < ${(LINIA_CIECIA + 0.004).toFixed(4)} ? 0.55 : (vYM < ${(LINIA_CIECIA + 0.0065).toFixed(4)} ? 1.22 : 0.86);`;
+// Łatka 1.6.2: obręb jak w prawdziwym getrze ciętym — zawinięty brzeg 2 mm (ciemny: grubość podwójnej dzianiny), podwinięcie 1,2 cm
+// o ton jaśniejsze (gładsza strona dzianiny), podwójna nitka na górze obrębu; siatka getra odstaje przy brzegu o 3 mm (OBREB_GETRA_VERT).
+export const OBREB_GETRA_GLSL = `if (uCiete > 0.5 && vYM < ${(LINIA_CIECIA + 0.016).toFixed(4)}) { float dO = vYM - ${LINIA_CIECIA.toFixed(4)};
+  diffuseColor.rgb *= mix(0.5, 1.0, smoothstep(0.0, 0.002, dO)) * (dO < 0.012 ? 1.07 : 1.0);
+  if (dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) < 0.12) diffuseColor.rgb += vec3(0.05) * (smoothstep(0.0118, 0.0124, dO) * (1.0 - smoothstep(0.0128, 0.0134, dO)) + smoothstep(0.0142, 0.0147, dO) * (1.0 - smoothstep(0.0151, 0.0156, dO))); // jaśniejsza nitka na ciemnym getrze
+  diffuseColor.rgb *= 1.0 - 0.3 * (smoothstep(0.0118, 0.0124, dO) * (1.0 - smoothstep(0.0128, 0.0134, dO)) + smoothstep(0.0142, 0.0147, dO) * (1.0 - smoothstep(0.0151, 0.0156, dO))); }`;
+/** Odstawanie dolnego brzegu getra ciętego (vertex, po begin_vertex; `uCiete` jak wyżej). */
+export const OBREB_GETRA_VERT = `if (uCiete > 0.5) transformed += objectNormal * 0.003 * (1.0 - smoothstep(${LINIA_CIECIA.toFixed(4)}, ${(LINIA_CIECIA + 0.025).toFixed(4)}, position.y));`;

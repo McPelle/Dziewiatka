@@ -41,3 +41,9 @@ progi temperatur, determinizm, limity ławki, kolory sztabu i znaczników, brak 
   nagolennika mini.
 - Tester: `npx tsx scripts/ubior/tester.ts kolory` (wszystkie kluby, kadry, komplety sędziów × 7 temperatur — 0 niezgodności),
   `rozklad` (odsetki długiego rękawa / termo / rękawiczek / lajkr w 8 temperaturach, klimat ESP vs NOR).
+
+## Łatka 1.6.2
+- `krojTermo(osoba, temp, bramkarz)` → `"okragly" | "golf"` — krój koszulki termoaktywnej z DNA (golf: mróz ~41%, chłód ~14%,
+  bramkarze +20 p.p.); `Ubior.termo.kroj`. Golf w kolorze rękawa jak całe termo (IFAB Przepis 4). Model 3D: `ui/three/bielizna3d.ts`.
+- Skarpety: KAŻDY zawodnik w getrach ciętych + skarpetach antypoślizgowych; widoczna skarpeta/taśma w kolorze getra na każdym
+  szczeblu (dawniej w ligach ZPN dowolny kolor — niezgodne z Przepisem 4). Własne białe/czarne skarpety tylko pod taśmą.

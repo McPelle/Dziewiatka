@@ -78,17 +78,23 @@ export function przepisKoloruSkarpet(w: { organizator?: string; poziom?: number 
 export function udzialCietychGetrow(bramkarz: boolean, wiek = 25): number { return (bramkarz ? 0.45 : 0.66) * (wiek >= 34 ? 0.7 : wiek <= 12 ? 0.35 : wiek <= 16 ? 0.8 : 1); } // dzieci: rodzice kupują komplet getr ze stopą
 /** Nawyk skarpet zawodnika (stały z DNA): styl i ulubiony kolor skarpety antypoślizgowej. */
 export function nawykSkarpet(o: { id: string; dna?: number; wiek?: number }, bramkarz = false): { styl: StylSkarpet; ulubiony: "biale" | "czarne" | "wKolorGetra" } {
-  const styl: StylSkarpet = u(o.id, o.dna, "cieteGetry") < udzialCietychGetrow(bramkarz, o.wiek) ? "ciete" : "klasyczne";
+  // łatka 1.6.2 (polecenie gracza): KAŻDY zawodnik gra w getrach bez stopy (rękaw getra, „cut socks”) + krótkie skarpety
+  // antypoślizgowe — tak dziś gra prawie cała zawodowa piłka; dawny podział cięte/klasyczne (udzialCietychGetrow) został w API
+  void bramkarz; const styl: StylSkarpet = "ciete";
   const x = u(o.id, o.dna, "kolorGrip");
   return { styl, ulubiony: x < 0.5 ? "biale" : x < 0.72 ? "czarne" : "wKolorGetra" };
 }
 /** Skarpety zawodnika na mecz: nawyk z DNA + przepis koloru rozgrywek. `getryDol` — kolor dolnej części getra. */
 export function skarpetyZawodnika(o: { id: string; dna?: number; wiek?: number }, w: { organizator?: string; poziom?: number }, getryDol: string, bramkarz = false): SkarpetyZawodnika {
   const n = nawykSkarpet(o, bramkarz), przepis = przepisKoloruSkarpet(w);
-  if (n.styl === "klasyczne") return { styl: "klasyczne", kolor: getryDol, wlasny: getryDol, tasma: false, przepisKoloru: przepis, opis: "klasyczne getry ze stopą" };
+  if (n.styl === "klasyczne") return { styl: "klasyczne", kolor: getryDol, wlasny: getryDol, tasma: false, przepisKoloru: true, opis: "klasyczne getry ze stopą" };
   const wlasny = n.ulubiony === "biale" ? SKARPETA_BIALA : n.ulubiony === "czarne" ? SKARPETA_CZARNA : getryDol;
   const nazwa = n.ulubiony === "biale" ? "białe" : n.ulubiony === "czarne" ? "czarne" : "w kolorze getrów";
-  if (!przepis || wlasny.toLowerCase() === getryDol.toLowerCase()) return { styl: "ciete", kolor: wlasny, wlasny, tasma: false, przepisKoloru: przepis, opis: `getry cięte nad kostką, skarpety antypoślizgowe ${nazwa}` };
+  // IFAB Przepis 4 (PZPN, UEFA 42.01c): widoczna skarpeta w kolorze getra (części, którą przedłuża), a taśma/materiał na zewnątrz —
+  // w kolorze tej części getra. Łatka 1.6.2: obowiązuje na KAŻDYM szczeblu (wcześniej ligi ZPN i sparingi — dowolny kolor, co
+  // łamało przepis). Różnorodność zostaje tylko zgodna z przepisem: własne białe/czarne skarpety zawodnika pod taśmą w kolorze getra.
+  void przepis;
+  if (wlasny.toLowerCase() === getryDol.toLowerCase()) return { styl: "ciete", kolor: wlasny, wlasny, tasma: false, przepisKoloru: true, opis: `getry cięte nad kostką, skarpety antypoślizgowe ${nazwa}` };
   // przepis: klub daje skarpety antypoślizgowe w kolorze getrów (częściej) albo zawodnik zostaje przy swoich i kierownik owija je taśmą
   if (u(o.id, o.dna, "gripTasma") < 0.3) return { styl: "ciete", kolor: getryDol, wlasny, tasma: true, przepisKoloru: true, opis: `getry cięte nad kostką, ${nazwa} skarpety antypoślizgowe owinięte taśmą w kolorze getrów` };
   return { styl: "ciete", kolor: getryDol, wlasny: getryDol, tasma: false, przepisKoloru: true, opis: "getry cięte nad kostką, klubowe skarpety antypoślizgowe w kolorze getrów" };

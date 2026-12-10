@@ -79,3 +79,26 @@ odczytane z bufora WebGL w tej samej klatce co rzut wierzchołków (`__stroj360.
 czoło, szyja, ramię, przedramię, dłoń, łydka i szew ≤ `--prog` (max kanał / 255, domyślnie 3,5%). Wynik: `<id>_caly.png`,
 `<id>_noga.png` (wycinek nóg w świetle sceny), `<id>_noga_albedo.png`, `skora.json` (próbki, mnożnik, kolor łydki/dekoltu, jasność).
 Źródło koloru skóry: `src/ui/three/skoraJednolita.ts` (`ujednolicSkore`, `GLSL_SKORA_JEDNOLITA`, `SZORSTKOSC_SKORY`).
+
+## Łatka 1.6.2: termo, lajkry, golf, getry bez stopy — brzegi warstw i Przepis 4 (`termo360.mjs`, `test_lataka162.ts`)
+
+```bash
+bash $S/bin/kolejka.sh ciezka "node scripts/stroje3d/termo360.mjs termo_po"                     # kod 1: krawędź < 8% albo kolor niezgodny
+bash $S/bin/kolejka.sh ciezka "node scripts/stroje3d/termo360.mjs przed --zrodla <kopia>/gra-menedzer --bez-bramki"
+npx tsx scripts/lowca-bledow/test_lataka162.ts                                                  # logika: Przepis 4, krój termo, lamówki, getry
+```
+- Scenariusze (mróz −6°, „Krótki + termo”, „Getry wysoko”): biel na bieli + stójka + golf, granat + okrągły, czerwony z białymi
+  rękawami + V + golf, czarny + polo, żółty w pasy + golf (krój termo z DNA zawodnika: `zaw` 0/4/7 golf, 1/2 okrągły).
+- Kadry: `_caly`, `_ramie` (brzeg rękawa nad termo), `_udo` (nogawka nad lajkrami), `_szyja`/`_szyja34`/`_szyjaBok` (termo przy
+  kołnierzu, golf — trzy kąty), `_kostka` (brzeg getra ciętego nad skarpetą antypoślizgową).
+- POMIAR KRAWĘDZI (światło sceny): średni kolor pasa zewnętrznej warstwy przy brzegu vs pasa warstwy spodniej tuż pod nim (rękaw/termo,
+  nogawka/lajkry, getr/skarpeta, kołnierz/szyja), piksele bufora WebGL w miejscach wierzchołków (strona zwrócona do kamery);
+  kontrast = max kanał / 2,55 [%]; bramka ≥ `--prog` (8%). ZGODNOŚĆ (albedo, Przepis 4): rękaw z dala od brzegu vs termo,
+  spodenki vs lajkry ≤ `--zgodnosc` (25% — rozrzut pomiaru przy identycznym materiale przed łatką: 15–25%; ścisła zgodność
+  kolorów Przepisu 4 — `test_lataka162.ts`). Wynik `termo.json`.
+- `test_lataka162.ts`: wszystkie kluby kilku ścieżek × komplety × mróz/zima/chłód — termo (i golf) = kolor rękawa, lajkry = spodenki,
+  taśma = getry, jeden kolor w drużynie, 0 naruszeń `zgodnoscZPrzepisami`; golf częściej w mrozie i u bramkarzy, deterministyczny;
+  lamówka brzegu ≥ 12% od koloru termo/lajkr dla KAŻDEGO kompletu; każdy w getrach ciętych; krótkie lajkry wystają 4,6–6,9 cm.
+- Kod: `src/ui/three/bielizna3d.ts` (brzeg rękawa i nogawki, termo, lajkry, golf — shadery, zero tekstur i atrybutów, Lambert),
+  `skarpety3d.ts` (frotte, cień pod getrem, obręb i odstawanie brzegu getra), kolory: `generatorUbioru.kolorBielizny`, krój:
+  `generatorUbioru.krojTermo`, skarpety: `kompletMeczowy/getry.ts` (`skarpetyZawodnika` — Przepis 4 na każdym szczeblu).

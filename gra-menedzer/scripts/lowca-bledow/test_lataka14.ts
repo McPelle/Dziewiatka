@@ -3,7 +3,7 @@
 //      kilku ścieżek, wszystkie komplety (pole + bramkarskie), mróz…chłód, cała kadra meczowa i role; rękawice bramkarza
 //      w 2D (StrojSvg) i na miniaturze 3D (stroj3d); rękawiczki sędziów;
 //  (2) getry cięte nad kostką + skarpety antypoślizgowe: ta sama częstość na każdym szczeblu (Ekstraklasa … klasa C), kolor
-//      widocznej skarpety = dół getra w UEFA/FIFA i ligach centralnych PZPN (albo taśma w tym kolorze), w ligach ZPN dowolny;
+//      widocznej skarpety = dół getra na KAŻDYM szczeblu (łatka 1.6.2, IFAB Przepis 4; albo taśma w tym kolorze);
 //      deterministycznie z DNA;
 //  (3) ochraniacze: KAŻDY zawodnik w każdym wieku (dzieci 6–12, juniorzy U-15–U-19, seniorzy, weterani) i na każdym szczeblu
 //      ma ochraniacze; wysokość płytki w normie rozmiaru, rozmiar zgodny z tabelą wzrostu (±1), dzieci częściej z osłoną kostki,
@@ -71,17 +71,17 @@ for (let p = 1; p <= 10; p++) {
     const sk = skarpetyZawodnika(o, { organizator: org, poziom: p }, GETR);
     const sk2 = skarpetyZawodnika(o, { organizator: org, poziom: p }, GETR);
     if (JSON.stringify(sk) !== JSON.stringify(sk2)) { zleKol++; continue; }
-    if (sk.styl !== "ciete") { if (low(sk.kolor) !== GETR) zleKol++; continue; }
+    if (sk.styl !== "ciete") { zleKol++; continue; } // łatka 1.6.2: każdy w getrach bez stopy
     ciete++;
-    if (przepisKoloruSkarpet({ organizator: org, poziom: p }) && low(sk.kolor) !== GETR) zleKol++;
-    if (!przepisKoloruSkarpet({ organizator: org, poziom: p }) && low(sk.kolor) !== GETR) kolWolne++;
+    if (low(sk.kolor) !== GETR) zleKol++; // IFAB Przepis 4 na każdym szczeblu (łatka 1.6.2): widoczna skarpeta/taśma = kolor getra
+    if (sk.tasma && low(sk.wlasny) !== GETR) kolWolne++; // zgodna z przepisem różnorodność: własne skarpety pod taśmą
   }
   udz.push(ciete / n);
 }
-for (const org of ["UEFA", "FIFA"]) for (let i = 0; i < 2000; i++) { const sk = skarpetyZawodnika({ id: `e${i}`, dna: i }, { organizator: org, poziom: 9 }, GETR); if (sk.styl === "ciete" && low(sk.kolor) !== GETR) zleKol++; }
+for (const org of ["UEFA", "FIFA"]) for (let i = 0; i < 2000; i++) { const sk = skarpetyZawodnika({ id: `e${i}`, dna: i }, { organizator: org, poziom: 9 }, GETR); if (sk.styl !== "ciete" || low(sk.kolor) !== GETR) zleKol++; }
 const rozrzut = Math.max(...udz) - Math.min(...udz);
-console.log(`${rozrzut <= 0.04 && zleKol === 0 && kolWolne > 0 ? "✓" : "✗"} skarpety: udział getrów ciętych wg szczebla 1–10: ${udz.map((x) => Math.round(x * 100) + "%").join(" ")} (oczekiwane ≈${Math.round(udzialCietychGetrow(false) * 100)}% z pola, rozrzut ${Math.round(rozrzut * 100)} pp); naruszeń koloru ${zleKol}; w ligach ZPN białe/czarne: ${kolWolne}`);
-if (rozrzut > 0.04 || zleKol || !kolWolne) bledy++;
+console.log(`${Math.min(...udz) === 1 && zleKol === 0 && kolWolne > 0 ? "✓" : "✗"} skarpety (łatka 1.6.2): getry cięte + antypoślizgowe wg szczebla 1–10: ${udz.map((x) => Math.round(x * 100) + "%").join(" ")} (oczekiwane 100%), widoczny kolor ≠ getr: ${zleKol}, własne skarpety pod taśmą w kolorze getra: ${kolWolne}`);
+if (Math.min(...udz) !== 1 || zleKol || !kolWolne) bledy++; void rozrzut; void przepisKoloruSkarpet; void udzialCietychGetrow;
 // (3) ochraniacze
 {
   const R: RozmiarOchraniacza[] = ["XXS", "XS", "S", "M", "L", "XL"];
