@@ -188,7 +188,11 @@ try {
         await albedo(p, true); lydka = await skoraLydki(p); await albedo(p, false); }
       const ub = await p.evaluate(() => window.__stroj360.staty.ubior);
       const kraw = { rekaw: odch(m.rekawA, m.rekawB), nogawka: odch(m.nogawkaA, m.nogawkaB ?? m.nogawkaB2), getr: odch(m.getrA, m.getrB), opaska: odch(m.op1A, m.op1B), tasma: odch(m.op2A, m.op2B), kolnierz: odch(m.kolnierzA, m.szyjaB) };
-      const zgod = { termoRekaw: odch(m.alb_rekawZ, m.alb_termoZ), lajkrySpodenki: odch(m.alb_spodenkiZ, m.alb_lajkryZ ?? (/długie lajkry/.test(ub ?? "") ? m.alb_lajkryZ2 : null)) };
+      const zgod = { termoRekaw: odch(m.alb_rekawZ, m.alb_termoZ), lajkrySpodenki: odch(m.alb_spodenkiZ, /długie lajkry/.test(ub ?? "") ? m.alb_lajkryZ2 : m.alb_lajkryZ) };
+      // 1.6.4: przy DŁUGICH lajkrach (do kostki — malowane na skórze uda) próbka paska krótkich lajkr (lajkryZ, y 0,759–0,768) trafia
+      // w siatkę „Lajkry”, której nie widać (piksel [0,0,0]) — dawniej brana przed lajkryZ2 i dawała fałszywe 32% na czarnym komplecie
+      // (czarny_polo: spodenki 82, lajkry na udzie 76 → 2,4%). Rodzaj lajkr losuje generator ubioru (hasz osoby), więc zmiana
+      // wyniku losowania (np. po zmianie nazwy marki) przełączała pomiar na zły pas bez żadnej zmiany obrazu.
       const okK = ["rekaw", "nogawka", "getr", "opaska", "tasma"].every((k) => kraw[k] != null && kraw[k] >= PROG), okZ = Object.values(zgod).every((v) => v != null && v <= ZGOD);
       const okL = !lydka || !lydka.dlugie || (lydka.probek > 20 && lydka.skora === 0);
       const ok = sc.tylkoRece || (okK && okZ && okL); if (!ok) zle++;
