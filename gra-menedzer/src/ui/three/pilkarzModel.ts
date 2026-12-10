@@ -547,6 +547,13 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   });
   for (const z of zbedneKorki) z.parent?.remove(z); // inne warianty kołków — poza klonem (LOD nie może ich pokazać)
   // numer i nazwisko na plecach (przyczepione do kręgosłupa — ruszają się z ciałem)
+  // 1.6.4: płaskie naszywki na piersi koszulki — odległość od osi z siatki „Koszulka” (najdalej wysunięty punkt pod całą naszywką
+  // + 3 mm), nie stała 0,145: na wypukłej klatce piersiowej stała płaszczyzna wchodziła w tkaninę (znak partnera sędziów widoczny
+  // jako ułamek — półkole, trójkąt; tarcza PZPN z uciętym rogiem).
+  const zPiersi = (x: number, y: number, w: number, h: number, zap: number) => { let z = -1;
+    korzen.traverse((ob) => { const m = ob as THREE.Mesh; if (!m.isMesh || m.userData.czesc !== "Koszulka") return; const p = m.geometry.getAttribute("position");
+      for (let i = 0; i < p.count; i++) { const vx = p.getX(i), vy = p.getY(i); if (Math.abs(vx - x) <= w / 2 + 0.01 && Math.abs(vy - y) <= h / 2 + 0.01) z = Math.max(z, p.getZ(i)); } });
+    return z > 0.05 && z < 0.3 ? z + 0.003 : zap; };
   if (o.naszywka) { // emblemat Kolegium Sędziów na piersi (tarcza z herbem PZPN)
     korzen.updateMatrixWorld(true);
     const kosc = korzen.getObjectByName("spine_03") ?? korzen.getObjectByName("spine_02");
@@ -557,7 +564,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       x.fillStyle = "#111111"; x.font = "bold 8px Arial"; x.fillText("KOLEGIUM", 32, 40); x.fillText("SĘDZIÓW", 32, 50);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.094), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
-      pl.position.set(0.085, 1.43, 0.145); g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+      pl.position.set(0.085, 1.43, zPiersi(0.085, 1.43, 0.075, 0.094, 0.145)); g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
     }
   }
   if (o.naszywka && o.producent && typeof Image !== "undefined") { // 1.6.3: znak partnera technicznego kolegium na prawej piersi — sam znak, bez tła
@@ -568,7 +575,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       const im = new Image(); im.onload = () => { c.getContext("2d")!.drawImage(im, 4, 4, 88, 88); t.needsUpdate = true; };
       im.src = uriLogo(o.producent, { uklad: "znak", mono: kontrast(o.koszulka), sprzet: true });
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.052, 0.052), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
-      pl.position.set(-0.085, 1.445, 0.145); g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+      pl.position.set(-0.085, 1.445, zPiersi(-0.085, 1.445, 0.052, 0.052, 0.145)); g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
     }
   }
   if (o.odziez && typeof Image !== "undefined") { // 1.6.3: kurtka/dres/kamizelka sztabu w marce producenta z umowy klubu
