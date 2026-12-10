@@ -1,17 +1,12 @@
 {
-  "numer": "1.6.3",
+  "numer": "1.6.4",
   "data": "10.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Korki: 50 fikcyjnych marek (giganci i specjaliści), znak marki bez tła na cholewce, każda para w grze inna – od sznurówek po kołki; prywatny kontrakt niezależny od producenta strojów klubu",
-    "Rękawice bramkarskie: 50 marek, w tym 36 wyłącznie rękawicowych (także polskie), szeroki rzep w kontrastowym kolorze z imieniem albo nazwiskiem, lateks, logo; umowa „jedna marka” albo osobne kontrakty",
-    "Rękawiczki zimowe w marce producenta stroju, mankiety przylegają do nadgarstka; ochraniacz wypycha getr, opaska albo taśma podtrzymująca w kolorze getrów",
-    "Sędziowie: komplety we wszystkich rozgrywkach (od Ekstraklasy po klasę C, puchary, UEFA, mecze reprezentacji), partnerzy techniczni PZPN, kolegiów, UEFA i FIFA, cały zespół w jednym kolorze i z tą samą długością rękawa, ciemne buty",
-    "Odzież klubowa – termo, lajkry, kurtki ławki, znaczniki, dresy sztabu – w marce producenta z aktualnej umowy; kluby AI zmieniają producenta po końcu kontraktu",
-    "Znaczniki rozgrzewki przez cały rok: w UEFA i rozgrywkach PZPN zawsze, w ligach ZPN tylko w klubach, które je mają; w chłodzie znacznik na bluzie albo kurtce",
-    "Sędziowie w 3D: znak partnera technicznego na piersi koszulki, bez tła",
-    "Sztab przy ławce w 3D: znak producenta i herb na piersi, nazwa klubu na plecach kurtki i dresu",
-    "Producent strojów „Pumax” nazywa się teraz „Wichura” (zapisy przechodzą automatycznie)"
+    "Aktualizacja na wolnym internecie: gra startuje na dotychczasowej wersji, dopóki nowa nie pobierze się w całości; ekran ładowania pokazuje postęp (MB) i ostrzega o wolnym połączeniu",
+    "„Napraw i uruchom ponownie” ponawia tylko brakujące pobieranie zamiast kasować całą grę; pobrane głosy w grze nie znikają po aktualizacji",
+    "Sędziowie w 3D: znak partnera technicznego i tarcza Kolegium Sędziów widoczne w całości (wcześniej częściowo chowały się w koszulce)",
+    "Szatnia i konferencja prasowa: dres, kurtka i polo trenera oraz sztabu ze znakiem producenta, herbem i nazwą klubu na plecach (garnitur i płaszcz bez oznaczeń)"
   ],
   "historia": [
     {
