@@ -23,6 +23,7 @@ const PROG = +arg("--prog", "90");
 const POGODY = ["Upał 29°", "Lato 18°", "Chłód 8°", "Zima 2°", "Mróz −8°"], REKAWY = ["Krótki", "Krótki + termo", "Długi"];
 const ZAW = [{ id: "pole", q: "baza=%231d428a&dod=%23ffffff&spod=%23ffffff&getry=%231d428a&wzor=jednolity&kol=okragly&zaw=1" }, // zgłoszenie: niebieska koszulka, białe spodenki
   { id: "masywny", q: "baza=%231d428a&dod=%23ffffff&spod=%23ffffff&getry=%231d428a&wzor=jednolity&kol=okragly&zaw=1&waga=104&wzrost=176&poziom=8" }, // klasa B, BMI ≈ 33
+  { id: "iv_liga", q: "baza=%231d428a&dod=%23ffffff&spod=%23ffffff&getry=%231d428a&wzor=jednolity&kol=okragly&poziom=5" }, // zgłoszenie: IV liga, komplet domowy
   { id: "br", q: "br=1&baza=%2300a651&dod=%23111111&spod=%23111111&getry=%2300a651&wzor=jednolity&kol=okragly&zaw=0" },
   { id: "br_masywny", q: "br=1&baza=%2300a651&dod=%23111111&spod=%23111111&getry=%2300a651&wzor=jednolity&kol=okragly&zaw=0&waga=102&wzrost=181&poziom=8" },
 ].filter((z) => !arg("--zaw") || arg("--zaw").split(",").includes(z.id));
@@ -74,7 +75,7 @@ const klik = async (p, c) => { const loc = p.getByText(c, { exact: true }).first
 try {
   for (const z of ZAW) {
     const p = await ctx.newPage(); p.on("pageerror", (e) => bledy.push(`${z.id}: ${e.message}`));
-    await p.goto(`http://127.0.0.1:${port}/index.html?${z.q}`); await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 180000 });
+    await p.goto(`http://127.0.0.1:${port}/index.html?${z.q}${arg("--q") ? "&" + arg("--q") : ""}`); /* --q: dodatkowe parametry harnessu (np. zaw=3) */ await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 180000 });
     for (const pog of TYLKO ?? POGODY.flatMap((a) => REKAWY.map((b) => [a, b]))) {
       const [pg, rk] = pog; if (!(await klik(p, pg)) || !(await klik(p, rk))) { bledy.push(`${z.id}: brak chipu ${pg}/${rk}`); continue; }
       const id = `${z.id}_${pg.replace(/[^A-Za-zŁłóę0-9]+/g, "")}_${rk.replace(/[^A-Za-z0-9]+/g, "")}`;
