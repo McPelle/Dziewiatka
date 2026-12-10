@@ -70,7 +70,7 @@ import { jestDerby } from "../../engine/derby";
 import { stadionNeutralny } from "../../engine/generatorPucharow/stadionFinalu";
 import { okazjeMeczu } from "../../engine/generatorKibicow/okazje";
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "./wzorStroju";
-import { ubiorZawodnika, wierzchRezerwowego, znacznikiMeczu, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
+import { ubiorZawodnika, wierzchRezerwowego, znacznikiMeczu, zasadaZnacznika, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
 import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d } from "../ubior3d";
 import { pogodaUbioruMeczu } from "./pogodaSwiatlo";
 import type { ProjektTekstura } from "./pilkarzModel";
@@ -1910,7 +1910,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // rozgrzewka: od 55. minuty po dwóch rezerwowych z każdej drużyny truchta przy linii, przy chorągiewce rożnej
       if (!rozgrzewkaStart && ((m.polowa === 2 && m.min >= otoP.rozgrzewka.odMin) || rozgWymus) && !m.koniec) {
         rozgrzewkaStart = true;
-        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < otoP.rozgrzewka.ile && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const zn = znacznikiMeczu(strojUbioru(stroje.dom.pole, prodKl.dom), strojUbioru(stroje.gosc.pole, prodKl.gosc), [stroje.dom.br.baza, stroje.gosc.br.baza], warunkiUb().organizator); nalozWierzch(p.rig, { rodzaj: "znacznik", kolor: zn[sd], dodatek: "#ffffff", herb: false, dlugi: false, rekaw: "brak" }, ust.lekka); } }
+        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < otoP.rozgrzewka.ile && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const zn = znacznikiMeczu(strojUbioru(stroje.dom.pole, prodKl.dom), strojUbioru(stroje.gosc.pole, prodKl.gosc), [stroje.dom.br.baza, stroje.gosc.br.baza], warunkiUb().organizator); const kd = stroje[sd].pole, zz = zasadaZnacznika({ ...warunkiUb(), poziom: s.kluby[m[sd].klubId]?.poziom }, m[sd].klubId, kd.dodatek ?? kd.baza); /* 1.6.3: znacznik cały rok (w chłodzie na bluzie/kurtce); część klubów ZPN bez znaczników — bluza w barwach */ nalozWierzch(p.rig, zz.znacznik ? { rodzaj: "znacznik", kolor: zn[sd], dodatek: "#ffffff", herb: false, dlugi: false, rekaw: zz.pod ? "dlugi" : "brak", pod: zz.pod } : { rodzaj: zz.pod?.rodzaj ?? "bluza", kolor: kd.dodatek ?? kd.baza, dodatek: kd.baza, herb: true, dlugi: false, rekaw: "dlugi" }, ust.lekka); } }
       }
       { let j = 0; for (const p of rozgrzewka) { j++;
         const [rx, rz] = celRozgrzewki(otoP, p.g.userData.sd === "dom" ? "dom" : "gosc", j, czas, DL, SZ), cel = tmp.set(rx, 0, rz); // strefa rozgrzewki wg szczebla

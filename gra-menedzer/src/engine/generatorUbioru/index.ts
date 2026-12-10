@@ -48,7 +48,7 @@ export interface StrojUbioru {
 export interface OsobaUbioru { id: string; wiek?: number; dna?: number; nazwisko?: string; /** 1.6.3: imię i numer — personalizacja rzepu rękawic bramkarskich */ imie?: string; numer?: number; /** wzrost (cm) — rozmiar ochraniaczy; brak = typowy dla wieku z DNA */ wzrost?: number; /** kraj pochodzenia (kod jak w danych gry: POL, ESP, BRA…) — przyzwyczajenie do klimatu */ kraj?: string }
 
 export type RodzajWierzchu = "parka" | "kurtka" | "przeciwdeszczowa" | "bluza" | "bezrekawnik" | "znacznik";
-export interface Wierzch { /** 1.6.3: marka odzieży (producent z umowy klubu; niższe ligi — część z dawnych kolekcji) */ marka?: string; /** starsza kolekcja (poprzedni producent) */ starsza?: boolean; rodzaj: RodzajWierzchu; kolor: string; /** kolor wykończenia (zamek, lamówka, kaptur) */ dodatek: string; herb: boolean; /** długość: do pół uda (parka do kolan) */ dlugi: boolean; rekaw: "dlugi" | "brak" }
+export interface Wierzch { /** 1.6.3: warstwa pod znacznikiem (znacznik zawsze na wierzchu — w chłodzie na bluzie/kurtce, nie zamiast nich) */ pod?: { rodzaj: "bluza" | "kurtka" | "przeciwdeszczowa"; kolor: string } | null; /** 1.6.3: marka odzieży (producent z umowy klubu; niższe ligi — część z dawnych kolekcji) */ marka?: string; /** starsza kolekcja (poprzedni producent) */ starsza?: boolean; rodzaj: RodzajWierzchu; kolor: string; /** kolor wykończenia (zamek, lamówka, kaptur) */ dodatek: string; herb: boolean; /** długość: do pół uda (parka do kolan) */ dlugi: boolean; rekaw: "dlugi" | "brak" }
 export type DlugoscLajkr = "krotkie" | "udo" | "kolano" | "lydka"; // „kolano” i „łydka” (zapisy) = pełne legginsy do kostki pod skarpetą (1.6.3)
 export interface Ubior {
   rola: RolaUbioru;
@@ -161,6 +161,25 @@ export function kolorZnacznika(st: StrojUbioru, w: Pick<WarunkiUbioru, "organiza
   return kand.find((k) => roznica(k, st.koszulka) > 220 && roznica(k, st.dodatek) > 120) ?? kand[0];
 }
 
+/** 1.6.3: zasada znaczników rozgrzewki (rezerwowi rozgrzewający się W TRAKCIE meczu; przed meczem i w przerwie drużyna ma koszulki
+ *  rozgrzewkowe — bez znaczników). Znacznik nie jest „letni”: obowiązuje cały rok, a w chłodzie zakłada się go NA bluzę/kurtkę.
+ *  • UEFA/FIFA (Equipment Regulations art. 47) i rozgrywki PZPN szczebla centralnego (Ekstraklasa–III liga, regulaminy rozgrywek):
+ *    zawsze — kolor inny niż obu drużyn, bramkarzy i sędziów (znacznikMeczu);
+ *  • ZPN (IV liga i niżej): regulaminy zwykle wymagają „znaczników odróżniających”, ale w praktyce część klubów ich nie ma —
+ *    wtedy rozgrzewka w bluzie/kurtce treningowej; udział maleje ze szczeblem (stały dla klubu: ma komplet albo nie);
+ *  • sparing: zwykle tak (sędzia prosi), część klubów rozgrzewa się w bluzach. */
+export interface ZasadaZnacznika { znacznik: boolean; pod: Wierzch["pod"]; powod: string }
+export function zasadaZnacznika(w: Pick<WarunkiUbioru, "temp" | "opad" | "organizator" | "poziom">, kluczKlubu: string, kolorPod = "#2b2f36"): ZasadaZnacznika {
+  const org = w.organizator, poz = w.poziom ?? (org === "ZPN" ? 6 : 1);
+  const centralne = org === "UEFA" || org === "FIFA" || (org === "PZPN" && poz <= 4);
+  const udzial = centralne ? 1 : org === "towarzyski" ? 0.75 : poz <= 5 ? 0.92 : poz === 6 ? 0.8 : poz === 7 ? 0.65 : 0.5;
+  const ma = udzial >= 1 || (h32(`znaczniki|${kluczKlubu}`) % 10000) / 10000 < udzial;
+  const T = w.temp;
+  const pod: Wierzch["pod"] = w.opad === "deszcz" || w.opad === "snieg" ? { rodzaj: "przeciwdeszczowa", kolor: kolorPod } : T < 10 ? { rodzaj: "kurtka", kolor: kolorPod } : T < 18 ? { rodzaj: "bluza", kolor: kolorPod } : null;
+  const powod = centralne ? `obowiązkowe znaczniki (${org === "PZPN" ? "regulamin rozgrywek PZPN" : `przepisy ${org}`})` : ma ? (org === "towarzyski" ? "sparing — znaczniki na prośbę sędziego" : "regulamin ZPN — znaczniki odróżniające") : "klub bez kompletu znaczników — rozgrzewka w bluzie treningowej";
+  return { znacznik: ma, pod, powod };
+}
+
 // ————————————————————————————— główna funkcja —————————————————————————————
 /** Pełny ubiór osoby w danych warunkach i stroju. Deterministyczny: ta sama osoba + warunki + strój = ten sam wynik. */
 /** 1.6.3: personalizacja paska na rzep rękawic bramkarskich — z DNA, stała: imię ALBO nazwisko (wielkie litery, pisownia z bazy,
@@ -241,7 +260,11 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
     wierzch = wierzchRezerwowego(osoba, w, st);
     if (w.temp >= 24) akcesoria.push("bidon"); if (w.temp >= 27 && u(osoba, "recznik") < 0.6) akcesoria.push("recznik");
     if (T < 0 && u(osoba, "koc") < 0.55) akcesoria.push("koc");
-  } else if (rola === "rozgrzewka") wierzch = { rodzaj: "znacznik", kolor: kolorZnacznika(st, w), dodatek: kolorZnacznika(st, w), herb: false, dlugi: false, rekaw: "brak", marka: producentOdziezy(st) };
+  } else if (rola === "rozgrzewka") { // 1.6.3: zasadaZnacznika — znacznik cały rok (w chłodzie na bluzie/kurtce); w części klubów ZPN bez znaczników
+    const zz = zasadaZnacznika(w, `${st.producent ?? ""}|${st.koszulka}|${st.dodatek}`, st.dodatek), kz = kolorZnacznika(st, w);
+    wierzch = zz.znacznik ? { rodzaj: "znacznik", kolor: kz, dodatek: kz, herb: false, dlugi: false, rekaw: zz.pod ? "dlugi" : "brak", pod: zz.pod, marka: producentOdziezy(st) }
+      : { rodzaj: zz.pod?.rodzaj ?? "bluza", kolor: st.dodatek, dodatek: st.koszulka, herb: true, dlugi: false, rekaw: "dlugi", marka: producentOdziezy(st) };
+  }
   if (upal && (rola === "pole" || rola === "bramkarz")) uwagi.push("upał: bez warstw, przerwy na schłodzenie");
   if (rekawiczki) { // widoczne przy dłoni: rękaw koszulki (długi albo krótki), termo pod spodem, rękaw wierzchu (bluza, kurtka, parka)
     const widoczne = widocznePrzyDloni({ koszulka: { kolorRekawa: kr }, termo, wierzch });

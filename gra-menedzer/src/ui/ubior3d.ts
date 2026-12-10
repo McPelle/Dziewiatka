@@ -126,11 +126,13 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
   if (!rig) return;
   if (!w) { zdejmijWierzch(rig); return; }
   const mat = materialWierzchu(w, lekka);
+  // 1.6.3: znacznik na bluzie/kurtce (chłód) — tułów w kolorze znacznika, rękawy w kolorze warstwy pod spodem
+  const matRek = w.pod ? materialWierzchu({ ...w, rodzaj: w.pod.rodzaj, kolor: w.pod.kolor, pod: null }, lekka) : mat;
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; const cz = sm.userData?.czesc as string | undefined; if (!sm.isMesh || !cz || !CZESCI_WIERZCHU.has(cz)) return;
     const orig = (sm.userData.matOrig ??= sm.material) as THREE.Material;
     const zakryj = cz === "Koszulka" || (cz === "Przedramie" && w.rekaw === "dlugi") || (w.dlugi && (cz === "Spodenki" || cz === "Lajkry"));
-    sm.material = zakryj ? mat : orig;
+    sm.material = zakryj ? (cz === "Przedramie" ? matRek : mat) : orig;
   });
 }
 /** Zdejmuje wierzch (wejście na boisko: rezerwowy zdejmuje kurtkę albo znacznik). */

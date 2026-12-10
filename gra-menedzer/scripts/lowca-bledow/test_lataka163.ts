@@ -6,7 +6,7 @@
 //      prawdziwych; bramkarz z umową „jedna marka” ma korki i rękawice tej samej marki (100%), oba warianty umów na górze i na dole,
 //      marka rękawic niezależna od producenta strojów klubu, pary unikalne; rękawiczki zimowe — warianty w linii producenta.
 //   npx tsx scripts/lowca-bledow/test_lataka163.ts
-import { ubiorZawodnika, napisRzepu, type StrojUbioru } from "../../src/engine/generatorUbioru";
+import { ubiorZawodnika, napisRzepu, zasadaZnacznika, type StrojUbioru } from "../../src/engine/generatorUbioru";
 import { MARKI, MARKI_REKAWIC, PRAWDZIWE_MARKI, rekawiceBramkarskie, rekawiceDruzyny, butyZawodnika } from "../../src/engine/generatorKorkow";
 import { PRODUCENCI } from "../../src/engine/sezon";
 import { kompletyRozgrywek, wybierzKomplet, partnerSedziow, roznica, PROG_KONTRASTU, KOLEGIA_ZPN, MARKI_SEDZIOWSKIE, kontekstMeczu, type KontekstStroju } from "../../src/engine/generatorSedziow/stroje";
@@ -159,6 +159,23 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
     kluby++; if (zm > 0) zmiany++; if (zm > 6) zaCzesto++; }
   ok(zmiany / kluby > 0.8 && zaCzesto === 0, `kluby AI zmieniają producenta po końcu umowy: ${zmiany}/${kluby} w 16 sezonach (za często: ${zaCzesto})`);
   void umowyKlubu;
+}
+// (10) znaczniki rozgrzewki: cały rok (nie tylko latem) — w chłodzie NA bluzie/kurtce; UEFA/FIFA i PZPN 1–4 zawsze,
+//      ZPN — część klubów bez kompletu (udział maleje ze szczeblem), stały dla klubu
+{
+  let cent = 0, nC = 0, chlod = 0, nCh = 0, upal = 0; const zpn: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < 3000; i++) {
+    const poz = 1 + (i % 9), temp = -8 + (i % 38), org = i % 7 === 0 ? "UEFA" as const : poz <= 4 ? "PZPN" as const : "ZPN" as const;
+    const z = zasadaZnacznika({ temp, opad: null, organizator: org, poziom: poz }, `klub${i}`);
+    if (org !== "ZPN") { nC++; if (z.znacznik) cent++; } else if (z.znacznik) zpn[poz]++;
+    if (z.znacznik && temp < 10) { nCh++; if (z.pod && z.pod.rodzaj !== "bluza") chlod++; }
+    if (temp >= 20 && z.pod) upal++;
+    if (zasadaZnacznika({ temp: 30 - temp, organizator: org, poziom: poz }, `klub${i}`).znacznik !== z.znacznik) upal++; // stałe dla klubu, niezależne od pogody
+  }
+  ok(cent === nC && nCh > 0 && chlod === nCh && upal === 0 && zpn[5] > zpn[9], `znaczniki: UEFA/PZPN ${cent}/${nC}, w chłodzie na kurtce ${chlod}/${nCh}, ZPN IV liga ${zpn[5]} > klasa B ${zpn[9]} (z ${3000 / 9 | 0})`);
+  const os = { id: "rz1", dna: 77 }, st0 = { ...ST[0], producent: "Kolos" };
+  const zima = ubiorZawodnika(os, { temp: -3, organizator: "PZPN", poziom: 2 }, st0, "rozgrzewka").wierzch, lato = ubiorZawodnika(os, { temp: 26, organizator: "PZPN", poziom: 2 }, st0, "rozgrzewka").wierzch;
+  ok(zima?.rodzaj === "znacznik" && zima.pod?.rodzaj === "kurtka" && zima.rekaw === "dlugi" && lato?.rodzaj === "znacznik" && !lato.pod && lato.rekaw === "brak", `ubiór rozgrzewki: zima ${zima?.rodzaj}+${zima?.pod?.rodzaj}, lato ${lato?.rodzaj}`);
 }
 console.log(bledy ? `✗ łatka 1.6.3: błędów ${bledy}` : "✓ łatka 1.6.3: wszystko w porządku");
 process.exit(bledy ? 1 : 0);
