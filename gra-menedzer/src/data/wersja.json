@@ -1,21 +1,9 @@
 {
-  "numer": "1.6",
+  "numer": "1.6.1",
   "data": "10.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Nowy herb gry: biało-czerwona tarcza z polerowanego chromu z lakierowaną granatową „9” — w menu i na ekranie ładowania; ikona aplikacji (iPhone i Android) z herbem na tablicy taktycznej 1-4-4-2 w aluminiowej ramie",
-    "Skóra zawodników jednolita na całym ciele: uda, łydki nad getrami, ręce, dłonie, dekolt i twarz w tym samym odcieniu przy każdej karnacji",
-    "Nowe kluby co sezon już we wszystkich 16 województwach (doszły lubuskie, zachodniopomorskie, warmińsko-mazurskie, świętokrzyskie i pomorskie) i nigdy się nie kończą: miejscowość klubu, który upadł i przez 5 sezonów nie wrócił, znów może mieć nowy klub — zawsze w prawdziwej miejscowości, w podokręgu swojej gminy",
-    "Ekonomia niższych lig: kluby z klas A–C płacą te same diety i premie za zwycięstwo co Twój klub, w III lidze premia za gola spadła do realnych 500 zł, prezes pożycza tylko tyle, ile brakuje, a drobne wydatki trafiają do właściwych kategorii zamiast do „Pozostałych”",
-    "STS Puchar Polski i Superpuchar: na przodzie koszulki, jak w rzeczywistości, logo rozgrywek zamiast samego znaku sponsora; okno stroju 360° na telefonie przewija się do wszystkich przełączników",
-    "Piłkarz Miesiąca za samotną końcówkę rundy przyznawany łącznie (listopad–grudzień, lipiec–sierpień, styczeń–luty, maj–czerwiec); trenerzy klubów AI dobierają ustawienie pod rywala; tabele dłuższych lig są końcowe w chwili zakończenia Twojego sezonu",
-    "Sztab: trenerzy grup młodzieżowych od pierwszego dnia kariery i ich wpływ na rozwój juniorów, kursy UEFA z czasem i kosztem, awans trenera z akademii do pierwszej drużyny, czerwona kartka dla trenera (mecz z trybuny) i prośby o podwyżkę po serii zwycięstw",
-    "Wielkie stadiony w 3D: Bernabéu, Allianz Arena, Signal Iduna Park, San Siro i ok. 60 innych aren z prawdziwą liczbą pierścieni trybun i miejsc oraz dachem; dach rozsuwany zamyka się w deszcz, śnieg i mróz; nic nie wchodzi już na boisko",
-    "Żywy świat: kluby AI kupują, sprzedają i wypożyczają tylko w oknie transferowym swojego szczebla, nie odsprzedają świeżo kupionych zawodników, pilnują kadr (dwóch bramkarzy, min. 16 zawodników, młodzieżowcy, limit spoza UE) i uzupełniają je na przełomie sezonów 2027/28 i kolejnych",
-    "Naszywki lig zagranicznych na rękawach: Premier League, Bundesliga, Eredivisie i inne — kluby zagraniczne bez polskich naszywek, numer na przodzie koszulki tam, gdzie wymaga go liga (LaLiga, Ligue 1)",
-    "Oprawa TV meczów UEFA, reprezentacji i turniejów (27 rodzin grafik): spójny, neutralny sędzia przez cały mecz, prawdziwe flagi sędziów, VAR i hymny",
-    "134 nowe oryginalne herby klubów zagranicznych — komplet herbów wszystkich 433 rywali z pucharów europejskich",
-    "Równowaga: kluby AI mają ten sam kalendarz morale i formy co Twój klub (obozy, sparingi, atmosfera w szatni), więc rywale nie słabną już przez sezon"
+    "Menu od razu ze stadionem: zamiast rysunku na start gra pokazuje ostatni kadr Twojego stadionu 3D i płynnie przechodzi w żywą scenę (szybszy start 3D)"
   ],
   "historia": [
     {
