@@ -1,7 +1,7 @@
 {
   "numer": "1.6.4",
   "data": "10.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
     "Aktualizacja na wolnym internecie: gra startuje na dotychczasowej wersji, dopóki nowa nie pobierze się w całości; ekran ładowania pokazuje postęp (MB) i ostrzega o wolnym połączeniu",
     "„Napraw i uruchom ponownie” ponawia tylko brakujące pobieranie zamiast kasować całą grę; pobrane głosy w grze nie znikają po aktualizacji",
@@ -9,16 +9,6 @@
     "Szatnia i konferencja prasowa: dres, kurtka i polo trenera oraz sztabu ze znakiem producenta, herbem i nazwą klubu na plecach (garnitur i płaszcz bez oznaczeń)"
   ],
   "historia": [
-    {
-      "numer": "1.6.4",
-      "data": "10.12.2026",
-      "coNowego": [
-        "Aktualizacja na wolnym internecie: gra startuje na dotychczasowej wersji, dopóki nowa nie pobierze się w całości; ekran ładowania pokazuje postęp (MB) i ostrzega o wolnym połączeniu",
-        "„Napraw i uruchom ponownie” ponawia tylko brakujące pobieranie zamiast kasować całą grę; pobrane głosy w grze nie znikają po aktualizacji",
-        "Sędziowie w 3D: znak partnera technicznego i tarcza Kolegium Sędziów widoczne w całości (wcześniej częściowo chowały się w koszulce)",
-        "Szatnia i konferencja prasowa: dres, kurtka i polo trenera oraz sztabu ze znakiem producenta, herbem i nazwą klubu na plecach (garnitur i płaszcz bez oznaczeń)"
-      ]
-    },
     {
       "numer": "1.6.3",
       "data": "10.12.2026",
