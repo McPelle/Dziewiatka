@@ -1,11 +1,18 @@
 {
   "numer": "1.6.1",
   "data": "10.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Menu od razu ze stadionem: zamiast rysunku na start gra pokazuje ostatni kadr Twojego stadionu 3D i płynnie przechodzi w żywą scenę (szybszy start 3D)"
   ],
   "historia": [
+    {
+      "numer": "1.6.1",
+      "data": "10.12.2026",
+      "coNowego": [
+        "Menu od razu ze stadionem: zamiast rysunku na start gra pokazuje ostatni kadr Twojego stadionu 3D i płynnie przechodzi w żywą scenę (szybszy start 3D)"
+      ]
+    },
     {
       "numer": "1.6",
       "data": "10.12.2026",
