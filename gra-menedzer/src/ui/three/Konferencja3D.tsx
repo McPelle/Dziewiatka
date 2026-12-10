@@ -62,8 +62,8 @@ export interface DziennikarzSceny { klucz?: string; imie?: string; nazwisko?: st
 
 const hasz = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
-export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpowiedzi, trenerDna, poziom, dziennikarze, pytajacy, reakcja, unik }: {
-  klub: Klub; sponsorzy: string[]; typ: "przed" | "po"; nastroj: number; nrPytania: number; nrOdpowiedzi: number; trenerDna?: number;
+export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania, nrOdpowiedzi, trenerDna, poziom, dziennikarze, pytajacy, reakcja, unik }: {
+  klub: Klub; /** 1.6.4: producent strojów z umowy klubu (producentKlubu) — znak na odzieży sztabu */ marka?: string; sponsorzy: string[]; typ: "przed" | "po"; nastroj: number; nrPytania: number; nrOdpowiedzi: number; trenerDna?: number;
   /** szczebel (1 = Ekstraklasa … 9 = klasa C) — scenografia; brak = klub.poziom */ poziom?: number;
   /** pula dziennikarzy klubu (DNA) — siedzą na sali */ dziennikarze?: DziennikarzSceny[];
   /** klucz albo „Imię Nazwisko” zadającego bieżące pytanie */ pytajacy?: string;
@@ -111,12 +111,13 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
     const sceno = budujScenografie(scena, plan, { nazwa: klub.nazwa, sponsorzy, k1, k2, herb: herbTex, tekstScianki: plan.tlo === "scianka" ? scianka(klub, sponsorzy, () => {}) : null });
     const PODL = sceno.podloga;
     // trener na konferencji w ubiorze z ławki (garnitur/płaszcz/kurtka sztabu — generator ubioru, ui/ubiorSztabu3d.ts)
-    const ubT = (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "trener", "trener-moj")); } catch { return null; } })();
+    const odz = { marka, herb: uriH, nazwa: klub.nazwa }; // 1.6.4: jak w Mecz3D — znak producenta, herb, nazwa klubu (garnitur/płaszcz bez oznaczeń)
+    const ubT = (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "trener", "trener-moj"), odz); } catch { return null; } })();
     const strT = strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit;
-    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", ...(ubT ? { koszulka: ubT.koszulka, dodatek: ubT.dodatek, spodenki: ubT.spodenki, getry: ubT.getry, buty: ubT.buty, dlugiRekaw: ubT.dlugiRekaw } : {}), model: true, cywil: true });
+    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", ...(ubT ? { koszulka: ubT.koszulka, dodatek: ubT.dodatek, spodenki: ubT.spodenki, getry: ubT.getry, buty: ubT.buty, dlugiRekaw: ubT.dlugiRekaw, odziez: ubT.odziez } : {}), model: true, cywil: true });
     // obok trenera: rzecznik prasowy (koszula w barwach), kierownik drużyny (kurtka klubowa) albo prezes (szary garnitur)
-    const ubK = plan.prowadzacy === "kierownik" ? (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "kierownik", "kierownik-moj")); } catch { return null; } })() : null;
-    const rzecznik = stworzPostac({ rola: plan.prowadzacy === "prezes" ? "prezes" : plan.prowadzacy === "kierownik" ? "sztab" : "dziennikarz", osoba: `${plan.prowadzacy}:${klub.id}`, koszulka: plan.prowadzacy === "prezes" ? "#5b6068" : k1, dodatek: plan.prowadzacy === "prezes" ? "#e9ecef" : k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", ...(ubK ? { koszulka: ubK.koszulka, dodatek: ubK.dodatek, spodenki: ubK.spodenki, getry: ubK.getry, buty: ubK.buty, dlugiRekaw: ubK.dlugiRekaw } : {}), model: true, cywil: true });
+    const ubK = plan.prowadzacy === "kierownik" ? (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "kierownik", "kierownik-moj"), odz); } catch { return null; } })() : null;
+    const rzecznik = stworzPostac({ rola: plan.prowadzacy === "prezes" ? "prezes" : plan.prowadzacy === "kierownik" ? "sztab" : "dziennikarz", osoba: `${plan.prowadzacy}:${klub.id}`, koszulka: plan.prowadzacy === "prezes" ? "#5b6068" : k1, dodatek: plan.prowadzacy === "prezes" ? "#e9ecef" : k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", ...(ubK ? { koszulka: ubK.koszulka, dodatek: ubK.dodatek, spodenki: ubK.spodenki, getry: ubK.getry, buty: ubK.buty, dlugiRekaw: ubK.dlugiRekaw, odziez: ubK.odziez } : {}), model: true, cywil: true });
     const mdl = !!trener.rig && !!rzecznik.rig;
     // prawdziwy wzrost (sylwetka3d): krzesło dopasowane do osoby — przedramiona na blacie, nogi schowane za obrusem
     const dyStol = (q: Postac) => (q.rig ? (1 - q.g.scale.y) * WYS_BLATU : 0);
@@ -286,7 +287,7 @@ export function Konferencja3D({ klub, sponsorzy, typ, nastroj, nrPytania, nrOdpo
       cv.removeEventListener("webglcontextlost", utrata); cv.removeEventListener("webglcontextrestored", odzysk);
       zwolnijWidok(renderer, scena, composer ?? undefined);
     };
-  }, [klub.id, typ, model, plan.rodzaj, kluczeDz, odbudowa]);
+  }, [klub.id, marka, typ, model, plan.rodzaj, kluczeDz, odbudowa]);
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "#15171c", borderRadius: 12, overflow: "hidden" }} />;
 }
 const _pLampy = new THREE.Vector3(0, 1.3, -0.4);

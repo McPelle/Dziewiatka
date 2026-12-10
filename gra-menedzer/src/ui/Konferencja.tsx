@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { oznaczEkran } from "./stabilnosc/czarnaSkrzynka";
 import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { Konferencja3D } from "./three/Konferencja3D";
+import { producentKlubu } from "../engine/generatorReklamStroju/sponsorzyKlubu";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { glosDostepny, glosWlaczony, mow, plecZImienia, ustawGlos, zamilknij } from "./three/glos";
 import { odpowiedzKonferencja } from "../engine/sezon";
@@ -53,7 +54,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
             <ScrollView contentContainerStyle={{ padding: 18 }}>
               {Platform.OS === "web" && grafika3D() && (
                 <View style={{ marginBottom: 12 }}>
-                  <Konferencja3D trenerDna={s.trenerDna} klub={mojKlub} sponsorzy={(s.sponsorzy ?? []).map((x) => x.nazwa)} typ={k.typ ?? "przed"} nastroj={k.typ === "po" ? nastroj : 0} nrPytania={(k.nr ?? 0) * 100 + k.pytanie.length} nrOdpowiedzi={nrOdp}
+                  <Konferencja3D trenerDna={s.trenerDna} klub={mojKlub} marka={producentKlubu(s, mojKlub)} sponsorzy={(s.sponsorzy ?? []).map((x) => x.nazwa)} typ={k.typ ?? "przed"} nastroj={k.typ === "po" ? nastroj : 0} nrPytania={(k.nr ?? 0) * 100 + k.pytanie.length} nrOdpowiedzi={nrOdp}
                     poziom={mojKlub.poziom} dziennikarze={pulaDz} pytajacy={k.dziennikarz ? k.dziennikarz.klucz ?? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko}` : undefined} reakcja={ostOdp.znak} unik={ostOdp.unik} />
                   <View style={{ position: "absolute", left: 8, bottom: 8, backgroundColor: "rgba(0,0,0,0.65)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}>
                     <Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "800", fontFamily: CZCIONKA }}>🔴 NA ŻYWO · {k.media ?? "Media"}</Text>

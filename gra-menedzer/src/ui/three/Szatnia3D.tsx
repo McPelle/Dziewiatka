@@ -18,6 +18,7 @@ import { grajPoze, idzModel, minka, obrocDo, skretGlowy, stworzPostac, wyglad3D,
 import { ladujModele, modeleGotowe, przyczep, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { uriObrazka } from "./Konferencja3D";
+import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import type { Mowa } from "../../engine/meczNaZywo";
 import { zwolnijWidok } from "./sprzatanie";
 
@@ -155,7 +156,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     // ubiór trenera na dzień meczu z generatora ubioru (garnitur/płaszcz/dres wg szczebla i pogody) — ui/ubiorSztabu3d.ts
     const ubT = (() => { try { return ubiorSztabuKlubu(s, s.kluby[s.mojKlub], "trener", "trener-moj"); } catch { return null; } })();
     const strT = strojSztabu(s, s.mojKlub, "trener-moj", "trener").kit;
-    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...(ubT ? opcjePostaciSztabu(ubT) : { koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536" }), nr: 0, seed: 21, model: true, cywil: true });
+    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...(ubT ? opcjePostaciSztabu(ubT, (() => { const kl = s.kluby[s.mojKlub]; return kl ? { marka: producentKlubu(s, kl), herb: kl.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(kl) ?? ""]), nazwa: kl.nazwa } : undefined; })()) /* 1.6.4: znak producenta, herb, nazwa — jak w Mecz3D */ : { koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536" }), nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(0, 0, 0.6); trener.g.rotation.y = Math.PI; scena.add(trener.g);
     if (ubT) dodajAkcesoriaSztabu(trener, ubT);
     // przerwa: tablica taktyczna na stojaku i bidon, który trener kopie przy ochrzanie
