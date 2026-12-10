@@ -98,7 +98,7 @@ async function probki(p, pasy) {
         for (let i = 0; i < pos.count; i++) {
           const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); let dyOp = 0;
           if (d.f === "op") { const U = o.material.userData.getryU; const P = U?.uOpK.value; if (!P || P.z < 0.5) continue; const w = P.y - P.x;
-            const cel = d.s === "A" ? P.x + 0.5 * w : P.y + 0.009; if (Math.abs(y - cel) > 0.03) continue; dyOp = cel - y; } // siatka rzadka: wierzchołek przesuwany wzdłuż nogi na wysokość pasa
+            const cel = d.s === "A" ? P.x + 0.5 * w : P.y + 0.014; /* B: getr nad strefą ściśnięcia */ if (Math.abs(y - cel) > 0.03) continue; dyOp = cel - y; } // siatka rzadka: wierzchołek przesuwany wzdłuż nogi na wysokość pasa
           else if (d.f === "y") { if (y < d.od || y > d.do || (d.xMax != null && Math.abs(x) > d.xMax) || y > 0.95 && d.od < 0.9) continue; }
           else { if (Math.abs(x) < 0.2) continue; const a = ramie(x, y, z); if (a.r > 0.11) continue; const dd = d.f === "rekaw" ? a.brzeg - a.t : a.t - a.brzeg; if (dd < d.od || dd > d.do) continue; }
           o.getVertexPosition(i, v); v.y += dyOp; dyOp = 0; o.localToWorld(v); const wv = v.clone(); v.project(cam);

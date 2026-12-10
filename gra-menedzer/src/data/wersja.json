@@ -1,12 +1,13 @@
 {
-  "numer": "1.6.2",
+  "numer": "1.6.3",
   "data": "10.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Termo pod krótkim rękawem: wyraźny brzeg rękawa z lamówką, cień i matowa dzianina – rękaw koszulki już nie zlewa się z bielizną",
-    "Termo przy szyi: okrągły dekolt albo golf (częściej w mrozie i u bramkarzy), w kolorze rękawa zgodnie z Przepisem 4",
-    "Lajkry wystają spod spodenek: połysk lycry, ściągacz i cień, kolor spodenek; zawodnicy bez lajkr mają gołe uda",
-    "Getry bez stopy i skarpety antypoślizgowe u każdego zawodnika, w kolorze getrów – granica getr/skarpeta widoczna nawet przy bieli na bieli"
+    "Korki: 50 fikcyjnych marek (giganci i specjaliści), znak marki bez tła na cholewce, każda para w grze inna – od sznurówek po kołki; prywatny kontrakt niezależny od producenta strojów klubu",
+    "Rękawice bramkarskie: 50 marek, w tym 36 wyłącznie rękawicowych (także polskie), szeroki rzep w kontrastowym kolorze z imieniem albo nazwiskiem, lateks, logo; umowa „jedna marka” albo osobne kontrakty",
+    "Rękawiczki zimowe w marce producenta stroju, mankiety przylegają do nadgarstka; ochraniacz wypycha getr, opaska albo taśma podtrzymująca w kolorze getrów",
+    "Sędziowie: komplety we wszystkich rozgrywkach (od Ekstraklasy po klasę C, puchary, UEFA, mecze reprezentacji), partnerzy techniczni PZPN, kolegiów, UEFA i FIFA, cały zespół w jednym kolorze i z tą samą długością rękawa, ciemne buty",
+    "Odzież klubowa – termo, lajkry, kurtki ławki, znaczniki, dresy sztabu – w marce producenta z aktualnej umowy; kluby AI zmieniają producenta po końcu kontraktu"
   ],
   "historia": [
     {
