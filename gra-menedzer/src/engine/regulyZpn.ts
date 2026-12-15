@@ -25,7 +25,10 @@ export interface BarazUtrzymaniaGrup { miejsce: number; format: "mecz" | "dwumec
 /** `uzupelnienie: "utrzymanie"` — gdy z ligi wyżej spadnie mniej drużyn z okręgu (albo awansuje więcej), wolne miejsca zajmują
  *  najwyżej sklasyfikowani spadkowicze (np. aneks Podokręgu Dębica 2026/27 § 2 pkt 11–12), a nie dodatkowe drużyny z ligi niżej
  *  (domyślnie — PZPN XII/183, większość ZPN); `spadekMin` jest wtedy liczbą bazową, nie twardym minimum. */
-export interface RegulaGranicy { awans: number; baraz?: BarazRegionalny; spadekMin: number; opis: string; barazUtrzymania?: BarazUtrzymaniaGrup; uzupelnienie?: "utrzymanie" }
+/** `zmniejszaAwansWyzej` — „liczba drużyn spadających może ulec zmniejszeniu w przypadku awansu kolejnej drużyny” do ligi wyżej
+ *  (np. Pomorski ZPN, uchw. 145/Z/2025 art. 6–8): każda drużyna tej ligi awansująca ponad regulaminowy awans bezpośredni (baraż,
+ *  uzupełnienie) obniża bazowe `spadekMin` o 1 — zamiast dodatkowego awansu z ligi niżej. */
+export interface RegulaGranicy { awans: number; baraz?: BarazRegionalny; spadekMin: number; opis: string; barazUtrzymania?: BarazUtrzymaniaGrup; uzupelnienie?: "utrzymanie"; zmniejszaAwansWyzej?: boolean }
 
 const R = (awans: number, spadekMin: number, opis: string, baraz?: BarazRegionalny): RegulaGranicy => ({ awans, spadekMin, opis, baraz });
 const B = (od: number, d: number, format: BarazRegionalny["format"], dogrywka: boolean, uczestnikow: number, awansuje: number, vsWyzsza?: BarazRegionalny["vsWyzsza"]): BarazRegionalny => ({ od, do: d, format, dogrywka, uczestnikow, awansuje, vsWyzsza });
@@ -35,11 +38,13 @@ const REGULY: Record<string, { domyslna: RegulaGranicy; podokregi?: [RegExp, Reg
   // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen; opisy bez przypisów regulaminowych (dane mają „§ 3 ust. 6”)
   ...Object.fromEntries(Object.entries(REGULY_GEN).map(([k, w]) => [k, { ...w, domyslna: { ...w.domyslna, opis: bezZrodel(w.domyslna.opis) },
     podokregi: w.podokregi?.map(([re, r]): [RegExp, typeof r] => [re, { ...r, opis: bezZrodel(r.opis) }]) }])),
-  // ——— Pomorski ZPN ———
-  "POM:IV>OKR": { domyslna: R(1, 3, "Mistrz okręgówki awansuje; wicemistrzowie (i najlepsza 3. drużyna) grają turniej o 1 miejsce (półfinały i finał, remis → od razu karne). Spadają 16.–18.", B(2, 2, "turniej", false, 4, 1)) },
-  "POM:OKR>A": { domyslna: R(1, 2, "Mistrz klasy A awansuje; wicemistrzowie dwóch grup grają dwumecz o 1 miejsce (remis → karne). Spadają 15.–16.", B(2, 2, "dwumecz", false, 2, 1)) },
-  "POM:A>B": { domyslna: R(1, 2, "Mistrz klasy B awansuje; wicemistrzowie par grup grają dwumecz o awans. Spadają 13.–14.", B(2, 2, "dwumecz", false, 2, 1)),
-    podokregi: [[/Słupsk/, R(1, 1, "Słupsk: mistrz klasy B awansuje + dwumecz wicemistrzów; spada ostatni.", B(2, 2, "dwumecz", false, 2, 1))]] },
+  // ——— Pomorski ZPN (uchwała Zarządu 145/Z/2025 „Awanse i spadki w rozgrywkach seniorów … na sezon 2025/2026 i następne”, art. 2–8;
+  // regulamin rozgrywek 2026/27 (15.07.2026) art. 35.7 jej nie zmienia). Spadki „bazowo” rosną o spadkowiczów z ligi wyżej z okręgu,
+  // a maleją, gdy z ligi awansuje kolejna drużyna (baraż) — `zmniejszaAwansWyzej`. ———
+  "POM:IV>OKR": { domyslna: { ...R(1, 3, "Mistrzowie 3 grup okręgówki (V ligi) awansują; 3 wicemistrzów i najlepsza 3. drużyna grają półfinały i finał (1 mecz, remis → od razu karne) o 1 miejsce. Z IV ligi spadają 16.–18. — więcej o każdą drużynę z województwa spadającą z III ligi, mniej, gdy wicemistrz awansuje przez baraże.", B(2, 2, "turniej", false, 4, 1)), zmniejszaAwansWyzej: true } },
+  "POM:OKR>A": { domyslna: { ...R(1, 2, "Mistrz klasy A awansuje; wicemistrzowie dwóch grup grają dwumecz o 1 miejsce (remis → karne). Z okręgówki spadają 15.–16. — więcej o spadkowiczów z IV ligi, mniej, gdy drużyna grupy wygra baraż o IV ligę.", B(2, 2, "dwumecz", false, 2, 1)), zmniejszaAwansWyzej: true } },
+  "POM:A>B": { domyslna: { ...R(1, 2, "Mistrz klasy B awansuje; wicemistrzowie par grup grają dwumecz o awans. Z klasy A spadają 13.–14. — mniej, gdy wicemistrz wygra baraż o okręgówkę.", B(2, 2, "dwumecz", false, 2, 1)), zmniejszaAwansWyzej: true },
+    podokregi: [[/Słupsk/, { ...R(1, 1, "Słupsk: mistrz klasy B awansuje + dwumecz wicemistrzów; spada ostatni.", B(2, 2, "dwumecz", false, 2, 1)), zmniejszaAwansWyzej: true }]] },
   // ——— Zachodniopomorski ZPN ———
   "ZZPN:IV>OKR": { domyslna: R(1, 3, "Mistrz okręgówki awansuje; 4 wicemistrzów gra baraż (mecze), zwycięzcy grają z 12. i 13. drużyną IV ligi (gospodarz niższy, remis → karne). Spadają 14.–16.", B(2, 2, "mecz", false, 4, 2, [12, 13])) },
   "ZZPN:OKR>A": { domyslna: R(1, 2, "Mistrz klasy A awansuje; 8 wicemistrzów gra dwie rundy pojedynczych meczów o 2 miejsca. Spadają 2 ostatnie.", B(2, 2, "mecz", false, 8, 2)) },
@@ -125,6 +130,13 @@ export function typLigi(nazwa: string): TypLigi | null {
 }
 
 /** Reguła granicy między ligą `i` (wyższa) a `i+1` (niższa) na ścieżce gracza — null dla lig centralnych. */
+/** Regulaminowe minimum spadków z ligi `i` po uwzględnieniu `zmniejszaAwansWyzej`: `wGore` — ilu z tej ligi awansowało wyżej. */
+export function spadekMinEfekt(s: StanGry, i: number, reg: RegulaGranicy, wGore: number): number {
+  if (!reg.zmniejszaAwansWyzej) return reg.spadekMin;
+  const bazowyAwans = i === 4 ? 1 : (regulaGranicy(s, i - 1)?.awans ?? wGore); // IV liga → III liga: mistrz (VI/85); niżej: awans bezpośredni ZPN
+  return Math.max(0, reg.spadekMin - Math.max(0, wGore - bazowyAwans));
+}
+
 export function regulaGranicy(s: StanGry, i: number): RegulaGranicy | null {
   if (i < 4 || !s.ligi[i + 1]) return null;
   const g = typLigi(s.ligi[i].nazwa), d = typLigi(s.ligi[i + 1].nazwa);

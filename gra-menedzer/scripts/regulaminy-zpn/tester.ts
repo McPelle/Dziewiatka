@@ -81,10 +81,10 @@ for (const [klucz, woj] of WOJ16) {
       if (rD) {
         const opisSp = pr.spadek[0] ?? "";
         const k = rD.spadekMin;
-        const ut = rD.uzupelnienie === "utrzymanie";
+        const ut = rD.uzupelnienie === "utrzymanie" || !!rD.zmniejszaAwansWyzej; // opis „bazowo” (PomZPN: mniej przy awansie przez baraż)
         const oczek = k === 0 ? /tylko wtedy, gdy z ligi wyżej spadnie więcej/ : k === 1 ? (ut ? /bazowo ostatnia/ : /co najmniej ostatnia/) : new RegExp(`${ut ? "bazowo" : "co najmniej"} ${k} ostatnie`);
         if (!oczek.test(opisSp)) bledy.push(`${sc.nazwa} — ${pr.nazwa}: opis spadku nie mówi o minimum ${k}: „${opisSp.slice(0, 120)}”`);
-        if (z.spadek < k && !ut) bledy.push(`${sc.nazwa} — ${pr.nazwa}: strefa spadku ${z.spadek} < minimum regulaminu ${k}`);
+        if (z.spadek < k && rD.uzupelnienie !== "utrzymanie" && !rD.zmniejszaAwansWyzej) bledy.push(`${sc.nazwa} — ${pr.nazwa}: strefa spadku ${z.spadek} < minimum regulaminu ${k}`);
         if (rD.baraz?.vsWyzsza && !z.barazU) bledy.push(`${sc.nazwa} — ${pr.nazwa}: baraż z ligą niższą w regule, brak strefy baraż o utrzymanie`);
       } else if (p < sc.ligi.length) bledy.push(`${sc.nazwa}: brak reguły ZPN granicy ${sc.ligi[p - 1].nazwa} → ${sc.ligi[p].nazwa}`);
     }
@@ -193,7 +193,8 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
         if (aw.length > limitAw) out.push(`${tag}: ${nazwaD} — ${aw.length} awansów (${aw.map((id) => `${s.kluby[id]?.nazwa} ${dol.indexOf(id) + 1}.`).join(", ")}) > regulamin ${r.awans}${r.baraz ? ` + baraż ${r.baraz.awansuje}` : ""} + miejsca ze spadków zależnych; spadło ${spadli.length}, ślad ${JSON.stringify(slad.get(i))}`);
         if (r.baraz) st.baraze++;
         // 2) spadki
-        if (spadli.length < r.spadekMin && r.baraz?.vsWyzsza !== "pierwszySpadkowy" && r.uzupelnienie !== "utrzymanie") out.push(`${tag}: ${nazwaG} — spadło ${spadli.length} < minimum ${r.spadekMin}`);
+        const minEf = r.zmniejszaAwansWyzej && sl0 ? Math.max(0, r.spadekMin - Math.max(0, sl0.wGore - (i === 4 ? 1 : reg[i - 1]?.awans ?? sl0.wGore))) : r.spadekMin; // PomZPN art. 6–8
+        if (spadli.length < minEf && r.baraz?.vsWyzsza !== "pierwszySpadkowy" && r.uzupelnienie !== "utrzymanie") out.push(`${tag}: ${nazwaG} — spadło ${spadli.length} < minimum ${minEf}`);
         if (spadli.length === zG.spadek) st.spadekRowny++;
         // prognoza vs silnik: przy tych samych danych wejściowych (awanse, przybysze, spadkowicze z góry, awanse wyżej) liczba spadków
         // MUSI się zgadzać; inne wejście = skutek baraży lub wycofań (wynik nieznany przed ich rozegraniem) — rozbieżność dopuszczalna

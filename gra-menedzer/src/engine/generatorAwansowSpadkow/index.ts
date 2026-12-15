@@ -197,6 +197,7 @@ export function przepisyNaSciezce(ligi: string[], sciezka: string, poziom: numbe
   if (rDol) {
     const k = rDol.spadekMin;
     const sp = k && rDol.uzupelnienie === "utrzymanie" ? `Do ${dopLigi(nizsza)} spada${k === 1 ? " bazowo ostatnia drużyna" : `ją bazowo ${k} ostatnie drużyny${n ? ` (${n - k + 1}.–${n}.)` : ""}`} — więcej, gdy z ligi wyżej spadnie więcej drużyn z okręgu; gdy zwolni się miejsce, utrzymują się najwyżej sklasyfikowani spadkowicze. ${rDol.opis}`
+      : k && rDol.zmniejszaAwansWyzej ? `Do ${dopLigi(nizsza)} spada${k === 1 ? " bazowo ostatnia drużyna" : `ją bazowo ${k} ostatnie drużyny${n ? ` (${n - k + 1}.–${n}.)` : ""}`} — o jedną więcej za każdego spadkowicza z ligi wyżej z okręgu i o jedną mniej za każdą drużynę, która awansuje wyżej przez baraż. ${rDol.opis}`
       : k ? `Do ${dopLigi(nizsza)} spada${k === 1 ? " co najmniej ostatnia drużyna" : `ją co najmniej ${k} ostatnie drużyny${n ? ` (${n - k + 1}.–${n}.)` : ""}`}. ${rDol.opis}` : `Do ${dopLigi(nizsza)} spada się tylko wtedy, gdy z ligi wyżej spadnie więcej drużyn z okręgu. ${rDol.opis}`;
     p.spadek = [sp, "Spadki zależne: liczba spadkowiczów rośnie o każdego spadkowicza z ligi wyższej z tego okręgu i maleje, gdy z ligi awansuje więcej drużyn (kaskada do najniższej klasy) — liga zachowuje regulaminową liczebność."];
     if (rDol.baraz?.vsWyzsza) p.baraze.oUtrzymanie = etapyZpn(rDol, nazwa, rDol.baraz).slice(-1).map((e) => ({ ...e, etap: "Baraż o utrzymanie" }));

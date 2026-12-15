@@ -8,7 +8,7 @@
 // utrzymuje się drużyna z ligi wyższej, baraż międzygrupowy wygrywa rywal z innej grupy, baraż wewnątrz grupy — najwyżej
 // rozstawiony; bez losowych wycofań i fuzji. Rozbieżność prognozy z wynikiem = skutek baraży/wycofań (tester to raportuje).
 import type { StanGry } from "../types";
-import { regulaGranicy } from "../regulyZpn";
+import { regulaGranicy, spadekMinEfekt } from "../regulyZpn";
 import { klubyLigiZDanych, rodzenstwo, trafiaDo, wojLigi } from "../regiony";
 import { inneGrupyJednostki } from "../generatorPrzynaleznosci";
 import { maksGrupyZpn } from "../liczebnoscGrupZpn";
@@ -26,6 +26,8 @@ export interface PrognozaGranicy {
   /** Przybysze z grup równoległych (mistrzowie innych grup, zwycięzcy baraży spoza symulacji) i awansujący z ligi `i` wyżej. */
   wirtualni: number;
   wGore: number;
+  /** Regulaminowe minimum spadków po korekcie `zmniejszaAwansWyzej` (PomZPN: mniej, gdy z ligi awansuje kolejna drużyna). */
+  spadekMin: number;
 }
 
 const rezerwyNazwa = /\s(II|III|IV)(\s|$)/;
@@ -33,7 +35,7 @@ const klasaZmienna = (nazwa: string) => /klasa (a|b|c)\b/i.test(nazwa) && !/okr�
 
 /** Prognoza dla każdej granicy ścieżki: indeks `i` = granica s.ligi[i] (wyżej) ↔ s.ligi[i+1] (niżej). `tabele[i]` — id klubów
  *  ligi `i` w kolejności tabeli (najlepszy pierwszy). null — granica bez prognozy (ostatnia liga). */
-export function prognozaGranic(s: StanGry, tabele: string[][]): (PrognozaGranicy | null)[] {
+export function prognozaGranic(s: StanGry, tabele: string[][], opcje: { bazowo?: boolean } = {}): (PrognozaGranicy | null)[] {
   const L = s.ligi.length;
   const out: (PrognozaGranicy | null)[] = s.ligi.map(() => null);
   const poz = new Map<string, number>(); // poziom klubów w trakcie rozliczenia (jak k.poziom w silniku)
@@ -49,7 +51,7 @@ export function prognozaGranic(s: StanGry, tabele: string[][]): (PrognozaGranicy
     const n = s.wymiana[i] ?? 0;
     const dolnaE = dolna.filter((id) => { const k = s.kluby[id]; return !(k?.rezerwaDla && ((i + 1) <= pozK(k.rezerwaDla) || i + 1 <= 2)); });
     const reg = regulaGranicy(s, i);
-    let awansuja: string[] = [], wirtualni = 0, spadaja: string[] = [], dodatkowe = 0;
+    let awansuja: string[] = [], wirtualni = 0, spadaja: string[] = [], dodatkowe = 0, minSpadek = reg?.spadekMin ?? 0;
     const kandydaci = gorna.filter((id) => !wGore.includes(id));
     if (i === 2 && /2\.? ?Liga|II liga/i.test(nazwaG) && rodzenstwo(nazwaG, nazwaD).length) {
       // II ↔ III liga (VI/78 art. 11): mistrz grupy awansuje (+ mistrzowie 3 pozostałych grup); 15.–18. spadają, 13.–14. utrzymują się w barażu
@@ -100,7 +102,8 @@ export function prognozaGranic(s: StanGry, tabele: string[][]): (PrognozaGranicy
       }
       const ileSpada = Math.max(0, Math.min(gorna.length - 2, bilans));
       spadaja = kandydaci.slice(kandydaci.length - ileSpada);
-      if (reg && reg.uzupelnienie !== "utrzymanie" && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2));
+      minSpadek = reg ? spadekMinEfekt(s, i, reg, wGore.length) : 0;
+      if (reg && reg.uzupelnienie !== "utrzymanie" && spadaja.length < minSpadek) spadaja = kandydaci.slice(kandydaci.length - Math.min(minSpadek, kandydaci.length - 2));
       const bilansSpadkow = Math.min(ileSpada, bilans);
       if (reg && reg.uzupelnienie !== "utrzymanie" && (!klasaZmienna(nazwaG) || LICZEBNOSC_STALA) && spadaja.length > bilansSpadkow) {
         const dod = dolnaE.filter((x) => !awansuja.includes(x)).slice(0, spadaja.length - bilansSpadkow);
@@ -109,10 +112,10 @@ export function prognozaGranic(s: StanGry, tabele: string[][]): (PrognozaGranicy
     }
     // spadkowicze do ligi niżej (tylko z jej okręgu/podokręgu)
     const doDolnej = spadaja.filter((id) => { const k = s.kluby[id]; return !!k && (trafiaDo(k, nazwaG, nazwaD) || (id === s.mojKlub && !wojLigi(nazwaD))); });
-    out[i] = { spadek: spadaja.length, awans: awansuja.length, dodatkowe, zGory: zGory.length, wirtualni, wGore: wGore.length };
+    out[i] = { spadek: spadaja.length, awans: awansuja.length, dodatkowe, zGory: zGory.length, wirtualni, wGore: wGore.length, spadekMin: minSpadek };
     for (const id of awansuja) poz.set(id, i + 1);
     for (const id of spadaja) poz.set(id, i + 2);
-    wGore = awansuja; zGory = doDolnej;
+    wGore = awansuja; zGory = opcje.bazowo ? [] : doDolnej; // bazowo (przed 1. kolejką): bez spadków zależnych z lig wyżej — tabele są jeszcze puste
   }
   return out;
 }
