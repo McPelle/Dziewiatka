@@ -194,10 +194,10 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
             <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>
               {brKity.map((k, i) => <Chip key={i} akt={brIdx === i} t={`Bramkarski ${i + 1}`} pod={brKolizja(k) ? "⚠ zlewa się z barwami" : undefined} onPress={() => setBrIdx(i)} />)}
             </View>
-            <Stroj360 komplety={brKity.map((k, i) => ({ etykieta: `Bramkarski ${i + 1}`, kit: { baza: k.baza, dodatek: k.dodatek, wzor: k.wzor }, bramkarz: true }))}
+            <Stroj360 key={`br${brIdx}`} komplety={[{ etykieta: `Bramkarski ${brIdx + 1}`, kit: { baza: brKity[brIdx].baza, dodatek: brKity[brIdx].dodatek, wzor: brKity[brIdx].wzor }, bramkarz: true }]}
               numer={1} szer={260} wys={330} osoba="manekin:kreator-br" tytul="Stroje bramkarskie" style={{ marginTop: 6, alignSelf: "center", maxWidth: "100%" }} />
             <Text style={[st.maly, { marginTop: 6 }]}>Bramkarski {brIdx + 1} — koszulka</Text><Paleta v={brKity[brIdx].baza} set={(c) => ustawBr({ baza: c })} kolory={PALETA_BR} />
-            <Text style={[st.maly, { marginTop: 6 }]}>Bramkarski {brIdx + 1} — dodatek (rękawy, wykończenia, spodenki)</Text><Paleta v={brKity[brIdx].dodatek} set={(c) => ustawBr({ dodatek: c })} kolory={PALETA_BR} />
+            <Text style={[st.maly, { marginTop: 6 }]}>Bramkarski {brIdx + 1} — dodatek (wykończenia; rękawy we wzorze „Kontrastowe rękawy”)</Text><Paleta v={brKity[brIdx].dodatek} set={(c) => ustawBr({ dodatek: c })} kolory={PALETA_BR} />
             <View style={[st.wiersz, { flexWrap: "wrap" }]}>{WZORY_BR.map(([w, n]) => <Chip key={w} akt={brKity[brIdx].wzor === w} t={n} onPress={() => ustawBr({ wzor: w })} />)}</View>
             <Text style={[st.maly, { marginTop: 6 }]}>Bramkarz musi odróżniać się od obu drużyn (PZPN) — gdy żaden z Twoich kompletów nie pasuje do meczu, sędzia każe założyć zapasową koszulkę.</Text>
           </>)}
