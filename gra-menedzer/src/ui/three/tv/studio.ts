@@ -22,6 +22,7 @@ export interface UchwytStudia {
   /** stan powtórki (studio ujęć): czy trwa, nr ujęcia, kamera, postęp czasu nagrania 0..1 */ stanPowtorki?: () => { trwa: boolean; ujecie: number; kamera: string; postep: number } | null;
   /** otoczenie meczu (otoczenieMeczu): plan wg szczebla, wymiary boiska, log reakcji trybun; wymuszenie reakcji do zrzutów */ otoczenie?: { stan: () => unknown; wymus: (typ: string) => void };
   /** próbka ruchu do testu płynności animacji: pozycje postaci na boisku [x, z] i kamery [x, y, z] w tej klatce */ ruch?: () => { t: number; p: [number, number][]; k: [number, number, number] };
+  /** próbka animacji (łatka 1.7, scripts/studio-meczu/animacja.mjs): na zawodnika [x, z, kąt, stopaL xyz, stopaP xyz, odległość od kamery] */ animacja?: () => { t: number; p: number[][] };
 }
 const czasy: number[] = []; let ost = 0;
 /** Rejestruje scenę dla studia (no-op poza studiem). Zwraca funkcję zapisu czasu klatki (wołana z pętli meczu). */

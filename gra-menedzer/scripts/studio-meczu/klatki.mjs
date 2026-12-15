@@ -34,12 +34,22 @@ await p.evaluate((dt) => { localStorage.clear(); localStorage.setItem("muzyka", 
 await p.reload({ timeout: 180000 });
 const ok = await szybkiMecz(p, { log });
 if (!ok) { log("brak sceny"); process.exit(2); }
-await p.getByText("1×").first().click({ timeout: 5000 }).catch(() => {});
+// płótno meczu w widoku (IntersectionObserver: poza ekranem scena nie rysuje), mecz w tempie 1× (start jest pauzą)
+await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); await p.waitForTimeout(800);
+if (!(await p.getByText("1×").first().click({ timeout: 15000 }).then(() => true).catch(() => false))) log("  ⚠ brak przycisku 1× — mecz może stać");
+await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
 await p.waitForTimeout(10000);
 await p.evaluate(() => { window.__wirtualny = true; });
 await p.waitForTimeout(500);
-const zrzut = () => p.evaluate((ms) => { const z = window.__studio.zrzut(); window.__krok(ms); return Promise.race([z, new Promise((r) => setTimeout(() => r(""), 20000))]); }, DT * 1000);
-const klik = async (t) => { const pr = p.getByText(t).first().click({ timeout: 5000 }).then(() => true).catch(() => false); for (let i = 0; i < 10; i++) await p.evaluate((ms) => window.__krok(ms), DT * 1000); return pr; };
+// jedna klatka: krok czasu i render (pauza/przerwa rysuje co 3. klatkę — wtedy kolejne kroki aż do renderu, maks. 6)
+const zrzut = () => p.evaluate(async (ms) => { let w = null; window.__studio.zrzut().then((u) => { w = u; });
+  for (let i = 0; i < 6 && w === null; i++) { window.__krok(ms); await new Promise((r) => setTimeout(r, 0)); } return w ?? ""; }, DT * 1000);
+// klik w przycisk kamery: na chwilę zwykły czas (Playwright czeka na stabilne klatki rAF), potem znów czas wirtualny
+const klik = async (t) => {
+  await p.evaluate(() => { window.__wirtualny = false; window.__krok(0); });
+  const ok = await p.getByText(t).first().click({ timeout: 15000 }).then(() => true).catch(() => false);
+  await p.waitForTimeout(300); await p.evaluate(() => { document.querySelector("canvas")?.scrollIntoView({ block: "start" }); window.__wirtualny = true; }); await p.waitForTimeout(300); return ok;
+};
 for (const k of KAM) {
   if (!(await klik(PRZYCISK[k] ?? k))) log("  brak przycisku", k);
   for (let i = 0; i < 20; i++) await zrzut(); // kamera dojeżdża

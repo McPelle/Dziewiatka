@@ -82,6 +82,7 @@ import { flagiOprawy, meshOprawy } from "./zasoby/oprawaRender";
 import { rysujFlage, proporcjaFlagi, naFontyFlag, naHerbFlagi } from "../flagaRysunek"; // prawdziwe flagi kibiców (napis, barwy, układ pól, symbol)
 import type { Flaga } from "../../engine/flagi";
 import type { OprawaGen } from "../../engine/generatorKibicow/typy";
+import { krokRuchu, kierunekLokalny, nowyStanRuchu, obrotCiala, type StanRuchu } from "./ruch3d/sterowanie";
 import { naTorze, napiecieSiatki, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type KsztaltSiatki, type Zagranie } from "./fizykaPilki";
 import { dnaOsoby, dnaTla } from "../../engine/dna";
 import { budowaSedziego, budowaTreneraGracza, budowaTreneraKlubu, osobaTla } from "../../engine/budowaGra"; // budowa ciała osób w 3D (sylwetka3d)
@@ -1002,6 +1003,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const slady: THREE.Mesh[] = [];
     const slad = (p: THREE.Vector3, ry: number) => { if (kd.murawa === "sztuczna") return; const m0 = slady.length >= 24 ? slady.shift()! : new THREE.Mesh(sladyGeo, sladyMat); m0.position.set(p.x + Math.sin(ry) * 0.9, 0.018, p.z + Math.cos(ry) * 0.9); m0.rotation.y = ry; m0.scale.set(0.28, 1, 1.3); if (!m0.parent) scena.add(m0); slady.push(m0); };
     const fiz = parametryMurawy(warunkiM), wolna = new WolnaPilka(DL, warunkiM);
+    const dryb: { sg?: unknown; fPop: number; vx: number; vz: number } = { fPop: -1, vx: 0, vz: 0 }; // prowadzenie piłki: stan toczenia między dotknięciami
     // hak siatek (siatkaBramki → bramka.userData.siatka): kształt i napięcie siatki w fizyce piłki (odbicie, głębokość worka) i w wybrzuszeniu po golu
     stad.grupa.traverse((o) => { const k = o.userData.siatka as KsztaltSiatki | undefined; if (!k) return; try { wolna.ustawSiatke(o.position.x < 0 ? -1 : 1, k); } catch { /* dawny box 2 m */ }
       o.traverse((n) => { if (n.name === "siatka") n.userData.wybrzuszenie = napiecieSiatki(k).wybrzuszenie; }); });
@@ -1141,7 +1143,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     for (const p of [...fotografowie, ...chlopcy.map((x) => x.p), ...sztabLawki, ...trenerzy.map((x) => x.t)]) if (p.rig) sylwetka(p, "#2b3038", "#1d2536", "#1d2536", 45);
     for (const p of medycy.flatMap((x) => [x.fizjo.p, x.lekarz.p])) if (p.rig) sylwetka(p, "#2b3038", "#1d2536", "#1d2536", 95); // siedzą — sylwetka dopiero z daleka (jak rezerwowi)
     const wszystkiePostacie = (): Postac[] => [...postacie.values(), sedzia, ...asystenci, techniczny, intruz, ...fotografowie, ...chlopcy.map((x) => x.p), ...sztabLawki, ...medycy.flatMap((x) => [x.fizjo.p, x.lekarz.p]), ...trenerzy.map((x) => x.t), ...stewardzi.map((x) => x.p), ...policja.map((x) => x.p), ...gniazdowi.map((x) => x.p), ...pirotechnicy.map((x) => x.p)];
-    const predk = new Map<Postac, number>(), predkV = new Map<Postac, THREE.Vector3>(); // bieżąca prędkość (m/s czasu gry) — przyspieszanie i hamowanie
+    const predk = new Map<Postac, number>(), predkV = new Map<Postac, THREE.Vector3>(), stanRuchu = new Map<Postac, StanRuchu>(); // bieżąca prędkość (m/s czasu gry) — przyspieszanie i hamowanie
     const lezyT = new Map<Postac, number>(); // krótkie leżenie po faulu
     let gkNurek: { p: Postac; cel: THREE.Vector3; t: number } | null = null;
     let lezacyUraz: Postac | undefined, urazT = 0, urazCiezki = false;
@@ -1372,11 +1374,28 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           const prev = tmp2.copy(pilka.position);
           if (!sg.zamach) {
             sg.tt = (sg.tt ?? 0) + dtg; sg.t = sg.tt / sg.dur;
-            if (sg.prow && n0) { // prowadzenie piłki: piłka 0,6–1,3 m przed zawodnikiem, dotknięcie co ~0,55 s
-              const ry = n0.g.rotation.y, faza = (sg.tt * 1.8) % 1;
-              if (faza < (sg.tt - dtg) * 1.8 % 1) kopniecie(0.15);
-              _pT.set(n0.g.position.x + Math.sin(ry) * (0.6 + faza * 0.7), R_PILKI, n0.g.position.z + Math.cos(ry) * (0.6 + faza * 0.7));
-              pilka.position.lerp(_pT, 1 - Math.exp(-dt * 12));
+            if (sg.prow && n0) { // prowadzenie piłki (silnik ruchu 1.7): dotknięcie w chwili wymachu nogi wiodącej (faza kroku postaci),
+              // potem piłka toczy się z oporem murawy; siła dotknięcia z prędkości i długości kroku — przy następnym dotknięciu znów jest przy nodze
+              const ry = n0.g.rotation.y, velN = predkV.get(n0), vP = velN ? Math.hypot(velN.x, velN.z) : 0, fR = n0.rig?.gen ? n0.rig.faza : undefined;
+              const AR = fiz.toczenie * 9.81 * 1.6, fK = stylPostaci(n0)?.lewonozny ? 0.92 : 0.42;
+              let dotyk = false;
+              if (dryb.sg !== sg) { dryb.sg = sg; dryb.fPop = fR ?? -1; dotyk = true; }
+              else if (fR != null) { const a0 = dryb.fPop; dotyk = a0 >= 0 && (a0 <= fR ? a0 < fK && fR >= fK : a0 < fK || fR >= fK); dryb.fPop = fR; }
+              else { const faza = (sg.tt * 1.8) % 1; dotyk = faza < (sg.tt - dtg) * 1.8 % 1; }
+              if (dotyk) {
+                kopniecie(0.15);
+                const kx = vP > 0.5 ? velN!.x / vP : Math.sin(ry), kz = vP > 0.5 ? velN!.z / vP : Math.cos(ry);
+                const L = (n0.rig?.Lkroku ?? 2.2) * (n0.g.scale.y || 1), T = vP > 0.5 ? Math.min(1.2, L / vP) : 0.6;
+                const przed = (pilka.position.x - n0.g.position.x) * kx + (pilka.position.z - n0.g.position.z) * kz;
+                const u = Math.max(0.5, vP + 0.5 * AR * T + (0.45 + vP * 0.06 - przed) / T * 0.9);
+                dryb.vx = kx * u; dryb.vz = kz * u;
+              }
+              if (dtg > 0) { const v0 = Math.hypot(dryb.vx, dryb.vz); if (v0 > 1e-4) { const k0 = Math.max(0, v0 - AR * dtg) / v0; dryb.vx *= k0; dryb.vz *= k0; }
+                pilka.position.x += dryb.vx * dtg; pilka.position.z += dryb.vz * dtg; }
+              pilka.position.y += (R_PILKI - pilka.position.y) * Math.min(1, dt * 10);
+              // smycz: piłka nigdy nie ucieka dalej niż ~2,6 m ani nie zostaje za plecami (zwrot, hamowanie) — miękkie przyciągnięcie przed stopę
+              { const ox = pilka.position.x - n0.g.position.x, oz = pilka.position.z - n0.g.position.z, dd = Math.hypot(ox, oz), pr = ox * Math.sin(ry) + oz * Math.cos(ry);
+                if (dd > 2.6 || pr < 0.1) { _pT.set(n0.g.position.x + Math.sin(ry) * 0.6, R_PILKI, n0.g.position.z + Math.cos(ry) * 0.6); pilka.position.lerp(_pT, 1 - Math.exp(-dt * 6)); } }
               if (n0.g.position.distanceTo(sg.b) < 1.2) sg.t = Math.max(sg.t, 1);
             } else if (sg.zag) {
               const z0 = sg.p.zdarzenie, doBramki = sg.strzal && (z0 === "gol" || z0 === "slupek" || z0 === "strzal" || z0 === "spalony");
@@ -1638,35 +1657,31 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           const vmax = Math.max(vMaxDod, (5.8 + ((z?.atrybuty?.szy ?? z?.umiej ?? 50) / 100) * 3.6) * (0.72 + 0.28 * kond) * (kond < 0.6 ? 0.88 : 1) * (m.min > 80 && kond < 0.6 && u.id !== odbiorca ? 0.85 : 1)); // w końcówce zmęczeni częściej chodzą
           tmp.set(tx - p.g.position.x, 0, tz - p.g.position.z);
           const dist = tmp.length();
-          // sterowanie z bezwładnością: wektor prędkości, przyspieszenie ~3,8 m/s², hamowanie ~7 m/s², skręt łukiem
+          // silnik ruchu 1.7 (ruch3d/sterowanie): strefa martwa z histerezą, dobieg z profilem hamowania, przyspieszenie malejące
+          // z prędkością, zakręt po łuku (ograniczone przyspieszenie dośrodkowe), obrót ciała sprężyną z limitem prędkości kątowej
           const wolno = m.koniec || m.karne;
           let vel = predkV.get(p); if (!vel) { vel = new THREE.Vector3(); predkV.set(p, vel); }
+          let sr = stanRuchu.get(p); if (!sr) { sr = nowyStanRuchu(p.g.rotation.y); stanRuchu.set(p, sr); }
+          if (Math.abs(Math.atan2(Math.sin(sr.kat - p.g.rotation.y), Math.cos(sr.kat - p.g.rotation.y))) > 1e-3) { sr.kat = p.g.rotation.y; sr.om = 0; } // kąt ustawiony przez scenę (mur, koniec meczu)
+          sr.vx = vel.x; sr.vz = vel.z;
           const dtRuch = wolno ? dt : sp > 0 ? Math.max(dtg, murIds.includes(u.id) ? dt : 0) : 0;
-          if (sp <= 0 && !powtAkcji && !wolno) vel.multiplyScalar(Math.max(0, 1 - 8 * dt)); // pauza — zawodnicy stają
-          else if (dtRuch > 0) {
-            const vCel = Math.min(vmax, dist * 1.6) * (wolno ? 0.45 : 1);
-            const chc = dist > 0.03 ? tmp2.copy(tmp).multiplyScalar(vCel / dist) : tmp2.set(0, 0, 0);
-            const sp0 = vel.length(), zgodnosc = sp0 > 0.5 && vCel > 0.5 ? (vel.x * chc.x + vel.z * chc.z) / (sp0 * vCel) : 1;
-            const acc = zgodnosc < 0 ? 7.5 : 3.8 + (1 - zgodnosc) * 2; // zawrócenie: najpierw hamowanie
-            const dv = chc.sub(vel), dl0 = dv.length(), lim = acc * dtRuch;
-            if (dl0 > lim) dv.multiplyScalar(lim / dl0);
-            vel.add(dv);
-          }
-          if (murIds.includes(u.id) && sp >= 4) { p.g.position.set(tx, 0, tz); vel.set(0, 0, 0); } // przy szybkim tempie mur staje od razu
+          const kPilka = Math.atan2(bx - p.g.position.x, bz - p.g.position.z);
+          const precyzyjny = u.id === nosnik || u.id === odbiorca || u.id === sgT?.kopiacy || vMaxDod > 0 || murIds.includes(u.id) || !!staly || m.karne || m.koniec;
+          const opcR = { vmax, patrz: kPilka, tylem: true, bezwl: (p.g.userData.sylwetka as { bezwl?: number } | undefined)?.bezwl ?? 1, wolno: wolno ? 0.45 : 1, start: precyzyjny ? 0.08 : 0.55, stop: precyzyjny ? 0.05 : 0.12 };
+          if (sp <= 0 && !powtAkcji && !wolno) { const k0 = Math.max(0, 1 - 8 * dt); sr.vx *= k0; sr.vz *= k0; } // pauza — zawodnicy stają
+          else if (dtRuch > 0) { const d0 = krokRuchu(sr, tmp.x, tmp.z, dtRuch, opcR); p.g.position.x += d0.x; p.g.position.z += d0.z; }
+          vel.set(sr.vx, 0, sr.vz);
+          if (murIds.includes(u.id) && sp >= 4) { p.g.position.set(tx, 0, tz); vel.set(0, 0, 0); sr.vx = sr.vz = 0; } // przy szybkim tempie mur staje od razu
           const v = vel.length(); predk.set(p, v);
-          if (dtRuch > 0) { const krokR = Math.min(dist + 0.05, v * dtRuch); if (v > 1e-4) p.g.position.addScaledVector(vel, krokR / v); }
           const vr = sp > 0 || wolno ? v : 0;
-          // kierunek ciała: w biegu — zgodnie z ruchem; obrońca cofający się wolno przodem do piłki biegnie tyłem
-          const kRuch = Math.atan2(vel.x, vel.z), kPilka = Math.atan2(bx - p.g.position.x, bz - p.g.position.z);
-          let dRoz = kRuch - kPilka; dRoz = Math.atan2(Math.sin(dRoz), Math.cos(dRoz));
-          const tylem = vr > 0.6 && vr < 4.2 && atakuje !== u.sd && !u.br && Math.abs(dRoz) > 2.2;
-          const kCel = tylem ? kPilka : vr > 1 ? kRuch : kPilka;
-          const rot0 = p.g.rotation.y;
-          { let dz = kCel - rot0; dz = Math.atan2(Math.sin(dz), Math.cos(dz)); // zwrot o ~180°: hamowanie i obrót bioder (klip) zamiast obrotu w miejscu
-            if (Math.abs(dz) > 2.3 && vr > 0.8 && vr < 4 && !tylem && p.rig && (p.poza === "bieg" || p.poza === "stoi") && ((p.g.userData.zwrotDo as number) ?? 0) < czas) { p.poza = "zwrot"; p.pozaT = 0.55; p.g.userData.zwrotDo = czas + 2.5; } }
-          obrocDo(p.g, kCel, dt * Math.max(1, Math.min(4, sp)), vr > 5 ? 6 : 9);
-          // pochylenie w łuku (do środka skrętu), proporcjonalne do prędkości kątowej i prędkości
-          { let dr = p.g.rotation.y - rot0; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); const lean = Math.max(-0.22, Math.min(0.22, -dr / Math.max(1e-3, dt) * vr * 0.02)); p.g.rotation.z += (lean - p.g.rotation.z) * Math.min(1, dt * 6); }
+          // kierunek ciała: w biegu — zgodnie z ruchem; wolno „pod prąd” — przodem do piłki (bieg tyłem, krok dostawny), z histerezą
+          const rot0 = p.g.rotation.y, dtObr = dt * Math.max(1, Math.min(4, sp));
+          { const kRuch = Math.atan2(vel.x, vel.z); let dz = kRuch - rot0; dz = Math.atan2(Math.sin(dz), Math.cos(dz)); // zwrot o ~180° w biegu: obrót bioder (klip) zamiast obrotu w miejscu
+            if (Math.abs(dz) > 2.3 && vr > 0.8 && vr < 4 && sr.patrzy < 0.3 && p.rig && (p.poza === "bieg" || p.poza === "stoi") && ((p.g.userData.zwrotDo as number) ?? 0) < czas) { p.poza = "zwrot"; p.pozaT = 0.55; p.g.userData.zwrotDo = czas + 2.5; } }
+          const om = obrotCiala(sr, dtObr, opcR); p.g.rotation.y = sr.kat;
+          // pochylenie w łuku do środka skrętu: tg α ≈ v·ω / g (część daje klip sprintu łukiem)
+          { const lean = Math.max(-0.2, Math.min(0.2, -om * vr * 0.05 * (1 - sr.patrzy))); p.g.rotation.z += (lean - p.g.rotation.z) * Math.min(1, dt * 6); }
+          const tylem = sr.patrzy > 0.5 && vr > 0.6 && kierunekLokalny(sr).przod < -0.35;
           if (p.rig) p.rig.wstecz = tylem;
           if (p.rig) { // generator ruchu: cięższy krok przy niskiej kondycji i w końcówce; bramkarz w postawie gotowości, gdy piłka blisko
             p.rig.zmeczenie = m.koniec ? 0 : Math.max(0, Math.min(1, (0.6 - kond) / 0.3 + (m.min > 75 ? (m.min - 75) / 45 : 0) * (kond < 0.75 ? 1 : 0.3)));
@@ -1674,6 +1689,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             // widoczne zmęczenie w przerwie gry: ręce na biodrach (przy jeszcze niższej kondycji — ręce na kolanach, niżej)
             p.rig.rece = !m.koniec && !m.karne && !u.br && kond < 0.62 && kond >= 0.48 && vr < 0.5 && (sp <= 0 || czekaNaKrok || Math.abs(bx - p.g.position.x) > 20) ? "biodra" : undefined;
           }
+          if (p.rig) p.rig.patrz = pilka.position; // silnik ruchu 1.7: głowa śledzi piłkę (pilkarzModel.patrzGlowa)
           anim(p, vr, dt);
           // rozgrywający „skanuje” boisko przed przyjęciem: głowa w obie strony, gdy piłka jest w drodze do niego
           if (u.id === odbiorca && p.rig && sgT && sgT.t < 0.7 && (stylGryMap.get(u.id)?.skan ?? 0) > 0.35) { skretGlowy(p, Math.sin(czas * 7 + p.faza) * 0.9 * (stylGryMap.get(u.id)?.skan ?? 0)); p.g.userData.skan = true; }
@@ -1816,7 +1832,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           tmp.set(tx - sedzia.g.position.x, 0, tzS - sedzia.g.position.z); const ds = tmp.length();
           const vS = ds > 0.3 ? Math.min(ds, 7 * Math.max(dt * (sp > 0 ? 0.25 : 0), dtg)) : 0;
           if (vS > 0) sedzia.g.position.add(tmp.normalize().multiplyScalar(vS));
-          obrocDo(sedzia.g, Math.atan2(bx - sedzia.g.position.x, bz - sedzia.g.position.z), dt, 6); vSedz = Math.min(8, vS / Math.max(1e-3, dt)); anim(sedzia, vSedz, dt); }
+          obrocDo(sedzia.g, Math.atan2(bx - sedzia.g.position.x, bz - sedzia.g.position.z), dt, 6); vSedz = Math.min(8, vS / Math.max(1e-3, dt)); if (sedzia.rig) sedzia.rig.patrz = pilka.position; anim(sedzia, vSedz, dt); }
         // kartki (kolejka): sędzia podbiega do winnego i unosi kartkę prostą ręką
         while (ostKartek < m.kartki.length) kolejkaKartek.push(m.kartki[ostKartek++]);
         if (kartkaT <= 0 && kolejkaKartek.length) { const kk = kolejkaKartek.shift()!; (kartka.material as THREE.MeshBasicMaterial).color.set(kk.typ === "czerwona" ? 0xe01010 : 0xffd600); kartkaT = 2.4; kartkaDla = postacie.get(kk.id); gwizdek(); if (stan.current.kamera === "auto") przebitka = { typ: "sedzia", t: 2.2, potem: { typ: "twarz", t: 1.6, p: kartkaDla, potem: { typ: "trener", t: 2.0, sd: s.zawodnicy[kk.id]?.klubId === m.gosc.klubId ? "gosc" : "dom" } } }; }
@@ -2174,6 +2190,11 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         zejdz(scena, "", 1);
         return wyn.sort((a, b) => b.trojkaty - a.trojkaty).slice(0, 40); },
       stanPowtorki: () => ({ trwa: powtorka > 0, ujecie: ujI, kamera: ujPowt[ujI]?.kam ?? (powtorka > 0 ? "bramka" : ""), postep: powtT1 > powtT0 ? +((powtT - powtT0) / (powtT1 - powtT0)).toFixed(3) : 0 }),
+      animacja: () => { const out: number[][] = []; const v3 = new THREE.Vector3(); // próbka animacji (łatka 1.7): pozycja, kąt ciała, stopy w świecie, odległość od kamery
+        for (const u of ukladCache) { const x = postacie.get(u.id); const k = x?.rig?.kosci; if (!x || !x.g.visible || !k?.foot_l || !k.foot_r) continue;
+          const l = k.foot_l.getWorldPosition(v3).toArray(), r = k.foot_r.getWorldPosition(v3).toArray();
+          out.push([x.g.position.x, x.g.position.z, x.g.rotation.y, ...l, ...r, x.g.position.distanceTo(cam.position)].map((v) => +v.toFixed(4))); }
+        return { t: czas, p: out }; },
       ruch: () => ({ t: czas, p: [...postacie.values()].map((x) => [+x.g.position.x.toFixed(3), +x.g.position.z.toFixed(3)] as [number, number]), k: cam.position.toArray().map((v) => +v.toFixed(3)) as [number, number, number] }),
       otoczenie: { stan: () => ({ plan: otoP, dl: DL, szer: SZ, log: rezTryb.log.slice(-40) }), wymus: (typ: string) => { if (typ === "zmiana") { const nr = (sd: "dom" | "gosc", i: number) => String(s.zawodnicy[m[sd].lawka[i] ?? m[sd].naBoisku[i]]?.numer ?? ""); kolejkaTab.push(() => rysujTab("9", nr("dom", 0))); if (!techniczny.g.visible) pokazTabR("dom", "9", nr("dom", 0)); return; } if (typ === "rozgrzewka") { rozgWymus = true; return; } if (typ === "raca") { racaM.start(DL / 2 - 12, -SZ / 2 + 4); return; } if (typ === "gol") { radoscTrenera = "dom"; radoscT = 4; } rezTryb.wymus(typ); } },
       murawa: () => wmM, murawaTest: (wzor: string, logo: boolean) => { for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: wzor as never, logo, pasy: 12 }); return true; },

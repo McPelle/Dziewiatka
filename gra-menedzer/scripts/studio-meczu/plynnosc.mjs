@@ -38,7 +38,9 @@ for (const n of PROF) {
   const ok = await szybkiMecz(p, { log });
   const w = { profil: n, nazwa: pr.nazwa, cpu: pr.cpu, budzetMs: pr.budzetMs, bledy };
   if (ok) {
-    await p.getByText("1×").first().click({ timeout: 5000 }).catch(() => {});
+    await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); await p.waitForTimeout(800); // płótno w widoku: poza ekranem scena nie rysuje (IntersectionObserver)
+    await p.getByText("1×").first().click({ timeout: 15000 }).catch(() => {});
+    await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
     const cdp = await ctx.newCDPSession(p); await cdp.send("Emulation.setCPUThrottlingRate", { rate: pr.cpu });
     await p.waitForTimeout(12000); // auto-jakość dochodzi do poziomu (co 2 s)
     await p.evaluate(() => window.__studio.reset());
