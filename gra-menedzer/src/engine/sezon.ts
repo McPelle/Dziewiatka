@@ -1437,7 +1437,11 @@ export function zagrajKolejke(s: StanGry) {
     if (gralem && s.taktyka.sklad.some((id) => s.zawodnicy[id] && jestMlodziezowcem(s.zawodnicy[id]))) s.mlodziezoweWystepy = (s.mlodziezoweWystepy ?? 0) + 1; }
   liczXIKolejki(s, mojaL, przedMecze, r + 1);
   uzgodnij(s, "inne", "kolejka-srodek");
-  if (moznaPuchar(s) && s.puchar && s.puchar.grano !== s.sezon * 100 + s.kolejka) { rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka; } // (zwykle już rozegrana w środę)
+  if (moznaPuchar(s) && s.puchar && s.puchar.grano !== s.sezon * 100 + s.kolejka) {
+    const rp = rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka; // (zwykle już rozegrana w środę)
+    // 2.0.0 kariera zawodnika: runda pucharu rozegrana w ramach kolejki to drugi mecz dnia — rejestr zawodnika liczy go osobno
+    if (s.karieraZawodnika && rp.rozegrano && rp.wynik) s.relacjaPuchar = { w: rp.wynik, nazwa: rp.nazwa ?? "Puchar Polski", licznik: s.licznikDni ?? 0, sezon: s.sezon };
+  }
   else rundaPucharuAI(s); // po odpadnięciu reszta drabinki toczy się dalej
   uzgodnij(s, "nagrody", "puchar-kolejki");
   for (const w of tydzienJezykow(s)) wiadomosc(s, w); // nauka polskiego cudzoziemców, kurs, tłumacz

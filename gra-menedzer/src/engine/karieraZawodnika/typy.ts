@@ -100,6 +100,8 @@ export interface RaportDnia {
   wpisy: string[];
   trening?: { opis: string; przyrostOvr: number; zmianaKondycji: number };
   mecz?: MeczZawodnika;
+  /** Wszystkie mecze dnia, gdy były dwa (liga + runda pucharu w ramach kolejki); `mecz` = ten z większym udziałem. */
+  mecze?: MeczZawodnika[];
   decyzja?: DecyzjaTrenera;
 }
 

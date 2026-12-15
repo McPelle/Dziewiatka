@@ -11,7 +11,10 @@ import {
   decyzjaTrenera, wolneNumery, wybierzNumer, porownanieZRowiesnikami, wygladZawodnika, naglowek, ustawAktywnosc, ustawAktywnoscDnia,
   przepisyKariery, mojZawodnik, czyKarieraZawodnika, type DaneKreatora, type TypStartu, type RaportDnia,
 } from "../../src/engine/karieraZawodnika";
-import { przygotujZTekstu } from "../../src/ui/zapis";
+import { przygotujZTekstu, zapisz, wczytaj, zapiszSlot, listaZapisow, wczytajSlot, wczytajKarieraZawodnika, listaZapisowZawodnika, wczytajSlotZawodnika } from "../../src/ui/zapis";
+import { nowaGra } from "../../src/engine/swiat";
+import { rozpocznijKariere } from "../../src/engine/sezon";
+import { SCIEZKI } from "../../src/data/sciezki";
 import { sprawdzTekst } from "../lowca-bledow/korektor";
 
 const argv = process.argv.slice(2);
@@ -93,8 +96,10 @@ function jedenScenariusz(nr: number, sc: Scen) {
     if (!(z.kondycja >= 0 && z.kondycja <= 100) || !(z.morale >= 0 && z.morale <= 100) || !(z.forma >= -5 && z.forma <= 5)) dodaj(`dzień ${dni}: kondycja/morale/forma poza zakresem (${z.kondycja}/${z.morale}/${z.forma})`);
     if (!(z.umiej > 0 && z.umiej <= z.potencjal + 0.5)) dodaj(`dzień ${dni}: OVR ${z.umiej} poza (0, potencjał ${z.potencjal}]`);
     if (z.imie !== "Jakub") dodaj(`dzień ${dni}: zmieniło się imię zawodnika (${z.imie})`);
-    if (r.mecz) {
-      const m = r.mecz; mecze += m.minuty > 0 ? 1 : 0; minuty += m.minuty; gole += m.gole;
+    let dwaMecze = 0;
+    for (const m of r.mecze ?? (r.mecz ? [r.mecz] : [])) {
+      if (r.mecze) dwaMecze++;
+      mecze += m.minuty > 0 ? 1 : 0; minuty += m.minuty; gole += m.gole;
       statusy[m.rola] = (statusy[m.rola] ?? 0) + 1;
       if (m.nota != null && !(m.nota >= 1 && m.nota <= 10)) dodaj(`nota poza 1–10: ${m.nota}`);
       if (m.minuty < 0 || m.minuty > 120) dodaj(`minuty poza 0–120: ${m.minuty}`);
@@ -102,6 +107,7 @@ function jedenScenariusz(nr: number, sc: Scen) {
       if (m.gole < 0 || m.asysty < 0 || m.gole > 6) dodaj(`mecz ${m.data}: gole/asysty ${m.gole}/${m.asysty}`);
       if (!/^\d+:\d+$/.test(m.wynik)) dodaj(`mecz ${m.data}: wynik „${m.wynik}”`);
     }
+    if (dwaMecze) { statusy.dwaMeczeDnia = (statusy.dwaMeczeDnia ?? 0) + 1; if (dwaMecze !== 2 || !r.mecze!.includes(r.mecz!)) dodaj(`dzień ${r.data}: raport z dwoma meczami niespójny`); }
     if (r.trening && r.trening.przyrostOvr > 0) treningi++;
     sprawdzTeksty(`raport ${r.data}`, [r.tytul, ...r.wpisy, ...(r.decyzja?.powody ?? [])], dodaj);
     // selektory co tydzień + akcje
@@ -122,7 +128,7 @@ function jedenScenariusz(nr: number, sc: Scen) {
   }
   if (sezonyZamkniete < SEZONY) dodaj(`rozegrano tylko ${sezonyZamkniete}/${SEZONY} sezonów w ${dni} dni`);
   // szybki mecz na końcu
-  try { const q = doNastepnegoMeczu(s); if (!q.mecz) ost.push(`szybki mecz: brak meczu w ${q.raporty.length} dniach`); } catch (e) { dodaj(`doNastepnegoMeczu: ${(e as Error).message}`); }
+  try { const q = doNastepnegoMeczu(s); if (q.mecz && (q.mecz.minuty < 0 || q.mecz.minuty > 120 || (q.mecz.minuty > 0) !== (q.mecz.nota != null))) dodaj(`szybki mecz: minuty ${q.mecz.minuty}, nota ${q.mecz.nota}`); if (!q.mecz) ost.push(`szybki mecz: brak meczu w ${q.raporty.length} dniach`); } catch (e) { dodaj(`doNastepnegoMeczu: ${(e as Error).message}`); }
   const kz = s.karieraZawodnika!;
   for (const o of kz.odtworzenia ?? []) dodaj(`strażnik musiał odtworzyć zawodnika: ${o.data} — ${o.powod}`);
   const kar = statystykiKariery(s).suma;
@@ -159,7 +165,32 @@ function zapiszWczytaj(s: StanGry, dodaj: (o: string) => void, kiedy: string): S
   return w;
 }
 
+/** Magazyn zapisów: kariera menedżera i kariera zawodnika pod osobnymi kluczami — żadna nie nadpisuje drugiej. */
+async function testMagazynu() {
+  ustawZiarno(ZIARNO);
+  const b: string[] = [];
+  const m = nowaGra("Trener Testowy", SCIEZKI.find((x) => x.id === "krakow-i")!); rozpocznijKariere(m, m.ligi[6].kluby[0]);
+  const kz = swiatDlaKreatora("krakow-i"); const kl = klubyStartowe(kz, "amator")[0];
+  stworzKariereZawodnika(kz, { imie: "Adam", nazwisko: "Magazynowy", dataUr: "01.01.2009", pozS: "NAP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId });
+  await zapisz(m); await zapisz(kz); // autozapis: menedżer, potem zawodnik
+  const wm = await wczytaj(), wz = await wczytajKarieraZawodnika();
+  if (!wm || czyKarieraZawodnika(wm) || wm.mojKlub !== m.mojKlub) b.push("autozapis menedżera nadpisany albo uszkodzony przez zapis zawodnika");
+  if (!wz || !czyKarieraZawodnika(wz) || mojZawodnik(wz).nazwisko !== "Magazynowy") b.push("autozapis zawodnika nie wczytał się");
+  const sm = await zapiszSlot(m, { nowy: true }); const sz = await zapiszSlot(kz, { nowy: true });
+  const lm = await listaZapisow(), lz = await listaZapisowZawodnika();
+  if (!lm.some((x) => x.id === sm.id) || lm.some((x) => x.id === sz.id && x.nazwa === sz.nazwa && x.nazwa.includes("Magazynowy"))) b.push("lista zapisów menedżera zawiera slot zawodnika albo nie ma swojego");
+  if (!lz.some((x) => x.id === sz.id) || lz.some((x) => x.id === sm.id && x.nazwa === sm.nazwa)) b.push("lista zapisów zawodnika niepoprawna");
+  if (czyKarieraZawodnika(await wczytajSlot(sm.id))) b.push("slot menedżera wczytał się jako kariera zawodnika");
+  if (!czyKarieraZawodnika(await wczytajSlotZawodnika(sz.id))) b.push("slot zawodnika nie wczytał się");
+  console.log(`${b.length ? "✗" : "✓"} magazyn: autozapis i sloty menedżera/zawodnika rozdzielone (${lm.length} + ${lz.length} slotów)`);
+  for (const x of b) console.log(`   ✗ ${x}`);
+  bledyRazem += b.length;
+}
+
+(async () => {
 console.log(`Tester kariery zawodnika (2.0.0): ${SEZONY} sezony, ziarno ${ZIARNO}`);
+await testMagazynu();
 SCEN.forEach((sc, i) => { if (!wybrane.length || wybrane.includes(i)) jedenScenariusz(i, sc); });
 console.log(`\n${bledyRazem ? `✗ błędów: ${bledyRazem}` : "✓ bez błędów"}`);
 process.exit(bledyRazem ? 1 : 0);
+})();

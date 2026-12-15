@@ -43,7 +43,9 @@ const r: RaportDnia = dalejDzienZawodnika(s);   // jeden dzień; przełom sezonu
 const { raporty, mecz } = doNastepnegoMeczu(s); // „szybki mecz”: przewija do najbliższego meczu drużyny i go rozgrywa
 ```
 
-`RaportDnia`: `data, typ, tytul, wpisy[], trening?, mecz?: MeczZawodnika, decyzja?: DecyzjaTrenera`.
+`RaportDnia`: `data, typ, tytul, wpisy[], trening?, mecz?: MeczZawodnika, mecze?: MeczZawodnika[], decyzja?: DecyzjaTrenera`.
+`mecze` jest tylko wtedy, gdy jednego dnia drużyna zagrała dwa mecze (runda pucharu podokręgowego rozegrana w ramach kolejki
+ligowej) — każdy ma własny wpis w rejestrze, a `mecz` to ten z większym udziałem zawodnika (minuty z protokołu zdarzeń).
 `MeczZawodnika`: `rozgrywki, rywal, dom, wynik, rezultat, rola (XI | zLawki | lawka | pozaKadra | niedostepny), minuty, gole,
 asysty, kartki, nota (1–10 | null), opisNoty`.
 
