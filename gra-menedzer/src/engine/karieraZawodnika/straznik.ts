@@ -75,16 +75,13 @@ export function synchronizujUmowe(s: StanGry, z: Zawodnik) {
   }
 }
 
-/** Przeniesienie zawodnika do klubu (punkt zaczepienia transferów 2.0.2; w 2.0.0 tylko awaryjnie: klub poza rozgrywkami,
- *  koniec akademii bez miejsca w kadrze). Świat „menedżera” przechodzi za zawodnikiem (kalendarz nowej drużyny). */
-export function przeniesDoKlubu(s: StanGry, klubId: string, druzyna: Druzyna, opcje: { zachowajUmowe?: boolean } = {}) {
+/** Zmiana drużyny zawodnika W TYM SAMYM klubie (akademia → seniorzy). Zmiana klubu to transfer (2.0.2: `przejdzDoKlubu`
+ *  po decyzji gracza w engine/kontrakty); tu inny klub zapisuje tylko `hakTransferu` (rynek.ts zamienia go w ofertę).
+ *  Zwraca false, gdy potrzebny byłby transfer. */
+export function przeniesDoKlubu(s: StanGry, klubId: string, druzyna: Druzyna, powod = "zmiana klubu", opcje: { zachowajUmowe?: boolean } = {}): boolean {
   const kz = kzStan(s); const z = s.zawodnicy[kz.zawodnikId] as Zawodnik;
+  if (klubId !== s.mojKlub) { kz.hakTransferu = { sezon: s.sezon, klubId, powod }; return false; }
   for (const k of Object.values(s.kluby)) { if (k.zawodnicy.includes(z.id)) k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id); if (k.juniorzy?.includes(z.id)) k.juniorzy = k.juniorzy.filter((x) => x !== z.id); }
-  if (klubId !== s.mojKlub) {
-    const nk = s.kluby[klubId];
-    s.trener = `${nk.trenerImie ?? "Jan"} ${nk.trenerNazwisko ?? "Nowak"}`.trim();
-    rozpocznijKariere(s, klubId);
-  }
   const k = s.kluby[s.mojKlub];
   z.klubId = k.id;
   if (druzyna === "seniorzy") { k.zawodnicy.push(z.id); z.numer = 0; } else (k.juniorzy ??= []).push(z.id);
@@ -97,4 +94,23 @@ export function przeniesDoKlubu(s: StanGry, klubId: string, druzyna: Druzyna, op
   } else synchronizujUmowe(s, z);
   s.taktyka.auto = true;
   zapamietajZawodnika(s);
+  return true;
+}
+
+/** Transfer / wypożyczenie zawodnika kariery (2.0.2, po decyzji gracza w engine/kontrakty): świat „menedżera” przechodzi
+ *  do nowego klubu (`rozpocznijKariere` — kalendarz, taktyka, trener AI nowego klubu). Akademia starego klubu zostaje
+ *  w świecie gry (rozpocznijKariere kasuje juniorów klubu, który opuszcza trener — zawodnik to nie trener). */
+export function przejdzDoKlubu(s: StanGry, klubId: string, druzyna: Druzyna, opcje: { zachowajUmowe?: boolean } = {}): boolean {
+  const kz = kzStan(s); const z = s.zawodnicy[kz.zawodnikId] as Zawodnik;
+  if (klubId !== s.mojKlub) {
+    for (const k of Object.values(s.kluby)) { if (k.zawodnicy.includes(z.id)) k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id); if (k.juniorzy?.includes(z.id)) k.juniorzy = k.juniorzy.filter((x) => x !== z.id); }
+    const stary = s.kluby[s.mojKlub];
+    const juniorzy = [...(stary?.juniorzy ?? [])]; const zapis = juniorzy.map((id) => [id, s.zawodnicy[id]] as const);
+    const nk = s.kluby[klubId];
+    s.trener = `${nk.trenerImie ?? "Jan"} ${nk.trenerNazwisko ?? "Nowak"}`.trim();
+    rozpocznijKariere(s, klubId);
+    if (stary) { stary.juniorzy = juniorzy; for (const [id, x] of zapis) if (x && !s.zawodnicy[id]) s.zawodnicy[id] = x; }
+    delete kz.hakTransferu;
+  }
+  return przeniesDoKlubu(s, klubId, druzyna, "transfer", opcje);
 }

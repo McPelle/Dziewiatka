@@ -10,7 +10,7 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
   * **działa**: moduł jest wywoływany i jego wynik dociera do zawodnika (do rejestru, profilu albo ekranu KZ);
   * **częściowo**: moduł jest wywoływany (zwykle w tle przez `dalejDzien` z `engine/dzien.ts`), ale wynik nie dociera do gracza albo nie trafia do rejestru zawodnika, albo działa tylko połowa;
   * **brak**: w KZ nie ma tego modułu, nic go nie wywołuje.
-* Tło techniczne. `dalejDzienZawodnika` (`karieraZawodnika/dzien.ts`) woła pełne `dalejDzien`, więc **cały świat menedżera liczy się w KZ**. Trener AI to `s.trener`, a `s.mojKlub` to klub zawodnika. Natomiast UI KZ (`ui/zawodnik/KarieraZawodnika.tsx`) ma tylko 5 zakładek: Profil, Tydzień, Mecze, Tabela, Dziennik. Ze wspólnego UI używa tylko `Tabela`, `Herb`, `Twarz` (2D) i komponentów `ds/`. Dlatego większość modułów ma stan „częściowo”: liczą się, ale gracz ich nie widzi.
+* Tło techniczne. `dalejDzienZawodnika` (`karieraZawodnika/dzien.ts`) woła pełne `dalejDzien`, więc **cały świat menedżera liczy się w KZ**. Trener AI to `s.trener`, a `s.mojKlub` to klub zawodnika. Natomiast UI KZ (`ui/zawodnik/KarieraZawodnika.tsx`) miało przed 2.0.0 tylko 5 zakładek: Profil, Tydzień, Mecze, Tabela, Dziennik (od 2.0.0 także „Świat” — patrz „Stan podpięć 2.0.0”). Ze wspólnego UI używa tylko `Tabela`, `Herb`, `Twarz` (2D) i komponentów `ds/`. Dlatego większość modułów ma stan „częściowo”: liczą się, ale gracz ich nie widzi.
 * **Łatka:** 2.0.0 to proste podpięcie bez nowych ekranów (reuse istniejącego ekranu lub komponentu, selektor, refaktor). 2.0.1 to szatnia i trener. 2.0.2 to kontrakty i transfery. 2.0.3 to mecz z oczu zawodnika. 2.0.4 to kadra, media i sponsorzy. 2.0.5 to koniec kariery. 2.0.6 to smaczki. „—” oznacza, że nic nie trzeba robić (działa) albo że element nie dotyczy zawodnika.
 
 ---
@@ -31,7 +31,7 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Siła klubów, kalibracja, model wyniku (`silaKlubow.ts`, `kalibracja.ts`, `modelWyniku/`) | tło | działa | nic | — |
 | Branding lig, logo ligi (`generatorBrandinguLig/`, `ui/LogoLigi.tsx`) | częściowo | brak (KZ pokazuje samą nazwę ligi) | logo ligi w profilu i tabeli | 2.0.0 |
 | Mapa województwa (`ui/MapaWojewodztwa.tsx`, `ui/WyborRegionu.tsx`, `menu/Mapa3D.tsx`) | tak (wybór ścieżki startu) | brak (kreator ma własną listę `sciezkiStartowe`) | użyć wspólnego wyboru regionu w kreatorze | 2.0.0 |
-| Własny klub (`wlasnyKlub.ts`, `ui/KreatorKlubu.tsx`) | nie: decyzja założyciela klubu | brak | nie dotyczy | — |
+| Własny klub (`wlasnyKlub.ts`, `tworzenieKlubu.ts`, `ui/KreatorKlubu.tsx`) | tak: „Zacznij w swoim klubie” | działa (ten sam kreator klubu, lustro kreatora zawodnika — patrz „Kreator klubu = lustro kreatora zawodnika”) | nic | 2.0.0 |
 
 ## 2. Puchary i UEFA
 
@@ -403,6 +403,159 @@ Wszystkie elementy szatni liczy jeden moduł, a oba tryby czytają je jednym sel
 | 25 | `ui/zawodnik/KreatorZawodnika.tsx`: wybór ścieżki z listy | `ui/WyborRegionu.tsx`, `ui/MapaWojewodztwa.tsx`, `ui/NowaGra.tsx` | |
 | 26 | `selektory.ts: wolneNumery` | `swiat.ts: zmienNumer, uzupelnijNumery` (numery zastrzeżone) | Częściowo ta sama logika zajętości numerów. |
 
+### Stan duplikatów po 2.0.0 (usunięte = kod KZ woła wspólny moduł)
+
+| # | Stan | Jak |
+|---|---|---|
+| 1 | usunięte | `ligaJuniorow.ts: xiJun` wyeksportowana; `trener.ts` woła ją bezpośrednio (brak `xiJuniorow`) |
+| 2 | usunięte | `decyzjaTrenera` bierze tytuł i wyjaśnienie z `asystentPrzepisow.dlaczegoNieGra` (bez podstawy prawnej w UI) |
+| 3 | usunięte | trening 1:1 = plan indywidualny generatora treningów (`generatorTreningu/indywidualne.ts: ustawPlanIndywidualny, indywidualneDnia`; limit sztabu `limitPlanow`, losowość deterministyczna, ryzyko urazu `trening.ts: kontuzjaTreningowa` + `losZ`); seniorzy rozliczani we wspólnym dniu treningowym, juniorzy tą samą funkcją po zajęciach akademii |
+| 4 | usunięte (seniorzy) | cele seniora = IPR `statystykiLigowe/plan.ts` (`propozycjeCelow`, `ustalPlan`, `postepPlanu`, rozliczenie `rozliczPlany`); akademia: cele ligi juniorów zostają, bo IPR liczy tylko ligę seniorów → IPR juniorów 2.0.1 |
+| 5 | usunięte | sumy sezonu i kariery: `statystykiLigowe` (`segmentySezonu`, `wierszeKariery` — wszystkie rozgrywki) i liczniki ligi juniorów (`z.jun`, `z.junKariera`); `kz.mecze` to tylko dziennik meczów do raportów |
+| 6, 7 | częściowo | protokół meczu nadal czytany w `udzialZProtokolu` tylko do raportu dnia (dwa mecze jednego dnia); liczby — patrz 5 → 2.0.3 (mecz z oczu zawodnika: `kartaMeczu`) |
+| 8, 9 | do zrobienia | 2.0.1 (karta zawodnika menedżera w trybie odczytu) |
+| 10 | usunięte | `dzisData = dataBiezaca` (engine/dzien.ts) |
+| 11 | usunięte | `isoData = planDnia.kluczDnia`; format dd.mm.rrrr nazwany `dataWpisu` (bez kolizji z `dzien.ts: fmtData`) |
+| 12 | usunięte | dziennik zawodnika = `dziennik.ts: zapiszMoment` (klucz „kz|n”, debiut = moment „debiut”); w KZ momenty trenera AI i kronika klubu nie trafiają do dziennika gracza |
+| 13–16 | do zrobienia | 2.0.6 (smaczki kreatora: wiek z `urodziny/`, gwiazdki akademii z `akademia/certyfikacja.ts`, numer z `nadajNumerNowemu`) |
+| 17 | częściowo | `WIEK_SENIORA`/`WIEK_KONCA_AKADEMII` = stałe silnika (`mecz.ts: WIEK_GRY_SENIORA`, `juniorzy.ts: WIEK_MAKS_JUNIORA`); umowa szkoleniowa wpisywana w `akademia/umowy.ts: podpiszUmoweSzkoleniowa`; teksty przepisów przez `bezZrodel` |
+| 18 | częściowo | j.w.; równoległy `kz.umowa` (opis) zostaje do 2.0.2 (kontrakty) |
+| 19 | usunięte | brak awaryjnego dopisania: przy pełnej kadrze klub robi miejsce jak każdy klub AI (`kadryLimity/ai.ts: porzadkujKadreAI`), potem `promujJuniora`; inaczej punkt zaczepienia `hakTransferu` |
+| 20 | usunięte | `przeniesDoKlubu` nie woła `rozpocznijKariere` i nie kasuje akademii: zmienia tylko drużynę w klubie; zmiana klubu = `hakTransferu` (2.0.2) |
+| 21 | uzasadnione | pętla „do meczu” to kolejne wywołania wspólnego `dalejDzien` (przez `dalejDzienZawodnika`), bo każdy dzień daje raport zawodnika; świat liczy się identycznie; przewijanie „do daty” → 2.0.1 |
+| 22 | usunięte | `pilnujSwiata` bez ochron: zarząd ocenia normalnie, trener AI przyjmuje propozycję przedłużenia (`przyjmijPropozycjeTrenera`), zwolniony → `data/trenerzy.ts: zwolnijTreneraAI` (następca jak w każdym klubie AI), osiągnięcia trenera (`osiagniecia.ts`) wyłączone w KZ |
+| 23–26 | do zrobienia | 2.0.1–2.0.3 (ekrany menedżera w trybie odczytu, mecz z oczu zawodnika) |
+| nowe | wspólne | kreator wyglądu zawodnika (`ui/zawodnik/KreatorWygladu`, `engine/tworzenieZawodnika`) w obu trybach; kreator klubu (`ui/KreatorKlubu`, `ui/klub/*`, `engine/tworzenieKlubu`, `engine/wlasnyKlub`) w ścieżce „Zacznij w swoim klubie”, lustro kreatora zawodnika na wspólnej ramie `ui/kreator/Ramka` |
+
+
+### Stan podpięć 2.0.0 (76 wierszy z łatką 2.0.0)
+
+„zrobione” = działa w 2.0.0 (w kolumnie łatki tabel powyżej zostaje historyczne „2.0.0”); pozostałe przesunięte do wskazanej łatki.
+Razem — 2.0.1: 9, 2.0.2: 1, 2.0.3: 9, 2.0.4: 3, 2.0.6: 9, częściowo: 2, uzasadnione: 1, zrobione: 42.
+
+| Element | Stan | Jak / dokąd |
+|---|---|---|
+| Awanse, spadki, baraże | 2.0.3 | mecz barażowy w rejestrze zawodnika razem z meczem z oczu zawodnika |
+| Przegląd wszystkich lig | zrobione | zakładka „Świat” → „Wszystkie ligi” (`PrzegladLig` na kopii stanu) |
+| Serwis „Wiadomości z kraju” | zrobione | „Świat” → „Wiadomości z kraju” (`SerwisKraj`, `PrasaKibice`, `Reprezentacja`) |
+| Encyklopedia | zrobione | „Świat” → „Encyklopedia” |
+| Branding lig, logo ligi | 2.0.6 | logo ligi w profilu i tabeli (smaczek) |
+| Mapa województwa | 2.0.6 | wspólny wybór regionu w kreatorze (dziś lista klubów startowych + „Zacznij w swoim klubie” ze wspólnym kreatorem klubu) |
+| Puchar Polski i puchary ZPN | zrobione (ekran) | „Świat” → „Puchar” (`PucharEkran`: drabinka i wyniki); osobny hak `relacjaPuchar` zostaje do 2.0.3 |
+| Puchary europejskie | zrobione (ekran) | „Świat” → „Puchary europejskie” (`EuropejskiePuchary`) |
+| Superpuchar | 2.0.3 | Superpuchar jako mecz silnika ze składem — z meczem z oczu zawodnika |
+| Puchar juniorów | 2.0.3 | mecze pucharu juniorów w rejestrze dnia (liczniki `z.jun` już je liczą — statystyki sezonu są kompletne) |
+| Sparingi lato, zima i w sezonie | 2.0.3 | sparingi jako dni meczowe zawodnika |
+| Ekran reprezentacji | zrobione | „Świat” → „Reprezentacje” (`EkranReprezentacji`, leniwy jak w menedżerze) |
+| Skład akademii, liga juniorów U-17/U-19 | zrobione | `xiJun` wyeksportowana i wołana bezpośrednio (duplikat 1) |
+| Powołanie z akademii | zrobione | bez awaryjnego dopisania; `porzadkujKadreAI` + `promujJuniora`, inaczej `hakTransferu` (duplikat 19) |
+| Młodzieżowiec | 2.0.1 | powód „młodzieżowiec” w decyzji trenera (szatnia i trener) |
+| Przepisy kariery zawodnika | częściowo | teksty przez `bezZrodel`; scalenie z `przepisyPzpn/` → 2.0.1 |
+| Moduł i ekran „Przepisy PZPN” | zrobione (ekran) | „Świat” → „Przepisy i regulaminy” (`PrzepisyPzpn`); rozdział „status zawodnika” → 2.0.2 |
+| Asystent przepisów „dlaczego nie gra” | zrobione | `decyzjaTrenera` używa `dlaczegoNieGra` (duplikat 2) |
+| Limity kadr i zgłoszenie | zrobione | dopisywanie do kadry tylko mechanizmami kadr (duplikat 19) |
+| Extranet, karta zawodnika, badania, ITC | 2.0.2 | karta zawodnika z Extranetu razem z kontraktami |
+| Wydział Gier i dyscyplina | zrobione | „Świat” → „Wydział gier” (`WydzialGier`, `WydzialDyscypliny`) |
+| Fair play | zrobione | zakładka „Tabela” to wspólna `Tabela` z klasyfikacją fair play |
+| Sprawy związkowe | zrobione | „Świat” → „Sprawy związkowe” |
+| Okres przygotowawczy: urlop, obóz, testy, sparingi | 2.0.1 | okres przygotowawczy w „Tydzień” (obóz, testy, urlop) z trenerem |
+| Kalendarz miesiąca | zrobione | „Świat” → „Kalendarz” (`KalendarzMiesiac` na kopii — bez planu dnia menedżera) |
+| Plan dnia drużyny | 2.0.1 | plan trenera w „Tydzień” |
+| Przewijanie | uzasadnione | pętla „do meczu” = kolejne `dalejDzien` (duplikat 21); przewijanie do daty → 2.0.6 |
+| Godzina meczu | zrobione | godzina meczu w „Tydzień” (tytuł dnia z `planTygodnia`: „Mecz ligowy · godz. …”) |
+| Pogoda dnia | 2.0.6 | pogoda w „Tydzień” i w raporcie |
+| Edytor wyglądu | zrobione | wspólny edytor wyglądu (`ui/zawodnik/KreatorWygladu`, `engine/tworzenieZawodnika`) w obu trybach |
+| Twarz i portret 3D | zrobione | portret 3D w kreatorze (portret, twarz z bliska, sylwetka 3D) i w galerii „Jak wyglądałem” |
+| Starzenie twarzy i ciała | zrobione | starzenie w portrecie i galerii (`generatorStarzenia`) |
+| Karnacja | zrobione | karnacja w edytorze wyglądu (z DNA, do zmiany) |
+| Komplety, kołnierze, ubiór wg pogody | zrobione (podgląd) | „Świat” → „Stroje” (`Stroje` klubu); koszulka z nazwiskiem → 2.0.6 |
+| Naszywki rozgrywek | 2.0.6 | naszywki w podglądzie stroju |
+| Reklamy na stroju | 2.0.6 | reklamy w podglądzie stroju |
+| Korki i sprzęt osobisty | zrobione | `SprzetZawodnika` w profilu |
+| Urazy w dniach i etapy powrotu | 2.0.3 | typ urazu i etapy powrotu w profilu (z raportem meczu i fizjo) |
+| Obciążenia ACWR i wellness | częściowo | trening 1:1 ma ryzyko urazu (`kontuzjaTreningowa`) i limit; ACWR zawodnika → 2.0.1 |
+| Urazy wzrostowe juniora | 2.0.1 | urazy wzrostowe na karcie wychowanka |
+| Rejestr meczów zawodnika | zrobione | jedno źródło liczb: `statystykiLigowe` + liczniki ligi juniorów; `kz.mecze` tylko dziennik meczów (duplikat 5) |
+| Statystyki ligowe: minuty wg rozgrywek, oceny, forma, kartki | zrobione | sezon i kariera z `odczyt.ts` (`segmentySezonu`, `wierszeKariery`) |
+| Plany rozwoju | zrobione | cele seniora = IPR (`plan.ts`); akademia — cele ligi juniorów (IPR juniora → 2.0.1) |
+| Liga w liczbach, raport dyrektora sportowego | zrobione | „liga w liczbach” — w zakładce „Tabela” (wspólna `Tabela`) |
+| Wykresy zawodnika | zrobione | `PierscienOVR` w sekcji „Atrybuty” |
+| Statystyki w barwach klubu | 2.0.6 | statystyki w barwach klubu |
+| Relacja i karta meczu | 2.0.3 | `Relacja` i karta meczu — mecz z oczu zawodnika |
+| Cele sezonu | zrobione | patrz plany rozwoju (IPR) |
+| Nagrody indywidualne, galeria sław, medale | 2.0.4 | nagrody i galeria sław w profilu (media) |
+| Historia kariery | zrobione | `HistoriaKariery` (z `z.kariera`) w profilu |
+| Skrzynka wiadomości | 2.0.4 | filtrowany feed skrzynki w Dzienniku (media) |
+| Prasa lokalna po meczu | zrobione | „Świat” → „Wiadomości z kraju” (`PrasaKibice`) |
+| Taktyka, role i instrukcje | 2.0.3 | rola i instrukcje indywidualne w raporcie przedmeczowym |
+| Sędziowie | 2.0.3 | sędzia w raporcie meczu |
+| Derby | 2.0.3 | oznaczenie derbów w meczach |
+| Trening klubowy: fokus, intensywność, mikrocykl | 2.0.1 | fokus trenera w „Tydzień” |
+| Trening indywidualny 1:1 | zrobione | wspólny plan indywidualny z limitem i deterministyczną losowością (duplikat 3) |
+| Nauka nowej pozycji | 2.0.1 | nauka nowej pozycji (rozmowa z trenerem) |
+| Akademia rozszerzona: szkoła, rodzina, testy motoryczne, wiek biologiczny, ścieżka rozwoju | 2.0.1 | akademia rozszerzona na karcie wychowanka |
+| Ekran akademii | zrobione | „Świat” → „Akademia” (U-17 i U-19, kopia stanu) |
+| Eksport do pliku | zrobione | „Świat” → „Zapisz jako…” (`ZapiszGre`: slot, nowy, plik) |
+| Ustawienia grafiki i motywu | zrobione | „Świat” → „Grafika” (`UstawieniaGrafiki` z hubu menedżera) |
+| Boczny pasek na komputerze, skróty 1–6, swipe, chowany pasek | 2.0.6 | boczny pasek i skróty na komputerze |
+| Nagłówek ze sceną 3D | 2.0.6 | nagłówek ze sceną 3D |
+| Hub „Więcej” | zrobione | zakładka „Świat” (`ui/zawodnik/SwiatZawodnika.tsx`): 19 kafli, ekrany menedżera na kopii stanu, baner „tylko do odczytu” |
+| Panel dnia, karta dnia, przejście dnia | 2.0.6 | wspólny panel i przejście dnia |
+| Podsumowanie sezonu | 2.0.4 | plansze sezonu (z mediami) |
+| Zdjęcie drużyny | zrobione | „Świat” → „Zdjęcia drużyny” |
+| Karta kolekcjonerska i album | zrobione | `KartaKolekcjonerska` w profilu; „Świat” → „Album kart” |
+| Biografia | 2.0.1 | biografia z danych kreatora |
+| Dziennik | zrobione | `dziennik.ts: zapiszMoment` (duplikat 12) |
+| Profil zawodnika menedżera | 2.0.1 | profil menedżera w trybie odczytu (karta, duplikaty 8–9) |
+| Autorzy zdjęć i licencje | zrobione | „Świat” → „Licencje i autorzy zdjęć” |
+| Muzyka | zrobione | „Świat” → „Muzyka i dźwięk” (`Odtwarzacz`) |
+| Ustawienia dźwięku | zrobione | „Świat” → „Muzyka i dźwięk” (`UstawieniaDzwieku`) |
+| Teksty bez źródeł | zrobione | `bezZrodel` w ekranach KZ (ryzyko 9) |
+
+### Kreator klubu = lustro kreatora zawodnika (2.0.0)
+
+Oba kreatory stoją na jednej ramie `ui/kreator/Ramka.tsx`: suwak, wybór, sekcje pól, panel podglądu z osią czasu,
+gotowe ustawienia z cofnięciem, siatka propozycji, karta wpływu, lista błędów i pasek kroków. Poprawka w ramie zmienia oba kreatory.
+Schemat pól ma wspólny typ `PoleKreatora` (`engine/tworzenieKlubu.ts`, a `wygladSchemat.PoleWygladu` to jego alias).
+Kreator klubu to jeden komponent (`ui/KreatorKlubu.tsx` + `ui/klub/*`) w karierze menedżera (NowaGra → „Własny klub”)
+i w karierze zawodnika („Zacznij w swoim klubie”). Sprawdza to `scripts/parytet-trybow/tester.ts`, sekcja 8.
+
+| Kreator zawodnika | Kreator klubu |
+|---|---|
+| `ui/zawodnik/KreatorZawodnika.tsx`: kroki Start · Klub · Zawodnik · Twarz · Wygląd | `ui/KreatorKlubu.tsx`: kroki Start · Liga · Klub · Herb · Wygląd |
+| Start: ścieżka (akademia U-17 / U-19 / amator / własny klub), `KartaWyboru` | Start: archetyp (wiejski, miejski, akademia, ambitny, robotniczy, kibicowski, „od zera z DNA”), `KartaWyboru` |
+| Klub: wybór klubu startowego i numeru | Liga: wybór klubu, którego miejsce zajmuje nowy klub, albo dołączenie do klasy A–C (regulamin PZPN, `ligaOtwarta`) |
+| Zawodnik: imię, nazwisko, data urodzenia, pozycja, noga, wzrost | Klub: nazwa (+ podpowiedź), skrót, miasto, rok założenia, stadion, przydomek, motto, grupa kibiców, historia |
+| Twarz: `WyborTwarzy` (6 unikalnych DNA, „Pokaż inne”) | Herb: `WyborHerbu` (6 unikalnych DNA klubu, „Pokaż inne”), monogram, własny plik herbu |
+| Wygląd: `EdytorWygladu` | Wygląd: `EdytorKlubu` |
+| `useKreatorWygladu` (DNA → wartości bazowe, zmiany) | `useKreatorKlubu` (DNA klubu → wartości bazowe, zmiany) |
+| `propozycjeTwarzy` (unikalne w świecie) | `propozycjeHerbow` (herb i barwy unikalne w lidze) |
+| `POLA_WYGLADU`, 6 zakładek: Głowa · Twarz · Włosy · Ciało · Detale · Sprzęt | `polaKlubu`, 6 zakładek: Herb · Barwy · Stroje · Stadion · Tożsamość · Zarząd |
+| `wartosciBazowe(dna, wzrost, wiek)` | `wartosciBazoweKlubu(dna, poziom, rywale)` |
+| Gotowe: Losuj, Losuj twarz, Losuj ciało, Podobny do rodzica, Cofnij, Z DNA | Gotowe: Losuj, Losuj herb, Losuj barwy, W stylu regionu, Cofnij, Z DNA (+ archetypy na starcie) |
+| Podgląd: Portret · Twarz z bliska · Sylwetka 3D | Podgląd: Herb · Strój na zawodniku 3D (domowy, wyjazdowy, trzeci, bramkarskie) · Stadion 3D |
+| Oś czasu: wiek 18–50 (starzenie, `generatorStarzenia`) | Oś czasu: dziś, +5 … +50 lat (`etapKlubu`: rozbudowa trybun, dach, maszty, jubileusze, gwiazdki w herbie) |
+| Suwaki (np. nos, waga, siwienie od) i wybory (fryzura, kolor…) | Suwaki (pojemność, gwiazdki, akademia) i wybory (kształt, podział, godło, wstęga, barwy, wzory strojów, murawa, trybuny…) |
+| Wzrost / BMI (suwak w kroku Zawodnik) | Pojemność stadionu (suwak w zakresie szczebla, `zakresPojemnosci`) |
+| `KartaWplywu` z `wplywWygladu` (łagodny wpływ budowy na grę) | `KartaWplywu` z `wplywKlubu` (budżet startowy, renoma, frekwencja, obiekty) |
+| `walidujWyglad` + unikalne DNA | `walidujKlub`: nazwa i skrót bez duplikatów, brak marek i prawdziwych klubów, herb + barwy nie jak klub ligi, kontrast barw, rok 1880–sezon |
+| `ListaBledow`, `PasekKrokow` „Rozpocznij karierę” | `ListaBledow`, `PasekKrokow` „⚽ Zakładamy klub!” |
+| Zapis: `z.dna` + `z.wyglad` (`nadajWyglad`) | Zapis: `klub.projektKlubu {dna, v}` + `strojePola`, `herbProjekt`, `strojeBramkarskie` (`projektKlubu` → `stworzWlasnyKlub`) |
+| Rejestr wyglądu po wczytaniu (`ustawWygladOsoby`) | Rejestr strojów i barw po wczytaniu (`zarejestrujBarwy` → `rejestrujStrojePola`, `rejestrujStrojeBramkarskie`) |
+
+Elementy kreatora zawodnika, które nie mają odpowiednika w kreatorze klubu:
+
+| Element zawodnika | Dlaczego nie ma odpowiednika w klubie |
+|---|---|
+| Data urodzenia i wiek z limitami ścieżki | Klub ma rok założenia (1880–sezon). Nie ma limitów wieku, bo regulamin nie ogranicza wieku klubu. |
+| Pozycja, lepsza noga, numer na koszulce | To cechy piłkarza. Klub dostaje kadrę z generatora (`nowyZawodnik`), a każdego zawodnika można potem edytować wspólnym `EdytorZawodnika`. |
+| „Twarz z bliska” (zbliżenie 3D) | Klub nie ma twarzy. Na tym miejscu jest „Strój na zawodniku 3D”: wszystkie komplety na postaci, obrót o 360°. |
+| „Podobny do rodzica” (gotowe ustawienie) | Klub nie ma rodziców. Odpowiednik to „W stylu regionu”: barwy najczęstsze w lidze. |
+| Unikalność DNA w całym świecie | Herb i barwy muszą być unikalne w lidze, a nazwa w całym świecie. W Polsce te same barwy ma wiele klubów w różnych regionach (biało-czerwone, biało-niebieskie), więc wymóg unikalności w całym świecie byłby nierealistyczny. |
+| Starzenie twarzy i ciała z sezonu na sezon (zapis wyglądu na każdy sezon) | Oś czasu klubu to tylko podgląd możliwej drogi. Stadion w grze rozbudowuje się decyzjami (ekrany stadionu i finansów), a nie automatycznie. |
+
+Tylko w kreatorze klubu: własny plik herbu (PNG). Zawodnik nie ma zdjęcia z pliku, bo twarz 3D musi się starzeć z DNA.
+
 ## Ryzyka
 
 1. **Świat menedżera liczy się bez menedżera.** `dalejDzien` w KZ woła wszystkie moduły decyzyjne (sponsorzy, budowy, życie klubu, reżyser, sztab, finanse, konferencje, oferty pracy). Decyzje czekające na menedżera nigdy nie dostają odpowiedzi, a skrzynka puchnie (ratuje ją tylko `przytnijSkrzynke`). Do tego trofea, historia, osiągnięcia (`sezon.ts:1448`) i dziennik trenera AI zapisują się jako dorobek „gracza” w zapisie KZ.
@@ -418,6 +571,22 @@ Wszystkie elementy szatni liczy jeden moduł, a oba tryby czytają je jednym sel
 11. **Wydajność.** `porownanieZRowiesnikami` skanuje wszystkich zawodników świata przy każdym renderze profilu. `xiJuniorow` i `skladJun` liczą się kilka razy na dzień. `kz.kopia` to pełna kopia zawodnika w każdym zapisie.
 12. **Praca w toku w drzewie.** Niezacommitowane zmiany w `generatorStarzenia/*`, `wygladOsoby.ts` i `three/twarz3d.ts` dotyczą wyglądu w obu trybach. Inwentaryzacja dotyczy HEAD plus tych zmian; stan edytora wyglądu jest „częściowo”.
 13. **Reuse ekranów menedżera.** `ProfilZawodnika`, `KalendarzMiesiac`, `PucharEkran`, `Akademia`, `Sztab` i inne zawierają akcje menedżera (wystaw na listę, rozmowa, plan dnia, kontrakt). Przy podpinaniu do KZ potrzebny jest tryb tylko do odczytu, inaczej gracz zawodnik dostanie uprawnienia menedżera.
+
+### Stan ryzyk po 2.0.0
+
+1. częściowo — osiągnięcia i dziennik trenera AI nie trafiają do gracza; trofea i historia klubu zostają jako dane świata (nie profil zawodnika).
+2. usunięte — patrz duplikat 22.
+3. częściowo — strażnik zostaje jako kontrola spójności zawodnika; koniec kariery tylko z wyboru gracza (2.0.5: brak ofert). Zawodnik gracza jest w `swiat.ts: chronieniZawodnicy`, więc porządkowanie kadr, rynek, emigracja i licytacje go nie ruszają (decyzje o nim — gracz, 2.0.2); test 27 sezonów (23→50 l.) sprawdza, że strażnik nie musi go odtwarzać.
+4. usunięte — patrz duplikat 20.
+5. usunięte — patrz duplikat 5.
+6. usunięte — patrz duplikat 3.
+7. do zrobienia — 2.0.1 (biografia z kreatora, wydarzenia życia jako decyzje).
+8. usunięte — patrz duplikat 19.
+9. usunięte w ekranach KZ — `bezZrodel` na tekstach przepisów, bez nazwy „serwisu” wyceny.
+10. usunięte — patrz duplikaty 10, 11.
+11. do zrobienia — 2.0.1.
+12. nieaktualne — praca zacommitowana.
+13. usunięte — ekrany menedżera w KZ (zakładka „Świat”, `Tabela` z profilami i klubami) dostają kopię stanu (`SwiatZawodnika.tsx: kopiaDoOdczytu`) i baner „tylko do odczytu”; tester parytetu (sekcja 7) pilnuje, że żaden z nich nie dostaje żywego stanu (poza zapisem do pliku i ustawieniami urządzenia).
 
 ---
 

@@ -41,3 +41,18 @@ dla każdego typu postaci z twarzą: zawodnik, sztab, pracownik klubu, sędzia, 
 (`podglad/typy.ts`). Unikalność twarzy: `scripts/latka166/test_unikalnosc.ts` (10 000 osób, parametry) i
 `scripts/latka166/test_unikalnosc_swiata.ts` (cała populacja światów wszystkich ścieżek, kolizje DNA przed i po strażniku
 `engine/dna.zapewnijDna`, który od 1.6.6 pilnuje też trenera gracza, trenerów AI i puli sędziów).
+
+## Zawodnik z kreatora kariery zawodnika (łatka 2.0.0)
+
+Kariera zawodnika używa dokładnie tego samego generatora: portret i 3D (`three/twarzParametry.parametryTwarzy` →
+`generatorStarzenia: starzenieTwarzy, genyStarzenia, stylWCzasie`, profil z `dna.profilWygladu`), sylwetka
+(`starzenieCiala`), historia osoby (`historia.ts`: stres, ślady) i wygląd z edytora (`wygladOsoby.ts`). Geny starzenia
+(siwienie, zakola, zmarszczki) ustawia się w kreatorze (zakładki Włosy i Twarz). Bez limitu wieku — gra do 50 lat i dłużej.
+
+```
+npx tsx scripts/kariera-zawodnika/test_starzenie.ts                       # akademia U-17, 15 l., 20 sezonów
+npx tsx scripts/kariera-zawodnika/test_starzenie.ts --start amator --sezony 27   # amator 23 → 50 l.
+node scripts/starzenie/arkusz.mjs starzenie_zawodnika --plik zawodnik --dane <json> --dane2 <json> --sz 150
+```
+Test sprawdza: wiek +1 na sezon, siwiznę i Norwood niemalejące, spadek atrybutów po szczycie, zapis/wczytanie z pustymi
+rejestrami (ta sama twarz), brak przymusowej emerytury i brak odtworzeń przez strażnika.

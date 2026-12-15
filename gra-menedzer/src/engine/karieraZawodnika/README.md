@@ -10,16 +10,22 @@ Import: `import { … } from "src/engine/karieraZawodnika"` (plik `index.ts`).
 
 * `s.mojKlub` = klub zawodnika, więc kalendarz, terminarz i liga juniorów liczą się dla jego drużyny.
 * „Menedżer” świata to trener AI klubu (`s.trener`): skład seniorów co kolejkę ustala asystent AUTO
-  (`s.taktyka.auto = true`, `generatorTaktyki`). Strażnik świata nie pozwala go zwolnić (`zwolniony`, zarząd, umowa trenera).
-* Akademia: zawodnik jest w `Klub.juniorzy`, gra w lidze juniorów (`ligaJuniorow.ts`) — jedenastka wg OVR (`xiJuniorow`).
+  (`s.taktyka.auto = true`, `generatorTaktyki`). Świat 1:1: zarząd ocenia trenera normalnie, propozycje przedłużenia trener
+  przyjmuje (`sezon.ts: przyjmijPropozycjeTrenera`), a zwolnionego zastępuje nowy trener AI (`data/trenerzy.ts: zwolnijTreneraAI`)
+  — `dzien.ts: pilnujSwiata`. Kadrę klubu porządkuje jak każdy klub AI (`kadryLimity/ai.ts: porzadkujKadreAI`).
+* Akademia: zawodnik jest w `Klub.juniorzy`, gra w lidze juniorów (`ligaJuniorow.ts`) — jedenastka wspólną `xiJun`.
   Od 16 lat trener pierwszego zespołu może go powołać (`powolanieZAkademii`, raz w tygodniu). Na koniec wieku juniora
-  (19 l.) przechodzi do seniorów (wymuszone powołanie albo przeniesienie).
-* Strażnik zawodnika (`straznik.ts`): kopia po każdym dniu; moduły świata, które usuwają/przenoszą zawodników
-  (akademia, rynek, wyjazdy), nie mogą ruszyć „Mojego zawodnika”. Każde odtworzenie trafia do `kz.odtworzenia`
-  (tester liczy je jako błąd). Legalne zmiany klubu (2.0.2: transfer, wypożyczenie, powrót, koniec umowy) przechodzą przez
-  `rynek.ts` i wspólny moduł `engine/kontrakty` — świat „menedżera” idzie za zawodnikiem (`przeniesDoKlubu` z zachowaniem umowy).
-* Statystyki: własny rejestr meczów (`kz.mecze`, `kz.biezace`, `kz.historia`) z różnicy liczników silnika
-  (`statystykiLigowe` — minuty, gole, asysty, kartki; `ocenaMeczu` — nota; liga juniorów — `z.jun`).
+  (19 l.) przechodzi do seniorów (wymuszone powołanie; przy pełnej kadrze klub robi miejsce jak klub AI, a gdy się nie da —
+  `kz.hakTransferu` na 2.0.2). Stałe wieku: `mecz.ts: WIEK_GRY_SENIORA`, `juniorzy.ts: WIEK_MAKS_JUNIORA`.
+* Zawodnik gracza jest w `swiat.ts: chronieniZawodnicy` — porządkowanie kadr, rynek, emigracja, licytacje go nie ruszają.
+  Strażnik (`straznik.ts`) tylko pilnuje spójności: kopia po każdym dniu, każde odtworzenie trafia do `kz.odtworzenia`
+  (testy liczą je jako błąd). Legalne zmiany klubu (2.0.2: transfer, wypożyczenie, powrót, koniec umowy) przechodzą przez
+  `rynek.ts` i wspólny moduł `engine/kontrakty` — świat „menedżera” idzie za zawodnikiem (`przejdzDoKlubu`). Koniec kariery tylko z wyboru gracza.
+* Statystyki: jedno źródło — `statystykiLigowe/odczyt.ts` (`segmentySezonu`, `wierszeKariery`: wszystkie rozgrywki) oraz
+  liczniki ligi juniorów (`z.jun`, `z.junKariera`); `statystyki.ts: wierszeSezonu, wierszeKarieryZawodnika`. `kz.mecze` to
+  tylko dziennik meczów do raportu dnia (nota, rola). Test zgodności: `scripts/kariera-zawodnika/test_statystyki.ts`.
+* Cele seniora = plan rozwoju (IPR) `statystykiLigowe/plan.ts`; akademia — cele ligi juniorów (IPR juniora: 2.0.1).
+* Dziennik = `dziennik.ts: zapiszMoment` (klucze „kz|n”); momenty trenera AI i kronika klubu nie trafiają do gracza.
 
 ## Kreator → start
 
@@ -50,7 +56,9 @@ ligowej) — każdy ma własny wpis w rejestrze, a `mecz` to ten z większym udz
 `MeczZawodnika`: `rozgrywki, rywal, dom, wynik, rezultat, rola (XI | zLawki | lawka | pozaKadra | niedostepny), minuty, gole,
 asysty, kartki, nota (1–10 | null), opisNoty`.
 
-Zajęcia dodatkowe (trening 1:1 na istniejącym systemie umiejętności — `rozwinGrupe` / `rozwinUmiejetnosc`):
+Zajęcia dodatkowe = wspólny plan indywidualny generatora treningów (`generatorTreningu/indywidualne.ts:
+ustawPlanIndywidualny, indywidualneDnia`, limit sztabu `limitPlanow`, losowość `los.ts: losZ`, ryzyko urazu
+`trening.ts: kontuzjaTreningowa`):
 
 ```ts
 ustawAktywnosc(s, { rodzaj: "trening1na1", fokus: { grupa: "szy" } | { umiej: "wyk" }, intensywnosc: "lekka" | "normalna" | "mocna" });
@@ -63,7 +71,7 @@ GRUPY_TRENINGU, INTENSYWNOSC, nazwaFokusu(fokus)      // do list wyboru
 
 | funkcja | zwraca |
 |---|---|
-| `profilZawodnika(s)` | dane, pozycja, noga, wzrost/waga, numer, klub/liga/drużyna, OVR, potencjał (przedział + opis), atrybuty, forma, kondycja, morale, umowa, status, wartość rynkowa (serwis fikcyjny), cechy |
+| `profilZawodnika(s)` | dane, pozycja, noga, wzrost/waga, numer, klub/liga/drużyna, OVR, potencjał (przedział + opis), atrybuty, forma, kondycja, morale, umowa, status, szacunek rynkowy, cechy |
 | `naglowek(s)` | jedna linijka do nagłówka |
 | `decyzjaTrenera(s)` | `status` (XI / lawka / pozaKadra / kontuzja / zawieszenie / zaMlody / niedostepny), pozycja, miejsce w hierarchii, powody |
 | `statystykiSezonu(s)`, `statystykiKariery(s)` | `{ wiersze: StatySezonu[], suma }` (mecze, XI, minuty, gole, asysty, kartki, średnia not) |
@@ -74,7 +82,13 @@ GRUPY_TRENINGU, INTENSYWNOSC, nazwaFokusu(fokus)      // do list wyboru
 | `wygladZawodnika(s)` | DNA, profil wyglądu (`dna.ts`), starzenie twarzy i ciała wg wieku (`generatorStarzenia`) |
 | `dziennikZawodnika(s, n)` | feed najważniejszych wydarzeń |
 | `wolneNumery(s)`; akcja `wybierzNumer(s, n)` | numer na koszulce (seniorzy — wolne w kadrze; akademia — dowolny) |
-| `przepisyKariery()` | przepisy z źródłem i znacznikiem `zweryfikowany` |
+| `przepisyKariery()` | przepisy ze źródłem (dla testów); UI pokazuje treść przez `bezZrodel` |
+
+## UI: zakładka „Świat” (`ui/zawodnik/SwiatZawodnika.tsx`)
+
+Ekrany hubu „Więcej” menedżera (ligi, kalendarz, puchary, reprezentacje, przepisy, sprawy związkowe, wydział gier, klub,
+akademia, stroje, zdjęcia, karty, serwis, encyklopedia, licencje) dostają kopię stanu (`kopiaDoOdczytu`) — tylko do odczytu.
+Muzyka, grafika i „Zapisz jako…” działają naprawdę. `Tabela` też dostaje kopię (profile i kluby otwierane z tabeli).
 
 ## Zapis (src/ui/zapis.ts)
 
@@ -106,3 +120,5 @@ kategorii), roczniki U-17/U-19 na 2026/27, gra w seniorach od 16 lat, zespoły j
 `npx tsx scripts/kariera-zawodnika/tester.ts [--sezony 2] [--scenariusz 0,2]` — 5 startów (akademia U-17/U-19, amator klasy
 A–C; pomorskie, małopolskie, śląskie, lubelskie, wielkopolskie), 2 sezony dzień po dniu, zapis/wczytanie w trakcie i po
 każdym sezonie, inwarianty zawodnika, korektor tekstów, selektory co tydzień.
+`test_statystyki.ts` — liczby z `statystykiLigowe` vs dziennik meczów; `test_starzenie.ts --start amator --sezony 27` —
+starzenie 23→50 l. bez przymusowej emerytury i bez odtworzeń; `scripts/parytet-trybow/tester.ts` — jeden silnik w obu trybach.

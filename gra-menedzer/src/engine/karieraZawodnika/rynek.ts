@@ -1,20 +1,21 @@
 // Rynek w karierze zawodnika (2.0.2): kontrakty i transfery z WSPÓLNEGO modułu engine/kontrakty (oferty klubów, testy,
 // negocjacje, zgoda klubu, ekwiwalent, badania, okna, wypożyczenia, spory, agent, portfel) — tu tylko warstwa trybu:
-//  • świat „menedżera” przechodzi za zawodnikiem po transferze / wypożyczeniu (przeniesDoKlubu z zachowaniem umowy),
+//  • świat „menedżera” przechodzi za zawodnikiem po transferze / wypożyczeniu (przejdzDoKlubu z zachowaniem umowy),
 //  • oferty z licytacji rynku menedżera (s.oferty) zamieniają się w oferty dla zawodnika (decyzja gracza, nie trenera),
 //  • legalne zmiany klubu z silnika świata (powrót z wypożyczenia, wygaśnięcie kontraktu, rozwiązanie przed izbą)
 //    przepuszczamy; pozostałe (moduły świata działające „na ślepo”) strażnik cofa jak w 2.0.0,
 //  • wiadomości modułu kontraktów trafiają do dziennika i raportu dnia.
 import type { StanGry, Zawodnik } from "../types";
-import { klubPlaci, odbierzWiesci, ofertaZRynku, podpiszJakoWolny, przegladRynku, dzienOfert, rozliczPortfel, typKontraktu, ustawHakZmianyKlubu, zamknijSezonPortfela } from "../kontrakty";
+import { zlozOferteZawodnikowi, klubPlaci, odbierzWiesci, ofertaZRynku, podpiszJakoWolny, przegladRynku, dzienOfert, rozliczPortfel, typKontraktu, ustawHakZmianyKlubu, zamknijSezonPortfela } from "../kontrakty";
 import type { Druzyna } from "./typy";
+import { losK } from "../kontrakty/stan";
 import { kzStan, wpisDziennika } from "./wspolne";
-import { przeniesDoKlubu } from "./straznik";
+import { przejdzDoKlubu } from "./straznik";
 
 /** Hak modułu kontraktów: zawodnik kariery zmienił klub (transfer, wolny, wypożyczenie) — świat gry idzie za nim. */
 ustawHakZmianyKlubu((s, z, klubId, typ) => {
   if (!s.karieraZawodnika || z.id !== s.karieraZawodnika.zawodnikId || !klubId || klubId === s.mojKlub) return;
-  przeniesDoKlubu(s, klubId, druzynaPoTransferze(s, z), { zachowajUmowe: true });
+  przejdzDoKlubu(s, klubId, druzynaPoTransferze(s, z), { zachowajUmowe: true });
   if (typ === "wypozyczenie") wpisDziennika(s, "🔁", `Wypożyczenie do klubu ${s.kluby[klubId]?.nazwa ?? "klub"} do końca sezonu.`, undefined, "nowyKlub", 2);
   else wpisDziennika(s, "✍️", `Nowy klub: ${s.kluby[klubId]?.nazwa ?? "klub"}.`, undefined, "nowyKlub", 3);
 });
@@ -40,7 +41,7 @@ export function rynekPoDniu(s: StanGry, wpisy?: string[]): void {
   const stary = s.mojKlub;
   const leg = legalnaZmiana(s);
   if (leg === "powrot" && z.klubId) {
-    przeniesDoKlubu(s, z.klubId, "seniorzy", { zachowajUmowe: true });
+    przejdzDoKlubu(s, z.klubId, "seniorzy", { zachowajUmowe: true });
     wpisDziennika(s, "🔁", `Koniec wypożyczenia — wracasz do klubu ${s.kluby[s.mojKlub]?.nazwa ?? "klub"}.`, undefined, "nowyKlub", 2);
   } else if (leg === "wolny") {
     wpisDziennika(s, "📄", `Jesteś wolnym zawodnikiem — umowa z klubem ${s.kluby[stary]?.nazwa ?? "klub"} wygasła albo została rozwiązana.`);
@@ -54,6 +55,13 @@ export function rynekPoDniu(s: StanGry, wpisy?: string[]): void {
     }
   }
   z = s.zawodnicy[kz.zawodnikId];
+  // punkt zaczepienia z 2.0.0 (klub poza rozgrywkami, weteran szczebel niżej, brak miejsca po akademii) → oferta klubu
+  const hak = kz.hakTransferu;
+  if (hak && z.klubId === s.mojKlub && hak.klubId !== s.mojKlub && s.kluby[hak.klubId]) {
+    delete kz.hakTransferu;
+    const o = zlozOferteZawodnikowi(s, z, hak.klubId, "transfer", 0, "zarzad", losK(s, "hak", z.id));
+    if (o) o.dziennik.unshift(`Powód: ${hak.powod}.`);
+  }
   // licytacje rynku menedżera o „mojego zawodnika” → oferty dla zawodnika (decyduje gracz)
   const zRynku = s.oferty.filter((o) => o.zawodnikId === z.id);
   if (zRynku.length) { s.oferty = s.oferty.filter((o) => o.zawodnikId !== z.id); for (const o of zRynku) ofertaZRynku(s, o); }

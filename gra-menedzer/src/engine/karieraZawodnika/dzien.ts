@@ -3,7 +3,8 @@
 // meczu (nota 1–10, gole, asysty, minuty), strażnik zawodnika, przełom sezonu (nowySezon) bez decyzji menedżerskich.
 import type { StanGry, Zawodnik, Zdarzenie } from "../types";
 import { dalejDzien, dzisiaj } from "../dzien";
-import { nowySezon } from "../sezon";
+import { nowySezon, otworzKarieraTrenera, przyjmijPropozycjeTrenera } from "../sezon";
+import { zwolnijTreneraAI } from "../../data/trenerzy";
 import { statySezonu } from "../statystykiLigowe/odczyt";
 import { LZ } from "../statystykiLigowe/typy";
 import { nadajNumerNowemu } from "../swiat";
@@ -12,7 +13,7 @@ import { dzisData, dataWpisu, isoData, kzStan, mojZawodnik, wpisDziennika } from
 import { decyzjaTrenera, kategoriaGry, powolanieZAkademii } from "./trener";
 import { cieszynkaMeczu, NAZWA_CIESZYNKI, wpisGpsDnia } from "../szatnia";
 import { przygotujTrening, stanPrzedTreningiem, zajeciaDodatkowe } from "./trening";
-import { opisNoty, suma, zamknijSezonStatystyk, zapiszMecz } from "./statystyki";
+import { opisNoty, suma, wierszeSezonu, zamknijSezonStatystyk, zapiszMecz } from "./statystyki";
 import { noweCeleSezonu, postepCelow } from "./cele";
 import { WIEK_KONCA_AKADEMII, opisUmowy } from "./przepisy";
 import { pilnujZawodnika, przeniesDoKlubu, zapamietajZawodnika } from "./straznik";
@@ -31,11 +32,23 @@ function migawka(s: StanGry, z: Zawodnik): Migawka {
 }
 
 /** Pilnuje „menedżera” świata w trybie zawodnika: trener AI nie jest zwalniany, skład ustala asystent AUTO. */
+/** Świat 1:1 z karierą menedżera: zarząd ocenia trenera AI klubu zawodnika normalnie (bez sztucznego progu). Gdy zarząd
+ *  go zwalnia (albo wygasa mu umowa), klub robi to, co każdy klub AI — wspólna funkcja data/trenerzy.ts: zwolnijTreneraAI
+ *  (następca z rynku trenerów). Zawodnik zostaje w klubie; nowy trener startuje z zaufaniem jak każdy nowy trener. */
 function pilnujSwiata(s: StanGry) {
   s.taktyka.auto = true;
-  if ((s.trenerKontraktDo ?? 0) < s.sezon + 2) s.trenerKontraktDo = s.sezon + 3;
-  if (s.zarzad < 35) s.zarzad = 35;
-  if (s.zwolniony) { s.zwolniony = false; s.powodWolny = undefined; }
+  // trener AI przyjmuje propozycję przedłużenia od zarządu (decyzja, którą w karierze menedżera podejmuje gracz)
+  if (s.propozycjaTrenera?.status === "otwarta") przyjmijPropozycjeTrenera(s);
+  if (s.zwolniony) {
+    const k = s.kluby[s.mojKlub];
+    const stary = s.trener;
+    const n = zwolnijTreneraAI(s, k);
+    s.trener = `${n.imie} ${n.nazwisko}`.trim() || s.trener;
+    s.zwolniony = false; s.powodWolny = undefined; s.propozycjaTrenera = undefined;
+    s.zarzad = 60; s.trenerKontraktDo = s.sezon + 1 + (s.okres ? 1 : 0);
+    otworzKarieraTrenera(s, k.nazwa);
+    wpisDziennika(s, "🔁", `Zmiana trenera w klubie ${k.nazwa}: ${stary} odchodzi, zespół przejmuje ${s.trener}. Trzeba przekonać nowego szkoleniowca.`);
+  }
   // Losowe nieobecności amatorów (praca, wesele, impreza — sezon.ts / generatorZywegoSwiata) nie dotyczą zawodnika gracza:
   // o swoim życiu decyduje gracz. Zostają powody formalne (badania, karta, zgłoszenie, kadra). Trener AI ustala skład od nowa.
   const id = kzStan(s).zawodnikId; const pw = s.niedostepni[id];
@@ -215,12 +228,12 @@ function przelomSezonu(s: StanGry): RaportDnia {
   const stary = s.sezon;
   const wyniki = postepCelow(s);
   (kz.celeHist ??= []).push({ sezon: stary, wyniki });
-  const t = suma(kz.biezace.filter((w) => w.sezon === stary));
+  const t = suma(wierszeSezonu(s, stary));
   wpisDziennika(s, "📊", `Sezon ${stary}/${String((stary + 1) % 100).padStart(2, "0")}: ${odm(t.mecze, "mecz", "mecze", "meczów")}, ${t.minuty} min, ${odm(t.gole, "gol", "gole", "goli")}, ${odm(t.asysty, "asysta", "asysty", "asyst")}${t.srNota != null ? `, średnia not ${t.srNota.toFixed(2).replace(".", ",")}` : ""}. Cele: ${wyniki.filter((w) => w.ok).length}/${wyniki.length}.`);
   zamknijSezonStatystyk(s);
   // koniec wieku juniora: silnik usuwa z akademii zawodników > 19 l. bez miejsca w kadrze — zawodnik idzie do seniorów
   if (kz.druzyna !== "seniorzy" && z.wiek >= WIEK_KONCA_AKADEMII) {
-    if (!powolanieZAkademii(s, true)) przeniesDoKlubu(s, s.mojKlub, "seniorzy", { zachowajUmowe: true });
+    if (!powolanieZAkademii(s, true)) przeniesDoKlubu(s, s.mojKlub, "seniorzy", "koniec wieku juniora", { zachowajUmowe: true });
   }
   rynekPrzedNowymSezonem(s);
   zapamietajZawodnika(s);
@@ -232,8 +245,8 @@ function przelomSezonu(s: StanGry): RaportDnia {
   if (!wLidze) {
     const najn = s.ligi[s.ligi.length - 1];
     const cel = najn.kluby.find((id) => !s.kluby[id]?.rezerwaDla) ?? najn.kluby[0];
-    przeniesDoKlubu(s, cel, kz.druzyna === "seniorzy" ? "seniorzy" : "seniorzy");
-    wpisDziennika(s, "🧳", `Twój klub nie gra w tym sezonie w rozgrywkach — przechodzisz jako amator do klubu ${s.kluby[cel]?.nazwa ?? "klub"}.`);
+    przeniesDoKlubu(s, cel, "seniorzy", "klub poza rozgrywkami");
+    wpisDziennika(s, "🧳", `Twój klub nie gra w tym sezonie w rozgrywkach. Najbliższy klub z wolnym miejscem to ${s.kluby[cel]?.nazwa ?? "klub"} — zmiana klubu będzie możliwa z transferami.`);
   }
   z = mojZawodnik(s);
   if (kz.druzyna !== "seniorzy") kz.druzyna = kategoriaGry(s, z);
@@ -244,7 +257,7 @@ function przelomSezonu(s: StanGry): RaportDnia {
     kz.umowa = { typ, klubId: s.mojKlub, od: s.sezon, do: doS, opis: opisUmowy(typ, s.kluby[s.mojKlub].nazwa, doS) };
     wpisDziennika(s, "✍️", `${kz.umowa.opis}.`);
   }
-  const wet = weteranPoSezonie(s); // 2.0.0: weteran schodzi niżej albo kończy karierę z braku ofert (bez sztywnego limitu wieku)
+  const wet = weteranPoSezonie(s); // 2.0.0: weteran za słaby na ligę — punkt zaczepienia transferu niżej (2.0.2), bez limitu wieku
   z = mojZawodnik(s);
   if (kz.druzyna === "seniorzy" && !z.numer) nadajNumerNowemu(s, s.kluby[s.mojKlub], z);
   if (kz.koniec) { zapamietajZawodnika(s); return { data: dataWpisu(dzisData(s)), typ: "nowySezon", tytul: "Koniec kariery", wpisy: [kz.koniec.opis] }; }

@@ -1,36 +1,58 @@
-// Statystyki kariery zawodnika: własny rejestr meczów (niezależny od liczników silnika, które zerują się co sezon i przy
-// zmianie drużyny), agregaty sezonu i kariery.
+// Statystyki kariery zawodnika — JEDNO źródło liczb, wspólne z karierą menedżera:
+//  • seniorzy: statystykiLigowe (z.stL / z.stLH — segmenty sezon × klub, wszystkie rozgrywki: liga, Puchar Polski, puchar ZPN,
+//    puchary UEFA, inny zespół klubu / rezerwy) — te same liczniki, które widzi menedżer w profilu zawodnika,
+//  • akademia: liczniki ligi juniorów z ligaJuniorow (z.jun + archiwum z.junKariera; juniorzy grają w symulacji pełne mecze
+//    w XI → minuty = mecze × 90).
+// kz.mecze to tylko dziennik meczów do raportów (rola, nota, rywal) — nie jest źródłem sum.
 import type { StanGry } from "../types";
 import type { Druzyna, MeczZawodnika, StatySezonu } from "./typy";
-import { kzStan } from "./wspolne";
+import { kzStan, mojZawodnik } from "./wspolne";
+import { segmentySezonu, sumuj, wierszeKariery } from "../statystykiLigowe/odczyt";
+import { KODY_ROZGRYWEK, LZ, type Licznik } from "../statystykiLigowe/typy";
 
-const pusty = (sezon: number, klubId: string, klub: string, druzyna: Druzyna): StatySezonu =>
-  ({ sezon, klubId, klub, druzyna, mecze: 0, wXI: 0, zLawki: 0, naLawce: 0, minuty: 0, gole: 0, asysty: 0, kartki: 0, sumaNot: 0, ileNot: 0 });
+const zLicznika = (s: StanGry, sezon: number, klubId: string, L: Licznik, naLawce: number): StatySezonu => ({
+  sezon, klubId, klub: s.kluby[klubId]?.nazwa ?? klubId, druzyna: "seniorzy",
+  mecze: L[LZ.mecze], wXI: Math.max(0, L[LZ.mecze] - L[LZ.wszedl]), zLawki: L[LZ.wszedl], naLawce, minuty: L[LZ.min],
+  gole: L[LZ.gole], asysty: L[LZ.asysty], kartki: L[LZ.zolte] + L[LZ.czerwone] + L[LZ.zoltoCzerwone],
+  sumaNot: L[LZ.sumaOcen] / 10, ileNot: L[LZ.ileOcen],
+});
+const lawkaWSezonie = (s: StanGry, sezon: number, klubId: string) => kzStan(s).mecze.filter((m) => m.sezon === sezon && m.klubId === klubId && m.rola === "lawka").length;
 
-/** Wpis bieżącego sezonu dla klubu × drużyny (tworzy, gdy brak). */
-export function wpisSezonu(s: StanGry, klubId: string, druzyna: Druzyna): StatySezonu {
-  const kz = kzStan(s);
-  let w = kz.biezace.find((x) => x.sezon === s.sezon && x.klubId === klubId && x.druzyna === druzyna);
-  if (!w) { w = pusty(s.sezon, klubId, s.kluby[klubId]?.nazwa ?? "klub", druzyna); kz.biezace.push(w); }
-  return w;
+/** Wiersze juniorskie z liczników ligi juniorów (ligaJuniorow: z.jun bieżący + z.junKariera — archiwum silnika przy zmianie
+ *  kategorii i sezonu). `sezon` — tylko ten sezon; brak — cała kariera. */
+function wierszeJuniora(s: StanGry, sezon?: number): StatySezonu[] {
+  const z = mojZawodnik(s); const klubId = z.klubId ?? s.mojKlub;
+  const w = (sez: number, kat: string, m: number, g: number, a: number, sumaOc: number): StatySezonu =>
+    ({ sezon: sez, klubId, klub: s.kluby[klubId]?.nazwa ?? "klub", druzyna: kat as Druzyna, mecze: m, wXI: m, zLawki: 0, naLawce: 0, minuty: m * 90, gole: g, asysty: a, kartki: 0, sumaNot: sumaOc, ileNot: m });
+  const out = (z.junKariera ?? []).filter((x) => x.m > 0 && (sezon == null || x.sezon === sezon)).map((x) => w(x.sezon, x.kat, x.m, x.g, x.a, x.sr * x.m));
+  const j = z.jun; if (j && j.m > 0 && (sezon == null || j.sezon === sezon)) out.push(w(j.sezon, j.kat, j.m, j.g, j.a, j.oc));
+  return out;
 }
 
-/** Zapisuje mecz w rejestrze i agregatach. */
+/** Wiersze sezonu (klub × drużyna) ze wspólnych liczników. */
+export function wierszeSezonu(s: StanGry, sezon = s.sezon): StatySezonu[] {
+  const z = mojZawodnik(s);
+  const sen = segmentySezonu(s, z, sezon).map((w) => zLicznika(s, sezon, w.k, sumuj(...KODY_ROZGRYWEK.map((k) => w.r[k])), lawkaWSezonie(s, sezon, w.k)))
+    .filter((w) => w.mecze || w.naLawce || w.kartki);
+  return [...sen, ...wierszeJuniora(s, sezon)];
+}
+/** Wiersze całej kariery: seniorzy z historii statystykiLigowe, juniorzy z migawek licznika ligi juniorów. */
+export function wierszeKarieryZawodnika(s: StanGry): StatySezonu[] {
+  const kz = kzStan(s); const z = mojZawodnik(s);
+  const sen = wierszeKariery(z).map((w) => zLicznika(s, w.s, w.k, w.razem, lawkaWSezonie(s, w.s, w.k))).reverse();
+  void kz;
+  return [...sen, ...wierszeJuniora(s)].sort((a, b) => a.sezon - b.sezon);
+}
+
+/** Dziennik meczów (raporty). Liczby sumuje silnik — tu tylko wpis. */
 export function zapiszMecz(s: StanGry, m: MeczZawodnika) {
   const kz = kzStan(s);
-  kz.mecze.unshift(m); if (kz.mecze.length > 60) kz.mecze.length = 60;
-  const w = wpisSezonu(s, m.klubId, m.druzyna);
-  if (m.minuty > 0) { w.mecze++; w.minuty += m.minuty; if (m.rola === "XI") w.wXI++; else w.zLawki++; }
-  else if (m.rola === "lawka") w.naLawce++;
-  w.gole += m.gole; w.asysty += m.asysty; w.kartki += m.kartki;
-  if (m.nota != null) { w.sumaNot += m.nota; w.ileNot++; }
+  kz.mecze.unshift(m); if (kz.mecze.length > 120) kz.mecze.length = 120;
 }
 
-/** Zamknięcie sezonu: bieżące wpisy → historia. */
+/** Zamknięcie sezonu: historię prowadzi silnik (statystykiLigowe: z.stLH, ligaJuniorow: z.junKariera) — tu tylko porządek. */
 export function zamknijSezonStatystyk(s: StanGry) {
-  const kz = kzStan(s);
-  for (const w of kz.biezace) if (w.mecze || w.naLawce || w.minuty) kz.historia.push(w);
-  kz.biezace = kz.biezace.filter((w) => w.sezon > s.sezon);
+  const kz = kzStan(s); kz.biezace = [];
 }
 
 export interface Suma { mecze: number; wXI: number; minuty: number; gole: number; asysty: number; kartki: number; srNota: number | null }

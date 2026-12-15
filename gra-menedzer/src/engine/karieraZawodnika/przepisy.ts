@@ -56,10 +56,9 @@ export const PRZEPISY: Przepis[] = [
   },
 ];
 
-/** Wiek gry w seniorach (reguła silnika — mecz.ts: dostepny). */
-export const WIEK_SENIORA = 16;
-/** Wiek końca akademii (juniorzy.ts: juniorzyNowySezon — >19 l. opuszcza akademię). */
-export const WIEK_KONCA_AKADEMII = 19;
+/** Wiek gry w seniorach i koniec akademii — stałe wspólnego silnika (mecz.ts: dostepny, juniorzy.ts), nie kopie. */
+export { WIEK_GRY_SENIORA as WIEK_SENIORA } from "../mecz";
+export { WIEK_MAKS_JUNIORA as WIEK_KONCA_AKADEMII } from "../juniorzy";
 
 /** Dopuszczalny wiek na starcie (na 1 lipca sezonu startowego). */
 export const WIEK_STARTU: Record<TypStartu, [number, number]> = {

@@ -7,6 +7,7 @@ import { losK } from "../kontrakty/stan";
 import type { KatJun, StanGry, Zawodnik } from "../types";
 import { skladJun, promujJuniora } from "../juniorzy";
 import { xiJun } from "../ligaJuniorow";
+import { porzadkujKadreAI } from "../kadryLimity/ai";
 import { dlaczegoNieGra } from "../asystentPrzepisow";
 import { ETYKIETA_POZ } from "../../data/pozycje";
 import type { DecyzjaTrenera } from "./typy";
@@ -61,11 +62,16 @@ export function powolanieZAkademii(s: StanGry, wymus = false): boolean {
   if (!wymus && z.umiej < prog - 1) return false;
   const juz = (k.juniorzy ?? []).includes(z.id);
   if (!juz) return false;
-  const blad = promujJuniora(s, z.id);
+  let blad = promujJuniora(s, z.id);
+  if (blad && wymus) {
+    // koniec wieku juniora przy pełnej kadrze: klub robi miejsce tak jak każdy klub AI (kadryLimity/ai: porzadkujKadreAI —
+    // limity kadry i lista zgłoszeń), potem zwykłe powołanie silnika; bez dopisywania z pominięciem limitów
+    porzadkujKadreAI(s, k, k.zawodnicy.length - 1, true);
+    blad = promujJuniora(s, z.id);
+  }
   if (blad) {
-    if (!wymus) return false;
-    // awaryjnie (limit kadry): dopisanie do kadry bez komunikatu silnika
-    k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== z.id); if (!k.zawodnicy.includes(z.id)) k.zawodnicy.push(z.id);
+    if (wymus) kzStan(s).hakTransferu = { sezon: s.sezon, klubId: k.id, powod: `koniec wieku juniora, brak miejsca w kadrze: ${blad.replace(/^⛔\s*/, "")}` };
+    return false;
   }
   kz.druzyna = "seniorzy";
   // 2.0.2: awans do kadry — klub proponuje umowę właściwą dla szczebla (engine/kontrakty: kontraktowy / zawodowy od 16 lat)

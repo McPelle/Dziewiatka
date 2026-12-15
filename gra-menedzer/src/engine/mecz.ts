@@ -177,8 +177,10 @@ export function ovrNaPozycji(z: Zawodnik, slot: PozycjaSzczegolowa): number {
 
 export const POZYCJE: Pozycja[] = ["BR", "OBR", "POM", "NAP"];
 
+/** Wiek gry w seniorach (PZPN: od 16. roku życia) — wspólny dla obu trybów. */
+export const WIEK_GRY_SENIORA = 16;
 export function dostepny(s: StanGry, z: Zawodnik): boolean {
-  if (z.wiek < 16) return false; // PZPN: udział w rozgrywkach seniorów od 16. roku życia
+  if (z.wiek < WIEK_GRY_SENIORA) return false; // PZPN: udział w rozgrywkach seniorów od 16. roku życia
   const kar = (z as { karencja?: { sezon: number; do: number } }).karencja;
   if (kar && kar.sezon === s.sezon && s.kolejka < kar.do) return false; // okres karencji po zmianie przynależności amatora w trakcie rundy
   if ((s as unknown as { _pauzaPP?: Record<string, number> })._pauzaPP?.[z.id]) return false; // pauza za kartki w Pucharze Polski (dzień meczu pucharowego)

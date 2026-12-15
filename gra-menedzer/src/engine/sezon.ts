@@ -3509,7 +3509,7 @@ function wygasanieKontraktow(s: StanGry) {
         if (k.id === s.mojKlub) wiadomosc(s, `🖊 Klub skorzystał z opcji jednostronnego przedłużenia umowy ${dopOsoby(z)} — kontrakt ważny do ${z.kontraktDo} na dotychczasowych warunkach (opcja zapisana w kontrakcie).`);
         continue;
       }
-      if (k.id === s.mojKlub) {
+      if (k.id === s.mojKlub && !s.karieraZawodnika) { // 2.0.0: w karierze zawodnika umowy kolegów przedłuża klub jak każdy klub AI
         // nie przedłużyłeś — zawodnik odchodzi za darmo (prawo Bosmana)
         k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
         zapiszTransfer(s, z, k.nazwa, undefined, "bosman");
