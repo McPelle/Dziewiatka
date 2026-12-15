@@ -42,7 +42,7 @@ for (let i = 0; i < 6; i++) {
   await p.getByText("1×").first().click({ timeout: 15000 }).catch(() => log("  ⚠ brak przycisku 1×"));
   await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
   const a = await ruchMeczu(); await p.waitForTimeout(4000); const b2 = await ruchMeczu();
-  const ruch = a.reduce((s, q, j) => s + (b2[j] ? Math.hypot(q[0] - b2[j][0], q[1] - b2[j][1]) : 0), 0);
+  const ruch = a.reduce((s, q, j) => { const d = b2[j] ? Math.hypot(q[0] - b2[j][0], q[1] - b2[j][1]) : 0; return s + (d > 0.3 && d < 8 ? d : 0); }, 0);
   if (ruch > 3) { log(`  mecz w toku (ruch zawodników ${ruch.toFixed(1)} m / 4 s)`); break; }
   log("  ⚠ mecz stoi — ponawiam 1×");
 }

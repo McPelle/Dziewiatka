@@ -39,7 +39,7 @@ for (let i = 0; i < 6; i++) {
   await p.getByText("1×").first().click({ timeout: 15000 }).catch(() => log("  ⚠ brak 1×"));
   await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
   const a = await ruchMeczu(); await p.waitForTimeout(4000); const b2 = await ruchMeczu();
-  const ruch = a.reduce((s, q, j) => s + (b2[j] ? Math.hypot(q[0] - b2[j][0], q[1] - b2[j][1]) : 0), 0);
+  const ruch = a.reduce((s, q, j) => { const d = b2[j] ? Math.hypot(q[0] - b2[j][0], q[1] - b2[j][1]) : 0; return s + (d > 0.3 && d < 8 ? d : 0); }, 0);
   if (ruch > 3) { log(`  mecz w toku (ruch zawodników ${ruch.toFixed(1)} m / 4 s)`); break; }
   log("  ⚠ mecz stoi — ponawiam 1×");
 }
@@ -90,7 +90,7 @@ for (let i = 2; i < probki.length; i++) {
   }
 }
 // —— poślizg w podporze (łatka 1.7, miara 2): podpora = najniższy punkt stopy (kostka albo przodostopie) najwyżej 3 cm nad własnym
-// minimum z ±0,7 s i bez ruchu w pionie (< 0,3 m/s), tylko klatki, w których szkielet był rysowany (w kadrze); prędkość punktu podparcia = mniejsza z prędkości kostki (lądowanie na pięcie)
+// minimum z ±0,7 s i bez ruchu w pionie (< 0,5 m/s), tylko klatki, w których szkielet był rysowany (w kadrze); prędkość punktu podparcia = mniejsza z prędkości kostki (lądowanie na pięcie)
 // i przodostopia (odbicie z palców) — idealnie 0. Dawna miara (kostka < 10 cm) w biegu prawie nie łapała podpór.
 const podporaBieg = [], podporaStoi = [];
 {
@@ -98,17 +98,20 @@ const podporaBieg = [], podporaStoi = [];
   for (let i = 1; i < probki.length; i++) {
     const B = probki[i - 1], C = probki[i], dt = C.t - B.t; if (dt <= 1e-4 || dt > 0.06 || B.p.length !== C.p.length) { ser.clear(); continue; }
     for (let j = 0; j < C.p.length; j++) {
-      const bb = B.p[j], c = C.p[j]; if (!bb || !c || c[9] > BLISKO || c.length < 17) continue;
+      const bb = B.p[j], c = C.p[j]; if (!bb || !c || c[9] > 90 || c.length < 17) continue; // każdy rysowany szkielet w kadrze (do 90 m)
       if (!(c[16] > bb[16])) { const k0 = j + ":"; ser.delete(k0 + 0); ser.delete(k0 + 1); continue; } // szkielet nie rysowany w tej klatce (poza kadrem) — przerwa w serii
       const v = Math.hypot(c[0] - bb[0], c[1] - bb[1]) / dt; if (v > 15) continue;
+      // szkielet nieprzeliczony w tej klatce (LOD: co 2./3. klatkę) — stopa jedzie z ciałem; to nie podpora, tylko pominięta klatka
+      const stary = Math.abs(c[3] - c[0] - (bb[3] - bb[0])) + Math.abs(c[5] - c[1] - (bb[5] - bb[1])) + Math.abs(c[4] - bb[4]) < 2e-4 && Math.abs(c[2] - bb[2]) < 1e-4;
+      if (stary) continue;
       for (const [s, ko, po] of [[0, 3, 10], [1, 6, 13]]) { const k = j + ":" + s; if (!ser.has(k)) ser.set(k, []); ser.get(k).push({ t: C.t, ky: c[ko + 1], py: c[po + 1], kx: c[ko], kz: c[ko + 2], px: c[po], pz: c[po + 2], v }); }
     }
   }
   for (const arr of ser.values()) {
     for (let i = 1; i < arr.length; i++) {
-      const a = arr[i - 1], b = arr[i], dt = b.t - a.t; if (dt <= 1e-4 || dt > 0.06) continue;
+      const a = arr[i - 1], b = arr[i], dt = b.t - a.t; if (dt <= 1e-4 || dt > 0.12) continue;
       let mk = Infinity, mp = Infinity; for (let q = Math.max(0, i - 21); q < Math.min(arr.length, i + 22); q++) { mk = Math.min(mk, arr[q].ky); mp = Math.min(mp, arr[q].py); }
-      const podK = b.ky < mk + 0.03 && a.ky < mk + 0.03 && Math.abs(b.ky - a.ky) / dt < 0.3, podP = b.py < mp + 0.03 && a.py < mp + 0.03 && Math.abs(b.py - a.py) / dt < 0.3;
+      const podK = b.ky < mk + 0.03 && a.ky < mk + 0.03 && Math.abs(b.ky - a.ky) / dt < 0.5, podP = b.py < mp + 0.03 && a.py < mp + 0.03 && Math.abs(b.py - a.py) / dt < 0.5;
       if (!podK && !podP) continue;
       const vk = podK ? Math.hypot(b.kx - a.kx, b.kz - a.kz) / dt : Infinity, vp = podP ? Math.hypot(b.px - a.px, b.pz - a.pz) / dt : Infinity, vs = Math.min(vk, vp);
       if (b.v > 1) podporaBieg.push(vs); else if (b.v < 0.3) podporaStoi.push(vs);

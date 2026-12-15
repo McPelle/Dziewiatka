@@ -29,7 +29,7 @@ const ruchMeczu = () => p.evaluate(() => window.__studio?.ruch?.()?.p ?? []);
 for (let i = 0; i < 6; i++) {
   await p.getByText("1×").first().click({ timeout: 15000 }).catch(() => log("  ⚠ brak 1×")); await plotno();
   const a = await ruchMeczu(); await p.waitForTimeout(4000); const b2 = await ruchMeczu();
-  if (a.reduce((s, q, j) => s + (b2[j] ? Math.hypot(q[0] - b2[j][0], q[1] - b2[j][1]) : 0), 0) > 3) break;
+  if (a.reduce((s, q, j) => { const d = b2[j] ? Math.hypot(q[0] - b2[j][0], q[1] - b2[j][1]) : 0; return s + (d > 0.3 && d < 8 ? d : 0); }, 0) > 3) break;
   log("  ⚠ mecz stoi — ponawiam 1×");
 }
 const st = (id) => p.evaluate((id) => window.__studio.sledzenie.stan(id), id);
