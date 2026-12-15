@@ -62,6 +62,7 @@ export function powolanieZAkademii(s: StanGry, wymus = false): boolean {
   if (!wymus && z.umiej < prog - 1) return false;
   const juz = (k.juniorzy ?? []).includes(z.id);
   if (!juz) return false;
+  const umowa0 = { kontraktTyp: z.kontraktTyp, kontraktDo: z.kontraktDo, pensja: z.pensja }; // promujJuniora daje umowę z automatu
   let blad = promujJuniora(s, z.id);
   if (blad && wymus) {
     // koniec wieku juniora przy pełnej kadrze: klub robi miejsce tak jak każdy klub AI (kadryLimity/ai: porzadkujKadreAI —
@@ -74,6 +75,7 @@ export function powolanieZAkademii(s: StanGry, wymus = false): boolean {
     return false;
   }
   kz.druzyna = "seniorzy";
+  Object.assign(z, umowa0); // 2.0.2: zawodnik kariery dostaje ofertę umowy i sam decyduje (engine/kontrakty)
   // 2.0.2: awans do kadry — klub proponuje umowę właściwą dla szczebla (engine/kontrakty: kontraktowy / zawodowy od 16 lat)
   if (ofertaWlasnegoKlubu(s, z, losK(s, "powolanie", z.id))) kz.hakKontraktu = { sezon: s.sezon, klubId: k.id, powod: "Klub przedstawił propozycję umowy (zakładka Kontrakt)." };
   wpisDziennika(s, "⬆", `${nazwaTrenera(s)} powołuje Cię z akademii do pierwszego zespołu klubu ${k.nazwa}${wymus ? " (koniec wieku juniora)" : ""}. Numer ${z.numer || "—"}.`);

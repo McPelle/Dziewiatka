@@ -124,7 +124,7 @@ export function promujJuniora(s: StanGry, id: string): string | null {
   k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
   z.kontraktTyp = kontraktTyp(k.poziom); // junior w pierwszym zespole — umowa wg szczebla
   z.kontraktDo = koniecUmowy(s, 3, z.wiek); // SIL-005
-  z.pensja = Math.round(pensjaDla(z.umiej, k.poziom) * 0.6);
+  z.pensja = z.kontraktTyp === "amator" ? 0 : Math.round(pensjaDla(z.umiej, k.poziom) * 0.6); // 2.0.2: amator bez pensji (deklaracja gry)
   z.numer = numerWolny(s, k, z);
   wiadomosc(s, `⬆ ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}, OVR ${Math.floor(z.umiej)}) zostaje powołany z akademii do pierwszego zespołu.`);
   // Lista 2 #153: pierwszy kontrakt zawodowy wychowanka (szczebel centralny) — wydarzenie medialne
