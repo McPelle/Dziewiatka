@@ -1,6 +1,7 @@
 import type { StanGry, Zawodnik } from "./types";
 import { dodajEcho, zapamietaj } from "./generatorRozmow/pamiec";
 import { losZ, wez } from "./generatorRozmow/los";
+import { tekstRozmowy } from "./generatorRozmow/rejestr"; // łatka 2.0.1
 
 // Rozmowy trenera z zawodnikiem. Tematy zależą od sytuacji (forma, rola, wiek, kontrakt, kontuzja, kartki, plotki…),
 // odpowiedzi mają różny TON, a efekt zależy od CHARAKTERU zawodnika (cechy), jego relacji z trenerem i tego,
@@ -159,7 +160,10 @@ export function zastosujRozmowe(s: StanGry, z: Zawodnik, o: OpcjaRozmowy): { rea
   if (o.podwyzka) { z.pensja = Math.round(z.pensja * (1 + o.podwyzka)); uwaga = `Pensja wzrosła do ${z.pensja} zł/kolejkę.`; }
   if (o.naukaPozycji && !z.naukaPozycji) uwaga = "Wybierz nową pozycję do nauki w Centrum treningu (nauka pozycji).";
   if (o.kapitan) { s.kapitan = z.id; uwaga = `${z.imie} ${z.nazwisko} jest teraz kapitanem.`; }
-  return { reakcja: dobrzePrzyjete ? o.dobrze : (o.zle ?? o.dobrze), delta, uwaga };
+  const baza = dobrzePrzyjete ? o.dobrze : (o.zle ?? o.dobrze);
+  let reakcja = baza;
+  try { reakcja = tekstRozmowy(s, "rozmowaProsta", `${z.id}|${s.sezon}|${s.kolejka}|${o.tekst.length}`, baza).tekst; } catch { /* */ }
+  return { reakcja, delta, uwaga };
 }
 
 /** Rozliczenie obietnic (co kolejkę): dotrzymane — morale i zaufanie w górę; złamane — mocno w dół. */

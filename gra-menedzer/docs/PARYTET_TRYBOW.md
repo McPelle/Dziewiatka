@@ -372,6 +372,34 @@ Wszystkie elementy szatni liczy jeden moduł, a oba tryby czytają je jednym sel
 | cieszynki | `szatnia/cieszynki.ts` (DNA, `Mecz3D`) | profil | wybór w „Szatni”, wpis po golu |
 | kamizelka GPS, monitoring | `szatnia/gps.ts` (na `generatorTreningu`) | profil | „Szatnia”, raport dnia treningowego |
 
+## Łatka 2.0.1: wszystkie rozmowy przez wspólny generator (`engine/generatorRozmow`)
+
+Każdy tekst rozmowy w obu trybach przechodzi przez jedną warstwę: `generatorRozmow/rejestr.ts` (`tekstRozmowy`, `linieRozmowy`) albo przez generator, który z niej korzysta (`szatnia.ts`, `przemowy.ts`, `silnik.ts`). Strażnik unikalności to `generatorRozmow/unikat.ts`. Trzyma hasze pełnych tekstów w zapisie (`pamiecRozmow.uh`, FIFO 6000). Przy kolizji generator losuje wariant od nowa, deterministycznie z ziarna zapisu. Gdy system ma stały tekst, dokleja ramę kontekstową (miejsce, pora, pogoda, tabela, data). Skutki rozgrywki (morale, zarząd, kibice, motywacja) zostają w swoich modułach. Ujednolicony jest tylko tekst.
+
+| system | moduł / wejście | menedżer | zawodnik |
+|---|---|---|---|
+| prośby do trenera, gesty, głosowanie na kapitana | `generatorRozmow/szatnia` ← `szatnia/prosby`, `relacje`, `kapitan` | prośba zawodnika w profilu (gracz decyduje), głosowanie | rozmowa z trenerem AI, gesty, głosowanie |
+| rozmowy 1:1 (zawodnik, sztab, prezes, agent, lekarz, dziennikarz) | `generatorRozmow/silnik.rozpocznijRozmowe` (rejestr: `rozmowa1na1` / `sztab` / `zarzad` / `agent` / `media`) | Rozmowy | przez szatnię (wspólna pamięć rozmów) |
+| szybka rozmowa z zawodnikiem | `rozmowy.zastosujRozmowe` (`rozmowaProsta`) | profil zawodnika | ta sama funkcja (tester) |
+| szatnia przed meczem, mowa przed meczem | `przedmecz.rozmowySzatni`, `mowaPrzedMeczem` → `generatorRozmow/przemowy` | mecz na żywo → przed meczem | raport dnia meczowego: „🗣 Odprawa — trener AI” |
+| mowa w przerwie | `meczNaZywo.mowaWPrzerwie` → `przemowy` (`m.mowaTekst`) | mecz na żywo → przerwa | ten sam generator (przemowa „przerwa”) |
+| słowa po meczu | `przemowy` (rodzaj `po`) | — (konferencja pomeczowa) | raport dnia: „🗣 Po meczu — trener AI” |
+| konferencje prasowe | `konferencje.pakiet` (`konferencja`) | ekran meczu | ta sama funkcja (tester), wywiady zawodnika: 2.0.3 |
+| zarząd: budżet, rozliczenia kwartalne | `budzetZarzadu` (`zarzad`) | biuro / skrzynka | ta sama funkcja (tester) |
+| negocjacje ze sponsorem | `generatorSponsorow/negocjacje` (`sponsor`) | finanse → sponsorzy | kontrakty reklamowe zawodnika: 2.0.3 |
+| negocjacje kontraktów i transferów | API `tekstRozmowy(s, "negocjacje", ziarno, tekst | (proba) => tekst)` | 2.0.2 (gałąź `claude/latka202`) | agent zawodnika: 2.0.2 |
+
+Testy: `scripts/latka201/test_rozmowy.ts` sprawdza szatnię (100 000 rozmów, para na 10 sezonów, płeć, determinizm, zapis). `scripts/latka201/test_systemy.ts` sprawdza każdy system osobno, wszystkie łącznie przez 10 sezonów w obu trybach, dni kariery zawodnika i parytet (licznik rejestru i importy).
+
+**API dla 2.0.2 (negocjacje).** Każdą kwestię agenta lub dyrektora sportowego przepuść przez `tekstRozmowy(s, "negocjacje", \`${ofertaId}|${runda}\`, (proba) => tekstWariantu(proba))`. Wynik `.tekst` jest nowy w zapisie i deterministyczny. Dla list wypowiedzi jest `linieRozmowy`. Nie trzeba niczego dopisywać w zapisie: strażnik siedzi w `pamiecRozmow`.
+
+**Poza 2.0.1 (z powodem):**
+- Wywiady zawodnika dla mediów i konferencja z jego punktu widzenia → 2.0.3. W karierze zawodnika nie ma jeszcze ekranu mediów.
+- Negocjacje kontraktów i transferów (teksty w `transfery.ts`, `NegocjacjePanel`) → 2.0.2. Gałąź `claude/latka202` przebudowuje te negocjacje; dostaje gotowe API, żeby nie było konfliktów.
+- Rozmowy ze sztabem i fizjo w karierze zawodnika → 2.0.3. Silnik i strażnik są wspólne, brakuje ekranu po stronie zawodnika.
+- Teksty świata (prasa, społeczność, kibice w `generatorSpolecznosci`, `generatorZywegoSwiata/prasa`) to wpisy świata, a nie rozmowy. Mają własne generatory z pamięcią; jeśli zajdzie potrzeba, przejście na rejestr w 2.0.4.
+- Wydarzenia klubu (`generatorWydarzen`, `generatorZyciaKlubu`) to decyzje z opisem, a nie dialog. Bez zmian.
+
 ## Zdublowana logika (kopie w `karieraZawodnika/` i `ui/zawodnik/`)
 
 | # | Kopia w KZ | Istniejący wspólny moduł | Uwagi |

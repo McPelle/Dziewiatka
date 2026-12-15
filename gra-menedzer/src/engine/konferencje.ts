@@ -6,6 +6,7 @@ import { jestDerby } from "./derby";
 import { odm, szansa, tasuj, wybierz } from "./losuj";
 import { ostatnioPytane, pytanieWyniku, ubierzKonferencje, watkiDodatkowe, type Dziennikarz, type PytanieKonfG } from "./generatorRozmow/konferencja";
 import { tabelaLigi } from "./swiat";
+import { tekstRozmowy } from "./generatorRozmow/rejestr"; // łatka 2.0.1: strażnik unikalności konferencji
 import type { StanGry, Wynik } from "./types";
 import { jezykZawodnika, NAZWA_JEZYKA, polski, tlumaczDla } from "./jezyki";
 
@@ -16,6 +17,14 @@ export interface PytanieKonf { kontekst: string; pytanie: string; opcje: OpcjaKo
 function pakiet(s: StanGry, typ: "przed" | "po", pyt: PytanieKonf[], d: { rywalId?: string } = {}): { media: string; pytania: PytanieKonf[] } {
   let pytania = pyt;
   try { pytania = ubierzKonferencje(s, typ, pyt as PytanieKonfG[], d) as PytanieKonf[]; } catch (e) { console.warn("Generator konferencji — pomijam", e); }
+  // łatka 2.0.1: pełny tekst konferencji (pytania + odpowiedzi do wyboru) unikalny w zapisie — przy kolizji rama kontekstowa przed 1. pytaniem
+  try {
+    if (pytania.length) {
+      const pelny = pytania.map((p) => [p.pytanie, ...p.opcje.map((o) => o.tekst)].join(" ")).join("\n");
+      const w = tekstRozmowy(s, "konferencja", `${typ}|${s.sezon}|${s.kolejka}|${d.rywalId ?? ""}`, pelny);
+      if (w.rama) pytania = [{ ...pytania[0], scena: [w.tekst.slice(0, w.tekst.length - pelny.length).trim(), pytania[0].scena].filter(Boolean).join(" ") }, ...pytania.slice(1)];
+    }
+  } catch { /* bez strażnika */ }
   return { media: pytania[0]?.dziennikarz?.redakcja ?? "prasa", pytania };
 }
 

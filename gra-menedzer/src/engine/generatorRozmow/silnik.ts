@@ -2,6 +2,8 @@
 // dopytaniem i wątkiem pobocznym, odbiór odpowiedzi wg osobowości/zaufania/pamięci, skutki (morale, zaufanie,
 // sympatia, szatnia, zarząd, kasa, prasa), zamknięcie i zapis w pamięci. Każda rozmowa ma ziarno
 // (DNA osoby × data × licznik rozmów) i przechodzi przez strażnika unikalności.
+import { tekstZnany } from "./unikat";
+import { linieRozmowy } from "./rejestr";
 import { haszDna, plecZImienia } from "../dna";
 import { polski, rozumienie, tlumaczDla, jezykZawodnika, wypowiedz, type Kat } from "../jezyki";
 import type { StanGry, Zawodnik } from "../types";
@@ -439,6 +441,11 @@ function zapiszFakt(c: Ctx, tematId: string, f: string): void {
 }
 
 /** Rozpocznij rozmowę. Zwraca sesję z pierwszym węzłem (kwestie otwarcia + opcje odpowiedzi). */
+/** System rozmów (rejestr) dla roli rozmówcy — sztab, zarząd, agent, media, kibice albo rozmowa 1:1 z zawodnikiem. */
+function systemRoli(rola: Rozmowca["rola"]): import("./rejestr").SystemRozmowy {
+  return rola === "prezes" ? "zarzad" : rola === "agent" ? "agent" : rola === "dziennikarz" ? "media" : rola === "kibic" ? "kibice" : rola === "zawodnik" || rola === "sedzia" || rola === "rywalTrener" ? "rozmowa1na1" : "sztab";
+}
+
 export function rozpocznijRozmowe(s: StanGry, r: Rozmowca, o: OpcjeRozmowy = {}): Sesja {
   const pam = zapewnijPamiecRozmow(s);
   const ziarno = `${r.dna}|${kolNr(s)}|${s.dzien ?? 0}|${pam.licz}|${o.temat ?? ""}`;
@@ -451,12 +458,16 @@ export function rozpocznijRozmowe(s: StanGry, r: Rozmowca, o: OpcjeRozmowy = {})
     if (!ses) break;
     const kszt = ksztalt(ses.ksztaltCz);
     const otw = ses.wezel.kwestie.filter((k) => k.kto !== "narrator").map((k) => k.tlumaczenie ?? k.tekst).join(" ");
-    const swiezy = czyKsztaltSwiezy(s, r.klucz, kszt) && !otwarcieZbytPodobne(r.klucz, otw);
+    const pelny = ses.wezel.kwestie.map((k) => k.tlumaczenie ?? k.tekst).join("\n");
+    const swiezy = czyKsztaltSwiezy(s, r.klucz, kszt) && !otwarcieZbytPodobne(r.klucz, otw) && !tekstZnany(s, pelny); // łatka 2.0.1: pełny tekst nowy w zapisie
     najlepsza = ses;
     if (swiezy) break;
     wykluczMiejsca.add(ses.scena.miejsce);
   }
   if (!najlepsza) throw new Error("Brak tematu rozmowy");
+  // łatka 2.0.1: strażnik unikalności (rejestr rozmów) — otwarcie, a więc i cała rozmowa, nie powtarza się w zapisie;
+  // gdy wszystkie próby już padły, rama kontekstowa (miejsce, pora, tabela) trafia do pierwszej kwestii
+  if (o.zapisz !== false) { const kw = najlepsza.wezel.kwestie; const nowe = linieRozmowy(s, systemRoli(r.rola), `${ziarno}|${r.klucz}`, kw.map((k) => ({ ...k, tekst: k.tlumaczenie ?? k.tekst }))); if (nowe[0] && nowe[0].tekst !== (kw[0].tlumaczenie ?? kw[0].tekst)) kw[0] = { ...kw[0], tekst: nowe[0].tekst, tlumaczenie: undefined }; }
   zapiszOtwarcie(r.klucz, najlepsza.wezel.kwestie.filter((k) => k.kto !== "narrator").map((k) => k.tlumaczenie ?? k.tekst).join(" "));
   if (o.zapisz !== false) zapiszKsztalt(s, r.klucz, ksztalt(najlepsza.ksztaltCz));
   return najlepsza;
