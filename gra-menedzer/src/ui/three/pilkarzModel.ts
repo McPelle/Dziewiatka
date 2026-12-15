@@ -543,7 +543,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     else if (nazwa === "Buty") sm.material = sm.geometry.getAttribute("aBut") ? materialButa(kolB, lekka) : new M({ color: kolB.gorna });
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();
-    else if (nazwa === "Lajkry") sm.material = o.lajkry ? materialLajkr(o.lajkry, ciecieLajkr(o.lajkryDlugie ? "spodnie" : "krotkie", h0), lekka) : skora(); // lajkry w kolorze spodenek (bielizna3d); bez lajkr — skóra uda (dawniej zawsze „dłuższe spodenki”)
+    else if (nazwa === "Lajkry") sm.material = o.lajkry ? materialLajkr(o.lajkry, ciecieLajkr(o.lajkryDlugie ? "spodnie" : "krotkie", h0), lekka, { kolor: odcienSkory(o.skora), mapa: (skora() as THREE.MeshStandardMaterial).map, szorstkosc: SZORSTKOSC_SKORY }) : skora(); // 1.6.6: pod cięciem lajkr — skóra uda // lajkry w kolorze spodenek (bielizna3d); bez lajkr — skóra uda (dawniej zawsze „dłuższe spodenki”)
     else if (nazwa === "Skarpety") sm.material = o.cywil ? new M({ color: o.skarpety ?? "#f4f4f4" }) : skarp.styl === "klasyczne" ? (matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, false, sredniaTeksturySkory(zrodlo.scene, PAS_NOGI))) // klasyczny getr ze stopą: ta sama tkanina do buta
       : (matSkarpet = materialSkarpety(skarp, lekka)); // getr cięty nad kostką, pod nim skarpeta antypoślizgowa (kropki, ściągacz, taśma)
     else if (nazwa === "Przedramie") sm.material = o.dlugiRekaw ? matKosz : o.termo ? materialTermo(o.termo, lekka) : skora(); // koszulka z długim rękawem albo termoaktywna pod spodem

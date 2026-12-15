@@ -30,15 +30,21 @@ export const BRZEG_SPODENEK = 0.774;
 // 1.6.3 (zgłoszenie gracza: mróz, getry opuszczone — pod lajkrami „do połowy nogi” goła łydka): długie lajkry (kolano, łydka)
 // i spodnie bramkarza to pełne legginsy do kostki — kończą się POD skarpetą antypoślizgową (siatka „Skarpety” 0,113–0,188 m).
 // Kolejność warstw: długie lajkry → skarpeta → ochraniacz → getr cięty; po opuszczeniu getra widać lajkry, nigdy skórę.
-export const CIECIE_LAJKR = { udo: 0.655, kolano: 0.135, lydka: 0.135, spodnie: 0.135 } as const;
+// 1.6.6 (zgłoszenie: lajkry „do połowy uda” wystawały białym pasem spod nogawki): krótkie lajkry i lajkry do połowy uda kończą się
+// DOKŁADNIE na wysokości dołu nogawki spodenek — spod spodenek nic nie wystaje; widać je tylko w szparze odstającej nogawki.
+export const CIECIE_LAJKR = { udo: 0.774, kolano: 0.135, lydka: 0.135, spodnie: 0.135 } as const;
 /** Najniższe cięcie długich lajkr (kolano/łydka/spodnie) — wciąż wewnątrz skarpety (dół skarpety 0,113 m). */
 export const KOSTKA_LAJKR = 0.135 - 6 * 0.003;
-/** Krótkie lajkry: kończą się tuż pod brzegiem spodenek — widoczny pasek 0,8–1,5 cm (z DNA, stały dla osoby); 1.6.3: wcześniej 4,6–6,9 cm
- *  i lajkry wyglądały na dłuższe od spodenek. Czytelność daje połysk lycry, cień pod nogawką i prążkowany ściągacz. */
+/** Cięcie lajkr: krótkie i do połowy uda — równo z dołem nogawki spodenek (1.6.6; wcześniej pasek 0,8–1,5 cm, a „udo” ~12 cm
+ *  spod nogawki); długie (kolano, łydka, spodnie bramkarza) — legginsy do kostki pod skarpetą (z DNA, ±1,8 cm). */
 export function ciecieLajkr(dlugosc: "krotkie" | "udo" | "kolano" | "lydka" | "spodnie", h: number): number {
-  if (dlugosc !== "krotkie") return CIECIE_LAJKR[dlugosc] - ((h >>> 5) % 7) * 0.003;
-  return BRZEG_SPODENEK - 0.008 - ((h >>> 11) % 8) * 0.001;
+  if (dlugosc === "krotkie" || dlugosc === "udo") return BRZEG_SPODENEK;
+  return CIECIE_LAJKR[dlugosc] - ((h >>> 5) % 7) * 0.003;
 }
+/** Odstawanie dołu nogawki spodenek od uda/lajkr (m) — lajkry przylegają do skóry, spodenki na nich lekko odstają. */
+export const ODSTEP_NOGAWKI = 0.006;
+/** Odstawanie brzegu krótkiego rękawa koszulki od ramienia/termo (m) — termo przylega, rękaw lekko odstaje. */
+export const ODSTEP_REKAWA = 0.003;
 
 /** Wspólny GLSL: współrzędne ramienia (t wzdłuż osi, r od osi, kąt a) i gładki brzeg rękawa. */
 const GLSL_RAMIE = /* glsl */ `
@@ -98,7 +104,7 @@ export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: TH
   lancuch(m, "bzKosz1", (sh) => {
     Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT });
     // rękaw odstaje od ramienia przy brzegu (grubość, luz) — tylko na rękawie, przy krótkim rękawie
-    vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamie(position, rr, aa); if (rr < 0.11) transformed += objectNormal * 0.002 * smoothstep(-0.06, 0.0, tt - bzBrzeg(aa)); }`); // 1.6.3: 2 mm (było 3,5 — szpara pod rękawem)
+    vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamie(position, rr, aa); if (rr < 0.11) transformed += objectNormal * ${ODSTEP_REKAWA} * smoothstep(-0.06, 0.0, tt - bzBrzeg(aa)); }`); // 1.6.6: 3 mm — rękaw odstaje od przylegającego termo (1.6.3: 2 mm; wnętrze rękawa = lamówka, bez czarnej szpary)
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uBzK;\n${GLSL_RAMIE}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_SZYJA}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
@@ -242,7 +248,7 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color) {
   const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL;
   lancuch(m, "bzSpod1", (sh) => {
     sh.uniforms.uBzLS = uL;
-    vert(sh, "vBzS", `\ntransformed += objectNormal * 0.004 * (1.0 - smoothstep(${BRZEG_SPODENEK}, 0.80, position.y));`);
+    vert(sh, "vBzS", `\ntransformed += objectNormal * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(${BRZEG_SPODENEK}, 0.80, position.y));`); // 1.6.6: 6 mm — nogawka odstaje od lajkr
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzS; uniform vec3 uBzLS;")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 { float d = vBzS.y - ${BRZEG_SPODENEK};
@@ -266,19 +272,21 @@ const GLSL_LAJKRY = (y: string, x: string, z: string) => `
   diffuseColor.rgb *= mix(0.7, 1.0, smoothstep(uCut, uCut + 0.0015, ${y})); // zawinięty dolny brzeg
 `;
 
-/** Siatka „Lajkry” (0,726–0,795 m): lajkry (kolor spodenek) albo — bez lajkr — skóra (dawniej zawsze kolor spodenek). */
-export function materialLajkr(kolor: string, ciecie: number, lekka: boolean): THREE.Material {
+/** Siatka „Lajkry” (pas uda 0,726–0,795 m, pod nogawką): lajkry od cięcia w górę, poniżej cięcia — skóra uda (`skora`: kolor
+ *  i tekstura skóry postaci). 1.6.6: wcześniej cały pas był w kolorze lajkr, więc nawet „krótkie” wystawały 4,8 cm spod nogawki. */
+export function materialLajkr(kolor: string, ciecie: number, lekka: boolean, skora?: { kolor: THREE.Color; mapa?: THREE.Texture | null; szorstkosc?: number }): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
-  const m = new M({ color: kolor }) as THREE.MeshStandardMaterial;
-  if ("roughness" in m) { m.roughness = 0.42; m.metalness = 0; }
+  const m = new M({ color: skora?.kolor ?? kolor, map: skora?.mapa ?? null }) as THREE.MeshStandardMaterial;
+  if ("roughness" in m) { m.roughness = skora?.szorstkosc ?? 0.42; m.metalness = 0; }
   const uLajk = { value: new THREE.Color(kolor) }, uCut = { value: ciecie };
   m.userData.bzLajkry = { uLajk, uCut };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uLajk, uCut }); vert(sh, "vBzL");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzL; uniform vec3 uLajk; uniform float uCut;")
-      .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>\nfloat bzR = -1.0;\n{${GLSL_LAJKRY("vBzL.y", "vBzL.x", "vBzL.z")}}`);
+      .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>\nfloat bzR = -1.0;\nif (vBzL.y > uCut) {${GLSL_LAJKRY("vBzL.y", "vBzL.x", "vBzL.z")}}`)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif (bzR >= 0.0) roughnessFactor = bzR;");
   };
-  m.customProgramCacheKey = () => `lajkryMesh${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `lajkryMesh2${lekka ? "L" : ""}`;
   return m;
 }
 
@@ -332,6 +340,10 @@ export function domknijNadgarstek(mat: THREE.Material) {
 /** Po nałożeniu twarzy i jednolitej skóry: lajkry (krótkie) i termo przy szyi na materiale siatki „Skora”. */
 export function nalozBieliznePostaci(korzen: THREE.Object3D) {
   const b = korzen.userData.bielizna as BieliznaPostaci | undefined; if (!b || (!b.lajkry && !b.termo)) return;
+  // 1.6.6: skóra uda pod cięciem lajkr (siatka „Lajkry”) w karnacji ustalonej po twarzy — jak pas uda bez lajkr (materiał skóry)
+  let kolSkory: THREE.Color | undefined;
+  korzen.traverse((o) => { const sm = o as THREE.Mesh; if (!kolSkory && sm.isMesh && sm.userData.czesc === "Skora") kolSkory = ((sm.material as THREE.MeshStandardMaterial).color as THREE.Color | undefined)?.clone(); });
+  korzen.traverse((o) => { const sm = o as THREE.Mesh; const mm = sm.isMesh ? (sm.material as THREE.MeshStandardMaterial) : undefined; if (kolSkory && mm?.userData?.bzLajkry && mm.map) mm.color.copy(kolSkory); });
   korzen.traverse((o) => {
     const sm = o as THREE.Mesh;
     if (sm.isMesh && b.termo && (sm.userData.czesc === "Dlonie" || sm.userData.czesc === "Przedramie")) domknijNadgarstek(sm.material as THREE.Material);
