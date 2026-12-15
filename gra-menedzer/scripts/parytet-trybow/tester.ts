@@ -10,6 +10,9 @@
 //     w obu trybach; identyczne wejście → identyczne DNA i wygląd zawodnika oraz identyczne dane klubu.
 //  7. Zakładka „Świat” kariery zawodnika: te same ekrany co hub „Więcej” menedżera (import, nie kopia), na kopii stanu
 //     (tylko do odczytu); profil zawodnika używa wspólnej karty, sprzętu i historii kariery; świat nie rusza zawodnika gracza.
+//  8. Kreator klubu = lustro kreatora zawodnika: wspólna rama (ui/kreator/Ramka) w obu edytorach, ten sam komponent
+//     w obu trybach; identyczne wejście (dane + DNA + wartości) → identyczny projekt i klub w świecie menedżera i zawodnika;
+//     strażnik unikalności (nazwa, marka, skrót, herb + barwy); zapis i wczytanie zachowują projekt, stroje i herb.
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import fs from "node:fs"; import path from "node:path";
@@ -25,6 +28,9 @@ import { nowyZawodnik, chronieniZawodnicy } from "../../src/engine/swiat";
 import { klubyStartowe, stworzKariereZawodnika } from "../../src/engine/karieraZawodnika";
 import { nadajWyglad, propozycjeTwarzy } from "../../src/engine/tworzenieZawodnika";
 import { ligaOtwarta, stworzWlasnyKlub, type OpcjeKlubu } from "../../src/engine/wlasnyKlub";
+import { ARCHETYPY, gotoweUstawienieKlubu, projektKlubu, propozycjeHerbow, walidujKlub, wartosciBazoweKlubu, etapKlubu, wplywKlubu, type DaneKlubu } from "../../src/engine/tworzenieKlubu";
+import { STROJE_KLUBOW } from "../../src/data/stroje";
+import { przygotujZTekstu } from "../../src/ui/zapis";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -178,6 +184,66 @@ console.log("7. Zakładka „Świat” (ekrany menedżera tylko do odczytu) i kl
   ustawZiarno(8484); const b = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(b, "amator")[0];
   stworzKariereZawodnika(b, { imie: "Piotr", nazwisko: "Chroniony", dataUr: `01.03.${b.sezon - 20}`, pozS: "SO", noga: "prawa", wzrost: 182, start: "amator", klubId: kl.klubId, dna: propozycjeTwarzy(b, 1, "ch")[0] });
   ok(chronieniZawodnicy(b).has(b.karieraZawodnika!.zawodnikId), "zawodnik gracza chroniony przed ruchami kadrowymi świata (sprzedaż, wypożyczenie, rozwiązanie, emigracja — decyduje gracz, 2.0.2)");
+}
+// ——— 8. kreator klubu = lustro kreatora zawodnika ———
+console.log("8. Kreator klubu — lustro kreatora zawodnika (rama, dane, strażnik, zapis)");
+{
+  ok(imp("src/ui/zawodnik/EdytorWygladu.tsx", /kreator\/Ramka$/) && imp("src/ui/klub/EdytorKlubu.tsx", /kreator\/Ramka$/), "wspólna rama kreatorów (ui/kreator/Ramka) w edytorze wyglądu zawodnika i w edytorze klubu");
+  ok(imp("src/ui/zawodnik/KreatorWygladu.tsx", /kreator\/Ramka$/) && imp("src/ui/klub/KreatorHerbu.tsx", /kreator\/Ramka$/), "siatka propozycji: te same klocki dla twarzy i herbów");
+  ok(imp("src/ui/zawodnik/KreatorZawodnika.tsx", /kreator\/Ramka$/) && imp("src/ui/KreatorKlubu.tsx", /kreator\/Ramka$/), "pasek kroków i lista błędów: te same klocki w obu kreatorach");
+  ok(imp("src/ui/KreatorKlubu.tsx", /engine\/tworzenieKlubu$/) && imp("src/engine/wlasnyKlub.ts", /tworzenieKlubu$/), "projekt, strażnik i wpływ klubu: jeden moduł silnika (engine/tworzenieKlubu)");
+  const Ram = czytaj("src/ui/kreator/Ramka.tsx");
+  ok(["Suwak", "Wybor", "SekcjePol", "PanelPodgladu", "PasekGotowych", "useHistoria", "SiatkaPropozycji", "KartaWplywu", "ListaBledow", "PasekKrokow"].every((n) => new RegExp(`export (function|const) ${n}\\b`).test(Ram)), "rama eksportuje suwaki, wybory, sekcje, panel podglądu z osią czasu, gotowe + cofnij, propozycje, kartę wpływu, błędy, kroki");
+  ok(!/function\s+(Suwak|Wybor)\s*\(/.test(czytaj("src/ui/zawodnik/EdytorWygladu.tsx") + czytaj("src/ui/klub/EdytorKlubu.tsx")), "brak lokalnych kopii suwaka i wyboru w edytorach");
+
+  ustawZiarno(9191); const a = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  ustawZiarno(9191); const b = swiatDlaKreatora(SCIEZKA);
+  const L = a.ligi[a.ligi.length - 1], Lb = b.ligi[b.ligi.length - 1];
+  const ha = propozycjeHerbow(a, 6, `${L.nazwa}|${a.sezon}`, L.poziom, L.kluby), hb = propozycjeHerbow(b, 6, `${Lb.nazwa}|${b.sezon}`, Lb.poziom, Lb.kluby);
+  ok(ha.length === 6 && r6(ha) === r6(hb) && new Set(ha).size === 6, "propozycje herbów (DNA klubu) identyczne w obu trybach i unikalne");
+  const zajete = new Set(L.kluby.map((id) => a.kluby[id]).map((k) => `${k.barwyWlasne?.join("") ?? ""}|${k.herbProjekt?.wzor ?? ""}`));
+  const proj = ha.map((d) => { const x = projektKlubu({ nazwa: "X", skrot: "", miasto: "Y", rokZalozenia: 2000, zastepujeId: L.kluby[0] }, d, {}, L.poziom); return `${x.barwy.join("")}|${x.herbProjekt?.wzor}`; });
+  ok(proj.every((k) => !zajete.has(k)) && new Set(proj).size === proj.length, "propozycje herbów nie powtarzają herbu + barw klubów ligi ani siebie nawzajem");
+  const dane: DaneKlubu = { nazwa: "KS Lustro Wieliczka", skrot: "LUS", miasto: "Wieliczka", rokZalozenia: 1946, mono: "L", przydomek: "Lustrzani", motto: "Jeden silnik", grupaKibicow: "Ultras Lustro", stadion: "Stadion Lustrzany",
+    zastepujeId: L.kluby[0], dolacz: ligaOtwarta(L.nazwa), rywale: L.kluby.slice(0, 30), historia: "Test parytetu." };
+  let v = { ...wartosciBazoweKlubu(ha[1], L.poziom, dane.rywale!.length), ...ARCHETYPY[3].v, brTryb: 1, gwiazdy: 2, symbol: 3, domWzor: 4, rywal: 2 };
+  v = gotoweUstawienieKlubu("barwy", ha[1], v, 3, L.poziom);
+  const oa = projektKlubu(dane, ha[1], v, L.poziom), ob = projektKlubu({ ...dane, zastepujeId: Lb.kluby[0], rywale: Lb.kluby.slice(0, 30) }, hb[1], { ...v }, Lb.poziom);
+  ok(r6(oa) === r6(ob), "identyczne wejście → identyczny projekt klubu (OpcjeKlubu: herb, barwy, 3 stroje, GK, stadion, tożsamość, zarząd, DNA)");
+  ok(oa.strojePola?.length === 3 && oa.strojeBramkarskie?.length === 3 && oa.herbProjekt?.gwiazdy === 2 && !!oa.herbProjekt?.symbol && oa.tozsamosc?.rywal === dane.rywale![2], "projekt zawiera 3 komplety pola, 3 bramkarskie, godło, gwiazdki i rywala z kreatora");
+  ok(walidujKlub(a, oa).length === 0, `strażnik przepuszcza poprawny klub${walidujKlub(a, oa).length ? `: ${walidujKlub(a, oa).join(" | ")}` : ""}`);
+  ok(r6(etapKlubu(oa, L.poziom, 30)) === r6(etapKlubu(ob, Lb.poziom, 30)) && r6(wplywKlubu(oa, L.poziom)) === r6(wplywKlubu(ob, Lb.poziom)), "oś czasu (etap +30 l.) i wpływ na grę identyczne w obu trybach");
+  ustawZiarno(7474); const ra = stworzWlasnyKlub(a, JSON.parse(JSON.stringify(oa)));
+  ustawZiarno(7474); const rb = stworzWlasnyKlub(b, JSON.parse(JSON.stringify(ob)));
+  const sortuj = (x: unknown): unknown => (Array.isArray(x) ? x.map(sortuj) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sortuj((x as Record<string, unknown>)[k])])) : x);
+  const bez = (k: unknown) => r6(sortuj({ ...(k as object), zawodnicy: undefined }));
+  if (bez(a.kluby[ra]) !== bez(b.kluby[rb])) { const x = a.kluby[ra] as unknown as Record<string, unknown>, y = b.kluby[rb] as unknown as Record<string, unknown>; console.log("   różnice:", Object.keys(x).filter((k) => r6(x[k]) !== r6(y[k])).map((k) => `${k}: ${r6(x[k]).slice(0, 80)} / ${r6(y[k]).slice(0, 80)}`)); }
+  ok(ra === rb && bez(a.kluby[ra]) === bez(b.kluby[rb]), `identyczny klub w świecie menedżera i zawodnika (${a.kluby[ra].nazwa})`);
+  const ka = a.kluby[ra];
+  ok(r6(ka.projektKlubu) === r6({ dna: ha[1], v }) && r6(ka.strojePola) === r6(oa.strojePola), "klub przechowuje DNA i wartości kreatora (projektKlubu) oraz stroje pola — jak zawodnik DNA i wygląd");
+  ok(r6(kity(ka).pole.slice(0, 3).map((x) => [x.baza, x.dodatek, x.wzor])) === r6(oa.strojePola!.map((x) => [x.baza, x.dodatek, x.wzor])), "stroje z kreatora trafiają do meczu (strojeDane.kity)");
+  // strażnik unikalności
+  const zle = (zm: Partial<OpcjeKlubu>) => walidujKlub(b, { ...ob, ...zm });
+  const istn = b.kluby[Lb.kluby[3]];
+  ok(zle({ nazwa: istn.nazwa }).some((x) => /już istnieje/.test(x)), `strażnik: nazwa istniejącego klubu (${istn.nazwa}) odrzucona`);
+  ok(zle({ nazwa: "KS Legia Wieliczka" }).some((x) => /markę/.test(x)) && zle({ nazwa: "Nike Team" }).some((x) => /markę/.test(x)), "strażnik: prawdziwe kluby i marki (Legia, Nike) odrzucone");
+  ok(zle({ skrot: (istn.skrot ?? istn.nazwa.slice(0, 3)).toUpperCase() }).some((x) => /Skrót/.test(x)) || !istn.skrot, "strażnik: skrót zajęty w lidze odrzucony");
+  { // inny klub ligi z własnym herbem i barwami (tymczasowo) — nowy klub nie może go przypominać
+    const wz = b.kluby[Lb.kluby.find((id) => id !== ob.zastepujeId && id !== rb)!]; const [hp, bw] = [wz.herbProjekt, wz.barwyWlasne];
+    wz.herbProjekt = { kolo: !!ob.herbProjekt?.kolo, wzor: ob.herbProjekt?.wzor ?? "pas" }; wz.barwyWlasne = [...ob.barwy] as [string, string];
+    ok(zle({}).some((x) => /przypominają/.test(x)), `strażnik: herb i barwy jak ${wz.nazwa} (ta sama liga) odrzucone`);
+    wz.herbProjekt = hp; wz.barwyWlasne = bw;
+  }
+  ok(zle({ barwy: ["#c8102e", "#c00f2a"] }).some((x) => /zlewają/.test(x)), "strażnik: niekontrastowe barwy odrzucone");
+  ok(zle({ rokZalozenia: 1700 }).some((x) => /Rok/.test(x)), "strażnik: rok założenia spoza 1880–sezon odrzucony");
+  // zapis i wczytanie (ten sam format w obu trybach — ui/zapis)
+  const nazwa = ka.nazwa; const t = JSON.stringify(a); delete STROJE_KLUBOW[nazwa];
+  const w = przygotujZTekstu(t); const kw = w.kluby[ra];
+  ok(r6(kw.projektKlubu) === r6(ka.projektKlubu) && r6(kw.strojePola) === r6(ka.strojePola) && r6(kw.herbProjekt) === r6(ka.herbProjekt) && r6(kw.strojeBramkarskie) === r6(ka.strojeBramkarskie), "zapis → wczytanie: projekt, herb, stroje pola i bramkarskie zachowane (menedżer)");
+  ok(r6(kity(kw).pole.slice(0, 3).map((x) => [x.baza, x.dodatek])) === r6(oa.strojePola!.map((x) => [x.baza, x.dodatek])), "po wczytaniu stroje z kreatora wracają do rejestru (mecz, podgląd)");
+  const tb = JSON.stringify(b); const wb = przygotujZTekstu(tb);
+  if (bez(wb.kluby[rb]) !== bez(kw)) { const x = wb.kluby[rb] as unknown as Record<string, unknown>, y = kw as unknown as Record<string, unknown>; console.log("   różnice:", Object.keys({ ...x, ...y }).filter((k) => r6(x[k]) !== r6(y[k])).map((k) => `${k}: ${r6(x[k])?.slice(0, 80)} / ${r6(y[k])?.slice(0, 80)}`)); }
+  ok(bez(wb.kluby[rb]) === bez(kw), "zapis → wczytanie w karierze zawodnika daje ten sam klub co w menedżerze");
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");
