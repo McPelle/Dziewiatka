@@ -1,5 +1,7 @@
 // Szatnia w przerwie meczu (3D): szafki z koszulkami i numerami, ławki pod ścianami, zawodnicy w strojach meczowych
 // (z twarzami i mimiką), trener na środku gestykuluje; reakcja drużyny na mowę (radość / spokój / zwieszone głowy).
+import { zapamietajWiek } from "../../engine/generatorStarzenia";
+import { wiekTreneraGracza } from "../wiekOsoby";
 import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -156,6 +158,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     // ubiór trenera na dzień meczu z generatora ubioru (garnitur/płaszcz/dres wg szczebla i pogody) — ui/ubiorSztabu3d.ts
     const ubT = (() => { try { return ubiorSztabuKlubu(s, s.kluby[s.mojKlub], "trener", "trener-moj"); } catch { return null; } })();
     const strT = strojSztabu(s, s.mojKlub, "trener-moj", "trener").kit;
+    zapamietajWiek(s.trenerDna, wiekTreneraGracza(s)); // łatka 1.6.6: twarz trenera gracza starzeje się z sezonami (jak portret)
     const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...(ubT ? opcjePostaciSztabu(ubT, (() => { const kl = s.kluby[s.mojKlub]; return kl ? { marka: producentKlubu(s, kl), herb: kl.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(kl) ?? ""]), nazwa: kl.nazwa } : undefined; })()) /* 1.6.4: znak producenta, herb, nazwa — jak w Mecz3D */ : { koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536" }), nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(0, 0, 0.6); trener.g.rotation.y = Math.PI; scena.add(trener.g);
     if (ubT) dodajAkcesoriaSztabu(trener, ubT);

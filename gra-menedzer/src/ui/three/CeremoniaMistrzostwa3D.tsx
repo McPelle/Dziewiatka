@@ -3,6 +3,8 @@
 // trener i prezes. Przebieg: dekoracja medalami (przedstawiciel związku zawiesza medale po kolei), wręczenie pucharu kapitanowi,
 // kapitan unosi puchar (poza „trzymaSzal” — puchar między dłońmi modelu), drużyna świętuje (klip „radosc” — osobiste cieszynki
 // ze Studia ruchu wg DNA zawodnika), konfetti w barwach klubu, sztuczne ognie i flesze. Bez WebGL — komponent nic nie rysuje.
+import { zapamietajWiek } from "../../engine/generatorStarzenia";
+import { wiekTreneraGracza } from "../wiekOsoby";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
@@ -101,6 +103,7 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
         seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, sponsor: sponsorzy.piers, sponsorzy, projekt });
       p.g.position.set(x, 0.3, -0.2 - Math.abs(x) * 0.08); p.g.rotation.y = -x * 0.05; scena.add(p.g); zaw.push({ p, id: z.id, x });
     });
+    zapamietajWiek(s.trenerDna, wiekTreneraGracza(s)); // łatka 1.6.6: twarz trenera gracza starzeje się z sezonami (jak portret)
     const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(3.9, 0.3, 0.3); trener.g.rotation.y = -0.5; scena.add(trener.g);
     // przedstawiciel związku (dekoruje medalami) — osoba z trwałym id, z którego wynika DNA

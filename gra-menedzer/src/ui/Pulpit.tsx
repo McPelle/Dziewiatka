@@ -1,4 +1,5 @@
 import { glowneTrofeum, trofeaSezonuGracza } from "../engine/nagrody";
+import { wiekTreneraGracza } from "./wiekOsoby";
 import { ujednolicNazwyLig } from "../engine/nazwaLigiTekst"; // audyt 307: wewnętrzne nazwy lig w starszych wiadomościach → oficjalne
 import { IkonaLubEmoji, KafelIkony, TekstZIkona } from "./Ikona";
 import { ikonaTrofeum } from "./Trofea";
@@ -163,7 +164,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
 
       <View style={[st.karta, { marginTop: 8 }]}>
         <Pressable style={[st.wiersz, { alignItems: "center" }]} onPress={() => setKariera(true)}>
-          <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} rozmiar={56} zdjecie={s.trenerZdjecie} rola="trener" dna={s.trenerDna} />
+          <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} wiek={wiekTreneraGracza(s)} rozmiar={56} zdjecie={s.trenerZdjecie} rola="trener" dna={s.trenerDna} />
           <View style={{ marginLeft: 12, flex: 1 }}>
             <Text style={[st.tekst, { fontWeight: "800", fontSize: 17 }]} numberOfLines={1}>{s.trener}</Text>
             {s.trenerLicencja ? <View style={{ marginTop: 1 }}><TekstZIkona tekst={`🎓 Licencja UEFA ${s.trenerLicencja}`} styl={{ color: M.akcent, fontWeight: "700", fontSize: 14 }} kolorIkony={M.akcent} /></View> : null}

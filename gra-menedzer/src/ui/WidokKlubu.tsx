@@ -1,4 +1,5 @@
 import { ProfilZawodnika } from "./ProfilZawodnika";
+import { wiekTreneraGracza } from "./wiekOsoby";
 import { grafika3D } from "./leniwe/grafika";
 import { Osrodek3D, Stadion3DWidok } from "./leniwe/trojwymiar";
 import { LegendaOsrodka } from "./osrodek/LegendaOsrodka"; // 3D ładowane przy pierwszym użyciu
@@ -156,7 +157,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               <View style={{ marginTop: 14 }}>
                 <Text style={st.naglowek}>👔 Trener</Text>
                 <View style={[st.wiersz, { gap: 12, marginTop: 4 }]}>
-                  <TwarzSztabu s={s} klubId={klub.id} osobaId={moj ? "trener-moj" : `trener:${klub.id}`} seed={moj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} realna={!moj && !!klub.trenerReal} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} rola="trener" dna={moj ? (s.trenerDna ?? dnaOsoby("trener", s.trenerSeed ?? s.trener ?? "Trener")) : dnaTreneraKlubu(s, klub.id)} />
+                  <TwarzSztabu s={s} klubId={klub.id} osobaId={moj ? "trener-moj" : `trener:${klub.id}`} seed={moj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} realna={!moj && !!klub.trenerReal} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} rola="trener" wiek={moj ? wiekTreneraGracza(s) : klub.trenerWiek} dna={moj ? (s.trenerDna ?? dnaOsoby("trener", s.trenerSeed ?? s.trener ?? "Trener")) : dnaTreneraKlubu(s, klub.id)} />
                   <View style={{ flex: 1 }}>
                     <Text style={[st.tekst, { fontSize: 15, fontWeight: "700" }]}>{moj ? `${s.trener} (Ty)` : trenerKlubu(klub)}</Text>
                     <Text style={st.maly}>
@@ -203,7 +204,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     if (!p) return null;
                     return (
                       <View key={rola} style={[st.wiersz, { gap: 10, paddingVertical: 4, borderTopWidth: 1, borderTopColor: K.linia }]}>
-                        <TwarzSztabu s={s} klubId={klub.id} osobaId={`${klub.id}:${imieINazwisko(p)}`} seed={`${imieINazwisko(p)}`} rozmiar={30} rola="sztab" dna={p.dna ?? dnaOsoby("sztab", `${klub.id}:${imieINazwisko(p)}`)} />
+                        <TwarzSztabu s={s} klubId={klub.id} osobaId={`${klub.id}:${imieINazwisko(p)}`} seed={`${imieINazwisko(p)}`} rozmiar={30} wiek={p.wiek} rola="sztab" dna={p.dna ?? dnaOsoby("sztab", `${klub.id}:${imieINazwisko(p)}`)} />
                         <View style={{ flex: 1 }}>
                           <Text style={[st.tekst, { fontSize: 13 }]}>{p.imie} {p.nazwisko}</Text>
                           <Text style={st.maly}>{NAZWA_ROLI[rola]} · {"★".repeat(p.poziom)}{"☆".repeat(5 - p.poziom)}{p.kontraktDo != null ? ` · do ${p.kontraktDo}` : ""}</Text>
