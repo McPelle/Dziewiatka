@@ -4,7 +4,7 @@ import { TekstZIkona } from "./Ikona";
 import { useMemo, useState } from "react";
 import { Alert, Image, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { silaKlubu } from "../engine/swiat";
-import type { StanGry, WlasnoscKlubu } from "../engine/types";
+import type { StanGry, StrojBramkarskiWlasny, WlasnoscKlubu } from "../engine/types";
 import { ligaOtwarta, type OpcjeKlubu } from "../engine/wlasnyKlub";
 import { HerbGenerowany, WZORY_HERBU } from "./HerbGen";
 import { Herb } from "./Herb";
@@ -14,9 +14,14 @@ import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { liczba } from "./format";
 import { Stroj360 } from "./stroj360/Stroj360";
 import { odmSlowo } from "../engine/losuj";
+import { roznicaKolorow } from "./strojeDane";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const PALETA = ["#c8102e", "#8b0000", "#0033a0", "#00a3e0", "#1a237e", "#006a3c", "#2e7d32", "#7cb342", "#ffd100", "#ff6f00", "#000000", "#ffffff", "#6a1b9a", "#9e9e9e", "#7b1e1e", "#f06292", "#00838f", "#c0a062"];
+// Projektant strojów bramkarskich (łatka 1.6.6): barwy typowe dla bramkarzy (neon, czerń, pomarańcz, róż, fiolet, turkus…)
+const PALETA_BR = ["#c6ff00", "#f1c40f", "#ffb300", "#ff7a00", "#d81b60", "#ff4081", "#26c6da", "#a7ffeb", "#1b8a3a", "#1565c0", "#5e35b1", "#6a1b9a", "#b71c1c", "#111111", "#37474f", "#7f8c8d", "#ffffff", "#8d6e63"];
+const WZORY_BR: [StrojBramkarskiWlasny["wzor"], string][] = [["jednolity", "Jednolity"], ["rekaw", "Kontrastowe rękawy"], ["pasy", "Pasy"]];
+const BR_START: StrojBramkarskiWlasny[] = [{ baza: "#c6ff00", dodatek: "#111111", wzor: "jednolity" }, { baza: "#111111", dodatek: "#f1c40f", wzor: "jednolity" }, { baza: "#ff7a00", dodatek: "#111111", wzor: "rekaw" }];
 const WLASCICIELE: [WlasnoscKlubu, string, string][] = [
   ["stowarzyszenie", "🤝 Stowarzyszenie kibiców", "mało kasy, ogromne wsparcie trybun"],
   ["samorzad", "🏛 Gmina / miasto", "stabilna dotacja, małe ambicje"],
@@ -73,6 +78,12 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
   const [grupa, setGrupa] = useState("");
   const [rywal, setRywal] = useState<string | undefined>();
   const [historia, setHistoria] = useState("");
+  // stroje bramkarskie: „auto” = generator kontrastowych kompletów (jak dotąd), „wlasne” = 3 komplety z projektanta
+  const [brTryb, setBrTryb] = useState<"auto" | "wlasne">("auto");
+  const [brKity, setBrKity] = useState<StrojBramkarskiWlasny[]>(BR_START);
+  const [brIdx, setBrIdx] = useState(0);
+  const ustawBr = (zm: Partial<StrojBramkarskiWlasny>) => { setBrTryb("wlasne"); setBrKity((l) => l.map((x, i) => (i === brIdx ? { ...x, ...zm } : x))); };
+  const brKolizja = (k: StrojBramkarskiWlasny) => [b1, b2].some((c) => roznicaKolorow(k.baza, c) < 110);
 
   const ok = nazwa.trim().length >= 3 && miasto.trim().length >= 2;
   const otwarta = ligaOtwarta(liga.nazwa);
@@ -96,9 +107,9 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
       {pod ? <Text style={[st.maly, { fontSize: 10.5 }]}>{pod}</Text> : null}
     </Pressable>
   );
-  const Paleta = ({ v, set }: { v: string; set: (x: string) => void }) => (
+  const Paleta = ({ v, set, kolory = PALETA }: { v: string; set: (x: string) => void; kolory?: string[] }) => (
     <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>
-      {PALETA.map((c) => <Pressable key={c} onPress={() => set(c)} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c, margin: 3, borderWidth: v === c ? 3 : 1, borderColor: v === c ? K.akcent : "rgba(255,255,255,0.3)" }} />)}
+      {kolory.map((c) => <Pressable key={c} onPress={() => set(c)} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c, margin: 3, borderWidth: v === c ? 3 : 1, borderColor: v === c ? K.akcent : "rgba(255,255,255,0.3)" }} />)}
     </View>
   );
   const HerbPodglad = ({ r }: { r: number }) => herbTryb === "plik" && herbPlik
@@ -174,6 +185,22 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
           <Stroj360 komplety={[{ etykieta: "Domowy", kit: { baza: b1, dodatek: b2, wzor: "jednolity" } }, { etykieta: "Wyjazdowy", kit: { baza: b2, dodatek: b1, wzor: "jednolity" } }, { etykieta: "Trzeci", kit: { baza: "#1d1d1d", dodatek: b1, wzor: "jednolity" } }]}
             numer={9} szer={260} wys={330} osoba="manekin:kreator" tytul="Nowe stroje klubu" style={{ marginTop: 6, alignSelf: "center", maxWidth: "100%" }} />
           <Text style={st.maly}>Stroje rozwiniesz później w zakładce Więcej → Stroje (sponsor na koszulce, wzory).</Text>
+          <Text style={[st.naglowek, { marginTop: 14 }]}>Stroje bramkarskie (3 komplety)</Text>
+          <View style={[st.wiersz, { flexWrap: "wrap" }]}>
+            <Chip akt={brTryb === "auto"} t="🤖 Automatyczne" pod="kontrastowe, dobiera gra" onPress={() => setBrTryb("auto")} />
+            <Chip akt={brTryb === "wlasne"} t="🧤 Własny projekt" pod="3 komplety bramkarza" onPress={() => setBrTryb("wlasne")} />
+          </View>
+          {brTryb === "wlasne" && (<>
+            <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 4 }]}>
+              {brKity.map((k, i) => <Chip key={i} akt={brIdx === i} t={`Bramkarski ${i + 1}`} pod={brKolizja(k) ? "⚠ zlewa się z barwami" : undefined} onPress={() => setBrIdx(i)} />)}
+            </View>
+            <Stroj360 komplety={brKity.map((k, i) => ({ etykieta: `Bramkarski ${i + 1}`, kit: { baza: k.baza, dodatek: k.dodatek, wzor: k.wzor }, bramkarz: true }))}
+              numer={1} szer={260} wys={330} osoba="manekin:kreator-br" tytul="Stroje bramkarskie" style={{ marginTop: 6, alignSelf: "center", maxWidth: "100%" }} />
+            <Text style={[st.maly, { marginTop: 6 }]}>Bramkarski {brIdx + 1} — koszulka</Text><Paleta v={brKity[brIdx].baza} set={(c) => ustawBr({ baza: c })} kolory={PALETA_BR} />
+            <Text style={[st.maly, { marginTop: 6 }]}>Bramkarski {brIdx + 1} — dodatek (rękawy, wykończenia, spodenki)</Text><Paleta v={brKity[brIdx].dodatek} set={(c) => ustawBr({ dodatek: c })} kolory={PALETA_BR} />
+            <View style={[st.wiersz, { flexWrap: "wrap" }]}>{WZORY_BR.map(([w, n]) => <Chip key={w} akt={brKity[brIdx].wzor === w} t={n} onPress={() => ustawBr({ wzor: w })} />)}</View>
+            <Text style={[st.maly, { marginTop: 6 }]}>Bramkarz musi odróżniać się od obu drużyn (PZPN) — gdy żaden z Twoich kompletów nie pasuje do meczu, sędzia każe założyć zapasową koszulkę.</Text>
+          </>)}
         </>)}
 
         {zak === "stadion" && (<>
@@ -245,7 +272,7 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
           nazwa, skrot, miasto, rokZalozenia: rokN, barwy: [b1, b2], stadion, pojemnosc: poj, wlasciciel: wl, budzet, zastepujeId: zastep, dolacz: otwarta,
           herbWlasny: herbTryb === "plik" ? herbPlik : undefined, herbProjekt: herbTryb === "projekt" ? projekt : undefined,
           tozsamosc: { przydomek: przydomek.trim() || undefined, motto: motto.trim() || undefined, hymn, maskotka, grupaKibicow: grupa.trim() || undefined, rywal: rywal && rywal !== zastep ? rywal : undefined, historia: historia.trim() || undefined },
-          akademia, murawa, oswietlenie,
+          akademia, murawa, oswietlenie, strojeBramkarskie: brTryb === "wlasne" ? brKity : undefined,
         })} style={[st.przycisk, { marginHorizontal: 0, marginTop: 18, opacity: ok ? 1 : 0.4 }]}>
           <TekstZIkona tekst={`⚽ Zakładamy klub!`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} />
         </Pressable>

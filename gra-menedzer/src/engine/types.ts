@@ -213,6 +213,7 @@ export interface Klub {
   woj?: string; // województwo klubu (ustalone przy tworzeniu z danych ligi — nazwy wsi powtarzają się w różnych województwach)
   przynaleznosc?: { woj: string; jednostka: string; terc?: string; liga?: string }; // stała przynależność terytorialna: ZPN, podokręg (id jednostki), gmina TERYT, liga 2026/27 (engine/generatorPrzynaleznosci)
   barwyWlasne?: [string, string]; // barwy klubu gracza (podstawowa, dodatkowa)
+  strojeBramkarskie?: StrojBramkarskiWlasny[]; // 3 komplety bramkarskie zaprojektowane w kreatorze klubu (łatka 1.6.6); brak = generowane kontrastowe
   pozaPiramida?: boolean; // klub spadł/awansował do ligi swojego regionu poza symulowaną piramidą (gra dalej, ale nie w Twoich ligach)
   pozaLiga?: boolean; // drużyna spoza rozgrywek ligowych (zgłoszona tylko do regionalnego Pucharu Polski)
   opisPozaLiga?: string; // kim jest drużyna spoza lig (orlikowa, firmowa, OSP, oldboje…)
@@ -805,3 +806,6 @@ export type Trening =
   | "wykonczenie" | "podania" | "drybling" | "szybkosc" | "fizycznosc" | "czytanie" | "bramkarski";
 
 export type Intensywnosc = "lekki" | "normalny" | "intensywny";
+
+/** Komplet bramkarski z projektanta w kreatorze własnego klubu (koszulka, dodatek, wzór). */
+export interface StrojBramkarskiWlasny { baza: string; dodatek: string; wzor: "jednolity" | "pasy" | "rekaw" }

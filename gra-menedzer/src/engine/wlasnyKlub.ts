@@ -7,7 +7,8 @@ import { RENOMA_POZIOM } from "../data/renoma";
 import { MIASTA, wspolrzedneMiasta } from "../data/miasta";
 import { MIASTA_WOJ } from "../data/miastaWoj";
 import { KADRA, KASA_START, nadajNumery, noweId, nowyZawodnik, terminarz } from "./swiat";
-import type { StanGry, WlasnoscKlubu } from "./types";
+import { STROJE_BRAMKARZY } from "../data/strojeBramkarzy";
+import type { StanGry, StrojBramkarskiWlasny, WlasnoscKlubu } from "./types";
 
 export interface OpcjeKlubu {
   nazwa: string;
@@ -27,6 +28,7 @@ export interface OpcjeKlubu {
   akademia?: number; // 1–3 na start (więcej = mniej pieniędzy)
   murawa?: "podgrzewana" | "naturalna" | "sztuczna";
   oswietlenie?: boolean;
+  strojeBramkarskie?: StrojBramkarskiWlasny[]; // projektant w kreatorze: 3 komplety bramkarskie (brak = generowane)
 }
 /** Klasy A/B/C mają zmienną liczbę drużyn (nowe zgłoszenia do ZPN) — tam nowy klub dołącza, a nie zastępuje. */
 export const ligaOtwarta = (nazwaLigi: string) => /klasa [ABC]\b|[ABC] klasa|klasa-[abc]|kl\. [ABC]/i.test(nazwaLigi);
@@ -63,11 +65,18 @@ export function zapewnijPoduszkeStartowa(s: StanGry, klubId: string, budzet: Opc
   return grant;
 }
 
+/** Łatka 1.6.6: komplety bramkarskie z projektanta kreatora → dane strojów (strojeDane.kity czyta STROJE_BRAMKARZY po nazwie
+ *  klubu: podgląd strojów, portrety, mecz 2D/3D i dobór kompletów przez sędziego). Nowa tablica = świeża pamięć kompletów. */
+export function rejestrujStrojeBramkarskie(nazwa: string, stroje: StrojBramkarskiWlasny[]) {
+  STROJE_BRAMKARZY[nazwa] = stroje.slice(0, 3).map((x, i) => ({ nazwa: `BR ${i + 1}`, baza: x.baza, dodatek: x.dodatek, wzor: x.wzor, zrodlo: "projekt gracza (kreator klubu)" }));
+}
+
 /** Rejestruje barwy i tożsamość klubów gracza (po wczytaniu zapisu): przydomek, grupa kibiców (flagi), derby z rywalem. */
 export function zarejestrujBarwy(s: StanGry) {
   for (const k of Object.values(s.kluby)) {
     if (k.wlasny) zakotwiczMiejscowosc(s, k.id);
     if (k.barwyWlasne) BARWY_WLASNE[k.nazwa] = k.barwyWlasne;
+    if (k.wlasny && k.strojeBramkarskie?.length) rejestrujStrojeBramkarskie(k.nazwa, k.strojeBramkarskie);
     const t = k.tozsamosc; if (!t) continue;
     if (t.przydomek) PRZYDOMKI[k.nazwa] = t.przydomek;
     if (t.grupaKibicow) { const g = (GRUPY_KIBICOW[k.nazwa] ??= {}); g.ultras = [t.grupaKibicow]; g.flagi = [...new Set([...(g.flagi ?? []), t.grupaKibicow, ...(t.motto ? [t.motto] : [])])]; }
@@ -99,6 +108,7 @@ export function stworzWlasnyKlub(s: StanGry, o: OpcjeKlubu): string {
     kasa: Math.round(KASA_START[k.poziom - 1] * { skromny: 0.6, sredni: 1, bogaty: 1.8 }[o.budzet]),
     obiekty: { gastronomia: 0, parking: 0, sklep: 0 }, zawodnicy: [], juniorzy: [], trenerReal: false, trenerHistoria: undefined,
     herbWlasny: o.herbWlasny, herbProjekt: o.herbProjekt, tozsamosc: o.tozsamosc,
+    strojeBramkarskie: o.strojeBramkarskie?.length ? o.strojeBramkarskie.slice(0, 3).map((x) => ({ baza: x.baza, dodatek: x.dodatek, wzor: x.wzor })) : undefined,
     akademia: Math.max(1, Math.min(3, o.akademia ?? 1)), murawa: o.murawa ?? k.murawa, oswietlenie: o.oswietlenie ?? k.oswietlenie,
   });
   // Akademia i infrastruktura na start kosztują (inwestycja z budżetu założycielskiego).
