@@ -16,6 +16,10 @@ import type { DaneKreatora, StanKarieryZawodnika, TypStartu } from "./typy";
 import { OPIS_STARTU, WIEK_STARTU, opisUmowy } from "./przepisy";
 import { domyslnaAktywnosc, wpisDziennika } from "./wspolne";
 import { noweCeleSezonu } from "./cele";
+import { wplywWygladu } from "../wygladOsoby";
+// tworzenie zawodnika i wygląd — wspólny moduł z kreatorem zawodnika menedżera (ui/EdytorZawodnika)
+import { nadajWyglad, propozycjeTwarzy, walidujWyglad, wolneDna, wygladDoNadania } from "../tworzenieZawodnika";
+export { propozycjeTwarzy };
 
 /** Pula punktów cech startowych (suma rozkładu ≤ PULA_CECH; każda grupa −10…+10). */
 export const PULA_CECH = 10;
@@ -62,13 +66,6 @@ export function klubyStartowe(s: StanGry, typ: TypStartu): KlubStartowy[] {
   return out.sort((a, b) => a.poziom - b.poziom || b.akademia - a.akademia || a.nazwa.localeCompare(b.nazwa, "pl"));
 }
 
-/** Propozycje twarzy: unikalne DNA (wolne w całym świecie gry). Deterministyczne dla ziarna (np. imię+nazwisko+data). */
-export function propozycjeTwarzy(s: StanGry, ile = 6, ziarno = "twarz"): number[] {
-  const zajete = zajeteDna(s); const out: number[] = [];
-  for (let i = 0; out.length < ile && i < ile * 20; i++) { const d = haszDna(`kz:${ziarno}:${i}`); if (!zajete.has(d) && !out.includes(d)) out.push(d); }
-  return out;
-}
-
 /** Wiek zawodnika na 1 lipca sezonu z daty „DD.MM.RRRR” (null = zła data). */
 export function wiekZDaty(dataUr: string, sezon: number): number | null {
   const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(dataUr.trim()); if (!m) return null;
@@ -99,7 +96,7 @@ export function walidujKreator(s: StanGry, d: DaneKreatora): string[] {
   if (d.numer != null && !(Number.isInteger(d.numer) && d.numer >= 1 && d.numer <= 99)) b.push("Numer na koszulce od 1 do 99.");
   const kl = klubyStartowe(s, d.start).find((x) => x.klubId === d.klubId);
   if (!kl) b.push(`Ten klub nie jest dostępny dla startu „${OPIS_STARTU[d.start]}”.`);
-  if (d.dna != null && zajeteDna(s).has(d.dna >>> 0)) b.push("Ta twarz jest już zajęta — wybierz inną propozycję.");
+  b.push(...walidujWyglad(s, d.dna, d.wyglad));
   return b;
 }
 
@@ -131,9 +128,12 @@ export function stworzKariereZawodnika(s: StanGry, d: DaneKreatora): StanGry {
   const poz = KAT_POZ[d.pozS];
   const L = Math.max(8, poziomStartowy(s, k, d.start));
   const z: Zawodnik = nowyZawodnik(s, k.poziom, poz, { wiek, mlody: true });
-  const dna = d.dna != null ? d.dna >>> 0 : (() => { const zaj = zajeteDna(s); let x = noweDna(); while (zaj.has(x)) x = noweDna(); return x; })();
+  const dna = d.dna != null ? d.dna >>> 0 : wolneDna(s);
   const atr = generujAtrybuty(poz, L, wiek);
-  for (const kk of SKILL) atr[kk] = Math.max(1, Math.min(99, Math.round(atr[kk] + (d.cechy?.[kk] ?? 0))));
+  // wygląd z edytora: strażnik unikalności (kolizja odcisku twarzy → małe przesunięcie deterministyczne), łagodny wpływ budowy na atrybuty
+  const we = { dna, wyglad: d.wyglad, noga: d.noga, bramkarz: d.pozS === "BR" };
+  const wplyw = wplywWygladu(wygladDoNadania(s, we, z.id), we.bramkarz).atrybuty;
+  for (const kk of SKILL) atr[kk] = Math.max(1, Math.min(99, Math.round(atr[kk] + (d.cechy?.[kk] ?? 0) + (wplyw[kk] ?? 0))));
   const r = losDna(dna);
   Object.assign(z, {
     imie: d.imie.trim(), nazwisko: d.nazwisko.trim(), pozS: d.pozS, noga: d.noga, wzrost: Math.round(d.wzrost), wiek,
@@ -142,6 +142,7 @@ export function stworzKariereZawodnika(s: StanGry, d: DaneKreatora): StanGry {
     kariera: [{ klub: k.nazwa, od: s.sezon, do: null, mecze: 0, gole: 0 }],
   });
   delete z.kraj; delete z.agent; delete z.klauzula; delete z.at; delete z.waga; delete z.wagaMeczowa;
+  nadajWyglad(s, z, we, { atrybuty: false }); // wpływ budowy już w atrybutach startowych
   z.umiej = overall(poz, atr);
   z.potencjal = Math.min(94, Math.round(z.umiej + 24 + r() * 24 + (wiek <= 16 ? 4 : 0))); // ukryty; gracz widzi przedział
   zapewnijDetale(z); // umiejętności szczegółowe z atrybutów (OVR na pozycji szczegółowej)
@@ -164,7 +165,7 @@ export function stworzKariereZawodnika(s: StanGry, d: DaneKreatora): StanGry {
     druzyna: akademia ? (d.start === "akademiaU17" ? "U17" : "U19") : "seniorzy",
     numerAkademii: akademia ? (d.numer ?? numerAkademiiDomyslny(d.pozS)) : undefined,
     aktywnosc: domyslnaAktywnosc(z),
-    biezace: [], historia: [], mecze: [], dziennik: [],
+    biezace: [], historia: [], mecze: [],
   };
   s.karieraZawodnika = kz;
   s.taktyka.auto = true;

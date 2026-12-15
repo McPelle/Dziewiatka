@@ -16,6 +16,7 @@
 // białe antypoślizgowe (brak przepisu PZPN), komin zakazany (IFAB 2011), rękawiczki dozwolone (IFAB 4.4), bramkarz może grać
 // w spodniach dresowych (IFAB 4.4). Wybór warstw deterministyczny z osoby (preferencja z hasza id) i wieku — nigdy per klatka.
 import { zrodloUbioru } from "./zrodla";
+import { wygladOsoby } from "../wygladOsoby"; // 2.0.0: nawyk z edytora wyglądu (kreator zawodnika)
 import { h32, jasnosc, roznica } from "./wspolne";
 import { kolorRekawiczekPola, kolorRekawicBramkarza, widocznePrzyDloni } from "./rekawiczki";
 import { kontrolaOchraniaczy } from "../kompletMeczowy/kontrolaOchraniaczy";
@@ -122,6 +123,8 @@ export function krojTermo(o: OsobaUbioru, temp: number, bramkarz = false): KrojT
  *  w długim rękawie meczówki, „twardziele” zostają w krótkim mimo chłodu. Rozpoznawalny w każdym meczu. */
 export type NawykRekawa = "zawszeDlugi" | "dlugiRekaw" | "termo" | "krotkiMimoChlodu";
 export function nawykRekawa(o: OsobaUbioru): NawykRekawa {
+  const wyb = wygladOsoby(o.dna)?.v.rekaw; // edytor: 1 krótki zawsze, 2 długi, 3 termo pod krótkim (0 / brak = nawyk z DNA)
+  if (wyb === 1) return "krotkiMimoChlodu"; if (wyb === 2) return "zawszeDlugi"; if (wyb === 3) return "termo";
   const x = u(o, "nawykRekawa");
   if (x < 0.06) return "zawszeDlugi";
   if (typZawodnika(o) === "twardziel") return "krotkiMimoChlodu";

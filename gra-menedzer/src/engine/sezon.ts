@@ -1,4 +1,5 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
+import { dodajStresTrenera } from "./historiaOsob"; // 2.0.0: stres trenera gracza → generator starzenia
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
 import { zaplanujSuperpuchar } from "./superpucharNaZywo";
 import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zKlubem, zKlubu, zZe, bierOsoby, imieINazwisko } from "./odmiana";
@@ -1400,6 +1401,7 @@ export function zagrajKolejke(s: StanGry) {
       // Komunikaty tylko dla mojego klubu przy progach passy.
       if (liga === mojaL && (w.dom === s.mojKlub || w.gosc === s.mojKlub)) {
         const se = s.kluby[s.mojKlub].seria ?? 0;
+        if (se <= -3 && !s.karieraZawodnika) dodajStresTrenera(s, 0.012); // 2.0.0 generator starzenia: seria porażek = stres (siwienie, zmarszczki)
         if (se === 3) wiadomosc(s, "🔥 Trzecie zwycięstwo z rzędu — drużyna złapała wiatr w żagle! Rośnie pewność siebie i frekwencja.");
         else if (se === 5) wiadomosc(s, "🔥🔥 Pięć wygranych pod rząd! O tej serii mówi cała liga.");
         else if (se === -3) wiadomosc(s, "🥶 Trzecia porażka z rzędu — szatnia spuściła głowy, trzeba przerwać tę serię.");
@@ -1882,6 +1884,7 @@ function tydzien(s: StanGry) {
     const o = trenerOtwarty(s); if (o) o.do = s.sezon;
     s.zwolniony = true;
     s.powodWolny = "zwolniony";
+    dodajStresTrenera(s, 0.14); // 2.0.0 generator starzenia: zwolnienie zostawia ślad (wspólny moduł historia.ts)
     wiadomosc(s, "Zarząd stracił cierpliwość — zostałeś zwolniony. Znajdź nowy klub bez trenera.");
   }
 }
@@ -3114,7 +3117,7 @@ function nowySezonWlasciwy(s: StanGry) {
         const brMn = z.poz === "BR" ? 0.55 : 1; // #138 bramkarze starzeją się wolniej (doświadczenie, ustawianie się)
         rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? KALIBRACJA.spadekWiekowy33 : 2) * profMn * brMn); // spadek wiekowy — przez atrybuty
       }
-      if (konczyKariere(z, k.poziom)) {
+      if (s.karieraZawodnika?.zawodnikId !== id && konczyKariere(z, k.poziom)) { // 2.0.0: zawodnik kariery kończy z wyboru gracza albo z braku ofert (karieraZawodnika/koniec.ts), bez sztywnego limitu wieku
         const meczeK = (z.kariera || []).reduce((a, w) => a + (w.mecze || 0), 0);
         const wychow = z.wychowanek === k.nazwa;
         const legenda = meczeK >= 300 || (wychow && meczeK >= 150);

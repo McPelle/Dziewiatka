@@ -2,12 +2,13 @@
 // Wynik zasila twarzParametry.ts (portrety 2D/3D, modele w scenach 3D: mecz, ławka, szatnia, konferencje, prezentacja,
 // zdjęcie drużyny, ceremonie) — jedno źródło prawdy, więc ta sama osoba starzeje się spójnie na każdym ekranie.
 // Wszystkie wielkości są monotoniczne względem wieku (siwizna, łysienie, zmarszczki, opadanie) i ciągłe (bez skoków).
-import { genyStarzenia, type GenyStarzenia, type KontekstGenow } from "./geny";
+import { genyStarzenia, wersjaGenow, type GenyStarzenia, type KontekstGenow } from "./geny";
 
 export interface KontekstStarzenia extends KontekstGenow {
   /** karnacja 0 (jasna) … 1 (bardzo ciemna) — melanina chroni przed fotostarzeniem */ ciemna?: number;
   /** rola: piłkarze, trenerzy, sędziowie i kibice więcej na słońcu niż prezesi i dziennikarze */ rola?: string;
   /** intensywność mimiki 0.5..1.3 (profil DNA) — mocniej gestykulujący mają głębsze bruzdy czoła */ mimika?: number;
+  /** 2.0.0: skumulowany stres zawodowy 0..1 (historia.ts: zwolnienia, serie porażek) — wcześniejsze siwienie, starsza skóra */ stres?: number;
 }
 
 export interface ZmarszczkiRegiony { czolo: number; kurze: number; bruzdy: number; lwia: number; usta: number; szyja: number }
@@ -28,6 +29,9 @@ export interface StarzenieTwarzy {
   skora: { desaturacja: number; zolkniecie: number; rumien: number };
   /** przybieranie na wadze z wiekiem (geny „tycie”, koniec kariery, rola) 0..1 — pełniejsze policzki, podbródek, szyja */ tusza: number;
   /** przyrosty wag morfów głowy (MakeHuman) związane z wiekiem */ morfy: Record<string, number>;
+  /** 2.0.0: okulary poza boiskiem z genu wzroku: 0 brak, 1 do czytania, 2 korekcyjne */ okulary: 0 | 1 | 2;
+  /** 2.0.0: wzór siwienia (gen): 0 skronie, 1 pasmo, 2 sól i pieprz */ wzorSiwienia: 0 | 1 | 2;
+  /** 2.0.0: utrata jędrności skóry 0..1 (opadanie konturu żuchwy, szyja) */ jedrnosc: number;
 }
 
 const klamra = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -72,7 +76,8 @@ const pamiec = new Map<string, StarzenieTwarzy>();
 
 /** Pełny profil starzenia twarzy osoby w danym wieku (wiek może być ułamkowy — wynik ciągły). Pamięć podręczna per osoba i wiek. */
 export function starzenieTwarzy(dna: number, wiek: number, k: KontekstStarzenia = {}): StarzenieTwarzy {
-  const klucz = `${dna >>> 0}|${wiek}|${k.plec ?? ""}|${k.pochodzenie ?? ""}|${(k.ciemna ?? 0).toFixed(2)}|${k.rola ?? ""}|${(k.mimika ?? 1).toFixed(2)}`;
+  const stres = klamra(k.stres ?? 0, 0, 1);
+  const klucz = `${dna >>> 0}|${wiek}|${k.plec ?? ""}|${k.pochodzenie ?? ""}|${(k.ciemna ?? 0).toFixed(2)}|${k.rola ?? ""}|${(k.mimika ?? 1).toFixed(2)}|${stres.toFixed(2)}|${wersjaGenow()}`;
   const z = pamiec.get(klucz); if (z) return z;
   const g = genyStarzenia(dna, k);
   const K = k.plec === "K";
@@ -82,14 +87,18 @@ export function starzenieTwarzy(dna: number, wiek: number, k: KontekstStarzenia 
   const pal = g.palenie * klamra((wiek - 22) / 20, 0, 1) * 9;
   const sl = (slonce - 0.4) * klamra((wiek - 25) / 25, 0, 1) * 7;
   const mel = ciemna * klamra((wiek - 25) / 20, 0, 1) * 8 + (k.pochodzenie === "azja" ? klamra((wiek - 25) / 20, 0, 1) * 3 : 0);
-  const ws0 = wiek + pal + sl - mel; // ciągłe i rosnące
+  // 2.0.0: stres (praca pod presją) postarza skórę do ~4 lat; czynny sportowiec starzeje się nieco wolniej (sen, dieta, ruch) — do −1,5 roku
+  const st = stres * g.stres;
+  const sport = AKTYWNI.has(k.rola ?? "") ? ss(24, 34, wiek) * 1.5 : 0;
+  const ws0 = wiek + pal + sl - mel + st * 4 * klamra((wiek - 25) / 15, 0, 1) - sport; // ciągłe i rosnące
   const wiekSkory = ws0 <= 25 ? ws0 : 25 + (ws0 - 25) * g.zmarszczki;
   const dojrzalosc = ss(11 + g.dojrzewanie, 23 + g.dojrzewanie, wiek);
   // ——— włosy ———
-  const surowa = siwiznaSurowa(g, wiek);
+  const przesStres = -st * 5; // stres: siwienie zaczyna się wcześniej (do ~5 lat)
+  const surowa = siwiznaSurowa(g, wiek, przesStres);
   const farba = g.farbuje ? 0.12 + 0.88 * ss(g.koniecFarbowania - 5, g.koniecFarbowania + 5, wiek) : 1;
   const siwizna = surowa * farba;
-  const siwiznaZarostu = K ? 0 : siwiznaSurowa(g, wiek, -g.brodaWczesniej, 0.85, Math.min(1, g.siwMaks + 0.08));
+  const siwiznaZarostu = K ? 0 : siwiznaSurowa(g, wiek, -g.brodaWczesniej + przesStres, 0.85, Math.min(1, g.siwMaks + 0.08));
   const siwiznaBrwi = siwiznaSurowa(g, wiek, g.brwiPozniej, 1.3, 0.75) * (g.farbuje ? 0.6 + 0.4 * farba : 1);
   const norwood = norwoodWWieku(g, wiek, K ? "K" : "M");
   const { zakola, linia, lysina } = wlosyZNorwooda(norwood, g.odCzubka);
@@ -131,8 +140,12 @@ export function starzenieTwarzy(dna: number, wiek: number, k: KontekstStarzenia 
     oczy_wory: wory * 0.5,
     tusza: tusza * 0.38, waga: tusza * 0.22, policzki: tusza * 0.18, szyja: tusza * 0.3, broda_szer: tusza * 0.08, kosci_pol: -dz * 0.15 - tusza * 0.1,
   };
+  // ——— 2.0.0: wzrok, jędrność ———
+  const okulary: 0 | 1 | 2 = g.okularyOd > 0 && wiek >= g.okularyOd ? g.okularyTyp : 0;
+  const jedrnosc = ss(40, 85, wiekSkory) * (0.7 + 0.3 * g.opadanie);
+  morfy.szczeka -= jedrnosc * 0.12; morfy.broda_szer += jedrnosc * 0.05;
   const w: StarzenieTwarzy = { wiek, geny: g, wiekSkory, dojrzalosc, siwizna, siwiznaZarostu, siwiznaBrwi, norwood, zakola, linia, lysina, gestosc, zarost,
-    zmarszczki: zm, zmarszczkiOgolne, wory, plamy, opadanie, ustaCienkie, nosUszy, skora, tusza, morfy };
+    zmarszczki: zm, zmarszczkiOgolne, wory, plamy, opadanie, ustaCienkie, nosUszy, skora, tusza, morfy, okulary, wzorSiwienia: g.wzorSiwienia, jedrnosc };
   if (pamiec.size > 4000) pamiec.clear();
   pamiec.set(klucz, w);
   return w;

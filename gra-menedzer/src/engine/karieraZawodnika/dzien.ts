@@ -8,13 +8,14 @@ import { statySezonu } from "../statystykiLigowe/odczyt";
 import { LZ } from "../statystykiLigowe/typy";
 import { nadajNumerNowemu } from "../swiat";
 import type { DecyzjaTrenera, Druzyna, MeczZawodnika, RaportDnia } from "./typy";
-import { dzisData, fmtData, isoData, kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
+import { dzisData, dataWpisu, isoData, kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
 import { decyzjaTrenera, kategoriaGry, powolanieZAkademii } from "./trener";
-import { zajeciaDodatkowe } from "./trening";
+import { przygotujTrening, stanPrzedTreningiem, zajeciaDodatkowe } from "./trening";
 import { opisNoty, suma, zamknijSezonStatystyk, zapiszMecz } from "./statystyki";
 import { noweCeleSezonu, postepCelow } from "./cele";
 import { WIEK_KONCA_AKADEMII, opisUmowy } from "./przepisy";
 import { pilnujZawodnika, przeniesDoKlubu, zapamietajZawodnika } from "./straznik";
+import { weteranPoSezonie } from "./koniec";
 import { odm } from "../losuj";
 import { asystentTaktyki } from "../generatorTaktyki";
 import { autoSklad } from "../mecz";
@@ -90,7 +91,7 @@ function meczeSeniorow(s: StanGry, z: Zawodnik, m0: Migawka, typDnia: string, ko
     const rola: MeczZawodnika["rola"] = zagral ? (xi ? "XI" : "zLawki") : lawka0 ? "lawka" : niedostepny ? "niedostepny" : "pozaKadra";
     const oc = w.oceny?.find((o) => o.id === z.id)?.ocena ?? z.ocenaMeczu ?? 6;
     const nota = zagral ? Math.max(1, Math.min(10, Math.round(oc * 10) / 10)) : null;
-    return { data: fmtData(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki, druzyna: "seniorzy", klubId: s.mojKlub, ...wynikMeczu(s, w), rola, minuty: zagral ? Math.max(1, Math.min(120, Math.round(minuty))) : 0, gole: Math.max(0, gole), asysty: Math.max(0, asysty), kartki: Math.max(0, kartki), nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}) };
+    return { data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki, druzyna: "seniorzy", klubId: s.mojKlub, ...wynikMeczu(s, w), rola, minuty: zagral ? Math.max(1, Math.min(120, Math.round(minuty))) : 0, gole: Math.max(0, gole), asysty: Math.max(0, asysty), kartki: Math.max(0, kartki), nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}) };
   };
   if (lista.length === 1) {
     const { w, rozgrywki } = lista[0];
@@ -125,7 +126,7 @@ function meczJuniorow(s: StanGry, z: Zawodnik, m0: Migawka, data: Date, kolejka0
   const gole = zagral ? j!.g - (p?.g ?? 0) : 0, asysty = zagral ? j!.a - (p?.a ?? 0) : 0;
   const nota = zagral ? Math.round((j!.oc - (p?.oc ?? 0)) * 10) / 10 : null;
   return {
-    data: fmtData(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki: m.kat === "U17" ? "Liga juniorów U-17" : "Liga juniorów U-19", druzyna: m.kat as Druzyna, klubId: s.mojKlub,
+    data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki: m.kat === "U17" ? "Liga juniorów U-17" : "Liga juniorów U-19", druzyna: m.kat as Druzyna, klubId: s.mojKlub,
     rywal: m.rywal, dom: m.dom, wynik: `${m.moje}:${m.ich}`, rezultat: m.moje > m.ich ? "W" : m.moje < m.ich ? "P" : "R",
     rola: zagral ? "XI" : z.kontuzja > 0 ? "niedostepny" : "lawka", minuty: zagral ? 90 : 0, gole, asysty, kartki: 0, nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}),
   };
@@ -138,13 +139,14 @@ function poMeczu(s: StanGry, z: Zawodnik, m: MeczZawodnika) {
   const kz = kzStan(s);
   if (m.druzyna === "seniorzy" && m.minuty > 0 && !kz.debiutSeniorzy) {
     kz.debiutSeniorzy = { data: m.data, klub: s.kluby[m.klubId]?.nazwa ?? "", rywal: m.rywal };
-    wpisDziennika(s, "🌟", `Debiut w seniorach! ${m.rozgrywki}: ${m.wynik} z ${m.rywal} — ${m.minuty} min, nota ${m.nota != null ? String(m.nota).replace(".", ",") : "—"}.`);
+    wpisDziennika(s, "🌟", `Debiut w seniorach! ${m.rozgrywki}: ${m.wynik} z ${m.rywal} — ${m.minuty} min, nota ${m.nota != null ? String(m.nota).replace(".", ",") : "—"}.`, undefined, "debiut", 3);
   }
 }
 
 /** Przejdź do następnego dnia kariery zawodnika. Zwraca raport dnia (UI pokazuje trening / mecz / decyzję trenera). */
 export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   const kz = kzStan(s);
+  if (kz.koniec) throw new Error("Kariera zawodnika zakończona — " + kz.koniec.opis);
   pilnujZawodnika(s); pilnujSwiata(s);
   if (s.koniecSezonu) return przelomSezonu(s);
   let z = mojZawodnik(s);
@@ -161,13 +163,15 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   const trening = s.okres ? s.okres.dzien >= s.okres.dniUrlopu : typDnia === "trening";
   const akt = kz.planDni?.[isoData(data)] ?? kz.aktywnosc;
   if (kz.planDni) delete kz.planDni[isoData(data)];
+  const przedTr = stanPrzedTreningiem(s, z, akt, przygotujTrening(s, z, akt));
+  const seniorzyDnia = kz.druzyna === "seniorzy";
 
   dalejDzien(s);
 
   pilnujZawodnika(s); pilnujSwiata(s);
   z = mojZawodnik(s);
   const wpisy: string[] = [];
-  const raport: RaportDnia = { data: fmtData(data), typ: s.okres || typDnia === "okres" ? "okres" : (typDnia as RaportDnia["typ"]), tytul: tyt, wpisy, ...(decyzja ? { decyzja } : {}) };
+  const raport: RaportDnia = { data: dataWpisu(data), typ: s.okres || typDnia === "okres" ? "okres" : (typDnia as RaportDnia["typ"]), tytul: tyt, wpisy, ...(decyzja ? { decyzja } : {}) };
   // mecz drużyny zawodnika
   const mecze: MeczZawodnika[] = !meczowy ? [] : kz.druzyna === "seniorzy" ? meczeSeniorow(s, z, m0, typDnia, kolejka0, xi0, lawka0, data, decyzja) : (typDnia === "mecz" ? [meczJuniorow(s, z, m0, data, kolejka0, decyzja)].filter((x): x is MeczZawodnika => !!x) : []);
   // raport.mecz = mecz drużyny z największym udziałem zawodnika (dwa mecze jednego dnia: liga + runda pucharu w ramach kolejki)
@@ -181,7 +185,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   }
   // zajęcia dodatkowe (po zajęciach drużyny)
   if (!meczowy) {
-    const t = zajeciaDodatkowe(s, z, akt, trening);
+    const t = zajeciaDodatkowe(s, z, akt, trening, przedTr, seniorzyDnia, isoData(data));
     if (t) { raport.trening = t; wpisy.push(t.opis); }
     else if (trening) wpisy.push("Zajęcia z drużyną.");
     else wpisy.push(typDnia === "regeneracja" ? "Regeneracja po meczu." : s.okres ? "Przerwa w rozgrywkach." : "Dzień bez zajęć.");
@@ -230,17 +234,21 @@ function przelomSezonu(s: StanGry): RaportDnia {
     kz.umowa = { typ, klubId: s.mojKlub, od: s.sezon, do: doS, opis: opisUmowy(typ, s.kluby[s.mojKlub].nazwa, doS) };
     wpisDziennika(s, "✍️", `${kz.umowa.opis}.`);
   }
+  const wet = weteranPoSezonie(s); // 2.0.0: weteran schodzi niżej albo kończy karierę z braku ofert (bez sztywnego limitu wieku)
+  z = mojZawodnik(s);
   if (kz.druzyna === "seniorzy" && !z.numer) nadajNumerNowemu(s, s.kluby[s.mojKlub], z);
+  if (kz.koniec) { zapamietajZawodnika(s); return { data: dataWpisu(dzisData(s)), typ: "nowySezon", tytul: "Koniec kariery", wpisy: [kz.koniec.opis] }; }
   kz.ovrStartSezonu = z.umiej;
   kz.cele = noweCeleSezonu(s);
   zapamietajZawodnika(s);
-  return { data: fmtData(dzisData(s)), typ: "nowySezon", tytul: `Nowy sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`, wpisy: [`Cele na sezon: ${kz.cele.map((c) => c.tekst).join("; ")}.`] };
+  return { data: dataWpisu(dzisData(s)), typ: "nowySezon", tytul: `Nowy sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`, wpisy: [...(wet ? [wet] : []), `Cele na sezon: ${kz.cele.map((c) => c.tekst).join("; ")}.`] };
 }
 
 /** „Szybki mecz”: przewija dni do najbliższego meczu drużyny zawodnika i go rozgrywa (silnik meczu). Zwraca raporty dni. */
 export function doNastepnegoMeczu(s: StanGry, maxDni = 120): { raporty: RaportDnia[]; mecz?: MeczZawodnika } {
   const raporty: RaportDnia[] = [];
   for (let i = 0; i < maxDni; i++) {
+    if (kzStan(s).koniec) break;
     const r = dalejDzienZawodnika(s); raporty.push(r);
     if (r.mecz) return { raporty, mecz: r.mecz };
     if (r.typ === "nowySezon") break;

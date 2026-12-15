@@ -4,9 +4,10 @@
 //   node scripts/starzenie/arkusz.mjs typy --plik typy [--wieki 18,30,45,60,75]
 import { portret3dTeraz } from "../../../src/ui/three/twarz3d";
 import { dnaOsoby, type RolaOsoby } from "../../../src/engine/dna";
-import { starzenieTwarzy } from "../../../src/engine/generatorStarzenia";
+import { starzenieTwarzy, ustawHistorieOsoby } from "../../../src/engine/generatorStarzenia";
+import { ustawWygladOsoby } from "../../../src/engine/wygladOsoby";
 
-type Os = { seed: string; id: string; kraj: string; plec?: "M" | "K"; rola: RolaOsoby; opis: string };
+type Os = { seed: string; id: string; kraj: string; plec?: "M" | "K"; rola: RolaOsoby; opis: string; /** 2.0.0: przygotowanie (historia, wygląd z kreatora) */ przed?: (dna: number) => void };
 const OSOBY: Os[] = [
   { seed: "Kamil Grabowski", id: "z-166-1", kraj: "Polska", rola: "zawodnik", opis: "zawodnik" },
   { seed: "Tomasz Wrona", id: "s-166-2", kraj: "Polska", rola: "sztab", opis: "sztab (asystent)" },
@@ -17,6 +18,12 @@ const OSOBY: Os[] = [
   { seed: "Marcin Duda", id: "st-166-7", kraj: "Polska", rola: "steward", opis: "steward / ochrona" },
   { seed: "Ewa Sikora", id: "d-166-8", kraj: "Polska", plec: "K", rola: "dziennikarz", opis: "dziennikarka (K)" },
   { seed: "Henryk Baran", id: "pr-166-9", kraj: "Polska", rola: "prezes", opis: "prezes" },
+  // 2.0.0 — nowe wiersze: zawodnik z kreatora (wygląd i geny z edytora), trener przed i po serii porażek / zwolnieniach, złamany nos
+  { seed: "Tomasz Kreatorski", id: "kz-200-1", kraj: "Polska", rola: "zawodnik", opis: "zawodnik z kreatora (siw. od 29, łysienie 0,8, pasmo)",
+    przed: (d) => ustawWygladOsoby(d, { wersja: 1, v: { fryzura: 6, kolorWlosow: 3, zarost: 2, siwienieOd: 29, tempoSiwienia: 20, wzorSiwienia: 1, lysienie: 0.8, lysienieOd: 26, m_nos_garb: 0.6, m_szczeka: 0.7 } }) },
+  { seed: "Zbigniew Trenerski", id: "tr-200-2", kraj: "Polska", rola: "trener", opis: "trener — spokojna kariera", przed: (d) => ustawHistorieOsoby(d, { stres: 0 }) },
+  { seed: "Zbigniew Trenerski", id: "tr-200-2", kraj: "Polska", rola: "trener", opis: "ten sam trener — 3 zwolnienia, serie porażek (stres 0,8)", przed: (d) => ustawHistorieOsoby(d, { stres: 0.8 }) },
+  { seed: "Kamil Grabowski", id: "z-166-1", kraj: "Polska", rola: "zawodnik", opis: "zawodnik z 1. wiersza po złamaniu nosa (sezon 2028) i rozcięciu łuku brwiowego", przed: (d) => ustawHistorieOsoby(d, { slady: { nos: 2028, blizna: 1, bliznaSezon: 2030 } }) },
 ];
 const WIEKI = [18, 30, 45, 60, 75];
 
@@ -30,6 +37,7 @@ export async function start() {
   const wybor = par.get("osoby")?.split(",").map(Number);
   for (const o of OSOBY.filter((_, i) => !wybor || wybor.includes(i))) {
     const dna = dnaOsoby(o.rola, o.id); // DNA jak w grze: rola + stałe id osoby (nie zmienia się z dnia na dzień)
+    o.przed?.(dna);
     const tr = document.createElement("tr");
     const g = starzenieTwarzy(dna, 75, { plec: o.plec ?? "M", rola: o.rola }).geny;
     tr.innerHTML = `<td style="width:130px;vertical-align:middle"><b>${o.seed}</b><br>${o.opis}<br>siw. od ${g.startSiwienia.toFixed(0)} l.<br>Norwood maks. ${g.norwoodMaks.toFixed(1)}${g.palenie > 0 ? "<br>palacz" : ""}</td>`;

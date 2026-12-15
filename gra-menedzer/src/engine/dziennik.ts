@@ -30,6 +30,7 @@ export interface MomentKariery {
   opis?: string;
   klub?: string; // nazwa klubu trenera w chwili zdarzenia
   waga?: 1 | 2 | 3; // 3 = kamień milowy (wyróżniany na osi czasu)
+  data?: string; // dd.mm.rrrr (wpisy dnia, np. dziennik kariery zawodnika — klucz „kz|…”)
 }
 
 interface MetaDziennika {
@@ -62,6 +63,8 @@ const sez = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 
 /** Zapisuje moment w dzienniku (jeśli klucz jeszcze nie istnieje). Zwraca true, gdy dodano. */
 export function zapiszMoment(s: StanGry, m: Omit<MomentKariery, "sezon" | "kolejka" | "klub"> & Partial<Pick<MomentKariery, "sezon" | "kolejka" | "klub">>): boolean {
+  // kariera zawodnika: dziennik jest zawodnika gracza — momenty trenera AI i klubu (życie klubu, reżyser) nie trafiają
+  if (s.karieraZawodnika && !m.klucz.startsWith("kz|")) return false;
   const d = dziennik(s);
   if (d.momenty.some((x) => x.klucz === m.klucz)) return false;
   d.momenty.push({ sezon: s.sezon, kolejka: s.kolejka, klub: s.zwolniony ? undefined : nazwaMojego(s), ...m });
@@ -281,12 +284,13 @@ export function momentyDziennika(s: StanGry, typy?: TypMomentu[]): MomentKariery
 export function aktualizujKronike(s: StanGry) {
   try {
     aktualizujMuzeum(s);
-    aktualizujDziennik(s);
+    // kariera zawodnika: dziennik należy do zawodnika gracza (wpisy „kz|…”), osiągnięcia trenera AI tu nie trafiają
+    if (!s.karieraZawodnika) aktualizujDziennik(s);
     aktualizujZdjecia(s);
   } catch (e) {
     // kronika nigdy nie może zatrzymać rozgrywki
     if (typeof console !== "undefined") console.warn("kronika:", e);
   }
-  try { for (const m of aktualizujKronikeSwiata(s)) zapiszMoment(s, m); } // kronika świata: historia klubów, prasa lokalna, jubileusze
+  try { for (const m of aktualizujKronikeSwiata(s)) if (!s.karieraZawodnika) zapiszMoment(s, m); } // kronika świata: historia klubów, prasa lokalna, jubileusze
   catch (e) { if (typeof console !== "undefined") console.warn("kronika świata:", e); }
 }

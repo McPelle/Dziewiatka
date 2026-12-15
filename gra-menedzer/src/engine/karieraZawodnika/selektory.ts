@@ -10,7 +10,7 @@ import { starzenieOsoby } from "../generatorStarzenia";
 import { opisFormy } from "../statystykiLigowe/odczyt";
 import { najblizszeMeczeJun } from "../ligaJuniorow";
 import type { AktywnoscDnia, MeczZawodnika, StatySezonu, WpisDziennika } from "./typy";
-import { isoData, kzStan, mojZawodnik } from "./wspolne";
+import { isoData, kzStan, mojZawodnik, wpisyDziennika } from "./wspolne";
 import { suma, type Suma } from "./statystyki";
 import { postepCelow } from "./cele";
 import { decyzjaTrenera } from "./trener";
@@ -61,7 +61,7 @@ export function statystykiKariery(s: StanGry): { wiersze: StatySezonu[]; suma: S
   const kz = kzStan(s); const w = [...kz.historia, ...kz.biezace]; return { wiersze: w, suma: suma(w) };
 }
 export const ostatnieMecze = (s: StanGry, ile = 10): MeczZawodnika[] => kzStan(s).mecze.slice(0, ile);
-export const dziennikZawodnika = (s: StanGry, ile = 30): WpisDziennika[] => kzStan(s).dziennik.slice(0, ile);
+export const dziennikZawodnika = (s: StanGry, ile = 30): WpisDziennika[] => wpisyDziennika(s, ile);
 export { postepCelow, decyzjaTrenera };
 export const przepisyKariery = (): Przepis[] => PRZEPISY;
 
@@ -124,6 +124,21 @@ export function porownanieZRowiesnikami(s: StanGry): { rowiesnikow: number; miej
 export function wygladZawodnika(s: StanGry): { dna: number; wiek: number; profil: ProfilWygladu; starzenie: ReturnType<typeof starzenieOsoby> } {
   const z = mojZawodnik(s); const dna = (z.dna ?? 0) >>> 0;
   return { dna, wiek: z.wiek, profil: profilWygladu(dna, "zawodnik"), starzenie: starzenieOsoby({ dna, wiek: z.wiek, rola: "zawodnik" }) };
+}
+
+/** „Jak wyglądałem”: zawodnik w kolejnych sezonach kariery (wiek i klub sezonu) + zapowiedź „jako trener”. Portret liczy wspólny
+ *  generator starzenia z tego samego DNA i genów (także tych z kreatora), więc twarz z każdego sezonu jest odtwarzalna po wczytaniu. */
+export function galeriaWygladu(s: StanGry, trener = true): { sezon: number; wiek: number; klub: string; rola: "junior" | "zawodnik" | "bramkarz" | "trener"; przyszlosc?: boolean }[] {
+  const kz = kzStan(s); const z = mojZawodnik(s);
+  const out: ReturnType<typeof galeriaWygladu> = [];
+  const klubSezonu = (sez: number) => [...kz.historia, ...kz.biezace].filter((w) => w.sezon === sez).sort((a, b) => b.minuty - a.minuty)[0]?.klub
+    ?? (sez === kz.start.sezon ? kz.start.klub : s.kluby[s.mojKlub]?.nazwa ?? "");
+  for (let sez = kz.start.sezon; sez <= s.sezon; sez++) {
+    const wiek = z.wiek - (s.sezon - sez);
+    out.push({ sezon: sez, wiek, klub: klubSezonu(sez), rola: wiek < 19 ? "junior" : z.poz === "BR" ? "bramkarz" : "zawodnik" });
+  }
+  if (trener) for (const w of [Math.max(z.wiek + 5, 45), Math.max(z.wiek + 15, 58)]) out.push({ sezon: s.sezon + (w - z.wiek), wiek: w, klub: "", rola: "trener", przyszlosc: true });
+  return out;
 }
 
 /** Krótka linijka statusu do nagłówka ekranu. */

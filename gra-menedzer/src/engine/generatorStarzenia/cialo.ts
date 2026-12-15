@@ -14,6 +14,8 @@ export interface StarzenieCiala {
   /** mnożniki ruchu */ tempo: number; krok: number; wymach: number; podskok: number;
   /** domieszka cięższego chodu (studio ruchu: klipy @zmeczony) 0..0.7 */ ciezkosc: number;
   /** przyrost BMI po zakończeniu kariery sportowej (kg/m²) */ deltaBmi: number;
+  /** 2.0.0: masa mięśniowa (mnożnik; 1 = szczyt ok. 25–30 l.; czynni sportowcy tracą wolniej, po 60 r.ż. szybciej — sarkopenia) */ miesnie: number;
+  /** 2.0.0: brzuch po karierze (geny „tycie”) 0..1 */ brzuch: number;
 }
 
 export interface KontekstCiala { plec?: "M" | "K"; rola?: string; /** wiek zakończenia kariery (byli zawodnicy) */ koniecKariery?: number; bylyZawodnik?: boolean }
@@ -32,5 +34,7 @@ export function starzenieCiala(dna: number, wiek: number, k: KontekstCiala = {})
     tempo: 1 - ch * 0.16, krok: 1 - ch * 0.22, wymach: 1 - ch * 0.35, podskok: 1 - ch * 0.5,
     ciezkosc: Math.min(0.7, ch * 0.55 + Math.max(0, deltaBmi - 2) * 0.03),
     deltaBmi,
+    miesnie: Math.max(0.62, 1 - (Math.max(0, wiek - 30) * (aktywny && wiek < koniec ? 0.002 : 0.005) + Math.max(0, wiek - 60) * 0.008) * g.sarkopenia),
+    brzuch: Math.min(1, deltaBmi / 4 * 0.9),
   };
 }

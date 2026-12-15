@@ -1,31 +1,27 @@
 // Trener AI a „Mój zawodnik”: decyzja o składzie (forma, OVR, pozycja, kondycja), powołanie z akademii do seniorów.
 // Seniorzy: skład ustala asystent AUTO silnika (generatorTaktyki — s.taktyka.auto), tu tylko odczyt i uzasadnienie.
-// Akademia: jedenastka juniorów jak w ligaJuniorow.ts (xiJun — najlepsi wg OVR, U-19 bez zawodników z XI U-17).
+// Akademia: jedenastka juniorów z ligaJuniorow.ts (xiJun — ta sama funkcja co w symulacji, nie kopia).
+// Powody niedostępności: asystentPrzepisow.dlaczegoNieGra (ten sam tekst co u menedżera, bez podstawy prawnej — bezZrodel).
 import type { KatJun, StanGry, Zawodnik } from "../types";
 import { dostepny, ocenaNaMecz, przydzielSloty } from "../mecz";
 import { skladJun, promujJuniora } from "../juniorzy";
+import { xiJun } from "../ligaJuniorow";
+import { dlaczegoNieGra } from "../asystentPrzepisow";
 import { ETYKIETA_POZ } from "../../data/pozycje";
 import type { DecyzjaTrenera } from "./typy";
 import { kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
 import { WIEK_SENIORA } from "./przepisy";
 import { imieINazwisko } from "../odmiana";
-import { odm } from "../losuj";
 
 const nazwaTrenera = (s: StanGry) => s.trener || "trener";
+const GRUPA: Record<string, string> = { BR: "bramkarzy", OBR: "obrońców", POM: "pomocników", NAP: "napastników" };
 const ulamek = (x: number) => x.toFixed(1).replace(".", ",");
 
-/** Jedenastka juniorów kategorii (kopia logiki xiJun z ligaJuniorow.ts — ta sama decyzja co w symulacji). */
-export function xiJuniorow(s: StanGry, kat: KatJun): Zawodnik[] {
-  const sk = skladJun(s, s.mojKlub, kat);
-  if (kat !== "U19") return sk.slice(0, 11);
-  const u17 = new Set(skladJun(s, s.mojKlub, "U17").slice(0, 11).map((z) => z.id));
-  return [...sk.filter((z) => !u17.has(z.id)), ...sk.filter((z) => u17.has(z.id))].slice(0, 11);
-}
 /** Kategoria juniorska, w której zawodnik realnie gra (U-17, jeśli łapie się do XI U-17, inaczej U-19). */
 export function kategoriaGry(s: StanGry, z: Zawodnik): KatJun {
   if (z.wiek > 17) return "U19";
-  if (xiJuniorow(s, "U17").some((x) => x.id === z.id)) return "U17";
-  return xiJuniorow(s, "U19").some((x) => x.id === z.id) ? "U19" : "U17";
+  if (xiJun(s, "U17").some((x) => x.id === z.id)) return "U17";
+  return xiJun(s, "U19").some((x) => x.id === z.id) ? "U19" : "U17";
 }
 
 /** Decyzja trenera na najbliższy mecz (selektor — nie zmienia stanu). */
@@ -37,10 +33,11 @@ export function decyzjaTrenera(s: StanGry): DecyzjaTrenera {
     const kat = kategoriaGry(s, z);
     const sk = skladJun(s, s.mojKlub, kat).filter((x) => x.poz === z.poz);
     const miejsce = Math.max(1, sk.findIndex((x) => x.id === z.id) + 1);
-    const xi = xiJuniorow(s, kat).some((x) => x.id === z.id);
-    if (z.kontuzja > 0) powody.push(`Uraz — przerwa jeszcze ok. ${z.kontuzja} tyg.`);
+    const xi = xiJun(s, kat).some((x) => x.id === z.id);
+    const d = z.kontuzja > 0 ? dlaczegoNieGra(s, z) : null;
+    if (d) powody.push(`${d.tytul}. ${d.wyjasnienie}`);
     powody.push(xi ? `Trener akademii stawia na Ciebie w ${kat === "U17" ? "U-17" : "U-19"} (OVR ${ulamek(z.umiej)}).` : `Za mocna konkurencja w ${kat === "U17" ? "U-17" : "U-19"} — w jedenastce grają zawodnicy z wyższym OVR.`);
-    powody.push(`Na pozycji (${z.poz}) jesteś ${miejsce}. z ${sk.length}.`);
+    powody.push(`Wśród ${GRUPA[z.poz] ?? z.poz} jesteś ${miejsce}. z ${sk.length}.`);
     return { druzyna: kat, status: z.kontuzja > 0 ? "kontuzja" : xi ? "XI" : "lawka", pozycja: ETYKIETA_POZ[z.pozS ?? "SP"], miejsceWHierarchii: miejsce, rywaleNaPozycji: sk.length, powody, trener: "trener akademii" };
   }
   const k = s.kluby[s.mojKlub];
@@ -49,16 +46,18 @@ export function decyzjaTrenera(s: StanGry): DecyzjaTrenera {
   const miejsce = Math.max(1, naPoz.findIndex((x) => x.id === z.id) + 1);
   let status: DecyzjaTrenera["status"];
   if (z.wiek < WIEK_SENIORA) { status = "zaMlody"; powody.push(`Przepis: w seniorach od ${WIEK_SENIORA}. roku życia.`); }
-  else if (z.kontuzja > 0) { status = "kontuzja"; powody.push(`Uraz — przerwa jeszcze ok. ${z.kontuzja} tyg.`); }
-  else if (z.zawieszenie > 0) { status = "zawieszenie"; powody.push(`Pauza za kartki: ${odm(z.zawieszenie, "mecz", "mecze", "meczów")}.`); }
-  else if (s.niedostepni[z.id]) { status = "niedostepny"; powody.push(`Niedostępny: ${s.niedostepni[z.id]}.`); }
+  else if (z.kontuzja > 0 || z.zawieszenie > 0 || s.niedostepni[z.id]) {
+    status = z.kontuzja > 0 ? "kontuzja" : z.zawieszenie > 0 ? "zawieszenie" : "niedostepny";
+    const d = dlaczegoNieGra(s, z);
+    if (d) powody.push(`${d.tytul}. ${d.wyjasnienie}`);
+  }
   else if (s.taktyka.sklad.includes(z.id)) status = "XI";
   else if ((s.taktyka.lawka ?? []).includes(z.id)) status = "lawka";
   else status = "pozaKadra";
   let pozycja: string | undefined = ETYKIETA_POZ[z.pozS ?? "SP"];
   if (status === "XI") { const slot = przydzielSloty(s, s.taktyka.sklad, s.taktyka.formacja, !!s.taktyka.reczneSloty).find((x) => x.id === z.id); if (slot) pozycja = ETYKIETA_POZ[slot.slot]; }
   if (dostepny(s, z) || status === "XI" || status === "lawka" || status === "pozaKadra") {
-    powody.push(`Hierarchia na pozycji (${z.poz}): ${miejsce}. z ${naPoz.length} — OVR ${ulamek(z.umiej)}, forma ${z.forma > 0 ? "+" : ""}${ulamek(z.forma)}, kondycja ${Math.round(z.kondycja)}%.`);
+    powody.push(`Hierarchia wśród ${GRUPA[z.poz] ?? z.poz}: ${miejsce}. z ${naPoz.length} — OVR ${ulamek(z.umiej)}, forma ${z.forma > 0 ? "+" : ""}${ulamek(z.forma)}, kondycja ${Math.round(z.kondycja)}%.`);
     const przed = naPoz[0];
     if (status !== "XI" && przed && przed.id !== z.id) powody.push(`Przed Tobą m.in. ${imieINazwisko(przed)} (OVR ${ulamek(przed.umiej)}).`);
     if (z.kondycja < 75) powody.push("Trener oszczędza Cię — kondycja poniżej 75%.");

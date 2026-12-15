@@ -7,7 +7,7 @@ import type { StanGry } from "../../engine/types";
 import {
   profilZawodnika, decyzjaTrenera, statystykiSezonu, statystykiKariery, ostatnieMecze, najblizszeMecze, kalendarzTygodnia, postepCelow,
   porownanieZRowiesnikami, dziennikZawodnika, przepisyKariery, mojZawodnik, kzStan, ustawAktywnosc, ustawAktywnoscDnia, wolneNumery, wybierzNumer,
-  dalejDzienZawodnika, doNastepnegoMeczu, statusTekst, nazwaFokusu, GRUPY_TRENINGU, INTENSYWNOSC,
+  dalejDzienZawodnika, doNastepnegoMeczu, statusTekst, nazwaFokusu, GRUPY_TRENINGU, INTENSYWNOSC, galeriaWygladu, zakonczKariereZawodnika, czyKoniecKariery,
   type AktywnoscDnia, type MeczZawodnika, type RaportDnia, type IntensywnoscTreningu, type StatySezonu,
 } from "../../engine/karieraZawodnika";
 import { dzisData } from "../../engine/karieraZawodnika/wspolne";
@@ -17,13 +17,13 @@ import { BelkaEkranu } from "../ds/naglowki";
 import { TytulSekcji } from "../ds/ekrany";
 import { KOL, ODST, PROM } from "../ds/tokeny";
 import { Herb } from "../Herb";
-import { TwarzZawodnika } from "../Twarz";
+import { Twarz, TwarzZawodnika } from "../Twarz";
 import { OcenaOVR, PasekAtrybutu, PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
 import { Tabela } from "../Tabela";
 import { paletaKlubu } from "../motyw";
 import { CZCIONKA, K, st, web } from "../styl";
 import { zl } from "../../engine/losuj";
-import { komunikat } from "../okna";
+import { komunikat, potwierdz } from "../okna";
 import { zapiszSlot } from "../zapis";
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 
@@ -97,9 +97,20 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
         {zak === "mecze" && <Mecze s={s} pokaz={(m) => setOkno({ mecze: [m] })} />}
         {zak === "tabela" && <Tabela s={s} />}
         {zak === "dziennik" && <DziennikZawodnika s={s} />}
+        {zak === "dziennik" && !czyKoniecKariery(s) ? (
+          <Sekcja tytul="Koniec kariery" ikona="👟">
+            <Text style={st.maly}>Nie ma limitu wieku — w niższych ligach możesz grać i po czterdziestce (atrybuty słabną z wiekiem jak u każdego). Karierę kończysz, kiedy zechcesz.</Text>
+            <Pressable onPress={() => potwierdz(`Zakończyć karierę ${z.imie} ${z.nazwisko} (${z.wiek} l.)? Zapis zostanie jako pamiątka.`, () => { zakonczKariereZawodnika(s); odswiez(); }, "Kończę")}
+              accessibilityRole="button" style={[st.przyciskDrugi, { marginHorizontal: 0 }]}><Text style={st.przyciskDrugiTekst}>Zakończ karierę</Text></Pressable>
+          </Sekcja>
+        ) : null}
       </ScrollView>
       {/* pasek dnia: data, „Dalej” (jeden dzień) i „Do następnego meczu” (szybki mecz) — kciuk, bezpieczny obszar u dołu */}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: ODST.m, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderTopColor: KOL.linia,
+      {czyKoniecKariery(s) ? (
+        <View style={{ padding: ODST.m, borderTopWidth: 1, borderTopColor: KOL.linia, backgroundColor: "rgba(6,10,17,0.97)" }}>
+          <Text style={[st.maly, { color: K.tekst, textAlign: "center" }]}>👟 {kz.koniec?.opis}</Text>
+        </View>
+      ) : <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: ODST.m, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderTopColor: KOL.linia,
         backgroundColor: "rgba(6,10,17,0.97)", ...web({ paddingBottom: "max(10px, env(safe-area-inset-bottom))", backgroundImage: "linear-gradient(180deg, rgba(20,32,50,0.97) 0%, rgba(6,10,17,0.99) 100%)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" }) }}>
         <Pressable onPress={doMeczu} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Do następnego meczu" style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, opacity: pracuje ? 0.6 : 1 }]}>
           {pracuje === "mecz" ? <ActivityIndicator color={K.akcent} /> : <Text style={[st.przyciskDrugiTekst, { fontSize: 14 }]} numberOfLines={1}>⏩ Do meczu</Text>}
@@ -107,7 +118,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
         <Pressable onPress={dalej} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Dalej" style={[st.przycisk, { flex: 1.3, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, justifyContent: "center", opacity: pracuje ? 0.6 : 1 }]}>
           {pracuje === "dzien" ? <ActivityIndicator color={K.naZlocie} /> : <Text style={st.przyciskTekst} numberOfLines={1}>Dalej ›</Text>}
         </Pressable>
-      </View>
+      </View>}
       {okno ? <RaportMeczuZawodnika s={s} mecze={okno.mecze} raport={okno.raport} przewinieto={okno.przewinieto} onZamknij={() => setOkno(null)} /> : null}
     </View>
   );
@@ -251,10 +262,37 @@ function MojZawodnik({ s }: { s: StanGry }) {
         <Text style={[st.maly, { marginTop: 6 }]}>Zawodnicy w Twoim wieku ({z.wiek} l.) na tej samej pozycji w całym świecie gry.{por.najlepszy ? ` Najlepszy: ${por.najlepszy.imie} ${por.najlepszy.nazwisko} (${por.najlepszy.klub}, OVR ${PL(por.najlepszy.ovr)}).` : ""}</Text>
       </Sekcja>
 
+      <JakWygladalem s={s} />
+
       <Sekcja tytul="Dziennik" ikona="📖">
         {dziennikZawodnika(s, 4).map((w, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 5 : 0 }]}>{w.ikona} <Text style={{ color: K.szary }}>{w.data}</Text> {w.tekst}</Text>)}
       </Sekcja>
     </>
+  );
+}
+
+/** „Jak wyglądałem”: portrety z kolejnych sezonów (ten sam generator starzenia co w karierze menedżera) + zapowiedź „jako trener”. */
+function JakWygladalem({ s }: { s: StanGry }) {
+  const z = mojZawodnik(s);
+  const [wszystkie, setWszystkie] = useState(false);
+  const g = galeriaWygladu(s);
+  const lista = wszystkie || g.length <= 8 ? g : [...g.filter((x) => !x.przyszlosc).slice(-6), ...g.filter((x) => x.przyszlosc)];
+  return (
+    <Sekcja tytul="Jak wyglądałem" ikona="🖼" prawy={g.length > 8 ? <Pressable onPress={() => setWszystkie((x) => !x)} accessibilityRole="button"><Text style={{ color: K.akcent, fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>{wszystkie ? "Ostatnie" : "Wszystkie"}</Text></Pressable> : undefined}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 4 }}>
+        {lista.map((x) => {
+          const pal = x.klub ? paletaKlubu(x.klub) : null;
+          return (
+            <View key={`${x.sezon}-${x.rola}`} style={{ alignItems: "center", width: 84, opacity: x.przyszlosc ? 0.85 : 1 }} accessibilityLabel={`${x.przyszlosc ? "W przyszłości" : `Sezon ${x.sezon}`}: ${x.wiek} lat`}>
+              <Twarz seed={z.imie + z.nazwisko} dna={z.dna} wiek={x.wiek} rola={x.rola} rozmiar={74} jersey={x.przyszlosc ? "#2b3444" : pal?.akcent ?? "#1f7a43"} dodatek={pal?.akcent2} />
+              <Text style={{ color: K.tekst, fontSize: 12, fontWeight: "800", marginTop: 3, fontFamily: CZCIONKA }}>{x.wiek} l.</Text>
+              <Text style={[st.maly, { fontSize: 10.5, textAlign: "center" }]} numberOfLines={2}>{x.przyszlosc ? "jako trener?" : `${x.sezon}/${String((x.sezon + 1) % 100).padStart(2, "0")}${x.klub ? ` · ${x.klub}` : ""}`}</Text>
+            </View>
+          );
+        })}
+      </ScrollView>
+      <Text style={[st.maly, { marginTop: 4 }]}>Twarz z każdego sezonu liczy ten sam generator starzenia co u wszystkich postaci w grze — z Twoich genów z kreatora.</Text>
+    </Sekcja>
   );
 }
 
@@ -411,7 +449,7 @@ function DziennikZawodnika({ s }: { s: StanGry }) {
         {prz.map((p) => (
           <View key={p.id} style={{ paddingVertical: 5 }}>
             <Text style={[st.maly, { color: K.tekst }]}>{p.zweryfikowany ? "✓" : "◌"} {p.tresc}</Text>
-            <Text style={[st.maly, { fontSize: 11 }]}>{p.zrodlo}{p.zweryfikowany ? "" : " · reguła gry (niezweryfikowana)"}</Text>
+            {p.zweryfikowany ? null : <Text style={[st.maly, { fontSize: 11 }]}>reguła gry</Text>}
           </View>
         ))}
       </Sekcja>
