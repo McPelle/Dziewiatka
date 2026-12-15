@@ -23,6 +23,7 @@ Zasada obowiązuje na stałe (od łatki 2.0.0). Pełna inwentaryzacja elementów
 | mecz i 3D | `engine/mecz.ts`, `engine/silnikSymulacja`, `ui/three` | mecze zawodnika rozgrywa ten sam silnik meczu (`dalejDzien`) |
 | kalendarz | `engine/kalendarz.ts`, `engine/dzien.ts` (`planTygodnia`) | kalendarz tygodnia zawodnika z `planTygodnia` |
 | statystyki | `engine/statystykiLigowe` | oceny i forma (`opisFormy`); rejestr KZ — do scalenia |
+| szatnia (2.0.1) | `engine/szatnia/` (`widokSzatni`, `decyzjaSkladu`, `rozpatrzProsbe`, `wyboryKapitana`, `daneGps`) i `ui/szatnia/PanelSzatni` | „Szatnia” i decyzja trenera (`trener.ts` deleguje do `decyzjaSkladu`) |
 | zapis | `ui/zapis.ts` (`przygotuj` — wspólne migracje, `zapewnijDna`, rejestry wyglądu/historii) | osobne klucze i sloty, wspólna ścieżka wczytania |
 
 ## Gdzie tryby się różnią (i dlaczego)

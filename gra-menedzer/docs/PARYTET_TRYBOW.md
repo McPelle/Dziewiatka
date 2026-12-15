@@ -181,9 +181,9 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 |---|---|---|---|---|
 | Szatnia 3D (`three/Szatnia3D.tsx`) | tak | brak | szatnia z miejscem zawodnika | 2.0.1 |
 | Przed meczem: rozmowy w szatni, mowa trenera, rozgrzewka (`przedmecz.ts`, `ui/PrzedMeczem.tsx`) | tak (słucha trenera AI) | brak | odprawa z perspektywy zawodnika | 2.0.1 |
-| Rozmowy trener ↔ zawodnik (`rozmowy.ts`, `generatorRozmow/`, `ui/Rozmowa.tsx`, `three/Rozmowa3D.tsx`) | tak (odwrócone role) | brak | zawodnik prosi o rozmowę (rola, minuty, pozycja) | 2.0.1 |
+| Rozmowy trener ↔ zawodnik (`rozmowy.ts`, `generatorRozmow/`, `ui/Rozmowa.tsx`, `three/Rozmowa3D.tsx`) | tak (odwrócone role) | działa (2.0.1): `engine/szatnia/prosby.ts` — zawodnik prosi trenera AI o minuty, pozycję lub rolę; menedżer rozpatruje tę samą prośbę w profilu zawodnika (`ui/szatnia/ProsbaDoMenedzera`) | — | 2.0.1 |
 | Języki w szatni (`jezyki.ts`) | częściowo (koledzy obcokrajowcy) | brak | w szatni | 2.0.1 |
-| Kapitanowie (`kapitanowie/`, `ui/KapitanowieWybor.tsx`) | tak | częściowo: hierarchia liczona w każdym klubie, zawodnik może zostać kapitanem bez informacji | status w profilu, opaska | 2.0.1 |
+| Kapitanowie (`kapitanowie/`, `ui/KapitanowieWybor.tsx`) | tak | działa (2.0.1): `engine/szatnia/kapitan.ts` — głosowanie w szatni (wspólne dla obu trybów), status kapitański w zakładce „Szatnia” i w profilu | — | 2.0.1 |
 | Życie klubu (`generatorZyciaKlubu/`, `ui/ZycieKlubu.tsx`) | częściowo | częściowo: działa w tle, decyzje dla menedżera zostają bez odpowiedzi | ludzie klubu z perspektywy zawodnika | 2.0.1 |
 | Wydarzenia klubu: opłatek, plebiscyty (`wydarzeniaKlubu.ts`) | tak | częściowo (w tle) | wpisy w dzienniku | 2.0.6 |
 
@@ -283,7 +283,7 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Sztab i personel (`sztab.ts`, `generatorSztabu/`, `ui/Sztab.tsx`, `ui/sztab/PersonelKlubu.tsx`) | tak (fizjo, trener przygotowania, analityk) | częściowo (wpływa na rozwój i urazy w tle, niewidoczny) | ludzie sztabu z perspektywy zawodnika | 2.0.1 |
-| Trener AI i decyzja o składzie (`karieraZawodnika/trener.ts`, `s.trener`) | tak | działa | realne zmiany trenera (dziś zablokowane, patrz ryzyka) | 2.0.1 |
+| Trener AI i decyzja o składzie (`karieraZawodnika/trener.ts`, `s.trener`) | tak | działa (2.0.1: seniorzy przez wspólne `engine/szatnia/decyzja.ts: decyzjaSkladu` — ten sam tekst co u menedżera; minuty, rola w sezonie, rotacja, obietnica) | realne zmiany trenera (dziś zablokowane, patrz ryzyka) | później |
 | Profil trenera i charakter (`ui/ProfilTrenera.tsx`, `trenerProfil.ts`, `charakter.ts`) | tak (styl trenera AI) | brak | profil trenera w KZ | 2.0.1 |
 | Kontrakt trenera, zarząd, cele zarządu (`ui/KontraktTrenera.tsx`, `celeZarzadu.ts`) | nie | działa, ale wymuszane przez `pilnujSwiata` | rozluźnić wymuszanie | 2.0.1 |
 | Licencje trenerskie, oferty pracy (`licencje.ts`, `ofertyPracy.ts`, `ui/OfertyPracy.tsx`) | nie (do końca kariery) | działa (na trenera AI) | ścieżka trenerska po karierze | 2.0.5 |
@@ -355,6 +355,22 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Teksty bez źródeł (`bezZrodel.ts`) | tak | częściowo: UI KZ pokazuje źródła przepisów (uchwały, paragrafy) i „Futbolowa Wycena (serwis fikcyjny)” | usunąć źródła z tekstów dla gracza | 2.0.0 |
 
 ---
+
+## Łatka 2.0.1: wspólny moduł `engine/szatnia`
+
+Wszystkie elementy szatni liczy jeden moduł, a oba tryby czytają je jednym selektorem `widokSzatni(s, zid)`. Widok to `ui/szatnia/PanelSzatni` w profilu zawodnika menedżera i w zakładce „Szatnia” kariery zawodnika. Kontrola parytetu jest w `scripts/latka201/tester.ts` (`parytet`).
+
+| element | moduł | menedżer | zawodnik |
+|---|---|---|---|
+| decyzja o składzie, minuty, rotacja | `szatnia/decyzja.ts` (asystent AUTO, `dlaczegoNieGra`, `statystykiLigowe`) | profil zawodnika | „Szatnia”, decyzja trenera, raport dnia |
+| prośby o minuty, pozycję, rolę i ich skutki | `szatnia/prosby.ts`, `szatnia/ustalenia.ts` | rozpatruje prośbę zawodnika | prosi trenera AI |
+| morale, pewność siebie, presja | `szatnia/nastroj.ts` | profil | „Szatnia” |
+| relacje w szatni, gesty | `szatnia/relacje.ts` | profil | „Szatnia” (gesty wobec kolegów) |
+| kapitan i jego głosowanie | `szatnia/kapitan.ts` (na `kapitanowie/`) | „Kapitanowie” → głosowanie | wynik i status |
+| wykonawcy SFG | `szatnia/sfg.ts` (na `generatorTaktyki/sfg`, `sezon.wykonawca`) | profil | „Szatnia”, prośba o SFG |
+| kartki i pauzy (PZPN 2026/27) | `szatnia/kartki.ts` (na `generatorDyscypliny/przepisy`, `zestawienieKartek`) | profil | „Szatnia” |
+| cieszynki | `szatnia/cieszynki.ts` (DNA, `Mecz3D`) | profil | wybór w „Szatni”, wpis po golu |
+| kamizelka GPS, monitoring | `szatnia/gps.ts` (na `generatorTreningu`) | profil | „Szatnia”, raport dnia treningowego |
 
 ## Zdublowana logika (kopie w `karieraZawodnika/` i `ui/zawodnik/`)
 

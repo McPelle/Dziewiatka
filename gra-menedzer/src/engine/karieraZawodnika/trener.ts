@@ -1,9 +1,8 @@
 // Trener AI a „Mój zawodnik”: decyzja o składzie (forma, OVR, pozycja, kondycja), powołanie z akademii do seniorów.
-// Seniorzy: skład ustala asystent AUTO silnika (generatorTaktyki — s.taktyka.auto), tu tylko odczyt i uzasadnienie.
+// Seniorzy: skład ustala asystent AUTO silnika (generatorTaktyki — s.taktyka.auto); decyzja i powody ze wspólnego engine/szatnia (decyzjaSkladu) — ten sam tekst co u menedżera.
 // Akademia: jedenastka juniorów z ligaJuniorow.ts (xiJun — ta sama funkcja co w symulacji, nie kopia).
 // Powody niedostępności: asystentPrzepisow.dlaczegoNieGra (ten sam tekst co u menedżera, bez podstawy prawnej — bezZrodel).
 import type { KatJun, StanGry, Zawodnik } from "../types";
-import { dostepny, ocenaNaMecz, przydzielSloty } from "../mecz";
 import { skladJun, promujJuniora } from "../juniorzy";
 import { xiJun } from "../ligaJuniorow";
 import { dlaczegoNieGra } from "../asystentPrzepisow";
@@ -11,7 +10,7 @@ import { ETYKIETA_POZ } from "../../data/pozycje";
 import type { DecyzjaTrenera } from "./typy";
 import { kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
 import { WIEK_SENIORA } from "./przepisy";
-import { imieINazwisko } from "../odmiana";
+import { decyzjaSkladu, hierarchiaPozycji } from "../szatnia/decyzja";
 
 const nazwaTrenera = (s: StanGry) => s.trener || "trener";
 const GRUPA: Record<string, string> = { BR: "bramkarzy", OBR: "obrońców", POM: "pomocników", NAP: "napastników" };
@@ -40,31 +39,14 @@ export function decyzjaTrenera(s: StanGry): DecyzjaTrenera {
     powody.push(`Wśród ${GRUPA[z.poz] ?? z.poz} jesteś ${miejsce}. z ${sk.length}.`);
     return { druzyna: kat, status: z.kontuzja > 0 ? "kontuzja" : xi ? "XI" : "lawka", pozycja: ETYKIETA_POZ[z.pozS ?? "SP"], miejsceWHierarchii: miejsce, rywaleNaPozycji: sk.length, powody, trener: "trener akademii" };
   }
-  const k = s.kluby[s.mojKlub];
-  const kadra = k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean);
-  const naPoz = kadra.filter((x) => x.poz === z.poz).sort((a, b) => ocenaNaMecz(b) - ocenaNaMecz(a));
-  const miejsce = Math.max(1, naPoz.findIndex((x) => x.id === z.id) + 1);
-  let status: DecyzjaTrenera["status"];
-  if (z.wiek < WIEK_SENIORA) { status = "zaMlody"; powody.push(`Przepis: w seniorach od ${WIEK_SENIORA}. roku życia.`); }
-  else if (z.kontuzja > 0 || z.zawieszenie > 0 || s.niedostepni[z.id]) {
-    status = z.kontuzja > 0 ? "kontuzja" : z.zawieszenie > 0 ? "zawieszenie" : "niedostepny";
-    const d = dlaczegoNieGra(s, z);
-    if (d) powody.push(`${d.tytul}. ${d.wyjasnienie}`);
+  // Seniorzy: ta sama decyzja co u menedżera (engine/szatnia — decyzjaSkladu), tylko z przepisem wieku seniora.
+  if (z.wiek < WIEK_SENIORA) {
+    const naPoz = hierarchiaPozycji(s, z);
+    powody.push(`Przepis: w seniorach od ${WIEK_SENIORA}. roku życia.`);
+    return { druzyna: "seniorzy", status: "zaMlody", pozycja: ETYKIETA_POZ[z.pozS ?? "SP"], miejsceWHierarchii: Math.max(1, naPoz.findIndex((x) => x.id === z.id) + 1), rywaleNaPozycji: naPoz.length, powody, trener };
   }
-  else if (s.taktyka.sklad.includes(z.id)) status = "XI";
-  else if ((s.taktyka.lawka ?? []).includes(z.id)) status = "lawka";
-  else status = "pozaKadra";
-  let pozycja: string | undefined = ETYKIETA_POZ[z.pozS ?? "SP"];
-  if (status === "XI") { const slot = przydzielSloty(s, s.taktyka.sklad, s.taktyka.formacja, !!s.taktyka.reczneSloty).find((x) => x.id === z.id); if (slot) pozycja = ETYKIETA_POZ[slot.slot]; }
-  if (dostepny(s, z) || status === "XI" || status === "lawka" || status === "pozaKadra") {
-    powody.push(`Hierarchia wśród ${GRUPA[z.poz] ?? z.poz}: ${miejsce}. z ${naPoz.length} — OVR ${ulamek(z.umiej)}, forma ${z.forma > 0 ? "+" : ""}${ulamek(z.forma)}, kondycja ${Math.round(z.kondycja)}%.`);
-    const przed = naPoz[0];
-    if (status !== "XI" && przed && przed.id !== z.id) powody.push(`Przed Tobą m.in. ${imieINazwisko(przed)} (OVR ${ulamek(przed.umiej)}).`);
-    if (z.kondycja < 75) powody.push("Trener oszczędza Cię — kondycja poniżej 75%.");
-    if (z.forma <= -2) powody.push("Słaba forma w ostatnich tygodniach.");
-    if (z.forma >= 2) powody.push("Wysoka forma przemawia za Tobą.");
-  }
-  return { druzyna: "seniorzy", status, pozycja, miejsceWHierarchii: miejsce, rywaleNaPozycji: naPoz.length, powody, trener };
+  const d = decyzjaSkladu(s, z.id);
+  return { druzyna: "seniorzy", status: d.status, pozycja: d.pozycja, miejsceWHierarchii: d.miejsce, rywaleNaPozycji: d.rywali, powody: [...powody, ...d.powody], trener };
 }
 
 /** Raz w tygodniu: trener pierwszego zespołu może powołać zawodnika z akademii (16+, OVR na poziomie kadry). */

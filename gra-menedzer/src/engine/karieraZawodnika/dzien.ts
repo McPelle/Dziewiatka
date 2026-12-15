@@ -10,6 +10,7 @@ import { nadajNumerNowemu } from "../swiat";
 import type { DecyzjaTrenera, Druzyna, MeczZawodnika, RaportDnia } from "./typy";
 import { dzisData, dataWpisu, isoData, kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
 import { decyzjaTrenera, kategoriaGry, powolanieZAkademii } from "./trener";
+import { cieszynkaMeczu, NAZWA_CIESZYNKI, wpisGpsDnia } from "../szatnia";
 import { przygotujTrening, stanPrzedTreningiem, zajeciaDodatkowe } from "./trening";
 import { opisNoty, suma, zamknijSezonStatystyk, zapiszMecz } from "./statystyki";
 import { noweCeleSezonu, postepCelow } from "./cele";
@@ -181,6 +182,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
     wpisy.push(mecz.minuty > 0
       ? `⚽ ${mecz.rozgrywki}: ${mecz.dom ? "" : "@ "}${mecz.rywal} ${mecz.wynik} — ${mecz.rola === "XI" ? "w pierwszym składzie" : "wszedłeś z ławki"}, ${mecz.minuty} min${mecz.gole ? `, gole: ${mecz.gole}` : ""}${mecz.asysty ? `, asysty: ${mecz.asysty}` : ""}, nota ${String(mecz.nota ?? "—").replace(".", ",")} (${mecz.opisNoty ?? ""}).`
       : `🪑 ${mecz.rozgrywki}: ${mecz.rywal} ${mecz.wynik} — ${mecz.rola === "lawka" ? "cały mecz na ławce" : mecz.rola === "niedostepny" ? "nie mogłeś zagrać" : "poza kadrą meczową"}.`);
+    if (mecz.minuty > 0 && mecz.gole > 0) { const c = cieszynkaMeczu(s, z); if (c != null) wpisy.push(`🎉 Cieszynka po golu: ${NAZWA_CIESZYNKI[c] ?? "firmowa"}.`); }
     if (mecz.minuty > 0 && (mecz.gole || (mecz.nota ?? 0) >= 8)) wpisDziennika(s, mecz.gole ? "⚽" : "⭐", `${mecz.rozgrywki}: ${mecz.wynik} z ${mecz.rywal}${mecz.gole ? ` — ${mecz.gole === 1 ? "gol" : `${mecz.gole} gole`}` : ""}, nota ${String(mecz.nota).replace(".", ",")}.`, data);
   }
   // zajęcia dodatkowe (po zajęciach drużyny)
@@ -189,6 +191,8 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
     if (t) { raport.trening = t; wpisy.push(t.opis); }
     else if (trening) wpisy.push("Zajęcia z drużyną.");
     else wpisy.push(typDnia === "regeneracja" ? "Regeneracja po meczu." : s.okres ? "Przerwa w rozgrywkach." : "Dzień bez zajęć.");
+    // kamizelka GPS — ten sam odczyt co w profilu zawodnika u menedżera (engine/szatnia/gps)
+    if (trening && kz.druzyna === "seniorzy") { try { const g = wpisGpsDnia(s, z.id); if (g) wpisy.push(g); } catch { /* brak danych treningu */ } }
   }
   // poniedziałek: trener pierwszego zespołu przegląda akademię
   if (!s.okres && (s.dzien ?? 0) === 0 && kz.druzyna !== "seniorzy" && powolanieZAkademii(s)) wpisy.push("⬆ Powołanie do pierwszego zespołu!");
