@@ -90,7 +90,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
           {zapisuje ? <ActivityIndicator color={pal.akcent} /> : <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>Zapisz</Text>}
         </Pressable>} />
       <Zakladki opcje={ZAKLADKI} wartosc={zak} na={setZak} styl={{ marginTop: 8 }} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }}>
+      <ScrollView key={zak} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }}>
         {ostatni && !okno ? <KartaDnia r={ostatni} onZamknij={() => setOstatni(null)} /> : null}
         {zak === "zawodnik" && <MojZawodnik s={s} />}
         {zak === "tydzien" && <Tydzien s={s} odswiez={odswiez} />}
