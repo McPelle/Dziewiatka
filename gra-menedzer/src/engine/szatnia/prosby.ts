@@ -20,6 +20,7 @@ import { wykonawca } from "../sezon";
 import { zmienRelacje } from "./relacje";
 import { minutyZawodnika } from "./decyzja";
 import { charakterOsoby } from "../charakter";
+import { rozmowaOProsbe, type FaktyProsby, type LiniaRozmowy } from "../generatorRozmow/szatnia";
 
 export const NAZWA_TONU: Record<TonProsby, string> = { spokojnie: "Spokojnie, z argumentami", stanowczo: "Stanowczo", ultimatum: "Ultimatum" };
 export const NAZWA_ROLI_PROSBY: Record<RolaProsby, string> = { kapitan: "Opaska kapitana", karne: "Wykonawca rzutów karnych", wolne: "Wykonawca rzutów wolnych", rozne: "Wykonawca rzutów rożnych", lider: "Większa rola w drużynie" };
@@ -141,6 +142,31 @@ export function ocenProsbe(s: StanGry, zid: string, p: ProsbaZawodnika, ton: Ton
   return { szansa, zalecenie, argumenty: arg, ...(blokada ? { blokada } : {}) };
 }
 
+/** Fakty prośby dla generatora rozmów (te same liczby, które waży ocenProsbe). */
+export function faktyProsby(s: StanGry, zid: string, p: ProsbaZawodnika, ton: TonProsby): FaktyProsby {
+  const z = s.zawodnicy[zid]; const kid = z.klubId ?? s.mojKlub;
+  const temat = p.temat === "rola" ? p.rola : p.temat;
+  const f: FaktyProsby = { temat, ton, kolejki: 4 };
+  if (p.temat === "pozycja") f.pozCel = ETYKIETA_POZ[p.poz];
+  const m = minutyZawodnika(s, z); f.minuty = m.minuty; f.udzial = m.udzial; f.mecze = m.mecze; f.meczeDruzyny = m.meczeDruzyny;
+  if (p.temat === "minuty") {
+    const xi = s.taktyka.sklad.map((id) => s.zawodnicy[id]).filter((y) => y && y.poz === z.poz && y.id !== zid).sort((a, b) => ocenaNaMecz(a) - ocenaNaMecz(b));
+    if (xi[0]) { f.rywal = { imie: xi[0].imie, nazwisko: xi[0].nazwisko, ocena: ocenaNaMecz(xi[0]) }; f.mojaOcena = ocenaNaMecz(z); }
+    const l = kadraKlubu(s, kid).find((y) => y.id !== zid && y.poz === z.poz && (y.kontuzja > 0 || y.zawieszenie > 0) && minutyZawodnika(s, y).udzial >= 50);
+    if (l) f.luka = { imie: l.imie, nazwisko: l.nazwisko };
+  }
+  if (SFG.has(temat as RolaProsby)) { const ob = wykonawca(s, temat as RodzajSfg); const o = ob ? s.zawodnicy[ob] : undefined; if (o && o.id !== zid) f.wykonawca = { imie: o.imie, nazwisko: o.nazwisko }; }
+  const h = hierarchiaKapitanow(s, kid); const kap = h[0] && h[0] !== zid ? s.zawodnicy[h[0]] : undefined; if (kap) f.kapitan = { imie: kap.imie, nazwisko: kap.nazwisko };
+  const ost = s.szatnia?.rozmowy[zid]?.[0];
+  if (ost) f.poprzednia = { temat: ost.temat, decyzja: ost.decyzja, dni: Math.max(1, dzienGry(s) - ost.licznik) };
+  return f;
+}
+
+/** Słowa zawodnika przychodzącego z prośbą (podgląd — nic nie zapisuje; ta sama rozmowa, którą potem kończy decyzja). */
+export function slowaProsby(s: StanGry, zid: string, p: ProsbaZawodnika, ton: TonProsby = "spokojnie"): LiniaRozmowy[] {
+  try { return rozmowaOProsbe(s, zid, faktyProsby(s, zid, p, ton), undefined, { zapisz: false }).linie; } catch { return []; }
+}
+
 const ODP: Record<DecyzjaProsby, string[]> = {
   zgoda: ["Dobrze, zasłużyłeś. Pokaż, że miałeś rację.", "Zgoda. Widzę, jak pracujesz — dostajesz szansę.", "Przekonałeś mnie. Teraz dowieź to na boisku."],
   obietnica: ["W najbliższych meczach dostaniesz minuty. Masz moje słowo.", "Dobrze, wejdziesz do gry w najbliższych kolejkach — wykorzystaj to.", "Obiecuję minuty. Reszta zależy od ciebie."],
@@ -158,6 +184,8 @@ function zapiszRozmowe(s: StanGry, z: Zawodnik, p: ProsbaZawodnika, d: DecyzjaPr
 export function zastosujDecyzjeProsby(s: StanGry, zid: string, p: ProsbaZawodnika, ton: TonProsby, decyzja: DecyzjaProsby, odpowiedz?: string): WynikProsby {
   const z = s.zawodnicy[zid]; const skutki: string[] = [];
   const zm = { morale: 0, relacja: 0, pewnosc: 0, presja: 0 };
+  const fakty = faktyProsby(s, zid, p, ton); // przed skutkami (stan, o którym rozmawiano)
+  let rolaKapitana = 0;
   let d = decyzja;
   if (d !== "odmowa") {
     if (p.temat === "minuty") {
@@ -172,7 +200,7 @@ export function zastosujDecyzjeProsby(s: StanGry, zid: string, p: ProsbaZawodnik
       const kid = z.klubId ?? s.mojKlub; const h = hierarchiaKapitanow(s, kid);
       const stary = h[0];
       const mo = ocenaKapitanska(s, z, kid).wynik, kap = stary ? ocenaKapitanska(s, s.zawodnicy[stary], kid).wynik : mo;
-      const rola = mo >= kap || !stary ? 0 : h[1] && h[1] !== zid ? 1 : 2;
+      const rola = mo >= kap || !stary ? 0 : h[1] && h[1] !== zid ? 1 : 2; rolaKapitana = rola;
       const nowa = [...h.filter((x) => x !== zid)]; nowa.splice(rola, 0, zid);
       (s.kapitanowie ??= {})[kid] = nowa.slice(0, 3); if (kid === s.mojKlub) s.kapitan = nowa[0] ?? null;
       if (stary && rola === 0) zmienRelacje(s, zid, stary, -8);
@@ -205,10 +233,14 @@ export function zastosujDecyzjeProsby(s: StanGry, zid: string, p: ProsbaZawodnik
   dodajImpuls(s, z, zm.pewnosc, zm.presja, 21);
   if (d === "odmowa" && ton === "ultimatum" && z.relacja < 30) { skutki.push("Relacja z trenerem w ruinie — zawodnik myśli o zmianie klubu."); }
   skutki.push(`Morale ${zm.morale >= 0 ? "+" : ""}${zm.morale}, zaufanie do trenera ${zm.relacja >= 0 ? "+" : ""}${zm.relacja}.`);
+  // cała rozmowa z generatora rozmów (wspólny dla obu trybów, unikalna w zapisie); w razie błędu — krótka odpowiedź
+  let rozmowa: LiniaRozmowy[] | undefined;
+  try { rozmowa = rozmowaOProsbe(s, zid, { ...fakty, rolaKapitana }, d).linie; } catch { rozmowa = undefined; }
   const r = los("odp", zid, dzienGry(s), p.temat);
-  const tekst = odpowiedz ?? ODP[d][Math.floor(r() * ODP[d].length) % ODP[d].length];
+  const slowaTrenera = rozmowa?.filter((l) => l.kto === "trener").pop()?.tekst;
+  const tekst = odpowiedz ?? slowaTrenera ?? ODP[d][Math.floor(r() * ODP[d].length) % ODP[d].length];
   zapiszRozmowe(s, z, p, d, tekst);
-  return { decyzja: d, odpowiedz: tekst, skutki, zmiany: zm };
+  return { decyzja: d, odpowiedz: tekst, skutki, zmiany: zm, ...(rozmowa ? { rozmowa } : {}) };
 }
 
 /** Trener AI rozpatruje prośbę (deterministycznie: ocena + losowanie z ziarna stanu). Zwraca błąd (string) albo wynik. */

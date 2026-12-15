@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { ocenProsbe, prosbaZawodnika, zastosujDecyzjeProsby, nazwaProsby, type WynikProsby } from "../../engine/szatnia";
+import { ocenProsbe, prosbaZawodnika, zastosujDecyzjeProsby, slowaProsby, type WynikProsby } from "../../engine/szatnia";
+import { RozmowaWidok } from "./RozmowaWidok";
 import { Sekcja } from "../komponenty";
 import { K, st } from "../styl";
-
-const ODP: Record<string, string> = { minuty: "Dostaniesz minuty w najbliższych meczach.", karne: "Od następnego meczu wykonujesz karne.", wolne: "Od następnego meczu bierzesz rzuty wolne.", rozne: "Od następnego meczu bijesz rożne." };
 
 export function ProsbaDoMenedzera({ s, zid, odswiez }: { s: StanGry; zid: string; odswiez: () => void }) {
   const [wynik, setWynik] = useState<WynikProsby | null>(null);
@@ -15,19 +14,21 @@ export function ProsbaDoMenedzera({ s, zid, odswiez }: { s: StanGry; zid: string
   if (!p && !wynik) return null;
   const z = s.zawodnicy[zid];
   const oc = p ? ocenProsbe(s, zid, p, "spokojnie") : null;
+  const kto = { zawodnik: `${z.imie} ${z.nazwisko}`, trener: s.trener || "Trener" };
   const decyduj = (zgoda: boolean) => {
     if (!p || !oc) return;
-    const klucz = p.temat === "minuty" ? "minuty" : p.temat === "rola" ? p.rola : "";
-    setWynik(zastosujDecyzjeProsby(s, zid, p, "spokojnie", zgoda ? (p.temat === "minuty" ? "obietnica" : "zgoda") : "odmowa", zgoda ? ODP[klucz] : "Nie teraz — moja decyzja jest inna."));
+    // słowa trenera (gracza) układa wspólny generator rozmów — ten sam co u trenera AI w karierze zawodnika
+    setWynik(zastosujDecyzjeProsby(s, zid, p, "spokojnie", zgoda ? (p.temat === "minuty" ? "obietnica" : "zgoda") : "odmowa"));
     odswiez();
   };
   return (
     <Sekcja tytul="Prośba zawodnika" ikona="💬" styl={{ marginHorizontal: 0, marginTop: 14 }}>
       {wynik ? (<>
         <Text style={[st.tekst, { fontWeight: "800", color: wynik.decyzja === "odmowa" ? "#ff6470" : "#3fd47f" }]}>{wynik.decyzja === "odmowa" ? "Odmówiłeś" : "Zgodziłeś się"}</Text>
+        <RozmowaWidok linie={wynik.rozmowa ?? []} kto={kto} />
         {wynik.skutki.map((x, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: 3 }]}>• {x}</Text>)}
       </>) : p && oc ? (<>
-        <Text style={[st.tekst, { fontStyle: "italic" }]}>„Trenerze, {p.temat === "minuty" ? "chcę grać więcej — siedzenie na ławce mnie wykańcza" : `chciałbym przejąć: ${nazwaProsby(p).toLowerCase()}`}.” — {z.imie} {z.nazwisko}</Text>
+        <RozmowaWidok linie={slowaProsby(s, zid, p, "spokojnie")} kto={kto} />
         <Text style={[st.maly, { marginTop: 6, color: K.tekst }]}>Asystent radzi: {oc.zalecenie === "odmowa" ? "odmówić" : "zgodzić się"}.</Text>
         {oc.argumenty.map((a, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>{a}</Text>)}
         <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>

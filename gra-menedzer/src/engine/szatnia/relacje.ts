@@ -2,6 +2,7 @@
 // wspólny język i kraj, wiek, wychowankowie, staż, rywalizacja o miejsce na tej samej pozycji) + przesunięcie zapisane
 // w StanGry.szatnia.relacje (wspólne zwycięstwa, rywalizacja o skład, gesty, głosowania). Ten sam moduł w obu trybach.
 import type { StanGry, Zawodnik } from "../types";
+import { scenkaGestu } from "../generatorRozmow/szatnia";
 import { haszDna } from "../dna";
 import { stazWKlubie } from "../kapitanowie";
 import { imieINazwisko, narzOsoby, zZe } from "../odmiana";
@@ -108,7 +109,9 @@ export function gestWobecKolegi(s: StanGry, zid: string, kolegaId: string, rodza
   z.morale = ogranicz(z.morale + (rodzaj === "wyjscie" ? 2 : 1));
   if (rodzaj === "trening") z.kondycja = Math.max(20, z.kondycja - 2);
   const w1 = relacja(s, zid, kolegaId);
-  return { ok: true, tekst: `${g.nazwa} ${zZe(narzOsoby(k))}: relacja ${w0 > 0 ? "+" : ""}${Math.round(w0)} → ${w1 > 0 ? "+" : ""}${Math.round(w1)} (${nazwaRelacji(w1)}).` };
+  const bilans = `${g.nazwa} ${zZe(narzOsoby(k))}: relacja ${w0 > 0 ? "+" : ""}${Math.round(w0)} → ${w1 > 0 ? "+" : ""}${Math.round(w1)} (${nazwaRelacji(w1)}).`;
+  let scenka = ""; try { scenka = scenkaGestu(s, zid, kolegaId, rodzaj); } catch { /* sam bilans */ }
+  return { ok: true, tekst: scenka ? `${scenka}\n${bilans}` : bilans };
 }
 
 /** Sprzątanie przy zmianie klubu prowadzonego w grze: zostają tylko pary z obecnej kadry. */

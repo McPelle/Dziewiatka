@@ -8,7 +8,7 @@ export type RodzajSfg = "karne" | "wolne" | "rozne";
 export interface Ustalenie { typ: "sfg"; rodzaj: RodzajSfg; doDnia: number }
 
 /** Wynik głosowania drużyny na kapitana. */
-export interface WyboryKapitana { sezon: number; licznik: number; glosy: { id: string; glosy: number }[]; hierarchia: string[]; ktoZarzadzil: "trener" | "gracz" }
+export interface WyboryKapitana { sezon: number; licznik: number; glosy: { id: string; glosy: number }[]; hierarchia: string[]; ktoZarzadzil: "trener" | "gracz"; /** scenka głosowania (generator rozmów) */ przemowa?: string[] }
 
 /** Stan szatni w StanGry.szatnia (tworzony leniwie). Relacje — tylko PRZESUNIĘCIA względem relacji bazowej (deterministycznej). */
 export interface StanSzatni {
@@ -79,4 +79,6 @@ export interface WynikProsby {
   odpowiedz: string;         // słowa trenera
   skutki: string[];
   zmiany: { morale: number; relacja: number; pewnosc: number; presja: number };
+  /** cała rozmowa (generatorRozmow/szatnia — unikalna w zapisie gry) */
+  rozmowa?: import("../generatorRozmow/szatnia").LiniaRozmowy[];
 }
