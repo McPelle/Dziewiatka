@@ -14,6 +14,7 @@ import { zKlubem, imieINazwisko } from "./odmiana";
 import { wLidze } from "./audyt2026/ligi";
 
 const KAT: KatJun[] = ["U19", "U17"];
+const MIN_LIGI_JUN = 6; // najmniejsza liga juniorów szczebla (mniej klubów regionu — schodzą do niższej ligi)
 
 function nazwaLigi(s: StanGry, kat: KatJun, poziom: number): string {
   const u = kat === "U19" ? "U-19" : "U-17";
@@ -93,9 +94,14 @@ export function inicjujRozgrywkiJun(s: StanGry): void {
   const maxP = s.ligi.length;
   const kluby = regionKluby(s);
   const ligi: LigaJun[] = [];
+  // Łatka 2.0.0: szczebel z garstką klubów regionu (np. 1–3 kluby szczebla centralnego z województwa) nie jest już pomijany —
+  // jego kluby grają w najbliższej niższej lidze juniorów (wcześniej juniorzy np. Arki czy Motoru nie mieli rozgrywek).
+  let zalegli: string[] = [];
   for (let p = 1; p <= maxP; p++) {
-    const grupa = kluby.filter((id) => (s.kluby[id]?.juniorPoziom ?? 99) === p);
-    if (grupa.length < 3) continue; // za mała liga — pomijamy
+    const grupa = [...zalegli, ...kluby.filter((id) => (s.kluby[id]?.juniorPoziom ?? 99) === p)];
+    if (grupa.length < MIN_LIGI_JUN && p < maxP) { zalegli = grupa; continue; } // za mała liga — kluby schodzą szczebel niżej
+    zalegli = [];
+    if (grupa.length < 3) { const ost = ligi.filter((l) => l.poziom === ligi[ligi.length - 1]?.poziom); if (ost.length) for (const l of ost) { l.kluby.push(...grupa); l.terminarz = terminarzJun(l.kluby); } continue; }
     for (const kat of KAT) ligi.push({ kat, poziom: p, nazwa: nazwaLigi(s, kat, p), kluby: [...grupa], terminarz: terminarzJun(grupa), wyniki: [] });
   }
   // Puchar wojewódzki juniorów — kluby juniorskich szczebli wojewódzkich i wyżej (poziom ≤ 5).
