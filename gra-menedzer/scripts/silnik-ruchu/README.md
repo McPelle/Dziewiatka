@@ -49,3 +49,20 @@ Silnik ruchu nie zakłada menedżerskiej kamery ani sterowania. `src/ui/three/ru
 (kamera „Kamera zawodnika” trzyma się wybranego, jego szkielet ma pełną jakość animacji bez względu na odległość),
 `stanZawodnika(id)` (pozycja, prędkość, kąt ciała, ω, tryb ciała — pod kamerę z oczu zawodnika w 2.0.3) oraz
 `sterowanieZewnetrzne(id, cel)` (cel ruchu od gracza zamiast z symulacji; fizyka biegu i animacje te same).
+
+## Status (wstrzymane 2026-12-15 — przed 1.7 idą łatki 2.0.x kariery zawodnika)
+
+Zrobione (gałąź `claude/latka17-silnik3d`, etapy 1–4):
+- pomiar kosztu szkieletów (`rigi_ms/rigi_n/rigi_pominiete`) i klatki w czasie wirtualnym (`scripts/studio-meczu/klatki.mjs`, `animacja.mjs`);
+- `src/ui/three/ruch3d/sterowanie.ts` — przyspieszenie/hamowanie z profilem dojazdu, obrót sprężyną krytycznie tłumioną, histereza, hamowanie pod klipem akcji;
+- mieszanie lokomocji wg prędkości i kierunku (przód/tyłem/bokiem, obrót w miejscu), głowa na piłkę ze skanowaniem, IK stóp z bliska, LOD szkieletów z rozłożeniem pomijania, poprawka lustra lewonożnych;
+- prowadzenie piłki zsynchronizowane z fazą kroku;
+- `src/ui/three/ruch3d/sledzenie.ts` — API śledzenia/sterowania wybranym zawodnikiem (pod 2.0.3).
+- wyniki: szarpnięcia obrotu 2,29% → 0,13%, pełzanie 0,29% → 0,16%; iPhone (CPU 4×, SwiftShader) p95 463 → 374 ms, szkielety 4,97 → 3,86 ms/klatkę.
+
+Zostaje do wznowienia 1.7:
+- pomiar Android przed/po do powtórki na nieobciążonej maszynie; klatki „po” z rozgrywką do `zrzuty_17/po` (ostatni przebieg złapał pauzę przy rozpoczęciu);
+- warstwy akcji (góra/dół ciała), root motion wślizgu i upadku, cieszynka w ruchu;
+- lustrzane klipy zamiast `scale.x = -1`, dopasowanie ruchu (motion matching) przez `dopasowanieRuchu`;
+- lepsza metryka poślizgu stóp (obecna zawyżona w biegu);
+- znane, niezwiązane z 1.7: 2 porażki testera mecz-aaa („kamera operatora płynniejsza niż dawny lerp”) były już przed zmianami.
