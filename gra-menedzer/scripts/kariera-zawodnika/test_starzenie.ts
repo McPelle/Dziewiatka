@@ -75,7 +75,7 @@ for (let n = 1; n <= SEZONY; n++) {
   if (KONTROLE.has(n)) kontrola(n);
 }
 const odt = kzStan(s).odtworzenia?.length ?? 0;
-ok(odt === 0, `strażnik: ${odt} odtworzeń zawodnika (świat nie usuwał go na emeryturę)`);
+ok(odt === 0, `strażnik: ${odt} odtworzeń zawodnika (świat nie usuwał go na emeryturę)${odt ? ": " + kzStan(s).odtworzenia!.map((o) => `${o.data} ${o.powod}`).join("; ") : ""}`);
 for (let i = 1; i < wpisy.length; i++) {
   const a = wpisy[i - 1], b = wpisy[i];
   ok(b.wiek - a.wiek === b.sezonGry - a.sezonGry, `wiek rośnie o 1 na sezon (${a.wiek} → ${b.wiek})`);

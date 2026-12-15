@@ -16,6 +16,8 @@ import type { DaneKreatora, StanKarieryZawodnika, TypStartu } from "./typy";
 import { OPIS_STARTU, WIEK_STARTU, opisUmowy } from "./przepisy";
 import { domyslnaAktywnosc, wpisDziennika } from "./wspolne";
 import { noweCeleSezonu } from "./cele";
+import { stanAkademii } from "../akademia/stan";
+import { podpiszUmoweSzkoleniowa } from "../akademia/umowy";
 import { wplywWygladu } from "../wygladOsoby";
 // tworzenie zawodnika i wygląd — wspólny moduł z kreatorem zawodnika menedżera (ui/EdytorZawodnika)
 import { nadajWyglad, propozycjeTwarzy, walidujWyglad, wolneDna, wygladDoNadania } from "../tworzenieZawodnika";
@@ -169,7 +171,8 @@ export function stworzKariereZawodnika(s: StanGry, d: DaneKreatora): StanGry {
   };
   s.karieraZawodnika = kz;
   s.taktyka.auto = true;
-  s.trenerKontraktDo = s.sezon + 5;
+  // umowa szkoleniowa: ta sama ewidencja umów akademii co u menedżera (akademia/umowy.ts)
+  if (typUmowy === "umowaSzkoleniowa") { const st = stanAkademii(s); if (st) podpiszUmoweSzkoleniowa(s, st, z.id); }
   kz.ovrStartSezonu = z.umiej;
   kz.cele = noweCeleSezonu(s);
   wpisDziennika(s, "✍️", akademia

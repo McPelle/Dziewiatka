@@ -77,7 +77,7 @@ export interface StatySezonu {
   ileNot: number;
 }
 
-export interface CelSezonu { id: string; tekst: string; rodzaj: "mecze" | "gole" | "asysty" | "nota" | "xi" | "debiutSeniorzy" | "ovr"; cel: number; start?: number }
+export interface CelSezonu { id: string; tekst: string; rodzaj: "mecze" | "gole" | "asysty" | "nota" | "xi" | "debiutSeniorzy" | "ovr" | "plan"; cel: number; start?: number }
 export interface RozliczenieCelu { id: string; tekst: string; ok: boolean; stan: string }
 
 /** Decyzja trenera AI na najbliższy mecz (selektor + zapis w dzienniku). */
@@ -137,6 +137,8 @@ export interface StanKarieryZawodnika {
   ostatniaDecyzja?: DecyzjaTrenera;
   /** Punkt zaczepienia 2.0.2: klub chciałby podpisać kontrakt zawodowy (tylko informacja — kontrakty w 2.0.2). */
   hakKontraktu?: { sezon: number; klubId: string; powod: string };
+  /** punkt zaczepienia transferów (2.0.2): klub, do którego zawodnik powinien przejść, i powód */
+  hakTransferu?: { sezon: number; klubId: string; powod: string };
   /** Kopia zawodnika (strażnik): moduły świata czasem usuwają/przenoszą zawodników — tu odtwarzamy „Mojego zawodnika”. */
   kopia?: Zawodnik;
   odtworzenia?: { data: string; powod: string }[]; // diagnostyka strażnika (tester liczy je jako błędy)

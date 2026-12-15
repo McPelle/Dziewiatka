@@ -1,6 +1,6 @@
 // Kariera zawodnika — weteran i koniec kariery (2.0.0). Bez sztywnego limitu wieku: w niższych ligach (IV liga, okręgówka,
 // klasy A–C) gra się realnie i po 40., a atrybuty słabną przez ten sam mechanizm co u wszystkich (sezon.ts: spadek wiekowy
-// 30+/33+ przez rozwinAtrybuty). Koniec kariery: z wyboru gracza (koniec z braku ofert — łatka 2.0.5). Weteran za słaby na obecną ligę dostaje deklarację w klubie o szczebel niżej (bez transferów 2.0.2).
+// 30+/33+ przez rozwinAtrybuty). Koniec kariery: z wyboru gracza (koniec z braku ofert — łatka 2.0.5). Weteran za słaby na obecną ligę: punkt zaczepienia transferu szczebel niżej (2.0.2) — bez sztucznej zmiany klubu.
 import type { StanGry } from "../types";
 import { zakresUmiej } from "../swiat";
 import { dzisData, dataWpisu, kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
@@ -32,10 +32,9 @@ export function weteranPoSezonie(s: StanGry): string | null {
     const l = s.ligi[p - 1]; const cel = l?.kluby.find((id) => id !== k.id && !s.kluby[id]?.rezerwaDla);
     if (!cel) continue;
     if (z.umiej >= zakresUmiej(p)[0] - PROG_ZEJSCIA || p === s.ligi.length) {
-      const zKlubu = k.nazwa;
-      przeniesDoKlubu(s, cel, "seniorzy");
-      (kz.zejscia ??= []).push({ sezon: s.sezon, z: zKlubu, do: s.kluby[cel].nazwa });
-      const t = `Weteran (${z.wiek} l.) bez oferty w klubie ${zKlubu} — podpisujesz deklarację gry amatora w klubie ${s.kluby[cel].nazwa} (${l.nazwa}).`;
+      // zejście szczebel niżej to transfer — łatka 2.0.2; teraz punkt zaczepienia, zawodnik zostaje w klubie (gra mniej)
+      przeniesDoKlubu(s, cel, "seniorzy", "weteran: gra szczebel niżej");
+      const t = `Weteran (${z.wiek} l.): w klubie ${k.nazwa} coraz mniej minut. ${s.kluby[cel].nazwa} (${l.nazwa}) chętnie by Cię wziął — zmiana klubu będzie możliwa z transferami.`;
       wpisDziennika(s, "🧳", t);
       return t;
     }

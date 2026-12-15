@@ -17,6 +17,8 @@ import { dataGry } from "./extranet";
 export const LIMIT_JUNIOROW = 30; // akademia musi obsadzić dwa zespoły: U-19 i U-17
 
 /** Kwalifikacja wiekowa do kategorii juniorskiej (rocznikowo: U-19 ≤ 19 l., U-17 ≤ 17 l.). */
+/** Najstarszy rocznik akademii: po przekroczeniu zawodnik opuszcza juniorów (wspólne dla obu trybów). */
+export const WIEK_MAKS_JUNIORA = 19;
 export function eligibleJun(z: Zawodnik, kat: "U19" | "U17"): boolean {
   return kat === "U19" ? z.wiek <= 19 : z.wiek <= 17;
 }
@@ -174,7 +176,7 @@ export function juniorzyNowySezon(s: StanGry): void {
     if ((z as { _nabor?: number })._nabor === s.sezon) continue; // nabór z tego lata — wiek już aktualny
     if (!s.wiekUr) z.wiek++; // engine/urodziny: po migracji wiek rośnie w dniu urodzin
     rozwinAtrybuty(z, (z.wiek <= 18 ? los(2, 5) : los(0, 2)) * mnoznikRozwojuTalentu(z));
-    if (z.wiek > 19) {
+    if (z.wiek > WIEK_MAKS_JUNIORA) {
       k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
       const prog = zakresUmiej(k.poziom)[0];
       if (z.umiej >= prog - 4 && !blokadaZgloszenia(s, k.id, z)) { // kadryLimity

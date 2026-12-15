@@ -134,7 +134,8 @@ function smaczek(s: StanGry, k: Klub, t: string, r: Rng) {
 
 /** Zmniejsz kadrę klubu AI do `cel` (i do listy zgłoszeń w Ekstraklasie). `okno` — czy klub może wypożyczać i sprzedawać. */
 export function porzadkujKadreAI(s: StanGry, k: Klub, cel: number, okno: boolean): Droga[] {
-  if (!k || k.id === s.mojKlub) return [];
+  // kariera zawodnika: klub gracza prowadzi trener AI — kadrę porządkuje jak każdy klub AI (świat 1:1)
+  if (!k || (k.id === s.mojKlub && !s.karieraZawodnika)) return [];
   STAT_KADR.przeglady++;
   const r = losStalyTr(`kadry|${k.id}|${s.sezon}|${s.licznikDni ?? 0}|${k.zawodnicy.length}`);
   const p = przepisyKadry(s, k.poziom);

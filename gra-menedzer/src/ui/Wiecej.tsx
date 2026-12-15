@@ -237,7 +237,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
 }
 
 /** Ustawienia grafiki: 3D (stadion, menu, mecz) i tryb lekki dla słabszych telefonów. */
-function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
+export function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
   const ls = typeof window !== "undefined" ? window.localStorage : undefined;
   const [g3d, setG3d] = useState(ls?.getItem("dz_3d") !== "0");
   const [lekka, setLekka] = useState(lekkaGrafika());
