@@ -26,7 +26,11 @@ import { przydomek } from "./src/data/przydomki";
 import { rokZalozenia } from "./src/data/zalozenie";
 import { nazwaPierwszejDruzyny, uriHerbu } from "./src/ui/Herb";
 import { AnimLiczba } from "./src/ui/KafelkiPulpitu";
-import { metaMenu } from "./src/ui/zapis";
+import { metaMenu, metaMenuZawodnika, wczytajKarieraZawodnika } from "./src/ui/zapis";
+import { czyKarieraZawodnika } from "./src/engine/karieraZawodnika/wspolne";
+import type { KarieraZawodnika as KarieraZawodnikaT } from "./src/ui/zawodnik/KarieraZawodnika";
+import type { KreatorZawodnika as KreatorZawodnikaT } from "./src/ui/zawodnik/KreatorZawodnika";
+import { PodtytulGry } from "./src/ui/menu/PodtytulGry";
 import { NowaGra } from "./src/ui/NowaGra";
 import { Pulpit } from "./src/ui/Pulpit";
 import { Sklad } from "./src/ui/Sklad";
@@ -64,9 +68,14 @@ type PropsEkranu<T> = T extends (p: infer P) => unknown ? P : never;
 const WczytywanieEkranu = () => <View style={{ padding: 40, alignItems: "center" }}><ActivityIndicator color={K.akcent} /></View>;
 const Wiecej = leniwy<PropsEkranu<typeof WiecejT>>(() => import("./src/ui/Wiecej").then((m) => m.Wiecej), { zastepczy: WczytywanieEkranu });
 const SzybkiMecz = leniwy<PropsEkranu<typeof SzybkiMeczT>>(() => import("./src/ui/SzybkiMecz").then((m) => m.SzybkiMecz), { zastepczy: WczytywanieEkranu });
+// 2.0.0: kariera zawodnika (kreator i ekran kariery) — osobne części JS, pobierane dopiero po wyborze trybu
+const KreatorZawodnika = leniwy<PropsEkranu<typeof KreatorZawodnikaT>>(() => import("./src/ui/zawodnik/KreatorZawodnika").then((m) => m.KreatorZawodnika), { zastepczy: WczytywanieEkranu });
+const KarieraZawodnika = leniwy<PropsEkranu<typeof KarieraZawodnikaT>>(() => import("./src/ui/zawodnik/KarieraZawodnika").then((m) => m.KarieraZawodnika), { zastepczy: WczytywanieEkranu });
+/** Wznowienie po ubiciu karty: kariera zawodnika zapamiętuje „zakładkę” z prefiksem kz: (src/ui/stabilnosc/wznowienie.ts). */
+const ZAKLADKA_KZ = "kz:zawodnik";
 
 type Zakladka = "pulpit" | "sklad" | "tabela" | "mecze" | "transfery" | "wiecej";
-type Ekran = "szybki" | "wyzwania" | "menu" | "nowa" | "gra" | "wczytaj";
+type Ekran = "szybki" | "wyzwania" | "menu" | "nowa" | "gra" | "wczytaj" | "nowyZawodnik" | "zawodnik" | "wczytajZawodnik";
 const ZAKLADKI: [Zakladka, string, string][] = [
   ["pulpit", "🏟", "Klub"],
   ["sklad", "👕", "Skład"],
@@ -105,7 +114,13 @@ function AppGry() {
   const [laduje, setLaduje] = useState(true);
   const [, setWersja] = useState(0);
   // iOS ubił kartę w trakcie kariery (pamięć, tło, aktualizacja) → po starcie wracamy sami do kariery, na tę samą zakładkę
-  const [wznow] = useState(() => (Platform.OS === "web" ? wznowienieNaStarcie() : null));
+  const [wznowW] = useState(() => (Platform.OS === "web" ? wznowienieNaStarcie() : null));
+  // 2.0.0: wznowienie kariery zawodnika (osobny autozapis) — kariera menedżera wczytuje się wtedy w tle tylko dla menu
+  const wznowKZ = wznowW?.zakladka === ZAKLADKA_KZ;
+  const wznow = wznowKZ ? null : wznowW;
+  const [stanKZ, setStanKZ] = useState<StanGry | null>(null);
+  const [czekaKZ, setCzekaKZ] = useState(wznowKZ);
+  const [, setWersjaKZ] = useState(0);
   const [zakladka, setZakladka] = useState<Zakladka>(() => (wznow && ZAKLADKI.some(([id]) => id === wznow.zakladka) ? (wznow.zakladka as Zakladka) : "pulpit"));
   const [ekran, setEkran] = useState<Ekran>("menu");
   // kierunek przejścia zakładek (belka i treść jadą zgodnie z kolejnością na dolnym pasku)
@@ -143,22 +158,48 @@ function AppGry() {
     // i od razu, gdy aplikacja idzie w tło (src/ui/stabilnosc/wznowienie.ts)
     if (stan) planujAutozapis(() => zapisz(stan));
   }, [stan]);
-  const stanRef = useRef(stan); stanRef.current = stan;
+  const odswiezKZ = useCallback(() => {
+    setWersjaKZ((w) => w + 1);
+    if (stanKZ) planujAutozapis(() => zapisz(stanKZ)); // zapis kariery zawodnika — własne klucze (ui/zapis.ts rozpoznaje tryb)
+  }, [stanKZ]);
+  // zapis przy wyjściu / w tle: aktywna kariera (zawodnika na jej ekranie, inaczej menedżera)
+  const stanRef = useRef(stan); stanRef.current = ekran === "zawodnik" && stanKZ ? stanKZ : stan;
   useEffect(() => { podepnijZapisPrzyWyjsciu(() => (stanRef.current ? zapisz(stanRef.current) : undefined)); }, []);
   useEffect(() => podlaczPomiar(stan, odswiez)); // scripts/wydajnosc (aktywne tylko pod narzędziem pomiaru)
 
   // Krótki ekran wczytywania przy wejściu do gry (jak w grach na PC).
   // wejście do kariery za kurtyną w barwach klubu (ds/przejscia); kariera montuje się pod zasłoną z herbem
   const wejdzDoGry = (s: StanGry | null = stan, z: Zakladka = "pulpit") => przejdz(() => { setZakladka(z); setEkran("gra"); }, motywKariery(s));
+  const wejdzDoKZ = (s: StanGry) => przejdz(() => { setStanKZ(s); setEkran("zawodnik"); }, motywKariery(s));
+  // wczytany stan dowolnego trybu (import z pliku/schowka trafia tu z obu ekranów „Wczytaj”) → właściwa kariera
+  const wczytanoStan = (s: StanGry) => { zapisz(s); if (czyKarieraZawodnika(s)) wejdzDoKZ(s); else { setStan(s); wejdzDoGry(s); } };
+  const [ladujeKZ, setLadujeKZ] = useState(false);
+  const kontynuujKZ = () => {
+    if (stanKZ) { wejdzDoKZ(stanKZ); return; }
+    setLadujeKZ(true);
+    wczytajKarieraZawodnika().then((s) => { setLadujeKZ(false); if (s) wejdzDoKZ(s); else if (Platform.OS === "web") window.alert("Nie znaleziono zapisu kariery zawodnika."); }, () => { setLadujeKZ(false); if (Platform.OS === "web") window.alert("Nie udało się wczytać kariery zawodnika."); });
+  };
+  const nowyZawodnik = () => {
+    if (metaMenuZawodnika() && Platform.OS === "web" && !window.confirm("Zacząć nową karierę zawodnika? Obecny autozapis zawodnika zostanie nadpisany (zapisy w slotach zostają).")) return;
+    doEkranu("nowyZawodnik", "Nowy zawodnik");
+  };
+  // wznowienie kariery zawodnika po ubiciu karty (iOS): autozapis zawodnika → od razu jego ekran
+  useEffect(() => {
+    if (!czekaKZ) return;
+    let k = false;
+    wczytajKarieraZawodnika().then((s) => { if (k) return; setCzekaKZ(false); if (s) { setStanKZ(s); setEkran("zawodnik"); } else zapomnijKariere(); }, () => { if (!k) { setCzekaKZ(false); zapomnijKariere(); } });
+    return () => { k = true; };
+  }, []);
   const doEkranu = (e: Ekran, podpis: string, kier: 1 | -1 = 1) => przejdz(() => setEkran(e), motywGry(podpis, kier));
   const u = useUklad();
   useEffect(() => { if (czekaNaZapis && !laduje) { setCzekaNaZapis(false); if (stan) wejdzDoGry(stan, wznow && ekran === "menu" ? zakladka : "pulpit"); } }, [czekaNaZapis, laduje, stan]);
   // gdzie jest gracz — do wznowienia po ubiciu karty; wyjście do menu / nowa gra = świadome opuszczenie kariery
   useEffect(() => { if (Platform.OS === "web" && ekran === "gra" && stan) zapamietajKariere(zakladka); }, [ekran, zakladka, !!stan]);
+  useEffect(() => { if (Platform.OS === "web" && ekran === "zawodnik" && stanKZ) zapamietajKariere(ZAKLADKA_KZ); }, [ekran, !!stanKZ]);
   // część „Więcej” w tle po wejściu do kariery (bez czekania przy pierwszym otwarciu zakładki)
   useEffect(() => { if (ekran !== "gra") return; const t = setTimeout(() => { Wiecej.wczytaj().catch(() => { /* offline: wczyta się przy otwarciu */ }); }, 6000); return () => clearTimeout(t); }, [ekran === "gra"]);
   // wyjście z kariery do menu: oczekujący autozapis od razu (menu pokazuje „Kontynuuj” z aktualnym stanem)
-  useEffect(() => { if (ekran !== "gra" && czekaZapis()) zapiszTeraz(); }, [ekran]);
+  useEffect(() => { if (ekran !== "gra" && ekran !== "zawodnik" && czekaZapis()) zapiszTeraz(); }, [ekran]);
 
   const doMenu = async (nowa?: boolean) => {
     if (nowa) {
@@ -168,22 +209,25 @@ function AppGry() {
       await usunZapis(); przejdz(() => { setStan(null); setEkran("nowa"); }, motywGry("Nowa kariera"));
     } else { zapomnijKariere(); przejdz(() => setEkran("menu"), motywKariery(stan, -1)); }
   };
+  const zKZdoMenu = () => { if (czekaZapis()) zapiszTeraz(); zapomnijKariere(); przejdz(() => setEkran("menu"), motywKariery(stanKZ, -1)); };
 
   // motyw w barwach klubu tylko w karierze: zmienne CSS na <html> ustawiane po wejściu do gry, zdejmowane w menu/wyborze klubu
-  const klubKariery = ekran === "gra" && stan ? stan.kluby[stan.mojKlub] ?? null : null;
+  const klubKariery = ekran === "gra" && stan ? stan.kluby[stan.mojKlub] ?? null : ekran === "zawodnik" && stanKZ ? stanKZ.kluby[stanKZ.mojKlub] ?? null : null;
+  const stanKlimatu = ekran === "zawodnik" ? stanKZ : stan;
   useEffect(() => { zastosujMotyw(klubKariery); });
   // płynność: w karierze kolejka portretów 3D czeka, dopóki użytkownik przewija listę (ds/pauzaPrzewijania)
   useEffect(() => (ekran === "gra" ? wlaczPauzePortretow() : undefined), [ekran]);
   // klimat ekranów kariery (ds/klimat): pora dnia + dzień meczowy + zima → jedna warstwa gradientu CSS (--dz-klimat), liczona
   // tylko przy zmianie dnia w grze albo godziny na zegarze (nie przy każdym renderze)
-  const kluczKlimatu = klubKariery && stan ? `${stan.sezon}|${stan.kolejka}|${stan.dzien ?? 0}|${stan.okres ? 1 : 0}|${new Date().getHours()}` : "";
-  useEffect(() => { try { zastosujKlimat(kluczKlimatu && stan ? klimat(stan) : null); } catch { /* klimat to tylko ozdoba */ } }, [kluczKlimatu]);
+  const kluczKlimatu = klubKariery && stanKlimatu ? `${ekran}|${stanKlimatu.sezon}|${stanKlimatu.kolejka}|${stanKlimatu.dzien ?? 0}|${stanKlimatu.okres ? 1 : 0}|${new Date().getHours()}` : "";
+  useEffect(() => { try { zastosujKlimat(kluczKlimatu && stanKlimatu ? klimat(stanKlimatu) : null); } catch { /* klimat to tylko ozdoba */ } }, [kluczKlimatu]);
 
   // podstawa „wstecz” (Esc, przycisk wstecz Androida, gest Safari): zakładka kariery → Klub → menu; ekrany spoza kariery → menu
   useEffect(() => {
     if (ekran === "menu") { ustawPodstaweWstecz(null, false); return; }
     ustawPodstaweWstecz(() => {
       if (ekran === "gra") { if (zakladka !== "pulpit") naZakladke("pulpit"); else doMenu(); return true; }
+      if (ekran === "zawodnik") { zKZdoMenu(); return true; }
       doEkranu("menu", "Menu", -1); return true;
     }, true);
   });
@@ -201,6 +245,7 @@ function AppGry() {
 
   if (laduje && ekran !== "menu") return <EkranLadowania tekst="Wczytywanie kariery…" />;
   if (czekaNaZapis && wznow && ekran === "menu") return <EkranLadowania tekst="Wznawianie kariery…" />;
+  if ((czekaKZ || ladujeKZ) && ekran === "menu") return <EkranLadowania tekst={czekaKZ ? "Wznawianie kariery zawodnika…" : "Wczytywanie kariery zawodnika…"} />;
   if (!daneGotowe && ekran !== "menu" && ekran !== "gra") return <EkranLadowania tekst="Wczytywanie danych gry…" />;
 
   return (
@@ -208,11 +253,15 @@ function AppGry() {
       <StatusBar style="light" />
       <TerazGra />
       <ToastAktualizacji />
-      {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => (laduje ? setCzekaNaZapis(true) : wejdzDoGry())} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")} />}
+      {ekran === "menu" && <MenuGlowne stan={stan} meta={laduje ? metaMenu() : null} czeka={czekaNaZapis} naKontynuuj={() => (laduje ? setCzekaNaZapis(true) : wejdzDoGry())} naNowa={() => doEkranu("nowa", "Nowa kariera")} naWczytaj={() => doEkranu("wczytaj", "Wczytaj grę")} naSzybki={() => doEkranu("szybki", "Szybki mecz")} naWyzwania={() => doEkranu("wyzwania", "Wyzwania")}
+        metaKZ={metaMenuZawodnika()} naKontynuujKZ={kontynuujKZ} naNowyZawodnik={nowyZawodnik} naWczytajKZ={() => doEkranu("wczytajZawodnik", "Wczytaj zawodnika")} />}
       {/* ekrany spoza kariery na szerokim ekranie: wyśrodkowany panel (formularze i listy nie rozciągają się na 1920 px) */}
       {ekran === "szybki" && <ObszarTresci maks={1100}><SzybkiMecz onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
       {ekran === "wyzwania" && <ObszarTresci maks={1100}><Wyzwania ukonczone={stan?.osiagnieciaFlagi} onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} /></ObszarTresci>}
-      {ekran === "wczytaj" && <ObszarTresci maks={1100}><WczytajGre onWczytaj={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
+      {ekran === "wczytaj" && <ObszarTresci maks={1100}><WczytajGre onWczytaj={wczytanoStan} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
+      {ekran === "wczytajZawodnik" && <ObszarTresci maks={1100}><WczytajGre tryb="zawodnik" onWczytaj={wczytanoStan} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
+      {ekran === "nowyZawodnik" && <ObszarTresci maks={1100}><KreatorZawodnika onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { zapisz(s); wejdzDoKZ(s); }} /></ObszarTresci>}
+      {ekran === "zawodnik" && stanKZ && <ObszarTresci maks={1100}><GranicaBledu nazwa="kariera zawodnika" naBlad={() => zapisz(stanKZ)}><KarieraZawodnika s={stanKZ} odswiez={odswiezKZ} onMenu={zKZdoMenu} /></GranicaBledu></ObszarTresci>}
       {ekran === "nowa" && (
         <ObszarTresci maks={1100}>
           <HeroStart onWstecz={stan ? () => doEkranu("menu", "Menu", -1) : undefined} />
@@ -263,6 +312,7 @@ function GoraPaska() {
   return (
     <View style={{ alignItems: "center", paddingHorizontal: 16, paddingTop: 6, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" }}>
       <Image source={{ uri: LOGO_NAPIS }} resizeMode="contain" style={{ width: 168, height: 168 * (LOGO_NAPIS_WH?.[1] ?? 1) / (LOGO_NAPIS_WH?.[0] ?? 4) }} />
+      <PodtytulGry rozmiar={10} />
     </View>
   );
 }

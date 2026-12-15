@@ -1,0 +1,86 @@
+// Raport meczu z perspektywy zawodnika (2.0.0): tablica wyniku, nota 1–10 z opisem, minuty, gole, asysty, kartki, rola.
+// Dwa mecze jednego dnia (runda pucharu podokręgowego w ramach kolejki) — dwa bloki jeden pod drugim.
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import type { Klub, StanGry } from "../../engine/types";
+import type { MeczZawodnika, RaportDnia } from "../../engine/karieraZawodnika";
+import { TablicaMeczu } from "../ds/ekranyGry";
+import { NaglowekArkusza } from "../ds/naglowki";
+import { Herb } from "../Herb";
+import { SiatkaKafli } from "../komponenty";
+import { CZCIONKA, K, st, web } from "../styl";
+import { ODST } from "../ds/tokeny";
+
+export const ROLA_MECZU: Record<MeczZawodnika["rola"], string> = {
+  XI: "Pierwszy skład", zLawki: "Wejście z ławki", lawka: "Cały mecz na ławce", pozaKadra: "Poza kadrą meczową", niedostepny: "Niedostępny (uraz lub pauza)",
+};
+export const kolorNoty = (n: number | null) => n == null ? K.szary : n >= 8 ? "#2fe0c8" : n >= 6.5 ? "#3fd47f" : n >= 5 ? "#ffce47" : "#ff6470";
+const PL = (x: number) => (Math.round(x * 10) / 10).toFixed(1).replace(".", ",");
+
+/** Herb rywala po nazwie (świat gry), w ostateczności herb generowany z nazwy. */
+export function klubPoNazwie(s: StanGry, nazwa: string): Klub {
+  for (const k of Object.values(s.kluby)) if (k?.nazwa === nazwa) return k;
+  return { nazwa } as Klub;
+}
+
+export function BlokMeczu({ s, m }: { s: StanGry; m: MeczZawodnika }) {
+  const moj = s.kluby[m.klubId] ?? s.kluby[s.mojKlub];
+  const riv = klubPoNazwie(s, m.rywal);
+  const [a, b] = m.wynik.split(":");
+  const ja = { znak: <Herb klub={moj} rozmiar={52} />, nazwa: moj.nazwa, moj: true };
+  const on = { znak: <Herb klub={riv} rozmiar={52} />, nazwa: m.rywal };
+  return (
+    <View>
+      <TablicaMeczu dom={m.dom ? ja : on} gosc={m.dom ? on : ja} wynik={m.dom ? [a, b] : [b, a]} wynikPodpis="KONIEC"
+        nadtytul={m.rozgrywki} podtytul={`${m.data} · ${m.dom ? "u siebie" : "na wyjeździe"} · ${m.rezultat === "W" ? "zwycięstwo" : m.rezultat === "R" ? "remis" : "porażka"}`} />
+      <View style={[st.karta, { flexDirection: "row", alignItems: "center", gap: 14 }]}>
+        <View accessibilityLabel={m.nota != null ? `Nota ${PL(m.nota)}` : "Bez noty"}
+          style={{ width: 78, height: 78, borderRadius: 39, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: kolorNoty(m.nota), backgroundColor: "rgba(0,0,0,0.3)", ...web({ boxShadow: `0 0 18px ${kolorNoty(m.nota)}55` }) }}>
+          <Text style={{ color: kolorNoty(m.nota), fontSize: m.nota != null ? 28 : 18, fontWeight: "900", fontFamily: CZCIONKA }}>{m.nota != null ? PL(m.nota) : "—"}</Text>
+          <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>NOTA</Text>
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ color: K.tekst, fontSize: 16, fontWeight: "900", fontFamily: CZCIONKA }}>{ROLA_MECZU[m.rola]}</Text>
+          <Text style={[st.maly, { marginTop: 2 }]}>{m.nota != null ? `Ocena: ${m.opisNoty ?? ""}` : "Nie zagrałeś — bez noty."}</Text>
+        </View>
+      </View>
+      <View style={{ marginHorizontal: ODST.m, marginTop: ODST.s }}>
+        <SiatkaKafli kolumny={4} kafle={[
+          { etykieta: "Minuty", wartosc: m.minuty },
+          { etykieta: "Gole", wartosc: m.gole, kolor: m.gole ? "#3fd47f" : undefined },
+          { etykieta: "Asysty", wartosc: m.asysty, kolor: m.asysty ? "#5aa9ff" : undefined },
+          { etykieta: "Kartki", wartosc: m.kartki, kolor: m.kartki ? "#ffce47" : undefined },
+        ]} />
+      </View>
+    </View>
+  );
+}
+
+/** Okno raportu meczu (albo dwóch meczów jednego dnia). `raporty` — dni przewinięte przez „Do następnego meczu”. */
+export function RaportMeczuZawodnika({ s, mecze, raport, przewinieto, onZamknij }: { s: StanGry; mecze: MeczZawodnika[]; raport?: RaportDnia | null; przewinieto?: number; onZamknij: () => void }) {
+  const dwa = mecze.length > 1;
+  return (
+    <Modal transparent animationType="fade" visible onRequestClose={onZamknij}>
+      <View style={st.zaslona}>
+        <View style={[st.arkusz, { maxHeight: "94%" }]}>
+          <NaglowekArkusza tytul={dwa ? "Dwa mecze jednego dnia" : "Raport meczu"} nadtytul="Kariera zawodnika" ikona="⚽" onZamknij={onZamknij} />
+          <ScrollView contentContainerStyle={{ paddingBottom: 12 }}>
+            {przewinieto && przewinieto > 1 ? <Text style={[st.maly, { textAlign: "center", marginTop: 8 }]}>Przewinięto {przewinieto} dni do meczu.</Text> : null}
+            {mecze.map((m, i) => (
+              <View key={i} style={i ? { marginTop: ODST.l, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: ODST.s } : undefined}>
+                {dwa ? <Text style={[st.naglowek, { marginHorizontal: ODST.m, marginTop: ODST.s, marginBottom: 0 }]}>Mecz {i + 1} z {mecze.length}</Text> : null}
+                <BlokMeczu s={s} m={m} />
+              </View>
+            ))}
+            {raport?.wpisy?.length ? (
+              <View style={st.karta}>
+                <Text style={st.naglowek}>{raport.tytul}</Text>
+                {raport.wpisy.map((w, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 4 : 0 }]}>{w}</Text>)}
+              </View>
+            ) : null}
+            <Pressable onPress={onZamknij} accessibilityRole="button" style={st.przycisk}><Text style={st.przyciskTekst}>Dalej ›</Text></Pressable>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}

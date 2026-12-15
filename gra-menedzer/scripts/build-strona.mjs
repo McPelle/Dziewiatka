@@ -103,7 +103,8 @@ const ikonaStartu = existsSync(join(IKONY, "ikona9-180.png")) ? "data:image/png;
 // wersja ikon = skrót zawartości — po zmianie logo telefony i przeglądarki pobierają nową ikonę (inne adresy)
 const wIk = existsSync(join(IKONY, "ikona9-512.png")) ? sha(readFileSync(join(IKONY, "ikona9-512.png")), 8) : "0";
 writeFileSync(join(OUT, "manifest.webmanifest"), JSON.stringify({
-  name: "Dziewiątka — Menedżer Piłkarski", short_name: "Dziewiątka", lang: "pl",
+  name: "Dziewiątka: Piłkarski Świat", short_name: "Dziewiątka: Piłkarski Świat", lang: "pl", // nazwa gry od 2.0.0 (decyzja gracza 15.12)
+  description: "Polska gra piłkarska: kariera menedżera i kariera zawodnika w jednym świecie — od klasy C po Ekstraklasę.",
   start_url: "./", scope: "./", display: "standalone", orientation: "portrait",
   background_color: "#0b1626", theme_color: "#0e1a2e",
   icons: [{ src: `./ikona-180.png?v=${wIk}`, sizes: "180x180", type: "image/png" }, { src: `./ikona-512.png?v=${wIk}`, sizes: "512x512", type: "image/png", purpose: "any" },
@@ -122,9 +123,13 @@ const html = `<!doctype html>
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-<meta name="apple-mobile-web-app-title" content="Dziewiątka" />
+<meta name="apple-mobile-web-app-title" content="Dziewiątka: Piłkarski Świat" />
+<meta name="application-name" content="Dziewiątka: Piłkarski Świat" />
+<meta name="description" content="Dziewiątka: Piłkarski Świat — polska gra piłkarska: kariera menedżera i kariera zawodnika w jednym świecie, od klasy C po Ekstraklasę." />
+<meta property="og:title" content="Dziewiątka: Piłkarski Świat" />
+<meta property="og:description" content="Polska gra piłkarska: kariera menedżera i kariera zawodnika — od klasy C po Ekstraklasę." />
 <meta name="theme-color" content="#0e1a2e" />
-<title>Dziewiątka — Menedżer Piłkarski</title>
+<title>Dziewiątka: Piłkarski Świat</title>
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="apple-touch-icon" href="./ikona-180.png?v=${wIk}" />
 <link rel="icon" type="image/png" sizes="512x512" href="./ikona-512.png?v=${wIk}" />
@@ -150,7 +155,7 @@ const html = `<!doctype html>
 </head>
 <body>
 <noscript>Włącz JavaScript, aby uruchomić grę.</noscript>
-<div id="start"><img id="startIkona" src="${ikonaStartu}" width="96" height="96" decoding="sync" style="border-radius:22px" alt="" /><div class="napis" style="margin-top:14px">DZIEWIĄTKA</div><div class="napis" id="startNapis" style="font-size:12px;color:#9fb3a6;margin-top:6px">Ładowanie gry…</div>
+<div id="start"><img id="startIkona" src="${ikonaStartu}" width="96" height="96" decoding="sync" style="border-radius:22px" alt="" /><div class="napis" style="margin-top:14px">DZIEWIĄTKA</div><div class="napis" style="font-size:11px;letter-spacing:4px;margin-top:4px">PIŁKARSKI ŚWIAT</div><div class="napis" id="startNapis" style="font-size:12px;color:#9fb3a6;margin-top:6px">Ładowanie gry…</div>
   <div id="postep" style="display:none;margin-top:10px;width:220px;height:6px;border-radius:3px;background:#1c3326;overflow:hidden"><div id="postepPasek" style="height:100%;width:0;background:#ffce47;transition:width .3s"></div></div>
   <div id="wolno" style="display:none;margin:10px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center"></div>
   <div id="blad" style="display:none;margin:14px 22px 0;font:600 12px -apple-system,system-ui,sans-serif;color:#ff8a8a;text-align:center;word-break:break-word"></div>

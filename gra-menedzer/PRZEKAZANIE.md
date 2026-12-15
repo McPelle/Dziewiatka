@@ -5,7 +5,7 @@ koncie: przeczytaj go w całości, potem powiedz użytkownikowi „gotowe, konty
 sekcji **„CO JEST W TOKU"**. Cała gra jest w folderze `gra-menedzer/`.
 
 ## Co to jest
-**DZIEWIĄTKA** — polski menedżer piłkarski (nazwa = „9" napastnika + 9 szczebli rozgrywek: Ekstraklasa → klasa B).
+**DZIEWIĄTKA: PIŁKARSKI ŚWIAT** — polska gra piłkarska: kariera menedżera i (od 2.0.0) kariera zawodnika (nazwa = „9" napastnika + 9 szczebli rozgrywek: Ekstraklasa → klasa B).
 Gra **wyłącznie po polsku**. Silnik w czystym TypeScript (`src/engine/`), interfejs React Native + Expo (`src/ui/`).
 Działa jako jeden plik `index.html` (cała gra + herby + ikona w środku) — otwiera się w przeglądarce bez instalacji.
 

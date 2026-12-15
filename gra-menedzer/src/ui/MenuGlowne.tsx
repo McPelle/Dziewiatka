@@ -23,9 +23,41 @@ import { dzwiekiWlaczone, muzykaWlaczona, startMuzyki, ustawDzwieki, ustawMuzyke
 import { Odtwarzacz } from "./Odtwarzacz";
 import { okazjeDnia } from "./menu/poraDnia";
 import { TarczaZywa } from "./menu/TarczaZywa";
+import { PodtytulGry } from "./menu/PodtytulGry";
+
+/** Przełącznik trybu gry w menu: dwa duże segmenty (cel dotyku 52 px), aktywny w złocie. */
+function WyborTrybu({ tryb, na }: { tryb: TrybMenu; na: (t: TrybMenu) => void }) {
+  const opcje: [TrybMenu, string, string][] = [["menedzer", "Kariera menedżera", "teczka"], ["zawodnik", "Kariera zawodnika", "koszulka"]];
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: "row", padding: 4, borderRadius: 16, backgroundColor: "rgba(7,12,20,0.82)", borderWidth: 1, borderColor: K.liniaMocna, gap: 4, marginTop: 4 }}>
+      {opcje.map(([t, nazwa, ik]) => {
+        const akt = t === tryb;
+        return (
+          <Pressable key={t} onPress={() => na(t)} accessibilityRole="tab" accessibilityState={{ selected: akt }} accessibilityLabel={nazwa}
+            style={({ pressed }) => ({ flex: 1, minHeight: 52, borderRadius: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, paddingHorizontal: 6,
+              backgroundColor: akt ? K.akcent : "transparent", transform: [{ scale: pressed ? 0.97 : 1 }],
+              ...web(akt ? { backgroundImage: "linear-gradient(180deg, #fff0a6 0%, #ffd54a 28%, #f2b322 62%, #d6930f 100%)", boxShadow: "0 3px 0 #9c6a07, 0 0 14px rgba(255,206,71,0.35), inset 0 1px 0 rgba(255,255,255,0.7)" } : {}) })}>
+            <Ikona nazwa={ik} rozmiar={18} kolor={akt ? K.naZlocie : K.szary} />
+            <Text numberOfLines={1} style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA, flexShrink: 1 }}>{nazwa}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 
 // Ekran tytułowy „DZIEWIĄTKA” — wektorowa scena stadionowa w tle, herb, nazwa i przyciski.
-export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, naSzybki, naWyzwania }: { stan: StanGry | null; meta?: { nazwa: string; herb?: string; liga: string; sezon: number } | null; czeka?: boolean; naKontynuuj: () => void; naNowa: () => void; naWczytaj: () => void; naSzybki?: () => void; naWyzwania?: () => void }) {
+type MetaM = { nazwa: string; herb?: string; liga: string; sezon: number };
+export type TrybMenu = "menedzer" | "zawodnik";
+const KLUCZ_TRYBU = "dz_tryb_menu";
+function trybStartowy(): TrybMenu { try { return typeof window !== "undefined" && window.localStorage?.getItem(KLUCZ_TRYBU) === "zawodnik" ? "zawodnik" : "menedzer"; } catch { return "menedzer"; } }
+
+/** Menu główne „Dziewiątka: Piłkarski Świat” (2.0.0): wybór trybu Kariera menedżera | Kariera zawodnika — każdy tryb ma własne
+ *  „Kontynuuj”, „Nowa…” i „Wczytaj” (osobne autozapisy i sloty, ui/zapis.ts). Ostatni wybrany tryb zostaje zapamiętany. */
+export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, naSzybki, naWyzwania, metaKZ, naKontynuujKZ, naNowyZawodnik, naWczytajKZ }: { stan: StanGry | null; meta?: MetaM | null; czeka?: boolean; naKontynuuj: () => void; naNowa: () => void; naWczytaj: () => void; naSzybki?: () => void; naWyzwania?: () => void;
+  /** kariera zawodnika: wizytówka autozapisu (imię i nazwisko, klub) albo null */ metaKZ?: MetaM | null; naKontynuujKZ?: () => void; naNowyZawodnik?: () => void; naWczytajKZ?: () => void }) {
+  const [tryb, setTrybS] = useState<TrybMenu>(trybStartowy);
+  const setTryb = (t: TrybMenu) => { setTrybS(t); try { window.localStorage?.setItem(KLUCZ_TRYBU, t); } catch { /* */ } };
   // zapis jeszcze się wczytuje → wizytówka klubu z szybkiego „meta” (menu od razu gotowe)
   const klub = stan ? stan.kluby[stan.mojKlub] : meta ? ({ nazwa: meta.nazwa, herb: meta.herb } as unknown as Klub) : null;
   const liga = stan ? mojaLiga(stan) : meta ? { nazwa: meta.liga } : null;
@@ -57,6 +89,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
           {/* logo gry (Inkscape): tarcza z „9” i napis */}
           <TarczaZywa szer={132} miasto={stan ? klub?.miasto : undefined} />
           <Image source={{ uri: LOGO_NAPIS }} style={{ width: 300, height: 300 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 8 }} resizeMode="contain" />
+          <PodtytulGry />
         </View>
       </View>
       {/* PRZYCISKI — własny obszar przewijania pod sceną (przycięty), z miękkim wygaszeniem przy górnej krawędzi */}
@@ -65,6 +98,17 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
       <View style={{ padding: 18, paddingTop: 6, paddingBottom: 34, flexGrow: 1, justifyContent: "center", ...web({ paddingBottom: "calc(34px + env(safe-area-inset-bottom, 0px))" }) }}>
         {/* przyciski menu — wspólny kafel systemu wizualnego (ds/ekranyGry PrzyciskMenu): złoty dla akcji głównej, granat dla reszty,
             ikony wektorowe w kafelkach 3D, kaskadowe wejście (wyłączane w trybie lekkim), cel dotyku ≥ 72 px */}
+        {/* wybór trybu gry: kariera menedżera | kariera zawodnika (ten sam świat, osobne zapisy) */}
+        {naNowyZawodnik ? <WyborTrybu tryb={tryb} na={setTryb} /> : null}
+        {tryb === "zawodnik" && naNowyZawodnik ? (<>
+          {metaKZ ? (
+            <PrzyciskMenu glowny onPress={naKontynuujKZ ?? (() => {})} nadtytul="Kontynuuj karierę zawodnika" tytul={metaKZ.nazwa} prawy="▶" indeks={0}
+              znak={<View style={{ padding: 3 }}><Herb klub={{ nazwa: metaKZ.nazwa.replace(/^.*\((.*)\)$/, "$1"), herb: metaKZ.herb } as unknown as Klub} rozmiar={38} /></View>}
+              podpis={`${metaKZ.liga ? nazwaLigi(metaKZ.liga) : ""} · sezon ${metaKZ.sezon}`} />
+          ) : null}
+          <PrzyciskMenu glowny={!metaKZ} onPress={naNowyZawodnik} ikona="koszulka" tytul="Nowy zawodnik" podpis="Akademia U-17/U-19 albo amator w klasie A–C" indeks={1} />
+          {naWczytajKZ ? <PrzyciskMenu onPress={naWczytajKZ} ikona="dyskietka" tytul="Wczytaj zawodnika" podpis="Zapisane kariery zawodnika" indeks={2} /> : null}
+        </>) : (<>
         {klub ? (
           <PrzyciskMenu glowny onPress={naKontynuuj} nadtytul="Kontynuuj karierę" tytul={klub.nazwa} prawy="▶" indeks={0}
             znak={<View style={{ padding: 3 }}><Herb klub={klub} rozmiar={38} /></View>}
@@ -72,6 +116,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         ) : null}
         <PrzyciskMenu glowny={!stan} onPress={naNowa} ikona="tarczaPlus" tytul="Nowa kariera" podpis="Wybierz ligę, województwo i klub" indeks={1} />
         <PrzyciskMenu onPress={naWczytaj} ikona="dyskietka" tytul="Wczytaj grę" podpis="Twoje zapisane kariery" indeks={2} />
+        </>)}
         {naSzybki && <PrzyciskMenu onPress={naSzybki} ikona="blyskawica" tytul="Szybki mecz" podpis="Dowolne dwie drużyny, mecz na żywo w 3D" indeks={3} />}
         {naWyzwania && <PrzyciskMenu onPress={naWyzwania} ikona="cel" tytul="Wyzwania" podpis="Scenariusze z celem: ratunek, z dna na szczyt, twierdza…" indeks={4} />}
 
@@ -88,7 +133,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
         </View>}
         {odtw && <View style={{ marginTop: 10 }}><Odtwarzacz kompakt /></View>}
 
-        {stan && <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", marginTop: 12, opacity: 0.8, fontFamily: CZCIONKA }}>Nowa kariera nadpisze obecny autozapis (zapisy w „Wczytaj grę” zostają).</Text>}
+        {(tryb === "zawodnik" && naNowyZawodnik ? !!metaKZ : !!stan) && <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", marginTop: 12, opacity: 0.8, fontFamily: CZCIONKA }}>{tryb === "zawodnik" && naNowyZawodnik ? "Nowy zawodnik nadpisze autozapis kariery zawodnika (zapisy w „Wczytaj zawodnika” i kariera menedżera zostają)." : "Nowa kariera nadpisze obecny autozapis (zapisy w „Wczytaj grę” zostają)."}</Text>}
         <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 22, opacity: 0.55, fontFamily: CZCIONKA }}>
           {new Set(SCIEZKI.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size} województw · od klasy C po Ekstraklasę{Platform.OS === "web" && !grafika3D() ? " · 3D wyłączone w Więcej → Grafika" : ""}
         </Text>
