@@ -63,7 +63,7 @@ import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
 import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
-import { dniRazem, rozpocznijOkres } from "./okres";
+import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
 import { bramkarzZInnegoZespolu, nrZespolu, powolaniaAI, powolajZZespolu, zespolyKlubu } from "./rezerwy";
 import { awansRezerwMozliwy, kolejkaRezerw, porzadkiRezerw } from "./rezerwyKlubu";
@@ -97,7 +97,7 @@ import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from ".
 import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka, tabelaJun } from "./ligaJuniorow";
 import { maKontraktAkademii, sezonAkademii } from "./akademia";
-import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, type InfoOkna } from "./kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
@@ -109,7 +109,10 @@ export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
 }
 import { atutBoiska, frekwencja, jestDerby, jestPrzyjazn } from "./derby";
 import { europaNaKolejke, kwalifikacjaEuropejska, nowaEuropa, rundaEuropy } from "./europa";
-import { uefaZaladowany } from "./generatorPucharowEuropejskich/most"; // puchary europejskie: silnik leniwy, tu tylko flaga
+import { uefaZaladowany, zalozSezonUefa } from "./generatorPucharowEuropejskich/most";
+import { zapisKraju } from "./generatorPucharow/kraj"; // łatka 1.6.5: zdobywca/finalista STS PP do Superpucharu
+import { druzynaZNazwy } from "./generatorPucharow/centralny";
+import { klubDlaDruzyny } from "./generatorPucharow/silnik"; // puchary europejskie: silnik leniwy, tu tylko flaga
 import { rundaPucharuAI, moznaPuchar, nowyPuchar, rundaPucharu } from "./puchar";
 import { tydzienJezykow } from "./jezyki";
 import { tydzienLicencji, wymaganaLicencja } from "./licencje";
@@ -1935,11 +1938,16 @@ function superpucharPolski(s: StanGry, ekstraklasa: string[]) {
   const graczZdobyl = !!p && (p.faza === "zdobyty" || p.zdobywcaGlowny === s.mojKlub);
   const zdobywcaAI = p?.zdobywcaGlowny ?? (p?.fazaGry === "glowny" ? p.zdobywcaAI : undefined);
   const kandydaci = ekstraklasa.slice(0, 6).filter((id) => id !== mistrzId);
-  let ppId = graczZdobyl ? s.mojKlub : zdobywcaAI && s.kluby[zdobywcaAI] ? zdobywcaAI : (kandydaci.length ? wybierz(kandydaci) : ekstraklasa[1]);
+  // łatka 1.6.5: zdobywca i finalista STS PP z zapisu kraju (generatorPucharow) — także gdy klub gracza nie grał na szczeblu centralnym
+  // albo zdobywca jest spoza świata gry (gość, np. drużyna z niższej ligi); losowanie z czołówki ligi tylko awaryjnie (stare zapisy)
+  const zapSts = zapisKraju(s)[rokJesieni(s.sezon)]?.sts;
+  const klubPoNazwie = (n?: string) => { if (!n) return undefined; const k = Object.values(s.kluby).find((x) => x.nazwa === n && !x.pozaLiga); try { return k?.id ?? klubDlaDruzyny(s, druzynaZNazwy(s, n, 2)); } catch { return undefined; } };
+  let ppId = graczZdobyl ? s.mojKlub : zdobywcaAI && s.kluby[zdobywcaAI] ? zdobywcaAI : klubPoNazwie(zapSts?.zw) ?? (kandydaci.length ? wybierz(kandydaci) : ekstraklasa[1]);
   if (ppId === mistrzId) { // R057: dublet — rywalem jest finalista Pucharu Polski (zasada Superpucharu); brak danych → wicemistrz
     const fin = [...(p?.historia ?? [])].reverse().find((h) => h.faza === "glowny" && h.pary.length === 1)?.pary[0];
     const finalista = fin ? (fin.dom === mistrzId ? fin.gosc : fin.gosc === mistrzId ? fin.dom : undefined) : undefined;
-    ppId = finalista && s.kluby[finalista] ? finalista : ekstraklasa[1];
+    const finZapis = zapSts && zapSts.zw === s.kluby[mistrzId]?.nazwa ? klubPoNazwie(zapSts.fin) : undefined;
+    ppId = finalista && s.kluby[finalista] ? finalista : finZapis && finZapis !== mistrzId ? finZapis : ekstraklasa[1];
   }
   if (!ppId) ppId = ekstraklasa[1];
   const A = s.kluby[mistrzId], B = s.kluby[ppId];
@@ -3255,6 +3263,7 @@ function nowySezonWlasciwy(s: StanGry) {
   uzupelnijWolnych(s);
   s.cel = celSezonuZgodny(s, celSezonu(s, s.mojKlub)); // po spadku z celem „natychmiastowy powrót” — cel sezonu: awans
   (s as unknown as { _ppObronca?: string })._ppObronca = s.puchar?.zdobywcaRegion ?? undefined; // obrońca trofeum PP ZPN (MZPN, K-PZPN — od 1/8)
+  zalozSezonUefa(s, s.okres ? dataOkresu(s) : dataGry(s)); // łatka 1.6.5: lista dostępu UEFA przed drabinką STS PP (drużyny UEFA od 1/16)
   s.puchar = nowyPuchar(s);
   dokonczLigiJun(s);      // SIL-075: zaległe kolejki lig juniorów
   try { sezonAkademii(s, { ekwiwalent: ekwiwalentPZPN, tabelaJun }); } catch (e) { console.warn("Akademia — przełom sezonu", e); } // engine/akademia: mistrzostwa juniorów, agenci, certyfikat, obóz, zdjęcie roczników, złoty rocznik

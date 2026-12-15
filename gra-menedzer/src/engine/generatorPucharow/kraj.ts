@@ -10,7 +10,7 @@ import type { StanGry } from "../types";
 import { KODY_ZPN, ziarnoPucharow, zagraj, iso, druzynyWojewodztwa } from "./model";
 import { pucharWojewodzki } from "./wojewodzki";
 import { oprawModel } from "./oprawa";
-import { skladSts, stsPP, zdobywcyZpnArchiwum, druzynaZNazwy, tabelePoprzednie } from "./centralny";
+import { skladSts, stsPP, zdobywcyZpnArchiwum, druzynaZNazwy, tabelePoprzednie, polskieDruzynyUefa } from "./centralny";
 import { dataSuperpucharu, RUNDY_STS } from "./terminy";
 import { SUPERPUCHAR_2026, SUPERPUCHAR_ZASADY, SUPERPUCHAR_NAGRODY, ZRODLA_PP_ZPN } from "./zrodla";
 import type { Druzyna, MeczPuch, Rozgrywki, RundaPuch, SezonPucharow } from "./typy";
@@ -20,7 +20,7 @@ export interface ZapisSezonuPP { zpn: Record<string, { zw: string; fin?: string 
 export const zapisKraju = (s: StanGry) => ((s as unknown as { pucharyKraju?: Record<number, ZapisSezonuPP> }).pucharyKraju ??= {});
 
 const bazowe = new Map<string, SezonPucharow>();
-const kluczBazy = (s: StanGry, sezon: number) => `${ziarnoPucharow(s)}|${sezon}|${s.sciezka}|${s.mojKlub}|${s.ligi.map((l) => l.kluby.length).join(",")}`;
+const kluczBazy = (s: StanGry, sezon: number) => `${ziarnoPucharow(s)}|${sezon}|${s.sciezka}|${s.mojKlub}|${s.ligi.map((l) => l.kluby.length).join(",")}|${polskieDruzynyUefa(s, sezon)?.join(",") ?? ""}`;
 
 /** Obrońca trofeum PP ZPN (zdobywca z poprzedniego sezonu). */
 function obronca(s: StanGry, kod: string, sezon: number): string | undefined {
