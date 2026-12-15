@@ -49,7 +49,7 @@ for (const n of PROF) {
     w.rozbicie = await p.evaluate(() => window.__studio.rozbicie?.() ?? null).catch(() => null); // profiler sceny (koszt grup) — do LOD
     const st = statyKlatek(d.czasy, d.perf.jakosc <= 1 && n !== "desktop" ? 33.3 : pr.budzetMs);
     const watek = +(d.perf.logika + d.perf.rysowanie).toFixed(2);
-    Object.assign(w, st ?? {}, { jakosc: d.perf.jakosc, dpr: d.perf.dpr, logika_ms: +d.perf.logika.toFixed(2), rysowanie_ms: +d.perf.rysowanie.toFixed(2), watek_ms: watek, ...r,
+    Object.assign(w, st ?? {}, { jakosc: d.perf.jakosc, dpr: d.perf.dpr, logika_ms: +d.perf.logika.toFixed(2), rigi_ms: d.perf.rigi_ms ?? null, rigi_n: d.perf.rigi_n ?? null, rigi_pominiete: d.perf.rigi_pominiete ?? null, rysowanie_ms: +d.perf.rysowanie.toFixed(2), watek_ms: watek, ...r,
       ocena: { watek: watek <= pr.budzetMs * 0.7 ? "OK" : "ZA WOLNO", zaciecia: (st?.zaciecia_proc ?? 100) <= 5 ? "OK" : "ZACIĘCIA" } });
   } else w.ocena = { watek: "BRAK SCENY", zaciecia: "BRAK SCENY" };
   wyniki.push(w); log("  ", JSON.stringify(w));
@@ -59,7 +59,7 @@ await b.close(); srv.zamknij();
 const zapis = { data: new Date().toISOString(), strona: STRONA, sekundy: SEK, wyniki };
 fs.writeFileSync(path.join(WY, "plynnosc.json"), JSON.stringify(zapis, null, 1));
 fs.appendFileSync(path.join(WY, "plynnosc_historia.jsonl"), JSON.stringify(zapis) + "\n");
-console.log("\nprofil    | jakość | wątek JS ms (logika+rys.) | p50/p95/p99 ms | zacięcia | >100 ms | wywołania | trójkąty | ocena");
-for (const w of wyniki) console.log(`${w.profil.padEnd(9)} | ${String(w.jakosc ?? "-").padEnd(6)} | ${String(w.watek_ms ?? "-").padEnd(6)} (${w.logika_ms ?? "-"}+${w.rysowanie_ms ?? "-"})`.padEnd(48) + ` | ${w.ms_p50 ?? "-"}/${w.ms_p95 ?? "-"}/${w.ms_p99 ?? "-"} | ${w.zaciecia_proc ?? "-"}% | ${w.klatki_ponad_100ms ?? "-"} | ${w.wywolania ?? "-"} | ${w.trojkaty ?? "-"} | ${w.ocena.watek}/${w.ocena.zaciecia}`);
+console.log("\nprofil    | jakość | wątek JS ms (logika+rys.) | szkielety ms (przeliczone/pominięte na klatkę) | p50/p95/p99 ms | zacięcia | >100 ms | wywołania | trójkąty | ocena");
+for (const w of wyniki) console.log(`${w.profil.padEnd(9)} | ${String(w.jakosc ?? "-").padEnd(6)} | ${String(w.watek_ms ?? "-").padEnd(6)} (${w.logika_ms ?? "-"}+${w.rysowanie_ms ?? "-"})`.padEnd(48) + ` | ${w.rigi_ms ?? "-"} (${w.rigi_n ?? "-"}/${w.rigi_pominiete ?? "-"}) | ${w.ms_p50 ?? "-"}/${w.ms_p95 ?? "-"}/${w.ms_p99 ?? "-"} | ${w.zaciecia_proc ?? "-"}% | ${w.klatki_ponad_100ms ?? "-"} | ${w.wywolania ?? "-"} | ${w.trojkaty ?? "-"} | ${w.ocena.watek}/${w.ocena.zaciecia}`);
 for (const w of wyniki.filter((x) => x.rozbicie)) { console.log(`\nprofiler sceny — ${w.profil} (jakość ${w.jakosc}): grupa | wywołania | trójkąty`); for (const r of w.rozbicie.slice(0, 30)) console.log(`  ${r.nazwa.padEnd(28)} ${String(r.wywolania).padStart(5)} ${String(r.trojkaty).padStart(9)}`); }
 console.log(`\nwynik: ${path.join(WY, "plynnosc.json")}`);

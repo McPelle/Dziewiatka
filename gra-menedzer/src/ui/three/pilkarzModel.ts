@@ -268,7 +268,14 @@ function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }) {
 
 /** Jedna klatka postaci: animacja (mixer) + gesty sceny. Wołane przy rysowaniu, więc działa też tam, gdzie scena nie woła animuj().
  *  Daleko od kamery mikser liczony rzadziej (co 2.–3. klatkę) — mniej pracy procesora na iPhonie przy ~100 postaciach. */
+/** Licznik kosztu szkieletów (studio meczu, łatka 1.7): łączny czas klatkaRig [ms], liczba przeliczeń i pominięć (LOD). */
+export const statRigow = { ms: 0, n: 0, pominiete: 0 };
 export function klatkaRig(r: Rig, cam?: THREE.Camera) {
+  const t0 = performance.now(), n0 = statRigow.n;
+  klatkaRigW(r, cam);
+  statRigow.ms += performance.now() - t0; if (statRigow.n === n0) statRigow.pominiete++;
+}
+function klatkaRigW(r: Rig, cam?: THREE.Camera) {
   const t = performance.now() / 1000, dtR = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
   r.dtZal = (r.dtZal ?? 0) + dtR * (r.skalaCzasu ?? 1);
   if (cam && r.g) {
@@ -277,6 +284,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
     const [d3, d2p] = OSZCZ_ODL[oszczednosc]; const co = d2 > d3 * d3 ? 3 : d2 > d2p * d2p ? 2 : 1;
     if (co > 1 && r.klatkaNr % co !== 0 && r.dtZal < 0.15) return;
   }
+  statRigow.n++;
   const dtF = Math.min(0.5, r.dtZal); // pełny upływ czasu (do 0,5 s) — faza kroku liczona z przebytej drogi, nawet przy kilku FPS
   const dt = Math.min(0.15, r.dtZal); r.dtZal = 0;
   if (r.gen) fazaKroku(r, dtF);

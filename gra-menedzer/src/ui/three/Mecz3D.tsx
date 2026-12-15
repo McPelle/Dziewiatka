@@ -18,7 +18,7 @@ import { dzisiaj } from "../../engine/dzien";
 import { PILKA_MASKA } from "./zasoby/pilkaMaska";
 import { pilkaMeczu, pucharPilki } from "../../engine/pilki";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
-import { ladujModele, modeleGotowe, ustawBudoweTrenera, ustawDnaTrenera, ustawOszczednosc, ustawZycie, zmienStroj } from "./pilkarzModel";
+import { ladujModele, modeleGotowe, ustawBudoweTrenera, ustawDnaTrenera, ustawOszczednosc, statRigow, ustawZycie, zmienStroj } from "./pilkarzModel";
 import { oswietlenieTV, type OswietlenieTV } from "./tv/oswietlenieTV";
 import { obiektywTV, type ObiektywTV } from "./tv/obiektywTV";
 import { gestoscPary, paraZUst } from "./tv/paraZUst";
@@ -2100,13 +2100,14 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (!widac) return;
       const spokojnie = sp <= 0 && celebracja <= 0 && powtorka <= 0 && wyjscie <= 0 && losT <= 0 && !ciagnie && !powtAkcji;
       if (spokojnie && klatkaNr % 3 !== 0) return;
-      const tRys = performance.now(); perf.logika = perf.logika * 0.95 + (tRys - tLog) * 0.05;
+      klatkiRys++; const tRys = performance.now(); perf.logika = perf.logika * 0.95 + (tRys - tLog) * 0.05;
       if (ust.lekka || jakosc <= 0) renderer.render(scena, cam); else composer.render(dt);
       if (zadanieZrzutu) { const z = zadanieZrzutu; zadanieZrzutu = null; try { z(cv.toDataURL("image/png")); } catch { z(""); } } // studio: klatka zaraz po renderze
       perf.rysowanie = perf.rysowanie * 0.95 + (performance.now() - tRys) * 0.05;
     };
     // uchwyt testowy tylko w buildzie deweloperskim (smoke testy w przeglądarce): podgląd stanu meczu i kamera ustawiona na wskazany punkt
     const perf = { fps: 0, logika: 0, rysowanie: 0 }; // pomiar (tryb deweloperski)
+    let klatkiRys = 0; // klatki z rysowaniem — mianownik licznika szkieletów (statRigow)
     let skalaTest: number | undefined, debugCel: { id: string; x: number; z: number; do: number } | null = null; // tylko test: zwolnione tempo animacji
     let debugKam: { poz: THREE.Vector3; cel: THREE.Vector3; t: number } | null = null;
     if (typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__) (window as any).__mecz3d = { m, zaslony: () => ({ zaslony: zaslonyU, sponsorzyGosc: sponsorzySd.gosc, rodzaj: smGosc.reklamy.rozgrywki.rodzaj }), patrz: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
@@ -2154,7 +2155,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // generator silnika: uchwyt audytu (no-op poza audytem) + cienie kontaktowe postaci jedną siatką instancjonowaną (1 wywołanie
     // zamiast osobnego krążka cienia pod każdą postacią; do tego plamki pod stopami, słabnące w powietrzu). Mapowanie tonów bez zmian (ACES).
     podlaczSilnik({ renderer, scena, kamera: cam, composer });
-    zapisKlatki = podlaczStudio({ renderer, perf: () => ({ ...perf, jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, tv: tvObraz, pora: osw?.pora, temp: osw?.temp, slonceSt: osw ? +(osw.slonce.wys * 180 / Math.PI).toFixed(1) : null, data: dataMeczu.toISOString().slice(0, 10) }),
+    zapisKlatki = podlaczStudio({ renderer, resetLicznikow: () => { statRigow.ms = statRigow.n = statRigow.pominiete = 0; klatkiRys = 0; }, perf: () => ({ ...perf, rigi_ms: +(statRigow.ms / Math.max(1, klatkiRys)).toFixed(3), rigi_n: +(statRigow.n / Math.max(1, klatkiRys)).toFixed(2), rigi_pominiete: +(statRigow.pominiete / Math.max(1, klatkiRys)).toFixed(2), jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, tv: tvObraz, pora: osw?.pora, temp: osw?.temp, slonceSt: osw ? +(osw.slonce.wys * 180 / Math.PI).toFixed(1) : null, data: dataMeczu.toISOString().slice(0, 10) }),
       // pomiar kosztu klatki w zamrożonej scenie: n renderów z synchronizacją GPU (odczyt 1 piksela), wywołania i trójkąty na klatkę
       pomiar: (n = 4) => { const gl = renderer.getContext(), px = new Uint8Array(4); renderer.info.autoReset = false; renderer.info.reset(); const t0 = performance.now();
         for (let i = 0; i < n; i++) { if (ust.lekka || jakosc <= 0) renderer.render(scena, cam); else composer.render(0.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }

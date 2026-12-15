@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+// KLATKI RUCHU (łatka 1.7) — sekwencje kolejnych klatek meczu w stałym kroku czasu sceny (domyślnie 1/30 s), do oceny
+// płynności animacji „przed/po” i do wideo. Kamera z przycisków meczu (Kamera zawodnika, Zbliżenie, TV); każda klatka to
+// render z pętli meczu (__studio.zrzut), więc programowy render (SwiftShader) nie zmienia tempa: scena idzie krok po kroku.
+//   node scripts/studio-meczu/klatki.mjs --strona <build> --wyjscie <katalog> [--klatek 90] [--dt 0.0333] [--kamery zawodnik,blisko,tv] [--wideo]
+// Wynik: <wyjście>/<kamera>/k_000.png…, arkusz <kamera>.png (co 6. klatka) i — z --wideo — <kamera>.mp4 (ffmpeg, 30 kl./s).
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { ARGUMENTY_GL, PROFILE, katalogRoboczy, playwright, serwer, szybkiMecz } from "./urzadzenia.mjs";
+
+const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
+const WY = path.resolve(arg("--wyjscie", katalogRoboczy("studio_meczu/klatki"))); fs.mkdirSync(WY, { recursive: true });
+const STRONA = path.resolve(arg("--strona", katalogRoboczy("studio_grafiki/szybki")));
+const N = +arg("--klatek", 90), DT = +arg("--dt", 1 / 30), KAM = arg("--kamery", "zawodnik,blisko,tv").split(","), WIDEO = process.argv.includes("--wideo");
+const PR = arg("--profil", "desktop");
+const PRZYCISK = { zawodnik: "Kamera zawodnika", blisko: "Zbliżenie", tv: "📺 TV", bramka: "Zza bramki" };
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+const { chromium } = playwright();
+const srv = await serwer(STRONA);
+const b = await chromium.launch({ args: ARGUMENTY_GL });
+const ctx = await b.newContext({ ...PROFILE[PR].kontekst, viewport: { width: 960, height: 540 }, locale: "pl-PL" }); const p = await ctx.newPage();
+const bledy = []; p.on("pageerror", (e) => bledy.push(e.message.slice(0, 200)));
+// czas wirtualny: po włączeniu (__wirtualny = true) requestAnimationFrame i performance.now są sterowane z testu — każda klatka
+// to dokładnie `dt` czasu sceny i animacji (render programowy nie gubi ani nie dubluje kroków)
+await p.addInitScript(() => {
+  const oR = window.requestAnimationFrame.bind(window), oNow = performance.now.bind(performance), q = []; let t = null;
+  performance.now = () => (t == null ? oNow() : t);
+  window.requestAnimationFrame = (cb) => (window.__wirtualny ? (q.push(cb), q.length) : oR(cb));
+  window.__krok = (ms) => { t = (t ?? oNow()) + ms; for (const cb of q.splice(0)) { try { cb(t); } catch (e) { console.error(e); } } };
+});
+await p.goto(srv.url, { timeout: 180000 });
+await p.evaluate((dt) => { localStorage.clear(); localStorage.setItem("muzyka", "0"); localStorage.setItem("dz_lekka", "0"); localStorage.setItem("dz_studio", JSON.stringify({ tv: true, bezWyjscia: true, dtMaks: dt, jakosc: 2 })); }, DT);
+await p.reload({ timeout: 180000 });
+const ok = await szybkiMecz(p, { log });
+if (!ok) { log("brak sceny"); process.exit(2); }
+await p.getByText("1×").first().click({ timeout: 5000 }).catch(() => {});
+await p.waitForTimeout(10000);
+await p.evaluate(() => { window.__wirtualny = true; });
+await p.waitForTimeout(500);
+const zrzut = () => p.evaluate((ms) => { const z = window.__studio.zrzut(); window.__krok(ms); return Promise.race([z, new Promise((r) => setTimeout(() => r(""), 20000))]); }, DT * 1000);
+const klik = async (t) => { const pr = p.getByText(t).first().click({ timeout: 5000 }).then(() => true).catch(() => false); for (let i = 0; i < 10; i++) await p.evaluate((ms) => window.__krok(ms), DT * 1000); return pr; };
+for (const k of KAM) {
+  if (!(await klik(PRZYCISK[k] ?? k))) log("  brak przycisku", k);
+  for (let i = 0; i < 20; i++) await zrzut(); // kamera dojeżdża
+  const kat = path.join(WY, k); fs.mkdirSync(kat, { recursive: true });
+  for (let i = 0; i < N; i++) {
+    const url = await zrzut();
+    if (typeof url === "string" && url.startsWith("data:image/png")) fs.writeFileSync(path.join(kat, `k_${String(i).padStart(3, "0")}.png`), Buffer.from(url.split(",")[1], "base64"));
+  }
+  log(`  ${k}: ${N} klatek`);
+  try { // arkusz co 6. klatki (PIL) i wideo (ffmpeg)
+    execFileSync("python3", ["-I", "-c", `import sys,glob
+from PIL import Image
+f=sorted(glob.glob(sys.argv[1]+'/k_*.png'))[::6][:15]
+im=[Image.open(x).resize((480,270)) for x in f]
+W=Image.new('RGB',(480*5,270*((len(im)+4)//5)))
+for i,x in enumerate(im): W.paste(x,((i%5)*480,(i//5)*270))
+W.save(sys.argv[2])`, kat, path.join(WY, `${k}.png`)]);
+    if (WIDEO) execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-framerate", "30", "-i", path.join(kat, "k_%03d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26", path.join(WY, `${k}.mp4`)]);
+  } catch (e) { log("  arkusz/wideo:", String(e).slice(0, 160)); }
+}
+fs.writeFileSync(path.join(WY, "klatki.json"), JSON.stringify({ data: new Date().toISOString(), strona: STRONA, dt: DT, klatek: N, kamery: KAM, bledy }, null, 1));
+await b.close(); srv.zamknij();
+log("wynik:", WY, bledy.length ? `błędy: ${bledy.join(" | ")}` : "");

@@ -14,7 +14,7 @@ export const ustawieniaStudia = (): UstawieniaStudia | null => {
 };
 
 export interface UchwytStudia {
-  renderer: THREE.WebGLRenderer; perf: () => Record<string, unknown>;
+  renderer: THREE.WebGLRenderer; perf: () => Record<string, unknown>; /** zerowanie liczników sceny razem z reset() (łatka 1.7: koszt szkieletów) */ resetLicznikow?: () => void;
   pomiar: (n?: number) => Record<string, number>; kamera: (tryb: string | null) => void; zrzut: () => Promise<string>; jakosc: (j: number) => number; powtorka: () => boolean; ujecie: (poz: number[], cel: number[], t?: number) => void;
   /** murawa klubu z haka murawy (null poza klubem gracza) i podgląd wzoru koszenia + logo w kole (studio ujęć) */ murawa?: () => unknown; murawaTest?: (wzor: string, logo: boolean) => boolean;
   /** profiler sceny: koszt (wywołania, trójkąty, w tym cienie i efekty) każdej grupy najwyższego poziomu — ukrycie i pomiar */ rozbicie?: () => { nazwa: string; wywolania: number; trojkaty: number }[];
@@ -31,7 +31,7 @@ export function podlaczStudio(u: UchwytStudia): (teraz: number) => void {
   w.__studio = {
     ...u,
     czasyKlatek: () => czasy.slice(),
-    reset: () => { czasy.length = 0; },
+    reset: () => { czasy.length = 0; u.resetLicznikow?.(); },
   };
   return (teraz: number) => { if (ost) { czasy.push(teraz - ost); if (czasy.length > 3000) czasy.shift(); } ost = teraz; };
 }
