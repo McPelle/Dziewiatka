@@ -3,8 +3,8 @@
 //  (1) dół lajkr krótkich i „do połowy uda” = dół nogawki spodenek (0 mm wystawania) dla każdej osoby (DNA), każdej pogody
 //      okna 360° (upał … mróz), zawodników z pola i bramkarzy; długie (kolano/łydka/spodnie bramkarza) — legginsy do kostki;
 //  (2) geometria modelu (ten sam glb w oknie 360°, obrazach postaci i meczu 3D): dół siatki „Spodenki” = BRZEG_SPODENEK, dół nogawki
-//      jest skośny (0,774–0,794 m) — cięcie krótkich lajkr idzie za nim w każdym kierunku wokół uda (0–4 mm nad brzegiem, pod
-//      nogawką, nigdy niżej); pas uda
+//      jest skośny (0,774–0,794 m) — dół krótkich lajkr idzie za nim wzdłuż całej krawędzi nogawki RÓWNO (|Δ| ≤ 1 mm, bez pasa pod
+//      spodem), a lajkry są widoczne w szparze odstającej nogawki (z przodu/z boku i z dołu); pas uda
 //      „Lajkry” sięga pod nogawkę (lajkry ciągną się pod spodenkami bez przerwy), nogawka odstaje od uda/lajkr 3–25 mm, brzeg
 //      krótkiego rękawa odstaje od ramienia/termo 2–25 mm, termo przylega (0 mm na ramieniu pod rękawem);
 // Budowa ciała (szczupły … masywny, bramkarz) skaluje kości — spodenki, pas uda, rękaw i termo są skinowane do tych samych kości,
@@ -49,32 +49,57 @@ function siatki(): Record<string, V[]> {
   return out;
 }
 const S = siatki();
+/** Punkty dolnej krawędzi brzegowej siatki „Spodenki” (krawędzie jednego trójkąta, y < 0,81 m), co 1/10 krawędzi. */
+function brzegSpodenek(): V[] {
+  const b = Buffer.from(PILKARZ_GLB, "base64"); const L = b.readUInt32LE(12); const js = JSON.parse(b.subarray(20, 20 + L).toString("utf8"));
+  const o = 20 + L, bl = b.readUInt32LE(o), bin = b.subarray(o + 8, o + 8 + bl); const P: V[] = [], T: number[] = [];
+  for (const n of js.nodes) { if (n.mesh == null) continue; for (const p of js.meshes[n.mesh].primitives) {
+    if (js.materials[p.material]?.name !== "Spodenki") continue;
+    const a = js.accessors[p.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), baza = P.length;
+    for (let i = 0; i < a.count; i++) P.push([bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]);
+    const ia = js.accessors[p.indices], ib = js.bufferViews[ia.bufferView], io = (ib.byteOffset ?? 0) + (ia.byteOffset ?? 0), c4 = ia.componentType === 5125;
+    for (let i = 0; i < ia.count; i++) T.push(baza + (c4 ? bin.readUInt32LE(io + i * 4) : bin.readUInt16LE(io + i * 2)));
+  } }
+  const id = new Map<string, number>(), U: V[] = [], m = P.map((v) => { const k = v.map((x) => x.toFixed(5)).join(); if (!id.has(k)) { id.set(k, U.length); U.push(v); } return id.get(k)!; });
+  const kr = new Map<string, number>();
+  for (let i = 0; i < T.length; i += 3) for (let j = 0; j < 3; j++) { const a = m[T[i + j]], c = m[T[i + (j + 1) % 3]], k = a < c ? `${a}_${c}` : `${c}_${a}`; kr.set(k, (kr.get(k) ?? 0) + 1); }
+  const out: V[] = [];
+  for (const [k, n] of kr) { if (n !== 1) continue; const [a, c] = k.split("_").map(Number); if (U[a][1] > 0.81 || U[c][1] > 0.81) continue;
+    for (let t = 0; t <= 1.0001; t += 0.1) out.push([U[a][0] + (U[c][0] - U[a][0]) * t, U[a][1] + (U[c][1] - U[a][1]) * t, U[a][2] + (U[c][2] - U[a][2]) * t]); }
+  return out;
+}
 {
   const sp = S.Spodenki, lj = S.Lajkry;
   const minSp = Math.min(...sp.map((v) => v[1]));
   ok(Math.abs(minSp - BRZEG_SPODENEK) < 0.0015, `dół siatki „Spodenki” ${minSp.toFixed(4)} m = BRZEG_SPODENEK ${BRZEG_SPODENEK}`);
   const maxLj = Math.max(...lj.map((v) => v[1])), minLj = Math.min(...lj.map((v) => v[1]));
   ok(maxLj > BRZEG_SPODENEK + 0.01 && minLj < BRZEG_SPODENEK, `pas uda „Lajkry” ${minLj.toFixed(3)}–${maxLj.toFixed(3)} m: sięga ${((maxLj - BRZEG_SPODENEK) * 100).toFixed(1)} cm pod nogawkę — lajkry ciągną się pod spodenkami`);
-  // skośny dół nogawki: najniższy wierzchołek „Spodenek” w każdym z 16 kierunków wokół uda vs cięcie lajkr w tym punkcie
+  // 1.6.6 (poprawka koordynatora): dół krótkich lajkr RÓWNO z dołem nogawki (|Δ| ≤ 1 mm, bez pasa pod spodem) — wzdłuż całej
+  // krawędzi brzegowej siatki „Spodenki” (krawędzie należące do jednego trójkąta, y < 0,81 m), próbki co 1/10 krawędzi
+  const krawedz = brzegSpodenek();
   for (const strona of [1, -1]) {
-    const N = 16, dol: (V | null)[] = Array(N).fill(null);
-    for (const v of sp) { if (v[0] * strona < 0.02 || v[1] > 0.8) continue; const k = Math.round(((Math.atan2(v[2] - 0.03, Math.abs(v[0]) - 0.124) + Math.PI) / (2 * Math.PI)) * N) % N; if (!dol[k] || v[1] < dol[k]![1]) dol[k] = v; }
-    const pk = dol.filter((v): v is V => !!v), r = pk.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) - v[1]);
+    const pk = krawedz.filter((v) => v[0] * strona > 0.02), r = pk.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) - v[1]);
     const hy = pk.map((v) => v[1]), mn = Math.min(...r), mx = Math.max(...r);
-    ok(pk.length === N && mn >= 0 && mx <= 0.004, `${strona > 0 ? "lewa" : "prawa"} nogawka: dół ${Math.min(...hy).toFixed(3)}–${Math.max(...hy).toFixed(3)} m, krótkie lajkry kończą się ${(mn * 1000).toFixed(1)}–${(mx * 1000).toFixed(1)} mm nad nim (${pk.length} kierunków, wystaje 0 mm)`);
+    ok(pk.length > 150 && mn >= -0.001 && mx <= 0.001, `${strona > 0 ? "lewa" : "prawa"} nogawka: dół ${Math.min(...hy).toFixed(3)}–${Math.max(...hy).toFixed(3)} m (skośny), dół krótkich lajkr ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm od niego (${pk.length} punktów krawędzi; |Δ| ≤ 1 mm, pasa pod nogawką brak)`);
   }
-  // odstęp nogawki: wierzchołki dołu nogawki (do 1,6 cm nad brzegiem) vs promień uda w tym samym kierunku i na tej samej wysokości
+  // odstęp nogawki i widoczność lajkr w szparze: w 24 kierunkach wokół uda — promień dołu nogawki (+ przesunięcie w shaderze,
+  // liczone od skośnego brzegu) minus promień uda na tej wysokości = szpara g. Lajkry sięgają −Δ pod brzeg, więc z kamery
+  // pochylonej o φ (okno 360°: przód/bok φ = +0,04 rad z góry, nisko φ = −0,18) widać pas lajkr wysokości −Δ − g·tan φ.
   for (const strona of [1, -1]) {
-    const noga = (v: V) => v[0] * strona > 0.02 && v[1] < 1.0;
-    const udo = lj.filter((v) => noga(v) && v[1] > BRZEG_SPODENEK - 0.02 && v[1] < BRZEG_SPODENEK + 0.02);
-    const cx = udo.reduce((s, v) => s + v[0], 0) / udo.length, cz = udo.reduce((s, v) => s + v[2], 0) / udo.length;
-    const sektor = (v: V) => Math.round(((Math.atan2(v[2] - cz, v[0] - cx) + Math.PI) / (2 * Math.PI)) * 12) % 12;
-    const rU: number[] = Array(12).fill(0), rS: number[] = Array(12).fill(0);
-    for (const v of udo) { const k = sektor(v); rU[k] = Math.max(rU[k], Math.hypot(v[0] - cx, v[2] - cz)); }
-    for (const v of sp.filter((v) => noga(v) && v[1] < BRZEG_SPODENEK + 0.016)) { const k = sektor(v); rS[k] = Math.max(rS[k], Math.hypot(v[0] - cx, v[2] - cz)); }
-    const odst = rS.map((r, k) => (r && rU[k] ? r + ODSTEP_NOGAWKI - rU[k] : NaN)).filter((x) => !Number.isNaN(x));
-    const mn = Math.min(...odst), mx = Math.max(...odst);
-    ok(odst.length >= 8 && mn >= 0.003 && mx <= 0.025, `${strona > 0 ? "lewa" : "prawa"} nogawka odstaje od uda/lajkr ${(mn * 1000).toFixed(1)}–${(mx * 1000).toFixed(1)} mm (${odst.length} kierunków; przesunięcie w shaderze ${ODSTEP_NOGAWKI * 1000} mm)`);
+    const pk = krawedz.filter((v) => v[0] * strona > 0.02);
+    const cx = (strona > 0 ? 1 : -1) * (strona > 0 ? 0.12534 : 0.12685), cz = strona > 0 ? 0.02963 : 0.02687, N = 24;
+    const kat = (v: V) => Math.round(((Math.atan2(v[2] - cz, v[0] * strona - Math.abs(cx)) + Math.PI) / (2 * Math.PI)) * N) % N;
+    const rad = (v: V) => Math.hypot(v[0] - cx, v[2] - cz);
+    const rS: number[] = Array(N).fill(0), hS: number[] = Array(N).fill(0), rU: number[] = Array(N).fill(0);
+    for (const v of pk) { const k = kat(v); if (rad(v) > rS[k]) { rS[k] = rad(v); hS[k] = v[1]; } }
+    for (const v of lj) { if (v[0] * strona < 0.02) continue; const h = ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]); if (Math.abs(v[1] - h) > 0.008) continue; const k = kat(v); rU[k] = Math.max(rU[k], rad(v)); }
+    const g: number[] = [], wid: number[] = [], nisko: number[] = [];
+    for (let k = 0; k < N; k++) { if (!rS[k] || !rU[k]) continue; const gg = rS[k] + ODSTEP_NOGAWKI - rU[k]; g.push(gg);
+      const p0 = pk.filter((v) => kat(v) === k); const d = Math.min(...p0.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) - v[1]));
+      wid.push(-d - gg * Math.tan(0.04)); nisko.push(-d + gg * Math.tan(0.18)); }
+    const mm = (x: number[]) => `${(Math.min(...x) * 1000).toFixed(1)}–${(Math.max(...x) * 1000).toFixed(1)} mm`;
+    ok(g.length >= 16 && Math.min(...g) >= 0.003 && Math.max(...g) <= 0.025, `${strona > 0 ? "lewa" : "prawa"} nogawka odstaje od uda/lajkr ${mm(g)} (${g.length} kierunków; przesunięcie w shaderze ${ODSTEP_NOGAWKI * 1000} mm od skośnego brzegu)`);
+    ok(Math.min(...wid) > 0 && Math.min(...nisko) >= 0.001, `${strona > 0 ? "lewa" : "prawa"} noga: lajkry widoczne w szparze — z przodu/z boku pas ${mm(wid)}, z dołu ${mm(nisko)} (w każdym kierunku > 0)`);
   }
   // rękaw: oś ramienia jak GLSL_RAMIE (bielizna3d), brzeg krótkiego rękawa bzBrzeg(a)
   const ramie = (q: V) => { const d: V = [Math.abs(q[0]) - 0.417, q[1] - 1.278, q[2] - 0.088]; const t = d[0] * 0.587 - d[1] * 0.567 + d[2] * 0.578;
