@@ -214,5 +214,47 @@ export function zapewnijDna(s: { zawodnicy?: Record<string, { dna?: number }>; k
     const id = `${(k.trenerImie ?? "").trim()} ${k.trenerNazwisko.trim()}`.trim() + (k.trenerKraj && k.trenerKraj !== "Polska" ? `|${k.trenerKraj}` : "");
     if (k.trenerId !== id || k.trenerDna == null) { k.trenerId = id; k.trenerDna = haszDna(kluczDna("trener", id)); n++; }
   }
+  n += rozdzielPozostaleDna(s);
   return n;
+}
+
+/** Łatka 1.6.6 — osoby spoza głównego strażnika (trener gracza, trenerzy klubów AI, sędziowie puli świata): ich DNA (= twarz)
+ *  też musi być unikalne względem WSZYSTKICH osób świata. Przy kolizji DNA osoby o innej tożsamości dostaje DETERMINISTYCZNE
+ *  przesunięcie (hasz jej trwałego klucza + „#u1”, „#u2”…), zapisane w stanie — raz nadane już się nie zmienia (bez dryfu twarzy
+ *  z dnia na dzień). Szybka ścieżka: zwykły dzień = jedno przejście zbierające DNA, bez zmian. */
+function rozdzielPozostaleDna(s: object): number {
+  const st = s as { trenerDna?: number; trener?: string; kluby?: Record<string, { trenerId?: string; trenerDna?: number }>; sedziowie?: Record<string, unknown> };
+  const wlasciciel = new Map<number, unknown>(); // DNA → tożsamość
+  odwiedzOsoby(s, undefined, (o) => { if (typeof o.dna === "number" && !wlasciciel.has(o.dna)) wlasciciel.set(o.dna, tozsamoscDna(o)); return true; }, "AB");
+  let n = 0;
+  const przydziel = (dna: number | undefined, tozs: string, klucz: string): number | undefined => {
+    if (dna == null) return dna;
+    let d = dna, i = 0;
+    while (wlasciciel.has(d) && wlasciciel.get(d) !== tozs) d = haszDna(`${klucz}#u${++i}`);
+    wlasciciel.set(d, tozs); if (d !== dna) n++;
+    return d;
+  };
+  // tożsamość jak w tozsamoscDna (imię\u0001nazwisko) — te same osoby jako kopie w życiu klubu (generatorZyciaKlubu/ludzie) nie są kolizją
+  const [ti, ...tn] = ((st as { trener?: string }).trener || "Trener").split(" ");
+  st.trenerDna = przydziel(st.trenerDna, `${ti.trim()}\u0001${(tn.join(" ") || ti).trim()}`, "trener:trener-moj");
+  for (const id of Object.keys(st.kluby ?? {}).sort()) {
+    const k = st.kluby![id] as { trenerId?: string; trenerDna?: number; trenerImie?: string; trenerNazwisko?: string };
+    if (k?.trenerDna != null && k.trenerId && k.trenerNazwisko) k.trenerDna = przydziel(k.trenerDna, `${(k.trenerImie ?? "").trim()}\u0001${k.trenerNazwisko.trim()}`, kluczDna("trener", k.trenerId));
+  }
+  for (const grupa of Object.values(st.sedziowie ?? {})) for (const o of Array.isArray(grupa) ? grupa as { imie?: string; nazwisko?: string; region?: string; klasa?: string; dna?: number }[] : [])
+    if (o && typeof o.dna === "number" && o.imie && o.nazwisko) o.dna = przydziel(o.dna, `${o.imie.trim()}\u0001${o.nazwisko.trim()}`, `sedzia:${o.imie} ${o.nazwisko}|${o.region ?? ""}|${o.klasa ?? ""}`);
+  return n;
+}
+
+/** Spis osób świata gry z DNA (tożsamość, DNA, DNA pierwotne z trwałego klucza — tylko trenerzy i sędziowie puli) — testy unikalności
+ *  twarzy (scripts/latka166/test_unikalnosc.ts): kolizje przed i po strażniku. */
+export function spisOsobDna(s: object): { tozsamosc: string; dna: number; pierwotne: number; rola: RolaOsoby }[] {
+  const out: { tozsamosc: string; dna: number; pierwotne: number; rola: RolaOsoby }[] = [];
+  const st = s as { trenerDna?: number; trener?: string; kluby?: Record<string, { trenerId?: string; trenerDna?: number; trenerImie?: string; trenerNazwisko?: string }>; sedziowie?: Record<string, unknown> };
+  odwiedzOsoby(s, undefined, (o) => { if (typeof o.dna === "number") { const t = tozsamoscDna(o); out.push({ tozsamosc: typeof t === "string" ? t : `obj#${out.length}`, dna: o.dna, pierwotne: o.dna, rola: "inna" }); } return true; }, "AB");
+  if (st.trenerDna != null) { const [ti, ...tn] = (st.trener || "Trener").split(" "); out.push({ tozsamosc: `${ti.trim()}\u0001${(tn.join(" ") || ti).trim()}`, dna: st.trenerDna, pierwotne: st.trenerDna, rola: "trener" }); }
+  for (const k of Object.values(st.kluby ?? {})) if (k?.trenerDna != null && k.trenerId && k.trenerNazwisko) out.push({ tozsamosc: `${(k.trenerImie ?? "").trim()}\u0001${k.trenerNazwisko.trim()}`, dna: k.trenerDna, pierwotne: haszDna(kluczDna("trener", k.trenerId)), rola: "trener" });
+  for (const grupa of Object.values(st.sedziowie ?? {})) for (const o of Array.isArray(grupa) ? grupa as { imie?: string; nazwisko?: string; region?: string; klasa?: string; dna?: number }[] : [])
+    if (o && typeof o.dna === "number" && o.imie && o.nazwisko) out.push({ tozsamosc: `${o.imie.trim()}\u0001${o.nazwisko.trim()}`, dna: o.dna, pierwotne: dnaSedziego(o as { imie: string; nazwisko: string }), rola: "sedzia" });
+  return out;
 }

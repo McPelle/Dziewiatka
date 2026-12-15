@@ -33,3 +33,11 @@ Wyniki: `scratchpad/starzenie/` (albo `$STARZENIE_TMP`).
 
 Realia (źródła w komentarzach kodu): siwienie Tobin & Paus 2001, Panhard i in. 2012; łysienie Rhodes i in. 1998 (ok. 16% mężczyzn 18–29 i 53%
 w 40–49 z umiarkowanym/rozległym); fotostarzenie i palenie (Kadunce 1991, Guyuron 2009); chód Hollman 2011; palenie w Polsce (GIS/CBOS).
+
+## Arkusz typów postaci (łatka 1.6.6)
+
+`node scripts/starzenie/arkusz.mjs typy --plik typy` — ta sama osoba (DNA z roli i trwałego id, jak w grze) w wieku 18/30/45/60/75
+dla każdego typu postaci z twarzą: zawodnik, sztab, pracownik klubu, sędzia, kibic, policjant, steward, dziennikarka, prezes
+(`podglad/typy.ts`). Unikalność twarzy: `scripts/latka166/test_unikalnosc.ts` (10 000 osób, parametry) i
+`scripts/latka166/test_unikalnosc_swiata.ts` (cała populacja światów wszystkich ścieżek, kolizje DNA przed i po strażniku
+`engine/dna.zapewnijDna`, który od 1.6.6 pilnuje też trenera gracza, trenerów AI i puli sędziów).
