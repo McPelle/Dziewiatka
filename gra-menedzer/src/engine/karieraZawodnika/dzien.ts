@@ -128,21 +128,28 @@ function meczeSeniorow(s: StanGry, z: Zawodnik, m0: Migawka, typDnia: string, ko
   ];
 }
 
-/** Mecz juniorów dnia (liga juniorów rozgrywana w kolejce seniorów — ligaJuniorow.ts). */
-function meczJuniorow(s: StanGry, z: Zawodnik, m0: Migawka, data: Date, kolejka0: number, decyzja?: DecyzjaTrenera): MeczZawodnika | null {
+/** Mecze juniorów dnia (liga juniorów rozgrywana w kolejce seniorów — ligaJuniorow.ts). 2.0.0: junior może zagrać tego samego dnia
+ *  w U-17 i w U-19 (xiJun dobiera młodszych do U-19) — raport pokazuje wtedy oba mecze, tak jak liczą je liczniki ligi juniorów. */
+function meczeJuniorow(s: StanGry, z: Zawodnik, m0: Migawka, data: Date, kolejka0: number, decyzja?: DecyzjaTrenera): MeczZawodnika[] {
   const mj = (s.meczeJun ?? []).filter((x) => x.sezon === s.sezon && x.kolejka === kolejka0);
-  if (!mj.length) return null;
+  if (!mj.length) return [];
+  const wpis = (m: (typeof mj)[number], zagral: boolean, gole: number, asysty: number, nota: number | null): MeczZawodnika => ({
+    data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki: m.kat === "U17" ? "Liga juniorów U-17" : "Liga juniorów U-19", druzyna: m.kat as Druzyna, klubId: s.mojKlub,
+    rywal: m.rywal, dom: m.dom, wynik: `${m.moje}:${m.ich}`, rezultat: m.moje > m.ich ? "W" : m.moje < m.ich ? "P" : "R",
+    rola: zagral ? "XI" : z.kontuzja > 0 ? "niedostepny" : "lawka", minuty: zagral ? 90 : 0, gole, asysty, kartki: 0, nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}),
+  });
+  if (mj.every((m) => m.xi)) {
+    const grane = mj.filter((m) => m.xi!.includes(z.id)).sort((a, b) => (a.kat === "U17" ? -1 : 1) - (b.kat === "U17" ? -1 : 1));
+    if (grane.length) return grane.map((m) => wpis(m, true, m.strzelcy.filter((x) => x === z.id).length, (m.asysty ?? []).filter((x) => x === z.id).length, m.oceny?.[z.id] ?? null));
+    const kat = decyzja?.druzyna === "U17" ? "U17" : "U19";
+    return [wpis(mj.find((x) => x.kat === kat) ?? mj[0], false, 0, 0, null)];
+  }
+  // zapisy sprzed 2.0.0 (mecze bez składu): różnica liczników jak dotąd
   const j = z.jun, p = m0.jun && j && m0.jun.sezon === j.sezon && m0.jun.kat === j.kat ? m0.jun : undefined;
   const zagral = !!j && j.sezon === s.sezon && j.m > (p?.m ?? 0);
   const kat = zagral ? j!.kat : (decyzja?.druzyna === "U17" ? "U17" : "U19");
   const m = mj.find((x) => x.kat === kat) ?? mj[0];
-  const gole = zagral ? j!.g - (p?.g ?? 0) : 0, asysty = zagral ? j!.a - (p?.a ?? 0) : 0;
-  const nota = zagral ? Math.round((j!.oc - (p?.oc ?? 0)) * 10) / 10 : null;
-  return {
-    data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki: m.kat === "U17" ? "Liga juniorów U-17" : "Liga juniorów U-19", druzyna: m.kat as Druzyna, klubId: s.mojKlub,
-    rywal: m.rywal, dom: m.dom, wynik: `${m.moje}:${m.ich}`, rezultat: m.moje > m.ich ? "W" : m.moje < m.ich ? "P" : "R",
-    rola: zagral ? "XI" : z.kontuzja > 0 ? "niedostepny" : "lawka", minuty: zagral ? 90 : 0, gole, asysty, kartki: 0, nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}),
-  };
+  return [wpis(m, zagral, zagral ? j!.g - (p?.g ?? 0) : 0, zagral ? j!.a - (p?.a ?? 0) : 0, zagral ? Math.round((j!.oc - (p?.oc ?? 0)) * 10) / 10 : null)];
 }
 
 /** Morale i forma zawodnika po meczu (drobne, ponad to, co robi silnik). */
@@ -186,7 +193,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   const wpisy: string[] = [];
   const raport: RaportDnia = { data: dataWpisu(data), typ: s.okres || typDnia === "okres" ? "okres" : (typDnia as RaportDnia["typ"]), tytul: tyt, wpisy, ...(decyzja ? { decyzja } : {}) };
   // mecz drużyny zawodnika
-  const mecze: MeczZawodnika[] = !meczowy ? [] : kz.druzyna === "seniorzy" ? meczeSeniorow(s, z, m0, typDnia, kolejka0, xi0, lawka0, data, decyzja) : (typDnia === "mecz" ? [meczJuniorow(s, z, m0, data, kolejka0, decyzja)].filter((x): x is MeczZawodnika => !!x) : []);
+  const mecze: MeczZawodnika[] = !meczowy ? [] : kz.druzyna === "seniorzy" ? meczeSeniorow(s, z, m0, typDnia, kolejka0, xi0, lawka0, data, decyzja) : (typDnia === "mecz" ? meczeJuniorow(s, z, m0, data, kolejka0, decyzja) : []);
   // raport.mecz = mecz drużyny z największym udziałem zawodnika (dwa mecze jednego dnia: liga + runda pucharu w ramach kolejki)
   if (mecze.length) { raport.mecz = [...mecze].sort((a, b) => b.minuty - a.minuty)[0]; raport.typ = "mecz"; if (mecze.length > 1) raport.mecze = mecze; }
   for (const mecz of mecze) {
