@@ -82,7 +82,7 @@ import { flagiOprawy, meshOprawy } from "./zasoby/oprawaRender";
 import { rysujFlage, proporcjaFlagi, naFontyFlag, naHerbFlagi } from "../flagaRysunek"; // prawdziwe flagi kibiców (napis, barwy, układ pól, symbol)
 import type { Flaga } from "../../engine/flagi";
 import type { OprawaGen } from "../../engine/generatorKibicow/typy";
-import { celZewnetrzny, rejestrujStan, sledzony, wyczyscSledzenie } from "./ruch3d/sledzenie";
+import { celZewnetrzny, rejestrujStan, sledzony, wyczyscSledzenie, ustawSledzonego, sterowanieZewnetrzne, stanZawodnika } from "./ruch3d/sledzenie";
 import { krokRuchu, kierunekLokalny, nowyStanRuchu, obrotCiala, type StanRuchu } from "./ruch3d/sterowanie";
 import { krokPedu, nowyPed, type Ped } from "./ruch3d/pedCiala"; // 1.7: pęd całego ciała we wślizgu i upadku
 import { naTorze, napiecieSiatki, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type KsztaltSiatki, type Zagranie } from "./fizykaPilki";
@@ -2213,8 +2213,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         for (const u of ukladCache) { const x = postacie.get(u.id); const k = x?.rig?.kosci; if (!x || !x.g.visible || !k?.foot_l || !k.foot_r) continue;
           const l = k.foot_l.getWorldPosition(v3).toArray(), r = k.foot_r.getWorldPosition(v3).toArray(), bl = x.rig?.korzen.getObjectByName("ball_l"), br = x.rig?.korzen.getObjectByName("ball_r");
           const pl = bl ? bl.getWorldPosition(v3).toArray() : l, pp = br ? br.getWorldPosition(v3).toArray() : r; // + przodostopie (punkt podparcia przy odbiciu) — miara poślizgu w podporze
-          out.push([x.g.position.x, x.g.position.z, x.g.rotation.y, ...l, ...r, x.g.position.distanceTo(cam.position), ...pl, ...pp].map((v) => +v.toFixed(4))); }
+          out.push([x.g.position.x, x.g.position.z, x.g.rotation.y, ...l, ...r, x.g.position.distanceTo(cam.position), ...pl, ...pp, x.rig?.klatkaNr ?? 0].map((v) => +v.toFixed(4))); } // + licznik rysowań szkieletu (poza kadrem szkielet stoi — bez oceny)
         return { t: czas, p: out }; },
+      sledzenie: { // wspólny moduł obu karier (ruch3d/sledzenie) — test trybów: menedżer (nikt nie śledzony) / zawodnik (śledzony + cel od gracza)
+        zawodnicy: () => ukladCache.filter((u) => !u.br && postacie.get(u.id)?.g.visible).map((u) => u.id),
+        ustaw: (id: string | null) => ustawSledzonego(id), steruj: (id: string, x: number | null, z = 0) => sterowanieZewnetrzne(id, x == null ? null : { x, z }),
+        stan: (id: string) => { const q = stanZawodnika(id), p0 = postacie.get(id); return q ? { x: q.x, z: q.z, v: Math.hypot(q.ruch.vx, q.ruch.vz), kat: q.ruch.kat, priorytet: !!p0?.rig?.priorytet, kamera: [cam.position.x, cam.position.z], cel: [celKamery.x, celKamery.z] } : null; } },
       ruch: () => ({ t: czas, p: [...postacie.values()].map((x) => [+x.g.position.x.toFixed(3), +x.g.position.z.toFixed(3)] as [number, number]), k: cam.position.toArray().map((v) => +v.toFixed(3)) as [number, number, number] }),
       otoczenie: { stan: () => ({ plan: otoP, dl: DL, szer: SZ, log: rezTryb.log.slice(-40) }), wymus: (typ: string) => { if (typ === "zmiana") { const nr = (sd: "dom" | "gosc", i: number) => String(s.zawodnicy[m[sd].lawka[i] ?? m[sd].naBoisku[i]]?.numer ?? ""); kolejkaTab.push(() => rysujTab("9", nr("dom", 0))); if (!techniczny.g.visible) pokazTabR("dom", "9", nr("dom", 0)); return; } if (typ === "rozgrzewka") { rozgWymus = true; return; } if (typ === "raca") { racaM.start(DL / 2 - 12, -SZ / 2 + 4); return; } if (typ === "gol") { radoscTrenera = "dom"; radoscT = 4; } rezTryb.wymus(typ); } },
       murawa: () => wmM, murawaTest: (wzor: string, logo: boolean) => { for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: wzor as never, logo, pasy: 12 }); return true; },

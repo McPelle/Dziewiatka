@@ -7,7 +7,7 @@
 //   • „karton”: % klatek obrotu ciała > 1,5 rad/s przy prędkości < 0,5 m/s, w których żadna stopa się nie przestawia,
 //   • szarpnięcia obrotu: przyspieszenie kątowe ciała > 60 rad/s², migotanie kierunku (zmiana znaku ω przy |ω| > 1 w < 0,25 s).
 // Postacie bliżej niż --blisko m od kamery (szkielet liczony co klatkę). Wynik: <wyjście>/animacja.json + historia.
-//   node scripts/studio-meczu/animacja.mjs --strona <build> [--klatek 300] [--dt 0.0333] [--profil desktop] [--etykieta przed]
+//   node scripts/studio-meczu/animacja.mjs --strona <build> [--klatek 300] [--dt 0.0333] [--profil desktop] [--etykieta przed] [--pomin 0]
 import fs from "node:fs";
 import path from "node:path";
 import { ARGUMENTY_GL, PROFILE, katalogRoboczy, playwright, serwer, szybkiMecz } from "./urzadzenia.mjs";
@@ -49,6 +49,9 @@ if (!(await p.getByText(arg("--kamera", "Zbliżenie")).first().click({ timeout: 
 await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
 await p.waitForTimeout(3000);
 await p.evaluate(() => { window.__wirtualny = true; }); await p.waitForTimeout(300);
+// rozbieg: --pomin s sekund meczu przed pomiarem (wyjście z ustawienia do gry), krok po kroku w czasie wirtualnym
+const POMIN = +arg("--pomin", "0"); // uwaga: render programowy ~1 s na klatkę — rozbieg kosztowny
+for (let k = 0; k < Math.round(POMIN / DT); k += 10) await p.evaluate(async (ms) => { for (let i = 0; i < 10; i++) { window.__krok(ms); await new Promise((r) => setTimeout(r, 0)); } }, DT * 1000);
 const probki = [];
 for (let i = 0; i < N; i++) {
   const x = await p.evaluate(async (ms) => { let w = null; window.__studio.zrzut().then(() => { w = 1; }); // krok aż do renderu (szkielety liczą się przy rysowaniu)
@@ -57,7 +60,7 @@ for (let i = 0; i < N; i++) {
   probki.push(x);
 }
 await b.close(); srv.zamknij();
-if (process.argv.includes("--debug")) console.log(JSON.stringify(probki.slice(0, 2)).slice(0, 1500));
+if (process.argv.includes("--debug")) fs.writeFileSync(path.join(WY, "probki.json"), JSON.stringify(probki));
 
 // analiza
 const zaw = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -87,7 +90,7 @@ for (let i = 2; i < probki.length; i++) {
   }
 }
 // —— poślizg w podporze (łatka 1.7, miara 2): podpora = najniższy punkt stopy (kostka albo przodostopie) najwyżej 3 cm nad własnym
-// minimum z ±0,7 s i bez ruchu w pionie (< 0,3 m/s); prędkość punktu podparcia = mniejsza z prędkości kostki (lądowanie na pięcie)
+// minimum z ±0,7 s i bez ruchu w pionie (< 0,3 m/s), tylko klatki, w których szkielet był rysowany (w kadrze); prędkość punktu podparcia = mniejsza z prędkości kostki (lądowanie na pięcie)
 // i przodostopia (odbicie z palców) — idealnie 0. Dawna miara (kostka < 10 cm) w biegu prawie nie łapała podpór.
 const podporaBieg = [], podporaStoi = [];
 {
@@ -95,7 +98,8 @@ const podporaBieg = [], podporaStoi = [];
   for (let i = 1; i < probki.length; i++) {
     const B = probki[i - 1], C = probki[i], dt = C.t - B.t; if (dt <= 1e-4 || dt > 0.06 || B.p.length !== C.p.length) { ser.clear(); continue; }
     for (let j = 0; j < C.p.length; j++) {
-      const bb = B.p[j], c = C.p[j]; if (!bb || !c || c[9] > BLISKO || c.length < 16) continue;
+      const bb = B.p[j], c = C.p[j]; if (!bb || !c || c[9] > BLISKO || c.length < 17) continue;
+      if (!(c[16] > bb[16])) { const k0 = j + ":"; ser.delete(k0 + 0); ser.delete(k0 + 1); continue; } // szkielet nie rysowany w tej klatce (poza kadrem) — przerwa w serii
       const v = Math.hypot(c[0] - bb[0], c[1] - bb[1]) / dt; if (v > 15) continue;
       for (const [s, ko, po] of [[0, 3, 10], [1, 6, 13]]) { const k = j + ":" + s; if (!ser.has(k)) ser.set(k, []); ser.get(k).push({ t: C.t, ky: c[ko + 1], py: c[po + 1], kx: c[ko], kz: c[ko + 2], px: c[po], pz: c[po + 2], v }); }
     }
