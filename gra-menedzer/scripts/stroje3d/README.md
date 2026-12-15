@@ -111,9 +111,9 @@ npx tsx scripts/lowca-bledow/test_lataka162.ts                                  
   `dlonie360.mjs` (kadr z przodu: zoom 1,8 — dłonie dalej od bioder).
 - Naszywki rozgrywek: `--tylko n_ekstra_legia,n_l1,n_l4,n_pp,n_sp,n_lm,n_le,n_lk,n_repr_ln,n_repr_elms` (harness:
   `liga=ekstra|l1..l3|l4|pp|sp|lm|le|lk|repr`); kadr tablicą `[nazwa, kąt, [x,y,z], zoom]` celuje w dowolny punkt modelu.
-- Lajkry pod spodenkami (`bielizna3d.CIECIE_LAJKR`, `materialLajkr`): krótkie i „do połowy uda” kończą się dokładnie
-  na brzegu nogawki (`BRZEG_SPODENEK`), pas siatki Lajkry poniżej cięcia ma skórę ciała; długie (kolano/łydka/spodnie)
-  ciągną się obcisło spod nogawki. Nogawka odstaje od uda o `ODSTEP_NOGAWKI` (6 mm), rękaw koszulki od termo o
+- Lajkry pod spodenkami (`bielizna3d.CIECIE_LAJKR`, `BRZEG_NOGAWKI`): krótkie i „do połowy uda” kończą się dokładnie
+  na skośnym brzegu nogawki (0,774 m od wewnątrz-tyłu, 0,794 m z boku-przodu; `ciecieWPunkcie`), siatka Lajkry ma materiał
+  skóry (lajkry maluje shader bielizny nad cięciem); długie (kolano/łydka/spodnie) ciągną się obcisło spod nogawki. Nogawka odstaje od uda o `ODSTEP_NOGAWKI` (6 mm), rękaw koszulki od termo o
   `ODSTEP_REKAWA` (3 mm). Pomiar: `npx tsx scripts/latka166/test_lajkry.ts`; zrzuty:
   `--tylko lajkry_udo,lajkry_krotkie,lajkry_kolano,lajkry_masywny,lajkry_br` (kadry `udo_bok`, `udo_przod`, `rekaw`).
 - Jubileusz 100. sezonu Ekstraklasy: w sezonie 2026/27 (`naszywki.SEZON_JUBILEUSZU_EKSTRAKLASY`) na rękawie złote logo

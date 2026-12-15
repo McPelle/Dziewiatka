@@ -2,7 +2,9 @@
 // Sprawdza liczbowo:
 //  (1) dół lajkr krótkich i „do połowy uda” = dół nogawki spodenek (0 mm wystawania) dla każdej osoby (DNA), każdej pogody
 //      okna 360° (upał … mróz), zawodników z pola i bramkarzy; długie (kolano/łydka/spodnie bramkarza) — legginsy do kostki;
-//  (2) geometria modelu (ten sam glb w oknie 360°, obrazach postaci i meczu 3D): dół siatki „Spodenki” = BRZEG_SPODENEK, pas uda
+//  (2) geometria modelu (ten sam glb w oknie 360°, obrazach postaci i meczu 3D): dół siatki „Spodenki” = BRZEG_SPODENEK, dół nogawki
+//      jest skośny (0,774–0,794 m) — cięcie krótkich lajkr idzie za nim w każdym kierunku wokół uda (0–4 mm nad brzegiem, pod
+//      nogawką, nigdy niżej); pas uda
 //      „Lajkry” sięga pod nogawkę (lajkry ciągną się pod spodenkami bez przerwy), nogawka odstaje od uda/lajkr 3–25 mm, brzeg
 //      krótkiego rękawa odstaje od ramienia/termo 2–25 mm, termo przylega (0 mm na ramieniu pod rękawem);
 // Budowa ciała (szczupły … masywny, bramkarz) skaluje kości — spodenki, pas uda, rękaw i termo są skinowane do tych samych kości,
@@ -10,7 +12,7 @@
 // lajkry_masywny,lajkry_br (README).
 //   npx tsx scripts/latka166/test_lajkry.ts
 import { PILKARZ_GLB } from "../../src/ui/three/modelPilkarza";
-import { BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr } from "../../src/ui/three/bielizna3d";
+import { BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr, ciecieWPunkcie } from "../../src/ui/three/bielizna3d";
 import { ubiorZawodnika } from "../../src/engine/generatorUbioru";
 import { POGODY_360 } from "../../src/ui/stroj360/typy";
 
@@ -53,6 +55,14 @@ const S = siatki();
   ok(Math.abs(minSp - BRZEG_SPODENEK) < 0.0015, `dół siatki „Spodenki” ${minSp.toFixed(4)} m = BRZEG_SPODENEK ${BRZEG_SPODENEK}`);
   const maxLj = Math.max(...lj.map((v) => v[1])), minLj = Math.min(...lj.map((v) => v[1]));
   ok(maxLj > BRZEG_SPODENEK + 0.01 && minLj < BRZEG_SPODENEK, `pas uda „Lajkry” ${minLj.toFixed(3)}–${maxLj.toFixed(3)} m: sięga ${((maxLj - BRZEG_SPODENEK) * 100).toFixed(1)} cm pod nogawkę — lajkry ciągną się pod spodenkami`);
+  // skośny dół nogawki: najniższy wierzchołek „Spodenek” w każdym z 16 kierunków wokół uda vs cięcie lajkr w tym punkcie
+  for (const strona of [1, -1]) {
+    const N = 16, dol: (V | null)[] = Array(N).fill(null);
+    for (const v of sp) { if (v[0] * strona < 0.02 || v[1] > 0.8) continue; const k = Math.round(((Math.atan2(v[2] - 0.03, Math.abs(v[0]) - 0.124) + Math.PI) / (2 * Math.PI)) * N) % N; if (!dol[k] || v[1] < dol[k]![1]) dol[k] = v; }
+    const pk = dol.filter((v): v is V => !!v), r = pk.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) - v[1]);
+    const hy = pk.map((v) => v[1]), mn = Math.min(...r), mx = Math.max(...r);
+    ok(pk.length === N && mn >= 0 && mx <= 0.004, `${strona > 0 ? "lewa" : "prawa"} nogawka: dół ${Math.min(...hy).toFixed(3)}–${Math.max(...hy).toFixed(3)} m, krótkie lajkry kończą się ${(mn * 1000).toFixed(1)}–${(mx * 1000).toFixed(1)} mm nad nim (${pk.length} kierunków, wystaje 0 mm)`);
+  }
   // odstęp nogawki: wierzchołki dołu nogawki (do 1,6 cm nad brzegiem) vs promień uda w tym samym kierunku i na tej samej wysokości
   for (const strona of [1, -1]) {
     const noga = (v: V) => v[0] * strona > 0.02 && v[1] < 1.0;
@@ -85,8 +95,9 @@ const S = siatki();
   const src = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../src/ui/three/bielizna3d.ts"), "utf8") as string;
   const m = /export function materialTermo[\s\S]*?objectNormal \* ([0-9.]+) \* smoothstep\(([0-9.]+), ([0-9.]+), tt\)/.exec(src);
   ok(!!m && +m[1] <= 0.002 && +m[2] >= 0.1, `termo przylega do ramienia: przesunięcie ${m ? +m[1] * 1000 : "?"} mm dopiero od t = ${m?.[2]} (nadgarstek) — pod rękawem 0 mm`);
-  const lj = /export function materialLajkr[\s\S]*?\{\$\{GLSL_LAJKRY/.exec(src)?.[0] ?? "";
-  ok(/if \(vBzL\.y > uCut\)/.test(lj) && !/transformed \+=/.test(lj), "pas uda „Lajkry”: kolor lajkr tylko nad cięciem (niżej skóra), bez przesunięcia — przylega do uda");
+  const pm = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../src/ui/three/pilkarzModel.ts"), "utf8") as string;
+  ok(/nazwa === "Lajkry"\) sm\.material = skora\(\);/.test(pm) && /czesc === "Lajkry"\) sm\.material = matSkory!/.test(src) && /vBzK\.y > bzC\) \{\$\{GLSL_LAJKRY/.test(src) && !/bielizna2"[\s\S]{0,400}vBzK.y < 0.8[^\n]*transformed/.test(src),
+    "pas uda „Lajkry” ma materiał skóry: lajkry tylko nad cięciem (shader bielizny), niżej ta sama skóra co udo (także po twarzy — materiał zsynchronizowany w nalozBieliznePostaci) — bez szwu koloru, bez przesunięcia");
 }
 console.log(bledy ? `BŁĘDY: ${bledy} / ${testy}` : `OK — ${testy} testów`);
 process.exit(bledy ? 1 : 0);

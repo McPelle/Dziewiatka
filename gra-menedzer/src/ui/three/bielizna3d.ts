@@ -41,6 +41,22 @@ export function ciecieLajkr(dlugosc: "krotkie" | "udo" | "kolano" | "lydka" | "s
   if (dlugosc === "krotkie" || dlugosc === "udo") return BRZEG_SPODENEK;
   return CIECIE_LAJKR[dlugosc] - ((h >>> 5) % 7) * 0.003;
 }
+/** 1.6.6: dół nogawki jest SKOŚNY — 0,774 m od wewnątrz-tyłu uda, 0,794 m z boku-przodu (siatka „Spodenki”). Dopasowanie
+ *  y = y0 + kos·cosθ + sin·sinθ, θ = kąt wokół osi uda (|x| − cx, z − cz), błąd ≤ 1,5 mm; `zapas` — lajkry kończą się tuż nad brzegiem
+ *  (pod nogawką), nigdy pod nim. Krótkie lajkry (cięcie = BRZEG_SPODENEK) idą za tym brzegiem — test_lajkry.ts. */
+export const BRZEG_NOGAWKI = { y0: 0.7844, kos: 0.008, sin: 0.006, cx: 0.124, cz: 0.03, zapas: 0.002 } as const;
+/** Wysokość dołu nogawki nad punktem uda (x, z) w pozycji spoczynkowej (m) — bliźniak GLSL `bzBrzegNog`. */
+export function brzegNogawki(x: number, z: number): number {
+  const B = BRZEG_NOGAWKI, dx = Math.abs(x) - B.cx, dz = z - B.cz, r = Math.max(Math.hypot(dx, dz), 1e-4);
+  return B.y0 + (B.kos * dx + B.sin * dz) / r;
+}
+/** Cięcie lajkr w punkcie: krótkie (BRZEG_SPODENEK) — za skośnym brzegiem nogawki + zapas, długie — stała wysokość. */
+export function ciecieWPunkcie(ciecie: number, x: number, z: number): number {
+  return ciecie > BRZEG_SPODENEK - 0.001 ? brzegNogawki(x, z) + BRZEG_NOGAWKI.zapas : ciecie;
+}
+const GLSL_BRZEG_NOG = `
+float bzBrzegNog(vec3 p) { vec2 d = vec2(abs(p.x) - ${BRZEG_NOGAWKI.cx.toFixed(4)}, p.z - ${BRZEG_NOGAWKI.cz.toFixed(4)}); return ${BRZEG_NOGAWKI.y0.toFixed(4)} + dot(vec2(${BRZEG_NOGAWKI.kos.toFixed(4)}, ${BRZEG_NOGAWKI.sin.toFixed(4)}), d) / max(length(d), 1e-4); }
+float bzCiecie(float c, vec3 p) { return c > ${(BRZEG_SPODENEK - 0.001).toFixed(4)} ? bzBrzegNog(p) + ${BRZEG_NOGAWKI.zapas.toFixed(4)} : c; }`;
 /** Odstawanie dołu nogawki spodenek od uda/lajkr (m) — lajkry przylegają do skóry, spodenki na nich lekko odstają. */
 export const ODSTEP_NOGAWKI = 0.006;
 /** Odstawanie brzegu krótkiego rękawa koszulki od ramienia/termo (m) — termo przylega, rękaw lekko odstaje. */
@@ -265,30 +281,12 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color) {
 const GLSL_LAJKRY = (y: string, x: string, z: string) => `
   bzR = 0.42; // lycra: gładka, z lekkim połyskiem
   diffuseColor.rgb = uLajk;
-  diffuseColor.rgb *= mix(0.55, 1.0, smoothstep(0.0, 0.005, ${BRZEG_SPODENEK} - ${y})); // cień kontaktowy pod nogawką spodenek (wąski — pasek lajkr ma ~1 cm)
-  float sci = 1.0 - smoothstep(uCut + 0.014, uCut + 0.016, ${y}); // elastyczny ściągacz 1,5 cm: prążki pionowe, szew u góry
+  diffuseColor.rgb *= mix(0.55, 1.0, smoothstep(0.0, 0.005, bzBrzegNog(vec3(${x}, ${y}, ${z})) - ${y})); // cień kontaktowy pod (skośną) nogawką spodenek
+  float sci = 1.0 - smoothstep(bzC + 0.014, bzC + 0.016, ${y}); // elastyczny ściągacz 1,5 cm: prążki pionowe, szew u góry
   float kat = atan(${z} - 0.035, abs(${x}) - 0.135);
-  diffuseColor.rgb *= 1.0 - sci * (0.06 + 0.06 * (0.5 + 0.5 * sin(kat * 190.0))) - 0.2 * smoothstep(uCut + 0.0145, uCut + 0.016, ${y}) * (1.0 - smoothstep(uCut + 0.0165, uCut + 0.0185, ${y}));
-  diffuseColor.rgb *= mix(0.7, 1.0, smoothstep(uCut, uCut + 0.0015, ${y})); // zawinięty dolny brzeg
+  diffuseColor.rgb *= 1.0 - sci * (0.06 + 0.06 * (0.5 + 0.5 * sin(kat * 190.0))) - 0.2 * smoothstep(bzC + 0.0145, bzC + 0.016, ${y}) * (1.0 - smoothstep(bzC + 0.0165, bzC + 0.0185, ${y}));
+  diffuseColor.rgb *= mix(0.7, 1.0, smoothstep(bzC, bzC + 0.0015, ${y})); // zawinięty dolny brzeg
 `;
-
-/** Siatka „Lajkry” (pas uda 0,726–0,795 m, pod nogawką): lajkry od cięcia w górę, poniżej cięcia — skóra uda (`skora`: kolor
- *  i tekstura skóry postaci). 1.6.6: wcześniej cały pas był w kolorze lajkr, więc nawet „krótkie” wystawały 4,8 cm spod nogawki. */
-export function materialLajkr(kolor: string, ciecie: number, lekka: boolean, skora?: { kolor: THREE.Color; mapa?: THREE.Texture | null; szorstkosc?: number }): THREE.Material {
-  const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
-  const m = new M({ color: skora?.kolor ?? kolor, map: skora?.mapa ?? null }) as THREE.MeshStandardMaterial;
-  if ("roughness" in m) { m.roughness = skora?.szorstkosc ?? 0.42; m.metalness = 0; }
-  const uLajk = { value: new THREE.Color(kolor) }, uCut = { value: ciecie };
-  m.userData.bzLajkry = { uLajk, uCut };
-  m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uLajk, uCut }); vert(sh, "vBzL");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzL; uniform vec3 uLajk; uniform float uCut;")
-      .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>\nfloat bzR = -1.0;\nif (vBzL.y > uCut) {${GLSL_LAJKRY("vBzL.y", "vBzL.x", "vBzL.z")}}`)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif (bzR >= 0.0) roughnessFactor = bzR;");
-  };
-  m.customProgramCacheKey = () => `lajkryMesh2${lekka ? "L" : ""}`;
-  return m;
-}
 
 /** Uniformy bielizny w materiale skóry (siatka „Skora”: uda, szyja). Te same nazwy co dawne lajkryWSkorze (ubior3d). */
 export type UniformyBielizny = { uLajk: U<THREE.Color>; uCut: U<number>; uGetK: U<THREE.Color>; uGetOd: U<number>; uGetDo: U<number>; uTermo: U<THREE.Color>; uTermoTyp: U<number> };
@@ -303,10 +301,11 @@ export function bieliznaWSkorze(mat: THREE.Material): UniformyBielizny {
     // golf: kołnierz odsunięty od szyi o 3 mm (grubość dzianiny), przy górnym brzegu wraca do skóry — bez przenikania przez brodę
     vert(sh, "vBzK", `\nif (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < 0.075) { float gt = bzGoraTermo(position, uTermoTyp); transformed += objectNormal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uTermoTyp;\n${GLSL_SZYJA}`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzK;\nuniform vec3 uLajk; uniform float uCut; uniform vec3 uGetK; uniform float uGetOd; uniform float uGetDo; uniform vec3 uTermo; uniform float uTermoTyp;\n${GLSL_SZYJA}`)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzK;\nuniform vec3 uLajk; uniform float uCut; uniform vec3 uGetK; uniform float uGetOd; uniform float uGetDo; uniform vec3 uTermo; uniform float uTermoTyp;\n${GLSL_SZYJA}${GLSL_BRZEG_NOG}`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 float bzR = -1.0;
-if (vBzK.y < 0.8 && vBzK.y > uCut) {${GLSL_LAJKRY("vBzK.y", "vBzK.x", "vBzK.z")}}
+float bzC = bzCiecie(uCut, vBzK);
+if (uCut > -0.5 && vBzK.y < 0.8 && vBzK.y > bzC) {${GLSL_LAJKRY("vBzK.y", "vBzK.x", "vBzK.z")}}
 if (vBzK.y > uGetOd && vBzK.y < uGetDo) diffuseColor.rgb = uGetK;
 if (uTermoTyp > 0.5 && abs(vBzK.x) < 0.2 && vBzK.y > 1.3) {
   float gt = bzGoraTermo(vBzK, uTermoTyp);
@@ -339,11 +338,12 @@ export function domknijNadgarstek(mat: THREE.Material) {
 }
 /** Po nałożeniu twarzy i jednolitej skóry: lajkry (krótkie) i termo przy szyi na materiale siatki „Skora”. */
 export function nalozBieliznePostaci(korzen: THREE.Object3D) {
+  // 1.6.6: pas uda pod nogawką (siatka „Lajkry”) w TYM SAMYM materiale co skóra po twarzy (twarzModelu klonuje materiał „Skora”):
+  // bez szwu koloru skóry na udzie, a lajkry maluje na nim shader bielizny (cięcie krótkich — skośny brzeg nogawki, długich — kostka)
+  let matSkory: THREE.Material | undefined;
+  korzen.traverse((o) => { const sm = o as THREE.Mesh; if (!matSkory && sm.isMesh && sm.userData.czesc === "Skora") matSkory = sm.material as THREE.Material; });
+  if (matSkory) korzen.traverse((o) => { const sm = o as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Lajkry") sm.material = matSkory!; });
   const b = korzen.userData.bielizna as BieliznaPostaci | undefined; if (!b || (!b.lajkry && !b.termo)) return;
-  // 1.6.6: skóra uda pod cięciem lajkr (siatka „Lajkry”) w karnacji ustalonej po twarzy — jak pas uda bez lajkr (materiał skóry)
-  let kolSkory: THREE.Color | undefined;
-  korzen.traverse((o) => { const sm = o as THREE.Mesh; if (!kolSkory && sm.isMesh && sm.userData.czesc === "Skora") kolSkory = ((sm.material as THREE.MeshStandardMaterial).color as THREE.Color | undefined)?.clone(); });
-  korzen.traverse((o) => { const sm = o as THREE.Mesh; const mm = sm.isMesh ? (sm.material as THREE.MeshStandardMaterial) : undefined; if (kolSkory && mm?.userData?.bzLajkry && mm.map) mm.color.copy(kolSkory); });
   korzen.traverse((o) => {
     const sm = o as THREE.Mesh;
     if (sm.isMesh && b.termo && (sm.userData.czesc === "Dlonie" || sm.userData.czesc === "Przedramie")) domknijNadgarstek(sm.material as THREE.Material);

@@ -104,9 +104,6 @@ export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
     if (sm.userData.czesc === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); U.uLajk.value.copy(c); U.uCut.value = ciecie; }
-    // 1.6.6: pas uda pod nogawką (siatka „Lajkry”) — to samo cięcie co nogi, bez paska skóry między spodenkami a legginsami
-    const bl = (sm.material as THREE.Material).userData?.bzLajkry as { uLajk: { value: THREE.Color }; uCut: { value: number } } | undefined;
-    if (sm.userData.czesc === "Lajkry" && bl) { bl.uLajk.value.copy(c); bl.uCut.value = ciecie; }
     // 1.6.3: getr opuszczony/zrolowany — nad nim lajkry (długie do kostki), nie skóra łydki
     if (sm.userData.czesc === "Getry") (sm.material as THREE.Material).userData.uLajG?.value.set(c.r, c.g, c.b, ciecie);
   });
