@@ -16,15 +16,14 @@ import { TytulSekcji } from "./ds/ekrany";
 import { ODST } from "./ds/tokeny";
 import { HerbGenerowany } from "./HerbGen";
 import { Herb } from "./Herb";
-import { wybierzZdjecie } from "./zdjecie";
 import { CZCIONKA, K, st } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { liczba } from "./format";
 import { odmSlowo } from "../engine/losuj";
-import { komunikat } from "./okna";
 import { ListaBledow, PasekKrokow } from "./kreator/Ramka";
 import { useKreatorKlubu, WyborHerbu } from "./klub/KreatorHerbu";
 import { EdytorKlubu } from "./klub/EdytorKlubu";
+import { PanelHerbuWlasnego } from "./herbWlasny/PanelHerbuWlasnego"; // własny herb z pliku: obróbka jak nasz proces herbów (engine/herbWlasny)
 
 const KROKI = ["Start", "Liga", "Klub", "Herb", "Wygląd"];
 const PREFIKSY = ["KS", "MKS", "GKS", "LKS", "LZS", "UKS", "AKS", "TS", "Sparta", "Orzeł", "Polonia", "Victoria", "Start", "Unia", "Iskra", "Błękitni", "Czarni", "Zieloni", "Grom", "Huragan", "Sokół", "Piast", "Górnik", "Stal", "Odra", "Warta"];
@@ -86,11 +85,6 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
     kk.setV({ ...kk.baza, ...(a?.v ?? {}), rywal: kk.v.rywal ?? kk.baza.rywal });
     setKrok(1);
   };
-  const wgrajHerb = async () => {
-    const r = await wybierzZdjecie({ max: 256, png: true });
-    if (r === "BRAK_PICKERA") { komunikat("Wgrywanie pliku z telefonu wymaga pakietu expo-image-picker. W wersji w przeglądarce działa od razu."); return; }
-    if (r) setHerbPlik(r);
-  };
   const losujNazwe = () => setNazwa(`${PREFIKSY[Math.floor(Math.random() * PREFIKSY.length)]} ${miasto.trim() || "Zalesie"}`);
   const wstecz = () => (krok > 0 ? setKrok(krok - 1) : onWstecz());
   const zaloz = () => { if (opcje && !bledy.length) onUtworz(opcje); };
@@ -147,16 +141,13 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
       <TytulSekcji tytul="Herb" prawy={<Pressable onPress={kk.inneHerby} accessibilityRole="button" style={[st.przyciskMaly, { marginBottom: 0 }]}><Text style={[st.przyciskMalyTekst, { fontSize: 13 }]}>Pokaż inne</Text></Pressable>} />
       <Text style={[st.maly, { marginHorizontal: ODST.l, marginTop: 4 }]}>Każda propozycja to unikalne DNA klubu: herb i barwy różne od klubów tej ligi. Szczegóły (kształt, podział, godło, gwiazdki, wstęga, barwy) zmienisz w następnym kroku.</Text>
       <WyborHerbu k={kk} nazwa={nazwa} rok={rokN} poziom={liga.poziom} />
+      <View style={[st.karta, herbPlik ? { borderColor: K.niebieski } : null]}>
+        <Text style={st.naglowek}>…albo wgraj własny herb</Text>
+        <PanelHerbuWlasnego herb={herbPlik} onHerb={setHerbPlik} />
+      </View>
       <View style={st.karta}>
         <Pole etykieta="Monogram w herbie" podpowiedz="1–3 litery; puste = z nazwy. Godło z edytora zastępuje monogram.">
           <Wpis v={mono} set={(x) => setMono(x.toUpperCase().slice(0, 3))} ph="np. KSZ" et="Monogram" max={3} />
-        </Pole>
-        <Pole etykieta="Własny herb z pliku" podpowiedz="Najlepiej PNG z przezroczystym tłem. Plik zostaje na Twoim urządzeniu; zastępuje herb z projektu.">
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            {herbPlik ? <Image source={{ uri: herbPlik }} style={{ width: 56, height: 56 }} resizeMode="contain" /> : null}
-            <Pressable onPress={wgrajHerb} accessibilityRole="button" style={[st.przyciskMaly, { borderColor: K.niebieski }]}><Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>📁 {herbPlik ? "Zmień plik" : "Wgraj plik herbu"}</Text></Pressable>
-            {herbPlik ? <Pressable onPress={() => setHerbPlik(undefined)} accessibilityRole="button" style={[st.przyciskMaly, { borderColor: K.czerwony }]}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Usuń</Text></Pressable> : null}
-          </View>
         </Pole>
       </View>
     </>

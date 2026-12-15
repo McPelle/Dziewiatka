@@ -232,6 +232,10 @@ export function walidujKlub(s: StanGry, o: OpcjeKlubu): string[] {
     });
     if (bliski) out.push(`Herb i barwy za bardzo przypominają ${bliski.nazwa} z tej samej ligi — zmień wzór herbu albo barwy.`);
   }
+  if (o.herbWlasny && liga) { // własny herb z pliku (engine/herbWlasny): ten sam obraz co klub z tej ligi = kopia herbu
+    const kopia = liga.kluby.map((id) => s.kluby[id]).find((k) => k && k.id !== pomin && k.herbWlasny === o.herbWlasny);
+    if (kopia) out.push(`Ten herb ma już ${kopia.nazwa} z tej samej ligi — wgraj inny.`);
+  }
   if (roznica(o.barwy[0], o.barwy[1]) < 60) out.push("Barwy podstawowa i dodatkowa zlewają się — wybierz kontrastowe.");
   return out;
 }
