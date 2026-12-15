@@ -5,7 +5,7 @@ import { chronieniZawodnicy, generujStadion, nadajNumery, noweId, nowyZawodnik }
 import { kadraDruzyny } from "./kadry";
 import { zpnSciezki } from "../zpn";
 import type { Klub, StanGry } from "../types";
-import { skladSts, type SkladSts } from "./centralny";
+import { polskieDruzynyUefa, skladSts, type SkladSts } from "./centralny";
 import { zapisKraju, zdobywcyZpnDoSts } from "./kraj";
 import { pucharWojewodzki } from "./wojewodzki";
 import { ziarnoPucharow } from "./model";
@@ -18,12 +18,13 @@ export const generatorWylaczony = () => typeof process !== "undefined" && !!proc
 /** Skład STS PP bieżącego sezonu (null, gdy brak tabel poprzedniego sezonu — wtedy silnik zostaje przy dawnym podziale). */
 export function skladBiezacy(s: StanGry): SkladSts | null {
   if (generatorWylaczony()) return null;
-  const k = `${ziarnoPucharow(s)}|${s.sezon}|${s.mojKlub}`; if (cache.has(k)) return cache.get(k)!;
+  const uefa = polskieDruzynyUefa(s, s.sezon); // łatka 1.6.5: drużyny UEFA z generatora pucharów europejskich (gdy sezon UEFA już utworzony)
+  const k = `${ziarnoPucharow(s)}|${s.sezon}|${s.mojKlub}|${uefa?.join(",") ?? ""}`; if (cache.has(k)) return cache.get(k)!;
   let out: SkladSts | null = null;
   try {
     const zpPoprz = zapisKraju(s)[rokJesieni(s.sezon) - 1]?.sts?.zw ?? (rokJesieni(s.sezon) === 2026 ? "Górnik Zabrze" : undefined);
-    const sk = skladSts(s, s.sezon, zdobywcyZpnDoSts(s, s.sezon), zpPoprz);
-    out = sk.wstepna.length === 11 && sk.zpn.length >= 1 ? sk : null;
+    const sk = skladSts(s, s.sezon, zdobywcyZpnDoSts(s, s.sezon), zpPoprz, uefa);
+    out = sk.wstepna.length === sk.uefa.length + 6 && sk.zpn.length >= 1 ? sk : null; // u+6 par wstępnej (2026/27: 5 drużyn UEFA → 11 par)
   } catch { out = null; }
   cache.set(k, out); if (cache.size > 6) cache.delete(cache.keys().next().value!);
   return out;

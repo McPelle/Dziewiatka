@@ -57,14 +57,14 @@ import { dopLigi } from "./generatorAwansowSpadkow/tekst";
 import { glebokoscNaboru, indeksWolnegoAI, korektaProguExodusu, pomiarSzczebli, przesuniecieRekruta } from "./rownowaga/szczeble"; // stabilny rozkład siły szczebli (dryf OVR niższych lig)
 import { wyznaczCelDlugo, celDlugoOsiagniety, celSezonuZgodny, sezonCelu, type KontekstCelu } from "./celeZarzadu"; // cele zarządu wg aktualnej ligi, siły, budżetu i ambicji
 import { rozliczAwanseSpozaStrefy, strefaRegulaminowa, wyczyscAwanseSpozaStrefy } from "./generatorAwansowSpadkow/awanseSpozaStrefy";
-import { regulaGranicy, typLigi, type RegulaGranicy } from "./regulyZpn";
+import { regulaGranicy, spadekMinEfekt, typLigi, type RegulaGranicy } from "./regulyZpn";
 import { maksGrupyZpn, ograniczWzrostGrupy } from "./liczebnoscGrupZpn";
 import { odrealnijImiennikow, odrealnijKluby } from "./osobyGenerowane/straz";
 import { nazwaLigi as oficjalnaLigi } from "../data/nazwyLigOficjalne";
 import { brakLicencjiNaAwans, LIC_POJEMNOSC as LIC_POJEMNOSC_PZPN, minPojemnoscLicencji, pojemnoscMeczowa } from "./licencjaKlubu";
 import { rozliczObietnice } from "./rozmowy";
 import { tydzienRozmow } from "./generatorRozmow/swiatReaguje";
-import { dniRazem, rozpocznijOkres } from "./okres";
+import { dataOkresu, dniRazem, rozpocznijOkres } from "./okres";
 import { realizujUmowyWstepne, wykupZWypozyczenia } from "./transfery";
 import { bramkarzZInnegoZespolu, nrZespolu, powolaniaAI, powolajZZespolu, zespolyKlubu } from "./rezerwy";
 import { awansRezerwMozliwy, kolejkaRezerw, porzadkiRezerw } from "./rezerwyKlubu";
@@ -98,7 +98,7 @@ import { mnoznikRozwojuTalentu, profilujTalent, rocznyPrzegladTalentow } from ".
 import { rocznyRozwojCiala } from "./budowaGra";
 import { awanseSpadkiJun, dokonczLigiJun, inicjujRozgrywkiJun, juniorKolejka, tabelaJun } from "./ligaJuniorow";
 import { maKontraktAkademii, sezonAkademii } from "./akademia";
-import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, type InfoOkna } from "./kalendarz";
+import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, oknoTransferowe, rokJesieni, type InfoOkna } from "./kalendarz";
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
@@ -110,7 +110,10 @@ export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
 }
 import { atutBoiska, frekwencja, jestDerby, jestPrzyjazn } from "./derby";
 import { europaNaKolejke, kwalifikacjaEuropejska, nowaEuropa, rundaEuropy } from "./europa";
-import { uefaZaladowany } from "./generatorPucharowEuropejskich/most"; // puchary europejskie: silnik leniwy, tu tylko flaga
+import { uefaZaladowany, zalozSezonUefa } from "./generatorPucharowEuropejskich/most";
+import { zapisKraju } from "./generatorPucharow/kraj"; // łatka 1.6.5: zdobywca/finalista STS PP do Superpucharu
+import { druzynaZNazwy } from "./generatorPucharow/centralny";
+import { klubDlaDruzyny } from "./generatorPucharow/silnik"; // puchary europejskie: silnik leniwy, tu tylko flaga
 import { rundaPucharuAI, moznaPuchar, nowyPuchar, rundaPucharu } from "./puchar";
 import { tydzienJezykow } from "./jezyki";
 import { tydzienLicencji, wymaganaLicencja } from "./licencje";
@@ -1002,7 +1005,7 @@ export function strefyTabeli(s: StanGry, poziom: number, n: number): { awans: nu
     const bzD = rDol?.baraz;
     const barazU: [number, number] | null = bzD?.vsWyzsza ? (Array.isArray(bzD.vsWyzsza) ? bzD.vsWyzsza : bzD.vsWyzsza === "przedostatni" ? [n - 1, n - 1] : bzD.vsWyzsza === "pierwszySpadkowy" ? [n - rDol!.spadekMin + 1, n - rDol!.spadekMin + 1] : [n - rDol!.spadekMin, n - rDol!.spadekMin]) : rDol?.barazUtrzymania ? [rDol.barazUtrzymania.miejsce, rDol.barazUtrzymania.miejsce] : null; // OZPN: 13. miejsce — baraż warunkowy
     const spadekStat = poziom < s.ligi.length ? (rDol ? Math.max(rDol.spadekMin, s.wymiana[poziom - 1] ?? 0) : s.wymiana[poziom - 1]) : 0;
-    const spadek = poziom < s.ligi.length ? (rDol && prog?.[poziom - 1] ? Math.max(rDol.uzupelnienie === "utrzymanie" ? 0 : rDol.spadekMin, Math.min(n - 2, prog[poziom - 1]!.spadek)) : spadekStat) : 0;
+    const spadek = poziom < s.ligi.length ? (rDol && prog?.[poziom - 1] ? Math.max(rDol.uzupelnienie === "utrzymanie" ? 0 : prog[poziom - 1]!.spadekMin, Math.min(n - 2, prog[poziom - 1]!.spadek)) : spadekStat) : 0;
     return { awans: awansR, barazA, barazU, spadek, spadekMin: rDol?.spadekMin, dodatkoweAwanse: dodatkowe || undefined, pomin: poziom >= 5 ? pominAwans(s, poziom) : undefined };
   }
   const awans = poziom > 1 ? s.wymiana[poziom - 2] : 0;
@@ -1013,7 +1016,8 @@ export function strefyTabeli(s: StanGry, poziom: number, n: number): { awans: nu
 function prognozaStref(s: StanGry) {
   try {
     if (!s.kluby || !s.ligi.every((l) => Array.isArray(l.terminarz) && Array.isArray(l.kluby))) return null;
-    return prognozaGranic(s, s.ligi.map((l) => tabelaLigi(s, l).map((w) => w.klubId)));
+    // przed 1. kolejką (tabele puste, kolejność alfabetyczna) — liczby bazowe z regulaminów, bez spadków zależnych z „tabel” lig wyżej
+    return prognozaGranic(s, s.ligi.map((l) => tabelaLigi(s, l).map((w) => w.klubId)), { bazowo: !s.kolejka && !s.koniecSezonu });
   } catch { return null; }
 }
 /** Miejsca (1–n) drużyn, które nie mogą awansować (rezerwy: najwyżej klasę niżej niż I zespół, nie wyżej niż 2. Liga — PZPN IX/140
@@ -1942,11 +1946,16 @@ function superpucharPolski(s: StanGry, ekstraklasa: string[]) {
   const graczZdobyl = !!p && (p.faza === "zdobyty" || p.zdobywcaGlowny === s.mojKlub);
   const zdobywcaAI = p?.zdobywcaGlowny ?? (p?.fazaGry === "glowny" ? p.zdobywcaAI : undefined);
   const kandydaci = ekstraklasa.slice(0, 6).filter((id) => id !== mistrzId);
-  let ppId = graczZdobyl ? s.mojKlub : zdobywcaAI && s.kluby[zdobywcaAI] ? zdobywcaAI : (kandydaci.length ? wybierz(kandydaci) : ekstraklasa[1]);
+  // łatka 1.6.5: zdobywca i finalista STS PP z zapisu kraju (generatorPucharow) — także gdy klub gracza nie grał na szczeblu centralnym
+  // albo zdobywca jest spoza świata gry (gość, np. drużyna z niższej ligi); losowanie z czołówki ligi tylko awaryjnie (stare zapisy)
+  const zapSts = zapisKraju(s)[rokJesieni(s.sezon)]?.sts;
+  const klubPoNazwie = (n?: string) => { if (!n) return undefined; const k = Object.values(s.kluby).find((x) => x.nazwa === n && !x.pozaLiga); try { return k?.id ?? klubDlaDruzyny(s, druzynaZNazwy(s, n, 2)); } catch { return undefined; } };
+  let ppId = graczZdobyl ? s.mojKlub : zdobywcaAI && s.kluby[zdobywcaAI] ? zdobywcaAI : klubPoNazwie(zapSts?.zw) ?? (kandydaci.length ? wybierz(kandydaci) : ekstraklasa[1]);
   if (ppId === mistrzId) { // R057: dublet — rywalem jest finalista Pucharu Polski (zasada Superpucharu); brak danych → wicemistrz
     const fin = [...(p?.historia ?? [])].reverse().find((h) => h.faza === "glowny" && h.pary.length === 1)?.pary[0];
     const finalista = fin ? (fin.dom === mistrzId ? fin.gosc : fin.gosc === mistrzId ? fin.dom : undefined) : undefined;
-    ppId = finalista && s.kluby[finalista] ? finalista : ekstraklasa[1];
+    const finZapis = zapSts && zapSts.zw === s.kluby[mistrzId]?.nazwa ? klubPoNazwie(zapSts.fin) : undefined;
+    ppId = finalista && s.kluby[finalista] ? finalista : finZapis && finZapis !== mistrzId ? finZapis : ekstraklasa[1];
   }
   if (!ppId) ppId = ekstraklasa[1];
   const A = s.kluby[mistrzId], B = s.kluby[ppId];
@@ -2444,6 +2453,17 @@ function dograjDluzszeLigi(s: StanGry, przywroc: boolean) {
   if (przywroc) s.kolejka = start;
 }
 
+/** Numer zespołu klubu: 1 — pierwszy, 2 — „II”, 3 — „III”… (z nazwy rezerw). */
+const numerZespolu = (k: Klub): number => !k.rezerwaDla ? 1 : ({ II: 2, III: 3, IV: 4, V: 5 } as Record<string, number>)[/\s(II|III|IV|V)(\s|$)/.exec(k.nazwa)?.[1] ?? "II"] ?? 2;
+/** PZPN IX/140 § 2 ust. 6–8: czy w lidze `ids` gra inny zespół tego samego klubu wyższego stopnia (I zespół albo rezerwy z niższym
+ *  numerem, np. „II” wobec „III”) — wtedy rezerwy `k` schodzą klasę niżej. */
+function wyzszyZespolWLidze(s: StanGry, k: Klub, ids: string[]): boolean {
+  if (!k.rezerwaDla) return false;
+  if (ids.includes(k.rezerwaDla)) return true;
+  const n = numerZespolu(k);
+  return ids.some((x) => x !== k.id && s.kluby[x]?.rezerwaDla === k.rezerwaDla && numerZespolu(s.kluby[x]) < n);
+}
+
 function nowySezonWlasciwy(s: StanGry) {
   wprowadzoneTeraz = new Set();
   wyczyscAwanseSpozaStrefy(s.sezon); // generatorAwansowSpadkow: rejestr awansów spoza strefy (rezerwy, uzupełnienie) — dla testów gry
@@ -2612,7 +2632,8 @@ function nowySezonWlasciwy(s: StanGry) {
     const spadekBaraz = strefaUtrzym.filter((id) => !utrzymani.includes(id));
     let spadaja = spadajaPZPN ?? [...kandydaci.slice(kandydaci.length - directDown), ...spadekBaraz];
     // Regulamin ZPN: obowiązkowa liczba spadających z grupy (np. „16.–18.", „zawsze ostatni") — gdy bilans dał mniej.
-    if (reg && !spadajaPZPN && reg.uzupelnienie !== "utrzymanie" && spadaja.length < reg.spadekMin) spadaja = kandydaci.slice(kandydaci.length - Math.min(reg.spadekMin, kandydaci.length - 2)); // „utrzymanie”: wolne miejsca zajmują najwyżej sklasyfikowani spadkowicze
+    const minSpadek = reg ? spadekMinEfekt(s, i, reg, wGore[i].length) : 0; // PomZPN art. 6–8: dodatkowy awans wyżej (baraż) zmniejsza liczbę spadających
+    if (reg && !spadajaPZPN && reg.uzupelnienie !== "utrzymanie" && spadaja.length < minSpadek) spadaja = kandydaci.slice(kandydaci.length - Math.min(minSpadek, kandydaci.length - 2)); // „utrzymanie”: wolne miejsca zajmują najwyżej sklasyfikowani spadkowicze
     // generatorAwansowSpadkow: baraż o utrzymanie drużyn z tego samego miejsca równoległych grup (OZPN 2026/27: 13. drużyny obu grup
     // okręgówki) — tylko przy nieparzystej łącznej liczbie spadkowiczów; przegrany spada (wolne miejsce: spadki zależne niżej).
     const bu = !spadajaPZPN ? reg?.barazUtrzymania : undefined;
@@ -2784,7 +2805,7 @@ function nowySezonWlasciwy(s: StanGry) {
       const k = s.kluby[id];
       if (!k?.rezerwaDla) continue;
       const pierwszy = s.kluby[k.rezerwaDla];
-      if (pierwszy && nowe[i].includes(pierwszy.id) && id !== s.mojKlub) {
+      if (pierwszy && wyzszyZespolWLidze(s, k, nowe[i]) && id !== s.mojKlub) { // I zespół albo rezerwy wyższego stopnia (II przed III)
         nowe[i] = nowe[i].filter((x) => x !== id);
         // generatorPrzynaleznosci: rezerwy schodzą do grupy SWOJEGO podokręgu — gdy to inna grupa niż ta w grze, grają poza symulacją
         const doSwojej = trafiaDo(k, s.ligi[i].nazwa, s.ligi[i + 1].nazwa);
@@ -2793,7 +2814,7 @@ function nowySezonWlasciwy(s: StanGry) {
         wiadomosc(s, `⚖ ${k.nazwa} przesunięty ${doSwojej ? `do ${dopKlubu(s.ligi[i + 1].nazwa)}` : "klasę niżej (grupa swojego podokręgu)"} — przepis PZPN: dwa zespoły klubu nie mogą grać w jednej klasie.`);
         // zwolnione miejsce zajmuje najwyżej sklasyfikowana drużyna ligi niżej, która nie awansowała (liga trzyma rozmiar)
         if (!klasaZmienna(s.ligi[i].nazwa) || LICZEBNOSC_STALA) {
-          const nast = (tabele[i + 1] ?? []).find((x) => x !== id && nowe[i + 1].includes(x) && !wychodza.includes(x) && !s.kluby[x]?.wycofany && x !== s.mojKlub && /* SIL-044 */ !(s.kluby[x]?.rezerwaDla && (s.kluby[s.kluby[x].rezerwaDla!]?.poziom ?? 99) <= i + 1));
+          const nast = (tabele[i + 1] ?? []).find((x) => x !== id && nowe[i + 1].includes(x) && !wychodza.includes(x) && !s.kluby[x]?.wycofany && x !== s.mojKlub && /* SIL-044 */ !(s.kluby[x]?.rezerwaDla && (nowe.slice(i).some((l) => l.includes(s.kluby[x].rezerwaDla!)) || wyzszyZespolWLidze(s, s.kluby[x], nowe[i]))));
           if (nast) { nowe[i + 1] = nowe[i + 1].filter((x) => x !== nast); nowe[i] = [...nowe[i], nast]; s.kluby[nast].poziom = i + 1; s.kluby[nast].renoma = Math.min(1, s.kluby[nast].renoma + 0.05); }
         }
         if (!doSwojej && (!klasaZmienna(s.ligi[i + 1].nazwa) || LICZEBNOSC_STALA)) nowe[i + 1] = nowe[i + 1].concat(uzupelnijLige(s, i + 1, 1)); // liga niżej trzyma rozmiar
@@ -2835,7 +2856,7 @@ function nowySezonWlasciwy(s: StanGry) {
   // samej grupy, schodzą klasę niżej (klasa C / inna grupa podokręgu — poza symulacją); miejsce zajmuje nowe zgłoszenie z okręgu.
   {
     const ost = s.ligi.length - 1;
-    const rez = nowe[ost].filter((id) => { const k = s.kluby[id]; return !!k?.rezerwaDla && nowe[ost].includes(k.rezerwaDla); });
+    const rez = nowe[ost].filter((id) => { const k = s.kluby[id]; return !!k?.rezerwaDla && wyzszyZespolWLidze(s, k, nowe[ost]); });
     if (rez.length) {
       nowe[ost] = nowe[ost].filter((x) => !rez.includes(x));
       for (const id of rez) {
@@ -3262,6 +3283,7 @@ function nowySezonWlasciwy(s: StanGry) {
   uzupelnijWolnych(s);
   s.cel = celSezonuZgodny(s, celSezonu(s, s.mojKlub)); // po spadku z celem „natychmiastowy powrót” — cel sezonu: awans
   (s as unknown as { _ppObronca?: string })._ppObronca = s.puchar?.zdobywcaRegion ?? undefined; // obrońca trofeum PP ZPN (MZPN, K-PZPN — od 1/8)
+  zalozSezonUefa(s, s.okres ? dataOkresu(s) : dataGry(s)); // łatka 1.6.5: lista dostępu UEFA przed drabinką STS PP (drużyny UEFA od 1/16)
   s.puchar = nowyPuchar(s);
   dokonczLigiJun(s);      // SIL-075: zaległe kolejki lig juniorów
   try { sezonAkademii(s, { ekwiwalent: ekwiwalentPZPN, tabelaJun }); } catch (e) { console.warn("Akademia — przełom sezonu", e); } // engine/akademia: mistrzostwa juniorów, agenci, certyfikat, obóz, zdjęcie roczników, złoty rocznik
