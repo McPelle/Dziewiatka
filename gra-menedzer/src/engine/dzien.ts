@@ -35,7 +35,8 @@ import { dzienWydarzenKlubu } from "./wydarzeniaKlubu";
 import { ETYKIETA_ATRYB } from "./atrybuty";
 import { dataOkresu, dniRazem, dzienOkresu, nazwaDnia, rozpocznijOkres } from "./okres";
 import { czekaNaCiebie, przetworzNegocjacje } from "./transfery";
-import { dzienRynku } from "./generatorRynku"; // generator rynku: licytacje, plotki, zagranica, bonusy (bez spamu)
+import { dzienRynku } from "./generatorRynku";
+import { dzienKontraktow } from "./kontrakty"; // 2.0.2: spory w izbie PZPN (oba tryby) // generator rynku: licytacje, plotki, zagranica, bonusy (bez spamu)
 import { meczPucharuGracza } from "./puchar";
 import { mnoznikSesji } from "./treningLive";
 import type { StanGry, Zawodnik } from "./types";
@@ -203,7 +204,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   wydarzeniaZycia(s); // generatorKarier: wydarzenia z życia zawodników (lekko na morale/formę)
   uzgodnij(s, "inne", "dzien-start");
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
-  przetworzNegocjacje(s); dzienPoprawek(s); dzienRynku(s); pzpnDzien(s); // dzienPoprawek: przedłużenia, sparingi (zaproszenia), testy z klubów, sieć skautów // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
+  przetworzNegocjacje(s); dzienPoprawek(s); dzienRynku(s); dzienKontraktow(s); pzpnDzien(s); // dzienPoprawek: przedłużenia, sparingi (zaproszenia), testy z klubów, sieć skautów // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   uzgodnij(s, "transfery", "rynek-poprawki-pzpn");
   postepBudow(s); // budowy na stadionie idą dzień po dniu
   uzgodnij(s, "budowy", "budowy");

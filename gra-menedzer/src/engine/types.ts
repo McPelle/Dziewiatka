@@ -120,6 +120,8 @@ export interface Zawodnik {
   wyglad?: import("./wygladOsoby").WygladOsoby; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA, starzeje się wspólnym generatorem
   slady?: import("./generatorStarzenia/historia").SladyKariery; // 2.0.0: trwałe ślady kariery (złamany nos, blizna) po urazach
   agent?: string; // agent piłkarski (profesjonaliści) — negocjuje kontrakt
+  mandat?: import("./kontrakty/typy").Mandat; // 2.0.2: umowa o reprezentację z agentem (licencja FIFA, prowizja, jakość, termin) — engine/kontrakty
+  udzialTransferu?: number; // 2.0.2: % kwoty następnego transferu dla zawodnika (klauzula w jego kontrakcie)
   klauzula?: number; // klauzula wykupu (zł) — zapłacenie jej wymusza negocjacje z zawodnikiem, klub nie może zablokować
   odsprzedaz?: { klubId: string; proc: number }; // klauzula odsprzedaży: % z przyszłego transferu dla klubu-sprzedawcy
   jun?: { sezon: number; kat: KatJun; m: number; g: number; a: number; oc: number; wyr: number }; // statystyki w lidze juniorów (sezon): mecze, gole, asysty, suma ocen, wyróżnienia
@@ -519,6 +521,7 @@ export interface Europa {
 export interface StanGry {
   karieraZawodnika?: import("./karieraZawodnika/typy").StanKarieryZawodnika; // łatka 2.0.0: tryb „kariera zawodnika” (brak = kariera menedżera) — engine/karieraZawodnika
   szatnia?: import("./szatnia/typy").StanSzatni; // łatka 2.0.1: szatnia i trener (relacje, wybory kapitana, ustalenia z trenerem) — wspólne dla obu trybów (engine/szatnia)
+  kontrakty?: import("./kontrakty/typy").StanKontraktow; // łatka 2.0.2: oferty dla zawodnika, testy, spory w Izbie, portfel zawodnika — wspólne dla obu trybów (engine/kontrakty)
   poprawki?: import("./poprawkiGracza/typy").StanPoprawek; // poprawki gracza: sieć skautów, zaproszenia na sparingi, księga wpływów sponsorów, prośby o testy, numery (engine/poprawkiGracza)
   lista2Reszta?: import("./lista2Reszta/typy").StanL2R; // lista urealnień 2 (8, 15, 22, 38, 42, 127, 161): decyzje, akademia, fuzja gracza
   planDni?: Record<string, import("./planDnia").Aktywnosc>; // zaplanowane zajęcia drużyny na dni kalendarza (rrrr-mm-dd)

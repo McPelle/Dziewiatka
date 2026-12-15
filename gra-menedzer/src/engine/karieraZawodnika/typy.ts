@@ -7,8 +7,8 @@ import type { SkillKey } from "../atrybuty";
 /** Sposób startu kariery. */
 export type TypStartu = "akademiaU17" | "akademiaU19" | "amator";
 
-/** Status/umowa zawodnika w 2.0.0 (kontrakt zawodowy dopiero w 2.0.2 — punkt zaczepienia `hakKontraktu`). */
-export type TypUmowy = "deklaracjaAmatora" | "umowaSzkoleniowa";
+/** Status/umowa zawodnika: amator (deklaracja / umowa szkoleniowa akademii) albo — od 2.0.2 — kontrakt (engine/kontrakty). */
+export type TypUmowy = "deklaracjaAmatora" | "umowaSzkoleniowa" | "kontraktowy" | "zawodowy";
 
 /** Drużyna, w której zawodnik aktualnie gra. */
 export type Druzyna = "seniorzy" | KatJun;
@@ -135,7 +135,7 @@ export interface StanKarieryZawodnika {
   ovrStartSezonu?: number;
   debiutSeniorzy?: { data: string; klub: string; rywal: string };
   ostatniaDecyzja?: DecyzjaTrenera;
-  /** Punkt zaczepienia 2.0.2: klub chciałby podpisać kontrakt zawodowy (tylko informacja — kontrakty w 2.0.2). */
+  /** 2.0.0: informacja, że klub chciałby podpisać kontrakt (od 2.0.2 — prawdziwa oferta w engine/kontrakty). */
   hakKontraktu?: { sezon: number; klubId: string; powod: string };
   /** Kopia zawodnika (strażnik): moduły świata czasem usuwają/przenoszą zawodników — tu odtwarzamy „Mojego zawodnika”. */
   kopia?: Zawodnik;

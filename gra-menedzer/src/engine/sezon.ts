@@ -14,6 +14,7 @@ import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienL
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./extranet";
 import { oknoWDniu } from "./generatorRynku/okna";
+import { sezonKontraktow } from "./kontrakty";
 import { kadraTygodniaAI, oknoKlubu, oknoKtoregokolwiek, pozyskanyWTymSezonie, przelomKadrAI } from "./aktualizacjaSwiata"; // #78 żywy świat: okna wg szczebla klubu, kadry AI na przełomie sezonów
 import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena";
 import { blokadaZgloszenia, przegladKadrAI, przepisyKadry, wolneMiejsca } from "./kadryLimity"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
@@ -2457,7 +2458,7 @@ function nowySezonWlasciwy(s: StanGry) {
   for (let i = 0; i < 4 && barazDoRozegrania(s); i++) symulujBarazGracza(s); // nierozegrane Twoje baraże → symulacja
   dograjDluzszeLigi(s, false); // dogranie pozostałych kolejek w dłuższych ligach (zwykle już przy koniecSezonu — N23)
 
-  koniecSezonuRynku(s); // generatorRynku: wykupy z wypożyczeń AI, bonusy z umów (przed zerowaniem statystyk)
+  koniecSezonuRynku(s); sezonKontraktow(s); // 2.0.2: wygasanie umów z agentami // generatorRynku: wykupy z wypożyczeń AI, bonusy z umów (przed zerowaniem statystyk)
   const tabele = s.ligi.map((l) => tabelaLigi(s, l).map((w) => w.klubId));
   const migEpoki = migawkaEpoki(s, tabele); // generator epoki: stan świata na koniec sezonu (porównanie po przejściu)
   // STS Puchar Polski 2026/27 (uchwała PZPN VI/79): runda wejścia zależy od miejsca w POPRZEDNIM sezonie — zapamiętujemy tabele końcowe

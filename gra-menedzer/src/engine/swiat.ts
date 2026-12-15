@@ -924,6 +924,7 @@ export function wymogMlodziezowca(poziom: number, sciezka?: string, nazwaLigi = 
 export function chronieniZawodnicy(s: StanGry): Set<string> {
   const out = new Set<string>([...(s.obserwowani ?? []), ...(s.odkryci ?? []), ...Object.keys(s.raportySkauta ?? {}), ...((s.okres as { kandydaci?: string[] } | undefined)?.kandydaci ?? [])]);
   for (const n of s.negocjacje ?? []) if (n.etap !== "zakonczona" && n.etap !== "zerwana") out.add(n.zawodnikId);
+  if (s.karieraZawodnika?.zawodnikId) out.add(s.karieraZawodnika.zawodnikId); // 2.0.2: zawodnik kariery bez klubu nie znika z puli wolnych
   return out;
 }
 export function uzupelnijWolnych(s: StanGry) {

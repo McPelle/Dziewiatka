@@ -61,9 +61,9 @@ export interface NastrojZawodnika {
   czynnikiPresji: string[];
 }
 
-export type TematProsby = "minuty" | "pozycja" | "rola";
+export type TematProsby = "minuty" | "pozycja" | "rola" | "transfer" | "kontrakt"; // 2.0.2: prośba o transfer i o nowy kontrakt (rozmowa z trenerem i zarządem)
 export type RolaProsby = "kapitan" | "karne" | "wolne" | "rozne" | "lider";
-export type ProsbaZawodnika = { temat: "minuty" } | { temat: "pozycja"; poz: PozycjaSzczegolowa } | { temat: "rola"; rola: RolaProsby };
+export type ProsbaZawodnika = { temat: "minuty" } | { temat: "pozycja"; poz: PozycjaSzczegolowa } | { temat: "rola"; rola: RolaProsby } | { temat: "transfer" } | { temat: "kontrakt" };
 export type TonProsby = "spokojnie" | "stanowczo" | "ultimatum";
 export type DecyzjaProsby = "zgoda" | "obietnica" | "odmowa";
 
