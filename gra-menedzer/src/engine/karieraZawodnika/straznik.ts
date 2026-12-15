@@ -1,12 +1,13 @@
 // Strażnik „Mojego zawodnika”: moduły świata (akademia, rynek, wyjazdy za granicę, porządki kadr, unikalne imiona w kadrze)
 // działają na wszystkich zawodnikach — w karierze zawodnika gracz nie może zniknąć ani zmienić klubu bez decyzji gracza
-// (transfery: 2.0.2). Po każdym dniu: kopia stanu zawodnika; przed i po dniu: przywrócenie tożsamości, klubu, statusu amatora.
+// (2.0.2: legalne zmiany klubu — karieraZawodnika/rynek.ts). Po każdym dniu: kopia stanu zawodnika; przed i po dniu: przywrócenie tożsamości, klubu, statusu amatora.
 import type { StanGry, Zawodnik } from "../types";
 import { rozpocznijKariere } from "../sezon";
 import { nadajNumerNowemu, przejscieDoKlubu } from "../swiat";
 import type { Druzyna } from "./typy";
 import { dataWpisu, dzisData, kzStan, wpisDziennika } from "./wspolne";
 import { opisUmowy } from "./przepisy";
+import { typKontraktu } from "../kontrakty/przepisy";
 
 const kopia = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
@@ -50,16 +51,30 @@ export function pilnujZawodnika(s: StanGry): number {
   }
   // tożsamość (unikalneNazwiska, odrealnianie imienników) — zawodnik gracza zachowuje imię, nazwisko i datę urodzenia
   if (kz.kopia) for (const p of ["imie", "nazwisko", "dataUr"] as const) if (kz.kopia[p] && z[p] !== kz.kopia[p]) { (z as unknown as Record<string, unknown>)[p] = kz.kopia[p]; n++; }
-  // status amatora (2.0.0 — bez kontraktów zawodowych, bez wystawiania na rynek)
-  z.kontraktTyp = "amator"; z.pensja = 0;
-  if (z.kontraktDo < s.sezon + 1) z.kontraktDo = s.sezon + 1;
-  z.prosiOTransfer = false; delete z.wystawiony; delete z.wystawionyWyp; delete z.przyszlyKlub; delete z.macierzysty; delete z.wypozyczenieDo; delete z.test;
+  // status i umowa (2.0.2: kontrakty z engine/kontrakty — amator ma deklarację odnawianą co sezon, bez pensji)
+  if (typKontraktu(z) === "amator") { z.pensja = 0; if (z.kontraktDo < s.sezon + 1) z.kontraktDo = s.sezon + 1; }
+  delete z.przyszlyKlub; delete z.wystawionyWyp; // umowy wstępne i wystawianie na wypożyczenie — decyzje menedżera, nie zawodnika
+  synchronizujUmowe(s, z);
   return n;
+}
+
+/** Umowa w profilu kariery (kz.umowa) zgodna z kontraktem zawodnika w świecie gry. */
+export function synchronizujUmowe(s: StanGry, z: Zawodnik) {
+  const kz = kzStan(s); const t = typKontraktu(z); const k = s.kluby[s.mojKlub];
+  if (t === "amator") {
+    if (kz.umowa.typ === "kontraktowy" || kz.umowa.typ === "zawodowy") kz.umowa = { typ: "deklaracjaAmatora", klubId: k.id, od: s.sezon, do: s.sezon, opis: opisUmowy("deklaracjaAmatora", k.nazwa, s.sezon) };
+    return;
+  }
+  const klubId = z.macierzysty ?? z.klubId ?? k.id; const nazwa = s.kluby[klubId]?.nazwa ?? k.nazwa;
+  if (kz.umowa.typ !== t || kz.umowa.klubId !== klubId || kz.umowa.do !== z.kontraktDo) {
+    const od = kz.umowa.typ === t && kz.umowa.klubId === klubId ? kz.umowa.od : (z.kontraktOd ?? s.sezon);
+    kz.umowa = { typ: t, klubId, od, do: z.kontraktDo, opis: opisUmowy(t, nazwa, z.kontraktDo) + (z.macierzysty ? ` (wypożyczenie do klubu ${k.nazwa})` : "") };
+  }
 }
 
 /** Przeniesienie zawodnika do klubu (punkt zaczepienia transferów 2.0.2; w 2.0.0 tylko awaryjnie: klub poza rozgrywkami,
  *  koniec akademii bez miejsca w kadrze). Świat „menedżera” przechodzi za zawodnikiem (kalendarz nowej drużyny). */
-export function przeniesDoKlubu(s: StanGry, klubId: string, druzyna: Druzyna) {
+export function przeniesDoKlubu(s: StanGry, klubId: string, druzyna: Druzyna, opcje: { zachowajUmowe?: boolean } = {}) {
   const kz = kzStan(s); const z = s.zawodnicy[kz.zawodnikId] as Zawodnik;
   for (const k of Object.values(s.kluby)) { if (k.zawodnicy.includes(z.id)) k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id); if (k.juniorzy?.includes(z.id)) k.juniorzy = k.juniorzy.filter((x) => x !== z.id); }
   if (klubId !== s.mojKlub) {
@@ -73,7 +88,10 @@ export function przeniesDoKlubu(s: StanGry, klubId: string, druzyna: Druzyna) {
   przejscieDoKlubu(s, z, k.nazwa);
   if (druzyna === "seniorzy" && !z.numer) nadajNumerNowemu(s, k, z);
   kz.druzyna = druzyna;
-  kz.umowa = { typ: "deklaracjaAmatora", klubId: k.id, od: s.sezon, do: s.sezon, opis: opisUmowy("deklaracjaAmatora", k.nazwa, s.sezon) };
+  if (!opcje.zachowajUmowe) {
+    z.kontraktTyp = "amator"; z.pensja = 0; if (z.kontraktDo < s.sezon + 1) z.kontraktDo = s.sezon + 1;
+    kz.umowa = { typ: "deklaracjaAmatora", klubId: k.id, od: s.sezon, do: s.sezon, opis: opisUmowy("deklaracjaAmatora", k.nazwa, s.sezon) };
+  } else synchronizujUmowe(s, z);
   s.taktyka.auto = true;
   zapamietajZawodnika(s);
 }

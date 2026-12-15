@@ -2,6 +2,8 @@
 // Seniorzy: skład ustala asystent AUTO silnika (generatorTaktyki — s.taktyka.auto); decyzja i powody ze wspólnego engine/szatnia (decyzjaSkladu) — ten sam tekst co u menedżera.
 // Akademia: jedenastka juniorów z ligaJuniorow.ts (xiJun — ta sama funkcja co w symulacji, nie kopia).
 // Powody niedostępności: asystentPrzepisow.dlaczegoNieGra (ten sam tekst co u menedżera, bez podstawy prawnej — bezZrodel).
+import { ofertaWlasnegoKlubu } from "../kontrakty/oferty";
+import { losK } from "../kontrakty/stan";
 import type { KatJun, StanGry, Zawodnik } from "../types";
 import { skladJun, promujJuniora } from "../juniorzy";
 import { xiJun } from "../ligaJuniorow";
@@ -66,8 +68,8 @@ export function powolanieZAkademii(s: StanGry, wymus = false): boolean {
     k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== z.id); if (!k.zawodnicy.includes(z.id)) k.zawodnicy.push(z.id);
   }
   kz.druzyna = "seniorzy";
-  z.kontraktTyp = "amator"; z.pensja = 0; // 2.0.0: bez kontraktów zawodowych (punkt zaczepienia 2.0.2)
-  if (k.poziom <= 4) kz.hakKontraktu = { sezon: s.sezon, klubId: k.id, powod: "Zawodnik akademii w kadrze pierwszego zespołu klubu szczebla centralnego — klub chce rozmawiać o kontrakcie zawodowym (2.0.2)." };
+  // 2.0.2: awans do kadry — klub proponuje umowę właściwą dla szczebla (engine/kontrakty: kontraktowy / zawodowy od 16 lat)
+  if (ofertaWlasnegoKlubu(s, z, losK(s, "powolanie", z.id))) kz.hakKontraktu = { sezon: s.sezon, klubId: k.id, powod: "Klub przedstawił propozycję umowy (zakładka Kontrakt)." };
   wpisDziennika(s, "⬆", `${nazwaTrenera(s)} powołuje Cię z akademii do pierwszego zespołu klubu ${k.nazwa}${wymus ? " (koniec wieku juniora)" : ""}. Numer ${z.numer || "—"}.`);
   return true;
 }

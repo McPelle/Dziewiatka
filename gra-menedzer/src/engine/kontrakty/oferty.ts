@@ -346,3 +346,23 @@ function wykonaj(s: StanGry, o: OfertaZawodnika, z: Zawodnik, k: Klub) {
     poZmianieKlubu(s, z, k.id, o.typ);
   } else wiescK(s, z.id, "✍️", `Podpisujesz nową umowę z ${k.nazwa}: ${NAZWA_TYPU[o.kontrakt]} do 30 czerwca ${z.kontraktDo + 1}.`);
 }
+
+/** Wolny zawodnik podpisuje od razu (rejestracja wolnego także poza oknem): najlepsza otwarta oferta klubu, a bez ofert —
+ *  klub, który da mu miejsce w kadrze (klubyDlaWolnego). Zwraca klub albo null. Kariera zawodnika: po rozwiązaniu umowy
+ *  i po wygaśnięciu kontraktu (Bosman) zawodnik nie zostaje bez klubu. */
+export function podpiszJakoWolny(s: StanGry, zid: string, bez?: string): Klub | null {
+  const z = s.zawodnicy[zid]; if (!z || z.klubId) return null;
+  const RANGA: Record<TypKontraktu, number> = { amator: 0, kontraktowy: 1, zawodowy: 2 };
+  let o: OfertaZawodnika | undefined = otwarte(s, zid).filter((x) => x.etap === "nowa" && x.typ !== "test" && x.typ !== "wypozyczenie" && x.typ !== "przedluzenie" && s.kluby[x.klubId] && x.klubId !== bez)
+    .sort((a, b) => RANGA[b.kontrakt] - RANGA[a.kontrakt] || b.warunki.pensja - a.warunki.pensja || a.id.localeCompare(b.id))[0];
+  if (!o) {
+    const r = losK(s, "wolny-podpis", zid);
+    for (const k of klubyDlaWolnego(s, z).filter((k) => k.id !== bez)) { o = zlozOferteZawodnikowi(s, z, k.id, "wolny", 0, "wolny", r) ?? undefined; if (o) break; }
+  }
+  if (!o) return null;
+  const k = s.kluby[o.klubId];
+  o.typ = "wolny"; o.kwota = 0; o.zadanie = { ...o.warunki };
+  (o as OfertaZawodnika & { od?: string }).od = undefined;
+  wykonaj(s, o, z, k);
+  return o.etap === "zrealizowana" ? k : null;
+}

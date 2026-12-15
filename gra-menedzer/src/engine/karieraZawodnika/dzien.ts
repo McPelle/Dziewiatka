@@ -17,6 +17,8 @@ import { noweCeleSezonu, postepCelow } from "./cele";
 import { WIEK_KONCA_AKADEMII, opisUmowy } from "./przepisy";
 import { pilnujZawodnika, przeniesDoKlubu, zapamietajZawodnika } from "./straznik";
 import { weteranPoSezonie } from "./koniec";
+import { rynekPoDniu, rynekPrzedNowymSezonem } from "./rynek";
+import { typKontraktu } from "../kontrakty/przepisy";
 import { odm } from "../losuj";
 import { asystentTaktyki } from "../generatorTaktyki";
 import { autoSklad } from "../mecz";
@@ -34,7 +36,6 @@ function pilnujSwiata(s: StanGry) {
   if ((s.trenerKontraktDo ?? 0) < s.sezon + 2) s.trenerKontraktDo = s.sezon + 3;
   if (s.zarzad < 35) s.zarzad = 35;
   if (s.zwolniony) { s.zwolniony = false; s.powodWolny = undefined; }
-  s.oferty = s.oferty.filter((o) => o.zawodnikId !== kzStan(s).zawodnikId); // transfery zawodnika — 2.0.2
   // Losowe nieobecności amatorów (praca, wesele, impreza — sezon.ts / generatorZywegoSwiata) nie dotyczą zawodnika gracza:
   // o swoim życiu decyduje gracz. Zostają powody formalne (badania, karta, zgłoszenie, kadra). Trener AI ustala skład od nowa.
   const id = kzStan(s).zawodnikId; const pw = s.niedostepni[id];
@@ -169,6 +170,8 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
 
   dalejDzien(s);
 
+  const wpisyRynku: string[] = [];
+  rynekPoDniu(s, wpisyRynku); // 2.0.2: kontrakty i transfery (engine/kontrakty) — przed strażnikiem
   pilnujZawodnika(s); pilnujSwiata(s);
   z = mojZawodnik(s);
   const wpisy: string[] = [];
@@ -196,6 +199,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   }
   // poniedziałek: trener pierwszego zespołu przegląda akademię
   if (!s.okres && (s.dzien ?? 0) === 0 && kz.druzyna !== "seniorzy" && powolanieZAkademii(s)) wpisy.push("⬆ Powołanie do pierwszego zespołu!");
+  wpisy.push(...wpisyRynku);
   if (raport.decyzja && !mecze.length) wpisy.push(`🧑‍🏫 ${raport.decyzja.trener}: ${statusTekst(raport.decyzja)}.`);
   zapamietajZawodnika(s);
   return raport;
@@ -216,10 +220,12 @@ function przelomSezonu(s: StanGry): RaportDnia {
   zamknijSezonStatystyk(s);
   // koniec wieku juniora: silnik usuwa z akademii zawodników > 19 l. bez miejsca w kadrze — zawodnik idzie do seniorów
   if (kz.druzyna !== "seniorzy" && z.wiek >= WIEK_KONCA_AKADEMII) {
-    if (!powolanieZAkademii(s, true)) przeniesDoKlubu(s, s.mojKlub, "seniorzy");
+    if (!powolanieZAkademii(s, true)) przeniesDoKlubu(s, s.mojKlub, "seniorzy", { zachowajUmowe: true });
   }
+  rynekPrzedNowymSezonem(s);
   zapamietajZawodnika(s);
   nowySezon(s);
+  rynekPoDniu(s); // powrót z wypożyczenia, koniec kontraktu (Bosman) — przed strażnikiem
   pilnujZawodnika(s); pilnujSwiata(s);
   // klub wypadł z piramidy (wycofanie / rozgrywki spoza gry) — zawodnik szuka gry w najniższej klasie ścieżki (2.0.2: transfery)
   const wLidze = s.ligi.some((l) => l.kluby.includes(s.mojKlub));
@@ -232,7 +238,7 @@ function przelomSezonu(s: StanGry): RaportDnia {
   z = mojZawodnik(s);
   if (kz.druzyna !== "seniorzy") kz.druzyna = kategoriaGry(s, z);
   // umowa: deklaracja gry amatora na sezon; umowa szkoleniowa trwa do 18. roku życia
-  if (kz.umowa.do < s.sezon || kz.umowa.klubId !== s.mojKlub) {
+  if (typKontraktu(z) === "amator" && (kz.umowa.do < s.sezon || kz.umowa.klubId !== s.mojKlub)) {
     const typ = kz.druzyna !== "seniorzy" && s.kluby[s.mojKlub].poziom <= 4 && z.wiek < 18 ? "umowaSzkoleniowa" : "deklaracjaAmatora";
     const doS = typ === "umowaSzkoleniowa" ? s.sezon + Math.max(0, 18 - z.wiek) : s.sezon;
     kz.umowa = { typ, klubId: s.mojKlub, od: s.sezon, do: doS, opis: opisUmowy(typ, s.kluby[s.mojKlub].nazwa, doS) };

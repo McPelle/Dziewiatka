@@ -16,7 +16,8 @@ Import: `import { … } from "src/engine/karieraZawodnika"` (plik `index.ts`).
   (19 l.) przechodzi do seniorów (wymuszone powołanie albo przeniesienie).
 * Strażnik zawodnika (`straznik.ts`): kopia po każdym dniu; moduły świata, które usuwają/przenoszą zawodników
   (akademia, rynek, wyjazdy), nie mogą ruszyć „Mojego zawodnika”. Każde odtworzenie trafia do `kz.odtworzenia`
-  (tester liczy je jako błąd). Status amatora, bez wystawiania na rynek, bez wypożyczeń (2.0.2).
+  (tester liczy je jako błąd). Legalne zmiany klubu (2.0.2: transfer, wypożyczenie, powrót, koniec umowy) przechodzą przez
+  `rynek.ts` i wspólny moduł `engine/kontrakty` — świat „menedżera” idzie za zawodnikiem (`przeniesDoKlubu` z zachowaniem umowy).
 * Statystyki: własny rejestr meczów (`kz.mecze`, `kz.biezace`, `kz.historia`) z różnicy liczników silnika
   (`statystykiLigowe` — minuty, gole, asysty, kartki; `ocenaMeczu` — nota; liga juniorów — `z.jun`).
 
@@ -93,9 +94,10 @@ kategorii), roczniki U-17/U-19 na 2026/27, gra w seniorach od 16 lat, zespoły j
 ## Punkty zaczepienia na kolejne łatki
 
 * 2.0.1 (szatnia): `decyzjaTrenera` (powody), morale po meczu w `dzien.ts: poMeczu`, rola w drużynie — `kz.ostatniaDecyzja`.
-* 2.0.2 (kontrakty/transfery): `kz.umowa`, `kz.hakKontraktu` (klub szczebla centralnego chce rozmawiać o kontrakcie),
-  `przeniesDoKlubu(s, klubId, druzyna)` — zmiana klubu ze światem „menedżera” idącym za zawodnikiem;
-  `pilnujSwiata` usuwa dziś oferty za zawodnika i wymusza status amatora (`straznik.ts`).
+* 2.0.2 (kontrakty/transfery) — zrobione: `rynek.ts` (hak `ustawHakZmianyKlubu`, `rynekPoDniu`: oferty z `s.oferty` → oferty
+  dla zawodnika, przegląd rynku, testy, negocjacje, portfel, powrót z wypożyczenia, wolny zawodnik), `kz.umowa` zsynchronizowana
+  z kontraktem (`synchronizujUmowe`), zakładka „Kontrakt”. Zostaje: transfer zagraniczny zawodnika kariery (dziś plotka
+  i ocena art. 19), umowy akademii (`akademia/umowy.ts`) zamiast równoległej `kz.umowa` dla juniora.
 * 2.0.3 (mecz z oczu zawodnika): `dalejDzienZawodnika` — dzień meczowy; mecz obejrzany na żywo (`s.meczLive`) rozlicza silnik,
   rejestr zawodnika liczy go z różnicy liczników tak samo.
 

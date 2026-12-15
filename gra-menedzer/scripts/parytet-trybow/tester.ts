@@ -159,5 +159,21 @@ ok(!KZ.some((f) => /function\s+(stworz\w*Klub|nowyZawodnik|nadajWyglad|propozycj
   ok(r6(kity(a.kluby[ia])) === r6(kity(b.kluby[ib])), "identyczne komplety strojów nowego klubu");
   ok(klubyStartowe(b, "amator").some((x) => x.klubId === ib), "kariera zawodnika może zacząć w założonym klubie (lista klubów startowych)");
 }
+// ——— 7. kontrakty i transfery (2.0.2) — jeden moduł engine/kontrakty ———
+console.log("7. Kontrakty i transfery — wspólny moduł engine/kontrakty");
+{
+  ok(imp("src/engine/karieraZawodnika/rynek.ts", /kontrakty$/) && imp("src/ui/zawodnik/KontraktZawodnika.tsx", /engine\/kontrakty$/), "kariera zawodnika: oferty, negocjacje, agent, portfel, spory z engine/kontrakty");
+  ok(imp("src/engine/transfery.ts", /kontrakty\/warunki$/) && imp("src/engine/transfery.ts", /kontrakty\/przepisy$/), "negocjacje menedżera: ta sama ocena warunków (kontrakty/warunki) i walidacja umów (kontrakty/przepisy)");
+  ok(imp("src/engine/wydzialGier.ts", /kontrakty\/spory$/), "izba sporów w wydziale gier menedżera = kontrakty/spory");
+  ok(imp("src/engine/rynekTransferowy/sezonowe.ts", /kontrakty\/przepisy$/), "wyjazd za granicę (rekompensata FIFA + solidarność) = kontrakty/przepisy: rozliczenieSzkoleniowe");
+  ok(imp("src/engine/szatnia/prosby.ts", /kontrakty\/rozmowy$/), "prośby o transfer i kontrakt (szatnia) — wspólne dla obu trybów");
+  ok(imp("src/engine/dzien.ts", /^\.\/kontrakty$/) && imp("src/engine/sezon.ts", /^\.\/kontrakty$/), "dzień i przełom sezonu świata wołają moduł kontraktów (oba tryby)");
+  ok(imp("src/ui/zawodnik/KontraktZawodnika.tsx", /^\.\.\/GieldaPlotek$/) && imp("src/ui/zawodnik/KontraktZawodnika.tsx", /^\.\.\/Prezentacja$/), "giełda plotek i prezentacja po transferze — te same komponenty co u menedżera");
+  const kz = KZ.filter((f) => /function\s+(walidujWarunki|ocenaWarunkow|ekwiwalent\w*|rekompensata\w*|wkladSolidarnosciowy|zgodaNaZmiane|kwotaAI|wykonajTransferAI|wypozyczDoKlubu)\s*\(/.test(fs.readFileSync(f, "utf8")));
+  ok(!kz.length, `brak kopii reguł transferowych w kodzie kariery zawodnika${kz.length ? ` (${kz.map((f) => path.relative(GRA, f)).join(", ")})` : ""}`);
+  const kt = pliki(path.join(GRA, "src/engine/kontrakty"));
+  ok(!kt.some((f) => /karieraZawodnika/.test(importy(f).join(" "))), "engine/kontrakty nie zależy od trybu gry (bez importów karieraZawodnika)");
+}
+
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");
