@@ -21,7 +21,9 @@ import { starzenieCiala, wiekDomyslny, wiekZRejestru } from "../../engine/genera
 import { koloryButow, korkiDlaRoli, materialButa, materialyPodeszwy, przebudujButy, type RodzajKorkow } from "./korki3d"; // prawdziwe korki: cholewka, podeszwa z kołkami, getr na bucie
 import { materialSkarpety, kolorSkarpety3d, skarpetyDomyslne, OBREB_GETRA_GLSL, OBREB_GETRA_VERT } from "./skarpety3d"; // łatka 1.4: getry cięte nad kostką + skarpety antypoślizgowe
 import { hakKoszulki, hakSpodenek, materialTermo, materialRekawic, materialLajkr, ciecieLajkr, kolorLamowki, type BieliznaPostaci } from "./bielizna3d"; // łatka 1.6.2: brzegi rękawa/nogawki, termo, lajkry, golf
-import { klipStudia } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
+import { klipStudia, kontaktKlipu } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
+import { lustrzanyKlip, ustawSzkieletWzorcowy } from "./ruch3d/lustroKlipow";
+import { cechyRigu, najlepszaChwila, wybierzWariant } from "./ruch3d/dopasowanieRuchu"; // łatka 1.7: dopasowanie ruchu przy wejściu w akcję i powrocie do biegu // łatka 1.7: lustrzane klipy (lewonożni) zamiast odbicia postaci
 
 let gltf: GLTF | null = null;
 let gltfCywil: GLTF | null = null;
@@ -75,7 +77,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
-        przytnijKlipy(g); try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } gltf = g; ok(true);
+        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } gltf = g; ok(true);
         try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
       }, () => ok(false));
     } catch { ok(false); }
@@ -121,7 +123,9 @@ export interface Rig {
   wysilek?: number; oddechF?: number; wydechy?: number; pozOdd?: THREE.Vector3; vOdd?: number; falowanie?: { value: THREE.Vector2 };
   /** Silnik ruchu 1.7: punkt, na który patrzy głowa (zwykle pozycja piłki — referencja, bez kopiowania), wygładzone kąty
    *  spojrzenia, waga, kierunek „twarzy” w układzie kości głowy; wagi biegu tyłem i kroków w miejscu przy obrocie; bardzo blisko kamery (IK stóp na telefonie). */
-  patrz?: THREE.Vector3; glY?: number; glP?: number; wPatrz?: number; przodGlowy?: THREE.Vector3; wTyl?: number; wObr?: number; bardzoBlisko?: boolean; /** czas do zdjęcia lustra po akcji lewonożnego [s] */ lustroDo?: number; /** przesunięcie fazy LOD */ lodOff?: number; /** śledzony zawodnik (ruch3d/sledzenie): pełna jakość animacji bez względu na odległość */ priorytet?: boolean;
+  patrz?: THREE.Vector3; glY?: number; glP?: number; wPatrz?: number; przodGlowy?: THREE.Vector3; wTyl?: number; wObr?: number; bardzoBlisko?: boolean; /** przesunięcie fazy LOD */ lodOff?: number; /** śledzony zawodnik (ruch3d/sledzenie): pełna jakość animacji bez względu na odległość */ priorytet?: boolean;
+  /** Warstwa górna (łatka 1.7): poza górnej połowy ciała na tę klatkę (np. "radosc" — cieszynka w biegu), klip warstwy i jej waga */
+  gornaPoza?: string; gornaKlip?: string; gornaCel?: string; wGora?: number;
 }
 
 /** Hasz osoby (FNV-1a, bez znaku: `>>>`) — ten sam dla portretu i postaci 3D we wszystkich scenach. */
@@ -324,7 +328,6 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
   statRigow.n++;
   const dtF = Math.min(0.5, r.dtZal); // pełny upływ czasu (do 0,5 s) — faza kroku liczona z przebytej drogi, nawet przy kilku FPS
   const dt = Math.min(0.15, r.dtZal); r.dtZal = 0;
-  if (r.lustroDo != null && (r.lustroDo -= dt) <= 0) { r.lustroDo = undefined; if (r.korzen.scale.x < 0 && !r.jednorazowa) { r.korzen.scale.x = 1; r.faza = ((r.faza ?? 0) + 0.5) % 1; } }
   if (r.gen) fazaKroku(r, dtF);
   if (cam && r.czesci && r.g) lodPostaci(r, r.g.getWorldPosition(_poz).distanceToSquared(cam.position));
   // zdejmij gesty i korektę postawy z poprzedniej klatki: mikser nadpisuje kość tylko wtedy, gdy wartość z klipu się zmieniła —
@@ -734,8 +737,35 @@ const rampa = (x: number, a: number, b: number) => Math.min(1, Math.max(0, (x - 
  *  w mikserze” (prawda dla każdego grającego klipu), więc blokowało to KAŻDĄ zmianę wag lokomocji (postać biegła w pozie „stoi”). */
 const trwaFade = (a: THREE.AnimationAction) => (a as unknown as { _weightInterpolant: unknown })._weightInterpolant != null;
 
+/** Chwila kontaktu z piłką [s] w klipach generatora (te same wartości co zamach w Mecz3D) — start akcji przesunięty dopasowaniem
+ *  ruchu jest zwalniany tak, żeby kontakt wypadł w tej samej chwili co dotąd (piłka rusza zgodnie z nogą). */
+const KONTAKT_GEN: Record<string, number> = { strzal: 0.43, podanie: 0.4, glowka: 0.33, aut: 0.5, wybicie: 0.42, podanieGorne: 0.42, przyjecieKlatka: 0.3, przyjecieUdo: 0.3, przyjeciePodeszwa: 0.25 };
+/** Dopasowanie ruchu przy wejściu w akcję z biegu: start klipu z chwili o ułożeniu nóg najbliższym obecnemu (do 0,15 s). */
+function wejscieWAkcje(r: Rig, a: THREE.AnimationAction, klip: string) {
+  const baza = klip.replace(/@lustro$/, ""), kc = KONTAKT_GEN[baza] ?? kontaktKlipu(baza); if (!kc) return;
+  const f = cechyRigu(r.korzen); if (!f) return;
+  const w = najlepszaChwila(a.getClip(), f, 0, Math.min(0.15, kc * 0.35), 0.6); if (!w || w[0] < 0.02) return;
+  a.time = w[0]; a.timeScale = (kc - w[0]) / kc;
+}
+/** Dopasowanie ruchu przy powrocie z akcji do lokomocji: faza kroku zgodna z ostatnią pozą akcji (bez „nożyc”). */
+function powrotDoBiegu(r: Rig, n: string) {
+  const a = r.akcje[n]; if (!a || !V_PROJ[n]) return;
+  const f = cechyRigu(r.korzen); if (!f) return;
+  const w = najlepszaChwila(a.getClip(), f); if (w) r.faza = w[0] / a.getClip().duration;
+}
+
+/** Akcja z lustrzanym klipem (nazwa + "@lustro"), dokładana do rigu przy pierwszym użyciu; undefined — brak szkieletu wzorcowego. */
+function akcjaLustrzana(r: Rig, klip: string): string | undefined {
+  const n = klip + "@lustro"; if (r.akcje[n]) return n;
+  const zr = r.akcje[klip], lc = lustrzanyKlip(zr.getClip()); if (!lc) return undefined;
+  const a = r.mixer.clipAction(lc); a.setLoop(zr.loop, zr.repetitions); a.clampWhenFinished = zr.clampWhenFinished; r.akcje[n] = a;
+  return n;
+}
+
 /** Steruje animacją: poza jednorazowa (strzał, parada…) albo mieszanie stoi/trucht/sprint wg prędkości (m/s). */
 export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro = false) {
+  // przyjęcie piłki klatką w biegu: tylko górna połowa ciała (warstwa), nogi biegną dalej — bez zatrzymania „w klipie”
+  if (poza === "przyjecieKlatka" && (v > 2.5 || (r.gornaCel === "przyjecieKlatka" && (r.wGora ?? 0) > 0.5)) && r.gen && !r.jednorazowa) { r.gornaPoza = "przyjecieKlatka"; poza = "bieg"; }
   let klip = POZA_KLIP[poza];
   if (klip === "parada" && r.akcje.paradaL) klip = lustro ? "paradaP" : "paradaL"; // parada z upadkiem w obie strony (osobne klipy zamiast lustra)
   if (klip === "paradaL" || klip === "paradaP") { // parada niska / wysoka (wysokość strzału ustawia scena: g.userData.paradaWysoka)
@@ -743,29 +773,34 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
   }
   if (klip === "radosc" && r.styl && r.jednorazowa !== klip) { const k2 = CIESZYNKI[r.styl.cieszynka % CIESZYNKI.length]; if (r.akcje[k2]) klip = k2; }
   klip = klipStudia(r, poza, klip, lustro, v) ?? klip; // wariant ze studia ruchu (DNA osoby), gdy paczka już wczytana
+  // lewonożni — lustrzany strzał/podanie; parada bez osobnych klipów stron — lustro wg strony. Łatka 1.7: lustrzany KLIP
+  // (ruch kości lewej strony na prawej, ruch3d/lustroKlipow) zamiast odbicia całej postaci — numer na plecach się nie odwraca
+  // krótkie podanie po ziemi w biegu (scena: g.userData.obieNogi): noga wg dopasowania ruchu — ta, która jest wolna w tej fazie kroku
+  if (klip && r.akcje[klip] && /^podanie/.test(klip) && r.g?.userData.obieNogi && v > 1 && r.jednorazowa?.replace(/@lustro$/, "") !== klip) {
+    const m = akcjaLustrzana(r, klip), f = m ? cechyRigu(r.korzen) : null;
+    const w = m && f ? wybierzWariant([r.akcje[klip].getClip(), r.akcje[m].getClip()], f, r.styl?.lewonozny ? 1 : 0, 0.15, 0.6) : null;
+    if (w) klip = w.i ? m! : klip;
+  } else if (klip && r.akcje[klip] && ((lustro && klip === "parada" && !r.akcje.paradaL) || (r.styl?.lewonozny && /^(strzal|podanie)/.test(klip)))) klip = akcjaLustrzana(r, klip) ?? klip;
   if (klip && r.akcje[klip]) {
     if (r.jednorazowa !== klip) {
       // płynne przejście: pozy sceniczne (rozmowa, szatnia) przenikają się dłużej niż akcje meczowe
       const fade = KLIPY_SCEN.includes(klip) || klip === "siedzi" || klip === "klaszcze" ? 0.45 : klip === "radosc" || klip === "lezy" ? 0.25 : 0.14;
-      const a = r.akcje[klip]; a.reset(); a.setEffectiveWeight(1); a.fadeIn(fade); a.play();
+      const a = r.akcje[klip]; a.reset(); a.timeScale = 1; a.setEffectiveWeight(1); a.fadeIn(fade); a.play();
+      if (!r.jednorazowa && v > 1 && a.loop === THREE.LoopOnce) wejscieWAkcje(r, a, klip);
       if (r.jednorazowa && r.akcje[r.jednorazowa]) r.akcje[r.jednorazowa].fadeOut(fade);
       for (const n of LOKO) r.akcje[n]?.fadeOut(fade);
       for (const n of ["przyspieszenie", "hamowanie"]) if (r.auto?.n === n) { r.akcje[n]?.fadeOut(fade); r.auto = undefined; }
       r.jednorazowa = klip;
-      const sx = (lustro && klip === "parada" && !r.akcje.paradaL) || (r.styl?.lewonozny && /^(strzal|podanie)/.test(klip)) ? -1 : 1; // lewonożni — lustrzany strzał/podanie
-      // lustro obejmuje też wygasającą lokomocję: cykl kroku w lustrze = ten sam cykl przesunięty o pół okresu — nogi nie „przeskakują”
-      if (sx !== r.korzen.scale.x) r.faza = ((r.faza ?? 0) + 0.5) % 1;
-      r.korzen.scale.x = sx; r.lustroDo = undefined;
     }
   } else {
     if (r.jednorazowa) {
       r.akcje[r.jednorazowa]?.fadeOut(0.2); r.jednorazowa = undefined;
-      if (r.korzen.scale.x < 0) r.lustroDo = 0.22; // lustro zdejmowane po wygaśnięciu akcji (klatkaRig) — bez przeskoku nogi kopiącej
       // wraca tylko klip dominujący wg prędkości (reszta z wagą 0) — bez mieszanki trzech klipów po każdym podaniu
       const dom = v < 1.25 ? "stoi" : v < 5.25 ? "trucht" : "sprint";
+      if (r.gen && v > 0.5) powrotDoBiegu(r, v < 2.3 ? "chod" : dom);
       for (const n of r.gen ? LOKO : ["stoi", "trucht", "sprint", "biegTylem"]) { const a = r.akcje[n]; if (!a) continue; a.enabled = true; a.play(); a.stopFading(); if (n === dom) { a.setEffectiveWeight(1); a.fadeIn(0.2); } else a.setEffectiveWeight(0); }
     }
-    if (r.gen) { lokomocjaGen(r, v, dt); return; }
+    if (r.gen) { lokomocjaGen(r, v, dt); warstwaGorna(r, dt); return; }
     // wagi biegu: 0–2,5 m/s stoi→trucht, 3,5–7 m/s trucht→sprint; tempo kroku rośnie z prędkością
     const wT = Math.min(1, Math.max(0, v / 2.5)), wS = Math.min(1, Math.max(0, (v - 3.5) / 3.5));
     // bieg tyłem: własny klip (krótkie kroki, ugięte kolana) zamiast truchtu
@@ -778,7 +813,34 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
     if (r.akcje.sprint) r.akcje.sprint.timeScale = Math.max(0.6, Math.min(1.6, v / 6.5)) * r.tempo;
     if (r.akcje.stoi) r.akcje.stoi.timeScale = r.tempo;
   }
-  void dt; // czas animacji liczy klatkaRig() przy rysowaniu
+  warstwaGorna(r, dt);
+}
+
+/** Warstwa górnej połowy ciała (łatka 1.7): klip akcji ograniczony do tułowia, rąk i głowy, nakładany na lokomocję — nogi dalej
+ *  biegną swoim cyklem (np. cieszynka w biegu: pięść, ręce w górę). Mikser uśrednia wagi, więc waga warstwy ×4 daje ~80% górnego
+ *  klipu na górze ciała i 0% na nogach (nogi nie mają ścieżek w klipie warstwy). Scena ustawia r.gornaPoza co klatkę. */
+const KOSCI_GORY = /^(spine_02|spine_03|clavicle_|upperarm_|lowerarm_|hand_|neck_01|head)/;
+const pamiecGory = new WeakMap<THREE.AnimationClip, THREE.AnimationClip>();
+const GORA_CIESZYNKI: Record<string, string> = { radosc: "radosc", radoscPiesc: "radoscPiesc", radoscSamolot: "radoscSamolot", radoscSkok: "radoscPiesc", radoscKolana: "radosc" };
+function warstwaGorna(r: Rig, dt: number) {
+  const chce = !r.jednorazowa && r.gornaPoza ? r.gornaPoza : undefined; r.gornaPoza = undefined;
+  if (chce && chce !== r.gornaCel) {
+    let baza = chce === "radosc" && r.styl ? CIESZYNKI[r.styl.cieszynka % CIESZYNKI.length] : chce; baza = GORA_CIESZYNKI[baza] ?? baza;
+    const zr = r.akcje[baza]?.getClip() ?? r.akcje.radosc?.getClip();
+    if (zr) {
+      const n = zr.name + "@gora";
+      if (!r.akcje[n]) { let c = pamiecGory.get(zr); if (!c) { c = new THREE.AnimationClip(n, zr.duration, zr.tracks.filter((t) => KOSCI_GORY.test(t.name))); pamiecGory.set(zr, c); } r.akcje[n] = r.mixer.clipAction(c); if (!/^radosc/.test(baza)) { r.akcje[n].setLoop(THREE.LoopOnce, 1); r.akcje[n].clampWhenFinished = true; } }
+      if (r.gornaKlip && r.gornaKlip !== n) r.akcje[r.gornaKlip]?.stop();
+      const a = r.akcje[n]; if (r.gornaKlip !== n || a.loop === THREE.LoopOnce || !a.isRunning()) { const w0 = r.gornaKlip === n ? a.getEffectiveWeight() : 0; a.reset(); a.setEffectiveWeight(w0); a.play(); }
+      r.gornaKlip = n; r.gornaCel = chce;
+    }
+  }
+  if (!chce) r.gornaCel = undefined;
+  if (!r.gornaKlip) return;
+  const cel = chce ? 1 : 0; r.wGora = (r.wGora ?? 0) + (cel - (r.wGora ?? 0)) * (dt > 0 ? 1 - Math.exp(-dt / 0.15) : 0);
+  const a = r.akcje[r.gornaKlip];
+  if (r.wGora < 0.01 && !chce) { a?.stop(); r.gornaKlip = r.gornaCel = undefined; r.wGora = 0; return; }
+  a?.setEffectiveWeight(4 * r.wGora);
 }
 
 /** Lokomocja z klipów generatora: stoi → chód → trucht → sprint (wagi z prędkości), bieg tyłem, krok dostawny (ruch w bok

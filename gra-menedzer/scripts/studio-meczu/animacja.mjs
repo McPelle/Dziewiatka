@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // TESTER ANIMACJI (łatka 1.7) — liczby zamiast wrażenia „kartoniady”. Mecz w czasie wirtualnym (stały krok sceny, render każdej
 // klatki), próbka __studio.animacja(): pozycja i kąt ciała każdego zawodnika oraz położenie stóp w świecie. Liczy:
-//   • poślizg stóp: średnia prędkość pozioma stopy w podporze (stopa nisko i bez ruchu w pionie) [m/s] i % podpór z poślizgiem > 0,6 m/s,
+//   • poślizg stóp (miara 2, podpora_*): prędkość punktu podparcia stopy w podporze — mediana, 90. centyl, % > 0,5 m/s, osobno w biegu
+//     i w staniu; dawna miara (poslizgStopy_ms: kostka < 10 cm) zostaje dla porównania z wcześniejszymi pomiarami,
 //   • pełzanie: % klatek, w których ciało przesuwa się 0,08–0,7 m/s (drobne „dojeżdżanie” do celu zamiast kroku albo stania),
 //   • „karton”: % klatek obrotu ciała > 1,5 rad/s przy prędkości < 0,5 m/s, w których żadna stopa się nie przestawia,
 //   • szarpnięcia obrotu: przyspieszenie kątowe ciała > 60 rad/s², migotanie kierunku (zmiana znaku ω przy |ω| > 1 w < 0,25 s).
@@ -79,9 +80,37 @@ for (let i = 2; i < probki.length; i++) {
     if (Math.abs(om2) > 1.5 && v < 0.5) { obrotKl++; if (podporaKl === 2 && stopyStoja === 2) karton++; }
   }
 }
+// —— poślizg w podporze (łatka 1.7, miara 2): podpora = najniższy punkt stopy (kostka albo przodostopie) najwyżej 3 cm nad własnym
+// minimum z ±0,7 s i bez ruchu w pionie (< 0,3 m/s); prędkość punktu podparcia = mniejsza z prędkości kostki (lądowanie na pięcie)
+// i przodostopia (odbicie z palców) — idealnie 0. Dawna miara (kostka < 10 cm) w biegu prawie nie łapała podpór.
+const podporaBieg = [], podporaStoi = [];
+{
+  const ser = new Map(); // klucz j:stopa → [{t, ky, py, kx, kz, px, pz, v}]
+  for (let i = 1; i < probki.length; i++) {
+    const B = probki[i - 1], C = probki[i], dt = C.t - B.t; if (dt <= 1e-4 || dt > 0.06 || B.p.length !== C.p.length) { ser.clear(); continue; }
+    for (let j = 0; j < C.p.length; j++) {
+      const bb = B.p[j], c = C.p[j]; if (!bb || !c || c[9] > BLISKO || c.length < 16) continue;
+      const v = Math.hypot(c[0] - bb[0], c[1] - bb[1]) / dt; if (v > 15) continue;
+      for (const [s, ko, po] of [[0, 3, 10], [1, 6, 13]]) { const k = j + ":" + s; if (!ser.has(k)) ser.set(k, []); ser.get(k).push({ t: C.t, ky: c[ko + 1], py: c[po + 1], kx: c[ko], kz: c[ko + 2], px: c[po], pz: c[po + 2], v }); }
+    }
+  }
+  for (const arr of ser.values()) {
+    for (let i = 1; i < arr.length; i++) {
+      const a = arr[i - 1], b = arr[i], dt = b.t - a.t; if (dt <= 1e-4 || dt > 0.06) continue;
+      let mk = Infinity, mp = Infinity; for (let q = Math.max(0, i - 21); q < Math.min(arr.length, i + 22); q++) { mk = Math.min(mk, arr[q].ky); mp = Math.min(mp, arr[q].py); }
+      const podK = b.ky < mk + 0.03 && a.ky < mk + 0.03 && Math.abs(b.ky - a.ky) / dt < 0.3, podP = b.py < mp + 0.03 && a.py < mp + 0.03 && Math.abs(b.py - a.py) / dt < 0.3;
+      if (!podK && !podP) continue;
+      const vk = podK ? Math.hypot(b.kx - a.kx, b.kz - a.kz) / dt : Infinity, vp = podP ? Math.hypot(b.px - a.px, b.pz - a.pz) / dt : Infinity, vs = Math.min(vk, vp);
+      if (b.v > 1) podporaBieg.push(vs); else if (b.v < 0.3) podporaStoi.push(vs);
+    }
+  }
+}
+const kw = (x, q) => { if (!x.length) return null; const s = [...x].sort((a, b) => a - b); return +s[Math.min(s.length - 1, Math.floor(q * s.length))].toFixed(3); };
 const pr = (x, n) => +((x * 100) / Math.max(1, n)).toFixed(2);
 const w = { data: new Date().toISOString(), etykieta: ETY, strona: STRONA, probek: probki.length, klatkiPostaci: klatki, bledy,
   poslizgStopy_ms: +(poslizgSuma / Math.max(1, podpory)).toFixed(3), poslizgDuzy_proc: pr(poslizgDuzy, podpory), pelzanie_proc: pr(pelz, klatki), ruch_proc: pr(ruchome, klatki),
+  podpora_bieg_n: podporaBieg.length, podpora_bieg_med_ms: kw(podporaBieg, 0.5), podpora_bieg_p90_ms: kw(podporaBieg, 0.9), podpora_bieg_poslizg_proc: pr(podporaBieg.filter((x) => x > 0.5).length, podporaBieg.length),
+  podpora_stoi_n: podporaStoi.length, podpora_stoi_med_ms: kw(podporaStoi, 0.5), podpora_stoi_p90_ms: kw(podporaStoi, 0.9),
   obrotWMiejscu_kl: obrotKl, karton_proc_obrotow: pr(karton, obrotKl), szarpniecia_obrotu_proc: pr(szarp, klatki), migotanie_kierunku: migot };
 fs.writeFileSync(path.join(WY, "animacja.json"), JSON.stringify(w, null, 1)); fs.appendFileSync(path.join(WY, "animacja_historia.jsonl"), JSON.stringify(w) + "\n");
 log(JSON.stringify(w));

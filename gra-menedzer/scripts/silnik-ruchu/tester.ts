@@ -2,8 +2,21 @@
 //   npx tsx scripts/silnik-ruchu/tester.ts
 // Sprawdza: strefę martwą (drobne korekty celu nie wprawiają w ruch), dobieg bez przestrzelenia i bez pełzania, granice
 // przyspieszenia/hamowania (człowiek ~6–9 m/s²), promień skrętu w sprincie, prędkość kątową ciała, bieg tyłem przodem do piłki
-// bez migotania trybu, niezależność od kroku czasu (30 i 60 kl./s).
+// bez migotania trybu, niezależność od kroku czasu (30 i 60 kl./s); pęd we wślizgu i upadku (pedCiala); wspólny moduł obu karier
+// (sledzenie: tryb menedżera i tryb zawodnika); na modelu z gry: lustrzane klipy = odbicie postaci, dopasowanie ruchu, warstwa górna.
 import { krokRuchu, kierunekLokalny, nowyStanRuchu, obrotCiala, type OpcjeRuchu } from "../../src/ui/three/ruch3d/sterowanie";
+import { krokPedu, nowyPed } from "../../src/ui/three/ruch3d/pedCiala";
+import { ustawSledzonego, sledzony, rejestrujStan, stanZawodnika, sterowanieZewnetrzne, celZewnetrzny, wyczyscSledzenie } from "../../src/ui/three/ruch3d/sledzenie";
+import { lustrzanyKlip, lustrzanaNazwa, ustawSzkieletWzorcowy } from "../../src/ui/three/ruch3d/lustroKlipow";
+import { cechyRigu, najlepszaChwila, wybierzWariant } from "../../src/ui/three/ruch3d/dopasowanieRuchu";
+import { animujModel, stylZDna, type Rig } from "../../src/ui/three/pilkarzModel";
+import { PILKARZ_GLB } from "../../src/ui/three/modelPilkarza";
+import { wczytajGlb } from "./glbNode";
+import * as THREE from "three";
+import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import fs from "node:fs";
+import path from "node:path";
 
 let bledy = 0;
 const ok = (w: boolean, opis: string, x?: unknown) => { console.log(`${w ? "OK  " : "BŁĄD"} ${opis}${x !== undefined ? ` — ${typeof x === "number" ? x.toFixed(3) : JSON.stringify(x)}` : ""}`); if (!w) bledy++; };
@@ -61,5 +74,78 @@ for (const fps of [30, 60]) {
 // 11. pauza (dt = 0): brak ruchu
 { const s = nowyStanRuchu(0); s.vx = 3; const d = krokRuchu(s, 0, 10, 0, { vmax: 8, patrz: 0 }); ok(d.x === 0 && d.z === 0, "pauza: bez przesunięcia"); }
 
-console.log(bledy ? `\n${bledy} błędów` : "\nwszystko OK");
-process.exit(bledy ? 1 : 0);
+// 12. pęd całego ciała (ruch3d/pedCiala): wślizg z 7 m/s — ślizg 3–7 m, w fazie wstawania stoi; upadek z 6 m/s — 0,8–2 m
+{ const p = nowyPed("wslizg", 0, 7, 0); let z = 0, vWst = 0; for (let t = 0; t < 1.3; t += 1 / 30) { z += krokPedu(p, 1 / 30, 1.3)[1]; if (t > 1.3 * 0.8) vWst = Math.max(vWst, p.v); }
+  ok(z > 3 && z < 7, "wślizg z 7 m/s: długość ślizgu [m]", z); ok(vWst < 0.3, "wślizg: wstawanie bez jazdy po trawie, v [m/s]", vWst);
+  const u = nowyPed("upadek", 6, 0, 0); let x = 0; for (let t = 0; t < 1.2; t += 1 / 30) x += krokPedu(u, 1 / 30)[0]; ok(x > 0.8 && x < 2, "upadek z 6 m/s: przesunięcie z pędem [m]", x); ok(u.v === 0, "upadek: na końcu leży bez ruchu");
+  const s0 = nowyPed("wslizg", 0, 0, Math.PI / 2); let d = 0; for (let t = 0; t < 1.3; t += 1 / 30) d += krokPedu(s0, 1 / 30, 1.3)[0]; ok(d > 1, "wślizg z miejsca: wybicie w stronę ciała [m]", d); }
+// 13. wspólny moduł obu karier (ruch3d/sledzenie): tryb menedżera (nikt nie śledzony, cel z symulacji) i tryb zawodnika
+//     (śledzony + cel od gracza) — ta sama fizyka biegu; po oddaniu sterowania zawodnik wraca do celu z symulacji
+{
+  wyczyscSledzenie();
+  const krokMeczu = (id: string, s: ReturnType<typeof nowyStanRuchu>, poz: { x: number; z: number }, celSym: { x: number; z: number }) => {
+    const c = celZewnetrzny(id) ?? celSym; const d = krokRuchu(s, c.x - poz.x, c.z - poz.z, 1 / 30, { vmax: 8, patrz: 0 }); poz.x += d.x; poz.z += d.z; obrotCiala(s, 1 / 30, { vmax: 8, patrz: 0 }); rejestrujStan(id, poz.x, poz.z, s);
+  };
+  // tryb menedżera
+  const sA = nowyStanRuchu(0), pA = { x: 0, z: 0 }; for (let i = 0; i < 150; i++) krokMeczu("z1", sA, pA, { x: 0, z: 15 });
+  ok(sledzony() === null && Math.abs(pA.z - 15) < 0.2, "tryb menedżera: bez śledzenia, zawodnik dobiega do celu z symulacji [m]", pA.z);
+  ok(stanZawodnika("z1")?.z === pA.z, "tryb menedżera: stan zawodnika dostępny dla kamery");
+  // tryb zawodnika: ten sam zawodnik, sterowanie gracza w bok
+  ustawSledzonego("z1"); sterowanieZewnetrzne("z1", { x: 10, z: 15 });
+  for (let i = 0; i < 150; i++) krokMeczu("z1", sA, pA, { x: 0, z: 15 });
+  ok(sledzony() === "z1" && Math.abs(pA.x - 10) < 0.2, "tryb zawodnika: zawodnik idzie do celu gracza [m]", pA.x);
+  const sB = nowyStanRuchu(0), pB = { x: 0, z: 0 }, sC = nowyStanRuchu(0), pC = { x: 0, z: 0 }; sterowanieZewnetrzne("z2", { x: 0, z: 15 });
+  let maxR = 0; for (let i = 0; i < 90; i++) { krokMeczu("z2", sB, pB, { x: 99, z: 99 }); krokMeczu("z3", sC, pC, { x: 0, z: 15 }); maxR = Math.max(maxR, Math.hypot(pB.x - pC.x, pB.z - pC.z)); }
+  ok(maxR < 1e-9, "jeden silnik: ruch sterowany przez gracza = ruch z symulacji przy tym samym celu (różnica [m])", maxR);
+  sterowanieZewnetrzne("z1", null); for (let i = 0; i < 150; i++) krokMeczu("z1", sA, pA, { x: 0, z: 15 });
+  ok(Math.abs(pA.x) < 0.2, "oddanie sterowania: zawodnik wraca do celu z symulacji [m]", pA.x);
+  wyczyscSledzenie(); ok(sledzony() === null && !stanZawodnika("z1") && !celZewnetrzny("z2"), "po meczu: śledzenie wyczyszczone");
+}
+
+// —— na prawdziwym modelu (GLB z gry): lustrzane klipy, dopasowanie ruchu, warstwa górna, akcje animujModel
+(async () => {
+  const g = await wczytajGlb(PILKARZ_GLB); ustawSzkieletWzorcowy(g.scene);
+  const mod = await import("../../src/ui/three/zasoby/ruchStudioKlipy");
+  const bin = fs.readFileSync(path.resolve(__dirname, "../../public3d", mod.RUCH_STUDIO_PLIK.replace(/^3d\//, "")));
+  const studio: THREE.AnimationClip[] = await new Promise((okk, zle) => new GLTFLoader().parse(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength), "", (x) => okk(x.animations), zle));
+  // 14. lustro klipu = odbicie postaci (stawy co do milimetra) dla wszystkich klipów gry i studia
+  let maxB = 0, n = 0, gorszy = "";
+  const A = SkeletonUtils.clone(g.scene), B = SkeletonUtils.clone(g.scene); A.scale.x = -1;
+  const kosciA: THREE.Object3D[] = []; A.traverse((o) => { if ((o as THREE.Bone).isBone) kosciA.push(o); }); const kosciB = kosciA.map((o) => B.getObjectByName(lustrzanaNazwa(o.name))!);
+  const va = new THREE.Vector3(), vb = new THREE.Vector3();
+  for (const clip of [...g.animations, ...studio]) {
+    const lc = lustrzanyKlip(clip); if (!lc) { ok(false, "brak lustra " + clip.name); continue; } n++;
+    const ma = new THREE.AnimationMixer(A), mb = new THREE.AnimationMixer(B); ma.clipAction(clip).play(); mb.clipAction(lc).play();
+    for (let t = 0; t <= clip.duration; t += Math.max(0.1, clip.duration / 8)) { ma.setTime(t); mb.setTime(t); A.updateMatrixWorld(true); B.updateMatrixWorld(true);
+      for (let i = 0; i < kosciA.length; i++) { const d = kosciA[i].getWorldPosition(va).distanceTo(kosciB[i].getWorldPosition(vb)); if (d > maxB) { maxB = d; gorszy = clip.name; } } }
+    ma.stopAllAction(); mb.stopAllAction(); ma.uncacheRoot(A); mb.uncacheRoot(B);
+  }
+  ok(maxB < 0.002, `lustrzane klipy (${n}): stawy jak w odbiciu postaci, maks. różnica [m] (${gorszy || "—"})`, maxB);
+  // 15. dopasowanie ruchu: poza truchtu odnajduje własną fazę; krótkie podanie w biegu — wariant nogi (klip / lustro) i chwila startu
+  //     bliższe obecnej pozie niż zawsze ta sama noga od t = 0
+  { const tr = g.animations.find((c) => c.name === "trucht")!, pod = g.animations.find((c) => c.name === "podanie")!, podL = lustrzanyKlip(pod)!;
+    const R = SkeletonUtils.clone(g.scene), mx = new THREE.AnimationMixer(R), a = mx.clipAction(tr); a.play();
+    let d0 = 0, d1 = 0, k = 0, lewa = 0, samo = 0;
+    for (let f = 0; f < 1; f += 0.05) { mx.setTime(f * tr.duration); const c = cechyRigu(R)!; d0 += najlepszaChwila(pod, c, 0, 0)![1];
+      const w = wybierzWariant([pod, podL], c, 0, 0.15, 0.6)!; d1 += w.d; if (w.i) lewa++; k++;
+      const s = najlepszaChwila(tr, c)!; samo = Math.max(samo, Math.min(Math.abs(s[0] - f * tr.duration), tr.duration - Math.abs(s[0] - f * tr.duration))); }
+    ok(samo < 0.05, "dopasowanie: poza truchtu odnajduje własną fazę klipu (błąd [s])", samo);
+    ok(d1 < d0 * 0.9 && lewa > 0 && lewa < k, `dopasowanie: podanie w biegu bliżej pozy (śr. odległość cech ${(d0 / k).toFixed(2)} → ${(d1 / k).toFixed(2)}, lewą nogą w ${lewa}/${k} faz)`, d1 / d0); }
+  // 16. animujModel: lewonożny strzela lustrzanym KLIPEM (postać nie jest odbita), warstwa górna nie rusza nóg
+  { const rig = (dna: number) => { const korzen = SkeletonUtils.clone(g.scene), gg = new THREE.Group(); gg.add(korzen); const mixer = new THREE.AnimationMixer(korzen), akcje: Record<string, THREE.AnimationAction> = {};
+      for (const c of g.animations) { const a = mixer.clipAction(c); akcje[c.name] = a; if (!/^(trucht|sprint|stoi|chod|radosc|biegTylem|krokBoczny|sprintLuk|bramkarzGotowy)/.test(c.name) || c.name === "radoscKolana") { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } }
+      for (const nn of ["stoi", "chod", "trucht", "sprint", "biegTylem"]) { akcje[nn].play(); akcje[nn].setEffectiveWeight(nn === "stoi" ? 1 : 0); akcje[nn].timeScale = 0; }
+      return { korzen, mixer, akcje, lustro: false, kosci: {}, ost: 0, tempo: 1, postawa: [], g: gg, gen: true, faza: 0, styl: { ...stylZDna(dna), lewonozny: false, cieszynka: 2 } } as unknown as Rig; };
+    const L = rig(11); L.styl!.lewonozny = true; animujModel(L, "strzal", 0, 1 / 30);
+    ok(L.jednorazowa === "strzal@lustro" && L.korzen.scale.x === 1, "lewonożny: lustrzany klip strzału, postać bez odbicia (numer na plecach czytelny)", L.jednorazowa);
+    const P = rig(12); animujModel(P, "strzal", 0, 1 / 30); ok(P.jednorazowa === "strzal", "prawonożny: zwykły klip strzału");
+    const X = rig(13), Y = rig(13);
+    for (let i = 0; i < 40; i++) { for (const r of [X, Y]) { if (r === X) r.gornaPoza = "radosc"; animujModel(r, "bieg", 4, 1 / 30); r.faza = (i * 0.04) % 1; for (const nn of ["chod", "trucht", "sprint"]) r.akcje[nn].time = r.faza * r.akcje[nn].getClip().duration; r.mixer.update(1 / 30); } }
+    let dN = 0, dG = 0; for (const nn of ["thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r", "pelvis"]) dN = Math.max(dN, X.korzen.getObjectByName(nn)!.quaternion.angleTo(Y.korzen.getObjectByName(nn)!.quaternion));
+    for (const nn of ["upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r"]) dG = Math.max(dG, X.korzen.getObjectByName(nn)!.quaternion.angleTo(Y.korzen.getObjectByName(nn)!.quaternion));
+    ok(dN < 2e-3 && dG > 0.3, `cieszynka w biegu (warstwa górna): nogi jak w biegu (${dN.toExponential(1)} rad), ręce w cieszynce [rad]`, dG);
+    X.gornaPoza = undefined; for (let i = 0; i < 30; i++) { animujModel(X, "bieg", 4, 1 / 30); X.mixer.update(1 / 30); } ok(!X.gornaKlip, "warstwa górna wygasa, gdy scena jej nie ustawia");
+    const K = rig(14); for (let i = 0; i < 5; i++) { animujModel(K, "przyjecieKlatka", 5, 1 / 30); K.mixer.update(1 / 30); } ok(!K.jednorazowa && K.gornaKlip === "przyjecieKlatka@gora", "przyjęcie klatką w biegu: tylko górna połowa, nogi biegną", K.gornaKlip); }
+  console.log(bledy ? `\n${bledy} błędów` : "\nwszystko OK");
+  process.exit(bledy ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
