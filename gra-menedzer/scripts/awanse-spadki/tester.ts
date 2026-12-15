@@ -39,6 +39,8 @@ const TABELA: Record<string, { przybywa: number; spadekBazowy: number; zrodlo: s
   "POM:IV>OKR": { przybywa: 4, spadekBazowy: 3, zrodlo: "PomZPN uchw. 145/Z/2025 art. 2, 6 (3 mistrzów okręgówek + zwycięzca turnieju 3 wicemistrzów i najlepszej 3. drużyny; spadają 16.–18. ± zależne)" },
   "POM:OKR>A": { przybywa: 3, spadekBazowy: 2, zrodlo: "PomZPN uchw. 145/Z/2025 art. 3, 7 (2 mistrzów klas A + zwycięzca dwumeczu wicemistrzów; spadają 15.–16. ± zależne)" },
   "POM:A>B": { przybywa: -1, spadekBazowy: 2, zrodlo: "PomZPN uchw. 145/Z/2025 art. 4, 8 (spadają 13.–14.; Słupsk: ostatni)", podokregi: [[/Słupsk/, { spadekBazowy: 1 }]] },
+  "SLA:IV>V": { przybywa: 3, spadekBazowy: 2, zrodlo: "Śl. ZPN reg. IV ligi 2026/27 § 12 (2 mistrzów V ligi + zwycięzca dwumeczu wicemistrzów; spadają 17.–18., o 1 mniej przy awansie wicemistrza IV ligi)" },
+  "LUBL:IV>OKR": { przybywa: 5, spadekBazowy: 4, zrodlo: "LZPN zał. 7 2026/27 pkt 2 (4 mistrzów okręgówek + zwycięzca baraży wicemistrzów; spadają 13.–16., najwyżej sklasyfikowany spadkowicz utrzymuje się przy awansie wicemistrza)" },
 };
 
 function mulberry32(a: number) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

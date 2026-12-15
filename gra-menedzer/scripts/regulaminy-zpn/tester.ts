@@ -194,7 +194,9 @@ function symuluj(sc: Sciezka, ziarno: number, st: Stat): string[] {
         if (r.baraz) st.baraze++;
         // 2) spadki
         const minEf = r.zmniejszaAwansWyzej && sl0 ? Math.max(0, r.spadekMin - Math.max(0, sl0.wGore - (i === 4 ? 1 : reg[i - 1]?.awans ?? sl0.wGore))) : r.spadekMin; // PomZPN art. 6–8
-        if (spadli.length < minEf && r.baraz?.vsWyzsza !== "pierwszySpadkowy" && r.uzupelnienie !== "utrzymanie") out.push(`${tag}: ${nazwaG} — spadło ${spadli.length} < minimum ${minEf}`);
+        // minimum spadków liczy także drużyny wycofane po sezonie (zdegradowane — w `spadli` pominięte, bo nie grają w lidze niżej)
+        const spadliZWycof = gora.filter((id) => !po[i].has(id) && !po[i - 1]?.has(id) && (s.kluby[id]?.poziom ?? 0) > i + 1).length;
+        if (spadliZWycof < minEf && r.baraz?.vsWyzsza !== "pierwszySpadkowy" && r.uzupelnienie !== "utrzymanie") out.push(`${tag}: ${nazwaG} — spadło ${spadliZWycof} < minimum ${minEf}`);
         if (spadli.length === zG.spadek) st.spadekRowny++;
         // prognoza vs silnik: przy tych samych danych wejściowych (awanse, przybysze, spadkowicze z góry, awanse wyżej) liczba spadków
         // MUSI się zgadzać; inne wejście = skutek baraży lub wycofań (wynik nieznany przed ich rozegraniem) — rozbieżność dopuszczalna

@@ -102,7 +102,7 @@ export function prognozaGranic(s: StanGry, tabele: string[][], opcje: { bazowo?:
       }
       const ileSpada = Math.max(0, Math.min(gorna.length - 2, bilans));
       spadaja = kandydaci.slice(kandydaci.length - ileSpada);
-      minSpadek = reg ? spadekMinEfekt(s, i, reg, wGore.length) : 0;
+      minSpadek = reg ? (opcje.bazowo ? reg.spadekMin : spadekMinEfekt(s, i, reg, wGore.length)) : 0; // przed 1. kolejką: bez korekty za baraże (wynik nieznany)
       if (reg && reg.uzupelnienie !== "utrzymanie" && spadaja.length < minSpadek) spadaja = kandydaci.slice(kandydaci.length - Math.min(minSpadek, kandydaci.length - 2));
       const bilansSpadkow = Math.min(ileSpada, bilans);
       if (reg && reg.uzupelnienie !== "utrzymanie" && (!klasaZmienna(nazwaG) || LICZEBNOSC_STALA) && spadaja.length > bilansSpadkow) {
