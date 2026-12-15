@@ -40,15 +40,18 @@ export function krokOperatora(st: StanOperatora, dt: number, bx: number, bz: num
   if (Math.hypot(vbx, vbz) > 45 && Math.hypot(vbx, vbz) * dt < 8) { vbx = 0; vbz = 0; st.bvx = 0; st.bvz = 0; } // piłka przestawiona o kilka m (stały fragment) — bez wyprzedzenia, bez cięcia
   else if (Math.hypot(vbx, vbz) > 45) { // teleport piłki (ustawienie do wznowienia, nowa akcja): realizator tnie — kadr od razu na piłce
     st.bvx = 0; st.bvz = 0; st.vx = 0; st.vz = 0; st.vf = 0; st.x = bx * 0.92; st.z = bz * 0.45; st.fov = fovBazowy(bx, 0, o); st.ciecie = true; return st; }
-  const a = 1 - Math.exp(-dt / 0.35); st.bvx += (vbx - st.bvx) * a; st.bvz += (vbz - st.bvz) * a;
-  // wyprzedzenie: ~0,5 s lotu piłki wzdłuż boiska (maks. 9 m), mniej w poprzek; nie poza linie
-  const lx = Math.max(-9, Math.min(9, st.bvx * 0.5)), lz = Math.max(-4, Math.min(4, st.bvz * 0.3));
+  // 1.7: prędkość wygładzona dłużej (0,5 s), wyprzedzenie 0,4 s z miękkim limitem (tanh), panorama 0,45 s, łagodniejsza strefa martwa.
+  // Wcześniej (0,35 s, 0,5 s, twardy limit) człon wyprzedzenia wzmacniał zmiany prędkości piłki ok. 2,4× i przy dzisiejszych
+  // przebiegach meczu (krótsze, częstsze podania) kadr operatora szarpał tak samo jak dawny lerp (tester mecz-aaa)
+  const a = 1 - Math.exp(-dt / 0.5); st.bvx += (vbx - st.bvx) * a; st.bvz += (vbz - st.bvz) * a;
+  // wyprzedzenie: ~0,4 s lotu piłki wzdłuż boiska (do 9 m, miękko), mniej w poprzek; nie poza linie
+  const lx = 9 * Math.tanh(st.bvx * 0.4 / 9), lz = 4 * Math.tanh(st.bvz * 0.3 / 4);
   let cx = Math.max(-DLp, Math.min(DLp, bx + lx)) * 0.92, cz = Math.max(-SZp, Math.min(SZp, bz + lz)) * 0.45;
   // strefa martwa: drobny ruch piłki przy stojącym kadrze nie rusza kamerą (miękko — bez progu)
   const dx = cx - st.x, mz = Math.min(1, Math.abs(dx) / 2.2);
   const stoi = 1 - Math.min(1, Math.max(0, (Math.abs(st.vx) - 0.6) / 1.4)); // kadr stoi → strefa martwa działa (płynne przejście, bez progu)
-  cx = st.x + dx * (1 - stoi * (0.65 - 0.65 * mz * mz));
-  [st.x, st.vx] = tlumienie(st.x, st.vx, cx, 0.5, dt, 28);
+  cx = st.x + dx * (1 - stoi * (0.4 - 0.4 * mz * mz));
+  [st.x, st.vx] = tlumienie(st.x, st.vx, cx, 0.45, dt, 28);
   [st.z, st.vz] = tlumienie(st.z, st.vz, cz, 0.7, dt, 12);
   [st.fov, st.vf] = tlumienie(st.fov, st.vf, fovBazowy(bx, Math.hypot(st.bvx, st.bvz), o), 0.9, dt, 12);
   return st;

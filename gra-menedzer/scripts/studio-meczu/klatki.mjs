@@ -2,7 +2,7 @@
 // KLATKI RUCHU (łatka 1.7) — sekwencje kolejnych klatek meczu w stałym kroku czasu sceny (domyślnie 1/30 s), do oceny
 // płynności animacji „przed/po” i do wideo. Kamera z przycisków meczu (Kamera zawodnika, Zbliżenie, TV); każda klatka to
 // render z pętli meczu (__studio.zrzut), więc programowy render (SwiftShader) nie zmienia tempa: scena idzie krok po kroku.
-//   node scripts/studio-meczu/klatki.mjs --strona <build> --wyjscie <katalog> [--klatek 90] [--dt 0.0333] [--kamery zawodnik,blisko,tv] [--wideo]
+//   node scripts/studio-meczu/klatki.mjs --strona <build> --wyjscie <katalog> [--klatek 90] [--dt 0.0333] [--kamery zawodnik,blisko,tv] [--wideo] [--cieszynka 1]
 // Wynik: <wyjście>/<kamera>/k_000.png…, arkusz <kamera>.png (co 6. klatka) i — z --wideo — <kamera>.mp4 (ffmpeg, 30 kl./s).
 import fs from "node:fs";
 import path from "node:path";
@@ -13,7 +13,7 @@ const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? proces
 const WY = path.resolve(arg("--wyjscie", katalogRoboczy("studio_meczu/klatki"))); fs.mkdirSync(WY, { recursive: true });
 const STRONA = path.resolve(arg("--strona", katalogRoboczy("studio_grafiki/szybki")));
 const N = +arg("--klatek", 90), DT = +arg("--dt", 1 / 30), KAM = arg("--kamery", "zawodnik,blisko,tv").split(","), WIDEO = process.argv.includes("--wideo");
-const PR = arg("--profil", "desktop");
+const PR = arg("--profil", "desktop"), CIESZ = arg("--cieszynka", null) == null ? null : +arg("--cieszynka", "1"); // --cieszynka N: przed nagraniem gol i cieszynka typu N (__studio.cieszynka)
 const PRZYCISK = { zawodnik: "Kamera zawodnika", blisko: "Zbliżenie", tv: "📺 TV", bramka: "Zza bramki" };
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const { chromium } = playwright();
@@ -36,9 +36,17 @@ const ok = await szybkiMecz(p, { log });
 if (!ok) { log("brak sceny"); process.exit(2); }
 // płótno meczu w widoku (IntersectionObserver: poza ekranem scena nie rysuje), mecz w tempie 1× (start jest pauzą)
 await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); await p.waitForTimeout(800);
-if (!(await p.getByText("1×").first().click({ timeout: 15000 }).then(() => true).catch(() => false))) log("  ⚠ brak przycisku 1× — mecz może stać");
-await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
-await p.waitForTimeout(10000);
+// obciążona maszyna: przycisk tempa bywa gotowy później, a pierwszy klik potrafi nie ruszyć meczu — sprawdzamy, czy zawodnicy się ruszają
+const ruchMeczu = () => p.evaluate(() => window.__studio?.ruch?.()?.p ?? []);
+for (let i = 0; i < 6; i++) {
+  await p.getByText("1×").first().click({ timeout: 15000 }).catch(() => log("  ⚠ brak przycisku 1×"));
+  await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
+  const a = await ruchMeczu(); await p.waitForTimeout(4000); const b2 = await ruchMeczu();
+  const ruch = a.reduce((s, q, j) => s + (b2[j] ? Math.hypot(q[0] - b2[j][0], q[1] - b2[j][1]) : 0), 0);
+  if (ruch > 3) { log(`  mecz w toku (ruch zawodników ${ruch.toFixed(1)} m / 4 s)`); break; }
+  log("  ⚠ mecz stoi — ponawiam 1×");
+}
+await p.waitForTimeout(6000);
 await p.evaluate(() => { window.__wirtualny = true; });
 await p.waitForTimeout(500);
 // jedna klatka: krok czasu i render (pauza/przerwa rysuje co 3. klatkę — wtedy kolejne kroki aż do renderu, maks. 6)
@@ -52,7 +60,8 @@ const klik = async (t) => {
 };
 for (const k of KAM) {
   if (!(await klik(PRZYCISK[k] ?? k))) log("  brak przycisku", k);
-  for (let i = 0; i < 20; i++) await zrzut(); // kamera dojeżdża
+  if (CIESZ != null) { const kto = await p.evaluate((t) => window.__studio?.cieszynka?.(t, "brak") ?? null, CIESZ); log(`  cieszynka ${CIESZ}: ${kto ?? "—"}`); }
+  for (let i = 0; i < (CIESZ != null ? 4 : 20); i++) await zrzut(); // kamera dojeżdża
   const kat = path.join(WY, k); fs.mkdirSync(kat, { recursive: true });
   for (let i = 0; i < N; i++) {
     const url = await zrzut();

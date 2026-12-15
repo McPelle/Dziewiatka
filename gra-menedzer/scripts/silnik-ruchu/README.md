@@ -24,8 +24,17 @@ w grze. Bez Mixamo, bez animacji z innych gier.
   przyspieszenie malejące z prędkością i z bezwładnością sylwetki, ograniczone przyspieszenie dośrodkowe (łuk), obrót ciała
   sprężyną krytycznie tłumioną z limitem prędkości kątowej, tryb ciała z histerezą (bieg tyłem / krok dostawny przodem do piłki).
 * **`pilkarzModel.lokomocjaGen`**: ciągłe mieszanie przód / bok / tył z lokalnego kierunku ruchu, kroki w miejscu przy obrocie
-  (faza kroku z łuku stóp, krok dostawny w stronę obrotu), lustro lewonożnych z przesunięciem fazy o pół cyklu i zdejmowane po
-  wygaśnięciu akcji.
+  (faza kroku z łuku stóp, krok dostawny w stronę obrotu).
+* **`ruch3d/lustroKlipow.ts`**: lustrzane KLIPY (lewonożni, parada bez klipów stron) zamiast odbicia całej postaci `scale.x = −1`
+  — numer i nazwisko na plecach, herb i fryzura nie odwracają się, faza kroku nie przeskakuje. Wzór na macierzach kości względem
+  pozy spoczynkowej (bez założeń o osiach rigu); zgodność z odbiciem postaci co do milimetra dla wszystkich 298 klipów.
+* **`ruch3d/dopasowanieRuchu.ts`** (lekki „motion matching”): cechy = obie stopy względem miednicy w długościach nogi; start
+  akcji w biegu z chwili klipu najbliższej obecnej pozie (do 0,15 s, kontakt z piłką w tej samej chwili — klip zwalnia), krótkie
+  podanie po ziemi nogą wolną w danej fazie kroku (klip albo jego lustro), powrót do biegu w fazie zgodnej z końcem akcji.
+* **Warstwa górnej połowy ciała** (`warstwaGorna`): tułów, ręce i głowa z klipu akcji, nogi dalej z lokomocji — cieszynka w biegu
+  (strzelec i dobiegający koledzy), przyjęcie klatką w biegu bez zatrzymania.
+* **`ruch3d/pedCiala.ts`**: pęd całego ciała — wślizg (wybicie, ślizg z tarciem μ≈0,75, wstawanie w miejscu, bez skrętu),
+  upadek po faulu z pędem (≈1,2 m z 6 m/s) zamiast zatrzymania w jednej klatce.
 * **`patrzGlowa`**: szyja (40%) i głowa śledzą piłkę z limitami i wygładzeniem; obrót liczony w świecie z kierunku twarzy kości
   głowy (bez założeń o osiach rigu); w akcjach głowę prowadzi klip.
 * **LOD szkieletów**: odległość „ekranowa” (zoom obiektywu), fazy pominięć rozłożone na postacie; IK stóp na telefonie dla
@@ -36,11 +45,13 @@ w grze. Bez Mixamo, bez animacji z innych gier.
 ## Testy
 
 ```bash
-npx tsx scripts/silnik-ruchu/tester.ts                       # fizyka sterowania (strefa martwa, dobieg, łuk, obrót, bieg tyłem)
+npx tsx scripts/silnik-ruchu/tester.ts                       # sterowanie, pęd, oba tryby modułu, lustro, dopasowanie, warstwa górna (model z gry)
 bash scripts/studio-grafiki/szybki.sh <build>                # szybki build strony
 node scripts/studio-meczu/plynnosc.mjs --strona <build> --profile iphone,android   # FPS, czas klatki, koszt szkieletów (rigi_ms)
 node scripts/studio-meczu/klatki.mjs --strona <build> --wyjscie <kat> --kamery zawodnik,blisko --wideo   # klatki/wideo 30 kl./s
 node scripts/studio-meczu/ruch.mjs --strona <build>          # skoki / szarpnięcia pozycji postaci
+node scripts/studio-meczu/animacja.mjs --strona <build>      # poślizg stopy w podporze, pełzanie, „karton”, szarpnięcia obrotu
+node scripts/studio-meczu/klatki.mjs --strona <build> --kamery blisko --cieszynka 1 --wideo   # cieszynka w biegu
 ```
 
 ## Wspólny moduł (kariera menedżera i kariera zawodnika, 2.0.x)
@@ -49,20 +60,14 @@ Silnik ruchu nie zakłada menedżerskiej kamery ani sterowania. `src/ui/three/ru
 (kamera „Kamera zawodnika” trzyma się wybranego, jego szkielet ma pełną jakość animacji bez względu na odległość),
 `stanZawodnika(id)` (pozycja, prędkość, kąt ciała, ω, tryb ciała — pod kamerę z oczu zawodnika w 2.0.3) oraz
 `sterowanieZewnetrzne(id, cel)` (cel ruchu od gracza zamiast z symulacji; fizyka biegu i animacje te same).
+Tester sprawdza oba tryby: menedżer (nikt nie śledzony, cel z symulacji) i zawodnik (śledzony + cel od gracza) — ruch przy tym
+samym celu jest identyczny, po oddaniu sterowania zawodnik wraca do celu z symulacji. Pęd ciała, lustro i dopasowanie ruchu
+działają tak samo dla każdego zawodnika, niezależnie od tego, kto nim steruje.
 
-## Status (wstrzymane 2026-12-15 — przed 1.7 idą łatki 2.0.x kariery zawodnika)
+## Kamera operatora TV (przy okazji 1.7)
 
-Zrobione (gałąź `claude/latka17-silnik3d`, etapy 1–4):
-- pomiar kosztu szkieletów (`rigi_ms/rigi_n/rigi_pominiete`) i klatki w czasie wirtualnym (`scripts/studio-meczu/klatki.mjs`, `animacja.mjs`);
-- `src/ui/three/ruch3d/sterowanie.ts` — przyspieszenie/hamowanie z profilem dojazdu, obrót sprężyną krytycznie tłumioną, histereza, hamowanie pod klipem akcji;
-- mieszanie lokomocji wg prędkości i kierunku (przód/tyłem/bokiem, obrót w miejscu), głowa na piłkę ze skanowaniem, IK stóp z bliska, LOD szkieletów z rozłożeniem pomijania, poprawka lustra lewonożnych;
-- prowadzenie piłki zsynchronizowane z fazą kroku;
-- `src/ui/three/ruch3d/sledzenie.ts` — API śledzenia/sterowania wybranym zawodnikiem (pod 2.0.3).
-- wyniki: szarpnięcia obrotu 2,29% → 0,13%, pełzanie 0,29% → 0,16%; iPhone (CPU 4×, SwiftShader) p95 463 → 374 ms, szkielety 4,97 → 3,86 ms/klatkę.
-
-Zostaje do wznowienia 1.7:
-- pomiar Android przed/po do powtórki na nieobciążonej maszynie; klatki „po” z rozgrywką do `zrzuty_17/po` (ostatni przebieg złapał pauzę przy rozpoczęciu);
-- warstwy akcji (góra/dół ciała), root motion wślizgu i upadku, cieszynka w ruchu;
-- lustrzane klipy zamiast `scale.x = -1`, dopasowanie ruchu (motion matching) przez `dopasowanieRuchu`;
-- lepsza metryka poślizgu stóp (obecna zawyżona w biegu);
-- znane, niezwiązane z 1.7: 2 porażki testera mecz-aaa („kamera operatora płynniejsza niż dawny lerp”) były już przed zmianami.
+Tester `scripts/mecz-aaa` wymagał, by panorama operatora była płynniejsza niż dawny lerp — przestało to działać (2 porażki)
+jeszcze przed 1.7: przy dzisiejszych przebiegach meczu (krótsze, częstsze podania) człon wyprzedzenia operatora (0,5 s prędkości
+piłki wygładzonej 0,35 s, twardy limit) wzmacniał zmiany prędkości piłki ~2,4× i zryw kadru był taki jak lerpa. Teraz: prędkość
+wygładzona 0,5 s, wyprzedzenie 0,4 s z miękkim limitem (tanh), panorama 0,45 s, łagodniejsza strefa martwa — zryw ~10% niższy
+niż lerp przy odchyłce od piłki ~2,2 m (limit 2,5 m).
