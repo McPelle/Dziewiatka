@@ -19,7 +19,7 @@ const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const { chromium } = playwright();
 const srv = await serwer(STRONA);
 const b = await chromium.launch({ args: ARGUMENTY_GL });
-const ctx = await b.newContext({ ...PROFILE[PR].kontekst, locale: "pl-PL" }); const p = await ctx.newPage();
+const ctx = await b.newContext({ ...PROFILE[PR].kontekst, viewport: { width: 960, height: 540 }, locale: "pl-PL" }); const p = await ctx.newPage();
 const bledy = []; p.on("pageerror", (e) => bledy.push(e.message.slice(0, 200)));
 await p.addInitScript(() => { // czas wirtualny (jak klatki.mjs)
   const oR = window.requestAnimationFrame.bind(window), oNow = performance.now.bind(performance), q = []; let t = null;
@@ -32,9 +32,15 @@ await p.evaluate((dt) => { localStorage.clear(); localStorage.setItem("muzyka", 
 await p.reload({ timeout: 180000 });
 if (!(await szybkiMecz(p, { log }))) { log("brak sceny"); process.exit(2); }
 await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); await p.waitForTimeout(800);
-await p.getByText("1×").first().click({ timeout: 15000 }).catch(() => log("  ⚠ brak 1×"));
+for (let i = 0; i < 4; i++) { // obciążona maszyna: przycisk tempa bywa gotowy później
+  if (await p.getByText("1×").first().click({ timeout: 15000 }).then(() => true).catch(() => false)) break;
+  log("  ⚠ brak 1× — ponawiam"); await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); await p.waitForTimeout(3000); }
 await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
-await p.waitForTimeout(8000);
+await p.waitForTimeout(6000);
+// kamera „Zbliżenie” (~25 m od akcji): szkielety w zasięgu pełnej animacji (IK stóp, głowa), jak w zbliżeniach realizacji
+if (!(await p.getByText(arg("--kamera", "Zbliżenie")).first().click({ timeout: 15000 }).then(() => true).catch(() => false))) log("  ⚠ brak przycisku kamery");
+await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
+await p.waitForTimeout(3000);
 await p.evaluate(() => { window.__wirtualny = true; }); await p.waitForTimeout(300);
 const probki = [];
 for (let i = 0; i < N; i++) {
@@ -44,6 +50,7 @@ for (let i = 0; i < N; i++) {
   probki.push(x);
 }
 await b.close(); srv.zamknij();
+if (process.argv.includes("--debug")) console.log(JSON.stringify(probki.slice(0, 2)).slice(0, 1500));
 
 // analiza
 const zaw = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -64,7 +71,7 @@ for (let i = 2; i < probki.length; i++) {
     const ost = omOst.get(j); if (Math.abs(om2) > 1) { if (ost && Math.sign(ost.om) !== Math.sign(om2) && C.t - ost.t < 0.25) migot++; omOst.set(j, { om: om2, t: C.t }); }
     let stopyStoja = 0, podporaKl = 0;
     for (const o of [3, 6]) {
-      const naZiemi = c[o + 1] < 0.14 && bb[o + 1] < 0.14 && Math.abs(c[o + 1] - bb[o + 1]) / dt2 < 0.25;
+      const naZiemi = c[o + 1] < 0.1 && bb[o + 1] < 0.1 && Math.abs(c[o + 1] - bb[o + 1]) / dt2 < 0.2; // kostka nisko i bez ruchu w pionie = podpora
       if (!naZiemi) continue;
       const vs = Math.hypot(c[o] - bb[o], c[o + 2] - bb[o + 2]) / dt2;
       podpory++; podporaKl++; poslizgSuma += vs; if (vs > 0.6) poslizgDuzy++; if (vs < 0.1) stopyStoja++;

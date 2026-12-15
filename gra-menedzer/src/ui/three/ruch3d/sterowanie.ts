@@ -24,6 +24,8 @@ export interface OpcjeRuchu {
   /** bezwładność z masy (sylwetka3d: 1 = typowa, > 1 ciężsi wolniej ruszają i hamują) */ bezwl?: number;
   /** wolne tempo (koniec meczu, karne) — mnożnik prędkości */ wolno?: number;
   /** strefa martwa [m]: start ruchu powyżej, zatrzymanie poniżej `stop` */ start?: number; stop?: number;
+  /** trwa akcja z nogą na piłce (strzał, podanie, przyjęcie, główka): klip stoi w miejscu albo robi krok — ciało zwalnia do
+   *  tej prędkości ostrym hamowaniem (noga postawna), zamiast sunąć w pełnym biegu pod stojącym klipem („łyżwy”) */ akcja?: number;
 }
 
 const zawin = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -41,14 +43,14 @@ export function krokRuchu(s: StanRuchu, dx: number, dz: number, dt: number, o: O
     else if (s.ruch && dist < stop && sp < 0.45) s.ruch = false;
     // prędkość docelowa: profil dojazdu (stała droga hamowania), nie liniowa w odległości — bez wiecznego pełzania
     const vDoj = Math.sqrt(2 * (A_HAM * 0.55) * Math.max(0, dist - stop * 0.5));
-    const vCel = s.ruch ? Math.min(o.vmax * (o.wolno ?? 1), vDoj) : 0;
+    const vCel = s.ruch ? Math.min(o.vmax * (o.wolno ?? 1), vDoj, o.akcja ?? 99) : 0;
     const cx = dist > 1e-4 ? (dx / dist) * vCel : 0, cz = dist > 1e-4 ? (dz / dist) * vCel : 0;
     // rozkład zmiany prędkości: wzdłuż obecnego kierunku (przyspieszenie / hamowanie) i w poprzek (zakręt)
     let ex = cx - s.vx, ez = cz - s.vz;
     if (sp > 0.3) {
       const ux = s.vx / sp, uz = s.vz / sp, wzd = ex * ux + ez * uz;
       let pop = -ex * uz + ez * ux; // składowa poprzeczna (dodatnia w lewo od kierunku biegu)
-      const aWzd = wzd > 0 ? A_START * Math.max(0.28, 1 - sp / Math.max(4, o.vmax * 1.08)) / bz : A_HAM / Math.sqrt(bz);
+      const aWzd = wzd > 0 ? A_START * Math.max(0.28, 1 - sp / Math.max(4, o.vmax * 1.08)) / bz : (o.akcja != null && sp > o.akcja ? 14 : A_HAM) / Math.sqrt(bz);
       const wzdL = Math.max(-aWzd * dt, Math.min(aWzd * dt, wzd));
       // zakręt: przyspieszenie dośrodkowe ograniczone (szybciej = szerszy łuk); przy zawróceniu najpierw hamuje
       const aBok = A_BOK / bz * (wzd < -sp * 0.5 ? 0.6 : 1);

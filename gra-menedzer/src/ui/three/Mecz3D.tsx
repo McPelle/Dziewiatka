@@ -1143,6 +1143,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     for (const p of [...fotografowie, ...chlopcy.map((x) => x.p), ...sztabLawki, ...trenerzy.map((x) => x.t)]) if (p.rig) sylwetka(p, "#2b3038", "#1d2536", "#1d2536", 45);
     for (const p of medycy.flatMap((x) => [x.fizjo.p, x.lekarz.p])) if (p.rig) sylwetka(p, "#2b3038", "#1d2536", "#1d2536", 95); // siedzą — sylwetka dopiero z daleka (jak rezerwowi)
     const wszystkiePostacie = (): Postac[] => [...postacie.values(), sedzia, ...asystenci, techniczny, intruz, ...fotografowie, ...chlopcy.map((x) => x.p), ...sztabLawki, ...medycy.flatMap((x) => [x.fizjo.p, x.lekarz.p]), ...trenerzy.map((x) => x.t), ...stewardzi.map((x) => x.p), ...policja.map((x) => x.p), ...gniazdowi.map((x) => x.p), ...pirotechnicy.map((x) => x.p)];
+    const AKCJE_NOGI = new Set<string>(["strzal", "podanie", "glowka", "przyjecieKlatka", "przyjecieUdo", "przyjeciePodeszwa", "wybicie", "aut"]); // silnik ruchu 1.7: ciało zwalnia pod klipem akcji
     const predk = new Map<Postac, number>(), predkV = new Map<Postac, THREE.Vector3>(), stanRuchu = new Map<Postac, StanRuchu>(); // bieżąca prędkość (m/s czasu gry) — przyspieszanie i hamowanie
     const lezyT = new Map<Postac, number>(); // krótkie leżenie po faulu
     let gkNurek: { p: Postac; cel: THREE.Vector3; t: number } | null = null;
@@ -1667,7 +1668,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           const dtRuch = wolno ? dt : sp > 0 ? Math.max(dtg, murIds.includes(u.id) ? dt : 0) : 0;
           const kPilka = Math.atan2(bx - p.g.position.x, bz - p.g.position.z);
           const precyzyjny = u.id === nosnik || u.id === odbiorca || u.id === sgT?.kopiacy || vMaxDod > 0 || murIds.includes(u.id) || !!staly || m.karne || m.koniec;
-          const opcR = { vmax, patrz: kPilka, tylem: true, bezwl: (p.g.userData.sylwetka as { bezwl?: number } | undefined)?.bezwl ?? 1, wolno: wolno ? 0.45 : 1, start: precyzyjny ? 0.08 : 0.55, stop: precyzyjny ? 0.05 : 0.12 };
+          const opcR = { vmax, patrz: kPilka, tylem: true, bezwl: (p.g.userData.sylwetka as { bezwl?: number } | undefined)?.bezwl ?? 1, wolno: wolno ? 0.45 : 1, start: precyzyjny ? 0.08 : 0.55, stop: precyzyjny ? 0.05 : 0.12,
+            akcja: p.pozaT > 0 && AKCJE_NOGI.has(p.poza) ? (p.poza === "przyjecieKlatka" || p.poza === "przyjecieUdo" ? 2.6 : 1.6) : undefined };
           if (sp <= 0 && !powtAkcji && !wolno) { const k0 = Math.max(0, 1 - 8 * dt); sr.vx *= k0; sr.vz *= k0; } // pauza — zawodnicy stają
           else if (dtRuch > 0) { const d0 = krokRuchu(sr, tmp.x, tmp.z, dtRuch, opcR); p.g.position.x += d0.x; p.g.position.z += d0.z; }
           vel.set(sr.vx, 0, sr.vz);
@@ -1689,7 +1691,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             // widoczne zmęczenie w przerwie gry: ręce na biodrach (przy jeszcze niższej kondycji — ręce na kolanach, niżej)
             p.rig.rece = !m.koniec && !m.karne && !u.br && kond < 0.62 && kond >= 0.48 && vr < 0.5 && (sp <= 0 || czekaNaKrok || Math.abs(bx - p.g.position.x) > 20) ? "biodra" : undefined;
           }
-          if (p.rig) p.rig.patrz = pilka.position; // silnik ruchu 1.7: głowa śledzi piłkę (pilkarzModel.patrzGlowa)
+          if (p.rig) p.rig.patrz = p.g.userData.skan ? undefined : pilka.position; // silnik ruchu 1.7: głowa śledzi piłkę (pilkarzModel.patrzGlowa); skanowanie boiska ma pierwszeństwo
           anim(p, vr, dt);
           // rozgrywający „skanuje” boisko przed przyjęciem: głowa w obie strony, gdy piłka jest w drodze do niego
           if (u.id === odbiorca && p.rig && sgT && sgT.t < 0.7 && (stylGryMap.get(u.id)?.skan ?? 0) > 0.35) { skretGlowy(p, Math.sin(czas * 7 + p.faza) * 0.9 * (stylGryMap.get(u.id)?.skan ?? 0)); p.g.userData.skan = true; }

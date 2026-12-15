@@ -54,7 +54,11 @@ for (const fps of [30, 60]) {
 { const r = symuluj(() => [0, 40], 3, 1 / 30, {}, [0, -20]); ok(r.s.patrzy < 0.1 && kierunekLokalny(r.s).przod > 0.95, "sprint od piłki: przodem do biegu", r.s.patrzy); }
 // 9. bezwładność: ciężki zawodnik rozpędza się wolniej
 { const a = symuluj(() => [0, 30], 1.2, 1 / 30), b = symuluj(() => [0, 30], 1.2, 1 / 30, { bezwl: 1.5 }); ok(b.z < a.z * 0.9, "ciężki (bezwł. 1,5) wolniej rusza: droga po 1,2 s [m]", b.z); }
-// 10. pauza (dt = 0): brak ruchu
+// 10. akcja nogą w biegu (podanie): ciało zwalnia do ~1,6 m/s w < 0,45 s (bez „łyżew” pod stojącym klipem), hamowanie ≤ 14 m/s²
+{ const s0 = nowyStanRuchu(0); s0.vz = 7; s0.ruch = true; let t = 0, z = 0;
+  for (; t < 1; t += 1 / 30) { const d = krokRuchu(s0, 0, 40 - z, 1 / 30, { vmax: 8, patrz: 0, akcja: 1.6 }); z += d.z; if (Math.hypot(s0.vx, s0.vz) <= 1.65) break; }
+  ok(t < 0.45, "podanie w biegu: zwolnienie 7 → 1,6 m/s [s]", t); }
+// 11. pauza (dt = 0): brak ruchu
 { const s = nowyStanRuchu(0); s.vx = 3; const d = krokRuchu(s, 0, 10, 0, { vmax: 8, patrz: 0 }); ok(d.x === 0 && d.z === 0, "pauza: bez przesunięcia"); }
 
 console.log(bledy ? `\n${bledy} błędów` : "\nwszystko OK");
