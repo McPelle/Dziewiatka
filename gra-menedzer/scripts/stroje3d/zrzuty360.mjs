@@ -36,6 +36,8 @@ const SCEN = [
   { id: "rece_dlugi_br", q: "br=1&baza=%2300a651&dod=%23111111&spod=%23111111&getry=%2300a651&wzor=jednolity&kol=okragly&zaw=0", chipy: ["Mróz −8°", "Długi"] },
   // 1.6.6: audyt naszywek 2026/27 — przykładowa koszulka z każdego typu rozgrywek (prawy rękaw + przód); ekstra_legia: biała koszulka (granatowy wariant naszywki)
   { id: "n_ekstra_legia", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra&baza=%23ffffff&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  { id: "n_ekstra100_legia", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra100&baza=%23ffffff&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["rekaw_bok", 1.25, [-0.29, 1.43, 0.02], 5.5]] },
+  { id: "n_ekstra100_granat", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra100&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw"] },
   { id: "n_ekstra_granat", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff", kadry: [["rekawP", -55, 2.4], "rekaw"] },
   { id: "n_l1", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=l1&baza=%23ffd400&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
   { id: "n_l4", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=l4&baza=%23c8102e&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
@@ -46,6 +48,13 @@ const SCEN = [
   { id: "n_lk", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=lk&baza=%23006b3f&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
   { id: "n_repr_ln", q: "betclic=1&liga=repr&mecz=ln&odz=ln&baza=%23ffffff&dod=%23dc143c&spod=%23dc143c&wzor=jednolity&kol=okragly", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
   { id: "n_repr_elms", q: "betclic=1&liga=repr&mecz=elMs&baza=%23dc143c&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  // 1.6.6 (zgłoszenie: Zenit Łęczyce domowy, Chłód 8°, lajkry do połowy uda — biały pas spod nogawki): dół lajkr = dół spodenek,
+  // lajkry i termo przylegają, spodenki i rękaw koszulki lekko odstają
+  { id: "lajkry_udo", q: "baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=1", chipy: ["Chłód 8°"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], "rekaw"] },
+  { id: "lajkry_krotkie", q: "baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=1", chipy: ["Lato 18°", "Krótki + termo"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], "rekaw"] },
+  { id: "lajkry_kolano", q: "baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=2", chipy: ["Chłód 8°"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], "rekaw"] },
+  { id: "lajkry_masywny", q: "baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=1&waga=104&wzrost=176&poziom=8", chipy: ["Chłód 8°", "Krótki + termo"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], "rekaw"] },
+  { id: "lajkry_br", q: "br=1&baza=%2300a651&dod=%23111111&spod=%23111111&getry=%2300a651&wzor=jednolity&kol=okragly&zaw=0", chipy: ["Chłód 8°"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], "rekaw"] },
   { id: "pole_zima", q: "baza=%23006b3f&dod=%23ffffff&wzor=jednolity&kol=V&zaw=3", chipy: ["Mróz −8°"] },
   // zgłoszenie: Wikęd Luzino (Betclic 3. Liga), komplet wyjazdowy — śliniak Betclic między producentem a herbem, ucięty napis na rękawie
   { id: "betclic_wiked", q: "betclic=1&baza=%231d2b5a&dod=%23d4213d&spod=%23d4213d&wzor=jednolity&kol=V", kadry: ["herb", ["rekawL", 55, 2.4], ["rekawP", -55, 2.4], ["piers", 0, 2.6]] },

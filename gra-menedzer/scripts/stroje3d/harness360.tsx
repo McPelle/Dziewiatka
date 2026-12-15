@@ -11,6 +11,8 @@ import { uriZnakuOficjalnego } from "../../src/ui/odznakiOficjalne";
 import { zrodloZasobuLigi } from "../../src/ui/LogoLigi";
 import EK_BIALY from "../../assets/ligi/ekstraklasa_rekaw_bialy.png";
 import EK_GRANAT from "../../assets/ligi/ekstraklasa_rekaw_granat.png";
+import EK100_BIALY from "../../assets/ligi/ekstraklasa100_rekaw_bialy.png";
+import EK100_GRANAT from "../../assets/ligi/ekstraklasa100_rekaw_granat.png";
 
 const q = new URLSearchParams(location.search);
 const s: any = (stan as any).stan;
@@ -38,7 +40,8 @@ const ofic = (wzor: string) => ({ ...uriZnakuOficjalnego({ typ: "odznaka", wzor 
 const zasob = (k: string) => { const z = zrodloZasobuLigi(k as any); return { uri: String(z.src), prop: z.prop, ...bez }; };
 const sts = liga === "pp" || liga === "sp", uefa2 = uefa || liga === "lk";
 const prawy = repr ? (meczR === "tow" ? [] : [odz(q.get("odz") ?? "elMs")]) : uefa2 ? [odz(liga), ofic("uefaFundacja")] : sts ? [ofic(liga === "pp" ? "pp" : "superpuchar")] : liga === "l4" ? [zasob("l4Kp")]
-  : liga === "ekstra" ? [{ uri: EK_BIALY, prop: 1.795, ...bez, warianty: [{ kolor: "#ffffff", uri: EK_BIALY }, { kolor: "#0e1d45", uri: EK_GRANAT }] }] : [{ ...uriNaszywkiLigi(liga as "l1"), ...bez, pole: true }];
+  : liga === "ekstra" ? [{ uri: EK_BIALY, prop: 1.795, ...bez, warianty: [{ kolor: "#ffffff", uri: EK_BIALY }, { kolor: "#0e1d45", uri: EK_GRANAT }] }]
+  : liga === "ekstra100" ? [{ uri: EK100_BIALY, prop: 1.986, ...bez, warianty: [{ kolor: "#ffffff", uri: EK100_BIALY }, { kolor: "#0e1d45", uri: EK100_GRANAT }] }] // 1.6.6: 100. sezon (2026/27) : [{ ...uriNaszywkiLigi(liga as "l1"), ...bez, pole: true }];
 const extra: any = betclic ? { herb: herbSvg, sponsorzy: { producent: "Adidas", ...(repr ? {} : { piers: q.get("piers") ?? "Kamionylan Ogrody", rekaw: q.get("rekaw") ?? "Pizzeria Stolarnia" }) },
   naszywki: { prawy, lewy: repr && meczR !== "tow" ? [respect] : [], nadHerbem: gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : sts ? { sliniak: ofic(liga === "pp" ? "pp" : "superpuchar") } : {}),
     piersMaxCm2: repr ? 0 : uefa2 ? 200 : 350, numerPrzod: repr } } : {};
