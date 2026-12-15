@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MeczR } from "../../engine/generatorReprezentacji";
 import { opaskaNaBoisku, przekazanieOpaski } from "../../engine/kapitanowie";
+import { cieszynkaMeczu } from "../../engine/szatnia/cieszynki"; // 2.0.1: cieszynka wybrana przez zawodnika (oba tryby)
 import { zmianaGracza, zmianaWstrzasnieniaGracza } from "../../engine/meczNaZywo";
 import { urazGlowyNaBoisku } from "../../engine/lista2Reszta/naZywo";
 import { reprZRodzajuR, type MeczOpis } from "../../engine/generatorNaszywek";
@@ -1473,7 +1474,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 golDystans = DL / 2 - Math.abs(sg.a.x); golKarny = segs.some((x) => x.p.zdarzenie === "karny"); golGlowka = sg.a.y > 1.2 && !golKarny; // do generatora ujęć powtórki
                 { const scP = strzelec ? postacie.get(strzelec) : undefined; // generator cieszynek: firmowa z DNA + sytuacja (wynik, minuta, wyjazd, derby)
                   const bil = domGol ? m.gd - m.gg : m.gg - m.gd;
-                  planC = scP && strzelec ? planCieszynki({ klucz: strzelec, firmowa: stylPostaci(scP)?.cieszynka, wyjazd: !domGol, derby: !!derbyN, minuta: m.min, bilans: bil, karne: !!m.karne }) : { typ: 0, wariant: "brak", koledzy: true };
+                  planC = scP && strzelec ? planCieszynki({ klucz: strzelec, firmowa: cieszynkaMeczu(s, s.zawodnicy[strzelec], stylPostaci(scP)?.cieszynka), wyjazd: !domGol, derby: !!derbyN, minuta: m.min, bilans: bil, karne: !!m.karne }) : { typ: 0, wariant: "brak", koledzy: true };
                   cieszynka = planC.typ; }
                 radoscTrenera = golSd; radoscT = 4; if (domGol && race) raceT = 7; if (tvObraz && !m.karne) celebracja = 5.4; // obraz TV: czas na przebitki ławki i trybun
                 if (!tvObraz && !m.karne && stan.current.kamera === "auto") przebitka = { typ: "trener", t: 2.4, sd: golSd, czekaj: celebracja }; // po cieszynce: trener strzelców przy linii

@@ -42,6 +42,7 @@ import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
 import { naKadrzePrzedSkladem, reprezentacjeAktywne, reprezentacjeDo, reprezentacjeNowySezon } from "./generatorReprezentacji";
 import { powolaniWInnychKlubach, wniosekOPrzelozenie } from "./generatorSwiataReprezentacji";
 import { hierarchiaKapitanow, kapitanowieNowySezon, utrwalKapitanow } from "./kapitanowie";
+import { nowySezonSzatni, poKolejceSzatni, przedKolejkaSzatni } from "./szatnia/ustalenia"; // łatka 2.0.1: szatnia i trener (oba tryby)
 import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, odm, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
@@ -592,6 +593,7 @@ export function przygotujKolejke(s: StanGry) {
     s.taktyka.sklad = [...zostaja, ...(maBR ? dop.filter((id) => s.zawodnicy[id]?.poz !== "BR") : [...(brAuto ? [brAuto] : []), ...dop.filter((id) => id !== brAuto && s.zawodnicy[id]?.poz !== "BR")])].slice(0, 11);
     s.taktyka.reczneSloty = false;
   }
+  if (s.taktyka.auto) for (const w of przedKolejkaSzatni(s)) wiadomosc(s, `🧑‍🏫 ${w}`); // 2.0.1: ustalenia z rozmów (SFG, obiecane minuty) — trener AI / asystent dotrzymuje słowa
   zapewnijBramkarza(s); // nigdy zawodnik z pola w bramce, gdy klub ma kogo powołać
   pilnujBramkarza(s); // poprawkiGracza: bramkarz w bramce, zawodnik z pola w bramce tylko świadomie, jeden bramkarz w XI
   // Przepis PZPN o młodzieżowcu: gdy po zmianach w składzie brakuje wymaganych U-21, asystent wstawia dostępnego młodzieżowca
@@ -1389,7 +1391,7 @@ export function zagrajKolejke(s: StanGry) {
     liga.wyniki[r] = wyniki;
     premieZwyciestwAmatorow(s, liga, wyniki); // łatka 1.6: premie za zwycięstwo w klasach A–C płacą też kluby AI (gracz — realia.ts #65)
     for (const m of poKolejceLigi(s, liga, r)) wiadomosc(s, m); // generatorAwansowSpadkow: walkowery i skreślenia (klasy A–C)
-    { const mw = wyniki.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub); if (mw && !mw.walkower) poMeczuWydzial(s, mw, s.ligi.indexOf(liga), r); } // walkower (z własnej winy) nie podlega protestowi // ocena sędziego, ew. protest
+    { const mw = wyniki.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub); if (mw && !mw.walkower) poMeczuWydzial(s, mw, s.ligi.indexOf(liga), r); if (mw) { try { poKolejceSzatni(s, mw); } catch { /* relacje w szatni — bez wpływu na kolejkę */ } } } // walkower (z własnej winy) nie podlega protestowi // ocena sędziego, ew. protest
     // Passa drużyn: wygrana przedłuża serię dodatnią, porażka ujemną, remis zeruje.
     for (const w of wyniki) {
       const kd = s.kluby[w.dom], kg = s.kluby[w.gosc];
@@ -3291,6 +3293,7 @@ function nowySezonWlasciwy(s: StanGry) {
     wiadomosc(s, `Sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}: ${(s.ligi[(s.kluby[s.mojKlub]?.poziom ?? nowyPoziom) - 1] ?? s.ligi[nowyPoziom - 1]).nazwa}. Cel zarządu: ${s.cel}.`);
   }
   try { kapitanowieNowySezon(s); } catch (e) { console.warn("kapitanowie — nowy sezon", e); } // odejścia kapitanów: wicekapitan awansuje, AI dobiera kolejnych
+  try { nowySezonSzatni(s); } catch (e) { console.warn("szatnia — nowy sezon", e); } // 2.0.1: głosowanie na kapitana (trener AI / asystent AUTO), sprzątanie relacji
   epokaPoSezonie(s, migEpoki); // historia alternatywna świata: nazwy, sponsorzy lig, stadiony, trenerzy, sędziowie, legendy, strażnik piramidy
   przygotujKolejke(s);
   aktualizujKronike(s);

@@ -6,6 +6,8 @@ import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { imieINazwisko } from "../engine/odmiana";
+import { oznaczRecznyWyborKapitana, wyboryKapitana } from "../engine/szatnia"; // 2.0.1: głosowanie w szatni (to samo co u trenera AI w karierze zawodnika)
+import { komunikat } from "./okna";
 
 export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [rola, setRola] = useState<RolaKapitana | null>(null);
@@ -27,6 +29,13 @@ export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => vo
           </Pressable>
         );
       })}
+      <Pressable style={[st.przyciskMaly, { alignItems: "center", marginTop: 6 }]} accessibilityRole="button" onPress={() => {
+        const w = wyboryKapitana(s, klub, "gracz");
+        komunikat(`Głosowanie w szatni: ${w.glosy.filter((g) => g.glosy > 0).slice(0, 4).map((g) => `${imieINazwisko(s.zawodnicy[g.id])} ${g.glosy}`).join(", ")}. Opaska: ${imieINazwisko(s.zawodnicy[w.hierarchia[0]])}.`);
+        odswiez();
+      }}>
+        <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🗳 Głosowanie w szatni</Text>
+      </Pressable>
       <Text style={[st.maly, { marginTop: 2, fontSize: 11 }]}>Opaskę w meczu nosi najwyższy w hierarchii zawodnik na boisku — po zmianie lub czerwonej kartce przechodzi na następnego.</Text>
       <Modal visible={rola !== null} transparent animationType="slide" onRequestClose={() => setRola(null)}>
         <View style={st.zaslona}>
@@ -39,7 +48,7 @@ export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => vo
               {rola !== null && rankingKapitanski(s, klub).map((id) => {
                 const z = s.zawodnicy[id]; const oc = ocenaKapitanska(s, z, klub); const r = h.indexOf(id);
                 return (
-                  <Pressable key={id} onPress={() => { ustawKapitana(s, klub, rola, id); setRola(null); odswiez(); }} style={{ paddingVertical: 8, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia }}>
+                  <Pressable key={id} onPress={() => { ustawKapitana(s, klub, rola, id); oznaczRecznyWyborKapitana(s, klub); setRola(null); odswiez(); }} style={{ paddingVertical: 8, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia }}>
                     <Text style={[st.tekst, { fontSize: 14, color: r === rola ? M.akcent : K.tekst }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko}{r >= 0 ? ` · ${NAZWA_ROLI[r].toLowerCase()}` : ""}{r === rola ? " ✓" : ""}</Text>
                     <Text style={[st.maly, { marginTop: 2 }]} numberOfLines={2}>{z.wiek} l. · przywództwo {Math.round(z.atrybuty?.prz ?? 0)} · OVR {Math.round(z.umiej)}{oc.powody.length ? ` · ${oc.powody.join(", ")}` : ""}</Text>
                   </Pressable>

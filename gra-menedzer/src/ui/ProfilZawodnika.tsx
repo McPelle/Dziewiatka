@@ -1,4 +1,6 @@
 import { NagrodyZawodnika } from "./Trofea";
+import { PanelSzatni } from "./szatnia/PanelSzatni"; // 2.0.1: szatnia i trener — ten sam panel co w karierze zawodnika
+import { ProsbaDoMenedzera } from "./szatnia/ProsbaDoMenedzera";
 import { odm } from "../engine/losuj";
 import { narzOsoby, imieINazwisko, dopKlubu, zKlubu } from "../engine/odmiana";
 import { dorobekSpozaKlubu, statyKlubowe } from "../engine/statyKlubowe";
@@ -435,6 +437,10 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   </Sekcja>
                 );
               })()}
+              {z.klubId === s.mojKlub && s.kluby[s.mojKlub]?.zawodnicy.includes(z.id) ? (<>
+                <ProsbaDoMenedzera s={s} zid={z.id} odswiez={odswiez} />
+                <PanelSzatni s={s} zid={z.id} styl={{ marginHorizontal: 0, marginTop: 14 }} />
+              </>) : null}
               <SprzetZawodnika s={s} z={z} />
               <Sekcja tytul="Dane i kontrakt" ikona="📄" styl={{ marginHorizontal: 0, marginTop: 14 }}>
                 {z.wychowanek && <Wiersz etyk="Wychowanek" wart={`🎓 ${z.wychowanek}${z.pochodzenie ? ` · ${z.pochodzenie}` : ""}`} kolor={K.zielony} />}
