@@ -12,6 +12,7 @@ import type { StanGry, Zawodnik } from "./types";
 import { detale, IDX } from "./umiejetnosci";
 import { imieINazwisko } from "./odmiana";
 import { dniUrazu, wagaCiezkiegoUrazu } from "./trudnosc/haki";
+import { sladUrazu } from "./historiaOsob";
 
 export interface Uraz {
   typ: string;    // nazwa urazu
@@ -82,6 +83,7 @@ export function nadajUraz(s: StanGry, z: Zawodnik, typ: string, dni: number, cie
   z.kontuzja = Math.max(1, Math.ceil(dni / 7));
   u.kol = z.kontuzja;
   z.uraz = u;
+  sladUrazu(s, z, typ, u.od); // 2.0.0: trwały ślad (złamany nos, blizna) — deterministycznie z DNA, wspólny generator starzenia
 }
 
 /** Synchronizacja urazów z kalendarzem (codziennie i co kolejkę): powrót w dniu `do`, stare/obce urazy w kolejkach → dni.

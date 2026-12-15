@@ -117,6 +117,8 @@ export interface Zawodnik {
   kariera: WpisKariery[]; // historia kariery (generowana — realne staty amatorów nie istnieją)
   zdjecie?: string; // wgrane zdjęcie (data URI) — wgrywa użytkownik, trzymane lokalnie
   twarz?: TwarzCechy; // nadpisania wyglądu generowanego awatara
+  wyglad?: import("./wygladOsoby").WygladOsoby; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA, starzeje się wspólnym generatorem
+  slady?: import("./generatorStarzenia/historia").SladyKariery; // 2.0.0: trwałe ślady kariery (złamany nos, blizna) po urazach
   agent?: string; // agent piłkarski (profesjonaliści) — negocjuje kontrakt
   klauzula?: number; // klauzula wykupu (zł) — zapłacenie jej wymusza negocjacje z zawodnikiem, klub nie może zablokować
   odsprzedaz?: { klubId: string; proc: number }; // klauzula odsprzedaży: % z przyszłego transferu dla klubu-sprzedawcy
@@ -596,6 +598,7 @@ export interface StanGry {
   budowaWesele?: number; // licznikDni ostatniego „po weselu” (z umiarem)
   budowaUwaga?: number; // licznikDni ostatniego komentarza o nadwadze w raporcie treningu
   trenerDna?: number; // „DNA wyglądu” trenera gracza (engine/dna.ts)
+  trenerStres?: number; // 2.0.0: skumulowany stres trenera gracza 0..1 (zwolnienia, serie porażek) — generator starzenia (historia.ts)
   glosTrenera?: { plec: "M" | "K"; wiek: number; wysokosc: number; barwa: number; tempo: number; chrypka: number; akcent?: string; ziarno?: number }; // własny głos trenera gracza (ui/glosy: generator głosów); brak = głos z DNA
   trenerSeed?: string; // stałe „ziarno” wyglądu trenera (twarz nie zmienia się po edycji nazwiska)
   trenerMiasto?: string; // miejsce urodzenia / pochodzenia trenera gracza

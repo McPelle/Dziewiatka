@@ -34,6 +34,8 @@ export interface DaneKreatora {
   start: TypStartu;
   klubId: string;              // klub startowy (z `klubyStartowe`)
   numer?: number;              // wymarzony numer (1–99); zajęty = najbliższy wolny
+  /** 2.0.0: wygląd z edytora (Głowa/Twarz/Włosy/Ciało/Detale/Sprzęt) — nadpisania na DNA (engine/wygladOsoby) */
+  wyglad?: import("../wygladOsoby").WygladOsoby;
 }
 
 /** Jeden mecz z perspektywy zawodnika (szybki mecz: nota 1–10, gole, asysty, minuty). */
@@ -125,7 +127,9 @@ export interface StanKarieryZawodnika {
   biezace: StatySezonu[];      // bieżący sezon (po jednym wpisie na klub × drużynę)
   historia: StatySezonu[];     // zamknięte sezony
   mecze: MeczZawodnika[];      // ostatnie mecze (najnowszy pierwszy, max 60)
-  dziennik: WpisDziennika[];   // najnowszy pierwszy, max 80
+  /** @deprecated do 2.0.0-rc: własny dziennik; teraz wpisy w s.dziennik (engine/dziennik.ts, klucz „kz|n”) — migracja przenosi. */
+  dziennik?: WpisDziennika[];
+  nrWpisu?: number;            // licznik wpisów dziennika (klucz momentu „kz|n”)
   cele?: CelSezonu[];
   celeHist?: { sezon: number; wyniki: RozliczenieCelu[] }[];
   ovrStartSezonu?: number;
@@ -136,4 +140,8 @@ export interface StanKarieryZawodnika {
   /** Kopia zawodnika (strażnik): moduły świata czasem usuwają/przenoszą zawodników — tu odtwarzamy „Mojego zawodnika”. */
   kopia?: Zawodnik;
   odtworzenia?: { data: string; powod: string }[]; // diagnostyka strażnika (tester liczy je jako błędy)
+  /** 2.0.0: koniec kariery (z wyboru gracza albo z braku ofert) — dalsza gra zablokowana, zapis zostaje jako pamiątka */
+  koniec?: { data: string; sezon: number; wiek: number; powod: "wybor" | "brakOfert"; opis: string };
+  /** 2.0.0: sezony bez oferty w obecnej lidze (weteran schodzi niżej) */
+  zejscia?: { sezon: number; z: string; do: string }[];
 }

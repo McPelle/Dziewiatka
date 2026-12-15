@@ -132,6 +132,8 @@ function teksturaTatuazy(dna: number, strony: [boolean, boolean]): THREE.CanvasT
 
 /** Strony z tatuażem: [ręka po stronie +x, ręka po stronie −x]. Jedna ręka — strona z DNA (stała dla osoby). */
 export function stronyTatuazy(tatuaze: number, dna: number): [boolean, boolean] {
+  if (tatuaze === 3) return [true, false]; // 2.0.0 edytor: tylko lewe przedramię (strona +x = lewa postaci)
+  if (tatuaze === 4) return [false, true]; //  tylko prawe
   if (tatuaze >= 2) return [true, true];
   if (tatuaze === 1) return ((dna >>> 3) & 1) ? [true, false] : [false, true];
   return [false, false];
@@ -141,7 +143,7 @@ export function stronyTatuazy(tatuaze: number, dna: number): [boolean, boolean] 
  * Materiał skóry przedramion z tatuażami (klon `baza` — mapa i karnacja te same). null = brak tatuaży / brak geometrii.
  * Zwrócony materiał trzeba zwolnić razem z twarzą modelu (twarzModelu: lista „nowe”).
  */
-export function materialZTatuazami(baza: THREE.Material, geo: THREE.BufferGeometry, tatuaze: number, dna: number): THREE.Material | null {
+export function materialZTatuazami(baza: THREE.Material, geo: THREE.BufferGeometry, tatuaze: number, dna: number, blakniecie = 0): THREE.Material | null {
   const strony = stronyTatuazy(tatuaze, dna);
   if (!strony[0] && !strony[1]) return null;
   const osie = osieRąk(geo);
@@ -155,7 +157,7 @@ export function materialZTatuazami(baza: THREE.Material, geo: THREE.BufferGeomet
   };
   const s0 = zrob(osie[0], strony[0]), s1 = zrob(osie[1], strony[1]);
   const un = {
-    uTatMapa: { value: mapa }, uTatKolor: { value: new THREE.Color(0.2, 0.24, 0.29) }, // grafit z nutą granatu — stonowany, wyblakły tusz
+    uTatMapa: { value: mapa }, uTatSila: { value: 1 - Math.max(0, Math.min(0.6, blakniecie)) }, // 2.0.0: wyblaknięcie z wiekiem (generator starzenia) uTatKolor: { value: new THREE.Color(0.2, 0.24, 0.29) }, // grafit z nutą granatu — stonowany, wyblakły tusz
     uTatC0: { value: s0.c }, uTatA0: { value: s0.a }, uTatU0: { value: s0.u }, uTatV0: { value: s0.v }, uTatP0: { value: s0.p },
     uTatC1: { value: s1.c }, uTatA1: { value: s1.a }, uTatU1: { value: s1.u }, uTatV1: { value: s1.v }, uTatP1: { value: s1.p },
   };
@@ -163,7 +165,7 @@ export function materialZTatuazami(baza: THREE.Material, geo: THREE.BufferGeomet
     Object.assign(sh.uniforms, un);
     sh.vertexShader = "varying vec3 vPozT;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vPozT = position;");
     sh.fragmentShader = `varying vec3 vPozT;
-uniform sampler2D uTatMapa; uniform vec3 uTatKolor;
+uniform sampler2D uTatMapa; uniform vec3 uTatKolor; uniform float uTatSila;
 uniform vec3 uTatC0; uniform vec3 uTatA0; uniform vec3 uTatU0; uniform vec3 uTatV0; uniform vec4 uTatP0;
 uniform vec3 uTatC1; uniform vec3 uTatA1; uniform vec3 uTatU1; uniform vec3 uTatV1; uniform vec4 uTatP1;
 ` + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
@@ -174,7 +176,7 @@ uniform vec3 uTatC1; uniform vec3 uTatA1; uniform vec3 uTatU1; uniform vec3 uTat
     vec2 tUV = vec2(atan(dot(tR, tV), dot(tR, tU)) * tP.y / tP.w + 0.5, tT / tP.x + 0.5);
     if (tP.z > 0.5 && tUV.x > 0.01 && tUV.x < 0.99 && tUV.y > 0.0 && tUV.y < 1.0) {
       float tAtr = texture2D(uTatMapa, vec2((sP ? 0.0 : 0.5) + tUV.x * 0.5, tUV.y)).a;
-      diffuseColor.rgb *= mix(vec3(1.0), uTatKolor, tAtr * 0.8);
+      diffuseColor.rgb *= mix(vec3(1.0), uTatKolor, tAtr * 0.8 * uTatSila);
     }
   }`);
   };

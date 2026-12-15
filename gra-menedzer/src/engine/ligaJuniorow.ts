@@ -264,7 +264,7 @@ function wpis(s: StanGry, z: Zawodnik, kat: KatJun) {
 /** Rozkłada gole/asysty na juniorów Twojej drużyny i wystawia oceny; dobre mecze lekko przyspieszają rozwój. */
 /** Łowca N17: wyjściowa jedenastka kategorii. U-17 gra swoim składem; U-19 — starsi (+ najwyżej tylu młodszych z U-17,
  *  ilu brakuje do jedenastki), więc ten sam 14-latek nie zbiera statystyk w obu ligach naraz (wpis() kasował je przy każdej zmianie kategorii). */
-function xiJun(s: StanGry, kat: KatJun): Zawodnik[] {
+export function xiJun(s: StanGry, kat: KatJun): Zawodnik[] {
   const sk = skladJun(s, s.mojKlub, kat);
   if (kat !== "U19") return sk.slice(0, 11);
   const u17 = new Set(skladJun(s, s.mojKlub, "U17").slice(0, 11).map((z) => z.id));

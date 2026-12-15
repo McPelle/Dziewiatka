@@ -11,6 +11,7 @@
 //   ciemniejsza karnacja (melanina) opóźnia zmarszczki i plamy soczewicowate.
 // • Polska: pali ok. 28% mężczyzn i 18% kobiet (GIS/CBOS, ok. 2019–2022).
 import { losDna } from "../dna";
+import { genyZWygladu, wersjaWygladow, wygladOsoby } from "../wygladOsoby"; // 2.0.0: geny z edytora wyglądu (kreator zawodnika) — ten sam format
 
 export interface GenyStarzenia {
   /** wiek pierwszych siwych włosów (skronie) */ startSiwienia: number;
@@ -33,7 +34,30 @@ export interface GenyStarzenia {
   /** wiek pojawienia się zarostu (pierwszy wąsik 14–17, broda 16–21) */ startZarostu: number;
   /** kobieta farbuje siwe włosy (do ok. 60–70 lat) */ farbuje: boolean;
   /** wiek, od którego przestaje farbować (kobiety i nieliczni mężczyźni) */ koniecFarbowania: number;
+  // ——— 2.0.0 (dopisane NA KOŃCU strumienia DNA — wcześniejsze geny bez zmian, twarze z zapisów te same) ———
+  /** wzór siwienia: 0 skronie najpierw, 1 pasmo (kosmyk nad czołem), 2 „sól i pieprz” (równomiernie) */ wzorSiwienia: 0 | 1 | 2;
+  /** wiek, od którego osoba nosi okulary poza boiskiem (prezbiopia ok. 42–52 l.; krótkowzroczni wcześniej); 0 = nigdy */ okularyOd: number;
+  /** okulary do czytania (1) albo korekcyjne na stałe (2) */ okularyTyp: 1 | 2;
+  /** wrażliwość na stres (siwienie i zmarszczki przy pracy pod presją) 0.5..1.5 */ stres: number;
+  /** masa mięśniowa po 30. r.ż. — tempo utraty (sarkopenia) 0.6..1.4 */ sarkopenia: number;
 }
+
+/** Geny starzenia ustawione ręcznie (kreator zawodnika 2.0.0): ten sam format co geny z DNA — nadpisują wybrane pola dla jednego DNA.
+ *  Jeden wspólny mechanizm dla obu trybów: kreator podaje tylko parametry wejściowe, starzenie liczy dalej ten moduł. */
+const nadpisania = new Map<number, Partial<GenyStarzenia>>();
+let wersjaNad = 0;
+/** Wersja nadpisań (wchodzi do kluczy pamięci twarzy/ciała — zmiana genów w kreatorze = przeliczenie). */
+export function wersjaGenow(): number { return wersjaNad * 100000 + wersjaWygladow(); }
+/** Ustawia (albo usuwa — `g` puste) geny osoby o danym DNA. */
+export function ustawGenyOsoby(dna: number, g?: Partial<GenyStarzenia> | null): void {
+  const k = dna >>> 0, stare = nadpisania.get(k);
+  const puste = !g || !Object.keys(g).length;
+  if (puste ? !stare : stare && JSON.stringify(stare) === JSON.stringify(g)) return;
+  if (puste) nadpisania.delete(k); else nadpisania.set(k, { ...g });
+  pamiec.clear(); wersjaNad++;
+}
+/** Geny ustawione ręcznie dla DNA (albo undefined). */
+export function genyOsoby(dna: number): Partial<GenyStarzenia> | undefined { return nadpisania.get(dna >>> 0); }
 
 export interface KontekstGenow {
   plec?: "M" | "K";
@@ -46,7 +70,7 @@ const klamra = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 /** Geny starzenia z DNA (deterministycznie; pamięć podręczna — liczone raz na osobę). */
 export function genyStarzenia(dna: number, k: KontekstGenow = {}): GenyStarzenia {
-  const klucz = `${dna >>> 0}|${k.plec ?? "M"}|${k.pochodzenie ?? "europa"}`;
+  const klucz = `${dna >>> 0}|${k.plec ?? "M"}|${k.pochodzenie ?? "europa"}|${wersjaGenow()}`;
   const z = pamiec.get(klucz); if (z) return z;
   const r = losDna(((dna >>> 0) ^ 0x51a7e5c3) >>> 0);
   const n = () => (r() + r() + r() + r() - 2) / 0.577; // ~N(0,1), obcięty do ±3,5
@@ -76,8 +100,17 @@ export function genyStarzenia(dna: number, k: KontekstGenow = {}): GenyStarzenia
   const startZarostu = klamra(16.2 + dojrzewanie + n() * 0.9 + (poch === "azja" ? 1.5 : 0), 14.5, 21);
   const farbuje = K ? r() < 0.72 : r() < 0.05;
   const koniecFarbowania = 58 + r() * 18;
-  const g: GenyStarzenia = { startSiwienia, czasSiwienia, siwMaks, brodaWczesniej: 2 + r() * 6, brwiPozniej: 8 + r() * 10, norwoodMaks, startLysienia, czasLysienia, odCzubka,
-    przerzedzenie, zmarszczki, palenie, slonce, tycie, opadanie, postawa, dojrzewanie, startZarostu, farbuje, koniecFarbowania };
+  const brodaWczesniej = 2 + r() * 6, brwiPozniej = 8 + r() * 10;
+  // 2.0.0 — nowe geny z dalszej części strumienia (wcześniejsze losowania bez zmian)
+  const uw = r(); const wzorSiwienia: 0 | 1 | 2 = uw < 0.62 ? 0 : uw < 0.72 ? 1 : 2;
+  const uo = r(), okularyOd = uo < 0.12 ? 16 + r() * 22 /* krótkowzroczni — od młodości */ : uo < 0.78 ? klamra(46 + n() * 3.5, 40, 56) : 0;
+  const okularyTyp: 1 | 2 = uo < 0.12 ? 2 : r() < 0.25 ? 2 : 1;
+  const stres = klamra(1 + n() * 0.22, 0.5, 1.5), sarkopenia = klamra(1 + n() * 0.18, 0.6, 1.4);
+  const g: GenyStarzenia = { startSiwienia, czasSiwienia, siwMaks, brodaWczesniej, brwiPozniej, norwoodMaks, startLysienia, czasLysienia, odCzubka,
+    przerzedzenie, zmarszczki, palenie, slonce, tycie, opadanie, postawa, dojrzewanie, startZarostu, farbuje, koniecFarbowania,
+    wzorSiwienia, okularyOd, okularyTyp, stres, sarkopenia };
+  const wy = wygladOsoby(dna); if (wy) Object.assign(g, genyZWygladu(wy)); // kreator: geny wybrane przez gracza
+  const nad = nadpisania.get(dna >>> 0); if (nad) Object.assign(g, nad);
   if (pamiec.size > 6000) pamiec.clear();
   pamiec.set(klucz, g);
   return g;

@@ -5,7 +5,7 @@ import type { StanGry, Zawodnik } from "../types";
 import { rozpocznijKariere } from "../sezon";
 import { nadajNumerNowemu, przejscieDoKlubu } from "../swiat";
 import type { Druzyna } from "./typy";
-import { fmtData, dzisData, kzStan, wpisDziennika } from "./wspolne";
+import { dataWpisu, dzisData, kzStan, wpisDziennika } from "./wspolne";
 import { opisUmowy } from "./przepisy";
 
 const kopia = <T>(x: T): T => JSON.parse(JSON.stringify(x));
@@ -17,7 +17,7 @@ export function zapamietajZawodnika(s: StanGry) {
 
 function odnotuj(s: StanGry, powod: string) {
   const kz = kzStan(s);
-  (kz.odtworzenia ??= []).push({ data: fmtData(dzisData(s)), powod });
+  (kz.odtworzenia ??= []).push({ data: dataWpisu(dzisData(s)), powod });
   if (kz.odtworzenia.length > 50) kz.odtworzenia.splice(0, kz.odtworzenia.length - 50);
 }
 

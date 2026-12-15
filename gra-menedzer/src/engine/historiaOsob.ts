@@ -1,0 +1,28 @@
+// Historia osób świata gry → wspólny generator starzenia (2.0.0). Jeden mechanizm dla kariery menedżera i kariery zawodnika:
+// stres trenera gracza (zwolnienia, serie porażek), ślady urazów zawodników (złamany nos, blizny) i wygląd z edytora.
+// Stan trwały leży w StanGry (trenerStres, Zawodnik.slady, Zawodnik.wyglad); rejestry DNA w generatorStarzenia/historia.ts
+// i engine/wygladOsoby.ts zasilają portrety i modele 3D, które znają tylko DNA.
+import type { StanGry, Zawodnik } from "./types";
+import { sladPoUrazie, ustawHistorieOsoby } from "./generatorStarzenia/historia";
+import { zarejestrujWygladySwiata } from "./wygladOsoby";
+
+export function dodajStresTrenera(s: StanGry, ile: number): void {
+  s.trenerStres = Math.min(1, Math.round(((s.trenerStres ?? 0) + ile) * 1000) / 1000);
+  ustawHistorieOsoby(s.trenerDna, { stres: s.trenerStres });
+}
+
+/** Uraz zawodnika: deterministycznie (DNA + dzień) czasem zostawia trwały ślad na twarzy. */
+export function sladUrazu(s: StanGry, z: Zawodnik, typ: string, dzien: number): void {
+  if (z.dna == null) return;
+  const nowy = sladPoUrazie(z.dna, typ, dzien, s.sezon, z.slady);
+  if (!nowy) return;
+  z.slady = { ...(z.slady ?? {}), ...nowy };
+  ustawHistorieOsoby(z.dna, { slady: z.slady });
+}
+
+/** Po wczytaniu gry / starcie kariery: rejestry wyglądu i historii z zapisu (koszt: jedno przejście po zawodnikach). */
+export function zarejestrujHistorieSwiata(s: StanGry): void {
+  zarejestrujWygladySwiata(s);
+  if (s.trenerStres) ustawHistorieOsoby(s.trenerDna, { stres: s.trenerStres });
+  for (const z of Object.values(s.zawodnicy ?? {})) if (z?.slady && z.dna != null) ustawHistorieOsoby(z.dna, { slady: z.slady });
+}

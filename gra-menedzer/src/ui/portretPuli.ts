@@ -1,4 +1,6 @@
 // Wybór portretu z puli (zasoby/portrety.ts) zgodnego z DNA osoby — czysty TypeScript (testowalny w node: scripts/wyglad/tester.ts).
+import { kluczWygladu } from "../engine/wygladOsoby"; // 2.0.0: edytor wyglądu w kluczu pamięci
+import { kluczHistorii } from "../engine/generatorStarzenia";
 import { PORTRETY_RASY, PORTRETY_WIEK } from "./zasoby/portrety";
 import { PORTRETY_CECHY } from "./zasoby/portretyCechy";
 import { parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./three/twarzParametry";
@@ -14,7 +16,7 @@ export function klasaWlosow(p: ParametryTwarzy): number {
 }
 const pamiecPuli = new Map<string, number>();
 export function idPortretuPuli(o: OsobaTwarzy, wiekP: number, h: number): number {
-  const k = `${o.dna ?? ""}|${o.seed}|${wiekP}|${o.kraj ?? ""}|${o.rola ?? ""}|${o.cechy?.skora},${o.cechy?.wlosy},${o.cechy?.zarost}`;
+  const k = `${kluczWygladu(o.dna)}${kluczHistorii(o.dna)}${o.dna ?? ""}|${o.seed}|${wiekP}|${o.kraj ?? ""}|${o.rola ?? ""}|${o.cechy?.skora},${o.cechy?.wlosy},${o.cechy?.zarost}`;
   const z = pamiecPuli.get(k); if (z != null) return z;
   const p = parametryTwarzy(o);
   const L = p.skora[0] * 0.3 + p.skora[1] * 0.59 + p.skora[2] * 0.11;

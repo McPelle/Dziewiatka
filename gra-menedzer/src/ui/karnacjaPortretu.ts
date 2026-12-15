@@ -2,11 +2,12 @@
 // jedno źródło prawdy — engine/karnacja.ts przez ui/three/twarzParametry.ts. Czysty TypeScript (bez three.js).
 // #52: także włosy (kolor, siwizna, fryzura, łysienie), zarost i oczy twarzy wektorowej z tych samych parametrów co portret 3D
 // i model 3D — awaryjna twarz 2D (bez WebGL, zanim wczyta się pula) nie może pokazywać innej osoby niż 3D.
+import { kluczWygladu } from "../engine/wygladOsoby"; // 2.0.0: edytor wyglądu w kluczu pamięci
 import { indeksKarnacji } from "../engine/karnacja";
 import { parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./three/twarzParametry";
 
 const pamiec = new Map<string, number>();
-const klucz = (o: OsobaTwarzy) => `${o.dna ?? ""}|${o.seed}|${o.kraj ?? ""}|${o.rola ?? ""}|${Math.round(o.wiek ?? -1)}|${o.plec ?? ""}|${o.cechy?.skora ?? ""}|${o.cechy?.wlosy ?? ""}|${o.cechy?.stylWlosow ?? ""}|${o.cechy?.zarost ?? ""}`;
+const klucz = (o: OsobaTwarzy) => `${kluczWygladu(o.dna)}${o.dna ?? ""}|${o.seed}|${o.kraj ?? ""}|${o.rola ?? ""}|${Math.round(o.wiek ?? -1)}|${o.plec ?? ""}|${o.cechy?.skora ?? ""}|${o.cechy?.wlosy ?? ""}|${o.cechy?.stylWlosow ?? ""}|${o.cechy?.zarost ?? ""}`;
 /** Indeks palety SKORY (0–7) dla osoby — ten sam odcień co na portrecie 3D i w modelu 3D. */
 export function indeksSkoryOsoby(o: OsobaTwarzy): number {
   const k = klucz(o);

@@ -65,6 +65,7 @@ export const OSIAGNIECIA: Osiagniecie[] = [
 
 /** Sprawdza i odblokowuje nowe osiągnięcia. Zwraca komunikaty do wiadomości. */
 export function sprawdzOsiagniecia(s: StanGry): string[] {
+  if (s.karieraZawodnika) return []; // osiągnięcia trenera: w karierze zawodnika trenerem jest AI — nie do profilu gracza
   const ma = (s.osiagniecia ??= {});
   const out: string[] = [];
   for (const o of OSIAGNIECIA) {

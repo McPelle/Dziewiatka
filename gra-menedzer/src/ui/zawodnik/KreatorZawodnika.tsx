@@ -1,8 +1,9 @@
 // Kreator kariery zawodnika (łatka 2.0.0): 4 kroki — Start (akademia U-17 / U-19 albo amator w klasie A–C, województwo,
 // podokręg) → Klub (lista klubów startowych z silnika, numer na koszulce) → Zawodnik (imię, nazwisko, data urodzenia, pozycja,
-// noga, wzrost) → Twarz (propozycje z unikalnym DNA, podsumowanie, walidacja silnika) → start kariery.
+// noga, wzrost) → Twarz (propozycje z unikalnym DNA) → Wygląd (edytor od głowy do stóp: Głowa / Twarz / Włosy / Ciało / Detale / Sprzęt,
+// podgląd 18–50 lat i sylwetka 3D, podsumowanie, walidacja silnika) → start kariery.
 // Silnik: src/engine/karieraZawodnika (README.md). Ekran ładowany leniwie (App.tsx), więc nie obciąża paczki startowej.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { Klub, Noga, PozycjaSzczegolowa, StanGry } from "../../engine/types";
 import {
@@ -19,8 +20,13 @@ import { paletaKlubu } from "../motyw";
 import { CZCIONKA, K, st, web } from "../styl";
 import { KOL, ODST, PROM } from "../ds/tokeny";
 import { komunikat } from "../okna";
+// kreator klubu: TEN SAM komponent i silnik co „Własny klub” w karierze menedżera (ui/KreatorKlubu, engine/wlasnyKlub)
+import { KreatorKlubu } from "../KreatorKlubu";
+import { stworzWlasnyKlub } from "../../engine/wlasnyKlub";
+import { EdytorWygladuKreatora, useKreatorWygladu, WyborTwarzy } from "./KreatorWygladu";
+import type { ZakladkaWygladu } from "./wygladSchemat";
 
-const KROKI = ["Start", "Klub", "Zawodnik", "Twarz"];
+const KROKI = ["Start", "Klub", "Zawodnik", "Twarz", "Wygląd"];
 const TYPY: { typ: TypStartu; tytul: string; opis: string; ikona: string }[] = [
   { typ: "akademiaU17", tytul: "Akademia — juniorzy młodsi U-17", opis: "liga juniorów, od 16 l. szansa w seniorach", ikona: "🎓" },
   { typ: "akademiaU19", tytul: "Akademia — juniorzy starsi U-19", opis: "ostatni krok przed seniorami", ikona: "📖" },
@@ -57,7 +63,7 @@ function Pole({ etykieta, children, podpowiedz }: { etykieta: string; children: 
   );
 }
 
-export function KreatorZawodnika({ onStart, onWstecz }: { onStart: (s: StanGry) => void; onWstecz: () => void }) {
+export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onStart: (s: StanGry) => void; onWstecz: () => void; zakladkaWygladu?: ZakladkaWygladu }) {
   const [krok, setKrok] = useState(0);
   const [typ, setTyp] = useState<TypStartu | null>(null);
   const [woj, setWoj] = useState<string | null>(null);
@@ -73,9 +79,8 @@ export function KreatorZawodnika({ onStart, onWstecz }: { onStart: (s: StanGry) 
   const [pozS, setPozS] = useState<PozycjaSzczegolowa>("NAP");
   const [noga, setNoga] = useState<Noga>("prawa");
   const [wzrost, setWzrost] = useState(178);
-  const [ziarno, setZiarno] = useState(1);
-  const [dna, setDna] = useState<number | null>(null);
   const [startuje, setStartuje] = useState(false);
+  const [wlasny, setWlasny] = useState(false); // ścieżka „Zacznij w swoim klubie”
 
   // województwa (bez „Losowy region”) → ich ścieżki (podokręgi / grupy najniższych klas)
   const wojewodztwa = useMemo(() => {
@@ -87,12 +92,16 @@ export function KreatorZawodnika({ onStart, onWstecz }: { onStart: (s: StanGry) 
 
   const kluby: KlubStartowy[] = useMemo(() => (swiat && typ ? klubyStartowe(swiat, typ) : []), [swiat, typ]);
   const klubyWidoczne = useMemo(() => { const q = szukaj.trim().toLowerCase(); return q ? kluby.filter((k) => `${k.nazwa} ${k.miasto} ${k.liga}`.toLowerCase().includes(q)) : kluby; }, [kluby, szukaj]);
-  const twarze = useMemo(() => (swiat ? propozycjeTwarzy(swiat, 6, `${imie}|${nazwisko}|${dataUr}|${ziarno}`) : []), [swiat, ziarno, krok === 3]);
   const klub: Klub | null = swiat && klubId ? swiat.kluby[klubId] ?? null : null;
   const wiek = swiat ? wiekZDaty(dataUr, swiat.sezon) : null;
+  // wygląd: wspólny kreator wyglądu (ui/zawodnik/KreatorWygladu — ten sam co w kreatorze zawodnika menedżera)
+  const kw = useKreatorWygladu({ swiat, ziarno: `${imie}|${nazwisko}|${dataUr}`, wzrost, aktywny: krok >= 3 });
+  const dnaW = kw.dnaW, dna = kw.dna;
+  const zmianyWygladu = kw.zmiany;
   const dane: DaneKreatora | null = typ && klubId ? {
     imie: imie.trim(), nazwisko: nazwisko.trim(), dataUr: dataUr.trim(), pozS, noga, wzrost,
-    ...(dna != null ? { dna } : {}), start: typ, klubId, ...(numer.trim() ? { numer: Number(numer) } : {}),
+    ...(dnaW != null ? { dna: dnaW } : {}), start: typ, klubId, ...(numer.trim() ? { numer: Number(numer) } : {}),
+    ...(zmianyWygladu ? { wyglad: zmianyWygladu } : {}),
   } : null;
   const bledy = swiat && dane ? walidujKreator(swiat, dane) : [];
 
@@ -108,8 +117,8 @@ export function KreatorZawodnika({ onStart, onWstecz }: { onStart: (s: StanGry) 
       setBuduje(false);
     }, 40);
   };
-  const wybierzTyp = (t: TypStartu) => {
-    setTyp(t);
+  const wybierzTyp = (t: TypStartu, wl = false) => {
+    setTyp(t); setWlasny(wl);
     if (swiat) { setDataUr(domyslnaData(t, swiat.sezon)); setKlubId(null); }
     else setDataUr("");
   };
@@ -131,9 +140,12 @@ export function KreatorZawodnika({ onStart, onWstecz }: { onStart: (s: StanGry) 
     <>
       <TytulSekcji tytul="Ścieżka startu" />
       {TYPY.map((x, i) => (
-        <KartaWyboru key={x.typ} ikona={x.ikona} tytul={x.tytul} indeks={i} zaznaczona={typ === x.typ} linieTytulu={2}
-          podtytul={`Wiek ${WIEK_STARTU[x.typ][0]}–${WIEK_STARTU[x.typ][1]} l. · ${x.opis}`} akcja={typ === x.typ ? "Wybrano" : "Wybierz"} onPress={() => wybierzTyp(x.typ)} />
+        <KartaWyboru key={x.typ} ikona={x.ikona} tytul={x.tytul} indeks={i} zaznaczona={typ === x.typ && !wlasny} linieTytulu={2}
+          podtytul={`Wiek ${WIEK_STARTU[x.typ][0]}–${WIEK_STARTU[x.typ][1]} l. · ${x.opis}`} akcja={typ === x.typ && !wlasny ? "Wybrano" : "Wybierz"} onPress={() => wybierzTyp(x.typ)} />
       ))}
+      <KartaWyboru ikona="🏗" tytul="Zacznij w swoim klubie" indeks={TYPY.length} zaznaczona={wlasny} linieTytulu={2}
+        podtytul={`Wiek ${WIEK_STARTU.amator[0]}–${WIEK_STARTU.amator[1]} l. · zakładasz klub (ten sam kreator co w karierze menedżera) i grasz w nim od najniższej klasy`}
+        akcja={wlasny ? "Wybrano" : "Wybierz"} onPress={() => wybierzTyp("amator", true)} />
       {typ ? (<>
         <TytulSekcji tytul="Województwo" />
         <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: ODST.m, paddingTop: ODST.s }}>
@@ -200,19 +212,19 @@ export function KreatorZawodnika({ onStart, onWstecz }: { onStart: (s: StanGry) 
   const rolaTwarzy = (wiek ?? 17) < 19 ? "junior" : "zawodnik";
   const krokTwarz = (
     <>
-      <TytulSekcji tytul="Twarz" prawy={<Pressable onPress={() => { setZiarno((z) => z + 1); setDna(null); }} accessibilityRole="button" style={[st.przyciskMaly, { marginBottom: 0 }]}><Text style={[st.przyciskMalyTekst, { fontSize: 13 }]}>Pokaż inne</Text></Pressable>} />
+      <TytulSekcji tytul="Twarz" prawy={<Pressable onPress={kw.inneTwarze} accessibilityRole="button" style={[st.przyciskMaly, { marginBottom: 0 }]}><Text style={[st.przyciskMalyTekst, { fontSize: 13 }]}>Pokaż inne</Text></Pressable>} />
       <Text style={[st.maly, { marginHorizontal: ODST.l, marginTop: 4 }]}>Każda propozycja to unikalna twarz — nikt inny w świecie gry jej nie ma. Z wiekiem będzie dojrzewać.</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10, paddingHorizontal: ODST.m, paddingTop: ODST.m }}>
-        {twarze.map((d) => {
-          const akt = dna === d;
-          return (
-            <Pressable key={d} onPress={() => setDna(d)} accessibilityRole="button" accessibilityState={{ selected: akt }} accessibilityLabel={`Twarz ${twarze.indexOf(d) + 1}`}
-              style={({ pressed }) => ({ padding: 6, borderRadius: PROM.l, borderWidth: akt ? 2 : 1, borderColor: akt ? K.akcent : KOL.linia, backgroundColor: akt ? "rgba(255,206,71,0.10)" : "rgba(255,255,255,0.03)", transform: [{ scale: pressed ? 0.96 : 1 }] })}>
-              <Twarz seed={`kz${d}`} dna={d} rola={rolaTwarzy} wiek={wiek ?? 17} rozmiar={92} jersey={barwy?.akcent ?? "#1f7a43"} />
-            </Pressable>
-          );
-        })}
-      </View>
+      <WyborTwarzy k={kw} wiek={wiek ?? 17} jersey={barwy?.akcent ?? "#1f7a43"} />
+    </>
+  );
+
+  // ——— krok 4: wygląd + podsumowanie ———
+  const krokWyglad = dnaW != null ? (
+    <>
+      <TytulSekcji tytul="Wygląd od głowy do stóp" />
+      <Text style={[st.maly, { marginHorizontal: ODST.l, marginTop: 4 }]}>Twarz z DNA to punkt startowy — zmień, co chcesz. Wygląd zapisze się z zawodnikiem i będzie się starzał z każdym sezonem.</Text>
+      <EdytorWygladuKreatora k={kw} imie={imie} nazwisko={nazwisko} pozS={pozS} wiek={wiek ?? 17} wzrost={wzrost} setWzrost={setWzrost} wzrostMin={WZROST_MIN} wzrostMax={WZROST_MAX}
+        klub={klub} jersey={barwy?.akcent ?? "#1f7a43"} zakladka={zakladkaWygladu} />
       <TytulSekcji tytul="Podsumowanie" />
       <View style={st.karta}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -232,24 +244,32 @@ export function KreatorZawodnika({ onStart, onWstecz }: { onStart: (s: StanGry) 
         </View>
       ) : null}
     </>
-  );
+  ) : null;
 
-  const mozeDalej = krok === 0 ? false : krok === 1 ? !!klubId : krok === 2 ? !!imie.trim() && !!nazwisko.trim() && wiek != null : !bledy.length;
+  // „Zacznij w swoim klubie”: kreator klubu z kariery menedżera 1:1 (najniższa klasa ścieżki, jak „Droga od zera”)
+  if (wlasny && krok === 1 && swiat && !klubId) {
+    return <KreatorKlubu sw={swiat} idx={swiat.ligi.length - 1} onWstecz={() => setKrok(0)} onUtworz={(o) => {
+      try { const id = stworzWlasnyKlub(swiat, o); setKlubId(id); setKrok(2); }
+      catch (e) { komunikat(e instanceof Error ? e.message : String(e)); }
+    }} />;
+  }
+
+  const mozeDalej = krok === 0 ? false : krok === 1 ? !!klubId : krok === 2 ? !!imie.trim() && !!nazwisko.trim() && wiek != null : krok === 3 ? dnaW != null : !bledy.length;
   return (
     <View style={st.ekran}>
       <BelkaEkranu tytul="Nowy zawodnik" ikona="👕" nadtytul="Kariera zawodnika" podtytul={krok === 0 ? "Akademia albo piłka amatorska — zacznij od dołu" : klub ? `${klub.nazwa}${typ ? ` · ${OPIS_STARTU[typ]}` : ""}` : undefined}
         onWstecz={wstecz} {...(barwy && krok > 0 ? { barwy: { tlo: barwy.tlo, akcent: barwy.akcent, akcent2: barwy.akcent2 } } : {})} />
       <KrokiKreatora kroki={KROKI} aktywny={krok} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-        {krok === 0 ? krokStart : krok === 1 ? krokKlub : krok === 2 ? krokDane : krokTwarz}
+        {krok === 0 ? krokStart : krok === 1 ? krokKlub : krok === 2 ? krokDane : krok === 3 ? krokTwarz : krokWyglad}
         {buduje ? <View style={{ alignItems: "center", padding: 20 }}><ActivityIndicator color={K.akcent} /><Text style={[st.maly, { marginTop: 8 }]}>Przygotowanie świata gry…</Text></View> : null}
       </ScrollView>
       {krok > 0 ? (
         <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: ODST.m, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderTopColor: KOL.linia, backgroundColor: "rgba(6,10,17,0.96)", ...web({ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }) }}>
           <Pressable onPress={wstecz} accessibilityRole="button" style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0 }]}><Text style={st.przyciskDrugiTekst}>‹ Wstecz</Text></Pressable>
-          <Pressable onPress={() => (krok < 3 ? setKrok(krok + 1) : start())} disabled={!mozeDalej || startuje} accessibilityRole="button" accessibilityState={{ disabled: !mozeDalej }}
+          <Pressable onPress={() => (krok < 4 ? setKrok(krok + 1) : start())} disabled={!mozeDalej || startuje} accessibilityRole="button" accessibilityState={{ disabled: !mozeDalej }}
             style={[st.przycisk, { flex: 2, marginHorizontal: 0, marginTop: 0, opacity: mozeDalej ? 1 : 0.45 }]}>
-            {startuje ? <ActivityIndicator color={K.naZlocie} /> : <Text style={st.przyciskTekst}>{krok < 3 ? "Dalej ›" : "Rozpocznij karierę"}</Text>}
+            {startuje ? <ActivityIndicator color={K.naZlocie} /> : <Text style={st.przyciskTekst}>{krok < 4 ? "Dalej ›" : "Rozpocznij karierę"}</Text>}
           </Pressable>
         </View>
       ) : null}
