@@ -21,6 +21,13 @@ export function uefaDzien(s: StanGry, data: Date): void {
   mod.dzienUefa(s, data);
 }
 
+/** Łatka 1.6.5: przy zmianie sezonu (sezon.ts) — od razu sezon UEFA z listą dostępu (polskie drużyny), zanim powstanie drabinka
+ *  STS Pucharu Polski (drużyny UEFA wchodzą od 1/16). Bez załadowanego silnika — nic (sezon powstanie pierwszego dnia gry). */
+export function zalozSezonUefa(s: StanGry, data: Date): void {
+  if (!mod) return;
+  try { mod.zalozSezon(s, data, true); } catch (e) { console.warn("UEFA — sezon przy zmianie sezonu", e); }
+}
+
 export interface MeczUefaGracza { m: MeczU; nazwa: string; etap: string; rywal: string; uSiebie: boolean; para: [string, string] | null; puchar: { nazwa: string; dogrywka: boolean; neutralny: boolean; remis?: boolean; bilans?: { d: number; g: number } } }
 /** Mecz UEFA klubu gracza w danym dniu (jeszcze nierozegrany) — do planu tygodnia i przycisku „na żywo”. */
 export function meczUefaDnia(s: StanGry, data: Date): MeczUefaGracza | null {
