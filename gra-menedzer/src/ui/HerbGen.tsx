@@ -58,7 +58,7 @@ const WZORY = ["pas", "slupy", "skos", "szewron", "polowa", "cwiartki", "solid",
  */
 export function HerbGenerowany({
   nazwa, tlo, akcent, rok, rozmiar = 28, projekt,
-}: { nazwa: string; tlo: string; akcent: string; rok?: number; rozmiar?: number; projekt?: { kolo?: boolean; wzor?: string; mono?: string; gwiazdy?: number; rokNaWstedze?: boolean } }) {
+}: { nazwa: string; tlo: string; akcent: string; rok?: number; rozmiar?: number; projekt?: { kolo?: boolean; wzor?: string; mono?: string; gwiazdy?: number; rokNaWstedze?: boolean; symbol?: string } }) {
   const R = rozmiar;
   const h = hasz(nazwa);
   const ak = akcentCzytelny(tlo, akcent);
@@ -79,11 +79,15 @@ export function HerbGenerowany({
   const disc = W * (kolo ? 0.64 : 0.6);
   const mono = projekt?.mono?.trim() ? projekt.mono.trim().toUpperCase().slice(0, 3) : monogram(nazwa);
   const sufiks = sufiksRezerw(nazwa);
-  const rokWstega = !kolo && !maly && R >= 44 && typeof rok === "number";
+  const rokWstega = !kolo && !maly && R >= 44 && typeof rok === "number" && projekt?.rokNaWstedze !== false;
+  const symbol = projekt?.symbol; // 2.0.0 kreator klubu: godło zamiast monogramu
+  const gw = Math.max(0, Math.min(3, Math.round(projekt?.gwiazdy ?? 0)));
 
   const ring = Math.max(1.3, R / 20); // jasny obrys dla kontrastu na ciemnym tle
   return (
     <View style={{ width: W, height: Hh, alignItems: "center", justifyContent: "center" }}>
+      {/* gwiazdki nad herbem (kreator klubu; np. za tytuły) */}
+      {gw > 0 && R >= 24 ? <Text style={{ position: "absolute", top: -R * 0.2, zIndex: 2, color: "#ffd100", fontSize: R * 0.16, fontWeight: "900", letterSpacing: R * 0.02, textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 2 }}>{"★".repeat(gw)}</Text> : null}
       {/* jasny pierścień + cień — tarcza jest wyraźna na każdym tle */}
       <View style={[{ width: W, height: Hh, backgroundColor: "rgba(255,255,255,0.78)", padding: ring, ...cien }, ksztalt]}>
       <View
@@ -152,7 +156,7 @@ export function HerbGenerowany({
               letterSpacing: -0.5, textShadowColor: "rgba(0,0,0,0.25)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1,
             }}
           >
-            {mono}
+            {symbol || mono}
           </Text>
           {sufiks && !maly && (
             <Text style={{ color: txt, opacity: 0.8, fontWeight: "800", fontSize: disc * 0.2, marginTop: -disc * 0.06 }}>{sufiks}</Text>

@@ -23,6 +23,7 @@ import { komunikat } from "../okna";
 // kreator klubu: TEN SAM komponent i silnik co „Własny klub” w karierze menedżera (ui/KreatorKlubu, engine/wlasnyKlub)
 import { KreatorKlubu } from "../KreatorKlubu";
 import { stworzWlasnyKlub } from "../../engine/wlasnyKlub";
+import { ListaBledow, PasekKrokow } from "../kreator/Ramka"; // wspólna rama kreatorów (zawodnik i klub)
 import { EdytorWygladuKreatora, useKreatorWygladu, WyborTwarzy } from "./KreatorWygladu";
 import type { ZakladkaWygladu } from "./wygladSchemat";
 
@@ -237,12 +238,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
         </View>
         {dna == null ? <Text style={[st.maly, { marginTop: 8 }]}>Nie wybrano twarzy — dostaniesz losową, też unikalną.</Text> : null}
       </View>
-      {bledy.length ? (
-        <View style={[st.karta, { borderColor: "rgba(255,100,112,0.5)" }]}>
-          <Text style={{ color: K.czerwony, fontWeight: "900", fontFamily: CZCIONKA, marginBottom: 4 }}>Do poprawienia</Text>
-          {bledy.map((b) => <Text key={b} style={[st.maly, { color: K.tekst, marginTop: 2 }]}>• {b}</Text>)}
-        </View>
-      ) : null}
+      <ListaBledow bledy={bledy} />
     </>
   ) : null;
 
@@ -264,15 +260,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
         {krok === 0 ? krokStart : krok === 1 ? krokKlub : krok === 2 ? krokDane : krok === 3 ? krokTwarz : krokWyglad}
         {buduje ? <View style={{ alignItems: "center", padding: 20 }}><ActivityIndicator color={K.akcent} /><Text style={[st.maly, { marginTop: 8 }]}>Przygotowanie świata gry…</Text></View> : null}
       </ScrollView>
-      {krok > 0 ? (
-        <View style={{ flexDirection: "row", gap: 10, paddingHorizontal: ODST.m, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderTopColor: KOL.linia, backgroundColor: "rgba(6,10,17,0.96)", ...web({ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }) }}>
-          <Pressable onPress={wstecz} accessibilityRole="button" style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0 }]}><Text style={st.przyciskDrugiTekst}>‹ Wstecz</Text></Pressable>
-          <Pressable onPress={() => (krok < 4 ? setKrok(krok + 1) : start())} disabled={!mozeDalej || startuje} accessibilityRole="button" accessibilityState={{ disabled: !mozeDalej }}
-            style={[st.przycisk, { flex: 2, marginHorizontal: 0, marginTop: 0, opacity: mozeDalej ? 1 : 0.45 }]}>
-            {startuje ? <ActivityIndicator color={K.naZlocie} /> : <Text style={st.przyciskTekst}>{krok < 4 ? "Dalej ›" : "Rozpocznij karierę"}</Text>}
-          </Pressable>
-        </View>
-      ) : null}
+      {krok > 0 ? <PasekKrokow wstecz={wstecz} dalej={() => (krok < 4 ? setKrok(krok + 1) : start())} mozeDalej={mozeDalej} pracuje={startuje} etDalej={krok < 4 ? "Dalej ›" : "Rozpocznij karierę"} /> : null}
     </View>
   );
 }

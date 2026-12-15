@@ -197,6 +197,10 @@ export type KontraktTyp = "zawodowy" | "polprofesjonalny" | "amator";
 
 // Model własności klubu (polskie realia): samorządowy (miejski/gminny), społeczny (stowarzyszenie kibiców),
 // prywatny inwestor, spółka akcyjna. Każdy ma inny przepływ pieniędzy, nastroje trybun i ryzyka.
+/** 2.0.0 kreator klubu (engine/tworzenieKlubu.ts): herb, tożsamość i komplety z pola. */
+export interface ProjektHerbu { kolo?: boolean; wzor?: string; mono?: string; gwiazdy?: number; rokNaWstedze?: boolean; symbol?: string }
+export interface TozsamoscKlubu { przydomek?: string; motto?: string; hymn?: string; maskotka?: string; grupaKibicow?: string; rywal?: string; historia?: string; filozofia?: string; tradycja?: string; kolor3?: string; trybuny?: string; zadaszenie?: string; boisko?: string }
+export interface StrojPolaWlasny { nazwa: string; baza: string; dodatek: string; wzor: "jednolity" | "pasy" | "rekaw"; wzorSvg?: string; spodenki?: string }
 export type WlasnoscKlubu = "samorzad" | "stowarzyszenie" | "inwestor" | "spolka";
 
 export interface Klub {
@@ -221,8 +225,10 @@ export interface Klub {
   opisPozaLiga?: string; // kim jest drużyna spoza lig (orlikowa, firmowa, OSP, oldboje…)
   herb?: string;
   herbWlasny?: string; // własny herb wgrany przez gracza (data URI, PNG z przezroczystością) — klub gracza
-  herbProjekt?: { kolo?: boolean; wzor?: string; mono?: string; gwiazdy?: number; rokNaWstedze?: boolean }; // herb z projektanta (kształt, wzór, monogram)
-  tozsamosc?: { przydomek?: string; motto?: string; hymn?: string; maskotka?: string; grupaKibicow?: string; rywal?: string; historia?: string }; // tożsamość klubu gracza
+  herbProjekt?: ProjektHerbu; // herb z projektanta (kształt, wzór, godło, monogram, gwiazdki, wstęga)
+  tozsamosc?: TozsamoscKlubu; // tożsamość klubu gracza
+  strojePola?: StrojPolaWlasny[]; // 2.0.0 kreator klubu: komplety domowy / wyjazdowy / trzeci (brak = generowane z barw)
+  projektKlubu?: { dna: number; v: Record<string, number> }; // 2.0.0: DNA klubu i wartości kreatora (jedna struktura — edycja, zapis i wczytanie)
   rezerwaId?: string; // id zespołu rezerw (dla pierwszego zespołu)
   juniorzy?: string[]; // skład U-21 (akademia) — id zawodników poza kadrą pierwszego zespołu (Twój klub)
   testowani?: string[]; // zawodnicy na testach (niższe ligi): obserwowani przed decyzją o transferze
