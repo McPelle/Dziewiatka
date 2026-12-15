@@ -21,10 +21,10 @@ for (const id of ekstra.kluby) { const { n, p } = prawy(s, id); if (n?.id === "m
 ok(mistrzowie.length <= 1, `złota naszywka mistrza (bez zmian): ${mistrzowie.join(", ") || "—"}`);
 ok(wszystkie, `${ekstra.nazwa}: ${ekstra.kluby.length - mistrzowie.length} klubów — mecz ligowy = „Naszywka PKO Bank Polski Ekstraklasy” bez tła (warianty biały/granat)`);
 const { n: n0, p: p0 } = prawy(s, ekstra.kluby.find((id) => !mistrzowie.includes(s.kluby[id].nazwa))!);
-ok(!/lotto/i.test(n0?.nazwa ?? "") && Math.abs((p0?.prop ?? 0) - 1.986) < 0.01, `nazwa „${n0?.nazwa}”, proporcja ${p0?.prop} (złota piłka z „100” nad napisem, pion)`);
+ok(!/lotto/i.test(n0?.nazwa ?? "") && Math.abs((p0?.prop ?? 0) - 1.675) < 0.01, `nazwa „${n0?.nazwa}”, proporcja ${p0?.prop} (złota piłka z „100” nad napisem, pion)`);
 // 1.6.6: logo jubileuszowe (100. sezon) TYLKO w 2026/27; 2025/26 i od 2027/28 — zwykła naszywka PKO BP Ekstraklasy
 { const idJ = ekstra.kluby.find((id) => !mistrzowie.includes(s.kluby[id].nazwa))!; const s0 = s.sezon;
-  for (const [sez, klucz, prop] of [[2025, "ekstraklasaRekaw", 1.795], [2026, "ekstraklasaRekaw100", 1.986], [2027, "ekstraklasaRekaw", 1.795], [2030, "ekstraklasaRekaw", 1.795]] as const) {
+  for (const [sez, klucz, prop] of [[2025, "ekstraklasaRekaw", 1.795], [2026, "ekstraklasaRekaw100", 1.675], [2027, "ekstraklasaRekaw", 1.795], [2030, "ekstraklasaRekaw", 1.795]] as const) {
     s.sezon = sez; const { n, p } = prawy(s, idJ); const e = n?.emblemat as { klucz?: string } | undefined;
     const g = p?.warianty?.find((w) => w.kolor === "#0e1d45")?.uri ?? "", b = p?.warianty?.find((w) => w.kolor === "#ffffff")?.uri ?? "";
     ok(e?.klucz === klucz && Math.abs((p?.prop ?? 0) - prop) < 0.01 && !!g && !!b && g !== b && (sez === 2026) === /100/.test(n?.nazwa ?? ""),
