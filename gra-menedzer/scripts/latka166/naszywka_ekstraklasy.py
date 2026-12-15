@@ -6,7 +6,7 @@
 # tkaninę, granat na jasną) — wybór wg koloru rękawa (naszywkiWektorowe.wariantNaPodloze), jak warianty znaku Betclic.
 #   python3 -I scripts/latka166/naszywka_ekstraklasy.py
 import os, sys
-from PIL import Image
+from PIL import Image, ImageFilter
 import numpy as np
 GRA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 src = Image.open(os.path.join(GRA, "assets/ligi/ekstraklasa.png")).convert("RGBA")
@@ -23,7 +23,9 @@ napis = napis.resize((napis.width * SKALA, napis.height * SKALA), Image.LANCZOS)
 W = max(pilka.width, napis.width) + 2 * MARG; H = pilka.height + ODST + napis.height + 2 * MARG
 plotno = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 plotno.alpha_composite(pilka, ((W - pilka.width) // 2, MARG)); plotno.alpha_composite(napis, ((W - napis.width) // 2, MARG + pilka.height + ODST))
-alfa = np.array(plotno)[:, :, 3]
+# haft: grubsza nić (pogrubienie konturów o ~2 px w skali 2×) — na rękawie naszywka ma ~5 cm wysokości, cienkie litery
+# rozmywałyby się w szarość (zrzut 1.6.6: granat na białym rękawie Legii)
+alfa = np.array(plotno.getchannel("A").filter(ImageFilter.MaxFilter(5)))
 for nazwa, kolor in (("bialy", (255, 255, 255)), ("granat", (14, 29, 69))):
     wyj = np.zeros((H, W, 4), dtype=np.uint8); wyj[:, :, :3] = kolor; wyj[:, :, 3] = alfa
     p = os.path.join(GRA, f"assets/ligi/ekstraklasa_rekaw_{nazwa}.png")

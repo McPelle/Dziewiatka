@@ -16,7 +16,7 @@ const kolizje = (l: { tozsamosc: string; d: number }[]) => { const m = new Map<n
 // odcisk twarzy: wektor parametrów (wiek 30, Polska, ta sama rola) skwantowany do 10 poziomów na parametr
 const q = (p: unknown): string => JSON.stringify(p, (_k, v) => (typeof v === "number" ? Math.round(v * 10) / 10 : v));
 let osob = 0, przed = 0, po = 0, odciski = 0, swiaty = 0, msDzien = 0;
-const wszystkieOdciski = new Map<string, string>();
+const wszystkieOdciski = new Map<string, { t: string; dna: number }>(); let tenSam = 0; const przyklady: string[] = [];
 for (const sc of SCIEZKI.slice(0, ILE)) {
   ustawZiarno(1660 + swiaty);
   const s = nowaGra("Jan Testowy", sc); rozpocznijKariere(s, s.ligi[s.ligi.length - 1].kluby[0]); zapewnijDna(s as never);
@@ -29,13 +29,18 @@ for (const sc of SCIEZKI.slice(0, ILE)) {
   po += kolizje(l.map((o) => ({ tozsamosc: o.tozsamosc, d: o.dna })));
   for (const o of l) {
     const k = q(parametryTwarzy({ seed: "x", dna: o.dna, wiek: 30, kraj: "Polska", rola: "zawodnik" }));
-    const t = wszystkieOdciski.get(k); if (t != null && t !== o.tozsamosc) odciski++; else wszystkieOdciski.set(k, o.tozsamosc);
+    // ta sama twarz = ten sam odcisk; to samo DNA w różnych światach (ścieżkach) = ta sama osoba (DNA z trwałego klucza), nie kolizja
+    const t = wszystkieOdciski.get(k);
+    if (!t) wszystkieOdciski.set(k, { t: o.tozsamosc, dna: o.dna });
+    else if (t.dna === o.dna) tenSam++;
+    else if (t.t !== o.tozsamosc) { odciski++; if (przyklady.length < 5) przyklady.push(`${t.t.replace("\u0001", " ")} (${t.dna}) ↔ ${o.tozsamosc.replace("\u0001", " ")} (${o.dna})`); }
   }
   const t0 = performance.now(); zapewnijDna(s as never); msDzien = Math.max(msDzien, performance.now() - t0);
   process.stdout.write(`\r${swiaty}/${ILE} światów, ${osob} osób`);
 }
 console.log(`\nświaty (ścieżki): ${swiaty}, osób z DNA łącznie: ${osob}`);
 console.log(`kolizje DNA (różne osoby, ta sama twarz) — przed strażnikiem 1.6.6: ${przed}, po: ${po}`);
-console.log(`kolizje odcisku twarzy (parametry skwantowane, ten sam wiek/kraj) w całej próbie: ${odciski}`);
+console.log(`różnych twarzy (odcisków) w całej próbie: ${wszystkieOdciski.size}; ta sama osoba w kilku światach: ${tenSam}`);
+console.log(`kolizje odcisku twarzy między RÓŻNYMI osobami (parametry skwantowane, ten sam wiek/kraj): ${odciski}${przyklady.length ? "\n  " + przyklady.join("\n  ") : ""}`);
 console.log(`strażnik na zwykły dzień (bez nowych osób): maks. ${msDzien.toFixed(1)} ms`);
 process.exit(po || odciski ? 1 : 0);
