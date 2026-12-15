@@ -7,6 +7,10 @@ import stan from "../zdjecie-druzyny/podglad/stan.json";
 import { Stroj360 } from "../../src/ui/stroj360/Stroj360";
 import { uriNaszywkiLigi, uriSliniakaBetclic } from "../../src/ui/naszywkiWektorowe";
 import { uriOdznakiRozgrywek, uriOdznakiTekstowej } from "../../src/ui/odznakaRekawa";
+import { uriZnakuOficjalnego } from "../../src/ui/odznakiOficjalne";
+import { zrodloZasobuLigi } from "../../src/ui/LogoLigi";
+import EK_BIALY from "../../assets/ligi/ekstraklasa_rekaw_bialy.png";
+import EK_GRANAT from "../../assets/ligi/ekstraklasa_rekaw_granat.png";
 
 const q = new URLSearchParams(location.search);
 const s: any = (stan as any).stan;
@@ -28,10 +32,16 @@ const liga = q.get("liga") ?? "l3"; // l1/l2/l3 = Betclic 1./2./3. Liga, ekstra 
 const bez = { obwodka: "transparent", promien: 0 }, odz = (wzor: string, extra: any = {}) => ({ ...uriOdznakiRozgrywek({ typ: "odznaka", wzor, ...extra } as any), ...bez, pole: true });
 const respect = { ...uriOdznakiTekstowej("RESPECT", "#ffffff", "#0b1d4f"), obwodka: "#0b1d4f", promien: 2 };
 const repr = liga === "repr", uefa = liga === "lm" || liga === "le", meczR = q.get("mecz") ?? "elMs", gw = +(q.get("gw") ?? "0");
-const prawy = repr ? (meczR === "tow" ? [] : [odz("elMs")]) : uefa ? [odz(liga)] : liga === "ekstra" ? [{ ...uriOdznakiTekstowej("EKSTRAKLASA", "#0b1f3a", "#ffffff"), ...bez }] : [{ ...uriNaszywkiLigi(liga as "l1"), ...bez, pole: true }];
+// 1.6.6: ekstra = naszywka PKO BP Ekstraklasy jak w grze (bez tła, warianty biały/granat wg rękawa — naszywkiObraz.naszywkaProjektu);
+// pp / sp = logo STS PP / Superpucharu (odznakiOficjalne) na prawym rękawie i z przodu; l4 = znak ZPN (Kujawsko-Pomorski, IV liga)
+const ofic = (wzor: string) => ({ ...uriZnakuOficjalnego({ typ: "odznaka", wzor } as any)!, ...bez, pole: true });
+const zasob = (k: string) => { const z = zrodloZasobuLigi(k as any); return { uri: String(z.src), prop: z.prop, ...bez }; };
+const sts = liga === "pp" || liga === "sp", uefa2 = uefa || liga === "lk";
+const prawy = repr ? (meczR === "tow" ? [] : [odz(q.get("odz") ?? "elMs")]) : uefa2 ? [odz(liga), ofic("uefaFundacja")] : sts ? [ofic(liga === "pp" ? "pp" : "superpuchar")] : liga === "l4" ? [zasob("l4Kp")]
+  : liga === "ekstra" ? [{ uri: EK_BIALY, prop: 1.795, ...bez, warianty: [{ kolor: "#ffffff", uri: EK_BIALY }, { kolor: "#0e1d45", uri: EK_GRANAT }] }] : [{ ...uriNaszywkiLigi(liga as "l1"), ...bez, pole: true }];
 const extra: any = betclic ? { herb: herbSvg, sponsorzy: { producent: "Adidas", ...(repr ? {} : { piers: q.get("piers") ?? "Kamionylan Ogrody", rekaw: q.get("rekaw") ?? "Pizzeria Stolarnia" }) },
-  naszywki: { prawy, lewy: (repr && meczR !== "tow") || uefa ? [respect] : [], nadHerbem: gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : {}),
-    piersMaxCm2: repr ? 0 : uefa ? 200 : 350, numerPrzod: repr } } : {};
+  naszywki: { prawy, lewy: repr && meczR !== "tow" ? [respect] : [], nadHerbem: gw ? [odz("gwiazdki", { liczba: gw })] : [], ...(/^l[123]$/.test(liga) ? { sliniak: { ...uriSliniakaBetclic(), ...bez, pole: true } } : sts ? { sliniak: ofic(liga === "pp" ? "pp" : "superpuchar") } : {}),
+    piersMaxCm2: repr ? 0 : uefa2 ? 200 : 350, numerPrzod: repr } } : {};
 
 function Strona() {
   return (
