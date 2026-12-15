@@ -31,7 +31,7 @@ export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => vo
       })}
       <Pressable style={[st.przyciskMaly, { alignItems: "center", marginTop: 6 }]} accessibilityRole="button" onPress={() => {
         const w = wyboryKapitana(s, klub, "gracz");
-        komunikat(`Głosowanie w szatni: ${w.glosy.filter((g) => g.glosy > 0).slice(0, 4).map((g) => `${imieINazwisko(s.zawodnicy[g.id])} ${g.glosy}`).join(", ")}. Opaska: ${imieINazwisko(s.zawodnicy[w.hierarchia[0]])}.`);
+        komunikat(`Głosowanie w szatni: ${w.glosy.filter((g) => g.glosy > 0).slice(0, 4).map((g) => `${imieINazwisko(s.zawodnicy[g.id])} ${g.glosy}`).join(", ")}. Opaska: ${imieINazwisko(s.zawodnicy[w.hierarchia[0]])}.${w.przemowa?.length ? `\n\n${w.przemowa.join("\n")}` : ""}`);
         odswiez();
       }}>
         <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🗳 Głosowanie w szatni</Text>

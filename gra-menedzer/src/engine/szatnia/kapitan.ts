@@ -5,6 +5,7 @@
 import type { StanGry } from "../types";
 import { hierarchiaKapitanow, NAZWA_ROLI, ocenaKapitanska, rankingKapitanski, rolaKapitana, utrwalKapitanow } from "../kapitanowie";
 import { imieINazwisko } from "../odmiana";
+import { scenkaWyborow } from "../generatorRozmow/szatnia";
 import type { WyboryKapitana } from "./typy";
 import { relacja, zmienRelacje } from "./relacje";
 import { dzienGry, kadraKlubu, los, stanSzatni } from "./stan";
@@ -30,6 +31,7 @@ export function wyboryKapitana(s: StanGry, klubId: string, ktoZarzadzil: "trener
   (s.kapitanowie ??= {})[klubId] = hier;
   if (klubId === s.mojKlub) s.kapitan = hier[0] ?? null;
   const wynik: WyboryKapitana = { sezon: s.sezon, licznik: dzienGry(s), glosy: lista, hierarchia: utrwalKapitanow(s, klubId), ktoZarzadzil };
+  if (klubId === s.mojKlub) { try { wynik.przemowa = scenkaWyborow(s, klubId, lista).map((l) => l.tekst); } catch { /* bez scenki */ } }
   stanSzatni(s).wybory[klubId] = wynik;
   if (ktoZarzadzil === "gracz") stanSzatni(s).kapitanRecznie[klubId] = s.sezon;
   return wynik;

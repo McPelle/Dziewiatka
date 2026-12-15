@@ -26,3 +26,12 @@ Ekrany: `ui/szatnia/PanelSzatni.tsx` (profil zawodnika u menedżera i zakładka 
 
 Tester: `npx tsx scripts/latka201/tester.ts [--sezony 2] [--szybko]` — 2 sezony kariery zawodnika (seniorzy i akademia),
 sezon menedżera z asystentem AUTO, kamizelka GPS w Ekstraklasie, determinizm (dwa procesy), parytet trybów.
+
+## Balans (2.0.1, druga runda)
+
+- Prośby: szansa zgody = zasadność prośby (forma, różnica oceny wobec najsłabszego w XI, mało minut mimo poziomu, wypadnięcie
+  podstawowego zawodnika, wiek) + zaufanie do trenera (ograniczone) + ton (stanowczość pomaga tylko z argumentami, ultimatum bez
+  nich szkodzi) + osobowość trenera (`osobowoscTrenera` z `engine/charakter.ts`). W testerze, przy prośbach co 4–6 tygodni na temat:
+  ok. 45% zgód i obietnic w modelu, uzasadnione ~85%, nieuzasadnione <10%.
+- Morale: `dryfMorale` (codziennie, klub gracza) i `dryfKlubu(..., "tydzien")` (kluby AI w `rownowaga/morale.ts`) — ten sam powrót
+  ku poziomowi z `poziomMorale` (rola wg udziału w meczach, zaufanie, seria, zdrowie). Mediana kadry gracza ≈ klubów AI (~75).

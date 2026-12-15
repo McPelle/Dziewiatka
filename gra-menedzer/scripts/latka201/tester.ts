@@ -14,9 +14,11 @@ import type { StanGry } from "../../src/engine/types";
 import { swiatDlaKreatora, klubyStartowe, stworzKariereZawodnika, dalejDzienZawodnika, mojZawodnik, decyzjaTrenera, type TypStartu, type MeczZawodnika } from "../../src/engine/karieraZawodnika";
 import {
   widokSzatni, rozpatrzProsbe, ocenProsbe, zastosujDecyzjeProsby, gestWobecKolegi, wybierzCieszynke, cieszynkiZawodnika, wyboryKapitana, nastrojZawodnika,
-  relacja, decyzjaSkladu, propozycjePozycji, pauzaZaNapomnienie, kartkiZawodnika, daneGps, statusKapitanski, type ProsbaZawodnika, type TonProsby,
+  relacja, decyzjaSkladu, propozycjePozycji, pauzaZaNapomnienie, kartkiZawodnika, daneGps, statusKapitanski, dniDoRozmowy, osobowoscTrenera, type ProsbaZawodnika, type TonProsby,
 } from "../../src/engine/szatnia";
-import { hierarchiaKapitanow } from "../../src/engine/kapitanowie";
+import { hierarchiaKapitanow, ocenaKapitanska, rankingKapitanski } from "../../src/engine/kapitanowie";
+import { ocenaNaMecz } from "../../src/engine/mecz";
+import { OCENA_SFG } from "../../src/engine/szatnia/sfg";
 import { zestawienieKartek } from "../../src/engine/statystykiLigowe/kartki";
 import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere, nowySezon } from "../../src/engine/sezon";
@@ -75,7 +77,53 @@ function inwarianty(s: StanGry, et: string, dodaj: (o: string) => void, zid?: st
   }
 }
 
-const PROSBY: [ProsbaZawodnika | "pozycja", TonProsby][] = [[{ temat: "minuty" }, "spokojnie"], [{ temat: "rola", rola: "karne" }, "stanowczo"], ["pozycja", "spokojnie"], [{ temat: "rola", rola: "kapitan" }, "spokojnie"], [{ temat: "rola", rola: "rozne" }, "ultimatum"], [{ temat: "rola", rola: "lider" }, "stanowczo"], [{ temat: "minuty" }, "ultimatum"], [{ temat: "rola", rola: "wolne" }, "spokojnie"]];
+// Prośby w realnym tempie: każdy temat najwyżej raz na 4–6 tygodni (28–42 dni), ton rotuje (spokojnie / stanowczo / ultimatum
+// w proporcji 3:2:1), prośba bez sensu (blokada — np. o minuty, gdy gra w XI) nie jest składana — temat wraca za tydzień;
+// zawodnik prosi, gdy sam uważa, że ma argumenty (chce), a co 8. raz bez nich — żeby sprawdzić odmowy.
+type TematTestu = ProsbaZawodnika | "pozycja";
+const TEMATY: TematTestu[] = [{ temat: "minuty" }, { temat: "rola", rola: "karne" }, "pozycja", { temat: "rola", rola: "kapitan" }, { temat: "rola", rola: "rozne" }, { temat: "rola", rola: "lider" }, { temat: "rola", rola: "wolne" }];
+const ODSTEP = (i: number) => 28 + ((i * 5) % 15);
+const TONY: TonProsby[] = ["spokojnie", "stanowczo", "spokojnie", "ultimatum", "spokojnie", "stanowczo"];
+/** Niezależna od modelu ocena, czy prośba jest uzasadniona („tak”), wyraźnie nieuzasadniona („nie”), czy sporna („?”). */
+function uzasadnienie(s: StanGry, zid: string, p: ProsbaZawodnika): "tak" | "nie" | "?" {
+  const z = s.zawodnicy[zid];
+  if (p.temat === "minuty") {
+    const xi = s.taktyka.sklad.map((x) => s.zawodnicy[x]).filter((y) => y && y.poz === z.poz).map(ocenaNaMecz);
+    const slaby = xi.length ? Math.min(...xi) : 0; const o = ocenaNaMecz(z);
+    const luka = s.kluby[s.mojKlub].zawodnicy.some((x) => { const y = s.zawodnicy[x]; return y && y.id !== zid && y.poz === z.poz && (y.kontuzja > 0 || y.zawieszenie > 0) && ocenaNaMecz(y) >= o; });
+    if (o >= slaby - 1 || (z.forma >= 2 && o >= slaby - 4) || luka) return "tak";
+    return o < slaby - 5 && z.forma < 1 ? "nie" : "?";
+  }
+  if (p.temat === "rola" && (p.rola === "karne" || p.rola === "wolne" || p.rola === "rozne")) {
+    const f = OCENA_SFG[p.rola]; const ob = s.wykonawcy?.[p.rola]; const fo = ob && s.zawodnicy[ob] ? f(s.zawodnicy[ob]) : 0;
+    return f(z) >= fo + 3 ? "tak" : f(z) <= fo - 5 ? "nie" : "?";
+  }
+  if (p.temat === "rola" && p.rola === "kapitan") {
+    const h = hierarchiaKapitanow(s, s.mojKlub); const kap = h[0] ? ocenaKapitanska(s, s.zawodnicy[h[0]], s.mojKlub).wynik : 0; const mo = ocenaKapitanska(s, z, s.mojKlub).wynik;
+    return mo >= kap - 2 && z.wiek >= 23 ? "tak" : mo < kap - 10 || z.wiek < 21 ? "nie" : "?";
+  }
+  if (p.temat === "rola" && p.rola === "lider") { const rk = rankingKapitanski(s, s.mojKlub).indexOf(zid) + 1; return z.wiek >= 24 && rk > 0 && rk <= 5 ? "tak" : z.wiek <= 20 || rk === 0 || rk > 10 ? "nie" : "?"; }
+  return "?";
+}
+/** Czy zawodnik sam z siebie poprosiłby o to teraz (samoocena trochę optymistyczna); co 8. raz prosi „na bezczelnego”. */
+function chce(s: StanGry, zid: string, p: ProsbaZawodnika): boolean {
+  const z = s.zawodnicy[zid];
+  if (p.temat === "minuty") {
+    const xi = s.taktyka.sklad.map((x) => s.zawodnicy[x]).filter((y) => y && y.poz === z.poz).map(ocenaNaMecz);
+    return !xi.length || ocenaNaMecz(z) >= Math.min(...xi) - 4 || z.forma >= 1;
+  }
+  if (p.temat === "pozycja") return true;
+  if (p.rola === "karne" || p.rola === "wolne" || p.rola === "rozne") { const f = OCENA_SFG[p.rola]; const ob = s.wykonawcy?.[p.rola]; return !ob || !s.zawodnicy[ob] || f(z) >= f(s.zawodnicy[ob]) - 1; }
+  const rk = rankingKapitanski(s, s.mojKlub).indexOf(zid) + 1;
+  if (p.rola === "kapitan") return z.wiek >= 23 && rk > 0 && rk <= 3;
+  return z.wiek >= 22 && rk > 0 && rk <= 6;
+}
+type Licznik = { n: number; ok: number; sz: number };
+const STAT = { klasa: {} as Record<string, Licznik>, ton: {} as Record<string, Licznik>, ogolem: { n: 0, ok: 0, sz: 0 } as Licznik, blokady: 0, niechetne: 0 };
+const dolicz = (l: Licznik, ok: boolean, sz: number) => { l.n++; l.sz += sz; if (ok) l.ok++; };
+const proc = (l?: Licznik) => (l && l.n ? `${Math.round((100 * l.ok) / l.n)}% z ${l.n} (model ${Math.round((100 * l.sz) / l.n)}%)` : "—");
+const mediana = (a: number[]) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : NaN; };
+const kwantyl = (a: number[], q: number) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(b.length * q))] : NaN; };
 
 interface Licz { prosby: Record<string, number>; mecze: number; minuty: number; xi: number; lawka: number; poza: number; nied: number; pauzyWymuszone: number; pauzyNaturalne: number; progi: number; wybory: number; gesty: number; cieszynki: number; gps: number }
 
@@ -89,6 +137,7 @@ function karieraZawodnika(nazwa: string, sciezka: string, start: TypStartu, wybo
   const id = s.karieraZawodnika!.zawodnikId;
   const L: Licz = { prosby: {}, mecze: 0, minuty: 0, xi: 0, lawka: 0, poza: 0, nied: 0, pauzyWymuszone: 0, pauzyNaturalne: 0, progi: 0, wybory: 0, gesty: 0, cieszynki: 0, gps: 0 };
   let dni = 0, sezony = 0, wymuszono = false;
+  const ostatnio: number[] = [], proby: number[] = [], smialo: number[] = [], morale: number[] = [];
   const limit = opcje.dni ?? 400 * ((opcje.sezony ?? 1) + 1);
   const odcisk: string[] = [];
   while (dni < limit && sezony < (opcje.sezony ?? 99)) {
@@ -133,17 +182,27 @@ function karieraZawodnika(nazwa: string, sciezka: string, start: TypStartu, wybo
       }
     }
     if (!w0100(z.morale) || !w0100(z.relacja ?? 60)) R.dodaj(`dzień ${dni}: morale/zaufanie poza zakresem (${z.morale}/${z.relacja})`);
-    // akcje gracza co kilka dni
-    if (dni % 9 === 0 && s.karieraZawodnika!.druzyna === "seniorzy") {
-      const [p0, ton] = PROSBY[(dni / 9) % PROSBY.length];
-      const p: ProsbaZawodnika = p0 === "pozycja" ? { temat: "pozycja", poz: propozycjePozycji(z)[0] } : p0;
-      const oc = ocenProsbe(s, id, p, ton);
-      if (!(oc.szansa >= 0 && oc.szansa <= 1)) R.dodaj(`ocena prośby: szansa ${oc.szansa}`);
-      const m0 = z.morale;
-      const w = rozpatrzProsbe(s, id, p, ton);
-      if (typeof w === "string") L.prosby.blokada = (L.prosby.blokada ?? 0) + 1;
-      else {
+    // rozmowy z trenerem w realnym tempie (każdy temat raz na 4–6 tygodni)
+    if (s.karieraZawodnika!.druzyna === "seniorzy") {
+      morale.push(z.morale);
+      if (dniDoRozmowy(s, id) === 0) for (let i = 0; i < TEMATY.length; i++) {
+        if (dni - (ostatnio[i] ?? -ODSTEP(i) + 7 + i * 4) < ODSTEP(i)) continue;
+        const t0p = TEMATY[i];
+        const p: ProsbaZawodnika = t0p === "pozycja" ? { temat: "pozycja", poz: propozycjePozycji(z)[0] } : t0p;
+        if (p.temat === "pozycja" && !p.poz) continue;
+        if (!chce(s, id, p) && (smialo[i] = (smialo[i] ?? 0) + 1) % 8 !== 0) { ostatnio[i] = dni; STAT.niechetne++; continue; } // nie chciał — wraca do tematu za 4–6 tygodni
+        const ton = TONY[(proby[i] = (proby[i] ?? -1) + 1) % TONY.length];
+        const oc = ocenProsbe(s, id, p, ton);
+        if (!(oc.szansa >= 0 && oc.szansa <= 1)) R.dodaj(`ocena prośby: szansa ${oc.szansa}`);
+        if (oc.blokada) { ostatnio[i] = dni - ODSTEP(i) + 7; STAT.blokady++; L.prosby.blokada = (L.prosby.blokada ?? 0) + 1; continue; }
+        const kl = uzasadnienie(s, id, p);
+        const m0 = z.morale;
+        const w = rozpatrzProsbe(s, id, p, ton);
+        ostatnio[i] = dni;
+        if (typeof w === "string") { R.dodaj(`prośba bez blokady w ocenie odrzucona: ${w}`); break; }
+        const ok = w.decyzja !== "odmowa";
         L.prosby[w.decyzja] = (L.prosby[w.decyzja] ?? 0) + 1;
+        dolicz(STAT.ogolem, ok, oc.szansa); dolicz((STAT.klasa[kl] ??= { n: 0, ok: 0, sz: 0 }), ok, oc.szansa); dolicz((STAT.ton[ton] ??= { n: 0, ok: 0, sz: 0 }), ok, oc.szansa);
         teksty("rozmowa", [w.odpowiedz, ...w.skutki], R.dodaj);
         if (w.decyzja === "odmowa" && z.morale > m0) R.dodaj("odmowa trenera podniosła morale");
         if (w.decyzja === "obietnica" && z.obietnica?.typ !== "minuty") R.dodaj("obietnica minut nie zapisana");
@@ -151,7 +210,11 @@ function karieraZawodnika(nazwa: string, sciezka: string, start: TypStartu, wybo
         if (p.temat === "pozycja" && w.decyzja === "zgoda" && !z.naukaPozycji) R.dodaj("zgoda na przekwalifikowanie bez nauki pozycji");
         const again = rozpatrzProsbe(s, id, p, ton);
         if (typeof again !== "string") R.dodaj("druga rozmowa w tym samym tygodniu przeszła");
+        break;
       }
+    }
+    // gesty, cieszynki, GPS co kilka dni
+    if (dni % 9 === 0 && s.karieraZawodnika!.druzyna === "seniorzy") {
       const kol = s.kluby[s.mojKlub].zawodnicy.find((x) => x !== id);
       if (kol) { const g = gestWobecKolegi(s, id, kol, (["rozmowa", "trening", "wyjscie"] as const)[dni % 3]); if (g.ok) { L.gesty++; teksty("gest", [g.tekst], R.dodaj); } }
       const odbl = cieszynkiZawodnika(s, id).filter((c) => c.odblokowana);
@@ -169,6 +232,15 @@ function karieraZawodnika(nazwa: string, sciezka: string, start: TypStartu, wybo
   R.info.push(`rozmowy z trenerem: ${Object.entries(L.prosby).map(([k, v]) => `${k} ${v}`).join(", ") || "—"} · gesty ${L.gesty} · cieszynki ${L.cieszynki} · wybory kapitana ${L.wybory} · dni z kamizelką GPS ${L.gps}`);
   const st = statusKapitanski(s, id); const nas = nastrojZawodnika(s, id); const kk = s.karieraZawodnika!.druzyna === "seniorzy" ? kartkiZawodnika(s, id) : null;
   R.info.push(`koniec: ${st.nazwa ?? "bez opaski"} · pewność ${nas.pewnosc}, presja ${nas.presja}, morale ${nas.morale} · kartki ${kk?.zolte ?? "—"} · relacje: ${Object.keys(s.szatnia?.relacje ?? {}).length} par · ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+  if (morale.length >= 60) {
+    const med = mediana(morale), p10 = kwantyl(morale, 0.1), p90 = kwantyl(morale, 0.9), sat = morale.filter((x) => x >= 98).length / morale.length;
+    R.info.push(`morale zawodnika (dni w seniorach: ${morale.length}): mediana ${med.toFixed(0)}, p10 ${p10.toFixed(0)}, p90 ${p90.toFixed(0)}, min ${Math.min(...morale).toFixed(0)}, max ${Math.max(...morale).toFixed(0)}, dni ≥ 98: ${Math.round(sat * 100)}%`);
+    if (!opcje.cichy) {
+      if (med < 55 || med > 75) R.dodaj(`mediana morale ${med.toFixed(0)} poza 55–75`);
+      if (med - p10 < 6) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
+      if (sat > 0.05) R.dodaj(`morale nasycone: ${Math.round(sat * 100)}% dni ≥ 98`);
+    }
+  }
   if (!opcje.cichy) R.koniec(); else bledyRazem += R.bledy.length;
   return { odcisk, bledy: R.bledy };
 }
@@ -180,7 +252,7 @@ function karieraMenedzera(sciezka: string, poziom: number) {
   const s = nowaGra("Trener Szatni", SCIEZKI.find((x) => x.id === sciezka)!);
   const kid = s.ligi[Math.min(poziom, s.ligi.length - 1)].kluby[0]; rozpocznijKariere(s, kid);
   s.taktyka.auto = true;
-  const sezon0 = s.sezon; let dni = 0; let prosby = 0, wybory = 0, zgody = 0;
+  const sezon0 = s.sezon; let dni = 0; let prosby = 0, wybory = 0, zgody = 0; const moraleKadry: number[] = [], moraleAI: number[] = [];
   while (s.sezon === sezon0 && dni < 420) {
     if (s.koniecSezonu) { nowySezon(s); break; }
     const kartki0 = new Map(s.kluby[s.mojKlub].zawodnicy.map((x) => [x, s.zawodnicy[x]?.kartki ?? 0]));
@@ -202,11 +274,17 @@ function karieraMenedzera(sciezka: string, poziom: number) {
       if (a && b) gestWobecKolegi(s, a, b, "rozmowa");
     }
     if (dni === 60) { const w = wyboryKapitana(s, s.mojKlub, "gracz"); wybory++; if (w.hierarchia[0] !== hierarchiaKapitanow(s, s.mojKlub)[0]) R.dodaj("menedżer: zwycięzca głosowania bez opaski"); if (w.glosy.reduce((x, g) => x + g.glosy, 0) !== s.kluby[s.mojKlub].zawodnicy.length) R.dodaj("menedżer: liczba głosów ≠ liczba zawodników"); }
+    if (dni % 7 === 0) {
+      for (const id of s.kluby[s.mojKlub].zawodnicy) { const z = s.zawodnicy[id]; if (z) moraleKadry.push(z.morale); }
+      const liga = s.ligi.find((l) => l.kluby.includes(s.mojKlub));
+      for (const k of liga?.kluby ?? []) if (k !== s.mojKlub) for (const id of s.kluby[k]?.zawodnicy ?? []) { const z = s.zawodnicy[id]; if (z) moraleAI.push(z.morale); }
+    }
     if (dni % 21 === 0) { try { inwarianty(s, `menedżer, dzień ${dni}`, R.dodaj); } catch (e) { R.dodaj(`selektory szatni (menedżer) rzuciły: ${(e as Error).stack?.split("\n").slice(0, 3).join(" ← ")}`); } }
   }
   if (s.sezon === sezon0) R.dodaj(`sezon menedżera nie zakończył się w ${dni} dniach`);
   else if (!s.szatnia?.wybory[s.mojKlub] || (s.szatnia.wybory[s.mojKlub].sezon !== s.sezon && s.szatnia.kapitanRecznie[s.mojKlub] == null)) R.dodaj("menedżer (AUTO): brak głosowania na nowy sezon");
   if (!s.taktyka.asystent) R.dodaj("menedżer: asystent AUTO nie ustalał składu");
+  { const med = mediana(moraleKadry); R.info.push(`morale kadry (co tydzień): mediana ${med.toFixed(0)}, p10 ${kwantyl(moraleKadry, 0.1).toFixed(0)}, p90 ${kwantyl(moraleKadry, 0.9).toFixed(0)}, ≥ 98: ${Math.round((100 * moraleKadry.filter((x) => x >= 98).length) / Math.max(1, moraleKadry.length))}%`); if (med < 55 || med > 80) R.dodaj(`mediana morale kadry ${med.toFixed(0)} poza 55–80`); const ai = mediana(moraleAI); R.info.push(`morale klubów AI w tej lidze: mediana ${ai.toFixed(0)} (równowaga: kadra gracza bez darmowej przewagi)`); if (Math.abs(med - ai) > 8) R.dodaj(`morale kadry gracza (${med.toFixed(0)}) odbiega od klubów AI (${ai.toFixed(0)}) o więcej niż 8`); }
   R.info.push(`${s.kluby[kid].nazwa} · ${dni} dni · prośby ${prosby} (zgody ${zgody}), wybory ${wybory}, pary relacji ${Object.keys(s.szatnia?.relacje ?? {}).length} · ${((performance.now() - t0) / 1000).toFixed(0)} s`);
   R.koniec();
 }
@@ -228,6 +306,7 @@ function parytet(sciezka: string) {
     // identyczny stan zawodnika (morale, forma) → identyczne wyniki
     const zm = m.zawodnicy[id], zz = z.zawodnicy[id];
     zz.morale = zm.morale; zz.forma = zm.forma; zz.kondycja = zm.kondycja; zz.relacja = zm.relacja;
+    z.trener = m.trener; // ten sam trener (osobowość trenera wpływa na ocenę prośby) — porównujemy silnik, nie dwóch różnych trenerów
     if (r6(cieszynkiZawodnika(m, id)) !== r6(cieszynkiZawodnika(z, id))) R.dodaj(`cieszynki ${id} różne`);
     const pm = ocenProsbe(m, id, { temat: "rola", rola: "lider" }, "stanowczo"), pz = ocenProsbe(z, id, { temat: "rola", rola: "lider" }, "stanowczo");
     if (r6(pm.zalecenie) !== r6(pz.zalecenie)) R.dodaj(`ocena prośby ${id} różna (${pm.zalecenie} / ${pz.zalecenie})`);
@@ -261,6 +340,56 @@ function kamizelkaGps() {
   R.koniec();
 }
 
+/** Bilans rozmów z obu karier zawodnika: realna proporcja zgód, uzasadnione częściej przyjmowane niż nieuzasadnione. */
+function bilansRozmow() {
+  const R = nowyRaport("bilans rozmów z trenerem AI (obie kariery zawodnika)");
+  const o = STAT.ogolem, tak = STAT.klasa.tak, nie = STAT.klasa.nie;
+  R.info.push(`zgoda lub obietnica: ${proc(o)} · uzasadnione ${proc(tak)} · sporne ${proc(STAT.klasa["?"])} · nieuzasadnione ${proc(nie)} · niezłożone: bez sensu ${STAT.blokady}, bez motywacji ${STAT.niechetne}`);
+  R.info.push(`wg tonu: ${Object.entries(STAT.ton).map(([k, v]) => `${k} ${proc(v)}`).join(" · ")}`);
+  // oceny na oczekiwanej szansie modelu (średnia szansa zgody w złożonych prośbach) — w 2 sezonach jest ich kilkadziesiąt,
+  // więc sam wynik losowania jest zbyt szumny; faktyczne decyzje raportujemy obok i sprawdzamy szeroko
+  const sz = (l?: Licznik) => (l && l.n ? l.sz / l.n : NaN), r = (l?: Licznik) => (l && l.n ? l.ok / l.n : NaN);
+  if (o.n < (SZYBKO ? 10 : 20)) R.dodaj(`za mało rozmów (${o.n})`);
+  else {
+    if (sz(o) < 0.35 || sz(o) > 0.55) R.dodaj(`model: zgody + obietnice ${Math.round(100 * sz(o))}% poza 35–55%`);
+    if (r(o) < 0.25 || r(o) > 0.65) R.dodaj(`faktycznie: zgody + obietnice ${Math.round(100 * r(o))}% poza 25–65%`);
+  }
+  if (tak && tak.n >= 3 && sz(tak) < 0.55) R.dodaj(`uzasadnione prośby: model daje tylko ${Math.round(100 * sz(tak))}%`);
+  if (nie && nie.n >= 3 && sz(nie) > 0.2) R.dodaj(`nieuzasadnione prośby: model daje aż ${Math.round(100 * sz(nie))}%`);
+  if (tak && nie && tak.n >= 3 && nie.n >= 3 && sz(tak) - sz(nie) < 0.35) R.dodaj("trener słabo odróżnia prośby uzasadnione od nieuzasadnionych");
+  R.koniec();
+}
+
+/** Model prośby: ten sam stan, zmienia się jedna rzecz — zaufanie, ton, osobowość trenera. */
+function modelProsby() {
+  const R = nowyRaport("model prośby — zaufanie, ton i osobowość trenera");
+  ustawZiarno(ZIARNO + 3);
+  const s = nowaGra("Trener Modelu", SCIEZKI.find((x) => x.id === "krakow-i")!);
+  rozpocznijKariere(s, s.ligi[3].kluby[0]); s.taktyka.auto = true;
+  const kadra = s.kluby[s.mojKlub].zawodnicy.map((x) => s.zawodnicy[x]).filter((z) => z && z.poz !== "BR");
+  const ranking = rankingKapitanski(s, s.mojKlub);
+  const weteran = kadra.filter((z) => z.wiek >= 24).sort((a, b) => ranking.indexOf(a.id) - ranking.indexOf(b.id))[0];
+  const mlody = [...kadra].sort((a, b) => a.wiek - b.wiek || ranking.indexOf(b.id) - ranking.indexOf(a.id))[0];
+  const IMIONA = ["Jan", "Piotr", "Marek", "Tomasz", "Adam", "Paweł", "Michał", "Krzysztof", "Robert", "Dariusz"], NAZW = ["Nowak", "Kowalski", "Wójcik", "Zieliński", "Lewandowski", "Mazur", "Krawczyk", "Kaczmarek", "Dudek", "Sikora"];
+  const trenerzy = IMIONA.flatMap((i) => NAZW.map((n) => `${i} ${n}`)).map((n) => { s.trener = n; return { n, o: osobowoscTrenera(s) }; });
+  const otw = [...trenerzy].sort((a, b) => b.o.otwartosc - a.o.otwartosc), neutr = trenerzy.find((x) => Math.abs(x.o.ton) < 0.05 && Math.abs(x.o.otwartosc) < 0.2) ?? trenerzy[0];
+  const sz = (zid: string, p: ProsbaZawodnika, ton: TonProsby, trener: string, rel?: number) => { s.trener = trener; const z = s.zawodnicy[zid]; const r0 = z.relacja; if (rel != null) z.relacja = rel; const x = ocenProsbe(s, zid, p, ton).szansa; z.relacja = r0; return x; };
+  const lider: ProsbaZawodnika = { temat: "rola", rola: "lider" };
+  if (!weteran || !mlody) { R.dodaj("brak weterana albo młodego w kadrze"); return R.koniec(); }
+  const a = sz(weteran.id, lider, "spokojnie", neutr.n, 40), b = sz(weteran.id, lider, "spokojnie", neutr.n, 80);
+  if (!(b > a)) R.dodaj(`wyższe zaufanie nie podnosi szansy (${a} → ${b})`);
+  const c = sz(weteran.id, lider, "spokojnie", otw[otw.length - 1].n, 60), d = sz(weteran.id, lider, "spokojnie", otw[0].n, 60);
+  if (!(d > c) || otw[0].o.otwartosc - otw[otw.length - 1].o.otwartosc < 0.5) R.dodaj(`osobowość trenera bez wpływu (${c} / ${d})`);
+  const e = sz(weteran.id, lider, "spokojnie", neutr.n, 60), f = sz(weteran.id, lider, "stanowczo", neutr.n, 60);
+  if (!(f > e)) R.dodaj(`stanowczy ton przy mocnych argumentach nie pomaga (${e} → ${f})`);
+  const g = sz(mlody.id, lider, "spokojnie", neutr.n, 60), h = sz(mlody.id, lider, "ultimatum", neutr.n, 60);
+  if (!(h < g)) R.dodaj(`ultimatum bez argumentów nie szkodzi (${g} → ${h})`);
+  if (!(e > g)) R.dodaj(`weteran-lider i 18-latek z tą samą szansą na rolę lidera (${e} / ${g})`);
+  R.info.push(`lider (weteran ${weteran.wiek} l.): zaufanie 40→80: ${a}→${b}; ton spokojnie→stanowczo: ${e}→${f}; trener „${otw[otw.length - 1].o.opis}” ${c} / „${otw[0].o.opis}” ${d}`);
+  R.info.push(`lider (najmłodszy, ${mlody.wiek} l.): spokojnie ${g}, ultimatum ${h}`);
+  R.koniec();
+}
+
 // tryb podprocesu: odcisk przebiegu (determinizm sprawdzany w dwóch osobnych procesach — bez wspólnych pamięci podręcznych)
 if (argv.includes("--odcisk")) {
   const x = karieraZawodnika("det", "lubelskie-lublin-i", "amator", "najwyzszy", "NAP", "09.09.2005", { dni: 150, ziarno: 777, cichy: true });
@@ -272,6 +401,8 @@ parytet("krakow-i");
 kamizelkaGps();
 karieraZawodnika("kariera zawodnika — amator klasy A (Lubelskie), seniorzy", "lubelskie-lublin-i", "amator", "najwyzszy", "NAP", "09.09.2005", { sezony: SEZONY, ziarno: ZIARNO });
 if (!SZYBKO) karieraZawodnika("kariera zawodnika — akademia U-19 (Małopolska)", "krakow-i", "akademiaU19", "najwyzszy", "SO", "02.11.2008", { sezony: SEZONY, ziarno: ZIARNO + 1 });
+bilansRozmow();
+modelProsby();
 karieraMenedzera("krakow-i", 6);
 // determinizm: dwa osobne procesy z tym samym ziarnem
 {
