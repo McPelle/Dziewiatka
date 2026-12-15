@@ -9,6 +9,7 @@ import { zakresUmiej } from "../zakresUmiej";
 import { los } from "../losuj";
 import type { StanGry, Zawodnik } from "../types";
 import { kalendarzTygodniaAI } from "./kalendarzAI";
+import { dryfKlubu } from "../szatnia/nastroj";
 
 /** Oczekiwania płacowe zawodnika na szczeblu (jak zadaniePlacowe w sezon.ts — bez importu sezonu). */
 function zadanie(z: Zawodnik, poziom: number): number {
@@ -94,5 +95,5 @@ export function tydzienKlubuAI(s: StanGry, klubId: string, xi: ReadonlySet<strin
   const dSz = wynik > 0 ? SZATNIA_AI.w : wynik < 0 ? SZATNIA_AI.p : SZATNIA_AI.r;
   for (const z of kadra) z.morale = Math.max(0, Math.min(100, (z.morale ?? 68) + dSz));
   kalendarzTygodniaAI(s, k); // łatka 1.10: chemia sztabu i opłatek — jak u gracza (rownowaga/kalendarzAI.ts)
-  void xi;
+  dryfKlubu(s, klubId, [...xi], "tydzien"); // łatka 2.0.1: ten sam powrót morale ku sytuacji co w klubie gracza (szatnia/nastroj.ts)
 }

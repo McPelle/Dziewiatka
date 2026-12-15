@@ -1,4 +1,6 @@
 import { zapewnijDna } from "./dna";
+import { dryfMorale } from "./szatnia/nastroj";
+import { dzienGry } from "./szatnia/stan";
 import { ujednolicSkrzynke } from "./nazwaLigiTekst"; // audyt 307: nazwy lig w wiadomościach dnia — oficjalne, nie wewnętrzne
 import { dzienBudowy, zapewnijBudowe } from "./budowaGra";
 import { zapewnijBiografie, wydarzeniaZycia } from "./generatorKarier";
@@ -181,8 +183,9 @@ function raportMedyczny(s: StanGry): string[] {
  *  próbka kasy do wykresu. Księga nie może zatrzymać dnia. */
 export function dalejDzien(s: StanGry): boolean {
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
+  const dzien0 = dzienGry(s);
   try { return dalejDzienRdzen(s); }
-  finally { try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
+  finally { try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
 }
 function dalejDzienRdzen(s: StanGry): boolean {
   const osoby = Object.values(s.zawodnicy ?? {}); // jedna lista dla strażników (żaden z nich nie dodaje ani nie usuwa zawodników)

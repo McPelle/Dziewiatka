@@ -5,7 +5,7 @@ import type { StanGry, Zawodnik } from "../types";
 import { um } from "../umiejetnosci";
 import { formaOcen } from "../statystykiLigowe/odczyt";
 import { rolaKapitana } from "../kapitanowie";
-import { minutyZawodnika } from "./decyzja";
+import { meczeDruzyny, minutyZawodnika } from "./decyzja";
 import type { NastrojZawodnika } from "./typy";
 import { dzienGry, ogranicz } from "./stan";
 
@@ -65,4 +65,43 @@ export function nastrojZawodnika(s: StanGry, zid: string): NastrojZawodnika {
     opisPresji: presja >= 70 ? "ogromna presja" : presja >= 50 ? "wyraźna presja" : presja >= 30 ? "umiarkowana presja" : "gra na luzie",
     czynnikiPewnosci: cp.slice(0, 5), czynnikiPresji: cpr.slice(0, 5),
   };
+}
+
+/** Poziom, ku któremu wraca morale zawodnika (rola w sezonie wg udziału w meczach drużyny, zaufanie trenera, seria, zdrowie).
+ *  Silnik dokłada morale z wielu drobnych źródeł (najlepszy na zajęciach, premie, konferencje) — bez powrotu ku realnej
+ *  sytuacji morale całych kadr (gracza i AI) dobijało do 90–100. Ten sam model dla każdego klubu: równowaga gracz ↔ AI zostaje. */
+export function poziomMorale(s: StanGry, z: Zawodnik, wXI: boolean, md: number): number {
+  let cel = MORALE_SRODEK;
+  if (md >= 3) { const u = (z.mecze ?? 0) / md; cel += u >= 0.8 ? 8 : u >= 0.5 ? 2 : u >= 0.2 ? -7 : -13; }
+  else cel += 3;
+  cel += ((z.relacja ?? 60) - 60) * 0.15;
+  const se = (z.klubId ? s.kluby[z.klubId]?.seria : 0) ?? 0; cel += se >= 3 ? 4 : se <= -3 ? -5 : 0;
+  if (wXI) cel += 2;
+  if (z.kontuzja > 0) cel -= 4;
+  if (z.prosiOTransfer) cel -= 5;
+  return ogranicz(cel, 25, 90);
+}
+export const MORALE_SRODEK = 64;
+
+/** Powrót morale kadry klubu ku poziomMorale — szybciej z góry (euforia gaśnie: 7% różnicy dziennie), wolniej z dołu
+ *  (zawód trzyma dłużej: 3% dziennie). „tydzien” = te same tempa złożone z 7 dni (kluby AI liczą tydzień po meczu). */
+export function dryfKlubu(s: StanGry, klubId: string, sklad: readonly string[], tempo: "dzien" | "tydzien" = "dzien"): void {
+  const k = s.kluby[klubId]; if (!k) return;
+  const xi = new Set(sklad); const md = meczeDruzyny(s, klubId);
+  const [gora, dol] = tempo === "dzien" ? [0.07, 0.03] : [1 - 0.93 ** 7, 1 - 0.97 ** 7];
+  for (const id of k.zawodnicy) {
+    const z = s.zawodnicy[id]; if (!z || z.klubId !== klubId) continue;
+    const cel = poziomMorale(s, z, xi.has(id), md);
+    z.morale = Math.round(ogranicz(z.morale + (cel - z.morale) * (z.morale > cel ? gora : dol)) * 10) / 10;
+  }
+}
+
+/** Raz na dzień gry (engine/dzien.ts — oba tryby): dryf morale klubu prowadzonego w grze; nadszarpnięte zaufanie do trenera
+ *  (poniżej 55) wolno wraca ku 60. Kluby AI: ten sam dryf raz w tygodniu (rownowaga/morale.ts: tydzienKlubuAI). */
+export function dryfMorale(s: StanGry, sklad: readonly string[]): void {
+  dryfKlubu(s, s.mojKlub, sklad, "dzien");
+  for (const id of s.kluby[s.mojKlub]?.zawodnicy ?? []) {
+    const z = s.zawodnicy[id];
+    if (z && z.relacja != null && z.relacja < 55) z.relacja = Math.round((z.relacja + (60 - z.relacja) * 0.007) * 100) / 100;
+  }
 }

@@ -18,10 +18,11 @@ import { dodajImpuls } from "./nastroj";
 import { OCENA_SFG, NAZWA_SFG } from "./sfg";
 import { wykonawca } from "../sezon";
 import { zmienRelacje } from "./relacje";
+import { minutyZawodnika } from "./decyzja";
+import { charakterOsoby } from "../charakter";
 
 export const NAZWA_TONU: Record<TonProsby, string> = { spokojnie: "Spokojnie, z argumentami", stanowczo: "Stanowczo", ultimatum: "Ultimatum" };
 export const NAZWA_ROLI_PROSBY: Record<RolaProsby, string> = { kapitan: "Opaska kapitana", karne: "Wykonawca rzutów karnych", wolne: "Wykonawca rzutów wolnych", rozne: "Wykonawca rzutów rożnych", lider: "Większa rola w drużynie" };
-const BONUS_TONU: Record<TonProsby, number> = { spokojnie: 0, stanowczo: 0.35, ultimatum: 0.8 };
 const SFG = new Set<RolaProsby>(["karne", "wolne", "rozne"]);
 const POTRZEBA: Record<string, number> = { BR: 3, OBR: 8, POM: 8, NAP: 4 };
 const sig = (x: number) => 1 / (1 + Math.exp(-x));
@@ -44,25 +45,55 @@ export function propozycjePozycji(z: Zawodnik, ile = 4): PozycjaSzczegolowa[] {
     .filter((x) => x.p !== "BR" || z.poz === "BR").sort((a, b) => b.d - a.d || a.p.localeCompare(b.p)).slice(0, ile).map((x) => x.p);
 }
 
-/** Ocena prośby (czysta): argumenty, szansa zgody, zalecenie. */
+/** Osobowość trenera klubu prowadzonego w grze (s.trener — w karierze zawodnika trener AI, u menedżera sam gracz) z jego
+ *  stałego charakteru (engine/charakter.ts). Przesuwa gotowość do zgody, reakcję na ton i stosunek do młodych. */
+export interface OsobowoscTrenera { opis: string; otwartosc: number; ton: number; mlodzi: number }
+export function osobowoscTrenera(s: StanGry): OsobowoscTrenera {
+  const t = (s.trener || "trener").trim().split(/\s+/);
+  const ch = charakterOsoby({ imie: t[0] ?? "", nazwisko: t.slice(1).join(" ") });
+  let otw = 0, ton = 0, ml = 0;
+  const T: Record<string, [number, number, number]> = {
+    // [otwartość, reakcja na stanowczy ton/ultimatum, młodzi]
+    "surowy": [-0.35, -0.3, 0], "ciepły, ojcowski": [0.35, 0, 0.2], "wybuchowy": [0, -0.4, 0], "porywczy, ale szybko odpuszcza": [0.1, -0.25, 0],
+    "pogodny": [0.15, 0, 0], "spokojny": [0, 0.1, 0], "flegmatyczny": [0, 0.15, 0], "zamknięty w sobie": [-0.15, 0, 0],
+    "wymagający, trzyma dyscyplinę": [-0.25, -0.2, 0], "elastyczny, dogaduje się z każdym": [0.3, 0.1, 0], "pedagog, dobrze tłumaczy": [0.1, 0, 0.3],
+    "motywator": [0.15, 0.15, 0], "tradycjonalista „starej szkoły”": [-0.1, -0.15, -0.2], "świetny kontakt z młodzieżą": [0, 0, 0.3],
+    "dba o atmosferę": [0.15, 0, 0], "unika konfliktów": [0.1, 0.4, 0], "uparty — trudno go przekonać": [-0.35, 0, 0],
+    "zbyt krytyczny wobec zawodników": [-0.25, 0, 0], "obraża się na krytykę": [0, -0.4, 0], "faworyzuje starszych zawodników": [0, 0, -0.4],
+  };
+  for (const c of [ch.temperament, ch.styl, ch.mocna, ch.slaba]) { const v = T[c]; if (v) { otw += v[0]; ton += v[1]; ml += v[2]; } }
+  return { opis: `${ch.temperament}, ${ch.styl}; ${ch.slaba}`, otwartosc: otw, ton, mlodzi: ml };
+}
+
+const ogr = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+
+/** Ocena prośby (czysta): argumenty, szansa zgody, zalecenie. Szansa = uzasadnienie prośby (zasługa) + zaufanie do trenera
+ *  + ton (stanowczość pomaga tylko przy mocnych argumentach, ultimatum bez nich mocno szkodzi) + osobowość trenera. */
 export function ocenProsbe(s: StanGry, zid: string, p: ProsbaZawodnika, ton: TonProsby = "spokojnie"): OcenaProsby {
   const z = s.zawodnicy[zid]; const arg: string[] = [];
   const rel = zaufanie(z); const kid = z.klubId ?? s.mojKlub;
   if (kid !== s.mojKlub) return { szansa: 0, zalecenie: "odmowa", argumenty: [], blokada: "Rozmowa możliwa tylko z trenerem własnego klubu." };
-  const relX = (rel - 60) / 12; if (rel >= 72) arg.push("+ trener Ci ufa"); else if (rel < 48) arg.push("− chłodna relacja z trenerem");
-  let x = BONUS_TONU[ton] + relX;
+  const os = osobowoscTrenera(s);
+  if (rel >= 72) arg.push("+ trener Ci ufa"); else if (rel < 48) arg.push("− chłodna relacja z trenerem");
+  let m = 0, baza = 0;
   let blokada: string | undefined;
   if (p.temat === "minuty") {
     const xi = s.taktyka.sklad.map((id) => s.zawodnicy[id]).filter((y) => y && y.poz === z.poz);
-    const najslabszy = xi.sort((a, b) => ocenaNaMecz(a) - ocenaNaMecz(b))[0];
+    const najslabszy = [...xi].sort((a, b) => ocenaNaMecz(a) - ocenaNaMecz(b))[0];
     if (z.kontuzja > 0 || z.zawieszenie > 0) blokada = "Najpierw musisz wrócić do gry (uraz albo pauza).";
     else if (z.obietnica?.typ === "minuty") blokada = "Trener już obiecał minuty — czekasz, aż dotrzyma słowa.";
     else if (s.taktyka.sklad.includes(z.id)) blokada = "Grasz w pierwszym składzie — trener nie widzi tematu.";
     const diff = najslabszy ? ocenaNaMecz(z) - ocenaNaMecz(najslabszy) : 2;
-    x += diff * 0.3 + z.forma * 0.25 + (z.wiek <= 21 ? 0.4 : 0) - 0.3;
+    const udz = minutyZawodnika(s, z);
+    // podstawowy zawodnik tej samej grupy pozycji wypadł (uraz / pauza) — miejsce w składzie do wzięcia
+    const lukaWSkladzie = kadraKlubu(s, kid).some((y) => y.id !== z.id && y.poz === z.poz && (y.kontuzja > 0 || y.zawieszenie > 0) && ocenaNaMecz(y) >= ocenaNaMecz(z) && minutyZawodnika(s, y).udzial >= 50);
+    m = ogr((diff + 1) * 0.3, -3, 2) + (diff >= -1 ? 0.4 : 0) + ogr(z.forma, -3, 3) * 0.3 + (udz.meczeDruzyny >= 3 && udz.udzial < 35 && diff >= -2 ? 0.5 : 0) + (lukaWSkladzie ? 0.8 : 0) + (z.wiek <= 21 ? 0.3 + os.mlodzi : 0);
+    baza = -0.2;
     if (najslabszy) arg.push(diff >= 0 ? `+ grasz nie gorzej niż ${imieINazwisko(najslabszy)} (ocena ${PL(ocenaNaMecz(z))} wobec ${PL(ocenaNaMecz(najslabszy))})` : `− ${imieINazwisko(najslabszy)} jest wyżej w ocenie trenera (${PL(ocenaNaMecz(najslabszy))} wobec ${PL(ocenaNaMecz(z))})`);
     if (z.forma >= 1) arg.push("+ dobra forma na treningach"); else if (z.forma <= -1) arg.push("− słaba forma");
-    if (z.wiek <= 21) arg.push("+ młody zawodnik — trener chce go rozwijać");
+    if (udz.meczeDruzyny >= 3 && udz.udzial < 35 && diff >= -2) arg.push(`+ grasz mniej, niż pozwala poziom (${udz.udzial}% minut)`);
+    if (lukaWSkladzie) arg.push("+ w Twojej formacji wypadł podstawowy zawodnik");
+    if (z.wiek <= 21) arg.push(os.mlodzi < -0.2 ? "± młody zawodnik — ale ten trener woli doświadczonych" : "+ młody zawodnik — trener chce go rozwijać");
   } else if (p.temat === "pozycja") {
     if (pozycjeZawodnika(z).includes(p.poz)) blokada = "Już grasz na tej pozycji.";
     else if (z.naukaPozycji) blokada = `Trwa przekwalifikowanie na: ${ETYKIETA_POZ[z.naukaPozycji.poz].toLowerCase()} (${Math.round(z.naukaPozycji.postep)}%).`;
@@ -70,7 +101,8 @@ export function ocenProsbe(s: StanGry, zid: string, p: ProsbaZawodnika, ton: Ton
     const fit = Math.max(0.4, ...pozycjeZawodnika(z).map((q) => dopasowanieDoKategorii(q, kat)));
     const ilu = kadraKlubu(s, kid).filter((y) => y.poz === kat).length;
     const potrzeba = (POTRZEBA[kat] ?? 6) - ilu;
-    x += (fit - 0.6) * 3 + Math.max(-2, Math.min(2, potrzeba)) * 0.45 + (z.wiek <= 23 ? 0.3 : 0) - 0.2;
+    m = (fit - 0.6) * 3 + ogr(potrzeba, -2, 2) * 0.45 + (z.wiek <= 23 ? 0.3 : 0);
+    baza = -0.3;
     arg.push(fit >= 0.85 ? "+ pozycja bliska Twojej" : fit <= 0.5 ? "− zupełnie inna pozycja — długa nauka" : "± pozycja w zasięgu, nauka potrwa");
     if (potrzeba > 0) arg.push("+ drużynie brakuje zawodników na tej pozycji"); else if (potrzeba < -1) arg.push("− na tej pozycji jest tłok");
   } else if (p.rola === "kapitan") {
@@ -78,7 +110,8 @@ export function ocenProsbe(s: StanGry, zid: string, p: ProsbaZawodnika, ton: Ton
     if (h[0] === zid) blokada = "Już nosisz opaskę kapitana.";
     const mo = ocenaKapitanska(s, z, kid).wynik;
     const kap = h[0] ? ocenaKapitanska(s, s.zawodnicy[h[0]], kid).wynik : mo;
-    x += (mo - kap) * 0.08 + BONUS_TONU[ton] * -0.5 - 0.8;
+    m = ogr((mo - kap) * 0.1, -3, 1.5) + (z.wiek < 21 ? -1 : 0);
+    baza = -0.7;
     arg.push(mo >= kap ? "+ w szatni masz mocną pozycję" : `− ${h[0] ? imieINazwisko(s.zawodnicy[h[0]]) : "obecny kapitan"} ma większy autorytet`);
     if (z.wiek < 21) arg.push("− za młody na opaskę");
     if (ton === "ultimatum") arg.push("− żądanie opaski źle wygląda w szatni");
@@ -88,15 +121,21 @@ export function ocenProsbe(s: StanGry, zid: string, p: ProsbaZawodnika, ton: Ton
     if (ob === zid) blokada = `Już wykonujesz: ${NAZWA_SFG[rodzaj].toLowerCase()}.`;
     if (z.poz === "BR") blokada = "Bramkarz nie wykonuje stałych fragmentów w tej drużynie.";
     const f = OCENA_SFG[rodzaj]; const diff = f(z) - (ob && s.zawodnicy[ob] ? f(s.zawodnicy[ob]) : 0);
-    x += diff * 0.15 + 0.2;
+    m = ogr(diff * 0.3, -3, 2);
+    baza = -0.3;
     arg.push(diff >= 0 ? "+ na treningach wykonujesz je lepiej" : `− ${ob ? imieINazwisko(s.zawodnicy[ob]) : "obecny wykonawca"} jest skuteczniejszy (różnica ${PL(Math.abs(diff))})`);
   } else {
     const rk = rankingKapitanski(s, kid).indexOf(zid) + 1;
-    x += (z.wiek >= 22 ? 0.5 : -0.8) + (rk > 0 && rk <= 5 ? 0.6 : -0.3);
-    arg.push(z.wiek >= 22 ? "+ doświadczenie" : "− trener chce, żebyś najpierw się ograł");
+    m = (z.wiek >= 24 ? 0.6 : z.wiek <= 20 ? -0.8 : 0) + (rk > 0 && rk <= 5 ? 0.7 : rk > 10 || rk === 0 ? -0.7 : 0);
+    baza = -0.4;
+    arg.push(z.wiek >= 24 ? "+ doświadczenie" : z.wiek <= 20 ? "− trener chce, żebyś najpierw się ograł" : "± jeszcze nie weteran, już nie debiutant");
     arg.push(rk > 0 && rk <= 5 ? "+ masz posłuch w szatni" : "− w szatni są więksi liderzy");
   }
-  if (ton !== "spokojnie") arg.push(ton === "ultimatum" ? "± ultimatum: zwiększa szansę, ale odmowa mocno zaboli" : "± stanowczy ton: trener widzi determinację");
+  // ton: stanowczość pomaga, gdy argumenty są mocne; ultimatum bez argumentów mocno szkodzi; trener reaguje na ton po swojemu
+  const tonX = ton === "spokojnie" ? 0 : (ton === "stanowczo" ? (m >= 0 ? 0.35 : -0.3) : (m >= 0.5 ? 0.5 : -1.2)) + os.ton * (ton === "ultimatum" ? 2 : 1);
+  const x = baza - 0.5 + m + ogr((rel - 60) / 30, -1, 0.8) + tonX + os.otwartosc;
+  if (ton !== "spokojnie") arg.push(ton === "ultimatum" ? "± ultimatum: przy mocnych argumentach przyspiesza decyzję, bez nich zamyka drzwi" : "± stanowczy ton: pomaga, gdy masz rację");
+  arg.push(`± trener: ${os.opis}`);
   const szansa = blokada ? 0 : Math.round(sig(x) * 100) / 100;
   const zalecenie: DecyzjaProsby = blokada || szansa < 0.5 ? "odmowa" : p.temat === "minuty" ? "obietnica" : "zgoda";
   return { szansa, zalecenie, argumenty: arg, ...(blokada ? { blokada } : {}) };
