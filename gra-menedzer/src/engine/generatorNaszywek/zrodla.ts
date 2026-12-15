@@ -161,6 +161,11 @@ export const ZRODLA = {
     url: "https://documents.uefa.com/r/kAuxpRxKhaqJDwAnTtB4CQ/usd2D5aNzPd6y2PaYCCHDQ",
     fragment: "gwiazdki i oznaczenia tytułów dopuszczalne nad herbem (np. Urugwaj — 4 gwiazdki: 2 MŚ + 2 IO, zwyczaj federacji)",
   },
+  pkoEkstra2627: {
+    tytul: "PKO Bank Polski — komunikat 5.11.2026 (karty Ekstraklasy na 100-lecie rozgrywek); 2026–27 Ekstraklasa (Wikipedia)",
+    url: "https://www.pkobp.pl/media/aktualnosci/promocja-i-csr/pko-bank-polski-z-nowymi-kartami-ekstraklasy-wyjatkowy-wizerunek-karty-na-100-lecie-rozgrywek",
+    fragment: "„PKO Bank Polski, partner tytularny rozgrywek PKO Bank Polski Ekstraklasy” … „w PKO Bank Polski Ekstraklasie w sezonie 2026/2027”; LOTTO — partner tytularny tylko do 2018/19 (od 2019/20 PKO), potem partner główny",
+  },
   wikiEkstra: {
     tytul: "2025–26 Ekstraklasa (Wikipedia) — sponsor tytularny PKO BP, naszywka ligi na prawym rękawie (zdjęcia meczowe)",
     url: "https://en.wikipedia.org/wiki/2025%E2%80%9326_Ekstraklasa",

@@ -51,7 +51,7 @@ export interface Rozgrywki {
 }
 
 /** Zasób graficzny gry (UI → src/ui/naszywkiObraz.ts). Loga UEFA/Ekstraklasy/Betclic — wg zasad gry (README, „Logo chronione”). */
-export type KluczZasobu = "ekstraklasaZnak" | "l1" | "l2" | "l3" | "pucharpolski" | "superpuchar" | "lm" | "le" | "lk";
+export type KluczZasobu = "ekstraklasaZnak" | "ekstraklasaRekaw" | "l1" | "l2" | "l3" | "pucharpolski" | "superpuchar" | "lm" | "le" | "lk";
 
 export type Emblemat =
   | { typ: "liga"; nazwaLigi: string; poziom: number; zpn?: boolean; /** województwo klubu (znak ZPN dla PP ZPN — liga centralna nie wskazuje związku) */ woj?: string; /** skrót związku (zapasowa odznaka PP ZPN) */ podpis?: string } // emblemat ligi/podokręgu (dobór jak LogoLigi); zpn — znak związku województwa

@@ -35,13 +35,14 @@ const DLUGI_L = "M21 9 L6 30 L2 62 L12 64 L17 40 L23 33 Z", DLUGI_P = "M79 9 L94
 const SPODENKI = "M24 81 L76 81 L79.5 109 L55 112 L50 97 L45 112 L20.5 109 Z";
 
 // ——— naszywki ligowe na rękawie ———
-// Realia: PKO BP Ekstraklasa i Betclic 1./2./3. Liga — oficjalna naszywka rozgrywek na rękawie koszulki meczowej (PZPN/Ekstraklasa
+// Realia: PKO Bank Polski Ekstraklasa i Betclic 1./2./3. Liga — oficjalna naszywka rozgrywek na rękawie koszulki meczowej (PZPN/Ekstraklasa
 // dostarczają klubom naszywki na rękaw). IV liga i niższe (ligi wojewódzkich ZPN) — bez naszywek ligowych.
 // Naszywka na PRAWYM rękawie zawodnika (na rysunku z przodu: rękaw po lewej stronie), w połowie długości rękawa.
 export interface NaszywkaLigi { logo: number | string; prop: number; tlo?: string; obwodka: string; promien: number }
 const NASZYWKI: Record<number, NaszywkaLigi> = {
-  // KAŻDA naszywka bez tła (decyzja gracza): sam znak, bez plakietki i ramki. Ekstraklasa: znak (piłka z „e”).
-  1: { logo: require("../../assets/ligi/ekstraklasa_znak.png"), prop: 1, obwodka: "transparent", promien: 0 },
+  // KAŻDA naszywka bez tła (decyzja gracza): sam znak, bez plakietki i ramki. Ekstraklasa (łatka 1.6.6): piłka z „e” nad nazwą
+  // sponsora tytularnego „PKO Bank Polski EKSTRAKLASA” (jak Betclic w 1.–3. Lidze); pełny projekt z wariantem koloru — naszywkiObraz
+  1: { logo: require("../../assets/ligi/ekstraklasa_rekaw_bialy.png"), prop: 1.795, obwodka: "transparent", promien: 0 },
   // Betclic 1./2./3. Liga: wektor bez czerwonego i białego pola (scripts/naszywki-wektor) — ostry w każdej skali
   2: { logo: uriNaszywkiLigi("l1").uri, prop: 0.92, obwodka: "transparent", promien: 0 },
   3: { logo: uriNaszywkiLigi("l2").uri, prop: 0.92, obwodka: "transparent", promien: 0 },
