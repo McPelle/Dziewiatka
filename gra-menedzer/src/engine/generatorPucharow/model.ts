@@ -78,6 +78,9 @@ export function druzynyWojewodztwa(s: StanGry, kod: string): Druzyna[] {
       okreg: okregDruzyny(kod, k.nazwa, k.miasto, liga), rezerwa: !!k.rezerwaDla || jestRezerwaNazwa(k.nazwa), sila: silaDruzyny(k.nazwa, poziom) };
   };
   const nazwyZywe = new Set(Object.values(s.kluby).filter((k) => k.poziom >= 4 && !k.pozaLiga).map((k) => k.nazwa));
+  // łatka 1.6.5: klub, który w świecie gry awansował do lig centralnych (Ekstraklasa, 1. i 2. liga), nie gra już w PP ZPN (dane
+  // statyczne województwa znają go jeszcze z III/IV ligi) — inaczej mógł zdobyć PP ZPN i trafić do STS PP drugi raz
+  for (const l of s.ligi) if (l.poziom <= 3) for (const id of l.kluby) { const k = s.kluby[id]; if (k) nazwyZywe.add(k.nazwa); }
   const out: Druzyna[] = [];
   // III liga: grupa gracza z żywego świata, pozostałe grupy z danych
   for (const id of zyweIII) { const k = s.kluby[id]; if (k && kodWoj(wojKlubu(k)) === kod) out.push(zywe(id, 4, s.ligi[3].nazwa)); }

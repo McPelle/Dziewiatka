@@ -61,8 +61,8 @@
   "reguly": {
     "IV>OKR": {
       "awans": 1,
-      "spadekMin": 4,
-      "opis": "Mistrzowie 5 okręgówek (podokręgów) awansują + zwycięzca baraży 4 najlepszych wicemistrzów (półfinały 1–4, 2–3 i finał, jeden mecz, dogrywka i karne); z IV ligi spadają bazowo 14.–18., a liczba spadkowiczów rośnie o spadki z III ligi i maleje przy awansie wicemistrza przez baraże PZPN — co najmniej 15.–18. (Regulamin Podkarpackiego ZPN 2026/27, IV liga ust. 6 pkt 2–3).",
+      "spadekMin": 5,
+      "opis": "Mistrzowie 5 okręgówek (podokręgów) awansują + zwycięzca baraży 4 najlepszych wicemistrzów (półfinały 1–4, 2–3 i finał, jeden mecz, dogrywka i karne); z IV ligi spadają 14.–18. i tyle więcej, ile drużyn podkarpackich spadnie z III ligi (Regulamin Podkarpackiego ZPN 2026/27, § 27 ust. 6 pkt 2–3; zał. 15).",
       "baraz": {
         "od": 2,
         "do": 2,

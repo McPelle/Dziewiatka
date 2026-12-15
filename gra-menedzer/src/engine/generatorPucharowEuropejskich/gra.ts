@@ -89,11 +89,10 @@ export function nowySezonGry(s: StanGry, rok: number, dzis: string): SezonUefa {
 /** Główny krok dnia (wołany z dzien.ts przez most.ts). */
 export function dzienUefa(s: StanGry, data: Date) {
   if (!s.kluby[s.mojKlub]) return;
-  const rok = rokJesieni(s.sezon); const dzis = iso(data);
-  if (s.uefa && s.uefa.rok !== rok) { if (s.uefa.rok < rok) domknijSezon(s, s.uefa); s.uefa = undefined; }
-  if (!s.uefa) s.uefa = nowySezonGry(s, rok, dzis);
+  const dzis = iso(data);
+  zalozSezon(s, data);
   void wczytajKadryEuro();
-  const sz = s.uefa;
+  const sz = s.uefa; if (!sz) return;
   sz.finaly ??= finalyGeneratora(s, sz.rok); // gospodarze finałów po 2029 (stare zapisy: uzupełniane tutaj)
   const mk = KLUCZ(s.mojKlub);
   sz.mojKlub = !sz.pozno && sz.uczestnicy[mk] ? mk : undefined;
@@ -101,6 +100,19 @@ export function dzienUefa(s: StanGry, data: Date) {
   przetworzDo(sz, dzis, silnikGry(s));
   if (sz.mojKlub) { przygotujGosci(s, sz, dzis); ogloszPrzelozenie(s, sz); przedMeczemUefa(s, sz, dzis, (t) => wiad(s, t)); }
   ksieguj(s, sz); doWiadomosci(s, sz); synchronizujEuropa(s, sz);
+}
+/** Sezon UEFA bieżącego sezonu gry (domknięcie poprzedniego i lista dostępu nowego). Wołane co dzień i — łatka 1.6.5 — już przy
+ *  zmianie sezonu (sezon.ts, przed ułożeniem STS PP), żeby drużyny UEFA w Pucharze Polski były tymi z listy dostępu. Przy zmianie
+ *  sezonu (`przyZmianie`) tylko wtedy, gdy klub gracza nie ma już nierozegranych meczów UEFA poprzedniego sezonu (finał po lidze). */
+export function zalozSezon(s: StanGry, data: Date, przyZmianie = false) {
+  if (!s.kluby[s.mojKlub]) return;
+  const rok = rokJesieni(s.sezon);
+  if (s.uefa && s.uefa.rok !== rok) {
+    const st = s.uefa; const k = st.mojKlub;
+    if (przyZmianie && st.rok < rok && k && Object.values(st.mecze).some((m) => m.gd == null && (m.d === k || m.g === k))) return;
+    if (st.rok < rok) domknijSezon(s, st); s.uefa = undefined;
+  }
+  if (!s.uefa) s.uefa = nowySezonGry(s, rok, iso(data));
 }
 /** Przełożenie meczu ligowego z powodu pucharów (kalendarz.ts: dzienMeczuTygodnia) — komunikat organizatora ligi. */
 function ogloszPrzelozenie(s: StanGry, sz: SezonUefa) {

@@ -203,7 +203,8 @@ export const POMORSKIE_SLUPSK: Sciezka = {
 };
 
 // ——— Podokręg GDAŃSK II / III i MALBORK (2026/2027; tabele regiowyniki.pl / 90minut.pl, pierwotnie pomorskifutbol.pl) ———
-// Poziom 6 — V liga pomorska, grupa Gdańsk II (wspólna dla podokręgów Gdańsk II/III i Malbork).
+// Poziom 6 — V liga pomorska, grupa Gdańsk II (klasa okręgowa gr. 2: awansują do niej mistrzowie klasy A gr. 3 (Gdańsk III) i Malbork gr. 4).
+// Klasa A gr. 1 i gr. 2 (Gdańsk I, Gdańsk II) awansują do okręgówki gr. 1 = V liga Gdańsk I (PomZPN uchw. 145/Z/2025 art. 3 ust. 1–4).
 const V_LIGA_GDANSK2: KlubDane[] = [
   k("Wietcisa Skarszewy", "Skarszewy", "WIS", undefined, "ul. Wybickiego 10, 83-250 Skarszewy"),
   k("Pomezania Malbork", "Malbork", "PM", "Stadion Miejski w Malborku", "ul. Toruńska 60, 82-200 Malbork"),
@@ -353,7 +354,7 @@ const KLASA_B_SLUPSK2: KlubDane[] = [
 export const POMORSKIE_GDANSK2: Sciezka = {
   id: "pomorskie-gdansk2", nazwa: "Pomorskie — podokręg Gdańsk II",
   ligi: [...GORA_KRAJOWA, { nazwa: "Betclic 3. Liga, gr. II", kluby: III_LIGA_GR2 }, { nazwa: "IV liga pomorska", kluby: IV_LIGA_POMORSKA },
-    { nazwa: "V liga pomorska (Gdańsk II)", kluby: V_LIGA_GDANSK2 }, { nazwa: "Klasa A pomorska (Gdańsk II)", kluby: KLASA_A_GDANSK2 }, { nazwa: "Klasa B pomorska (Gdańsk II)", kluby: KLASA_B_GDANSK2 }],
+    { nazwa: "V liga pomorska (Gdańsk I)", kluby: V_LIGA_GDANSK1 }, { nazwa: "Klasa A pomorska (Gdańsk II)", kluby: KLASA_A_GDANSK2 }, { nazwa: "Klasa B pomorska (Gdańsk II)", kluby: KLASA_B_GDANSK2 }],
 };
 export const POMORSKIE_GDANSK3: Sciezka = {
   id: "pomorskie-gdansk3", nazwa: "Pomorskie — podokręg Gdańsk III (Kościerzyna/Chojnice)",
@@ -439,7 +440,7 @@ const KLASA_B_MALBORK8: KlubDane[] = [
 export const POMORSKIE_GDANSK4: Sciezka = {
   id: "pomorskie-gdansk4", nazwa: "Pomorskie — podokręg Gdańsk IV (Pruszcz Gd.)",
   ligi: [...GORA_KRAJOWA, { nazwa: "Betclic 3. Liga, gr. II", kluby: III_LIGA_GR2 }, { nazwa: "IV liga pomorska", kluby: IV_LIGA_POMORSKA },
-    { nazwa: "V liga pomorska (Gdańsk II)", kluby: V_LIGA_GDANSK2 }, { nazwa: "Klasa A pomorska (Gdańsk II)", kluby: KLASA_A_GDANSK2 }, { nazwa: "Klasa B pomorska (Gdańsk IV)", kluby: KLASA_B_GDANSK4 }],
+    { nazwa: "V liga pomorska (Gdańsk I)", kluby: V_LIGA_GDANSK1 }, { nazwa: "Klasa A pomorska (Gdańsk II)", kluby: KLASA_A_GDANSK2 }, { nazwa: "Klasa B pomorska (Gdańsk IV)", kluby: KLASA_B_GDANSK4 }],
 };
 export const POMORSKIE_GDANSK5: Sciezka = {
   id: "pomorskie-gdansk5", nazwa: "Pomorskie — podokręg Gdańsk V (Kościerzyna)",
