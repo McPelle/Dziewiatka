@@ -99,6 +99,10 @@ export function przegladRynku(s: StanGry, zid: string): void {
   // plotki agenta (kontrolowany przeciek) — niezależnie od okna
   if (m && r.szansa(profilAgenta(m.agent).plotkarz * 0.08)) { const p = tekstPrzecieku(s, z, r); const zz = zrodloPlotki(moj.poziom, r, false); dodajPlotke(s, { z: zid, t: p.t, zr: zz.zr, p: false, moj: true, w: zz.w }); }
   if (z.wiek < WIEK_KONTRAKTU && !seniorzy) return; // młodsi juniorzy — akademia, bez rynku
+  // świeżo po zmianie klubu (najwyżej jedno przejście na sezon — reguła gry, por. limit rejestracji w jednym sezonie):
+  // nowy klub nie oddaje zawodnika, inne kluby nie składają ofert — zostają testy i nowa umowa w obecnym klubie
+  const swiezy = st.prezentacje.some((p) => p.zid === zid && dzienK(s) - p.dzien < 300);
+  if (swiezy) { ofertaWlasnegoKlubu(s, z, r); return; }
   // 1) kluby chętne do kupna (żywy rynek menedżera)
   if (r.szansa(Math.min(0.85, 0.3 * ag.oferty * forma))) {
     const chetni = chetniNaZawodnika(s, zid, 10).filter((c) => (!m || m.licencja || c.klub.poziom > 3) && c.klub.poziom >= moj.poziom - ag.zasieg);
@@ -171,6 +175,7 @@ export function ofertaZRynku(s: StanGry, o: Oferta): void {
     return;
   }
   const k = s.kluby[o.klubId]; if (!k) return;
+  if ((s.kontrakty?.prezentacje ?? []).some((p) => p.zid === z.id && dzienK(s) - p.dzien < 300)) return; // świeżo po transferze — klub nie rozmawia
   if (o.typ === "wypozyczenie") zlozOferteZawodnikowi(s, z, k.id, "wypozyczenie", 0, "rynek", r, { procPensji: o.procPensji ?? 100 });
   else { const x = zlozOferteZawodnikowi(s, z, k.id, "transfer", o.kwota, "rynek", r, { ods: o.odsprzedazProc }); if (x) plotkaOferty(s, z, k, o.kwota, r); }
 }

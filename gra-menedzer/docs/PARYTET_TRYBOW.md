@@ -237,7 +237,7 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Sponsorzy klubu (`generatorSponsorow/`, `ui/Sponsorzy.tsx`) | nie (decyzje klubu) | działa (w tle) | nie dotyczy | — |
 | Sponsor osobisty zawodnika | tak | brak | umowy osobiste (wizerunek, buty) | 2.0.4 |
 | Finanse klubu, księga, budżet zarządu (`generatorFinansow/`, `ksiegaFinansow/`, `budzetZarzadu.ts`, `ui/Finanse.tsx`, `RachunekSezonu`, `StrukturaBudzetu`) | nie | działa (w tle) | nie dotyczy | — |
-| Finanse osobiste: pensja, premie, zwrot kosztów amatora | tak | działa (2.0.2): portfel zawodnika `engine/kontrakty/portfel.ts` — pensja za kolejkę, premie za gole i mecze, premia za podpis, zaległości gdy klub nie płaci; amator bez pensji | — | 2.0.2 |
+| Finanse osobiste: pensja, premie, zwrot kosztów amatora (`kontrakty/portfel.ts`) | tak | działa (2.0.2): portfel zawodnika `engine/kontrakty/portfel.ts` — pensja za kolejkę, premie za gole i mecze, premia za podpis, zaległości gdy klub nie płaci; amator bez pensji | — | 2.0.2 |
 | Sklep kibica: zarządzanie (`sklepKibica/`, `ui/sklepKibica`) | nie | działa (w tle) | nie dotyczy | — |
 | Dotacja gminy (`zywySwiat.dotacjaGminy`) | nie | działa (w tle) | nie dotyczy | — |
 
@@ -267,12 +267,12 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 |---|---|---|---|---|
 | Rynek transferowy (`transfery.ts`, `generatorRynku/`, `rynekGracza.ts`, `rynekTransferowy/`, `rynekRealia.ts`) | tak | działa (2.0.2): `engine/kontrakty/oferty.ts` — oferty z licytacji rynku (`chetniNaZawodnika`, `s.oferty`) trafiają do zawodnika; zgoda klubu (`kwotaAI`, `zgodaNaZmiane`), przejście `wykonajTransferAI`, świat idzie za zawodnikiem (`karieraZawodnika/rynek.ts`) | — | 2.0.2 |
 | Kontrakt zawodowy (`swiat.ts: kontraktTyp, pensjaDla`) | tak | działa (2.0.2): `engine/kontrakty/przepisy.ts` + `warunki.ts` — amator / kontraktowy / zawodowy (od 16 lat, maks. 5 lat, niepełnoletni 3), te same reguły w negocjacjach menedżera | — | 2.0.2 |
-| Wypożyczenia | tak | działa (2.0.2): `sezon.ts: wypozyczDoKlubu` przez `engine/kontrakty/oferty.ts`; powrót po sezonie `zakonczWypozyczenia` (strażnik przepuszcza) | — | 2.0.2 |
-| Agent zawodnika (`z.agent`) | tak | działa (2.0.2): `engine/kontrakty/agent.ts` — wybór agenta (licencja FIFA albo bez), prowizja, skuteczność, umowa najwyżej 2 lata | — | 2.0.2 |
+| Wypożyczenia (`kontrakty/oferty.ts`) | tak | działa (2.0.2): `sezon.ts: wypozyczDoKlubu` przez `engine/kontrakty/oferty.ts`; powrót po sezonie `zakonczWypozyczenia` (strażnik przepuszcza) | — | 2.0.2 |
+| Agent zawodnika (`z.agent`, `kontrakty/agent.ts`) | tak | działa (2.0.2): `engine/kontrakty/agent.ts` — wybór agenta (licencja FIFA albo bez), prowizja, skuteczność, umowa najwyżej 2 lata | — | 2.0.2 |
 | Testy w innych klubach (`testy.ts`) | tak (amator) | działa (2.0.2): zaproszenia na testy w `engine/kontrakty/oferty.ts` (amator z niższej ligi; werdykt trenera → oferta) | — | 2.0.2 |
 | Rejestr i historia transferów (`rejestrTransferow.ts`, `ui/HistoriaTransferow.tsx`) | tak | działa (2.0.2): przejścia przez `wykonajTransferAI` / `wypozyczDoKlubu` zapisują `rejestrTransferow.ts: zapiszTransfer` | — | 2.0.2 |
 | Numer po transferze (`koszulkaTransferu.ts`) | tak | działa (2.0.2): `swiat.ts: nadajNumerNowemu` przy przejściu (ten sam mechanizm co u AI) | — | 2.0.2 |
-| Klauzula odstępnego (`z.klauzula`) | tak | działa (2.0.2): odstępne w kontrakcie zawodowym — `engine/kontrakty/oferty.ts` (klub płacący odstępne nie potrzebuje zgody) | — | 2.0.2 |
+| Klauzula odstępnego (`z.klauzula`, `kontrakty/oferty.ts`) | tak | działa (2.0.2): odstępne w kontrakcie zawodowym — `engine/kontrakty/oferty.ts` (klub płacący odstępne nie potrzebuje zgody) | — | 2.0.2 |
 | Negocjacje (`ui/NegocjacjePanel.tsx`) | tak | działa (2.0.2): negocjacje w zakładce „Kontrakt” (`ui/zawodnik/KontraktZawodnika.tsx`) — pensja, długość, premie, odstępne, udział w transferze; ocena `kontrakty/warunki.ts` wspólna z `transfery.ts` | — | 2.0.2 |
 | Wartość rynkowa (`swiat.wartosc`) | tak | działa | nic | — |
 | Skauting (`skauting.ts`, `skautingZlecenia/`, `ui/SiecSkautow.tsx`, `ui/Scouting.tsx`) | częściowo (skauci obserwują zawodnika) | brak | „obserwują Cię skauci klubu X” | 2.0.2 |

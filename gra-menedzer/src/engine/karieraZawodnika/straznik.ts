@@ -10,6 +10,7 @@ import { opisUmowy } from "./przepisy";
 import { typKontraktu } from "../kontrakty/przepisy";
 
 const kopia = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+const POLA_UMOWY = ["kontraktTyp", "kontraktDo", "kontraktOd", "pensja", "klauzula", "bonusy", "udzialTransferu", "macierzysty", "wypozyczenieDo", "pensjaPelna", "doplataMacierzystego", "odsprzedaz"] as const;
 
 export function zapamietajZawodnika(s: StanGry) {
   const kz = kzStan(s); const z = s.zawodnicy[kz.zawodnikId];
@@ -36,6 +37,8 @@ export function pilnujZawodnika(s: StanGry): number {
     if (inny) { inny.zawodnicy = inny.zawodnicy.filter((x) => x !== z!.id); inny.juniorzy = (inny.juniorzy ?? []).filter((x) => x !== z!.id); }
     odnotuj(s, `zmiana klubu bez decyzji gracza (${inny?.nazwa ?? "bez klubu"}) — cofnięta`);
     z.klubId = s.mojKlub; n++;
+    // umowa sprzed nielegalnej zmiany (np. podkupienie z akademii podpisuje kontrakt w nowym klubie) — wraca razem z klubem
+    if (kz.kopia) for (const p of POLA_UMOWY) (z as unknown as Record<string, unknown>)[p] = (kz.kopia as unknown as Record<string, unknown>)[p];
   }
   s.wolni = s.wolni.filter((x) => x !== z!.id);
   const wKadrze = k.zawodnicy.includes(z.id), wAkademii = (k.juniorzy ?? []).includes(z.id);

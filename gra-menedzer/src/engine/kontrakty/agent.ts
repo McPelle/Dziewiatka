@@ -51,6 +51,7 @@ export function blokadaMandatu(z: Zawodnik): string | null {
 /** Podpisanie umowy o reprezentację (najwyżej 2 lata). Zastępuje dotychczasowego agenta. */
 export function podpiszMandat(s: StanGry, z: Zawodnik, k: Pick<KandydatAgent, "agent" | "licencja" | "proc" | "jakosc">, lata = 2): string | null {
   const b = blokadaMandatu(z); if (b) return b;
+  if (lata > MAKS_LAT_MANDATU) return `Umowa z agentem najwyżej na ${MAKS_LAT_MANDATU} lata — potem trzeba podpisać nową.`;
   if (z.mandat && z.mandat.do >= s.sezon && z.mandat.agent !== k.agent && z.mandat.od === s.sezon) return "W tym sezonie podpisałeś już umowę z agentem — zmiana najwcześniej w kolejnym sezonie.";
   const L = Math.max(1, Math.min(MAKS_LAT_MANDATU, Math.round(lata)));
   z.agent = k.agent;

@@ -3060,7 +3060,7 @@ function nowySezonWlasciwy(s: StanGry) {
   // Dotyczy rezerwy juniorskiej (nie rusza pierwszej kadry); klub dostaje gotówkę + 20% z przyszłej odsprzedaży.
   {
     const mk = s.kluby[s.mojKlub];
-    const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !maKontraktAkademii(s, z.id)).sort((a, b) => b.potencjal - a.potencjal)[0]; // engine/akademia: kontrakt zawodowy wychowanka chroni przed podkupieniem
+    const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !maKontraktAkademii(s, z.id) && z.id !== s.karieraZawodnika?.zawodnikId).sort((a, b) => b.potencjal - a.potencjal)[0]; // 2.0.2: zawodnik kariery dostaje oferty przez engine/kontrakty; engine/akademia: kontrakt zawodowy wychowanka chroni przed podkupieniem
     if (jun && mk.poziom >= 4 && jun.potencjal >= 72 && szansa(0.25)) {
       const duzy0 = tasuj(Object.values(s.kluby).filter((k) => k.poziom <= 2 && k.id !== mk.id))[0];
       const ekwiwalent = ekwiwalentPZPN(jun.wiek, duzy0?.poziom ?? 1); // uchwała PZPN V/88: E = L × W × M
