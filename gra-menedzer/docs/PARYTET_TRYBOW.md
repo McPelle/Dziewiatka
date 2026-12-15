@@ -31,7 +31,7 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Siła klubów, kalibracja, model wyniku (`silaKlubow.ts`, `kalibracja.ts`, `modelWyniku/`) | tło | działa | nic | — |
 | Branding lig, logo ligi (`generatorBrandinguLig/`, `ui/LogoLigi.tsx`) | częściowo | brak (KZ pokazuje samą nazwę ligi) | logo ligi w profilu i tabeli | 2.0.0 |
 | Mapa województwa (`ui/MapaWojewodztwa.tsx`, `ui/WyborRegionu.tsx`, `menu/Mapa3D.tsx`) | tak (wybór ścieżki startu) | brak (kreator ma własną listę `sciezkiStartowe`) | użyć wspólnego wyboru regionu w kreatorze | 2.0.0 |
-| Własny klub (`wlasnyKlub.ts`, `ui/KreatorKlubu.tsx`) | nie: decyzja założyciela klubu | brak | nie dotyczy | — |
+| Własny klub (`wlasnyKlub.ts`, `tworzenieKlubu.ts`, `ui/KreatorKlubu.tsx`) | tak: „Zacznij w swoim klubie” | działa (ten sam kreator klubu, lustro kreatora zawodnika — patrz „Kreator klubu = lustro kreatora zawodnika”) | nic | 2.0.0 |
 
 ## 2. Puchary i UEFA
 
@@ -453,7 +453,7 @@ Testy: `scripts/latka201/test_rozmowy.ts` sprawdza szatnię (100 000 rozmów, pa
 | 21 | uzasadnione | pętla „do meczu” to kolejne wywołania wspólnego `dalejDzien` (przez `dalejDzienZawodnika`), bo każdy dzień daje raport zawodnika; świat liczy się identycznie; przewijanie „do daty” → 2.0.1 |
 | 22 | usunięte | `pilnujSwiata` bez ochron: zarząd ocenia normalnie, trener AI przyjmuje propozycję przedłużenia (`przyjmijPropozycjeTrenera`), zwolniony → `data/trenerzy.ts: zwolnijTreneraAI` (następca jak w każdym klubie AI), osiągnięcia trenera (`osiagniecia.ts`) wyłączone w KZ |
 | 23–26 | do zrobienia | 2.0.1–2.0.3 (ekrany menedżera w trybie odczytu, mecz z oczu zawodnika) |
-| nowe | wspólne | kreator wyglądu zawodnika (`ui/zawodnik/KreatorWygladu`, `engine/tworzenieZawodnika`) w obu trybach; kreator klubu (`ui/KreatorKlubu`, `engine/wlasnyKlub`) w ścieżce „Zacznij w swoim klubie” |
+| nowe | wspólne | kreator wyglądu zawodnika (`ui/zawodnik/KreatorWygladu`, `engine/tworzenieZawodnika`) w obu trybach; kreator klubu (`ui/KreatorKlubu`, `ui/klub/*`, `engine/tworzenieKlubu`, `engine/wlasnyKlub`) w ścieżce „Zacznij w swoim klubie”, lustro kreatora zawodnika na wspólnej ramie `ui/kreator/Ramka` |
 
 
 ### Stan podpięć 2.0.0 (76 wierszy z łatką 2.0.0)
@@ -539,6 +539,50 @@ Razem — 2.0.1: 9, 2.0.2: 1, 2.0.3: 9, 2.0.4: 3, 2.0.6: 9, częściowo: 2, uzas
 | Muzyka | zrobione | „Świat” → „Muzyka i dźwięk” (`Odtwarzacz`) |
 | Ustawienia dźwięku | zrobione | „Świat” → „Muzyka i dźwięk” (`UstawieniaDzwieku`) |
 | Teksty bez źródeł | zrobione | `bezZrodel` w ekranach KZ (ryzyko 9) |
+
+### Kreator klubu = lustro kreatora zawodnika (2.0.0)
+
+Oba kreatory stoją na jednej ramie `ui/kreator/Ramka.tsx`: suwak, wybór, sekcje pól, panel podglądu z osią czasu,
+gotowe ustawienia z cofnięciem, siatka propozycji, karta wpływu, lista błędów i pasek kroków. Poprawka w ramie zmienia oba kreatory.
+Schemat pól ma wspólny typ `PoleKreatora` (`engine/tworzenieKlubu.ts`, a `wygladSchemat.PoleWygladu` to jego alias).
+Kreator klubu to jeden komponent (`ui/KreatorKlubu.tsx` + `ui/klub/*`) w karierze menedżera (NowaGra → „Własny klub”)
+i w karierze zawodnika („Zacznij w swoim klubie”). Sprawdza to `scripts/parytet-trybow/tester.ts`, sekcja 8.
+
+| Kreator zawodnika | Kreator klubu |
+|---|---|
+| `ui/zawodnik/KreatorZawodnika.tsx`: kroki Start · Klub · Zawodnik · Twarz · Wygląd | `ui/KreatorKlubu.tsx`: kroki Start · Liga · Klub · Herb · Wygląd |
+| Start: ścieżka (akademia U-17 / U-19 / amator / własny klub), `KartaWyboru` | Start: archetyp (wiejski, miejski, akademia, ambitny, robotniczy, kibicowski, „od zera z DNA”), `KartaWyboru` |
+| Klub: wybór klubu startowego i numeru | Liga: wybór klubu, którego miejsce zajmuje nowy klub, albo dołączenie do klasy A–C (regulamin PZPN, `ligaOtwarta`) |
+| Zawodnik: imię, nazwisko, data urodzenia, pozycja, noga, wzrost | Klub: nazwa (+ podpowiedź), skrót, miasto, rok założenia, stadion, przydomek, motto, grupa kibiców, historia |
+| Twarz: `WyborTwarzy` (6 unikalnych DNA, „Pokaż inne”) | Herb: `WyborHerbu` (6 unikalnych DNA klubu, „Pokaż inne”), monogram, własny plik herbu |
+| Wygląd: `EdytorWygladu` | Wygląd: `EdytorKlubu` |
+| `useKreatorWygladu` (DNA → wartości bazowe, zmiany) | `useKreatorKlubu` (DNA klubu → wartości bazowe, zmiany) |
+| `propozycjeTwarzy` (unikalne w świecie) | `propozycjeHerbow` (herb i barwy unikalne w lidze) |
+| `POLA_WYGLADU`, 6 zakładek: Głowa · Twarz · Włosy · Ciało · Detale · Sprzęt | `polaKlubu`, 6 zakładek: Herb · Barwy · Stroje · Stadion · Tożsamość · Zarząd |
+| `wartosciBazowe(dna, wzrost, wiek)` | `wartosciBazoweKlubu(dna, poziom, rywale)` |
+| Gotowe: Losuj, Losuj twarz, Losuj ciało, Podobny do rodzica, Cofnij, Z DNA | Gotowe: Losuj, Losuj herb, Losuj barwy, W stylu regionu, Cofnij, Z DNA (+ archetypy na starcie) |
+| Podgląd: Portret · Twarz z bliska · Sylwetka 3D | Podgląd: Herb · Strój na zawodniku 3D (domowy, wyjazdowy, trzeci, bramkarskie) · Stadion 3D |
+| Oś czasu: wiek 18–50 (starzenie, `generatorStarzenia`) | Oś czasu: dziś, +5 … +50 lat (`etapKlubu`: rozbudowa trybun, dach, maszty, jubileusze, gwiazdki w herbie) |
+| Suwaki (np. nos, waga, siwienie od) i wybory (fryzura, kolor…) | Suwaki (pojemność, gwiazdki, akademia) i wybory (kształt, podział, godło, wstęga, barwy, wzory strojów, murawa, trybuny…) |
+| Wzrost / BMI (suwak w kroku Zawodnik) | Pojemność stadionu (suwak w zakresie szczebla, `zakresPojemnosci`) |
+| `KartaWplywu` z `wplywWygladu` (łagodny wpływ budowy na grę) | `KartaWplywu` z `wplywKlubu` (budżet startowy, renoma, frekwencja, obiekty) |
+| `walidujWyglad` + unikalne DNA | `walidujKlub`: nazwa i skrót bez duplikatów, brak marek i prawdziwych klubów, herb + barwy nie jak klub ligi, kontrast barw, rok 1880–sezon |
+| `ListaBledow`, `PasekKrokow` „Rozpocznij karierę” | `ListaBledow`, `PasekKrokow` „⚽ Zakładamy klub!” |
+| Zapis: `z.dna` + `z.wyglad` (`nadajWyglad`) | Zapis: `klub.projektKlubu {dna, v}` + `strojePola`, `herbProjekt`, `strojeBramkarskie` (`projektKlubu` → `stworzWlasnyKlub`) |
+| Rejestr wyglądu po wczytaniu (`ustawWygladOsoby`) | Rejestr strojów i barw po wczytaniu (`zarejestrujBarwy` → `rejestrujStrojePola`, `rejestrujStrojeBramkarskie`) |
+
+Elementy kreatora zawodnika, które nie mają odpowiednika w kreatorze klubu:
+
+| Element zawodnika | Dlaczego nie ma odpowiednika w klubie |
+|---|---|
+| Data urodzenia i wiek z limitami ścieżki | Klub ma rok założenia (1880–sezon). Nie ma limitów wieku, bo regulamin nie ogranicza wieku klubu. |
+| Pozycja, lepsza noga, numer na koszulce | To cechy piłkarza. Klub dostaje kadrę z generatora (`nowyZawodnik`), a każdego zawodnika można potem edytować wspólnym `EdytorZawodnika`. |
+| „Twarz z bliska” (zbliżenie 3D) | Klub nie ma twarzy. Na tym miejscu jest „Strój na zawodniku 3D”: wszystkie komplety na postaci, obrót o 360°. |
+| „Podobny do rodzica” (gotowe ustawienie) | Klub nie ma rodziców. Odpowiednik to „W stylu regionu”: barwy najczęstsze w lidze. |
+| Unikalność DNA w całym świecie | Herb i barwy muszą być unikalne w lidze, a nazwa w całym świecie. W Polsce te same barwy ma wiele klubów w różnych regionach (biało-czerwone, biało-niebieskie), więc wymóg unikalności w całym świecie byłby nierealistyczny. |
+| Starzenie twarzy i ciała z sezonu na sezon (zapis wyglądu na każdy sezon) | Oś czasu klubu to tylko podgląd możliwej drogi. Stadion w grze rozbudowuje się decyzjami (ekrany stadionu i finansów), a nie automatycznie. |
+
+Tylko w kreatorze klubu: własny plik herbu (PNG). Zawodnik nie ma zdjęcia z pliku, bo twarz 3D musi się starzeć z DNA.
 
 ## Ryzyka
 

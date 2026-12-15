@@ -75,6 +75,9 @@ function jedenScenariusz(nr: number, sc: Scen) {
   while (sezonyZamkniete < SEZONY && dni < limit) {
     let r: RaportDnia;
     const tD = performance.now();
+    // 2.0.0: raport dnia i liczniki ligi juniorów muszą się zgadzać (junior grający tego samego dnia w U-17 i U-19 → dwa mecze)
+    const junM = (x: StanGry) => { const zz = x.zawodnicy[id]; const sz = x.sezon; return (zz?.junKariera ?? []).filter((q) => q.sezon === sz).reduce((a, q) => a + q.m, 0) + (zz?.jun && zz.jun.sezon === sz ? zz.jun.m : 0); };
+    const junPrzed = junM(s), sezPrzed = s.sezon;
     try { r = dalejDzienZawodnika(s); }
     catch (e) { dodaj(`wyjątek w dniu ${dni} (sezon ${s.sezon}, kolejka ${s.kolejka}): ${(e as Error).stack?.split("\n").slice(0, 4).join(" ← ")}`); break; }
     const dt = performance.now() - tD; sumaDni += dt; maxDzien = Math.max(maxDzien, dt);
@@ -96,6 +99,12 @@ function jedenScenariusz(nr: number, sc: Scen) {
     if (!(z.kondycja >= 0 && z.kondycja <= 100) || !(z.morale >= 0 && z.morale <= 100) || !(z.forma >= -5 && z.forma <= 5)) dodaj(`dzień ${dni}: kondycja/morale/forma poza zakresem (${z.kondycja}/${z.morale}/${z.forma})`);
     if (!(z.umiej > 0 && z.umiej <= z.potencjal + 0.5)) dodaj(`dzień ${dni}: OVR ${z.umiej} poza (0, potencjał ${z.potencjal}]`);
     if (z.imie !== "Jakub") dodaj(`dzień ${dni}: zmieniło się imię zawodnika (${z.imie})`);
+    if (s.sezon === sezPrzed && r.typ !== "nowySezon") {
+      const wRaporcie = (r.mecze ?? (r.mecz ? [r.mecz] : [])).filter((m) => m.druzyna !== "seniorzy" && m.minuty > 0).length, dJun = junM(s) - junPrzed;
+      if (dJun !== wRaporcie && !(r.typ !== "mecz" && wRaporcie === 0)) dodaj(`dzień ${r.data}: liczniki juniorów +${dJun}, raport pokazuje ${wRaporcie} mecz(e) juniorów`);
+      if (dJun > 0 && r.typ !== "mecz") statusy.junPozaRaportem = (statusy.junPozaRaportem ?? 0) + dJun;
+      if (wRaporcie > 1) statusy.dwaMeczeJuniorow = (statusy.dwaMeczeJuniorow ?? 0) + 1;
+    }
     let dwaMecze = 0;
     for (const m of r.mecze ?? (r.mecz ? [r.mecz] : [])) {
       if (r.mecze) dwaMecze++;

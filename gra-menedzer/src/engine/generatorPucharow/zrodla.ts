@@ -5,6 +5,10 @@ export interface ZrodloPP { url: string; opis: string; pewnosc?: "potwierdzone" 
 /** PZPN — regulamin STS Pucharu Polski 2026/27 (uchwała VI/79 z 14.05.2026) — tekst pobrany i przeczytany 03.12.2026. */
 export const REG_PZPN: ZrodloPP = { url: "https://www.pzpn.pl/public/system/files/site_content/635/7379-Regulamin%20Pucharu%20Polski%202026-2027.pdf",
   opis: "Regulamin PP 2026/27 (uchwała VI/79): pkt 1–2 (etap I w ZPN 2025/26 → 16 zdobywców), 4 (runda wstępna: 2. liga + 15.–18. 1. ligi, schemat par), 5 (I runda, 5 drużyn UEFA od 1/16), 6–10 (gospodarz — niższa klasa, finał 2.05.2027 PGE Narodowy), 11 (koszyki), 12.1–12.10 (dogrywka, 5 zmian + 6. w dogrywce, kartki), 14 (nagrody)", pewnosc: "potwierdzone" };
+/** PZPN — regulamin PP 2025/26 (uchwała III/40 z 31.03.2025): przy 4 drużynach UEFA runda wstępna = 18 drużyn 2. ligi + miejsca 17–18
+ *  1. ligi (schemat 17**–18*, 18**–17*, 1*–16* … 8*–9*), I runda — 1. liga 1–16; tekst pobrany i przeczytany 15.12.2026 (łatka 1.6.5). */
+export const REG_PZPN_2526: ZrodloPP = { url: "https://pzpn.pl/public/system/files/site_content/635/6577-Regulamin%20Pucharu%20Polski%202025-2026.pdf",
+  opis: "Regulamin PP 2025/26: pkt 4.1–4.2 (runda wstępna przy 4 drużynach UEFA: 2. liga + 17.–18. 1. ligi, schemat par) — wzór dla sezonów gry, w których Polska ma w pucharach UEFA inną liczbę drużyn niż 5", pewnosc: "potwierdzone" };
 /** PZPN — terminarz Betclic 1. Ligi, STS Pucharu Polski i Superpucharu 2026/27 (kalendarz z terminami PP). */
 export const TERMINARZ_PZPN: ZrodloPP = { url: "https://www.pzpn.pl/public/system/files/articles/13659/7297-Terminarz%20rozgrywek%20%20-%20sezon%202026%20-%202027%20B1L+PP.pdf",
   opis: "Terminy PP 2026/27: runda wstępna 4–6.08.2026, I runda 1–3.09, 1/16 27–29.10, 1/8 1–3.12.2026, 1/4 2–4.03.2027, 1/2 6–8.04, finał 2.05.2027; Superpuchar 16.07.2026; okna FIFA i tygodnie UEFA", pewnosc: "potwierdzone" };
@@ -71,5 +75,5 @@ export const SUPERPUCHARY_SPRAWDZONE: Record<string, { jest: boolean; opis: stri
 
 /** Wszystkie źródła (do ekranu zasad i README). */
 export function wszystkieZrodla(): ZrodloPP[] {
-  return [REG_PZPN, TERMINARZ_PZPN, WYNIKI_PP_2627, SUPERPUCHAR_2026, SUPERPUCHAR_ZASADY, SUPERPUCHAR_NAGRODY, TV_PRZETARG, TV_2627, UEFA_DOSTEP, HISTORIA_PP, OKNA_FIFA, ...Object.values(ZRODLA_PP_ZPN).flat()];
+  return [REG_PZPN, REG_PZPN_2526, TERMINARZ_PZPN, WYNIKI_PP_2627, SUPERPUCHAR_2026, SUPERPUCHAR_ZASADY, SUPERPUCHAR_NAGRODY, TV_PRZETARG, TV_2627, UEFA_DOSTEP, HISTORIA_PP, OKNA_FIFA, ...Object.values(ZRODLA_PP_ZPN).flat()];
 }

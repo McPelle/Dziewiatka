@@ -123,7 +123,7 @@ export interface Zawodnik {
   klauzula?: number; // klauzula wykupu (zł) — zapłacenie jej wymusza negocjacje z zawodnikiem, klub nie może zablokować
   odsprzedaz?: { klubId: string; proc: number }; // klauzula odsprzedaży: % z przyszłego transferu dla klubu-sprzedawcy
   jun?: { sezon: number; kat: KatJun; m: number; g: number; a: number; oc: number; wyr: number }; // statystyki w lidze juniorów (sezon): mecze, gole, asysty, suma ocen, wyróżnienia
-  junKariera?: { sezon: number; kat: KatJun; m: number; g: number; a: number; sr: number }[]; // historia sezonów juniorskich
+  junKariera?: { sezon: number; kat: KatJun; m: number; g: number; a: number; sr: number; oc?: number; wyr?: number }[]; // historia sezonów juniorskich (oc/wyr: sumy — 2.0.0, wznowienie kategorii w tym samym sezonie)
   meczeJesien?: number; // mecze rozegrane do końca rundy jesiennej (limity gry w rezerwach liczone per runda)
   meczeRezerwy?: number; // mecze w INNYM zespole klubu w sezonie (powołanie I↔II↔III, PZPN IX/140) — poza z.mecze; zasada >50% po zakończeniu sezonu wyższego zespołu
   goleRezerwy?: number; // gole w meczach innego zespołu klubu (jak meczeRezerwy) — poza z.gole, żeby statystyki sezonu zgadzały się z meczami własnej drużyny
@@ -688,7 +688,7 @@ export interface StanGry {
   ostatnieSklady?: Record<string, string[]>; // ostatnia XI zespołów klubów wielozespołowych (do limitów powołań)
   rezerwyKlubu?: import("./rezerwyKlubu/typy").StanRezerwKlubu; // rezerwy: minuty w półroczu (450 min), plan gracza na kolejkę, dziennik meczów rezerw, budżet sekcji
   rozmiaryStart?: number[];
-  meczeJun?: { kat: KatJun; sezon: number; kolejka: number; rywal: string; dom: boolean; moje: number; ich: number; strzelcy: string[]; najlepszy?: string }[]; // ostatnie mecze juniorów Twojego klubu // typowe liczebności lig (z początku kariery) — klasy A/B/C wahają się wokół nich // efekt konferencji przedmeczowej (±) na najbliższy mecz gracza // oczekująca konferencja prasowa (pytanie + opcje odpowiedzi)
+  meczeJun?: { kat: KatJun; sezon: number; kolejka: number; rywal: string; dom: boolean; moje: number; ich: number; strzelcy: string[]; najlepszy?: string; xi?: string[]; asysty?: string[]; oceny?: Record<string, number> }[]; // ostatnie mecze juniorów (2.0.0: skład, asysty i noty — raport dnia kariery zawodnika) Twojego klubu // typowe liczebności lig (z początku kariery) — klasy A/B/C wahają się wokół nich // efekt konferencji przedmeczowej (±) na najbliższy mecz gracza // oczekująca konferencja prasowa (pytanie + opcje odpowiedzi)
   europa?: Europa; // europejska kampania w tym sezonie (jeśli zakwalifikowani)
   relacjaPuchar?: { w: Wynik; nazwa: string; licznik: number; sezon: number }; // ostatni mecz pucharowy / sparing (relacja w zakładce Mecze)
   ostatnieOceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników z ostatniego meczu

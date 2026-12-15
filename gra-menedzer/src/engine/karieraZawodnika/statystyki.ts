@@ -24,9 +24,16 @@ function wierszeJuniora(s: StanGry, sezon?: number): StatySezonu[] {
   const z = mojZawodnik(s); const klubId = z.klubId ?? s.mojKlub;
   const w = (sez: number, kat: string, m: number, g: number, a: number, sumaOc: number): StatySezonu =>
     ({ sezon: sez, klubId, klub: s.kluby[klubId]?.nazwa ?? "klub", druzyna: kat as Druzyna, mecze: m, wXI: m, zLawki: 0, naLawce: 0, minuty: m * 90, gole: g, asysty: a, kartki: 0, sumaNot: sumaOc, ileNot: m });
-  const out = (z.junKariera ?? []).filter((x) => x.m > 0 && (sezon == null || x.sezon === sezon)).map((x) => w(x.sezon, x.kat, x.m, x.g, x.a, x.sr * x.m));
-  const j = z.jun; if (j && j.m > 0 && (sezon == null || j.sezon === sezon)) out.push(w(j.sezon, j.kat, j.m, j.g, j.a, j.oc));
-  return out;
+  // jeden wiersz na sezon i kategorię (zapisy sprzed 2.0.0 mogły mieć archiwum pocięte na kawałki przy zmianach U-17 ↔ U-19)
+  const suma = new Map<string, StatySezonu>();
+  const dodaj = (sez: number, kat: string, m: number, g: number, a: number, oc: number) => {
+    const k = `${sez}|${kat}`, x = suma.get(k);
+    if (!x) suma.set(k, w(sez, kat, m, g, a, oc));
+    else { x.mecze += m; x.wXI += m; x.minuty += m * 90; x.gole += g; x.asysty += a; x.sumaNot += oc; x.ileNot += m; }
+  };
+  for (const x of z.junKariera ?? []) if (x.m > 0 && (sezon == null || x.sezon === sezon)) dodaj(x.sezon, x.kat, x.m, x.g, x.a, x.oc ?? x.sr * x.m);
+  const j = z.jun; if (j && j.m > 0 && (sezon == null || j.sezon === sezon)) dodaj(j.sezon, j.kat, j.m, j.g, j.a, j.oc);
+  return [...suma.values()];
 }
 
 /** Wiersze sezonu (klub × drużyna) ze wspólnych liczników. */

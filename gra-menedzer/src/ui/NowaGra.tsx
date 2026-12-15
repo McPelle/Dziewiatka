@@ -132,13 +132,17 @@ const grupyTxt = (n: number) => `${n} ${n === 1 ? "grupa" : [2, 3, 4].includes(n
 /** Trener bez wpisanego nazwiska — losowe polskie imię i nazwisko (zamiast „Trener”). */
 const domyslnyTrener = () => { const I = ["Marek", "Tomasz", "Piotr", "Krzysztof", "Andrzej", "Paweł", "Michał", "Jarosław"], N = ["Nowak", "Kowalczyk", "Zieliński", "Wójcik", "Lewandowski", "Kamiński", "Dąbrowski", "Mazur"]; return `${I[Math.floor(Math.random() * I.length)]} ${N[Math.floor(Math.random() * N.length)]}`; };
 
-export function NowaGra({ onStart }: { onStart: (s: StanGry) => void }) {
+/** `onKreatorKlubu` — 2.0.0: kreator klubu ma własną belkę i kroki, więc rodzic chowa wtedy belkę „Nowa kariera” (jeden nagłówek). */
+export function NowaGra({ onStart, onKreatorKlubu }: { onStart: (s: StanGry) => void; onKreatorKlubu?: (aktywny: boolean) => void }) {
   const [trener, setTrener] = useState("");
   const [tryb, setTryb] = useState<TrybGry>("kariera");
   const [ziarno, setZiarno] = useState(0);
   const [trudn, setTrudn] = useState<PoziomTrudnosci>("sredni"); // poziom trudności (#1159)
   const [jedenZapis, setJedenZapis] = useState(false);
   const [widok, setWidok] = useState<Widok>({ typ: "root" });
+  const wKreatorze = widok.typ === "kreator";
+  useEffect(() => { onKreatorKlubu?.(wKreatorze); }, [wKreatorze]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onKreatorKlubu?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
   const cache = useRef<Map<string, StanGry>>(new Map());
   const [, setGotowe] = useState(0);
 
