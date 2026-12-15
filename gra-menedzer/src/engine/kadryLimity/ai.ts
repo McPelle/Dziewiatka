@@ -134,7 +134,8 @@ function smaczek(s: StanGry, k: Klub, t: string, r: Rng) {
 
 /** Zmniejsz kadrę klubu AI do `cel` (i do listy zgłoszeń w Ekstraklasie). `okno` — czy klub może wypożyczać i sprzedawać. */
 export function porzadkujKadreAI(s: StanGry, k: Klub, cel: number, okno: boolean): Droga[] {
-  if (!k || k.id === s.mojKlub) return [];
+  // kariera zawodnika: klub gracza prowadzi trener AI — kadrę porządkuje jak każdy klub AI (świat 1:1)
+  if (!k || (k.id === s.mojKlub && !s.karieraZawodnika)) return [];
   STAT_KADR.przeglady++;
   const r = losStalyTr(`kadry|${k.id}|${s.sezon}|${s.licznikDni ?? 0}|${k.zawodnicy.length}`);
   const p = przepisyKadry(s, k.poziom);
@@ -238,7 +239,7 @@ export function przegladKadrAI(s: StanGry, start = false): void {
   startKariery = start;
   try {
   for (const k of Object.values(s.kluby)) {
-    if (!aktywny(k) || k.id === s.mojKlub || mojeZespoly.has(k.id)) continue;
+    if (!aktywny(k) || ((k.id === s.mojKlub || mojeZespoly.has(k.id)) && !s.karieraZawodnika)) continue; // 2.0.0: w karierze zawodnika kadrę jego klubu prowadzi trener AI jak w każdym klubie AI (zawodnik gracza chroniony: chronieniZawodnicy)
     const p = przepisyKadry(s, k.poziom); const n = k.zawodnicy.length;
     // za wąska kadra w oknie: klub dobiera wolnego zawodnika (bez kwoty odstępnego) — Ekstraklasa ok. 26–30 nazwisk
     if (!start && n < p.celAI - 2 && oknoP(k.poziom) && k.poziom <= 4 && (koncP(k.poziom) || losStalyTr(`kadryDobor|${k.id}|${dzis}`).szansa(0.08))) { dobierzWolnego(s, k); continue; }

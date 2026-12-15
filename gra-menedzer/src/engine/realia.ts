@@ -254,7 +254,7 @@ export function tydzienRealiow3(s: StanGry, r: number, n: number): string[] {
   if (r === 0 && k.poziom <= 5) { const kw = kadra(s).length * (k.poziom <= 3 ? 400 : 120); k.kasa -= kw; ksieguj(s, k.id, -kw, "sztab"); for (const x of kadra(s)) x.kondycja = Math.min(100, x.kondycja + 2); out.push(`🧪 Badania wydolnościowe (VO2max, test szybkościowy) dla całej kadry — ${zl(kw)}. Sztab ustawia indywidualne obciążenia.`); }
   // #1 Amatorzy (klasy A–C): po sezonie część zawodników odchodzi do innych klubów (deklaracja gry amatora — bez kwoty odstępnego).
   if (r === n - 1 && klasaAC(s) && k.zawodnicy.length > 18) {
-    const odch = kadra(s).filter((x) => x.kontraktTyp === "amator" && x.wiek >= 24 && x.morale < 45 && x.id !== s.kapitan).slice(0, 1);
+    const odch = kadra(s).filter((x) => x.kontraktTyp === "amator" && x.wiek >= 24 && x.morale < 45 && x.id !== s.kapitan && x.id !== s.karieraZawodnika?.zawodnikId).slice(0, 1); // 2.0.0: o odejściu zawodnika gracza decyduje gracz (2.0.2)
     for (const x of odch) { k.zawodnicy = k.zawodnicy.filter((id) => id !== x.id); s.taktyka.sklad = s.taktyka.sklad.filter((id) => id !== x.id); x.klubId = null; if (!s.wolni.includes(x.id)) s.wolni.push(x.id); out.push(`👋 ${imieINazwisko(x)} (amator, mało grał) zgłasza odejście po sezonie — jako amator może zmienić klub bez kwoty odstępnego.`); }
   }
   return out;

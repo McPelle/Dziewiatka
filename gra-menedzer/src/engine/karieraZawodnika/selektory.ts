@@ -11,7 +11,7 @@ import { opisFormy } from "../statystykiLigowe/odczyt";
 import { najblizszeMeczeJun } from "../ligaJuniorow";
 import type { AktywnoscDnia, MeczZawodnika, StatySezonu, WpisDziennika } from "./typy";
 import { isoData, kzStan, mojZawodnik, wpisyDziennika } from "./wspolne";
-import { suma, type Suma } from "./statystyki";
+import { suma, wierszeKarieryZawodnika, wierszeSezonu, type Suma } from "./statystyki";
 import { postepCelow } from "./cele";
 import { decyzjaTrenera } from "./trener";
 import { PRZEPISY, type Przepis } from "./przepisy";
@@ -49,16 +49,16 @@ export function profilZawodnika(s: StanGry): ProfilZawodnika {
     umowa: kz.umowa.opis,
     status: z.kontuzja > 0 ? `Uraz (ok. ${z.kontuzja} tyg.)` : z.zawieszenie > 0 ? `Pauza za kartki (${odm(z.zawieszenie, "mecz", "mecze", "meczów")})` : "Gotowy do gry",
     kontuzja: z.kontuzja,
-    wartoscRynkowa: { zl: wartosc(z), serwis: "Futbolowa Wycena (serwis fikcyjny)" },
+    wartoscRynkowa: { zl: wartosc(z), serwis: "szacunek rynkowy" },
     cechy: z.cechy ?? [],
   };
 }
 
 export function statystykiSezonu(s: StanGry): { wiersze: StatySezonu[]; suma: Suma } {
-  const w = kzStan(s).biezace.filter((x) => x.sezon === s.sezon); return { wiersze: w, suma: suma(w) };
+  const w = wierszeSezonu(s); return { wiersze: w, suma: suma(w) };
 }
 export function statystykiKariery(s: StanGry): { wiersze: StatySezonu[]; suma: Suma } {
-  const kz = kzStan(s); const w = [...kz.historia, ...kz.biezace]; return { wiersze: w, suma: suma(w) };
+  const w = wierszeKarieryZawodnika(s); return { wiersze: w, suma: suma(w) };
 }
 export const ostatnieMecze = (s: StanGry, ile = 10): MeczZawodnika[] => kzStan(s).mecze.slice(0, ile);
 export const dziennikZawodnika = (s: StanGry, ile = 30): WpisDziennika[] => wpisyDziennika(s, ile);
@@ -131,7 +131,7 @@ export function wygladZawodnika(s: StanGry): { dna: number; wiek: number; profil
 export function galeriaWygladu(s: StanGry, trener = true): { sezon: number; wiek: number; klub: string; rola: "junior" | "zawodnik" | "bramkarz" | "trener"; przyszlosc?: boolean }[] {
   const kz = kzStan(s); const z = mojZawodnik(s);
   const out: ReturnType<typeof galeriaWygladu> = [];
-  const klubSezonu = (sez: number) => [...kz.historia, ...kz.biezace].filter((w) => w.sezon === sez).sort((a, b) => b.minuty - a.minuty)[0]?.klub
+  const klubSezonu = (sez: number) => wierszeKarieryZawodnika(s).filter((w) => w.sezon === sez).sort((a, b) => b.minuty - a.minuty)[0]?.klub
     ?? (sez === kz.start.sezon ? kz.start.klub : s.kluby[s.mojKlub]?.nazwa ?? "");
   for (let sez = kz.start.sezon; sez <= s.sezon; sez++) {
     const wiek = z.wiek - (s.sezon - sez);

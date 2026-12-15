@@ -1,6 +1,7 @@
 // Ekran kariery zawodnika (łatka 2.0.0): belka w barwach klubu z twarzą zawodnika, zakładki „Mój zawodnik” | „Tydzień” |
 // „Mecze” | „Tabela” | „Dziennik”, a na dole stały pasek dnia z „Dalej” i „Do następnego meczu”. Dane wyłącznie z selektorów
 // silnika (src/engine/karieraZawodnika — README.md); jedyne akcje: dzień po dniu, zajęcia dodatkowe, numer, zapis do slotu.
+import { bezZrodel } from "../../engine/bezZrodel"; // teksty dla gracza bez źródeł i paragrafów
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { StanGry } from "../../engine/types";
@@ -25,11 +26,16 @@ import { CZCIONKA, K, st, web } from "../styl";
 import { zl } from "../../engine/losuj";
 import { komunikat, potwierdz } from "../okna";
 import { zapiszSlot } from "../zapis";
+import { KartaKolekcjonerska } from "../KartaKolekcjonerska";
+import { SprzetZawodnika } from "../SprzetZawodnika";
+import { HistoriaKariery } from "../HistoriaKariery";
+import { PierscienOVR } from "../WykresyZawodnika";
+import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
 
-type Zak = "zawodnik" | "szatnia" | "tydzien" | "mecze" | "tabela" | "dziennik";
-const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"]];
+type Zak = "zawodnik" | "szatnia" | "tydzien" | "mecze" | "tabela" | "dziennik" | "swiat";
+const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
 const DNI_TYG = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const IKONA_DNIA: Record<string, string> = { mecz: "⚽", europa: "⭐", puchar: "🏆", trening: "🏋", odprawa: "📋", regeneracja: "🩺", wolne: "☕" };
@@ -97,8 +103,9 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
         {zak === "szatnia" && <SzatniaZawodnika s={s} odswiez={odswiez} />}
         {zak === "tydzien" && <Tydzien s={s} odswiez={odswiez} />}
         {zak === "mecze" && <Mecze s={s} pokaz={(m) => setOkno({ mecze: [m] })} />}
-        {zak === "tabela" && <Tabela s={s} />}
+        {zak === "tabela" && <TabelaOdczyt s={s} />}
         {zak === "dziennik" && <DziennikZawodnika s={s} />}
+        {zak === "swiat" && <SwiatZawodnika s={s} />}
         {zak === "dziennik" && !czyKoniecKariery(s) ? (
           <Sekcja tytul="Koniec kariery" ikona="👟">
             <Text style={st.maly}>Nie ma limitu wieku — w niższych ligach możesz grać i po czterdziestce (atrybuty słabną z wiekiem jak u każdego). Karierę kończysz, kiedy zechcesz.</Text>
@@ -198,6 +205,7 @@ function MojZawodnik({ s }: { s: StanGry }) {
 
       {/* atrybuty */}
       <Sekcja tytul="Atrybuty" ikona="📊">
+        <View style={{ alignItems: "center", marginBottom: 8 }}><PierscienOVR ovr={z.umiej} potencjal={z.potencjal} klucz={`kz-${z.id}`} /></View>
         {p.atrybuty.map((a) => <PasekAtrybutu key={a.klucz} etykieta={a.nazwa} v={a.wartosc} wyrozniony={a.klucz === (z.poz === "BR" ? "br" : z.poz === "OBR" ? "obr" : z.poz === "POM" ? "pod" : "str")} />)}
         {p.cechy.length ? <Text style={[st.maly, { marginTop: 6 }]}>Cechy: {p.cechy.join(", ")}</Text> : null}
       </Sekcja>
@@ -206,7 +214,7 @@ function MojZawodnik({ s }: { s: StanGry }) {
       <Sekcja tytul="Umowa i wartość" ikona="✍">
         <Text style={[st.maly, { color: K.tekst }]}>{p.umowa}</Text>
         <WierszDanych etyk="Wartość rynkowa" wart={zl(p.wartoscRynkowa.zl)} />
-        <Text style={[st.maly, { fontSize: 11 }]}>{p.wartoscRynkowa.serwis}</Text>
+        <Text style={[st.maly, { fontSize: 11 }]}>szacunek rynkowy</Text>
         <WierszDanych etyk="Numer na koszulce" wart={
           <Text onPress={() => setEdycjaNr(!edycjaNr)} style={{ color: K.akcent, fontWeight: "900" }}>{p.numer ? `#${p.numer}` : "brak"} · zmień</Text>} />
         {edycjaNr ? (
@@ -265,6 +273,13 @@ function MojZawodnik({ s }: { s: StanGry }) {
       </Sekcja>
 
       <JakWygladalem s={s} />
+
+      {/* wspólne klocki profilu menedżera (PARYTET_TRYBOW.md, 2.0.0): karta kolekcjonerska, sprzęt, historia kariery */}
+      <Sekcja tytul="Karta zawodnika" ikona="🃏">
+        <View style={{ alignItems: "center" }}><KartaKolekcjonerska zawodnik={z} s={s} szerokosc={170} /></View>
+      </Sekcja>
+      <View style={{ marginHorizontal: 12 }}><SprzetZawodnika s={s} z={z} /></View>
+      <Sekcja tytul="Historia kariery" ikona="📜"><HistoriaKariery s={s} z={z} /></Sekcja>
 
       <Sekcja tytul="Dziennik" ikona="📖">
         {dziennikZawodnika(s, 4).map((w, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 5 : 0 }]}>{w.ikona} <Text style={{ color: K.szary }}>{w.data}</Text> {w.tekst}</Text>)}
@@ -450,11 +465,18 @@ function DziennikZawodnika({ s }: { s: StanGry }) {
       <Sekcja tytul="Przepisy (status zawodnika)" ikona="⚖">
         {prz.map((p) => (
           <View key={p.id} style={{ paddingVertical: 5 }}>
-            <Text style={[st.maly, { color: K.tekst }]}>{p.zweryfikowany ? "✓" : "◌"} {p.tresc}</Text>
+            <Text style={[st.maly, { color: K.tekst }]}>{p.zweryfikowany ? "✓" : "◌"} {bezZrodel(p.tresc)}</Text>
             {p.zweryfikowany ? null : <Text style={[st.maly, { fontSize: 11 }]}>reguła gry</Text>}
           </View>
         ))}
       </Sekcja>
     </>
   );
+}
+
+/** Wspólna `Tabela` (z ligą w liczbach i fair play) na kopii stanu: profile i kluby otwierane z tabeli mają akcje menedżera,
+ * a w karierze zawodnika są tylko podglądem (PARYTET_TRYBOW.md, ryzyko 13). */
+function TabelaOdczyt({ s }: { s: StanGry }) {
+  const kopia = useMemo(() => kopiaDoOdczytu(s), [s, s.licznikDni, s.kolejka, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- nowa kopia po każdym dniu
+  return <Tabela s={kopia} />;
 }

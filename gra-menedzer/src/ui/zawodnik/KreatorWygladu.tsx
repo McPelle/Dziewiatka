@@ -13,6 +13,7 @@ import { Twarz } from "../Twarz";
 import { K, st } from "../styl";
 import { KOL, ODST, PROM } from "../ds/tokeny";
 import { EdytorWygladu } from "./EdytorWygladu";
+import { SiatkaPropozycji } from "../kreator/Ramka"; // wspólna rama kreatorów (twarze zawodnika / herby klubu)
 import { tylkoZmiany, wartosciBazowe, type ZakladkaWygladu } from "./wygladSchemat";
 
 export interface StanKreatoraWygladu {
@@ -46,18 +47,8 @@ export function WyborTwarzy({ k, wiek, jersey, obecna }: { k: StanKreatoraWyglad
   const rola = wiek < 19 ? "junior" : "zawodnik";
   const lista = obecna != null && !k.twarze.includes(obecna) ? [obecna, ...k.twarze] : k.twarze;
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10, paddingHorizontal: ODST.m, paddingTop: ODST.m }}>
-      {lista.map((d, i) => {
-        const akt = k.dnaW === d;
-        return (
-          <Pressable key={d} onPress={() => k.setDna(d)} accessibilityRole="button" accessibilityState={{ selected: akt }} accessibilityLabel={d === obecna ? "Obecna twarz" : `Twarz ${i + 1}`}
-            style={({ pressed }) => ({ padding: 6, borderRadius: PROM.l, borderWidth: akt ? 2 : 1, borderColor: akt ? K.akcent : KOL.linia, backgroundColor: akt ? "rgba(255,206,71,0.10)" : "rgba(255,255,255,0.03)", transform: [{ scale: pressed ? 0.96 : 1 }] })}>
-            <Twarz seed={`kz${d}`} dna={d} rola={rola} wiek={wiek} rozmiar={92} jersey={jersey} />
-            {d === obecna ? <Text style={[st.maly, { textAlign: "center", fontSize: 10.5 }]}>obecna</Text> : null}
-          </Pressable>
-        );
-      })}
-    </View>
+    <SiatkaPropozycji elementy={lista} wybrany={k.dnaW} na={k.setDna} etykieta={(d, i) => (d === obecna ? "Obecna twarz" : `Twarz ${i + 1}`)}
+      render={(d) => <Twarz seed={`kz${d}`} dna={d} rola={rola} wiek={wiek} rozmiar={92} jersey={jersey} />} podpis={(d) => (d === obecna ? "obecna" : null)} />
   );
 }
 

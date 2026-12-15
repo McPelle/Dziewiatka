@@ -1,0 +1,153 @@
+// Zakładka „Świat” kariery zawodnika (łatka 2.0.0, PARYTET_TRYBOW.md: hub „Więcej” dla KZ) — te same ekrany co w karierze
+// menedżera (ligi, puchary, reprezentacje, przepisy, kalendarz, klub, akademia, stroje, zdjęcia, karty, serwis, prasa,
+// encyklopedia, licencje), bez własnych kopii. Ekrany klubu i rozgrywek dostają KOPIĘ stanu gry (tylko do odczytu): zawodnik
+// nie podejmuje decyzji menedżera, a przyciski w tych ekranach nie zmieniają zapisu. Ustawienia urządzenia (muzyka, dźwięk,
+// grafika) i zapis do pliku działają naprawdę.
+import { useState } from "react";
+import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import type { StanGry } from "../../engine/types";
+import { BelkaEkranu } from "../ds/naglowki";
+import { TytulSekcji } from "../ds/ekrany";
+import { KafelIkony } from "../Ikona";
+import { Herb } from "../Herb";
+import { paletaKlubu } from "../motyw";
+import { CZCIONKA, K, st } from "../styl";
+import { leniwy } from "../leniwe/leniwy";
+import { PrzegladLig } from "../PrzegladLig";
+import { PucharEkran } from "../PucharEkran";
+import { EuropejskiePuchary } from "../EuropejskiePuchary";
+import { KalendarzMiesiac } from "../KalendarzMiesiac";
+import { SprawyZwiazkowe } from "../SprawyZwiazkowe";
+import { WydzialGier } from "../WydzialGier";
+import { WydzialDyscypliny } from "../WydzialDyscypliny";
+import { WidokKlubu } from "../WidokKlubu";
+import { Akademia } from "../Akademia";
+import { Stroje } from "../Stroje";
+import { GaleriaZdjec } from "../ZdjecieDruzyny";
+import { AlbumKart } from "../AlbumKart";
+import { SerwisKraj } from "../SerwisKraj";
+import { PrasaKibice } from "../ZywySwiat";
+import { Reprezentacja } from "../Reprezentacja";
+import { Encyklopedia } from "../Encyklopedia";
+import { AutorzyZdjec } from "../AutorzyZdjec";
+import { Odtwarzacz } from "../Odtwarzacz";
+import { UstawieniaDzwieku } from "../dzwiek/UstawieniaDzwieku";
+import { UstawieniaGrafiki } from "../Wiecej";
+import { ZapiszGre } from "../ZapiszGre";
+
+const EkranReprezentacji = leniwy(() => import("../reprezentacje/EkranReprezentacji").then((m) => m.EkranReprezentacji));
+const PrzepisyPzpn = leniwy(() => import("../przepisy/PrzepisyPzpn").then((m) => m.PrzepisyPzpn));
+
+type Tryb = "modal" | "inline" | "ustawienia";
+type Wpis = { key: string; ikona: string; nazwa: string; opis: string; grupa: string; tryb: Tryb };
+export const WPISY_SWIATA: Wpis[] = [
+  { key: "ligi", ikona: "🌍", nazwa: "Wszystkie ligi", opis: "Tabele, kluby i zawodnicy całej piramidy", grupa: "Rozgrywki", tryb: "modal" },
+  { key: "kalendarz", ikona: "🗓", nazwa: "Kalendarz", opis: "Miesiąc drużyny: mecze, treningi, wolne", grupa: "Rozgrywki", tryb: "modal" },
+  { key: "puchar", ikona: "🏆", nazwa: "Puchar", opis: "Drabinka i wyniki pucharów", grupa: "Rozgrywki", tryb: "inline" },
+  { key: "europa", ikona: "⭐", nazwa: "Puchary europejskie", opis: "Grupy, drabinki i polskie kluby", grupa: "Rozgrywki", tryb: "modal" },
+  { key: "reprezentacje", ikona: "🇵🇱", nazwa: "Reprezentacje", opis: "Kadry od A do U-15: terminarz, powołani", grupa: "Rozgrywki", tryb: "inline" },
+  { key: "przepisy", ikona: "⚖️", nazwa: "Przepisy i regulaminy", opis: "Okna, kartki, młodzieżowiec, awanse", grupa: "Rozgrywki", tryb: "inline" },
+  { key: "zwiazek", ikona: "📜", nazwa: "Sprawy związkowe", opis: "Decyzje związku, uprawnienia, licencje", grupa: "Rozgrywki", tryb: "inline" },
+  { key: "wydzial", ikona: "🟨", nazwa: "Wydział gier", opis: "Kartki, pauzy, kary i sprawy dyscyplinarne", grupa: "Rozgrywki", tryb: "inline" },
+  { key: "klub", ikona: "🏟", nazwa: "Mój klub", opis: "Stadion, kadra, historia klubu", grupa: "Klub", tryb: "modal" },
+  { key: "akademia", ikona: "🎓", nazwa: "Akademia", opis: "Rocznik U-17 i U-19, wychowankowie", grupa: "Klub", tryb: "modal" },
+  { key: "stroje", ikona: "🎽", nazwa: "Stroje", opis: "Komplety meczowe drużyny", grupa: "Klub", tryb: "inline" },
+  { key: "zdjecia", ikona: "📸", nazwa: "Zdjęcia drużyny", opis: "Galeria — jedno na sezon", grupa: "Klub", tryb: "modal" },
+  { key: "karty", ikona: "🃏", nazwa: "Album kart", opis: "Karty kadry i karty specjalne", grupa: "Klub", tryb: "inline" },
+  { key: "serwis", ikona: "📰", nazwa: "Wiadomości z kraju", opis: "Serwis, prasa lokalna i kibice", grupa: "Media", tryb: "inline" },
+  { key: "encyklopedia", ikona: "📚", nazwa: "Encyklopedia", opis: "Historia polskiej piłki, rekordy", grupa: "Media", tryb: "modal" },
+  { key: "autorzy", ikona: "📷", nazwa: "Licencje i autorzy zdjęć", opis: "Zdjęcia i mapy na wolnych licencjach", grupa: "Media", tryb: "modal" },
+  { key: "muzyka", ikona: "🎧", nazwa: "Muzyka i dźwięk", opis: "Soundtrack, głośność, dźwięk meczu", grupa: "Ustawienia", tryb: "ustawienia" },
+  { key: "grafika", ikona: "🎨", nazwa: "Grafika", opis: "3D, lekka grafika, motyw w barwach klubu", grupa: "Ustawienia", tryb: "ustawienia" },
+  { key: "zapis", ikona: "💾", nazwa: "Zapisz jako…", opis: "Slot, nowy zapis albo plik", grupa: "Ustawienia", tryb: "ustawienia" },
+];
+const GRUPY = ["Rozgrywki", "Klub", "Media", "Ustawienia"];
+const KOLOR: Record<string, string> = { Rozgrywki: "#5aa9ff", Klub: "#ffce47", Media: "#1ee68f", Ustawienia: "#c58bff" };
+
+/** Kopia stanu do ekranów menedżera otwieranych z kariery zawodnika — kliknięcia w nich nie zmieniają gry. */
+export function kopiaDoOdczytu(s: StanGry): StanGry {
+  try { return structuredClone(s); } catch { return JSON.parse(JSON.stringify(s)) as StanGry; }
+}
+
+const BANER = "Podgląd — tylko do odczytu. Decyzje klubu podejmują trener i zarząd; nic, co tu klikniesz, nie zmienia Twojej kariery.";
+function BanerOdczytu() {
+  return (
+    <View accessibilityRole="text" style={{ marginHorizontal: 12, marginTop: 8, marginBottom: 4, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: "rgba(90,169,255,0.5)", backgroundColor: "rgba(90,169,255,0.12)" }}>
+      <Text style={[st.maly, { color: "#cfe3ff", fontWeight: "700" }]}>👁 {BANER}</Text>
+    </View>
+  );
+}
+
+export function SwiatZawodnika({ s }: { s: StanGry }) {
+  const [otw, setOtw] = useState<string | null>(null);
+  const [kopia, setKopia] = useState<StanGry | null>(null);
+  const [zapis, setZapis] = useState(false);
+  const nic = () => {};
+  const otworz = (w: Wpis) => {
+    if (w.key === "zapis") { setZapis(true); return; }
+    setKopia(w.tryb === "ustawienia" ? null : kopiaDoOdczytu(s)); setOtw(w.key);
+  };
+  const zamknij = () => { setOtw(null); setKopia(null); };
+  const wpis = WPISY_SWIATA.find((w) => w.key === otw);
+  const klub = s.kluby[s.mojKlub];
+  const o = kopia; // ekrany klubu i rozgrywek widzą tylko kopię
+  const pelny = wpis && wpis.tryb !== "modal";
+  return (
+    <View>
+      <BanerOdczytu />
+      {GRUPY.map((g) => (
+        <View key={g} style={{ marginTop: 12 }}>
+          <TytulSekcji tytul={g} kolor={KOLOR[g]} licznik={WPISY_SWIATA.filter((w) => w.grupa === g).length} styl={{ marginTop: 0, marginBottom: 8 }} />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8 }}>
+            {WPISY_SWIATA.filter((w) => w.grupa === g).map((w) => (
+              <View key={w.key} style={{ width: "50%", padding: 4 }}>
+                <Pressable onPress={() => otworz(w)} accessibilityRole="button" accessibilityLabel={`${w.nazwa}: ${w.opis}`}
+                  style={({ pressed }) => ({ backgroundColor: K.karta, borderRadius: 16, padding: 12, minHeight: 104, borderWidth: 1, borderColor: K.linia, borderTopWidth: 3, borderTopColor: KOLOR[g], transform: [{ translateY: pressed ? 2 : 0 }] })}>
+                  <View style={{ marginBottom: 8, alignSelf: "flex-start" }}><KafelIkony znak={w.ikona} kolor={KOLOR[g]} rozmiar={36} /></View>
+                  <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }}>{w.nazwa}</Text>
+                  <Text style={{ color: K.szary, fontSize: 12, marginTop: 2, fontFamily: CZCIONKA }}>{w.opis}</Text>
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
+      <ZapiszGre s={s} otwarte={zapis} onClose={() => setZapis(false)} />
+
+      {/* ekrany pełnoekranowe (jak „inline” w hubie menedżera) */}
+      <Modal visible={!!pelny} animationType="slide" onRequestClose={zamknij} transparent={false}>
+        {wpis && pelny ? (
+          <View style={[st.ekran, { flex: 1 }]}>
+            <BelkaEkranu tytul={wpis.nazwa} ikona={wpis.ikona} podtytul={wpis.opis} nadtytul={wpis.tryb === "ustawienia" ? "Ustawienia" : "Świat · podgląd"} onWstecz={zamknij}
+              barwy={paletaKlubu(klub?.nazwa ?? "")} znak={klub ? <Herb klub={klub} rozmiar={36} /> : undefined} />
+            {wpis.tryb !== "ustawienia" ? <BanerOdczytu /> : null}
+            <View style={{ flex: 1 }}>
+              {o && otw === "puchar" && <PucharEkran s={o} odswiez={nic} />}
+              {o && otw === "reprezentacje" && <EkranReprezentacji s={o} odswiez={nic} />}
+              {o && otw === "przepisy" && <PrzepisyPzpn s={o} odswiez={nic} />}
+              {o && otw === "zwiazek" && <SprawyZwiazkowe s={o} odswiez={nic} />}
+              {o && otw === "wydzial" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><WydzialGier s={o} odswiez={nic} /><WydzialDyscypliny s={o} odswiez={nic} /></ScrollView>}
+              {o && otw === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={o} klub={o.kluby[o.mojKlub]} /></ScrollView>}
+              {o && otw === "karty" && <View style={{ flex: 1 }}><AlbumKart s={o} /></View>}
+              {o && otw === "serwis" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><SerwisKraj s={o} /><PrasaKibice s={o} /><Reprezentacja s={o} /></ScrollView>}
+              {otw === "muzyka" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><Odtwarzacz /><UstawieniaDzwieku /></ScrollView>}
+              {otw === "grafika" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>{Platform.OS === "web" ? <UstawieniaGrafiki klub={klub} /> : <Text style={[st.maly, { margin: 16 }]}>Ustawienia grafiki są dostępne w wersji przeglądarkowej.</Text>}</ScrollView>}
+            </View>
+          </View>
+        ) : null}
+      </Modal>
+
+      {/* ekrany z własnym oknem (jak „modal” w hubie menedżera) — na kopii stanu */}
+      {o ? <>
+        <PrzegladLig s={o} widoczny={otw === "ligi"} onClose={zamknij} odswiez={nic} />
+        <KalendarzMiesiac s={o} widoczny={otw === "kalendarz"} onClose={zamknij} />
+        <EuropejskiePuchary s={o} widoczny={otw === "europa"} onClose={zamknij} />
+        <WidokKlubu s={o} klubId={otw === "klub" ? o.mojKlub : null} onClose={zamknij} odswiez={nic} />
+        <Akademia s={o} widoczny={otw === "akademia"} onClose={zamknij} odswiez={nic} />
+        <GaleriaZdjec s={o} widoczny={otw === "zdjecia"} onClose={zamknij} />
+      </> : null}
+      <Encyklopedia widoczny={otw === "encyklopedia"} onClose={zamknij} />
+      <AutorzyZdjec widoczny={otw === "autorzy"} onClose={zamknij} />
+    </View>
+  );
+}

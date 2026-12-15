@@ -1,6 +1,7 @@
 // Edytor wyglądu zawodnika (2.0.0) — schemat pól (zakładki Głowa / Twarz / Włosy / Ciało / Detale / Sprzęt), wartości bazowe z DNA
 // i gotowe ustawienia (losuj, losuj twarz, losuj ciało, podobny do rodzica). Wartości trafiają do engine/wygladOsoby (nadpisania na DNA),
 // a liczą je wspólne moduły: twarzParametry (twarz), generatorStarzenia (geny starzenia), dna.profilWygladu (postura, ruch, zwyczaje).
+import type { PoleKreatora } from "../../engine/tworzenieKlubu";
 import { haszDna, losDna, profilWygladu } from "../../engine/dna";
 import { budowaOsoby } from "../../engine/budowa";
 import { genyStarzenia, FRYZURY_M } from "../../engine/generatorStarzenia";
@@ -11,15 +12,8 @@ import { FRYZURY_EDYTORA, KOLORY_OCZU_EDYTOR, KOLORY_SKORY, KOLORY_WLOSOW_EDYTOR
 export type ZakladkaWygladu = "glowa" | "twarz" | "wlosy" | "cialo" | "detale" | "sprzet";
 export const ZAKLADKI_WYGLADU: [ZakladkaWygladu, string][] = [["glowa", "Głowa"], ["twarz", "Twarz"], ["wlosy", "Włosy"], ["cialo", "Ciało"], ["detale", "Detale"], ["sprzet", "Sprzęt"]];
 
-export interface PoleWygladu {
-  id: string; zak: ZakladkaWygladu; sek: string; et: string;
-  /** suwak (min, max, krok) albo wybór (opcje) */
-  min?: number; max?: number; krok?: number; opcje?: string[];
-  /** etykiety końców suwaka */ lewa?: string; prawa?: string;
-  /** format wartości */ fmt?: (v: number) => string;
-  /** kolory do kafelków wyboru */ kolory?: string[];
-  opis?: string;
-}
+/** Pole edytora wyglądu — wspólny typ schematu kreatorów (engine/tworzenieKlubu: PoleKreatora, ui/kreator/Ramka). */
+export type PoleWygladu = PoleKreatora<ZakladkaWygladu>;
 
 const m = (morf: string, zak: ZakladkaWygladu, sek: string, et: string, lewa: string, prawa: string): PoleWygladu => {
   const [a, b] = zakresMorfu(morf) ?? [-0.6, 0.8];

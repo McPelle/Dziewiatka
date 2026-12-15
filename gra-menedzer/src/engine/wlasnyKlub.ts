@@ -8,7 +8,9 @@ import { MIASTA, wspolrzedneMiasta } from "../data/miasta";
 import { MIASTA_WOJ } from "../data/miastaWoj";
 import { KADRA, KASA_START, nadajNumery, noweId, nowyZawodnik, terminarz } from "./swiat";
 import { STROJE_BRAMKARZY } from "../data/strojeBramkarzy";
-import type { StanGry, StrojBramkarskiWlasny, WlasnoscKlubu } from "./types";
+import type { ProjektHerbu, StanGry, StrojBramkarskiWlasny, StrojPolaWlasny, TozsamoscKlubu, WlasnoscKlubu } from "./types";
+import { STROJE_KLUBOW } from "../data/stroje";
+import { wplywKlubu } from "./tworzenieKlubu";
 
 export interface OpcjeKlubu {
   nazwa: string;
@@ -23,12 +25,14 @@ export interface OpcjeKlubu {
   zastepujeId: string; // klub, którego miejsce w lidze zajmuje nowy klub (Ekstraklasa → okręgówka: stała liczba drużyn)
   dolacz?: boolean; // klasa A/B (C): klub DOCHODZI jako dodatkowa drużyna — grupa powiększa się o jeden zespół
   herbWlasny?: string; // wgrany plik herbu (data URI)
-  herbProjekt?: { kolo?: boolean; wzor?: string; mono?: string; gwiazdy?: number; rokNaWstedze?: boolean };
-  tozsamosc?: { przydomek?: string; motto?: string; hymn?: string; maskotka?: string; grupaKibicow?: string; rywal?: string; historia?: string };
+  herbProjekt?: ProjektHerbu;
+  tozsamosc?: TozsamoscKlubu;
   akademia?: number; // 1–3 na start (więcej = mniej pieniędzy)
   murawa?: "podgrzewana" | "naturalna" | "sztuczna";
   oswietlenie?: boolean;
   strojeBramkarskie?: StrojBramkarskiWlasny[]; // projektant w kreatorze: 3 komplety bramkarskie (brak = generowane)
+  strojePola?: StrojPolaWlasny[]; // 2.0.0: komplety domowy / wyjazdowy / trzeci z kreatora (brak = generowane z barw)
+  dna?: number; projekt?: Record<string, number>; // 2.0.0: DNA klubu i wartości kreatora (engine/tworzenieKlubu.projektKlubu)
 }
 /** Klasy A/B/C mają zmienną liczbę drużyn (nowe zgłoszenia do ZPN) — tam nowy klub dołącza, a nie zastępuje. */
 export const ligaOtwarta = (nazwaLigi: string) => /klasa [ABC]\b|[ABC] klasa|klasa-[abc]|kl\. [ABC]/i.test(nazwaLigi);
@@ -71,12 +75,18 @@ export function rejestrujStrojeBramkarskie(nazwa: string, stroje: StrojBramkarsk
   STROJE_BRAMKARZY[nazwa] = stroje.slice(0, 3).map((x, i) => ({ nazwa: `BR ${i + 1}`, baza: x.baza, dodatek: x.dodatek, wzor: x.wzor, zrodlo: "projekt gracza (kreator klubu)" }));
 }
 
+/** 2.0.0: komplety z pola z kreatora klubu → dane strojów (strojeDane.kity czyta STROJE_KLUBOW po nazwie klubu). */
+export function rejestrujStrojePola(nazwa: string, stroje: StrojPolaWlasny[]) {
+  STROJE_KLUBOW[nazwa] = stroje.slice(0, 3).map((x) => ({ ...x })) as (typeof STROJE_KLUBOW)[string];
+}
+
 /** Rejestruje barwy i tożsamość klubów gracza (po wczytaniu zapisu): przydomek, grupa kibiców (flagi), derby z rywalem. */
 export function zarejestrujBarwy(s: StanGry) {
   for (const k of Object.values(s.kluby)) {
     if (k.wlasny) zakotwiczMiejscowosc(s, k.id);
     if (k.barwyWlasne) BARWY_WLASNE[k.nazwa] = k.barwyWlasne;
     if (k.wlasny && k.strojeBramkarskie?.length) rejestrujStrojeBramkarskie(k.nazwa, k.strojeBramkarskie);
+    if (k.wlasny && k.strojePola?.length) rejestrujStrojePola(k.nazwa, k.strojePola);
     const t = k.tozsamosc; if (!t) continue;
     if (t.przydomek) PRZYDOMKI[k.nazwa] = t.przydomek;
     if (t.grupaKibicow) { const g = (GRUPY_KIBICOW[k.nazwa] ??= {}); g.ultras = [t.grupaKibicow]; g.flagi = [...new Set([...(g.flagi ?? []), t.grupaKibicow, ...(t.motto ? [t.motto] : [])])]; }
@@ -109,10 +119,14 @@ export function stworzWlasnyKlub(s: StanGry, o: OpcjeKlubu): string {
     obiekty: { gastronomia: 0, parking: 0, sklep: 0 }, zawodnicy: [], juniorzy: [], trenerReal: false, trenerHistoria: undefined,
     herbWlasny: o.herbWlasny, herbProjekt: o.herbProjekt, tozsamosc: o.tozsamosc,
     strojeBramkarskie: o.strojeBramkarskie?.length ? o.strojeBramkarskie.slice(0, 3).map((x) => ({ baza: x.baza, dodatek: x.dodatek, wzor: x.wzor })) : undefined,
+    strojePola: o.strojePola?.length ? o.strojePola.slice(0, 3).map((x) => ({ ...x })) : undefined,
+    projektKlubu: o.dna != null ? { dna: o.dna, v: { ...(o.projekt ?? {}) } } : undefined,
     akademia: Math.max(1, Math.min(3, o.akademia ?? 1)), murawa: o.murawa ?? k.murawa, oswietlenie: o.oswietlenie ?? k.oswietlenie,
   });
-  // Akademia i infrastruktura na start kosztują (inwestycja z budżetu założycielskiego).
-  k.kasa = Math.max(0, k.kasa - ((k.akademia ?? 1) - 1) * Math.round(KASA_START[k.poziom - 1] * 0.12) - (o.oswietlenie ? Math.round(KASA_START[k.poziom - 1] * 0.08) : 0) - (o.murawa === "podgrzewana" ? Math.round(KASA_START[k.poziom - 1] * 0.15) : 0));
+  // Akademia, infrastruktura i tożsamość na start: łagodny wpływ (engine/tworzenieKlubu.wplywKlubu — ten sam opis widzi gracz w kreatorze).
+  const wp = wplywKlubu(o, k.poziom);
+  k.kasa = Math.max(0, k.kasa - Math.round(KASA_START[k.poziom - 1] * wp.kosztUdzial));
+  k.renoma = Math.max(0.05, k.renoma + wp.renoma);
   BARWY_WLASNE[k.nazwa] = o.barwy;
   zakotwiczMiejscowosc(s, k.id);
   zarejestrujBarwy(s);

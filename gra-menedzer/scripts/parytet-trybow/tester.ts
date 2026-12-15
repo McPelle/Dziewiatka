@@ -8,6 +8,8 @@
 //     (graf importów od karieraZawodnika/index.ts i ui/zawodnik/*) — albo wiersz dotyczy tła świata (dalejDzien).
 //  6. Kreatory wspólne: kreator zawodnika (wygląd od głowy do stóp) i kreator klubu — ten sam komponent i moduł silnika
 //     w obu trybach; identyczne wejście → identyczne DNA i wygląd zawodnika oraz identyczne dane klubu.
+//  7. Zakładka „Świat” kariery zawodnika: te same ekrany co hub „Więcej” menedżera (import, nie kopia), na kopii stanu
+//     (tylko do odczytu); profil zawodnika używa wspólnej karty, sprzętu i historii kariery; świat nie rusza zawodnika gracza.
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import fs from "node:fs"; import path from "node:path";
@@ -19,7 +21,7 @@ import { starzenieTwarzy, starzenieCiala, ustawHistorieOsoby } from "../../src/e
 import { profilWygladu } from "../../src/engine/dna";
 import { ustawWygladOsoby } from "../../src/engine/wygladOsoby";
 import { kity } from "../../src/ui/strojeDane";
-import { nowyZawodnik } from "../../src/engine/swiat";
+import { nowyZawodnik, chronieniZawodnicy } from "../../src/engine/swiat";
 import { klubyStartowe, stworzKariereZawodnika } from "../../src/engine/karieraZawodnika";
 import { nadajWyglad, propozycjeTwarzy } from "../../src/engine/tworzenieZawodnika";
 import { ligaOtwarta, stworzWlasnyKlub, type OpcjeKlubu } from "../../src/engine/wlasnyKlub";
@@ -158,6 +160,24 @@ ok(!KZ.some((f) => /function\s+(stworz\w*Klub|nowyZawodnik|nadajWyglad|propozycj
   ok(r6(a.kluby[ia].zawodnicy.map((id) => [a.zawodnicy[id].dna, a.zawodnicy[id].umiej])) === r6(b.kluby[ib].zawodnicy.map((id) => [b.zawodnicy[id].dna, b.zawodnicy[id].umiej])), `identyczna kadra startowa nowego klubu (${a.kluby[ia].zawodnicy.length} zawodników)`);
   ok(r6(kity(a.kluby[ia])) === r6(kity(b.kluby[ib])), "identyczne komplety strojów nowego klubu");
   ok(klubyStartowe(b, "amator").some((x) => x.klubId === ib), "kariera zawodnika może zacząć w założonym klubie (lista klubów startowych)");
+}
+// ——— 7. zakładka „Świat” i wspólne klocki profilu ———
+console.log("7. Zakładka „Świat” (ekrany menedżera tylko do odczytu) i klocki profilu");
+{
+  const SW = "src/ui/zawodnik/SwiatZawodnika.tsx", src = czytaj(SW), wiecej = importy(path.join(GRA, "src/ui/Wiecej.tsx"));
+  const ekrany = ["PrzegladLig", "PucharEkran", "Encyklopedia", "AutorzyZdjec", "Akademia", "WidokKlubu", "Stroje", "ZdjecieDruzyny", "AlbumKart", "SerwisKraj", "ZywySwiat", "SprawyZwiazkowe", "WydzialGier", "WydzialDyscypliny", "Reprezentacja", "ZapiszGre", "Odtwarzacz", "dzwiek/UstawieniaDzwieku"];
+  const brak = ekrany.filter((e) => !imp(SW, new RegExp(`^\\.\\./${e}$`)) || !wiecej.some((i) => i === `./${e}`));
+  ok(!brak.length, `„Świat” importuje te same ekrany co hub „Więcej” menedżera (${ekrany.length})${brak.length ? `; brak: ${brak.join(", ")}` : ""}`);
+  ok(/import\("\.\.\/reprezentacje\/EkranReprezentacji"\)/.test(src) && /import\("\.\.\/przepisy\/PrzepisyPzpn"\)/.test(src), "reprezentacje i przepisy: te same leniwe ekrany co w menedżerze");
+  const naZywo = [...src.matchAll(/<(\w+)\s+s=\{s\}/g)].map((m) => m[1]).filter((n) => n !== "ZapiszGre");
+  ok(!naZywo.length, `ekrany klubu i rozgrywek dostają kopię stanu (tylko odczyt)${naZywo.length ? `; na żywym stanie: ${naZywo.join(", ")}` : ""}`);
+  ok(/structuredClone\(s\)/.test(src) && /tylko do odczytu/.test(src), "kopia stanu (structuredClone) i baner „tylko do odczytu”");
+  ok(!/function\s+(PrzegladLig|PucharEkran|Encyklopedia|Akademia|Stroje|AlbumKart|SerwisKraj)\s*\(/.test(src), "brak kopii ekranów menedżera w zakładce „Świat”");
+  const KZE = "src/ui/zawodnik/KarieraZawodnika.tsx";
+  ok(["KartaKolekcjonerska", "SprzetZawodnika", "HistoriaKariery", "WykresyZawodnika"].every((e) => imp(KZE, new RegExp(`^\\.\\./${e}$`))) && imp(KZE, /^\.\/SwiatZawodnika$/), "profil zawodnika: wspólna karta kolekcjonerska, sprzęt, historia kariery i pierścień OVR; zakładka „Świat” podpięta");
+  ustawZiarno(8484); const b = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(b, "amator")[0];
+  stworzKariereZawodnika(b, { imie: "Piotr", nazwisko: "Chroniony", dataUr: `01.03.${b.sezon - 20}`, pozS: "SO", noga: "prawa", wzrost: 182, start: "amator", klubId: kl.klubId, dna: propozycjeTwarzy(b, 1, "ch")[0] });
+  ok(chronieniZawodnicy(b).has(b.karieraZawodnika!.zawodnikId), "zawodnik gracza chroniony przed ruchami kadrowymi świata (sprzedaż, wypożyczenie, rozwiązanie, emigracja — decyduje gracz, 2.0.2)");
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");
