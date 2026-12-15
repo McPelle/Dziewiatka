@@ -5,6 +5,8 @@
 // • 1/16: 27 zwycięzców + 5 drużyn UEFA, jeden koszyk; od I rundy gospodarz — drużyna z niższej klasy (sezon bieżący), równe — pierwsza wylosowana;
 // • finał 2 maja na PGE Narodowym, formalny gospodarz — zwycięzca pierwszej pary półfinałowej (pkt 10.2–10.3);
 // • remis → dogrywka 2×15 i karne (12.1); 5 zmian, szósta w dogrywce (12.2); kartki 12.4–12.10; nagrody 14.1–14.5.
+// • łatka 1.6.5: drużyny UEFA = polskie drużyny z generatora pucharów europejskich (lista dostępu dla miejsca Polski); przy innej liczbie
+//   niż 5 runda wstępna obejmuje u+6 par (2025/26, 4 drużyny UEFA: miejsca 17–18 1. ligi — regulamin PZPN 2025/26), a 1/16 ma zawsze 32 drużyny.
 import { losujPary } from "./losowanie";
 import { dostawcaKadr } from "./kadry";
 import { tabeleArchiwum, pucharyWojewodztwa } from "../../data/archiwum/index";
@@ -15,7 +17,7 @@ import type { StanGry } from "../types";
 import { oknaSts, RUNDY_STS } from "./terminy";
 import { rng, zagraj, gospodarz, iso, silaDruzyny, jestRezerwaNazwa, KODY_ZPN, kodWoj } from "./model";
 import { wojKlubu } from "../regiony";
-import { REG_PZPN, TERMINARZ_PZPN, TV_2627, WYNIKI_PP_2627 } from "./zrodla";
+import { REG_PZPN, REG_PZPN_2526, TERMINARZ_PZPN, TV_2627, WYNIKI_PP_2627 } from "./zrodla";
 import type { Druzyna, KlasaPuch, MeczPuch, Rozgrywki, RundaPuch } from "./typy";
 
 const KL: KlasaPuch[] = ["E", "1L", "2L", "III", "IV", "V", "OKR", "A", "B", "C"];
@@ -52,28 +54,44 @@ export function zdobywcyZpnArchiwum(s: StanGry, sezon: number): Druzyna[] | null
   return out;
 }
 
-/** 5 drużyn w pucharach UEFA (wchodzą od 1/16): mistrz, wicemistrz, zdobywca PP i kolejne miejsca Ekstraklasy (lista dostępu, engine/europa.ts). */
-export function druzynyUefa(e: Druzyna[], zdobywcaPP?: Druzyna): Druzyna[] {
+/** Drużyny w pucharach UEFA (wchodzą od 1/16) bez danych generatora UEFA: zdobywca PP i kolejne miejsca Ekstraklasy do `ile`
+ *  (lista dostępu 2026/27 — 5 miejsc; awaryjnie, gdy silnik pucharów europejskich nie jest załadowany). */
+export function druzynyUefa(e: Druzyna[], zdobywcaPP?: Druzyna, ile = 5): Druzyna[] {
   const out: Druzyna[] = zdobywcaPP ? [zdobywcaPP] : [];
-  for (const d of e) { if (out.length >= 5) break; if (!out.some((x) => x.nazwa === d.nazwa)) out.push(d); }
+  for (const d of e) { if (out.length >= ile) break; if (!out.some((x) => x.nazwa === d.nazwa)) out.push(d); }
   return out;
+}
+/** Łatka 1.6.5: polskie drużyny w pucharach UEFA sezonu wg generatora pucharów europejskich (s.uefa.przydzialPL — lista dostępu
+ *  dla miejsca Polski w rankingu, licencje, przesunięcia, obrońcy tytułów; minione sezony — archiwum s.uefaHist).
+ *  undefined — sezon UEFA jeszcze nie utworzony (wtedy druzynyUefa). */
+export function polskieDruzynyUefa(s: StanGry, sezon: number): string[] | undefined {
+  const r = rokJesieni(sezon); const sz = s.uefa;
+  if (sz && sz.rok === r && !sz.pozno && sz.przydzialPL?.length) return sz.przydzialPL.map((p) => p.nazwa);
+  const h = s.uefaHist?.polska?.[r]?.druzyny; return h?.length ? h.map((d) => d.nazwa) : undefined;
 }
 
 export interface SkladSts { wstepna: [Druzyna, Druzyna][]; pierwsza: Druzyna[]; zpn: Druzyna[]; uefa: Druzyna[] }
-/** Skład STS PP sezonu wg pkt 2.2, 4.1–4.2, 5.1, 6.1 regulaminu. */
-export function skladSts(s: StanGry, sezon: number, zpn: Druzyna[], zdobywcaPPpoprz?: string): SkladSts {
+/** Ilu drużyn 1. ligi (z dołu tabeli) gra w rundzie wstępnej przy `u` drużynach w pucharach UEFA — tak, by 1/16 miała 32 drużyny:
+ *  2026/27 (5 drużyn UEFA): miejsca 15–18 (4); 2025/26 (4 drużyny UEFA): miejsca 17–18 (2) — oba wg regulaminów PZPN; inne liczby — model. */
+export const ile1LwWstepnej = (u: number, n2 = 18) => Math.max(0, Math.min(18, 2 * (u + 6) - n2)); // u + 6 par wstępnej: (x + n2) / 2
+/** Skład STS PP sezonu wg pkt 2.2, 4.1–4.2, 5.1, 6.1 regulaminu. `uefaNazwy` — polskie drużyny w pucharach UEFA (generator UEFA). */
+export function skladSts(s: StanGry, sezon: number, zpn: Druzyna[], zdobywcaPPpoprz?: string, uefaNazwy = polskieDruzynyUefa(s, sezon)): SkladSts {
   const t = tabelePoprzednie(s, sezon);
   const ppZw = zdobywcaPPpoprz ? [...t.e, ...t.l1, ...t.l2].find((d) => d.nazwa === zdobywcaPPpoprz) ?? druzynaZNazwy(s, zdobywcaPPpoprz, 2) : rokJesieni(sezon) === 2026 ? t.e.find((d) => d.nazwa === "Górnik Zabrze") : undefined;
-  const uefa = druzynyUefa(t.e, ppZw);
+  const uefa = uefaNazwy?.length ? uefaNazwy.map((n) => [...t.e, ...t.l1, ...t.l2].find((d) => d.nazwa === n) ?? (ppZw?.nazwa === n ? ppZw : druzynaZNazwy(s, n, 1))) : druzynyUefa(t.e, ppZw);
   const u = new Set(uefa.map((d) => d.nazwa));
-  // schemat pkt 4.2: 15**–18*, 16**–17*, 17**–16*, 18**–15*, 1*–14*, 2*–13*, … 7*–8*  (** 1. liga, * 2. liga; gospodarz — pierwszy)
-  const l1 = t.l1, l2 = t.l2; const wst: [Druzyna, Druzyna][] = [];
-  if (l1.length >= 18 && l2.length >= 18) {
-    for (let i = 0; i < 4; i++) wst.push([l1[14 + i], l2[17 - i]]);
-    for (let i = 0; i < 7; i++) wst.push([l2[i], l2[13 - i]]);
+  // schemat pkt 4.2 (2026/27): 15**–18*, 16**–17*, 17**–16*, 18**–15*, 1*–14*, 2*–13*, … 7*–8*  (** 1. liga, * 2. liga; gospodarz — pierwszy);
+  // 2025/26 (4 drużyny UEFA): 17**–18*, 18**–17*, 1*–16*, … 8*–9* — ogólnie: x najniższych drużyn 1. ligi z x najniższymi 2. ligi, reszta 2. ligi „pierwszy z ostatnim”
+  // drużyny grające w pucharach UEFA (np. zdobywca PP z 1. ligi) nie grają w rundzie wstępnej ani w I rundzie (pkt 5.1, 6.1)
+  const l1 = t.l1.filter((d) => !u.has(d.nazwa)), l2 = t.l2.filter((d) => !u.has(d.nazwa)); const wst: [Druzyna, Druzyna][] = [];
+  const x = ile1LwWstepnej(uefa.length, l2.length);
+  if (t.l1.length >= 18 && t.l2.length >= 18 && l1.length >= x && l2.length >= x) {
+    const n1 = l1.length, n2 = l2.length;
+    for (let i = 0; i < x; i++) wst.push([l1[n1 - x + i], l2[n2 - 1 - i]]);
+    const m = n2 - x; for (let i = 0; i < Math.floor(m / 2); i++) wst.push([l2[i], l2[m - 1 - i]]);
   }
   const wWst = new Set(wst.flat().map((d) => d.nazwa));
-  const pierwsza = [...t.e, ...l1.slice(0, 14)].filter((d) => !u.has(d.nazwa) && !wWst.has(d.nazwa));
+  const pierwsza = [...t.e, ...l1].filter((d) => !u.has(d.nazwa) && !wWst.has(d.nazwa));
   return { wstepna: wst, pierwsza, zpn, uefa };
 }
 
@@ -122,7 +140,7 @@ export function stsPP(s: StanGry, sezon: number, ziarno: number, sklad: SkladSts
     kod: "STS", nazwa: "STS Puchar Polski", organizator: "PZPN", logo: "STS Puchar Polski", rundy,
     zwyciezca: fin ? (fin.zwyciezca === fin.dom.klucz ? fin.dom : fin.gosc) : undefined, finalista: fin ? (fin.zwyciezca === fin.dom.klucz ? fin.gosc : fin.dom) : undefined,
     uczestnikow: sklad.wstepna.length * 2 + sklad.pierwsza.length + sklad.zpn.length + sklad.uefa.length,
-    zasady: ZASADY_STS, zrodla: [REG_PZPN, TERMINARZ_PZPN, WYNIKI_PP_2627, TV_2627],
+    zasady: ZASADY_STS, zrodla: [REG_PZPN, ...(sklad.uefa.length !== 5 ? [REG_PZPN_2526] : []), TERMINARZ_PZPN, WYNIKI_PP_2627, TV_2627],
     nagrody: [
       { za: "zdobywca", kwota: PREMIE_PP_CENTRALNY.zdobywca, rzecz: "przechodni Puchar Polski + replika na własność + 40 medali; eliminacje Ligi Europy UEFA" },
       { za: "finalista", kwota: PREMIE_PP_CENTRALNY.finalista, rzecz: "40 medali" },
@@ -135,8 +153,8 @@ function tasuj<T>(a: T[], r: () => number): T[] { const x = [...a]; for (let i =
 
 export const ZASADY_STS = [
   "Szczebel centralny: 16 zdobywców PP ZPN z poprzedniego sezonu, 18 drużyn 2. ligi, 18 drużyn 1. ligi i 18 Ekstraklasy z poprzedniego sezonu (pkt 2.2).",
-  "Runda wstępna: 2. liga + miejsca 15–18 1. ligi, pary wg stałego schematu (15.–18. z 1. ligi u siebie z 18.–15. z 2. ligi; 1.–7. z 2. ligi z 14.–8.) (pkt 4.1–4.3).",
-  "I runda: losowanie z dwóch koszyków — zdobywcy PP ZPN dostają rywali z koszyka II i zawsze są gospodarzami; 5 drużyn z pucharów UEFA dołącza w 1/16 (pkt 5, 6.1, 11.2).",
+  "Runda wstępna: 2. liga + miejsca 15–18 1. ligi, pary wg stałego schematu (15.–18. z 1. ligi u siebie z 18.–15. z 2. ligi; 1.–7. z 2. ligi z 14.–8.) (pkt 4.1–4.3). Gdy Polska ma w pucharach UEFA inną liczbę drużyn niż 5, z 1. ligi do rundy wstępnej trafia tyle drużyn, by w 1/16 grały 32 (np. 4 drużyny UEFA → miejsca 17–18, jak w regulaminie 2025/26).",
+  "I runda: losowanie z dwóch koszyków — zdobywcy PP ZPN dostają rywali z koszyka II i zawsze są gospodarzami; drużyny grające w pucharach UEFA (2026/27: 5) dołączają w 1/16 (pkt 5, 6.1, 11.2).",
   "Od 1/16 jeden koszyk; gospodarz — drużyna z niższej klasy w bieżącym sezonie, przy równych — wylosowana jako pierwsza (pkt 6.2–9.2).",
   "Drużyny tego samego klubu: zawodnik, który zagrał w jednej, nie może grać w innej; po odpadnięciu jednej drużyny najwyżej 3 jej zawodników może grać w tej, która przeszła dalej; I drużyna — ta z najwyższej klasy (pkt 3).",
   "Finał: 2 maja na PGE Narodowym w Warszawie; formalny gospodarz — zwycięzca pierwszej pary półfinałowej (pkt 10.2–10.3).",
