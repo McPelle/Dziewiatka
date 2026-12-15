@@ -16,7 +16,7 @@ fs.mkdirSync(TMP, { recursive: true });
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const nazwa = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "teraz";
 const js = path.join(TMP, "arkusz.js");
-if (!process.argv.includes("--bez-budowy")) execFileSync(path.join(GRA, "node_modules/.bin/esbuild"), [path.join(TU, `podglad/${arg("--plik", "arkusz")}.ts`), "--bundle", "--format=iife", `--outfile=${js}`, "--loader:.png=dataurl", "--loader:.jpg=dataurl", "--loader:.webp=dataurl", "--log-level=error"], { cwd: GRA, stdio: "inherit" });
+if (!process.argv.includes("--bez-budowy")) execFileSync(path.join(GRA, "node_modules/.bin/esbuild"), [path.join(TU, `podglad/${arg("--plik", "arkusz")}.ts`), "--bundle", "--format=iife", `--outfile=${js}`, "--loader:.png=dataurl", "--loader:.jpg=dataurl", "--loader:.webp=dataurl", "--alias:react-native=react-native-web", "--loader:.js=jsx", "--define:__DEV__=false", '--define:process.env.NODE_ENV="production"', "--log-level=error"], { cwd: GRA, stdio: "inherit" });
 const html = path.join(TMP, "arkusz.html");
 fs.writeFileSync(html, `<!doctype html><meta charset="utf-8"><body><script src="arkusz.js"></script>`);
 const q = new URLSearchParams(); q.set("sz", arg("--sz", "120")); q.set("przes", arg("--przes", "0")); if (arg("--osoby")) q.set("osoby", arg("--osoby")); if (arg("--wieki")) q.set("wieki", arg("--wieki")); for (const d of ["--dane", "--dane2"]) if (arg(d)) q.set(d.slice(2), arg(d)); // 2.0.0: dane z testera (np. starzenie zawodnika z kreatora)
