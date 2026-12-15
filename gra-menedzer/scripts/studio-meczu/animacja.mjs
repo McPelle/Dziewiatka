@@ -33,10 +33,16 @@ await p.evaluate((dt) => { localStorage.clear(); localStorage.setItem("muzyka", 
 await p.reload({ timeout: 180000 });
 if (!(await szybkiMecz(p, { log }))) { log("brak sceny"); process.exit(2); }
 await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); await p.waitForTimeout(800);
-for (let i = 0; i < 4; i++) { // obciążona maszyna: przycisk tempa bywa gotowy później
-  if (await p.getByText("1×").first().click({ timeout: 15000 }).then(() => true).catch(() => false)) break;
-  log("  ⚠ brak 1× — ponawiam"); await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); await p.waitForTimeout(3000); }
-await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
+// obciążona maszyna: przycisk tempa bywa gotowy później, a pierwszy klik potrafi nie ruszyć meczu — sprawdzamy ruch zawodników
+const ruchMeczu = () => p.evaluate(() => window.__studio?.ruch?.()?.p ?? []);
+for (let i = 0; i < 6; i++) {
+  await p.getByText("1×").first().click({ timeout: 15000 }).catch(() => log("  ⚠ brak 1×"));
+  await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
+  const a = await ruchMeczu(); await p.waitForTimeout(4000); const b2 = await ruchMeczu();
+  const ruch = a.reduce((s, q, j) => s + (b2[j] ? Math.hypot(q[0] - b2[j][0], q[1] - b2[j][1]) : 0), 0);
+  if (ruch > 3) { log(`  mecz w toku (ruch zawodników ${ruch.toFixed(1)} m / 4 s)`); break; }
+  log("  ⚠ mecz stoi — ponawiam 1×");
+}
 await p.waitForTimeout(6000);
 // kamera „Zbliżenie” (~25 m od akcji): szkielety w zasięgu pełnej animacji (IK stóp, głowa), jak w zbliżeniach realizacji
 if (!(await p.getByText(arg("--kamera", "Zbliżenie")).first().click({ timeout: 15000 }).then(() => true).catch(() => false))) log("  ⚠ brak przycisku kamery");

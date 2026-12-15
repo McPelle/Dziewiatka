@@ -776,7 +776,8 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
   // lewonożni — lustrzany strzał/podanie; parada bez osobnych klipów stron — lustro wg strony. Łatka 1.7: lustrzany KLIP
   // (ruch kości lewej strony na prawej, ruch3d/lustroKlipow) zamiast odbicia całej postaci — numer na plecach się nie odwraca
   // krótkie podanie po ziemi w biegu (scena: g.userData.obieNogi): noga wg dopasowania ruchu — ta, która jest wolna w tej fazie kroku
-  if (klip && r.akcje[klip] && /^podanie/.test(klip) && r.g?.userData.obieNogi && v > 1 && r.jednorazowa?.replace(/@lustro$/, "") !== klip) {
+  if (klip && r.jednorazowa && r.jednorazowa !== klip && r.jednorazowa.replace(/@lustro$/, "") === klip) klip = r.jednorazowa; // trwająca akcja zostaje w wybranym wariancie (klip / lustro)
+  else if (klip && r.akcje[klip] && /^podanie/.test(klip) && r.g?.userData.obieNogi && v > 1) {
     const m = akcjaLustrzana(r, klip), f = m ? cechyRigu(r.korzen) : null;
     const w = m && f ? wybierzWariant([r.akcje[klip].getClip(), r.akcje[m].getClip()], f, r.styl?.lewonozny ? 1 : 0, 0.15, 0.6) : null;
     if (w) klip = w.i ? m! : klip;

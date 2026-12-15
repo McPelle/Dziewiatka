@@ -138,6 +138,11 @@ for (const fps of [30, 60]) {
       return { korzen, mixer, akcje, lustro: false, kosci: {}, ost: 0, tempo: 1, postawa: [], g: gg, gen: true, faza: 0, styl: { ...stylZDna(dna), lewonozny: false, cieszynka: 2 } } as unknown as Rig; };
     const L = rig(11); L.styl!.lewonozny = true; animujModel(L, "strzal", 0, 1 / 30);
     ok(L.jednorazowa === "strzal@lustro" && L.korzen.scale.x === 1, "lewonożny: lustrzany klip strzału, postać bez odbicia (numer na plecach czytelny)", L.jednorazowa);
+    for (let i = 0; i < 5; i++) { animujModel(L, "strzal", 0, 1 / 30); L.mixer.update(1 / 30); }
+    ok(L.jednorazowa === "strzal@lustro" && L.akcje["strzal@lustro"].time > 0.1, "lewonożny: lustrzany strzał trwa (bez restartu klipu co klatkę) [s]", L.akcje["strzal@lustro"].time);
+    const Q = rig(15); Q.g!.userData.obieNogi = true; let wyb = ""; const tr = Q.akcje.trucht; Q.akcje.stoi.setEffectiveWeight(0); tr.setEffectiveWeight(1);
+    for (const f of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]) { for (const nn of ["stoi", "chod", "trucht", "sprint", "biegTylem"]) { const a = Q.akcje[nn]; a.stopFading(); a.enabled = true; a.play(); a.setEffectiveWeight(nn === "trucht" ? 1 : 0); } tr.time = f * tr.getClip().duration; Q.mixer.update(0); Q.jednorazowa = undefined; animujModel(Q, "podanie", 4, 1 / 30); const j0 = Q.jednorazowa; for (let i = 0; i < 6; i++) { animujModel(Q, "podanie", 4, 1 / 30); Q.mixer.update(1 / 30); } if (Q.jednorazowa !== j0) wyb = "restart"; else if (!wyb.includes(j0!)) wyb += j0 + " "; Q.akcje[j0!].stop(); }
+    ok(!wyb.includes("restart") && wyb.includes("podanie@lustro") && /podanie(?!@)/.test(wyb), "krótkie podanie w biegu: obie nogi wg fazy kroku, wariant stały do końca akcji", wyb.trim());
     const P = rig(12); animujModel(P, "strzal", 0, 1 / 30); ok(P.jednorazowa === "strzal", "prawonożny: zwykły klip strzału");
     const X = rig(13), Y = rig(13);
     for (let i = 0; i < 40; i++) { for (const r of [X, Y]) { if (r === X) r.gornaPoza = "radosc"; animujModel(r, "bieg", 4, 1 / 30); r.faza = (i * 0.04) % 1; for (const nn of ["chod", "trucht", "sprint"]) r.akcje[nn].time = r.faza * r.akcje[nn].getClip().duration; r.mixer.update(1 / 30); } }
