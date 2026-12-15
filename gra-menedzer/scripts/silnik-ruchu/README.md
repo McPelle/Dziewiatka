@@ -42,3 +42,10 @@ node scripts/studio-meczu/plynnosc.mjs --strona <build> --profile iphone,android
 node scripts/studio-meczu/klatki.mjs --strona <build> --wyjscie <kat> --kamery zawodnik,blisko --wideo   # klatki/wideo 30 kl./s
 node scripts/studio-meczu/ruch.mjs --strona <build>          # skoki / szarpnięcia pozycji postaci
 ```
+
+## Wspólny moduł (kariera menedżera i kariera zawodnika, 2.0.x)
+
+Silnik ruchu nie zakłada menedżerskiej kamery ani sterowania. `src/ui/three/ruch3d/sledzenie.ts`: `ustawSledzonego(id)`
+(kamera „Kamera zawodnika” trzyma się wybranego, jego szkielet ma pełną jakość animacji bez względu na odległość),
+`stanZawodnika(id)` (pozycja, prędkość, kąt ciała, ω, tryb ciała — pod kamerę z oczu zawodnika w 2.0.3) oraz
+`sterowanieZewnetrzne(id, cel)` (cel ruchu od gracza zamiast z symulacji; fizyka biegu i animacje te same).

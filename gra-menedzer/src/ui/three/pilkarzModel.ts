@@ -121,7 +121,7 @@ export interface Rig {
   wysilek?: number; oddechF?: number; wydechy?: number; pozOdd?: THREE.Vector3; vOdd?: number; falowanie?: { value: THREE.Vector2 };
   /** Silnik ruchu 1.7: punkt, na który patrzy głowa (zwykle pozycja piłki — referencja, bez kopiowania), wygładzone kąty
    *  spojrzenia, waga, kierunek „twarzy” w układzie kości głowy; wagi biegu tyłem i kroków w miejscu przy obrocie; bardzo blisko kamery (IK stóp na telefonie). */
-  patrz?: THREE.Vector3; glY?: number; glP?: number; wPatrz?: number; przodGlowy?: THREE.Vector3; wTyl?: number; wObr?: number; bardzoBlisko?: boolean; /** czas do zdjęcia lustra po akcji lewonożnego [s] */ lustroDo?: number; /** przesunięcie fazy LOD */ lodOff?: number;
+  patrz?: THREE.Vector3; glY?: number; glP?: number; wPatrz?: number; przodGlowy?: THREE.Vector3; wTyl?: number; wObr?: number; bardzoBlisko?: boolean; /** czas do zdjęcia lustra po akcji lewonożnego [s] */ lustroDo?: number; /** przesunięcie fazy LOD */ lodOff?: number; /** śledzony zawodnik (ruch3d/sledzenie): pełna jakość animacji bez względu na odległość */ priorytet?: boolean;
 }
 
 /** Hasz osoby (FNV-1a, bez znaku: `>>>`) — ten sam dla portretu i postaci 3D we wszystkich scenach. */
@@ -316,8 +316,8 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
     r.klatkaNr = (r.klatkaNr ?? 0) + 1;
     // odległość „ekranowa”: przy zbliżeniu obiektywu (TV, powtórka) postać jest większa w kadrze — liczy się jak bliższa (łatka 1.7)
     const zoom = (cam as THREE.PerspectiveCamera).isPerspectiveCamera ? cam.projectionMatrix.elements[5] / 3.27 : 1;
-    const d2 = r.g.getWorldPosition(_poz).distanceToSquared(cam.position) / Math.max(0.3, zoom * zoom); r.blisko = d2 < 38 * 38; r.bardzoBlisko = d2 < 22 * 22;
-    const [d3, d2p] = OSZCZ_ODL[oszczednosc]; const co = d2 > d3 * d3 ? 3 : d2 > d2p * d2p ? 2 : 1;
+    const d2 = r.g.getWorldPosition(_poz).distanceToSquared(cam.position) / Math.max(0.3, zoom * zoom); r.blisko = d2 < 38 * 38 || !!r.priorytet; r.bardzoBlisko = d2 < 22 * 22 || !!r.priorytet;
+    const [d3, d2p] = OSZCZ_ODL[oszczednosc]; const co = r.priorytet ? 1 : d2 > d3 * d3 ? 3 : d2 > d2p * d2p ? 2 : 1;
     // przesunięcie fazy LOD per postać: dalekie szkielety liczą się w różnych klatkach (równy koszt klatki, bez skoków co 3. klatkę)
     if (co > 1 && (r.klatkaNr + (r.lodOff ??= Math.floor(r.tempo * 997) % 6)) % co !== 0 && r.dtZal < 0.15) return;
   }
