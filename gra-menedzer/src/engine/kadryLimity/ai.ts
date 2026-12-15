@@ -239,7 +239,7 @@ export function przegladKadrAI(s: StanGry, start = false): void {
   startKariery = start;
   try {
   for (const k of Object.values(s.kluby)) {
-    if (!aktywny(k) || k.id === s.mojKlub || mojeZespoly.has(k.id)) continue;
+    if (!aktywny(k) || ((k.id === s.mojKlub || mojeZespoly.has(k.id)) && !s.karieraZawodnika)) continue; // 2.0.0: w karierze zawodnika kadrę jego klubu prowadzi trener AI jak w każdym klubie AI (zawodnik gracza chroniony: chronieniZawodnicy)
     const p = przepisyKadry(s, k.poziom); const n = k.zawodnicy.length;
     // za wąska kadra w oknie: klub dobiera wolnego zawodnika (bez kwoty odstępnego) — Ekstraklasa ok. 26–30 nazwisk
     if (!start && n < p.celAI - 2 && oknoP(k.poziom) && k.poziom <= 4 && (koncP(k.poziom) || losStalyTr(`kadryDobor|${k.id}|${dzis}`).szansa(0.08))) { dobierzWolnego(s, k); continue; }

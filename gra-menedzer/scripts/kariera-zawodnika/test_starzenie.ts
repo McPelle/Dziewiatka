@@ -72,6 +72,7 @@ for (let n = 1; n <= SEZONY; n++) {
     if (dni > 500) { ok(false, `sezon ${n}: brak przełomu po 500 dniach`); break; }
   }
   ok(!!s.zawodnicy[id] && !kzStan(s).koniec, `sezon ${n}: zawodnik gra dalej (${s.zawodnicy[id]?.wiek} l., ${dni} dni)`);
+  { const kk = s.kluby[s.mojKlub]; ok(kk.zawodnicy.length >= 16, `sezon ${n}: kadra klubu zawodnika prowadzona jak w klubie AI (${kk.zawodnicy.length} zawodników)`); }
   if (KONTROLE.has(n)) kontrola(n);
 }
 const odt = kzStan(s).odtworzenia?.length ?? 0;
