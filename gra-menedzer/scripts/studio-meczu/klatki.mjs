@@ -60,7 +60,7 @@ const klik = async (t) => {
 };
 for (const k of KAM) {
   if (!(await klik(PRZYCISK[k] ?? k))) log("  brak przycisku", k);
-  if (CIESZ != null) { const kto = await p.evaluate((t) => window.__studio?.cieszynka?.(t, "brak") ?? null, CIESZ); log(`  cieszynka ${CIESZ}: ${kto ?? "—"}`); }
+  if (CIESZ != null) { const kto = await p.evaluate((t) => window.__studio?.cieszynka?.(t, "brak", true) ?? null, CIESZ); log(`  cieszynka ${CIESZ}: ${kto ?? "—"}`); }
   for (let i = 0; i < (CIESZ != null ? 4 : 20); i++) await zrzut(); // kamera dojeżdża
   const kat = path.join(WY, k); fs.mkdirSync(kat, { recursive: true });
   for (let i = 0; i < N; i++) {
