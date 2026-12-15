@@ -27,10 +27,10 @@ import { PodtytulGry } from "./menu/PodtytulGry";
 
 /** Przełącznik trybu gry w menu: dwa duże segmenty (cel dotyku 52 px), aktywny w złocie. */
 function WyborTrybu({ tryb, na }: { tryb: TrybMenu; na: (t: TrybMenu) => void }) {
-  const opcje: [TrybMenu, string, string][] = [["menedzer", "Kariera menedżera", "teczka"], ["zawodnik", "Kariera zawodnika", "koszulka"]];
+  const opcje: [TrybMenu, string, string, string][] = [["menedzer", "Kariera menedżera", "Menedżer", "teczka"], ["zawodnik", "Kariera zawodnika", "Zawodnik", "koszulka"]];
   return (
     <View accessibilityRole="tablist" style={{ flexDirection: "row", padding: 4, borderRadius: 16, backgroundColor: "rgba(7,12,20,0.82)", borderWidth: 1, borderColor: K.liniaMocna, gap: 4, marginTop: 4 }}>
-      {opcje.map(([t, nazwa, ik]) => {
+      {opcje.map(([t, nazwa, krotka, ik]) => {
         const akt = t === tryb;
         return (
           <Pressable key={t} onPress={() => na(t)} accessibilityRole="tab" accessibilityState={{ selected: akt }} accessibilityLabel={nazwa}
@@ -38,7 +38,10 @@ function WyborTrybu({ tryb, na }: { tryb: TrybMenu; na: (t: TrybMenu) => void })
               backgroundColor: akt ? K.akcent : "transparent", transform: [{ scale: pressed ? 0.97 : 1 }],
               ...web(akt ? { backgroundImage: "linear-gradient(180deg, #fff0a6 0%, #ffd54a 28%, #f2b322 62%, #d6930f 100%)", boxShadow: "0 3px 0 #9c6a07, 0 0 14px rgba(255,206,71,0.35), inset 0 1px 0 rgba(255,255,255,0.7)" } : {}) })}>
             <Ikona nazwa={ik} rozmiar={18} kolor={akt ? K.naZlocie : K.szary} />
-            <Text numberOfLines={1} style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA, flexShrink: 1 }}>{nazwa}</Text>
+            <View style={{ flexShrink: 1 }}>
+              <Text numberOfLines={1} style={{ color: akt ? "rgba(29,20,5,0.72)" : K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1.4, fontFamily: CZCIONKA }}>KARIERA</Text>
+              <Text numberOfLines={1} style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>{krotka}</Text>
+            </View>
           </Pressable>
         );
       })}

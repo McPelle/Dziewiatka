@@ -28,7 +28,7 @@ import { zapiszSlot } from "../zapis";
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 
 type Zak = "zawodnik" | "tydzien" | "mecze" | "tabela" | "dziennik";
-const ZAKLADKI: [Zak, string][] = [["zawodnik", "Zawodnik"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"]];
+const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"]];
 const DNI_TYG = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const IKONA_DNIA: Record<string, string> = { mecz: "⚽", europa: "⭐", puchar: "🏆", trening: "🏋", odprawa: "📋", regeneracja: "🩺", wolne: "☕" };
@@ -38,6 +38,7 @@ const STATUS_NAZWA: Record<string, string> = { XI: "PIERWSZY SKŁAD", lawka: "Ł
 export function opisAktywnosci(a: AktywnoscDnia): string {
   return a.rodzaj === "trening1na1" ? `Trening 1:1 — ${nazwaFokusu(a.fokus).toLowerCase()} (${INTENSYWNOSC[a.intensywnosc].opis})` : a.rodzaj === "odpoczynek" ? "Odpoczynek" : "Tylko zajęcia z drużyną";
 }
+const kz0 = (s: StanGry) => kzStan(s).druzyna;
 const nazwaDruzyny = (d: string) => (d === "seniorzy" ? "Seniorzy" : d === "U17" ? "U-17" : d === "U19" ? "U-19" : d);
 
 export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: () => void; onMenu: () => void }) {
@@ -149,11 +150,11 @@ function MojZawodnik({ s }: { s: StanGry }) {
         <TwarzZawodnika s={s} z={z} rozmiar={96} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ color: K.tekst, fontSize: 20, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={2}>{p.imie} {p.nazwisko}{p.numer ? <Text style={{ color: K.akcent }}>  #{p.numer}</Text> : null}</Text>
-          <Text style={st.maly} numberOfLines={1}>{p.pozycja} · {p.wiek} l. · noga {p.noga}</Text>
+          <Text style={st.maly} numberOfLines={2}>{p.pozycja} · {p.wiek} l. · noga {p.noga}</Text>
           <Text style={st.maly} numberOfLines={1}>{p.wzrost ?? "—"} cm{p.waga ? ` · ${p.waga} kg` : ""} · ur. {p.dataUr}</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}>
             <Herb klub={s.kluby[p.klubId]} rozmiar={20} />
-            <Text style={[st.maly, { color: K.tekst, flex: 1 }]} numberOfLines={2}>{p.klub} · {p.druzyna}</Text>
+            <Text style={[st.maly, { color: K.tekst, flex: 1 }]} numberOfLines={2}>{p.klub} · {nazwaDruzyny(kz0(s))}</Text>
           </View>
         </View>
         <View style={{ alignItems: "center" }}>

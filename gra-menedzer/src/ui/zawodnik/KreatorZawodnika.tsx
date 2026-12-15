@@ -22,9 +22,9 @@ import { komunikat } from "../okna";
 
 const KROKI = ["Start", "Klub", "Zawodnik", "Twarz"];
 const TYPY: { typ: TypStartu; tytul: string; opis: string; ikona: string }[] = [
-  { typ: "akademiaU17", tytul: "Akademia — juniorzy młodsi U-17", opis: "Liga juniorów, a od 16 lat szansa na powołanie do seniorów", ikona: "🎓" },
-  { typ: "akademiaU19", tytul: "Akademia — juniorzy starsi U-19", opis: "Ostatni etap akademii przed piłką seniorską", ikona: "📖" },
-  { typ: "amator", tytul: "Amator w klasie A–C", opis: "Od razu piłka seniorska w lokalnym klubie (deklaracja gry amatora)", ikona: "⚽" },
+  { typ: "akademiaU17", tytul: "Akademia — juniorzy młodsi U-17", opis: "liga juniorów, od 16 l. szansa w seniorach", ikona: "🎓" },
+  { typ: "akademiaU19", tytul: "Akademia — juniorzy starsi U-19", opis: "ostatni krok przed seniorami", ikona: "📖" },
+  { typ: "amator", tytul: "Amator w klasie A–C", opis: "od razu piłka seniorska w lokalnym klubie", ikona: "⚽" },
 ];
 const POZYCJE = Object.keys(ETYKIETA_POZ) as PozycjaSzczegolowa[];
 const NOGI: [Noga, string][] = [["prawa", "Prawa"], ["lewa", "Lewa"], ["obie", "Obie"]];
@@ -132,12 +132,12 @@ export function KreatorZawodnika({ onStart, onWstecz }: { onStart: (s: StanGry) 
       <TytulSekcji tytul="Ścieżka startu" />
       {TYPY.map((x, i) => (
         <KartaWyboru key={x.typ} ikona={x.ikona} tytul={x.tytul} indeks={i} zaznaczona={typ === x.typ} linieTytulu={2}
-          podtytul={`${x.opis} · wiek ${WIEK_STARTU[x.typ][0]}–${WIEK_STARTU[x.typ][1]} lat (na 1 lipca)`} akcja={typ === x.typ ? "Wybrano" : "Wybierz"} onPress={() => wybierzTyp(x.typ)} />
+          podtytul={`Wiek ${WIEK_STARTU[x.typ][0]}–${WIEK_STARTU[x.typ][1]} l. · ${x.opis}`} akcja={typ === x.typ ? "Wybrano" : "Wybierz"} onPress={() => wybierzTyp(x.typ)} />
       ))}
       {typ ? (<>
         <TytulSekcji tytul="Województwo" />
         <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: ODST.m, paddingTop: ODST.s }}>
-          {wojewodztwa.map(([w]) => <Chip key={w} t={w} akt={woj === w} on={() => { setWoj(w); const sc = wojewodztwa.find(([x]) => x === w)?.[1] ?? []; if (sc.length === 1) wybierzSciezke(sc[0].id); }} />)}
+          {wojewodztwa.map(([w]) => <Chip key={w} t={w === "Małopolska" ? "Małopolskie" : w} akt={woj === w} on={() => { setWoj(w); const sc = wojewodztwa.find(([x]) => x === w)?.[1] ?? []; if (sc.length === 1) wybierzSciezke(sc[0].id); }} />)}
         </View>
       </>) : null}
       {typ && woj && sciezkiWoj.length > 1 ? (<>
