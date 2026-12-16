@@ -38,9 +38,15 @@ export interface OprawaRender {
 export interface OprawaGen extends Oprawa {
   render: OprawaRender;
   okazje: TypOkazji[];
-  docinka?: boolean; // uszczypliwe (ale kulturalne) hasło wobec rywala na derbach
+  docinka?: boolean; // hasło sportowej rywalizacji na derbach (od łatki 1.10 tylko neutralne/pozytywne)
   pasDolny?: string;
   motywy: Motyw[];
+  /** łatka 1.10: hasz projektu — strażnik unikalności w całej grze (s.trybunyKibicow.hasze) */
+  hasz?: string;
+  /** łatka 1.10: skala od małej (transparent klasy C) do wielkiej (Ekstraklasa, derby, puchary) */
+  skala?: "mała" | "średnia" | "duża" | "wielka";
+  /** łatka 1.10: elementy oprawy (sektorówka, kartoniada, transparent, flagi, sztandary, pirotechnika) */
+  elementy?: string[];
 }
 export type PokazOprawyGen = PokazOprawy & { o: OprawaGen };
 

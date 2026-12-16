@@ -559,7 +559,7 @@ export interface StanGry {
   znaniZawodnicy?: string[]; // kadra przy ostatniej prezentacji (do wykrywania nowych)
   prognoza?: import("./pogoda").Prognoza; // prognoza pogody na mecz tej kolejki
   ziarnoPogody?: string; // ziarno generatora pogody (engine/generatorPogody) — stała historia pogody kariery
-  wedrujacaOprawa?: import("./oprawy").WedrujacaOprawa; // biało-czerwona oprawa z orłami krążąca po klubach
+  wedrujacaOprawa?: import("./trybunyKibicow/typy").WedrujacaOprawa; // łatka 1.10: wędrująca oprawa „Do boju Polsko” (własny projekt) — przechodzi przez zgody i układy, historia trasy
   trudnosc?: string; // poziom trudności (engine/trudnosc): latwy | sredni | trudny | bardzoTrudny | legendarny (dawny „normalny” = sredni)
   trudnoscKariery?: import("./trudnosc/stan").StanTrudnosci; // historia poziomu: start, obniżenia, jeden zapis, pamięć kibiców
   osiagniecia?: Record<string, number>; // id osiągnięcia → sezon odblokowania
@@ -717,6 +717,9 @@ export interface StanGry {
   sztabWolni?: Pracownik[]; // rynek wolnych specjalistów sztabu (bez klubu) — zatrudniasz stąd, odchodzący tu wracają
   personel?: import("./generatorSztabu/typy").StanPersonelu; // pełny sztab i personel klubu gracza (generatorSztabu): każda osoba z atrybutami, licencją, umową i smaczkami
   trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
+  ludzieSwiata?: import("./ludzieSwiata/typy").StanLudziSwiata; // łatka 1.6.7: trwali ludzie wokół klubów i miast (kibice, ultrasi, stewardzi, policja, dziennikarze, prezesi) — starzeją się jak piłkarze
+  trybunyKibicow?: import("./trybunyKibicow/typy").StanTrybun; // łatka 1.10: hasze projektów opraw (unikalność w całej grze), rejestr zdarzeń i kar, sankcje UEFA, ostatnie oprawy
+  kibiceRelacje?: import("./kibiceRelacje/typy").StanKibiceRelacji; // łatka 1.9: relacje kibiców pierwszych drużyn — recydywa kar w sezonie, transfery do klubów z kosą, liczniki meczów
   sedziowie?: Sedziowie; // kadra sędziowska świata: realna (szczebel centralny) + generowana regionalna (wg PZPN)
   superpuchar?: { sezon: number; zwyciezca: string; przegrany: string; wynik: string }; // ostatni Superpuchar Polski (mistrz vs zdobywca PP)
   superpucharMecz?: { sezon: number; dom: string; gosc: string; data: string }; // Superpuchar z udziałem klubu gracza — czeka na rozegranie na żywo (lipiec; engine/superpucharNaZywo.ts)

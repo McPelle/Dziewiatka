@@ -39,6 +39,11 @@ function meczDnia(s: StanGry, z: Zawodnik, o: OsobaR): MeczDlaMediow | null {
   return null;
 }
 
+/** Łatka 1.9 (kibiceRelacje/transfer): transfer do klubu z kosą trybuna klubu gracza zgłosiła już w skrzynce (transparent, gwizdy) —
+ *  jedna wiadomość o jednym transferze; popularność i dziennik rozgłosu liczą się jak zwykle. */
+const zglosilaTrybuna = (s: StanGry, id: string, od: string, doK: string) =>
+  !!s.kibiceRelacje?.transfery?.some((t) => t.z === id && t.od === od && t.do === doK && t.sezon === s.sezon);
+
 /** Hak dnia (oba tryby). Lekki: teksty powstają tylko przy wydarzeniach. */
 export function rozglosDnia(s: StanGry) {
   if (s.koniecSezonu) return;
@@ -51,7 +56,7 @@ export function rozglosDnia(s: StanGry) {
   for (const id of Object.keys(st.osoby)) {
     if (zbior.has(id)) continue;
     const o = st.osoby[id]; const z = s.zawodnicy[id];
-    if (z && z.klubId && o.klub && z.klubId !== o.klub) { transferKibice(s, z, o, o.klub); const t = o.log[0]; if (!kz && t && t.waga >= 3) dodajWiadomosc(s, `${t.ikona} ${t.tekst}`); }
+    if (z && z.klubId && o.klub && z.klubId !== o.klub) { const zKosy = zglosilaTrybuna(s, id, o.klub, z.klubId); transferKibice(s, z, o, o.klub); const t = o.log[0]; if (!kz && !zKosy && t && t.waga >= 3) dodajWiadomosc(s, `${t.ikona} ${t.tekst}`); }
     delete st.osoby[id];
   }
   const d = dzienR(s); const iso = dzisIso(s); const tydzien = d % 7 === 3; const mies = iso.slice(0, 7);

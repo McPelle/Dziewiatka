@@ -16,6 +16,9 @@ import { nowaOsoba, potocznie as potocznieSwiata } from "../generatorSwiata/osob
 import { ZAWODY, ZAWODY_REGION, ZDROBNIENIA } from "../generatorSwiata/slowniki";
 import { roleDlaPoziomu } from "../sztab";
 import type { Klub, Pracownik, RolaSztabu, StanGry } from "../types";
+import { ustawHakOsobKlubu } from "../ludzieSwiata"; // łatka 1.6.7: ludzie świata przejmują prezesa, działaczy i spikera
+import { osobaSwiata } from "../ludzieSwiata/odczyt";
+import type { FunkcjaSwiata } from "../ludzieSwiata/typy";
 import type { CharakterZycia, GrupaOsob, OsobaKlubu, RolaZycia, StanZyciaKlubu, SzczebelZycia } from "./typy";
 
 export const szczebelZycia = (poziom: number): SzczebelZycia =>
@@ -185,10 +188,31 @@ export function osobyKlubu(s: StanGry, klubId: string, st?: StanZyciaKlubu | nul
   // DNA poprawione przez strażnika unikalności (zapewnijDna — kolizja z inną osobą) ma pierwszeństwo
   if (moj && st?.osoby?.length) {
     const dnaZ = new Map(st.osoby.map((o) => [o.id, o.dna]));
-    if (wynik.some((o) => dnaZ.has(o.id) && dnaZ.get(o.id) !== o.dna)) return wynik.map((o) => (dnaZ.has(o.id) && dnaZ.get(o.id) !== o.dna ? { ...o, dna: dnaZ.get(o.id)! } : o));
+    if (wynik.some((o) => dnaZ.has(o.id) && dnaZ.get(o.id) !== o.dna)) wynik = wynik.map((o) => (dnaZ.has(o.id) && dnaZ.get(o.id) !== o.dna ? { ...o, dna: dnaZ.get(o.id)! } : o));
   }
-  return wynik;
+  return zLudzmiSwiata(s, k, wynik);
 }
+
+/** Łatka 1.6.7 — prezes, działacze i spiker to trwali ludzie świata (engine/ludzieSwiata): ta sama osoba co sezon, wiek +1 co sezon,
+ *  po odejściu — następca. Bez wpisu w rejestrze (klub spoza ligi gracza) — osoby z generatora jak dotąd. */
+function zLudzmiSwiata(s: StanGry, k: Klub, wynik: OsobaKlubu[]): OsobaKlubu[] {
+  if ((s as { ludzieSwiata?: { zakresy?: Record<string, number> } }).ludzieSwiata?.zakresy?.[`k:${k.id}`] == null) return wynik;
+  const sz = szczebelZycia(k.poziom), wl = wlascicielKlubu(k);
+  let dz = 0, zmiana = false;
+  const out = wynik.map((o) => {
+    const f: FunkcjaSwiata | null = o.rola === "prezes" ? "prezes" : o.rola === "spiker" ? "spiker" : o.rola === "dzialacz" ? "dzialacz" : null;
+    if (!f) return o;
+    const p = osobaSwiata(s, k.id, f, f === "dzialacz" ? dz++ : 0);
+    if (!p || (p.dna === o.dna && p.wiek === o.wiek && p.imie === o.imie && p.nazwisko === o.nazwisko)) return o;
+    zmiana = true;
+    const id = p.klucz === o.id ? o.id : p.id;
+    return { ...o, id, imie: p.imie, nazwisko: p.nazwisko, plec: p.plec, wiek: p.wiek, dna: p.dna, od: p.od, funkcja: funkcjaRoli(o.rola, sz, wl, p.plec),
+      potocznie: o.rola === "prezes" ? `prezes ${p.nazwisko}` : `${p.plec === "K" ? "pani" : "pan"} ${p.nazwisko}`, charakter: dopasujPlec(charakterZycia(s, o.rola, p.dna, p.wiek, k.poziom), p.plec) };
+  });
+  return zmiana ? out : wynik;
+}
+// rejestr ludzi świata przejmuje tożsamości z życia klubu (ciągłość starych zapisów): działacze i spiker
+ustawHakOsobKlubu((s, klubId) => osobyKlubu(s, klubId));
 
 function zbuduj(s: StanGry, k: Klub, zm: Record<string, string>): OsobaKlubu[] {
   uzyteNazwiska = new Set();

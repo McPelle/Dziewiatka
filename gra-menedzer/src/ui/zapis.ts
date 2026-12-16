@@ -22,6 +22,9 @@ import { stanDyscypliny } from "../engine/generatorDyscypliny";
 import { zapewnijKronikeSwiata } from "../engine/generatorSwiata";
 import { zapewnijEpoke } from "../engine/generatorEpoki";
 import { zapewnijDna } from "../engine/dna";
+import { zapewnijLudziSwiata } from "../engine/ludzieSwiata";
+import { zapewnijKibiceRelacji } from "../engine/kibiceRelacje/stan";
+import { zapewnijTrybuny } from "../engine/trybunyKibicow/stan";
 import { migrujKalendarz } from "../engine/kalendarz";
 import { kadraSedziow } from "../engine/generatorSedziow/kadra";
 import { zapewnijPamiecRozmow } from "../engine/generatorRozmow/pamiec";
@@ -324,6 +327,9 @@ function przygotuj(s: StanGry): StanGry {
   krok("kluby UEFA", () => { stanKlubowUefa(s); }); // engine/klubyUefa: prawdziwi zawodnicy LM/LE/LK na rynku (odeszli, propozycje) — stare zapisy: pusty stan
   krok("kalendarz", () => { const t = migrujKalendarz(s); if (t) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); }); // wersja 2: prawdziwy tydzień kolejki, stałe dni od 2027/28, przełożenia z powodu pucharów UEFA
   krok("wizerunki", () => { migrujWizerunki(s); }); // generator wizerunku: zdjęcia z pliku eksportu → IndexedDB, stare data URI → klucze „wiz:”, rejestr DNA → zdjęcie (2D i 3D)
+  krok("kibice — relacje", () => { zapewnijKibiceRelacji(s); });
+  krok("kibice — trybuny", () => { zapewnijTrybuny(s); }); // łatka 1.10: hasze opraw, rejestr zdarzeń i kar, sankcje UEFA; dawna wędrująca oprawa → wersja 2 (historia trasy) // łatka 1.9: recydywa kar, transfery do klubów z kosą (stary zapis — czysty stan, uszkodzony — naprawiony)
+  krok("ludzie świata", () => { zapewnijLudziSwiata(s); }); // łatka 1.6.7: trwali kibice, stewardzi, policja, dziennikarze, prezesi (stare zapisy — obsadzeni z tożsamości rozmów i życia klubu); PRZED „dna”
   krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); krok("kreatory112", () => { migrujNapisy(s); zarejestrujMenedzera(s); }); // łatka 1.12: napisy na koszulkach (stare zapisy), wygląd i strój trenera z kreatora menedżera // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   krok("budowa", () => { zapewnijBudowe(s); }); // wzrost i waga każdej osoby: prawdziwe (Imię Nazwisko|data → |klub: → |sedzia), reszta z DNA
   krok("talenty", () => { zapewnijTalenty(s); }); // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)

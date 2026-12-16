@@ -106,7 +106,8 @@ import { nowyUstawiacz, type CelUstawienia } from "./mechanika/ustawienie";
 import { profilTaktyki, type ProfilTaktyki } from "./mechanika/taktyka";
 import { interwencja as interwencjaBr, ustawienieBramkarza } from "./mechanika/bramkarz";
 import { dnaOsoby, dnaTla } from "../../engine/dna";
-import { budowaSedziego, budowaTreneraGracza, budowaTreneraKlubu, osobaTla } from "../../engine/budowaGra"; // budowa ciała osób w 3D (sylwetka3d)
+import { budowaSedziego, budowaTreneraGracza, budowaTreneraKlubu, osobaTla, postacSwiata } from "../../engine/budowaGra";
+import { osobaSwiata, zapewnijLudziKlubu } from "../../engine/ludzieSwiata"; // łatka 1.6.7: trwali ludzie świata (stewardzi, policja, gniazdowi, ultrasi, fotoreporter) — starzeją się co sezon // budowa ciała osób w 3D (sylwetka3d)
 import { dnaTreneraKlubu } from "../../engine/generatorAkcji/trenerAI";
 import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
 import type { KompletSedziego } from "../../engine/generatorSedziow/stroje";
@@ -659,8 +660,11 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const plan = m.bezp?.plan;
     const ileSteward = otoP.sluzby.ile; // wg szczebla: stewardzi (impreza masowa) albo porządkowi z klubu
     const stewardzi: { p: Postac; baza: THREE.Vector3 }[] = [];
+    try { zapewnijLudziKlubu(s, m.dom.klubId); zapewnijLudziKlubu(s, m.gosc.klubId); } catch { /* rejestr ludzi świata — osoby tła */ }
     for (let i = 0; i < ileSteward; i++) {
-      const p = stworzPostac({ dna: dnaTla("steward", m.dom.klubId, i), budowa: osobaTla("porzadkowy", m.dom.klubId, i).budowa, rola: "steward", osoba: `steward-${m.dom.klubId}-${i}`, koszulka: otoP.sluzby.kolory[i % 2], spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 300 + i, model: true, cywil: true, lekka: ust.lekka, napis: otoP.sluzby.napis, napisKolor: otoP.sluzby.napisKolor });
+      // łatka 1.6.7: kierownik ochrony i stewardzi z etatu klubu — te same osoby co sezon (wiek z rejestru); reszta — osoby tła
+      const os = postacSwiata(s, m.dom.klubId, i === 0 ? "kierownikOchrony" : "steward", i === 0 ? 0 : i - 1, { rola: "porzadkowy", kontekst: m.dom.klubId, nr: i, osoba: `steward-${m.dom.klubId}-${i}` });
+      const p = stworzPostac({ dna: os.dna, budowa: os.budowa, rola: "steward", osoba: os.osoba, koszulka: otoP.sluzby.kolory[i % 2], spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 300 + i, model: true, cywil: true, lekka: ust.lekka, napis: otoP.sluzby.napis, napisKolor: otoP.sluzby.napisKolor });
       // stewardzi parami (rozmawiają ze sobą), pary rozstawione wzdłuż czterech stron boiska
       const para = i >> 1, strona = para % 4, nPar = Math.max(1, Math.ceil(ileSteward / 2) / 4), obok = (i & 1) * 1.2; let x = 0, z = 0, ry = 0;
       if (strona < 2) { x = -DL / 2 + 6 + ((para >> 2) / nPar) * (DL - 12) + obok; z = (strona ? -1 : 1) * (SZ / 2 + 5.2); ry = strona ? Math.PI : 0; }
@@ -674,7 +678,8 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const policja: { p: Postac; baza: THREE.Vector3 }[] = [];
     const mKask = new THREE.MeshLambertMaterial({ color: 0x0f1c38 });
     for (let i = 0; i < ilePolicji; i++) {
-      const p = stworzPostac({ dna: dnaTla("policjant", idM, i), budowa: osobaTla("policja", idM, i).budowa, rola: "policjant", osoba: `policja-${idM}-${i}`, koszulka: "#14264a", spodenki: "#14264a", getry: "#0d0d0d", nr: 0, seed: 500 + i, model: true, cywil: true, lekka: ust.lekka, napis: "POLICJA" });
+      const os = postacSwiata(s, m.dom.klubId, "policjant", i, { rola: "policja", kontekst: idM, nr: i, osoba: `policja-${idM}-${i}` }); // łatka 1.6.7: policjanci z komendy miasta gospodarza — stali, reszta oddziału — osoby tła
+      const p = stworzPostac({ dna: os.dna, budowa: os.budowa, rola: "policjant", osoba: os.osoba, koszulka: "#14264a", spodenki: "#14264a", getry: "#0d0d0d", nr: 0, seed: 500 + i, model: true, cywil: true, lekka: ust.lekka, napis: "POLICJA" });
       const kask = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), mKask); naGlowie(p, kask); p.g.traverse((o) => (o.castShadow = false)); if (p.rig) p.rig.maniera = !ust.derby;
       const tarcza = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.8, 0.04), new THREE.MeshLambertMaterial({ color: 0xbfd4ff, transparent: true, opacity: 0.55 })); tarcza.rotation.x = Math.PI / 2; if (otoP.policja.tarcze) wDloni(p, 1, tarcza, 0.05);
       const x = DL / 2 - 4 - (i % 6) * 1.1, z = -SZ / 2 - 5.2 - Math.floor(i / 6) * 1.1;
@@ -802,10 +807,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const megafon = () => { const g = new THREE.Group(); const lej = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.32, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0xf2f2f2, side: THREE.DoubleSide })); lej.rotation.x = Math.PI / 2; lej.position.z = 0.2; g.add(lej); return g; };
     if (!ust.pusto && ust.widzowie > 0 && (m.kultura?.dom.gniazdowy || ust.derby)) {
       const pod = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.8, 1.2), new THREE.MeshLambertMaterial({ color: 0x3a3f47 })); pod.position.set(-DL / 2 - 5.2, 0.4, 0); scena.add(pod);
-      const p = stworzPostac({ dna: dnaTla("kibic", m.dom.klubId, 0), budowa: osobaTla("kibic", m.dom.klubId, 0).budowa, rola: "kibic", osoba: `gniazdowy-${m.dom.klubId}`, koszulka: stroje.dom.pole.baza, dodatek: stroje.dom.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 401, model: true, cywil: true, lekka: ust.lekka });
+      const gD = postacSwiata(s, m.dom.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.dom.klubId, nr: 0, osoba: `gniazdowy-${m.dom.klubId}` }); // łatka 1.6.7: ten sam gniazdowy co sezon (starzeje się; następca z ultrasów)
+      const p = stworzPostac({ dna: gD.dna, budowa: gD.budowa, rola: "kibic", osoba: gD.osoba, koszulka: stroje.dom.pole.baza, dodatek: stroje.dom.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 401, model: true, cywil: true, lekka: ust.lekka });
       p.g.position.set(-DL / 2 - 5.2, 0.8, 0); p.g.rotation.y = -Math.PI / 2; const mg = megafon(); mg.rotation.x = Math.PI / 2; wDloni(p, 1, mg, 0.04); scena.add(p.g); gniazdowi.push({ p, baza: p.g.position.clone(), gosc: false });
       if (sektorGosci) {
-        const q = stworzPostac({ dna: dnaTla("kibic", m.gosc.klubId, 0), budowa: osobaTla("kibic", m.gosc.klubId, 0).budowa, rola: "kibic", osoba: `gniazdowy-${m.gosc.klubId}`, koszulka: stroje.gosc.pole.baza, dodatek: stroje.gosc.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 402, model: true, cywil: true, lekka: ust.lekka });
+        const gG = postacSwiata(s, m.gosc.klubId, "gniazdowy", 0, { rola: "kibic", kontekst: m.gosc.klubId, nr: 0, osoba: `gniazdowy-${m.gosc.klubId}` });
+        const q = stworzPostac({ dna: gG.dna, budowa: gG.budowa, rola: "kibic", osoba: gG.osoba, koszulka: stroje.gosc.pole.baza, dodatek: stroje.gosc.pole.dodatek, spodenki: "#1b1b1b", getry: "#1b1b1b", nr: 0, seed: 402, model: true, cywil: true, lekka: ust.lekka });
         q.g.position.set(DL / 2 - 7, 1.6, -SZ / 2 - 6.4); q.g.rotation.y = Math.PI; const mg2 = megafon(); mg2.rotation.x = Math.PI / 2; wDloni(q, 1, mg2, 0.04); scena.add(q.g); gniazdowi.push({ p: q, baza: q.g.position.clone(), gosc: true });
       }
     }
@@ -813,7 +820,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // zamaskowani pirotechnicy: czarne peleryny, kominiarki, race w górze (pokazywani przy każdej pirotechnice)
     const pirotechnicy: { p: Postac; raca: THREE.Mesh }[] = [];
     if (race && !ust.pusto) for (let i = 0; i < (ust.lekka ? 4 : 8); i++) {
-      const p = stworzPostac({ dna: dnaTla("kibic", idM, 100 + i), budowa: osobaTla("kibic", idM, 100 + i).budowa, rola: "kibic", osoba: `piro-${idM}-${i}`, koszulka: "#0d0d0f", spodenki: "#0d0d0f", getry: "#0d0d0f", nr: 0, seed: 700 + i, lysy: true, model: true, cywil: true, lekka: ust.lekka } as any);
+      const os = postacSwiata(s, m.dom.klubId, "ultras", i, { rola: "kibic", kontekst: idM, nr: 100 + i, osoba: `piro-${idM}-${i}` }); // łatka 1.6.7: ultrasi gospodarzy — stali
+      const p = stworzPostac({ dna: os.dna, budowa: os.budowa, rola: "kibic", osoba: os.osoba, koszulka: "#0d0d0f", spodenki: "#0d0d0f", getry: "#0d0d0f", nr: 0, seed: 700 + i, lysy: true, model: true, cywil: true, lekka: ust.lekka } as any);
       const kaptur = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshLambertMaterial({ color: 0x121214 })); kaptur.position.y = -0.02; kaptur.scale.set(1.05, 1.15, 1.1); naGlowie(p, kaptur);
       const peleryna = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.1, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0x18181c, side: THREE.DoubleSide })); peleryna.position.y = 1.35; if (p.rig) { const k = p.rig.korzen.getObjectByName("spine_03"); if (k) { peleryna.position.y = -0.1; k.add(peleryna); } else p.g.add(peleryna); } else { peleryna.position.y = 0.35; p.tulow.add(peleryna); }
       const raca = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 6), new THREE.MeshBasicMaterial({ color: 0xff2a10 })); wDloni(p, 0, raca, 0.08);
@@ -870,7 +878,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const ileFoto = otoP.foto.naBramke; // fotoreporterzy z oprawy szczebla (amatorsko: działacz z telefonem)
     const ileChlopcow = otoP.podajacy.ile; // chłopcy od piłek / juniorzy / działacz (klasa B)
     for (const sx of [-1, 1]) for (let i = 0; i < ileFoto; i++) {
-      const p = stworzPostac({ dna: dnaTla("dziennikarz", idM, sx * 10 + i), rola: "dziennikarz", osoba: `foto-${idM}-${sx}-${i}`, koszulka: ["#2a2d33", "#3d4a5c", "#1f1f1f", "#5a4a3a"][i % 4], spodenki: "#22252b", getry: "#22252b", nr: 0, seed: 1100 + i * 7 + sx, model: true, cywil: true, lekka: ust.lekka, napis: otoP.foto.napis || undefined, napisKolor: "#ffd400" });
+      const fr = sx === -1 && i === 0 ? osobaSwiata(s, m.dom.klubId, "fotoreporter", 0) : undefined; // łatka 1.6.7: fotoreporter lokalnej gazety — ta sama osoba co sezon
+      const p = stworzPostac({ dna: fr?.dna ?? dnaTla("dziennikarz", idM, sx * 10 + i), rola: "dziennikarz", osoba: fr?.id ?? `foto-${idM}-${sx}-${i}`, koszulka: ["#2a2d33", "#3d4a5c", "#1f1f1f", "#5a4a3a"][i % 4], spodenki: "#22252b", getry: "#22252b", nr: 0, seed: 1100 + i * 7 + sx, model: true, cywil: true, lekka: ust.lekka, napis: otoP.foto.napis || undefined, napisKolor: "#ffd400" });
       wDloni(p, 0, aparatFoto(otoP.foto.amator), 0.05);
       const z = (i % 2 ? 1 : -1) * (6 + Math.floor(i / 2) * 3.5); p.g.position.set(sx * (DL / 2 + 2.4), 0, z); p.g.rotation.y = sx > 0 ? -Math.PI / 2 : Math.PI / 2; p.g.traverse((o) => (o.castShadow = false)); scena.add(p.g); fotografowie.push(p);
     }
@@ -914,22 +923,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         else { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; g.fillRect(0, H2 * 0.25, W2, H2 * 0.5); }
       };
       tlo();
-      if (o.orly) { // „Do boju Polsko!" — orzeł w koronie na biało-czerwonej fladze
-        g.fillStyle = "#ffffff"; g.fillRect(0, 0, W2, H2 / 2); g.fillStyle = "#dc143c"; g.fillRect(0, H2 / 2, W2, H2 / 2);
-        const cx = W2 / 2, cy = H2 * 0.5, R = H2 * 0.42;
-        g.fillStyle = "#f4f4f4"; g.strokeStyle = "#8a8a8a"; g.lineWidth = 3;
-        const skrzydlo = (str: number) => { g.beginPath(); g.moveTo(cx, cy - R * 0.25); for (let i = 0; i <= 5; i++) { const x = cx + str * R * (0.35 + i * 0.28), y = cy - R * (0.55 - i * 0.05) + (i % 2) * R * 0.18; g.lineTo(x, y); } g.lineTo(cx + str * R * 1.6, cy + R * 0.35); g.lineTo(cx + str * R * 0.3, cy + R * 0.2); g.closePath(); g.fill(); g.stroke(); };
-        skrzydlo(1); skrzydlo(-1);
-        g.beginPath(); g.ellipse(cx, cy, R * 0.32, R * 0.55, 0, 0, Math.PI * 2); g.fill(); g.stroke(); // tułów
-        g.beginPath(); g.moveTo(cx - R * 0.3, cy + R * 0.45); g.lineTo(cx, cy + R * 0.95); g.lineTo(cx + R * 0.3, cy + R * 0.45); g.closePath(); g.fill(); g.stroke(); // ogon
-        g.beginPath(); g.arc(cx + R * 0.08, cy - R * 0.62, R * 0.18, 0, Math.PI * 2); g.fill(); g.stroke(); // głowa
-        g.fillStyle = "#f2b705"; g.beginPath(); g.moveTo(cx + R * 0.24, cy - R * 0.64); g.lineTo(cx + R * 0.42, cy - R * 0.56); g.lineTo(cx + R * 0.24, cy - R * 0.52); g.fill(); // dziób
-        g.fillStyle = "#f2c200"; g.beginPath(); const ky = cy - R * 0.82; g.moveTo(cx - R * 0.16, ky); for (let i = 0; i <= 4; i++) { g.lineTo(cx - R * 0.16 + i * R * 0.08, ky - (i % 2 ? R * 0.08 : R * 0.2)); } g.lineTo(cx + R * 0.16, ky); g.closePath(); g.fill(); // korona
-        g.fillStyle = "#ffffff"; g.font = `bold ${Math.round(H2 * 0.16)}px Arial`; g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillText("DO BOJU", W2 * 0.18, H2 * 0.78); g.fillText("POLSKO!", W2 * 0.82, H2 * 0.78);
-        const t0 = new THREE.CanvasTexture(c); t0.colorSpace = THREE.SRGBColorSpace;
-        return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t0, side: THREE.DoubleSide }));
-      }
+      // (łatka 1.10: wędrująca oprawa „Do boju Polsko” ma własny projekt z generatora — rysowana z warstw `render` powyżej)
       // motyw (obrazek) — przy prowokacji w barwach rywala
       const emoji = o.motyw.split(" ")[0];
       if (o.obrazliwa && o.rywalKolory) { g.fillStyle = o.rywalKolory[0]; g.beginPath(); g.arc(W2 * 0.15, H2 * 0.5, H2 * 0.42, 0, 7); g.fill(); g.strokeStyle = o.rywalKolory[1]; g.lineWidth = 10; g.stroke(); }
