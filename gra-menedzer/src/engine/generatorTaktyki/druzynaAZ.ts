@@ -69,7 +69,7 @@ export function ustawKadreAZ(s: StanGry, ludzie: OsobaKadry[], towarzyski: boole
   return {
     tryb: "kadra", rodzaj: "reprezentacja", formacja: sk.formacja, xi, lawka: [...sk.lawka],
     role: { kapitan, karne: sfg.slice(0, 3).map((o) => o.id), wolne: doSfg[0]?.id ?? null, rozne: [doSfg[1]?.id ?? doSfg[0]?.id ?? null, doSfg[0]?.id ?? null] },
-    zmiany: regulyZmianMeczu(s, "reprezentacja", towarzyski), rezerwowi: rezerwowiWProtokole(s, "reprezentacja"),
+    zmiany: regulyZmianMeczu(s, "reprezentacja", towarzyski), rezerwowi: rezerwowiWProtokole(s, "reprezentacja", towarzyski),
     podRywala: [`${kadra}: ustawienie ${sk.formacja} dobrane do powołanych.`], zdolnych: ludzie.length, odprawa: sk.zdania,
   };
 }

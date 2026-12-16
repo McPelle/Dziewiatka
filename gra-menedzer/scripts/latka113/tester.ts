@@ -168,7 +168,7 @@ console.log(`B. Asystent AUTO A–Z: drużyna meczowa w każdym trybie i na każ
         const zz = zasadyZmian(s);
         if (d.rezerwowi !== zz.lawka) b.push(`ławka wg asystenta ${d.rezerwowi} ≠ przepisy meczu ${zz.lawka}`);
         if (d.zmiany.limit !== zz.limit && !(zz.powrotne && d.zmiany.powrotne)) b.push(`zmiany ${d.zmiany.limit} ≠ przepisy meczu ${zz.limit}`);
-        if (liga.poziom <= 4 && (d.zmiany.limit !== 5 || d.rezerwowi !== 9)) b.push(`szczebel centralny: ${d.zmiany.limit} zmian / ${d.rezerwowi} rezerwowych (PZPN: 5 / 9)`);
+        if (liga.poziom <= 4 && (d.zmiany.limit !== 5 || d.rezerwowi !== (liga.poziom <= 1 ? 12 : 9))) b.push(`szczebel centralny: ${d.zmiany.limit} zmian / ${d.rezerwowi} rezerwowych (PZPN 2026/27: 5 / ${liga.poziom <= 1 ? 12 : 9})`);
         if (d.xi.some((m) => !dostepny(s, s.zawodnicy[m.id])) || [...d.lawka].some((id) => !dostepny(s, s.zawodnicy[id]))) b.push("kontuzjowany lub pauzujący w kadrze meczowej");
         if (s.taktyka.sklad.join() !== d.xi.map((m) => m.id).join() || s.taktyka.formacja !== d.formacja) b.push("drużyna nie zastosowana w taktyce (skład / formacja)");
         if (d.role.kapitan !== opaskaNaBoisku(s, kid, s.taktyka.sklad)) b.push("opaska drużyny ≠ opaska na boisku (hierarchia kapitanów)");
@@ -208,7 +208,8 @@ console.log(`B. Asystent AUTO A–Z: drużyna meczowa w każdym trybie i na każ
       const d = ustawKadreAZ(s, ludzie, i % 2 === 0);
       if (!d) { zleK.push(`zestaw ${i}: brak składu`); continue; }
       const b = kontrolaDruzynyAZ(s, d, ludzie.map((o) => ({ id: o.id, poz: o.poz })));
-      if (d.rezerwowi !== 12 || d.lawka.length > 12) b.push(`ławka kadry ${d.lawka.length}/${d.rezerwowi} (przepis 3 IFAB: 12)`);
+      const ileRez = i % 2 === 0 ? 15 : 12; // 1.17: towarzyski kadry A — 15 rezerwowych, o punkty — 12
+      if (d.rezerwowi !== ileRez || d.lawka.length > ileRez) b.push(`ławka kadry ${d.lawka.length}/${d.rezerwowi} (przepisy: ${ileRez})`);
       if (b.length) zleK.push(`zestaw ${i}: ${b.join("; ")}`); n++;
     }
     ok(n === 6 && zleK.length === 0, `kadra: ${n} składów z powołanych (3 BR + 20–25 z pola) — bramkarz w bramce, role z XI, 12 rezerwowych${zleK.length ? ` — ${zleK.join(" | ")}` : ""}`);
