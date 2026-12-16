@@ -1,6 +1,7 @@
 // Harness zrzutów „Banery TV”: scena meczu bez Mecz3D — zbudujStadion z kontekstem rozgrywek (ustawMeczReklam, jak w Mecz3D),
 // tablica wyników z oprawy szczebla (oprawaSzczebla.tablica) z wynikiem i minutą, bandy LED w ruchu, kamera TV jak w Mecz3D.
-// Parametry w #hash: sz=ekstraklasa|1liga|…|A|B|C, mecz=liga|lm|kadra|pp, lekka=1, sponsorzy=1 (umowy gracza), min=37
+// Parametry w #hash: sz=ekstraklasa|1liga|…|A|B|C, mecz=liga|lm|kadra|pp, lekka=1, sponsorzy=1 (umowy gracza), min=37,
+// oprawa=1 (łatka 1.11: oprawa stadionu wg rozgrywek — engine/oprawaStadionu), wyj=9.5 (chwila wyjścia drużyn: łuk, postument, koło), j=0..3 (poziom jakości)
 import * as THREE from "three";
 import { zbudujStadion, swiatla } from "../../src/ui/three/stadion3d";
 import { ustawMeczReklam, planBand } from "../../src/ui/three/sponsorzyStadionu3d";
@@ -10,6 +11,10 @@ import { szczebelLigi } from "../../src/engine/obsadaSedziowska";
 import { oprawaSzczebla } from "../../src/engine/realizmMeczu/szczebel";
 import { tozsamoscUefa, tozsamoscLigi } from "../../src/engine/realizmMeczu/oprawaRozgrywek";
 import type { MeczOpis } from "../../src/engine/generatorNaszywek/typy";
+import { planOprawyStadionu } from "../../src/engine/oprawaStadionu";
+import { zbudujOpraweStadionu } from "../../src/ui/three/oprawaStadionu3d";
+import { tozsamoscPucharuPolski } from "../../src/engine/realizmMeczu/oprawaRozgrywek";
+import { tozsamoscReprezentacji } from "../../src/engine/realizmMeczu/oprawaRozgrywek/reprezentacje";
 
 const q = new URLSearchParams(location.hash.slice(1));
 const s: any = nowaGra("BaneryTV");
@@ -37,10 +42,20 @@ ustawMeczReklam(null);
 scena.add(stad.grupa); swiatla(scena, false, false, lekka);
 const toz = rodzM === "lm" ? tozsamoscUefa("LM", "ligowa") : (() => { try { return tozsamoscLigi(s.ligi.find((l: any) => l.kluby.includes(klub.id))?.nazwa ?? "", klub.poziom); } catch { return null; } })();
 const min = +(q.get("min") ?? 37);
+// łatka 1.11: oprawa stadionu (ten sam moduł co Mecz3D)
+let opSt: ReturnType<typeof zbudujOpraweStadionu> | undefined; const wyj = +(q.get("wyj") ?? 0);
+if (q.get("oprawa") === "1") {
+  const t = rodzM === "pp" ? tozsamoscPucharuPolski("1/4") : rodzM === "kadra" ? tozsamoscReprezentacji({ repr: "eliminacjeMS", kat: "A", rok: 2030, skrot: "el. MŚ 2030", konf: "UEFA", nazwa: "Eliminacje MŚ 2030", organizator: "UEFA" } as never, null, "Grupa G") : toz;
+  if (t) { const pOp = planOprawyStadionu({ t, czysty: plan.czysty, led: plan.led });
+    const bandy = stad.grupa.getObjectByName("bandy") as THREE.Mesh | undefined; let odl: number | undefined; if (bandy) { bandy.geometry.computeBoundingBox(); odl = -(bandy.geometry.boundingBox!.min.z) - SZ / 2 - 0.075; }
+    opSt = zbudujOpraweStadionu(pOp, { obrysy: stad.obrysy, bandyOdl: odl, jakosc: +(q.get("j") ?? 3), lekka, barierka: plan.rodzaj === "banery" }); scena.add(opSt.grupa); }
+}
 stad.tablica?.(klub.skrot ?? "GOSP", rywal.skrot ?? "GOŚĆ", 1, 0, min, undefined, toz ? { tlo: toz.paleta.tlo, akcent: toz.paleta.akcent, wynikTlo: toz.paleta.wynikTlo, wynikTekst: toz.paleta.wynikTekst, napis: toz.krotka, zegar: `${min}:12` } : undefined);
 const cam = new THREE.PerspectiveCamera(34, W / H, 0.5, 900);
 const ustaw = (r: string) => { cam.fov = 34;
   if (r === "bramka") cam.position.set(-DL / 2 - 30, 14, 0); else if (r === "szeroko") { cam.fov = 52; cam.position.set(0, 26, SZ / 2 + 44); }
+  else if (r === "srodek") { cam.fov = 18; cam.position.set(0, 22, SZ / 2 + 50); cam.lookAt(0, 1, -SZ / 2 - 3); cam.updateProjectionMatrix(); return; }
+  else if (r === "tunel") { cam.fov = 50; cam.position.set(-6, 7, SZ / 2 - 22); cam.lookAt(1, 1.5, SZ / 2 - 2); cam.updateProjectionMatrix(); return; }
   else if (r === "zblizenie") { cam.fov = 16; cam.position.set(0, 24, SZ / 2 + 50); cam.lookAt(18, 0, -SZ / 2); cam.updateProjectionMatrix(); return; }
   else cam.position.set(0, 30, SZ / 2 + 52);
   cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); };
@@ -49,5 +64,5 @@ ustaw("tv");
 (window as any).__dzScena3D = { scena, cam, renderer, stad };
 (window as any).__dzBandy = { klub: klub.nazwa, poziom: klub.poziom, sz, mecz: rodzM, rodzaj: plan.rodzaj, led: plan.led, lista: plan.lista.map((x: string) => x.startsWith("¤P|") ? x.split("|")[3] : x), tablica: tablica ?? "z DNA", wywolania: 0 };
 let t0 = performance.now();
-const petla = () => { const t = performance.now(); stad.ledy?.aktualizuj((t - t0) / 1000); t0 = t; stad.aktualizuj(t / 1000, 0.3); renderer.render(scena, cam); requestAnimationFrame(petla); };
+const petla = () => { const t = performance.now(); stad.ledy?.aktualizuj((t - t0) / 1000); opSt?.aktualizuj(t / 1000, wyj, (t - t0) / 1000); t0 = t; stad.aktualizuj(t / 1000, 0.3); renderer.render(scena, cam); requestAnimationFrame(petla); };
 try { petla(); } catch (e) { (window as any).__dzAwaria3D = String(e); }
