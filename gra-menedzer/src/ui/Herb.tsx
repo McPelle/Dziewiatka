@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { Image, Platform, View, type ImageSourcePropType } from "react-native";
 import { HERBY } from "../data/herby";
-import { HERBY_OBCE } from "../data/herbyObce";
-import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
 import { barwyKlubu } from "../data/barwy";
 import { rokZalozenia } from "../data/zalozenie";
 import { HerbGenerowany } from "./HerbGen";
-import { kluczHerbuKlubuObcego } from "./herbZNazwy";
+import { kluczHerbu, nazwaPierwszejDruzyny } from "./herbKlucz";
 import type { Klub } from "../engine/types";
 import { uriZasobu } from "./uriZasobu";
 
@@ -16,25 +14,7 @@ export function uriHerbu(klub: Pick<Klub, "nazwa" | "herb" | "herbWlasny">): str
   const k = kluczHerbu(klub); return (k && uriZasobu(HERBY[k])) || null;
 }
 
-const REZERWA = /\s+(II|III|IV|2|3)(?=\s|\/|$)/;
-/** Nazwa pierwszej drużyny dla zespołu rezerw („Arka II Gdynia” → „Arka Gdynia”, „Cracovia II” → „Cracovia”). */
-export function nazwaPierwszejDruzyny(nazwa: string): string | null {
-  if (!REZERWA.test(nazwa)) return null;
-  return nazwa.replace("II/KS", "KS").replace(REZERWA, "").replace(/\s+/g, " ").trim();
-}
-/** Klucz herbu klubu: rezerwy → herb pierwszej drużyny; potem pole `herb`; potem mapa po nazwie (wszystkie województwa). */
-export function kluczHerbu(klub: Pick<Klub, "nazwa" | "herb">): string | undefined {
-  const pierwsza = nazwaPierwszejDruzyny(klub.nazwa);
-  if (pierwsza && HERB_PO_NAZWIE[pierwsza] && HERBY[HERB_PO_NAZWIE[pierwsza]]) return HERB_PO_NAZWIE[pierwsza];
-  if (klub.herb && HERBY[klub.herb]) return klub.herb;
-  if (klub.herb?.startsWith("obcy-") && HERBY_OBCE[klub.herb]) { HERBY[klub.herb] = HERBY_OBCE[klub.herb]; return klub.herb; } // klub-gość z pucharów (oryginalny herb obcy)
-  const k = HERB_PO_NAZWIE[klub.nazwa];
-  if (k && HERBY[k]) return k;
-  // klub obcy w świecie gry (klub-gość pucharów) bez pola `herb` (stare zapisy, kluby bez herbu w danych) → oryginał po nazwie i kraju
-  const o = kluczHerbuKlubuObcego(klub);
-  if (o && !HERBY[o] && HERBY_OBCE[o]) HERBY[o] = HERBY_OBCE[o];
-  return o && HERBY[o] ? o : undefined;
-}
+export { kluczHerbu, nazwaPierwszejDruzyny }; // logika klucza: ui/herbKlucz.ts (bez react-native)
 
 export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?: number; /** na stroju: bez jasnej poświaty (na webie rysowała się jako szary kwadrat) */ bezPoswiaty?: boolean }) {
   if (klub.herbWlasny) // własny herb gracza (wgrany plik)
@@ -43,14 +23,14 @@ export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?
         <HerbWlasny klub={klub} rozmiar={rozmiar} />
       </View>
     );
-  const klucz = kluczHerbu(klub);
+  const klucz = kluczHerbu(klub); // HerbObraz key={klucz}: licznik nieudanych prób nie przechodzi na inny klub w tym samym miejscu listy
   const zrodlo = klucz ? HERBY[klucz] : undefined;
   if (zrodlo) {
     // Herb bez tła (wycięty, przezroczysty) — delikatna jasna poświata dla czytelności na ciemnym tle, bez pudełka.
     return (
       // na webie box-shadow rysował jasny kwadrat wokół pola herbu — tam poświata idzie po kształcie (drop-shadow wg kanału alfa)
       <View style={[{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }, bezPoswiaty ? null : Platform.OS === "web" ? ({ filter: "drop-shadow(0 0 1.5px rgba(255,255,255,0.45))" } as object) : { shadowColor: "#ffffff", shadowOpacity: 0.55, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } }]}>
-        <HerbObraz zrodlo={zrodlo} klub={klub} rozmiar={rozmiar} />
+        <HerbObraz key={klucz} zrodlo={zrodlo} klub={klub} rozmiar={rozmiar} />
       </View>
     );
   }
