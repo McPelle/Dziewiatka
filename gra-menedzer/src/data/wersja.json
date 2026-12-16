@@ -1,14 +1,14 @@
 {
-  "numer": "2.0.0",
+  "numer": "2.0.1",
   "data": "16.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Nowa nazwa: Dziewiątka: Piłkarski Świat — w menu wybierasz Karierę menedżera albo nowy tryb Kariera zawodnika",
-    "Kariera zawodnika: tworzysz piłkarza i grasz nim od juniora — trening, mecze, rozwój i decyzje trenera, w tym samym świecie co menedżer",
-    "Kreator zawodnika i kreator klubu działają tak samo w obu karierach, także przy tworzeniu i edycji piłkarzy u menedżera",
-    "Zacznij w swoim klubie: własny klub także w karierze zawodnika",
-    "Wgraj własny herb: gra sama wycina tło, wygładza krawędzie, wyostrza i poprawia kontrast — wszystko na Twoim urządzeniu, z podglądem przed i po",
-    "Realny rozwój juniorów akademii i stopniowy, naturalny spadek formy z wiekiem — jedna reguła dla wszystkich piłkarzy"
+    "Zakładka Szatnia: morale, pewność siebie i presja, relacje z kolegami i głosowanie na kapitana",
+    "Rozmowy z trenerem jako pełne scenki — trener pamięta, co mówiłeś, zna wyniki, tabelę, pogodę i Twoje liczby; trener i trenerka mówią poprawną polszczyzną",
+    "Każda rozmowa w grze jest inna: szatnia, konferencje prasowe, zarząd, sponsorzy i szybkie rozmowy w obu karierach nigdy się nie powtarzają",
+    "Mowy trenera przed meczem, w przerwie i po meczu — w karierze zawodnika słyszysz odprawę trenera",
+    "Prośby do trenera (pozycja, rzuty wolne, więcej minut) — rozpatruje je trener, a u menedżera Ty",
+    "Kartki według przepisów PZPN 2026/27, cieszynki i kamizelka GPS z danymi z treningu"
   ],
   "historia": [
     {
