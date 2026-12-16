@@ -39,9 +39,11 @@ import { PanelKadry, PanelMediow, PanelSponsora } from "../rozglos/PanelRozglosu
 import { meczNaZywoDnia, zakonczMeczZawodnika } from "../../engine/karieraZawodnika/mecz"; // 2.0.3: mecz z oczu zawodnika
 import { MeczNaZywo } from "../MeczNaZywo";
 import { DecyzjaOKoncu, PoKarierze } from "./PoKarierze"; // 2.0.5: koniec kariery i życie po niej
+import { PanelZycia } from "../smaczkiB/PanelZycia"; // 2.0.6 B: życie piłkarza (wspólne z profilem u menedżera)
+import { PanelHaliPlazy } from "../futsalPlaza/PanelHaliPlazy"; // 2.0.6 B: futsal i piłka plażowa
 
-type Zak = "zawodnik" | "szatnia" | "kontrakt" | "kadra" | "media" | "sponsor" | "tydzien" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze";
-const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["kontrakt", "Kontrakt"], ["kadra", "Kadra"], ["media", "Media"], ["sponsor", "Sponsor"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
+type Zak = "zawodnik" | "szatnia" | "kontrakt" | "kadra" | "media" | "sponsor" | "zycie" | "halaPlaza" | "tydzien" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze";
+const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["kontrakt", "Kontrakt"], ["kadra", "Kadra"], ["media", "Media"], ["sponsor", "Sponsor"], ["zycie", "Życie"], ["halaPlaza", "Hala i plaża"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
 /** 2.0.5: po zakończeniu kariery — podsumowanie i życie po karierze na pierwszym planie */
 const ZAKLADKI_PO: [Zak, string][] = [["poKarierze", "Po karierze"], ["dziennik", "Dziennik"], ["tabela", "Tabela"], ["swiat", "Świat"]];
 const DNI_TYG = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
@@ -126,6 +128,8 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
         {zak === "kadra" && <PanelKadry s={s} zid={z.id} odswiez={odswiez} />}
         {zak === "media" && <PanelMediow s={s} zid={z.id} odswiez={odswiez} />}
         {zak === "sponsor" && <PanelSponsora s={s} zid={z.id} odswiez={odswiez} />}
+        {zak === "zycie" && <PanelZycia s={s} zid={z.id} odswiez={odswiez} />}
+        {zak === "halaPlaza" && <PanelHaliPlazy s={s} zid={z.id} odswiez={odswiez} />}
         {zak === "tydzien" && <Tydzien s={s} odswiez={odswiez} />}
         {zak === "mecze" && <Mecze s={s} pokaz={(m) => setOkno({ mecze: [m] })} />}
         {zak === "tabela" && <TabelaOdczyt s={s} />}

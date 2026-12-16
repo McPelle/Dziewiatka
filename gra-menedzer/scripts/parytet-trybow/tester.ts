@@ -378,5 +378,27 @@ console.log("13. Piłka zimowa — jedna decyzja w obu trybach");
     "silnik meczu, scena 3D, podgląd piłki i kolejka wołają tę samą decyzję");
   ok(!KZ.some((f) => /function\s+\w*[Zz]imow\w*\s*\(/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika bez własnej reguły piłki zimowej");
 }
+// ——— 15b. 2.0.6 B: smaczki 16–30, futsal i piłka plażowa — jeden silnik ———
+console.log("15b. Smaczki B (16–30) oraz futsal i plaża — jeden silnik w obu trybach");
+{
+  const FP = require("../../src/engine/futsalPlaza") as typeof import("../../src/engine/futsalPlaza");
+  const KW = require("../../src/engine/smaczkiB/kadryWoj") as typeof import("../../src/engine/smaczkiB/kadryWoj");
+  const WY = require("../../src/engine/smaczkiB/wyjazdy") as typeof import("../../src/engine/smaczkiB/wyjazdy");
+  const PO = require("../../src/engine/smaczkiB/podatki") as typeof import("../../src/engine/smaczkiB/podatki");
+  let n = 0; const rozne: string[] = [];
+  for (const id of Object.keys(m.zawodnicy).slice(0, 800)) {
+    const a = m.zawodnicy[id], b = z.zawodnicy[id]; if (!a?.klubId || !b) continue; n++;
+    const f = (s: typeof m, x: typeof a) => JSON.stringify([FP.klauzula(s, x), FP.sekcjaFutsalu(s, x.klubId), FP.ocenaDyscypliny(x, "futsal"), FP.ocenaDyscypliny(x, "plaza"), KW.kategoriaKadryWoj(s, x), PO.pasek(x, "zlecenie", 3000, { brutto: 0, zus: 0 })]);
+    if (f(m, a) !== f(z, b)) rozne.push(id);
+  }
+  ok(n > 100 && !rozne.length, `łączenie dyscyplin, ocena hali/plaży, kadra ZPN, podatki: te same wyniki w obu światach (${n} zawodników)`);
+  const kl = Object.values(m.kluby).filter((k) => k.poziom >= 3).slice(0, 20); let pw = 0, pwr = 0;
+  for (const k of kl) for (const r of kl) if (k.id !== r.id) { pw++; if (JSON.stringify(WY.planWyjazdu(m, k.id, r.id)) !== JSON.stringify(WY.planWyjazdu(z, k.id, r.id))) pwr++; }
+  ok(pw > 0 && !pwr, `plan wyjazdu klubu — ten sam w obu światach (${pw} par)`);
+  ok(osiagalne.has(path.join(GRA, "src/engine/smaczkiB/dzien.ts")) && osiagalne.has(path.join(GRA, "src/engine/futsalPlaza/dzien.ts")), "smaczki B i hala/plaża osiągalne z kariery zawodnika (przez silnik dnia)");
+  const dzT = fs.readFileSync(path.join(GRA, "src/engine/dzien.ts"), "utf8");
+  ok(/smaczkiBDnia\(s\)/.test(dzT) && /futsalPlazaDnia\(s,/.test(dzT), "jeden hak w silniku dnia dla obu trybów");
+  ok(!KZ.some((f) => /function\s+\w*(Futsal|Plaz|Rytual|Podatk|Oboz)\w*\s*\(/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika bez własnych reguł hali/plaży, podatków, obozów i rytuałów");
+}
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");

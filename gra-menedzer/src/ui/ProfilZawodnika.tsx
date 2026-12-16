@@ -1,4 +1,5 @@
 import { NagrodyZawodnika } from "./Trofea";
+import { ZycieIHala } from "./smaczkiB/ZycieIHala"; // 2.0.6 B: życie piłkarza, futsal i plaża (zgoda klubu)
 import { RozglosZawodnika } from "./rozglos/PanelRozglosu"; // 2.0.4: kadra, media, sponsor — te same panele co w karierze zawodnika
 import { PanelSzatni } from "./szatnia/PanelSzatni"; // 2.0.1: szatnia i trener — ten sam panel co w karierze zawodnika
 import { ProsbaDoMenedzera } from "./szatnia/ProsbaDoMenedzera";
@@ -443,6 +444,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 <PanelSzatni s={s} zid={z.id} styl={{ marginHorizontal: 0, marginTop: 14 }} />
               </>) : null}
               {z.klubId === s.mojKlub ? <RozglosZawodnika s={s} zid={z.id} odswiez={odswiez} styl={{ marginHorizontal: 0, marginTop: 14 }} /> : null}
+              {z.klubId === s.mojKlub ? <ZycieIHala s={s} zid={z.id} odswiez={odswiez} styl={{ marginHorizontal: 0, marginTop: 14 }} /> : null}
               <SprzetZawodnika s={s} z={z} />
               <Sekcja tytul="Dane i kontrakt" ikona="📄" styl={{ marginHorizontal: 0, marginTop: 14 }}>
                 {z.wychowanek && <Wiersz etyk="Wychowanek" wart={`🎓 ${z.wychowanek}${z.pochodzenie ? ` · ${z.pochodzenie}` : ""}`} kolor={K.zielony} />}

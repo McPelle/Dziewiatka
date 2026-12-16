@@ -1,0 +1,114 @@
+// Hala i plaża (2.0.6 B) — futsal i piłka plażowa czynnego piłkarza. Wspólny panel obu trybów: zakładka w karierze
+// zawodnika (gracz przyjmuje oferty, prosi klub o zgodę) i sekcja w profilu zawodnika u menedżera (menedżer jako klub
+// macierzysty wydaje albo odmawia zgody, może ją cofnąć). Dane wyłącznie z engine/futsalPlaza (widokFP).
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import type { StanGry } from "../../engine/types";
+import { widokFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { decydujeGracz } from "../../engine/smaczkiB/stan";
+import { zl } from "../../engine/losuj";
+import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
+import { komunikat, potwierdz } from "../okna";
+import { K, st } from "../styl";
+
+type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
+type Zak = "futsal" | "plaza" | "kadry" | "zasady";
+const ZAK: [Zak, string][] = [["futsal", "Futsal"], ["plaza", "Plaża"], ["kadry", "Kadry"], ["zasady", "Zasady"]];
+const STATUS: Record<string, string> = { niepotrzebna: "niepotrzebna", wniosek: "wniosek czeka", udzielona: "zgoda wydana", odmowa: "odmowa", cofnieta: "zgoda cofnięta", wygasla: "wygasła" };
+const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
+
+function Przycisk({ t, na, kolor }: { t: string; na: () => void; kolor?: string }) {
+  return <Pressable onPress={na} accessibilityRole="button" style={[st.przyciskMaly, { alignItems: "center", marginTop: 6 }, kolor ? { borderColor: kolor } : null]}><Text style={st.przyciskMalyTekst}>{t}</Text></Pressable>;
+}
+
+function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d: Dyscyplina; w: WidokFP; gracz: boolean; akcja: (t: string) => void; styl?: object }) {
+  const x = w[d]; const u = x.udzial;
+  const oferty = w.oferty.filter((o) => o.dysc === d);
+  return (
+    <>
+      <Sekcja tytul={d === "futsal" ? "Futsal — prawo gry" : "Piłka plażowa — prawo gry"} ikona={d === "futsal" ? "🏟" : "🏖"} styl={styl}>
+        <Text style={[st.tekst, { color: x.uprawnienie.moze ? "#3fd47f" : "#ff9f43" }]}>{x.uprawnienie.moze ? "Możesz grać" : "Nie możesz grać"}: {x.uprawnienie.powod}</Text>
+        <WierszDanych pierwszy etyk="Zapis w umowie z klubem" wart={w.klauzula} />
+        {d === "futsal" && w.sekcjaFutsalu ? <WierszDanych etyk="Klub macierzysty" wart="ma sekcję futsalu" /> : null}
+        {x.zgoda ? <WierszDanych etyk="Zgoda klubu (Extranet)" wart={`${STATUS[x.zgoda.status]}${x.zgoda.powod ? ` — ${x.zgoda.powod}` : ""}`} /> : null}
+        <SiatkaKafli kolumny={2} styl={{ marginTop: 6 }} kafle={[{ etykieta: d === "futsal" ? "Ocena halowa" : "Ocena plażowa", wartosc: x.ocena }, { etykieta: "Forma w drużynie", wartosc: x.rating || "—" }]} />
+        {gracz && !x.uprawnienie.moze && x.uprawnienie.potrzebnaZgoda && w.kodKlauzuli !== "zakaz" && x.zgoda?.status !== "wniosek" ? <Przycisk t="Poproś klub o zgodę" na={() => akcja(poprosOZgode(s, zid, d))} /> : null}
+        {w.menedzerDecyduje && x.zgoda?.status === "wniosek" ? (
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Przycisk t="Wyraź zgodę" kolor="#3fd47f" na={() => akcja(rozpatrzWniosek(s, zid, d, true))} />
+            <Przycisk t="Odmów" kolor="#ff6470" na={() => akcja(rozpatrzWniosek(s, zid, d, false))} />
+          </View>
+        ) : null}
+        {w.menedzerDecyduje && x.zgoda?.status === "udzielona" ? <Przycisk t="Cofnij zgodę (utrata prawa gry po 7 dniach)" kolor="#ff9f43" na={() => potwierdz("Cofnąć zgodę? Zawodnik straci prawo gry po 7 dniach i spadnie mu morale.", () => akcja(cofnijZgode(s, zid, d)), "Cofnij")} /> : null}
+      </Sekcja>
+      {u ? (
+        <Sekcja tytul={`${u.druzyna} · ${u.ligaNazwa}`} ikona="📊" styl={styl}>
+          <SiatkaKafli kolumny={4} kafle={[{ etykieta: "Mecze", wartosc: u.mecze }, { etykieta: "Gole", wartosc: u.gole }, { etykieta: "Asysty", wartosc: u.asysty }, { etykieta: "Śr. ocena", wartosc: u.mecze ? PL(u.oceny / u.mecze) : "—" }]} />
+          <WierszDanych pierwszy etyk="Kartki" wart={`${u.zolte} ż. · ${u.czerwone} cz.${u.pauza ? ` · pauza ${u.pauza}` : ""}`} />
+          <WierszDanych etyk="Opuszczone mecze" wart={u.opuszczone} />
+          <WierszDanych etyk="Zwrot kosztów" wart={`${zl(u.zwrot)} / mecz · razem ${zl(u.zarobek)}`} />
+          {x.liga?.nastepny ? <WierszDanych etyk="Następny mecz" wart={`${x.liga.nastepny.data} · ${x.liga.nastepny.rywal}`} /> : null}
+          {x.liga ? (
+            <View style={{ marginTop: 8 }}>
+              <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Tabela ({x.liga.rozegrane}/{x.liga.kolejek} kolejek)</Text>
+              {x.liga.tabela.map((r) => <Text key={r.i} style={[st.maly, { marginTop: 2 }, r.moja ? { color: K.akcent, fontWeight: "800" } : null]}>{r.poz}. {r.nazwa} — {r.pkt} pkt ({r.m} m., {r.bz}:{r.bs})</Text>)}
+            </View>
+          ) : null}
+          {gracz ? <Przycisk t="Zakończ grę w tej drużynie" kolor="#ff6470" na={() => potwierdz("Odejść z drużyny? W tym sezonie nie zagrasz już w innym klubie tej dyscypliny.", () => akcja(zakonczUdzial(s, zid, d)), "Odejdź")} /> : null}
+        </Sekcja>
+      ) : null}
+      <Sekcja tytul="Propozycje" ikona="📨" styl={styl}>
+        {oferty.length ? oferty.map((o) => (
+          <View key={o.id} style={{ marginTop: 6 }}>
+            <Text style={st.tekst}>{o.druzyna} ({o.miasto}) · {o.ligaNazwa}{o.wlasnaSekcja ? " · sekcja Twojego klubu" : ""}</Text>
+            <Text style={st.maly}>Zwrot kosztów {zl(o.zwrot)} za mecz</Text>
+            {gracz ? <View style={{ flexDirection: "row", gap: 8 }}><Przycisk t="Przyjmij" na={() => akcja(przyjmijOferteFP(s, zid, o.id))} /><Przycisk t="Odrzuć" na={() => akcja(odrzucOferteFP(s, zid, o.id))} /></View> : null}
+          </View>
+        )) : <PustyStan maly ikona={d === "futsal" ? "🏟" : "🏖"} tytul="Brak propozycji" podpowiedz={d === "futsal" ? "Drużyny halowe szukają zawodników w sierpniu i wrześniu, letnie turnieje — w czerwcu." : "Drużyny plażowe szukają zawodników od kwietnia do lipca."} />}
+      </Sekcja>
+      <Sekcja tytul="Nawyki z gry" ikona="✨" styl={styl}>
+        {x.nawyki.map((n) => <WierszDanych key={n.nazwa} etyk={n.nazwa} wart={n.ma ? "nabyty" : `${Math.min(n.licz, n.prog)}/${n.prog} meczów`} kolor={n.ma ? "#3fd47f" : undefined} />)}
+        {Object.keys(w.boost).length ? <Text style={[st.maly, { marginTop: 6 }]}>Przyrost umiejętności w sezonie: {Object.entries(w.boost).map(([k, v]) => `${k} +${PL(v, 2)}`).join(", ")} (limit {PL(w.limitBoost)})</Text> : null}
+      </Sekcja>
+    </>
+  );
+}
+
+export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
+  const [zak, setZak] = useState<Zak>("futsal");
+  const w = widokFP(s, zid);
+  if (!w) return null;
+  const gracz = decydujeGracz(s, zid);
+  const akcja = (t: string) => { komunikat(t); odswiez?.(); };
+  return (
+    <View>
+      <Zakladki opcje={ZAK} wartosc={zak} na={setZak} />
+      {zak === "futsal" || zak === "plaza" ? <Dysc s={s} zid={zid} d={zak} w={w} gracz={gracz} akcja={akcja} styl={styl} /> : null}
+      {zak === "kadry" ? (
+        <>
+          <Sekcja tytul="Powołania" ikona="🇵🇱" styl={styl}>
+            {w.kadry.length ? w.kadry.slice(0, 12).map((k, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${k.data} · ${k.kadra}`} wart={`${k.rywal}${k.wynik ? ` ${k.wynik}` : ""}${k.zagral ? (k.gole ? ` · ⚽×${k.gole}` : " · zagrał") : " · ławka"}`} />) : <Text style={st.maly}>Selekcjonerzy patrzą na najlepszych w Futsal Ekstraklasie, I lidze futsalu i Ekstraklasie piłki plażowej; kadra U-19 w futsalu — także niższe ligi.</Text>}
+          </Sekcja>
+          <Sekcja tytul="Reprezentacje" ikona="🏳" styl={styl}>
+            {[...w.katalog.kadry.futsal, ...w.katalog.kadry.plaza].map((k, i) => <Text key={k.kod} style={[st.maly, { marginTop: i ? 3 : 0 }]}>• {k.nazwa}</Text>)}
+          </Sekcja>
+          <Sekcja tytul="Sezony i turnieje" ikona="🏆" styl={styl}>
+            {w.turnieje.length ? w.turnieje.map((t, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={t.nazwa} wart={`${t.miejsce}. miejsce`} />) : <Text style={st.maly}>Jeszcze żadnych.</Text>}
+            {w.historia.map((h, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {h.druzyna} ({h.ligaNazwa}): {h.mecze} m., {h.gole} g., {h.asysty} as.</Text>)}
+          </Sekcja>
+        </>
+      ) : null}
+      {zak === "zasady" ? (
+        <>
+          <Sekcja tytul="Łączenie z piłką 11-osobową" ikona="📘" styl={styl}>
+            {w.zasady.map((z, i) => <Text key={z.kod} style={[st.maly, { marginTop: i ? 6 : 0 }]}>• {z.tresc}{z.model ? " (uproszczenie gry)" : ""}</Text>)}
+          </Sekcja>
+          <Sekcja tytul="Rozgrywki" ikona="🗓" styl={styl}>
+            {w.katalog.rozgrywki.map((r, i) => <WierszDanych key={r.nazwa} pierwszy={i === 0} etyk={`${r.nazwa} (${r.dysc})`} wart={r.opis} />)}
+            {[...w.katalog.inne.futsal, ...w.katalog.inne.plaza].map((n) => <Text key={n} style={[st.maly, { marginTop: 3 }]}>• {n}</Text>)}
+          </Sekcja>
+        </>
+      ) : null}
+    </View>
+  );
+}
