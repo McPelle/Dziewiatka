@@ -63,10 +63,10 @@ const DERBY_REGION = ["Region ma jednego króla — {K}", "Od {M} po {MR} wszysc
 const KOSA = ["Mecz o honor", "Dziś nie ma sentymentów — liczy się tylko wynik", "Nasza ziemia, nasze zasady", "Tu się nie przegrywa", "Honor i barwy — reszta się nie liczy",
   "Na ten mecz czekaliśmy cały sezon", "Nie oddamy ani metra", "{M} nie zapomina", "Dziś gramy o coś więcej niż trzy punkty"];
 const DERBY_WYJAZD = ["Dziś {M} gra na wyjeździe, ale śpiewa jak u siebie", "Z {MD} po zwycięstwo", "Daleko od domu, blisko serca", "Wasz stadion, nasz głos"];
-/** Uszczypliwe, ale kulturalne docinki (bez wulgaryzmów, bez obelg, bez polityki). */
-const DOCINKI = ["{R}? Znamy tylko z dolnej części tabeli", "Wy macie piknik, my mamy młyn", "Sąsiedzi, przygotujcie chusteczki", "{MR} śpi, {M} śpiewa",
-  "Wasz doping słychać tylko w waszych snach", "Historia jest po naszej stronie", "Sąsiedzi, liczyć do trzech umiecie?", "Lekcja derbów — dziś kolejna",
-  "U nas tradycja, u was nadzieja", "Na derby przychodzi się po naukę — zapraszamy", "Spokojnie, sąsiedzi — w przyszłym roku znowu spróbujecie"];
+/** Hasła sportowej rywalizacji na derbach — od łatki 1.10 TYLKO neutralne i pozytywne (bez docinków wobec rywala). */
+const DOCINKI = ["Szacunek dla rywala, serce dla barw", "Derby to święto całego regionu", "Niech dziś wygra futbol — i nasze barwy", "{M} śpiewa od pierwszej minuty",
+  "Rywalizacja na boisku, kultura na trybunach", "Derby mają historię — dziś piszemy jej nowy rozdział", "Na derby całym sercem", "Walczcie o każdy metr — my śpiewamy za was",
+  "Dziś cały stadion w naszych barwach", "Wielki mecz zasługuje na wielki doping"];
 const JUBILEUSZ = ["{LATW} {KD}", "{ROK}–{TERAZ}: {LATW} historii", "{LATW} i ani dnia bez wiary", "Sto lat, {K}!", "Pokolenia przemijają — {K} trwa", "{RZYM} — {LATW} legendy",
   "Od {ROK} roku w tych samych barwach", "Urodziny {KD} — świętuje całe miasto", "{LATW} — a my dopiero się rozkręcamy", "{LATW} na karku, jeden herb w sercu",
   "Wszystkiego najlepszego, {K}!", "{ROK} — {TERAZ}. Ciąg dalszy nastąpi"];

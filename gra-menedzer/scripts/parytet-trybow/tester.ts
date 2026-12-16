@@ -10,6 +10,8 @@
 // 10. Kibice, część 1 (łatka 1.9): relacje kibiców pierwszych drużyn (zgody, układy, kosy) — ten sam świat i ziarno w obu
 //     trybach: ten sam profil meczu (kategoria, służby z ludzi świata, transparent), te same wpisy po pełnej kolejce z kosą
 //     i ze zgodą, ten sam stan s.kibiceRelacje; moduł engine/kibiceRelacje nie zna trybu, wołany ze wspólnych punktów silnika.
+// 11. Kibice, część 2 (łatka 1.10): rozróby i kary (rejestr zdarzeń), oprawy (strażnik unikalności), wędrująca oprawa — ten sam
+//     stan w obu trybach; moduł engine/trybunyKibicow nie zna trybu (pełny tester: scripts/latka110/tester.ts).
 //   npx tsx scripts/parytet-trybow/tester.ts [--sezony 5] [--tylko 10]
 import "../testy-gry/srodowisko"; // MUSI być pierwsze
 import fs from "node:fs"; import path from "node:path";
@@ -81,10 +83,27 @@ async function sekcjaKibiceRelacje() {
   }
 }
 
+async function sekcjaTrybuny() {
+  console.log("\n11. Kibice, część 2 (łatka 1.10) — oprawy, rozróby i kary, służby, wędrująca oprawa w obu trybach");
+  const { swiat } = await import("../latka19/scenariusz");
+  const { dalejDzien } = await import("../../src/engine/dzien");
+  const stan = (zawodnik: boolean) => { const s = swiat(1110, zawodnik); for (let d = 0; d < 35; d++) dalejDzien(s); return { t: JSON.stringify(s.trybunyKibicow), w: JSON.stringify(s.wedrujacaOprawa), n: s.trybunyKibicow?.zdarzenia.length ?? 0, k: s.trybunyKibicow?.kary.length ?? 0, h: s.trybunyKibicow?.hasze.length ?? 0 }; };
+  const m = stan(false), z = stan(true);
+  ok(m.n > 0 && m.h > 0, `po 35 dniach — zdarzenia: ${m.n}, kary: ${m.k}, projekty opraw: ${m.h}`);
+  ok(m.t === z.t, "ten sam rejestr zdarzeń i kar, te same projekty opraw (strażnik) w obu trybach");
+  ok(m.w === z.w, "ta sama trasa wędrującej oprawy w obu trybach");
+  const dir = path.join(GRA, "src/engine/trybunyKibicow");
+  const kod = fs.readdirSync(dir).filter((f) => f.endsWith(".ts")).map((f) => fs.readFileSync(path.join(dir, f), "utf8").replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "")).join("\n");
+  ok(!/karieraZawodnika|trybGry|czyKarieraZawodnika/.test(kod), "engine/trybunyKibicow nie rozróżnia trybów");
+  for (const [f, fn] of [["src/engine/sezon.ts", "rozrobySwiata"], ["src/engine/sezon.ts", "wedrujacaTydzien"], ["src/engine/oprawy.ts", "pokazWedrujaca"], ["src/engine/europa.ts", "kibiceUefa"], ["src/ui/zapis.ts", "zapewnijTrybuny"]])
+    ok(fs.readFileSync(path.join(GRA, f), "utf8").includes(fn), `wspólny punkt silnika ${f} woła ${fn} (oba tryby)`);
+}
+
 async function main() {
   const tylko = arg("tylko", "");
   if (!tylko || tylko === "9") await sekcjaLudzieSwiata();
   if (!tylko || tylko === "10") await sekcjaKibiceRelacje();
+  if (!tylko || tylko === "11") await sekcjaTrybuny();
   console.log(bledy.length ? `\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}` : "\nOK — parytet trybów zachowany");
   process.exit(bledy.length ? 1 : 0);
 }
