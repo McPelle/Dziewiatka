@@ -29,6 +29,7 @@ export const STYLE_PRACY: Record<StylPracy, { et: string; opis: string; wplyw: s
 export type StrojTrenera = PreferencjaStrojuTrenera["gora"];
 export const STROJE_LAWKI: [StrojTrenera, string][] = [["auto", "Wg szczebla i pogody"], ["garnitur", "Garnitur"], ["dres", "Dres klubowy"], ["kurtka", "Kurtka sztabu"], ["plaszcz", "Płaszcz"]];
 export const CZAPKI: [PreferencjaStrojuTrenera["czapka"], string][] = [["auto", "Wg pogody"], ["brak", "Bez czapki"], ["zimowa", "Czapka zimowa"], ["z daszkiem", "Czapka z daszkiem"]];
+export const POMPONY: [NonNullable<PreferencjaStrojuTrenera["pompon"]>, string][] = [["tak", "Z pomponem"], ["nie", "Bez pompona"]];
 export const SZALIKI: [PreferencjaStrojuTrenera["szalik"], string][] = [["auto", "Wg pogody"], ["tak", "Zawsze szalik"], ["nie", "Bez szalika"]];
 
 export type Przeszlosc = { typ: "odZera" } | { typ: "pilkarz"; szczebel: "amator" | "zawodowy"; pozycja?: string; lat?: number };

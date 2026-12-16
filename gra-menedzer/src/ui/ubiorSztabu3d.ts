@@ -10,7 +10,7 @@
 // Materiały i geometrie współdzielone (pamięć podręczna wg koloru) — zero alokacji na klatkę.
 import * as THREE from "three";
 import type { Klub, StanGry } from "../engine/types";
-import { kolorSztabu, napisNaKolorze, regulaminLawki, rozgrywkiLawki, ubiorSztabu, type RolaSztabuLawki, type UbiorSztabu, type WyposazenieLawki } from "../engine/generatorUbioru";
+import { kolorSztabu, napisNaKolorze, wzorCzapkiZimowej, regulaminLawki, rozgrywkiLawki, ubiorSztabu, type RolaSztabuLawki, type UbiorSztabu, type WyposazenieLawki } from "../engine/generatorUbioru";
 import type { Organizator } from "../engine/generatorUbioru";
 import { szczebelPoziomu } from "../engine/obsadaSedziowska";
 import { dataGry } from "../engine/extranet";
@@ -70,6 +70,16 @@ function opcjeBez(ub: UbiorSztabu): ReturnType<typeof opcjePostaciSztabu> {
 const MAT = new Map<string, THREE.Material>();
 const mat = (k: string, f: () => THREE.Material) => { let m = MAT.get(k); if (!m) { m = f(); m.userData.wspolny = true; MAT.set(k, m); } return m; };
 const GEO = new Map<string, THREE.BufferGeometry>();
+/** Dzianinowy prążek (pionowe żeberka) — DataTexture: działa w przeglądarce i w aplikacji (expo-gl) bez canvasu. */
+const _prazki = new Map<number, THREE.DataTexture>();
+function prazekDzianiny(zeberka: number, wys: number): THREE.DataTexture {
+  let t = _prazki.get(zeberka); if (t) return t;
+  const W = 128, H = 4, d = new Uint8Array(W * H * 4);
+  for (let x = 0; x < W; x++) { const f = 0.5 + 0.5 * Math.cos((x / W) * zeberka * Math.PI * 2); const v = Math.round(255 * (0.78 + 0.22 * f));
+    for (let y = 0; y < H; y++) d.set([v, v, v, 255], (y * W + x) * 4); }
+  t = new THREE.DataTexture(d, W, H); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, wys); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  _prazki.set(zeberka, t); return t;
+}
 const box = (x: number, y: number, z: number) => { const k = `${x}|${y}|${z}`; let g = GEO.get(k); if (!g) { g = new THREE.BoxGeometry(x, y, z); GEO.set(k, g); } return g; };
 function teksturaKrzyza(): THREE.Texture {
   const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!;
@@ -123,7 +133,7 @@ export function dodajAkcesoriaSztabu(p: Postac, ub: UbiorSztabu): THREE.Object3D
 
 /** Łatka 1.12: czapka (z daszkiem / zimowa) i szalik z ubioru sztabu — na kości głowy i szyi (wybór w kreatorze menedżera albo
  *  generator wg pogody). Wcześniej generator je wybierał, ale postać ich nie nosiła. Ponowne wywołanie podmienia elementy. */
-export function dodajCzapkeISzalik(p: Postac, ub: Pick<UbiorSztabu, "czapka" | "szalik" | "kolor" | "dodatek">): void {
+export function dodajCzapkeISzalik(p: Postac, ub: Pick<UbiorSztabu, "czapka" | "szalik" | "kolor" | "dodatek" | "pompon" | "barwyKlubu">): void {
   const r = p.rig; if (!r) return;
   const kolCz = ub.kolor === "#1c1f26" || ub.kolor === "#14161b" ? "#2a2e36" : ub.kolor;
   // z daszkiem — ta sama czapka co bramkarza (geometria i ustawienie nad kością głowy)
@@ -139,19 +149,17 @@ export function dodajCzapkeISzalik(p: Postac, ub: Pick<UbiorSztabu, "czapka" | "
     g.scale.setScalar(sK / (kosc.getWorldScale(new THREE.Vector3()).y || 1));
     g.traverse((o) => { (o as THREE.Mesh).castShadow = true; });
   };
-  if (ub.czapka === "zimowa" && glowa) { // czapka-beanie: obszerna kopuła zakrywająca włosy, gruby wywinięty ściągacz i pompon —
-    // kolor czytelny od przodu (ciemny strój formalny → czapka w barwie dodatku klubu), ściągacz i pompon w kontraście
-    const jasnosc = (h: string) => { const c = new THREE.Color(h); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; };
-    const korpus = jasnosc(ub.kolor) < 0.12 ? ub.dodatek : ub.kolor;
-    const kontrast = korpus.toLowerCase() === ub.dodatek.toLowerCase() || Math.abs(jasnosc(korpus) - jasnosc(ub.dodatek)) < 0.15 ? (jasnosc(korpus) > 0.6 ? "#1f2a44" : "#f2f2f2") : ub.dodatek;
+  if (ub.czapka === "zimowa" && glowa) { // czapka-beanie w barwach klubu (generatorUbioru/czapkaZimowa): obszerna kopuła zakrywająca
+    // włosy, wywinięty otok w barwie korpusu (ciemniejszy odcień), dzianinowy prążek, mały pompon w barwie dodatkowej albo bez
+    const wz = wzorCzapkiZimowej(ub, ub.pompon ?? true);
     const g = new THREE.Group(); g.name = "czapkaZimowa";
     const kop = GEO.get("beanie3") ?? (GEO.set("beanie3", new THREE.SphereGeometry(0.115, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.56).scale(0.93, 1.02, 1.13)), GEO.get("beanie3")!);
     const sciag = GEO.get("beanieS3") ?? (GEO.set("beanieS3", new THREE.CylinderGeometry(0.116, 0.118, 0.045, 22, 1, true).scale(0.93, 1, 1.13)), GEO.get("beanieS3")!);
-    const pompon = GEO.get("beanieP") ?? (GEO.set("beanieP", new THREE.IcosahedronGeometry(0.034, 1)), GEO.get("beanieP")!);
-    g.add(new THREE.Mesh(kop, mat(`czapka${korpus}`, () => new THREE.MeshStandardMaterial({ color: korpus, roughness: 0.95 }))));
-    const mK = mat(`czapkaS${kontrast}`, () => new THREE.MeshStandardMaterial({ color: kontrast, roughness: 0.95, side: THREE.DoubleSide }));
-    const s2 = new THREE.Mesh(sciag, mK); s2.position.y = -0.002; g.add(s2);
-    const pp = new THREE.Mesh(pompon, mK); pp.position.y = 0.115 * 1.02 + 0.018; g.add(pp);
+    const pompon = GEO.get("beanieP2") ?? (GEO.set("beanieP2", new THREE.IcosahedronGeometry(0.024, 1)), GEO.get("beanieP2")!);
+    g.add(new THREE.Mesh(kop, mat(`czapka${wz.korpus}`, () => new THREE.MeshStandardMaterial({ color: wz.korpus, roughness: 0.95, map: prazekDzianiny(26, 1), bumpMap: prazekDzianiny(26, 1), bumpScale: 0.6 }))));
+    const mO = mat(`czapkaO${wz.otok}`, () => new THREE.MeshStandardMaterial({ color: wz.otok, roughness: 0.95, side: THREE.DoubleSide, map: prazekDzianiny(44, 1), bumpMap: prazekDzianiny(44, 1), bumpScale: 0.8 }));
+    const s2 = new THREE.Mesh(sciag, mO); s2.position.y = -0.002; g.add(s2);
+    if (wz.pompon) { const mP = mat(`czapkaP${wz.pompon}`, () => new THREE.MeshStandardMaterial({ color: wz.pompon!, roughness: 1 })); const pp = new THREE.Mesh(pompon, mP); pp.position.y = 0.115 * 1.02 + 0.012; g.add(pp); }
     przypnij(glowa, g, 0.068, 0.016);
   }
   if (ub.szalik && szyja) { // szalik: pętla wokół szyi + dwa końce na piersi, w barwach (dodatek / kolor)

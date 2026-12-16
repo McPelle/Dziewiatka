@@ -26,6 +26,7 @@ import { nadrukiZawodnika, type NadrukiDruzyny } from "../kompletMeczowy/nadruki
 export { ZRODLA_UBIORU, zrodloUbioru } from "./zrodla";
 export * from "./lawka";
 export * from "./rekawiczki";
+export * from "./czapkaZimowa";
 
 export type RolaUbioru = "pole" | "bramkarz" | "rezerwowy" | "rezerwowyBramkarz" | "rozgrzewka" | "trening" | "portret";
 export type Opad = "deszcz" | "snieg" | null;

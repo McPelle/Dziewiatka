@@ -18,6 +18,7 @@ import { czesciDetalu } from "./zasobyBlender";
 import { dzisiaj } from "../../engine/dzien";
 const miesiacGry = (s: StanGry | null) => { try { return s ? dzisiaj(s).data.getMonth() + 1 : 9; } catch { return 9; } };
 import { materialMurawy, ustawMurawe, wariantKoszenia } from "./zasoby/murawa";
+import { ODSTEP_BAND, prostokatPokrywy, swiatloOpadu, type Opad } from "./pokrywaSniegu";
 import { rysujReklame, zaladujReklamy } from "./zasoby/reklamy";
 import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBramki";
 import { dodajSponsorowStadionu, ledBand, planBand, sponsorzyBand } from "./sponsorzyStadionu3d";
@@ -101,7 +102,7 @@ function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka =
     g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, rx, ry, los() * 3, 0, Math.PI * 2); g.fill();
     g.fillStyle = "rgba(230,240,255,0.18)"; g.beginPath(); g.ellipse(cx - rx * 0.2, cy - ry * 0.25, rx * 0.35, ry * 0.2, 0, 0, Math.PI * 2); g.fill(); // odbicie nieba
   }
-  if (snieg) { g.fillStyle = "rgba(245,248,255,0.55)"; g.fillRect(0, 0, W, H); }
+  if (snieg) { g.fillStyle = "rgba(245,248,255,0.85)"; g.fillRect(0, 0, W, H); } // pokrywa jednolita na całej płycie (jak w PBR)
   // linie boiska (ostre, z delikatną poświatą); w niższych ligach malowane wapnem — krzywe, szersze, z przerwami
   const cl = w.krzywe > 0 ? canvas(W, H) : null, gL = g; const gli = cl ? cl.getContext("2d")! : g;
   { const g = gli;
@@ -148,7 +149,7 @@ function teksturaOtoczeniaBoiska(snieg: boolean): THREE.CanvasTexture {
   const img = g.getImageData(0, 0, 256, 256);
   for (let i = 0; i < img.data.length; i += 4) { const n = (Math.random() - 0.5) * 18; img.data[i] += n * 0.5; img.data[i + 1] += n; img.data[i + 2] += n * 0.35; }
   g.putImageData(img, 0, 0);
-  if (snieg) { g.fillStyle = "rgba(245,248,255,0.6)"; g.fillRect(0, 0, 256, 256); }
+  if (snieg) { g.fillStyle = "rgba(245,248,255,0.85)"; g.fillRect(0, 0, 256, 256); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 6); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -384,7 +385,9 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   teren.rotation.x = -Math.PI / 2; teren.position.y = -0.02; teren.receiveShadow = true; grupa.add(teren);
   // murawa
   const zuzycie = s ? zuzycieMurawy(s, klub, nisko, o.deszcz || o.snieg) : 0.2;
-  const murawa = new THREE.Mesh(new THREE.PlaneGeometry(DL + 8, SZ + 6), new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }));
+  // murawa wokół boiska (pas do band i za nie — pokrywaSniegu: śnieg na całej płycie i wokół niej, każdy wymiar boiska)
+  const pokr = prostokatPokrywy(DL, SZ, !!ks.bieznia);
+  const murawa = new THREE.Mesh(new THREE.PlaneGeometry(pokr.dl, pokr.sz), new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }));
   murawa.rotation.x = -Math.PI / 2; murawa.receiveShadow = true; grupa.add(murawa);
   // pełna grafika: murawa PBR (zasoby/murawa.ts) — darń z map źdźbeł, pasy koszenia z połyskiem zależnym od kąta kamery,
   // jakość wg ligi, zużycie, błoto, kałuże, szron, śnieg; tryb lekki: dotychczasowa tekstura z canvasu
@@ -422,7 +425,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const sponsorzy = sponsorzyBand(s, klub, lokalne); // sponsorzyStadionu3d: umowy z nośnikiem „bandy” (aktywne), czysty stadion w pucharach
   const barierka = (() => { try { return planBand(s, klub).rodzaj === "banery"; } catch { return nisko; } })();
   let ledy: Ledy | undefined;
-  if (!barierka) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? 1.9 : 4, paletaBand(klub.nazwa, kol1, kol2)); oznaczWyposazenie(b.g, "bandy"); grupa.add(b.g); ledy = b.ledy; }
+  if (!barierka) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? ODSTEP_BAND.bieznia : ODSTEP_BAND.boki, paletaBand(klub.nazwa, kol1, kol2)); oznaczWyposazenie(b.g, "bandy"); grupa.add(b.g); ledy = b.ledy; }
   else {
     // barierki z rur (jedna scalona siatka zamiast ~80 osobnych)
     const g = new Geo(), rura = kolor(0x9aa0a6);
@@ -848,7 +851,9 @@ export function teksturaNieba(pora: "dzien" | "wieczor" | "noc", mgla: boolean):
 
 /** Światło sceny: dzień (słońce z cieniem), wieczór (niskie złote słońce, długie cienie + reflektory) albo noc pod reflektorami. */
 export interface SwiatlaSceny { slonce: THREE.DirectionalLight; hemi: THREE.HemisphereLight; kontra?: THREE.DirectionalLight; spoty: THREE.SpotLight[]; gwiazdy?: THREE.Points }
-export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: boolean, wieczor = false): SwiatlaSceny {
+/** `opad`: przy śniegu/deszczu niebo zaciągnięte — słońce przygaszone, cień słaby i rozmyty (pokrywaSniegu.swiatloOpadu). */
+export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: boolean, wieczor = false, opad?: Opad): SwiatlaSceny {
+  const so = swiatloOpadu(opad);
   const pora = noc ? "noc" : wieczor ? "wieczor" : "dzien";
   scena.background = teksturaNieba(pora, mgla);
   const horyzont = new THREE.Color(mgla ? 0xb9c2c8 : noc ? 0x1b2a4d : wieczor ? 0xe9a273 : 0xc4def3);
@@ -856,6 +861,7 @@ export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: 
   const hemi = new THREE.HemisphereLight(noc ? 0x6b7aa8 : wieczor ? 0xffc79a : 0xdfeeff, noc ? 0x1a2a1a : wieczor ? 0x4a3a2a : 0x445533, noc ? 0.55 : wieczor ? 0.7 : 0.9); scena.add(hemi);
   const slonce = new THREE.DirectionalLight(noc ? 0xfff4dd : wieczor ? 0xffa35a : 0xfff2d8, noc ? 1.6 : wieczor ? 2.6 : 2.4);
   if (noc) slonce.position.set(20, 90, 30); else if (wieczor) slonce.position.set(120, 32, 70); else slonce.position.set(60, 80, 45);
+  hemi.intensity *= so.hemi; if (!noc) slonce.intensity *= so.slonce; if (opad === "snieg") hemi.groundColor.set(0x9aa0a8); slonce.shadow.intensity = so.cienMaks; slonce.shadow.radius = so.promienCienia;
   slonce.castShadow = true; slonce.shadow.mapSize.set(lekka ? 1024 : 2048, lekka ? 1024 : 2048);
   const c = slonce.shadow.camera as THREE.OrthographicCamera; c.left = -75; c.right = 75; c.top = 55; c.bottom = -55; c.near = 10; c.far = 260; slonce.shadow.bias = -0.0004;
   scena.add(slonce);

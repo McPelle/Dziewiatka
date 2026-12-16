@@ -2,8 +2,9 @@
 // karty sekcji z wyraźnym tytułem, plakietki pozycji i ocen w skali kolorów, paski atrybutów,
 // kropki formy, siatki kafli ze statystykami, puste stany z ikoną i podpowiedzią.
 // Same widoki — żadnej logiki gry. Bez backdropFilter (wydajność iOS Safari).
-import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { MIN_ZAKLADKA, przewiniecieDoAktywnej, trybZakladek } from "./zakladkiUklad";
 import { animWejscie, CZCIONKA, K, KOLOR_POZ, plyta3D, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { Ikona, IkonaLubEmoji, IKONY } from "./Ikona";
@@ -165,15 +166,44 @@ export function WierszKarta({ lewy, tytul, meta, prawy, onPress, wyrozniony, prz
   return onPress ? <Pressable onPress={onPress} style={({ pressed }) => [styl, pressed && { backgroundColor: "rgba(255,255,255,0.08)" }]}>{tresc}</Pressable> : <View style={styl}>{tresc}</View>;
 }
 
-/** Segmentowy przełącznik zakładek wewnątrz ekranu (np. Kadra / Taktyka / Ustawienia). */
-export function Zakladki<T extends string>({ opcje, wartosc, na, styl }: { opcje: [T, string][]; wartosc: T; na: (v: T) => void; styl?: object }) {
+/** Segmentowy przełącznik zakładek wewnątrz ekranu (np. Kadra / Taktyka / Ustawienia). Gdy pełne nazwy się nie mieszczą
+ *  (zakladkiUklad.trybZakladek — np. 11 zakładek kariery zawodnika na telefonie), pasek przewija się poziomo: pełne nazwy
+ *  (z ikoną, jeśli podana), aktywna zakładka przewija się na środek. Jeden komponent dla kariery menedżera i zawodnika. */
+export function Zakladki<T extends string>({ opcje, wartosc, na, styl, ikony }: { opcje: [T, string][]; wartosc: T; na: (v: T) => void; styl?: object; ikony?: Partial<Record<T, string>> }) {
+  const { width } = useWindowDimensions();
+  const ramka = { marginHorizontal: 12, marginTop: 12, padding: 4, borderRadius: 14, backgroundColor: "rgba(7,12,20,0.75)", borderWidth: 1, borderColor: K.linia };
+  // szerokość wnętrza paska: ekran − marginesy (12 × 2) − padding (4 × 2) − ramka; z bocznym menu ekran jest szerszy — zwykle „rowne”
+  const tryb = trybZakladek(opcje.map(([, et]) => et), width - 24 - 10);
+  const pasek = useRef<{ scrollTo: (o: { x: number; animated?: boolean }) => void } | null>(null);
+  const poz = useRef<Record<string, { x: number; w: number }>>({});
+  const widok = useRef(0), calosc = useRef(0), pierwszy = useRef(true);
+  const przewin = (anim: boolean) => { const p = poz.current[wartosc]; if (!p || !widok.current) return; pasek.current?.scrollTo({ x: przewiniecieDoAktywnej(p.x, p.w, widok.current, calosc.current), animated: anim }); };
+  useEffect(() => { if (tryb === "przewijane") przewin(!pierwszy.current); }, [wartosc, tryb]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (tryb === "przewijane") return (
+    <View style={[ramka, { paddingHorizontal: 0 }, styl]}>
+      <ScrollView ref={pasek as never} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 4, gap: 2 }} accessibilityRole="tablist"
+        onLayout={(e) => { widok.current = e.nativeEvent.layout.width; przewin(false); }} onContentSizeChange={(w) => { calosc.current = w; przewin(false); }}>
+        {opcje.map(([v, et]) => {
+          const akt = v === wartosc, ik = ikony?.[v];
+          return (
+            <Pressable key={v} onPress={() => na(v)} accessibilityRole="tab" accessibilityState={{ selected: akt }} accessibilityLabel={et}
+              onLayout={(e) => { poz.current[v] = { x: e.nativeEvent.layout.x, w: e.nativeEvent.layout.width }; if (akt && pierwszy.current) { pierwszy.current = false; przewin(false); } }}
+              style={[{ minHeight: 40, minWidth: MIN_ZAKLADKA, borderRadius: 10, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 5, paddingHorizontal: 14 }, akt && st.chipAktywny]}>
+              {ik ? <Text style={{ fontSize: 14 }}>{ik}</Text> : null}
+              <Text style={{ color: akt ? M.naAkcencie : K.szary, fontSize: 13.5, fontWeight: "900", fontFamily: CZCIONKA }}>{et}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
   return (
-    <View style={[{ flexDirection: "row", marginHorizontal: 12, marginTop: 12, padding: 4, borderRadius: 14, backgroundColor: "rgba(7,12,20,0.75)", borderWidth: 1, borderColor: K.linia }, styl]}>
+    <View style={[{ flexDirection: "row" }, ramka, styl]}>
       {opcje.map(([v, et]) => {
         const akt = v === wartosc, gesto = opcje.length > 5;
         return (
           <Pressable key={v} onPress={() => na(v)} accessibilityRole="tab" accessibilityState={{ selected: akt }}
-            // 6+ zakładek (kariera zawodnika z „Świat”): szerokość wg długości etykiety i mniejsza czcionka — bez ucinania „Dzie…”
+            // 6+ zakładek, które się mieszczą: szerokość wg długości etykiety i mniejsza czcionka
             style={[{ flex: gesto ? undefined : 1, flexGrow: gesto ? et.length + 2 : 1, flexBasis: 0, minHeight: 40, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: gesto ? 2 : 4 }, akt && st.chipAktywny]}>
             <Text style={{ color: akt ? M.naAkcencie : K.szary, fontSize: gesto ? 12.5 : 14, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1}>{et}</Text>
           </Pressable>
