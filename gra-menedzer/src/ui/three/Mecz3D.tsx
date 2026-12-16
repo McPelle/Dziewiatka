@@ -237,7 +237,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
       if (pogPlan && wr && wr.sila > 0.05) { const sx = wiatrSx;
         pogPlan.wiatr = { ...pogPlan.wiatr, kier: [sx, 0], kmh: Math.max(pogPlan.wiatr.kmh, 14 + wr.sila * 32), porywy: Math.max(pogPlan.wiatr.porywy, 22 + wr.sila * 40) }; } }
     if (pogPlan) { ust = { ...ust, pogoda: pogPlan.pogoda }; if (pogPlan.jupitery.wlaczone && !ust.noc) wieczor = true; }
-    const swS = swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor);
+    const swS = swiatla(scena, ust.noc, ust.pogoda === "mgla", ust.lekka, wieczor, ust.pogoda === "snieg" || ust.pogoda === "deszcz" ? ust.pogoda : null);
     // hak sponsorów stadionu (sponsorzyStadionu3d): rozgrywki meczu przed budową stadionu — UEFA / PP od 1/4 → stadion „czysty”, reklamy z umów;
     // po budowie kontekst wraca do domyślnego (podgląd stadionu poza meczem nie dziedziczy pucharu)
     ustawMeczReklam(zewn?.opis?.dom ?? (meczKadry ? { rodzaj: "reprezentacja", nazwa: meczKadry.faza, kat: meczKadry.kat } : m));

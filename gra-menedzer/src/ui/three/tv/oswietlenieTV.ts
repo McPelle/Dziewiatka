@@ -5,6 +5,7 @@
 // gęstość cienia 2–5× większa niż przy jednej mapie na cały stadion, a cień trybuny i tak pada poprawnie (trybuna leży na promieniu
 // do słońca, więc mieści się w tej samej kolumnie kamery cienia). Do tego tania mgła warstwowa (3 płaty z szumem w shaderze).
 import * as THREE from "three";
+import { swiatloOpadu } from "../pokrywaSniegu";
 import type { SwiatlaSceny } from "../stadion3d";
 import { barwaSlonca, orientacjaBoiska, polozenieSlonca, poraZeSlonca, temperaturaMeczu, type PolozenieSlonca, type Pora } from "./slonce";
 
@@ -126,6 +127,7 @@ export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswi
     s.position.copy(k).multiplyScalar(200); s.target.position.set(0, 0, 0); if (!s.target.parent) scena.add(s.target);
     s.shadow.intensity = Math.max(0.15, 1 - pochmurno * 0.85) * (wys > 2 * RAD ? 1 : 0.35); // pochmurnie: cienie słabe i rozmyte
     s.shadow.radius = pochmurno > 0.6 ? 4 : 1.5;
+    if (o.pogoda === "snieg" || o.pogoda === "deszcz") { const so = swiatloOpadu(o.pogoda); s.shadow.intensity = Math.min(s.shadow.intensity, so.cienMaks); s.shadow.radius = Math.max(s.shadow.radius, so.promienCienia); } // opad: bez ostrego cienia trybuny na płycie
     // niebo oświetla: w pochmurny dzień rozproszone światło przejmuje rolę słońca
     const h = sw.hemi; h.intensity = (pora === "dzien" ? 0.85 : pora === "zlota" ? 0.68 : 0.45) * (1 + pochmurno * 0.55);
     h.color.set(pora === "dzien" ? 0xdcecff : pora === "zlota" ? 0xffd2a8 : 0x8a90c0).lerp(new THREE.Color(0xd8dde2), pochmurno * 0.7);

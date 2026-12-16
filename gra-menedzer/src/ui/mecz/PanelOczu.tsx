@@ -4,13 +4,16 @@
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import type { MeczLive } from "../../engine/meczNaZywo";
-import { IKONA_DECYZJI, NAZWA_DECYZJI, minutyNaZywo, notaNaZywo, kondycjaNaZywo, type Decyzja } from "../../engine/silnikSymulacja/decyzje";
+import { IKONA_DECYZJI, NAZWA_DECYZJI, minutyNaZywo, notaNaZywo, kondycjaNaZywo, type Decyzja, type MomentDecyzji } from "../../engine/silnikSymulacja/decyzje";
+import { ocenaSzansy, type OcenaSzansy } from "../../engine/silnikSymulacja/ocenaSzansy";
 import { CZCIONKA, K, st } from "../styl";
 import { M } from "../motyw";
 import { dec } from "../format";
 
 const proc = (p: number) => `${Math.round(p * 100)}%`;
-const kolorSzansy = (p: number, strzal: boolean) => (strzal ? (p >= 0.25 ? K.zielony : p >= 0.1 ? M.akcent : K.czerwony) : p >= 0.6 ? K.zielony : p >= 0.4 ? M.akcent : K.czerwony);
+/** Kolor szansy wg wartości (silnikSymulacja/ocenaSzansy) — stały, niezależny od motywu klubu (akcent bywa czerwony). */
+const KOLOR_OCENY: Record<OcenaSzansy, string> = { dobra: K.zielony, srednia: "#f2c230", slaba: K.czerwony };
+const kolorSzansy = (p: number, rodzaj: Decyzja, typ: MomentDecyzji["typ"]) => KOLOR_OCENY[ocenaSzansy(p, rodzaj, typ)];
 
 /** Pasek z notą na żywo, kondycją, minutami i bilansem decyzji śledzonego zawodnika. */
 export function HudOczu({ s, m }: { s: StanGry; m: MeczLive }) {
@@ -29,11 +32,11 @@ export function HudOczu({ s, m }: { s: StanGry; m: MeczLive }) {
       </View>
       <View style={{ alignItems: "center", minWidth: 54 }}>
         <Text style={[st.maly, { fontSize: 9.5 }]}>NOTA</Text>
-        <Text testID="nota-na-zywo" style={{ color: nota == null ? K.szary : nota >= 7.5 ? K.zielony : nota < 5.5 ? K.czerwony : M.akcent, fontSize: 20, fontWeight: "900", fontFamily: CZCIONKA }}>{nota == null ? "–" : dec(nota, 1)}<Text style={{ fontSize: 11, color: trend > 0.05 ? K.zielony : trend < -0.05 ? K.czerwony : K.szary }}>{trend > 0.05 ? " ▲" : trend < -0.05 ? " ▼" : ""}</Text></Text>
+        <Text testID="nota-na-zywo" style={{ color: nota == null ? K.szary : nota >= 7.5 ? K.zielony : nota < 5.5 ? K.czerwony : KOLOR_OCENY.srednia, fontSize: 20, fontWeight: "900", fontFamily: CZCIONKA }}>{nota == null ? "–" : dec(nota, 1)}<Text style={{ fontSize: 11, color: trend > 0.05 ? K.zielony : trend < -0.05 ? K.czerwony : K.szary }}>{trend > 0.05 ? " ▲" : trend < -0.05 ? " ▼" : ""}</Text></Text>
       </View>
       <View style={{ flex: 1 }}>
         <Text style={[st.maly, { fontSize: 9.5 }]}>KONDYCJA {kond}%</Text>
-        <View style={{ height: 6, borderRadius: 3, backgroundColor: K.karta2, marginTop: 2 }}><View style={{ width: `${kond}%`, height: 6, borderRadius: 3, backgroundColor: kond < 55 ? K.czerwony : kond < 70 ? M.akcent : K.zielony }} /></View>
+        <View style={{ height: 6, borderRadius: 3, backgroundColor: K.karta2, marginTop: 2 }}><View style={{ width: `${kond}%`, height: 6, borderRadius: 3, backgroundColor: kond < 55 ? K.czerwony : kond < 70 ? KOLOR_OCENY.srednia : K.zielony }} /></View>
       </View>
     </View>
   );
@@ -55,9 +58,9 @@ export function DecyzjaOczu({ s, m, onWybor }: { s: StanGry; m: MeczLive; onWybo
       <Text style={[st.maly, { marginBottom: 6 }]}>{mo.minTxt}{ryw ? ` · ${mo.typ === "karny" ? "bramkarz" : "rywal"}: ${ryw.nazwisko}` : ""}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {mo.opcje.map((op) => (
-          <Pressable key={op.rodzaj} testID={`decyzja-${op.rodzaj}`} onPress={() => onWybor(op.rodzaj)} style={{ flexGrow: 1, minWidth: 96, minHeight: 44, paddingVertical: 6, paddingHorizontal: 9, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: kolorSzansy(op.szansa, op.rodzaj === "strzal" || mo.typ === "karny") }}>
+          <Pressable key={op.rodzaj} testID={`decyzja-${op.rodzaj}`} onPress={() => onWybor(op.rodzaj)} style={{ flexGrow: 1, minWidth: 96, minHeight: 44, paddingVertical: 6, paddingHorizontal: 9, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: kolorSzansy(op.szansa, op.rodzaj, mo.typ) }}>
             <Text style={{ color: K.tekst, fontWeight: "900", fontSize: 13, fontFamily: CZCIONKA }}>{IKONA_DECYZJI[op.rodzaj]} {op.nazwa}</Text>
-            <Text style={{ color: kolorSzansy(op.szansa, op.rodzaj === "strzal" || mo.typ === "karny"), fontWeight: "800", fontSize: 12 }}>{op.rodzaj === "strzal" || mo.typ === "karny" ? "gol" : "udane"} {proc(op.szansa)}</Text>
+            <Text style={{ color: kolorSzansy(op.szansa, op.rodzaj, mo.typ), fontWeight: "800", fontSize: 12 }}>{op.rodzaj === "strzal" || mo.typ === "karny" ? "gol" : "udane"} {proc(op.szansa)}</Text>
             <Text style={[st.maly, { fontSize: 10 }]} numberOfLines={2}>{op.opis}</Text>
           </Pressable>
         ))}

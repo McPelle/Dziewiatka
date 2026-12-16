@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Image, Platform, View, type ImageSourcePropType } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { AppState, Image, Platform, View, type ImageSourcePropType } from "react-native";
+import { naWznowienie, odstepPonowienia, widokHerbu, wznowHerby } from "./herbPonawianie";
 import { HERBY } from "../data/herby";
 import { HERBY_OBCE } from "../data/herbyObce";
 import { HERB_PO_NAZWIE } from "../data/herbyNazwy";
@@ -50,7 +51,7 @@ export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?
     return (
       // na webie box-shadow rysował jasny kwadrat wokół pola herbu — tam poświata idzie po kształcie (drop-shadow wg kanału alfa)
       <View style={[{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }, bezPoswiaty ? null : Platform.OS === "web" ? ({ filter: "drop-shadow(0 0 1.5px rgba(255,255,255,0.45))" } as object) : { shadowColor: "#ffffff", shadowOpacity: 0.55, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } }]}>
-        <HerbObraz zrodlo={zrodlo} klub={klub} rozmiar={rozmiar} />
+        <HerbObraz zrodlo={zrodlo} rozmiar={rozmiar} />
       </View>
     );
   }
@@ -60,27 +61,44 @@ export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?
   return <HerbGenerowany nazwa={nazwa} tlo={tlo} akcent={akcent} rok={klub.zalozony ?? rokZalozenia(nazwa)} rozmiar={rozmiar} projekt={klub.herbProjekt} />;
 }
 
-/** Obraz herbu z ponowieniem: gdy pobranie się nie uda (np. chwilowy limit serwera), próbuje jeszcze 3 razy z przerwą,
- *  a potem pokazuje herb proceduralny w barwach klubu — nigdy puste pole. */
-function HerbObraz({ zrodlo, klub, rozmiar }: { zrodlo: ImageSourcePropType; klub: Klub; rozmiar: number }) {
-  const [proba, setProba] = useState(0);
-  if (proba > 3) {
-    const nazwa = nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa;
-    const [tlo, akcent] = barwyKlubu(nazwa);
-    return <HerbGenerowany nazwa={nazwa} tlo={tlo} akcent={akcent} rok={klub.zalozony ?? rokZalozenia(nazwa)} rozmiar={rozmiar} projekt={klub.herbProjekt} />;
-  }
+// zdarzenia wznowienia (raz na aplikację): powrót na pierwszy plan (AppState — iOS, Android, web) i odzyskanie sieci (web: „online”)
+let _podpieto = false;
+function podepnijWznowienie() {
+  if (_podpieto) return; _podpieto = true;
+  try { AppState.addEventListener("change", (st) => { if (st === "active") wznowHerby(); }); } catch { /* środowisko bez AppState */ }
+  if (Platform.OS === "web" && typeof window !== "undefined") window.addEventListener("online", () => wznowHerby());
+}
+
+/** Neutralny cień tarczy — pole herbu w czasie ponawiania pobrania (bez inicjałów i barw: to nie jest herb). */
+function CienTarczy({ rozmiar }: { rozmiar: number }) {
+  return <View accessibilityLabel="Herb" style={{ width: rozmiar * 0.78, height: rozmiar * 0.9, borderTopLeftRadius: rozmiar * 0.12, borderTopRightRadius: rozmiar * 0.12, borderBottomLeftRadius: rozmiar * 0.4, borderBottomRightRadius: rozmiar * 0.4, backgroundColor: "rgba(255,255,255,0.08)", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)" }} />;
+}
+
+/** Obraz herbu z ponowieniem (herbPonawianie): po błędzie pobrania ponawia z narastającym odstępem (1 s, 3 s, 10 s, potem co 30 s)
+ *  i od razu po powrocie aplikacji na pierwszy plan / odzyskaniu sieci; w czasie oczekiwania — neutralny cień tarczy. Oryginał
+ *  nigdy nie zamienia się na stałe w herb generowany. */
+function HerbObraz({ zrodlo, rozmiar }: { zrodlo: ImageSourcePropType; rozmiar: number }) {
+  const [bledy, setBledy] = useState(0), [proba, setProba] = useState(0), [wczytany, setWczytany] = useState(false);
+  const zegar = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (zegar.current) clearTimeout(zegar.current); }, []);
+  useEffect(() => {
+    if (bledy === 0 || wczytany) return;
+    podepnijWznowienie();
+    const ponow = () => { if (zegar.current) { clearTimeout(zegar.current); zegar.current = null; } setProba((p) => p + 1); };
+    const odpinanie = naWznowienie(ponow);
+    zegar.current = setTimeout(ponow, odstepPonowienia(bledy));
+    return () => { odpinanie(); if (zegar.current) { clearTimeout(zegar.current); zegar.current = null; } };
+  }, [bledy, wczytany]);
   const src: ImageSourcePropType = proba > 0 && typeof zrodlo === "object" && zrodlo && "uri" in (zrodlo as object)
     ? { ...(zrodlo as { uri: string }), uri: (zrodlo as { uri: string }).uri + ((zrodlo as { uri: string }).uri.includes("?") ? "&" : "?") + "p=" + proba }
     : zrodlo;
-  const obraz = <Image key={proba} source={src} style={proba > 0 ? { position: "absolute", width: "100%", height: "100%" } : { width: "100%", height: "100%" }} resizeMode="contain"
-    onError={() => setTimeout(() => setProba((p) => p + 1), 1500 * (proba + 1))} />;
-  if (proba === 0) return obraz;
-  // po pierwszym błędzie (np. 404 po podmianie pliku w trakcie budowy) od razu herb proceduralny pod spodem — udane ponowienie go przykryje
-  const nazwa = nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa;
-  const [tlo, akcent] = barwyKlubu(nazwa);
+  const widok = widokHerbu({ maOryginal: true, bledy, wczytany });
+  const obraz = <Image key={proba} source={src} style={widok === "cien" ? { position: "absolute", width: "100%", height: "100%" } : { width: "100%", height: "100%" }} resizeMode="contain"
+    onLoad={() => setWczytany(true)} onError={() => { setWczytany(false); setBledy((b) => b + 1); }} />;
+  if (widok === "obraz") return obraz;
   return (
     <View style={{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }}>
-      <HerbGenerowany nazwa={nazwa} tlo={tlo} akcent={akcent} rok={klub.zalozony ?? rokZalozenia(nazwa)} rozmiar={rozmiar} projekt={klub.herbProjekt} />
+      <CienTarczy rozmiar={rozmiar} />
       {obraz}
     </View>
   );
