@@ -142,6 +142,9 @@ export interface MeczLive {
   tlo?: boolean;
   /** Blok obu drużyn w tej minucie: linia obrony, pierwsza linia pressingu, kompaktowość (engine/silnikSymulacja/blok) — dla 3D. */
   blok?: { dom: import("./silnikSymulacja/typy").BlokDruzyny; gosc: import("./silnikSymulacja/typy").BlokDruzyny };
+  /** łatka 1.11.1: sekwencja ostatniej minuty połowy (przed wyzerowaniem na środek boiska) — 3D dogrywa ją przed zmianą stron,
+   *  żeby strzały i gole z tej minuty były widoczne (JEDEN SILNIK: obraz = symulacja). Tylko odczyt, bez wpływu na wynik. */
+  sekwencjaKonca?: { polowa: number; sek: PunktAkcji[] };
   /** Ostatnia ocena spalonego z pozycji (linie VAR / asystenta w 3D). */
   spalonyTeraz?: import("./silnikSymulacja/typy").OcenaSpalonego & { min: number; strona: "dom" | "gosc" };
   /** Trener AI: ile razy zmieniał ustawienie w tym meczu (klucz = id klubu). */
@@ -320,6 +323,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   if (m.koniec) return false;
   PEW = (m.pewnosc ??= {});
   m.wazne = null;
+  if (m.sekwencjaKonca) m.sekwencjaKonca = undefined;
   m.min++;
   if (m.karne) { m.min--; krokKarnych(s, m); return false; }
   // doliczony czas z przebiegu połowy (gole, zmiany, kontuzje, VAR, incydenty, gra na czas) — ogłaszany w 45./90./105./120. minucie
@@ -766,6 +770,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     m.komentarz.unshift({ min: "45'", typ: "info", tekst: `⏸ Koniec pierwszej połowy. ${s.kluby[m.dom.klubId].nazwa} ${m.gd}:${m.gg} ${s.kluby[m.gosc.klubId].nazwa}. Drużyny schodzą do szatni.` });
     for (const z of [m.dom, m.gosc]) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.min(100, p.kondycja + 3); }
     { const r2: "dom" | "gosc" = m.losowanie ? (m.losowanie.rozpoczyna === "dom" ? "gosc" : "dom") : "gosc"; // Przepis 8.1: 2. połowę rozpoczyna druga drużyna
+      if (!m.tlo) m.sekwencjaKonca = { polowa: 1, sek: m.sekwencja };
       m.sekwencja = [{ x: 50, y: 50 }]; m.pilka = { x: 50, y: 50, strona: r2 }; }
     m.wazne = { typ: "przerwa", tekst: "Przerwa — mowa w szatni" };
   } else if (m.polowa === 2 && m.min >= kon2 && m.puchar && !m.puchar.remis && m.gd + (m.puchar.bilans?.d ?? 0) === m.gg + (m.puchar.bilans?.g ?? 0)) {
@@ -778,12 +783,14 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       for (const z of [m.dom, m.gosc]) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.min(100, p.kondycja + 2); }
       let r3: "dom" | "gosc" = "dom";
       try { const ld = losowanieKapitanow(s, m.dom.klubId, m.gosc.klubId, m.dom.naBoisku, m.gosc.naBoisku, { poziom: m.poziom, puchar: true, dogrywka: true }); m.losowanieDogrywki = ld; r3 = ld.rozpoczyna; for (const t of ld.teksty) m.komentarz.unshift({ min: "90'", typ: "info", tekst: t }); } catch { /* kapitanowie — dodatek */ }
+      if (!m.tlo) m.sekwencjaKonca = { polowa: 2, sek: m.sekwencja };
       m.sekwencja = [{ x: 50, y: 50 }]; m.pilka = { x: 50, y: 50, strona: r3 };
       m.wazne = { typ: "przerwa", tekst: "Dogrywka!" };
     } else startKarnych(s, m, "Regulamin rozgrywek: przy remisie od razu rzuty karne.");
   } else if (m.polowa === 3 && m.min >= kon3) {
     m.polowa = 4; m.min = 105;
     m.komentarz.unshift({ min: "105'", typ: "info", tekst: `🔄 Zmiana stron w dogrywce. ${m.gd}:${m.gg}.` });
+    if (!m.tlo) m.sekwencjaKonca = { polowa: 3, sek: m.sekwencja };
     m.sekwencja = [{ x: 50, y: 50 }]; m.pilka = { x: 50, y: 50, strona: m.losowanieDogrywki ? (m.losowanieDogrywki.rozpoczyna === "dom" ? "gosc" : "dom") : "gosc" };
   } else if (m.polowa === 4 && m.min >= kon4 && m.gd + (m.puchar?.bilans?.d ?? 0) === m.gg + (m.puchar?.bilans?.g ?? 0)) {
     m.min = 120; startKarnych(s, m, "Dogrywka nie przyniosła rozstrzygnięcia.");
