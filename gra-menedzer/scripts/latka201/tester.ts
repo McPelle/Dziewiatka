@@ -159,7 +159,7 @@ function karieraZawodnika(nazwa: string, sciezka: string, start: TypStartu, wybo
       wymuszono = false;
       // zapis i wczytanie: stan szatni przeżywa zapis
       const t = JSON.stringify(s); const w2 = przygotujZTekstu(t);
-      if (JSON.stringify(w2.szatnia ?? null) !== JSON.stringify(s.szatnia ?? null)) R.dodaj("zapis/wczytanie zmienia stan szatni"); s = w2;
+      if (JSON.stringify(w2.szatnia ?? null) !== JSON.stringify(s.szatnia ?? null)) R.dodaj("zapis/wczytanie zmienia stan szatni"); s = w2; z = mojZawodnik(s); // po wczytaniu — nowy obiekt zawodnika
     }
     const mecze: MeczZawodnika[] = r.mecze ?? (r.mecz ? [r.mecz] : []);
     for (const m of mecze) {
@@ -207,7 +207,7 @@ function karieraZawodnika(nazwa: string, sciezka: string, start: TypStartu, wybo
         if (w.decyzja === "odmowa" && z.morale > m0) R.dodaj("odmowa trenera podniosła morale");
         if (w.decyzja === "obietnica" && z.obietnica?.typ !== "minuty") R.dodaj("obietnica minut nie zapisana");
         if (p.temat === "rola" && p.rola === "karne" && w.decyzja === "zgoda" && s.wykonawcy?.karne !== id) R.dodaj("zgoda na karne, a wykonawcą jest ktoś inny");
-        if (p.temat === "pozycja" && w.decyzja === "zgoda" && !z.naukaPozycji) R.dodaj("zgoda na przekwalifikowanie bez nauki pozycji");
+        if (p.temat === "pozycja" && w.decyzja === "zgoda" && !z.naukaPozycji) R.dodaj(`zgoda na przekwalifikowanie bez nauki pozycji (${p.poz}; skutki: ${w.skutki.join(" | ")}; klub ${z.klubId} vs ${s.mojKlub}; poz ${z.poz}${(z.pozycjeDodatkowe ?? []).join(",")})`);
         const again = rozpatrzProsbe(s, id, p, ton);
         if (typeof again !== "string") R.dodaj("druga rozmowa w tym samym tygodniu przeszła");
         break;
