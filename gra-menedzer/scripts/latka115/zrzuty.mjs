@@ -51,6 +51,8 @@ if (!process.argv.includes("--bez-meczu")) {
   for (const t of ["Pomiń", "Rozpocznij mecz"]) { await p.getByText(t).first().click({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(2500); }
   await p.getByText("Pomiń").first().click({ timeout: 5000 }).catch(() => {});
   await p.waitForTimeout(8000);
+  // wyjście drużyn i ceremonia przed gwizdkiem trwają — cieszynka (zbliżenie pleców) działa dopiero w grze
+  for (let i = 0; i < 12; i++) { const gra = await p.evaluate(() => !/Wyjście|wychodzą|ceremoni/i.test(document.body.innerText) && /\b[1-9]\d?'/.test(document.body.innerText)).catch(() => false); if (gra) break; await p.waitForTimeout(5000); }
   let f = null;
   if (okM) {
     // cieszynka „nazwisko” (strzelec pokazuje napis na plecach) z kamerą zawodnika — plecy z napisem nad numerem

@@ -3,7 +3,8 @@
 //    (małe obiekty, np. 2–3 tys. miejsc) zakrywał dół kadru i bliższą linię boczną;
 //  • otoczenie za schowaną trybuną (drzewa, domy, płoty, lampy) — przed klinem kamery TV (src/ui/three/klinKameryTV.ts)
 //    pasek drzew i dachów wchodził w dół kadru (Wigry Suwałki, Stal II Brzeg). Promień, który trafia w otoczenie, liczy się
-//    tylko wtedy, gdy punkt trafienia NIE jest wycięty klinem (tak jak shader w grze).
+//    tylko wtedy, gdy punkt trafienia NIE jest wycięty klinem (tak jak shader w grze); osobno dolny pas kadru (pod linią
+//    boczną) — żadnych drzew, domów ani aut wyżej niż 1 m nad ziemią.
 // Kamera jak w grze: obiekt < 1500 miejsc — rusztowanie tuż za linią (0, 9, SZ/2+13), większy — trybuna główna (0, 24, SZ/2+46);
 // lista domyślna sprawdza też start meczu (0, 30, SZ/2+52).
 //   npx tsx scripts/latka116/kameraTV.ts ["Klub:pojemność" …]       — wybrane obiekty
@@ -62,6 +63,13 @@ const DOMYSLNE = ["Wigry Suwałki:2910", "Stal II Brzeg:0", "Gryf Wejherowo:2500
         if (!h) continue;
         const opis = `${h.object.name || h.object.parent?.name || "?"}@x${p.x.toFixed(0)},z${p.z.toFixed(0)} (y ${h.point.y.toFixed(1)}, z ${h.point.z.toFixed(0)})`;
         if (wOt.has(h.object)) trafO.add(opis); else trafT.add(opis);
+      }
+      // dolny pas kadru (pod bliższą linią boczną): nic z otoczenia wyżej niż 1 m nad ziemią, co nie jest wycięte klinem
+      const ndc = new THREE.Vector2();
+      for (let yy = -0.98; yy <= -0.5; yy += WSZYSTKIE ? 0.16 : 0.08) for (let xx = -0.95; xx <= 0.95; xx += WSZYSTKIE ? 0.19 : 0.095) {
+        rc.setFromCamera(ndc.set(xx, yy), cam); rc.far = 900;
+        const h = rc.intersectObjects(cele, false).find((q: any) => /^trybun/.test(q.object.name ?? "") || (wOt.has(q.object) && !(q.object.material?.clippingPlanes && klin?.wyciety(q.point))));
+        if (h && wOt.has(h.object) && h.point.y > 1 && h.point.z > SZ / 2 + 3) trafO.add(`dół kadru: ${h.object.name || h.object.parent?.name || "?"} (y ${h.point.y.toFixed(1)}, z ${h.point.z.toFixed(0)})`);
       }
     }
     klin?.ustaw(null);
