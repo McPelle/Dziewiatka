@@ -67,7 +67,7 @@ export function zasiejKadrowiczow(s: StanGry, st: StanReprezentacji, rJ: number)
     const r = rokZDaty(dataUr) ?? rJ - 20; const wiek = rJ - r;
     const katMax = (Object.keys(czapki) as Kat[])[0] ?? "A";
     st.poza[id] = { id, dna: dnaOsoby("zawodnik", id), imie, nazwisko: reszta.join(" "), dataUr: dataUr.replace("??.??.", "01.07."), poz, klub: plKlub(klub), kraj: kraj || undefined,
-      umiej: ovrZagranicznego(klub, kraj || "Polska", wiek, czapki.A?.[0] ?? 0, katMax), realny: true, czapki: { ...czapki }, zrodlo: "Wikipedia / PZPN (2026)" };
+      umiej: ovrZagranicznego(klub, kraj || "Polska", wiek, czapki.A?.[0] ?? 0, katMax), realny: true, czapki: Object.fromEntries(Object.entries(czapki).map(([k, v]) => [k, [...(v as [number, number])]])) as typeof czapki, zrodlo: "Wikipedia / PZPN (2026)" }; // łatka 1.13: głęboka kopia — występy w grze nie mogą zmieniać danych modułu (nowa gra w tej samej sesji = ten sam świat)
   }
 }
 

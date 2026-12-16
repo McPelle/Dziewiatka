@@ -43,8 +43,9 @@ export function ustawSklad(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, 
   const ludzie = (zg.powolani ?? []).filter((p) => !p.rez && !(zg.zwolnieni ?? []).some((x) => x.id === p.id)).map((p) => osobaK(s, st, p.id)).filter((o): o is OsobaK => !!o)
     .filter((o) => !(o.z && o.z.kontuzja > 0) && !(o.p?.uraz && o.p.uraz >= m.data) && !pauzuje(st, roz, m, o.id));
   const r = losStaly(s, `sklad|${m.id}`);
-  // gracz-selekcjoner z włączonym AUTO: asystent (generatorTaktyki) ustawia XI i ławkę wg przepisów meczu reprezentacji
-  if (st.gracz?.kat === m.kat && s.taktyka?.auto && hakiAsystenta.kadra) {
+  // łatka 1.13 — asystent AUTO A–Z (generatorTaktyki/druzynaAZ): XI, ławka i role wg przepisów meczu reprezentacji ustawia
+  // ten sam moduł dla selekcjonera AI i gracza-selekcjonera z AUTO (gracz-selekcjoner bez AUTO — dotychczasowy dobór niżej)
+  if ((st.gracz?.kat !== m.kat || s.taktyka?.auto) && hakiAsystenta.kadra) {
     const as = hakiAsystenta.kadra(s, ludzie.map((o) => ({ id: o.id, poz: o.poz, umiej: o.umiej, forma: o.forma, kondycja: o.z?.kondycja, nazwisko: o.nazwisko })), roz.typ === "towarzyskie" || roz.typ === "turniej-towarzyski");
     const po = (ids: string[]) => ids.map((id) => ludzie.find((o) => o.id === id)).filter((o): o is OsobaK => !!o);
     if (as && as.xi.length === 11) { m.odprawa = as.zdania; return { xi: po(as.xi), lawka: po(as.lawka) }; }
@@ -65,7 +66,9 @@ export interface WynikMeczuPL { m: MeczR; debiuty: string[]; urazy: { id: string
 export function rozegrajMeczPolski(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR, m: MeczR, zg: ZgrupowanieR | undefined): WynikMeczuPL {
   const kat = m.kat; const def = KADRY[kat];
   const r = losStaly(s, `mecz|${m.id}`);
-  const { xi, lawka } = zg ? ustawSklad(s, st, zg, roz, m) : { xi: [], lawka: [] };
+  const nz = m.naZywo; // łatka 1.13: mecz obejrzany na żywo — skład, strzelcy i kartki z meczu (naZywo.ts)
+  const osoby = (ids: string[]) => ids.map((id) => osobaK(s, st, id)).filter((o): o is OsobaK => !!o);
+  const { xi, lawka } = nz ? { xi: osoby(nz.xi), lawka: osoby(nz.zagrali.filter((id) => !nz.xi.includes(id))) } : zg ? ustawSklad(s, st, zg, roz, m) : { xi: [], lawka: [] };
   const xiOvr = xi.length ? xi.reduce((a, o) => a + o.umiej + o.forma * 0.3, 0) / xi.length - (11 - xi.length) * 2.5 : REF_XI[kat] - 4;
   const sPL = silaPolski(kat, xiOvr);
   const plDom = m.dom === "Polska";
@@ -75,13 +78,17 @@ export function rozegrajMeczPolski(s: StanGry, st: StanReprezentacji, roz: Rozgr
     m.gd = w.gd; m.gg = w.gg; if (w.karne) m.karne = w.karne;
   }
   // zmiany: 3–5 z ławki (w młodszych kadrach więcej)
-  const ileZmian = Math.min(lawka.length, kat === "A" || kat === "U21" ? r.int(3, def.zmiany) : r.int(4, def.zmiany));
-  const zmiennicy = r.tasuj(lawka.filter((o) => o.poz !== "BR").slice(0, ileZmian + 2)).slice(0, ileZmian);
+  const ileZmian = nz ? lawka.length : Math.min(lawka.length, kat === "A" || kat === "U21" ? r.int(3, def.zmiany) : r.int(4, def.zmiany));
+  const zmiennicy = nz ? lawka : r.tasuj(lawka.filter((o) => o.poz !== "BR").slice(0, ileZmian + 2)).slice(0, ileZmian);
   const grali = [...xi, ...zmiennicy];
   m.sklad = grali.map((o) => o.id);
   const nasze = plDom ? m.gd! : m.gg!;
   const strzelcy: string[] = [];
-  if (!m.realny || !(plDom ? m.sd : m.sg)?.length) {
+  if (nz) {
+    strzelcy.push(...nz.strzelcy);
+    const nazw = strzelcy.map((id) => (id === "sam." ? "gol samobójczy" : osobaK(s, st, id)?.nazwisko ?? "?"));
+    if (plDom) m.sd = nazw; else m.sg = nazw;
+  } else if (!m.realny || !(plDom ? m.sd : m.sg)?.length) {
     for (let i = 0; i < nasze; i++) {
       if (r.szansa(0.03)) { strzelcy.push("sam."); continue; }
       const st0 = r.wazone(grali, (o) => ({ NAP: 5, POM: 2.2, OBR: 0.6, BR: 0.005 })[o.poz] * Math.max(4, o.umiej - 45) * (xi.includes(o) ? 1 : 0.45)) ?? grali[0];
@@ -94,8 +101,8 @@ export function rozegrajMeczPolski(s: StanGry, st: StanReprezentacji, roz: Rozgr
     for (const n of (plDom ? m.sd : m.sg) ?? []) { const o = grali.find((x) => x.nazwisko === n.replace(/^sam\. .*/, "")); if (o) strzelcy.push(o.id); }
   }
   // kartki
-  m.kartki = [];
-  for (const o of grali) { const p = xi.includes(o) ? 0.075 : 0.035; if (r.szansa(p * (o.poz === "OBR" ? 1.4 : o.poz === "BR" ? 0.4 : 1))) m.kartki.push({ id: o.id, k: r.szansa(0.035) ? "C" : "Z" }); }
+  m.kartki = nz ? [...nz.kartki] : [];
+  if (!nz) for (const o of grali) { const p = xi.includes(o) ? 0.075 : 0.035; if (r.szansa(p * (o.poz === "OBR" ? 1.4 : o.poz === "BR" ? 0.4 : 1))) m.kartki.push({ id: o.id, k: r.szansa(0.035) ? "C" : "Z" }); }
   // statystyki i skutki
   const debiuty: string[] = [], urazy: WynikMeczuPL["urazy"] = [], moi: string[] = [];
   const dzien = m.data; const sezonJ = zIso(m.data).getMonth() >= 6 ? zIso(m.data).getFullYear() : zIso(m.data).getFullYear() - 1;
