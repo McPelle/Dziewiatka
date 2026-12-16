@@ -8,7 +8,7 @@ import Svg, { Circle, Line, Rect } from "react-native-svg";
 import { dzisiaj } from "../engine/dzien";
 import { FORMACJE } from "../engine/mecz";
 import { urazGlowyNaBoisku } from "../engine/lista2Reszta/naZywo";
-import { dograjDoKonca, krokMinuty, mowaWPrzerwie, NAZWA_NAST, okrzyk, OKRZYKI, podpowiedzi, przerwa, rozpocznijMeczNaZywo, tekstMinuty, wynikKarnych, zmianaGracza, zmianaWstrzasnieniaGracza, zmienTaktyke, type MeczLive, type Mowa, type Okrzyk } from "../engine/meczNaZywo";
+import { decydujeGracz, dograjDoKonca, krokMinuty, mowaTreneraAI, mowaWPrzerwie, NAZWA_NAST, okrzyk, OKRZYKI, podpowiedzi, przerwa, rozpocznijMeczNaZywo, tekstMinuty, wynikKarnych, zmianaGracza, zmianaWstrzasnieniaGracza, zmienTaktyke, type MeczLive, type Mowa, type Okrzyk } from "../engine/meczNaZywo";
 import { maOswietlenie } from "../engine/sezon";
 import { pilkaDlaMeczu } from "../engine/pilki";
 import { PodgladPilki } from "./PodgladPilki";
@@ -241,6 +241,13 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
   const tvOpr = useMemo(() => oprawaTVAktywna(opr, s.sezon), []); // oprawa TV rysuje belki gola/kartki/zmiany (realizm/oprawaTV)
   const sedziaOpr = useMemo(() => { try { const tv = opr && sedziaGlownyTV(s, m, opr); if (tv) return tv; const g = sedziaNaZywo(s, m).obsada.glowny; return `${imieINazwisko(g)}`; } catch { return undefined; } }, []); // UEFA/kadry: ten sam sędzia co na planszy sędziów TV
   const moj = m.moja === "dom" ? m.dom : m.gosc;
+  // kariera zawodnika: drużynę gracza prowadzi trener AI (zmiany, taktyka, mowa w przerwie — decydujeGracz w silniku); gracz ogląda
+  const trenerAI = !decydujeGracz(s, moj.klubId);
+  useEffect(() => {
+    if (!trenerAI || !przerwa(m) || m.mowa) return;
+    const t = mowaTreneraAI(s, m); const reakcja = mowaWPrzerwie(s, m, t);
+    mow(m.mowaTekst ?? reakcja, "trener", { przerwij: true, kto: s.trener, plec: plecZImienia(s.trener) }); setKom(`🗣 ${s.trener}: ${m.mowaTekst ?? reakcja}`); odswiez();
+  }); // eslint-disable-line react-hooks/exhaustive-deps -- sprawdzane po każdej minucie
   const odswiez = () => setWersja((v) => v + 1);
   // B18: wynik, „GOOOL!”, komentarz i lektor dopiero, gdy piłka wpadnie do siatki w 3D (sygnał onGol z Mecz3D)
   const [odslon, setOdslon] = useState<{ gd: number; gg: number; ukryj: number } | null>(null);
@@ -282,7 +289,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
     const w = m.wazne;
     if (w) {
       if (w.typ === "przerwa" || w.typ === "koniec") { gwizdek(true, w.typ === "koniec" ? 3 : 2); setPredkosc(0); }
-      else if (autoPauza && (w.typ === "czerwona" || (w.typ === "uraz" && (w.strona === m.moja)))) { setPredkosc(0); if (w.typ === "uraz") { setZakl("zmiany"); setSchodzi(w.id ?? null); } }
+      else if (autoPauza && (w.typ === "czerwona" || (w.typ === "uraz" && (w.strona === m.moja)))) { setPredkosc(0); if (w.typ === "uraz" && !trenerAI) { setZakl("zmiany"); setSchodzi(w.id ?? null); } }
     }
     dzwiekMinuty(s, m, 1400 / Math.max(0.25, predkosc || 1), { boisko: bez3D, pozniej }); // nowy dźwięk (widok 2D; w 3D gdy dzwiek3DNowy())
     odswiez();
@@ -465,7 +472,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
           {!bez3D && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 2 }} contentContainerStyle={{ gap: 6, paddingRight: 10 }}>{KAMERY.map(([k, t]) => <Btn key={k} t={t} on={() => setKamera(k)} akt={kamera === k} />)}</ScrollView>}
           <View style={[st.wiersz, { flexWrap: "wrap" }]}>
             {m.polowa === 1 && !m.koniec && <Btn t="⏭ Do przerwy" on={() => dograj(true)} />}
-            {m.zadyma && !m.zadyma.koniec && (<>
+            {m.zadyma && !m.zadyma.koniec && !trenerAI && (<>
               <Btn t="📢 Apel spikera" kol={K.czerwony} on={() => { setKom(reakcjaKlubu(m, "spiker")); odswiez(); }} />
               <Btn t="🧢 Kapitan pod sektor" kol={K.czerwony} on={() => { setKom(reakcjaKlubu(m, "kapitan")); odswiez(); }} />
               <Btn t="⏸ Poproś o przerwę" kol={K.czerwony} on={() => { setKom(reakcjaKlubu(m, "przerwa")); odswiez(); }} />
@@ -477,7 +484,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
           {przerwa(m) && Platform.OS === "web" && grafika3D() && !bez3D && <View style={{ marginVertical: 8 }}><Szatnia3D s={s} klub={s.kluby[s.mojKlub]} zawodnicy={[...moj.naBoisku, ...moj.lawka]} kit={m.moja === "dom" ? stroje.dom.pole : stroje.gosc.pole} kitBr={m.moja === "dom" ? stroje.dom.br : stroje.gosc.br} nastroj={m.mowa ? (m.motMoj - 1) * 18 : (m.moja === "dom" ? m.gd - m.gg : m.gg - m.gd) * 0.3} mowi={!!m.mowa} przerwa mowa={m.mowa ?? null} /></View>}
           {przerwa(m) && opr?.elementy.planszaWyniku && <PlanszaWynikuTV s={s} m={m} o={opr} etap="przerwa" />}
           {przerwa(m) && opr?.elementy.tabelaNaZywo && <TabelaNaZywoTV s={s} m={m} o={opr} />}
-          {przerwa(m) && !m.mowa && (
+          {przerwa(m) && !m.mowa && !trenerAI && (
             <View style={[st.karta, { marginHorizontal: 0, borderColor: M.akcent, borderWidth: 1 }]}>
               <Text style={st.naglowek}>🗣 Szatnia — przerwa ({m.gd}:{m.gg})</Text>
               <Text style={st.maly}>Co powiesz drużynie? Efekt zależy od wyniku i charakteru zespołu.</Text>
@@ -490,7 +497,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
 
           {/* zakładki */}
           <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
-            {([["relacja", "📝 Relacja"], ["transmisja", "🎙 Transmisja"], ["staty", "📊 Statystyki"], ["sklady", "👥 Składy"], ["taktyka", "📋 Taktyka"], ["zmiany", `🔄 Zmiany ${moj.zmiany}/${m.zasady.limit >= 99 ? "∞" : m.zasady.limit}`]] as [Zakl, string][]).map(([z, t]) => <Btn key={z} t={t} on={() => setZakl(z)} akt={zakl === z} />)}
+            {([["relacja", "📝 Relacja"], ["transmisja", "🎙 Transmisja"], ["staty", "📊 Statystyki"], ["sklady", "👥 Składy"], ["taktyka", "📋 Taktyka"], ["zmiany", `🔄 Zmiany ${moj.zmiany}/${m.zasady.limit >= 99 ? "∞" : m.zasady.limit}`]] as [Zakl, string][]).filter(([z]) => !trenerAI || (z !== "taktyka" && z !== "zmiany")).map(([z, t]) => <Btn key={z} t={t} on={() => setZakl(z)} akt={zakl === z} />)}
           </View>
           <View style={[st.karta, { marginHorizontal: 0 }]}>
             {zakl === "relacja" && m.komentarz.slice(odslon?.ukryj ?? 0, 40 + (odslon?.ukryj ?? 0)).map((c, i) => (

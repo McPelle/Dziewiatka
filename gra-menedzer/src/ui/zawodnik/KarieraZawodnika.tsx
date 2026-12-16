@@ -9,7 +9,7 @@ import type { StanGry } from "../../engine/types";
 import {
   profilZawodnika, decyzjaTrenera, statystykiSezonu, statystykiKariery, ostatnieMecze, najblizszeMecze, kalendarzTygodnia, postepCelow,
   porownanieZRowiesnikami, dziennikZawodnika, przepisyKariery, mojZawodnik, kzStan, ustawAktywnosc, ustawAktywnoscDnia, wolneNumery, wybierzNumer,
-  dalejDzienZawodnika, doNastepnegoMeczu, statusTekst, nazwaFokusu, GRUPY_TRENINGU, INTENSYWNOSC, galeriaWygladu, zakonczKariereZawodnika, czyKoniecKariery,
+  dalejDzienZawodnika, doNastepnegoMeczu, meczDniaNaZywo, zapiszMeczNaZywoZawodnika, statusTekst, nazwaFokusu, GRUPY_TRENINGU, INTENSYWNOSC, galeriaWygladu, zakonczKariereZawodnika, czyKoniecKariery,
   type AktywnoscDnia, type MeczZawodnika, type RaportDnia, type IntensywnoscTreningu, type StatySezonu,
 } from "../../engine/karieraZawodnika";
 import { dzisData } from "../../engine/karieraZawodnika/wspolne";
@@ -34,6 +34,12 @@ import { PierscienOVR } from "../WykresyZawodnika";
 import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
+import { PanelBarazy } from "../PanelBarazy"; // baraże — ten sam panel co na Pulpicie menedżera
+import { PrzyciskSuperpucharu } from "../PrzyciskSuperpucharu"; // Superpuchar — ten sam przycisk co w PanelDnia
+import { SekcjeOkresu } from "../SekcjeOkresu"; // okres przygotowawczy — te same sekcje co u menedżera (podgląd)
+import { MeczNaZywo } from "../MeczNaZywo"; // ten sam mecz na żywo / 3D co u menedżera — drużynę prowadzi trener AI
+import { dzisiaj } from "../../engine/dzien";
+import type { MeczLive } from "../../engine/meczNaZywo";
 
 type Zak = "zawodnik" | "szatnia" | "tydzien" | "mecze" | "tabela" | "dziennik" | "swiat";
 const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
@@ -85,6 +91,14 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
       setPracuje(null); odswiez();
     }, 30);
   };
+  // mecz na żywo: ten sam ekran i silnik co u menedżera; wynik wraca do dnia przez s.meczLive / s.meczLivePuchar (jak w PanelDnia)
+  const [naZywo, setNaZywo] = useState<ReturnType<typeof meczDniaNaZywo>>(null);
+  const meczDzis = !czyKoniecKariery(s) && !s.okres && !s.koniecSezonu && kz.druzyna === "seniorzy" && (() => { try { const t = dzisiaj(s).typ; return t === "mecz" || (t === "puchar" && !s.meczLivePuchar); } catch { return false; } })();
+  const ogladaj = () => { if (pracuje) return; const m = meczDniaNaZywo(s); if (m) setNaZywo(m); else komunikat("Dziś Twoja drużyna nie gra meczu do obejrzenia na żywo."); };
+  const poMeczuNaZywo = (wynik: MeczLive) => {
+    if (naZywo?.puchar) s.meczLivePuchar = wynik; else s.meczLive = wynik;
+    setNaZywo(null); dalej();
+  };
   const zapiszGre = () => {
     if (zapisuje) return; setZapisuje(true);
     zapiszSlot(s).then((m) => komunikat(`Zapisano: ${m.nazwa}.`), (e) => komunikat(e instanceof Error ? e.message : String(e))).finally(() => setZapisuje(false));
@@ -122,6 +136,9 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
         </View>
       ) : <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: ODST.m, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderTopColor: KOL.linia,
         backgroundColor: "rgba(6,10,17,0.97)", ...web({ paddingBottom: "max(10px, env(safe-area-inset-bottom))", backgroundImage: "linear-gradient(180deg, rgba(20,32,50,0.97) 0%, rgba(6,10,17,0.99) 100%)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" }) }}>
+        {meczDzis ? <Pressable onPress={ogladaj} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Oglądaj mecz na żywo" style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, justifyContent: "center" }]}>
+          <Text style={[st.przyciskDrugiTekst, { fontSize: 14 }]} numberOfLines={1}>📺 Na żywo</Text>
+        </Pressable> : null}
         <Pressable onPress={doMeczu} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Do następnego meczu" style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, opacity: pracuje ? 0.6 : 1 }]}>
           {pracuje === "mecz" ? <ActivityIndicator color={K.akcent} /> : <Text style={[st.przyciskDrugiTekst, { fontSize: 14 }]} numberOfLines={1}>⏩ Do meczu</Text>}
         </Pressable>
@@ -129,6 +146,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
           {pracuje === "dzien" ? <ActivityIndicator color={K.naZlocie} /> : <Text style={st.przyciskTekst} numberOfLines={1}>Dalej ›</Text>}
         </Pressable>
       </View>}
+      {naZywo ? <MeczNaZywo s={s} para={naZywo.para} puchar={naZywo.puchar} onAnuluj={() => setNaZywo(null)} onKoniec={poMeczuNaZywo} /> : null}
       {okno ? <RaportMeczuZawodnika s={s} mecze={okno.mecze} raport={okno.raport} przewinieto={okno.przewinieto} onZamknij={() => setOkno(null)} /> : null}
     </View>
   );
@@ -341,7 +359,11 @@ function Tydzien({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const intens: IntensywnoscTreningu = akt.rodzaj === "trening1na1" ? akt.intensywnosc : "normalna";
   return (
     <>
+      {/* mecze poza kolejką: Superpuchar i baraże — te same komponenty co u menedżera, w dzienniku meczów zawodnika */}
+      <View style={{ marginHorizontal: ODST.m }}><PrzyciskSuperpucharu s={s} data={dzisData(s)} odswiez={odswiez} onMecz={(m, r) => { zapiszMeczNaZywoZawodnika(s, m, r); }} /></View>
+      <PanelBarazy s={s} odswiez={odswiez} onMecz={(m, r) => { zapiszMeczNaZywoZawodnika(s, m, r); }} />
       <TytulSekcji tytul="Kalendarz tygodnia" />
+      {s.okres ? <SekcjeOkresuOdczyt s={s} /> : null}
       {!dni.length ? (
         <View style={st.karta}>
           <PustyStan ikona="📅" tytul="Okres przygotowawczy" podpowiedz="Dni lecą po kolei aż do startu rozgrywek. Zajęcia dodatkowe poniżej działają już teraz — „Do meczu” przewinie do pierwszego meczu." />
@@ -362,6 +384,7 @@ function Tydzien({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={[st.tekst, { fontSize: 14, fontWeight: "800" }]} numberOfLines={2}>{d.tytul}{d.dzis ? "  · dziś" : ""}</Text>
               <Text style={[st.maly, { fontSize: 12, color: wlasne ? K.akcent : K.szary }]} numberOfLines={1}>{opisAktywnosci(d.aktywnosc)}{wlasne ? " · plan dnia" : ""}</Text>
+              {d.pogoda ? <Text style={[st.maly, { fontSize: 11.5 }]} numberOfLines={1}>{d.pogoda}</Text> : null}
             </View>
           </Pressable>
         );
@@ -398,6 +421,12 @@ function Tydzien({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       </Sekcja>
     </>
   );
+}
+
+/** Okres przygotowawczy: plan obozu, testów i sparingów drużyny — wspólne `SekcjeOkresu` na kopii stanu (decyduje trener i klub). */
+function SekcjeOkresuOdczyt({ s }: { s: StanGry }) {
+  const kopia = useMemo(() => kopiaDoOdczytu(s), [s, s.licznikDni]); // eslint-disable-line react-hooks/exhaustive-deps -- nowa kopia po każdym dniu
+  return <SekcjeOkresu s={kopia} odswiez={() => {}} />;
 }
 
 // ——— „Mecze”: najbliższe, ostatnie, statystyki sezonu i kariery ———

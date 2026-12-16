@@ -1,5 +1,7 @@
 // Selektory i akcje dla ekranów kariery zawodnika (2.0.0). Selektory czyste (nie zmieniają stanu); akcje opisane jako akcje.
-import type { StanGry, Zawodnik } from "../types";
+import type { StanGry, Wynik, Zawodnik } from "../types";
+import { pogodaDniaKlubu } from "../pogoda/index";
+import { jestDerby } from "../derby";
 import { ETYKIETA_POZ } from "../../data/pozycje";
 import { ETYKIETA_ATRYB, SKILL } from "../atrybuty";
 import { wartosc, zmienNumer } from "../swiat";
@@ -78,10 +80,31 @@ export function najblizszeMecze(s: StanGry, ile = 3): { rywal: string; dom: bool
 }
 
 /** Tydzień w kalendarzu z zajęciami zawodnika (okres przygotowawczy: pusta lista — dni okresu idą po kolei). */
-export function kalendarzTygodnia(s: StanGry): { data: string; iso: string; nazwa: string; typ: string; tytul: string; aktywnosc: AktywnoscDnia; dzis: boolean }[] {
+export function kalendarzTygodnia(s: StanGry): { data: string; iso: string; nazwa: string; typ: string; tytul: string; aktywnosc: AktywnoscDnia; dzis: boolean; pogoda: string }[] {
   if (s.okres) return [];
   const kz = kzStan(s);
-  return planTygodnia(s).map((d) => ({ data: `${String(d.data.getDate()).padStart(2, "0")}.${String(d.data.getMonth() + 1).padStart(2, "0")}`, iso: isoData(d.data), nazwa: d.nazwa, typ: d.typ, tytul: d.tytul, aktywnosc: kz.planDni?.[isoData(d.data)] ?? kz.aktywnosc, dzis: d.idx === (s.dzien ?? 0) }));
+  return planTygodnia(s).map((d) => ({ data: `${String(d.data.getDate()).padStart(2, "0")}.${String(d.data.getMonth() + 1).padStart(2, "0")}`, iso: isoData(d.data), nazwa: d.nazwa, typ: d.typ, tytul: d.tytul, aktywnosc: kz.planDni?.[isoData(d.data)] ?? kz.aktywnosc, dzis: d.idx === (s.dzien ?? 0), pogoda: pogodaDnia(s, d.data) }));
+}
+
+/** Pogoda dnia w mieście klubu zawodnika — ten sam generator co kalendarz i mecz menedżera (engine/pogoda: pogodaDniaKlubu). */
+export function pogodaDnia(s: StanGry, data?: Date): string {
+  try { const p = pogodaDniaKlubu(s, s.mojKlub, data); return `${p.ikona} ${p.tMin}…${p.tMax}°C, ${p.nazwa}`; } catch { return ""; }
+}
+
+/** Protokół meczu zawodnika (relacja, sędziowie, oceny) — wynik ze wspólnego rejestru ligi / ostatniej relacji pucharu.
+ *  Mecze juniorów i dawne sezony nie mają pełnego protokołu (null). */
+export function protokolMeczu(s: StanGry, m: MeczZawodnika): Wynik | null {
+  if (m.druzyna !== "seniorzy" || m.sezon !== s.sezon) return null;
+  const rywal = (w: { dom: string; gosc: string }) => s.kluby[w.dom === m.klubId ? w.gosc : w.dom]?.nazwa === m.rywal;
+  if (m.rozgrywki === "Liga") for (const l of s.ligi) { const w = l.wyniki[m.kolejka - 1]?.find((x) => (x.dom === m.klubId || x.gosc === m.klubId) && rywal(x)); if (w) return w; }
+  const p = s.relacjaPuchar; if (p && p.sezon === s.sezon && (p.w.dom === m.klubId || p.w.gosc === m.klubId) && rywal(p.w)) return p.w;
+  return null;
+}
+
+/** Derby / mecz podwyższonego ryzyka (engine/derby — ten sam opis co w meczu menedżera). */
+export function derbyMeczu(s: StanGry, m: MeczZawodnika): string | null {
+  const r = Object.values(s.kluby).find((k) => k?.nazwa === m.rywal); if (!r) return null;
+  try { return m.dom ? jestDerby(s, m.klubId, r.id) : jestDerby(s, r.id, m.klubId); } catch { return null; }
 }
 
 // ——— akcje ———

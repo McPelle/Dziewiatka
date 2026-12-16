@@ -53,6 +53,7 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
   const klub = s.kluby[mojZ.klubId], gospodarz = s.kluby[m.dom.klubId];
   const kit = stroje[moja].pole, kitBr = stroje[moja].br;
   const trener = s.trener ?? "Trener";
+  const trenerAI = !!s.karieraZawodnika; // kariera zawodnika: rozgrzewkę i mowę wybiera trener AI (ta sama logika co asystent), gracz słucha
   const g3 = Platform.OS === "web" && grafika3D();
   /** Jak to powie konkretna osoba (cudzoziemiec — w swoim języku albo łamanym polskim). */
   const wyp = (q: Kwestia): Wypowiedz => s.zawodnicy[q.id] && !q.tekst.startsWith("(") ? wypowiedz(s, s.zawodnicy[q.id], q.tekst, { kat: q.kat }) : { tekst: q.tekst, glos: "pl-PL", jezyk: "pl", poziom: "plynny" };
@@ -164,13 +165,13 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
           ]} />
       ) : <View style={[st.karta, { marginHorizontal: 0 }]}><Text style={st.tekst}>Drużyna rozgrzewa się na boisku…</Text></View>}
       <Text style={[st.maly, { marginTop: 6 }]}>Teraz: {["rozruch", "rozciąganie", "dziadek", "podania w parach", "sprinty", "strzały na bramkarza"][cwT % 6]} · rywal rozgrzewa się na drugiej połowie</Text>
-      <TytulSekcji tytul="Intensywność rozgrzewki" styl={{ marginHorizontal: 0, marginBottom: 4 }} />
-      {(Object.keys(ROZGRZEWKI) as Rozgrzewka[]).map((r) => (
+      {trenerAI ? <Text style={[st.maly, { marginTop: 4 }]}>Intensywność ustala {trener}: {ROZGRZEWKI.normalna.nazwa.toLowerCase()}.</Text> : <TytulSekcji tytul="Intensywność rozgrzewki" styl={{ marginHorizontal: 0, marginBottom: 4 }} />}
+      {(trenerAI ? [] : Object.keys(ROZGRZEWKI) as Rozgrzewka[]).map((r) => (
         <Pressable key={r} onPress={() => setRozg(r)} style={[st.karta, { marginHorizontal: 0, marginVertical: 3, borderColor: rozg === r ? M.akcent : K.linia, borderWidth: 1 }]}>
           <Text style={[st.tekst, { fontWeight: "800", color: rozg === r ? M.akcent : K.tekst }]}>{ROZGRZEWKI[r].ikona} {ROZGRZEWKI[r].nazwa}</Text>
           <Text style={st.maly}>{ROZGRZEWKI[r].opis}</Text>
         </Pressable>))}
-      <Pressable style={st.przycisk} onPress={() => poRozgrzewce(rozg)}><TekstZIkona tekst={`🚪 Koniec rozgrzewki — do szatni ›`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
+      <Pressable style={st.przycisk} onPress={() => poRozgrzewce(trenerAI ? "normalna" : rozg)}><TekstZIkona tekst={`🚪 Koniec rozgrzewki — do szatni ›`} styl={st.przyciskTekst} kolorIkony={K.naZlocie} /></Pressable>
     </View>
   );
 
@@ -181,7 +182,9 @@ export function PrzedMeczem({ s, m, stroje, ust, wyborStrojow, onGotowe }: { s: 
       {g3 && <Szatnia3D s={s} klub={klub} zawodnicy={[...mojZ.naBoisku, ...mojZ.lawka]} kit={kit} kitBr={kitBr} nastroj={nastroj} mowi={mowiTrener} mowiId={mowiId === "trener" ? null : mowiId} />}
       {wpisy.map((w, i) => <Text key={i} style={[st.maly, { marginTop: 4, color: w.startsWith("🚑") ? K.czerwony : K.tekst }]}>{w}</Text>)}
       <Dymki />
-      {!mowa ? (<>
+      {!mowa && trenerAI ? (
+        <Pressable style={st.przycisk} onPress={() => powiedzMowe(mowaAsystenta(s, m, !!ust.derby))}><Text style={[st.przyciskTekst, { fontFamily: CZCIONKA }]}>🗣 Słuchasz: mowa trenera {trener} ›</Text></Pressable>
+      ) : !mowa ? (<>
         <TytulSekcji tytul="Twoja mowa do drużyny" styl={{ marginHorizontal: 0, marginBottom: 4 }} />
         {(Object.keys(MOWY_PRZED) as MowaPrzed[]).map((t) => (
           <Pressable key={t} onPress={() => powiedzMowe(t)} style={[st.karta, { marginHorizontal: 0, marginVertical: 3 }]}>

@@ -2,7 +2,7 @@
 export type * from "./typy";
 export { czyKarieraZawodnika, mojZawodnik, kzStan } from "./wspolne";
 export { sciezkiStartowe, swiatDlaKreatora, klubyStartowe, propozycjeTwarzy, walidujKreator, stworzKariereZawodnika, wiekZDaty, PULA_CECH, ZAKRES_CECHY, WZROST_MIN, WZROST_MAX, type KlubStartowy, type SciezkaStartowa } from "./kreator";
-export { dalejDzienZawodnika, doNastepnegoMeczu, statusTekst } from "./dzien";
+export { dalejDzienZawodnika, doNastepnegoMeczu, meczDniaNaZywo, zapiszMeczNaZywoZawodnika, statusTekst } from "./dzien";
 export { decyzjaTrenera, powolanieZAkademii } from "./trener";
 export { INTENSYWNOSC, GRUPY_TRENINGU, nazwaFokusu } from "./trening";
 export { opisNoty } from "./statystyki";
