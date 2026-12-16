@@ -75,32 +75,48 @@ export interface LicznikWypozyczen { doMnie: number; odeMnie: number; limit: num
 export function licznikWypozyczen(s: StanGry, klubId: string): LicznikWypozyczen {
   let doMnie = 0, odeMnie = 0, amDo = 0, amOd = 0;
   for (const x of Object.values(s.zawodnicy)) {
-    if (!x.macierzysty || zwolnionyZLimitu(s, x, x.macierzysty)) continue;
+    if (!x.macierzysty || zwolnionyZLimitu117(s, x, x.macierzysty, wypozyczenieMiedzynarodowe(s, x.macierzysty, x.klubId ?? ""))) continue;
     if (x.klubId === klubId) { if (amatorska(x)) amDo++; else doMnie++; }
     if (x.macierzysty === klubId && x.klubId !== klubId) { if (amatorska(x)) amOd++; else odeMnie++; }
   }
-  return { doMnie, odeMnie, limit: limitFIFA(s.sezon), amDo, amOd };
+  return { doMnie, odeMnie, limit: LIMIT_KRAJOWY, amDo, amOd }; // łatka 1.17: krajowo 8 / 8 (VIII/124 § 26)
 }
 
-/** Sprawdzenie limitów wypożyczeń dla wypożyczenia `z` między klubami (kierunek z perspektywy klubu `mojId`).
- *  Zawodowcy/półzawodowcy — FIFA (6/6, 3 z jednym klubem); amatorzy — PZPN (8/8, 4 z jednym klubem). null = OK. */
+/** Łatka 1.17 — limity wypożyczeń zawodowców:
+ *  • krajowe (oba kluby w Polsce) — uchwała PZPN VIII/124 § 26 ust. 4–7: najwyżej 8 wypożyczonych z klubu i 8 do klubu; nie liczy
+ *    się wypożyczenie przed końcem sezonu, w którym zawodnik kończy 21 lat (sam wiek); między tą samą parą klubów najwyżej 4
+ *    niezależnie od wieku;
+ *  • międzynarodowe — FIFA RSTP art. 10 ust. 6–8: 6 / 6, wyjątek tylko dla zawodnika do 21 lat, który jest zarazem wychowankiem
+ *    (club-trained) klubu wypożyczającego; z jednym klubem najwyżej 3 niezależnie od wieku;
+ *  • amatorzy (VIII/124 § 26 ust. 1 pkt 5): bez limitów liczbowych (min. runda, najwyżej do końca sezonu).
+ *  Jedna funkcja dla menedżera, kariery zawodnika i klubów AI. */
+export const LIMIT_KRAJOWY = 8, LIMIT_KRAJOWY_PARA = 4;
+export const wypozyczenieMiedzynarodowe = (s: StanGry, a: string, b: string) => !s.kluby[a] || !s.kluby[b];
+/** Zwolnienie z limitu liczbowego: krajowo — sam wiek (do 21 lat); międzynarodowo — wiek do 21 lat I wychowanek właściciela. */
+export function zwolnionyZLimitu117(s: StanGry, z: Zawodnik, wlascicielId: string, miedzynarodowe: boolean): boolean {
+  if (!miedzynarodowe) return z.wiek <= 21;
+  const w = s.kluby[wlascicielId]; return z.wiek <= 21 && !!w && !!z.wychowanek && z.wychowanek === w.nazwa;
+}
+/** Sprawdzenie limitów wypożyczeń dla wypożyczenia `z` między klubami (kierunek z perspektywy klubu `mojId`). null = OK. */
 export function limitWypozyczenPro(s: StanGry, mojId: string, innyId: string, z: Zawodnik, kierunek: "do" | "z"): string | null {
+  if (amatorska(z)) return null; // amatorzy: bez limitów liczbowych
   const wlasciciel = kierunek === "do" ? innyId : mojId;
-  if (zwolnionyZLimitu(s, z, wlasciciel)) return null;
-  const am = amatorska(z);
-  const lim = am ? 8 : limitFIFA(s.sezon), limK = am ? 4 : LIMIT_FIFA_JEDEN_KLUB;
-  const liczy = (x: Zawodnik) => !!x.macierzysty && !zwolnionyZLimitu(s, x, x.macierzysty) && amatorska(x) === am;
+  const mn = wypozyczenieMiedzynarodowe(s, mojId, innyId);
+  const lim = mn ? limitFIFA(s.sezon) : LIMIT_KRAJOWY, limK = mn ? LIMIT_FIFA_JEDEN_KLUB : LIMIT_KRAJOWY_PARA;
+  const zwolniony = zwolnionyZLimitu117(s, z, wlasciciel, mn);
   let doMnie = 0, odeMnie = 0, zTym = 0;
   for (const x of Object.values(s.zawodnicy)) {
-    if (!liczy(x)) continue;
+    if (!x.macierzysty || amatorska(x)) continue;
+    const zTymKlubem = kierunek === "do" ? x.klubId === mojId && x.macierzysty === innyId : x.macierzysty === mojId && x.klubId === innyId;
+    if (zTymKlubem) zTym++; // para klubów: niezależnie od wieku
+    if (zwolnionyZLimitu117(s, x, x.macierzysty, wypozyczenieMiedzynarodowe(s, x.macierzysty, x.klubId ?? ""))) continue;
     if (x.klubId === mojId) doMnie++;
     if (x.macierzysty === mojId && x.klubId !== mojId) odeMnie++;
-    if (kierunek === "do" ? x.klubId === mojId && x.macierzysty === innyId : x.macierzysty === mojId && x.klubId === innyId) zTym++;
   }
-  const kogo = am ? "amatorów (karta zawodnika)" : "zawodników powyżej 21 lat";
-  if (kierunek === "do" && doMnie >= lim) return `Limit wypożyczeń: masz już ${lim} wypożyczonych ${kogo} (wychowankowie i młodzi do 21 lat się nie liczą).`;
-  if (kierunek === "z" && odeMnie >= lim) return `Limit wypożyczeń: wypożyczyłeś już ${lim} ${kogo} (wychowankowie i młodzi do 21 lat się nie liczą).`;
-  if (zTym >= limK) return `Limit wypożyczeń: z tym samym klubem najwyżej ${limK} wypożyczenia w jedną stronę.`;
+  const kogo = mn ? "zawodowców (limit FIFA)" : "zawodowców starszych niż 21 lat";
+  if (!zwolniony && kierunek === "do" && doMnie >= lim) return `Limit wypożyczeń: masz już ${lim} wypożyczonych ${kogo}.`;
+  if (!zwolniony && kierunek === "z" && odeMnie >= lim) return `Limit wypożyczeń: wypożyczyłeś już ${lim} ${kogo}.`;
+  if (zTym >= limK) return `Limit wypożyczeń: między tymi klubami najwyżej ${limK} wypożyczenia w jedną stronę (bez względu na wiek).`;
   return null;
 }
 /** Wersja dla klubów AI (ten sam przepis; true = wolno). */

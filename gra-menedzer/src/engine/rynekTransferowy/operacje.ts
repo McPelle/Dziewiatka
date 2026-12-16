@@ -3,6 +3,7 @@
 // obowiązek wykupu — także warunkowy, klauzula gry) w obie strony, wymiana zawodników z dopłatą, rozwiązanie umowy
 // (jednostronne albo za porozumieniem stron), odkup i pierwokup. Kluby AI odpowiadają po 1–2 dniach (przyjęcie,
 // kontroferta, odmowa) wg potrzeb kadrowych, budżetu szczebla i realiów polskiej piłki (rynekRealia, generatorRynku).
+import { ligaKlubuZawodnika } from "../sezon";
 import { KALIBRACJA, zSzczebla } from "../kalibracja";
 import { kwotaAI, sufitAmatorski } from "../generatorRynku/umowy";
 import { przyjmijOferteRynku } from "../generatorRynku";
@@ -54,7 +55,7 @@ export function ofertaKlubuZa(s: StanGry, z: Zawodnik, k: Klub): number {
   const m = moj(s);
   const r = losStalyTr(`chetny|${k.id}|${z.id}|${tydzien(s)}`);
   if (jestAmatorem(z)) { // amator: zamiast odstępnego — ekwiwalent za wyszkolenie albo „porozumienie” (kilkaset złotych)
-    const ekw = z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, k.poziom, s.ligi[k.poziom - 1]?.nazwa ?? "") : 0;
+    const ekw = z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, k.poziom, s.ligi[k.poziom - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z)) : 0;
     return ekw > 0 ? ekw : r.int(2, 12) * 100;
   }
   const baza = kwotaAI(s, z, m, k) * potrzeba(s, k, z) * (0.9 + r.f() * 0.2);

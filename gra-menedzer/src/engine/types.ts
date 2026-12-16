@@ -73,6 +73,8 @@ export interface Zawodnik {
   at?: string; // umiejętności szczegółowe (engine/umiejetnosci.ts): 57 wartości, 2 znaki base64 na wartość — źródło prawdy dla OVR
   wiek: number;
   realny?: boolean; // prawdziwy zawodnik (Ekstraklasa → II liga) — oryginalne dane osobowe i numer
+  dyskwalifikacjaDo?: string; // łatka 1.17: prawomocna dyskwalifikacja czasowa do dnia (ISO) — w tym czasie bez zmiany klubu (VIII/124 § 25)
+  zgodaSeniorzy?: { rodzice: boolean; lekarz: boolean; komisjaTechniczna?: boolean }; // łatka 1.17: gra w seniorach przed 16. r.ż. (IX/140 § 3 ust. 2)
   dataUr?: string; // prawdziwa data urodzenia „DD.MM.RRRR" (zawodnicy Ekstraklasa → II liga; źródło: Transfermarkt)
   wzrost?: number; // wzrost w cm (prawdziwy, gdy znany; inaczej z DNA — engine/budowa.ts; juniorzy rosną co sezon)
   waga?: number; // aktualna waga w kg (urlop, uraz, „po weselu” ją podnoszą; trening zbija) — engine/budowaGra.ts

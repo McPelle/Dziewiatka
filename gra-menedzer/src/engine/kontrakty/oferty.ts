@@ -5,6 +5,7 @@
 // wypożyczenie — sezon.ts: wypozyczDoKlubu, badania — rynekTransferowy/przepisy: ryzykoMedyczne.
 // Rozmowy trwają dni: propozycja → odpowiedź klubu po 1–2 dniach (zgoda / kontra / zerwanie, najwyżej 3 rundy) → zgoda
 // obecnego klubu → badania → rejestracja w oknie szczebla nowego klubu (wolny zawodnik — w każdej chwili).
+import { blokadaZmianyKlubu } from "../transfery";
 import type { Klub, Oferta, StanGry, Zawodnik } from "../types";
 import { chetniNaZawodnika, klubyDoWypozyczenia, budzetTransferowyAI } from "../rynekTransferowy/operacje";
 import { ryzykoMedyczne } from "../rynekTransferowy/przepisy";
@@ -241,6 +242,7 @@ export function przyjmijOferte(s: StanGry, id: string): string | null {
   if (o.typ !== "test" && o.typ !== "przedluzenie" && wToku(s, o.zid)) return "Najpierw zakończ sprawę innego transferu, który już trwa.";
   if (o.typ === "test") { o.etap = "test"; o.test = { do: dzienK(s) + losK(s, "test", id).int(3, 5) }; o.odp = o.test.do; rozmowa(s, o, z, "🧪", "testStart", { klub: s.kluby[o.klubId], dni: o.test.do - dzienK(s) }, false); return null; }
   const b = walidujWarunki(z.wiek, o.kontrakt, o.warunki); if (b) return b;
+  if (o.typ !== "przedluzenie" && o.klubId !== z.klubId) { const bl = blokadaZmianyKlubu(s, z, o.klubId); if (bl) return bl; } // łatka 1.17: ta sama reguła co u menedżera (okno dla związanych umową — etap „czekaNaOkno”)
   o.zadanie = { ...o.warunki };
   o.etap = o.typ === "przedluzenie" ? "medyczne" : "zgodaKlubu"; o.odp = dzienK(s) + 1;
   (o as OfertaZawodnika & { od?: string }).od = z.klubId ?? undefined;

@@ -13,6 +13,7 @@
 //    ekwiwalent nie przysługuje. Kwoty: sezon.ts → ekwiwalentPZPN (E = L × W × M).
 //  • Amator NIE ma „ceny transferowej” — klub może zgodzić się albo nie; praktyka okręgówek to „porozumienie” (zwrot
 //    kosztów sprzętu/badań, zwykle kilkaset złotych), które gra traktuje jako umowną kwotę za zgodę.
+import { ligaKlubuZawodnika } from "../sezon";
 import { ekwiwalentPZPN } from "../sezon";
 import { miejsceWKadrze } from "../rynekRealia";
 import type { Rng } from "./los";
@@ -35,7 +36,7 @@ export interface DecyzjaZgody { zgoda: boolean; powod: string; porozumienie: num
 /** Czy klub macierzysty amatora wyrazi zgodę na odejście do `nowy` (i na jakich warunkach). */
 export function zgodaNaZmiane(s: StanGry, z: Zawodnik, nowy: Klub, r: Rng): DecyzjaZgody {
   const stary = z.klubId ? s.kluby[z.klubId] : undefined;
-  const ekw = z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, nowy.poziom, s.ligi[nowy.poziom - 1]?.nazwa ?? "") : 0;
+  const ekw = z.wiek <= 23 ? ekwiwalentPZPN(z.wiek, nowy.poziom, s.ligi[nowy.poziom - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z)) : 0;
   if (!stary || !deklaracjaWazna(s, z)) return { zgoda: true, powod: "deklaracja gry wygasła — zawodnik może zmienić klub bez zgody", porozumienie: 0, ekwiwalent: ekw };
   const miejsce = miejsceWKadrze(s, z);
   const kluczowy = miejsce <= ({ BR: 1, OBR: 3, POM: 3, NAP: 2 } as Record<string, number>)[z.poz];

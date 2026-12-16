@@ -2,6 +2,7 @@
 // i w klubie) + lista B (młodzieżowcy); niższe szczeble — limit kadry gry. Gracz może wycofać zawodnika ze zgłoszenia
 // (zwalnia miejsce dla innego); zawodnik poza listą trafia do s.niedostepni z prefiksem „📝 Zgłoszenie:” (skład, asystent
 // i UI omijają go bez zmian w silniku — jak Extranet).
+import { ilePolakow, MIN_POLAKOW } from "../mecz";
 import { maObywatelstwoPolskie } from "../lista2Reszta/obywatelstwo";
 import { przepisyKadry, type PrzepisyKadry } from "./przepisy";
 import { nrZespolu, zespolyKlubu } from "../rezerwy";
@@ -125,6 +126,8 @@ export function blokadaZgloszenia(s: StanGry, klubId: string, z: Zawodnik): stri
   if (n >= p.limit) return p.listaA
     ? `Kadra pełna: ${n} zawodników (lista A ${p.listaA.max} + lista B do ${p.listaB?.maxGra}). Zrób miejsce — sprzedaż, wypożyczenie, rozwiązanie umowy albo rezerwy.`
     : `Limit kadry: ${n}/${p.limit}. Zrób miejsce — sprzedaż, wypożyczenie, rozwiązanie umowy albo rezerwy.`;
+  // łatka 1.17 (VIII/124 § 35 ust. 8): co najmniej 8 uprawnionych Polaków — obcokrajowiec nie może zająć miejsca potrzebnego Polakom
+  if (!maObywatelstwoPolskie(z)) { const brak = MIN_POLAKOW - ilePolakow(s, klubId); if (brak > 0 && p.limit - n - 1 < brak) return `W zespole musi zostać miejsce dla co najmniej ${MIN_POLAKOW} zawodników z polskim obywatelstwem (brakuje ${brak}).`; }
   if (p.listaA) {
     const w = listaZgloszen(s, klubId, z);
     const tu = w.poza.find((x) => x.id === z.id && !/decyzją trenera/.test(x.powod));

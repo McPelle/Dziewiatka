@@ -5,7 +5,7 @@
 // swiat.ts, mecz.ts, przepisyPzpn/kartki.ts) — tu nic nie liczymy od nowa.
 import { regulaZmian } from "../zmiany";
 import { zasadyZmian } from "../meczNaZywo";
-import { czyUE, dostepny, limitSpozaUE } from "../mecz";
+import { czyUE, dostepny, limitSpozaUE, liczySieDoLimituUE } from "../mecz";
 import { liczySieJakoMlodziezowiec, wymogMlodziezowca } from "../swiat";
 import { zagrozeniPauza } from "../przepisyPzpn/kartki";
 import { imieINazwisko } from "../odmiana";
@@ -67,8 +67,8 @@ function kartkiIUE(s: StanGry, xi: string[], p: number, liga: string, kadra: str
   const out: string[] = [];
   const lim = limitSpozaUE(p, s.sciezka, liga);
   if (lim < 99) {
-    const ile = xi.filter((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]) && !(p >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
-    if (ile || kadra.some((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]))) out.push(`Spoza UE na boisku jednocześnie: ${ile}/${lim}${p >= 5 ? " (obywatele Ukrainy nie liczą się do limitu ZPN)" : ""}.`);
+    const ile = xi.filter((id) => s.zawodnicy[id] && liczySieDoLimituUE(s.zawodnicy[id], p)).length;
+    if (ile || kadra.some((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]))) out.push(`Spoza UE na boisku jednocześnie: ${ile}/${lim} (obywatele Ukrainy nie liczą się do limitu).`);
   }
   const zag = zagrozeniPauza(s).filter((x) => xi.includes(x.z.id));
   if (zag.length) out.push(`Kartki: ${zag.map((x) => `${imieINazwisko(x.z)} (${x.kartki} ż.)`).join(", ")} — kolejna żółta oznacza pauzę.`);
@@ -98,7 +98,7 @@ export function bledySkladu(s: StanGry, klubId: string, xi: string[], lawka: str
   const dostM = k.zawodnicy.filter((id) => ok(id) && liczySieJakoMlodziezowiec(s.zawodnicy[id], p, s.sciezka)).length;
   if (ileM < wym && dostM >= wym) b.push(`młodzieżowców ${ileM}/${wym}`);
   const lim = krajowe ? limitSpozaUE(p, s.sciezka, s.ligi[p - 1]?.nazwa) : 99;
-  const ue = xi.filter((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]) && !(p >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
+  const ue = xi.filter((id) => s.zawodnicy[id] && liczySieDoLimituUE(s.zawodnicy[id], p)).length;
   if (ue > lim) b.push(`spoza UE ${ue}/${lim}`);
   const limL = rezerwowiWProtokole(s, rodzaj);
   if (lawka.length > limL) b.push(`ławka ${lawka.length} > ${limL}`);

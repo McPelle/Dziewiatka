@@ -51,15 +51,26 @@ export function czyUE(z: Zawodnik): boolean {
   return !z.kraj || (narodowoscKraju(z.kraj)?.ue ?? true) || maObywatelstwoPolskie(z); // lista 2 #8: z polskim obywatelstwem = obywatel UE
 }
 /** Limit zawodników SPOZA UE/EOG jednocześnie na boisku (2026/27): Ekstraklasa — bez limitu (uchwała VI/77 art. 9.3);
- *  Betclic 1.–3. Liga — 2 (VI/78 art. 6); IV liga i niżej — wg regulaminu ZPN (Ukraińcy nie są liczeni do limitu). */
+ *  Betclic 1.–3. Liga — 2 (VI/78 art. 6); IV liga i niżej — wg regulaminu ZPN (obywatele Ukrainy nie są liczeni do limitu na żadnym szczeblu — XI/200). */
 export function limitSpozaUE(poziom: number, sciezka?: string, nazwaLigi = ""): number {
   if (poziom <= 1) return 99;
   if (poziom <= 4) return 2;
   return zpnSciezki(sciezka).spozaUE[szczebelRegionalny(nazwaLigi, poziom)];
 }
-/** Liczba zawodników spoza UE wśród podanych id (na szczeblu regionalnym obywatele Ukrainy nie są wliczani). */
+/** Łatka 1.17 (uchwała PZPN XI/200 art. 3–4): obywatele Ukrainy nie są wliczani do limitu spoza UE na ŻADNYM szczeblu. */
+export function liczySieDoLimituUE(z: Zawodnik, _poziom = 1): boolean { return !czyUE(z) && z.kraj !== "Ukraina"; }
+/** Liczba zawodników spoza UE wśród podanych id (obywatele Ukrainy nie są wliczani — wszystkie szczeble). */
 export function ileSpozaUE(s: StanGry, ids: string[], poziom = 1): number {
-  return ids.filter((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]) && !(poziom >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
+  return ids.filter((id) => s.zawodnicy[id] && liczySieDoLimituUE(s.zawodnicy[id], poziom)).length;
+}
+/** Łatka 1.17 (uchwała PZPN VIII/124 § 35 ust. 8): w każdym zespole co najmniej 8 uprawnionych zawodników z obywatelstwem polskim. */
+export const MIN_POLAKOW = 8;
+export function ilePolakow(s: StanGry, klubId: string): number {
+  return (s.kluby[klubId]?.zawodnicy ?? []).filter((id) => { const z = s.zawodnicy[id]; return !!z && maObywatelstwoPolskie(z); }).length;
+}
+export function brakPolakow(s: StanGry, klubId: string, bez?: string): string | null {
+  const n = ilePolakow(s, klubId) - (bez && s.zawodnicy[bez] && maObywatelstwoPolskie(s.zawodnicy[bez]) && s.kluby[klubId]?.zawodnicy.includes(bez) ? 1 : 0);
+  return n < MIN_POLAKOW ? `W zespole musi być co najmniej ${MIN_POLAKOW} uprawnionych zawodników z polskim obywatelstwem (jest ${n}).` : null;
 }
 
 export const FORMACJE: Record<string, Record<Pozycja, number>> = {
@@ -181,8 +192,18 @@ export const POZYCJE: Pozycja[] = ["BR", "OBR", "POM", "NAP"];
 
 /** Wiek gry w seniorach (PZPN: od 16. roku życia) — wspólny dla obu trybów. */
 export const WIEK_GRY_SENIORA = 16;
+/** Łatka 1.17 — uchwała PZPN IX/140 § 3 ust. 2: w seniorach od ukończenia 16 lat; od 15 lat za pisemną zgodą rodziców
+ *  i z pozytywną opinią lekarza medycyny sportowej; od 14 lat dodatkowo po występie w reprezentacji Polski i z pozytywną
+ *  opinią Komisji Technicznej PZPN. Jeden przepis dla menedżera, kariery zawodnika i kadr. */
+export function mozeGracWSeniorach(z: Zawodnik): boolean {
+  if (z.wiek >= WIEK_GRY_SENIORA) return true;
+  const zg = z.zgodaSeniorzy; if (!zg?.rodzice || !zg.lekarz) return false;
+  if (z.wiek === 15) return true;
+  const kadraPL = (!!z.kadraStat?.kraj?.startsWith("Polska") && z.kadraStat.mecze > 0) || !!z.reprezentant?.startsWith("Polska");
+  return z.wiek === 14 && !!zg.komisjaTechniczna && kadraPL;
+}
 export function dostepny(s: StanGry, z: Zawodnik): boolean {
-  if (z.wiek < WIEK_GRY_SENIORA) return false; // PZPN: udział w rozgrywkach seniorów od 16. roku życia
+  if (!mozeGracWSeniorach(z)) return false; // PZPN: udział w rozgrywkach seniorów od 16. roku życia (wyjątki 15 / 14 lat)
   const kar = (z as { karencja?: { sezon: number; do: number } }).karencja;
   if (kar && kar.sezon === s.sezon && s.kolejka < kar.do) return false; // okres karencji po zmianie przynależności amatora w trakcie rundy
   if ((s as unknown as { _pauzaPP?: Record<string, number> })._pauzaPP?.[z.id]) return false; // pauza za kartki w Pucharze Polski (dzień meczu pucharowego)
@@ -250,7 +271,7 @@ export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkow
   // Przepis PZPN o cudzoziemcach: nie więcej niż limit zawodników spoza UE na boisku.
   const limit = limitSpozaUE(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
   const ue = kadra.map(czyUE);
-  const liczony = kadra.map((z, j) => !ue[j] && !(pz >= 5 && z.kraj === "Ukraina"));
+  const liczony = kadra.map((z, j) => !ue[j] && z.kraj !== "Ukraina"); // XI/200: Ukraińcy poza limitem na każdym szczeblu
   const spoza = () => { let c = 0; for (let i = 0; i < sloty.length; i++) if (sklad[i] && liczony[skladJ[i]]) c++; return c; };
   while (spoza() > limit) {
     let best: { i: number; j: number; strata: number } | null = null;
@@ -555,12 +576,12 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const limUE = limitSpozaUE(poziomD, s.sciezka, nazwaL);
     const mlD = (z: Zawodnik) => liczySieJakoMlodziezowiec(z, poziomD, s.sciezka); // lista 2 #15: obywatelstwo / szkolony w PZPN wg szczebla
     const ileMl = () => linia.filter((id) => s.zawodnicy[id] && mlD(s.zawodnicy[id])).length;
-    const ileSpoza = () => linia.filter((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]) && !(poziomD >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
+    const ileSpoza = () => linia.filter((id) => s.zawodnicy[id] && liczySieDoLimituUE(s.zawodnicy[id], poziomD)).length;
     const wejdzie = (zaId: string, minChc: number, powod: "kontuzja" | "przerwa" | "zmeczenie" | "kartka" | "ofensywa" | "czas"): boolean => {
       if (sloty <= 0) return false;
       const out = s.zawodnicy[zaId]; const i = linia.indexOf(zaId); if (!out || i < 0) return false;
       const musiMl = wymM > 0 && mlD(out) && ileMl() <= wymM && !(out.poz === "BR" && powod === "kontuzja"); // VI/78 art. 5 ust. 4 lit. d: kontuzjowanego bramkarza-młodzieżowca może zastąpić bramkarz-niemłodzieżowiec
-      const ok = (b: Zawodnik) => (!musiMl || mlD(b)) && (czyUE(b) || (poziomD >= 5 && b.kraj === "Ukraina") || !czyUE(out) || ileSpoza() < limUE);
+      const ok = (b: Zawodnik) => (!musiMl || mlD(b)) && (!liczySieDoLimituUE(b, poziomD) || !czyUE(out) || ileSpoza() < limUE);
       let idx = -1;
       if (out.poz === "BR") idx = bench.findIndex((b) => b.poz === "BR" && ok(b));
       else {

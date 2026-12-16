@@ -3,6 +3,7 @@
 //  - juniorzy szybko rozwijają się (gra U-21 + szkolenie), poziom akademii przyspiesza,
 //  - możesz promować juniora do pierwszego zespołu; absolwenci (>21 l.) awansują albo odchodzą.
 // Juniorzy mają klubId = Twój klub, ale NIE są w k.zawodnicy (dopóki ich nie promujesz) — stąd osobna lista k.juniorzy.
+import { mozeGracWSeniorach } from "./mecz";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
 import { dopKlubu, narzKlubu, imieINazwisko } from "./odmiana";
@@ -138,7 +139,7 @@ export function wypozyczJuniora(s: StanGry, id: string): string | null {
   const k = s.kluby[s.mojKlub];
   if (!czyJunior(s, id)) return "To nie jest junior z Twojej akademii.";
   const z = s.zawodnicy[id];
-  if (z.wiek < 16) return "Za młody na wypożyczenie do seniorów (od 16 lat).";
+  if (!mozeGracWSeniorach(z)) return "Za młody na wypożyczenie do seniorów (od 16 lat; od 15 — za zgodą rodziców i lekarza).";
   // Klub docelowy: niższy szczebel z miejscem w kadrze.
   // SIL-066: tylko kluby z symulowanych lig (bez rezerw, drużyn spoza lig, klubów spoza piramidy i wycofanych)
   const mozna = Object.values(s.kluby).filter((c) => c.id !== k.id && c.zawodnicy.length < 24 && !c.pozaLiga && !c.pozaPiramida && !c.wycofany && !c.rezerwaDla);
