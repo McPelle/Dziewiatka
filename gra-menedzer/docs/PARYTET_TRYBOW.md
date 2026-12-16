@@ -50,7 +50,7 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Powołania do kadr PZPN U-15 do A (`generatorReprezentacji/` w tym `pula.ts: kandydaci`, `reprezentacje.ts`, `reprezentacjeKlubu/`) | tak | częściowo: zawodnik jest w puli kandydatów (Polak, każda liga) i może zostać powołany w tle (`pilnujSwiata` zostawia nieobecność „kadr/zgrupow”), ale gracz się o tym nie dowie; mecze kadry nie trafiają do rejestru | powołanie jako wydarzenie, mecze kadry w rejestrze, `z.kadry` w statystykach | 2.0.4 |
+| Powołania do kadr PZPN U-15 do A (`generatorReprezentacji/` w tym `pula.ts: kandydaci`, `zwolnienia.ts`, `rozglos/kadra.ts`) | tak | działa (2.0.4): ten sam wybór kadry (forma, OVR, minuty, wiek, szczebel) w obu trybach; powołanie, lista rezerwowa, odmowa klubu poza oknem FIFA, debiut i gole w kadrze jako wydarzenia (`rozglos/kadra.ts: kadraDnia`), zakładka „Kadra” (`ui/rozglos/PanelRozglosu.tsx: PanelKadry`) — ta sama sekcja w profilu menedżera, gdzie menedżer może zatrzymać zawodnika poza oknem; mecze kadry liczy `rozegrajMeczPolski` (symulacja, bez meczu z oczu) | — | 2.0.4 |
 | Ekran reprezentacji (`ui/reprezentacje/EkranReprezentacji`, `ui/Reprezentacja.tsx`) | tak | brak | podpiąć w trybie odczytu (terminarze, powołani) | 2.0.0 |
 | Świat reprezentacji FIFA (`generatorSwiataReprezentacji/`) | tło | działa | nic | — |
 | Kadra wojewódzka, Puchar Kadr (`generatorTalentow/` z `z.tal` „kw”, `akademia/tydzien.ts: pucharKadr`) | tak (junior) | częściowo (w tle, niewidoczne) | powołanie i mecze w dzienniku i rejestrze | 2.0.4 |
@@ -127,7 +127,7 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Naszywki rozgrywek (`generatorNaszywek/`, `ui/naszywki*`) | tak | brak | w podglądzie stroju | 2.0.0 |
 | Reklamy na stroju (`generatorReklamStroju/`, `ui/sponsorzyStroju.ts`) | tak (nosi je) | częściowo (portret) | w podglądzie stroju | 2.0.0 |
 | Korki i sprzęt osobisty (`generatorKorkow/`, `ui/SprzetZawodnika.tsx`) | tak | częściowo: `dzienSprzetu` działa w tle (pęcherze, „szczęśliwe buty”), brak widoku | podpiąć `SprzetZawodnika` w profilu | 2.0.0 |
-| Kontrakt butowy i wybór butów (`generatorKorkow/`) | tak | brak | osobista umowa sprzętowa | 2.0.4 |
+| Kontrakt butowy i wybór butów (`generatorKorkow/`, `rozglos/sponsor.ts`) | tak | działa (2.0.4): osobista umowa sprzętowa z rozgłosu steruje butami (`generatorKorkow/buty.ts: ustawUmoweSprzetowa`), umowa z nazwiskiem daje edycję sygnowaną | — | 2.0.4 |
 | Piłka meczowa (`pilki.ts`) | tak | działa (silnik) | pokazać w meczu | 2.0.3 |
 | Ubiór 3D: koszulka, skarpety, korki, bielizna (`ui/ubior3d.ts`, `three/stroj3d.ts`, `skarpety3d.ts`, `korki3d.ts`, `bielizna3d.ts`) | tak | brak | razem z meczem i szatnią 3D | 2.0.3 |
 | Replika koszulki z nazwiskiem (`sklep.ts`, `sklepKibica/`) | tak (popularność) | częściowo (w tle) | sprzedaż koszulek zawodnika jako miernik popularności | 2.0.6 |
@@ -167,9 +167,9 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 |---|---|---|---|---|
 | Skrzynka wiadomości (`skrzynka.ts`, `s.wiadomosci`) | tak | brak: KZ nie pokazuje skrzynki, giną setki wiadomości o klubie (urazy, pogoda, sprzęt, nagrody) | filtrowany feed „o mnie i drużynie” w Dzienniku | 2.0.0 |
 | Prasa lokalna po meczu (`zywySwiat.ts: poMeczu`, `ui/ZywySwiat.tsx: PrasaKibice`) | tak | częściowo (artykuły powstają, niewidoczne) | podpiąć w odczycie | 2.0.0 |
-| Artykuły i wywiady o zawodniku | tak | brak | nowe treści | 2.0.4 |
-| Konferencje prasowe (`konferencje.ts`, `sezon.ts: generujKonferencje`, `ui/Konferencja.tsx`, `three/Konferencja3D.tsx`) | częściowo (zawodnik: wywiad pomeczowy, flash) | częściowo: generowane dla trenera AI, nikt nie odpowiada | wywiad zawodnika | 2.0.4 |
-| Media społecznościowe „Kibicownik” (`generatorSpolecznosci/`, `ui/Spolecznosc.tsx`) | tak | brak | konto zawodnika, obserwujący | 2.0.4 |
+| Artykuły i wywiady o zawodniku (`rozglos/media.ts`, `generatorRozmow/rozglos.ts`) | tak | działa (2.0.4): wywiad po meczu z wyborem tonu (skromnie, pewnie, krytycznie, dyplomatycznie) — skutki dla morale, zaufania trenera i popularności; u menedżera odpowiada AI zawodnika; wycena i rankingi w serwisie Rynkoskop | — | 2.0.4 |
+| Konferencje prasowe (`konferencje.ts`, `sezon.ts: generujKonferencje`, `ui/Konferencja.tsx`, `three/Konferencja3D.tsx`) | częściowo (zawodnik: wywiad pomeczowy, flash) | częściowo: konferencja trenera zostaje u trenera AI; zawodnik ma własny wywiad pomeczowy (2.0.4, `rozglos/media.ts`) | ekran konferencji 3D z perspektywy zawodnika | 2.0.6 |
+| Media społecznościowe „Kibicownik” (`generatorSpolecznosci/`, `rozglos/media.ts`) | tak | działa (2.0.4): profil zawodnika w serwisie (obserwujący z `generatorSpolecznosci/kanal.ts: obserwujacyZawodnika`), wpisy kibiców po meczach, powołaniach i plotkach, komentarze, własne wpisy gracza — zakładka „Media” (`ui/rozglos/PanelRozglosu.tsx: PanelMediow`) | — | 2.0.4 |
 | Giełda plotek (`ui/GieldaPlotek.tsx`, `generatorRynku/` plotki) | tak | działa (2.0.2): ten sam komponent `ui/GieldaPlotek.tsx` w zakładce „Kontrakt”; plotki o zawodniku z `generatorRynku/plotki` (zainteresowanie, przecieki agenta, potwierdzenia) | — | 2.0.2 |
 | Media regionu (`region.ts`) | częściowo | działa (w tle) | wzmianki o zawodniku | 2.0.4 |
 | Presja mediów (`trudnosc/smaczki.ts: presjaMediow`) | nie (trener) | działa (na trenera AI) | nie dotyczy (wersja „presja na zawodnika”: 2.0.4) | — |
@@ -227,7 +227,7 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Kibice, oprawy, flagi, przyśpiewki, zadyma (`kibice.ts`, `oprawy.ts`, `flagi.ts`, `flagiRealne.ts`, `przyspiewki.ts`, `zadyma.ts`, `generatorKibicow/`, `akcjeKatalog.ts`) | tak (przyśpiewka o zawodniku) | częściowo (w tle, niewidoczne) | widoczne z boiska | 2.0.3 |
-| Popularność zawodnika wśród kibiców | tak | brak (jest tylko `s.zaufanieKibicow` trenera) | nowy wskaźnik popularności | 2.0.4 |
+| Popularność zawodnika wśród kibiców (`rozglos/kibice.ts`) | tak | działa (2.0.4): popularność 0–100 (mecze, gole, kadra, wywiady, sponsor), fan-klub zawodnika, przyśpiewki z nazwiskiem, reakcja kibiców na transfer do rywala (`derby.ts: jestDerby`) | — | 2.0.4 |
 | Pamięć kibiców (`trudnosc/smaczki.ts: pamiecKibicow`) | częściowo | działa (na trenera AI) | wersja dla zawodnika | 2.0.4 |
 
 ## 18. Sponsorzy i finanse
@@ -235,7 +235,7 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Sponsorzy klubu (`generatorSponsorow/`, `ui/Sponsorzy.tsx`) | nie (decyzje klubu) | działa (w tle) | nie dotyczy | — |
-| Sponsor osobisty zawodnika | tak | brak | umowy osobiste (wizerunek, buty) | 2.0.4 |
+| Sponsor osobisty zawodnika (`rozglos/sponsor.ts`) | tak | działa (2.0.4): oferty fikcyjnych marek z generatora korków i lokalnych sklepów, umowa z ratą, premiami (gol, powołanie), obowiązkami (sesje, wpisy), upomnieniami, karą i zerwaniem; pieniądze w portfelu `kontrakty/portfel.ts`; u menedżera decyduje agent zawodnika | — | 2.0.4 |
 | Finanse klubu, księga, budżet zarządu (`generatorFinansow/`, `ksiegaFinansow/`, `budzetZarzadu.ts`, `ui/Finanse.tsx`, `RachunekSezonu`, `StrukturaBudzetu`) | nie | działa (w tle) | nie dotyczy | — |
 | Finanse osobiste: pensja, premie, zwrot kosztów amatora (`kontrakty/portfel.ts`) | tak | działa (2.0.2): portfel zawodnika `engine/kontrakty/portfel.ts` — pensja za kolejkę, premie za gole i mecze, premia za podpis, zaległości gdy klub nie płaci; amator bez pensji | — | 2.0.2 |
 | Sklep kibica: zarządzanie (`sklepKibica/`, `ui/sklepKibica`) | nie | działa (w tle) | nie dotyczy | — |
@@ -406,6 +406,8 @@ Testy: `scripts/latka201/test_rozmowy.ts` sprawdza szatnię (100 000 rozmów, pa
 - Wywiady zawodnika dla mediów i konferencja z jego punktu widzenia → zrobione w 2.0.3 (wywiad przy linii i dla mediów po meczu na żywo; pełny ekran mediów — 2.0.4).
 - Rozmowy ze sztabem i fizjo w karierze zawodnika → zrobione w 2.0.3 (rozmowa z fizjoterapeutą po meczu na żywo, system `sztab`).
 - Teksty świata (prasa, społeczność, kibice w `generatorSpolecznosci`, `generatorZywegoSwiata/prasa`) to wpisy świata, a nie rozmowy. Mają własne generatory z pamięcią; jeśli zajdzie potrzeba, przejście na rejestr w 2.0.4.
+
+**2.0.4 (zrobione).** Teksty rozgłosu zawodnika (wpisy i komentarze kibiców w serwisie Kibicownik, własne wpisy, wywiady pomeczowe z czterema tonami odpowiedzi, wiadomości kadry, przyśpiewki z nazwiskiem, listy i upomnienia sponsorów) składa `generatorRozmow/rozglos.ts` przez `tekstRozmowy` (strażnik unikalności w zapisie). Systemy `kibice`, `media`, `kadra`, `sponsor` są w rejestrze. Test: `scripts/latka204/tester.ts` (3 sezony kariery zawodnika z akademii U-17 i z klasy A, sezon menedżera w Ekstraklasie i klasie A: 0 powtórek, korektor, parytet, determinizm).
 - Wydarzenia klubu (`generatorWydarzen`, `generatorZyciaKlubu`) to decyzje z opisem, a nie dialog. Bez zmian.
 
 ## Zdublowana logika (kopie w `karieraZawodnika/` i `ui/zawodnik/`)

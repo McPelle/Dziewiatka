@@ -6,7 +6,7 @@
 //   zawodników polskich klubów na zgrupowania kadr młodzieżowych poza oknem (gra przyjmuje, że klub może o to wnioskować, a PZPN
 //   godzi się, gdy zawodnik gra regularnie w meczach o punkty) — patrz rozglos/README.md.
 import type { StanGry, Zawodnik } from "../types";
-import { losStaly, zIso } from "./rozgrywki";
+import { losStaly, oknaSezonu, plusDni, zIso } from "./rozgrywki";
 import type { StanReprezentacji, ZgrupowanieR } from "./typy";
 import { KADRY } from "./dane";
 
@@ -80,4 +80,27 @@ export function puscNaKadre(s: StanGry, st: StanReprezentacji, zgId: string, zid
   const i = (zg.zwolnieni ?? []).findIndex((x) => x.id === zid && x.powod === POWOD_ODMOWY_KLUBU); if (i < 0) return "Zawodnik jedzie na zgrupowanie.";
   zg.zwolnieni!.splice(i, 1); z.morale = Math.min(100, z.morale + 3); z.relacja = Math.min(100, (z.relacja ?? 60) + 2);
   return null;
+}
+
+// ——— konsultacje szkoleniowe kadr młodzieżowych (2.0.4) ———
+/** Kadry z konsultacjami szkoleniowymi (zgrupowania bez meczów, poza oknami FIFA — jedyna okazja, gdy klub może odmówić). */
+const KAT_KONSULTACJI = ["U15", "U16", "U17", "U18", "U19"] as const;
+/** Dwie konsultacje na sezon dla U-15–U-19: jesienią (koniec października) i wiosną (druga połowa kwietnia), czwartek–niedziela,
+ *  terminy przesunięte między kategoriami i omijające okna FIFA. Idempotentne (id zgrupowania). Daty poglądowe — PZPN
+ *  ustala je co roku; do weryfikacji liczba i termin konsultacji (rozglos/README.md). */
+export function zaplanujKonsultacje(st: StanReprezentacji, rJ: number): void {
+  const okna = [...oknaSezonu(rJ), ...oknaSezonu(rJ - 1), ...oknaSezonu(rJ + 1)];
+  const czwartek = (t: string) => { let x = t; while (zIso(x).getDay() !== 4) x = plusDni(x, 1); return x; };
+  KAT_KONSULTACJI.forEach((kat, i) => {
+    for (const [baza, nazwa] of [[`${rJ}-10-${String(16 + (i % 3) * 3).padStart(2, "0")}`, "jesień"], [`${rJ + 1}-04-${String(14 + (i % 3) * 4).padStart(2, "0")}`, "wiosna"]] as const) {
+      let od = czwartek(baza);
+      for (let p = 0; p < 4 && okna.some((w) => !(plusDni(od, 3) < w.od || od > w.do)); p++) od = plusDni(od, 7);
+      if (okna.some((w) => !(plusDni(od, 3) < w.od || od > w.do))) continue;
+      const id = `zg-${kat}-${od}-kons`;
+      if (st.zgrupowania.some((z) => z.id === id)) continue;
+      st.zgrupowania.push({ id, kat, od, do: plusDni(od, 3), ogloszenie: plusDni(od, -8), mecze: [], obowiazkowe: false });
+      void nazwa;
+    }
+  });
+  st.zgrupowania.sort((a, b) => a.od.localeCompare(b.od));
 }

@@ -54,7 +54,7 @@ export function nowaOferta(s: StanGry, z: Zawodnik, o: OsobaR, klucz: string): O
 }
 /** Ocena oferty przez agenta (AI): pieniądze i premie, minus ryzyko kary i obowiązki. */
 export const ocenaOferty = (of: Pick<OfertaSponsoraR, "kwotaRok" | "premiaGol" | "premiaKadra" | "kara" | "sesje" | "postyMies" | "sygnowana">) =>
-  of.kwotaRok + of.premiaGol * 4 + of.premiaKadra - of.kara * 0.15 - (of.sesje + of.postyMies * 4) * 200 + (of.sygnowana ? of.kwotaRok * 0.1 : 0);
+  of.kwotaRok + of.premiaGol * 4 + of.premiaKadra - of.kara * 0.15 - (of.sesje + of.postyMies * 4) * Math.min(200, of.kwotaRok * 0.03) + (of.sygnowana ? of.kwotaRok * 0.1 : 0);
 
 /** Co dwa tygodnie: oferty marek (częstsze dla popularnych i grających wyżej). Agent (AI) przyjmuje najlepszą od razu. */
 export function ofertyDnia(s: StanGry, z: Zawodnik, o: OsobaR) {

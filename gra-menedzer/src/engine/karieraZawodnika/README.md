@@ -119,6 +119,10 @@ kategorii), roczniki U-17/U-19 na 2026/27, gra w seniorach od 16 lat, zespoły j
   → `statystykiLigowe`; raport dnia liczy notę, gole i minuty z protokołu (jedno źródło), `zakonczMeczZawodnika` dokłada
   tylko podsumowanie decyzji (`MeczZawodnika.zOczu`) i rozmowy po meczu (`RaportDnia.wywiad/media/fizjo` z generatora rozmów).
 
+* 2.0.4 (kadra, media i sponsorzy) — zrobione we wspólnym module `engine/rozglos/` (hak w `dalejDzien`); tu tylko
+  `odbierzNoweRozglosu` w `dzien.ts` (raport dnia + dziennik) i dni zgrupowania w `selektory.ts: kalendarzTygodnia`.
+  Zakładki „Kadra”, „Media”, „Sponsor” — panele `ui/rozglos/PanelRozglosu.tsx` (te same w profilu menedżera).
+
 ## Mecz z oczu zawodnika (2.0.3)
 
 * Dzień meczu ligi lub pucharu (seniorzy, zawodnik w XI albo na ławce — `meczNaZywo.lawkaMeczu`, ta sama ławka co start

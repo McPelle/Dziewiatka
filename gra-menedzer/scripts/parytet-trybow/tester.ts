@@ -13,6 +13,7 @@
 //  8. Kreator klubu = lustro kreatora zawodnika: wspólna rama (ui/kreator/Ramka) w obu edytorach, ten sam komponent
 //     w obu trybach; identyczne wejście (dane + DNA + wartości) → identyczny projekt i klub w świecie menedżera i zawodnika;
 //     strażnik unikalności (nazwa, marka, skrót, herb + barwy); zapis i wczytanie zachowują projekt, stroje i herb.
+// 11. Rozgłos (2.0.4): kadra, media, kibice, sponsor — jeden moduł engine/rozglos, te same panele, wynik funkcji nie zależy od trybu.
 // 10. Mecz z oczu zawodnika (2.0.3): decyzje, nota na żywo, kamera podążająca i wyróżnienie — te same funkcje w obu trybach;
 //     ten sam mecz w trybie „zawodnik” i „menedżer” → identyczne decyzje, noty i wynik.
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
@@ -285,6 +286,31 @@ console.log("10. Mecz z oczu zawodnika — jeden silnik decyzji, noty i kamery (
   };
   const a = przebieg("zawodnik"), b = przebieg("menedzer");
   ok(a === b && a.length > 40, `ten sam mecz w trybie zawodnika i menedżera: identyczne decyzje, nota i wynik (${a.length} zn. odcisku)`);
+}
+
+// ——— 11. kadra, media, kibice, sponsor (2.0.4) — jeden moduł engine/rozglos ———
+console.log("11. Rozgłos zawodnika — kadra, media, kibice i sponsor: jeden moduł engine/rozglos w obu trybach");
+{
+  const czyt = (rel: string) => fs.readFileSync(path.join(GRA, rel), "utf8");
+  ok(imp("src/engine/dzien.ts", /^\.\/rozglos\/dzien$/), "dzień świata (dalejDzien, oba tryby) woła rozglosDnia");
+  ok(imp("src/engine/karieraZawodnika/dzien.ts", /rozglos\/stan$/) && !/function\s+(rozglosDnia|kadraDnia|poMeczuMedia|sponsorDnia|ofertyDnia|transferKibice|nowyWywiad)\s*\(/.test(KZ.map((f) => fs.readFileSync(f, "utf8")).join("\n")), "kariera zawodnika tylko odbiera wpisy rozgłosu (bez kopii logiki kadry, mediów i sponsora)");
+  ok(imp("src/ui/zawodnik/KarieraZawodnika.tsx", /rozglos\/PanelRozglosu$/) && imp("src/ui/ProfilZawodnika.tsx", /rozglos\/PanelRozglosu$/), "te same panele Kadra / Media / Sponsor w karierze zawodnika i w profilu zawodnika menedżera");
+  ok(!pliki(path.join(GRA, "src/engine/rozglos")).some((f) => /karieraZawodnika/.test(importy(f).join(" "))), "engine/rozglos nie zależy od kodu trybu (bez importów karieraZawodnika)");
+  ok(imp("src/engine/generatorReprezentacji/studio.ts", /^\.\/zwolnienia$/) && /decyzjeKlubowPoPowolaniu/.test(czyt("src/engine/generatorReprezentacji/studio.ts")), "zwolnienia klubów poza oknem FIFA: ten sam moduł przy każdym powołaniu (oba tryby)");
+  ok(pliki(path.join(GRA, "src/engine/rozglos")).every((f) => !/Math\.random\(/.test(fs.readFileSync(f, "utf8"))), "rozgłos bez Math.random (deterministyczny los z ziarna świata)");
+  // ten sam świat, ten sam zawodnik: wynik funkcji modułu nie zależy od trybu
+  const R = require("../../src/engine/rozglos") as typeof import("../../src/engine/rozglos");
+  const Rs = require("../../src/engine/rozglos/stan") as typeof import("../../src/engine/rozglos/stan");
+  const Rsp = require("../../src/engine/rozglos/sponsor") as typeof import("../../src/engine/rozglos/sponsor");
+  const Rr = require("../../src/engine/generatorRozmow/rozglos") as typeof import("../../src/engine/generatorRozmow/rozglos");
+  ustawZiarno(2041); let zs = swiatDlaKreatora(SCIEZKA); const kl0 = klubyStartowe(zs, "amator")[0];
+  zs = stworzKariereZawodnika(zs, { imie: "Paweł", nazwisko: "Rozgłośny", dataUr: "05.05.2005", pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl0.klubId });
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete (ms as { karieraZawodnika?: unknown }).karieraZawodnika;
+  const hid = (zs as unknown as { karieraZawodnika: { zawodnikId: string } }).karieraZawodnika.zawodnikId;
+  const odc = (s: typeof zs) => { const z = s.zawodnicy[hid]; const o = Rs.osobaR(s, z); const of = Rsp.nowaOferta(s, z, o, "parytet"); return r6([Rs.popBazowa(s, z), Rs.obserwujacy(s, z, 50), Rs.poziomMediow(s, z), { ...of, id: "" }, R.skutekTonu("pewnie", "W", 7.5), R.rynkoskop(s, hid), R.zgrupowaniaZawodnika(s, hid).map((x) => [x.id, x.rola]), R.kategorieZawodnika(s, z), Rr.wpisKibica(s, { ...R.faktyOsoby(s, z), wynik: "2:1", rez: "W", rywal: "Rywal", nota: 7.1, gole: 1, ziarno: "parytet" })]); };
+  const a = odc(zs), b = odc(ms);
+  ok(a === b && a.length > 200, `ten sam świat w trybie zawodnika i menedżera: identyczne popularność, oferta sponsora, wycena, kadry i tekst kibica (${a.length} zn.)`);
+  ok(Rs.decydujeGracz(zs, hid) && !Rs.decydujeGracz(ms, hid), "jedyna różnica: kto decyduje (gracz-piłkarz vs AI/agent zawodnika u menedżera)");
 }
 
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }

@@ -60,8 +60,8 @@ export interface MeczDlaMediow { rywal: string; rywalMiasto?: string; wynik: str
 export function skutekTonu(ton: TonWywiadu, rez: "W" | "R" | "P", nota: number | null | undefined): { pop: number; relacja: number; morale: number } {
   const dobry = (nota ?? 6) >= 7;
   switch (ton) {
-    case "skromnie": return { pop: 1, relacja: 2, morale: 1 };
-    case "pewnie": return { pop: dobry ? 3 : -2, relacja: -1, morale: 2 };
+    case "skromnie": return { pop: 1, relacja: 1, morale: 0 };
+    case "pewnie": return { pop: dobry ? 3 : -2, relacja: -1, morale: dobry ? 1 : 0 };
     case "krytycznie": return rez === "P" ? { pop: 2, relacja: -3, morale: -1 } : { pop: -2, relacja: -2, morale: -1 };
     default: return { pop: 0, relacja: 1, morale: 0 };
   }

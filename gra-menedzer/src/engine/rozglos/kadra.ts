@@ -10,6 +10,7 @@ import { oknaSezonu } from "../generatorReprezentacji/rozgrywki";
 import { KATEGORIE, type Kat, type StanReprezentacji, type ZgrupowanieR } from "../generatorReprezentacji/typy";
 import { POWOD_ODMOWY_KLUBU, decydujeKlubAI, klubMozeZatrzymac, puscNaKadre, zatrzymajWKlubie } from "../generatorReprezentacji/zwolnienia";
 import { rokJesieni } from "../kalendarz";
+import { odm } from "../losuj";
 import { wiadomoscKadry, wpisKadry, type FaktyRozglosu } from "../generatorRozmow/rozglos";
 import { cl, dzienR, dzisIso, isoNaTxt, krotko, logR, osobaR } from "./stan";
 import { faktyOsoby, nowyWpis } from "./media";
@@ -145,7 +146,8 @@ export function kadraDnia(s: StanGry, z: Zawodnik, o: OsobaR) {
       const rozg = st.rozgrywki[m.roz]?.skrot ?? m.faza;
       o.kadra.mecze.unshift({ data: m.data, kat: m.kat, rywal, wynik, rozgrywki: rozg, gole, debiut }); if (o.kadra.mecze.length > 80) o.kadra.mecze.pop();
       const f: FaktyRozglosu = { ...faktyOsoby(s, z), kadraKat: m.kat, rywal, wynik, ziarno: `kadM|${m.id}|${z.id}` };
-      logR(s, o, debiut ? "🎉" : "🇵🇱", `${nazwaKadry(m.kat)}: ${pl ? "Polska" : rywal} – ${pl ? rywal : "Polska"} ${m.gd}:${m.gg} (${rozg}, ${isoNaTxt(m.data)})${debiut ? " — debiut w kadrze!" : ""}${gole ? ` — ${gole === 1 ? "gol" : `${gole} gole`}` : ""}.`, debiut || gole ? 3 : 2);
+      const co = [debiut ? "debiut w kadrze" : "", gole ? (gole === 1 ? "gol" : odm(gole, "gol", "gole", "goli")) : ""].filter(Boolean).join(" i ");
+      logR(s, o, debiut ? "🎉" : "🇵🇱", `${nazwaKadry(m.kat)}: ${pl ? "Polska" : rywal} – ${pl ? rywal : "Polska"} ${m.gd}:${m.gg} (${rozg}, ${isoNaTxt(m.data)}) — ${z.nazwisko} w składzie${co ? `, ${co}` : ""}.`, debiut || gole ? 3 : 2);
       o.pop = cl(o.pop + (debiut ? 5 : 1) + gole * 3, 0, 100);
       if (debiut) nowyWpis(s, z, o, "kadra", wpisKadry(s, f, "debiut"), { ziarno: `kadD|${m.id}`, plus: true });
       else if (gole) nowyWpis(s, z, o, "kadra", wpisKadry(s, f, "gol"), { ziarno: `kadG|${m.id}`, plus: true });
