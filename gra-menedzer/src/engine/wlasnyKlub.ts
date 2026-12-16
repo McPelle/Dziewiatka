@@ -1,4 +1,5 @@
 // Własny klub: gracz zakłada nowy klub i zgłasza go do wybranej ligi (zastępuje jedną z drużyn).
+import { dopiszNaGre } from "./resetModulow";
 import { BARWY_WLASNE } from "../data/barwy";
 import { PRZYDOMKI } from "../data/przydomki";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
@@ -50,7 +51,7 @@ export function zakotwiczMiejscowosc(s: StanGry, klubId: string): void {
     .map((r) => wspolrzedneMiasta(r.miasto, r.woj)).filter((w): w is [number, number] => !!w);
   if (!pkt.length) return;
   const w: [number, number] = [pkt.reduce((a, x) => a + x[0], 0) / pkt.length, pkt.reduce((a, x) => a + x[1], 0) / pkt.length];
-  if (k.woj) MIASTA_WOJ[`${k.woj}|${k.miasto}`] = w; else MIASTA[k.miasto] = w;
+  if (k.woj) dopiszNaGre(MIASTA_WOJ, `${k.woj}|${k.miasto}`, w); else dopiszNaGre(MIASTA, k.miasto, w); // łatka 1.14: tylko na czas tej gry
 }
 
 /** Sprzęt na sezon i polisa OC pobierane w 1. kolejce (realia5.ts #129, #135) — tu tylko do wyliczenia poduszki startowej. */

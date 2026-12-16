@@ -533,6 +533,7 @@ export interface StanGry {
   poKarierze?: import("./koniecKariery/typy").StanPoKarierze; // łatka 2.0.5: życie po karierze postaci gracza (ścieżki, licencje, podsumowanie) — zostaje po przejściu w karierę menedżera (ta sama osoba)
   emerytury?: import("./koniecKariery/typy").EmeryturaSwiata[]; // łatka 2.0.5: archiwum zakończonych karier świata (ostatnie 400) — wspólne reguły engine/koniecKariery
   szatnia?: import("./szatnia/typy").StanSzatni; // łatka 2.0.1: szatnia i trener (relacje, wybory kapitana, ustalenia z trenerem) — wspólne dla obu trybów (engine/szatnia)
+  zywySwiatAZ?: import("./kronikaSwiata/stan").StanKroniki; // łatka 1.13: kronika żywego świata (transfery AI, karuzela trenerska, urazy, końce karier) — oba tryby
   rozglos?: import("./rozglos/typy").StanRozglosu; // łatka 2.0.4: kadra, media (Kibicownik, Rynkoskop), kibice i sponsor zawodnika — wspólne dla obu trybów (engine/rozglos)
   smaczki?: import("./smaczki/typy").StanSmaczkow; // łatka 2.0.6: smaczki codzienności (szkoła, dieta, zdrowie, praca, dojazdy, portfel, media, życie lokalne, Galeria Sław) — wspólne dla obu trybów (engine/smaczki)
   kontrakty?: import("./kontrakty/typy").StanKontraktow; // łatka 2.0.2: oferty dla zawodnika, testy, spory w Izbie, portfel zawodnika — wspólne dla obu trybów (engine/kontrakty)
@@ -541,6 +542,8 @@ export interface StanGry {
   planDni?: Record<string, import("./planDnia").Aktywnosc>; // zaplanowane zajęcia drużyny na dni kalendarza (rrrr-mm-dd)
   archiwumMeczow?: import("./zywySwiat").MeczArchiwum[]; // wszystkie mecze Twojego klubu w karierze
   fetaSezon?: number; // sezon, którego fetę już pokazano
+  fetaPoPrzelomie?: number; // łatka 1.14: sezon zamknięty przełomem z kalendarza — pulpit pokazuje fetę (jeśli należy się)
+  ostatniPrzelom?: { sezon: number; tryb: "menedzer" | "zawodnik"; dzien: number }; // łatka 1.14: ostatni przełom sezonu (wspólny kod obu trybów: engine/przelomSezonu.ts)
   magazynSezon?: number; // sezon, którego magazyn-podsumowanie już obejrzano
   prasa?: import("./zywySwiat").Artykul[]; // lokalna prasa: artykuły po meczach
   social?: import("./zywySwiat").Wpis[]; // wpisy kibiców w sieci
@@ -600,7 +603,7 @@ export interface StanGry {
   /** mecz juniorów (kariera zawodnika) rozegrany na żywo — wynik, strzelców i oceny przejmuje liga juniorów (juniorKolejka) */
   /** Kariera zawodnika: kadra meczowa rywala w meczu ligi juniorów na żywo (karieraZawodnika/rywalJun) — znika po meczu. */
   goscieJun?: { klubId: string; kat: KatJun; ids: string[] };
-  meczLiveJun?: { kat: KatJun; sezon: number; kolejka: number; dom: string; gosc: string; gd: number; gg: number; xi: string[]; strzelcy: string[]; asysty: string[]; oceny: Record<string, number> };
+  meczLiveJun?: { kat: KatJun; sezon: number; kolejka: number; dom: string; gosc: string; gd: number; gg: number; xi: string[]; strzelcy: string[]; asysty: string[]; oceny: Record<string, number>; /** łatka 1.13: mecz pucharu juniorów (nazwa) */ puchar?: string; /** zwycięzca serii rzutów karnych (puchar) */ karne?: "dom" | "gosc" };
   meczLiveUefa?: import("./meczNaZywo").MeczLive; // mecz UEFA obejrzany na żywo — rozlicza go generatorPucharowEuropejskich
   wersjaKalendarza?: number; // 2 — tydzień kolejki od poniedziałku, stałe dni od 2027/28, przełożenia z powodu pucharów (kalendarz.ts: migrujKalendarz)
   uefa?: import("./generatorPucharowEuropejskich/typy").SezonUefa; // bieżący sezon LM/LE/LK (generatorPucharowEuropejskich)
@@ -705,7 +708,7 @@ export interface StanGry {
   ostatnieSklady?: Record<string, string[]>; // ostatnia XI zespołów klubów wielozespołowych (do limitów powołań)
   rezerwyKlubu?: import("./rezerwyKlubu/typy").StanRezerwKlubu; // rezerwy: minuty w półroczu (450 min), plan gracza na kolejkę, dziennik meczów rezerw, budżet sekcji
   rozmiaryStart?: number[];
-  meczeJun?: { kat: KatJun; sezon: number; kolejka: number; rywal: string; dom: boolean; moje: number; ich: number; strzelcy: string[]; najlepszy?: string; xi?: string[]; asysty?: string[]; oceny?: Record<string, number> }[]; // ostatnie mecze juniorów (2.0.0: skład, asysty i noty — raport dnia kariery zawodnika) Twojego klubu // typowe liczebności lig (z początku kariery) — klasy A/B/C wahają się wokół nich // efekt konferencji przedmeczowej (±) na najbliższy mecz gracza // oczekująca konferencja prasowa (pytanie + opcje odpowiedzi)
+  meczeJun?: { kat: KatJun; sezon: number; kolejka: number; rywal: string; dom: boolean; moje: number; ich: number; strzelcy: string[]; najlepszy?: string; xi?: string[]; asysty?: string[]; oceny?: Record<string, number>; /** łatka 1.13: mecz pucharu juniorów (nazwa pucharu) */ puchar?: string }[]; // ostatnie mecze juniorów (2.0.0: skład, asysty i noty — raport dnia kariery zawodnika) Twojego klubu // typowe liczebności lig (z początku kariery) — klasy A/B/C wahają się wokół nich // efekt konferencji przedmeczowej (±) na najbliższy mecz gracza // oczekująca konferencja prasowa (pytanie + opcje odpowiedzi)
   europa?: Europa; // europejska kampania w tym sezonie (jeśli zakwalifikowani)
   relacjaPuchar?: { w: Wynik; nazwa: string; licznik: number; sezon: number }; // ostatni mecz pucharowy / sparing (relacja w zakładce Mecze)
   ostatnieOceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników z ostatniego meczu
@@ -718,7 +721,7 @@ export interface StanGry {
   testRynek?: string[]; // pula kandydatów na testy (niższe ligi) — do przeglądania w oknie transferowym
   sztabWolni?: Pracownik[]; // rynek wolnych specjalistów sztabu (bez klubu) — zatrudniasz stąd, odchodzący tu wracają
   personel?: import("./generatorSztabu/typy").StanPersonelu; // pełny sztab i personel klubu gracza (generatorSztabu): każda osoba z atrybutami, licencją, umową i smaczkami
-  trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
+  trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean; dna?: number }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
   ludzieSwiata?: import("./ludzieSwiata/typy").StanLudziSwiata; // łatka 1.6.7: trwali ludzie wokół klubów i miast (kibice, ultrasi, stewardzi, policja, dziennikarze, prezesi) — starzeją się jak piłkarze
   trybunyKibicow?: import("./trybunyKibicow/typy").StanTrybun; // łatka 1.10: hasze projektów opraw (unikalność w całej grze), rejestr zdarzeń i kar, sankcje UEFA, ostatnie oprawy
   kibiceRelacje?: import("./kibiceRelacje/typy").StanKibiceRelacji; // łatka 1.9: relacje kibiców pierwszych drużyn — recydywa kar w sezonie, transfery do klubów z kosą, liczniki meczów

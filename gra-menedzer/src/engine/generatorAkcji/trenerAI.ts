@@ -1,6 +1,7 @@
 // Trenerzy AI z charakterem. Każdy szkoleniowiec rywala to unikalna osoba z trwałym id i DNA (engine/dna.ts, rola „trener”):
 // z DNA wynika wygląd (3D), a tutaj — charakter i styl taktyczny. Kontekst klubu (szczebel, renoma, licencja, wiek,
 // narodowość) przesuwa skłonności, ale ten sam człowiek w innym klubie pozostaje sobą (DNA idzie za osobą, nie za klubem).
+import { przyNowejGrze } from "../resetModulow";
 import { dnaOsoby, losDna } from "../dna";
 import type { Klub, Nastawienie, StanGry } from "../types";
 import { Los } from "./los";
@@ -69,11 +70,14 @@ const OPIS_TEMP: Record<Temperament, string[]> = {
 };
 
 const CACHE = new Map<string, CharakterTrenera>();
+przyNowejGrze(() => CACHE.clear()); // łatka 1.14: bez pamięci poprzedniej gry
 
 export function charakterTrenera(s: StanGry, klubId: string): CharakterTrenera {
   const k = s.kluby[klubId];
   const dna = dnaTreneraKlubu(s, klubId);
-  const klucz = `${klubId}|${dna}|${k?.poziom ?? 9}`;
+  // łatka 1.14: klucz obejmuje wszystko, z czego liczony jest charakter (renoma, licencja, kraj, wiek, nazwisko) — inaczej wynik
+  // zależał od tego, kiedy (i w której grze) policzono go pierwszy raz
+  const klucz = `${klubId}|${dna}|${k?.poziom ?? 9}|${Math.round((k?.renoma ?? 0.5) * 1000)}|${k?.trenerLicencja ?? ""}|${k?.trenerKraj ?? ""}|${k?.trenerWiek ?? ""}|${k?.trenerNazwisko ?? ""}`;
   const c = CACHE.get(klucz); if (c) return c;
   const r = losDna(dna);
   const poziom = k?.poziom ?? 6, P = profilSzczebla(poziom);

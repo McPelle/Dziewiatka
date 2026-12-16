@@ -60,9 +60,18 @@
 //     w obu światach; jeden hak w silniku dnia (smaczkiDnia, smaczkiBDnia, futsalPlazaDnia); idzie razem z sekcją 21.
 // 21c. Menu kariery: kariera zawodnika i menedżera — ten sam dolny pasek (ds/pasekDolny), boczny pasek i hub „Więcej”
 //     (ds/siatkaDzialow), menu z ds/menuKariery; każdy podpis mieści się w całości na telefonie 390 px; handle z jednym „@”.
-//     (21, 21b i 21c idą razem jako sekcja 21; numer 22 jest zarezerwowany dla łatki 1.13.)
+//     (21, 21b i 21c idą razem jako sekcja 21.)
+// 22. Łatka 1.13 „Żywy świat + asystent AUTO”: kronika żywego świata (engine/kronikaSwiata) wołana z dalejDzien i nowySezon —
+//     ta sama w obu trybach (KZ: dziennik czyta wiadomości kroniki, bez kopii logiki); asystent AUTO A–Z (generatorTaktyki:
+//     ustawDruzyneAZ / ustawKadreAZ) — ten sam moduł dla menedżera z AUTO, trenera AI w KZ i kadr (selekcjoner AI i mecz kadry
+//     na żywo); ten sam świat → ta sama drużyna AUTO w obu trybach; puchar juniorów i mecz kadry na żywo tą samą drogą co
+//     każdy mecz kariery zawodnika (meczNaZywoDnia → przygotujMeczZawodnika → MeczNaZywo → zakonczMeczZawodnika).
+// 23. Łatka 1.14 „Poprawki łowcy”: przełom sezonu — kariera menedżera („Dalej”, „Do meczu”, przewijanie, skrót na pulpicie)
+//     i kariera zawodnika przechodzą do nowego sezonu TĄ SAMĄ funkcją (engine/przelomSezonu: przelomSezonuWspolny), bez
+//     własnych wywołań nowySezon w kodzie trybów; ten sam świat → ten sam przełom (sezon, ligi) w obu trybach; pamięć modułów
+//     czyszczona przy nowej grze i wczytaniu zapisu (engine/resetModulow) — wspólna dla obu trybów.
 //
-//   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-21]
+//   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-23]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
 //   N pełne N sezonów); pozostałe sekcje nie symulują sezonów. --tylko: dowolne sekcje (numery jak w nagłówku).
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
@@ -103,6 +112,8 @@ import { planujSparingiTreneraAI } from "../../src/engine/okres";
 import { meczPucharuGracza } from "../../src/engine/puchar";
 import { zdarzeniaKalendarza } from "../../src/ui/kalendarzZdarzenia";
 import { kartaDnia } from "../../src/ui/perspektywaKalendarza";
+import { ustawDruzyneAZ, kontrolaDruzynyAZ } from "../../src/engine/generatorTaktyki"; // 22. łatka 1.13
+import { dalejDzien } from "../../src/engine/dzien"; // 23. łatka 1.14
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -638,7 +649,8 @@ async function sekcjaTrybuny() {
     ok(fs.readFileSync(path.join(GRA, f), "utf8").includes(fn), `wspólny punkt silnika ${f} woła ${fn} (oba tryby)`);
   // kariera zawodnika woła wspólne punkty (dzień, przełom sezonu, zapis) — nie ma własnych
   const dz = czytaj("src/engine/karieraZawodnika/dzien.ts");
-  ok(/\bdalejDzien\(s\)/.test(dz) && /\bnowySezon\(s\)/.test(dz), "kariera zawodnika: dzień przez dalejDzien, przełom sezonu przez nowySezon (wspólne punkty kibiców, trybun i ludzi świata)");
+  // łatka 1.14: przełom sezonu obu trybów idzie przez engine/przelomSezonu.ts (przelomSezonuWspolny → nowySezon)
+  ok(/\bdalejDzien\(s\)/.test(dz) && /\bprzelomSezonuWspolny\(s, "zawodnik"\)/.test(dz) && /\bnowySezon\(s\)/.test(czytaj("src/engine/przelomSezonu.ts")), "kariera zawodnika: dzień przez dalejDzien, przełom sezonu przez nowySezon (wspólny przełom engine/przelomSezonu; wspólne punkty kibiców, trybun i ludzi świata)");
 }
 
 /** 15. Parytet A–Z: każdy wiersz inwentaryzacji. */
@@ -826,12 +838,60 @@ function sekcjaMenuKariery() {
 // ——— 21 = 21 + 21b + 21c (łatka 2.0.6) ———
 function sekcja21() { sekcjaSmaczki(); sekcjaSmaczkiB(); sekcjaMenuKariery(); }
 
+/** 22. Łatka 1.13: żywy świat + asystent AUTO A–Z. */
+function sekcjaZywySwiat() {
+  console.log("22. Łatka 1.13 — żywy świat i asystent AUTO A–Z: jeden moduł w obu trybach i w kadrach");
+  const czytaj = (f: string) => fs.readFileSync(path.join(GRA, f), "utf8");
+  ok(imp("src/engine/dzien.ts", /^\.\/kronikaSwiata$/) && /kronikaDnia\(s\)/.test(czytaj("src/engine/dzien.ts")) && imp("src/engine/sezon.ts", /^\.\/kronikaSwiata$/) && /kronikaSezonu\(s\)/.test(czytaj("src/engine/sezon.ts")), "kronika żywego świata: dalejDzien i nowySezon (oba tryby, ten sam świat)");
+  ok(imp("src/engine/karieraZawodnika/dzien.ts", /kronikaSwiata$/) && !KZ.some((f) => /function\s+(kronikaDnia|kronikaSezonu|przegladSwiata)\b/.test(fs.readFileSync(f, "utf8"))), "dziennik zawodnika czyta wiadomości kroniki (PREFIKS_KRONIKI) — bez kopii logiki w karieraZawodnika/");
+  const osiagalne = grafOsiagalnych();
+  ok(osiagalne.has(path.join(GRA, "src/engine/kronikaSwiata/index.ts")) && osiagalne.has(path.join(GRA, "src/engine/generatorTaktyki/druzynaAZ.ts")) && osiagalne.has(path.join(GRA, "src/engine/generatorReprezentacji/naZywo.ts")), "kronikaSwiata, druzynaAZ i mecz kadry na żywo osiągalne z kariery zawodnika");
+  const ta = czytaj("src/engine/generatorTaktyki/index.ts");
+  ok((ta.match(/ustawDruzyneAZ\(s/g) ?? []).length >= 2 && /hakiAsystenta\.kadra = [^\n]*ustawKadreAZ/.test(ta) && /hakiAsystenta\.zmianyLive = zmianyAsystentaLive/.test(ta), "asystentTaktyki, asystentMeczu i hak kadry idą przez ustawDruzyneAZ / ustawKadreAZ (jedna droga A–Z)");
+  ok(/hakiAsystenta\.kadra/.test(czytaj("src/engine/generatorReprezentacji/mecz.ts")) && /hakiAsystenta\.kadra/.test(czytaj("src/engine/generatorReprezentacji/naZywo.ts")) && !/skladKadry\(/.test(czytaj("src/engine/generatorReprezentacji/mecz.ts") + czytaj("src/engine/generatorReprezentacji/naZywo.ts")), "kadry (selekcjoner AI, gracz z AUTO, mecz kadry na żywo) — skład i role z asystenta A–Z, bez własnego doboru");
+  const km = czytaj("src/engine/karieraZawodnika/mecz.ts");
+  ok(/rodzaj === "kadra"/.test(km) && /meczPucharuJun\(/.test(km) && /przygotujKadreNaZywo\(/.test(km) && /zapiszKadreNaZywo\(/.test(km) && !/rozpocznijMeczNaZywo\(/.test(km.replace(/export function startMeczuZawodnika[\s\S]*?\n}\n/, "")), "puchar juniorów i mecz kadry: ta sama droga meczu dnia (meczNaZywoDnia → przygotujMeczZawodnika → MeczNaZywo → zakonczMeczZawodnika)");
+  // ten sam świat → ta sama drużyna AUTO w karierze menedżera i zawodnika (różni się tylko „kto decyduje”)
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ustawZiarno(1313); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Artur", nazwisko: "Automatyczny", dataUr: `03.03.${zs.sezon - 21}`, pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const rywal = zs.ligi[zs.kluby[zs.mojKlub].poziom - 1].kluby.find((x) => x !== zs.mojKlub)!;
+  const dz = cisza(() => ustawDruzyneAZ(zs, { rywalId: rywal })).druzyna, dm = cisza(() => ustawDruzyneAZ(ms, { rywalId: rywal })).druzyna;
+  const bez = (d: typeof dz) => JSON.stringify({ ...d, tryb: undefined });
+  ok(dz.tryb === "zawodnik" && dm.tryb === "menedzer" && bez(dz) === bez(dm), `ten sam świat i klub → identyczna drużyna AUTO A–Z (formacja ${dz.formacja}, XI, ławka ${dz.lawka.length}, role, zmiany) w obu trybach`);
+  ok(kontrolaDruzynyAZ(zs, dz).length === 0, `drużyna trenera AI w karierze zawodnika przechodzi kontrolę A–Z${kontrolaDruzynyAZ(zs, dz).length ? `: ${kontrolaDruzynyAZ(zs, dz).join("; ")}` : ""}`);
+}
+// ——— 23. łatka 1.14: jeden przełom sezonu dla obu trybów ———
+/** 23. Łatka 1.14: jeden przełom sezonu dla obu trybów; pamięć modułów czyszczona przy nowej grze i wczytaniu. */
+function sekcjaPrzelom114() {
+  console.log("23. Łatka 1.14 — przełom sezonu: ten sam kod w karierze menedżera i zawodnika");
+  const czytaj = (f: string) => fs.readFileSync(path.join(GRA, f), "utf8");
+  ok(imp("src/engine/dzien.ts", /^\.\/przelomSezonu$/) && imp("src/engine/karieraZawodnika/dzien.ts", /^\.\.\/przelomSezonu$/) && imp("src/engine/karieraZawodnika/koniec.ts", /^\.\.\/przelomSezonu$/), "dzień menedżera, dzień zawodnika i dzień po karierze importują wspólny przełom (engine/przelomSezonu)");
+  ok(!KZ.some((f) => /\bnowySezon\(/.test(fs.readFileSync(f, "utf8"))) && !/\bnowySezon\(/.test(czytaj("src/ui/Pulpit.tsx")), "żaden kod trybu (KZ, pulpit menedżera) nie woła nowySezon bezpośrednio");
+  ok(/czasNaPrzelom\(s\) && !s\.karieraZawodnika\) \{ przelomSezonuMenedzera\(s\)/.test(czytaj("src/engine/dzien.ts")) && /przelomSezonuMenedzera\(s\); w\.dni\+\+/.test(czytaj("src/engine/dzien.ts")), "kalendarz menedżera („Dalej”, „Do meczu”, przewijanie) sam przechodzi przez przełom — przycisk na pulpicie to tylko skrót");
+  ok(imp("src/engine/swiat.ts", /^\.\/resetModulow$/) && imp("src/ui/zapis.ts", /resetModulow$/), "nowa gra i wczytanie zapisu czyszczą pamięć modułów (oba tryby)");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ustawZiarno(1414); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Piotr", nazwisko: "Przełomowy", dataUr: `03.03.${zs.sezon - 22}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  zs.koniecSezonu = true; ms.koniecSezonu = true; const sez0 = zs.sezon;
+  ustawZiarno(77); const rz = cisza(() => dalejDzienZawodnika(zs));
+  ustawZiarno(77); cisza(() => dalejDzien(ms));
+  ok(rz.typ === "nowySezon" && zs.sezon === sez0 + 1 && zs.ostatniPrzelom?.tryb === "zawodnik", `kariera zawodnika: „Dalej” po ostatniej kolejce → sezon ${zs.sezon}/${(zs.sezon + 1) % 100} (wspólny przełom, tryb zawodnik)`);
+  ok(ms.sezon === sez0 + 1 && ms.ostatniPrzelom?.tryb === "menedzer" && !ms.koniecSezonu && /^Nowy sezon/.test(ms.raportyDni?.[0]?.tytul ?? ""), `kariera menedżera: „Dalej” po ostatniej kolejce → sezon ${ms.sezon}/${(ms.sezon + 1) % 100} bez przycisku (raport dnia „${ms.raportyDni?.[0]?.tytul ?? "—"}”)`);
+  // skład lig zależy od losowań przełomu (baraże, nabór) — tryby różnią się krokami gracza przed przełomem (cele zawodnika),
+  // więc porównujemy strukturę: te same rozgrywki, te same liczebności, nowe terminarze
+  const ligi = (s: typeof zs) => JSON.stringify(s.ligi.map((l) => [l.nazwa, l.kluby.length, l.terminarz.length, (l.wyniki ?? []).filter((k) => k?.length).length]));
+  ok(ligi(zs) === ligi(ms), "ten sam świat → ta sama struktura nowego sezonu w obu trybach (rozgrywki, liczba drużyn, nowe terminarze bez wyników)");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
     [15, sekcjaParytetAZ], [16, sekcjaParytetAZDzialanie],
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [20, sekcjaKalendarz],
-    [21, sekcja21]];
+    [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114]];
   for (const [n, f] of sekcje) if (chce(n)) await f();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — parytet trybów: jeden silnik");

@@ -7,7 +7,7 @@
 import type { StanGry } from "../types";
 import { zakresUmiej } from "../swiat";
 import { dalejDzien } from "../dzien";
-import { nowySezon } from "../sezon";
+import { przelomSezonuWspolny } from "../przelomSezonu";
 import { dzisData, dataWpisu, kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
 import { przeniesDoKlubu, zapamietajZawodnika } from "./straznik";
 import { wierszeKarieryZawodnika } from "./statystyki";
@@ -101,7 +101,7 @@ export function dalejDzienPoKarierze(s: StanGry): RaportDnia {
   const kz = kzStan(s); if (!kz.koniec || !s.poKarierze) throw new Error("Kariera zawodnika trwa — użyj dalejDzienZawodnika.");
   const d = dataWpisu(dzisData(s));
   if (s.koniecSezonu) {
-    nowySezon(s); pilnujSwiata(s);
+    przelomSezonuWspolny(s, "zawodnik"); pilnujSwiata(s); // łatka 1.14: wspólny przełom sezonu (engine/przelomSezonu.ts)
     const w = postepSezonuPoKarierze(s);
     return { data: d, typ: "nowySezon", tytul: `Nowy sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`, wpisy: w.length ? w : ["Nowy sezon — piłka toczy się dalej, już bez Ciebie na boisku."] };
   }

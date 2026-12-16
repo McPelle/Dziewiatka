@@ -12,8 +12,10 @@ import { moralePrzygotowanAI } from "../rownowaga/kalendarzAI";
 import { datyRundZpn } from "../generatorPucharow/terminy";
 import { zpnSciezki } from "../zpn";
 import { calk, iso, plusDni, rng, tasuj, wez, ziarnoKariery, zIso } from "./los";
+import { przyNowejGrze } from "../resetModulow";
 
 const pamiec = new Map<string, Record<string, PlanAI>>();
+przyNowejGrze(() => pamiec.clear()); // paczka 1.14: klucz (ziarno kariery, sezon, klub) bywa ten sam w dwóch różnych grach — plany AI liczone od nowa
 
 /** Plany wszystkich klubów AI (okres `rodzaj` bieżącego sezonu). */
 export function planyAI(s: StanGry, rodzaj: Rodzaj): Record<string, PlanAI> {

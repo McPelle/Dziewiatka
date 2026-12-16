@@ -1,12 +1,15 @@
 // Dzień po dniu w karierze zawodnika: ten sam kalendarz i silnik co kariera menedżera (dzien.ts: dalejDzien — świat, ligi,
 // puchary, mecze klubu zawodnika symulowane silnikiem meczu), plus warstwa zawodnika: zajęcia 1:1, decyzja trenera, rejestr
 // meczu (nota 1–10, gole, asysty, minuty), strażnik zawodnika, przełom sezonu (nowySezon) bez decyzji menedżerskich.
+import { PREFIKS_KRONIKI } from "../kronikaSwiata";
+import { meczeKadryZawodnika, usunKadreNaZywo } from "../generatorReprezentacji/naZywo"; // łatka 1.13: mecze kadry w dzienniku meczów
 import type { StanGry, Wiadomosc, Zawodnik, Zdarzenie } from "../types";
 import { wiadomosciOOsobie } from "../skrzynka";
 import { kotwicaZKreatora } from "../generatorKarier/biografia";
 import { dzienUrodzin, urodzinyWDniu } from "../urodziny/data";
 import { dalejDzien, dzisiaj } from "../dzien";
-import { nowySezon, otworzKarieraTrenera, przyjmijPropozycjeTrenera } from "../sezon";
+import { otworzKarieraTrenera, przyjmijPropozycjeTrenera } from "../sezon";
+import { przelomSezonuWspolny } from "../przelomSezonu";
 import { zwolnijTreneraAI } from "../../data/trenerzy";
 import { statySezonu } from "../statystykiLigowe/odczyt";
 import { LZ } from "../statystykiLigowe/typy";
@@ -58,7 +61,7 @@ export function pilnujSwiata(s: StanGry) {
   if (s.zwolniony) {
     const k = s.kluby[s.mojKlub];
     const stary = s.trener;
-    const n = zwolnijTreneraAI(s, k);
+    const n = zwolnijTreneraAI(s, k, "zarzad");
     s.trener = `${n.imie} ${n.nazwisko}`.trim() || s.trener;
     s.zwolniony = false; s.powodWolny = undefined; s.propozycjaTrenera = undefined;
     s.zarzad = 60; s.trenerKontraktDo = s.sezon + 1 + (s.okres ? 1 : 0);
@@ -177,7 +180,7 @@ function meczeJuniorow(s: StanGry, z: Zawodnik, m0: Migawka, data: Date, kolejka
   const mj = (s.meczeJun ?? []).filter((x) => x.sezon === s.sezon && x.kolejka === kolejka0);
   if (!mj.length) return [];
   const wpis = (m: (typeof mj)[number], zagral: boolean, gole: number, asysty: number, nota: number | null): MeczZawodnika => ({
-    data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki: m.kat === "U17" ? "Liga juniorów U-17" : "Liga juniorów U-19", druzyna: m.kat as Druzyna, klubId: s.mojKlub,
+    data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki: m.puchar ?? (m.kat === "U17" ? "Liga juniorów U-17" : "Liga juniorów U-19") /* łatka 1.13: puchar juniorów */, druzyna: m.kat as Druzyna, klubId: s.mojKlub,
     rywal: m.rywal, dom: m.dom, wynik: `${m.moje}:${m.ich}`, rezultat: m.moje > m.ich ? "W" : m.moje < m.ich ? "P" : "R",
     rola: zagral ? "XI" : z.kontuzja > 0 ? "niedostepny" : "lawka", minuty: zagral ? 90 : 0, gole, asysty, kartki: 0, nota, ...(nota != null ? { opisNoty: opisNoty(nota) } : {}),
   });
@@ -224,6 +227,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   const kz = kzStan(s);
   if (kz.koniec) throw new Error("Kariera zawodnika zakończona — " + kz.koniec.opis);
   usunGosciJun(s); // kadra meczowa rywala z meczu juniorów na żywo (rywalJun) nie zostaje w świecie
+  usunKadreNaZywo(s); // łatka 1.13: drużyny meczowe kadr (mecz reprezentacji na żywo) nie zostają w świecie
   pilnujZawodnika(s); pilnujSwiata(s);
   if (s.koniecSezonu) return przelomSezonu(s);
   let z = mojZawodnik(s);
@@ -260,6 +264,9 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
     wpisy.push(w.tekst);
     if (WAZNE_DLA_ZAWODNIKA.test(w.tekst)) wpisDziennika(s, /kadr|reprezentac|powoła/iu.test(w.tekst) ? "🇵🇱" : /🎂/u.test(w.tekst) ? "🎂" : "🏅", w.tekst, data, "inne", 2);
   }
+  // łatka 1.13: kronika żywego świata (transfery i wypożyczenia klubów AI, karuzela trenerska, urazy, końce karier) — ta sama
+  // wiadomość co w skrzynce menedżera (engine/kronikaSwiata), w dzienniku kariery jako wpis świata
+  for (const w of nowe.filter((x) => x.tekst.startsWith(PREFIKS_KRONIKI)).slice(0, 2)) { wpisy.push(w.tekst); wpisDziennika(s, "🌍", w.tekst, data, "inne", 1); }
   const ur = dzienUrodzin(z); if (urodzinyWDniu(ur, data) && !nowe.some((w) => /🎂/u.test(w.tekst) && w.tekst.includes(z.nazwisko))) { wpisy.push(`🎂 Urodziny — kończysz ${z.wiek} lat. Koledzy z szatni śpiewają „Sto lat”.`); wpisDziennika(s, "🎂", `Urodziny: ${z.wiek} lat.`, data); }
   const raport: RaportDnia = { data: dataWpisu(data), typ: s.okres || typDnia === "okres" ? "okres" : (typDnia as RaportDnia["typ"]), tytul: tyt, wpisy, ...(decyzja ? { decyzja } : {}) };
   // mecz drużyny zawodnika
@@ -287,6 +294,17 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
     if (mecz.minuty > 0 && (mecz.gole || (mecz.nota ?? 0) >= 8)) wpisDziennika(s, mecz.gole ? "⚽" : "⭐", `${mecz.rozgrywki}: ${mecz.wynik} z ${mecz.rywal}${mecz.gole ? ` — ${mecz.gole === 1 ? "gol" : odm(mecz.gole, "gol", "gole", "goli")}` : ""}, nota ${String(mecz.nota).replace(".", ",")}.`, data);
   }
   if (slowaPo) wpisy.push(slowaPo);
+  // łatka 1.13: mecz reprezentacji dnia (na żywo z kalendarza albo symulacją kalendarza kadr) → dziennik meczów zawodnika
+  try {
+    for (const k of meczeKadryZawodnika(s, z.id, isoData(data))) {
+      if (kz.mecze.some((x) => x.data === dataWpisu(data) && x.rozgrywki === k.nazwa)) continue;
+      const mk: MeczZawodnika = { data: dataWpisu(data), sezon: s.sezon, kolejka: kolejka0 + 1, rozgrywki: k.nazwa, druzyna: "seniorzy", klubId: s.mojKlub, rywal: k.rywal, dom: k.dom,
+        wynik: `${k.my}:${k.oni}`, rezultat: k.my > k.oni ? "W" : k.my < k.oni ? "P" : "R", rola: k.xi ? "XI" : "zLawki", minuty: k.minuty, gole: k.gole, asysty: 0, kartki: k.kartki, nota: k.nota, ...(k.nota != null ? { opisNoty: opisNoty(k.nota) } : {}) };
+      zapiszMecz(s, mk); if (!raport.mecz) { raport.mecz = mk; raport.typ = "mecz"; } else raport.mecze = [...(raport.mecze ?? [raport.mecz]), mk]; // dwa mecze dnia (np. liga juniorów + kadra)
+      wpisy.push(`🇵🇱 ${k.nazwa}: ${k.rywal} ${mk.wynik} — ${k.xi ? "w pierwszym składzie" : "wszedłeś z ławki"}, ${k.minuty} min${k.gole ? `, gole: ${k.gole}` : ""}.`);
+      wpisDziennika(s, "🇵🇱", `${k.nazwa}: ${k.dom ? "Polska – " + k.rywal : k.rywal + " – Polska"} ${k.dom ? mk.wynik : `${k.oni}:${k.my}`}${k.gole ? ` — ${odm(k.gole, "gol", "gole", "goli")}` : ""}.`, data, "inne", 2);
+    }
+  } catch { /* kadry wyłączone */ }
   // zajęcia dodatkowe (po zajęciach drużyny)
   if (!meczowy) {
     const t = zajeciaDodatkowe(s, z, akt, trening, przedTr, seniorzyDnia, isoData(data));
@@ -329,7 +347,8 @@ function przelomSezonu(s: StanGry): RaportDnia {
   const kPrzed = s.kluby[s.mojKlub]; const seniorPrzed = kz.druzyna === "seniorzy";
   if (seniorPrzed && kPrzed) (kz.poziomy ??= {})[stary] = kPrzed.poziom; // 2.0.5: staż na szczeblu (kursy trenerskie PZPN)
   const meczeSezonu = (z.mecze ?? 0) + (z.meczeRezerwy ?? 0), poziomPrzed = kPrzed?.poziom ?? s.ligi.length;
-  nowySezon(s);
+  const przelom = przelomSezonuWspolny(s, "zawodnik"); // łatka 1.14: ten sam przełom sezonu co w karierze menedżera (engine/przelomSezonu.ts)
+  if (przelom.kronika) wpisDziennika(s, "🌍", przelom.kronika, undefined, "inne", 1); // łatka 1.13: kronika przełomu sezonu
   rynekPoDniu(s); // powrót z wypożyczenia, koniec kontraktu (Bosman) — przed strażnikiem
   pilnujZawodnika(s); pilnujSwiata(s);
   // 2.0.5: ta sama ocena końca kariery co w sezon.ts dla zawodników świata (wiek i spadek już po nowySezon, minuty z sezonu)
