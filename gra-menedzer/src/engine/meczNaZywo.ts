@@ -7,6 +7,7 @@
 // • Kujawsko-Pomorski ZPN — IV liga, okręgówka, A klasa 5, B klasa 7.
 // Po meczu wynik (gole, kartki, urazy, zmiany, kondycja) trafia do zwykłej kolejki jako „scenariusz" meczu.
 import { hakiAsystenta } from "./generatorTaktyki/haki";
+import { przemowaTrenera } from "./generatorRozmow/przemowy"; // łatka 2.0.1: mowa w przerwie z generatora rozmów (oba tryby)
 import { dodatkoweZmianyL2R, redukcjaMlodziezowcowL2R, wymuszZejscieL2R, wyjatekBramkarzaL2R, zdarzeniaMinutyL2R, zmianaWstrzasnieniaL2R } from "./lista2Reszta/naZywo";
 import { zasadyZmianUefa } from "./generatorPucharowEuropejskich/most";
 import { KALIBRACJA as KAL, temperaturaMeczu, tempoWMinucie, zSzczebla } from "./kalibracja";
@@ -93,7 +94,7 @@ export interface MeczLive {
   /** engine/modelWyniku: kontekst meczu losowany raz (dzień konia, motywacja z tabeli, derby, autobus) — mnożniki goli [gosp., gość] */
   modelWyniku?: import("./modelWyniku").KontekstMeczu; derby?: boolean;
   oceny: Record<string, number>; momentum: number; sekwencja: PunktAkcji[]; wazne: Wazne | null;
-  okrzyk?: { typ: Okrzyk; do: number }; mowa?: Mowa; motMoj: number; var: boolean; poziom: number;
+  okrzyk?: { typ: Okrzyk; do: number }; mowa?: Mowa; /** łatka 2.0.1: słowa trenera w przerwie (generator rozmów) */ mowaTekst?: string; motMoj: number; var: boolean; poziom: number;
   dotkniecia: Record<string, number>; // ile razy był przy piłce (heatmapa / aktywność)
   cieplo?: { dom: number[]; gosc: number[] }; // heatmapa: siatka 12×8 (gdzie toczyła się gra każdej drużyny)
   pewnosc?: Record<string, number>; // pamięć meczu: pewność siebie zawodników (−1..1)
@@ -1037,6 +1038,7 @@ export function mowaWPrzerwie(s: StanGry, m: MeczLive, t: Mowa): string {
   m.motMoj = efekt[t];
   const reakcja = m.motMoj >= 1.04 ? "Zawodnicy wychodzą z szatni nakręceni!" : m.motMoj > 1 ? "Drużyna spokojnie wraca na boisko." : m.motMoj === 1 ? "Słowa trenera nie zrobiły większego wrażenia." : "Część zawodników zwiesiła głowy — mowa nie trafiła.";
   const nazwa = { pochwala: "pochwała", spokoj: "spokojne wskazówki", wiara: "„wierzę w was!”", ochrzan: "ostra reprymenda" }[t];
+  try { m.mowaTekst = przemowaTrenera(s, { rodzaj: "przerwa", typ: t, klubId: (m.moja === "dom" ? m.dom : m.gosc).klubId, rywalId: (m.moja === "dom" ? m.gosc : m.dom).klubId, moje: m.moja === "dom" ? m.gd : m.gg, ich: m.moja === "dom" ? m.gg : m.gd }); } catch { /* bez tekstu */ }
   m.komentarz.unshift({ min: "45'", typ: "taktyka", tekst: `🗣 W szatni: ${nazwa}. ${reakcja}` });
   for (const id of (m.moja === "dom" ? m.dom : m.gosc).naBoisku) { const z = s.zawodnicy[id]; if (z) z.morale = Math.max(0, Math.min(100, z.morale + (m.motMoj - 1) * 60)); }
   return reakcja;

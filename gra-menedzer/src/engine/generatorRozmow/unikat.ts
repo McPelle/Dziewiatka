@@ -7,13 +7,18 @@ import type { StanGry } from "../types";
 import { haszDna } from "../dna";
 import { zapewnijPamiecRozmow, type StanRozmow } from "./pamiec";
 
-/** Ile haszy pamięta zapis (FIFO). 6000 × ~15 znaków JSON ≈ 90 kB. */
-export const LIMIT_HASZY = 6000;
+/**
+ * Ile haszy pamięta zapis (FIFO). 32-bitowe hasze: ≤ 11 znaków JSON na tekst, 25 000 × 11 ≈ 270 kB w najgorszym
+ * przypadku. Przy realnym tempie gry (~10–25 rozmów tygodniowo) to kilkadziesiąt sezonów bez żadnej powtórki.
+ * Fałszywy alarm (dwa różne teksty o tym samym haszu, ~n/2³² na tekst) kosztuje tylko jedno ponowne losowanie,
+ * a nigdy powtórkę.
+ */
+export const LIMIT_HASZY = 25000;
 
-/** Hasz pełnego tekstu: dwa niezależne 32-bitowe hasze złożone w 52 bity (bezpieczna liczba JS). */
+/** Hasz pełnego tekstu: 32 bity z dwóch niezależnych haszy (zwięźle w zapisie). */
 export function haszTekstu(t: string): number {
   const a = haszDna(t) >>> 0, b = haszDna("§" + t + t.length) >>> 0;
-  return a * 2 ** 20 + (b & 0xfffff);
+  return (a ^ Math.imul(b, 0x9e3779b1)) >>> 0;
 }
 
 const zbiory = new WeakMap<object, { tab: number[]; zb: Set<number> }>();

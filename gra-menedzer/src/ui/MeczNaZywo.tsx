@@ -478,7 +478,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj }: { s: S
               <Text style={st.naglowek}>🗣 Szatnia — przerwa ({m.gd}:{m.gg})</Text>
               <Text style={st.maly}>Co powiesz drużynie? Efekt zależy od wyniku i charakteru zespołu.</Text>
               <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
-                {([["pochwala", "👏 Pochwała"], ["spokoj", "🧘 Spokojne wskazówki"], ["wiara", "💪 „Wierzę w was!”"], ["ochrzan", "😡 Ostra reprymenda"]] as [Mowa, string][]).map(([t, n]) => <Btn key={t} t={n} on={() => { mow({ pochwala: "Panowie, świetna robota. Tak trzymać!", spokoj: "Spokojnie. Trzymamy się planu, róbmy swoje.", wiara: "Wierzę w was! Wychodzimy i odwracamy ten mecz!", ochrzan: "Co to było?! Tak się nie gra! Chcę widzieć walkę!" }[t], "trener", { przerwij: true, kto: s.trener, plec: plecZImienia(s.trener) }); setKom(mowaWPrzerwie(s, m, t)); odswiez(); }} />)}
+                {([["pochwala", "👏 Pochwała"], ["spokoj", "🧘 Spokojne wskazówki"], ["wiara", "💪 „Wierzę w was!”"], ["ochrzan", "😡 Ostra reprymenda"]] as [Mowa, string][]).map(([t, n]) => <Btn key={t} t={n} on={() => { const kom = mowaWPrzerwie(s, m, t); /* 2.0.1: słowa trenera z generatora rozmów (unikalne) */ mow(m.mowaTekst ?? { pochwala: "Panowie, świetna robota. Tak trzymać!", spokoj: "Spokojnie. Trzymamy się planu, róbmy swoje.", wiara: "Wierzę w was! Wychodzimy i odwracamy ten mecz!", ochrzan: "Co to było?! Tak się nie gra! Chcę widzieć walkę!" }[t], "trener", { przerwij: true, kto: s.trener, plec: plecZImienia(s.trener) }); setKom(kom); odswiez(); }} />)}
               </View>
             </View>
           )}

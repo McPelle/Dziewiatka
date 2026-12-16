@@ -12,6 +12,8 @@ import type { DecyzjaTrenera, Druzyna, MeczZawodnika, RaportDnia } from "./typy"
 import { dzisData, dataWpisu, isoData, kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
 import { decyzjaTrenera, kategoriaGry, powolanieZAkademii } from "./trener";
 import { cieszynkaMeczu, NAZWA_CIESZYNKI, wpisGpsDnia } from "../szatnia";
+import { przemowaTrenera, type TypPrzemowy } from "../generatorRozmow/przemowy"; // 2.0.1: te same przemowy co u menedżera (mówi trener AI)
+import { haszDna } from "../dna";
 import { przygotujTrening, stanPrzedTreningiem, zajeciaDodatkowe } from "./trening";
 import { opisNoty, suma, wierszeSezonu, zamknijSezonStatystyk, zapiszMecz } from "./statystyki";
 import { noweCeleSezonu, postepCelow } from "./cele";
@@ -193,6 +195,18 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   const mecze: MeczZawodnika[] = !meczowy ? [] : kz.druzyna === "seniorzy" ? meczeSeniorow(s, z, m0, typDnia, kolejka0, xi0, lawka0, data, decyzja) : (typDnia === "mecz" ? [meczJuniorow(s, z, m0, data, kolejka0, decyzja)].filter((x): x is MeczZawodnika => !!x) : []);
   // raport.mecz = mecz drużyny z największym udziałem zawodnika (dwa mecze jednego dnia: liga + runda pucharu w ramach kolejki)
   if (mecze.length) { raport.mecz = [...mecze].sort((a, b) => b.minuty - a.minuty)[0]; raport.typ = "mecz"; if (mecze.length > 1) raport.mecze = mecze; }
+  // łatka 2.0.1: odprawa w szatni przed meczem i słowa po meczu — ten sam generator przemów co u menedżera (mówi trener AI)
+  const glowny = raport.mecz; let slowaPo = "";
+  if (glowny && kz.druzyna === "seniorzy") {
+    try {
+      const rywalId = Object.values(s.kluby).find((k) => k.nazwa === glowny.rywal)?.id;
+      const typy: TypPrzemowy[] = glowny.dom ? ["motywacja", "spokoj", "taktyka", "kibice", "presja"] : ["motywacja", "spokoj", "taktyka", "presja"];
+      const typ = typy[(haszDna(`${s.trener}|${s.sezon}|${glowny.kolejka}`) >>> 0) % typy.length];
+      const [mo, mi] = glowny.wynik.split(":").map(Number);
+      wpisy.push(`🗣 Odprawa — ${s.trener}: „${przemowaTrenera(s, { rodzaj: "przed", typ, klubId: glowny.klubId, rywalId, uSiebie: glowny.dom, formacja: s.taktyka.formacja, pressing: s.taktyka.pressing })}”`);
+      if (Number.isFinite(mo) && Number.isFinite(mi)) slowaPo = (`🗣 Po meczu — ${s.trener}: „${przemowaTrenera(s, { rodzaj: "po", typ: glowny.rezultat === "W" ? "wygrana" : glowny.rezultat === "R" ? "remis" : "porazka", klubId: glowny.klubId, rywalId, moje: mo, ich: mi })}”`);
+    } catch { /* bez przemów */ }
+  }
   for (const mecz of mecze) {
     zapiszMecz(s, mecz); poMeczu(s, z, mecz);
     wpisy.push(mecz.minuty > 0
@@ -201,6 +215,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
     if (mecz.minuty > 0 && mecz.gole > 0) { const c = cieszynkaMeczu(s, z); if (c != null) wpisy.push(`🎉 Cieszynka po golu: ${NAZWA_CIESZYNKI[c] ?? "firmowa"}.`); }
     if (mecz.minuty > 0 && (mecz.gole || (mecz.nota ?? 0) >= 8)) wpisDziennika(s, mecz.gole ? "⚽" : "⭐", `${mecz.rozgrywki}: ${mecz.wynik} z ${mecz.rywal}${mecz.gole ? ` — ${mecz.gole === 1 ? "gol" : `${mecz.gole} gole`}` : ""}, nota ${String(mecz.nota).replace(".", ",")}.`, data);
   }
+  if (slowaPo) wpisy.push(slowaPo);
   // zajęcia dodatkowe (po zajęciach drużyny)
   if (!meczowy) {
     const t = zajeciaDodatkowe(s, z, akt, trening, przedTr, seniorzyDnia, isoData(data));

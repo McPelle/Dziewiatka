@@ -4,6 +4,7 @@
 // Deterministycznie z ziarna (oferta, runda).
 import { Los } from "../generatorSwiata/los";
 import type { StanGry } from "../types";
+import { tekstRozmowy } from "../generatorRozmow/rejestr"; // łatka 2.0.1
 import { dzienGry, stanSponsoringu, zaokr, zlS } from "./stan";
 import type { OfertaSponsora } from "./typy";
 
@@ -52,7 +53,7 @@ export function negocjuj(s: StanGry, ofertaId: string, z: ZadanieNegocjacji): { 
   const granica = of.granica + konkurenci(s, of) * 0.05;
   const teraz = sp.wartosc / Math.max(1, of.kwotaWyjsciowa); // obecny mnożnik
   const nazwa = sp.nazwa;
-  const odpowiedz = (t: string) => { of.ostatniaOdpowiedz = t; return t; };
+  const odpowiedz = (t0: string) => { const t = tekstRozmowy(s, "sponsor", `${ofertaId}|${z}|${s.sezon}|${dzienGry(s)}`, t0, { rama: "po" }).tekst; of.ostatniaOdpowiedz = t; return t; };
   const wycofaj = (t: string) => { of.status = "wycofana"; return { ok: false, tekst: odpowiedz(t) }; };
   // koszt żądania w „mnożniku kwoty”
   let koszt = 0;
