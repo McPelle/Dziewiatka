@@ -119,7 +119,8 @@ import { tydzienJezykow } from "./jezyki";
 import { tydzienLicencji, wymaganaLicencja } from "./licencje";
 import { bonusTrudnosci, sprawdzOsiagniecia } from "./osiagniecia";
 import { oczekiwaniaZarzadu, ofertaKupcaAI, premiaRegeneracji, progZwolnieniaPoSezonie, szansaPrzeciazenia, zwolnienieWSezonie } from "./trudnosc/haki";
-import { nalozSankcje, losujIncydent, rozliczBezpieczenstwo, rozliczWyjazd, zuzyjSankcje } from "./bezpieczenstwo";
+import { nalozSankcje, losujIncydent, rozliczBezpieczenstwo, rozliczWyjazd, zuzyjSankcje, planZabezpieczenia } from "./bezpieczenstwo";
+import { profilKibicowMeczu, wiadomosciPrzedMeczem, poMeczuKibicow, gwizdyZaTransfer } from "./kibiceRelacje"; // łatka 1.9: zgody, układy, kosy pierwszych drużyn (oba tryby)
 import { akcjeKibicow, dojazdKibicow, karaZaAkcje, sektorGosci, szkodyZaAkcje, tydzienZgod, wsparcieKibicow, zgodaKibicow } from "./kibice";
 import { planOpraw, wedrownaOprawaTydzien } from "./oprawy";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
@@ -1164,6 +1165,7 @@ export function zagrajKolejke(s: StanGry) {
       // Derby / mecz podwyższonego ryzyka ściąga kibiców z całego obozu zgód → komplet; zgoda też pełne trybuny.
       const bonusFrek = derbyNazwa ? 0.85 : przyjaznNazwa ? 0.65 : 0;
       const kd = s.kluby[dom];
+      const profK = profilKibicowMeczu(s, dom, gosc); // łatka 1.9: relacja kibiców pierwszych drużyn (frekwencja, sektory, służby, kategoria)
       let pog = moj ? pogodaWDniuMeczu(s, kd.miasto, s.kolejka, liga.terminarz.length) : pogodaMeczuKlubu(s, dom); // generator pogody: klimat miejsca + data + boisko (Twój mecz: ta sama aura co w prognozie/na żywo)
       if (moj && s.prognoza?.zmiana) wiadomosc(s, `🌦 Prognoza się nie sprawdziła: zamiast „${s.prognoza.p.nazwa}” ${wMiejscowosci(kd.miasto)} — ${pog.nazwa}.`);
       // Rodzaj murawy gospodarza (fallback wg szczebla dla starszych zapisów).
@@ -1195,6 +1197,7 @@ export function zagrajKolejke(s: StanGry) {
       if (moj && kd.id === s.mojKlub && !maOswietlenie(kd) && kd.poziom <= 3 && szansa(0.3)) wiadomosc(s, `🕒 Brak masztów oświetleniowych — mecz w terminie popołudniowym (transmisje wolą prime time). Rozważ inwestycję w oświetlenie.`);
       if (moj && kd.poziom >= 7 && mrozSnieg && pog.odbywa == null) wiadomosc(s, `🏟 Mecz przeniesiony na orlik/halę ${wMiejscowosci(kd.miasto)} — zimą najniższe klasy grają na sztucznej nawierzchni, bez przekładania.`);
       let widzowie = frekwencja(s, dom, gosc, bonusFrek);
+      if (profK.frekwencja !== 1) widzowie = Math.min(kd.pojemnosc, Math.round(widzowie * profK.frekwencja)); // łatka 1.9: mobilizacja kibiców (zgoda, sojusz, kosa)
       // Dobra passa gospodarza przyciąga kibiców (do +12% przy serii 4+), zła lekko zniechęca.
       { const se = kd.seria ?? 0; if (se > 0) widzowie = Math.round(widzowie * (1 + Math.min(0.12, se * 0.03))); else if (se <= -3) widzowie = Math.round(widzowie * 0.93); }
       // Zaufanie kibiców (mój klub): entuzjazm podbija frekwencję, zniechęcenie ją tnie (±15%).
@@ -1258,8 +1261,9 @@ export function zagrajKolejke(s: StanGry) {
         const dist = odlegloscDrogowa(kd.miasto, kg.miasto, kd.woj, kg.woj);
         const distMn = dist <= 0 ? 1 : Math.max(0.22, 1 - dist / 600);
         const baza = WIDZOWIE[kd.poziom - 1] * (0.04 + kg.renoma * 0.06) * distMn;
-        gosci = Math.round(baza * (derbyNazwa ? 2.3 : przyjaznNazwa ? 1.4 : 1) * pog.frek);
-        const sektor = sektorGosci(s, kd, !!derbyNazwa).miejsca; // PZPN: min. 5% miejsc dla zorganizowanej grupy gości
+        gosci = Math.round(baza * (derbyNazwa ? 2.3 : przyjaznNazwa ? 1.4 : 1) * pog.frek * profK.goscie);
+        // PZPN: min. 5% miejsc dla zorganizowanej grupy gości; łatka 1.9: przy zgodzie mieszane sektory — goście także na trybunach gospodarzy
+        const sektor = Math.round(sektorGosci(s, kd, !!derbyNazwa).miejsca * (profK.mieszaneSektory ? 1.6 : 1));
         gosci = Math.max(0, Math.min(gosci, sektor, Math.max(0, kd.pojemnosc - widzowie)));
       }
       widzowie = Math.min(kd.pojemnosc, widzowie + gosci);
@@ -1276,13 +1280,19 @@ export function zagrajKolejke(s: StanGry) {
       if (!moj) { const prz = przerwanieMeczu(liga.poziom, w.gd, w.gg); if (prz) { w.gd = prz.gd; w.gg = prz.gg; w.walkower = true; } } // rzadko: mecz przerwany (modelWyniku)
       if (liga === mojaL) zapiszWidzow(s, dom, gosc, widzowie); // statystyki ligowe: frekwencja ligi gracza (engine/statystykiLigowe)
       poMeczuAI(s, dom, dD.sklad, w.gd, w.gg); poMeczuAI(s, gosc, dG.sklad, w.gg, w.gd); // engine/rownowaga: morale i forma klubów AI jak u gracza (klub gracza — po_meczu/tydzien)
+      for (const t of poMeczuKibicow(s, dom, gosc, w.gd, w.gg, profK)) wiadomosc(s, t); // łatka 1.9: liczniki relacji; klub gracza — nastrój trybun po meczu z kosą (oba tryby)
       atmosferaMeczuAI(s, dom, gosc, dD.sklad, { derby: !!derbyNazwa && !zakazTeraz, przyjazn: !!przyjaznNazwa, widzowie, los: Math.random }); // łatka 1.10: derby, zgody, wieczorne transmisje klubów AI (rownowaga/kalendarzAI.ts)
       if (moj && !live) przerwaWSzatni(s, [dD.sklad, dG.sklad]); // engine/rownowaga: szybki model bez przerwy — jak model na żywo (mecze tła ligi gracza)
       if (moj) {
         poMeczu(s, w, derbyNazwa ?? null);
         if (pog.zmeczenie) for (const id of skladMoj) { const z = s.zawodnicy[id]; if (z) z.kondycja = Math.max(30, z.kondycja - pog.zmeczenie); } // upał / ciężkie boisko (generator pogody)
         uzgodnij(s, "premie", "mecz-silnik"); // księga (1.4.2): premie kontraktowe za gole (silnik meczu) i drobne kary za kartki — wcześniej „Pozostałe”
-        if (w.dom === s.mojKlub) for (const t of rozliczBezpieczenstwo(s, kd, kg, widzowie, !!derbyNazwa, incLive)) wiadomosc(s, t);
+        { // łatka 1.9: kategoria meczu, służby (ludzie świata), wspólny doping i transparent przyjaźni; gwizdy za transfer do klubu z kosą
+          const zab = w.dom === s.mojKlub && widzowie > 0 ? planZabezpieczenia(s, kd, widzowie, !!derbyNazwa || profK.kategoria === 3, kg) : undefined;
+          for (const t of wiadomosciPrzedMeczem(s, dom, gosc, profK, { widzowie, gosci, policja: zab?.policja, stewardzi: zab?.ochroniarze })) wiadomosc(s, t);
+          if (widzowie > 0) for (const t of gwizdyZaTransfer(s, dom, gosc, [...dD.sklad, ...dG.sklad])) wiadomosc(s, t);
+        }
+        if (w.dom === s.mojKlub) for (const t of rozliczBezpieczenstwo(s, kd, kg, widzowie, !!derbyNazwa || profK.kategoria === 3, incLive)) wiadomosc(s, t);
         else for (const t of rozliczWyjazd(s, kd, s.kluby[s.mojKlub], gosci, !!derbyNazwa)) wiadomosc(s, t);
         uzgodnij(s, "kosztyMeczowe", "ochrona"); // nasi kibice w klatce gości
         // oprawy (kilka na derbach / zgodach / wielkich meczach; każda inna, nigdy się nie powtarza)

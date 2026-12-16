@@ -1,0 +1,110 @@
+// Łatka 1.9 — sieć relacji kibiców PIERWSZYCH drużyn: zgody, układy (pary z danych oraz sojusze trójstronne i dalsze —
+// kliki ≥3 klubów wzajemnie w zgodzie/układzie) i kosy. Tylko dane: RELACJE_KIBICOW (scripts/kibice — karty ekip i sekcje
+// „Kibice” pl.wikipedii, stan 2026; źródła w scripts/kibice/zrodla.json, w grze NIE pokazywane). Relacja nieznana = brak
+// relacji (nic nie dopowiadamy). Rezerwy nie mają relacji. Bez importów silnika (kibice, mecz, transfery, życie klubu czytają).
+import { RELACJE_KIBICOW } from "../../data/relacjeKibicow";
+import { REZERWY_SIECI } from "../../data/relacjeKibicowSiec";
+import { GRUPY_KIBICOW } from "../../data/grupyKibicow";
+import type { Klub, StanGry } from "../types";
+import type { RelacjaPary, TypRelacji } from "./typy";
+
+export const paraKibicow = (a: string, b: string) => (a < b ? a + "\n" + b : b + "\n" + a);
+/** Nazwa drużyny rezerw (z list gry albo „II”/„III” w nazwie) — rezerwy nie mają relacji kibicowskich. */
+export const toRezerwy = (n: string) => n in REZERWY_SIECI || /(^|\s)(II|III)(\s|$)/.test(n) || /\brezerw/i.test(n);
+
+interface Indeks { n: number; typ: Map<string, TypRelacji>; sasiedzi: Map<string, Set<string>>; sojusze: string[][]; wSojuszu: Map<string, string[][]>; sprzeczne: string[] }
+let _ix: Indeks | null = null;
+
+/** Kliki ≥3 (Bron–Kerbosch z osią) w grafie zgód/układów — sojusze trójstronne i dalsze. Kolejność deterministyczna. */
+function sojusze(g: Map<string, Set<string>>): string[][] {
+  const out: string[][] = [];
+  const bk = (r: string[], p: Set<string>, x: Set<string>) => {
+    if (!p.size && !x.size) { if (r.length >= 3) out.push([...r].sort()); return; }
+    let os = "", naj = -1;
+    for (const u of [...p, ...x]) { const n = [...(g.get(u) ?? [])].filter((v) => p.has(v)).length; if (n > naj || (n === naj && u < os)) { naj = n; os = u; } }
+    for (const v of [...p].filter((v) => !(g.get(os)?.has(v))).sort()) {
+      const nv = g.get(v) ?? new Set<string>();
+      bk([...r, v], new Set([...p].filter((w) => nv.has(w))), new Set([...x].filter((w) => nv.has(w))));
+      p.delete(v); x.add(v);
+    }
+  };
+  bk([], new Set([...g.keys()].sort()), new Set());
+  return out.sort((a, b) => b.length - a.length || a.join("|").localeCompare(b.join("|")));
+}
+
+function indeks(): Indeks {
+  if (_ix && _ix.n === RELACJE_KIBICOW.length) return _ix;
+  const typ = new Map<string, TypRelacji>(), sasiedzi = new Map<string, Set<string>>(), sprzeczne: string[] = [];
+  for (const r of RELACJE_KIBICOW) {
+    if (!r.a || !r.b || r.a === r.b || toRezerwy(r.a) || toRezerwy(r.b)) continue;
+    const k = paraKibicow(r.a, r.b), byl = typ.get(k);
+    if (byl && byl !== r.typ && (byl === "kosa" || r.typ === "kosa")) sprzeczne.push(k.replace("\n", " – "));
+    // pierwszeństwo jak w engine/derby.ts: potwierdzona zgoda/układ przed kosą; zgoda przed układem
+    if (!byl || (byl === "kosa" && r.typ !== "kosa") || (byl === "uklad" && r.typ === "zgoda")) typ.set(k, r.typ);
+  }
+  for (const [k, t] of typ) if (t !== "kosa") { const [a, b] = k.split("\n"); (sasiedzi.get(a) ?? sasiedzi.set(a, new Set()).get(a)!).add(b); (sasiedzi.get(b) ?? sasiedzi.set(b, new Set()).get(b)!).add(a); }
+  const sj = sojusze(sasiedzi), wSojuszu = new Map<string, string[][]>();
+  for (const s of sj) for (const n of s) (wSojuszu.get(n) ?? wSojuszu.set(n, []).get(n)!).push(s);
+  return (_ix = { n: RELACJE_KIBICOW.length, typ, sasiedzi, sojusze: sj, wSojuszu, sprzeczne });
+}
+
+/** Relacja z danych dla nazw pierwszych drużyn (bez relacji zmienionych w grze). */
+export function relacjaDanych(a: string, b: string): TypRelacji | null {
+  if (a === b || toRezerwy(a) || toRezerwy(b)) return null;
+  return indeks().typ.get(paraKibicow(a, b)) ?? null;
+}
+/** Sojusz (klika ≥3) zawierający obie nazwy — największy. */
+export function sojuszPary(a: string, b: string): string[] | undefined {
+  return (indeks().wSojuszu.get(a) ?? []).find((s) => s.includes(b));
+}
+
+/** Relacja kibiców dwóch klubów gry (pierwsze drużyny): relacja zmieniona w grze (s.relacjeDyn) > dane. Brak = null. */
+export function relacjaKlubow(s: StanGry, aId: string, bId: string): RelacjaPary | null {
+  const ka = s.kluby[aId], kb = s.kluby[bId];
+  if (!ka || !kb || aId === bId || ka.rezerwaDla || kb.rezerwaDla || toRezerwy(ka.nazwa) || toRezerwy(kb.nazwa)) return null;
+  let typ: TypRelacji | null = null, dyn = false;
+  const t = s.relacjeDyn;
+  if (t) for (let i = t.length - 1; i >= 0; i--) { const r = t[i]; if ((r.a === ka.nazwa && r.b === kb.nazwa) || (r.a === kb.nazwa && r.b === ka.nazwa)) { typ = r.typ; dyn = true; break; } }
+  if (!typ) typ = relacjaDanych(ka.nazwa, kb.nazwa);
+  if (!typ) return null;
+  const sojusz = typ !== "kosa" && !dyn ? sojuszPary(ka.nazwa, kb.nazwa) : undefined;
+  return { typ, sojusz, dynamiczna: dyn };
+}
+
+/** Relacje klubu z innymi klubami świata gry (pierwsze drużyny) — do opisów i wydarzeń. */
+export function relacjeKlubuWSwiecie(s: StanGry, k: Klub): { zgody: Klub[]; kosy: Klub[] } {
+  const zgody: Klub[] = [], kosy: Klub[] = [];
+  if (k.rezerwaDla || toRezerwy(k.nazwa)) return { zgody, kosy };
+  for (const o of Object.values(s.kluby)) { if (!o || o.id === k.id) continue; const r = relacjaKlubow(s, k.id, o.id); if (r) (r.typ === "kosa" ? kosy : zgody).push(o); }
+  return { zgody, kosy };
+}
+
+/** Statystyka danych (tester, raport): kluby z relacjami, zgody, układy (pary), sojusze ≥3, kosy, sprzeczności. */
+export function statystykaSieci() {
+  const ix = indeks(); const kluby = new Set<string>(); let zgody = 0, uklady = 0, kosy = 0;
+  for (const [k, t] of ix.typ) { for (const n of k.split("\n")) kluby.add(n); if (t === "zgoda") zgody++; else if (t === "uklad") uklady++; else kosy++; }
+  return { kluby: kluby.size, zgody, uklady, sojusze: ix.sojusze.length, kosy, sprzeczne: [...ix.sprzeczne], listaSojuszy: ix.sojusze };
+}
+/** Pary w danych (tester: symetria — relacjaDanych(a,b) === relacjaDanych(b,a)). */
+export const paryDanych = (): [string, string, TypRelacji][] => [...indeks().typ].map(([k, t]) => { const [a, b] = k.split("\n"); return [a, b, t]; });
+
+// ——— nazwy grup na flagach i transparentach: tylko prawdziwe i neutralne ———
+const ZAKAZANE = /hool|terror|banit|chulig|firma|bojów|bojow|fight|army|armia|wojown|nienawi|krew|śmier|smier|zabij|wróg|wrog|kurw|jeb|chuj|pierd|88|14|white|power|pride|honor|ojczyzn|narod|nacjo|kibole|szalikowc|sprawc|psy|zyd|żyd|cyga|ruski|sz\*|\*/i;
+/** Prawdziwa, neutralna nazwa grupy kibiców klubu (ultras/fanklub/flaga z danych; nigdy grupy chuligańskie) albo undefined. */
+export function nazwaGrupyNaFlage(nazwaKlubu: string): string | undefined {
+  const g = GRUPY_KIBICOW[nazwaKlubu]; if (!g || toRezerwy(nazwaKlubu)) return undefined;
+  const kand = [...(g.ultras ?? []), ...(g.flagi ?? []), ...(g.fanklub ?? [])];
+  const chul = new Set(g.chuligani ?? []); // nazwa, która w danych figuruje też jako grupa chuligańska — nigdy na flagę
+  return kand.find((n) => n.length >= 3 && n.length <= 32 && !chul.has(n) && !ZAKAZANE.test(n));
+}
+export const nazwaNeutralna = (n: string) => n.length >= 3 && n.length <= 32 && !ZAKAZANE.test(n);
+
+/** Relacja z najbliższym rywalem ligowym klubu (terminarz bieżącej kolejki) — dla życia klubu i zapowiedzi. */
+export function relacjaZNajblizszym(s: StanGry, klubId: string): (RelacjaPary & { rywalId: string; uSiebie: boolean }) | null {
+  if (s.okres) return null;
+  const liga = s.ligi?.find((l) => l.kluby.includes(klubId));
+  const para = liga?.terminarz?.[s.kolejka]?.find(([a, b]) => a === klubId || b === klubId); if (!para) return null;
+  const rywalId = para[0] === klubId ? para[1] : para[0];
+  const r = relacjaKlubow(s, klubId, rywalId);
+  return r ? { ...r, rywalId, uSiebie: para[0] === klubId } : null;
+}

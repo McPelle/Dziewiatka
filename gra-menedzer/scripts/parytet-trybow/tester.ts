@@ -7,7 +7,10 @@
 //     dziennikarze, fotoreporter, prezes, działacze, spiker — te same osoby (id, DNA), ten sam wiek (+1 co sezon) i ta sama rotacja
 //     w obu trybach przez ≥5 sezonów (osobne procesy, to samo ziarno); moduł engine/ludzieSwiata nie zna trybu i nie starzeje sam;
 //     wygląd przez wspólny generator starzenia (identyczne parametry twarzy w obu trybach).
-//   npx tsx scripts/parytet-trybow/tester.ts [--sezony 5]
+// 10. Kibice, część 1 (łatka 1.9): relacje kibiców pierwszych drużyn (zgody, układy, kosy) — ten sam świat i ziarno w obu
+//     trybach: ten sam profil meczu (kategoria, służby z ludzi świata, transparent), te same wpisy po pełnej kolejce z kosą
+//     i ze zgodą, ten sam stan s.kibiceRelacje; moduł engine/kibiceRelacje nie zna trybu, wołany ze wspólnych punktów silnika.
+//   npx tsx scripts/parytet-trybow/tester.ts [--sezony 5] [--tylko 10]
 import "../testy-gry/srodowisko"; // MUSI być pierwsze
 import fs from "node:fs"; import path from "node:path";
 import { symuluj, haszPrzebiegu, haszWProcesie } from "../latka167/symulacja";
@@ -53,8 +56,35 @@ async function sekcjaLudzieSwiata() {
   }
 }
 
+async function sekcjaKibiceRelacje() {
+  console.log("\n10. Kibice, część 1 (łatka 1.9) — relacje kibiców pierwszych drużyn w obu trybach");
+  const { swiat, paraWSwiecie, kolejkaZRelacja } = await import("../latka19/scenariusz");
+  const { profilKibicowMeczu } = await import("../../src/engine/kibiceRelacje");
+  const sm = swiat(1910, false), sz = swiat(1910, true);
+  const pm = paraWSwiecie(sm, "kosa"), pz = paraWSwiecie(sz, "kosa");
+  ok(!!pm && JSON.stringify(pm) === JSON.stringify(pz), `ta sama para z kosą w świecie obu trybów (${pm ? sm.kluby[pm[0]].nazwa + " – " + sm.kluby[pm[1]].nazwa : "—"})`);
+  if (pm && pz) ok(JSON.stringify(profilKibicowMeczu(sm, pm[0], pm[1])) === JSON.stringify(profilKibicowMeczu(sz, pz[0], pz[1])), "ten sam profil meczu kosy (kategoria, służby, ludzie świata) w obu trybach");
+  for (const typ of ["kosa", "zgoda"] as const) {
+    const m = kolejkaZRelacja("menedzer", typ), z = kolejkaZRelacja("zawodnik", typ);
+    ok(m.zagrany && z.zagrany && m.teksty.length > 0 && JSON.stringify(m.teksty) === JSON.stringify(z.teksty), `${typ}: pełna kolejka — te same wpisy o meczu w obu trybach (${m.teksty.length})`);
+    ok(m.stan === z.stan && m.kat === z.kat, `${typ}: ten sam stan relacji i kategoria meczu (${m.kat})`);
+  }
+  const dir = path.join(GRA, "src/engine/kibiceRelacje");
+  const kod = fs.readdirSync(dir).filter((f) => f.endsWith(".ts")).map((f) => fs.readFileSync(path.join(dir, f), "utf8").replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "")).join("\n");
+  ok(!/karieraZawodnika|trybGry|czyKarieraZawodnika/.test(kod), "engine/kibiceRelacje nie rozróżnia trybów");
+  for (const [f, fn] of [["src/engine/sezon.ts", "profilKibicowMeczu"], ["src/engine/bezpieczenstwo.ts", "sluzbyMeczu"], ["src/engine/rejestrTransferow.ts", "reakcjaNaTransfer"], ["src/ui/zapis.ts", "zapewnijKibiceRelacji"]])
+    ok(fs.readFileSync(path.join(GRA, f), "utf8").includes(fn), `wspólny punkt silnika ${f} woła ${fn} (oba tryby)`);
+  const kzDir = path.join(GRA, "src/engine/karieraZawodnika");
+  if (fs.existsSync(kzDir)) {
+    const kzKod = fs.readdirSync(kzDir).filter((f) => f.endsWith(".ts")).map((f) => fs.readFileSync(path.join(kzDir, f), "utf8")).join("\n");
+    ok(!/function\s+(profilKibicowMeczu|relacjaKlubow|reakcjaNaTransfer|planZabezpieczenia)\b/.test(kzKod), "karieraZawodnika bez kopii funkcji relacji kibiców");
+  }
+}
+
 async function main() {
-  await sekcjaLudzieSwiata();
+  const tylko = arg("tylko", "");
+  if (!tylko || tylko === "9") await sekcjaLudzieSwiata();
+  if (!tylko || tylko === "10") await sekcjaKibiceRelacje();
   console.log(bledy.length ? `\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}` : "\nOK — parytet trybów zachowany");
   process.exit(bledy.length ? 1 : 0);
 }

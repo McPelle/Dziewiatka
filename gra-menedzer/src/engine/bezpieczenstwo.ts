@@ -10,6 +10,8 @@ import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry } from "./types";
 import { samorzadKlubu } from "./audyt2026/samorzad";
 import { wMiejscowosci } from "./audyt2026/miejsce";
+import { sluzbyMeczu } from "./kibiceRelacje/mecz";
+import { mnoznikRecydywy, zapiszKareKibicow } from "./kibiceRelacje/stan";
 
 export type FirmaOchrony = "wolontariusze" | "lokalna" | "standard" | "premium";
 /** Firmy (fikcyjne nazwy) — stawka za osobę na mecz i jakość (0–1). */
@@ -27,9 +29,12 @@ export interface Zabezpieczenie {
   policja: number; radiowozy: number; medyczne: number; koszt: number; firma: FirmaOchrony; jakosc: number; zgodne: boolean;
 }
 
-/** Plan zabezpieczenia meczu u siebie: ile osób wymaga ustawa, ile wystawia firma, ile policji, koszt. */
-export function planZabezpieczenia(s: StanGry, kd: Klub, widzowie: number, ryzyko: boolean): Zabezpieczenie {
+/** Plan zabezpieczenia meczu u siebie: ile osób wymaga ustawa, ile wystawia firma, ile policji, koszt.
+ *  `kg` (łatka 1.9) — gość: relacja kibiców pierwszych drużyn zmienia obsadę (zgoda: mniej policji i ochrony ponad minimum,
+ *  kosa: więcej policji i stewardów); minimum ustawowe zostaje nienaruszone. */
+export function planZabezpieczenia(s: StanGry, kd: Klub, widzowie: number, ryzyko: boolean, kg?: Klub): Zabezpieczenie {
   const u = ustawieniaOchrony(s);
+  const sl = sluzbyMeczu(s, kd, kg);
   // Łatka 1.3: od IV ligi w dół klub, który nie spodziewa się tysiąca widzów, udostępnia najwyżej 999 miejsc (częsta praktyka
   // klubów amatorskich na dawnych dużych stadionach) — mecz nie jest wtedy imprezą masową; wcześniej okręgówka na stadionie
   // na 1000+ miejsc płaciła licencjonowanej ochronie ~3 tys. zł za mecz przy 80 widzach.
@@ -38,9 +43,10 @@ export function planZabezpieczenia(s: StanGry, kd: Klub, widzowie: number, ryzyk
   const minimum = masowa ? Math.ceil(widzowie / 300) * naTrzysta : Math.max(widzowie > 0 ? 4 : 0, Math.ceil(widzowie / 120));
   let firma = u.firma;
   if (masowa && firma === "wolontariusze") firma = "lokalna"; // przy imprezie masowej wymagana licencjonowana służba
-  const ochroniarze = Math.round(minimum * Math.max(0.6, u.obsada));
+  const bazaOchr = Math.round(minimum * Math.max(0.6, u.obsada));
+  const ochroniarze = Math.max(Math.min(bazaOchr, minimum), Math.round(bazaOchr * sl.stewardzi));
   const koordynatorzy = masowa ? Math.max(1, Math.ceil(ochroniarze / 25)) : 0;
-  const policja = !masowa ? (ryzyko ? 4 : 0) : Math.round((ryzyko ? 60 : 8) + widzowie / (ryzyko ? 40 : 600)) * (kd.poziom <= 2 ? 1.6 : kd.poziom <= 4 ? 1 : 0.6);
+  const policja = !masowa ? (ryzyko ? 4 : 0) : Math.round((ryzyko ? 60 : 8) + widzowie / (ryzyko ? 40 : 600)) * (kd.poziom <= 2 ? 1.6 : kd.poziom <= 4 ? 1 : 0.6) * sl.policja;
   const radiowozy = Math.max(policja > 0 ? 1 : 0, Math.round(policja / 9));
   const medyczne = masowa ? (widzowie > 5000 ? 2400 : 1200) : 0;
   const f = FIRMY_OCHRONY[firma];
@@ -55,7 +61,7 @@ export interface Incydent { typ: TypIncydentu; min: number; sektor: "gospodarzy"
 export function ryzykoIncydentow(s: StanGry, kd: Klub, kg: Klub, widzowie: number, derby: boolean, z?: Zabezpieczenie): number {
   if (widzowie <= 0) return 0;
   const kibice = (k: Klub) => (k.poziom <= 2 ? 1.3 : k.poziom <= 4 ? 1 : k.poziom <= 6 ? 0.55 : 0.25) * (0.6 + (k.renoma ?? 0.5) * 0.8);
-  const baza = (derby ? 0.55 : 0.08) * (kibice(kd) * 0.6 + kibice(kg) * 0.4);
+  const baza = (derby ? 0.55 : 0.08) * (kibice(kd) * 0.6 + kibice(kg) * 0.4) * sluzbyMeczu(s, kd, kg).ryzyko; // łatka 1.9: zgoda ×0,35, kosa ×1,6
   const ochr = z ? (1.35 - z.jakosc * 0.75) * (z.zgodne ? Math.max(0.65, 1.3 - (ustawieniaOchrony(s).obsada - 1) * 0.9) : 1.9) : 1;
   return Math.min(0.95, baza * ochr);
 }
@@ -76,8 +82,13 @@ export function losujIncydent(min: number, z: Zabezpieczenie | undefined, derby:
   return { typ, min, sektor, opis: OPIS[typ](sk), opanowany: szansa(z ? 0.25 + z.jakosc * 0.7 : 0.5) };
 }
 
-/** Kara (Komisja Ligi / Wydział Dyscypliny) za incydent — skala wg szczebla, dwa razy więcej, gdy ochrona nie opanowała. */
-function kara(kd: Klub, i: Incydent): number {
+/** Kara (Komisja Ligi / Wydział Dyscypliny) za incydent — skala wg szczebla, dwa razy więcej, gdy ochrona nie opanowała;
+ *  łatka 1.9: recydywa kibiców klubu w sezonie podnosi karę (+25% za każde wcześniejsze zdarzenie, najwyżej ×2). */
+function kara(s: StanGry, kd: Klub, i: Incydent, winny: Klub): number {
+  const k = karaBazowa(kd, i) * mnoznikRecydywy(s, winny.id);
+  const r = Math.round(k / 100) * 100; zapiszKareKibicow(s, winny.id, r); return r;
+}
+function karaBazowa(kd: Klub, i: Incydent): number {
   const skala = [40000, 20000, 9000, 4000, 2000, 1200, 700, 500, 400][Math.min(8, kd.poziom - 1)];
   const w = { race: 1, przedmioty: 0.7, wtargniecie: 0.5, bojka: 1.4, transparent: 0.6, oprawa: 0 }[i.typ];
   return Math.round((skala * w * (i.opanowany ? 0.6 : 1.2) * los(0.8, 1.25)) / 100) * 100;
@@ -89,7 +100,7 @@ function kara(kd: Klub, i: Incydent): number {
  */
 export function rozliczBezpieczenstwo(s: StanGry, kd: Klub, kg: Klub, widzowie: number, derby: boolean, incydentyLive?: Incydent[]): string[] {
   const wp: string[] = [];
-  const z = planZabezpieczenia(s, kd, widzowie, derby);
+  const z = planZabezpieczenia(s, kd, widzowie, derby, kg);
   kd.kasa -= z.koszt;
   s.ostatnieZabezpieczenie = { ...z, widzowie, rywal: kg.nazwa, incydenty: [] };
   if (widzowie <= 0) return wp;
@@ -107,7 +118,7 @@ export function rozliczBezpieczenstwo(s: StanGry, kd: Klub, kg: Klub, widzowie: 
   let suma = 0;
   for (const i of inc) {
     if (i.typ === "oprawa") { wp.push(`🎆 ${i.opis}`); continue; }
-    const k = kara(kd, i);
+    const k = kara(s, kd, i, i.sektor === "gosci" ? kg : kd);
     // kibice gości: karę płaci klub gości; gospodarz — tylko gdy jego ochrona zawiodła (organizator imprezy)
     if (i.sektor === "gosci" && i.opanowany) { kg.kasa = Math.max(0, kg.kasa - k); wp.push(`🚨 ${i.min}' ${i.opis} Ochrona szybko opanowała sytuację. Kara dla ${dopKlubu(kg.nazwa)}: ${zl(k)}.`); continue; }
     if (i.sektor === "gosci") kg.kasa = Math.max(0, kg.kasa - k);
@@ -183,7 +194,7 @@ export function rozliczWyjazd(s: StanGry, gospodarz: Klub, moj: Klub, gosci: num
   if (!szansa(r)) return wp;
   const i = losujIncydent(losInt(5, 88), undefined, derby); i.sektor = "gosci";
   i.opis = i.opis.replace("sektorze gości", `sektorze gości (nasi kibice)`).replace("sektora gości", "sektora gości (nasi kibice)");
-  const k = kara(gospodarz, i); moj.kasa = Math.max(0, moj.kasa - k);
+  const k = kara(s, gospodarz, i, moj); moj.kasa = Math.max(0, moj.kasa - k);
   wp.push(`🚨 Na wyjeździe ${wMiejscowosci(gospodarz.miasto)}: ${i.opis} Kara dla naszego klubu: ${zl(k)}.`);
   wp.push(...nalozSankcje(s, moj, gospodarz, [i], derby));
   return wp;
