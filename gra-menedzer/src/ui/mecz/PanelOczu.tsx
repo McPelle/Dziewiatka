@@ -39,14 +39,20 @@ export function HudOczu({ s, m }: { s: StanGry; m: MeczLive }) {
   );
 }
 
+/** Tytuł karty decyzji: sytuacja z silnika (gdzie jest piłka / kto ją ma) — podtytuł jej nie powtarza. */
+export function tytulMomentu(mo: { typ: string; opis: string }): string {
+  return mo.typ === "karny" ? `🎯 ${mo.opis}` : mo.typ === "atak" ? `⚡ ${mo.opis} — co robisz?` : `🛡 ${mo.opis}`;
+}
+
 /** Kluczowy moment: opcje z szansami (z silnika) — wybór gracza rozgrywa następna minuta meczu. */
 export function DecyzjaOczu({ s, m, onWybor }: { s: StanGry; m: MeczLive; onWybor: (r: Decyzja) => void }) {
   const o = m.oczy; const mo = o?.moment; if (!o || !mo) return null;
   const ryw = mo.rywal ? s.zawodnicy[mo.rywal] : undefined;
   return (
     <View testID="decyzja-oczu" style={{ marginTop: 6, padding: 10, borderRadius: 12, backgroundColor: "rgba(20,14,2,0.92)", borderWidth: 2, borderColor: "#ffd84d" }}>
-      <Text style={{ color: "#ffd84d", fontWeight: "900", fontSize: 14, fontFamily: CZCIONKA }}>{mo.typ === "karny" ? "🎯 Rzut karny — decyzja pod presją" : mo.typ === "atak" ? "⚡ Piłka przy Tobie — co robisz?" : "🛡 Rywal z piłką w Twojej strefie"}</Text>
-      <Text style={[st.maly, { marginBottom: 6 }]}>{mo.minTxt} · {mo.opis}{ryw ? ` · ${mo.typ === "karny" ? "bramkarz" : "rywal"}: ${ryw.nazwisko}` : ""}</Text>
+      <Text style={{ color: "#ffd84d", fontWeight: "900", fontSize: 14, fontFamily: CZCIONKA }}>{tytulMomentu(mo)}</Text>
+      {/* podtytuł: tylko minuta i rywal — sytuacja jest już w tytule (bez powtórzeń) */}
+      <Text style={[st.maly, { marginBottom: 6 }]}>{mo.minTxt}{ryw ? ` · ${mo.typ === "karny" ? "bramkarz" : "rywal"}: ${ryw.nazwisko}` : ""}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
         {mo.opcje.map((op) => (
           <Pressable key={op.rodzaj} testID={`decyzja-${op.rodzaj}`} onPress={() => onWybor(op.rodzaj)} style={{ flexGrow: 1, minWidth: 96, minHeight: 44, paddingVertical: 6, paddingHorizontal: 9, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.07)", borderWidth: 1, borderColor: kolorSzansy(op.szansa, op.rodzaj === "strzal" || mo.typ === "karny") }}>

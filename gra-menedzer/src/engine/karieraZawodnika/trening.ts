@@ -13,6 +13,7 @@ import { indywidualneDnia, ustawPlanIndywidualny } from "../generatorTreningu/in
 import { GLOWNA_GRUPY, stanTreninguOdczyt } from "../generatorTreningu/stan";
 import { nazwaCelu, wartoscCelu, type CelTreningu } from "../generatorTreningu/katalogUm";
 import { losZ } from "../generatorTreningu/los";
+import { dopiszZmeczenieTreningu } from "../rownowaga";
 import type { AktywnoscDnia, FokusTreningu, IntensywnoscTreningu } from "./typy";
 
 export const INTENSYWNOSC: Record<IntensywnoscTreningu, { ryzyko: number; kondycja: number; opis: string }> = {
@@ -59,7 +60,10 @@ export function zajeciaDodatkowe(s: StanGry, z: Zawodnik, akt: AktywnoscDnia, tr
   if (!seniorzy) indywidualneDnia(s, [z], 1 / 3, 0, klucz);
   const pl = plan(s, z.id);
   const cel = celFokusu(akt.fokus);
+  const kPrzed = z.kondycja;
   z.kondycja = Math.max(20, z.kondycja - I.kondycja);
+  // to samo odrabianie przed meczem co po zajęciach drużyny (rownowaga: mikrocykl) — mocny 1:1 zostawia połowę obciążenia
+  dopiszZmeczenieTreningu(s, z.id, kPrzed - z.kondycja, akt.intensywnosc === "mocna" ? 0.5 : 1);
   // ryzyko urazu: tygodniowa szansa z trening.ts na jedną z trzech jednostek, deterministycznie (ziarno dnia)
   const r = losZ("kz1na1", z.id, klucz)();
   if (r < kontuzjaTreningowa(s, z) * I.ryzyko / 3) {

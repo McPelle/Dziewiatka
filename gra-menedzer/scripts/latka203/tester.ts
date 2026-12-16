@@ -16,7 +16,7 @@ import { resolve } from "node:path";
 import type { StanGry, Zawodnik } from "../../src/engine/types";
 import { swiatDlaKreatora, klubyStartowe, stworzKariereZawodnika, dalejDzienZawodnika, mojZawodnik, kzStan, meczNaZywoDnia, startMeczuZawodnika, zakonczMeczZawodnika, oczyZawodnika } from "../../src/engine/karieraZawodnika";
 import { krokMinuty, decyzjaAuto, rozpocznijMeczNaZywo, sledzZawodnika, wybierzDecyzje, przeliczMoment, wejscieZLawki, paraMojegoMeczu, startKarnych, type MeczLive } from "../../src/engine/meczNaZywo";
-import { szansaDecyzji, notaNaZywo, minutyNaZywo, wyborAI, type KontekstDecyzji, type RodzajDecyzji, type Decyzja } from "../../src/engine/silnikSymulacja/decyzje";
+import { szansaDecyzji, notaNaZywo, minutyNaZywo, kondycjaNaZywo, wyborAI, type KontekstDecyzji, type RodzajDecyzji, type Decyzja } from "../../src/engine/silnikSymulacja/decyzje";
 import { rozwinUmiejetnosc, type KluczUm } from "../../src/engine/umiejetnosci";
 import { podpowiedzTrenera, okrzykKolegi, wywiadPomeczowy, wywiadDlaMediow, rozmowaZFizjo, type FaktyMeczu, type SytuacjaLawki, type SytuacjaKolegi } from "../../src/engine/generatorRozmow/meczZawodnika";
 import { SYSTEMY_ROZMOW, licznikSystemow } from "../../src/engine/generatorRozmow/rejestr";
@@ -394,6 +394,79 @@ function parytetUI() {
   R.koniec();
 }
 
+// ═══ G. kondycja na żywo: start = świeżość przedmeczowa, spadek monotoniczny z silnika kondycji, realistyczna 90. minuta ═══
+// (2.0.3 poprawka: trening 1:1 kariery zawodnika trafia do wspólnego rejestru mikrocyklu — engine/rownowaga — i sztab odrabia
+//  go przed meczem jak zajęcia drużyny; wcześniej zawodnik wychodził na boisko z kondycją ~40%.)
+const naBoiskuZ = (m: MeczLive, id: string) => m.dom.naBoisku.includes(id) || m.gosc.naBoisku.includes(id);
+/** Jeden mecz minuta po minucie: przebieg kondycji śledzonego (HUD = silnik), sprawdzenie startu i monotoniczności. */
+function przebiegKondycji(R: ReturnType<typeof nowyRaport>, s: StanGry, m: MeczLive, id: string, tag: string): { start: number; k90?: number; seria: number[] } {
+  const start = m.kondStart[id] ?? s.zawodnicy[id].kondycja; const seria: number[] = [];
+  let pop = s.zawodnicy[id].kondycja, popPol = m.polowa, n = 0;
+  while (!m.koniec && n++ < 400) {
+    const byl = naBoiskuZ(m, id);
+    krokMinuty(s, m); if (m.oczy?.moment) decyzjaAuto(m);
+    if (!byl || !naBoiskuZ(m, id)) { pop = s.zawodnicy[id].kondycja; popPol = m.polowa; continue; }
+    const k = s.zawodnicy[id].kondycja;
+    if (kondycjaNaZywo(s, id) !== Math.round(k)) R.dodaj(`${tag}: HUD ${kondycjaNaZywo(s, id)}% ≠ silnik ${Math.round(k)}%`);
+    if (m.min >= 1 && m.min <= 5 && k < start - 3) R.dodaj(`${tag}: ${m.min}′ kondycja ${k.toFixed(1)}% < świeżość przed meczem ${start.toFixed(1)}% − 3 pp`);
+    const przerwa = m.polowa !== popPol; // przerwa w szatni (silnik: +2/+3 pkt) — jedyny moment, gdy kondycja może wzrosnąć
+    if (!przerwa && k > pop + 1e-6) R.dodaj(`${tag}: ${m.min}′ kondycja wzrosła w trakcie gry (${pop.toFixed(1)} → ${k.toFixed(1)})`);
+    if (pop - k > 2.5) R.dodaj(`${tag}: ${m.min}′ spadek ${(pop - k).toFixed(1)} pkt w minutę — więcej niż silnik kondycji (≤ ~0,5 + pressing 1,6)`);
+    if (m.min <= 90) seria[m.min] = k;
+    pop = k; popPol = m.polowa;
+  }
+  return { start, k90: seria[90], seria };
+}
+function kondycjaNaZywoTest() {
+  const R = nowyRaport("G. kondycja na żywo — start = świeżość przedmeczowa, spadek z silnika kondycji (oba tryby), realistyczna 90. minuta");
+  // G1: kariera zawodnika — kolejne mecze sezonu (świeżość z mikrocyklu: trening drużyny + 1:1, odnowa MD-1)
+  const s = swiatKZ(ZIARNO + 31);
+  const ILE = SZYBKO ? 4 : 8; const starty: number[] = [], xi: number[] = []; let gr = 0;
+  for (let d = 0; d < 400 && gr < ILE; d++) {
+    if (!doDniaMeczu(s, 30)) break;
+    const z = mojZawodnik(s); doXI(s, z.id);
+    const m = startMeczuZawodnika(s); if (!m) { dalejDzienZawodnika(s); continue; }
+    const kol = s.taktyka.sklad.filter((x) => x !== z.id).map((x) => m.kondStart[x] ?? s.zawodnicy[x]?.kondycja ?? 0);
+    xi.push(kol.reduce((a, b) => a + b, 0) / Math.max(1, kol.length));
+    const w = przebiegKondycji(R, s, m, z.id, `KZ mecz ${gr + 1}`); starty.push(w.start);
+    zakonczMeczZawodnika(s, m); gr++;
+  }
+  const sr = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+  R.info.push(`kariera zawodnika: ${gr} meczów, świeżość przed meczem ${starty.map((x) => Math.round(x)).join("/")}% (śr. ${sr(starty).toFixed(1)}%), koledzy z XI śr. ${sr(xi).toFixed(1)}%`);
+  if (starty[0] != null && starty[0] < 80) R.dodaj(`pierwszy mecz sezonu: świeżość ${starty[0].toFixed(1)}% < 80% (zmęczenie z treningu 1:1 nieodrobione)`);
+  if (sr(starty) < sr(xi) - 15) R.dodaj(`świeżość zawodnika śr. ${sr(starty).toFixed(1)}% o ponad 15 pp niższa niż kolegów z XI (${sr(xi).toFixed(1)}%)`);
+  // G2: 90. minuta — świeży zawodnik (≥ 90%), cały mecz na boisku; wytrzymałość: bazowa vs +50 (ten sam mecz, ziarno)
+  const koniec: Record<string, number[]> = { slaba: [], mocna: [] };
+  for (const [wersja, delta] of [["slaba", 0], ["mocna", 50]] as const) {
+    for (let i = 0; i < (SZYBKO ? 6 : 10); i++) {
+      const s2 = swiatKZ(ZIARNO + 200 + i); if (!doDniaMeczu(s2, 60)) continue;
+      const z = mojZawodnik(s2); doXI(s2, z.id);
+      const c = klonZ(z, delta, ["wytrz"]); s2.zawodnicy[z.id] = c; c.kondycja = 95;
+      ustawZiarno(ZIARNO + 500 + i);
+      const m = startMeczuZawodnika(s2); if (!m) continue;
+      m.oczy = undefined; // czysty silnik kondycji: bez decyzji (pressing gracza zależy od wytrzymałości i dokłada własny koszt)
+      const w = przebiegKondycji(R, s2, m, z.id, `90′ ${wersja} ${i + 1}`);
+      if (w.k90 != null && minutyNaZywo(m, z.id) >= 90) koniec[wersja].push(w.k90);
+    }
+  }
+  R.info.push(`90′ (start 95%): wytrzymałość bazowa ${koniec.slaba.map((x) => Math.round(x)).join("/")}% (śr. ${sr(koniec.slaba).toFixed(1)}), +50 ${koniec.mocna.map((x) => Math.round(x)).join("/")}% (śr. ${sr(koniec.mocna).toFixed(1)})`);
+  for (const x of [...koniec.slaba, ...koniec.mocna]) if (x < 55 || x > 85) R.dodaj(`90′: kondycja ${x.toFixed(1)}% poza realistycznym zakresem 55–85%`);
+  if (koniec.slaba.length && koniec.mocna.length && sr(koniec.mocna) <= sr(koniec.slaba)) R.dodaj(`wytrzymałość nie chroni kondycji: +50 śr. ${sr(koniec.mocna).toFixed(1)} ≤ bazowa ${sr(koniec.slaba).toFixed(1)}`);
+  if (koniec.slaba.length < 2 || koniec.mocna.length < 2) R.dodaj(`za mało pełnych 90′ do porównania (${koniec.slaba.length}/${koniec.mocna.length})`);
+  // G3: menedżer „śledź zawodnika” — ta sama funkcja HUD i ten sam silnik kondycji
+  { ustawZiarno(ZIARNO + 41);
+    const s3 = nowaGra("Trener Oczu", SCIEZKI.find((x) => x.id === "krakow-i")!);
+    const kid = s3.ligi[Math.min(3, s3.ligi.length - 1)].kluby[0]; rozpocznijKariere(s3, kid); s3.taktyka.auto = true;
+    for (let d = 0; d < 40 && dzisiaj(s3).typ !== "mecz"; d++) dalejDzien(s3);
+    const para = paraMojegoMeczu(s3);
+    if (!para) R.dodaj("menedżer: brak meczu");
+    else { const m = rozpocznijMeczNaZywo(s3, para[0], para[1]); const id = (m.dom.klubId === s3.mojKlub ? m.dom : m.gosc).naBoisku.find((x) => s3.zawodnicy[x]?.poz !== "BR")!;
+      sledzZawodnika(m, id, "menedzer", false); const w = przebiegKondycji(R, s3, m, id, "menedżer");
+      R.info.push(`menedżer „śledź zawodnika”: start ${w.start.toFixed(1)}%, 90′ ${w.k90 != null ? w.k90.toFixed(1) + "%" : "—"}`); }
+  }
+  R.koniec();
+}
+
 if (argv.includes("--odcisk")) { const tryb = arg("odcisk", "zawodnik") as "zawodnik" | "menedzer"; process.stdout.write("ODCISK " + przebieg(ZIARNO + 11, tryb).odc + "\n"); process.exit(0); }
 console.log(`Tester łatki 2.0.3 (mecz z oczu zawodnika), ziarno ${ZIARNO}${SZYBKO ? ", szybko" : ""}`);
 const t0 = performance.now();
@@ -403,6 +476,7 @@ spojnoscKZ();
 spojnoscMenedzer();
 determinizmIParytet();
 zapisWTrakcie();
+kondycjaNaZywoTest();
 tekstyMeczu();
 parytetUI();
 console.log(`\n${bledyRazem ? `✗ błędów: ${bledyRazem}` : "✓ bez błędów"} (${Math.round((performance.now() - t0) / 1000)} s)`);

@@ -79,6 +79,14 @@ export function zapiszZmeczenieTreningu(s: StanGry, przed: Map<string, number>):
   const m = ((s as ZTreningu).zmeczenieTreningu ??= {});
   for (const [id, k] of przed) { const z = s.zawodnicy[id]; if (z && z.kondycja < k) m[id] = (m[id] ?? 0) + (k - z.kondycja); }
 }
+/** Zajęcia dodatkowe jednego zawodnika (trening 1:1 w karierze zawodnika) — do tego samego rejestru mikrocyklu co zajęcia
+ *  drużyny, żeby sztab odrobił je przed meczem tak samo (2.0.3: bez tego zawodnik wychodził na mecz z kondycją ~40%,
+ *  a koledzy ~93%). `czesc` < 1: obciążenie ponad standard (mocny 1:1) zostaje częściowo — świadoma decyzja gracza. */
+export function dopiszZmeczenieTreningu(s: StanGry, id: string, ile: number, czesc = 1): void {
+  if (!(ile > 0)) return;
+  const m = ((s as ZTreningu).zmeczenieTreningu ??= {});
+  m[id] = (m[id] ?? 0) + ile * czesc;
+}
 /** Przed meczem: sztab odrabia zmęczenie zwykłego tygodnia treningowego (rozruch, odnowa). Trening ponad standard
  *  (intensywność > 1 w generatorze treningu) zostawia nadwyżkę — to świadoma decyzja trenera. Zwraca liczbę zawodników. */
 export function odnowaPrzedMeczem(s: StanGry, intensZmeczenie = 1): number {

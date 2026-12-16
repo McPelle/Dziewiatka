@@ -130,8 +130,12 @@ kategorii), roczniki U-17/U-19 na 2026/27, gra w seniorach od 16 lat, zespoły j
   `minutyDruzyny`), kondycja z silnika. Ławka: „⏱ Ostatnie 15 min” (`wejscieZLawki` — szybka symulacja do wejścia).
 * Głosy: `generatorRozmow/meczZawodnika` (podpowiedzi z ławki, okrzyki kolegów — `m.oczy.glosy`), po meczu wywiad przy
   linii, wywiad dla mediów i fizjo. Zapis w trakcie meczu: `m.oczy` jest w zapisie meczu na żywo (wznowienie bez różnic).
+* Kondycja: na boisku zawodnik zaczyna od świeżości przedmeczowej (`MeczLive.kondStart`), spada z silnika kondycji
+  `meczNaZywo` (wytrzymałość, intensywność, pressing; przerwa w szatni +2/+3). Trening 1:1 (`trening.ts`) dopisuje swoje
+  obciążenie do wspólnego rejestru mikrocyklu (`rownowaga.dopiszZmeczenieTreningu`), który sztab odrabia przed meczem
+  (`dzien.ts` → `odnowaPrzedMeczem`, MD-1 ligi i pucharu) — jak zajęcia drużyny; mocny 1:1 zostawia połowę obciążenia.
 * Test: `scripts/latka203/tester.ts` (decyzje a atrybuty, karne, spójność z protokołem i statystykami, determinizm, zapis
-  w trakcie, teksty, parytet) i sekcja 10 `scripts/parytet-trybow/tester.ts`.
+  w trakcie, kondycja na żywo, teksty, parytet) i sekcja 10 `scripts/parytet-trybow/tester.ts`.
 
 ## Testy
 

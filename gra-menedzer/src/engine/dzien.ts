@@ -185,8 +185,15 @@ function raportMedyczny(s: StanGry): string[] {
 export function dalejDzien(s: StanGry): boolean {
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   const dzien0 = dzienGry(s);
-  try { return dalejDzienRdzen(s); }
+  try { const r = dalejDzienRdzen(s); odnowaMD1(s); return r; }
   finally { try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
+}
+/** engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć przed meczem o punkty (liga i puchar; 2.0.3:
+ *  także pierwszy mecz po okresie przygotowawczym, który kończy się inną ścieżką dnia). Rejestr zeruje się po odnowie. */
+function odnowaMD1(s: StanGry): void {
+  if (s.okres || s.koniecSezonu) return;
+  const t = dzisiaj(s)?.typ;
+  if (t === "mecz" || t === "puchar") odnowaPrzedMeczem(s, intensywnosc(s).zmeczenie);
 }
 function dalejDzienRdzen(s: StanGry): boolean {
   const osoby = Object.values(s.zawodnicy ?? {}); // jedna lista dla strażników (żaden z nich nie dodaje ani nie usuwa zawodników)
@@ -294,7 +301,6 @@ function dalejDzienRdzen(s: StanGry): boolean {
   zapiszRaport(s, d, wpisy);
   s.dzien = (s.dzien ?? 0) + 1;
   if ((s.tydzienPrzerwy ?? 0) > 0 && s.dzien >= 7) { s.tydzienPrzerwy = (s.tydzienPrzerwy ?? 1) - 1; s.dzien = 0; } // koniec tygodnia przerwy reprezentacyjnej
-  if (dzisiaj(s).typ === "mecz") odnowaPrzedMeczem(s, intensywnosc(s).zmeczenie); // engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć
   return s.relacjaPuchar?.licznik === s.licznikDni; // sparing w tygodniu — relacja w zakładce Mecze
 }
 /** Po meczu ligowym Twojej drużyny: nowy tydzień (kolejna kolejka), start przerwy zimowej po ostatnim meczu rundy jesiennej,
