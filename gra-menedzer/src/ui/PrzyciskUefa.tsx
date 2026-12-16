@@ -8,8 +8,10 @@ import { meczUefaDnia, ustawMeczUefaNaZywo, zaladujUefa } from "../engine/genera
 import { MeczNaZywo, zapisanyMecz } from "./MeczNaZywo";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import type { PerspektywaZawodnika } from "./perspektywaKalendarza";
 
-export function PrzyciskUefa({ s, data, odswiez, pokazMecz }: { s: StanGry; data: Date; odswiez: () => void; pokazMecz?: () => void }) {
+/** Ten sam przycisk w karierze menedżera i zawodnika (`zawodnik`: mecz oczami zawodnika, po meczu dzień kariery zawodnika). */
+export function PrzyciskUefa({ s, data, odswiez, pokazMecz, zawodnik }: { s: StanGry; data: Date; odswiez: () => void; pokazMecz?: () => void; zawodnik?: PerspektywaZawodnika }) {
   const [live, setLive] = useState(false);
   useEffect(() => { zaladujUefa().catch(() => {}); }, []); // silnik pucharów europejskich w tle (nadrabia dni po załadowaniu)
   const mu = meczUefaDnia(s, data);
@@ -27,9 +29,9 @@ export function PrzyciskUefa({ s, data, odswiez, pokazMecz }: { s: StanGry; data
           </Pressable>
         ) : <Text style={[st.maly, { marginTop: 4 }]}>Mecz zostanie rozegrany po „Dalej”.</Text>}
       {live && mu.para && (
-        <MeczNaZywo s={s} para={mu.para} puchar={mu.puchar}
+        <MeczNaZywo s={s} para={mu.para} puchar={mu.puchar} zawodnikId={zawodnik?.zawodnikId}
           onAnuluj={() => { ustawMeczUefaNaZywo(s, false); setLive(false); }}
-          onKoniec={(m) => { ustawMeczUefaNaZywo(s, false); s.meczLiveUefa = m; setLive(false); const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz?.(); }} />
+          onKoniec={(m) => { ustawMeczUefaNaZywo(s, false); s.meczLiveUefa = m; setLive(false); if (zawodnik) { zawodnik.poMeczu(m); return; } const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz?.(); }} />
       )}
     </View>
   );

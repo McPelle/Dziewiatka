@@ -16,20 +16,24 @@ import { CZCIONKA, K, pasek3D, st, szklo3D } from "./styl";
 import { M } from "./motyw";
 import { SekcjeOkresu } from "./SekcjeOkresu";
 import { odm } from "../engine/losuj";
+import { kartaDnia, type PerspektywaZawodnika } from "./perspektywaKalendarza";
+import { meczNaZywoDnia, type MeczDniaZawodnika } from "../engine/karieraZawodnika/mecz";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
-/** Panel okresu przygotowawczego (lato / zima): dni, urlop (z możliwością skrócenia), obóz, sparingi, testy, kandydaci. */
-export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
+/** Panel okresu przygotowawczego (lato / zima): dni, urlop (z możliwością skrócenia), obóz, sparingi, testy, kandydaci.
+ *  W karierze zawodnika (`zawodnik`) ten sam panel bez decyzji menedżera (urlop, obóz, kandydaci ustala klub). */
+export function PanelOkresu({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () => void; zawodnik?: PerspektywaZawodnika }) {
   const [plan, setPlan] = useState(false);
   const o = s.okres!;
   const d = dataOkresu(s);
   const razem = dniRazem(o);
-  const raport = s.raportyDni?.[0];
+  const raport = zawodnik ? zawodnik.raport : s.raportyDni?.[0];
+  let md: MeczDniaZawodnika | null = null; if (zawodnik) { try { md = meczNaZywoDnia(s); } catch { md = null; } }
   const [miesiac, setMiesiac] = useState(false);
   const [sparingLive, setSparingLive] = useState<[string, string] | null>(null);
   const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy?: DzienKarty; licz?: () => DzienKarty | null } | null>(null);
-  const kand = (o.kandydaci ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !z.klubId);
+  const kand = zawodnik ? [] : (o.kandydaci ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !z.klubId);
   return (
     <View style={[st.karta, { borderColor: K.niebieski, borderWidth: 1 }]}>
       {przejscie && <PrzejscieDnia stary={przejscie.stary} nowy={przejscie.nowy} licz={przejscie.licz} onKoniec={() => setPrzejscie(null)} />}
@@ -39,7 +43,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
         </Text>
         <Pressable onPress={() => setMiesiac(true)} style={[st.przyciskMaly, { paddingVertical: 6 }]}><TekstZIkona tekst={`📅 Miesiąc`} styl={st.przyciskMalyTekst} /></Pressable>
       </View>
-      <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} odswiez={odswiez} />
+      <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} odswiez={odswiez} zawodnik={zawodnik} />
       <Text style={[st.tekst, { fontSize: 17, fontWeight: "900", marginTop: 6 }]}>
         {o.dzien < o.dniUrlopu ? `🏖 Urlop — dzień ${o.dzien + 1} z ${o.dniUrlopu}` : `🏃 Przygotowania — dzień ${o.dzien - o.dniUrlopu + 1} z ${o.dniPrzygotowan}`}
       </Text>
@@ -48,7 +52,7 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
       </View>
       <Text style={[st.maly, { marginTop: 4 }]}>Start {o.rodzaj === "lato" ? "sezonu" : "rundy wiosennej"} za {razem - o.dzien === 1 ? "1 dzień" : `${razem - o.dzien} dni`}.{o.skroconyUrlop ? ` Urlop skrócony o ${o.skroconyUrlop} dni.` : ""}</Text>
 
-      {o.faza === "urlop" && o.dzien < o.dniUrlopu && (
+      {!zawodnik && o.faza === "urlop" && o.dzien < o.dniUrlopu && (
         <View style={[st.wiersz, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>
           {[3, 7].map((n) => (
             <Pressable key={n} style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => {
@@ -61,8 +65,9 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
         </View>
       )}
 
-      <SekcjeOkresu s={s} odswiez={odswiez} />
-      {testySzczebel(s) && <Text style={[st.maly, { marginTop: 6 }]}>🧪 Zawodnicy na testach trenują i grają sparingi z drużyną — z każdym sparingiem ocena ich umiejętności jest dokładniejsza (Transfery → Testy).</Text>}
+      {!zawodnik && <SekcjeOkresu s={s} odswiez={odswiez} />}
+      {zawodnik && (() => { const sp = o.sparingi.filter((x) => x.dzien >= o.dzien && !x.wynik).slice(0, 3); return sp.length ? <Text style={[st.maly, { marginTop: 8 }]}>🤝 Sparingi: {sp.map((x) => `${fmtData(dataOkresu(s, x.dzien))} — ${x.rywal}`).join(" · ")}{o.oboz ? ` · ⛺ obóz od ${fmtData(dataOkresu(s, o.oboz.od))}` : ""}</Text> : null; })()}
+      {!zawodnik && testySzczebel(s) && <Text style={[st.maly, { marginTop: 6 }]}>🧪 Zawodnicy na testach trenują i grają sparingi z drużyną — z każdym sparingiem ocena ich umiejętności jest dokładniejsza (Transfery → Testy).</Text>}
 
       {kand.length > 0 && (
         <>
@@ -106,37 +111,38 @@ export function PanelOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void })
           {raport.wpisy.map((w, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>{w}</Text>)}
         </View>
       )}
-      <PrzyciskUefa s={s} data={d} odswiez={odswiez} />
-      <PrzyciskSuperpucharu s={s} data={d} odswiez={odswiez} />
+      <PrzyciskUefa s={s} data={d} odswiez={odswiez} zawodnik={zawodnik} />
+      <PrzyciskSuperpucharu s={s} data={d} odswiez={odswiez} zawodnikId={zawodnik?.zawodnikId} />
       <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => {
+          if (zawodnik) { if (!zawodnik.pracuje) zawodnik.dalej(); return; } // dzień kariery zawodnika (ta sama kartka PrzejscieDnia)
           const urlop = (x: typeof o) => x.dzien < x.dniUrlopu;
           const stary = { data: d, nazwa: nazwaDnia(d), ikona: urlop(o) ? "🏖" : "🏃", tytul: urlop(o) ? "Urlop" : "Przygotowania" };
           // kartka pojawia się od razu, dzień liczony w tle jej animacji (PrzejscieDnia → licz) — bez zamrożenia przycisku
           setPrzejscie({ stary, licz: () => {
             dalejDzien(s); odswiez();
-            if (!s.okres) return null;
-            const n = dataOkresu(s); return { data: n, nazwa: nazwaDnia(n), ikona: urlop(s.okres) ? "🏖" : "🏃", tytul: urlop(s.okres) ? `Urlop — dzień ${s.okres.dzien + 1}` : `Przygotowania — dzień ${s.okres.dzien - s.okres.dniUrlopu + 1}` };
+            return s.okres ? kartaDnia(s) : null;
           } });
         }}>
           <Text style={st.przyciskTekst}>Dalej ›</Text>
         </Pressable>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
-        {(() => { const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik); const rk = sp && Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== s.mojKlub); if (!sp) return null;
+        {(() => { const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik); const rk = sp && Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== s.mojKlub); if (!sp || (zawodnik && !md && rk)) return null;
           return (
             <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: M.akcent }]} onPress={() => { if (rk) setSparingLive([s.mojKlub, rk.id]); else komunikat(`Sparing z „${sp.rywal}” to ekipa spoza lig — wynik poznasz po kliknięciu „Dalej”.`); }}>
               <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{rk ? "📺 Sparing na żywo" : "🤝 Sparing dziś"}</Text>
             </Pressable>
           ); })()}
         <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: K.niebieski }]} onPress={() => {
+          if (zawodnik) { if (!zawodnik.pracuje) zawodnik.doMeczu(); return; }
           if (o.dzien < o.dniUrlopu) { let g = 0; while (s.okres && s.okres.dzien < s.okres.dniUrlopu && g++ < 200) dalejDzien(s); }
           else doMeczu(s);
           odswiez();
         }}>
-          <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>{o.dzien < o.dniUrlopu ? "⏩ Koniec urlopu" : "⏩ Do startu rozgrywek"}</Text>
+          <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>{zawodnik ? "⏩ Do meczu" : o.dzien < o.dniUrlopu ? "⏩ Koniec urlopu" : "⏩ Do startu rozgrywek"}</Text>
         </Pressable>
       </View>
-      <View style={{ marginTop: 8 }}><PrzyciskPrzewijania s={s} odswiez={odswiez} /></View>
-      {sparingLive && <MeczNaZywo s={s} para={sparingLive} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[1]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { s.meczLiveSparing = m; setSparingLive(null); dalejDzien(s); odswiez(); komunikat("Sparing rozegrany — relacja w zakładce Mecze."); }} />}
+      {!zawodnik && <View style={{ marginTop: 8 }}><PrzyciskPrzewijania s={s} odswiez={odswiez} /></View>}
+      {sparingLive && <MeczNaZywo s={s} para={sparingLive} zawodnikId={zawodnik?.zawodnikId} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[1]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { setSparingLive(null); if (zawodnik) { zawodnik.poMeczu(m, md ?? { para: sparingLive, rola: "poza", rodzaj: "sparing" }); return; } s.meczLiveSparing = m; dalejDzien(s); odswiez(); komunikat("Sparing rozegrany — relacja w zakładce Mecze."); }} />}
     </View>
   );
 }

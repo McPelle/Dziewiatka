@@ -35,19 +35,7 @@ function Sciezka({ tytul, etapy, kolor }: { tytul: string; etapy: EtapBarazu[]; 
   );
 }
 
-/** Wpisy do kalendarza: etapy baraży ligi gracza (po ostatniej kolejce) i jego mecze barażowe na żywo z wynikiem
- *  (dogrywka, rzuty karne). Hak w KalendarzMiesiac. */
-export function wpisyBarazyKalendarz(s: StanGry): { data: Date; ikona: string; tekst: string }[] {
-  const k = s.kluby[s.mojKlub]; const liga = k ? s.ligi[k.poziom - 1] : undefined; if (!liga) return [];
-  let p: ReturnType<typeof przepisyLigi>; try { p = przepisyLigi(s, liga.poziom); } catch { return []; }
-  const n = ileKolejek(s); const ost = dateKolejki(s.sezon, n, Math.max(0, liga.terminarz.length - 1), kalendarzSzczebla(liga.nazwa, liga.poziom));
-  const out = [...terminyBarazy(ost, p.baraze.oAwans).map((x) => ({ ...x, ikona: "⚔️", tekst: `Baraże o awans: ${x.tekst}` })),
-    ...terminyBarazy(ost, p.baraze.oUtrzymanie).map((x) => ({ ...x, ikona: "🛡", tekst: `Baraż o utrzymanie: ${x.tekst}` }))];
-  const b = s.barazeGracza?.sezon === s.sezon ? s.barazeGracza : null;
-  if (b) b.mecze.forEach((m, i) => { const d = new Date(ost); d.setDate(d.getDate() + 4 + i * 3);
-    out.push({ data: d, ikona: "🔥", tekst: `${b.nazwa} — ${m.runda}${m.noga ? ` (${m.noga}. mecz)` : ""}: ${s.kluby[m.dom]?.nazwa ?? m.dom} — ${s.kluby[m.gosc]?.nazwa ?? m.gosc}${m.wynik ? ` ${m.wynik}` : " (na żywo z pulpitu)"}` }); });
-  return out;
-}
+export { wpisyBarazyKalendarz } from "./kalendarzZdarzenia"; // przeniesione: wpisy kalendarza w jednym module (bez zależności od stylów)
 
 function DziennikBarazy({ s }: { s: StanGry }) {
   const nazwy = new Set(s.ligi.map((l) => l.nazwa));

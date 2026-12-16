@@ -19,9 +19,13 @@ import { PrzyciskSuperpucharu } from "./PrzyciskSuperpucharu";
 import { dzwiekUI } from "./muzyka";
 import { hotseatCzekaNaTure } from "../engine/hotseat/stan";
 import { TuraHotseat } from "./TuraHotseat";
+import { kartaDnia, type PerspektywaZawodnika } from "./perspektywaKalendarza";
+import { meczNaZywoDnia, type MeczDniaZawodnika } from "../engine/karieraZawodnika/mecz";
 
-/** Panel kalendarza na pulpicie: dzisiejszy dzień, plan tygodnia, raport ostatniego dnia, przyciski Dalej / Do meczu. */
-export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => void; pokazMecz: () => void }) {
+/** Panel kalendarza: dzisiejszy dzień, plan tygodnia, raport ostatniego dnia, przyciski Dalej / Do meczu, mecze na żywo.
+ *  Jeden komponent w karierze menedżera (pulpit) i zawodnika (zakładka „Kalendarz”) — `zawodnik` podaje perspektywę
+ *  zawodnika: „Dalej” liczy dzień kariery zawodnika, mecz na żywo ogląda się jego oczami, karta dnia planuje jego zajęcia. */
+export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; odswiez: () => void; pokazMecz: () => void; zawodnik?: PerspektywaZawodnika }) {
   const [rozwin, setRozwin] = useState(true);
   const [naZywo, setNaZywo] = useState<[string, string] | null>(null);
   const [pucharLive, setPucharLive] = useState<ReturnType<typeof meczPucharuGracza>>(null);
@@ -30,24 +34,26 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
   const [treningLive, setTreningLive] = useState(false);
   const [karta, setKarta] = useState<number | null>(null);
   const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy?: DzienKarty; licz?: () => DzienKarty | null } | null>(null);
-  if (hotseatCzekaNaTure(s)) return <TuraHotseat s={s} odswiez={odswiez} />; // gra wieloosobowa: dzień rusza, gdy wszyscy zakończą turę
-  if (s.okres) return <PanelOkresu s={s} odswiez={odswiez} />;
+  if (!zawodnik && hotseatCzekaNaTure(s)) return <TuraHotseat s={s} odswiez={odswiez} />; // gra wieloosobowa: dzień rusza, gdy wszyscy zakończą turę
+  if (s.okres) return <PanelOkresu s={s} odswiez={odswiez} zawodnik={zawodnik} />;
   const plan = planTygodnia(s);
   const d = dzisiaj(s);
-  const raport = s.raportyDni?.[0];
+  const raport = zawodnik ? zawodnik.raport : s.raportyDni?.[0];
+  // kariera zawodnika: mecz dnia jego drużyny (liga, puchar, sparing, liga juniorów) — to samo wejście „na żywo”
+  let md: MeczDniaZawodnika | null = null; if (zawodnik) { try { md = meczNaZywoDnia(s); } catch { md = null; } }
   // policzone raz na render (zapisanyMecz czyta i parsuje zapis z localStorage)
-  const paraLigi = d.typ === "mecz" ? paraMojegoMeczu(s) : null;
+  const paraLigi = zawodnik ? (md && (md.rodzaj === "liga" || md.rodzaj === "junior") ? md.para : null) : d.typ === "mecz" ? paraMojegoMeczu(s) : null;
   const zapisLigi = paraLigi ? zapisanyMecz(s, paraLigi) : null;
-  const meczPucharu = d.typ === "puchar" ? meczPucharuGracza(s) : null;
+  const meczPucharu = zawodnik ? (md?.rodzaj === "puchar" ? meczPucharuGracza(s) : null) : d.typ === "puchar" ? meczPucharuGracza(s) : null;
   const zapisPucharu = meczPucharu && !s.meczLivePuchar ? zapisanyMecz(s, meczPucharu.para) : null;
   const boczny = [st.przyciskMaly, { flexGrow: 1, minHeight: 44, justifyContent: "center" as const, alignItems: "center" as const, marginBottom: 0 }];
   const dalej = () => {
+    if (zawodnik) { if (!zawodnik.pracuje) zawodnik.dalej(); return; } // dzień kariery zawodnika (ta sama kartka PrzejscieDnia)
     const stary = { data: d.data, nazwa: d.nazwa, ikona: d.ikona, tytul: d.tytul };
     const policz = (): DzienKarty | null => {
       const mecz = dalejDzien(s); odswiez();
       if (mecz) { pokazMecz(); return null; }
-      const n = s.okres ? null : dzisiaj(s);
-      return n ? { data: n.data, nazwa: n.nazwa, ikona: n.ikona, tytul: n.tytul } : null;
+      return s.okres ? null : kartaDnia(s);
     };
     // dzień meczowy: jak dawniej (mecz rozgrywa się od razu i przechodzimy do relacji); zwykły dzień: kartka kalendarza
     // pojawia się NATYCHMIAST po dotknięciu, a silnik liczy dzień w tle jej animacji (bez zamrożonego przycisku)
@@ -69,7 +75,7 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
         {plan.map((p) => {
           const teraz = p.idx === d.idx, minal = p.idx < d.idx;
           return (
-            <Pressable key={p.idx} onPress={() => setKarta(p.idx)} style={{ flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8, backgroundColor: teraz ? akcentA(0.18) : K.karta2, borderWidth: teraz ? 1 : p.akt ? 1 : 0, borderColor: p.akt ? K.niebieski : M.akcent, opacity: minal ? 0.45 : 1 }}>
+            <Pressable key={p.idx} onPress={() => setKarta(p.idx)} style={{ flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8, backgroundColor: teraz ? akcentA(0.18) : K.karta2, borderWidth: teraz ? 1 : (p.akt || zawodnik?.wlasnyPlan(p.data)) ? 1 : 0, borderColor: p.akt || zawodnik?.wlasnyPlan(p.data) ? K.niebieski : M.akcent, opacity: minal ? 0.45 : 1 }}>
               <Text style={{ fontSize: 10, color: K.szary, fontWeight: "800", fontFamily: CZCIONKA }}>{p.nazwa.slice(0, 3)}</Text>
               <Text style={{ fontSize: 15 }}>{p.ikona}</Text>
               <Text style={{ fontSize: 9.5, color: K.szary, fontFamily: CZCIONKA }}>{p.data.getDate()}</Text>
@@ -83,8 +89,8 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
           {rozwin && raport.wpisy.map((w, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>{w}</Text>)}
         </Pressable>
       )}
-      <PrzyciskUefa s={s} data={d.data} odswiez={odswiez} pokazMecz={pokazMecz} />
-      <PrzyciskSuperpucharu s={s} data={d.data} odswiez={odswiez} />
+      <PrzyciskUefa s={s} data={d.data} odswiez={odswiez} pokazMecz={pokazMecz} zawodnik={zawodnik} />
+      <PrzyciskSuperpucharu s={s} data={d.data} odswiez={odswiez} zawodnikId={zawodnik?.zawodnikId} />
       {/* główny przycisk na całą szerokość, poboczne akcje pod nim (zawijane) — na 375 px nic się nie ściska */}
       <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => { dzwiekUI(d.typ === "mecz" || d.typ === "europa" || meczPucharu ? "gwizdek" : "klik"); dalej(); }}>
         <Text style={st.przyciskTekst}>{d.typ === "mecz" ? "⚽ Rozegraj mecz ›" : d.typ === "europa" ? (s.meczLiveUefa ? "⭐ Zatwierdź wynik meczu UEFA ›" : "⭐ Rozegraj mecz europejski ›") : meczPucharu ? (s.meczLivePuchar ? "🏆 Zatwierdź wynik pucharu ›" : "🏆 Rozegraj mecz pucharowy ›") : d.typ === "puchar" ? "Dalej › (puchar bez naszego udziału)" : `Dalej › ${plan[d.idx + 1]?.nazwa ?? ""}`}</Text>
@@ -95,7 +101,7 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
             <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{zapisLigi ? `▶ Wznów (${zapisLigi.m.min}')` : "📺 Na żywo"}</Text>
           </Pressable>
         )}
-        {(d.typ === "trening" && (!d.akt || d.akt.rodzaj === "trening")) && (
+        {!zawodnik && (d.typ === "trening" && (!d.akt || d.akt.rodzaj === "trening")) && (
           <Pressable style={[boczny, { borderColor: M.akcent }]} onPress={() => setTreningLive(true)}>
             <TekstZIkona tekst={`📺 Trening na żywo`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
           </Pressable>
@@ -105,29 +111,36 @@ export function PanelDnia({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () =
             <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{zapisPucharu ? "▶ Wznów puchar" : "🏆 Puchar na żywo"}</Text>
           </Pressable>
         )}
-        {d.akt?.rodzaj === "sparing" && d.akt.rywalId && s.kluby[d.akt.rywalId] && (
+        {zawodnik && md?.rodzaj === "sparing" && (
+          <Pressable style={[boczny, { borderColor: M.akcent }]} onPress={() => setSparingLive(md!.para)}>
+            <TekstZIkona tekst={`📺 Sparing na żywo`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
+          </Pressable>
+        )}
+        {!zawodnik && d.akt?.rodzaj === "sparing" && d.akt.rywalId && s.kluby[d.akt.rywalId] && (
           <Pressable style={[boczny, { borderColor: M.akcent }]} onPress={() => setSparingLive(d.akt!.uSiebie !== false ? [s.mojKlub, d.akt!.rywalId!] : [d.akt!.rywalId!, s.mojKlub])}>
             <TekstZIkona tekst={`📺 Sparing na żywo`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
           </Pressable>
         )}
         {d.typ !== "mecz" && (
-          <Pressable style={[boczny, { borderColor: K.niebieski }]} onPress={() => { doMeczu(s); odswiez(); }}>
+          <Pressable style={[boczny, { borderColor: K.niebieski }]} onPress={() => { if (zawodnik) { if (!zawodnik.pracuje) zawodnik.doMeczu(); return; } doMeczu(s); odswiez(); }}>
             <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>⏩ Do meczu</Text>
           </Pressable>
         )}
       </View>
-      <View style={[st.wiersz, { gap: 8, marginTop: 8 }]}>
-        <View style={{ flex: 1 }}><PrzyciskPrzewijania s={s} odswiez={odswiez} onMecz={pokazMecz} /></View>
-      </View>
-      <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} odswiez={odswiez} />
-      {karta !== null && <KartaDnia s={s} data={plan[karta]?.data ?? null} dzis={d.data} odswiez={odswiez}
+      {!zawodnik && (
+        <View style={[st.wiersz, { gap: 8, marginTop: 8 }]}>
+          <View style={{ flex: 1 }}><PrzyciskPrzewijania s={s} odswiez={odswiez} onMecz={pokazMecz} /></View>
+        </View>
+      )}
+      <KalendarzMiesiac s={s} widoczny={miesiac} onClose={() => setMiesiac(false)} odswiez={odswiez} zawodnik={zawodnik} />
+      {karta !== null && <KartaDnia s={s} data={plan[karta]?.data ?? null} dzis={d.data} odswiez={odswiez} zawodnik={zawodnik}
         wydarzenia={plan[karta] ? [{ ikona: plan[karta].ikona, tekst: plan[karta].tytul }] : []}
         zablokowany={plan[karta]?.typ === "mecz" ? "Dzień meczu — rozruch i mecz." : plan[karta]?.typ === "puchar" ? "Mecz pucharowy." : plan[karta]?.typ === "europa" ? "Mecz w europejskich pucharach." : karta < d.idx ? "Ten dzień już minął." : null}
         onClose={() => setKarta(null)} />}
-      {treningLive && <TreningNaZywo s={s} dzien={d} onAnuluj={() => setTreningLive(false)} onKoniec={(ses) => { s.treningLive = ses; s.osiagnieciaFlagi = { ...(s.osiagnieciaFlagi ?? {}), trening: true }; setTreningLive(false); dalejDzien(s); odswiez(); }} />}
-      {pucharLive && <MeczNaZywo s={s} para={pucharLive.para} puchar={pucharLive} onAnuluj={() => setPucharLive(null)} onKoniec={(m) => { s.meczLivePuchar = m; setPucharLive(null); const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
-      {sparingLive && <MeczNaZywo s={s} para={sparingLive} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[0] === s.mojKlub ? sparingLive[1] : sparingLive[0]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { s.meczLiveSparing = m; setSparingLive(null); const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
-      {naZywo && <MeczNaZywo s={s} para={naZywo} onAnuluj={() => setNaZywo(null)} onKoniec={(m) => { s.meczLive = m; setNaZywo(null); const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
+      {!zawodnik && treningLive && <TreningNaZywo s={s} dzien={d} onAnuluj={() => setTreningLive(false)} onKoniec={(ses) => { s.treningLive = ses; s.osiagnieciaFlagi = { ...(s.osiagnieciaFlagi ?? {}), trening: true }; setTreningLive(false); dalejDzien(s); odswiez(); }} />}
+      {pucharLive && <MeczNaZywo s={s} para={pucharLive.para} puchar={pucharLive} zawodnikId={zawodnik?.zawodnikId} onAnuluj={() => setPucharLive(null)} onKoniec={(m) => { setPucharLive(null); if (zawodnik) { zawodnik.poMeczu(m, md ?? { para: pucharLive.para, rola: "poza", rodzaj: "puchar" }); return; } s.meczLivePuchar = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
+      {sparingLive && <MeczNaZywo s={s} para={sparingLive} zawodnikId={zawodnik?.zawodnikId} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[0] === s.mojKlub ? sparingLive[1] : sparingLive[0]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { setSparingLive(null); if (zawodnik) { zawodnik.poMeczu(m, md ?? { para: sparingLive, rola: "poza", rodzaj: "sparing" }); return; } s.meczLiveSparing = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
+      {naZywo && <MeczNaZywo s={s} para={naZywo} zawodnikId={zawodnik?.zawodnikId} opcje={zawodnik ? md?.opcje : undefined} onAnuluj={() => setNaZywo(null)} onKoniec={(m) => { setNaZywo(null); if (zawodnik) { zawodnik.poMeczu(m, md ?? { para: naZywo, rola: "poza", rodzaj: "liga" }); return; } s.meczLive = m; const mecz = dalejDzien(s); odswiez(); if (mecz) pokazMecz(); }} />}
     </View>
   );
 }

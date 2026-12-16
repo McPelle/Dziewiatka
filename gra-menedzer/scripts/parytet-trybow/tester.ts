@@ -19,6 +19,9 @@
 // 12. Koniec kariery (2.0.5): jedna ocena końca (engine/koniecKariery) w obu trybach — ten sam świat → te same decyzje
 //     o weteranach; postać gracza oceniana tą samą funkcją co AI; ceremonia i podsumowanie wspólne; brak kopii reguł
 //     w kodzie kariery zawodnika; przejście zawodnik → trener zachowuje osobę (DNA, data urodzenia, twarz).
+// 15. Kalendarz 1:1 menedżer/zawodnik (+ mecz na żywo 3D): kariera zawodnika renderuje TE SAME komponenty kalendarza
+//     (PanelDnia, PanelOkresu, KalendarzMiesiac, KartaDnia, PrzejscieDnia, KartaBarazy, PrzyciskUefa/Superpucharu) z perspektywą
+//     zawodnika; ten sam świat → te same wpisy kalendarza (zdarzeniaKalendarza); wejście „na żywo” daje parę menedżera.
 // 13. Piłka zimowa (łatka 1.11.3): decyzja sędziego o piłce zimowej (pilkaRozgrywek/zima) — ta sama w świecie menedżera
 //     i zawodnika dla każdego meczu sezonu; jeden moduł osiągalny z kariery zawodnika; silnik, scena i kolejka go wołają.
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
@@ -48,6 +51,11 @@ import { mojZawodnik, zakonczKariereZawodnika, ocenaKoncaZawodnika } from "../..
 import { ocenaKonca, ceremoniaPozegnania, przejdzDoKarieryMenedzera, ofertyTrenera, mozeObjac, rynekKonca } from "../../src/engine/koniecKariery";
 import { pogodaMeczuKlubu } from "../../src/engine/generatorPogody";
 import { decyzjaPilkiZimowej } from "../../src/engine/pilkaRozgrywek";
+import { meczNaZywoDnia, dalejDzienZawodnika } from "../../src/engine/karieraZawodnika"; // 15. kalendarz 1:1 i mecz na żywo
+import { paraMojegoMeczu } from "../../src/engine/meczNaZywo";
+import { meczPucharuGracza } from "../../src/engine/puchar";
+import { zdarzeniaKalendarza } from "../../src/ui/kalendarzZdarzenia";
+import { kartaDnia } from "../../src/ui/perspektywaKalendarza";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -416,6 +424,35 @@ console.log("14. Łatka 1.12 — rejestracja zawodnika, napis na koszulce, zakł
   zastosujMenedzera(a, JSON.parse(JSON.stringify(dm))); zastosujMenedzera(b, JSON.parse(JSON.stringify(dm)));
   ok(r6([a.trener, a.trenerDna, a.trenerWyglad, a.trenerProfil, a.trenerLicencja]) === r6([b.trener, b.trenerDna, b.trenerWyglad, b.trenerProfil, b.trenerLicencja]), "kreator menedżera: identyczny stan trenera w obu trybach (wygląd, licencja, styl)");
   ustawWygladOsoby(dT, null); ustawWygladOsoby(dna, null);
+}
+// ——— 15. kalendarz 1:1 menedżer / zawodnik + mecz na żywo ———
+console.log("15. Kalendarz 1:1 menedżer/zawodnik — te same komponenty, te same wpisy dnia, te same wejścia na mecz na żywo");
+{
+  const czytaj = (f: string) => fs.readFileSync(path.join(GRA, f), "utf8");
+  ok(imp("src/ui/zawodnik/KarieraZawodnika.tsx", /^\.\.\/PanelDnia$/) && imp("src/ui/Pulpit.tsx", /^\.\/PanelDnia$/), "PanelDnia: ten sam komponent na pulpicie menedżera i w zakładce „Kalendarz” zawodnika");
+  ok(imp("src/ui/zawodnik/KarieraZawodnika.tsx", /^\.\.\/PrzejscieDnia$/) && imp("src/ui/PanelDnia.tsx", /^\.\/PrzejscieDnia$/), "przejście dnia (kartka kalendarza): ten sam komponent w obu trybach");
+  ok(imp("src/ui/PanelDnia.tsx", /^\.\/PanelOkresu$/) && imp("src/ui/PanelDnia.tsx", /^\.\/KalendarzMiesiac$/) && imp("src/ui/PanelDnia.tsx", /^\.\/KartaDnia$/) && imp("src/ui/KalendarzMiesiac.tsx", /^\.\/kalendarzZdarzenia$/), "okres przygotowawczy, miesiąc, karta dnia i wpisy dnia — wspólne moduły");
+  ok(imp("src/ui/zawodnik/KarieraZawodnika.tsx", /^\.\.\/KartaBarazy$/) && imp("src/ui/Pulpit.tsx", /^\.\/KartaBarazy$/), "baraże na żywo: ta sama karta w obu trybach");
+  ok(!KZ.some((f) => /kalendarzTygodnia\(|function\s+Tydzien\b/.test(fs.readFileSync(f, "utf8")) && f.includes("/ui/")), "kariera zawodnika bez własnego kalendarza tygodnia");
+  ok(/zawodnikId=\{zawodnik\?\.zawodnikId\}/.test(czytaj("src/ui/PanelDnia.tsx")) && /zawodnikId=\{zawodnik\?\.zawodnikId\}/.test(czytaj("src/ui/PanelOkresu.tsx")), "mecz na żywo (liga, puchar, sparing, UEFA, Superpuchar) z tych samych przycisków — oczami zawodnika");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ustawZiarno(8686); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Karol", nazwisko: "Kalendarzowy", dataUr: `03.03.${zs.sezon - 20}`, pozS: "NAP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
+  ustawZiarno(8686); const ms = cisza(() => nowaGra("Trener Kalendarza", SCIEZKI.find((x) => x.id === SCIEZKA)!)); ms.mojKlub = zs.mojKlub;
+  const KOL = { zielony: "z", czerwony: "c", akcent: "a", szary: "s" };
+  const dzis = kartaDnia(zs)?.data ?? new Date(zs.sezon, 6, 1);
+  const wpisy = (s: typeof ms) => JSON.stringify([...zdarzeniaKalendarza(s, dzis, KOL).entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, w]) => [k, w.map((x) => [x.ikona, x.tekst])]));
+  const wa = wpisy(ms), wb = wpisy(zs);
+  ok(wa === wb && wa.length > 1000, `ten sam świat i klub → identyczne wpisy kalendarza (mecze, święta, okna, kadry, okres) w obu trybach (${JSON.parse(wa).length} dni)`);
+  ok(JSON.stringify(kartaDnia(ms)) === JSON.stringify(kartaDnia(zs)), "ta sama kartka dnia (PrzejscieDnia) w obu trybach");
+  let liga = 0, zle = 0;
+  for (let i = 0; i < 200 && liga < 3; i++) {
+    const md = meczNaZywoDnia(zs);
+    if (md?.rodzaj === "liga") { liga++; if (JSON.stringify(md.para) !== JSON.stringify(paraMojegoMeczu(zs))) zle++; }
+    if (md?.rodzaj === "puchar" && JSON.stringify(md.para) !== JSON.stringify(meczPucharuGracza(zs)?.para)) zle++;
+    cisza(() => dalejDzienZawodnika(zs));
+  }
+  ok(liga >= 3 && zle === 0, `mecz dnia na żywo w karierze zawodnika = mecz menedżera (para ligi / pucharu; ${liga} dni meczowych)`);
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");

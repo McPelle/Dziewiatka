@@ -8,7 +8,8 @@ import { lekkaGrafika } from "./leniwe/grafika";
 import { CZCIONKA, K, web } from "./styl";
 import { M, akcentA } from "./motyw";
 
-export interface DzienKarty { data: Date; nazwa: string; ikona: string; tytul: string }
+import type { DzienKarty } from "./perspektywaKalendarza";
+export type { DzienKarty } from "./perspektywaKalendarza"; // kartka dnia — wspólna dla kariery menedżera i zawodnika
 const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 
 function Kartka({ d, akcent }: { d: DzienKarty; akcent?: boolean }) {

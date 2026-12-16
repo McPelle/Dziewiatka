@@ -173,16 +173,20 @@ export function dokonczLigiJun(s: StanGry): void {
 export function juniorKolejka(s: StanGry, r: number): void {
   const rg = s.juniorRozgrywki;
   if (!rg) return;
+  // kariera zawodnika: mecz juniorów rozegrany na żywo (MeczNaZywo) — jego wynik zamiast symulacji (jak s.meczLive u seniorów)
+  const live = s.meczLiveJun && s.meczLiveJun.sezon === s.sezon && s.meczLiveJun.kolejka === r ? s.meczLiveJun : undefined;
+  s.meczLiveJun = undefined;
   for (const liga of rg.ligi) {
     if (r < liga.terminarz.length) {
-      const wyniki = liga.terminarz[r].map(([d, g]) => grajMeczJun(s, d, g, liga.kat));
+      const naZywo = (d: string, g: string) => !!live && live.kat === liga.kat && live.dom === d && live.gosc === g;
+      const wyniki = liga.terminarz[r].map(([d, g]) => (naZywo(d, g) ? { dom: d, gosc: g, gd: live!.gd, gg: live!.gg } : grajMeczJun(s, d, g, liga.kat)));
       liga.wyniki[r] = wyniki;
       const mj = wyniki.find((w) => w.dom === s.mojKlub || w.gosc === s.mojKlub);
       if (mj) {
         const uSiebie = mj.dom === s.mojKlub, moje = uSiebie ? mj.gd : mj.gg, ich = uSiebie ? mj.gg : mj.gd;
         const rywal = s.kluby[uSiebie ? mj.gosc : mj.dom]?.nazwa ?? "rywal";
         const wynik = moje > ich ? "Wygrana" : moje < ich ? "Porażka" : "Remis";
-        const det = statystykiMeczuJun(s, liga.kat, moje, ich, rywal, uSiebie);
+        const det = statystykiMeczuJun(s, liga.kat, moje, ich, rywal, uSiebie, naZywo(mj.dom, mj.gosc) ? live : undefined);
         const strz = det.strzelcy.map((id) => s.zawodnicy[id]?.nazwisko).filter(Boolean);
         s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🧒 ${liga.kat}: ${wynik} ${moje}:${ich} ${zKlubem(rywal)} (${uSiebie ? "dom" : "wyjazd"})${strz.length ? ` — gole: ${strz.join(", ")}` : ""}${det.najlepszy ? `. ⭐ Talent kolejki: ${s.zawodnicy[det.najlepszy]?.imie} ${s.zawodnicy[det.najlepszy]?.nazwisko}` : ""}.` });
         if (r > 0 && r % 4 === 0) juniorMiesiaca(s, liga.kat);
@@ -275,11 +279,11 @@ export function xiJun(s: StanGry, kat: KatJun): Zawodnik[] {
   const starsi = sk.filter((z) => !u17.has(z.id));
   return [...starsi, ...sk.filter((z) => u17.has(z.id))].slice(0, 11);
 }
-function statystykiMeczuJun(s: StanGry, kat: KatJun, moje: number, ich: number, rywal: string, dom: boolean): { strzelcy: string[]; najlepszy?: string } {
-  const xi = xiJun(s, kat);
+function statystykiMeczuJun(s: StanGry, kat: KatJun, moje: number, ich: number, rywal: string, dom: boolean, live?: StanGry["meczLiveJun"]): { strzelcy: string[]; najlepszy?: string } {
+  const xi = live ? live.xi.map((id) => s.zawodnicy[id]).filter(Boolean) : xiJun(s, kat);
   if (!xi.length) return { strzelcy: [] };
-  const strzelcy: string[] = [], asyst: string[] = [];
-  for (let g = 0; g < moje; g++) {
+  const strzelcy: string[] = live ? live.strzelcy.filter((id) => s.zawodnicy[id]) : [], asyst: string[] = live ? live.asysty.filter((id) => s.zawodnicy[id]) : [];
+  for (let g = live ? moje : 0; g < moje; g++) {
     const st = wybierzWazone(xi, (z) => (WAGA_GOLA[z.poz] ?? 1) * (0.6 + z.umiej / 60));
     strzelcy.push(st.id);
     if (szansa(0.7)) { const as = wybierzWazone(xi.filter((z) => z.id !== st.id), (z) => (z.poz === "POM" ? 2 : z.poz === "NAP" ? 1.5 : 0.7)); if (as) asyst.push(as.id); }
@@ -289,7 +293,7 @@ function statystykiMeczuJun(s: StanGry, kat: KatJun, moje: number, ich: number, 
   const oceny: Record<string, number> = {};
   for (const z of xi) {
     const w = wpis(s, z, kat);
-    const oc = Math.max(3.5, Math.min(10, baza + strzelcy.filter((x) => x === z.id).length * 0.9 + asyst.filter((x) => x === z.id).length * 0.5 + (z.umiej - xi.reduce((a, x) => a + x.umiej, 0) / xi.length) * 0.05 + los(-0.8, 0.8)));
+    const oc = live?.oceny[z.id] != null ? Math.max(1, Math.min(10, live.oceny[z.id])) : Math.max(3.5, Math.min(10, baza + strzelcy.filter((x) => x === z.id).length * 0.9 + asyst.filter((x) => x === z.id).length * 0.5 + (z.umiej - xi.reduce((a, x) => a + x.umiej, 0) / xi.length) * 0.05 + los(-0.8, 0.8)));
     w.m++; w.oc += oc; oceny[z.id] = Math.round(oc * 10) / 10;
     w.g += strzelcy.filter((x) => x === z.id).length;
     w.a += asyst.filter((x) => x === z.id).length;

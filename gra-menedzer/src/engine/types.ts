@@ -595,6 +595,8 @@ export interface StanGry {
   naukaJezykaTrenera?: string; // język, którego trener gracza aktualnie się uczy (kurs)
   treningLive?: import("./treningLive").SesjaTreningu; // trening obejrzany na żywo — rozliczany w raporcie dnia
   meczLiveSparing?: import("./meczNaZywo").MeczLive; // sparing obejrzany na żywo — wynik przejmuje rozliczenie sparingu
+  /** mecz juniorów (kariera zawodnika) rozegrany na żywo — wynik, strzelców i oceny przejmuje liga juniorów (juniorKolejka) */
+  meczLiveJun?: { kat: KatJun; sezon: number; kolejka: number; dom: string; gosc: string; gd: number; gg: number; xi: string[]; strzelcy: string[]; asysty: string[]; oceny: Record<string, number> };
   meczLiveUefa?: import("./meczNaZywo").MeczLive; // mecz UEFA obejrzany na żywo — rozlicza go generatorPucharowEuropejskich
   wersjaKalendarza?: number; // 2 — tydzień kolejki od poniedziałku, stałe dni od 2027/28, przełożenia z powodu pucharów (kalendarz.ts: migrujKalendarz)
   uefa?: import("./generatorPucharowEuropejskich/typy").SezonUefa; // bieżący sezon LM/LE/LK (generatorPucharowEuropejskich)

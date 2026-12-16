@@ -17,6 +17,7 @@ import { PrzegladLig } from "../PrzegladLig";
 import { PucharEkran } from "../PucharEkran";
 import { EuropejskiePuchary } from "../EuropejskiePuchary";
 import { KalendarzMiesiac } from "../KalendarzMiesiac";
+import type { PerspektywaZawodnika } from "../perspektywaKalendarza";
 import { SprawyZwiazkowe } from "../SprawyZwiazkowe";
 import { WydzialGier } from "../WydzialGier";
 import { WydzialDyscypliny } from "../WydzialDyscypliny";
@@ -78,7 +79,9 @@ function BanerOdczytu() {
   );
 }
 
-export function SwiatZawodnika({ s }: { s: StanGry }) {
+/** `zawodnik` — perspektywa kalendarza zawodnika: kalendarz miesiąca działa na prawdziwym stanie (jak w zakładce „Kalendarz”),
+ *  bo jedyna akcja w nim to plan zajęć dodatkowych zawodnika. */
+export function SwiatZawodnika({ s, zawodnik }: { s: StanGry; zawodnik?: PerspektywaZawodnika }) {
   const [otw, setOtw] = useState<string | null>(null);
   const [kopia, setKopia] = useState<StanGry | null>(null);
   const [zapis, setZapis] = useState(false);
@@ -140,7 +143,7 @@ export function SwiatZawodnika({ s }: { s: StanGry }) {
       {/* ekrany z własnym oknem (jak „modal” w hubie menedżera) — na kopii stanu */}
       {o ? <>
         <PrzegladLig s={o} widoczny={otw === "ligi"} onClose={zamknij} odswiez={nic} />
-        <KalendarzMiesiac s={o} widoczny={otw === "kalendarz"} onClose={zamknij} />
+        <KalendarzMiesiac s={zawodnik ? s : o} widoczny={otw === "kalendarz"} onClose={zamknij} zawodnik={zawodnik} />
         <EuropejskiePuchary s={o} widoczny={otw === "europa"} onClose={zamknij} />
         <WidokKlubu s={o} klubId={otw === "klub" ? o.mojKlub : null} onClose={zamknij} odswiez={nic} />
         <Akademia s={o} widoczny={otw === "akademia"} onClose={zamknij} odswiez={nic} />

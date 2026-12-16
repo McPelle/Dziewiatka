@@ -12,4 +12,4 @@ export { zakonczKariereZawodnika, czyKoniecKariery, weteranPoSezonie, ocenaKonca
 export * from "./selektory";
 export { migrujKarieraZawodnika } from "./migracja";
 export { rynekPoDniu, legalnaZmiana } from "./rynek";
-export { meczNaZywoDnia, startMeczuZawodnika, oczyZawodnika, zakonczMeczZawodnika, type MeczDniaZawodnika } from "./mecz"; // 2.0.3: mecz z oczu zawodnika
+export { meczNaZywoDnia, startMeczuZawodnika, oczyZawodnika, zakonczMeczZawodnika, poMeczuNaZywoZawodnika, zapiszMeczJunNaZywo, dzienMeczuZawodnika, doMeczuZawodnika, type MeczDniaZawodnika } from "./mecz"; // 2.0.3: mecz z oczu zawodnika

@@ -10,7 +10,8 @@ import { MeczNaZywo, zapisanyMecz } from "./MeczNaZywo";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 
-export function PrzyciskSuperpucharu({ s, data, odswiez }: { s: StanGry; data: Date; odswiez: () => void }) {
+/** Ten sam przycisk w karierze menedżera i zawodnika (`zawodnikId`: mecz oczami zawodnika). */
+export function PrzyciskSuperpucharu({ s, data, odswiez, zawodnikId }: { s: StanGry; data: Date; odswiez: () => void; zawodnikId?: string }) {
   const [live, setLive] = useState(false);
   const sp = superpucharGracza(s, data);
   if (!sp) return null;
@@ -30,7 +31,7 @@ export function PrzyciskSuperpucharu({ s, data, odswiez }: { s: StanGry; data: D
         </Pressable>
       </View>
       {live && (
-        <MeczNaZywo s={s} para={sp.para} puchar={{ nazwa: sp.nazwa, dogrywka: false, neutralny: false, oprawa }}
+        <MeczNaZywo s={s} para={sp.para} zawodnikId={zawodnikId} puchar={{ nazwa: sp.nazwa, dogrywka: false, neutralny: false, oprawa }}
           onAnuluj={() => setLive(false)}
           onKoniec={(m) => {
             const karne = m.karne ? [m.karne.d.filter(Boolean).length, m.karne.g.filter(Boolean).length] : null;

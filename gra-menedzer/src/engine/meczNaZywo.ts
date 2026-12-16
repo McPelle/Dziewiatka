@@ -193,7 +193,7 @@ export interface OpcjeStartu {
   /** mecz tła (nieoglądany): bez relacji kibiców, studia i opisów — ten sam model gry */
   tlo?: boolean;
   /** skład, ustawienie i nastawienie z kolejki (AI) — gdy brak, silnik dobiera sam */
-  dom?: { sklad: string[]; formacja: string; nastawienie: Nastawienie }; gosc?: { sklad: string[]; formacja: string; nastawienie: Nastawienie };
+  dom?: { sklad: string[]; formacja: string; nastawienie: Nastawienie; lawka?: string[] }; gosc?: { sklad: string[]; formacja: string; nastawienie: Nastawienie; lawka?: string[] };
   /** atut gospodarza z kolejki (frekwencja, derby, sektor gości) — gdy brak, 1,12 */
   atut?: number; pogoda?: number; derby?: boolean;
 }
@@ -204,7 +204,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
     const zad = id === domId ? opc?.dom : opc?.gosc;
     const formacja = zad && FORMACJE[zad.formacja] ? zad.formacja : moj ? s.taktyka.formacja : formacjaAI(id, s, rywal);
     const xi = zad ? [...zad.sklad] : moj ? [...s.taktyka.sklad] : autoSklad(s, id, formacja);
-    const lw = lawkaMeczu(s, id, xi, moj, zas.lawka);
+    const lw = zad?.lawka ? zad.lawka.filter((x) => !xi.includes(x)).slice(0, zas.lawka) : lawkaMeczu(s, id, xi, moj, zas.lawka); // ławka podana z góry (np. drużyna juniorów)
     return { klubId: id, naBoisku: xi, lawka: lw, start: [...xi], zagrali: [...xi], formacja, nastawienie: zad ? zad.nastawienie : moj ? s.taktyka.nastawienie : nastAI(s, id, rywal), zmiany: 0, oknaZmian: [], czerwoni: [], zolte: [] };
   };
   const poziom = Math.min(s.kluby[domId].poziom, s.kluby[goscId].poziom);

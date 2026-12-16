@@ -10,7 +10,7 @@ import { FORMACJE } from "../engine/mecz";
 import { urazGlowyNaBoisku } from "../engine/lista2Reszta/naZywo";
 import { sledzZawodnika, wybierzDecyzje, wejscieZLawki } from "../engine/meczNaZywo"; // 2.0.3: mecz z oczu zawodnika (oba tryby)
 import { HudOczu, DecyzjaOczu, DziennikOczu, OstatniGlos } from "./mecz/PanelOczu";
-import { dograjDoKonca, krokMinuty, mowaWPrzerwie, NAZWA_NAST, okrzyk, OKRZYKI, podpowiedzi, przerwa, rozpocznijMeczNaZywo, tekstMinuty, wynikKarnych, zmianaGracza, zmianaWstrzasnieniaGracza, zmienTaktyke, type MeczLive, type Mowa, type Okrzyk } from "../engine/meczNaZywo";
+import { dograjDoKonca, krokMinuty, mowaWPrzerwie, NAZWA_NAST, okrzyk, OKRZYKI, podpowiedzi, przerwa, rozpocznijMeczNaZywo, tekstMinuty, wynikKarnych, zmianaGracza, zmianaWstrzasnieniaGracza, zmienTaktyke, type MeczLive, type OpcjeStartu, type Mowa, type Okrzyk } from "../engine/meczNaZywo";
 import { maOswietlenie } from "../engine/sezon";
 import { pilkaDlaMeczu } from "../engine/pilki";
 import { PodgladPilki } from "./PodgladPilki";
@@ -130,13 +130,14 @@ function zapiszTeraz(s: StanGry, para: [string, string], m0: MeczLive) {
  *  komplet sędziów UEFA/FIFA. Opcjonalne — bez tego ekran zakłada mecz klubowy. */
 export interface MeczZewn extends MeczZewn3D { ust?: Partial<Ustawienia3D>; kitSedziow?: "uefa" | "fifa" }
 
-export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnikId }: { /** 2.0.3: kariera zawodnika — mecz z oczu tego zawodnika (gracz jest piłkarzem: bez taktyki i zmian menedżera) */ zawodnikId?: string; s: StanGry; para: [string, string]; puchar?: { nazwa: string; dogrywka: boolean; neutralny: boolean; remis?: boolean; bilans?: { d: number; g: number }; oprawa?: OprawaMeczu }; zewn?: MeczZewn; onKoniec: (m: MeczLive) => void; onAnuluj: () => void }) {
+export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnikId, opcje: opcjeStartu }: { /** 2.0.3: kariera zawodnika — mecz z oczu tego zawodnika (gracz jest piłkarzem: bez taktyki i zmian menedżera) */ zawodnikId?: string;
+  /** składy podane z góry (kariera zawodnika: mecz juniorów — kadry akademii obu klubów) */ opcje?: OpcjeStartu; s: StanGry; para: [string, string]; puchar?: { nazwa: string; dogrywka: boolean; neutralny: boolean; remis?: boolean; bilans?: { d: number; g: number }; oprawa?: OprawaMeczu }; zewn?: MeczZewn; onKoniec: (m: MeczLive) => void; onAnuluj: () => void }) {
   useEffect(() => oznaczEkran("mecz"), []); // czarna skrzynka + pasek nowej wersji czeka
   useEffect(() => { wyciszMuzyke(true); return () => wyciszMuzyke(false); }, []); // soundtrack cichnie na czas transmisji
   const [m] = useState<MeczLive>(() => {
     const z = zapisanyMecz(s, para);
     if (z) { for (const [id, k] of Object.entries(z.kond)) if (s.zawodnicy[id]) s.zawodnicy[id].kondycja = k; z.m.komentarz.unshift({ min: `${z.m.min}'`, typ: "info", tekst: "▶ Wznowiono zapisany mecz." }); return z.m; }
-    const nm = rozpocznijMeczNaZywo(s, para[0], para[1]);
+    const nm = rozpocznijMeczNaZywo(s, para[0], para[1], opcjeStartu);
     { // bezpieczeństwo meczu: plan ochrony (u siebie płaci klub), ryzyko incydentów, oprawa na start
       const u = warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), kd0 = s.kluby[para[0]], kg0 = s.kluby[para[1]];
       const plan = para[0] === s.mojKlub ? planZabezpieczenia(s, kd0, u.widzowie, !!u.derby) : undefined;
@@ -193,7 +194,9 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
     return nm;
   });
   const kz = !!zawodnikId; // kariera zawodnika: gracz jest piłkarzem
-  useState(() => { if (zawodnikId && m.oczy?.id !== zawodnikId) sledzZawodnika(m, zawodnikId, "zawodnik", true); return 0; }); // raz, przed pierwszym renderem (wznowiony mecz ma oczy w zapisie)
+  // zawodnik poza kadrą meczową ogląda mecz drużyny (z trybun) — bez oczu i decyzji, ale też bez taktyki menedżera
+  const wKadrze = !!zawodnikId && [...m.dom.naBoisku, ...m.dom.lawka, ...m.dom.zagrali, ...m.gosc.naBoisku, ...m.gosc.lawka, ...m.gosc.zagrali].includes(zawodnikId);
+  useState(() => { if (zawodnikId && wKadrze && m.oczy?.id !== zawodnikId) sledzZawodnika(m, zawodnikId, "zawodnik", true); return 0; }); // raz, przed pierwszym renderem (wznowiony mecz ma oczy w zapisie)
   const [pauzaDecyzji, setPauzaDecyzji] = useState(true); // pauza w kluczowym momencie (wybór decyzji)
   const [listaSledz, setListaSledz] = useState(false);
   const ust = useMemo(() => ({ ...warunki(s, para[0], para[1], !!puchar, puchar?.oprawa), ...zewn?.ust }), []);
@@ -202,8 +205,8 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
   const [opcje, setOpcje] = useState(false);
   const [predkosc, setPredkosc] = useState(0);
   const [ostatniaPr, setOstatniaPr] = useState(1);
-  const [kamera, setKamera] = useState<Kamera>(zawodnikId ? "zawodnik" : "auto");
-  const [zakl, setZakl] = useState<Zakl>(zawodnikId ? "oczy" : "relacja");
+  const [kamera, setKamera] = useState<Kamera>(wKadrze ? "zawodnik" : "auto");
+  const [zakl, setZakl] = useState<Zakl>(wKadrze ? "oczy" : "relacja");
   const [tylkoAkcje, setTylkoAkcje] = useState(false);
   const [autoPauza, setAutoPauza] = useState(true);
   const [powt, setPowt] = useState(false);

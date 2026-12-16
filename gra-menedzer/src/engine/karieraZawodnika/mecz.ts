@@ -6,7 +6,11 @@
 import type { StanGry } from "../types";
 import { dzisiaj } from "../dzien";
 import { meczPucharuGracza } from "../puchar";
-import { lawkaMeczu, paraMojegoMeczu, rozpocznijMeczNaZywo, sledzZawodnika, type MeczLive } from "../meczNaZywo";
+import { lawkaMeczu, paraMojegoMeczu, rozpocznijMeczNaZywo, sledzZawodnika, type MeczLive, type OpcjeStartu } from "../meczNaZywo";
+import type { KatJun, Zawodnik } from "../types";
+import { FORMACJE } from "../mecz";
+import { skladJun } from "../juniorzy";
+import { xiJun } from "../ligaJuniorow";
 import { wywiadPomeczowy, wywiadDlaMediow, rozmowaZFizjo, type FaktyMeczu } from "../generatorRozmow/meczZawodnika";
 import type { RaportDnia } from "./typy";
 import { kzStan, mojZawodnik } from "./wspolne";
@@ -14,22 +18,86 @@ import { dalejDzienZawodnika } from "./dzien";
 
 export interface MeczDniaZawodnika {
   para: [string, string];
-  puchar?: { nazwa: string; dogrywka: boolean; neutralny: boolean; oprawa?: ReturnType<typeof meczPucharuGracza> extends infer P ? P extends { oprawa?: infer O } ? O : never : never };
-  /** XI — wychodzi w podstawie; lawka — tryb „ostatnie 15 min” (szybkie wejście); poza — nie ma go w kadrze (mecz bez oczu) */
+  puchar?: { nazwa: string; dogrywka: boolean; neutralny: boolean; remis?: boolean; oprawa?: ReturnType<typeof meczPucharuGracza> extends infer P ? P extends { oprawa?: infer O } ? O : never : never };
+  /** XI — wychodzi w podstawie; lawka — tryb „ostatnie 15 min” (szybkie wejście); poza — nie ma go w kadrze: mecz drużyny
+   *  da się i tak obejrzeć na żywo w 3D (z trybun / ławki), bez decyzji zawodnika */
   rola: "XI" | "lawka" | "poza";
+  /** rodzaj meczu dnia — to samo wejście co u menedżera (PanelDnia: naZywo / pucharLive / sparingLive) */
+  rodzaj: "liga" | "puchar" | "sparing" | "junior";
+  /** mecz juniorów (U-17 / U-19): składy akademii obu klubów — ten sam silnik meczu na żywo i scena 3D co u seniorów */
+  opcje?: OpcjeStartu;
+  jun?: { kat: KatJun; kolejka: number };
 }
 
-/** Czy dziś zawodnik może zagrać mecz na żywo (seniorzy, dzień meczu ligi albo pucharu). */
+/** Jedenastka z kadry juniorów wg formacji (bramkarz, obrona, pomoc, atak; braki uzupełnia najlepszy z reszty). */
+function jedenastkaJun(lista: Zawodnik[], formacja = "4-4-2"): string[] {
+  const f = FORMACJE[formacja] ?? FORMACJE["4-4-2"]; const wyb: Zawodnik[] = [];
+  for (const poz of ["BR", "OBR", "POM", "NAP"] as const) wyb.push(...lista.filter((z) => z.poz === poz && !wyb.includes(z)).slice(0, f[poz] ?? 0));
+  for (const z of lista) if (wyb.length < 11 && !wyb.includes(z)) wyb.push(z);
+  return wyb.slice(0, 11).map((z) => z.id);
+}
+
+/** Mecz juniorów dnia: liga juniorów gra w kolejce seniorów (sezon.ts → juniorKolejka) — para z terminarza ligi kategorii. */
+function meczJuniorowDnia(s: StanGry, kat: KatJun, zid: string): MeczDniaZawodnika | null {
+  const r = s.kolejka; if (s.meczLiveJun && s.meczLiveJun.sezon === s.sezon && s.meczLiveJun.kolejka === r) return null; // już zagrany na żywo
+  const liga = s.juniorRozgrywki?.ligi.find((l) => l.kat === kat && l.kluby.includes(s.mojKlub)); if (!liga) return null;
+  const p = liga.terminarz[r]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub); if (!p) return null;
+  const rywal = p[0] === s.mojKlub ? p[1] : p[0];
+  const moi = xiJun(s, kat).map((z) => z.id), kadraMoja = skladJun(s, s.mojKlub, kat), kadraRywala = skladJun(s, rywal, kat);
+  const ichXI = jedenastkaJun(kadraRywala);
+  if (moi.length < 11 || ichXI.length < 11) return null; // drużyna bez pełnej jedenastki — mecz liczy symulacja ligi juniorów
+  const law = (kadra: Zawodnik[], xi: string[]) => kadra.filter((z) => !xi.includes(z.id)).slice(0, 7).map((z) => z.id);
+  const sklad = (id: string) => id === s.mojKlub
+    ? { sklad: moi, formacja: "4-4-2", nastawienie: "zrownowazone" as const, lawka: law(kadraMoja, moi) }
+    : { sklad: ichXI, formacja: "4-4-2", nastawienie: "zrownowazone" as const, lawka: law(kadraRywala, ichXI) };
+  const rola: MeczDniaZawodnika["rola"] = moi.includes(zid) ? "XI" : law(kadraMoja, moi).includes(zid) ? "lawka" : "poza";
+  return { para: [p[0], p[1]], rola, rodzaj: "junior", opcje: { dom: sklad(p[0]), gosc: sklad(p[1]) }, jun: { kat, kolejka: r } };
+}
+
+/** Mecz dnia zawodnika do rozegrania na żywo (MeczNaZywo → Mecz3D) — ten sam mecz, który u menedżera otwiera PanelDnia:
+ *  liga (naZywo), puchar (pucharLive), sparing w okresie przygotowawczym i w sezonie (sparingLive), a dla juniora — mecz
+ *  ligi juniorów jego kategorii. Rola mówi, czy zawodnik gra (XI / ławka), czy ogląda mecz drużyny (poza kadrą). */
 export function meczNaZywoDnia(s: StanGry): MeczDniaZawodnika | null {
-  const kz = s.karieraZawodnika; if (!kz || kz.koniec || s.okres || s.koniecSezonu) return null;
-  if (kz.druzyna !== "seniorzy") return null;
-  const d = dzisiaj(s); if (!d) return null;
+  const kz = s.karieraZawodnika; if (!kz || kz.koniec || s.koniecSezonu) return null;
   const z = mojZawodnik(s);
   // ta sama ławka co przy starcie meczu na żywo (meczNaZywo.lawkaMeczu)
-  const rola: MeczDniaZawodnika["rola"] = s.taktyka.sklad.includes(z.id) ? "XI" : lawkaMeczu(s, s.mojKlub, s.taktyka.sklad).includes(z.id) ? "lawka" : "poza";
-  if (d.typ === "mecz") { if (s.meczLive) return null; const p = paraMojegoMeczu(s); return p ? { para: p, rola } : null; }
-  if (d.typ === "puchar") { if (s.meczLivePuchar) return null; const p = meczPucharuGracza(s); return p ? { para: p.para, puchar: { nazwa: p.nazwa, dogrywka: p.dogrywka, neutralny: p.neutralny, oprawa: p.oprawa }, rola } : null; }
+  const rolaSeniora = (): MeczDniaZawodnika["rola"] => kz.druzyna !== "seniorzy" ? "poza" : s.taktyka.sklad.includes(z.id) ? "XI" : lawkaMeczu(s, s.mojKlub, s.taktyka.sklad).includes(z.id) ? "lawka" : "poza";
+  if (s.okres) {
+    const o = s.okres; const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik); if (!sp || s.meczLiveSparing) return null;
+    const rk = Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== s.mojKlub); if (!rk) return null;
+    return { para: [s.mojKlub, rk.id], rola: rolaSeniora(), rodzaj: "sparing", puchar: { nazwa: `Sparing — ${rk.nazwa}`, dogrywka: false, neutralny: false, remis: true } };
+  }
+  const d = dzisiaj(s); if (!d) return null;
+  if (kz.druzyna !== "seniorzy") return d.typ === "mecz" ? meczJuniorowDnia(s, kz.druzyna as KatJun, z.id) : null;
+  if (d.typ === "mecz") { if (s.meczLive) return null; const p = paraMojegoMeczu(s); return p ? { para: p, rola: rolaSeniora(), rodzaj: "liga" } : null; }
+  if (d.typ === "puchar") { if (s.meczLivePuchar) return null; const p = meczPucharuGracza(s); return p ? { para: p.para, puchar: { nazwa: p.nazwa, dogrywka: p.dogrywka, neutralny: p.neutralny, oprawa: p.oprawa }, rola: rolaSeniora(), rodzaj: "puchar" } : null; }
+  if (d.akt?.rodzaj === "sparing" && d.akt.rywalId && s.kluby[d.akt.rywalId] && !s.meczLiveSparing) {
+    const para: [string, string] = d.akt.uSiebie !== false ? [s.mojKlub, d.akt.rywalId] : [d.akt.rywalId, s.mojKlub];
+    return { para, rola: rolaSeniora(), rodzaj: "sparing", puchar: { nazwa: `Sparing — ${s.kluby[d.akt.rywalId].nazwa}`, dogrywka: false, neutralny: false, remis: true } };
+  }
   return null;
+}
+
+/** Czy dziś drużyna zawodnika gra mecz (przewijanie „Do meczu” staje w tym dniu — jak doMeczu u menedżera). */
+export function dzienMeczuZawodnika(s: StanGry): boolean {
+  if (meczNaZywoDnia(s)) return true;
+  if (s.okres || s.koniecSezonu) return false;
+  const d = dzisiaj(s); if (!d) return false;
+  if (d.typ === "europa") return true;
+  if (d.typ === "puchar") return !!meczPucharuGracza(s);
+  return d.typ === "mecz" && (kzStan(s).druzyna === "seniorzy" ? !!paraMojegoMeczu(s) : true);
+}
+
+/** „Do meczu” w karierze zawodnika: przewija dni (dzień zawodnika: zajęcia, trener, rynek) i ZATRZYMUJE SIĘ w dniu meczu —
+ *  mecz gra się dopiero „Dalej” (symulacja) albo na żywo w 3D, tak jak u menedżera (engine/dzien: doMeczu). */
+export function doMeczuZawodnika(s: StanGry, maxDni = 120): { raporty: RaportDnia[]; dzienMeczu: boolean } {
+  const raporty: RaportDnia[] = [];
+  for (let i = 0; i < maxDni; i++) {
+    if (kzStan(s).koniec || dzienMeczuZawodnika(s)) break;
+    const r = dalejDzienZawodnika(s); raporty.push(r);
+    if (r.mecz || r.typ === "nowySezon" || s.koniecSezonu) break;
+  }
+  return { raporty, dzienMeczu: dzienMeczuZawodnika(s) };
 }
 
 /** Włącz oczy zawodnika w meczu na żywo (wywołuje UI po rozpocznijMeczNaZywo; testy — bezpośrednio). */
@@ -38,14 +106,32 @@ export function oczyZawodnika(s: StanGry, m: MeczLive) { sledzZawodnika(m, kzSta
 /** Start meczu na żywo zawodnika bez UI (testy, symulacja): ten sam start co ekran meczu. */
 export function startMeczuZawodnika(s: StanGry): MeczLive | null {
   const d = meczNaZywoDnia(s); if (!d) return null;
-  const m = rozpocznijMeczNaZywo(s, d.para[0], d.para[1]);
+  const m = rozpocznijMeczNaZywo(s, d.para[0], d.para[1], d.opcje);
   if (d.puchar) { m.puchar = { nazwa: d.puchar.nazwa, dogrywka: d.puchar.dogrywka, transmisja: d.puchar.oprawa?.transmisja, obiekt: d.puchar.oprawa?.obiekt }; if (d.puchar.neutralny) m.atut = 1; }
   return oczyZawodnika(s, m);
 }
 
-/** Koniec meczu: przekaż wynik do protokołu (ta sama droga co menedżer) i rozegraj dzień kariery. */
-export function zakonczMeczZawodnika(s: StanGry, m: MeczLive): RaportDnia {
-  if (m.puchar && !/sparing|towarzysk/i.test(m.puchar.nazwa)) s.meczLivePuchar = m; else s.meczLive = m;
+/** Wynik meczu juniorów rozegranego na żywo → liga juniorów (ligaJuniorow.juniorKolejka przejmuje wynik i strzelców). */
+export function zapiszMeczJunNaZywo(s: StanGry, m: MeczLive, jun: { kat: KatJun; kolejka: number }) {
+  const moj = m.moja === "dom" ? m.dom : m.gosc;
+  const nasze = m.gole.filter((g) => g.klubId === s.mojKlub && g.typ !== "samoboj");
+  const oceny: Record<string, number> = {}; for (const id of moj.zagrali) if (m.oceny[id] != null) oceny[id] = Math.round(m.oceny[id] * 10) / 10;
+  s.meczLiveJun = { kat: jun.kat, sezon: s.sezon, kolejka: jun.kolejka, dom: m.dom.klubId, gosc: m.gosc.klubId, gd: m.gd, gg: m.gg, xi: [...moj.start],
+    strzelcy: nasze.map((g) => g.strzelec), asysty: nasze.map((g) => g.asysta).filter((x): x is string => !!x), oceny };
+}
+
+/** Koniec meczu: przekaż wynik do protokołu (ta sama droga co menedżer) i rozegraj dzień kariery. `rodzaj` — skąd mecz
+ *  (wspólny PanelDnia ustawia wynik sam i woła tylko poMeczuNaZywoZawodnika). */
+export function zakonczMeczZawodnika(s: StanGry, m: MeczLive, mecz?: Pick<MeczDniaZawodnika, "rodzaj" | "jun">): RaportDnia {
+  if (mecz?.rodzaj === "junior" && mecz.jun) zapiszMeczJunNaZywo(s, m, mecz.jun);
+  else if (mecz?.rodzaj === "sparing" || (m.puchar && /sparing|towarzysk/i.test(m.puchar.nazwa))) s.meczLiveSparing = m;
+  else if (m.puchar) s.meczLivePuchar = m; else s.meczLive = m;
+  return poMeczuNaZywoZawodnika(s, m);
+}
+
+/** Po meczu na żywo (wynik już w protokole: s.meczLive / meczLivePuchar / meczLiveSparing / meczLiveUefa / meczLiveJun):
+ *  dzień kariery zawodnika, decyzje z oczu zawodnika i rozmowy po meczu. */
+export function poMeczuNaZywoZawodnika(s: StanGry, m: MeczLive): RaportDnia {
   const oczy = m.oczy;
   const zid = kzStan(s).zawodnikId;
   const mojD = m.dom.klubId === s.mojKlub, rywalN = s.kluby[mojD ? m.gosc.klubId : m.dom.klubId]?.nazwa;

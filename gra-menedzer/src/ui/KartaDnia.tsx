@@ -14,10 +14,12 @@ import { M } from "./motyw";
 import { zl } from "./format";
 import { ZaproszeniaSparingu } from "./ZaproszeniaSparingu";
 import { odlegloscDrogowa } from "../data/miasta";
+import type { PerspektywaZawodnika } from "./perspektywaKalendarza";
 
-/** Karta dnia (jak w Football Managerze): co się dzieje danego dnia i planowanie zajęć drużyny. */
-export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, odswiez }: {
-  s: StanGry; data: Date | null; wydarzenia: { ikona: string; tekst: string; kolor?: string }[]; dzis: Date; zablokowany?: string | null; onClose: () => void; odswiez: () => void;
+/** Karta dnia (jak w Football Managerze): co się dzieje danego dnia i planowanie zajęć drużyny. W karierze zawodnika
+ *  (`zawodnik`) ta sama karta: plan drużyny tylko do wglądu (ustala trener), a pod nim zajęcia dodatkowe zawodnika. */
+export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, odswiez, zawodnik }: {
+  s: StanGry; data: Date | null; wydarzenia: { ikona: string; tekst: string; kolor?: string }[]; dzis: Date; zablokowany?: string | null; onClose: () => void; odswiez: () => void; zawodnik?: PerspektywaZawodnika;
 }) {
   const [rodzaj, setRodzaj] = useState<RodzajAkt | null>(null);
   const [fokus, setFokus] = useState<Trening>("ogolny");
@@ -49,9 +51,9 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
             <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
               <Text style={st.naglowek}>W tym dniu</Text>
               {wydarzenia.length ? wydarzenia.map((w, i) => <Text key={i} style={[st.tekst, { fontSize: 13.5, marginVertical: 2, color: w.kolor ?? K.tekst }]}>{w.ikona} {w.tekst}</Text>) : <Text style={st.maly}>Brak meczów i wydarzeń.</Text>}
-              {plan && <Text style={[st.tekst, { fontSize: 13.5, marginTop: 4, color: M.akcent, fontWeight: "800" }]}>📝 Plan: {opisAkt(plan)}</Text>}
+              {plan && <Text style={[st.tekst, { fontSize: 13.5, marginTop: 4, color: M.akcent, fontWeight: "800" }]}>📝 {zawodnik ? "Plan drużyny (ustala trener)" : "Plan"}: {opisAkt(plan)}</Text>}
             </View>
-            {przeszly ? <Text style={st.maly}>Ten dzień już minął.</Text> : zablokowany ? <Text style={[st.maly, { color: M.akcent }]}>🔒 {zablokowany}</Text> : (
+            {przeszly ? <Text style={st.maly}>Ten dzień już minął.</Text> : zablokowany ? <Text style={[st.maly, { color: M.akcent }]}>🔒 {zablokowany}</Text> : zawodnik ? zawodnik.planDnia(data) : (
               <>
                 <Text style={[st.naglowek, { marginTop: 6 }]}>Zaplanuj dzień</Text>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
