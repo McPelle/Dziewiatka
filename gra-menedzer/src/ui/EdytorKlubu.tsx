@@ -4,6 +4,7 @@ import { PanelHerbuWlasnego } from "./herbWlasny/PanelHerbuWlasnego"; // ten sam
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { K, st } from "./styl";
+import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
 
 export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubId: string | null; onClose: () => void; odswiez: () => void }) {
@@ -51,10 +52,7 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
         <View style={[st.arkusz, { maxHeight: "92%" }]}>
           {klub && (
             <ScrollView contentContainerStyle={{ padding: 18 }}>
-              <View style={[st.wiersz, { gap: 12 }]}>
-                {podglad && <Herb klub={podglad} rozmiar={48} />}
-                <Text style={st.tytul}>Edytor klubu</Text>
-              </View>
+              <NaglowekArkusza nadtytul="Edycja" tytul="Edytor klubu" onZamknij={onClose} prawy={podglad ? <Herb klub={podglad} rozmiar={44} /> : undefined} />
 
               <Text style={[st.naglowek, { marginTop: 14 }]}>Nazwa klubu</Text>
               <TextInput style={st.input} value={nazwa} onChangeText={setNazwa} placeholderTextColor={K.szary} />

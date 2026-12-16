@@ -1,0 +1,5 @@
+Kariera zawodnika wygląda jak kariera menedżera: każda zakładka ma belkę w barwach klubu z najważniejszymi liczbami
+Profil, Kontrakt, Szatnia, Mecze, Dziennik i Media pokazują na górze formę, kondycję, portfel, oferty, hierarchię i popularność
+Dolny pasek mieści pełne nazwy także na wąskich telefonach (360 px) — „Transfery” i „Kalendarz” bez ucinania
+Okna edytora zawodnika i klubu, zapisu gry, wyboru kapitana i własnego herbu mają jednolity nagłówek z przyciskiem zamknięcia
+Stadiony 3D: żadna trybuna, dach ani budynek nie wchodzi na murawę ani w pas przy boisku — także przy deszczu z zasuniętym dachem

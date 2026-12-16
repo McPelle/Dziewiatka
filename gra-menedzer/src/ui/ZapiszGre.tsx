@@ -3,6 +3,7 @@ import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react
 import type { StanGry } from "../engine/types";
 import { eksportujDoPliku, kopiujZapisDoSchowka, listaZapisow, type MetaZapisu, zapiszSlot } from "./zapis";
 import { CZCIONKA, K, st } from "./styl";
+import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -40,8 +41,7 @@ export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolea
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "88%" }]}>
           <ScrollView contentContainerStyle={{ padding: 16 }}>
-            <Text style={st.tytul}>💾 Zapisz grę</Text>
-            <Text style={[st.maly, { marginTop: 2 }]}>Wybierz, gdzie zapisać bieżącą karierę.</Text>
+            <NaglowekArkusza ikona="💾" nadtytul="Kariera" tytul="Zapisz grę" podtytul="Wybierz, gdzie zapisać bieżącą karierę." onZamknij={onClose} />
 
             {biezacy && (
               <Pressable disabled={trwa} onPress={() => zapisz({ id: biezacy.id })} style={[st.karta, { marginTop: 12, borderColor: M.akcent, borderWidth: 1 }]}>

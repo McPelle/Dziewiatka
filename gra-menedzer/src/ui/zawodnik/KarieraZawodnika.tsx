@@ -18,7 +18,8 @@ import { dzisData } from "../../engine/karieraZawodnika/wspolne";
 import { ETYKIETA_ATRYB } from "../../engine/atrybuty";
 import type { AtrybutKlucz } from "../../engine/types";
 import { BelkaEkranu } from "../ds/naglowki";
-import { TytulSekcji } from "../ds/ekrany";
+import { NaglowekZakladki, TytulSekcji } from "../ds/ekrany";
+import { belkaZakladkiZawodnika } from "./belkiZakladek"; // 1.16: belki zakładek jak u menedżera (NaglowekZakladki)
 import { KOL, ODST, PROM } from "../ds/tokeny";
 import { Herb } from "../Herb";
 import { Twarz, TwarzZawodnika } from "../Twarz";
@@ -197,6 +198,8 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
             <Text style={{ color: K.tekst, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>‹ Więcej · {DZIALY_ZAWODNIKA.find((d) => d.key === zak)?.nazwa}</Text>
           </Pressable>
         ) : null}
+        {(() => { let b: ReturnType<typeof belkaZakladkiZawodnika> = null; try { b = belkaZakladkiZawodnika(s, zak); } catch { b = null; } return b ? <NaglowekZakladki key={`belka-${zak}`} nadtytul={b.nadtytul} tytul={b.tytul} podtytul={b.podtytul} statystyki={b.statystyki.length ? b.statystyki : undefined}
+          znak={zak === "zawodnik" || zak === "wiecej" || zak === "poKarierze" ? <TwarzZawodnika s={s} z={z} rozmiar={44} /> : undefined} ikona={b.ikona} /> : null; })()}
         {zak === "wiecej" && <SiatkaDzialow dzialy={DZIALY_ZAWODNIKA} grupy={GRUPY_DZIALOW} kolory={KOLOR_DZIALOW} na={(d) => setZak(d.key)} />}
         {ostatni && !okno && zak !== "kalendarz" ? <KartaDnia r={ostatni} onZamknij={() => setOstatni(null)} /> : null}
         {zak === "zawodnik" && <MojZawodnik s={s} />}

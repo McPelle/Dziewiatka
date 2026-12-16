@@ -420,6 +420,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   const zamknieta = misa && !!ks.elewacja; // elewacja domyka przestrzeń pod dachem (np. „bursztyn" w Gdańsku)
   const yOffLuk = (b: Bok) => ks.dachTyp === "luk" && !b.s.luk ? (t: number) => 5.5 * Math.cos((Math.PI * t) / (b.L * 1.15)) - 1.5 : undefined;
   let gora = 0;
+  const ukryjDachBoku = new Map<Strona, (cam: THREE.Camera) => boolean>(); // 1.16: listwa reflektorów chowa się razem z dachem swojej trybuny
   // ——— budowa siatek ———
   for (const b of lista) {
     const gD = new Geo(), gG = new Geo(), gP = new Geo();
@@ -456,6 +457,7 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
     const ukryjGorne = (cam: THREE.Camera) => { const [n, s] = wspol(cam); return n > front - 2 && n < front + uTyl + 35 && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 25) && cam.position.y < 80; };
     const cien = !o.lekka;
     if (!gD.pusta) { const m = new THREE.Mesh(gD.zbuduj(), mat); m.name = "trybuna:" + b.st + ":dol"; m.castShadow = cien; m.receiveShadow = cien; ukrywana(m, ukryjWszystko); grupa.add(m); }
+    ukryjDachBoku.set(b.st, (cam) => ukryjGorne(cam) || ukryjWszystko(cam));
     if (!gG.pusta) { const m = new THREE.Mesh(gG.zbuduj(), mat); m.name = "trybuna:" + b.st + ":gora"; m.castShadow = cien; m.receiveShadow = cien; ukrywana(m, (cam) => ukryjGorne(cam) || ukryjWszystko(cam)); grupa.add(m); }
     if (!gP.pusta && matPrzezr) { const m = new THREE.Mesh(gP.zbuduj(), matPrzezr); m.name = "trybuna:" + b.st + ":dachPrzezr"; m.renderOrder = 2; ukrywana(m, (cam) => ukryjGorne(cam) || ukryjWszystko(cam)); grupa.add(m); }
     // miejsca kibiców
@@ -509,12 +511,22 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
   const hMaszt = Math.max(26, gora + 14);
   if (misa || zadaszone.length >= 4) {
     // reflektory w listwie pod krawędzią dachu (trybuny wzdłuż boiska)
-    const g = new Geo(), k = kolor(0xffffff);
+    const g = new Geo(), k = kolor(0xffffff), zakresy: { od: number; do: number; ukryj?: (cam: THREE.Camera) => boolean }[] = [];
     for (const b of lista) if ((b.st === "S" || b.st === "N") && b.t.dach) {
-      const uF = b.prz.uTyl > 20 ? 2 : 0.2;
+      const uF = b.prz.uTyl > 20 ? 2 : 0.2, od = g.p.length / 3;
       for (let i = 0; i < 9; i++) { const t = b.s.t0 + ((i + 0.5) / 9) * (b.s.t1 - b.s.t0); const v = b.s.map(t, uF + 0.6, b.yDach - 1.0); g.box(v[0], v[1], v[2], b.s.luk ? 1.5 : 5, 0.6, 1.2, k, b.st === "N" ? Math.PI : 0); }
+      zakresy.push({ od, do: g.p.length / 3, ukryj: ukryjDachBoku.get(b.st) });
     }
-    if (!g.pusta) { swiatlaDach = new THREE.Mesh(g.zbuduj(), new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x000000, roughness: 0.4 })); grupa.add(swiatlaDach); }
+    if (!g.pusta) {
+      const m = swiatlaDach = new THREE.Mesh(g.zbuduj(), new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x000000, roughness: 0.4 }));
+      m.name = "trybuny:swiatlaDach"; grupa.add(m);
+      // 1.16: kamera TV „na trybunie” chowa jej górny poziom z dachem — listwa reflektorów tej trybuny też (bez szarych belek w kadrze)
+      m.onBeforeRender = (_r, _s, cam, geom) => {
+        const wid = zakresy.filter((z) => !z.ukryj?.(cam)); // zakresy są ciągłe i po kolei (S, N) — widoczne tworzą jeden odcinek
+        if (!wid.length) geom.setDrawRange(0, 0); else geom.setDrawRange(wid[0].od, wid[wid.length - 1].do - wid[0].od);
+      };
+      m.onBeforeShadow = (_r, _o, _c, _sc, geom) => { geom.setDrawRange(0, Infinity); };
+    }
   } else if (bieznia) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const kon = bok(sx > 0 ? "E" : "W"), R = (BIEZ_R + BIEZ_W + 1.6) + (kon ? kon.prz.uTyl + 5 : 8);

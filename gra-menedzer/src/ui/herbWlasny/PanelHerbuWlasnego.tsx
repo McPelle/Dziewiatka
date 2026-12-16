@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
 import { K, st } from "../styl";
+import { NaglowekArkusza } from "../ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { Suwak } from "../kreator/Ramka";
 import type { PoleKreatora } from "../../engine/tworzenieKlubu";
 import {
@@ -122,8 +123,7 @@ export function OknoHerbu({ plik, onZamknij, onUzyj, onInnyPlik }: { plik: File;
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "94%" }]}>
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
-            <Text style={st.tytul}>Własny herb</Text>
-            <Text style={[st.maly, { marginTop: 2 }]} numberOfLines={1}>{plik.name || "obraz"} · obróbka na Twoim urządzeniu</Text>
+            <NaglowekArkusza ikona="🛡" nadtytul="Herb klubu" tytul="Własny herb" podtytul={`${plik.name || "obraz"} · obróbka na Twoim urządzeniu`} onZamknij={onZamknij} />
             {blad ? (
               <View style={[st.karta, { marginHorizontal: 0, borderColor: K.czerwony }]}>
                 <Text style={[st.tekst, { color: K.czerwony, fontWeight: "800" }]}>⚠ {blad}</Text>

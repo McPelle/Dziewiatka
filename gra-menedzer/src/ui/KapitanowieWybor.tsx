@@ -4,6 +4,7 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { hierarchiaKapitanow, NAZWA_ROLI, ocenaKapitanska, rankingKapitanski, ROLI_DOP, ustawKapitana, type RolaKapitana } from "../engine/kapitanowie";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
+import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
 import { imieINazwisko } from "../engine/odmiana";
 import { oznaczRecznyWyborKapitana, wyboryKapitana } from "../engine/szatnia"; // 2.0.1: głosowanie w szatni (to samo co u trenera AI w karierze zawodnika)
@@ -41,7 +42,7 @@ export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => vo
         <View style={st.zaslona}>
           <View style={[st.arkusz, { maxHeight: "80%" }]}>
             <ScrollView contentContainerStyle={{ padding: 18 }}>
-              <Text style={st.tytul}>Wybierz {rola !== null ? ROLI_DOP[rola] : ""}</Text>
+              <NaglowekArkusza ikona="👕" nadtytul="Opaska kapitana" tytul={`Wybierz ${rola !== null ? ROLI_DOP[rola] : ""}`} onZamknij={() => setRola(null)} />
               <Pressable style={[st.przyciskMaly, { alignItems: "center", marginVertical: 8, borderColor: M.akcent }]} onPress={() => { if (rola !== null) ustawKapitana(s, klub, rola, null); setRola(null); odswiez(); }}>
                 <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Auto (wybór sztabu)</Text>
               </Pressable>

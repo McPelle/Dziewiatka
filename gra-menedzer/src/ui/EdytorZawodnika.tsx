@@ -19,6 +19,7 @@ import { NARODOWOSCI } from "../data/narodowosci";
 import { EdytorKadru, wybierzZdjecieDoKadru } from "./wizerunek/EdytorKadru";
 import { osobaZawodnika, TEKST_PRYWATNOSCI, ustawWizerunek } from "./wizerunek";
 import { K, KOLOR_POZ, st } from "./styl";
+import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
 import { SuwakBudowy, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika } from "../engine/budowaGra";
@@ -204,7 +205,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
         <View style={[st.arkusz, { maxHeight: "94%" }]}>
           {z && (
             <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-              <Text style={st.tytul}>{nowy ? "➕ Kreator zawodnika" : "✏️ Edytor zawodnika"}</Text>
+              <NaglowekArkusza ikona={nowy ? "➕" : "✏"} nadtytul={nowy ? "Nowy zawodnik" : "Edycja"} tytul={nowy ? "Kreator zawodnika" : "Edytor zawodnika"} onZamknij={onClose} />
               <Karta />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
                 {ZAKLADKI.map(([k, n]) => <Chip key={k} akt={zak === k} t={n} onP={() => setZak(k)} />)}

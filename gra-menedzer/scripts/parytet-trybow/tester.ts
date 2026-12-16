@@ -35,6 +35,9 @@
 //     w obu światach; jeden hak w silniku dnia (smaczkiDnia, smaczkiBDnia, futsalPlazaDnia); idzie razem z sekcją 21.
 // 21c. Menu kariery: kariera zawodnika i menedżera — ten sam dolny pasek (ds/pasekDolny), boczny pasek i hub „Więcej”
 //     (ds/siatkaDzialow), menu z ds/menuKariery; każdy podpis mieści się w całości na telefonie 390 px; handle z jednym „@”.
+// 25. Łatka 1.16 (grafika): obie kariery na wspólnym systemie wizualnym — każda zakładka kariery zawodnika ma belkę
+//     NaglowekZakladki jak zakładki menedżera (dane z jednego selektora ui/zawodnik/belkiZakladek z silnika wspólnego),
+//     dolny pasek mieści podpisy na 360 px, okna edytorów i zapisu z NaglowekArkusza.
 //   --tylko 15,16 — tylko wskazane sekcje (sekcje 1–5 przygotowują dane wspólne i idą zawsze).
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
@@ -589,7 +592,7 @@ if (sekcja(21)) {
 }
 // ——— 21c. 2.0.6: nawigacja kariery zawodnika = nawigacja kariery menedżera ———
 if (sekcja(21)) {
-console.log("21c. Menu kariery — ten sam komponent nawigacji w obu trybach, pełne nazwy na telefonie 390 px");
+console.log("21c. Menu kariery — ten sam komponent nawigacji w obu trybach, pełne nazwy na telefonie 360–430 px");
   const MK = require("../../src/ui/ds/menuKariery") as typeof import("../../src/ui/ds/menuKariery");
   const PU = require("../../src/ui/ds/pasekDolnyUklad") as typeof import("../../src/ui/ds/pasekDolnyUklad");
   const app = czytaj("App.tsx"), kzT = czytaj("src/ui/zawodnik/KarieraZawodnika.tsx");
@@ -603,10 +606,13 @@ console.log("21c. Menu kariery — ten sam komponent nawigacji w obu trybach, pe
   const brak = ["zawodnik", "szatnia", "zycie", "halaPlaza", "kontrakt", "kadra", "media", "sponsor", "kalendarz", "mecze", "tabela", "dziennik", "swiat"].filter((k) => !wszystkie.has(k));
   ok(!brak.length && MK.DZIALY_ZAWODNIKA.every((d) => MK.GRUPY_DZIALOW.includes(d.grupa)), `każdy dział kariery zawodnika osiągalny z menu albo z huba „Więcej”${brak.length ? ` (brak: ${brak.join(", ")})` : ""}`);
   const menu = { menedżer: MK.MENU_MENEDZERA.map((x) => x[2]), zawodnik: MK.MENU_ZAWODNIKA.map((x) => x[2]), "po karierze": MK.MENU_PO_KARIERZE.map((x) => x[2]) };
-  for (const szer of [390, 393, 430]) for (const [n, et] of Object.entries(menu)) { const zle = PU.podpisyZaSzerokie(et, szer); ok(!zle.length, `${n}, telefon ${szer} px: każdy podpis menu w całości (pole ${PU.miejsceNaPodpis(szer, et.length).toFixed(0)} px)${zle.length ? ` — za szerokie: ${zle.join(", ")}` : ""}`); }
+  for (const szer of [360, 375, 390, 393, 430]) for (const [n, et] of Object.entries(menu)) { const zle = PU.podpisyZaSzerokie(et, szer); const uk = PU.ukladPaska(et, szer); ok(!zle.length, `${n}, telefon ${szer} px: każdy podpis menu w całości (pole ${uk.miejsce.toFixed(0)} px, czcionka ${uk.czcionka} px)${zle.length ? ` — za szerokie: ${zle.join(", ")}` : ""}`); }
   for (const [n, et] of Object.entries(menu)) ok(!PU.podpisyZaSzerokie(et, 768, true).length, `${n}, tablet pionowo 768 px: podpisy w całości`);
   ok(PU.podpisyZaSzerokie(["Profil", "Szatnia", "Życie", "Hala i plaża", "Kontrakt", "Kadra", "Media", "Sponsor", "Kalendarz", "Mecze", "Tabela", "Dziennik", "Świat"], 390).length > 0, "kontrola: 13 zakładek w jednym rzędzie na 390 px nie mieści się (stary pasek 2.0.5) — miara działa");
   ok(!/numberOfLines/.test(czytaj("src/ui/ds/pasekDolny.tsx")), "dolny pasek bez obcinania podpisów (numberOfLines / „…”)");
+  // 1.16: 360 px — przed dopasowaniem „Transfery” (menedżer) i „Kalendarz” (zawodnik) nie mieściły się (kontrola miary)
+  ok(PU.podpisyZaSzerokieBezDopasowania(menu.menedżer, 360).includes("Transfery") && PU.podpisyZaSzerokieBezDopasowania(menu.zawodnik, 360).includes("Kalendarz"), "kontrola: bez dopasowania na 360 px „Transfery” i „Kalendarz” są za szerokie (stan 2.0.6) — miara działa");
+  ok(/ukladPaska\(/.test(czytaj("src/ui/ds/pasekDolny.tsx")) && /u\.szer/.test(czytaj("src/ui/ds/pasekDolny.tsx")), "dolny pasek liczy czcionkę i odstęp z szerokości okna (ukladPaska) — ten sam wynik w web, Android i iOS");
   // Kibicownik: nazwa konta z jednym „@” (zrzut 2.0.5: „@@patrykropela”)
   const AU = require("../../src/engine/generatorSpolecznosci/autorzy") as typeof import("../../src/engine/generatorSpolecznosci/autorzy");
   const MD = require("../../src/engine/rozglos/media") as typeof import("../../src/engine/rozglos/media");
@@ -618,6 +624,38 @@ console.log("21c. Menu kariery — ten sam komponent nawigacji w obu trybach, pe
   const wz = MD.widokMediow(zh, hidH), wm = MD.widokMediow(mh, hidH);
   ok(!!wz && /^@[^@]+$/.test(wz.handle) && wz.handle.startsWith("@patrykropela") && wz.handle === wm?.handle, `nagłówek Kibicownika: ${wz?.handle} (jeden „@”, ten sam w karierze zawodnika i u menedżera)`);
   ok(!/@\$\{handle\(/.test(czytaj("src/engine/rozglos/media.ts")), "media zawodnika nie doklejają drugiego „@” do handle()");
+}
+// ——— 25. łatka 1.16: grafika — obie kariery na wspólnym systemie wizualnym ———
+if (sekcja(25)) {
+console.log("25. Grafika 1.16 — te same belki zakładek, ten sam dolny pasek i nagłówki okien w obu karierach");
+  const MK = require("../../src/ui/ds/menuKariery") as typeof import("../../src/ui/ds/menuKariery");
+  const BZ = require("../../src/ui/zawodnik/belkiZakladek") as typeof import("../../src/ui/zawodnik/belkiZakladek");
+  const kzT = czytaj("src/ui/zawodnik/KarieraZawodnika.tsx");
+  ok(imp("src/ui/zawodnik/KarieraZawodnika.tsx", /ds\/ekrany$/) && /<NaglowekZakladki\b/.test(kzT) && /belkaZakladkiZawodnika\(s, zak\)/.test(kzT), "kariera zawodnika: belka zakładki = NaglowekZakladki (ten sam komponent co Pulpit, Skład, Tabela, Terminarz, Transfery, Więcej menedżera)");
+  ok(["src/ui/Pulpit.tsx", "src/ui/Sklad.tsx", "src/ui/Tabela.tsx", "src/ui/Terminarz.tsx", "src/ui/Transfery.tsx", "src/ui/Wiecej.tsx"].every((f) => /<NaglowekZakladki\b/.test(czytaj(f))), "kariera menedżera: każda zakładka dolnego paska ma NaglowekZakladki");
+  ustawZiarno(1161); let zb = swiatDlaKreatora(SCIEZKA); const klb = klubyStartowe(zb, "amator")[0];
+  zb = stworzKariereZawodnika(zb, { imie: "Adam", nazwisko: "Belka", dataUr: "03.03.2007", pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: klb.klubId });
+  const wszystkie = [...new Set<string>([...MK.MENU_ZAWODNIKA.map((x) => x[0]), ...MK.DZIALY_ZAWODNIKA.map((d) => d.key), ...MK.MENU_PO_KARIERZE.map((x) => x[0])])] as import("../../src/ui/ds/menuKariery").ZakZawodnika[];
+  const bezBelki: string[] = [], zleLiczby: string[] = [];
+  for (const zak of wszystkie) try { BZ.belkaZakladkiZawodnika(zb, zak); } catch { /* zgłosi pętla niżej */ } // leniwe rejestry (portfel, rozgłos) jak w panelach
+  const przed = JSON.stringify(zb);
+  for (const zak of wszystkie) {
+    let b: ReturnType<typeof BZ.belkaZakladkiZawodnika> = null;
+    try { b = BZ.belkaZakladkiZawodnika(zb, zak); } catch (e) { bezBelki.push(`${zak} (wyjątek: ${String(e).slice(0, 80)})`); continue; }
+    if (!b) { if (!BZ.ZAKLADKI_Z_WLASNA_BELKA.includes(zak)) bezBelki.push(zak); continue; }
+    if (!b.tytul || !b.nadtytul || b.statystyki.length > 4 || b.statystyki.some((x) => x.v === "" || x.v == null || /NaN|undefined/.test(String(x.v)))) zleLiczby.push(`${zak}: ${JSON.stringify(b.statystyki)}`);
+  }
+  ok(!bezBelki.length, `każda zakładka kariery zawodnika (${wszystkie.length}) ma belkę albo wspólny ekran z belką (Tabela)${bezBelki.length ? ` — brak: ${bezBelki.join(", ")}` : ""}`);
+  ok(!zleLiczby.length, `belki: tytuł, nadtytuł i 0–4 poprawne liczby${zleLiczby.length ? ` — ${zleLiczby.join(" | ")}` : ""}`);
+  ok(JSON.stringify(zb) === przed, "belki nie zmieniają stanu gry (selektor; jedynie leniwe rejestry tych samych modułów co panele)");
+  const bzT = czytaj("src/ui/zawodnik/belkiZakladek.ts");
+  ok(!/from "react-native"/.test(bzT) && /engine\/karieraZawodnika\/selektory/.test(bzT) && /engine\/kontrakty/.test(bzT) && /engine\/rozglos/.test(bzT), "liczby belek z silnika wspólnego (selektory kariery, kontrakty, rozgłos) — bez własnych reguł");
+  ok(czytaj("src/ui/ds/ekrany.tsx").includes('export { kwotaSkrot } from "./kwota"'), "jeden skrót kwot w paskach liczb (ds/kwota) dla obu karier");
+  ok(["src/ui/EdytorZawodnika.tsx", "src/ui/ZapiszGre.tsx", "src/ui/KapitanowieWybor.tsx", "src/ui/EdytorKlubu.tsx", "src/ui/herbWlasny/PanelHerbuWlasnego.tsx"].every((f) => /<NaglowekArkusza\b/.test(czytaj(f)) && !/style=\{st\.tytul\}>/.test(czytaj(f))), "okna edytorów, zapisu, kapitanów i własnego herbu: NaglowekArkusza z ✕ 44 px (zamiast gołego tytułu)");
+  const PU = require("../../src/ui/ds/pasekDolnyUklad") as typeof import("../../src/ui/ds/pasekDolnyUklad");
+  for (const szer of [320, 340, 360]) for (const [n, et] of [["menedżer", MK.MENU_MENEDZERA.map((x) => x[2])], ["zawodnik", MK.MENU_ZAWODNIKA.map((x) => x[2])]] as const) {
+    const uk = PU.ukladPaska([...et], szer); ok(!PU.podpisyZaSzerokie([...et], szer).length && uk.czcionka >= 8.5, `${n} ${szer} px: podpisy w całości (czcionka ${uk.czcionka} px, odstęp pola ${uk.paddingPola} px)`);
+  }
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");

@@ -17,6 +17,7 @@ import type { CelKartyEuro } from "./mecz/KartaMeczuEuro";
 import { Herb } from "./Herb";
 import { EmblematRozgrywek, HerbEuro } from "./HerbEuro";
 import { K, st, web } from "./styl";
+import { KartaWyboru } from "./ds/ekranyGry"; // 1.16: wiersz wyboru z systemu wizualnego
 import { M } from "./motyw";
 import { liczba } from "./format";
 import { leniwy } from "./leniwe/leniwy";
@@ -294,13 +295,8 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
         </Pressable>)}
       <Europa s={s} otworz={setKartaEuro} />
       <KartaMeczuEuro s={s} cel={kartaEuro} onClose={() => setKartaEuro(null)} />
-      <Pressable onPress={() => setUefa(true)} accessibilityRole="button" style={[st.karta, st.wiersz, { gap: 10, alignItems: "center", borderColor: M.akcent, borderWidth: 1 }]}>
-        <View style={{ flex: 1 }}>
-          <Text style={[st.tekst, { fontWeight: "800" }]}>⭐ Europejskie puchary{s.uefa ? ` ${s.uefa.rok}/${String(s.uefa.rok + 1).slice(2)}` : ""}</Text>
-          <Text style={st.maly}>Liga Mistrzów, Liga Europy, Liga Konferencji — eliminacje, faza ligowa 36 drużyn, drabinka, losowania, premie UEFA, ranking federacji</Text>
-        </View>
-        <Text style={[st.tekst, { color: M.akcent }]}>›</Text>
-      </Pressable>
+      <KartaWyboru ikona="⭐" wyrozniona tytul={`Europejskie puchary${s.uefa ? ` ${s.uefa.rok}/${String(s.uefa.rok + 1).slice(2)}` : ""}`}
+        podtytul="Liga Mistrzów, Liga Europy, Liga Konferencji — eliminacje, faza ligowa, drabinka, losowania, premie, ranking federacji" onPress={() => setUefa(true)} />
       <EuropejskiePuchary s={s} widoczny={uefa} onClose={() => setUefa(false)} />
       <View style={st.karta}>
         <View style={[st.wiersz, { gap: 12 }]}>

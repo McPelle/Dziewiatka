@@ -1,0 +1,79 @@
+// Tester łatki 1.16 „Grafika całej gry + stadiony 3D” (#69, #72).
+//  A. Dolny pasek nawigacji (ds/pasekDolny + ds/pasekDolnyUklad): każdy podpis w całości na telefonie 320–430 px w obu
+//     karierach (przed 1.16 na 360 px nie mieściły się „Transfery” i „Kalendarz”), czcionka nie mniejsza niż 8,5 px.
+//  B. Belki zakładek kariery zawodnika (ui/zawodnik/belkiZakladek) — jak NaglowekZakladki menedżera, liczby z silnika.
+//  C. Okna (edytory, zapis, kapitanowie, własny herb) z nagłówkiem NaglowekArkusza.
+//  D. Stadiony 3D: dachy przezroczyste i rozsuwane w danych dużych aren, kształt dla klubów > 36 tys. (Real, Bayern…),
+//     kolizje sceny z boiskiem (otwarty dach i deszcz z zasuniętym dachem) dla aren > 36 tys., pojemność 3D.
+//     Pełny przebieg wszystkich klubów: scripts/studio-grafiki/generatory/stadiony/kolizjeBoiska.ts (osobno, ~30 min).
+//   npx tsx scripts/latka116/tester.ts [--bez-3d]
+import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
+import fs from "node:fs"; import path from "node:path"; import { spawnSync } from "node:child_process";
+import * as PU from "../../src/ui/ds/pasekDolnyUklad";
+import * as MK from "../../src/ui/ds/menuKariery";
+import { belkaZakladkiZawodnika, ZAKLADKI_Z_WLASNA_BELKA } from "../../src/ui/zawodnik/belkiZakladek";
+import { swiatDlaKreatora, klubyStartowe, stworzKariereZawodnika } from "../../src/engine/karieraZawodnika";
+import { DUZE_STADIONY, ksztaltDuzegoStadionu } from "../../src/data/ksztaltyDuzychStadionow";
+import { ksztaltRealny } from "../../src/ui/three/ksztaltTrybun";
+import { kwotaSkrot } from "../../src/ui/ds/kwota";
+
+const GRA = path.resolve(__dirname, "../..");
+const czytaj = (f: string) => fs.readFileSync(path.join(GRA, f), "utf8");
+const bledy: string[] = [];
+const ok = (w: boolean, opis: string) => { if (w) console.log(`✓ ${opis}`); else { bledy.push(opis); console.log(`✗ ${opis}`); } };
+
+console.log("A. Dolny pasek nawigacji — podpisy w całości od 320 px");
+const menu: Record<string, string[]> = { menedżer: MK.MENU_MENEDZERA.map((x) => x[2]), zawodnik: MK.MENU_ZAWODNIKA.map((x) => x[2]), "po karierze": MK.MENU_PO_KARIERZE.map((x) => x[2]) };
+for (const szer of [320, 340, 360, 375, 390, 412, 430]) for (const [n, et] of Object.entries(menu)) {
+  const uk = PU.ukladPaska(et, szer); const zle = PU.podpisyZaSzerokie(et, szer);
+  ok(!zle.length && uk.czcionka >= PU.PASEK_DOLNY.czcionkaMin, `${n} ${szer} px: czcionka ${uk.czcionka} px, odstęp ${uk.paddingPola} px${zle.length ? ` — ucięte: ${zle.join(", ")}` : ""}`);
+}
+ok(PU.ukladPaska(menu.menedżer, 390).czcionka === PU.PASEK_DOLNY.czcionkaTelefon && PU.ukladPaska(menu.menedżer, 390).paddingPola === PU.PASEK_DOLNY.paddingPola, "390 px i szersze: układ bez zmian względem 2.0.6 (czcionka 10 px, odstęp 8 px)");
+ok(PU.podpisyZaSzerokieBezDopasowania(menu.menedżer, 360).includes("Transfery") && PU.podpisyZaSzerokieBezDopasowania(menu.zawodnik, 360).includes("Kalendarz"), "kontrola miary: stały układ 2.0.6 na 360 px ucinał „Transfery” i „Kalendarz”");
+for (const szer of [600, 768, 834]) for (const [n, et] of Object.entries(menu)) ok(!PU.podpisyZaSzerokie(et, szer, true).length && PU.ukladPaska(et, szer, true).czcionka === PU.PASEK_DOLNY.czcionkaTablet, `${n}, tablet ${szer} px: czcionka tabletu w całości`);
+const pd = czytaj("src/ui/ds/pasekDolny.tsx");
+ok(/ukladPaska\(/.test(pd) && !/numberOfLines/.test(pd) && !/ellipsizeMode/.test(pd), "komponent liczy układ z szerokości okna (web, Android, iOS) i nie ucina podpisów");
+
+console.log("\nB. Belki zakładek kariery zawodnika");
+ustawZiarno(116); let s = swiatDlaKreatora("krakow-i"); const kl = klubyStartowe(s, "amator")[0];
+s = stworzKariereZawodnika(s, { imie: "Jan", nazwisko: "Pasek", dataUr: "12.04.2008", pozS: "NAP", noga: "lewa", wzrost: 178, start: "amator", klubId: kl.klubId });
+const zakladki = [...new Set<string>([...MK.MENU_ZAWODNIKA.map((x) => x[0]), ...MK.DZIALY_ZAWODNIKA.map((d) => d.key), ...MK.MENU_PO_KARIERZE.map((x) => x[0])])] as MK.ZakZawodnika[];
+for (const zak of zakladki) {
+  let b: ReturnType<typeof belkaZakladkiZawodnika> = null, blad = "";
+  try { b = belkaZakladkiZawodnika(s, zak); } catch (e) { blad = String(e).slice(0, 120); }
+  if (ZAKLADKI_Z_WLASNA_BELKA.includes(zak)) { ok(!b && !blad, `${zak}: wspólny ekran menedżera z własną belką`); continue; }
+  ok(!!b && !blad && !!b.tytul && b.statystyki.length <= 4 && b.statystyki.every((x) => x.v !== "" && !/NaN|undefined|null/.test(String(x.v))), `${zak}: ${b ? `${b.nadtytul} / ${b.tytul} / ${b.statystyki.map((x) => `${x.e} ${x.v}`).join(", ")}` : blad || "brak belki"}`);
+}
+ok(kwotaSkrot(6030000) === "6,03 mln zł" && kwotaSkrot(-12000) === "−12 tys. zł" && czytaj("src/ui/ds/ekrany.tsx").includes('from "./kwota"'), "kwotaSkrot w jednym miejscu (ds/kwota), ds/ekrany ją re-eksportuje");
+
+console.log("\nC. Nagłówki okien z systemu wizualnego");
+for (const f of ["src/ui/EdytorZawodnika.tsx", "src/ui/ZapiszGre.tsx", "src/ui/KapitanowieWybor.tsx", "src/ui/EdytorKlubu.tsx", "src/ui/herbWlasny/PanelHerbuWlasnego.tsx"]) {
+  const t = czytaj(f); ok(/<NaglowekArkusza\b[^>]*onZamknij=/.test(t) && !/style=\{st\.tytul\}>/.test(t), `${path.basename(f)}: NaglowekArkusza z zamknięciem`);
+}
+ok(/<KartaWyboru\b/.test(czytaj("src/ui/PucharEkran.tsx")), "Puchary: wejście do pucharów europejskich jako KartaWyboru");
+
+console.log("\nD. Stadiony 3D — dachy, duże areny, kolizje");
+const nar = ksztaltDuzegoStadionu("PGE Narodowy"), rm = ksztaltDuzegoStadionu("Estadio Santiago Bernabéu"), al = ksztaltDuzegoStadionu("Allianz Arena");
+ok(!!nar?.dachRozsuwany && !!rm?.dachRozsuwany && !al?.dachRozsuwany, "dach rozsuwany: Narodowy i Bernabéu tak, Allianz Arena nie");
+ok((nar?.dachPrzezr ?? 0) >= 0.5 && (al?.dachPrzezr ?? 0) >= 0.6 && DUZE_STADIONY.every((d) => !Object.values(d.ksztalt.trybuny).some((t) => t?.dach) || ((d.ksztalt.dachPrzezr ?? 0) > 0 && (d.ksztalt.dachPrzezr ?? 0) < 1)), `dach przezroczysty od boiska w każdej zadaszonej arenie (${DUZE_STADIONY.length} aren)`);
+for (const [nazwa, stadion, poj] of [["Real Madryt", "Estadio Santiago Bernabéu", 83186], ["Bayern Monachium", "Allianz Arena", 75024], ["Legia Warszawa", "Stadion Wojska Polskiego", 31103]] as const) {
+  const k = ksztaltRealny({ nazwa, pojemnosc: poj, stadion }); ok(!!k, `${nazwa} (${poj} miejsc): kształt prawdziwego stadionu`);
+}
+if (!process.argv.includes("--bez-3d")) {
+  const K = path.join(GRA, "scripts/studio-grafiki/generatory/stadiony");
+  const uruchom = (plik: string, args: string[]) => { const r = spawnSync("npx", ["tsx", path.join(K, plik), ...args], { cwd: GRA, encoding: "utf8", timeout: 1_200_000 }); return { kod: r.status, wyj: `${r.stdout}\n${r.stderr}` }; };
+  for (const tryb of [[], ["--deszcz"]]) {
+    const r = uruchom("kolizjeBoiska.ts", ["--duze", ...tryb]);
+    const lin = r.wyj.split("\n").find((l) => l.startsWith("KOLIZJE BOISKA")) ?? r.wyj.slice(-300);
+    ok(r.kod === 0 && /z kolizjami: 0/.test(lin), `kolizje z boiskiem, areny > 36 tys.${tryb.length ? " (deszcz, dach zasunięty)" : " (dach otwarty)"}: ${lin.trim()}`);
+  }
+  const p = uruchom("pojemnosc3d.ts", []);
+  const lp = p.wyj.split("\n").filter((l) => /^kluby gry > 36 tys\.|^POJEMNOŚĆ 3D/.test(l)).join(" · ");
+  ok(p.kod === 0 && /poza ±15%: 0/.test(lp) && /z błędem: 0/.test(lp), `pojemność 3D: ${lp}`);
+  const o = uruchom("kolizjeOtoczenia.ts", []);
+  const lo = o.wyj.split("\n").find((l) => l.startsWith("klubów z OSM")) ?? "";
+  ok(/z kolizjami na murawie: 0/.test(lo), `otoczenie (budynki, boiska kompleksu, drzewa…) poza murawą: ${lo}`);
+}
+
+if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); for (const b of bledy) console.log(` • ${b}`); process.exit(1); }
+console.log("\nOK — łatka 1.16");

@@ -170,14 +170,7 @@ export const KOLOR_STREFY = {
   spadek: "#ff6470",
 } as const;
 
-/** Kwota w skrócie do pasków liczb („6,03 mln zł”, „750 tys. zł”, „−1,2 mln zł”) — pełna kwota zostaje w treści ekranu. */
-export function kwotaSkrot(n: number): string {
-  const z = n < 0 ? "−" : "", a = Math.abs(n);
-  const f = (v: number, c: number) => v.toFixed(c).replace(".", ",").replace(/,0+$/, "");
-  if (a >= 1e6) return `${z}${f(a / 1e6, a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2)} mln zł`;
-  if (a >= 1e4) return `${z}${Math.round(a / 1e3)} tys. zł`;
-  return `${z}${Math.round(a).toLocaleString("pl-PL")} zł`;
-}
+export { kwotaSkrot } from "./kwota"; // czysta funkcja (testy, selektory belek bez react-native)
 
 /** Pasek arkusza (okno od dołu z długą treścią: profil zawodnika, widok klubu) — uchwyt, nadtytuł wersalikami z paskiem
  *  koloru i zamknięcie ✕ 44 px; stoi NAD przewijaną treścią, więc zamknięcie jest zawsze pod palcem. */
