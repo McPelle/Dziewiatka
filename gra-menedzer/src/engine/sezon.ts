@@ -1332,7 +1332,7 @@ export function zagrajKolejke(s: StanGry) {
           wiadomosc(s, `🤝 ${przyjaznNazwa} — świetna atmosfera, ${widzowie.toLocaleString("pl")} kibiców obu drużyn na trybunach.`);
           for (const id of s.kluby[s.mojKlub].zawodnicy) { const z = s.zawodnicy[id]; z.morale = Math.min(100, z.morale + 2); }
         }
-        s.ostatnieOceny = s.taktyka.sklad.map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
+        s.ostatnieOceny = (live ? (live.dom.klubId === s.mojKlub ? live.dom.zagrali : live.gosc.zagrali) : [...s.taktyka.sklad, ...(w.zdarzenia ?? []).filter((e) => e.typ === "zmiana" && e.klubId === s.mojKlub && !s.taktyka.sklad.includes(e.zawodnikId)).map((e) => e.zawodnikId)]).map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); /* 2.0.3: mecz na żywo — wszyscy, którzy zagrali (protokół); inaczej XI + rezerwowi, którzy weszli */ w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
         uzgodnij(s, "kary", "mecz-sankcje"); // księga (1.4.2): kary Komisji Ligi za oprawy/pirotechnikę i rachunki za zniszczenia kibiców — wcześniej „Pozostałe”
         po_meczu(s, w.dom === s.mojKlub, w.gd, w.gg, w.dom, w.gosc);
         uzgodnij(s, "premie", "po-meczu");

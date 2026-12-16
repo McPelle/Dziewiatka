@@ -277,7 +277,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
     uzgodnij(s, "nagrody", "puchar-dzien"); // bilety i premie PZPN za rundę
     if (r.rozegrano && r.wynik) {
       const w = r.wynik; const uS = w.dom === s.mojKlub; const moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd;
-      s.ostatnieOceny = s.taktyka.sklad.map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
+      s.ostatnieOceny = [...s.taktyka.sklad, ...(w.zdarzenia ?? []).filter((e) => e.typ === "zmiana" && e.klubId === s.mojKlub && !s.taktyka.sklad.includes(e.zawodnikId)).map((e) => e.zawodnikId)].map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); /* 2.0.3: także rezerwowi, którzy weszli (nota z protokołu) */ w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
       s.relacjaPuchar = { w, nazwa: r.nazwa ?? "Puchar Polski", licznik: (s.licznikDni ?? 0), sezon: s.sezon };
       generujKonferencje(s, moje, ich, false, w);
       zapiszRaport(s, d, [`🏆 ${r.nazwa}: ${s.kluby[w.dom]?.nazwa} ${w.gd}:${w.gg} ${s.kluby[w.gosc]?.nazwa}${zLive ? " (obejrzany na żywo)" : ""} — ${r.awans ? "awans!" : "koniec przygody z pucharem."}`, "Relacja, oceny i konferencja — zakładka Mecze."]);

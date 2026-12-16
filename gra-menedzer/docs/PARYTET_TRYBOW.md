@@ -202,8 +202,8 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Mecz na żywo (`meczNaZywo.ts`, `ui/MeczNaZywo.tsx`) | tak | brak (`s.meczLive` nigdy nie jest ustawiane) | tryb „z oczu zawodnika”: decyzje w akcjach, tablica | 2.0.3 |
-| Mecz 3D (`three/Mecz3D.tsx`, `silnikSymulacja3d.ts`, `zawodnik3d.ts`, `modelPilkarza.ts`, `fizykaPilki.ts`, `zywePostacie`) | tak | brak | kamera za zawodnikiem | 2.0.3 |
+| Mecz na żywo (`meczNaZywo.ts`, `ui/MeczNaZywo.tsx`, `karieraZawodnika/mecz.ts`) | tak | działa (2.0.3: „👁 Zagraj mecz” w dniu meczu — ten sam `MeczNaZywo` z `zawodnikId`; decyzje w kluczowych momentach rozlicza `meczNaZywo` regułami `silnikSymulacja/decyzje.ts`; wynik przez `s.meczLive` / `s.meczLivePuchar` → protokół → `statystykiLigowe`; ławka: „ostatnie 15 min”; karne pod presją) | — (menedżer: „👁 Śledź zawodnika” — te same funkcje) | 2.0.3 ✓ |
+| Mecz 3D (`three/Mecz3D.tsx`, `three/ruch3d/sledzenie.ts`, `silnikSymulacja3d.ts`, `zawodnik3d.ts`, `modelPilkarza.ts`, `fizykaPilki.ts`, `zywePostacie`) | tak | działa (2.0.3: kamera zza pleców i z góry nad zawodnikiem, pierścień i znacznik nad śledzonym; ruch przez silnik ruchu 1.7) | — (te same kamery u menedżera) | 2.0.3 ✓ |
 | Generator akcji: SFG, VAR, błędy (`generatorAkcji/`) | tak | działa (silnik w tle) | wykonawca SFG widoczny | 2.0.3 |
 | Silnik symulacji i mecze tła (`silnikSymulacja/`, `mecz.ts`) | tak | działa | nic | — |
 | Realizm meczu: ławka live, sędziowie live, analiza (`realizmMeczu/`) | tak | brak | razem z meczem | 2.0.3 |
@@ -384,7 +384,7 @@ Każdy tekst rozmowy w obu trybach przechodzi przez jedną warstwę: `generatorR
 | szatnia przed meczem, mowa przed meczem | `przedmecz.rozmowySzatni`, `mowaPrzedMeczem` → `generatorRozmow/przemowy` | mecz na żywo → przed meczem | raport dnia meczowego: „🗣 Odprawa — trener AI” |
 | mowa w przerwie | `meczNaZywo.mowaWPrzerwie` → `przemowy` (`m.mowaTekst`) | mecz na żywo → przerwa | ten sam generator (przemowa „przerwa”) |
 | słowa po meczu | `przemowy` (rodzaj `po`) | — (konferencja pomeczowa) | raport dnia: „🗣 Po meczu — trener AI” |
-| konferencje prasowe | `konferencje.pakiet` → `generatorRozmow/konferencja.ubierzKonferencje` z ziarnem zapisu, warianty losowane od nowa przy powtórce (`konferencja`) | ekran meczu | ta sama funkcja (tester), wywiady zawodnika: 2.0.3 |
+| konferencje prasowe | `konferencje.pakiet` → `generatorRozmow/konferencja.ubierzKonferencje` z ziarnem zapisu, warianty losowane od nowa przy powtórce (`konferencja`) | ekran meczu | ta sama funkcja (tester); 2.0.3: wywiad zawodnika dla mediów po meczu na żywo (`generatorRozmow/meczZawodnika.wywiadDlaMediow`, system `media`) |
 | zarząd: budżet, rozliczenia kwartalne | `budzetZarzadu` → `sceny.rozmowaZarzadu` (spotkanie z prezesem, ta sama osoba co w rozmowach 1:1) (`zarzad`) | biuro / skrzynka | ta sama funkcja (tester) |
 | negocjacje ze sponsorem | `generatorSponsorow/negocjacje` → `sceny.rozmowaSponsora` (stały przedstawiciel marki) (`sponsor`) | finanse → sponsorzy | kontrakty reklamowe zawodnika: 2.0.3 |
 | negocjacje kontraktów i transferów (2.0.2) | `generatorRozmow/kontrakty.rozmowaKontraktowa` (`negocjacje`) ← `transfery.ts`, `kontrakty/oferty.ts` | negocjacje transferowe, przedłużenia, sprzedaż | oferty dla zawodnika, przedłużenie, wypożyczenie, wolny zawodnik |
@@ -393,6 +393,8 @@ Każdy tekst rozmowy w obu trybach przechodzi przez jedną warstwę: `generatorR
 | prezentacja (2.0.2) | `generatorRozmow/kontrakty.generatorPrezentacji` (`prezentacja`) ← `prezentacja.ts` | prezentacja nowego zawodnika | prezentacja zawodnika w nowym klubie |
 | giełda plotek (2.0.2) | `rozmowaKontraktowa` (`gieldaPlotek`) ← `generatorRynku/plotki.ts` | rynek → plotki | plotki o zawodniku |
 | spory w Izbie PZPN (2.0.2) | `rozmowaKontraktowa` (`izbaPzpn`) ← `kontrakty/spory.ts`, `wydzialGier.ts` | wnioski zawodników, zakaz transferów | wnioski zawodnika do izby |
+| mecz z oczu zawodnika (2.0.3) | `generatorRozmow/meczZawodnika` (`meczZawodnika`): podpowiedzi trenera z ławki, okrzyki kolegów, wywiad przy linii ← `meczNaZywo` (głosy śledzonego), `karieraZawodnika/mecz.ts` | mecz 3D → „👁 Śledź zawodnika” (podpowiedzi do śledzonego) | mecz na żywo zawodnika: ławka, koledzy, wywiad po meczu |
+| wywiad dla mediów i fizjo po meczu (2.0.3) | `meczZawodnika.wywiadDlaMediow` (`media`), `meczZawodnika.rozmowaZFizjo` (`sztab`) — każda kwestia osobno przez strażnika | konferencje (wspólny system `media`), rozmowy ze sztabem | raport meczu zawodnika: „📰 Wywiad dla mediów”, „🩺 Gabinet fizjoterapii” |
 
 Testy: `scripts/latka201/test_rozmowy.ts` sprawdza szatnię (100 000 rozmów, para na 10 sezonów, płeć, determinizm, zapis). `scripts/latka201/test_systemy.ts` sprawdza każdy system osobno, wszystkie łącznie przez 10 sezonów w obu trybach, dni kariery zawodnika i parytet (licznik rejestru i importy).
 
@@ -401,8 +403,8 @@ Testy: `scripts/latka201/test_rozmowy.ts` sprawdza szatnię (100 000 rozmów, pa
 **2.0.2 (zrobione).** Teksty kontraktów, transferów, agenta, testów, prezentacji, giełdy plotek i Izby PZPN składa `generatorRozmow/kontrakty.ts`: scena, otwarcie, treść z faktami (kwoty, kluby, lata), reakcja, zamknięcie, z płcią mówiącego i adresata oraz odmianą. Systemy `negocjacje`, `agent`, `testy`, `prezentacja`, `gieldaPlotek`, `izbaPzpn` są w rejestrze. Test: `scripts/latka202/tester.ts --rozmowy` (10 sezonów, oba tryby, 0 powtórek).
 
 **Poza 2.0.1 (z powodem):**
-- Wywiady zawodnika dla mediów i konferencja z jego punktu widzenia → 2.0.3. W karierze zawodnika nie ma jeszcze ekranu mediów.
-- Rozmowy ze sztabem i fizjo w karierze zawodnika → 2.0.3. Silnik i strażnik są wspólne, brakuje ekranu po stronie zawodnika.
+- Wywiady zawodnika dla mediów i konferencja z jego punktu widzenia → zrobione w 2.0.3 (wywiad przy linii i dla mediów po meczu na żywo; pełny ekran mediów — 2.0.4).
+- Rozmowy ze sztabem i fizjo w karierze zawodnika → zrobione w 2.0.3 (rozmowa z fizjoterapeutą po meczu na żywo, system `sztab`).
 - Teksty świata (prasa, społeczność, kibice w `generatorSpolecznosci`, `generatorZywegoSwiata/prasa`) to wpisy świata, a nie rozmowy. Mają własne generatory z pamięcią; jeśli zajdzie potrzeba, przejście na rejestr w 2.0.4.
 - Wydarzenia klubu (`generatorWydarzen`, `generatorZyciaKlubu`) to decyzje z opisem, a nie dialog. Bez zmian.
 

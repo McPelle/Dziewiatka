@@ -57,6 +57,8 @@ export interface MeczZawodnika {
   kartki: number;              // nowe żółte w meczu
   nota: number | null;         // 1–10 (null = nie zagrał)
   opisNoty?: string;
+  /** 2.0.3: mecz rozegrany „z oczu zawodnika” — podsumowanie decyzji (rozliczonych przez silnik meczu na żywo) */
+  zOczu?: { decyzje: number; udane: number; auto: number; lista: { min: string; rodzaj: string; szansa: number; sukces: boolean; efekt: string }[] };
 }
 
 /** Statystyki zawodnika w jednym sezonie dla jednej drużyny jednego klubu. */
@@ -105,6 +107,10 @@ export interface RaportDnia {
   /** Wszystkie mecze dnia, gdy były dwa (liga + runda pucharu w ramach kolejki); `mecz` = ten z większym udziałem. */
   mecze?: MeczZawodnika[];
   decyzja?: DecyzjaTrenera;
+  /** 2.0.3: po meczu na żywo — krótki wywiad przy linii, wywiad dla mediów i rozmowa z fizjo (generator rozmów) */
+  wywiad?: { kto: string; mowca: string; tekst: string }[];
+  media?: { kto: string; mowca: string; tekst: string }[];
+  fizjo?: { kto: string; mowca: string; tekst: string }[];
 }
 
 export interface UmowaZawodnika {

@@ -13,10 +13,13 @@
 //  8. Kreator klubu = lustro kreatora zawodnika: wspólna rama (ui/kreator/Ramka) w obu edytorach, ten sam komponent
 //     w obu trybach; identyczne wejście (dane + DNA + wartości) → identyczny projekt i klub w świecie menedżera i zawodnika;
 //     strażnik unikalności (nazwa, marka, skrót, herb + barwy); zapis i wczytanie zachowują projekt, stroje i herb.
+// 10. Mecz z oczu zawodnika (2.0.3): decyzje, nota na żywo, kamera podążająca i wyróżnienie — te same funkcje w obu trybach;
+//     ten sam mecz w trybie „zawodnik” i „menedżer” → identyczne decyzje, noty i wynik.
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import fs from "node:fs"; import path from "node:path";
 import { nowaGra } from "../../src/engine/swiat";
+import { rozpocznijMeczNaZywo, krokMinuty, sledzZawodnika, decyzjaAuto } from "../../src/engine/meczNaZywo"; // 10. mecz z oczu zawodnika (2.0.3)
 import { SCIEZKI } from "../../src/data/sciezki";
 import { swiatDlaKreatora } from "../../src/engine/karieraZawodnika";
 import { parametryTwarzy } from "../../src/ui/three/twarzParametry";
@@ -259,6 +262,29 @@ console.log("9. Kontrakty i transfery — wspólny moduł engine/kontrakty");
   ok(!kz.length, `brak kopii reguł transferowych w kodzie kariery zawodnika${kz.length ? ` (${kz.map((f) => path.relative(GRA, f)).join(", ")})` : ""}`);
   const kt = pliki(path.join(GRA, "src/engine/kontrakty"));
   ok(!kt.some((f) => /karieraZawodnika/.test(importy(f).join(" "))), "engine/kontrakty nie zależy od trybu gry (bez importów karieraZawodnika)");
+}
+// ——— 10. mecz z oczu zawodnika (2.0.3) — decyzje, nota i kamera: te same funkcje w obu trybach ———
+console.log("10. Mecz z oczu zawodnika — jeden silnik decyzji, noty i kamery (kariera zawodnika i „śledź zawodnika” menedżera)");
+{
+  const czyt = (rel: string) => fs.readFileSync(path.join(GRA, rel), "utf8");
+  ok(imp("src/engine/meczNaZywo.ts", /silnikSymulacja\/decyzje$/), "meczNaZywo rozlicza decyzje regułami silnikSymulacja/decyzje (szanse, karne, nota, minuty)");
+  ok(imp("src/engine/karieraZawodnika/mecz.ts", /^\.\.\/meczNaZywo$/) && !/function\s+(krokMinuty|akcjaOczu|szansaDecyzji|notaNaZywo|zapiszGol|dajKartke)\s*\(/.test(czyt("src/engine/karieraZawodnika/mecz.ts")), "kariera zawodnika: mecz z meczNaZywo (bez kopii logiki meczu, decyzji i noty)");
+  ok(imp("src/ui/MeczNaZywo.tsx", /engine\/meczNaZywo$/) && /<MeczNaZywo[^>]*zawodnikId=/.test(czyt("src/ui/zawodnik/KarieraZawodnika.tsx")), "ten sam ekran MeczNaZywo w obu trybach (kariera zawodnika: zawodnikId)");
+  ok(/Śledź zawodnika/.test(czyt("src/ui/MeczNaZywo.tsx")) && /sledzZawodnika\(m, id, kz \? "zawodnik" : "menedzer"/.test(czyt("src/ui/MeczNaZywo.tsx")), "menedżer: „👁 Śledź zawodnika” — ta sama funkcja sledzZawodnika (tryb tylko jako etykieta)");
+  ok(imp("src/ui/mecz/PanelOczu.tsx", /silnikSymulacja\/decyzje$/), "panel oczu (HUD noty, decyzje) czyta szanse i notę z silnika — oba tryby");
+  ok(/sledz\?: string \| null/.test(czyt("src/ui/three/Mecz3D.tsx")) && imp("src/ui/three/Mecz3D.tsx", /ruch3d\/sledzenie$/), "Mecz3D: kamera podążająca i wyróżnienie przez ruch3d/sledzenie (silnik ruchu 1.7) — oba tryby");
+  ok(imp("src/engine/meczNaZywo.ts", /generatorRozmow\/meczZawodnika$/), "głosy meczu (ławka, koledzy) z generatora rozmów — oba tryby");
+  ok(!pliki(path.join(GRA, "src/engine/silnikSymulacja")).some((f) => /decyzje\.ts$/.test(f) && /karieraZawodnika/.test(importy(f).join(" "))), "silnikSymulacja/decyzje nie zależy od trybu gry");
+  // ten sam mecz, ten sam zawodnik: tryb „zawodnik” i „menedżer” → te same decyzje, noty i wynik
+  const przebieg = (tryb: "zawodnik" | "menedzer") => {
+    ustawZiarno(2033); const s = nowaGra("Parytet Oczu", SCIEZKI.find((x) => x.id === "krakow-i")!); const l = s.ligi[2];
+    s.mojKlub = l.kluby[l.kluby.length - 1]; ustawZiarno(2034); // mecz dwóch klubów AI (składy z autoSkladu)
+    const m = rozpocznijMeczNaZywo(s, l.kluby[0], l.kluby[1]); const id = m.dom.naBoisku.find((x) => s.zawodnicy[x]?.poz === "POM") ?? m.dom.naBoisku[5];
+    sledzZawodnika(m, id, tryb, true); let n = 0; while (!m.koniec && n++ < 300) { krokMinuty(s, m); if (m.oczy?.moment) decyzjaAuto(m); }
+    return JSON.stringify([m.gd, m.gg, m.oczy?.historia.map((h) => [h.minTxt, h.rodzaj, h.szansa, h.sukces]), m.oceny[id]]);
+  };
+  const a = przebieg("zawodnik"), b = przebieg("menedzer");
+  ok(a === b && a.length > 40, `ten sam mecz w trybie zawodnika i menedżera: identyczne decyzje, nota i wynik (${a.length} zn. odcisku)`);
 }
 
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }

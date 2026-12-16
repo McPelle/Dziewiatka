@@ -21,3 +21,5 @@ export { tekstRozmowy, linieRozmowy, ramaKontekstu, SYSTEMY_ROZMOW, licznikSyste
 export { przemowaTrenera, reakcjaSzatni, type DanePrzemowy, type RodzajPrzemowy, type TypPrzemowy } from "./przemowy";
 // łatka 2.0.2 — rozmowy kontraktowe i transferowe (negocjacje, agent, testy, giełda plotek, Izba PZPN, prezentacja)
 export { rozmowaKontraktowa, systemSceny, dyrektorKlubu, prezesKlubu, kwotaUcho, opisZawodnikaPrasa, sygnaturaIzby, type ScenaKontraktu, type DaneKontraktu } from "./kontrakty";
+// łatka 2.0.3 — mecz z oczu zawodnika (ławka, koledzy, wywiad przy linii, media, fizjo)
+export { podpowiedzTrenera, okrzykKolegi, wywiadPomeczowy, wywiadDlaMediow, rozmowaZFizjo, plecOsoby, type FaktyMeczu, type SytuacjaLawki, type SytuacjaKolegi, type LiniaWywiadu } from "./meczZawodnika";

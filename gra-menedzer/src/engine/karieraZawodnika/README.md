@@ -112,8 +112,26 @@ kategorii), roczniki U-17/U-19 na 2026/27, gra w seniorach od 16 lat, zespoły j
   dla zawodnika, przegląd rynku, testy, negocjacje, portfel, powrót z wypożyczenia, wolny zawodnik), `kz.umowa` zsynchronizowana
   z kontraktem (`synchronizujUmowe`), zakładka „Kontrakt”. Zostaje: transfer zagraniczny zawodnika kariery (dziś plotka
   i ocena art. 19), umowy akademii (`akademia/umowy.ts`) zamiast równoległej `kz.umowa` dla juniora.
-* 2.0.3 (mecz z oczu zawodnika): `dalejDzienZawodnika` — dzień meczowy; mecz obejrzany na żywo (`s.meczLive`) rozlicza silnik,
-  rejestr zawodnika liczy go z różnicy liczników tak samo.
+* 2.0.3 (mecz z oczu zawodnika) — zrobione: `mecz.ts` (`meczNaZywoDnia`, `startMeczuZawodnika`, `oczyZawodnika`,
+  `zakonczMeczZawodnika`). Bez własnej logiki meczu: ten sam `MeczLive` (`meczNaZywo.ts`), decyzje w kluczowych momentach
+  rozlicza `meczNaZywo` (akcja następnej minuty) regułami `silnikSymulacja/decyzje.ts` — te same funkcje dla „👁 Śledź
+  zawodnika” menedżera. Wynik: `s.meczLive` / `s.meczLivePuchar` → `dalejDzienZawodnika` → protokół (`meczZeScenariusza`)
+  → `statystykiLigowe`; raport dnia liczy notę, gole i minuty z protokołu (jedno źródło), `zakonczMeczZawodnika` dokłada
+  tylko podsumowanie decyzji (`MeczZawodnika.zOczu`) i rozmowy po meczu (`RaportDnia.wywiad/media/fizjo` z generatora rozmów).
+
+## Mecz z oczu zawodnika (2.0.3)
+
+* Dzień meczu ligi lub pucharu (seniorzy, zawodnik w XI albo na ławce — `meczNaZywo.lawkaMeczu`, ta sama ławka co start
+  meczu): przycisk „👁 Zagraj mecz” otwiera `ui/MeczNaZywo.tsx` z `zawodnikId` (bez taktyki i zmian menedżera; odprawę robi trener AI).
+* Kluczowe momenty (`meczNaZywo.sledzOczu`): piłka trafia do zawodnika albo jest blisko (atak / obrona), rzut karny w meczu
+  i seria karnych. Opcje i szanse: `decyzje.zbudujMoment` / `szansaDecyzji` (atrybuty szczegółowe, forma, kondycja, pewność
+  siebie, presja chwili, rywal, bramkarz). Gracz wybiera (`wybierzDecyzje`) albo decyduje AI (`wyborAI` — dogrywanie, brak wyboru).
+* Nota na żywo `notaNaZywo` (= `m.oceny`, ta sama liczba trafia do protokołu), minuty `minutyNaZywo` (= `statystykiLigowe`
+  `minutyDruzyny`), kondycja z silnika. Ławka: „⏱ Ostatnie 15 min” (`wejscieZLawki` — szybka symulacja do wejścia).
+* Głosy: `generatorRozmow/meczZawodnika` (podpowiedzi z ławki, okrzyki kolegów — `m.oczy.glosy`), po meczu wywiad przy
+  linii, wywiad dla mediów i fizjo. Zapis w trakcie meczu: `m.oczy` jest w zapisie meczu na żywo (wznowienie bez różnic).
+* Test: `scripts/latka203/tester.ts` (decyzje a atrybuty, karne, spójność z protokołem i statystykami, determinizm, zapis
+  w trakcie, teksty, parytet) i sekcja 10 `scripts/parytet-trybow/tester.ts`.
 
 ## Testy
 

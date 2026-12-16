@@ -101,7 +101,7 @@ import { planOtoczeniaMeczu, nowyRezyserTrybun, wierzchLawki, miejscePodajacego,
 import { aparatFoto, racaNaMurawie, rekwizytyPrzyBoisku, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
 const uriHerbuKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]); // #1160: herb własny (fikcyjne nowe kluby, klub gracza) przed plikiem
 
-export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot" | "trybuna";
+export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "zawodnikGora" | "obrot" | "trybuna"; // 2.0.3: „zawodnikGora” — z góry nad śledzonym zawodnikiem
 export interface Ustawienia3D { noc: boolean; pogoda: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie: number; lekka: boolean; derby?: boolean; pusto?: boolean; godz?: string; wieczor?: boolean }
 
 /** Ustawienie slotu: [głębokość od własnej bramki 0–100, pozycja boczna 0–100]. */
@@ -133,7 +133,7 @@ export interface MeczZewn3D {
   /** opis meczu dla generatora naszywek/reklam (rodzaj „reprezentacja”, repr, kraj, kat) — per strona */ opis?: { dom?: MeczOpis; gosc?: MeczOpis };
 }
 
-export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej, meczKadry, zewn, onKoniecSekwencji, onPowtorka, onBlad, onGol, aktywny = true, powtorkaAkcji = null, spiker: spikerWl = true }: {
+export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej, meczKadry, zewn, onKoniecSekwencji, onPowtorka, onBlad, onGol, aktywny = true, powtorkaAkcji = null, spiker: spikerWl = true, sledz }: {
   s: StanGry; m: MeczLive; wersja: number; predkosc: number; kamera: Kamera; ust: Ustawienia3D; stroje: StrojeMeczu;
   onKoniecSekwencji: () => void; onPowtorka: (p: boolean) => void; onBlad: () => void;
   /** false = scena wstrzymana (np. szatnia 3D w przerwie — jeden kontekst WebGL naraz rysuje). */
@@ -145,12 +145,14 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
   meczKadry?: MeczR;
   /** Mecz świata reprezentacji (pogoda, sędziowie, naszywki) — MeczNaZywo przekazuje z MeczSwiata. */
   zewn?: MeczZewn3D;
+  /** 2.0.3: śledzony zawodnik (mecz z oczu zawodnika / „śledź zawodnika” menedżera) — kamera zawodnika i wyróżnienie na murawie */
+  sledz?: string | null;
 }) {
   const stroje = useMemo(() => (meczKadry ? strojeMeczuKadry(meczKadry, strojeWej) : strojeWej), [meczKadry, strojeWej]);
   const host = useRef<any>(null);
-  const stan = useRef({ predkosc, kamera, wersja: -1, onKoniecSekwencji, onPowtorka, aktywny, powtorkaAkcji, onGol });
+  const stan = useRef({ predkosc, kamera, wersja: -1, onKoniecSekwencji, onPowtorka, aktywny, powtorkaAkcji, onGol, sledz });
   stan.current.predkosc = predkosc; stan.current.kamera = kamera; stan.current.onKoniecSekwencji = onKoniecSekwencji; stan.current.onPowtorka = onPowtorka;
-  stan.current.aktywny = aktywny; stan.current.powtorkaAkcji = powtorkaAkcji; stan.current.onGol = onGol;
+  stan.current.aktywny = aktywny; stan.current.powtorkaAkcji = powtorkaAkcji; stan.current.onGol = onGol; stan.current.sledz = sledz;
   const [proba, setProba] = useState(0); // odbudowa sceny po utracie kontekstu WebGL (iPhone przy braku pamięci)
   const sterowanie = useRef<{ nowaSekwencja: () => void; stroje?: (st: StrojeMeczu) => void } | null>(null);
   // oba modele: piłkarz i cywil (trener, sztab, służby) — bez modelu cywila sztab powstawał jako postać zastępcza w stroju meczowym
@@ -185,6 +187,11 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     const strataKontekstu = (e: Event) => { e.preventDefault(); anul = true; cancelAnimationFrame(raf); setTimeout(() => { if (proba >= 2) onBlad(); else setProba((p) => p + 1); }, 600); };
     cv.addEventListener("webglcontextlost", strataKontekstu);
     const scena = new THREE.Scene();
+    // 2.0.3: wyróżnienie śledzonego zawodnika — pulsujący pierścień na murawie i znacznik nad głową (widoczne w każdej kamerze)
+    const pierscienSl = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.86, 40), new THREE.MeshBasicMaterial({ color: 0xffd84d, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+    pierscienSl.rotation.x = -Math.PI / 2; pierscienSl.renderOrder = 3; pierscienSl.visible = false; scena.add(pierscienSl);
+    const znacznikSl = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.42, 4), new THREE.MeshBasicMaterial({ color: 0xffd84d, transparent: true, opacity: 0.95, depthWrite: false }));
+    znacznikSl.rotation.x = Math.PI; znacznikSl.visible = false; scena.add(znacznikSl);
     const cam = new THREE.PerspectiveCamera(34, W() / H(), 0.5, 900); cam.position.set(0, 30, SZ / 2 + 52); cam.lookAt(0, 0, 0);
     const godzMeczu = parseInt((ust.godz ?? "").split(":")[0], 10); let wieczor = ust.wieczor ?? (!ust.noc && godzMeczu >= 17);
     // studio obrazu meczu (scripts/studio-meczu): obraz „TV” (światło z daty gry, obiektyw, ruch wtórny, reżyseria) albo „przed” do porównań;
@@ -2039,6 +2046,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (stad.tablica) { const bie = (id: string) => m.gole.filter((g) => g.min >= m.min && g.klubId === id).length; stad.tablica(s.kluby[m.dom.klubId]?.skrot ?? "GOSP", s.kluby[m.gosc.klubId]?.skrot ?? "GOŚĆ", Math.max(golTab[0], m.gd - bie(m.dom.klubId)), Math.max(golTab[1], m.gg - bie(m.gosc.klubId)), m.min, m.karne ? `${m.karne.d.filter(Boolean).length}:${m.karne.g.filter(Boolean).length}` : undefined, oprR ? { tlo: oprR.paleta.tlo, akcent: oprR.paleta.akcent, wynikTlo: oprR.paleta.wynikTlo, wynikTekst: oprR.paleta.wynikTekst, napis: oprR.krotka + (oprR.faza ? ` · ${oprR.faza}` : ""), zegar: zegarBelki } : undefined); }
       if (opadyU) opadyU.value = czas;
       uFlagi.value = czas * (1 + Math.min(1, doping) * 0.6);
+      // ——— 2.0.3: śledzony zawodnik (oba tryby) — wybór z UI, pierścień i znacznik ———
+      if (stan.current.sledz !== undefined && sledzony() !== (stan.current.sledz ?? null)) ustawSledzonego(stan.current.sledz ?? null);
+      { const slId = stan.current.sledz ? sledzony() : null, ps = slId ? postacie.get(slId) : undefined, wid = !!ps && ps.g.visible && powtorka <= 0;
+        pierscienSl.visible = wid; znacznikSl.visible = wid && stan.current.kamera !== "zawodnik";
+        if (wid) { const puls = 1 + Math.sin(czas * 5) * 0.08; pierscienSl.position.set(ps!.g.position.x, 0.035, ps!.g.position.z); pierscienSl.scale.set(puls, puls, puls);
+          znacznikSl.position.set(ps!.g.position.x, 2.55 + Math.sin(czas * 3) * 0.08, ps!.g.position.z); znacznikSl.rotation.y = czas * 1.5; } }
       // ——— kamera (reżyser) ———
       rezT -= dt; zblizenieT = Math.max(0, zblizenieT - dt);
       if (przebitka) { if ((przebitka.czekaj ?? 0) > 0) przebitka.czekaj = (przebitka.czekaj ?? 0) - dt; else { przebitka.t -= dt; if (przebitka.t <= 0) przebitka = przebitka.potem ?? null; } }
@@ -2104,6 +2117,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         else { camPoz.set(bx - Math.sign(bx || 1) * 12, 6, bz + 16); camCel.set(bx, 1, bz); } // nikogo na boisku (prezentacja, przerwa) — kadr na piłkę zamiast starego położenia kamery
       }
       else if (tryb === "gora") { camPoz.set(bx * 0.4, 105, 18); camCel.set(bx * 0.4, 0, 0); }
+      else if (tryb === "zawodnikGora") { // 2.0.3: z góry nad śledzonym zawodnikiem (widać jego strefę, rywala i kolegów); bez śledzonego — nad piłką
+        const sl = sledzony(), ps = sl ? postacie.get(sl) : undefined, px = ps && ps.g.visible ? ps.g.position.x : bx, pz = ps && ps.g.visible ? ps.g.position.z : bz;
+        const cx = px * 0.75 + bx * 0.25, cz = pz * 0.75 + bz * 0.25; camPoz.set(cx, 30, cz + 11); camCel.set(cx, 0, cz); }
       else { camPoz.set(bx - Math.sign(bx || 1) * 12, 10, bz + 19); camCel.set(bx, 1, bz); }
       const fovInny = tryb === "szyna" ? 19 : tryb === "odwrotna" ? 24 : tryb === "pajak" ? 40 : tryb === "lawkaTV" || tryb === "trybunaTV" ? 28 : 34;
       if (tryb !== "tv" && tryb !== "auto" && Math.abs(cam.fov - fovInny) > 0.05) { cam.fov += (fovInny - cam.fov) * Math.min(1, dtReal * (tryb === "szyna" ? 8 : 3)); cam.updateProjectionMatrix(); }
@@ -2122,7 +2138,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       bokeh.enabled = jakosc >= 3 && (powtorka > 0 || (tvObraz && zblizenie && celebracja > 0));
       if (bokeh.enabled) { const u = bokeh.uniforms as any; u.focus.value = cam.position.distanceTo(tryb === "lawkaTV" || tryb === "trybunaTV" ? celKamery : pilka.position); u.aperture.value = tryb === "szyna" ? 0.0003 : 0.00012; }
       // obraz TV: kaskada cieni wokół kadru, ruch kamery na ekranie (rozmycie panoramy), czas obiektywu
-      if (osw) osw.aktualizuj(celKamery, tryb === "gora" ? 75 : zblizenie || tryb === "zawodnik" ? 18 : tryb === "bramka" ? 38 : 40, czas, jakosc, cam);
+      if (osw) osw.aktualizuj(celKamery, tryb === "gora" ? 75 : tryb === "zawodnikGora" ? 30 : zblizenie || tryb === "zawodnik" ? 18 : tryb === "bramka" ? 38 : 40, czas, jakosc, cam);
       pogStudio?.aktualizuj(czas, cam, celKamery);
       // dźwięk przestrzenny: słuchacz = kamera (co 3. klatkę; po cięciu od razu)
       if (klatkaNr % 3 === 0 || ciecie) { _kamD[0] = cam.position.x; _kamD[1] = cam.position.y; _kamD[2] = cam.position.z; _celD[0] = celKamery.x; _celD[1] = celKamery.y; _celD[2] = celKamery.z; ustawKamereDzwieku(_kamD, _celD); }

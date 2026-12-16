@@ -34,6 +34,8 @@ import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Św
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
 import { KontraktZawodnika } from "./KontraktZawodnika"; // 2.0.2: kontrakty i transfery
+import { meczNaZywoDnia, zakonczMeczZawodnika } from "../../engine/karieraZawodnika/mecz"; // 2.0.3: mecz z oczu zawodnika
+import { MeczNaZywo } from "../MeczNaZywo";
 
 type Zak = "zawodnik" | "szatnia" | "kontrakt" | "tydzien" | "mecze" | "tabela" | "dziennik" | "swiat";
 const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["kontrakt", "Kontrakt"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
@@ -85,6 +87,16 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
       setPracuje(null); odswiez();
     }, 30);
   };
+  // 2.0.3: dzień meczu — zagraj mecz na żywo z oczu zawodnika (ten sam mecz na żywo co u menedżera; wynik idzie do protokołu)
+  const [naZywo, setNaZywo] = useState<ReturnType<typeof meczNaZywoDnia>>(null);
+  const meczDnia = useMemo(() => { try { return meczNaZywoDnia(s); } catch { return null; } }, [s, `${s.licznikDni}|${s.dzien}|${s.kolejka}|${s.sezon}|${!!s.meczLive}|${!!s.meczLivePuchar}|${s.taktyka.sklad.join()}`]);
+  const zagrajNaZywo = () => { if (!pracuje && meczDnia && meczDnia.rola !== "poza") setNaZywo(meczDnia); };
+  const koniecNaZywo = (m: Parameters<typeof zakonczMeczZawodnika>[1]) => {
+    setNaZywo(null);
+    try { const r = zakonczMeczZawodnika(s, m); setOstatni(r); if (r.mecz) setOkno({ mecze: r.mecze?.length ? r.mecze : [r.mecz], raport: r }); }
+    catch (e) { komunikat(`Błąd meczu: ${e instanceof Error ? e.message : e}`); }
+    odswiez();
+  };
   const zapiszGre = () => {
     if (zapisuje) return; setZapisuje(true);
     zapiszSlot(s).then((m) => komunikat(`Zapisano: ${m.nazwa}.`), (e) => komunikat(e instanceof Error ? e.message : String(e))).finally(() => setZapisuje(false));
@@ -123,6 +135,11 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
         </View>
       ) : <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: ODST.m, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderTopColor: KOL.linia,
         backgroundColor: "rgba(6,10,17,0.97)", ...web({ paddingBottom: "max(10px, env(safe-area-inset-bottom))", backgroundImage: "linear-gradient(180deg, rgba(20,32,50,0.97) 0%, rgba(6,10,17,0.99) 100%)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" }) }}>
+        {meczDnia && meczDnia.rola !== "poza" ? (
+          <Pressable testID="zagraj-mecz" onPress={zagrajNaZywo} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Zagraj mecz z oczu zawodnika" style={[st.przycisk, { flex: 1.2, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, justifyContent: "center", backgroundColor: "#1d5a2c" }]}>
+            <Text style={[st.przyciskTekst, { color: "#fff", fontSize: 14 }]} numberOfLines={1}>{meczDnia.rola === "lawka" ? "👁 Mecz (ławka)" : "👁 Zagraj mecz"}</Text>
+          </Pressable>
+        ) : null}
         <Pressable onPress={doMeczu} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Do następnego meczu" style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, opacity: pracuje ? 0.6 : 1 }]}>
           {pracuje === "mecz" ? <ActivityIndicator color={K.akcent} /> : <Text style={[st.przyciskDrugiTekst, { fontSize: 14 }]} numberOfLines={1}>⏩ Do meczu</Text>}
         </Pressable>
@@ -130,6 +147,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
           {pracuje === "dzien" ? <ActivityIndicator color={K.naZlocie} /> : <Text style={st.przyciskTekst} numberOfLines={1}>Dalej ›</Text>}
         </Pressable>
       </View>}
+      {naZywo ? <MeczNaZywo s={s} para={naZywo.para} puchar={naZywo.puchar} zawodnikId={z.id} onAnuluj={() => { setNaZywo(null); odswiez(); }} onKoniec={koniecNaZywo} /> : null}
       {okno ? <RaportMeczuZawodnika s={s} mecze={okno.mecze} raport={okno.raport} przewinieto={okno.przewinieto} onZamknij={() => setOkno(null)} /> : null}
     </View>
   );
