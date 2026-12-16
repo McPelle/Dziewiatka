@@ -19,6 +19,16 @@ def jest_zaslepka(b: bytes, licznik: Counter) -> bool:
     return im.std() < 6  # jednolity kwadrat
 
 
+def bez_dziur(im: Image.Image) -> Image.Image:
+    """Białe pola WEWNĄTRZ herbu (pole tarczy, obwódka, tło napisu), które źródło miało już przezroczyste albo które
+    wycięto razem z tłem, wracają jako biel; przezroczyste zostaje tylko tło połączone z krawędzią obrazu.
+    Logika i progi: scripts/herby-dziury/napraw.py (strażnik: scripts/herby-dziury/tester.ts)."""
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("herby_dziury_napraw", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../herby-dziury/napraw.py"))
+    m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    return m.bez_dziur(im)
+
+
 def _premul_resize(im: Image.Image, size):
     a = np.array(im).astype(np.float64); al = a[..., 3:4] / 255
     pm = np.concatenate([a[..., :3] * al, a[..., 3:4]], -1)
@@ -58,6 +68,8 @@ def wytnij(b: bytes, bok=256) -> Image.Image | None:
     a[..., 3] = np.where(miekkie, np.minimum(a0, np.clip((255 - jas) * 255 // 55, 60, 255)), a[..., 3])
     if (a[..., 3] > 3).sum() < 0.08 * h * w:
         return None  # prawie nic nie zostało — to nie herb
+    # zalewanie od krawędzi nie dotyka dziur, które źródło miało już przezroczyste (biel wycięta wcześniej) — wracają jako biel
+    a = np.array(bez_dziur(Image.fromarray(a.astype(np.uint8), "RGBA"))).astype(np.int32)
     ys, xs = np.where(a[..., 3] > 3)
     a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     out = Image.fromarray(a.astype(np.uint8), "RGBA")
