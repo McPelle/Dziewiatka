@@ -6,6 +6,8 @@
 import { roznica } from "./wspolne";
 
 export const REKAWICZKI_CZARNE = "#111111", REKAWICZKI_BIALE = "#f2f2f2";
+/** Zapasowe barwy rękawiczek, gdy czarne i białe zlewają się z rękawem lub termo: szare, neonowe, pomarańczowe, turkusowe. */
+export const REKAWICZKI_ZAPASOWE = ["#8a8f96", "#d7ff1f", "#ff7a00", "#00c8e6"];
 /** Minimalna różnica kolorów (suma |ΔR|+|ΔG|+|ΔB|, 0–765) rękawiczki od rękawa — „wyraźnie inny” także na telefonie i w mroku. */
 export const KONTRAST_REKAWICZEK = 170;
 
@@ -15,7 +17,9 @@ export const kontrastRekawiczek = (kolor: string, widoczne: string[]) => Math.mi
 /** Pierwszy kandydat (w kolejności preferencji) wyraźnie inny niż widoczne kolory; gdy żaden — najbardziej kontrastowy
  *  z kandydatów, czarnej i białej. Deterministyczne (kolejność kandydatów = nawyk z DNA). */
 export function kolorKontrastowy(kandydaci: (string | undefined | null)[], widoczne: string[]): string {
-  const k = [...kandydaci.filter((x): x is string => !!x), REKAWICZKI_CZARNE, REKAWICZKI_BIALE];
+  // 16.12: termo zawsze w kolorze koszulki — przy rękawie w innej barwie (np. biały rękaw, ciemna koszulka) ani czerń, ani biel
+  // nie muszą odstawać od obu; wtedy szare, potem jaskrawe (realne rękawiczki zawodników) — nigdy zlane z rękawem/termo.
+  const k = [...kandydaci.filter((x): x is string => !!x), REKAWICZKI_CZARNE, REKAWICZKI_BIALE, ...REKAWICZKI_ZAPASOWE];
   const ok = k.find((x) => kontrastRekawiczek(x, widoczne) >= KONTRAST_REKAWICZEK);
   return ok ?? k.reduce((a, b) => (kontrastRekawiczek(b, widoczne) > kontrastRekawiczek(a, widoczne) ? b : a));
 }

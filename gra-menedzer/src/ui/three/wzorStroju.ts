@@ -4,7 +4,7 @@
 // tył — lustrzanie (widz patrzy na plecy). Wzór (pasy, obręcze, szarfa, połówki, szachownica, rękawy), herb, logo producenta,
 // sponsorzy (wersja jednokolorowa z logoSponsora — nadruk w kontrze do materiału), naszywka ligi, nazwisko i numer.
 // Shader rzutuje panel na tkaninę: nadruk dostaje fałdy, splot i światło materiału (wtopiony, nie naklejony).
-import { kolorBielizny } from "../../engine/generatorUbioru";
+import { kolorRekawa } from "../../engine/generatorUbioru";
 import { jestKodemKolnierza, krojBazowyZKodu } from "../../engine/generatorKolnierzy/kod";
 import { ukladPiersi } from "./ukladPiersi";
 export { ukladPiersi, kolizjePiersi, KOLNIERZ_PRZOD, type ProstokatPiersi } from "./ukladPiersi";
@@ -335,7 +335,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
 // zewnętrzna strona; na lewym rękawie kąt rośnie w lewo, żeby napisy czytały się z zewnątrz), oś pionowa — odległość od barku
 // (0 … REKAW.TL m). Co i gdzie — WYŁĄCZNIE z planu engine/generatorNaszywek/rekawy.ts (planRekawow), ten sam w testerze.
 /** Kolor rękawa koszulki (wzór „rękaw” i połówki — kolor dodatkowy). */
-export function kolorRekawaProjektu(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad">): string { return kolorBielizny({ koszulka: p.baza, dodatek: p.dodatek, wzor: p.wzor, spodenki: p.baza, getry: p.baza, rekaw: p.wyglad?.rekawy?.kolor }).termo; } // jedno źródło: generatorUbioru.kolorBielizny
+export function kolorRekawaProjektu(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad">): string { return kolorRekawa({ koszulka: p.baza, dodatek: p.dodatek, wzor: p.wzor, spodenki: p.baza, getry: p.baza, rekaw: p.wyglad?.rekawy?.kolor }); } // jedno źródło: generatorUbioru.kolorRekawa
 /** Wejście planu rękawów z projektu stroju. */
 export function wejscieRekawow(p: ProjektStroju): WejscieRekawow {
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
