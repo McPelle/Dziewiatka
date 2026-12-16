@@ -1,6 +1,6 @@
 // Widok meczu w 3D: postacie biegające za akcją, piłka po torze z łukami, bramkarze, sędzia i asystenci,
 // realizacja jak w TV (kamera z boku / zza bramki / z góry / zbliżenie, automatyczny reżyser), powtórka gola w zwolnionym
-// tempie, poświata reflektorów (bloom), głębia ostrości przy zbliżeniach, pogoda (deszcz, śnieg = pomarańczowa piłka, mgła),
+// tempie, poświata reflektorów (bloom), głębia ostrości przy zbliżeniach, pogoda (deszcz, śnieg — piłka zimowa wg decyzji sędziego, mgła),
 // kibice reagujący na akcje i dźwięk przestrzenny.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MeczR } from "../../engine/generatorReprezentacji";
@@ -13,10 +13,10 @@ import { stanReprezentacji } from "../../engine/generatorReprezentacji";
 import { kodKraju } from "../../engine/generatorSwiataReprezentacji";
 import type { NaszywkiProjektu } from "./wzorStroju";
 import type { RolaSztabuLawki } from "../../engine/generatorUbioru";
-import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
+import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { strojeMeczuKadry } from "../reprezentacje/strojeKadryMecz";
 import { dzisiaj } from "../../engine/dzien";
-import { pilkaDlaTozsamosci, pilkaRozgrywek, type PilkaMeczu } from "../../engine/pilki"; // łatka 1.11.2: oficjalna piłka rozgrywek 2026/27
+import { decyzjaPilkiZimowej, pilkaDlaTozsamosci, pilkaRozgrywek, type PilkaMeczu } from "../../engine/pilki"; // łatka 1.11.2: oficjalna piłka rozgrywek 2026/27
 import { materialPilki } from "./pilkaTekstura";
 import { uriLogoOprawy } from "../logoOprawy";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
@@ -41,9 +41,10 @@ import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
 import { uriObrazka } from "./Konferencja3D";
 import type { PozycjaSzczegolowa, StanGry } from "../../engine/types";
+import { napisNaKoszulce } from "../../engine/napisKoszulki"; // łatka 1.12: napis nad numerem wybrany przez zawodnika (przepisy szczebla meczu)
 import type { StrojeMeczu } from "../strojeDane";
 import { DL, SZ, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
-import { kartkiSztabuTeraz, oprawaMeczuLive, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
+import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
 import { jestSpiker, spikerDoliczony, spikerFrekwencja, spikerKarny, spikerKoniec, spikerPirotechnika, spikerPowitanie, spikerPrzerwa, spikerZmiana } from "../../engine/spiker";
 import { mow } from "./glos";
 import { widokMurawy } from "../../engine/murawa/hak";
@@ -118,7 +119,7 @@ import { planOtoczeniaMeczu, nowyRezyserTrybun, wierzchLawki, miejscePodajacego,
 import { aparatFoto, racaNaMurawie, rekwizytyPrzyBoisku, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
 const uriHerbuKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]); // #1160: herb własny (fikcyjne nowe kluby, klub gracza) przed plikiem
 
-export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "obrot" | "trybuna";
+export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "zawodnikGora" | "obrot" | "trybuna"; // 2.0.3: „zawodnikGora” — z góry nad śledzonym zawodnikiem
 export interface Ustawienia3D { noc: boolean; pogoda: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie: number; lekka: boolean; derby?: boolean; pusto?: boolean; godz?: string; wieczor?: boolean }
 
 const WX = (x: number) => (x / 100 - 0.5) * DL, WZ = (y: number) => (y / 100 - 0.5) * SZ;
@@ -146,7 +147,7 @@ export interface MeczZewn3D {
   /** opis meczu dla generatora naszywek/reklam (rodzaj „reprezentacja”, repr, kraj, kat) — per strona */ opis?: { dom?: MeczOpis; gosc?: MeczOpis };
 }
 
-export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej, meczKadry, zewn, onKoniecSekwencji, onPowtorka, onBlad, onGol, aktywny = true, powtorkaAkcji = null, spiker: spikerWl = true }: {
+export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej, meczKadry, zewn, onKoniecSekwencji, onPowtorka, onBlad, onGol, aktywny = true, powtorkaAkcji = null, spiker: spikerWl = true, sledz }: {
   s: StanGry; m: MeczLive; wersja: number; predkosc: number; kamera: Kamera; ust: Ustawienia3D; stroje: StrojeMeczu;
   onKoniecSekwencji: () => void; onPowtorka: (p: boolean) => void; onBlad: () => void;
   /** false = scena wstrzymana (np. szatnia 3D w przerwie — jeden kontekst WebGL naraz rysuje). */
@@ -158,12 +159,14 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
   meczKadry?: MeczR;
   /** Mecz świata reprezentacji (pogoda, sędziowie, naszywki) — MeczNaZywo przekazuje z MeczSwiata. */
   zewn?: MeczZewn3D;
+  /** 2.0.3: śledzony zawodnik (mecz z oczu zawodnika / „śledź zawodnika” menedżera) — kamera zawodnika i wyróżnienie na murawie */
+  sledz?: string | null;
 }) {
   const stroje = useMemo(() => (meczKadry ? strojeMeczuKadry(meczKadry, strojeWej) : strojeWej), [meczKadry, strojeWej]);
   const host = useRef<any>(null);
-  const stan = useRef({ predkosc, kamera, wersja: -1, onKoniecSekwencji, onPowtorka, aktywny, powtorkaAkcji, onGol });
+  const stan = useRef({ predkosc, kamera, wersja: -1, onKoniecSekwencji, onPowtorka, aktywny, powtorkaAkcji, onGol, sledz });
   stan.current.predkosc = predkosc; stan.current.kamera = kamera; stan.current.onKoniecSekwencji = onKoniecSekwencji; stan.current.onPowtorka = onPowtorka;
-  stan.current.aktywny = aktywny; stan.current.powtorkaAkcji = powtorkaAkcji; stan.current.onGol = onGol;
+  stan.current.aktywny = aktywny; stan.current.powtorkaAkcji = powtorkaAkcji; stan.current.onGol = onGol; stan.current.sledz = sledz;
   const [proba, setProba] = useState(0); // odbudowa sceny po utracie kontekstu WebGL (iPhone przy braku pamięci)
   const sterowanie = useRef<{ nowaSekwencja: () => void; stroje?: (st: StrojeMeczu) => void } | null>(null);
   // oba modele: piłkarz i cywil (trener, sztab, służby) — bez modelu cywila sztab powstawał jako postać zastępcza w stroju meczowym
@@ -198,6 +201,11 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     const strataKontekstu = (e: Event) => { e.preventDefault(); anul = true; cancelAnimationFrame(raf); setTimeout(() => { if (proba >= 2) onBlad(); else setProba((p) => p + 1); }, 600); };
     cv.addEventListener("webglcontextlost", strataKontekstu);
     const scena = new THREE.Scene();
+    // 2.0.3: wyróżnienie śledzonego zawodnika — pulsujący pierścień na murawie i znacznik nad głową (widoczne w każdej kamerze)
+    const pierscienSl = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.86, 40), new THREE.MeshBasicMaterial({ color: 0xffd84d, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+    pierscienSl.rotation.x = -Math.PI / 2; pierscienSl.renderOrder = 3; pierscienSl.visible = false; scena.add(pierscienSl);
+    const znacznikSl = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.42, 4), new THREE.MeshBasicMaterial({ color: 0xffd84d, transparent: true, opacity: 0.95, depthWrite: false }));
+    znacznikSl.rotation.x = Math.PI; znacznikSl.visible = false; scena.add(znacznikSl);
     const cam = new THREE.PerspectiveCamera(34, W() / H(), 0.5, 900); cam.position.set(0, 30, SZ / 2 + 52); cam.lookAt(0, 0, 0);
     const godzMeczu = parseInt((ust.godz ?? "").split(":")[0], 10); let wieczor = ust.wieczor ?? (!ust.noc && godzMeczu >= 17);
     // studio obrazu meczu (scripts/studio-meczu): obraz „TV” (światło z daty gry, obiektyw, ruch wtórny, reżyseria) albo „przed” do porównań;
@@ -265,8 +273,9 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     const tozS = (() => { try { return oprR ?? (zewn?.opis?.dom ? (() => { const r = rozgrywkiMeczu(s, zewn.opis!.dom!, kd.id); return r.rodzaj === "reprezentacja" ? tozsamoscReprezentacji(r, null) : undefined; })() : undefined); } catch { return undefined; } })();
     // łatka 1.11.2: piłka meczowa wg rozgrywek (engine/pilkaRozgrywek) — ta sama reguła co relacja (realizmMeczu/pogodaLive) i podgląd
     const pm: PilkaMeczu = (() => { try { return tozS ? pilkaDlaTozsamosci(s, tozS, kd.id) : pilkaRozgrywek({ klucz: "sparing", rodzaj: "sparing", poziom: m.poziom, zpn: "", nazwa: "" }, {}); } catch { return pilkaRozgrywek({ klucz: "sparing", rodzaj: "sparing", poziom: m.poziom, zpn: "", nazwa: "" }, {}); } })();
-    // zimowa (pomarańczowa): przy śniegu w scenie albo gdy silnik meczu ogłosił piłkę zimową (realizm.pogoda.pilkaZimowa — ta sama nazwa w relacji)
-    const zimaP = ust.pogoda === "snieg" || !!m.realizm?.pogoda?.pilkaZimowa;
+    // piłka zimowa (łatka 1.11.3): decyzja sędziego z silnika meczu (realizmMeczu.pilkaZimowaMeczu → pilkaRozgrywek/zima — ta sama
+    // w relacji, podglądzie i obu karierach); mecz świata bez danych boiska — ta sama funkcja z pogody sceny
+    const zimaP = (zewn ? undefined : pilkaZimowaMeczu(s, m)) ?? decyzjaPilkiZimowej({ widok3d: ust.pogoda }).zimowa;
     const jakoscP = ust.lekka ? 0 : 2;
     const opSt: OprawaStadionu3D | undefined = (() => { try {
       const opisM = zewn?.opis?.dom ?? (meczKadry ? { rodzaj: "reprezentacja", nazwa: meczKadry.faza, kat: meczKadry.kat } as MeczOpis : m);
@@ -425,7 +434,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
         const z = s.zawodnicy[id];
         const br = z?.poz === "BR";
         const k = br ? stroje[sd].br : stroje[sd].pole;
-        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd]), ...ubiorPogodowy(id, br, k.baza, k.dodatek, sd) });
+        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z ? napisNaKoszulce(z, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), zawszeNapis: true }) : undefined, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd]), ...ubiorPogodowy(id, br, k.baza, k.dodatek, sd) });
         { const pt = projektDruzyny(sd, br, id === kapitanSd[sd]), tR = rekawyTex.get(`${sd}|${br}|${id === kapitanSd[sd]}`); if (pt && tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         { const ub = ubiory.get(id); if (ub) warstwyPoUtworzeniu(p.rig, ub); }
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
@@ -578,7 +587,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       const kTr = sd === "dom" ? m.dom.klubId : m.gosc.klubId;
       const ubT = ubiorSztabuSd(sd, "trener", kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`);
       const t = stworzPostac({ dna: dnaTreneraKlubu(s, kTr), budowa: kTr !== s.mojKlub && s.kluby[kTr] ? budowaTreneraKlubu(s.kluby[kTr]) : undefined, rola: "trener", osoba: kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka, ...(ubT ? opcjePostaciSztabu(ubT, odzSd(sd)) : {}) });
-      if (ubT) dodajAkcesoriaSztabu(t, ubT);
+      if (ubT) { dodajAkcesoriaSztabu(t, ubT); dodajCzapkeISzalik(t, ubT); } // 1.12: czapka i szalik (kreator menedżera / pogoda)
       t.g.position.set(sd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); t.g.rotation.y = Math.PI; if (t.rig) t.rig.maniera = true; scena.add(t.g); return { t, sd };
     });
     // sędzia techniczny przy linii środkowej z elektroniczną tablicą (doliczony czas, numery przy zmianach)
@@ -2185,6 +2194,12 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (stad.tablica) { const bie = (id: string) => m.gole.filter((g) => g.min >= m.min && g.klubId === id).length; stad.tablica(s.kluby[m.dom.klubId]?.skrot ?? "GOSP", s.kluby[m.gosc.klubId]?.skrot ?? "GOŚĆ", Math.max(golTab[0], m.gd - bie(m.dom.klubId)), Math.max(golTab[1], m.gg - bie(m.gosc.klubId)), m.min, m.karne ? `${m.karne.d.filter(Boolean).length}:${m.karne.g.filter(Boolean).length}` : undefined, oprR ? { tlo: oprR.paleta.tlo, akcent: oprR.paleta.akcent, wynikTlo: oprR.paleta.wynikTlo, wynikTekst: oprR.paleta.wynikTekst, napis: oprR.krotka + (oprR.faza ? ` · ${oprR.faza}` : ""), zegar: zegarBelki } : undefined); }
       if (opadyU) opadyU.value = czas;
       uFlagi.value = czas * (1 + Math.min(1, doping) * 0.6);
+      // ——— 2.0.3: śledzony zawodnik (oba tryby) — wybór z UI, pierścień i znacznik ———
+      if (stan.current.sledz !== undefined && sledzony() !== (stan.current.sledz ?? null)) ustawSledzonego(stan.current.sledz ?? null);
+      { const slId = stan.current.sledz ? sledzony() : null, ps = slId ? postacie.get(slId) : undefined, wid = !!ps && ps.g.visible && powtorka <= 0;
+        pierscienSl.visible = wid; znacznikSl.visible = wid && stan.current.kamera !== "zawodnik";
+        if (wid) { const puls = 1 + Math.sin(czas * 5) * 0.08; pierscienSl.position.set(ps!.g.position.x, 0.035, ps!.g.position.z); pierscienSl.scale.set(puls, puls, puls);
+          znacznikSl.position.set(ps!.g.position.x, 2.55 + Math.sin(czas * 3) * 0.08, ps!.g.position.z); znacznikSl.rotation.y = czas * 1.5; } }
       // ——— kamera (reżyser) ———
       rezT -= dt; zblizenieT = Math.max(0, zblizenieT - dt);
       if (przebitka) { if ((przebitka.czekaj ?? 0) > 0) przebitka.czekaj = (przebitka.czekaj ?? 0) - dt; else { przebitka.t -= dt; if (przebitka.t <= 0) przebitka = przebitka.potem ?? null; } }
@@ -2250,6 +2265,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         else { camPoz.set(bx - Math.sign(bx || 1) * 12, 6, bz + 16); camCel.set(bx, 1, bz); } // nikogo na boisku (prezentacja, przerwa) — kadr na piłkę zamiast starego położenia kamery
       }
       else if (tryb === "gora") { camPoz.set(bx * 0.4, 105, 18); camCel.set(bx * 0.4, 0, 0); }
+      else if (tryb === "zawodnikGora") { // 2.0.3: z góry nad śledzonym zawodnikiem (widać jego strefę, rywala i kolegów); bez śledzonego — nad piłką
+        const sl = sledzony(), ps = sl ? postacie.get(sl) : undefined, px = ps && ps.g.visible ? ps.g.position.x : bx, pz = ps && ps.g.visible ? ps.g.position.z : bz;
+        const cx = px * 0.75 + bx * 0.25, cz = pz * 0.75 + bz * 0.25; camPoz.set(cx, 30, cz + 11); camCel.set(cx, 0, cz); }
       else { camPoz.set(bx - Math.sign(bx || 1) * 12, 10, bz + 19); camCel.set(bx, 1, bz); }
       const fovInny = tryb === "szyna" ? 19 : tryb === "odwrotna" ? 24 : tryb === "pajak" ? 40 : tryb === "lawkaTV" || tryb === "trybunaTV" ? 28 : 34;
       if (tryb !== "tv" && tryb !== "auto" && Math.abs(cam.fov - fovInny) > 0.05) { cam.fov += (fovInny - cam.fov) * Math.min(1, dtReal * (tryb === "szyna" ? 8 : 3)); cam.updateProjectionMatrix(); }
@@ -2268,7 +2286,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       bokeh.enabled = jakosc >= 3 && (powtorka > 0 || (tvObraz && zblizenie && celebracja > 0));
       if (bokeh.enabled) { const u = bokeh.uniforms as any; u.focus.value = cam.position.distanceTo(tryb === "lawkaTV" || tryb === "trybunaTV" ? celKamery : pilka.position); u.aperture.value = tryb === "szyna" ? 0.0003 : 0.00012; }
       // obraz TV: kaskada cieni wokół kadru, ruch kamery na ekranie (rozmycie panoramy), czas obiektywu
-      if (osw) osw.aktualizuj(celKamery, tryb === "gora" ? 75 : zblizenie || tryb === "zawodnik" ? 18 : tryb === "bramka" ? 38 : 40, czas, jakosc, cam);
+      if (osw) osw.aktualizuj(celKamery, tryb === "gora" ? 75 : tryb === "zawodnikGora" ? 30 : zblizenie || tryb === "zawodnik" ? 18 : tryb === "bramka" ? 38 : 40, czas, jakosc, cam);
       pogStudio?.aktualizuj(czas, cam, celKamery);
       // dźwięk przestrzenny: słuchacz = kamera (co 3. klatkę; po cięciu od razu)
       if (klatkaNr % 3 === 0 || ciecie) { _kamD[0] = cam.position.x; _kamD[1] = cam.position.y; _kamD[2] = cam.position.z; _celD[0] = celKamery.x; _celD[1] = celKamery.y; _celD[2] = celKamery.z; ustawKamereDzwieku(_kamD, _celD); }

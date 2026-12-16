@@ -21,6 +21,7 @@ import { zmienRelacje } from "./relacje";
 import { minutyZawodnika } from "./decyzja";
 import { charakterOsoby } from "../charakter";
 import { rozmowaOProsbe, type FaktyProsby, type LiniaRozmowy } from "../generatorRozmow/szatnia";
+import { ocenaRozmowyKontraktowej, skutekRozmowyKontraktowej } from "../kontrakty/rozmowy";
 
 export const NAZWA_TONU: Record<TonProsby, string> = { spokojnie: "Spokojnie, z argumentami", stanowczo: "Stanowczo", ultimatum: "Ultimatum" };
 export const NAZWA_ROLI_PROSBY: Record<RolaProsby, string> = { kapitan: "Opaska kapitana", karne: "Wykonawca rzutów karnych", wolne: "Wykonawca rzutów wolnych", rozne: "Wykonawca rzutów rożnych", lider: "Większa rola w drużynie" };
@@ -30,6 +31,8 @@ const sig = (x: number) => 1 / (1 + Math.exp(-x));
 const zaufanie = (z: Zawodnik) => z.relacja ?? 60;
 
 export function nazwaProsby(p: ProsbaZawodnika): string {
+  if (p.temat === "transfer") return "Zgoda na transfer";
+  if (p.temat === "kontrakt") return "Nowy kontrakt";
   return p.temat === "minuty" ? "Więcej minut" : p.temat === "pozycja" ? `Przekwalifikowanie: ${ETYKIETA_POZ[p.poz].toLowerCase()}` : NAZWA_ROLI_PROSBY[p.rola];
 }
 
@@ -106,6 +109,10 @@ export function ocenProsbe(s: StanGry, zid: string, p: ProsbaZawodnika, ton: Ton
     baza = -0.3;
     arg.push(fit >= 0.85 ? "+ pozycja bliska Twojej" : fit <= 0.5 ? "− zupełnie inna pozycja — długa nauka" : "± pozycja w zasięgu, nauka potrwa");
     if (potrzeba > 0) arg.push("+ drużynie brakuje zawodników na tej pozycji"); else if (potrzeba < -1) arg.push("− na tej pozycji jest tłok");
+  } else if (p.temat === "transfer" || p.temat === "kontrakt") {
+    // 2.0.2: rozmowa z trenerem i zarządem o przyszłości (kontrakty/ocenaRozmowyKontraktowej — ten sam model w obu trybach)
+    const o = ocenaRozmowyKontraktowej(s, z, p.temat);
+    m = o.x; baza = 0; arg.push(...o.arg); if (o.blokada) blokada = o.blokada;
   } else if (p.rola === "kapitan") {
     const h = hierarchiaKapitanow(s, kid);
     if (h[0] === zid) blokada = "Już nosisz opaskę kapitana.";
@@ -196,6 +203,8 @@ export function zastosujDecyzjeProsby(s: StanGry, zid: string, p: ProsbaZawodnik
       const e = ustawNaukePozycji(s, zid, p.poz);
       if (e) { d = "odmowa"; skutki.push(`Sztab nie może teraz prowadzić przekwalifikowania: ${e}`); }
       else skutki.push(`Start przekwalifikowania na pozycję: ${ETYKIETA_POZ[p.poz].toLowerCase()} (postęp co trening, wynik zależy od wieku i bliskości pozycji).`);
+    } else if (p.temat === "transfer" || p.temat === "kontrakt") {
+      skutki.push(...skutekRozmowyKontraktowej(s, z, p.temat));
     } else if (p.rola === "kapitan") {
       const kid = z.klubId ?? s.mojKlub; const h = hierarchiaKapitanow(s, kid);
       const stary = h[0];
@@ -264,6 +273,8 @@ export function prosbaZawodnika(s: StanGry, zid: string): ProsbaZawodnika | null
     const ob = wykonawca(s, rodzaj);
     if (z.poz !== "BR" && ob && ob !== zid && s.zawodnicy[ob] && OCENA_SFG[rodzaj](z) >= OCENA_SFG[rodzaj](s.zawodnicy[ob]) + 4) return { temat: "rola", rola: rodzaj };
   }
+  if (z.prosiOTransfer && !z.wystawiony && z.morale < 45) return { temat: "transfer" }; // 2.0.2
+  if (z.kontraktTyp !== "amator" && z.kontraktDo <= s.sezon && s.kolejka >= 8 && z.morale >= 50 && !(s.negocjacje ?? []).some((n) => n.zawodnikId === zid && n.etap !== "zakonczona" && n.etap !== "zerwana")) return { temat: "kontrakt" }; // 2.0.2
   if (!s.taktyka.sklad.includes(zid) && !z.obietnica && z.morale < 60 && ocenaNaMecz(z) >= Math.min(...s.taktyka.sklad.map((id) => s.zawodnicy[id]).filter((y) => y && y.poz === z.poz).map(ocenaNaMecz), 999) - 1) return { temat: "minuty" };
   return null;
 }

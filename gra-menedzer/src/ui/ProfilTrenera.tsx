@@ -1,4 +1,6 @@
 // Edycja profilu trenera gracza + licencja trenerska (ważność, uprawnienia na szczeblach, doszkalanie) wg realiów PZPN.
+import { KreatorMenedzera } from "./trener/KreatorMenedzera";
+import { STROJE_LAWKI, STYLE_PRACY } from "../engine/kreatorMenedzera";
 import { wiekTreneraGracza } from "./wiekOsoby";
 import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
@@ -29,6 +31,7 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
   const [narod, setNarod] = useState(s.trenerNarodowosc ?? "Polska"); const [pilkarz, setPilkarz] = useState(s.trenerBylyPilkarz ?? "");
   const [wzr, setWzr] = useState(s.trenerWzrost ? String(s.trenerWzrost) : ""); const [kg, setKg] = useState(s.trenerWaga ? String(Math.round(s.trenerWaga)) : "");
   const [info, setInfo] = useState<string | null>(null);
+  const [kreator, setKreator] = useState(false);
   if (!widoczny) return null;
   const lic = stanLicencji(s); const upr = uprawnieniaLicencji(s); const nast = nastepnaLicencja(s);
   const zapisz = () => {
@@ -53,6 +56,11 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
                 <BudowaInfo b={budowaTreneraGracza(s)} maly />
               </View>
             </View>
+            {/* łatka 1.12: kreator menedżera — wygląd (DNA, starzenie, 3D 360°), strój na ławkę, licencja, przeszłość, styl pracy */}
+            <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12 }]} onPress={() => setKreator(true)} accessibilityRole="button">
+              <Text style={st.przyciskTekst}>🧥 Kreator menedżera — wygląd, ławka, licencja, styl</Text>
+            </Pressable>
+            {s.trenerProfil ? <Text style={[st.maly, { marginTop: 4 }]}>Styl: {STYLE_PRACY[s.trenerProfil.styl]?.et ?? "—"} · strój na ławkę: {STROJE_LAWKI.find(([v]) => v === s.trenerProfil?.strojLawka.gora)?.[1] ?? "wg szczebla"}</Text> : null}
             <Text style={[st.naglowek, { marginTop: 14 }]}>Dane osobowe</Text>
             <Text style={st.maly}>Twoje dane w karierze — widoczne w protokołach meczowych, konferencjach i kronice klubu.</Text>
             <Pole et="Imię" v={imie} set={setImie} />
@@ -87,6 +95,7 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
           </ScrollView>
         </View>
       </View>
+      {kreator ? <KreatorMenedzera s={s} onZamknij={() => setKreator(false)} onZapisano={() => { setImie(s.trener.split(" ")[0] ?? ""); setNazwisko(s.trener.split(" ").slice(1).join(" ")); setDataUr(s.trenerDataUr ?? ""); setInfo("✔ Menedżer zapisany — nowy wygląd na ławce, w szatni i na konferencjach."); odswiez(); }} /> : null}
     </Modal>
   );
 }

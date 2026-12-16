@@ -17,7 +17,7 @@ import { RozmowaWidok } from "../szatnia/RozmowaWidok";
 import { komunikat } from "../okna";
 import { K, st, CZCIONKA } from "../styl";
 
-type Temat = "minuty" | "pozycja" | "rola";
+type Temat = "minuty" | "pozycja" | "rola" | "transfer" | "kontrakt";
 const DEC_KOLOR: Record<string, string> = { zgoda: "#3fd47f", obietnica: "#ffce47", odmowa: "#ff6470" };
 const DEC_NAZWA: Record<string, string> = { zgoda: "ZGODA", obietnica: "OBIETNICA", odmowa: "ODMOWA" };
 
@@ -37,7 +37,7 @@ export function SzatniaZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => vo
   const [wynik, setWynik] = useState<{ p: string; w: WynikProsby } | null>(null);
   const [kolega, setKolega] = useState<string | null>(null);
   const [gest, setGest] = useState<RodzajGestu>("rozmowa");
-  const prosba: ProsbaZawodnika = temat === "minuty" ? { temat } : temat === "pozycja" ? { temat, poz: poz ?? pozycje[0] } : { temat, rola };
+  const prosba: ProsbaZawodnika = temat === "minuty" || temat === "transfer" || temat === "kontrakt" ? { temat } : temat === "pozycja" ? { temat, poz: poz ?? pozycje[0] } : { temat, rola };
   const ocena = seniorzy && (temat !== "pozycja" || poz) ? ocenProsbe(s, z.id, prosba, ton) : null;
   const dni = dniDoRozmowy(s, z.id);
   const rozmawiaj = () => {
@@ -56,6 +56,8 @@ export function SzatniaZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => vo
             <Chip t="Więcej minut" on={temat === "minuty"} na={() => setTemat("minuty")} />
             <Chip t="Zmiana pozycji" on={temat === "pozycja"} na={() => setTemat("pozycja")} />
             <Chip t="Rola w drużynie" on={temat === "rola"} na={() => setTemat("rola")} />
+            <Chip t="Nowy kontrakt" on={temat === "kontrakt"} na={() => setTemat("kontrakt")} />
+            <Chip t="Zgoda na transfer" on={temat === "transfer"} na={() => setTemat("transfer")} />
           </View>
           {temat === "pozycja" ? <View style={{ flexDirection: "row", flexWrap: "wrap" }}>{pozycje.map((p) => <Chip key={p} t={ETYKIETA_POZ[p]} on={poz === p} na={() => setPoz(p)} />)}</View> : null}
           {temat === "rola" ? <View style={{ flexDirection: "row", flexWrap: "wrap" }}>{(Object.keys(NAZWA_ROLI_PROSBY) as RolaProsby[]).map((r) => <Chip key={r} t={NAZWA_ROLI_PROSBY[r]} on={rola === r} na={() => setRola(r)} />)}</View> : null}

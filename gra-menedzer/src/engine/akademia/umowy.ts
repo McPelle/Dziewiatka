@@ -86,7 +86,7 @@ export function tydzienAgentow(s: StanGry, st: StanAkademii, r: () => number): v
   st.agenci = st.agenci.filter((a) => s.zawodnicy[a.zid] && k.juniorzy?.includes(a.zid) && st.umowy[a.zid]?.typ !== "zawodowa");
   if (st.ostAgent != null && st.tyg - st.ostAgent < 6) return;
   const prog = k.poziom <= 2 ? 74 : k.poziom <= 4 ? 64 : 56;
-  const kand = (k.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z && z.wiek >= 14 && z.wiek <= 17 && z.potencjal >= prog && st.umowy[z.id]?.typ !== "zawodowa" && !st.agenci.some((a) => a.zid === z.id));
+  const kand = (k.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z && z.id !== s.karieraZawodnika?.zawodnikId && z.wiek >= 14 && z.wiek <= 17 && z.potencjal >= prog && st.umowy[z.id]?.typ !== "zawodowa" && !st.agenci.some((a) => a.zid === z.id));
   if (!kand.length || r() > 0.14) return;
   const z = kand.sort((a, b) => b.potencjal - a.potencjal)[0];
   const t = nowaTozsamosc(s, k, `akademia:agent:${k.id}:${++st.licznik}`, { wiek: 30 + Math.floor(r() * 25), rola: "sztab" });
@@ -110,6 +110,7 @@ export function odejsciaPoSezonie(s: StanGry, st: StanAkademii, ekw: FunkcjaEkwi
   for (const a of [...st.agenci]) {
     const z = s.zawodnicy[a.zid];
     if (!z || !k.juniorzy?.includes(z.id) || st.umowy[z.id]?.typ === "zawodowa" || a.presja < 70) continue;
+    if (z.id === s.karieraZawodnika?.zawodnikId) continue; // 2.0.2: zawodnik kariery sam decyduje (oferty i agent — engine/kontrakty)
     if (losDna(haszDna(`odejscie|${a.id}|${s.sezon}`))() > (a.presja - 45) / 60) { a.presja -= 20; continue; } // rodzice jeszcze się wahają — zostaje na kolejny sezon
     if (a.zagr && z.wiek < 16) continue; // za granicę dopiero od 16 lat (UE/EOG)
     const cel = a.klub ? Object.values(s.kluby).find((c) => c.nazwa === a.klub && c.zawodnicy.length < 30) : undefined;

@@ -1,17 +1,17 @@
 # Parytet trybów: kariera menedżera ↔ kariera zawodnika (inwentaryzacja)
 
 Stan po łatce **„Parytet A–Z”** (gałąź `claude/parytet-az`). Pierwsza inwentaryzacja powstała na 2.0.0 (HEAD `5be6b41`);
-tabele poniżej mają już stan po A–Z: każdy wiersz jest „działa”, „nie dotyczy” albo „czeka na …” (łatkę, która go domyka).
+tabele poniżej mają już stan po A–Z i po scaleniu wydań 2.0.4, 2.0.5, 1.11.3 i 1.12: każdy wiersz jest „działa”, „nie dotyczy” (z powodem) albo „czeka na 1.10” (dwa wiersze kibiców).
 Zasada: JEDEN SILNIK — kariera zawodnika woła te same moduły co kariera menedżera; różni się tylko to, KTO decyduje
 (w KZ drużynę prowadzi trener AI: `meczNaZywo.ts: decydujeGracz` zwraca `false`, gdy `s.karieraZawodnika` istnieje).
-Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
+Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcje 5 i 15) i działanie (sekcja 16); `--tylko 15,16` uruchamia wybrane sekcje.
 
 ## Jak czytać tabelę
 
 * **Stan w karierze zawodnika (KZ):**
   * **działa**: moduł jest wywoływany i jego wynik dociera do zawodnika (do rejestru, profilu albo ekranu KZ); w nawiasie punkt podpięcia (plik w backtickach — tester sprawdza, że istnieje i jest osiągalny z kodu KZ);
   * **nie dotyczy**: element należy wyłącznie do roli trenera lub do trybu z menu (powód w kolumnie „Co trzeba zrobić”);
-  * **czeka na 2.0.4 / 2.0.5 / 1.10 / 1.12**: element zależy od równoległej łatki (2.0.4 kontrakty `engine/kontrakty`, 2.0.5 koniec kariery `engine/koniecKariery`, 1.10 kibice, 1.12 kreatory) — podpięcie nastąpi tam, bez kopii w KZ;
+  * **czeka na 1.10**: element zależy od łatki kibiców 1.10 — podpięcie nastąpi tam, bez kopii w KZ (wiersze 2.0.4, 2.0.5 i 1.12 są już „działa” — kod jest w bazie);
   * historycznie (2.0.0) były też stany „częściowo” i „brak” — po A–Z nie ma ich w tabelach (tester traktuje je jako błąd).
 * Tło techniczne. `dalejDzienZawodnika` (`karieraZawodnika/dzien.ts`) woła pełne `dalejDzien`, więc **cały świat menedżera liczy się w KZ**. Trener AI to `s.trener`, a `s.mojKlub` to klub zawodnika. Natomiast UI KZ (`ui/zawodnik/KarieraZawodnika.tsx`) miało przed 2.0.0 tylko 5 zakładek: Profil, Tydzień, Mecze, Tabela, Dziennik (od 2.0.0 także „Świat” — patrz „Stan podpięć 2.0.0”). Ze wspólnego UI używa tylko `Tabela`, `Herb`, `Twarz` (2D) i komponentów `ds/`. Dlatego większość modułów ma stan „częściowo”: liczą się, ale gracz ich nie widzi.
 * **Łatka:** „A–Z” = domknięte w łatce Parytet A–Z. 2.0.0 to proste podpięcie bez nowych ekranów (reuse istniejącego ekranu lub komponentu, selektor, refaktor). 2.0.1 to szatnia i trener. 2.0.2 to kontrakty i transfery. 2.0.3 to mecz z oczu zawodnika. 2.0.4 to kadra, media i sponsorzy. 2.0.5 to koniec kariery. 2.0.6 to smaczki. „—” oznacza, że nic nie trzeba robić (działa) albo że element nie dotyczy zawodnika.
@@ -33,7 +33,7 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 | Przynależność terytorialna, regiony (`generatorPrzynaleznosci/`, `regiony.ts`, `zpn.ts`) | tak (kreator: województwo) | działa | nic | — |
 | Siła klubów, kalibracja, model wyniku (`silaKlubow.ts`, `kalibracja.ts`, `modelWyniku/`) | tło | działa | nic | — |
 | Branding lig, logo ligi (`generatorBrandinguLig/`, `ui/LogoLigi.tsx`) | częściowo | działa (`LogoLigi` w meczu na żywo `ui/MeczNaZywo.tsx` i we wspólnej `Tabela`) | nic | A–Z |
-| Mapa województwa (`ui/MapaWojewodztwa.tsx`, `ui/WyborRegionu.tsx`, `menu/Mapa3D.tsx`) | tak (wybór ścieżki startu) | czeka na 1.12 | wybór regionu w kreatorze zawodnika — praca kreatorów 1.12; dziś lista klubów startowych i „Zacznij w swoim klubie” | 1.12 |
+| Mapa województwa (`ui/MapaWojewodztwa.tsx`, `ui/WyborRegionu.tsx`, `menu/Mapa3D.tsx`) | tak (wybór ścieżki startu) | działa (wybór województwa i podokręgu w kreatorze `ui/zawodnik/KreatorZawodnika.tsx` — te same ścieżki `data/sciezki` co w nowej grze menedżera; rejestracja zawodnika 1.12 `ui/zawodnik/KartaRejestracji.tsx`) | nic | A–Z / 1.12 |
 | Własny klub (`wlasnyKlub.ts`, `tworzenieKlubu.ts`, `ui/KreatorKlubu.tsx`) | tak: „Zacznij w swoim klubie” | działa (ten sam kreator klubu, lustro kreatora zawodnika — patrz „Kreator klubu = lustro kreatora zawodnika”) | nic | 2.0.0 |
 
 ## 2. Puchary i UEFA
@@ -118,7 +118,7 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 | Starzenie twarzy i ciała (`generatorStarzenia/`) | tak | działa (`generatorStarzenia/` przez portret i „Pełną kartę” `ui/ProfilZawodnika.tsx`) | nic | A–Z |
 | Budowa ciała (`budowa.ts`, `budowaGra.ts`) | tak | działa (waga uzupełniana, wzrost juniora rośnie) | nic | — |
 | Karnacja (`karnacja.ts`) | tak | działa (`ui/zawodnik/wygladSchemat.ts` — wybór w edytorze wyglądu, z DNA) | nic | A–Z |
-| Włosy i tatuaże 3D (`three/wlosy`, `three/tatuaze3d.ts`) | tak | czeka na 1.12 | wybór fryzury i tatuaży w kreatorze — łatka kreatorów 1.12 | 1.12 |
+| Włosy i tatuaże 3D (`three/wlosy`, `three/tatuaze3d.ts`) | tak | działa (fryzura, długość, kolor i tatuaże w edytorze wyglądu `ui/zawodnik/wygladSchemat.ts`; render `three/tatuaze3d.ts` — wspólny z menedżerem) | nic | 1.12 |
 | Cechy charakteru (`z.cechy`, ukryte umiejętności, `charakter.ts`) | tak | działa (cechy w profilu `ui/zawodnik/KarieraZawodnika.tsx`; nadawane wspólnymi mechanizmami `generatorTalentow/profil.ts`, używane w szatni `szatnia/relacje.ts`) | nic | A–Z |
 
 ## 9. Stroje, naszywki i sprzęt
@@ -130,10 +130,10 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 | Naszywki rozgrywek (`generatorNaszywek/`, `ui/naszywki*`) | tak | działa (`ui/naszywkiObraz` w meczu na żywo `ui/MeczNaZywo.tsx`; „Świat” → „Stroje”) | nic | A–Z |
 | Reklamy na stroju (`generatorReklamStroju/`, `ui/sponsorzyStroju.ts`) | tak (nosi je) | działa (`ui/Stroje.tsx` w „Świat” → „Stroje”; koszulka w meczu 3D) | nic | A–Z |
 | Korki i sprzęt osobisty (`generatorKorkow/`, `ui/SprzetZawodnika.tsx`) | tak | działa (`ui/SprzetZawodnika.tsx` w profilu) | nic | A–Z |
-| Kontrakt butowy i wybór butów (`generatorKorkow/`) | tak | czeka na 2.0.4 | umowa sprzętowa to kontrakt zawodnika (moduł `engine/kontrakty`) | 2.0.4 |
+| Kontrakt butowy i wybór butów (`generatorKorkow/`) | tak | działa (2.0.4: umowa sprzętowa z rozgłosu `engine/rozglos/sponsor.ts` → `generatorKorkow/buty.ts`; panel „Sponsor” `ui/rozglos/PanelRozglosu.tsx`) | nic | 2.0.4 |
 | Piłka meczowa (`pilki.ts`) | tak | działa (silnik) | pokazać w meczu | 2.0.3 |
 | Ubiór 3D: koszulka, skarpety, korki, bielizna (`ui/ubior3d.ts`, `three/stroj3d.ts`, `skarpety3d.ts`, `korki3d.ts`, `bielizna3d.ts`) | tak | działa (`three/Mecz3D` w `ui/MeczNaZywo.tsx`; lajkry w kolorze spodenek, termo w kolorze koszulki — wspólny generator) | nic | A–Z |
-| Replika koszulki z nazwiskiem (`sklep.ts`, `sklepKibica/`) | tak (popularność) | czeka na 1.10 | sprzedaż replik jako miernik popularności — łatka kibiców 1.10 | 1.10 |
+| Replika koszulki z nazwiskiem (`sklep.ts`, `sklepKibica/`) | tak (popularność) | czeka na 1.10 | sprzedaż replik zawodnika jako miernik popularności — łatka kibiców 1.10 | 1.10 |
 
 ## 10. Kontuzje i zdrowie
 
@@ -176,7 +176,7 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 | Giełda plotek (`ui/GieldaPlotek.tsx`, `generatorRynku/` plotki) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Giełda plotek”) | nic | A–Z |
 | Media regionu (`region.ts`) | częściowo | działa (w tle) | wzmianki o zawodniku | 2.0.4 |
 | Presja mediów (`trudnosc/smaczki.ts: presjaMediow`) | nie (trener) | działa (na trenera AI) | nie dotyczy (wersja „presja na zawodnika”: 2.0.4) | — |
-| Prezentacja nowego zawodnika (`prezentacja.ts`, `three/Prezentacja3D.tsx`) | tak (przy transferze) | czeka na 2.0.4 | prezentacja po transferze — razem z transferami zawodnika (`engine/kontrakty`) | 2.0.4 |
+| Prezentacja nowego zawodnika (`prezentacja.ts`, `three/Prezentacja3D.tsx`) | tak (przy transferze) | działa (2.0.2: ten sam `ui/Prezentacja.tsx` po transferze, kolejka `kontrakty.prezentacje` w `ui/zawodnik/KontraktZawodnika.tsx`) | nic | 2.0.2 |
 
 ## 13. Szatnia 3D
 
@@ -230,7 +230,7 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Kibice, oprawy, flagi, przyśpiewki, zadyma (`kibice.ts`, `oprawy.ts`, `flagi.ts`, `flagiRealne.ts`, `przyspiewki.ts`, `zadyma.ts`, `generatorKibicow/`, `akcjeKatalog.ts`) | tak (przyśpiewka o zawodniku) | działa (`kibice.ts`, `oprawy.ts`, `przyspiewki.ts`, `zadyma.ts` w `ui/MeczNaZywo.tsx`; decyzje przy zadymie podejmuje klub — przyciski ukryte) | nic | A–Z |
-| Popularność zawodnika wśród kibiców | tak | czeka na 1.10 | popularność i pamięć kibiców — łatka kibiców 1.10 | 1.10 |
+| Popularność zawodnika wśród kibiców | tak | czeka na 1.10 | podstawowa popularność i fan-klub już liczy `engine/rozglos/kibice.ts` (2.0.4); pamięć kibiców i reakcje trybun — łatka kibiców 1.10 | 1.10 |
 | Pamięć kibiców (`trudnosc/smaczki.ts: pamiecKibicow`) | częściowo | działa (na trenera AI) | wersja dla zawodnika | 2.0.4 |
 
 ## 18. Sponsorzy i finanse
@@ -238,9 +238,9 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Sponsorzy klubu (`generatorSponsorow/`, `ui/Sponsorzy.tsx`) | nie (decyzje klubu) | działa (w tle) | nie dotyczy | — |
-| Sponsor osobisty zawodnika | tak | czeka na 2.0.4 | umowy osobiste razem z kontraktami (`engine/kontrakty`) | 2.0.4 |
+| Sponsor osobisty zawodnika (`rozglos/sponsor.ts`) | tak | działa (2.0.4: `engine/rozglos/sponsor.ts`, panel „Sponsor” `ui/rozglos/PanelRozglosu.tsx`; u menedżera decyduje agent zawodnika) | nic | 2.0.4 |
 | Finanse klubu, księga, budżet zarządu (`generatorFinansow/`, `ksiegaFinansow/`, `budzetZarzadu.ts`, `ui/Finanse.tsx`, `RachunekSezonu`, `StrukturaBudzetu`) | nie | działa (w tle) | nie dotyczy | — |
-| Finanse osobiste: pensja, premie, zwrot kosztów amatora | tak | czeka na 2.0.4 | pensja, premie i wydatki z kontraktu zawodnika (`engine/kontrakty`) | 2.0.4 |
+| Finanse osobiste: pensja, premie, zwrot kosztów amatora (`kontrakty/portfel.ts`) | tak | działa (2.0.2: portfel `engine/kontrakty/portfel.ts` — pensja, premie, zaległości; widok w zakładce „Kontrakt”) | nic | 2.0.2 |
 | Sklep kibica: zarządzanie (`sklepKibica/`, `ui/sklepKibica`) | nie | działa (w tle) | nie dotyczy | — |
 | Dotacja gminy (`zywySwiat.dotacjaGminy`) | nie | działa (w tle) | nie dotyczy | — |
 
@@ -259,8 +259,8 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Akademia rozszerzona: szkoła, rodzina, testy motoryczne, wiek biologiczny, ścieżka rozwoju (`akademia/zawodnik.ts`, `akademia/tydzien.ts`) | tak | działa (`ui/akademia/KartaWychowanka.tsx` w profilu juniora) | nic | A–Z |
-| Agenci podbierający juniorów (`akademia/umowy.ts: tydzienAgentow`) | tak | czeka na 2.0.4 | agent jako decyzja zawodnika — razem z umowami (`engine/kontrakty`) | 2.0.4 |
-| Umowy akademii: umowa szkoleniowa, pierwszy kontrakt z ceremonią, rozmowa z rodzicami (`akademia/umowy.ts`) | tak | czeka na 2.0.4 | umowa szkoleniowa i pierwszy kontrakt w `engine/kontrakty` | 2.0.4 |
+| Agenci podbierający juniorów (`akademia/umowy.ts: tydzienAgentow`) | tak | działa (`akademia/umowy.ts: tydzienAgentow` jak w każdym klubie; agent zawodnika i decyzja w `engine/kontrakty/agent.ts`; nielegalne podkupienie cofa strażnik `karieraZawodnika/straznik.ts`) | nic | 2.0.2 |
+| Umowy akademii: umowa szkoleniowa, pierwszy kontrakt z ceremonią, rozmowa z rodzicami (`akademia/umowy.ts`) | tak | działa (umowa szkoleniowa z kreatora `karieraZawodnika/kreator.ts` → `akademia/umowy.ts: podpiszUmoweSzkoleniowa`; pierwszy kontrakt wg `engine/kontrakty/przepisy.ts`) | nic | 2.0.2 |
 | Certyfikacja i finanse akademii (`akademia/certyfikacja.ts`, `akademia/finanse.ts`) | nie (klub) | działa (w tle) | nie dotyczy (gwiazdki akademii w kreatorze: patrz duplikaty) | — |
 | Ekran akademii (`ui/Akademia.tsx`, `ui/akademia/Widoki.tsx`) | częściowo (koledzy z rocznika) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Akademia”, `ui/Akademia.tsx` na kopii) | nic | A–Z |
 
@@ -268,18 +268,18 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Rynek transferowy (`transfery.ts`, `generatorRynku/`, `rynekGracza.ts`, `rynekTransferowy/`, `rynekRealia.ts`) | tak | czeka na 2.0.4 | oferty i decyzje zawodnika — `engine/kontrakty` (wartość rynkowa już widoczna w profilu) | 2.0.4 |
-| Kontrakt zawodowy (`swiat.ts: kontraktTyp, pensjaDla`) | tak | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
-| Wypożyczenia | tak | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
-| Agent zawodnika (`z.agent`) | tak | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
-| Testy w innych klubach (`testy.ts`) | tak (amator) | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
-| Rejestr i historia transferów (`rejestrTransferow.ts`, `ui/HistoriaTransferow.tsx`) | tak | czeka na 2.0.4 | wpis transferu zawodnika do rejestru razem z transferami; historia klubu już w „Świat” → „Historia transferów” | 2.0.4 |
-| Numer po transferze (`koszulkaTransferu.ts`) | tak | czeka na 2.0.4 | `koszulkaTransferu.ts` przy transferze zawodnika | 2.0.4 |
-| Klauzula odstępnego (`z.klauzula`) | tak | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
-| Negocjacje (`ui/NegocjacjePanel.tsx`) | tak | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
+| Rynek transferowy (`transfery.ts`, `generatorRynku/`, `rynekGracza.ts`, `rynekTransferowy/`, `rynekRealia.ts`) | tak | działa (2.0.2: `engine/kontrakty/oferty.ts` — oferty z rynku świata, zgoda klubu, `wykonajTransferAI`; zakładka „Kontrakt” `ui/zawodnik/KontraktZawodnika.tsx`) | nic | 2.0.2 |
+| Kontrakt zawodowy (`swiat.ts: kontraktTyp, pensjaDla`) | tak | działa (2.0.2: `engine/kontrakty/przepisy.ts` + `engine/kontrakty/warunki.ts` — te same reguły co w negocjacjach menedżera) | nic | 2.0.2 |
+| Wypożyczenia (`kontrakty/oferty.ts`) | tak | działa (2.0.2: `engine/kontrakty/oferty.ts` → `sezon.ts: wypozyczDoKlubu`) | nic | 2.0.2 |
+| Agent zawodnika (`z.agent`, `kontrakty/agent.ts`) | tak | działa (2.0.2: `engine/kontrakty/agent.ts` — wybór, prowizja, umowa) | nic | 2.0.2 |
+| Testy w innych klubach (`testy.ts`) | tak (amator) | działa (2.0.2: zaproszenia na testy w `engine/kontrakty/oferty.ts`) | nic | 2.0.2 |
+| Rejestr i historia transferów (`rejestrTransferow.ts`, `ui/HistoriaTransferow.tsx`) | tak | działa (2.0.2: przejścia przez `wykonajTransferAI` / `wypozyczDoKlubu` → `rejestrTransferow.ts: zapiszTransfer`; „Świat” → „Historia transferów”) | nic | 2.0.2 |
+| Numer po transferze (`koszulkaTransferu.ts`) | tak | działa (2.0.2: `swiat.ts: nadajNumerNowemu` przy przejściu, jak u AI) | nic | 2.0.2 |
+| Klauzula odstępnego (`z.klauzula`, `kontrakty/oferty.ts`) | tak | działa (2.0.2: odstępne w kontrakcie zawodowym — `engine/kontrakty/oferty.ts`) | nic | 2.0.2 |
+| Negocjacje (`ui/NegocjacjePanel.tsx`) | tak | działa (2.0.2: negocjacje w `ui/zawodnik/KontraktZawodnika.tsx`; ocena `engine/kontrakty/warunki.ts` wspólna z `transfery.ts`) | nic | 2.0.2 |
 | Wartość rynkowa (`swiat.wartosc`) | tak | działa | nic | — |
 | Skauting (`skauting.ts`, `skautingZlecenia/`, `ui/SiecSkautow.tsx`, `ui/Scouting.tsx`) | częściowo (skauci obserwują zawodnika) | nie dotyczy | skauting zleca klub; zawodnik nie prowadzi sieci skautów (oferty dla zawodnika — 2.0.4) | — |
-| ITC (`extranet.ts`) | tak (przy wyjeździe za granicę) | czeka na 2.0.4 | ITC przy transferze zagranicznym zawodnika | 2.0.4 |
+| ITC (`extranet.ts`) | tak (przy wyjeździe za granicę) | działa (transfer międzynarodowy przez `transfery.ts: transferMiedzynarodowy` i `engine/kontrakty/przepisy.ts` (art. 19, rekompensata); karta i uprawnienia — „Świat” → „Extranet”) | nic | 2.0.2 |
 
 ## 22. Sztab
 
@@ -289,7 +289,7 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 | Trener AI i decyzja o składzie (`karieraZawodnika/trener.ts`, `s.trener`) | tak | działa (2.0.1: seniorzy przez wspólne `engine/szatnia/decyzja.ts: decyzjaSkladu` — ten sam tekst co u menedżera; minuty, rola w sezonie, rotacja, obietnica) | realne zmiany trenera (dziś zablokowane, patrz ryzyka) | później |
 | Profil trenera i charakter (`ui/ProfilTrenera.tsx`, `trenerProfil.ts`, `charakter.ts`) | tak (styl trenera AI) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Profil trenera” — `ProfilTrenera`; charakter trenera steruje mową w `meczNaZywo.ts: mowaTreneraAI`) | nic | A–Z |
 | Kontrakt trenera, zarząd, cele zarządu (`ui/KontraktTrenera.tsx`, `celeZarzadu.ts`) | nie | działa, ale wymuszane przez `pilnujSwiata` | rozluźnić wymuszanie | 2.0.1 |
-| Licencje trenerskie, oferty pracy (`licencje.ts`, `ofertyPracy.ts`, `ui/OfertyPracy.tsx`) | nie (do końca kariery) | działa (na trenera AI) | ścieżka trenerska po karierze | 2.0.5 |
+| Licencje trenerskie, oferty pracy (`licencje.ts`, `koniecKariery/poKarierze.ts`, `ofertyPracy.ts`, `ui/OfertyPracy.tsx`) | tak (po karierze) | działa (2.0.5: kursy PZPN UEFA C → B → A → Pro i B+A dla byłych zawodników, licencja, oferty pracy trenera — wspólne `koniecKariery/zasady.ts` z `licencje.ts: KURSY`) | — | 2.0.5 |
 
 ## 23. Zapis i ustawienia
 
@@ -305,7 +305,7 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Poziom trudności (`trudnosc/`, `ui/trudnosc/WyborTrudnosci`) | tak | czeka na 1.12 | wybór trudności w kreatorze zawodnika — łatka kreatorów 1.12 | 1.12 |
+| Poziom trudności (`trudnosc/`, `ui/trudnosc/WyborTrudnosci`) | tak | działa (wybór poziomu w kreatorze zawodnika `ui/zawodnik/KreatorZawodnika.tsx` → `trudnosc/stan.ts: ustawPoziomStart` — ten sam co w nowej grze menedżera) | nic | A–Z |
 | Osiągnięcia (`osiagniecia.ts`, `ui/Osiagniecia.tsx`) | tak | działa (`osiagniecia.ts: OSIAGNIECIA_ZAWODNIKA` — ten sam mechanizm; w „Gablocie” `ui/zawodnik/KarieraZawodnika.tsx` i w dzienniku) | nic | A–Z |
 | Wyzwania i tryby (`wyzwania.ts`, `tryby.ts`, `ui/Wyzwania.tsx`) | częściowo | nie dotyczy | wyzwania menedżerskie (budżet, ratowanie klubu) dotyczą trenera | — |
 | Hot-seat (`hotseat/`, `ui/GraWieloosobowa.tsx`, `ui/TuraHotseat.tsx`) | częściowo | nie dotyczy | gra wieloosobowa przy jednym urządzeniu — tryb menedżera | — |
@@ -350,9 +350,9 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 |---|---|---|---|---|
 | Reżyser wydarzeń (`generatorWydarzen/`, `ui/DecyzjeRezysera.tsx`) | częściowo (afery z udziałem zawodników) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Wokół klubu” — `DecyzjeRezysera`) | nic | A–Z |
 | Wydarzenia z życia zawodników (`generatorKarier: wydarzeniaZycia`) | tak | działa (`generatorKarier/` — ten sam generator co dla każdego zawodnika; wpisy z nazwiskiem w dzienniku `engine/karieraZawodnika/dzien.ts`) | nic | A–Z |
-| Koniec kariery: emerytura (`sezon.ts: konczyKariere`) | tak | czeka na 2.0.5 | pełny koniec kariery `engine/koniecKariery` (dziś przycisk „Zakończ karierę” w Dzienniku) | 2.0.5 |
-| Przejście w trenera w tym samym świecie (`sezon.ts: rozpocznijKariere`, `licencje.ts`) | tak (domknięcie „jednej gry”) | czeka na 2.0.5 | `engine/koniecKariery` | 2.0.5 |
-| Legenda klubu, wpis do encyklopedii po karierze | tak | czeka na 2.0.5 | `engine/koniecKariery` (wpis do muzeum i encyklopedii) | 2.0.5 |
+| Koniec kariery: emerytura (`sezon.ts: konczyKariere`) | tak | działa (2.0.5: jedna ocena `engine/koniecKariery/decyzja.ts` dla AI i gracza; decyzja i ceremonia `ui/zawodnik/PoKarierze.tsx`) | nic | 2.0.5 |
+| Przejście w trenera w tym samym świecie (`sezon.ts: rozpocznijKariere`, `licencje.ts`) | tak (domknięcie „jednej gry”) | działa (2.0.5: `engine/koniecKariery/przejscie.ts` — ta sama osoba obejmuje klub w karierze menedżera) | nic | 2.0.5 |
+| Legenda klubu, wpis do encyklopedii po karierze (`koniecKariery/podsumowanie.ts`) | tak | działa (2.0.5: `engine/koniecKariery/podsumowanie.ts` — miejsce w historii klubu, rekordy; zakładka „Po karierze”) | nic | 2.0.5 |
 | Piłka kobieca w tle (`pilkaKobieca/`) | nie | działa (w tle) | nie dotyczy | — |
 | Osoby generowane, odmiana, nazwy lig (`osobyGenerowane/`, `odmiana.ts`, `nazwaLigiTekst.ts`) | tak (teksty) | działa | nic | — |
 | Teksty bez źródeł (`bezZrodel.ts`) | tak | działa (`bezZrodel.ts` w ekranach KZ; pilnuje strażnik bez źródeł) | nic | A–Z |
@@ -387,26 +387,41 @@ Każdy tekst rozmowy w obu trybach przechodzi przez jedną warstwę: `generatorR
 | szatnia przed meczem, mowa przed meczem | `przedmecz.rozmowySzatni`, `mowaPrzedMeczem` → `generatorRozmow/przemowy` | mecz na żywo → przed meczem | raport dnia meczowego: „🗣 Odprawa — trener AI” |
 | mowa w przerwie | `meczNaZywo.mowaWPrzerwie` → `przemowy` (`m.mowaTekst`) | mecz na żywo → przerwa | ten sam generator (przemowa „przerwa”) |
 | słowa po meczu | `przemowy` (rodzaj `po`) | — (konferencja pomeczowa) | raport dnia: „🗣 Po meczu — trener AI” |
-| konferencje prasowe | `konferencje.pakiet` → `generatorRozmow/konferencja.ubierzKonferencje` z ziarnem zapisu, warianty losowane od nowa przy powtórce (`konferencja`) | ekran meczu | ta sama funkcja (tester), wywiady zawodnika: 2.0.3 |
+| konferencje prasowe | `konferencje.pakiet` → `generatorRozmow/konferencja.ubierzKonferencje` z ziarnem zapisu, warianty losowane od nowa przy powtórce (`konferencja`) | ekran meczu | ta sama funkcja (tester); 2.0.3: wywiad zawodnika dla mediów po meczu na żywo (`generatorRozmow/meczZawodnika.wywiadDlaMediow`, system `media`) |
 | zarząd: budżet, rozliczenia kwartalne | `budzetZarzadu` → `sceny.rozmowaZarzadu` (spotkanie z prezesem, ta sama osoba co w rozmowach 1:1) (`zarzad`) | biuro / skrzynka | ta sama funkcja (tester) |
 | negocjacje ze sponsorem | `generatorSponsorow/negocjacje` → `sceny.rozmowaSponsora` (stały przedstawiciel marki) (`sponsor`) | finanse → sponsorzy | kontrakty reklamowe zawodnika: 2.0.3 |
-| negocjacje kontraktów i transferów | API `tekstRozmowy(s, "negocjacje", ziarno, tekst | (proba) => tekst)` | 2.0.2 (gałąź `claude/latka202`) | agent zawodnika: 2.0.2 |
+| negocjacje kontraktów i transferów (2.0.2) | `generatorRozmow/kontrakty.rozmowaKontraktowa` (`negocjacje`) ← `transfery.ts`, `kontrakty/oferty.ts` | negocjacje transferowe, przedłużenia, sprzedaż | oferty dla zawodnika, przedłużenie, wypożyczenie, wolny zawodnik |
+| agent zawodnika (2.0.2) | `rozmowaKontraktowa` (`agent`) ← `kontrakty/agent.ts`, kwestie agenta w negocjacjach | agent zawodnika przy stole negocjacji | podpisanie, rozstanie, wygaśnięcie umowy o reprezentację |
+| testy (2.0.2) | `rozmowaKontraktowa` (`testy`) ← `testy.ts`, `poprawkiGracza/testy.ts` | testowani zawodnicy | zaproszenie, start, wynik testu, zgoda klubu |
+| prezentacja (2.0.2) | `generatorRozmow/kontrakty.generatorPrezentacji` (`prezentacja`) ← `prezentacja.ts` | prezentacja nowego zawodnika | prezentacja zawodnika w nowym klubie |
+| giełda plotek (2.0.2) | `rozmowaKontraktowa` (`gieldaPlotek`) ← `generatorRynku/plotki.ts` | rynek → plotki | plotki o zawodniku |
+| spory w Izbie PZPN (2.0.2) | `rozmowaKontraktowa` (`izbaPzpn`) ← `kontrakty/spory.ts`, `wydzialGier.ts` | wnioski zawodników, zakaz transferów | wnioski zawodnika do izby |
+| mecz z oczu zawodnika (2.0.3) | `generatorRozmow/meczZawodnika` (`meczZawodnika`): podpowiedzi trenera z ławki, okrzyki kolegów, wywiad przy linii ← `meczNaZywo` (głosy śledzonego), `karieraZawodnika/mecz.ts` | mecz 3D → „👁 Śledź zawodnika” (podpowiedzi do śledzonego) | mecz na żywo zawodnika: ławka, koledzy, wywiad po meczu |
+| wywiad dla mediów i fizjo po meczu (2.0.3) | `meczZawodnika.wywiadDlaMediow` (`media`), `meczZawodnika.rozmowaZFizjo` (`sztab`) — każda kwestia osobno przez strażnika | konferencje (wspólny system `media`), rozmowy ze sztabem | raport meczu zawodnika: „📰 Wywiad dla mediów”, „🩺 Gabinet fizjoterapii” |
 
 Testy: `scripts/latka201/test_rozmowy.ts` sprawdza szatnię (100 000 rozmów, para na 10 sezonów, płeć, determinizm, zapis). `scripts/latka201/test_systemy.ts` sprawdza każdy system osobno, wszystkie łącznie przez 10 sezonów w obu trybach, dni kariery zawodnika i parytet (licznik rejestru i importy).
 
 **API dla 2.0.2 (negocjacje).** Każdą kwestię agenta lub dyrektora sportowego przepuść przez `tekstRozmowy(s, "negocjacje", \`${ofertaId}|${runda}\`, (proba) => tekstWariantu(proba))`. Wynik `.tekst` jest nowy w zapisie i deterministyczny. Dla list wypowiedzi jest `linieRozmowy`. Nie trzeba niczego dopisywać w zapisie: strażnik siedzi w `pamiecRozmow`.
 
+**2.0.2 (zrobione).** Teksty kontraktów, transferów, agenta, testów, prezentacji, giełdy plotek i Izby PZPN składa `generatorRozmow/kontrakty.ts`: scena, otwarcie, treść z faktami (kwoty, kluby, lata), reakcja, zamknięcie, z płcią mówiącego i adresata oraz odmianą. Systemy `negocjacje`, `agent`, `testy`, `prezentacja`, `gieldaPlotek`, `izbaPzpn` są w rejestrze. Test: `scripts/latka202/tester.ts --rozmowy` (10 sezonów, oba tryby, 0 powtórek).
+
 **Poza 2.0.1 (z powodem):**
-- Wywiady zawodnika dla mediów i konferencja z jego punktu widzenia → 2.0.3. W karierze zawodnika nie ma jeszcze ekranu mediów.
-- Negocjacje kontraktów i transferów (teksty w `transfery.ts`, `NegocjacjePanel`) → 2.0.2. Gałąź `claude/latka202` przebudowuje te negocjacje; dostaje gotowe API, żeby nie było konfliktów.
-- Rozmowy ze sztabem i fizjo w karierze zawodnika → 2.0.3. Silnik i strażnik są wspólne, brakuje ekranu po stronie zawodnika.
+- Wywiady zawodnika dla mediów i konferencja z jego punktu widzenia → zrobione w 2.0.3 (wywiad przy linii i dla mediów po meczu na żywo; pełny ekran mediów — 2.0.4).
+- Rozmowy ze sztabem i fizjo w karierze zawodnika → zrobione w 2.0.3 (rozmowa z fizjoterapeutą po meczu na żywo, system `sztab`).
 - Teksty świata (prasa, społeczność, kibice w `generatorSpolecznosci`, `generatorZywegoSwiata/prasa`) to wpisy świata, a nie rozmowy. Mają własne generatory z pamięcią; jeśli zajdzie potrzeba, przejście na rejestr w 2.0.4.
+
+**2.0.4 (zrobione).** Teksty rozgłosu zawodnika (wpisy i komentarze kibiców w serwisie Kibicownik, własne wpisy, wywiady pomeczowe z czterema tonami odpowiedzi, wiadomości kadry, przyśpiewki z nazwiskiem, listy i upomnienia sponsorów) składa `generatorRozmow/rozglos.ts` przez `tekstRozmowy` (strażnik unikalności w zapisie). Systemy `kibice`, `media`, `kadra`, `sponsor` są w rejestrze. Test: `scripts/latka204/tester.ts` (3 sezony kariery zawodnika z akademii U-17 i z klasy A, sezon menedżera w Ekstraklasie i klasie A: 0 powtórek, korektor, parytet, determinizm).
 - Wydarzenia klubu (`generatorWydarzen`, `generatorZyciaKlubu`) to decyzje z opisem, a nie dialog. Bez zmian.
 
 ## Łatka „Parytet A–Z”: co domknięto
 
-137 wierszy „brak/częściowo” (88 brak, 49 częściowo) → **106 działa**, 7 nie dotyczy, 24 czeka na łatki równoległe
-(2.0.4: 16, 2.0.5: 3, 1.10: 2, 1.12: 3). Najważniejsze podpięcia:
+137 wierszy „brak/częściowo” (88 brak, 49 częściowo) → **128 działa**, 7 nie dotyczy, 2 czeka na 1.10.
+Etap 1 domknął 106 wierszy; etap 2 (po scaleniu wydań 2.0.4, 2.0.5, 1.11.3 i 1.12) kolejne 22: kontrakty i transfery
+(`engine/kontrakty`, zakładka „Kontrakt”), rozgłos (`engine/rozglos`: sponsor osobisty, kontrakt butowy), koniec kariery
+(`engine/koniecKariery`, „Po karierze”), kreator (województwo, fryzura i tatuaże, **poziom trudności** — nowy wybór w kreatorze
+zawodnika przez `trudnosc/stan.ts: ustawPoziomStart`). Mecz na żywo w KZ to jedna ścieżka: „👁 Zagraj mecz” z 2.0.3
+(`karieraZawodnika/mecz.ts`), z drużyną prowadzoną przez trenera AI (`decydujeGracz`, `mowaTreneraAI`); osobny start
+„Na żywo” z etapu 1 usunięto przy scaleniu (bez dwóch dróg do jednego meczu). Najważniejsze podpięcia:
 
 * **Mecz na żywo** (`engine/karieraZawodnika/dzien.ts: meczDniaNaZywo`, `zapiszMeczNaZywoZawodnika`): ten sam `ui/MeczNaZywo.tsx`, `PrzedMeczem` (szatnia 3D, mowa trenera AI), Mecz 3D, transmisja, spiker, oprawa TV, kibice, pogoda; liga, puchar, Superpuchar i baraże (`ui/PanelBarazy.tsx`, `ui/PrzyciskSuperpucharu.tsx`). Wynik wraca przez `s.meczLive` / `s.meczLivePuchar` jak u menedżera. Decyzje (taktyka, zmiany, mowy, zadyma) podejmuje trener AI (`meczNaZywo.ts: decydujeGracz`, `mowaTreneraAI` z charakteru trenera).
 * **Trening na żywo** (`ui/TreningNaZywo.tsx`): ten sam trening 3D; zdarzenia rozstrzyga trener AI.
@@ -422,12 +437,12 @@ Testy: `scripts/latka201/test_rozmowy.ts` sprawdza szatnię (100 000 rozmów, pa
 |---|---|
 | duplikaty 6, 7 | usunięte z ekranu: raport meczu pokazuje wspólny protokół (`selektory.ts: protokolMeczu` → `ui/mecz/Relacja`); `udzialZProtokolu` zostaje tylko do raportu dnia (uzasadnione: dwa mecze jednego dnia) |
 | duplikaty 8, 9 | usunięte — „Pełna karta” to `ui/ProfilZawodnika.tsx` na kopii stanu |
-| duplikaty 13–16 | czeka na 1.12 (kreatory) |
-| duplikaty 17, 18 | czeka na 2.0.4 (kontrakty: `kz.umowa` → kontrakt silnika) |
+| duplikaty 13–16 | usunięte w 1.12 (kreatory: rejestracja, numer, wiek ze wspólnych modułów) |
+| duplikaty 17, 18 | usunięte w 2.0.2/2.0.4 — `kz.umowa` jest opisem kontraktu silnika (`karieraZawodnika/straznik.ts` synchronizuje z `engine/kontrakty`) |
 | duplikat 21 | uzasadnione (bez zmian) |
-| duplikaty 23–26 | 23, 24: usunięte (wspólne `Relacja`, `ProfilZawodnika`, `SekcjeOkresu`, `ListaWiadomosci`, `PanelBarazy`); 25, 26: czeka na 1.12 |
+| duplikaty 23–26 | 23, 24: usunięte (wspólne `Relacja`, `ProfilZawodnika`, `SekcjeOkresu`, `ListaWiadomosci`, `PanelBarazy`); 25, 26: usunięte w 1.12 (wspólny wybór ścieżki, numery) |
 | ryzyko 1 | usunięte — osiągnięcia zawodnika (ten sam mechanizm), dziennik z wiadomości świata o zawodniku; decyzje zarządu i finansów klubu nie trafiają do gracza (filtr `wiadomosciZawodnika`) |
-| ryzyko 3 | czeka na 2.0.5 (koniec kariery z silnika) |
+| ryzyko 3 | usunięte w 2.0.5 — koniec kariery z jednej oceny `engine/koniecKariery` |
 | ryzyko 5 | usunięte — sparingi, Superpuchar, baraże i mecze na żywo trafiają do rejestru zawodnika |
 | ryzyko 7 | usunięte — biografia zakotwiczona w kreatorze; wydarzenia życia jak u każdego zawodnika (jeden silnik) |
 | ryzyko 11 | bez zmian (wydajność — poza zakresem parytetu) |
@@ -656,16 +671,13 @@ Tylko w kreatorze klubu: własny plik herbu (PNG). Zawodnik nie ma zdjęcia z pl
 
 Policzone skryptem z tabel powyżej: 204 elementy w 27 obszarach (tester parytetu liczy je ponownie i porównuje z tą tabelą).
 
-**Stan w karierze zawodnika po A–Z:**
+**Stan w karierze zawodnika po A–Z (etap 2):**
 
 | stan | liczba |
 |---|---|
-| działa | 173 |
+| działa | 195 |
 | nie dotyczy | 7 |
-| czeka na 2.0.4 | 16 |
-| czeka na 2.0.5 | 3 |
 | czeka na 1.10 | 2 |
-| czeka na 1.12 | 3 |
 | **razem** | **204** |
 
-Przed A–Z (po 2.0.0): działa 67, częściowo 49, brak 88. Domknięte w A–Z: 106 z 137; 7 oznaczono „nie dotyczy”, 24 czeka na łatki równoległe.
+Przed A–Z (po 2.0.0): działa 67, częściowo 49, brak 88. Domknięte w A–Z: 128 z 137 (etap 1: 106, etap 2 po scaleniu 2.0.4/2.0.5/1.12: 22); 7 „nie dotyczy”, 2 czeka na 1.10.

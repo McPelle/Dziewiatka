@@ -258,7 +258,7 @@ export const GRA: Pula = [
 export const PRESJA: Pula = ["Wyraźna przewaga {drD} w ostatnich minutach.", "Napór {drD} — rywale nie mogą wyjść z własnej połowy.", "Fala za falą — ataki {drD}.", "Coraz śmielsze ataki {drD}.", "{dr} zdecydowanie przy piłce.", "Teraz inicjatywa po stronie {drD}."];
 export const POGODA: Record<string, Pula> = {
   deszcz: ["Deszcz zacina, murawa coraz bardziej śliska.", "Piłka nabiera prędkości na mokrej trawie.", "Zawodnicy ślizgają się przy każdym zwodzie.", "Kałuże przy linii bocznej, piłka staje w miejscu."],
-  snieg: ["Śnieg prószy, gra się pomarańczową piłką.", "Linie ledwo widać spod śniegu.", "Zimowa sceneria — futbol w śniegu ma swój urok."],
+  snieg: ["Śnieg prószy — obsługa pilnuje, żeby linie było widać.", "Linie ledwo widać spod śniegu.", "Zimowa sceneria — futbol w śniegu ma swój urok."],
   mroz: ["Mróz szczypie, oddechy zawodników widać jak parę.", "Twarda, zmrożona murawa — piłka skacze nieobliczalnie.", "Rękawiczki na rękach, czapki na głowach — zimno."],
   wiatr: ["Wiatr robi swoje — długie podania lądują w aucie.", "Z wiatrem łatwiej, pod wiatr — mordęga.", "Podmuchy zmieniają tor lotu piłki."],
   upal: ["Upał daje się we znaki, tempo siada.", "Żar leje się z nieba, zawodnicy szukają wody przy linii.", "W taki skwar każdy sprint kosztuje podwójnie."],

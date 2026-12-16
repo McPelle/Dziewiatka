@@ -210,6 +210,9 @@ function AppGry() {
       await usunZapis(); przejdz(() => { setStan(null); setEkran("nowa"); }, motywGry("Nowa kariera"));
     } else { zapomnijKariere(); przejdz(() => setEkran("menu"), motywKariery(stan, -1)); }
   };
+  // 2.0.5: były zawodnik obejmuje klub jako trener — ta sama osoba i ten sam świat przechodzą do kariery menedżera
+  // (engine/koniecKariery/przejscie.ts); stan od teraz zapisuje się jako kariera menedżera
+  const zKZdoTrenera = (s: StanGry) => { anulujAutozapis(); setStanKZ(null); setStan(s); zapisz(s); wejdzDoGry(s); };
   const zKZdoMenu = () => { if (czekaZapis()) zapiszTeraz(); zapomnijKariere(); przejdz(() => setEkran("menu"), motywKariery(stanKZ, -1)); };
 
   // motyw w barwach klubu tylko w karierze: zmienne CSS na <html> ustawiane po wejściu do gry, zdejmowane w menu/wyborze klubu
@@ -262,7 +265,7 @@ function AppGry() {
       {ekran === "wczytaj" && <ObszarTresci maks={1100}><WczytajGre onWczytaj={wczytanoStan} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
       {ekran === "wczytajZawodnik" && <ObszarTresci maks={1100}><WczytajGre tryb="zawodnik" onWczytaj={wczytanoStan} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
       {ekran === "nowyZawodnik" && <ObszarTresci maks={1100}><KreatorZawodnika onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { zapisz(s); wejdzDoKZ(s); }} /></ObszarTresci>}
-      {ekran === "zawodnik" && stanKZ && <ObszarTresci maks={1100}><GranicaBledu nazwa="kariera zawodnika" naBlad={() => zapisz(stanKZ)}><KarieraZawodnika s={stanKZ} odswiez={odswiezKZ} onMenu={zKZdoMenu} /></GranicaBledu></ObszarTresci>}
+      {ekran === "zawodnik" && stanKZ && <ObszarTresci maks={1100}><GranicaBledu nazwa="kariera zawodnika" naBlad={() => zapisz(stanKZ)}><KarieraZawodnika s={stanKZ} odswiez={odswiezKZ} onMenu={zKZdoMenu} onKarieraTrenera={zKZdoTrenera} /></GranicaBledu></ObszarTresci>}
       {ekran === "nowa" && (
         <ObszarTresci maks={1100}>
           {kreatorKlubuNowej ? null : <HeroStart onWstecz={stan ? () => doEkranu("menu", "Menu", -1) : undefined} />}

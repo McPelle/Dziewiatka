@@ -9,6 +9,7 @@
 //   walidujWyglad / unikalność DNA              → walidujKlub (nazwa, skrót, herb + barwy, marki z prawdziwego świata)
 //   wplywWygladu (łagodny wpływ budowy na grę)  → wplywKlubu (łagodny wpływ: budżet, obiekty, renoma, kibice)
 //   nadajWyglad (jedna struktura zapisu)        → projektKlubu → OpcjeKlubu (dna + wartości) → stworzWlasnyKlub
+import { procesZakladania, trybDolaczenia } from "./zakladanieKlubu";
 import type { StanGry, StrojBramkarskiWlasny, WlasnoscKlubu } from "./types";
 import type { OpcjeKlubu } from "./wlasnyKlub";
 
@@ -237,6 +238,12 @@ export function walidujKlub(s: StanGry, o: OpcjeKlubu): string[] {
     if (kopia) out.push(`Ten herb ma już ${kopia.nazwa} z tej samej ligi — wgraj inny.`);
   }
   if (roznica(o.barwy[0], o.barwy[1]) < 60) out.push("Barwy podstawowa i dodatkowa zlewają się — wybierz kontrastowe.");
+  // łatka 1.12: dopisanie tylko w klasach B/C (A — gdy najniższa); proces zakładania wg PZPN (forma prawna, obiekt)
+  if (liga) {
+    const idx = s.ligi.indexOf(liga), tryb = trybDolaczenia(s, idx);
+    if (!!o.dolacz !== (tryb === "dopisanie")) out.push(tryb === "dopisanie" ? "W tej klasie nowy klub dopisuje się do grupy — nikogo nie zastępuje." : "W tej lidze liczba drużyn jest stała — nowy klub może tylko zastąpić istniejący.");
+    if (o.zakladanie) out.push(...procesZakladania(s, idx, o.zakladanie, { pojemnosc: o.pojemnosc, budzet: o.budzet }).bledy);
+  }
   return out;
 }
 

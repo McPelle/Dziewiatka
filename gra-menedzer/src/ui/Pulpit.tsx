@@ -298,7 +298,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
                     <Text style={st.maly}>Prognoza u gospodarza ({s.kluby[gospodarz].miasto}): {pog.ikona} {pog.nazwa}, {prog.temp}°C · pewność {prog.pewnosc}%{pog.gole < 1 ? " — trudne warunki" : ""}</Text>
                     {prog.szczegoly ? <Text style={st.maly}>{prog.szczegoly}</Text> : null}
                     {prog.temp >= 30 ? <Text style={[st.maly, { color: "#ffa25a" }]}>Upał w godzinie meczu — przy odczuwalnej powyżej 32°C sędzia zarządza przerwy na schłodzenie (ok. 30. i 75. minuty). Rotacja i nawodnienie.</Text>
-                      : pog.kod === "snieg" ? <Text style={[st.maly, { color: "#8fc1ff" }]}>Śnieg w prognozie — gra pomarańczową piłką zimową, linie odśnieżane przed meczem.</Text>
+                      : pog.kod === "snieg" ? <Text style={[st.maly, { color: "#8fc1ff" }]}>Śnieg w prognozie — jeśli płyta będzie pod śniegiem, sędzia zarządzi grę piłką zimową, linie odśnieżane przed meczem.</Text>
                       : prog.temp <= 0 ? <Text style={[st.maly, { color: "#8fc1ff" }]}>Mróz w godzinie meczu — dłuższa rozgrzewka, termika pod koszulkami; twarda murawa zwiększa ryzyko urazów.</Text> : null}
                     <Text style={st.maly}>Mecze w tym sezonie: {h2h.length ? h2h.join(", ") : "jeszcze nie graliście"}</Text>
                     <Text style={[st.maly, { marginTop: 4 }]}>Kluczowi zawodnicy rywala:</Text>

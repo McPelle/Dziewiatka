@@ -925,7 +925,7 @@ export function chronieniZawodnicy(s: StanGry): Set<string> {
   const out = new Set<string>([...(s.obserwowani ?? []), ...(s.odkryci ?? []), ...Object.keys(s.raportySkauta ?? {}), ...((s.okres as { kandydaci?: string[] } | undefined)?.kandydaci ?? [])]);
   for (const n of s.negocjacje ?? []) if (n.etap !== "zakonczona" && n.etap !== "zerwana") out.add(n.zawodnikId);
   // 2.0.0 kariera zawodnika: o zawodniku gracza decyduje tylko gracz (sprzedaż, wypożyczenie, rozwiązanie umowy, emigracja,
-  // licytacje — dopiero transfery 2.0.2); trener AI porządkuje kadrę z pominięciem go, a strażnik nie musi go odtwarzać
+  // licytacje; 2.0.2: oferty idą do gracza przez engine/kontrakty); trener AI porządkuje kadrę z pominięciem go, a strażnik nie musi go odtwarzać
   if (s.karieraZawodnika?.zawodnikId) out.add(s.karieraZawodnika.zawodnikId);
   return out;
 }

@@ -21,3 +21,4 @@ export { REGULAMINY, regulaminDla, type Regulamin } from "./regulaminy";
 export { powolaniNaDzien, powolaniaPolskie, naKadrze, rejestrujPowolania, kwalifikujeSieDoPolski, opisPowolania, type PowolanieInfo } from "./powolaniaApi";
 export { emblematRozgrywek } from "./emblematy";
 export { budowaKadrowicza, posturaKadrowicza } from "./budowaKadry";
+export { zaplanujKonsultacje, klubMozeZatrzymac, kolizjaZLiga, decydujeKlubAI, decyzjaKlubuAI, zatrzymajWKlubie, puscNaKadre, graRegularnie, POWOD_ODMOWY_KLUBU } from "./zwolnienia";

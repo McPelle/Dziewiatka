@@ -19,6 +19,7 @@ import { prawoGracza, rozpatrzPropozycje } from "./operacje";
 import { dzisTr, losTr, stanRynkuTr } from "./stan";
 import type { StanGry, Zawodnik } from "../types";
 import { czTer } from "../audyt2026/rodzaj";
+import { rozliczenieSzkoleniowe } from "../kontrakty/przepisy";
 
 function kronika(s: StanGry, t: string, poziom: number, waga = 2, wiad = true): void {
   const st = stanRynkuTr(s);
@@ -134,30 +135,15 @@ function warunekSpelniony(s: StanGry, z: Zawodnik, war: "utrzymanie" | "awans" |
  *  dla innych klubów z gry, które go szkoliły (potrącany z kwoty). Hak: generatorRynku → przyjmijOferteRynku (zagr). */
 export function rozliczWyjazdFIFA(s: StanGry, z: Zawodnik, kwota: number, kierunek: string): string {
   const m = s.kluby[s.mojKlub]; const out: string[] = [];
-  const wiekW = (sezon: number) => z.wiek - (s.sezon - sezon);
-  const lataW = (nazwa: string) => (z.kariera ?? []).filter((w) => w.klub === nazwa && !w.wypozyczenie).map((w) => [wiekW(w.od), wiekW(w.do ?? s.sezon)] as const);
   const kat = kwota >= 4_000_000 ? 1 : kwota >= 1_000_000 ? 2 : 3; // kategoria klubu nabywcy (FIFA/UEFA) — szacunek gry po skali transferu
   void kierunek;
-  // rekompensata dla Ciebie (zawodnik do 23 lat, szkolony u Ciebie w wieku 12–21)
-  if (z.wiek <= 23) {
-    const zakresy = z.wychowanek === m.nazwa ? [[12, Math.min(21, z.wiek)] as const] : lataW(m.nazwa);
-    const kw = zakresy.reduce((a, [o, d]) => a + rekompensataFIFA(z.wiek, o, d, kat), 0);
-    if (kw > 0) { m.kasa += kw; out.push(`rekompensata za wyszkolenie od klubu zagranicznego ${zl(kw)}`); }
-  }
-  // wkład solidarnościowy (5% kwoty) — dla innych klubów z gry, które szkoliły zawodnika w wieku 12–23
-  if (kwota > 0) {
-    let razem = 0;
-    const kluby = new Set((z.kariera ?? []).map((w) => w.klub).filter((n) => n && n !== m.nazwa));
-    if (z.wychowanek && z.wychowanek !== m.nazwa) kluby.add(z.wychowanek);
-    for (const nazwa of kluby) {
-      const k = Object.values(s.kluby).find((x) => x.nazwa === nazwa); if (!k) continue;
-      const zakresy = nazwa === z.wychowanek && !lataW(nazwa).length ? [[12, 16] as const] : lataW(nazwa);
-      const kw = zakresy.reduce((a, [o, d]) => a + wkladSolidarnosciowy(kwota, o, d), 0);
-      if (kw > 0) { k.kasa += kw; razem += kw; }
-    }
-    if (razem > 0) { m.kasa -= razem; out.push(`wkład solidarnościowy dla klubów szkolących ${zl(razem)} (potrącony z kwoty)`); }
-  }
-  void kategoriaFIFA; void kalendarzOkien;
+  // 2.0.2: jedno rozliczenie szkoleniowe dla obu trybów (kontrakty/przepisy.ts: rozliczenieSzkoleniowe)
+  const r = rozliczenieSzkoleniowe(s, z, kwota, kat, m.nazwa);
+  if (r.razemRek > 0) { m.kasa += r.razemRek; out.push(`rekompensata za wyszkolenie od klubu zagranicznego ${zl(r.razemRek)}`); }
+  for (const u of r.solidarnosc) { const k = u.klubId ? s.kluby[u.klubId] : undefined; if (k) k.kasa += u.kwota; }
+  const razem = r.solidarnosc.filter((u) => u.klubId && s.kluby[u.klubId]).reduce((a, u) => a + u.kwota, 0);
+  if (razem > 0) { m.kasa -= razem; out.push(`wkład solidarnościowy dla klubów szkolących ${zl(razem)} (potrącony z kwoty)`); }
+  void kategoriaFIFA; void kalendarzOkien; void rekompensataFIFA; void wkladSolidarnosciowy;
   const t = out.length ? `🌍 Rozliczenie FIFA za ${imieINazwisko(z)}: ${out.join("; ")}.` : "";
   if (t) wiadomosc(s, t);
   return t;

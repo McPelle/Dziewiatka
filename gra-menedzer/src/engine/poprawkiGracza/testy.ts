@@ -7,6 +7,7 @@
 // • status prawny i ścieżka podpisu wg przepisów PZPN: wolny zawodnik (rejestracja także poza oknem), amator z deklaracją
 //   (zgoda klubu, karta zawodnika, ekwiwalent za wyszkolenie młodego), amator bez ważnej deklaracji, zawodnik z kontraktem
 //   (transfer w oknie albo umowa wstępna w ostatnich 6 miesiącach). Podpis zawsze przez pełne negocjacje (zlozOferte).
+import { rozmowaKontraktowa } from "../generatorRozmow/kontrakty";
 import { SKROT_POZ } from "../../data/pozycje";
 import { deklaracjaWazna } from "../generatorRynku/amatorzy";
 import { oknoOtwarte } from "../sezon";
@@ -106,14 +107,14 @@ export function dzienProsbTesty(s: StanGry): void {
     let pz = 0.55 + (k.poziom - moj.poziom) * 0.12 + (z.kontraktTyp === "amator" ? 0.15 : 0) - (kluczowy ? 0.35 : 0) + ((z.kontraktDo ?? 0) <= s.sezon ? 0.1 : 0);
     if (k.poziom < moj.poziom) pz -= 0.25;
     if (r() >= Math.max(0.05, Math.min(0.92, pz))) {
-      wiadomoscP(s, `❌ ${k.nazwa} ${czTer(k.nazwa, "nie zgadza", "nie zgadzają")} się na testy ${dopOsoby(z)}: ${wybierzR(r, kluczowy ? ["„To podstawowy zawodnik — nie puścimy go w trakcie sezonu.”", "„Nie ma mowy, jest nam potrzebny co tydzień.”"] : ["„Jeśli go chcecie — złóżcie ofertę.”", "„Nie testujemy naszych zawodników w innych klubach.”", "„Może latem, teraz nie.”"])}`);
+      wiadomoscP(s, `❌ ${rozmowaKontraktowa(s, "testOdmowaKlubu", { z, klub: moj, stary: k, powod: kluczowy ? "#odm_kluczowy#" : "#odm_zwykly#", sluchacz: "menedzer" })}`);
       continue;
     }
     if (ileTestowanych(s) >= limitTestow(s)) { wiadomoscP(s, `${k.nazwa} ${czKlubu(k.nazwa, "zgodził", "zgodzili")} się na testy ${dopOsoby(z)}, ale nie masz już wolnego miejsca na testowanych.`); continue; }
     moj.testowani = [...(moj.testowani ?? []), z.id];
     const skaut = poziomSztabu(s, "skaut"); const w = Math.max(0, 8 - skaut);
     z.test = { do: s.kolejka + 2, sezon: s.sezon, obs: 0, min: Math.max(1, Math.round(z.umiej - w)), max: Math.min(99, Math.round(z.umiej + w)), werdykt: "za wcześnie na ocenę", zKlubu: k.id };
-    wiadomoscP(s, `✅ ${k.nazwa} ${czTer(k.nazwa, "zgadza", "zgadzają")} się — ${nazw(z)} trenuje z Twoją drużyną na testach przez ok. 2 kolejki (dalej jest zawodnikiem ${dopKlubu(k.nazwa)}).`);
+    wiadomoscP(s, `✅ ${rozmowaKontraktowa(s, "testZgodaKlubu", { z, klub: moj, stary: k, sluchacz: "menedzer" })}`);
   }
 }
 

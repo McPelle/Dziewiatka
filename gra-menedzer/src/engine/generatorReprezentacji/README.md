@@ -144,6 +144,8 @@ rejestrujStrojeRywali((kraj, kat) => ({ dom: { baza, spodenki, getry }, wyj: {..
 - **Siła rywali** — z punktów FIFA (20 drużyn) albo z koszyka EURO 2028 (pozostałe); kadry młodzieżowe są skompresowane względem seniorów. Polska: siła z rankingu ± forma powołanej jedenastki (`REF_XI` skalibrowane testerem na świecie gry).
 - **Wirtualni juniorzy** (`rw:`) — nie trafiają do lig świata gry. W kadrach U-18 i starszych pojawiają się tylko wtedy, gdy w ligach brakuje chłopców z rocznika.
 
+- **Zwolnienia klubów (2.0.4, `zwolnienia.ts`)** — po każdym powołaniu `decyzjeKlubowPoPowolaniu`: na zgrupowanie poza oknem FIFA (kadry młodzieżowe) klub AI może nie zwolnić zawodnika (`POWOD_ODMOWY_KLUBU`); menedżer decyduje sam (`zatrzymajWKlubie` / `puscNaKadre`). W oknie FIFA, na turnieju i w kadrze A — zawsze zwolnienie. Konsultacje szkoleniowe U-15–U-19 (`zaplanujKonsultacje`, bez meczów, 2 na sezon poza oknami) — planowane przy starcie i każdym nowym sezonie kadr. Przepis PZPN do weryfikacji: `engine/rozglos/README.md`.
+
 ## Testy
 
 - `npx tsx scripts/reprezentacje/tester.ts` — szybki: sam kalendarz kadr przez 3 sezony, determinizm. Zobacz `scripts/reprezentacje/README.md`.

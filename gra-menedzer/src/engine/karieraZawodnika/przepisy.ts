@@ -74,6 +74,7 @@ export const OPIS_STARTU: Record<TypStartu, string> = {
 
 /** Opis umowy do profilu. */
 export function opisUmowy(typ: TypUmowy, klub: string, doSezonu: number): string {
+  if (typ === "kontraktowy" || typ === "zawodowy") return `${typ === "zawodowy" ? "Kontrakt zawodowy" : "Umowa zawodnika kontraktowego"} z klubem ${klub} — do 30 czerwca ${doSezonu + 1}`;
   return typ === "umowaSzkoleniowa"
     ? `Umowa szkoleniowa z akademią klubu ${klub} (status amatora, deklaracja gry amatora) — do 30 czerwca ${doSezonu + 1}`
     : `Deklaracja gry amatora w klubie ${klub} — sezon ${doSezonu}/${String((doSezonu + 1) % 100).padStart(2, "0")}`;

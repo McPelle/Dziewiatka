@@ -1,3 +1,5 @@
+import { nowePrzegraneKlubu, zlozSpor } from "./kontrakty/spory";
+import { rozmowaKontraktowa, sygnaturaIzby } from "./generatorRozmow/kontrakty";
 // Wydział Gier, Kolegium Sędziów i Izba ds. Rozwiązywania Sporów Sportowych PZPN — sprawy „przy zielonym stoliku”:
 //  • #82 protesty: po meczu klub może złożyć protest (np. rywal wystawił nieuprawnionego zawodnika); opłata protestowa,
 //    decyzja po kilku dniach (kolejna kolejka) — walkower 3:0 i kara dla rywala albo odrzucenie (opłata przepada);
@@ -139,19 +141,21 @@ export function tydzienWydzialu(s: StanGry) {
   if (W.zaleglosci === 4) { msg(s, "💸 Miesiąc zaległości w wypłatach — szatnia jest wściekła, morale spada. Spłać pensje, zanim sprawy trafią do PZPN."); }
   if (W.zaleglosci >= 4) for (const z of kadra) z.morale = Math.max(0, z.morale - 2);
   if (W.zaleglosci >= 9) { // ponad 2 miesiące
-    const zawodowi = kadra.filter((z) => z.kontraktTyp !== "amator" && !(W.izba ?? []).some((x) => x.zawodnik === z.id));
+    const kz = s.karieraZawodnika?.zawodnikId; // 2.0.2: zawodnik kariery sam decyduje o wniosku (kontrakty/spory.ts)
+    const zawodowi = kadra.filter((z) => z.kontraktTyp !== "amator" && z.id !== kz && !(s.kontrakty?.spory ?? []).some((x) => x.zid === z.id && x.st === "toczy"));
     if (zawodowi.length && los() < 0.3) {
-      const z = pick(zawodowi); (W.izba ??= []).push({ zawodnik: z.id, decyzja: s.kolejka + 2 });
-      msg(s, `📑 ${imieINazwisko(z)} złożył wniosek do Izby ds. Rozwiązywania Sporów Sportowych PZPN o zapłatę zaległości (ponad 2 miesiące).`);
+      const z = pick(zawodowi);
+      // 2.0.2: ten sam wniosek i ta sama izba co w karierze zawodnika (kontrakty/spory.ts)
+      zlozSpor(s, z.id, "zaleglosci", { kwota: Math.round(z.pensja * 9), bezOplaty: true });
+      msg(s, `📑 ${rozmowaKontraktowa(s, "izbaWniosekZawodnika", { z, klub: mk, kwota: Math.round(z.pensja * 9), sygn: sygnaturaIzby(z.id, s.sezon), sluchacz: "menedzer" })}`);
     }
-    const amatorzy = kadra.filter((z) => z.kontraktTyp === "amator");
+    const amatorzy = kadra.filter((z) => z.kontraktTyp === "amator" && z.id !== kz);
     if (amatorzy.length && los() < 0.2) { const z = pick(amatorzy); odejdz(s, z); msg(s, `🚪 ${imieINazwisko(z)} (umowa amatorska) odchodzi z klubu — „nikt nie płaci za dojazdy od dwóch miesięcy”.`); }
   }
-  for (const sp of W.izba ?? []) {
-    if (sp.decyzja !== s.kolejka) continue;
-    const z = s.zawodnicy[sp.zawodnik]; if (!z || z.klubId !== s.mojKlub) continue;
-    if (!W.zakazTransferow) { W.zakazTransferow = true; msg(s, `⛔ Izba PZPN: nakaz zapłaty zaległości dla ${z.nazwisko} — do czasu spłaty klub ma ZAKAZ TRANSFERÓW (nie można rejestrować nowych zawodników).`); }
-    if (los() < 0.5) { odejdz(s, z); msg(s, `📄 ${imieINazwisko(z)} rozwiązał kontrakt z winy klubu (zaległości > 2 mies.) i odchodzi jako wolny zawodnik.`); }
+  for (const sp of nowePrzegraneKlubu(s, mk.id)) { // 2.0.2: decyzje izby ze wspólnego modułu (kontrakty/spory.ts)
+    const z = s.zawodnicy[sp.zid]; if (!z || z.klubId !== s.mojKlub) continue;
+    if (!W.zakazTransferow) { W.zakazTransferow = true; msg(s, `⛔ ${rozmowaKontraktowa(s, "izbaZakaz", { z, klub: mk, sygn: sygnaturaIzby(sp.id, s.sezon), sluchacz: "menedzer" })}`); }
+    if (z.id !== s.karieraZawodnika?.zawodnikId && los() < 0.5) { odejdz(s, z); msg(s, `📄 ${rozmowaKontraktowa(s, "izbaOdejscie", { z, klub: mk, sygn: sygnaturaIzby(sp.id, s.sezon), sluchacz: "menedzer" })}`); }
   }
 }
 

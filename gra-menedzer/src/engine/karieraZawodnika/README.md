@@ -19,7 +19,8 @@ Import: `import { … } from "src/engine/karieraZawodnika"` (plik `index.ts`).
   `kz.hakTransferu` na 2.0.2). Stałe wieku: `mecz.ts: WIEK_GRY_SENIORA`, `juniorzy.ts: WIEK_MAKS_JUNIORA`.
 * Zawodnik gracza jest w `swiat.ts: chronieniZawodnicy` — porządkowanie kadr, rynek, emigracja, licytacje go nie ruszają.
   Strażnik (`straznik.ts`) tylko pilnuje spójności: kopia po każdym dniu, każde odtworzenie trafia do `kz.odtworzenia`
-  (testy liczą je jako błąd). Status amatora, bez wystawiania na rynek, bez wypożyczeń (2.0.2). Koniec kariery tylko z wyboru gracza.
+  (testy liczą je jako błąd). Legalne zmiany klubu (2.0.2: transfer, wypożyczenie, powrót, koniec umowy) przechodzą przez
+  `rynek.ts` i wspólny moduł `engine/kontrakty` — świat „menedżera” idzie za zawodnikiem (`przejdzDoKlubu`). Koniec kariery tylko z decyzji gracza (2.0.5: zarząd może ją zaproponować — patrz niżej).
 * Statystyki: jedno źródło — `statystykiLigowe/odczyt.ts` (`segmentySezonu`, `wierszeKariery`: wszystkie rozgrywki) oraz
   liczniki ligi juniorów (`z.jun`, `z.junKariera`); `statystyki.ts: wierszeSezonu, wierszeKarieryZawodnika`. `kz.mecze` to
   tylko dziennik meczów do raportu dnia (nota, rola). Test zgodności: `scripts/kariera-zawodnika/test_statystyki.ts`.
@@ -104,15 +105,55 @@ deklaracja gry amatora (§ 8), kontrakt małoletniego od 15 lat do 3 lat i kontr
 przed 18. r.ż. (§ 10). **Niezweryfikowane** (reguły gry): „umowa szkoleniowa” akademii (w przepisach o statusie brak takiej
 kategorii), roczniki U-17/U-19 na 2026/27, gra w seniorach od 16 lat, zespoły juniorskie od klasy A.
 
+## Koniec kariery (2.0.5, `koniec.ts` → wspólny `engine/koniecKariery`)
+
+* `ocenaKoncaZawodnika(s)` = `koniecKariery/decyzja.ts: ocenaKonca` z tymi samymi argumentami co dla zawodnika AI
+  w `sezon.ts: nowySezon` (wiek względem szczebla i pozycji, kontuzje, forma, oferty, rodzina z DNA).
+* `dzien.ts: przelomSezonu` zapisuje szczebel sezonu (`kz.poziomy` — staż do kursów PZPN), liczy ocenę po `nowySezon`
+  i woła `weteranPoSezonie(s, ocena)`: gdy wypada „koniec”, zarząd składa propozycję (`kz.propozycjaKonca`, tekst
+  z generatora rozmów) — gracz przyjmuje albo gra dalej. Postać gracza nigdy nie kończy kariery automatycznie.
+* `zakonczKariereZawodnika(s, powod)`: ceremonia (`koniecKariery/ceremonia.ts` — szpaler, mecz pożegnalny, numer, trybuna),
+  podsumowanie (`podsumowanie.ts`), zawodnik schodzi z kadry (świat gra dalej), `s.poKarierze` z kopią osoby.
+* Po karierze: `dalejDzienPoKarierze(s)` — ten sam `dalejDzien`/`nowySezon` + postęp kursów, egzaminów i pracy.
+  Ścieżka trenera kończy się `przejdzDoKarieryMenedzera(s, klubId)` — ta sama osoba w karierze menedżera.
+* UI: `ui/zawodnik/PoKarierze.tsx` (`DecyzjaOKoncu`, `PoKarierze`), zakładka „Po karierze” i pasek „Dalej”.
+* Zapis: `migracja.ts` — stary zapis zakończonej kariery (2.0.0) dostaje podsumowanie i ścieżki.
+
 ## Punkty zaczepienia na kolejne łatki
 
 * 2.0.1 (szatnia): `decyzjaTrenera` (powody), morale po meczu w `dzien.ts: poMeczu`, rola w drużynie — `kz.ostatniaDecyzja`.
-* 2.0.2 (kontrakty/transfery): `kz.umowa`, `kz.hakKontraktu` (klub szczebla centralnego chce rozmawiać o kontrakcie),
-  `przeniesDoKlubu(s, klubId, druzyna, powod)` — w 2.0.0 tylko zmiana drużyny w tym samym klubie; inny klub zapisuje
-  `kz.hakTransferu = { sezon, klubId, powod }` (weteran szczebel niżej, klub poza rozgrywkami, brak miejsca po akademii) —
-  bez `rozpocznijKariere` i bez kasowania akademii; `pilnujSwiata` usuwa dziś oferty za zawodnika i wymusza status amatora.
-* 2.0.3 (mecz z oczu zawodnika): `dalejDzienZawodnika` — dzień meczowy; mecz obejrzany na żywo (`s.meczLive`) rozlicza silnik,
-  rejestr zawodnika liczy go z różnicy liczników tak samo.
+* 2.0.2 (kontrakty/transfery) — zrobione: `rynek.ts` (hak `ustawHakZmianyKlubu`, `rynekPoDniu`: oferty z `s.oferty` → oferty
+  dla zawodnika, przegląd rynku, testy, negocjacje, portfel, powrót z wypożyczenia, wolny zawodnik), `kz.umowa` zsynchronizowana
+  z kontraktem (`synchronizujUmowe`), zakładka „Kontrakt”. Zostaje: transfer zagraniczny zawodnika kariery (dziś plotka
+  i ocena art. 19), umowy akademii (`akademia/umowy.ts`) zamiast równoległej `kz.umowa` dla juniora.
+* 2.0.3 (mecz z oczu zawodnika) — zrobione: `mecz.ts` (`meczNaZywoDnia`, `startMeczuZawodnika`, `oczyZawodnika`,
+  `zakonczMeczZawodnika`). Bez własnej logiki meczu: ten sam `MeczLive` (`meczNaZywo.ts`), decyzje w kluczowych momentach
+  rozlicza `meczNaZywo` (akcja następnej minuty) regułami `silnikSymulacja/decyzje.ts` — te same funkcje dla „👁 Śledź
+  zawodnika” menedżera. Wynik: `s.meczLive` / `s.meczLivePuchar` → `dalejDzienZawodnika` → protokół (`meczZeScenariusza`)
+  → `statystykiLigowe`; raport dnia liczy notę, gole i minuty z protokołu (jedno źródło), `zakonczMeczZawodnika` dokłada
+  tylko podsumowanie decyzji (`MeczZawodnika.zOczu`) i rozmowy po meczu (`RaportDnia.wywiad/media/fizjo` z generatora rozmów).
+
+* 2.0.4 (kadra, media i sponsorzy) — zrobione we wspólnym module `engine/rozglos/` (hak w `dalejDzien`); tu tylko
+  `odbierzNoweRozglosu` w `dzien.ts` (raport dnia + dziennik) i dni zgrupowania w `selektory.ts: kalendarzTygodnia`.
+  Zakładki „Kadra”, „Media”, „Sponsor” — panele `ui/rozglos/PanelRozglosu.tsx` (te same w profilu menedżera).
+
+## Mecz z oczu zawodnika (2.0.3)
+
+* Dzień meczu ligi lub pucharu (seniorzy, zawodnik w XI albo na ławce — `meczNaZywo.lawkaMeczu`, ta sama ławka co start
+  meczu): przycisk „👁 Zagraj mecz” otwiera `ui/MeczNaZywo.tsx` z `zawodnikId` (bez taktyki i zmian menedżera; odprawę robi trener AI).
+* Kluczowe momenty (`meczNaZywo.sledzOczu`): piłka trafia do zawodnika albo jest blisko (atak / obrona), rzut karny w meczu
+  i seria karnych. Opcje i szanse: `decyzje.zbudujMoment` / `szansaDecyzji` (atrybuty szczegółowe, forma, kondycja, pewność
+  siebie, presja chwili, rywal, bramkarz). Gracz wybiera (`wybierzDecyzje`) albo decyduje AI (`wyborAI` — dogrywanie, brak wyboru).
+* Nota na żywo `notaNaZywo` (= `m.oceny`, ta sama liczba trafia do protokołu), minuty `minutyNaZywo` (= `statystykiLigowe`
+  `minutyDruzyny`), kondycja z silnika. Ławka: „⏱ Ostatnie 15 min” (`wejscieZLawki` — szybka symulacja do wejścia).
+* Głosy: `generatorRozmow/meczZawodnika` (podpowiedzi z ławki, okrzyki kolegów — `m.oczy.glosy`), po meczu wywiad przy
+  linii, wywiad dla mediów i fizjo. Zapis w trakcie meczu: `m.oczy` jest w zapisie meczu na żywo (wznowienie bez różnic).
+* Kondycja: na boisku zawodnik zaczyna od świeżości przedmeczowej (`MeczLive.kondStart`), spada z silnika kondycji
+  `meczNaZywo` (wytrzymałość, intensywność, pressing; przerwa w szatni +2/+3). Trening 1:1 (`trening.ts`) dopisuje swoje
+  obciążenie do wspólnego rejestru mikrocyklu (`rownowaga.dopiszZmeczenieTreningu`), który sztab odrabia przed meczem
+  (`dzien.ts` → `odnowaPrzedMeczem`, MD-1 ligi i pucharu) — jak zajęcia drużyny; mocny 1:1 zostawia połowę obciążenia.
+* Test: `scripts/latka203/tester.ts` (decyzje a atrybuty, karne, spójność z protokołem i statystykami, determinizm, zapis
+  w trakcie, kondycja na żywo, teksty, parytet) i sekcja 10 `scripts/parytet-trybow/tester.ts`.
 
 ## Testy
 
@@ -121,3 +162,4 @@ A–C; pomorskie, małopolskie, śląskie, lubelskie, wielkopolskie), 2 sezony d
 każdym sezonie, inwarianty zawodnika, korektor tekstów, selektory co tydzień.
 `test_statystyki.ts` — liczby z `statystykiLigowe` vs dziennik meczów; `test_starzenie.ts --start amator --sezony 27` —
 starzenie 23→50 l. bez przymusowej emerytury i bez odtworzeń; `scripts/parytet-trybow/tester.ts` — jeden silnik w obu trybach.
+`scripts/latka205/tester.ts` — koniec kariery (rozkład wieku wg szczebla, oba tryby, ceremonia, ścieżki, przejście w trenera).

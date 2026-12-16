@@ -1,6 +1,7 @@
 import { zapewnijDna } from "./dna";
 import { dryfMorale } from "./szatnia/nastroj";
 import { dzienGry } from "./szatnia/stan";
+import { rozglosDnia } from "./rozglos/dzien";
 import { ujednolicSkrzynke } from "./nazwaLigiTekst"; // audyt 307: nazwy lig w wiadomościach dnia — oficjalne, nie wewnętrzne
 import { dzienBudowy, zapewnijBudowe } from "./budowaGra";
 import { zapewnijBiografie, wydarzeniaZycia } from "./generatorKarier";
@@ -37,7 +38,8 @@ import { dzienWydarzenKlubu } from "./wydarzeniaKlubu";
 import { ETYKIETA_ATRYB } from "./atrybuty";
 import { dataOkresu, dniRazem, dzienOkresu, nazwaDnia, rozpocznijOkres } from "./okres";
 import { czekaNaCiebie, przetworzNegocjacje } from "./transfery";
-import { dzienRynku } from "./generatorRynku"; // generator rynku: licytacje, plotki, zagranica, bonusy (bez spamu)
+import { dzienRynku } from "./generatorRynku";
+import { dzienKontraktow } from "./kontrakty"; // 2.0.2: spory w izbie PZPN (oba tryby) // generator rynku: licytacje, plotki, zagranica, bonusy (bez spamu)
 import { meczPucharuGracza } from "./puchar";
 import { mnoznikSesji } from "./treningLive";
 import type { StanGry, Zawodnik } from "./types";
@@ -184,8 +186,15 @@ function raportMedyczny(s: StanGry): string[] {
 export function dalejDzien(s: StanGry): boolean {
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   const dzien0 = dzienGry(s);
-  try { return dalejDzienRdzen(s); }
-  finally { try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
+  try { const r = dalejDzienRdzen(s); odnowaMD1(s); return r; }
+  finally { try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
+}
+/** engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć przed meczem o punkty (liga i puchar; 2.0.3:
+ *  także pierwszy mecz po okresie przygotowawczym, który kończy się inną ścieżką dnia). Rejestr zeruje się po odnowie. */
+function odnowaMD1(s: StanGry): void {
+  if (s.okres || s.koniecSezonu) return;
+  const t = dzisiaj(s)?.typ;
+  if (t === "mecz" || t === "puchar") odnowaPrzedMeczem(s, intensywnosc(s).zmeczenie);
 }
 function dalejDzienRdzen(s: StanGry): boolean {
   const osoby = Object.values(s.zawodnicy ?? {}); // jedna lista dla strażników (żaden z nich nie dodaje ani nie usuwa zawodników)
@@ -206,7 +215,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   wydarzeniaZycia(s); // generatorKarier: wydarzenia z życia zawodników (lekko na morale/formę)
   uzgodnij(s, "inne", "dzien-start");
   ofertyRynkuGracza(s, true); // oferty za wystawionych także w okresie przygotowawczym (okno transferowe)
-  przetworzNegocjacje(s); dzienPoprawek(s); dzienRynku(s); pzpnDzien(s); // dzienPoprawek: przedłużenia, sparingi (zaproszenia), testy z klubów, sieć skautów // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
+  przetworzNegocjacje(s); dzienPoprawek(s); dzienRynku(s); dzienKontraktow(s); pzpnDzien(s); // dzienPoprawek: przedłużenia, sparingi (zaproszenia), testy z klubów, sieć skautów // Extranet: badania, ITC, potwierdzenia // odpowiedzi klubów/agentów, badania, rejestracje
   uzgodnij(s, "transfery", "rynek-poprawki-pzpn");
   postepBudow(s); // budowy na stadionie idą dzień po dniu
   uzgodnij(s, "budowy", "budowy");
@@ -276,7 +285,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
     uzgodnij(s, "nagrody", "puchar-dzien"); // bilety i premie PZPN za rundę
     if (r.rozegrano && r.wynik) {
       const w = r.wynik; const uS = w.dom === s.mojKlub; const moje = uS ? w.gd : w.gg, ich = uS ? w.gg : w.gd;
-      s.ostatnieOceny = s.taktyka.sklad.map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
+      s.ostatnieOceny = [...s.taktyka.sklad, ...(w.zdarzenia ?? []).filter((e) => e.typ === "zmiana" && e.klubId === s.mojKlub && !s.taktyka.sklad.includes(e.zawodnikId)).map((e) => e.zawodnikId)].map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); /* 2.0.3: także rezerwowi, którzy weszli (nota z protokołu) */ w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
       s.relacjaPuchar = { w, nazwa: r.nazwa ?? "Puchar Polski", licznik: (s.licznikDni ?? 0), sezon: s.sezon };
       generujKonferencje(s, moje, ich, false, w);
       zapiszRaport(s, d, [`🏆 ${r.nazwa}: ${s.kluby[w.dom]?.nazwa} ${w.gd}:${w.gg} ${s.kluby[w.gosc]?.nazwa}${zLive ? " (obejrzany na żywo)" : ""} — ${r.awans ? "awans!" : "koniec przygody z pucharem."}`, "Relacja, oceny i konferencja — zakładka Mecze."]);
@@ -293,7 +302,6 @@ function dalejDzienRdzen(s: StanGry): boolean {
   zapiszRaport(s, d, wpisy);
   s.dzien = (s.dzien ?? 0) + 1;
   if ((s.tydzienPrzerwy ?? 0) > 0 && s.dzien >= 7) { s.tydzienPrzerwy = (s.tydzienPrzerwy ?? 1) - 1; s.dzien = 0; } // koniec tygodnia przerwy reprezentacyjnej
-  if (dzisiaj(s).typ === "mecz") odnowaPrzedMeczem(s, intensywnosc(s).zmeczenie); // engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć
   return s.relacjaPuchar?.licznik === s.licznikDni; // sparing w tygodniu — relacja w zakładce Mecze
 }
 /** Po meczu ligowym Twojej drużyny: nowy tydzień (kolejna kolejka), start przerwy zimowej po ostatnim meczu rundy jesiennej,

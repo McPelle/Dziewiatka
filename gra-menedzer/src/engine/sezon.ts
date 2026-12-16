@@ -1,8 +1,14 @@
+import { wplywStylu } from "./kreatorMenedzera";
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { dodajStresTrenera } from "./historiaOsob"; // 2.0.0: stres trenera gracza → generator starzenia
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
 import { zaplanujSuperpuchar } from "./superpucharNaZywo";
 import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zKlubem, zKlubu, zZe, bierOsoby, imieINazwisko } from "./odmiana";
+import { ocenaKonca, maksKonca } from "./koniecKariery/decyzja"; // 2.0.5: wspólna reguła końca kariery
+import { emeryturaSwiata } from "./koniecKariery/swiat";
+import { sciezkaAI } from "./koniecKariery/sciezki";
+import { rynekKonca } from "./koniecKariery/rynek"; // 2.0.5: „brak ofert” z rynku kontraktów (engine/kontrakty)
+import type { OcenaKonca } from "./koniecKariery/typy";
 import { przytnijDoJednejRundy, rozliczWyzwanie } from "./tryby";
 import { realnyTransfer, wolnyPodpisze, miejsceWKadrze, realniOdchodzaPoSpadku } from "./rynekRealia";
 import { ofertyRynkuGracza, przyjmijWypozyczenie } from "./rynekGracza";
@@ -14,6 +20,7 @@ import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienL
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./extranet";
 import { oknoWDniu } from "./generatorRynku/okna";
+import { sezonKontraktow } from "./kontrakty";
 import { kadraTygodniaAI, oknoKlubu, oknoKtoregokolwiek, pozyskanyWTymSezonie, przelomKadrAI } from "./aktualizacjaSwiata"; // #78 żywy świat: okna wg szczebla klubu, kadry AI na przełomie sezonów
 import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena";
 import { blokadaZgloszenia, przegladKadrAI, przepisyKadry, wolneMiejsca } from "./kadryLimity"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
@@ -75,6 +82,7 @@ import { autoSklad, raportAsystenta, skladZPlanu, dostepny, ileSpozaUE, limitSpo
 import { asystentTaktyki } from "./generatorTaktyki"; // asystent AUTO: pełna taktyka przed kolejką
 import { pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
 import { pogodaMeczuKlubu } from "./generatorPogody";
+import { czyPilkaZimowa } from "./pilkaRozgrywek/zima"; // łatka 1.11.3: jedna decyzja o piłce zimowej (mecz na żywo, 3D, kolejka)
 import { rozwinAtrybuty } from "./atrybuty";
 import { spadekWiekowy } from "./spadekWiekowy";
 import { losujUraz, nadajUraz, synchronizujUrazy } from "./urazy";
@@ -1178,7 +1186,7 @@ export function zagrajKolejke(s: StanGry) {
         pog = { nazwa: "Termin rezerwowy", ikona: "🗓️", gole: 1, frek: 0.95, atut: 1 };
         s.zaleglosc = (s.zaleglosc ?? 0) + 1;
       } else if (moj && pog.odbywa === true && (pog.naSztucznej || pog.opoznienie || pog.przerwy || (pog.kodBoiska && !/^(dobra|idealna|mokra)$/.test(pog.kodBoiska)))) {
-        wiadomosc(s, `🌦 Warunki ${wMiejscowosci(kd.miasto)}: ${((t: string) => t.charAt(0).toLowerCase() + t.slice(1))(pog.opis ?? pog.nazwa)}.${pog.decyzja ? ` ${pog.decyzja}` : ""}${pog.przerwy ? ` Sędzia zarządził: ${pog.przerwy.join("; ")}.` : ""}`);
+        wiadomosc(s, `🌦 Warunki ${wMiejscowosci(kd.miasto)}: ${((t: string) => t.charAt(0).toLowerCase() + t.slice(1))(pog.opis ?? pog.nazwa)}.${pog.decyzja ? ` ${pog.decyzja}` : ""}${pog.przerwy ? ` Sędzia zarządził: ${pog.przerwy.join("; ")}.` : ""}${czyPilkaZimowa(pog) ? " Płyta pod śniegiem — sędzia zarządził grę piłką zimową." : ""}`);
       } else if (moj && pog.odbywa == null && pog.frek <= 0.72 && murawa === "naturalna" && szansa(0.32)) { // stare zapisy (pogoda bez generatora)
         wiadomosc(s, `❄️ Mecz przełożony z powodu aury (${pog.nazwa}) — naturalna murawa nie nadaje się do gry, termin rezerwowy w środku tygodnia.`);
         pog = { nazwa: "Termin rezerwowy", ikona: "🗓️", gole: 1, frek: 0.95, atut: 1 };
@@ -1331,7 +1339,7 @@ export function zagrajKolejke(s: StanGry) {
           wiadomosc(s, `🤝 ${przyjaznNazwa} — świetna atmosfera, ${widzowie.toLocaleString("pl")} kibiców obu drużyn na trybunach.`);
           for (const id of s.kluby[s.mojKlub].zawodnicy) { const z = s.zawodnicy[id]; z.morale = Math.min(100, z.morale + 2); }
         }
-        s.ostatnieOceny = s.taktyka.sklad.map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
+        s.ostatnieOceny = (live ? (live.dom.klubId === s.mojKlub ? live.dom.zagrali : live.gosc.zagrali) : [...s.taktyka.sklad, ...(w.zdarzenia ?? []).filter((e) => e.typ === "zmiana" && e.klubId === s.mojKlub && !s.taktyka.sklad.includes(e.zawodnikId)).map((e) => e.zawodnikId)]).map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); /* 2.0.3: mecz na żywo — wszyscy, którzy zagrali (protokół); inaczej XI + rezerwowi, którzy weszli */ w.oceny = s.ostatnieOceny.map((o) => ({ ...o, ocena: Math.round(o.ocena * 10) / 10 }));
         uzgodnij(s, "kary", "mecz-sankcje"); // księga (1.4.2): kary Komisji Ligi za oprawy/pirotechnikę i rachunki za zniszczenia kibiców — wcześniej „Pozostałe”
         po_meczu(s, w.dom === s.mojKlub, w.gd, w.gg, w.dom, w.gosc);
         uzgodnij(s, "premie", "po-meczu");
@@ -1849,7 +1857,7 @@ function tydzien(s: StanGry) {
   }
   // Aktywacja KLAUZULI WYKUPU Twojego zawodnika przez bogatszy/wyżej grający klub — klub nie może zablokować.
   if (oknoOtwarte(s) && szansa(0.16) && moj.zawodnicy.length > 15) {
-    const zKl = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z.klauzula && !z.macierzysty);
+    const zKl = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z.klauzula && !z.macierzysty && z.id !== s.karieraZawodnika?.zawodnikId); // 2.0.2: odstępne zawodnika kariery to oferta w engine/kontrakty (decyduje gracz), nie przymusowy transfer
     if (zKl.length) {
       const zz = s.zawodnicy[wybierz(zKl.map((z) => z.id))];
       const kwota = zz.klauzula!;
@@ -1896,43 +1904,16 @@ function tydzien(s: StanGry) {
   }
 }
 
-// ——— Zakończenie kariery (realistyczne, wg szczebla i pozycji) ———
-// Amatorzy (klasa okręgowa→B, poziom 6+) grają najdłużej — nawet po 40-tce; półzawodowcy (III–V liga)
-// krócej; zawodowcy (Ekstraklasa/I liga) najkrócej (obciążenia, wypychani przez młodszych). Bramkarze grają najdłużej.
-/** Wiek, od którego zaczyna rosnąć szansa zakończenia kariery. */
-function progEmerytury(poziom: number, poz: string): number {
-  const baza = poziom <= 2 ? 33 : poziom <= 5 ? 35 : 37;
-  const bonusPoz = poz === "BR" ? 3 : (poz === "OBR" || poz === "NAP") ? 1 : 0; // bramkarze, potem obrońcy/napastnicy
-  return baza + bonusPoz;
-}
-/** Twardy wiek, w którym zawodnik na pewno wiesza buty (wyżej dla amatorów i bramkarzy). */
-export function wiekKonca(poziom: number, poz: string): number {
-  const baza = poziom <= 2 ? 39 : poziom <= 5 ? 42 : 45;
-  return baza + (poz === "BR" ? 2 : 0);
-}
-/** Czy zawodnik kończy karierę w tym sezonie. */
-function konczyKariere(z: Zawodnik, poziom: number): boolean {
-  if ((z as { koniecKariery?: boolean }).koniecKariery) return true; // orzeczenie o niezdolności do gry
-  if (z.wiek >= wiekKonca(poziom, z.poz)) return true;
-  const prog = progEmerytury(poziom, z.poz);
-  if (z.wiek < prog) return false;
-  let p = (z.wiek - prog) * 0.16; // szansa rośnie z każdym rokiem po progu
-  const minPoziomu = zakresUmiej(poziom)[0];
-  if (z.umiej < minPoziomu - 6) p += 0.22; // wypadł z poziomu — schodzi szybciej
-  if (z.cechy?.includes("profesjonalista")) p *= 0.6; // dba o siebie — gra dłużej
-  return szansa(Math.min(0.95, p));
-}
-/** Pożegnanie z podsumowaniem kariery (dla klubu gracza). */
-function pozegnanieKariery(z: Zawodnik, k: Klub): string {
-  const mecze = (z.kariera || []).reduce((a, w) => a + (w.mecze || 0), 0);
-  const gole = (z.kariera || []).reduce((a, w) => a + (w.gole || 0), 0);
-  const klubow = new Set((z.kariera || []).map((w) => w.klub)).size || 1;
-  const wychow = z.wychowanek === k.nazwa;
-  const legenda = mecze >= 300 || (wychow && mecze >= 150);
-  const bramkiTxt = z.poz !== "BR" && gole > 0 ? `, ${odm(gole, "gol", "gole", "goli")}` : "";
-  const dorobek = mecze > 0 ? ` W karierze ${odm(mecze, "mecz", "mecze", "meczów")}${bramkiTxt} w ${klubow} ${klubow === 1 ? "klubie" : "klubach"}.` : "";
-  if (legenda) return `🎖 ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}) kończy karierę — ${wychow ? "wychowanek i legenda klubu" : "legenda"}.${dorobek} Dziękujemy!`;
-  return `👋 ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}) zakończył piłkarską karierę.${dorobek}`;
+// ——— Zakończenie kariery: wspólny moduł engine/koniecKariery (łatka 2.0.5) ———
+// Jedna reguła dla świata, kadry menedżera i postaci gracza (u niej — sugestia i propozycja klubu): wiek wg szczebla
+// i pozycji (amatorzy grają najdłużej, w klasach A–C także po 40.–50.), kontuzje, forma, brak ofert, rodzina.
+// Rzut deterministyczny (osoba + sezon). `wiekKonca` zostaje jako API (wiek „szczebla”).
+/** Wiek, w którym prawie każdy na tym szczeblu kończy (koniecKariery/decyzja.ts: maksKonca). */
+export function wiekKonca(poziom: number, poz: string): number { return maksKonca(poziom, poz); }
+/** Ocena końca kariery zawodnika świata po sezonie (null — gra dalej). */
+function konczyKariere(z: Zawodnik, poziom: number, s: StanGry, meczeSezonu?: number): OcenaKonca | null {
+  const o = ocenaKonca(z, poziom, s.sezon, { meczeSezonu, kolejek: s.ligi[poziom - 1]?.terminarz.length, najnizszy: poziom >= s.ligi.length, rynek: rynekKonca(s, z) });
+  return o.konczy ? o : null;
 }
 
 /** Kończy sezon: dogrywa resztę lig, awanse/spadki, starzenie, nowy terminarz. */
@@ -2037,6 +2018,7 @@ export function rozwojTreningowy(s: StanGry, z: Zawodnik, frac: number,
     // klubu i względem standardu szczebla (dawniej tylko gracz i bezwzględnie: ten sam zawodnik rósł u gracza 2–4× szybciej)
     mn *= mnoznikRozwojuKlubu(s, z, { graWRezerwach: c.graWRezerwach || (!c.moj && graWRezerwachAI(s, z)), maWeterana: c.moj ? c.maWeterana : undefined });
     if (c.moj) mn *= mnoznikFokus(s, z); // decyzja gracza: fokus (ogólny = standard) + intensywność
+    if (c.moj && z.wiek <= 21) mn *= wplywStylu(s, "mlodzi"); // łatka 1.12: styl pracy „wychowawca młodzieży” (kreator menedżera)
     if (!s.okres && z.klubId) mn *= kompensataPrzygotowan(s, s.kluby[z.klubId]?.poziom ?? 9); // rok = rundy + przygotowania (bez inflacji)
     bazaDelta = mn * los(0.5, 1.5) * frac;
     rozwinAtrybuty(z, bazaDelta);
@@ -2478,7 +2460,7 @@ function nowySezonWlasciwy(s: StanGry) {
   for (let i = 0; i < 4 && barazDoRozegrania(s); i++) symulujBarazGracza(s); // nierozegrane Twoje baraże → symulacja
   dograjDluzszeLigi(s, false); // dogranie pozostałych kolejek w dłuższych ligach (zwykle już przy koniecSezonu — N23)
 
-  koniecSezonuRynku(s); // generatorRynku: wykupy z wypożyczeń AI, bonusy z umów (przed zerowaniem statystyk)
+  koniecSezonuRynku(s); sezonKontraktow(s); // 2.0.2: wygasanie umów z agentami // generatorRynku: wykupy z wypożyczeń AI, bonusy z umów (przed zerowaniem statystyk)
   const tabele = s.ligi.map((l) => tabelaLigi(s, l).map((w) => w.klubId));
   const migEpoki = migawkaEpoki(s, tabele); // generator epoki: stan świata na koniec sezonu (porównanie po przejściu)
   // STS Puchar Polski 2026/27 (uchwała PZPN VI/79): runda wejścia zależy od miejsca w POPRZEDNIM sezonie — zapamiętujemy tabele końcowe
@@ -3081,7 +3063,7 @@ function nowySezonWlasciwy(s: StanGry) {
   // Dotyczy rezerwy juniorskiej (nie rusza pierwszej kadry); klub dostaje gotówkę + 20% z przyszłej odsprzedaży.
   {
     const mk = s.kluby[s.mojKlub];
-    const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !maKontraktAkademii(s, z.id)).sort((a, b) => b.potencjal - a.potencjal)[0]; // engine/akademia: kontrakt zawodowy wychowanka chroni przed podkupieniem
+    const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !maKontraktAkademii(s, z.id) && z.id !== s.karieraZawodnika?.zawodnikId).sort((a, b) => b.potencjal - a.potencjal)[0]; // 2.0.2: zawodnik kariery dostaje oferty przez engine/kontrakty; engine/akademia: kontrakt zawodowy wychowanka chroni przed podkupieniem
     if (jun && mk.poziom >= 4 && jun.potencjal >= 72 && szansa(0.25)) {
       const duzy0 = tasuj(Object.values(s.kluby).filter((k) => k.poziom <= 2 && k.id !== mk.id))[0];
       const ekwiwalent = ekwiwalentPZPN(jun.wiek, duzy0?.poziom ?? 1); // uchwała PZPN V/88: E = L × W × M
@@ -3109,6 +3091,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const pozaGra = (k.pozaPiramida || k.pozaLiga || k.wycofany) && k.id !== s.mojKlub;
     for (const id of [...k.zawodnicy]) {
       const z = s.zawodnicy[id];
+      const meczeSezonuK = (z.mecze ?? 0) + (z.meczeRezerwy ?? 0); // 2.0.5: minuty sezonu do oceny końca kariery (przed wyzerowaniem)
       naliczSezonDoKariery(z, s.sezon, k.nazwa); // zapisz sezon w historii zanim wyzeruję
       if (!z.rozwoj) z.rozwoj = []; // próbka umiejętności na koniec sezonu (do wykresu rozwoju)
       z.rozwoj.push(Math.round(z.umiej * 10) / 10);
@@ -3137,24 +3120,11 @@ function nowySezonWlasciwy(s: StanGry) {
       z.kartki = 0;
       // niewykonana kara dyskwalifikacji przechodzi na kolejny sezon (Regulamin Dyscyplinarny PZPN) — kartki się zerują, pauza zostaje
       { const sp = spadekWiekowy(z); if (sp < 0) rozwinAtrybuty(z, sp); } // 2.0.0: spadek wiekowy — wspólna reguła (engine/spadekWiekowy), przez atrybuty
-      if (s.karieraZawodnika?.zawodnikId !== id && konczyKariere(z, k.poziom)) { // 2.0.0: zawodnik kariery kończy z wyboru gracza albo z braku ofert (karieraZawodnika/koniec.ts), bez sztywnego limitu wieku
-        const meczeK = (z.kariera || []).reduce((a, w) => a + (w.mecze || 0), 0);
-        const wychow = z.wychowanek === k.nazwa;
-        const legenda = meczeK >= 300 || (wychow && meczeK >= 150);
-        const numer = z.numer;
+      const ocenaK = s.karieraZawodnika?.zawodnikId !== id ? konczyKariere(z, k.poziom, s, meczeSezonuK) : null; // postać gracza: decyzja gracza (karieraZawodnika/koniec.ts — ta sama ocena jako propozycja)
+      if (ocenaK) {
         k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
         delete s.zawodnicy[id];
-        if (k.id === s.mojKlub) {
-          wiadomosc(s, pozegnanieKariery(z, k));
-          if (legenda) {
-            // Pożegnanie legendy w barwach klubu: zastrzeżony numer, trwały wzrost zaufania, trybuna i trener-wychowanek.
-            s.zaufanieKibicow = Math.min(100, (s.zaufanieKibicow ?? 60) + 8);
-            if (numer > 0) { k.numeryZastrzezone = [...(k.numeryZastrzezone ?? []), numer].filter((n, idx, a) => a.indexOf(n) === idx); }
-            wiadomosc(s, `🎇 Mecz pożegnalny ${dopOsoby(z)} przy kompletnych trybunach. Numer ${numer || "—"} zostaje zastrzeżony. Kibice długo nie zapomną.`);
-            if (!k.trybunaImienia) { k.trybunaImienia = `${imieINazwisko(z)}`; wiadomosc(s, `🏟 Kibice nazwali trybunę imieniem ${imieINazwisko(z)} — duma i wdzięczność na pokolenia.`); }
-            if (wychow && (k.akademia ?? 1) < 5 && szansa(0.6)) { k.akademia = (k.akademia ?? 1) + 1; wiadomosc(s, `🎓 ${imieINazwisko(z)} zostaje w klubie jako trener-wychowanek w akademii — poziom szkolenia młodzieży rośnie.`); }
-          }
-        }
+        for (const t of emeryturaSwiata(s, z, k, ocenaK)) wiadomosc(s, t); // ceremonia, ścieżka po karierze, sztab (klub gracza)
       }
     }
     if (pozaGra) continue;
@@ -3225,7 +3195,7 @@ function nowySezonWlasciwy(s: StanGry) {
       naliczSezonDoKariery(z);
       if (!s.wiekUr) z.wiek++; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; z.mecze = 0; z.meczeJesien = 0; z.meczeRezerwy = 0; z.goleRezerwy = 0; z.kartki = 0; z.forma = 0;
       { const sp = spadekWiekowy(z); if (sp < 0) rozwinAtrybuty(z, sp); } // ta sama reguła co w kadrach (engine/spadekWiekowy)
-      if (!z.test && !chron.has(id) && konczyKariere(z, mojP)) koniec.add(id);
+      if (!z.test && !chron.has(id) && konczyKariere(z, mojP, s, 0)) { koniec.add(id); (s.emerytury ??= []).push({ id, imie: z.imie, nazwisko: z.nazwisko, dna: z.dna, wiek: z.wiek, poz: z.poz, klub: "", klubId: "", poziom: mojP, sezon: s.sezon, powod: "brakOfert", sciezka: sciezkaAI(z, mojP, false, s.sezon), mecze: (z.kariera ?? []).reduce((a, w) => a + (w.mecze || 0), 0), zasluzony: false }); }
     }
     if (koniec.size) { s.wolni = s.wolni.filter((x) => !koniec.has(x)); if (s.testRynek) s.testRynek = s.testRynek.filter((x) => !koniec.has(x)); for (const id of koniec) delete s.zawodnicy[id]; } }
   juniorzyNowySezon(s);   // juniorzy U-21 starzeją się; absolwenci awansują albo odchodzą

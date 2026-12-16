@@ -23,12 +23,16 @@ import { noweCeleSezonu, postepCelow } from "./cele";
 import { WIEK_KONCA_AKADEMII, opisUmowy } from "./przepisy";
 import { pilnujZawodnika, przeniesDoKlubu, zapamietajZawodnika } from "./straznik";
 import { weteranPoSezonie } from "./koniec";
+import { rynekPoDniu, rynekPrzedNowymSezonem } from "./rynek";
+import { typKontraktu } from "../kontrakty/przepisy";
+import { ocenaKonca as ocenaKoncaWspolna } from "../koniecKariery/decyzja";
+import { rynekKonca } from "../koniecKariery/rynek"; // 2.0.5: „brak ofert” z rynku kontraktów — jak w sezon.ts // 2.0.5: wspólna reguła końca kariery
 import { odm } from "../losuj";
 import { asystentTaktyki } from "../generatorTaktyki";
 import { autoSklad } from "../mecz";
-import { paraMojegoMeczu, type MeczLive } from "../meczNaZywo";
-import { meczPucharuGracza } from "../puchar";
+import { type MeczLive } from "../meczNaZywo";
 import { planujSparingiTreneraAI } from "../okres";
+import { odbierzNoweRozglosu } from "../rozglos/stan";
 
 /** Migawka liczników zawodnika przed dniem (różnica po dniu = jego mecz). */
 interface Migawka { sezon: number; min: number; mecze: number; gole: number; asysty: number; zolte: number; mk: number; gk: number; jun?: { sezon: number; kat: string; m: number; g: number; a: number; oc: number } }
@@ -44,7 +48,7 @@ const WAZNE_DLA_ZAWODNIKA = /(osiągnięcie|nagrod|plebiscyt|król strzelców|za
 /** Świat 1:1 z karierą menedżera: zarząd ocenia trenera AI klubu zawodnika normalnie (bez sztucznego progu). Gdy zarząd
  *  go zwalnia (albo wygasa mu umowa), klub robi to, co każdy klub AI — wspólna funkcja data/trenerzy.ts: zwolnijTreneraAI
  *  (następca z rynku trenerów). Zawodnik zostaje w klubie; nowy trener startuje z zaufaniem jak każdy nowy trener. */
-function pilnujSwiata(s: StanGry) {
+export function pilnujSwiata(s: StanGry) {
   s.taktyka.auto = true;
   // trener AI przyjmuje propozycję przedłużenia od zarządu (decyzja, którą w karierze menedżera podejmuje gracz)
   if (s.propozycjaTrenera?.status === "otwarta") przyjmijPropozycjeTrenera(s);
@@ -60,7 +64,6 @@ function pilnujSwiata(s: StanGry) {
   }
   // okres przygotowawczy: sparingi umawia trener AI (te same propozycje i terminy co u menedżera — okres.ts)
   if (s.okres && !s.okres.sparingi.some((x) => !x.odwolany)) { try { planujSparingiTreneraAI(s); } catch { /* bez sparingów */ } }
-  s.oferty = s.oferty.filter((o) => o.zawodnikId !== kzStan(s).zawodnikId); // transfery zawodnika — 2.0.2
   // Losowe nieobecności amatorów (praca, wesele, impreza — sezon.ts / generatorZywegoSwiata) nie dotyczą zawodnika gracza:
   // o swoim życiu decyduje gracz. Zostają powody formalne (badania, karta, zgłoszenie, kadra). Trener AI ustala skład od nowa.
   const id = kzStan(s).zawodnikId; const pw = s.niedostepni[id];
@@ -218,6 +221,8 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   const w0 = s.wiadomosci[0];
   dalejDzien(s);
 
+  const wpisyRynku: string[] = [];
+  rynekPoDniu(s, wpisyRynku); // 2.0.2: kontrakty i transfery (engine/kontrakty) — przed strażnikiem
   pilnujZawodnika(s); pilnujSwiata(s);
   z = mojZawodnik(s);
   const wpisy: string[] = [];
@@ -266,6 +271,8 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   }
   // poniedziałek: trener pierwszego zespołu przegląda akademię
   if (!s.okres && (s.dzien ?? 0) === 0 && kz.druzyna !== "seniorzy" && powolanieZAkademii(s)) wpisy.push("⬆ Powołanie do pierwszego zespołu!");
+  wpisy.push(...wpisyRynku);
+  for (const w of odbierzNoweRozglosu(s, z.id)) { wpisy.push(`${w.ikona} ${w.tekst}`); if (w.waga >= 2) wpisDziennika(s, w.ikona, w.tekst, undefined, "inne", w.waga); } // 2.0.4: kadra, media, kibice, sponsor (engine/rozglos — ten sam moduł co u menedżera)
   if (raport.decyzja && !mecze.length) wpisy.push(`🧑‍🏫 ${raport.decyzja.trener}: ${statusTekst(raport.decyzja)}.`);
   zapamietajZawodnika(s);
   return raport;
@@ -286,11 +293,18 @@ function przelomSezonu(s: StanGry): RaportDnia {
   zamknijSezonStatystyk(s);
   // koniec wieku juniora: silnik usuwa z akademii zawodników > 19 l. bez miejsca w kadrze — zawodnik idzie do seniorów
   if (kz.druzyna !== "seniorzy" && z.wiek >= WIEK_KONCA_AKADEMII) {
-    if (!powolanieZAkademii(s, true)) przeniesDoKlubu(s, s.mojKlub, "seniorzy");
+    if (!powolanieZAkademii(s, true)) przeniesDoKlubu(s, s.mojKlub, "seniorzy", "koniec wieku juniora", { zachowajUmowe: true });
   }
+  rynekPrzedNowymSezonem(s);
   zapamietajZawodnika(s);
+  const kPrzed = s.kluby[s.mojKlub]; const seniorPrzed = kz.druzyna === "seniorzy";
+  if (seniorPrzed && kPrzed) (kz.poziomy ??= {})[stary] = kPrzed.poziom; // 2.0.5: staż na szczeblu (kursy trenerskie PZPN)
+  const meczeSezonu = (z.mecze ?? 0) + (z.meczeRezerwy ?? 0), poziomPrzed = kPrzed?.poziom ?? s.ligi.length;
   nowySezon(s);
+  rynekPoDniu(s); // powrót z wypożyczenia, koniec kontraktu (Bosman) — przed strażnikiem
   pilnujZawodnika(s); pilnujSwiata(s);
+  // 2.0.5: ta sama ocena końca kariery co w sezon.ts dla zawodników świata (wiek i spadek już po nowySezon, minuty z sezonu)
+  const ocenaKonca = seniorPrzed ? ocenaKoncaWspolna(mojZawodnik(s), poziomPrzed, stary, { meczeSezonu, kolejek: s.ligi[poziomPrzed - 1]?.terminarz.length, najnizszy: poziomPrzed >= s.ligi.length, rynek: rynekKonca(s, mojZawodnik(s)) }) : undefined;
   // klub wypadł z piramidy (wycofanie / rozgrywki spoza gry) — zawodnik szuka gry w najniższej klasie ścieżki (2.0.2: transfery)
   const wLidze = s.ligi.some((l) => l.kluby.includes(s.mojKlub));
   if (!wLidze) {
@@ -302,13 +316,13 @@ function przelomSezonu(s: StanGry): RaportDnia {
   z = mojZawodnik(s);
   if (kz.druzyna !== "seniorzy") kz.druzyna = kategoriaGry(s, z);
   // umowa: deklaracja gry amatora na sezon; umowa szkoleniowa trwa do 18. roku życia
-  if (kz.umowa.do < s.sezon || kz.umowa.klubId !== s.mojKlub) {
+  if (typKontraktu(z) === "amator" && (kz.umowa.do < s.sezon || kz.umowa.klubId !== s.mojKlub)) {
     const typ = kz.druzyna !== "seniorzy" && s.kluby[s.mojKlub].poziom <= 4 && z.wiek < 18 ? "umowaSzkoleniowa" : "deklaracjaAmatora";
     const doS = typ === "umowaSzkoleniowa" ? s.sezon + Math.max(0, 18 - z.wiek) : s.sezon;
     kz.umowa = { typ, klubId: s.mojKlub, od: s.sezon, do: doS, opis: opisUmowy(typ, s.kluby[s.mojKlub].nazwa, doS) };
     wpisDziennika(s, "✍️", `${kz.umowa.opis}.`);
   }
-  const wet = weteranPoSezonie(s); // 2.0.0: weteran za słaby na ligę — punkt zaczepienia transferu niżej (2.0.2), bez limitu wieku
+  const wet = weteranPoSezonie(s, ocenaKonca); // 2.0.0/2.0.5: weteran za słaby na ligę — punkt zaczepienia transferu niżej (2.0.2), bez limitu wieku
   z = mojZawodnik(s);
   if (kz.druzyna === "seniorzy" && !z.numer) nadajNumerNowemu(s, s.kluby[s.mojKlub], z);
   if (kz.koniec) { zapamietajZawodnika(s); return { data: dataWpisu(dzisData(s)), typ: "nowySezon", tytul: "Koniec kariery", wpisy: [kz.koniec.opis] }; }
@@ -316,21 +330,6 @@ function przelomSezonu(s: StanGry): RaportDnia {
   kz.cele = noweCeleSezonu(s);
   zapamietajZawodnika(s);
   return { data: dataWpisu(dzisData(s)), typ: "nowySezon", tytul: `Nowy sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`, wpisy: [...(wet ? [wet] : []), `Cele na sezon: ${kz.cele.map((c) => c.tekst).join("; ")}.`] };
-}
-
-/** Mecz dnia do obejrzenia na żywo (ten sam ekran MeczNaZywo co u menedżera; drużynę prowadzi trener AI — decydujeGracz).
- *  Liga albo puchar kraju drużyny seniorów zawodnika; null = dziś nie ma meczu seniorów albo zawodnik gra w akademii.
- *  Po meczu wynik trafia do silnika tak samo jak u menedżera: s.meczLive (liga) / s.meczLivePuchar (puchar) → dalejDzien. */
-export function meczDniaNaZywo(s: StanGry): { para: [string, string]; puchar?: NonNullable<ReturnType<typeof meczPucharuGracza>> } | null {
-  const kz = kzStan(s);
-  if (kz.koniec || s.okres || s.koniecSezonu || kz.druzyna !== "seniorzy") return null;
-  const d = dzisiaj(s);
-  if (d.typ !== "mecz" && d.typ !== "puchar") return null;
-  pilnujZawodnika(s); pilnujSwiata(s);
-  if (d.typ === "mecz") { const para = paraMojegoMeczu(s); return para ? { para } : null; }
-  if (s.meczLivePuchar) return null;
-  const p = meczPucharuGracza(s);
-  return p ? { para: p.para, puchar: p } : null;
 }
 
 /** Mecz rozegrany na żywo poza dniem kolejki (Superpuchar, baraże — te same ekrany i silnik co u menedżera) → dziennik meczów
