@@ -3,7 +3,7 @@
 import { progCeluMiejsca, tabelaLigi } from "./swiat";
 import { strefyTabeli } from "./sezon";
 import type { StanGry } from "./types";
-import { tekstRozmowy } from "./generatorRozmow/rejestr"; // łatka 2.0.1: komunikaty zarządu przez strażnika unikalności
+import { rozmowaZarzadu } from "./generatorRozmow/sceny"; // łatka 2.0.1: spotkania z prezesem z generatora rozmów
 
 export type Wariant = "oszczedny" | "zrownowazony" | "ambitny";
 export const WARIANTY: Record<Wariant, { nazwa: string; opis: string; place: number; transfery: number; zarzad: number }> = {
@@ -36,7 +36,8 @@ export function wybierzWariant(s: StanGry, w: Wariant): string {
   const d = WARIANTY[w], kasa = s.kluby[s.mojKlub].kasa;
   b.wariant = w; b.limitPlac = zaokrGora(placeTygodnia(s) * d.place); b.transfery = Math.max(0, zaokrKwote(kasa * d.transfery));
   s.zarzad = Math.max(0, Math.min(100, s.zarzad + d.zarzad));
-  return tekstRozmowy(s, "zarzad", `budzet|${s.sezon}|${w}`, `📑 Zarząd zatwierdził budżet „${d.nazwa}”: płace do ${zl(b.limitPlac)}/tydz., transfery ${zl(b.transfery)}.`, { rama: "po" }).tekst;
+  const naglowek = `📑 Zarząd zatwierdził budżet „${d.nazwa}”: płace do ${zl(b.limitPlac)}/tydz., transfery ${zl(b.transfery)}.`;
+  try { return `${naglowek}\n${rozmowaZarzadu(s, { rodzaj: "budzet", wariant: w, nazwa: d.nazwa, limit: zl(b.limitPlac), transfery: zl(b.transfery), cel: s.cel }).tekst}`; } catch { return naglowek; }
 }
 
 /** Co kolejkę: na koniec każdego kwartału zarząd rozlicza wydatki i wyniki. Zwraca komunikat albo null. */
@@ -57,6 +58,10 @@ export function kwartalZarzadu(s: StanGry, kolejek: number): string | null {
   s.zarzad = Math.max(0, Math.min(100, s.zarzad + zmiana));
   const ocena = zmiana >= 3 ? "zadowolony" : zmiana >= 0 ? "neutralny" : "niezadowolony";
   b.kwartaly.push({ nr: b.kwartaly.length + 1, place, limit: b.limitPlac, kasa: k.kasa, miejsce, ocena, zmiana });
-  if (przekr > 1.1 && b.transfery > 0) { b.transfery = zaokrKwote(b.transfery * 0.5); uw.push(`budżet transferowy obcięty do ${zl(b.transfery)}`); }
-  return tekstRozmowy(s, "zarzad", `kwartal|${s.sezon}|${b.kwartaly.length}`, `🏛 Rozliczenie ${b.kwartaly.length}. kwartału — zarząd ${ocena} (${zmiana >= 0 ? "+" : ""}${zmiana} zaufania): ${uw.join(", ")}.`, { rama: "po" }).tekst;
+  const obciete = przekr > 1.1 && b.transfery > 0;
+  if (obciete) { b.transfery = zaokrKwote(b.transfery * 0.5); uw.push(`budżet transferowy obcięty do ${zl(b.transfery)}`); }
+  const naglowek = `🏛 Rozliczenie ${b.kwartaly.length}. kwartału — zarząd ${ocena} (${zmiana >= 0 ? "+" : ""}${zmiana} zaufania): ${uw.join(", ")}.`;
+  try {
+    return `${naglowek}\n${rozmowaZarzadu(s, { rodzaj: "kwartal", nr: b.kwartaly.length, ocena: ocena as "zadowolony" | "neutralny" | "niezadowolony", zmiana, place: zl(place), limit: zl(b.limitPlac), placeZle: przekr > 1.1, placeOk: przekr <= 1, kasaMinus: k.kasa < 0, miejsce, cel, celOk: !!miejsce && miejsce <= oczek, obciete: obciete ? zl(b.transfery) : undefined }).tekst}`;
+  } catch { return naglowek; }
 }

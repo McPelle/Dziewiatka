@@ -22,7 +22,7 @@ import { unikalnie, zdania } from "./unikat";
 export type TematRozmowy = "minuty" | "pozycja" | "kapitan" | "karne" | "wolne" | "rozne" | "lider" | "transfer" | "kontrakt";
 export type TonRozmowy = "spokojnie" | "stanowczo" | "ultimatum";
 export type DecyzjaRozmowy = "zgoda" | "obietnica" | "odmowa";
-export interface LiniaRozmowy { kto: "zawodnik" | "trener" | "narracja" | "kolega" | "kapitan"; tekst: string }
+export interface LiniaRozmowy { kto: "zawodnik" | "trener" | "narracja" | "kolega" | "kapitan" | "rozmowca"; tekst: string; /** imię i nazwisko mówiącego (prezes, przedstawiciel sponsora…), gdy kto = „rozmowca” */ mowca?: string }
 export interface Osoba { imie: string; nazwisko: string }
 
 /** Fakty prośby (liczy je engine/szatnia/prosby — tu tylko słowa). */
@@ -51,7 +51,7 @@ export function plecTrenera(s: StanGry): "M" | "K" {
   const im = (s.trener || "").trim().split(/\s+/)[0] ?? "";
   return im.endsWith("a") && !KOBIECE_WYJATKI.has(im) ? "K" : "M";
 }
-const osobaTrenera = (s: StanGry): Osoba => { const t = (s.trener || "Jan Trener").trim().split(/\s+/); return { imie: t[0] ?? "Jan", nazwisko: t.slice(1).join(" ") || "Trener" }; };
+export const osobaTrenera = (s: StanGry): Osoba => { const t = (s.trener || "Jan Trener").trim().split(/\s+/); return { imie: t[0] ?? "Jan", nazwisko: t.slice(1).join(" ") || "Trener" }; };
 const PL1 = (x: number) => x.toFixed(1).replace(".", ",");
 const ile = (n: number, a: string, b: string, c: string) => `${n} ${odmL(n, a, b, c)}`;
 const TEMAT_NAZWA: Record<TematRozmowy, string> = { minuty: "minuty", pozycja: "zmianę pozycji", kapitan: "opaskę kapitana", karne: "rzuty karne", wolne: "rzuty wolne", rozne: "rzuty rożne", lider: "większą rolę w drużynie", transfer: "zgodę na transfer", kontrakt: "nowy kontrakt" };
@@ -184,7 +184,7 @@ const G: Gramatyka = {
     "[Chcę wziąć więcej odpowiedzialności|Chcę być kapitanem tej drużyny] — [na boisku i w szatni|nie tylko z nazwy|naprawdę].",
   ],
   temat_karne: ["[Chcę strzelać karne.|Chodzi o rzuty karne.|Chcę podchodzić do jedenastek.] [Czuję je.|Na treningach nie pudłuję.|Mam do tego głowę.]"],
-  temat_wolne: ["[Chodzi o rzuty wolne.|Chcę bić stałe fragmenty — wolne.|Chcę podchodzić do wolnych.] [Mam to w nodze.|Ćwiczę je codziennie po zajęciach.|Na treningach siedzą.]"],
+  temat_wolne: ["[Chodzi o rzuty wolne.|Chcę bić stałe fragmenty — wolne.|Chcę podchodzić do wolnych.] [Mam to w nodze.|Ćwiczę je codziennie po zajęciach.|Na treningach wpadają mi regularnie.]"],
   temat_rozne: ["[Chodzi o rożne.|Chcę bić rzuty rożne.|Chcę dośrodkowywać z narożnika.] [Mam dobre podanie w pole karne.|Ćwiczę to po zajęciach.|Chłopaki z przodu lubią moje piłki.]"],
   temat_transfer: ["[Chodzi o moją przyszłość.|Przyszedłem w sprawie transferu.|Chcę porozmawiać o odejściu.] [Chciałbym, żeby klub zgodził się na mój transfer.|Proszę o zgodę na zmianę klubu, jeśli przyjdzie dobra oferta.|Potrzebuję nowego wyzwania.]"],
   temat_kontrakt: ["[Chodzi o moją umowę.|Przyszedłem w sprawie kontraktu.|Chcę porozmawiać o przyszłości w klubie.] [Chciałbym podpisać nową umowę.|Czas porozmawiać o nowym kontrakcie.|Chcę tu zostać, ale na nowych warunkach.]"],
@@ -215,7 +215,7 @@ const G: Gramatyka = {
   arg_forma: ["[Forma jest|Czuję się] [w gazie|świetnie|jak nigdy] — [w ocenach sztabu mam {forma}|forma {forma}, to widać na gierkach|nawet analityk to pokazał: {forma}].", "[Jestem w formie.|Czuję piłkę jak nigdy.] [Sztab daje mi {forma} w ocenach formy.|Na gierkach strzelam i asystuję.]"],
   arg_ost: ["[W meczu {zOstN}|Ostatnio, przy wyniku {ostWynik}|{zOstN}] [dostałem notę {ostOcena}|zagrałem na {ostOcena}] — [to chyba coś mówi.|nie zawaliłem.|dałem, co mogłem.]"],
   arg_luka: ["{luka} [wypadł|nie zagra w najbliższych meczach|jest poza grą] — [to miejsce do wzięcia|mogę wskoczyć od razu|jestem gotowy go zastąpić]."],
-  arg_wyk: ["[Na treningach trafiam regularnie|Po zajęciach biję serie|Statystyki z treningów są po mojej stronie] — [lepiej niż {wyk}|{wyk} ma ostatnio słabszą skuteczność|i biję je mocniej niż {wyk}]."],
+  arg_wyk: ["[Na treningach trafiam częściej niż {wyk}.|Po zajęciach biję serie — {wyk} ma ostatnio słabszą skuteczność.|Statystyki z treningów są po mojej stronie, nie po stronie {wykD}.|Biję je mocniej i celniej niż {wyk}.]"],
   arg_kap: ["[W szatni mnie słuchają|Chłopaki przychodzą do mnie z problemami|Młodzi pytają mnie o radę]. [{kap} jest świetny, ale|Szanuję {kapB}, ale] [czuję, że mogę dać więcej|drużyna potrzebuje też mojego głosu]."],
   arg_wiek: ["[Mam {wiek} lat|Jestem tu już parę sezonów] — [czas, żebym wziął odpowiedzialność|wiem, jak działa ta szatnia|młodzi na mnie patrzą]."],
   arg_ogolny: ["[Daję z siebie wszystko na każdym treningu.|Nie spóźniam się, nie marudzę, haruję.|Chcę oddać drużynie więcej.|Wiem, że stać mnie na więcej.|Zostaję po zajęciach, pracuję nad słabymi stronami.|Robię wszystko, o co <a:pan prosi|pani prosi>.]"],

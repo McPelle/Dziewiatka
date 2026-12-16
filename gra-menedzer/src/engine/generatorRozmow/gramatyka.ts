@@ -157,7 +157,8 @@ export function popraw(t: string): string {
   s = s.replace(/([,.!?;:])(?=[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż„])/g, "$1 ").replace(/(?<=\p{L})…(?=\p{Lu})/gu, "… ");
   // wielka litera na początku i po końcu zdania (nie po „…” w środku zdania, gdy dalej mała — zawahanie)
   s = s.replace(/^(\(?[„"]?)([a-ząćęłńóśźż])/, (_, a, b) => a + b.toUpperCase());
-  s = s.replace(/([.!?]\s+[„"(]?)([a-ząćęłńóśźż])/g, (_, a, b) => a + b.toUpperCase());
+  // …ale nie po liczebniku porządkowym („po 9. kolejce”, „1. kwartał”, „6. miejsce”)
+  s = s.replace(/((?<!\d)[.!?]\s+[„"(]?|(?<=\d)[!?]\s+[„"(]?)([a-ząćęłńóśźż])/g, (_, a, b) => a + b.toUpperCase());
   // powtórzone słowo obok siebie (np. „no no” zostaje, ale „że że” nie)
   s = s.replace(/(?<!\p{L})(że|i|a|to|w|z|na|się|nie|pan|pani)\s+\1(?!\p{L})/giu, "$1");
   return s;

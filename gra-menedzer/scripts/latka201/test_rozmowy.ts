@@ -13,7 +13,7 @@ import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere } from "../../src/engine/sezon";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { przygotujZTekstu } from "../../src/ui/zapis";
-import { rozmowaOProsbe, scenkaGestu, scenkaWyborow, maPowtorzoneZdanie, type FaktyProsby, type TematRozmowy, type TonRozmowy, type DecyzjaRozmowy } from "../../src/engine/generatorRozmow";
+import { hasze, ileHaszy, haszTekstu, tekstZnany, zapamietajTekst, LIMIT_HASZY, rozmowaOProsbe, scenkaGestu, scenkaWyborow, maPowtorzoneZdanie, type FaktyProsby, type TematRozmowy, type TonRozmowy, type DecyzjaRozmowy } from "../../src/engine/generatorRozmow";
 import { faktyProsby } from "../../src/engine/szatnia";
 import type { ProsbaZawodnika } from "../../src/engine/szatnia";
 import { sprawdzTekst } from "../lowca-bledow/korektor";
@@ -130,13 +130,30 @@ function moment(s: StanGry, klub: string, trener: string, sezon: number, kolejka
   wynik(ta.every((x, i) => x === tb[i]), `determinizm: dwa zapisy z tym samym ziarnem → ${ta.length} identycznych rozmów`);
   // zapis/wczytanie: hasze przeżywają, ciąg dalszy identyczny, powtórka tego samego momentu daje nowy wariant
   const w = przygotujZTekstu(JSON.stringify(a)) as StanGry;
-  const ua = [...((a as { pamiecRozmow?: { uh?: number[] } }).pamiecRozmow?.uh ?? [])], uw = [...((w as { pamiecRozmow?: { uh?: number[] } }).pamiecRozmow?.uh ?? [])];
+  const ua = hasze(a), uw = hasze(w);
   const dalejA = seria(a, 300, 50), dalejW = seria(w, 300, 50);
   const powtA = seria(a, 0, 20), stare = new Set(ta);
   const ok1 = ua.length === uw.length && ua.length > 0 && ua.every((x, i) => x === uw[i]), ok2 = dalejA.every((x, i) => x === dalejW[i]);
   if (!ok1 || !ok2) { const k = dalejA.findIndex((x, i) => x !== dalejW[i]); console.log(`   hasze ${ok1 ? "ok" : "różne"} (${ua.length}/${uw.length}); pierwsza różnica ${k}:\n   ${dalejA[k]?.slice(0, 300)}\n   ${dalejW[k]?.slice(0, 300)}`); }
   wynik(ua.length === uw.length && ua.length > 0 && ua.every((x, i) => x === uw[i]) && dalejA.every((x, i) => x === dalejW[i]) && powtA.every((x) => !stare.has(x)),
     `zapis/wczytanie: strażnik ${uw.length} haszy zachowany, dalsze 50 rozmów identyczne, powtórzony moment → ${powtA.filter((x) => !stare.has(x)).length}/20 nowych wariantów`);
+}
+
+// ——— F. zwarty zapis strażnika: ≥ 100 000 tekstów, rozmiar w zapisie, migracja starego formatu ———
+{
+  const s = swiat(5);
+  for (let i = 0; i < 100000; i++) zapamietajTekst(s, `tekst testowy numer ${i} · ${i * 7919}`);
+  const p = (s as unknown as { pamiecRozmow: { uhB?: string; uhR?: number[] } }).pamiecRozmow;
+  const kb = Math.round(JSON.stringify({ uhB: p.uhB, uhR: p.uhR }).length / 1024);
+  const pamieta = [0, 1, 50000, 99999].every((i) => tekstZnany(s, `tekst testowy numer ${i} · ${i * 7919}`));
+  const w = przygotujZTekstu(JSON.stringify(s)) as StanGry;
+  const poWczytaniu = [0, 77777, 99999].every((i) => tekstZnany(w, `tekst testowy numer ${i} · ${i * 7919}`));
+  // migracja: stary format `uh: number[]` → trójki base64, hasze zachowane
+  const m = swiat(6); const n0 = ileHaszy(m); const stare = ["Stary tekst A.", "Stary tekst B.", "Stary tekst C.", "Stary tekst D."];
+  (m as unknown as { pamiecRozmow: { uh?: number[] } }).pamiecRozmow.uh = stare.map((x) => haszTekstu(x));
+  const zmigrowane = stare.every((x) => tekstZnany(m, x)) && !("uh" in (m as unknown as { pamiecRozmow: object }).pamiecRozmow) && ileHaszy(m) === n0 + 4;
+  wynik(ileHaszy(s) >= 100000 && ileHaszy(s) <= LIMIT_HASZY + 3000 && pamieta && poWczytaniu && zmigrowane,
+    `zwarty strażnik: ${ileHaszy(s)} haszy (limit ${LIMIT_HASZY}) = ${kb} kB w zapisie · pamięta najstarszy i najnowszy: ${pamieta ? "tak" : "NIE"} · po wczytaniu: ${poWczytaniu ? "tak" : "NIE"} · migracja starego formatu: ${zmigrowane ? "tak" : "NIE"}`);
 }
 
 console.log(`\n${bledy ? `✗ błędów: ${bledy}` : "✓ bez błędów"}`);
