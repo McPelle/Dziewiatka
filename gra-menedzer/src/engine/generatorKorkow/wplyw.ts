@@ -7,9 +7,11 @@ import type { StanGry, Zawodnik } from "../types";
 import { nawierzchniaDomyslna } from "../generatorPogody/boisko";
 import { rejestrujKlubSprzetu, sprzetZRejestru, butyNaMecz } from "./index";
 import type { NawierzchniaMeczu, Dopasowanie } from "./typy";
+import { przyNowejGrze } from "../resetModulow";
 
 const MN: Record<Dopasowanie, number> = { idealne: 1, dobre: 1, slabe: 1.1, zle: 1.22 };
 const pamiec = new Map<string, number>();
+przyNowejGrze(() => pamiec.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (klucz id zawodnika|gospodarz|sezon|kolejka)
 
 /** Mnożnik wagi ryzyka urazu zawodnika `p` w meczu u gospodarza `gospId` (1 = bez wpływu; najwyżej ×1,22). */
 export function ryzykoUrazuSprzetu(s: StanGry, p: Zawodnik, gospId: string): number {

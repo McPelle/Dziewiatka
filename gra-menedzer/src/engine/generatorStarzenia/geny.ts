@@ -12,6 +12,7 @@
 // • Polska: pali ok. 28% mężczyzn i 18% kobiet (GIS/CBOS, ok. 2019–2022).
 import { losDna } from "../dna";
 import { genyZWygladu, wersjaWygladow, wygladOsoby } from "../wygladOsoby"; // 2.0.0: geny z edytora wyglądu (kreator zawodnika) — ten sam format
+import { przyNowejGrze } from "../resetModulow";
 
 export interface GenyStarzenia {
   /** wiek pierwszych siwych włosów (skronie) */ startSiwienia: number;
@@ -66,6 +67,7 @@ export interface KontekstGenow {
 }
 
 const pamiec = new Map<string, GenyStarzenia>();
+przyNowejGrze(() => { nadpisania.clear(); pamiec.clear(); wersjaNad++; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (nadpisane geny osób (DNA) należą do jednej gry)
 const klamra = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 
 /** Geny starzenia z DNA (deterministycznie; pamięć podręczna — liczone raz na osobę). */

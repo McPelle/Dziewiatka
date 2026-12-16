@@ -13,6 +13,7 @@ import { losStaly } from "./los";
 import type { Osobowosc, ProfilAgenta } from "./typy";
 import type { Zawodnik } from "../types";
 import { rozliczenieAgenta } from "./agenciFifa";
+import { przyNowejGrze } from "../resetModulow";
 
 const REALNI = new Set([...AGENCI_REAL, ...AGENCJE_REAL]);
 /** Czy nazwa agenta to prawdziwa osoba/agencja (stare zapisy) — do migracji na wymyślonego. */
@@ -65,6 +66,7 @@ const OPIS_OS: Record<Osobowosc, string[]> = {
 const KRAJE_KONTAKTY = ["Niemcy", "Holandia", "Belgia", "Czechy", "Słowacja", "Austria", "Turcja", "Cypr", "Grecja", "Szwecja", "Norwegia", "Dania", "Włochy", "Portugalia"];
 
 const PAMIEC = new Map<string, ProfilAgenta>();
+przyNowejGrze(() => PAMIEC.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (profile agentów)
 /** Profil agenta (deterministyczny z samej nazwy — ten sam agent wygląda tak samo w każdym miejscu gry). */
 export function profilAgenta(nazwa: string): ProfilAgenta {
   const kl = nazwa; const woj: string | undefined = undefined;

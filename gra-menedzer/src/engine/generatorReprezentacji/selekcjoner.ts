@@ -18,8 +18,21 @@ const RANGA: Record<string, number> = { C: 0, B: 1, A: 2, PRO: 3 };
 const isoD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const nazwaSel = (st: StanReprezentacji, kat: Kat) => st.selekcjonerzy?.[kat] ?? SZTABY[kat].selekcjoner;
 
+/** Łatka 1.19 (pkt 19, łowca N35): selekcjoner reprezentacji A pracuje wyłącznie dla PZPN (umowa z federacją) — nie
+ *  prowadzi równocześnie klubu. Kadry młodzieżowe zostają pracą łączoną z klubem (jak dotąd). */
+export const KADRA_A_WYLACZNOSC = "selekcjoner kadry A pracuje tylko dla PZPN — nie można łączyć tej funkcji z prowadzeniem klubu";
+/** Czy gracz (trener) prowadzi teraz klub. W karierze zawodnika gracz nie jest trenerem — false. */
+export function prowadziKlub(s: StanGry): boolean { return !s.karieraZawodnika && !!s.mojKlub && !!s.kluby[s.mojKlub] && !s.zwolniony; }
+/** Imiona i nazwiska trenerów klubów (do kontroli: selekcjoner AI kadry A nie jest jednocześnie trenerem klubu). */
+export function trenerzyKlubow(s: StanGry): Set<string> {
+  const out = new Set<string>();
+  for (const k of Object.values(s.kluby)) if (k.trenerNazwisko && !k.id.startsWith("kadra-")) out.add(`${k.trenerImie ?? ""} ${k.trenerNazwisko}`.trim()); // drużyny meczowe kadr (naZywo) to nie kluby
+  return out;
+}
+
 /** Czy gracz może dostać ofertę PZPN na daną kadrę (licencja + renoma z dorobku i szczebla klubu). */
 export function moznaProwadzic(s: StanGry, kat: Kat): { ok: boolean; powod: string } {
+  if (kat === "A" && prowadziKlub(s)) return { ok: false, powod: KADRA_A_WYLACZNOSC };
   const lic = s.trenerLicencja ?? "C";
   if (RANGA[lic] < RANGA[KADRY[kat].licencja]) return { ok: false, powod: `wymagana licencja UEFA ${KADRY[kat].licencja === "PRO" ? "Pro" : "A"} (masz ${lic === "PRO" ? "Pro" : lic})` };
   const dor = dorobekTrenera(s); const poz = s.kluby[s.mojKlub]?.poziom ?? 9;
@@ -43,9 +56,15 @@ function celeKadry(st: StanReprezentacji, kat: Kat): string[] {
 }
 
 function nowyNazwisko(s: StanGry, kat: Kat, data: string): string {
-  const id = `sel:${kat}:${data}`; const los = new Los("selekcjoner", id);
-  const o = nowaOsoba(los, id, { rokUr: los.int(1968, 1984) });
-  void s; return `${o.imie} ${o.nazwisko}`;
+  // łatka 1.19: nowy selekcjoner nie może nosić imienia i nazwiska trenera, który prowadzi klub (ta sama osoba w dwóch rolach)
+  const zajete = trenerzyKlubow(s);
+  let nazwa = "";
+  for (let p = 0; p < 12; p++) {
+    const id = p ? `sel:${kat}:${data}:${p}` : `sel:${kat}:${data}`; const los = new Los("selekcjoner", id);
+    const o = nowaOsoba(los, id, { rokUr: los.int(1968, 1984) });
+    nazwa = `${o.imie} ${o.nazwisko}`; if (!zajete.has(nazwa)) break;
+  }
+  return nazwa;
 }
 
 /** Wakat → oferta dla gracza (jeśli spełnia wymagania) albo nowy selekcjoner. Zwraca wiadomość. */
@@ -82,6 +101,7 @@ export function decyzjePZPN(s: StanGry, st: StanReprezentacji, roz: RozgrywkiR):
 
 /** Zmiana sezonu: rotacja trenerów kadr młodzieżowych, wygasanie ofert. */
 export function sezonSelekcjonera(s: StanGry, st: StanReprezentacji): string | null {
+  const rozdz = rozdzielKadreAOdKlubu(s, st); if (rozdz) return rozdz;
   if (st.oferta && st.oferta.wazna < `${st.sezon}-07-01`) odrzucOfertePZPN(s, st);
   const r = losStaly(s, `rotacja|${st.sezon}`);
   for (const kat of ["U20", "U19", "U18", "U17", "U16", "U15"] as Kat[]) {
@@ -91,9 +111,20 @@ export function sezonSelekcjonera(s: StanGry, st: StanReprezentacji): string | n
   return null;
 }
 
+/** Łatka 1.19: stary zapis, w którym gracz prowadzi kadrę A i klub naraz (albo czeka oferta na kadrę A) — PZPN kończy
+ *  łączenie funkcji: oferta wygasa, a praca w kadrze A przechodzi na nowego selekcjonera. Zwraca wiadomość albo null. */
+export function rozdzielKadreAOdKlubu(s: StanGry, st: StanReprezentacji): string | null {
+  if (!prowadziKlub(s)) return null;
+  if (st.oferta?.kat === "A") { odrzucOfertePZPN(s, st); return `📞 PZPN wycofuje ofertę prowadzenia kadry A: ${KADRA_A_WYLACZNOSC}.`; }
+  if (st.gracz?.kat !== "A") return null;
+  const g = st.gracz; st.gracz = undefined; (st.selekcjonerzy ??= {}).A = nowyNazwisko(s, "A", isoD(dataGry(s)));
+  return `📰 PZPN: ${KADRA_A_WYLACZNOSC}. Kończysz pracę w kadrze A (bilans ${g.w}-${g.r}-${g.p}) — zostajesz w klubie.`;
+}
+
 /** Gracz przyjmuje ofertę PZPN. */
 export function przyjmijOfertePZPN(s: StanGry, st: StanReprezentacji): string | null {
   const o = st.oferta; if (!o) return null;
+  if (o.kat === "A" && prowadziKlub(s)) return rozdzielKadreAOdKlubu(s, st);
   st.oferta = undefined;
   st.gracz = { kat: o.kat, od: isoD(dataGry(s)), cele: o.cele, mecze: 0, w: 0, r: 0, p: 0, ocena: 60, reczne: {} };
   (st.selekcjonerzy ??= {})[o.kat] = s.trener || "Ty";

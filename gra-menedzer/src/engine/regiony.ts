@@ -7,6 +7,7 @@ import { liniaKlubu, poziomLigi, trafiaDoLigi } from "./generatorPrzynaleznosci"
 import { klubyLigiReformy, rodzenstwoReformy, trafiaDoReformy, wojLigiReformy } from "./przepisyPzpn/reformaPkr"; // reorganizacja Podkarpackiego ZPN od 2027/28 (V liga)
 
 import { WOJ_GEN } from "../data/wojewodztwaGen";
+import { przyNowejGrze } from "./resetModulow";
 export type Woj =
   | "małopolskie" | "pomorskie" | "zachodniopomorskie" | "kujawsko-pomorskie" | "wielkopolskie" | "świętokrzyskie"
   | "podkarpackie" | "lubelskie" | "mazowieckie" | "łódzkie" | "podlaskie" | "warmińsko-mazurskie" | "dolnośląskie"
@@ -104,6 +105,7 @@ const odl = (a: string, b: string) => { const p = MIASTA[a], q = MIASTA[b]; if (
  *  2) grupa, w której poddrzewie gra najwięcej klubów z jego miejscowości (np. Kraków → podokręg Kraków);
  *  3) najbliższa geograficznie grupa jego województwa. Inne województwo — nigdy. */
 const _grupa = new Map<string, string | null>();
+przyNowejGrze(() => _grupa.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (kluby o tej samej nazwie w innej grze)
 /** Podokręg z nazwy grupy: „Klasa A pomorska (Gdańsk III)” → „Gdańsk”, „Klasa B — Toruń I” → „Toruń”; brak (np. „gr. 3”) → null. */
 export function podokregLigi(nazwa: string): string | null {
   const m = nazwa.match(/\(([A-ZŁŚŻŹĆ][^\s)\d-]*)/) ?? nazwa.match(/—\s+([A-ZŁŚŻŹĆ][^\s)\d-]*)/);

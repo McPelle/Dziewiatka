@@ -21,6 +21,7 @@ export { komorkaKoloru, NAZWA_WZORU, WZORY, type WzorCholewki } from "./kolory";
 let CZAS: { sezon: number; data?: Date } = { sezon: 2025 };
 const INFO = new Map<string, OsobaSprzetu>(), WARIANT = new Map<string, number>(), DOM = new Map<string, NawierzchniaMeczu>();
 const ZNANE_DRUZYNY = new Map<string, string>(); // klucz drużyny → podpis składu (bez ponownego liczenia)
+przyNowejGrze(() => { INFO.clear(); WARIANT.clear(); DOM.clear(); ZNANE_DRUZYNY.clear(); CZAS = { sezon: 2025 }; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (buty zawodników wg id)
 export function ustawCzasSprzetu(sezon: number, data?: Date): void { if (sezon !== CZAS.sezon || (data && data.getTime() !== CZAS.data?.getTime())) { CZAS = { sezon, data }; ZNANE_DRUZYNY.clear(); } }
 export function czasSprzetu() { return CZAS; }
 
@@ -67,6 +68,7 @@ export interface WzorButa3d { znak: number; pelny: boolean; wzor: number; sila: 
   /** 1.6.3: nazwa marki, gdy znak 3D to logo z generatora (bez tła) */ logo?: string; sznurowki?: string; /** 0 mat, 1 połysk, 2 metalik, 3 perła */ wykonczenie?: number }
 import { ZNAKI, type Kroj } from "./marki";
 import { WZORY as WZ, jasnosc } from "./kolory";
+import { przyNowejGrze } from "../resetModulow";
 /** 1.6.3: znak marki zawsze czytelny na cholewce — przy zbyt małej różnicy jasności biały albo czarny. */
 export function znakKontrast(znak: string, baza: string): string {
   if (!/^#[0-9a-f]{6}$/i.test(znak) || !/^#[0-9a-f]{6}$/i.test(baza)) return znak;

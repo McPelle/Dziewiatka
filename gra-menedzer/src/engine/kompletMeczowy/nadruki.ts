@@ -1,3 +1,4 @@
+import { przyNowejGrze } from "../resetModulow";
 // Komplet meczowy — numery i nazwiska na koszulkach wg szczebla rozgrywek (realia polskiej piłki).
 //
 //  • Ekstraklasa — numery stałe 1–99 i nazwiska obowiązkowe (regulamin strojów Ekstraklasy S.A.).
@@ -46,6 +47,7 @@ export function nadrukiDruzyny(klubId: string, sezon: number, poziom: number, na
 
 // ——— rejestr zawodników → nadruki (sceny 3D, które znają tylko id zawodnika: generatorUbioru → ui/ubior3d) ———
 const REJESTR = new Map<string, NadrukiDruzyny>();
+przyNowejGrze(() => REJESTR.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (nadruki wg id zawodnika)
 /** Rejestruje nadruki dla składu drużyny (wołane przy budowie stroju meczu — ui/naszywkiObraz.strojMeczu). */
 export function rejestrujNadruki(ids: readonly string[] | undefined, n: NadrukiDruzyny) {
   if (!ids) return;

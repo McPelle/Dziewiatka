@@ -23,6 +23,7 @@ import { autorAdmin, autorKibic, autorKlub, autorRywala, handle, PLATFORMA, rdze
 import { bezpieczny, stylizuj } from "./styl";
 import { DOPISKI, G, KOM, LOKALNE, MEMY, ODP, PLOTKI, POST } from "./teksty";
 import type { Archetyp, Autor, Komentarz, NotaKibicow, Post, ProfilKlubu, ProfilZawodnikaSpol, StanSpolecznosci, Ton, TypPostu } from "./typy";
+import { prawdziweMedium } from "../mediaFikcyjne"; // łatka 1.19: jeden strażnik prawdziwych tytułów
 
 // ——— pomocnicze ———
 const POZ: Record<string, [string, string]> = { BR: ["bramkarz", "bramkarza"], OBR: ["obrońca", "obrońcę"], POM: ["pomocnik", "pomocnika"], NAP: ["napastnik", "napastnika"] };
@@ -444,9 +445,8 @@ function postPrzecieku(c: Ctx, e: Echo): Post | null {
     mnoz: 1.2, wplywZ: z ? { [z.id]: e.t === "pochwala" || e.t === "kapitan" ? 1 : e.t === "awantura" || e.t === "zlamana" ? -1 : 0 } : {} });
 }
 
-const PRAWDZIWE_MEDIA = /\b(Przegląd Sportowy|Sport\.pl|Weszło|Meczyki|Facebook|TVP|Polsat|Canal|Onet|WP\.pl|Interia)\b/i;
 function postPrasy(c: Ctx, a: { sezon: number; kolejka: number; gazeta: string; tytul: string }, nr: number): Post | null {
-  if (PRAWDZIWE_MEDIA.test(a.gazeta) || PRAWDZIWE_MEDIA.test(a.tytul) || !bezpieczny(a.tytul)) return null;
+  if (prawdziweMedium(a.gazeta) || prawdziweMedium(a.tytul) || !bezpieczny(a.tytul)) return null;
   const id = `prasa:${a.sezon}:${a.kolejka}:${haszDna(a.tytul)}`; const los = new Los(c.ziarno, id);
   const autor = wybierzAutora(c.s, c.ziarno, c.klub, los, { weteran: 2, taktyk: 2, statystyk: 2 });
   const t = gen(c, los, {}).jedno(POST.prasa) ?? "👇";
@@ -459,7 +459,7 @@ function postPrasy(c: Ctx, a: { sezon: number; kolejka: number; gazeta: string; 
 // ——— kronika, tabela, kontuzje, rywal, lokalne ———
 function postKroniki(c: Ctx, w: ReturnType<typeof wpisyKlubu>[number]): Post | null {
   if (!["jubileuszM", "jubileuszG", "jubileuszK", "rekordM", "rekordG", "rekordW", "rocznica", "seria", "lider", "awans", "mistrz", "debiut", "powrot", "tradycja"].includes(w.t)) return null;
-  const tx = tekstWpisu(c.s, w); if (PRAWDZIWE_MEDIA.test(tx.naglowek + tx.medium)) return null;
+  const tx = tekstWpisu(c.s, w); if (prawdziweMedium(tx.naglowek) || prawdziweMedium(tx.medium)) return null;
   const id = `kron:${w.s}:${w.kol}:${w.t}:${w.n}:${String(w.d.z ?? w.d.n ?? "")}`; const los = new Los(c.ziarno, id);
   const autor = los.szansa(0.5) ? autorKlub(c.s, c.klub) : wybierzAutora(c.s, c.ziarno, c.klub, los, { weteran: 3, statystyk: 3 });
   const t = gen(c, los, {}).jedno(POST.kronika) ?? "👇";

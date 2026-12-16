@@ -4,6 +4,7 @@ import type { StanGry, Zawodnik } from "../types";
 import { rozwinUmiejetnosc, rozwinCecheUkryta, type KluczUm, KLUCZE_UM, KLUCZE_UKRYTE } from "../umiejetnosci";
 import { osobaR } from "../rozglos/stan";
 import { cl } from "./stan";
+import { notujSmaczekKadry } from "../rownowaga/smaczkiAI"; // łatka 1.19: kluby AI dostają średni skutek smaczków (N33)
 import type { OsobaS, Skutki } from "./typy";
 
 const KLUCZE = new Set<string>(KLUCZE_UM as readonly string[]);
@@ -29,8 +30,10 @@ export function ksiegujS(o: OsobaS, iso: string, kat: string, kwota: number) {
 }
 
 export function zastosujSkutki(s: StanGry, z: Zawodnik, o: OsobaS, sk: Skutki, iso: string, kat = "inne"): void {
+  const m0 = z.morale, f0 = z.forma;
   if (sk.morale) z.morale = cl(Math.round((z.morale + sk.morale) * 10) / 10, 0, 100);
   if (sk.forma) z.forma = cl(Math.round((z.forma + sk.forma) * 100) / 100, -5, 5);
+  if (sk.morale || sk.forma) notujSmaczekKadry(s, z, z.morale - m0, z.forma - f0);
   if (sk.kondycja) z.kondycja = cl(Math.round(z.kondycja + sk.kondycja), 0, 100);
   if (sk.pop) { try { const r = osobaR(s, z); r.pop = cl(r.pop + sk.pop, 0, 100); } catch { /* rozgłos niedostępny */ } }
   if (sk.kasa) ksiegujS(o, iso, kat, sk.kasa);

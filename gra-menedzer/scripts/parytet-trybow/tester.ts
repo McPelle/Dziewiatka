@@ -70,6 +70,10 @@
 //     i kariera zawodnika przechodzą do nowego sezonu TĄ SAMĄ funkcją (engine/przelomSezonu: przelomSezonuWspolny), bez
 //     własnych wywołań nowySezon w kodzie trybów; ten sam świat → ten sam przełom (sezon, ligi) w obu trybach; pamięć modułów
 //     czyszczona przy nowej grze i wczytaniu zapisu (engine/resetModulow) — wspólna dla obu trybów.
+// 27. Łatka 1.19 B (silnik i balans): koszt telebimu (sezon: kosztObiektuKlubu), selekcjoner kadry A ≠ trener klubu
+//     (generatorReprezentacji/selekcjoner), CLJ — licencja i walkower (lista2Reszta), pamięć modułów (resetModulow),
+//     wyrównanie smaczków dla klubów AI (rownowaga/smaczkiAI), pula mediów wymyślona (mediaFikcyjne) — te same funkcje
+//     w karierze menedżera, karierze zawodnika i kadrach; ten sam świat → ten sam wynik.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-23]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -886,12 +890,45 @@ function sekcjaPrzelom114() {
   ok(ligi(zs) === ligi(ms), "ten sam świat → ta sama struktura nowego sezonu w obu trybach (rozgrywki, liczba drużyn, nowe terminarze bez wyników)");
 }
 
+// ——— 27. łatka 1.19 B: silnik i balans — jeden kod w obu trybach i w kadrach ———
+async function sekcjaLatka119() {
+  console.log("27. Łatka 1.19 B — telebim, selekcjoner kadry A, CLJ, pamięć modułów, smaczki AI, media: jeden silnik");
+  const czytaj = (f: string) => fs.readFileSync(path.join(GRA, f), "utf8");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { kosztObiektuKlubu } = await import("../../src/engine/sezon");
+  const SEL = await import("../../src/engine/generatorReprezentacji/selekcjoner");
+  const L2R = await import("../../src/engine/lista2Reszta");
+  const SAI = await import("../../src/engine/rownowaga/smaczkiAI");
+  const { prawdziweMedium } = await import("../../src/engine/mediaFikcyjne");
+  const { ileModulowZPamiecia } = await import("../../src/engine/resetModulow");
+  ustawZiarno(2719); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Bartosz", nazwisko: "Balansowy", dataUr: `03.03.${zs.sezon - 20}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const kz = zs.kluby[zs.mojKlub], km = ms.kluby[ms.mojKlub];
+  ok(kosztObiektuKlubu(kz, "telebim") === kosztObiektuKlubu(km, "telebim") && kosztObiektuKlubu(kz, "telebim") >= 30_000, `17: koszt telebimu w klubie ${kz.nazwa} ten sam w obu trybach (${kosztObiektuKlubu(kz, "telebim")} zł) i nie spada do kilkuset zł`);
+  ok(!SEL.prowadziKlub(zs) && SEL.prowadziKlub(ms) && !SEL.moznaProwadzic(ms, "A").ok && [...SEL.trenerzyKlubow(zs)].join("|") === [...SEL.trenerzyKlubow(ms)].join("|"),
+    "19: jedna reguła kadry A — trener klubu (menedżer) bez oferty, zawodnik nie jest trenerem; ten sam świat → ci sami trenerzy klubów (kontrola selekcjonera AI)");
+  ok(imp("src/engine/generatorReprezentacji/studio.ts", /^\.\/selekcjoner$/) && /rozdzielKadreAOdKlubu\(s, st\)/.test(czytaj("src/engine/generatorReprezentacji/selekcjoner.ts")), "19: rozdzielenie kadry A od klubu w zmianie sezonu reprezentacji (studio → selekcjoner) — wspólne dla trybów");
+  const g = grafOsiagalnych();
+  ok(g.has(path.join(GRA, "src/engine/lista2Reszta/index.ts")) && g.has(path.join(GRA, "src/engine/rownowaga/smaczkiAI.ts")) && g.has(path.join(GRA, "src/engine/mediaFikcyjne.ts")), "20/18/39: lista2Reszta (CLJ), rownowaga/smaczkiAI i mediaFikcyjne osiągalne z kariery zawodnika");
+  ok(L2R.walkowerCLJ(JSON.parse(JSON.stringify(zs)), "U19") === L2R.walkowerCLJ(JSON.parse(JSON.stringify(ms)), "U19"), "20: walkower CLJ — ta sama funkcja i ten sam wynik w obu trybach");
+  const z1 = zs.zawodnicy[kz.zawodnicy[1]], z2 = ms.zawodnicy[km.zawodnicy[1]];
+  const { stanSmaczkow } = await import("../../src/engine/smaczki/stan"); stanSmaczkow(zs); stanSmaczkow(ms); // stan smaczków jak po pierwszym dniu (oba tryby)
+  SAI.notujSmaczekKadry(zs, z1, 4, 0.1); SAI.notujSmaczekKadry(ms, z2, 4, 0.1);
+  ok(JSON.stringify(SAI.bilansSmaczkowKadry(zs)) === JSON.stringify(SAI.bilansSmaczkowKadry(ms)) && SAI.bilansSmaczkowKadry(zs).morale > 0, "18: bilans smaczków kadry klubu gracza liczony tak samo w obu trybach");
+  const ai = zs.ligi[kz.poziom - 1].kluby.find((x) => x !== zs.mojKlub)!;
+  SAI.smaczkiTygodniaAI(zs, zs.kluby[ai]); SAI.smaczkiTygodniaAI(ms, ms.kluby[ai]);
+  ok(JSON.stringify(zs.kluby[ai].zawodnicy.map((id) => [zs.zawodnicy[id].morale, zs.zawodnicy[id].forma])) === JSON.stringify(ms.kluby[ai].zawodnicy.map((id) => [ms.zawodnicy[id].morale, ms.zawodnicy[id].forma])), "18: klub AI dostaje to samo wyrównanie w obu trybach");
+  ok(ileModulowZPamiecia() >= 30 && imp("src/engine/swiat.ts", /^\.\/resetModulow$/) && imp("src/ui/zapis.ts", /resetModulow$/), `21: ${ileModulowZPamiecia()} modułów czyści pamięć przy nowej grze i wczytaniu — obie kariery tą samą drogą`);
+  ok(!/PRAWDZIWE_MEDIA = \//.test(czytaj("src/engine/generatorSpolecznosci/kanal.ts")) && prawdziweMedium("Przegląd Sportowy") && !KZ.some((f) => /Przegląd Sportowy|Przegląd Piłkarski/.test(fs.readFileSync(f, "utf8"))), "39: jeden strażnik mediów (mediaFikcyjne) — kariera zawodnika nie ma własnej listy redakcji z prawdziwymi tytułami");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
     [15, sekcjaParytetAZ], [16, sekcjaParytetAZDzialanie],
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [20, sekcjaKalendarz],
-    [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114]];
+    [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [27, sekcjaLatka119]];
   for (const [n, f] of sekcje) if (chce(n)) await f();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — parytet trybów: jeden silnik");

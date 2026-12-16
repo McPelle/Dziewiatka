@@ -157,7 +157,7 @@ export function okrzykKolegi(s: StanGry, f: FaktyMeczu, syt: SytuacjaKolegi): { 
   return { kto, tekst: w.tekst };
 }
 const REPORTERZY = [["Magdalena", "Kamińska", "K"], ["Tomasz", "Wilczek", "M"], ["Joanna", "Sowa", "K"], ["Paweł", "Różański", "M"], ["Katarzyna", "Lis", "K"], ["Michał", "Bednarz", "M"]] as const;
-const REDAKCJE = ["Radio Sport", "lokalny portal", "Gazeta Regionalna", "kanał klubowy", "Przegląd Piłkarski", "telewizja regionalna"];
+const REDAKCJE = ["Radio Sport", "lokalny portal", "Gazeta Regionalna", "kanał klubowy", "tygodnik „Futbolówka”", "telewizja regionalna"];
 
 export interface LiniaWywiadu { kto: "reporter" | "zawodnik" | "fizjo"; mowca: string; tekst: string }
 /** Każda kwestia rozmowy osobno przez strażnika zapisu (rejestr): kolejne warianty generatora, a gdy wszystkie już padły — rama kontekstu. */

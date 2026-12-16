@@ -266,6 +266,7 @@ export interface Klub {
   sztab?: Sztab; // sztab szkoleniowy (tylko klub gracza) — zatrudniani specjaliści
   // Trener rywala (pierwszy szkoleniowiec klubu) — realny gdzie udokumentowany, inaczej wygenerowany.
   trenerImie?: string;
+  rownSmaczkiAI?: [number, number, number]; // łatka 1.19: [sezon, morale, forma] — ile klub AI dostał z wyrównania smaczków (rownowaga/smaczkiAI.ts)
   trenerNazwisko?: string;
   trenerOd?: number; // sezon (rok) objęcia zespołu
   trenerReal?: boolean; // true = realny, udokumentowany szkoleniowiec; false = wygenerowany

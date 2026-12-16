@@ -18,6 +18,7 @@ import type { TypGminy } from "../generatorFinansow/gminy";
 import type { StanGry } from "../types";
 import { szczebelZycia } from "./ludzie";
 import type { SzczebelZycia } from "./typy";
+import { przyNowejGrze } from "../resetModulow";
 
 export type FormaKlubu = "stowarzyszenie" | "uks" | "spzoo" | "sa" | "spolkaMiejska";
 
@@ -38,6 +39,7 @@ export interface Ustroj {
 }
 
 const _c = new Map<string, Ustroj>();
+przyNowejGrze(() => _c.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (id klubu z poprzedniej gry to inny klub)
 
 /** Forma prawna i władze klubu (spójnie z kalendarzem: walne zebranie ↔ stowarzyszenie, zgromadzenie ↔ spółka). */
 export function ustrojKlubu(s: StanGry, klubId: string): Ustroj | null {

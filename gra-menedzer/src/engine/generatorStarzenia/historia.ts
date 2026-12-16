@@ -3,6 +3,7 @@
 // Dane trwałe leżą w stanie gry (Zawodnik.slady, StanGry.trenerStres); tu — rejestr DNA → historia dla rendererów, które znają
 // tylko DNA (portrety, modele 3D), i deterministyczne reguły (bez losowania z globalnego strumienia — nie zmienia przebiegu gry).
 import { losDna } from "../dna";
+import { przyNowejGrze } from "../resetModulow";
 
 /** Trwałe ślady kariery na twarzy/ciele (zostają do końca życia). */
 export interface SladyKariery {
@@ -17,6 +18,7 @@ export interface HistoriaOsoby {
 
 const rejestr = new Map<number, HistoriaOsoby>();
 let wersja = 0;
+przyNowejGrze(() => { rejestr.clear(); wersja++; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (ślady urazów i stres — odtwarzane ze stanu przy wczytaniu)
 /** Wersja rejestru (do kluczy pamięci portretów). */
 export function wersjaHistorii(): number { return wersja; }
 export function historiaOsoby(dna: number | undefined): HistoriaOsoby | undefined { return dna == null ? undefined : rejestr.get(dna >>> 0); }

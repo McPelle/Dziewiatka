@@ -153,6 +153,7 @@ import { czKlubu, ukaranyKlub, czTer, rodzajNazwyKlubu } from "./audyt2026/rodza
 import { przytnijSkrzynke } from "./skrzynka";
 import { rozliczM20 } from "./mlodziezowiec20";
 import { ogloszenieFairPlay } from "./fairPlay";
+import { przyNowejGrze } from "./resetModulow";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -1049,6 +1050,7 @@ function pominAwans(s: StanGry, poziom: number): number[] | undefined {
 /** Jeden mecz barażowy wg PZPN: na boisku WYŻEJ sklasyfikowanego (przewaga własnego boiska).
  * Remis → dogrywka, dalej remis → rzuty karne (lekko po stronie gospodarza). Zwraca zwycięzcę (awansuje/zostaje). */
 let ostatniBaraz = ""; // tekst wyniku ostatniego meczu barażowego (do komunikatu)
+przyNowejGrze(() => { ostatniBaraz = ""; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (wynik barażu)
 /** Czy w barażu przy remisie gra się dogrywkę (regulaminy 2026/27): baraże PZPN (o I, II, III ligę) i K-PZPN — dogrywka
  *  i karne; Pomorski, Zachodniopomorski i Małopolski ZPN (o IV/V ligę) — przy remisie od razu rzuty karne. */
 export function dogrywkaWBarazu(s: StanGry, poziomGorny: number): boolean {
@@ -3848,9 +3850,20 @@ export function rozbudujStadion(s: StanGry, wariant = 1): string | null {
   wiadomosc(s, `🏗 ${w.nazwa}: +${w.miejsca.toLocaleString("pl")} miejsc (teraz ${k.pojemnosc.toLocaleString("pl")}). Koszt ${zl(w.koszt)}.`);
   return null;
 }
+/** Łatka 1.19 (pkt 17, łowca N9): obiekty, których koszt to głównie sprzęt (ekran, moduły LED, sterowanie), nie tanieją
+ *  razem ze szczeblem ligi jak praca budowlana — w klasie C telebim kosztował ok. 700 zł. Dolna granica = baza kosztu
+ *  obiektu z poziomu IV ligi (indeks 4). To założenie balansu gry, nie cena rynkowa (brak oficjalnego cennika — luka). */
+const SPRZETOWE: Partial<Record<TypObiektu, number>> = { telebim: 4 };
+export function bazaKosztuObiektu(poziomLigi: number, typ: TypObiektu): number {
+  const i = Math.max(0, Math.min(poziomLigi - 1, KOSZT_OBIEKTU.length - 1));
+  const dolny = SPRZETOWE[typ];
+  return dolny === undefined ? KOSZT_OBIEKTU[i] : Math.max(KOSZT_OBIEKTU[i], KOSZT_OBIEKTU[dolny]);
+}
+export function kosztObiektuKlubu(k: Klub, typ: TypObiektu): number {
+  return Math.round((bazaKosztuObiektu(k.poziom, typ) * KOSZT_TYPU[typ] * (poziomObiektu(k, typ) + 1)) / 100) * 100;
+}
 export function kosztObiektu(s: StanGry, typ: TypObiektu): number {
-  const k = s.kluby[s.mojKlub];
-  return Math.round((KOSZT_OBIEKTU[k.poziom - 1] * KOSZT_TYPU[typ] * (poziomObiektu(k, typ) + 1)) / 100) * 100;
+  return kosztObiektuKlubu(s.kluby[s.mojKlub], typ);
 }
 
 // ——— Akademia młodzieży ———
