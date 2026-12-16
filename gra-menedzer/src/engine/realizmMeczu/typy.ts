@@ -44,8 +44,12 @@ export interface PogodaLive {
   gole: number; atut: number;
   /** wiatr: kto gra Z WIATREM w 1. połowie (w 2. — odwrotnie), siła 0..1 */
   wiatr?: { zWiatrem1: "dom" | "gosc"; sila: number };
-  /** piłka zimowa (pomarańczowa) przy śniegu */
+  /** piłka zimowa — nazwa do relacji (tylko gdy sędzia zarządził grę piłką zimową) */
   pilkaZimowa?: string;
+  /** decyzja sędziego o piłce zimowej (pilkaRozgrywek/zima — jedna dla silnika, sceny 3D i obu karier); brak: stary zapis */
+  zimowa?: boolean;
+  /** powód decyzji (PowodPilkiZimowej) */
+  zimowaPowod?: string;
 }
 
 export interface KartkaSztabu { min: number; klubId: string; kto: string; typ: "upomnienie" | "zolta" | "czerwona"; powod: string }

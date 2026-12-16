@@ -42,6 +42,8 @@ oryginału (`src/engine/pilkaRozgrywek/katalog.ts`, źródła w komentarzach). R
 * Młodzieżowe UEFA (U-21/U-19/U-17 z eliminacjami), MŚ U-20/U-17, turniej olimpijski, OFC — brak źródła → neutralna piłka
   organizatora. CAF (PNA 2027) — zmiana dostawcy tylko w przecieku, wzór nieznany → ostatnia edycja.
 * Hymny konfederacji poza UEFA/FIFA — brak źródła, bez hymnu rozgrywek.
+* Piłki zimowe (łatka 1.11.3): z badania LM (Pro Winter), LK, LN, MŚ. Pozostałe rozgrywki mają zastępczą zimową wersję gry,
+  a luki są opisane w `scripts/latka1113/README.md`. Tam jest też zasada, kiedy sędzia zarządza piłkę zimową.
 
 ```bash
 npx tsx scripts/latka1112/tester.ts [--szybko]      # katalog rozgrywek × fazy, tożsamość z badania, piłki, parytet trybów

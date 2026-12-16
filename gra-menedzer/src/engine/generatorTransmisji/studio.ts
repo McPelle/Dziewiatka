@@ -9,7 +9,7 @@ import type { StanTransmisji, StudioPo, StudioPrzed } from "./typy";
 
 const sr = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 const POGODA_ZAP: Record<string, string> = {
-  deszcz: "Prognoza: deszcz — śliska murawa może premiować strzały z dystansu.", snieg: "Zapowiadają śnieg — gra pomarańczową piłką, technika zejdzie na drugi plan.",
+  deszcz: "Prognoza: deszcz — śliska murawa może premiować strzały z dystansu.", snieg: "Zapowiadają śnieg — przy zaśnieżonej płycie sędzia da piłkę zimową, technika zejdzie na drugi plan.",
   mroz: "Mróz i twarda murawa — piłka będzie skakać.", wiatr: "Wietrznie — długie podania będą loterią.", sztorm: "Wichura — w takich warunkach wszystko może się zdarzyć.",
   upal: "Upał — kondycja i zmiany z ławki mogą zadecydować.", mgla: "Mgła nad boiskiem — oby sędzia nie musiał przerywać meczu.",
   slonce: "Pogoda idealna, murawa przygotowana.", pochmurno: "Pochmurno, ale sucho — warunki do grania dobre.",

@@ -13,6 +13,8 @@
 //  8. Kreator klubu = lustro kreatora zawodnika: wspólna rama (ui/kreator/Ramka) w obu edytorach, ten sam komponent
 //     w obu trybach; identyczne wejście (dane + DNA + wartości) → identyczny projekt i klub w świecie menedżera i zawodnika;
 //     strażnik unikalności (nazwa, marka, skrót, herb + barwy); zapis i wczytanie zachowują projekt, stroje i herb.
+//  9. Piłka zimowa (łatka 1.11.3): decyzja sędziego o piłce zimowej (pilkaRozgrywek/zima) — ta sama w świecie menedżera
+//     i zawodnika dla każdego meczu sezonu; jeden moduł osiągalny z kariery zawodnika; silnik, scena i kolejka go wołają.
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import fs from "node:fs"; import path from "node:path";
@@ -31,6 +33,8 @@ import { ligaOtwarta, stworzWlasnyKlub, type OpcjeKlubu } from "../../src/engine
 import { ARCHETYPY, gotoweUstawienieKlubu, projektKlubu, propozycjeHerbow, walidujKlub, wartosciBazoweKlubu, etapKlubu, wplywKlubu, type DaneKlubu } from "../../src/engine/tworzenieKlubu";
 import { STROJE_KLUBOW } from "../../src/data/stroje";
 import { przygotujZTekstu } from "../../src/ui/zapis";
+import { pogodaMeczuKlubu } from "../../src/engine/generatorPogody";
+import { decyzjaPilkiZimowej } from "../../src/engine/pilkaRozgrywek";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -244,6 +248,23 @@ console.log("8. Kreator klubu — lustro kreatora zawodnika (rama, dane, strażn
   const tb = JSON.stringify(b); const wb = przygotujZTekstu(tb);
   if (bez(wb.kluby[rb]) !== bez(kw)) { const x = wb.kluby[rb] as unknown as Record<string, unknown>, y = kw as unknown as Record<string, unknown>; console.log("   różnice:", Object.keys({ ...x, ...y }).filter((k) => r6(x[k]) !== r6(y[k])).map((k) => `${k}: ${r6(x[k])?.slice(0, 80)} / ${r6(y[k])?.slice(0, 80)}`)); }
   ok(bez(wb.kluby[rb]) === bez(kw), "zapis → wczytanie w karierze zawodnika daje ten sam klub co w menedżerze");
+}
+// ——— 9. piłka zimowa — jedna decyzja sędziego ———
+console.log("9. Piłka zimowa — jedna decyzja w obu trybach");
+{
+  let n = 0, zim = 0, zielona = 0; const rozne: string[] = [];
+  for (const L of m.ligi.slice(0, 6)) for (const dom of L.kluby.slice(0, 3)) for (let k = 0; k < L.terminarz.length; k++) {
+    const pa = pogodaMeczuKlubu(m, dom, k), pb = pogodaMeczuKlubu(z, dom, k);
+    const a = decyzjaPilkiZimowej(pa), b = decyzjaPilkiZimowej(pb); n++;
+    if (a.zimowa) zim++; if (a.powod === "sniezy-zielona-murawa") zielona++;
+    if (r6(a) !== r6(b) || a.zimowa !== (pa.kodBoiska === "zasniezona" && pa.odbywa !== false && !pa.naSztucznej)) rozne.push(`${m.kluby[dom]?.nazwa}@${k}`);
+  }
+  ok(n > 0 && !rozne.length, `piłka zimowa: ta sama decyzja sędziego w świecie menedżera i zawodnika (${n} meczów, ${zim} piłką zimową, ${zielona} × śnieg na zielonej płycie${rozne.length ? `; różnice: ${rozne.slice(0, 5).join(", ")}` : ""})`);
+  ok(osiagalne.has(path.join(GRA, "src/engine/pilkaRozgrywek/zima.ts")), "moduł decyzji o piłce zimowej osiągalny z kariery zawodnika (wspólny silnik)");
+  const czytaj = (f: string) => fs.readFileSync(path.join(GRA, f), "utf8");
+  ok(/decyzjaPilkiZimowej\(/.test(czytaj("src/engine/realizmMeczu/pogodaLive.ts")) && /pilkaZimowaMeczu\(/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /pilkaZimowaMeczu\(/.test(czytaj("src/ui/MeczNaZywo.tsx")) && /czyPilkaZimowa\(/.test(czytaj("src/engine/sezon.ts")),
+    "silnik meczu, scena 3D, podgląd piłki i kolejka wołają tę samą decyzję");
+  ok(!KZ.some((f) => /function\s+\w*[Zz]imow\w*\s*\(/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika bez własnej reguły piłki zimowej");
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");

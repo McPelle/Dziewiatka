@@ -44,6 +44,13 @@ export function mnoznikRealizmu(s: StanGry, m: MeczLive): [number, number] {
   return mnoznikPogody(m, pogodaLive(s, m, R));
 }
 
+/** Piłka zimowa w meczu na żywo (łatka 1.11.3): decyzja sędziego z warunków meczu (pilkaRozgrywek/zima), liczona RAZ i zapisana
+ *  w m.realizm.pogoda — scena 3D, podgląd piłki i relacja czytają tę samą wartość w obu karierach. Stary zapis (pogoda bez
+ *  decyzji) → wg nazwy piłki zimowej ogłoszonej w relacji. undefined — brak danych pogody (np. mecz bez gospodarza w świecie). */
+export function pilkaZimowaMeczu(s: StanGry, m: MeczLive): boolean | undefined {
+  try { const pw = pogodaLive(s, m, stanRealizmu(m)); return pw ? (pw.zimowa ?? !!pw.pilkaZimowa) : undefined; } catch { return undefined; }
+}
+
 /** Hak po zbudowaniu sekwencji minuty: heatmapy zawodników. */
 export function ruchZawodnikow(m: MeczLive, sek: PunktAkcji[]) { if (WLACZONY) ruch(m, sek); }
 

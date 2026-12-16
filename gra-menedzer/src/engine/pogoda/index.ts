@@ -186,7 +186,7 @@ export function wypowiedzRywalaOPogodzie(s: StanGry, p: Pogoda | undefined, rywa
     deszcz: ["Na takim boisku nie da się grać kombinacyjnie — piłka stawała w kałużach.", "Lało od pierwszej minuty, to była bardziej walka niż piłka.", "Mokra murawa, śliska piłka — kto lepiej to zniósł, ten wygrał pojedynki."],
     sztorm: ["Przy takim wietrze każde wybicie to była loteria.", "Wiatr robił z piłką, co chciał — w drugiej połowie nie dało się dograć do skrzydła."],
     wiatr: ["Wiatr bardzo przeszkadzał, długie piłki lądowały za linią.", "Graliśmy połowę pod wiatr i to było czuć w nogach."],
-    snieg: ["Na śniegu każdy kontakt z piłką to niespodzianka — dobrze, że była pomarańczowa piłka, bo białej byśmy nie widzieli.", "Śnieg sypał cały mecz, linie trzeba było odśnieżać w przerwie. W takich warunkach liczy się charakter."],
+    snieg: ["Na śniegu każdy kontakt z piłką to niespodzianka — dobrze, że sędzia dał piłkę zimową, bo białej byśmy nie widzieli.", "Śnieg sypał cały mecz, linie trzeba było odśnieżać w przerwie. W takich warunkach liczy się charakter."],
     mroz: [`Przy minus ${tt.replace("-", "")} stopniach murawa była twarda jak beton, piłka skakała na wysokość kolan.`, "Mróz robi swoje — mięśnie sztywne, łatwo o uraz. Dobrze, że obyło się bez kontuzji."],
     mgla: ["Momentami z ławki nie widziałem, co się dzieje pod drugą bramką.", "W tej mgle nawet sędzia miał problem — dobrze, że w ogóle zagraliśmy."],
     upal: [`W ${tt} stopniach trudno grać pressingiem przez dziewięćdziesiąt minut — przerwy na schłodzenie bardzo pomogły.`, "Upał zabrał nam siły w drugiej połowie, zmiany musiały wejść wcześniej."],
