@@ -13,6 +13,8 @@ import path from "node:path";
 import http from "node:http";
 import os from "node:os";
 import { createRequire } from "node:module";
+// limity kroków × TEST_WYDANIA_MNOZNIK (przeciążona maszyna: obciążenie > 2× rdzeni — ten sam mnożnik co limity faz w pelny.sh)
+const MN_E2E = Math.max(1, +(process.env.TEST_WYDANIA_MNOZNIK || 1)); const T = (ms) => Math.round(ms * MN_E2E);
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -85,7 +87,7 @@ async function testProfilu(przegl, url, profil, pelny) {
   strona.on("response", (r) => { const u = r.url(); if (!u.startsWith(zrodlo) || r.status() < 400 || /favicon/.test(u)) return; if ([502, 503, 504].includes(r.status())) { if (!serwer5xx.has(u)) serwer5xx.set(u, { krok: krokNazwa, status: r.status() }); return; } wynik.bledy.push({ krok: krokNazwa, tekst: `HTTP ${r.status()}: ${u.slice(zrodlo.length)}` }); });
 
   let nrZrzutu = 0;
-  const zrzut = async (nazwa) => { const f = path.join(kat, `${String(++nrZrzutu).padStart(2, "0")}-${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}.png`); await strona.screenshot({ path: f, timeout: 15000 }).catch(() => {}); return f; };
+  const zrzut = async (nazwa) => { const f = path.join(kat, `${String(++nrZrzutu).padStart(2, "0")}-${nazwa.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}.png`); await strona.screenshot({ path: f, timeout: T(15000) }).catch(() => {}); return f; };
   const naMenuStartowym = async () => (await strona.getByText("Nowa kariera").first().isVisible().catch(() => false)) && !(await strona.getByText(/^Więcej$/).last().isVisible().catch(() => false));
   const krok = async (nazwa, f, { wymagaGry = true } = {}) => {
     if (padla) { wynik.kroki.push({ nazwa, ok: false, ms: 0, uwagi: "pominięty — karta przeglądarki padła wcześniej" }); return false; }
@@ -112,35 +114,35 @@ async function testProfilu(przegl, url, profil, pelny) {
   const zamknijNakladki = async () => {
     for (let i = 0; i < 6; i++) {
       const sam = strona.getByText("Pomiń samouczek").first();
-      if (await sam.isVisible().catch(() => false)) { await sam.click({ timeout: 3000 }).catch(() => {}); await strona.waitForTimeout(300); continue; }
+      if (await sam.isVisible().catch(() => false)) { await sam.click({ timeout: T(3000) }).catch(() => {}); await strona.waitForTimeout(300); continue; }
       const konf = strona.getByText(/^Odmów dalszych odpowiedzi/).first();
-      if (await konf.isVisible().catch(() => false)) { await konf.click({ timeout: 3000 }).catch(() => {}); await strona.waitForTimeout(400); continue; }
+      if (await konf.isVisible().catch(() => false)) { await konf.click({ timeout: T(3000) }).catch(() => {}); await strona.waitForTimeout(400); continue; }
       const n = strona.getByText(/^(Zamknij|Rozumiem|OK|✕|Zaczynamy!)$/).last();
       if (!(await n.isVisible().catch(() => false))) return;
-      await n.click({ timeout: 3000 }).catch(() => {}); await strona.waitForTimeout(300);
+      await n.click({ timeout: T(3000) }).catch(() => {}); await strona.waitForTimeout(300);
     }
   };
   // kliknięcie odporne na chwilowe zasłonięcie (animacje, nakładki, wolna maszyna): do 3 prób po 15 s
   const klik = async (l) => {
     for (let i = 0; ; i++) {
-      try { await l.scrollIntoViewIfNeeded({ timeout: 10000 }).catch(() => {}); await l.click({ timeout: 15000 }); return; }
+      try { await l.scrollIntoViewIfNeeded({ timeout: T(10000) }).catch(() => {}); await l.click({ timeout: T(15000) }); return; }
       catch (e) { if (i >= 2) throw e; await strona.keyboard.press("Escape").catch(() => {}); await zamknijNakladki(); await strona.waitForTimeout(1500); }
     }
   };
-  const kliknij = async (re, timeout = 15000) => { await zamknijNakladki(); const l = strona.getByText(re).first(); await l.waitFor({ state: "visible", timeout }); await klik(l); await strona.waitForTimeout(400); };
+  const kliknij = async (re, timeout = T(15000)) => { await zamknijNakladki(); const l = strona.getByText(re).first(); await l.waitFor({ state: "visible", timeout }); await klik(l); await strona.waitForTimeout(400); };
   const zakladka = async (z) => {
     await zamknijNakladki();
-    const l = strona.getByText(new RegExp(`^${z}$`)).last(); await l.waitFor({ state: "visible", timeout: 15000 });
+    const l = strona.getByText(new RegExp(`^${z}$`)).last(); await l.waitFor({ state: "visible", timeout: T(15000) });
     await klik(l);
     await strona.waitForTimeout(500);
   };
   // pozycja menu „Więcej” — zawsze od listy (otwarta wcześniej pozycja zostaje po przełączeniu zakładek)
   const wiecej = async (re) => {
     await zakladka("Więcej");
-    for (let i = 0; i < 3; i++) { const w = strona.getByText(/^Wstecz$/).first(); if (!(await w.isVisible().catch(() => false))) break; await w.click({ timeout: 5000 }).catch(() => {}); await strona.waitForTimeout(500); }
+    for (let i = 0; i < 3; i++) { const w = strona.getByText(/^Wstecz$/).first(); if (!(await w.isVisible().catch(() => false))) break; await w.click({ timeout: T(5000) }).catch(() => {}); await strona.waitForTimeout(500); }
     await kliknij(re);
   };
-  const czekajNaTekst = async (re, timeout = 20000) => { await strona.getByText(re).first().waitFor({ state: "visible", timeout }); };
+  const czekajNaTekst = async (re, timeout = T(20000)) => { await strona.getByText(re).first().waitFor({ state: "visible", timeout }); };
   const sygnatura = async () => { const t = await strona.innerText("body").catch(() => ""); const d = RE_DZIS.exec(t) ?? RE_DATA.exec(t); return d ? d[0].toLowerCase() : null; }; // dzisiejsza data gry (z dniem tygodnia), inaczej pierwsza na ekranie
 
   // Rozgrywa mecz, jeśli jest otwarty ekran meczu: Rozpocznij → Dograj do końca → Zakończ i zapisz.
@@ -151,7 +153,7 @@ async function testProfilu(przegl, url, profil, pelny) {
       if (await zak.isVisible().catch(() => false)) { await klik(zak); await strona.waitForTimeout(1200); await zamknijNakladki(); return true; }
       for (const re of [/^⏭⏭ Dograj do końca/, /^▶ Rozpocznij mecz/, /^(▶ )?Wznów/]) {
         const b = strona.getByText(re).first();
-        if (await b.isVisible().catch(() => false)) { await b.click({ timeout: 8000 }).catch(() => {}); await strona.waitForTimeout(800); break; }
+        if (await b.isVisible().catch(() => false)) { await b.click({ timeout: T(8000) }).catch(() => {}); await strona.waitForTimeout(800); break; }
       }
       await strona.waitForTimeout(700);
     }
@@ -160,7 +162,7 @@ async function testProfilu(przegl, url, profil, pelny) {
 
   // ——— 1. Start i nowa kariera ———
   const tStart = Date.now();
-  await krok("menu startowe", async () => { await strona.goto(url, { waitUntil: "load", timeout: 120000 }); await czekajNaTekst("Nowa kariera", 90000); return `${Date.now() - tStart} ms do menu`; }, { wymagaGry: false });
+  await krok("menu startowe", async () => { await strona.goto(url, { waitUntil: "load", timeout: T(120000) }); await czekajNaTekst("Nowa kariera", 90000); return `${Date.now() - tStart} ms do menu`; }, { wymagaGry: false });
   if (!wynik.kroki.at(-1).ok && !(await strona.getByText("Nowa kariera").first().isVisible().catch(() => false))) { await kontekst.close(); return wynik; }
   if (NUMER_WERSJI) await krok("numer wersji w menu", async () => {
     const t = await strona.innerText("body").catch(() => "");
@@ -179,7 +181,7 @@ async function testProfilu(przegl, url, profil, pelny) {
       const gr = strona.getByText(/Grupa \d|Grupa$/).last(); // „Wybierz grupę” (kilka grup na szczeblu)
       if (await gr.isVisible().catch(() => false)) await klik(gr);
     }
-    const w = strona.getByText("Wybierz ›"); await w.first().waitFor({ timeout: 60000 });
+    const w = strona.getByText("Wybierz ›"); await w.first().waitFor({ timeout: T(60000) });
     const n = await w.count(); await klik(w.nth(Math.min(3, n - 1)));
     await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki();
     return `${n} klubów do wyboru`;
@@ -190,7 +192,7 @@ async function testProfilu(przegl, url, profil, pelny) {
   let mecze = 0, dni = 0, przewiniete = false, zaslon = 0;
   await krok(`gra: ${pelny ? DNI : 4} dni z meczem`, async () => {
     await zakladka("Klub");
-    if (pelny) { const um = strona.getByText("✔ Umów").first(); if (await um.isVisible().catch(() => false)) { await um.scrollIntoViewIfNeeded().catch(() => {}); await um.click({ timeout: 8000 }).catch(() => {}); await strona.waitForTimeout(500); } }
+    if (pelny) { const um = strona.getByText("✔ Umów").first(); if (await um.isVisible().catch(() => false)) { await um.scrollIntoViewIfNeeded().catch(() => {}); await um.click({ timeout: T(8000) }).catch(() => {}); await strona.waitForTimeout(500); } }
     const cel = pelny ? DNI : 4;
     const dataPrzed = await sygnatura();
     for (let i = 0; i < cel + 40 && (dni < cel || (pelny && mecze === 0)); i++) {
@@ -204,7 +206,7 @@ async function testProfilu(przegl, url, profil, pelny) {
       if (!(await b.isVisible().catch(() => false))) { await zakladka("Klub").catch(() => {}); await strona.waitForTimeout(500); if (!(await b.isVisible().catch(() => false))) throw new Error(`brak przycisku „Dalej” (dzień ${dni})`); }
       const t = (await b.innerText()).trim();
       await b.scrollIntoViewIfNeeded().catch(() => {});
-      try { await b.click({ timeout: 10000 }); } catch (e) { // coś zasłoniło przycisk (nakładka, animacja) — zamykamy i próbujemy jeszcze raz
+      try { await b.click({ timeout: T(10000) }); } catch (e) { // coś zasłoniło przycisk (nakładka, animacja) — zamykamy i próbujemy jeszcze raz
         if (++zaslon > 5) throw e; await strona.keyboard.press("Escape").catch(() => {}); await zamknijNakladki(); await strona.waitForTimeout(1000); continue;
       }
       await strona.waitForTimeout(700);
@@ -225,7 +227,7 @@ async function testProfilu(przegl, url, profil, pelny) {
       await zakladka("Klub"); await zamknijNakladki();
       const przed = await sygnatura();
       await strona.waitForTimeout(4000); // autozapis gry po 1,5 s spokoju + zapis IndexedDB
-      await strona.reload({ waitUntil: "load", timeout: 120000 });
+      await strona.reload({ waitUntil: "load", timeout: T(120000) });
       // Po przeładowaniu W TRAKCIE kariery gra sama wznawia karierę (src/ui/stabilnosc/wznowienie.ts, „Wznawianie kariery…” →
       // ta sama zakładka) — menu z „Kontynuuj karierę” mignie wtedy tylko pod kurtyną przejścia (~0,4 s). Dawniej test czekał na to
       // mignięcie i klikał znikający przycisk (zaliczał dopiero przez Esc → menu po 15 s); od 1.6.4 skrypty startowe ładują się po
@@ -279,7 +281,7 @@ async function testProfilu(przegl, url, profil, pelny) {
     const n0 = await strona.locator("canvas").count(); // płótna spoza stadionu (np. nagłówek) nie liczą się
     await wiecej(/^Mój klub$/);
     const nag = strona.getByText("🏟 Stadion z lotu ptaka").first();
-    await nag.waitFor({ state: "attached", timeout: 30000 }); await nag.scrollIntoViewIfNeeded({ timeout: 15000 });
+    await nag.waitFor({ state: "attached", timeout: T(30000) }); await nag.scrollIntoViewIfNeeded({ timeout: T(15000) });
     await strona.waitForTimeout(1500);
     const webgl = await strona.evaluate(() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; } });
     if (!webgl) { wynik.ostrzezenia.push({ krok: krokNazwa, tekst: "brak WebGL w przeglądarce testowej — sprawdzony plan 2D" }); return "bez WebGL"; }

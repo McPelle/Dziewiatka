@@ -147,7 +147,7 @@ export const ARCHETYPY: { id: string; et: string; opis: string; v: Record<string
   { id: "akademia", et: "🎓 Klub-akademia", opis: "szkolenie przede wszystkim: trzy gwiazdki akademii, boisko ze sztuczną trawą", v: { wlasciciel: 0, budzet: 1, akademia: 3, trybuny: 0, zadaszenie: 0, boisko: 2, filozofia: 1, tradycja: 3, ksztalt: 1, symbol: 0 } },
   { id: "ambitny", et: "🚀 Ambitny projekt", opis: "inwestor, bogaty budżet, światła i duża trybuna — wyniki na już", v: { wlasciciel: 2, budzet: 2, akademia: 1, trybuny: 2, zadaszenie: 1, boisko: 2, filozofia: 2, oswietlenie: 1, ksztalt: 1, symbol: 1 } },
   { id: "robotniczy", et: "⚒ Klub robotniczy", opis: "zakładowy klub z historią, stowarzyszenie, dyscyplina i praca", v: { wlasciciel: 0, budzet: 0, akademia: 1, trybuny: 1, zadaszenie: 0, boisko: 1, filozofia: 5, tradycja: 4, ksztalt: 0, symbol: 5 } },
-  { id: "kibicowski", et: "📣 Klub kibiców", opis: "odbudowany przez kibiców: stowarzyszenie, gorące trybuny, skromna kasa", v: { wlasciciel: 0, budzet: 0, akademia: 1, trybuny: 1, zadaszenie: 0, boisko: 0, filozofia: 2, tradycja: 1, ksztalt: 0, symbol: 1 } },
+  { id: "kibicowski", et: "🧣 Klub kibiców", opis: "odbudowany przez kibiców: stowarzyszenie, gorące trybuny, skromna kasa", v: { wlasciciel: 0, budzet: 0, akademia: 1, trybuny: 1, zadaszenie: 0, boisko: 0, filozofia: 2, tradycja: 1, ksztalt: 0, symbol: 1 } },
 ];
 
 export type GotoweKlubu = "losuj" | "herb" | "barwy" | "region";
