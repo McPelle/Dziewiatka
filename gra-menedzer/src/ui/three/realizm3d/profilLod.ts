@@ -30,3 +30,47 @@ export function profilLod(u: Urzadzenie): ProfilLod {
   const limit30 = tel && j === 0;
   return { oszczednosc, mnSylwetek: mnJ * (tel ? 0.85 : 1), mnZawodnikow: Math.max(0.8, mnJ), limit30, fpsNizej: limit30 ? 26 : tel ? 50 : 31, fpsWyzej: tel ? 57 : 50, msWyzej: limit30 ? 11 : tel ? 8 : 99 };
 }
+
+// ——— łatka 1.8: jakość STARTOWA dopasowana do urządzenia ———
+// Dotąd każdy mecz startował od stałego poziomu (telefon 2, komputer 3) i auto-jakość przez kilkanaście sekund schodziła
+// w dół co 2 s — słaby telefon zaczynał mecz zacięciami. Teraz: (1) poziom, na którym auto-jakość USTALIŁA się w poprzednim
+// meczu na tym urządzeniu (zapamiętany), a bez niego (2) ocena sprzętu: rdzenie, pamięć, GPU (WEBGL_debug_renderer_info),
+// liczba pikseli ekranu. Nigdy wyżej niż dawny start (telefon 2, komputer 3) — więc fps nie może spaść względem 1.7.
+export interface SprzetUrzadzenia {
+  telefon: boolean; lekka?: boolean;
+  /** navigator.hardwareConcurrency */ rdzenie?: number;
+  /** navigator.deviceMemory [GB] (Chrome/Android; Safari nie podaje) */ pamiecGB?: number;
+  /** nazwa GPU (UNMASKED_RENDERER_WEBGL) */ gpu?: string;
+  /** piksele bufora rysowania (szer. × wys. × dpr²) */ piksele?: number;
+  /** poziom ustalony przez auto-jakość w poprzednim meczu (localStorage) */ zapamietana?: number;
+}
+const GPU_PROGRAMOWE = /swiftshader|llvmpipe|softpipe|microsoft basic render|software/i;
+const GPU_SLABE_TEL = /mali-(t\d|g(31|51|52|57|68))|adreno \(tm\) ([2-5]\d\d|6[0-1]\d)|powervr|videocore/i;
+const GPU_SLABE_KOMP = /intel\(r\) (hd|uhd) graphics (4\d\d|5\d\d|6[0-2]\d)?\b|intel hd graphics|gma/i;
+
+export function jakoscStartowa(u: SprzetUrzadzenia): number {
+  const sufit = u.lekka ? 2 : u.telefon ? 2 : 3;
+  if (u.zapamietana != null && Number.isFinite(u.zapamietana)) return Math.max(0, Math.min(sufit, Math.round(u.zapamietana)));
+  const gpu = u.gpu ?? "";
+  if (GPU_PROGRAMOWE.test(gpu)) return Math.min(sufit, 1); // rysowanie na procesorze
+  let j = sufit;
+  if (u.telefon) {
+    const slaby = (u.rdzenie != null && u.rdzenie <= 4) || (u.pamiecGB != null && u.pamiecGB <= 3) || GPU_SLABE_TEL.test(gpu);
+    if (slaby) j = 1;
+    if (u.piksele != null && u.piksele > 3.2e6 && j > 1 && (u.pamiecGB ?? 8) < 6) j = 1; // ekran QHD+ na średnim telefonie
+  } else {
+    if (GPU_SLABE_KOMP.test(gpu) || (u.rdzenie != null && u.rdzenie <= 2)) j = 2;
+    if (u.piksele != null && u.piksele > 8.5e6 && GPU_SLABE_KOMP.test(gpu)) j = 1; // 4K na zintegrowanej karcie
+  }
+  return Math.max(0, Math.min(sufit, j));
+}
+/** Odczyt sprzętu w przeglądarce (bez wyjątków; nieznane pola — undefined). */
+export function sprzetTeraz(gl?: WebGLRenderingContext | WebGL2RenderingContext | null, piksele?: number): Omit<SprzetUrzadzenia, "telefon"> {
+  const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { deviceMemory?: number }) : undefined;
+  let gpu: string | undefined;
+  try { const ext = gl?.getExtension("WEBGL_debug_renderer_info"); if (gl && ext) gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)); } catch { gpu = undefined; }
+  return { rdzenie: nav?.hardwareConcurrency, pamiecGB: nav?.deviceMemory, gpu, piksele };
+}
+const KLUCZ_JAKOSCI = "dz_jakosc3d_ustalona";
+export function zapamietanaJakosc(): number | undefined { try { const v = localStorage.getItem(KLUCZ_JAKOSCI); return v == null || v === "" ? undefined : Number(v); } catch { return undefined; } }
+export function zapamietajJakosc(j: number) { try { localStorage.setItem(KLUCZ_JAKOSCI, String(Math.round(j))); } catch { /* */ } }

@@ -1,16 +1,41 @@
 {
-  "numer": "2.0.1",
+  "numer": "1.10",
   "data": "16.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Zakładka Szatnia: morale, pewność siebie i presja, relacje z kolegami i głosowanie na kapitana",
-    "Rozmowy z trenerem jako pełne scenki — trener pamięta, co mówiłeś, zna wyniki, tabelę, pogodę i Twoje liczby; trener i trenerka mówią poprawną polszczyzną",
-    "Każda rozmowa w grze jest inna: szatnia, konferencje prasowe, zarząd, sponsorzy i szybkie rozmowy w obu karierach nigdy się nie powtarzają",
-    "Mowy trenera przed meczem, w przerwie i po meczu — w karierze zawodnika słyszysz odprawę trenera",
-    "Prośby do trenera (pozycja, rzuty wolne, więcej minut) — rozpatruje je trener, a u menedżera Ty",
-    "Kartki według przepisów PZPN 2026/27, cieszynki i kamizelka GPS z danymi z treningu"
+    "Ludzie wokół klubów żyją z sezonu na sezon: prezes, działacze, spiker, stewardzi, policjanci, gniazdowi, ultrasi i dziennikarze to stałe osoby, które się starzeją, odchodzą i mają następców",
+    "Zgody, układy i kosy kibiców pierwszych drużyn (stan 2026) wpływają na mecz: kategorię spotkania, frekwencję, wspólny doping i liczbę policji",
+    "Transfer do klubu, z którym kibice są na kosie, oznacza transparenty, gwizdy i większą presję",
+    "Oprawy na trybunach od klasy B po Ekstraklasę — każda inna, z neutralnymi hasłami; wędrująca oprawa „Do boju Polsko” krąży po zaprzyjaźnionych trybunach",
+    "Rozróby w meczach całego świata z karami według przepisów PZPN i UEFA (grzywny, zamknięte trybuny, zakazy wyjazdów)",
+    "Nowy widok bezpieczeństwa meczu: służby porządkowe, policja oraz rejestr zdarzeń i kar",
+    "Wszystko to działa tak samo w karierze menedżera i w karierze zawodnika"
   ],
   "historia": [
+    {
+      "numer": "1.11.2",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Oprawa stadionu według rozgrywek: łuk, tablica, flagi i bandy z pełną oficjalną nazwą sezonu 2026/27 (PKO BP Ekstraklasa z logo 100-lecia, Betclic 1., 2. i 3. Liga, STS Puchar Polski, ligi i puchary ZPN, puchary europejskie, mecze kadr)",
+        "Oryginalne piłki meczowe każdej rozgrywki 2026/27 pod naszymi markami — wierne wzory paneli i barwy, także w wersjach zimowych; widać je w meczu 3D, na postumencie, na zdjęciu drużyny i przed meczem",
+        "Ceremonia przedmeczowa: wyjście drużyn, hymn rozgrywek, hymny narodowe, powitanie i wspólne zdjęcie",
+        "Mecz 3D gra tak jak symulacja: ustawienie bez piłki, pressing i linia obrony według Twojej taktyki, wyjścia i piąstkowanie bramkarza",
+        "Prawdziwsza fizyka piłki: podkręcenie, odbicia, rykoszety, wiatr i deszcz, a siatka reaguje na gola",
+        "Kreator klubu: każdy archetyp ma teraz swoją ikonę (kłosy, miasto, rakieta, młot, szalik, DNA)"
+      ]
+    },
+    {
+      "numer": "1.8",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Stadion brzmi jak trzeba: kameralna klasa C, pełna Ekstraklasa, europejskie noce i derby — słychać kopnięcia, słupek, siatkę i gwizdek, a kibice reagują na okazje, gole i faule",
+        "Dźwięk podąża za piłką i kamerą: im bliżej akcji, tym głośniej",
+        "Nowy komentarz zgrany z akcją na boisku — komentator się nie powtarza, odmienia nazwiska i pamięta dublety",
+        "W ustawieniach wybierasz komentarz: napisy, głos, oba albo wyłączony, do tego tempo głosu i przycisk „Posłuchaj” (domyślnie czytelne napisy)",
+        "Grafika meczu sama dobiera jakość do telefonu lub komputera i zapamiętuje ją na kolejne mecze",
+        "Lajkry, krótkie i długie, zawsze w kolorze spodenek, a koszulka termoaktywna zawsze w kolorze koszulki"
+      ]
+    },
     {
       "numer": "2.0.1",
       "data": "16.12.2026",

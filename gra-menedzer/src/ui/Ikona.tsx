@@ -114,6 +114,13 @@ export const IKONY: Record<string, [string, string?]> = {
   tort: ["M4 20h16M5 20v-6.5h14V20M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 13.5V9.5M12 7c-.9-.9-.9-2 0-3 .9 1 .9 2.1 0 3z", "M5 13.5h14V20H5z"],
   bramka: ["M3 19V6h18v13M3 6l3 4h12l3-4M6 10v9M18 10v9M9 10v9M12 10v9M15 10v9M6 13h12M6 16h12"],
   paleta: ["M12 3a9 9 0 000 18c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.2-1.6-1.2-2.8 0-.9.7-1.5 1.6-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z" + o(7.5, 11, 1.2) + o(10, 7, 1.2) + o(15, 7.5, 1.2), "M12 3a9 9 0 000 18c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.2-1.6-1.2-2.8 0-.9.7-1.5 1.6-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z"],
+  // archetypy kreatora klubu (16.12): wieś, miasto, ambitny projekt, klub robotniczy, kibice, DNA
+  klosy: ["M12 21V6M12 6c-1.4-1-1.4-2.8 0-4 1.4 1.2 1.4 3 0 4zM12 10.5c-2.2 0-3.8-1.4-4-3.5 2.2 0 3.8 1.4 4 3.5zM12 10.5c2.2 0 3.8-1.4 4-3.5-2.2 0-3.8 1.4-4 3.5zM12 14.5c-2.2 0-3.8-1.4-4-3.5 2.2 0 3.8 1.4 4 3.5zM12 14.5c2.2 0 3.8-1.4 4-3.5-2.2 0-3.8 1.4-4 3.5zM12 18.5c-2.2 0-3.8-1.4-4-3.5 2.2 0 3.8 1.4 4 3.5zM12 18.5c2.2 0 3.8-1.4 4-3.5-2.2 0-3.8 1.4-4 3.5z", "M12 10.5c-2.2 0-3.8-1.4-4-3.5 2.2 0 3.8 1.4 4 3.5zM12 14.5c2.2 0 3.8-1.4 4-3.5-2.2 0-3.8 1.4-4 3.5zM12 18.5c-2.2 0-3.8-1.4-4-3.5 2.2 0 3.8 1.4 4 3.5z"],
+  miasto: ["M2.5 21h19M4 21v-9h5v9M9 21V4h6v17M15 21v-7h5v7M11 7h2M11 10h2M11 13h2M11 16h2M6 15h1M6 18h1M17 17h1", "M9 21V4h6v17z"],
+  rakieta: ["M12 2.5c3.2 2.2 4.7 6 4.1 10.5L14.5 16h-5l-1.6-3C7.3 8.5 8.8 4.7 12 2.5zM12 8a1.7 1.7 0 100 3.4A1.7 1.7 0 0012 8zM8 12.5L5 15v4l3.5-2.2M16 12.5l3 2.5v4l-3.5-2.2M10.5 18.5L12 21.5l1.5-3", "M12 2.5c3.2 2.2 4.7 6 4.1 10.5L14.5 16h-5l-1.6-3C7.3 8.5 8.8 4.7 12 2.5z"],
+  mlot: ["M5 20.5l8.3-8.3M10.2 7.1L14 3.3l5.3 5.3-3.8 3.8zM14 3.3l1.5-1M19.3 8.6l1-1.5", "M10.2 7.1L14 3.3l5.3 5.3-3.8 3.8z"],
+  szalik: ["M3 15.5L15.5 3 19 6.5 6.5 19zM6.2 12.3l3.5 3.5M9.3 9.2l3.5 3.5M12.4 6.1l3.5 3.5M3 15.5l-1.2 1.2M4.2 16.7L3 17.9M5.3 17.8l-1.2 1.2M15.5 3l1.2-1.2M17.8 5.3l1.2-1.2M19 6.5l1.2-1.2", "M6.2 12.3l3.5 3.5-3.2 3.2L3 15.5zM12.4 6.1l3.5 3.5 3.1-3.1L15.5 3z"],
+  dna: ["M7 2.5c0 4.7 10 4.7 10 9.5s-10 4.8-10 9.5M17 2.5c0 4.7-10 4.7-10 9.5s10 4.8 10 9.5M8.3 5.5h7.4M9.8 9h4.4M9.8 15h4.4M8.3 18.5h7.4"],
 };
 
 /** Emoji używane w interfejsie → ikona wektorowa (wariant z „️” jest normalizowany). */
@@ -130,7 +137,7 @@ export const EMOJI: Record<string, keyof typeof IKONY> = {
   // #69 etap 5
   "👑": "korona", "▶": "odtworz", "⏸": "pauza", "⏮": "poprzedni", "⏭": "nastepny", "🔀": "losowo", "🔊": "glosnik", "🔉": "glosnik", "🔈": "glosnik", "☀": "slonce", "🌞": "slonce",
   "❄": "sniezka", "🎲": "kostka", "⬇": "pobierz", "📥": "pobierz", "📤": "wyslij", "✏": "olowek", "✎": "olowek", "🖊": "olowek", "📞": "telefon", "☎": "telefon",
-  "👂": "ucho", "🧺": "kosz", "🏷": "etykieta", "🆓": "etykieta", "✂": "nozyczki", "🚫": "zakaz", "⛔": "zakaz", "🎂": "tort", "🥅": "bramka", "🎨": "paleta", "⏳": "zegar", "📺": "tv", "🚪": "drzwi", "➕": "plus", "🧲": "magnes", "⬆": "wGore", "🎥": "aparat", "📑": "dokument", "👏": "gwiazda", "✓": "zaznacz", "📭": "gazeta", "🔇": "zakaz", "⌛": "zegar", "📒": "ksiazka", "🧬": "osoba", "🎚": "zebatka", "🏢": "dom",
+  "👂": "ucho", "🧺": "kosz", "🏷": "etykieta", "🆓": "etykieta", "✂": "nozyczki", "🚫": "zakaz", "⛔": "zakaz", "🎂": "tort", "🥅": "bramka", "🎨": "paleta", "⏳": "zegar", "📺": "tv", "🚪": "drzwi", "➕": "plus", "🧲": "magnes", "⬆": "wGore", "🎥": "aparat", "📑": "dokument", "👏": "gwiazda", "✓": "zaznacz", "📭": "gazeta", "🔇": "zakaz", "⌛": "zegar", "📒": "ksiazka", "🧬": "dna", "🌾": "klosy", "🏙": "miasto", "🌆": "miasto", "🚀": "rakieta", "⚒": "mlot", "🔨": "mlot", "🧣": "szalik", "🎚": "zebatka", "🏢": "dom",
 };
 
 const norm = (z: string) => z.replace(/[︎️]/g, "").trim();

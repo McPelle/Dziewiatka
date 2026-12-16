@@ -71,3 +71,25 @@ jeszcze przed 1.7: przy dzisiejszych przebiegach meczu (krótsze, częstsze poda
 piłki wygładzonej 0,35 s, twardy limit) wzmacniał zmiany prędkości piłki ~2,4× i zryw kadru był taki jak lerpa. Teraz: prędkość
 wygładzona 0,5 s, wyprzedzenie 0,4 s z miękkim limitem (tanh), panorama 0,45 s, łagodniejsza strefa martwa — zryw ~10% niższy
 niż lerp przy odchyłce od piłki ~2,2 m (limit 2,5 m).
+
+## Łatka 1.11 — silnik 3D cz. 3: oprawa stadionu i siatka
+
+* **`src/engine/oprawaStadionu`** (czysty moduł): plan „ubrania” stadionu na mecz z rozgrywek, fazy i realizacji — tablica
+  centralna 6×1 (1.–3. Liga, STS PP do 1/2), łuk wejściowy (1. Liga, 2. Liga TV, turnieje kadr), postument z piłką albo trofeum,
+  baner koła środkowego z niosącymi (przy wyjściu drużyn), flagi organizatora / RESPECT / rozgrywek, owijki trybun (czysty
+  stadion UEFA, turnieje kadr, finał PP), kubiki (1. i 2. Liga TV), akredytacje na smyczy (UEFA, kadry), stół z trofeum
+  (finały ZPN), plansza ligi na LED w doliczonym czasie; skala oprawy TV (pełna → transmisja → stream związku → stream
+  klubu → nagranie z trybuny). Czysty stadion — zawsze z `engine/reklamyStadionu`. Napisy bez sponsorów tytularnych.
+* **`src/ui/three/oprawaStadionu3d.ts`**: rysunek planu (atlas plansz, scalone siatki, niosący instancjonowani); poziom
+  auto-jakości (`elementyWgJakosci`): niski — tylko elementy statyczne; średni — owijki, smycze, falowanie koła i flag (od 2);
+  wysoki — także cienie oprawy. Mecz3D podpina go w obu karierach.
+* **`src/ui/three/siatkaReakcja.ts`**: po golu worek w miejscu trafienia piłki, gasnące wahnięcie i fala po oczkach (brzegi
+  na słupkach, poprzeczce i ziemi nieruchome); na poziomie niskim — dawne drganie całej siatki.
+* Oświetlenie (jupitery, pora, pogoda: `tv/oswietlenieTV`, `pogodaSwiatlo`), cienie wg poziomu (mapa 2048/1024, telefon ≤ 1
+  bez cieni trybun), murawa (wzory koszenia z `zasoby/murawa.wariantKoszenia` / gracza z `engine/murawa`, zużycie pól karnych
+  rosnące w trakcie meczu) — były gotowe przed 1.11; 1.11 dokłada do nich oprawę i siatkę bez zmiany budżetu.
+
+```bash
+npx tsx scripts/latka111/tester.ts [--szybko]      # katalog 664 rozgrywek, czysty stadion na żywych meczach, logotypy, jakość, siatka, koszt 3D
+node scripts/banery-tv/zrzuty.mjs <wyjście> --oprawa --tylko=ekstraklasa,3liga,klasaB,LM,1liga --ujecia=tv,srodek,tunel
+```

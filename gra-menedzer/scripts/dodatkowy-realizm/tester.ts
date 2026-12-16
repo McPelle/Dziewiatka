@@ -13,7 +13,7 @@ import { umowaS } from "../../src/engine/generatorSponsorow/obsluga";
 import { reklamyStroju } from "../../src/engine/generatorReklamStroju";
 import { zaslonNaKoszulce, zaslonyDotycza } from "../../src/ui/three/realizm3d/zaslonySponsorow";
 import { zestawUjec } from "../../src/ui/three/realizm3d/ujeciaTV";
-import { profilLod, wykryjTelefon } from "../../src/ui/three/realizm3d/profilLod";
+import { jakoscStartowa, profilLod, wykryjTelefon } from "../../src/ui/three/realizm3d/profilLod";
 import { planCieszynki } from "../../src/ui/three/realizm3d/cieszynki";
 import { krokOperatora, nowyOperator, tlumienie } from "../../src/ui/three/realizm3d/operatorTV";
 
@@ -133,6 +133,15 @@ if (tryb === "lod" || tryb === "wszystko") {
   let mon = true; for (const tel of [false, true]) for (let j = 1; j <= 3; j++) { const a = profilLod({ telefon: tel, lekka: false, jakosc: j - 1 }), b = profilLod({ telefon: tel, lekka: false, jakosc: j }); if (a.oszczednosc < b.oszczednosc || a.mnSylwetek > b.mnSylwetek) mon = false; }
   ok(mon, "niższa jakość nigdy nie podnosi szczegółów (monotoniczność)");
   ok(profilLod({ telefon: true, lekka: true, jakosc: 0 }).mnZawodnikow >= 0.8, "zawodnicy nie przechodzą na sylwetkę bliżej niż 76 m (kadr TV)");
+  // łatka 1.8: jakość startowa wg sprzętu (nigdy wyżej niż dawny start: telefon 2, komputer 3)
+  const js = (u: Parameters<typeof jakoscStartowa>[0]) => jakoscStartowa(u);
+  console.log(`  start: iPhone ${js({ telefon: true, rdzenie: 6 })}, Pixel 7 ${js({ telefon: true, rdzenie: 8, pamiecGB: 8, gpu: "Mali-G710" })}, budżetowy Android ${js({ telefon: true, rdzenie: 8, pamiecGB: 3, gpu: "Mali-G52" })}, PC ${js({ telefon: false, rdzenie: 12, gpu: "NVIDIA GeForce RTX 3060" })}, laptop HD 620 ${js({ telefon: false, rdzenie: 4, gpu: "Intel(R) HD Graphics 620" })}, SwiftShader ${js({ telefon: false, gpu: "Google SwiftShader" })}`);
+  ok(js({ telefon: true, rdzenie: 6 }) === 2 && js({ telefon: false, rdzenie: 12, gpu: "NVIDIA GeForce RTX 3060" }) === 3, "mocne urządzenia startują jak dotąd (telefon 2, komputer 3)");
+  ok(js({ telefon: true, rdzenie: 8, pamiecGB: 3, gpu: "Mali-G52" }) === 1 && js({ telefon: true, rdzenie: 4 }) === 1, "słaby telefon startuje od 1 (bez zacięć na starcie)");
+  ok(js({ telefon: false, gpu: "Google SwiftShader" }) === 1 && js({ telefon: false, rdzenie: 4, gpu: "Intel(R) HD Graphics 620" }) === 2, "komputer: GPU programowe 1, zintegrowane 2");
+  ok(js({ telefon: true, zapamietana: 0 }) === 0 && js({ telefon: true, zapamietana: 3 }) === 2 && js({ telefon: false, zapamietana: 2 }) === 2, "zapamiętany poziom z poprzedniego meczu ma pierwszeństwo, w granicach sufitu");
+  let sufit = true; for (const tel of [true, false]) for (const r of [1, 2, 4, 8, 16]) for (const g of ["", "Adreno (TM) 740", "Apple GPU", "Mali-G52"]) if (js({ telefon: tel, rdzenie: r, gpu: g }) > (tel ? 2 : 3)) sufit = false;
+  ok(sufit, "start nigdy powyżej dawnego (fps nie gorszy niż w 1.7)");
 }
 
 if (tryb === "cieszynki" || tryb === "wszystko") {
