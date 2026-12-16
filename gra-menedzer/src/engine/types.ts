@@ -526,6 +526,8 @@ export interface Europa {
 
 export interface StanGry {
   karieraZawodnika?: import("./karieraZawodnika/typy").StanKarieryZawodnika; // łatka 2.0.0: tryb „kariera zawodnika” (brak = kariera menedżera) — engine/karieraZawodnika
+  poKarierze?: import("./koniecKariery/typy").StanPoKarierze; // łatka 2.0.5: życie po karierze postaci gracza (ścieżki, licencje, podsumowanie) — zostaje po przejściu w karierę menedżera (ta sama osoba)
+  emerytury?: import("./koniecKariery/typy").EmeryturaSwiata[]; // łatka 2.0.5: archiwum zakończonych karier świata (ostatnie 400) — wspólne reguły engine/koniecKariery
   szatnia?: import("./szatnia/typy").StanSzatni; // łatka 2.0.1: szatnia i trener (relacje, wybory kapitana, ustalenia z trenerem) — wspólne dla obu trybów (engine/szatnia)
   rozglos?: import("./rozglos/typy").StanRozglosu; // łatka 2.0.4: kadra, media (Kibicownik, Rynkoskop), kibice i sponsor zawodnika — wspólne dla obu trybów (engine/rozglos)
   kontrakty?: import("./kontrakty/typy").StanKontraktow; // łatka 2.0.2: oferty dla zawodnika, testy, spory w Izbie, portfel zawodnika — wspólne dla obu trybów (engine/kontrakty)

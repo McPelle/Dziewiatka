@@ -1,5 +1,5 @@
 {
-  "numer": "2.0.4",
+  "numer": "2.0.5",
   "data": "16.12.2026",
   "wydana": false,
   "coNowego": [
@@ -15,7 +15,14 @@
     "Kondycja na żywo: zmęczenie po treningu odrabia się przed meczem, karta decyzji bez powtórzeń",
     "Rozgłos zawodnika: powołania do kadry, media, kibice i sponsor osobisty — jeden silnik w karierze zawodnika i menedżera",
     "Konsultacje kadr także poza oknem FIFA",
-    "Kreator klubu: każdy archetyp ma swoją ikonę"
+    "Kreator klubu: każdy archetyp ma swoją ikonę",
+    "Koniec kariery z prawdziwą decyzją: wiek, kontuzje, forma, oferty i rodzina, a w klasach A–C można grać i po pięćdziesiątce",
+    "Zarząd może zaproponować zakończenie kariery, ale decyzja należy do Ciebie",
+    "Pożegnanie z klubem: szpaler, mecz pożegnalny, zastrzeżony numer legendy i trybuna imienia",
+    "Podsumowanie kariery ze statystykami, trofeami, rekordami, osią czasu, galerią i miejscem w historii klubu",
+    "Dziewięć dróg po karierze: trener, dyrektor, skaut, ekspert TV, agent, działacz, sędzia, oldboje albo życie poza piłką",
+    "Kursy trenerskie od UEFA C do UEFA Pro, a po licencji możesz objąć klub tą samą postacią w karierze menedżera",
+    "W karierze menedżera Twoi zawodnicy też kończą kariery według tych samych reguł i mogą wrócić do sztabu"
   ],
   "historia": [
     {

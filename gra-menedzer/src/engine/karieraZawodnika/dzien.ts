@@ -22,6 +22,8 @@ import { pilnujZawodnika, przeniesDoKlubu, zapamietajZawodnika } from "./strazni
 import { weteranPoSezonie } from "./koniec";
 import { rynekPoDniu, rynekPrzedNowymSezonem } from "./rynek";
 import { typKontraktu } from "../kontrakty/przepisy";
+import { ocenaKonca as ocenaKoncaWspolna } from "../koniecKariery/decyzja";
+import { rynekKonca } from "../koniecKariery/rynek"; // 2.0.5: „brak ofert” z rynku kontraktów — jak w sezon.ts // 2.0.5: wspólna reguła końca kariery
 import { odm } from "../losuj";
 import { asystentTaktyki } from "../generatorTaktyki";
 import { autoSklad } from "../mecz";
@@ -38,7 +40,7 @@ function migawka(s: StanGry, z: Zawodnik): Migawka {
 /** Świat 1:1 z karierą menedżera: zarząd ocenia trenera AI klubu zawodnika normalnie (bez sztucznego progu). Gdy zarząd
  *  go zwalnia (albo wygasa mu umowa), klub robi to, co każdy klub AI — wspólna funkcja data/trenerzy.ts: zwolnijTreneraAI
  *  (następca z rynku trenerów). Zawodnik zostaje w klubie; nowy trener startuje z zaufaniem jak każdy nowy trener. */
-function pilnujSwiata(s: StanGry) {
+export function pilnujSwiata(s: StanGry) {
   s.taktyka.auto = true;
   // trener AI przyjmuje propozycję przedłużenia od zarządu (decyzja, którą w karierze menedżera podejmuje gracz)
   if (s.propozycjaTrenera?.status === "otwarta") przyjmijPropozycjeTrenera(s);
@@ -261,9 +263,14 @@ function przelomSezonu(s: StanGry): RaportDnia {
   }
   rynekPrzedNowymSezonem(s);
   zapamietajZawodnika(s);
+  const kPrzed = s.kluby[s.mojKlub]; const seniorPrzed = kz.druzyna === "seniorzy";
+  if (seniorPrzed && kPrzed) (kz.poziomy ??= {})[stary] = kPrzed.poziom; // 2.0.5: staż na szczeblu (kursy trenerskie PZPN)
+  const meczeSezonu = (z.mecze ?? 0) + (z.meczeRezerwy ?? 0), poziomPrzed = kPrzed?.poziom ?? s.ligi.length;
   nowySezon(s);
   rynekPoDniu(s); // powrót z wypożyczenia, koniec kontraktu (Bosman) — przed strażnikiem
   pilnujZawodnika(s); pilnujSwiata(s);
+  // 2.0.5: ta sama ocena końca kariery co w sezon.ts dla zawodników świata (wiek i spadek już po nowySezon, minuty z sezonu)
+  const ocenaKonca = seniorPrzed ? ocenaKoncaWspolna(mojZawodnik(s), poziomPrzed, stary, { meczeSezonu, kolejek: s.ligi[poziomPrzed - 1]?.terminarz.length, najnizszy: poziomPrzed >= s.ligi.length, rynek: rynekKonca(s, mojZawodnik(s)) }) : undefined;
   // klub wypadł z piramidy (wycofanie / rozgrywki spoza gry) — zawodnik szuka gry w najniższej klasie ścieżki (2.0.2: transfery)
   const wLidze = s.ligi.some((l) => l.kluby.includes(s.mojKlub));
   if (!wLidze) {
@@ -281,7 +288,7 @@ function przelomSezonu(s: StanGry): RaportDnia {
     kz.umowa = { typ, klubId: s.mojKlub, od: s.sezon, do: doS, opis: opisUmowy(typ, s.kluby[s.mojKlub].nazwa, doS) };
     wpisDziennika(s, "✍️", `${kz.umowa.opis}.`);
   }
-  const wet = weteranPoSezonie(s); // 2.0.0: weteran za słaby na ligę — punkt zaczepienia transferu niżej (2.0.2), bez limitu wieku
+  const wet = weteranPoSezonie(s, ocenaKonca); // 2.0.0/2.0.5: weteran za słaby na ligę — punkt zaczepienia transferu niżej (2.0.2), bez limitu wieku
   z = mojZawodnik(s);
   if (kz.druzyna === "seniorzy" && !z.numer) nadajNumerNowemu(s, s.kluby[s.mojKlub], z);
   if (kz.koniec) { zapamietajZawodnika(s); return { data: dataWpisu(dzisData(s)), typ: "nowySezon", tytul: "Koniec kariery", wpisy: [kz.koniec.opis] }; }

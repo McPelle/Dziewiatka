@@ -23,7 +23,9 @@ export type SystemRozmowy =
   // 2.0.3: mecz z oczu zawodnika (generatorRozmow/meczZawodnika.ts)
   | "meczZawodnika"
   // 2.0.4: kadra, media i sponsorzy (generatorRozmow/rozglos.ts)
-  | "kadra";
+  | "kadra"
+  // 2.0.5: koniec kariery (engine/koniecKariery/rozmowy.ts)
+  | "koniecKariery";
 
 export interface OpisSystemu { nazwa: string; menedzer: string; zawodnik: string; modul: string }
 
@@ -49,6 +51,7 @@ export const SYSTEMY_ROZMOW: Record<SystemRozmowy, OpisSystemu> = {
   izbaPzpn: { nazwa: "Spory w Izbie PZPN", menedzer: "skrzynka: wnioski zawodników, nakaz zapłaty, zakaz transferów", zawodnik: "zakładka Kontrakt → spory (wniosek, decyzja)", modul: "generatorRozmow/kontrakty + kontrakty/spory.ts + wydzialGier.ts" },
   kadra: { nazwa: "Kadra: powołania, lista rezerwowa, decyzja klubu", menedzer: "profil zawodnika → Kadra (te same wiadomości)", zawodnik: "zakładka Kadra i raport dnia", modul: "generatorRozmow/rozglos + rozglos/kadra + generatorReprezentacji" },
   meczZawodnika: { nazwa: "Mecz z oczu zawodnika: podpowiedzi z ławki, okrzyki kolegów, wywiad przy linii", menedzer: "mecz 3D → „Śledź zawodnika”: podpowiedzi do śledzonego zawodnika", zawodnik: "mecz na żywo zawodnika: ławka, koledzy, wywiad pomeczowy", modul: "generatorRozmow/meczZawodnika + silnikSymulacja/decyzje + meczNaZywo" },
+  koniecKariery: { nazwa: "Koniec kariery: rozmowa z zarządem, pożegnanie z kibicami, ceremonia, życie po karierze", menedzer: "wiadomości po sezonie (emerytury w kadrze, mecz pożegnalny, sztab)", zawodnik: "decyzja o końcu kariery, ceremonia, ścieżki po karierze", modul: "engine/koniecKariery/rozmowy" },
 };
 
 const uzycia: Record<string, number> = {};

@@ -177,6 +177,28 @@ export function klubyDlaWolnego(s: StanGry, z: Zawodnik): Klub[] {
     .sort((a, b) => a.poziom - b.poziom).slice(0, 6);
 }
 
+/** 2.0.5: „brak ofert” w ocenie końca kariery (koniecKariery/decyzja.ts: ocenaKonca) — z tego samego rynku, który składa
+ *  oferty zawodnikom w obu trybach. 0 = ma ofertę albo klub go zatrzymuje, 1 = żaden klub w zasięgu go nie chce.
+ *  Nie zmienia stanu (nie składa ofert) i nie losuje poza deterministycznym `klubyDlaWolnego`. */
+export function brakOfert(s: StanGry, z: Zawodnik): number {
+  if (otwarte(s, z.id).some((o) => o.typ !== "test")) return 0;            // oferta w toku (transfer, umowa, przedłużenie)
+  if ((s.oferty ?? []).some((o) => o.zawodnikId === z.id)) return 0;       // licytacja klubów na rynku
+  const k = z.klubId ? s.kluby[z.klubId] : undefined;
+  const wKlubie = !!k && aktywny(k) && k.zawodnicy.includes(z.id);
+  if (wKlubie) {
+    const umowa = typKontraktu(z) !== "amator" && z.kontraktDo > s.sezon;  // ważny kontrakt na kolejny sezon
+    const sloty = ({ BR: 2, OBR: 6, POM: 6, NAP: 4 } as Record<string, number>)[z.poz] ?? 5; // jak ofertaWlasnegoKlubu
+    if (miejsceWKadrze(s, z) <= sloty) return umowa ? 0 : 0.1;             // klub chce go zatrzymać
+    if (umowa) return 0.3;                                                   // kontrakt trwa, ale poza hierarchią kadry
+  }
+  const kl = klubyDlaWolnego(s, z);
+  if (!kl.length) return 1;
+  const najw = Math.min(...kl.map((x) => x.poziom));
+  const nizej = k ? Math.max(0, najw - k.poziom) : 0;                       // ile szczebli niżej są chętni
+  const doAmatorow = !!k && k.poziom <= 4 && najw > 4;                       // zawodowiec ma oferty tylko od amatorów
+  return Math.min(0.9, (nizej ? 0.25 + 0.15 * nizej : 0.2) + (doAmatorow ? 0.3 : 0));
+}
+
 /** Oferta z licytacji generatora rynku (s.oferty — w karierze menedżera to decyzja gracza o sprzedaży). */
 export function ofertaZRynku(s: StanGry, o: Oferta): void {
   const z = s.zawodnicy[o.zawodnikId]; if (!z) return;

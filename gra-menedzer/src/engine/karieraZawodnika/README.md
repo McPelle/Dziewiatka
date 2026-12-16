@@ -20,7 +20,7 @@ Import: `import { … } from "src/engine/karieraZawodnika"` (plik `index.ts`).
 * Zawodnik gracza jest w `swiat.ts: chronieniZawodnicy` — porządkowanie kadr, rynek, emigracja, licytacje go nie ruszają.
   Strażnik (`straznik.ts`) tylko pilnuje spójności: kopia po każdym dniu, każde odtworzenie trafia do `kz.odtworzenia`
   (testy liczą je jako błąd). Legalne zmiany klubu (2.0.2: transfer, wypożyczenie, powrót, koniec umowy) przechodzą przez
-  `rynek.ts` i wspólny moduł `engine/kontrakty` — świat „menedżera” idzie za zawodnikiem (`przejdzDoKlubu`). Koniec kariery tylko z wyboru gracza.
+  `rynek.ts` i wspólny moduł `engine/kontrakty` — świat „menedżera” idzie za zawodnikiem (`przejdzDoKlubu`). Koniec kariery tylko z decyzji gracza (2.0.5: zarząd może ją zaproponować — patrz niżej).
 * Statystyki: jedno źródło — `statystykiLigowe/odczyt.ts` (`segmentySezonu`, `wierszeKariery`: wszystkie rozgrywki) oraz
   liczniki ligi juniorów (`z.jun`, `z.junKariera`); `statystyki.ts: wierszeSezonu, wierszeKarieryZawodnika`. `kz.mecze` to
   tylko dziennik meczów do raportu dnia (nota, rola). Test zgodności: `scripts/kariera-zawodnika/test_statystyki.ts`.
@@ -105,6 +105,20 @@ deklaracja gry amatora (§ 8), kontrakt małoletniego od 15 lat do 3 lat i kontr
 przed 18. r.ż. (§ 10). **Niezweryfikowane** (reguły gry): „umowa szkoleniowa” akademii (w przepisach o statusie brak takiej
 kategorii), roczniki U-17/U-19 na 2026/27, gra w seniorach od 16 lat, zespoły juniorskie od klasy A.
 
+## Koniec kariery (2.0.5, `koniec.ts` → wspólny `engine/koniecKariery`)
+
+* `ocenaKoncaZawodnika(s)` = `koniecKariery/decyzja.ts: ocenaKonca` z tymi samymi argumentami co dla zawodnika AI
+  w `sezon.ts: nowySezon` (wiek względem szczebla i pozycji, kontuzje, forma, oferty, rodzina z DNA).
+* `dzien.ts: przelomSezonu` zapisuje szczebel sezonu (`kz.poziomy` — staż do kursów PZPN), liczy ocenę po `nowySezon`
+  i woła `weteranPoSezonie(s, ocena)`: gdy wypada „koniec”, zarząd składa propozycję (`kz.propozycjaKonca`, tekst
+  z generatora rozmów) — gracz przyjmuje albo gra dalej. Postać gracza nigdy nie kończy kariery automatycznie.
+* `zakonczKariereZawodnika(s, powod)`: ceremonia (`koniecKariery/ceremonia.ts` — szpaler, mecz pożegnalny, numer, trybuna),
+  podsumowanie (`podsumowanie.ts`), zawodnik schodzi z kadry (świat gra dalej), `s.poKarierze` z kopią osoby.
+* Po karierze: `dalejDzienPoKarierze(s)` — ten sam `dalejDzien`/`nowySezon` + postęp kursów, egzaminów i pracy.
+  Ścieżka trenera kończy się `przejdzDoKarieryMenedzera(s, klubId)` — ta sama osoba w karierze menedżera.
+* UI: `ui/zawodnik/PoKarierze.tsx` (`DecyzjaOKoncu`, `PoKarierze`), zakładka „Po karierze” i pasek „Dalej”.
+* Zapis: `migracja.ts` — stary zapis zakończonej kariery (2.0.0) dostaje podsumowanie i ścieżki.
+
 ## Punkty zaczepienia na kolejne łatki
 
 * 2.0.1 (szatnia): `decyzjaTrenera` (powody), morale po meczu w `dzien.ts: poMeczu`, rola w drużynie — `kz.ostatniaDecyzja`.
@@ -148,3 +162,4 @@ A–C; pomorskie, małopolskie, śląskie, lubelskie, wielkopolskie), 2 sezony d
 każdym sezonie, inwarianty zawodnika, korektor tekstów, selektory co tydzień.
 `test_statystyki.ts` — liczby z `statystykiLigowe` vs dziennik meczów; `test_starzenie.ts --start amator --sezony 27` —
 starzenie 23→50 l. bez przymusowej emerytury i bez odtworzeń; `scripts/parytet-trybow/tester.ts` — jeden silnik w obu trybach.
+`scripts/latka205/tester.ts` — koniec kariery (rozkład wieku wg szczebla, oba tryby, ceremonia, ścieżki, przejście w trenera).

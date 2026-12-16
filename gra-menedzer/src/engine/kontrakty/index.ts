@@ -7,7 +7,7 @@ export { stanKontraktow, odbierzWiesci, wiescK } from "./stan";
 export * from "./przepisy";
 export { ocenaWarunkow, ocenaZadanKlubu, warunkiKlubu } from "./warunki";
 export { jakoscAgenta, mandatAgenta, kandydaciNaAgenta, podpiszMandat, wypowiedzMandat, wygasanieMandatow, wplywAgenta, blokadaMandatu, type KandydatAgent } from "./agent";
-export { podpiszJakoWolny, ofertyZawodnika, przegladRynku, ofertaWlasnegoKlubu, ofertaZRynku, klubyDlaWolnego, negocjujOferte, przyjmijOferte, odrzucOferte, dzienOfert, zastosujKontrakt, zlozOferteZawodnikowi, opisOfertyWarunkow, NAZWA_OFERTY, NAZWA_ETAPU } from "./oferty";
+export { brakOfert, podpiszJakoWolny, ofertyZawodnika, przegladRynku, ofertaWlasnegoKlubu, ofertaZRynku, klubyDlaWolnego, negocjujOferte, przyjmijOferte, odrzucOferte, dzienOfert, zastosujKontrakt, zlozOferteZawodnikowi, opisOfertyWarunkow, NAZWA_OFERTY, NAZWA_ETAPU } from "./oferty";
 export { portfelZawodnika, rozliczPortfel, klubPlaci, wplywDoPortfela, zamknijSezonPortfela } from "./portfel";
 export { mozliweSpory, zlozSpor, rozpatrzSpory, nowePrzegraneKlubu, NAZWA_SPORU, KOLEJEK_DO_ROZWIAZANIA, oplataWniosku } from "./spory";
 export { ustawHakZmianyKlubu, poZmianieKlubu } from "./haki";
