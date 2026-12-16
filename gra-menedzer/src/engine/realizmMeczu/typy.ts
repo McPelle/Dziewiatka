@@ -52,7 +52,7 @@ export interface PogodaLive {
   zimowaPowod?: string;
 }
 
-export interface KartkaSztabu { min: number; klubId: string; kto: string; typ: "upomnienie" | "zolta" | "czerwona"; powod: string }
+export interface KartkaSztabu { min: number; klubId: string; kto: string; typ: "upomnienie" | "zolta" | "czerwona"; powod: string; /** łatka 1.17: czerwona po dwóch żółtych (RD art. 62 § 1 — 1 mecz) */ dwieZolte?: boolean }
 
 /** Stan modułu w MeczLive.realizm (przeżywa zapis/wznowienie meczu w localStorage). */
 export interface StanRealizmu {

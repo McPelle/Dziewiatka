@@ -5,6 +5,7 @@
 // • policja działa z urzędu (bez opłat) — przy meczach podwyższonego ryzyka pododdziały prewencji,
 // • poniżej 1000 miejsc to nie impreza masowa — wystarczą porządkowi (wolontariusze klubu).
 // Jakość firmy i liczebność obsady decydują o incydentach: race, rzucanie przedmiotów, wtargnięcia, bójki → kary.
+import { karaZaDyskryminacje } from "./generatorDyscypliny/przepisy";
 import { los, losInt, szansa, wybierz, zl, odm, losInt as losIntG, szansa as szansaG, wybierz as wybierzG } from "./losuj";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry } from "./types";
@@ -28,8 +29,17 @@ export interface UstawieniaOchrony { firma: FirmaOchrony; obsada: number /* 1 = 
 export const ustawieniaOchrony = (s: StanGry): UstawieniaOchrony => (s.ochrona ??= { firma: (s.kluby[s.mojKlub]?.pojemnosc ?? 0) < 1000 || (s.kluby[s.mojKlub]?.poziom ?? 1) >= 5 ? "wolontariusze" : "lokalna", obsada: 1.1 }); // małe boiska: porządkowi-wolontariusze (bez imprezy masowej)
 
 export interface Zabezpieczenie {
-  masowa: boolean; podwyzszoneRyzyko: boolean; minimum: number; ochroniarze: number; koordynatorzy: number;
+  masowa: boolean; podwyzszoneRyzyko: boolean; minimum: number; /** łatka 1.17: minimalna liczba członków służby porządkowej (20% / 50%) */ minimumPorzadkowej?: number; ochroniarze: number; koordynatorzy: number;
   policja: number; radiowozy: number; medyczne: number; koszt: number; firma: FirmaOchrony; jakosc: number; zgodne: boolean;
+}
+
+/** Łatka 1.17 — ustawa o bezpieczeństwie imprez masowych (rozporządzenie o liczbie służb): zwykła impreza — co najmniej 10 członków
+ *  służby porządkowej i informacyjnej na pierwsze 300 osób i 1 na każde kolejne 100 (min. 20% to służba porządkowa); podwyższone
+ *  ryzyko — co najmniej 15 na pierwsze 200 osób i 2 na każde kolejne 100 (min. 50% porządkowej). */
+export function minimumSluzbUBIM(widzowie: number, ryzyko: boolean): { razem: number; porzadkowa: number } {
+  if (widzowie <= 0) return { razem: 0, porzadkowa: 0 };
+  const razem = ryzyko ? 15 + 2 * Math.ceil(Math.max(0, widzowie - 200) / 100) : 10 + Math.ceil(Math.max(0, widzowie - 300) / 100);
+  return { razem, porzadkowa: Math.ceil(razem * (ryzyko ? 0.5 : 0.2)) };
 }
 
 /** Plan zabezpieczenia meczu u siebie: ile osób wymaga ustawa, ile wystawia firma, ile policji, koszt.
@@ -42,8 +52,8 @@ export function planZabezpieczenia(s: StanGry, kd: Klub, widzowie: number, ryzyk
   // klubów amatorskich na dawnych dużych stadionach) — mecz nie jest wtedy imprezą masową; wcześniej okręgówka na stadionie
   // na 1000+ miejsc płaciła licencjonowanej ochronie ~3 tys. zł za mecz przy 80 widzach.
   const masowa = kd.pojemnosc >= 1000 && widzowie > 0 && (kd.poziom <= 4 || widzowie >= 1000);
-  const naTrzysta = ryzyko ? 15 : 10;
-  const minimum = masowa ? Math.ceil(widzowie / 300) * naTrzysta : Math.max(widzowie > 0 ? 4 : 0, Math.ceil(widzowie / 120));
+  const ms = minimumSluzbUBIM(widzowie, ryzyko);
+  const minimum = masowa ? ms.razem : Math.max(widzowie > 0 ? 4 : 0, Math.ceil(widzowie / 120));
   let firma = u.firma;
   if (masowa && firma === "wolontariusze") firma = "lokalna"; // przy imprezie masowej wymagana licencjonowana służba
   const bazaOchr = Math.round(minimum * Math.max(0.6, u.obsada));
@@ -54,11 +64,11 @@ export function planZabezpieczenia(s: StanGry, kd: Klub, widzowie: number, ryzyk
   const medyczne = masowa ? (widzowie > 5000 ? 2400 : 1200) : 0;
   const f = FIRMY_OCHRONY[firma];
   const koszt = Math.round((ochroniarze + koordynatorzy * 1.6) * f.stawka + medyczne + (u.wsparcieOpraw && widzowie > 0 ? Math.min(15000, 300 + widzowie * 0.4) : 0));
-  return { masowa, podwyzszoneRyzyko: ryzyko, minimum, ochroniarze, koordynatorzy, policja: Math.round(policja), radiowozy, medyczne, koszt, firma, jakosc: f.jakosc, zgodne: !masowa || u.obsada >= 1 };
+  return { masowa, podwyzszoneRyzyko: ryzyko, minimum, ochroniarze, koordynatorzy, policja: Math.round(policja), radiowozy, medyczne, koszt, firma, jakosc: f.jakosc, zgodne: !masowa || u.obsada >= 1, ...(masowa ? { minimumPorzadkowej: ms.porzadkowa } : {}) };
 }
 
 export type TypIncydentu = "race" | "przedmioty" | "wtargniecie" | "bojka" | "transparent" | "oprawa";
-export interface Incydent { typ: TypIncydentu; min: number; sektor: "gospodarzy" | "gosci"; opis: string; opanowany: boolean; /** łatka 1.10: zdarzenie w rejestrze (s.trybunyKibicow) */ id?: string }
+export interface Incydent { typ: TypIncydentu; min: number; sektor: "gospodarzy" | "gosci"; opis: string; opanowany: boolean; /** łatka 1.10: zdarzenie w rejestrze (s.trybunyKibicow) */ id?: string; /** łatka 1.17: transparent / okrzyki o treści dyskryminacyjnej (RD art. 67) */ dyskryminacja?: boolean }
 
 /** Prawdopodobieństwo incydentu w minucie meczu (dla meczu na żywo) i w całym meczu (symulacja). */
 export function ryzykoIncydentow(s: StanGry, kd: Klub, kg: Klub, widzowie: number, derby: boolean, z?: Zabezpieczenie): number {
@@ -85,7 +95,8 @@ export function losujIncydent(min: number, z: Zabezpieczenie | undefined, derby:
   const sektor: "gospodarzy" | "gosci" = gosciObecni && (L ? L.szansa(derby ? 0.5 : 0.6) : szansa(derby ? 0.5 : 0.6)) ? "gosci" : "gospodarzy";
   const sk = sektor === "gosci" ? "gości" : "gospodarzy";
   const p = z ? 0.25 + z.jakosc * 0.7 : 0.5;
-  return { typ, min, sektor, opis: OPIS[typ](sk), opanowany: L ? L.szansa(p) : szansa(p) };
+  const dysk = typ === "transparent" && min % 3 === 0; // łatka 1.17: część transparentów ma treści dyskryminacyjne (bez dodatkowego losowania)
+  return { typ, min, sektor, opis: dysk ? `W sektorze ${sk} pojawia się transparent o treści dyskryminacyjnej i słychać rasistowskie okrzyki — delegat odnotowuje w protokole, spiker apeluje o ich zaprzestanie.` : OPIS[typ](sk), opanowany: L ? L.szansa(p) : szansa(p), ...(dysk ? { dyskryminacja: true } : {}) };
 }
 
 /** Łatka 1.10: incydenty meczu — deterministycznie (ziarno: sezon, kolejka, kluby), zależne od relacji (kosa ×1,6, zgoda ×0,35),
@@ -124,7 +135,8 @@ function kara(s: StanGry, kd: Klub, kg: Klub, i: Incydent, winny: Klub): number 
 function karaBazowa(kd: Klub, i: Incydent): number {
   const skala = [40000, 20000, 9000, 4000, 2000, 1200, 700, 500, 400][Math.min(8, kd.poziom - 1)];
   const w = { race: 1, przedmioty: 0.7, wtargniecie: 0.5, bojka: 1.4, transparent: 0.6, oprawa: 0 }[i.typ];
-  return Math.round((skala * w * (i.opanowany ? 0.6 : 1.2) * los(0.8, 1.25)) / 100) * 100;
+  const k = Math.round((skala * w * (i.opanowany ? 0.6 : 1.2) * los(0.8, 1.25)) / 100) * 100;
+  return i.dyskryminacja ? karaZaDyskryminacje(k) : k; // RD art. 67: treści dyskryminacyjne — klub min. 5 000 zł
 }
 
 /**
@@ -220,11 +232,26 @@ export function nalozSankcje(s: StanGry, kibiceKlubu: Klub, gospodarz: Klub, inc
   // wojewoda decyduje o imprezach masowych (stadion od 1000 miejsc); cały stadion bez publiczności — tylko przy najcięższych zajściach
   const masowa = gospodarz.pojemnosc >= 1000;
   const ciezkie = (goscie ? pkt >= 8 : pkt >= 10) || (derby && pkt >= 6 && inc.some((i) => i.typ === "bojka" && !i.opanowany));
+  const dw = decyzjaWojewody({ masowa, goscie, pkt, derby });
+  if (dw === "zamkniete_sektory") { // łatka 1.17 (UBIM): wojewoda może zakazać imprezy z udziałem publiczności na części obiektu
+    const m = 1; sk.trybunaZamknieta = Math.max(sk.trybunaZamknieta ?? 0, m); rej("zamknieta_trybuna", "Wojewoda (wniosek policji)", 0, m);
+    wp.push(`🏛 Wojewoda na wniosek policji: najbliższy mecz ${nazwaS(kibiceKlubu)} u siebie z zamkniętymi sektorami gospodarzy.`);
+  }
   if (masowa && ciezkie) {
     if (goscie) { const gs = (gospodarz.sankcje ??= {}); const m = losInt(1, 3); gs.sektorGosciZamkniety = Math.max(gs.sektorGosciZamkniety ?? 0, m); rej("zamkniety_sektor_gosci", "Wojewoda (wniosek policji)", 0, m, gospodarz); wp.push(`🏛 Wojewoda na wniosek policji: sektor gości na stadionie ${nazwaS(gospodarz)} zamknięty na ${m} ${m === 1 ? "mecz" : "mecze"}.`); }
     else { sk.stadionZamkniety = Math.max(sk.stadionZamkniety ?? 0, 1); rej("bez_publicznosci", "Wojewoda (wniosek policji)", 0, 1); if (kibiceKlubu.id === s.mojKlub) s.zakazTrybun = Math.max(s.zakazTrybun ?? 0, 1); wp.push(`🏛 Wojewoda: najbliższy mecz na stadionie ${nazwaS(kibiceKlubu)} bez udziału publiczności (zakaz imprezy masowej).`); }
   }
   return wp;
+}
+
+/** Łatka 1.17 — decyzje wojewody (ustawa o bezpieczeństwie imprez masowych): przy negatywnej ocenie bezpieczeństwa wojewoda może
+ *  zakazać imprezy z udziałem publiczności na całym obiekcie albo na jego części (sektory). Tylko impreza masowa. */
+export type DecyzjaWojewody = "sektor_gosci" | "bez_publicznosci" | "zamkniete_sektory" | null;
+export function decyzjaWojewody(o: { masowa: boolean; goscie: boolean; pkt: number; derby: boolean }): DecyzjaWojewody {
+  if (!o.masowa) return null;
+  if (o.goscie) return o.pkt >= 8 ? "sektor_gosci" : null;
+  if (o.pkt >= 10) return "bez_publicznosci";
+  return o.pkt >= 7 ? "zamkniete_sektory" : null;
 }
 
 /** Mecz wyjazdowy Twojego klubu: Twoi kibice w klatce gości (derby / mecze podwyższonego ryzyka) — konsekwencje dla Ciebie. */

@@ -73,6 +73,8 @@ export interface Zawodnik {
   at?: string; // umiejętności szczegółowe (engine/umiejetnosci.ts): 57 wartości, 2 znaki base64 na wartość — źródło prawdy dla OVR
   wiek: number;
   realny?: boolean; // prawdziwy zawodnik (Ekstraklasa → II liga) — oryginalne dane osobowe i numer
+  dyskwalifikacjaDo?: string; // łatka 1.17: prawomocna dyskwalifikacja czasowa do dnia (ISO) — w tym czasie bez zmiany klubu (VIII/124 § 25)
+  zgodaSeniorzy?: { rodzice: boolean; lekarz: boolean; komisjaTechniczna?: boolean }; // łatka 1.17: gra w seniorach przed 16. r.ż. (IX/140 § 3 ust. 2)
   dataUr?: string; // prawdziwa data urodzenia „DD.MM.RRRR" (zawodnicy Ekstraklasa → II liga; źródło: Transfermarkt)
   wzrost?: number; // wzrost w cm (prawdziwy, gdy znany; inaczej z DNA — engine/budowa.ts; juniorzy rosną co sezon)
   waga?: number; // aktualna waga w kg (urlop, uraz, „po weselu” ją podnoszą; trening zbija) — engine/budowaGra.ts
@@ -258,6 +260,7 @@ export interface Klub {
   trybunaImienia?: string; // trybuna/stadion nazwany po zasłużonej legendzie (duma, atmosfera)
   wlasciciel?: WlasnoscKlubu; // model własności klubu (realia PL): wpływa na kasę, nastroje kibiców i ryzyka
   inwestorCierpliwosc?: number; // 0–100, tylko dla inwestora: wyniki poniżej celu obniżają; przy 0 wycofuje się z klubu
+  oswietlenieLx?: number; // łatka 1.17: zmierzone natężenie oświetlenia (lx) — kryterium licencyjne
   oswietlenie?: boolean; // maszty oświetleniowe (wymóg licencyjny II ligi+; umożliwiają mecze pod światłami)
   stadionZastepczy?: { klubId: string; od: number }; // R102: mecze u siebie na cudzym stadionie (umowa) — własny nie spełnia wymogu licencji
   monitoring?: boolean; // monitoring stadionu / system identyfikacji kibiców (wymóg licencyjny wyższych szczebli)

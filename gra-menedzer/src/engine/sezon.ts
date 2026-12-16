@@ -957,13 +957,22 @@ function wycofanieKlubow(s: StanGry) {
  *  2000 zł (15–18), 3000 zł (19–21); M wg kategorii klubu POZYSKUJĄCEGO: Ekstraklasa 6, I i II liga 3, III liga 1,
  *  IV liga / V liga / klasa okręgowa 0,5, klasy A–C 0 (kwoty roczne z tabeli ZPN: 18 000 / 9 000 / 3 000 / 1 500 / 0 zł
  *  dla 19–21 lat). Gra przyjmuje, że całe szkolenie od 12. roku życia odbyło się w klubie odstępującym. */
-export function ekwiwalentPZPN(wiek: number, poziomNabywcy: number, nazwaLigiNabywcy = ""): number {
+export function ekwiwalentPZPN(wiek: number, poziomNabywcy: number, nazwaLigiNabywcy = "", nazwaLigiOdstepujacego?: string): number {
   let suma = 0;
   for (let w = 12; w <= Math.min(21, wiek); w++) suma += w <= 14 ? 500 : w <= 18 ? 2000 : 3000;
   const typ = typLigi(nazwaLigiNabywcy);
-  const M = typ === "A" || typ === "B" || typ === "C" ? 0 : poziomNabywcy <= 1 ? 6 : poziomNabywcy <= 3 ? 3 : poziomNabywcy === 4 ? 1 : poziomNabywcy <= 6 || typ ? 0.5 : 0;
+  // łatka 1.17 (V/88 art. 1): M = 0 tylko przy przejściu klub V kat. → klub V kat.; klub z klas A–C pozyskujący z klubu
+  // IV kategorii lub wyższej (IV liga, V liga, okręgówka i wyżej) — M = 0,5
+  const odst = nazwaLigiOdstepujacego == null ? null : typLigi(nazwaLigiOdstepujacego);
+  const odstVkat = odst === "A" || odst === "B" || odst === "C";
+  const M = typ === "A" || typ === "B" || typ === "C" ? (nazwaLigiOdstepujacego != null && !odstVkat ? 0.5 : 0) : poziomNabywcy <= 1 ? 6 : poziomNabywcy <= 3 ? 3 : poziomNabywcy === 4 ? 1 : poziomNabywcy <= 6 || typ ? 0.5 : 0;
   const red = wiek >= 24 ? 0 : wiek >= 23 ? 0.5 : wiek >= 22 ? 0.75 : 1;
   return Math.round((suma * M * red) / 100) * 100;
+}
+
+/** Nazwa ligi klubu, w którym zawodnik jest zarejestrowany (klub odstępujący przy ekwiwalencie V/88); undefined — wolny. */
+export function ligaKlubuZawodnika(s: StanGry, z: Zawodnik): string | undefined {
+  const k = z.klubId ? s.kluby[z.klubId] : undefined; return k ? s.ligi[k.poziom - 1]?.nazwa ?? "" : undefined;
 }
 
 /** Premia, jaką da zarząd za zrealizowanie celu sezonu (orientacyjnie). */
@@ -2397,7 +2406,7 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
-  try { nowySezonWlasciwy(s); } finally { for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  try { nowySezonWlasciwy(s); } finally { wprowadzoneTeraz = new Set(); /* lista jednego przełomu — nie przechodzi do następnego ani do innej gry */ for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
   try { realniOdchodzaPoSpadku(s, (z, kl) => zapiszTransfer(s, z, kl, undefined, "rozwiazanie")); } catch { /* łowca N24: prawdziwi zawodowcy nie zostają w IV lidze i niżej po spadku klubu */ }
   try { odrealnijImiennikow(s); } catch { /* siatka: generowani nie są imiennikami prawdziwych osób (osobyGenerowane/straz.ts) */ }
   try { straznikKarier(s); } catch { /* ścieżki klubowe po transferach i naborach lata (generatorKarier/sciezka.ts) */ }
@@ -3086,7 +3095,7 @@ function nowySezonWlasciwy(s: StanGry) {
     const jun = (mk.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && !maKontraktAkademii(s, z.id) && z.id !== s.karieraZawodnika?.zawodnikId).sort((a, b) => b.potencjal - a.potencjal)[0]; // 2.0.2: zawodnik kariery dostaje oferty przez engine/kontrakty; engine/akademia: kontrakt zawodowy wychowanka chroni przed podkupieniem
     if (jun && mk.poziom >= 4 && jun.potencjal >= 72 && szansa(0.25)) {
       const duzy0 = tasuj(Object.values(s.kluby).filter((k) => k.poziom <= 2 && k.id !== mk.id))[0];
-      const ekwiwalent = ekwiwalentPZPN(jun.wiek, duzy0?.poziom ?? 1); // uchwała PZPN V/88: E = L × W × M
+      const ekwiwalent = ekwiwalentPZPN(jun.wiek, duzy0?.poziom ?? 1, s.ligi[(duzy0?.poziom ?? 1) - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, jun)); // uchwała PZPN V/88: E = L × W × M
       mk.juniorzy = (mk.juniorzy ?? []).filter((id) => id !== jun.id);
       jun.odsprzedaz = { klubId: mk.id, proc: 20 };
       const duzy = duzy0;
@@ -3905,7 +3914,7 @@ export function rozbudujObiekt(s: StanGry, typ: TypObiektu): string | null {
 /** Czy klub ma maszty oświetleniowe (domyślnie zakładane na szczeblach zawodowych). */
 export function maOswietlenie(k: Klub): boolean { return k.oswietlenie ?? k.poziom <= 3; }
 /** Czy klub ma monitoring stadionu (domyślnie na wyższych szczeblach). */
-export function maMonitoring(k: Klub): boolean { return k.monitoring ?? k.poziom <= 2; }
+export function maMonitoring(k: Klub): boolean { return k.monitoring ?? k.poziom <= 3; } // łatka 1.17: wymóg licencyjny do 2. Ligi (PLE I.23, PL2 I.22)
 /** Rodzaj murawy (z pola lub pochodna szczebla). */
 export function rodzajMurawy(k: Klub): "podgrzewana" | "naturalna" | "sztuczna" {
   return k.murawa ?? (k.poziom <= 2 ? "podgrzewana" : k.poziom <= 4 ? "naturalna" : "sztuczna");
@@ -4418,6 +4427,17 @@ function zakonczWypozyczenia(s: StanGry) {
   }
 }
 
+/** Łatka 1.17 (uchwała PZPN VIII/124 § 26 ust. 3): skrócenie wypożyczenia — aneksem za zgodą obu klubów i zawodnika, powrót
+ *  tylko w okienku transferowym. Drugi klub (AI) zgadza się, gdy zawodnik nie jest u niego podstawowym (poza najlepszą
+ *  jedenastką), a klub macierzysty przyjmuje swojego zawodnika z powrotem, gdy ma miejsce w kadrze. */
+export function zgodaNaSkrocenieWypozyczenia(s: StanGry, z: Zawodnik, drugiKlubId: string): boolean {
+  const k = s.kluby[drugiKlubId]; if (!k) return true;
+  if (z.klubId === drugiKlubId) { // klub wypożyczający oddaje zawodnika
+    const lepsi = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && x.id !== z.id && x.umiej > z.umiej).length;
+    return lepsi >= 11;
+  }
+  return k.zawodnicy.length < 30; // klub macierzysty przyjmuje z powrotem
+}
 /** Natychmiastowy powrót z wypożyczenia (odwołanie swojego gracza albo oddanie wcześniej wypożyczonego). */
 export function zakonczWypozyczenieTeraz(s: StanGry, zawodnikId: string): string | null {
   const z = s.zawodnicy[zawodnikId];
@@ -4425,6 +4445,8 @@ export function zakonczWypozyczenieTeraz(s: StanGry, zawodnikId: string): string
   const moje = z.macierzysty === s.mojKlub; // Ty go wypożyczyłeś na zewnątrz
   const uCiebie = z.klubId === s.mojKlub && z.macierzysty !== s.mojKlub; // masz go u siebie na wypożyczeniu
   if (!moje && !uCiebie) return "To nie jest Twoje wypożyczenie.";
+  if (!oknoOtwarte(s)) return "Wypożyczenie można skrócić tylko w okienku transferowym (aneks do umowy wypożyczenia).";
+  { const drugi = moje ? z.klubId : z.macierzysty; if (drugi && !zgodaNaSkrocenieWypozyczenia(s, z, drugi)) return `${s.kluby[drugi]?.nazwa ?? "Drugi klub"} nie zgadza się na skrócenie wypożyczenia — ${moje ? "zawodnik gra tam w podstawowym składzie" : "nie ma miejsca w kadrze"}.`; }
   if (moje) { const bl = blokadaZgloszenia(s, s.mojKlub, z); if (bl) return `⛔ ${bl} Zrób miejsce przed powrotem.`; }
   const docelowy = moje ? s.kluby[s.mojKlub].nazwa : (z.macierzysty ? s.kluby[z.macierzysty].nazwa : "klub macierzysty");
   wrocZWypozyczenia(s, z);

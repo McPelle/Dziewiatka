@@ -1,5 +1,5 @@
 // Delegat meczowy (audyt 9.12, poz. 6 i 13). Źródła (tylko w kodzie):
-// • Regulamin rozgrywek 1., 2. i 3. Ligi 2025/26 (pzpn.pl, odczyt 9.12.2026): art. 3 ust. 4 — obsady Delegatów Meczowych PZPN
+// • Regulamin rozgrywek 1., 2. i 3. Ligi 2026/27 (uchwała VI/78, pzpn.pl): art. 3 ust. 4 — obsady Delegatów Meczowych PZPN
 //   dokonuje Departament Organizacji Imprez, Bezpieczeństwa i Infrastruktury PZPN; ust. 5 — koszty obsady sędziów,
 //   obserwatorów i Delegatów Meczowych pokrywa PZPN (z zastrzeżeniem art. 19 ust. 2 lit. g); art. 19 ust. 2 lit. g — gospodarz
 //   filmuje cały mecz i w 10 godzin wgrywa nagranie na serwer DRK; klub 2. Ligi (gospodarz meczu nietransmitowanego) i 3. Ligi,

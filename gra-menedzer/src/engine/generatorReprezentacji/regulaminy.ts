@@ -68,7 +68,7 @@ export const REGULAMINY: Regulamin[] = [
     zasady: ["Turniej towarzyski 8 federacji, każdy z każdym (jeden mecz), w oknach FIFA; bez awansu."],
     zrodla: ["https://en.wikipedia.org/wiki/2026%E2%80%9327_Under_20_Elite_League"] },
   { id: "rstp", nazwa: "Zwalnianie zawodników (okna FIFA)", organizator: "FIFA", rodzaje: ["TOW"], pewnosc: "V",
-    zasady: ["Klub musi zwolnić zawodnika do reprezentacji w oknach międzynarodowych i na turnieje finałowe; poza oknami — zgoda klubu.", "Zawodnik musi stawić się najpóźniej 48 h przed meczem i wrócić do klubu najpóźniej 24 h po ostatnim meczu okna.", "Mecze towarzyskie reprezentacji: do 6 zmian (11 zawodników na ławce) za zgodą stron."],
+    zasady: ["Klub musi zwolnić zawodnika do reprezentacji w oknach międzynarodowych i na turnieje finałowe; poza oknami — zgoda klubu.", "Zawodnik musi stawić się najpóźniej 48 h przed meczem i wrócić do klubu najpóźniej 24 h po ostatnim meczu okna.", "Mecze towarzyskie reprezentacji: do 8 zmian w 3 przerwach w grze (do 11 za zgodą obu drużyn), do 15 rezerwowych w protokole."],
     zrodla: ["https://inside.fifa.com/legal/documents", "https://en.wikipedia.org/wiki/FIFA_International_Match_Calendar", "https://www.theifab.com/laws/latest/the-players/"] },
   { id: "ranking", nazwa: "Ranking FIFA (metoda SUM)", organizator: "FIFA", rodzaje: [], pewnosc: "V",
     zasady: ["P = P_przed + I × (W − We); We = 1 / (10^(−dr/600) + 1).", "Waga I: towarzyski poza oknem 5, w oknie 10, LN faza ligowa 15, LN baraże/finały 25, eliminacje 25, EURO przed ćwierćfinałem 35, od ćwierćfinału 40, MŚ przed ćwierćfinałem 50, od ćwierćfinału 60.", "Karne: zwycięzca 0,75, przegrany 0,5; w fazie pucharowej turnieju finałowego brak ujemnych punktów."],

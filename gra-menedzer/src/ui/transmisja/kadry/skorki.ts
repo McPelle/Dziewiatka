@@ -30,7 +30,7 @@
 // • Puchar Narodów OFC 2024 — wszystkie mecze w serwisie FIFA+ (ogłoszenie OFC 28.02.2024), skromna produkcja [P / DP grafika].
 // • Hymny: najpierw hymn gości, potem gospodarzy; na turnieju — drużyna „B”, potem „A” (protokół meczowy FIFA/UEFA) [Z].
 // • Towarzyskie: w Europie — sygnał nadawcy gospodarza z jego grafiką (w Polsce: pakiet nadawcy publicznego — plansza „pół
-//   ekranu” z (BR)/(K), jak na zrzucie gracza) [Z]; do 6 zmian (IFAB, przepis 3) [P]; zwykle bez VAR [Z].
+//   ekranu” z (BR)/(K), jak na zrzucie gracza) [Z]; do 8 zmian, 11 za zgodą (IFAB 2026/27, przepis 3) [P]; zwykle bez VAR [Z].
 import type { KrojTV } from "../../../engine/realizmMeczu/oprawaTV";
 import type { OprawaRozgrywek } from "../../../engine/realizmMeczu/oprawaRozgrywek";
 import { miesz } from "../../../engine/realizmMeczu/oprawaRozgrywek";

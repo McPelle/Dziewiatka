@@ -1,5 +1,7 @@
+import { ligaKlubuZawodnika } from "./sezon";
 import { rozmowaKontraktowa, type DaneKontraktu, type ScenaKontraktu } from "./generatorRozmow/kontrakty";
 import { zakazTransferow } from "./wydzialGier";
+import { dataGry } from "./extranet";
 import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zZe, bierOsoby, imieINazwisko } from "./odmiana";
 import { narodowoscKraju } from "../data/narodowosci";
 // Transfery rozłożone w czasie (dni kalendarza), z realiami polskiego futbolu:
@@ -68,6 +70,54 @@ export function transferMiedzynarodowy(s: StanGry, z: Zawodnik): boolean {
   const pl = new Set(Object.values(s.kluby).map((k) => k.nazwa));
   return !(z.kariera ?? []).some((w) => w.klub && pl.has(w.klub));
 }
+// ——— Łatka 1.17: wspólne przepisy zmiany klubu (menedżer, kariera zawodnika, kadry — jedna funkcja) ———
+// Źródła (tylko w kodzie): uchwała PZPN VIII/124 o statusie zawodników (t.j.) — § 21 ust. 2 (potwierdzenie w najwyżej 3 klubach
+// w sezonie, mecze oficjalne najwyżej w 2), § 25 (w czasie prawomocnej dyskwalifikacji czasowej nie można zmienić klubu),
+// § 27 ust. 1 lit. b i e (bezczynny 12 miesięcy; bramkarz, gdy uprawniony bramkarz ma kontuzję potwierdzoną zaświadczeniem),
+// § 27 ust. 4–5 (wolny zawodnik: po oknie letnim — do końca okna zimowego, po oknie zimowym — najpóźniej do 31 marca);
+// FIFA RSTP art. 5 ust. 4 i art. 6 ust. 3.
+
+/** Kluby, w których zawodnik był zarejestrowany w bieżącym sezonie (z historii kariery), i te, w których zagrał. */
+export function klubyWSezonie(s: StanGry, z: Zawodnik): { zarejestrowany: string[]; gral: string[] } {
+  const w = (z.kariera ?? []).filter((x) => x.od <= s.sezon && (x.do == null || x.do >= s.sezon));
+  const zar = [...new Set(w.map((x) => x.klub))];
+  const gral = [...new Set(w.filter((x) => (x.mecze ?? 0) > 0 && (x.od === s.sezon || x.do == null)).map((x) => x.klub))];
+  const obecny = z.klubId ? s.kluby[z.klubId]?.nazwa : undefined;
+  if (obecny && !zar.includes(obecny)) zar.push(obecny);
+  return { zarejestrowany: zar, gral };
+}
+/** § 27 ust. 1 lit. e: wyjątek bramkarza — klub, którego uprawniony bramkarz ma kontuzję, może uprawnić bramkarza poza oknem. */
+export function wyjatekBramkarza(s: StanGry, z: Zawodnik, doKlubuId: string): boolean {
+  if (z.poz !== "BR") return false;
+  return (s.kluby[doKlubuId]?.zawodnicy ?? []).some((id) => id !== z.id && s.zawodnicy[id]?.poz === "BR" && (s.zawodnicy[id]?.kontuzja ?? 0) > 0);
+}
+/** § 27 ust. 1 lit. b: zawodnik bez gry (bez klubu) od co najmniej 12 miesięcy — ostatni klub opuścił najpóźniej sezon temu. */
+export function bezczynny12Miesiecy(s: StanGry, z: Zawodnik): boolean {
+  if (z.klubId) return false;
+  const ost = (z.kariera ?? []).filter((x) => x.do != null).sort((a, b) => (b.do ?? 0) - (a.do ?? 0))[0];
+  return !ost || (ost.do ?? s.sezon) <= s.sezon - 1;
+}
+/** Wolny zawodnik poza oknem: do 31 marca (§ 27 ust. 4–5); od 1 kwietnia do otwarcia okna letniego — nie (chyba że wyjątek). */
+export function wolnyPozaOknem(dzien: Date, sezon: number): boolean {
+  return dzien.getTime() < new Date(sezon + 1, 3, 1).getTime();
+}
+/** Czy zawodnik może zmienić klub (przejść do `doKlubuId`) — null = tak, inaczej powód odmowy. */
+export function blokadaZmianyKlubu(s: StanGry, z: Zawodnik, doKlubuId: string, opcje: { okno?: boolean; dzien?: Date } = {}): string | null {
+  const kto = imieINazwisko(z);
+  const dzien = opcje.dzien ?? (() => { try { return dataGry(s); } catch { return new Date(s.sezon, 8, 1); } })();
+  if (z.dyskwalifikacjaDo && z.dyskwalifikacjaDo > dzien.toISOString().slice(0, 10)) return `${kto} odbywa karę dyskwalifikacji czasowej (do ${z.dyskwalifikacjaDo.split("-").reverse().join(".")}) — w tym czasie nie może zmienić klubu.`;
+  const doNazwa = s.kluby[doKlubuId]?.nazwa;
+  const kl = klubyWSezonie(s, z);
+  if (doNazwa && !kl.zarejestrowany.includes(doNazwa)) {
+    if (kl.zarejestrowany.length >= 3) return `${kto} był już w tym sezonie zarejestrowany w 3 klubach — przepisy nie pozwalają na czwarty.`;
+    if (kl.gral.length >= 2) return `${kto} zagrał już w tym sezonie w meczach oficjalnych 2 klubów — w trzecim nie mógłby wystąpić.`;
+  }
+  const okno = opcje.okno ?? oknoOtwarte(s);
+  if (!okno && !z.klubId && !wolnyPozaOknem(dzien, s.sezon) && !bezczynny12Miesiecy(s, z) && !wyjatekBramkarza(s, z, doKlubuId))
+    return `Wolnego zawodnika można poza oknem zarejestrować najpóźniej do 31 marca — ${kto} poczeka na otwarcie okna letniego.`;
+  return null;
+}
+
 /** Oczekiwania zawodnika/agenta wobec kontraktu. */
 export function zadaniaKontraktowe(s: StanGry, z: Zawodnik, klubId: string = s.mojKlub): WarunkiKontraktu { // 2.0.2: także wobec dowolnego klubu (oferty dla zawodnika)
   const moj = s.kluby[klubId];
@@ -93,8 +143,9 @@ export function zlozOferte(s: StanGry, zId: string, oferta: OfertaTransferu, opc
   if (z.macierzysty) return `${imieINazwisko(z)} jest tylko wypożyczony — oferta do klubu macierzystego po powrocie.`;
   { const minW = transferMiedzynarodowy(s, z) ? Math.max(WIEK_KONTRAKTU, wiekMinimalny(z)) : WIEK_KONTRAKTU; /* 2.0.2: wspólny wiek kontraktu obu trybów */ if (z.wiek < minW) return `${imieINazwisko(z)} ma ${z.wiek} lat — pierwszy kontrakt od ${minW} lat.`; }
   if ((s.negocjacje ?? []).some((n) => n.zawodnikId === zId && n.etap !== "zakonczona" && n.etap !== "zerwana")) return "Już negocjujesz z tym zawodnikiem.";
-  // FIFA RSTP art. 6 ust. 1 / uchwała PZPN: zawodnik bez przynależności klubowej (wolny) może być zarejestrowany także poza oknem.
-  if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
+  // FIFA RSTP art. 6 / uchwała PZPN VIII/124 § 27: wolny zawodnik także poza oknem (do 31 marca), bramkarz — gdy uprawniony bramkarz ma kontuzję.
+  if (!opcje.wstepna && !oknoOtwarte(s) && z.klubId && !wyjatekBramkarza(s, z, s.mojKlub)) return "Okno transferowe jest zamknięte (wolnych zawodników możesz podpisać do 31 marca, albo zaproponuj umowę wstępną zawodnikowi z wygasającym kontraktem).";
+  if (!opcje.wstepna) { const bl = blokadaZmianyKlubu(s, z, s.mojKlub); if (bl) return bl; } // łatka 1.17: 3 kluby w sezonie, dyskwalifikacja czasowa, wolny po 31 marca
   if (opcje.wstepna && z.klubId && latDoKonca(s, z) === 0 && s.kolejka < Math.ceil((s.ligi[s.kluby[s.mojKlub].poziom - 1]?.terminarz.length ?? 30) / 2)) return "Umowę wstępną można podpisać dopiero w ostatnich 6 miesiącach kontraktu (od rundy wiosennej).";
   if (opcje.wstepna && !(z.klubId && latDoKonca(s, z) === 0)) return "Umowę wstępną można zawrzeć tylko z zawodnikiem, któremu kontrakt kończy się po tym sezonie.";
   // PZPN (uchwała o statusie zawodników): amator z ważną deklaracją gry — najpierw zgoda klubu macierzystego.
@@ -185,7 +236,7 @@ export function ekwiwalentZaWyszkolenie(s: StanGry, z: Zawodnik): { kwota: numbe
   if (!ostatni) return { kwota: 0 };
   const poz = s.kluby[s.mojKlub].poziom;
   // R006: ten sam wzór co wszędzie (uchwała PZPN V/88: E = L × W × M; klasy A–C — M = 0)
-  const kwota = ekwiwalentPZPN(z.wiek, poz, s.ligi[poz - 1]?.nazwa ?? "");
+  const kwota = ekwiwalentPZPN(z.wiek, poz, s.ligi[poz - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z));
   return kwota > 0 ? { kwota, klub: ostatni.klub } : { kwota: 0 };
 }
 

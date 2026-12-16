@@ -12,7 +12,7 @@
 // Moduł nie importuje sezon.ts (bez cykli) — funkcje z sezon.ts przychodzą parametrem.
 import { liczySieJakoMlodziezowiec, nadajNumerNowemu, nowyZawodnik, pensjaDla, kontraktTyp, koniecUmowy, dlugoscKontraktu, przejscieDoKlubu, wymogMlodziezowca } from "../swiat";
 import { oknoSzczebla } from "../generatorRynku/okna";
-import { czyUE, limitSpozaUE } from "../mecz";
+import { liczySieDoLimituUE, limitSpozaUE } from "../mecz";
 import { porzadkujKadreAI } from "../kadryLimity/ai";
 import { przepisyKadry } from "../kadryLimity/przepisy";
 import { zapiszTransfer } from "../rejestrTransferow";
@@ -78,14 +78,14 @@ export function pozyskanyWTymSezonie(s: StanGry, z: Zawodnik): boolean {
   return !!ost && k!.length > 1 && ost.od === s.sezon && ost.klub === s.kluby[z.klubId ?? ""]?.nazwa;
 }
 
-/** Limit spoza UE na boisku (1.–3. Liga 2, ZPN wg regulaminu; Ukraińcy od IV ligi nie liczeni): klub musi mieć tylu
+/** Limit spoza UE na boisku (1.–3. Liga 2, ZPN wg regulaminu; Ukraińcy nie liczeni na żadnym szczeblu): klub musi mieć tylu
  *  zawodników z pola z UE, żeby wystawić przepisową jedenastkę mimo urazów i kartek — 10 − limit + 2 zapasu.
  *  Brakuje → wychowanek z polskim obywatelstwem z akademii (najpierw miejsce w limicie kadry). */
 export function dobierzZUe(s: StanGry, k: Klub): number {
   const lim = limitSpozaUE(k.poziom, s.sciezka, s.ligi[k.poziom - 1]?.nazwa ?? "");
   if (lim == null || lim >= 10) return 0;
   const potrzeba = 10 - lim + 2;
-  const zUe = () => k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR" && (czyUE(z) || (k.poziom >= 5 && z.kraj === "Ukraina"))).length;
+  const zUe = () => k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz !== "BR" && !liczySieDoLimituUE(z, k.poziom)).length;
   let ile = zUe();
   if (ile >= potrzeba) return 0;
   const limit = przepisyKadry(s, k.poziom).limit;

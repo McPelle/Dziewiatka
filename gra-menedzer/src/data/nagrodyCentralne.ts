@@ -87,7 +87,7 @@ export const PREMIE_PP_CENTRALNY: { przegranyWRundzie: Record<number, number>; f
   zdobywca: 5_000_000,
   zdobywcaWzpn: 50_000, // dla zdobywców PP na szczeblu WZPN (pkt 14.3 a) — część ZPN podaje własne kwoty (data/nagrodyZpn.ts)
   finalistaWzpn: 25_000, // pkt 14.5
-  zrodla: [PP_REG, { url: "https://xyz.pl/?p=246917", opis: "Kwoty 2026/27 (15/45/90/190/380 tys., finalista 1 mln zł) — źródło wtórne" }],
+  zrodla: [PP_REG, { url: "https://www.pzpn.pl/public/system/files/site_content/635/7379-Regulamin%20Pucharu%20Polski%202026-2027.pdf", opis: "Regulamin Pucharu Polski 2026/27 (uchwała VI/79), pkt 14.3 lit. a–h i 14.5 — kwoty netto 2026/27" }],
 };
 
 export type KodNagrodyInd =

@@ -63,7 +63,7 @@ export function wpisyLawki(s: StanGry, m: MeczLive, R: StanRealizmu, op: OprawaS
       const druga = zd.typ === "zolta" && R.kartkiSztabu.some((k) => k.klubId === z.klubId && k.kto === zd.kto && k.typ === "zolta");
       const typ = druga ? "czerwona" as const : zd.typ;
       const powod = L.z(typ === "czerwona" ? ["wbiegnięcie na boisko w trakcie gry", "dalsze protesty po żółtej kartce", "niesportowe zachowanie wobec sędziego asystenta"] : typ === "zolta" ? ["wyjście ze strefy technicznej", "protesty po decyzji sędziego", "ironiczne oklaski", "kopnięcie butelki z wodą"] : ["instruowanie przez dwie osoby naraz", "zbyt głośne komentowanie decyzji"]);
-      R.kartkiSztabu.push({ min: m.min, klubId: z.klubId, kto: zd.kto, typ, powod }); R.ileLawki++;
+      R.kartkiSztabu.push({ min: m.min, klubId: z.klubId, kto: zd.kto, typ, powod, ...(druga ? { dwieZolte: true } : {}) }); R.ileLawki++;
       const kl = dopKlubu(s.kluby[z.klubId].nazwa);
       const wzywa = techniczny ? "Sędzia techniczny wzywa głównego do ławki" : "Sędzia podbiega do ławki";
       const tekst = typ === "upomnienie" ? `🗣 ${wzywa} ${kl} — ustne upomnienie (${powod}).`

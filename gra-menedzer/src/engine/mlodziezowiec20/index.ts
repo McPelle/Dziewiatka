@@ -10,8 +10,9 @@ import { jestMlodziezowcem } from "../swiat";
 import { maObywatelstwoPolskie } from "../lista2Reszta/obywatelstwo";
 import { minutyDruzyny, sluchaczeStatystyk } from "../statystykiLigowe/rejestr"; // wprost z rejestru — bez cyklu przez indeks statystyk
 import { przepisyStan, hasz } from "../przepisyPzpn/typy";
+import { rocznikZawodnika } from "../generatorTalentow/kategorie";
 import {
-  BONUS_WYPOZYCZENIA, PROGI_M20, PULE_M20, kwotaZPuli, mnoznikKadry, mnoznikKlubowy, mnoznikWychowanka, spelniaProg, wypozyczenieZPremia,
+  BONUS_WYPOZYCZENIA, PJS, mnoznikPJS, nagrodyPJS, rocznikPJS, spelniaProgPJS, type KlubPJS, PROGI_M20, PULE_M20, kwotaZPuli, mnoznikKadry, mnoznikKlubowy, mnoznikWychowanka, spelniaProg, wypozyczenieZPremia,
   type KlubM20, type KodM20, type StanM20, type WierszM20,
 } from "./zasady";
 
@@ -70,11 +71,37 @@ export function zRozgrywkamiUefa<T>(r: "LM" | "LE" | "LK", elim: boolean, f: () 
   try { return f(); } finally { kontekstUefa = p; }
 }
 
+/** Łatka 1.17 — Pro Junior System: uprawniony = obywatel polski z rocznika PJS (w roku zakończenia sezonu najwyżej 19 lat). */
+export function uprawnionyPJS(s: StanGry, z: Zawodnik): boolean { return maObywatelstwoPolskie(z) && rocznikZawodnika(s, z) >= rocznikPJS(s.sezon); }
+/** Zapis występu w 3. Lidze do PJS (te same minuty co Młodzieżowiec 2.0 — minutyDruzyny). */
+export function zapiszWystepPJS(s: StanGry, z: Zawodnik, klubId: string, min: number): number {
+  const st = stanM20(s); if (st.rozl) return 0;
+  const k = s.kluby[klubId]; const naz = k?.rezerwaDla ? s.kluby[k.rezerwaDla]?.nazwa : k?.nazwa;
+  const pkt = min * mnoznikPJS(!!naz && z.wychowanek === naz);
+  const w = ((st.pjs ??= {})[klubId] ??= { lv: PJS.poziom, z: {} }).z[z.id] ??= { p: 0, m: 0, n: 0 };
+  w.p += pkt; w.m += min; w.n++;
+  return pkt;
+}
+/** Klasyfikacja PJS (3. Liga): punkty zawodników po progu 270 min i 5 meczów. */
+export function klasyfikacjaPJS(s: StanGry): KlubPJS[] {
+  const st = odczyt(s); if (!st?.pjs) return [];
+  return Object.entries(st.pjs).map(([klubId, k]) => {
+    const kl = s.kluby[klubId]; const wyzsza = !!kl?.rezerwaDla && (s.kluby[kl.rezerwaDla]?.poziom ?? 99) <= 3;
+    const pkt = Object.values(k.z).filter((w) => spelniaProgPJS(w.m, w.n)).reduce((a, w) => a + w.p, 0);
+    return { klubId, pkt, tylkoProporcjonalna: wyzsza, spadl: (kl?.poziom ?? PJS.poziom) > PJS.poziom };
+  }).sort((a, b) => b.pkt - a.pkt);
+}
+
 sluchaczeStatystyk.push((m, kod, _min, s) => {
   if (!s || (kod !== "L" && kod !== "PP" && kod !== "UE")) return;
   if (kod === "UE" && !kontekstUefa) return;
   for (const d of m.druzyny) {
     const lv = poziomKlubu(s, d.klubId); if (lv > 4) continue;
+    if (kod === "L" && lv === PJS.poziom) { // łatka 1.17: Pro Junior System — ta sama funkcja minut
+      const zm0 = (m.zmiany ?? m.zdarzenia.filter((e) => e.typ === "zmiana" && e.za).map((e) => ({ min: e.min, klubId: e.klubId, wchodzi: e.zawodnikId, schodzi: e.za! }))).filter((x) => x.klubId === d.klubId);
+      const kandPJS = d.zagrali.filter((id) => { const z = s.zawodnicy[id]; return !!z && uprawnionyPJS(s, z); });
+      if (kandPJS.length) { const mm = minutyDruzyny(d, zm0, m.zdarzenia, 90); for (const id of kandPJS) { const v = mm.get(id); const z = s.zawodnicy[id]; if (v && z) zapiszWystepPJS(s, z, d.klubId, v.min); } }
+    }
     const kandydaci = d.zagrali.filter((id) => { const z = s.zawodnicy[id]; return !!z && uprawnionyM20(z); });
     if (!kandydaci.length) continue;
     const zm = (m.zmiany ?? m.zdarzenia.filter((e) => e.typ === "zmiana" && e.za).map((e) => ({ min: e.min, klubId: e.klubId, wchodzi: e.zawodnikId, schodzi: e.za! }))).filter((x) => x.klubId === d.klubId);
@@ -172,6 +199,10 @@ export function m20PoKolejce(s: StanGry, r: number, n: number): string[] {
 /** Rozliczenie sezonu (wołane z engine/sezon.ts na koniec sezonu, po awansach i spadkach). */
 export function rozliczM20(s: StanGry, wiad: (t: string) => void): void {
   const st = odczyt(s); if (!st || st.rozl) return;
+  // łatka 1.17: Pro Junior System (3. Liga) — przed zamknięciem stanu
+  { const kl = klasyfikacjaPJS(s); const nagr = nagrodyPJS(kl);
+    for (const [kid, kw] of Object.entries(nagr)) { const k = s.kluby[kid]; if (!k || !kw) continue; const odb = k.rezerwaDla && s.kluby[k.rezerwaDla] ? s.kluby[k.rezerwaDla] : k; odb.kasa += kw;
+      if (odb.id === s.mojKlub) { const x = kl.find((y) => y.klubId === kid)!; wiad(`⚽ Pro Junior System — rozliczenie 3. Ligi: ${Math.round(x.pkt).toLocaleString("pl")} pkt za minuty młodzieżowców (rocznik ${rocznikPJS(s.sezon)} i młodsi), ${kl.findIndex((y) => y.klubId === kid) + 1}. miejsce — klub otrzymuje ${zlote(kw)}${x.spadl ? " (50% — spadek)" : ""}.`); } } }
   st.rozl = true;
   for (const lv of [1, 2, 3]) {
     const kl = klasyfikacjaM20(s, lv); const suma = kl.reduce((a, x) => a + x.pkt, 0); if (!suma) continue;

@@ -33,7 +33,9 @@ function naturalnyW(z: Zawodnik, poz: Pozycja): boolean {
 import { modKontuzja, skrocenieKontuzji } from "./sztab";
 import { mnoznikAnalityka, mnoznikObronySztabu, mnoznikZmeczeniaSztabu } from "./rownowaga"; // sztab każdego klubu względem standardu szczebla
 import { losujUraz, nadajUraz, ryzykoNawrotu } from "./urazy";
-import { regulaZmian } from "./zmiany";
+import { karaZaNapomnieniePzpn, karaZespolowaZaKartki, PAUZA_ZA_NAPOMNIENIA, poDrugiejZoltej } from "./generatorDyscypliny/przepisy";
+import { lawkaZDodatkowymi, regulaZmian, rocznikDodatkowejLawki } from "./zmiany";
+import { rocznikZawodnika } from "./generatorTalentow/kategorie";
 import { charakterTrenera, kodAkcjiGola, opisSposobuZKodu, opisVarTla } from "./generatorAkcji";
 import { kompaktZdarzen } from "./zdarzeniaKompakt";
 import { kartkaRezerwowego } from "./realia5";
@@ -49,15 +51,26 @@ export function czyUE(z: Zawodnik): boolean {
   return !z.kraj || (narodowoscKraju(z.kraj)?.ue ?? true) || maObywatelstwoPolskie(z); // lista 2 #8: z polskim obywatelstwem = obywatel UE
 }
 /** Limit zawodników SPOZA UE/EOG jednocześnie na boisku (2026/27): Ekstraklasa — bez limitu (uchwała VI/77 art. 9.3);
- *  Betclic 1.–3. Liga — 2 (VI/78 art. 6); IV liga i niżej — wg regulaminu ZPN (Ukraińcy nie są liczeni do limitu). */
+ *  Betclic 1.–3. Liga — 2 (VI/78 art. 6); IV liga i niżej — wg regulaminu ZPN (obywatele Ukrainy nie są liczeni do limitu na żadnym szczeblu — XI/200). */
 export function limitSpozaUE(poziom: number, sciezka?: string, nazwaLigi = ""): number {
   if (poziom <= 1) return 99;
   if (poziom <= 4) return 2;
   return zpnSciezki(sciezka).spozaUE[szczebelRegionalny(nazwaLigi, poziom)];
 }
-/** Liczba zawodników spoza UE wśród podanych id (na szczeblu regionalnym obywatele Ukrainy nie są wliczani). */
+/** Łatka 1.17 (uchwała PZPN XI/200 art. 3–4): obywatele Ukrainy nie są wliczani do limitu spoza UE na ŻADNYM szczeblu. */
+export function liczySieDoLimituUE(z: Zawodnik, _poziom = 1): boolean { return !czyUE(z) && z.kraj !== "Ukraina"; }
+/** Liczba zawodników spoza UE wśród podanych id (obywatele Ukrainy nie są wliczani — wszystkie szczeble). */
 export function ileSpozaUE(s: StanGry, ids: string[], poziom = 1): number {
-  return ids.filter((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]) && !(poziom >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
+  return ids.filter((id) => s.zawodnicy[id] && liczySieDoLimituUE(s.zawodnicy[id], poziom)).length;
+}
+/** Łatka 1.17 (uchwała PZPN VIII/124 § 35 ust. 8): w każdym zespole co najmniej 8 uprawnionych zawodników z obywatelstwem polskim. */
+export const MIN_POLAKOW = 8;
+export function ilePolakow(s: StanGry, klubId: string): number {
+  return (s.kluby[klubId]?.zawodnicy ?? []).filter((id) => { const z = s.zawodnicy[id]; return !!z && maObywatelstwoPolskie(z); }).length;
+}
+export function brakPolakow(s: StanGry, klubId: string, bez?: string): string | null {
+  const n = ilePolakow(s, klubId) - (bez && s.zawodnicy[bez] && maObywatelstwoPolskie(s.zawodnicy[bez]) && s.kluby[klubId]?.zawodnicy.includes(bez) ? 1 : 0);
+  return n < MIN_POLAKOW ? `W zespole musi być co najmniej ${MIN_POLAKOW} uprawnionych zawodników z polskim obywatelstwem (jest ${n}).` : null;
 }
 
 export const FORMACJE: Record<string, Record<Pozycja, number>> = {
@@ -179,8 +192,18 @@ export const POZYCJE: Pozycja[] = ["BR", "OBR", "POM", "NAP"];
 
 /** Wiek gry w seniorach (PZPN: od 16. roku życia) — wspólny dla obu trybów. */
 export const WIEK_GRY_SENIORA = 16;
+/** Łatka 1.17 — uchwała PZPN IX/140 § 3 ust. 2: w seniorach od ukończenia 16 lat; od 15 lat za pisemną zgodą rodziców
+ *  i z pozytywną opinią lekarza medycyny sportowej; od 14 lat dodatkowo po występie w reprezentacji Polski i z pozytywną
+ *  opinią Komisji Technicznej PZPN. Jeden przepis dla menedżera, kariery zawodnika i kadr. */
+export function mozeGracWSeniorach(z: Zawodnik): boolean {
+  if (z.wiek >= WIEK_GRY_SENIORA) return true;
+  const zg = z.zgodaSeniorzy; if (!zg?.rodzice || !zg.lekarz) return false;
+  if (z.wiek === 15) return true;
+  const kadraPL = (!!z.kadraStat?.kraj?.startsWith("Polska") && z.kadraStat.mecze > 0) || !!z.reprezentant?.startsWith("Polska");
+  return z.wiek === 14 && !!zg.komisjaTechniczna && kadraPL;
+}
 export function dostepny(s: StanGry, z: Zawodnik): boolean {
-  if (z.wiek < WIEK_GRY_SENIORA) return false; // PZPN: udział w rozgrywkach seniorów od 16. roku życia
+  if (!mozeGracWSeniorach(z)) return false; // PZPN: udział w rozgrywkach seniorów od 16. roku życia (wyjątki 15 / 14 lat)
   const kar = (z as { karencja?: { sezon: number; do: number } }).karencja;
   if (kar && kar.sezon === s.sezon && s.kolejka < kar.do) return false; // okres karencji po zmianie przynależności amatora w trakcie rundy
   if ((s as unknown as { _pauzaPP?: Record<string, number> })._pauzaPP?.[z.id]) return false; // pauza za kartki w Pucharze Polski (dzień meczu pucharowego)
@@ -248,7 +271,7 @@ export function autoSklad(s: StanGry, klubId: string, formacja: string, dodatkow
   // Przepis PZPN o cudzoziemcach: nie więcej niż limit zawodników spoza UE na boisku.
   const limit = limitSpozaUE(pz, s.sciezka, s.ligi[pz - 1]?.nazwa);
   const ue = kadra.map(czyUE);
-  const liczony = kadra.map((z, j) => !ue[j] && !(pz >= 5 && z.kraj === "Ukraina"));
+  const liczony = kadra.map((z, j) => !ue[j] && z.kraj !== "Ukraina"); // XI/200: Ukraińcy poza limitem na każdym szczeblu
   const spoza = () => { let c = 0; for (let i = 0; i < sloty.length; i++) if (sklad[i] && liczony[skladJ[i]]) c++; return c; };
   while (spoza() > limit) {
     let best: { i: number; j: number; strata: number } | null = null;
@@ -454,6 +477,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const kartaM = new Map<string, "zolta" | "czerwona">();
   const KARA_CZERWONA = [4000, 2500, 1500, 800, 400, 250, 150, 100, 80];
   const KARA_ZOLTA = [500, 350, 200, 120, 70, 45, 30, 20, 15];
+  /** Łatka 1.17: kara za napomnienie — PZPN (szczebel 1–4): taryfa R123 za 3./6./9. żółtą (Ekstraklasa — brak); ZPN — dotychczasowa skala gry. */
+  const karaZolta = (pz: number, n: number) => (pz <= 4 ? karaZaNapomnieniePzpn(pz, n) : KARA_ZOLTA[Math.min(8, pz - 1)]);
   let karaMoja = 0;
 
   // ——— Zdarzenia pozameczowe + ZMIANY per drużyna; zwraca końcowy skład na boisku (po zmianach). ———
@@ -489,8 +514,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         const przedK = z.kartki, przedZ = z.zawieszenie;
         z.kartki++;
         if (kartaM.get(z.id) !== "czerwona") kartaM.set(z.id, "zolta");
-        s.kluby[d.klubId].kasa -= KARA_ZOLTA[Math.min(8, poziomD - 1)];
-        if (d.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[Math.min(8, poziomD - 1)];
+        { const kz = karaZolta(poziomD, z.kartki); s.kluby[d.klubId].kasa -= kz; if (d.klubId === s.mojKlub) karaMoja += kz; }
         zdarzenia.push({ min: losInt(1, 90), klubId: d.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta` });
         if (z.kartki % 4 === 0) {
           // Przepisy PZPN: 4. i 8. żółta = 1 mecz; od 12. (każda kolejna wielokrotność 4) = 2 mecze.
@@ -500,9 +524,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         }
         // Druga żółta w tym samym meczu = czerwień (pauza 1 mecz) — częściej u surowego arbitra.
         if (szansa(KK.drugaZolta * zSzczebla(KK.czerwoneSzczebla, pozMeczu) * emo * sedziaSur)) {
-          // PZPN: napomnienia z meczu zakończonego czerwoną kartką za drugą żółtą nie wliczają się do sumy żółtych kartek;
-          // pauza za czerwień dolicza się do już orzeczonej.
-          z.kartki = przedK; z.zawieszenie = przedZ + 1;
+          // RD PZPN art. 63 § 4: po czerwonej za dwie żółte OBIE żółte wliczają się do rejestru; pauza 1 mecz + ewentualne progi.
+          { const pd = poDrugiejZoltej(przedK, przedZ); z.kartki = pd.kartki; z.zawieszenie = pd.zawieszenie; }
           kartaM.set(z.id, "czerwona");
           s.kluby[d.klubId].kasa -= KARA_CZERWONA[Math.min(8, poziomD - 1)];
           if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[Math.min(8, poziomD - 1)];
@@ -533,7 +556,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     // ochrona przed drugą żółtą, ofensywne gdy drużyna jest słabsza, „na czas” w końcówce; młodzieżowiec za młodzieżowca,
     // limit spoza UE. Brak wolnej zmiany przy urazie = gra w osłabieniu.
     const rz = regulaZmian(s, poziomD, !!opcje?.puchar);
-    const bench = lawka(s, d.klubId, d.sklad).slice(0, rz.rezerwowi);
+    const roczL = rocznikDodatkowejLawki(s.sezon); // Ekstraklasa: miejsca 10–12 tylko dla młodzieżowców (zmiany.ts)
+    const bench = lawkaZDodatkowymi(lawka(s, d.klubId, d.sklad), rz.rezerwowi, (z) => rocznikZawodnika(s, z) >= roczL);
     let sloty = rz.limit;
     for (const id of czerwoni) { const i = linia.indexOf(id); if (i >= 0) linia.splice(i, 1); } // gra w osłabieniu
     const okna: number[] = []; // minuty wykorzystanych przerw (bez przerwy między połowami)
@@ -552,12 +576,12 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const limUE = limitSpozaUE(poziomD, s.sciezka, nazwaL);
     const mlD = (z: Zawodnik) => liczySieJakoMlodziezowiec(z, poziomD, s.sciezka); // lista 2 #15: obywatelstwo / szkolony w PZPN wg szczebla
     const ileMl = () => linia.filter((id) => s.zawodnicy[id] && mlD(s.zawodnicy[id])).length;
-    const ileSpoza = () => linia.filter((id) => s.zawodnicy[id] && !czyUE(s.zawodnicy[id]) && !(poziomD >= 5 && s.zawodnicy[id].kraj === "Ukraina")).length;
+    const ileSpoza = () => linia.filter((id) => s.zawodnicy[id] && liczySieDoLimituUE(s.zawodnicy[id], poziomD)).length;
     const wejdzie = (zaId: string, minChc: number, powod: "kontuzja" | "przerwa" | "zmeczenie" | "kartka" | "ofensywa" | "czas"): boolean => {
       if (sloty <= 0) return false;
       const out = s.zawodnicy[zaId]; const i = linia.indexOf(zaId); if (!out || i < 0) return false;
       const musiMl = wymM > 0 && mlD(out) && ileMl() <= wymM && !(out.poz === "BR" && powod === "kontuzja"); // VI/78 art. 5 ust. 4 lit. d: kontuzjowanego bramkarza-młodzieżowca może zastąpić bramkarz-niemłodzieżowiec
-      const ok = (b: Zawodnik) => (!musiMl || mlD(b)) && (czyUE(b) || (poziomD >= 5 && b.kraj === "Ukraina") || !czyUE(out) || ileSpoza() < limUE);
+      const ok = (b: Zawodnik) => (!musiMl || mlD(b)) && (!liczySieDoLimituUE(b, poziomD) || !czyUE(out) || ileSpoza() < limUE);
       let idx = -1;
       if (out.poz === "BR") idx = bench.findIndex((b) => b.poz === "BR" && ok(b));
       else {
@@ -627,11 +651,11 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     if (!kr) continue;
     const z = kr.z, poziomD = s.kluby[d.klubId].poziom;
     z.kartki++;
-    s.kluby[d.klubId].kasa -= KARA_ZOLTA[Math.min(8, poziomD - 1)];
-    if (d.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[Math.min(8, poziomD - 1)];
+    { const kz = karaZolta(poziomD, z.kartki); s.kluby[d.klubId].kasa -= kz; if (d.klubId === s.mojKlub) karaMoja += kz; }
     zdarzenia.push({ min: kr.min, klubId: d.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta — ${kr.opis}` });
     if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); zdarzenia.push({ min: 90, klubId: d.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
   }
+  karaMoja += karaZaKartkiDruzyny(s, zdarzenia, dom.klubId) + karaZaKartkiDruzyny(s, zdarzenia, gosc.klubId);
 
   // Zgranie składu (C3, tylko klub gracza): świeży transfer i nieznana formacja osłabiają, zgrana drużyna gra na 100%.
   const chemiaMod = (linia: string[], formacja: string): number => {
@@ -890,11 +914,20 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   return { dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia: zZdarzeniami ? zdarzenia : undefined, kara: karaMoja || undefined, staty, sedzia, doliczony, ...(!zZdarzeniami && opcje?.kompakt ? { zt: kompaktZdarzen(zdarzenia, dom.klubId) } : {}) };
 }
 
+/** Łatka 1.17: kara zespołowa za 5+ kartek drużyny w meczu (RESA / R123 2026/27 — generatorDyscypliny/przepisy). */
+function karaZaKartkiDruzyny(s: StanGry, zdarzenia: Zdarzenie[], klubId: string): number {
+  const k = s.kluby[klubId]; if (!k) return 0;
+  const kw = karaZespolowaZaKartki(k.poziom, zdarzenia.filter((e) => e.klubId === klubId && (e.typ === "zolta" || e.typ === "czerwona")).length);
+  if (kw) k.kasa -= kw;
+  return klubId === s.mojKlub ? kw : 0;
+}
+
 /** Rozliczenie meczu rozegranego na żywo (scenariusz z meczNaZywo) — te same skutki, co zwykła symulacja. */
 export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive): Wynik {
   const zdarzenia: Zdarzenie[] = [];
   const KARA_CZERWONA = [4000, 2500, 1500, 800, 400, 250, 150, 100, 80];
   const KARA_ZOLTA = [500, 350, 200, 120, 70, 45, 30, 20, 15];
+  const karaZolta = (pz: number, n: number) => (pz <= 4 ? karaZaNapomnieniePzpn(pz, n) : KARA_ZOLTA[Math.min(8, pz - 1)]); // łatka 1.17: taryfa R123
   let karaMoja = 0;
   const goleM = new Map<string, number>(), asyM = new Map<string, number>(), kartaM = new Map<string, "zolta" | "czerwona">();
   for (const zesp of [m.dom, m.gosc]) {
@@ -907,15 +940,14 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     for (const k of m.kartki.filter((x) => x.klubId === zesp.klubId)) {
       const z = s.zawodnicy[k.id]; if (!z) continue;
       if (k.typ === "zolta") {
-        z.kartki++; kartaM.set(z.id, "zolta"); s.kluby[zesp.klubId].kasa -= KARA_ZOLTA[Math.min(8, pz - 1)]; if (zesp.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[Math.min(8, pz - 1)];
+        z.kartki++; kartaM.set(z.id, "zolta"); { const kz = karaZolta(pz, z.kartki); s.kluby[zesp.klubId].kasa -= kz; if (zesp.klubId === s.mojKlub) karaMoja += kz; }
         zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta` });
         if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); zdarzenia.push({ min: 90, klubId: zesp.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
       } else {
         const druga = k.opis === "druga żółta";
         if (druga) {
-          // PZPN: pierwsza żółta z tego meczu nie wlicza się do sumy — cofnij ją (i ewentualną pauzę za 4./8./12. żółtą)
-          if (z.kartki > 0 && z.kartki % 4 === 0) z.zawieszenie = Math.max(0, z.zawieszenie - (z.kartki >= 12 ? 2 : 1));
-          z.kartki = Math.max(0, z.kartki - 1);
+          // RD PZPN art. 63 § 4: druga żółta też trafia do rejestru (pierwsza została już zapisana wyżej) — próg 4./8./12. i 1 mecz za czerwień
+          z.kartki++; z.zawieszenie += PAUZA_ZA_NAPOMNIENIA.pauza(z.kartki);
           z.zawieszenie += 1;
         } else { // R061: kara wg przewinienia (Regulamin Dyscyplinarny PZPN): DOGSO — 1 mecz, faul/ostre wejście — 2, brutalność min. 3, uderzenie rywala 3–5 (komisja)
           const o = k.opis ?? "";
@@ -938,6 +970,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
       zdarzenia.push({ min: x.min, klubId: zesp.klubId, typ: "zmiana", zawodnikId: x.wchodzi, opis: x.powod === "kontuzja" ? "za kontuzjowanego" : "zmiana" });
     if (zesp.klubId === s.mojKlub) { const kl = s.kluby[zesp.klubId]; kl.znajomoscFormacji = kl.znajomoscFormacji ?? {}; kl.znajomoscFormacji[zesp.formacja] = (kl.znajomoscFormacji[zesp.formacja] ?? 0) + 1; }
   }
+  karaMoja += karaZaKartkiDruzyny(s, zdarzenia, m.dom.klubId) + karaZaKartkiDruzyny(s, zdarzenia, m.gosc.klubId);
   for (const g of m.gole) {
     if (g.typ === "samoboj") { zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "samoboj", zawodnikId: g.strzelec, opis: "gol samobójczy" }); continue; }
     const z = s.zawodnicy[g.strzelec]; if (!z) continue;

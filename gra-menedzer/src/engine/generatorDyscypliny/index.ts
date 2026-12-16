@@ -22,6 +22,7 @@ import { organyLigi, skladOrganu, typMojejLigi, zwiazekGracza, type Organ } from
 import {
   bezPauzyZaZolte, karaNiestawienia, KARY_KLUBOWE, kwotaZaNapomnienie, NIEUPRAWNIONY, ODJECIE_PUNKTOW, oplataOdwolania,
   PAUZA_ZA_NAPOMNIENIA, PODSTAWA_ZOLTE, PRZEWINIENIA, skalaKar, TERMIN_ODWOLANIA, type Przewinienie,
+  mozeBycZatarta, odjeciePunktow, pauzaSztabuZaZolte, wymiarKarySztabu, type WykluczenieSztabu,
 } from "./przepisy";
 import type { KodOrganu, Komunikat, Orzeczenie, ProtestAI, StanDyscypliny } from "./typy";
 import { imieINazwisko, dopKlubu, zKlubem } from "../odmiana";
@@ -41,6 +42,14 @@ export function stanDyscypliny(s: StanGry): StanDyscypliny {
   D.trener ??= { zolte: 0, zakaz: 0, odKolejki: -1 }; D.niestawienia ??= {}; D.protesty ??= []; D.osoby ??= {};
   D.incydentyKolejek ??= 0;
   return D;
+}
+
+/** Łatka 1.17 — ewidencja kar (RD art. 167–168): kary starsze niż 3 sezony są zacierane (wykreślone z ewidencji, uznane za
+ *  niebyłe); kary za korupcję nie ulegają zatarciu. Zwraca liczbę zatartych orzeczeń. */
+export function zatrzyjKary(D: StanDyscypliny, sezon: number): number {
+  let n = 0;
+  for (const o of D.orzeczenia) if (!o.zatarte && mozeBycZatarta(o, sezon)) { o.zatarte = true; n++; }
+  return n;
 }
 
 /** Trener gracza odbywa karę zakazu prowadzenia drużyny z ławki (mecz ogląda z trybun). Dla silnika meczu / UI. */
@@ -183,9 +192,12 @@ function trener(c: Ctx, w: Wynik | undefined): string[] {
   const zBoiska = kartkiSztabuZMeczu(s, w)?.filter((k) => k.klubId === s.mojKlub && k.kto === "trener" && k.typ !== "upomnienie");
   const live = zBoiska ? (zBoiska.some((k) => k.typ === "czerwona") ? "czerwona" : zBoiska.length ? "zolta" : null) : undefined;
   const powLive = zBoiska?.find((k) => k.typ === live)?.powod;
+  const dwieZolte = !!zBoiska?.find((k) => k.typ === "czerwona")?.dwieZolte;
   if (live === "czerwona" || (live === undefined && los.szansa(0.009 * emocje))) {
     const pow = powLive ?? los.z(powodyNaSzczebel(s, mk.poziom, POWODY_TRENERA_C)); const ciezkie = /obraźliwe|niesportowe/.test(pow);
-    const wym = 1 + (ciezkie ? los.int(1, 2) : 0); const kwota = ciezkie ? zaokr(skalaKar(mk.poziom) * 0.1) : 0;
+    // łatka 1.17 — RD art. 62 / 621: po dwóch żółtych 1 mecz, samoistna czerwona 2 mecze, ciężkie przewinienie min. 3, wobec sędziego min. 5
+    const rodzaj: WykluczenieSztabu = dwieZolte || /drugie napomnienie/.test(pow) ? "dwie_zolte" : ciezkie ? (/sędzi/.test(pow) ? "wobec_sedziego" : "ciezkie") : "samoistna";
+    const wym = wymiarKarySztabu(rodzaj) + (ciezkie ? los.int(0, 1) : 0); const kwota = ciezkie ? zaokr(skalaKar(mk.poziom) * 0.1) : 0;
     D.trener.zakaz += wym; D.trener.odKolejki = r; if (kwota) mk.kasa -= kwota;
     const o = dodaj(c, { organ: c.org.kod, podmiot: "trener", klubId: mk.id, osoba: "trener pierwszej drużyny", moje: true, pewne: !ciezkie, wymiar: wym, kwota: kwota || undefined,
       tresc: `zakaz prowadzenia drużyny z ławki przez ${meczeMian(wym)} — wydalenie: ${pow}${kwota ? `; kara pieniężna ${zl(kwota)}` : ""}`,
@@ -194,7 +206,7 @@ function trener(c: Ctx, w: Wynik | undefined): string[] {
     out.push(`🟥 Sędzia wyrzucił Cię z ławki (${pow}). ${c.org.nazwa}: zakaz ławki na ${meczeMian(wym)} — najbliższy mecz oglądasz z trybun, na ławce asystent.`);
   } else if (live === "zolta" || (live === undefined && los.szansa(baza * emocje))) {
     D.trener.zolte++;
-    const pauza = PAUZA_ZA_NAPOMNIENIA.pauza(D.trener.zolte);
+    const pauza = pauzaSztabuZaZolte(mk.poziom) ? PAUZA_ZA_NAPOMNIENIA.pauza(D.trener.zolte) : 0; // RD art. 62 § 4: w ZPN bez automatycznej pauzy sztabu
     const pow = powLive ?? los.z(powodyNaSzczebel(s, mk.poziom, POWODY_TRENERA_Z));
     if (pauza) {
       D.trener.zakaz += pauza; D.trener.odKolejki = r;
@@ -202,7 +214,7 @@ function trener(c: Ctx, w: Wynik | undefined): string[] {
         tresc: `zakaz prowadzenia drużyny z ławki przez ${meczeMian(pauza)} — ${D.trener.zolte}. napomnienie w sezonie`,
         podstawa: `${PODSTAWA_ZOLTE} (osoby uprawnione do przebywania na ławce rezerwowych)` });
       out.push(`🟨 Żółta kartka dla Ciebie (${pow}) — to ${D.trener.zolte}. napomnienie w sezonie. Najbliższy mecz poprowadzisz z trybun.`);
-    } else out.push(`🟨 Sędzia pokazał Ci żółtą kartkę (${pow}) — ${D.trener.zolte}. napomnienie w sezonie${D.trener.zolte % 4 === 3 ? "; kolejne oznacza mecz na trybunach" : ""}.`);
+    } else out.push(`🟨 Sędzia pokazał Ci żółtą kartkę (${pow}) — ${D.trener.zolte}. napomnienie w sezonie${D.trener.zolte % 4 === 3 && pauzaSztabuZaZolte(mk.poziom) ? "; kolejne oznacza mecz na trybunach" : ""}.`);
   }
   return out;
 }
@@ -232,7 +244,7 @@ function walkowery(c: Ctx): string[] {
         kwota = k.kwota * n; pewne = k.pewne && n === 1;
         winny.kasa -= Math.max(0, kwota - 500); // engine/realia.ts pobrało już grzywnę ~500 zł
         powod = `niestawienie się drużyny ${winny.nazwa} na zawody${n > 1 ? ` (${n}. raz w sezonie — kara podwyższona)` : ""}`;
-        if (n >= 3 && generowany(winny) && winnyId !== s.mojKlub) { pkt = 3; winny.karaPunktowa = (winny.karaPunktowa ?? 0) + pkt; pewne = ODJECIE_PUNKTOW.pewne; }
+        if (n >= 3 && generowany(winny) && winnyId !== s.mojKlub) { pkt = odjeciePunktow(3); winny.karaPunktowa = (winny.karaPunktowa ?? 0) + pkt; pewne = ODJECIE_PUNKTOW.pewne; }
       } else if (wycof) {
         powod = "drużyna wycofana z rozgrywek w rundzie wiosennej";
       } else if (mojPow) {
@@ -308,7 +320,7 @@ function protesty(c: Ctx): string[] {
 }
 
 // ——— 5. Kibice (mecz gracza): formalne uchwały do kar z bezpieczenstwo.ts + recydywa ———
-const OPIS_INC: Record<string, string> = { race: "użycie środków pirotechnicznych", przedmioty: "rzucanie przedmiotów na pole gry", wtargniecie: "wtargnięcie widza na pole gry", bojka: "naruszenie porządku na trybunach (bójka)", transparent: "eksponowanie transparentu o treści obraźliwej" };
+const OPIS_INC: Record<string, string> = { dyskryminacja: "prezentowanie treści o charakterze dyskryminacyjnym (transparent, okrzyki)", race: "użycie środków pirotechnicznych", przedmioty: "rzucanie przedmiotów na pole gry", wtargniecie: "wtargnięcie widza na pole gry", bojka: "naruszenie porządku na trybunach (bójka)", transparent: "eksponowanie transparentu o treści obraźliwej" };
 function kibice(c: Ctx, w: Wynik | undefined): string[] {
   const { s, D } = c; const out: string[] = []; const mk = s.kluby[s.mojKlub]; if (!w || !mk) return out;
   const msgs = s.wiadomosci.filter((m) => m.sezon === s.sezon && m.kolejka === c.r).map((m) => m.tekst);
@@ -321,8 +333,8 @@ function kibice(c: Ctx, w: Wynik | undefined): string[] {
   for (const i of inc) {
     const k = kary.find((x) => x.kto.startsWith("naszego") || x.kto.startsWith(mk.nazwa));
     dodaj(c, { organ: c.org.kod, podmiot: "kibice", klubId: i.sektor === "gospodarzy" ? mk.id : w.gosc, osoba: i.sektor === "gospodarzy" ? "kibice gospodarzy" : "kibice gości", moje: i.sektor === "gospodarzy", pewne: true, kwota: k?.kwota,
-      tresc: `kara pieniężna${k ? ` ${zl(k.kwota)}` : ""} za ${OPIS_INC[i.typ] ?? "zachowanie kibiców"} (${i.min}. min, sektor ${i.sektor === "gospodarzy" ? "gospodarzy" : "gości"})${i.opanowany ? "" : "; organizator nie zapewnił skutecznej reakcji służb porządkowych"}`,
-      podstawa: "Regulamin Dyscyplinarny PZPN — odpowiedzialność klubu za zachowanie kibiców; sprawozdanie delegata" });
+      tresc: `kara pieniężna${k ? ` ${zl(k.kwota)}` : ""} za ${OPIS_INC[i.dyskryminacja ? "dyskryminacja" : i.typ] ?? "zachowanie kibiców"} (${i.min}. min, sektor ${i.sektor === "gospodarzy" ? "gospodarzy" : "gości"})${i.opanowany ? "" : "; organizator nie zapewnił skutecznej reakcji służb porządkowych"}`,
+      podstawa: i.dyskryminacja ? "Regulamin Dyscyplinarny PZPN — zachowania dyskryminacyjne (kara dla klubu nie niższa niż 5 000 zł); sprawozdanie delegata" : "Regulamin Dyscyplinarny PZPN — odpowiedzialność klubu za zachowanie kibiców; sprawozdanie delegata" });
   }
   for (const t of wyjazd) { const k = kara(t); dodaj(c, { organ: c.org.kod, podmiot: "kibice", klubId: mk.id, osoba: "kibice gości (Wasi)", moje: true, pewne: true, kwota: k?.kwota, tresc: `kara pieniężna${k ? ` ${zl(k.kwota)}` : ""} za zachowanie kibiców drużyny gości na meczu wyjazdowym`, podstawa: "Regulamin Dyscyplinarny PZPN — odpowiedzialność klubu za zachowanie kibiców" }); }
   const nasze = inc.some((i) => i.sektor === "gospodarzy") || wyjazd.length > 0;
@@ -425,6 +437,7 @@ export function tydzienDyscypliny(s: StanGry, r: number): string[] {
   const D = stanDyscypliny(s);
   if (D.sezon !== s.sezon) { // nowy sezon: kartki wyzerowane w sezon.ts — pauzy przechodzą
     D.sezon = s.sezon; D.nrKomunikatow = {}; D.trener.zolte = 0; D.niestawienia = {}; D.incydentyKolejek = 0;
+    zatrzyjKary(D, s.sezon); // łatka 1.17: RD art. 167 — zatarcie po 3 latach (bez kar za korupcję)
   }
   const znak = s.sezon * 1000 + r; if (D.ostatnio === znak) return []; D.ostatnio = znak;
   const liga = mojaLigaD(s); if (!liga) return [];

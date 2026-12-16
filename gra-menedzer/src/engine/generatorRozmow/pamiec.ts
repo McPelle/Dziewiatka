@@ -4,6 +4,7 @@
 // strażnik unikalności odrzuca rozmowy zbyt podobne do niedawnych.
 import type { StanGry } from "../types";
 import { hasz } from "./los";
+import { pamiecGlobalna } from "./gramatyka";
 
 export type TypWpisu =
   | "pochwala" | "krytyka" | "obietnica" | "dotrzymana" | "zlamana" | "zart" | "grozba" | "awantura" | "wsparcie"
@@ -180,5 +181,7 @@ export function otwarcieZbytPodobne(klucz: string, tekst: string, prog = 0.34): 
   for (const o of ostatnieOtwarcia.slice(-60)) { const p = podobienstwo(t, o.tri); if (p >= 0.92 || (o.klucz === klucz && p >= prog)) return true; }
   return false;
 }
+/** Nowy świat (nowaGra): pamięć sesji rozmów zaczyna od zera — teksty nowej gry nie zależą od gry rozegranej wcześniej w tym samym procesie. */
+export function wyczyscPamiecSesjiRozmow() { ostatnieOtwarcia.length = 0; pamiecGlobalna.wyczysc(); }
 export function zapiszOtwarcie(klucz: string, tekst: string) { ostatnieOtwarcia.push({ klucz, tri: trigramy(tekst) }); if (ostatnieOtwarcia.length > 300) ostatnieOtwarcia.shift(); }
 export const _trigramy = trigramy;

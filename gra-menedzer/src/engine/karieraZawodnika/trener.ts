@@ -13,6 +13,7 @@ import { ETYKIETA_POZ } from "../../data/pozycje";
 import type { DecyzjaTrenera } from "./typy";
 import { kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
 import { WIEK_SENIORA } from "./przepisy";
+import { mozeGracWSeniorach } from "../mecz";
 import { decyzjaSkladu, hierarchiaPozycji } from "../szatnia/decyzja";
 import { postepM20, uprawnionyM20 } from "../mlodziezowiec20"; // ten sam program młodzieżowca co u menedżera
 
@@ -44,9 +45,9 @@ export function decyzjaTrenera(s: StanGry): DecyzjaTrenera {
     return { druzyna: kat, status: z.kontuzja > 0 ? "kontuzja" : xi ? "XI" : "lawka", pozycja: ETYKIETA_POZ[z.pozS ?? "SP"], miejsceWHierarchii: miejsce, rywaleNaPozycji: sk.length, powody, trener: "trener akademii" };
   }
   // Seniorzy: ta sama decyzja co u menedżera (engine/szatnia — decyzjaSkladu), tylko z przepisem wieku seniora.
-  if (z.wiek < WIEK_SENIORA) {
+  if (!mozeGracWSeniorach(z)) {
     const naPoz = hierarchiaPozycji(s, z);
-    powody.push(`Przepis: w seniorach od ${WIEK_SENIORA}. roku życia.`);
+    powody.push(`Przepis: w seniorach od ${WIEK_SENIORA}. roku życia (od 15 lat za zgodą rodziców i lekarza, od 14 — także po meczu w reprezentacji i z opinią Komisji Technicznej PZPN).`);
     return { druzyna: "seniorzy", status: "zaMlody", pozycja: ETYKIETA_POZ[z.pozS ?? "SP"], miejsceWHierarchii: Math.max(1, naPoz.findIndex((x) => x.id === z.id) + 1), rywaleNaPozycji: naPoz.length, powody, trener };
   }
   const d = decyzjaSkladu(s, z.id);
@@ -59,7 +60,7 @@ export function decyzjaTrenera(s: StanGry): DecyzjaTrenera {
 /** Raz w tygodniu: trener pierwszego zespołu może powołać zawodnika z akademii (16+, OVR na poziomie kadry). */
 export function powolanieZAkademii(s: StanGry, wymus = false): boolean {
   const kz = kzStan(s); const z = mojZawodnik(s);
-  if (kz.druzyna === "seniorzy" || z.wiek < WIEK_SENIORA) return false;
+  if (kz.druzyna === "seniorzy" || !mozeGracWSeniorach(z)) return false;
   const k = s.kluby[s.mojKlub];
   const naPoz = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((x) => x && x.poz === z.poz).map((x) => x.umiej).sort((a, b) => b - a);
   const prog = naPoz.length >= 3 ? naPoz[Math.min(naPoz.length - 1, z.poz === "BR" ? 1 : 3)] : 0; // poziom rezerwowego na pozycji

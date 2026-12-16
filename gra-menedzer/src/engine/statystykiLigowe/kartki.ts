@@ -1,7 +1,7 @@
 // Punkt 39: zestawienie kartek i pauz drużyny — trzy OSOBNE ewidencje, jak w przepisach:
 //  • liga — Regulamin Dyscyplinarny PZPN: 4. i 8. napomnienie = 1 mecz, 12. i każde kolejne czwarte = 2 mecze; od IV ligi
 //    w dół o automatycznej pauzie decyduje wojewódzki ZPN (np. Śląski ZPN w okręgówce i klasie A — tylko kary pieniężne);
-//    druga żółta w meczu nie wlicza się do sumy, pauza za czerwoną nakłada się na pauzę za kartki (kumulacja);
+//    po czerwonej za dwie żółte obie żółte wliczają się do sumy (RD art. 63 § 4), pauza za czerwoną nakłada się na pauzę za kartki (kumulacja);
 //  • Puchar Polski — osobna ewidencja: 2. napomnienie = 1 mecz, 4. = 2, każde kolejne parzyste = 2; zerowanie po ćwierćfinale;
 //  • puchary UEFA — eliminacje: 3., 5., 7.… żółta = pauza; od fazy ligowej 4., 6.…; zerowanie po play-off i po ćwierćfinałach.
 // Liczby biorą z ewidencji silnika (z.kartki, z.zawieszenie, s.puchar.kartki, s.uefa.kartki) — tu nic nie liczymy od nowa;
@@ -18,7 +18,7 @@ import { statySezonu } from "./odczyt";
 export interface MeczPlanu { kolejka: number; rywal: string; dom: boolean }
 export interface WierszKartek {
   z: Zawodnik;
-  zolte: number;            // ewidencja ligowa (bez żółtych z meczów zakończonych czerwoną za drugą żółtą)
+  zolte: number;            // ewidencja ligowa (łatka 1.17: z obiema żółtymi z meczu zakończonego czerwoną za drugą żółtą)
   czerwone: number; zoltoCzerwone: number;
   pauza: number;            // mecze pauzy do odbycia (kumulacja)
   pauzaNa?: MeczPlanu[];    // mecze, które opuści
@@ -104,7 +104,7 @@ export function zestawienieKartek(s: StanGry): ZestawienieKartek {
   const regula = bez
     ? `${zw.mian}: w tej klasie za żółte kartki nie ma automatycznej pauzy — są kary pieniężne${TARYFA_ZOLTYCH[zw.kod] ? ` co ${TARYFA_ZOLTYCH[zw.kod].prog}. napomnienie` : ""}. Czerwona kartka nadal oznacza dyskwalifikację.`
     : (k?.poziom ?? 9) <= 4
-      ? "Regulamin Dyscyplinarny PZPN: 4. i 8. żółta kartka — 1 mecz pauzy, 12. i każda kolejna czwarta — 2 mecze. Żółta z meczu zakończonego czerwoną za drugą żółtą nie wlicza się do sumy. Pauza za czerwoną dolicza się do pauzy za kartki."
+      ? "Regulamin Dyscyplinarny PZPN: 4. i 8. żółta kartka — 1 mecz pauzy, 12. i każda kolejna czwarta — 2 mecze. Po czerwonej kartce za dwie żółte obie żółte wliczają się do sumy. Pauza za czerwoną dolicza się do pauzy za kartki."
       : `${zw.mian} stosuje progi PZPN: 4. i 8. żółta — 1 mecz, 12. i co czwarta kolejna — 2 mecze. Druga żółta w meczu = czerwona i 1 mecz pauzy.`;
   return {
     wiersze, regula, bezPauz: bez,

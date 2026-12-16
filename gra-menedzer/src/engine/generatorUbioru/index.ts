@@ -349,13 +349,16 @@ export function kontrolaUbioru(druzyna: { id: string; nazwisko?: string; ubior: 
   return out;
 }
 
-/** Przerwy na schłodzenie w upale: ≥30°C → po jednej w każdej połowie (ok. 30. i 75. minuta, jak silnik meczu), 90 s–3 min
- *  doliczane (IFAB 7.3); próg z przybliżenia WBGT (FIFA: obowiązkowe przy WBGT ≥ 32°C). Poniżej — przerwy na napój tylko
- *  przy ≥27°C na wniosek lekarzy (opcjonalne). */
-export function przerwaNaSchlodzenie(w: WarunkiUbioru): { minuty: number[]; czas: string; rodzaj: "schlodzenie" | "napoj" | null; zrodlo: string } {
-  if (w.temp >= 30) return { minuty: [30, 75], czas: "3 min (doliczane)", rodzaj: "schlodzenie", zrodlo: `${zrodloUbioru("ifab7")}; ${zrodloUbioru("fifaChlodzenie")}` };
-  if (w.temp >= 27) return { minuty: [], czas: "≤1 min na napój przy przerwie w grze", rodzaj: "napoj", zrodlo: zrodloUbioru("ifab7") };
-  return { minuty: [], czas: "", rodzaj: null, zrodlo: zrodloUbioru("ifab7") };
+/** Przerwy na schłodzenie / napój w upale (łatka 1.17): mecze FIFA/UEFA — ≥30°C po jednej przerwie na schłodzenie w każdej
+ *  połowie (ok. 30. i 75. minuta), 3 min doliczane (IFAB 7.3, FIFA); rozgrywki PZPN/ZPN i mecze towarzyskie klubów — w ekstremalnym
+ *  upale jedna przerwa na płyny w każdej połowie (ok. 30. i 75. minuta), najwyżej 1 minuta, tylko na wniosek kierowników drużyn
+ *  (Postanowienia PZPN do Przepisów Gry 2026/27). Poniżej progu — napój tylko przy przerwie w grze. */
+export function przerwaNaSchlodzenie(w: WarunkiUbioru): { minuty: number[]; czas: string; czasMin: number; naWniosek: boolean; rodzaj: "schlodzenie" | "napoj" | null; zrodlo: string } {
+  const fifa = w.organizator === "FIFA" || w.organizator === "UEFA";
+  if (w.temp >= 30 && fifa) return { minuty: [30, 75], czas: "3 min (doliczane)", czasMin: 3, naWniosek: false, rodzaj: "schlodzenie", zrodlo: `${zrodloUbioru("ifab7")}; ${zrodloUbioru("fifaChlodzenie")}` };
+  if (w.temp >= 30) return { minuty: [30, 75], czas: "do 1 min na płyny (na wniosek kierowników, doliczane)", czasMin: 1, naWniosek: true, rodzaj: "napoj", zrodlo: `${zrodloUbioru("ifab7")}; ${zrodloUbioru("ppg26napoj")}` };
+  if (w.temp >= 27) return { minuty: [], czas: "≤1 min na napój przy przerwie w grze", czasMin: 0, naWniosek: false, rodzaj: "napoj", zrodlo: zrodloUbioru("ifab7") };
+  return { minuty: [], czas: "", czasMin: 0, naWniosek: false, rodzaj: null, zrodlo: zrodloUbioru("ifab7") };
 }
 
 export const NAZWA_WIERZCHU: Record<RodzajWierzchu, string> = { parka: "parka ławkowa", kurtka: "kurtka", przeciwdeszczowa: "kurtka przeciwdeszczowa", bluza: "bluza", bezrekawnik: "bezrękawnik", znacznik: "znacznik" };
