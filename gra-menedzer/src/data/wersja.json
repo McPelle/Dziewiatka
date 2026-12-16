@@ -1,5 +1,5 @@
 {
-  "numer": "1.12.1",
+  "numer": "1.13",
   "data": "16.12.2026",
   "wydana": false,
   "coNowego": [
@@ -18,7 +18,13 @@
     "Czapka zimowa trenera w barwach klubu: ciemniejszy otok i mały pompon w drugiej barwie, a w kreatorze także opcja bez pompona",
     "Mecz z oczu zawodnika: kolor szansy według jej wartości (zielony, złoty, czerwony) — strzał i karny względem typowej skuteczności",
     "Kariera zawodnika: przewijany pasek zakładek z pełnymi nazwami i ikonami",
-    "Herby same wczytują się ponownie po braku sieci i po powrocie do aplikacji"
+    "Herby same wczytują się ponownie po braku sieci i po powrocie do aplikacji",
+    "🌍 Żywy świat: kluby AI same kupują i wypożyczają w oknach letnim i zimowym, zwalniają i zatrudniają trenerów, a zawodnicy łapią urazy i kończą kariery. Co tydzień przegląd w skrzynce i w dzienniku zawodnika, latem podsumowanie sezonu",
+    "🧑‍🏫 Trener to zawsze ta sama osoba: zwolniony szkoleniowiec zabiera swoją twarz do nowego klubu, a imiennicy na dwóch ławkach naraz zniknęli",
+    "🤖 Asystent AUTO od A do Z: skład, ławka, opaska, karne, rzuty wolne i rożne oraz zmiany według przepisów ligi — w karierze menedżera, zawodnika i w kadrze",
+    "🏆 Puchar juniorów U-17/U-19 zagrasz na żywo prosto z kalendarza",
+    "🇵🇱 Powołanie do kadry: w dniu meczu reprezentacji zagrasz go na żywo, a występ, gole i nota trafiają do Twojej kariery",
+    "⭐ Mecze w europejskich pucharach liczą się w statystykach zawodnika"
   ],
   "historia": [
     {
