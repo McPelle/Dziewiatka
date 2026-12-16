@@ -55,6 +55,12 @@ ok(/<NaglowekArkusza\b[^>]*nadtytul="Stałe fragmenty gry"[^>]*onZamknij=/.test(
 ok(/<KartaWyboru\b/.test(czytaj("src/ui/PucharEkran.tsx")), "Puchary: wejście do pucharów europejskich jako KartaWyboru");
 
 console.log("\nD. Stadiony 3D — dachy, duże areny, kolizje");
+{
+  const { mrozDachu } = require("../../src/ui/three/dachMroz") as typeof import("../../src/ui/three/dachMroz");
+  ok(mrozDachu(-3, null) && !mrozDachu(4, { kod: "mroz", temp: -5 }) && mrozDachu(undefined, { kod: "mroz" }) && mrozDachu(undefined, { temp: -1 }) && !mrozDachu(undefined, { temp: 6 }) && !mrozDachu(undefined, null), "mróz dla dachu rozsuwanego: plan pogody TV, a bez niego pogoda meczu (kod „mroz” / ≤ 0 °C)");
+  ok(/mroz: mrozDachu\(pogPlan\?\.temp, m\.realizm\?\.pogoda\)/.test(czytaj("src/ui/three/Mecz3D.tsx")), "Mecz3D przekazuje mróz do dachu rozsuwanego także bez obrazu TV");
+  ok(/klinKameryTV\(stad\.otoczenie/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /klinTV\?\.ustaw\(tryb === "tv" \|\| tryb === "auto" \? cam\.position : null\)/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /localClippingEnabled = true/.test(czytaj("src/ui/three/Mecz3D.tsx")), "Mecz3D: klin kamery TV tylko w ujęciu TV (inne kamery widzą pełne otoczenie)");
+}
 const nar = ksztaltDuzegoStadionu("PGE Narodowy"), rm = ksztaltDuzegoStadionu("Estadio Santiago Bernabéu"), al = ksztaltDuzegoStadionu("Allianz Arena");
 ok(!!nar?.dachRozsuwany && !!rm?.dachRozsuwany && !al?.dachRozsuwany, "dach rozsuwany: Narodowy i Bernabéu tak, Allianz Arena nie");
 ok((nar?.dachPrzezr ?? 0) >= 0.5 && (al?.dachPrzezr ?? 0) >= 0.6 && DUZE_STADIONY.every((d) => !Object.values(d.ksztalt.trybuny).some((t) => t?.dach) || ((d.ksztalt.dachPrzezr ?? 0) > 0 && (d.ksztalt.dachPrzezr ?? 0) < 1)), `dach przezroczysty od boiska w każdej zadaszonej arenie (${DUZE_STADIONY.length} aren)`);
@@ -74,7 +80,12 @@ if (!process.argv.includes("--bez-3d")) {
   ok(p.kod === 0 && /poza ±15%: 0/.test(lp) && /z błędem: 0/.test(lp), `pojemność 3D: ${lp}`);
   const kt = spawnSync("npx", ["tsx", path.join(GRA, "scripts/latka116/kameraTV.ts")], { cwd: GRA, encoding: "utf8", timeout: 600_000 });
   const lk = `${kt.stdout}`.split("\n").find((l) => l.startsWith("KAMERA TV")) ?? `${kt.stderr}`.slice(-200);
-  ok(kt.status === 0, `kamera TV meczu: trybuna i dach przy kamerze nie zasłaniają murawy (małe i duże obiekty): ${lk}`);
+  ok(kt.status === 0, `kamera TV meczu: trybuna, dach i otoczenie (drzewa, domy) przy kamerze nie zasłaniają murawy (małe i duże obiekty): ${lk}`);
+  const kk = spawnSync("npx", ["tsx", path.join(GRA, "scripts/latka116/kameraTV.ts"), "--bez-klina", "Wigry Suwałki:2910"], { cwd: GRA, encoding: "utf8", timeout: 600_000 });
+  ok(kk.status === 1 && /z otoczeniem w kadrze: 1/.test(kk.stdout), "kontrola: bez klina kamery TV drzewa za schowaną trybuną Wigier wchodzą w kadr (miara działa)");
+  const ks = spawnSync("npx", ["tsx", path.join(GRA, "scripts/latka116/kameraTV.ts"), "--wszystkie", "--co", "10"], { cwd: GRA, encoding: "utf8", timeout: 1_200_000 });
+  const lks = `${ks.stdout}`.split("\n").find((l) => l.startsWith("KAMERA TV")) ?? `${ks.stderr}`.slice(-200);
+  ok(ks.status === 0, `szybki skan kamery TV (co 10. klub gry + areny UEFA; pełny: kameraTV.ts --wszystkie): ${lks}`);
   const o = uruchom("kolizjeOtoczenia.ts", []);
   const lo = o.wyj.split("\n").find((l) => l.startsWith("klubów z OSM")) ?? "";
   ok(/z kolizjami na murawie: 0/.test(lo), `otoczenie (budynki, boiska kompleksu, drzewa…) poza murawą: ${lo}`);

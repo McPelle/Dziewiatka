@@ -45,7 +45,8 @@ import { osobaSztabuMeczu } from "../../engine/generatorSztabu/sztabWGrze";
 import { numeryMeczowe, sliniakUZawodnika } from "../../engine/kompletMeczowy/nadruki"; // 1.15: numery wg protokołu (ligi ZPN), śliniak nie u niepełnoletnich (PP/SP) // 1.15: ludzie sztabu na ławce = osoby z karty sztabu
 import { napisNaKoszulce } from "../../engine/napisKoszulki"; // łatka 1.12: napis nad numerem wybrany przez zawodnika (przepisy szczebla meczu)
 import type { StrojeMeczu } from "../strojeDane";
-import { DL, SZ, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
+import { klinKameryTV } from "./klinKameryTV";
+import { DL, SZ, mrozDachu, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
 import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
 import { jestSpiker, spikerDoliczony, spikerFrekwencja, spikerKarny, spikerKoniec, spikerPirotechnika, spikerPowitanie, spikerPrzerwa, spikerZmiana } from "../../engine/spiker";
 import { mow } from "./glos";
@@ -244,13 +245,15 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     // hak sponsorów stadionu (sponsorzyStadionu3d): rozgrywki meczu przed budową stadionu — UEFA / PP od 1/4 → stadion „czysty”, reklamy z umów;
     // po budowie kontekst wraca do domyślnego (podgląd stadionu poza meczem nie dziedziczy pucharu)
     ustawMeczReklam(zewn?.opis?.dom ?? (meczKadry ? { rodzaj: "reprezentacja", nazwa: meczKadry.faza, kat: meczKadry.kat } : m));
-    const stad = zbudujStadion(s, kdS, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", mroz: (pogPlan?.temp ?? 10) <= 0 /* dach rozsuwany zasunięty w mróz */, widzowie: ust.widzowie, lekka: ust.lekka, budowy: kdS === kd && m.dom.klubId === s.mojKlub ? s.budowy : undefined, tablica: kdS === kd ? op?.tablica : undefined,
+    const stad = zbudujStadion(s, kdS, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", mroz: mrozDachu(pogPlan?.temp, m.realizm?.pogoda) /* dach rozsuwany zasunięty w mróz (plan pogody TV albo pogoda meczu) */, widzowie: ust.widzowie, lekka: ust.lekka, budowy: kdS === kd && m.dom.klubId === s.mojKlub ? s.budowy : undefined, tablica: kdS === kd ? op?.tablica : undefined,
       // duże stadiony: kibice gości w sektorze trybuny (osobne reakcje); małe boiska: „klatka” gości niżej
       goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300) } : undefined });
     ustawMeczReklam(null);
     const golTab = [m.gd, m.gg]; // tablica wyników stadionu: gol pojawia się na niej dopiero po animacji gola 3D
     if (ust.lekka) uproscMaterialy(stad.grupa);
     scena.add(stad.grupa);
+    // klin kamery TV: drzewa, domy i lampy otoczenia między kamerą (za schowaną trybuną) a linią boczną nie wchodzą w dół kadru
+    const klinTV = stad.otoczenie ? klinKameryTV(stad.otoczenie, stad.grupa, SZ / 2) : null; if (klinTV) renderer.localClippingEnabled = true;
     // oświetlenie fizyczne: słońce z daty gry i godziny meczu, jupitery w miejscu masztów, wiązki w wilgotnym powietrzu, kaskada cieni
     const osw: OswietlenieTV | undefined = tvObraz ? oswietlenieTV(scena, swS, { data: dataMeczu, godz: godzinaDziesietna(studio?.godz ?? ust.godz), klucz: kdS.nazwa, noc: ust.noc, wieczor, pogoda: ust.pogoda, lekka: ust.lekka, reflektory: stad.reflektory, poziom: kdS.poziom,
       ...(pogPlan ? { lat: pogPlan.lat, lon: pogPlan.lon, zachm: pogPlan.zachm, cienMaks: pogPlan.profil.cienMaks } : {}) }) : undefined;
@@ -2279,6 +2282,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (debugKam) { debugKam.t -= dtReal; camPoz.copy(debugKam.poz); camCel.copy(debugKam.cel); cam.position.copy(camPoz); celKamery.copy(camCel); if (debugKam.t <= 0) debugKam = null; }
       // płynne prowadzenie kamery liczone z prawdziwego czasu (niezależne od liczby klatek)
       cam.position.lerp(camPoz, 1 - Math.exp(-dtReal * (tryb === "blisko" ? 3 : 2.2)));
+      klinTV?.ustaw(tryb === "tv" || tryb === "auto" ? cam.position : null); // tylko ujęcie TV z trybuny głównej (inne kamery widzą pełne otoczenie)
       if ((tryb === "tv" || tryb === "auto") && opTV.ciecie) celKamery.copy(camCel); // nowa akcja (piłka przestawiona daleko): cięcie, bez przelotu kadru
       else celKamery.lerp(camCel, 1 - Math.exp(-dtReal * (tryb === "tv" || tryb === "auto" ? 12 : 5))); // TV: cel już wygładzony przez operatora
       cam.lookAt(celKamery);

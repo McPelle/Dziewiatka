@@ -57,14 +57,34 @@ export function stanLicencji(s: StanGry): { waznaDo: number; wymaganaTeraz: Lice
   const ma = (s.trenerLicencja ?? "C") as Licencja;
   return { waznaDo: od + 3, wymaganaTeraz: wym, spelnia: RANGA[ma] >= RANGA[wym], obcokrajowiec: !!s.trenerNarodowosc };
 }
-/** Przedłużenie licencji po udziale w konferencji szkoleniowej (doszkalanie) — koszt wg licencji. */
+/** Doszkalanie trenerów: przedłużenie licencji wymaga 15 h doszkalania w okresie jej ważności (3 lata); jedna konferencja
+ *  szkoleniowa ZPN/PZPN = 5 h (najwyżej jedna w kolejce). Przedłużenie w ostatnim roku ważności albo po wygaśnięciu. */
+export const GODZINY_DOSZKALANIA = 15;
+export const GODZINY_KONFERENCJI = 5;
+/** Godziny doszkalania zaliczone w obecnym okresie ważności licencji. */
+export function godzinyDoszkalania(s: StanGry): number {
+  const od = s.trenerLicencjaOd ?? s.sezon;
+  return (s.trenerDoszkalanie ?? []).filter((x) => x.sezon >= od).reduce((a, x) => a + x.h, 0);
+}
+/** Udział w konferencji szkoleniowej (+5 h); przy komplecie 15 h w ostatnim roku ważności — przedłużenie licencji o 3 lata. Zwraca błąd albo null. */
 export function doszkalanie(s: StanGry): string | null {
   const klub = s.kluby[s.mojKlub]; if (!klub) return "Brak klubu.";
-  const st = stanLicencji(s);
-  if (st.waznaDo - s.sezon > 1) return `Licencja ważna do ${st.waznaDo} r. — przedłużenie możliwe w ostatnim roku ważności.`;
-  const koszt = ({ C: 300, B: 500, A: 900, PRO: 1800 } as Record<Licencja, number>)[(s.trenerLicencja ?? "C") as Licencja];
+  const st = stanLicencji(s), ostatniRok = st.waznaDo - s.sezon <= 1, lic = (s.trenerLicencja ?? "C") as Licencja;
+  const przedluz = (h: number) => {
+    s.trenerLicencjaOd = s.sezon; s.trenerDoszkalanie = [];
+    s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎓 Doszkalanie zaliczone (${h} h w okresie ważności) — licencja UEFA ${lic} przedłużona do ${s.sezon + 3} r.` });
+  };
+  const h = godzinyDoszkalania(s);
+  if (h >= GODZINY_DOSZKALANIA) {
+    if (!ostatniRok) return `Masz komplet ${h} h doszkalania — licencję przedłużysz w ostatnim roku ważności (${st.waznaDo - 1}–${st.waznaDo}).`;
+    przedluz(h); return null;
+  }
+  if ((s.trenerDoszkalanie ?? []).some((x) => x.sezon === s.sezon && x.kolejka === s.kolejka)) return "W tej kolejce konferencja szkoleniowa już zaliczona — następna w kolejnej kolejce.";
+  const koszt = Math.round(({ C: 300, B: 500, A: 900, PRO: 1800 } as Record<Licencja, number>)[lic] / 3 / 10) * 10;
   if (klub.kasa < koszt) return "Klub nie ma środków na opłatę konferencji szkoleniowej.";
-  klub.kasa -= koszt; s.trenerLicencjaOd = s.sezon;
-  s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎓 Udział w konferencji szkoleniowej trenerów (doszkalanie) zaliczony — licencja UEFA ${s.trenerLicencja ?? "C"} przedłużona do ${s.sezon + 3} r. Opłata ${koszt} zł.` });
+  klub.kasa -= koszt; (s.trenerDoszkalanie ??= []).push({ sezon: s.sezon, kolejka: s.kolejka, h: GODZINY_KONFERENCJI });
+  const nh = h + GODZINY_KONFERENCJI;
+  if (nh >= GODZINY_DOSZKALANIA && ostatniRok) przedluz(nh);
+  else s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎓 Konferencja szkoleniowa trenerów zaliczona (${GODZINY_KONFERENCJI} h, opłata ${koszt} zł) — doszkalanie ${Math.min(nh, GODZINY_DOSZKALANIA)}/${GODZINY_DOSZKALANIA} h w okresie ważności licencji.${nh >= GODZINY_DOSZKALANIA ? ` Przedłużenie w ostatnim roku ważności (${st.waznaDo - 1}–${st.waznaDo}).` : ""}` });
   return null;
 }

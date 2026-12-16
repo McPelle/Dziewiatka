@@ -11,7 +11,7 @@ import type { StanGry } from "../types";
 import type { CharakterE, CharakterS, Ekipa, Glos, Medium } from "./typy";
 
 export const STACJE_TV = ["Murawa Sport", "Kanał Stadion", "TV Narożnik"];
-const SLOWA_RADIA = ["Sygnał", "Przystań", "Zakątek", "Dolina", "Pogoda", "Echo", "Wiatrak", "Most"];
+const SLOWA_RADIA = ["Sygnał", "Przystań", "Zakątek", "Dolina", "Zagajnik", "Echo", "Wiatrak", "Most"]; // tylko wymyślone (bez nazw prawdziwych stacji)
 
 const POW_S: Record<CharakterS, string[]> = {
   emocjonalny: ["Trzymajcie mnie!", "Ludzie kochani, co tu się dzieje!", "No nie wierzę własnym oczom!", "Serce mi zaraz wyskoczy!"],

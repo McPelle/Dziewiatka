@@ -39,7 +39,7 @@ function Podglad() {
       {scena === "sztab" ? <KartaSztabu s={s} klubId={k.id} junior={junior.id} /> : null}
       {scena === "wywiad" ? (
         <View style={{ marginHorizontal: 12 }}>
-          <Wywiad3D s={s} zid={gracz.id} wywiad={{ id: "w-l115", pytanie: "Dwa gole i asysta — to był Pana najlepszy mecz w tym sezonie?", reporter: "Marek Redakcyjny", redakcja: "Gazeta Krakowska", rez: "W" }} odpowiedz={odp} />
+          <Wywiad3D s={s} zid={gracz.id} wywiad={{ id: "w-l115", pytanie: "Dwa gole i asysta — to był Pana najlepszy mecz w tym sezonie?", reporter: "Marek Redakcyjny", redakcja: "Kurier Murawy", rez: "W" }} odpowiedz={odp} />
           <Text style={[st.tekst, { fontStyle: "italic", marginTop: 6 }]}>Marek Redakcyjny: „Dwa gole i asysta — to był Pana najlepszy mecz w tym sezonie?”</Text>
           {odp ? <Text style={[st.tekst, { marginTop: 6 }]}>{gracz.imie} {gracz.nazwisko}: „{odp}”</Text> : null}
         </View>

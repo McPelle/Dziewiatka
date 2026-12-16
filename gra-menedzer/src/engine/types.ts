@@ -628,6 +628,7 @@ export interface StanGry {
   trenerWyglad?: import("./wygladOsoby").WygladOsoby; // łatka 1.12: wygląd trenera gracza z kreatora menedżera (nadpisania na trenerDna)
   trenerProfil?: import("./kreatorMenedzera").ProfilMenedzera; // łatka 1.12: kreator menedżera — strój na ławkę, styl pracy, przeszłość
   trenerLicencjaOd?: number; // sezon uzyskania / ostatniego przedłużenia licencji trenerskiej
+  trenerDoszkalanie?: { sezon: number; kolejka: number; h: number }[]; // konferencje szkoleniowe w okresie ważności licencji (15 h → przedłużenie)
   trenerZdjecie?: string; // wgrane zdjęcie trenera (data URI) — lokalnie
   trenerKariera?: WpisTrenera[]; // historia prowadzonych klubów ze statystykami
   treningiTydzien?: number; // wybrana liczba treningów w tygodniu Twojego klubu (domyślnie wg poziomu)
