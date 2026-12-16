@@ -1,7 +1,7 @@
 {
   "numer": "1.7",
-  "data": "15.12.2026",
-  "wydana": false,
+  "data": "16.12.2026",
+  "wydana": true,
   "coNowego": [
     "Koniec „kartoniady”: piłkarze w meczu 3D płynnie przyspieszają, hamują i skręcają, zamiast obracać się w miejscu",
     "Lewonożni zawodnicy podają i strzelają lewą nogą",
@@ -11,6 +11,18 @@
     "Płynniejszy mecz na telefonach: mniej zacięć na Androidzie i iPhonie"
   ],
   "historia": [
+    {
+      "numer": "1.7",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Koniec „kartoniady”: piłkarze w meczu 3D płynnie przyspieszają, hamują i skręcają, zamiast obracać się w miejscu",
+        "Lewonożni zawodnicy podają i strzelają lewą nogą",
+        "Wślizg ma rozpęd, a po upadku zawodnik naturalnie wstaje",
+        "Cieszynka po golu w biegu, z kamerą na strzelcu",
+        "Kamera TV prowadzi akcję spokojniej, bez szarpnięć",
+        "Płynniejszy mecz na telefonach: mniej zacięć na Androidzie i iPhonie"
+      ]
+    },
     {
       "numer": "1.6.5",
       "data": "15.12.2026",
