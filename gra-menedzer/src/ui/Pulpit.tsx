@@ -1,7 +1,6 @@
 import { glowneTrofeum, trofeaSezonuGracza } from "../engine/nagrody";
 import { wiekTreneraGracza } from "./wiekOsoby";
-import { ujednolicNazwyLig } from "../engine/nazwaLigiTekst"; // audyt 307: wewnętrzne nazwy lig w starszych wiadomościach → oficjalne
-import { IkonaLubEmoji, KafelIkony, TekstZIkona } from "./Ikona";
+import { KafelIkony, TekstZIkona } from "./Ikona";
 import { ikonaTrofeum } from "./Trofea";
 import type { WpisTrofeum } from "../engine/types";
 import { ProfilTrenera } from "./ProfilTrenera";
@@ -18,7 +17,6 @@ import { Samouczek } from "./Samouczek";
 import { PodsumowanieSezonu } from "./PodsumowanieSezonu";
 import { KartaWyzwania } from "./Wyzwania";
 import { KafelkiPulpitu } from "./KafelkiPulpitu";
-import { MeczNaZywo } from "./MeczNaZywo";
 import { FinalUefaPoSezonie } from "./FinalUefaPoSezonie"; // finały LM/LE/LK po zakończeniu ligi (na żywo)
 import { kalMojejLigi } from "../engine/sezon";
 import { PanelBarazy } from "./PanelBarazy"; // wspólny z karierą zawodnika
@@ -28,7 +26,6 @@ import { useEffect, useState } from "react";
 import { przygotujZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { PustyStan } from "./komponenty";
 import { KartkaKalendarza, KropkiFormy, Odznaka } from "./ds/komponenty";
-import { kaskada } from "./ds/ruch";
 import { KafelSkrotu, NaglowekZakladki } from "./ds/ekrany";
 import { PasekTerminow } from "./statystykiLigowe/PasekTerminow";
 import { klimat } from "./ds/klimat";
@@ -57,7 +54,7 @@ import { K, pasek3D, st, web, CZCIONKA } from "./styl";
 import { M, akcentA } from "./motyw";
 import { ZnakWodny } from "./ZnakWodny";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
-import { przypieteWiadomosci } from "../engine/skrzynka";
+import { ListaWiadomosci } from "./ListaWiadomosci"; // wspólna z karierą zawodnika
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -67,7 +64,6 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
   useEffect(() => przygotujZdjecieDruzyny(s, 7000), [s.mojKlub, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- zdjęcie drużyny 3D przygotowane w bezczynności po starcie (zimne otwarcie bez czekania)
   const [fetaTrofea, setFetaTrofea] = useState<WpisTrofeum[]>([]);
   const [magazyn, setMagazyn] = useState(false);
-  const [wszystkieWiad, setWszystkieWiad] = useState(false);
   const [widokKlub, setWidokKlub] = useState<string | null>(null);
   const [kariera, setKariera] = useState(false);
   const [profilTr, setProfilTr] = useState(false);
@@ -465,35 +461,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           </View>
           {s.wiadomosci.length > 0 && <Odznaka tekst={`${Math.min(s.wiadomosci.length, 12)}`} />}
         </View>
-        {s.wiadomosci.length === 0 && <PustyStan maly ikona="📭" tytul="Skrzynka pusta" podpowiedz="Wiadomości od zarządu, mediów i sztabu pojawią się tutaj." />}
-        {/* skrzynka jak w FM: ikona tematu w kółku, treść, nowa wiadomość wyróżniona */}
-        {/* ważne wiadomości (nagroda, zarząd, trofea, awanse) przypięte, gdy zasłania je natłok nowych (engine/skrzynka.ts) */}
-        {przypieteWiadomosci(s, wszystkieWiad ? 12 : 5).map((w, i) => (
-          <View key={`p${i}`} style={[st.wiersz, { alignItems: "flex-start", gap: 8, paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: K.linia }]}>
-            <Text style={{ color: M.akcent, fontSize: 9.5, fontWeight: "900", letterSpacing: 1.2, marginTop: 3 }}>WAŻNE</Text>
-            <Text style={[st.maly, { flex: 1, minWidth: 0, color: K.tekst, fontSize: 13, lineHeight: 18 }]}>{ujednolicNazwyLig(w.tekst, s.ligi).replace(/ {2,}/g, " ")}</Text>
-          </View>
-        ))}
-        {s.wiadomosci.slice(0, wszystkieWiad ? 12 : 5).map((w, i) => {
-          const m = w.tekst.match(/^([^\w\sĄĆĘŁŃÓŚŹŻąćęłńóśźż„"'(«\-–—]{1,4})\s+/);
-          const ik = m ? m[1] : "📰"; const tekst = ujednolicNazwyLig(m ? w.tekst.slice(m[0].length) : w.tekst, s.ligi).replace(/ {2,}/g, " ").replace(/ ([,.;:!?])(?=\s|$)/g, "$1"); // jednoimienni zawodnicy („ Adriano”) i puste wstawki nie zostawiają podwójnych spacji
-          return (
-            <View key={i} style={[st.wiersz, { alignItems: "flex-start", gap: 10, paddingVertical: 9, paddingHorizontal: i === 0 ? 8 : 0, marginHorizontal: i === 0 ? -8 : 0, borderRadius: i === 0 ? 10 : 0, borderTopWidth: i > 1 ? 1 : 0, borderTopColor: K.linia, backgroundColor: i === 0 ? akcentA(0.07) : "transparent" }, kaskada(i, 35)]}>
-              <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: i === 0 ? akcentA(0.16) : "rgba(255,255,255,0.05)", borderWidth: 1, borderColor: i === 0 ? akcentA(0.6) : K.linia }}>
-                <IkonaLubEmoji znak={ik} rozmiar={16} kolor={i === 0 ? M.akcent : "#b9c8da"} />
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                {i === 0 ? <Text style={{ color: M.akcent, fontSize: 9.5, fontWeight: "900", letterSpacing: 1.2, marginBottom: 1 }}>NAJNOWSZA</Text> : null}
-                <Text style={[st.maly, { color: i === 0 ? K.tekst : "#c3d0df", fontSize: 13, lineHeight: 18, fontWeight: i === 0 ? "600" : "400" }]}>{tekst}</Text>
-              </View>
-            </View>
-          );
-        })}
-        {s.wiadomosci.length > 5 && (
-          <Pressable onPress={() => setWszystkieWiad((x) => !x)} accessibilityRole="button" accessibilityState={{ expanded: wszystkieWiad }} style={{ minHeight: 44, alignItems: "center", justifyContent: "center", borderTopWidth: 1, borderTopColor: K.linia }}>
-            <Text style={{ color: M.akcent, fontWeight: "800", fontSize: 13.5 }}>{wszystkieWiad ? "Zwiń ▲" : `Pokaż więcej (${Math.min(12, s.wiadomosci.length) - 5}) ▼`}</Text>
-          </Pressable>
-        )}
+        <ListaWiadomosci s={s} lista={s.wiadomosci} />
       </View>
 
       {s.historia.length > 0 && (

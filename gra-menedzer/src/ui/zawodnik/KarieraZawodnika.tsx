@@ -31,6 +31,13 @@ import { KartaKolekcjonerska } from "../KartaKolekcjonerska";
 import { SprzetZawodnika } from "../SprzetZawodnika";
 import { HistoriaKariery } from "../HistoriaKariery";
 import { PierscienOVR } from "../WykresyZawodnika";
+import { ProfilZawodnika } from "../ProfilZawodnika"; // pełna karta menedżera (uraz, biografia, statystyki w barwach klubu, kadra) — na kopii stanu
+import { KartaWychowankaModal } from "../akademia/KartaWychowanka"; // karta wychowanka akademii (szkoła, testy, urazy wzrostowe)
+import { BiografiaZawodnika } from "../BiografiaZawodnika";
+import { ListaWiadomosci } from "../ListaWiadomosci"; // ta sama skrzynka co na Pulpicie menedżera
+import { wiadomosciZawodnika } from "../../engine/skrzynka";
+import { opisPowrotu } from "../../engine/urazy";
+import { statyKlubowe } from "../../engine/statyKlubowe";
 import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
@@ -180,6 +187,8 @@ function MojZawodnik({ s }: { s: StanGry }) {
   const [edycjaNr, setEdycjaNr] = useState(false);
   const [nr, setNr] = useState(String(p.numer ?? ""));
   const [, setW] = useState(0);
+  const [karta, setKarta] = useState<null | "pelna" | "wychowanek">(null);
+  const kopia = useMemo(() => (karta ? kopiaDoOdczytu(s) : null), [karta]); // eslint-disable-line react-hooks/exhaustive-deps -- kopia przy otwarciu
   const zapiszNr = () => { const e = wybierzNumer(s, Number(nr)); if (e) komunikat(e); else { setEdycjaNr(false); setW((x) => x + 1); } };
   const wolne = useMemo(() => (edycjaNr ? wolneNumery(s).slice(0, 30) : []), [edycjaNr]);
   return (
@@ -204,7 +213,15 @@ function MojZawodnik({ s }: { s: StanGry }) {
         <WierszDanych pierwszy etyk="Potencjał (prognoza)" wart={`${p.potencjal.od}–${p.potencjal.do} · ${p.potencjal.opis}`} />
         <WierszDanych etyk="Rozgrywki" wart={p.liga} />
         <WierszDanych etyk="Status" wart={p.status} kolor={p.kontuzja > 0 ? K.czerwony : undefined} />
+        {z.kontuzja > 0 && z.uraz ? <WierszDanych etyk="Uraz" wart={opisPowrotu(s, z)} kolor={K.czerwony} /> : null}
+        {(() => { const k = statyKlubowe(s, z); return k.mecze ? <WierszDanych etyk={`W barwach: ${p.klub}`} wart={`${k.mecze} m · ${k.gole} g · ${k.asysty} a${z.poz === "BR" ? ` · ${k.czysteKonta} cz. k.` : ""}`} /> : null; })()}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
+          <Pressable onPress={() => setKarta("pelna")} accessibilityRole="button" style={[st.przyciskMaly, { marginBottom: 0 }]}><Text style={st.przyciskMalyTekst}>🗂 Pełna karta</Text></Pressable>
+          {kz0(s) !== "seniorzy" ? <Pressable onPress={() => setKarta("wychowanek")} accessibilityRole="button" style={[st.przyciskMaly, { marginBottom: 0 }]}><Text style={st.przyciskMalyTekst}>🎓 Karta wychowanka</Text></Pressable> : null}
+        </View>
       </View>
+      {karta === "pelna" && kopia ? <ProfilZawodnika s={kopia} zawodnikId={z.id} onClose={() => setKarta(null)} odswiez={() => {}} /> : null}
+      {karta === "wychowanek" && kopia ? <KartaWychowankaModal s={kopia} id={z.id} onClose={() => setKarta(null)} odswiez={() => {}} onProfil={() => setKarta("pelna")} /> : null}
 
       {/* decyzja trenera */}
       <Sekcja tytul="Decyzja trenera" ikona="📋" prawy={<View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 10, backgroundColor: (STATUS_KOLOR[d.status] ?? K.szary) + "26", borderWidth: 1, borderColor: STATUS_KOLOR[d.status] ?? K.szary }}><Text style={{ color: STATUS_KOLOR[d.status] ?? K.szary, fontSize: 11, fontWeight: "900", letterSpacing: 0.8, fontFamily: CZCIONKA }}>{STATUS_NAZWA[d.status] ?? d.status}</Text></View>}>
@@ -299,11 +316,29 @@ function MojZawodnik({ s }: { s: StanGry }) {
       </Sekcja>
       <View style={{ marginHorizontal: 12 }}><SprzetZawodnika s={s} z={z} /></View>
       <Sekcja tytul="Historia kariery" ikona="📜"><HistoriaKariery s={s} z={z} /></Sekcja>
+      <Gablota s={s} />
+      <Sekcja tytul="Biografia" ikona="📘"><BiografiaZawodnika s={s} z={z} /></Sekcja>
 
       <Sekcja tytul="Dziennik" ikona="📖">
         {dziennikZawodnika(s, 4).map((w, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 5 : 0 }]}>{w.ikona} <Text style={{ color: K.szary }}>{w.data}</Text> {w.tekst}</Text>)}
       </Sekcja>
     </>
+  );
+}
+
+/** Gablota: nagrody indywidualne i medale (engine/nagrody: z.nagrody) oraz występy w reprezentacjach (z.kadry) — te same dane
+ *  co w karcie zawodnika menedżera. */
+function Gablota({ s }: { s: StanGry }) {
+  const z = mojZawodnik(s);
+  const nag = [...(z.nagrody ?? [])].reverse();
+  const kad = z.kadry ?? [];
+  return (
+    <Sekcja tytul="Gablota i reprezentacja" ikona="🏅">
+      {nag.length ? nag.slice(0, 12).map((n, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 4 : 0 }]}>🏅 {n.sezon}/{String((n.sezon + 1) % 100).padStart(2, "0")} · {n.nazwa}{n.miesiac ? ` (${n.miesiac})` : ""}{n.rozgrywki ? ` — ${n.rozgrywki}` : ""}</Text>)
+        : <Text style={st.maly}>Jeszcze bez nagród — gala po sezonie, plebiscyty miesiąca i jedenastki kolejki czekają.</Text>}
+      {kad.length ? kad.map((k, i) => <Text key={`k${i}`} style={[st.maly, { color: K.tekst, marginTop: 6 }]}>🇵🇱 {k.druzyna}: {k.mecze} {k.mecze === 1 ? "mecz" : "meczów"}, {k.gole} goli{k.debiut ? ` · debiut ${k.debiut}` : ""}</Text>)
+        : <Text style={[st.maly, { marginTop: 6 }]}>Powołanie do reprezentacji przyjdzie za formę — selekcjonerzy patrzą na wszystkie ligi.</Text>}
+    </Sekcja>
   );
 }
 
@@ -492,6 +527,9 @@ function DziennikZawodnika({ s }: { s: StanGry }) {
             </View>
           </View>
         )) : <Text style={st.maly}>Pusto — dziennik zapełni się z każdym dniem.</Text>}
+      </Sekcja>
+      <Sekcja tytul="Wiadomości z klubu" ikona="💬">
+        <ListaWiadomosci s={s} lista={wiadomosciZawodnika(s, mojZawodnik(s).id)} przypiete={false} />
       </Sekcja>
       <Sekcja tytul="Przepisy (status zawodnika)" ikona="⚖">
         {prz.map((p) => (

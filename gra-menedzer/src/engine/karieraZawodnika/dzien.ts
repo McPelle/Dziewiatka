@@ -1,7 +1,10 @@
 // Dzień po dniu w karierze zawodnika: ten sam kalendarz i silnik co kariera menedżera (dzien.ts: dalejDzien — świat, ligi,
 // puchary, mecze klubu zawodnika symulowane silnikiem meczu), plus warstwa zawodnika: zajęcia 1:1, decyzja trenera, rejestr
 // meczu (nota 1–10, gole, asysty, minuty), strażnik zawodnika, przełom sezonu (nowySezon) bez decyzji menedżerskich.
-import type { StanGry, Zawodnik, Zdarzenie } from "../types";
+import type { StanGry, Wiadomosc, Zawodnik, Zdarzenie } from "../types";
+import { wiadomosciOOsobie } from "../skrzynka";
+import { kotwicaZKreatora } from "../generatorKarier/biografia";
+import { dzienUrodzin, urodzinyWDniu } from "../urodziny/data";
 import { dalejDzien, dzisiaj } from "../dzien";
 import { nowySezon, otworzKarieraTrenera, przyjmijPropozycjeTrenera } from "../sezon";
 import { zwolnijTreneraAI } from "../../data/trenerzy";
@@ -33,6 +36,9 @@ function migawka(s: StanGry, z: Zawodnik): Migawka {
   const r = statySezonu(s, z).razem;
   return { sezon: s.sezon, min: r[LZ.min], mecze: r[LZ.mecze], gole: r[LZ.gole], asysty: r[LZ.asysty], zolte: r[LZ.zolte], mk: z.meczeKariera ?? 0, gk: z.goleKariera ?? 0, jun: z.jun ? { ...z.jun } : undefined };
 }
+
+/** Wiadomości świata o zawodniku, które zostają w dzienniku kariery (nagrody, plebiscyty, kadry, powołania, urodziny). */
+const WAZNE_DLA_ZAWODNIKA = /(nagrod|plebiscyt|król strzelców|zawodnik (miesiąca|kolejki|sezonu|roku)|jedenastk\w+ (kolejki|sezonu)|medal|kadr\w*|reprezentac\w*|powoła\w*|🎂)/iu;
 
 /** Pilnuje „menedżera” świata w trybie zawodnika: trener AI nie jest zwalniany, skład ustala asystent AUTO. */
 /** Świat 1:1 z karierą menedżera: zarząd ocenia trenera AI klubu zawodnika normalnie (bez sztucznego progu). Gdy zarząd
@@ -191,6 +197,8 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   pilnujZawodnika(s); pilnujSwiata(s);
   if (s.koniecSezonu) return przelomSezonu(s);
   let z = mojZawodnik(s);
+  // biografia z danych kreatora (wspólny generatorKarier) — bez zmyślonej przeszłości sprzed kariery
+  if (z.bio?.j !== kz.start.klub || z.bio?.r !== kz.start.sezon) z.bio = kotwicaZKreatora(s, z, kz.start);
   const data = dzisData(s);
   const dz = s.okres ? null : dzisiaj(s);
   const typDnia = s.okres ? "okres" : dz!.typ;
@@ -207,11 +215,20 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   const przedTr = stanPrzedTreningiem(s, z, akt, przygotujTrening(s, z, akt));
   const seniorzyDnia = kz.druzyna === "seniorzy";
 
+  const w0 = s.wiadomosci[0];
   dalejDzien(s);
 
   pilnujZawodnika(s); pilnujSwiata(s);
   z = mojZawodnik(s);
   const wpisy: string[] = [];
+  // wiadomości świata o zawodniku z tego dnia (nagrody, powołania do kadr, urazy, raport medyczny, urodziny) — ta sama
+  // skrzynka co u menedżera (engine/skrzynka: wiadomosciOOsobie); ważne trafiają do dziennika kariery
+  const nowe: Wiadomosc[] = []; for (const w of s.wiadomosci) { if (w === w0) break; nowe.push(w); }
+  for (const w of wiadomosciOOsobie(s, z.id, nowe).slice(0, 4)) {
+    wpisy.push(w.tekst);
+    if (WAZNE_DLA_ZAWODNIKA.test(w.tekst)) wpisDziennika(s, /kadr|reprezentac|powoła/iu.test(w.tekst) ? "🇵🇱" : /🎂/u.test(w.tekst) ? "🎂" : "🏅", w.tekst, data, "inne", 2);
+  }
+  const ur = dzienUrodzin(z); if (urodzinyWDniu(ur, data) && !nowe.some((w) => /🎂/u.test(w.tekst) && w.tekst.includes(z.nazwisko))) { wpisy.push(`🎂 Urodziny — kończysz ${z.wiek} lat. Koledzy z szatni śpiewają „Sto lat”.`); wpisDziennika(s, "🎂", `Urodziny: ${z.wiek} lat.`, data); }
   const raport: RaportDnia = { data: dataWpisu(data), typ: s.okres || typDnia === "okres" ? "okres" : (typDnia as RaportDnia["typ"]), tytul: tyt, wpisy, ...(decyzja ? { decyzja } : {}) };
   // mecz drużyny zawodnika
   const mecze: MeczZawodnika[] = !meczowy ? meczSparingu(s, z, data, kolejka0) : kz.druzyna === "seniorzy" ? meczeSeniorow(s, z, m0, typDnia, kolejka0, xi0, lawka0, data, decyzja) : (typDnia === "mecz" ? meczeJuniorow(s, z, m0, data, kolejka0, decyzja) : []);

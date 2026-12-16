@@ -83,11 +83,11 @@ export function najblizszeMecze(s: StanGry, ile = 3): { rywal: string; dom: bool
 export function kalendarzTygodnia(s: StanGry): { data: string; iso: string; nazwa: string; typ: string; tytul: string; aktywnosc: AktywnoscDnia; dzis: boolean; pogoda: string }[] {
   if (s.okres) return [];
   const kz = kzStan(s);
-  return planTygodnia(s).map((d) => ({ data: `${String(d.data.getDate()).padStart(2, "0")}.${String(d.data.getMonth() + 1).padStart(2, "0")}`, iso: isoData(d.data), nazwa: d.nazwa, typ: d.typ, tytul: d.tytul, aktywnosc: kz.planDni?.[isoData(d.data)] ?? kz.aktywnosc, dzis: d.idx === (s.dzien ?? 0), pogoda: pogodaDnia(s, d.data) }));
+  return planTygodnia(s).map((d) => ({ data: `${String(d.data.getDate()).padStart(2, "0")}.${String(d.data.getMonth() + 1).padStart(2, "0")}`, iso: isoData(d.data), nazwa: d.nazwa, typ: d.typ, tytul: d.tytul, aktywnosc: kz.planDni?.[isoData(d.data)] ?? kz.aktywnosc, dzis: d.idx === (s.dzien ?? 0), pogoda: auraDnia(s, d.data) }));
 }
 
 /** Pogoda dnia w mieście klubu zawodnika — ten sam generator co kalendarz i mecz menedżera (engine/pogoda: pogodaDniaKlubu). */
-export function pogodaDnia(s: StanGry, data?: Date): string {
+export function auraDnia(s: StanGry, data?: Date): string {
   try { const p = pogodaDniaKlubu(s, s.mojKlub, data); return `${p.ikona} ${p.tMin}…${p.tMax}°C, ${p.nazwa}`; } catch { return ""; }
 }
 

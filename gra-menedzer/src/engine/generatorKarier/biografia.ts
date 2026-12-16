@@ -91,6 +91,17 @@ export function utworzKotwice(s: StanGry, z: Zawodnik, ix: IndeksMiejsc, pamiec 
  * Strażnik: każdy zawodnik w świecie (istniejący przy migracji, juniorzy akademii, regeny, wolni, nowe województwa)
  * dostaje kotwicę biografii. Indeks miejscowości budowany tylko, gdy ktoś jej nie ma. Zwraca liczbę nowych kotwic.
  */
+/** Biografia osoby stworzonej w kreatorze (kariera zawodnika): kotwica z danych kreatora — klub startowy jest pierwszym
+ *  klubem, miejscowość i województwo z klubu startowego — zamiast losowej przeszłości. Wydarzenia życia (`z`) zostają. */
+export function kotwicaZKreatora(s: StanGry, z: Zawodnik, start: { sezon: number; klubId: string; klub: string }): KotwicaBio {
+  const k = s.kluby[start.klubId];
+  const kot: KotwicaBio = { x: (z.dna ?? haszDna(`zawodnik:${z.id}`)) >>> 0, r: start.sezon, w: z.wiek - Math.max(0, s.sezon - start.sezon), p: k?.poziom ?? 9, j: start.klub };
+  if (k?.miasto) kot.m = k.miasto;
+  const wj = k ? wojKlubu(k) : undefined; if (wj) kot.wj = wj;
+  if (z.bio?.z?.length) kot.z = z.bio.z;
+  return kot;
+}
+
 export function zapewnijBiografie(s: StanGry, lista?: (Zawodnik | undefined)[]): number {
   let ix: IndeksMiejsc | null = null;
   let pamiec: Map<string, unknown> | null = null;
