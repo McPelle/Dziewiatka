@@ -25,7 +25,9 @@ export type SystemRozmowy =
   // 2.0.4: kadra, media i sponsorzy (generatorRozmow/rozglos.ts)
   | "kadra"
   // 2.0.5: koniec kariery (engine/koniecKariery/rozmowy.ts)
-  | "koniecKariery";
+  | "koniecKariery"
+  // 2.0.6 część B: smaczki zawodnika 16–30 (engine/smaczkiB/rozmowy.ts) oraz futsal i piłka plażowa (engine/futsalPlaza/rozmowy.ts)
+  | "zyciePilkarza" | "halaPlaza";
 
 export interface OpisSystemu { nazwa: string; menedzer: string; zawodnik: string; modul: string }
 
@@ -52,6 +54,8 @@ export const SYSTEMY_ROZMOW: Record<SystemRozmowy, OpisSystemu> = {
   kadra: { nazwa: "Kadra: powołania, lista rezerwowa, decyzja klubu", menedzer: "profil zawodnika → Kadra (te same wiadomości)", zawodnik: "zakładka Kadra i raport dnia", modul: "generatorRozmow/rozglos + rozglos/kadra + generatorReprezentacji" },
   meczZawodnika: { nazwa: "Mecz z oczu zawodnika: podpowiedzi z ławki, okrzyki kolegów, wywiad przy linii", menedzer: "mecz 3D → „Śledź zawodnika”: podpowiedzi do śledzonego zawodnika", zawodnik: "mecz na żywo zawodnika: ławka, koledzy, wywiad pomeczowy", modul: "generatorRozmow/meczZawodnika + silnikSymulacja/decyzje + meczNaZywo" },
   koniecKariery: { nazwa: "Koniec kariery: rozmowa z zarządem, pożegnanie z kibicami, ceremonia, życie po karierze", menedzer: "wiadomości po sezonie (emerytury w kadrze, mecz pożegnalny, sztab)", zawodnik: "decyzja o końcu kariery, ceremonia, ścieżki po karierze", modul: "engine/koniecKariery/rozmowy" },
+  zyciePilkarza: { nazwa: "Życie piłkarza: obozy, trener personalny, kursy, święta, podatki, kadra ZPN, dyscyplina, testy, wyjazdy, oferty, boisko, sponsorzy lokalni, rytuały, szatnia, po 35", menedzer: "profil zawodnika → „Życie piłkarza” (te same wpisy; decyduje AI zawodnika)", zawodnik: "zakładka „Życie” i raport dnia", modul: "engine/smaczkiB/rozmowy" },
+  halaPlaza: { nazwa: "Futsal i piłka plażowa: zgoda klubu, mecze, turnieje, powołania do kadr", menedzer: "profil zawodnika → „Hala i plaża” (zgoda klubu na łączenie gry)", zawodnik: "zakładka „Hala i plaża” i raport dnia", modul: "engine/futsalPlaza/rozmowy" },
 };
 
 const uzycia: Record<string, number> = {};

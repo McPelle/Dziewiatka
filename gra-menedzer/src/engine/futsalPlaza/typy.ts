@@ -1,0 +1,40 @@
+// Futsal i piłka plażowa (2.0.6 B) — typy. Czynny piłkarz 11-osobowy gra „drugą dyscyplinę” w innym klubie
+// (albo w sekcji futsalu własnego klubu), na zasadach łączenia dyscyplin; mecze symulowane, tabele, statystyki.
+export type Dyscyplina = "futsal" | "plaza";
+export type Klauzula = "dozwolone" | "zaZgoda" | "zakaz";
+export type StatusZgody = "niepotrzebna" | "wniosek" | "udzielona" | "odmowa" | "cofnieta" | "wygasla";
+
+export interface Zgoda { dysc: Dyscyplina; status: StatusZgody; d: number; klubId: string; sezon: number; doDnia?: number /* cofnięcie: utrata prawa gry po 7 dniach */; powod?: string }
+export interface OfertaFP { id: string; dysc: Dyscyplina; druzyna: string; miasto: string; ligaKod: string; ligaNazwa: string; poziom: number; zwrot: number /* zł za mecz (zwrot kosztów) */; d: number; wlasnaSekcja?: boolean }
+export interface UdzialFP {
+  dysc: Dyscyplina; druzyna: string; ligaKey: string; ligaNazwa: string; sezon: number; od: number; do?: number;
+  mecze: number; gole: number; asysty: number; zolte: number; czerwone: number; minuty: number; oceny: number; opuszczone: number; zwrot: number; zarobek: number; mvp: number; pauza?: number; miejsce?: number;
+}
+export interface PowolanieFP { d: number; data: string; kadra: string; dysc: Dyscyplina; rywal: string; wynik?: string; gole: number; zagral: boolean }
+export interface OsobaFP {
+  zid: string;
+  klauzula?: Klauzula;                    // zapis w umowie z klubem macierzystym (zawodnicy z kontraktem)
+  zgody: Partial<Record<Dyscyplina, Zgoda>>;
+  oferty: OfertaFP[];
+  udzial: Partial<Record<Dyscyplina, UdzialFP>>;
+  historia: UdzialFP[];
+  kluby: Record<string, string[]>;        // sezon → drużyny drugiej dyscypliny (limit: jeden klub drugiej dyscypliny w sezonie)
+  licz: Record<Dyscyplina, number>;       // mecze łącznie (nawyki)
+  nawyki: string[];
+  boost: Record<string, number>;          // suma przyrostów umiejętności z hali/plaży (sezon)
+  boostSezon: number;
+  kadry: PowolanieFP[];
+  rating: Record<Dyscyplina, number>;     // ocena „halowa/plażowa” (0–100) — podstawa powołań
+  turnieje: { d: number; nazwa: string; miejsce: number; dysc: Dyscyplina }[];
+  zrobione?: string[];                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
+}
+export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[] }
+export interface LigaFP {
+  key: string; kod: string; dysc: Dyscyplina; nazwa: string; poziom: number; sezon: number;
+  druzyny: { nazwa: string; miasto: string; sila: number }[];
+  terminy: string[];                      // ISO data kolejki / zjazdu
+  terminarz: [number, number][][];
+  wyniki: (MeczFP[] | null)[];
+  final?: { opis: string; miejsca: string[] };
+}
+export interface StanFP { v: 1; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[] }

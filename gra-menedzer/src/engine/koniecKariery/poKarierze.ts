@@ -13,6 +13,8 @@ import { rzut } from "./decyzja";
 import { KOLEJNOSC_SCIEZEK, SCIEZKI, licencjaTrenera, nastepnyKurs, rolaWSztabie, stazZawodniczy, wagiSciezek, wejdzDoSztabu } from "./sciezki";
 import { EGZAMIN_AGENTA, KURSY_TRENERA, NAZWA_LIC, RANGA_LIC, WAZNOSC_LICENCJI, type KodLicencji } from "./zasady";
 import { tekstSciezki } from "./rozmowy";
+import { uprawnieniaKariery } from "../smaczkiB/kursy"; // 2.0.6 B: licencje z kursów zrobionych jeszcze w trakcie gry
+import { rekreacjaZPo35 } from "../smaczkiB/po35"; // 2.0.6 B: oldboje / halówka / plażówka wybrane po 35. roku życia
 import type { PodsumowanieKariery, SciezkaPoKarierze, StanPoKarierze, WpisOsi } from "./typy";
 
 const data = (s: StanGry) => { const d = dataBiezaca(s); return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`; };
@@ -21,7 +23,7 @@ const PROG_EGZAMINU = 0.88; // model: zdawalność egzaminu końcowego kursu (lu
 
 /** Początek życia po karierze (wołane przy zakończeniu kariery postaci gracza). */
 export function rozpocznijPoKarierze(s: StanGry, z: Zawodnik, p: PodsumowanieKariery, poziomy?: Record<number, number>): StanPoKarierze {
-  const pk: StanPoKarierze = { wersja: 1, zawodnik: JSON.parse(JSON.stringify(z)), podsumowanie: p, ...(poziomy ? { poziomy: { ...poziomy } } : {}), koniecSezon: s.sezon, koniecDzien: dzien(s), historiaSciezek: [], uprawnienia: [], os: [] };
+  const pk: StanPoKarierze = { wersja: 1, zawodnik: JSON.parse(JSON.stringify(z)), podsumowanie: p, ...(poziomy ? { poziomy: { ...poziomy } } : {}), koniecSezon: s.sezon, koniecDzien: dzien(s), historiaSciezek: [], uprawnienia: uprawnieniaKariery(s, z.id), os: [] };
   s.poKarierze = pk;
   return pk;
 }
@@ -83,7 +85,7 @@ export function wybierzSciezke(s: StanGry, sc: SciezkaPoKarierze): string {
     pk.kurs = { kod: "sedzia", nazwa: "Kurs sędziowski kolegium ZPN", startDzien: dzien(s), dni: 12 * 7, koszt: 0, sezon: s.sezon };
     opis = tekstSciezki(s, z, sc, {}, nr);
   } else if (sc === "rekreacja") {
-    const r = ["oldbojów", "futsal w lidze halowej", "piłkę plażową"][Math.floor(rzut(`rekreacja|${z.id}|${s.sezon}`) * 3)];
+    const r = rekreacjaZPo35(s, z.id) ?? ["oldbojów", "futsal w lidze halowej", "piłkę plażową"][Math.floor(rzut(`rekreacja|${z.id}|${s.sezon}`) * 3)];
     pk.praca = { rola: "rekreacja", od: s.sezon, opis: r };
     opis = tekstSciezki(s, z, sc, { rekreacja: r }, nr);
   } else {

@@ -1,0 +1,66 @@
+// Futsal i piłka plażowa — drużyny (fikcyjne), terminarz, symulacja meczów (Poisson), tabela. Ligi tworzone tylko,
+// gdy gra w nich śledzona osoba; kolejki z datą ≤ dziś rozgrywane przy najbliższym dniu (także „zaległe”).
+import type { StanGry } from "../types";
+import { losFP, stanFP } from "./stan";
+import { ROZGRYWKI, rozgrywki, terminy } from "./rozgrywki";
+import type { LigaFP, MeczFP } from "./typy";
+
+const RDZEN = { futsal: ["Parkiet", "Kometa", "Iskra Hala", "Sprint", "Odlot", "Bandy", "Tempo", "Rykoszet", "Zryw", "Halny"], plaza: ["Piasek", "Fala", "Mewa", "Bryza", "Wydma", "Muszla", "Latarnia", "Mola", "Przypływ", "Słońce"] };
+
+/** Miasta regionu do nazw drużyn (prawdziwe miasta z klubów w grze). */
+function miastaRegionu(s: StanGry, woj: string | undefined, dysc: "futsal" | "plaza", ile: number, klucz: string): string[] {
+  const r = losFP(s, "miasta", klucz);
+  const wszystkie = [...new Set(Object.values(s.kluby).filter((k) => !woj || k.woj === woj).map((k) => k.miasto))].sort();
+  const morze = ["Gdańsk", "Gdynia", "Sopot", "Kołobrzeg", "Ustka", "Władysławowo", "Łeba", "Międzyzdroje", "Darłowo", "Hel", "Łódź", "Warszawa", "Poznań", "Wrocław", "Szczecin", "Białystok"];
+  const baza = dysc === "plaza" ? morze : wszystkie.length >= ile ? wszystkie : [...new Set([...wszystkie, ...Object.values(s.kluby).map((k) => k.miasto)])].sort();
+  return r.tasuj([...baza]).slice(0, ile);
+}
+function okrezny(n: number, rewanz: boolean): [number, number][][] {
+  const ids = Array.from({ length: n % 2 ? n + 1 : n }, (_, i) => i); const N = ids.length; const out: [number, number][][] = [];
+  for (let r = 0; r < N - 1; r++) {
+    const k: [number, number][] = [];
+    for (let i = 0; i < N / 2; i++) { const a = ids[i], b = ids[N - 1 - i]; if (a < n && b < n) k.push(r % 2 ? [b, a] : [a, b]); }
+    out.push(k); ids.splice(1, 0, ids.pop()!);
+  }
+  return rewanz ? [...out, ...out.map((k) => k.map(([a, b]) => [b, a] as [number, number]))] : out;
+}
+/** Liga (tworzona leniwie): klucz = kod|rok|region. Druga drużyna (indeks 0) to drużyna osoby, jeśli podano. */
+export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undefined, druzynaOsoby?: { nazwa: string; miasto: string }): LigaFP {
+  const r0 = rozgrywki(kod); const key = `${kod}|${rok}|${r0.poziom <= 1 ? "PL" : woj ?? "PL"}`;
+  const st = stanFP(s); if (st.ligi[key]) { const L = st.ligi[key]; if (druzynaOsoby && !L.druzyny.some((d) => d.nazwa === druzynaOsoby.nazwa)) L.druzyny[L.druzyny.length - 1] = { ...druzynaOsoby, sila: L.druzyny[L.druzyny.length - 1].sila }; return L; }
+  const r = losFP(s, "liga", key);
+  const miasta = miastaRegionu(s, r0.poziom <= 1 ? undefined : woj, r0.dysc, r0.druzyn, key);
+  const uzyte = new Set<string>();
+  const druzyny = Array.from({ length: r0.druzyn }, (_, i) => {
+    let nazwa = ""; const m = miasta[i % Math.max(1, miasta.length)] ?? "Miasto";
+    for (let p = 0; p < 20 && (!nazwa || uzyte.has(nazwa)); p++) nazwa = `${r.wybierz(RDZEN[r0.dysc])} ${m}`;
+    uzyte.add(nazwa);
+    return { nazwa, miasto: m, sila: Math.round((35 + r.f() * 50) - r0.poziom * 6) };
+  });
+  if (druzynaOsoby) druzyny[druzyny.length - 1] = { ...druzynaOsoby, sila: druzyny[druzyny.length - 1].sila };
+  const terminarz = okrezny(druzyny.length, r0.format === "liga");
+  const L: LigaFP = { key, kod, dysc: r0.dysc, nazwa: r0.nazwa, poziom: r0.poziom, sezon: rok, druzyny, terminy: terminy(kod, rok, terminarz.length), terminarz, wyniki: terminarz.map(() => null) };
+  st.ligi[key] = L; return L;
+}
+
+/** Symulacja meczu: gole ~ Poisson; futsal ok. 6 goli na mecz, plaża ok. 8 (model). */
+export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: number, bonusA = 0, bonusB = 0): MeczFP {
+  const r = losFP(s, "mecz", L.key, kol, a, b);
+  const sr = L.dysc === "futsal" ? 3 : 4; const sa = L.druzyny[a].sila + bonusA + 3, sb = L.druzyny[b].sila + bonusB;
+  const poisson = (lam: number) => { let k = 0, p = 1; const e = Math.exp(-lam); do { k++; p *= r.f(); } while (p > e); return k - 1; };
+  const ga = poisson(sr * Math.exp((sa - sb) / 45)), gb = poisson(sr * Math.exp((sb - sa) / 45));
+  // plaża: remis rozstrzyga dogrywka i rzuty karne — tu: gol w dogrywce/karnych dla lepszej drużyny
+  if (L.dysc === "plaza" && ga === gb) return { a, b, ga: sa >= sb ? ga + 1 : ga, gb: sa >= sb ? gb : gb + 1, data: L.terminy[kol] };
+  return { a, b, ga, gb, data: L.terminy[kol] };
+}
+
+export interface WierszFP { i: number; nazwa: string; m: number; w: number; r: number; p: number; bz: number; bs: number; pkt: number }
+export function tabelaFP(L: LigaFP): WierszFP[] {
+  const t: WierszFP[] = L.druzyny.map((d, i) => ({ i, nazwa: d.nazwa, m: 0, w: 0, r: 0, p: 0, bz: 0, bs: 0, pkt: 0 }));
+  for (const k of L.wyniki) for (const m of k ?? []) {
+    const A = t[m.a], B = t[m.b]; A.m++; B.m++; A.bz += m.ga; A.bs += m.gb; B.bz += m.gb; B.bs += m.ga;
+    if (m.ga > m.gb) { A.w++; B.p++; A.pkt += 3; } else if (m.ga < m.gb) { B.w++; A.p++; B.pkt += 3; } else { A.r++; B.r++; A.pkt++; B.pkt++; }
+  }
+  return t.sort((x, y) => y.pkt - x.pkt || (y.bz - y.bs) - (x.bz - x.bs) || y.bz - x.bz || x.nazwa.localeCompare(y.nazwa));
+}
+export const KODY_FP = ROZGRYWKI.map((r) => r.kod);
