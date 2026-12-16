@@ -18,11 +18,16 @@ export interface OpcjeNaszywek { /** zawodnik niepełnoletni (bez logotypu spons
 
 const BETCLIC = { obwodka: "#9d0f1b", promien: 0.5 };
 
+/** Sezon jubileuszowy Ekstraklasy (100. sezon, 2026/27 — StanGry.sezon = rok startu). */
+export const SEZON_JUBILEUSZU_EKSTRAKLASY = 2026;
 /** Naszywka ligi na prawym rękawie dla szczebla (1–4: centralne; 5+: emblemat ZPN/podokręgu). */
 function naszywkaLigowa(r: Rozgrywki): Naszywka | null {
   const p = r.poziom;
   // łatka 1.6.6: znak ligi Z NAZWĄ SPONSORA TYTULARNEGO (PKO Bank Polski, 2026/27 — nie LOTTO), bez tła — jak Betclic w 1.–3. Lidze
-  if (p === 1) return { id: "ekstraklasa", nazwa: "Naszywka PKO Bank Polski Ekstraklasy", emblemat: { typ: "zasob", klucz: "ekstraklasaRekaw" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#0e1d45", obwodka: "#c3c8d0", promien: 1.6 }, pewnosc: "V2", zrodla: [zrodlo("pkoEkstra2627"), zrodlo("wikiEkstra"), zrodlo("regEkstra2627")], uwaga: "Regulamin Strojów Meczowych Ekstraklasy S.A. niepubliczny — miejsce i wymiar jak w ligach PZPN (81 cm²)" };
+  // 1.6.6: 100. sezon Ekstraklasy (2026/27) — jubileuszowe logo ligi (złota piłka z „100”, ekstraklasa.org) TYLKO w tym sezonie;
+  // od 2027/28 zwykła naszywka PKO BP Ekstraklasy
+  const jub = r.sezon === SEZON_JUBILEUSZU_EKSTRAKLASY;
+  if (p === 1) return { id: "ekstraklasa", nazwa: jub ? "Naszywka PKO Bank Polski Ekstraklasy — 100. sezon" : "Naszywka PKO Bank Polski Ekstraklasy", emblemat: { typ: "zasob", klucz: jub ? "ekstraklasaRekaw100" : "ekstraklasaRekaw" }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#0e1d45", obwodka: "#c3c8d0", promien: 1.6 }, pewnosc: "V2", zrodla: [zrodlo("pkoEkstra2627"), zrodlo("wikiEkstra"), zrodlo("regEkstra2627")], uwaga: "Regulamin Strojów Meczowych Ekstraklasy S.A. niepubliczny — miejsce i wymiar jak w ligach PZPN (81 cm²)" };
   if (p >= 2 && p <= 4) { const k = p === 2 ? "l1" : p === 3 ? "l2" : "l3"; return { id: k, nazwa: `Naszywka Betclic ${p - 1}. Ligi`, emblemat: { typ: "zasob", klucz: k }, miejsce: "rekawPrawy", maxCm2: 81, styl: BETCLIC, pewnosc: "V", zrodla: [zrodlo("pmBetclic2526")], uwaga: "zewnętrzna część prawego rękawka, ≤81 cm² (np. 90×90 mm); termotransfer dostarcza PZPN/PLP" }; }
   if (!r.nazwaLigi) return null;
   return { id: `zpn:${r.nazwaLigi}`, nazwa: "Logo ligi (albo wojewódzkiego ZPN)", emblemat: { typ: "liga", nazwaLigi: r.nazwaLigi, poziom: p }, miejsce: "rekawPrawy", maxCm2: 81, styl: { tlo: "#ffffff", obwodka: "#1d3d8f", promien: 1.2 }, pewnosc: "gra", zrodla: [zrodlo("ix140")], uwaga: "W realu ligi ZPN (IV liga → klasa C) nie mają obowiązkowej naszywki — gra naszywa oryginalny emblemat ligi/podokręgu albo herb ZPN województwa (konwencja gry)" };

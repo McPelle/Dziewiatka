@@ -2,6 +2,7 @@
 // „Mecze” | „Tabela” | „Dziennik”, a na dole stały pasek dnia z „Dalej” i „Do następnego meczu”. Dane wyłącznie z selektorów
 // silnika (src/engine/karieraZawodnika — README.md); jedyne akcje: dzień po dniu, zajęcia dodatkowe, numer, zapis do slotu.
 import { bezZrodel } from "../../engine/bezZrodel"; // teksty dla gracza bez źródeł i paragrafów
+import { HerbKlubuNazwa } from "../HerbKlubuNazwa"; // herb przy klubie z historii kariery (strażnik herb-nazwy)
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { StanGry } from "../../engine/types";
@@ -408,6 +409,7 @@ function Mecze({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => void }) 
   const Wiersz = ({ w }: { w: StatySezonu }) => (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }}>
       <Text style={[st.maly, { width: 56, color: K.tekst }]}>{w.sezon}/{String((w.sezon + 1) % 100).padStart(2, "0")}</Text>
+      <HerbKlubuNazwa s={s} nazwa={w.klub} rozmiar={16} />
       <Text style={[st.maly, { flex: 1, color: K.tekst }]} numberOfLines={1}>{w.klub} ({nazwaDruzyny(w.druzyna)})</Text>
       <Text style={[st.maly, { width: 92, textAlign: "right" }]}>{w.mecze} m · {w.gole} g · {w.asysty} a</Text>
       <Text style={{ width: 38, textAlign: "right", color: kolorNoty(w.ileNot ? w.sumaNot / w.ileNot : null), fontWeight: "900", fontFamily: CZCIONKA }}>{w.ileNot ? PL(w.sumaNot / w.ileNot, 2) : "—"}</Text>

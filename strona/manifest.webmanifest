@@ -1,7 +1,8 @@
 {
-  "name": "Dziewiątka — Menedżer Piłkarski",
-  "short_name": "Dziewiątka",
+  "name": "Dziewiątka: Piłkarski Świat",
+  "short_name": "Dziewiątka: Piłkarski Świat",
   "lang": "pl",
+  "description": "Polska gra piłkarska: kariera menedżera i kariera zawodnika w jednym świecie — od klasy C po Ekstraklasę.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

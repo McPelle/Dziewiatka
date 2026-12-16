@@ -97,7 +97,7 @@ export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   if (ub.nogi) getryKompletu(rig, ub);
   czapkaBramkarza(rig, ub.czapka?.kolor ?? null);
   const dl = ub.spodnieBramkarza ? "spodnie" : ub.lajkry?.dlugosc;
-  if (!dl || dl === "krotkie") return;
+  if (!dl || dl === "krotkie" || dl === "udo") return; // 1.6.6: krótkie i do połowy uda kończą się równo z nogawką (cięcie z stworzModel)
   const kolor = (ub.spodnieBramkarza ?? ub.lajkry)!.kolor;
   const ciecie = ciecieLajkr(dl, Math.round((rig.faza ?? 0) * 1e6)); // długość z DNA (faza ruchu = hasz osoby)
   const c = new THREE.Color(kolor);

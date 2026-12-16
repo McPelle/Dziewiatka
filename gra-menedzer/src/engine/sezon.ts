@@ -76,6 +76,7 @@ import { asystentTaktyki } from "./generatorTaktyki"; // asystent AUTO: pełna t
 import { pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
 import { pogodaMeczuKlubu } from "./generatorPogody";
 import { rozwinAtrybuty } from "./atrybuty";
+import { spadekWiekowy } from "./spadekWiekowy";
 import { losujUraz, nadajUraz, synchronizujUrazy } from "./urazy";
 import { kosztSztabuNaKolejke, modRozwoj, obsadzSztabKlubu, sztabNowySezon } from "./sztab";
 import { przerwaWSzatni, regeneracjaSztabu } from "./rownowaga"; // równowaga gracz ↔ AI: sztab względem standardu szczebla
@@ -3135,11 +3136,7 @@ function nowySezonWlasciwy(s: StanGry) {
       if (!z.uraz) z.kontuzja = Math.max(0, (z.kontuzja ?? 0) - 6); // SIL-035 (urazy w dniach goją się wg kalendarza — engine/urazy.ts): przerwa letnia ≈ 6 tygodni — długi uraz nie znika w całości
       z.kartki = 0;
       // niewykonana kara dyskwalifikacji przechodzi na kolejny sezon (Regulamin Dyscyplinarny PZPN) — kartki się zerują, pauza zostaje
-      if (z.wiek >= (z.poz === "BR" ? 32 : 30)) {
-        const profMn = z.cechy?.includes("profesjonalista") ? 0.6 : 1; // dba o formę — wolniej słabnie z wiekiem
-        const brMn = z.poz === "BR" ? 0.55 : 1; // #138 bramkarze starzeją się wolniej (doświadczenie, ustawianie się)
-        rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? KALIBRACJA.spadekWiekowy33 : 2) * profMn * brMn); // spadek wiekowy — przez atrybuty
-      }
+      { const sp = spadekWiekowy(z); if (sp < 0) rozwinAtrybuty(z, sp); } // 2.0.0: spadek wiekowy — wspólna reguła (engine/spadekWiekowy), przez atrybuty
       if (s.karieraZawodnika?.zawodnikId !== id && konczyKariere(z, k.poziom)) { // 2.0.0: zawodnik kariery kończy z wyboru gracza albo z braku ofert (karieraZawodnika/koniec.ts), bez sztywnego limitu wieku
         const meczeK = (z.kariera || []).reduce((a, w) => a + (w.mecze || 0), 0);
         const wychow = z.wychowanek === k.nazwa;
@@ -3227,7 +3224,7 @@ function nowySezonWlasciwy(s: StanGry) {
       const z = s.zawodnicy[id]; if (!z || z.klubId || odkr.has(id)) continue;
       naliczSezonDoKariery(z);
       if (!s.wiekUr) z.wiek++; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; z.mecze = 0; z.meczeJesien = 0; z.meczeRezerwy = 0; z.goleRezerwy = 0; z.kartki = 0; z.forma = 0;
-      if (z.wiek >= (z.poz === "BR" ? 32 : 30)) rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? KALIBRACJA.spadekWiekowy33 : 2) * (z.poz === "BR" ? 0.55 : 1));
+      { const sp = spadekWiekowy(z); if (sp < 0) rozwinAtrybuty(z, sp); } // ta sama reguła co w kadrach (engine/spadekWiekowy)
       if (!z.test && !chron.has(id) && konczyKariere(z, mojP)) koniec.add(id);
     }
     if (koniec.size) { s.wolni = s.wolni.filter((x) => !koniec.has(x)); if (s.testRynek) s.testRynek = s.testRynek.filter((x) => !koniec.has(x)); for (const id of koniec) delete s.zawodnicy[id]; } }

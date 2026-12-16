@@ -1,16 +1,54 @@
 {
-  "numer": "1.6.5",
-  "data": "15.12.2026",
+  "numer": "2.0.0",
+  "data": "16.12.2026",
   "wydana": true,
   "coNowego": [
-    "Awanse i spadki 2026/27 sprawdzone z regulaminami 15 ZPN i lig centralnych: IV liga pomorska spuszcza bazowo 3 drużyny, a przy awansie wicemistrza w barażach o jedną mniej (tak samo w dolnośląskim i śląskim)",
-    "Przed pierwszą kolejką tabele pokazują bazową liczbę spadków z regulaminu zamiast prognozy z pustych tabel",
-    "IV liga podkarpacka: spadają miejsca 14–18; IV liga lubelska: 13–16; Małopolska Zachodnia: jeden wicemistrz z klas A po barażach; zachodniopomorska klasa B: baraż 3. drużyny z przedostatnią klasy A; Klasa A Gdańsk II awansuje do V ligi Gdańsk I",
-    "Rezerwy: drużyny II i III jednego klubu nie grają w jednej lidze i nigdy nie są wyżej niż pierwszy zespół",
-    "STS Puchar Polski: od 1/16 wchodzą dokładnie kluby grające w pucharach UEFA, a runda wstępna dopasowuje się do ich liczby; kluby z lig centralnych nie grają już w pucharze ZPN, a finał ZPN zawsze wyłania zdobywcę",
-    "Superpuchar Polski: rywalem mistrza jest zdobywca Pucharu Polski, a przy dublecie jego finalista"
+    "Nowa nazwa: Dziewiątka: Piłkarski Świat — w menu wybierasz Karierę menedżera albo nowy tryb Kariera zawodnika",
+    "Kariera zawodnika: tworzysz piłkarza i grasz nim od juniora — trening, mecze, rozwój i decyzje trenera, w tym samym świecie co menedżer",
+    "Kreator zawodnika i kreator klubu działają tak samo w obu karierach, także przy tworzeniu i edycji piłkarzy u menedżera",
+    "Zacznij w swoim klubie: własny klub także w karierze zawodnika",
+    "Wgraj własny herb: gra sama wycina tło, wygładza krawędzie, wyostrza i poprawia kontrast — wszystko na Twoim urządzeniu, z podglądem przed i po",
+    "Realny rozwój juniorów akademii i stopniowy, naturalny spadek formy z wiekiem — jedna reguła dla wszystkich piłkarzy"
   ],
   "historia": [
+    {
+      "numer": "2.0.0",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Nowa nazwa: Dziewiątka: Piłkarski Świat — w menu wybierasz Karierę menedżera albo nowy tryb Kariera zawodnika",
+        "Kariera zawodnika: tworzysz piłkarza i grasz nim od juniora — trening, mecze, rozwój i decyzje trenera, w tym samym świecie co menedżer",
+        "Kreator zawodnika i kreator klubu działają tak samo w obu karierach, także przy tworzeniu i edycji piłkarzy u menedżera",
+        "Zacznij w swoim klubie: własny klub także w karierze zawodnika",
+        "Wgraj własny herb: gra sama wycina tło, wygładza krawędzie, wyostrza i poprawia kontrast — wszystko na Twoim urządzeniu, z podglądem przed i po",
+        "Realny rozwój juniorów akademii i stopniowy, naturalny spadek formy z wiekiem — jedna reguła dla wszystkich piłkarzy"
+      ]
+    },
+    {
+      "numer": "1.6.6",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Kreator własnego klubu: projektant trzech strojów bramkarskich, a podgląd 360° pokazuje edytowany komplet",
+        "Naszywka PKO Bank Polski Ekstraklasy na rękawie w meczach ligowych — wyraźniejszy, grubszy haft",
+        "Sprawdzone naszywki wszystkich rozgrywek na sezon 2026/27 (ligi od Ekstraklasy w dół, STS Puchar Polski, Superpuchar, puchary UEFA, reprezentacje); logo STS Pucharu Polski i Superpucharu zgodne z oficjalnym",
+        "Podgląd stroju 360°: zawodnik stoi naturalnie — ręce lekko odsunięte od tułowia, dłonie obok ud, a nie w spodenkach",
+        "Twarz trenera gracza, sztabu i innych trenerów starzeje się z upływem lat tak jak twarze zawodników",
+        "Każda osoba w grze ma unikalną twarz — także trenerzy i sędziowie",
+        "Spodenki są luźniejsze na dole nogawki, a pod nimi widać obcisłą krawędź lajkr — równo z nogawką, bez pasa wystającego spod spodu",
+        "W sezonie 2026/27 na rękawie klubów Ekstraklasy jest jubileuszowe złote logo „100”, od 2027/28 wraca zwykła naszywka"
+      ]
+    },
+    {
+      "numer": "1.7",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Koniec „kartoniady”: piłkarze w meczu 3D płynnie przyspieszają, hamują i skręcają, zamiast obracać się w miejscu",
+        "Lewonożni zawodnicy podają i strzelają lewą nogą",
+        "Wślizg ma rozpęd, a po upadku zawodnik naturalnie wstaje",
+        "Cieszynka po golu w biegu, z kamerą na strzelcu",
+        "Kamera TV prowadzi akcję spokojniej, bez szarpnięć",
+        "Płynniejszy mecz na telefonach: mniej zacięć na Androidzie i iPhonie"
+      ]
+    },
     {
       "numer": "1.6.5",
       "data": "15.12.2026",
