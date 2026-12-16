@@ -53,6 +53,12 @@ import { jakoscStartowa, profilLod, sprzetTeraz, telefonTeraz, zapamietajJakosc,
 import { planCieszynki, type PlanCieszynki } from "./realizm3d/cieszynki"; // generator cieszynek (DNA + sytuacja meczu)
 import { krokOperatora, nowyOperator } from "./realizm3d/operatorTV"; // operator kamery głównej: wyprzedzenie, strefa martwa, tłumienie krytyczne
 import { ustawMeczReklam } from "./sponsorzyStadionu3d";
+import { planBandTV } from "../../engine/reklamyStadionu/bandyTV";
+import { elementyWgJakosci, planOprawyStadionu } from "../../engine/oprawaStadionu"; // łatka 1.11: oprawa stadionu wg rozgrywek
+import { zbudujOpraweStadionu, type OprawaStadionu3D } from "./oprawaStadionu3d";
+import { krokSiatek, trafienieSiatki } from "./siatkaReakcja"; // łatka 1.11: siatka reaguje lokalnie na gol
+import { rozgrywkiMeczu } from "../../engine/generatorNaszywek/rozgrywki";
+import { tozsamoscReprezentacji } from "../../engine/realizmMeczu/oprawaRozgrywek/reprezentacje";
 import { blokTeraz, glebokoscZBloku, linieSpalonego, rotacjaZagrania, szerokoscZBloku } from "./silnikSymulacja3d";
 import { charakterBramkarza, postawaStylu, stylGry, type StylGry3D } from "./realizm3d/stylGry";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "./realizm3d/lawkaMeczu3d";
@@ -249,6 +255,19 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     let wersjaBelki = -1, zegarBelki: string | undefined; // zegar tablicy LED ze stanu belki (oprawaRozgrywek.stanBelki) — liczony raz na minutę meczu
     // bandy LED: plansza rozgrywek (paleta + nazwa na belkę) przy wyjściu drużyn i na początku 2. połowy
     const planszaBand = (czas: number) => { if (oprR && oprR.stylBelki.uklad !== "minimalny") stad.ledy?.plansza(oprR.paleta.tlo, oprR.paleta.akcent, oprR.krotka + (oprR.faza ? ` · ${oprR.faza}` : ""), czas); };
+    // łatka 1.11: oprawa stadionu wg rozgrywek (engine/oprawaStadionu) — tablica centralna, łuk, postument, koło, flagi, owijki, kubiki
+    const opSt: OprawaStadionu3D | undefined = (() => { try {
+      const opisM = zewn?.opis?.dom ?? (meczKadry ? { rodzaj: "reprezentacja", nazwa: meczKadry.faza, kat: meczKadry.kat } as MeczOpis : m);
+      const pb = planBandTV(s, kdS, opisM);
+      const t = oprR ?? (zewn?.opis?.dom ? (() => { const r = rozgrywkiMeczu(s, zewn.opis!.dom!, kd.id); return r.rodzaj === "reprezentacja" ? tozsamoscReprezentacji(r, null) : undefined; })() : undefined);
+      if (!t) return undefined;
+      const plan = planOprawyStadionu({ t: { ...t, realizacja: oprR?.realizacja }, czysty: pb.czysty, led: pb.led });
+      const bandy = stad.grupa.getObjectByName("bandy") as THREE.Mesh | undefined; let odl: number | undefined;
+      if (bandy) { bandy.geometry.computeBoundingBox(); odl = Math.max(1.5, -(bandy.geometry.boundingBox!.min.z) - SZ / 2 - 0.075); }
+      const o3 = zbudujOpraweStadionu(plan, { obrysy: stad.obrysy, bandyOdl: odl, jakosc: ust.lekka ? 0 : 2, lekka: !!ust.lekka, barierka: pb.rodzaj === "banery" });
+      scena.add(o3.grupa); return o3;
+    } catch { return undefined; } })();
+    let ledDolPol = 0, siatkaPelna = !ust.lekka; // LED ligi w doliczonym czasie (raz na połowę); siatka: lokalna reakcja na gol (poziom ≥ średni)
     const [kolTv1, kolTv2] = oprR ? [oprR.paleta.akcent, oprR.paleta.akcent2] : barwyKlubu(kd.nazwa);
     const obiektyw: ObiektywTV | undefined = tvObraz && !ust.lekka ? obiektywTV({ pogoda: ust.pogoda, pora: osw?.pora ?? (ust.noc ? "noc" : wieczor ? "zlota" : "dzien"), kol1: kolTv1 ?? "#c8102e", kol2: kolTv2 ?? "#ffffff", lekka: ust.lekka }) : undefined;
     if (tvObraz) { bloom.threshold = ust.noc ? 0.93 : 0.97; bloom.strength = ust.noc ? 0.6 : 0.2; } // obraz TV: kwitną światła (poświata HDR, LED), nie białe stroje
@@ -866,6 +885,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (p.rig) p.rig.maniera = true;
       p.g.position.set(sd === "dom" ? -13.6 + i * 0.9 : 12.6 + i * 0.9, 0, SZ / 2 + 2.0); p.g.rotation.y = Math.PI; p.g.userData.sd = sd; p.g.userData.rolaSztabu = i ? "asystent" : "kierownik"; scena.add(p.g); sztabLawki.push(p);
     }
+    if (opSt?.plan.akredytacje) for (const p of [...sztabLawki, ...trenerzy.map((x) => x.t)]) opSt.akredytacja(p.g, p.rig?.kosci.neck_01); // UEFA, kadry: akredytacje na smyczy
     if (otoP.podajacy.stojaki || otoP.rozgrzewka.trener) scena.add(rekwizytyPrzyBoisku(otoP, DL, SZ, ust.pogoda === "snieg" ? "#ff7a1a" : "#f2f2f2")); // system wielu piłek, strefa rozgrzewki
     const tabR = tablicaReczna(); let tabRT = 0, tabRP: Postac | null = null; // ręczna tabliczka zmian (kierownik drużyny) — bez sędziego technicznego
     const pokazTabR = (sd: "dom" | "gosc", a: string, b: string) => { const kp = sztabLawki.find((x) => x.g.userData.sd === sd && x.g.userData.rolaSztabu === "kierownik"); if (!kp) return; kp.g.add(tabR.obj); tabR.obj.position.set(0, 2.05, 0.2); tabR.pokaz(a, b); tabRP = kp; tabRT = 5; };
@@ -1205,6 +1225,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         // murawa niszczy się w trakcie meczu (pola karne, środek): zużycie rośnie z minutą, szybciej na mokrym; sztuczna — bez zmian
         if (kd.murawa !== "sztuczna") { const dz = Math.min(1, (m.min ?? 0) / 90) * (ust.pogoda === "deszcz" ? 0.14 : ust.pogoda === "snieg" ? 0.1 : 0.06);
           materialyMurawy.forEach((mm, i) => ustawMurawe(mm, { zuzycie: Math.min(1, (zuzycieBaza[i] ?? 0) + dz) })); }
+        // czas LED w doliczonym czasie obu połów należy do ligi (Ekstraklasa, 1.–3. Liga): plansza ligi na bandach
+        if (opSt?.plan.ledDoliczonyLigi && oprR && ledDolPol !== m.polowa && ((m.polowa === 1 && m.min >= 45) || (m.polowa === 2 && m.min >= 90))) { ledDolPol = m.polowa; stad.ledy?.plansza(oprR.paleta.tlo, oprR.paleta.akcent, oprR.krotka, 50); }
         if (m.polowa !== ostPolowa) { ostPolowa = m.polowa; rozstawienie(); planszaBand(7); if (!ust.pusto && ust.widzowie > 0) { trybunaT = TRYBUNA_CZAS; trybunaSd = "dom"; } } // zmiana stron po przerwie / w dogrywce
         if (!powtAkcji) nowaSekwencja(); else powtAkcji.nowa = true; // nowa minuta w trakcie powtórki — odegramy ją po powrocie
         stanStrojow();
@@ -1284,7 +1306,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             }
           }
         }
-        for (const n of stad.siatki) n.scale.x = 1 + Math.sin(czas * (wybrz(n) > 1.5 ? 22 : 30)) * 0.08 * wybrz(n) * Math.max(0, celebracja - 2); // luźniejsza siatka faluje mocniej i wolniej
+        if (!siatkaPelna) for (const n of stad.siatki) n.scale.x = 1 + Math.sin(czas * (wybrz(n) > 1.5 ? 22 : 30)) * 0.08 * wybrz(n) * Math.max(0, celebracja - 2); // luźniejsza siatka faluje mocniej i wolniej
         if (celebracja <= 0) {
           if (cieszTest) { cieszTest = false; rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); } // pokaz cieszynki w studiu — bez powtórki
           else if (!m.karne && startPowtorki()) { /* powtórka także w trybie lekkim (bez głębi ostrości) */ } else { if (!m.karne) rozstawienie(); czekaNaKrok = true; stan.current.onKoniecSekwencji(); }
@@ -1514,7 +1536,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
                 if (!linieSp.grupa.visible) { linieVar[0].position.x = xo; linieVar[1].position.x = xn; linieVar.forEach((l) => (l.visible = true)); } varT = 3.5; varGestT = 3; }
             }
             if (z === "gol") {
-              if (wPowt) { for (const n of stad.siatki) n.scale.x = 1 + 0.08 * wybrz(n); }
+              if (siatkaPelna) trafienieSiatki(stad.siatki, pilka.position, czas, 0.7 + (sg.strzal ? 0.35 : 0.15) + Math.min(0.45, (DL / 2 - Math.abs(sg.a.x)) / 50)); // worek w miejscu trafienia
+              if (wPowt) { if (!siatkaPelna) for (const n of stad.siatki) n.scale.x = 1 + 0.08 * wybrz(n); }
               else {
                 stan.current.onGol?.();
                 const domGol = m.karne ? m.pilka.strona === "dom" : sg.p.x > 50; golSd = domGol ? "dom" : "gosc"; strzelec = sg.p.nosnik; celebracja = m.karne ? 1.3 : 4.2; celebrT = 0; // gwizdek: most3d (zdarzenie „gol”)
@@ -2051,6 +2074,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         dodaj(sedzia); asystenci.forEach(dodaj);
         cienie4.count = n; cienie4.instanceMatrix.needsUpdate = true;
       }
+      krokSiatek(stad.siatki, czas); opSt?.aktualizuj(czas, wyjscie, dt);
       stad.aktualizuj(czas, emD, { emG, doping: Math.min(1, doping * 1.4), dopingG: Math.min(1, dopingG * 1.4), takt: 2.1, och: Math.min(1, ochT), gwizdy: Math.min(1, gwizdyT) }); stad.ledy?.aktualizuj(dt);
       // trybuny: reżyser reakcji (otoczenieMeczu/rezyserTrybun) — kartki, karne, VAR, koniec; fala, latarki i wychodzenie wg szczebla
       { const r = rezTryb.krok(dt, m, { gra, celebracjaDom: golSd === "dom" && celebracja > 0 && celebracja < 1, akcjaPodBramka: Math.abs(pilka.position.x) > DL / 2 - 22, wieczor: !!(ust.noc || ust.wieczor || wieczor) });
@@ -2268,6 +2292,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (telefon) { const bez = jakosc <= 1; if (!cienStadionu) { const lista: THREE.Mesh[] = []; stad.grupa.traverse((o) => { const mm = o as THREE.Mesh; if (mm.isMesh && mm.castShadow && (mm.geometry?.index?.count ?? mm.geometry?.attributes.position?.count ?? 0) > 6000) lista.push(mm); }); cienStadionu = lista; }
         for (const mm of cienStadionu) mm.castShadow = !bez; }
       for (const mm of materialyMurawy) ustawMurawe(mm, { proste: jakosc <= 1 }); // murawa PBR: przy niskim FPS jedna skala darni, mniej szumu
+      opSt?.ustawJakosc(jakosc, !!ust.lekka); siatkaPelna = elementyWgJakosci(jakosc, !!ust.lekka).siatka === "pelna"; // łatka 1.11: oprawa stadionu i siatka wg poziomu
+      if (!siatkaPelna) krokSiatek(stad.siatki, Infinity); // zejście na niski poziom w trakcie reakcji — siatka wraca do kształtu
       osw?.ustawJakosc(jakosc); obiektyw?.jakosc(jakosc); pogStudio?.ustawJakosc(jakosc); // obraz TV: mapa cieni 2048/1024, wiązki i mgła, rozmycie ruchu i krople
       obiektyw?.rozmiar(W() * renderer.getPixelRatio(), H() * renderer.getPixelRatio());
     };
