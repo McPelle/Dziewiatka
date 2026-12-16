@@ -178,31 +178,32 @@ function GlowaObrotowa({ osoba, v, baza, rozmiar }: { osoba: OsobaSkanu; v: Reco
   useEffect(() => {
     let ok = true; setKlatki([]);
     (async () => {
-      const m = await zaladujTwarz3d(); const out: (string | null)[] = [];
+      const m = await zaladujTwarz3d(); const out: (string | null)[] = KATY.map(() => null);
       const stare = wygladOsoby(osoba.dna);
       try {
-        for (const k of KATY) {
+        // najpierw widok z przodu (od razu na ekranie), potem kolejne kąty na boki
+        for (const [n, j] of [4, 3, 5, 2, 6, 1, 7, 0, 8].entries()) {
           ustawWygladOsoby(osoba.dna, tylkoZmiany(v, baza));
-          out.push(await m.glowa3dWidok({ dna: osoba.dna, seed: `kz${osoba.dna}`, wiek: osoba.wiek, rola: osoba.rola, przezroczyste: true }, { obrot: k, rozmiar: 320 }));
+          out[j] = await m.glowa3dWidok({ dna: osoba.dna, seed: `kz${osoba.dna}`, wiek: osoba.wiek, rola: osoba.rola, przezroczyste: true }, { obrot: KATY[j], rozmiar: 320 });
           if (!ok) return;
-          if (out.length === 1 || out.length === KATY.length) setKlatki([...out]);
+          if (n === 0 || n === KATY.length - 1) setKlatki([...out]);
         }
       } finally { ustawWygladOsoby(osoba.dna, stare ?? null); }
     })().catch(() => undefined);
     return () => { ok = false; };
   }, [klucz, osoba.dna, osoba.wiek, osoba.rola]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!auto || klatki.length < KATY.length) return;
+    if (!auto || klatki.some((x) => !x)) return;
     let kier = 1; const t = setInterval(() => setI((x) => { if (x + kier >= KATY.length || x + kier < 0) kier = -kier; return x + kier; }), 260);
     return () => clearInterval(t);
-  }, [auto, klatki.length]);
+  }, [auto, klatki]);
   const start = useRef({ i: 4 });
   const pan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true, onMoveShouldSetPanResponder: () => true,
     onPanResponderGrant: () => { setAuto(false); setI((x) => { start.current.i = x; return x; }); },
     onPanResponderMove: (_, g) => setI(Math.max(0, Math.min(KATY.length - 1, start.current.i + Math.round(g.dx / 28)))),
   }), []);
-  const u = klatki[Math.min(i, klatki.length - 1)] ?? klatki[0];
+  const u = klatki[i] ?? klatki[4] ?? null;
   return (
     <View {...pan.panHandlers} style={[{ width: rozmiar, height: rozmiar, borderRadius: 12, backgroundColor: "#1a2432", alignItems: "center", justifyContent: "center", overflow: "hidden" }, web({ cursor: "grab", touchAction: "none", userSelect: "none", backgroundImage: "radial-gradient(circle at 50% 40%, #2b3a50, #111925)" })]}
       accessibilityLabel="Głowa 3D po skanie — przeciągnij, by obrócić">

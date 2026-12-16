@@ -2,6 +2,7 @@
 // jest u ludzi prawie biała — najlepszy wzorzec światła na samej twarzy), awaryjnie „szary świat” z twarzy; próbki odporne
 // (mediany, odcięcie odblasków i cieni). Wynik to wybory i suwaki NASZEGO edytora (palety gry), nie piksele zdjęcia.
 // Czysty TS: obraz jako tablica RGBA (bez DOM) — ta sama funkcja w przeglądarce, w testerze (Node) i w aplikacji natywnej.
+import { KALIBRACJA } from "./kalibracja";
 import { BREW_L_DOL, BREW_L_GORA, BREW_P_DOL, BREW_P_GORA, OKO_L, OKO_P, P, TECZOWKA_L, TECZOWKA_P } from "./punkty";
 
 export interface ObrazRGBA { szer: number; wys: number; dane: ArrayLike<number> }
@@ -55,12 +56,10 @@ function srednia(px: RGB[], a = 0.25, b = 0.75): RGB | null {
 }
 
 // ——— kalibracja (scripts/latka1171/tester.ts: te same pomiary na renderach NASZEJ głowy ze znanymi parametrami) ———
-/** Białko oka na renderze gry (liniowe RGB) — wzorzec balansu bieli i ekspozycji. */
-export const BIALKO_WZORZEC: RGB = [0.56, 0.52, 0.48];
 
 export interface Balans { mnoz: RGB; pewny: boolean; ekspozycja: number }
-/** Balans bieli i ekspozycja z białek oczu; gdy oczy za małe/zamknięte — z twarzy (szary świat na skórze, łagodnie). */
-export function balansBieli(o: ObrazRGBA, p: ArrayLike<number>): Balans {
+/** Białko oka (liniowe RGB, średnia najjaśniejszych mało nasyconych pikseli oka poza tęczówką) i liczba pikseli. */
+export function bialkoOka(o: ObrazRGBA, p: ArrayLike<number>): { kolor: RGB | null; n: number } {
   const px: RGB[] = [];
   for (const [oko, tecz] of [[OKO_P, TECZOWKA_P], [OKO_L, TECZOWKA_L]] as const) {
     const w = oko.map((i) => pkt(p, i)); const c = pkt(p, tecz[0]); const r = tecz.slice(1).reduce((s, i) => s + odl(pkt(p, i), c), 0) / 4;
@@ -70,13 +69,19 @@ export function balansBieli(o: ObrazRGBA, p: ArrayLike<number>): Balans {
   // twardówka: najjaśniejsze, mało nasycone piksele oka (bez rzęs, cieni powiek i tęczówki)
   const kand = px.filter((c) => Math.max(...c) - Math.min(...c) < 0.6 * Math.max(...c) + 0.01).sort((a, b) => lum(b) - lum(a));
   const gora = kand.slice(0, Math.max(1, Math.floor(kand.length * 0.35)));
-  if (gora.length >= 6) {
-    const s = srednia(gora, 0.1, 0.9)!;
+  return { kolor: gora.length >= 6 ? srednia(gora, 0.1, 0.9) : null, n: gora.length };
+}
+
+/** Balans bieli i ekspozycja z białek oczu; gdy oczy za małe/zamknięte — bez korekty (uwaga dla gracza). */
+export function balansBieli(o: ObrazRGBA, p: ArrayLike<number>): Balans {
+  const { kolor: s, n } = bialkoOka(o, p);
+  if (s) {
+    const BIALKO_WZORZEC = KALIBRACJA.bialko; // białko oka na renderze gry (liniowe RGB) — wzorzec balansu bieli i ekspozycji
     const L = lum(s), Lw = lum(BIALKO_WZORZEC);
     const eksp = Math.max(0.45, Math.min(2.6, Lw / Math.max(1e-4, L)));
     // barwa: korekta ograniczona (białko bywa lekko żółte/zaczerwienione — nie przesadzamy)
     const m = [0, 1, 2].map((j) => Math.max(0.8, Math.min(1.25, (BIALKO_WZORZEC[j] / Lw) / Math.max(1e-4, s[j] / L)))) as RGB;
-    return { mnoz: [m[0] * eksp, m[1] * eksp, m[2] * eksp], pewny: gora.length >= 20, ekspozycja: eksp };
+    return { mnoz: [m[0] * eksp, m[1] * eksp, m[2] * eksp], pewny: n >= 20, ekspozycja: eksp };
   }
   return { mnoz: [1, 1, 1], pewny: false, ekspozycja: 1 };
 }

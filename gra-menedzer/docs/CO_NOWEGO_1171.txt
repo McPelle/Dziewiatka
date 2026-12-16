@@ -1,0 +1,11 @@
+Skaner twarzy w kreatorach: zrób selfie albo wybierz zdjęcie z telefonu, a gra dopasuje do niego głowę 3D Twojej postaci
+Działa w kreatorze zawodnika, w kreatorze menedżera i przy tworzeniu zawodnika w karierze menedżera — to ten sam skaner
+Skaner ustawia kształt głowy, szczękę, brodę, kości policzkowe, nos, oczy, powieki, brwi i usta — łącznie 33 suwaki
+Odczytuje też karnację, kolor oczu, kolor włosów, linię włosów, grubość brwi i zarost, z korektą światła na zdjęciu
+Opcjonalne drugie zdjęcie z boku poprawia nos, brodę i czoło
+Podgląd: Twoje zdjęcie obok obracanej głowy 3D, przełącznik przed/po i wskaźnik dopasowania
+Po skanie wszystkie suwaki zostają do ręcznej poprawki, a „Cofnij” przywraca poprzedni wygląd
+Słabe zdjęcie albo brak twarzy? Dostaniesz jasną wskazówkę, co poprawić, a kreator działa jak dotąd
+Prywatność: zdjęcie nie opuszcza urządzenia i nie trafia do zapisu gry — zapisujemy tylko parametry twarzy
+W grze zawsze jest nasza twarz 3D — zdjęcie nie jest naklejane na model
+Skaner pobiera się przy pierwszym użyciu (ok. 8 MB) i potem działa bez internetu
