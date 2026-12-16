@@ -482,7 +482,7 @@ function WierszMeczu({ s, m, onPress }: { s: StanGry; m: MeczZawodnika; onPress?
       <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: kol, alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#0b1424", fontSize: 12, fontWeight: "900" }}>{m.rezultat}</Text></View>
       <Herb klub={klubPoNazwie(s, m.rywal)} rozmiar={22} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{m.wynik} {m.dom ? "vs" : "@"} {m.rywal}</Text>
+        <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{m.wynik}{m.karne ? ` (${m.karne})` : ""} {m.dom ? "vs" : "@"} {m.rywal}</Text>
         <Text style={[st.maly, { fontSize: 11.5 }]} numberOfLines={1}>{m.data} · {m.rozgrywki} · {ROLA_MECZU[m.rola].toLowerCase()}{m.minuty ? ` · ${m.minuty}'` : ""}{m.gole ? ` · ⚽${m.gole}` : ""}{m.asysty ? ` · 🅰${m.asysty}` : ""}</Text>
       </View>
       <Text style={{ color: kolorNoty(m.nota), fontSize: 17, fontWeight: "900", minWidth: 34, textAlign: "right", fontFamily: CZCIONKA }}>{m.nota != null ? PL(m.nota) : "—"}</Text>

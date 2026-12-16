@@ -11,7 +11,9 @@ import { budowaOsoby, czynnikiFizyczne, posturaZCiala, wplywBudowy, type BudowaC
 import { budowaRealna, liczbaBudowRealnych } from "../data/budowaRealna";
 import { dnaTla, haszDna, losDna, plecZImienia, type RolaOsoby } from "./dna";
 import { imieINazwisko } from "./odmiana";
-import { plecTla, wiekTla, type RolaTla } from "./generatorStarzenia"; // generator starzenia: wiek i płeć osób tła z DNA
+import { plecTla, wiekTla, type RolaTla } from "./generatorStarzenia";
+import { osobaSwiata } from "./ludzieSwiata/odczyt"; // łatka 1.6.7: trwali ludzie świata (kibice, stewardzi, policja, dziennikarze)
+import type { FunkcjaSwiata } from "./ludzieSwiata/typy"; // generator starzenia: wiek i płeć osób tła z DNA
 
 const pl = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const klamra = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
@@ -75,6 +77,26 @@ export function osobaTla(rola: "kibic" | "porzadkowy" | "policja", kontekst: str
   // (twarzParametry) i tłum na trybunach (kibic3d), bo liczony z tego samego DNA
   const wiek = wiekTla(dna, rolaDna as RolaTla);
   return { dna, plec, wiek, budowa: budowaOsoby({ id: `${kontekst}:${nr}`, dna }, rola, { wiek, plec }) };
+}
+
+/**
+ * Łatka 1.6.7 — postać sceny z rejestru ludzi świata (stały kibic, gniazdowy, ultras, steward, kierownik ochrony, policjant,
+ * fotoreporter): ta sama osoba (id, DNA) co sezon, wiek z rejestru (+1 co sezon) — twarz i ciało starzeją się przez wspólny
+ * generator. Gdy stanowisko nie ma trwałej osoby (więcej postaci niż etatów), osoba tła z DNA sceny jak dotąd (osobaTla).
+ */
+export function postacSwiata(s: StanGry | undefined, klubId: string, f: FunkcjaSwiata, nr: number, tlo: { rola: "kibic" | "porzadkowy" | "policja"; kontekst: string; nr: number; osoba: string; rolaDna?: RolaOsoby }): { dna: number; osoba: string; budowa: BudowaCiala; wiek: number; trwala: boolean } {
+  const o = s ? osobaSwiata(s, klubId, f, nr) : undefined;
+  if (o) {
+    const plec: "m" | "k" = o.plec === "K" ? "k" : "m";
+    const rb: RolaBudowy = f === "policjant" || f === "rzecznikPolicji" ? "policja" : f === "steward" || f === "kierownikOchrony" ? "porzadkowy" : "kibic";
+    return { dna: o.dna, osoba: o.id, budowa: budowaOsoby({ id: o.id, dna: o.dna }, rb, { wiek: o.wiek, plec }), wiek: o.wiek, trwala: true };
+  }
+  if (tlo.rolaDna && tlo.rolaDna !== "kibic" && tlo.rolaDna !== "steward" && tlo.rolaDna !== "policjant") {
+    const dna = dnaTla(tlo.rolaDna, tlo.kontekst, tlo.nr); const t = osobaTla(tlo.rola, tlo.kontekst, tlo.nr);
+    return { dna, osoba: tlo.osoba, budowa: t.budowa, wiek: t.wiek, trwala: false };
+  }
+  const t = osobaTla(tlo.rola, tlo.kontekst, tlo.nr);
+  return { dna: t.dna, osoba: tlo.osoba, budowa: t.budowa, wiek: t.wiek, trwala: false };
 }
 
 /** Mnożniki postury do profilWygladu(dna, rola, plec, cialo) — 3D zgodne ze statystykami. */

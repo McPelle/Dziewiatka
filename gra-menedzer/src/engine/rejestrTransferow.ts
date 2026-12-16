@@ -3,6 +3,7 @@
 // Pełna historia bez limitów; zapis zwięzły (krotki + słownik nazw klubów), żeby zapis gry był mały i szybki.
 import { imieINazwisko } from "./odmiana";
 import type { StanGry, Zawodnik } from "./types";
+import { reakcjaNaTransfer } from "./kibiceRelacje/transfer"; // łatka 1.9: transfer do klubu z kosą — reakcja kibiców (oba tryby)
 
 export type TypTransferu =
   | "kupno" | "wolny" | "wypozyczenie" | "powrot" | "klauzula" | "bosman" | "koniec" | "rozwiazanie"
@@ -107,6 +108,7 @@ export function zapiszTransfer(s: StanGry, z: Zawodnik | undefined, od: string |
   const o: "L" | "Z" = s.okres?.rodzaj === "zima" || (!s.okres && s.kolejka > 0 && s.kolejka >= Math.floor(n / 2) && !s.koniecSezonu) ? "Z" : "L";
   const d = s.okres ? "okres przygotowawczy" : s.koniecSezonu ? "po sezonie" : `${Math.min(n, s.kolejka + 1)}. kolejka`;
   dopisz(s, rej(s), { s: s.sezon, o, d, z: z.id, n: `${imieINazwisko(z)}`, p: z.poz, w: z.wiek, u: Math.floor(z.umiej), od, do: doK, t, k });
+  try { reakcjaNaTransfer(s, z, od, doK, t); } catch { /* reakcja kibiców nie blokuje transferu */ }
 }
 
 /** Transfery klubu w sezonie: przychodzący i odchodzący (wg nazwy klubu — także dla klubów, które zmieniły ligę). */

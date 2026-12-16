@@ -3,7 +3,7 @@
 // w scripts/kibice/zrodla.json. Bez importów modułów gry (tylko dane) — brak cykli.
 // Kolejność ważności: aktualna relacja z sieci (stan 2026) > dane ręczne/generatora województw; relacja oznaczona jako
 // „była” (zerwana zgoda, wygasła kosa) usuwa z gry parę tego samego typu i trafia do RELACJE_BYLE (opis w UI i na meczu).
-// Rezerwy dziedziczą relacje pierwszej drużyny (REZERWY_SIECI: rezerwa → pierwsza drużyna, z list klubów gry).
+// Łatka 1.9: tylko pierwsze drużyny — rezerwy (REZERWY_SIECI: rezerwa → pierwsza drużyna) nie mają relacji kibicowskich.
 import { RELACJE_SIECI, RELACJE_ZAGRANICZNE, DERBY_SIECI, REZERWY_SIECI, ALIASY_SIECI, type RelacjaSieci } from "./relacjeKibicowSiec";
 
 export { RELACJE_SIECI, RELACJE_ZAGRANICZNE, DERBY_SIECI, type RelacjaSieci };
@@ -30,7 +30,7 @@ export function stosujNazwy<T extends { a: string; b: string }>(lista: T[]): voi
   }
 }
 
-/** Relacje gry (RELACJE_KIBICOW): byłe usunięte, typy z sieci nadpisują stare, nowe dopisane, rezerwy dziedziczą. */
+/** Relacje gry (RELACJE_KIBICOW): byłe usunięte, typy z sieci nadpisują stare, nowe dopisane; tylko pierwsze drużyny (łatka 1.9). */
 export function stosujRelacje<T extends { a: string; b: string; typ: Typ; nazwa?: string }>(lista: T[]): void {
   stosujNazwy(lista);
   const akt = new Map(AKTUALNE.map((r) => [para(r.a, r.b), r] as const));
@@ -46,21 +46,11 @@ export function stosujRelacje<T extends { a: string; b: string; typ: Typ; nazwa?
     juz.add(k);
   }
   for (const r of AKTUALNE) if (!juz.has(para(r.a, r.b))) { juz.add(para(r.a, r.b)); lista.push({ a: r.a, b: r.b, typ: r.typ, nazwa: nazwaRelacji(r) } as T); }
-  // rezerwy: „Legia II Warszawa” ma relacje „Legia Warszawa” (z drugą stroną i z jej rezerwami)
-  const rez: Record<string, string[]> = {};
-  for (const [r, p] of Object.entries(REZERWY_SIECI)) (rez[p] ??= []).push(r);
-  const n = lista.length;
-  for (let i = 0; i < n; i++) {
-    const x = lista[i];
-    const ra = [x.a, ...(rez[x.a] ?? [])], rb = [x.b, ...(rez[x.b] ?? [])];
-    if (ra.length === 1 && rb.length === 1) continue;
-    for (const a of ra) for (const b of rb) {
-      const k = para(a, b);
-      if (a === b || juz.has(k)) continue;
-      juz.add(k); lista.push({ ...x, a, b });
-    }
-  }
+  // Łatka 1.9: relacje kibicowskie mają tylko PIERWSZE drużyny — rezerwy nie dziedziczą zgód/kos (wcześniej: dziedziczyły),
+  // a pary z drużyną rezerw z dawnych danych są usuwane (mecz rezerw to zwykły mecz albo lokalne derby miasta).
+  for (let i = lista.length - 1; i >= 0; i--) if (rezerwy(lista[i].a) || rezerwy(lista[i].b)) lista.splice(i, 1);
 }
+const rezerwy = (n: string) => n in REZERWY_SIECI || /(^|\s)(II|III)(\s|$)/.test(n);
 
 /** Listy zgód/kos w GRUPY_KIBICOW (tylko istniejące wpisy klubów): byłe usunięte, aktualne z sieci dopisane/przeniesione. */
 export function stosujGrupy(rec: Record<string, { zgody?: string[]; kosy?: string[] }>): void {

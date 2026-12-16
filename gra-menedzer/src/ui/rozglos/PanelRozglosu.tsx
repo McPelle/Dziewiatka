@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
+import type { WywiadR } from "../../engine/rozglos/typy";
 import {
   widokKadry, zatrzymajNaMecze, zwolnijNaKadre, widokMediow, rynkoskop, odpowiedzNaWywiad, opublikujWpis, ustawAutoMedia,
   widokSponsora, przyjmijOferteSponsora, odrzucOferteSponsora, zerwijUmoweSponsora, isoNaTxt, PROG_FANKLUBU,
@@ -14,6 +15,7 @@ import { zl } from "../../engine/losuj";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
 import { komunikat, potwierdz } from "../okna";
 import { CZCIONKA, K, st } from "../styl";
+import { Wywiad3D } from "./Wywiad3D"; // 1.15: wywiad w 3D (żywe postacie)
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
 const sezonTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -83,6 +85,7 @@ export function PanelMediow({ s, zid, odswiez, styl }: Props) {
   const w = widokMediow(s, zid);
   const r = rynkoskop(s, zid);
   const [ton, setTon] = useState<TonWpisu>("podziekowanie");
+  const [ostatni, setOstatni] = useState<{ w: WywiadR; odp: string } | null>(null);
   if (!w) return null;
   const czeka = w.gracz ? w.czeka : null;
   return (
@@ -103,14 +106,20 @@ export function PanelMediow({ s, zid, odswiez, styl }: Props) {
       </Sekcja>
       {czeka ? (
         <Sekcja tytul={`Wywiad: ${czeka.redakcja} (${czeka.mecz})`} ikona="🎤" styl={styl}>
+          <Wywiad3D s={s} zid={zid} wywiad={czeka} />
           <Text style={[st.tekst, { fontStyle: "italic" }]}>{czeka.reporter}: „{czeka.pytanie}”</Text>
           {czeka.opcje.map((o) => (
-            <Pressable key={o.ton} onPress={() => { const b = odpowiedzNaWywiad(s, zid, czeka.id, o.ton); komunikat(b ?? "Wywiad poszedł w świat."); odswiez?.(); }} accessibilityRole="button" style={[st.przyciskMaly, { marginTop: 6 }]}>
+            <Pressable key={o.ton} onPress={() => { setOstatni({ w: czeka, odp: o.tekst }); const b = odpowiedzNaWywiad(s, zid, czeka.id, o.ton); komunikat(b ?? "Wywiad poszedł w świat."); odswiez?.(); }} accessibilityRole="button" style={[st.przyciskMaly, { marginTop: 6 }]}>
               <Text style={[st.przyciskMalyTekst, { textAlign: "left" }]}>{NAZWA_TONU_WYWIADU[o.ton]}</Text>
               <Text style={[st.maly, { color: K.tekst, marginTop: 2 }]}>„{o.tekst}”</Text>
             </Pressable>
           ))}
           <Text style={[st.maly, { marginTop: 4 }]}>Bez odpowiedzi w ciągu kilku dni wypowie się za Ciebie agent.</Text>
+        </Sekcja>
+      ) : ostatni ? (
+        <Sekcja tytul={`Wywiad: ${ostatni.w.redakcja} (${ostatni.w.mecz})`} ikona="🎤" styl={styl}>
+          <Wywiad3D s={s} zid={zid} wywiad={ostatni.w} odpowiedz={ostatni.odp} />
+          <Text style={[st.tekst, { fontStyle: "italic" }]}>„{ostatni.odp}”</Text>
         </Sekcja>
       ) : null}
       {w.gracz ? (

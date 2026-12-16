@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.join(GRA, "scripts/wojewodztwa"))
 sys.path.insert(0, os.path.join(GRA, "scripts/oryginaly"))
 sys.path.insert(0, os.path.join(GRA, "scripts/herby-audyt-tla"))
 from siec import DANE, _klucz, wczytaj, zapisz  # noqa: E402
-from herby import _premul_resize, zapisz as zapisz_png  # noqa: E402
+from herby import _premul_resize, bez_dziur, zapisz as zapisz_png  # noqa: E402
 from wytnij_tlo import biel, kolor  # noqa: E402
 from audyt import ocena  # noqa: E402
 
@@ -108,6 +108,7 @@ def przetworz(b: bytes, svg: bool) -> tuple[Image.Image | None, str]:
     im2, jak = bez_tla(im)
     if im2 is None:
         return None, jak
+    im2 = bez_dziur(im2)  # białe pola wewnątrz herbu, przezroczyste w źródle albo wycięte z tłem — wracają jako biel
     a = kadr(np.array(im2))
     if a is None:
         return None, "pusty"

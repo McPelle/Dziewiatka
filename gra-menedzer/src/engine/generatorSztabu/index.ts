@@ -14,3 +14,4 @@ export { personelNowySezon } from "./nowySezon";
 export { obsadaLawki, osobySztabuLawki, personelKlubu, jakoscGreenkeepera, jakoscKoordynatora, mnoznikIncydentow, jakoscRzecznika, jakoscKierownika, bonusSfgSztabu, type MiejsceLawki } from "./efekty";
 export { GRUPY, awanseKadryAkademii, grupaWieku, grupyKlubu, kadraAkademii, kursTreneraGrupy, mnoznikGrupy, spelnia as spelniaGrupy, wplywGrupy, wymaganaGrupy } from "./akademiaKadra";
 export type { GrupaMlodziezowa, TrenerGrupy } from "./akademiaKadra";
+export { kartaSztabu, licencjaOsobno, terminySztabu, osobaSztabuMeczu, prowadzacyLawke, trenerGrupyZawodnika, type WierszSztabu, type TerminSztabu, type KanalWplywu, type RolaSztabuMeczu } from "./sztabWGrze";

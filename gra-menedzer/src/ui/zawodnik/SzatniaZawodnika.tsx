@@ -14,6 +14,8 @@ import { imieINazwisko } from "../../engine/odmiana";
 import { Sekcja } from "../komponenty";
 import { PanelSzatni } from "../szatnia/PanelSzatni";
 import { RozmowaWidok } from "../szatnia/RozmowaWidok";
+import { Rozmowa3DScena } from "../szatnia/Rozmowa3DScena"; // 1.15: rozmowa z trenerem w 3D (wspólna z menedżerem)
+import { KartaSztabu } from "../sztab/KartaSztabu"; // 1.15: sztab szkoleniowy klubu (wspólna karta)
 import { komunikat } from "../okna";
 import { K, st, CZCIONKA } from "../styl";
 
@@ -75,6 +77,7 @@ export function SzatniaZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => vo
           {wynik ? (
             <View style={[st.karta, { marginHorizontal: 0, marginTop: 10, borderColor: DEC_KOLOR[wynik.w.decyzja] }]}>
               <Text style={{ color: DEC_KOLOR[wynik.w.decyzja], fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>{DEC_NAZWA[wynik.w.decyzja]} · {wynik.p}</Text>
+              {wynik.w.rozmowa?.length ? <Rozmowa3DScena s={s} zid={z.id} linie={wynik.w.rozmowa} decyzja={wynik.w.decyzja} trenerNazwa={s.trener} /> : null}
               {wynik.w.rozmowa?.length ? <RozmowaWidok linie={wynik.w.rozmowa} kto={{ zawodnik: "Ty", trener: s.trener || "Trener" }} /> : <Text style={[st.tekst, { marginTop: 4, fontStyle: "italic" }]}>„{wynik.w.odpowiedz}”</Text>}
               {wynik.w.skutki.map((x, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: 3 }]}>• {x}</Text>)}
             </View>
@@ -83,6 +86,7 @@ export function SzatniaZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => vo
           {historia.slice(0, 5).map((h, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}><Text style={{ color: DEC_KOLOR[h.decyzja], fontWeight: "800" }}>{DEC_NAZWA[h.decyzja].toLowerCase()}</Text> · {h.temat} — „{h.tekst}”</Text>)}
         </>)}
       </Sekcja>
+      {z.klubId ? <KartaSztabu s={s} klubId={z.klubId} junior={z.id} /> : null}
       <PanelSzatni s={s} zid={z.id} dodatki={{
         relacje: koledzy.length ? (
           <View style={{ marginTop: 10 }}>

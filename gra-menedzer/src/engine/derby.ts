@@ -79,7 +79,7 @@ export function jestPrzyjazn(s: StanGry, domId: string, goscId: string): string 
   const a = s.kluby[domId]?.nazwa, b = s.kluby[goscId]?.nazwa;
   if (!a || !b) return null;
   const dyn = relacjaDyn(s, a, b);
-  if (dyn) return dyn.typ === "kosa" ? null : `Nowy układ kibicowski ${a} – ${b}`;
+  if (dyn) return dyn.typ === "kosa" ? null : dyn.typ === "zgoda" ? `Nowa zgoda kibicowska ${a} – ${b}` : `Nowy układ kibicowski ${a} – ${b}`;
   const ix = indeks(), para = parA(a, b);
   const p = ix.przyjaznie.get(para); if (p != null) return p;
   const z = ix.zgoda.get(para); if (z) return z.nazwa ?? (z.typ === "zgoda" ? `Zgoda kibicowska ${a} – ${b}` : `Układ kibicowski ${a} – ${b}`);

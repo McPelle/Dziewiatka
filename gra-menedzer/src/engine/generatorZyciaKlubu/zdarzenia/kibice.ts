@@ -7,6 +7,8 @@
 import type { SzczebelZycia } from "../typy";
 import { cz, duza, gora, gosc, kw, odmL, rola, zl, zRywalem } from "./pomoc";
 import type { DefZd } from "./typy";
+import { relacjaZNajblizszym } from "../../kibiceRelacje/siec";
+import { osobaSwiata } from "../../ludzieSwiata/odczyt";
 
 const GORA: SzczebelZycia[] = ["elita", "centralny"];
 const SREDNI: SzczebelZycia[] = ["elita", "centralny", "trzecia"];
@@ -101,4 +103,15 @@ export const ZD_KIBICE: DefZd[] = [
     tekst: (x, los) => { const k = rola(x, "kronikarz") ?? rola(x, "rzecznik"); return `${k ? duza(k.potocznie) : "Kronikarz"} ${cz(k, "przygotował", "przygotowała")} program meczowy: ${los.z(["sylwetka kapitana i tabela", "wywiad z najstarszym zawodnikiem", "historia meczów z dzisiejszym rywalem", "krzyżówka dla dzieci"])}. ${los.z(["Druk w szkole — 100 egzemplarzy.", "Za darmo przy wejściu.", "Rozchodzi się w kwadrans."])}`; } },
   { kod: "kibiceLotnisko", kat: "kibice", ikona: "osoby", sz: GORA, cd: 300, waga: (x) => (x.c.seria >= 4 ? 0.6 : 0), ef: { trybuny: 3 },
     tekst: (x, los) => `Po zwycięstwie na wyjeździe kibice czekali na drużynę ${los.z(["pod stadionem po północy", "na stacji benzynowej przy obwodnicy", "przed bazą treningową"])} — zimne ognie i szaliki. ${los.z(["Zawodnicy wysiedli przybić piątki.", "Kapitan podziękował przez megafon.", "Trener: „Tego się nie zapomina”."])}` },
+  // Łatka 1.9 — relacje kibiców pierwszych drużyn (zgoda / układ / kosa z najbliższym rywalem); ludzie z engine/ludzieSwiata.
+  { kod: "zgodaPrzyjazd", kat: "kibice", ikona: "osoby", sz: NIE_GMINNY, cd: 60,
+    waga: (x) => { if (x.c.dniDoMeczu == null || x.c.dniDoMeczu > 5) return 0; const r = relacjaZNajblizszym(x.s, x.k.id); return r && r.typ !== "kosa" ? 1.6 : 0; }, wazne: 3, ef: { trybuny: 3 },
+    tekst: (x, los) => { const r = relacjaZNajblizszym(x.s, x.k.id); if (!r || r.typ === "kosa") return null; const ryw = x.s.kluby[r.rywalId]; if (!ryw) return null;
+      const ko = osobaSwiata(x.s, x.k.id, "kierownikOchrony"); const g = osobaSwiata(x.s, x.k.id, "gniazdowy");
+      return `Przed meczem ${zRywalem(x)}: ${r.typ === "zgoda" ? "zgoda" : "układ"} kibiców${r.sojusz ? ` (sojusz ${r.sojusz.join(" – ")})` : ""}. ${r.uSiebie ? `Kibice ${ryw.nazwa} zapowiadają przyjazd i wspólny doping` : "Nasi kibice jadą w gości do zaprzyjaźnionej trybuny"} — ${los.z(["sektory będą mieszane", "szaliki obu klubów obok siebie", "wspólny transparent przyjaźni na płocie"])}.${g ? ` ${g.imie} ${g.nazwisko} uzgadnia doping z gniazdowym drugiej strony.` : ""}${ko && r.uSiebie ? ` ${ko.imie} ${ko.nazwisko} (ochrona): „Mniej ludzi przy płocie, więcej na wejściach”.` : ""}`; } },
+  { kod: "kosaOdprawa", kat: "stadion", ikona: "tarcza", sz: NIE_GMINNY, cd: 60,
+    waga: (x) => { if (x.c.dniDoMeczu == null || x.c.dniDoMeczu > 4) return 0; const r = relacjaZNajblizszym(x.s, x.k.id); return r?.typ === "kosa" ? 1.8 : 0; }, wazne: 3, ef: { trybuny: 1 },
+    tekst: (x, los) => { const r = relacjaZNajblizszym(x.s, x.k.id); if (r?.typ !== "kosa") return null;
+      const ko = osobaSwiata(x.s, x.k.id, "kierownikOchrony"), rz = osobaSwiata(x.s, x.k.id, "rzecznikPolicji");
+      return `Odprawa przed meczem podwyższonego ryzyka ${zRywalem(x)} (kosa kibiców): ${ko ? `${ko.imie} ${ko.nazwisko} (ochrona)` : "kierownik ochrony"}${rz ? `, ${rz.imie} ${rz.nazwisko} (rzecznik policji)` : ", policja"} i delegat ustalają ${los.z(["osobne wejścia i trasę przejścia kibiców gości", "dodatkowych stewardów przy sektorze gości", "zakaz sprzedaży alkoholu i kontrolę przy bramach", "eskortę kibiców gości z dworca"])}. ${r.uSiebie ? "Sektor gości w klatce, monitoring na całej trybunie." : "Nasi kibice jadą pod eskortą policji."}`; } },
 ];

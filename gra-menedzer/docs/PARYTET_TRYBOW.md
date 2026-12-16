@@ -232,6 +232,9 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcje 5 i 15)
 | Kibice, oprawy, flagi, przyśpiewki, zadyma (`kibice.ts`, `oprawy.ts`, `flagi.ts`, `flagiRealne.ts`, `przyspiewki.ts`, `zadyma.ts`, `generatorKibicow/`, `akcjeKatalog.ts`) | tak (przyśpiewka o zawodniku) | działa (`kibice.ts`, `oprawy.ts`, `przyspiewki.ts`, `zadyma.ts` w `ui/MeczNaZywo.tsx`; decyzje przy zadymie podejmuje klub — przyciski ukryte) | nic | A–Z |
 | Popularność zawodnika wśród kibiców | tak | czeka na 1.10 | podstawowa popularność i fan-klub już liczy `engine/rozglos/kibice.ts` (2.0.4); pamięć kibiców i reakcje trybun — łatka kibiców 1.10 | 1.10 |
 | Pamięć kibiców (`trudnosc/smaczki.ts: pamiecKibicow`) | częściowo | działa (na trenera AI) | wersja dla zawodnika | 2.0.4 |
+| Ludzie świata: kibice (gniazdowy, ultrasi, stali), stewardzi i kierownik ochrony, policja, dziennikarze, fotoreporter, prezes, działacze, spiker (`ludzieSwiata/`, łatka 1.6.7) | tak: te same osoby w meczu, rozmowach i 3D, starzeją się co sezon | działa (`dalejDzien`, `nowySezon: ludzieNowySezon`, `ui/zapis.ts`; parytet: tester parytetu trybów, sekcja 17) | nic | — |
+| Relacje kibiców pierwszych drużyn: zgody, układy, kosy (`kibiceRelacje/`, łatka 1.9) | tak: kategoria meczu, służby, reakcja trybun na transfer | działa (`sezon.ts: profilKibicowMeczu`, `rejestrTransferow.ts: reakcjaNaTransfer`, `ui/zapis.ts`; sekcja 18) | nic | — |
+| Trybuny: rozróby i kary, oprawy bez powtórzeń, wędrująca oprawa, sankcje UEFA (`trybunyKibicow/`, `ui/TrybunyKibicow.tsx`, łatka 1.10) | tak | działa (w tle przez `dalejDzien` i `nowySezon`; widok w karcie klubu w zakładce „Świat”; sekcja 19) | nic | — |
 
 ## 18. Sponsorzy i finanse
 
@@ -669,16 +672,18 @@ Tylko w kreatorze klubu: własny plik herbu (PNG). Zawodnik nie ma zdjęcia z pl
 
 ## Podsumowanie liczbowe
 
-Policzone skryptem z tabel powyżej: 204 elementy w 27 obszarach (tester parytetu liczy je ponownie i porównuje z tą tabelą).
+Policzone skryptem z tabel powyżej: 204 elementy inwentaryzacji A–Z + 3 wiersze łatek kibiców = 207 w 27 obszarach (tester parytetu liczy je ponownie i porównuje z tą tabelą).
 
-**Stan w karierze zawodnika po A–Z (etap 2):**
+Scalenie łatek 1.6.7, 1.9 i 1.10 (paczka 1.12.1) dopisało w obszarze 17 trzy wiersze „działa” (ludzie świata, relacje kibiców, trybuny) — razem 207 wierszy.
+
+**Stan w karierze zawodnika po A–Z (etap 2) i scaleniu łatek kibiców:**
 
 | stan | liczba |
 |---|---|
-| działa | 195 |
+| działa | 198 |
 | nie dotyczy | 7 |
 | czeka na 1.10 | 2 |
-| **razem** | **204** |
+| **razem** | **207** |
 
 Przed A–Z (po 2.0.0): działa 67, częściowo 49, brak 88. Domknięte w A–Z: 128 z 137 (etap 1: 106, etap 2 po scaleniu 2.0.4/2.0.5/1.12: 22); 7 „nie dotyczy”, 2 czeka na 1.10.
 

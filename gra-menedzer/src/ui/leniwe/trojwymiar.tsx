@@ -14,6 +14,8 @@ import type * as Osr from "../three/osrodek/Osrodek3D";
 import type * as Trofea from "../three/Trofea3D";
 import type * as Prez from "../three/Prezentacja3D";
 import type * as Konf from "../Konferencja";
+import type * as Konf3 from "../three/Konferencja3D";
+import type * as Rozm3 from "../three/Rozmowa3D";
 import type * as Rozm from "../Rozmowa";
 import type * as Muz from "../Muzeum";
 import type * as Kar from "../KarieraTrenera";
@@ -60,6 +62,10 @@ export const Osrodek3D = leniwy<Props<typeof Osr.Osrodek3D>>(() => import("../th
 // ——— trofea, prezentacja nowego zawodnika ———
 export const Feta3D = leniwy<Props<typeof Trofea.Feta3D>>(() => import("../three/Trofea3D").then((m) => m.Feta3D), { zastepczy: () => <Wczytywanie /> });
 export const Prezentacja3D = leniwy<Props<typeof Prez.Prezentacja3D>>(() => import("../three/Prezentacja3D").then((m) => m.Prezentacja3D), { zastepczy: () => <Wczytywanie /> });
+
+// ——— 1.15: sceny rozmów 3D w panelach (wywiad zawodnika, rozmowa z trenerem w karierze zawodnika) ———
+export const Konferencja3DLeniwa = leniwy<Props<typeof Konf3.Konferencja3D>>(() => import("../three/Konferencja3D").then((m) => m.Konferencja3D), { zastepczy: () => <Wczytywanie /> });
+export const Rozmowa3DLeniwa = leniwy<Props<typeof Rozm3.Rozmowa3D>>(() => import("../three/Rozmowa3D").then((m) => m.Rozmowa3D), { zastepczy: () => <Wczytywanie /> });
 
 // ——— całe ekrany z 3D (okna): kawałek pobiera się, gdy okno pierwszy raz ma się otworzyć ———
 export const KonferencjaEkran = leniwy<Props<typeof Konf.KonferencjaEkran>>(() => import("../Konferencja").then((m) => m.KonferencjaEkran), { ladujGdy: (p) => !!p.s.konferencja });

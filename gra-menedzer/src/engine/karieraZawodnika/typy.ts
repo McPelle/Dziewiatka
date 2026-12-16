@@ -54,6 +54,7 @@ export interface MeczZawodnika {
   dom: boolean;
   wynik: string;               // „2:1” (z perspektywy drużyny zawodnika)
   rezultat: "W" | "R" | "P";
+  karne?: string;              // puchar rozstrzygnięty w karnych: „k. 4:3” (wynik = z boiska)
   rola: "XI" | "zLawki" | "lawka" | "pozaKadra" | "niedostepny";
   minuty: number;
   gole: number;

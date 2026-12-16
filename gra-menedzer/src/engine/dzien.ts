@@ -1,4 +1,5 @@
 import { zapewnijDna } from "./dna";
+import { zapewnijLudziSwiata } from "./ludzieSwiata";
 import { dryfMorale } from "./szatnia/nastroj";
 import { dzienGry } from "./szatnia/stan";
 import { rozglosDnia } from "./rozglos/dzien";
@@ -202,6 +203,7 @@ function odnowaMD1(s: StanGry): void {
 function dalejDzienRdzen(s: StanGry): boolean {
   const osoby = Object.values(s.zawodnicy ?? {}); // jedna lista dla strażników (żaden z nich nie dodaje ani nie usuwa zawodników)
   zapewnijUmiejetnosci(s, osoby); zarejestrujFormacjeWlasne(s); // umiejętności szczegółowe (nowi zawodnicy, zmiany z edytora) + własne formacje
+  try { zapewnijLudziSwiata(s); } catch { /* łatka 1.6.7: ludzie świata (nowa liga / stary zapis) — przed strażnikiem DNA */ }
   zapewnijDna(s as any, osoby); // nowe osoby (juniorzy, transfery, nowi pracownicy) od razu dostają własne DNA wyglądu (dzień bez nowych osób — szybka ścieżka)
   zapewnijBudowe(s, { lista: osoby }); // nowe osoby — wzrost i waga (engine/budowaGra.ts)
   zapewnijBiografie(s, osoby); // generatorKarier: każdy nowy zawodnik (junior, regen, wolny, nowe województwo) dostaje biografię

@@ -67,3 +67,32 @@ export function numeryKadry(lista: readonly { nr?: number; poz?: string }[]): nu
   lista.forEach((z, i) => { if (out[i] == null) out[i] = wolny([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26]); });
   return out as number[];
 }
+
+/** Numery na koszulkach w meczu (łatka 1.15 — mecz 3D, podgląd składu): numery STAŁE → numer zawodnika z kadry (bez dubli —
+ *  numeryKadry); numery MECZOWE (ligi ZPN bez stałej numeracji, uchwała PZPN IX/140 § 11: koszulki ponumerowane zgodnie
+ *  z protokołem) → komplet 1–18 wg protokołu: bramkarz pierwszej jedenastki 1, pozostali z jedenastki 2–11 w kolejności
+ *  protokołu, rezerwowi od 12 (rezerwowy bramkarz — pierwszy wolny od 12, zwyczajowo 12). Zwraca mapę id → numer. */
+export function numeryMeczowe(n: Pick<NadrukiDruzyny, "numery" | "zakres"> | undefined, start: readonly string[], lawka: readonly string[], kadra: (id: string) => { numer?: number; poz?: string } | undefined): Map<string, number> {
+  const out = new Map<string, number>();
+  const ids = [...start, ...lawka.filter((x) => !start.includes(x))];
+  if (!n || n.numery === "stale") {
+    const nr = numeryKadry(ids.map((id) => { const z = kadra(id); return { nr: z?.numer, poz: z?.poz }; }));
+    ids.forEach((id, i) => out.set(id, nr[i]));
+    return out;
+  }
+  const brS = start.find((id) => kadra(id)?.poz === "BR");
+  if (brS) out.set(brS, 1);
+  let nr = 2;
+  for (const id of start) if (id !== brS) out.set(id, Math.min(n.zakres[1], nr++));
+  nr = Math.max(12, nr);
+  for (const id of lawka) if (!out.has(id)) out.set(id, nr <= n.zakres[1] ? nr++ : n.zakres[1]);
+  return out;
+}
+
+/** Czy zawodnik nosi śliniak (przód pod kołnierzykiem) w tych rozgrywkach (łatka 1.15 — mecz 3D per zawodnik).
+ *  STS Puchar Polski i Superpuchar: logo rozgrywek ze znakiem sponsora-bukmachera — nie u niepełnoletnich (generatorNaszywek,
+ *  ustawa o grach hazardowych). Betclic 1.–3. Liga 2026/27: podręcznik nie zawiera zakazu dla niepełnoletnich (w 2025/26 był). */
+export function sliniakUZawodnika(rodzaj: string, wiek: number | undefined): boolean {
+  if ((rodzaj === "pucharPolski" || rodzaj === "superpuchar") && (wiek ?? 99) < 18) return false;
+  return true;
+}
