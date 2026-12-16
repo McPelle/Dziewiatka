@@ -1,5 +1,5 @@
 {
-  "cli": { "version": ">= 12.0.0", "appVersionSource": "remote" },
+  "cli": { "version": ">= 12.0.0", "appVersionSource": "local" },
   "build": {
     "beta": {
       "channel": "beta",
@@ -8,12 +8,17 @@
       "ios": { "simulator": false }
     },
     "preview": {
-      "android": { "buildType": "apk" },
-      "distribution": "internal"
+      "distribution": "internal",
+      "android": { "buildType": "apk", "gradleCommand": ":app:assembleRelease" },
+      "env": { "EXPO_NO_TELEMETRY": "1" }
+    },
+    "ios-preview": {
+      "distribution": "internal",
+      "ios": { "simulator": false, "resourceClass": "default" },
+      "env": { "EXPO_NO_TELEMETRY": "1" }
     },
     "production": {
-      "android": { "buildType": "app-bundle" },
-      "autoIncrement": true
+      "android": { "buildType": "app-bundle" }
     }
   },
   "submit": { "production": {} }

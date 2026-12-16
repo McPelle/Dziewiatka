@@ -58,7 +58,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
   const [diag, setDiag] = useState(false);
   const [api, setApi] = useState<ApiZwiedzania | null>(null); // zwiedzanie (podgląd poza tłem menu)
   const [pelny, setPelny] = useState(false);
-  useEffect(() => { if (!pelny || typeof window === "undefined") return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setPelny(false); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [pelny]);
+  useEffect(() => { if (!pelny || typeof document === "undefined") return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setPelny(false); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [pelny]);
   const etap = useRef("czeka na start");
   const info = useRef({ gpu: "?", w: 0, h: 0, klatki: 0, blad: "" });
   const [, przerysuj] = useState(0);

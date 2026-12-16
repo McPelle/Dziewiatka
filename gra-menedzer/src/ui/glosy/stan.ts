@@ -73,7 +73,8 @@ export function kontekstAudio(): AudioContext | null {
   return ctxAudio;
 }
 // przy pierwszych dotknięciach: odblokuj dźwięk i rozgrzej silnik w tle (wczytanie modeli trwa kilka sekund)
-if (typeof window !== "undefined" && glosyAktywne()) {
+// 1.18: w aplikacji natywnej `window` istnieje (alias global), ale bez addEventListener — osłona przez document
+if (typeof document !== "undefined" && typeof window.addEventListener === "function" && glosyAktywne()) {
   const odblokuj = () => { kontekstAudio(); void silnikGlosow().then((m) => m.rozgrzej()).catch(() => undefined); };
   for (const ev of ["touchend", "click", "keydown"]) window.addEventListener(ev, odblokuj, { once: true, passive: true });
 }

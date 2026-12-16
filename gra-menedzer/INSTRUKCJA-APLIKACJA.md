@@ -1,3 +1,5 @@
+> Aplikacja do pobrania (APK na Androida, opcje dla iPhone'a bez sklepu): zobacz **docs/APLIKACJE.md** (łatka 1.18).
+
 # Jak zbudować i zainstalować grę na telefonie (wersja BETA)
 
 Gra „Dziewiątka: Piłkarski Świat" jest napisana w Expo (React Native) i jest **w całości po polsku**.

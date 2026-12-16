@@ -21,7 +21,7 @@ export function PodgladMurawy3D(p: PropsPodgladu) {
   const kat = useRef({ a: 0.0, reka: false, x0: 0, a0: 0 });
 
   useEffect(() => {
-    const el = host.current as HTMLElement | null; if (!el || typeof window === "undefined") return;
+    const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "low-power" }); } catch { setBlad(true); return; }
     const lekka = lekkaGrafika();

@@ -40,3 +40,12 @@ yarn-error.*
 /ios
 /android
 __pycache__/
+
+# 1.18 aplikacje natywne: klucz podpisu i hasła NIGDY do repo (scripts/aplikacje/zbuduj-apk.sh trzyma je w ~/.dziewiatka-klucze)
+*.keystore
+keystore.properties
+klucze-aplikacji/
+/build-aplikacji/
+*.apk
+*.aab
+*.ipa
