@@ -111,6 +111,27 @@ export function kolorSztabu(barwy: [string, string], zawodnicy: string[], sedzio
   return { kolor: ok, dodatek: dod };
 }
 
+// ——— łatka 1.12: preferencje stroju trenera gracza z kreatora menedżera (rejestr po id osoby — „trener-moj”) ———
+/** Strój na ławkę wybrany w kreatorze menedżera. „auto” = jak dotąd (szczebel, osoba, pogoda). */
+export interface PreferencjaStrojuTrenera { gora: "auto" | "garnitur" | "dres" | "kurtka" | "plaszcz"; czapka: "auto" | "brak" | "zimowa" | "z daszkiem"; szalik: "auto" | "tak" | "nie" }
+const PREF_STROJU = new Map<string, PreferencjaStrojuTrenera>();
+export function ustawPreferencjeStrojuTrenera(id: string, p: PreferencjaStrojuTrenera | null | undefined) { if (p) PREF_STROJU.set(id, { ...p }); else PREF_STROJU.delete(id); }
+export const preferencjeStrojuTrenera = (id: string) => PREF_STROJU.get(id);
+/** Nakłada preferencję na ubiór z generatora: wybór gracza wygrywa, ale pogoda dalej ma głos — w deszczu i mrozie dres
+ *  zamienia się w kurtkę sztabu (tak jak u każdego trenera), w upale garnitur/płaszcz traci marynarkę (polo). */
+function zPreferencja(ub: UbiorSztabu, p: PreferencjaStrojuTrenera, T: number, deszcz: boolean, upal: boolean, kolory: { kolor: string; dodatek: string }, id: string): UbiorSztabu {
+  const o: UbiorSztabu = { ...ub, akcesoria: [...ub.akcesoria] };
+  const formalny = ["#1c1f26", "#2b2f38", "#14161b", "#3a3530"][h32(id) % 4];
+  if (p.gora === "garnitur") Object.assign(o, upal ? { gora: "polo", kolor: kolory.kolor, herb: true } : { gora: "garnitur", kolor: formalny, spodnie: "#1c1f26", herb: false, krawat: o.krawat ?? kolory.dodatek });
+  else if (p.gora === "plaszcz") Object.assign(o, upal ? { gora: "polo", kolor: kolory.kolor, herb: true } : { gora: "plaszcz", kolor: formalny, spodnie: "#1c1f26", herb: false });
+  else if (p.gora === "dres") Object.assign(o, deszcz || T < 2 ? { gora: "kurtkaSztabu" } : upal ? { gora: "polo" } : { gora: "dres" }, { kolor: kolory.kolor, spodnie: kolory.kolor, herb: true });
+  else if (p.gora === "kurtka") Object.assign(o, { gora: upal ? "polo" : "kurtkaSztabu", kolor: kolory.kolor, spodnie: kolory.kolor, herb: true });
+  if (o.gora !== "garnitur") delete o.krawat;
+  if (p.czapka !== "auto") o.czapka = p.czapka;
+  if (p.szalik !== "auto") o.szalik = p.szalik === "tak";
+  return o;
+}
+
 /** Ubiór członka sztabu. Trener w Ekstraklasie i pucharach UEFA: garnitur albo płaszcz (z osoby i pogody), część w dresie
  *  klubowym; w niższych ligach dres klubowy / kurtka. Asystenci, trener bramkarzy, analityk: dres lub kurtka sztabu. Lekarz i
  *  fizjoterapeuta: kamizelka (zawodowe rozgrywki) albo kurtka sztabu z napisem i torba medyczna. Kierownik: kurtka sztabu, notatnik. */
@@ -140,6 +161,8 @@ export function ubiorSztabu(osoba: OsobaUbioru, rola: RolaSztabuLawki, w: Warunk
   else { ub = baza(zimno || deszcz ? "kurtkaSztabu" : upal ? "polo" : "dres"); if (rola === "asystent" && u(osoba.id, "notes") < 0.6) ub.akcesoria = reg.tablet && u(osoba.id, "tab") < 0.4 ? ["tablet"] : ["notatnik"]; }
   if (deszcz && (rola === "trener" || rola === "kierownik") && ub.gora !== "plaszcz" && ub.gora !== "kurtkaSztabu" && ub.gora !== "kurtkaMedyczna") { ub.gora = "kurtkaSztabu"; ub.kolor = kolory.kolor; ub.herb = true; delete ub.krawat; }
   if (T < -2 && rola !== "trener") ub.akcesoria.push("koc");
+  const pref = rola === "trener" ? PREF_STROJU.get(osoba.id) : undefined;
+  if (pref) ub = zPreferencja(ub, pref, T, deszcz, upal, kolory, osoba.id);
   if (ub.gora === "kamizelkaMedyczna" || ub.gora === "kurtkaMedyczna") ub.zrodla = [...zr]; // oznaczenie personelu medycznego: praktyka (UEFA art. 57.01 — lekarz na ławce); przepisu o kolorze kamizelki nie znaleziono
   return ub;
 }

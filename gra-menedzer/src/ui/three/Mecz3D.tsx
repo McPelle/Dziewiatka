@@ -13,7 +13,7 @@ import { stanReprezentacji } from "../../engine/generatorReprezentacji";
 import { kodKraju } from "../../engine/generatorSwiataReprezentacji";
 import type { NaszywkiProjektu } from "./wzorStroju";
 import type { RolaSztabuLawki } from "../../engine/generatorUbioru";
-import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
+import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { strojeMeczuKadry } from "../reprezentacje/strojeKadryMecz";
 import { dzisiaj } from "../../engine/dzien";
 import { PILKA_MASKA } from "./zasoby/pilkaMaska";
@@ -560,7 +560,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       const kTr = sd === "dom" ? m.dom.klubId : m.gosc.klubId;
       const ubT = ubiorSztabuSd(sd, "trener", kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`);
       const t = stworzPostac({ dna: dnaTreneraKlubu(s, kTr), budowa: kTr !== s.mojKlub && s.kluby[kTr] ? budowaTreneraKlubu(s.kluby[kTr]) : undefined, rola: "trener", osoba: kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: sd === "dom" ? 21 : 44, model: true, cywil: true, lekka: ust.lekka, ...(ubT ? opcjePostaciSztabu(ubT, odzSd(sd)) : {}) });
-      if (ubT) dodajAkcesoriaSztabu(t, ubT);
+      if (ubT) { dodajAkcesoriaSztabu(t, ubT); dodajCzapkeISzalik(t, ubT); } // 1.12: czapka i szalik (kreator menedżera / pogoda)
       t.g.position.set(sd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); t.g.rotation.y = Math.PI; if (t.rig) t.rig.maniera = true; scena.add(t.g); return { t, sd };
     });
     // sędzia techniczny przy linii środkowej z elektroniczną tablicą (doliczony czas, numery przy zmianach)

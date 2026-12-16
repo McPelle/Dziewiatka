@@ -91,6 +91,9 @@ function zZagranicy(s: StanGry, z: Zawodnik, nazwyKlubow: () => Set<string>): bo
 
 /** Nowa karta dla zawodnika, który właśnie pojawił się w kadrze. */
 function nowaKarta(s: StanGry, z: Zawodnik, dzis: number, start: boolean, nazwyKlubow: () => Set<string>): KartaZawodnika {
+  // łatka 1.12: zawodnik stworzony w kreatorze (oba tryby) — karta z rejestracji (engine/rejestracjaZawodnika), deterministycznie
+  const rej = z.rejestracja;
+  if (rej && rej.sezon === s.sezon && !(z.kariera ?? []).some((w) => w.mecze > 0)) return { potwierdzony: dzis + (start ? 0 : rej.dniPotwierdzenia), badaniaDo: rej.badania ? dzis + waznoscBadan(z) : 0 };
   // start kariery: większość kadry przeszła badania okresowe przed sezonem (ważne do następnego lata), reszta w innych terminach
   if (start) return { potwierdzony: dzis - 30, badaniaDo: dzis + (szansa(0.8) ? losInt(Math.min(300, waznoscBadan(z) - 20), waznoscBadan(z) - 5) : losInt(25, waznoscBadan(z) - 5)) };
   // transfer przez negocjacje: badania medyczne i rejestracja w Extranecie już zrobione (transfery.ts)

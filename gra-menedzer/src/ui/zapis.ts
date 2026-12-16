@@ -1,5 +1,7 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
 import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
+import { migrujNapisy } from "../engine/napisKoszulki";
+import { zarejestrujMenedzera } from "../engine/kreatorMenedzera";
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
 import { rozstrzygnijKolnierzeSwiata } from "./kolnierzeSwiata";
 import { stanKlubowUefa } from "../engine/klubyUefa/rynek";
@@ -321,7 +323,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("kluby UEFA", () => { stanKlubowUefa(s); }); // engine/klubyUefa: prawdziwi zawodnicy LM/LE/LK na rynku (odeszli, propozycje) — stare zapisy: pusty stan
   krok("kalendarz", () => { const t = migrujKalendarz(s); if (t) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); }); // wersja 2: prawdziwy tydzień kolejki, stałe dni od 2027/28, przełożenia z powodu pucharów UEFA
   krok("wizerunki", () => { migrujWizerunki(s); }); // generator wizerunku: zdjęcia z pliku eksportu → IndexedDB, stare data URI → klucze „wiz:”, rejestr DNA → zdjęcie (2D i 3D)
-  krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
+  krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); krok("kreatory112", () => { migrujNapisy(s); zarejestrujMenedzera(s); }); // łatka 1.12: napisy na koszulkach (stare zapisy), wygląd i strój trenera z kreatora menedżera // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   krok("budowa", () => { zapewnijBudowe(s); }); // wzrost i waga każdej osoby: prawdziwe (Imię Nazwisko|data → |klub: → |sedzia), reszta z DNA
   krok("talenty", () => { zapewnijTalenty(s); }); // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
   krok("biografie", () => { zapewnijBiografie(s); }); // generatorKarier: biografie zawodników (stare zapisy)

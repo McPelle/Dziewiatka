@@ -2,7 +2,7 @@
 // (z twarzami i mimiką), trener na środku gestykuluje; reakcja drużyny na mowę (radość / spokój / zwieszone głowy).
 import { zapamietajWiek } from "../../engine/generatorStarzenia";
 import { wiekTreneraGracza } from "../wiekOsoby";
-import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
+import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { budowaTreneraGracza } from "../../engine/budowaGra";
@@ -161,7 +161,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     zapamietajWiek(s.trenerDna, wiekTreneraGracza(s)); // łatka 1.6.6: twarz trenera gracza starzeje się z sezonami (jak portret)
     const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...(ubT ? opcjePostaciSztabu(ubT, (() => { const kl = s.kluby[s.mojKlub]; return kl ? { marka: producentKlubu(s, kl), herb: kl.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(kl) ?? ""]), nazwa: kl.nazwa } : undefined; })()) /* 1.6.4: znak producenta, herb, nazwa — jak w Mecz3D */ : { koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536" }), nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(0, 0, 0.6); trener.g.rotation.y = Math.PI; scena.add(trener.g);
-    if (ubT) dodajAkcesoriaSztabu(trener, ubT);
+    if (ubT) { dodajAkcesoriaSztabu(trener, ubT); dodajCzapkeISzalik(trener, ubT); }
     // przerwa: tablica taktyczna na stojaku i bidon, który trener kopie przy ochrzanie
     let kopany: THREE.Group | null = null; const kopV = new THREE.Vector3(); let kopniety = false;
     if (przerwa) {

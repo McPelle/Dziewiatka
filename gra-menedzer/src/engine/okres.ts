@@ -1,3 +1,4 @@
+import { wplywStylu } from "./kreatorMenedzera";
 import { wynikLiveSparingu, zapiszRelacjeSparingu } from "./sparingRelacja";
 import { ksieguj } from "./ksiegaFinansow/ksiega";
 import { uzupelnijNumery } from "./swiat";
@@ -279,7 +280,8 @@ export function dzienOkresu(s: StanGry): { tytul: string; ikona: string; wpisy: 
       const mnR = gen ? gen.mnRozwoj : 1, mnK = gen ? gen.mnKondycja : 1;
       const obZ = (z: Zawodnik) => (gen?.pozaObozem.has(z.id) ? undefined : ob); // kto nie pojechał na obóz — trenuje w domu z rezerwami
       for (const z of kadraTren) { if (z.kontuzja === 0) rozwojTreningowy(s, z, (0.1 + (obZ(z)?.rozwoj ?? 0) * 0.1) * mnR, kontekstTreningu(s, z), (m) => wpisy.push(m)); }
-      for (const z of kadraTren) { const b = obZ(z); z.kondycja = Math.min(100, z.kondycja + (1.5 + (b?.kondycja ?? 0)) * mnK); z.zgranie = Math.min(100, (z.zgranie ?? 70) + (b?.zgranie ?? 0) * 0.3); z.morale = Math.min(100, z.morale + (b?.morale ?? 0) * 0.2); }
+      const wsZ = wplywStylu(s, "zgranie"), wsM = wplywStylu(s, "morale"), wsK = wplywStylu(s, "kondycja"); // łatka 1.12: styl pracy trenera (kreator menedżera)
+      for (const z of kadraTren) { const b = obZ(z); z.kondycja = Math.min(100, z.kondycja + (1.5 + (b?.kondycja ?? 0)) * mnK * wsK); z.zgranie = Math.min(100, (z.zgranie ?? 70) + (b?.zgranie ?? 0) * 0.3 * wsZ); z.morale = Math.min(100, z.morale + (b?.morale ?? 0) * 0.2 * wsM); }
       let opis: string[] = []; if (generatorTreninguAktywny()) { try { opis = opisDniaPrzygotowan(s, dataOkresu(s), ob?.nazwa); } catch { /* opis zajęć (generator treningów) — tylko tekst */ } }
       wpisy.push(ob ? `${ob.nazwa}: dzień ${o.dzien - o.oboz!.od + 1}/${o.oboz!.dni} — ${ob.opis}` : opis.length ? "Trening przygotowawczy:" : gen ? "" : "Trening przygotowawczy: wytrzymałość, siła, gierki.", ...opis);
     }
