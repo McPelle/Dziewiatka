@@ -9,7 +9,9 @@ import { NAZWA_ROLI } from "../engine/sztab";
 import { CWICZENIA, programDnia, uwagaTrenera, zdarzenieTreningu, type Cwiczenie, type SesjaTreningu, type ZdarzenieTr } from "../engine/treningLive";
 import { FOKUSY, INTENSYWNOSCI, kluczDnia } from "../engine/planDnia";
 import type { Intensywnosc, StanGry, Trening } from "../engine/types";
-import { CZCIONKA, K, st } from "./styl";
+import { K, st } from "./styl";
+import { NaglowekArkusza } from "./ds/naglowki";
+import { TytulSekcji } from "./ds/ekrany";
 import { M } from "./motyw";
 import { kity } from "./strojeDane";
 import { Cwiczenia3D } from "./leniwe/trojwymiar";
@@ -74,10 +76,9 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
   return (
     <Modal visible animationType="slide" onRequestClose={onAnuluj}>
       <View style={{ flex: 1, backgroundColor: K.tlo }}>
-        <View style={{ padding: 10, paddingTop: 14, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.linia }}>
-          <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12, fontFamily: CZCIONKA }}>🏋 TRENING · {fmtData(dzien.data).toUpperCase()}</Text>
-          <Text style={[st.tytul, { fontSize: 17 }]}>{FOKUSY.find(([f]) => f === fokus)?.[1] ?? "Trening"} · {minuty}' / {razem}'</Text>
-          {gen && <Text style={[st.maly, { marginTop: 2 }]}>{gen.godz} · {gen.miejsce} · {gen.faza} · {gen.plan.pogoda.ikona} {gen.plan.pogoda.temp}°C</Text>}
+        <View style={{ padding: 10, paddingTop: 18, backgroundColor: K.pas, borderBottomWidth: 1, borderBottomColor: K.linia }}>
+          <NaglowekArkusza ikona="🏋" nadtytul={`Trening · ${fmtData(dzien.data)}`} tytul={`${FOKUSY.find(([f]) => f === fokus)?.[1] ?? "Trening"} · ${minuty}' / ${razem}'`}
+            podtytul={gen ? `${gen.godz} · ${gen.miejsce} · ${gen.faza} · ${gen.plan.pogoda.ikona} ${gen.plan.pogoda.temp}°C` : undefined} onZamknij={onAnuluj} />
           <View style={{ height: 4, backgroundColor: K.karta2, borderRadius: 2, marginTop: 4 }}><View style={{ width: `${Math.min(100, ((blok + postep) / ses.bloki.length) * 100)}%`, height: 4, backgroundColor: M.akcent, borderRadius: 2 }} /></View>
         </View>
         <ScrollView contentContainerStyle={{ padding: 10, paddingBottom: 40 }}>
@@ -101,13 +102,13 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
               {[0, 1, 2, 4].map((v) => <Pressable key={v} onPress={() => setPr(v)} style={[st.chip, { marginBottom: 0 }, pr === v && st.chipAktywny]}><Text style={{ color: pr === v ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{v === 0 ? "⏸ Pauza" : `${v}×`}</Text></Pressable>)}
               <Pressable onPress={() => { if (blok + 1 >= ses.bloki.length) setKoniec(true); else { setBlok(blok + 1); setPostep(0); } }} style={[st.chip, { marginBottom: 0 }]}><Text style={{ color: K.tekst, fontSize: 12 }}>⏭ Następne ćwiczenie</Text></Pressable>
             </View>
-            <Text style={[st.naglowek, { marginTop: 10 }]}>Intensywność</Text>
+            <TytulSekcji tytul="Intensywność" wKarcie />
             <View style={[st.wiersz, { gap: 6 }]}>{INTENSYWNOSCI.map(([i, n]) => <Pressable key={i} onPress={() => { ses.intens = i; dopisz(`⚙ Intensywność: ${n}`); powiedz(i === "intensywny" ? "Podkręcamy tempo, panowie! Szybciej!" : i === "lekki" ? "Spokojnie, dziś lżej — jakość, nie ilość." : "Normalne tempo, skupienie."); odsw(); }} style={[st.chip, { marginBottom: 0 }, ses.intens === i && st.chipAktywny]}><Text style={{ color: ses.intens === i ? K.naZlocie : K.tekst, fontSize: 12 }}>{n}</Text></Pressable>)}</View>
-            <Text style={[st.naglowek, { marginTop: 10 }]}>Zmień bieżące ćwiczenie</Text>
+            <TytulSekcji tytul="Zmień bieżące ćwiczenie" wKarcie />
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>{(Object.keys(CWICZENIA) as Cwiczenie[]).map((c) => <Pressable key={c} onPress={() => { ses.bloki[blok] = c; if (ses.nazwy) ses.nazwy[blok] = CWICZENIA[c].nazwa; if (ses.cele) ses.cele[blok] = CWICZENIA[c].opis; dopisz(`🔁 Zmiana: ${CWICZENIA[c].nazwa}`); odsw(); }} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, cw === c && st.chipAktywny]}><Text style={{ color: cw === c ? K.naZlocie : K.tekst, fontSize: 11.5 }}>{CWICZENIA[c].ikona} {CWICZENIA[c].nazwa}</Text></Pressable>)}</View>
           </>)}
           {/* zawodnicy: pochwała / upomnienie / indywidualna praca */}
-          <Text style={[st.naglowek, { marginTop: 10 }]}>Zawodnicy na zajęciach ({naBoisku.length})</Text>
+          <TytulSekcji tytul="Zawodnicy na zajęciach" licznik={naBoisku.length} wKarcie />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
             {obecni.map((id) => { const z = s.zawodnicy[id]; const zdj = ses.zdjeci.includes(id); return (
               <Pressable key={id} onPress={() => setWybrany(wybrany === id ? null : id)} style={[st.chip, { marginBottom: 0, paddingVertical: 4 }, wybrany === id && st.chipAktywny, zdj && { opacity: 0.4 }]}>
@@ -123,7 +124,7 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
           )}
           {/* dziennik zajęć */}
           <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
-            <Text style={st.naglowek}>Dziennik zajęć</Text>
+            <TytulSekcji tytul="Dziennik zajęć" wKarcie styl={{ marginTop: 0 }} />
             {log.slice(0, 8).map((t, i) => <Text key={i} style={[st.maly, { color: i === 0 ? K.tekst : K.szary, marginVertical: 1 }]}>{t}</Text>)}
             {!!sztab.length && <Text style={[st.maly, { marginTop: 6, fontSize: 10.5 }]}>Sztab na boisku: {sztab.join(" · ")}</Text>}
           </View>

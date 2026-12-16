@@ -53,6 +53,15 @@ for (const f of ["src/ui/EdytorZawodnika.tsx", "src/ui/ZapiszGre.tsx", "src/ui/K
 }
 ok(/<NaglowekArkusza\b[^>]*nadtytul="Stałe fragmenty gry"[^>]*onZamknij=/.test(czytaj("src/ui/Sklad.tsx")), "Skład: okno wykonawcy stałych fragmentów z NaglowekArkusza");
 ok(/<KartaWyboru\b/.test(czytaj("src/ui/PucharEkran.tsx")), "Puchary: wejście do pucharów europejskich jako KartaWyboru");
+ok(/<NaglowekZakladki\b/.test(czytaj("src/ui/TuraHotseat.tsx")) && /<TytulSekcji\b/.test(czytaj("src/ui/TuraHotseat.tsx")) && /<Przycisk\b/.test(czytaj("src/ui/TuraHotseat.tsx")) && !/st\.przycisk\b/.test(czytaj("src/ui/TuraHotseat.tsx")), "gra wieloosobowa (TuraHotseat): belka NaglowekZakladki z liczbami tury, TytulSekcji, Przycisk z ds");
+ok(/<NaglowekArkusza\b/.test(czytaj("src/ui/TreningNaZywo.tsx")) && !/st\.naglowek/.test(czytaj("src/ui/TreningNaZywo.tsx")) && !/🏋 TRENING ·/.test(czytaj("src/ui/TreningNaZywo.tsx")), "trening na żywo: nagłówek NaglowekArkusza (✕ 44 px), sekcje TytulSekcji");
+ok(/<KartaWyboru\b/.test(czytaj("src/ui/PrzegladLig.tsx")) && /<TytulSekcji\b/.test(czytaj("src/ui/PrzegladLig.tsx")) && !/st\.naglowek/.test(czytaj("src/ui/PrzegladLig.tsx")), "przegląd lig: wiersze lig i klubów jako KartaWyboru, grupy z TytulSekcji, podgląd klubu z NaglowekZakladki");
+{ // audyt: ekrany z gołym tytułem (st.tytul) — dozwolone tylko nazwiska/nazwy w karcie-bohaterze i tablice wyników (lista zamknięta)
+  const DOZW = new Set(["Pulpit.tsx", "MeczSwiata3D.tsx", "PucharEkran.tsx", "EkranReprezentacji.tsx", "TuraHotseat.tsx", "Transfery.tsx", "KarieraTrenera.tsx", "EuropejskiePuchary.tsx", "EdytorZawodnika.tsx", "ZakladkiTreningu.tsx", "SklepKibica.tsx", "WierszKadrowicza.tsx", "KartaWychowanka.tsx", "WidokKlubu.tsx", "SzybkiMeczReprezentacji.tsx", "ProfilZawodnika.tsx", "ProfilTrenera.tsx", "Prezentacja.tsx", "KalendarzMiesiac.tsx"]);
+  const pl = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? pl(path.join(d, e.name)) : /\.tsx$/.test(e.name) ? [path.join(d, e.name)] : []));
+  const nowe = [...pl(path.join(GRA, "src/ui")), path.join(GRA, "App.tsx")].filter((f) => /style=\{\[?st\.tytul/.test(fs.readFileSync(f, "utf8")) && !DOZW.has(path.basename(f))).map((f) => path.relative(GRA, f));
+  ok(!nowe.length, `audyt ds: brak nowych ekranów z gołym nagłówkiem st.tytul (lista zamknięta: ${DOZW.size} — nazwy w kartach-bohaterach)${nowe.length ? ` — nowe: ${nowe.join(", ")}` : ""}`);
+}
 
 console.log("\nD. Stadiony 3D — dachy, duże areny, kolizje");
 {

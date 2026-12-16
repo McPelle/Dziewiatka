@@ -1,5 +1,4 @@
 import { LiczbaOceny, PlakietkaPoz } from "./komponenty";
-import { TekstJednaLinia } from "./TekstJednaLinia";
 import { LogoLigi } from "./LogoLigi";
 import { useMemo, useState } from "react";
 import { odm } from "../engine/losuj";
@@ -14,10 +13,11 @@ import { SKROT_POZ } from "../data/pozycje";
 import { Herb } from "./Herb";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { WidokKlubu } from "./WidokKlubu";
-import { CZCIONKA, K, KOLOR_POZ, st, szklo3D } from "./styl";
-import { M, akcentA, motywKlubu, paletaKlubu } from "./motyw";
+import { K, KOLOR_POZ, st, szklo3D } from "./styl";
+import { akcentA, motywKlubu, paletaKlubu } from "./motyw";
 import { BelkaEkranu } from "./ds/naglowki";
-import { PasekLiczb } from "./ds/ekranyGry";
+import { KartaWyboru, PasekLiczb } from "./ds/ekranyGry";
+import { NaglowekZakladki, TytulSekcji } from "./ds/ekrany";
 import { rozdzielEmoji } from "./Ikona";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 
@@ -97,16 +97,10 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
   const wstecz = () => (hist.length > 1 ? setHist(hist.slice(0, -1)) : onClose());
   const zyjaca = (l: LigaKat) => s.ligi.find((x) => x.nazwa === l.nazwa || (l.poziom <= 3 && x.poziom === l.poziom));
 
+  // wiersz listy = wspólna karta wyboru (ds/ekranyGry): herb albo logo ligi, nazwa (do 2 linii, bez ucinania), podpis, „›”
   const Wiersz = ({ tytul, pod, onPress, herb, zlote, liga }: { tytul: string; pod?: string; onPress: () => void; herb?: Klub; zlote?: boolean; liga?: LigaKat }) => (
-    <Pressable onPress={onPress} style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 6, paddingVertical: 10, minHeight: 56, borderColor: zlote ? M.akcent : K.linia, borderWidth: zlote ? 1 : 0 }]}>
-      {herb ? <View style={{ marginRight: 10 }}><Herb klub={herb} rozmiar={32} /></View> : null}
-      {liga ? <View style={{ marginRight: 10, width: 40, alignItems: "center" }}><LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={22} maxSzer={32} znak plakietka /></View> : null}
-      <View style={{ flex: 1 }}>
-        <TekstJednaLinia rozmiar={14.5} style={{ color: K.tekst, fontWeight: "800", fontFamily: CZCIONKA }}>{tytul}</TekstJednaLinia>
-        {pod ? <TekstJednaLinia rozmiar={12} style={st.maly}>{pod}</TekstJednaLinia> : null}
-      </View>
-      <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 18 }}>›</Text>
-    </Pressable>
+    <KartaWyboru tytul={tytul} podtytul={pod} onPress={onPress} wyrozniona={zlote} linieTytulu={2} styl={{ marginHorizontal: 0, marginTop: 6 }}
+      znak={herb ? <Herb klub={herb} rozmiar={32} /> : liga ? <LogoLigi nazwa={liga.nazwa} poziom={liga.poziom} rozmiar={22} maxSzer={32} znak plakietka /> : undefined} />
   );
   const pseudoKlub = (d: KlubDane, poziom: number): Klub => ({ id: "p-" + d.nazwa, nazwa: d.nazwa, skrot: d.skrot, miasto: d.miasto, poziom, herb: (d as { herb?: string }).herb } as unknown as Klub);
 
@@ -116,11 +110,11 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
     tresc = (
       <View>
         <Text style={[st.maly, { marginBottom: 4 }]}>Ligi z Twojej piramidy są rozgrywane na żywo (★). Pozostałe — podgląd klubów i kadr.</Text>
-        <Text style={st.naglowek}>Ligi centralne</Text>
+        <TytulSekcji tytul="Ligi centralne" licznik={kat.centralne.length} wKarcie />
         {kat.centralne.map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${odm(l.kluby.length, "klub", "kluby", "klubów")} ★`} onPress={() => idz({ t: "liga", l })} zlote={l.poziom === 1} liga={l} />)}
-        <Text style={[st.naglowek, { marginTop: 12 }]}>Betclic 3. Liga</Text>
+        <TytulSekcji tytul="Betclic 3. Liga" licznik={kat.trzecia.length} wKarcie />
         {kat.trzecia.map((l) => <Wiersz key={l.nazwa} tytul={nazwaLigi(l.nazwa)} pod={`${odm(l.kluby.length, "klub", "kluby", "klubów")}${zyjaca(l) ? " ★ Twoja grupa" : ""}`} onPress={() => idz({ t: "liga", l })} liga={l} />)}
-        <Text style={[st.naglowek, { marginTop: 12 }]}>Województwa — IV liga → klasa B</Text>
+        <TytulSekcji tytul="Województwa — IV liga → klasa B" wKarcie />
         {WOJ.filter((x) => kat.woj[x]).map((x) => <Wiersz key={x} tytul={WOJ_ETYK[x]} pod={odm(Object.values(kat.woj[x]).flat().length, "liga", "ligi", "lig")} onPress={() => idz({ t: "woj", w: x })} />)}
       </View>
     );
@@ -166,16 +160,9 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
     const dd = w.d as KlubDane & { stadion?: string; adres?: string };
     tresc = (
       <View>
-        <View style={[st.karta, st.wiersz, { gap: 14 }]}>
-          <Herb klub={pseudoKlub(w.d, w.l.poziom)} rozmiar={64} />
-          <View style={{ flex: 1 }}>
-            <Text style={st.tytul}>{w.d.nazwa}</Text>
-            <Text style={st.maly}>{nazwaLigi(w.l.nazwa)}</Text>
-            <Text style={st.maly}>{w.d.miasto}{dd.stadion ? ` · ${dd.stadion}` : ""}</Text>
-            {dd.adres ? <Text style={st.maly}>{dd.adres}</Text> : null}
-          </View>
-        </View>
-        <Text style={[st.naglowek, { marginTop: 10 }]}>Kadra ({kadra.length}) — podgląd</Text>
+        <NaglowekZakladki nadtytul={nazwaLigi(w.l.nazwa)} tytul={w.d.nazwa} podtytul={[w.d.miasto, dd.stadion, dd.adres].filter(Boolean).join(" · ")}
+          znak={<Herb klub={pseudoKlub(w.d, w.l.poziom)} rozmiar={56} />} styl={{ marginHorizontal: 0 }} />
+        <TytulSekcji tytul="Kadra — podgląd" licznik={kadra.length} wKarcie />
         <Text style={[st.maly, { marginBottom: 4 }]}>Amatorzy spoza symulacji: składy generowane (podgląd), bez transferów.</Text>
         {kadra.map((z) => (
           <View key={z.id} style={[st.wiersz, { paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }]}>
