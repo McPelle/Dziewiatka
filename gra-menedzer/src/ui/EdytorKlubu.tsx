@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Image, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { wybierzZdjecie } from "./zdjecie";
+import { PanelHerbuWlasnego } from "./herbWlasny/PanelHerbuWlasnego"; // ten sam panel co w kreatorze klubu
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { K, st } from "./styl";
@@ -83,13 +83,7 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
               </View>
 
               <Text style={[st.naglowek, { marginTop: 16 }]}>Herb</Text>
-              <View style={[st.wiersz, { gap: 10, flexWrap: "wrap", alignItems: "center" }]}>
-                {herbWlasny ? <Image source={{ uri: herbWlasny }} style={{ width: 44, height: 44 }} resizeMode="contain" /> : null}
-                <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={async () => { const r = await wybierzZdjecie({ max: 256, png: true }); if (r && r !== "BRAK_PICKERA") setHerbWlasny(r); }}>
-                  <Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>📁 {herbWlasny ? "Zmień własny herb" : "Wgraj własny herb (plik)"}</Text>
-                </Pressable>
-                {herbWlasny ? <Pressable style={[st.przyciskMaly, { borderColor: K.czerwony }]} onPress={() => setHerbWlasny(undefined)}><Text style={[st.przyciskMalyTekst, { color: K.czerwony }]}>Usuń własny herb</Text></Pressable> : null}
-              </View>
+              <PanelHerbuWlasnego herb={herbWlasny} onHerb={setHerbWlasny} opis={false} />
               <View style={[st.wiersz, { gap: 10, flexWrap: "wrap" }]}>
                 <Pressable style={[st.przyciskMaly, { borderColor: herb ? K.linia : M.akcent }]} onPress={() => setHerb(undefined)}>
                   <Text style={[st.przyciskMalyTekst, { color: herb ? K.tekst : M.akcent }]}>Bez herbu (tarcza w barwach)</Text>

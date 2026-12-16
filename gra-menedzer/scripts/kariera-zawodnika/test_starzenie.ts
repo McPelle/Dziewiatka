@@ -14,6 +14,7 @@ import { przygotujZTekstu } from "../../src/ui/zapis";
 import { parametryTwarzy } from "../../src/ui/three/twarzParametry";
 import { starzenieTwarzy } from "../../src/engine/generatorStarzenia";
 import { ustawWygladOsoby } from "../../src/engine/wygladOsoby";
+import { zakresUmiej } from "../../src/engine/zakresUmiej";
 import { gotoweUstawienie, tylkoZmiany, wartosciBazowe } from "../../src/ui/zawodnik/wygladSchemat";
 
 const argv = process.argv.slice(2);
@@ -84,6 +85,10 @@ for (let i = 1; i < wpisy.length; i++) {
 }
 const szczyt = wpisy.reduce((m, w) => (w.ovr > m.ovr ? w : m), wpisy[0]);
 const ost = wpisy[wpisy.length - 1];
+// 2.0.0 (engine/spadekWiekowy): spadek stopniowy i względny — sprawny weteran gra w klasach A–C do 45–50 l.
+{ // migawki co 5 sezonów — sprawdzamy każdą od 38. r.ż. (próg zależny od wieku)
+  for (const x of wpisy.filter((q) => q.wiek >= 38)) { const wiek = x.wiek; ok(x.ovr >= zakresUmiej(11)[0] && x.ovr >= szczyt.ovr * (wiek <= 40 ? 0.7 : wiek <= 45 ? 0.55 : 0.45), `${wiek} l.: OVR ${x.ovr} — weteran grywalny w klasach A–C (szczyt ${szczyt.ovr}, min. klasy C ${zakresUmiej(11)[0]})`); }
+  for (let i = 1; i < wpisy.length; i++) { const a = wpisy[i - 1], b = wpisy[i]; if (a.wiek >= 30 && b.sezonGry - a.sezonGry > 0) { const r = (a.ovr - b.ovr) / (b.sezonGry - a.sezonGry); ok(r <= Math.max(1.5, a.ovr * 0.09), `spadek stopniowy ${a.wiek}→${b.wiek} l.: ${r.toFixed(1)} OVR/rok`); } } }
 if (ost.wiek >= 36) ok(ost.ovr < szczyt.ovr, `realny spadek atrybutów po szczycie (${szczyt.wiek} l.: ${szczyt.ovr} → ${ost.wiek} l.: ${ost.ovr})`);
 fs.writeFileSync(path.join(TMP, `starzenie_zawodnika${START === "amator" ? "_weteran" : ""}.json`), JSON.stringify({ imie: "Tomasz", nazwisko: "Starzejący", wpisy }, null, 1));
 console.log(`\nczas: ${((performance.now() - t0) / 1000).toFixed(0)} s`);

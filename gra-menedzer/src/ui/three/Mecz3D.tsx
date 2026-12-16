@@ -19,7 +19,7 @@ import { dzisiaj } from "../../engine/dzien";
 import { PILKA_MASKA } from "./zasoby/pilkaMaska";
 import { pilkaMeczu, pucharPilki } from "../../engine/pilki";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
-import { ladujModele, modeleGotowe, ustawBudoweTrenera, ustawDnaTrenera, ustawOszczednosc, ustawZycie, zmienStroj } from "./pilkarzModel";
+import { ladujModele, modeleGotowe, ustawBudoweTrenera, ustawDnaTrenera, ustawOszczednosc, statRigow, ustawZycie, zmienStroj } from "./pilkarzModel";
 import { oswietlenieTV, type OswietlenieTV } from "./tv/oswietlenieTV";
 import { obiektywTV, type ObiektywTV } from "./tv/obiektywTV";
 import { gestoscPary, paraZUst } from "./tv/paraZUst";
@@ -83,6 +83,9 @@ import { flagiOprawy, meshOprawy } from "./zasoby/oprawaRender";
 import { rysujFlage, proporcjaFlagi, naFontyFlag, naHerbFlagi } from "../flagaRysunek"; // prawdziwe flagi kibiców (napis, barwy, układ pól, symbol)
 import type { Flaga } from "../../engine/flagi";
 import type { OprawaGen } from "../../engine/generatorKibicow/typy";
+import { celZewnetrzny, rejestrujStan, sledzony, wyczyscSledzenie, ustawSledzonego, sterowanieZewnetrzne, stanZawodnika } from "./ruch3d/sledzenie";
+import { krokRuchu, kierunekLokalny, nowyStanRuchu, obrotCiala, type StanRuchu } from "./ruch3d/sterowanie";
+import { krokPedu, nowyPed, type Ped } from "./ruch3d/pedCiala"; // 1.7: pęd całego ciała we wślizgu i upadku
 import { naTorze, napiecieSiatki, parametryMurawy, R_PILKI as R_FIZ, WolnaPilka, zagraj, type KsztaltSiatki, type Zagranie } from "./fizykaPilki";
 import { dnaOsoby, dnaTla } from "../../engine/dna";
 import { budowaSedziego, budowaTreneraGracza, budowaTreneraKlubu, osobaTla } from "../../engine/budowaGra"; // budowa ciała osób w 3D (sylwetka3d)
@@ -1003,6 +1006,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const slady: THREE.Mesh[] = [];
     const slad = (p: THREE.Vector3, ry: number) => { if (kd.murawa === "sztuczna") return; const m0 = slady.length >= 24 ? slady.shift()! : new THREE.Mesh(sladyGeo, sladyMat); m0.position.set(p.x + Math.sin(ry) * 0.9, 0.018, p.z + Math.cos(ry) * 0.9); m0.rotation.y = ry; m0.scale.set(0.28, 1, 1.3); if (!m0.parent) scena.add(m0); slady.push(m0); };
     const fiz = parametryMurawy(warunkiM), wolna = new WolnaPilka(DL, warunkiM);
+    const dryb: { sg?: unknown; fPop: number; vx: number; vz: number } = { fPop: -1, vx: 0, vz: 0 }; // prowadzenie piłki: stan toczenia między dotknięciami
     // hak siatek (siatkaBramki → bramka.userData.siatka): kształt i napięcie siatki w fizyce piłki (odbicie, głębokość worka) i w wybrzuszeniu po golu
     stad.grupa.traverse((o) => { const k = o.userData.siatka as KsztaltSiatki | undefined; if (!k) return; try { wolna.ustawSiatke(o.position.x < 0 ? -1 : 1, k); } catch { /* dawny box 2 m */ }
       o.traverse((n) => { if (n.name === "siatka") n.userData.wybrzuszenie = napiecieSiatki(k).wybrzuszenie; }); });
@@ -1034,6 +1038,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       n.poza = wysoko && !brK ? "glowka" : sg.strzal ? "strzal" : si > 0 && segs[si - 1]?.p.zdarzenie === "aut" ? "aut" : brK && dl < 30 ? "wybicie" : brK ? "strzal" : "podanie";
       n.pozaT = sg.strzal || brK ? 0.62 : n.poza === "wybicie" ? 0.7 : 0.5;
       if (brK && dl >= 30) sg.h = Math.max(sg.h, 6); // wykop bramkarza — wysoka piłka
+      n.g.userData.obieNogi = n.poza === "podanie" && !sg.strzal && sg.h <= 0.6 && dl < 25; // 1.7: krótkie podanie po ziemi — noga wg dopasowania ruchu (ta, która jest wolna)
       const lew = stylPostaci(n)?.lewonozny; if (sg.strzal || sg.h > 0.6) sg.krec = lew ? 1 : -1; // podkręcenie wg nogi (prawa — do środka w lewo)
       sg.zamach = n.g.position.distanceTo(pilka.position) < 3 ? (n.poza === "strzal" ? 0.43 : n.poza === "glowka" ? 0.33 : n.poza === "aut" ? 0.5 : n.poza === "wybicie" ? 0.42 : 0.4) : 0; // chwile kontaktu zmierzone w klipach (Blender)
       if (sg.zamach === 0) sg.zamach = 0.001;
@@ -1142,7 +1147,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     for (const p of [...fotografowie, ...chlopcy.map((x) => x.p), ...sztabLawki, ...trenerzy.map((x) => x.t)]) if (p.rig) sylwetka(p, "#2b3038", "#1d2536", "#1d2536", 45);
     for (const p of medycy.flatMap((x) => [x.fizjo.p, x.lekarz.p])) if (p.rig) sylwetka(p, "#2b3038", "#1d2536", "#1d2536", 95); // siedzą — sylwetka dopiero z daleka (jak rezerwowi)
     const wszystkiePostacie = (): Postac[] => [...postacie.values(), sedzia, ...asystenci, techniczny, intruz, ...fotografowie, ...chlopcy.map((x) => x.p), ...sztabLawki, ...medycy.flatMap((x) => [x.fizjo.p, x.lekarz.p]), ...trenerzy.map((x) => x.t), ...stewardzi.map((x) => x.p), ...policja.map((x) => x.p), ...gniazdowi.map((x) => x.p), ...pirotechnicy.map((x) => x.p)];
-    const predk = new Map<Postac, number>(), predkV = new Map<Postac, THREE.Vector3>(); // bieżąca prędkość (m/s czasu gry) — przyspieszanie i hamowanie
+    const AKCJE_NOGI = new Set<string>(["strzal", "podanie", "glowka", "przyjecieKlatka", "przyjecieUdo", "przyjeciePodeszwa", "wybicie", "aut"]); // silnik ruchu 1.7: ciało zwalnia pod klipem akcji
+    const predk = new Map<Postac, number>(), predkV = new Map<Postac, THREE.Vector3>(), stanRuchu = new Map<Postac, StanRuchu>(), pedy = new Map<Postac, Ped>(); // bieżąca prędkość (m/s czasu gry) — przyspieszanie i hamowanie
     const lezyT = new Map<Postac, number>(); // krótkie leżenie po faulu
     let gkNurek: { p: Postac; cel: THREE.Vector3; t: number } | null = null;
     let lezacyUraz: Postac | undefined, urazT = 0, urazCiezki = false;
@@ -1242,6 +1248,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             sc.poza = "stoi"; sc.pozaT = 0.3; obrocDo(sc.g, Math.atan2(-sc.g.position.x * 0.2, SZ / 2 + 10 - sc.g.position.z), dt, 4);
           }
           else { sc.poza = d0 > 1.5 ? "bieg" : "radosc"; sc.pozaT = d0 > 1.5 ? 0 : 0.3; if (d0 > 0.3) { sc.g.position.add(tmp2.subVectors(cel, sc.g.position).normalize().multiplyScalar(Math.min(d0, 7 * dt))); obrocDo(sc.g, Math.atan2(cel.x - sc.g.position.x, cel.z - sc.g.position.z), dt, 8); } }
+          if (sc.rig && sc.poza === "bieg" && cieszynka !== 6 && planC.wariant !== "samolot") sc.rig.gornaPoza = "radosc"; // 1.7: cieszynka w biegu (warstwa górna na biegnących nogach)
           anim(sc, d0 > 1.5 && sc.poza === "bieg" ? 7 : 0, dt);
           if (cieszynka === 6) { /* bez gestów radości */ } else if (cieszynka === 4 && celebrT > 0.8) { gestZgiety(sc, 0, [-0.15, -0.5, 1], [0.85, 0.45, 0.15]); gest(sc, 1, [0.3, 1, 0.2]); } // całuje herb / wskazuje na herb
           if (cieszynka === 5 && celebrT > 0.8) { gest(sc, 0, [-0.35, 1, 0.15]); gest(sc, 1, [0.35, 1, 0.15]); }
@@ -1258,7 +1265,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             if (u.sd === golSd && !u.br) { // koledzy dobiegają i ściskają strzelca
               const k = tmp2.copy(sc.g.position).add(new THREE.Vector3(Math.sin(p.faza * 3) * 1.1, 0, Math.cos(p.faza * 3) * 1.1)); const d = p.g.position.distanceTo(k);
               if (d > 0.3) { p.g.position.add(k.sub(p.g.position).normalize().multiplyScalar(Math.min(d, 6.5 * dt))); obrocDo(p.g, Math.atan2(sc.g.position.x - p.g.position.x, sc.g.position.z - p.g.position.z), dt, 8); }
-              if (d < 1.2) { p.poza = "radosc"; p.pozaT = 0.3; } anim(p, d > 1.2 ? 6 : 0, dt);
+              if (d < 1.2) { p.poza = "radosc"; p.pozaT = 0.3; } else if (p.rig && Math.sin(p.faza * 5.1) > -0.3) p.rig.gornaPoza = "radosc"; // dobiegając — ręce w górę
+              anim(p, d > 1.2 ? 6 : 0, dt);
             } else if (u.sd === golSd) { anim(p, 0, dt); if (p.rig) { emocja(p, "radosc", 0.5); if (celebrT < 2.5) gest(p, 0, [-0.3, 1, 0.2]); } } // własny bramkarz: pięść w górę na swojej połowie
             else { anim(p, 0, dt); // rywale stoją zrezygnowani: ręce na głowie / na biodrach, bramkarz pochylony
               if (!p.rig) continue; emocja(p, "rozpacz", 0.6);
@@ -1373,11 +1381,28 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           const prev = tmp2.copy(pilka.position);
           if (!sg.zamach) {
             sg.tt = (sg.tt ?? 0) + dtg; sg.t = sg.tt / sg.dur;
-            if (sg.prow && n0) { // prowadzenie piłki: piłka 0,6–1,3 m przed zawodnikiem, dotknięcie co ~0,55 s
-              const ry = n0.g.rotation.y, faza = (sg.tt * 1.8) % 1;
-              if (faza < (sg.tt - dtg) * 1.8 % 1) kopniecie(0.15);
-              _pT.set(n0.g.position.x + Math.sin(ry) * (0.6 + faza * 0.7), R_PILKI, n0.g.position.z + Math.cos(ry) * (0.6 + faza * 0.7));
-              pilka.position.lerp(_pT, 1 - Math.exp(-dt * 12));
+            if (sg.prow && n0) { // prowadzenie piłki (silnik ruchu 1.7): dotknięcie w chwili wymachu nogi wiodącej (faza kroku postaci),
+              // potem piłka toczy się z oporem murawy; siła dotknięcia z prędkości i długości kroku — przy następnym dotknięciu znów jest przy nodze
+              const ry = n0.g.rotation.y, velN = predkV.get(n0), vP = velN ? Math.hypot(velN.x, velN.z) : 0, fR = n0.rig?.gen ? n0.rig.faza : undefined;
+              const AR = fiz.toczenie * 9.81 * 1.6, fK = stylPostaci(n0)?.lewonozny ? 0.92 : 0.42;
+              let dotyk = false;
+              if (dryb.sg !== sg) { dryb.sg = sg; dryb.fPop = fR ?? -1; dotyk = true; }
+              else if (fR != null) { const a0 = dryb.fPop; dotyk = a0 >= 0 && (a0 <= fR ? a0 < fK && fR >= fK : a0 < fK || fR >= fK); dryb.fPop = fR; }
+              else { const faza = (sg.tt * 1.8) % 1; dotyk = faza < (sg.tt - dtg) * 1.8 % 1; }
+              if (dotyk) {
+                kopniecie(0.15);
+                const kx = vP > 0.5 ? velN!.x / vP : Math.sin(ry), kz = vP > 0.5 ? velN!.z / vP : Math.cos(ry);
+                const L = (n0.rig?.Lkroku ?? 2.2) * (n0.g.scale.y || 1), T = vP > 0.5 ? Math.min(1.2, L / vP) : 0.6;
+                const przed = (pilka.position.x - n0.g.position.x) * kx + (pilka.position.z - n0.g.position.z) * kz;
+                const u = Math.max(0.5, vP + 0.5 * AR * T + (0.45 + vP * 0.06 - przed) / T * 0.9);
+                dryb.vx = kx * u; dryb.vz = kz * u;
+              }
+              if (dtg > 0) { const v0 = Math.hypot(dryb.vx, dryb.vz); if (v0 > 1e-4) { const k0 = Math.max(0, v0 - AR * dtg) / v0; dryb.vx *= k0; dryb.vz *= k0; }
+                pilka.position.x += dryb.vx * dtg; pilka.position.z += dryb.vz * dtg; }
+              pilka.position.y += (R_PILKI - pilka.position.y) * Math.min(1, dt * 10);
+              // smycz: piłka nigdy nie ucieka dalej niż ~2,6 m ani nie zostaje za plecami (zwrot, hamowanie) — miękkie przyciągnięcie przed stopę
+              { const ox = pilka.position.x - n0.g.position.x, oz = pilka.position.z - n0.g.position.z, dd = Math.hypot(ox, oz), pr = ox * Math.sin(ry) + oz * Math.cos(ry);
+                if (dd > 2.6 || pr < 0.1) { _pT.set(n0.g.position.x + Math.sin(ry) * 0.6, R_PILKI, n0.g.position.z + Math.cos(ry) * 0.6); pilka.position.lerp(_pT, 1 - Math.exp(-dt * 6)); } }
               if (n0.g.position.distanceTo(sg.b) < 1.2) sg.t = Math.max(sg.t, 1);
             } else if (sg.zag) {
               const z0 = sg.p.zdarzenie, doBramki = sg.strzal && (z0 === "gol" || z0 === "slupek" || z0 === "strzal" || z0 === "spalony");
@@ -1559,7 +1584,11 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           if ((p.g.userData.czekaDo ?? 0) > czas) { p.g.rotation.y = Math.PI; p.poza = "stoi"; anim(p, 0, dt); if (p.rig) gest(p, 0, [-0.1, -1, 0.15]); continue; }
           p.g.visible = true; // wracający po zmianie powrotnej (klasa B) — znów widoczny
           if (lezacy === p) continue;
-          const lt = lezyT.get(p); if (lt !== undefined) { const r = lt - dt; if (r > 0) { lezyT.set(p, r); p.poza = "lezy"; p.pozaT = 0.2; anim(p, 0, dt); continue; } lezyT.delete(p); p.poza = "stoi"; p.pozaT = 0; }
+          const lt = lezyT.get(p); if (lt !== undefined) { const r = lt - dt; if (r > 0) { lezyT.set(p, r); p.poza = "lezy"; p.pozaT = 0.2;
+              // 1.7: upadek z pędem (ruch3d/pedCiala) — faulowany leci dalej i hamuje, zamiast stanąć w miejscu w jednej klatce
+              let pd = pedy.get(p); const vv = predkV.get(p); if (!pd || pd.rodzaj !== "upadek") { pd = nowyPed("upadek", vv?.x ?? 0, vv?.z ?? 0, p.g.rotation.y); pedy.set(p, pd); }
+              const [ux, uz] = krokPedu(pd, sp > 0 ? dtg : 0); p.g.position.x += ux; p.g.position.z += uz; vv?.set(pd.kx * pd.v, 0, pd.kz * pd.v); const sr0 = stanRuchu.get(p); if (sr0) { sr0.vx = pd.kx * pd.v; sr0.vz = pd.kz * pd.v; }
+              anim(p, 0, dt); continue; } lezyT.delete(p); pedy.delete(p); p.poza = "stoi"; p.pozaT = 0; }
           const prog = u.sd === "dom" ? xE : 100 - xE, lat = u.sd === "dom" ? yE : 100 - yE;
           // blok drużyny: linie 10–15 m od siebie, przesuw za piłką w bok i w głąb; wysokość linii z nastawienia
           const zesp = u.sd === "dom" ? m.dom : m.gosc;
@@ -1637,37 +1666,41 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           const kond = (z?.kondycja ?? 80) / 100;
           // realne prędkości: sprint 7–9,5 m/s wg szybkości, wolniej przy zmęczeniu (poniżej 60% wyraźnie)
           const vmax = Math.max(vMaxDod, (5.8 + ((z?.atrybuty?.szy ?? z?.umiej ?? 50) / 100) * 3.6) * (0.72 + 0.28 * kond) * (kond < 0.6 ? 0.88 : 1) * (m.min > 80 && kond < 0.6 && u.id !== odbiorca ? 0.85 : 1)); // w końcówce zmęczeni częściej chodzą
+          { const cz = celZewnetrzny(u.id); if (cz) { tx = cz.x; tz = cz.z; if (cz.vmax) vMaxDod = cz.vmax; } } // tryb zawodnika: cel od gracza (ruch3d/sledzenie)
           tmp.set(tx - p.g.position.x, 0, tz - p.g.position.z);
           const dist = tmp.length();
-          // sterowanie z bezwładnością: wektor prędkości, przyspieszenie ~3,8 m/s², hamowanie ~7 m/s², skręt łukiem
+          // silnik ruchu 1.7 (ruch3d/sterowanie): strefa martwa z histerezą, dobieg z profilem hamowania, przyspieszenie malejące
+          // z prędkością, zakręt po łuku (ograniczone przyspieszenie dośrodkowe), obrót ciała sprężyną z limitem prędkości kątowej
           const wolno = m.koniec || m.karne;
           let vel = predkV.get(p); if (!vel) { vel = new THREE.Vector3(); predkV.set(p, vel); }
+          let sr = stanRuchu.get(p); if (!sr) { sr = nowyStanRuchu(p.g.rotation.y); stanRuchu.set(p, sr); }
+          if (Math.abs(Math.atan2(Math.sin(sr.kat - p.g.rotation.y), Math.cos(sr.kat - p.g.rotation.y))) > 1e-3) { sr.kat = p.g.rotation.y; sr.om = 0; } // kąt ustawiony przez scenę (mur, koniec meczu)
+          sr.vx = vel.x; sr.vz = vel.z;
           const dtRuch = wolno ? dt : sp > 0 ? Math.max(dtg, murIds.includes(u.id) ? dt : 0) : 0;
-          if (sp <= 0 && !powtAkcji && !wolno) vel.multiplyScalar(Math.max(0, 1 - 8 * dt)); // pauza — zawodnicy stają
-          else if (dtRuch > 0) {
-            const vCel = Math.min(vmax, dist * 1.6) * (wolno ? 0.45 : 1);
-            const chc = dist > 0.03 ? tmp2.copy(tmp).multiplyScalar(vCel / dist) : tmp2.set(0, 0, 0);
-            const sp0 = vel.length(), zgodnosc = sp0 > 0.5 && vCel > 0.5 ? (vel.x * chc.x + vel.z * chc.z) / (sp0 * vCel) : 1;
-            const acc = zgodnosc < 0 ? 7.5 : 3.8 + (1 - zgodnosc) * 2; // zawrócenie: najpierw hamowanie
-            const dv = chc.sub(vel), dl0 = dv.length(), lim = acc * dtRuch;
-            if (dl0 > lim) dv.multiplyScalar(lim / dl0);
-            vel.add(dv);
-          }
-          if (murIds.includes(u.id) && sp >= 4) { p.g.position.set(tx, 0, tz); vel.set(0, 0, 0); } // przy szybkim tempie mur staje od razu
+          const kPilka = Math.atan2(bx - p.g.position.x, bz - p.g.position.z);
+          const precyzyjny = u.id === nosnik || u.id === odbiorca || u.id === sgT?.kopiacy || vMaxDod > 0 || murIds.includes(u.id) || !!staly || m.karne || m.koniec;
+          const opcR = { vmax, patrz: kPilka, tylem: true, bezwl: (p.g.userData.sylwetka as { bezwl?: number } | undefined)?.bezwl ?? 1, wolno: wolno ? 0.45 : 1, start: precyzyjny ? 0.08 : 0.55, stop: precyzyjny ? 0.05 : 0.12,
+            akcja: p.pozaT > 0 && AKCJE_NOGI.has(p.poza) ? (p.poza === "przyjecieKlatka" || p.poza === "przyjecieUdo" ? 2.6 : 1.6) : undefined };
+          // 1.7: wślizg — pęd całego ciała (ruch3d/pedCiala): wybicie, ślizg z tarciem, wstawanie w miejscu; sterowanie do celu wstrzymane
+          let ped = p.poza === "wslizg" && p.pozaT > 0 ? pedy.get(p) : undefined;
+          if (p.poza === "wslizg" && p.pozaT > 0 && !ped) { ped = nowyPed("wslizg", sr.vx, sr.vz, sr.kat); pedy.set(p, ped); }
+          else if (!(p.poza === "wslizg" && p.pozaT > 0) && pedy.get(p)?.rodzaj === "wslizg") pedy.delete(p);
+          if (ped) { const j = p.rig?.jednorazowa, [ux, uz] = krokPedu(ped, dtRuch, j ? p.rig!.akcje[j]?.getClip().duration : 1.3); p.g.position.x += ux; p.g.position.z += uz; sr.vx = ped.kx * ped.v; sr.vz = ped.kz * ped.v; }
+          else if (sp <= 0 && !powtAkcji && !wolno) { const k0 = Math.max(0, 1 - 8 * dt); sr.vx *= k0; sr.vz *= k0; } // pauza — zawodnicy stają
+          else if (dtRuch > 0) { const d0 = krokRuchu(sr, tmp.x, tmp.z, dtRuch, opcR); p.g.position.x += d0.x; p.g.position.z += d0.z; }
+          vel.set(sr.vx, 0, sr.vz);
+          if (murIds.includes(u.id) && sp >= 4) { p.g.position.set(tx, 0, tz); vel.set(0, 0, 0); sr.vx = sr.vz = 0; } // przy szybkim tempie mur staje od razu
           const v = vel.length(); predk.set(p, v);
-          if (dtRuch > 0) { const krokR = Math.min(dist + 0.05, v * dtRuch); if (v > 1e-4) p.g.position.addScaledVector(vel, krokR / v); }
           const vr = sp > 0 || wolno ? v : 0;
-          // kierunek ciała: w biegu — zgodnie z ruchem; obrońca cofający się wolno przodem do piłki biegnie tyłem
-          const kRuch = Math.atan2(vel.x, vel.z), kPilka = Math.atan2(bx - p.g.position.x, bz - p.g.position.z);
-          let dRoz = kRuch - kPilka; dRoz = Math.atan2(Math.sin(dRoz), Math.cos(dRoz));
-          const tylem = vr > 0.6 && vr < 4.2 && atakuje !== u.sd && !u.br && Math.abs(dRoz) > 2.2;
-          const kCel = tylem ? kPilka : vr > 1 ? kRuch : kPilka;
-          const rot0 = p.g.rotation.y;
-          { let dz = kCel - rot0; dz = Math.atan2(Math.sin(dz), Math.cos(dz)); // zwrot o ~180°: hamowanie i obrót bioder (klip) zamiast obrotu w miejscu
-            if (Math.abs(dz) > 2.3 && vr > 0.8 && vr < 4 && !tylem && p.rig && (p.poza === "bieg" || p.poza === "stoi") && ((p.g.userData.zwrotDo as number) ?? 0) < czas) { p.poza = "zwrot"; p.pozaT = 0.55; p.g.userData.zwrotDo = czas + 2.5; } }
-          obrocDo(p.g, kCel, dt * Math.max(1, Math.min(4, sp)), vr > 5 ? 6 : 9);
-          // pochylenie w łuku (do środka skrętu), proporcjonalne do prędkości kątowej i prędkości
-          { let dr = p.g.rotation.y - rot0; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); const lean = Math.max(-0.22, Math.min(0.22, -dr / Math.max(1e-3, dt) * vr * 0.02)); p.g.rotation.z += (lean - p.g.rotation.z) * Math.min(1, dt * 6); }
+          // kierunek ciała: w biegu — zgodnie z ruchem; wolno „pod prąd” — przodem do piłki (bieg tyłem, krok dostawny), z histerezą
+          const rot0 = p.g.rotation.y, dtObr = dt * Math.max(1, Math.min(4, sp));
+          { const kRuch = Math.atan2(vel.x, vel.z); let dz = kRuch - rot0; dz = Math.atan2(Math.sin(dz), Math.cos(dz)); // zwrot o ~180° w biegu: obrót bioder (klip) zamiast obrotu w miejscu
+            if (Math.abs(dz) > 2.3 && vr > 0.8 && vr < 4 && sr.patrzy < 0.3 && p.rig && (p.poza === "bieg" || p.poza === "stoi") && ((p.g.userData.zwrotDo as number) ?? 0) < czas) { p.poza = "zwrot"; p.pozaT = 0.55; p.g.userData.zwrotDo = czas + 2.5; } }
+          const om = ped ? 0 : obrotCiala(sr, dtObr, opcR); p.g.rotation.y = sr.kat; // w ślizgu ciało nie skręca
+          rejestrujStan(u.id, p.g.position.x, p.g.position.z, sr); if (p.rig) p.rig.priorytet = sledzony() === u.id;
+          // pochylenie w łuku do środka skrętu: tg α ≈ v·ω / g (część daje klip sprintu łukiem)
+          { const lean = Math.max(-0.2, Math.min(0.2, -om * vr * 0.05 * (1 - sr.patrzy))); p.g.rotation.z += (lean - p.g.rotation.z) * Math.min(1, dt * 6); }
+          const tylem = sr.patrzy > 0.5 && vr > 0.6 && kierunekLokalny(sr).przod < -0.35;
           if (p.rig) p.rig.wstecz = tylem;
           if (p.rig) { // generator ruchu: cięższy krok przy niskiej kondycji i w końcówce; bramkarz w postawie gotowości, gdy piłka blisko
             p.rig.zmeczenie = m.koniec ? 0 : Math.max(0, Math.min(1, (0.6 - kond) / 0.3 + (m.min > 75 ? (m.min - 75) / 45 : 0) * (kond < 0.75 ? 1 : 0.3)));
@@ -1675,6 +1708,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             // widoczne zmęczenie w przerwie gry: ręce na biodrach (przy jeszcze niższej kondycji — ręce na kolanach, niżej)
             p.rig.rece = !m.koniec && !m.karne && !u.br && kond < 0.62 && kond >= 0.48 && vr < 0.5 && (sp <= 0 || czekaNaKrok || Math.abs(bx - p.g.position.x) > 20) ? "biodra" : undefined;
           }
+          if (p.rig) p.rig.patrz = p.g.userData.skan ? undefined : pilka.position; // silnik ruchu 1.7: głowa śledzi piłkę (pilkarzModel.patrzGlowa); skanowanie boiska ma pierwszeństwo
           anim(p, vr, dt);
           // rozgrywający „skanuje” boisko przed przyjęciem: głowa w obie strony, gdy piłka jest w drodze do niego
           if (u.id === odbiorca && p.rig && sgT && sgT.t < 0.7 && (stylGryMap.get(u.id)?.skan ?? 0) > 0.35) { skretGlowy(p, Math.sin(czas * 7 + p.faza) * 0.9 * (stylGryMap.get(u.id)?.skan ?? 0)); p.g.userData.skan = true; }
@@ -1817,7 +1851,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           tmp.set(tx - sedzia.g.position.x, 0, tzS - sedzia.g.position.z); const ds = tmp.length();
           const vS = ds > 0.3 ? Math.min(ds, 7 * Math.max(dt * (sp > 0 ? 0.25 : 0), dtg)) : 0;
           if (vS > 0) sedzia.g.position.add(tmp.normalize().multiplyScalar(vS));
-          obrocDo(sedzia.g, Math.atan2(bx - sedzia.g.position.x, bz - sedzia.g.position.z), dt, 6); vSedz = Math.min(8, vS / Math.max(1e-3, dt)); anim(sedzia, vSedz, dt); }
+          obrocDo(sedzia.g, Math.atan2(bx - sedzia.g.position.x, bz - sedzia.g.position.z), dt, 6); vSedz = Math.min(8, vS / Math.max(1e-3, dt)); if (sedzia.rig) sedzia.rig.patrz = pilka.position; anim(sedzia, vSedz, dt); }
         // kartki (kolejka): sędzia podbiega do winnego i unosi kartkę prostą ręką
         while (ostKartek < m.kartki.length) kolejkaKartek.push(m.kartki[ostKartek++]);
         if (kartkaT <= 0 && kolejkaKartek.length) { const kk = kolejkaKartek.shift()!; (kartka.material as THREE.MeshBasicMaterial).color.set(kk.typ === "czerwona" ? 0xe01010 : 0xffd600); kartkaT = 2.4; kartkaDla = postacie.get(kk.id); gwizdek(); if (stan.current.kamera === "auto") przebitka = { typ: "sedzia", t: 2.2, potem: { typ: "twarz", t: 1.6, p: kartkaDla, potem: { typ: "trener", t: 2.0, sd: s.zawodnicy[kk.id]?.klubId === m.gosc.klubId ? "gosc" : "dom" } } }; }
@@ -2062,7 +2096,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       else if (tryb === "pajak") { const sdB = Math.sign(bx || 1); camPoz.set(bx - sdB * 7, 15, bz * 0.7 + 6); camCel.set(bx + sdB * 3, 0.5, bz); } // kamera na linach nad polem karnym
       else if (tryb === "szyna") { camPoz.set(bx - Math.sign(bx || 1) * 8, 1.25, Math.abs(bx - Math.sign(bx || 1) * 8) < 16 ? SZ / 2 - 0.4 : SZ / 2 + 2.4); camCel.set(bx, 0.9, bz); } // niska kamera przy linii bocznej (teleobiektyw); przy ławkach — przed nimi, na linii (zadaszenia nie zasłaniają kadru)
       else if (tryb === "zawodnik") { // kamera zawodnika: z perspektywy piłkarza na boisku najbliżej piłki, patrzy na piłkę
-        let best: Postac | null = null, bd = 1e9; for (const u of ukladCache) { const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const d = (p.g.position.x - bx) ** 2 + (p.g.position.z - bz) ** 2; if (d < bd) { bd = d; best = p; } }
+        let best: Postac | null = null, bd = 1e9; const sl = sledzony(); if (sl && postacie.get(sl)?.g.visible) { best = postacie.get(sl)!; bd = -1; } // wybrany zawodnik (ruch3d/sledzenie)
+        if (bd >= 0) for (const u of ukladCache) { const p = postacie.get(u.id); if (!p || !p.g.visible) continue; const d = (p.g.position.x - bx) ** 2 + (p.g.position.z - bz) ** 2; if (d < bd) { bd = d; best = p; } }
         if (best && tvObraz) { // obraz TV: kamera trzecioosobowa ~6 m za i ~3 m nad zawodnikiem najbliżej piłki (płynne przejęcie przez wygładzanie)
           const dx = bx - best.g.position.x, dz = bz - best.g.position.z, L = Math.hypot(dx, dz) || 1; camPoz.set(best.g.position.x - (dx / L) * 6, 3, best.g.position.z - (dz / L) * 6); camCel.set(bx + (dx / L) * 6, 0.9, bz + (dz / L) * 6); }
         else if (best) { const dx = bx - best.g.position.x, dz = bz - best.g.position.z, L = Math.hypot(dx, dz) || 1; camPoz.set(best.g.position.x - (dx / L) * 2.2, 1.75, best.g.position.z - (dz / L) * 2.2); camCel.set(bx + (dx / L) * 8, 0.8, bz + (dz / L) * 8); }
@@ -2101,13 +2136,14 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (!widac) return;
       const spokojnie = sp <= 0 && celebracja <= 0 && powtorka <= 0 && wyjscie <= 0 && losT <= 0 && !ciagnie && !powtAkcji;
       if (spokojnie && klatkaNr % 3 !== 0) return;
-      const tRys = performance.now(); perf.logika = perf.logika * 0.95 + (tRys - tLog) * 0.05;
+      klatkiRys++; const tRys = performance.now(); perf.logika = perf.logika * 0.95 + (tRys - tLog) * 0.05;
       if (ust.lekka || jakosc <= 0) renderer.render(scena, cam); else composer.render(dt);
       if (zadanieZrzutu) { const z = zadanieZrzutu; zadanieZrzutu = null; try { z(cv.toDataURL("image/png")); } catch { z(""); } } // studio: klatka zaraz po renderze
       perf.rysowanie = perf.rysowanie * 0.95 + (performance.now() - tRys) * 0.05;
     };
     // uchwyt testowy tylko w buildzie deweloperskim (smoke testy w przeglądarce): podgląd stanu meczu i kamera ustawiona na wskazany punkt
     const perf = { fps: 0, logika: 0, rysowanie: 0 }; // pomiar (tryb deweloperski)
+    let klatkiRys = 0; // klatki z rysowaniem — mianownik licznika szkieletów (statRigow)
     let skalaTest: number | undefined, debugCel: { id: string; x: number; z: number; do: number } | null = null; // tylko test: zwolnione tempo animacji
     let debugKam: { poz: THREE.Vector3; cel: THREE.Vector3; t: number } | null = null;
     if (typeof window !== "undefined" && typeof __DEV__ !== "undefined" && __DEV__) (window as any).__mecz3d = { m, zaslony: () => ({ zaslony: zaslonyU, sponsorzyGosc: sponsorzySd.gosc, rodzaj: smGosc.reklamy.rozgrywki.rodzaj }), patrz: (p: number[], c: number[], t = 6) => { debugKam = { poz: new THREE.Vector3(...p), cel: new THREE.Vector3(...c), t }; },
@@ -2155,7 +2191,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     // generator silnika: uchwyt audytu (no-op poza audytem) + cienie kontaktowe postaci jedną siatką instancjonowaną (1 wywołanie
     // zamiast osobnego krążka cienia pod każdą postacią; do tego plamki pod stopami, słabnące w powietrzu). Mapowanie tonów bez zmian (ACES).
     podlaczSilnik({ renderer, scena, kamera: cam, composer });
-    zapisKlatki = podlaczStudio({ renderer, perf: () => ({ ...perf, jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, tv: tvObraz, pora: osw?.pora, temp: osw?.temp, slonceSt: osw ? +(osw.slonce.wys * 180 / Math.PI).toFixed(1) : null, data: dataMeczu.toISOString().slice(0, 10) }),
+    zapisKlatki = podlaczStudio({ renderer, resetLicznikow: () => { statRigow.ms = statRigow.n = statRigow.pominiete = 0; klatkiRys = 0; }, perf: () => ({ ...perf, rigi_ms: +(statRigow.ms / Math.max(1, klatkiRys)).toFixed(3), rigi_n: +(statRigow.n / Math.max(1, klatkiRys)).toFixed(2), rigi_pominiete: +(statRigow.pominiete / Math.max(1, klatkiRys)).toFixed(2), jakosc, dpr: renderer.getPixelRatio(), wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, tv: tvObraz, pora: osw?.pora, temp: osw?.temp, slonceSt: osw ? +(osw.slonce.wys * 180 / Math.PI).toFixed(1) : null, data: dataMeczu.toISOString().slice(0, 10) }),
       // pomiar kosztu klatki w zamrożonej scenie: n renderów z synchronizacją GPU (odczyt 1 piksela), wywołania i trójkąty na klatkę
       pomiar: (n = 4) => { const gl = renderer.getContext(), px = new Uint8Array(4); renderer.info.autoReset = false; renderer.info.reset(); const t0 = performance.now();
         for (let i = 0; i < n; i++) { if (ust.lekka || jakosc <= 0) renderer.render(scena, cam); else composer.render(0.016); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
@@ -2174,12 +2210,22 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         zejdz(scena, "", 1);
         return wyn.sort((a, b) => b.trojkaty - a.trojkaty).slice(0, 40); },
       stanPowtorki: () => ({ trwa: powtorka > 0, ujecie: ujI, kamera: ujPowt[ujI]?.kam ?? (powtorka > 0 ? "bramka" : ""), postep: powtT1 > powtT0 ? +((powtT - powtT0) / (powtT1 - powtT0)).toFixed(3) : 0 }),
+      animacja: () => { const out: number[][] = []; const v3 = new THREE.Vector3(); // próbka animacji (łatka 1.7): pozycja, kąt ciała, stopy w świecie, odległość od kamery
+        for (const u of ukladCache) { const x = postacie.get(u.id); const k = x?.rig?.kosci; if (!x || !x.g.visible || !k?.foot_l || !k.foot_r) continue;
+          const l = k.foot_l.getWorldPosition(v3).toArray(), r = k.foot_r.getWorldPosition(v3).toArray(), bl = x.rig?.korzen.getObjectByName("ball_l"), br = x.rig?.korzen.getObjectByName("ball_r");
+          const pl = bl ? bl.getWorldPosition(v3).toArray() : l, pp = br ? br.getWorldPosition(v3).toArray() : r; // + przodostopie (punkt podparcia przy odbiciu) — miara poślizgu w podporze
+          out.push([x.g.position.x, x.g.position.z, x.g.rotation.y, ...l, ...r, x.g.position.distanceTo(cam.position), ...pl, ...pp, x.rig?.klatkaNr ?? 0].map((v) => +v.toFixed(4))); } // + licznik rysowań szkieletu (poza kadrem szkielet stoi — bez oceny)
+        return { t: czas, p: out }; },
+      sledzenie: { // wspólny moduł obu karier (ruch3d/sledzenie) — test trybów: menedżer (nikt nie śledzony) / zawodnik (śledzony + cel od gracza)
+        zawodnicy: () => ukladCache.filter((u) => !u.br && postacie.get(u.id)?.g.visible).map((u) => u.id),
+        ustaw: (id: string | null) => ustawSledzonego(id), steruj: (id: string, x: number | null, z = 0) => sterowanieZewnetrzne(id, x == null ? null : { x, z }),
+        stan: (id: string) => { const q = stanZawodnika(id), p0 = postacie.get(id); return q ? { x: q.x, z: q.z, v: Math.hypot(q.ruch.vx, q.ruch.vz), kat: q.ruch.kat, priorytet: !!p0?.rig?.priorytet, kamera: [cam.position.x, cam.position.z], cel: [celKamery.x, celKamery.z] } : null; } },
       ruch: () => ({ t: czas, p: [...postacie.values()].map((x) => [+x.g.position.x.toFixed(3), +x.g.position.z.toFixed(3)] as [number, number]), k: cam.position.toArray().map((v) => +v.toFixed(3)) as [number, number, number] }),
       otoczenie: { stan: () => ({ plan: otoP, dl: DL, szer: SZ, log: rezTryb.log.slice(-40) }), wymus: (typ: string) => { if (typ === "zmiana") { const nr = (sd: "dom" | "gosc", i: number) => String(s.zawodnicy[m[sd].lawka[i] ?? m[sd].naBoisku[i]]?.numer ?? ""); kolejkaTab.push(() => rysujTab("9", nr("dom", 0))); if (!techniczny.g.visible) pokazTabR("dom", "9", nr("dom", 0)); return; } if (typ === "rozgrzewka") { rozgWymus = true; return; } if (typ === "raca") { racaM.start(DL / 2 - 12, -SZ / 2 + 4); return; } if (typ === "gol") { radoscTrenera = "dom"; radoscT = 4; } rezTryb.wymus(typ); } },
       murawa: () => wmM, murawaTest: (wzor: string, logo: boolean) => { for (const mm of materialyMurawy) ustawMurawe(mm, { wzor: wzor as never, logo, pasy: 12 }); return true; },
-      cieszynka: (typ: number, wariant = "brak") => { if (celebracja > 0 || powtorka > 0) return null; const id = [...m.dom.naBoisku].reverse().find((x) => s.zawodnicy[x]?.poz !== "BR" && postacie.get(x)); if (!id) return null;
+      cieszynka: (typ: number, wariant = "brak", sledz = false) => { if (celebracja > 0 || powtorka > 0) return null; const id = [...m.dom.naBoisku].reverse().find((x) => s.zawodnicy[x]?.poz !== "BR" && postacie.get(x)); if (!id) return null;
         strzelec = id; golSd = "dom"; planC = { typ: Math.max(0, Math.min(6, typ)) as PlanCieszynki["typ"], wariant: wariant as PlanCieszynki["wariant"], koledzy: typ !== 6 }; cieszynka = planC.typ; celebracja = 4.2; celebrT = 0; cieszTest = true;
-        const sc = postacie.get(id)!; sc.g.position.set(DL / 2 - 9, 0, (Math.random() - 0.5) * 8); return s.zawodnicy[id]?.nazwisko ?? id; } });
+        const sc = postacie.get(id)!; sc.g.position.set(DL / 2 - 9, 0, (Math.random() - 0.5) * 8); if (sledz) ustawSledzonego(id); /* kamera zawodnika na strzelcu (klatki.mjs --cieszynka) */ return s.zawodnicy[id]?.nazwisko ?? id; } });
     ulepszObraz({ renderer, scena, kamera: cam, composer }, { kontakt: true });
     { const krazki: THREE.Mesh[] = []; // dawne krążki cieni pod postaciami z modelem (szkielet) — zastąpione cieniami kontaktowymi
       scena.traverse((o) => { const c = o as THREE.Mesh; const P = (c.geometry as THREE.CircleGeometry | undefined)?.parameters; if (c.isMesh && c.geometry?.type === "CircleGeometry" && P?.radius === 0.42 && (c.material as THREE.MeshBasicMaterial).color?.getHex() === 0) krazki.push(c); });
@@ -2219,7 +2265,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => resize()) : null; ro?.observe(el);
     window.addEventListener("resize", resize); timery.push(setTimeout(resize, 50));
     gwizdek(false, 1);
-    return () => {
+    return () => { wyczyscSledzenie();
       anul = true; cancelAnimationFrame(raf); wstrzTex?.dispose(); wstrzZnaki.forEach((sp) => sp.material.dispose()); window.removeEventListener("resize", resize); ro?.disconnect(); obs?.disconnect();
       timery.forEach(clearTimeout);
       cv.removeEventListener("pointerdown", pDol); cv.removeEventListener("pointermove", pRuch); cv.removeEventListener("pointerup", pGora); cv.removeEventListener("pointercancel", pGora);

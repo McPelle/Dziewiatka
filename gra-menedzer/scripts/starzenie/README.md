@@ -56,3 +56,30 @@ node scripts/starzenie/arkusz.mjs starzenie_zawodnika --plik zawodnik --dane <js
 ```
 Test sprawdza: wiek +1 na sezon, siwiznę i Norwood niemalejące, spadek atrybutów po szczycie, zapis/wczytanie z pustymi
 rejestrami (ta sama twarz), brak przymusowej emerytury i brak odtworzeń przez strażnika.
+
+## Spadek formy z wiekiem (łatka 2.0.0)
+
+Jedna reguła dla wszystkich zawodników świata (kluby AI, wolni zawodnicy, zawodnik kariery zawodnika): `src/engine/spadekWiekowy.ts`.
+Roczny spadek liczy się jako procent bieżącego OVR (`KALIBRACJA.spadekWiekowyProc`):
+
+| Wiek | Średni roczny spadek OVR |
+|---|---|
+| 30–32 | 1,2% |
+| 33–35 | 3% |
+| 36–38 | 3,5% |
+| 39–41 | 4% |
+| 42–45 | 4,5% |
+| 46+ | 5,5% |
+
+- Bramkarze starzeją się o 2 lata później i o 30% wolniej. Cecha „profesjonalista” spowalnia spadek o 40%.
+- `umiejetnosci.rozwinDetale` rozkłada spadek na umiejętności:
+  - szybkość i siła tracą najwięcej,
+  - technika mało,
+  - czytanie gry i doświadczenie nadal rosną.
+- Poprzednia reguła odejmowała stałą liczbę punktów: los(0,5; 5) rocznie po 33. roku życia. Amator z klasy B (OVR ok. 20) miał przez nią w wieku 43 lat OVR 1.
+- Teraz sprawny weteran gra w klasach A–C do 45–50 lat, a 40-latek z IV ligi zostaje na jej poziomie.
+- Ekstraklasowicz (OVR 72) traci po 33. roku życia ok. 2–2,5 pkt rocznie.
+
+Pomiary:
+- `npx tsx scripts/starzenie/balans_wieku.ts [--sezony 3] [--ziarno 2026]` pokazuje rozkład wieku podstawowych jedenastek na szczeblach. Widełki dla Ekstraklasy w sezonach symulacji: średnia 25,5–29,5, 33+ ≤ 15%, 35+ ≤ 6%.
+- `npx tsx scripts/kariera-zawodnika/test_starzenie.ts --start amator --sezony 27` to przebieg weterana. Sprawdza OVR w wieku 40/45/50 lat (gra w klasach A–C) i to, czy spadek jest stopniowy.
