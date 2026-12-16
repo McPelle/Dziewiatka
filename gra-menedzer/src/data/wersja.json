@@ -1,7 +1,7 @@
 {
   "numer": "2.0.5",
   "data": "16.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Koniec kariery z prawdziwą decyzją: wiek, kontuzje, forma, oferty i rodzina, a w klasach A–C można grać i po pięćdziesiątce",
     "Zarząd może zaproponować zakończenie kariery, ale decyzja należy do Ciebie",
@@ -21,6 +21,28 @@
     "Zimowa czapka trenera na ławce wyraźna z daleka — w barwach klubu, z pomponem"
   ],
   "historia": [
+    {
+      "numer": "2.0.5",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Koniec kariery z prawdziwą decyzją: wiek, kontuzje, forma, oferty i rodzina, a w klasach A–C można grać i po pięćdziesiątce",
+        "Zarząd może zaproponować zakończenie kariery, ale decyzja należy do Ciebie",
+        "Pożegnanie z klubem: szpaler, mecz pożegnalny, zastrzeżony numer legendy i trybuna imienia",
+        "Podsumowanie kariery ze statystykami, trofeami, rekordami, osią czasu, galerią i miejscem w historii klubu",
+        "Dziewięć dróg po karierze: trener, dyrektor, skaut, ekspert TV, agent, działacz, sędzia, oldboje albo życie poza piłką",
+        "Kursy trenerskie od UEFA C do UEFA Pro, a po licencji możesz objąć klub tą samą postacią w karierze menedżera",
+        "W karierze menedżera Twoi zawodnicy też kończą kariery według tych samych reguł i mogą wrócić do sztabu",
+        "Piłka zimowa tylko na zaśnieżonym boisku — decyduje sędzia; gdy śnieg pada na zieloną, podgrzewaną murawę, gracie zwykłą piłką",
+        "Prawdziwe zimowe piłki 2026/27: w Lidze Mistrzów cytrynowo-zielona z fioletowymi gwiazdami, w Lidze Konferencji fluo pomarańczowa z czernią",
+        "Kreator zawodnika i menedżera z podglądem 3D na żywo — obracasz, przybliżasz, a każdą zmianę widać od razu",
+        "Nowy kreator menedżera: twarz, wygląd, strój na ławkę (garnitur, dres, kurtka, czapka, szalik), licencja, styl pracy i przeszłość — także na starcie nowej kariery, przed wyborem klubu",
+        "Wybierz napis na koszulce: nazwisko, imię, pseudonim albo własny — według przepisów Twojej ligi, widoczny także w meczu 3D",
+        "Napis zmienisz w trakcie kariery: sam jako zawodnik albo jako menedżer swoim piłkarzom",
+        "Zakładanie klubu jak w PZPN: forma prawna, zgłoszenie do ZPN, boisko, kadra i sztab; w klasie B/C dopisujesz klub, wyżej zastępujesz drużynę",
+        "Rejestracja zawodnika w Extranecie: badania, zgoda rodzica, kategoria wiekowa i smaczki (pochodzenie, idol, ulubiony numer)",
+        "Zimowa czapka trenera na ławce wyraźna z daleka — w barwach klubu, z pomponem"
+      ]
+    },
     {
       "numer": "2.0.4",
       "data": "16.12.2026",
