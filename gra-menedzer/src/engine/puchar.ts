@@ -520,6 +520,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
       const wygr = (live!.karne.zwyciezca === "dom") === uSiebie;
       // w tabeli wyników serii karnych zapisujemy rozstrzygnięcie +1 dla zwycięzcy (jak dotąd)
       if (uSiebie) w = { ...w, gd: w.gd + (wygr ? 1 : 0), gg: w.gg + (wygr ? 0 : 1) }; else w = { ...w, gg: w.gg + (wygr ? 1 : 0), gd: w.gd + (wygr ? 0 : 1) };
+      w = { ...w, karne: [a, b] }; // seria karnych (raport dnia kariery zawodnika pokazuje wynik z boiska + karne)
     }
   }
   else if (w.gd === w.gg) {
@@ -536,6 +537,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
       const ser = seriaKarnych(sD, sG); karne = true;
       const a = ser.d.filter(Boolean).length, b = ser.g.filter(Boolean).length; karneTxt = ` (k. ${uSiebie ? a : b}:${uSiebie ? b : a})`;
       if (ser.zwyciezca === "dom") w = { ...w, gd: w.gd + 1 }; else w = { ...w, gg: w.gg + 1 };
+      w = { ...w, karne: [a, b] };
     }
   }
   p.ostatniMecz = w;

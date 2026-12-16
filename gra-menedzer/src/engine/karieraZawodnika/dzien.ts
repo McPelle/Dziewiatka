@@ -74,9 +74,13 @@ export function pilnujSwiata(s: StanGry) {
   }
 }
 
-const wynikMeczu = (s: StanGry, w: { dom: string; gosc: string; gd: number; gg: number }) => {
-  const dom = w.dom === s.mojKlub; const my = dom ? w.gd : w.gg, oni = dom ? w.gg : w.gd;
-  return { dom, rywal: s.kluby[dom ? w.gosc : w.dom]?.nazwa ?? "rywal", wynik: `${my}:${oni}`, rezultat: (my > oni ? "W" : my < oni ? "P" : "R") as "W" | "R" | "P" };
+const wynikMeczu = (s: StanGry, w: { dom: string; gosc: string; gd: number; gg: number; karne?: [number, number] }) => {
+  const dom = w.dom === s.mojKlub;
+  // puchar rozstrzygnięty w karnych: gd/gg mają +1 dla zwycięzcy serii (puchar.ts) — w rejestrze wynik z boiska + seria karnych
+  const k = w.karne, gd = k ? w.gd - (k[0] > k[1] ? 1 : 0) : w.gd, gg = k ? w.gg - (k[1] > k[0] ? 1 : 0) : w.gg;
+  const my = dom ? gd : gg, oni = dom ? gg : gd;
+  const rezultat = (k ? ((dom ? k[0] > k[1] : k[1] > k[0]) ? "W" : "P") : my > oni ? "W" : my < oni ? "P" : "R") as "W" | "R" | "P";
+  return { dom, rywal: s.kluby[dom ? w.gosc : w.dom]?.nazwa ?? "rywal", wynik: `${my}:${oni}`, rezultat, ...(k ? { karne: `k. ${dom ? k[0] : k[1]}:${dom ? k[1] : k[0]}` } : {}) };
 };
 
 type W = { dom: string; gosc: string; gd: number; gg: number; zdarzenia?: Zdarzenie[]; oceny?: { id: string; ocena: number }[] };
@@ -256,8 +260,8 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   for (const mecz of mecze) {
     zapiszMecz(s, mecz); poMeczu(s, z, mecz);
     wpisy.push(mecz.minuty > 0
-      ? `⚽ ${mecz.rozgrywki}: ${mecz.dom ? "" : "@ "}${mecz.rywal} ${mecz.wynik} — ${mecz.rola === "XI" ? "w pierwszym składzie" : "wszedłeś z ławki"}, ${mecz.minuty} min${mecz.gole ? `, gole: ${mecz.gole}` : ""}${mecz.asysty ? `, asysty: ${mecz.asysty}` : ""}, nota ${String(mecz.nota ?? "—").replace(".", ",")} (${mecz.opisNoty ?? ""}).`
-      : `🪑 ${mecz.rozgrywki}: ${mecz.rywal} ${mecz.wynik} — ${mecz.rola === "lawka" ? "cały mecz na ławce" : mecz.rola === "niedostepny" ? "nie mogłeś zagrać" : "poza kadrą meczową"}.`);
+      ? `⚽ ${mecz.rozgrywki}: ${mecz.dom ? "" : "@ "}${mecz.rywal} ${mecz.wynik}${mecz.karne ? ` (${mecz.karne})` : ""} — ${mecz.rola === "XI" ? "w pierwszym składzie" : "wszedłeś z ławki"}, ${mecz.minuty} min${mecz.gole ? `, gole: ${mecz.gole}` : ""}${mecz.asysty ? `, asysty: ${mecz.asysty}` : ""}, nota ${String(mecz.nota ?? "—").replace(".", ",")} (${mecz.opisNoty ?? ""}).`
+      : `🪑 ${mecz.rozgrywki}: ${mecz.rywal} ${mecz.wynik}${mecz.karne ? ` (${mecz.karne})` : ""} — ${mecz.rola === "lawka" ? "cały mecz na ławce" : mecz.rola === "niedostepny" ? "nie mogłeś zagrać" : "poza kadrą meczową"}.`);
     if (mecz.minuty > 0 && mecz.gole > 0) { const c = cieszynkaMeczu(s, z); if (c != null) wpisy.push(`🎉 Cieszynka po golu: ${NAZWA_CIESZYNKI[c] ?? "firmowa"}.`); }
     if (mecz.minuty > 0 && (mecz.gole || (mecz.nota ?? 0) >= 8)) wpisDziennika(s, mecz.gole ? "⚽" : "⭐", `${mecz.rozgrywki}: ${mecz.wynik} z ${mecz.rywal}${mecz.gole ? ` — ${mecz.gole === 1 ? "gol" : odm(mecz.gole, "gol", "gole", "goli")}` : ""}, nota ${String(mecz.nota).replace(".", ",")}.`, data);
   }
