@@ -7,7 +7,7 @@ import { odlegloscDrogowa } from "../../data/miasta";
 import { rng } from "../generatorWydarzen/los";
 import { najblizszeMecze } from "../statystykiLigowe/kartki";
 import { stazWKlubie } from "../kapitanowie";
-import { cl, dataB, logB, losB, pelne, txtB, wSeniorach } from "./stan";
+import { cl, dataB, decydujeGracz, logB, losB, pelne, txtB, wSeniorach } from "./stan";
 import { tekstB } from "./rozmowy";
 import type { OsobaB, WyjazdB } from "./typy";
 
@@ -48,7 +48,7 @@ export function wyjazdyDnia(s: StanGry, z: Zawodnik, o: OsobaB): void {
   if (d.getDay() === 5 && !p.nocleg) return;
   const miejsce = miejsceWAutokarze(s, z); o.miejsceAutokar = miejsce;
   const w: WyjazdB = { data: `${txtB(d)} ${klucz}`, rywal: p.rywal, km: p.km, godz: p.godz, transport: p.transport, nocleg: p.nocleg, posilek: p.posilek, miejsce, zmeczenie: p.zmeczenie };
-  o.wyjazdy.unshift(w); if (o.wyjazdy.length > 20) o.wyjazdy.length = 20;
+  const maxW = decydujeGracz(s, z.id) ? 20 : 4; o.wyjazdy.unshift(w); if (o.wyjazdy.length > maxW) o.wyjazdy.length = maxW;
   if (p.zmeczenie) z.kondycja = cl(z.kondycja - p.zmeczenie, 0, 100);
   const r = losB(s, "wyjTxt", z.id, klucz);
   const godzTxt = p.godz >= 1 ? `${String(p.godz).replace(".", ",")} h` : `${Math.round(p.godz * 60)} min`;

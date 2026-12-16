@@ -2,7 +2,7 @@
 // gdy gra w nich śledzona osoba; kolejki z datą ≤ dziś rozgrywane przy najbliższym dniu (także „zaległe”).
 import type { StanGry } from "../types";
 import { losFP, stanFP } from "./stan";
-import { ROZGRYWKI, rozgrywki, terminy } from "./rozgrywki";
+import { rozgrywki, terminy } from "./rozgrywki";
 import type { LigaFP, MeczFP } from "./typy";
 
 const RDZEN = { futsal: ["Parkiet", "Kometa", "Iskra Hala", "Sprint", "Odlot", "Bandy", "Tempo", "Rykoszet", "Zryw", "Halny"], plaza: ["Piasek", "Fala", "Mewa", "Bryza", "Wydma", "Muszla", "Latarnia", "Mola", "Przypływ", "Słońce"] };
@@ -63,4 +63,3 @@ export function tabelaFP(L: LigaFP): WierszFP[] {
   }
   return t.sort((x, y) => y.pkt - x.pkt || (y.bz - y.bs) - (x.bz - x.bs) || y.bz - x.bz || x.nazwa.localeCompare(y.nazwa));
 }
-export const KODY_FP = ROZGRYWKI.map((r) => r.kod);

@@ -106,6 +106,7 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
           <Sekcja tytul="Rozgrywki" ikona="🗓" styl={styl}>
             {w.katalog.rozgrywki.map((r, i) => <WierszDanych key={r.nazwa} pierwszy={i === 0} etyk={`${r.nazwa} (${r.dysc})`} wart={r.opis} />)}
             {[...w.katalog.inne.futsal, ...w.katalog.inne.plaza].map((n) => <Text key={n} style={[st.maly, { marginTop: 3 }]}>• {n}</Text>)}
+            <Text style={[st.maly, { marginTop: 6 }]}>Młodzieżowe mistrzostwa w futsalu: kadra do {w.katalog.mlodziez.kadraMax} zawodników, mecze {w.katalog.mlodziez.czasEliminacje} (finał {w.katalog.mlodziez.czasFinal}).</Text>
           </Sekcja>
         </>
       ) : null}

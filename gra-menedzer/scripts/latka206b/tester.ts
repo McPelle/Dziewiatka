@@ -30,6 +30,7 @@ import { zatrudnijTrenera, ustawFormeRozliczenia, uprawnieniaKariery } from "../
 import { kategoriaKadryWoj } from "../../src/engine/smaczkiB/kadryWoj";
 import { planWyjazdu } from "../../src/engine/smaczkiB/wyjazdy";
 import { SYMBOLE_B } from "../../src/engine/smaczkiB/rozmowy";
+import { SYMBOLE_FP } from "../../src/engine/futsalPlaza/rozmowy";
 import { sezonDaty, klauzula, sekcjaFutsalu, uprawnienie, poprosOZgode, rozpatrzWniosek, cofnijZgode, decyzjaKlubuAI } from "../../src/engine/futsalPlaza/zgoda";
 import { osobaFP, odczytFP } from "../../src/engine/futsalPlaza/stan";
 import { terminy } from "../../src/engine/futsalPlaza/rozgrywki";
@@ -222,7 +223,7 @@ console.log("E. Teksty: korektor, bez pochodzenia przepisów w grze");
   ok(!teksty.some((t) => zakazane.test(t)), "wpisy bez adresów, numerów uchwał i artykułów");
   const ui = [...fs.readdirSync(path.join(GRA, "src/ui/smaczkiB")).map((f) => czytaj(`src/ui/smaczkiB/${f}`)), ...fs.readdirSync(path.join(GRA, "src/ui/futsalPlaza")).map((f) => czytaj(`src/ui/futsalPlaza/${f}`))].join("\n");
   ok(!/\.zrodlo|\.pewnosc/.test(ui), "UI nie pokazuje pól z pochodzeniem przepisów");
-  ok(SYMBOLE_B.length >= 30, `gramatyka życia piłkarza: ${SYMBOLE_B.length} symboli`);
+  ok(SYMBOLE_B.length >= 30 && SYMBOLE_FP.length >= 12, `gramatyka: życie piłkarza ${SYMBOLE_B.length} symboli, hala i plaża ${SYMBOLE_FP.length}`);
 }
 console.log(`\nCzas: ${((performance.now() - t0) / 1000).toFixed(1)} s`);
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); for (const b of bledy) console.log(` - ${b}`); process.exit(1); }

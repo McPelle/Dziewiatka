@@ -36,8 +36,9 @@ export const osobaBOdczyt = (s: StanGry, zid: string): OsobaB | undefined => odc
 /** Wpis do dziennika osoby (UI obu trybów; kariera zawodnika — także raport dnia). `punkt` — numer smaczku (16–30, 31 = hala/plaża). */
 export function logB(s: StanGry, o: OsobaB, punkt: number, ikona: string, tekst: string, waga: 1 | 2 | 3 = 1) {
   const w: WpisB = { d: dzienB(s), data: txtB(dataB(s)), ikona, tekst, waga, punkt };
-  o.log.unshift(w); if (o.log.length > 60) o.log.length = 60;
-  o.nowe = Math.min(60, o.nowe + 1);
+  const max = decydujeGracz(s, o.zid) ? 60 : 12; // zapis gry: kadra menedżera — krótszy dziennik na osobę
+  o.log.unshift(w); if (o.log.length > max) o.log.length = max;
+  o.nowe = Math.min(max, o.nowe + 1);
   const p = (o.punkty ??= {}); p[punkt] = (p[punkt] ?? 0) + 1;
 }
 /** Kariera zawodnika: nowe wpisy do raportu dnia (najstarszy pierwszy). */

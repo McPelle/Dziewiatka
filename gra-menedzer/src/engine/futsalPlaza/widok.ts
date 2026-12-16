@@ -4,7 +4,7 @@ import { czyKarieraZawodnika } from "../smaczkiB/stan";
 import { odczytFP, osobaFPOdczyt } from "./stan";
 import { tabelaFP } from "./liga";
 import { ROZGRYWKI, INNE_ROZGRYWKI, KADRY_FP } from "./rozgrywki";
-import { ZASADY_FP } from "./przepisy";
+import { ZASADY_FP, FUTSAL_MLODZIEZ } from "./przepisy";
 import { NAZWA_DYSC, NAZWA_KLAUZULI, klauzula, sekcjaFutsalu, uprawnienie } from "./zgoda";
 import { ocenaDyscypliny } from "./dzien";
 import { NAWYKI, LIMIT_SEZON } from "./rozwoj";
@@ -34,10 +34,8 @@ export function widokFP(s: StanGry, zid: string) {
     oferty: o?.oferty ?? [], historia: o?.historia ?? [], turnieje: o?.turnieje ?? [], kadry: o?.kadry ?? [],
     boost: o?.boost ?? {}, limitBoost: LIMIT_SEZON,
     wnioski: (st?.wnioski ?? []).filter((w) => w.zid === zid),
-    katalog: { rozgrywki: ROZGRYWKI.map((r) => ({ nazwa: r.nazwa, dysc: NAZWA_DYSC[r.dysc], opis: r.opis })), inne: INNE_ROZGRYWKI, kadry: KADRY_FP },
+    katalog: { mlodziez: FUTSAL_MLODZIEZ, rozgrywki: ROZGRYWKI.map((r) => ({ nazwa: r.nazwa, dysc: NAZWA_DYSC[r.dysc], opis: r.opis })), inne: INNE_ROZGRYWKI, kadry: KADRY_FP },
     zasady: zasadyFPDoUI(),
   };
 }
 export type WidokFP = NonNullable<ReturnType<typeof widokFP>>;
-/** Kariera menedżera: wnioski zawodników o zgodę (skrzynka klubu). */
-export const wnioskiKlubu = (s: StanGry) => (odczytFP(s)?.wnioski ?? []).map((w) => ({ ...w, nazwisko: `${s.zawodnicy[w.zid]?.imie ?? ""} ${s.zawodnicy[w.zid]?.nazwisko ?? ""}`.trim(), dyscyplina: NAZWA_DYSC[w.dysc] }));

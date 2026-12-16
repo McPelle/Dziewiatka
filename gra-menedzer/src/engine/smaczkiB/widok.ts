@@ -1,6 +1,6 @@
 // Smaczki B (2.0.6) — selektor widoku (UI obu trybów). Bez zapisu w stanie (poza leniwym osobaB przy akcjach).
 import type { StanGry } from "../types";
-import { dataB, klubZ, osobaBOdczyt, pelne } from "./stan";
+import { dataB, klubZ, osobaBOdczyt, pelne, stanB } from "./stan";
 import { swietaSezonu, PLANY_PRZERWY } from "./kalendarz";
 import { SPEC, ofertyTrenerow } from "./trener";
 import { kursDostepny, WIEK_KURSU } from "./kursy";
@@ -15,7 +15,6 @@ import { grupySzatni } from "./szatnia";
 import { OPCJE_PO35, WIEK_PO35, mozeTrenowacDzieci } from "./po35";
 import { porownanieOfert } from "./oferty";
 import { ZASADY_B } from "./zasady";
-import { stanB } from "./stan";
 
 /** Zasady do pokazania graczowi — bez pól z pochodzeniem (te zostają w kodzie i README). */
 export const zasadyDoUI = (punkt?: number) => ZASADY_B.filter((z) => punkt == null || z.punkt === punkt).map((z) => ({ kod: z.kod, punkt: z.punkt, tresc: z.tresc, model: z.pewnosc === "model" }));

@@ -2,11 +2,10 @@
 // (postacie w grze to mężczyźni). Terminy zgrupowań i rywale — model; próg: ocena halowa/plażowa z meczów i szczebel ligi.
 import type { StanGry, Zawodnik } from "../types";
 import { dataB, dzienB, logB, osobaB, pelne, txtB } from "../smaczkiB/stan";
-import { losFP, terminDzis } from "./stan";
+import { losFP, odczytFP, terminDzis } from "./stan";
 import { odm } from "../losuj";
 import { tekstFP } from "./rozmowy";
 import { KADRY_FP } from "./rozgrywki";
-import { odczytFP } from "./stan";
 import type { Dyscyplina, OsobaFP } from "./typy";
 
 /** Okna zgrupowań (miesiąc, dzień) — model. */
