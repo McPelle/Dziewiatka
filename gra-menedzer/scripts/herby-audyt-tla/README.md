@@ -44,6 +44,10 @@ to błąd strażnika.
   i drobne kropki przy brzegu — sam herb nietknięty; zawsze obejrzyj wynik: płaski wierzch proporca/tarczy też jest „linią”).
 - Flagi państw nie są znakami federacji: `scripts/reprezentacje-zagraniczne/buduj.py` pomija w `herby.ts` pliki
   `Flag_of_*` — wtedy emblemat rysuje gra (`src/ui/reprezentacje/emblematSvg.ts`).
+- Białe pola WEWNĄTRZ herbu wycięte razem z tłem (pole tarczy, obwódka, tło napisu — „czarny” herb na ciemnym UI):
+  `scripts/herby-dziury/napraw.py` (przezroczyste tylko tło połączone z krawędzią; dziury wracają jako biel, logo konturowe
+  i prawdziwe otwory → przegląd/`wyjatki.json`), strażnik `npx tsx scripts/herby-dziury/tester.ts`. `herby.wytnij`,
+  `wytnij_tlo.wykoncz` i `herby-obce/wytnij.py` wołają to samo (`herby.bez_dziur`).
 - Każdy wynik obejrzeć na arkuszu (`audyt.py --pliki …` + `arkusz()`), na ciemnym tle UI.
 
 ## Strażnik (`scripts/straznik/sprawdz.ts`, kategoria `herb-tlo`)
