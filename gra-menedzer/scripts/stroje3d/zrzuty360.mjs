@@ -30,6 +30,32 @@ const SCEN = [
   { id: "pole_termo", q: "baza=%231d428a&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Krótki + termo"] },
   { id: "pole_getry_nisko", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Getry opuszczone"] },
   { id: "pole_getry_wysoko", q: "baza=%23c8102e&dod=%23ffffff&wzor=jednolity&kol=okragly", chipy: ["Getry wysoko"] },
+  // 1.6.6 (zgłoszenie z iPhone'a, Zenit Łęczyce, wyjazdowy): poza stojąca — ręce odwiedzione, dłonie OBOK ud, nie w spodenkach
+  { id: "rece_termo", q: "baza=%231d2b5a&dod=%231e5bff&spod=%231e5bff&getry=%231d2b5a&wzor=jednolity&kol=okragly&zaw=1", chipy: ["Lato 18°", "Krótki + termo"] },
+  { id: "rece_masywny", q: "baza=%231d2b5a&dod=%231e5bff&spod=%231e5bff&getry=%231d2b5a&wzor=jednolity&kol=okragly&zaw=1&waga=104&wzrost=176&poziom=8", chipy: ["Lato 18°", "Krótki"] },
+  { id: "rece_dlugi_br", q: "br=1&baza=%2300a651&dod=%23111111&spod=%23111111&getry=%2300a651&wzor=jednolity&kol=okragly&zaw=0", chipy: ["Mróz −8°", "Długi"] },
+  // 1.6.6: audyt naszywek 2026/27 — przykładowa koszulka z każdego typu rozgrywek (prawy rękaw + przód); ekstra_legia: biała koszulka (granatowy wariant naszywki)
+  { id: "n_ekstra_legia", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra&baza=%23ffffff&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  { id: "n_ekstra100_legia", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra100&baza=%23ffffff&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["rekaw_bok", 1.25, [-0.29, 1.43, 0.02], 5.5]] },
+  { id: "n_ekstra100_granat", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra100&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw"] },
+  { id: "n_ekstra_granat", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=ekstra&baza=%23005ca9&dod=%23ffffff&spod=%23ffffff", kadry: [["rekawP", -55, 2.4], "rekaw"] },
+  { id: "n_l1", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=l1&baza=%23ffd400&dod=%23111111&spod=%23111111", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  { id: "n_l4", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=l4&baza=%23c8102e&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  { id: "n_pp", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=pp&baza=%23ffffff&dod=%23c8102e&spod=%23c8102e", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  { id: "n_sp", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=sp&baza=%23004c97&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  { id: "n_lm", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=lm&baza=%23004c97&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  { id: "n_le", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=le&baza=%23ffffff&dod=%23c8102e&spod=%23c8102e", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  { id: "n_lk", q: "betclic=1&wzor=jednolity&kol=okragly&piers=Fikcja%20Bank&liga=lk&baza=%23006b3f&dod=%23ffffff&spod=%23ffffff", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  { id: "n_repr_ln", q: "betclic=1&liga=repr&mecz=ln&odz=ln&baza=%23ffffff&dod=%23dc143c&spod=%23dc143c&wzor=jednolity&kol=okragly", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  { id: "n_repr_elms", q: "betclic=1&liga=repr&mecz=elMs&baza=%23dc143c&dod=%23ffffff&spod=%23ffffff&wzor=jednolity&kol=V", kadry: ["rekaw", ["przod", 0, [0, 1.42, 0.1], 3.2]] },
+  // 1.6.6 (zgłoszenie: Zenit Łęczyce domowy, Chłód 8°, lajkry do połowy uda — biały pas spod nogawki): dół lajkr = dół spodenek,
+  // lajkry i termo przylegają, spodenki i rękaw koszulki lekko odstają
+  { id: "lajkry_udo", q: "baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=1", chipy: ["Chłód 8°"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], ["udo_nisko", 0.9, [-0.12, 0.77, 0.05], 4.0, -0.18], "rekaw"] },
+  { id: "lajkry_krotkie", q: "baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=1", chipy: ["Lato 18°", "Krótki + termo"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], ["udo_nisko", 0.9, [-0.12, 0.77, 0.05], 4.0, -0.18], "rekaw"] },
+  { id: "lajkry_kolano", q: "baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=2", chipy: ["Chłód 8°"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], ["udo_nisko", 0.9, [-0.12, 0.77, 0.05], 4.0, -0.18], "rekaw"] },
+  { id: "lajkry_masywny", q: "baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=1&waga=104&wzrost=176&poziom=8", chipy: ["Chłód 8°", "Krótki + termo"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], ["udo_nisko", 0.9, [-0.12, 0.77, 0.05], 4.0, -0.18], "rekaw"] },
+  { id: "lajkry_inny", q: "baza=%231e5bff&dod=%23ffffff&spod=%23ffffff&getry=%231e5bff&wzor=jednolity&kol=okragly&zaw=1", lajk: "#0b1d4f", chipy: ["Chłód 8°"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], ["udo_nisko", 0.9, [-0.12, 0.77, 0.05], 4.0, -0.18], "rekaw"] },
+  { id: "lajkry_br", q: "br=1&baza=%2300a651&dod=%23111111&spod=%23111111&getry=%2300a651&wzor=jednolity&kol=okragly&zaw=0", chipy: ["Chłód 8°"], kadry: [["udo_bok", 1.45, [-0.14, 0.77, 0.02], 4.5], ["udo_przod", 0, [-0.07, 0.77, 0.06], 3.6], ["udo_nisko", 0.9, [-0.12, 0.77, 0.05], 4.0, -0.18], "rekaw"] },
   { id: "pole_zima", q: "baza=%23006b3f&dod=%23ffffff&wzor=jednolity&kol=V&zaw=3", chipy: ["Mróz −8°"] },
   // zgłoszenie: Wikęd Luzino (Betclic 3. Liga), komplet wyjazdowy — śliniak Betclic między producentem a herbem, ucięty napis na rękawie
   { id: "betclic_wiked", q: "betclic=1&baza=%231d2b5a&dod=%23d4213d&spod=%23d4213d&wzor=jednolity&kol=V", kadry: ["herb", ["rekawL", 55, 2.4], ["rekawP", -55, 2.4], ["piers", 0, 2.6]] },
@@ -92,13 +118,19 @@ try {
         if (await loc.count()) { await p.evaluate(() => { window.__stroj360.staty.gotowy = false; }); await loc.click(); await p.waitForFunction(() => window.__stroj360?.staty?.gotowy === true, null, { timeout: 180000 }).catch(() => undefined); }
         else bledy.push(`${sc.id}: brak chipu „${c}” (stara wersja?)`);
       }
+      if (sc.lajk) await p.evaluate((kol) => { // 1.6.6: lajkry w innym kolorze niż spodenki (kontrola widoczności warstwy w szparze nogawki)
+        window.__stroj360.widok().scena.traverse((o) => { const u = o.material?.userData?.lajkryU; if (u) u.uLajk.value.set(kol); }); }, sc.lajk);
       await p.evaluate(() => window.__stroj360.ustaw(0, 1)); await p.waitForTimeout(1500);
       await p.screenshot({ path: path.join(OUT, `${sc.id}_caly.png`) });
       const kadr = async (cel, plik, zap) => { await p.evaluate(({ cel, zap }) => { const s = window.__stroj360; if (cel === "kolnierz" && !s.kadry?.includes?.("kolnierz")) s.ustaw(zap[0], zap[1]); else s.pokaz(cel); }, { cel, zap }); await p.waitForTimeout(2200); await p.screenshot({ path: path.join(OUT, plik) }); };
       await kadr("kolnierz", `${sc.id}_kolnierz.png`, [0, 3.2]);
       await kadr("korki", `${sc.id}_getry.png`, [0.55, 3.4]);
       for (const k of sc.kadry ?? []) {
-        if (Array.isArray(k)) { await p.evaluate(([a, z]) => window.__stroj360.ustaw(a, z), [k[1], k[2]]); await p.waitForTimeout(2200); await p.screenshot({ path: path.join(OUT, `${sc.id}_${k[0]}.png`) }); }
+        if (Array.isArray(k) && k.length >= 4) { // [nazwa, kąt (rad), punkt modelu [x,y,z], zoom, pochylenie?] — kadr na dowolny punkt (jak dlonie360.mjs); pochylenie < 0 — z dołu
+          await p.evaluate(({ kat, pt, zoom, poch }) => { const w = window.__stroj360.widok(); const s = w.skala || 1; const t = w.tgt.clone().set(pt[0] * s, pt[1] * s, pt[2] * s).applyAxisAngle(w.tgt.clone().set(0, 1, 0), kat);
+            const kk = w.kat + Math.atan2(Math.sin(kat - w.kat), Math.cos(kat - w.kat)); w.auto = false; w.v = 0; w.cel = { kat: kk, zoom, pochyl: poch, t }; w.budz(); }, { kat: k[1], pt: k[2], zoom: k[3], poch: k[4] ?? 0.04 });
+          await p.waitForTimeout(2200); await p.screenshot({ path: path.join(OUT, `${sc.id}_${k[0]}.png`) }); }
+        else if (Array.isArray(k)) { await p.evaluate(([a, z]) => window.__stroj360.ustaw(a, z), [k[1], k[2]]); await p.waitForTimeout(2200); await p.screenshot({ path: path.join(OUT, `${sc.id}_${k[0]}.png`) }); }
         else await kadr(k, `${sc.id}_${k}.png`, [0, 3]);
       }
       // pomiar płynności: 3 s obrotu (auto) — fps i koszt klatki

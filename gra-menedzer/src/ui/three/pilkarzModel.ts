@@ -20,7 +20,7 @@ import type { BudowaCiala } from "../../engine/budowa";
 import { starzenieCiala, wiekDomyslny, wiekZRejestru } from "../../engine/generatorStarzenia"; // generator starzenia: postawa i chód z wiekiem
 import { koloryButow, korkiDlaRoli, materialButa, materialyPodeszwy, przebudujButy, type RodzajKorkow } from "./korki3d"; // prawdziwe korki: cholewka, podeszwa z kołkami, getr na bucie
 import { materialSkarpety, kolorSkarpety3d, skarpetyDomyslne, OBREB_GETRA_GLSL, OBREB_GETRA_VERT } from "./skarpety3d"; // łatka 1.4: getry cięte nad kostką + skarpety antypoślizgowe
-import { hakKoszulki, hakSpodenek, materialTermo, materialRekawic, materialLajkr, ciecieLajkr, kolorLamowki, type BieliznaPostaci } from "./bielizna3d"; // łatka 1.6.2: brzegi rękawa/nogawki, termo, lajkry, golf
+import { hakKoszulki, hakSpodenek, materialTermo, materialRekawic, ciecieLajkr, kolorLamowki, type BieliznaPostaci } from "./bielizna3d"; // łatka 1.6.2: brzegi rękawa/nogawki, termo, lajkry, golf
 import { klipStudia, kontaktKlipu } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
 import { lustrzanyKlip, ustawSzkieletWzorcowy } from "./ruch3d/lustroKlipow";
 import { cechyRigu, najlepszaChwila, wybierzWariant } from "./ruch3d/dopasowanieRuchu"; // łatka 1.7: dopasowanie ruchu przy wejściu w akcję i powrocie do biegu // łatka 1.7: lustrzane klipy (lewonożni) zamiast odbicia postaci
@@ -106,7 +106,7 @@ export interface Rig {
   /** Gesty sceny na tę klatkę: dodatkowe pochylenie tułowia (zmęczenie: ręce na kolanach), maniera w staniu (sceny ją włączają). */
   pochylenie?: number; maniera?: boolean; czasW?: number;
   /** Stałe ułożenie rąk w staniu (zdjęcie drużyny, sceny): ręce splecione za plecami / na biodrach — co klatkę, bez ponawiania przez scenę. */
-  rece?: "zaPlecami" | "biodra";
+  rece?: "zaPlecami" | "biodra" | "luzno";
   /** IK stóp: stopa na murawie trzymana w miejscu (bez ślizgania) w staniu i wolnym ruchu; ustawiane przez scenę meczu */
   /** materiały stroju (zmiana stroju bez przebudowy sceny) */ stroj?: { kosz: THREE.Material; spod?: THREE.Material; getry?: THREE.Material; /** skarpeta antypoślizgowa (getr cięty) */ skarpety?: THREE.Material; skarpetyWKolorGetra?: boolean; nr?: { mat: THREE.MeshBasicMaterial; nr: number; nazwisko?: string; kolor: string } };
   stopyIK?: boolean; lockStopy?: { l: THREE.Vector3 | null; r: THREE.Vector3 | null }; blisko?: boolean; /** bieg tyłem (klip truchtu odtwarzany wstecz) */ wstecz?: boolean;
@@ -365,6 +365,11 @@ function klatkaRigW(r: Rig, cam?: THREE.Camera) {
     if ((r.maniera || r.rece) && wSt > 0.85 && !r.cele?.r && !r.cele?.l) {
       const c0 = (r.cele ??= {});
       if (r.rece === "zaPlecami") { c0.r = new THREE.Vector3(-0.16, -1, -0.32); c0.rp = new THREE.Vector3(0.7, -0.45, -0.38); c0.l = new THREE.Vector3(0.16, -1, -0.32); c0.lp = new THREE.Vector3(-0.7, -0.45, -0.38); c0.wr = c0.wl = 0.9; } // dłonie splecione na krzyżu
+      else if (r.rece === "luzno") { // poza do zdjęcia stroju (okno 360°, obrazy postaci): ramiona odwiedzione, łokcie lekko ugięte, dłonie obok ud
+        const sz = Math.min(1, Math.max(0, ((r.syl?.szer ?? 1) - 1) / 0.35)), a = 0.18 + 0.08 * sz, b = a + 0.08; // ok. 10–15° od tułowia (masywni szerzej)
+        c0.r = new THREE.Vector3(-Math.sin(a), -Math.cos(a), 0.04); c0.rp = new THREE.Vector3(-Math.sin(b), -Math.cos(b), 0.26);
+        c0.l = new THREE.Vector3(Math.sin(a), -Math.cos(a), 0.04); c0.lp = new THREE.Vector3(Math.sin(b), -Math.cos(b), 0.26); c0.wr = c0.wl = 1;
+      }
       else if (r.rece === "biodra") { c0.r = new THREE.Vector3(-0.6, -0.78, -0.12); c0.rp = new THREE.Vector3(0.75, -0.5, 0.12); c0.l = new THREE.Vector3(0.6, -0.78, -0.12); c0.lp = new THREE.Vector3(-0.75, -0.5, 0.12); c0.wr = c0.wl = 0.9; }
       else if (st.maniera === 1) { c0.r = new THREE.Vector3(-0.12, -1, -0.38); c0.l = new THREE.Vector3(0.12, -1, -0.38); c0.wr = c0.wl = 0.85; }
       else if (st.maniera === 2) { c0.r = new THREE.Vector3(-0.6, -0.78, -0.12); c0.rp = new THREE.Vector3(0.75, -0.5, 0.12); c0.l = new THREE.Vector3(0.6, -0.78, -0.12); c0.lp = new THREE.Vector3(-0.75, -0.5, 0.12); c0.wr = c0.wl = 0.9; }
@@ -588,12 +593,12 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     else if (nazwa === "Buty") sm.material = sm.geometry.getAttribute("aBut") ? materialButa(kolB, lekka) : new M({ color: kolB.gorna });
     else if (nazwa === "Wlosy") { if (o.lysy) sm.material = skora(); else sm.material = new M({ color: o.wlosy ?? "#2b1d12" }); }
     else if (nazwa === "Skora") sm.material = skora();
-    else if (nazwa === "Lajkry") sm.material = o.lajkry ? materialLajkr(o.lajkry, ciecieLajkr(o.lajkryDlugie ? "spodnie" : "krotkie", h0), lekka) : skora(); // lajkry w kolorze spodenek (bielizna3d); bez lajkr — skóra uda (dawniej zawsze „dłuższe spodenki”)
+    else if (nazwa === "Lajkry") sm.material = skora(); // 1.6.6: pas uda pod nogawką — ten sam materiał co skóra: lajkry maluje shader bielizny (bieliznaWSkorze) od skośnego brzegu nogawki / cięcia w górę, niżej skóra bez szwu koloru
     else if (nazwa === "Skarpety") sm.material = o.cywil ? new M({ color: o.skarpety ?? "#f4f4f4" }) : skarp.styl === "klasyczne" ? (matGetry ??= materialGetrow(o.getry, styl.getry, odcienSkory(o.skora), lekka, false, sredniaTeksturySkory(zrodlo.scene, PAS_NOGI))) // klasyczny getr ze stopą: ta sama tkanina do buta
       : (matSkarpet = materialSkarpety(skarp, lekka)); // getr cięty nad kostką, pod nim skarpeta antypoślizgowa (kropki, ściągacz, taśma)
     else if (nazwa === "Przedramie") sm.material = o.dlugiRekaw ? matKosz : o.termo ? materialTermo(o.termo, lekka) : skora(); // koszulka z długim rękawem albo termoaktywna pod spodem
     else if (nazwa === "Dlonie") sm.material = o.rekawiczki ? materialRekawic({ kolor: o.rekawiczki, bramkarskie: !!o.rekawiceBr, akcent: o.rekawiceBr?.akcent, dlon: o.rekawiceBr?.dlon, napis: o.rekawiceBr?.napis, marka: o.rekawiceMarka }, lekka) : skora(); // 1.6.3: kształt i detale rękawic (bielizna3d)
-    for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka" && !mm.userData.skarpety && !mm.userData.termo && !mm.userData.bzLajkry && !mm.userData.rekawice) { mm.roughness = nazwa === "Buty" ? 0.35 : mm.userData.skoraPostaci ? SZORSTKOSC_SKORY : 0.75; mm.metalness = 0; }
+    for (const mm of [sm.material as THREE.MeshStandardMaterial]) if ("roughness" in mm && nazwa !== "Koszulka" && !mm.userData.skarpety && !mm.userData.termo && !mm.userData.rekawice) { mm.roughness = nazwa === "Buty" ? 0.35 : mm.userData.skoraPostaci ? SZORSTKOSC_SKORY : 0.75; mm.metalness = 0; }
   });
   for (const z of zbedneKorki) z.parent?.remove(z); // inne warianty kołków — poza klonem (LOD nie może ich pokazać)
   // numer i nazwisko na plecach (przyczepione do kręgosłupa — ruszają się z ciałem)
