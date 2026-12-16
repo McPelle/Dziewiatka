@@ -134,7 +134,7 @@ export function ocenProsbe(s: StanGry, zid: string, p: ProsbaZawodnika, ton: Ton
   }
   // ton: stanowczość pomaga, gdy argumenty są mocne; ultimatum bez argumentów mocno szkodzi; trener reaguje na ton po swojemu
   const tonX = ton === "spokojnie" ? 0 : (ton === "stanowczo" ? (m >= 0 ? 0.35 : -0.3) : (m >= 0.5 ? 0.5 : -1.2)) + os.ton * (ton === "ultimatum" ? 2 : 1);
-  const x = baza - 0.5 + m + ogr((rel - 60) / 30, -1, 0.8) + tonX + os.otwartosc;
+  const x = baza + 0.1 + m + ogr((rel - 60) / 30, -1, 0.8) + tonX + os.otwartosc; // 2.0.1: przesunięcie +0,1 (było −0,5) — bilans na 3 karierach i 3 ziarnach: ~40–50% zgód+obietnic, uzasadnione ~70–80%, nieuzasadnione ≤ 15%
   if (ton !== "spokojnie") arg.push(ton === "ultimatum" ? "± ultimatum: przy mocnych argumentach przyspiesza decyzję, bez nich zamyka drzwi" : "± stanowczy ton: pomaga, gdy masz rację");
   arg.push(`± trener: ${os.opis}`);
   const szansa = blokada ? 0 : Math.round(sig(x) * 100) / 100;

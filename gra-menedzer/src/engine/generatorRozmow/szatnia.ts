@@ -22,7 +22,7 @@ import { unikalnie, zdania } from "./unikat";
 export type TematRozmowy = "minuty" | "pozycja" | "kapitan" | "karne" | "wolne" | "rozne" | "lider";
 export type TonRozmowy = "spokojnie" | "stanowczo" | "ultimatum";
 export type DecyzjaRozmowy = "zgoda" | "obietnica" | "odmowa";
-export interface LiniaRozmowy { kto: "zawodnik" | "trener" | "narracja" | "kolega" | "kapitan"; tekst: string }
+export interface LiniaRozmowy { kto: "zawodnik" | "trener" | "narracja" | "kolega" | "kapitan" | "rozmowca"; tekst: string; /** imię i nazwisko mówiącego (prezes, przedstawiciel sponsora…), gdy kto = „rozmowca” */ mowca?: string }
 export interface Osoba { imie: string; nazwisko: string }
 
 /** Fakty prośby (liczy je engine/szatnia/prosby — tu tylko słowa). */
@@ -51,7 +51,7 @@ export function plecTrenera(s: StanGry): "M" | "K" {
   const im = (s.trener || "").trim().split(/\s+/)[0] ?? "";
   return im.endsWith("a") && !KOBIECE_WYJATKI.has(im) ? "K" : "M";
 }
-const osobaTrenera = (s: StanGry): Osoba => { const t = (s.trener || "Jan Trener").trim().split(/\s+/); return { imie: t[0] ?? "Jan", nazwisko: t.slice(1).join(" ") || "Trener" }; };
+export const osobaTrenera = (s: StanGry): Osoba => { const t = (s.trener || "Jan Trener").trim().split(/\s+/); return { imie: t[0] ?? "Jan", nazwisko: t.slice(1).join(" ") || "Trener" }; };
 const PL1 = (x: number) => x.toFixed(1).replace(".", ",");
 const ile = (n: number, a: string, b: string, c: string) => `${n} ${odmL(n, a, b, c)}`;
 const TEMAT_NAZWA: Record<TematRozmowy, string> = { minuty: "minuty", pozycja: "zmianę pozycji", kapitan: "opaskę kapitana", karne: "rzuty karne", wolne: "rzuty wolne", rozne: "rzuty rożne", lider: "większą rolę w drużynie" };

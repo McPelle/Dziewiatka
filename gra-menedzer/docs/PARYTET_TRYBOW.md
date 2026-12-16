@@ -374,19 +374,19 @@ Wszystkie elementy szatni liczy jeden moduł, a oba tryby czytają je jednym sel
 
 ## Łatka 2.0.1: wszystkie rozmowy przez wspólny generator (`engine/generatorRozmow`)
 
-Każdy tekst rozmowy w obu trybach przechodzi przez jedną warstwę: `generatorRozmow/rejestr.ts` (`tekstRozmowy`, `linieRozmowy`) albo przez generator, który z niej korzysta (`szatnia.ts`, `przemowy.ts`, `silnik.ts`). Strażnik unikalności to `generatorRozmow/unikat.ts`. Trzyma hasze pełnych tekstów w zapisie (`pamiecRozmow.uh`, FIFO 6000). Przy kolizji generator losuje wariant od nowa, deterministycznie z ziarna zapisu. Gdy system ma stały tekst, dokleja ramę kontekstową (miejsce, pora, pogoda, tabela, data). Skutki rozgrywki (morale, zarząd, kibice, motywacja) zostają w swoich modułach. Ujednolicony jest tylko tekst.
+Każdy tekst rozmowy w obu trybach przechodzi przez jedną warstwę: `generatorRozmow/rejestr.ts` (`tekstRozmowy`, `linieRozmowy`) albo przez generator, który z niej korzysta (`szatnia.ts`, `przemowy.ts`, `sceny.ts`, `silnik.ts`, `konferencja.ts`). Każda scena ma ten sam układ: scena, otwarcie, treść z prawdziwymi faktami, reakcja, zamknięcie, z płcią mówiącego i adresata. Strażnik unikalności to `generatorRozmow/unikat.ts`. Trzyma 32-bitowe hasze pełnych tekstów w zapisie w zwartej postaci (`pamiecRozmow.uhB`: trójki haszy jako 16 znaków base64, `uhR`: 0–2 hasze w kolejce), FIFO do 100 000 tekstów (ok. 530 kB w najgorszym przypadku). Stary format `uh` jest migrowany przy pierwszym użyciu. Fałszywy alarm haszu kosztuje tylko ponowne losowanie. Przy kolizji generator losuje wariant od nowa, deterministycznie z ziarna zapisu; rama kontekstowa (miejsce, pora, pogoda, tabela, data) jest ostatnią deską ratunku. Skutki rozgrywki (morale, zarząd, kibice, motywacja) zostają w swoich modułach. Ujednolicony jest tylko tekst.
 
 | system | moduł / wejście | menedżer | zawodnik |
 |---|---|---|---|
 | prośby do trenera, gesty, głosowanie na kapitana | `generatorRozmow/szatnia` ← `szatnia/prosby`, `relacje`, `kapitan` | prośba zawodnika w profilu (gracz decyduje), głosowanie | rozmowa z trenerem AI, gesty, głosowanie |
 | rozmowy 1:1 (zawodnik, sztab, prezes, agent, lekarz, dziennikarz) | `generatorRozmow/silnik.rozpocznijRozmowe` (rejestr: `rozmowa1na1` / `sztab` / `zarzad` / `agent` / `media`) | Rozmowy | przez szatnię (wspólna pamięć rozmów) |
-| szybka rozmowa z zawodnikiem | `rozmowy.zastosujRozmowe` (`rozmowaProsta`) | profil zawodnika | ta sama funkcja (tester) |
+| szybka rozmowa z zawodnikiem | `rozmowy.zastosujRozmowe` → `sceny.rozmowaSzybka` (`rozmowaProsta`) | profil zawodnika | ta sama funkcja (tester) |
 | szatnia przed meczem, mowa przed meczem | `przedmecz.rozmowySzatni`, `mowaPrzedMeczem` → `generatorRozmow/przemowy` | mecz na żywo → przed meczem | raport dnia meczowego: „🗣 Odprawa — trener AI” |
 | mowa w przerwie | `meczNaZywo.mowaWPrzerwie` → `przemowy` (`m.mowaTekst`) | mecz na żywo → przerwa | ten sam generator (przemowa „przerwa”) |
 | słowa po meczu | `przemowy` (rodzaj `po`) | — (konferencja pomeczowa) | raport dnia: „🗣 Po meczu — trener AI” |
-| konferencje prasowe | `konferencje.pakiet` (`konferencja`) | ekran meczu | ta sama funkcja (tester), wywiady zawodnika: 2.0.3 |
-| zarząd: budżet, rozliczenia kwartalne | `budzetZarzadu` (`zarzad`) | biuro / skrzynka | ta sama funkcja (tester) |
-| negocjacje ze sponsorem | `generatorSponsorow/negocjacje` (`sponsor`) | finanse → sponsorzy | kontrakty reklamowe zawodnika: 2.0.3 |
+| konferencje prasowe | `konferencje.pakiet` → `generatorRozmow/konferencja.ubierzKonferencje` z ziarnem zapisu, warianty losowane od nowa przy powtórce (`konferencja`) | ekran meczu | ta sama funkcja (tester), wywiady zawodnika: 2.0.3 |
+| zarząd: budżet, rozliczenia kwartalne | `budzetZarzadu` → `sceny.rozmowaZarzadu` (spotkanie z prezesem, ta sama osoba co w rozmowach 1:1) (`zarzad`) | biuro / skrzynka | ta sama funkcja (tester) |
+| negocjacje ze sponsorem | `generatorSponsorow/negocjacje` → `sceny.rozmowaSponsora` (stały przedstawiciel marki) (`sponsor`) | finanse → sponsorzy | kontrakty reklamowe zawodnika: 2.0.3 |
 | negocjacje kontraktów i transferów | API `tekstRozmowy(s, "negocjacje", ziarno, tekst | (proba) => tekst)` | 2.0.2 (gałąź `claude/latka202`) | agent zawodnika: 2.0.2 |
 
 Testy: `scripts/latka201/test_rozmowy.ts` sprawdza szatnię (100 000 rozmów, para na 10 sezonów, płeć, determinizm, zapis). `scripts/latka201/test_systemy.ts` sprawdza każdy system osobno, wszystkie łącznie przez 10 sezonów w obu trybach, dni kariery zawodnika i parytet (licznik rejestru i importy).

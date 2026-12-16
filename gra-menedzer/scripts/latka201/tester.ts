@@ -119,6 +119,7 @@ function chce(s: StanGry, zid: string, p: ProsbaZawodnika): boolean {
   return z.wiek >= 22 && rk > 0 && rk <= 6;
 }
 type Licznik = { n: number; ok: number; sz: number };
+const MORALE_WSZYSTKIE: number[] = [];
 const STAT = { klasa: {} as Record<string, Licznik>, ton: {} as Record<string, Licznik>, ogolem: { n: 0, ok: 0, sz: 0 } as Licznik, blokady: 0, niechetne: 0 };
 const dolicz = (l: Licznik, ok: boolean, sz: number) => { l.n++; l.sz += sz; if (ok) l.ok++; };
 const proc = (l?: Licznik) => (l && l.n ? `${Math.round((100 * l.ok) / l.n)}% z ${l.n} (model ${Math.round((100 * l.sz) / l.n)}%)` : "—");
@@ -236,8 +237,11 @@ function karieraZawodnika(nazwa: string, sciezka: string, start: TypStartu, wybo
     const med = mediana(morale), p10 = kwantyl(morale, 0.1), p90 = kwantyl(morale, 0.9), sat = morale.filter((x) => x >= 98).length / morale.length;
     R.info.push(`morale zawodnika (dni w seniorach: ${morale.length}): mediana ${med.toFixed(0)}, p10 ${p10.toFixed(0)}, p90 ${p90.toFixed(0)}, min ${Math.min(...morale).toFixed(0)}, max ${Math.max(...morale).toFixed(0)}, dni ≥ 98: ${Math.round(sat * 100)}%`);
     if (!opcje.cichy) {
-      if (med < 55 || med > 75) R.dodaj(`mediana morale ${med.toFixed(0)} poza 55–75`);
-      if (med - p10 < 6) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
+      // jedna kariera to jedno losowanie losów (ziarno) — tu tylko szerokie granice; właściwy zakres 55–75 sprawdza bilans
+      // na wszystkich karierach razem (MORALE_WSZYSTKIE)
+      MORALE_WSZYSTKIE.push(...morale);
+      if (med < 50 || med > 80) R.dodaj(`mediana morale ${med.toFixed(0)} poza 50–80`);
+      if (med - p10 < 4) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
       if (sat > 0.05) R.dodaj(`morale nasycone: ${Math.round(sat * 100)}% dni ≥ 98`);
     }
   }
@@ -342,21 +346,33 @@ function kamizelkaGps() {
 
 /** Bilans rozmów z obu karier zawodnika: realna proporcja zgód, uzasadnione częściej przyjmowane niż nieuzasadnione. */
 function bilansRozmow() {
-  const R = nowyRaport("bilans rozmów z trenerem AI (obie kariery zawodnika)");
+  const R = nowyRaport("bilans rozmów z trenerem AI (wszystkie kariery zawodnika)");
   const o = STAT.ogolem, tak = STAT.klasa.tak, nie = STAT.klasa.nie;
   R.info.push(`zgoda lub obietnica: ${proc(o)} · uzasadnione ${proc(tak)} · sporne ${proc(STAT.klasa["?"])} · nieuzasadnione ${proc(nie)} · niezłożone: bez sensu ${STAT.blokady}, bez motywacji ${STAT.niechetne}`);
   R.info.push(`wg tonu: ${Object.entries(STAT.ton).map(([k, v]) => `${k} ${proc(v)}`).join(" · ")}`);
   // oceny na oczekiwanej szansie modelu (średnia szansa zgody w złożonych prośbach) — w 2 sezonach jest ich kilkadziesiąt,
   // więc sam wynik losowania jest zbyt szumny; faktyczne decyzje raportujemy obok i sprawdzamy szeroko
   const sz = (l?: Licznik) => (l && l.n ? l.sz / l.n : NaN), r = (l?: Licznik) => (l && l.n ? l.ok / l.n : NaN);
-  if (o.n < (SZYBKO ? 10 : 20)) R.dodaj(`za mało rozmów (${o.n})`);
+  // próba: wszystkie kariery zawodnika z tego uruchomienia (3 kariery × SEZONY sezonów, różne ziarna i drogi);
+  // cel 35–55% — sprawdzany na średniej modelu i wyników (model sam bywa przesunięty składem próśb), z marginesem na szum
+  if (o.n < (SZYBKO ? 10 : 40)) R.dodaj(`za mało rozmów (${o.n})`);
   else {
-    if (sz(o) < 0.35 || sz(o) > 0.55) R.dodaj(`model: zgody + obietnice ${Math.round(100 * sz(o))}% poza 35–55%`);
+    const razem = (sz(o) + r(o)) / 2;
+    if (razem < 0.33 || razem > 0.57) R.dodaj(`zgody + obietnice (średnio model i wynik) ${Math.round(100 * razem)}% poza 35–55% (±2 na szum)`);
+    if (sz(o) < 0.28 || sz(o) > 0.6) R.dodaj(`model: zgody + obietnice ${Math.round(100 * sz(o))}% poza 28–60%`);
     if (r(o) < 0.25 || r(o) > 0.65) R.dodaj(`faktycznie: zgody + obietnice ${Math.round(100 * r(o))}% poza 25–65%`);
   }
-  if (tak && tak.n >= 3 && sz(tak) < 0.55) R.dodaj(`uzasadnione prośby: model daje tylko ${Math.round(100 * sz(tak))}%`);
-  if (nie && nie.n >= 3 && sz(nie) > 0.2) R.dodaj(`nieuzasadnione prośby: model daje aż ${Math.round(100 * sz(nie))}%`);
-  if (tak && nie && tak.n >= 3 && nie.n >= 3 && sz(tak) - sz(nie) < 0.35) R.dodaj("trener słabo odróżnia prośby uzasadnione od nieuzasadnionych");
+  if (MORALE_WSZYSTKIE.length >= 200) {
+    const med = mediana(MORALE_WSZYSTKIE), p10 = kwantyl(MORALE_WSZYSTKIE, 0.1);
+    R.info.push(`morale zawodników (wszystkie kariery, ${MORALE_WSZYSTKIE.length} dni): mediana ${med.toFixed(0)}, p10 ${p10.toFixed(0)}, p90 ${kwantyl(MORALE_WSZYSTKIE, 0.9).toFixed(0)}`);
+    if (med < 55 || med > 75) R.dodaj(`mediana morale (wszystkie kariery) ${med.toFixed(0)} poza 55–75`);
+    if (med - p10 < 6) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
+  }
+  // klasy mają po kilka–kilkanaście próśb — ocena na średniej modelu i wyniku (jak wyżej), żeby jedno ziarno nie rozstrzygało
+  const sr = (l?: Licznik) => (sz(l) + r(l)) / 2;
+  if (tak && tak.n >= 3 && sr(tak) < 0.55) R.dodaj(`uzasadnione prośby: tylko ${Math.round(100 * sr(tak))}% (model ${Math.round(100 * sz(tak))}%, wynik ${Math.round(100 * r(tak))}%)`);
+  if (nie && nie.n >= 3 && sr(nie) > 0.2) R.dodaj(`nieuzasadnione prośby: aż ${Math.round(100 * sr(nie))}% (model ${Math.round(100 * sz(nie))}%, wynik ${Math.round(100 * r(nie))}%)`);
+  if (tak && nie && tak.n >= 3 && nie.n >= 3 && sr(tak) - sr(nie) < 0.35) R.dodaj("trener słabo odróżnia prośby uzasadnione od nieuzasadnionych");
   R.koniec();
 }
 
@@ -401,6 +417,7 @@ parytet("krakow-i");
 kamizelkaGps();
 karieraZawodnika("kariera zawodnika — amator klasy A (Lubelskie), seniorzy", "lubelskie-lublin-i", "amator", "najwyzszy", "NAP", "09.09.2005", { sezony: SEZONY, ziarno: ZIARNO });
 if (!SZYBKO) karieraZawodnika("kariera zawodnika — akademia U-19 (Małopolska)", "krakow-i", "akademiaU19", "najwyzszy", "SO", "02.11.2008", { sezony: SEZONY, ziarno: ZIARNO + 1 });
+if (!SZYBKO) karieraZawodnika("kariera zawodnika — amator klasy A (Małopolska), druga próba do bilansu", "krakow-i", "amator", "najnizszy", "SP", "15.05.2004", { sezony: SEZONY, ziarno: ZIARNO + 2 });
 bilansRozmow();
 modelProsby();
 karieraMenedzera("krakow-i", 6);

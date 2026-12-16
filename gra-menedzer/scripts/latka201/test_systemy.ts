@@ -21,7 +21,11 @@ import { rozpocznijMeczNaZywo, mowaWPrzerwie, type Mowa } from "../../src/engine
 import { mowaPrzedMeczem, rozmowySzatni, type MowaPrzed } from "../../src/engine/przedmecz";
 import { konferencjaPrzed, konferencjaPo } from "../../src/engine/konferencje";
 import { tematyRozmowy, zastosujRozmowe } from "../../src/engine/rozmowy";
-import { budzetSezonu, wybierzWariant } from "../../src/engine/budzetZarzadu";
+import { budzetSezonu, wybierzWariant, kwartalZarzadu } from "../../src/engine/budzetZarzadu";
+import { stanSponsoringu } from "../../src/engine/generatorSponsorow/stan";
+import { szukajPartnerow } from "../../src/engine/generatorSponsorow";
+import { negocjuj, ZADANIA, zadanieDostepne } from "../../src/engine/generatorSponsorow/negocjacje";
+import { rozmowaSponsora } from "../../src/engine/generatorRozmow/sceny";
 import { sprawdzTekst } from "../lowca-bledow/korektor";
 
 const argv = process.argv.slice(2);
@@ -68,7 +72,7 @@ function wszystkieSystemy(s: StanGry, sezony: number, naSezon: number, Z: Record
     // rozmowy 1:1 (silnik) — co 2. próbka
     if (ma("rozmowa 1:1") && (tylko || i % 2 === 0)) { try { const ses = rozpocznijRozmowe(s, rozmowcaZawodnik(s, s.zawodnicy[kadra[(i * 7) % kadra.length]])); dodaj("rozmowa 1:1", ses.wezel.kwestie.map((k) => k.tekst).join("\n")); } catch { /* brak tematu */ } }
     // szybka rozmowa (rozmowy.ts)
-    if (ma("szybka rozmowa")) { const z = s.zawodnicy[kadra[(i * 3) % kadra.length]]; const t = tematyRozmowy(s, z); if (t.length) { const tm = t[i % t.length]; const o = tm.opcje[i % tm.opcje.length]; dodaj("szybka rozmowa", zastosujRozmowe(s, z, o).reakcja); } }
+    if (ma("szybka rozmowa")) { const z = s.zawodnicy[kadra[(i * 3) % kadra.length]]; const t = tematyRozmowy(s, z); if (t.length) { const tm = t[i % t.length]; const o = tm.opcje[i % tm.opcje.length]; const w = zastosujRozmowe(s, z, o, tm.kwestia); dodaj("szybka rozmowa", (w.rozmowa ?? []).map((l) => l.tekst).join("\n") || w.reakcja); } }
     // konferencje przed i po
     if (ma("konferencja") && (tylko ? i % 2 === 0 : i % 3 === 0)) { try { const k = konferencjaPrzed(s, ryw, false); if (k) dodaj("konferencja", k.pytania.map((p) => [p.scena ?? "", p.pytanie, ...p.opcje.map((o) => o.tekst)].join(" ")).join("\n")); } catch { /* */ } }
     if (ma("konferencja") && (tylko ? i % 2 === 1 : i % 3 === 1)) { try {
@@ -77,10 +81,21 @@ function wszystkieSystemy(s: StanGry, sezony: number, naSezon: number, Z: Record
       dodaj("konferencja", k.pytania.map((p) => [p.scena ?? "", p.pytanie, ...p.opcje.map((o) => o.tekst)].join(" ")).join("\n"));
     } catch { /* */ } }
     // zarząd: zatwierdzenie budżetu (ten sam komunikat co sezon) — strażnik musi go różnicować
-    if (ma("zarząd") && (tylko || i % 5 === 0)) { budzetSezonu(s).wariant = undefined; dodaj("zarząd", wybierzWariant(s, (["oszczedny", "zrownowazony", "ambitny"] as const)[i % 3] as never)); }
+    if (ma("zarząd") && (tylko || i % 5 === 0)) {
+      const b = budzetSezonu(s);
+      if (i % 2 === 0) { b.wariant = undefined; dodaj("zarząd", wybierzWariant(s, (["oszczedny", "zrownowazony", "ambitny"] as const)[i % 3] as never)); }
+      else { b.kwartaly = b.kwartaly.slice(0, i % 4); s.kolejka = 34; const k = kwartalZarzadu(s, 34); if (k) dodaj("zarząd", k); s.kolejka = kol; }
+    }
     // API negocjacji (2.0.2) i sponsorów: stały tekst bazowy — unikalność daje rama kontekstowa
     if (ma("negocjacje") && (tylko || i % 4 === 0)) dodaj("negocjacje (API 2.0.2)", tekstRozmowy(s, "negocjacje", `test|${i}`, "Agent: „Mój klient oczekuje lepszych warunków.”").tekst);
-    if (ma("sponsor") && (tylko || i % 4 === 2)) dodaj("sponsor", tekstRozmowy(s, "sponsor", `test|${i}`, "Sponsor: „Niech będzie. Podpisujemy?”", { rama: "po" }).tekst);
+    if (ma("sponsor") && (tylko || i % 4 === 2)) {
+      // prawdziwe negocjacje, gdy są otwarte oferty; poza tym ta sama scena z danymi kolejnych rund
+      const st = stanSponsoringu(s); if (!st.oferty.some((o) => o.status === "otwarta" || o.status === "kontra")) { st.szukano = {}; for (const ty of ["glowny", "techniczny", "rekaw"]) { try { szukajPartnerow(s, ty as never); } catch { /* slot */ } } }
+      const of = st.oferty.find((o) => (o.status === "otwarta" || o.status === "kontra") && !o.blokada);
+      const zad = of ? ZADANIA.filter((x) => zadanieDostepne(of, x.z, s.sezon))[i % 3] : undefined;
+      if (of && zad) dodaj("sponsor", negocjuj(s, of.id, zad.z).tekst);
+      else dodaj("sponsor", rozmowaSponsora(s, { ofertaId: `t${i % 50}`, runda: i, nazwa: ["Tamova", "Kowalpol", "Agro-Mix", "Bud-Rem"][i % 4], wynik: (["zgoda", "kontra", "wycofanie", "obraza"] as const)[i % 4], zadanie: "podwyżka kwoty o 10%", zadanieD: "podwyżki o 10%", kontra: "Zgadzamy się w połowie." }).tekst);
+    }
     // mecz na żywo: szatnia przed meczem, mowa przed meczem, mowa w przerwie
     if (ma("mecz na żywo") && (tylko ? i % 2 === 0 : i % 10 === 0)) { try {
       const m = rozpocznijMeczNaZywo(s, klub, ryw);
@@ -102,6 +117,19 @@ for (const [ix, sys] of SYS.entries()) {
   const ile = sys === "mecz na żywo" ? Math.ceil(ILE / 4) : sys === "rozmowa 1:1" || sys === "konferencja" ? Math.ceil(ILE / 2) : ILE;
   wszystkieSystemy(s, 10, Math.ceil(ile / 10), Z, laczny, kor, sys);
   for (const [nazwa, z] of Object.entries(Z)) wynik(z.dupl === 0 && kor.length === 0, `${nazwa} (${ix % 2 ? "kariera zawodnika" : "kariera menedżera"}): ${z.n} tekstów, identycznych ${z.dupl}`, kor);
+}
+
+// ——— przykłady: po 2 konferencje, spotkania z zarządem i rozmowy ze sponsorem ———
+{
+  const s = swiatMenedzera(4242); const klub = s.mojKlub; const ryw = s.ligi.find((l) => l.kluby.includes(klub))!.kluby.find((k) => k !== klub)!;
+  const P: string[] = [];
+  for (let i = 0; i < 2; i++) { moment(s, 2026, 4 + i, 2026 * 400 + 30 + i * 7); const k = konferencjaPrzed(s, ryw, false) ?? konferencjaPrzed(s, ryw, false); if (k) P.push(`KONFERENCJA: ${k.pytania[0].scena ?? ""}\n      ${k.pytania[0].pytanie}\n      → ${k.pytania[0].opcje[0].tekst}`); }
+  P.push(`ZARZĄD: ${wybierzWariant(s, "zrownowazony")}`.replace(/\n/g, "\n      "));
+  s.kolejka = 9; const kw = kwartalZarzadu(s, 34); if (kw) P.push(`ZARZĄD: ${kw}`.replace(/\n/g, "\n      "));
+  for (const ty of ["glowny", "techniczny"]) { try { szukajPartnerow(s, ty as never); } catch { /* */ } }
+  const of = stanSponsoringu(s).oferty.find((o) => o.status === "otwarta" && !o.blokada);
+  if (of) for (const z of ZADANIA.filter((x) => zadanieDostepne(of, x.z, s.sezon)).slice(0, 2)) P.push(`SPONSOR: ${negocjuj(s, of.id, z.z).tekst}`.replace(/\n/g, "\n      "));
+  wynik(P.length >= 6, `przykłady (${P.length})`, P);
 }
 
 // ——— B: wszystkie systemy łącznie przez 10 sezonów, w obu trybach (gęściej niż w realnej grze: ~30 rozmów na kolejkę) ———

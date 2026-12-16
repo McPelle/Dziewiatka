@@ -13,7 +13,7 @@ export { rozpocznijRozmowe, odpowiedzWRozmowie, przerwijRozmowe, tematyDostepne,
 export { charakterDla, SPOSOB_OPIS, MARZENIA, LEKI, type Charakter } from "./charakter";
 export { PASJE, TEMATY_ROLI, pasjeOsoby, zdaniePasjiBio } from "./pasje";
 // 2.0.1: strażnik unikalności pełnych tekstów (zapis gry) i rozmowy szatni (prośby, gesty, głosowanie na kapitana)
-export { unikalnie, tekstZnany, zapamietajTekst, haszTekstu, maPowtorzoneZdanie, zdania, LIMIT_HASZY, type WynikUnikalny } from "./unikat";
+export { ileHaszy, hasze, dekodujHasze, unikalnie, tekstZnany, zapamietajTekst, haszTekstu, maPowtorzoneZdanie, zdania, LIMIT_HASZY, type WynikUnikalny } from "./unikat";
 export { rozmowaOProsbe, scenkaGestu, scenkaWyborow, plecTrenera, profilTrenera, type LiniaRozmowy, type FaktyProsby, type RozmowaSzatni, type TematRozmowy, type DecyzjaRozmowy, type TonRozmowy } from "./szatnia";
 
 // łatka 2.0.1 — rejestr systemów rozmów (wspólny strażnik dla całej gry) i przemowy trenera
