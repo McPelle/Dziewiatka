@@ -10,6 +10,7 @@ import { imieP, klubP, nazwiskoP, odmL, rozbierzKlub } from "./odmiana";
 /** „4 porażki”, „5 porażek” — liczba z odmienionym rzeczownikiem. */
 const ileL = (n: number, a: string, b: string, c: string) => `${n} ${odmL(n, a, b, c)}`;
 import { osobaZKlucza, osobowoscOsoby } from "./osobowosc";
+import { osobaSwiata } from "../ludzieSwiata/odczyt"; // łatka 1.6.7: trwali dziennikarze lokalnej gazety
 import { kiedy, kolNr, swiezeEcha, zapewnijPamiecRozmow } from "./pamiec";
 import { WSPOLNE } from "./wspolne";
 import { komentarzPogodyPoMeczu, oznaczPogodeSkomentowana, pogodaOstatniegoMeczu, wypowiedzRywalaOPogodzie } from "../pogoda/index";
@@ -43,7 +44,8 @@ export function dziennikarzeKlubu(s: StanGry): Dziennikarz[] {
   const k = s.kluby[s.mojKlub]; const p = k?.poziom ?? 6;
   const ile = p <= 3 ? 6 : p <= 5 ? 4 : 2;
   const out: Dziennikarz[] = [];
-  for (let i = 0; i < ile; i++) out.push(dziennikarz(s, `dziennikarz:${s.mojKlub}:${p}:${i}`, p, i));
+  // łatka 1.6.7: dwoje dziennikarzy lokalnej gazety to trwali ludzie świata (engine/ludzieSwiata) — starzeją się, czasem odchodzą
+  for (let i = 0; i < ile; i++) { const o = i < 2 ? osobaSwiata(s, s.mojKlub, "dziennikarz", i) : undefined; out.push(dziennikarz(s, o?.klucz ?? `dziennikarz:${s.mojKlub}:${p}:${i}`, p, i, o)); }
   return out;
 }
 /** Gość konferencji (inny w każdej kolejce — student radia, freelancer, dziennikarz z miasta rywala). */
@@ -54,15 +56,15 @@ export function dziennikarzGosc(s: StanGry, ziarno: string): Dziennikarz {
   if (d.redakcja.startsWith("praktykantka")) { d.plec = "K"; d.opis = opisNaK(d.opis ?? ""); d.imie = ["Natalia", "Paulina", "Weronika", "Julia", "Oliwia"][haszDna(ziarno + "i") % 5]; d.nazwisko = d.nazwisko.replace(/ski$/, "ska").replace(/cki$/, "cka"); }
   return d;
 }
-function dziennikarz(s: StanGry, klucz: string, p: number, i: number): Dziennikarz {
-  const o = osobaZKlucza(klucz, 0.4);
+function dziennikarz(s: StanGry, klucz: string, p: number, i: number, trwala?: { imie: string; nazwisko: string; plec: "M" | "K"; wiek: number; dna: number }): Dziennikarz {
+  const o = trwala ?? osobaZKlucza(klucz, 0.4);
   const r = losDna(haszDna(`dz:${klucz.replace(/^dziennikarz:/, "")}`));
   // styl zależy od wieku (DNA → wiek): weteran to ktoś po pięćdziesiątce, „młody” nagrywa telefonem przed trzydziestką
   const pulaStyli = STYLE.filter((x) => (x !== "weteran" || o.wiek >= 50) && (x !== "mlody" || o.wiek < 33));
   const styl = pulaStyli[Math.floor(r() * pulaStyli.length)];
   const os = osobowoscOsoby(s, "dziennikarz", o.dna, { wiek: o.wiek, poziom: p });
   const cechy = [wez(r, OPIS_STYLU[styl]), os.humor > 0.62 ? "z poczuciem humoru" : os.temperament > 0.62 ? "porywczy" : os.ego > 0.62 ? "pewny siebie" : os.profesjonalizm > 0.62 ? "rzetelny" : "spokojny"];
-  const plec = plecZImienia(o.imie);
+  const plec = trwala?.plec ?? plecZImienia(o.imie);
   const opis = plec === "K" ? opisNaK(cechy.join(", ")) : cechy.join(", ");
   void i;
   return { imie: o.imie, nazwisko: o.nazwisko, plec, redakcja: redakcja(r, p), styl, dna: o.dna, klucz, opis };

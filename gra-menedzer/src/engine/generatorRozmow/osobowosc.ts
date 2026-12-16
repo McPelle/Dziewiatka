@@ -6,6 +6,7 @@ import { polski as polskiZawodnika } from "../jezyki";
 import { zpnGracza } from "../zpn";
 import { bezImiennika } from "../osobyGenerowane/bariera";
 import type { Pracownik, StanGry, Zawodnik } from "../types";
+import { osobaSwiata } from "../ludzieSwiata/odczyt"; // łatka 1.6.7: trwały prezes klubu
 import type { Gwara, Osobowosc, Rejestr, RolaRozmowcy, Rozmowca } from "./typy";
 
 const cl = (v: number) => Math.max(0, Math.min(1, v));
@@ -147,7 +148,13 @@ export function rozmowcaWirtualny(s: StanGry, rola: RolaRozmowcy, klucz: string,
 }
 
 /** Prezes klubu gracza (stała osoba dla klubu). */
-export const rozmowcaPrezes = (s: StanGry) => rozmowcaWirtualny(s, "prezes", s.mojKlub, s.kluby[s.mojKlub]?.poziom >= 6 ? "prezes stowarzyszenia" : "prezes zarządu", 0.12);
+export const rozmowcaPrezes = (s: StanGry): Rozmowca => {
+  const opis = s.kluby[s.mojKlub]?.poziom >= 6 ? "prezes stowarzyszenia" : "prezes zarządu";
+  // łatka 1.6.7: prezes to trwała osoba świata (engine/ludzieSwiata) — starzeje się, po odejściu przychodzi następca
+  const p = osobaSwiata(s, s.mojKlub, "prezes");
+  if (p) return { klucz: p.klucz, rola: "prezes", imie: p.imie, nazwisko: p.nazwisko, plec: p.plec, wiek: p.wiek, dna: p.dna, os: osobowoscOsoby(s, "prezes", p.dna, { wiek: p.wiek }), opis };
+  return rozmowcaWirtualny(s, "prezes", s.mojKlub, opis, 0.12);
+};
 /** Lekarz klubowy (na niższych szczeblach — „pani doktor z przychodni”, która pomaga klubowi). */
 export const rozmowcaLekarz = (s: StanGry) => rozmowcaWirtualny(s, "lekarz", s.mojKlub, "lekarz klubowy", 0.45);
 /** Kierownik drużyny (sprzęt, autokar, papiery). */

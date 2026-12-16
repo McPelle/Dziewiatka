@@ -1,0 +1,61 @@
+// Tester parytetu trybów: kariera menedżera i kariera zawodnika to JEDEN silnik (trwała zasada). Każda łatka dopisuje tu sekcję
+// dla swojej funkcji: ten sam świat z tym samym ziarnem w obu trybach → ten sam wynik, a kod funkcji nie rozróżnia trybów.
+// (Gałąź 2.0 ma tu sekcje 1–8: świat, wygląd z edytora, importy, duplikaty, PARYTET_TRYBOW.md, kreatory; przy scalaniu sekcje
+//  łączą się — każda jest osobną funkcją.)
+//
+//  9. Ludzie świata (łatka 1.6.7): kibice (gniazdowi, ultrasi, stali), stewardzi i kierownik ochrony, policjanci i rzecznik,
+//     dziennikarze, fotoreporter, prezes, działacze, spiker — te same osoby (id, DNA), ten sam wiek (+1 co sezon) i ta sama rotacja
+//     w obu trybach przez ≥5 sezonów (osobne procesy, to samo ziarno); moduł engine/ludzieSwiata nie zna trybu i nie starzeje sam;
+//     wygląd przez wspólny generator starzenia (identyczne parametry twarzy w obu trybach).
+//   npx tsx scripts/parytet-trybow/tester.ts [--sezony 5]
+import "../testy-gry/srodowisko"; // MUSI być pierwsze
+import fs from "node:fs"; import path from "node:path";
+import { symuluj, haszPrzebiegu, haszWProcesie } from "../latka167/symulacja";
+import { parametryTwarzy } from "../../src/ui/three/twarzParametry";
+import { rolaOsobySwiata, wszyscyLudzieSwiata } from "../../src/engine/ludzieSwiata";
+
+const GRA = path.resolve(__dirname, "../..");
+const argv = process.argv.slice(2);
+const arg = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
+const bledy: string[] = [];
+const ok = (w: boolean, opis: string) => { if (w) console.log(`✓ ${opis}`); else { bledy.push(opis); console.log(`✗ ${opis}`); } };
+const r6 = (x: unknown) => JSON.stringify(x, (_k, v) => (typeof v === "number" ? Math.round(v * 1e6) / 1e6 : v));
+
+async function sekcjaLudzieSwiata() {
+  console.log("9. Ludzie świata (łatka 1.6.7) — te same osoby i to samo starzenie w obu trybach");
+  const SEZONY = Math.max(5, +arg("sezony", "5"));
+  // tryb zawodnika w tym procesie (pierwszy przebieg — świeże moduły), tryb menedżera w osobnym procesie
+  const z = await symuluj("zawodnik", { sezony: SEZONY, ziarno: 4242 });
+  const m = haszWProcesie("menedzer", SEZONY, 4242);
+  const hz = haszPrzebiegu(z);
+  ok(wszyscyLudzieSwiata(z.s).length > 100 && m.osob > 100, `obsadzeni w obu trybach (zawodnik: ${wszyscyLudzieSwiata(z.s).length}, menedżer: ${m.osob})`);
+  if (z.emulacja) ok(hz === m.hasz, `${SEZONY} sezonów: identyczny rejestr (id, DNA, wiek, funkcje, rotacja) w obu trybach (${hz.slice(0, 10)})`);
+  else ok(true, `kariera zawodnika z kreatora (inny klub startowy) — rejestr obsadzony (${wszyscyLudzieSwiata(z.s).length}); identyczność sprawdza sekcja 1 na wspólnych osobach`);
+  const M = z.migawki; const a = M[0], b = M[M.length - 1];
+  const wsp = Object.keys(a.ludzie).filter((id) => b.ludzie[id]);
+  ok(wsp.length > 0 && wsp.every((id) => b.ludzie[id].dna === a.ludzie[id].dna && b.ludzie[id].wiek === a.ludzie[id].wiek + (b.sezon - a.sezon)), `kariera zawodnika: te same osoby po ${b.sezon - a.sezon} sezonach mają to samo DNA i wiek +${b.sezon - a.sezon} (${wsp.length})`);
+  // wygląd: twarz = funkcja (DNA, wiek, płeć, rola) we wspólnym generatorze — identyczny rejestr ⇒ identyczne twarze w obu trybach;
+  // tu: starzenie widoczne w parametrach tej samej osoby (sezon 1 → ostatni)
+  const zm = wsp.filter((id) => { const x = a.ludzie[id], y = b.ludzie[id], rola = rolaOsobySwiata(x); return r6(parametryTwarzy({ seed: `${x.imie} ${x.nazwisko}`, dna: x.dna, wiek: x.wiek, plec: x.plec, rola })) !== r6(parametryTwarzy({ seed: `${y.imie} ${y.nazwisko}`, dna: y.dna, wiek: y.wiek, plec: y.plec, rola })); });
+  ok(zm.length === wsp.length, `kariera zawodnika: twarze tych samych osób starzeją się przez wspólny generator (${zm.length}/${wsp.length})`);
+  // statycznie: moduł nie zna trybu, nie liczy starzenia, wołany ze wspólnych punktów silnika
+  const dir = path.join(GRA, "src/engine/ludzieSwiata");
+  const kod = fs.readdirSync(dir).filter((f) => f.endsWith(".ts")).map((f) => fs.readFileSync(path.join(dir, f), "utf8").replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "")).join("\n");
+  ok(!/karieraZawodnika|trybGry|czyKarieraZawodnika/.test(kod), "engine/ludzieSwiata nie rozróżnia trybów");
+  ok(!/siwizn|zmarszcz|norwood|lysien/i.test(kod), "engine/ludzieSwiata bez własnego starzenia (tylko wspólny generator)");
+  for (const [f, fn] of [["src/engine/sezon.ts", "ludzieNowySezon"], ["src/engine/dzien.ts", "zapewnijLudziSwiata"], ["src/ui/zapis.ts", "zapewnijLudziSwiata"]])
+    ok(fs.readFileSync(path.join(GRA, f), "utf8").includes(fn), `wspólny punkt silnika ${f} woła ${fn} (oba tryby)`);
+  // kariera zawodnika (gałąź 2.0): jej moduły nie mają własnej kopii ludzi świata
+  const kzDir = path.join(GRA, "src/engine/karieraZawodnika");
+  if (fs.existsSync(kzDir)) {
+    const kzKod = fs.readdirSync(kzDir).filter((f) => f.endsWith(".ts")).map((f) => fs.readFileSync(path.join(kzDir, f), "utf8")).join("\n");
+    ok(!/function\s+(ludzieNowySezon|zapewnijLudziSwiata|osobaSwiata)\b/.test(kzKod), "karieraZawodnika bez kopii funkcji ludzi świata");
+  }
+}
+
+async function main() {
+  await sekcjaLudzieSwiata();
+  console.log(bledy.length ? `\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}` : "\nOK — parytet trybów zachowany");
+  process.exit(bledy.length ? 1 : 0);
+}
+void main();

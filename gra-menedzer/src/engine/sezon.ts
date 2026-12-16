@@ -83,6 +83,7 @@ import { atmosferaMeczuAI } from "./rownowaga/kalendarzAI";
 import { formacjaAIPodRywala, formacjaBazowaAI } from "./rownowaga/formacjaAI"; // N33: formacja AI pod rywala
 import { personelNowySezon } from "./generatorSztabu/nowySezon";
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
+import { ludzieNowySezon, zapewnijLudziSwiata } from "./ludzieSwiata"; // łatka 1.6.7: trwali ludzie świata
 import { jestKlubemCzekajacegoCzlowieka, taktykaCzlowieka } from "./hotseat/stan"; // gra wieloosobowa: taktyka czekających menedżerów
 import { meczTlaModelemNaZywo } from "./silnikSymulacja/hakTla"; // hak bez zależności (implementację rejestruje silnikSymulacja/index)
 import { przerwanieMeczu } from "./modelWyniku"; // mecz przerwany z winy drużyny → weryfikacja PZPN (walkower / wynik z boiska)
@@ -503,6 +504,7 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
     if (razem !== dniRazem(o)) { if (razem - o.dniUrlopu < 1) o.dniUrlopu = Math.max(0, razem - 1); o.dniPrzygotowan = razem - o.dniUrlopu; }
   }
   if (nrDniaPrzed != null) hakKalendarzaZmianyKlubu?.(s, nrDniaPrzed); // wyrównanie kalendarza do terminarza ligi nowego klubu (dzien.ts)
+  try { zapewnijLudziSwiata(s); } catch (e) { console.warn("ludzie świata — start", e); } // łatka 1.6.7: ludzie ligi klubu (oba tryby)
 }
 
 /** Skład Twojego zespołu bez dostępnego bramkarza w kadrze: asystent powołuje zmiennika-bramkarza z innego zespołu klubu
@@ -3255,6 +3257,7 @@ function nowySezonWlasciwy(s: StanGry) {
   sztabNowySezon(s);       // sztab: wygaśnięcia kontraktów, przedłużenia, rotacja (wszystkie kluby)
   try { personelNowySezon(s); } catch { /* generatorSztabu: personel klubu gracza — umowy, emerytury, licencje, mistrz typera */ }
   trenerzyNowySezon(s);    // trenerzy klubów AI: odejścia/zwolnienia i nowe angaże
+  try { ludzieNowySezon(s); } catch (e) { console.warn("ludzie świata — nowy sezon", e); } // łatka 1.6.7: kibice, stewardzi, policja, dziennikarze, prezesi: +1 rok, emerytury i następcy (oba tryby)
   rozliczRaty(s);          // spłata zaległych rat transferowych
   karyFinansowe(s);        // PZPN: ujemne punkty za zadłużenie na nowy sezon (B1)
   // B3: sprzedaż karnetów na start sezonu (klub gracza) — posiadacze płacą z góry (karnet ≈ 7 meczów po aktualnej cenie biletu).

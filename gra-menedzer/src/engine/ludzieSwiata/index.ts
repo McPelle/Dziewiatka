@@ -1,0 +1,258 @@
+// Łatka 1.6.7 — ludzie świata: trwałe osoby wokół klubów i miast (prezes i działacze, spiker, kierownik ochrony i stewardzi,
+// gniazdowy, ultrasi i stali kibice, dziennikarze, rzecznik policji i policjanci, fotoreporter). Każda osoba ma stałe id
+// i DNA (twarz, postura, chód) przez kolejne sezony, wiek rośnie o 1 co sezon, a wygląd starzeje się przez WSPÓLNY generator
+// starzenia (engine/generatorStarzenia — ten sam co u zawodników i sztabu; tu nie ma żadnej własnej logiki starzenia).
+// Rotacja jak w życiu: emerytura, przeprowadzka, zmiana pracy, przeniesienie; część stanowisk obsadza ktoś „z ławki”
+// (ultras zostaje gniazdowym, steward kierownikiem ochrony, działacz prezesem, policjant rzecznikiem).
+//
+// JEDEN SILNIK: moduł nie zna trybu gry. Kariera menedżera i kariera zawodnika wołają te same punkty: nowySezon (sezon.ts),
+// dalejDzien (dzien.ts), wczytanie zapisu (ui/zapis.ts). Klub „w centrum” to s.mojKlub w obu trybach.
+// Deterministycznie: losowanie wyłącznie z trwałych kluczy (hasz id + sezon), bez Math.random.
+// Unikalność twarzy: nowe DNA omija zajęte w całym świecie (dna.zajeteDna), a strażnik zapewnijDna pilnuje ich co dzień.
+import { haszDna, losDna, zajeteDna, type RolaOsoby } from "../dna";
+import { zapamietajWiek } from "../generatorStarzenia";
+import { osobaZKlucza } from "../generatorRozmow/osobowosc";
+import type { StanGry } from "../types";
+import type { FunkcjaSwiata, OsobaSwiata, StanLudziSwiata } from "./typy";
+import { slotLudzi as slot, zakresKlubu, zakresMiasta } from "./odczyt";
+export type { FunkcjaSwiata, OsobaSwiata, OdejscieSwiata, StanLudziSwiata } from "./typy";
+
+interface OpisFunkcji { rola: RolaOsoby; ile: number; kobiety: number; wiek: [number, number]; emerytura: number; odejscie: number; zakres: "klub" | "miasto"; nastepca?: { z: FunkcjaSwiata; p: number }; nazwa: [string, string] }
+/** Katalog funkcji: liczba osób na zakres, wiek startowy, granica (emerytura / koniec aktywności), roczna szansa odejścia. */
+export const FUNKCJE_SWIATA: Record<FunkcjaSwiata, OpisFunkcji> = {
+  prezes: { rola: "prezes", ile: 1, kobiety: 0.12, wiek: [45, 68], emerytura: 80, odejscie: 0.07, zakres: "klub", nastepca: { z: "dzialacz", p: 0.5 }, nazwa: ["prezes klubu", "prezeska klubu"] },
+  dzialacz: { rola: "prezes", ile: 2, kobiety: 0.2, wiek: [38, 72], emerytura: 84, odejscie: 0.06, zakres: "klub", nazwa: ["działacz", "działaczka"] },
+  spiker: { rola: "inna", ile: 1, kobiety: 0.15, wiek: [24, 58], emerytura: 74, odejscie: 0.06, zakres: "klub", nazwa: ["spiker stadionowy", "spikerka stadionowa"] },
+  kierownikOchrony: { rola: "steward", ile: 1, kobiety: 0.08, wiek: [34, 55], emerytura: 66, odejscie: 0.07, zakres: "klub", nastepca: { z: "steward", p: 0.6 }, nazwa: ["kierownik ochrony", "kierowniczka ochrony"] },
+  steward: { rola: "steward", ile: 4, kobiety: 0.1, wiek: [20, 48], emerytura: 62, odejscie: 0.16, zakres: "klub", nazwa: ["steward", "stewardka"] },
+  gniazdowy: { rola: "kibic", ile: 1, kobiety: 0.02, wiek: [24, 40], emerytura: 54, odejscie: 0.07, zakres: "klub", nastepca: { z: "ultras", p: 0.8 }, nazwa: ["gniazdowy", "gniazdowa"] },
+  ultras: { rola: "kibic", ile: 4, kobiety: 0.05, wiek: [17, 32], emerytura: 46, odejscie: 0.12, zakres: "klub", nazwa: ["ultras", "ultraska"] },
+  kibic: { rola: "kibic", ile: 4, kobiety: 0.25, wiek: [12, 70], emerytura: 88, odejscie: 0.05, zakres: "klub", nazwa: ["stały kibic", "stała kibicka"] },
+  dziennikarz: { rola: "dziennikarz", ile: 2, kobiety: 0.4, wiek: [25, 58], emerytura: 70, odejscie: 0.08, zakres: "klub", nazwa: ["dziennikarz lokalnej gazety", "dziennikarka lokalnej gazety"] },
+  rzecznikPolicji: { rola: "policjant", ile: 1, kobiety: 0.35, wiek: [32, 48], emerytura: 56, odejscie: 0.1, zakres: "miasto", nastepca: { z: "policjant", p: 0.4 }, nazwa: ["rzecznik policji", "rzeczniczka policji"] },
+  policjant: { rola: "policjant", ile: 4, kobiety: 0.15, wiek: [22, 42], emerytura: 55, odejscie: 0.12, zakres: "miasto", nazwa: ["policjant", "policjantka"] },
+  fotoreporter: { rola: "dziennikarz", ile: 1, kobiety: 0.2, wiek: [22, 55], emerytura: 70, odejscie: 0.08, zakres: "miasto", nazwa: ["fotoreporter", "fotoreporterka"] },
+};
+const KOLEJNOSC = Object.keys(FUNKCJE_SWIATA) as FunkcjaSwiata[];
+/** Funkcje, o których zmianie w klubie gracza (i jego mieście) gra pisze w skrzynce. */
+const WAZNE = new Set<FunkcjaSwiata>(["prezes", "gniazdowy", "kierownikOchrony", "spiker", "rzecznikPolicji", "dziennikarz"]);
+
+const los = (klucz: string) => losDna(haszDna(klucz));
+
+/** Stan rejestru (tworzony leniwie; zły kształt ze starego/uszkodzonego zapisu → czysty stan). */
+export function stanLudziSwiata(s: StanGry): StanLudziSwiata {
+  const st = s as StanGry & { ludzieSwiata?: StanLudziSwiata };
+  const l = st.ludzieSwiata;
+  if (!l || l.wersja !== 1 || typeof l.osoby !== "object" || !l.osoby || typeof l.sloty !== "object" || !l.sloty) {
+    st.ludzieSwiata = { wersja: 1, sezon: s.sezon, osoby: {}, sloty: {}, pok: {}, odeszli: [], zakresy: {} };
+  } else {
+    l.pok ??= {}; l.zakresy ??= {}; if (!Array.isArray(l.odeszli)) l.odeszli = [];
+    if (typeof l.sezon !== "number") l.sezon = s.sezon;
+  }
+  return st.ludzieSwiata!;
+}
+
+// ——— tworzenie osób ———
+type Tozsamosc = { klucz: string; imie: string; nazwisko: string; plec: "M" | "K"; wiek?: number; dna?: number };
+let zajete: Set<number> | null = null; // DNA całego świata (liczone raz na obsadzanie)
+
+function nowaOsoba(s: StanGry, L: StanLudziSwiata, zakres: string, f: FunkcjaSwiata, nr: number, t?: Tozsamosc): OsobaSwiata {
+  const op = FUNKCJE_SWIATA[f];
+  const sl = slot(zakres, f, nr);
+  const pok = L.pok[sl] ?? 0;
+  let tz = t;
+  if (!tz) {
+    const klucz = `swiat:${f}:${zakres}:${nr}${pok ? `#${pok}` : ""}`;
+    const o = osobaZKlucza(klucz, op.kobiety);
+    tz = { klucz, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, dna: o.dna };
+  }
+  const r = los(`${tz.klucz}|wiek`);
+  const wiek = tz.wiek ?? op.wiek[0] + Math.floor(r() * (op.wiek[1] - op.wiek[0] + 1));
+  // DNA: z klucza tożsamości (ta sama osoba co w rozmowach / życiu klubu), przy kolizji z KIMKOLWIEK w świecie — przesunięcie
+  zajete ??= zajeteDna(s);
+  let dna = (tz.dna ?? haszDna(tz.klucz)) >>> 0, i = 0;
+  const wRejestrze = (d: number) => Object.values(L.osoby).some((x) => x.dna === d);
+  const wlasna = tz.dna != null; // tożsamość przejęta z innej struktury (ta sama osoba, to samo DNA) — zajęte przez nią samą
+  while ((!wlasna && zajete.has(dna)) || wRejestrze(dna)) dna = haszDna(`${tz.klucz}#u${++i}`);
+  zajete.add(dna);
+  let id = `ls:${haszDna(`${tz.klucz}|${zakres}`).toString(36)}`;
+  while (L.osoby[id]) id += "x";
+  return { id, klucz: tz.klucz, funkcja: f, zakres, nr, imie: tz.imie, nazwisko: tz.nazwisko, plec: tz.plec, wiek, dna, od: s.sezon, zSezonu: s.sezon };
+}
+
+/** Tożsamości przejmowane z istniejących struktur gry (ta sama osoba na każdym ekranie, ciągłość starych zapisów). */
+function przejete(s: StanGry, klubId: string): Partial<Record<FunkcjaSwiata, Tozsamosc[]>> {
+  const out: Partial<Record<FunkcjaSwiata, Tozsamosc[]>> = {};
+  // prezes — ten sam co w rozmowach (generatorRozmow: rozmowcaPrezes) i w życiu klubu
+  const p = osobaZKlucza(`prezes:${klubId}`, 0.12);
+  out.prezes = [{ klucz: `prezes:${klubId}`, imie: p.imie, nazwisko: p.nazwisko, plec: p.plec, wiek: Math.max(p.wiek, 42), dna: p.dna }];
+  // dziennikarze — stała pula konferencji prasowych klubu (generatorRozmow/konferencja: dziennikarzeKlubu)
+  const poz = s.kluby[klubId]?.poziom ?? 6;
+  out.dziennikarz = [0, 1].map((i) => { const k = `dziennikarz:${klubId}:${poz}:${i}`; const o = osobaZKlucza(k, 0.4); return { klucz: k, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek: o.wiek, dna: o.dna }; });
+  // działacze i spiker — z życia klubu (generatorZyciaKlubu: osobyKlubu), jeśli moduł jest dostępny
+  try {
+    const os = hakOsobyKlubu?.(s, klubId) ?? [];
+    out.dzialacz = os.filter((o) => o.rola === "dzialacz").map((o) => ({ klucz: o.id, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek: o.wiek, dna: o.dna }));
+    out.spiker = os.filter((o) => o.rola === "spiker").map((o) => ({ klucz: o.id, imie: o.imie, nazwisko: o.nazwisko, plec: o.plec, wiek: o.wiek, dna: o.dna }));
+  } catch { /* życie klubu niedostępne — osoby z generatora */ }
+  return out;
+}
+type OsobaZycia = { id: string; rola: string; imie: string; nazwisko: string; plec: "M" | "K"; wiek: number; dna: number };
+let hakOsobyKlubu: ((s: StanGry, klubId: string) => OsobaZycia[]) | null = null;
+/** Hak: życie klubu (generatorZyciaKlubu) podaje swoje osoby do przejęcia (bez cyklu importów). */
+export function ustawHakOsobKlubu(f: (s: StanGry, klubId: string) => OsobaZycia[]) { hakOsobyKlubu = f; }
+
+function obsadzZakres(s: StanGry, L: StanLudziSwiata, zakres: string, klubId?: string): number {
+  if (L.zakresy[zakres] != null) return 0;
+  const typ = zakres.startsWith("k:") ? "klub" : "miasto";
+  const prz = klubId ? przejete(s, klubId) : {};
+  let n = 0;
+  for (const f of KOLEJNOSC) {
+    const op = FUNKCJE_SWIATA[f]; if (op.zakres !== typ) continue;
+    for (let nr = 0; nr < op.ile; nr++) {
+      const sl = slot(zakres, f, nr); if (L.sloty[sl] && L.osoby[L.sloty[sl]]) continue;
+      let t = prz[f]?.[nr];
+      // osoba przejęta z innej struktury mogła już trafić do rejestru jako inna funkcja (np. działacz = spiker) — wtedy nowa z generatora
+      if (t && Object.values(L.osoby).some((x) => x.dna === t!.dna || x.klucz === t!.klucz)) t = undefined;
+      const o2 = nowaOsoba(s, L, zakres, f, nr, t);
+      // staż: przejęta osoba pełni funkcję od lat; nowa z generatora — od kilku sezonów wstecz (świat istniał przed grą)
+      o2.od = s.sezon - Math.floor(los(`${o2.klucz}|od`)() * Math.max(1, Math.min(15, o2.wiek - 16)));
+      L.osoby[o2.id] = o2; L.sloty[sl] = o2.id; n++;
+    }
+  }
+  L.zakresy[zakres] = s.sezon;
+  return n;
+}
+
+/** Kluby „w centrum” świata: liga klubu gracza (w obu trybach s.mojKlub) — ich ludzi widać w meczach, rozmowach i 3D. */
+function klubyWCentrum(s: StanGry): string[] {
+  const moj = s.mojKlub; if (!moj || !s.kluby?.[moj]) return [];
+  const liga = (s.ligi ?? []).find((l) => l.kluby?.includes(moj));
+  const ids = liga ? [...liga.kluby] : [moj];
+  if (!ids.includes(moj)) ids.unshift(moj);
+  return ids.filter((id) => s.kluby[id]);
+}
+
+const _gotowe = new WeakMap<object, string>();
+/**
+ * Strażnik rejestru: obsadza ludzi klubów ligi klubu gracza i ich miast (nowa gra, stary zapis, awans/spadek, zmiana klubu)
+ * i zgłasza wiek osób do rejestru wieku generatora starzenia (sceny 3D i portrety bez stanu gry). Zwykły dzień — jedno porównanie.
+ */
+export function zapewnijLudziSwiata(s: StanGry): number {
+  if (!s?.kluby || !s.mojKlub) return 0;
+  const L = stanLudziSwiata(s);
+  const znacznik = `${s.mojKlub}|${s.kluby[s.mojKlub]?.poziom}|${s.sezon}|${Object.keys(L.osoby).length}`;
+  if (_gotowe.get(s) === znacznik) return 0;
+  let n = 0;
+  zajete = null;
+  try {
+    for (const id of klubyWCentrum(s)) {
+      n += obsadzZakres(s, L, zakresKlubu(id), id);
+      n += obsadzZakres(s, L, zakresMiasta(s.kluby[id].miasto));
+    }
+  } finally { zajete = null; }
+  for (const o of Object.values(L.osoby)) zapamietajWiek(o.dna, o.wiek);
+  _gotowe.set(s, `${s.mojKlub}|${s.kluby[s.mojKlub]?.poziom}|${s.sezon}|${Object.keys(L.osoby).length}`);
+  return n;
+}
+
+/** Klub spoza ligi (puchar, sparing): obsadza jego ludzi na żądanie (raz, potem trwali jak wszyscy). */
+export function zapewnijLudziKlubu(s: StanGry, klubId: string): void {
+  const k = s.kluby?.[klubId]; if (!k) return;
+  const L = stanLudziSwiata(s);
+  if (L.zakresy[zakresKlubu(klubId)] != null && L.zakresy[zakresMiasta(k.miasto)] != null) return;
+  zajete = null;
+  try { obsadzZakres(s, L, zakresKlubu(klubId), klubId); obsadzZakres(s, L, zakresMiasta(k.miasto)); } finally { zajete = null; }
+  for (const o of Object.values(L.osoby)) if (o.zakres === zakresKlubu(klubId) || o.zakres === zakresMiasta(k.miasto)) zapamietajWiek(o.dna, o.wiek);
+}
+
+// ——— przełom sezonu ———
+function powodOdejscia(f: FunkcjaSwiata, emerytura: boolean, K: boolean, r: () => number): string {
+  const a = (m: string, k: string) => (K ? k : m);
+  if (emerytura) {
+    if (f === "kibic") return a("coraz rzadziej bywa na stadionie", "coraz rzadziej bywa na stadionie");
+    if (f === "ultras" || f === "gniazdowy") return a("odsunął się od młyna", "odsunęła się od młyna");
+    return a("przeszedł na emeryturę", "przeszła na emeryturę");
+  }
+  const P: Partial<Record<FunkcjaSwiata, [string, string][]>> = {
+    prezes: [["ustąpił ze stanowiska", "ustąpiła ze stanowiska"], ["nie kandydował ponownie", "nie kandydowała ponownie"]],
+    dzialacz: [["wycofał się z działalności", "wycofała się z działalności"]],
+    spiker: [["przeszedł do innego klubu", "przeszła do innego klubu"], ["zrezygnował z mikrofonu", "zrezygnowała z mikrofonu"]],
+    kierownikOchrony: [["zmienił firmę ochroniarską", "zmieniła firmę ochroniarską"]],
+    steward: [["zmienił pracę", "zmieniła pracę"], ["wyjechał do pracy za granicę", "wyjechała do pracy za granicę"]],
+    gniazdowy: [["oddał megafon", "oddała megafon"]],
+    ultras: [["odsunął się od grupy", "odsunęła się od grupy"], ["wyprowadził się z miasta", "wyprowadziła się z miasta"]],
+    kibic: [["wyprowadził się z miasta", "wyprowadziła się z miasta"], ["zmienił karnet na transmisje w telewizji", "zmieniła karnet na transmisje w telewizji"]],
+    dziennikarz: [["przeszedł do innej redakcji", "przeszła do innej redakcji"]],
+    rzecznikPolicji: [["awansował w komendzie wojewódzkiej", "awansowała w komendzie wojewódzkiej"]],
+    policjant: [["przeniesiony do innej jednostki", "przeniesiona do innej jednostki"]],
+    fotoreporter: [["przeszedł do agencji w stolicy", "przeszła do agencji w stolicy"]],
+  };
+  const l = P[f] ?? [["odszedł", "odeszła"]];
+  const w = l[Math.floor(r() * l.length)];
+  return K ? w[1] : w[0];
+}
+
+/**
+ * Nowy sezon (wołane po s.sezon++ w nowySezon — oba tryby): każda osoba +1 rok, potem rotacja (emerytura, odejścia,
+ * następcy z ławki), na końcu obsadzenie klubów nowej ligi klubu gracza. Zwraca liczbę zmian (odejść).
+ */
+export function ludzieNowySezon(s: StanGry): number {
+  const L = stanLudziSwiata(s);
+  if (L.sezon >= s.sezon) { zapewnijLudziSwiata(s); return 0; } // już policzony (np. ponowne wołanie) — bez podwójnego +1
+  const lat = Math.max(1, Math.min(5, s.sezon - L.sezon));
+  for (const o of Object.values(L.osoby)) o.wiek += lat;
+  L.sezon = s.sezon;
+  let odejsc = 0;
+  const moje = new Set([zakresKlubu(s.mojKlub), zakresMiasta(s.kluby[s.mojKlub]?.miasto ?? "")]);
+  const wiad: string[] = [];
+  zajete = null;
+  try {
+    for (const sl of Object.keys(L.sloty).sort()) {
+      const id = L.sloty[sl]; const o = L.osoby[id];
+      if (!o) { delete L.sloty[sl]; continue; }
+      const op = FUNKCJE_SWIATA[o.funkcja]; if (!op) continue;
+      if (o.zSezonu === s.sezon) continue; // następca przyjęty w tym przełomie — nie odchodzi od razu
+      const r = los(`${o.id}|${s.sezon}|rot`);
+      const emer = o.wiek >= op.emerytura;
+      const p = emer ? 1 : op.odejscie + (o.wiek >= op.emerytura - 3 ? 0.25 : 0);
+      if (r() >= p) continue;
+      // odejście
+      L.odeszli.push({ id: o.id, imie: o.imie, nazwisko: o.nazwisko, funkcja: o.funkcja, zakres: o.zakres, wiek: o.wiek, sezon: s.sezon, powod: powodOdejscia(o.funkcja, emer, o.plec === "K", r) });
+      delete L.osoby[id]; delete L.sloty[sl]; odejsc++;
+      const zakres = o.zakres, nr = o.nr;
+      // następca z ławki (ta sama osoba awansuje: id i DNA bez zmian), jej dawne miejsce obsadza nowa osoba
+      let nast: OsobaSwiata | null = null;
+      if (op.nastepca && r() < op.nastepca.p) {
+        const kandydaci = Object.values(L.osoby).filter((x) => x.zakres === zakres && x.funkcja === op.nastepca!.z && x.wiek < op.emerytura - 2).sort((a, b) => a.od - b.od || a.id.localeCompare(b.id));
+        nast = kandydaci[0] ?? null;
+      }
+      if (nast) {
+        const stary = slot(nast.zakres, nast.funkcja, nast.nr);
+        delete L.sloty[stary];
+        L.pok[stary] = (L.pok[stary] ?? 0) + 1;
+        const nowy = nowaOsoba(s, L, nast.zakres, nast.funkcja, nast.nr); L.osoby[nowy.id] = nowy; L.sloty[stary] = nowy.id;
+        nast.funkcja = o.funkcja; nast.nr = nr; nast.od = s.sezon; L.sloty[sl] = nast.id;
+      } else {
+        L.pok[sl] = (L.pok[sl] ?? 0) + 1;
+        const nowa = nowaOsoba(s, L, zakres, o.funkcja, nr); L.osoby[nowa.id] = nowa; L.sloty[sl] = nowa.id;
+        nast = nowa;
+      }
+      if (moje.has(zakres) && WAZNE.has(o.funkcja)) {
+        const K = o.plec === "K", Kn = nast.plec === "K";
+        const naz = FUNKCJE_SWIATA[o.funkcja].nazwa;
+        wiad.push(`👥 ${naz[K ? 1 : 0][0].toUpperCase()}${naz[K ? 1 : 0].slice(1)} ${o.imie} ${o.nazwisko} (${o.wiek} l.) ${L.odeszli[L.odeszli.length - 1].powod}. Funkcję ${Kn ? "przejęła" : "przejął"} ${nast.imie} ${nast.nazwisko} (${nast.wiek} l.).`);
+      }
+    }
+  } finally { zajete = null; }
+  if (L.odeszli.length > 80) L.odeszli = L.odeszli.slice(-80);
+  for (const t of wiad.slice(0, 4)) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t });
+  zapewnijLudziSwiata(s);
+  return odejsc;
+}
+
+export { osobaSwiata, wszyscyLudzieSwiata, slotLudzi, zakresKlubu, zakresMiasta } from "./odczyt";
+/** Rola osoby dla generatorów wyglądu (twarz, ciało, starzenie). */
+export const rolaOsobySwiata = (o: Pick<OsobaSwiata, "funkcja">): RolaOsoby => FUNKCJE_SWIATA[o.funkcja]?.rola ?? "inna";
+/** Nazwa funkcji (z płcią). */
+export const nazwaFunkcji = (o: Pick<OsobaSwiata, "funkcja" | "plec">): string => FUNKCJE_SWIATA[o.funkcja]?.nazwa[o.plec === "K" ? 1 : 0] ?? "";
