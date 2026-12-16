@@ -4,7 +4,7 @@
 //  • poMeczuSpolecznosc(s, w)    — hak po meczu (zywySwiat.poMeczu): lekki wpływ na zaufanie kibiców i morale + s.social
 //  • profilKlubu / profileZawodnikow — profile na platformie
 //  • zapewnijSpolecznosc(s)      — migracja starych zapisów (stan tworzony też leniwie przy pierwszym użyciu)
-export { kanalKlubu, wpisyPoMeczu, poMeczuSpolecznosc, profilKlubu, profileZawodnikow, stanSpolecznosci, zapewnijSpolecznosc, autorZawodnik, type OpcjeKanalu } from "./kanal";
+export { kanalKlubu, wpisyPoMeczu, poMeczuSpolecznosc, profilKlubu, profileZawodnikow, obserwujacyZawodnika, stanSpolecznosci, zapewnijSpolecznosc, autorZawodnik, type OpcjeKanalu } from "./kanal";
 export { PLATFORMA, autorKibic } from "./autorzy";
 export { maskuj, bezpieczny } from "./styl";
 export type * from "./typy";

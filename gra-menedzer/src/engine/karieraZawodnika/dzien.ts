@@ -25,6 +25,7 @@ import { typKontraktu } from "../kontrakty/przepisy";
 import { odm } from "../losuj";
 import { asystentTaktyki } from "../generatorTaktyki";
 import { autoSklad } from "../mecz";
+import { odbierzNoweRozglosu } from "../rozglos/stan";
 
 /** Migawka liczników zawodnika przed dniem (różnica po dniu = jego mecz). */
 interface Migawka { sezon: number; min: number; mecze: number; gole: number; asysty: number; zolte: number; mk: number; gk: number; jun?: { sezon: number; kat: string; m: number; g: number; a: number; oc: number } }
@@ -235,6 +236,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   // poniedziałek: trener pierwszego zespołu przegląda akademię
   if (!s.okres && (s.dzien ?? 0) === 0 && kz.druzyna !== "seniorzy" && powolanieZAkademii(s)) wpisy.push("⬆ Powołanie do pierwszego zespołu!");
   wpisy.push(...wpisyRynku);
+  for (const w of odbierzNoweRozglosu(s, z.id)) { wpisy.push(`${w.ikona} ${w.tekst}`); if (w.waga >= 2) wpisDziennika(s, w.ikona, w.tekst, undefined, "inne", w.waga); } // 2.0.4: kadra, media, kibice, sponsor (engine/rozglos — ten sam moduł co u menedżera)
   if (raport.decyzja && !mecze.length) wpisy.push(`🧑‍🏫 ${raport.decyzja.trener}: ${statusTekst(raport.decyzja)}.`);
   zapamietajZawodnika(s);
   return raport;

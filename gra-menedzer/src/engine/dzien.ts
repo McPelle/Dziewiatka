@@ -1,6 +1,7 @@
 import { zapewnijDna } from "./dna";
 import { dryfMorale } from "./szatnia/nastroj";
 import { dzienGry } from "./szatnia/stan";
+import { rozglosDnia } from "./rozglos/dzien";
 import { ujednolicSkrzynke } from "./nazwaLigiTekst"; // audyt 307: nazwy lig w wiadomościach dnia — oficjalne, nie wewnętrzne
 import { dzienBudowy, zapewnijBudowe } from "./budowaGra";
 import { zapewnijBiografie, wydarzeniaZycia } from "./generatorKarier";
@@ -186,7 +187,7 @@ export function dalejDzien(s: StanGry): boolean {
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   const dzien0 = dzienGry(s);
   try { const r = dalejDzienRdzen(s); odnowaMD1(s); return r; }
-  finally { try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
+  finally { try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
 }
 /** engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć przed meczem o punkty (liga i puchar; 2.0.3:
  *  także pierwszy mecz po okresie przygotowawczym, który kończy się inną ścieżką dnia). Rejestr zeruje się po odnowie. */

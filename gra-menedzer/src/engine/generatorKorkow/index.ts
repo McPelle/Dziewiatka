@@ -7,14 +7,14 @@
 // Unikalność: deterministycznie z DNA/ID; w obrębie drużyny rejestr podbija `wariant` (inna kolorystyka/wzór), aż odcisk
 // wizualny (znak marki + komórka koloru cholewki + komórka akcentu + wzór) będzie niepowtarzalny. Stabilność: para zmienia się
 // tylko przy nowym pakiecie producenta (kontrakt), zakupie (co 1–3 sezony), zmianie kontraktu lub rozpadzie „szczęśliwych”.
-import { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny } from "./buty";
+import { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, type UmowaSprzetowa } from "./buty";
 import { butyNaMecz, ocenaPodeszwy } from "./podeszwa";
 import { nawierzchniaDomyslna } from "../generatorPogody/boisko";
 import { rekawiceBramkarskie, rekawiceDruzyny, akcesoriaZawodnika } from "./akcesoria";
 import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, WarunkiMeczuSprzetu, ButyNaMecz, NawierzchniaMeczu } from "./typy";
 export * from "./typy";
 export * from "./marki";
-export { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, butyNaMecz, ocenaPodeszwy, rekawiceBramkarskie, rekawiceDruzyny, akcesoriaZawodnika };
+export { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, type UmowaSprzetowa, butyNaMecz, ocenaPodeszwy, rekawiceBramkarskie, rekawiceDruzyny, akcesoriaZawodnika };
 export { komorkaKoloru, NAZWA_WZORU, WZORY, type WzorCholewki } from "./kolory";
 
 /** Czas gry (sezon, data) dla scen bez stanu — ustawiany przez rejestr (kompletMeczowy, ekrany). */
