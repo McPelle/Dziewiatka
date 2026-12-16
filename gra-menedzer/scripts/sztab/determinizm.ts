@@ -18,7 +18,8 @@ const bledy: string[] = [];
 /** Wszystkie wystąpienia osób personelu: klucz tożsamości → zbiór DNA (z każdej struktury). */
 function dnaPersonelu(s: StanGry): Map<string, Set<number>> {
   const m = new Map<string, Set<number>>();
-  const dodaj = (o?: { imie?: string; nazwisko?: string; dna?: number }) => { if (!o?.nazwisko || o.dna == null) return; const k = `${o.imie} ${o.nazwisko}`; (m.get(k) ?? m.set(k, new Set()).get(k)!).add(o.dna); };
+  // klucz: id osoby (dwie różne osoby mogą mieć to samo imię i nazwisko — np. koordynator akademii i analityk danych), bez id — imię i nazwisko
+  const dodaj = (o?: { id?: string; imie?: string; nazwisko?: string; dna?: number }) => { if (!o?.nazwisko || o.dna == null) return; const k = o.id ? `${o.imie} ${o.nazwisko} [${o.id}]` : `${o.imie} ${o.nazwisko}`; (m.get(k) ?? m.set(k, new Set()).get(k)!).add(o.dna); };
   for (const o of s.personel?.osoby ?? []) dodaj(o);
   const k = s.kluby[s.mojKlub]; for (const p of Object.values(k.sztab ?? {})) dodaj(p);
   for (const o of (s as { zycieKlubu?: { osoby?: { imie?: string; nazwisko?: string; dna?: number }[] } }).zycieKlubu?.osoby ?? []) if ((s.personel?.osoby ?? []).some((p) => p.id === (o as { id?: string }).id)) dodaj(o);
