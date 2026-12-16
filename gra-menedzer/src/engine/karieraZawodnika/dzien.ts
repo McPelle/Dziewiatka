@@ -34,6 +34,7 @@ import { type MeczLive } from "../meczNaZywo";
 import { usunGosciJun } from "./rywalJun";
 import { planujSparingiTreneraAI } from "../okres";
 import { odbierzNoweRozglosu } from "../rozglos/stan";
+import { odbierzNoweSmaczkow } from "../smaczki/stan";
 
 /** Migawka liczników zawodnika przed dniem (różnica po dniu = jego mecz). */
 interface Migawka { sezon: number; min: number; mecze: number; gole: number; asysty: number; zolte: number; mk: number; gk: number; jun?: { sezon: number; kat: string; m: number; g: number; a: number; oc: number } }
@@ -68,7 +69,7 @@ export function pilnujSwiata(s: StanGry) {
   // Losowe nieobecności amatorów (praca, wesele, impreza — sezon.ts / generatorZywegoSwiata) nie dotyczą zawodnika gracza:
   // o swoim życiu decyduje gracz. Zostają powody formalne (badania, karta, zgłoszenie, kadra). Trener AI ustala skład od nowa.
   const id = kzStan(s).zawodnikId; const pw = s.niedostepni[id];
-  if (pw && !/bada|kart|zgłosz|kadr|zgrupow|ITC|uprawn|licencj|lekar/i.test(pw)) {
+  if (pw && !/bada|kart|zgłosz|kadr|zgrupow|ITC|uprawn|licencj|lekar|decyzj/i.test(pw)) {
     delete s.niedostepni[id];
     if (!s.okres) { try { if (!asystentTaktyki(s)) s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); } catch { /* skład zostaje */ } }
   }
@@ -275,6 +276,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   if (!s.okres && (s.dzien ?? 0) === 0 && kz.druzyna !== "seniorzy" && powolanieZAkademii(s)) wpisy.push("⬆ Powołanie do pierwszego zespołu!");
   wpisy.push(...wpisyRynku);
   for (const w of odbierzNoweRozglosu(s, z.id)) { wpisy.push(`${w.ikona} ${w.tekst}`); if (w.waga >= 2) wpisDziennika(s, w.ikona, w.tekst, undefined, "inne", w.waga); } // 2.0.4: kadra, media, kibice, sponsor (engine/rozglos — ten sam moduł co u menedżera)
+  for (const w of odbierzNoweSmaczkow(s, z.id)) { wpisy.push(`${w.ikona} ${w.tekst}`); if (w.waga >= 2) wpisDziennika(s, w.ikona, w.tekst, undefined, "inne", w.waga); } // 2.0.6: smaczki (engine/smaczki — ten sam moduł co u menedżera)
   if (raport.decyzja && !mecze.length) wpisy.push(`🧑‍🏫 ${raport.decyzja.trener}: ${statusTekst(raport.decyzja)}.`);
   zapamietajZawodnika(s);
   return raport;

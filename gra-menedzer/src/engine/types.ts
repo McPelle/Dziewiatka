@@ -533,6 +533,7 @@ export interface StanGry {
   emerytury?: import("./koniecKariery/typy").EmeryturaSwiata[]; // łatka 2.0.5: archiwum zakończonych karier świata (ostatnie 400) — wspólne reguły engine/koniecKariery
   szatnia?: import("./szatnia/typy").StanSzatni; // łatka 2.0.1: szatnia i trener (relacje, wybory kapitana, ustalenia z trenerem) — wspólne dla obu trybów (engine/szatnia)
   rozglos?: import("./rozglos/typy").StanRozglosu; // łatka 2.0.4: kadra, media (Kibicownik, Rynkoskop), kibice i sponsor zawodnika — wspólne dla obu trybów (engine/rozglos)
+  smaczki?: import("./smaczki/typy").StanSmaczkow; // łatka 2.0.6: smaczki codzienności (szkoła, dieta, zdrowie, praca, dojazdy, portfel, media, życie lokalne, Galeria Sław) — wspólne dla obu trybów (engine/smaczki)
   kontrakty?: import("./kontrakty/typy").StanKontraktow; // łatka 2.0.2: oferty dla zawodnika, testy, spory w Izbie, portfel zawodnika — wspólne dla obu trybów (engine/kontrakty)
   poprawki?: import("./poprawkiGracza/typy").StanPoprawek; // poprawki gracza: sieć skautów, zaproszenia na sparingi, księga wpływów sponsorów, prośby o testy, numery (engine/poprawkiGracza)
   lista2Reszta?: import("./lista2Reszta/typy").StanL2R; // lista urealnień 2 (8, 15, 22, 38, 42, 127, 161): decyzje, akademia, fuzja gracza

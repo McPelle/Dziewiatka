@@ -56,6 +56,7 @@ import { leniwy } from "../leniwe/leniwy";
 import { grafika3D } from "../leniwe/grafika";
 import type { MeczLive } from "../../engine/meczNaZywo";
 import { KontraktZawodnika } from "./KontraktZawodnika"; // 2.0.2: kontrakty i transfery
+import { ZycieZawodnika } from "../smaczki/PanelZycia"; // 2.0.6: życie poza boiskiem (wspólne z profilem u menedżera)
 import { PanelKadry, PanelMediow, PanelSponsora } from "../rozglos/PanelRozglosu"; // 2.0.4: kadra, media, sponsor (wspólne z profilem u menedżera)
 import { meczNaZywoDnia, zakonczMeczZawodnika, poMeczuNaZywoZawodnika, dzienMeczuZawodnika, doMeczuZawodnika, type MeczDniaZawodnika } from "../../engine/karieraZawodnika/mecz"; // 2.0.3: mecz z oczu zawodnika
 import { kluczDnia } from "../../engine/planDnia";
@@ -66,11 +67,11 @@ import { kartaDnia, type DzienKarty, type PerspektywaZawodnika } from "../perspe
 import { MeczNaZywo } from "../MeczNaZywo";
 import { DecyzjaOKoncu, PoKarierze } from "./PoKarierze"; // 2.0.5: koniec kariery i życie po niej
 
-type Zak = "zawodnik" | "szatnia" | "kontrakt" | "kadra" | "media" | "sponsor" | "kalendarz" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze";
-const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["kontrakt", "Kontrakt"], ["kadra", "Kadra"], ["media", "Media"], ["sponsor", "Sponsor"], ["kalendarz", "Kalendarz"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
+type Zak = "zawodnik" | "szatnia" | "zycie" | "kontrakt" | "kadra" | "media" | "sponsor" | "kalendarz" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze";
+const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["zycie", "Życie"], ["kontrakt", "Kontrakt"], ["kadra", "Kadra"], ["media", "Media"], ["sponsor", "Sponsor"], ["kalendarz", "Kalendarz"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
 /** 2.0.5: po zakończeniu kariery — podsumowanie i życie po karierze na pierwszym planie */
 const ZAKLADKI_PO: [Zak, string][] = [["poKarierze", "Po karierze"], ["dziennik", "Dziennik"], ["tabela", "Tabela"], ["swiat", "Świat"]];
-const IKONA_ZAKLADKI: Record<Zak, string> = { zawodnik: "👤", szatnia: "🚪", kontrakt: "📝", kadra: "🇵🇱", media: "🎤", sponsor: "🤝", kalendarz: "🗓", mecze: "⚽", tabela: "📊", dziennik: "📓", swiat: "🌍", poKarierze: "👟" };
+const IKONA_ZAKLADKI: Record<Zak, string> = { zawodnik: "👤", szatnia: "🚪", zycie: "🌱", kontrakt: "📝", kadra: "🇵🇱", media: "🎤", sponsor: "🤝", kalendarz: "🗓", mecze: "⚽", tabela: "📊", dziennik: "📓", swiat: "🌍", poKarierze: "👟" };
 const DNI_TYG = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const IKONA_DNIA: Record<string, string> = { mecz: "⚽", europa: "⭐", puchar: "🏆", trening: "🏋", odprawa: "📋", regeneracja: "🩺", wolne: "☕" };
@@ -189,6 +190,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
         {zak === "zawodnik" && <MojZawodnik s={s} />}
         {zak === "szatnia" && <SzatniaZawodnika s={s} odswiez={odswiez} />}
         {zak === "kontrakt" && <KontraktZawodnika s={s} odswiez={odswiez} />}
+        {zak === "zycie" && <ZycieZawodnika s={s} zid={z.id} odswiez={odswiez} />}
         {zak === "kadra" && <PanelKadry s={s} zid={z.id} odswiez={odswiez} />}
         {zak === "media" && <PanelMediow s={s} zid={z.id} odswiez={odswiez} />}
         {zak === "sponsor" && <PanelSponsora s={s} zid={z.id} odswiez={odswiez} />}

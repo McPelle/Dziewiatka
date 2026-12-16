@@ -28,6 +28,9 @@
 //     („brak”/„częściowo” = błąd); punkt podpięcia z kolumny stanu istnieje i jest osiągalny z kodu KZ; liczby zgodne z podsumowaniem.
 // 16. Parytet A–Z w działaniu: trener AI decyduje w meczu na żywo, mecz na żywo trafia do rejestru zawodnika, sparingi trenera AI,
 //     skrzynka zawodnika bez spraw zarządu, osiągnięcia zawodnika, biografia z kreatora, decyzja trenera z młodzieżowcem.
+// 21. Smaczki (2.0.6, część A): szkoła, dieta i sen, zdrowie, bliscy, plebiscyty, rekordy, Galeria Sław, badania, życie prywatne,
+//     praca, dojazdy, portfel, media i życie lokalne — jeden moduł engine/smaczki, te same panele; ta sama osoba w obu
+//     trybach przechodzi identyczną drogę (różni się tylko, kto decyduje).
 //   --tylko 15,16 — tylko wskazane sekcje (sekcje 1–5 przygotowują dane wspólne i idą zawsze).
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
@@ -535,6 +538,28 @@ console.log("20. Kalendarz 1:1 menedżer/zawodnik — te same komponenty, te sam
     cisza(() => dalejDzienZawodnika(zs));
   }
   ok(liga >= 3 && zle === 0, `mecz dnia na żywo w karierze zawodnika = mecz menedżera (para ligi / pucharu; ${liga} dni meczowych)`);
+}
+// ——— 21. smaczki (2.0.6, część A) — jeden moduł engine/smaczki ———
+console.log("21. Smaczki — życie poza boiskiem: jeden moduł engine/smaczki w obu trybach");
+if (sekcja(21)) {
+  const cisza = <T>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ok(imp("src/engine/dzien.ts", /^\.\/smaczki\/dzien$/), "dzień świata (dalejDzien, oba tryby) woła smaczkiDnia");
+  ok(imp("src/engine/karieraZawodnika/dzien.ts", /smaczki\/stan$/) && !/function\s+(smaczkiDnia|dzienSzkoly|dzienDiety|dzienZdrowia|dzienPracy|dzienDojazdu|dzienPieniedzy|policzPlebiscyt|kalendarzLokalny)\s*\(/.test(KZ.map((f) => fs.readFileSync(f, "utf8")).join("\n")), "kariera zawodnika tylko odbiera wpisy smaczków (bez kopii logiki)");
+  ok(imp("src/ui/zawodnik/KarieraZawodnika.tsx", /smaczki\/PanelZycia$/) && imp("src/ui/ProfilZawodnika.tsx", /smaczki\/PanelZycia$/), "ten sam panel „Życie” w karierze zawodnika i w profilu zawodnika menedżera");
+  ok(imp("src/ui/Wiecej.tsx", /smaczki\/GaleriaKlubu$/) && imp("src/ui/zawodnik/SwiatZawodnika.tsx", /smaczki\/GaleriaKlubu$/), "ten sam ekran Galerii Sław w hubie „Więcej” i w zakładce „Świat”");
+  ok(!pliki(path.join(GRA, "src/engine/smaczki")).some((f) => /karieraZawodnika/.test(importy(f).join(" "))), "engine/smaczki nie zależy od kodu trybu");
+  ok(pliki(path.join(GRA, "src/engine/smaczki")).every((f) => !/Math\.random\(/.test(fs.readFileSync(f, "utf8"))), "smaczki bez Math.random (los z ziarna świata)");
+  ok(osiagalne.has(path.join(GRA, "src/engine/smaczki/dzien.ts")) || /smaczki/.test(fs.readFileSync(path.join(GRA, "src/engine/dzien.ts"), "utf8")), "moduł smaczków osiągalny w świecie kariery zawodnika (wspólny dzień)");
+  const S = require("../../src/engine/smaczki") as typeof import("../../src/engine/smaczki");
+  ustawZiarno(2066); let zs = cisza(() => swiatDlaKreatora(SCIEZKA)); const kl0 = klubyStartowe(zs, "amator");
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Tomasz", nazwisko: "Codzienny", dataUr: `02.02.${zs.sezon - 18}`, pozS: "SP", noga: "prawa", wzrost: 179, start: "amator", klubId: kl0[kl0.length - 1].klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete (ms as { karieraZawodnika?: unknown }).karieraZawodnika;
+  const hid = (zs as unknown as { karieraZawodnika: { zawodnikId: string } }).karieraZawodnika.zawodnikId;
+  const snap = (s: typeof zs) => { const o = S.stanSmaczkow(s).osoby[hid]; if (!o) return ""; const { nowe, log, decyzje, ...r } = o; void nowe; return r6({ ...r, log: log.map((l) => [l.d, l.kod, l.waga]), decyzje: decyzje.map((d) => ({ ...d, opis: "" })) }); }; // treść zdań: strażnik unikalności
+  const krok = (s: typeof zs, d: number) => { s.licznikDni = (s.licznikDni ?? 0) + 1; if (s.okres) { s.okres.dzien++; if (s.okres.dzien > 40) s.okres = undefined; } else { s.dzien = d % 7; if (d % 7 === 6) s.kolejka = Math.min(s.kolejka + 1, 20); } cisza(() => S.smaczkiDnia(s)); };
+  let rozne = -1; for (let d = 0; d < 120; d++) { krok(zs, d); krok(ms, d); if (rozne < 0 && snap(zs) !== snap(ms)) rozne = d; }
+  ok(rozne < 0 && snap(zs).length > 500, `ten sam zawodnik w trybie zawodnika i menedżera: identyczny stan smaczków przez 120 dni${rozne >= 0 ? ` (różnica od dnia ${rozne})` : ""}`);
+  ok(S.decydujeGracz(zs, hid) && !S.decydujeGracz(ms, hid), "jedyna różnica: kto decyduje w sprawach osobistych (gracz-piłkarz vs zawodnik AI)");
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");

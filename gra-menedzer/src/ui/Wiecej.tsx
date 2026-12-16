@@ -18,6 +18,7 @@ import { Dziennik } from "./Dziennik";
 import { KarieraTrenera, Muzeum } from "./leniwe/trojwymiar"; // ekrany z 3D ładowane przy pierwszym otwarciu
 import { GaleriaZdjec, przygotujZdjecieDruzyny } from "./ZdjecieDruzyny";
 import { AlbumKart } from "./AlbumKart";
+import { GaleriaKlubu } from "./smaczki/GaleriaKlubu"; // 2.0.6: Galeria Sław, rekordy, plebiscyty i okolica (wspólne z kariera zawodnika)
 import { WydzialGier } from "./WydzialGier";
 import { WydzialDyscypliny } from "./WydzialDyscypliny";
 import { GraWieloosobowa } from "./GraWieloosobowa";
@@ -83,6 +84,7 @@ const WPISY: Wpis[] = [
   { key: "karty", ikona: "🃏", nazwa: "Album kart", opis: "Karty kadry i karty specjalne", grupa: "Zespół", tryb: "inline" },
   { key: "dziennik", ikona: "📖", nazwa: "Dziennik kariery", opis: "Najważniejsze chwile trenera", grupa: "Klub", tryb: "modal" },
   { key: "muzeum", ikona: "🏛", nazwa: "Muzeum klubu", opis: "Legendy, trofea, numery", grupa: "Klub", tryb: "modal" },
+  { key: "galeriaSlaw", ikona: "🌟", nazwa: "Galeria Sław i okolica", opis: "Galeria Sław, rekordy klubu, plebiscyty, lokalne media, wydarzenia w mieście", grupa: "Klub", tryb: "inline" },
   { key: "zdjecia", ikona: "📸", nazwa: "Zdjęcia drużyny", opis: "Galeria — jedno na sezon", grupa: "Zespół", tryb: "modal" },
   { key: "klub", ikona: "🏟", nazwa: "Mój klub", opis: "Stadion, infrastruktura, dane", grupa: "Klub", tryb: "modal" },
   { key: "kariera", ikona: "📈", nazwa: "Kariera trenera", opis: "Historia, trofea i licencja", grupa: "Klub", tryb: "modal" },
@@ -126,6 +128,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "sponsorzy" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}>{graczTrenerRezerw(s) ? <InfoSekcjiRezerw s={s} rodzaj="sponsorzy" /> : <Sponsorzy s={s} odswiez={odswiez} />}</ScrollView>}
           {inlineOtwarte === "sklep" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>{graczTrenerRezerw(s) ? <InfoSekcjiRezerw s={s} rodzaj="sklep" /> : <SklepKibica s={s} odswiez={odswiez} />}</ScrollView>}
           {inlineOtwarte === "karty" && <View style={{ flex: 1 }}><AlbumKart s={s} /></View>}
+          {inlineOtwarte === "galeriaSlaw" && <GaleriaKlubu s={s} />}
           {inlineOtwarte === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
           {inlineOtwarte === "puchar" && <PucharEkran s={s} odswiez={odswiez} />}
           {inlineOtwarte === "zycie" && <ZycieKlubu s={s} odswiez={odswiez} />}
