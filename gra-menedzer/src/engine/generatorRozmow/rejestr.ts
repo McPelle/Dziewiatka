@@ -17,7 +17,9 @@ import { unikalnie, tekstZnany, zapamietajTekst } from "./unikat";
 
 export type SystemRozmowy =
   | "szatnia" | "rozmowa1na1" | "rozmowaProsta" | "konferencja" | "odprawa" | "przemowaPrzed" | "przerwa"
-  | "zarzad" | "negocjacje" | "sponsor" | "sztab" | "media" | "kibice" | "agent";
+  | "zarzad" | "negocjacje" | "sponsor" | "sztab" | "media" | "kibice" | "agent"
+  // 2.0.2: kontrakty i transfery (generatorRozmow/kontrakty.ts)
+  | "testy" | "prezentacja" | "gieldaPlotek" | "izbaPzpn";
 
 export interface OpisSystemu { nazwa: string; menedzer: string; zawodnik: string; modul: string }
 
@@ -31,12 +33,16 @@ export const SYSTEMY_ROZMOW: Record<SystemRozmowy, OpisSystemu> = {
   przemowaPrzed: { nazwa: "Szatnia przed meczem: rozmowy przy przebieraniu i mowa trenera", menedzer: "mecz na żywo → przed meczem", zawodnik: "dzień meczowy: mowa trenera AI", modul: "engine/przedmecz" },
   przerwa: { nazwa: "Mowa w przerwie meczu", menedzer: "mecz na żywo → przerwa", zawodnik: "mecz na żywo zawodnika → przerwa (trener AI)", modul: "engine/meczNaZywo" },
   zarzad: { nazwa: "Zarząd i prezes: kwartalne spotkania, budżet", menedzer: "skrzynka / biuro", zawodnik: "wiadomości klubu w dzienniku (ta sama funkcja)", modul: "engine/budzetZarzadu" },
-  negocjacje: { nazwa: "Negocjacje kontraktów i transferów (API dla 2.0.2)", menedzer: "transfery / kontrakty", zawodnik: "agent zawodnika (2.0.2)", modul: "generatorRozmow/rejestr (tekstRozmowy)" },
+  negocjacje: { nazwa: "Negocjacje kontraktów i transferów", menedzer: "Transfery → Negocjacje (klub AI, zawodnik)", zawodnik: "zakładka Kontrakt → oferty, kontrpropozycje, zgoda klubów, podpis", modul: "generatorRozmow/kontrakty (rozmowaKontraktowa) + transfery.ts + kontrakty/oferty.ts" },
   sponsor: { nazwa: "Negocjacje ze sponsorami", menedzer: "finanse → sponsorzy", zawodnik: "— (kontrakty reklamowe zawodnika: 2.0.3)", modul: "generatorSponsorow/negocjacje" },
   sztab: { nazwa: "Rozmowy ze sztabem", menedzer: "Rozmowy (sztab) — silnik rozmów", zawodnik: "fizjo/sztab w szatni (2.0.3)", modul: "generatorRozmow/silnik" },
   media: { nazwa: "Media i wywiady", menedzer: "konferencje (wspólny generator)", zawodnik: "wywiady zawodnika (2.0.3)", modul: "generatorRozmow/konferencja" },
   kibice: { nazwa: "Kibice", menedzer: "społeczność / prasa (teksty świata, nie rozmowy)", zawodnik: "to samo", modul: "generatorSpolecznosci" },
-  agent: { nazwa: "Agent zawodnika", menedzer: "transfery (agent drugiej strony)", zawodnik: "agent (2.0.2)", modul: "generatorRynku/agenci" },
+  agent: { nazwa: "Agent zawodnika", menedzer: "Transfery → Negocjacje (agent drugiej strony mówi za zawodnika)", zawodnik: "zakładka Kontrakt → agent (umowa, rozstanie, żądania w negocjacjach)", modul: "generatorRozmow/kontrakty + kontrakty/agent.ts" },
+  testy: { nazwa: "Testy zawodników", menedzer: "Transfery → testy (przyjazd, koniec testów, zgoda klubu)", zawodnik: "zakładka Kontrakt → zaproszenie na testy, werdykt trenera", modul: "generatorRozmow/kontrakty + testy.ts + kontrakty/oferty.ts" },
+  prezentacja: { nazwa: "Prezentacja nowego zawodnika", menedzer: "pulpit → prezentacja nowego zawodnika", zawodnik: "zakładka Kontrakt → prezentacja po transferze", modul: "generatorRozmow/kontrakty + prezentacja.ts" },
+  gieldaPlotek: { nazwa: "Giełda plotek transferowych", menedzer: "Transfery → giełda plotek", zawodnik: "zakładka Kontrakt → giełda plotek", modul: "generatorRozmow/kontrakty + generatorRynku/plotki.ts" },
+  izbaPzpn: { nazwa: "Spory w Izbie PZPN", menedzer: "skrzynka: wnioski zawodników, nakaz zapłaty, zakaz transferów", zawodnik: "zakładka Kontrakt → spory (wniosek, decyzja)", modul: "generatorRozmow/kontrakty + kontrakty/spory.ts + wydzialGier.ts" },
 };
 
 const uzycia: Record<string, number> = {};

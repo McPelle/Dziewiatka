@@ -7,6 +7,7 @@ import { rng } from "../generatorWydarzen/los";
 import type { Mandat } from "./typy";
 import { MAKS_LAT_MANDATU, WIEK_KONTRAKTU } from "./przepisy";
 import { wiescK } from "./stan";
+import { rozmowaKontraktowa } from "../generatorRozmow/kontrakty";
 
 /** Jakość agenta 1–5 (zasięg, kontakty, skuteczność) — stała dla nazwiska, z profilu agenta. */
 export function jakoscAgenta(nazwa: string, licencja = true): number {
@@ -56,7 +57,7 @@ export function podpiszMandat(s: StanGry, z: Zawodnik, k: Pick<KandydatAgent, "a
   const L = Math.max(1, Math.min(MAKS_LAT_MANDATU, Math.round(lata)));
   z.agent = k.agent;
   z.mandat = { agent: k.agent, licencja: k.licencja, proc: k.proc, jakosc: k.jakosc, od: s.sezon, do: s.sezon + L - 1 };
-  wiescK(s, z.id, "🕴", `Umowa z agentem: ${k.agent}${k.licencja ? " (licencja FIFA)" : " (bez licencji)"} — prowizja ${k.proc}% wynagrodzenia, do 30 czerwca ${s.sezon + L}${z.wiek < 18 ? ", podpisali też rodzice" : ""}.`);
+  wiescK(s, z.id, "🕴", rozmowaKontraktowa(s, "agentPodpis", { z, agent: k.agent, licencja: k.licencja, proc: k.proc, doRoku: s.sezon + L, lata: L }) + (z.wiek < 18 ? " (Umowę podpisali też rodzice.)" : ""));
   return null;
 }
 
@@ -64,7 +65,7 @@ export function podpiszMandat(s: StanGry, z: Zawodnik, k: Pick<KandydatAgent, "a
 export function wypowiedzMandat(s: StanGry, z: Zawodnik): string | null {
   if (!z.agent) return "Nie masz agenta.";
   const a = z.agent; delete z.agent; delete z.mandat;
-  wiescK(s, z.id, "✂️", `Rozstajesz się z agentem (${a}) — od dziś negocjujesz sam.`);
+  wiescK(s, z.id, "✂️", rozmowaKontraktowa(s, "agentRozstanie", { z, agent: a }));
   return null;
 }
 
@@ -72,7 +73,7 @@ export function wypowiedzMandat(s: StanGry, z: Zawodnik): string | null {
 export function wygasanieMandatow(s: StanGry, zids: string[], sezonNowy = s.sezon): void {
   for (const id of zids) {
     const z = s.zawodnicy[id]; if (!z?.mandat) continue;
-    if (z.mandat.do < sezonNowy) { const a = z.mandat.agent; delete z.mandat; delete z.agent; wiescK(s, id, "📄", `Wygasła umowa z agentem (${a}) — możesz podpisać nową albo grać bez agenta.`); }
+    if (z.mandat.do < sezonNowy) { const a = z.mandat.agent, lic = z.mandat.licencja; delete z.mandat; delete z.agent; if (id === s.karieraZawodnika?.zawodnikId) wiescK(s, id, "📄", rozmowaKontraktowa(s, "agentWygasl", { z, agent: a, licencja: lic })); }
   }
 }
 

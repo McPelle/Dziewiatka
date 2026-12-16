@@ -19,3 +19,5 @@ export { rozmowaOProsbe, scenkaGestu, scenkaWyborow, plecTrenera, profilTrenera,
 // łatka 2.0.1 — rejestr systemów rozmów (wspólny strażnik dla całej gry) i przemowy trenera
 export { tekstRozmowy, linieRozmowy, ramaKontekstu, SYSTEMY_ROZMOW, licznikSystemow, wyzerujLicznikSystemow, type SystemRozmowy, type OpisSystemu, type OpcjeTekstu } from "./rejestr";
 export { przemowaTrenera, reakcjaSzatni, type DanePrzemowy, type RodzajPrzemowy, type TypPrzemowy } from "./przemowy";
+// łatka 2.0.2 — rozmowy kontraktowe i transferowe (negocjacje, agent, testy, giełda plotek, Izba PZPN, prezentacja)
+export { rozmowaKontraktowa, systemSceny, dyrektorKlubu, prezesKlubu, kwotaUcho, opisZawodnikaPrasa, sygnaturaIzby, type ScenaKontraktu, type DaneKontraktu } from "./kontrakty";

@@ -13,6 +13,7 @@ z `transfery.ts`, `wydzialGier.ts`, `rynekTransferowy/sezonowe.ts` i `szatnia/pr
 | `portfel.ts` | pensja za kolejkę, premie za gole i mecze, premia za podpis, zaległości (klub w kłopotach — próg jak w `wydzialGier.ts`) |
 | `spory.ts` | wniosek do izby (zaległości, premie, rozwiązanie z winy klubu po 8 kolejkach zaległości), decyzja w 14–28 dni; u menedżera: wnioski zawodników klubu i zakaz transferów po przegranej |
 | `rozmowy.ts` | prośba o zgodę na transfer / nowy kontrakt — przez rozmowę z trenerem i zarządem (`szatnia/prosby.ts`) |
+| (teksty) | wszystkie wiadomości i dzienniki rozmów składa `generatorRozmow/kontrakty.ts` (`rozmowaKontraktowa`, przez rejestr rozmów) |
 | `stan.ts` | `s.kontrakty` (leniwie), los deterministyczny z (sezon, dzień, kontekst), wiadomości dla zawodnika |
 
 Przepisy i stan weryfikacji: `PRZEPISY_KONTRAKTOW` w `przepisy.ts`. Niezweryfikowane (reguły gry): kontrakt od 16 lat

@@ -387,15 +387,21 @@ Każdy tekst rozmowy w obu trybach przechodzi przez jedną warstwę: `generatorR
 | konferencje prasowe | `konferencje.pakiet` (`konferencja`) | ekran meczu | ta sama funkcja (tester), wywiady zawodnika: 2.0.3 |
 | zarząd: budżet, rozliczenia kwartalne | `budzetZarzadu` (`zarzad`) | biuro / skrzynka | ta sama funkcja (tester) |
 | negocjacje ze sponsorem | `generatorSponsorow/negocjacje` (`sponsor`) | finanse → sponsorzy | kontrakty reklamowe zawodnika: 2.0.3 |
-| negocjacje kontraktów i transferów | API `tekstRozmowy(s, "negocjacje", ziarno, tekst | (proba) => tekst)` | 2.0.2 (gałąź `claude/latka202`) | agent zawodnika: 2.0.2 |
+| negocjacje kontraktów i transferów (2.0.2) | `generatorRozmow/kontrakty.rozmowaKontraktowa` (`negocjacje`) ← `transfery.ts`, `kontrakty/oferty.ts` | negocjacje transferowe, przedłużenia, sprzedaż | oferty dla zawodnika, przedłużenie, wypożyczenie, wolny zawodnik |
+| agent zawodnika (2.0.2) | `rozmowaKontraktowa` (`agent`) ← `kontrakty/agent.ts`, kwestie agenta w negocjacjach | agent zawodnika przy stole negocjacji | podpisanie, rozstanie, wygaśnięcie umowy o reprezentację |
+| testy (2.0.2) | `rozmowaKontraktowa` (`testy`) ← `testy.ts`, `poprawkiGracza/testy.ts` | testowani zawodnicy | zaproszenie, start, wynik testu, zgoda klubu |
+| prezentacja (2.0.2) | `generatorRozmow/kontrakty.generatorPrezentacji` (`prezentacja`) ← `prezentacja.ts` | prezentacja nowego zawodnika | prezentacja zawodnika w nowym klubie |
+| giełda plotek (2.0.2) | `rozmowaKontraktowa` (`gieldaPlotek`) ← `generatorRynku/plotki.ts` | rynek → plotki | plotki o zawodniku |
+| spory w Izbie PZPN (2.0.2) | `rozmowaKontraktowa` (`izbaPzpn`) ← `kontrakty/spory.ts`, `wydzialGier.ts` | wnioski zawodników, zakaz transferów | wnioski zawodnika do izby |
 
 Testy: `scripts/latka201/test_rozmowy.ts` sprawdza szatnię (100 000 rozmów, para na 10 sezonów, płeć, determinizm, zapis). `scripts/latka201/test_systemy.ts` sprawdza każdy system osobno, wszystkie łącznie przez 10 sezonów w obu trybach, dni kariery zawodnika i parytet (licznik rejestru i importy).
 
 **API dla 2.0.2 (negocjacje).** Każdą kwestię agenta lub dyrektora sportowego przepuść przez `tekstRozmowy(s, "negocjacje", \`${ofertaId}|${runda}\`, (proba) => tekstWariantu(proba))`. Wynik `.tekst` jest nowy w zapisie i deterministyczny. Dla list wypowiedzi jest `linieRozmowy`. Nie trzeba niczego dopisywać w zapisie: strażnik siedzi w `pamiecRozmow`.
 
+**2.0.2 (zrobione).** Teksty kontraktów, transferów, agenta, testów, prezentacji, giełdy plotek i Izby PZPN składa `generatorRozmow/kontrakty.ts`: scena, otwarcie, treść z faktami (kwoty, kluby, lata), reakcja, zamknięcie, z płcią mówiącego i adresata oraz odmianą. Systemy `negocjacje`, `agent`, `testy`, `prezentacja`, `gieldaPlotek`, `izbaPzpn` są w rejestrze. Test: `scripts/latka202/tester.ts --rozmowy` (10 sezonów, oba tryby, 0 powtórek).
+
 **Poza 2.0.1 (z powodem):**
 - Wywiady zawodnika dla mediów i konferencja z jego punktu widzenia → 2.0.3. W karierze zawodnika nie ma jeszcze ekranu mediów.
-- Negocjacje kontraktów i transferów (teksty w `transfery.ts`, `NegocjacjePanel`) → 2.0.2. Gałąź `claude/latka202` przebudowuje te negocjacje; dostaje gotowe API, żeby nie było konfliktów.
 - Rozmowy ze sztabem i fizjo w karierze zawodnika → 2.0.3. Silnik i strażnik są wspólne, brakuje ekranu po stronie zawodnika.
 - Teksty świata (prasa, społeczność, kibice w `generatorSpolecznosci`, `generatorZywegoSwiata/prasa`) to wpisy świata, a nie rozmowy. Mają własne generatory z pamięcią; jeśli zajdzie potrzeba, przejście na rejestr w 2.0.4.
 - Wydarzenia klubu (`generatorWydarzen`, `generatorZyciaKlubu`) to decyzje z opisem, a nie dialog. Bez zmian.

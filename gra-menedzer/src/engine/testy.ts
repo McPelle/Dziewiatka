@@ -1,3 +1,4 @@
+import { rozmowaKontraktowa } from "./generatorRozmow/kontrakty";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { zakazTransferow } from "./wydzialGier";
 // Zawodnicy na testach (realia niższych lig, IV liga → klasa B). Testowani to WOLNI zawodnicy (wolna karta):
@@ -108,7 +109,7 @@ export function wezNaTesty(s: StanGry, id: string): string | null {
   s.kluby[s.mojKlub].testowani = [...(s.kluby[s.mojKlub].testowani ?? []), id];
   const skaut = poziomSztabu(s, "skaut");
   z.test = { do: s.kolejka + losInt(8, 12), sezon: s.sezon, obs: 0, min: klamp(z.umiej - szerokosc(0, skaut)), max: klamp(z.umiej + szerokosc(0, skaut)), werdykt: werdyktTekst(z, szerokosc(0, skaut)) };
-  wiad(s, `🧪 ${imieINazwisko(z)} (${z.poz}, ${z.wiek} l.) dołączył na testy — ocenisz go przez ~${odm(z.test.do - s.kolejka, "kolejkę", "kolejki", "kolejek")} treningów i gier.`);
+  wiad(s, `🧪 ${rozmowaKontraktowa(s, "testStart", { z, klub: s.kluby[s.mojKlub], kolejki: z.test.do - s.kolejka, sluchacz: "menedzer" })}`);
   return null;
 }
 
@@ -123,12 +124,12 @@ export function rozwojTestow(s: StanGry): void {
     if (z.umiej < z.potencjal) { rozwinAtrybuty(z, los(0, 0.4)); } // lekko się ogrywa
     const doKol = z.test.do;
     ustawBand(z, z.test.obs, skaut);
-    if (s.kolejka === doKol) wiad(s, `🧪 Testy ${imieINazwisko(z)} dobiegły końca — zdecyduj: podpisać czy odesłać. ${raportTestu(z)}`);
+    if (s.kolejka === doKol) wiad(s, `🧪 ${rozmowaKontraktowa(s, "testKoniec", { z, klub: moj, raport: raportTestu(z), sluchacz: "menedzer" })}`);
     else if (((z.test.sezon ?? s.sezon) !== s.sezon || s.kolejka > z.test.do + 4) && !(s.negocjacje ?? []).some((n) => n.zawodnikId === id && n.etap !== "zakonczona" && n.etap !== "zerwana")) { // zwłoka = zawodnik szuka klubu gdzie indziej
       moj.testowani = (moj.testowani ?? []).filter((x) => x !== id);
       z.test = undefined;
       if (!z.klubId && !s.wolni.includes(id)) s.wolni.push(id);
-      wiad(s, `${imieINazwisko(z)} zakończył testy bez decyzji i odszedł wolny — inny klub może go wziąć.`);
+      wiad(s, `🚪 ${rozmowaKontraktowa(s, "testOdchodzi", { z, klub: moj, sluchacz: "menedzer" })}`);
     }
   }
 }

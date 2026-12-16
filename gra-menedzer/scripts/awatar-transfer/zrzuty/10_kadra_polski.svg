@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+<rect width="360" height="200" fill="#1a2330"/>
+<path d="M40,190 L40,95 L80,70 L110,62 Q130,80 150,62 L180,70 L220,95 L220,190 Z" fill="#ffffff" stroke="#000" stroke-opacity=".3"/>
+
+
+<path d="M110,62 Q130,84 150,62" stroke="#d7112b" stroke-width="5" fill="none"/>
+<circle cx="130" cy="40" r="26" fill="#e3b08b"/>
+<text x="130" y="140" font-family="Arial" font-weight="bold" font-size="36" text-anchor="middle" fill="#d7112b">27</text>
+<text x="236" y="40" font-family="Arial" font-size="12" fill="#fff">kadra_polski</text>
+<text x="236" y="60" font-family="Arial" font-size="11" fill="#cfd8e3">bez klubu</text>
+<text x="236" y="78" font-family="Arial" font-size="10" fill="#9fb0c3">kadra · #ffffff/#d7112b</text>
+<text x="236" y="96" font-family="Arial" font-size="9" fill="#7f8fa3">p1|zd|kadra:Polska:A|2</text>
+</svg>

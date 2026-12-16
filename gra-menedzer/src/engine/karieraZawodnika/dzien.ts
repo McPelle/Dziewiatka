@@ -220,7 +220,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
       ? `⚽ ${mecz.rozgrywki}: ${mecz.dom ? "" : "@ "}${mecz.rywal} ${mecz.wynik} — ${mecz.rola === "XI" ? "w pierwszym składzie" : "wszedłeś z ławki"}, ${mecz.minuty} min${mecz.gole ? `, gole: ${mecz.gole}` : ""}${mecz.asysty ? `, asysty: ${mecz.asysty}` : ""}, nota ${String(mecz.nota ?? "—").replace(".", ",")} (${mecz.opisNoty ?? ""}).`
       : `🪑 ${mecz.rozgrywki}: ${mecz.rywal} ${mecz.wynik} — ${mecz.rola === "lawka" ? "cały mecz na ławce" : mecz.rola === "niedostepny" ? "nie mogłeś zagrać" : "poza kadrą meczową"}.`);
     if (mecz.minuty > 0 && mecz.gole > 0) { const c = cieszynkaMeczu(s, z); if (c != null) wpisy.push(`🎉 Cieszynka po golu: ${NAZWA_CIESZYNKI[c] ?? "firmowa"}.`); }
-    if (mecz.minuty > 0 && (mecz.gole || (mecz.nota ?? 0) >= 8)) wpisDziennika(s, mecz.gole ? "⚽" : "⭐", `${mecz.rozgrywki}: ${mecz.wynik} z ${mecz.rywal}${mecz.gole ? ` — ${mecz.gole === 1 ? "gol" : `${mecz.gole} gole`}` : ""}, nota ${String(mecz.nota).replace(".", ",")}.`, data);
+    if (mecz.minuty > 0 && (mecz.gole || (mecz.nota ?? 0) >= 8)) wpisDziennika(s, mecz.gole ? "⚽" : "⭐", `${mecz.rozgrywki}: ${mecz.wynik} z ${mecz.rywal}${mecz.gole ? ` — ${mecz.gole === 1 ? "gol" : odm(mecz.gole, "gol", "gole", "goli")}` : ""}, nota ${String(mecz.nota).replace(".", ",")}.`, data);
   }
   if (slowaPo) wpisy.push(slowaPo);
   // zajęcia dodatkowe (po zajęciach drużyny)

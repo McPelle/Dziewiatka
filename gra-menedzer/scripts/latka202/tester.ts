@@ -7,6 +7,8 @@
 //  C. wypożyczenie zawodnika kariery i powrót po sezonie; transfer poza oknem czeka na okno.
 //  D. kariera menedżera: 1 sezon — powroty z wypożyczeń, nikt w dwóch klubach, prośby o transfer i kontrakt, izba sporów.
 //  E. determinizm (dwa procesy, to samo ziarno) i parytet (ten sam świat w obu trybach → te same wyniki funkcji modułu).
+//  F. rozmowy kontraktowe przez generator rozmów (rejestr 2.0.1): negocjacje, agent, testy, prezentacja, giełda plotek,
+//     Izba PZPN — każdy system przez 10 sezonów w obu trybach: 0 powtórek, korektor, fakty w tekście, parytet systemów.
 //   npx tsx scripts/latka202/tester.ts [--sezony 3] [--ziarno 2026] [--szybko]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { performance } from "node:perf_hooks";
@@ -29,6 +31,12 @@ import { SCIEZKI } from "../../src/data/sciezki";
 import { przygotujZTekstu } from "../../src/ui/zapis";
 import { sprawdzTekst } from "../lowca-bledow/korektor";
 import { maZrodlo } from "../../src/engine/bezZrodel";
+import { rozmowaKontraktowa, systemSceny, STAT_KONTRAKTOW, type ScenaKontraktu, type DaneKontraktu } from "../../src/engine/generatorRozmow/kontrakty";
+import { licznikSystemow, wyzerujLicznikSystemow } from "../../src/engine/generatorRozmow/rejestr";
+import { tekstZainteresowania, tekstLicytacji, tekstPrzecieku, tekstWyjazdu } from "../../src/engine/generatorRynku/plotki";
+import { scenariuszPrezentacji, wiadomoscPrezentacji } from "../../src/engine/prezentacja";
+import { rng } from "../../src/engine/generatorWydarzen/los";
+import { zl } from "../../src/engine/losuj";
 
 const argv = process.argv.slice(2);
 const arg = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
@@ -300,6 +308,89 @@ function parytet(sciezka: string) {
   R.koniec();
 }
 
+
+// ——— F. rozmowy kontraktowe: każdy nowy system przez 10 sezonów, w obu trybach ———
+const SYSTEMY_202 = ["negocjacje", "agent", "testy", "prezentacja", "gieldaPlotek", "izbaPzpn"] as const;
+class Zbior { n = 0; dupl = 0; t = new Set<string>(); przyklad: string[] = []; dodaj(x: string) { this.n++; const k = x.replace(/\s+/g, " ").trim(); if (this.t.has(k)) this.dupl++; else this.t.add(k); } }
+/** Sceny i fakty: realne kluby i zawodnicy świata, realne kwoty z kontraktów. */
+const SCENY_NEG: ScenaKontraktu[] = ["ofertaKlubu", "ofertaPrzedluzenia", "ofertaWypozyczenia", "ofertaDlaWolnego", "zadania", "klubAkceptuje", "klubKontra", "klubZrywa", "klubSprzedaje", "klubKontraKwota", "klubOdrzucaKwote", "klubySieDogadaly", "klubDoplaca", "klubNiePuszcza", "odstepne", "zgodaAmatora", "odmowaAmatora", "konkurencja", "zawodnikAkceptuje", "zawodnikKontra", "zawodnikZrywa", "podpis", "przedluzenie", "nieprzedluza", "wygasla", "odrzucam", "zgadzamSie", "badaniaUraz", "czekaNaOkno", "transferZarejestrowany", "wypozyczenieStart"];
+const SCENY_AGENT: ScenaKontraktu[] = ["agentPodpis", "agentRozstanie", "agentWygasl"];
+const SCENY_TEST: ScenaKontraktu[] = ["testZaproszenie", "testStart", "testUdany", "testNieudany", "testKoniec", "testOdchodzi", "testZgodaKlubu", "testOdmowaKlubu"];
+const SCENY_IZBA: ScenaKontraktu[] = ["izbaWniosek", "izbaOddalony", "izbaUwzgledniony", "izbaRozwiazanie", "izbaZakaz", "izbaWniosekZawodnika", "izbaOdejscie"];
+function rozmowyKontraktowe(tryb: "menedżer" | "zawodnik", sezony: number) {
+  const R = nowyRaport(`rozmowy kontraktowe — kariera ${tryb === "menedżer" ? "menedżera" : "zawodnika"}: 6 systemów × ${sezony} sezonów, 0 powtórek`); const t0 = performance.now();
+  ustawZiarno(ZIARNO + (tryb === "menedżer" ? 50 : 51));
+  let s: StanGry;
+  if (tryb === "menedżer") { s = nowaGra("Anna Negocjacka", SCIEZKI.find((x) => x.id === "krakow-i")!); rozpocznijKariere(s, s.ligi[2].kluby[0]); s.taktyka.auto = true; }
+  else { s = swiatDlaKreatora("krakow-i"); const kl = klubyStartowe(s, "amator"); s = stworzKariereZawodnika(s, { imie: "Szymon", nazwisko: "Kontraktowy", dataUr: "03.03.2004", pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl[0].klubId, numer: 8 }); }
+  const kz = s.karieraZawodnika?.zawodnikId;
+  const kluby = Object.values(s.kluby).filter((k) => !k.pozaLiga && !k.pozaPiramida && k.zawodnicy.length > 10);
+  const Z: Record<string, Zbior> = {}; const laczny = new Zbior(); const st0 = { ...STAT_KONTRAKTOW };
+  wyzerujLicznikSystemow();
+  const dodaj = (sys: string, t: string, fakty: (string | RegExp)[] = []) => {
+    const zb = (Z[sys] ??= new Zbior()); zb.dodaj(t); laczny.dodaj(t); if (zb.przyklad.length < 2 && t.length > 160) zb.przyklad.push(t);
+    teksty(sys, [t], R.dodaj);
+    if (maZrodlo(t)) R.dodaj(`${sys}: źródło w tekście gry — „${t.slice(0, 100)}”`);
+    for (const f of fakty) if (f && !(typeof f === "string" ? t.includes(f) : f.test(t))) { R.dodaj(`${sys}: brak faktu „${f}” w „${t.slice(0, 140)}”`); break; }
+  };
+  const NA_SEZON = { neg: 90, agent: 12, test: 16, prez: 6, plotki: 160, izba: 10 };
+  for (let sez = 0; sez < sezony; sez++) {
+    const sezon = 2026 + sez;
+    const maks = Math.max(NA_SEZON.neg, NA_SEZON.plotki);
+    for (let i = 0; i < maks; i++) {
+      s.sezon = sezon; s.kolejka = i % 30; s.licznikDni = sezon * 400 + i * 2; s.dzien = (s.licznikDni ?? 0) % 7;
+      const r = rng(`F|${tryb}|${sezon}|${i}`);
+      const k = r.wybierz(kluby), st = r.wybierz(kluby.filter((x) => x.id !== k.id));
+      const z = i % 5 === 0 && kz ? s.zawodnicy[kz] : s.zawodnicy[r.wybierz(st.zawodnicy)];
+      if (!z) continue;
+      const pensja = Math.max(0, z.pensja || r.int(4, 60) * 100), lata = r.int(1, 4), kwota = r.int(1, 400) * 1000;
+      const agent = r.szansa(0.5) ? `${r.wybierz(["Marek", "Ewa", "Paweł", "Joanna", "Tomasz"])} ${r.wybierz(["Nowak", "Lis", "Kubiak", "Malinowska", "Sowa"])}` : undefined;
+      const d: DaneKontraktu = { z, klub: k, stary: st, kwota, prog: kwota + r.int(1, 50) * 1000, pensja, lata, premia: r.int(0, 30) * 100, klauzula: r.szansa(0.3) ? kwota * 3 : undefined, runda: r.int(1, 3), rundyMax: 3, typUmowy: r.wybierz(["kontrakt zawodowy", "zawodnik kontraktowy"]), warunki: `${zl(pensja)}/kol., ${lata} sez.`, doRoku: sezon + lata, procPensji: r.wybierz([50, 75, 100]), ods: r.szansa(0.3) ? 15 : undefined, konkurent: r.wybierz(kluby).nazwa, powod: r.wybierz(["porozumienie klubów", "ekwiwalent zapłacony", "zawodnik bez umowy"]), agent, mowiAgent: !!agent, proc: r.int(2, 5), licencja: r.szansa(0.7), dni: r.int(3, 28), kolejki: r.int(2, 10), raport: `Ocena sztabu: ${r.int(30, 70)}.`, wynik: `nakaz zapłaty ${zl(kwota)}`, sygn: `sygn. IRS ${r.int(100, 999)}/${sezon % 100}`, oplata: r.wybierz([100, 200, 500]) };
+      if (i < NA_SEZON.neg) {
+        const sc = SCENY_NEG[i % SCENY_NEG.length];
+        const fakt: Partial<Record<ScenaKontraktu, string>> = { klubKontraKwota: zl(d.prog!), klubOdrzucaKwote: zl(d.prog!), klubSprzedaje: zl(kwota), klubDoplaca: zl(d.prog!), klubySieDogadaly: zl(kwota), zawodnikKontra: zl(pensja) };
+        dodaj(systemSceny(sc, !!d.mowiAgent && ["zadania", "zawodnikAkceptuje", "zawodnikKontra", "zawodnikZrywa", "odrzucam", "zgadzamSie"].includes(sc)), rozmowaKontraktowa(s, sc, d), fakt[sc] ? [fakt[sc]!] : []);
+      }
+      if (i < NA_SEZON.agent && kz) { const sc = SCENY_AGENT[i % SCENY_AGENT.length]; dodaj("agent", rozmowaKontraktowa(s, sc, { ...d, agent: agent ?? "Jan Kowal" })); }
+      if (i < NA_SEZON.test) { const sc = SCENY_TEST[i % SCENY_TEST.length]; dodaj("testy", rozmowaKontraktowa(s, sc, { ...d, powod: sc === "testOdmowaKlubu" ? (i % 2 ? "#odm_kluczowy#" : "#odm_zwykly#") : d.powod })); }
+      if (i < NA_SEZON.izba) { const sc = SCENY_IZBA[i % SCENY_IZBA.length]; dodaj("izbaPzpn", rozmowaKontraktowa(s, sc, d)); }
+      if (i < NA_SEZON.prez) {
+        const nowy = s.zawodnicy[r.wybierz(st.zawodnicy)];
+        if (nowy) { dodaj("prezentacja", scenariuszPrezentacji(s, nowy, i % 3 ? kwota : 0).map((l) => l.tekst).join("\n")); dodaj("prezentacja", wiadomoscPrezentacji(s, nowy) ?? ""); }
+      }
+      if (i < NA_SEZON.plotki) {
+        const typ = i % 5;
+        const t = typ === 0 ? tekstZainteresowania(s, z, k, r, r.szansa(0.6), "sondaz") : typ === 1 ? tekstZainteresowania(s, z, k, r, true, "oferty", kwota)
+          : typ === 2 ? tekstLicytacji(s, z, r.tasuj(kluby).slice(0, r.int(2, 4)).map((x) => x.nazwa), r) : typ === 3 ? tekstPrzecieku(s, z, r).t
+          : i % 10 === 4 ? tekstWyjazdu(s, z, st, r.wybierz(["do Niemiec", "do Turcji", "na Cypr", "do Belgii"]), r.szansa(0.8) ? kwota : 0, r)
+          : rozmowaKontraktowa(s, "plotkaOficjalnie", { z, klub: k, stary: st, kwota, powod: i % 3 ? undefined : "wypozyczenie" });
+        dodaj("gieldaPlotek", t, typ === 1 ? [/\d+ (tys\.|mln) zł|złotych/] : []);
+      }
+    }
+  }
+  const licz = licznikSystemow();
+  for (const sys of SYSTEMY_202) {
+    const z = Z[sys];
+    if (!z || z.n === 0) { R.dodaj(`system ${sys}: brak tekstów`); continue; }
+    if (z.dupl) R.dodaj(`system ${sys}: ${z.dupl} powtórek na ${z.n}`);
+    if (!(licz[sys] > 0)) R.dodaj(`system ${sys}: nie przeszedł przez rejestr rozmów`);
+  }
+  const n = STAT_KONTRAKTOW.n - st0.n, rama = STAT_KONTRAKTOW.rama - st0.rama;
+  if (rama / Math.max(1, n) > 0.05) R.dodaj(`generator wyczerpany: rama kontekstowa w ${rama} z ${n} tekstów`);
+  R.info.push(SYSTEMY_202.map((x) => `${x} ${Z[x]?.n ?? 0}`).join(" · ") + ` · łącznie ${laczny.n}, powtórek ${laczny.dupl} · rama ${rama}/${n} · ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+  for (const sys of ["negocjacje", "agent"]) for (const p of Z[sys]?.przyklad.slice(0, 1) ?? []) R.info.push(`przykład (${sys}): ${p}`);
+  R.koniec();
+  return licz;
+}
+
+function rozmowyParytet() {
+  const lm = rozmowyKontraktowe("menedżer", 10), lz = rozmowyKontraktowe("zawodnik", 10);
+  const R = nowyRaport("parytet rozmów kontraktowych — te same systemy rejestru w obu trybach");
+  for (const sys of SYSTEMY_202) if (!(lm[sys] > 0) || !(lz[sys] > 0)) R.dodaj(`${sys}: menedżer ${lm[sys] ?? 0}, zawodnik ${lz[sys] ?? 0}`);
+  R.info.push(SYSTEMY_202.map((x) => `${x} ${lm[x] ?? 0}/${lz[x] ?? 0}`).join(" · "));
+  R.koniec();
+}
+
 // tryb podprocesu: odcisk przebiegu (determinizm sprawdzany w dwóch osobnych procesach)
 if (argv.includes("--odcisk")) {
   const x = karieraZawodnika("det", "lubelskie-lublin-i", "amator", "najnizszy", "NAP", "09.09.2006", { dni: 160, ziarno: 778, cichy: true });
@@ -307,12 +398,14 @@ if (argv.includes("--odcisk")) {
   process.exit(0);
 }
 console.log(`Tester łatki 2.0.2 (kontrakty i transfery): ${SEZONY} sez. kariery zawodnika, ziarno ${ZIARNO}`);
+if (argv.includes("--rozmowy")) { rozmowyParytet(); console.log(`\n${bledyRazem ? `✗ błędów: ${bledyRazem}` : "✓ bez błędów"}`); process.exit(bledyRazem ? 1 : 0); }
 przepisy();
 parytet("krakow-i");
 karieraZawodnika("kariera zawodnika — amator z najniższej ligi (Lubelskie)", "lubelskie-lublin-i", "amator", "najnizszy", "NAP", "09.09.2006", { sezony: SEZONY, ziarno: ZIARNO });
 if (!SZYBKO) karieraZawodnika("kariera zawodnika — wychowanek akademii (Małopolska)", "krakow-i", "akademiaU17", "najwyzszy", "SO", "02.11.2009", { sezony: SEZONY, ziarno: ZIARNO + 1 });
 karieraZawodnika("kariera zawodnika — wypożyczenie i powrót", "krakow-i", "amator", "najwyzszy", "SP", "05.05.2004", { sezony: 1, ziarno: ZIARNO + 2, wypozyczenie: true });
 karieraMenedzera("krakow-i", 4);
+rozmowyParytet();
 {
   const R = nowyRaport("determinizm — ten sam start i ziarno → ten sam przebieg (160 dni, dwa procesy)");
   const uruchom = () => { const o = execFileSync(process.execPath, [...process.execArgv, __filename, "--odcisk"], { encoding: "utf8", maxBuffer: 64 << 20 }); const l = o.split("\n").find((x) => x.startsWith("ODCISK ")); return l ? (JSON.parse(l.slice(7)) as string[]) : []; };

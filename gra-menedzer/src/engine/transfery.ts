@@ -1,3 +1,4 @@
+import { rozmowaKontraktowa, type DaneKontraktu, type ScenaKontraktu } from "./generatorRozmow/kontrakty";
 import { zakazTransferow } from "./wydzialGier";
 import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zZe, bierOsoby, imieINazwisko } from "./odmiana";
 import { narodowoscKraju } from "../data/narodowosci";
@@ -43,6 +44,13 @@ export interface Negocjacja {
 
 /** Licznik dni gry (rośnie z każdym „Dalej" — w sezonie i w okresach przygotowawczych). */
 export const dzienGry = (s: StanGry) => s.licznikDni ?? 0;
+/** Rozmowa negocjacyjna z generatora (2.0.2: wspólne sceny obu trybów, unikalne w zapisie) — do dziennika negocjacji i skrzynki. */
+function rozmowaNeg(s: StanGry, n: Negocjacja, ikona: string, sc: ScenaKontraktu, d: DaneKontraktu, doSkrzynki = true): void {
+  const t = rozmowaKontraktowa(s, sc, { ...d, sluchacz: "menedzer" });
+  n.dziennik.push(`${ikona} ${t}`); if (doSkrzynki) wiad(s, `${ikona} ${t}`);
+}
+const warunkiTxt = (w: WarunkiKontraktu) => `${zl(w.pensja)}/kol., ${odm(w.lata, "sezon", "sezony", "sezonów")}, premia za podpis ${zl(w.premia)}${w.bonusGol ? `, ${zl(w.bonusGol)} za gola` : ""}${w.bonusMecz ? `, ${zl(w.bonusMecz)} za mecz` : ""}${w.klauzula ? `, klauzula ${zl(w.klauzula)}` : ""}, rola: ${ROLA_NAZWA[w.rola]}`;
+const faktyNeg = (z: Zawodnik, w: WarunkiKontraktu): DaneKontraktu => ({ z, pensja: w.pensja, lata: w.lata, premia: w.premia, klauzula: w.klauzula || undefined, warunki: warunkiTxt(w), agent: z.agent, mowiAgent: !!z.agent });
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); przytnijSkrzynke(s); };
 const nazwa = (s: StanGry, z: Zawodnik) => `${imieINazwisko(z)}`;
 
@@ -195,8 +203,8 @@ export function przetworzNegocjacje(s: StanGry) {
         const d = zgodaNaZmiane(s, z, s.kluby[s.mojKlub], losAI(s, `zgoda|${n.id}`)); n.rundyKlub++;
         if (d.zgoda) { n.etap = "zawodnik"; n.zadania = zadaniaKontraktowe(s, z); n.odpowiedz = dzis + 1;
           if (d.porozumienie > 0) { s.kluby[s.mojKlub].kasa -= d.porozumienie; stary.kasa += d.porozumienie; }
-          n.dziennik.push(`✅ ${stary.nazwa}: ${d.powod}.`); wiad(s, `✅ ${stary.nazwa} zgadza się na odejście amatora ${dopOsoby(z)} — ${d.powod}.`); }
-        else { n.etap = "zerwana"; n.dziennik.push(`❌ ${d.powod}.`); wiad(s, `❌ ${d.powod}.`); }
+          rozmowaNeg(s, n, "✅", "zgodaAmatora", { z, klub: s.kluby[s.mojKlub], stary, powod: d.powod }); }
+        else { n.etap = "zerwana"; rozmowaNeg(s, n, "❌", "odmowaAmatora", { z, klub: s.kluby[s.mojKlub], stary, powod: d.powod }); }
         continue;
       }
       const ask = cenaKlubuAI(s, cenaWywolawcza(s, z.id)) * (n.rundyKlub > 0 && szansa(0.15) ? 1.1 : 1); // trudnosc: żądania klubów AI wg poziomu
@@ -204,25 +212,22 @@ export function przetworzNegocjacje(s: StanGry) {
       n.rundyKlub++;
       if (szansa(szansaKonkurencji(s)) && n.rundyKlub === 1) { // trudnosc: konkurencja / podkupowanie (Średni 12%)
         const konk = wybierz(Object.values(s.kluby).filter((k) => k.poziom <= s.kluby[s.mojKlub].poziom + 1 && k.id !== s.mojKlub && k.id !== stary.id && !k.pozaLiga && !k.pozaPiramida));
-        n.dziennik.push(`⚔️ ${konk?.nazwa ?? "Inny klub"} też złożył ofertę — ${stary.nazwa} czeka na lepszą propozycję.`);
-        wiad(s, `⚔️ Konkurencja o ${bierOsoby(z)}: ${konk?.nazwa ?? "inny klub"} też jest zainteresowany. Rozważ podbicie oferty.`);
+        rozmowaNeg(s, n, "⚔️", "konkurencja", { z, klub: s.kluby[s.mojKlub], stary, konkurent: konk?.nazwa ?? "inny klub" });
         n.odpowiedz = dzis + 1e9; continue; // czeka na Twój ruch (podbij / zerwij)
       }
       if (eff >= ask) {
         n.etap = "zawodnik"; n.zadania = zadaniaKontraktowe(s, z); n.odpowiedz = dzis + 1;
-        n.dziennik.push(`✅ ${stary.nazwa} ${czTer(stary.nazwa, "przyjmuje", "przyjmują")} ofertę ${zl(n.oferta.kwota)}. Teraz rozmowy z zawodnikiem${z.agent ? ` i agentem (${z.agent})` : ""}.`);
-        wiad(s, `✅ ${stary.nazwa} zgadza się sprzedać ${bierOsoby(z)} za ${zl(n.oferta.kwota)} — przejdź do negocjacji kontraktu (Transfery → Negocjacje).`);
+        rozmowaNeg(s, n, "✅", "klubSprzedaje", { z, klub: stary, kwota: n.oferta.kwota, agent: z.agent });
       } else if (eff >= ask * progKontryAI(s) && n.rundyKlub < rundyKlubuAI(s)) { // trudnosc (Średni: 80%, 4 rundy)
         const kontra = Math.round((ask + eff) / 2 / 100) * 100;
-        n.dziennik.push(`↩ ${stary.nazwa}: kontroferta ${zl(kontra)}.`); n.odpowiedz = dzis + 1e9;
-        wiad(s, `↩ ${stary.nazwa} ${czTer(stary.nazwa, "odpowiada", "odpowiadają")} na ofertę za ${bierOsoby(z)}: chce ${zl(kontra)}.`);
+        n.odpowiedz = dzis + 1e9;
+        rozmowaNeg(s, n, "↩", "klubKontraKwota", { z, klub: stary, kwota: n.oferta.kwota, prog: kontra });
       } else {
-        n.etap = "zerwana"; n.dziennik.push(`❌ ${stary.nazwa} ${czTer(stary.nazwa, "odrzuca", "odrzucają")} — oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}.`);
-        wiad(s, `❌ ${stary.nazwa} ${czTer(stary.nazwa, "odrzuca", "odrzucają")} ofertę za ${bierOsoby(z)} (oczekuje ok. ${zl(Math.round(ask / 1000) * 1000)}).`);
+        n.etap = "zerwana"; rozmowaNeg(s, n, "❌", "klubOdrzucaKwote", { z, klub: stary, kwota: n.oferta.kwota, prog: Math.round(ask / 1000) * 1000 });
       }
     } else if (n.etap === "zawodnik") {
       if (!n.zadania) n.zadania = zadaniaKontraktowe(s, z); // starszy zapis gry bez oczekiwań
-      if (!n.propozycja) { n.odpowiedz = dzis + 1e9; n.dziennik.push(`📋 Oczekiwania: ${zl(n.zadania!.pensja)}/kol., ${n.zadania!.lata} sez., premia ${zl(n.zadania!.premia)}${n.zadania!.bonusGol ? `, ${zl(n.zadania!.bonusGol)} za gola` : ""}${n.zadania!.bonusMecz ? `, ${zl(n.zadania!.bonusMecz)} za mecz` : ""}${n.zadania!.klauzula ? `, klauzula ${zl(n.zadania!.klauzula)}` : ""}, rola: ${ROLA_NAZWA[n.zadania!.rola]}.`); continue; }
+      if (!n.propozycja) { n.odpowiedz = dzis + 1e9; rozmowaNeg(s, n, "📋", "zadania", { ...faktyNeg(z, n.zadania!), klub: s.kluby[s.mojKlub] }, false); continue; }
       const p = n.propozycja, w = n.zadania!;
       // ocena propozycji: pensja najważniejsza, potem rola, premia, bonusy, długość
       // 2.0.2: ta sama ocena warunków w obu trybach (kontrakty/warunki.ts: ocenaWarunkow) + korekta przedłużeń (poprawkiGracza)
@@ -240,19 +245,18 @@ export function przetworzNegocjacje(s: StanGry) {
           poPrzedluzeniu(s, z, p); // poprawkiGracza: data umowy, opcja klubu, relacja
           z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7)); z.prosiOTransfer = false; // SIL-006: wcześniej w komentarzu
           if (p.rola === "kluczowy" || p.rola === "rotacja") z.obietnica = { typ: "minuty", doKolejki: s.sezon * 100 + s.kolejka + 5, mecze: z.mecze, kontraktDo: z.kontraktDo };
-          n.etap = "zakonczona"; n.dziennik.push(`✍️ Nowa umowa do ${z.kontraktDo}: ${zl(p.pensja)}/kol., premia ${zl(p.premia)}${prow ? `, prowizja agenta ${zl(prow)}` : ""}.`);
-          wiad(s, `✍️ ${nazwa(s, z)} przedłużył kontrakt do ${z.kontraktDo} (${zl(p.pensja)}/kol.).`); continue;
+          n.etap = "zakonczona"; rozmowaNeg(s, n, "✍️", "przedluzenie", { ...faktyNeg(z, p), klub: moj, doRoku: z.kontraktDo + 1 });
+          if (prow) n.dziennik.push(`💼 Prowizja agenta: ${zl(prow)}.`); continue;
         }
         n.etap = n.wstepna ? "zakonczona" : "medyczne"; n.odpowiedz = dzis + 1;
-        n.dziennik.push(`🤝 ${z.agent ? `${z.agent}: „Mamy porozumienie”` : `${z.imie}: „Zgoda!”`} — ${n.wstepna ? "umowa wstępna podpisana" : "jutro badania medyczne"}.`);
+        rozmowaNeg(s, n, "🤝", "zawodnikAkceptuje", { ...faktyNeg(z, p), klub: s.kluby[s.mojKlub] }, false);
+        n.dziennik.push(n.wstepna ? "📝 Umowa wstępna podpisana." : "🩺 Jutro badania medyczne.");
         if (n.wstepna) { z.przyszlyKlub = { klubId: s.mojKlub, warunki: p }; wiad(s, `✍️ Umowa wstępna: ${nazwa(s, z)} przejdzie do Was latem za darmo (koniec jego kontraktu).`); }
       } else if (ocena >= progZawodnika(s) && n.rundyZaw < rundyZawodnika(s)) { // trudnosc: cierpliwość zawodnika/agenta (Średni: 0,85, 3 rundy)
         w.pensja = Math.round(((w.pensja + p.pensja) / 2) / 10) * 10; n.odpowiedz = dzis + 1e9;
-        n.dziennik.push(`↩ ${z.agent ?? z.imie}: „Za mało.” Nowe oczekiwania: ${zl(w.pensja)}/kol. (runda ${n.rundyZaw}/3).`);
-        wiad(s, `↩ ${z.agent ? `Agent ${dopOsoby(z)}` : nazwa(s, z)} odrzuca propozycję — oczekuje ${zl(w.pensja)}/kol. (do końca rozmów: ${odm(3 - n.rundyZaw, "runda", "rundy", "rund")}).`);
+        rozmowaNeg(s, n, "↩", "zawodnikKontra", { ...faktyNeg(z, w), klub: s.kluby[s.mojKlub], runda: n.rundyZaw, rundyMax: 3 });
       } else {
-        n.etap = "zerwana"; n.dziennik.push(`❌ ${z.agent ?? z.imie} zrywa rozmowy — warunki nie do przyjęcia.`);
-        wiad(s, `❌ ${nazwa(s, z)} zerwał rozmowy kontraktowe.`);
+        n.etap = "zerwana"; rozmowaNeg(s, n, "❌", "zawodnikZrywa", { ...faktyNeg(z, p), klub: s.kluby[s.mojKlub] });
       }
     } else if (n.etap === "medyczne") {
       if (n.uraz) continue;

@@ -12,9 +12,12 @@ import { dzienK, losK, nowyIdK, stanKontraktow, wiescK } from "./stan";
 import { portfelZawodnika } from "./portfel";
 import { poZmianieKlubu } from "./haki";
 import { typKontraktu } from "./przepisy";
+import { rozmowaKontraktowa, sygnaturaIzby } from "../generatorRozmow/kontrakty";
 
 export const NAZWA_SPORU: Record<PowodSporu, string> = { zaleglosci: "zapłata zaległych pensji", premie: "wypłata premii z kontraktu", rozwiazanie: "rozwiązanie kontraktu z winy klubu" };
 export const KOLEJEK_DO_ROZWIAZANIA = 8;
+/** Wiadomość z izby dla zawodnika kariery (w karierze menedżera klub dostaje pismo przez wydzialGier.ts — ta sama scena generatora). */
+const wiescIzby = (s: StanGry, zid: string, ikona: string, t: () => string) => { if (zid === s.karieraZawodnika?.zawodnikId) wiescK(s, zid, ikona, t()); };
 export const oplataWniosku = (poziom: number) => (poziom <= 3 ? 500 : poziom <= 5 ? 200 : 100);
 
 /** O co zawodnik może dziś wystąpić do izby (z opisem, czemu nie). */
@@ -45,7 +48,7 @@ export function zlozSpor(s: StanGry, zid: string, powod: PowodSporu, opcje: { kw
   const r = losK(s, "spor", zid, powod);
   const sp: SporKontraktowy = { id: nowyIdK(s, "sp"), zid, klubId: k.id, powod, kwota, zasadny, oplata, zlozony: dzienK(s), decyzja: dzienK(s) + r.int(14, 28), st: "toczy" };
   st.spory.push(sp);
-  wiescK(s, zid, "📑", `Wniosek do izby PZPN: ${NAZWA_SPORU[powod]} (${k.nazwa}${kwota > 0 ? `, ${zl(kwota)}` : ""}). Decyzja za ok. ${sp.decyzja - dzienK(s)} dni.`);
+  wiescIzby(s, zid, "📑", () => rozmowaKontraktowa(s, "izbaWniosek", { z, klub: k, powod: NAZWA_SPORU[powod], kwota, dni: sp.decyzja - dzienK(s), oplata, sygn: sygnaturaIzby(sp.id, s.sezon) }));
   return null;
 }
 
@@ -62,7 +65,7 @@ export function rozpatrzSpory(s: StanGry): SporKontraktowy[] {
     const uwzgl = sp.zasadny ? r.szansa(0.9) : r.szansa(0.05);
     if (!uwzgl) {
       sp.st = "oddalony"; sp.wynik = sp.zasadny ? "izba oddaliła wniosek z przyczyn formalnych" : "roszczenie nie znalazło pokrycia w dokumentach";
-      wiescK(s, sp.zid, "⚖️", `Izba PZPN oddaliła wniosek (${NAZWA_SPORU[sp.powod]}): ${sp.wynik}. Opłata przepada.`);
+      wiescIzby(s, sp.zid, "⚖️", () => rozmowaKontraktowa(s, "izbaOddalony", { z, klub: k, powod: NAZWA_SPORU[sp.powod], wynik: sp.wynik, sygn: sygnaturaIzby(sp.id, s.sezon) }));
     } else {
       sp.st = "uwzgledniony";
       const zaplata = p.zalegle; // zaległości z portfela (w karierze menedżera dług klubu jest już w jego kasie — bez podwójnego obciążenia)
@@ -74,12 +77,12 @@ export function rozpatrzSpory(s: StanGry): SporKontraktowy[] {
         z.klubId = null; z.kontraktDo = s.sezon; delete z.klauzula; z.macierzysty = undefined; z.wypozyczenieDo = undefined;
         if (!s.wolni.includes(z.id)) s.wolni.push(z.id);
         p.kolejkiZaleglosci = 0;
-        wiescK(s, sp.zid, "⚖️", `Izba PZPN: ${sp.wynik}. Jesteś wolnym zawodnikiem — możesz podpisać umowę także poza oknem.`);
+        wiescIzby(s, sp.zid, "⚖️", () => rozmowaKontraktowa(s, "izbaRozwiazanie", { z, klub: k, powod: NAZWA_SPORU[sp.powod], wynik: sp.wynik, sygn: sygnaturaIzby(sp.id, s.sezon) }));
         poZmianieKlubu(s, z, null, "rozwiazanie");
       } else {
         sp.wynik = `nakaz zapłaty ${zl(Math.max(zaplata, sp.kwota))} — do czasu spłaty klub nie może rejestrować nowych zawodników`;
         p.kolejkiZaleglosci = 0;
-        wiescK(s, sp.zid, "⚖️", `Izba PZPN uwzględniła wniosek: ${sp.wynik}. Opłata od wniosku zwrócona.`);
+        wiescIzby(s, sp.zid, "⚖️", () => rozmowaKontraktowa(s, "izbaUwzgledniony", { z, klub: k, powod: NAZWA_SPORU[sp.powod], wynik: sp.wynik, sygn: sygnaturaIzby(sp.id, s.sezon) }));
       }
     }
     out.push(sp);
