@@ -132,7 +132,7 @@ export function KreatorMenedzera({ s, onZamknij, onZapisano }: { s: StanGry; onZ
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>{LICENCJE.map((l) => <Chip key={l} t={NAZWA_LICENCJI[l]} akt={licW === l} wyl={l === "PRO" || RANGA[l] > RANGA[maks]} on={() => setLicencja(l)} />)}</View>
         <Text style={st.maly}>{OPIS_LICENCJI[licW]}</Text>
         <Text style={[st.maly, { marginTop: 8, fontWeight: "800" }]}>Kogo możesz prowadzić (wymogi sezonu {s.sezon}/{String((s.sezon + 1) % 100).padStart(2, "0")}):</Text>
-        {wym.map((w) => <Text key={w.liga} style={[st.maly, { color: w.ok ? K.tekst : K.szary }]}>{w.ok ? "✅" : "🔒"} {nazwaLigi(w.liga)} — {NAZWA_LICENCJI[w.wymagana]}</Text>)}
+        {wym.map((w) => <Text key={w.liga} style={[st.maly, { color: w.ok ? K.tekst : K.szary }]}>{w.ok ? "✓" : "✗"} {nazwaLigi(w.liga)} — {NAZWA_LICENCJI[w.wymagana]}</Text>)}
       </View>
       <TytulSekcji tytul="Styl pracy" />
       {(Object.keys(STYLE_PRACY) as StylPracy[]).map((id) => (

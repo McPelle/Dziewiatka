@@ -45,6 +45,7 @@ const ustaw = async (p, kat, zoom = 1) => { await p.evaluate(([k, z]) => window.
 const klik = async (p, t) => { const l = p.getByText(t, { exact: true }).first(); if (await l.count()) await l.click(); else bledy.push(`brak „${t}”`); };
 const klikEt = async (p, t) => { const l = p.getByLabel(t, { exact: true }).first(); if (await l.count()) await l.click(); else bledy.push(`brak etykiety „${t}”`); };
 
+const tylko = arg("--tylko", ""); // np. --tylko klub (zawodnik|menedzer|klub)
 try {
   for (const u of (arg("--urzadzenia", "iphone,pixel,szeroki")).split(",")) {
     const U = URZ[u];
@@ -52,7 +53,7 @@ try {
     const strona = async (ekran) => { const p = await ctx.newPage(); p.on("pageerror", (e) => bledy.push(`${u}/${ekran}: ${e.message}`)); await p.goto(`http://127.0.0.1:${port}/index.html?ekran=${ekran}`); return p; };
     const zrzut = (p, n) => p.screenshot({ path: path.join(OUT, `${u}_${n}.png`) });
     // ——— kreator zawodnika: przed/po (twarz + getry), 3 kąty ———
-    { const p = await strona("zawodnik"); await czekaj3d(p);
+    if (!tylko || tylko === "zawodnik") { const p = await strona("zawodnik"); await czekaj3d(p);
       for (const [k, n] of [[0, "przod"], [90, "bok"], [180, "tyl"]]) { await ustaw(p, k); await zrzut(p, `zawodnik_przed_${n}`); }
       if (u === "szeroki") { await p.close(); await ctx.close(); continue; }
       let n0 = await podmiany(p); const t0 = Date.now();
@@ -70,7 +71,7 @@ try {
       staty[`${u}_podmian`] = await podmiany(p);
       await p.close(); }
     // ——— kreator menedżera ———
-    { const p = await strona("menedzer"); await p.waitForTimeout(1500);
+    if (!tylko || tylko === "menedzer") { const p = await strona("menedzer"); await p.waitForTimeout(1500);
       await zrzut(p, "menedzer_dane"); await klik(p, "Dalej ›"); await p.waitForTimeout(1500); await zrzut(p, "menedzer_twarz");
       await klik(p, "Dalej ›"); await czekaj3d(p); await ustaw(p, 20); await zrzut(p, "menedzer_wyglad");
       await klik(p, "Ławka"); let n0 = await podmiany(p); await klik(p, "Garnitur"); await poPodmianie(p, n0);
@@ -82,7 +83,7 @@ try {
       await klik(p, "Dalej ›"); await p.waitForTimeout(1200); await zrzut(p, "menedzer_licencja");
       await p.close(); }
     // ——— tworzenie klubu: dopisanie w B, zastąpienie w A ———
-    for (const e of ["klubB", "klubA"]) {
+    for (const e of !tylko || tylko === "klub" ? ["klubB", "klubA"] : []) {
       const p = await strona(e); await p.waitForTimeout(1500);
       await p.getByText("Wybierz", { exact: true }).first().click(); await p.waitForTimeout(800); await zrzut(p, `${e}_liga`);
       await klik(p, "Dalej ›"); await p.waitForTimeout(800); await zrzut(p, `${e}_formalnosci`);
