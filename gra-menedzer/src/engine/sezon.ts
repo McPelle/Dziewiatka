@@ -1849,7 +1849,7 @@ function tydzien(s: StanGry) {
   }
   // Aktywacja KLAUZULI WYKUPU Twojego zawodnika przez bogatszy/wyżej grający klub — klub nie może zablokować.
   if (oknoOtwarte(s) && szansa(0.16) && moj.zawodnicy.length > 15) {
-    const zKl = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z.klauzula && !z.macierzysty);
+    const zKl = moj.zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z.klauzula && !z.macierzysty && z.id !== s.karieraZawodnika?.zawodnikId); // 2.0.2: odstępne zawodnika kariery to oferta w engine/kontrakty (decyduje gracz), nie przymusowy transfer
     if (zKl.length) {
       const zz = s.zawodnicy[wybierz(zKl.map((z) => z.id))];
       const kwota = zz.klauzula!;
