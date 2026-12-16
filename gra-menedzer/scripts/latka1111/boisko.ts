@@ -58,7 +58,8 @@ export class Boisko {
         const { pressujacy } = this.ustawiacz.klatka(this.uklad, (id) => this.poz.get(id), this.pilka, u < 1 ? nos : odb, prof, { atakuje: atT, odZmiany: this.odZmiany, podanieWPrzod: doPrzodu, czas: this.czas }, this.cele);
         const broni: Sd = atT === "dom" ? "gosc" : "dom";
         if (pressujacy.filter((id) => { const p = this.poz.get(id)!; return broni === "dom" ? p.x > 50 : p.x < 50; }).length >= 2) pm.pressKlatki[broni]++;
-        for (const id of pressujacy) { const p = this.poz.get(id)!; if (Math.hypot((p.x - this.pilka.x) * MX, (p.y - this.pilka.y) * MY) < 4) { this.presja[broni] = this.czas; break; } }
+        const pilkaURywala = broni === "dom" ? this.pilka.x > 50 : this.pilka.x < 50; // pressing = nacisk na piłkę na połowie rywala
+        if (pilkaURywala) for (const id of pressujacy) { const p = this.poz.get(id)!; if (Math.hypot((p.x - this.pilka.x) * MX, (p.y - this.pilka.y) * MY) < 4) { this.presja[broni] = this.czas; break; } }
         for (const uu of this.uklad) {
           const p = this.poz.get(uu.id)!; let tx: number, ty: number, tempo = 1;
           if (uu.br) { const prog = uu.sd === "dom" ? this.pilka.x : 100 - this.pilka.x, lat = uu.sd === "dom" ? this.pilka.y : 100 - this.pilka.y;

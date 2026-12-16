@@ -82,6 +82,9 @@ export function zagraj(a: THREE.Vector3, b: THREE.Vector3, T: number, h: number,
   if (rot?.wPion != null && dh > 1) w0.set(0, rot.wPion, 0);
   else if (krec && dh > 1) { w0.set(0, krec * Math.min(45, 10 + dh * 1.2), 0); } // oś pionowa → łuk w bok
   if (rot?.gorna && dh > 1) { const ox = -d.z / dh, oz = d.x / dh; w0.x += ox * rot.gorna; w0.z += oz * rot.gorna; } // ŷ × kierunek: + górna (piłka nurkuje), − wsteczna (wisi)
+  // łatka 1.11.1: wiatr w zagraniu celowanym — tylko składowa boczna (widoczny dryf, 60%: przy murawie wieje słabiej), bez składowej
+  // wzdłuż lotu (pod wiatr metoda strzałów wymagałaby > 45 m/s przy przerzucie 80 m, a silnik mówi, że podanie doszło)
+  if ((f.wx || f.wz) && dh > 1) { const ux = d.x / dh, uz = d.z / dh, wx = f.wx ?? 0, wz = f.wz ?? 0, wl = wx * ux + wz * uz; f = { ...f, wx: (wx - wl * ux) * 0.6, wz: (wz - wl * uz) * 0.6 }; }
   // pierwsze przybliżenie: parabola przez szczyt h
   const v0 = new THREE.Vector3(d.x / T, 0, d.z / T);
   const naZiemi = h < 0.3 && b.y <= R_PILKI + 0.05 && a.y <= R_PILKI + 0.05;
