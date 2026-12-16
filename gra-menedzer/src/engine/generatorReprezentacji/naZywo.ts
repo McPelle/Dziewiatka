@@ -19,7 +19,7 @@ import { regulyZmianMeczu } from "../generatorTaktyki/przepisy";
 import { KADRY, SZTABY } from "./dane";
 import { mlodziezowaSila } from "./kraje";
 import { pauzuje, REF_XI } from "./mecz";
-import { pierwszyMecz } from "./rozgrywki";
+import { losStaly, pierwszyMecz } from "./rozgrywki";
 import { wynikRealny } from "./etapy";
 import { reprezentacjeAktywne, stanReprezentacji } from "./studio";
 import type { Kat, MeczR, StanReprezentacji } from "./typy";
@@ -137,6 +137,16 @@ export function zapiszKadreNaZywo(s: StanGry, meczId: string, ml: MeczLive): Mec
   return m;
 }
 
+/** Nota za mecz kadry rozegrany symulacją kalendarza kadr (bez meczu na żywo): wynik drużyny, gole, czerwona kartka i stały
+ *  rozrzut z ziarna meczu i zawodnika (ten sam mecz = ta sama nota przy każdym odczycie). */
+function notaSymulacji(s: StanGry, m: MeczR, zid: string, plDom: boolean, gole: number): number {
+  const my = plDom ? m.gd! : m.gg!, oni = plDom ? m.gg! : m.gd!;
+  const r = losStaly(s, `nota|${m.id}|${zid}`);
+  const czerwona = (m.kartki ?? []).some((k) => k.id === zid && k.k === "C");
+  const n = 6 + (my > oni ? 0.4 : my < oni ? -0.4 : 0) + gole * 0.8 - (czerwona ? 1.5 : 0) + (r.f() - 0.5) * 1.2;
+  return Math.round(Math.max(3, Math.min(10, n)) * 10) / 10;
+}
+
 /** Mecze kadry zawodnika rozegrane w danym dniu (na żywo albo symulacją kalendarza kadr) — do dziennika meczów kariery. */
 export function meczeKadryZawodnika(s: StanGry, zid: string, dataIso: string): { kadra: string; nazwa: string; rywal: string; dom: boolean; my: number; oni: number; xi: boolean; minuty: number; gole: number; kartki: number; nota: number | null }[] {
   if (!reprezentacjeAktywne() || !s.kluby?.[s.mojKlub]) return [];
@@ -148,7 +158,7 @@ export function meczeKadryZawodnika(s: StanGry, zid: string, dataIso: string): {
     const xi = nz ? nz.xi.includes(zid) : (m.sklad ?? []).indexOf(zid) < 11;
     const gole = nz ? nz.strzelcy.filter((x) => x === zid).length : ((plDom ? m.sd : m.sg) ?? []).filter((n) => n === z.nazwisko).length;
     out.push({ kadra: KADRY[m.kat].nazwa, nazwa: `${KADRY[m.kat].nazwa} — ${m.faza}`, rywal: plDom ? m.gosc : m.dom, dom: plDom, my: plDom ? m.gd! : m.gg!, oni: plDom ? m.gg! : m.gd!, xi,
-      minuty: nz?.minuty?.[zid] ?? (xi ? 90 : 25), gole, kartki: (m.kartki ?? []).filter((k) => k.id === zid).length, nota: nz?.oceny?.[zid] ?? null });
+      minuty: nz?.minuty?.[zid] ?? (xi ? 90 : 25), gole, kartki: (m.kartki ?? []).filter((k) => k.id === zid).length, nota: nz?.oceny?.[zid] ?? notaSymulacji(s, m, zid, plDom, gole) });
   }
   return out;
 }
