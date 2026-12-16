@@ -2,7 +2,7 @@
 // Łatka 1.15 — zrzuty telefonu 390×844 z prawdziwymi zasobami (esbuild jak studio grafiki, bez expo export):
 //   1. karta sztabu (prawdziwy świat), 2. wywiad 3D (zawodnik przy stole konferencji), 3. rozmowa z trenerem 3D,
 //   4. szybki mecz 3D — zbliżenie na plecy zawodnika (napis nad numerem, numer, naszywki).
-//   node scripts/latka115/zrzuty.mjs <katalog_budowy> <prefiks_png> [--bez-budowy]
+//   node scripts/latka115/zrzuty.mjs <katalog_budowy> <prefiks_png> [--bez-budowy] [--tylko-mecz | --bez-meczu]
 import { execFileSync } from "node:child_process";
 import fs from "node:fs"; import path from "node:path";
 import { ARGUMENTY_GL, PROFILE, playwright, serwer, szybkiMecz, zrzutPlotna } from "../studio-meczu/urzadzenia.mjs";
@@ -44,8 +44,8 @@ for (const [sc, czekaj, akcja] of process.argv.includes("--tylko-mecz") ? [] : [
   wyniki[sc] = { plik: f, bledy };
   await ctx.close();
 }
-// 4: mecz 3D — zbliżenie na plecy zawodnika
-{
+// 4: mecz 3D — zbliżenie na plecy zawodnika (--bez-meczu: tylko sceny 1–3)
+if (!process.argv.includes("--bez-meczu")) {
   const { p, ctx, bledy } = await strona("", () => { localStorage.setItem("dz_studio", JSON.stringify({ tv: true, jakosc: 2 })); localStorage.setItem("dz_samouczek", "1"); });
   const okM = await szybkiMecz(p, { log }).catch(async (e) => { log("szybki mecz:", String(e).slice(0, 160)); await p.screenshot({ path: `${PRE}_dbg.png` }).catch(() => {}); return false; });
   for (const t of ["Pomiń", "Rozpocznij mecz"]) { await p.getByText(t).first().click({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(2500); }
