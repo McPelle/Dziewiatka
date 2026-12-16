@@ -51,6 +51,8 @@ import { zainstalujCzarnaSkrzynke } from "./src/ui/stabilnosc/czarnaSkrzynka";
 import { useUklad, zainstalujResponsywnosc, type Uklad } from "./src/ui/ds/responsywnosc";
 import { BocznyPasek, ObszarTresci } from "./src/ui/ds/uklad";
 import { ObszarZChowanymPaskiem } from "./src/ui/ds/chowanyPasek";
+import { PasekDolny } from "./src/ui/ds/pasekDolny"; // dolny pasek nawigacji — ten sam w karierze zawodnika
+import { MENU_MENEDZERA, KLUCZ_IKONY_MENEDZERA, type ZakMenedzera } from "./src/ui/ds/menuKariery";
 import { ToastAktualizacji } from "./src/ui/wersja"; // „Zaktualizowano do wersji X — co nowego” (raz po łatce)
 import { ustawPodstaweWstecz, zainstalujWstecz } from "./src/ui/ds/wstecz";
 import { zainstalujAutoJakosc } from "./src/ui/ds/autoJakosc";
@@ -74,19 +76,12 @@ const KarieraZawodnika = leniwy<PropsEkranu<typeof KarieraZawodnikaT>>(() => imp
 /** Wznowienie po ubiciu karty: kariera zawodnika zapamiętuje „zakładkę” z prefiksem kz: (src/ui/stabilnosc/wznowienie.ts). */
 const ZAKLADKA_KZ = "kz:zawodnik";
 
-type Zakladka = "pulpit" | "sklad" | "tabela" | "mecze" | "transfery" | "wiecej";
+type Zakladka = ZakMenedzera;
 type Ekran = "szybki" | "wyzwania" | "menu" | "nowa" | "gra" | "wczytaj" | "nowyZawodnik" | "zawodnik" | "wczytajZawodnik";
-const ZAKLADKI: [Zakladka, string, string][] = [
-  ["pulpit", "🏟", "Klub"],
-  ["sklad", "👕", "Skład"],
-  ["tabela", "📊", "Tabela"],
-  ["mecze", "📅", "Mecze"],
-  ["transfery", "🔁", "Transfery"],
-  ["wiecej", "⋯", "Więcej"],
-];
+const ZAKLADKI = MENU_MENEDZERA; // menu kariery — wspólne źródło z karierą zawodnika (ds/menuKariery)
 
 // ikony 3D z Blendera dla zakładek dolnego paska
-const KLUCZ_IKONY: Record<Zakladka, string> = { pulpit: "klub", sklad: "sklad", tabela: "tabela", mecze: "mecze", transfery: "transfery", wiecej: "wiecej" };
+const KLUCZ_IKONY = KLUCZ_IKONY_MENEDZERA;
 
 // Kurtyna przejść (ds/przejscia) nad wszystkimi ekranami — także nad ekranami ładowania.
 export default function App() {
@@ -281,7 +276,7 @@ function AppGry() {
           <GranicaBledu nazwa="nagłówek" zapas={<View style={{ height: 8 }} />}><NaglowekKlubu s={stan} zakladka={zakladka} u={u} onMenu={() => doMenu()} onNowa={() => doMenu(true)} /></GranicaBledu>
           {/* dolne zakładki chowają się przy przewijaniu w dół i wracają przy przewinięciu w górę (ds/chowanyPasek, #952/#960) */}
           <ObszarZChowanymPaskiem klucz={zakladka} wlaczony={!u.boczneMenu}
-            pasek={!u.boczneMenu ? <PasekZakladek zakladka={zakladka} na={naZakladke} akcent={motywKlubu() ? M.akcent : K.akcent} u={u} /> : null}>
+            pasek={!u.boczneMenu ? <PasekDolny pozycje={ZAKLADKI.map(([id, emoji, nazwa]) => ({ id, nazwa, emoji, ikona: IKONY_MENU[KLUCZ_IKONY[id]] }))} aktywna={zakladka} na={naZakladke} akcent={motywKlubu() ? M.akcent : K.akcent} u={u} /> : null}>
           <ObszarTresci>
           <PrzejscieZakladki klucz={zakladka} kierunek={kierZakladki.current} akcent={motywKlubu() ? M.akcent : K.akcent} akcent2={motywKlubu() ? M.akcent2 : "#ffffff"} onSwipe={(d) => { const i = ZAKLADKI.findIndex(([id]) => id === zakladka); const n = ZAKLADKI[i + d]; if (n) naZakladke(n[0]); }}>
             {/* błąd jednego ekranu nie zrywa gry: komunikat w miejscu zakładki + natychmiastowy zapis (src/ui/stabilnosc) */}
@@ -398,22 +393,3 @@ function NaglowekKlubu({ s, zakladka, u, onMenu, onNowa }: { s: StanGry; zakladk
   );
 }
 
-function PasekZakladek({ zakladka, na, akcent = K.akcent, u }: { zakladka: Zakladka; na: (z: Zakladka) => void; akcent?: string; u: Uklad }) {
-  const tab = u.typ !== "telefon"; // tablet pionowo: większe ikony i podpisy (dolny pasek zostaje — kciuki)
-  return (
-    <View style={[st.wiersz, { borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.12)", backgroundColor: K.pas, paddingTop: 0, paddingBottom: Platform.OS === "ios" ? 2 : 8, paddingHorizontal: 4 }, web({ backgroundImage: "linear-gradient(180deg, rgba(20,32,50,0.97) 0%, rgba(6,10,17,0.99) 100%)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" })]}>
-      {ZAKLADKI.map(([id, ikona, nazwa]) => {
-        const akt = zakladka === id;
-        return (
-          <Pressable key={id} onPress={() => na(id)} style={{ flex: 1, alignItems: "center" }}>
-            <View style={{ height: 3, alignSelf: "stretch", marginHorizontal: 10, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: akt ? akcent : "transparent" }} />
-            <View style={[{ alignItems: "center", paddingTop: 6, paddingBottom: 4, paddingHorizontal: 8, borderRadius: 14, minWidth: 50, marginTop: 3 }, akt ? web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03))", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px rgba(0,0,0,0.3)", borderWidth: 1, borderColor: akcent === K.akcent ? "rgba(255,206,71,0.35)" : M.akcentBrzeg }) : {}]}>
-              {IKONY_MENU[KLUCZ_IKONY[id]] ? <Image source={{ uri: IKONY_MENU[KLUCZ_IKONY[id]] }} style={{ width: tab ? 34 : 28, height: tab ? 34 : 28, marginBottom: 1, opacity: akt ? 1 : 0.55, transform: [{ scale: akt ? 1.1 : 1 }] }} /> : <Text style={{ fontSize: 19, opacity: akt ? 1 : 0.5, marginBottom: 2 }}>{ikona}</Text>}
-              <Text style={{ color: akt ? akcent : K.szary, fontSize: tab ? 13 : 10, fontWeight: akt ? "800" : "600", letterSpacing: 0.1, fontFamily: CZCIONKA }}>{nazwa}</Text>
-            </View>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}

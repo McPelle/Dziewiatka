@@ -130,7 +130,8 @@ sekcja("4. Pasek zakładek kariery zawodnika");
   }
   sprawdz(przewiniecieDoAktywnej(0, 80, 356, 1200) === 0 && przewiniecieDoAktywnej(1120, 80, 356, 1200) === 1200 - 356, "przewinięcie ograniczone do treści");
   const kz = czytaj("ui/zawodnik/KarieraZawodnika.tsx"), kom = czytaj("ui/komponenty.tsx");
-  sprawdz(/<Zakladki opcje=\{zakladki\}[^>]*ikony=\{IKONA_ZAKLADKI\}/.test(kz), "KarieraZawodnika: wspólny komponent Zakladki z ikonami");
+  // 2.0.6: menu kariery zawodnika = menu menedżera (wspólny dolny/boczny pasek z pełnymi nazwami — parytet sekcja 21c)
+  sprawdz(/<PasekDolny pozycje=\{pozycjeMenu\}/.test(kz) && /<BocznyPasek pozycje=\{pozycjeMenu\}/.test(kz) && !/<Zakladki opcje=\{zakladki\}/.test(kz), "KarieraZawodnika: menu jak u menedżera — wspólny dolny i boczny pasek (pełne nazwy z ikonami)");
   sprawdz(/trybZakladek\(/.test(kom) && /ScrollView ref=\{pasek as never\} horizontal/.test(kom) && /przewiniecieDoAktywnej\(/.test(kom), "Zakladki: tryb przewijany z przewinięciem do aktywnej");
 }
 

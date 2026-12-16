@@ -33,6 +33,8 @@
 //     trybach przechodzi identyczną drogę (różni się tylko, kto decyduje).
 // 21b. Smaczki B (2.0.6, punkty 16–30) oraz futsal i plaża: łączenie dyscyplin, kadra ZPN, podatki, wyjazdy — te same wyniki
 //     w obu światach; jeden hak w silniku dnia (smaczkiDnia, smaczkiBDnia, futsalPlazaDnia); idzie razem z sekcją 21.
+// 21c. Menu kariery: kariera zawodnika i menedżera — ten sam dolny pasek (ds/pasekDolny), boczny pasek i hub „Więcej”
+//     (ds/siatkaDzialow), menu z ds/menuKariery; każdy podpis mieści się w całości na telefonie 390 px; handle z jednym „@”.
 //   --tylko 15,16 — tylko wskazane sekcje (sekcje 1–5 przygotowują dane wspólne i idą zawsze).
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
@@ -584,6 +586,38 @@ if (sekcja(21)) {
   const dzT = fs.readFileSync(path.join(GRA, "src/engine/dzien.ts"), "utf8");
   ok(/smaczkiBDnia\(s\)/.test(dzT) && /futsalPlazaDnia\(s,/.test(dzT), "jeden hak w silniku dnia dla obu trybów");
   ok(!KZ.some((f) => /function\s+\w*(Futsal|Plaz|Rytual|Podatk|Oboz)\w*\s*\(/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika bez własnych reguł hali/plaży, podatków, obozów i rytuałów");
+}
+// ——— 21c. 2.0.6: nawigacja kariery zawodnika = nawigacja kariery menedżera ———
+if (sekcja(21)) {
+console.log("21c. Menu kariery — ten sam komponent nawigacji w obu trybach, pełne nazwy na telefonie 390 px");
+  const MK = require("../../src/ui/ds/menuKariery") as typeof import("../../src/ui/ds/menuKariery");
+  const PU = require("../../src/ui/ds/pasekDolnyUklad") as typeof import("../../src/ui/ds/pasekDolnyUklad");
+  const app = czytaj("App.tsx"), kzT = czytaj("src/ui/zawodnik/KarieraZawodnika.tsx");
+  ok(imp("App.tsx", /ds\/pasekDolny$/) && imp("src/ui/zawodnik/KarieraZawodnika.tsx", /ds\/pasekDolny$/), "dolny pasek nawigacji (telefon): ten sam komponent ds/pasekDolny w karierze menedżera i zawodnika");
+  ok(imp("App.tsx", /ds\/uklad$/) && imp("src/ui/zawodnik/KarieraZawodnika.tsx", /ds\/uklad$/) && /<BocznyPasek pozycje=/.test(app) && /<BocznyPasek pozycje=\{pozycjeMenu\}/.test(kzT), "boczny pasek (komputer, tablet poziomo): ten sam BocznyPasek z tymi samymi pozycjami co pasek dolny");
+  ok(imp("App.tsx", /ds\/menuKariery$/) && imp("src/ui/zawodnik/KarieraZawodnika.tsx", /ds\/menuKariery$/), "menu obu karier z jednego modułu (ds/menuKariery)");
+  ok(["src/ui/Wiecej.tsx", "src/ui/zawodnik/KarieraZawodnika.tsx", "src/ui/zawodnik/SwiatZawodnika.tsx"].every((f) => imp(f, /ds\/siatkaDzialow$/)), "hub „Więcej” (menedżer i zawodnik) i „Świat”: ta sama siatka działów (ds/siatkaDzialow)");
+  ok(!/function\s+PasekZakladek\s*\(/.test(app) && !/<Zakladki opcje=\{zakladki\}/.test(kzT) && !KZ.some((f) => /accessibilityRole="tablist"/.test(fs.readFileSync(f, "utf8"))), "brak własnych kopii paska nawigacji w App.tsx i w kodzie kariery zawodnika");
+  ok(MK.MENU_ZAWODNIKA.length === MK.MENU_MENEDZERA.length && MK.MENU_ZAWODNIKA[MK.MENU_ZAWODNIKA.length - 1][2] === "Więcej" && MK.MENU_MENEDZERA[MK.MENU_MENEDZERA.length - 1][2] === "Więcej", `ten sam układ menu: ${MK.MENU_MENEDZERA.length} pozycji, ostatnia „Więcej” (${MK.MENU_ZAWODNIKA.map((x) => x[2]).join(", ")})`);
+  const wszystkie = new Set<string>([...MK.MENU_ZAWODNIKA.map((x) => x[0]), ...MK.DZIALY_ZAWODNIKA.map((d) => d.key)]);
+  const brak = ["zawodnik", "szatnia", "zycie", "halaPlaza", "kontrakt", "kadra", "media", "sponsor", "kalendarz", "mecze", "tabela", "dziennik", "swiat"].filter((k) => !wszystkie.has(k));
+  ok(!brak.length && MK.DZIALY_ZAWODNIKA.every((d) => MK.GRUPY_DZIALOW.includes(d.grupa)), `każdy dział kariery zawodnika osiągalny z menu albo z huba „Więcej”${brak.length ? ` (brak: ${brak.join(", ")})` : ""}`);
+  const menu = { menedżer: MK.MENU_MENEDZERA.map((x) => x[2]), zawodnik: MK.MENU_ZAWODNIKA.map((x) => x[2]), "po karierze": MK.MENU_PO_KARIERZE.map((x) => x[2]) };
+  for (const szer of [390, 393, 430]) for (const [n, et] of Object.entries(menu)) { const zle = PU.podpisyZaSzerokie(et, szer); ok(!zle.length, `${n}, telefon ${szer} px: każdy podpis menu w całości (pole ${PU.miejsceNaPodpis(szer, et.length).toFixed(0)} px)${zle.length ? ` — za szerokie: ${zle.join(", ")}` : ""}`); }
+  for (const [n, et] of Object.entries(menu)) ok(!PU.podpisyZaSzerokie(et, 768, true).length, `${n}, tablet pionowo 768 px: podpisy w całości`);
+  ok(PU.podpisyZaSzerokie(["Profil", "Szatnia", "Życie", "Hala i plaża", "Kontrakt", "Kadra", "Media", "Sponsor", "Kalendarz", "Mecze", "Tabela", "Dziennik", "Świat"], 390).length > 0, "kontrola: 13 zakładek w jednym rzędzie na 390 px nie mieści się (stary pasek 2.0.5) — miara działa");
+  ok(!/numberOfLines/.test(czytaj("src/ui/ds/pasekDolny.tsx")), "dolny pasek bez obcinania podpisów (numberOfLines / „…”)");
+  // Kibicownik: nazwa konta z jednym „@” (zrzut 2.0.5: „@@patrykropela”)
+  const AU = require("../../src/engine/generatorSpolecznosci/autorzy") as typeof import("../../src/engine/generatorSpolecznosci/autorzy");
+  const MD = require("../../src/engine/rozglos/media") as typeof import("../../src/engine/rozglos/media");
+  ok(AU.handle("Patryk Ropela") === "@patrykropela" && AU.handle("@patrykropela") === "@patrykropela" && AU.handle(AU.handle("Ąę Łódź 9")) === AU.handle("Ąę Łódź 9"), "handle(): zawsze dokładnie jeden „@” (także dla wejścia z „@”)");
+  ustawZiarno(2061); let zh = swiatDlaKreatora(SCIEZKA); const klh = klubyStartowe(zh, "amator")[0];
+  zh = stworzKariereZawodnika(zh, { imie: "Patryk", nazwisko: "Ropela", dataUr: "05.05.2008", pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: klh.klubId });
+  const mh = JSON.parse(JSON.stringify(zh)) as typeof zh; delete (mh as { karieraZawodnika?: unknown }).karieraZawodnika;
+  const hidH = (zh as unknown as { karieraZawodnika: { zawodnikId: string } }).karieraZawodnika.zawodnikId;
+  const wz = MD.widokMediow(zh, hidH), wm = MD.widokMediow(mh, hidH);
+  ok(!!wz && /^@[^@]+$/.test(wz.handle) && wz.handle.startsWith("@patrykropela") && wz.handle === wm?.handle, `nagłówek Kibicownika: ${wz?.handle} (jeden „@”, ten sam w karierze zawodnika i u menedżera)`);
+  ok(!/@\$\{handle\(/.test(czytaj("src/engine/rozglos/media.ts")), "media zawodnika nie doklejają drugiego „@” do handle()");
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");

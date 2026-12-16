@@ -4,11 +4,10 @@
 // nie podejmuje decyzji menedżera, a przyciski w tych ekranach nie zmieniają zapisu. Ustawienia urządzenia (muzyka, dźwięk,
 // grafika) i zapis do pliku działają naprawdę.
 import { useState } from "react";
-import { Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Platform, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import { BelkaEkranu } from "../ds/naglowki";
-import { TytulSekcji } from "../ds/ekrany";
-import { KafelIkony } from "../Ikona";
+import { SiatkaDzialow } from "../ds/siatkaDzialow";
 import { Herb } from "../Herb";
 import { paletaKlubu } from "../motyw";
 import { CZCIONKA, K, st } from "../styl";
@@ -132,23 +131,7 @@ export function SwiatZawodnika({ s, zawodnik }: { s: StanGry; zawodnik?: Perspek
   return (
     <View>
       <BanerOdczytu />
-      {GRUPY.map((g) => (
-        <View key={g} style={{ marginTop: 12 }}>
-          <TytulSekcji tytul={g} kolor={KOLOR[g]} licznik={WPISY_SWIATA.filter((w) => w.grupa === g).length} styl={{ marginTop: 0, marginBottom: 8 }} />
-          <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8 }}>
-            {WPISY_SWIATA.filter((w) => w.grupa === g).map((w) => (
-              <View key={w.key} style={{ width: "50%", padding: 4 }}>
-                <Pressable onPress={() => otworz(w)} accessibilityRole="button" accessibilityLabel={`${w.nazwa}: ${w.opis}`}
-                  style={({ pressed }) => ({ backgroundColor: K.karta, borderRadius: 16, padding: 12, minHeight: 104, borderWidth: 1, borderColor: K.linia, borderTopWidth: 3, borderTopColor: KOLOR[g], transform: [{ translateY: pressed ? 2 : 0 }] })}>
-                  <View style={{ marginBottom: 8, alignSelf: "flex-start" }}><KafelIkony znak={w.ikona} kolor={KOLOR[g]} rozmiar={36} /></View>
-                  <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }}>{w.nazwa}</Text>
-                  <Text style={{ color: K.szary, fontSize: 12, marginTop: 2, fontFamily: CZCIONKA }}>{w.opis}</Text>
-                </Pressable>
-              </View>
-            ))}
-          </View>
-        </View>
-      ))}
+      <SiatkaDzialow dzialy={WPISY_SWIATA} grupy={GRUPY} kolory={KOLOR} na={otworz} /> {/* ta sama siatka działów co hub „Więcej” menedżera */}
       <ZapiszGre s={s} otwarte={zapis} onClose={() => setZapis(false)} />
 
       {/* ekrany pełnoekranowe (jak „inline” w hubie menedżera) */}

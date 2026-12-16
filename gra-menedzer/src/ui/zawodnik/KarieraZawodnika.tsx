@@ -22,7 +22,7 @@ import { TytulSekcji } from "../ds/ekrany";
 import { KOL, ODST, PROM } from "../ds/tokeny";
 import { Herb } from "../Herb";
 import { Twarz, TwarzZawodnika } from "../Twarz";
-import { OcenaOVR, PasekAtrybutu, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
+import { OcenaOVR, PasekAtrybutu, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { Tabela } from "../Tabela";
 import { paletaKlubu } from "../motyw";
 import { CZCIONKA, K, st, web } from "../styl";
@@ -52,6 +52,11 @@ import { TreningNaZywo } from "../TreningNaZywo"; // ten sam trening na żywo 3D
 import { dzisiaj } from "../../engine/dzien";
 import { BocznyPasek } from "../ds/uklad"; // ten sam boczny pasek co u menedżera (komputer, tablet poziomo)
 import { useUklad } from "../ds/responsywnosc";
+import { PasekDolny } from "../ds/pasekDolny"; // ten sam dolny pasek co kariera menedżera (App.tsx)
+import { ObszarZChowanymPaskiem } from "../ds/chowanyPasek";
+import { SiatkaDzialow } from "../ds/siatkaDzialow"; // ta sama siatka działów co „Więcej” menedżera
+import { type ZakZawodnika, MENU_ZAWODNIKA, MENU_PO_KARIERZE, DZIALY_ZAWODNIKA, GRUPY_DZIALOW, KOLOR_DZIALOW } from "../ds/menuKariery"; // menu obu karier w jednym miejscu
+import { IKONY_MENU } from "../zasoby/ikonyMenu";
 import { leniwy } from "../leniwe/leniwy";
 import { grafika3D } from "../leniwe/grafika";
 import type { MeczLive } from "../../engine/meczNaZywo";
@@ -68,11 +73,7 @@ import { MeczNaZywo } from "../MeczNaZywo";
 import { DecyzjaOKoncu, PoKarierze } from "./PoKarierze"; // 2.0.5: koniec kariery i życie po niej
 import { PanelHaliPlazy } from "../futsalPlaza/PanelHaliPlazy"; // 2.0.6 B: futsal i piłka plażowa
 
-type Zak = "zawodnik" | "szatnia" | "zycie" | "halaPlaza" | "kontrakt" | "kadra" | "media" | "sponsor" | "kalendarz" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze";
-const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["zycie", "Życie"], ["halaPlaza", "Hala i plaża"], ["kontrakt", "Kontrakt"], ["kadra", "Kadra"], ["media", "Media"], ["sponsor", "Sponsor"], ["kalendarz", "Kalendarz"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
-/** 2.0.5: po zakończeniu kariery — podsumowanie i życie po karierze na pierwszym planie */
-const ZAKLADKI_PO: [Zak, string][] = [["poKarierze", "Po karierze"], ["dziennik", "Dziennik"], ["tabela", "Tabela"], ["swiat", "Świat"]];
-const IKONA_ZAKLADKI: Record<Zak, string> = { zawodnik: "👤", szatnia: "🚪", zycie: "🌱", halaPlaza: "🏖", kontrakt: "📝", kadra: "🇵🇱", media: "🎤", sponsor: "🤝", kalendarz: "🗓", mecze: "⚽", tabela: "📊", dziennik: "📓", swiat: "🌍", poKarierze: "👟" };
+type Zak = ZakZawodnika;
 const DNI_TYG = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const IKONA_DNIA: Record<string, string> = { mecz: "⚽", europa: "⭐", puchar: "🏆", trening: "🏋", odprawa: "📋", regeneracja: "🩺", wolne: "☕" };
@@ -87,14 +88,17 @@ const nazwaDruzyny = (d: string) => (d === "seniorzy" ? "Seniorzy" : d === "U17"
 
 // scena 3D paska nagłówka — ta sama co u menedżera (szatnia, tablica tabeli, mecze); zakładka KZ → scena
 const ScenaNaglowka = leniwy<{ s: StanGry; zakladka: string }>(() => import("../tlo3d/ScenaNaglowka").then((m) => m.ScenaNaglowka), { opoznij: 900 });
-const SCENA_ZAKLADKI: Partial<Record<Zak, string>> = { zawodnik: "sklad", szatnia: "sklad", kontrakt: "transfery", kalendarz: "pulpit", mecze: "mecze", tabela: "tabela", dziennik: "pulpit", swiat: "wiecej" };
+const SCENA_ZAKLADKI: Partial<Record<Zak, string>> = { wiecej: "wiecej", zawodnik: "sklad", szatnia: "sklad", kontrakt: "transfery", kalendarz: "pulpit", mecze: "mecze", tabela: "tabela", dziennik: "pulpit", swiat: "wiecej" };
 
 export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: StanGry; odswiez: () => void; onMenu: () => void; onKarieraTrenera?: (s: StanGry) => void }) {
   const koniec = czyKoniecKariery(s);
   const [zak0, setZak] = useState<Zak>(koniec ? "poKarierze" : "zawodnik");
-  const zak: Zak = koniec && !ZAKLADKI_PO.some(([k]) => k === zak0) ? "poKarierze" : zak0;
+  const zak: Zak = koniec && !MENU_PO_KARIERZE.some(([k]) => k === zak0) ? "poKarierze" : zak0;
   const u = useUklad();
-  const zakladki = koniec ? ZAKLADKI_PO : ZAKLADKI;
+  const zakladki = koniec ? MENU_PO_KARIERZE : MENU_ZAWODNIKA;
+  // pozycja menu podświetlona dla działu (działy z huba „Więcej” podświetlają „Więcej” — jak podstrony u menedżera)
+  const zakMenu: Zak = zakladki.some(([k]) => k === zak) ? zak : "wiecej";
+  const pozycjeMenu = zakladki.map(([id, emoji, nazwa, ik], i) => ({ id, nazwa, emoji, ikona: ik ? IKONY_MENU[ik] : undefined, skrot: String(i + 1) }));
   // skróty klawiszowe 1–9 (zakładki) — jak w karierze menedżera
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
@@ -177,7 +181,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
 
   return (
     <View style={{ flex: 1, flexDirection: u.boczneMenu ? "row" : "column" }}>
-    {u.boczneMenu ? <BocznyPasek pozycje={zakladki.map(([id, nazwa], i) => ({ id, nazwa, emoji: IKONA_ZAKLADKI[id], skrot: i < 9 ? String(i + 1) : undefined }))} aktywna={zak} na={setZak} akcent={pal.akcent} /> : null}
+    {u.boczneMenu ? <BocznyPasek pozycje={pozycjeMenu} aktywna={zakMenu} na={setZak} akcent={pal.akcent} /> : null}
     <View style={st.ekran}>
       <BelkaEkranu nadtytul="Kariera zawodnika" tytul={`${z.imie} ${z.nazwisko}`} podtytul={koniec ? `Po karierze · ${dataTxt}` : `${klub.nazwa} · ${nazwaDruzyny(kz.druzyna)} · ${dataTxt}`}
         znak={<TwarzZawodnika s={s} z={z} rozmiar={40} />} onWstecz={onMenu} barwy={{ tlo: pal.tlo, akcent: pal.akcent, akcent2: pal.akcent2 }}
@@ -185,8 +189,15 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
           {zapisuje ? <ActivityIndicator color={pal.akcent} /> : <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>Zapisz</Text>}
         </Pressable>} />
       {u.boczneMenu && Platform.OS === "web" && grafika3D() ? <View pointerEvents="none" style={{ height: 96, overflow: "hidden", borderBottomWidth: 1, borderBottomColor: KOL.linia }}><ScenaNaglowka s={s} zakladka={SCENA_ZAKLADKI[zak] ?? "pulpit"} /></View> : null}
-      {u.boczneMenu ? null : <Zakladki opcje={zakladki} wartosc={zak} na={setZak} ikony={IKONA_ZAKLADKI} styl={{ marginTop: 8 }} />}
+      {/* telefon: dolny pasek jak u menedżera (chowa się przy przewijaniu w dół) — pasek dnia zostaje nad nim */}
+      <ObszarZChowanymPaskiem klucz={zak} wlaczony={!u.boczneMenu} pasek={!u.boczneMenu ? <PasekDolny pozycje={pozycjeMenu} aktywna={zakMenu} na={setZak} akcent={pal.akcent} u={u} /> : null}>
       <ScrollView key={zak} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }}>
+        {zakMenu === "wiecej" && zak !== "wiecej" ? (
+          <Pressable onPress={() => setZak("wiecej")} accessibilityRole="button" accessibilityLabel="Wróć do działów" style={({ pressed }) => [st.chip, { alignSelf: "flex-start", marginHorizontal: 12, marginTop: 10, opacity: pressed ? 0.8 : 1 }]}>
+            <Text style={{ color: K.tekst, fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>‹ Więcej · {DZIALY_ZAWODNIKA.find((d) => d.key === zak)?.nazwa}</Text>
+          </Pressable>
+        ) : null}
+        {zak === "wiecej" && <SiatkaDzialow dzialy={DZIALY_ZAWODNIKA} grupy={GRUPY_DZIALOW} kolory={KOLOR_DZIALOW} na={(d) => setZak(d.key)} />}
         {ostatni && !okno && zak !== "kalendarz" ? <KartaDnia r={ostatni} onZamknij={() => setOstatni(null)} /> : null}
         {zak === "zawodnik" && <MojZawodnik s={s} />}
         {zak === "szatnia" && <SzatniaZawodnika s={s} odswiez={odswiez} />}
@@ -229,6 +240,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
           {pracuje === "dzien" ? <ActivityIndicator color={K.naZlocie} /> : <Text style={st.przyciskTekst} numberOfLines={1}>Dalej ›</Text>}
         </Pressable>
       </View>}
+      </ObszarZChowanymPaskiem>
       <Samouczek s={s} odswiez={odswiez} kroki={KROKI_ZAWODNIKA} />
       {treningLive ? <TreningNaZywo s={s} dzien={dzisiaj(s)} onAnuluj={() => setTreningLive(false)} onKoniec={(ses) => { s.treningLive = ses; setTreningLive(false); dalej(); }} /> : null}
       {naZywo ? <MeczNaZywo s={s} para={naZywo.para} puchar={naZywo.puchar} opcje={naZywo.opcje} zawodnikId={z.id} onAnuluj={() => { anulujMeczZawodnika(s); setNaZywo(null); odswiez(); }} onKoniec={(m) => poMeczu(m, naZywo)} /> : null}

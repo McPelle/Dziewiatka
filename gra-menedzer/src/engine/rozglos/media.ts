@@ -40,7 +40,7 @@ export function nowyWpis(s: StanGry, z: Zawodnik, o: OsobaR, typ: TypWpisuR, tek
   const zasieg = Math.max(8, o.obs * (opt.wlasny ? 0.09 : 0.03));
   const a = opt.wlasny || !k ? null : kibic(s, k, r.int(0, 59));
   const w: WpisR = {
-    id: nowyIdR(s, "w"), d: dzienR(s), data: dataTxt(s), typ, autor: opt.wlasny ? `${z.imie} ${z.nazwisko}` : a?.nick ?? "kibic", podpis: opt.wlasny ? `@${handle(`${z.imie}${z.nazwisko}${z.numer || ""}`)}` : a?.podpis,
+    id: nowyIdR(s, "w"), d: dzienR(s), data: dataTxt(s), typ, autor: opt.wlasny ? `${z.imie} ${z.nazwisko}` : a?.nick ?? "kibic", podpis: opt.wlasny ? handle(`${z.imie}${z.nazwisko}${z.numer || ""}`) : a?.podpis,
     tekst, serca: Math.round(zasieg * (0.6 + r.f() * 0.9) * (opt.plus === false ? 0.5 : 1)), udost: Math.round(zasieg * 0.05 * r.f()), kom: [], wlasny: opt.wlasny, ton: opt.ton,
   };
   if (!opt.bezKomentarzy && k) {
@@ -198,7 +198,7 @@ export function widokMediow(s: StanGry, zid: string): WidokMediow | null {
   const pop = o?.pop ?? popBazowa(s, z);
   const pl = s.rynekGen ? stanRynku(s).pl.filter((p) => p.z === zid).slice(-8).reverse().map((p) => ({ t: p.t, zr: p.zr, w: p.w ?? 2, st: p.st === "potw" ? "potwierdzona" : p.st === "dem" ? "zdementowana" : undefined })) : [];
   return {
-    serwis: SERWIS, handle: `@${handle(`${z.imie}${z.nazwisko}${z.numer || ""}`)}`, obs: o?.obs ?? obserwujacy(s, z, pop), pop: Math.round(pop), opisPop: opisPopularnosci(pop), popBaza: popBazowa(s, z),
+    serwis: SERWIS, handle: handle(`${z.imie}${z.nazwisko}${z.numer || ""}`), obs: o?.obs ?? obserwujacy(s, z, pop), pop: Math.round(pop), opisPop: opisPopularnosci(pop), popBaza: popBazowa(s, z),
     autoMedia: o?.autoMedia ?? true, gracz: decydujeGracz(s, zid), czeka: o?.wywiady.find((w) => !w.wybor) ?? null, wywiady: o?.wywiady ?? [], wpisy: o?.wpisy ?? [], plotki: pl,
     fanklub: o?.fanklub ?? null, przysp: o?.przysp ?? [], log: o?.log ?? [],
   };

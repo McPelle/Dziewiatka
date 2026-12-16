@@ -155,5 +155,7 @@ export function autorAdmin(s: StanGry, ziarno: number, k: Klub): Autor {
   return { ...a, podpis: "administrator grupy", awatar: "📌" };
 }
 
+/** Nazwa konta w serwisie Kibicownik — JEDYNE miejsce, które dodaje „@” (zawsze dokładnie jeden: slug usuwa znaki spoza
+ *  liter i cyfr, także „@” z wejścia). Nie doklejać drugiego „@” w miejscu użycia (2.0.6: „@@patrykropela” w nagłówku). */
 export const handle = (t: string) => "@" + slug(t).toLowerCase().slice(0, 24);
 export { slug, bezPl, kap };

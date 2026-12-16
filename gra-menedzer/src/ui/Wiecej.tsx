@@ -48,12 +48,10 @@ import { ZycieKlubu } from "./ZycieKlubu";
 import { SprawyZwiazkowe } from "./SprawyZwiazkowe";
 import { CZCIONKA, cien, G, K, st, szklo3D, web } from "./styl";
 import { M } from "./motyw";
-import { KafelIkony } from "./Ikona";
 import { leniwy } from "./leniwe/leniwy";
-import { useUklad } from "./ds/responsywnosc";
 import { NaglowekZakladki, TytulSekcji, kwotaSkrot } from "./ds/ekrany";
 import { Ikona } from "./Ikona";
-import { kaskada } from "./ds/ruch";
+import { SiatkaDzialow } from "./ds/siatkaDzialow";
 // Reprezentacje: kawałek ładowany przy pierwszym otwarciu (generatorReprezentacji + ekran)
 const EkranReprezentacji = leniwy(() => import("./reprezentacje/EkranReprezentacji").then((m) => m.EkranReprezentacji));
 // Głosy gry i generator głosów (ui/glosy) — kawałek ładowany przy pierwszym otwarciu
@@ -102,7 +100,6 @@ const GRUPY = ["Zespół", "Klub", "Rozgrywki"];
 const KOLOR_GRUPY: Record<string, string> = { "Zespół": "#1ee68f", "Klub": "#ffce47", "Rozgrywki": "#5aa9ff" };
 export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [otw, setOtw] = useState<string | null>(null);
-  const u = useUklad(); const szerKafla = `${100 / (u.typ === "telefon" ? 2 : u.szer - u.szerMenu >= 900 ? 4 : 3)}%`; // kafle Centrum klubu: 2 / 3 / 4 w rzędzie (ds/responsywnosc)
   useEffect(() => przygotujZdjecieDruzyny(s), [s.mojKlub, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- zdjęcie drużyny 3D gotowe w tle (okno otwiera się od razu)
   const [oknoZapisu, setOknoZapisu] = useState(false);
   const [profil, setProfil] = useState<string | null>(null);
@@ -180,29 +177,8 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           <Text style={[st.maly, { color: info.blad ? K.czerwony : K.zielony, fontWeight: "700" }]}>{info.t}</Text>
         </View>}
         <ZapiszGre s={s} otwarte={oknoZapisu} onClose={() => setOknoZapisu(false)} />
-        {GRUPY.map((grupa) => (
-          <View key={grupa} style={{ marginTop: 14 }}>
-            <TytulSekcji tytul={grupa} kolor={KOLOR_GRUPY[grupa]} licznik={WPISY.filter((w) => w.grupa === grupa).length} styl={{ marginTop: 0, marginBottom: 8 }} />
-            <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 8 }}>
-              {WPISY.filter((w) => w.grupa === grupa).map((w, i) => (
-                <View key={w.key} style={{ width: szerKafla as unknown as number, padding: 4, ...kaskada(i, 30) }}>
-                  <Pressable
-                    onPress={() => setOtw(w.key)} accessibilityRole="button" accessibilityLabel={`${w.nazwa}: ${w.opis}`}
-                    style={({ pressed }) => [{
-                      backgroundColor: K.karta, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: K.linia, borderTopWidth: 3, borderTopColor: KOLOR_GRUPY[grupa] ?? K.akcent2,
-                      minHeight: 112, ...cien, transform: [{ translateY: pressed ? 3 : 0 }],
-                      ...web({ backgroundColor: "rgba(16,27,42,0.84)", backgroundImage: `linear-gradient(160deg, ${(KOLOR_GRUPY[grupa] ?? "#1ee68f")}26 0%, rgba(255,255,255,0.03) 45%, rgba(10,16,26,0.4) 100%)`, boxShadow: pressed ? "0 1px 0 rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)" : "0 4px 0 rgba(0,0,0,0.45), 0 10px 20px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10)" }),
-                    }]}
-                  >
-                    <View style={{ marginBottom: 10, alignSelf: "flex-start" }}><KafelIkony znak={w.ikona} kolor={KOLOR_GRUPY[grupa] ?? M.akcent} /></View>
-                    <Text style={{ color: K.tekst, fontSize: 15.5, fontWeight: "800", fontFamily: CZCIONKA }}>{w.nazwa}</Text>
-                    <Text style={{ color: K.szary, fontSize: 12, marginTop: 2, fontFamily: CZCIONKA }}>{w.opis}</Text>
-                  </Pressable>
-                </View>
-              ))}
-            </View>
-          </View>
-        ))}
+        {/* kafle działów — wspólna siatka (ds/siatkaDzialow): ten sam komponent w hubie „Więcej” kariery zawodnika */}
+        <SiatkaDzialow dzialy={WPISY} grupy={GRUPY} kolory={KOLOR_GRUPY} na={(w) => setOtw(w.key)} />
         {/* widżety klubu pod kafelkami działów — menu zaczyna się od razu pod zapisem */}
         <TytulSekcji tytul="Klub i otoczenie" styl={{ marginTop: 20 }} />
         <PanelTrudnosci s={s} odswiez={odswiez} />
