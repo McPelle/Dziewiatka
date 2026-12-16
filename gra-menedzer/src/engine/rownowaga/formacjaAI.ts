@@ -31,6 +31,11 @@ const PREMIA_ZNANEJ = 0.05;
 const TOLERANCJA_GOLI = 0.03;
 
 const pamiec = new WeakMap<StanGry, { klucz: string; m: Map<string, string> }>();
+/** Kopia pamięci kolejki na kopię stanu (structuredClone gubi WeakMap): kopia stanu gra tą samą formacją AI, którą trener
+ *  rywala już wybrał w tej kolejce w oryginale (testy „krok w krok”, scripts/parytet-trybow/krokWKrok.ts). */
+export function kopiujPamiecFormacji(z: StanGry, kopia: StanGry): void {
+  const p = pamiec.get(z); if (p) pamiec.set(kopia, { klucz: p.klucz, m: new Map(p.m) });
+}
 
 /** Formacja klubu AI na mecz z rywalem (liczona raz na kolejkę dla pary klub–rywal). */
 export function formacjaAIPodRywala(s: StanGry, klubId: string, rywalId: string): string {

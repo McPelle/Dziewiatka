@@ -9,12 +9,16 @@ import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { dalejDzien } from "../../src/engine/dzien";
 import { nowySezon } from "../../src/engine/sezon";
 import { dalejDzienZawodnika } from "../../src/engine/karieraZawodnika";
+import { kopiujPamiecFormacji } from "../../src/engine/rownowaga/formacjaAI";
 import type { StanGry } from "../../src/engine/types";
 
 export type Krok = "dzien" | "przelom";
-/** Widok menedżera tego samego świata: stan kariery zawodnika bez s.karieraZawodnika; skład ustala asystent (jak trener AI). */
+/** Widok menedżera tego samego świata: stan kariery zawodnika bez s.karieraZawodnika; skład ustala asystent (jak trener AI).
+ *  Pamięć kolejki formacji AI pod rywala (WeakMap po obiekcie stanu — structuredClone jej nie kopiuje) przechodzi na kopię:
+ *  formacja, którą trener rywala wybrał już w tej kolejce, jest częścią stanu świata (bez tego kopia liczyłaby ją od nowa
+ *  ze stanu dnia meczu, a oryginał — z dnia pierwszej analizy). */
 export function widokMenedzera(s: StanGry): StanGry {
-  const m = structuredClone(s) as StanGry; delete m.karieraZawodnika; m.taktyka.auto = true; return m;
+  const m = structuredClone(s) as StanGry; delete m.karieraZawodnika; m.taktyka.auto = true; kopiujPamiecFormacji(s, m); return m;
 }
 /** Krok kariery zawodnika (prawdziwy: dalejDzienZawodnika → dalejDzien; przełom — przez jej przelomSezonu → nowySezon). */
 export function krokZawodnika(s: StanGry, k: Krok) { if (k === "przelom") s.koniecSezonu = true; dalejDzienZawodnika(s); }
