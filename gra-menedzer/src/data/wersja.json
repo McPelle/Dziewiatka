@@ -1,5 +1,5 @@
 {
-  "numer": "1.13",
+  "numer": "1.14",
   "data": "16.12.2026",
   "wydana": false,
   "coNowego": [
@@ -24,7 +24,17 @@
     "🤖 Asystent AUTO od A do Z: skład, ławka, opaska, karne, rzuty wolne i rożne oraz zmiany według przepisów ligi — w karierze menedżera, zawodnika i w kadrze",
     "🏆 Puchar juniorów U-17/U-19 zagrasz na żywo prosto z kalendarza",
     "🇵🇱 Powołanie do kadry: w dniu meczu reprezentacji zagrasz go na żywo, a występ, gole i nota trafiają do Twojej kariery",
-    "⭐ Mecze w europejskich pucharach liczą się w statystykach zawodnika"
+    "⭐ Mecze w europejskich pucharach liczą się w statystykach zawodnika",
+    "Nowy sezon w karierze menedżera zaczyna się sam: po ostatniej kolejce wystarczy „Dalej”, „Do meczu” albo przewijanie.",
+    "Podsumowanie sezonu, cele zarządu i lista kończących się umów czekają w skrzynce i w raporcie dnia — nic nie blokuje kalendarza.",
+    "Przycisk „Dalej — nowy sezon” na pulpicie nadal działa jako skrót.",
+    "Feta za awans, mistrzostwo albo puchar pojawia się także wtedy, gdy sezon zmieni się z kalendarza.",
+    "Nowa gra po rozegranym sezonie jest taka sama jak gra rozpoczęta od zera — poprzednia rozgrywka nie zmienia już nowego świata.",
+    "Wczytanie zapisu nie przenosi „pamięci” poprzedniej gry (boiska, rozmowy, puchary, trenerzy rywali, nowe miejscowości).",
+    "Gra wieloosobowa: księga finansów, koszty wyjazdów kadry w pucharach i feta sezonu są osobne dla każdego menedżera.",
+    "Poprawki tekstów: „5 meczów bez punktu”, „Oferta za Krzysztofa … wygasła”, pensja z zagranicy pokazana „/kol.”.",
+    "Kariera zawodnika: data urodzenia w profilu nie jest już ucinana na wąskim ekranie.",
+    "Sekcja kobieca: każde okno FIFA reprezentacji kobiet ma własną wiadomość zamiast pięciu identycznych."
   ],
   "historia": [
     {
