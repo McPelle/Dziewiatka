@@ -17,7 +17,7 @@ import { unikalnie, tekstZnany, zapamietajTekst } from "./unikat";
 
 export type SystemRozmowy =
   | "szatnia" | "rozmowa1na1" | "rozmowaProsta" | "konferencja" | "odprawa" | "przemowaPrzed" | "przerwa"
-  | "zarzad" | "negocjacje" | "sponsor" | "sztab" | "media" | "kibice" | "agent";
+  | "zarzad" | "negocjacje" | "sponsor" | "sztab" | "media" | "kibice" | "agent" | "koniecKariery";
 
 export interface OpisSystemu { nazwa: string; menedzer: string; zawodnik: string; modul: string }
 
@@ -36,6 +36,7 @@ export const SYSTEMY_ROZMOW: Record<SystemRozmowy, OpisSystemu> = {
   sztab: { nazwa: "Rozmowy ze sztabem", menedzer: "Rozmowy (sztab) — silnik rozmów", zawodnik: "fizjo/sztab w szatni (2.0.3)", modul: "generatorRozmow/silnik" },
   media: { nazwa: "Media i wywiady", menedzer: "konferencje (wspólny generator)", zawodnik: "wywiady zawodnika (2.0.3)", modul: "generatorRozmow/konferencja" },
   kibice: { nazwa: "Kibice", menedzer: "społeczność / prasa (teksty świata, nie rozmowy)", zawodnik: "to samo", modul: "generatorSpolecznosci" },
+  koniecKariery: { nazwa: "Koniec kariery: rozmowa z zarządem, pożegnanie z kibicami, ceremonia, życie po karierze", menedzer: "wiadomości po sezonie (emerytury w kadrze, mecz pożegnalny, sztab)", zawodnik: "decyzja o końcu kariery, ceremonia, ścieżki po karierze", modul: "engine/koniecKariery/rozmowy" },
   agent: { nazwa: "Agent zawodnika", menedzer: "transfery (agent drugiej strony)", zawodnik: "agent (2.0.2)", modul: "generatorRynku/agenci" },
 };
 

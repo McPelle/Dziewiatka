@@ -9,7 +9,7 @@ import type { StanGry } from "../../engine/types";
 import {
   profilZawodnika, decyzjaTrenera, statystykiSezonu, statystykiKariery, ostatnieMecze, najblizszeMecze, kalendarzTygodnia, postepCelow,
   porownanieZRowiesnikami, dziennikZawodnika, przepisyKariery, mojZawodnik, kzStan, ustawAktywnosc, ustawAktywnoscDnia, wolneNumery, wybierzNumer,
-  dalejDzienZawodnika, doNastepnegoMeczu, statusTekst, nazwaFokusu, GRUPY_TRENINGU, INTENSYWNOSC, galeriaWygladu, zakonczKariereZawodnika, czyKoniecKariery,
+  dalejDzienZawodnika, doNastepnegoMeczu, statusTekst, nazwaFokusu, GRUPY_TRENINGU, INTENSYWNOSC, galeriaWygladu, czyKoniecKariery, dalejDzienPoKarierze,
   type AktywnoscDnia, type MeczZawodnika, type RaportDnia, type IntensywnoscTreningu, type StatySezonu,
 } from "../../engine/karieraZawodnika";
 import { dzisData } from "../../engine/karieraZawodnika/wspolne";
@@ -34,9 +34,12 @@ import { PierscienOVR } from "../WykresyZawodnika";
 import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
+import { DecyzjaOKoncu, PoKarierze } from "./PoKarierze"; // 2.0.5: koniec kariery i życie po niej
 
-type Zak = "zawodnik" | "szatnia" | "tydzien" | "mecze" | "tabela" | "dziennik" | "swiat";
+type Zak = "zawodnik" | "szatnia" | "tydzien" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze";
 const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
+/** 2.0.5: po zakończeniu kariery — podsumowanie i życie po karierze na pierwszym planie */
+const ZAKLADKI_PO: [Zak, string][] = [["poKarierze", "Po karierze"], ["dziennik", "Dziennik"], ["tabela", "Tabela"], ["swiat", "Świat"]];
 const DNI_TYG = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const IKONA_DNIA: Record<string, string> = { mecz: "⚽", europa: "⭐", puchar: "🏆", trening: "🏋", odprawa: "📋", regeneracja: "🩺", wolne: "☕" };
@@ -49,14 +52,17 @@ export function opisAktywnosci(a: AktywnoscDnia): string {
 const kz0 = (s: StanGry) => kzStan(s).druzyna;
 const nazwaDruzyny = (d: string) => (d === "seniorzy" ? "Seniorzy" : d === "U17" ? "U-17" : d === "U19" ? "U-19" : d);
 
-export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: () => void; onMenu: () => void }) {
-  const [zak, setZak] = useState<Zak>("zawodnik");
+export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: StanGry; odswiez: () => void; onMenu: () => void; onKarieraTrenera?: (s: StanGry) => void }) {
+  const koniec = czyKoniecKariery(s);
+  const [zak0, setZak] = useState<Zak>(koniec ? "poKarierze" : "zawodnik");
+  const zak: Zak = koniec && !ZAKLADKI_PO.some(([k]) => k === zak0) ? "poKarierze" : zak0;
   const [pracuje, setPracuje] = useState<null | "dzien" | "mecz">(null);
   const [ostatni, setOstatni] = useState<RaportDnia | null>(null);
   const [okno, setOkno] = useState<{ mecze: MeczZawodnika[]; raport?: RaportDnia | null; przewinieto?: number } | null>(null);
   const [zapisuje, setZapisuje] = useState(false);
-  const z = mojZawodnik(s);
   const kz = kzStan(s);
+  // po końcu kariery zawodnik jest poza kadrą — nagłówek z kopii w s.poKarierze (ta sama osoba)
+  const z = s.zawodnicy[kz.zawodnikId] ?? s.poKarierze?.zawodnik ?? mojZawodnik(s);
   const klub = s.kluby[s.mojKlub];
   const pal = paletaKlubu(klub.nazwa);
   const dzis = dzisData(s);
@@ -67,7 +73,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
     if (pracuje) return; setPracuje("dzien");
     setTimeout(() => {
       try {
-        const r = dalejDzienZawodnika(s); setOstatni(r);
+        const r = koniec ? dalejDzienPoKarierze(s) : dalejDzienZawodnika(s); setOstatni(r);
         if (r.mecz) setOkno({ mecze: r.mecze?.length ? r.mecze : [r.mecz], raport: r });
       } catch (e) { komunikat(`Błąd dnia: ${e instanceof Error ? e.message : e}`); }
       setPracuje(null); odswiez();
@@ -92,12 +98,12 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
 
   return (
     <View style={st.ekran}>
-      <BelkaEkranu nadtytul="Kariera zawodnika" tytul={`${z.imie} ${z.nazwisko}`} podtytul={`${klub.nazwa} · ${nazwaDruzyny(kz.druzyna)} · ${dataTxt}`}
+      <BelkaEkranu nadtytul="Kariera zawodnika" tytul={`${z.imie} ${z.nazwisko}`} podtytul={koniec ? `Po karierze · ${dataTxt}` : `${klub.nazwa} · ${nazwaDruzyny(kz.druzyna)} · ${dataTxt}`}
         znak={<TwarzZawodnika s={s} z={z} rozmiar={40} />} onWstecz={onMenu} barwy={{ tlo: pal.tlo, akcent: pal.akcent, akcent2: pal.akcent2 }}
         prawy={<Pressable onPress={zapiszGre} accessibilityRole="button" accessibilityLabel="Zapisz grę" style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 12, borderRadius: PROM.m, justifyContent: "center", backgroundColor: pressed ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.25)", borderWidth: 1, borderColor: "rgba(255,255,255,0.2)" })}>
           {zapisuje ? <ActivityIndicator color={pal.akcent} /> : <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>Zapisz</Text>}
         </Pressable>} />
-      <Zakladki opcje={ZAKLADKI} wartosc={zak} na={setZak} styl={{ marginTop: 8 }} />
+      <Zakladki opcje={koniec ? ZAKLADKI_PO : ZAKLADKI} wartosc={zak} na={setZak} styl={{ marginTop: 8 }} />
       <ScrollView key={zak} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }}>
         {ostatni && !okno ? <KartaDnia r={ostatni} onZamknij={() => setOstatni(null)} /> : null}
         {zak === "zawodnik" && <MojZawodnik s={s} />}
@@ -107,18 +113,16 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
         {zak === "tabela" && <TabelaOdczyt s={s} />}
         {zak === "dziennik" && <DziennikZawodnika s={s} />}
         {zak === "swiat" && <SwiatZawodnika s={s} />}
-        {zak === "dziennik" && !czyKoniecKariery(s) ? (
-          <Sekcja tytul="Koniec kariery" ikona="👟">
-            <Text style={st.maly}>Nie ma limitu wieku — w niższych ligach możesz grać i po czterdziestce (atrybuty słabną z wiekiem jak u każdego). Karierę kończysz, kiedy zechcesz.</Text>
-            <Pressable onPress={() => potwierdz(`Zakończyć karierę ${z.imie} ${z.nazwisko} (${z.wiek} l.)? Zapis zostanie jako pamiątka.`, () => { zakonczKariereZawodnika(s); odswiez(); }, "Kończę")}
-              accessibilityRole="button" style={[st.przyciskDrugi, { marginHorizontal: 0 }]}><Text style={st.przyciskDrugiTekst}>Zakończ karierę</Text></Pressable>
-          </Sekcja>
-        ) : null}
+        {zak === "poKarierze" && <PoKarierze s={s} odswiez={odswiez} onKarieraTrenera={onKarieraTrenera} />}
+        {zak === "dziennik" && !koniec ? <DecyzjaOKoncu s={s} odswiez={odswiez} /> : null}
       </ScrollView>
       {/* pasek dnia: data, „Dalej” (jeden dzień) i „Do następnego meczu” (szybki mecz) — kciuk, bezpieczny obszar u dołu */}
-      {czyKoniecKariery(s) ? (
-        <View style={{ padding: ODST.m, borderTopWidth: 1, borderTopColor: KOL.linia, backgroundColor: "rgba(6,10,17,0.97)" }}>
-          <Text style={[st.maly, { color: K.tekst, textAlign: "center" }]}>👟 {kz.koniec?.opis}</Text>
+      {koniec ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: ODST.m, borderTopWidth: 1, borderTopColor: KOL.linia, backgroundColor: "rgba(6,10,17,0.97)", ...web({ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }) }}>
+          <Text style={[st.maly, { color: K.tekst, flex: 1 }]} numberOfLines={2}>👟 {kz.koniec?.opis}</Text>
+          <Pressable onPress={dalej} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Dalej" style={[st.przycisk, { flex: 0.8, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, justifyContent: "center", opacity: pracuje ? 0.6 : 1 }]}>
+            {pracuje === "dzien" ? <ActivityIndicator color={K.naZlocie} /> : <Text style={st.przyciskTekst} numberOfLines={1}>Dalej ›</Text>}
+          </Pressable>
         </View>
       ) : <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: ODST.m, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderTopColor: KOL.linia,
         backgroundColor: "rgba(6,10,17,0.97)", ...web({ paddingBottom: "max(10px, env(safe-area-inset-bottom))", backgroundImage: "linear-gradient(180deg, rgba(20,32,50,0.97) 0%, rgba(6,10,17,0.99) 100%)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" }) }}>

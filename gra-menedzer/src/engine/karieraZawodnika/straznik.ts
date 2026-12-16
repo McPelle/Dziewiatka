@@ -24,6 +24,7 @@ function odnotuj(s: StanGry, powod: string) {
 /** Przywraca zawodnika i jego miejsce w klubie gracza. Zwraca liczbę poprawek. */
 export function pilnujZawodnika(s: StanGry): number {
   const kz = kzStan(s); let n = 0;
+  if (kz.koniec) return 0; // 2.0.5: po zakończeniu kariery zawodnik nie wraca do kadry (kopia w s.poKarierze)
   let z = s.zawodnicy[kz.zawodnikId];
   if (!z) {
     if (!kz.kopia) throw new Error("Zawodnik kariery zniknął ze świata gry, brak kopii.");

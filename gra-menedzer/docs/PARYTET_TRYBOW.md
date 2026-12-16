@@ -286,7 +286,7 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Trener AI i decyzja o składzie (`karieraZawodnika/trener.ts`, `s.trener`) | tak | działa (2.0.1: seniorzy przez wspólne `engine/szatnia/decyzja.ts: decyzjaSkladu` — ten sam tekst co u menedżera; minuty, rola w sezonie, rotacja, obietnica) | realne zmiany trenera (dziś zablokowane, patrz ryzyka) | później |
 | Profil trenera i charakter (`ui/ProfilTrenera.tsx`, `trenerProfil.ts`, `charakter.ts`) | tak (styl trenera AI) | brak | profil trenera w KZ | 2.0.1 |
 | Kontrakt trenera, zarząd, cele zarządu (`ui/KontraktTrenera.tsx`, `celeZarzadu.ts`) | nie | działa, ale wymuszane przez `pilnujSwiata` | rozluźnić wymuszanie | 2.0.1 |
-| Licencje trenerskie, oferty pracy (`licencje.ts`, `ofertyPracy.ts`, `ui/OfertyPracy.tsx`) | nie (do końca kariery) | działa (na trenera AI) | ścieżka trenerska po karierze | 2.0.5 |
+| Licencje trenerskie, oferty pracy (`licencje.ts`, `koniecKariery/poKarierze.ts`, `ofertyPracy.ts`, `ui/OfertyPracy.tsx`) | tak (po karierze) | działa (2.0.5: kursy PZPN UEFA C → B → A → Pro i B+A dla byłych zawodników, licencja, oferty pracy trenera — wspólne `koniecKariery/zasady.ts` z `licencje.ts: KURSY`) | — | 2.0.5 |
 
 ## 23. Zapis i ustawienia
 
@@ -347,9 +347,9 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 |---|---|---|---|---|
 | Reżyser wydarzeń (`generatorWydarzen/`, `ui/DecyzjeRezysera.tsx`) | częściowo (afery z udziałem zawodników) | częściowo: działa w tle, decyzje dla menedżera bez odpowiedzi | dramaturgia wokół zawodnika | 2.0.4 |
 | Wydarzenia z życia zawodników (`generatorKarier: wydarzeniaZycia`) | tak | częściowo: zmieniają morale i formę zawodnika bez jego decyzji (`pilnujSwiata` usuwa tylko nieobecność) | decyzje życiowe gracza | 2.0.6 |
-| Koniec kariery: emerytura (`sezon.ts: konczyKariere`) | tak | brak: silnik może „zakończyć karierę” zawodnika, a strażnik go przywraca (kariera bez końca) | koniec kariery z decyzją, pożegnanie | 2.0.5 |
-| Przejście w trenera w tym samym świecie (`sezon.ts: rozpocznijKariere`, `licencje.ts`) | tak (domknięcie „jednej gry”) | brak | po karierze: kursy licencyjne i oferta pracy | 2.0.5 |
-| Legenda klubu, wpis do encyklopedii po karierze | tak | brak | podsumowanie kariery | 2.0.5 |
+| Koniec kariery: emerytura (`koniecKariery/decyzja.ts: ocenaKonca`, `sezon.ts: konczyKariere`) | tak | działa (2.0.5: jedna ocena — wiek, kontuzje, forma, oferty, rodzina — dla AI i postaci gracza; propozycja zarządu, ceremonia i numer w `koniecKariery/ceremonia.ts`; strażnik nie przywraca zawodnika po końcu) | — | 2.0.5 |
+| Przejście w trenera w tym samym świecie (`koniecKariery/przejscie.ts`, `sezon.ts: rozpocznijKariere`) | tak (domknięcie „jednej gry”) | działa (2.0.5: ta sama osoba — DNA, data urodzenia, wygląd z edytora, kariera piłkarska w profilu — obejmuje klub w karierze menedżera) | — | 2.0.5 |
+| Legenda klubu, podsumowanie po karierze (`koniecKariery/podsumowanie.ts`) | tak | działa (2.0.5: statystyki, trofea, rekordy, oś czasu, galeria, miejsce w historii klubu — ten sam moduł dla emerytów świata) | — | 2.0.5 |
 | Piłka kobieca w tle (`pilkaKobieca/`) | nie | działa (w tle) | nie dotyczy | — |
 | Osoby generowane, odmiana, nazwy lig (`osobyGenerowane/`, `odmiana.ts`, `nazwaLigiTekst.ts`) | tak (teksty) | działa | nic | — |
 | Teksty bez źródeł (`bezZrodel.ts`) | tak | częściowo: UI KZ pokazuje źródła przepisów (uchwały, paragrafy) i „Futbolowa Wycena (serwis fikcyjny)” | usunąć źródła z tekstów dla gracza | 2.0.0 |

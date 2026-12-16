@@ -13,6 +13,9 @@
 //  8. Kreator klubu = lustro kreatora zawodnika: wspólna rama (ui/kreator/Ramka) w obu edytorach, ten sam komponent
 //     w obu trybach; identyczne wejście (dane + DNA + wartości) → identyczny projekt i klub w świecie menedżera i zawodnika;
 //     strażnik unikalności (nazwa, marka, skrót, herb + barwy); zapis i wczytanie zachowują projekt, stroje i herb.
+//  9. Koniec kariery (2.0.5): jedna ocena końca (engine/koniecKariery) w obu trybach — ten sam świat → te same decyzje
+//     o weteranach; postać gracza oceniana tą samą funkcją co AI; ceremonia i podsumowanie wspólne; brak kopii reguł
+//     w kodzie kariery zawodnika; przejście zawodnik → trener zachowuje osobę (DNA, data urodzenia, twarz).
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import fs from "node:fs"; import path from "node:path";
@@ -31,6 +34,8 @@ import { ligaOtwarta, stworzWlasnyKlub, type OpcjeKlubu } from "../../src/engine
 import { ARCHETYPY, gotoweUstawienieKlubu, projektKlubu, propozycjeHerbow, walidujKlub, wartosciBazoweKlubu, etapKlubu, wplywKlubu, type DaneKlubu } from "../../src/engine/tworzenieKlubu";
 import { STROJE_KLUBOW } from "../../src/data/stroje";
 import { przygotujZTekstu } from "../../src/ui/zapis";
+import { mojZawodnik, zakonczKariereZawodnika, ocenaKoncaZawodnika } from "../../src/engine/karieraZawodnika";
+import { ocenaKonca, ceremoniaPozegnania, przejdzDoKarieryMenedzera, ofertyTrenera, mozeObjac } from "../../src/engine/koniecKariery";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -244,6 +249,44 @@ console.log("8. Kreator klubu — lustro kreatora zawodnika (rama, dane, strażn
   const tb = JSON.stringify(b); const wb = przygotujZTekstu(tb);
   if (bez(wb.kluby[rb]) !== bez(kw)) { const x = wb.kluby[rb] as unknown as Record<string, unknown>, y = kw as unknown as Record<string, unknown>; console.log("   różnice:", Object.keys({ ...x, ...y }).filter((k) => r6(x[k]) !== r6(y[k])).map((k) => `${k}: ${r6(x[k])?.slice(0, 80)} / ${r6(y[k])?.slice(0, 80)}`)); }
   ok(bez(wb.kluby[rb]) === bez(kw), "zapis → wczytanie w karierze zawodnika daje ten sam klub co w menedżerze");
+}
+// ——— 9. koniec kariery — jedna reguła, ta sama osoba ———
+console.log("9. Koniec kariery: jedna ocena, ceremonia i przejście w trenera");
+{
+  const cisza = <T>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ustawZiarno(5205); const a = cisza(() => nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!));
+  ustawZiarno(5205); const b = cisza(() => swiatDlaKreatora(SCIEZKA));
+  const wet = Object.values(a.zawodnicy).filter((x) => x.klubId && x.wiek >= 30 && a.kluby[x.klubId]);
+  const ocena = (s: typeof a, id: string) => { const x = s.zawodnicy[id]; const k = s.kluby[x.klubId!]; return ocenaKonca(x, k.poziom, s.sezon, { najnizszy: k.poziom >= s.ligi.length, meczeSezonu: 10 }); };
+  const rozne = wet.filter((x) => r6(ocena(a, x.id)) !== r6(ocena(b, x.id)));
+  ok(wet.length > 200 && !rozne.length, `ocena końca kariery identyczna w obu trybach (${wet.length} weteranów 30+, kończy: ${wet.filter((x) => ocena(a, x.id).konczy).length})`);
+  ok(wet.every((x) => r6(ocena(a, x.id)) === r6(ocena(a, x.id))), "ocena deterministyczna (bez Math.random) — dwa wywołania, ten sam wynik");
+  // ceremonia — ten sam moduł i ten sam wynik dla tej samej osoby
+  const leg = wet.sort((x, y) => y.wiek - x.wiek || (x.id < y.id ? -1 : 1))[0];
+  const ca = ceremoniaPozegnania(a, a.zawodnicy[leg.id], a.kluby[leg.klubId!], { teksty: false }), cb = ceremoniaPozegnania(b, b.zawodnicy[leg.id], b.kluby[leg.klubId!], { teksty: false });
+  ok(r6(ca) === r6(cb), `ceremonia pożegnania identyczna w obu trybach (${leg.imie} ${leg.nazwisko}, ${leg.wiek} l.)`);
+  // statycznie: obie ścieżki wołają engine/koniecKariery; KZ nie ma własnych reguł końca kariery
+  const tx = (f: string) => fs.readFileSync(path.join(GRA, f), "utf8");
+  ok(/from "\.\/koniecKariery\//.test(tx("src/engine/sezon.ts")) && /from "\.\.\/koniecKariery"/.test(tx("src/engine/karieraZawodnika/koniec.ts")), "sezon.ts (świat menedżera) i karieraZawodnika/koniec.ts importują wspólny engine/koniecKariery");
+  const reguly = /function\s+(ocenaKonca|progKonca|maksKonca|czynnikiKonca|ceremoniaPozegnania|podsumowanieKariery|progEmerytury|wybierzSciezke)\s*\(/;
+  const kopieKonca = [...KZ, ...pliki(path.join(GRA, "src/engine")).filter((f) => !f.includes("/koniecKariery/"))].filter((f) => reguly.test(fs.readFileSync(f, "utf8")));
+  ok(!kopieKonca.length, `reguły końca kariery tylko w engine/koniecKariery${kopieKonca.length ? ` (kopie: ${kopieKonca.map((f) => path.relative(GRA, f)).join(", ")})` : ""}`);
+  // postać gracza = ta sama funkcja; przejście w trenera = ta sama osoba
+  const kl = klubyStartowe(b, "amator");
+  const s = cisza(() => stworzKariereZawodnika(b, { imie: "Zenon", nazwisko: "Parytetowy", dataUr: `03.03.${b.sezon - 23}`, pozS: "SO", noga: "prawa", wzrost: 181, start: "amator", klubId: kl[kl.length - 1].klubId, numer: 5 }));
+  const zg = mojZawodnik(s); zg.wiek = 41; zg.dataUr = `03.03.${s.sezon - 41}`;
+  const kg = s.kluby[s.mojKlub];
+  ok(r6(ocenaKoncaZawodnika(s)) === r6(ocenaKonca(zg, kg.poziom, s.sezon, { najnizszy: kg.poziom >= s.ligi.length })), "postać gracza oceniana tą samą funkcją co zawodnik AI");
+  const z0 = JSON.parse(JSON.stringify(zg));
+  zakonczKariereZawodnika(s, "wybor");
+  ok(!!s.poKarierze?.podsumowanie && !kg.zawodnicy.includes(z0.id), "zakończenie: wspólne podsumowanie, zawodnik schodzi z kadry (świat gra dalej)");
+  s.poKarierze!.uprawnienia.push({ kod: "lic-C", nazwa: "Licencja UEFA C", od: s.sezon });
+  const cel = ofertyTrenera(s)[0];
+  ok(!!cel && !mozeObjac(s, cel.klubId), `z licencją UEFA C są oferty pracy trenera (${cel?.klub}, ${cel?.liga})`);
+  const twarzPrzed = r6(parametryTwarzy({ dna: z0.dna, seed: z0.imie + z0.nazwisko, wiek: 45, rola: "trener" }));
+  cisza(() => przejdzDoKarieryMenedzera(s, cel.klubId));
+  ok(!s.karieraZawodnika && s.mojKlub === cel.klubId && s.trener === `${z0.imie} ${z0.nazwisko}` && s.trenerDna === z0.dna && s.trenerDataUr === z0.dataUr, "przejście: kariera menedżera tą samą osobą (imię, DNA, data urodzenia)");
+  ok(r6(parametryTwarzy({ dna: s.trenerDna!, seed: s.trenerSeed ?? s.trener, wiek: 45, rola: "trener" })) === twarzPrzed, "twarz trenera = twarz byłego zawodnika (ten sam generator i DNA)");
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");

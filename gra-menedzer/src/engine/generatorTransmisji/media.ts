@@ -10,7 +10,7 @@ import { IMIONA, NAZWISKA } from "../../data/nazwy";
 import type { StanGry } from "../types";
 import type { CharakterE, CharakterS, Ekipa, Glos, Medium } from "./typy";
 
-const STACJE_TV = ["Murawa Sport", "Kanał Stadion", "TV Narożnik"];
+export const STACJE_TV = ["Murawa Sport", "Kanał Stadion", "TV Narożnik"];
 const SLOWA_RADIA = ["Sygnał", "Przystań", "Zakątek", "Dolina", "Pogoda", "Echo", "Wiatrak", "Most"];
 
 const POW_S: Record<CharakterS, string[]> = {

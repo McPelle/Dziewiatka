@@ -143,7 +143,11 @@ export interface StanKarieryZawodnika {
   kopia?: Zawodnik;
   odtworzenia?: { data: string; powod: string }[]; // diagnostyka strażnika (tester liczy je jako błędy)
   /** 2.0.0: koniec kariery (z wyboru gracza albo z braku ofert) — dalsza gra zablokowana, zapis zostaje jako pamiątka */
-  koniec?: { data: string; sezon: number; wiek: number; powod: "wybor" | "brakOfert"; opis: string };
+  koniec?: { data: string; sezon: number; wiek: number; powod: import("../koniecKariery/typy").PowodKonca; opis: string };
+  /** 2.0.5: propozycja zarządu zakończenia kariery (wspólna ocena engine/koniecKariery; decyduje gracz, wygasa po sezonie) */
+  propozycjaKonca?: { sezon: number; szansa: number; powod: import("../koniecKariery/typy").PowodKonca; tekst: string; oferta: string };
+  /** 2.0.5: szczebel ligi seniorów w każdym sezonie (staż do kursów trenerskich PZPN) */
+  poziomy?: Record<number, number>;
   /** 2.0.0: sezony bez oferty w obecnej lidze (weteran schodzi niżej) */
   zejscia?: { sezon: number; z: string; do: string }[];
 }

@@ -8,6 +8,6 @@ export { INTENSYWNOSC, GRUPY_TRENINGU, nazwaFokusu } from "./trening";
 export { opisNoty } from "./statystyki";
 export { PRZEPISY, WIEK_STARTU, OPIS_STARTU, WIEK_SENIORA } from "./przepisy";
 export { przeniesDoKlubu } from "./straznik";
-export { zakonczKariereZawodnika, czyKoniecKariery, weteranPoSezonie } from "./koniec";
+export { zakonczKariereZawodnika, czyKoniecKariery, weteranPoSezonie, ocenaKoncaZawodnika, dalejDzienPoKarierze } from "./koniec";
 export * from "./selektory";
 export { migrujKarieraZawodnika } from "./migracja";
