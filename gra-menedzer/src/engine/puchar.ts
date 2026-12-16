@@ -92,6 +92,14 @@ export function dogrywkaWRundzie(s: StanGry, runda: number): boolean {
   const w = ileWstepnych(s);
   return dogrywkaPP(s, runda >= w, runda - w);
 }
+/** Łatka 1.6.5: czy mecz gracza to finał rozgrywek. W etapie wojewódzkim PP ZPN wolne losy skracają drabinkę — gdy w polu zostaje
+ *  już tylko rywal, to finał, choć numer rundy wskazuje wcześniejszą (wcześniej taki mecz nazywał się „Półfinał”, a po porażce gracza
+ *  nikt nie zostawał zdobywcą PP ZPN — województwo nie miało przedstawiciela w STS PP). Wołać po losowaniu rywala (pole przygotowane). */
+export function finalGracza(s: StanGry, p: Puchar): boolean {
+  const n = (p.faza === "regionalny" ? nazwyRegion(s, p) : NAZWY_GLOWNY).length;
+  if (p.runda >= n - 1) return true;
+  return p.faza === "regionalny" && p.runda >= ileWstepnych(s, p) && (p.pole ?? []).filter((id) => id !== s.mojKlub).length === 1;
+}
 function nazwyRegionGlowne(s: StanGry): string[] {
   const zp = zpnZnany(s.sciezka); const z = zp?.dop ?? "ZPN";
   return regPP(s).rundyII.map((r) => `${r} Pucharu Polski ${z}`);
@@ -132,9 +140,9 @@ export const NAZWY_GLOWNY = ["Runda wstępna STS Pucharu Polski", "I runda STS P
  *  0 = runda wstępna (drużyny 2. ligi + miejsca 15–18 1. ligi), 1 = I runda (Ekstraklasa, miejsca 1–14 1. ligi, 16 zdobywców PP ZPN),
  *  2 = 1/16 finału (kluby grające w pucharach UEFA). Bez zapisanej tabeli (pierwszy sezon gry): wg obecnego szczebla. */
 export function startCentralny(s: StanGry, id: string): number {
-  if (id === s.mojKlub && s.europa) return 2;
   if (id === s.mojKlub && s.kwalifikacjaPP === s.sezon) return 1;
-  const rw = zGeneratora(s) ? rundaWejscia(s, id) : null; if (rw !== null) return rw; // skład wg regulaminu (generatorPucharow/centralny.ts); 99 = bez prawa startu w tym sezonie
+  const rw = zGeneratora(s) ? rundaWejscia(s, id) : null; if (rw !== null) return rw; // skład wg regulaminu (generatorPucharow/centralny.ts; drużyny UEFA z listy dostępu); 99 = bez prawa startu w tym sezonie
+  if (id === s.mojKlub && s.europa) return 2; // bez składu generatora (łatka 1.6.5: wcześniej przed nim — przy zmianie sezonu s.europa bywa jeszcze z minionego sezonu)
   const t = (s as unknown as { _ppPoprz?: { e: string[]; l1: string[]; l2: string[] } })._ppPoprz;
   if (t && (t.e.length || t.l1.length)) {
     if (t.e.includes(id)) return 1;
@@ -442,8 +450,11 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
 
   const nazwyFazy = p.faza === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
   // etap wojewódzki ZPN: nazwa rundy z liczby drużyn w polu (jak w ścieżce AI), nie z indeksu — „Półfinał” dopiero przy 3–4 drużynach
-  const nazwa = p.faza === "regionalny" && (p.pole?.length ?? 0) > 2 && p.runda >= ileWstepnych(s, p) ? nazwaRundyPucharu(nazwyFazy, ileWstepnych(s, p), p.runda, p.pole!.length) : nazwyFazy[Math.min(p.runda, nazwyFazy.length - 1)];
+  let nazwa = p.faza === "regionalny" && (p.pole?.length ?? 0) > 2 && p.runda >= ileWstepnych(s, p) ? nazwaRundyPucharu(nazwyFazy, ileWstepnych(s, p), p.runda, p.pole!.length) : nazwyFazy[Math.min(p.runda, nazwyFazy.length - 1)];
   const { rywal: rywalId, uSiebie } = losowanieMojegoMeczu(s, p);
+  const fin = finalGracza(s, p); // łatka 1.6.5: finał także wtedy, gdy wolne losy skróciły drabinkę etapu wojewódzkiego
+  if (fin) nazwa = nazwyFazy[nazwyFazy.length - 1];
+  const rDog = fin ? nazwyFazy.length - 1 : p.runda; // dogrywka wg regulaminu ZPN liczona dla finału
   p.najblizszy = undefined;
   p.przeciwnik = rywalId;
   const finalGlowny = p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1;
@@ -512,7 +523,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   }
   else if (w.gd === w.gg) {
     // Regulaminy: w fazie centralnej dogrywka zawsze; w ZPN — zależnie od związku i rundy (inaczej od razu karne).
-    const mozeDogrywka = p.faza === "glowny" || dogrywkaWRundzie(s, p.runda);
+    const mozeDogrywka = p.faza === "glowny" || dogrywkaWRundzie(s, rDog);
     const sD = silaKlubu(s, w.dom), sG = silaKlubu(s, w.gosc);
     if (mozeDogrywka) { // dogrywka 2×15 (IFAB) — gole liczone jak w meczu, z mniejszą intensywnością
       dogrywka = true; const [lD, lG] = lambdy(sD, sG, !finalGlowny);
@@ -590,7 +601,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     const graja = losR ? pozostali.length : pozostali.length - wolneDo2n(pozostali.length + 2);
     for (let i = 0; i + 1 < graja; i += 2) {
       [pozostali[i], pozostali[i + 1]] = gospodarzNizszy(s, pozostali[i], pozostali[i + 1]);
-      const r = rozegrajPare(s, pozostali[i], pozostali[i + 1], p.faza === "glowny" || dogrywkaWRundzie(s, p.runda), finalGlowny);
+      const r = rozegrajPare(s, pozostali[i], pozostali[i + 1], p.faza === "glowny" || dogrywkaWRundzie(s, rDog), finalGlowny);
       if (p.faza === "glowny") premiaPucharuAI(s, p.runda, finalGlowny, r.winner, r.winner === pozostali[i] ? pozostali[i + 1] : pozostali[i]); // równowaga gracz–AI: premie PZPN także dla klubów AI
       pary.push({ dom: pozostali[i], gosc: pozostali[i + 1], wynik: r.tekst });
       zwyciezcy.push(r.winner);
@@ -606,14 +617,14 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   if (!awans) {
     if (p.faza === "regionalny") {
       const n = nazwyFazy.length; const pw = premiePucharuWoj(s);
-      if (p.runda === n - 1) { nagroda = pw.finalista; wiadomosc(s, `🥈 Finalista ${pucharRegion(s).gen} — nagroda ${zl(pw.finalista)} (środki PZPN)${pw.inneFinalista ? ` + ${pw.inneFinalista}` : ""}.`); }
+      if (fin) { nagroda = pw.finalista; wiadomosc(s, `🥈 Finalista ${pucharRegion(s).gen} — nagroda ${zl(pw.finalista)} (środki PZPN)${pw.inneFinalista ? ` + ${pw.inneFinalista}` : ""}.`); }
       else if (p.runda === n - 2 && pw.polfinalista) { nagroda = pw.polfinalista; wiadomosc(s, `Półfinalista ${pucharRegion(s).gen} — nagroda ${zl(pw.polfinalista)} (regulamin ZPN).`); }
       else if (finalPodokregu(s, p)) { const pp = premiePodokregu(s); if (pp?.finalista) { nagroda = pp.finalista; wiadomosc(s, `🥈 Finalista — ${pp.nazwa}: nagroda ${zl(pp.finalista)}.`); } trofeumPucharu(s, "podokreg", rywalId, s.mojKlub); }
     } else {
       nagroda = p.runda >= NAZWY_GLOWNY.length - 1 ? PREMIE_PP_CENTRALNY.finalista : premiaOdpadniecieCentralny(p.runda);
     }
     s.kluby[s.mojKlub].kasa += nagroda;
-    if (p.runda >= nazwyFazy.length - 1) { // SIL-045: przegrany finał — trofeum dla rywala
+    if (fin) { // SIL-045: przegrany finał — trofeum dla rywala
       p.zdobywcaAI = rywalId;
       if (p.faza === "regionalny") p.zdobywcaRegion = rywalId; else p.zdobywcaGlowny = rywalId;
       trofeumPucharu(s, p.faza === "regionalny" ? "region" : "glowny", rywalId, s.mojKlub);
@@ -625,7 +636,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   }
 
   // awans
-  const ostatnia = p.runda >= nazwyFazy.length - 1;
+  const ostatnia = fin;
   wiadomosc(s, (ostatnia || /^Finał/.test(nazwa)) ? `Puchar: ${wynikTekst} ${zKlubem(rywalNazwa)} — wygrany finał („${nazwa}”)!` : `Puchar: ${wynikTekst} ${zKlubem(rywalNazwa)} — awans z rundy „${nazwa}”!`);
   if (finalPodokregu(s, p)) { const pp = premiePodokregu(s); const t = trofeumPucharu(s, "podokreg", s.mojKlub, rywalId); if (pp?.zwyciezca) s.kluby[s.mojKlub].kasa += pp.zwyciezca; wiadomosc(s, `🏆 ${t?.nazwa ?? "Puchar Polski na szczeblu podokręgu"} — zdobyty!${pp?.zwyciezca ? ` Nagroda ${zl(pp.zwyciezca)}.` : ""} Teraz etap wojewódzki.`); }
   s.zarzad = Math.min(100, s.zarzad + (p.faza === "glowny" ? 4 : 2));
@@ -766,11 +777,12 @@ export function meczPucharuGracza(s: StanGry): { para: [string, string]; nazwa: 
   const { rywal, uSiebie } = losowanieMojegoMeczu(s, p);
   (s as unknown as { _pauzaPP?: Record<string, number> })._pauzaPP = { ...kartkiPP(p).pauza }; // mecz na żywo: pauzujący za kartki pucharowe niedostępni
   const nazwyFazy = p.faza === "regionalny" ? nazwyRegion(s) : NAZWY_GLOWNY;
-  const nazwa = `${p.faza === "glowny" ? "STS Puchar Polski" : "Puchar Polski (ZPN)"} — ${nazwyFazy[Math.min(p.runda, nazwyFazy.length - 1)]}`;
+  const fin = finalGracza(s, p); const rN = fin ? nazwyFazy.length - 1 : Math.min(p.runda, nazwyFazy.length - 1); // łatka 1.6.5
+  const nazwa = `${p.faza === "glowny" ? "STS Puchar Polski" : "Puchar Polski (ZPN)"} — ${nazwyFazy[rN]}`;
   const para: [string, string] = uSiebie ? [s.mojKlub, rywal] : [rywal, s.mojKlub];
   let oprawa: OprawaMeczu | undefined; // oprawa TV rundy, godzina (światła), przeniesienie stadionu — generatorPucharow/oprawa.ts
-  try { if (zGeneratora(s)) { const r = Math.min(p.runda, nazwyFazy.length - 1); oprawa = oprawaMeczuGracza(s, para[0], para[1], { faza: p.faza as "regionalny" | "glowny", runda: p.runda, nazwaRundy: nazwyFazy[r], ostatnia: r === nazwyFazy.length - 1, data: dataGry(s), woj: wojKlubu(s.kluby[s.mojKlub]) }); } } catch { /* oprawa opcjonalna */ }
-  return { para, nazwa, dogrywka: p.faza === "glowny" || dogrywkaWRundzie(s, p.runda), neutralny: p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1, oprawa };
+  try { if (zGeneratora(s)) { const r = rN; oprawa = oprawaMeczuGracza(s, para[0], para[1], { faza: p.faza as "regionalny" | "glowny", runda: p.runda, nazwaRundy: nazwyFazy[r], ostatnia: r === nazwyFazy.length - 1, data: dataGry(s), woj: wojKlubu(s.kluby[s.mojKlub]) }); } } catch { /* oprawa opcjonalna */ }
+  return { para, nazwa, dogrywka: p.faza === "glowny" || dogrywkaWRundzie(s, rN), neutralny: p.faza === "glowny" && p.runda === NAZWY_GLOWNY.length - 1, oprawa };
 }
 
 /** Ewidencja kartek pucharowych zawodników klubu gracza (żółte w sezonie pucharu + mecze pauzy). */

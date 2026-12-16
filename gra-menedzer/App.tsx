@@ -112,6 +112,7 @@ function AppGry() {
   }, []);
   const [stan, setStan] = useState<StanGry | null>(null);
   const [laduje, setLaduje] = useState(true);
+  const [kreatorKlubuNowej, setKreatorKlubuNowej] = useState(false); // 2.0.0: kreator klubu ma własną belkę — bez podwójnego nagłówka
   const [, setWersja] = useState(0);
   // iOS ubił kartę w trakcie kariery (pamięć, tło, aktualizacja) → po starcie wracamy sami do kariery, na tę samą zakładkę
   const [wznowW] = useState(() => (Platform.OS === "web" ? wznowienieNaStarcie() : null));
@@ -264,8 +265,8 @@ function AppGry() {
       {ekran === "zawodnik" && stanKZ && <ObszarTresci maks={1100}><GranicaBledu nazwa="kariera zawodnika" naBlad={() => zapisz(stanKZ)}><KarieraZawodnika s={stanKZ} odswiez={odswiezKZ} onMenu={zKZdoMenu} /></GranicaBledu></ObszarTresci>}
       {ekran === "nowa" && (
         <ObszarTresci maks={1100}>
-          <HeroStart onWstecz={stan ? () => doEkranu("menu", "Menu", -1) : undefined} />
-          <NowaGra onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} />
+          {kreatorKlubuNowej ? null : <HeroStart onWstecz={stan ? () => doEkranu("menu", "Menu", -1) : undefined} />}
+          <NowaGra onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} onKreatorKlubu={setKreatorKlubuNowej} />
         </ObszarTresci>
       )}
       {ekran === "gra" && stan && (

@@ -1,14 +1,38 @@
 {
-  "numer": "1.6.4",
-  "data": "10.12.2026",
-  "wydana": false,
+  "numer": "1.6.5",
+  "data": "15.12.2026",
+  "wydana": true,
   "coNowego": [
-    "Aktualizacja na wolnym internecie: gra startuje na dotychczasowej wersji, dopóki nowa nie pobierze się w całości; ekran ładowania pokazuje postęp (MB) i ostrzega o wolnym połączeniu",
-    "„Napraw i uruchom ponownie” ponawia tylko brakujące pobieranie zamiast kasować całą grę; pobrane głosy w grze nie znikają po aktualizacji",
-    "Sędziowie w 3D: znak partnera technicznego i tarcza Kolegium Sędziów widoczne w całości (wcześniej częściowo chowały się w koszulce)",
-    "Szatnia i konferencja prasowa: dres, kurtka i polo trenera oraz sztabu ze znakiem producenta, herbem i nazwą klubu na plecach (garnitur i płaszcz bez oznaczeń)"
+    "Awanse i spadki 2026/27 sprawdzone z regulaminami 15 ZPN i lig centralnych: IV liga pomorska spuszcza bazowo 3 drużyny, a przy awansie wicemistrza w barażach o jedną mniej (tak samo w dolnośląskim i śląskim)",
+    "Przed pierwszą kolejką tabele pokazują bazową liczbę spadków z regulaminu zamiast prognozy z pustych tabel",
+    "IV liga podkarpacka: spadają miejsca 14–18; IV liga lubelska: 13–16; Małopolska Zachodnia: jeden wicemistrz z klas A po barażach; zachodniopomorska klasa B: baraż 3. drużyny z przedostatnią klasy A; Klasa A Gdańsk II awansuje do V ligi Gdańsk I",
+    "Rezerwy: drużyny II i III jednego klubu nie grają w jednej lidze i nigdy nie są wyżej niż pierwszy zespół",
+    "STS Puchar Polski: od 1/16 wchodzą dokładnie kluby grające w pucharach UEFA, a runda wstępna dopasowuje się do ich liczby; kluby z lig centralnych nie grają już w pucharze ZPN, a finał ZPN zawsze wyłania zdobywcę",
+    "Superpuchar Polski: rywalem mistrza jest zdobywca Pucharu Polski, a przy dublecie jego finalista"
   ],
   "historia": [
+    {
+      "numer": "1.6.5",
+      "data": "15.12.2026",
+      "coNowego": [
+        "Awanse i spadki 2026/27 sprawdzone z regulaminami 15 ZPN i lig centralnych: IV liga pomorska spuszcza bazowo 3 drużyny, a przy awansie wicemistrza w barażach o jedną mniej (tak samo w dolnośląskim i śląskim)",
+        "Przed pierwszą kolejką tabele pokazują bazową liczbę spadków z regulaminu zamiast prognozy z pustych tabel",
+        "IV liga podkarpacka: spadają miejsca 14–18; IV liga lubelska: 13–16; Małopolska Zachodnia: jeden wicemistrz z klas A po barażach; zachodniopomorska klasa B: baraż 3. drużyny z przedostatnią klasy A; Klasa A Gdańsk II awansuje do V ligi Gdańsk I",
+        "Rezerwy: drużyny II i III jednego klubu nie grają w jednej lidze i nigdy nie są wyżej niż pierwszy zespół",
+        "STS Puchar Polski: od 1/16 wchodzą dokładnie kluby grające w pucharach UEFA, a runda wstępna dopasowuje się do ich liczby; kluby z lig centralnych nie grają już w pucharze ZPN, a finał ZPN zawsze wyłania zdobywcę",
+        "Superpuchar Polski: rywalem mistrza jest zdobywca Pucharu Polski, a przy dublecie jego finalista"
+      ]
+    },
+    {
+      "numer": "1.6.4",
+      "data": "15.12.2026",
+      "coNowego": [
+        "Aktualizacja na wolnym internecie: gra startuje na dotychczasowej wersji, dopóki nowa nie pobierze się w całości; ekran ładowania pokazuje postęp (MB) i ostrzega o wolnym połączeniu",
+        "„Napraw i uruchom ponownie” ponawia tylko brakujące pobieranie zamiast kasować całą grę; pobrane głosy w grze nie znikają po aktualizacji",
+        "Sędziowie w 3D: znak partnera technicznego i tarcza Kolegium Sędziów widoczne w całości (wcześniej częściowo chowały się w koszulce)",
+        "Szatnia i konferencja prasowa: dres, kurtka i polo trenera oraz sztabu ze znakiem producenta, herbem i nazwą klubu na plecach (garnitur i płaszcz bez oznaczeń)"
+      ]
+    },
     {
       "numer": "1.6.3",
       "data": "10.12.2026",
