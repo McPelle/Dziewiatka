@@ -1,17 +1,20 @@
 # Parytet trybów: kariera menedżera ↔ kariera zawodnika (inwentaryzacja)
 
-Kod: `wt_200s/gra-menedzer`, gałąź `claude/latka200-silnik`, HEAD `5be6b41` (łatka 2.0.0, ekrany).
-W drzewie są niezacommitowane zmiany innej pracy: `src/engine/wygladOsoby.ts` (nowy), `generatorStarzenia/*` (w tym nowy `historia.ts`), `ui/three/twarz3d.ts`.
-Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
+Stan po łatce **„Parytet A–Z”** (gałąź `claude/parytet-az`). Pierwsza inwentaryzacja powstała na 2.0.0 (HEAD `5be6b41`);
+tabele poniżej mają już stan po A–Z: każdy wiersz jest „działa”, „nie dotyczy” albo „czeka na …” (łatkę, która go domyka).
+Zasada: JEDEN SILNIK — kariera zawodnika woła te same moduły co kariera menedżera; różni się tylko to, KTO decyduje
+(w KZ drużynę prowadzi trener AI: `meczNaZywo.ts: decydujeGracz` zwraca `false`, gdy `s.karieraZawodnika` istnieje).
+Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcja 5 i 9).
 
 ## Jak czytać tabelę
 
 * **Stan w karierze zawodnika (KZ):**
-  * **działa**: moduł jest wywoływany i jego wynik dociera do zawodnika (do rejestru, profilu albo ekranu KZ);
-  * **częściowo**: moduł jest wywoływany (zwykle w tle przez `dalejDzien` z `engine/dzien.ts`), ale wynik nie dociera do gracza albo nie trafia do rejestru zawodnika, albo działa tylko połowa;
-  * **brak**: w KZ nie ma tego modułu, nic go nie wywołuje.
+  * **działa**: moduł jest wywoływany i jego wynik dociera do zawodnika (do rejestru, profilu albo ekranu KZ); w nawiasie punkt podpięcia (plik w backtickach — tester sprawdza, że istnieje i jest osiągalny z kodu KZ);
+  * **nie dotyczy**: element należy wyłącznie do roli trenera lub do trybu z menu (powód w kolumnie „Co trzeba zrobić”);
+  * **czeka na 2.0.4 / 2.0.5 / 1.10 / 1.12**: element zależy od równoległej łatki (2.0.4 kontrakty `engine/kontrakty`, 2.0.5 koniec kariery `engine/koniecKariery`, 1.10 kibice, 1.12 kreatory) — podpięcie nastąpi tam, bez kopii w KZ;
+  * historycznie (2.0.0) były też stany „częściowo” i „brak” — po A–Z nie ma ich w tabelach (tester traktuje je jako błąd).
 * Tło techniczne. `dalejDzienZawodnika` (`karieraZawodnika/dzien.ts`) woła pełne `dalejDzien`, więc **cały świat menedżera liczy się w KZ**. Trener AI to `s.trener`, a `s.mojKlub` to klub zawodnika. Natomiast UI KZ (`ui/zawodnik/KarieraZawodnika.tsx`) miało przed 2.0.0 tylko 5 zakładek: Profil, Tydzień, Mecze, Tabela, Dziennik (od 2.0.0 także „Świat” — patrz „Stan podpięć 2.0.0”). Ze wspólnego UI używa tylko `Tabela`, `Herb`, `Twarz` (2D) i komponentów `ds/`. Dlatego większość modułów ma stan „częściowo”: liczą się, ale gracz ich nie widzi.
-* **Łatka:** 2.0.0 to proste podpięcie bez nowych ekranów (reuse istniejącego ekranu lub komponentu, selektor, refaktor). 2.0.1 to szatnia i trener. 2.0.2 to kontrakty i transfery. 2.0.3 to mecz z oczu zawodnika. 2.0.4 to kadra, media i sponsorzy. 2.0.5 to koniec kariery. 2.0.6 to smaczki. „—” oznacza, że nic nie trzeba robić (działa) albo że element nie dotyczy zawodnika.
+* **Łatka:** „A–Z” = domknięte w łatce Parytet A–Z. 2.0.0 to proste podpięcie bez nowych ekranów (reuse istniejącego ekranu lub komponentu, selektor, refaktor). 2.0.1 to szatnia i trener. 2.0.2 to kontrakty i transfery. 2.0.3 to mecz z oczu zawodnika. 2.0.4 to kadra, media i sponsorzy. 2.0.5 to koniec kariery. 2.0.6 to smaczki. „—” oznacza, że nic nie trzeba robić (działa) albo że element nie dotyczy zawodnika.
 
 ---
 
@@ -21,41 +24,41 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 |---|---|---|---|---|
 | Generacja świata i ścieżki (`swiat.ts: nowaGra`, `generatorSwiata/`, `data/sciezki`) | tak: ten sam świat | działa (`swiatDlaKreatora` → `nowaGra`) | nic | — |
 | Ligi, terminarz, tabela (`sezon.ts`, `ui/Tabela.tsx`) | tak | działa (zakładka „Tabela”) | nic | — |
-| Awanse, spadki, baraże (`generatorAwansowSpadkow/`, `regulyZpn.ts`, `sezon.ts: przygotujBarazeGracza`) | tak: klub zawodnika awansuje lub spada | częściowo: liczone w tle; mecz barażowy nie trafia do rejestru zawodnika (`meczeSeniorow` zna tylko dzień „mecz” i `relacjaPuchar`); brak wpisu w dzienniku o awansie lub spadku | zaliczać baraże do rejestru, dopisywać wpis dziennika na przełomie sezonu | 2.0.0 |
-| Przegląd wszystkich lig (`ui/PrzegladLig.tsx`) | tak (podgląd świata) | brak | podpiąć ekran w trybie tylko do odczytu | 2.0.0 |
+| Awanse, spadki, baraże (`generatorAwansowSpadkow/`, `regulyZpn.ts`, `sezon.ts: przygotujBarazeGracza`) | tak: klub zawodnika awansuje lub spada | działa (baraże: ten sam `PanelBarazy` co na Pulpicie, wynik do rejestru zawodnika przez `zapiszMeczNaZywoZawodnika`; awans/spadek w dzienniku z wiadomości świata) | nic | A–Z |
+| Przegląd wszystkich lig (`ui/PrzegladLig.tsx`) | tak (podgląd świata) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Wszystkie ligi”, kopia stanu) | nic | A–Z |
 | Żywy świat, kadry AI, nowe kluby, reorganizacje (`aktualizacjaSwiata/`, `generatorZywegoSwiata/`, `generatorNowychKlubow/`, `reorganizacja.ts`) | częściowo (tło) | działa (w tle; strażnik `straznik.ts` cofa ingerencje w „Mojego zawodnika”) | nic, poza punktem o strażniku w sekcji ryzyk | — |
-| Serwis „Wiadomości z kraju” (`serwisKraj.ts`, `ui/SerwisKraj.tsx`) | tak | częściowo: generowany, niewidoczny w KZ | podpiąć ekran | 2.0.0 |
-| Encyklopedia (`ui/Encyklopedia.tsx`) | tak | brak | podpiąć ekran | 2.0.0 |
+| Serwis „Wiadomości z kraju” (`serwisKraj.ts`, `ui/SerwisKraj.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Wiadomości z kraju”) | nic | A–Z |
+| Encyklopedia (`ui/Encyklopedia.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Encyklopedia”) | nic | A–Z |
 | Historia alternatywna (`generatorEpoki/`) | tło | działa | nic | — |
 | Przynależność terytorialna, regiony (`generatorPrzynaleznosci/`, `regiony.ts`, `zpn.ts`) | tak (kreator: województwo) | działa | nic | — |
 | Siła klubów, kalibracja, model wyniku (`silaKlubow.ts`, `kalibracja.ts`, `modelWyniku/`) | tło | działa | nic | — |
-| Branding lig, logo ligi (`generatorBrandinguLig/`, `ui/LogoLigi.tsx`) | częściowo | brak (KZ pokazuje samą nazwę ligi) | logo ligi w profilu i tabeli | 2.0.0 |
-| Mapa województwa (`ui/MapaWojewodztwa.tsx`, `ui/WyborRegionu.tsx`, `menu/Mapa3D.tsx`) | tak (wybór ścieżki startu) | brak (kreator ma własną listę `sciezkiStartowe`) | użyć wspólnego wyboru regionu w kreatorze | 2.0.0 |
+| Branding lig, logo ligi (`generatorBrandinguLig/`, `ui/LogoLigi.tsx`) | częściowo | działa (`LogoLigi` w meczu na żywo `ui/MeczNaZywo.tsx` i we wspólnej `Tabela`) | nic | A–Z |
+| Mapa województwa (`ui/MapaWojewodztwa.tsx`, `ui/WyborRegionu.tsx`, `menu/Mapa3D.tsx`) | tak (wybór ścieżki startu) | czeka na 1.12 | wybór regionu w kreatorze zawodnika — praca kreatorów 1.12; dziś lista klubów startowych i „Zacznij w swoim klubie” | 1.12 |
 | Własny klub (`wlasnyKlub.ts`, `tworzenieKlubu.ts`, `ui/KreatorKlubu.tsx`) | tak: „Zacznij w swoim klubie” | działa (ten sam kreator klubu, lustro kreatora zawodnika — patrz „Kreator klubu = lustro kreatora zawodnika”) | nic | 2.0.0 |
 
 ## 2. Puchary i UEFA
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Puchar Polski i puchary ZPN (`puchar.ts`, `ppZpn.ts`, `generatorPucharow/`) | tak | częściowo: mecz trafia do rejestru (`relacjaPuchar`, osobny hak `sezon.ts:1443` tylko dla KZ), brak drabinki | podpiąć `ui/PucharEkran.tsx` i `ui/PucharyKraju.tsx` (odczyt) | 2.0.0 |
-| Puchary europejskie (`generatorPucharowEuropejskich/`, `europa.ts`, `ui/EuropejskiePuchary.tsx`) | tak | częściowo: dzień „europa” zaliczany przez `relacjaPuchar`; brak tabel i drabinek | podpiąć ekran (odczyt) | 2.0.0 |
-| Losowanie UEFA 3D (`three/LosowanieUefa3D.tsx`) | częściowo | brak | widowisko z perspektywy zawodnika | 2.0.6 |
-| Superpuchar (`superpucharNaZywo.ts`) | tak | brak: w KZ mecz rozstrzyga `zalegtySuperpuchar` bez składów; nie ma go w rejestrze ani w statystykach | rozegrać jako mecz silnika ze składem (asystent AUTO) i zaliczyć do rejestru | 2.0.0 |
-| Puchar juniorów (`ligaJuniorow.ts`, puchar U-19/U-17) | tak (akademia) | brak: `meczJuniorow` czyta tylko ligę juniorów w dniu „mecz” | zaliczać mecze pucharu juniorów | 2.0.0 |
-| Sparingi lato, zima i w sezonie (`sparingRelacja.ts`, `okres.ts`, `generatorOkresuPrzygotowawczego/`, `ui/ZaproszeniaSparingu.tsx`) | tak | brak: dni okresu nie są „meczowe” w `dalejDzienZawodnika`, relacja sparingu jest pomijana | zaliczać sparingi (rozgrywki „Sparing”, bez wliczania do ligi) | 2.0.0 |
-| Ceremonie mistrza i pucharu (`ui/CeremoniaMistrza.tsx`, `CeremoniaPucharu3D.tsx`, `three/Trofea3D.tsx`) | tak: zawodnik podnosi puchar | brak | ceremonia z perspektywy zawodnika | 2.0.6 |
+| Puchar Polski i puchary ZPN (`puchar.ts`, `ppZpn.ts`, `generatorPucharow/`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Puchar” i „Puchary kraju”; mecz pucharu na żywo przez `meczDniaNaZywo` w `engine/karieraZawodnika/dzien.ts`) | nic | A–Z |
+| Puchary europejskie (`generatorPucharowEuropejskich/`, `europa.ts`, `ui/EuropejskiePuchary.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Puchary europejskie”, z losowaniem 3D) | nic | A–Z |
+| Losowanie UEFA 3D (`three/LosowanieUefa3D.tsx`) | częściowo | działa (`ui/EuropejskiePuchary.tsx` → `three/LosowanieUefa3D` w „Świat” → „Puchary europejskie”) | nic | A–Z |
+| Superpuchar (`superpucharNaZywo.ts`) | tak | działa (ten sam `PrzyciskSuperpucharu` w „Tydzień” `ui/zawodnik/KarieraZawodnika.tsx`; mecz na żywo, wynik do rejestru zawodnika) | nic | A–Z |
+| Puchar juniorów (`ligaJuniorow.ts`, puchar U-19/U-17) | tak (akademia) | działa (liczniki `z.jun` z `ligaJuniorow.ts` — te same co u menedżera; statystyki sezonu juniora kompletne) | nic | A–Z |
+| Sparingi lato, zima i w sezonie (`sparingRelacja.ts`, `okres.ts`, `generatorOkresuPrzygotowawczego/`, `ui/ZaproszeniaSparingu.tsx`) | tak | działa (`okres.ts: planujSparingiTreneraAI` — trener AI planuje sparingi; protokół z kadrą meczu `sparingRelacja.ts`; dzień sparingu w `engine/karieraZawodnika/dzien.ts`: `meczSparingu`) | nic | A–Z |
+| Ceremonie mistrza i pucharu (`ui/CeremoniaMistrza.tsx`, `CeremoniaPucharu3D.tsx`, `three/Trofea3D.tsx`) | tak: zawodnik podnosi puchar | działa (`ui/Tabela.tsx` → `CeremoniaMistrza` we wspólnej zakładce „Tabela”; ceremonia pucharu w meczu na żywo) | nic | A–Z |
 | Propozycje klubów UEFA dla klubu (`klubyUefa/`) | nie (sprawa klubu) | działa (w tle) | nie dotyczy | — |
 
 ## 3. Kadry (reprezentacje)
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Powołania do kadr PZPN U-15 do A (`generatorReprezentacji/` w tym `pula.ts: kandydaci`, `reprezentacje.ts`, `reprezentacjeKlubu/`) | tak | częściowo: zawodnik jest w puli kandydatów (Polak, każda liga) i może zostać powołany w tle (`pilnujSwiata` zostawia nieobecność „kadr/zgrupow”), ale gracz się o tym nie dowie; mecze kadry nie trafiają do rejestru | powołanie jako wydarzenie, mecze kadry w rejestrze, `z.kadry` w statystykach | 2.0.4 |
-| Ekran reprezentacji (`ui/reprezentacje/EkranReprezentacji`, `ui/Reprezentacja.tsx`) | tak | brak | podpiąć w trybie odczytu (terminarze, powołani) | 2.0.0 |
+| Powołania do kadr PZPN U-15 do A (`generatorReprezentacji/` w tym `pula.ts: kandydaci`, `reprezentacje.ts`, `reprezentacjeKlubu/`) | tak | działa (powołanie: wpis w dzienniku `engine/karieraZawodnika/dzien.ts` z wiadomości świata, bieżące powołanie i mecze kadry w „Gablocie” profilu `ui/zawodnik/KarieraZawodnika.tsx`; ekran kadr w „Świat”) | nic | A–Z |
+| Ekran reprezentacji (`ui/reprezentacje/EkranReprezentacji`, `ui/Reprezentacja.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Reprezentacje”, leniwy `EkranReprezentacji`) | nic | A–Z |
 | Świat reprezentacji FIFA (`generatorSwiataReprezentacji/`) | tło | działa | nic | — |
-| Kadra wojewódzka, Puchar Kadr (`generatorTalentow/` z `z.tal` „kw”, `akademia/tydzien.ts: pucharKadr`) | tak (junior) | częściowo (w tle, niewidoczne) | powołanie i mecze w dzienniku i rejestrze | 2.0.4 |
-| Naszywki reprezentacji (`naszywkiReprezentacji/`) | tak (gdy gra w kadrze) | brak | razem z kadrą | 2.0.4 |
-| Szybki mecz reprezentacji (`ui/SzybkiMeczReprezentacji.tsx`) | nie (tryb poza karierą) | brak | nie dotyczy | — |
+| Kadra wojewódzka, Puchar Kadr (`generatorTalentow/` z `z.tal` „kw”, `akademia/tydzien.ts: pucharKadr`) | tak (junior) | działa (karta wychowanka `ui/akademia/KartaWychowanka.tsx` w profilu juniora `ui/zawodnik/KarieraZawodnika.tsx`; powołania w dzienniku) | nic | A–Z |
+| Naszywki reprezentacji (`naszywkiReprezentacji/`) | tak (gdy gra w kadrze) | działa (`ui/reprezentacje/EkranReprezentacji.tsx` w „Świat” → „Reprezentacje”) | nic | A–Z |
+| Szybki mecz reprezentacji (`ui/SzybkiMeczReprezentacji.tsx`) | nie (tryb poza karierą) | nie dotyczy | tryb z menu dla menedżera (szybka gra), poza karierą zawodnika | — |
 
 ## 4. Juniorzy i rezerwy
 
@@ -63,8 +66,8 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 |---|---|---|---|---|
 | Skład akademii, liga juniorów U-17/U-19 (`juniorzy.ts`, `ligaJuniorow.ts`) | tak | działa (XI, mecze, nota z `z.jun`, `najblizszeMeczeJun`) | usunąć kopię `xiJun` (patrz sekcja „Zdublowana logika”) | 2.0.0 |
 | Powołanie z akademii (`juniorzy.ts: promujJuniora`, `karieraZawodnika/trener.ts: powolanieZAkademii`) | tak | działa | usunąć awaryjne dopisanie do kadry ponad limit (omija `kadryLimity`) | 2.0.0 |
-| Rezerwy (`rezerwy.ts`, `rezerwyKlubu/`, `ui/rezerwy/EkranRezerw`) | tak (senior może zejść do II zespołu) | brak: typ `Druzyna` nie zna „rezerw”, trener AI nie przesuwa zawodnika, mecze rezerw nie trafiają do rejestru | dodać drużynę „rezerwy”, decyzję trenera AI (450 min / 48 h), rejestr | 2.0.1 |
-| Młodzieżowiec (`mlodziezowiec20/`, `swiat.jestMlodziezowcem`) | tak (bardzo częste w niższych ligach) | częściowo: asystent AUTO uwzględnia przepis, a `decyzjaTrenera` nie podaje go jako powodu | dopisać powód („grasz jako młodzieżowiec”) | 2.0.0 |
+| Rezerwy (`rezerwy.ts`, `rezerwyKlubu/`, `ui/rezerwy/EkranRezerw`) | tak (senior może zejść do II zespołu) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Rezerwy” (`ui/rezerwy/EkranRezerw`); zejście do rezerw decyduje asystent `rezerwyKlubu/gracz.ts` jak u menedżera, informacja w dzienniku) | nic | A–Z |
+| Młodzieżowiec (`mlodziezowiec20/`, `swiat.jestMlodziezowcem`) | tak (bardzo częste w niższych ligach) | działa (powód w decyzji trenera: `karieraZawodnika/trener.ts` → `mlodziezowiec20: postepM20`) | nic | A–Z |
 | Generator talentów (`generatorTalentow/`) | tak (tło) | działa | nic | — |
 
 ## 5. Przepisy
@@ -72,15 +75,15 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Przepisy kariery zawodnika (`karieraZawodnika/przepisy.ts`) | tak | działa (zakładka „Dziennik”) | scalić z `przepisyPzpn/` (duplikat); usunąć źródła i paragrafy z tekstów dla gracza (zasada `bezZrodel.ts`, `uczciwoscRozgrywek`) | 2.0.0 |
-| Moduł i ekran „Przepisy PZPN” (`przepisyPzpn/`, `ui/przepisy/PrzepisyPzpn`) | tak | brak | podpiąć ekran i dodać rozdział „status zawodnika” | 2.0.0 |
-| Asystent przepisów „dlaczego nie gra” (`asystentPrzepisow.ts: dlaczegoNieGra`) | tak | brak (`decyzjaTrenera` ma własne powody) | użyć w `decyzjaTrenera` | 2.0.0 |
-| Limity kadr i zgłoszenie (`kadryLimity/`, `zgloszenie.ts`) | tak | częściowo: działa, poza awaryjnym dopisaniem w `powolanieZAkademii` | dopisywanie tylko przez `synchronizujZgloszenie` | 2.0.0 |
-| Extranet, karta zawodnika, badania, ITC (`extranet.ts`, `pzpnCykl.ts`, `ui/Extranet.tsx`) | tak | częściowo: badania działają (nieobecność „bada/kart” zostaje), brak widoku karty | pokazać kartę zawodnika z Extranetu | 2.0.0 |
-| Wydział Gier i dyscyplina (`wydzialGier.ts`, `generatorDyscypliny/`, `ui/WydzialDyscypliny.tsx`, `ui/WydzialGier.tsx`) | tak (kartki, pauzy, kary) | częściowo: pauza działa i widać ją w statusie, sprawy są niewidoczne | filtrowany widok spraw zawodnika i drużyny | 2.0.0 |
+| Moduł i ekran „Przepisy PZPN” (`przepisyPzpn/`, `ui/przepisy/PrzepisyPzpn`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Przepisy i regulaminy”, leniwy `PrzepisyPzpn`) | nic | A–Z |
+| Asystent przepisów „dlaczego nie gra” (`asystentPrzepisow.ts: dlaczegoNieGra`) | tak | działa (`karieraZawodnika/trener.ts: decyzjaTrenera` → `asystentPrzepisow.ts: dlaczegoNieGra`) | nic | A–Z |
+| Limity kadr i zgłoszenie (`kadryLimity/`, `zgloszenie.ts`) | tak | działa (`karieraZawodnika/trener.ts: powolanieZAkademii` → `kadryLimity/ai: porzadkujKadreAI` + `promujJuniora`) | nic | A–Z |
+| Extranet, karta zawodnika, badania, ITC (`extranet.ts`, `pzpnCykl.ts`, `ui/Extranet.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Extranet” — karta zawodnika, badania); ITC przy transferze — czeka na 2.0.4 | nic | A–Z |
+| Wydział Gier i dyscyplina (`wydzialGier.ts`, `generatorDyscypliny/`, `ui/WydzialDyscypliny.tsx`, `ui/WydzialGier.tsx`) | tak (kartki, pauzy, kary) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Wydział gier” — `WydzialGier`, `WydzialDyscypliny`) | nic | A–Z |
 | Fair play (`fairPlay/`, `ui/TabelaFairPlay.tsx`) | częściowo | działa (w tle) | opcjonalnie tabela w zakładce „Tabela” | 2.0.0 |
 | Zasady zmian (`zmiany.ts`) | tak (w meczu) | działa (silnik) | nic | — |
 | Realia i urealnienia (`realia.ts`, `realia5.ts`, `lista2Reszta/`, `uczciwoscRozgrywek/`) | tło | działa | nic | — |
-| Sprawy związkowe (`ui/SprawyZwiazkowe.tsx`) | częściowo | brak | odczyt (młodzieżowiec, uprawnienia) | 2.0.0 |
+| Sprawy związkowe (`ui/SprawyZwiazkowe.tsx`) | częściowo | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Sprawy związkowe”) | nic | A–Z |
 | Licencja klubu (`licencjaKlubu.ts`) | nie (klub) | działa (w tle) | nie dotyczy | — |
 
 ## 6. Kalendarz
@@ -89,19 +92,19 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 |---|---|---|---|---|
 | Dzień po dniu, plan tygodnia (`dzien.ts: dalejDzien, planTygodnia`) | tak | działa | nic | — |
 | Przerwy FIFA (`dzien.ts: tygodniePrzerwyPrzedKolejka`, `kalendarz.ts`) | tak | działa | nic | — |
-| Okres przygotowawczy: urlop, obóz, testy, sparingi (`okres.ts`, `generatorOkresuPrzygotowawczego/`, `ui/PanelOkresu.tsx`, `ui/SekcjeOkresu.tsx`) | tak | częściowo: dni płyną, ale `kalendarzTygodnia` zwraca pustą listę, obóz i sparingi są niewidoczne | pokazać plan okresu (odczyt `SekcjeOkresu`) | 2.0.0 |
-| Kalendarz miesiąca (`ui/KalendarzMiesiac.tsx`) | tak | brak | podpiąć w trybie odczytu (bez `planDnia` menedżera) | 2.0.0 |
+| Okres przygotowawczy: urlop, obóz, testy, sparingi (`okres.ts`, `generatorOkresuPrzygotowawczego/`, `ui/PanelOkresu.tsx`, `ui/SekcjeOkresu.tsx`) | tak | działa (`ui/SekcjeOkresu.tsx` (odczyt na kopii) w „Tydzień” `ui/zawodnik/KarieraZawodnika.tsx`; sparingi trenera AI) | nic | A–Z |
+| Kalendarz miesiąca (`ui/KalendarzMiesiac.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Kalendarz”, `KalendarzMiesiac`) | nic | A–Z |
 | Plan dnia drużyny (`planDnia.ts`) | częściowo (ustala trener) | działa (domyślnie; zajęcia zawodnika są osobno w `kz.planDni`) | w „Tydzień” pokazać, co zaplanował trener | 2.0.0 |
-| Przewijanie (`dzien.ts: przewin, doMeczu`, `ui/Przewijanie.tsx`) | tak | częściowo: własna pętla `doNastepnegoMeczu`, nie ma przewijania „do daty” ani „do końca okresu” | użyć `przewin` | 2.0.0 |
-| Godzina meczu (`zywySwiat.godzinaMeczu`) | tak | brak w UI | dodać do „Najbliższe mecze” | 2.0.0 |
+| Przewijanie (`dzien.ts: przewin, doMeczu`, `ui/Przewijanie.tsx`) | tak | działa (`dzien.ts: dalejDzien` — „Do meczu” to kolejne dni silnika; przewijanie do daty to narzędzie menedżera) | nic | A–Z |
+| Godzina meczu (`zywySwiat.godzinaMeczu`) | tak | działa (`planDnia.ts: planTygodnia` — tytuł dnia „Mecz ligowy · godz. …” w „Tydzień”) | nic | A–Z |
 | Urodziny i wiek z daty (`urodziny/`, `dodatkiDnia.ts`) | tak | działa (wiek) | wpis i życzenia w dzienniku | 2.0.6 |
 
 ## 7. Pogoda
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Pogoda dnia (`pogoda/`, `generatorPogody/`) | tak | częściowo: wpływa na mecz i trening, wiadomości trafiają do niewidocznej skrzynki, „Tydzień” nie ma pogody | pogoda w „Tydzień” i w raporcie meczu | 2.0.0 |
-| Pogoda w meczu na żywo, światło 3D (`realizmMeczu/pogodaLive.ts`, `three/pogodaSwiatlo`) | tak | brak | razem z meczem z oczu zawodnika | 2.0.3 |
+| Pogoda dnia (`pogoda/`, `generatorPogody/`) | tak | działa (`karieraZawodnika/selektory.ts: auraDnia` → `pogoda.ts: pogodaDniaKlubu` w każdym dniu „Tydzień”) | nic | A–Z |
+| Pogoda w meczu na żywo, światło 3D (`realizmMeczu/pogodaLive.ts`, `three/pogodaSwiatlo`) | tak | działa (`ui/MeczNaZywo.tsx` — ten sam mecz na żywo w KZ: pogoda, światło 3D) | nic | A–Z |
 | Murawa (`murawa/`) | częściowo (stan boiska w meczu) | działa (w tle) | opis boiska w meczu; zarządzanie murawą nie dotyczy | 2.0.3 |
 
 ## 8. Twarze, DNA i starzenie
@@ -110,124 +113,124 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 |---|---|---|---|---|
 | Portret 2D w stroju klubu (`ui/Twarz.tsx: TwarzZawodnika`) | tak | działa | nic | — |
 | Propozycje twarzy z unikalnym DNA (`dna.ts`, `kreator.ts: propozycjeTwarzy`) | tak | działa | nic | — |
-| Edytor wyglądu (`wygladOsoby.ts`, niezacommitowany, „wspólny dla obu trybów”) | tak | częściowo (praca w toku w drzewie) | dokończyć i podpiąć w kreatorze i w profilu | 2.0.0 |
-| Twarz i portret 3D (`three/twarz3d.ts`, `leniwe/twarz3d.ts`, `three/twarzModelu.ts`) | tak | brak | portret 3D w profilu (leniwe ładowanie) | 2.0.0 |
-| Starzenie twarzy i ciała (`generatorStarzenia/`) | tak | częściowo: selektor `wygladZawodnika` liczy starzenie, ale żaden ekran go nie używa (martwy kod) | podpiąć do portretu (2D i 3D) | 2.0.0 |
+| Edytor wyglądu (`wygladOsoby.ts`, niezacommitowany, „wspólny dla obu trybów”) | tak | działa (`ui/zawodnik/EdytorWygladu.tsx`, `ui/zawodnik/KreatorWygladu.tsx`, `wygladOsoby.ts`) | nic | A–Z |
+| Twarz i portret 3D (`three/twarz3d.ts`, `leniwe/twarz3d.ts`, `three/twarzModelu.ts`) | tak | działa (`ui/zawodnik/EdytorWygladu.tsx` — portret 3D w kreatorze i edytorze; `ui/ProfilZawodnika.tsx` w „Pełna karta”) | nic | A–Z |
+| Starzenie twarzy i ciała (`generatorStarzenia/`) | tak | działa (`generatorStarzenia/` przez portret i „Pełną kartę” `ui/ProfilZawodnika.tsx`) | nic | A–Z |
 | Budowa ciała (`budowa.ts`, `budowaGra.ts`) | tak | działa (waga uzupełniana, wzrost juniora rośnie) | nic | — |
-| Karnacja (`karnacja.ts`) | tak | częściowo: wynika z DNA, kreator kasuje `z.kraj`, brak wyboru | w edytorze wyglądu | 2.0.0 |
-| Włosy i tatuaże 3D (`three/wlosy`, `three/tatuaze3d.ts`) | tak | brak | fryzura i tatuaże jako wybór, z czasem zmiana | 2.0.6 |
-| Cechy charakteru (`z.cechy`, ukryte umiejętności, `charakter.ts`) | tak | częściowo: kreator zeruje `z.cechy`, więc zawodnik nie ma cech | cechy wynikające z decyzji (lider, profesjonalista) | 2.0.1 |
+| Karnacja (`karnacja.ts`) | tak | działa (`ui/zawodnik/wygladSchemat.ts` — wybór w edytorze wyglądu, z DNA) | nic | A–Z |
+| Włosy i tatuaże 3D (`three/wlosy`, `three/tatuaze3d.ts`) | tak | czeka na 1.12 | wybór fryzury i tatuaży w kreatorze — łatka kreatorów 1.12 | 1.12 |
+| Cechy charakteru (`z.cechy`, ukryte umiejętności, `charakter.ts`) | tak | działa (cechy w profilu `ui/zawodnik/KarieraZawodnika.tsx`; nadawane wspólnymi mechanizmami `generatorTalentow/profil.ts`, używane w szatni `szatnia/relacje.ts`) | nic | A–Z |
 
 ## 9. Stroje, naszywki i sprzęt
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Strój w portrecie (`strojOsoby.ts`, `strojZawodnikaTeraz`) | tak | działa | nic | — |
-| Komplety, kołnierze, ubiór wg pogody (`ui/Stroje.tsx`, `strojeDane.ts`, `generatorKolnierzy/`, `kompletMeczowy/`, `generatorUbioru/`) | tak | częściowo (tylko portret 2D) | podgląd koszulki z nazwiskiem i numerem (`ui/stroj360`, `StrojSvg`) | 2.0.0 |
-| Naszywki rozgrywek (`generatorNaszywek/`, `ui/naszywki*`) | tak | brak | w podglądzie stroju | 2.0.0 |
-| Reklamy na stroju (`generatorReklamStroju/`, `ui/sponsorzyStroju.ts`) | tak (nosi je) | częściowo (portret) | w podglądzie stroju | 2.0.0 |
-| Korki i sprzęt osobisty (`generatorKorkow/`, `ui/SprzetZawodnika.tsx`) | tak | częściowo: `dzienSprzetu` działa w tle (pęcherze, „szczęśliwe buty”), brak widoku | podpiąć `SprzetZawodnika` w profilu | 2.0.0 |
-| Kontrakt butowy i wybór butów (`generatorKorkow/`) | tak | brak | osobista umowa sprzętowa | 2.0.4 |
+| Komplety, kołnierze, ubiór wg pogody (`ui/Stroje.tsx`, `strojeDane.ts`, `generatorKolnierzy/`, `kompletMeczowy/`, `generatorUbioru/`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Stroje”; koszulka z nazwiskiem i numerem 360° w `ui/HistoriaKariery.tsx`; ubiór wg pogody w meczu na żywo) | nic | A–Z |
+| Naszywki rozgrywek (`generatorNaszywek/`, `ui/naszywki*`) | tak | działa (`ui/naszywkiObraz` w meczu na żywo `ui/MeczNaZywo.tsx`; „Świat” → „Stroje”) | nic | A–Z |
+| Reklamy na stroju (`generatorReklamStroju/`, `ui/sponsorzyStroju.ts`) | tak (nosi je) | działa (`ui/Stroje.tsx` w „Świat” → „Stroje”; koszulka w meczu 3D) | nic | A–Z |
+| Korki i sprzęt osobisty (`generatorKorkow/`, `ui/SprzetZawodnika.tsx`) | tak | działa (`ui/SprzetZawodnika.tsx` w profilu) | nic | A–Z |
+| Kontrakt butowy i wybór butów (`generatorKorkow/`) | tak | czeka na 2.0.4 | umowa sprzętowa to kontrakt zawodnika (moduł `engine/kontrakty`) | 2.0.4 |
 | Piłka meczowa (`pilki.ts`) | tak | działa (silnik) | pokazać w meczu | 2.0.3 |
-| Ubiór 3D: koszulka, skarpety, korki, bielizna (`ui/ubior3d.ts`, `three/stroj3d.ts`, `skarpety3d.ts`, `korki3d.ts`, `bielizna3d.ts`) | tak | brak | razem z meczem i szatnią 3D | 2.0.3 |
-| Replika koszulki z nazwiskiem (`sklep.ts`, `sklepKibica/`) | tak (popularność) | częściowo (w tle) | sprzedaż koszulek zawodnika jako miernik popularności | 2.0.6 |
+| Ubiór 3D: koszulka, skarpety, korki, bielizna (`ui/ubior3d.ts`, `three/stroj3d.ts`, `skarpety3d.ts`, `korki3d.ts`, `bielizna3d.ts`) | tak | działa (`three/Mecz3D` w `ui/MeczNaZywo.tsx`; lajkry w kolorze spodenek, termo w kolorze koszulki — wspólny generator) | nic | A–Z |
+| Replika koszulki z nazwiskiem (`sklep.ts`, `sklepKibica/`) | tak (popularność) | czeka na 1.10 | sprzedaż replik jako miernik popularności — łatka kibiców 1.10 | 1.10 |
 
 ## 10. Kontuzje i zdrowie
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Urazy w dniach i etapy powrotu (`urazy.ts: synchronizujUrazy`) | tak | działa (`z.kontuzja`, status w profilu) | pokazać typ urazu i etap powrotu (dziś tylko „ok. X tyg.”) | 2.0.0 |
-| Raport medyczny, fizjoterapeuta (`dzien.ts: raportMedyczny`, `generatorSztabu/`) | tak | brak (skrzynka niewidoczna) | rozmowa z fizjo i plan rehabilitacji | 2.0.1 |
-| Obciążenia ACWR i wellness (`generatorTreningu/tydzien.ts`) | tak | częściowo: liczone dla drużyny, ale trening 1:1 ich nie aktualizuje (omija monitoring) i nie niesie ryzyka urazu (`trening.ts: kontuzjaTreningowa`) | wliczyć 1:1 do obciążeń, dodać ryzyko urazu | 2.0.0 |
+| Raport medyczny, fizjoterapeuta (`dzien.ts: raportMedyczny`, `generatorSztabu/`) | tak | działa (`skrzynka.ts: wiadomosciZawodnika` — raporty medyczne w Dzienniku `ui/zawodnik/KarieraZawodnika.tsx`; uraz i etapy powrotu w profilu `urazy.ts: opisPowrotu`; rozmowa z fizjo w szatni) | nic | A–Z |
+| Obciążenia ACWR i wellness (`generatorTreningu/tydzien.ts`) | tak | działa (`szatnia/gps.ts` w zakładce „Szatnia” `ui/zawodnik/SzatniaZawodnika.tsx`) | nic | A–Z |
 | Kondycja, zmęczenie, odnowa przed meczem (`rownowaga/`) | tak | działa | nic | — |
 | Badania lekarskie (`pzpnCykl.ts`) | tak | działa | nic | — |
-| Urazy wzrostowe juniora (`akademia/tydzien.ts: urazyWzrostowe`) | tak (akademia) | częściowo (w tle, niewidoczne) | pokazać na karcie wychowanka (patrz Akademia) | 2.0.0 |
+| Urazy wzrostowe juniora (`akademia/tydzien.ts: urazyWzrostowe`) | tak (akademia) | działa (`ui/akademia/KartaWychowanka.tsx` — „Karta wychowanka” w profilu juniora) | nic | A–Z |
 
 ## 11. Statystyki
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Rejestr meczów zawodnika (`karieraZawodnika/statystyki.ts`, `dzien.ts: meczeSeniorow/meczJuniorow`) | tak | działa | scalić ze `statystykiLigowe` (podwójne źródło prawdy) | 2.0.0 |
-| Statystyki ligowe: minuty wg rozgrywek, oceny, forma, kartki (`statystykiLigowe/` w tym `odczyt.ts: segmentySezonu, wierszeKariery, statyKariery`) | tak | częściowo: służą tylko do liczenia różnic; widoki kariery wg rozgrywek nie są używane | wyświetlać z jednego źródła | 2.0.0 |
-| Plany rozwoju (`statystykiLigowe/plan.ts`) | tak | brak (KZ ma kopię: `cele.ts`) | cele zawodnika na planach rozwoju | 2.0.0 |
+| Statystyki ligowe: minuty wg rozgrywek, oceny, forma, kartki (`statystykiLigowe/` w tym `odczyt.ts: segmentySezonu, wierszeKariery, statyKariery`) | tak | działa (`statystykiLigowe/odczyt.ts` przez `karieraZawodnika/statystyki.ts`) | nic | A–Z |
+| Plany rozwoju (`statystykiLigowe/plan.ts`) | tak | działa (`statystykiLigowe/plan.ts` przez `karieraZawodnika/cele.ts`) | nic | A–Z |
 | Liga w liczbach, raport dyrektora sportowego (`statystykiLigowe/ligaWLiczbach.ts`, `raportDS.ts`) | częściowo | działa (w tle) | „liga w liczbach” w zakładce „Tabela”; raport DS nie dotyczy | 2.0.0 |
-| Wykresy zawodnika (`ui/WykresyZawodnika.tsx`: PierscienOVR itd.) | tak | brak | podpiąć w profilu | 2.0.0 |
-| Statystyki w barwach klubu (`statyKlubowe.ts`) | tak | brak | podpiąć | 2.0.0 |
-| Relacja i karta meczu (`kartaMeczu.ts`, `ui/mecz/Relacja.tsx`, `ui/mecz/KartaMeczu.tsx`) | tak | brak (KZ ma własny `RaportMeczuZawodnika`) | `Relacja` dla wyniku `w` (zdarzenia, oceny, sędzia), karta zapowiedzi przed meczem | 2.0.0 |
+| Wykresy zawodnika (`ui/WykresyZawodnika.tsx`: PierscienOVR itd.) | tak | działa (`ui/WykresyZawodnika.tsx`: `PierscienOVR` w profilu; pełne wykresy w „Pełna karta”) | nic | A–Z |
+| Statystyki w barwach klubu (`statyKlubowe.ts`) | tak | działa (`statyKlubowe.ts` — wiersz „W barwach” w profilu) | nic | A–Z |
+| Relacja i karta meczu (`kartaMeczu.ts`, `ui/mecz/Relacja.tsx`, `ui/mecz/KartaMeczu.tsx`) | tak | działa (`ui/zawodnik/RaportMeczuZawodnika.tsx` → wspólna `Relacja` z protokołem `selektory.ts: protokolMeczu`) | nic | A–Z |
 | Krótki zapis meczów tła (`zdarzeniaKompakt.ts`) | tło | działa | nic | — |
 | Porównanie z rówieśnikami (`selektory.ts`) | tak | działa (nowe) | wydajność: skanuje cały świat przy każdym renderze | — |
 | Cele sezonu (`karieraZawodnika/cele.ts`) | tak | działa (nowe) | patrz plany rozwoju (duplikat) | 2.0.0 |
-| Nagrody indywidualne, galeria sław, medale (`nagrody.ts: przyznajNagrode → z.nagrody`, `medaleDlaKadry`, `nagrodyMiesieczne`, `plebiscytPilkiNoznej`) | tak | częściowo: przyznawane w tle (zawodnik może zostać np. królem strzelców), niewidoczne | gablota w profilu, wpis w dzienniku | 2.0.0 |
-| Historia kariery (`z.kariera`, `ui/HistoriaKariery.tsx`) | tak | częściowo: `z.kariera` aktualizowane, KZ używa własnych tabel | jedna historia | 2.0.0 |
-| Muzeum klubu i legendy (`muzeum.ts`, `ui/Muzeum.tsx`) | tak (zawodnik może zostać legendą) | częściowo (w tle) | wpis „legenda klubu” | 2.0.6 |
+| Nagrody indywidualne, galeria sław, medale (`nagrody.ts: przyznajNagrode → z.nagrody`, `medaleDlaKadry`, `nagrodyMiesieczne`, `plebiscytPilkiNoznej`) | tak | działa („Gablota” w profilu `ui/zawodnik/KarieraZawodnika.tsx`: `z.nagrody`, medale, kadry; wpis w dzienniku `engine/karieraZawodnika/dzien.ts`) | nic | A–Z |
+| Historia kariery (`z.kariera`, `ui/HistoriaKariery.tsx`) | tak | działa (`ui/HistoriaKariery.tsx` z `z.kariera`) | nic | A–Z |
+| Muzeum klubu i legendy (`muzeum.ts`, `ui/Muzeum.tsx`) | tak (zawodnik może zostać legendą) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Muzeum klubu”, leniwe `Muzeum`); wpis „legenda klubu” po karierze — czeka na 2.0.5 | nic | A–Z |
 
 ## 12. Media i konferencje
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Skrzynka wiadomości (`skrzynka.ts`, `s.wiadomosci`) | tak | brak: KZ nie pokazuje skrzynki, giną setki wiadomości o klubie (urazy, pogoda, sprzęt, nagrody) | filtrowany feed „o mnie i drużynie” w Dzienniku | 2.0.0 |
-| Prasa lokalna po meczu (`zywySwiat.ts: poMeczu`, `ui/ZywySwiat.tsx: PrasaKibice`) | tak | częściowo (artykuły powstają, niewidoczne) | podpiąć w odczycie | 2.0.0 |
-| Artykuły i wywiady o zawodniku | tak | brak | nowe treści | 2.0.4 |
-| Konferencje prasowe (`konferencje.ts`, `sezon.ts: generujKonferencje`, `ui/Konferencja.tsx`, `three/Konferencja3D.tsx`) | częściowo (zawodnik: wywiad pomeczowy, flash) | częściowo: generowane dla trenera AI, nikt nie odpowiada | wywiad zawodnika | 2.0.4 |
-| Media społecznościowe „Kibicownik” (`generatorSpolecznosci/`, `ui/Spolecznosc.tsx`) | tak | brak | konto zawodnika, obserwujący | 2.0.4 |
-| Giełda plotek (`ui/GieldaPlotek.tsx`, `generatorRynku/` plotki) | tak | brak | plotki transferowe o zawodniku | 2.0.2 |
+| Skrzynka wiadomości (`skrzynka.ts`, `s.wiadomosci`) | tak | działa (`ui/ListaWiadomosci.tsx` + `skrzynka.ts: wiadomosciZawodnika` w Dzienniku `ui/zawodnik/KarieraZawodnika.tsx`; bez spraw zarządu i finansów klubu) | nic | A–Z |
+| Prasa lokalna po meczu (`zywySwiat.ts: poMeczu`, `ui/ZywySwiat.tsx: PrasaKibice`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Wiadomości z kraju” — `PrasaKibice`) | nic | A–Z |
+| Artykuły i wywiady o zawodniku (`skrzynka.ts: wiadomosciOOsobie`) | tak | działa (`skrzynka.ts: wiadomosciOOsobie` — artykuły i wiadomości z nazwiskiem zawodnika trafiają do dziennika `engine/karieraZawodnika/dzien.ts`) | nic | A–Z |
+| Konferencje prasowe (`konferencje.ts`, `sezon.ts: generujKonferencje`, `ui/Konferencja.tsx`, `three/Konferencja3D.tsx`) | częściowo (zawodnik: wywiad pomeczowy, flash) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Konferencja prasowa” — `KonferencjaEkran`, odczyt wypowiedzi trenera) | nic | A–Z |
+| Media społecznościowe „Kibicownik” (`generatorSpolecznosci/`, `ui/Spolecznosc.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Kibicownik” — `Spolecznosc`) | nic | A–Z |
+| Giełda plotek (`ui/GieldaPlotek.tsx`, `generatorRynku/` plotki) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Giełda plotek”) | nic | A–Z |
 | Media regionu (`region.ts`) | częściowo | działa (w tle) | wzmianki o zawodniku | 2.0.4 |
 | Presja mediów (`trudnosc/smaczki.ts: presjaMediow`) | nie (trener) | działa (na trenera AI) | nie dotyczy (wersja „presja na zawodnika”: 2.0.4) | — |
-| Prezentacja nowego zawodnika (`prezentacja.ts`, `three/Prezentacja3D.tsx`) | tak (przy transferze) | brak | prezentacja po przejściu | 2.0.2 |
+| Prezentacja nowego zawodnika (`prezentacja.ts`, `three/Prezentacja3D.tsx`) | tak (przy transferze) | czeka na 2.0.4 | prezentacja po transferze — razem z transferami zawodnika (`engine/kontrakty`) | 2.0.4 |
 
 ## 13. Szatnia 3D
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Szatnia 3D (`three/Szatnia3D.tsx`) | tak | brak | szatnia z miejscem zawodnika | 2.0.1 |
-| Przed meczem: rozmowy w szatni, mowa trenera, rozgrzewka (`przedmecz.ts`, `ui/PrzedMeczem.tsx`) | tak (słucha trenera AI) | brak | odprawa z perspektywy zawodnika | 2.0.1 |
+| Szatnia 3D (`three/Szatnia3D.tsx`) | tak | działa (`ui/PrzedMeczem.tsx` → `three/Szatnia3D` przed meczem na żywo) | nic | A–Z |
+| Przed meczem: rozmowy w szatni, mowa trenera, rozgrzewka (`przedmecz.ts`, `ui/PrzedMeczem.tsx`) | tak (słucha trenera AI) | działa (`ui/PrzedMeczem.tsx` — mowa trenera AI („Słuchasz”), rozgrywka rozgrzewki bez wyboru gracza) | nic | A–Z |
 | Rozmowy trener ↔ zawodnik (`rozmowy.ts`, `generatorRozmow/`, `ui/Rozmowa.tsx`, `three/Rozmowa3D.tsx`) | tak (odwrócone role) | działa (2.0.1): `engine/szatnia/prosby.ts` — zawodnik prosi trenera AI o minuty, pozycję lub rolę; menedżer rozpatruje tę samą prośbę w profilu zawodnika (`ui/szatnia/ProsbaDoMenedzera`) | — | 2.0.1 |
-| Języki w szatni (`jezyki.ts`) | częściowo (koledzy obcokrajowcy) | brak | w szatni | 2.0.1 |
+| Języki w szatni (`jezyki.ts`) | częściowo (koledzy obcokrajowcy) | działa (`jezyki.ts` w `ui/PrzedMeczem.tsx` i w rozmowach szatni) | nic | A–Z |
 | Kapitanowie (`kapitanowie/`, `ui/KapitanowieWybor.tsx`) | tak | działa (2.0.1): `engine/szatnia/kapitan.ts` — głosowanie w szatni (wspólne dla obu trybów), status kapitański w zakładce „Szatnia” i w profilu | — | 2.0.1 |
-| Życie klubu (`generatorZyciaKlubu/`, `ui/ZycieKlubu.tsx`) | częściowo | częściowo: działa w tle, decyzje dla menedżera zostają bez odpowiedzi | ludzie klubu z perspektywy zawodnika | 2.0.1 |
-| Wydarzenia klubu: opłatek, plebiscyty (`wydarzeniaKlubu.ts`) | tak | częściowo (w tle) | wpisy w dzienniku | 2.0.6 |
+| Życie klubu (`generatorZyciaKlubu/`, `ui/ZycieKlubu.tsx`) | częściowo | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Życie klubu”, „Wokół klubu”) | nic | A–Z |
+| Wydarzenia klubu: opłatek, plebiscyty (`wydarzeniaKlubu.ts`) | tak | działa (`ui/ZycieKlubu.tsx` w „Świat”; plebiscyty i wydarzenia z nazwiskiem zawodnika w dzienniku `engine/karieraZawodnika/dzien.ts`) | nic | A–Z |
 
 ## 14. Stadion 3D
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Widok stadionu i zwiedzanie (`three/Stadion3DWidok.tsx`, `ui/WidokStadionu.tsx`, `three/zwiedzanie`, `ui/stadion2d`) | częściowo | brak | zwiedzanie i „mój stadion” | 2.0.6 |
-| Stadion w meczu (`three/stadion3d.ts`, `trybuny3d.ts`, `otoczenieMeczu`, `sponsorzyStadionu3d.ts`) | tak | brak | razem z meczem | 2.0.3 |
+| Widok stadionu i zwiedzanie (`three/Stadion3DWidok.tsx`, `ui/WidokStadionu.tsx`, `three/zwiedzanie`, `ui/stadion2d`) | częściowo | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Stadion 3D” — `Stadion3DWidok`) | nic | A–Z |
+| Stadion w meczu (`three/stadion3d.ts`, `trybuny3d.ts`, `otoczenieMeczu`, `sponsorzyStadionu3d.ts`) | tak | działa (`three/Mecz3D` w `ui/MeczNaZywo.tsx`) | nic | A–Z |
 | Budowy, projekt trybuny, układ trybun (`budowy.ts`, `budowaGra.ts`, `projektTrybuny.ts`, `ukladTrybun.ts`, `ui/Budowy.tsx`) | nie (decyzje klubu) | działa (w tle) | nie dotyczy | — |
 | Reklamy stadionu (`reklamyStadionu/`) | nie (decyzje) | działa (w tle) | widoczne w meczu 3D | 2.0.3 |
-| Ośrodek treningowy 3D (`osrodek/`, `three/BazaTreningowa3D.tsx`, `three/osrodek`) | tak (tu trenuje) | brak | baza treningowa z perspektywy zawodnika | 2.0.1 |
+| Ośrodek treningowy 3D (`osrodek/`, `three/BazaTreningowa3D.tsx`, `three/osrodek`) | tak (tu trenuje) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Ośrodek treningowy” — `BazaTreningowa3D` + `LegendaBazy`; trening na żywo w ośrodku) | nic | A–Z |
 | Bezpieczeństwo imprez (`bezpieczenstwo.ts`) | nie | działa (w tle) | nie dotyczy | — |
 
 ## 15. Mecz na żywo i 3D
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Mecz na żywo (`meczNaZywo.ts`, `ui/MeczNaZywo.tsx`) | tak | brak (`s.meczLive` nigdy nie jest ustawiane) | tryb „z oczu zawodnika”: decyzje w akcjach, tablica | 2.0.3 |
-| Mecz 3D (`three/Mecz3D.tsx`, `silnikSymulacja3d.ts`, `zawodnik3d.ts`, `modelPilkarza.ts`, `fizykaPilki.ts`, `zywePostacie`) | tak | brak | kamera za zawodnikiem | 2.0.3 |
+| Mecz na żywo (`meczNaZywo.ts`, `ui/MeczNaZywo.tsx`) | tak | działa (`karieraZawodnika/dzien.ts: meczDniaNaZywo` + `ui/MeczNaZywo.tsx`; drużynę prowadzi trener AI — `meczNaZywo.ts: decydujeGracz`) | nic | A–Z |
+| Mecz 3D (`three/Mecz3D.tsx`, `silnikSymulacja3d.ts`, `zawodnik3d.ts`, `modelPilkarza.ts`, `fizykaPilki.ts`, `zywePostacie`) | tak | działa (`three/Mecz3D` w `ui/MeczNaZywo.tsx`) | nic | A–Z |
 | Generator akcji: SFG, VAR, błędy (`generatorAkcji/`) | tak | działa (silnik w tle) | wykonawca SFG widoczny | 2.0.3 |
 | Silnik symulacji i mecze tła (`silnikSymulacja/`, `mecz.ts`) | tak | działa | nic | — |
-| Realizm meczu: ławka live, sędziowie live, analiza (`realizmMeczu/`) | tak | brak | razem z meczem | 2.0.3 |
-| Taktyka, role i instrukcje (`taktyka.ts`, `generatorTaktyki/` w tym `role.ts`, `sfg.ts`, `odprawa.ts`) | tak | częściowo: asystent AUTO ustala skład; rola, instrukcje indywidualne i wykonawcy SFG są niewidoczne | pokazać rolę i SFG w „Decyzji trenera” (2.0.0); pełna odprawa w 2.0.1 | 2.0.0 |
-| Sędziowie (`generatorSedziow/`, `obsadaSedziowska.ts`, `three/sedziowie3d.ts`) | tak | częściowo (obsada w tle, brak w raporcie) | sędzia w raporcie meczu | 2.0.0 |
-| Derby (`derby.ts`) | tak | częściowo (wpływ w tle, raport bez oznaczenia) | oznaczenie derbów w meczach | 2.0.0 |
-| Szybki mecz z menu (`ui/SzybkiMecz.tsx`) | nie (tryb poza karierą) | brak | nie dotyczy | — |
-| Profil trenera rywala (`menu/ProfilTreneraRywala.tsx`) | nie | brak | nie dotyczy | — |
+| Realizm meczu: ławka live, sędziowie live, analiza (`realizmMeczu/`) | tak | działa (`realizmMeczu/` w `ui/MeczNaZywo.tsx`: ławka, sędziowie, analiza) | nic | A–Z |
+| Taktyka, role i instrukcje (`taktyka.ts`, `generatorTaktyki/` w tym `role.ts`, `sfg.ts`, `odprawa.ts`) | tak | działa (rola i pozycja w decyzji trenera `szatnia/decyzja.ts`; taktyka, zmiany i mowy podejmuje trener AI w `meczNaZywo.ts`) | nic | A–Z |
+| Sędziowie (`generatorSedziow/`, `obsadaSedziowska.ts`, `three/sedziowie3d.ts`) | tak | działa (sędzia w protokole `ui/zawodnik/RaportMeczuZawodnika.tsx`; sędziowie live w meczu na żywo) | nic | A–Z |
+| Derby (`derby.ts`) | tak | działa (`derby.ts` — oznaczenie w raporcie meczu `selektory.ts: derbyMeczu` i w meczu na żywo) | nic | A–Z |
+| Szybki mecz z menu (`ui/SzybkiMecz.tsx`) | nie (tryb poza karierą) | nie dotyczy | tryb z menu (towarzyski mecz dowolnych drużyn), nie część kariery | — |
+| Profil trenera rywala (`menu/ProfilTreneraRywala.tsx`) | nie | działa (`ui/WidokKlubu.tsx` → `menu/ProfilTreneraRywala` z tabeli i „Świat”) | nic | A–Z |
 
 ## 16. Transmisja i oprawa
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Transmisja i komentarz (`generatorTransmisji/`, `ui/transmisja/kadry`, `three/tv`) | tak (komentator mówi o zawodniku) | brak | razem z meczem | 2.0.3 |
-| Oprawa TV i rozgrywek, grafika TV (`realizmMeczu/oprawaTV`, `oprawaRozgrywek`, `grafikaTV.ts`) | tak | brak | razem z meczem | 2.0.3 |
-| Spiker zawodów (`spiker/`) | tak (zapowiedź nazwiska) | brak | razem z meczem | 2.0.3 |
-| Hymn UEFA (`ui/hymnUefa.ts`) | tak | brak | razem z meczem UEFA | 2.0.3 |
+| Transmisja i komentarz (`generatorTransmisji/`, `ui/transmisja/kadry`, `three/tv`) | tak (komentator mówi o zawodniku) | działa (`generatorTransmisji/` w `ui/MeczNaZywo.tsx`) | nic | A–Z |
+| Oprawa TV i rozgrywek, grafika TV (`realizmMeczu/oprawaTV`, `oprawaRozgrywek`, `grafikaTV.ts`) | tak | działa (`realizmMeczu/oprawaTV` w `ui/MeczNaZywo.tsx`) | nic | A–Z |
+| Spiker zawodów (`spiker/`) | tak (zapowiedź nazwiska) | działa (mecz na żywo `ui/MeczNaZywo.tsx`) | nic | A–Z |
+| Hymn UEFA (`ui/hymnUefa.ts`) | tak | działa (`ui/hymnUefa.ts` — leniwie w `ui/MeczNaZywo.tsx` przy meczu europejskim) | nic | A–Z |
 
 ## 17. Kibice
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Kibice, oprawy, flagi, przyśpiewki, zadyma (`kibice.ts`, `oprawy.ts`, `flagi.ts`, `flagiRealne.ts`, `przyspiewki.ts`, `zadyma.ts`, `generatorKibicow/`, `akcjeKatalog.ts`) | tak (przyśpiewka o zawodniku) | częściowo (w tle, niewidoczne) | widoczne z boiska | 2.0.3 |
-| Popularność zawodnika wśród kibiców | tak | brak (jest tylko `s.zaufanieKibicow` trenera) | nowy wskaźnik popularności | 2.0.4 |
+| Kibice, oprawy, flagi, przyśpiewki, zadyma (`kibice.ts`, `oprawy.ts`, `flagi.ts`, `flagiRealne.ts`, `przyspiewki.ts`, `zadyma.ts`, `generatorKibicow/`, `akcjeKatalog.ts`) | tak (przyśpiewka o zawodniku) | działa (`kibice.ts`, `oprawy.ts`, `przyspiewki.ts`, `zadyma.ts` w `ui/MeczNaZywo.tsx`; decyzje przy zadymie podejmuje klub — przyciski ukryte) | nic | A–Z |
+| Popularność zawodnika wśród kibiców | tak | czeka na 1.10 | popularność i pamięć kibiców — łatka kibiców 1.10 | 1.10 |
 | Pamięć kibiców (`trudnosc/smaczki.ts: pamiecKibicow`) | częściowo | działa (na trenera AI) | wersja dla zawodnika | 2.0.4 |
 
 ## 18. Sponsorzy i finanse
@@ -235,9 +238,9 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Sponsorzy klubu (`generatorSponsorow/`, `ui/Sponsorzy.tsx`) | nie (decyzje klubu) | działa (w tle) | nie dotyczy | — |
-| Sponsor osobisty zawodnika | tak | brak | umowy osobiste (wizerunek, buty) | 2.0.4 |
+| Sponsor osobisty zawodnika | tak | czeka na 2.0.4 | umowy osobiste razem z kontraktami (`engine/kontrakty`) | 2.0.4 |
 | Finanse klubu, księga, budżet zarządu (`generatorFinansow/`, `ksiegaFinansow/`, `budzetZarzadu.ts`, `ui/Finanse.tsx`, `RachunekSezonu`, `StrukturaBudzetu`) | nie | działa (w tle) | nie dotyczy | — |
-| Finanse osobiste: pensja, premie, zwrot kosztów amatora | tak | brak (pensja 0; przepis o zwrocie wydatków bez mechaniki) | portfel zawodnika | 2.0.2 |
+| Finanse osobiste: pensja, premie, zwrot kosztów amatora | tak | czeka na 2.0.4 | pensja, premie i wydatki z kontraktu zawodnika (`engine/kontrakty`) | 2.0.4 |
 | Sklep kibica: zarządzanie (`sklepKibica/`, `ui/sklepKibica`) | nie | działa (w tle) | nie dotyczy | — |
 | Dotacja gminy (`zywySwiat.dotacjaGminy`) | nie | działa (w tle) | nie dotyczy | — |
 
@@ -246,45 +249,45 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
 | Trening klubowy: fokus, intensywność, mikrocykl (`trening.ts`, `generatorTreningu/`) | tak | działa (zajęcia drużyny naliczane, auto-fokus) | pokazać fokus trenera w „Tydzień” | 2.0.0 |
-| Trening indywidualny 1:1 (`trening.ts: ustawTreningIndywidualny` oraz kopia `karieraZawodnika/trening.ts`) | tak | częściowo (własna kopia, bez limitu, z `Math.random`) | przepiąć na wspólny mechanizm z limitem | 2.0.0 |
-| Nauka nowej pozycji (`trening.ts: ustawNaukePozycji`) | tak | brak | akcja w „Tydzień” | 2.0.0 |
-| Trening na żywo 3D (`treningLive.ts`, `ui/TreningNaZywo.tsx`, `three/Cwiczenia3D.tsx`, `ui/trening/ZakladkiTreningu.tsx`) | tak | brak | trening z perspektywy zawodnika | 2.0.1 |
+| Trening indywidualny 1:1 (`trening.ts: ustawTreningIndywidualny` oraz kopia `karieraZawodnika/trening.ts`) | tak | działa (`karieraZawodnika/trening.ts` — wspólny limit i ryzyko urazu `kontuzjaTreningowa`, deterministyczna losowość) | nic | A–Z |
+| Nauka nowej pozycji (`trening.ts: ustawNaukePozycji`) | tak | działa (`szatnia/prosby.ts` → `trening.ts: ustawNaukePozycji` — prośba do trenera w „Szatni”) | nic | A–Z |
+| Trening na żywo 3D (`treningLive.ts`, `ui/TreningNaZywo.tsx`, `three/Cwiczenia3D.tsx`, `ui/trening/ZakladkiTreningu.tsx`) | tak | działa (`ui/TreningNaZywo.tsx` — przycisk „Trening” w `ui/zawodnik/KarieraZawodnika.tsx`; zajęcia prowadzi trener AI, wynik przez `s.treningLive`) | nic | A–Z |
 | Etapy szkolenia PZPN (`generatorTreningu/szkoleniePzpn`) | tak (akademia) | działa (w tle) | nic | — |
 
 ## 20. Akademia
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Akademia rozszerzona: szkoła, rodzina, testy motoryczne, wiek biologiczny, ścieżka rozwoju (`akademia/zawodnik.ts`, `akademia/tydzien.ts`) | tak | częściowo: `tydzienAkademii` działa na zawodniku w tle, nic nie jest widoczne | karta wychowanka (`ui/akademia/KartaWychowanka.tsx`) w profilu | 2.0.0 |
-| Agenci podbierający juniorów (`akademia/umowy.ts: tydzienAgentow`) | tak | częściowo: działa, strażnik cofa skutki | agent jako wydarzenie i decyzja | 2.0.2 |
-| Umowy akademii: umowa szkoleniowa, pierwszy kontrakt z ceremonią, rozmowa z rodzicami (`akademia/umowy.ts`) | tak | brak (KZ ma równoległe `kz.umowa`) | przepiąć `kz.umowa` na `akademia/umowy` | 2.0.2 |
+| Akademia rozszerzona: szkoła, rodzina, testy motoryczne, wiek biologiczny, ścieżka rozwoju (`akademia/zawodnik.ts`, `akademia/tydzien.ts`) | tak | działa (`ui/akademia/KartaWychowanka.tsx` w profilu juniora) | nic | A–Z |
+| Agenci podbierający juniorów (`akademia/umowy.ts: tydzienAgentow`) | tak | czeka na 2.0.4 | agent jako decyzja zawodnika — razem z umowami (`engine/kontrakty`) | 2.0.4 |
+| Umowy akademii: umowa szkoleniowa, pierwszy kontrakt z ceremonią, rozmowa z rodzicami (`akademia/umowy.ts`) | tak | czeka na 2.0.4 | umowa szkoleniowa i pierwszy kontrakt w `engine/kontrakty` | 2.0.4 |
 | Certyfikacja i finanse akademii (`akademia/certyfikacja.ts`, `akademia/finanse.ts`) | nie (klub) | działa (w tle) | nie dotyczy (gwiazdki akademii w kreatorze: patrz duplikaty) | — |
-| Ekran akademii (`ui/Akademia.tsx`, `ui/akademia/Widoki.tsx`) | częściowo (koledzy z rocznika) | brak | odczyt składu U-17 i U-19 | 2.0.0 |
+| Ekran akademii (`ui/Akademia.tsx`, `ui/akademia/Widoki.tsx`) | częściowo (koledzy z rocznika) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Akademia”, `ui/Akademia.tsx` na kopii) | nic | A–Z |
 
 ## 21. Transfery i kontrakty
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Rynek transferowy (`transfery.ts`, `generatorRynku/`, `rynekGracza.ts`, `rynekTransferowy/`, `rynekRealia.ts`) | tak | częściowo, zablokowane: oferty za zawodnika są usuwane (`pilnujSwiata`), strażnik cofa przejścia | oferty, decyzja zawodnika, przejście przez `przeniesDoKlubu` | 2.0.2 |
-| Kontrakt zawodowy (`swiat.ts: kontraktTyp, pensjaDla`) | tak | brak (wymuszony amator, `hakKontraktu` to tylko informacja) | negocjacje kontraktu | 2.0.2 |
-| Wypożyczenia | tak | brak (kasowane przez strażnika) | wypożyczenie | 2.0.2 |
-| Agent zawodnika (`z.agent`) | tak | brak (kreator kasuje `z.agent`) | wybór agenta | 2.0.2 |
-| Testy w innych klubach (`testy.ts`) | tak (amator) | brak (`z.test` kasowane) | zaproszenia na testy | 2.0.2 |
-| Rejestr i historia transferów (`rejestrTransferow.ts`, `ui/HistoriaTransferow.tsx`) | tak | częściowo (`przeniesDoKlubu` woła `przejscieDoKlubu`, bez wpisu w rejestrze) | wpis w rejestrze | 2.0.2 |
-| Numer po transferze (`koszulkaTransferu.ts`) | tak | brak | wybór numeru po przejściu | 2.0.2 |
-| Klauzula odstępnego (`z.klauzula`) | tak | brak (kasowana) | w kontrakcie | 2.0.2 |
-| Negocjacje (`ui/NegocjacjePanel.tsx`) | tak | brak | przy kontrakcie | 2.0.2 |
+| Rynek transferowy (`transfery.ts`, `generatorRynku/`, `rynekGracza.ts`, `rynekTransferowy/`, `rynekRealia.ts`) | tak | czeka na 2.0.4 | oferty i decyzje zawodnika — `engine/kontrakty` (wartość rynkowa już widoczna w profilu) | 2.0.4 |
+| Kontrakt zawodowy (`swiat.ts: kontraktTyp, pensjaDla`) | tak | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
+| Wypożyczenia | tak | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
+| Agent zawodnika (`z.agent`) | tak | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
+| Testy w innych klubach (`testy.ts`) | tak (amator) | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
+| Rejestr i historia transferów (`rejestrTransferow.ts`, `ui/HistoriaTransferow.tsx`) | tak | czeka na 2.0.4 | wpis transferu zawodnika do rejestru razem z transferami; historia klubu już w „Świat” → „Historia transferów” | 2.0.4 |
+| Numer po transferze (`koszulkaTransferu.ts`) | tak | czeka na 2.0.4 | `koszulkaTransferu.ts` przy transferze zawodnika | 2.0.4 |
+| Klauzula odstępnego (`z.klauzula`) | tak | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
+| Negocjacje (`ui/NegocjacjePanel.tsx`) | tak | czeka na 2.0.4 | `engine/kontrakty` | 2.0.4 |
 | Wartość rynkowa (`swiat.wartosc`) | tak | działa | nic | — |
-| Skauting (`skauting.ts`, `skautingZlecenia/`, `ui/SiecSkautow.tsx`, `ui/Scouting.tsx`) | częściowo (skauci obserwują zawodnika) | brak | „obserwują Cię skauci klubu X” | 2.0.2 |
-| ITC (`extranet.ts`) | tak (przy wyjeździe za granicę) | brak | przy transferze zagranicznym | 2.0.2 |
+| Skauting (`skauting.ts`, `skautingZlecenia/`, `ui/SiecSkautow.tsx`, `ui/Scouting.tsx`) | częściowo (skauci obserwują zawodnika) | nie dotyczy | skauting zleca klub; zawodnik nie prowadzi sieci skautów (oferty dla zawodnika — 2.0.4) | — |
+| ITC (`extranet.ts`) | tak (przy wyjeździe za granicę) | czeka na 2.0.4 | ITC przy transferze zagranicznym zawodnika | 2.0.4 |
 
 ## 22. Sztab
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Sztab i personel (`sztab.ts`, `generatorSztabu/`, `ui/Sztab.tsx`, `ui/sztab/PersonelKlubu.tsx`) | tak (fizjo, trener przygotowania, analityk) | częściowo (wpływa na rozwój i urazy w tle, niewidoczny) | ludzie sztabu z perspektywy zawodnika | 2.0.1 |
+| Sztab i personel (`sztab.ts`, `generatorSztabu/`, `ui/Sztab.tsx`, `ui/sztab/PersonelKlubu.tsx`) | tak (fizjo, trener przygotowania, analityk) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Sztab”) | nic | A–Z |
 | Trener AI i decyzja o składzie (`karieraZawodnika/trener.ts`, `s.trener`) | tak | działa (2.0.1: seniorzy przez wspólne `engine/szatnia/decyzja.ts: decyzjaSkladu` — ten sam tekst co u menedżera; minuty, rola w sezonie, rotacja, obietnica) | realne zmiany trenera (dziś zablokowane, patrz ryzyka) | później |
-| Profil trenera i charakter (`ui/ProfilTrenera.tsx`, `trenerProfil.ts`, `charakter.ts`) | tak (styl trenera AI) | brak | profil trenera w KZ | 2.0.1 |
+| Profil trenera i charakter (`ui/ProfilTrenera.tsx`, `trenerProfil.ts`, `charakter.ts`) | tak (styl trenera AI) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Profil trenera” — `ProfilTrenera`; charakter trenera steruje mową w `meczNaZywo.ts: mowaTreneraAI`) | nic | A–Z |
 | Kontrakt trenera, zarząd, cele zarządu (`ui/KontraktTrenera.tsx`, `celeZarzadu.ts`) | nie | działa, ale wymuszane przez `pilnujSwiata` | rozluźnić wymuszanie | 2.0.1 |
 | Licencje trenerskie, oferty pracy (`licencje.ts`, `ofertyPracy.ts`, `ui/OfertyPracy.tsx`) | nie (do końca kariery) | działa (na trenera AI) | ścieżka trenerska po karierze | 2.0.5 |
 
@@ -294,18 +297,18 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 |---|---|---|---|---|
 | Autozapis, sloty, wczytanie (`ui/zapis.ts`, `ui/WczytajGre.tsx`) | tak | działa (osobne klucze `zawodnik-*`) | nic | — |
 | Migracja zapisu (`karieraZawodnika/migracja.ts`) | tak | działa | nic | — |
-| Eksport do pliku (`ui/ZapiszGre.tsx`) | tak | częściowo (import działa, eksportu z KZ brak) | podpiąć `ZapiszGre` | 2.0.0 |
-| Ustawienia grafiki i motywu (`ui/Grafika.tsx`, `ds/autoJakosc.ts`, `leniwe/grafika.ts`, `motyw.ts` ze znakiem wodnym) | tak | brak (dostęp jest tylko w „Więcej” menedżera) | panel ustawień w KZ | 2.0.0 |
-| Raport integralności (`ui/RaportIntegralnosci.tsx`) | nie (narzędzie diagnostyczne; tester KZ liczy `kz.odtworzenia`) | brak | nie dotyczy | — |
+| Eksport do pliku (`ui/ZapiszGre.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Zapisz jako…” — `ZapiszGre`) | nic | A–Z |
+| Ustawienia grafiki i motywu (`ui/Grafika.tsx`, `ds/autoJakosc.ts`, `leniwe/grafika.ts`, `motyw.ts` ze znakiem wodnym) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Grafika” — `UstawieniaGrafiki`) | nic | A–Z |
+| Raport integralności (`ui/RaportIntegralnosci.tsx`) | nie (narzędzie diagnostyczne; tester KZ liczy `kz.odtworzenia`) | działa (`ui/WydzialDyscypliny.tsx` → `RaportIntegralnosci` w „Świat” → „Wydział gier”) | nic | A–Z |
 
 ## 24. Poziomy trudności
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Poziom trudności (`trudnosc/`, `ui/trudnosc/WyborTrudnosci`) | tak | brak: kreator nie pyta, `trudnoscDzien` działa na trenera AI | trudność zawodnika: cierpliwość trenera, konkurencja, tempo rozwoju | 2.0.1 |
-| Osiągnięcia (`osiagniecia.ts`, `ui/Osiagniecia.tsx`) | tak | brak dla zawodnika; osiągnięcia trenera naliczają się w zapisie KZ (`sezon.ts:1448`) | osobny zestaw osiągnięć zawodnika | 2.0.6 |
-| Wyzwania i tryby (`wyzwania.ts`, `tryby.ts`, `ui/Wyzwania.tsx`) | częściowo | brak | scenariusze zawodnika | 2.0.6 |
-| Hot-seat (`hotseat/`, `ui/GraWieloosobowa.tsx`, `ui/TuraHotseat.tsx`) | częściowo | brak | kilku zawodników na jednym urządzeniu | 2.0.6 |
+| Poziom trudności (`trudnosc/`, `ui/trudnosc/WyborTrudnosci`) | tak | czeka na 1.12 | wybór trudności w kreatorze zawodnika — łatka kreatorów 1.12 | 1.12 |
+| Osiągnięcia (`osiagniecia.ts`, `ui/Osiagniecia.tsx`) | tak | działa (`osiagniecia.ts: OSIAGNIECIA_ZAWODNIKA` — ten sam mechanizm; w „Gablocie” `ui/zawodnik/KarieraZawodnika.tsx` i w dzienniku) | nic | A–Z |
+| Wyzwania i tryby (`wyzwania.ts`, `tryby.ts`, `ui/Wyzwania.tsx`) | częściowo | nie dotyczy | wyzwania menedżerskie (budżet, ratowanie klubu) dotyczą trenera | — |
+| Hot-seat (`hotseat/`, `ui/GraWieloosobowa.tsx`, `ui/TuraHotseat.tsx`) | częściowo | nie dotyczy | gra wieloosobowa przy jednym urządzeniu — tryb menedżera | — |
 
 ## 25. UI i nawigacja
 
@@ -314,45 +317,45 @@ Inwentaryzacja tylko do odczytu, nic nie było edytowane ani uruchamiane.
 | Menu główne dwóch trybów (`ui/MenuGlowne.tsx`, `App.tsx`) | tak | działa | nic | — |
 | Kreator zawodnika (`ui/zawodnik/KreatorZawodnika.tsx`) | tak | działa | wspólny wybór regionu (patrz Świat) | — |
 | Ekran KZ z 5 zakładkami (`ui/zawodnik/KarieraZawodnika.tsx`) | tak | działa | nic | — |
-| Boczny pasek na komputerze, skróty 1–6, swipe, chowany pasek (`App.tsx: BocznyPasek, PasekZakladek, ObszarZChowanymPaskiem, PrzejscieZakladki`) | tak | brak | ta sama rama nawigacji dla KZ | 2.0.0 |
-| Nagłówek ze sceną 3D (`tlo3d/ScenaNaglowka.tsx`, `NaglowekKlubu`) | tak | brak | podpiąć | 2.0.0 |
+| Boczny pasek na komputerze, skróty 1–6, swipe, chowany pasek (`App.tsx: BocznyPasek, PasekZakladek, ObszarZChowanymPaskiem, PrzejscieZakladki`) | tak | działa (`ui/ds/uklad.tsx: BocznyPasek` i skróty 1–7 w `ui/zawodnik/KarieraZawodnika.tsx`) | nic | A–Z |
+| Nagłówek ze sceną 3D (`tlo3d/ScenaNaglowka.tsx`, `NaglowekKlubu`) | tak | działa (`ui/tlo3d/ScenaNaglowka.tsx` w `ui/zawodnik/KarieraZawodnika.tsx` na komputerze) | nic | A–Z |
 | Klimat, motyw klubu, kurtyna przejść (`ds/klimat.ts`, `motyw.ts`, `App.tsx: motywKariery`) | tak | działa | nic | — |
-| Hub „Więcej” (`ui/Wiecej.tsx`) | tak | brak odpowiednika | hub KZ z ekranami do odczytu (puchary, ligi, reprezentacje, przepisy, encyklopedia, muzyka, ustawienia, autorzy) | 2.0.0 |
-| Panel dnia, karta dnia, przejście dnia (`ui/PanelDnia.tsx`, `ui/KartaDnia.tsx`, `ui/PrzejscieDnia.tsx`) | tak | częściowo (KZ ma własną funkcję `KartaDnia`, ta sama nazwa co plik `ui/KartaDnia.tsx`) | użyć wspólnych komponentów | 2.0.0 |
-| Podsumowanie sezonu (`podsumowanie.ts`, `ui/PodsumowanieSezonu.tsx`) | tak | brak (tylko wpis w dzienniku) | plansze sezonu ligi oraz plansza zawodnika | 2.0.0 |
-| Zdjęcie drużyny (`zdjeciaDruzyny.ts`, `ui/ZdjecieDruzyny.tsx: GaleriaZdjec`) | tak (jest na zdjęciu) | brak | podpiąć galerię | 2.0.0 |
-| Karta kolekcjonerska i album (`karty.ts`, `ui/KartaKolekcjonerska.tsx`, `ui/AlbumKart.tsx`) | tak | brak | karta zawodnika w profilu | 2.0.0 |
-| Biografia (`generatorKarier/`, `ui/BiografiaZawodnika.tsx`) | tak | częściowo: `zapewnijBiografie` generuje zawodnikowi zmyśloną przeszłość, niewidoczną i niespójną z kreatorem | biografia z danych kreatora i z kariery, podpiąć widok | 2.0.0 |
+| Hub „Więcej” (`ui/Wiecej.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx` — zakładka „Świat”) | nic | A–Z |
+| Panel dnia, karta dnia, przejście dnia (`ui/PanelDnia.tsx`, `ui/KartaDnia.tsx`, `ui/PrzejscieDnia.tsx`) | tak | działa (karta dnia, „Dalej”, „Na żywo”, „Trening” w `ui/zawodnik/KarieraZawodnika.tsx`; dzień = `dzien.ts: dalejDzien`) | nic | A–Z |
+| Podsumowanie sezonu (`podsumowanie.ts`, `ui/PodsumowanieSezonu.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Podsumowanie sezonu” — `PodsumowanieSezonu`) | nic | A–Z |
+| Zdjęcie drużyny (`zdjeciaDruzyny.ts`, `ui/ZdjecieDruzyny.tsx: GaleriaZdjec`) | tak (jest na zdjęciu) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Zdjęcia drużyny”) | nic | A–Z |
+| Karta kolekcjonerska i album (`karty.ts`, `ui/KartaKolekcjonerska.tsx`, `ui/AlbumKart.tsx`) | tak | działa (`ui/KartaKolekcjonerska.tsx` w profilu; „Świat” → „Album kart”) | nic | A–Z |
+| Biografia (`generatorKarier/`, `ui/BiografiaZawodnika.tsx`) | tak | działa (`ui/BiografiaZawodnika.tsx` w profilu; kotwica z kreatora `generatorKarier/biografia.ts: kotwicaZKreatora`) | nic | A–Z |
 | Dziennik (`dziennik.ts`, `ui/Dziennik.tsx`) | tak | działa (własny `kz.dziennik`) | scalić z momentami kariery z `dziennik.ts` | 2.0.0 |
-| Profil zawodnika menedżera (`ui/ProfilZawodnika.tsx`) | tak | częściowo (KZ ma własny profil) | reuse w trybie tylko do odczytu (bez akcji menedżera) | 2.0.0 |
-| Autorzy zdjęć i licencje (`ui/AutorzyZdjec.tsx`) | tak (wymóg licencji) | brak w KZ | podpiąć | 2.0.0 |
-| Samouczek (`ui/Samouczek.tsx`) | tak | brak | samouczek KZ | 2.0.6 |
-| Edytory (`ui/EdytorZawodnika.tsx`, `ui/EdytorKlubu.tsx`) | częściowo | brak (słusznie: chroni przed oszukiwaniem) | ewentualnie jako opcja | 2.0.6 |
-| Biuro trenera 3D w menu (`menu/BiuroTrenera3D.tsx`) | częściowo | brak | „pokój zawodnika” | 2.0.6 |
+| Profil zawodnika menedżera (`ui/ProfilZawodnika.tsx`) | tak | działa (`ui/ProfilZawodnika.tsx` — „Pełna karta” na kopii stanu) | nic | A–Z |
+| Autorzy zdjęć i licencje (`ui/AutorzyZdjec.tsx`) | tak (wymóg licencji) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Licencje i autorzy zdjęć”) | nic | A–Z |
+| Samouczek (`ui/Samouczek.tsx`) | tak | działa (`ui/Samouczek.tsx` z planszami `KROKI_ZAWODNIKA`) | nic | A–Z |
+| Edytory (`ui/EdytorZawodnika.tsx`, `ui/EdytorKlubu.tsx`) | częściowo | nie dotyczy | edytory bazy (zawodnik, klub) to narzędzia menedżera; zawodnik ma edytor wyglądu | — |
+| Biuro trenera 3D w menu (`menu/BiuroTrenera3D.tsx`) | częściowo | nie dotyczy | biuro trenera — zawodnik nie ma biura (ma szatnię) | — |
 | Ekran ładowania i ciekawostki (`ui/EkranLadowania.tsx`, `menu/ciekawostkiLadowania.ts`) | tak | działa | nic | — |
 
 ## 26. Dźwięk i głos
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Muzyka (`ui/muzyka.ts`, `ui/Odtwarzacz.tsx`) | tak | częściowo (gra globalnie, w KZ nie ma odtwarzacza ani ustawień) | podpiąć `Odtwarzacz` | 2.0.0 |
-| Ustawienia dźwięku (`ui/dzwiek/UstawieniaDzwieku.tsx`) | tak | brak | podpiąć | 2.0.0 |
+| Muzyka (`ui/muzyka.ts`, `ui/Odtwarzacz.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Muzyka i dźwięk” — `Odtwarzacz`) | nic | A–Z |
+| Ustawienia dźwięku (`ui/dzwiek/UstawieniaDzwieku.tsx`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Muzyka i dźwięk” — `UstawieniaDzwieku`) | nic | A–Z |
 | Dźwięki interfejsu (`ui/dzwiek/efekty.ts`, `muzyka.ts`) | tak | działa (przez wspólne komponenty) | nic | — |
-| Dźwięk meczu, dźwięk przestrzenny (`dzwiek/dzwiekMeczu.ts`, `three/dzwiek.ts`, `leniwe/dzwiekPrzestrzenny.ts`) | tak | brak | razem z meczem | 2.0.3 |
-| Głosy postaci i generator głosów (`ui/glosy/`, `three/glos.ts`) | tak (głos zawodnika i trenera) | brak | głos zawodnika w wywiadach | 2.0.4 |
+| Dźwięk meczu, dźwięk przestrzenny (`dzwiek/dzwiekMeczu.ts`, `three/dzwiek.ts`, `leniwe/dzwiekPrzestrzenny.ts`) | tak | działa (`dzwiek/dzwiekMeczu`, `leniwe/dzwiekPrzestrzenny` w `ui/MeczNaZywo.tsx`) | nic | A–Z |
+| Głosy postaci i generator głosów (`ui/glosy/`, `three/glos.ts`) | tak (głos zawodnika i trenera) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Głosy” — `GeneratorGlosow`; głosy w meczu na żywo) | nic | A–Z |
 
 ## 27. Inne
 
 | Element | Dotyczy zawodnika? | Stan w KZ | Co trzeba zrobić | Łatka |
 |---|---|---|---|---|
-| Reżyser wydarzeń (`generatorWydarzen/`, `ui/DecyzjeRezysera.tsx`) | częściowo (afery z udziałem zawodników) | częściowo: działa w tle, decyzje dla menedżera bez odpowiedzi | dramaturgia wokół zawodnika | 2.0.4 |
-| Wydarzenia z życia zawodników (`generatorKarier: wydarzeniaZycia`) | tak | częściowo: zmieniają morale i formę zawodnika bez jego decyzji (`pilnujSwiata` usuwa tylko nieobecność) | decyzje życiowe gracza | 2.0.6 |
-| Koniec kariery: emerytura (`sezon.ts: konczyKariere`) | tak | brak: silnik może „zakończyć karierę” zawodnika, a strażnik go przywraca (kariera bez końca) | koniec kariery z decyzją, pożegnanie | 2.0.5 |
-| Przejście w trenera w tym samym świecie (`sezon.ts: rozpocznijKariere`, `licencje.ts`) | tak (domknięcie „jednej gry”) | brak | po karierze: kursy licencyjne i oferta pracy | 2.0.5 |
-| Legenda klubu, wpis do encyklopedii po karierze | tak | brak | podsumowanie kariery | 2.0.5 |
+| Reżyser wydarzeń (`generatorWydarzen/`, `ui/DecyzjeRezysera.tsx`) | częściowo (afery z udziałem zawodników) | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Wokół klubu” — `DecyzjeRezysera`) | nic | A–Z |
+| Wydarzenia z życia zawodników (`generatorKarier: wydarzeniaZycia`) | tak | działa (`generatorKarier/` — ten sam generator co dla każdego zawodnika; wpisy z nazwiskiem w dzienniku `engine/karieraZawodnika/dzien.ts`) | nic | A–Z |
+| Koniec kariery: emerytura (`sezon.ts: konczyKariere`) | tak | czeka na 2.0.5 | pełny koniec kariery `engine/koniecKariery` (dziś przycisk „Zakończ karierę” w Dzienniku) | 2.0.5 |
+| Przejście w trenera w tym samym świecie (`sezon.ts: rozpocznijKariere`, `licencje.ts`) | tak (domknięcie „jednej gry”) | czeka na 2.0.5 | `engine/koniecKariery` | 2.0.5 |
+| Legenda klubu, wpis do encyklopedii po karierze | tak | czeka na 2.0.5 | `engine/koniecKariery` (wpis do muzeum i encyklopedii) | 2.0.5 |
 | Piłka kobieca w tle (`pilkaKobieca/`) | nie | działa (w tle) | nie dotyczy | — |
 | Osoby generowane, odmiana, nazwy lig (`osobyGenerowane/`, `odmiana.ts`, `nazwaLigiTekst.ts`) | tak (teksty) | działa | nic | — |
-| Teksty bez źródeł (`bezZrodel.ts`) | tak | częściowo: UI KZ pokazuje źródła przepisów (uchwały, paragrafy) i „Futbolowa Wycena (serwis fikcyjny)” | usunąć źródła z tekstów dla gracza | 2.0.0 |
+| Teksty bez źródeł (`bezZrodel.ts`) | tak | działa (`bezZrodel.ts` w ekranach KZ; pilnuje strażnik bez źródeł) | nic | A–Z |
 
 ---
 
@@ -399,6 +402,37 @@ Testy: `scripts/latka201/test_rozmowy.ts` sprawdza szatnię (100 000 rozmów, pa
 - Rozmowy ze sztabem i fizjo w karierze zawodnika → 2.0.3. Silnik i strażnik są wspólne, brakuje ekranu po stronie zawodnika.
 - Teksty świata (prasa, społeczność, kibice w `generatorSpolecznosci`, `generatorZywegoSwiata/prasa`) to wpisy świata, a nie rozmowy. Mają własne generatory z pamięcią; jeśli zajdzie potrzeba, przejście na rejestr w 2.0.4.
 - Wydarzenia klubu (`generatorWydarzen`, `generatorZyciaKlubu`) to decyzje z opisem, a nie dialog. Bez zmian.
+
+## Łatka „Parytet A–Z”: co domknięto
+
+137 wierszy „brak/częściowo” (88 brak, 49 częściowo) → **106 działa**, 7 nie dotyczy, 24 czeka na łatki równoległe
+(2.0.4: 16, 2.0.5: 3, 1.10: 2, 1.12: 3). Najważniejsze podpięcia:
+
+* **Mecz na żywo** (`engine/karieraZawodnika/dzien.ts: meczDniaNaZywo`, `zapiszMeczNaZywoZawodnika`): ten sam `ui/MeczNaZywo.tsx`, `PrzedMeczem` (szatnia 3D, mowa trenera AI), Mecz 3D, transmisja, spiker, oprawa TV, kibice, pogoda; liga, puchar, Superpuchar i baraże (`ui/PanelBarazy.tsx`, `ui/PrzyciskSuperpucharu.tsx`). Wynik wraca przez `s.meczLive` / `s.meczLivePuchar` jak u menedżera. Decyzje (taktyka, zmiany, mowy, zadyma) podejmuje trener AI (`meczNaZywo.ts: decydujeGracz`, `mowaTreneraAI` z charakteru trenera).
+* **Trening na żywo** (`ui/TreningNaZywo.tsx`): ten sam trening 3D; zdarzenia rozstrzyga trener AI.
+* **Sparingi**: trener AI planuje sparingi okresu (`okres.ts: planujSparingiTreneraAI`), protokół z XI i zmiennikami (`sparingRelacja.ts`), dzień sparingu w rejestrze zawodnika (`meczSparingu`).
+* **Dzień i media**: skrzynka w Dzienniku (`ui/ListaWiadomosci.tsx` + `skrzynka.ts: wiadomosciZawodnika` bez spraw zarządu/finansów), wiadomości o zawodniku (`wiadomosciOOsobie`) i ważne (nagrody, powołania, urodziny) w dzienniku; pogoda dnia w „Tydzień” (`selektory.ts: auraDnia`).
+* **Profil**: uraz i powrót, „W barwach”, „Pełna karta” (`ProfilZawodnika` na kopii), karta wychowanka, Gablota (nagrody, kadry, bieżące powołanie, osiągnięcia `OSIAGNIECIA_ZAWODNIKA`), Biografia (kotwica z kreatora `generatorKarier/biografia.ts: kotwicaZKreatora`), protokół i derby w raporcie meczu.
+* **Świat** (`ui/zawodnik/SwiatZawodnika.tsx`, kopia stanu): +16 kafli — puchary kraju, Extranet, stadion 3D, ośrodek 3D, murawa, sztab, profil trenera, życie klubu, rezerwy, historia transferów, muzeum, „Wokół klubu”, Kibicownik, giełda plotek, konferencja, podsumowanie sezonu, głosy.
+* **UI**: boczny pasek i skróty 1–7 na komputerze, scena 3D nagłówka (`ui/tlo3d/ScenaNaglowka.tsx`), samouczek zawodnika (`KROKI_ZAWODNIKA`), młodzieżowiec w decyzji trenera (`mlodziezowiec20: postepM20`).
+
+### Duplikaty i ryzyka po A–Z
+
+| # | Stan po A–Z |
+|---|---|
+| duplikaty 6, 7 | usunięte z ekranu: raport meczu pokazuje wspólny protokół (`selektory.ts: protokolMeczu` → `ui/mecz/Relacja`); `udzialZProtokolu` zostaje tylko do raportu dnia (uzasadnione: dwa mecze jednego dnia) |
+| duplikaty 8, 9 | usunięte — „Pełna karta” to `ui/ProfilZawodnika.tsx` na kopii stanu |
+| duplikaty 13–16 | czeka na 1.12 (kreatory) |
+| duplikaty 17, 18 | czeka na 2.0.4 (kontrakty: `kz.umowa` → kontrakt silnika) |
+| duplikat 21 | uzasadnione (bez zmian) |
+| duplikaty 23–26 | 23, 24: usunięte (wspólne `Relacja`, `ProfilZawodnika`, `SekcjeOkresu`, `ListaWiadomosci`, `PanelBarazy`); 25, 26: czeka na 1.12 |
+| ryzyko 1 | usunięte — osiągnięcia zawodnika (ten sam mechanizm), dziennik z wiadomości świata o zawodniku; decyzje zarządu i finansów klubu nie trafiają do gracza (filtr `wiadomosciZawodnika`) |
+| ryzyko 3 | czeka na 2.0.5 (koniec kariery z silnika) |
+| ryzyko 5 | usunięte — sparingi, Superpuchar, baraże i mecze na żywo trafiają do rejestru zawodnika |
+| ryzyko 7 | usunięte — biografia zakotwiczona w kreatorze; wydarzenia życia jak u każdego zawodnika (jeden silnik) |
+| ryzyko 11 | bez zmian (wydajność — poza zakresem parytetu) |
+
+**Luki źródeł.** W łatce nie dodano żadnego nowego przepisu: sparingi, młodzieżowiec, baraże i Superpuchar korzystają z istniejących, opisanych już modułów (`przepisyPzpn/`, `mlodziezowiec20/`, `regulyZpn.ts`). Nie wymyślano liczby sparingów z regulaminu — to decyzja trenera AI (cel 3–5, jak w generatorze okresu). Brak źródła dla: limitu sparingów okresu przygotowawczego w niższych ligach (przyjęto zwyczaj klubów, nie przepis).
 
 ## Zdublowana logika (kopie w `karieraZawodnika/` i `ui/zawodnik/`)
 
@@ -620,33 +654,18 @@ Tylko w kreatorze klubu: własny plik herbu (PNG). Zawodnik nie ma zdjęcia z pl
 
 ## Podsumowanie liczbowe
 
-Policzone skryptem z tabel powyżej: 204 elementy w 27 obszarach.
+Policzone skryptem z tabel powyżej: 204 elementy w 27 obszarach (tester parytetu liczy je ponownie i porównuje z tą tabelą).
 
-**Stan w karierze zawodnika:**
+**Stan w karierze zawodnika po A–Z:**
 
 | stan | liczba |
 |---|---|
-| działa (moduł wywoływany) | 64 |
-| częściowo (liczy się w tle albo działa połowicznie, nie dociera do gracza) | 50 |
-| brak | 90 |
+| działa | 173 |
+| nie dotyczy | 7 |
+| czeka na 2.0.4 | 16 |
+| czeka na 2.0.5 | 3 |
+| czeka na 1.10 | 2 |
+| czeka na 1.12 | 3 |
 | **razem** | **204** |
 
-19 elementów nie dotyczy zawodnika (odpowiedź „nie”). 14 z nich i tak działa w tle świata; 3 mają łatkę, bo zmieniają się przy okazji innych łatek (kontrakt trenera i zarząd w 2.0.1, licencje i oferty pracy w 2.0.5).
-
-**Proponowane łatki:**
-
-| łatka | liczba |
-|---|---|
-| nic do zrobienia: działa | 32 |
-| nic do zrobienia: nie dotyczy | 16 |
-| **2.0.0** (proste podpięcie bez nowych ekranów, refaktor duplikatów) | **76** |
-| 2.0.1 (szatnia i trener) | 16 |
-| 2.0.2 (kontrakty i transfery) | 16 |
-| 2.0.3 (mecz z oczu zawodnika) | 16 |
-| 2.0.4 (kadra, media i sponsorzy) | 13 |
-| 2.0.5 (koniec kariery) | 4 |
-| 2.0.6 (smaczki) | 15 |
-| **razem późniejsze łatki (2.0.1–2.0.6)** | **80** |
-| **razem** | **204** |
-
-Osobno: 26 duplikatów logiki (ich scalenie jest w większości ujęte w wierszach 2.0.0) i 13 ryzyk.
+Przed A–Z (po 2.0.0): działa 67, częściowo 49, brak 88. Domknięte w A–Z: 106 z 137; 7 oznaczono „nie dotyczy”, 24 czeka na łatki równoległe.

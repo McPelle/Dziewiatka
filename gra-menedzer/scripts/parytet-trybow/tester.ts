@@ -13,6 +13,10 @@
 //  8. Kreator klubu = lustro kreatora zawodnika: wspólna rama (ui/kreator/Ramka) w obu edytorach, ten sam komponent
 //     w obu trybach; identyczne wejście (dane + DNA + wartości) → identyczny projekt i klub w świecie menedżera i zawodnika;
 //     strażnik unikalności (nazwa, marka, skrót, herb + barwy); zapis i wczytanie zachowują projekt, stroje i herb.
+//  9. Parytet A–Z: KAŻDY wiersz sekcji 1–27 ma stan „działa”, „nie dotyczy” (z powodem) albo „czeka na 2.0.4/2.0.5/1.10/1.12”
+//     („brak”/„częściowo” = błąd); punkt podpięcia z kolumny stanu istnieje i jest osiągalny z kodu KZ; liczby zgodne z podsumowaniem.
+// 10. Parytet A–Z w działaniu: trener AI decyduje w meczu na żywo, mecz na żywo trafia do rejestru zawodnika, sparingi trenera AI,
+//     skrzynka zawodnika bez spraw zarządu, osiągnięcia zawodnika, biografia z kreatora, decyzja trenera z młodzieżowcem.
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import fs from "node:fs"; import path from "node:path";
@@ -31,6 +35,11 @@ import { ligaOtwarta, stworzWlasnyKlub, type OpcjeKlubu } from "../../src/engine
 import { ARCHETYPY, gotoweUstawienieKlubu, projektKlubu, propozycjeHerbow, walidujKlub, wartosciBazoweKlubu, etapKlubu, wplywKlubu, type DaneKlubu } from "../../src/engine/tworzenieKlubu";
 import { STROJE_KLUBOW } from "../../src/data/stroje";
 import { przygotujZTekstu } from "../../src/ui/zapis";
+import { dalejDzienZawodnika, meczDniaNaZywo, decyzjaTrenera } from "../../src/engine/karieraZawodnika";
+import { rozpocznijMeczNaZywo, dograjDoKonca, decydujeGracz, przerwa, mowaTreneraAI, mowaWPrzerwie } from "../../src/engine/meczNaZywo";
+import { wiadomosciZawodnika } from "../../src/engine/skrzynka";
+import { OSIAGNIECIA_ZAWODNIKA } from "../../src/engine/osiagniecia";
+import { planujSparingiTreneraAI } from "../../src/engine/okres";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -244,6 +253,69 @@ console.log("8. Kreator klubu — lustro kreatora zawodnika (rama, dane, strażn
   const tb = JSON.stringify(b); const wb = przygotujZTekstu(tb);
   if (bez(wb.kluby[rb]) !== bez(kw)) { const x = wb.kluby[rb] as unknown as Record<string, unknown>, y = kw as unknown as Record<string, unknown>; console.log("   różnice:", Object.keys({ ...x, ...y }).filter((k) => r6(x[k]) !== r6(y[k])).map((k) => `${k}: ${r6(x[k])?.slice(0, 80)} / ${r6(y[k])?.slice(0, 80)}`)); }
   ok(bez(wb.kluby[rb]) === bez(kw), "zapis → wczytanie w karierze zawodnika daje ten sam klub co w menedżerze");
+}
+// ——— 9. Parytet A–Z: każdy wiersz inwentaryzacji ———
+console.log("9. Parytet A–Z — każdy wiersz docs/PARYTET_TRYBOW.md (sekcje 1–27)");
+{
+  const STANY = /^(działa|nie dotyczy|czeka na (2\.0\.4|2\.0\.5|1\.10|1\.12))\b/;
+  const licz: Record<string, number> = {}; let sekcja = 0, w = 0; const zle: string[] = [], bezPowodu: string[] = [], nieosiagalne: string[] = [];
+  for (const linia of doc.split("\n")) {
+    const h = /^## (\d+)\. /.exec(linia); if (h) { sekcja = Number(h[1]); continue; }
+    if (/^## /.test(linia)) { sekcja = 0; continue; }
+    if (!sekcja || !linia.startsWith("| ") || linia.startsWith("| Element")) continue;
+    const kol = linia.split("|").map((x) => x.trim()); const el = kol[1].replace(/\s*\(.*$/, "").slice(0, 50), stan = kol[3] ?? "";
+    w++;
+    const m = STANY.exec(stan); if (!m) { zle.push(`${sekcja}. ${el}: „${stan.slice(0, 30)}”`); continue; }
+    const k = m[1]; licz[k] = (licz[k] ?? 0) + 1;
+    if (k === "nie dotyczy" && (kol[4] ?? "").length < 10) bezPowodu.push(el);
+    if (k === "działa") { // punkt podpięcia z kolumny stanu (jeśli podany) — istnieje i osiągalny z KZ
+      const refs = [...stan.matchAll(/`([^`]+)`/g)].map((x) => x[1]).filter((x) => /\//.test(x) && !/\s/.test(x.split(":")[0]));
+      const pl = refs.flatMap(znajdz); if (refs.length && (!pl.length || !pl.some((f) => osiagalne.has(f)))) nieosiagalne.push(`${el} (${refs.join(", ")})`);
+    }
+  }
+  ok(w === 204, `204 wiersze w 27 sekcjach (jest ${w})`);
+  ok(!zle.length, `każdy wiersz: działa / nie dotyczy / czeka na 2.0.4|2.0.5|1.10|1.12${zle.length ? `; złe: ${zle.slice(0, 6).join("; ")}` : ""}`);
+  ok(!bezPowodu.length, `„nie dotyczy” zawsze z powodem${bezPowodu.length ? `: ${bezPowodu.join(", ")}` : ""}`);
+  ok(!nieosiagalne.length, `punkty podpięcia „działa” istnieją i są osiągalne z kodu KZ${nieosiagalne.length ? `; nie: ${nieosiagalne.slice(0, 6).join("; ")}` : ""}`);
+  const pods = doc.slice(doc.indexOf("## Podsumowanie liczbowe"));
+  const zPods = (n: string) => Number(new RegExp(`\\| ${n.replace(/\./g, "\\.")} \\| (\\d+) \\|`).exec(pods)?.[1] ?? -1);
+  const klucze = ["działa", "nie dotyczy", "czeka na 2.0.4", "czeka na 2.0.5", "czeka na 1.10", "czeka na 1.12"];
+  ok(klucze.every((k) => zPods(k) === (licz[k] ?? 0)), `podsumowanie liczbowe zgodne z tabelami (${klucze.map((k) => `${k}: ${licz[k] ?? 0}`).join(", ")})`);
+}
+
+// ——— 10. Parytet A–Z w działaniu ———
+console.log("10. Parytet A–Z w działaniu (mecz na żywo, sparingi, skrzynka, osiągnięcia, biografia)");
+{
+  ok(decydujeGracz(m, m.mojKlub), "menedżer: o swojej drużynie w meczu na żywo decyduje gracz");
+  ustawZiarno(77); const s = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(s, "amator")[0];
+  stworzKariereZawodnika(s, { imie: "Jan", nazwisko: "Parytetowy", dataUr: `01.03.${s.sezon - 22}`, pozS: "SO", noga: "prawa", wzrost: 182, start: "amator", klubId: kl.klubId, dna: propozycjeTwarzy(s, 1, "pz")[0] });
+  const kz = s.karieraZawodnika!, zz = s.zawodnicy[kz.zawodnikId];
+  ok(!decydujeGracz(s, s.mojKlub), "kariera zawodnika: drużynę w meczu na żywo prowadzi trener AI (decydujeGracz = false)");
+  let n = 0, mz = null as ReturnType<typeof meczDniaNaZywo>;
+  while (n++ < 200 && !(mz = meczDniaNaZywo(s))) dalejDzienZawodnika(s);
+  ok(!!mz, `mecz dnia na żywo w KZ znaleziony (dzień ${n})`);
+  if (mz) {
+    const ml = rozpocznijMeczNaZywo(s, mz.para[0], mz.para[1]);
+    dograjDoKonca(s, ml, true); if (przerwa(ml)) mowaWPrzerwie(s, ml, mowaTreneraAI(s, ml)); dograjDoKonca(s, ml);
+    const przed = kz.mecze.length; if (mz.puchar) s.meczLivePuchar = ml; else s.meczLive = ml;
+    const r = dalejDzienZawodnika(s);
+    ok(kz.mecze.length > przed && !!r.mecz, `mecz na żywo trafia do rejestru zawodnika (${r.mecz?.rozgrywki ?? "—"} ${r.mecz?.wynik ?? ""}, ${r.mecz?.rola ?? ""})`);
+  }
+  ok(zz.bio?.j === kz.start.klub, "biografia zakotwiczona w kreatorze (klub startowy)");
+  const zarzad = wiadomosciZawodnika(s, zz.id, 200).filter((x) => !x.tekst.includes(zz.nazwisko) && /budżet|sponsor|zarząd|wójt|💰|🏗/iu.test(x.tekst));
+  ok(!zarzad.length, `skrzynka zawodnika bez spraw zarządu i finansów klubu (${wiadomosciZawodnika(s, zz.id, 200).length} wiad.)`);
+  ok(OSIAGNIECIA_ZAWODNIKA.length >= 5 && OSIAGNIECIA_ZAWODNIKA.every((o) => /^z_/.test(o.id)), `osiągnięcia zawodnika — ten sam mechanizm (${OSIAGNIECIA_ZAWODNIKA.length})`);
+  // sparingi okresu: trener AI planuje, sparing trafia do rejestru
+  let d = 0; while (d++ < 400 && !s.okres) dalejDzienZawodnika(s);
+  if (s.okres) {
+    planujSparingiTreneraAI(s);
+    ok(s.okres.sparingi.some((x) => !x.odwolany), `trener AI planuje sparingi okresu przygotowawczego (${s.okres.sparingi.filter((x) => !x.odwolany).length})`);
+    const przed = kz.mecze.filter((x) => /Sparing/i.test(x.rozgrywki)).length;
+    for (let i = 0; i < 200 && s.okres; i++) dalejDzienZawodnika(s);
+    ok(kz.mecze.filter((x) => /Sparing/i.test(x.rozgrywki)).length > przed, "sparingi trafiają do rejestru zawodnika");
+  } else uwagi.push("okres przygotowawczy nie nastąpił w 400 dniach — sparingi niesprawdzone");
+  const dt = decyzjaTrenera(s);
+  ok(Array.isArray(dt.powody) && dt.powody.length > 0, "decyzja trenera z powodami (wspólna `decyzjaSkladu` + młodzieżowiec)");
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");

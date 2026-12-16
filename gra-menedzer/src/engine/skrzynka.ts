@@ -99,7 +99,8 @@ export function przypieteWiadomosci(s: StanGry, pomin = 12, ile = 8): Wiadomosc[
 const TYLKO_DECYDUJACY: RegExp[] = [
   /\b(budżet|kasa klubu|zarząd (ocenia|oczekuje|przyznał|obciął)|cel zarządu|sponsor\w*|umow\w+ sponsorsk|przetarg|budow\w+|licencj\w+ (klubu|na sezon)|bilet\w*|frekwencj\w+ i wpływy)/iu,
   /\b(Twój kontrakt|przedłuż\w+ (Twój )?kontrakt|oferta pracy|zostałeś zwolniony|kurs licencyjn|zatrudnij|zwolnij)/iu,
-  /^(💰|🏗|💼|📑|🧾)/u,
+  /^(💰|🏗|💼|📑|🧾|📌)/u,
+  /(decyzj\w+ zarządu|wójt|burmistrz|włodar\w+|interpelac\w+|radn[ayi]\s|^🗓 Tydzień w klubie)/iu, // sprawy gminy i zarządu — decyduje klub
 ];
 /** Skrzynka kariery zawodnika: wiadomości klubu bez spraw osoby decydującej, plus wszystkie wiadomości o zawodniku. */
 export function wiadomosciZawodnika(s: StanGry, zid: string, ile = 40): Wiadomosc[] {

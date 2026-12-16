@@ -12,6 +12,7 @@ import type { DecyzjaTrenera } from "./typy";
 import { kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
 import { WIEK_SENIORA } from "./przepisy";
 import { decyzjaSkladu, hierarchiaPozycji } from "../szatnia/decyzja";
+import { postepM20, uprawnionyM20 } from "../mlodziezowiec20"; // ten sam program młodzieżowca co u menedżera
 
 const nazwaTrenera = (s: StanGry) => s.trener || "trener";
 const GRUPA: Record<string, string> = { BR: "bramkarzy", OBR: "obrońców", POM: "pomocników", NAP: "napastników" };
@@ -47,6 +48,9 @@ export function decyzjaTrenera(s: StanGry): DecyzjaTrenera {
     return { druzyna: "seniorzy", status: "zaMlody", pozycja: ETYKIETA_POZ[z.pozS ?? "SP"], miejsceWHierarchii: Math.max(1, naPoz.findIndex((x) => x.id === z.id) + 1), rywaleNaPozycji: naPoz.length, powody, trener };
   }
   const d = decyzjaSkladu(s, z.id);
+  // młodzieżowiec: ten sam licznik programu co w karierze menedżera (minuty i mecze do progu ligi)
+  const m20 = uprawnionyM20(z) ? postepM20(s, z) : null;
+  if (m20?.prog) powody.push(`Grasz jako młodzieżowiec — w tym sezonie ${m20.min} min w ${m20.mecze} meczach (próg ligi: ${m20.prog.min} min, ${m20.prog.mecze} meczów)${m20.spelnia ? ", próg spełniony" : ""}.`);
   return { druzyna: "seniorzy", status: d.status, pozycja: d.pozycja, miejsceWHierarchii: d.miejsce, rywaleNaPozycji: d.rywali, powody: [...powody, ...d.powody], trener };
 }
 
