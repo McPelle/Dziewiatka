@@ -77,7 +77,7 @@ bledy += zle + slabaLam;
 {
   let nieCiete = 0; for (let i = 0; i < 5000; i++) if (skarpetyZawodnika({ id: `g${i}`, dna: i * 31 }, { organizator: "ZPN", poziom: 8 }, "#ffffff", i % 9 === 0).styl !== "ciete") nieCiete++;
   const wyst: number[] = []; for (let h = 0; h < 200000; h += 997) wyst.push((BRZEG_SPODENEK - ciecieLajkr("krotkie", h)) * 100);
-  const ok = nieCiete === 0 && Math.min(...wyst) >= 0.79 && Math.max(...wyst) <= 1.51;
+  const ok = nieCiete === 0 && Math.min(...wyst) === 0 && Math.max(...wyst) === 0; // 1.6.6: krótkie lajkry kończą się równo z nogawką (wcześniej pasek 0,8–1,5 cm)
   console.log(`${ok ? "✓" : "✗"} getry bez stopy: ${nieCiete} zawodników w getrach ze stopą; krótkie lajkry wystają ${Math.min(...wyst).toFixed(1)}–${Math.max(...wyst).toFixed(1)} cm spod nogawki`);
   if (!ok) bledy++;
 }

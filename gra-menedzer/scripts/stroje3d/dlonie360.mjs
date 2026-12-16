@@ -28,7 +28,7 @@ const ZAW = [{ id: "pole", q: "baza=%231d428a&dod=%23ffffff&spod=%23ffffff&getry
   { id: "br_masywny", q: "br=1&baza=%2300a651&dod=%23111111&spod=%23111111&getry=%2300a651&wzor=jednolity&kol=okragly&zaw=0&waga=102&wzrost=181&poziom=8" },
 ].filter((z) => !arg("--zaw") || arg("--zaw").split(",").includes(z.id));
 const TYLKO = arg("--tylko") ? arg("--tylko").split(";").map((x) => x.split("/")) : null; // np. --tylko "Lato 18°/Krótki + termo;Mróz −8°/Długi"
-const KADRY0 = [["przod", 0, [0, 1.0, 0.05], 2.6], ["prawa", 1.45, [-0.33, 1.0, 0.05], 4.2], ["lewa", -1.45, [0.33, 1.0, 0.05], 4.2]];
+const KADRY0 = [["przod", 0, [0, 1.0, 0.05], 1.8], ["prawa", 1.45, [-0.33, 1.0, 0.05], 4.2], ["lewa", -1.45, [0.33, 1.0, 0.05], 4.2]];
 const KADRY = KADRY0.filter((k) => !arg("--kadry") || arg("--kadry").split(",").includes(k[0]));
 // --zaw-lista 0-30: ten sam wariant dla wielu zawodników (parametr zaw harnessu), jedna strona
 const ZLISTA = arg("--zaw-lista") ? (([a, b]) => b == null ? a.split(",").map(Number) : Array.from({ length: +b - +a + 1 }, (_, i) => +a + i))(arg("--zaw-lista").split("-")) : [null];

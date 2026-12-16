@@ -118,10 +118,10 @@ function chce(s: StanGry, zid: string, p: ProsbaZawodnika): boolean {
   if (p.rola === "kapitan") return z.wiek >= 23 && rk > 0 && rk <= 3;
   return z.wiek >= 22 && rk > 0 && rk <= 6;
 }
-type Licznik = { n: number; ok: number; sz: number };
+type Licznik = { n: number; ok: number; sz: number; sz2?: number }; // sz2 — suma kwadratów szans (rozrzut modelu w próbie)
 const MORALE_WSZYSTKIE: number[] = [];
 const STAT = { klasa: {} as Record<string, Licznik>, ton: {} as Record<string, Licznik>, ogolem: { n: 0, ok: 0, sz: 0 } as Licznik, blokady: 0, niechetne: 0 };
-const dolicz = (l: Licznik, ok: boolean, sz: number) => { l.n++; l.sz += sz; if (ok) l.ok++; };
+const dolicz = (l: Licznik, ok: boolean, sz: number) => { l.n++; l.sz += sz; l.sz2 = (l.sz2 ?? 0) + sz * sz; if (ok) l.ok++; };
 const proc = (l?: Licznik) => (l && l.n ? `${Math.round((100 * l.ok) / l.n)}% z ${l.n} (model ${Math.round((100 * l.sz) / l.n)}%)` : "—");
 const mediana = (a: number[]) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : NaN; };
 const kwantyl = (a: number[], q: number) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(b.length * q))] : NaN; };
@@ -354,11 +354,24 @@ function bilansRozmow() {
   // więc sam wynik losowania jest zbyt szumny; faktyczne decyzje raportujemy obok i sprawdzamy szeroko
   const sz = (l?: Licznik) => (l && l.n ? l.sz / l.n : NaN), r = (l?: Licznik) => (l && l.n ? l.ok / l.n : NaN);
   // próba: wszystkie kariery zawodnika z tego uruchomienia (3 kariery × SEZONY sezonów, różne ziarna i drogi);
-  // cel 35–55% — sprawdzany na średniej modelu i wyników (model sam bywa przesunięty składem próśb), z marginesem na szum
+  // cel 35–55% — sprawdzany na średniej modelu i wyników (model sam bywa przesunięty składem próśb), z marginesem błędu próby
+  // Błąd próby (łatka 2.0.2). Miara „średnio model i wynik” ma w jednym uruchomieniu realny rozrzut: wynik to losowanie
+  // dwumianowe (n prób, p ≈ szansa modelu), a sama średnia modelu zależy od tego, z jakimi prośbami zawodnik przyszedł
+  // (przebieg kariery to jeden los świata). SE(średnio) = ½·√(p(1−p)/n + s²/n), s — odchylenie szans modelu w próbie.
+  // Pomiar (DIAG, 17 uruchomień: wydana 2.0.1 na ziarnach 2026–2033 i 2.0.2 na 2026–2033): SE ≈ 0,04 dla wszystkich próśb
+  // (n ≈ 45) i 0,07–0,15 dla klasy „uzasadnione” (n = 3–16). Stare progi bez marginesu (0,55 dla „uzasadnionych”, ±0,02
+  // dla bilansu) dawały fałszywe alarmy także na wydanej 2.0.1: ziarno 2033 — uzasadnione 48% (n = 7), a na 2.0.2 ziarna
+  // 2027/2031 (47%/48% przy n = 16/7) i 2026 (bilans 32%) — przy średniej klasy „uzasadnione” 65–67% w obu wersjach
+  // (P(fałszywy alarm) ≈ 1/4 na ziarno). Teraz: cel ten sam, sprawdzany jednostronnie na 95% (±1,64·SE), plus twarde granice
+  // poniżej najgorszego wyniku poprawnego modelu w tych 17 uruchomieniach (wyłapują rozjechany model niezależnie od próby).
+  const Z95 = 1.64;
+  const se = (l?: Licznik) => { if (!l || !l.n) return NaN; const p = l.sz / l.n; const s2 = Math.max(0, ((l.sz2 ?? l.sz * p) - l.n * p * p) / Math.max(1, l.n - 1)); return 0.5 * Math.sqrt((p * (1 - p)) / l.n + s2 / l.n); };
+  const pr = (x: number) => Math.round(100 * x);
   if (o.n < (SZYBKO ? 10 : 40)) R.dodaj(`za mało rozmów (${o.n})`);
   else {
-    const razem = (sz(o) + r(o)) / 2;
-    if (razem < 0.33 || razem > 0.57) R.dodaj(`zgody + obietnice (średnio model i wynik) ${Math.round(100 * razem)}% poza 35–55% (±2 na szum)`);
+    const razem = (sz(o) + r(o)) / 2, m = Z95 * se(o);
+    R.info.push(`średnio model i wynik: ${pr(razem)}% ± ${pr(m)} (95% jednostronnie, n ${o.n})`);
+    if (razem + m < 0.35 || razem - m > 0.55 || razem < 0.3 || razem > 0.6) R.dodaj(`zgody + obietnice (średnio model i wynik) ${pr(razem)}% ± ${pr(m)} poza 35–55%`);
     if (sz(o) < 0.28 || sz(o) > 0.6) R.dodaj(`model: zgody + obietnice ${Math.round(100 * sz(o))}% poza 28–60%`);
     if (r(o) < 0.25 || r(o) > 0.65) R.dodaj(`faktycznie: zgody + obietnice ${Math.round(100 * r(o))}% poza 25–65%`);
   }
@@ -370,11 +383,13 @@ function bilansRozmow() {
     if (med < 55 || med > 78) R.dodaj(`mediana morale (wszystkie kariery) ${med.toFixed(0)} poza 55–78`);
     if (med - p10 < 6) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
   }
-  // klasy mają po kilka–kilkanaście próśb — ocena na średniej modelu i wyniku (jak wyżej), żeby jedno ziarno nie rozstrzygało
+  // klasy mają po kilka–kilkanaście próśb — ocena na średniej modelu i wyniku (jak wyżej) z marginesem błędu próby (Z95·SE);
+  // twarde granice (uzasadnione ≥ 40%, nieuzasadnione ≤ 30%, różnica ≥ 25 pp.) poniżej/powyżej wszystkich 17 pomiarów
+  // poprawnego modelu (uzasadnione 47–90%, nieuzasadnione 3–15%, różnica ≥ 37 pp.)
   const sr = (l?: Licznik) => (sz(l) + r(l)) / 2;
-  if (tak && tak.n >= 3 && sr(tak) < 0.55) R.dodaj(`uzasadnione prośby: tylko ${Math.round(100 * sr(tak))}% (model ${Math.round(100 * sz(tak))}%, wynik ${Math.round(100 * r(tak))}%)`);
-  if (nie && nie.n >= 3 && sr(nie) > 0.2) R.dodaj(`nieuzasadnione prośby: aż ${Math.round(100 * sr(nie))}% (model ${Math.round(100 * sz(nie))}%, wynik ${Math.round(100 * r(nie))}%)`);
-  if (tak && nie && tak.n >= 3 && nie.n >= 3 && sr(tak) - sr(nie) < 0.35) R.dodaj("trener słabo odróżnia prośby uzasadnione od nieuzasadnionych");
+  if (tak && tak.n >= 3) { const m = Z95 * se(tak); if (sr(tak) + m < 0.55 || sr(tak) < 0.4) R.dodaj(`uzasadnione prośby: tylko ${pr(sr(tak))}% ± ${pr(m)} (model ${pr(sz(tak))}%, wynik ${pr(r(tak))}%, n ${tak.n})`); }
+  if (nie && nie.n >= 3) { const m = Z95 * se(nie); if (sr(nie) - m > 0.2 || sr(nie) > 0.3) R.dodaj(`nieuzasadnione prośby: aż ${pr(sr(nie))}% ± ${pr(m)} (model ${pr(sz(nie))}%, wynik ${pr(r(nie))}%, n ${nie.n})`); }
+  if (tak && nie && tak.n >= 3 && nie.n >= 3) { const d = sr(tak) - sr(nie), m = Z95 * Math.hypot(se(tak), se(nie)); if (d + m < 0.35 || d < 0.25) R.dodaj(`trener słabo odróżnia prośby uzasadnione od nieuzasadnionych (${pr(d)} pp. ± ${pr(m)})`); }
   R.koniec();
 }
 
