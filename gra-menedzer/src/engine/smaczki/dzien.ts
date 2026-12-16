@@ -2,7 +2,7 @@
 // najpierw klub gracza (cała kadra — wynik niezależny od trybu), potem każda śledzona osoba przez wszystkie moduły rejestru.
 // Kariera menedżera: najważniejsze wpisy (waga 3) zawodników kadry trafiają do skrzynki (limit dzienny).
 import type { StanGry, Zawodnik } from "../types";
-import { amatorOsoby, czyKZ, decydujeGracz, dzienS, dzisData, isoS, klubS, osobySmaczkow, poziomOsoby, stanSmaczkow } from "./stan";
+import { amatorOsoby, czyKZ, decydujeGracz, dzienS, dzisData, isoS, klubS, nadpiszDzienS, osobySmaczkow, poziomOsoby, stanSmaczkow } from "./stan";
 import { modulySmaczkow, type KontekstDnia } from "./rejestr";
 import { meczOsobyDzis } from "./mecz";
 import { przeterminowane } from "./decyzje";
@@ -47,11 +47,27 @@ export function kontekstDnia(s: StanGry): KontekstDnia {
   return { d: dzienS(s), iso, mmdd: iso.slice(5), dow, dzienMies: d.getDate(), mies, rok, nowyMiesiac, nowySezon, nowyRok, tydzien: dow === 1, okres: !!s.okres, trening };
 }
 
-/** Hak dnia (oba tryby). */
+/** Hak dnia (oba tryby). Kalendarz gry bywa skokowy (niedziela po meczu, kilka dni przerwy) — pominięte daty (do 14)
+ *  przechodzą po kolei, żeby terminy (matura, gala, sesja, wydarzenia w mieście) i codzienne sprawy nie przepadały. */
 export function smaczkiDnia(s: StanGry) {
   if (s.koniecSezonu) return;
   const st = stanSmaczkow(s);
-  if (st.ostDzien === dzienS(s)) return; // ten sam dzień dwa razy (np. przewijanie) — bez podwójnych skutków
+  const dzis = dzienS(s);
+  if (st.ostDzien === dzis) return; // ten sam dzień dwa razy — bez podwójnych skutków
+  const luka = st.ostDzien != null ? dzis - st.ostDzien : 1;
+  if (luka > 1 && luka <= 14) {
+    const d0 = dzisData(s);
+    for (let i = luka - 1; i >= 1; i--) {
+      const d = new Date(d0.getTime()); d.setDate(d.getDate() - i);
+      nadpiszDzienS(d);
+      try { jedenDzien(s); } finally { nadpiszDzienS(null); }
+    }
+  }
+  jedenDzien(s);
+}
+
+function jedenDzien(s: StanGry) {
+  const st = stanSmaczkow(s);
   const c = kontekstDnia(s);
   // klub gracza: Galeria Sław, rekordy, plebiscyty, media, kalendarz lokalny (cała kadra — niezależnie od trybu)
   const mk = s.kluby[s.mojKlub];
@@ -62,7 +78,7 @@ export function smaczkiDnia(s: StanGry) {
   for (const id of ids) {
     const z = s.zawodnicy[id]; if (!z) continue;
     const o = osobaS(s, z);
-    if (z.klubId && o.klub !== z.klubId) { o.klub = z.klubId; o.ost = { ...o.ost }; }
+    if (z.klubId && o.klub !== z.klubId) o.klub = z.klubId;
     const k = { mecz: meczOsobyDzis(s, z, o), poziom: poziomOsoby(s, z), amator: amatorOsoby(s, z), gracz: decydujeGracz(s, id) };
     przeterminowane(s, z, o);
     for (const m of modulySmaczkow()) { if (!m.dzien) continue; try { m.dzien(s, z, o, c, k); } catch (e) { console.warn(`smaczki/${m.kod}:`, e); } }

@@ -22,12 +22,18 @@ export const decydujeGracz = (s: StanGry, zid: string): boolean => decydujeGracz
 export const decydujeGraczKlub = (s: StanGry, zid: string): boolean => decydujeGracz(s, zid) || (!czyKZ(s) && s.zawodnicy[zid]?.klubId === s.mojKlub);
 export const czyKZ = (s: StanGry): boolean => !!(s as StanGry & { karieraZawodnika?: unknown }).karieraZawodnika;
 
-export const dzienS = (s: StanGry): number => s.licznikDni ?? 0;
+// Dzień smaczków = dzień kalendarza gry (nie licznik kroków): kalendarz gry potrafi przeskoczyć niedzielę albo kilka dni
+// przerwy — hak dnia (dzien.ts) nadrabia wtedy pominięte daty jedna po drugiej, ustawiając `nadpiszDzienS`.
+let nadpis: Date | null = null;
+/** Tylko dla haka dnia (nadrabianie pominiętych dat kalendarza). */
+export function nadpiszDzienS(d: Date | null) { nadpis = d; }
+export const dzisData = (s: StanGry): Date => (nadpis ? new Date(nadpis.getTime()) : dataGry(s));
+/** Numer dnia (dni od 1970-01-01 wg daty gry) — terminy decyzji, „niedawno”, wpisy dziennika. */
+export const dzienS = (s: StanGry): number => { const d = dzisData(s); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
 const pad = (n: number) => String(n).padStart(2, "0");
 export const isoS = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-export const dzisData = (s: StanGry): Date => dataGry(s);
-export const dzisIsoS = (s: StanGry) => isoS(dataGry(s));
-export const dataTxtS = (s: StanGry) => { const d = dataGry(s); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
+export const dzisIsoS = (s: StanGry) => isoS(dzisData(s));
+export const dataTxtS = (s: StanGry) => { const d = dzisData(s); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
 /** „MM-DD” dzisiaj. */
 export const mmdd = (s: StanGry) => dzisIsoS(s).slice(5);
 export const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));

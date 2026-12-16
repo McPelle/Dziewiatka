@@ -65,20 +65,21 @@ export function rekordyKlubu(s: StanGry, klubId: string, ks: KlubS, c: KontekstD
     if (d.gole > 0) kand.push({ kod: "gole", opis: "Najwięcej goli w barwach klubu", wartosc: d.gole, kto, zid: z.id, sezon: s.sezon });
     if (z.gole > 0 && k.zawodnicy.includes(z.id)) kand.push({ kod: "goleSezon", opis: "Najwięcej goli w jednym sezonie", wartosc: z.gole, kto, zid: z.id, sezon: s.sezon });
     if (z.gole > 0 && z.wiek >= 33) kand.push({ kod: "najstarszyStrzelec", opis: "Najstarszy strzelec gola", wartosc: z.wiek, kto, zid: z.id, sezon: s.sezon });
-    if (z.mecze > 0 && z.wiek <= 18 && k.zawodnicy.includes(z.id)) kand.push({ kod: "najmlodszyDebiutant", opis: "Najmłodszy zawodnik w meczu seniorów", wartosc: -z.wiek, kto, zid: z.id, sezon: s.sezon });
+    if (z.mecze > 0 && z.wiek <= 18 && k.zawodnicy.includes(z.id)) kand.push({ kod: "najmlodszyDebiutant", opis: "Najmłodszy zawodnik w meczu seniorów", wartosc: z.wiek, kto, zid: z.id, sezon: s.sezon });
   }
   const st = stanSmaczkow(s); const cicho = !ks.rekInit; ks.rekInit = true;
   for (const n of kand) {
     const i = ks.rekordy.findIndex((x) => x.kod === n.kod);
     const stary = i >= 0 ? ks.rekordy[i] : undefined;
-    if (stary && n.wartosc <= stary.wartosc) continue;
+    const mniej = n.kod.startsWith("najm"); // „najmłodszy” — rekordem jest mniejsza wartość
+    if (stary && (mniej ? n.wartosc >= stary.wartosc : n.wartosc <= stary.wartosc)) continue;
     if (stary && stary.zid === n.zid) { ks.rekordy[i] = { ...stary, wartosc: n.wartosc, sezon: n.sezon }; continue; }
     if (i >= 0) ks.rekordy[i] = n; else ks.rekordy.push(n);
     if (!stary || cicho) continue; // pierwsze wypełnienie tablicy — bez fanfar
     const o = n.zid ? st.osoby[n.zid] : undefined; const z = n.zid ? s.zawodnicy[n.zid] : undefined;
     if (o && z) {
-      const wart = n.kod.startsWith("najm") ? `${-n.wartosc} lat` : n.kod === "najstarszyStrzelec" ? `${n.wartosc} lat` : String(n.wartosc);
-      logS(s, o, "rekordy", "🏛", tekstS(s, "rekord_klubu", `${n.zid}|${n.kod}|${n.wartosc}`, slotyOsoby(z, { opis: `${n.opis.toLowerCase()} — ${wart}`, poprzedni: `${stary.kto} (${stary.kod.startsWith("najm") ? -stary.wartosc : stary.wartosc})`, klubP: k.nazwa })), 3);
+      const wart = mniej || n.kod === "najstarszyStrzelec" ? `${n.wartosc} lat` : String(n.wartosc);
+      logS(s, o, "rekordy", "🏛", tekstS(s, "rekord_klubu", `${n.zid}|${n.kod}|${n.wartosc}`, slotyOsoby(z, { opis: `${n.opis.toLowerCase()} — ${wart}`, poprzedni: `${stary.kto} (${stary.wartosc})`, klubP: k.nazwa })), 3);
       zastosujSkutki(s, z, o, { morale: 5, pop: 4 }, c.iso, "rekordy");
     }
   }

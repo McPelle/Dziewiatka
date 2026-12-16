@@ -3,7 +3,7 @@
 // ryzyko skażenia), choroba i lek wymagający wyłączenia dla celów terapeutycznych (wniosek), wynik pozytywny →
 // tymczasowe zawieszenie, postępowanie, kara skrócona przy skażonym suplemencie (model), utrata popularności i morale.
 import type { StanGry, Zawodnik } from "../types";
-import { cl, dzienS, dataTxtS, logS, losS, niedawno, poziomOsoby } from "./stan";
+import { cl, dzienS, dataTxtS, dzisData, logS, losS, niedawno, poziomOsoby } from "./stan";
 import { SZANSA_KONTROLI } from "./zasady";
 import { hakDecyzji, nowaDecyzja } from "./decyzje";
 import { zastosujSkutki } from "./wplyw";
@@ -11,7 +11,7 @@ import { slotyOsoby, tekstS } from "./rozmowy";
 import { zarejestrujSmaczek, type KontekstDnia, type KontekstOsoby } from "./rejestr";
 import type { OsobaS } from "./typy";
 import { personelOdczyt } from "../generatorSztabu/stan";
-import { dataGry, nrDnia } from "../extranet";
+import { nrDnia } from "../extranet";
 
 function initBadania(_s: StanGry, _z: Zawodnik, o: OsobaS) { o.badania = { kontrole: [], ostrzezenia: 0 }; }
 
@@ -24,7 +24,7 @@ export function lekarzKlubu(s: StanGry, z: Zawodnik): string {
 export function dniOrzeczenia(s: StanGry, z: Zawodnik): number | null {
   const k = (s as StanGry & { extranet?: { karty: Record<string, { badaniaDo: number }> } }).extranet?.karty?.[z.id];
   if (!k) return null;
-  return k.badaniaDo - nrDnia(dataGry(s));
+  return k.badaniaDo - nrDnia(dzisData(s));
 }
 
 hakDecyzji("suplement", (_s, _z, o, _d, op) => { o.dieta.suple = op.kod === "cert" ? "certyfikowane" : op.kod === "net" ? "niepewne" : "brak"; });

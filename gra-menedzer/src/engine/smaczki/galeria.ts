@@ -71,8 +71,9 @@ function klubGaleria(s: StanGry, klubId: string, ks: KlubS, c: KontekstDnia) {
     const tekstFn = (z: Pick<Zawodnik, "imie" | "nazwisko" | "numer">, ziarno: string) => tekstS(s, "galeria", ziarno, slotyOsoby(z, { klubD: k.nazwa, kto, opis: n.opis }));
     const ow = n.zid ? st.osoby[n.zid] : undefined; const zw = n.zid ? s.zawodnicy[n.zid] : undefined;
     if (ow && zw) { logS(s, ow, "galeria", "🌟", tekstFn(zw, `${n.id}|${s.sezon}`), 3); zastosujSkutki(s, zw, ow, { morale: 10, pop: 8 }, c.iso, "galeria"); }
+    // wpis u każdej śledzonej osoby klubu (oba tryby tak samo); menedżer dostaje też wiadomość
+    for (const [id, o] of Object.entries(st.osoby)) if (id !== n.zid && s.zawodnicy[id]?.klubId === klubId) logS(s, o, "galeria", "🌟", `Galeria Sław klubu: ${kto} — ${n.opis}.`, 1);
     if (!czyKZ(s)) dodajWiadomosc(s, `🌟 Galeria Sław ${k.nazwa}: ${kto} — ${n.opis}.`);
-    else for (const [id, o] of Object.entries(st.osoby)) if (id !== n.zid && s.zawodnicy[id]?.klubId === klubId) logS(s, o, "galeria", "🌟", `Galeria Sław klubu: ${kto} — ${n.opis}.`, 1);
   }
 }
 
