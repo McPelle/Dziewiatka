@@ -149,7 +149,7 @@ export function KreatorKlubu({ sw, idx, onUtworz, onWstecz }: { sw: StanGry; idx
           <View key={k.id} style={{ flexDirection: "row", gap: 8, marginTop: i ? 8 : 0 }}>
             <Text style={{ color: k.ok ? K.zielony : K.czerwony, fontWeight: "900", width: 22, fontFamily: CZCIONKA }}>{i + 1}.</Text>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[st.tekst, { fontWeight: "800" }]}>{k.tytul}</Text>
+              <Text style={[st.tekst, { fontWeight: "800" }]}>{k.tytul.replace(/^\d+\.\s*/, "")}</Text>
               <Text style={st.maly}>{k.opis}</Text>
               <Text style={[st.maly, { color: K.akcent }]}>{k.koszt ? `${liczba(k.koszt)} zł` : "bez kosztów"}{k.tygodnie ? ` · ${k.tygodnie} ${odmSlowo(k.tygodnie, "tydzień", "tygodnie", "tygodni")}` : ""}{k.wplyw ? ` · ${k.wplyw}` : ""}</Text>
             </View>
