@@ -17,6 +17,7 @@ import { Zakladki } from "../komponenty";
 import { CZCIONKA, K, st } from "../styl";
 import { KOL, ODST, PROM } from "../ds/tokeny";
 import { KartaWplywu, PanelPodgladu, PasekGotowych, SekcjePol, Suwak, stlSekcji, useHistoria } from "../kreator/Ramka"; // wspólna rama kreatorów (zawodnik i klub)
+import { PrzyciskSkanera } from "../skaner/PrzyciskSkanera"; // łatka 1.17.1: skaner twarzy (wspólny dla 3 kreatorów)
 import { POLA_WYGLADU, ZAKLADKI_WYGLADU, gotoweUstawienie, tylkoZmiany, wartoscTekst, type GotoweUstawienie, type PoleWygladu, type ZakladkaWygladu } from "./wygladSchemat";
 
 export const WIEKI_PODGLADU = [18, 25, 32, 38, 44, 50];
@@ -111,6 +112,8 @@ export function EdytorWygladu(p: PropsEdytora) {
         opis="Starzenie liczy ten sam generator co u wszystkich postaci — siwienie, zakola i zmarszczki według genów z zakładki Włosy i Twarz. Przeciągnij postać, by obrócić; szczypanie / kółko — przybliżenie.">
         <Text style={[st.maly, { textAlign: "center" }]}>Wiek na podglądzie</Text>
       </PanelPodgladu>
+      {/* ——— łatka 1.17.1: skaner twarzy z selfie (wynik = suwaki poniżej, do ręcznej korekty) ——— */}
+      <PrzyciskSkanera dna={p.dna} wiek={p.wiekStart} rola={p.rolaTwarzy ?? (p.wiekStart < 19 ? "junior" : "zawodnik")} v={v} baza={p.baza} onZastosuj={(n) => hist.ustaw(n)} />
       {/* ——— gotowe ustawienia ——— */}
       <PasekGotowych przyciski={[["losuj", "🎲 Losuj"], ["twarz", "🙂 Losuj twarz"], ["cialo", "💪 Losuj ciało"], ["rodzic", "👨‍👦 Podobny do rodzica"]] as const} na={preset}
         cofnij={hist.cofnij} mozeCofnac={hist.moze} reset={() => hist.ustaw({ ...p.baza })} resetEt="↺ Z DNA" resetA11y="Przywróć wygląd z DNA" />

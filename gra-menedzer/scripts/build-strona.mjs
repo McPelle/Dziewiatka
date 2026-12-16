@@ -39,6 +39,7 @@ const leniwe = wszystkieJs.filter((f) => !startowe.includes(f));
 if (existsSync(join(DIST, "assets"))) cpSync(join(DIST, "assets"), join(OUT, "assets"), { recursive: true });
 if (existsSync(join(REPO, "public3d"))) cpSync(join(REPO, "public3d"), join(OUT, "3d"), { recursive: true }); // modele/tekstury 3D
 if (existsSync(join(REPO, "glosy-modele"))) cpSync(join(REPO, "glosy-modele"), join(OUT, "glosy"), { recursive: true }); // głosy gry (ui/glosy): modele Piper + onnxruntime-web, pobierane leniwie (nie w paczce startowej, nie w sw.js)
+if (existsSync(join(REPO, "skaner-modele"))) cpSync(join(REPO, "skaner-modele"), join(OUT, "skaner"), { recursive: true }); // łatka 1.17.1: skaner twarzy (ui/skaner/detektor) — detektor MediaPipe + model, liczony w urządzeniu; pobierany przy pierwszym skanie do własnej pamięci (nie w sw.js)
 // 2a) Każdy asset wskazany w JS musi istnieć: herb podmieniony w trakcie `expo export` daje w bundlu inny hash niż plik
 //     w dist (→ 404 i puste miejsce zamiast herbu). Brakujący plik bierzemy ze źródła (assets/… po nazwie bazowej, bez hasha),
 //     a gdy go nie ma — z pliku o tej samej nazwie bazowej w dist. Bez żadnego źródła build się przerywa z listą braków.
@@ -244,7 +245,7 @@ const html = `<!doctype html>
       var p = [], pelna = n >= 2;
       if ("serviceWorker" in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
       if (window.caches) p.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) {
-        if (pelna) return /glosy/.test(x) ? null : caches.delete(x);
+        if (pelna) return /glosy|skaner/.test(x) ? null : caches.delete(x);
         return caches.open(x).then(function (c) { return Promise.all(L.skrypty.map(function (s) { return c.delete(new URL(s[0], location.href).href, { ignoreSearch: true }); })); });
       })); }));
       try { var sk = window.__dzSkrzynka; if (sk && sk.przeladowanie) sk.przeladowanie("naprawa"); } catch (e) { /* */ }
@@ -330,7 +331,7 @@ const PACZKI = [];
 const pliki = [];
 (function chodz(d) { for (const e of readdirSync(d)) { const p = join(d, e); if (statSync(p).isDirectory()) chodz(p); else pliki.push("./" + relative(OUT, p).split("\\").join("/")); } })(OUT);
 const zHashem = (p) => p.startsWith("./" + JS_URL) || p.startsWith("./assets/");
-const RDZEN = ["./", ...pliki.filter((p) => !zHashem(p) && !p.startsWith("./glosy/"))];     // index.html, manifest, ikony, modele 3D (1.6.4: bez głosów — 31 MB, pobierane leniwie przez ui/glosy do własnej pamięci)
+const RDZEN = ["./", ...pliki.filter((p) => !zHashem(p) && !p.startsWith("./glosy/") && !p.startsWith("./skaner/"))];     // index.html, manifest, ikony, modele 3D (1.6.4: bez głosów — 31 MB, pobierane leniwie przez ui/glosy do własnej pamięci)
 const CZESCI = [...startoweN, ...leniweN].map((f) => "./" + JS_URL + f);                      // cały kod gry (także 3D) — offline od razu
 const ZASOBY = pliki.filter((p) => p.startsWith("./assets/") && !p.startsWith("./assets/paczki/"));                               // herby, logotypy, obrazy wyjęte z JS — w tle
 const wersja = sha(pliki.join("|") + hash, 12);
@@ -364,7 +365,7 @@ self.addEventListener("install", (e) => {
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== WERSJA && k !== TRWALE && k !== "dz-stan" && !/glosy/.test(k)) await caches.delete(k); // stare wersje (także dawne „dziewiatka-*”; 1.6.4: bez pamięci głosów)
+    for (const k of await caches.keys()) if (k !== WERSJA && k !== TRWALE && k !== "dz-stan" && !/glosy|skaner/.test(k)) await caches.delete(k); // stare wersje (także dawne „dziewiatka-*”; 1.6.4: bez pamięci głosów)
     const znane = new Set([...CZESCI, ...ZASOBY].map(bezw)); const c = await caches.open(TRWALE);
     for (const r of await c.keys()) if (!znane.has(r.url)) await c.delete(r); // pliki nieużywane przez tę wersję
     await self.clients.claim();
