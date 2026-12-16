@@ -4,6 +4,7 @@
 // kolidują z meczami (obecność 100%, do 10% do odrobienia — inaczej kurs się wydłuża), egzamin, uprawnienie. Zdobyte
 // licencje przechodzą do życia po karierze (`uprawnieniaKariery` → koniecKariery/poKarierze.ts: rozpocznijPoKarierze).
 import type { StanGry, Zawodnik } from "../types";
+import { potracZPortfela } from "../kontrakty/portfel"; // saldo nigdy poniżej zera (wspólne potrącenie)
 import { nastepnyKurs, stazZawodniczy, licencjaTrenera } from "../koniecKariery/sciezki";
 import { KURSY_TRENERA, NAZWA_LIC } from "../koniecKariery/zasady";
 import type { Uprawnienie } from "../koniecKariery/typy";
@@ -34,7 +35,7 @@ export function zapiszNaKursCzynny(s: StanGry, zid: string): string {
   if (n.blokada) return `${n.nazwa}: ${n.blokada}.`;
   const K = KURSY_TRENERA[n.kod];
   o.kurs = { kod: `lic-${n.kod}`, nazwa: K.nazwa, startDzien: dzienB(s), dni: K.tygodnie * 7, koszt: K.koszt, sezon: s.sezon, nieob: 0, zjazdy: 0 };
-  const pf = s.kontrakty?.portfele?.[zid]; if (pf) pf.saldo -= K.koszt;
+  potracZPortfela(s, zid, K.koszt);
   logB(s, o, 18, "🎓", tekstB(s, "kurs_start", `kurs|${zid}|${s.sezon}|${n.kod}`, { imie: pelne(z), kurs: K.nazwa }), 2);
   return `${K.nazwa}: ${n.powod}. Zjazdy co dwa tygodnie w weekendy, koszt ${K.koszt} zł.`;
 }

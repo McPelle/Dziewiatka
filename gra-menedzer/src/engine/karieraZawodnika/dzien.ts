@@ -101,6 +101,13 @@ function udzialZProtokolu(w: W, zid: string, wXI: boolean): { minuty: number; xi
   };
 }
 
+/** Udział zawodnika w meczu dnia rozegranym NA ŻYWO (ustawia poMeczuNaZywoZawodnika na czas dnia): gdy tego dnia drużyna
+ *  grała dwa mecze (liga + runda pucharu w ramach kolejki), liczniki sezonu dają tylko sumę, a protokół tła nie zna asyst —
+ *  mecz na żywo dostaje dokładne liczby z protokołu MeczLive, drugi mecz resztę liczników. */
+export interface UdzialNaZywoDnia { puchar: boolean; minuty: number; xi: boolean; gole: number; asysty: number; kartki: number }
+let udzialNaZywoDnia: UdzialNaZywoDnia | null = null;
+export function zUdzialemNaZywo<T>(u: UdzialNaZywoDnia | null, f: () => T): T { udzialNaZywoDnia = u; try { return f(); } finally { udzialNaZywoDnia = null; } }
+
 /** Mecze seniorów dnia z perspektywy zawodnika (pusta lista = drużyna nie grała). Zwykle jeden; dwa, gdy runda pucharu
  *  odbyła się w ramach kolejki ligowej tego samego dnia (dzien.ts: zagrajKolejke). */
 function meczeSeniorow(s: StanGry, z: Zawodnik, m0: Migawka, typDnia: string, kolejka0: number, xi0: boolean, lawka0: boolean, data: Date, decyzja?: DecyzjaTrenera): MeczZawodnika[] {
@@ -135,6 +142,18 @@ function meczeSeniorow(s: StanGry, z: Zawodnik, m0: Migawka, typDnia: string, ko
   }
   // dwa mecze jednego dnia: liga z protokołu (skład sprzed dnia), puchar = reszta liczników
   const [L, P] = lista;
+  const lv = udzialNaZywoDnia;
+  if (lv) { // jeden z meczów rozegrany na żywo — jego liczby z protokołu MeczLive, drugi dostaje resztę
+    const zywy = lv.puchar ? P : L, inny = lv.puchar ? L : P;
+    const zagralZ = lv.minuty > 0;
+    const uI = udzialZProtokolu(inny.w, z.id, false);
+    const resztaMin = sMin - lv.minuty, resztaMeczy = sMecze - (zagralZ ? 1 : 0);
+    const zagralI = uI ? uI.minuty > 0 || resztaMeczy > 0 : resztaMeczy > 0 || resztaMin > 0;
+    const minI = uI && uI.minuty > 0 ? uI.minuty : resztaMin > 0 ? resztaMin : 90;
+    const mZ = zbuduj(zywy.w, zywy.rozgrywki, zagralZ, lv.xi, lv.minuty, lv.gole, lv.asysty, lv.kartki);
+    const mI = zbuduj(inny.w, inny.rozgrywki, zagralI, uI ? uI.xi : minI >= 60, minI, Math.max(uI?.gole ?? 0, sGole - lv.gole), zagralI ? sAsysty - lv.asysty : 0, Math.max(uI?.kartki ?? 0, sKartki - lv.kartki));
+    return lv.puchar ? [mI, mZ] : [mZ, mI];
+  }
   const uL = udzialZProtokolu(L.w, z.id, xi0) ?? { minuty: sMecze > 0 && xi0 ? 90 : 0, xi: xi0, gole: 0, kartki: 0 };
   const zagralL = uL.minuty > 0;
   const uP = udzialZProtokolu(P.w, z.id, false);

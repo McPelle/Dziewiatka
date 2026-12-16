@@ -51,6 +51,13 @@ export function wplywDoPortfela(s: StanGry, zid: string, kwota: number, opis: st
   wiescK(s, zid, "💰", `${opis}: ${zl(kwota)}.`);
 }
 
+/** Potrącenie z portfela (podatki, opłaty, trener personalny, kary) — nigdy poniżej zera (strażnik 2.0.4: saldo ≥ 0).
+ *  Zwraca potrąconą kwotę; brak portfela = nic do potrącenia. */
+export function potracZPortfela(s: StanGry, zid: string, kwota: number): number {
+  const p = s.kontrakty?.portfele?.[zid]; if (!p || !(kwota > 0)) return 0;
+  const k = Math.max(0, Math.min(Math.round(kwota), Math.floor(p.saldo))); p.saldo -= k; return k;
+}
+
 /** Zamknięcie sezonu w portfelu (historia zarobków). */
 export function zamknijSezonPortfela(s: StanGry, zid: string, sezon: number) {
   const p = portfelZawodnika(s, zid);

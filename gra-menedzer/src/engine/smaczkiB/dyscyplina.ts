@@ -4,6 +4,7 @@
 // od pauzy”, pauza, orzeczenie, wezwanie do złożenia wyjaśnień przy cięższych sprawach), kara wewnętrzna drużyny do kasy
 // drużyny, wniosek zawodnika o odwołanie (przez klub — ta sama funkcja co u menedżera).
 import type { StanGry, Zawodnik } from "../types";
+import { potracZPortfela } from "../kontrakty/portfel"; // saldo nigdy poniżej zera (wspólne potrącenie)
 import { kartkiZawodnika } from "../szatnia/kartki";
 import { stanDyscypliny, zlozOdwolanie } from "../generatorDyscypliny";
 import { dodajImpuls } from "../szatnia/nastroj";
@@ -42,7 +43,7 @@ export function dyscyplinaDnia(s: StanGry, z: Zawodnik, o: OsobaB): void {
       const kw = karaWewnetrzna(z, true);
       if (z.klubId) wplacDoKasy(s, z.klubId, kw, `kara wewnętrzna: ${pelne(z)}`);
       sprawa(s, o, { rodzaj: "karaWewn", tekst: `Kara wewnętrzna drużyny: ${zl(kw)}.`, kwota: kw });
-      const pf = s.kontrakty?.portfele?.[z.id]; if (pf) pf.saldo -= kw;
+      potracZPortfela(s, z.id, kw);
       logB(s, o, 22, "💰", tekstB(s, "dysc_karaWewn", `dK|${z.id}|${x.id}`, { kwota: kw, powod: "czerwoną kartkę i osłabienie drużyny" }), 2);
       z.morale = cl(z.morale - 3, 0, 100);
     }

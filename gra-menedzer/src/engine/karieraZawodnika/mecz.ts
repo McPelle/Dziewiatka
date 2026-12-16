@@ -15,7 +15,8 @@ import { kadraRywalaJun, usunGosciJun } from "./rywalJun";
 import { wywiadPomeczowy, wywiadDlaMediow, rozmowaZFizjo, type FaktyMeczu } from "../generatorRozmow/meczZawodnika";
 import type { RaportDnia } from "./typy";
 import { kzStan, mojZawodnik } from "./wspolne";
-import { dalejDzienZawodnika } from "./dzien";
+import { dalejDzienZawodnika, zUdzialemNaZywo } from "./dzien";
+import { minutyNaZywo } from "../silnikSymulacja/decyzje";
 
 export interface MeczDniaZawodnika {
   para: [string, string];
@@ -151,7 +152,11 @@ export function poMeczuNaZywoZawodnika(s: StanGry, m: MeczLive): RaportDnia {
   const oczy = m.oczy;
   const zid = kzStan(s).zawodnikId;
   const mojD = m.dom.klubId === s.mojKlub, rywalN = s.kluby[mojD ? m.gosc.klubId : m.dom.klubId]?.nazwa;
-  const r = dalejDzienZawodnika(s);
+  const ja = mojD ? m.dom : m.gosc.klubId === s.mojKlub ? m.gosc : null;
+  const zagral = !!ja && ja.zagrali.includes(zid);
+  const udzial = ja ? { puchar: !!m.puchar, minuty: zagral ? minutyNaZywo(m, zid) : 0, xi: ja.start.includes(zid), gole: m.gole.filter((g) => g.strzelec === zid && g.typ !== "samoboj").length,
+    asysty: m.gole.filter((g) => g.asysta === zid).length, kartki: m.kartki.filter((k) => k.id === zid && k.typ === "zolta").length } : null;
+  const r = zUdzialemNaZywo(udzial, () => dalejDzienZawodnika(s)); // dwa mecze jednego dnia: liczby meczu na żywo z jego protokołu
   // mecz dnia rozegrany na żywo (dzień ligi bywa też dniem rundy pucharu ZPN — wtedy w raporcie są dwa mecze)
   const tenMecz = (r.mecze ?? (r.mecz ? [r.mecz] : [])).find((x) => x.rywal === rywalN && (x.rozgrywki === "Liga") === !m.puchar) ?? r.mecz;
   if (tenMecz && tenMecz.rola === "pozaKadra" && (m.dom.lawka.includes(zid) || m.gosc.lawka.includes(zid))) tenMecz.rola = "lawka"; // ławka z protokołu meczu

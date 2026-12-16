@@ -51,7 +51,9 @@ function dzienDiety(s: StanGry, z: Zawodnik, o: OsobaS, c: KontekstDnia, k: Kont
   const prz = przeszkodySnu(s, z, o, c);
   const r = losS(s, "sen", z.id, c.d);
   const sen = cl(d.sen - prz.h + (r.f() - 0.5) * 0.8, 3.5, 11);
-  d.dlugSnu = cl(d.dlugSnu + Math.max(0, potrzeba - sen) - Math.max(0, sen - potrzeba) * 0.6, 0, 30);
+  // dług snu nie rośnie bez końca: organizm część odrabia sam (drzemki, dłuższy sen w wolne dni) — ok. 8% dziennie (model);
+  // bez tego stały niedobór 0,3 h/dobę dawał po dwóch miesiącach dług 25+ h i ciągły spadek kondycji tylko u śledzonej osoby
+  d.dlugSnu = cl(d.dlugSnu * 0.92 + Math.max(0, potrzeba - sen) - Math.max(0, sen - potrzeba) * 0.6, 0, 30);
   d.senOst = Math.round((d.senOst * 6 + sen) / 7 * 10) / 10;
   // dietetyk w klubie (personel) podnosi jakość nawyków; koszt jedzenia ponad „normalne” (plan) — codziennie z portfela
   let dietetyk = false; try { dietetyk = z.klubId === s.mojKlub && !!personelOdczyt(s)?.osoby.some((x) => x.rola === "dietetyk"); } catch { dietetyk = false; }

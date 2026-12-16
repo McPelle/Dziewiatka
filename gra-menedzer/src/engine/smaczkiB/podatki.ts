@@ -4,6 +4,7 @@
 // (podatek liniowy). Co miesiąc pasek wypłaty (brutto → składki → zaliczka → na rękę), w kwietniu zeznanie roczne
 // (zwrot albo dopłata). Portfel zawodnika (kariera zawodnika) dostaje kwotę netto. Oba tryby — te same wyliczenia.
 import type { StanGry, Zawodnik } from "../types";
+import { potracZPortfela } from "../kontrakty/portfel"; // saldo nigdy poniżej zera (wspólne potrącenie)
 import { zl } from "../losuj";
 import { dataB, decydujeGracz, logB, osobaB } from "./stan";
 import { PODATKI_2026 as P } from "./zasady";
@@ -86,7 +87,7 @@ export function podatkiDnia(s: StanGry, z: Zawodnik, o: OsobaB): void {
       const w = pasek(z, p.forma, brutto, r, student(z));
       r.brutto += brutto; r.zus = r2(r.zus + w.zus); r.zdrowotna = r2(r.zdrowotna + w.zdrowotna); r.zaliczki += w.zaliczka; r.netto = r2(r.netto + w.netto); r.forma = p.forma;
       p.ostatniMiesiac = { mies: `${MIES[mS]} ${rokS}`, brutto, zus: w.zus, zdrowotna: w.zdrowotna, zaliczka: w.zaliczka, netto: w.netto };
-      const pf = s.kontrakty?.portfele?.[z.id]; if (pf) pf.saldo -= Math.round(brutto - w.netto); // portfel liczy brutto — potrącenia
+      potracZPortfela(s, z.id, brutto - w.netto); // portfel liczy brutto — potrącenia
       if (decydujeGracz(s, z.id) || brutto >= 3000) logB(s, o, 20, "🧾", tekstB(s, "podatki_mies", `pit|${z.id}|${p.miesiac}`, { mies: `${MIES[mS]} ${rokS}`, brutto: zl(brutto), zus: zl(Math.round(w.zus)), zdrowotna: zl(Math.round(w.zdrowotna)), pit: zl(w.zaliczka), netto: zl(Math.round(w.netto)) }));
     }
     p.miesiac = mies; p.bruttoMies = 0;

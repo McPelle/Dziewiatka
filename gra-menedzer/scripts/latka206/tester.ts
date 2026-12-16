@@ -118,6 +118,7 @@ const C = (() => {
   const z0 = mojZawodnik(s);
   ok(decydujeGracz(s, id) && decydujeGraczKlub(s, id), "kariera zawodnika: gracz decyduje w sprawach osobistych i klubowych swojej postaci");
   let dietaUst = "", dojazdUst = ""; const widziane = new Set<string>();
+  const kody: Record<string, number> = {}; const wpisyPrzebiegu = new Set<string>();
   for (let d = 0; d < DNI; d++) {
     // gracz: odpowiada na połowę decyzji od razu (rotacja opcji), resztę zostawia — rozstrzygnie charakter postaci
     for (const dec of [...decyzjeOsoby(s, id)]) {
@@ -131,9 +132,10 @@ const C = (() => {
     if (d === 3) { dietaUst = ustawDieteOsoby(s, id, { plan: "sportowa", sen: 9 }) ?? "ok"; dojazdUst = ustawSrodekOsoby(s, id, "rower") ?? "ok"; }
     let r; try { r = cisza(() => dalejDzienZawodnika(s)); } catch (e) { bledy.push(`wyjątek dnia ${d}: ${(e as Error).message}`); break; }
     raport.push(...r.wpisy);
+    // dziennik osoby trzyma 60 ostatnich wpisów — liczymy wpisy z CAŁEGO przebiegu (każdy raz), nie tylko z końcowego okna
+    for (const w of stanSmaczkow(s).osoby[id]?.log ?? []) { const k = `${w.d}|${w.kod}|${w.tekst}`; if (!wpisyPrzebiegu.has(k)) { wpisyPrzebiegu.add(k); kody[w.kod] = (kody[w.kod] ?? 0) + 1; } }
   }
   const st = stanSmaczkow(s); const o = st.osoby[id]; const z = s.zawodnicy[id];
-  const kody: Record<string, number> = {}; for (const w of o.log) kody[w.kod] = (kody[w.kod] ?? 0) + 1;
   console.log(`   wpisy: ${Object.entries(kody).map(([k, v]) => `${k} ${v}`).join(", ")} · decyzji ${decyzji}, wybory gracza ${wybory}`);
   ok(wybory > 8 && !bladWyboru, `gracz wybiera w decyzjach (${wybory} wyborów, ${rodzaje.size} rodzajów: ${[...rodzaje].join(", ")})${bladWyboru ? ` — ${bladWyboru}` : ""}`);
   ok(o.historiaDecyzji.some((h) => h.auto) && o.historiaDecyzji.some((h) => !h.auto), "decyzje bez wyboru gracza rozstrzyga charakter postaci w terminie");

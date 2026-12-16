@@ -3,6 +3,7 @@
 // `rozwinUmiejetnosc` co trening klubowy), koszt kondycji, przy nadmiarze — ryzyko urazu i uwagi sztabu klubu (w klubach
 // centralnych sesje trzeba uzgadniać). Oba tryby: gracz decyduje o sobie, AI — o zawodnikach kadry (ta sama funkcja).
 import type { StanGry, Zawodnik } from "../types";
+import { potracZPortfela } from "../kontrakty/portfel"; // saldo nigdy poniżej zera (wspólne potrącenie)
 import { rozwinUmiejetnosc, um, type KluczUm } from "../umiejetnosci";
 import { dodajImpuls } from "../szatnia/nastroj";
 import { losujUraz, nadajUraz } from "../urazy";
@@ -66,7 +67,7 @@ export function trenerDnia(s: StanGry, z: Zawodnik, o: OsobaB): void {
   const t = o.trener; if (!t) return;
   const d = dataB(s);
   // opłata miesięczna (1. dnia miesiąca) — z portfela, gdy zawodnik go prowadzi (kariera zawodnika)
-  if (d.getDate() === 1) { const pf = s.kontrakty?.portfele?.[z.id]; if (pf) pf.saldo -= t.koszt; }
+  if (d.getDate() === 1) potracZPortfela(s, z.id, t.koszt);
   // sesje: wtorek, czwartek, sobota (1–3 w tygodniu), gdy zdrowy i nie na urlopie
   const dzTyg = (d.getDay() + 6) % 7; const dni = [1, 3, 5].slice(0, t.sesjeTydz);
   if (!dni.includes(dzTyg) || z.kontuzja > 0 || (s.okres && s.okres.dzien < s.okres.dniUrlopu)) return;
