@@ -11,7 +11,9 @@
 //   losowanie, wybiera bramkę, którą atakuje w 1. połowie, ALBO rozpoczęcie gry; druga drużyna dostaje to, czego nie wybrał
 //   zwycięzca; w 2. połowie drużyny zmieniają strony, a rozpoczyna drużyna, która nie rozpoczynała 1. połowy (Przepis 8.1).
 //   Dogrywka — nowe losowanie (Przepis 7.5 / 8). Zwyczaj: monetę wywołuje kapitan gości. W pucharach i meczach o stawkę
-//   kapitanowie wymieniają proporczyki. Protokół „tylko kapitan rozmawia z sędzią” (IFAB 2025/26, opcja rozgrywek): gdy kapitanem
+//   kapitanowie wymieniają proporczyki. Protokół „tylko kapitan rozmawia z sędzią” — w rozgrywkach PZPN/ZPN obowiązuje zawsze (Postanowienia
+//   PZPN do Przepisów Gry 2026/27, art. 3 pkt 3: tylko kapitan, tylko w przerwie w grze), w FIFA/UEFA od 1.07.2027 (IFAB 2026/27;
+//   engine/przepisyGry2026 — tylkoKapitanObowiazuje): gdy kapitanem
 //   jest bramkarz, drużyna wskazuje zawodnika z pola do rozmów z sędzią.
 // Czysty TypeScript: deterministyczny (hash z id klubów, sezonu, kolejki), bez Math.random. Teksty bez źródeł.
 import { KAPITANOWIE_REALNI } from "../../data/kapitanowieRealni";
@@ -148,7 +150,8 @@ export function opaskaPoPrzywodztwie(s: StanGry, klubId: string, naBoisku: strin
     .sort((a, b) => b.p - a.p || a.r - b.r || b.w - a.w || a.id.localeCompare(b.id))[0]?.id ?? null;
 }
 
-/** Zawodnik z pola do rozmów z sędzią, gdy kapitanem na boisku jest bramkarz (protokół „tylko kapitan”). */
+/** Zawodnik z pola do rozmów z sędzią, gdy kapitanem na boisku jest bramkarz (protokół „tylko kapitan” — w PZPN/ZPN zawsze,
+ *  w FIFA/UEFA od 1.07.2027: engine/przepisyGry2026.tylkoKapitanObowiazuje). */
 export function rozmowcaZSedzia(s: StanGry, klubId: string, naBoisku: string[], opaska: string | null): string | null {
   if (!opaska || s.zawodnicy[opaska]?.poz !== "BR") return opaska;
   return opaskaNaBoisku(s, klubId, naBoisku.filter((id) => s.zawodnicy[id]?.poz !== "BR"));

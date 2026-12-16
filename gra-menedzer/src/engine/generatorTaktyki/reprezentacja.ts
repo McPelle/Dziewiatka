@@ -37,8 +37,8 @@ export function skladKadry(s: StanGry, ludzie: OsobaKadry[], towarzyski: boolean
   if (!best) return null;
   const xiIds = new Set(best.xi.map((o) => o.id));
   const reszta = ludzie.filter((o) => !xiIds.has(o.id)).sort((a, b) => ocena(b) - ocena(a));
-  const limit = rezerwowiWProtokole(s, "reprezentacja");
-  // ławka: najpierw rezerwowy bramkarz, potem najlepsi — maks. 12 w protokole
+  const limit = rezerwowiWProtokole(s, "reprezentacja", towarzyski); // towarzyski A: do 15 rezerwowych (IFAB 3.2)
+  // ławka: najpierw rezerwowy bramkarz, potem najlepsi — maks. 12 w protokole (15 w meczu towarzyskim)
   const brR = reszta.find((o) => o.poz === "BR");
   const lawka = [...(brR ? [brR] : []), ...reszta.filter((o) => o !== brR)].slice(0, limit);
   const reg = regulyZmianMeczu(s, "reprezentacja", towarzyski);

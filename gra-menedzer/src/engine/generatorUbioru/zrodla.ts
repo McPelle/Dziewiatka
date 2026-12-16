@@ -25,6 +25,11 @@ export const ZRODLA_UBIORU = {
     url: "https://downloads.theifab.com/downloads/annual-general-meeting-2011-minutes?l=en",
     fragment: "jednogłośnie: noszenie kominów niedozwolone od lipca 2011 (Przepis 4 — bezpieczeństwo); obecny Przepis 4.4: nakrycie głowy nie przymocowane do koszulki, bez mechanizmów wokół szyi. Uwaga: zakaz obowiązuje od 2011, nie 2012",
   },
+  ppg26napoj: {
+    tytul: "Postanowienia PZPN do Przepisów Gry 2026/27, art. 5 pkt 31 (przerwa na płyny w upale)",
+    url: "https://www.pzpn.pl/sedziowie/przepisy-gry",
+    fragment: "w ekstremalnym upale, na wniosek kierowników drużyn: jedna przerwa na płyny w każdej połowie (ok. 30. minuty), najwyżej 1 minuta",
+  },
   fifaChlodzenie: {
     tytul: "FIFA — przerwy na schłodzenie (dotychczas obowiązkowe przy WBGT ≥ 32°C; MŚ 2026: 3 min w 22. minucie każdej połowy niezależnie od pogody) — relacja Reuters/The Star 9.12.2025",
     url: "https://www.thestar.com.my/sport/football/2025/12/09/soccer-world-cup-matches-to-have-mandatory-hydration-breaks-in-each-half",

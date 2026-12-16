@@ -1,6 +1,7 @@
 // Zasady zmian zawodników wg regulaminów rozgrywek (źródła: dokumenty PZPN i wojewódzkich ZPN, sezon 2025/26 i 2026/27):
-// • PZPN — Ekstraklasa, Betclic 1.–3. Liga: 5 zmian (6 w dogrywce), najwyżej w 3 przerwach w grze (4 w dogrywce)
-//   + przerwa między połowami; 9 rezerwowych (Regulamin 1./2./3. Ligi 2025/26).
+// • PZPN — Ekstraklasa, Betclic 1.–3. Liga: 5 zmian w najwyżej 3 przerwach w grze + przerwa między połowami; w barażach
+//   z dogrywką 6 zmian i 4 przerwy (R123 2026/27 art. 7); Puchar Polski: 6. zmiana w dogrywce, nadal 3 przerwy (RPP pkt 12.2);
+//   9 rezerwowych, w Ekstraklasie do 3 dodatkowych młodzieżowców (RESA 2026/27 art. 26.1).
 // • Pomorski ZPN 2026/27 („Wybrane zagadnienia przepisów gry”, uchwała Zarządu): IV liga 5, okręgowa 5, A 5, B 7.
 // • Dolnośląski ZPN 2026/27 (Regulamin rozgrywek § 21): 9 zmian, w II połowie maks. 6 (zmiany w przerwie się nie liczą);
 //   w IV lidze zmiany w II połowie maks. w 3 przerwach w grze.
@@ -53,6 +54,27 @@ const PUCHAR_ZPN: Record<string, { limit: number; dogr: number; okienka?: number
   WM: { limit: 9, dogr: 0, okienka: 5, zrodlo: "Regulamin WPP WMZPN 2026/27, pkt 6.3" },
 };
 
+/** Łatka 1.17: dodatkowa zmiana i okienko w dogrywce — wspólna reguła dla meczu na żywo i symulacji.
+ *  Puchar Polski (szczebel centralny): 6. zmiana tylko w dogrywce, ale nadal najwyżej 3 przerwy w grze (RPP 2026/27 pkt 12.2);
+ *  baraże ligowe (R123 art. 7) i UEFA (UCL art. 56.02): 6. zmiana i 4. przerwa; ZPN: +1 zmiana wg regulaminu, bez dodatkowej przerwy. */
+export type RodzajDogrywki = "pp" | "baraz" | "uefa" | "zpn";
+export function dogrywkaZmian(rodzaj: RodzajDogrywki, dogrywka = true): { limit: number; okienka: number } {
+  if (!dogrywka) return { limit: 0, okienka: 0 };
+  return { limit: 1, okienka: rodzaj === "baraz" || rodzaj === "uefa" ? 1 : 0 };
+}
+/** Łatka 1.17: rezerwowi w protokole na szczeblu centralnym — Ekstraklasa 9 + do 3 młodzieżowców (RESA 2026/27 art. 26.1), 1.–3. Liga 9. */
+export function rezerwowiPzpn(poziom: number): number { return poziom <= 1 ? 12 : 9; }
+/** Ekstraklasa: miejsca 10–12 na ławce tylko dla zawodników urodzonych 1 stycznia (rok startu sezonu − 21) lub później
+ *  (2026/27: rocznik 2005 i młodsi; co sezon rocznik przesuwa się o rok). */
+export function rocznikDodatkowejLawki(sezon: number): number { return sezon - 21; }
+/** Ławka z podziałem na 9 miejsc dowolnych i miejsca dodatkowe (tylko młodzi wg rocznika) — `kandydaci` w kolejności wyboru. */
+export function lawkaZDodatkowymi<T>(kandydaci: T[], ile: number, mlody: (x: T) => boolean, zwykle = 9): T[] {
+  if (ile <= zwykle) return kandydaci.slice(0, ile);
+  const out = kandydaci.slice(0, zwykle);
+  for (const x of kandydaci.slice(zwykle)) { if (out.length >= ile) break; if (mlody(x)) out.push(x); }
+  return out;
+}
+
 export function regulaZmian(s: StanGry, poziom: number, puchar = false, dogrywka = false): RegulaZmian {
   if (puchar && s.puchar?.faza === "regionalny") {
     const kod0 = zpnSciezki(s.sciezka).kod; const c = PUCHAR_ZPN[kod0];
@@ -62,8 +84,9 @@ export function regulaZmian(s: StanGry, poziom: number, puchar = false, dogrywka
   const nazwa = s.ligi[poziom - 1]?.nazwa ?? "";
   const t = typLigi(nazwa);
   if (!t || poziom <= 4) {
-    const lim = 5 + (dogrywka ? 1 : 0);
-    return { limit: lim, okienka: 3 + (dogrywka ? 1 : 0), powrotne: false, rezerwowi: 9, opis: `${lim} zmian w maks. ${3 + (dogrywka ? 1 : 0)} przerwach + przerwa`, zrodlo: "PZPN — Regulamin 1., 2. i 3. Ligi" };
+    const d = dogrywkaZmian(puchar ? "pp" : "baraz", dogrywka);
+    const lim = 5 + d.limit, ok = 3 + d.okienka;
+    return { limit: lim, okienka: ok, powrotne: false, rezerwowi: rezerwowiPzpn(poziom), opis: `${lim} zmian w maks. ${ok} przerwach + przerwa`, zrodlo: puchar ? "PZPN — Regulamin Pucharu Polski 2026/27" : "PZPN — Regulamin 1., 2. i 3. Ligi 2026/27" };
   }
   const kod = zpnSciezki(s.sciezka).kod;
   const r = TAB[kod] ?? TAB.OPO;

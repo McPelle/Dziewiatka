@@ -10,6 +10,10 @@ import { hakiAsystenta } from "./generatorTaktyki/haki";
 import { przemowaTrenera } from "./generatorRozmow/przemowy"; // łatka 2.0.1: mowa w przerwie z generatora rozmów (oba tryby)
 import { dodatkoweZmianyL2R, redukcjaMlodziezowcowL2R, wymuszZejscieL2R, wyjatekBramkarzaL2R, zdarzeniaMinutyL2R, zmianaWstrzasnieniaL2R } from "./lista2Reszta/naZywo";
 import { zasadyZmianUefa } from "./generatorPucharowEuropejskich/most";
+import { przerwaNaSchlodzenie } from "./generatorUbioru";
+import { tylkoKapitanObowiazuje, minutaPozaBoiskiem, MINUTA_POZA_BOISKIEM, SEKUNDY_ODLICZANIA, skutekOdliczania, varMozePrzejrzec, type Wznowienie } from "./przepisyGry2026";
+import { dogrywkaZmian, lawkaZDodatkowymi, rezerwowiPzpn, rocznikDodatkowejLawki } from "./zmiany";
+import { rocznikZawodnika } from "./generatorTalentow/kategorie";
 import { KALIBRACJA as KAL, temperaturaMeczu, tempoWMinucie, zSzczebla } from "./kalibracja";
 import { jezykKraju, PO_JEZYKU } from "./jezyki";
 import { dopKlubu, narzKlubu } from "./odmiana";
@@ -64,7 +68,7 @@ export function zasadyZmian(s: StanGry): ZasadyZmian {
   const uefa = zasadyZmianUefa(s); if (uefa) return uefa; // mecz LM/LE/LK na żywo: 5 zmian w 3 przerwach, 12 rezerwowych (Regulamin UEFA)
   const k = s.kluby[s.mojKlub]; const p = k.poziom;
   const nazwa = s.ligi[p - 1]?.nazwa ?? "";
-  if (p <= 4) return { limit: 5, okna: 3, powrotne: false, lawka: 9, opis: "5 zmian w maks. 3 przerwach w grze (przerwa między połowami się nie liczy) — przepisy PZPN" };
+  if (p <= 4) return { limit: 5, okna: 3, powrotne: false, lawka: rezerwowiPzpn(p), opis: `5 zmian w maks. 3 przerwach w grze (przerwa między połowami się nie liczy) — przepisy PZPN${p <= 1 ? `; ławka 9 + do 3 młodzieżowców (rocznik ${rocznikDodatkowejLawki(s.sezon)} i młodsi)` : ""}` };
   const sc = s.sciezka ?? "";
   const zpn = zpnSciezki(sc);
   const kl = szczebelRegionalny(nazwa, p);
@@ -135,6 +139,10 @@ export interface MeczLive {
   dolUst?: boolean[]; dolDog?: [number, number];
   /** Minuty przerw na schłodzenie w upale (protokół FIFA). */
   chlodzenie?: number[];
+  /** łatka 1.17: długość przerwy na schłodzenie / napój (min): 3 — FIFA/UEFA, 1 — PZPN/ZPN (na wniosek kierowników) */
+  chlodzenieMin?: number;
+  /** łatka 1.17 (Law 5.3): zawodnicy chwilowo poza boiskiem po opiece medycznej — wracają w minucie `wraca` */
+  pozaBoiskiem?: { sd: "dom" | "gosc"; id: string; wraca: number }[];
   /** Zmiany AI po kontuzji — wykonywane minutę później (po opatrzeniu zawodnika na murawie). */
   zmianyAIPo?: { sd: "dom" | "gosc"; id: string; min: number }[];
   /** Liczba kibiców w sektorze gości (0/brak = brak klatki gości). */
@@ -192,7 +200,10 @@ export function lawkaMeczu(s: StanGry, id: string, xi: string[], moj = id === s.
       .sort((a, b) => efektywna(b) - efektywna(a));
   const br = law.find((z) => z.poz === "BR");
   const lwAs = moj && s.taktyka.auto ? (s.taktyka.lawka ?? []).filter((x) => !xi.includes(x) && law.some((z) => z.id === x)) : []; // generatorTaktyki: ławka asystenta
-  return [...lwAs, ...[...(br ? [br] : []), ...law.filter((z) => z !== br)].map((z) => z.id).filter((x) => !lwAs.includes(x))].slice(0, ile);
+  const kol = [...lwAs, ...[...(br ? [br] : []), ...law.filter((z) => z !== br)].map((z) => z.id).filter((x) => !lwAs.includes(x))];
+  const rocz = rocznikDodatkowejLawki(s.sezon); // Ekstraklasa: miejsca 10–12 tylko dla młodzieżowców (zmiany.ts — wspólna reguła)
+  if (zasadyZmianUefa(s)) return kol.slice(0, ile); // UEFA: 12 rezerwowych bez warunku wieku
+  return lawkaZDodatkowymi(kol, ile, (x) => { const z = s.zawodnicy[x]; return !!z && rocznikZawodnika(s, z) >= rocz; });
 }
 /** Start meczu na żywo (nie zmienia stanu gry poza kondycją zawodników w trakcie — rozliczenie przy zapisie wyniku). */
 export interface OpcjeStartu {
@@ -242,8 +253,8 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
     const z = zz[Math.floor(Math.random() * zz.length)];
     if (z) m.komentarz.unshift({ min: "0'", typ: "info", tekst: `🔍 Kontrola sprzętu przed wejściem: sędzia zatrzymuje ${nzD(s, z.id)} — ${Math.random() < 0.5 ? "trzeba zdjąć łańcuszek i obrączkę (biżuteria jest zabroniona)" : "trzeba założyć ochraniacze pod getry"} — dobiega do drużyny chwilę po pierwszym gwizdku.` });
   }
-  // R173 (protokół FIFA): w upale przerwy na schłodzenie (cooling break) ok. 30. i 75. minuty, po ok. 3 min
-  { const pr = s.prognoza; const kd0 = s.kluby[domId]; if (pr && pr.sezon === s.sezon && pr.kolejka === s.kolejka && pr.miasto === kd0.miasto && (pr.final ?? pr.p).kod === "upal" && pr.temp >= 32) m.chlodzenie = [30, 75]; }
+  // R173 / łatka 1.17: w upale przerwy ok. 30. i 75. minuty — FIFA/UEFA na schłodzenie 3 min, PZPN/ZPN na płyny do 1 min (generatorUbioru)
+  { const pr = s.prognoza; const kd0 = s.kluby[domId]; if (pr && pr.sezon === s.sezon && pr.kolejka === s.kolejka && pr.miasto === kd0.miasto && (pr.final ?? pr.p).kod === "upal" && pr.temp >= 32) { const pz = przerwaNaSchlodzenie({ temp: pr.temp, organizator: zasadyZmianUefa(s) ? "UEFA" : poziom <= 4 ? "PZPN" : "ZPN" }); m.chlodzenie = pz.minuty; m.chlodzenieMin = pz.czasMin; } } // łatka 1.17: PZPN/ZPN — 1 min na płyny na wniosek kierowników, FIFA/UEFA — 3 min
   // Kapitanowie: opaska dla najwyższego w hierarchii na boisku i losowanie monetą (engine/kapitanowie)
   try {
     for (const z of [m.dom, m.gosc]) z.opaska = opaskaNaBoisku(s, z.klubId, z.naBoisku) ?? undefined;
@@ -251,7 +262,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
     const los = losowanieKapitanow(s, domId, goscId, m.dom.naBoisku, m.gosc.naBoisku, { poziom, wiatr: pog === "wiatr" || pog === "sztorm", slonce: pog === "slonce" || pog === "upal" });
     m.losowanie = los; m.pilka.strona = los.rozpoczyna;
     for (const t of los.teksty) m.komentarz.unshift({ min: "0'", typ: "info", tekst: t });
-    for (const z of [m.dom, m.gosc]) { const r = rozmowcaZSedzia(s, z.klubId, z.naBoisku, z.opaska ?? null); if (r && r !== z.opaska && poziom <= 3) m.komentarz.unshift({ min: "0'", typ: "info", strona: z === m.dom ? "dom" : "gosc", tekst: `©️ Kapitanem ${dopKlubu(s.kluby[z.klubId].nazwa)} jest bramkarz ${nz(s, z.opaska!)} — do rozmów z sędzią drużyna wyznacza ${nzD(s, r)}.` }); }
+    for (const z of [m.dom, m.gosc]) { const r = rozmowcaZSedzia(s, z.klubId, z.naBoisku, z.opaska ?? null); if (r && r !== z.opaska && tylkoKapitanObowiazuje(zasadyZmianUefa(s) ? "UEFA" : poziom <= 4 ? "PZPN" : "ZPN", `${s.sezon}-08-01`)) m.komentarz.unshift({ min: "0'", typ: "info", strona: z === m.dom ? "dom" : "gosc", tekst: `©️ Kapitanem ${dopKlubu(s.kluby[z.klubId].nazwa)} jest bramkarz ${nz(s, z.opaska!)} — do rozmów z sędzią drużyna wyznacza ${nzD(s, r)}.` }); }
   } catch { /* kapitanowie: dodatek — błąd nie blokuje meczu */ }
   m.komentarz.unshift({ min: "1'", typ: "info", tekst: `Sędzia ${m.var ? "(z wozem VAR) " : ""}gwiżdże — zaczynamy! ${poziom >= 7 ? "Kameralna atmosfera, kibice przy barierkach." : poziom <= 3 ? "Trybuny pełne, doping niesie się po stadionie." : "Na trybunach spora grupa miejscowych kibiców."}` });
   { const L = losAkcji(s, m, "trenerzy"); for (const k of [kd, kg]) if (k.id !== s.mojKlub && k.trenerNazwisko && L.szansa(0.85)) m.komentarz.unshift({ min: "0'", typ: "taktyka", tekst: przedstawTrenera(s, charakterTrenera(s, k.id), L) }); }
@@ -374,9 +385,9 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
   hakiAsystenta.zmianyLive?.(s, m); // generatorTaktyki: AUTO przeprowadza zaplanowane zmiany (zmianaGracza — te same przepisy)
   { const wyk = (zz: ZespolLive, a: string, b: string, pw: string) => wykonajZmiane(s, m, zz, a, b, pw); zdarzeniaMinutyL2R(s, m, minZap, minTxt, wyk); wymuszZejscieL2R(s, m, wyk); } // lista 2 #38/#42: rezerwowi w strefie rozgrzewki, urazy głowy
   if (m.chlodzenie?.includes(m.min) && m.polowa <= 2) {
-    m.chlodzenie = m.chlodzenie.filter((x) => x !== m.min); dolicz(m, 3, minTxt);
+    m.chlodzenie = m.chlodzenie.filter((x) => x !== m.min); const cz = m.chlodzenieMin ?? 3; dolicz(m, cz, minTxt);
     for (const z of [m.dom, m.gosc]) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.min(100, p.kondycja + 2); }
-    m.komentarz.unshift({ min: minTxt, typ: "info", tekst: "🥤 Przerwa na schłodzenie (upał) — 3 minuty: woda, mokre ręczniki, trenerzy korzystają, żeby przekazać wskazówki. Czas zostanie doliczony." });
+    m.komentarz.unshift({ min: minTxt, typ: "info", tekst: cz >= 3 ? "🥤 Przerwa na schłodzenie (upał) — 3 minuty: woda, mokre ręczniki, trenerzy korzystają, żeby przekazać wskazówki. Czas zostanie doliczony." : "🥤 Na wniosek kierowników drużyn sędzia zarządza krótką przerwę na płyny (upał) — najwyżej minuta, czas zostanie doliczony." });
   }
   // R078 (Przepisy Gry 2025/26): bramkarz trzyma piłkę w rękach dłużej niż 8 sekund → rzut rożny dla rywali
   if (Math.random() < 0.0012) {
@@ -387,6 +398,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
       m.komentarz.unshift({ min: minTxt, typ: "stały", strona: j ? "gosc" : "dom", tekst: `⏱ ${nz(s, gk.id)} za długo trzyma piłkę w rękach — sędzia odlicza na palcach i po 8 sekundach dyktuje RZUT ROŻNY dla ${dopKlubu(s.kluby[(j ? m.gosc : m.dom).klubId].nazwa)} (nowy przepis gry).` });
     }
   }
+  przepisyIfab2026(s, m, minTxt); // łatka 1.17: Law 5.3 (minuta poza boiskiem), Law 15/16 (odliczanie 5 s) — engine/przepisyGry2026
   const [lD, lG] = tempoGoli(s, m);
   { const km = komentarzModelu(s, m); if (km) m.komentarz.unshift({ min: minTxt, typ: "info", tekst: km }); } // modelWyniku: motywacja, autobus, dzień konia
   let gol = false;
@@ -813,7 +825,8 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     m.min = 90;
     if (m.puchar.dogrywka) {
       m.polowa = 3;
-      m.zasady = { ...m.zasady, limit: m.zasady.limit + 1, okna: m.zasady.okna !== null ? m.zasady.okna + 1 : null };
+      { const dz = dogrywkaZmian(zasadyZmianUefa(s) ? "uefa" : m.poziom <= 4 ? "pp" : "zpn"); // Puchar Polski: 6. zmiana bez 4. przerwy (zmiany.ts)
+        m.zasady = { ...m.zasady, limit: m.zasady.limit + dz.limit, okna: m.zasady.okna !== null ? m.zasady.okna + dz.okienka : null }; }
       m.komentarz.unshift({ min: "90'", typ: "info", tekst: `⏸ Remis ${m.gd}:${m.gg} po 90 minutach — DOGRYWKA (2×15 min). Regulamin pozwala na jedną dodatkową zmianę.` });
       for (const z of [m.dom, m.gosc]) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.min(100, p.kondycja + 2); }
       let r3: "dom" | "gosc" = "dom";
@@ -972,14 +985,72 @@ function zapiszGol(s: StanGry, m: MeczLive, z: ZespolLive, strona: "dom" | "gosc
     for (const [zz, strz] of [[z, true], [obr, false]] as [ZespolLive, boolean][]) if (!decydujeGracz(s, zz.klubId) && L.szansa(0.22))
       m.komentarz.unshift({ min: minTxt, typ: "taktyka", tekst: tekstTrenera(s, charakterTrenera(s, zz.klubId), strz ? "gol_strzelony" : "gol_stracony", L) }); }
 }
+/** Łatka 1.17 — Przepisy Gry IFAB 2026/27 w każdej minucie meczu (hasz zamiast losowania — strumień RNG meczu bez zmian):
+ *  • Law 5.3: zawodnik opatrywany na boisku schodzi i wraca minutę po wznowieniu (drużyna chwilę w osłabieniu);
+ *    wyjątki: bramkarz, uraz po faulu ukaranym kartką;
+ *  • Law 15.2 / 16.2: gra na czas przy wrzucie / rzucie od bramki — 5 sekund odliczania, potem wrzut / rzut rożny dla rywala. */
+function przepisyIfab2026(s: StanGry, m: MeczLive, minTxt: string) {
+  const kl = `${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${m.polowa}|${m.min}`;
+  // powroty po minucie poza boiskiem
+  if (m.pozaBoiskiem?.length) {
+    for (const x of m.pozaBoiskiem.filter((p) => m.min >= p.wraca)) {
+      const z = x.sd === "dom" ? m.dom : m.gosc;
+      if (!z.czerwoni.includes(x.id) && !m.zmianyLog.some((q) => q.schodzi === x.id) && !z.naBoisku.includes(x.id)) {
+        z.naBoisku.push(x.id);
+        m.komentarz.unshift({ min: minTxt, typ: "info", strona: x.sd, tekst: `↩️ ${nz(s, x.id)} wraca na boisko po minucie przerwy na opatrzenie.` });
+      }
+    }
+    m.pozaBoiskiem = m.pozaBoiskiem.filter((p) => m.min < p.wraca);
+  }
+  if (m.koniec || przerwa(m)) return;
+  // Law 5.3: opieka medyczna na boisku
+  const h = u01Sprzetu(`law53|${kl}`);
+  if (h < 0.006) {
+    const sd: "dom" | "gosc" = u01Sprzetu(`law53s|${kl}`) < 0.5 ? "dom" : "gosc"; const z = sd === "dom" ? m.dom : m.gosc;
+    const pola = z.naBoisku.filter((x) => !(m.pozaBoiskiem ?? []).some((p) => p.id === x));
+    if (pola.length >= 9) {
+      const id = pola[h32Sprzetu(`law53z|${kl}`) % pola.length];
+      const faulZKartka = m.kartki.some((k) => k.min === m.min && k.klubId !== z.klubId);
+      const bramkarz = s.zawodnicy[id]?.poz === "BR";
+      if (minutaPozaBoiskiem({ bramkarz, faulZKartka })) {
+        z.naBoisku = z.naBoisku.filter((x) => x !== id);
+        (m.pozaBoiskiem ??= []).push({ sd, id, wraca: m.min + 1 + MINUTA_POZA_BOISKIEM });
+        dolicz(m, 0.5);
+        m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🩹 ${nz(s, id)} opatrywany na murawie — po opiece musi zejść i wróci dopiero minutę po wznowieniu gry (nowy przepis gry). ${s.kluby[z.klubId].nazwa} chwilę w osłabieniu.` });
+      } else m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🩹 ${nz(s, id)} opatrywany na murawie — ${bramkarz ? "bramkarz" : "faulowany, rywal ukarany kartką"}, więc może zostać na boisku.` });
+    }
+  }
+  // Law 15.2 / 16.2: odliczanie 5 sekund przy grze na czas
+  const h5 = u01Sprzetu(`5s|${kl}`);
+  if (h5 < 0.004) {
+    const zesp = h5 < 0.002 ? m.dom : m.gosc; const roz = zesp === m.dom ? m.gd - m.gg : m.gg - m.gd;
+    if (roz > 0 || m.min >= 80) {
+      const w: Wznowienie = u01Sprzetu(`5sw|${kl}`) < 0.6 ? "wrzut" : "rzutOdBramki";
+      const sk = skutekOdliczania(w); const j = zesp === m.dom ? 1 : 0; const rywal = s.kluby[(j ? m.gosc : m.dom).klubId].nazwa;
+      if (sk.wznowienie === "rozny") m.staty.rozne[j]++;
+      m.komentarz.unshift({ min: minTxt, typ: "stały", strona: j ? "gosc" : "dom", tekst: w === "wrzut"
+        ? `⏱ ${s.kluby[zesp.klubId].nazwa} grają na czas przy wrzucie — sędzia odlicza ${SEKUNDY_ODLICZANIA} sekund i oddaje wrzut ${dopKlubu(rywal)}.`
+        : `⏱ ${s.kluby[zesp.klubId].nazwa} zwlekają z rzutem od bramki — po ${SEKUNDY_ODLICZANIA} sekundach odliczania sędzia dyktuje RZUT ROŻNY dla ${dopKlubu(rywal)}.` });
+    }
+  }
+}
+
 function dajKartke(s: StanGry, m: MeczLive, z: ZespolLive, id: string, min: number, minTxt: string, typ: "zolta" | "czerwona", powod: string) {
   const strona = z === m.dom ? "dom" : "gosc";
   if (typ === "zolta" && !z.zolte.includes(id)) {
     z.zolte.push(id); m.kartki.push({ min, klubId: z.klubId, id, typ: "zolta", opis: powod }); ocena(m, id, -0.3); dolicz(m, powod === "gra na czas" ? 0.5 : 0.15);
     m.komentarz.unshift({ min: minTxt, typ: "kartka", strona, tekst: `🟨 Żółta kartka: ${nz(s, id)} — ${powod}.` });
+    if (m.var && varMozePrzejrzec("pomylka_osoby") && z.naBoisku.length > 1 && u01Sprzetu(`varOs|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${min}|${id}`) < 0.02)
+      m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: `📺 VAR: sędzia najpierw pokazał kartkę innemu zawodnikowi, po sygnale z wozu VAR poprawia — napomniany zostaje ${nz(s, id)}.` });
     return;
   }
   const druga = typ === "zolta";
+  // łatka 1.17 (protokół VAR IFAB 2026/27): VAR może przejrzeć czerwoną po ewidentnie błędnej drugiej żółtej
+  if (druga && m.var && varMozePrzejrzec("druga_zolta") && u01Sprzetu(`var2z|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${min}|${id}`) < 0.06) {
+    dolicz(m, 1);
+    m.komentarz.unshift({ min: minTxt, typ: "var", strona, tekst: `📺 VAR sprawdza drugą żółtą dla ${nzD(s, id)} — powtórki pokazują czysty odbiór piłki. Sędzia anuluje drugą żółtą i czerwoną kartkę, ${nz(s, id)} gra dalej.` });
+    return;
+  }
   z.zolte = z.zolte.filter((x) => x !== id); z.czerwoni.push(id); z.naBoisku = z.naBoisku.filter((x) => x !== id);
   m.kartki.push({ min, klubId: z.klubId, id, typ: "czerwona", opis: druga ? "druga żółta" : powod }); ocena(m, id, -2.4); dolicz(m, 0.5);
   // czerwona dla bramkarza drużyny AI: trener zdejmuje zawodnika z pola i wpuszcza rezerwowego bramkarza (gdy limit pozwala)

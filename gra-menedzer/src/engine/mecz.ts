@@ -33,7 +33,8 @@ function naturalnyW(z: Zawodnik, poz: Pozycja): boolean {
 import { modKontuzja, skrocenieKontuzji } from "./sztab";
 import { mnoznikAnalityka, mnoznikObronySztabu, mnoznikZmeczeniaSztabu } from "./rownowaga"; // sztab każdego klubu względem standardu szczebla
 import { losujUraz, nadajUraz, ryzykoNawrotu } from "./urazy";
-import { regulaZmian } from "./zmiany";
+import { lawkaZDodatkowymi, regulaZmian, rocznikDodatkowejLawki } from "./zmiany";
+import { rocznikZawodnika } from "./generatorTalentow/kategorie";
 import { charakterTrenera, kodAkcjiGola, opisSposobuZKodu, opisVarTla } from "./generatorAkcji";
 import { kompaktZdarzen } from "./zdarzeniaKompakt";
 import { kartkaRezerwowego } from "./realia5";
@@ -533,7 +534,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     // ochrona przed drugą żółtą, ofensywne gdy drużyna jest słabsza, „na czas” w końcówce; młodzieżowiec za młodzieżowca,
     // limit spoza UE. Brak wolnej zmiany przy urazie = gra w osłabieniu.
     const rz = regulaZmian(s, poziomD, !!opcje?.puchar);
-    const bench = lawka(s, d.klubId, d.sklad).slice(0, rz.rezerwowi);
+    const roczL = rocznikDodatkowejLawki(s.sezon); // Ekstraklasa: miejsca 10–12 tylko dla młodzieżowców (zmiany.ts)
+    const bench = lawkaZDodatkowymi(lawka(s, d.klubId, d.sklad), rz.rezerwowi, (z) => rocznikZawodnika(s, z) >= roczL);
     let sloty = rz.limit;
     for (const id of czerwoni) { const i = linia.indexOf(id); if (i >= 0) linia.splice(i, 1); } // gra w osłabieniu
     const okna: number[] = []; // minuty wykorzystanych przerw (bez przerwy między połowami)

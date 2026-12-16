@@ -14,6 +14,7 @@
 // • Remisy: STS PP — dogrywka 2×15 i karne; STS Superpuchar — od razu karne; PP ZPN — wg regulaminu związku (dogrywka w
 //   rundzie albo od razu karne); UEFA — dwumecz bez goli wyjazdowych, przy remisie w dwumeczu dogrywka i karne; faza ligowa — remis.
 import { haszDna } from "../../dna";
+import { MECZ_TOWARZYSKI_A } from "../../generatorTaktyki/przepisy";
 import type { MeczLive } from "../../meczNaZywo";
 import { przerwa, tekstMinuty, wynikKarnych } from "../../meczNaZywo";
 import { rozgrywkiMeczu } from "../../generatorNaszywek/rozgrywki";
@@ -137,8 +138,8 @@ export function zasadyOprawy(s: StanGry, m: MeczO, t: TozsamoscRozgrywek): Zasad
   const z = m.zasady; const zl = t.zpn ? Object.values(ZPN).find((x) => x.kod === t.zpn) : undefined;
   const limitLigi = (t.rodzaj === "liga" || t.rodzaj === "baraz") && zl && t.poziom >= 5 ? zl.zmiany[szczebelRegionalny(t.klucz.replace(/^(liga|baraz):/, "").split("@")[0], t.poziom)] : undefined;
   const centralne = sz === "ekstraklasa" || sz === "1liga" || sz === "2liga" || sz === "3liga" || t.rodzaj === "uefa" || t.rodzaj === "pucharPolski" || t.rodzaj === "superpuchar" || t.rodzaj === "reprezentacja";
-  // towarzyski kadr A: Przepisy gry (IFAB, przepis 3) — w międzypaństwowych meczach towarzyskich najwyżej 6 zmian
-  const zmiany = t.rodzaj === "reprezentacja" && t.klucz.startsWith("repr:towarzyski:") ? "do 6 zmian (mecz towarzyski)" : centralne ? "5 zmian w maks. 3 przerwach" : limitLigi !== undefined ? (limitLigi >= 99 ? "zmiany powrotne bez limitu" : `${limitLigi} zmian`) : z ? (z.limit >= 99 ? "zmiany powrotne bez limitu" : `${z.limit} zmian${z.okna ? ` w maks. ${z.okna} przerwach` : ""}`) : "5 zmian w maks. 3 przerwach";
+  // towarzyski kadr A: Przepisy gry IFAB 2026/27 (przepis 3.2) — do 8 zmian (11 za zgodą obu drużyn) w 3 przerwach
+  const zmiany = t.rodzaj === "reprezentacja" && t.klucz.startsWith("repr:towarzyski:") ? `do ${MECZ_TOWARZYSKI_A.zmiany} zmian (mecz towarzyski)` : centralne ? "5 zmian w maks. 3 przerwach" : limitLigi !== undefined ? (limitLigi >= 99 ? "zmiany powrotne bez limitu" : `${limitLigi} zmian`) : z ? (z.limit >= 99 ? "zmiany powrotne bez limitu" : `${z.limit} zmian${z.okna ? ` w maks. ${z.okna} przerwach` : ""}`) : "5 zmian w maks. 3 przerwach";
   const mlodz = t.rodzaj === "liga" || t.rodzaj === "baraz" ? wymogMlodziezowca(t.poziom, s.sciezka, t.klucz.replace(/^(liga|baraz):/, "")) : 0;
   const pu = m.puchar;
   const dwumecz = !!pu && (!!pu.remis || !!pu.bilans);
