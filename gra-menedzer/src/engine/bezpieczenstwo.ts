@@ -5,6 +5,7 @@
 // • policja działa z urzędu (bez opłat) — przy meczach podwyższonego ryzyka pododdziały prewencji,
 // • poniżej 1000 miejsc to nie impreza masowa — wystarczą porządkowi (wolontariusze klubu).
 // Jakość firmy i liczebność obsady decydują o incydentach: race, rzucanie przedmiotów, wtargnięcia, bójki → kary.
+import { karaZaDyskryminacje } from "./generatorDyscypliny/przepisy";
 import { los, losInt, szansa, wybierz, zl, odm, losInt as losIntG, szansa as szansaG, wybierz as wybierzG } from "./losuj";
 import { dopKlubu, narzKlubu } from "./odmiana";
 import type { Klub, StanGry } from "./types";
@@ -58,7 +59,7 @@ export function planZabezpieczenia(s: StanGry, kd: Klub, widzowie: number, ryzyk
 }
 
 export type TypIncydentu = "race" | "przedmioty" | "wtargniecie" | "bojka" | "transparent" | "oprawa";
-export interface Incydent { typ: TypIncydentu; min: number; sektor: "gospodarzy" | "gosci"; opis: string; opanowany: boolean; /** łatka 1.10: zdarzenie w rejestrze (s.trybunyKibicow) */ id?: string }
+export interface Incydent { typ: TypIncydentu; min: number; sektor: "gospodarzy" | "gosci"; opis: string; opanowany: boolean; /** łatka 1.10: zdarzenie w rejestrze (s.trybunyKibicow) */ id?: string; /** łatka 1.17: transparent / okrzyki o treści dyskryminacyjnej (RD art. 67) */ dyskryminacja?: boolean }
 
 /** Prawdopodobieństwo incydentu w minucie meczu (dla meczu na żywo) i w całym meczu (symulacja). */
 export function ryzykoIncydentow(s: StanGry, kd: Klub, kg: Klub, widzowie: number, derby: boolean, z?: Zabezpieczenie): number {
@@ -85,7 +86,8 @@ export function losujIncydent(min: number, z: Zabezpieczenie | undefined, derby:
   const sektor: "gospodarzy" | "gosci" = gosciObecni && (L ? L.szansa(derby ? 0.5 : 0.6) : szansa(derby ? 0.5 : 0.6)) ? "gosci" : "gospodarzy";
   const sk = sektor === "gosci" ? "gości" : "gospodarzy";
   const p = z ? 0.25 + z.jakosc * 0.7 : 0.5;
-  return { typ, min, sektor, opis: OPIS[typ](sk), opanowany: L ? L.szansa(p) : szansa(p) };
+  const dysk = typ === "transparent" && min % 3 === 0; // łatka 1.17: część transparentów ma treści dyskryminacyjne (bez dodatkowego losowania)
+  return { typ, min, sektor, opis: dysk ? `W sektorze ${sk} pojawia się transparent o treści dyskryminacyjnej i słychać rasistowskie okrzyki — delegat odnotowuje w protokole, spiker apeluje o ich zaprzestanie.` : OPIS[typ](sk), opanowany: L ? L.szansa(p) : szansa(p), ...(dysk ? { dyskryminacja: true } : {}) };
 }
 
 /** Łatka 1.10: incydenty meczu — deterministycznie (ziarno: sezon, kolejka, kluby), zależne od relacji (kosa ×1,6, zgoda ×0,35),
@@ -124,7 +126,8 @@ function kara(s: StanGry, kd: Klub, kg: Klub, i: Incydent, winny: Klub): number 
 function karaBazowa(kd: Klub, i: Incydent): number {
   const skala = [40000, 20000, 9000, 4000, 2000, 1200, 700, 500, 400][Math.min(8, kd.poziom - 1)];
   const w = { race: 1, przedmioty: 0.7, wtargniecie: 0.5, bojka: 1.4, transparent: 0.6, oprawa: 0 }[i.typ];
-  return Math.round((skala * w * (i.opanowany ? 0.6 : 1.2) * los(0.8, 1.25)) / 100) * 100;
+  const k = Math.round((skala * w * (i.opanowany ? 0.6 : 1.2) * los(0.8, 1.25)) / 100) * 100;
+  return i.dyskryminacja ? karaZaDyskryminacje(k) : k; // RD art. 67: treści dyskryminacyjne — klub min. 5 000 zł
 }
 
 /**

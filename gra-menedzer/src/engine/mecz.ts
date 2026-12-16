@@ -33,6 +33,7 @@ function naturalnyW(z: Zawodnik, poz: Pozycja): boolean {
 import { modKontuzja, skrocenieKontuzji } from "./sztab";
 import { mnoznikAnalityka, mnoznikObronySztabu, mnoznikZmeczeniaSztabu } from "./rownowaga"; // sztab każdego klubu względem standardu szczebla
 import { losujUraz, nadajUraz, ryzykoNawrotu } from "./urazy";
+import { karaZaNapomnieniePzpn, karaZespolowaZaKartki, PAUZA_ZA_NAPOMNIENIA, poDrugiejZoltej } from "./generatorDyscypliny/przepisy";
 import { lawkaZDodatkowymi, regulaZmian, rocznikDodatkowejLawki } from "./zmiany";
 import { rocznikZawodnika } from "./generatorTalentow/kategorie";
 import { charakterTrenera, kodAkcjiGola, opisSposobuZKodu, opisVarTla } from "./generatorAkcji";
@@ -455,6 +456,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const kartaM = new Map<string, "zolta" | "czerwona">();
   const KARA_CZERWONA = [4000, 2500, 1500, 800, 400, 250, 150, 100, 80];
   const KARA_ZOLTA = [500, 350, 200, 120, 70, 45, 30, 20, 15];
+  /** Łatka 1.17: kara za napomnienie — PZPN (szczebel 1–4): taryfa R123 za 3./6./9. żółtą (Ekstraklasa — brak); ZPN — dotychczasowa skala gry. */
+  const karaZolta = (pz: number, n: number) => (pz <= 4 ? karaZaNapomnieniePzpn(pz, n) : KARA_ZOLTA[Math.min(8, pz - 1)]);
   let karaMoja = 0;
 
   // ——— Zdarzenia pozameczowe + ZMIANY per drużyna; zwraca końcowy skład na boisku (po zmianach). ———
@@ -490,8 +493,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         const przedK = z.kartki, przedZ = z.zawieszenie;
         z.kartki++;
         if (kartaM.get(z.id) !== "czerwona") kartaM.set(z.id, "zolta");
-        s.kluby[d.klubId].kasa -= KARA_ZOLTA[Math.min(8, poziomD - 1)];
-        if (d.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[Math.min(8, poziomD - 1)];
+        { const kz = karaZolta(poziomD, z.kartki); s.kluby[d.klubId].kasa -= kz; if (d.klubId === s.mojKlub) karaMoja += kz; }
         zdarzenia.push({ min: losInt(1, 90), klubId: d.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta` });
         if (z.kartki % 4 === 0) {
           // Przepisy PZPN: 4. i 8. żółta = 1 mecz; od 12. (każda kolejna wielokrotność 4) = 2 mecze.
@@ -501,9 +503,8 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         }
         // Druga żółta w tym samym meczu = czerwień (pauza 1 mecz) — częściej u surowego arbitra.
         if (szansa(KK.drugaZolta * zSzczebla(KK.czerwoneSzczebla, pozMeczu) * emo * sedziaSur)) {
-          // PZPN: napomnienia z meczu zakończonego czerwoną kartką za drugą żółtą nie wliczają się do sumy żółtych kartek;
-          // pauza za czerwień dolicza się do już orzeczonej.
-          z.kartki = przedK; z.zawieszenie = przedZ + 1;
+          // RD PZPN art. 63 § 4: po czerwonej za dwie żółte OBIE żółte wliczają się do rejestru; pauza 1 mecz + ewentualne progi.
+          { const pd = poDrugiejZoltej(przedK, przedZ); z.kartki = pd.kartki; z.zawieszenie = pd.zawieszenie; }
           kartaM.set(z.id, "czerwona");
           s.kluby[d.klubId].kasa -= KARA_CZERWONA[Math.min(8, poziomD - 1)];
           if (d.klubId === s.mojKlub) karaMoja += KARA_CZERWONA[Math.min(8, poziomD - 1)];
@@ -629,11 +630,11 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     if (!kr) continue;
     const z = kr.z, poziomD = s.kluby[d.klubId].poziom;
     z.kartki++;
-    s.kluby[d.klubId].kasa -= KARA_ZOLTA[Math.min(8, poziomD - 1)];
-    if (d.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[Math.min(8, poziomD - 1)];
+    { const kz = karaZolta(poziomD, z.kartki); s.kluby[d.klubId].kasa -= kz; if (d.klubId === s.mojKlub) karaMoja += kz; }
     zdarzenia.push({ min: kr.min, klubId: d.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta — ${kr.opis}` });
     if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); zdarzenia.push({ min: 90, klubId: d.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
   }
+  karaMoja += karaZaKartkiDruzyny(s, zdarzenia, dom.klubId) + karaZaKartkiDruzyny(s, zdarzenia, gosc.klubId);
 
   // Zgranie składu (C3, tylko klub gracza): świeży transfer i nieznana formacja osłabiają, zgrana drużyna gra na 100%.
   const chemiaMod = (linia: string[], formacja: string): number => {
@@ -892,11 +893,20 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   return { dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia: zZdarzeniami ? zdarzenia : undefined, kara: karaMoja || undefined, staty, sedzia, doliczony, ...(!zZdarzeniami && opcje?.kompakt ? { zt: kompaktZdarzen(zdarzenia, dom.klubId) } : {}) };
 }
 
+/** Łatka 1.17: kara zespołowa za 5+ kartek drużyny w meczu (RESA / R123 2026/27 — generatorDyscypliny/przepisy). */
+function karaZaKartkiDruzyny(s: StanGry, zdarzenia: Zdarzenie[], klubId: string): number {
+  const k = s.kluby[klubId]; if (!k) return 0;
+  const kw = karaZespolowaZaKartki(k.poziom, zdarzenia.filter((e) => e.klubId === klubId && (e.typ === "zolta" || e.typ === "czerwona")).length);
+  if (kw) k.kasa -= kw;
+  return klubId === s.mojKlub ? kw : 0;
+}
+
 /** Rozliczenie meczu rozegranego na żywo (scenariusz z meczNaZywo) — te same skutki, co zwykła symulacja. */
 export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive): Wynik {
   const zdarzenia: Zdarzenie[] = [];
   const KARA_CZERWONA = [4000, 2500, 1500, 800, 400, 250, 150, 100, 80];
   const KARA_ZOLTA = [500, 350, 200, 120, 70, 45, 30, 20, 15];
+  const karaZolta = (pz: number, n: number) => (pz <= 4 ? karaZaNapomnieniePzpn(pz, n) : KARA_ZOLTA[Math.min(8, pz - 1)]); // łatka 1.17: taryfa R123
   let karaMoja = 0;
   const goleM = new Map<string, number>(), asyM = new Map<string, number>(), kartaM = new Map<string, "zolta" | "czerwona">();
   for (const zesp of [m.dom, m.gosc]) {
@@ -909,15 +919,14 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
     for (const k of m.kartki.filter((x) => x.klubId === zesp.klubId)) {
       const z = s.zawodnicy[k.id]; if (!z) continue;
       if (k.typ === "zolta") {
-        z.kartki++; kartaM.set(z.id, "zolta"); s.kluby[zesp.klubId].kasa -= KARA_ZOLTA[Math.min(8, pz - 1)]; if (zesp.klubId === s.mojKlub) karaMoja += KARA_ZOLTA[Math.min(8, pz - 1)];
+        z.kartki++; kartaM.set(z.id, "zolta"); { const kz = karaZolta(pz, z.kartki); s.kluby[zesp.klubId].kasa -= kz; if (zesp.klubId === s.mojKlub) karaMoja += kz; }
         zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta` });
         if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); zdarzenia.push({ min: 90, klubId: zesp.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
       } else {
         const druga = k.opis === "druga żółta";
         if (druga) {
-          // PZPN: pierwsza żółta z tego meczu nie wlicza się do sumy — cofnij ją (i ewentualną pauzę za 4./8./12. żółtą)
-          if (z.kartki > 0 && z.kartki % 4 === 0) z.zawieszenie = Math.max(0, z.zawieszenie - (z.kartki >= 12 ? 2 : 1));
-          z.kartki = Math.max(0, z.kartki - 1);
+          // RD PZPN art. 63 § 4: druga żółta też trafia do rejestru (pierwsza została już zapisana wyżej) — próg 4./8./12. i 1 mecz za czerwień
+          z.kartki++; z.zawieszenie += PAUZA_ZA_NAPOMNIENIA.pauza(z.kartki);
           z.zawieszenie += 1;
         } else { // R061: kara wg przewinienia (Regulamin Dyscyplinarny PZPN): DOGSO — 1 mecz, faul/ostre wejście — 2, brutalność min. 3, uderzenie rywala 3–5 (komisja)
           const o = k.opis ?? "";
@@ -940,6 +949,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
       zdarzenia.push({ min: x.min, klubId: zesp.klubId, typ: "zmiana", zawodnikId: x.wchodzi, opis: x.powod === "kontuzja" ? "za kontuzjowanego" : "zmiana" });
     if (zesp.klubId === s.mojKlub) { const kl = s.kluby[zesp.klubId]; kl.znajomoscFormacji = kl.znajomoscFormacji ?? {}; kl.znajomoscFormacji[zesp.formacja] = (kl.znajomoscFormacji[zesp.formacja] ?? 0) + 1; }
   }
+  karaMoja += karaZaKartkiDruzyny(s, zdarzenia, m.dom.klubId) + karaZaKartkiDruzyny(s, zdarzenia, m.gosc.klubId);
   for (const g of m.gole) {
     if (g.typ === "samoboj") { zdarzenia.push({ min: g.min, klubId: g.klubId, typ: "samoboj", zawodnikId: g.strzelec, opis: "gol samobójczy" }); continue; }
     const z = s.zawodnicy[g.strzelec]; if (!z) continue;

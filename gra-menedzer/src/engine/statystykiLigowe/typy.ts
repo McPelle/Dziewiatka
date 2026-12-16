@@ -6,7 +6,7 @@
 //  • minuty: zmiana w przerwie = 45 + 45, wejście w 90. minucie = 1 minuta, mecz z dogrywką = 120 minut;
 //  • rozgrywki osobno: liga, Puchar Polski (szczebel centralny), puchar wojewódzki/okręgowy (etap ZPN), puchary UEFA,
 //    gra w innym zespole klubu (rezerwy, powołanie I↔II — uchwała PZPN IX/140);
-//  • kartki: żółte, czerwone bezpośrednie i żółto-czerwone osobno (druga żółta w meczu nie wlicza się do sumy napomnień,
+//  • kartki: żółte, czerwone bezpośrednie i żółto-czerwone osobno (po czerwonej za dwie żółte obie wliczają się do sumy napomnień —
 //    Regulamin Dyscyplinarny PZPN) — tak samo jak w ewidencji silnika (engine/mecz.ts);
 //  • ocena meczu 1–10 (silnik), średnia sezonu, forma = 5 ostatnich ocen (sparkline).
 import type { Zdarzenie } from "../types";
