@@ -11,6 +11,14 @@
 //   „STS Superpuchar Polski”; finał PP stale na PGE Narodowym (od 2013/14); STS Superpuchar 2026 — 16.07.2026.
 // • Puchary wojewódzkie: nazwy ze sponsorami wg komunikatów ZPN (data/nagrodyZpn.ts — Superscore, Poltent, JAXAN, DONGFENG…).
 // • Barwy LM/LE/LK: granat i srebro (LM), pomarańcz (LE), zieleń (LK) — z emblematów zasobów gry (paleta.py).
+// ŁATKA 1.11.2 — identyfikacje 1:1 z badania (zgłoszenie gracza: oprawy 1.11 miały wymyślone barwy):
+// • PKO BP Ekstraklasa 2026/27 = sezon 100-lecia: logo jubileuszowe (PKO Bank Polski | emblemat z „100” w brązie/złocie,
+//   napis biały; ekstraklasa.org — plik logo serwisu i zdjęcia z prezentacji 2.06.2026) na intensywnym niebieskim tle
+//   (ekrany prezentacji: #001fc2–#0331e7); piłka Ekstraklasa PRO „wprost z identyfikacji ligi” — biel i odcienie niebieskiego.
+// • Betclic 1./2./3. Liga: emblematy (czerwone pole Betclic, biel, cyfra: 1 — pomarańcz, 2 — szarość, 3 — ciemna czerwień);
+//   podręcznik marketingowy PZPN 2025/26: „logo rozgrywek — główny element identyfikacji wizualnej”.
+// • STS Puchar Polski: emblemat (błękit/granat + pomarańcz); STS Superpuchar Polski: emblemat (pomarańcz, czerwień, bordo).
+// Barwy każdej oprawy są w `barwyZrodla`, a ich pochodzenie w `zrodloDanych` (tester 1.11.2).
 import { nazwaLigi } from "../../../data/nazwyLigOficjalne";
 import { PALETY_LOGO_LIG } from "../../../data/paletyLogoLig";
 import { PLIK_LOGO_KLUCZA, PLIK_LOGO_NAZWY, PLIK_LOGO_WZORU } from "../../../data/kontrastLogoLig";
@@ -19,7 +27,7 @@ import { kluczLogoLigi } from "../../../ui/logoKlucz";
 import { szczebelLigi, type Szczebel } from "../../obsadaSedziowska";
 import { wojLigi } from "../../regiony";
 import { ZPN, type DaneZpn } from "../../zpn";
-import { czytelna, miesz, napisNa, paletaZBarw, rgba } from "./kolory";
+import { czytelna, miesz, paletaZBarw, rgba } from "./kolory";
 import type { PaletaOprawy, StylBelki, TozsamoscRozgrywek, ZrodloBarw } from "./typy";
 
 // ——— emblematy ————————————————————————————————————————————————————————————————————————————————————
@@ -49,20 +57,38 @@ function barwyPliku(plik: string | undefined): string[] {
 }
 /** Identyfikacje rozgrywek szczebla centralnego i UEFA (nie wynikają w pełni z białych wersji emblematów). */
 const ID: Record<string, PaletaOprawy> = {
-  ekstraklasa: { tlo: "#081124", tlo2: "#11254a", akcent: "#5fe0f0", akcent2: "#d4b25a", tekst: "#ffffff", wynikTlo: "#ffffff", wynikTekst: "#081124", zegarTlo: "#5fe0f0", zegarTekst: "#081124", linia: rgba("#5fe0f0", 0.6) },
-  l1: { tlo: "#111111", tlo2: "#232323", akcent: "#e41c2b", akcent2: "#ffffff", tekst: "#ffffff", wynikTlo: "#e41c2b", wynikTekst: "#ffffff", zegarTlo: "#ffffff", zegarTekst: "#111111", linia: rgba("#e41c2b", 0.6) },
-  l2: { tlo: "#172033", tlo2: "#22304a", akcent: "#e41c2b", akcent2: "#fcfbfb", tekst: "#ffffff", wynikTlo: "#ffffff", wynikTekst: "#b3141f", zegarTlo: "#e41c2b", zegarTekst: "#ffffff", linia: rgba("#e41c2b", 0.5) },
-  l3: { tlo: "#2a2d33", tlo2: "#3a3e45", akcent: "#e51c2b", akcent2: "#aaadb0", tekst: "#ffffff", wynikTlo: "#e51c2b", wynikTekst: "#ffffff", zegarTlo: "#3a3e45", zegarTekst: "#ffffff", linia: rgba("#e51c2b", 0.45) },
-  pp: { tlo: "#062a66", tlo2: "#0740a2", akcent: "#fba007", akcent2: "#5fa2ff", tekst: "#ffffff", wynikTlo: "#ffffff", wynikTekst: "#062a66", zegarTlo: "#fba007", zegarTekst: "#062a66", linia: rgba("#fba007", 0.6) },
-  ppFinal: { tlo: "#0b1a3d", tlo2: "#14306e", akcent: "#f2c14e", akcent2: "#ffe7a3", tekst: "#ffffff", wynikTlo: "#f2c14e", wynikTekst: "#0b1a3d", zegarTlo: "#ffffff", zegarTekst: "#0b1a3d", linia: rgba("#f2c14e", 0.7) },
+  ekstraklasa: { tlo: "#001fc2", tlo2: "#0331e7", akcent: "#c49a6c", akcent2: "#ffffff", tekst: "#ffffff", wynikTlo: "#ffffff", wynikTekst: "#001fc2", zegarTlo: "#c49a6c", zegarTekst: "#0a1440", linia: rgba("#c49a6c", 0.6) },
+  l1: { tlo: "#e41c2b", tlo2: "#b3141f", akcent: "#ffffff", akcent2: "#fcaf3d", tekst: "#ffffff", wynikTlo: "#ffffff", wynikTekst: "#c4141f", zegarTlo: "#fcfbfb", zegarTekst: "#b3141f", linia: rgba("#fcfbfb", 0.6) },
+  l2: { tlo: "#e41c2b", tlo2: "#b3141f", akcent: "#ffffff", akcent2: "#aaadb0", tekst: "#ffffff", wynikTlo: "#ffffff", wynikTekst: "#c4141f", zegarTlo: "#aaadb0", zegarTekst: "#111111", linia: rgba("#fcfbfb", 0.55) },
+  l3: { tlo: "#e51c2b", tlo2: "#8d191b", akcent: "#ffffff", akcent2: "#ec5662", tekst: "#ffffff", wynikTlo: "#ffffff", wynikTekst: "#8d191b", zegarTlo: "#8d191b", zegarTekst: "#ffffff", linia: rgba("#fcfbfb", 0.5) },
+  pp: { tlo: "#0740a2", tlo2: "#055dd3", akcent: "#fba007", akcent2: "#e7ebf4", tekst: "#ffffff", wynikTlo: "#ffffff", wynikTekst: "#0740a2", zegarTlo: "#fba007", zegarTekst: "#0740a2", linia: rgba("#fba007", 0.6) },
+  ppFinal: { tlo: "#0740a2", tlo2: "#055dd3", akcent: "#fba007", akcent2: "#ffffff", tekst: "#ffffff", wynikTlo: "#fba007", wynikTekst: "#0740a2", zegarTlo: "#ffffff", zegarTekst: "#0740a2", linia: rgba("#fba007", 0.7) },
   sp: { tlo: "#2c0305", tlo2: "#800506", akcent: "#f3a31c", akcent2: "#ff5a5f", tekst: "#ffffff", wynikTlo: "#f3a31c", wynikTekst: "#2c0305", zegarTlo: "#c9161d", zegarTekst: "#ffffff", linia: rgba("#f3a31c", 0.65) },
   LM: { tlo: "#050a2b", tlo2: "#0d1a5c", akcent: "#ffffff", akcent2: "#9fb3d9", tekst: "#ffffff", wynikTlo: "#ffffff", wynikTekst: "#050a2b", zegarTlo: "#1d2f7a", zegarTekst: "#ffffff", linia: rgba("#9fb3d9", 0.6) },
   LE: { tlo: "#121212", tlo2: "#262626", akcent: "#f14d04", akcent2: "#ffffff", tekst: "#ffffff", wynikTlo: "#f14d04", wynikTekst: "#ffffff", zegarTlo: "#ffffff", zegarTekst: "#121212", linia: rgba("#f14d04", 0.6) },
   LK: { tlo: "#0b130d", tlo2: "#18261b", akcent: "#04bf14", akcent2: "#ffffff", tekst: "#ffffff", wynikTlo: "#04bf14", wynikTekst: "#0b130d", zegarTlo: "#ffffff", zegarTekst: "#0b130d", linia: rgba("#04bf14", 0.6) },
 };
 
+/** Zbadane barwy identyfikacji rozgrywek centralnych i UEFA (paleta oprawy jest z nich zbudowana). */
+const P_ = (plik: string) => { const p = PALETY_LOGO_LIG[plik]; return p ? [...p.barwne, ...p.neutralne] : []; };
+export const BARWY_ID: Record<string, { barwy: string[]; zrodlo: string }> = {
+  ekstraklasa: { barwy: ["#001fc2", "#0331e7", "#c49a6c", "#ffffff", "#fb2038"], zrodlo: "id:ekstraklasa-2026/27 (logo 100-lecia, ekrany prezentacji 2.06.2026)" },
+  l1: { barwy: P_("1liga"), zrodlo: "logo:1liga" }, l2: { barwy: P_("2liga"), zrodlo: "logo:2liga" }, l3: { barwy: P_("3liga"), zrodlo: "logo:3liga" },
+  pp: { barwy: P_("pucharpolski"), zrodlo: "logo:pucharpolski" }, ppFinal: { barwy: P_("pucharpolski"), zrodlo: "logo:pucharpolski" },
+  sp: { barwy: P_("superpuchar"), zrodlo: "logo:superpuchar" },
+  LM: { barwy: [...P_("ligamistrzow"), "#050a2b", "#0d1a5c", "#9fb3d9"], zrodlo: "logo:ligamistrzow + id:uefa-lm (granat, srebro)" },
+  LE: { barwy: [...P_("ligaeuropy"), "#121212"], zrodlo: "logo:ligaeuropy (pomarańcz na czerni)" },
+  LK: { barwy: [...P_("ligakonferencji"), "#0b130d"], zrodlo: "logo:ligakonferencji (zieleń na czerni)" },
+};
+
 /** Paleta rozgrywek wojewódzkich: emblemat ligi/podokręgu, a gdy szary — znak ZPN. Szczebel przesuwa akcent na kolejną barwę
  *  identyfikacji związku, żeby IV liga, okręgówka i klasy A/B/C tego samego ZPN były od siebie odróżnialne. */
+/** Zbadane barwy rozgrywek regionalnych: emblemat ligi/podokręgu i znak związku. */
+function barwyRegionalne(plik: string | undefined, z: DaneZpn | undefined): { barwy: string[]; zrodlo: string } {
+  const plikZ = z ? PLIK_ZNAKU[z.woj] : undefined;
+  const b = [...barwyPliku(plik), ...barwyPliku(plikZ)];
+  return { barwy: b, zrodlo: [plik ? `logo:${plik}` : "", plikZ && plikZ !== plik ? `znak:${plikZ}` : ""].filter(Boolean).join(" + ") || "brak" };
+}
 function paletaRegionalna(plik: string | undefined, z: DaneZpn | undefined, przesun: number): { paleta: PaletaOprawy; zrodlo: ZrodloBarw } {
   const wlasne = barwyPliku(plik);
   const plikZ = z ? PLIK_ZNAKU[z.woj] : undefined;
@@ -144,9 +170,16 @@ export function tozsamoscLigi(nazwaWewn: string, poziom: number, baraz = false, 
   if (z && !centr && !znak.includes("·") && !z.wzorLigi.test(nazwa) && !new RegExp(z.przymiotnik.slice(0, 5), "i").test(nazwa)) znak = `${znak} · ${z.skrot.toUpperCase()}`;
   const org = sz === "ekstraklasa" ? "Ekstraklasa S.A." : centr ? "PZPN" : z ? z.mian : "ZPN";
   const motyw = sz === "ekstraklasa" ? "sezon stulecia ligi" : sz === "1liga" ? "zaplecze Ekstraklasy" : sz === "2liga" ? "szczebel centralny" : sz === "3liga" ? "szczebel centralny, grupy międzywojewódzkie" : z ? `rozgrywki ${z.dop}` : undefined;
+  const br = centr ? BARWY_ID[sz === "ekstraklasa" ? "ekstraklasa" : sz === "1liga" ? "l1" : sz === "2liga" ? "l2" : "l3"] : barwyRegionalne(plik, z);
+  const plikOprawy = sz === "ekstraklasa" ? "ekstraklasa_100" : plik; // sezon 2026/27: logo jubileuszowe 100-lecia (assets/ligi/ekstraklasa_100.png)
+  // szczebel centralny: na nośnikach ZAWSZE pełna nazwa z partnerem tytularnym 2026/27 (także gdy ścieżka nazywa ligę „III liga”)
+  const OFICJALNA: Partial<Record<string, string>> = { ekstraklasa: "PKO BP Ekstraklasa", "1liga": "Betclic 1. Liga", "2liga": "Betclic 2. Liga", "3liga": "Betclic 3. Liga" };
+  const grupa = sz === "3liga" ? (nazwa.match(/,?\s*gr(?:\.|upa)\s*[IV]+/i)?.[0] ?? "") : "";
+  const nazwaStad = centr && !/PKO|Betclic/i.test(nazwa) ? `${OFICJALNA[sz]}${grupa}` : nazwa;
   return {
-    klucz: `${baraz ? "baraz" : "liga"}:${nazwaWewn}${zZnaku ? `@${zZnaku.kod}` : ""}`, rodzaj: baraz ? "baraz" : "liga", nazwa, krotka: wers(nazwa), znak: znak || undefined, organizator: org,
-    logo: zZnaku ? { nazwa: nazwaZnakuZpn(zZnaku) } : plik ? { nazwa: nazwaWewn, poziom } : null, plikLogo: plik, paleta, zrodloBarw: zrodlo, styl, uroczystosc: sz === "ekstraklasa" ? 1 : 0, motyw, poziom, zpn: z?.kod,
+    barwyZrodla: br.barwy, zrodloDanych: br.zrodlo, nazwaStadion: wers(nazwaStad),
+    klucz: `${baraz ? "baraz" : "liga"}:${nazwaWewn}${zZnaku ? `@${zZnaku.kod}` : ""}`, rodzaj: baraz ? "baraz" : "liga", nazwa, krotka: wers(nazwaStad), znak: znak || undefined, organizator: org,
+    logo: zZnaku ? { nazwa: nazwaZnakuZpn(zZnaku) } : plik ? { nazwa: nazwaWewn, poziom } : null, plikLogo: plikOprawy, paleta, zrodloBarw: zrodlo, styl, uroczystosc: sz === "ekstraklasa" ? 1 : 0, motyw, poziom, zpn: z?.kod,
   };
 }
 
@@ -156,8 +189,9 @@ const ETYKIETA_PP: Record<RundaPPOprawy, string> = { wstepna: "RUNDA WSTĘPNA", 
 export function tozsamoscPucharuPolski(runda: RundaPPOprawy): TozsamoscRozgrywek {
   const nr = ["wstepna", "1/32", "1/16", "1/8", "1/4", "1/2", "final"].indexOf(runda);
   const final = runda === "final";
-  const p = final ? ID.ppFinal : nr <= 1 ? { ...ID.pp, tlo: miesz(ID.pp.tlo, "#000000", 0.25), wynikTlo: ID.pp.tlo2, wynikTekst: "#ffffff" } : nr >= 4 ? { ...ID.pp, akcent2: "#f2c14e" } : ID.pp;
+  const p = final ? ID.ppFinal : nr <= 1 ? { ...ID.pp, tlo: miesz(ID.pp.tlo, "#000000", 0.25), wynikTlo: ID.pp.tlo2, wynikTekst: "#ffffff" } : ID.pp;
   return {
+    barwyZrodla: BARWY_ID.pp.barwy, zrodloDanych: BARWY_ID.pp.zrodlo, nazwaStadion: "STS PUCHAR POLSKI",
     klucz: `pp:${runda}`, rodzaj: "pucharPolski", nazwa: "STS Puchar Polski", krotka: "STS PUCHAR POLSKI", znak: ETYKIETA_PP[runda], organizator: "PZPN",
     logo: { nazwa: "STS Puchar Polski" }, plikLogo: plikEmblematu("STS Puchar Polski"), paleta: p, zrodloBarw: "identyfikacja",
     styl: final ? STYLE.ppFinal : nr <= 1 ? STYLE.ppMlode : STYLE.pp, uroczystosc: final ? 3 : nr >= 5 ? 2 : nr >= 3 ? 1 : 0,
@@ -167,9 +201,10 @@ export function tozsamoscPucharuPolski(runda: RundaPPOprawy): TozsamoscRozgrywek
 
 /** STS Superpuchar Polski (mistrz Polski — zdobywca STS PP) albo regionalny superpuchar ZPN. */
 export function tozsamoscSuperpucharu(z?: DaneZpn, nazwaZpn?: string): TozsamoscRozgrywek {
-  if (!z) return { klucz: "sp", rodzaj: "superpuchar", nazwa: "STS Superpuchar Polski", krotka: "STS SUPERPUCHAR POLSKI", znak: "MISTRZ POLSKI — ZDOBYWCA PUCHARU", organizator: "PZPN", logo: { nazwa: "Superpuchar Polski" }, plikLogo: plikEmblematu("Superpuchar Polski"), paleta: ID.sp, zrodloBarw: "identyfikacja", styl: STYLE.sp, uroczystosc: 2, motyw: "jeden mecz o trofeum — przy remisie od razu rzuty karne", poziom: 1 };
+  if (!z) return { barwyZrodla: BARWY_ID.sp.barwy, zrodloDanych: BARWY_ID.sp.zrodlo, nazwaStadion: "STS SUPERPUCHAR POLSKI", klucz: "sp", rodzaj: "superpuchar", nazwa: "STS Superpuchar Polski", krotka: "STS SUPERPUCHAR POLSKI", znak: "MISTRZ POLSKI — ZDOBYWCA PUCHARU", organizator: "PZPN", logo: { nazwa: "Superpuchar Polski" }, plikLogo: plikEmblematu("Superpuchar Polski"), paleta: ID.sp, zrodloBarw: "identyfikacja", styl: STYLE.sp, uroczystosc: 2, motyw: "jeden mecz o trofeum — przy remisie od razu rzuty karne", poziom: 1 };
   const plik = plikZnakuZpn(z); const { paleta, zrodlo } = paletaRegionalna(plik, z, 1);
-  return { klucz: `spzpn:${z.kod}`, rodzaj: "superpucharZPN", nazwa: nazwaZpn ?? `Superpuchar ${z.dop}`, krotka: wers(nazwaZpn ?? `Superpuchar ${z.skrot}`), znak: "SUPERPUCHAR", organizator: z.mian, logo: { nazwa: nazwaZnakuZpn(z) }, plikLogo: plik, paleta: { ...paleta, akcent2: "#f2c14e" }, zrodloBarw: zrodlo, styl: STYLE.zpnFinal, uroczystosc: 2, motyw: `mistrz IV ligi — zdobywca pucharu ${z.dop}`, poziom: 5, zpn: z.kod };
+  const brs = barwyRegionalne(plik, z);
+  return { barwyZrodla: brs.barwy, zrodloDanych: brs.zrodlo, nazwaStadion: wers(nazwaZpn ?? `Superpuchar ${z.dop}`), klucz: `spzpn:${z.kod}`, rodzaj: "superpucharZPN", nazwa: nazwaZpn ?? `Superpuchar ${z.dop}`, krotka: wers(nazwaZpn ?? `Superpuchar ${z.skrot}`), znak: "SUPERPUCHAR", organizator: z.mian, logo: { nazwa: nazwaZnakuZpn(z) }, plikLogo: plik, paleta, zrodloBarw: zrodlo, styl: STYLE.zpnFinal, uroczystosc: 2, motyw: `mistrz IV ligi — zdobywca pucharu ${z.dop}`, poziom: 5, zpn: z.kod };
 }
 
 /** Puchar Polski na szczeblu ZPN — etap wojewódzki (runda) — z nazwą i sponsorem pucharu danego związku. */
@@ -180,9 +215,11 @@ export function tozsamoscPucharuZpn(z: DaneZpn, rundaPelna: string): TozsamoscRo
   const logoNazwa = /warmi/i.test(z.woj) ? "Wojewódzki Puchar Polski WMZPN" : nazwaZnakuZpn(z); // WMZPN ma własny emblemat WPP
   const plik = plikEmblematu(logoNazwa);
   const { paleta, zrodlo } = paletaRegionalna(plik, z, final ? 2 : 1);
+  const brw = barwyRegionalne(plik, z);
   return {
+    barwyZrodla: brw.barwy, zrodloDanych: brw.zrodlo, nazwaStadion: wers(nazwa),
     klucz: `ppzpn:${z.kod}:woj:${runda.toLowerCase()}`, rodzaj: "pucharZPN", nazwa, krotka: wers(nazwa), znak: wers(runda), organizator: z.mian,
-    logo: { nazwa: logoNazwa }, plikLogo: plik, paleta: final ? { ...paleta, akcent2: "#f2c14e", wynikTlo: "#f2c14e", wynikTekst: paleta.tlo } : paleta, zrodloBarw: zrodlo,
+    logo: { nazwa: logoNazwa }, plikLogo: plik, paleta, zrodloBarw: zrodlo,
     styl: final ? STYLE.zpnFinal : STYLE.zpnWoj, uroczystosc: final ? 2 : pol ? 1 : 0, motyw: final ? `finał — zwycięzca zagra w STS Pucharze Polski` : `etap wojewódzki ${z.dop}`, poziom: 5, zpn: z.kod,
   };
 }
@@ -196,7 +233,9 @@ export function tozsamoscPucharuOkregowego(z: DaneZpn, okreg: string, etap = "et
   const logoNazwa = kandydaci.find((n) => /_pod_/.test(plikEmblematu(n) ?? "")) ?? nazwaZnakuZpn(z);
   const plik = plikEmblematu(logoNazwa) ?? plikZnakuZpn(z);
   const { paleta, zrodlo } = paletaRegionalna(plik, z, 3);
+  const bro = barwyRegionalne(plik, z);
   return {
+    barwyZrodla: bro.barwy, zrodloDanych: bro.zrodlo, nazwaStadion: wers(nazwa),
     klucz: `ppzpn:${z.kod}:okreg:${ok.toLowerCase() || "—"}`, rodzaj: "pucharOkregowy", nazwa: `${nazwa} — ${etap}${ok ? `, ${ok}` : ""}`, krotka: wers(nazwa), znak: wers(`${etap.replace(/^rundy /, "").replace(/^etap /, "")}${ok ? ` · ${ok}` : ""}`),
     organizator: ok ? `${z.mian} — podokręg ${ok}` : z.mian, logo: { nazwa: logoNazwa }, plikLogo: plik, paleta, zrodloBarw: zrodlo, styl: STYLE.okreg, uroczystosc: 0,
     motyw: `${etap}${ok ? ` (${ok})` : ""} — kluby klas niższych na start`, poziom: 7, zpn: z.kod,
@@ -208,9 +247,10 @@ const UEFA_LOGO = { LM: "Liga Mistrzów", LE: "Liga Europy", LK: "Liga Konferenc
 /** LM / LE / LK — osobno eliminacje (rundy kwalifikacyjne), play-off, faza ligowa, faza pucharowa i finał. */
 export function tozsamoscUefa(u: "LM" | "LE" | "LK", faza: FazaUefaOprawy, etykieta?: string): TozsamoscRozgrywek {
   const p0 = ID[u];
-  const p = faza === "eliminacje" ? { ...p0, tlo: miesz(p0.tlo, "#1a1f2a", 0.35), wynikTlo: p0.tlo2, wynikTekst: "#ffffff" } : faza === "playoff" ? { ...p0, tlo2: miesz(p0.tlo2, p0.akcent, 0.18) } : faza === "final" ? { ...p0, akcent2: "#f2c14e", zegarTlo: "#f2c14e", zegarTekst: napisNa("#f2c14e") } : p0;
+  const p = faza === "eliminacje" ? { ...p0, tlo: miesz(p0.tlo, "#1a1f2a", 0.35), wynikTlo: p0.tlo2, wynikTekst: "#ffffff" } : faza === "playoff" ? { ...p0, tlo2: miesz(p0.tlo2, p0.akcent, 0.18) } : p0;
   const znak = etykieta ? wers(etykieta) : { eliminacje: "ELIMINACJE", playoff: "RUNDA PLAY-OFF", ligowa: "FAZA LIGOWA", pucharowa: "FAZA PUCHAROWA", final: "FINAŁ" }[faza];
   return {
+    barwyZrodla: BARWY_ID[u].barwy, zrodloDanych: BARWY_ID[u].zrodlo, nazwaStadion: wers(UEFA_NAZWA[u]),
     klucz: `${u}:${faza}`, rodzaj: "uefa", nazwa: UEFA_NAZWA[u], krotka: wers(UEFA_NAZWA[u]), znak, organizator: "UEFA", logo: { nazwa: UEFA_LOGO[u] }, plikLogo: plikEmblematu(UEFA_LOGO[u]),
     paleta: { ...p, akcent: czytelna(p.akcent, p.tlo, 3) }, zrodloBarw: "identyfikacja", styl: faza === "eliminacje" ? STYLE.uefaElim : faza === "final" ? STYLE.uefaFinal : STYLE.uefa,
     uroczystosc: faza === "final" ? 3 : faza === "pucharowa" ? 2 : faza === "ligowa" ? 1 : 0,
@@ -220,5 +260,5 @@ export function tozsamoscUefa(u: "LM" | "LE" | "LK", faza: FazaUefaOprawy, etyki
 
 /** Sparing / mecz towarzyski — bez emblematu rozgrywek, barwy gospodarza. */
 export function tozsamoscSparingu(barwaGosp = "#2b4c7e"): TozsamoscRozgrywek {
-  return { klucz: "sparing", rodzaj: "sparing", nazwa: "Mecz towarzyski", krotka: "MECZ TOWARZYSKI", znak: "SPARING", organizator: "klub", logo: null, paleta: paletaZBarw(barwaGosp), zrodloBarw: "identyfikacja", styl: STYLE.sparing, uroczystosc: 0, poziom: 9 };
+  return { barwyZrodla: [barwaGosp], zrodloDanych: "barwy gospodarza", nazwaStadion: "MECZ TOWARZYSKI", klucz: "sparing", rodzaj: "sparing", nazwa: "Mecz towarzyski", krotka: "MECZ TOWARZYSKI", znak: "SPARING", organizator: "klub", logo: null, paleta: paletaZBarw(barwaGosp), zrodloBarw: "identyfikacja", styl: STYLE.sparing, uroczystosc: 0, poziom: 9 };
 }

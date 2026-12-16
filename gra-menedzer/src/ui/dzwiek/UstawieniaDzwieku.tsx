@@ -4,6 +4,8 @@ import { Platform, Pressable, Text, View } from "react-native";
 import { CZCIONKA, K, st } from "../styl";
 import { Ikona, TekstZIkona } from "../Ikona";
 import { WARSTWY_OPCJI, glosnoscWarstwy, przestrzenWlaczona, przyciszanie, subskrybujPrzestrzen, trybPrzestrzeni, ustawGlosnoscWarstwy, ustawPrzestrzen, ustawPrzyciszanie, ustawTrybPrzestrzeni, type TrybUstawien } from "./przestrzen/ustawienia";
+import { NAZWY_TRYBOW, subskrybujKomentarz, tempoKomentarza, trybKomentarza, ustawTempoKomentarza, ustawTrybKomentarza, komentarzGlos } from "../komentarz3d/ustawienia";
+import { glosMeczu, opisGlosu } from "../komentarz3d/glosKomentatora";
 import { glosnoscMeczu, glosnoscTrybun, subskrybujDzwiekMeczu, ustawGlosnoscMeczu, ustawGlosnoscTrybun, ustawWyciszenieMeczu, wyciszonyMecz, zagrajProbe } from "./dzwiekMeczu";
 
 const POZ = [0, 0.2, 0.4, 0.6, 0.8, 1];
@@ -34,6 +36,7 @@ export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
   const [, setT] = useState(0);
   useEffect(() => subskrybujDzwiekMeczu(() => setT((x) => x + 1)), []);
   useEffect(() => subskrybujPrzestrzen(() => setT((x) => x + 1)), []);
+  useEffect(() => subskrybujKomentarz(() => setT((x) => x + 1)), []);
   if (Platform.OS !== "web") return null;
   const wyc = wyciszonyMecz();
   return (
@@ -53,6 +56,19 @@ export function UstawieniaDzwieku({ kompakt }: { kompakt?: boolean }) {
         {(([["auto", "Auto"], ["hrtf", "Słuchawki (HRTF)"], ["stereo", "Stereo"], ["mono", "Mono"]]) as [TrybUstawien, string][]).map(([t, et]) => <Chip key={t} et={et} akt={trybPrzestrzeni() === t} f={() => ustawTrybPrzestrzeni(t)} />)}
         <Chip et="Przyciszaj pod głos" akt={przyciszanie()} f={() => ustawPrzyciszanie(!przyciszanie())} />
       </View>
+      <Text style={[st.maly, { marginTop: 10, fontWeight: "800" }]}>🎙 Komentarz meczu</Text>
+      <Text style={st.maly}>Komentator reaguje na to, co dzieje się na boisku 3D. Domyślnie napisy — syntetyczny głos w wielu telefonach brzmi sztucznie; włącz go, jeśli Twój brzmi dobrze.</Text>
+      <View style={[st.wiersz, { gap: 6, marginTop: 6, flexWrap: "wrap" }]}>
+        {NAZWY_TRYBOW.map(([t, et]) => <Chip key={t} et={et} akt={trybKomentarza() === t} f={() => ustawTrybKomentarza(t)} />)}
+      </View>
+      {komentarzGlos() && (
+        <View style={[st.wiersz, { gap: 6, marginTop: 6, flexWrap: "wrap", alignItems: "center" }]}>
+          <Text style={st.maly}>Tempo:</Text>
+          {([[0.9, "wolniej"], [1, "normalnie"], [1.15, "szybciej"]] as [number, string][]).map(([v, et]) => <Chip key={v} et={et} akt={Math.abs(tempoKomentarza() - v) < 0.01} f={() => ustawTempoKomentarza(v)} />)}
+          <Chip et="▶ Posłuchaj" akt={false} f={() => glosMeczu.powiedz({ tekst: "Strzał… i jest gol! Piłka w siatce!", kat: "gol", prio: 10, emocja: 1, t: performance.now(), wazna: 5000 })} />
+        </View>
+      )}
+      <Text style={[st.maly, { marginTop: 4, opacity: 0.8 }]}>Głos: {opisGlosu()}</Text>
       {!kompakt && (
         <View style={[st.wiersz, { gap: 6, marginTop: 10, flexWrap: "wrap" }]}>
           {([["📣 Gwizdek", () => zagrajProbe("gwizdek", { rodzaj: "przewinienie" })], ["⚽ Strzał", () => zagrajProbe("kopniecie", { rodzaj: "strzal" })], ["🥅 Słupek", () => zagrajProbe("odbicie", { powierzchnia: "slupek" })], ["🗣 Trener", () => zagrajProbe("okrzykTrenera")]] as [string, () => void][]).map(([t, f]) => (
