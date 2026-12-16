@@ -5,6 +5,7 @@
 //  C. Okna (edytory, zapis, kapitanowie, własny herb) z nagłówkiem NaglowekArkusza.
 //  D. Stadiony 3D: dachy przezroczyste i rozsuwane w danych dużych aren, kształt dla klubów > 36 tys. (Real, Bayern…),
 //     kolizje sceny z boiskiem (otwarty dach i deszcz z zasuniętym dachem) dla aren > 36 tys., pojemność 3D.
+//     Kamera TV meczu: trybuna/dach przy kamerze nie zasłania murawy (scripts/latka116/kameraTV.ts).
 //     Pełny przebieg wszystkich klubów: scripts/studio-grafiki/generatory/stadiony/kolizjeBoiska.ts (osobno, ~30 min).
 //   npx tsx scripts/latka116/tester.ts [--bez-3d]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
@@ -71,6 +72,9 @@ if (!process.argv.includes("--bez-3d")) {
   const p = uruchom("pojemnosc3d.ts", []);
   const lp = p.wyj.split("\n").filter((l) => /^kluby gry > 36 tys\.|^POJEMNOŚĆ 3D/.test(l)).join(" · ");
   ok(p.kod === 0 && /poza ±15%: 0/.test(lp) && /z błędem: 0/.test(lp), `pojemność 3D: ${lp}`);
+  const kt = spawnSync("npx", ["tsx", path.join(GRA, "scripts/latka116/kameraTV.ts")], { cwd: GRA, encoding: "utf8", timeout: 600_000 });
+  const lk = `${kt.stdout}`.split("\n").find((l) => l.startsWith("KAMERA TV")) ?? `${kt.stderr}`.slice(-200);
+  ok(kt.status === 0, `kamera TV meczu: trybuna i dach przy kamerze nie zasłaniają murawy (małe i duże obiekty): ${lk}`);
   const o = uruchom("kolizjeOtoczenia.ts", []);
   const lo = o.wyj.split("\n").find((l) => l.startsWith("klubów z OSM")) ?? "";
   ok(/z kolizjami na murawie: 0/.test(lo), `otoczenie (budynki, boiska kompleksu, drzewa…) poza murawą: ${lo}`);

@@ -57,7 +57,7 @@ export function belkaZakladkiZawodnika(s: StanGry, zak: ZakZawodnika): BelkaZakl
     case "zawodnik": {
       const p = profilZawodnika(s);
       return { ...baza, nadtytul: p.pozycja, tytul: "Mój zawodnik", podtytul: `${p.status} · ${p.liga}`,
-        statystyki: [{ e: "OVR", v: PL(p.ovr), kolor: ZOLTY }, { e: "Forma", v: formaTxt(p.forma), kolor: p.forma > 0.3 ? ZIELONY : p.forma < -0.3 ? CZERWONY : undefined },
+        statystyki: [{ e: "OVR", v: String(Math.round(p.ovr)), kolor: ZOLTY }, { e: "Forma", v: formaTxt(p.forma), kolor: p.forma > 0.3 ? ZIELONY : p.forma < -0.3 ? CZERWONY : undefined },
           { e: "Kondycja", v: `${p.kondycja}%`, kolor: p.kondycja >= 85 ? ZIELONY : p.kondycja >= 65 ? ZOLTY : CZERWONY }, { e: "Wartość", v: kwotaSkrot(p.wartoscRynkowa.zl) }] };
     }
     case "szatnia": {

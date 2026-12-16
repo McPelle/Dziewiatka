@@ -454,7 +454,11 @@ export function zbudujTrybuny(ksWe: KsztaltStadionu, poj: number, mat: THREE.Mat
       return st === "S" ? [p.z, p.x] : st === "N" ? [-p.z, p.x] : st === "E" ? [p.x, p.z] : [-p.x, p.z];
     };
     const ukryjWszystko = (cam: THREE.Camera) => { const [n, s] = wspol(cam); return n > front - 1 && n < front + uTyl + 1.5 && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 1.5) && cam.position.y < gb + 1.5; };
-    const ukryjGorne = (cam: THREE.Camera) => { const [n, s] = wspol(cam); return n > front - 2 && n < front + uTyl + 35 && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 25) && cam.position.y < 80; };
+    // 1.16: także kamera daleko ZA niską trybuną (TV 52 m za linią przy małym obiekcie): chowa górę, gdy jej tylna krawędź
+    // (z dachem) zasłania promień kamery do linii bocznej — inaczej dach przy kamerze zakrywał dół kadru i bliższy aut
+    const hTyl = b.t.dach ? b.yDach : gb, nTyl = front + uTyl, nLinii = front - 6;
+    const zaslania = (n: number, y: number) => n > nTyl && y < 80 && (y * (nTyl - nLinii)) / (n - nLinii) < hTyl + 0.5;
+    const ukryjGorne = (cam: THREE.Camera) => { const [n, s] = wspol(cam); return (n > front - 2 && (n < front + uTyl + 35 || zaslania(n, cam.position.y))) && Math.abs(s) < (luk2 ? 1e9 : L / 2 + 25) && cam.position.y < 80; };
     const cien = !o.lekka;
     if (!gD.pusta) { const m = new THREE.Mesh(gD.zbuduj(), mat); m.name = "trybuna:" + b.st + ":dol"; m.castShadow = cien; m.receiveShadow = cien; ukrywana(m, ukryjWszystko); grupa.add(m); }
     ukryjDachBoku.set(b.st, (cam) => ukryjGorne(cam) || ukryjWszystko(cam));
