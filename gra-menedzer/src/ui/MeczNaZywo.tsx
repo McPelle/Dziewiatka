@@ -12,7 +12,8 @@ import { sledzZawodnika, wybierzDecyzje, wejscieZLawki } from "../engine/meczNaZ
 import { HudOczu, DecyzjaOczu, DziennikOczu, OstatniGlos } from "./mecz/PanelOczu";
 import { dograjDoKonca, krokMinuty, mowaWPrzerwie, NAZWA_NAST, okrzyk, OKRZYKI, podpowiedzi, przerwa, rozpocznijMeczNaZywo, tekstMinuty, wynikKarnych, zmianaGracza, zmianaWstrzasnieniaGracza, zmienTaktyke, type MeczLive, type Mowa, type Okrzyk } from "../engine/meczNaZywo";
 import { maOswietlenie } from "../engine/sezon";
-import { pilkaMeczu } from "../engine/pilki";
+import { pilkaDlaMeczu } from "../engine/pilki";
+import { PodgladPilki } from "./PodgladPilki";
 import { jestDerby } from "../engine/derby";
 import { godzinaMeczu } from "../engine/zywySwiat";
 import type { Klub, Nastawienie, StanGry } from "../engine/types";
@@ -438,7 +439,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
             {!bez3D && !startTxt && opr && tvOpr && <WarstwaOprawyTV s={s} m={m} o={opr} powt={powt} ukryjWynik={!!odslon} wersja={wersja} />}
             {powt && !opr?.elementy.przerywnikPowtorki && <View style={{ position: "absolute", top: 8, left: 8, backgroundColor: "#c8102e", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 11 }}>⟲ POWTÓRKA</Text></View>}
             {golNapis && predkosc > 0 && !tvOpr && <View style={{ position: "absolute", top: "38%", alignSelf: "center", backgroundColor: "rgba(0,0,0,0.6)", paddingHorizontal: 18, paddingVertical: 6, borderRadius: 8 }}><Text style={{ color: M.akcent, fontWeight: "900", fontSize: 28, fontFamily: CZCIONKA }}>GOOOL!</Text>{(() => { const g = m.gole[m.gole.length - 1], z = g && s.zawodnicy[g.strzelec]; return z ? <View style={{ alignItems: "center" }}><View style={{ marginVertical: 3 }}><TwarzZawodnika s={s} z={z} rozmiar={54} /></View><Text style={{ color: "#fff", fontWeight: "800", fontSize: 12, textAlign: "center", fontFamily: CZCIONKA }}>⚽ {z.numer} {z.nazwisko.toUpperCase()}{g.typ === "samoboj" ? " (sam.)" : ""} · {g.min}'</Text></View> : null; })()}</View>}
-            {startTxt && <Pressable onPress={() => graj(1)} style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" } as any}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text><Text style={[st.maly, { color: "#ddd" }]}>⚽ {pilkaMeczu(s, m.poziom, { gospodarz: s.kluby[m.dom.klubId]?.nazwa, klubGosp: s.kluby[m.dom.klubId], puchar: !m.puchar || /sparing|towarzysk/i.test(m.puchar.nazwa ?? "") ? undefined : /super/i.test(m.puchar.nazwa ?? "") ? "superpuchar" : s.puchar?.faza === "regionalny" ? "woj" : "polski" }).nazwa}</Text></Pressable>}
+            {startTxt && <Pressable onPress={() => graj(1)} style={{ position: "absolute", inset: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" } as any}><Text style={{ color: "#fff", fontWeight: "900", fontSize: 20 }}>▶ Rozpocznij mecz</Text><Text style={[st.maly, { color: "#ddd" }]}>{m.zasady.opis}</Text>{(() => { try { return <PodgladPilki p={pilkaDlaMeczu(s, m)} zima={!!m.realizm?.pogoda?.pilkaZimowa} />; } catch { return null; } })()}</Pressable>}
           </View>
           {startTxt && !bez3D && opr && <SekwencjaPrzedmeczowaTV s={s} m={m} o={opr} stroje={stroje} sedzia={sedziaOpr} />}
           {m.min === 0 && opr && <PlanszaOtwarciaTV s={s} m={m} o={opr} sedzia={sedziaOpr} />}

@@ -9,7 +9,7 @@
 // • upał: nawadnianie przy linii (przerwy na schłodzenie robi już silnik — protokół FIFA, meczNaZywo.ts).
 // Wszystko deterministyczne z ziarna meczu (Los) — po wczytaniu zapisu te same wydarzenia.
 import { pogodaWDniuMeczu } from "../pogoda";
-import { pilkaMeczu, pucharPilki } from "../pilki";
+import { pilkaDlaMeczu } from "../pilki";
 import { Los } from "../generatorSwiata/los";
 import type { Komentarz, MeczLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
@@ -33,8 +33,8 @@ export function pogodaLive(s: StanGry, m: MeczLive, R: StanRealizmu): PogodaLive
   }
   if (kod === "snieg" || p.kodBoiska === "zasniezona") { // piłka zimowa także przy śniegu leżącym na płycie (mechanizm pogody)
     try {
-      const pm = pilkaMeczu(s, m.poziom, { gospodarz: kd.nazwa, klubGosp: kd, puchar: pucharPilki(s, m.puchar ? m.puchar.nazwa || "puchar" : undefined) }); // jak w Mecz3D
-      pw.pilkaZimowa = pm.zimowa ? `${pm.nazwa} w wersji zimowej` : "pomarańczowa piłka zimowa";
+      const pm = pilkaDlaMeczu(s, m); // jak w Mecz3D (łatka 1.11.2: oficjalna piłka rozgrywek 2026/27)
+      pw.pilkaZimowa = pm.zimowaProducenta ? `${pm.nazwa} w wersji zimowej` : `${pm.marka.nazwa} ${pm.model} w zimowym kolorze`;
     } catch { pw.pilkaZimowa = "pomarańczowa piłka zimowa"; }
   }
   R.pogoda = pw;

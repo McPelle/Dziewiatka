@@ -11,6 +11,7 @@ import { kity } from "../strojeDane";
 import { sponsorzyStroju } from "../sponsorzyStroju";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, SztabNaZdjeciu3D, WejscieZdjecia3D } from "./typy";
 import { imieINazwisko } from "../../engine/odmiana";
+import { pilkaLigiKlubu } from "../../engine/pilki";
 
 export const WERSJA_ZDJECIA_3D = 10; // 10: numer na piersi z ukladPiersi (pod sponsorem, bez kolizji), śliniak nad linią herbu; 9: 9: ubiór z generatora ubioru (lajkry, skarpety, getry z nagolennikiem), kołnierz przy szyi; 8: tło — trybuna główna stadionu klubu, cienie; wspólny renderer offscreen (obraz3d)
 /** Układ ustawienia (metry): rozstaw w rzędach stojących i na ławce. */
@@ -61,7 +62,9 @@ export function wejscieZdjecia3D(s: StanGry, z: ZdjecieDruzyny, rzedy: { tyl: Os
   const lewo = <T,>(l: T[]) => l.filter((_, i) => i % 2 === 0), prawo = <T,>(l: T[]) => l.filter((_, i) => i % 2 === 1);
   let opaska; try { opaska = sm?.opaski(true); } catch { opaska = undefined; }
   const tyl = rzedy.tyl.map(zaw), srodek = [...lewo(srodekS), ...rzedy.srodek.map(zaw), ...prawo(srodekS)], przod = [...lewo(przodS), ...rzedy.przod.map(zaw), ...prawo(przodS)];
+  let pilka; try { pilka = pilkaLigiKlubu(s, klub.id); } catch { pilka = undefined; }
   return {
+    pilka,
     szer: Math.round(szerPx), wys: Math.round(szerPx * proporcjaZdjecia(tyl.length, srodek.length, przod.length)), klubNazwa: z.klubNazwa, podpisSezonu: sezTxt(z.sezon), podpisLigi: z.liga, herb: uriHerbu(klub), kolory: kol,
     pole: k.pole[0], bramkarz: k.bramkarz[0], sponsorzy, naszywki: sm?.projekt, opaskaKapitana: opaska, poziom: klub.poziom,
     stadion: { klubNazwa: klub.nazwa, nazwa: klub.stadion ?? "", pojemnosc: klub.pojemnosc ?? 500, zadaszenie: klub.obiekty?.zadaszenie ?? 0, poziom: klub.poziom ?? 9 },
@@ -74,7 +77,7 @@ export function kluczZdjecia3D(we: WejscieZdjecia3D): string {
   const os = (m: MiejsceNaZdjeciu) => m.typ === "zawodnik"
     ? [m.o.id, m.o.numer, m.o.poz, m.o.kapitan ? 1 : 0, m.z?.dna, m.z?.wiek, m.z?.wzrost, m.z?.waga, m.z?.kraj, JSON.stringify(m.o.twarz ?? m.z?.twarz ?? ""), wizerunekPoDna(m.z?.dna)?.klucz ?? ""].join(",")
     : [m.p.klucz, m.p.funkcja, m.p.dna, m.p.budowa?.wzrost, m.p.budowa?.waga, m.p.wiek, wizerunekPoDna(m.p.dna)?.klucz ?? ""].join(",");
-  const tekst = JSON.stringify([WERSJA_ZDJECIA_3D, we.szer, we.wys, we.klubNazwa, we.podpisSezonu, we.podpisLigi, we.kolory, we.pole, we.bramkarz, we.sponsorzy ?? null, we.naszywki ?? null, we.opaskaKapitana ?? null, we.herb ?? "", we.stadion ?? null,
+  const tekst = JSON.stringify([WERSJA_ZDJECIA_3D, we.szer, we.wys, we.klubNazwa, we.podpisSezonu, we.podpisLigi, we.kolory, we.pole, we.bramkarz, we.sponsorzy ?? null, we.naszywki ?? null, we.opaskaKapitana ?? null, we.herb ?? "", we.stadion ?? null, we.pilka ? [we.pilka.id, we.pilka.marka.id] : null,
     we.tyl.map(os), we.srodek.map(os), we.przod.map(os)]);
   let h1 = 2166136261, h2 = 5381;
   for (let i = 0; i < tekst.length; i++) { const c = tekst.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = (Math.imul(h2, 33) + c) | 0; }
