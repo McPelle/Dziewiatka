@@ -38,7 +38,7 @@ function migawka(s: StanGry, z: Zawodnik): Migawka {
 }
 
 /** Wiadomości świata o zawodniku, które zostają w dzienniku kariery (nagrody, plebiscyty, kadry, powołania, urodziny). */
-const WAZNE_DLA_ZAWODNIKA = /(nagrod|plebiscyt|król strzelców|zawodnik (miesiąca|kolejki|sezonu|roku)|jedenastk\w+ (kolejki|sezonu)|medal|kadr\w*|reprezentac\w*|powoła\w*|🎂)/iu;
+const WAZNE_DLA_ZAWODNIKA = /(osiągnięcie|nagrod|plebiscyt|król strzelców|zawodnik (miesiąca|kolejki|sezonu|roku)|jedenastk\w+ (kolejki|sezonu)|medal|kadr\w*|reprezentac\w*|powoła\w*|🎂)/iu;
 
 /** Pilnuje „menedżera” świata w trybie zawodnika: trener AI nie jest zwalniany, skład ustala asystent AUTO. */
 /** Świat 1:1 z karierą menedżera: zarząd ocenia trenera AI klubu zawodnika normalnie (bez sztucznego progu). Gdy zarząd
@@ -224,7 +224,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   // wiadomości świata o zawodniku z tego dnia (nagrody, powołania do kadr, urazy, raport medyczny, urodziny) — ta sama
   // skrzynka co u menedżera (engine/skrzynka: wiadomosciOOsobie); ważne trafiają do dziennika kariery
   const nowe: Wiadomosc[] = []; for (const w of s.wiadomosci) { if (w === w0) break; nowe.push(w); }
-  for (const w of wiadomosciOOsobie(s, z.id, nowe).slice(0, 4)) {
+  for (const w of [...wiadomosciOOsobie(s, z.id, nowe), ...nowe.filter((x) => x.tekst.startsWith("🏅 Osiągnięcie"))].slice(0, 5)) {
     wpisy.push(w.tekst);
     if (WAZNE_DLA_ZAWODNIKA.test(w.tekst)) wpisDziennika(s, /kadr|reprezentac|powoła/iu.test(w.tekst) ? "🇵🇱" : /🎂/u.test(w.tekst) ? "🎂" : "🏅", w.tekst, data, "inne", 2);
   }

@@ -63,12 +63,26 @@ export const OSIAGNIECIA: Osiagniecie[] = [
   { id: "jedenZapis", nazwa: "Bez cofania czasu", opis: "Rozegraj pełny sezon na Legendarnym w trybie „jeden zapis”.", ikona: "💾", warunek: (s) => !!(s as { trudnoscKariery?: { jedenZapis?: boolean; sezony?: Record<string, number> } }).trudnoscKariery?.jedenZapis && ((s as { trudnoscKariery?: { sezony?: Record<string, number> } }).trudnoscKariery?.sezony?.legendarny ?? 0) >= 1 },
 ];
 
-/** Sprawdza i odblokowuje nowe osiągnięcia. Zwraca komunikaty do wiadomości. */
+// Osiągnięcia osoby gracza w karierze zawodnika — ten sam mechanizm (s.osiagniecia, komunikat, sezon odblokowania),
+// zestaw dla roli zawodnika: występy, gole, debiuty, nagrody, kadra (dane silnika: liczniki kariery, z.nagrody, z.kadry).
+const mojZ = (s: StanGry) => (s.karieraZawodnika ? s.zawodnicy[s.karieraZawodnika.zawodnikId] : undefined);
+export const OSIAGNIECIA_ZAWODNIKA: Osiagniecie[] = [
+  { id: "z_debiut", nazwa: "Debiut w seniorach", opis: "Zagraj pierwszy mecz w drużynie seniorów.", ikona: "🌟", warunek: (s) => !!s.karieraZawodnika?.debiutSeniorzy },
+  { id: "z_m50", nazwa: "Pół setki występów", opis: "50 meczów w karierze.", ikona: "5️⃣", warunek: (s) => (mojZ(s)?.meczeKariera ?? 0) >= 50 },
+  { id: "z_m100", nazwa: "Setka występów", opis: "100 meczów w karierze.", ikona: "💯", warunek: (s) => (mojZ(s)?.meczeKariera ?? 0) >= 100 },
+  { id: "z_m300", nazwa: "Weteran boisk", opis: "300 meczów w karierze.", ikona: "🎖", warunek: (s) => (mojZ(s)?.meczeKariera ?? 0) >= 300 },
+  { id: "z_g1", nazwa: "Pierwszy gol", opis: "Strzel pierwszego gola w karierze.", ikona: "⚽", warunek: (s) => (mojZ(s)?.goleKariera ?? 0) >= 1 },
+  { id: "z_g25", nazwa: "Snajper", opis: "25 goli w karierze.", ikona: "🎯", warunek: (s) => (mojZ(s)?.goleKariera ?? 0) >= 25 },
+  { id: "z_g100", nazwa: "Klub stu", opis: "100 goli w karierze.", ikona: "👑", warunek: (s) => (mojZ(s)?.goleKariera ?? 0) >= 100 },
+  { id: "z_nagroda", nazwa: "Wyróżniony", opis: "Zdobądź nagrodę indywidualną.", ikona: "🏅", warunek: (s) => (mojZ(s)?.nagrody?.length ?? 0) >= 1 },
+  { id: "z_kadra", nazwa: "Z orzełkiem na piersi", opis: "Zagraj w reprezentacji.", ikona: "🇵🇱", warunek: (s) => (mojZ(s)?.kadry ?? []).some((k) => k.mecze > 0) },
+];
+
+/** Sprawdza i odblokowuje nowe osiągnięcia osoby gracza (trener albo — w karierze zawodnika — zawodnik). Zwraca komunikaty. */
 export function sprawdzOsiagniecia(s: StanGry): string[] {
-  if (s.karieraZawodnika) return []; // osiągnięcia trenera: w karierze zawodnika trenerem jest AI — nie do profilu gracza
   const ma = (s.osiagniecia ??= {});
   const out: string[] = [];
-  for (const o of OSIAGNIECIA) {
+  for (const o of s.karieraZawodnika ? OSIAGNIECIA_ZAWODNIKA : OSIAGNIECIA) {
     if (ma[o.id]) continue;
     let ok = false; try { ok = o.warunek(s); } catch { ok = false; }
     if (ok) { ma[o.id] = s.sezon; out.push(`🏅 Osiągnięcie odblokowane: ${o.ikona} „${o.nazwa}” — ${o.opis}`); }

@@ -38,12 +38,16 @@ import { ListaWiadomosci } from "../ListaWiadomosci"; // ta sama skrzynka co na 
 import { wiadomosciZawodnika } from "../../engine/skrzynka";
 import { opisPowrotu } from "../../engine/urazy";
 import { statyKlubowe } from "../../engine/statyKlubowe";
+import { naKadrze } from "../../engine/generatorReprezentacji";
+import { OSIAGNIECIA_ZAWODNIKA } from "../../engine/osiagniecia"; // ten sam mechanizm osiągnięć co u trenera
+import { Samouczek, KROKI_ZAWODNIKA } from "../Samouczek"; // powołania — ten sam rejestr co u menedżera
 import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
 import { PanelBarazy } from "../PanelBarazy"; // baraże — ten sam panel co na Pulpicie menedżera
 import { PrzyciskSuperpucharu } from "../PrzyciskSuperpucharu"; // Superpuchar — ten sam przycisk co w PanelDnia
 import { SekcjeOkresu } from "../SekcjeOkresu"; // okres przygotowawczy — te same sekcje co u menedżera (podgląd)
+import { TreningNaZywo } from "../TreningNaZywo"; // ten sam trening na żywo 3D co u menedżera — prowadzi trener AI
 import { MeczNaZywo } from "../MeczNaZywo"; // ten sam mecz na żywo / 3D co u menedżera — drużynę prowadzi trener AI
 import { dzisiaj } from "../../engine/dzien";
 import type { MeczLive } from "../../engine/meczNaZywo";
@@ -106,6 +110,8 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
     if (naZywo?.puchar) s.meczLivePuchar = wynik; else s.meczLive = wynik;
     setNaZywo(null); dalej();
   };
+  const [treningLive, setTreningLive] = useState(false);
+  const treningDzis = !meczDzis && !czyKoniecKariery(s) && !s.okres && !s.koniecSezonu && kz.druzyna === "seniorzy" && (() => { try { return dzisiaj(s).typ === "trening"; } catch { return false; } })();
   const zapiszGre = () => {
     if (zapisuje) return; setZapisuje(true);
     zapiszSlot(s).then((m) => komunikat(`Zapisano: ${m.nazwa}.`), (e) => komunikat(e instanceof Error ? e.message : String(e))).finally(() => setZapisuje(false));
@@ -146,6 +152,9 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
         {meczDzis ? <Pressable onPress={ogladaj} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Oglądaj mecz na żywo" style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, justifyContent: "center" }]}>
           <Text style={[st.przyciskDrugiTekst, { fontSize: 14 }]} numberOfLines={1}>📺 Na żywo</Text>
         </Pressable> : null}
+        {treningDzis ? <Pressable onPress={() => { if (!pracuje) setTreningLive(true); }} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Trening na żywo" style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, justifyContent: "center" }]}>
+          <Text style={[st.przyciskDrugiTekst, { fontSize: 14 }]} numberOfLines={1}>🏋 Trening</Text>
+        </Pressable> : null}
         <Pressable onPress={doMeczu} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Do następnego meczu" style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, opacity: pracuje ? 0.6 : 1 }]}>
           {pracuje === "mecz" ? <ActivityIndicator color={K.akcent} /> : <Text style={[st.przyciskDrugiTekst, { fontSize: 14 }]} numberOfLines={1}>⏩ Do meczu</Text>}
         </Pressable>
@@ -153,6 +162,8 @@ export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: 
           {pracuje === "dzien" ? <ActivityIndicator color={K.naZlocie} /> : <Text style={st.przyciskTekst} numberOfLines={1}>Dalej ›</Text>}
         </Pressable>
       </View>}
+      <Samouczek s={s} odswiez={odswiez} kroki={KROKI_ZAWODNIKA} />
+      {treningLive ? <TreningNaZywo s={s} dzien={dzisiaj(s)} onAnuluj={() => setTreningLive(false)} onKoniec={(ses) => { s.treningLive = ses; setTreningLive(false); dalej(); }} /> : null}
       {naZywo ? <MeczNaZywo s={s} para={naZywo.para} puchar={naZywo.puchar} onAnuluj={() => setNaZywo(null)} onKoniec={poMeczuNaZywo} /> : null}
       {okno ? <RaportMeczuZawodnika s={s} mecze={okno.mecze} raport={okno.raport} przewinieto={okno.przewinieto} onZamknij={() => setOkno(null)} /> : null}
     </View>
@@ -332,12 +343,21 @@ function Gablota({ s }: { s: StanGry }) {
   const z = mojZawodnik(s);
   const nag = [...(z.nagrody ?? [])].reverse();
   const kad = z.kadry ?? [];
+  const d = dzisData(s); const nk = (() => { try { return naKadrze(s, z.id, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`); } catch { return null; } })();
   return (
     <Sekcja tytul="Gablota i reprezentacja" ikona="🏅">
+      {nk && !nk.rezerwowy ? <Text style={[st.tekst, { fontWeight: "800", marginBottom: 6 }]}>🇵🇱 Powołanie: {nk.kraj} {nk.kat} · zgrupowanie {nk.od.split("-").reverse().join(".")}–{nk.do.split("-").reverse().join(".")}{nk.zwolniony ? " (klub nie zwolnił)" : ""}</Text> : null}
       {nag.length ? nag.slice(0, 12).map((n, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 4 : 0 }]}>🏅 {n.sezon}/{String((n.sezon + 1) % 100).padStart(2, "0")} · {n.nazwa}{n.miesiac ? ` (${n.miesiac})` : ""}{n.rozgrywki ? ` — ${n.rozgrywki}` : ""}</Text>)
         : <Text style={st.maly}>Jeszcze bez nagród — gala po sezonie, plebiscyty miesiąca i jedenastki kolejki czekają.</Text>}
       {kad.length ? kad.map((k, i) => <Text key={`k${i}`} style={[st.maly, { color: K.tekst, marginTop: 6 }]}>🇵🇱 {k.druzyna}: {k.mecze} {k.mecze === 1 ? "mecz" : "meczów"}, {k.gole} goli{k.debiut ? ` · debiut ${k.debiut}` : ""}</Text>)
         : <Text style={[st.maly, { marginTop: 6 }]}>Powołanie do reprezentacji przyjdzie za formę — selekcjonerzy patrzą na wszystkie ligi.</Text>}
+      <Text style={[st.naglowek, { marginTop: 10, marginBottom: 4 }]}>Osiągnięcia</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        {OSIAGNIECIA_ZAWODNIKA.map((o) => { const ma = s.osiagniecia?.[o.id]; return (
+          <View key={o.id} accessibilityLabel={`${o.nazwa}: ${o.opis}${ma ? "" : " (zablokowane)"}`} style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, borderWidth: 1, borderColor: ma ? K.akcent : K.linia, opacity: ma ? 1 : 0.45 }}>
+            <Text style={[st.maly, { color: ma ? K.tekst : K.szary }]}>{o.ikona} {o.nazwa}</Text>
+          </View>); })}
+      </View>
     </Sekcja>
   );
 }

@@ -45,6 +45,9 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
   const cw = ses.bloki[Math.min(blok, ses.bloki.length - 1)];
   const dopisz = (t: string) => setLog((l) => [t, ...l].slice(0, 30));
   const trener = s.trener ?? "Trener";
+  // kariera zawodnika: zajęcia prowadzi trener AI — gracz trenuje, nie decyduje (program, intensywność, uwagi, zdarzenia)
+  const trenerAI = !!s.karieraZawodnika;
+  useEffect(() => { if (!trenerAI || !zd) return; const o = zd.opcje[0]; if (o) { const w = o.skutek(); dopisz(`🧑‍🏫 ${trener}: ${o.nazwa} — ${w}`); } setZd(null); }, [zd]); // eslint-disable-line react-hooks/exhaustive-deps
   const sztab = klub.sztab ? Object.entries(klub.sztab).filter(([, p]) => p).map(([r, p]) => `${NAZWA_ROLI[r as keyof typeof NAZWA_ROLI] ?? r}: ${imieINazwisko(p!)}`) : [];
 
   // zegar zajęć
@@ -89,7 +92,11 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
                 <Text style={{ color: i === blok && !koniec ? K.naZlocie : K.tekst, fontSize: 11.5, fontWeight: "700" }}>{i < blok || koniec ? "✓ " : ""}{CWICZENIA[b].ikona} {krotkaNazwa(i)}{ses.minuty?.[i] ? ` ${ses.minuty[i]}′` : ""}</Text>
               </View>))}
           </View>
-          {!koniec && (<>
+          {!koniec && trenerAI && (
+            <View style={[st.wiersz, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>
+              {[0, 1, 2, 4].map((v) => <Pressable key={v} onPress={() => setPr(v)} style={[st.chip, { marginBottom: 0 }, pr === v && st.chipAktywny]}><Text style={{ color: pr === v ? K.naZlocie : K.tekst, fontWeight: "700" }}>{v === 0 ? "⏸" : `${v}×`}</Text></Pressable>)}
+            </View>)}
+          {!koniec && !trenerAI && (<>
             <View style={[st.wiersz, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>
               {[0, 1, 2, 4].map((v) => <Pressable key={v} onPress={() => setPr(v)} style={[st.chip, { marginBottom: 0 }, pr === v && st.chipAktywny]}><Text style={{ color: pr === v ? K.naZlocie : K.tekst, fontSize: 12, fontWeight: "700" }}>{v === 0 ? "⏸ Pauza" : `${v}×`}</Text></Pressable>)}
               <Pressable onPress={() => { if (blok + 1 >= ses.bloki.length) setKoniec(true); else { setBlok(blok + 1); setPostep(0); } }} style={[st.chip, { marginBottom: 0 }]}><Text style={{ color: K.tekst, fontSize: 12 }}>⏭ Następne ćwiczenie</Text></Pressable>
@@ -107,7 +114,7 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
                 <Text style={{ color: wybrany === id ? K.naZlocie : K.tekst, fontSize: 11.5 }}>{ses.wyroznieni.includes(id) ? "🎯 " : ""}{z?.numer} {z?.nazwisko}{zdj ? " ✖" : ""}</Text>
               </Pressable>); })}
           </View>
-          {wybrany && (
+          {wybrany && !trenerAI && (
             <View style={[st.wiersz, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>
               <Pressable style={st.przyciskMaly} onPress={() => { const t = uwagaTrenera(s, wybrany, true); dopisz(t); powiedz(t); }}><TekstZIkona tekst={`👏 Pochwal`} styl={st.przyciskMalyTekst} /></Pressable>
               <Pressable style={st.przyciskMaly} onPress={() => { const t = uwagaTrenera(s, wybrany, false); dopisz(t); powiedz(t); }}><TekstZIkona tekst={`📢 Upomnij`} styl={st.przyciskMalyTekst} /></Pressable>
@@ -128,7 +135,7 @@ export function TreningNaZywo({ s, dzien, onKoniec, onAnuluj }: { s: StanGry; dz
           <Pressable onPress={onAnuluj} style={{ alignItems: "center", marginTop: 8 }}><Text style={[st.maly, { color: K.czerwony }]}>Wyjdź (trening odbędzie się bez Ciebie)</Text></Pressable>
         </ScrollView>
         {/* zdarzenie z decyzją */}
-        {zd && !koniec && (
+        {zd && !koniec && !trenerAI && (
           <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: K.tlo, borderTopWidth: 2, borderColor: M.akcent, padding: 14, paddingBottom: 26 }}>
             <Text style={[st.tekst, { fontWeight: "800", marginBottom: 8 }]}>{zd.tekst}</Text>
             {zd.opcje.map((o, i) => <Pressable key={i} style={[st.przycisk, { marginHorizontal: 0, marginTop: 6 }]} onPress={() => { const w = o.skutek(); dopisz(`✅ ${o.nazwa}: ${w}`); setZd(null); odsw(); }}><Text style={st.przyciskTekst}>{o.nazwa}</Text></Pressable>)}
