@@ -1,7 +1,7 @@
 {
   "numer": "2.0.1",
   "data": "16.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Zakładka Szatnia: morale, pewność siebie i presja, relacje z kolegami i głosowanie na kapitana",
     "Rozmowy z trenerem jako pełne scenki — trener pamięta, co mówiłeś, zna wyniki, tabelę, pogodę i Twoje liczby; trener i trenerka mówią poprawną polszczyzną",
@@ -11,6 +11,18 @@
     "Kartki według przepisów PZPN 2026/27, cieszynki i kamizelka GPS z danymi z treningu"
   ],
   "historia": [
+    {
+      "numer": "2.0.1",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Zakładka Szatnia: morale, pewność siebie i presja, relacje z kolegami i głosowanie na kapitana",
+        "Rozmowy z trenerem jako pełne scenki — trener pamięta, co mówiłeś, zna wyniki, tabelę, pogodę i Twoje liczby; trener i trenerka mówią poprawną polszczyzną",
+        "Każda rozmowa w grze jest inna: szatnia, konferencje prasowe, zarząd, sponsorzy i szybkie rozmowy w obu karierach nigdy się nie powtarzają",
+        "Mowy trenera przed meczem, w przerwie i po meczu — w karierze zawodnika słyszysz odprawę trenera",
+        "Prośby do trenera (pozycja, rzuty wolne, więcej minut) — rozpatruje je trener, a u menedżera Ty",
+        "Kartki według przepisów PZPN 2026/27, cieszynki i kamizelka GPS z danymi z treningu"
+      ]
+    },
     {
       "numer": "2.0.0",
       "data": "16.12.2026",
