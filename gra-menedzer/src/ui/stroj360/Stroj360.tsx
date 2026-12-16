@@ -70,6 +70,7 @@ export interface PropsStroj360 extends Opcje360 {
   /** pełny widok (okno 360°): wszystkie przełączniki, kadry, gest szczypania bez przewijania strony */ pelny?: boolean;
   /** mały podgląd w karcie (profil): stuknięcie bez przeciągania otwiera okno 360°, przeciąganie obraca */ kompakt?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** łatka 1.12: uchwyt sterowania dla przycisków obok podglądu (kreatory) */ onApi?: (a: Api360 | null) => void;
 }
 
 /** Podgląd stroju 360° (wprost na ekranie). */
@@ -83,17 +84,23 @@ export function Stroj360(p0: PropsStroj360) {
   const [idx, setIdx] = useState(Math.min(p.start ?? 0, Math.max(0, komplety.length - 1)));
   const [tryb, setTryb] = useState<Tryb360>(p.tryb ?? (p.zawodnik ? "postac" : "stroj"));
   const [pogoda, setPogoda] = useState<Pogoda360>(p.pogoda ?? "lato");
-  const [rekaw, setRekaw] = useState<Rekaw360>("auto");
-  const [getry, setGetry] = useState<Getry360>("auto");
+  const [rekaw, setRekaw] = useState<Rekaw360>(p.rekaw ?? "auto");
+  const [getry, setGetry] = useState<Getry360>(p.getry ?? "auto");
+  // kreator: rękaw i getry z wyglądu zawodnika (zmiana opcji → podgląd na żywo)
+  useEffect(() => { if (p.rekaw) setRekaw(p.rekaw); }, [p.rekaw]);
+  useEffect(() => { if (p.getry) setGetry(p.getry); }, [p.getry]);
+  const podglad = !!p.podglad;
   const [opisUb, setOpisUb] = useState("");
   const [stan, setStan] = useState<"laduje" | "gotowy" | "blad">("laduje");
   const [okno, setOkno] = useState(false);
   const api = useRef<Api360 | null>(null);
+  const onApi = useRef(p0.onApi); onApi.current = p0.onApi;
+  const ustawApi = (a: Api360 | null) => { api.current = a; onApi.current?.(a); };
   const k = komplety[idx] ?? komplety[0];
   const w3d = Platform.OS === "web" && webglDostepny();
-  const komplet = useMemo(() => (k ? { stroj: opcjeKompletu(p, k), tryb, pogoda, rekaw, getry, zawodnik: p.zawodnik, poziom: p.poziom, osoba: p.osoba } : null),
+  const komplet = useMemo(() => (k ? { stroj: opcjeKompletu(p, k), tryb, pogoda, rekaw, getry, zawodnik: p.zawodnik, poziom: p.poziom, osoba: p.osoba, odswiez: p.odswiez, cywil: p.cywil } : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [k, tryb, pogoda, rekaw, getry, p.zawodnik, p.poziom, p.osoba, p.herb, p.sponsorzy, p.naszywka, p.naszywki, p.edycja, p.opaski, p.numer, p.nazwisko]);
+    [k, tryb, pogoda, rekaw, getry, p.zawodnik, p.poziom, p.osoba, p.odswiez, p.cywil ? JSON.stringify(p.cywil) : "", p.herb, p.sponsorzy, p.naszywka, p.naszywki, p.edycja, p.opaski, p.numer, p.nazwisko]);
   if (!k || !komplet) return null;
   const szer = p.szer ?? 300, wys = p.wys ?? Math.round(szer * 1.45);
   const pokaz2D = !w3d || stan !== "gotowy";
@@ -101,11 +108,12 @@ export function Stroj360(p0: PropsStroj360) {
     <View style={[{ width: pelny ? "100%" : szer }, p.style]}>
       <View style={{ width: "100%", height: wys }} /* decyzja gracza: bez tła, ramki i strzałek — sam strój, obrót palcem */
         accessibilityLabel={`Strój ${k.etykieta} — przeciągnij, aby obrócić o 360 stopni`}>
-        {pokaz2D ? <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, opacity: w3d && stan === "laduje" ? 0.85 : 1 }}><Obrot2D key={idx} o={p} k={k} szer={szer} wys={wys} katPocz={0} api={w3d ? undefined : (a) => (api.current = a)} onStukniecie={kompakt ? () => setOkno(true) : undefined} /></View> : null}
-        {w3d && stan !== "blad" ? <Scena komplet={komplet} pelny={!!pelny} api={(a) => (api.current = a)} onStan={(s) => setStan(s)} onUbior={setOpisUb} onStukniecie={kompakt ? () => setOkno(true) : undefined} /> : null}
+        {pokaz2D && p.cywil ? <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}><Text style={{ color: K.szary, fontSize: 12, fontFamily: CZCIONKA }}>{w3d && stan === "laduje" ? "Wczytywanie postaci 3D…" : "Podgląd 3D niedostępny na tym urządzeniu"}</Text></View>
+          : pokaz2D ? <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, opacity: w3d && stan === "laduje" ? 0.85 : 1 }}><Obrot2D key={idx} o={p} k={k} szer={szer} wys={wys} katPocz={0} api={w3d ? undefined : ustawApi} onStukniecie={kompakt ? () => setOkno(true) : undefined} /></View> : null}
+        {w3d && stan !== "blad" ? <Scena komplet={komplet} pelny={!!pelny} api={ustawApi} onStan={(s) => setStan(s)} onUbior={setOpisUb} onStukniecie={kompakt ? () => setOkno(true) : undefined} /> : null}
       </View>
       {/* przełączniki: komplet, z zawodnikiem / sam strój, pogoda, kadry */}
-      {komplety.length > 1 ? (kompakt ? (
+      {podglad ? null : komplety.length > 1 ? (kompakt ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6, flexGrow: 0 }}>
           {komplety.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === idx} maly on={() => { setIdx(i); setStan((s) => (s === "blad" ? s : "laduje")); }} />)}
         </ScrollView>
@@ -115,7 +123,7 @@ export function Stroj360(p0: PropsStroj360) {
           {komplety.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === idx} on={() => { setIdx(i); setStan((s) => (s === "blad" ? s : "laduje")); }} />)}
         </View>
       )) : kompakt ? <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 3, fontWeight: "700", fontFamily: CZCIONKA }}>{k.etykieta}</Text> : null}
-      {!kompakt && p0.rozgrywki && p0.rozgrywki.length > 1 ? (
+      {!kompakt && !podglad && p0.rozgrywki && p0.rozgrywki.length > 1 ? (
         <View style={{ marginTop: 4 }}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center" }}>
             {p0.rozgrywki.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === ir} on={() => setIr(i)} />)}
@@ -123,13 +131,13 @@ export function Stroj360(p0: PropsStroj360) {
           {rz?.opis ? <Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA, marginBottom: 2 }} numberOfLines={3}>{rz.opis}</Text> : null}
         </View>
       ) : null}
-      {!kompakt && w3d && stan !== "blad" ? (
+      {!kompakt && !podglad && w3d && stan !== "blad" ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 4 }}>
           <Chip t="Z zawodnikiem" akt={tryb === "postac"} on={() => setTryb("postac")} />
           <Chip t="Sam strój" akt={tryb === "stroj"} on={() => setTryb("stroj")} />
         </View>
       ) : null}
-      {!kompakt && w3d && stan !== "blad" ? (
+      {!kompakt && !podglad && w3d && stan !== "blad" ? (
         // ubiór (generator ubioru: nawyk zawodnika z DNA + pogoda; IFAB 4 — termo w kolorze rękawa, lajkry w kolorze spodenek,
         // nagolenniki zakryte getrem): pogoda, warstwa na ręce, getry
         <View style={{ marginTop: 2 }}>
@@ -143,7 +151,7 @@ export function Stroj360(p0: PropsStroj360) {
           {opisUb && tryb === "postac" ? <Text style={{ color: K.szary, fontSize: 11, fontFamily: CZCIONKA }} numberOfLines={2}>{opisUb}</Text> : null}
         </View>
       ) : null}
-      {!kompakt ? (
+      {!kompakt && !podglad ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 2 }}>
           {CELE.filter(([c]) => w3d || c === "przod" || c === "plecy").map(([c, t]) => <Chip key={c} t={t} maly on={() => { api.current?.pokaz(c); }} />)}
         </View>

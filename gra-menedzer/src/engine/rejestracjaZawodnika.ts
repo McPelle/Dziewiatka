@@ -15,6 +15,7 @@
 // (fikcyjny, z DNA osoby). Idol zawodnika — zawsze fikcyjna postać świata gry (bez prawdziwych osób).
 import type { StanGry, Zawodnik } from "./types";
 import { haszDna, losDna } from "./dna";
+import { ocenNapis, type NapisKoszulki } from "./napisKoszulki";
 
 export interface SmaczkiZawodnika {
   /** miejscowość pochodzenia */ pochodzenie?: string;
@@ -112,4 +113,19 @@ export function zarejestrujZawodnika(s: StanGry, z: Zawodnik, d: DaneRejestracji
 export function opisRejestracji(z: Zawodnik): string {
   const r = z.rejestracja; if (!r) return "";
   return `📋 Extranet: ${z.imie} ${z.nazwisko} zgłoszony (profil nr ${r.nrExtranet}, ${r.kategoria}${r.oznaczenie !== "senior" ? ` ${r.oznaczenie}` : ""}). ${r.organ === "PZPN" ? "PZPN" : "Wydział Gier ZPN"} potwierdzi zgłoszenie ${r.dniPotwierdzenia === 1 ? "jutro" : `w ${r.dniPotwierdzenia} dni`}.${r.zgodaRodzica ? " Zgoda rodzica w aktach klubu." : ""}${r.badania ? " Orzeczenie lekarskie dołączone." : " Brak badań — umów je, zanim wpiszesz go do protokołu."}`;
+}
+
+// ——— wspólne zakończenie tworzenia zawodnika (JEDEN SILNIK: kreator kariery zawodnika i menedżer tworzący piłkarza) ———
+/** Błędy rejestracji i napisu na koszulce dla nowego zawodnika (poziom = liga klubu: przepisy szczebla o napisach). */
+export function walidujNowegoZawodnika(z: Pick<Zawodnik, "wiek" | "imie" | "nazwisko">, d: DaneRejestracji | undefined, napis: NapisKoszulki | undefined, poziom: number): string[] {
+  const b = d ? walidujRejestracje(z, d) : [];
+  if (napis) { const o = ocenNapis(z, napis, poziom); if (!o.dozwolony) b.push(...o.bledy.map((x) => `Napis na koszulce: ${x}`)); }
+  return b;
+}
+/** Rejestracja w Extranecie + napis na koszulce dla świeżo utworzonego zawodnika. Zwraca wpis do dziennika/skrzynki ("" bez rejestracji). */
+export function przyjmijNowegoZawodnika(s: StanGry, z: Zawodnik, o: { rejestracja?: DaneRejestracji; napis?: NapisKoszulki }): string {
+  if (o.napis && o.napis.typ !== "nazwisko") z.napisKoszulki = { typ: o.napis.typ, ...(o.napis.tekst?.trim() ? { tekst: o.napis.tekst.trim() } : {}) };
+  if (!o.rejestracja) return "";
+  zarejestrujZawodnika(s, z, o.rejestracja);
+  return opisRejestracji(z);
 }

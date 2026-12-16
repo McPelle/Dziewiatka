@@ -23,6 +23,9 @@ import { M } from "./motyw";
 import { SuwakBudowy, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika } from "../engine/budowaGra";
 import { imieINazwisko } from "../engine/odmiana";
+import { KartaRejestracji } from "./zawodnik/KartaRejestracji";
+import { opisRejestracji, przyjmijNowegoZawodnika, walidujNowegoZawodnika, type DaneRejestracji } from "../engine/rejestracjaZawodnika";
+import { zmienNapisKoszulki, type NapisKoszulki } from "../engine/napisKoszulki";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGI: [Noga, string][] = [["prawa", "Prawa"], ["lewa", "Lewa"], ["obie", "Obie nogi"]];
@@ -65,8 +68,8 @@ const Chip = ({ akt, t, onP, kolor }: { akt: boolean; t: string; onP: () => void
     <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 12 }}>{t}</Text>
   </Pressable>
 );
-type Zakladka = "dane" | "wyglad" | "pozycja" | "atrybuty" | "cechy" | "kontrakt";
-const ZAKLADKI: [Zakladka, string][] = [["dane", "👤 Dane"], ["wyglad", "🎨 Wygląd"], ["pozycja", "📍 Pozycja"], ["atrybuty", "📊 Atrybuty"], ["cechy", "⭐ Cechy"], ["kontrakt", "📝 Kontrakt"]];
+type Zakladka = "dane" | "wyglad" | "pozycja" | "atrybuty" | "cechy" | "kontrakt" | "rejestracja";
+const ZAKLADKI: [Zakladka, string][] = [["dane", "👤 Dane"], ["wyglad", "🎨 Wygląd"], ["pozycja", "📍 Pozycja"], ["atrybuty", "📊 Atrybuty"], ["cechy", "⭐ Cechy"], ["kontrakt", "📝 Kontrakt"], ["rejestracja", "📋 Rejestracja"]];
 
 /** Edytor zawodnika — edycja istniejącego albo tworzenie nowego (`nowy`). */
 export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: StanGry; zawodnikId: string | null; onClose: () => void; odswiez: () => void; nowy?: boolean }) {
@@ -96,6 +99,9 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   const [realizm, setRealizm] = useState(true);
   const [zdjecie, setZdjecie] = useState<string | undefined>(undefined);
   const [kadrZrodlo, setKadrZrodlo] = useState<string | null>(null); // edytor kadru (generator wizerunku)
+  // łatka 1.12: rejestracja w Extranecie (nowy zawodnik) i napis na koszulce — te same moduły co w kreatorze kariery zawodnika
+  const [rej, setRej] = useState<DaneRejestracji>({ badania: true });
+  const [napis, setNapis] = useState<NapisKoszulki>({ typ: "nazwisko" });
   // wygląd: ten sam kreator co w karierze zawodnika (stan, propozycje twarzy, edytor od głowy do stóp)
   const kw = useKreatorWygladu({ swiat: s, ziarno: `edytor|${z?.id ?? "nowy"}`, wzrost: Number(wzrost) || 180, aktywny: !!z, dnaStart: nowy ? undefined : z?.dna, wygladStart: nowy ? undefined : z?.wyglad });
 
@@ -106,7 +112,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     setNumer(String(z.numer || "")); setAtr(z.atrybuty ?? generujAtrybuty(z.poz, z.umiej, z.wiek)); setPotencjal(String(Math.round(z.potencjal)));
     setCechyZ(z.cechy ?? []); setKontraktDo(String(z.kontraktDo)); setKontraktTyp(z.kontraktTyp); setPensja(String(z.pensja ?? 0));
     setWychowanek(!!z.wychowanek); setZdjecie(z.zdjecie);
-    setTryb(z.zdjecie ? "zdjecie" : "kreator"); setKraj(z.kraj ?? "Polska");
+    setTryb(z.zdjecie ? "zdjecie" : "kreator"); setKraj(z.kraj ?? "Polska"); setNapis(z.napisKoszulki ?? { typ: "nazwisko" });
   }, [zawodnikId, szkic]);
 
   const poz: Pozycja = KAT_POZ[pozS];
@@ -141,6 +147,8 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     if (!imie.trim() || !nazwisko.trim()) { komunikat("Podaj imię i nazwisko zawodnika."); setZak("dane"); return; }
     const bW = tryb === "kreator" ? walidujWyglad(s, kw.dnaW ?? undefined, kw.zmiany ?? undefined, z.dna) : [];
     if (bW.length) { komunikat(bW.join(" ")); setZak("wyglad"); return; }
+    { const bR = walidujNowegoZawodnika({ wiek: liczba(wiek, 15, 45, z.wiek), imie: imie.trim(), nazwisko: nazwisko.trim() }, nowy ? rej : undefined, napis, mojPoziom);
+      if (bR.length) { komunikat(bR.join("\n")); setZak(nowy && bR.some((x) => !x.startsWith("Napis")) ? "rejestracja" : "wyglad"); return; } }
     if (zaMocny) { komunikat(`Tryb realistyczny: overall ${ovr} przekracza poziom ligi (maks. ${limitOvr}). Obniż atrybuty albo wyłącz tryb realistyczny.`); setZak("atrybuty"); return; }
     z.imie = imie.trim(); z.nazwisko = nazwisko.trim();
     z.pozS = pozS; z.poz = poz; z.pozycjeDodatkowe = dodatkowe.filter((p) => p !== pozS);
@@ -162,6 +170,10 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
       const k = s.kluby[s.mojKlub]; z.klubId = k.id; s.zawodnicy[z.id] = z; k.zawodnicy.push(z.id);
       if (!z.numer || k.zawodnicy.some((id) => id !== z.id && s.zawodnicy[id]?.numer === z.numer)) { for (let n = 2; n < 100; n++) if (!k.zawodnicy.some((id) => s.zawodnicy[id]?.numer === n)) { z.numer = n; break; } }
       s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `✍️ ${imieINazwisko(z)} (${ETYKIETA_POZ[pozS]}, ${z.wiek} l., OVR ${Math.round(z.umiej)}) dołącza do kadry — zawodnik stworzony przez Ciebie.` });
+      const r = przyjmijNowegoZawodnika(s, z, { rejestracja: rej, napis }); // Extranet + napis (ten sam moduł co kreator kariery zawodnika)
+      if (r) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: r });
+    } else if ((z.napisKoszulki?.typ ?? "nazwisko") !== napis.typ || (z.napisKoszulki?.tekst ?? "") !== (napis.tekst ?? "")) {
+      const e = zmienNapisKoszulki(s, z.id, napis, "menedzer"); if (e) komunikat(e);
     }
     ustawWizerunek(s, osobaZawodnika(z.id), z.zdjecie); // generator wizerunku: rejestr 2D/3D, karnacja i włosy modelu ze zdjęcia
     odswiez(); onClose();
@@ -254,8 +266,16 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
               {zak === "wyglad" && tryb === "kreator" && (<>
                 <WyborTwarzy k={kw} wiek={liczba(wiek, 15, 45, 22)} jersey={kitP.baza} obecna={nowy ? undefined : z?.dna} />
                 <EdytorWygladuKreatora k={kw} imie={imie} nazwisko={nazwisko} pozS={pozS} wiek={liczba(wiek, 15, 45, 22)} wzrost={Number(wzrost) || 180} setWzrost={(x) => setWzrost(String(x))}
-                  wzrostMin={150} wzrostMax={205} klub={klubP ?? null} jersey={kitP.baza} />
+                  wzrostMin={150} wzrostMax={205} klub={klubP ?? null} jersey={kitP.baza} napis={napis} setNapis={setNapis} />
               </>)}
+
+              {zak === "rejestracja" && (nowy ? (
+                <View style={{ marginHorizontal: -12 }}>
+                  <KartaRejestracji z={{ wiek: liczba(wiek, 15, 45, 19), imie, nazwisko }} d={rej} setD={setRej} ctx={{ sezon: s.sezon, poziom: mojPoziom, klub: s.kluby[s.mojKlub]?.nazwa ?? "klub" }} ziarno={`edytor|${z.id}`} />
+                </View>
+              ) : (
+                <Text style={[st.maly, { marginTop: 10 }]}>{z.rejestracja ? opisRejestracji(z) : "Zawodnik zarejestrowany w Extranecie przed sezonem (karta w zakładce Extranet klubu)."}</Text>
+              ))}
 
               {zak === "pozycja" && (<>
                 <Text style={[st.naglowek, { marginTop: 10 }]}>Pozycja główna</Text>

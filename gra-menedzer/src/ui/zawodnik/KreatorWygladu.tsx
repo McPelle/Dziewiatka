@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Klub, PozycjaSzczegolowa, StanGry } from "../../engine/types";
 import type { WygladOsoby } from "../../engine/wygladOsoby";
+import type { NapisKoszulki } from "../../engine/napisKoszulki";
 import { propozycjeTwarzy } from "../../engine/tworzenieZawodnika";
 import { Twarz } from "../Twarz";
 import { K, st } from "../styl";
@@ -53,13 +54,14 @@ export function WyborTwarzy({ k, wiek, jersey, obecna }: { k: StanKreatoraWyglad
 }
 
 /** Edytor od głowy do stóp na stanie kreatora (ten sam w obu trybach). */
-export function EdytorWygladuKreatora({ k, imie, nazwisko, pozS, wiek, wzrost, setWzrost, wzrostMin, wzrostMax, klub, jersey, zakladka }: {
+export function EdytorWygladuKreatora({ k, imie, nazwisko, pozS, wiek, wzrost, setWzrost, wzrostMin, wzrostMax, klub, jersey, zakladka, napis, setNapis }: {
   k: StanKreatoraWygladu; imie: string; nazwisko: string; pozS: PozycjaSzczegolowa; wiek: number;
   wzrost: number; setWzrost: (w: number) => void; wzrostMin: number; wzrostMax: number; klub: Klub | null; jersey: string; zakladka?: ZakladkaWygladu;
+  /** łatka 1.12: napis na koszulce (oba tryby — ta sama karta w zakładce „Sprzęt”) */ napis?: NapisKoszulki; setNapis?: (n: NapisKoszulki) => void;
 }) {
   if (k.dnaW == null) return null;
   return (
     <EdytorWygladu dna={k.dnaW} imie={imie} nazwisko={nazwisko} pozS={pozS} wiekStart={wiek} wzrost={wzrost} setWzrost={setWzrost} wzrostMin={wzrostMin} wzrostMax={wzrostMax}
-      klub={klub} jersey={jersey} v={{ ...k.baza, ...k.v }} setV={k.setV} baza={k.baza} zakladka={zakladka} />
+      klub={klub} jersey={jersey} v={{ ...k.baza, ...k.v }} setV={k.setV} baza={k.baza} zakladka={zakladka} napis={napis} setNapis={setNapis} poziom={klub?.poziom} />
   );
 }

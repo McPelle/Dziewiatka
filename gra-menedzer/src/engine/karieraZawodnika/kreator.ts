@@ -20,6 +20,7 @@ import { stanAkademii } from "../akademia/stan";
 import { podpiszUmoweSzkoleniowa } from "../akademia/umowy";
 import { wplywWygladu } from "../wygladOsoby";
 // tworzenie zawodnika i wygląd — wspólny moduł z kreatorem zawodnika menedżera (ui/EdytorZawodnika)
+import { przyjmijNowegoZawodnika, walidujNowegoZawodnika } from "../rejestracjaZawodnika";
 import { nadajWyglad, propozycjeTwarzy, walidujWyglad, wolneDna, wygladDoNadania } from "../tworzenieZawodnika";
 export { propozycjeTwarzy };
 
@@ -99,6 +100,7 @@ export function walidujKreator(s: StanGry, d: DaneKreatora): string[] {
   const kl = klubyStartowe(s, d.start).find((x) => x.klubId === d.klubId);
   if (!kl) b.push(`Ten klub nie jest dostępny dla startu „${OPIS_STARTU[d.start]}”.`);
   b.push(...walidujWyglad(s, d.dna, d.wyglad));
+  if (wiek != null && kl) b.push(...walidujNowegoZawodnika({ wiek, imie: d.imie ?? "", nazwisko: d.nazwisko ?? "" }, d.rejestracja, d.napis, s.kluby[d.klubId]?.poziom ?? 9));
   return b;
 }
 
@@ -178,6 +180,9 @@ export function stworzKariereZawodnika(s: StanGry, d: DaneKreatora): StanGry {
   wpisDziennika(s, "✍️", akademia
     ? `${z.imie} ${z.nazwisko} (${wiek} l.) dołącza do akademii klubu ${k.nazwa} — drużyna ${kz.druzyna === "U17" ? "U-17" : "U-19"}. ${kz.umowa.opis}.`
     : `${z.imie} ${z.nazwisko} (${wiek} l.) podpisuje deklarację gry amatora w klubie ${k.nazwa} (${s.ligi[k.poziom - 1]?.nazwa ?? "liga"}). Numer ${z.numer || "—"}.`);
+  // rejestracja w Extranecie i napis na koszulce — ten sam moduł co „Stwórz zawodnika” menedżera (engine/rejestracjaZawodnika)
+  const rej = przyjmijNowegoZawodnika(s, z, { rejestracja: d.rejestracja, napis: d.napis });
+  if (rej) wpisDziennika(s, "📋", rej.replace(/^📋\s*/, ""));
   kz.kopia = JSON.parse(JSON.stringify(z));
   return s;
 }
