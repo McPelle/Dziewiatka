@@ -139,13 +139,20 @@ export function dodajCzapkeISzalik(p: Postac, ub: Pick<UbiorSztabu, "czapka" | "
     g.scale.setScalar(sK / (kosc.getWorldScale(new THREE.Vector3()).y || 1));
     g.traverse((o) => { (o as THREE.Mesh).castShadow = true; });
   };
-  if (ub.czapka === "zimowa" && glowa) { // czapka-beanie: kopuła z wywiniętym ściągaczem w kolorze dodatku
+  if (ub.czapka === "zimowa" && glowa) { // czapka-beanie: obszerna kopuła zakrywająca włosy, gruby wywinięty ściągacz i pompon —
+    // kolor czytelny od przodu (ciemny strój formalny → czapka w barwie dodatku klubu), ściągacz i pompon w kontraście
+    const jasnosc = (h: string) => { const c = new THREE.Color(h); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; };
+    const korpus = jasnosc(ub.kolor) < 0.12 ? ub.dodatek : ub.kolor;
+    const kontrast = korpus.toLowerCase() === ub.dodatek.toLowerCase() || Math.abs(jasnosc(korpus) - jasnosc(ub.dodatek)) < 0.15 ? (jasnosc(korpus) > 0.6 ? "#1f2a44" : "#f2f2f2") : ub.dodatek;
     const g = new THREE.Group(); g.name = "czapkaZimowa";
-    const kop = GEO.get("beanie") ?? (GEO.set("beanie", new THREE.SphereGeometry(0.104, 18, 9, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(0.95, 0.95, 1.06)), GEO.get("beanie")!);
-    const sciag = GEO.get("beanieS") ?? (GEO.set("beanieS", new THREE.CylinderGeometry(0.1, 0.101, 0.035, 18, 1, true).scale(0.95, 1, 1.06)), GEO.get("beanieS")!);
-    g.add(new THREE.Mesh(kop, mat(`czapka${kolCz}`, () => new THREE.MeshStandardMaterial({ color: kolCz, roughness: 0.95 }))));
-    const s2 = new THREE.Mesh(sciag, mat(`czapkaS${ub.dodatek}`, () => new THREE.MeshStandardMaterial({ color: ub.dodatek, roughness: 0.95, side: THREE.DoubleSide }))); s2.position.y = -0.005; g.add(s2);
-    przypnij(glowa, g, 0.085, 0.0);
+    const kop = GEO.get("beanie3") ?? (GEO.set("beanie3", new THREE.SphereGeometry(0.115, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.56).scale(0.93, 1.02, 1.13)), GEO.get("beanie3")!);
+    const sciag = GEO.get("beanieS3") ?? (GEO.set("beanieS3", new THREE.CylinderGeometry(0.116, 0.118, 0.045, 22, 1, true).scale(0.93, 1, 1.13)), GEO.get("beanieS3")!);
+    const pompon = GEO.get("beanieP") ?? (GEO.set("beanieP", new THREE.IcosahedronGeometry(0.034, 1)), GEO.get("beanieP")!);
+    g.add(new THREE.Mesh(kop, mat(`czapka${korpus}`, () => new THREE.MeshStandardMaterial({ color: korpus, roughness: 0.95 }))));
+    const mK = mat(`czapkaS${kontrast}`, () => new THREE.MeshStandardMaterial({ color: kontrast, roughness: 0.95, side: THREE.DoubleSide }));
+    const s2 = new THREE.Mesh(sciag, mK); s2.position.y = -0.002; g.add(s2);
+    const pp = new THREE.Mesh(pompon, mK); pp.position.y = 0.115 * 1.02 + 0.018; g.add(pp);
+    przypnij(glowa, g, 0.068, 0.016);
   }
   if (ub.szalik && szyja) { // szalik: pętla wokół szyi + dwa końce na piersi, w barwach (dodatek / kolor)
     const g = new THREE.Group(); g.name = "szalikSztabu";

@@ -79,6 +79,8 @@ try {
       n0 = await podmiany(p); await klik(p, "Zawsze szalik"); await poPodmianie(p, n0);
       n0 = await podmiany(p); await klik(p, "Mróz −8°"); await poPodmianie(p, n0);
       await ustaw(p, 20); await zrzut(p, "menedzer_lawka_garnitur"); await ustaw(p, 160); await zrzut(p, "menedzer_lawka_tyl");
+      // czapka zimowa z bliska: przód i tył (zoom na głowę)
+      for (const [k, n] of [[0, "przod"], [180, "tyl"]]) { await p.evaluate(([kk]) => { const w = window.__stroj360.widok(); w.ustaw((kk * Math.PI) / 180, 3.2); w.cy = w.wysP * 0.9; w.budz(); }, [k]); await p.waitForTimeout(1300); await zrzut(p, `menedzer_czapka_${n}`); }
       n0 = await podmiany(p); await klik(p, "Dres klubowy"); await klik(p, "Lato 18°"); await poPodmianie(p, n0); await p.waitForTimeout(1500); await ustaw(p, 20); await zrzut(p, "menedzer_lawka_dres");
       await klik(p, "Dalej ›"); await p.waitForTimeout(1200); await zrzut(p, "menedzer_licencja");
       await p.close(); }

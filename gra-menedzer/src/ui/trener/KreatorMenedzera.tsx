@@ -44,8 +44,10 @@ const Pole = ({ et, children, pod }: { et: string; children: React.ReactNode; po
 );
 
 /** Kreator menedżera — pełnoekranowe okno (profil trenera; nowa gra). */
-export function KreatorMenedzera({ s, onZamknij, onZapisano }: { s: StanGry; onZamknij: () => void; onZapisano?: () => void }) {
-  const start = useMemo(() => daneZStanu(s, s.trenerDna ?? 0), [s]);
+/** `onGotowe` (nowa gra): kreator nie zapisuje do `s` (świat podglądu), tylko oddaje dane — NowaGra stosuje je tym samym
+ *  zastosujMenedzera po wyborze klubu. `poczatek` — dane z wcześniejszego przejścia kreatora (powrót do edycji przed startem). */
+export function KreatorMenedzera({ s, onZamknij, onZapisano, onGotowe, poczatek }: { s: StanGry; onZamknij: () => void; onZapisano?: () => void; onGotowe?: (d: DaneMenedzera) => void; poczatek?: DaneMenedzera | null }) {
+  const start = useMemo(() => poczatek ?? daneZStanu(s, s.trenerDna ?? 0), [s, poczatek]);
   const [krok, setKrok] = useState(0);
   const [imie, setImie] = useState(start.imie);
   const [nazwisko, setNazwisko] = useState(start.nazwisko);
@@ -56,7 +58,7 @@ export function KreatorMenedzera({ s, onZamknij, onZapisano }: { s: StanGry; onZ
   const [licencja, setLicencja] = useState<Licencja>(start.licencja === "PRO" ? "A" : start.licencja);
   const [pogoda, setPogoda] = useState<Pogoda360>("chlod");
   const wiek = (() => { const m = /(\d{4})$/.exec(dataUr.trim()); return m ? s.sezon - +m[1] : 40; })();
-  const kw = useKreatorWygladu({ swiat: s, ziarno: `menedzer|${s.trenerSeed ?? s.trener}`, wzrost, aktywny: krok >= 1, dnaStart: s.trenerDna ?? start.dna, wygladStart: start.wyglad });
+  const kw = useKreatorWygladu({ swiat: s, ziarno: `menedzer|${s.trenerSeed ?? s.trener}`, wzrost, aktywny: krok >= 1, dnaStart: poczatek?.dna ?? s.trenerDna ?? start.dna, wygladStart: start.wyglad });
   const klub = s.kluby[s.mojKlub];
   const barwy = (klub ? barwyKlubu(klub.nazwa) : ["#1f3b73", "#f2f2f2"]) as [string, string];
   const kit = useMemo(() => { try { const k = klub ? kity(klub).pole[0] : null; return k ? { baza: k.baza, dodatek: k.dodatek } : { baza: barwy[0], dodatek: barwy[1] }; } catch { return { baza: barwy[0], dodatek: barwy[1] }; } }, [klub, barwy]);
@@ -149,6 +151,7 @@ export function KreatorMenedzera({ s, onZamknij, onZapisano }: { s: StanGry; onZ
 
   const zapisz = () => {
     if (!dane || bledy.length) return;
+    if (onGotowe) { onGotowe(dane); onZamknij(); return; }
     try { zastosujMenedzera(s, dane); onZapisano?.(); onZamknij(); }
     catch (e) { /* walidacja silnika */ console.warn(e); }
   };
@@ -161,7 +164,7 @@ export function KreatorMenedzera({ s, onZamknij, onZapisano }: { s: StanGry; onZ
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
           {krok === 0 ? krokDane : krok === 1 ? krokTwarz : krok === 2 ? krokWyglad : krokLicencja}
         </ScrollView>
-        <PasekKrokow wstecz={() => (krok > 0 ? setKrok(krok - 1) : onZamknij())} dalej={() => (krok < 3 ? setKrok(krok + 1) : zapisz())} mozeDalej={mozeDalej} etDalej={krok < 3 ? "Dalej ›" : "✔ Zapisz menedżera"} />
+        <PasekKrokow wstecz={() => (krok > 0 ? setKrok(krok - 1) : onZamknij())} dalej={() => (krok < 3 ? setKrok(krok + 1) : zapisz())} mozeDalej={mozeDalej} etDalej={krok < 3 ? "Dalej ›" : onGotowe ? "Dalej: wybór klubu ›" : "✔ Zapisz menedżera"} />
       </View>
     </Modal>
   );

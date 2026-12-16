@@ -198,6 +198,14 @@ console.log("5. Kreator menedżera — wygląd, licencja, styl, strój na ławk�
   zastosujMenedzera(c1, d1); zastosujMenedzera(c2, d2);
   const tr = (s: StanGry) => r6([s.trener, s.trenerDna, s.trenerWyglad, s.trenerProfil, s.trenerLicencja, s.trenerDataUr, s.trenerWzrost, s.trenerWaga]);
   ok(tr(c1) === tr(c2), "determinizm: ten sam świat i dane → ten sam menedżer");
+  // NowaGra: kreator przed wyborem klubu (świat podglądu) → te same dane stosowane po wyborze klubu w świecie startowym
+  const pod = menedzer("tarnow-i", 1404);
+  const dN: DaneMenedzera = { ...d, imie: "Nowy", nazwisko: "Startowy", dna: propozycjeTwarzy(pod, 1, "nowa")[0], profil: { ...d.profil, styl: "taktyk" } };
+  ok(walidujMenedzera(pod, dN).length === 0, "nowa gra: kreator menedżera działa na świecie podglądu (przed wyborem klubu)");
+  const e = menedzer("krakow-i", 1405); rozpocznijKariere(e, e.ligi[e.ligi.length - 1].kluby[1]);
+  zastosujMenedzera(e, dN);
+  ok(e.trener === "Nowy Startowy" && e.trenerDna === dN.dna && e.trenerProfil?.styl === "taktyk" && e.trenerLicencja === "B" && !!e.kluby[e.mojKlub], "nowa gra: po wyborze klubu menedżer z kreatora trafia do świata startowego (imię, twarz, styl, licencja)");
+  ustawWygladOsoby(dN.dna, null);
 }
 
 // ——— 6. unikalność twarzy ———

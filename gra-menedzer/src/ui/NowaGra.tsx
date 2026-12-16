@@ -21,6 +21,10 @@ import { WyborTrudnosci } from "./trudnosc/WyborTrudnosci";
 import { ustawPoziomStart } from "../engine/trudnosc/stan";
 import type { PoziomTrudnosci } from "../engine/trudnosc/poziomy";
 import { stworzWlasnyKlub } from "../engine/wlasnyKlub";
+import { NAZWA_LICENCJI, STROJE_LAWKI, STYLE_PRACY, zastosujMenedzera, type DaneMenedzera } from "../engine/kreatorMenedzera";
+import { leniwy } from "./leniwe/leniwy";
+// łatka 1.12: kreator menedżera przed wyborem klubu — ten sam komponent co w profilu trenera (ładowany dopiero po wejściu)
+const KreatorMenedzera = leniwy(() => import("./trener/KreatorMenedzera").then((m) => m.KreatorMenedzera));
 import { cien, CZCIONKA, ikona3D, K, st, szklo3D } from "./styl";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { odm } from "../engine/losuj";
@@ -140,6 +144,14 @@ export function NowaGra({ onStart, onKreatorKlubu }: { onStart: (s: StanGry) => 
   const [trudn, setTrudn] = useState<PoziomTrudnosci>("sredni"); // poziom trudności (#1159)
   const [jedenZapis, setJedenZapis] = useState(false);
   const [widok, setWidok] = useState<Widok>({ typ: "root" });
+  const [menedzer, setMenedzer] = useState<DaneMenedzera | null>(null); // łatka 1.12: wynik kreatora menedżera (stosowany po wyborze klubu)
+  const [kreatorM, setKreatorM] = useState(false);
+  /** Wspólne zakończenie startu (lista klubów i kreator klubu): trener, kreator menedżera, tryb i trudność. */
+  const zakonczStart = (sw: StanGry) => {
+    if (menedzer) { try { zastosujMenedzera(sw, menedzer); } catch (e) { console.warn(e); sw.trener = `${menedzer.imie} ${menedzer.nazwisko}`; } }
+    ustawTryb(sw, tryb); ustawPoziomStart(sw, trudn, { jedenZapis }); // engine/trudnosc (#1159)
+    onStart(sw);
+  };
   const wKreatorze = widok.typ === "kreator";
   useEffect(() => { onKreatorKlubu?.(wKreatorze); }, [wKreatorze]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => onKreatorKlubu?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -176,8 +188,7 @@ export function NowaGra({ onStart, onKreatorKlubu }: { onStart: (s: StanGry) => 
     const sw = budujSwiat(sciezkaId);
     sw.trener = trener.trim() || domyslnyTrener();
     rozpocznijKariere(sw, klubId);
-    ustawTryb(sw, tryb); ustawPoziomStart(sw, trudn, { jedenZapis }); // engine/trudnosc (#1159)
-    onStart(sw);
+    zakonczStart(sw);
   };
 
   // pasek kroku kreatora (pod belką „Nowa kariera”): wstecz 44 px, tytuł kroku, podpis i kropki postępu Liga → Grupa → Klub
@@ -207,8 +218,7 @@ export function NowaGra({ onStart, onKreatorKlubu }: { onStart: (s: StanGry) => 
       sw.trener = trener.trim() || domyslnyTrener();
       const id = stworzWlasnyKlub(sw, o);
       rozpocznijKariere(sw, id);
-      ustawTryb(sw, tryb); ustawPoziomStart(sw, trudn, { jedenZapis }); // engine/trudnosc (#1159)
-      onStart(sw);
+      zakonczStart(sw);
     }} />;
   }
 
@@ -335,10 +345,14 @@ export function NowaGra({ onStart, onKreatorKlubu }: { onStart: (s: StanGry) => 
   // ——— ROOT ———
   return (
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 30 }}>
+      {kreatorM ? <KreatorMenedzera s={budujSwiat(SCIEZKI[0].id)} poczatek={menedzer} onZamknij={() => setKreatorM(false)}
+        onGotowe={(d) => { setMenedzer(d); setTrener(`${d.imie} ${d.nazwisko}`); }} /> : null}
       <KrokiKreatora kroki={["Liga", "Grupa", "Klub"]} aktywny={0} />
       <View style={st.karta}>
         <Text style={st.naglowek}>Imię i nazwisko trenera</Text>
         <TextInput style={st.input} value={trener} onChangeText={setTrener} placeholder="np. Jan Kowalski" placeholderTextColor={K.szary} accessibilityLabel="Imię i nazwisko trenera" />
+        <KartaWyboru ikona="osoba" wyrozniona={!menedzer} tytul={menedzer ? `Menedżer: ${menedzer.imie} ${menedzer.nazwisko}` : "Kreator menedżera — Ty na ławce"} linieTytulu={2} onPress={() => setKreatorM(true)} styl={{ marginTop: ODST.s }}
+          podtytul={menedzer ? `${NAZWA_LICENCJI[menedzer.licencja]} · ${STYLE_PRACY[menedzer.profil.styl]?.et ?? ""} · ${STROJE_LAWKI.find(([v]) => v === menedzer.profil.strojLawka.gora)?.[1] ?? ""} — dotknij, by zmienić` : "Twarz, wygląd 3D, strój na ławkę, licencja i styl pracy — potem wybierasz klub (możesz pominąć)"} />
         <Text style={[st.naglowek, { marginTop: 12 }]}>Tryb gry</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 4 }}>
           {([["kariera", "stadion", "Kariera", "pełne sezony"], ["runda", "blyskawica", "Sezon jednej rundy", "każdy z każdym raz"], ["ratuj", "ostrzezenie", "Ratuj klub", "start z długiem"]] as [TrybGry, string, string, string][]).map(([t, ik, et]) => (
