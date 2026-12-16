@@ -25,6 +25,8 @@ import KARIERY_STARE from "../../assets/kariery-realne.json"; // dawna baza — 
 import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
 import { karieraZDanych, kadryZDanych, WERSJA_KARIER_REALNYCH } from "./generatorKarier/realne";
 import { dataUrodzeniaZ, ustawZegarUrodzin, zegarUrodzin } from "./urodziny/data";
+import { wyczyscPamiecSesjiRozmow } from "./generatorRozmow/pamiec";
+import { wyczyscNoweKlubySesji } from "./generatorNowychKlubow/rejestr";
 import { fairPlayWTabeli, punktyFairPlay } from "./fairPlay";
 import { awansRezerwMozliwy } from "./rezerwyKlubu/matka";
 import { korygujSileRezerw } from "./rezerwyKlubu/silaRezerw";
@@ -672,6 +674,7 @@ import { rozstrzygnijKolnierzeSwiata } from "../ui/kolnierzeSwiata"; // unikalne
 export { SCIEZKA_DOMYSLNA };
 
 export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): StanGry {
+  wyczyscPamiecSesjiRozmow(); wyczyscNoweKlubySesji(); // nowy świat: bez fraz z poprzedniej gry w tym procesie (generatorRozmow)
   ustawZegarUrodzin(null); // nowy świat: wiek sezonowy aż do pierwszego dnia gry (engine/urodziny)
   const s: StanGry = {
     wersja: 1,

@@ -805,8 +805,12 @@ async function sekcjaPrzepisy117() {
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
-    [15, sekcjaParytetAZ], [16, sekcjaParytetAZDzialanie],
-    [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [20, sekcjaKalendarz], [24, sekcjaSztab115], [26, sekcjaPrzepisy117]];
+    [15, sekcjaParytetAZ],
+    // 17–19 (determinizm w osobnym procesie, krok w krok) przed 16: sekcja 16 gra prawdziwą karierę w tym samym procesie,
+    // a część pamięci sesji silnika (bufory, słowniki) nie wraca do zera przy nowym świecie — łatka 1.17 zeruje pamięć rozmów,
+    // miejscowości nowych klubów, czapki kadrowiczów i listę wprowadzonych klubów, ale porównanie z osobnym procesem
+    // ma sens tylko na „czystym” procesie
+    [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz], [24, sekcjaSztab115], [26, sekcjaPrzepisy117]];
   for (const [n, f] of sekcje) if (chce(n)) await f();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — parytet trybów: jeden silnik");
