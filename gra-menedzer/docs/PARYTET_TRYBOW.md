@@ -697,3 +697,28 @@ Przed A–Z (po 2.0.0): działa 67, częściowo 49, brak 88. Domknięte w A–Z:
   rywal — jego juniorzy albo kadra meczowa gości o sile z `silaJun`, tworzona przy starcie meczu i usuwana po nim:
   `karieraZawodnika/rywalJun.ts`; wynik → `ligaJuniorow.juniorKolejka` przez `s.meczLiveJun`), UEFA, Superpuchar, baraże; poza kadrą — mecz drużyny z trybun.
 * Testy: `scripts/kalendarz-zawodnika/tester.ts`, sekcja 20 w `scripts/parytet-trybow/tester.ts`.
+
+## Łatka 1.13: żywy świat + asystent AUTO A–Z
+
+* **Żywy świat** — kluby, zawodnicy i trenerzy AI żyją sami w OBU trybach, bo robią to istniejące moduły świata wołane z
+  `engine/dzien.ts: dalejDzien` i `engine/sezon.ts: nowySezon` (kariera zawodnika woła pełne `dalejDzien`): transfery i
+  wypożyczenia między klubami AI w oknach PZPN (`sezon.ts: rynekAI`, `wypozyczenieAI`; okna wg szczebla), zwolnienia i
+  zatrudnienia trenerów (`sezon.ts: trenerzyWTrakcie`, `data/trenerzy.ts: zwolnijTreneraAI / obsadzWakat / trenerzyNowySezon`),
+  rozwój, urazy i końce karier (`koniecKariery/swiat.ts: emeryturaSwiata`), przejście do 2027/28 (`nowySezon`).
+  Nowy moduł `engine/kronikaSwiata` niczego nie symuluje — **czyta** rejestr transferów i notatki (karuzela trenerska,
+  emerytury) i raz w tygodniu wysyła „🌍 Żywy świat — przegląd tygodnia”, a po przełomie sezonu „🌍 Żywy świat — lato …”.
+  Ta sama wiadomość jest w skrzynce menedżera i (`karieraZawodnika/dzien.ts`) w dzienniku zawodnika.
+* **Jedna osoba = jedna twarz** — trener AI ma tożsamość `trenerId` (imię, nazwisko, kraj) i DNA od razu przy zatrudnieniu;
+  zwolniony trener idzie na rynek z DNA i zabiera je do nowego klubu; nowy trener nie jest imiennikiem trenera innego klubu.
+* **Asystent AUTO A–Z** — `generatorTaktyki/druzynaAZ.ts` + `index.ts: ustawDruzyneAZ`: jedna drużyna meczowa (formacja, XI,
+  ławka, role: kapitan, karne, wolne, rożne, zmiany i liczba rezerwowych wg przepisów rozgrywek, taktyka pod rywala) dla
+  menedżera z AUTO, trenera AI w karierze zawodnika i kadr (`ustawKadreAZ` — selekcjoner AI, gracz-selekcjoner z AUTO, mecz
+  kadry na żywo). Jedna kontrola: `kontrolaDruzynyAZ`.
+* **Z kalendarza zawodnika** — puchar juniorów U-17/U-19 i mecz reprezentacji (po powołaniu) grają się na żywo tą samą drogą co
+  każdy mecz dnia (`meczNaZywoDnia → przygotujMeczZawodnika → MeczNaZywo → zakonczMeczZawodnika`); mecz kadry: drużyny
+  meczowe na czas meczu (`generatorReprezentacji/naZywo.ts`), wynik i występy do meczu kadry (te same liczniki `z.kadry`).
+  Mecze UEFA trafiają do meczów i statystyk zawodnika (koszyk „UE”).
+* Testy: `scripts/latka113/tester.ts`, sekcja 22 w `scripts/parytet-trybow/tester.ts`.
+* Luki: kariera menedżera przechodzi do nowego sezonu przyciskiem na pulpicie (jak dotąd; kariera zawodnika — sama);
+  regulamin pucharów juniorów ZPN (dogrywka czy od razu karne) nie jest opublikowany jednolicie — gra przyjmuje rzuty karne
+  bez dogrywki; kadra rywala w meczu kadry na żywo jest generowana (siła z tabeli krajów, imiona z narodowości rywala).

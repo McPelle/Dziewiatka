@@ -414,7 +414,9 @@ export function asystentMeczu(s: StanGry, o: { rywalId: string; uSiebie: boolean
   } catch (e) { console.warn("generatorTaktyki: mecz", e); return null; }
 }
 
-hakiAsystenta.mecz = asystentMeczu; hakiAsystenta.kadra = (s, ludzie, tow) => { const d = ustawKadreAZ(s, ludzie, tow); return d ? { xi: d.xi.map((m) => m.id), lawka: d.lawka, formacja: d.formacja, zdania: d.odprawa, role: d.role } : null; }; // łatka 1.13: kadra A–Z (druzynaAZ.ts) hakiAsystenta.zmianyLive = zmianyAsystentaLive; // puchar.ts, meczNaZywo.ts (bez cyklu importów — generatorTaktyki/haki.ts)
+hakiAsystenta.mecz = asystentMeczu;
+hakiAsystenta.kadra = (s, ludzie, tow) => { const d = ustawKadreAZ(s, ludzie, tow); return d ? { xi: d.xi.map((m) => m.id), lawka: d.lawka, formacja: d.formacja, zdania: d.odprawa, role: d.role } : null; }; // łatka 1.13: kadra A–Z (druzynaAZ.ts)
+hakiAsystenta.zmianyLive = zmianyAsystentaLive; // puchar.ts, meczNaZywo.ts (bez cyklu importów — generatorTaktyki/haki.ts)
 
 /** Plan w danym trybie i zastosowanie go w całości (przyciski wariantów w UI). Zwraca plan albo null (przepisy). */
 export function zastosujTryb(s: StanGry, tryb: TrybAsystenta, wlaczAuto = true): PlanAsystenta | null {

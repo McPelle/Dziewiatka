@@ -22,6 +22,11 @@
 // 20. Kalendarz 1:1 menedżer/zawodnik (+ mecz na żywo 3D): kariera zawodnika renderuje TE SAME komponenty kalendarza
 //     (PanelDnia, PanelOkresu, KalendarzMiesiac, KartaDnia, PrzejscieDnia, KartaBarazy, PrzyciskUefa/Superpucharu) z perspektywą
 //     zawodnika; ten sam świat → te same wpisy kalendarza (zdarzeniaKalendarza); wejście „na żywo” daje parę menedżera.
+// 22. Łatka 1.13 „Żywy świat + asystent AUTO”: kronika żywego świata (engine/kronikaSwiata) wołana z dalejDzien i nowySezon —
+//     ta sama w obu trybach (KZ: dziennik czyta wiadomości kroniki, bez kopii logiki); asystent AUTO A–Z (generatorTaktyki:
+//     ustawDruzyneAZ / ustawKadreAZ) — ten sam moduł dla menedżera z AUTO, trenera AI w KZ i kadr (selekcjoner AI i mecz kadry
+//     na żywo); ten sam świat → ta sama drużyna AUTO w obu trybach; puchar juniorów i mecz kadry na żywo tą samą drogą co
+//     każdy mecz kariery zawodnika (meczNaZywoDnia → przygotujMeczZawodnika → MeczNaZywo → zakonczMeczZawodnika).
 // 13. Piłka zimowa (łatka 1.11.3): decyzja sędziego o piłce zimowej (pilkaRozgrywek/zima) — ta sama w świecie menedżera
 //     i zawodnika dla każdego meczu sezonu; jeden moduł osiągalny z kariery zawodnika; silnik, scena i kolejka go wołają.
 // 15. Parytet A–Z: KAŻDY wiersz sekcji 1–27 ma stan „działa”, „nie dotyczy” (z powodem) albo „czeka na 1.10” (2.0.4, 2.0.5, 1.12 już w bazie)
@@ -67,6 +72,7 @@ import { paraMojegoMeczu } from "../../src/engine/meczNaZywo";
 import { meczPucharuGracza } from "../../src/engine/puchar";
 import { zdarzeniaKalendarza } from "../../src/ui/kalendarzZdarzenia";
 import { kartaDnia } from "../../src/ui/perspektywaKalendarza";
+import { ustawDruzyneAZ, kontrolaDruzynyAZ } from "../../src/engine/generatorTaktyki"; // 22. łatka 1.13
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -535,6 +541,29 @@ console.log("20. Kalendarz 1:1 menedżer/zawodnik — te same komponenty, te sam
     cisza(() => dalejDzienZawodnika(zs));
   }
   ok(liga >= 3 && zle === 0, `mecz dnia na żywo w karierze zawodnika = mecz menedżera (para ligi / pucharu; ${liga} dni meczowych)`);
+}
+// ——— 22. łatka 1.13: żywy świat + asystent AUTO A–Z ———
+if (sekcja(22)) {
+  console.log("22. Łatka 1.13 — żywy świat i asystent AUTO A–Z: jeden moduł w obu trybach i w kadrach");
+  const czytaj = (f: string) => fs.readFileSync(path.join(GRA, f), "utf8");
+  ok(imp("src/engine/dzien.ts", /^\.\/kronikaSwiata$/) && /kronikaDnia\(s\)/.test(czytaj("src/engine/dzien.ts")) && imp("src/engine/sezon.ts", /^\.\/kronikaSwiata$/) && /kronikaSezonu\(s\)/.test(czytaj("src/engine/sezon.ts")), "kronika żywego świata: dalejDzien i nowySezon (oba tryby, ten sam świat)");
+  ok(imp("src/engine/karieraZawodnika/dzien.ts", /kronikaSwiata$/) && !KZ.some((f) => /function\s+(kronikaDnia|kronikaSezonu|przegladSwiata)\b/.test(fs.readFileSync(f, "utf8"))), "dziennik zawodnika czyta wiadomości kroniki (PREFIKS_KRONIKI) — bez kopii logiki w karieraZawodnika/");
+  ok(osiagalne.has(path.join(GRA, "src/engine/kronikaSwiata/index.ts")) && osiagalne.has(path.join(GRA, "src/engine/generatorTaktyki/druzynaAZ.ts")) && osiagalne.has(path.join(GRA, "src/engine/generatorReprezentacji/naZywo.ts")), "kronikaSwiata, druzynaAZ i mecz kadry na żywo osiągalne z kariery zawodnika");
+  const ta = czytaj("src/engine/generatorTaktyki/index.ts");
+  ok((ta.match(/ustawDruzyneAZ\(s/g) ?? []).length >= 2 && /hakiAsystenta\.kadra = [^\n]*ustawKadreAZ/.test(ta) && /hakiAsystenta\.zmianyLive = zmianyAsystentaLive/.test(ta), "asystentTaktyki, asystentMeczu i hak kadry idą przez ustawDruzyneAZ / ustawKadreAZ (jedna droga A–Z)");
+  ok(/hakiAsystenta\.kadra/.test(czytaj("src/engine/generatorReprezentacji/mecz.ts")) && /hakiAsystenta\.kadra/.test(czytaj("src/engine/generatorReprezentacji/naZywo.ts")) && !/skladKadry\(/.test(czytaj("src/engine/generatorReprezentacji/mecz.ts") + czytaj("src/engine/generatorReprezentacji/naZywo.ts")), "kadry (selekcjoner AI, gracz z AUTO, mecz kadry na żywo) — skład i role z asystenta A–Z, bez własnego doboru");
+  const km = czytaj("src/engine/karieraZawodnika/mecz.ts");
+  ok(/rodzaj === "kadra"/.test(km) && /meczPucharuJun\(/.test(km) && /przygotujKadreNaZywo\(/.test(km) && /zapiszKadreNaZywo\(/.test(km) && !/rozpocznijMeczNaZywo\(/.test(km.replace(/export function startMeczuZawodnika[\s\S]*?\n}\n/, "")), "puchar juniorów i mecz kadry: ta sama droga meczu dnia (meczNaZywoDnia → przygotujMeczZawodnika → MeczNaZywo → zakonczMeczZawodnika)");
+  // ten sam świat → ta sama drużyna AUTO w karierze menedżera i zawodnika (różni się tylko „kto decyduje”)
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ustawZiarno(1313); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Artur", nazwisko: "Automatyczny", dataUr: `03.03.${zs.sezon - 21}`, pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const rywal = zs.ligi[zs.kluby[zs.mojKlub].poziom - 1].kluby.find((x) => x !== zs.mojKlub)!;
+  const dz = cisza(() => ustawDruzyneAZ(zs, { rywalId: rywal })).druzyna, dm = cisza(() => ustawDruzyneAZ(ms, { rywalId: rywal })).druzyna;
+  const bez = (d: typeof dz) => JSON.stringify({ ...d, tryb: undefined });
+  ok(dz.tryb === "zawodnik" && dm.tryb === "menedzer" && bez(dz) === bez(dm), `ten sam świat i klub → identyczna drużyna AUTO A–Z (formacja ${dz.formacja}, XI, ławka ${dz.lawka.length}, role, zmiany) w obu trybach`);
+  ok(kontrolaDruzynyAZ(zs, dz).length === 0, `drużyna trenera AI w karierze zawodnika przechodzi kontrolę A–Z${kontrolaDruzynyAZ(zs, dz).length ? `: ${kontrolaDruzynyAZ(zs, dz).join("; ")}` : ""}`);
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");
