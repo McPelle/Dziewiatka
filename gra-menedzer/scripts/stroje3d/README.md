@@ -102,3 +102,21 @@ npx tsx scripts/lowca-bledow/test_lataka162.ts                                  
 - Kod: `src/ui/three/bielizna3d.ts` (brzeg rękawa i nogawki, termo, lajkry, golf — shadery, zero tekstur i atrybutów, Lambert),
   `skarpety3d.ts` (frotte, cień pod getrem, obręb i odstawanie brzegu getra), kolory: `generatorUbioru.kolorBielizny`, krój:
   `generatorUbioru.krojTermo`, skarpety: `kompletMeczowy/getry.ts` (`skarpetyZawodnika` — Przepis 4 na każdym szczeblu).
+
+## Łatka 1.6.6: poza do zdjęcia stroju i naszywki 2026/27
+
+- Poza w oknie 360° i obrazach postaci (`stroj360/poza360.rozluznijRece` → `rig.rece = "luzno"`, nakładana co klatkę
+  w `pilkarzModel.klatkaRig`): ramiona ok. 10–15° od tułowia, łokcie lekko ugięte, dłonie obok ud — nie w spodenkach
+  (zgłoszenie z iPhone'a). Zrzuty: `zrzuty360.mjs <nazwa> --tylko rece_termo,rece_masywny,rece_dlugi_br`; pomiar dłoni:
+  `dlonie360.mjs` (kadr z przodu: zoom 1,8 — dłonie dalej od bioder).
+- Naszywki rozgrywek: `--tylko n_ekstra_legia,n_l1,n_l4,n_pp,n_sp,n_lm,n_le,n_lk,n_repr_ln,n_repr_elms` (harness:
+  `liga=ekstra|l1..l3|l4|pp|sp|lm|le|lk|repr`); kadr tablicą `[nazwa, kąt, [x,y,z], zoom]` celuje w dowolny punkt modelu.
+- Lajkry pod spodenkami (`bielizna3d.CIECIE_LAJKR`, `BRZEG_NOGAWKI`): krótkie i „do połowy uda” kończą się dokładnie
+  na skośnym brzegu nogawki (0,774 m od wewnątrz-tyłu, 0,794 m z boku-przodu; `ciecieWPunkcie`), siatka Lajkry ma materiał
+  skóry (lajkry maluje shader bielizny nad cięciem); długie (kolano/łydka/spodnie) ciągną się obcisło spod nogawki. Nogawka odstaje od uda o `ODSTEP_NOGAWKI` (6 mm), rękaw koszulki od termo o
+  `ODSTEP_REKAWA` (3 mm). Pomiar: `npx tsx scripts/latka166/test_lajkry.ts`; zrzuty:
+  `--tylko lajkry_udo,lajkry_krotkie,lajkry_kolano,lajkry_masywny,lajkry_br` (kadry `udo_bok`, `udo_przod`, `rekaw`).
+- Jubileusz 100. sezonu Ekstraklasy: w sezonie 2026/27 (`naszywki.SEZON_JUBILEUSZU_EKSTRAKLASY`) na rękawie złote logo
+  „100” (`assets/ligi/ekstraklasa100_rekaw_*.png`, z pliku ekstraklasa.org, `scripts/latka166/naszywka_ekstraklasy100.py`),
+  od 2027/28 znów standardowa naszywka PKO BP. Harness `liga=ekstra100`, zrzuty `n_ekstra100_legia,n_ekstra100_granat`;
+  test: `scripts/latka166/test_naszywka_ekstraklasy.ts`.

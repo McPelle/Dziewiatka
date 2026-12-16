@@ -12,7 +12,10 @@
 //    Polski PZPN 2021, ten sam znak na paterze STS Superpucharu 2026 (pzpn.pl 23.06.2026). Pliki: assets/naszywki/*.png
 //    (scripts/naszywki-wektor/README.md → „Logotypy z publikacji PZPN”). Od 1.6 logo STS PP (Superpuchar: jego logo) także NA
 //    PRZODZIE pod kołnierzykiem — PZPN: „updated logos … on the sleeve and front of the shirt”; sam znak STS (sts_znak.png)
-//    zostaje tylko jako zapas dla emblematu typu „sponsor STS”;
+//    zostaje tylko jako zapas dla emblematu typu „sponsor STS”. Weryfikacja na 2026/27 (15.12.2026): brak nowej grafiki —
+//    pzpn.pl/en art. 2025-08-19 „STS Becomes Title Sponsor…” (umowa na 3 sezony → 2025/26–2027/28, nazwa „STS Puchar Polski”
+//    w rozgrywkach 2026/27), Księga znaku PP PZPN (site_content/903/6711, 06.2025 — ten sam sygnet), Superpuchar: księga
+//    znaku 4221 nadal jedyna na pzpn.pl/federacja/ksiega-znakow-pzpn; pliki bez zmian;
 //  • odznaka zwycięzcy EURO (UEFA Equipment Regulations 2026 art. 39.01);
 //  • reprezentacje — Liga Narodów (obrońca: TITLE HOLDER, finały: FINALS), European Qualifiers, EURO, el. i turniej MŚ FIFA:
 //    oficjalne napisy rozgrywek (po angielsku, jak na odznakach) w barwach rozgrywek; bez wymyślonych symboli (logotypy LN,

@@ -44,7 +44,7 @@ export function obrazEmblematu(e: Emblemat): { uri: string; prop: number; /** zn
   if (jestBetclic(e)) return { ...uriSliniakaBetclic(), pole: true }; // czerwony prostokąt z białym znakiem (oryginał, bez zmian)
   if (e.typ === "sponsor") { const o = znakOficjalnySponsora(e.nazwa); if (o) return { ...o, pole: true }; return { uri: uriLogo(e.nazwa, { uklad: "poziomy" }), prop: 2.6 }; }
   if (e.typ === "odznaka") { const o = uriZnakuOficjalnego(e); if (o) return { ...o, pole: true }; return uriOdznakiRozgrywek(e); }
-  if (e.typ === "zasob" && e.klucz === "ekstraklasaRekaw") return naszywkaEkstraklasy(); // biały znak; wariant granatowy — naszywkaProjektu
+  if (e.typ === "zasob" && (e.klucz === "ekstraklasaRekaw" || e.klucz === "ekstraklasaRekaw100")) return naszywkaEkstraklasy(e.klucz === "ekstraklasaRekaw100"); // biały znak; wariant granatowy — naszywkaProjektu
   if (e.typ === "zasob" && (e.klucz === "l1" || e.klucz === "l2" || e.klucz === "l3")) return { ...uriNaszywkiLigi(e.klucz), pole: true }; // cały znak z polem, wektor
   const z = e.typ === "zasob" ? zrodloZasobuLigi(e.klucz) : zrodloLogoLigi(e.nazwaLigi, e.poziom, e.zpn, e.woj);
   const uri = z ? uriZasobu(z.src) : undefined;
@@ -63,11 +63,13 @@ export function obrazEmblematu(e: Emblemat): { uri: string; prop: number; /** zn
 /** Łatka 1.6.6: naszywka rękawa PKO Bank Polski Ekstraklasy (sponsor tytularny 2026/27) bez tła — piłka Ekstraklasy nad nazwą
  *  sponsora, w dwóch kolorach (biały na ciemną tkaninę, granat na jasną; wybór wg koloru rękawa jak warianty znaku Betclic). */
 const EKSTRAKLASA_GRANAT = require("../../assets/ligi/ekstraklasa_rekaw_granat.png");
-function naszywkaEkstraklasy(): { uri: string; prop: number } {
-  const z = zrodloZasobuLigi("ekstraklasaRekaw"); return { uri: uriZasobu(z.src) ?? "", prop: z.prop };
+/** 1.6.6: 100. sezon (2026/27) — złota piłka z „100” nad napisem (biały / granatowy wg rękawa), logo jubileuszowe ekstraklasa.org. */
+const EKSTRAKLASA100_GRANAT = require("../../assets/ligi/ekstraklasa100_rekaw_granat.png");
+function naszywkaEkstraklasy(jub = false): { uri: string; prop: number } {
+  const z = zrodloZasobuLigi(jub ? "ekstraklasaRekaw100" : "ekstraklasaRekaw"); return { uri: uriZasobu(z.src) ?? "", prop: z.prop };
 }
-export function wariantyNaszywkiEkstraklasy(): { kolor: string; uri: string }[] {
-  return [{ kolor: "#ffffff", uri: naszywkaEkstraklasy().uri }, { kolor: "#0e1d45", uri: uriZasobu(EKSTRAKLASA_GRANAT) ?? "" }].filter((w) => w.uri);
+export function wariantyNaszywkiEkstraklasy(jub = false): { kolor: string; uri: string }[] {
+  return [{ kolor: "#ffffff", uri: naszywkaEkstraklasy(jub).uri }, { kolor: "#0e1d45", uri: uriZasobu(jub ? EKSTRAKLASA100_GRANAT : EKSTRAKLASA_GRANAT) ?? "" }].filter((w) => w.uri);
 }
 
 /** Kolor dominujący znaku (obwódka haftu naszywki bez tła na tkaninie w tym samym kolorze). */
@@ -87,7 +89,7 @@ export function naszywkaProjektu(n: Naszywka): NaszywkaProjektu | null {
   const o = obrazEmblematu(n.emblemat); if (!o) return null;
   const prop = Math.max(0.5, Math.min(4.2, o.prop));
   // znak z własnym polem (Betclic, ligi 1–3, odznaki UEFA/PZPN): bez obwódki haftu, z cieniem grubości naszywki
-  if (n.emblemat.typ === "zasob" && n.emblemat.klucz === "ekstraklasaRekaw") return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, warianty: wariantyNaszywkiEkstraklasy() };
+  if (n.emblemat.typ === "zasob" && (n.emblemat.klucz === "ekstraklasaRekaw" || n.emblemat.klucz === "ekstraklasaRekaw100")) return { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, warianty: wariantyNaszywkiEkstraklasy(n.emblemat.klucz === "ekstraklasaRekaw100") };
   return o.pole ? { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, pole: true } : { id: n.id, uri: o.uri, prop, obwodka: "transparent", promien: 0, kolor: kolorZnaku(n.emblemat) };
 }
 
