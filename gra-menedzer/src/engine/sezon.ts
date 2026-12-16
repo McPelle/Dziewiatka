@@ -1,4 +1,5 @@
 import { wplywStylu } from "./kreatorMenedzera";
+import { kronikaSezonu } from "./kronikaSwiata";
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { dodajStresTrenera } from "./historiaOsob"; // 2.0.0: stres trenera gracza → generator starzenia
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
@@ -2384,6 +2385,7 @@ export function nowySezon(s: StanGry) {
   try { porzadkiRezerw(s); } catch { /* rezerwyKlubu: liczniki minut tylko obecnych zawodników */ }
   try { przelomKadrAI(s, uzupelnijKadreAI); } catch (e) { console.warn("Przełom kadr AI", e); } // #78 (po wszystkich odejściach lata): limity kadr, 2 bramkarzy, młodzieżowcy na nowy sezon
   try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
+  try { kronikaSezonu(s); } catch { /* łatka 1.13: kronika żywego świata — końce karier, rozwój młodych, karuzela trenerska */ }
   przytnijSkrzynke(s); // przejście sezonu dodaje ~80 wiadomości — ważne (nagroda, zarząd, gala, Superpuchar, awanse) zostają (engine/skrzynka.ts)
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie

@@ -2,6 +2,7 @@
 // w klubie gracza, wybór ścieżki po karierze (ta sama funkcja wag co propozycje dla postaci gracza), wejście byłego
 // zawodnika do sztabu klubu gracza (trener juniorów / trener bramkarzy akademii, skaut, dyrektor sportowy) i archiwum.
 // W karierze zawodnika „klub gracza” = klub postaci, więc koledzy z drużyny odchodzą według tych samych reguł.
+import { notujEmeryture } from "../kronikaSwiata/stan";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { imieINazwisko, dopOsoby } from "../odmiana";
 import { odm } from "../losuj";
@@ -17,6 +18,7 @@ const OPIS_POWODU: Record<PowodKonca, string> = { wybor: "decyzja zawodnika", wi
 /** Zawodnik świata kończy karierę (już usunięty z kadry przez sezon.ts). Zwraca wiadomości dla gracza (klub gracza). */
 export function emeryturaSwiata(s: StanGry, z: Zawodnik, k: Klub, o: OcenaKonca): string[] {
   const moj = k.id === s.mojKlub;
+  notujEmeryture(s, z, k); // łatka 1.13: kronika żywego świata (przegląd po sezonie)
   const powod: PowodKonca = o.twardy === "orzeczenie" ? "orzeczenie" : POWOD[o.glowny] ?? "wiek";
   const st = statusZasluzonego(z, k);
   const poziomMax = Math.min(k.poziom, ...(z.kariera ?? []).map((w) => Object.values(s.kluby).find((x) => x.nazwa === w.klub)?.poziom ?? 99));
