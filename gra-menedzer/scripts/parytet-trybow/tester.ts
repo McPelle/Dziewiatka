@@ -57,6 +57,9 @@
 //     w kalendarzu, ludzie sztabu na ławce meczu 3D, trener grupy młodzieżowej, numery na koszulkach wg protokołu, śliniak
 //     u niepełnoletnich — te same funkcje i ten sam wynik w obu trybach (krok w krok przez prawdziwą karierę zawodnika);
 //     wspólne sceny 3D rozmów (wywiad, rozmowa z trenerem) i auto-jakość. Pełny tester: scripts/latka115/tester.ts.
+// 26. Łatka 1.17 — przepisy 2026/27 (PZPN/UEFA/IFAB): ławka i zmiany, Law 5.3, odliczanie 5 s, kartki i kary sztabu,
+//     blokady zmiany klubu (okno, 3 kluby, dyskwalifikacja), ekwiwalent, limit Polaków, PJS, licencje — te same funkcje
+//     i ten sam wynik w karierze menedżera i zawodnika. Pełny tester: scripts/latka117/tester.ts.
 //   (sekcje 21–23 dopisują łatki 2.0.6, 1.13 i 1.14 — scalane osobno)
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-20]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -769,11 +772,41 @@ async function sekcjaSztab115() {
   ok(imp("src/ui/three/Mecz3D.tsx", /generatorSztabu\/sztabWGrze$/) && imp("src/ui/three/Mecz3D.tsx", /kompletMeczowy\/nadruki$/), "mecz 3D (jeden dla obu trybów): ludzie sztabu z karty sztabu, numery wg protokołu, śliniak wg wieku");
 }
 
+/** 26. Łatka 1.17: przepisy 2026/27 — jeden silnik dla menedżera i kariery zawodnika. */
+async function sekcjaPrzepisy117() {
+  console.log("\n26. Przepisy 2026/27 (łatka 1.17) — te same funkcje i wyniki w obu trybach");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  const { regulaZmian, rezerwowiPzpn } = await import("../../src/engine/zmiany");
+  const { zasadyZmian } = await import("../../src/engine/meczNaZywo");
+  const { blokadaZmianyKlubu } = await import("../../src/engine/transfery");
+  const { ekwiwalentPZPN, ligaKlubuZawodnika } = await import("../../src/engine/sezon");
+  const { brakPolakow, ileSpozaUE, mozeGracWSeniorach } = await import("../../src/engine/mecz");
+  const { brakiLicencyjne } = await import("../../src/engine/przepisyPzpn/licencjaCykl");
+  const { uprawnionyPJS } = await import("../../src/engine/mlodziezowiec20");
+  const { karaZaNapomnieniePzpn, poDrugiejZoltej } = await import("../../src/engine/generatorDyscypliny/przepisy");
+  const s = swiatKariery(1170, "zawodnik"); const kid = s.mojKlub; const m = JSON.parse(JSON.stringify(s)) as StanGry; delete m.karieraZawodnika;
+  const p = s.kluby[kid].poziom; const ids = s.kluby[kid].zawodnicy;
+  ok(!!s.karieraZawodnika && r6([regulaZmian(s, p, true, true), regulaZmian(s, p, false, false), zasadyZmian(s)]) === r6([regulaZmian(m, p, true, true), regulaZmian(m, p, false, false), zasadyZmian(m)]) && zasadyZmian(s).lawka === rezerwowiPzpn(p),
+    `zmiany, dogrywka i ławka (${zasadyZmian(s).lawka}) — te same w obu trybach`);
+  const inny = Object.keys(s.kluby).filter((k) => k !== kid).sort()[0];
+  const blok = (x: StanGry) => ids.map((id) => blokadaZmianyKlubu(x, x.zawodnicy[id], inny, { okno: false, dzien: new Date(x.sezon + 1, 3, 2) }));
+  ok(r6(blok(s)) === r6(blok(m)), "blokady zmiany klubu (okno, 3 kluby, dyskwalifikacja) — te same w obu trybach");
+  const ekw = (x: StanGry) => ids.map((id) => { const z = x.zawodnicy[id]; return ekwiwalentPZPN(z.wiek, p, x.ligi[p - 1]?.nazwa ?? "", ligaKlubuZawodnika(x, z)); });
+  ok(r6(ekw(s)) === r6(ekw(m)), "ekwiwalent za wychowanka (z ligą klubu odstępującego) — ten sam w obu trybach");
+  ok(r6([brakPolakow(s, kid), ileSpozaUE(s, ids, p), ids.map((id) => mozeGracWSeniorach(s.zawodnicy[id])), ids.map((id) => uprawnionyPJS(s, s.zawodnicy[id]))])
+    === r6([brakPolakow(m, kid), ileSpozaUE(m, ids, p), ids.map((id) => mozeGracWSeniorach(m.zawodnicy[id])), ids.map((id) => uprawnionyPJS(m, m.zawodnicy[id]))]), "limit Polaków / spoza UE, wiek w seniorach, PJS — te same w obu trybach");
+  ok(r6(brakiLicencyjne(s)) === r6(brakiLicencyjne(m)), "braki licencyjne (luksy, monitoring, sektor gości, młodzież) — te same w obu trybach");
+  ok(poDrugiejZoltej(2, 0).kartki === 4 && karaZaNapomnieniePzpn(2, 3) === 300, "kartki: druga żółta i taryfa R123 — jedna funkcja (bez parametru trybu)");
+  const kod = czytaj("src/engine/przepisyGry2026.ts").replace(/\/\/.*$/gm, "");
+  ok(!/karieraZawodnika|trybGry|Math\.random/.test(kod), "przepisyGry2026 nie rozróżnia trybów i nie losuje");
+  ok(/blokadaZmianyKlubu/.test(czytaj("src/engine/kontrakty/oferty.ts")) && /blokadaZmianyKlubu/.test(czytaj("src/engine/transfery.ts")), "blokada zmiany klubu: ta sama funkcja w ofercie menedżera i w ofercie dla zawodnika");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
     [15, sekcjaParytetAZ], [16, sekcjaParytetAZDzialanie],
-    [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [20, sekcjaKalendarz], [24, sekcjaSztab115]];
+    [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [20, sekcjaKalendarz], [24, sekcjaSztab115], [26, sekcjaPrzepisy117]];
   for (const [n, f] of sekcje) if (chce(n)) await f();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — parytet trybów: jeden silnik");
