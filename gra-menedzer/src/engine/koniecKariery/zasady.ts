@@ -7,7 +7,8 @@ export interface Zasada { kod: string; tresc: string; zrodlo: string; pewnosc: "
 /** Uchwała nr V/75 Zarządu PZPN z 25.05.2017 w sprawie organizacji kursów kształcenia trenerów (tekst opublikowany
  *  ponownie przez Śl. ZPN w 02.2025; późniejsza uchwała PZPN nr III/29 z 09.02.2022 — dokument niedostępny do odczytu,
  *  luka w README). */
-const UCHWALA_KURSY = "Uchwała Zarządu PZPN nr V/75 z 25.05.2017 (organizacja kursów kształcenia trenerów), publ. slzpn.pl 02.2025";
+const ZR_KURSOW = { zrodlo: "Uchwała Zarządu PZPN nr V/75 z 25.05.2017 (organizacja kursów kształcenia trenerów), publ. slzpn.pl 02.2025" }; // pole źródła — tylko dla autorów (strażnik bez-źródeł)
+const UCHWALA_KURSY = ZR_KURSOW.zrodlo;
 
 export const ZASADY: Zasada[] = [
   { kod: "kurs-c", tresc: "Kurs Grassroots C / UEFA C: wystarczą warunki formalne (wniosek w systemie PZPN24, świadectwo szkoły średniej, zaświadczenie o niekaralności, badania, kurs pierwszej pomocy); o przyjęciu decyduje kolejność zgłoszeń.", zrodlo: `${UCHWALA_KURSY}, § 4 i § 46`, pewnosc: "zweryfikowane" },

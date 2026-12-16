@@ -2,7 +2,7 @@
 // dla dzieci, Mikołajki w klubie, wiosenny turniej Orlików, Dni Miasta w czerwcu, letni kamp piłkarski dla dzieci, festyn,
 // dożynki w mniejszych miejscowościach). Zaproszenie przychodzi kilka dni wcześniej (decyzja: idę / nie mam czasu; kamp —
 // płatna praca instruktora na umowę zlecenia). Wpływ: popularność i kibice, morale, zmęczenie, pieniądze, więź z miastem.
-import type { StanGry, Zawodnik } from "../types";
+import type { Klub, StanGry, Zawodnik } from "../types";
 import { czyKZ, logS, losS, stanSmaczkow, isoS } from "./stan";
 import { hakDecyzji, nowaDecyzja } from "./decyzje";
 import { zastosujSkutki } from "./wplyw";
@@ -11,7 +11,6 @@ import { zarejestrujSmaczek, type KontekstDnia } from "./rejestr";
 import type { KlubS, OsobaS, WydarzenieLokalne } from "./typy";
 import { dodajWiadomosc } from "../skrzynka";
 import { duzeMiasto } from "./nazwy";
-import type { Klub } from "../types";
 
 const NAZWY: Record<WydarzenieLokalne["rodzaj"], string> = { dniMiasta: "Dni Miasta", festyn: "festyn rodzinny", dozynki: "dożynki gminne", turniejOrlikow: "turniej Orlików", kamp: "letni kamp piłkarski dla dzieci", mikolajki: "Mikołajki w klubie", piknik: "piknik rodzinny klubu" };
 const ZADANIE: Record<WydarzenieLokalne["rodzaj"], string> = {
