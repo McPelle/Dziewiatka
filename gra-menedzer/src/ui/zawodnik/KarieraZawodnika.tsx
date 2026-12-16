@@ -1,0 +1,484 @@
+// Ekran kariery zawodnika (łatka 2.0.0): belka w barwach klubu z twarzą zawodnika, zakładki „Mój zawodnik” | „Tydzień” |
+// „Mecze” | „Tabela” | „Dziennik”, a na dole stały pasek dnia z „Dalej” i „Do następnego meczu”. Dane wyłącznie z selektorów
+// silnika (src/engine/karieraZawodnika — README.md); jedyne akcje: dzień po dniu, zajęcia dodatkowe, numer, zapis do slotu.
+import { bezZrodel } from "../../engine/bezZrodel"; // teksty dla gracza bez źródeł i paragrafów
+import { HerbKlubuNazwa } from "../HerbKlubuNazwa"; // herb przy klubie z historii kariery (strażnik herb-nazwy)
+import { useMemo, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import type { StanGry } from "../../engine/types";
+import {
+  profilZawodnika, decyzjaTrenera, statystykiSezonu, statystykiKariery, ostatnieMecze, najblizszeMecze, kalendarzTygodnia, postepCelow,
+  porownanieZRowiesnikami, dziennikZawodnika, przepisyKariery, mojZawodnik, kzStan, ustawAktywnosc, ustawAktywnoscDnia, wolneNumery, wybierzNumer,
+  dalejDzienZawodnika, doNastepnegoMeczu, statusTekst, nazwaFokusu, GRUPY_TRENINGU, INTENSYWNOSC, galeriaWygladu, zakonczKariereZawodnika, czyKoniecKariery,
+  type AktywnoscDnia, type MeczZawodnika, type RaportDnia, type IntensywnoscTreningu, type StatySezonu,
+} from "../../engine/karieraZawodnika";
+import { dzisData } from "../../engine/karieraZawodnika/wspolne";
+import { ETYKIETA_ATRYB } from "../../engine/atrybuty";
+import type { AtrybutKlucz } from "../../engine/types";
+import { BelkaEkranu } from "../ds/naglowki";
+import { TytulSekcji } from "../ds/ekrany";
+import { KOL, ODST, PROM } from "../ds/tokeny";
+import { Herb } from "../Herb";
+import { Twarz, TwarzZawodnika } from "../Twarz";
+import { OcenaOVR, PasekAtrybutu, PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
+import { Tabela } from "../Tabela";
+import { paletaKlubu } from "../motyw";
+import { CZCIONKA, K, st, web } from "../styl";
+import { zl } from "../../engine/losuj";
+import { komunikat, potwierdz } from "../okna";
+import { zapiszSlot } from "../zapis";
+import { KartaKolekcjonerska } from "../KartaKolekcjonerska";
+import { SprzetZawodnika } from "../SprzetZawodnika";
+import { HistoriaKariery } from "../HistoriaKariery";
+import { PierscienOVR } from "../WykresyZawodnika";
+import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
+import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
+import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
+
+type Zak = "zawodnik" | "szatnia" | "tydzien" | "mecze" | "tabela" | "dziennik" | "swiat";
+const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
+const DNI_TYG = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
+const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
+const IKONA_DNIA: Record<string, string> = { mecz: "⚽", europa: "⭐", puchar: "🏆", trening: "🏋", odprawa: "📋", regeneracja: "🩺", wolne: "☕" };
+const STATUS_KOLOR: Record<string, string> = { XI: "#3fd47f", lawka: "#ffce47", pozaKadra: "#ff9f43", kontuzja: "#ff6470", zawieszenie: "#ff6470", zaMlody: "#9db0c6", niedostepny: "#ff6470" };
+const STATUS_NAZWA: Record<string, string> = { XI: "PIERWSZY SKŁAD", lawka: "ŁAWKA", pozaKadra: "POZA KADRĄ", kontuzja: "URAZ", zawieszenie: "PAUZA", zaMlody: "ZA MŁODY", niedostepny: "NIEDOSTĘPNY" };
+
+export function opisAktywnosci(a: AktywnoscDnia): string {
+  return a.rodzaj === "trening1na1" ? `Trening 1:1 — ${nazwaFokusu(a.fokus).toLowerCase()} (${INTENSYWNOSC[a.intensywnosc].opis})` : a.rodzaj === "odpoczynek" ? "Odpoczynek" : "Tylko zajęcia z drużyną";
+}
+const kz0 = (s: StanGry) => kzStan(s).druzyna;
+const nazwaDruzyny = (d: string) => (d === "seniorzy" ? "Seniorzy" : d === "U17" ? "U-17" : d === "U19" ? "U-19" : d);
+
+export function KarieraZawodnika({ s, odswiez, onMenu }: { s: StanGry; odswiez: () => void; onMenu: () => void }) {
+  const [zak, setZak] = useState<Zak>("zawodnik");
+  const [pracuje, setPracuje] = useState<null | "dzien" | "mecz">(null);
+  const [ostatni, setOstatni] = useState<RaportDnia | null>(null);
+  const [okno, setOkno] = useState<{ mecze: MeczZawodnika[]; raport?: RaportDnia | null; przewinieto?: number } | null>(null);
+  const [zapisuje, setZapisuje] = useState(false);
+  const z = mojZawodnik(s);
+  const kz = kzStan(s);
+  const klub = s.kluby[s.mojKlub];
+  const pal = paletaKlubu(klub.nazwa);
+  const dzis = dzisData(s);
+  const dataTxt = `${DNI_TYG[dzis.getDay()]}, ${String(dzis.getDate()).padStart(2, "0")}.${String(dzis.getMonth() + 1).padStart(2, "0")}.${dzis.getFullYear()}`;
+
+  // „Dalej” i „Do następnego meczu” liczą się po pokazaniu kółka (setTimeout), żeby przycisk od razu zareagował
+  const dalej = () => {
+    if (pracuje) return; setPracuje("dzien");
+    setTimeout(() => {
+      try {
+        const r = dalejDzienZawodnika(s); setOstatni(r);
+        if (r.mecz) setOkno({ mecze: r.mecze?.length ? r.mecze : [r.mecz], raport: r });
+      } catch (e) { komunikat(`Błąd dnia: ${e instanceof Error ? e.message : e}`); }
+      setPracuje(null); odswiez();
+    }, 30);
+  };
+  const doMeczu = () => {
+    if (pracuje) return; setPracuje("mecz");
+    setTimeout(() => {
+      try {
+        const { raporty, mecz } = doNastepnegoMeczu(s);
+        const r = raporty[raporty.length - 1] ?? null; setOstatni(r);
+        if (mecz) setOkno({ mecze: r?.mecze?.length ? r.mecze : [mecz], raport: r, przewinieto: raporty.length });
+        else if (r) komunikat(`${r.tytul}. ${r.wpisy.join(" ")}`.trim());
+      } catch (e) { komunikat(`Błąd: ${e instanceof Error ? e.message : e}`); }
+      setPracuje(null); odswiez();
+    }, 30);
+  };
+  const zapiszGre = () => {
+    if (zapisuje) return; setZapisuje(true);
+    zapiszSlot(s).then((m) => komunikat(`Zapisano: ${m.nazwa}.`), (e) => komunikat(e instanceof Error ? e.message : String(e))).finally(() => setZapisuje(false));
+  };
+
+  return (
+    <View style={st.ekran}>
+      <BelkaEkranu nadtytul="Kariera zawodnika" tytul={`${z.imie} ${z.nazwisko}`} podtytul={`${klub.nazwa} · ${nazwaDruzyny(kz.druzyna)} · ${dataTxt}`}
+        znak={<TwarzZawodnika s={s} z={z} rozmiar={40} />} onWstecz={onMenu} barwy={{ tlo: pal.tlo, akcent: pal.akcent, akcent2: pal.akcent2 }}
+        prawy={<Pressable onPress={zapiszGre} accessibilityRole="button" accessibilityLabel="Zapisz grę" style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 12, borderRadius: PROM.m, justifyContent: "center", backgroundColor: pressed ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.25)", borderWidth: 1, borderColor: "rgba(255,255,255,0.2)" })}>
+          {zapisuje ? <ActivityIndicator color={pal.akcent} /> : <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>Zapisz</Text>}
+        </Pressable>} />
+      <Zakladki opcje={ZAKLADKI} wartosc={zak} na={setZak} styl={{ marginTop: 8 }} />
+      <ScrollView key={zak} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }}>
+        {ostatni && !okno ? <KartaDnia r={ostatni} onZamknij={() => setOstatni(null)} /> : null}
+        {zak === "zawodnik" && <MojZawodnik s={s} />}
+        {zak === "szatnia" && <SzatniaZawodnika s={s} odswiez={odswiez} />}
+        {zak === "tydzien" && <Tydzien s={s} odswiez={odswiez} />}
+        {zak === "mecze" && <Mecze s={s} pokaz={(m) => setOkno({ mecze: [m] })} />}
+        {zak === "tabela" && <TabelaOdczyt s={s} />}
+        {zak === "dziennik" && <DziennikZawodnika s={s} />}
+        {zak === "swiat" && <SwiatZawodnika s={s} />}
+        {zak === "dziennik" && !czyKoniecKariery(s) ? (
+          <Sekcja tytul="Koniec kariery" ikona="👟">
+            <Text style={st.maly}>Nie ma limitu wieku — w niższych ligach możesz grać i po czterdziestce (atrybuty słabną z wiekiem jak u każdego). Karierę kończysz, kiedy zechcesz.</Text>
+            <Pressable onPress={() => potwierdz(`Zakończyć karierę ${z.imie} ${z.nazwisko} (${z.wiek} l.)? Zapis zostanie jako pamiątka.`, () => { zakonczKariereZawodnika(s); odswiez(); }, "Kończę")}
+              accessibilityRole="button" style={[st.przyciskDrugi, { marginHorizontal: 0 }]}><Text style={st.przyciskDrugiTekst}>Zakończ karierę</Text></Pressable>
+          </Sekcja>
+        ) : null}
+      </ScrollView>
+      {/* pasek dnia: data, „Dalej” (jeden dzień) i „Do następnego meczu” (szybki mecz) — kciuk, bezpieczny obszar u dołu */}
+      {czyKoniecKariery(s) ? (
+        <View style={{ padding: ODST.m, borderTopWidth: 1, borderTopColor: KOL.linia, backgroundColor: "rgba(6,10,17,0.97)" }}>
+          <Text style={[st.maly, { color: K.tekst, textAlign: "center" }]}>👟 {kz.koniec?.opis}</Text>
+        </View>
+      ) : <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: ODST.m, paddingTop: 8, paddingBottom: 10, borderTopWidth: 1, borderTopColor: KOL.linia,
+        backgroundColor: "rgba(6,10,17,0.97)", ...web({ paddingBottom: "max(10px, env(safe-area-inset-bottom))", backgroundImage: "linear-gradient(180deg, rgba(20,32,50,0.97) 0%, rgba(6,10,17,0.99) 100%)", boxShadow: "0 -8px 20px rgba(0,0,0,0.5)" }) }}>
+        <Pressable onPress={doMeczu} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Do następnego meczu" style={[st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, opacity: pracuje ? 0.6 : 1 }]}>
+          {pracuje === "mecz" ? <ActivityIndicator color={K.akcent} /> : <Text style={[st.przyciskDrugiTekst, { fontSize: 14 }]} numberOfLines={1}>⏩ Do meczu</Text>}
+        </Pressable>
+        <Pressable onPress={dalej} disabled={!!pracuje} accessibilityRole="button" accessibilityLabel="Dalej" style={[st.przycisk, { flex: 1.3, marginHorizontal: 0, marginTop: 0, marginBottom: 0, minHeight: 50, justifyContent: "center", opacity: pracuje ? 0.6 : 1 }]}>
+          {pracuje === "dzien" ? <ActivityIndicator color={K.naZlocie} /> : <Text style={st.przyciskTekst} numberOfLines={1}>Dalej ›</Text>}
+        </Pressable>
+      </View>}
+      {okno ? <RaportMeczuZawodnika s={s} mecze={okno.mecze} raport={okno.raport} przewinieto={okno.przewinieto} onZamknij={() => setOkno(null)} /> : null}
+    </View>
+  );
+}
+
+/** Karta ostatniego dnia (raport „Dalej”): tytuł, wpisy, trening. */
+function KartaDnia({ r, onZamknij }: { r: RaportDnia; onZamknij: () => void }) {
+  return (
+    <View style={[st.karta, { borderColor: "rgba(255,206,71,0.35)" }]} accessibilityRole="summary">
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Text style={{ flex: 1, color: K.akcent, fontSize: 12, fontWeight: "900", letterSpacing: 1.2, textTransform: "uppercase", fontFamily: CZCIONKA }} numberOfLines={2}>{r.data} · {r.tytul}</Text>
+        <Pressable onPress={onZamknij} accessibilityLabel="Zamknij raport dnia" style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}><Text style={{ color: K.szary, fontSize: 16, fontWeight: "900" }}>✕</Text></Pressable>
+      </View>
+      {r.trening ? <Text style={[st.maly, { color: K.tekst, marginTop: 4 }]}>🏋 {r.trening.opis}</Text> : null}
+      {r.wpisy.slice(0, 6).map((w, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: 4 }]}>{w}</Text>)}
+    </View>
+  );
+}
+
+// ——— „Mój zawodnik” ———
+function MojZawodnik({ s }: { s: StanGry }) {
+  const z = mojZawodnik(s);
+  const p = profilZawodnika(s);
+  const d = decyzjaTrenera(s);
+  const cele = postepCelow(s);
+  const por = porownanieZRowiesnikami(s);
+  const sez = statystykiSezonu(s).suma;
+  const kar = statystykiKariery(s).suma;
+  const ost = ostatnieMecze(s, 5);
+  const naj = najblizszeMecze(s, 3);
+  const [edycjaNr, setEdycjaNr] = useState(false);
+  const [nr, setNr] = useState(String(p.numer ?? ""));
+  const [, setW] = useState(0);
+  const zapiszNr = () => { const e = wybierzNumer(s, Number(nr)); if (e) komunikat(e); else { setEdycjaNr(false); setW((x) => x + 1); } };
+  const wolne = useMemo(() => (edycjaNr ? wolneNumery(s).slice(0, 30) : []), [edycjaNr]);
+  return (
+    <>
+      {/* nagłówek zawodnika */}
+      <View style={[st.karta, { flexDirection: "row", gap: 14, alignItems: "center" }]}>
+        <TwarzZawodnika s={s} z={z} rozmiar={96} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ color: K.tekst, fontSize: 20, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={2}>{p.imie} {p.nazwisko}{p.numer ? <Text style={{ color: K.akcent }}>  #{p.numer}</Text> : null}</Text>
+          <Text style={st.maly} numberOfLines={2}>{p.pozycja} · {p.wiek} l. · noga {p.noga}</Text>
+          <Text style={st.maly} numberOfLines={1}>{p.wzrost ?? "—"} cm{p.waga ? ` · ${p.waga} kg` : ""} · ur. {p.dataUr}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}>
+            <Herb klub={s.kluby[p.klubId]} rozmiar={20} />
+            <Text style={[st.maly, { color: K.tekst, flex: 1 }]} numberOfLines={2}>{p.klub} · {nazwaDruzyny(kz0(s))}</Text>
+          </View>
+        </View>
+        <View style={{ alignItems: "center" }}>
+          <OcenaOVR v={p.ovr} rozmiar={50} podpis="OVR" />
+        </View>
+      </View>
+      <View style={[st.karta, { paddingVertical: 12 }]}>
+        <WierszDanych pierwszy etyk="Potencjał (prognoza)" wart={`${p.potencjal.od}–${p.potencjal.do} · ${p.potencjal.opis}`} />
+        <WierszDanych etyk="Rozgrywki" wart={p.liga} />
+        <WierszDanych etyk="Status" wart={p.status} kolor={p.kontuzja > 0 ? K.czerwony : undefined} />
+      </View>
+
+      {/* decyzja trenera */}
+      <Sekcja tytul="Decyzja trenera" ikona="📋" prawy={<View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 10, backgroundColor: (STATUS_KOLOR[d.status] ?? K.szary) + "26", borderWidth: 1, borderColor: STATUS_KOLOR[d.status] ?? K.szary }}><Text style={{ color: STATUS_KOLOR[d.status] ?? K.szary, fontSize: 11, fontWeight: "900", letterSpacing: 0.8, fontFamily: CZCIONKA }}>{STATUS_NAZWA[d.status] ?? d.status}</Text></View>}>
+        <Text style={[st.tekst, { fontWeight: "800" }]}>{d.trener}: {statusTekst(d)}</Text>
+        {d.rywaleNaPozycji > 0 ? <Text style={[st.maly, { marginTop: 3 }]}>Hierarchia na pozycji: {d.miejsceWHierarchii}. z {d.rywaleNaPozycji}</Text> : null}
+        {d.powody.map((x, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: 3 }]}>• {x}</Text>)}
+      </Sekcja>
+
+      {/* forma, kondycja, morale */}
+      <Sekcja tytul="Forma i samopoczucie" ikona="❤">
+        <SiatkaKafli kolumny={3} kafle={[
+          { etykieta: "Forma", wartosc: p.forma > 0 ? `+${PL(p.forma)}` : PL(p.forma), kolor: p.forma > 0.3 ? "#3fd47f" : p.forma < -0.3 ? "#ff6470" : undefined, pod: p.formaOpis },
+          { etykieta: "Kondycja", wartosc: `${p.kondycja}%`, kolor: p.kondycja >= 85 ? "#3fd47f" : p.kondycja >= 65 ? "#ffce47" : "#ff6470" },
+          { etykieta: "Morale", wartosc: `${p.morale}`, kolor: p.morale >= 70 ? "#3fd47f" : p.morale >= 45 ? "#ffce47" : "#ff6470" },
+        ]} />
+      </Sekcja>
+
+      {/* atrybuty */}
+      <Sekcja tytul="Atrybuty" ikona="📊">
+        <View style={{ alignItems: "center", marginBottom: 8 }}><PierscienOVR ovr={z.umiej} potencjal={z.potencjal} klucz={`kz-${z.id}`} /></View>
+        {p.atrybuty.map((a) => <PasekAtrybutu key={a.klucz} etykieta={a.nazwa} v={a.wartosc} wyrozniony={a.klucz === (z.poz === "BR" ? "br" : z.poz === "OBR" ? "obr" : z.poz === "POM" ? "pod" : "str")} />)}
+        {p.cechy.length ? <Text style={[st.maly, { marginTop: 6 }]}>Cechy: {p.cechy.join(", ")}</Text> : null}
+      </Sekcja>
+
+      {/* kontrakt */}
+      <Sekcja tytul="Umowa i wartość" ikona="✍">
+        <Text style={[st.maly, { color: K.tekst }]}>{p.umowa}</Text>
+        <WierszDanych etyk="Wartość rynkowa" wart={zl(p.wartoscRynkowa.zl)} />
+        <Text style={[st.maly, { fontSize: 11 }]}>szacunek rynkowy</Text>
+        <WierszDanych etyk="Numer na koszulce" wart={
+          <Text onPress={() => setEdycjaNr(!edycjaNr)} style={{ color: K.akcent, fontWeight: "900" }}>{p.numer ? `#${p.numer}` : "brak"} · zmień</Text>} />
+        {edycjaNr ? (
+          <View style={{ marginTop: 6 }}>
+            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+              <TextInput value={nr} onChangeText={(t) => setNr(t.replace(/\D/g, "").slice(0, 2))} keyboardType="number-pad" inputMode="numeric" maxLength={2} style={[st.input, { width: 80, textAlign: "center" }]} accessibilityLabel="Nowy numer" />
+              <Pressable onPress={zapiszNr} style={[st.przyciskMaly, { marginBottom: 0 }]}><Text style={st.przyciskMalyTekst}>Ustaw</Text></Pressable>
+            </View>
+            <Text style={[st.maly, { marginTop: 4 }]} numberOfLines={2}>Wolne: {wolne.join(", ")}{wolne.length >= 30 ? "…" : ""}</Text>
+          </View>
+        ) : null}
+      </Sekcja>
+
+      {/* statystyki */}
+      <Sekcja tytul={`Sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`} ikona="📈">
+        <SiatkaKafli kolumny={4} kafle={[
+          { etykieta: "Mecze", wartosc: sez.mecze }, { etykieta: "Gole", wartosc: sez.gole }, { etykieta: "Asysty", wartosc: sez.asysty },
+          { etykieta: "Śr. nota", wartosc: sez.srNota != null ? PL(sez.srNota, 2) : "—", kolor: sez.srNota != null ? kolorNoty(sez.srNota) : undefined },
+        ]} />
+        <Text style={[st.maly, { marginTop: 6 }]}>Pierwszy skład: {sez.wXI} · minuty: {sez.minuty} · kartki: {sez.kartki}</Text>
+        <Text style={[st.maly, { marginTop: 2 }]}>Kariera: {kar.mecze} meczów, {kar.gole} goli, {kar.asysty} asyst, {kar.minuty} min{kar.srNota != null ? `, średnia ${PL(kar.srNota, 2)}` : ""}</Text>
+      </Sekcja>
+
+      {/* mecze */}
+      <Sekcja tytul="Ostatnie i najbliższe mecze" ikona="📅">
+        {ost.length ? ost.map((m, i) => <WierszMeczu key={i} s={s} m={m} />) : <Text style={st.maly}>Jeszcze bez meczów.</Text>}
+        {naj.length ? <Text style={[st.naglowek, { marginTop: 12, marginBottom: 4 }]}>Najbliższe</Text> : null}
+        {naj.map((m, i) => (
+          <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 5 }}>
+            <Herb klub={klubPoNazwie(s, m.rywal)} rozmiar={24} />
+            <Text style={[st.tekst, { flex: 1, fontSize: 14 }]} numberOfLines={1}>{m.dom ? "vs" : "@"} {m.rywal}</Text>
+            <Text style={st.maly} numberOfLines={1}>{m.kolejka}. kol.</Text>
+          </View>
+        ))}
+      </Sekcja>
+
+      {/* cele */}
+      <Sekcja tytul="Cele na sezon" ikona="🎯">
+        {cele.length ? cele.map((c) => (
+          <View key={c.id} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 5 }}>
+            <Text style={{ color: c.ok ? "#3fd47f" : K.szary, fontSize: 16, width: 20, textAlign: "center", fontWeight: "900" }}>{c.ok ? "✓" : "○"}</Text>
+            <Text style={[st.tekst, { flex: 1, fontSize: 14 }]}>{c.tekst}</Text>
+            <Text style={[st.maly, { color: c.ok ? "#3fd47f" : K.tekst, fontWeight: "800" }]}>{c.stan}</Text>
+          </View>
+        )) : <Text style={st.maly}>Cele pojawią się na starcie sezonu.</Text>}
+      </Sekcja>
+
+      {/* rówieśnicy */}
+      <Sekcja tytul="Na tle rówieśników" ikona="👥">
+        <SiatkaKafli kolumny={3} kafle={[
+          { etykieta: "Miejsce", wartosc: `${por.miejsce}/${por.rowiesnikow}` },
+          { etykieta: "Lepszy niż", wartosc: `${por.percentyl}%`, kolor: por.percentyl >= 75 ? "#3fd47f" : por.percentyl >= 40 ? "#ffce47" : "#ff9f43" },
+          { etykieta: "Średni OVR", wartosc: PL(por.sredniaOvr) },
+        ]} />
+        <Text style={[st.maly, { marginTop: 6 }]}>Zawodnicy w Twoim wieku ({z.wiek} l.) na tej samej pozycji w całym świecie gry.{por.najlepszy ? ` Najlepszy: ${por.najlepszy.imie} ${por.najlepszy.nazwisko} (${por.najlepszy.klub}, OVR ${PL(por.najlepszy.ovr)}).` : ""}</Text>
+      </Sekcja>
+
+      <JakWygladalem s={s} />
+
+      {/* wspólne klocki profilu menedżera (PARYTET_TRYBOW.md, 2.0.0): karta kolekcjonerska, sprzęt, historia kariery */}
+      <Sekcja tytul="Karta zawodnika" ikona="🃏">
+        <View style={{ alignItems: "center" }}><KartaKolekcjonerska zawodnik={z} s={s} szerokosc={170} /></View>
+      </Sekcja>
+      <View style={{ marginHorizontal: 12 }}><SprzetZawodnika s={s} z={z} /></View>
+      <Sekcja tytul="Historia kariery" ikona="📜"><HistoriaKariery s={s} z={z} /></Sekcja>
+
+      <Sekcja tytul="Dziennik" ikona="📖">
+        {dziennikZawodnika(s, 4).map((w, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 5 : 0 }]}>{w.ikona} <Text style={{ color: K.szary }}>{w.data}</Text> {w.tekst}</Text>)}
+      </Sekcja>
+    </>
+  );
+}
+
+/** „Jak wyglądałem”: portrety z kolejnych sezonów (ten sam generator starzenia co w karierze menedżera) + zapowiedź „jako trener”. */
+function JakWygladalem({ s }: { s: StanGry }) {
+  const z = mojZawodnik(s);
+  const [wszystkie, setWszystkie] = useState(false);
+  const g = galeriaWygladu(s);
+  const lista = wszystkie || g.length <= 8 ? g : [...g.filter((x) => !x.przyszlosc).slice(-6), ...g.filter((x) => x.przyszlosc)];
+  return (
+    <Sekcja tytul="Jak wyglądałem" ikona="🖼" prawy={g.length > 8 ? <Pressable onPress={() => setWszystkie((x) => !x)} accessibilityRole="button"><Text style={{ color: K.akcent, fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>{wszystkie ? "Ostatnie" : "Wszystkie"}</Text></Pressable> : undefined}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 4 }}>
+        {lista.map((x) => {
+          const pal = x.klub ? paletaKlubu(x.klub) : null;
+          return (
+            <View key={`${x.sezon}-${x.rola}`} style={{ alignItems: "center", width: 84, opacity: x.przyszlosc ? 0.85 : 1 }} accessibilityLabel={`${x.przyszlosc ? "W przyszłości" : `Sezon ${x.sezon}`}: ${x.wiek} lat`}>
+              <Twarz seed={z.imie + z.nazwisko} dna={z.dna} wiek={x.wiek} rola={x.rola} rozmiar={74} jersey={x.przyszlosc ? "#2b3444" : pal?.akcent ?? "#1f7a43"} dodatek={pal?.akcent2} />
+              <Text style={{ color: K.tekst, fontSize: 12, fontWeight: "800", marginTop: 3, fontFamily: CZCIONKA }}>{x.wiek} l.</Text>
+              <Text style={[st.maly, { fontSize: 10.5, textAlign: "center" }]} numberOfLines={2}>{x.przyszlosc ? "jako trener?" : `${x.sezon}/${String((x.sezon + 1) % 100).padStart(2, "0")}${x.klub ? ` · ${x.klub}` : ""}`}</Text>
+            </View>
+          );
+        })}
+      </ScrollView>
+      <Text style={[st.maly, { marginTop: 4 }]}>Twarz z każdego sezonu liczy ten sam generator starzenia co u wszystkich postaci w grze — z Twoich genów z kreatora.</Text>
+    </Sekcja>
+  );
+}
+
+function WierszMeczu({ s, m, onPress }: { s: StanGry; m: MeczZawodnika; onPress?: () => void }) {
+  const kol = m.rezultat === "W" ? "#4fd98a" : m.rezultat === "P" ? "#ff7a84" : "#a9b7c8";
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : undefined} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6, minHeight: 44, opacity: pressed ? 0.7 : 1 })}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: kol, alignItems: "center", justifyContent: "center" }}><Text style={{ color: "#0b1424", fontSize: 12, fontWeight: "900" }}>{m.rezultat}</Text></View>
+      <Herb klub={klubPoNazwie(s, m.rywal)} rozmiar={22} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{m.wynik} {m.dom ? "vs" : "@"} {m.rywal}</Text>
+        <Text style={[st.maly, { fontSize: 11.5 }]} numberOfLines={1}>{m.data} · {m.rozgrywki} · {ROLA_MECZU[m.rola].toLowerCase()}{m.minuty ? ` · ${m.minuty}'` : ""}{m.gole ? ` · ⚽${m.gole}` : ""}{m.asysty ? ` · 🅰${m.asysty}` : ""}</Text>
+      </View>
+      <Text style={{ color: kolorNoty(m.nota), fontSize: 17, fontWeight: "900", minWidth: 34, textAlign: "right", fontFamily: CZCIONKA }}>{m.nota != null ? PL(m.nota) : "—"}</Text>
+    </Pressable>
+  );
+}
+
+// ——— „Tydzień”: kalendarz i zajęcia dodatkowe ———
+function Tydzien({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
+  const kz = kzStan(s);
+  const dni = kalendarzTygodnia(s);
+  const [dzien, setDzien] = useState<string | null>(null); // iso wybranego dnia albo null = zajęcia domyślne
+  const wybranyDzien = dni.find((d) => d.iso === dzien) ?? null;
+  const akt: AktywnoscDnia = wybranyDzien ? (kz.planDni?.[wybranyDzien.iso] ?? kz.aktywnosc) : kz.aktywnosc;
+  const ustaw = (a: AktywnoscDnia) => { if (wybranyDzien) ustawAktywnoscDnia(s, wybranyDzien.iso, a); else ustawAktywnosc(s, a); odswiez(); };
+  const fokus = akt.rodzaj === "trening1na1" ? akt.fokus : { grupa: "szy" as AtrybutKlucz };
+  const intens: IntensywnoscTreningu = akt.rodzaj === "trening1na1" ? akt.intensywnosc : "normalna";
+  return (
+    <>
+      <TytulSekcji tytul="Kalendarz tygodnia" />
+      {!dni.length ? (
+        <View style={st.karta}>
+          <PustyStan ikona="📅" tytul="Okres przygotowawczy" podpowiedz="Dni lecą po kolei aż do startu rozgrywek. Zajęcia dodatkowe poniżej działają już teraz — „Do meczu” przewinie do pierwszego meczu." />
+        </View>
+      ) : dni.map((d) => {
+        const wyb = dzien === d.iso;
+        const wlasne = !!kz.planDni?.[d.iso];
+        return (
+          <Pressable key={d.iso} onPress={() => setDzien(wyb ? null : d.iso)} accessibilityRole="button" accessibilityState={{ selected: wyb }} accessibilityLabel={`${d.nazwa} ${d.data}: ${d.tytul}`}
+            style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: ODST.m, marginTop: 6, padding: 10, minHeight: 56, borderRadius: PROM.m,
+              borderWidth: wyb || d.dzis ? 1.5 : 1, borderColor: wyb ? K.akcent : d.dzis ? "rgba(63,212,127,0.7)" : KOL.linia,
+              backgroundColor: d.typ === "mecz" || d.typ === "puchar" || d.typ === "europa" ? "rgba(255,206,71,0.08)" : "rgba(14,24,38,0.92)", opacity: pressed ? 0.8 : 1 })}>
+            <View style={{ width: 44, alignItems: "center" }}>
+              <Text style={{ color: d.dzis ? "#3fd47f" : K.szary, fontSize: 10.5, fontWeight: "900", letterSpacing: 0.8, fontFamily: CZCIONKA }}>{d.nazwa.slice(0, 3).toUpperCase()}</Text>
+              <Text style={{ color: K.tekst, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA }}>{d.data}</Text>
+            </View>
+            <Text style={{ fontSize: 18 }}>{IKONA_DNIA[d.typ] ?? "•"}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[st.tekst, { fontSize: 14, fontWeight: "800" }]} numberOfLines={2}>{d.tytul}{d.dzis ? "  · dziś" : ""}</Text>
+              <Text style={[st.maly, { fontSize: 12, color: wlasne ? K.akcent : K.szary }]} numberOfLines={1}>{opisAktywnosci(d.aktywnosc)}{wlasne ? " · plan dnia" : ""}</Text>
+            </View>
+          </Pressable>
+        );
+      })}
+
+      <Sekcja tytul={wybranyDzien ? `Zajęcia: ${wybranyDzien.nazwa.toLowerCase()} ${wybranyDzien.data}` : "Zajęcia dodatkowe (domyślne)"} ikona="🏋"
+        prawy={wybranyDzien && kz.planDni?.[wybranyDzien.iso] ? <Pressable onPress={() => { ustawAktywnoscDnia(s, wybranyDzien.iso, null); odswiez(); }} style={[st.przyciskMaly, { marginBottom: 0, minHeight: 36, paddingVertical: 4 }]}><Text style={[st.przyciskMalyTekst, { fontSize: 12 }]}>Domyślne</Text></Pressable> : null}>
+        <Text style={[st.maly, { marginBottom: 6 }]}>{wybranyDzien ? "Plan tylko na ten dzień." : "Codziennie po zajęciach z drużyną (dotknij dnia w kalendarzu, by zaplanować inaczej)."}</Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+          {([["trening1na1", "Trening 1:1"], ["odpoczynek", "Odpoczynek"], ["druzyna", "Tylko drużyna"]] as const).map(([r, t]) => (
+            <Pressable key={r} onPress={() => ustaw(r === "trening1na1" ? { rodzaj: r, fokus, intensywnosc: intens } : { rodzaj: r })} accessibilityRole="button" accessibilityState={{ selected: akt.rodzaj === r }}
+              style={[st.chip, akt.rodzaj === r && st.chipAktywny]}><Text style={[{ color: K.tekst, fontWeight: "700", fontFamily: CZCIONKA }, akt.rodzaj === r && st.chipTekstAktywny]}>{t}</Text></Pressable>
+          ))}
+        </View>
+        {akt.rodzaj === "trening1na1" ? (<>
+          <Text style={[st.naglowek, { marginTop: 10, marginBottom: 6 }]}>Grupa umiejętności</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            {GRUPY_TRENINGU.map((g) => {
+              const a = "grupa" in akt.fokus && akt.fokus.grupa === g;
+              return <Pressable key={g} onPress={() => ustaw({ rodzaj: "trening1na1", fokus: { grupa: g }, intensywnosc: intens })} accessibilityRole="button" accessibilityState={{ selected: a }} style={[st.chip, a && st.chipAktywny, { paddingHorizontal: 11 }]}>
+                <Text style={[{ color: K.tekst, fontWeight: "700", fontSize: 13, fontFamily: CZCIONKA }, a && st.chipTekstAktywny]}>{ETYKIETA_ATRYB[g]}</Text></Pressable>;
+            })}
+          </View>
+          <Text style={[st.naglowek, { marginTop: 10, marginBottom: 6 }]}>Intensywność</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+            {(Object.keys(INTENSYWNOSC) as IntensywnoscTreningu[]).map((k) => {
+              const a = intens === k;
+              return <Pressable key={k} onPress={() => ustaw({ rodzaj: "trening1na1", fokus, intensywnosc: k })} accessibilityRole="button" accessibilityState={{ selected: a }} style={[st.chip, a && st.chipAktywny]}>
+                <Text style={[{ color: K.tekst, fontWeight: "700", fontFamily: CZCIONKA }, a && st.chipTekstAktywny]}>{k === "lekka" ? "Lekka" : k === "normalna" ? "Normalna" : "Mocna"} <Text style={{ fontSize: 11 }}>(−{INTENSYWNOSC[k].kondycja} kond.)</Text></Text></Pressable>;
+            })}
+          </View>
+          <Text style={[st.maly, { marginTop: 4 }]}>Mocniej = szybszy rozwój, ale większe zmęczenie i ryzyko urazu. Przed meczem lepiej lekko albo odpoczynek.</Text>
+        </>) : null}
+      </Sekcja>
+    </>
+  );
+}
+
+// ——— „Mecze”: najbliższe, ostatnie, statystyki sezonu i kariery ———
+function Mecze({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => void }) {
+  const ost = ostatnieMecze(s, 20);
+  const naj = najblizszeMecze(s, 5);
+  const sez = statystykiSezonu(s);
+  const kar = statystykiKariery(s);
+  const Wiersz = ({ w }: { w: StatySezonu }) => (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia }}>
+      <Text style={[st.maly, { width: 56, color: K.tekst }]}>{w.sezon}/{String((w.sezon + 1) % 100).padStart(2, "0")}</Text>
+      <HerbKlubuNazwa s={s} nazwa={w.klub} rozmiar={16} />
+      <Text style={[st.maly, { flex: 1, color: K.tekst }]} numberOfLines={1}>{w.klub} ({nazwaDruzyny(w.druzyna)})</Text>
+      <Text style={[st.maly, { width: 92, textAlign: "right" }]}>{w.mecze} m · {w.gole} g · {w.asysty} a</Text>
+      <Text style={{ width: 38, textAlign: "right", color: kolorNoty(w.ileNot ? w.sumaNot / w.ileNot : null), fontWeight: "900", fontFamily: CZCIONKA }}>{w.ileNot ? PL(w.sumaNot / w.ileNot, 2) : "—"}</Text>
+    </View>
+  );
+  return (
+    <>
+      <Sekcja tytul="Najbliższe mecze" ikona="📅">
+        {naj.length ? naj.map((m, i) => (
+          <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 }}>
+            <Herb klub={klubPoNazwie(s, m.rywal)} rozmiar={26} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[st.tekst, { fontSize: 14 }]} numberOfLines={1}>{m.dom ? "u siebie" : "wyjazd"}: {m.rywal}</Text>
+              <Text style={[st.maly, { fontSize: 11.5 }]} numberOfLines={1}>{m.rozgrywki} · {m.kolejka}. kolejka</Text>
+            </View>
+          </View>
+        )) : <Text style={st.maly}>Brak meczów w terminarzu.</Text>}
+      </Sekcja>
+      <Sekcja tytul="Ostatnie mecze" ikona="⚽">
+        {ost.length ? ost.map((m, i) => <WierszMeczu key={i} s={s} m={m} onPress={() => pokaz(m)} />) : <Text style={st.maly}>Jeszcze bez meczów — „Do meczu” przewinie do najbliższego.</Text>}
+      </Sekcja>
+      <Sekcja tytul="Statystyki sezonu" ikona="📈">
+        <SiatkaKafli kolumny={4} kafle={[
+          { etykieta: "Mecze", wartosc: sez.suma.mecze }, { etykieta: "Minuty", wartosc: sez.suma.minuty }, { etykieta: "Gole", wartosc: sez.suma.gole }, { etykieta: "Asysty", wartosc: sez.suma.asysty },
+        ]} />
+        {sez.wiersze.map((w, i) => <Wiersz key={i} w={w} />)}
+      </Sekcja>
+      <Sekcja tytul="Statystyki kariery" ikona="🏆">
+        <SiatkaKafli kolumny={4} kafle={[
+          { etykieta: "Mecze", wartosc: kar.suma.mecze }, { etykieta: "W XI", wartosc: kar.suma.wXI }, { etykieta: "Gole", wartosc: kar.suma.gole },
+          { etykieta: "Śr. nota", wartosc: kar.suma.srNota != null ? PL(kar.suma.srNota, 2) : "—", kolor: kar.suma.srNota != null ? kolorNoty(kar.suma.srNota) : undefined },
+        ]} />
+        {kar.wiersze.map((w, i) => <Wiersz key={i} w={w} />)}
+      </Sekcja>
+    </>
+  );
+}
+
+function DziennikZawodnika({ s }: { s: StanGry }) {
+  const wpisy = dziennikZawodnika(s, 60);
+  const prz = przepisyKariery();
+  return (
+    <>
+      <Sekcja tytul="Dziennik kariery" ikona="📖">
+        {wpisy.length ? wpisy.map((w, i) => (
+          <View key={i} style={{ flexDirection: "row", gap: 8, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }}>
+            <Text style={{ fontSize: 16, width: 22 }}>{w.ikona}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[st.maly, { fontSize: 11 }]}>{w.data}</Text>
+              <Text style={[st.tekst, { fontSize: 14 }]}>{w.tekst}</Text>
+            </View>
+          </View>
+        )) : <Text style={st.maly}>Pusto — dziennik zapełni się z każdym dniem.</Text>}
+      </Sekcja>
+      <Sekcja tytul="Przepisy (status zawodnika)" ikona="⚖">
+        {prz.map((p) => (
+          <View key={p.id} style={{ paddingVertical: 5 }}>
+            <Text style={[st.maly, { color: K.tekst }]}>{p.zweryfikowany ? "✓" : "◌"} {bezZrodel(p.tresc)}</Text>
+            {p.zweryfikowany ? null : <Text style={[st.maly, { fontSize: 11 }]}>reguła gry</Text>}
+          </View>
+        ))}
+      </Sekcja>
+    </>
+  );
+}
+
+/** Wspólna `Tabela` (z ligą w liczbach i fair play) na kopii stanu: profile i kluby otwierane z tabeli mają akcje menedżera,
+ * a w karierze zawodnika są tylko podglądem (PARYTET_TRYBOW.md, ryzyko 13). */
+function TabelaOdczyt({ s }: { s: StanGry }) {
+  const kopia = useMemo(() => kopiaDoOdczytu(s), [s, s.licznikDni, s.kolejka, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- nowa kopia po każdym dniu
+  return <Tabela s={kopia} />;
+}

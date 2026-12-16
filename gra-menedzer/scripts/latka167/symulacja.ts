@@ -1,7 +1,8 @@
 // Łatka 1.6.7 — wspólna symulacja wielu sezonów dla testera łatki (scripts/latka167/tester.ts) i testera parytetu trybów
 // (scripts/parytet-trybow/tester.ts). Oba tryby idą tymi samymi funkcjami silnika: rozpocznijKariere → dalejDzien … → nowySezon.
-// Kariera zawodnika: jeśli w drzewie jest src/engine/karieraZawodnika (gałąź 2.0), świat powstaje jej kreatorem; inaczej (1.6.x)
-// — ten sam świat z oznaczeniem s.karieraZawodnika (stan kariery zawodnika), bo wspólny silnik sezonu i dnia jest ten sam.
+// Kariera zawodnika: jeśli w drzewie jest src/engine/karieraZawodnika (2.0), świat i zawodnik powstają jej kreatorem, a dni
+// i przełom sezonu idą przez dalejDzienZawodnika (który woła dalejDzien / nowySezon); `klubKreatora` stawia menedżera w tym
+// samym klubie (parytet 1:1). Bez modułu (1.6.x) — ten sam świat z oznaczeniem s.karieraZawodnika (emulacja).
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import fs from "node:fs"; import path from "node:path";
 import { createHash } from "node:crypto";
@@ -35,43 +36,59 @@ function migawka(s: StanGry): Migawka {
   return { sezon: s.sezon, ludzie, odeszli: s.ludzieSwiata?.odeszli?.length ?? 0, sedziowie, zawodnicy, sztab };
 }
 
-async function startZawodnika(sciezka: string, ziarno: number): Promise<{ s: StanGry; emulacja: boolean } | null> {
+type ApiKZ = { swiatDlaKreatora: (id: string) => StanGry; klubyStartowe: (s: StanGry, t: string) => { klubId: string; poziom: number }[];
+  stworzKariereZawodnika: (s: StanGry, d: object) => StanGry; dalejDzienZawodnika: (s: StanGry) => { typ: string } };
+async function apiKZ(): Promise<ApiKZ | null> {
   if (!fs.existsSync(path.join(GRA, "src/engine/karieraZawodnika/index.ts"))) return null;
+  const modul = "../../src/engine/karieraZawodnika";
+  return await import(modul) as ApiKZ;
+}
+/** Klub startowy kariery zawodnika z kreatora (amator, pierwszy na liście) — w teście parytetu menedżer zaczyna w tym samym klubie. */
+export const klubKreatora = (kz: ApiKZ, s: StanGry) => kz.klubyStartowe(s, "amator")[0].klubId;
+
+async function startZawodnika(sciezka: string, ziarno: number): Promise<{ s: StanGry; kz: ApiKZ } | null> {
   try {
-    const modul = "../../src/engine/karieraZawodnika";
-    const kz = await import(modul) as { swiatDlaKreatora: (id: string) => StanGry; klubyStartowe: (s: StanGry, t: string) => { id: string }[]; stworzKariereZawodnika: (s: StanGry, d: object) => StanGry };
+    const kz = await apiKZ(); if (!kz) return null;
     ustawZiarno(ziarno);
-    const s0 = kz.swiatDlaKreatora(sciezka);
-    const klub = kz.klubyStartowe(s0, "amator")[0];
-    const s = kz.stworzKariereZawodnika(s0, { imie: "Jan", nazwisko: "Parytetowy", dataUr: "01.03.2008", pozS: "SP", noga: "P", wzrost: 180, start: "amator", klubId: klub.id });
-    return { s, emulacja: false };
+    const s0 = kz.swiatDlaKreatora(sciezka); // prawdziwy kreator 2.0: świat, klub startowy, zawodnik gracza
+    const s = kz.stworzKariereZawodnika(s0, { imie: "Jan", nazwisko: "Parytetowy", dataUr: `01.03.${s0.sezon - 18}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: klubKreatora(kz, s0) });
+    return { s, kz };
   } catch (e) { console.log(`  (kariera zawodnika: kreator niedostępny — ${(e as Error).message}; emulacja)`); return null; }
 }
 
 /** Symulacja: N przełomów sezonu (po kilku dniach gry), zapis i wczytanie w połowie. */
-export async function symuluj(tryb: Tryb, o: { sezony: number; ziarno: number; sciezka?: string; dni?: number; pelne?: boolean }): Promise<Przebieg> {
+export async function symuluj(tryb: Tryb, o: { sezony: number; ziarno: number; sciezka?: string; dni?: number; pelne?: boolean; klubKreatora?: boolean }): Promise<Przebieg> {
   const sc = SCIEZKI.find((x) => x.id === (o.sciezka ?? SCIEZKA_DOMYSLNA)) ?? SCIEZKI[0];
   let s: StanGry; let emulacja = false;
   const kz = tryb === "zawodnik" ? await startZawodnika(sc.id, o.ziarno) : null;
   if (kz) s = kz.s;
   else {
+    const api = o.klubKreatora ? await apiKZ() : null; // parytet z prawdziwą karierą zawodnika: ten sam świat (kreator) i klub startowy
     ustawZiarno(o.ziarno);
-    s = nowaGra("Jan Testowy", sc); // ten sam świat (to samo ziarno i nazwisko gracza) w obu trybach
-    rozpocznijKariere(s, s.ligi[s.ligi.length - 1].kluby[0]);
+    s = api ? api.swiatDlaKreatora(sc.id) : nowaGra("Jan Testowy", sc); // ten sam świat (to samo ziarno i nazwisko gracza) w obu trybach
+    if (api) { // menedżer o tym samym nazwisku co „trener świata” kariery zawodnika (trener klubu) — kronika świata z tego samego ziarna
+      const k0 = s.kluby[klubKreatora(api, s)]; s.trener = `${k0.trenerImie ?? "Jan"} ${k0.trenerNazwisko ?? "Nowak"}`.trim();
+    }
+    rozpocznijKariere(s, api ? klubKreatora(api, s) : s.ligi[s.ligi.length - 1].kluby[0]);
     if (tryb === "zawodnik") { // kariera zawodnika na wspólnym silniku: stan kariery zawodnika w tym samym świecie
       const mk = s.kluby[s.mojKlub]; const zid = mk.zawodnicy.find((id) => s.zawodnicy[id]?.poz !== "BR") ?? mk.zawodnicy[0];
       (s as unknown as { karieraZawodnika: object }).karieraZawodnika = { zawodnikId: zid, emulacja: "1.6.7: kariera zawodnika z gałęzi 2.0 — ten sam silnik sezonu" };
       emulacja = true;
     }
   }
+  if (kz || o.klubKreatora) ustawZiarno(o.ziarno + 1); // od startu kariery ten sam strumień losowań w obu trybach
+  // dzień i przełom sezonu: kariera zawodnika przez SWÓJ dzień (dalejDzienZawodnika → dalejDzien, przełom → nowySezon),
+  // kariera menedżera — dalejDzien / nowySezon wprost (to samo, co robi interfejs)
+  const dzien = (st: StanGry) => { if (kz) kz.kz.dalejDzienZawodnika(st); else dalejDzien(st); };
+  const przelom = (st: StanGry) => { if (kz) { st.koniecSezonu = true; kz.kz.dalejDzienZawodnika(st); } else nowySezon(st); };
   zapewnijLudziSwiata(s);
   const migawki: Migawka[] = [migawka(s)];
   let zapisOk = true; const zapisRozne: string[] = [];
   for (let i = 0; i < o.sezony; i++) {
-    if (o.pelne) { let d = 0; while (!s.koniecSezonu && d < 420) { dalejDzien(s); d++; } }
-    else for (let d = 0; d < (o.dni ?? 6); d++) dalejDzien(s);
-    nowySezon(s);
-    for (let d = 0; d < 2; d++) dalejDzien(s); // pierwszy dzień nowego sezonu: strażnicy (DNA, ludzie nowej ligi)
+    if (o.pelne) { let d = 0; while (!s.koniecSezonu && d < 420) { dzien(s); d++; } }
+    else for (let d = 0; d < (o.dni ?? 6); d++) dzien(s);
+    przelom(s);
+    for (let d = 0; d < 2; d++) dzien(s); // pierwszy dzień nowego sezonu: strażnicy (DNA, ludzie nowej ligi)
     if (i === Math.floor(o.sezony / 2)) { // zapis i wczytanie w połowie — dalej gramy na wczytanym stanie
       const przed = JSON.stringify(s.ludzieSwiata);
       try { s = zapisZTekstu(JSON.stringify(s)); } catch (e) { zapisOk = false; zapisRozne.push(`wyjątek: ${(e as Error).message}`); }
@@ -87,8 +104,8 @@ export async function symuluj(tryb: Tryb, o: { sezony: number; ziarno: number; s
 export const haszPrzebiegu = (p: Przebieg) => createHash("sha1").update(JSON.stringify(p.migawki.map((m) => m.ludzie))).digest("hex");
 
 /** Ten sam przebieg w OSOBNYM procesie (świeże moduły) — porównanie determinizmu i parytetu bez wpływu pamięci podręcznych procesu. */
-export function haszWProcesie(tryb: Tryb, sezony: number, ziarno: number): { hasz: string; osob: number; emulacja: boolean } {
-  const out = execFileSync(path.join(GRA, "node_modules/.bin/tsx"), [path.join(__dirname, "hasz.ts"), "--tryb", tryb, "--sezony", String(sezony), "--ziarno", String(ziarno)], { cwd: GRA, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+export function haszWProcesie(tryb: Tryb, sezony: number, ziarno: number, klubKreatora = false): { hasz: string; osob: number; emulacja: boolean } {
+  const out = execFileSync(path.join(GRA, "node_modules/.bin/tsx"), [path.join(__dirname, "hasz.ts"), "--tryb", tryb, "--sezony", String(sezony), "--ziarno", String(ziarno), ...(klubKreatora ? ["--klub-kreatora"] : [])], { cwd: GRA, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
   const l = out.split("\n").find((x) => x.startsWith("HASZ "));
   if (!l) throw new Error("brak wyniku procesu pomocniczego");
   return JSON.parse(l.slice(5));

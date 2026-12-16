@@ -1,6 +1,6 @@
 # Jak zbudować i zainstalować grę na telefonie (wersja BETA)
 
-Gra „Menedżer Piłkarski" jest napisana w Expo (React Native) i jest **w całości po polsku**.
+Gra „Dziewiątka: Piłkarski Świat" jest napisana w Expo (React Native) i jest **w całości po polsku**.
 Masz dwie drogi: szybki podgląd przez **Expo Go** (bez budowania) albo **własna aplikacja beta**
 (plik APK na Androida / instalka na iPhone), którą można pobrać na telefon.
 
@@ -61,7 +61,7 @@ albo TestFlight, jeśli masz konto Apple Developer.
 
 ## Co jest już przygotowane
 
-- `app.json` — nazwa „Menedżer piłkarski", identyfikator `pl.menedzer.gra`, tryb ciemny, ekran pionowy, cała gra po polsku.
+- `app.json` — nazwa „Dziewiątka: Piłkarski Świat", identyfikator `pl.menedzer.gra`, tryb ciemny, ekran pionowy, cała gra po polsku.
 - `eas.json` — profil **beta** (APK/TestFlight do testów), **preview** (APK) i **production** (do sklepu, na przyszłość).
 - Ikony w `assets/` — możesz podmienić na własne (te same rozmiary i nazwy plików).
 - Menu gry: ekran startowy z marką, nagłówek klubu z herbem (liga · kolejka · sezon · budżet)

@@ -4,6 +4,7 @@
 // Deterministycznie z ziarna (oferta, runda).
 import { Los } from "../generatorSwiata/los";
 import type { StanGry } from "../types";
+import { rozmowaSponsora } from "../generatorRozmow/sceny"; // łatka 2.0.1: rozmowa z przedstawicielem sponsora z generatora rozmów
 import { dzienGry, stanSponsoringu, zaokr, zlS } from "./stan";
 import type { OfertaSponsora } from "./typy";
 
@@ -52,8 +53,20 @@ export function negocjuj(s: StanGry, ofertaId: string, z: ZadanieNegocjacji): { 
   const granica = of.granica + konkurenci(s, of) * 0.05;
   const teraz = sp.wartosc / Math.max(1, of.kwotaWyjsciowa); // obecny mnożnik
   const nazwa = sp.nazwa;
-  const odpowiedz = (t: string) => { of.ostatniaOdpowiedz = t; return t; };
-  const wycofaj = (t: string) => { of.status = "wycofana"; return { ok: false, tekst: odpowiedz(t) }; };
+  const runda = of.runda;
+  const ZAD: Record<ZadanieNegocjacji["rodzaj"], [string, string]> = {
+    kwota: [`podwyżka kwoty o ${Math.round((z.rodzaj === "kwota" ? z.o : 0) * 100)}%`, `podwyżki o ${Math.round((z.rodzaj === "kwota" ? z.o : 0) * 100)}%`],
+    bezSpadku: ["umowa bez obniżki po spadku", "klauzuli spadkowej"], premiaAwans: ["wyższa premia za awans", "premii za awans"],
+    bezWylacznosci: ["umowa bez wyłączności branżowej", "wyłączności branżowej"], gotowka: ["gotówka zamiast barteru", "barteru"],
+    dluzej: ["dłuższa umowa", "długości umowy"], krocej: ["krótsza umowa", "długości umowy"],
+  };
+  // łatka 2.0.1: tekst — rozmowa z przedstawicielem firmy (generator rozmów, unikalna w zapisie); bazowe zdanie zostaje w razie błędu
+  const odpowiedz = (t0: string, wynik: "zgoda" | "kontra" | "wycofanie" | "obraza", kontra?: string) => {
+    let t = t0;
+    try { const [zad, zadD] = ZAD[z.rodzaj]; t = rozmowaSponsora(s, { ofertaId, runda, nazwa, wynik, zadanie: zad, zadanieD: zadD, kontra, ostatnie: of.cierpliwosc === 0 }).tekst; } catch { /* zostaje t0 */ }
+    of.ostatniaOdpowiedz = t; return t;
+  };
+  const wycofaj = (t: string, obraza = false) => { of.status = "wycofana"; return { ok: false, tekst: odpowiedz(t, obraza ? "obraza" : "wycofanie") }; };
   // koszt żądania w „mnożniku kwoty”
   let koszt = 0;
   switch (z.rodzaj) {
@@ -79,14 +92,14 @@ export function negocjuj(s: StanGry, ofertaId: string, z: ZadanieNegocjacji): { 
   };
   if (teraz - 1 + koszt <= granica - 1 + 1e-9 || koszt <= 0) {
     zastosuj(1); of.status = "kontra";
-    return { ok: true, tekst: odpowiedz(los.z([`${nazwa}: „Zgoda, przygotujemy aneks.”`, `${nazwa} przyjmuje warunki — „chcemy być z klubem”.`, `${nazwa}: „Niech będzie. Podpisujemy?”`])) };
+    return { ok: true, tekst: odpowiedz(los.z([`${nazwa}: „Zgoda, przygotujemy aneks.”`, `${nazwa} przyjmuje warunki — „chcemy być z klubem”.`, `${nazwa}: „Niech będzie. Podpisujemy?”`]), "zgoda") };
   }
   if (of.cierpliwosc <= 0) return wycofaj(los.z([`${nazwa} kończy rozmowy: „Za wysoko się cenicie.”`, `${nazwa} wycofuje ofertę — zarząd firmy nie zgodził się na kolejne ustępstwa.`, `${nazwa}: „Nie tędy droga. Dziękujemy.”`]));
   of.cierpliwosc--;
-  if (los.szansa(0.18)) return wycofaj(`${nazwa} obraża się na twarde negocjacje i wycofuje ofertę.`);
+  if (los.szansa(0.18)) return wycofaj(`${nazwa} obraża się na twarde negocjacje i wycofuje ofertę.`, true);
   zastosuj(0.5); of.status = "kontra";
   const opis = z.rodzaj === "kwota" ? `proponuje ${zlS(sp.wartosc)} za sezon` : "zgadza się w połowie";
-  return { ok: true, tekst: odpowiedz(`Kontroferta: ${nazwa} ${opis}${of.cierpliwosc === 0 ? " — „to nasze ostatnie słowo”" : ""}.`) };
+  return { ok: true, tekst: odpowiedz(`Kontroferta: ${nazwa} ${opis}${of.cierpliwosc === 0 ? " — „to nasze ostatnie słowo”" : ""}.`, "kontra", z.rodzaj === "kwota" ? `Proponujemy ${zlS(sp.wartosc)} za sezon.` : "Zgadzamy się w połowie.") };
 }
 
 /** Odrzucenie oferty przez klub. */

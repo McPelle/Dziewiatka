@@ -135,6 +135,7 @@ const FS_SKORA = /* glsl */ `
 uniform sampler2D tA, tB;
 uniform vec3 uSkora, uWlosy, uOpaska;
 uniform float uWiek, uSiwizna, uRum, uOpal, uPiegi, uPlamy, uZmarszczki, uWory, uZiarno, uCien, uMakijaz, uObciecie;
+uniform float uWzSiw; // 2.0.0 generator starzenia: wzór siwienia 0 skronie, 1 pasmo nad czołem, 2 sól i pieprz
 uniform vec4 uFr;   // fryzura, dlugosc, gestosc, boki
 uniform vec4 uLin;  // linia, zakola, lysina, opaska
 uniform vec4 uZar;  // styl zarostu, dlugosc, cien po goleniu, gładko (wybór „Bez zarostu”)
@@ -293,7 +294,9 @@ void main(){
   float wlKropki = mix(0.6, 1.0, szum(p * 450.0)) * mix(0.75, 1.0, szum(p * 120.0));
   float pokrycie = wl * mix(1.0, wlKropki * (0.55 + 0.4 * gestW), krotkie) * mix(gestW, 1.0, 0.35);
   // siwienie: skronie najpierw, potem całość
-  float siw = clamp(uSiwizna * (1.0 + bok * 0.9) - (1.0 - smoothstep(0.0, 0.5, uSiwizna)) * 0.1, 0.0, 1.0);
+  float bokS = uWzSiw < 0.5 ? bok * 0.9 : uWzSiw < 1.5 ? bok * 0.3 : 0.0;
+  float pasmoS = uWzSiw > 0.5 && uWzSiw < 1.5 ? (1.0 - smoothstep(10.0, 24.0, abs(degrees(az) - 6.0))) * smoothstep(0.15, 0.55, el) * smoothstep(0.0, 0.12, uSiwizna) * 0.75 : 0.0;
+  float siw = clamp(uSiwizna * (1.0 + bokS) + pasmoS - (1.0 - smoothstep(0.0, 0.5, uSiwizna)) * 0.1, 0.0, 1.0);
   float pasma = szum(p * vec3(520.0, 520.0, 140.0) + vec3(az * 4.0)) * 0.7 + szum(p * 90.0) * 0.3;
   if (fr > 3.5 && fr < 4.5) pasma = smoothstep(0.25, 0.75, szum(p * 260.0)) * 0.75 + szum(p * 600.0) * 0.25;
   if (fr > 4.5 && fr < 5.5) pasma = smoothstep(0.2, 0.9, abs(sin(az * 30.0 + szum(p * 90.0) * 3.0))) * 0.75 + szum(p * 500.0) * 0.25;
@@ -520,7 +523,7 @@ export function materialSkory(): THREE.ShaderMaterial {
     vertexShader: VS, fragmentShader: FS_SKORA, side: THREE.DoubleSide,
     uniforms: {
       tA: { value: texA }, tB: { value: texB }, uSkora: { value: new THREE.Color() }, uWlosy: { value: new THREE.Color() }, uOpaska: { value: new THREE.Color() },
-      uWiek: { value: 25 }, uSiwizna: { value: 0 }, uRum: { value: 0.3 }, uOpal: { value: 0 }, uPiegi: { value: 0 }, uPlamy: { value: 0 }, uZmarszczki: { value: 0 },
+      uWiek: { value: 25 }, uWzSiw: { value: 0 }, uSiwizna: { value: 0 }, uRum: { value: 0.3 }, uOpal: { value: 0 }, uPiegi: { value: 0 }, uPlamy: { value: 0 }, uZmarszczki: { value: 0 },
       uWory: { value: 0 }, uZiarno: { value: 0 }, uCien: { value: 0 }, uMakijaz: { value: 0 }, uObciecie: { value: -1 },
       uFr: { value: new THREE.Vector4() }, uLin: { value: new THREE.Vector4() }, uZar: { value: new THREE.Vector4() }, uBrwi: { value: new THREE.Vector4() }, uBrwiPrz: { value: 0.01 },
       uPiep: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uBlizna: { value: new THREE.Vector4() },
@@ -690,7 +693,7 @@ export function ustawMaterialSkory(m: THREE.ShaderMaterial, p: ParametryTwarzy) 
   (u.uSkora.value as THREE.Color).setRGB(p.skora[0], p.skora[1], p.skora[2]);
   (u.uWlosy.value as THREE.Color).setRGB(p.wlosy[0], p.wlosy[1], p.wlosy[2]);
   (u.uOpaska.value as THREE.Color).setRGB(p.kolorOpaski[0], p.kolorOpaski[1], p.kolorOpaski[2]);
-  u.uWiek.value = p.wiek; u.uSiwizna.value = p.siwizna; u.uRum.value = p.rumieniec; u.uOpal.value = p.opalenizna; u.uPiegi.value = p.piegi; u.uPlamy.value = p.plamy;
+  u.uWiek.value = p.wiek; u.uWzSiw.value = p.wzorSiwienia ?? 0; u.uSiwizna.value = p.siwizna; u.uRum.value = p.rumieniec; u.uOpal.value = p.opalenizna; u.uPiegi.value = p.piegi; u.uPlamy.value = p.plamy;
   u.uMakijaz.value = p.plec === "K" ? 0.35 + p.ziarno * 0.5 : 0;
   u.uZmarszczki.value = p.zmarszczki; u.uWory.value = p.wory; u.uZiarno.value = p.ziarno;
   { const a = p.starzenie, z = p.zmarszczki; // generator starzenia (starsze parametry bez pola — przybliżenie z dawnych wartości)

@@ -7,6 +7,8 @@ import type { StanGry, Zawodnik } from "./types";
 import { jezykZawodnika, PO_JEZYKU, polski, rozumienie, type Kat } from "./jezyki";
 import { imieINazwisko } from "./odmiana";
 import { czKlubu } from "./audyt2026/rodzaj";
+import { przemowaTrenera, reakcjaSzatni } from "./generatorRozmow/przemowy"; // łatka 2.0.1: mowa i reakcje z generatora rozmów (oba tryby)
+import { tekstRozmowy } from "./generatorRozmow/rejestr";
 import { kontrolaOchraniaczy } from "./kompletMeczowy/kontrolaOchraniaczy"; // łatka 1.4: kontrola ochraniaczy przed meczem
 
 export type MowaPrzed = "motywacja" | "spokoj" | "taktyka" | "kibice" | "presja" | "kapitan";
@@ -88,6 +90,12 @@ export function rozmowySzatni(s: StanGry, m: MeczLive, etap: "przebranie" | "wyj
     else if (k.faworyt) dodaj(kap, "Wszyscy myślą, że to będzie spacer. Nie będzie — szanujemy rywala i robimy swoje.");
     if (mlody) dodaj(mlody, "Dam z siebie wszystko.");
   }
+  // łatka 2.0.1: pełna rozmowa w szatni unikalna w zapisie — przy kolizji didaskalia z ramą kontekstową (miejsce, pora, tabela)
+  try {
+    const pelny = out.map((q) => q.tekst).join("\n");
+    const w = tekstRozmowy(s, "przemowaPrzed", `szatnia|${etap}|${s.sezon}|${s.kolejka}|${moj(m).klubId}`, pelny);
+    if (w.rama && out[0]) out.unshift({ id: out[0].id, tekst: `(${w.tekst.slice(0, w.tekst.length - pelny.length).trim()})` });
+  } catch { /* bez strażnika */ }
   return out;
 }
 
@@ -134,6 +142,12 @@ export function mowaPrzedMeczem(s: StanGry, m: MeczLive, t: MowaPrzed, opcje?: {
   const opis = opis0 + opisRoz;
   m.komentarz.unshift({ min: "0'", typ: "taktyka", tekst: `🗣 Szatnia przed meczem: „${MOWY_PRZED[t].nazwa}”. ${opis}` });
   m.przedmecz = { ...(m.przedmecz ?? {}), mowa: t };
+  // łatka 2.0.1: słowa trenera i reakcje szatni składa wspólny generator rozmów (unikalne w zapisie); skutki bez zmian
+  try {
+    tekst = przemowaTrenera(s, { rodzaj: "przed", typ: t, klubId: moj(m).klubId, rywalId: rywal(m).klubId, uSiebie: k.uSiebie, derby: opcje?.derby, underdog: k.underdog, faworyt: k.faworyt, formacja: s.taktyka.formacja, pressing: s.taktyka.pressing, kapitan: kap });
+    const nastr = e >= 0.03 ? "plus" : e >= 0 ? "zero" : "minus";
+    reakcje.forEach((r, i) => { if (!r.kat && !r.tekst.startsWith("Na trzy!")) r.tekst = reakcjaSzatni(s, nastr, `${tekst.length}|${r.id}|${i}|${s.kolejka}|${s.sezon}`); });
+  } catch { /* zostaje tekst bazowy */ }
   return { efekt: e, opis, tekst, reakcje };
 }
 

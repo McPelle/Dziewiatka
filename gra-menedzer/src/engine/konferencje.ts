@@ -6,6 +6,9 @@ import { jestDerby } from "./derby";
 import { odm, szansa, tasuj, wybierz } from "./losuj";
 import { ostatnioPytane, pytanieWyniku, ubierzKonferencje, watkiDodatkowe, type Dziennikarz, type PytanieKonfG } from "./generatorRozmow/konferencja";
 import { tabelaLigi } from "./swiat";
+import { tekstRozmowy } from "./generatorRozmow/rejestr"; // łatka 2.0.1: strażnik unikalności konferencji
+import { losZ } from "./generatorRozmow/los";
+import { popraw } from "./generatorRozmow/gramatyka";
 import type { StanGry, Wynik } from "./types";
 import { jezykZawodnika, NAZWA_JEZYKA, polski, tlumaczDla } from "./jezyki";
 
@@ -14,8 +17,15 @@ export interface PytanieKonf { kontekst: string; pytanie: string; opcje: OpcjaKo
 
 /** Pakiet konferencji po „ubraniu” przez generator: redakcja = redakcja pierwszego pytającego (tylko fikcyjne tytuły). */
 function pakiet(s: StanGry, typ: "przed" | "po", pyt: PytanieKonf[], d: { rywalId?: string } = {}): { media: string; pytania: PytanieKonf[] } {
+  // łatka 2.0.1: konferencję w całości składa generator rozmów (scena, dziennikarze, pytania z faktami, parafrazy odpowiedzi,
+  // zamknięcie) z ziarna zapisu; strażnik unikalności odrzuca pełny tekst, który już padł, i losuje kolejny wariant
   let pytania = pyt;
-  try { pytania = ubierzKonferencje(s, typ, pyt as PytanieKonfG[], d) as PytanieKonf[]; } catch (e) { console.warn("Generator konferencji — pomijam", e); }
+  const ziarno = `konf|${typ}|${s.mojKlub}|${s.sezon}|${(s as { licznikDni?: number }).licznikDni ?? 0}|${s.kolejka}|${d.rywalId ?? ""}`;
+  const pelny = (x: PytanieKonf[]) => x.map((p) => [p.scena ?? "", p.pytanie, ...p.opcje.map((o) => `${o.tekst} ${o.odzew ?? ""}`)].join(" ")).join("\n");
+  try {
+    const w = tekstRozmowy(s, "konferencja", ziarno, (proba) => { pytania = ubierzKonferencje(s, typ, pyt as PytanieKonfG[], d, losZ(`${ziarno}|${proba}`)) as PytanieKonf[]; return pelny(pytania); }, { max: 10 });
+    if (w.rama && pytania.length) pytania = [{ ...pytania[0], scena: popraw(`${w.tekst.slice(0, w.tekst.length - pelny(pytania).length).trim()} ${pytania[0].scena ?? ""}`) }, ...pytania.slice(1)];
+  } catch (e) { console.warn("Generator konferencji — pomijam", e); pytania = pyt; }
   return { media: pytania[0]?.dziennikarz?.redakcja ?? "prasa", pytania };
 }
 

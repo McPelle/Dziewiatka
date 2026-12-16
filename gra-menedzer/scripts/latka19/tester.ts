@@ -2,13 +2,13 @@
 //  1. dane: relacja symetryczna, brak sprzeczności zgoda+kosa, tylko pierwsze drużyny (żadnych rezerw), nazwy grup na flagach
 //     prawdziwe (z danych) i neutralne (nigdy grupy chuligańskie, zero zakazanych słów);
 //  2. wpływ na mecz: kategoria, ryzyko, policja i stewardzi (ludzie świata), frekwencja i sektory — zgoda vs zwykły vs kosa;
-//  3. pełna kolejka silnika w OBU trybach (kariera menedżera i kariera zawodnika — ten sam świat, to samo ziarno):
-//     te same wpisy o meczu kosy / zgody, te same liczniki i ten sam stan;
+//  3. pełna kolejka silnika w OBU trybach: prawdziwa kariera zawodnika (kreator 2.0) i widok menedżera tego samego świata
+//     krok w krok (każdy dzień z tym samym ziarnem): te same wpisy o meczu kosy / zgody, te same liczniki i ten sam stan;
 //  4. transfer do klubu z kosą: transparent, gwizdy przy meczu tych klubów; transfer bez kosy — nic;
 //  5. determinizm (dwa przebiegi z tym samym ziarnem), zapis i wczytanie, migracja starego i uszkodzonego zapisu;
 //  6. jeden silnik: moduł nie zna trybu gry; wołany ze wspólnych punktów silnika.
 //   npx tsx scripts/latka19/tester.ts
-import { swiat, paraWSwiecie, kolejkaZRelacja } from "./scenariusz"; // (ładuje środowisko testów jako pierwsze)
+import { swiat, swiatKariery, paraWSwiecie, kolejkaZRelacja } from "./scenariusz"; // (ładuje środowisko testów jako pierwsze)
 import fs from "node:fs"; import path from "node:path";
 import { zapewnijLudziKlubu } from "../../src/engine/ludzieSwiata";
 import { planZabezpieczenia, ryzykoIncydentow } from "../../src/engine/bezpieczenstwo";
@@ -59,7 +59,7 @@ function sekcjaDane() {
 // ——— 2. wpływ na mecz (funkcje silnika) ———
 function sekcjaWplyw() {
   console.log("\n2. Wpływ relacji na mecz (kategoria, służby, frekwencja, sektory)");
-  const s = swiat(1901, false);
+  const s = swiat(1901);
   const kosa = paraWSwiecie(s, "kosa"), zgoda = paraWSwiecie(s, "zgoda");
   ok(!!kosa && !!zgoda, `w świecie gry są pary z danych: kosa ${kosa ? s.kluby[kosa[0]].nazwa + " – " + s.kluby[kosa[1]].nazwa : "—"}, zgoda ${zgoda ? s.kluby[zgoda[0]].nazwa + " – " + s.kluby[zgoda[1]].nazwa : "—"}`);
   if (!kosa || !zgoda) return;
@@ -99,12 +99,12 @@ function sekcjaWplyw() {
 function sekcjaTryby() {
   console.log("\n3. Mecz z kosą i mecz przyjaźni — pełna kolejka silnika w obu trybach");
   for (const typ of ["kosa", "zgoda"] as const) {
-    const m = kolejkaZRelacja("menedzer", typ), z = kolejkaZRelacja("zawodnik", typ);
-    ok(m.zagrany && z.zagrany, `${typ}: kolejka rozegrana w obu trybach`);
+    const { m, z, rozne, dni } = kolejkaZRelacja(typ);
+    ok(m.zagrany && z.zagrany, `${typ}: kolejka rozegrana w obu trybach (prawdziwa kariera zawodnika, ${dni} dni krok w krok)`);
     ok(m.kat === (typ === "kosa" ? 3 : 1) && z.kat === m.kat, `${typ}: kategoria meczu ${m.kat} w obu trybach`);
     const znak = typ === "kosa" ? /Kategoria meczu: mecz podwyższonego ryzyka/ : /Mecz przyjaźni/;
     ok(m.teksty.some((t) => znak.test(t)), `${typ}: wpis w skrzynce (${(m.teksty.find((t) => znak.test(t)) ?? "brak").slice(0, 110)}…)`);
-    ok(JSON.stringify(m.teksty) === JSON.stringify(z.teksty) && m.stan === z.stan, `${typ}: te same wpisy (${m.teksty.length}) i ten sam stan relacji w karierze menedżera i zawodnika`);
+    ok(JSON.stringify(m.teksty) === JSON.stringify(z.teksty) && m.stan === z.stan && rozne === 0, `${typ}: te same wpisy (${m.teksty.length}) i ten sam stan relacji w karierze menedżera i zawodnika`);
     ok(m.teksty.every((t) => !ZAKAZANE.test(t)), `${typ}: wpisy bez zakazanych słów`);
     const st = JSON.parse(m.stan || "{}");
     ok(typ === "kosa" ? st.mecze?.kosy >= 1 : st.mecze?.zgody >= 1, `${typ}: licznik meczów w stanie (${m.stan.slice(0, 80)})`);
@@ -115,7 +115,7 @@ function sekcjaTryby() {
 function sekcjaTransfer() {
   console.log("\n4. Transfer do klubu z kosą — reakcja kibiców");
   for (const tryb of ["menedzer", "zawodnik"] as const) {
-    const s = swiat(1977, tryb === "zawodnik");
+    const s = swiatKariery(1977, tryb); // kariera zawodnika: prawdziwa (kreator 2.0), ten sam klub co menedżer
     const moj = s.kluby[s.mojKlub];
     const inny = Object.values(s.kluby).find((k) => k && !k.rezerwaDla && k.id !== moj.id && k.poziom === moj.poziom)!;
     const trzeci = Object.values(s.kluby).find((k) => k && !k.rezerwaDla && k.id !== moj.id && k.id !== inny.id && !relacjaKlubow(s, moj.id, k.id))!;
@@ -140,7 +140,7 @@ function sekcjaZapis() {
   console.log("\n5. Determinizm, zapis i wczytanie, migracja");
   const a = kolejkaZRelacja("menedzer", "kosa"), b = kolejkaZRelacja("menedzer", "kosa");
   ok(a.stan === b.stan && JSON.stringify(a.teksty) === JSON.stringify(b.teksty), "ten sam przebieg dwa razy = te same wpisy i stan (determinizm)");
-  const s = swiat(1999, false);
+  const s = swiat(1999);
   const kosa = paraWSwiecie(s, "kosa")!;
   const p1 = JSON.stringify(profilKibicowMeczu(s, kosa[0], kosa[1])), p2 = JSON.stringify(profilKibicowMeczu(s, kosa[0], kosa[1]));
   ok(p1 === p2, "profil meczu deterministyczny (ludzie świata, transparent)");

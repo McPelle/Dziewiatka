@@ -108,7 +108,7 @@ export function migrujTrening(s: StanGry): void {
   }
 }
 /** Najważniejsza umiejętność dawnej grupy atrybutów (migracja treningu indywidualnego). */
-const GLOWNA_GRUPY: Record<string, CelTreningu> = { br: "ref", obr: "odb", czy: "ust", pod: "podK", dry: "dryb", str: "wyk", szy: "szyb", fiz: "sila", prz: "przyw" };
+export const GLOWNA_GRUPY: Record<string, CelTreningu> = { br: "ref", obr: "odb", czy: "ust", pod: "podK", dry: "dryb", str: "wyk", szy: "szyb", fiz: "sila", prz: "przyw" };
 
 /** Usuwa wpisy zawodników, którzy odeszli z klubu (transfer, koniec kariery). */
 export function sprzatnijTrening(s: StanGry): void {

@@ -8,10 +8,12 @@
 //     tylko przy podwyższonym ryzyku;
 //  4. mecze zgodowe: wsparcie zgody gości, wspólny doping, układy trójstronne;
 //  5. UEFA: grzywny w euro, zamknięta trybuna i zakaz wyjazdu (tylko za zdarzenia, bez treści przewinień);
-//  6. parytet trybów (ten sam świat i ziarno — ten sam stan trybun) i determinizm (osobny proces), zapis i wczytanie, migracja;
+//  6. parytet trybów: prawdziwa kariera zawodnika (kreator 2.0) i widok menedżera tego samego świata krok w krok przez N sezonów
+//     (każdy dzień i przełom z tym samym ziarnem — ten sam stan trybun); determinizm (osobny proces), zapis i wczytanie, migracja;
 //  7. jeden silnik: moduł nie zna trybu, brak Math.random, wspólne punkty wywołań, ludzie z ludzi świata, bez kopii prawdziwej oprawy.
 //   npx tsx scripts/latka110/tester.ts [--sezony 2]
-import { swiat } from "../latka19/scenariusz"; // (ładuje środowisko testów jako pierwsze)
+import { swiat, swiatKariery } from "../latka19/scenariusz"; // (ładuje środowisko testów jako pierwsze)
+import { krokWKrok, type Krok } from "../parytet-trybow/krokWKrok";
 import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process"; import { createHash } from "node:crypto";
 import { dalejDzien } from "../../src/engine/dzien";
 import { nowySezon } from "../../src/engine/sezon";
@@ -39,8 +41,8 @@ const lp = (n: number, a: string, b: string, c: string) => `${n} ${n === 1 ? a :
 const SKALA = { "mała": 1, "średnia": 2, "duża": 3, "wielka": 4 } as const;
 
 /** Przebieg: N pełnych sezonów prawdziwego silnika (wszystkie ligi), migawki stanu trybun na koniec każdego sezonu. */
-function przebieg(ziarno: number, zawodnik: boolean, sezony: number, migawki?: (s: StanGry, i: number) => void): StanGry {
-  let s = swiat(ziarno, zawodnik);
+function przebieg(ziarno: number, sezony: number, migawki?: (s: StanGry, i: number) => void): StanGry {
+  let s = swiat(ziarno);
   for (let i = 0; i < sezony; i++) {
     let d = 0; while (!s.koniecSezonu && d < 420) { dalejDzien(s); d++; }
     migawki?.(s, i);
@@ -52,7 +54,7 @@ function przebieg(ziarno: number, zawodnik: boolean, sezony: number, migawki?: (
 const haszStanu = (s: StanGry) => (zapewnijTrybuny(s), createHash("sha1").update(JSON.stringify({ t: s.trybunyKibicow, w: s.wedrujacaOprawa })).digest("hex")); // po zapewnijTrybuny: liczniki nowego sezonu wyzerowane tak samo w każdym przebiegu
 
 if (argv.includes("--hasz")) { // proces pomocniczy (parytet i determinizm): ten sam przebieg w świeżym procesie
-  const s = przebieg(+arg("ziarno", "110"), arg("tryb", "menedzer") === "zawodnik", SEZONY);
+  const s = przebieg(+arg("ziarno", "110"), SEZONY);
   console.log(`HASZ ${haszStanu(s)}`);
   process.exit(0);
 }
@@ -62,7 +64,7 @@ function sekcjaSezony(): StanGry {
   console.log(`1. ${SEZONY} ${SEZONY === 1 ? "sezon" : "sezony"} prawdziwego silnika (wszystkie ligi świata)`);
   const per: { sezon: number; T: StanTrybun; mecze: { kd: string; kg: string; poziom: number; kosa: boolean }[] }[] = [];
   const t0 = process.hrtime.bigint(); // (Date jest w testach zamrożony)
-  const s = przebieg(110, false, SEZONY, (s) => {
+  const s = przebieg(110, SEZONY, (s) => {
     const mecze: (typeof per)[number]["mecze"] = [];
     for (const l of s.ligi) for (const kol of l.terminarz) for (const [a, b] of kol) {
       if (!s.kluby[a] || !s.kluby[b]) continue;
@@ -119,7 +121,7 @@ function sekcjaSezony(): StanGry {
 // ——— 2. oprawy w trzech ligach przez 3 sezony ———
 function sekcjaOprawy() {
   console.log("\n2. Oprawy — Ekstraklasa, III liga, klasa B przez 3 sezony (0 powtórzonych projektów)");
-  const s = swiat(1101, false);
+  const s = swiat(1101);
   const ligi = [s.ligi[0], s.ligi.find((l) => s.kluby[l.kluby[0]]?.poziom === 4)!, s.ligi[s.ligi.length - 1]];
   const hasze: string[] = []; const skale: Record<number, number[]> = {}; const zle: string[] = []; let pirot = 0, pirotKary = 0, n = 0;
   for (let sez = 0; sez < 3; sez++) {
@@ -230,14 +232,27 @@ function sekcjaUefa(s: StanGry) {
 function sekcjaParytet(sm: StanGry, hm: string) {
   console.log("\n6. Parytet trybów, determinizm, zapis i migracja");
   // każdy przebieg w osobnym, świeżym procesie (jak parytet-trybow): bez wpływu pamięci podręcznych modułów innych przebiegów
-  const wProcesie = (tryb: string) => {
+  const wProcesie = () => {
     try {
-      const out = execFileSync(path.join(GRA, "node_modules/.bin/tsx"), [__filename, "--hasz", "--tryb", tryb, "--sezony", String(SEZONY), "--ziarno", "110"], { cwd: GRA, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+      const out = execFileSync(path.join(GRA, "node_modules/.bin/tsx"), [__filename, "--hasz", "--sezony", String(SEZONY), "--ziarno", "110"], { cwd: GRA, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
       return out.split("\n").find((l) => l.startsWith("HASZ "))?.slice(5) ?? "";
     } catch (e) { return `błąd: ${(e as Error).message.slice(0, 80)}`; }
   };
-  const hz = wProcesie("zawodnik"), hp = wProcesie("menedzer");
-  ok(hz === hm, `kariera zawodnika i menedżera: ten sam stan trybun i wędrującej oprawy po ${SEZONY} ${SEZONY === 1 ? "sezonie" : "sezonach"} (${hm.slice(0, 10)} / ${hz.slice(0, 10)})`);
+  // parytet: prawdziwa kariera zawodnika i widok menedżera tego samego świata — każdy dzień i przełom sezonu z tym samym ziarnem
+  // (osobne przebiegi rozchodzą się losowaniami treningu drużyny gracza, więc porównujemy krok w krok — scripts/parytet-trybow/krokWKrok.ts)
+  const z = swiatKariery(110, "zawodnik");
+  let sezonow = 0, poPrzelomie = false;
+  const plan = (x: StanGry): Krok | null => {
+    if (poPrzelomie) { poPrzelomie = false; return sezonow < SEZONY ? "dzien" : null; }
+    if (x.koniecSezonu) { sezonow++; poPrzelomie = true; return "przelom"; }
+    return "dzien";
+  };
+  // każdy krok porównany; różnica dopuszczalna tylko w kroku, w którym kariera zawodnika zużyła inną liczbę losowań (gałęzie trybu:
+  // kadra i rynek klubu gracza jak klub AI, trening 1:1) przed meczami tła — wyniki meczów świata różnią się wtedy losem, nie funkcją
+  const k = krokWKrok(z, plan, 110000, (x) => JSON.stringify({ t: x.trybunyKibicow, w: x.wedrujacaOprawa }), { losZgodny: true });
+  ok(!!z.karieraZawodnika?.wersja && k.rozne === 0 && sezonow === SEZONY && k.zgodneZmiany >= 5 * SEZONY && (z.trybunyKibicow?.zdarzenia.length ?? 0) > 0,
+    `kariera zawodnika (kreator 2.0, ${z.kluby[z.mojKlub].nazwa}) i menedżer krok w krok przez ${SEZONY} ${SEZONY === 1 ? "sezon" : "sezony"}: ten sam stan trybun i wędrującej oprawy (${k.kroki} kroków, ${k.zmian} ze zmianą, identycznych ${k.zgodneZmiany}, różnica przy innym strumieniu losowań ${k.innyLos}; zdarzeń ${z.trybunyKibicow?.zdarzenia.length ?? 0})${k.gdzie.length ? `; różnice: ${k.gdzie.join(", ")}` : ""}`);
+  const hp = wProcesie();
   ok(hp === hm, `determinizm: ten sam przebieg w osobnym procesie daje ten sam stan (${hp.slice(0, 10)})`);
   const w = zapisZTekstu(JSON.stringify(sm));
   ok(JSON.stringify(w.trybunyKibicow) === JSON.stringify(sm.trybunyKibicow) && JSON.stringify(w.wedrujacaOprawa) === JSON.stringify(sm.wedrujacaOprawa), "zapis i wczytanie: stan trybun i trasa bez zmian");

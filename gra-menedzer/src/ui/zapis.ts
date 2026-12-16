@@ -1,4 +1,5 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
+import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
 import { rozstrzygnijKolnierzeSwiata } from "./kolnierzeSwiata";
 import { stanKlubowUefa } from "../engine/klubyUefa/rynek";
@@ -55,9 +56,14 @@ import { migrujWizerunki, zEksportemWizerunkow } from "./wizerunek";
 import { migrujKsiegeFinansow } from "../engine/ksiegaFinansow/migracja";
 import { migrujTrudnosc } from "../engine/trudnosc/stan";
 import { odmowaJednegoZapisu, oznaczJedenZapis, slotJednegoZapisu } from "./trudnosc/jedenZapis";
+import { migrujKarieraZawodnika } from "../engine/karieraZawodnika/migracja";
 
 const KLUCZ = "menedzer-zapis-1";
 const KLUCZ_KOPII = "menedzer-zapis-1-kopia"; // kopia zapasowa autozapisu (co 10. zapis)
+// Łatka 2.0.0 — kariera zawodnika ma OSOBNE klucze (autozapis, kopia, sloty): zapis zawodnika nigdy nie nadpisze kariery menedżera.
+const KLUCZ_KZ = "zawodnik-zapis-1";
+const KLUCZ_KZ_KOPII = "zawodnik-zapis-1-kopia";
+const jestKZ = (s: StanGry | null | undefined) => !!s?.karieraZawodnika;
 
 // ——— Magazyn ———
 // Na webie localStorage ma tylko ~5 MB, a zapis kariery waży ok. 2–3 MB → drugi zapis się nie mieścił (błąd „Zapisz grę”).
@@ -202,12 +208,12 @@ export function zapisz(s: StanGry): Promise<void> {
   if (_wToku) { _nastepny = s; return _wToku; }
   const jeden = async (st: StanGry) => {
     try {
-      const k = st.kluby[st.mojKlub];
-      try { if (k) window.localStorage.setItem("dz_meta", JSON.stringify({ nazwa: k.nazwa, herb: k.herb, liga: st.ligi[k.poziom - 1]?.nazwa ?? "", sezon: st.sezon })); } catch { /* */ }
+      const k = st.kluby[st.mojKlub]; const kz = jestKZ(st);
+      try { if (k) window.localStorage.setItem(kz ? "dz_meta_kz" : "dz_meta", JSON.stringify({ nazwa: kz ? metaNazwaKZ(st) : k.nazwa, herb: k.herb, liga: st.ligi[k.poziom - 1]?.nazwa ?? "", sezon: st.sezon })); } catch { /* */ }
       const t = JSON.stringify(st);
-      await wstaw(KLUCZ, t);
-      oznaczJedenZapis(st); // trudnosc: Legendarny „jeden zapis” — najdalszy dzień kariery
-      if (stanAutozapisu.zapisow++ % 10 === 0) await wstaw(KLUCZ_KOPII, t).catch(() => {});
+      await wstaw(kz ? KLUCZ_KZ : KLUCZ, t); // kariera zawodnika — własny klucz (2.0.0)
+      if (!kz) oznaczJedenZapis(st); // trudnosc: Legendarny „jeden zapis” — najdalszy dzień kariery
+      if (stanAutozapisu.zapisow++ % 10 === 0) await wstaw(kz ? KLUCZ_KZ_KOPII : KLUCZ_KOPII, t).catch(() => {});
       stanAutozapisu.ostatniOk = Date.now(); stanAutozapisu.bledyZRzedu = 0; stanAutozapisu.ostatniBlad = "";
     } catch (e) {
       // autozapis nieudany — gra działa dalej; ręczny zapis zgłosi błąd
@@ -232,12 +238,21 @@ export async function usunZapis() {
 // ——— Wiele zapisów (sloty) — „Zapisz grę” / „Wczytaj grę” ———
 const INDEKS = "menedzer-sloty";
 const SLOT = (id: string) => "menedzer-slot-" + id;
+const INDEKS_KZ = "zawodnik-sloty"; // 2.0.0: sloty kariery zawodnika — osobny indeks i klucze
+const SLOT_KZ = (id: string) => "zawodnik-slot-" + id;
+function metaNazwaKZ(s: StanGry): string {
+  const z = s.karieraZawodnika ? s.zawodnicy?.[s.karieraZawodnika.zawodnikId] : undefined;
+  return z ? `${z.imie} ${z.nazwisko} (${s.kluby?.[s.mojKlub]?.nazwa ?? ""})` : "Kariera zawodnika";
+}
 
 export type MetaZapisu = { id: string; nazwa: string; liga: string; sezon: number; kiedy: number; trener?: string; rozmiarKB?: number };
 
-export async function listaZapisow(): Promise<MetaZapisu[]> {
+export async function listaZapisow(): Promise<MetaZapisu[]> { return listaZ(INDEKS); }
+/** 2.0.0: lista slotów kariery zawodnika (osobna od zapisów menedżera). */
+export async function listaZapisowZawodnika(): Promise<MetaZapisu[]> { return listaZ(INDEKS_KZ); }
+async function listaZ(indeks: string): Promise<MetaZapisu[]> {
   try {
-    const t = await pobierz(INDEKS);
+    const t = await pobierz(indeks);
     const arr = t ? (JSON.parse(t) as MetaZapisu[]) : [];
     return arr.sort((a, b) => b.kiedy - a.kiedy);
   } catch {
@@ -248,13 +263,13 @@ export async function listaZapisow(): Promise<MetaZapisu[]> {
 /** Zapisuje bieżący stan do slotu. Bez `id` nadpisuje slot tej kariery (s.slotId), a gdy go nie ma — tworzy nowy.
  *  `nowy: true` wymusza nowy slot. Zwraca metę albo rzuca czytelny błąd. */
 export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: string } = {}): Promise<MetaZapisu> {
-  const klub = s.kluby?.[s.mojKlub];
-  const id = slotJednegoZapisu(s) ?? opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now())); // „jeden zapis” — zawsze ten sam slot
+  const klub = s.kluby?.[s.mojKlub]; const kz = jestKZ(s);
+  const id = (kz ? null : slotJednegoZapisu(s)) ?? opcje.id ?? (!opcje.nowy && s.slotId ? s.slotId : String(Date.now())); // „jeden zapis” — zawsze ten sam slot
   s.slotId = id;
   const json = JSON.stringify(s);
   const meta: MetaZapisu = {
     id,
-    nazwa: klub?.nazwa ?? "Kariera",
+    nazwa: kz ? metaNazwaKZ(s) : klub?.nazwa ?? "Kariera",
     liga: s.ligi?.[(klub?.poziom ?? 1) - 1]?.nazwa ?? "",
     sezon: s.sezon,
     kiedy: Date.now(),
@@ -262,10 +277,10 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
     rozmiarKB: Math.round(json.length / 1024),
   };
   try {
-    await wstaw(SLOT(meta.id), json);
-    const lista = (await listaZapisow()).filter((x) => x.id !== meta.id);
+    await wstaw(kz ? SLOT_KZ(meta.id) : SLOT(meta.id), json); // kariera zawodnika — osobne sloty (2.0.0)
+    const lista = (await (kz ? listaZapisowZawodnika() : listaZapisow())).filter((x) => x.id !== meta.id);
     lista.unshift(meta);
-    await wstaw(INDEKS, JSON.stringify(lista));
+    await wstaw(kz ? INDEKS_KZ : INDEKS, JSON.stringify(lista));
   } catch (e) {
     throw new Error(`Nie udało się zapisać gry (${e instanceof Error ? e.message : "brak miejsca w pamięci przeglądarki"}). Spróbuj usunąć stare zapisy albo użyj „Eksportuj do pliku”.`);
   }
@@ -312,7 +327,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("kibice — relacje", () => { zapewnijKibiceRelacji(s); });
   krok("kibice — trybuny", () => { zapewnijTrybuny(s); }); // łatka 1.10: hasze opraw, rejestr zdarzeń i kar, sankcje UEFA; dawna wędrująca oprawa → wersja 2 (historia trasy) // łatka 1.9: recydywa kar, transfery do klubów z kosą (stary zapis — czysty stan, uszkodzony — naprawiony)
   krok("ludzie świata", () => { zapewnijLudziSwiata(s); }); // łatka 1.6.7: trwali kibice, stewardzi, policja, dziennikarze, prezesi (stare zapisy — obsadzeni z tożsamości rozmów i życia klubu); PRZED „dna”
-  krok("dna", () => { zapewnijDna(s as any); }); // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
+  krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   krok("budowa", () => { zapewnijBudowe(s); }); // wzrost i waga każdej osoby: prawdziwe (Imię Nazwisko|data → |klub: → |sedzia), reszta z DNA
   krok("talenty", () => { zapewnijTalenty(s); }); // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
   krok("biografie", () => { zapewnijBiografie(s); }); // generatorKarier: biografie zawodników (stare zapisy)
@@ -342,6 +357,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("księga finansów", () => { migrujKsiegeFinansow(s); }); // engine/ksiegaFinansow: księga kategorii finansów — start z kasy i znanych sum sezonu (sponsorzy, sklep)
   krok("poziom trudności", () => { migrujTrudnosc(s); }); // engine/trudnosc (#1159): dawny „normalny” → „Średni” (też profile hot-seat), stan historii poziomu
   krok("kołnierze świata", () => { rozstrzygnijKolnierzeSwiata(s.kluby); }); // ui/kolnierzeSwiata (1.4.2): kluby spoza rejestru — unikalne kołnierze w świecie (stare zapisy bez Klub.kolnierzSol)
+  krok("kariera zawodnika", () => { migrujKarieraZawodnika(s); }); // 2.0.0: tryb „kariera zawodnika” (brak pola = menedżer, bez zmian)
   return s;
 }
 
@@ -362,6 +378,31 @@ export async function wczytajSlot(id: string): Promise<StanGry | null> {
     return null;
   }
 }
+
+// ——— 2.0.0: kariera zawodnika — autozapis i sloty pod osobnymi kluczami ———
+/** Autozapis kariery zawodnika (null = brak). Zapisuje go `zapisz(s)` (rozpoznaje tryb po s.karieraZawodnika). */
+export async function wczytajKarieraZawodnika(): Promise<StanGry | null> {
+  await wczytajDaneGry();
+  for (const k of [KLUCZ_KZ, KLUCZ_KZ_KOPII]) {
+    try { const t = await pobierz(k); if (!t) continue; const s = przygotuj(JSON.parse(t) as StanGry); if (jestKZ(s)) return s; } catch { /* uszkodzony — kopia */ }
+  }
+  return null;
+}
+export async function wczytajSlotZawodnika(id: string): Promise<StanGry | null> {
+  await wczytajDaneGry();
+  try { const t = await pobierz(SLOT_KZ(id)); if (!t) return null; const s = przygotuj(JSON.parse(t) as StanGry); if (!jestKZ(s)) return null; s.slotId = id; return s; } catch { return null; }
+}
+export async function usunSlotZawodnika(id: string) {
+  try { await usun(SLOT_KZ(id)); await wstaw(INDEKS_KZ, JSON.stringify((await listaZapisowZawodnika()).filter((x) => x.id !== id))); } catch { /* nic */ }
+}
+export async function usunZapisZawodnika() {
+  _nastepny = null; if (_wToku) await _wToku.catch(() => {});
+  try { window.localStorage.removeItem("dz_meta_kz"); } catch { /* */ }
+  await usun(KLUCZ_KZ); await usun(KLUCZ_KZ_KOPII).catch(() => {});
+}
+export function metaMenuZawodnika(): MetaMenu | null { try { return JSON.parse(window.localStorage.getItem("dz_meta_kz") ?? "null"); } catch { return null; } }
+/** Przygotowanie (migracje) stanu z tekstu bez magazynu — testy i import. */
+export function przygotujZTekstu(t: string): StanGry { return przygotuj(JSON.parse(t) as StanGry); }
 
 export async function usunSlot(id: string) {
   try {

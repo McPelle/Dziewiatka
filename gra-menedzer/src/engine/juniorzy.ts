@@ -17,6 +17,8 @@ import { dataGry } from "./extranet";
 export const LIMIT_JUNIOROW = 30; // akademia musi obsadzić dwa zespoły: U-19 i U-17
 
 /** Kwalifikacja wiekowa do kategorii juniorskiej (rocznikowo: U-19 ≤ 19 l., U-17 ≤ 17 l.). */
+/** Najstarszy rocznik akademii: po przekroczeniu zawodnik opuszcza juniorów (wspólne dla obu trybów). */
+export const WIEK_MAKS_JUNIORA = 19;
 export function eligibleJun(z: Zawodnik, kat: "U19" | "U17"): boolean {
   return kat === "U19" ? z.wiek <= 19 : z.wiek <= 17;
 }
@@ -95,7 +97,8 @@ export function naborUlicy(s: StanGry): void {
   wiadomosc(s, komunikatOdkrycia(s, z)); // kanał: turniej, polecenie trenera szkolnego, orlik, UKS…
 }
 
-/** Co tydzień: rozwój juniorów (szybki, przyspieszany akademią). */
+/** Co tydzień: rozwój juniorów (przyspieszany akademią). 2.0.0: wcześniej 0,26/0,18 na tydzień — juniorzy rośli 12–17 OVR/rok
+ *  (15-latek z OVR 40 miał 70 w wieku 17 lat); realnie 15–17 l. ok. 4–8 OVR/rok, 18–19 l. ok. 2–5 (scripts/kariera-zawodnika/test_rozwoj_juniorow.ts). */
 export function rozwojJuniorow(s: StanGry): void {
   const k = s.kluby[s.mojKlub];
   const aN = poziomAkad(k) / 5;
@@ -106,7 +109,7 @@ export function rozwojJuniorow(s: StanGry): void {
     z.kondycja = 100;
     if (z.kontuzja > 0) z.kontuzja--;
     if (z.umiej < z.potencjal) {
-      const mn = (z.wiek <= 17 ? 0.26 : 0.18) * (0.9 + aN * 0.7) * mnoznikRozwojuTalentu(z) * mnoznikRozwojuAkademii(s, z, miesiac); // gra U-21 + szkolenie = szybko; profil talentu (wczesny/późny); akademia: certyfikat, legenda, szkoła, rodzice, dojazdy, urazy wzrostowe, sztab
+      const mn = (z.wiek <= 17 ? 0.07 : 0.045) * (0.9 + aN * 0.7) * mnoznikRozwojuTalentu(z) * mnoznikRozwojuAkademii(s, z, miesiac); // gra U-21 + szkolenie = szybko; profil talentu (wczesny/późny); akademia: certyfikat, legenda, szkoła, rodzice, dojazdy, urazy wzrostowe, sztab
       rozwinAtrybuty(z, mn * los(0.5, 1.5));
     }
   }
@@ -173,8 +176,8 @@ export function juniorzyNowySezon(s: StanGry): void {
     if (!z) { k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id); continue; }
     if ((z as { _nabor?: number })._nabor === s.sezon) continue; // nabór z tego lata — wiek już aktualny
     if (!s.wiekUr) z.wiek++; // engine/urodziny: po migracji wiek rośnie w dniu urodzin
-    rozwinAtrybuty(z, (z.wiek <= 18 ? los(2, 5) : los(0, 2)) * mnoznikRozwojuTalentu(z));
-    if (z.wiek > 19) {
+    rozwinAtrybuty(z, (z.wiek <= 18 ? los(1, 3) : los(0, 1.5)) * mnoznikRozwojuTalentu(z)); // 2.0.0: wcześniej los(2,5)/los(0,2) — razem z tygodniowym rozwojem ponad realne widełki
+    if (z.wiek > WIEK_MAKS_JUNIORA) {
       k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
       const prog = zakresUmiej(k.poziom)[0];
       if (z.umiej >= prog - 4 && !blokadaZgloszenia(s, k.id, z)) { // kadryLimity

@@ -1,4 +1,5 @@
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
+import { dodajStresTrenera } from "./historiaOsob"; // 2.0.0: stres trenera gracza → generator starzenia
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
 import { zaplanujSuperpuchar } from "./superpucharNaZywo";
 import { dopKlubu, narzKlubu, narzOsoby, dopOsoby, zKlubem, zKlubu, zZe, bierOsoby, imieINazwisko } from "./odmiana";
@@ -42,6 +43,7 @@ import { czasNaKadre, przerwaNaKadre } from "./reprezentacje";
 import { naKadrzePrzedSkladem, reprezentacjeAktywne, reprezentacjeDo, reprezentacjeNowySezon } from "./generatorReprezentacji";
 import { powolaniWInnychKlubach, wniosekOPrzelozenie } from "./generatorSwiataReprezentacji";
 import { hierarchiaKapitanow, kapitanowieNowySezon, utrwalKapitanow } from "./kapitanowie";
+import { nowySezonSzatni, poKolejceSzatni, przedKolejkaSzatni } from "./szatnia/ustalenia"; // łatka 2.0.1: szatnia i trener (oba tryby)
 import { utrudnieniaMeczu } from "./budowy";
 import { los, losInt, odm, szansa, tasuj, wybierz, wybierzWazone, zl } from "./losuj";
 import { AFILIACJE, PRZYJAZNIE } from "../data/derby";
@@ -74,6 +76,7 @@ import { asystentTaktyki } from "./generatorTaktyki"; // asystent AUTO: pełna t
 import { pogodaWDniuMeczu, gorskie, mrozne } from "./pogoda";
 import { pogodaMeczuKlubu } from "./generatorPogody";
 import { rozwinAtrybuty } from "./atrybuty";
+import { spadekWiekowy } from "./spadekWiekowy";
 import { losujUraz, nadajUraz, synchronizujUrazy } from "./urazy";
 import { kosztSztabuNaKolejke, modRozwoj, obsadzSztabKlubu, sztabNowySezon } from "./sztab";
 import { przerwaWSzatni, regeneracjaSztabu } from "./rownowaga"; // równowaga gracz ↔ AI: sztab względem standardu szczebla
@@ -599,6 +602,7 @@ export function przygotujKolejke(s: StanGry) {
     s.taktyka.sklad = [...zostaja, ...(maBR ? dop.filter((id) => s.zawodnicy[id]?.poz !== "BR") : [...(brAuto ? [brAuto] : []), ...dop.filter((id) => id !== brAuto && s.zawodnicy[id]?.poz !== "BR")])].slice(0, 11);
     s.taktyka.reczneSloty = false;
   }
+  if (s.taktyka.auto) for (const w of przedKolejkaSzatni(s)) wiadomosc(s, `🧑‍🏫 ${w}`); // 2.0.1: ustalenia z rozmów (SFG, obiecane minuty) — trener AI / asystent dotrzymuje słowa
   zapewnijBramkarza(s); // nigdy zawodnik z pola w bramce, gdy klub ma kogo powołać
   pilnujBramkarza(s); // poprawkiGracza: bramkarz w bramce, zawodnik z pola w bramce tylko świadomie, jeden bramkarz w XI
   // Przepis PZPN o młodzieżowcu: gdy po zmianach w składzie brakuje wymaganych U-21, asystent wstawia dostępnego młodzieżowca
@@ -1415,7 +1419,7 @@ export function zagrajKolejke(s: StanGry) {
     liga.wyniki[r] = wyniki;
     premieZwyciestwAmatorow(s, liga, wyniki); // łatka 1.6: premie za zwycięstwo w klasach A–C płacą też kluby AI (gracz — realia.ts #65)
     for (const m of poKolejceLigi(s, liga, r)) wiadomosc(s, m); // generatorAwansowSpadkow: walkowery i skreślenia (klasy A–C)
-    { const mw = wyniki.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub); if (mw && !mw.walkower) poMeczuWydzial(s, mw, s.ligi.indexOf(liga), r); } // walkower (z własnej winy) nie podlega protestowi // ocena sędziego, ew. protest
+    { const mw = wyniki.find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub); if (mw && !mw.walkower) poMeczuWydzial(s, mw, s.ligi.indexOf(liga), r); if (mw) { try { poKolejceSzatni(s, mw); } catch { /* relacje w szatni — bez wpływu na kolejkę */ } } } // walkower (z własnej winy) nie podlega protestowi // ocena sędziego, ew. protest
     // Passa drużyn: wygrana przedłuża serię dodatnią, porażka ujemną, remis zeruje.
     for (const w of wyniki) {
       const kd = s.kluby[w.dom], kg = s.kluby[w.gosc];
@@ -1426,6 +1430,7 @@ export function zagrajKolejke(s: StanGry) {
       // Komunikaty tylko dla mojego klubu przy progach passy.
       if (liga === mojaL && (w.dom === s.mojKlub || w.gosc === s.mojKlub)) {
         const se = s.kluby[s.mojKlub].seria ?? 0;
+        if (se <= -3 && !s.karieraZawodnika) dodajStresTrenera(s, 0.012); // 2.0.0 generator starzenia: seria porażek = stres (siwienie, zmarszczki)
         if (se === 3) wiadomosc(s, "🔥 Trzecie zwycięstwo z rzędu — drużyna złapała wiatr w żagle! Rośnie pewność siebie i frekwencja.");
         else if (se === 5) wiadomosc(s, "🔥🔥 Pięć wygranych pod rząd! O tej serii mówi cała liga.");
         else if (se === -3) wiadomosc(s, "🥶 Trzecia porażka z rzędu — szatnia spuściła głowy, trzeba przerwać tę serię.");
@@ -1463,7 +1468,11 @@ export function zagrajKolejke(s: StanGry) {
     if (gralem && s.taktyka.sklad.some((id) => s.zawodnicy[id] && jestMlodziezowcem(s.zawodnicy[id]))) s.mlodziezoweWystepy = (s.mlodziezoweWystepy ?? 0) + 1; }
   liczXIKolejki(s, mojaL, przedMecze, r + 1);
   uzgodnij(s, "inne", "kolejka-srodek");
-  if (moznaPuchar(s) && s.puchar && s.puchar.grano !== s.sezon * 100 + s.kolejka) { rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka; } // (zwykle już rozegrana w środę)
+  if (moznaPuchar(s) && s.puchar && s.puchar.grano !== s.sezon * 100 + s.kolejka) {
+    const rp = rundaPucharu(s); if (s.puchar) s.puchar.grano = s.sezon * 100 + s.kolejka; // (zwykle już rozegrana w środę)
+    // 2.0.0 kariera zawodnika: runda pucharu rozegrana w ramach kolejki to drugi mecz dnia — rejestr zawodnika liczy go osobno
+    if (s.karieraZawodnika && rp.rozegrano && rp.wynik) s.relacjaPuchar = { w: rp.wynik, nazwa: rp.nazwa ?? "Puchar Polski", licznik: s.licznikDni ?? 0, sezon: s.sezon };
+  }
   else rundaPucharuAI(s); // po odpadnięciu reszta drabinki toczy się dalej
   uzgodnij(s, "nagrody", "puchar-kolejki");
   for (const w of tydzienJezykow(s)) wiadomosc(s, w); // nauka polskiego cudzoziemców, kurs, tłumacz
@@ -1902,6 +1911,7 @@ function tydzien(s: StanGry) {
     const o = trenerOtwarty(s); if (o) o.do = s.sezon;
     s.zwolniony = true;
     s.powodWolny = "zwolniony";
+    dodajStresTrenera(s, 0.14); // 2.0.0 generator starzenia: zwolnienie zostawia ślad (wspólny moduł historia.ts)
     wiadomosc(s, "Zarząd stracił cierpliwość — zostałeś zwolniony. Znajdź nowy klub bez trenera.");
   }
 }
@@ -3146,12 +3156,8 @@ function nowySezonWlasciwy(s: StanGry) {
       if (!z.uraz) z.kontuzja = Math.max(0, (z.kontuzja ?? 0) - 6); // SIL-035 (urazy w dniach goją się wg kalendarza — engine/urazy.ts): przerwa letnia ≈ 6 tygodni — długi uraz nie znika w całości
       z.kartki = 0;
       // niewykonana kara dyskwalifikacji przechodzi na kolejny sezon (Regulamin Dyscyplinarny PZPN) — kartki się zerują, pauza zostaje
-      if (z.wiek >= (z.poz === "BR" ? 32 : 30)) {
-        const profMn = z.cechy?.includes("profesjonalista") ? 0.6 : 1; // dba o formę — wolniej słabnie z wiekiem
-        const brMn = z.poz === "BR" ? 0.55 : 1; // #138 bramkarze starzeją się wolniej (doświadczenie, ustawianie się)
-        rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? KALIBRACJA.spadekWiekowy33 : 2) * profMn * brMn); // spadek wiekowy — przez atrybuty
-      }
-      if (konczyKariere(z, k.poziom)) {
+      { const sp = spadekWiekowy(z); if (sp < 0) rozwinAtrybuty(z, sp); } // 2.0.0: spadek wiekowy — wspólna reguła (engine/spadekWiekowy), przez atrybuty
+      if (s.karieraZawodnika?.zawodnikId !== id && konczyKariere(z, k.poziom)) { // 2.0.0: zawodnik kariery kończy z wyboru gracza albo z braku ofert (karieraZawodnika/koniec.ts), bez sztywnego limitu wieku
         const meczeK = (z.kariera || []).reduce((a, w) => a + (w.mecze || 0), 0);
         const wychow = z.wychowanek === k.nazwa;
         const legenda = meczeK >= 300 || (wychow && meczeK >= 150);
@@ -3238,7 +3244,7 @@ function nowySezonWlasciwy(s: StanGry) {
       const z = s.zawodnicy[id]; if (!z || z.klubId || odkr.has(id)) continue;
       naliczSezonDoKariery(z);
       if (!s.wiekUr) z.wiek++; z.gole = 0; z.asysty = 0; z.czysteKonta = 0; z.mecze = 0; z.meczeJesien = 0; z.meczeRezerwy = 0; z.goleRezerwy = 0; z.kartki = 0; z.forma = 0;
-      if (z.wiek >= (z.poz === "BR" ? 32 : 30)) rozwinAtrybuty(z, -los(0.5, z.wiek >= (z.poz === "BR" ? 35 : 33) ? KALIBRACJA.spadekWiekowy33 : 2) * (z.poz === "BR" ? 0.55 : 1));
+      { const sp = spadekWiekowy(z); if (sp < 0) rozwinAtrybuty(z, sp); } // ta sama reguła co w kadrach (engine/spadekWiekowy)
       if (!z.test && !chron.has(id) && konczyKariere(z, mojP)) koniec.add(id);
     }
     if (koniec.size) { s.wolni = s.wolni.filter((x) => !koniec.has(x)); if (s.testRynek) s.testRynek = s.testRynek.filter((x) => !koniec.has(x)); for (const id of koniec) delete s.zawodnicy[id]; } }
@@ -3330,6 +3336,7 @@ function nowySezonWlasciwy(s: StanGry) {
     wiadomosc(s, `Sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}: ${(s.ligi[(s.kluby[s.mojKlub]?.poziom ?? nowyPoziom) - 1] ?? s.ligi[nowyPoziom - 1]).nazwa}. Cel zarządu: ${s.cel}.`);
   }
   try { kapitanowieNowySezon(s); } catch (e) { console.warn("kapitanowie — nowy sezon", e); } // odejścia kapitanów: wicekapitan awansuje, AI dobiera kolejnych
+  try { nowySezonSzatni(s); } catch (e) { console.warn("szatnia — nowy sezon", e); } // 2.0.1: głosowanie na kapitana (trener AI / asystent AUTO), sprzątanie relacji
   epokaPoSezonie(s, migEpoki); // historia alternatywna świata: nazwy, sponsorzy lig, stadiony, trenerzy, sędziowie, legendy, strażnik piramidy
   przygotujKolejke(s);
   aktualizujKronike(s);
@@ -3541,7 +3548,7 @@ function wygasanieKontraktow(s: StanGry) {
         if (k.id === s.mojKlub) wiadomosc(s, `🖊 Klub skorzystał z opcji jednostronnego przedłużenia umowy ${dopOsoby(z)} — kontrakt ważny do ${z.kontraktDo} na dotychczasowych warunkach (opcja zapisana w kontrakcie).`);
         continue;
       }
-      if (k.id === s.mojKlub) {
+      if (k.id === s.mojKlub && !s.karieraZawodnika) { // 2.0.0: w karierze zawodnika umowy kolegów przedłuża klub jak każdy klub AI
         // nie przedłużyłeś — zawodnik odchodzi za darmo (prawo Bosmana)
         k.zawodnicy = k.zawodnicy.filter((x) => x !== id);
         zapiszTransfer(s, z, k.nazwa, undefined, "bosman");

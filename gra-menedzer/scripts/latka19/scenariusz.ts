@@ -1,25 +1,46 @@
-// Łatka 1.9 — wspólny scenariusz testów relacji kibiców (scripts/latka19/tester.ts i scripts/parytet-trybow/tester.ts):
-// ten sam świat z tym samym ziarnem w obu trybach (kariera menedżera / kariera zawodnika na wspólnym silniku), mecz klubu gracza
-// z relacją kibiców (relacja zmieniona w grze — ten sam mechanizm co dane) rozgrywany pełną kolejką silnika (dalejDzien).
+// Łatka 1.9 — wspólny scenariusz testów kibiców (scripts/latka19, scripts/latka110, scripts/parytet-trybow): świat testowy
+// kariery menedżera (`swiat`) i — od scalenia z 2.0 — PRAWDZIWA kariera zawodnika z kreatora w tym samym świecie i klubie
+// (`swiatKariery`); mecz klubu gracza z relacją kibiców (relacja zmieniona w grze — ten sam mechanizm co dane) rozgrywany pełną
+// kolejką silnika, w obu trybach krok w krok (scripts/parytet-trybow/krokWKrok.ts).
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { SCIEZKI } from "../../src/data/sciezki";
 import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere } from "../../src/engine/sezon";
-import { dalejDzien } from "../../src/engine/dzien";
 import { zapewnijLudziSwiata } from "../../src/engine/ludzieSwiata";
 import { paryDanych, profilKibicowMeczu } from "../../src/engine/kibiceRelacje";
+import { klubyStartowe, stworzKariereZawodnika } from "../../src/engine/karieraZawodnika";
+import { krokWKrok } from "../parytet-trybow/krokWKrok";
 import type { StanGry } from "../../src/engine/types";
 
-// ——— świat testowy ———
-export function swiat(ziarno: number, zawodnik: boolean): StanGry {
+// ——— świat testowy (kariera menedżera) ———
+export function swiat(ziarno: number): StanGry {
   ustawZiarno(ziarno);
   const sc = SCIEZKI.find((x) => x.id === "krakow-i") ?? SCIEZKI[0];
   const s = nowaGra("Jan Testowy", sc);
   rozpocznijKariere(s, s.ligi[2].kluby[0]); // klub z ruchem kibicowskim (szczebel centralny) — impreza masowa
-  if (zawodnik) { const mk = s.kluby[s.mojKlub]; (s as unknown as { karieraZawodnika: object }).karieraZawodnika = { zawodnikId: mk.zawodnicy[1] ?? mk.zawodnicy[0], emulacja: "1.9: kariera zawodnika na wspólnym silniku" }; }
   zapewnijLudziSwiata(s);
   return s;
 }
+/**
+ * Parytet z PRAWDZIWĄ karierą zawodnika (2.0): ten sam świat i ziarno; zawodnik startuje kreatorem (akademia U-19 klubu
+ * szczebla centralnego z województwa ścieżki — klub z ruchem kibicowskim, impreza masowa), menedżer obejmuje ten sam klub
+ * (asystent ustala skład — jak trener AI w karierze zawodnika). Od startu kariery ten sam strumień losowań w obu trybach.
+ */
+export function swiatKariery(ziarno: number, tryb: "menedzer" | "zawodnik"): StanGry {
+  ustawZiarno(ziarno);
+  const sc = SCIEZKI.find((x) => x.id === "krakow-i") ?? SCIEZKI[0];
+  const s = nowaGra("Jan Testowy", sc);
+  const kl = klubyStartowe(s, "akademiaU19").find((k) => k.poziom === 3) ?? klubyStartowe(s, "akademiaU19")[0];
+  if (tryb === "zawodnik") stworzKariereZawodnika(s, { imie: "Jan", nazwisko: "Parytetowy", dataUr: `01.03.${s.sezon - 18}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "akademiaU19", klubId: kl.klubId });
+  else { // menedżer o tym samym nazwisku co „trener świata” kariery zawodnika (trener klubu) — kronika świata z tego samego ziarna
+    const k0 = s.kluby[kl.klubId]; s.trener = `${k0.trenerImie ?? "Jan"} ${k0.trenerNazwisko ?? "Nowak"}`.trim();
+    rozpocznijKariere(s, kl.klubId); s.taktyka.auto = true;
+  }
+  ustawZiarno(ziarno + 1);
+  zapewnijLudziSwiata(s);
+  return s;
+}
+
 export function paraWSwiecie(s: StanGry, typ: "zgoda" | "kosa"): [string, string] | null {
   const pierwsze = Object.values(s.kluby).filter((k) => k && !k.rezerwaDla);
   const poNazwie = new Map(pierwsze.map((k) => [k.nazwa, k.id]));
@@ -27,19 +48,37 @@ export function paraWSwiecie(s: StanGry, typ: "zgoda" | "kosa"): [string, string
   return null;
 }
 
-// ——— 3. pełna kolejka w obu trybach ———
+// ——— 3. pełna kolejka w obu trybach (krok w krok) ———
 export type Wynik = { teksty: string[]; stan: string; kat: number; zagrany: boolean };
-export function kolejkaZRelacja(tryb: "menedzer" | "zawodnik", typ: "kosa" | "zgoda"): Wynik {
-  const s = swiat(1919, tryb === "zawodnik");
+const WPISY = /Kategoria meczu|Mecz przyjaźni|kosą|meczu podwyższonego ryzyka|Gwizdy|z kosą/;
+/** Nowe wpisy skrzynki po kroku (różnica wielozbiorów tekstów — kopia stanu ma inne obiekty wiadomości). */
+function noweTeksty(przed: string[], po: string[]): string[] {
+  const n = new Map<string, number>(); for (const t of przed) n.set(t, (n.get(t) ?? 0) + 1);
+  const out: string[] = []; for (const t of [...po].reverse()) { const c = n.get(t) ?? 0; if (c > 0) n.set(t, c - 1); else out.push(t); }
+  return out;
+}
+/**
+ * Mecz klubu gracza z relacją kibiców w pełnej kolejce: prawdziwa kariera zawodnika i widok menedżera tego samego świata
+ * robią każdy dzień krok w krok (to samo ziarno). Wynik dla każdego trybu: wpisy o meczu, stan relacji, kategoria.
+ */
+export function kolejkaZRelacja(typ: "kosa" | "zgoda", ziarno = 1919): { m: Wynik; z: Wynik; rozne: number; dni: number } {
+  const s = swiatKariery(ziarno, "zawodnik");
   const liga = s.ligi.find((l) => l.kluby.includes(s.mojKlub))!;
   const k0 = s.kolejka;
   const para = liga.terminarz[k0]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
-  if (!para) return { teksty: [], stan: "", kat: 0, zagrany: false };
+  const pusty: Wynik = { teksty: [], stan: "", kat: 0, zagrany: false };
+  if (!para) return { m: pusty, z: pusty, rozne: 0, dni: 0 };
   const ryw = s.kluby[para[0] === s.mojKlub ? para[1] : para[0]];
   s.relacjeDyn = [{ a: s.kluby[s.mojKlub].nazwa, b: ryw.nazwa, typ, od: s.sezon }]; // relacja zmieniona w grze (ten sam mechanizm co dane)
   const kat = profilKibicowMeczu(s, para[0], para[1]).kategoria;
-  const stare = new Set(s.wiadomosci);
-  for (let d = 0; d < 200 && s.kolejka === k0 && !s.koniecSezonu; d++) dalejDzien(s);
-  const teksty = s.wiadomosci.filter((w) => !stare.has(w)).map((w) => w.tekst).filter((t) => /Kategoria meczu|Mecz przyjaźni|kosą|meczu podwyższonego ryzyka|Gwizdy|z kosą/.test(t));
-  return { teksty, stan: JSON.stringify(s.kibiceRelacje), kat, zagrany: s.kolejka > k0 };
+  const tm: string[] = [], tz: string[] = []; let przed: string[] = []; let ostatniM: StanGry = s;
+  const teksty = (x: StanGry) => x.wiadomosci.map((w) => w.tekst);
+  const w = krokWKrok(s, (x, i) => { przed = teksty(x); return i < 200 && x.kolejka === k0 && !x.koniecSezonu ? "dzien" : null; }, ziarno * 10,
+    (x) => JSON.stringify(x.kibiceRelacje),
+    { poKroku: (m, z) => { ostatniM = m; tm.push(...noweTeksty(przed, teksty(m)).filter((t) => WPISY.test(t))); tz.push(...noweTeksty(przed, teksty(z)).filter((t) => WPISY.test(t))); } });
+  return {
+    m: { teksty: tm, stan: JSON.stringify(ostatniM.kibiceRelacje), kat, zagrany: ostatniM.kolejka > k0 },
+    z: { teksty: tz, stan: JSON.stringify(s.kibiceRelacje), kat, zagrany: s.kolejka > k0 },
+    rozne: w.rozne, dni: w.kroki,
+  };
 }

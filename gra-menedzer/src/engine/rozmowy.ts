@@ -1,6 +1,7 @@
 import type { StanGry, Zawodnik } from "./types";
 import { dodajEcho, zapamietaj } from "./generatorRozmow/pamiec";
 import { losZ, wez } from "./generatorRozmow/los";
+import { rozmowaSzybka, type Scena } from "./generatorRozmow/sceny"; // łatka 2.0.1: rozmowa z generatora rozmów
 
 // Rozmowy trenera z zawodnikiem. Tematy zależą od sytuacji (forma, rola, wiek, kontrakt, kontuzja, kartki, plotki…),
 // odpowiedzi mają różny TON, a efekt zależy od CHARAKTERU zawodnika (cechy), jego relacji z trenerem i tego,
@@ -140,7 +141,7 @@ export function tematyRozmowy(s: StanGry, z: Zawodnik): TematRozmowy[] {
 }
 
 /** Zastosuj odpowiedź: morale, relacja, obietnice, podwyżka, nauka pozycji, kapitan. Zwraca reakcję i zmianę morale. */
-export function zastosujRozmowe(s: StanGry, z: Zawodnik, o: OpcjaRozmowy): { reakcja: string; delta: number; uwaga?: string } {
+export function zastosujRozmowe(s: StanGry, z: Zawodnik, o: OpcjaRozmowy, kwestia?: string): { reakcja: string; delta: number; uwaga?: string; rozmowa?: Scena["linie"] } {
   const teraz = kol(s);
   const powtorka = z.ostatniaRozmowa === teraz;
   const relacja = z.relacja ?? 60;
@@ -159,7 +160,13 @@ export function zastosujRozmowe(s: StanGry, z: Zawodnik, o: OpcjaRozmowy): { rea
   if (o.podwyzka) { z.pensja = Math.round(z.pensja * (1 + o.podwyzka)); uwaga = `Pensja wzrosła do ${z.pensja} zł/kolejkę.`; }
   if (o.naukaPozycji && !z.naukaPozycji) uwaga = "Wybierz nową pozycję do nauki w Centrum treningu (nauka pozycji).";
   if (o.kapitan) { s.kapitan = z.id; uwaga = `${z.imie} ${z.nazwisko} jest teraz kapitanem.`; }
-  return { reakcja: dobrzePrzyjete ? o.dobrze : (o.zle ?? o.dobrze), delta, uwaga };
+  const baza = dobrzePrzyjete ? o.dobrze : (o.zle ?? o.dobrze);
+  let reakcja = baza, rozmowa: Scena["linie"] | undefined;
+  try {
+    rozmowa = rozmowaSzybka(s, z, { kwestia, tekstTrenera: o.tekst, reakcja: baza, dobrze: dobrzePrzyjete }).linie;
+    reakcja = rozmowa.filter((l) => l.kto === "zawodnik").pop()?.tekst ?? baza;
+  } catch { /* zostaje bazowa reakcja */ }
+  return { reakcja, delta, uwaga, ...(rozmowa ? { rozmowa } : {}) };
 }
 
 /** Rozliczenie obietnic (co kolejkę): dotrzymane — morale i zaufanie w górę; złamane — mocno w dół. */

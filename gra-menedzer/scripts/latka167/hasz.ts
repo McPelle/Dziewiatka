@@ -4,7 +4,7 @@
 import { symuluj, haszPrzebiegu, type Tryb } from "./symulacja";
 const argv = process.argv.slice(2);
 const arg = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
-void symuluj(arg("tryb", "menedzer") as Tryb, { sezony: +arg("sezony", "6"), ziarno: +arg("ziarno", "1671") }).then((p) => {
+void symuluj(arg("tryb", "menedzer") as Tryb, { sezony: +arg("sezony", "6"), ziarno: +arg("ziarno", "1671"), klubKreatora: argv.includes("--klub-kreatora") }).then((p) => {
   console.log(`HASZ ${JSON.stringify({ hasz: haszPrzebiegu(p), osob: Object.keys(p.s.ludzieSwiata?.osoby ?? {}).length, emulacja: p.emulacja })}`);
   process.exit(0);
 });

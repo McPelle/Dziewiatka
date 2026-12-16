@@ -14,6 +14,7 @@ import { zKlubem, imieINazwisko } from "./odmiana";
 import { wLidze } from "./audyt2026/ligi";
 
 const KAT: KatJun[] = ["U19", "U17"];
+const MIN_LIGI_JUN = 6; // najmniejsza liga juniorów szczebla (mniej klubów regionu — schodzą do niższej ligi)
 
 function nazwaLigi(s: StanGry, kat: KatJun, poziom: number): string {
   const u = kat === "U19" ? "U-19" : "U-17";
@@ -93,9 +94,14 @@ export function inicjujRozgrywkiJun(s: StanGry): void {
   const maxP = s.ligi.length;
   const kluby = regionKluby(s);
   const ligi: LigaJun[] = [];
+  // Łatka 2.0.0: szczebel z garstką klubów regionu (np. 1–3 kluby szczebla centralnego z województwa) nie jest już pomijany —
+  // jego kluby grają w najbliższej niższej lidze juniorów (wcześniej juniorzy np. Arki czy Motoru nie mieli rozgrywek).
+  let zalegli: string[] = [];
   for (let p = 1; p <= maxP; p++) {
-    const grupa = kluby.filter((id) => (s.kluby[id]?.juniorPoziom ?? 99) === p);
-    if (grupa.length < 3) continue; // za mała liga — pomijamy
+    const grupa = [...zalegli, ...kluby.filter((id) => (s.kluby[id]?.juniorPoziom ?? 99) === p)];
+    if (grupa.length < MIN_LIGI_JUN && p < maxP) { zalegli = grupa; continue; } // za mała liga — kluby schodzą szczebel niżej
+    zalegli = [];
+    if (grupa.length < 3) { const ost = ligi.filter((l) => l.poziom === ligi[ligi.length - 1]?.poziom); if (ost.length) for (const l of ost) { l.kluby.push(...grupa); l.terminarz = terminarzJun(l.kluby); } continue; }
     for (const kat of KAT) ligi.push({ kat, poziom: p, nazwa: nazwaLigi(s, kat, p), kluby: [...grupa], terminarz: terminarzJun(grupa), wyniki: [] });
   }
   // Puchar wojewódzki juniorów — kluby juniorskich szczebli wojewódzkich i wyżej (poziom ≤ 5).
@@ -250,15 +256,19 @@ export function wPucharzeJun(s: StanGry, kat: KatJun): boolean {
 const WAGA_GOLA: Record<string, number> = { BR: 0, OBR: 0.6, POM: 1.6, NAP: 3.2 };
 function wpis(s: StanGry, z: Zawodnik, kat: KatJun) {
   if (!z.jun || z.jun.sezon !== s.sezon || z.jun.kat !== kat) {
-    if (z.jun && z.jun.m > 0) (z.junKariera ??= []).push({ sezon: z.jun.sezon, kat: z.jun.kat, m: z.jun.m, g: z.jun.g, a: z.jun.a, sr: Math.round((z.jun.oc / z.jun.m) * 10) / 10 });
-    z.jun = { sezon: s.sezon, kat, m: 0, g: 0, a: 0, oc: 0, wyr: 0 };
+    if (z.jun && z.jun.m > 0) (z.junKariera ??= []).push({ sezon: z.jun.sezon, kat: z.jun.kat, m: z.jun.m, g: z.jun.g, a: z.jun.a, sr: Math.round((z.jun.oc / z.jun.m) * 10) / 10, oc: z.jun.oc, wyr: z.jun.wyr });
+    // 2.0.0: junior grający w tym samym sezonie raz w U-17, raz w U-19 wznawia licznik kategorii (jeden wiersz na sezon i kategorię,
+    // a nie wiersz na każdą zmianę) — liczniki zgadzają się z raportem dnia i tabelą statystyk
+    const i = (z.junKariera ?? []).findIndex((x) => x.sezon === s.sezon && x.kat === kat);
+    if (i >= 0) { const x = z.junKariera!.splice(i, 1)[0]; z.jun = { sezon: s.sezon, kat, m: x.m, g: x.g, a: x.a, oc: x.oc ?? x.sr * x.m, wyr: x.wyr ?? 0 }; }
+    else z.jun = { sezon: s.sezon, kat, m: 0, g: 0, a: 0, oc: 0, wyr: 0 };
   }
   return z.jun;
 }
 /** Rozkłada gole/asysty na juniorów Twojej drużyny i wystawia oceny; dobre mecze lekko przyspieszają rozwój. */
 /** Łowca N17: wyjściowa jedenastka kategorii. U-17 gra swoim składem; U-19 — starsi (+ najwyżej tylu młodszych z U-17,
  *  ilu brakuje do jedenastki), więc ten sam 14-latek nie zbiera statystyk w obu ligach naraz (wpis() kasował je przy każdej zmianie kategorii). */
-function xiJun(s: StanGry, kat: KatJun): Zawodnik[] {
+export function xiJun(s: StanGry, kat: KatJun): Zawodnik[] {
   const sk = skladJun(s, s.mojKlub, kat);
   if (kat !== "U19") return sk.slice(0, 11);
   const u17 = new Set(skladJun(s, s.mojKlub, "U17").slice(0, 11).map((z) => z.id));
@@ -276,17 +286,18 @@ function statystykiMeczuJun(s: StanGry, kat: KatJun, moje: number, ich: number, 
   }
   const baza = 6 + (moje - ich) * 0.35;
   let best: { id: string; oc: number } | undefined;
+  const oceny: Record<string, number> = {};
   for (const z of xi) {
     const w = wpis(s, z, kat);
     const oc = Math.max(3.5, Math.min(10, baza + strzelcy.filter((x) => x === z.id).length * 0.9 + asyst.filter((x) => x === z.id).length * 0.5 + (z.umiej - xi.reduce((a, x) => a + x.umiej, 0) / xi.length) * 0.05 + los(-0.8, 0.8)));
-    w.m++; w.oc += oc;
+    w.m++; w.oc += oc; oceny[z.id] = Math.round(oc * 10) / 10;
     w.g += strzelcy.filter((x) => x === z.id).length;
     w.a += asyst.filter((x) => x === z.id).length;
     if (oc >= 7.5 && z.potencjal > z.umiej) rozwinAtrybuty(z, 0.08); // SIL-016: przez atrybuty // dobry występ = doświadczenie
     if (!best || oc > best.oc) best = { id: z.id, oc };
   }
   if (best) { const z = s.zawodnicy[best.id]; if (z.jun) z.jun.wyr++; }
-  (s.meczeJun ??= []).unshift({ kat, sezon: s.sezon, kolejka: s.kolejka, rywal, dom, moje, ich, strzelcy, najlepszy: best?.id });
+  (s.meczeJun ??= []).unshift({ kat, sezon: s.sezon, kolejka: s.kolejka, rywal, dom, moje, ich, strzelcy, najlepszy: best?.id, xi: xi.map((z) => z.id), asysty: asyst, oceny });
   s.meczeJun = s.meczeJun.slice(0, 24);
   return { strzelcy, najlepszy: best?.id };
 }

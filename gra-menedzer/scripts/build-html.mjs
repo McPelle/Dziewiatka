@@ -86,9 +86,9 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, shrink-to-fit=no" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-<meta name="apple-mobile-web-app-title" content="Dziewiątka" />
+<meta name="apple-mobile-web-app-title" content="Dziewiątka: Piłkarski Świat" />
 <meta name="theme-color" content="#0c5230" />
-<title>Dziewiątka — Menedżer Piłkarski</title>
+<title>Dziewiątka: Piłkarski Świat</title>
 ${ikonaTagi}
 <style id="expo-reset">
   html, body { height: 100%; background: #06130d; overscroll-behavior: none; } /* iOS/Android: bez „gumki” całego dokumentu — gest zostaje w liście, którą przewija palec */

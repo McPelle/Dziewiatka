@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import type { Klub, StanGry } from "../engine/types";
 import { Herb } from "./Herb";
-import { importujZPliku, wklejZapisZeSchowka, listaZapisow, powodOdmowyWczytania, usunSlot, wczytaj as wczytajAuto, wczytajSlot, type MetaZapisu } from "./zapis";
+import { importujZPliku, wklejZapisZeSchowka, listaZapisow, powodOdmowyWczytania, usunSlot, wczytaj as wczytajAuto, wczytajSlot, listaZapisowZawodnika, wczytajKarieraZawodnika, wczytajSlotZawodnika, usunSlotZawodnika, type MetaZapisu } from "./zapis";
 import { CZCIONKA, K, st } from "./styl";
 import { KartaWyboru } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
@@ -12,35 +12,42 @@ import { PustyStan } from "./komponenty";
 import { CIEN, GRAD, KOL, ODST, PROM, WEB } from "./ds/tokeny";
 import { kaskada } from "./ds/ruch";
 
+function nazwaKZ(s: StanGry): string {
+  const z = s.karieraZawodnika ? s.zawodnicy?.[s.karieraZawodnika.zawodnikId] : undefined;
+  return z ? `${z.imie} ${z.nazwisko}` : "Kariera zawodnika";
+}
 function kiedyTekst(ms: number): string {
   const d = new Date(ms);
   const z = (n: number) => String(n).padStart(2, "0");
   return `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`;
 }
 
-export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) => void; onWstecz: () => void }) {
+/** Wczytywanie zapisów. `tryb` (2.0.0): kariera menedżera i kariera zawodnika mają osobne autozapisy i sloty (ui/zapis.ts);
+ *  import z pliku / schowka przyjmuje zapis dowolnego trybu — App.tsx kieruje go wg czyKarieraZawodnika. */
+export function WczytajGre({ onWczytaj, onWstecz, tryb = "menedzer" }: { onWczytaj: (s: StanGry) => void; onWstecz: () => void; tryb?: "menedzer" | "zawodnik" }) {
+  const kz = tryb === "zawodnik";
   const [lista, setLista] = useState<MetaZapisu[] | null>(null);
   const [auto, setAuto] = useState<StanGry | null>(null);
-  const odswiez = () => listaZapisow().then(setLista);
-  useEffect(() => { odswiez(); wczytajAuto().then(setAuto); }, []);
+  const odswiez = () => (kz ? listaZapisowZawodnika() : listaZapisow()).then(setLista);
+  useEffect(() => { odswiez(); (kz ? wczytajKarieraZawodnika() : wczytajAuto()).then(setAuto, () => setAuto(null)); }, [kz]);
   const importuj = () => importujZPliku().then(onWczytaj).catch((e) => komunikat(e instanceof Error ? e.message : "Błąd importu."));
   const wklej = () => wklejZapisZeSchowka().then(onWczytaj).catch((e) => komunikat(e instanceof Error ? e.message : "Błąd wklejania."));
 
-  const usun = (m: MetaZapisu) => potwierdz(`Usunąć zapis „${m.nazwa}”? Tego nie da się cofnąć.`, async () => { await usunSlot(m.id); odswiez(); }, "Usuń");
+  const usun = (m: MetaZapisu) => potwierdz(`Usunąć zapis „${m.nazwa}”? Tego nie da się cofnąć.`, async () => { await (kz ? usunSlotZawodnika(m.id) : usunSlot(m.id)); odswiez(); }, "Usuń");
   const wczytaj = async (m: MetaZapisu) => {
-    const s = await wczytajSlot(m.id).catch(() => null);
+    const s = await (kz ? wczytajSlotZawodnika(m.id) : wczytajSlot(m.id)).catch(() => null);
     if (s) onWczytaj(s);
     else komunikat(powodOdmowyWczytania() ?? `Nie udało się wczytać zapisu „${m.nazwa}” — plik zapisu jest uszkodzony albo niekompletny.`);
   };
 
   return (
     <View style={st.ekran}>
-      <BelkaEkranu tytul="Wczytaj grę" ikona="💾" podtytul="Autozapis, zapisy w slotach i import z pliku" onWstecz={onWstecz} />
+      <BelkaEkranu tytul={kz ? "Wczytaj zawodnika" : "Wczytaj grę"} nadtytul={kz ? "Kariera zawodnika" : "Kariera menedżera"} ikona="💾" podtytul="Autozapis, zapisy w slotach i import z pliku" onWstecz={onWstecz} />
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 4, paddingBottom: 40 }}>
         {auto && auto.kluby?.[auto.mojKlub] ? (<>
           <TytulSekcji tytul="Ostatnia gra" />
-          <KartaWyboru wyrozniona znak={<Herb klub={auto.kluby[auto.mojKlub]} rozmiar={42} />} tytul={auto.kluby[auto.mojKlub].nazwa} podtytul={`Autozapis · sezon ${auto.sezon}`}
+          <KartaWyboru wyrozniona znak={<Herb klub={auto.kluby[auto.mojKlub]} rozmiar={42} />} tytul={kz ? nazwaKZ(auto) : auto.kluby[auto.mojKlub].nazwa} podtytul={`${kz ? `${auto.kluby[auto.mojKlub].nazwa} · ` : ""}Autozapis · sezon ${auto.sezon}`}
             akcja="Kontynuuj ›" etykieta={`Kontynuuj autozapis: ${auto.kluby[auto.mojKlub].nazwa}`} onPress={() => onWczytaj(auto)} />
         </>) : null}
         {Platform.OS === "web" && (<>
@@ -53,7 +60,7 @@ export function WczytajGre({ onWczytaj, onWstecz }: { onWczytaj: (s: StanGry) =>
         <TytulSekcji tytul="Zapisane gry" licznik={lista?.length ?? undefined} />
         {lista === null ? null : lista.length === 0 ? (
           <View style={[st.karta, { paddingVertical: 14 }]}>
-            <PustyStan ikona="dyskietka" tytul="Brak zapisów" podpowiedz="Zacznij nową karierę i użyj „Zapisz grę” w menu Więcej, aby utworzyć zapis." />
+            <PustyStan ikona="dyskietka" tytul="Brak zapisów" podpowiedz={kz ? "Zacznij karierę zawodnika i użyj „Zapisz” w belce ekranu, aby utworzyć zapis." : "Zacznij nową karierę i użyj „Zapisz grę” w menu Więcej, aby utworzyć zapis."} />
           </View>
         ) : (
           lista.map((m, i) => (

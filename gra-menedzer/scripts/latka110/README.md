@@ -1,7 +1,8 @@
 # Łatka 1.10 — Kibice, część 2 (trybuny)
 
-Tester: `npx tsx scripts/latka110/tester.ts [--sezony 2]` (prawdziwy silnik, wszystkie ligi świata; parytet i determinizm
-w osobnych procesach — ok. 50 s na sezon na przebieg).
+Tester: `npx tsx scripts/latka110/tester.ts [--sezony 2]` (prawdziwy silnik, wszystkie ligi świata; determinizm w osobnym
+procesie — ok. 50 s na sezon na przebieg; parytet z prawdziwą karierą zawodnika 2.0 krok w krok — `scripts/parytet-trybow/krokWKrok.ts`,
+ok. 3 min na sezon).
 
 ## Co jest w grze
 

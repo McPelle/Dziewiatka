@@ -9,6 +9,7 @@
 //
 // Nowe województwa / nowe generatory osób NIE muszą nic robić: wystarczy, że osoba ma id (albo podany klucz) —
 // wygląd powstaje automatycznie z tego modułu.
+import { posturaZWygladu, ruchZWygladu, wygladOsoby } from "./wygladOsoby"; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA
 
 /** 32-bitowy hasz FNV-1a z mieszaniem (bez znaku — zawsze >= 0). */
 export function haszDna(klucz: string): number {
@@ -110,6 +111,19 @@ export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik", plec?: 
     zwyczaje: { cieszynka: Math.floor(r() * 8), rytual: Math.floor(r() * 6), reakcja: Math.floor(r() * 4), stanie: Math.floor(r() * 5), getry: r() < 0.25 ? 1 : 0, rekawy: r() < 0.2 ? 1 : 0 },
   };
   if (cialo) { p.postura.wzrost = cialo.wzrost; p.postura.budowa = cialo.budowa; }
+  // 2.0.0: wygląd ustawiony w edytorze (engine/wygladOsoby) — po wszystkich losowaniach (strumień DNA bez zmian)
+  const wy = wygladOsoby(dna);
+  if (wy) {
+    const v = wy.v, j = (k: string) => typeof v[k] === "number" && Number.isFinite(v[k]);
+    Object.assign(p.postura, posturaZWygladu(wy)); Object.assign(p.ruch, ruchZWygladu(wy));
+    if (j("piegi")) p.detale.piegi = v.piegi; if (j("pieprzyki")) p.detale.pieprzyki = Math.round(v.pieprzyki);
+    if (j("blizna")) p.detale.blizna = [0, 0.1, 0.45, 0.8][Math.round(v.blizna)] ?? 0; if (j("nosLamany")) p.detale.nosLamany = v.nosLamany >= 0.5;
+    if (j("bizuteria")) p.detale.kolczyk = v.bizuteria === 1 || v.bizuteria === 2; if (j("opaskaWlosy")) p.detale.opaska = v.opaskaWlosy >= 1;
+    if (j("lysienie")) p.detale.lysienieGen = 1 - v.lysienie;
+    if (j("cieszynka")) p.zwyczaje.cieszynka = Math.round(v.cieszynka); if (j("getry")) p.zwyczaje.getry = v.getry === 1 ? 0 : v.getry === 2 ? 1 : p.zwyczaje.getry;
+    if (j("rekaw")) p.zwyczaje.rekawy = v.rekaw >= 2 ? 1 : 0;
+    if (j("noga")) p.ruch.lewonozny = v.noga === 1;
+  }
   return p;
 }
 

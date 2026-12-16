@@ -47,6 +47,14 @@ export interface StanRozmow {
   dz?: Record<string, [number, string, string, string][]>;
   /** v2: deklaracje trenera na konferencjach do rozliczenia: [kolejka, typ, cytat, rozliczona 0/1][] (max 10) */
   obK?: [number, string, string, number][];
+  /** 2.0.1: hasze 32-bit pełnych tekstów rozmów — strażnik unikalności (generatorRozmow/unikat.ts): trójki haszy jako base64 (16 znaków), FIFO z limitem */
+  uhB?: string;
+  /** 2.0.1: 0–2 hasze czekające na pełną trójkę */
+  uhR?: number[];
+  /** stary format strażnika (przed zwartym zapisem) — migrowany przy pierwszym użyciu */
+  uh?: number[];
+  /** 2.0.1: ile tekstów przeszło przez strażnika (licznik całego zapisu) */
+  uhN?: number;
 }
 
 const MAX_WPISOW = 14, MAX_OSOB = 400, MAX_ECH = 24, MAX_KSZT_OS = 10, MAX_KSZT_GL = 80;

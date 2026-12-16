@@ -7,6 +7,7 @@ import { nastepnaCiekawostka } from "./menu/ciekawostkiLadowania";
 import { LOGO_NAPIS, LOGO_NAPIS_WH, LOGO_TARCZA, LOGO_TARCZA_WH } from "./zasoby/logo";
 import { CZCIONKA, G, K, web } from "./styl";
 import { TarczaZywa } from "./menu/TarczaZywa";
+import { PodtytulGry } from "./menu/PodtytulGry";
 
 const W = Platform.OS === "web";
 const oddech = web({ animationKeyframes: [{ "0%": { opacity: 0.55, transform: [{ scale: 0.96 }] }, "50%": { opacity: 1, transform: [{ scale: 1.04 }] }, "100%": { opacity: 0.55, transform: [{ scale: 0.96 }] } }], animationDuration: "2400ms", animationIterationCount: "infinite", animationTimingFunction: "ease-in-out" });
@@ -43,6 +44,7 @@ export function EkranLadowania({ tekst, bezCiekawostek, pierwszaCiekawostka }: {
             : <Image source={{ uri: LOGO_TARCZA }} style={{ width: 120, height: 120 * LOGO_TARCZA_WH[1] / LOGO_TARCZA_WH[0] }} resizeMode="contain" />}
         </View>
         <Image source={{ uri: LOGO_NAPIS }} style={{ width: 260, height: 260 * LOGO_NAPIS_WH[1] / LOGO_NAPIS_WH[0], marginTop: 10 }} resizeMode="contain" />
+        <PodtytulGry rozmiar={12} />
         {W ? (
           <View style={{ width: 140, height: 4, borderRadius: 2, marginTop: 26, overflow: "hidden", backgroundColor: "rgba(255,255,255,0.08)" }}>
             <View style={{ width: 80, height: 4, borderRadius: 2, ...web({ backgroundImage: "linear-gradient(90deg, rgba(255,206,71,0) 0%, #ffce47 50%, rgba(255,206,71,0) 100%)" }), ...blask }} />

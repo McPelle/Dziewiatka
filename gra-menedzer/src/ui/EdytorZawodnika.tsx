@@ -1,11 +1,14 @@
 // Kreator / edytor zawodnika (profesjonalny): zakładki Dane · Wygląd · Pozycja · Atrybuty · Cechy · Kontrakt.
-// Wygląd: kreator twarzy albo własne zdjęcie (telefon/komputer). Atrybuty: archetyp (styl gry) + ręczne strojenie,
+// Wygląd: WSPÓLNY kreator wyglądu z kariery zawodnika (ui/zawodnik/KreatorWygladu + engine/tworzenieZawodnika — twarz z
+// unikalnego DNA, edytor od głowy do stóp, podgląd 18–50 lat, sylwetka 3D, strażnik unikalności, wpływ budowy) albo własne zdjęcie. Atrybuty: archetyp (styl gry) + ręczne strojenie,
 // OVERALL liczony na żywo z atrybutów (jak u wszystkich zawodników gry). Tryb realistyczny pilnuje poziomu ligi.
 import { TekstZIkona } from "./Ikona";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import type { Atrybuty, AtrybutKlucz, Cecha, KontraktTyp, Noga, Pozycja, PozycjaSzczegolowa, StanGry, TwarzCechy, Zawodnik } from "../engine/types";
-import { domyslneCechy, SKORY, Twarz, WLOSY } from "./Twarz";
+import type { Atrybuty, AtrybutKlucz, Cecha, KontraktTyp, Noga, Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "../engine/types";
+import { Twarz } from "./Twarz";
+import { EdytorWygladuKreatora, useKreatorWygladu, WyborTwarzy } from "./zawodnik/KreatorWygladu";
+import { nadajWyglad, walidujWyglad } from "../engine/tworzenieZawodnika";
 import { strojPortretu } from "./strojeDane";
 import { sponsorzyStroju } from "./sponsorzyStroju";
 import { uriHerbu } from "./Herb";
@@ -23,10 +26,6 @@ import { imieINazwisko } from "../engine/odmiana";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGI: [Noga, string][] = [["prawa", "Prawa"], ["lewa", "Lewa"], ["obie", "Obie nogi"]];
-const STYLE = ["Krótkie", "Bardzo krótkie", "Z przedziałkiem", "Łysy", "Kręcone", "Średnie zaczesane"];
-const ZAROST = ["Bez zarostu", "Kilkudniowy", "Broda", "Wąsy"];
-/** Cechy twarzy w zakresie kreatora: style 6 i 7 (dawne duplikaty) → odpowiedniki z listy, zarost 0–3. */
-const wKreatorze = (t: TwarzCechy): TwarzCechy => ({ ...t, stylWlosow: [0, 1, 2, 3, 4, 5, 2, 1][Math.abs(Math.floor(t.stylWlosow || 0)) % 8], zarost: Math.abs(Math.floor(t.zarost || 0)) % 4 });
 const KRAJE = ["Polska", ...NARODOWOSCI.map((n) => n.kraj).filter((k, i, a) => a.indexOf(k) === i).sort((a, b) => a.localeCompare(b, "pl"))];
 const POZ_SZ: PozycjaSzczegolowa[] = ["BR", "LO", "SO", "PO", "LWA", "PWA", "DP", "SP", "LP", "PP", "OP", "LS", "PS", "NAP", "DN"];
 const ATR_NAZWA: Record<AtrybutKlucz, string> = { br: "🧤 Bramkarstwo", obr: "🛡 Obrona", czy: "🧠 Czytanie gry", pod: "🎯 Podania", dry: "🪄 Drybling", str: "⚽ Strzał", szy: "⚡ Szybkość", fiz: "💪 Fizyczność", prz: "🫅 Przywództwo" };
@@ -97,7 +96,8 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   const [realizm, setRealizm] = useState(true);
   const [zdjecie, setZdjecie] = useState<string | undefined>(undefined);
   const [kadrZrodlo, setKadrZrodlo] = useState<string | null>(null); // edytor kadru (generator wizerunku)
-  const [twarz, setTwarz] = useState<TwarzCechy>({ skora: 0, wlosy: 0, stylWlosow: 0, zarost: 0, wektor: true });
+  // wygląd: ten sam kreator co w karierze zawodnika (stan, propozycje twarzy, edytor od głowy do stóp)
+  const kw = useKreatorWygladu({ swiat: s, ziarno: `edytor|${z?.id ?? "nowy"}`, wzrost: Number(wzrost) || 180, aktywny: !!z, dnaStart: nowy ? undefined : z?.dna, wygladStart: nowy ? undefined : z?.wyglad });
 
   useEffect(() => {
     if (!z) return;
@@ -105,7 +105,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     setDodatkowe(z.pozycjeDodatkowe ?? []); setNoga(z.noga); setWiek(String(z.wiek)); { const b = budowaZawodnika(z); setWzrost(String(z.wzrost ?? b.wzrost)); setWaga(Math.round(z.wagaMeczowa ?? z.waga ?? b.waga)); }
     setNumer(String(z.numer || "")); setAtr(z.atrybuty ?? generujAtrybuty(z.poz, z.umiej, z.wiek)); setPotencjal(String(Math.round(z.potencjal)));
     setCechyZ(z.cechy ?? []); setKontraktDo(String(z.kontraktDo)); setKontraktTyp(z.kontraktTyp); setPensja(String(z.pensja ?? 0));
-    setWychowanek(!!z.wychowanek); setZdjecie(z.zdjecie); setTwarz(wKreatorze(z.twarz ?? domyslneCechy(z.imie + z.nazwisko, z.kraj)));
+    setWychowanek(!!z.wychowanek); setZdjecie(z.zdjecie);
     setTryb(z.zdjecie ? "zdjecie" : "kreator"); setKraj(z.kraj ?? "Polska");
   }, [zawodnikId, szkic]);
 
@@ -139,6 +139,8 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   const zapisz = () => {
     if (!z) return;
     if (!imie.trim() || !nazwisko.trim()) { komunikat("Podaj imię i nazwisko zawodnika."); setZak("dane"); return; }
+    const bW = tryb === "kreator" ? walidujWyglad(s, kw.dnaW ?? undefined, kw.zmiany ?? undefined, z.dna) : [];
+    if (bW.length) { komunikat(bW.join(" ")); setZak("wyglad"); return; }
     if (zaMocny) { komunikat(`Tryb realistyczny: overall ${ovr} przekracza poziom ligi (maks. ${limitOvr}). Obniż atrybuty albo wyłącz tryb realistyczny.`); setZak("atrybuty"); return; }
     z.imie = imie.trim(); z.nazwisko = nazwisko.trim();
     z.pozS = pozS; z.poz = poz; z.pozycjeDodatkowe = dodatkowe.filter((p) => p !== pozS);
@@ -151,7 +153,9 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     z.cechy = cechy.length ? cechy : undefined;
     z.kontraktDo = liczba(kontraktDo, s.sezon, s.sezon + (z.wiek < 18 ? 3 : 5), z.kontraktDo);
     z.kontraktTyp = kontraktTyp; z.pensja = liczba(pensja, 0, 2_000_000, z.pensja ?? 0);
-    z.zdjecie = tryb === "zdjecie" ? zdjecie : undefined; z.twarz = twarz;
+    z.zdjecie = tryb === "zdjecie" ? zdjecie : undefined;
+    // wspólne nadanie wyglądu (engine/tworzenieZawodnika — ten sam zapis co w kreatorze kariery zawodnika)
+    if (tryb === "kreator" && kw.dnaW != null) nadajWyglad(s, z, { dna: kw.dnaW, wyglad: kw.zmiany ?? undefined, noga, bramkarz: pozS === "BR" });
     z.kraj = kraj === "Polska" ? undefined : kraj;
     if (wychowanek) z.wychowanek = s.kluby[s.mojKlub]?.nazwa; else if (nowy) z.wychowanek = undefined;
     if (nowy) {
@@ -169,7 +173,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   const strojP = { jersey: kitP.baza, dodatek: kitP.dodatek, wzor: kitP.wzorSvg ?? kitP.wzor, sponsor: klubP ? sponsorzyStroju(s, klubP).piers : undefined, herb: klubP ? uriHerbu(klubP) : null, kolnierz: kitP.kolnierz };
   const Karta = () => (
     <View style={[st.karta, { marginHorizontal: 0, flexDirection: "row", gap: 12, alignItems: "center", borderColor: KOLOR_POZ[poz] }]}>
-      <Twarz seed={imie + nazwisko} rozmiar={70} zdjecie={tryb === "zdjecie" ? zdjecie : undefined} cechy={twarz} kraj={kraj} wiek={liczba(wiek, 15, 45, 0) || undefined} {...strojP} />
+      <Twarz seed={imie + nazwisko} rozmiar={70} zdjecie={tryb === "zdjecie" ? zdjecie : undefined} dna={tryb === "kreator" ? kw.dnaW ?? undefined : undefined} kraj={kraj} wiek={liczba(wiek, 15, 45, 0) || undefined} {...strojP} />
       <View style={{ flex: 1 }}>
         <Text style={[st.tytul, { fontSize: 18 }]} numberOfLines={1}>{imie || "Imię"} {nazwisko || "Nazwisko"}</Text>
         <Text style={st.maly}>{ETYKIETA_POZ[pozS]} · {liczba(wiek, 15, 45, 0) || "?"} l. · {kraj}{wzrost ? ` · ${wzrost} cm` : ""}</Text>
@@ -229,20 +233,13 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                 </View>
                 <View style={[st.wiersz, { gap: 14, alignItems: "flex-start", marginTop: 10 }]}>
                   <View style={{ alignItems: "center", gap: 4 }}>
-                    <Twarz seed={imie + nazwisko} rozmiar={110} zdjecie={tryb === "zdjecie" ? zdjecie : undefined} cechy={twarz} kraj={kraj} wiek={liczba(wiek, 15, 45, 0) || undefined} {...strojP} />
+                    <Twarz seed={imie + nazwisko} rozmiar={110} zdjecie={tryb === "zdjecie" ? zdjecie : undefined} dna={tryb === "kreator" ? kw.dnaW ?? undefined : undefined} kraj={kraj} wiek={liczba(wiek, 15, 45, 0) || undefined} {...strojP} />
                     <Text style={[st.maly, { fontSize: 10.5 }]}>podgląd</Text>
                   </View>
                   {tryb === "kreator" ? (
                     <View style={{ flex: 1, gap: 8 }}>
-                      <Text style={[st.maly, { fontWeight: "800" }]}>Karnacja</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{SKORY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, wektor: true, skora: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.skora === i ? 3 : 1, borderColor: twarz.skora === i ? M.akcent : K.liniaMocna }} />)}</View>
-                      <Text style={[st.maly, { fontWeight: "800" }]}>Kolor włosów</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{WLOSY.map((c, i) => <Pressable key={c} onPress={() => setTwarz({ ...twarz, wektor: true, wlosy: i })} style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c, borderWidth: twarz.wlosy === i ? 3 : 1, borderColor: twarz.wlosy === i ? M.akcent : K.liniaMocna }} />)}</View>
-                      <Text style={[st.maly, { fontWeight: "800" }]}>Fryzura</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{STYLE.map((n, i) => <Chip key={n} akt={twarz.stylWlosow === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, stylWlosow: i })} />)}</View>
-                      <Text style={[st.maly, { fontWeight: "800" }]}>Zarost</Text>
-                      <View style={[st.wiersz, { flexWrap: "wrap", gap: 6 }]}>{ZAROST.map((n, i) => <Chip key={n} akt={twarz.zarost === i} t={n} onP={() => setTwarz({ ...twarz, wektor: true, zarost: i })} />)}</View>
-                      <Pressable onPress={() => setTwarz(wKreatorze({ ...domyslneCechy(imie + nazwisko + Math.random(), kraj), wektor: true }))} style={[st.przyciskMaly, { alignSelf: "flex-start" }]}><TekstZIkona tekst={`🎲 Losuj twarz`} styl={st.przyciskMalyTekst} /></Pressable>
+                      <Text style={[st.maly, { fontWeight: "800" }]}>Twarz (unikalne DNA — nikt inny w świecie gry jej nie ma)</Text>
+                      <Pressable onPress={kw.inneTwarze} style={[st.przyciskMaly, { alignSelf: "flex-start" }]}><TekstZIkona tekst="🎲 Pokaż inne twarze" styl={st.przyciskMalyTekst} /></Pressable>
                     </View>
                   ) : (
                     <View style={{ flex: 1, gap: 8 }}>
@@ -253,6 +250,11 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                     </View>
                   )}
                 </View>
+              </>)}
+              {zak === "wyglad" && tryb === "kreator" && (<>
+                <WyborTwarzy k={kw} wiek={liczba(wiek, 15, 45, 22)} jersey={kitP.baza} obecna={nowy ? undefined : z?.dna} />
+                <EdytorWygladuKreatora k={kw} imie={imie} nazwisko={nazwisko} pozS={pozS} wiek={liczba(wiek, 15, 45, 22)} wzrost={Number(wzrost) || 180} setWzrost={(x) => setWzrost(String(x))}
+                  wzrostMin={150} wzrostMax={205} klub={klubP ?? null} jersey={kitP.baza} />
               </>)}
 
               {zak === "pozycja" && (<>

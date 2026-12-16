@@ -7,6 +7,7 @@
 //    juniorzy w butach po starszym bracie, sklejanie taśmą; na sztucznych boiskach AG/TF;
 //  • przesądni: „szczęśliwe buty” noszone do rozpadu; spór kontraktowy: buty innej marki zamalowane na czarno.
 import { profilWygladu } from "../dna";
+import { wygladOsoby } from "../wygladOsoby"; // 2.0.0: ulubiona marka korków z edytora wyglądu
 import { MARKI, MARKA, GIGANCI_REKAWIC, CENA_POZIOMU, type Marka, type Linia, type Poziom, type KategoriaLinii, type Kroj, type Material } from "./marki";
 import { pakiet, klasyczne, budzetowe, hsl, h32, u01, wybierz, komorkaKoloru, WZORY, jasnosc, type WzorCholewki } from "./kolory";
 import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, KontraktButowy, Zuzycie, Kolorystyka, Personalizacja, Podeszwa, NawierzchniaMeczu, Edycja, DetalButa } from "./typy";
@@ -231,6 +232,8 @@ export function butyZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu): SprzetButo
   else { m = wybierzMarke(o, sezZak, poz, `z${ok.sezon}`); if (U(o, `wierny|${ok.sezon}`) < 0.55) { const m0 = wybierzMarke(o, sezZak - 1, poz, `z${ok.sezon - 1}`); if (m0.linie.some((l) => l.poziomy.includes(poz))) m = m0; } }
   // bramkarz z umową „jedna marka”: korki tej samej marki co rękawice (1.6.3)
   const gkU = umowaBramkarza(o, ctx.sezon); if (gkU && !k.spor) m = MARKA[gkU];
+  // 2.0.0: ulubiona marka z kreatora zawodnika — gdy nie wiąże go kontrakt butowy ani umowa bramkarza
+  { const ul = wygladOsoby(o.dna)?.v.korki; const mu = ul != null && ul >= 1 ? MARKI[Math.round(ul) - 1] : undefined; if (mu && !k.marka && !gkU) m = mu; }
   // dziecko — marka dziecięca często
   if (wiek <= 13 && !gkU && U(o, "dziecko") < 0.5) m = MARKA.kolibro;
   let linie = m.linie.filter((l) => l.poziomy.includes(poz));

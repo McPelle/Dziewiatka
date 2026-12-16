@@ -1,0 +1,120 @@
+// Rejestr systemów rozmów (łatka 2.0.1) — JEDNA warstwa, przez którą przechodzi KAŻDY tekst rozmowy w grze, w obu trybach
+// (kariera menedżera i kariera zawodnika): rozmowy 1:1, szatnia, konferencje, odprawy, przerwa, zarząd, negocjacje,
+// sztab, media i kibice. Systemy zachowują własną logikę i skutki (morale, zarząd, kibice…) — tu ujednolicone jest tylko
+// to, że gotowy tekst:
+//   1) jest sprawdzany przez strażnika unikalności zapisu (unikat.ts — hasze pełnych tekstów w StanRozmow.uh),
+//   2) przy kolizji dostaje deterministyczny wariant: najpierw kolejna próba generatora systemu (gdy system ją ma),
+//      potem rama kontekstowa z gramatyki (miejsce, pora, pogoda, moment sezonu, tabela, rywal, miasto) — z tego samego
+//      ziarna, więc ten sam zapis daje te same teksty,
+//   3) jest liczony per system (licznikSystemow) — tester parytetu sprawdza, że oba tryby wołają te same systemy.
+// API dla innych łatek (np. 2.0.2 — negocjacje kontraktów i transferów): `tekstRozmowy(s, "negocjacje", ziarno, gen)`.
+import type { StanGry } from "../types";
+import { Generator, PamiecFraz, popraw, type Gramatyka, type WartoscSlotu } from "./gramatyka";
+import { losZ } from "./los";
+import { MIEJSCA } from "./wspolne";
+import { zbudujKontekst, slotyKontekstu } from "./kontekst";
+import { unikalnie, tekstZnany, zapamietajTekst } from "./unikat";
+
+export type SystemRozmowy =
+  | "szatnia" | "rozmowa1na1" | "rozmowaProsta" | "konferencja" | "odprawa" | "przemowaPrzed" | "przerwa"
+  | "zarzad" | "negocjacje" | "sponsor" | "sztab" | "media" | "kibice" | "agent";
+
+export interface OpisSystemu { nazwa: string; menedzer: string; zawodnik: string; modul: string }
+
+/** Wszystkie systemy rozmów gry — opis dla dokumentacji (docs/PARYTET_TRYBOW.md) i testera parytetu. */
+export const SYSTEMY_ROZMOW: Record<SystemRozmowy, OpisSystemu> = {
+  szatnia: { nazwa: "Szatnia: prośby do trenera, gesty, głosowanie na kapitana", menedzer: "profil zawodnika → prośba zawodnika; kapitanowie → głosowanie", zawodnik: "zakładka Szatnia → rozmowa z trenerem, gesty, głosowanie", modul: "generatorRozmow/szatnia + szatnia/*" },
+  rozmowa1na1: { nazwa: "Rozmowy 1:1 (zawodnik, sztab, prezes, agent, lekarz)", menedzer: "Rozmowy (gabinet trenera)", zawodnik: "przez szatnię (rozmowa z trenerem) — ta sama pamięć rozmów i strażnik", modul: "generatorRozmow/silnik" },
+  rozmowaProsta: { nazwa: "Szybka rozmowa z zawodnikiem (pochwała, krytyka, obietnica)", menedzer: "profil zawodnika", zawodnik: "reakcje kolegów w szatni (te same reakcje)", modul: "engine/rozmowy" },
+  konferencja: { nazwa: "Konferencje prasowe przed i po meczu", menedzer: "ekran meczu → konferencja", zawodnik: "dziennik dnia meczowego: słowa trenera AI z konferencji", modul: "engine/konferencje + generatorRozmow/konferencja" },
+  odprawa: { nazwa: "Odprawa asystenta (taktyka przed meczem)", menedzer: "taktyka → odprawa asystenta", zawodnik: "dzień meczowy: odprawa trenera AI", modul: "generatorTaktyki/odprawa" },
+  przemowaPrzed: { nazwa: "Szatnia przed meczem: rozmowy przy przebieraniu i mowa trenera", menedzer: "mecz na żywo → przed meczem", zawodnik: "dzień meczowy: mowa trenera AI", modul: "engine/przedmecz" },
+  przerwa: { nazwa: "Mowa w przerwie meczu", menedzer: "mecz na żywo → przerwa", zawodnik: "mecz na żywo zawodnika → przerwa (trener AI)", modul: "engine/meczNaZywo" },
+  zarzad: { nazwa: "Zarząd i prezes: kwartalne spotkania, budżet", menedzer: "skrzynka / biuro", zawodnik: "wiadomości klubu w dzienniku (ta sama funkcja)", modul: "engine/budzetZarzadu" },
+  negocjacje: { nazwa: "Negocjacje kontraktów i transferów (API dla 2.0.2)", menedzer: "transfery / kontrakty", zawodnik: "agent zawodnika (2.0.2)", modul: "generatorRozmow/rejestr (tekstRozmowy)" },
+  sponsor: { nazwa: "Negocjacje ze sponsorami", menedzer: "finanse → sponsorzy", zawodnik: "— (kontrakty reklamowe zawodnika: 2.0.3)", modul: "generatorSponsorow/negocjacje" },
+  sztab: { nazwa: "Rozmowy ze sztabem", menedzer: "Rozmowy (sztab) — silnik rozmów", zawodnik: "fizjo/sztab w szatni (2.0.3)", modul: "generatorRozmow/silnik" },
+  media: { nazwa: "Media i wywiady", menedzer: "konferencje (wspólny generator)", zawodnik: "wywiady zawodnika (2.0.3)", modul: "generatorRozmow/konferencja" },
+  kibice: { nazwa: "Kibice", menedzer: "społeczność / prasa (teksty świata, nie rozmowy)", zawodnik: "to samo", modul: "generatorSpolecznosci" },
+  agent: { nazwa: "Agent zawodnika", menedzer: "transfery (agent drugiej strony)", zawodnik: "agent (2.0.2)", modul: "generatorRynku/agenci" },
+};
+
+const uzycia: Record<string, number> = {};
+/** Ile tekstów przeszło przez rejestr w tym procesie (per system) — dla testerów. */
+export function licznikSystemow(): Record<string, number> { return { ...uzycia }; }
+export function wyzerujLicznikSystemow() { for (const k of Object.keys(uzycia)) delete uzycia[k]; }
+
+// ——— rama kontekstowa: wariant przy kolizji ———
+const G: Gramatyka = {
+  rama: [
+    "#miejsce# #czas#",
+    "#czas# #miejsce#",
+    "#czas# #tabela#",
+    "#miejsce# #tabela#",
+    "#dzien# #czas#",
+    "#dzien# #miejsce#",
+    "#tabela# #dzien#",
+  ],
+  czas: [
+    "[Za oknem|Na zewnątrz|Nad boiskiem] #pogoda#.",
+    "#pora#, #pogoda#.",
+    "[Sezon {sezonTxt}|Sezon {sezonTxt}, rok {rok}], [po {kolejka}. kolejce|przed kolejką numer {kolejkaNast}|{dzienSez}. dzień sezonu].",
+    "[{wMiescie} #pogoda#.|#pogoda#, a {miasto} [żyje piłką|czeka na weekend|rozmawia tylko o meczu].]",
+  ],
+  pogoda: ["[{temp}°C|{temp} stopni|termometr pokazuje {temp} stopni]", "#poraRoku#"],
+  poraRoku: ["{poraOpis}"],
+  pora: ["[Rano|Przed południem|Po południu|Wieczorem]", "[Tuż po treningu|Przed zajęciami|Między treningami]"],
+  tabela: ["[Tabela: {pozycja}. miejsce, {punkty} pkt.|Drużyna na {pozycja}. miejscu z dorobkiem {punkty} pkt.|{klub} — {pozycja}. pozycja w lidze ({liga}).]", "[Ostatnio: {ostRywal}, {ostWynik}.|Po meczu z {ostRywalN}: {ostWynik}.]", "[Następny rywal: {nastRywal}.|Za kilka dni {nastRywal}.]"],
+  dzien: ["[{dzienTyg}|{dzienTyg}, dzień {dzienSez}. sezonu|Dzień gry {dzien}].", "[{dzienTyg}, {data}.|{data}, {dzienTyg}.]"],
+  miejsce: MIEJSCA.flatMap((m) => m.opis),
+};
+const DNI = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"];
+const PORY: Record<string, string> = { zima: "[mróz szczypie w uszy|szaro i zimno|szron na trawie]", wiosna: "[wiosenne słońce|pachnie skoszoną trawą|wiatr od rzeki]", lato: "[upał nad murawą|ciepły wieczór|słońce nisko nad trybuną]", jesien: "[liście na bieżni|mokra jesień|mgła nad boiskiem]" };
+
+function slotyRamy(s: StanGry): Record<string, WartoscSlotu> {
+  let kx; try { kx = zbudujKontekst(s); } catch { kx = null; }
+  const sl: Record<string, WartoscSlotu> = kx ? { ...slotyKontekstu(kx) } : {};
+  const dzien = (s as { licznikDni?: number }).licznikDni ?? 0;
+  sl.dzien = dzien; sl.dzienSez = (dzien % 365) + 1; sl.rok = s.sezon; sl.sezonTxt = `${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`;
+  sl.kolejka = s.kolejka || null; sl.kolejkaNast = (s.kolejka ?? 0) + 1;
+  sl.dzienTyg = DNI[(s.dzien ?? 0) % 7]; sl.poraOpis = kx ? PORY[kx.poraRoku] : null; sl.temp = kx?.temp ?? null;
+  const d = new Date(2026, 6, 1 + dzien); sl.data = `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+  return sl;
+}
+
+/** Deterministyczna rama kontekstowa (1–2 zdania) dla danego ziarna i próby. */
+export function ramaKontekstu(s: StanGry, ziarno: string, proba: number): string {
+  const g = new Generator({ r: losZ(`rama|${ziarno}|${proba}`), gram: G, sloty: slotyRamy(s), pamiec: new PamiecFraz(50) });
+  return popraw(g.symbol("rama") ?? "");
+}
+
+export interface OpcjeTekstu { zapisz?: boolean; /** gdzie dokleić ramę przy kolizji (domyślnie przed tekstem) */ rama?: "przed" | "po"; /** prób generatora systemu (gdy gen jest funkcją) */ max?: number }
+
+/**
+ * Główne API: przepuść tekst systemu rozmów przez strażnika unikalności. `tekst` — gotowy tekst albo generator wariantu
+ * (`proba` → tekst; kolejne próby = kolejne deterministyczne warianty). Gdy wszystkie warianty systemu już padły
+ * w zapisie, dokleja ramę kontekstową (miejsce, pora, pogoda, tabela, data) — też deterministycznie.
+ * Zwraca tekst nowy w tym zapisie (i zapamiętuje go, chyba że `zapisz: false`).
+ */
+export function tekstRozmowy(s: StanGry, system: SystemRozmowy, ziarno: string, tekst: string | ((proba: number) => string), o: OpcjeTekstu = {}): { tekst: string; proby: number; rama: boolean } {
+  uzycia[system] = (uzycia[system] ?? 0) + 1;
+  const gen = typeof tekst === "function" ? tekst : () => tekst;
+  const maxGen = typeof tekst === "function" ? (o.max ?? 6) : 1;
+  for (let i = 0; i < maxGen; i++) {
+    const t = gen(i);
+    if (t && !tekstZnany(s, t)) { if (o.zapisz !== false) zapamietajTekst(s, t); return { tekst: t, proby: i + 1, rama: false }; }
+  }
+  const baza = gen(0);
+  const w = unikalnie(s, (p) => { const r = ramaKontekstu(s, `${system}|${ziarno}`, p); return o.rama === "po" ? `${baza} ${r}` : `${r} ${baza}`; }, (x) => x, { zapisz: o.zapisz, max: 24 });
+  return { tekst: w.tekst, proby: maxGen + w.proby, rama: true };
+}
+
+/** Wersja dla list wypowiedzi (np. kwestie rozmowy): unikalny jest PEŁNY tekst; przy kolizji rama trafia do pierwszej linii. */
+export function linieRozmowy<T extends { tekst: string }>(s: StanGry, system: SystemRozmowy, ziarno: string, linie: T[], o: { zapisz?: boolean } = {}): T[] {
+  if (!linie.length) return linie;
+  const pelny = linie.map((l) => l.tekst).join("\n");
+  const w = tekstRozmowy(s, system, ziarno, pelny, { zapisz: o.zapisz });
+  if (!w.rama) return linie;
+  const pierwsza = w.tekst.slice(0, w.tekst.length - pelny.length).trim();
+  return [{ ...linie[0], tekst: `${pierwsza} ${linie[0].tekst}` }, ...linie.slice(1)];
+}

@@ -117,11 +117,13 @@ export interface Zawodnik {
   kariera: WpisKariery[]; // historia kariery (generowana — realne staty amatorów nie istnieją)
   zdjecie?: string; // wgrane zdjęcie (data URI) — wgrywa użytkownik, trzymane lokalnie
   twarz?: TwarzCechy; // nadpisania wyglądu generowanego awatara
+  wyglad?: import("./wygladOsoby").WygladOsoby; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA, starzeje się wspólnym generatorem
+  slady?: import("./generatorStarzenia/historia").SladyKariery; // 2.0.0: trwałe ślady kariery (złamany nos, blizna) po urazach
   agent?: string; // agent piłkarski (profesjonaliści) — negocjuje kontrakt
   klauzula?: number; // klauzula wykupu (zł) — zapłacenie jej wymusza negocjacje z zawodnikiem, klub nie może zablokować
   odsprzedaz?: { klubId: string; proc: number }; // klauzula odsprzedaży: % z przyszłego transferu dla klubu-sprzedawcy
   jun?: { sezon: number; kat: KatJun; m: number; g: number; a: number; oc: number; wyr: number }; // statystyki w lidze juniorów (sezon): mecze, gole, asysty, suma ocen, wyróżnienia
-  junKariera?: { sezon: number; kat: KatJun; m: number; g: number; a: number; sr: number }[]; // historia sezonów juniorskich
+  junKariera?: { sezon: number; kat: KatJun; m: number; g: number; a: number; sr: number; oc?: number; wyr?: number }[]; // historia sezonów juniorskich (oc/wyr: sumy — 2.0.0, wznowienie kategorii w tym samym sezonie)
   meczeJesien?: number; // mecze rozegrane do końca rundy jesiennej (limity gry w rezerwach liczone per runda)
   meczeRezerwy?: number; // mecze w INNYM zespole klubu w sezonie (powołanie I↔II↔III, PZPN IX/140) — poza z.mecze; zasada >50% po zakończeniu sezonu wyższego zespołu
   goleRezerwy?: number; // gole w meczach innego zespołu klubu (jak meczeRezerwy) — poza z.gole, żeby statystyki sezonu zgadzały się z meczami własnej drużyny
@@ -132,6 +134,8 @@ export interface Zawodnik {
   relacja?: number; // zaufanie zawodnika do trenera 0–100 (rozmowy, dotrzymane/złamane obietnice); brak = 60
   ostatniaRozmowa?: number; // sezon*100+kolejka ostatniej rozmowy (druga rozmowa w tygodniu waży mniej)
   obietnica?: { typ: "minuty" | "kontrakt"; doKolejki: number; mecze: number; kontraktDo: number }; // obietnica trenera do rozliczenia
+  cieszynka?: number; // łatka 2.0.1: wybrana cieszynka (0–5, engine/szatnia/cieszynki.ts); brak = firmowa z DNA
+  nastroj?: { p: number; pr: number; do: number }; // łatka 2.0.1: chwilowy impuls pewności siebie (p) i presji (pr) do dnia `do` (licznikDni) — engine/szatnia/nastroj.ts
   ocenaMeczu?: number; // ocena z ostatniego rozegranego meczu (1–10)
   rozwoj?: number[]; // historia umiejętności (próbka co sezon) — do wykresu rozwoju
   macierzysty?: string; // klub właściciel, gdy zawodnik jest na wypożyczeniu (klubId)
@@ -195,6 +199,10 @@ export type KontraktTyp = "zawodowy" | "polprofesjonalny" | "amator";
 
 // Model własności klubu (polskie realia): samorządowy (miejski/gminny), społeczny (stowarzyszenie kibiców),
 // prywatny inwestor, spółka akcyjna. Każdy ma inny przepływ pieniędzy, nastroje trybun i ryzyka.
+/** 2.0.0 kreator klubu (engine/tworzenieKlubu.ts): herb, tożsamość i komplety z pola. */
+export interface ProjektHerbu { kolo?: boolean; wzor?: string; mono?: string; gwiazdy?: number; rokNaWstedze?: boolean; symbol?: string }
+export interface TozsamoscKlubu { przydomek?: string; motto?: string; hymn?: string; maskotka?: string; grupaKibicow?: string; rywal?: string; historia?: string; filozofia?: string; tradycja?: string; kolor3?: string; trybuny?: string; zadaszenie?: string; boisko?: string }
+export interface StrojPolaWlasny { nazwa: string; baza: string; dodatek: string; wzor: "jednolity" | "pasy" | "rekaw"; wzorSvg?: string; spodenki?: string }
 export type WlasnoscKlubu = "samorzad" | "stowarzyszenie" | "inwestor" | "spolka";
 
 export interface Klub {
@@ -219,8 +227,10 @@ export interface Klub {
   opisPozaLiga?: string; // kim jest drużyna spoza lig (orlikowa, firmowa, OSP, oldboje…)
   herb?: string;
   herbWlasny?: string; // własny herb wgrany przez gracza (data URI, PNG z przezroczystością) — klub gracza
-  herbProjekt?: { kolo?: boolean; wzor?: string; mono?: string; gwiazdy?: number; rokNaWstedze?: boolean }; // herb z projektanta (kształt, wzór, monogram)
-  tozsamosc?: { przydomek?: string; motto?: string; hymn?: string; maskotka?: string; grupaKibicow?: string; rywal?: string; historia?: string }; // tożsamość klubu gracza
+  herbProjekt?: ProjektHerbu; // herb z projektanta (kształt, wzór, godło, monogram, gwiazdki, wstęga)
+  tozsamosc?: TozsamoscKlubu; // tożsamość klubu gracza
+  strojePola?: StrojPolaWlasny[]; // 2.0.0 kreator klubu: komplety domowy / wyjazdowy / trzeci (brak = generowane z barw)
+  projektKlubu?: { dna: number; v: Record<string, number> }; // 2.0.0: DNA klubu i wartości kreatora (jedna struktura — edycja, zapis i wczytanie)
   rezerwaId?: string; // id zespołu rezerw (dla pierwszego zespołu)
   juniorzy?: string[]; // skład U-21 (akademia) — id zawodników poza kadrą pierwszego zespołu (Twój klub)
   testowani?: string[]; // zawodnicy na testach (niższe ligi): obserwowani przed decyzją o transferze
@@ -513,6 +523,8 @@ export interface Europa {
 }
 
 export interface StanGry {
+  karieraZawodnika?: import("./karieraZawodnika/typy").StanKarieryZawodnika; // łatka 2.0.0: tryb „kariera zawodnika” (brak = kariera menedżera) — engine/karieraZawodnika
+  szatnia?: import("./szatnia/typy").StanSzatni; // łatka 2.0.1: szatnia i trener (relacje, wybory kapitana, ustalenia z trenerem) — wspólne dla obu trybów (engine/szatnia)
   poprawki?: import("./poprawkiGracza/typy").StanPoprawek; // poprawki gracza: sieć skautów, zaproszenia na sparingi, księga wpływów sponsorów, prośby o testy, numery (engine/poprawkiGracza)
   lista2Reszta?: import("./lista2Reszta/typy").StanL2R; // lista urealnień 2 (8, 15, 22, 38, 42, 127, 161): decyzje, akademia, fuzja gracza
   planDni?: Record<string, import("./planDnia").Aktywnosc>; // zaplanowane zajęcia drużyny na dni kalendarza (rrrr-mm-dd)
@@ -592,6 +604,7 @@ export interface StanGry {
   budowaWesele?: number; // licznikDni ostatniego „po weselu” (z umiarem)
   budowaUwaga?: number; // licznikDni ostatniego komentarza o nadwadze w raporcie treningu
   trenerDna?: number; // „DNA wyglądu” trenera gracza (engine/dna.ts)
+  trenerStres?: number; // 2.0.0: skumulowany stres trenera gracza 0..1 (zwolnienia, serie porażek) — generator starzenia (historia.ts)
   glosTrenera?: { plec: "M" | "K"; wiek: number; wysokosc: number; barwa: number; tempo: number; chrypka: number; akcent?: string; ziarno?: number }; // własny głos trenera gracza (ui/glosy: generator głosów); brak = głos z DNA
   trenerSeed?: string; // stałe „ziarno” wyglądu trenera (twarz nie zmienia się po edycji nazwiska)
   trenerMiasto?: string; // miejsce urodzenia / pochodzenia trenera gracza
@@ -675,7 +688,7 @@ export interface StanGry {
   ostatnieSklady?: Record<string, string[]>; // ostatnia XI zespołów klubów wielozespołowych (do limitów powołań)
   rezerwyKlubu?: import("./rezerwyKlubu/typy").StanRezerwKlubu; // rezerwy: minuty w półroczu (450 min), plan gracza na kolejkę, dziennik meczów rezerw, budżet sekcji
   rozmiaryStart?: number[];
-  meczeJun?: { kat: KatJun; sezon: number; kolejka: number; rywal: string; dom: boolean; moje: number; ich: number; strzelcy: string[]; najlepszy?: string }[]; // ostatnie mecze juniorów Twojego klubu // typowe liczebności lig (z początku kariery) — klasy A/B/C wahają się wokół nich // efekt konferencji przedmeczowej (±) na najbliższy mecz gracza // oczekująca konferencja prasowa (pytanie + opcje odpowiedzi)
+  meczeJun?: { kat: KatJun; sezon: number; kolejka: number; rywal: string; dom: boolean; moje: number; ich: number; strzelcy: string[]; najlepszy?: string; xi?: string[]; asysty?: string[]; oceny?: Record<string, number> }[]; // ostatnie mecze juniorów (2.0.0: skład, asysty i noty — raport dnia kariery zawodnika) Twojego klubu // typowe liczebności lig (z początku kariery) — klasy A/B/C wahają się wokół nich // efekt konferencji przedmeczowej (±) na najbliższy mecz gracza // oczekująca konferencja prasowa (pytanie + opcje odpowiedzi)
   europa?: Europa; // europejska kampania w tym sezonie (jeśli zakwalifikowani)
   relacjaPuchar?: { w: Wynik; nazwa: string; licznik: number; sezon: number }; // ostatni mecz pucharowy / sparing (relacja w zakładce Mecze)
   ostatnieOceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników z ostatniego meczu

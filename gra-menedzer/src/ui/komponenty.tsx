@@ -170,11 +170,12 @@ export function Zakladki<T extends string>({ opcje, wartosc, na, styl }: { opcje
   return (
     <View style={[{ flexDirection: "row", marginHorizontal: 12, marginTop: 12, padding: 4, borderRadius: 14, backgroundColor: "rgba(7,12,20,0.75)", borderWidth: 1, borderColor: K.linia }, styl]}>
       {opcje.map(([v, et]) => {
-        const akt = v === wartosc;
+        const akt = v === wartosc, gesto = opcje.length > 5;
         return (
           <Pressable key={v} onPress={() => na(v)} accessibilityRole="tab" accessibilityState={{ selected: akt }}
-            style={[{ flex: 1, minHeight: 40, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }, akt && st.chipAktywny]}>
-            <Text style={{ color: akt ? M.naAkcencie : K.szary, fontSize: 14, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1}>{et}</Text>
+            // 6+ zakładek (kariera zawodnika z „Świat”): szerokość wg długości etykiety i mniejsza czcionka — bez ucinania „Dzie…”
+            style={[{ flex: gesto ? undefined : 1, flexGrow: gesto ? et.length + 2 : 1, flexBasis: 0, minHeight: 40, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: gesto ? 2 : 4 }, akt && st.chipAktywny]}>
+            <Text style={{ color: akt ? M.naAkcencie : K.szary, fontSize: gesto ? 12.5 : 14, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1}>{et}</Text>
           </Pressable>
         );
       })}
