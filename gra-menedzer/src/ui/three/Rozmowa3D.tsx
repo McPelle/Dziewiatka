@@ -18,6 +18,8 @@ import { uriObrazka } from "./Konferencja3D";
 import { zwolnijWidok } from "./sprzatanie";
 import { krokZycia, zycie } from "./zywePostacie/zycie3d";
 import { naMowe } from "./zywePostacie/sygnalMowy";
+import { czasNaKlatke, krokAutoJakosci, nowaAutoJakosc, poziomJakosci, zastosujJakosc } from "./zywePostacie/autoJakosc"; // 1.15: auto-jakość na słabszych telefonach
+import { telefonTeraz } from "./realizm3d/profilLod";
 
 export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { klub: Klub; z: Zawodnik; emocja: number; mowi: "trener" | "zawodnik" | null; trofea: number; trenerDna?: number; /** etykieta mimiki z generatora rozmów (twarzModelu.EMOCJE: radosc, krzyk, porazka, zdziwienie, skupienie…) */ mina?: string }) {
   const host = useRef<any>(null);
@@ -110,9 +112,13 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam)); composer.addPass(new OutputPass()); // tylko do sprzątania (nieużywany przy rysowaniu)
     let widac = true; const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { widac = w[0]?.isIntersecting ?? true; }) : null; obs?.observe(el);
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
-    let t = 0, ost = performance.now(), raf = 0, emo = 0;
+    let t = 0, ost = performance.now(), raf = 0, emo = 0, ostR = 0;
+    const aj = nowaAutoJakosc({ telefon: telefonTeraz(), lekka }, performance.now());
+    if (!lekka) zastosujJakosc(poziomJakosci(aj), renderer, window.devicePixelRatio || 1);
     const petla = () => {
       raf = requestAnimationFrame(petla);
+      { const teraz = performance.now(); if (!czasNaKlatke(aj, teraz - ostR)) return; // 1.15: auto-jakość (słabszy telefon)
+        if (krokAutoJakosci(aj, teraz - ostR, teraz) != null) zastosujJakosc(poziomJakosci(aj), renderer, window.devicePixelRatio || 1); ostR = teraz; }
       const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt;
       const { emocja: e, mowi: m } = stan.current;
       emo += (e - emo) * Math.min(1, dt * 2);

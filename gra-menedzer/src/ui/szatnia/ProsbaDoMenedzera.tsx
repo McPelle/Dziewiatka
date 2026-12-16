@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import { ocenProsbe, prosbaZawodnika, zastosujDecyzjeProsby, slowaProsby, type WynikProsby } from "../../engine/szatnia";
 import { RozmowaWidok } from "./RozmowaWidok";
+import { Rozmowa3DScena } from "./Rozmowa3DScena"; // 1.15: rozmowa w 3D (żywe postacie) — ta sama scena co w karierze zawodnika
 import { Sekcja } from "../komponenty";
 import { K, st } from "../styl";
 
@@ -25,6 +26,7 @@ export function ProsbaDoMenedzera({ s, zid, odswiez }: { s: StanGry; zid: string
     <Sekcja tytul="Prośba zawodnika" ikona="💬" styl={{ marginHorizontal: 0, marginTop: 14 }}>
       {wynik ? (<>
         <Text style={[st.tekst, { fontWeight: "800", color: wynik.decyzja === "odmowa" ? "#ff6470" : "#3fd47f" }]}>{wynik.decyzja === "odmowa" ? "Odmówiłeś" : "Zgodziłeś się"}</Text>
+        <Rozmowa3DScena s={s} zid={zid} linie={wynik.rozmowa ?? []} decyzja={wynik.decyzja} trenerNazwa={s.trener} />
         <RozmowaWidok linie={wynik.rozmowa ?? []} kto={kto} />
         {wynik.skutki.map((x, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: 3 }]}>• {x}</Text>)}
       </>) : p && oc ? (<>

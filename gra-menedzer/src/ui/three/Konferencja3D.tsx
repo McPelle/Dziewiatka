@@ -14,12 +14,13 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import type { Klub } from "../../engine/types";
+import type { Klub, Zawodnik } from "../../engine/types";
+import { kity } from "../strojeDane";
 import { barwyKlubu } from "../../data/barwy";
 import { strojSztabu } from "../strojOsoby"; // strój sztabu bieżącego klubu (kurtka w barwach klubu)
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
-import { emocja, gestZgiety, grajPoze, stworzPostac, type Postac } from "./zawodnik3d";
+import { emocja, gestZgiety, grajPoze, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { ladujModele, modeleGotowe, przyczep, WYS_BLATU, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { telefonTeraz } from "./realizm3d/profilLod";
@@ -27,6 +28,7 @@ import { zwolnijWidok } from "./sprzatanie";
 import { budujScenografie, planScenografii } from "./zywePostacie/scenografiaKonferencji";
 import { krokZycia, zycie, type ZyciePostaci } from "./zywePostacie/zycie3d";
 import { naMowe } from "./zywePostacie/sygnalMowy";
+import { czasNaKlatke, krokAutoJakosci, nowaAutoJakosc, poziomJakosci, zastosujJakosc } from "./zywePostacie/autoJakosc"; // 1.15: auto-jakość na słabszych telefonach
 
 export function uriObrazka(src: unknown): string | undefined {
   if (!src) return undefined;
@@ -62,12 +64,13 @@ export interface DziennikarzSceny { klucz?: string; imie?: string; nazwisko?: st
 
 const hasz = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
-export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania, nrOdpowiedzi, trenerDna, poziom, dziennikarze, pytajacy, reakcja, unik }: {
+export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania, nrOdpowiedzi, trenerDna, poziom, dziennikarze, pytajacy, reakcja, unik, zawodnik }: {
   klub: Klub; /** 1.6.4: producent strojów z umowy klubu (producentKlubu) — znak na odzieży sztabu */ marka?: string; sponsorzy: string[]; typ: "przed" | "po"; nastroj: number; nrPytania: number; nrOdpowiedzi: number; trenerDna?: number;
   /** szczebel (1 = Ekstraklasa … 9 = klasa C) — scenografia; brak = klub.poziom */ poziom?: number;
   /** pula dziennikarzy klubu (DNA) — siedzą na sali */ dziennikarze?: DziennikarzSceny[];
   /** klucz albo „Imię Nazwisko” zadającego bieżące pytanie */ pytajacy?: string;
   /** skutek ostatniej odpowiedzi (suma morale + kibice + zarząd): > 0 sala przychylna, < 0 szmer */ reakcja?: number; unik?: boolean;
+  /** 1.15: przy stole zawodnik (kariera zawodnika i profil u menedżera — konferencja/wywiad po meczu) zamiast trenera; głos roli „zawodnik” */ zawodnik?: Zawodnik;
 }) {
   const host = useRef<any>(null);
   const zdarzenia = useRef({ pytanie: nrPytania, odpowiedz: nrOdpowiedzi, pytajacy, reakcja: reakcja ?? 0, unik: !!unik });
@@ -114,7 +117,10 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     const odz = { marka, herb: uriH, nazwa: klub.nazwa }; // 1.6.4: jak w Mecz3D — znak producenta, herb, nazwa klubu (garnitur/płaszcz bez oznaczeń)
     const ubT = (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "trener", "trener-moj"), odz); } catch { return null; } })();
     const strT = strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit;
-    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", ...(ubT ? { koszulka: ubT.koszulka, dodatek: ubT.dodatek, spodenki: ubT.spodenki, getry: ubT.getry, buty: ubT.buty, dlugiRekaw: ubT.dlugiRekaw, odziez: ubT.odziez } : {}), model: true, cywil: true });
+    const kitZ = zawodnik ? (zawodnik.poz === "BR" ? kity(klub).bramkarz[0] : kity(klub).pole[0]) : null;
+    const trener = zawodnik && kitZ
+      ? stworzPostac({ ...wyglad3D(zawodnik), twarz: true, koszulka: kitZ.baza, dodatek: kitZ.dodatek, wzor: kitZ.wzor === "pasy" ? "jednolity" : kitZ.wzor, spodenki: kitZ.dodatek, getry: kitZ.baza, nr: 0, seed: [...zawodnik.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true })
+      : stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", ...(ubT ? { koszulka: ubT.koszulka, dodatek: ubT.dodatek, spodenki: ubT.spodenki, getry: ubT.getry, buty: ubT.buty, dlugiRekaw: ubT.dlugiRekaw, odziez: ubT.odziez } : {}), model: true, cywil: true });
     // obok trenera: rzecznik prasowy (koszula w barwach), kierownik drużyny (kurtka klubowa) albo prezes (szary garnitur)
     const ubK = plan.prowadzacy === "kierownik" ? (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "kierownik", "kierownik-moj"), odz); } catch { return null; } })() : null;
     const rzecznik = stworzPostac({ rola: plan.prowadzacy === "prezes" ? "prezes" : plan.prowadzacy === "kierownik" ? "sztab" : "dziennikarz", osoba: `${plan.prowadzacy}:${klub.id}`, koszulka: plan.prowadzacy === "prezes" ? "#5b6068" : k1, dodatek: plan.prowadzacy === "prezes" ? "#e9ecef" : k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", ...(ubK ? { koszulka: ubK.koszulka, dodatek: ubK.dodatek, spodenki: ubK.spodenki, getry: ubK.getry, buty: ubK.buty, dlugiRekaw: ubK.dlugiRekaw, odziez: ubK.odziez } : {}), model: true, cywil: true });
@@ -150,10 +156,10 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     const krawat = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.02), new THREE.MeshStandardMaterial({ color: k1 }));
     if (mdl) {
       for (const [q, x] of [[trener, -0.75], [rzecznik, 0.75]] as const) { q.g.position.set(x, 0.3 + dyStol(q), -1.7); q.poza = "przyStole"; q.pozaT = 1; scena.add(q.g); krzesloPodest(x, q); }
-      if (ubT?.koszulka && plan.rodzaj !== "barak" && plan.rodzaj !== "szatnia") { krawat.scale.set(0.9, 0.85, 1); krawat.position.set(0, 1.36, 0.155); krawat.rotation.x = -0.12; przyczep(trener.g, trener.rig, "spine_03", krawat); }
+      if (!zawodnik && ubT?.koszulka && plan.rodzaj !== "barak" && plan.rodzaj !== "szatnia") { krawat.scale.set(0.9, 0.85, 1); krawat.position.set(0, 1.36, 0.155); krawat.rotation.x = -0.12; przyczep(trener.g, trener.rig, "spine_03", krawat); }
     } else {
       trener.g.position.set(-0.75, 0.3, -1.65); scena.add(trener.g); siedz(trener);
-      krawat.position.set(0, 0.45, 0.16); trener.tulow.add(krawat);
+      if (!zawodnik) { krawat.position.set(0, 0.45, 0.16); trener.tulow.add(krawat); }
       rzecznik.g.position.set(0.75, 0.3, -1.65); scena.add(rzecznik.g); siedz(rzecznik);
     }
     // sala: dziennikarze z puli klubu (DNA), dalej fotoreporterzy i kamerzyści — tyle, ilu przychodzi na tym szczeblu
@@ -195,7 +201,7 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     let iPyt = ktoPyta();
     // sygnał mowy z głosu gry: dziennikarz → pytający, trener → trener
     const wypisz = naMowe((e) => {
-      const z = e.rola === "trener" ? zT : e.rola === "dziennikarz" ? dzienn[iPyt]?.z : null; if (!z) return;
+      const z = e.rola === (zawodnik ? "zawodnik" : "trener") ? zT : e.rola === "dziennikarz" ? dzienn[iPyt]?.z : null; if (!z) return;
       if (e.typ === "start") { z.mowca.start(e.tekst, e.tempo, e.t); if (e.rola === "dziennikarz") zT.mowca.przerwij(); else dzienn[iPyt]?.z.mowca.przerwij(); }
       else if (e.typ === "slowo" && e.znak != null) z.mowca.slowo(e.znak, e.t);
       else if (e.typ === "koniec") z.mowca.koniec(e.t);
@@ -203,13 +209,18 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     let ostP = -1, ostO = zdarzenia.current.odpowiedz, t = 0, gest = 0, flesze = 0, ujecie = 0, ostT = performance.now(), raf = 0, reakT = 0, reakZnak = 0, unikT = 0, reka = 0, odpT = 0;
     const smutek = typeof nastroj === "number" && nastroj < 0;
     let ostR = 0;
+    const aj = nowaAutoJakosc({ telefon, lekka }, performance.now());
     const _cel = new THREE.Vector3(), _celT = new THREE.Vector3(), _celP = new THREE.Vector3(), _pc = new THREE.Vector3(), _lc = new THREE.Vector3();
     const glowa = (p: Postac, v: THREE.Vector3, dy = 1.2) => v.set(p.g.position.x, p.g.position.y + dy * (p.rig ? p.g.scale.y : 1), p.g.position.z);
     let stracony = false;
     const petla = () => {
       if (stracony) return;
       raf = requestAnimationFrame(petla);
-      if (telefon && performance.now() - ostR < 1000 / 30 - 4) return; ostR = performance.now();
+      const teraz = performance.now();
+      if (!czasNaKlatke(aj, teraz - ostR)) return;
+      // 1.15: pomiar klatek → poziom jakości (rozdzielczość, limit klatek, cienie, sala) — słabszy telefon nie klatkuje
+      const nowyP = krokAutoJakosci(aj, teraz - ostR, teraz); ostR = teraz;
+      if (nowyP != null) { zastosujJakosc(poziomJakosci(aj), renderer, window.devicePixelRatio || 1, dzienn.map((d) => d.p.g)); const pyt = dzienn[iPyt]; if (pyt) pyt.p.g.visible = true; }
       const n = performance.now(), dt = Math.min(0.05, (n - ostT) / 1000); ostT = n; t += dt;
       const z = zdarzenia.current;
       if (z.pytanie !== ostP) { ostP = z.pytanie; iPyt = ktoPyta(); flesze = (smutek ? 2.2 : 1.4) * plan.flesze; ujecie = (ujecie + 1) % 3; reka = 1.3; unikT = 0; }

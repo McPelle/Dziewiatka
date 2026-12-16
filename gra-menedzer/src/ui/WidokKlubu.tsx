@@ -42,6 +42,7 @@ import { ProfilTreneraRywala } from "./menu/ProfilTreneraRywala";
 import { Sponsorzy } from "./Sponsorzy";
 import { Bezpieczenstwo } from "./Bezpieczenstwo";
 import { TrybunyKibicow } from "./TrybunyKibicow";
+import { KartaSztabu } from "./sztab/KartaSztabu"; // 1.15: sztab szkoleniowy klubu (każdy pracownik osobno, licencja, wpływ)
 import { kulturaTrybun } from "../engine/flagi";
 import { FlagaSvg } from "./FlagaSvg";
 import { relacjeKlubuOpis } from "../engine/generatorKibicow/relacje";
@@ -238,6 +239,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                 </View>); })()}
               <TrybunyKibicow s={s} klub={klub} /* łatka 1.10: oprawy, atmosfera i wędrująca oprawa — ten sam widok w obu karierach */ />
               <HistoriaTransferow s={s} klub={klub} onZawodnik={(id) => (onZawodnik ? onZawodnik(id) : setProfil(id))} />
+              <KartaSztabu s={s} klubId={klub.id} styl={{ marginHorizontal: 0 }} />
               <KronikaKlubu s={s} klub={klub} />
               <View style={{ marginTop: 16 }}>
                 <Stroje s={s} klub={klub} />

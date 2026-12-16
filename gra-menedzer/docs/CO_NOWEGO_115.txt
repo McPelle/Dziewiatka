@@ -1,0 +1,13 @@
+Łatka 1.15 — Sztab, konferencje 3D, napisy na strojach
+
+• Sztab szkoleniowy na karcie: każdy pracownik osobno — rola, licencja trenerska, gwiazdki i to, co naprawdę daje drużynie (np. „rozwój na treningu +1,2%”, „ryzyko urazów −3%”). Karta jest w Szatni kariery zawodnika i w widoku każdego klubu.
+• Juniorzy w akademii widzą trenera swojej grupy, jego licencję i to, jak kadra grupy wpływa na rozwój.
+• Kalendarz pokazuje sprawy sztabu: egzaminy na kursach trenerskich, powroty ze staży, końce umów, terminy decyzji, pauzę trenera i urodziny trenerów.
+• Na ławce w meczu 3D siedzą prawdziwi ludzie ze sztabu — asystent, kierownik drużyny, fizjoterapeuta i lekarz mają te same twarze co na karcie.
+• Wywiad po meczu w 3D: w karierze zawodnika siadasz przy stole konferencyjnym w stroju klubu, reporter pyta, a Twoja postać odpowiada — usta, wzrok i gesty w rytm głosu.
+• Rozmowa z trenerem w 3D: prośba o minuty, pozycję czy rolę toczy się w gabinecie trenera (w niższych ligach w pokoju klubowym albo baraku), postacie mówią na zmianę i reagują na decyzję. Ta sama scena u menedżera przy prośbie zawodnika.
+• Konferencje i rozmowy 3D same obniżają jakość obrazu na słabszych telefonach (rozdzielczość, płynność, cienie, mniej osób w tle), a gdy telefon ma zapas — wracają do lepszej.
+• Numery na koszulkach w meczu 3D: w ligach, w których klub nie ma stałych numerów, zawodnicy grają w kompletach od 1 do 18 według protokołu (bramkarz z jedynką, rezerwowi od 12).
+• Niepełnoletni zawodnicy w Pucharze Polski i Superpucharze grają bez logo rozgrywek na przodzie koszulki — widać to w meczu 3D.
+• Podgląd stroju: numer z przodu koszulki tylko tam, gdzie się go nosi (reprezentacje).
+• W aplikacji na Androida i iPhone'a bez grafiki 3D wywiady i rozmowy działają jak dotąd — tekstem.

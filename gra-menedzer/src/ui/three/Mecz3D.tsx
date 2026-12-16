@@ -41,6 +41,8 @@ import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
 import { uriObrazka } from "./Konferencja3D";
 import type { PozycjaSzczegolowa, StanGry } from "../../engine/types";
+import { osobaSztabuMeczu } from "../../engine/generatorSztabu/sztabWGrze";
+import { numeryMeczowe, sliniakUZawodnika } from "../../engine/kompletMeczowy/nadruki"; // 1.15: numery wg protokołu (ligi ZPN), śliniak nie u niepełnoletnich (PP/SP) // 1.15: ludzie sztabu na ławce = osoby z karty sztabu
 import { napisNaKoszulce } from "../../engine/napisKoszulki"; // łatka 1.12: napis nad numerem wybrany przez zawodnika (przepisy szczebla meczu)
 import type { StrojeMeczu } from "../strojeDane";
 import { DL, SZ, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
@@ -413,15 +415,15 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const kapitanSd = { dom: "", gosc: "" };
     for (const sd of ["dom", "gosc"] as const) { const zz = m[sd]; kapitanSd[sd] = (zz as { opaska?: string }).opaska ?? opaskaNaBoisku(s, zz.klubId, zz.start) ?? (zz.klubId === s.mojKlub && s.kapitan && zz.start.includes(s.kapitan) ? s.kapitan : [...zz.start].sort((a, b) => (s.zawodnicy[b]?.wiek ?? 0) - (s.zawodnicy[a]?.wiek ?? 0) || a.localeCompare(b))[0] ?? ""); }
     const projekty = new Map<string, ProjektTekstura>(); const rekawyTex = new Map<string, THREE.Texture>();
-    const projektDruzyny = (sd: "dom" | "gosc", br: boolean, kap = false): ProjektTekstura | undefined => {
+    const projektDruzyny = (sd: "dom" | "gosc", br: boolean, kap = false, bezSliniaka = false): ProjektTekstura | undefined => {
       if (ust.lekka || typeof document === "undefined") return undefined;
-      const kl = `${sd}|${br}|${kap}`; let pt = projekty.get(kl); if (pt) return pt;
+      const kl = `${sd}|${br}|${kap}${bezSliniaka ? "|bs" : ""}`; let pt = projekty.get(kl); if (pt) return pt;
       const k = br ? stroje[sd].br : stroje[sd].pole, c = document.createElement("canvas");
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       pt = { tex, gotowe: { value: 0 } }; projekty.set(kl, pt); const p0 = pt;
       // rękawy: osobna tekstura (naszywka rozgrywek, sponsor rękawa, opaska kapitana — wzorStroju.malujRekawy), wspólna dla drużyny
       const cR = document.createElement("canvas"), texR = new THREE.CanvasTexture(cR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 4; rekawyTex.set(kl, texR);
-      const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: naszywkiSd[sd], edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: smSd[sd].opaski(kap) });
+      const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: bezSliniaka && naszywkiSd[sd] ? { ...naszywkiSd[sd], sliniak: undefined } : naszywkiSd[sd], edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: smSd[sd].opaski(kap) });
       void Promise.all([malujProjekt(pr, 256, c, { rekawy: "osobno" }), malujRekawy(pr, 256, cR)])
         .then(() => { tex.needsUpdate = true; texR.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined);
       return pt;
@@ -429,14 +431,18 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const stylGryMap = new Map<string, StylGry3D>();
     const charBrMap = new Map<string, ReturnType<typeof charakterBramkarza>>();
     const charBr = (id: string) => { let c = charBrMap.get(id); if (!c) { c = charakterBramkarza(s.zawodnicy[id]); charBrMap.set(id, c); } return c; };
+    // 1.15: numery na koszulkach wg zasad drużyny (stałe z kadry bez dubli / meczowe 1–18 wg protokołu w ligach ZPN)
+    const numerySd = { dom: zewn ? null : (() => { try { return numeryMeczowe(smSd.dom.nadruki, m.dom.start, m.dom.lawka, (x) => s.zawodnicy[x]); } catch { return null; } })(),
+      gosc: zewn ? null : (() => { try { return numeryMeczowe(smSd.gosc.nadruki, m.gosc.start, m.gosc.lawka, (x) => s.zawodnicy[x]); } catch { return null; } })() };
+    const rodzajSd = { dom: smSd.dom.naszywki?.rozgrywki?.rodzaj ?? "", gosc: smSd.gosc.naszywki?.rozgrywki?.rodzaj ?? "" };
     const postac = (id: string, sd: "dom" | "gosc") => {
       let p = postacie.get(id);
       if (!p) {
         const z = s.zawodnicy[id];
         const br = z?.poz === "BR";
         const k = br ? stroje[sd].br : stroje[sd].pole;
-        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: z?.numer ?? 0, nazwisko: z ? napisNaKoszulce(z, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), zawszeNapis: true }) : undefined, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd]), ...ubiorPogodowy(id, br, k.baza, k.dodatek, sd) });
-        { const pt = projektDruzyny(sd, br, id === kapitanSd[sd]), tR = rekawyTex.get(`${sd}|${br}|${id === kapitanSd[sd]}`); if (pt && tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
+        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: numerySd[sd]?.get(id) ?? z?.numer ?? 0, nazwisko: z ? napisNaKoszulce(z, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), zawszeNapis: true }) : undefined, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd], !sliniakUZawodnika(rodzajSd[sd], z?.wiek)), ...ubiorPogodowy(id, br, k.baza, k.dodatek, sd) });
+        { const bs = !sliniakUZawodnika(rodzajSd[sd], z?.wiek), pt = projektDruzyny(sd, br, id === kapitanSd[sd], bs), tR = rekawyTex.get(`${sd}|${br}|${id === kapitanSd[sd]}${bs ? "|bs" : ""}`); if (pt && tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         { const ub = ubiory.get(id); if (ub) warstwyPoUtworzeniu(p.rig, ub); }
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
         if (ust.noc) p.g.traverse((o) => (o.castShadow = false)); // w nocy cienie od masztów (cienie4) zamiast cienia z góry
@@ -453,7 +459,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // wskazuje zawodnika z najwyższym przywództwem — jego rękaw dostaje teksturę z opaską, rękaw poprzednika wraca do zwykłej
     const rekawKapitana = (sd: "dom" | "gosc", id: string, kap: boolean) => {
       const sr = postacie.get(id)?.rig?.stroj; if (!sr) return;
-      const br = s.zawodnicy[id]?.poz === "BR", pt = projektDruzyny(sd, br, kap), tR = rekawyTex.get(`${sd}|${br}|${kap}`);
+      const br = s.zawodnicy[id]?.poz === "BR", bs = !sliniakUZawodnika(rodzajSd[sd], s.zawodnicy[id]?.wiek), pt = projektDruzyny(sd, br, kap, bs), tR = rekawyTex.get(`${sd}|${br}|${kap}${bs ? "|bs" : ""}`);
       if (pt && tR) wlaczRekawy(sr.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
     };
     const aktualizujOpaski = () => {
@@ -613,7 +619,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       const klubId = m[sd].klubId;
       const osoba = (rola: "fizjoterapeuta" | "lekarz", i: number) => {
         const id = `${rola === "lekarz" ? "lekarz" : "fizjo"}-${klubId}`, ub = ubiorSztabuSd(sd, rola, id);
-        const p = stworzPostac({ dna: dnaOsoby("sztab", id), rola: "sztab", osoba: id, koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 33 + i + (sd === "dom" ? 0 : 7), model: true, cywil: true, lekka: ust.lekka, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
+        const p = stworzPostac({ dna: osobaSztabuMeczu(s, klubId, rola === "lekarz" ? "lekarz" : "fizjo")?.dna ?? dnaOsoby("sztab", id), rola: "sztab", osoba: id, koszulka: "#1f8f4a", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 33 + i + (sd === "dom" ? 0 : 7), model: true, cywil: true, lekka: ust.lekka, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
         const akc = ub ? dodajAkcesoriaSztabu(p, ub) : [];
         if (rola === "fizjoterapeuta" && !ub?.akcesoria.includes("torbaMedyczna")) { const torba = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.18), new THREE.MeshLambertMaterial({ color: 0xc81818 })); wDloni(p, 1, torba, 0.12); akc.push(torba); }
         if (p.rig) p.rig.maniera = true;
@@ -892,7 +898,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     if (!ust.lekka) for (const sd of ["dom", "gosc"] as const) for (let i = 0; i < 2; i++) { // kierownik drużyny i asystent trenera (z notatnikiem) przy ławce
       const klubId = sd === "dom" ? m.dom.klubId : m.gosc.klubId;
       const ub = ubiorSztabuSd(sd, i ? "asystent" : "kierownik", `sztab-${klubId}-${i}`); // dres/kurtka/garnitur w barwach klubu wg pogody i regulaminu ławki
-      const p = stworzPostac({ dna: dnaOsoby("sztab", `${klubId}-${i ? "asystent" : "kierownik"}`), rola: "sztab", osoba: `sztab-${klubId}-${i}`, koszulka: i ? "#2b3448" : "#3a3f47", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 1500 + i + (sd === "dom" ? 0 : 9), model: true, cywil: true, lekka: ust.lekka, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
+      const p = stworzPostac({ dna: osobaSztabuMeczu(s, klubId, i ? "asystent" : "kierownik")?.dna ?? dnaOsoby("sztab", `${klubId}-${i ? "asystent" : "kierownik"}`), // 1.15: prawdziwe osoby sztabu (karta sztabu = ta sama twarz)
+      rola: "sztab", osoba: `sztab-${klubId}-${i}`, koszulka: i ? "#2b3448" : "#3a3f47", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 1500 + i + (sd === "dom" ? 0 : 9), model: true, cywil: true, lekka: ust.lekka, ...(ub ? opcjePostaciSztabu(ub, odzSd(sd)) : {}) });
       const wLewej = ub?.akcesoria.some((a) => a === "notatnik" || a === "tablet" || a === "tablicaTaktyczna");
       if (ub) dodajAkcesoriaSztabu(p, ub);
       if (i && !wLewej) { const notes = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.015), new THREE.MeshLambertMaterial({ color: 0xf0f0e8 })); wDloni(p, 1, notes, 0.06); }

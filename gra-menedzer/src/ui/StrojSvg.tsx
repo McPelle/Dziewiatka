@@ -250,7 +250,9 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
           {...(wzorzysty ? { stroke: jasny(napis) ? "rgba(0,0,0,0.8)" : "rgba(255,255,255,0.92)", strokeWidth: 1.1, strokeLinejoin: "round" as const, paintOrder: "stroke" } : {})}
           {...(nazwisko.length * 6.3 > 46 ? { textLength: 46, lengthAdjust: "spacingAndGlyphs" } : {})}>{nazwisko.toUpperCase()}</SvgText>
       ) : null}
-      {numer != null && numer !== "" ? (() => {
+      {numer != null && numer !== "" && (tyl || !naszywki || naszywki.numerPrzod) ? (() => {
+        // 1.15: z przodu numer tylko tam, gdzie wymaga go regulamin (reprezentacje: FIFA 13.4.2 / UEFA 10.10 — numerPrzod);
+        // stroje klubowe w meczu (naszywki rozgrywek podane) — numer na plecach i spodenkach, przód bez numeru
         // numer w kroju klubowym: obwódka w drugiej barwie stroju (gdy odróżnia się od tła i od cyfr), inaczej cienki cień
         const obw = wz !== "jednolity" || roznica(d, b) < 140 || roznica(d, napis) < 140 ? null : d;
         const y = tyl ? (nazwisko ? 58 : 54) : 40, fs = tyl ? 30 : 14;

@@ -53,6 +53,11 @@
 //     (PanelDnia, PanelOkresu, KalendarzMiesiac, KartaDnia, PrzejscieDnia, KartaBarazy, PrzyciskUefa/Superpucharu) z perspektywą
 //     zawodnika; ten sam świat → te same wpisy kalendarza (zdarzeniaKalendarza); wejście „na żywo” daje parę menedżera.
 //
+// 24. Łatka 1.15 — sztab, konferencje 3D, napisy na strojach: karta sztabu (każdy pracownik, licencja, wpływ), terminy sztabu
+//     w kalendarzu, ludzie sztabu na ławce meczu 3D, trener grupy młodzieżowej, numery na koszulkach wg protokołu, śliniak
+//     u niepełnoletnich — te same funkcje i ten sam wynik w obu trybach (krok w krok przez prawdziwą karierę zawodnika);
+//     wspólne sceny 3D rozmów (wywiad, rozmowa z trenerem) i auto-jakość. Pełny tester: scripts/latka115/tester.ts.
+//   (sekcje 21–23 dopisują łatki 2.0.6, 1.13 i 1.14 — scalane osobno)
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-20]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
 //   N pełne N sezonów); pozostałe sekcje nie symulują sezonów. --tylko: dowolne sekcje (numery jak w nagłówku).
@@ -734,11 +739,41 @@ console.log("20. Kalendarz 1:1 menedżer/zawodnik — te same komponenty, te sam
   ok(liga >= 3 && zle === 0, `mecz dnia na żywo w karierze zawodnika = mecz menedżera (para ligi / pucharu; ${liga} dni meczowych)`);
 }
 
+/** 24. Łatka 1.15: sztab, sceny rozmów 3D, napisy i numery na strojach — jeden silnik. */
+async function sekcjaSztab115() {
+  console.log("\n24. Sztab, konferencje 3D, napisy na strojach (łatka 1.15) — te same funkcje i wyniki w obu trybach");
+  const { kartaSztabu, terminySztabu, osobaSztabuMeczu, trenerGrupyZawodnika } = await import("../../src/engine/generatorSztabu/sztabWGrze");
+  const { numeryMeczowe, nadrukiDruzyny, sliniakUZawodnika } = await import("../../src/engine/kompletMeczowy/nadruki");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  const s = swiatKariery(1150, "zawodnik");
+  const dzis = new Date(s.sezon, 6, 15);
+  const sztabStan = (x: StanGry) => { const kid = x.mojKlub; const ai = Object.keys(x.kluby).filter((k) => k !== kid).sort().slice(0, 4);
+    return JSON.stringify({ o: (x.personel?.osoby ?? []).map((o) => [o.id, o.rola, o.kw, o.zadowolenie, o.kurs?.dniZostalo ?? null]), k: kartaSztabu(x, kid).map((w) => [w.id, w.tytul, w.licencja, w.wplyw]),
+      ai: ai.map((k) => kartaSztabu(x, k).map((w) => [w.id, w.wplyw])), t: terminySztabu(x, dzis).map((w) => [+w.data, w.tekst]),
+      l: (["asystent", "kierownik", "fizjo", "lekarz"] as const).map((r) => osobaSztabuMeczu(x, kid, r)?.dna ?? null) }); };
+  const w = krokWKrok(s, (_x, i) => (i < 35 ? "dzien" : null), 11500, sztabStan, { losZgodny: true });
+  ok(!!s.karieraZawodnika?.wersja && w.rozne === 0 && w.zgodneZmiany >= 1, `krok w krok (${w.kroki} dni, identycznych zmian ${w.zgodneZmiany}): ten sam personel, karta sztabu (licencje, wpływ), terminy sztabu i ludzie na ławce w obu trybach`);
+  const kid = s.mojKlub; const m = JSON.parse(JSON.stringify(s)) as StanGry; delete m.karieraZawodnika;
+  ok(r6(kartaSztabu(s, kid)) === r6(kartaSztabu(m, kid)) && kartaSztabu(s, kid).length > 0, `karta sztabu klubu zawodnika = karta sztabu u menedżera (${kartaSztabu(s, kid).length} osób)`);
+  const juniorzy = Object.values(s.zawodnicy).filter((z) => z.klubId === kid && z.wiek <= 19).slice(0, 5);
+  ok(juniorzy.every((z) => r6(trenerGrupyZawodnika(s, z)) === r6(trenerGrupyZawodnika(m, z))), `trener grupy młodzieżowej juniora — ten sam w obu trybach (${juniorzy.length} juniorów)`);
+  const kl = s.kluby[kid]; const lista = kl.zawodnicy.slice(0, 18);
+  const nad = nadrukiDruzyny(kid, s.sezon, kl.poziom, s.ligi[kl.poziom - 1]?.nazwa);
+  ok(r6([...numeryMeczowe(nad, lista.slice(0, 11), lista.slice(11), (x) => s.zawodnicy[x]).entries()]) === r6([...numeryMeczowe(nad, lista.slice(0, 11), lista.slice(11), (x) => m.zawodnicy[x]).entries()]), `numery na koszulkach w meczu (${nad.numery}) — te same w obu trybach`);
+  ok(!sliniakUZawodnika("pucharPolski", 17) && sliniakUZawodnika("pucharPolski", 18) && sliniakUZawodnika("liga", 17), "śliniak: STS PP/Superpuchar nie u niepełnoletnich — jedna reguła dla obu trybów");
+  const kod = fs.readFileSync(path.join(GRA, "src/engine/generatorSztabu/sztabWGrze.ts"), "utf8").replace(/\/\/.*$/gm, "");
+  ok(!/karieraZawodnika|trybGry|Math\.random/.test(kod), "generatorSztabu/sztabWGrze nie rozróżnia trybów i nie losuje poza ziarnem");
+  ok(imp("src/ui/zawodnik/SzatniaZawodnika.tsx", /sztab\/KartaSztabu$/) && imp("src/ui/WidokKlubu.tsx", /sztab\/KartaSztabu$/), "karta sztabu: ten sam komponent w karierze zawodnika (Szatnia) i u menedżera (widok klubu)");
+  ok(imp("src/ui/zawodnik/SzatniaZawodnika.tsx", /szatnia\/Rozmowa3DScena$/) && imp("src/ui/szatnia/ProsbaDoMenedzera.tsx", /Rozmowa3DScena$/), "rozmowa z trenerem w 3D: ta sama scena w obu trybach");
+  ok(imp("src/ui/rozglos/PanelRozglosu.tsx", /Wywiad3D$/) && /Konferencja3DLeniwa/.test(czytaj("src/ui/rozglos/Wywiad3D.tsx")), "wywiad po meczu w 3D (scena konferencji z zawodnikiem) we wspólnym panelu mediów");
+  ok(imp("src/ui/three/Mecz3D.tsx", /generatorSztabu\/sztabWGrze$/) && imp("src/ui/three/Mecz3D.tsx", /kompletMeczowy\/nadruki$/), "mecz 3D (jeden dla obu trybów): ludzie sztabu z karty sztabu, numery wg protokołu, śliniak wg wieku");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
     [15, sekcjaParytetAZ], [16, sekcjaParytetAZDzialanie],
-    [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [20, sekcjaKalendarz]];
+    [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [20, sekcjaKalendarz], [24, sekcjaSztab115]];
   for (const [n, f] of sekcje) if (chce(n)) await f();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — parytet trybów: jeden silnik");

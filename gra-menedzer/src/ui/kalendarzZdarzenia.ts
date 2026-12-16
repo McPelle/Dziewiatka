@@ -13,6 +13,7 @@ import { godzinaMeczuRealna } from "../engine/generatorZywegoSwiata/godziny";
 import { swietaRoku } from "../engine/generatorZywegoSwiata/pora";
 import { kalendarzKlubu, terminyZdarzen } from "../engine/generatorZyciaKlubu";
 import { wpisyKadrKalendarza } from "../engine/reprezentacjeKlubu";
+import { terminySztabu } from "../engine/generatorSztabu/sztabWGrze";
 
 export const kluczKalendarza = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 /** mecz → dotknięcie otwiera kartę meczu (relacja / zapowiedź); sparing → karta sparingu (KalendarzMiesiac: kartaSparingu) */
@@ -72,6 +73,8 @@ export function zdarzeniaKalendarza(s: StanGry, dzis: Date, K: KoloryKalendarza)
     if (o.oboz) for (let d = 0; d < o.oboz.dni; d++) dodaj(dataOkresu(s, o.oboz.od + d), { ikona: "⛺", tekst: d === 0 ? "Obóz — wyjazd" : "Obóz" });
     for (const sp of o.sparingi) dodaj(dataOkresu(s, sp.dzien), { ikona: "🤝", tekst: `Sparing: ${sp.rywal}${sp.wynik ? ` — ${sp.wynik}` : ""}`, sparing: sp });
   }
+  // sztab i personel (łatka 1.15, generatorSztabu/sztabWGrze): egzaminy kursów, staże, końce umów, decyzje, pauza trenera, urodziny
+  try { for (const w of terminySztabu(s, dzis)) dodaj(w.data, { ikona: w.ikona, tekst: w.tekst, kolor: w.waga >= 3 ? K.akcent : w.waga === 1 ? K.szary : undefined }); } catch { /* stary zapis bez personelu */ }
   for (const b of s.budowy ?? []) { const d = new Date(dzis); d.setDate(d.getDate() + Math.max(0, b.dniRazem + b.opoznienie - b.dniMinelo)); dodaj(d, { ikona: "🏗", tekst: `Planowany odbiór: ${b.nazwa}` }); }
   for (const ng of s.negocjacje ?? []) if (ng.odpowiedz < 1e6 && ng.etap !== "zakonczona" && ng.etap !== "zerwana") {
     const d = new Date(dzis); d.setDate(d.getDate() + Math.max(0, ng.odpowiedz - (s.licznikDni ?? 0)));
