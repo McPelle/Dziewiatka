@@ -7,6 +7,7 @@
 //     zmieniane rozmowami (pamiec.ts: rel),
 //   • sprawy prywatne z biografii (generatorKarier: z.bio — dziecko, ślub, studia, praca, tęsknota…).
 // Prawdziwi zawodnicy (z.realny): bez prywatnych spraw i wymyślonych pasji — tylko sport i szatnia.
+import { przyNowejGrze } from "../resetModulow";
 import { haszDna, losDna } from "../dna";
 import { stanRodziny } from "../generatorKarier/zycie";
 import { wojKlubu } from "../regiony";
@@ -111,6 +112,7 @@ export function infoOsoby(s: StanGry, r: Pick<Rozmowca, "rola" | "wiek" | "kraj"
 }
 
 const cache = new Map<string, Charakter>();
+przyNowejGrze(() => cache.clear()); // łatka 1.14: bez pamięci poprzedniej gry
 /** Charakter rozmówcy (cache na kolejkę — relacje i sprawy prywatne zmieniają się w czasie). */
 export function charakterDla(s: StanGry, r: Rozmowca): Charakter {
   const klucz = `${r.klucz}|${r.dna}|${kolNr(s)}|${s.mojKlub}|${r.z?.bio?.z?.length ?? 0}`;

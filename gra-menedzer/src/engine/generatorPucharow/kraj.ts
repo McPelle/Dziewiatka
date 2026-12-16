@@ -2,6 +2,7 @@
 // Droga gracza (mecze rozegrane przez silnik gry — engine/puchar.ts) nadpisuje symulację: w jego ZPN i w STS PP pokazujemy
 // rundy z s.puchar.historia, a zdobywców z s.puchar.zdobywcaRegion / zdobywcaGlowny. Zapis kraju (s.pucharyKraju) trzyma
 // zwycięzców sezonów (archiwum gry + wejście do STS PP kolejnego sezonu) — stare zapisy działają bez niego (liczymy na nowo).
+import { przyNowejGrze } from "../resetModulow";
 import { dostawcaKadr } from "./kadry";
 import { rokJesieni } from "../kalendarz";
 import { ZPN, zpnSciezki, type KodZpn } from "../zpn";
@@ -20,6 +21,7 @@ export interface ZapisSezonuPP { zpn: Record<string, { zw: string; fin?: string 
 export const zapisKraju = (s: StanGry) => ((s as unknown as { pucharyKraju?: Record<number, ZapisSezonuPP> }).pucharyKraju ??= {});
 
 const bazowe = new Map<string, SezonPucharow>();
+przyNowejGrze(() => bazowe.clear()); // łatka 1.14: baza sezonu pucharów liczona od nowa dla nowej gry
 const kluczBazy = (s: StanGry, sezon: number) => `${ziarnoPucharow(s)}|${sezon}|${s.sciezka}|${s.mojKlub}|${s.ligi.map((l) => l.kluby.length).join(",")}|${polskieDruzynyUefa(s, sezon)?.join(",") ?? ""}`;
 
 /** Obrońca trofeum PP ZPN (zdobywca z poprzedniego sezonu). */

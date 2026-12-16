@@ -3,6 +3,7 @@
 // Menu tematów jest RÓŻNE dla każdej osoby (charakter.ts z DNA i biografii), a rozmowa rozwija się drzewem
 // zależnym od odpowiedzi (DefOpcji.dalej → DefWezla) i od pamięci poprzednich rozmów (etap wątku, fakty:
 // zaproszenia, obietnice prywatne, żarty, zbycie tematu).
+import { przyNowejGrze } from "../resetModulow";
 import type { StanGry, Zawodnik } from "../types";
 import { haszDna } from "../dna";
 import { imieP, nazwiskoP } from "./odmiana";
@@ -443,6 +444,7 @@ const TEMAT_KUMPEL: DefTematu = {
   poboczny: true,
 };
 const charKol = new Map<string, { id: string }[]>();
+przyNowejGrze(() => charKol.clear()); // łatka 1.14: bez pamięci poprzedniej gry
 function charakterKolegi(s: StanGry, x: Zawodnik): { id: string }[] {
   const k = `${x.id}|${s.sezon}`; let v = charKol.get(k);
   if (!v) { v = x.realny ? [] : pasjeOsoby(x.dna ?? haszDna("zawodnik:" + x.id), infoOsoby(s, { rola: "zawodnik", wiek: x.wiek, kraj: x.kraj, plec: "M", z: x })); if (charKol.size > 3000) charKol.clear(); charKol.set(k, v); }

@@ -1817,7 +1817,7 @@ function tydzien(s: StanGry) {
   }
   // Oferty za moich zawodników. Wystawieni na sprzedaż dostają je dużo chętniej (blisko ceny wywoławczej).
   { const wygasle = s.oferty.filter((o) => o.waznaDo != null && o.waznaDo < s.kolejka);
-    for (const o of wygasle.slice(0, 2)) { const z = s.zawodnicy[o.zawodnikId]; if (z) wiadomosc(s, `⌛ Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} za ${imieINazwisko(z)} wygasła bez odpowiedzi.`); } }
+    for (const o of wygasle.slice(0, 2)) { const z = s.zawodnicy[o.zawodnikId]; if (z) wiadomosc(s, `⌛ Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} za ${bierOsoby(z)} wygasła bez odpowiedzi.` /* audyt 45 pkt 10: biernik */); } }
   s.oferty = s.oferty.filter((o) => moj.zawodnicy.includes(o.zawodnikId) && (o.waznaDo == null || o.waznaDo >= s.kolejka)).slice(0, 12);
   ofertyRynkuGracza(s); // wypożyczenia, licytacje, oferty za amatorów (engine/rynekGracza.ts)
   // Deadline day: w ostatniej kolejce otwartego okna ofert jest więcej (gorączka transferowa).

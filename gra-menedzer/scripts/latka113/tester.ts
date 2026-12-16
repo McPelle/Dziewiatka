@@ -13,6 +13,10 @@
 //     przygotujMeczZawodnika → MeczNaZywo → zakonczMeczZawodnika), mecz kadry po powołaniu (na żywo, wynik w meczu kadry,
 //     występ w z.kadry i w meczach kariery, drużyny meczowe znikają), mecze UEFA w statystykach zawodnika.
 //  D. Determinizm: dwa przebiegi z tym samym ziarnem = ten sam świat, ta sama kronika, te same drużyny AUTO.
+//  E. Regresja (paczka 1.13): kariera zawodnika po innej karierze w TYM SAMYM procesie (jak §16 testera parytetu: mecz na
+//     żywo, sparingi trenera AI, kadry) = ten sam przebieg co w świeżym procesie (cały stan gry dzień po dniu). Wcześniej
+//     o przebiegu decydował stan procesu: silnik UEFA (generatorPucharowEuropejskich/most, import()) załadowany przez
+//     poprzednią grę albo nie oraz pamięć modułów poprzedniej gry (engine/resetModulow; scripts/latka113/przebiegKZ.ts).
 //   npx tsx scripts/latka113/tester.ts [--szybko]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { createHash } from "node:crypto";
@@ -36,6 +40,13 @@ import { meczKadryDnia, KLUB_KADRY_PL, KLUB_KADRY_RYWAL } from "../../src/engine
 import { zaladujUefa } from "../../src/engine/generatorPucharowEuropejskich/most";
 import { statySezonu } from "../../src/engine/statystykiLigowe/odczyt";
 import { dataGry } from "../../src/engine/extranet";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import { propozycjeTwarzy } from "../../src/engine/tworzenieZawodnika";
+import { startMeczuZawodnika } from "../../src/engine/karieraZawodnika/mecz";
+import { dograjDoKonca, przerwa, mowaTreneraAI, mowaWPrzerwie } from "../../src/engine/meczNaZywo";
+import { planujSparingiTreneraAI } from "../../src/engine/okres";
+import { przebiegKZ } from "./przebiegKZ";
 
 const SZYBKO = process.argv.includes("--szybko");
 const bledy: string[] = [];
@@ -308,9 +319,34 @@ async function sekcjaD() {
   ok(a1 === a2, `ten sam seed → ta sama drużyna AUTO A–Z (${a1})`);
 }
 
+// ═══ E. regresja: stan procesu nie przecieka do nowej gry ═══
+async function sekcjaE() {
+  console.log(`E. Nowa kariera po poprzedniej w tym samym procesie = świeży proces (${czas()})`);
+  const ZIARNO = 4242, DNI = SZYBKO ? 20 : 40;
+  // poprzednia gra w tym procesie — sekwencja jak §16 testera parytetu (kariera zawodnika z reprezentacjami)
+  cisza(() => {
+    ustawZiarno(77); const s = swiatDlaKreatora("krakow-i"); const kl = klubyStartowe(s, "amator")[0];
+    stworzKariereZawodnika(s, { imie: "Jan", nazwisko: "Parytetowy", dataUr: `01.03.${s.sezon - 22}`, pozS: "SO", noga: "prawa", wzrost: 182, start: "amator", klubId: kl.klubId, dna: propozycjeTwarzy(s, 1, "pz")[0] });
+    let n = 0, ml = null as ReturnType<typeof startMeczuZawodnika>;
+    while (n++ < 200 && !(ml = startMeczuZawodnika(s))) dalejDzienZawodnika(s);
+    if (ml) { dograjDoKonca(s, ml, true); if (przerwa(ml) && !ml.mowa) mowaWPrzerwie(s, ml, mowaTreneraAI(s, ml)); dograjDoKonca(s, ml); zakonczMeczZawodnika(s, ml); }
+    let d = 0; while (d++ < 400 && !s.okres) dalejDzienZawodnika(s);
+    if (s.okres) { planujSparingiTreneraAI(s); for (let i = 0; i < 200 && s.okres; i++) dalejDzienZawodnika(s); }
+  });
+  const tu = await przebiegKZ(ZIARNO, DNI);
+  const out = execFileSync(path.join(__dirname, "../../node_modules/.bin/tsx"), [path.join(__dirname, "przebiegKZ.ts"), "--ziarno", String(ZIARNO), "--dni", String(DNI)], { cwd: path.join(__dirname, "../.."), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 256 << 20 });
+  const l = out.split("\n").find((x) => x.startsWith("HASZ "));
+  if (!ok(!!l, "przebieg kariery zawodnika w świeżym procesie")) return;
+  const swiezy = JSON.parse(l!.slice(5)) as Awaited<ReturnType<typeof przebiegKZ>>;
+  const dzien = tu.dni.findIndex((x, i) => x !== swiezy.dni[i]);
+  const pola = dzien >= 0 ? Object.keys(tu.pola[dzien]).filter((k) => tu.pola[dzien][k] !== swiezy.pola[dzien]?.[k]) : [];
+  ok(tu.hasz === swiezy.hasz, `kariera zawodnika (ziarno ${ZIARNO}, ${DNI} dni) po poprzedniej karierze w tym samym procesie = świeży proces — cały stan gry dzień po dniu (${tu.hasz})${dzien >= 0 ? `; różnica od dnia ${dzien}: ${pola.slice(0, 8).join(", ")}` : ""}`);
+}
+
 (async () => {
   await sekcjaD();
   await sekcjaC();
+  await sekcjaE();
   if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length} (${czas()})`); for (const b of bledy.slice(0, 20)) console.log(` - ${b}`); process.exit(1); }
   console.log(`\nOK — łatka 1.13: żywy świat, asystent AUTO A–Z, mecze z kalendarza zawodnika (${czas()})`);
 })();

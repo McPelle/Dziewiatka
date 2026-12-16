@@ -4,6 +4,7 @@
 // • rejestr ostatniego stanu gry (ustawianyprzez dzień i wczytanie zapisu) — zasoby/murawa.ts (3D) bierze z niego wzór
 //   i wysokość wybraną przez gracza bez dostępu do StanGry.
 import type { StanGry } from "../types";
+import { przyNowejGrze } from "../resetModulow";
 import { bramkoweMapy, docelowaWysokosc, jakoscMurawy, sredniaMapy } from "./model";
 import type { StanMurawy, WzorKoszeniaGry } from "./typy";
 
@@ -11,6 +12,7 @@ let _stan: StanGry | null = null;
 /** Zapamiętaj bieżący stan gry (dzień, wczytanie zapisu, ekran murawy). */
 export function zarejestrujStanMurawy(s: StanGry | null): void { _stan = s; }
 export function stanGryMurawy(): StanGry | null { return _stan; }
+przyNowejGrze(() => { _stan = null; }); // łatka 1.14: nowa gra nie czyta murawy poprzedniej gry
 
 /** Stan murawy klubu (tylko klub gracza ma pełny stan). */
 export function stanMurawyKlubu(s: StanGry | null | undefined, klubId: string): StanMurawy | undefined {

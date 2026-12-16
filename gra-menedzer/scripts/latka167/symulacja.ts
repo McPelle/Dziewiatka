@@ -12,7 +12,7 @@ import { nowaGra } from "../../src/engine/swiat";
 import { rozpocznijKariere, nowySezon } from "../../src/engine/sezon";
 import { dalejDzien } from "../../src/engine/dzien";
 import { zapewnijLudziSwiata, wszyscyLudzieSwiata, type OsobaSwiata } from "../../src/engine/ludzieSwiata";
-import { zapisZTekstu } from "../../src/ui/zapis";
+import { zapisZTekstu, wczytajDaneGry } from "../../src/ui/zapis";
 import type { StanGry } from "../../src/engine/types";
 
 export type Tryb = "menedzer" | "zawodnik";
@@ -59,6 +59,7 @@ async function startZawodnika(sciezka: string, ziarno: number): Promise<{ s: Sta
 /** Symulacja: N przełomów sezonu (po kilku dniach gry), zapis i wczytanie w połowie. */
 export async function symuluj(tryb: Tryb, o: { sezony: number; ziarno: number; sciezka?: string; dni?: number; pelne?: boolean; klubKreatora?: boolean }): Promise<Przebieg> {
   const sc = SCIEZKI.find((x) => x.id === (o.sciezka ?? SCIEZKA_DOMYSLNA)) ?? SCIEZKI[0];
+  await wczytajDaneGry(); // jak aplikacja przed nową grą (silnik UEFA, kadry europejskie, flagi) — przebieg nie zależy od stanu procesu
   let s: StanGry; let emulacja = false;
   const kz = tryb === "zawodnik" ? await startZawodnika(sc.id, o.ziarno) : null;
   if (kz) s = kz.s;

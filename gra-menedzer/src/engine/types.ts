@@ -541,6 +541,8 @@ export interface StanGry {
   planDni?: Record<string, import("./planDnia").Aktywnosc>; // zaplanowane zajęcia drużyny na dni kalendarza (rrrr-mm-dd)
   archiwumMeczow?: import("./zywySwiat").MeczArchiwum[]; // wszystkie mecze Twojego klubu w karierze
   fetaSezon?: number; // sezon, którego fetę już pokazano
+  fetaPoPrzelomie?: number; // łatka 1.14: sezon zamknięty przełomem z kalendarza — pulpit pokazuje fetę (jeśli należy się)
+  ostatniPrzelom?: { sezon: number; tryb: "menedzer" | "zawodnik"; dzien: number }; // łatka 1.14: ostatni przełom sezonu (wspólny kod obu trybów: engine/przelomSezonu.ts)
   magazynSezon?: number; // sezon, którego magazyn-podsumowanie już obejrzano
   prasa?: import("./zywySwiat").Artykul[]; // lokalna prasa: artykuły po meczach
   social?: import("./zywySwiat").Wpis[]; // wpisy kibiców w sieci

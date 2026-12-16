@@ -8,6 +8,7 @@ import { KOSZT_SEZONU, nazwaLigiKobiet, sezonSekcji, stanKobiecy } from "./index
 
 /** Okna FIFA reprezentacji kobiet (orientacyjnie: luty, kwiecień, czerwiec, październik, koniec listopada). */
 const OKNA_K: [number, number][] = [[2, 16], [4, 6], [6, 1], [10, 19], [11, 23]];
+const OKNO_PRZYM: Record<number, string> = { 2: "Lutowe", 4: "Kwietniowe", 6: "Czerwcowe", 10: "Październikowe", 11: "Listopadowe" };
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 /** Dzienny hak: koszty i wyniki sekcji (niedziela → wiadomość w poniedziałek), awans/spadek na nowy sezon,
@@ -56,7 +57,7 @@ export function dzienKobiecy(s: StanGry, dzis: Date): void {
     let rank = "";
     try { const r = rankingSwiata(s, true).find((x) => x[0] === "POL" || x[0] === "Polska"); if (r) rank = ` W rankingu FIFA kobiet Polska jest ${r[2]}.`; } catch { /* świat reprezentacji niedostępny */ }
     const powolanie = sk && sk.poziom === 1 && new Los("kobiety-kadra", s.mojKlub, s.sezon, mies).szansa(0.4);
-    dodajWiadomosc(s, `🇵🇱 Okno FIFA kobiet: reprezentacja Polski kobiet zbiera się na zgrupowaniu.${rank}${powolanie ? " Powołanie dostała też nasza zawodniczka — pierwsza kadrowiczka w historii sekcji!" : ""}`);
+    dodajWiadomosc(s, `🇵🇱 ${OKNO_PRZYM[mies]} okno FIFA kobiet (${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}): reprezentacja Polski kobiet zbiera się na zgrupowaniu.${rank}${powolanie ? " Powołanie dostała też nasza zawodniczka — pierwsza kadrowiczka w historii sekcji!" : ""}`);
   }
 }
 
