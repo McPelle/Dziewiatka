@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import {
-  CZAPKI, NAZWA_LICENCJI, OPIS_LICENCJI, STROJE_LAWKI, STYLE_PRACY, SZALIKI, daneZStanu, licencjaMaks, walidujMenedzera, wymaganiaLicencji, zastosujMenedzera,
+  CZAPKI, POMPONY, NAZWA_LICENCJI, OPIS_LICENCJI, STROJE_LAWKI, STYLE_PRACY, SZALIKI, daneZStanu, licencjaMaks, walidujMenedzera, wymaganiaLicencji, zastosujMenedzera,
   type DaneMenedzera, type Przeszlosc, type StylPracy,
 } from "../../engine/kreatorMenedzera";
 import type { Licencja } from "../../engine/licencje";
@@ -100,6 +100,10 @@ export function KreatorMenedzera({ s, onZamknij, onZapisano, onGotowe, poczatek 
       <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 4 }}>{STROJE_LAWKI.map(([v, t]) => <Chip key={v} t={t} akt={profil.strojLawka.gora === v} on={() => setProfil({ ...profil, strojLawka: { ...profil.strojLawka, gora: v } })} />)}</View>
       <Text style={stlSekcji}>Czapka</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 4 }}>{CZAPKI.map(([v, t]) => <Chip key={v} t={t} akt={profil.strojLawka.czapka === v} on={() => setProfil({ ...profil, strojLawka: { ...profil.strojLawka, czapka: v } })} />)}</View>
+      {profil.strojLawka.czapka === "zimowa" || profil.strojLawka.czapka === "auto" ? <>
+        <Text style={stlSekcji}>Czapka zimowa</Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 4 }}>{POMPONY.map(([v, t]) => <Chip key={v} t={t} akt={(profil.strojLawka.pompon ?? "tak") === v} on={() => setProfil({ ...profil, strojLawka: { ...profil.strojLawka, pompon: v } })} />)}</View>
+      </> : null}
       <Text style={stlSekcji}>Szalik</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 4 }}>{SZALIKI.map(([v, t]) => <Chip key={v} t={t} akt={profil.strojLawka.szalik === v} on={() => setProfil({ ...profil, strojLawka: { ...profil.strojLawka, szalik: v } })} />)}</View>
       <Text style={stlSekcji}>Pogoda na podglądzie</Text>

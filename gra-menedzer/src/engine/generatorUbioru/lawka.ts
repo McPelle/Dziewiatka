@@ -93,6 +93,8 @@ export interface UbiorSztabu {
   /** herb na piersi (odzież niemeczowa — UEFA 44.02) */ herb: boolean;
   /** napis identyfikujący (np. LEKARZ / FIZJOTERAPEUTA na kamizelce) */ napis?: string;
   czapka: "brak" | "zimowa" | "z daszkiem";
+  /** barwy klubu (czapka zimowa: korpus w barwie bardziej kolorowej, pompon w drugiej) */ barwyKlubu?: [string, string];
+  /** czapka zimowa z pomponem (domyślnie tak; kreator menedżera: „Z pomponem” / „Bez pompona”) */ pompon?: boolean;
   szalik: boolean; rekawiczki: boolean;
   akcesoria: ("torbaMedyczna" | "tablet" | "notatnik" | "bidony" | "koc" | "parasol" | "tablicaTaktyczna")[];
   /** krawat do garnituru (kolor), gdy garnitur */ krawat?: string;
@@ -102,18 +104,19 @@ export interface UbiorSztabu {
 /** Kolor odzieży sztabu: barwy klubu, ale wyraźnie inny od koszulek zawodników (obu drużyn i bramkarzy) i sędziów — żeby
  *  sędziowie i transmisja nie pomylili osoby funkcyjnej z zawodnikiem (zasada rozróżnialności IFAB 4 / UEFA 9.01 — przepisy nie
  *  podają koloru stroju sztabu wprost; przyjęto kontrast ≥ 160 w sumie RGB, inaczej klubowy granat/grafit/czerń). */
-export function kolorSztabu(barwy: [string, string], zawodnicy: string[], sedziowie: string[]): { kolor: string; dodatek: string } {
+export function kolorSztabu(barwy: [string, string], zawodnicy: string[], sedziowie: string[]): { kolor: string; dodatek: string; barwy: [string, string] } {
   const ciemny = (h: string) => { const x = h.replace("#", ""); const n = parseInt(x.slice(0, 6), 16) || 0; const f = (v: number) => Math.round(v * 0.45).toString(16).padStart(2, "0"); return `#${f((n >> 16) & 255)}${f((n >> 8) & 255)}${f(n & 255)}`; };
   const kand = [ciemny(barwy[0]), ciemny(barwy[1]), "#1b2233", "#2a2d33", "#111317", barwy[0], barwy[1]];
   const unikaj = [...zawodnicy, ...sedziowie];
   const ok = kand.find((k) => unikaj.every((x) => roznica(k, x) >= 160)) ?? kand.reduce((a, b) => (Math.min(...unikaj.map((x) => roznica(b, x))) > Math.min(...unikaj.map((x) => roznica(a, x))) ? b : a));
   const dod = [barwy[0], barwy[1], "#f2f2f2"].find((k) => roznica(k, ok) > 150) ?? "#f2f2f2";
-  return { kolor: ok, dodatek: dod };
+  return { kolor: ok, dodatek: dod, barwy: [barwy[0], barwy[1]] };
 }
 
 // ——— łatka 1.12: preferencje stroju trenera gracza z kreatora menedżera (rejestr po id osoby — „trener-moj”) ———
 /** Strój na ławkę wybrany w kreatorze menedżera. „auto” = jak dotąd (szczebel, osoba, pogoda). */
-export interface PreferencjaStrojuTrenera { gora: "auto" | "garnitur" | "dres" | "kurtka" | "plaszcz"; czapka: "auto" | "brak" | "zimowa" | "z daszkiem"; szalik: "auto" | "tak" | "nie" }
+export interface PreferencjaStrojuTrenera { gora: "auto" | "garnitur" | "dres" | "kurtka" | "plaszcz"; czapka: "auto" | "brak" | "zimowa" | "z daszkiem"; szalik: "auto" | "tak" | "nie";
+  /** czapka zimowa: z pomponem (domyślnie) albo bez */ pompon?: "tak" | "nie" }
 const PREF_STROJU = new Map<string, PreferencjaStrojuTrenera>();
 export function ustawPreferencjeStrojuTrenera(id: string, p: PreferencjaStrojuTrenera | null | undefined) { if (p) PREF_STROJU.set(id, { ...p }); else PREF_STROJU.delete(id); }
 export const preferencjeStrojuTrenera = (id: string) => PREF_STROJU.get(id);
@@ -129,18 +132,19 @@ function zPreferencja(ub: UbiorSztabu, p: PreferencjaStrojuTrenera, T: number, d
   if (o.gora !== "garnitur") delete o.krawat;
   if (p.czapka !== "auto") o.czapka = p.czapka;
   if (p.szalik !== "auto") o.szalik = p.szalik === "tak";
+  if (p.pompon) o.pompon = p.pompon === "tak";
   return o;
 }
 
 /** Ubiór członka sztabu. Trener w Ekstraklasie i pucharach UEFA: garnitur albo płaszcz (z osoby i pogody), część w dresie
  *  klubowym; w niższych ligach dres klubowy / kurtka. Asystenci, trener bramkarzy, analityk: dres lub kurtka sztabu. Lekarz i
  *  fizjoterapeuta: kamizelka (zawodowe rozgrywki) albo kurtka sztabu z napisem i torba medyczna. Kierownik: kurtka sztabu, notatnik. */
-export function ubiorSztabu(osoba: OsobaUbioru, rola: RolaSztabuLawki, w: WarunkiUbioru, reg: RegulaminLawki, kolory: { kolor: string; dodatek: string }): UbiorSztabu {
+export function ubiorSztabu(osoba: OsobaUbioru, rola: RolaSztabuLawki, w: WarunkiUbioru, reg: RegulaminLawki, kolory: { kolor: string; dodatek: string; barwy?: [string, string] }): UbiorSztabu {
   const T = temperaturaOdczuwalna(w), x = u(osoba.id, "styl"), y = u(osoba.id, "warstwa");
   const zawodowe = reg.rozgrywki === "uefa" || reg.rozgrywki === "reprezentacja" || reg.rozgrywki === "ekstraklasa";
   const zimno = T < 6, chlodno = T < 13, upal = w.temp >= 26, deszcz = w.opad === "deszcz";
   const zr = [zrodloUbioru("uefa44")];
-  const baza = (gora: GoraSztabu, k = kolory.kolor): UbiorSztabu => ({ rola, gora, kolor: k, dodatek: kolory.dodatek, spodnie: k, herb: true, czapka: zimno && y < 0.45 ? "zimowa" : "brak", szalik: zimno && y < 0.3, rekawiczki: T < 2 && y < 0.5, akcesoria: [], zrodla: zr });
+  const baza = (gora: GoraSztabu, k = kolory.kolor): UbiorSztabu => ({ rola, gora, kolor: k, dodatek: kolory.dodatek, ...(kolory.barwy ? { barwyKlubu: kolory.barwy } : {}), spodnie: k, herb: true, czapka: zimno && y < 0.45 ? "zimowa" : "brak", szalik: zimno && y < 0.3, rekawiczki: T < 2 && y < 0.5, akcesoria: [], zrodla: zr });
   let ub: UbiorSztabu;
   if (rola === "trener") {
     if (zawodowe && x < 0.62) { // garnitur (krawat albo bez), w zimnie płaszcz na garnitur

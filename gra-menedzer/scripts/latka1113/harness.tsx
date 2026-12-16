@@ -24,7 +24,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(
 document.getElementById("root")!.appendChild(renderer.domElement);
 const scena = new THREE.Scene(); scena.fog = new THREE.Fog(0xc9d3de, 60, 260); scena.background = new THREE.Color(0xb9c4cf);
 const stad = zbudujStadion(s, klub, { noc: false, wieczor: false, snieg: bialaPlyta, deszcz: false, widzowie: Math.round(klub.pojemnosc * 0.6), lekka: false });
-scena.add(stad.grupa); swiatla(scena, false, false, false);
+scena.add(stad.grupa); swiatla(scena, false, false, false, false, "snieg"); // pada śnieg: niebo zaciągnięte, bez ostrego cienia trybuny
 // padający śnieg (jak Mecz3D: punkty)
 const n = 6000, pos = new Float32Array(n * 3);
 for (let i = 0; i < n; i++) pos.set([(Math.random() - 0.5) * 160, Math.random() * 50, (Math.random() - 0.5) * 110], i * 3);
