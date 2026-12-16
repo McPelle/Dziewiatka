@@ -17,6 +17,7 @@ import { NAZWA_MIEJSCA } from "../engine/generatorReklamStroju";
 import type { EdycjaProjektu, NaszywkiProjektu, OpaskiProjektu } from "./three/wzorStroju";
 import { katalogEdycji, nazwiskoNaKoszulce, numerNaSpodenkach } from "../engine/generatorBrandinguLig/edycje";
 import { fairPlay } from "../engine/generatorBrandinguLig/smaczki";
+import { napisNaKoszulce } from "../engine/napisKoszulki"; // łatka 1.12: napis wybrany przez zawodnika (nazwisko / imię / pseudonim / własny)
 import { dataGry } from "../engine/extranet";
 import { jestDerby } from "../engine/derby";
 import { rozgrywkiKlubu } from "../engine/generatorNaszywek";
@@ -59,7 +60,7 @@ export function StrojZawodnika({ s, klub, numer, nazwisko, bramkarz }: { s: Stan
   const komplety: Komplet360[] = (bramkarz ? k.bramkarz : k.pole).map((kt) => ({ etykieta: /\d{4}/.test(kt.nazwa) ? kt.nazwa : `${kt.nazwa.replace(/^BR\s*/, "Bramkarski ")} ${sez}`, kit: kt, bramkarz }));
   const smZ = strojMeczu(s, null, klub.id, { bezEdycji: true }); // nazwisko na plecach wg szczebla (ligi ZPN — często same numery)
   // obraz z 3D (ta sama postać, cienie, tkanina) zamiast żywej sceny w profilu — obrót palcem w oknie 360° po dotknięciu
-  return <StrojObraz3D komplety={komplety} kompakt szer={104} wys={156} numer={numer || undefined} nazwisko={nazwisko && smZ.nadruki.nazwiska ? nazwiskoNaKoszulce(nazwisko) : undefined} herb={uriHerbu(klub)}
+  return <StrojObraz3D komplety={komplety} kompakt szer={104} wys={156} numer={numer || undefined} nazwisko={nazwisko && smZ.nadruki.nazwiska ? (z ? napisNaKoszulce(z, { poziom: klub.poziom, zawszeNapis: true }) : nazwiskoNaKoszulce(nazwisko)) : undefined} herb={uriHerbu(klub)}
     sponsorzy={sponsorzyStroju(s, klub)} naszywki={smZ.projekt} zawodnik={z} poziom={klub.poziom} tytul={`${nazwisko ?? ""} — stroje ${klub.nazwa} ${sez}`} />;
 }
 

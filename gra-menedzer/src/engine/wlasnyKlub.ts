@@ -11,6 +11,7 @@ import { STROJE_BRAMKARZY } from "../data/strojeBramkarzy";
 import type { ProjektHerbu, StanGry, StrojBramkarskiWlasny, StrojPolaWlasny, TozsamoscKlubu, WlasnoscKlubu } from "./types";
 import { STROJE_KLUBOW } from "../data/stroje";
 import { wplywKlubu } from "./tworzenieKlubu";
+import { FORMY, zastosujZakladanie, type ZakladanieKlubu } from "./zakladanieKlubu";
 
 export interface OpcjeKlubu {
   nazwa: string;
@@ -32,6 +33,7 @@ export interface OpcjeKlubu {
   oswietlenie?: boolean;
   strojeBramkarskie?: StrojBramkarskiWlasny[]; // projektant w kreatorze: 3 komplety bramkarskie (brak = generowane)
   strojePola?: StrojPolaWlasny[]; // 2.0.0: komplety domowy / wyjazdowy / trzeci z kreatora (brak = generowane z barw)
+  zakladanie?: ZakladanieKlubu; // łatka 1.12: proces zakładania wg PZPN (forma prawna, obiekt, nabór kadry, sztab) — engine/zakladanieKlubu
   dna?: number; projekt?: Record<string, number>; // 2.0.0: DNA klubu i wartości kreatora (engine/tworzenieKlubu.projektKlubu)
 }
 /** Klasy A/B/C mają zmienną liczbę drużyn (nowe zgłoszenia do ZPN) — tam nowy klub dołącza, a nie zastępuje. */
@@ -133,6 +135,7 @@ export function stworzWlasnyKlub(s: StanGry, o: OpcjeKlubu): string {
   // Kadra generowana na poziomie ligi (nowy klub — bez gwiazd, ale pełny skład).
   for (const poz of KADRA) { const z = nowyZawodnik(s, k.poziom, poz); z.klubId = k.id; k.zawodnicy.push(z.id); }
   nadajNumery(s, k);
-  zapewnijPoduszkeStartowa(s, k.id, o.budzet);
+  if (o.zakladanie) zastosujZakladanie(s, k.id, o.zakladanie); // łatka 1.12: forma prawna, obiekt, nabór, sztab (oba tryby)
+  if (!o.zakladanie || FORMY[o.zakladanie.forma]?.dotacje) zapewnijPoduszkeStartowa(s, k.id, o.budzet); // „mały grant” gminy — tylko stowarzyszenia i UKS
   return k.id;
 }

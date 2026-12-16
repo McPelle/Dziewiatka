@@ -1,6 +1,8 @@
 // Ekran kariery zawodnika (łatka 2.0.0): belka w barwach klubu z twarzą zawodnika, zakładki „Mój zawodnik” | „Tydzień” |
 // „Mecze” | „Tabela” | „Dziennik”, a na dole stały pasek dnia z „Dalej” i „Do następnego meczu”. Dane wyłącznie z selektorów
 // silnika (src/engine/karieraZawodnika — README.md); jedyne akcje: dzień po dniu, zajęcia dodatkowe, numer, zapis do slotu.
+import { ZmianaNapisu } from "./KartaNapisu";
+import { napisZawodnika } from "../../engine/napisKoszulki";
 import { bezZrodel } from "../../engine/bezZrodel"; // teksty dla gracza bez źródeł i paragrafów
 import { HerbKlubuNazwa } from "../HerbKlubuNazwa"; // herb przy klubie z historii kariery (strażnik herb-nazwy)
 import { useMemo, useState } from "react";
@@ -188,6 +190,7 @@ function MojZawodnik({ s }: { s: StanGry }) {
   const ost = ostatnieMecze(s, 5);
   const naj = najblizszeMecze(s, 3);
   const [edycjaNr, setEdycjaNr] = useState(false);
+  const [edycjaNapisu, setEdycjaNapisu] = useState(false);
   const [nr, setNr] = useState(String(p.numer ?? ""));
   const [, setW] = useState(0);
   const zapiszNr = () => { const e = wybierzNumer(s, Number(nr)); if (e) komunikat(e); else { setEdycjaNr(false); setW((x) => x + 1); } };
@@ -255,6 +258,9 @@ function MojZawodnik({ s }: { s: StanGry }) {
             <Text style={[st.maly, { marginTop: 4 }]} numberOfLines={2}>Wolne: {wolne.join(", ")}{wolne.length >= 30 ? "…" : ""}</Text>
           </View>
         ) : null}
+        <WierszDanych etyk="Napis nad numerem" wart={
+          <Text onPress={() => setEdycjaNapisu(!edycjaNapisu)} style={{ color: K.akcent, fontWeight: "900" }}>{napisZawodnika(s, z, { zawszeNapis: true }) ?? "—"} · zmień</Text>} />
+        {edycjaNapisu ? <ZmianaNapisu s={s} z={z} kto="zawodnik" onZmiana={() => { setEdycjaNapisu(false); setW((x) => x + 1); }} /> : null}
       </Sekcja>
 
       {/* statystyki */}

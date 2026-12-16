@@ -1,6 +1,6 @@
 // Kreator kariery zawodnika (łatka 2.0.0): 4 kroki — Start (akademia U-17 / U-19 albo amator w klasie A–C, województwo,
 // podokręg) → Klub (lista klubów startowych z silnika, numer na koszulce) → Zawodnik (imię, nazwisko, data urodzenia, pozycja,
-// noga, wzrost) → Twarz (propozycje z unikalnym DNA) → Wygląd (edytor od głowy do stóp: Głowa / Twarz / Włosy / Ciało / Detale / Sprzęt,
+// noga, wzrost) → Rejestracja (1.12: Extranet PZPN, zgoda rodzica, badania, smaczki) → Twarz (propozycje z unikalnym DNA) → Wygląd (edytor od głowy do stóp: Głowa / Twarz / Włosy / Ciało / Detale / Sprzęt,
 // podgląd 18–50 lat i sylwetka 3D, podsumowanie, walidacja silnika) → start kariery.
 // Silnik: src/engine/karieraZawodnika (README.md). Ekran ładowany leniwie (App.tsx), więc nie obciąża paczki startowej.
 import { useEffect, useMemo, useState } from "react";
@@ -26,8 +26,13 @@ import { stworzWlasnyKlub } from "../../engine/wlasnyKlub";
 import { ListaBledow, PasekKrokow } from "../kreator/Ramka"; // wspólna rama kreatorów (zawodnik i klub)
 import { EdytorWygladuKreatora, useKreatorWygladu, WyborTwarzy } from "./KreatorWygladu";
 import type { ZakladkaWygladu } from "./wygladSchemat";
+import { KartaRejestracji } from "./KartaRejestracji";
+import type { DaneRejestracji } from "../../engine/rejestracjaZawodnika";
+import type { NapisKoszulki } from "../../engine/napisKoszulki";
 
-const KROKI = ["Start", "Klub", "Zawodnik", "Twarz", "Wygląd"];
+const KROKI = ["Start", "Klub", "Zawodnik", "Rejestracja", "Twarz", "Wygląd"];
+// numery kroków (łatka 1.12: krok „Rejestracja” — Extranet PZPN, zgoda rodzica, badania, smaczki)
+const K_REJ = 3, K_TWARZ = 4, K_WYGLAD = 5;
 const TYPY: { typ: TypStartu; tytul: string; opis: string; ikona: string }[] = [
   { typ: "akademiaU17", tytul: "Akademia — juniorzy młodsi U-17", opis: "liga juniorów, od 16 l. szansa w seniorach", ikona: "🎓" },
   { typ: "akademiaU19", tytul: "Akademia — juniorzy starsi U-19", opis: "ostatni krok przed seniorami", ikona: "📖" },
@@ -82,6 +87,8 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
   const [wzrost, setWzrost] = useState(178);
   const [startuje, setStartuje] = useState(false);
   const [wlasny, setWlasny] = useState(false); // ścieżka „Zacznij w swoim klubie”
+  const [rej, setRej] = useState<DaneRejestracji>({ badania: true });
+  const [napis, setNapis] = useState<NapisKoszulki>({ typ: "nazwisko" });
 
   // województwa (bez „Losowy region”) → ich ścieżki (podokręgi / grupy najniższych klas)
   const wojewodztwa = useMemo(() => {
@@ -96,13 +103,14 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
   const klub: Klub | null = swiat && klubId ? swiat.kluby[klubId] ?? null : null;
   const wiek = swiat ? wiekZDaty(dataUr, swiat.sezon) : null;
   // wygląd: wspólny kreator wyglądu (ui/zawodnik/KreatorWygladu — ten sam co w kreatorze zawodnika menedżera)
-  const kw = useKreatorWygladu({ swiat, ziarno: `${imie}|${nazwisko}|${dataUr}`, wzrost, aktywny: krok >= 3 });
+  const kw = useKreatorWygladu({ swiat, ziarno: `${imie}|${nazwisko}|${dataUr}`, wzrost, aktywny: krok >= K_TWARZ });
   const dnaW = kw.dnaW, dna = kw.dna;
   const zmianyWygladu = kw.zmiany;
   const dane: DaneKreatora | null = typ && klubId ? {
     imie: imie.trim(), nazwisko: nazwisko.trim(), dataUr: dataUr.trim(), pozS, noga, wzrost,
     ...(dnaW != null ? { dna: dnaW } : {}), start: typ, klubId, ...(numer.trim() ? { numer: Number(numer) } : {}),
     ...(zmianyWygladu ? { wyglad: zmianyWygladu } : {}),
+    rejestracja: rej, ...(napis.typ !== "nazwisko" ? { napis } : {}),
   } : null;
   const bledy = swiat && dane ? walidujKreator(swiat, dane) : [];
 
@@ -209,7 +217,16 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
     </View>
   );
 
-  // ——— krok 3: twarz + podsumowanie ———
+  // ——— krok 3: rejestracja w Extranecie PZPN (ten sam komponent co u menedżera tworzącego piłkarza) ———
+  const krokRej = swiat && klub ? (
+    <>
+      <TytulSekcji tytul="Rejestracja w związku" />
+      <Text style={[st.maly, { marginHorizontal: ODST.l, marginTop: 4 }]}>Zanim zagrasz, klub zgłasza Cię w Extranecie PZPN, a związek potwierdza zgłoszenie. Bez badań lekarskich nie trafisz do protokołu meczowego.</Text>
+      <KartaRejestracji z={{ wiek: wiek ?? 17, dataUr, imie, nazwisko }} d={rej} setD={setRej} ctx={{ sezon: swiat.sezon, poziom: klub.poziom, klub: klub.nazwa }} ziarno={`${imie}|${nazwisko}|${dataUr}`} />
+    </>
+  ) : null;
+
+  // ——— krok 4: twarz ———
   const rolaTwarzy = (wiek ?? 17) < 19 ? "junior" : "zawodnik";
   const krokTwarz = (
     <>
@@ -225,7 +242,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
       <TytulSekcji tytul="Wygląd od głowy do stóp" />
       <Text style={[st.maly, { marginHorizontal: ODST.l, marginTop: 4 }]}>Twarz z DNA to punkt startowy — zmień, co chcesz. Wygląd zapisze się z zawodnikiem i będzie się starzał z każdym sezonem.</Text>
       <EdytorWygladuKreatora k={kw} imie={imie} nazwisko={nazwisko} pozS={pozS} wiek={wiek ?? 17} wzrost={wzrost} setWzrost={setWzrost} wzrostMin={WZROST_MIN} wzrostMax={WZROST_MAX}
-        klub={klub} jersey={barwy?.akcent ?? "#1f7a43"} zakladka={zakladkaWygladu} />
+        klub={klub} jersey={barwy?.akcent ?? "#1f7a43"} zakladka={zakladkaWygladu} napis={napis} setNapis={setNapis} />
       <TytulSekcji tytul="Podsumowanie" />
       <View style={st.karta}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -234,6 +251,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
             <Text style={{ color: K.tekst, fontSize: 18, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1}>{imie || "Imię"} {nazwisko || "Nazwisko"}{numer ? ` · #${numer}` : ""}</Text>
             <Text style={st.maly} numberOfLines={2}>{ETYKIETA_POZ[pozS]} · noga {noga} · {wzrost} cm{wiek != null ? ` · ${wiek} l.` : ""}</Text>
             <Text style={st.maly} numberOfLines={2}>{klub?.nazwa} · {typ ? OPIS_STARTU[typ] : ""}</Text>
+            <Text style={st.maly} numberOfLines={2}>Extranet: {rej.badania ? "z badaniami" : "bez badań"}{(wiek ?? 18) < 18 ? ` · zgoda rodzica ${rej.zgodaRodzica ? "✓" : "— brak"}` : ""}{rej.idol ? ` · idol: ${rej.idol}` : ""}</Text>
           </View>
         </View>
         {dna == null ? <Text style={[st.maly, { marginTop: 8 }]}>Nie wybrano twarzy — dostaniesz losową, też unikalną.</Text> : null}
@@ -250,17 +268,18 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
     }} />;
   }
 
-  const mozeDalej = krok === 0 ? false : krok === 1 ? !!klubId : krok === 2 ? !!imie.trim() && !!nazwisko.trim() && wiek != null : krok === 3 ? dnaW != null : !bledy.length;
+  const mozeDalej = krok === 0 ? false : krok === 1 ? !!klubId : krok === 2 ? !!imie.trim() && !!nazwisko.trim() && wiek != null
+    : krok === K_REJ ? (wiek ?? 18) >= 18 || !!rej.zgodaRodzica : krok === K_TWARZ ? dnaW != null : !bledy.length;
   return (
     <View style={st.ekran}>
       <BelkaEkranu tytul="Nowy zawodnik" ikona="👕" nadtytul="Kariera zawodnika" podtytul={krok === 0 ? "Akademia albo piłka amatorska — zacznij od dołu" : klub ? `${klub.nazwa}${typ ? ` · ${OPIS_STARTU[typ]}` : ""}` : undefined}
         onWstecz={wstecz} {...(barwy && krok > 0 ? { barwy: { tlo: barwy.tlo, akcent: barwy.akcent, akcent2: barwy.akcent2 } } : {})} />
       <KrokiKreatora kroki={KROKI} aktywny={krok} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-        {krok === 0 ? krokStart : krok === 1 ? krokKlub : krok === 2 ? krokDane : krok === 3 ? krokTwarz : krokWyglad}
+        {krok === 0 ? krokStart : krok === 1 ? krokKlub : krok === 2 ? krokDane : krok === K_REJ ? krokRej : krok === K_TWARZ ? krokTwarz : krokWyglad}
         {buduje ? <View style={{ alignItems: "center", padding: 20 }}><ActivityIndicator color={K.akcent} /><Text style={[st.maly, { marginTop: 8 }]}>Przygotowanie świata gry…</Text></View> : null}
       </ScrollView>
-      {krok > 0 ? <PasekKrokow wstecz={wstecz} dalej={() => (krok < 4 ? setKrok(krok + 1) : start())} mozeDalej={mozeDalej} pracuje={startuje} etDalej={krok < 4 ? "Dalej ›" : "Rozpocznij karierę"} /> : null}
+      {krok > 0 ? <PasekKrokow wstecz={wstecz} dalej={() => (krok < K_WYGLAD ? setKrok(krok + 1) : start())} mozeDalej={mozeDalej} pracuje={startuje} etDalej={krok < K_WYGLAD ? "Dalej ›" : "Rozpocznij karierę"} /> : null}
     </View>
   );
 }

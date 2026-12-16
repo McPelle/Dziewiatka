@@ -36,7 +36,11 @@ import { kity } from "../../src/ui/strojeDane";
 import { nowyZawodnik, chronieniZawodnicy } from "../../src/engine/swiat";
 import { klubyStartowe, stworzKariereZawodnika } from "../../src/engine/karieraZawodnika";
 import { nadajWyglad, propozycjeTwarzy } from "../../src/engine/tworzenieZawodnika";
-import { ligaOtwarta, stworzWlasnyKlub, type OpcjeKlubu } from "../../src/engine/wlasnyKlub";
+import { stworzWlasnyKlub, type OpcjeKlubu } from "../../src/engine/wlasnyKlub";
+import { trybDolaczenia, ZAKLADANIE_DOMYSLNE } from "../../src/engine/zakladanieKlubu";
+import { przyjmijNowegoZawodnika } from "../../src/engine/rejestracjaZawodnika";
+import { zmienNapisKoszulki, napisZawodnika } from "../../src/engine/napisKoszulki";
+import { zastosujMenedzera, PROFIL_DOMYSLNY } from "../../src/engine/kreatorMenedzera";
 import { ARCHETYPY, gotoweUstawienieKlubu, projektKlubu, propozycjeHerbow, walidujKlub, wartosciBazoweKlubu, etapKlubu, wplywKlubu, type DaneKlubu } from "../../src/engine/tworzenieKlubu";
 import { STROJE_KLUBOW } from "../../src/data/stroje";
 import { przygotujZTekstu } from "../../src/ui/zapis";
@@ -171,7 +175,7 @@ ok(!KZ.some((f) => /function\s+(stworz\w*Klub|nowyZawodnik|nadajWyglad|propozycj
   ustawZiarno(6262); const b = swiatDlaKreatora(SCIEZKA);
   const L = a.ligi[a.ligi.length - 1];
   const o: OpcjeKlubu = { nazwa: "KS Parytet", skrot: "PAR", miasto: "Wieliczka", rokZalozenia: 2026, barwy: ["#c8102e", "#ffffff"], stadion: "", pojemnosc: 300, wlasciciel: "stowarzyszenie", budzet: "sredni",
-    zastepujeId: L.kluby[0], dolacz: ligaOtwarta(L.nazwa), herbProjekt: { kolo: true, wzor: "pas", mono: "P" }, tozsamosc: { przydomek: "Parytetowcy" }, akademia: 2, murawa: "naturalna", oswietlenie: true,
+    zastepujeId: L.kluby[0], dolacz: trybDolaczenia(a, a.ligi.indexOf(L)) === "dopisanie", herbProjekt: { kolo: true, wzor: "pas", mono: "P" }, tozsamosc: { przydomek: "Parytetowcy" }, akademia: 2, murawa: "naturalna", oswietlenie: true,
     strojeBramkarskie: [{ baza: "#c6ff00", dodatek: "#111111", wzor: "jednolity" }, { baza: "#111111", dodatek: "#f1c40f", wzor: "rekaw" }] };
   ustawZiarno(7373); const ia = stworzWlasnyKlub(a, JSON.parse(JSON.stringify(o)));
   ustawZiarno(7373); const ib = stworzWlasnyKlub(b, JSON.parse(JSON.stringify(o)));
@@ -218,7 +222,7 @@ console.log("8. Kreator klubu — lustro kreatora zawodnika (rama, dane, strażn
   const proj = ha.map((d) => { const x = projektKlubu({ nazwa: "X", skrot: "", miasto: "Y", rokZalozenia: 2000, zastepujeId: L.kluby[0] }, d, {}, L.poziom); return `${x.barwy.join("")}|${x.herbProjekt?.wzor}`; });
   ok(proj.every((k) => !zajete.has(k)) && new Set(proj).size === proj.length, "propozycje herbów nie powtarzają herbu + barw klubów ligi ani siebie nawzajem");
   const dane: DaneKlubu = { nazwa: "KS Lustro Wieliczka", skrot: "LUS", miasto: "Wieliczka", rokZalozenia: 1946, mono: "L", przydomek: "Lustrzani", motto: "Jeden silnik", grupaKibicow: "Ultras Lustro", stadion: "Stadion Lustrzany",
-    zastepujeId: L.kluby[0], dolacz: ligaOtwarta(L.nazwa), rywale: L.kluby.slice(0, 30), historia: "Test parytetu." };
+    zastepujeId: L.kluby[0], dolacz: trybDolaczenia(a, a.ligi.indexOf(L)) === "dopisanie", rywale: L.kluby.slice(0, 30), historia: "Test parytetu." };
   let v = { ...wartosciBazoweKlubu(ha[1], L.poziom, dane.rywale!.length), ...ARCHETYPY[3].v, brTryb: 1, gwiazdy: 2, symbol: 3, domWzor: 4, rywal: 2 };
   v = gotoweUstawienieKlubu("barwy", ha[1], v, 3, L.poziom);
   const oa = projektKlubu(dane, ha[1], v, L.poziom), ob = projektKlubu({ ...dane, zastepujeId: Lb.kluby[0], rywale: Lb.kluby.slice(0, 30) }, hb[1], { ...v }, Lb.poziom);
@@ -377,6 +381,41 @@ console.log("13. Piłka zimowa — jedna decyzja w obu trybach");
   ok(/decyzjaPilkiZimowej\(/.test(czytaj("src/engine/realizmMeczu/pogodaLive.ts")) && /pilkaZimowaMeczu\(/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /pilkaZimowaMeczu\(/.test(czytaj("src/ui/MeczNaZywo.tsx")) && /czyPilkaZimowa\(/.test(czytaj("src/engine/sezon.ts")),
     "silnik meczu, scena 3D, podgląd piłki i kolejka wołają tę samą decyzję");
   ok(!KZ.some((f) => /function\s+\w*[Zz]imow\w*\s*\(/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika bez własnej reguły piłki zimowej");
+}
+// ——— 14. łatka 1.12: kreatory — rejestracja, napis, zakładanie klubu, menedżer ———
+console.log("14. Łatka 1.12 — rejestracja zawodnika, napis na koszulce, zakładanie klubu, kreator menedżera (oba tryby)");
+{
+  ok(imp("src/ui/zawodnik/KreatorZawodnika.tsx", /KartaRejestracji$/) && imp("src/ui/EdytorZawodnika.tsx", /KartaRejestracji$/), "rejestracja w Extranecie: jeden komponent (kreator kariery zawodnika i „Stwórz zawodnika” menedżera)");
+  ok(imp("src/ui/zawodnik/KarieraZawodnika.tsx", /KartaNapisu$/) && imp("src/ui/ProfilZawodnika.tsx", /KartaNapisu$/) && imp("src/ui/zawodnik/EdytorWygladu.tsx", /KartaNapisu$/), "napis na koszulce: jedna karta (kreator, profil menedżera, „Mój zawodnik”)");
+  ok(imp("src/ui/trener/KreatorMenedzera.tsx", /zawodnik\/EdytorWygladu$/) && imp("src/ui/zawodnik/EdytorWygladu.tsx", /kreator\/PodgladNaZywo$/), "kreator menedżera i zawodnika: ten sam edytor wyglądu z podglądem na żywo");
+  ok(imp("src/ui/KreatorKlubu.tsx", /engine\/zakladanieKlubu$/) && imp("src/engine/wlasnyKlub.ts", /zakladanieKlubu$/), "zakładanie klubu: jeden moduł silnika (engine/zakladanieKlubu) w kreatorze i zapisie");
+  ustawZiarno(9393); const a = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  ustawZiarno(9393); let b = swiatDlaKreatora(SCIEZKA);
+  // zakładanie klubu z procesem PZPN — identycznie w obu trybach
+  const iL = a.ligi.length - 1, L = a.ligi[iL];
+  const o: OpcjeKlubu = { nazwa: "KS Formalny", skrot: "FOR", miasto: "Zalesie", rokZalozenia: 2026, barwy: ["#1d4ed8", "#ffffff"], stadion: "", pojemnosc: 300, wlasciciel: "stowarzyszenie", budzet: "sredni",
+    zastepujeId: L.kluby[0], dolacz: trybDolaczenia(a, iL) === "dopisanie", herbProjekt: { kolo: false, wzor: "krzyz", mono: "F" }, tozsamosc: {}, akademia: 1, murawa: "naturalna", oswietlenie: false,
+    zakladanie: { ...ZAKLADANIE_DOMYSLNE, obiekt: "budowa", kadra: "weterani", sztab: "pelny" } };
+  ustawZiarno(9494); const ka = stworzWlasnyKlub(a, JSON.parse(JSON.stringify(o)));
+  ustawZiarno(9494); const kb = stworzWlasnyKlub(b, JSON.parse(JSON.stringify(o)));
+  ok(ka === kb && r6({ ...a.kluby[ka], zawodnicy: 0 }) === r6({ ...b.kluby[kb], zawodnicy: 0 }) && r6(a.kluby[ka].zawodnicy.map((id) => [a.zawodnicy[id].wiek, a.zawodnicy[id].umiej])) === r6(b.kluby[kb].zawodnicy.map((id) => [b.zawodnicy[id].wiek, b.zawodnicy[id].umiej])),
+    `proces zakładania (forma, obiekt, kadra, sztab) daje identyczny klub i kadrę w obu trybach (${a.kluby[ka].nazwa}, kasa ${a.kluby[ka].kasa})`);
+  // rejestracja + napis: menedżer tworzy piłkarza vs kreator kariery zawodnika
+  const kl = klubyStartowe(b, "amator")[0]; const dna = propozycjeTwarzy(b, 1, "rej-par")[0];
+  const rej = { badania: true, zgodaRodzica: true, idol: "Zenon Malinowiak", ulubionyNumer: 7, pierwszyKlub: "boisko Orlik" };
+  b = stworzKariereZawodnika(b, { imie: "Kamil", nazwisko: "Parytetowy", dataUr: `05.05.${b.sezon - 17}`, pozS: "PO", noga: "prawa", wzrost: 176, start: "amator", klubId: kl.klubId, dna, rejestracja: rej, napis: { typ: "wlasny", tekst: "K. Parytetowy" } });
+  const zb = b.zawodnicy[b.karieraZawodnika!.zawodnikId];
+  const zm = nowyZawodnik(a, a.kluby[kl.klubId].poziom, "OBR", { wiek: 17 }); Object.assign(zm, { imie: "Kamil", nazwisko: "Parytetowy", dna, dataUr: zb.dataUr, klubId: kl.klubId });
+  przyjmijNowegoZawodnika(a, zm, { rejestracja: rej, napis: { typ: "wlasny", tekst: "K. Parytetowy" } });
+  ok(r6(zm.rejestracja) === r6(zb.rejestracja) && r6(zm.napisKoszulki) === r6(zb.napisKoszulki), `rejestracja (Extranet nr ${zb.rejestracja?.nrExtranet}) i napis identyczne w obu trybach`);
+  a.zawodnicy[zm.id] = zm; a.mojKlub = kl.klubId; a.kluby[kl.klubId].zawodnicy.push(zm.id);
+  ok(zmienNapisKoszulki(b, zb.id, { typ: "pseudonim", tekst: "Kamyk" }, "zawodnik") === null && zmienNapisKoszulki(a, zm.id, { typ: "pseudonim", tekst: "Kamyk" }, "menedzer") === null && napisZawodnika(a, zm, { zawszeNapis: true }) === napisZawodnika(b, zb, { zawszeNapis: true }), "zmiana napisu w karierze: zawodnik sam = menedżer swoim (ten sam wynik)");
+  // kreator menedżera: ten sam zapis w obu trybach
+  const dT = propozycjeTwarzy(a, 1, "trener-par")[0];
+  const dm = { imie: "Jerzy", nazwisko: "Ławka", dataUr: "02.02.1979", wzrost: 181, dna: dT, wyglad: { wersja: 1 as const, v: { zarost: 1 } }, licencja: "C" as const, profil: { ...PROFIL_DOMYSLNY, styl: "wychowawca" as const } };
+  zastosujMenedzera(a, JSON.parse(JSON.stringify(dm))); zastosujMenedzera(b, JSON.parse(JSON.stringify(dm)));
+  ok(r6([a.trener, a.trenerDna, a.trenerWyglad, a.trenerProfil, a.trenerLicencja]) === r6([b.trener, b.trenerDna, b.trenerWyglad, b.trenerProfil, b.trenerLicencja]), "kreator menedżera: identyczny stan trenera w obu trybach (wygląd, licencja, styl)");
+  ustawWygladOsoby(dT, null); ustawWygladOsoby(dna, null);
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");

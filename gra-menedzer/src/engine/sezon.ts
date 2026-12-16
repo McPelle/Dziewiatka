@@ -1,3 +1,4 @@
+import { wplywStylu } from "./kreatorMenedzera";
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { dodajStresTrenera } from "./historiaOsob"; // 2.0.0: stres trenera gracza → generator starzenia
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
@@ -2017,6 +2018,7 @@ export function rozwojTreningowy(s: StanGry, z: Zawodnik, frac: number,
     // klubu i względem standardu szczebla (dawniej tylko gracz i bezwzględnie: ten sam zawodnik rósł u gracza 2–4× szybciej)
     mn *= mnoznikRozwojuKlubu(s, z, { graWRezerwach: c.graWRezerwach || (!c.moj && graWRezerwachAI(s, z)), maWeterana: c.moj ? c.maWeterana : undefined });
     if (c.moj) mn *= mnoznikFokus(s, z); // decyzja gracza: fokus (ogólny = standard) + intensywność
+    if (c.moj && z.wiek <= 21) mn *= wplywStylu(s, "mlodzi"); // łatka 1.12: styl pracy „wychowawca młodzieży” (kreator menedżera)
     if (!s.okres && z.klubId) mn *= kompensataPrzygotowan(s, s.kluby[z.klubId]?.poziom ?? 9); // rok = rundy + przygotowania (bez inflacji)
     bazaDelta = mn * los(0.5, 1.5) * frac;
     rozwinAtrybuty(z, bazaDelta);

@@ -169,13 +169,15 @@ export const KrokiKreatora = memo(function KrokiKreatora({ kroki, aktywny, styl 
       style={[{ flexDirection: "row", alignItems: "center", marginHorizontal: ODST.l, marginTop: ODST.m }, styl]}>
       {kroki.map((k, i) => {
         const zrobiony = i < aktywny, teraz = i === aktywny;
+        // 1.12: przy 4+ krokach (kreatory zawodnika, klubu, menedżera) na wąskim ekranie nazwy nachodziły na siebie — nazwa tylko bieżącego kroku
+        const zNazwa = kroki.length <= 3 || teraz;
         return (
-          <View key={k} style={[{ flexDirection: "row", alignItems: "center" }, i < kroki.length - 1 ? { flex: 1, minWidth: 0 } : null]}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <View key={k} style={[{ flexDirection: "row", alignItems: "center" }, i < kroki.length - 1 ? (teraz && kroki.length > 3 ? { flexGrow: 1, flexShrink: 0, flexBasis: "auto" } : { flex: 1, minWidth: 0 }) : null]}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexShrink: zNazwa && kroki.length > 3 ? 0 : 1, minWidth: 0 }}>
               <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: zrobiony ? M.akcent : teraz ? akcentA(0.18) : "rgba(255,255,255,0.05)", borderWidth: 1.5, borderColor: zrobiony || teraz ? M.akcent : KOL.liniaMocna }}>
                 {zrobiony ? <Ikona nazwa="zaznacz" rozmiar={13} kolor={KOL.naAkcencie} grubosc={3} /> : <Text style={[TYP.mikro, { color: teraz ? M.akcent : KOL.tekst3, fontSize: 11 }]}>{i + 1}</Text>}
               </View>
-              <Text numberOfLines={1} style={[TYP.etykieta, { fontSize: 10, letterSpacing: 1, color: teraz ? "#fff" : zrobiony ? KOL.tekst2 : KOL.tekst3 }]}>{k}</Text>
+              {zNazwa ? <Text numberOfLines={1} style={[TYP.etykieta, { fontSize: 10, letterSpacing: 1, flexShrink: kroki.length > 3 ? 0 : 1, color: teraz ? "#fff" : zrobiony ? KOL.tekst2 : KOL.tekst3 }]}>{k}</Text> : null}
             </View>
             {i < kroki.length - 1 ? <View style={{ flex: 1, height: 2, marginHorizontal: 8, borderRadius: 1, backgroundColor: zrobiony ? M.akcent : KOL.linia, opacity: zrobiony ? 0.8 : 1 }} /> : null}
           </View>

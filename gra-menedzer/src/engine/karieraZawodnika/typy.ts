@@ -36,6 +36,10 @@ export interface DaneKreatora {
   numer?: number;              // wymarzony numer (1–99); zajęty = najbliższy wolny
   /** 2.0.0: wygląd z edytora (Głowa/Twarz/Włosy/Ciało/Detale/Sprzęt) — nadpisania na DNA (engine/wygladOsoby) */
   wyglad?: import("../wygladOsoby").WygladOsoby;
+  /** łatka 1.12: napis na koszulce (nazwisko / imię / pseudonim / własny) — przepisy szczebla klubu */
+  napis?: import("../napisKoszulki").NapisKoszulki;
+  /** łatka 1.12: rejestracja w Extranecie PZPN (badania, zgoda rodzica) + smaczki (pochodzenie, pierwszy klub, ulubiony numer, idol) */
+  rejestracja?: import("../rejestracjaZawodnika").DaneRejestracji;
 }
 
 /** Jeden mecz z perspektywy zawodnika (szybki mecz: nota 1–10, gole, asysty, minuty). */

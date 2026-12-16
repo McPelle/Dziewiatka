@@ -1,5 +1,6 @@
 import { NagrodyZawodnika } from "./Trofea";
 import { RozglosZawodnika } from "./rozglos/PanelRozglosu"; // 2.0.4: kadra, media, sponsor — te same panele co w karierze zawodnika
+import { ZmianaNapisu } from "./zawodnik/KartaNapisu";
 import { PanelSzatni } from "./szatnia/PanelSzatni"; // 2.0.1: szatnia i trener — ten sam panel co w karierze zawodnika
 import { ProsbaDoMenedzera } from "./szatnia/ProsbaDoMenedzera";
 import { odm } from "../engine/losuj";
@@ -351,6 +352,12 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   <TekstZIkona tekst={`✎ Edytuj`} styl={[st.przyciskMalyTekst, { color: K.niebieski }]} kolorIkony={K.niebieski} />
                 </Pressable>
               </View>
+              {numerOkno && mojKlubowicz && z.klubId ? (
+                <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
+                  <Text style={st.naglowek}>👕 Napis nad numerem — {z.imie} {z.nazwisko}</Text>
+                  <ZmianaNapisu s={s} z={z} kto="menedzer" onZmiana={odswiez} />
+                </View>
+              ) : null}
               {numerOkno && mojKlubowicz && z.klubId && (() => {
                 const klub = s.kluby[z.klubId!];
                 const siatka = siatkaNumerow(s, z); const okno = oknoZmianyNumerow(s, klub);

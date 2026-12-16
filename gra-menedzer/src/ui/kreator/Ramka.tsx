@@ -100,13 +100,13 @@ export function PanelPodgladu<W extends string>({ widoki, widok, setWidok, os, o
 }) {
   return (
     <View style={[st.karta, { alignItems: "center", paddingVertical: 10 }]}>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginBottom: 8 }}>
+      {widoki.length ? <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginBottom: 8 }}>
         {widoki.map(([w, t]) => (
           <Pressable key={w} onPress={() => setWidok(w)} accessibilityRole="button" accessibilityState={{ selected: widok === w }} accessibilityLabel={`Podgląd: ${t}`} style={chip(widok === w)}>
             <Text style={{ color: widok === w ? K.akcent : K.szary, fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>{t}</Text>
           </Pressable>
         ))}
-      </View>
+      </View> : null}
       {children}
       <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", marginTop: 8 }}>
         {os.map((w) => (
