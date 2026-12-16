@@ -1,3 +1,4 @@
+import type { PilkaMeczu } from "../../engine/pilki";
 // Zdjęcie drużyny 3D — dane wejściowe sceny (bez three.js: składa je UI, renderuje leniwie ładowany scena3d.ts).
 import type { BudowaCiala } from "../../engine/budowa";
 import type { Pracownik, Zawodnik } from "../../engine/types";
@@ -32,6 +33,7 @@ export interface WejscieZdjecia3D {
   pole: Kit; bramkarz: Kit;
   sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu; edycja?: EdycjaProjektu; opaskaKapitana?: OpaskiProjektu;
   poziom?: number;
+  /** łatka 1.11.2: piłka ligi klubu w dłoniach kapitana (engine/pilkaRozgrywek — ta sama co na meczu) */ pilka?: PilkaMeczu;
   /** stadion klubu w tle (brak — trybuna w barwach klubu) */ stadion?: StadionNaZdjeciu;
   /** rzędy od lewej (sztab już na skrajach) */
   tyl: MiejsceNaZdjeciu[]; srodek: MiejsceNaZdjeciu[]; przod: MiejsceNaZdjeciu[];
