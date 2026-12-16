@@ -3,9 +3,9 @@
 //  (1) dół lajkr krótkich i „do połowy uda” = dół nogawki spodenek (0 mm wystawania) dla każdej osoby (DNA), każdej pogody
 //      okna 360° (upał … mróz), zawodników z pola i bramkarzy; długie (kolano/łydka/spodnie bramkarza) — legginsy do kostki;
 //  (2) geometria modelu (ten sam glb w oknie 360°, obrazach postaci i meczu 3D): dół siatki „Spodenki” = BRZEG_SPODENEK, dół nogawki
-//      jest skośny (0,774–0,794 m) — dół krótkich lajkr idzie za nim wzdłuż całej krawędzi nogawki RÓWNO (|Δ| ≤ 1 mm, bez pasa pod
-//      spodem), a lajkry są widoczne w szparze odstającej nogawki (z przodu/z boku i z dołu); pas uda
-//      „Lajkry” sięga pod nogawkę (lajkry ciągną się pod spodenkami bez przerwy), nogawka odstaje od uda/lajkr 3–25 mm, brzeg
+//      jest skośny (0,774–0,794 m) — dół krótkich lajkr idzie za nim wzdłuż całej krawędzi nogawki (3–4 mm pod brzegiem — dla oka
+//      równo, z boku ≥ 6 px), a lajkry są widoczne w szparze odstającej nogawki (z przodu/z boku i z dołu); pas uda
+//      „Lajkry” sięga pod nogawkę (lajkry ciągną się pod spodenkami bez przerwy), dół nogawki odstaje od uda/lajkr 12–16 mm, brzeg
 //      krótkiego rękawa odstaje od ramienia/termo 2–25 mm, termo przylega (0 mm na ramieniu pod rękawem);
 // Budowa ciała (szczupły … masywny, bramkarz) skaluje kości — spodenki, pas uda, rękaw i termo są skinowane do tych samych kości,
 // więc odstępy skalują się razem; wzrokowo: scripts/stroje3d/zrzuty360.mjs --tylko lajkry_udo,lajkry_krotkie,lajkry_kolano,
@@ -80,7 +80,7 @@ function brzegSpodenek(): V[] {
   for (const strona of [1, -1]) {
     const pk = krawedz.filter((v) => v[0] * strona > 0.02), r = pk.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) - v[1]);
     const hy = pk.map((v) => v[1]), mn = Math.min(...r), mx = Math.max(...r);
-    ok(pk.length > 150 && mn >= -0.001 && mx <= 0.001, `${strona > 0 ? "lewa" : "prawa"} nogawka: dół ${Math.min(...hy).toFixed(3)}–${Math.max(...hy).toFixed(3)} m (skośny), dół krótkich lajkr ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm od niego (${pk.length} punktów krawędzi; |Δ| ≤ 1 mm, pasa pod nogawką brak)`);
+    ok(pk.length > 150 && mn >= -0.004 && mx <= -0.003, `${strona > 0 ? "lewa" : "prawa"} nogawka: dół ${Math.min(...hy).toFixed(3)}–${Math.max(...hy).toFixed(3)} m (skośny), dół krótkich lajkr ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm od niego (${pk.length} punktów krawędzi; 3–4 mm pod brzegiem — dla oka ta sama wysokość, nigdy niżej)`);
   }
   // odstęp nogawki i widoczność lajkr w szparze: w 24 kierunkach wokół uda — promień dołu nogawki (+ przesunięcie w shaderze,
   // liczone od skośnego brzegu) minus promień uda na tej wysokości = szpara g. Lajkry sięgają −Δ pod brzeg, więc z kamery
@@ -98,8 +98,8 @@ function brzegSpodenek(): V[] {
       const p0 = pk.filter((v) => kat(v) === k); const d = Math.min(...p0.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) - v[1]));
       wid.push(-d - gg * Math.tan(0.04)); nisko.push(-d + gg * Math.tan(0.18)); }
     const mm = (x: number[]) => `${(Math.min(...x) * 1000).toFixed(1)}–${(Math.max(...x) * 1000).toFixed(1)} mm`;
-    ok(g.length >= 16 && Math.min(...g) >= 0.003 && Math.max(...g) <= 0.025, `${strona > 0 ? "lewa" : "prawa"} nogawka odstaje od uda/lajkr ${mm(g)} (${g.length} kierunków; przesunięcie w shaderze ${ODSTEP_NOGAWKI * 1000} mm od skośnego brzegu)`);
-    ok(Math.min(...wid) > 0 && Math.min(...nisko) >= 0.001, `${strona > 0 ? "lewa" : "prawa"} noga: lajkry widoczne w szparze — z przodu/z boku pas ${mm(wid)}, z dołu ${mm(nisko)} (w każdym kierunku > 0)`);
+    ok(g.length >= 16 && Math.min(...g) >= 0.012 && Math.max(...g) <= 0.016, `${strona > 0 ? "lewa" : "prawa"} nogawka odstaje od uda/lajkr ${mm(g)} (${g.length} kierunków; przesunięcie w shaderze ${ODSTEP_NOGAWKI * 1000} mm od skośnego brzegu; luźny dół nogawki 12–16 mm)`);
+    ok(Math.min(...wid) >= 0.0025 && Math.min(...nisko) >= 0.003, `${strona > 0 ? "lewa" : "prawa"} noga: lajkry widoczne w szparze — z przodu/z boku pas ${mm(wid)} (≥ 2,5 mm ≈ 6 px w kadrze udo_bok), z dołu ${mm(nisko)}`);
   }
   // rękaw: oś ramienia jak GLSL_RAMIE (bielizna3d), brzeg krótkiego rękawa bzBrzeg(a)
   const ramie = (q: V) => { const d: V = [Math.abs(q[0]) - 0.417, q[1] - 1.278, q[2] - 0.088]; const t = d[0] * 0.587 - d[1] * 0.567 + d[2] * 0.578;

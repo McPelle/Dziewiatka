@@ -31,7 +31,8 @@ export const BRZEG_SPODENEK = 0.774;
 // i spodnie bramkarza to pełne legginsy do kostki — kończą się POD skarpetą antypoślizgową (siatka „Skarpety” 0,113–0,188 m).
 // Kolejność warstw: długie lajkry → skarpeta → ochraniacz → getr cięty; po opuszczeniu getra widać lajkry, nigdy skórę.
 // 1.6.6 (zgłoszenie: lajkry „do połowy uda” wystawały białym pasem spod nogawki): krótkie lajkry i lajkry do połowy uda kończą się
-// DOKŁADNIE na wysokości dołu nogawki spodenek — spod spodenek nic nie wystaje; widać je tylko w szparze odstającej nogawki.
+// na wysokości dołu nogawki spodenek (krawędź 3–4 mm niżej — dla oka równo) — bez pasa spod nogawki; obcisła warstwa widoczna
+// w luźnym otworze nogawki (12–16 mm od uda).
 export const CIECIE_LAJKR = { udo: 0.774, kolano: 0.135, lydka: 0.135, spodnie: 0.135 } as const;
 /** Najniższe cięcie długich lajkr (kolano/łydka/spodnie) — wciąż wewnątrz skarpety (dół skarpety 0,113 m). */
 export const KOSTKA_LAJKR = 0.135 - 6 * 0.003;
@@ -43,12 +44,12 @@ export function ciecieLajkr(dlugosc: "krotkie" | "udo" | "kolano" | "lydka" | "s
 }
 /** 1.6.6: dół nogawki jest SKOŚNY — 0,774 m od wewnątrz-tyłu uda, 0,794 m z boku-przodu (siatka „Spodenki”). Szereg Fouriera
  *  (4 harmoniczne) po kącie θ wokół osi uda (|x| − cx, z − cz), osobno lewa (x > 0) i prawa noga, dopasowany do krawędzi
- *  brzegowej siatki (błąd ≤ 0,3 mm). Krótkie lajkry (cięcie = BRZEG_SPODENEK) kończą się RÓWNO z tym brzegiem: `zapas` −0,7 mm
- *  → różnica −1…−0,4 mm (cienka krawędź lajkr w szparze odstającej nogawki, bez pasa pod spodem) — test_lajkry.ts. */
+ *  brzegowej siatki (błąd ≤ 0,3 mm). Krótkie lajkry (cięcie = BRZEG_SPODENEK) kończą się z tym brzegiem: `zapas` −3,5 mm
+ *  → krawędź 3–4 mm pod nogawką (dla oka równo; z boku ≥ 6 px w kadrze udo_bok), w luźnym otworze nogawki — test_lajkry.ts. */
 export const BRZEG_NOGAWKI = {
   lewa: { cx: 0.12534, cz: 0.02963, k: [0.784069, 0.00765, 0.006626, -0.000608, 0.000172, -0.000063, 0.000099, 0.000011, -0.000052] },
   prawa: { cx: 0.12685, cz: 0.02687, k: [0.78397, 0.007615, 0.006549, -0.0007, 0.000177, -0.000144, 0.000183, -0.000024, -0.000205] },
-  zapas: -0.0007,
+  zapas: -0.0035, // 1.6.6 (koordynator): krawędź lajkr ok. 3,5 mm pod brzegiem nogawki (z boku ≥ 6 px przy kadrze udo_bok) — dla oka ta sama wysokość, widoczna cienka obcisła warstwa w szerszym otworze nogawki
 } as const;
 /** Wysokość dołu nogawki nad punktem uda (x, z) w pozycji spoczynkowej (m) — bliźniak GLSL `bzBrzegNog`. */
 export function brzegNogawki(x: number, z: number): number {
@@ -67,7 +68,7 @@ const GLSL_BRZEG_NOG = `
 float bzBrzegNog(vec3 p) { if (p.x > 0.0) ${GLSL_NOGA(BRZEG_NOGAWKI.lewa)} else ${GLSL_NOGA(BRZEG_NOGAWKI.prawa)} }
 float bzCiecie(float c, vec3 p) { return c > ${(BRZEG_SPODENEK - 0.001).toFixed(4)} ? bzBrzegNog(p) + ${BRZEG_NOGAWKI.zapas.toFixed(4)} : c; }`;
 /** Odstawanie dołu nogawki spodenek od uda/lajkr (m) — lajkry przylegają do skóry, spodenki na nich lekko odstają. */
-export const ODSTEP_NOGAWKI = 0.006;
+export const ODSTEP_NOGAWKI = 0.013; // 1.6.6: luźny dół nogawki (12–16 mm od uda na brzegu), wyżej zwęża się do kroju modelu
 /** Odstawanie brzegu krótkiego rękawa koszulki od ramienia/termo (m) — termo przylega, rękaw lekko odstaje. */
 export const ODSTEP_REKAWA = 0.003;
 
@@ -273,7 +274,7 @@ export function hakSpodenek(m: THREE.Material, lamowka: THREE.Color) {
   const uL = { value: lamowka.clone() }; m.userData.bzSpod = uL;
   lancuch(m, "bzSpod1", (sh) => {
     sh.uniforms.uBzLS = uL;
-    vert(sh, "vBzS", `\nif (position.y < 0.83 && length(objectNormal.xz) > 0.05) transformed += vec3(normalize(objectNormal.xz), 0.0).xzy * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.026, position.y));`); // 1.6.6: 6 mm od SKOŚNEGO brzegu, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)
+    vert(sh, "vBzS", `\nif (position.y < 0.83 && length(objectNormal.xz) > 0.05) transformed += vec3(normalize(objectNormal.xz), 0.0).xzy * ${ODSTEP_NOGAWKI} * (1.0 - smoothstep(bzBrzegNog(position), bzBrzegNog(position) + 0.05, position.y));`); // 1.6.6: 12,5 mm od SKOŚNEGO brzegu, zwęża się w 5 cm, tylko w poziomie (normalne zawiniętego brzegu patrzą w dół — przesunięcie po normalnej obniżało brzeg o kilka mm i chowało lajkry)
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${GLSL_BRZEG_NOG}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vBzS; uniform vec3 uBzLS;")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
@@ -292,7 +293,7 @@ const GLSL_LAJKRY = (y: string, x: string, z: string) => `
   bzR = 0.34; // lycra: gładka, z połyskiem (spodenki 0,75)
   diffuseColor.rgb = uLajk * 0.93; // lycra o odcień głębsza od tkaniny spodenek i z połyskiem — widać drugą warstwę także przy tym samym kolorze
   { float dB = ${y} - bzBrzegNog(vec3(${x}, ${y}, ${z})); // 1.6.6: nad brzegiem nogawki — cień w szparze narasta w głąb; pod brzegiem (długie) — wąski cień kontaktowy
-    diffuseColor.rgb *= dB > 0.0 ? 1.0 - 0.4 * smoothstep(0.003, 0.014, dB) : (bzC < 0.7 ? 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.005, -dB)) : 1.0); } // krótkie: krawędź w szparze w pełnym kolorze lajkr
+    diffuseColor.rgb *= dB > 0.0 ? 1.0 - 0.4 * smoothstep(0.003, 0.014, dB) : (bzC < 0.7 ? 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.005, -dB)) : 0.86 * mix(0.6, 1.0, smoothstep(0.0, 0.0012, -dB))); } // krótkie: pod nogawką wąski cień szpary, niżej pas lajkr o odcień głębszy od spodenek (czytelny także przy tym samym kolorze)
   float sci = 1.0 - smoothstep(bzC + 0.014, bzC + 0.016, ${y}); // elastyczny ściągacz 1,5 cm: prążki pionowe, szew u góry
   float kat = atan(${z} - 0.035, abs(${x}) - 0.135);
   diffuseColor.rgb *= 1.0 - sci * (0.06 + 0.06 * (0.5 + 0.5 * sin(kat * 190.0))) - 0.2 * smoothstep(bzC + 0.0145, bzC + 0.016, ${y}) * (1.0 - smoothstep(bzC + 0.0165, bzC + 0.0185, ${y}));
