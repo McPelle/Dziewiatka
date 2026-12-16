@@ -1,7 +1,7 @@
 {
   "numer": "2.0.0",
   "data": "16.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Nowa nazwa: Dziewiątka: Piłkarski Świat — w menu wybierasz Karierę menedżera albo nowy tryb Kariera zawodnika",
     "Kariera zawodnika: tworzysz piłkarza i grasz nim od juniora — trening, mecze, rozwój i decyzje trenera, w tym samym świecie co menedżer",
@@ -11,6 +11,18 @@
     "Realny rozwój juniorów akademii i stopniowy, naturalny spadek formy z wiekiem — jedna reguła dla wszystkich piłkarzy"
   ],
   "historia": [
+    {
+      "numer": "2.0.0",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Nowa nazwa: Dziewiątka: Piłkarski Świat — w menu wybierasz Karierę menedżera albo nowy tryb Kariera zawodnika",
+        "Kariera zawodnika: tworzysz piłkarza i grasz nim od juniora — trening, mecze, rozwój i decyzje trenera, w tym samym świecie co menedżer",
+        "Kreator zawodnika i kreator klubu działają tak samo w obu karierach, także przy tworzeniu i edycji piłkarzy u menedżera",
+        "Zacznij w swoim klubie: własny klub także w karierze zawodnika",
+        "Wgraj własny herb: gra sama wycina tło, wygładza krawędzie, wyostrza i poprawia kontrast — wszystko na Twoim urządzeniu, z podglądem przed i po",
+        "Realny rozwój juniorów akademii i stopniowy, naturalny spadek formy z wiekiem — jedna reguła dla wszystkich piłkarzy"
+      ]
+    },
     {
       "numer": "1.6.6",
       "data": "16.12.2026",
