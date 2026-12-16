@@ -24,6 +24,7 @@ import { WidokKlubu } from "../WidokKlubu";
 import { Akademia } from "../Akademia";
 import { Stroje } from "../Stroje";
 import { GaleriaZdjec } from "../ZdjecieDruzyny";
+import { GaleriaKlubu } from "../smaczki/GaleriaKlubu"; // 2.0.6: ten sam ekran co w hubie „Więcej” menedżera
 import { AlbumKart } from "../AlbumKart";
 import { SerwisKraj } from "../SerwisKraj";
 import { PrasaKibice } from "../ZywySwiat";
@@ -54,6 +55,7 @@ export const WPISY_SWIATA: Wpis[] = [
   { key: "stroje", ikona: "🎽", nazwa: "Stroje", opis: "Komplety meczowe drużyny", grupa: "Klub", tryb: "inline" },
   { key: "zdjecia", ikona: "📸", nazwa: "Zdjęcia drużyny", opis: "Galeria — jedno na sezon", grupa: "Klub", tryb: "modal" },
   { key: "karty", ikona: "🃏", nazwa: "Album kart", opis: "Karty kadry i karty specjalne", grupa: "Klub", tryb: "inline" },
+  { key: "galeriaSlaw", ikona: "🌟", nazwa: "Galeria Sław i okolica", opis: "Galeria Sław, rekordy, plebiscyty, media i wydarzenia w mieście", grupa: "Klub", tryb: "inline" },
   { key: "serwis", ikona: "📰", nazwa: "Wiadomości z kraju", opis: "Serwis, prasa lokalna i kibice", grupa: "Media", tryb: "inline" },
   { key: "encyklopedia", ikona: "📚", nazwa: "Encyklopedia", opis: "Historia polskiej piłki, rekordy", grupa: "Media", tryb: "modal" },
   { key: "autorzy", ikona: "📷", nazwa: "Licencje i autorzy zdjęć", opis: "Zdjęcia i mapy na wolnych licencjach", grupa: "Media", tryb: "modal" },
@@ -129,6 +131,7 @@ export function SwiatZawodnika({ s }: { s: StanGry }) {
               {o && otw === "wydzial" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><WydzialGier s={o} odswiez={nic} /><WydzialDyscypliny s={o} odswiez={nic} /></ScrollView>}
               {o && otw === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={o} klub={o.kluby[o.mojKlub]} /></ScrollView>}
               {o && otw === "karty" && <View style={{ flex: 1 }}><AlbumKart s={o} /></View>}
+              {o && otw === "galeriaSlaw" && <GaleriaKlubu s={o} />}
               {o && otw === "serwis" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><SerwisKraj s={o} /><PrasaKibice s={o} /><Reprezentacja s={o} /></ScrollView>}
               {otw === "muzyka" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><Odtwarzacz /><UstawieniaDzwieku /></ScrollView>}
               {otw === "grafika" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>{Platform.OS === "web" ? <UstawieniaGrafiki klub={klub} /> : <Text style={[st.maly, { margin: 16 }]}>Ustawienia grafiki są dostępne w wersji przeglądarkowej.</Text>}</ScrollView>}

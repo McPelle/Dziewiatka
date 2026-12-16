@@ -35,13 +35,14 @@ import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Św
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
 import { KontraktZawodnika } from "./KontraktZawodnika"; // 2.0.2: kontrakty i transfery
+import { ZycieZawodnika } from "../smaczki/PanelZycia"; // 2.0.6: życie poza boiskiem (wspólne z profilem u menedżera)
 import { PanelKadry, PanelMediow, PanelSponsora } from "../rozglos/PanelRozglosu"; // 2.0.4: kadra, media, sponsor (wspólne z profilem u menedżera)
 import { meczNaZywoDnia, zakonczMeczZawodnika } from "../../engine/karieraZawodnika/mecz"; // 2.0.3: mecz z oczu zawodnika
 import { MeczNaZywo } from "../MeczNaZywo";
 import { DecyzjaOKoncu, PoKarierze } from "./PoKarierze"; // 2.0.5: koniec kariery i życie po niej
 
-type Zak = "zawodnik" | "szatnia" | "kontrakt" | "kadra" | "media" | "sponsor" | "tydzien" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze";
-const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["kontrakt", "Kontrakt"], ["kadra", "Kadra"], ["media", "Media"], ["sponsor", "Sponsor"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
+type Zak = "zawodnik" | "szatnia" | "zycie" | "kontrakt" | "kadra" | "media" | "sponsor" | "tydzien" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze";
+const ZAKLADKI: [Zak, string][] = [["zawodnik", "Profil"], ["szatnia", "Szatnia"], ["zycie", "Życie"], ["kontrakt", "Kontrakt"], ["kadra", "Kadra"], ["media", "Media"], ["sponsor", "Sponsor"], ["tydzien", "Tydzień"], ["mecze", "Mecze"], ["tabela", "Tabela"], ["dziennik", "Dziennik"], ["swiat", "Świat"]];
 /** 2.0.5: po zakończeniu kariery — podsumowanie i życie po karierze na pierwszym planie */
 const ZAKLADKI_PO: [Zak, string][] = [["poKarierze", "Po karierze"], ["dziennik", "Dziennik"], ["tabela", "Tabela"], ["swiat", "Świat"]];
 const DNI_TYG = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
@@ -123,6 +124,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
         {zak === "zawodnik" && <MojZawodnik s={s} />}
         {zak === "szatnia" && <SzatniaZawodnika s={s} odswiez={odswiez} />}
         {zak === "kontrakt" && <KontraktZawodnika s={s} odswiez={odswiez} />}
+        {zak === "zycie" && <ZycieZawodnika s={s} zid={z.id} odswiez={odswiez} />}
         {zak === "kadra" && <PanelKadry s={s} zid={z.id} odswiez={odswiez} />}
         {zak === "media" && <PanelMediow s={s} zid={z.id} odswiez={odswiez} />}
         {zak === "sponsor" && <PanelSponsora s={s} zid={z.id} odswiez={odswiez} />}
