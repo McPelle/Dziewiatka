@@ -641,7 +641,8 @@ async function sekcjaTrybuny() {
     ok(fs.readFileSync(path.join(GRA, f), "utf8").includes(fn), `wspólny punkt silnika ${f} woła ${fn} (oba tryby)`);
   // kariera zawodnika woła wspólne punkty (dzień, przełom sezonu, zapis) — nie ma własnych
   const dz = czytaj("src/engine/karieraZawodnika/dzien.ts");
-  ok(/\bdalejDzien\(s\)/.test(dz) && /\bnowySezon\(s\)/.test(dz), "kariera zawodnika: dzień przez dalejDzien, przełom sezonu przez nowySezon (wspólne punkty kibiców, trybun i ludzi świata)");
+  // łatka 1.14: przełom sezonu obu trybów idzie przez engine/przelomSezonu.ts (przelomSezonuWspolny → nowySezon)
+  ok(/\bdalejDzien\(s\)/.test(dz) && /\bprzelomSezonuWspolny\(s, "zawodnik"\)/.test(dz) && /\bnowySezon\(s\)/.test(czytaj("src/engine/przelomSezonu.ts")), "kariera zawodnika: dzień przez dalejDzien, przełom sezonu przez nowySezon (wspólny przełom engine/przelomSezonu; wspólne punkty kibiców, trybun i ludzi świata)");
 }
 
 /** 15. Parytet A–Z: każdy wiersz inwentaryzacji. */

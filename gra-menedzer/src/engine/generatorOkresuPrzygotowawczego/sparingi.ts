@@ -11,8 +11,10 @@ import { MIEJSCA, zagraniczne } from "./osrodki";
 import type { PropozycjaSparingu, TypSparingu } from "./typy";
 import { calk, poisson, rng, tasuj, wez, type Rng } from "./los";
 import { wMiejscowosci } from "../audyt2026/miejsce";
+import { przyNowejGrze } from "../resetModulow";
 
 const lokCache = new Map<string, Lokalizacja>();
+przyNowejGrze(() => lokCache.clear()); // paczka 1.14: id klubu z poprzedniej gry może wskazywać inną miejscowość
 export function lokKlubu(k: Pick<Klub, "id" | "miasto" | "woj">): Lokalizacja {
   let l = lokCache.get(k.id); if (!l) { l = lokalizacja(k.miasto, k.woj); lokCache.set(k.id, l); } return l;
 }
