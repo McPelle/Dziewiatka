@@ -10,6 +10,7 @@ export interface WarunkiMurawy { sztuczna?: boolean; mokro?: boolean; snieg?: bo
 
 /** Promień piłki w scenie (powiększona dla czytelności z kamery TV; fizyka w tej skali). */
 export const R_PILKI = 0.2;
+type Powierzchnia3D = "slupek" | "poprzeczka" | "siatka" | "murawa";
 const G = 9.81;
 const DT = 1 / 120;
 
@@ -114,6 +115,7 @@ export const napiecieSiatki = (k?: KsztaltSiatki) => NAPIECIE_SIATKI[k?.napiecie
 
 export class WolnaPilka {
   swiat: CANNON.World; cialo: CANNON.Body; aktywna = false; private akum = 0;
+  /** łatka 1.8: kontakt wolnej piłki (dźwięk, komentarz): powierzchnia, pozycja, prędkość [m/s] */ onKontakt?: (p: Powierzchnia3D, x: number, y: number, z: number, v: number) => void;
   private DL: number; private mPilka: CANNON.Material; private siatkiCial: Record<number, CANNON.Body[]> = { [-1]: [], [1]: [] }; private mSiatek = new Map<string, CANNON.Material>();
   /** siatka „trzyma” piłkę: po kontakcie z siatką prędkość gaszona (wg napięcia), w bramce piłka nie wytacza się z powrotem */ private wSiatce = 0; private pochlonieta = 0; private pochlOst = 0; private pochlNap = new Map<CANNON.Material, number>();
   constructor(DL: number, warunki: WarunkiMurawy) {
@@ -139,7 +141,11 @@ export class WolnaPilka {
     this.cialo = new CANNON.Body({ mass: 0.43, material: mPilka, shape: new CANNON.Sphere(R_PILKI), linearDamping: 0.08, angularDamping: 0.25 });
     this.cialo.allowSleep = true; this.cialo.sleepSpeedLimit = 0.05;
     this.pochlNap.set(mSiatka, NAPIECIE_SIATKI.box.pochlania);
-    this.cialo.addEventListener("collide", (e: { body: CANNON.Body }) => { const pc = e.body.material ? this.pochlNap.get(e.body.material) : undefined; if (pc !== undefined) { this.pochlonieta = Math.max(this.pochlonieta, pc); this.pochlOst = pc; this.wSiatce = 1.2; } });
+    this.cialo.addEventListener("collide", (e: { body: CANNON.Body }) => { const pc = e.body.material ? this.pochlNap.get(e.body.material) : undefined; if (pc !== undefined) { this.pochlonieta = Math.max(this.pochlonieta, pc); this.pochlOst = pc; this.wSiatce = 1.2; }
+      // łatka 1.8: kontakt dla dźwięku i komentarza (słupek / poprzeczka / siatka / murawa) — tylko odczyt, fizyka bez zmian
+      if (this.onKontakt) { const mat = e.body.material, v = this.cialo.velocity.length(), p = this.cialo.position;
+        const rodz: Powierzchnia3D | null = mat === mSlupek ? (p.y > 2.2 ? "poprzeczka" : "slupek") : mat === mMurawa ? "murawa" : pc !== undefined ? "siatka" : null;
+        if (rodz) try { this.onKontakt(rodz, p.x, p.y, p.z, v); } catch { /* */ } } });
   }
   /** Siatka bramki po stronie `strona` (−1 lewa, 1 prawa) wg kształtu ze sceny: tył skośny od głębokości u góry do głębokości u dołu,
    *  dach i boki tej głębokości; odbicie/tarcie wg napięcia (napięta odbija trochę, luźny worek gasi piłkę). Brak kształtu = dawny box 2 m. */
