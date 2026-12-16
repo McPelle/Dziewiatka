@@ -67,8 +67,16 @@ export function zasiejKadrowiczow(s: StanGry, st: StanReprezentacji, rJ: number)
     const r = rokZDaty(dataUr) ?? rJ - 20; const wiek = rJ - r;
     const katMax = (Object.keys(czapki) as Kat[])[0] ?? "A";
     st.poza[id] = { id, dna: dnaOsoby("zawodnik", id), imie, nazwisko: reszta.join(" "), dataUr: dataUr.replace("??.??.", "01.07."), poz, klub: plKlub(klub), kraj: kraj || undefined,
-      umiej: ovrZagranicznego(klub, kraj || "Polska", wiek, czapki.A?.[0] ?? 0, katMax), realny: true, czapki: { ...czapki }, zrodlo: "Wikipedia / PZPN (2026)" };
+      umiej: ovrZagranicznego(klub, kraj || "Polska", wiek, czapki.A?.[0] ?? 0, katMax), realny: true, czapki: kopiaCzapek(czapki), zrodlo: "Wikipedia / PZPN (2026)" };
   }
+}
+
+/** Głęboka kopia czapek (krotki [mecze, gole]) — mecz kadry dopisuje do krotek, więc wspólne z danymi KADROWICZE_REALNI
+ *  krotki zmieniałyby dane modułu i następna nowa gra w tym samym procesie startowałaby z innymi czapkami. */
+export function kopiaCzapek(c: Partial<Record<Kat, [number, number]>>): Partial<Record<Kat, [number, number]>> {
+  const out: Partial<Record<Kat, [number, number]>> = {};
+  for (const [k, v] of Object.entries(c) as [Kat, [number, number]][]) if (v) out[k] = [v[0], v[1]];
+  return out;
 }
 
 const AKADEMIE_RZAD = 0; // akademie: kluby szczebla centralnego świata gry (Centralna Liga Juniorów)

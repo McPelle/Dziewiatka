@@ -15,7 +15,7 @@ import { KRAJ, silaKraju, zKrajem } from "./kraje";
 import { rozegrajMeczInny, rozegrajMeczPolski } from "./mecz";
 import { kadraZRecznego, wybierzKadre } from "./powolania";
 import { decyzjeKlubowPoPowolaniu, zaplanujKonsultacje } from "./zwolnienia";
-import { rozwojPoza, zasiejKadrowiczow } from "./pula";
+import { kopiaCzapek, rozwojPoza, zasiejKadrowiczow } from "./pula";
 import { dataSlownie, dataKrotko, losStaly, nrIso, plusDni } from "./rozgrywki";
 import { decyzjePZPN, poMeczuSelekcjonera, sezonSelekcjonera } from "./selekcjoner";
 import type { Kat, MeczR, RozgrywkiR, StanReprezentacji, ZgrupowanieR } from "./typy";
@@ -149,7 +149,7 @@ function obserwujWyjazdy(s: StanGry, st: StanReprezentacji) {
     const id = `rz:wy-${r.z}`; if (st.poza[id]) continue;
     const o = w[r.z];
     st.poza[id] = { id, dna: dnaOsoby("zawodnik", r.z), imie: o.imie, nazwisko: o.nazwisko, dataUr: o.dataUr ?? `01.07.${st.sezon - 24}`, poz: o.poz,
-      klub: r.do, kraj: r.kraj, umiej: Math.round((o.umiej + 1) * 10) / 10, realny: true, czapki: { ...o.czapki }, zrodlo: "transfer z ligi (rynek gry)" };
+      klub: r.do, kraj: r.kraj, umiej: Math.round((o.umiej + 1) * 10) / 10, realny: true, czapki: kopiaCzapek(o.czapki), zrodlo: "transfer z ligi (rynek gry)" };
   }
 }
 function zapamietaj(s: StanGry, st: StanReprezentacji, ids: string[]) {
