@@ -15,6 +15,7 @@ import { zl } from "./format";
 import { ZaproszeniaSparingu } from "./ZaproszeniaSparingu";
 import { odlegloscDrogowa } from "../data/miasta";
 import type { PerspektywaZawodnika } from "./perspektywaKalendarza";
+import { pogodaDniaKlubu } from "../engine/pogoda/index";
 
 /** Karta dnia (jak w Football Managerze): co się dzieje danego dnia i planowanie zajęć drużyny. W karierze zawodnika
  *  (`zawodnik`) ta sama karta: plan drużyny tylko do wglądu (ustala trener), a pod nim zajęcia dodatkowe zawodnika. */
@@ -50,6 +51,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
             <Text style={[st.tytul, { fontSize: 20 }]}>📅 {fmtData(data)}</Text>
             <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
               <Text style={st.naglowek}>W tym dniu</Text>
+              {(() => { try { const p = pogodaDniaKlubu(s, s.mojKlub, data); return <Text style={[st.maly, { marginBottom: 2 }]}>{p.ikona} {p.tMin}…{p.tMax}°C, {p.nazwa}</Text>; } catch { return null; } })()}
               {wydarzenia.length ? wydarzenia.map((w, i) => <Text key={i} style={[st.tekst, { fontSize: 13.5, marginVertical: 2, color: w.kolor ?? K.tekst }]}>{w.ikona} {w.tekst}</Text>) : <Text style={st.maly}>Brak meczów i wydarzeń.</Text>}
               {plan && <Text style={[st.tekst, { fontSize: 13.5, marginTop: 4, color: M.akcent, fontWeight: "800" }]}>📝 {zawodnik ? "Plan drużyny (ustala trener)" : "Plan"}: {opisAkt(plan)}</Text>}
             </View>

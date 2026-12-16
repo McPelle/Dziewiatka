@@ -173,7 +173,7 @@ function sparingZKlubem(s: StanGry, a: Aktywnosc): string[] {
   const strzelcy = gm && strz.length ? Array.from({ length: gm }, () => wybierz(strz).id) : [];
   if (strzelcy.length) wp.push(`⚽ Gole: ${strzelcy.map((id) => s.zawodnicy[id].nazwisko).join(", ")}`);
   if (live) wp.push("📺 Sparing obejrzany na żywo.");
-  zapiszRelacjeSparingu(s, r.id, a.uSiebie !== false, gm, gr, strzelcy);
+  zapiszRelacjeSparingu(s, r.id, a.uSiebie !== false, gm, gr, strzelcy, "Sparing", graja.map((z) => z.id));
   for (const z of graja) {
     z.zgranie = Math.min(100, (z.zgranie ?? 70) + 2); z.forma = Math.max(-5, Math.min(5, z.forma + (gm > gr ? 0.4 : gm === gr ? 0.2 : -0.1)));
     z.kondycja = Math.max(45, z.kondycja - (a.graja === "pierwszy" ? 12 : 8));

@@ -148,6 +148,22 @@ export function akceptujPropozycjeSparingu(s: StanGry, id: string): string | nul
   const g = genOkresu(s); if (!b && g) g.propozycje = g.propozycje.filter((x) => x.id !== id && x.dzien !== p.dzien);
   return b;
 }
+/** Trener AI planuje sparingi okresu przygotowawczego (kariera zawodnika: klub gracza prowadzi trener AI). Te same propozycje,
+ *  terminy i reguły co u menedżera (rywaleSparingowi → akceptujPropozycjeSparingu / zaplanujSparing); różni się tylko to, kto
+ *  wybiera. Liczba sparingów jak w planach klubów AI: niższe szczeble mniej. Zwraca liczbę nowych sparingów. */
+export function planujSparingiTreneraAI(s: StanGry): number {
+  const o = s.okres; if (!o) return 0;
+  const cel = niskiSzczebel(s) ? 3 : 5;
+  let n = 0;
+  const ile = () => o.sparingi.filter((x) => !x.odwolany).length;
+  for (const p of rywaleSparingowi(s)) {
+    if (ile() >= cel) break;
+    if (p.typ === "orlik" || p.typ === "test") continue;
+    if (p.propozycjaId) { if (!akceptujPropozycjeSparingu(s, p.propozycjaId)) n++; continue; }
+    for (let d = Math.max(o.dzien + 2, o.dniUrlopu + 3); d < dniRazem(o) - 1; d += 3) if (!zaplanujSparing(s, p.nazwa, p.typ, d)) { n++; break; }
+  }
+  return n;
+}
 /** Odwołanie zaplanowanego sparingu (przed jego terminem). */
 export function odwolajSparing(s: StanGry, dzien: number): string | null {
   const o = s.okres; const sp = o?.sparingi.find((x) => x.dzien === dzien && !x.wynik && !x.odwolany); if (!o || !sp) return "Brak takiego sparingu.";
@@ -168,7 +184,7 @@ function rozegrajSparing(s: StanGry, sp: Sparing): string[] {
   const rk = Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== k.id);
   const live = rk ? wynikLiveSparingu(s, rk.id) : null;
   const gd = live ? live[0] : poisson(Math.max(0.3, 1.4 * Math.exp((moja - ryw) / 12))), gg = live ? live[1] : poisson(Math.max(0.2, 1.3 * Math.exp((ryw - moja) / 12)));
-  if (rk) { const pole = sklad.filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR"); zapiszRelacjeSparingu(s, rk.id, true, gd, gg, Array.from({ length: gd }, () => wybierz(pole)), sp.typ === "zagraniczny" ? "Sparing międzynarodowy" : "Sparing kontrolny"); }
+  if (rk) { const pole = sklad.filter((id) => s.zawodnicy[id] && s.zawodnicy[id].poz !== "BR"); zapiszRelacjeSparingu(s, rk.id, true, gd, gg, Array.from({ length: gd }, () => wybierz(pole)), sp.typ === "zagraniczny" ? "Sparing międzynarodowy" : "Sparing kontrolny", [...sklad, ...k.zawodnicy.filter((id) => !sklad.includes(id) && s.zawodnicy[id] && !(s.zawodnicy[id].kontuzja > 0)).sort((a, b) => s.zawodnicy[b].umiej - s.zawodnicy[a].umiej).slice(0, 7)]); /* XI + zmiennicy (w sparingu gra cała kadra) */ }
   sp.wynik = `${gd}:${gg}`;
   const szczeg = [sp.format, sp.miejsce, sp.opisWidowni, sp.transmisja ? "transmisja w klubowych mediach" : ""].filter(Boolean).join(" · ");
   const wp: string[] = [`🤝 Sparing: ${k.nazwa} — ${sp.rywal}${sp.kraj ? ` (${sp.kraj})` : ""} ${gd}:${gg}${szczeg ? ` (${szczeg})` : ""}`];

@@ -4,14 +4,15 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
+import type { MeczLive } from "../engine/meczNaZywo";
 import { rozliczSuperpuchar, superpucharGracza } from "../engine/superpucharNaZywo";
 import type { OprawaMeczu } from "../engine/generatorPucharow/oprawa";
 import { MeczNaZywo, zapisanyMecz } from "./MeczNaZywo";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 
-/** Ten sam przycisk w karierze menedżera i zawodnika (`zawodnikId`: mecz oczami zawodnika). */
-export function PrzyciskSuperpucharu({ s, data, odswiez, zawodnikId }: { s: StanGry; data: Date; odswiez: () => void; zawodnikId?: string }) {
+/** Ten sam przycisk w karierze menedżera i zawodnika (`zawodnikId`: mecz oczami zawodnika; `onMecz`: dziennik meczów zawodnika). */
+export function PrzyciskSuperpucharu({ s, data, odswiez, onMecz, zawodnikId }: { s: StanGry; data: Date; odswiez: () => void; onMecz?: (m: MeczLive, rozgrywki: string) => void; zawodnikId?: string }) {
   const [live, setLive] = useState(false);
   const sp = superpucharGracza(s, data);
   if (!sp) return null;
@@ -36,6 +37,7 @@ export function PrzyciskSuperpucharu({ s, data, odswiez, zawodnikId }: { s: Stan
           onKoniec={(m) => {
             const karne = m.karne ? [m.karne.d.filter(Boolean).length, m.karne.g.filter(Boolean).length] : null;
             const domWygral = m.karne?.zwyciezca ? m.karne.zwyciezca === "dom" : m.gd > m.gg;
+            onMecz?.(m, sp.nazwa); // kariera zawodnika: mecz w dzienniku meczów zawodnika
             rozliczSuperpuchar(s, domWygral, `${m.gd}:${m.gg}${karne ? ` (k. ${karne[0]}:${karne[1]})` : ""}`, true);
             setLive(false); odswiez();
           }} />

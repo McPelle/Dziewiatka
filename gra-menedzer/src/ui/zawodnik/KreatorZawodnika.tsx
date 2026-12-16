@@ -20,6 +20,9 @@ import { paletaKlubu } from "../motyw";
 import { CZCIONKA, K, st, web } from "../styl";
 import { KOL, ODST, PROM } from "../ds/tokeny";
 import { komunikat } from "../okna";
+import { ChipyTrudnosci } from "../trudnosc/WyborTrudnosci"; // ten sam wybór poziomu co w nowej grze menedżera
+import { ustawPoziomStart } from "../../engine/trudnosc/stan";
+import type { PoziomTrudnosci } from "../../engine/trudnosc/poziomy";
 // kreator klubu: TEN SAM komponent i silnik co „Własny klub” w karierze menedżera (ui/KreatorKlubu, engine/wlasnyKlub)
 import { KreatorKlubu } from "../KreatorKlubu";
 import { stworzWlasnyKlub } from "../../engine/wlasnyKlub";
@@ -86,6 +89,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
   const [noga, setNoga] = useState<Noga>("prawa");
   const [wzrost, setWzrost] = useState(178);
   const [startuje, setStartuje] = useState(false);
+  const [trudn, setTrudn] = useState<PoziomTrudnosci>("sredni"); // poziom trudności świata (engine/trudnosc — jak u menedżera)
   const [wlasny, setWlasny] = useState(false); // ścieżka „Zacznij w swoim klubie”
   const [rej, setRej] = useState<DaneRejestracji>({ badania: true });
   const [napis, setNapis] = useState<NapisKoszulki>({ typ: "nazwisko" });
@@ -137,7 +141,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
     if (b.length) { komunikat(b.join("\n")); return; }
     setStartuje(true);
     setTimeout(() => {
-      try { onStart(stworzKariereZawodnika(swiat, dane)); }
+      try { ustawPoziomStart(swiat, trudn); onStart(stworzKariereZawodnika(swiat, dane)); }
       catch (e) { setStartuje(false); komunikat(e instanceof Error ? e.message : String(e)); }
     }, 40);
   };
@@ -156,6 +160,8 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
         podtytul={`Wiek ${WIEK_STARTU.amator[0]}–${WIEK_STARTU.amator[1]} l. · zakładasz klub (ten sam kreator co w karierze menedżera) i grasz w nim od najniższej klasy`}
         akcja={wlasny ? "Wybrano" : "Wybierz"} onPress={() => wybierzTyp("amator", true)} />
       {typ ? (<>
+        <TytulSekcji tytul="Poziom trudności" />
+        <View style={{ paddingHorizontal: ODST.m, paddingTop: ODST.s }}><ChipyTrudnosci wybrany={trudn} onWybierz={setTrudn} /></View>
         <TytulSekcji tytul="Województwo" />
         <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: ODST.m, paddingTop: ODST.s }}>
           {wojewodztwa.map(([w]) => <Chip key={w} t={w === "Małopolska" ? "Małopolskie" : w} akt={woj === w} on={() => { setWoj(w); const sc = wojewodztwa.find(([x]) => x === w)?.[1] ?? []; if (sc.length === 1) wybierzSciezke(sc[0].id); }} />)}

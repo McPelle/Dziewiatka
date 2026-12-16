@@ -2,7 +2,7 @@
 export type * from "./typy";
 export { czyKarieraZawodnika, mojZawodnik, kzStan } from "./wspolne";
 export { sciezkiStartowe, swiatDlaKreatora, klubyStartowe, propozycjeTwarzy, walidujKreator, stworzKariereZawodnika, wiekZDaty, PULA_CECH, ZAKRES_CECHY, WZROST_MIN, WZROST_MAX, type KlubStartowy, type SciezkaStartowa } from "./kreator";
-export { dalejDzienZawodnika, doNastepnegoMeczu, statusTekst } from "./dzien";
+export { dalejDzienZawodnika, doNastepnegoMeczu, zapiszMeczNaZywoZawodnika, statusTekst } from "./dzien";
 export { decyzjaTrenera, powolanieZAkademii } from "./trener";
 export { INTENSYWNOSC, GRUPY_TRENINGU, nazwaFokusu } from "./trening";
 export { opisNoty } from "./statystyki";
@@ -12,4 +12,4 @@ export { zakonczKariereZawodnika, czyKoniecKariery, weteranPoSezonie, ocenaKonca
 export * from "./selektory";
 export { migrujKarieraZawodnika } from "./migracja";
 export { rynekPoDniu, legalnaZmiana } from "./rynek";
-export { meczNaZywoDnia, startMeczuZawodnika, oczyZawodnika, zakonczMeczZawodnika, poMeczuNaZywoZawodnika, zapiszMeczJunNaZywo, dzienMeczuZawodnika, doMeczuZawodnika, type MeczDniaZawodnika } from "./mecz"; // 2.0.3: mecz z oczu zawodnika
+export { meczNaZywoDnia, przygotujMeczZawodnika, anulujMeczZawodnika, startMeczuZawodnika, oczyZawodnika, zakonczMeczZawodnika, poMeczuNaZywoZawodnika, zapiszMeczJunNaZywo, dzienMeczuZawodnika, doMeczuZawodnika, type MeczDniaZawodnika } from "./mecz"; // 2.0.3: mecz z oczu zawodnika

@@ -35,9 +35,24 @@ import { Odtwarzacz } from "../Odtwarzacz";
 import { UstawieniaDzwieku } from "../dzwiek/UstawieniaDzwieku";
 import { UstawieniaGrafiki } from "../Wiecej";
 import { ZapiszGre } from "../ZapiszGre";
+import { Sztab } from "../Sztab";
+import { ProfilTrenera } from "../ProfilTrenera";
+import { ZycieKlubu } from "../ZycieKlubu";
+import { HistoriaTransferow } from "../HistoriaTransferow";
+import { Spolecznosc } from "../Spolecznosc";
+import { GieldaPlotek } from "../GieldaPlotek";
+import { Extranet } from "../Extranet";
+import { PucharyKraju } from "../PucharyKraju";
+import { DecyzjeRezysera } from "../DecyzjeRezysera";
+import { PodsumowanieSezonu } from "../PodsumowanieSezonu";
+import { EkranRezerw } from "../rezerwy/EkranRezerw";
+import { BazaTreningowa3D, KonferencjaEkran, LegendaBazy, Muzeum, Stadion3DWidok } from "../leniwe/trojwymiar";
+import { grafika3D } from "../leniwe/grafika";
 
 const EkranReprezentacji = leniwy(() => import("../reprezentacje/EkranReprezentacji").then((m) => m.EkranReprezentacji));
 const PrzepisyPzpn = leniwy(() => import("../przepisy/PrzepisyPzpn").then((m) => m.PrzepisyPzpn));
+const Murawa = leniwy(() => import("../murawa/Murawa").then((m) => m.Murawa));
+const GeneratorGlosow = leniwy(() => import("../glosy/GeneratorGlosow").then((m) => m.GeneratorGlosow));
 
 type Tryb = "modal" | "inline" | "ustawienia";
 type Wpis = { key: string; ikona: string; nazwa: string; opis: string; grupa: string; tryb: Tryb };
@@ -50,15 +65,32 @@ export const WPISY_SWIATA: Wpis[] = [
   { key: "przepisy", ikona: "⚖️", nazwa: "Przepisy i regulaminy", opis: "Okna, kartki, młodzieżowiec, awanse", grupa: "Rozgrywki", tryb: "inline" },
   { key: "zwiazek", ikona: "📜", nazwa: "Sprawy związkowe", opis: "Decyzje związku, uprawnienia, licencje", grupa: "Rozgrywki", tryb: "inline" },
   { key: "wydzial", ikona: "🟨", nazwa: "Wydział gier", opis: "Kartki, pauzy, kary i sprawy dyscyplinarne", grupa: "Rozgrywki", tryb: "inline" },
+  { key: "pucharyKraju", ikona: "🥇", nazwa: "Puchary kraju", opis: "Puchar Polski i puchary ZPN", grupa: "Rozgrywki", tryb: "modal" },
+  { key: "extranet", ikona: "🪪", nazwa: "Extranet", opis: "Karta zawodnika, badania, uprawnienia", grupa: "Rozgrywki", tryb: "inline" },
   { key: "klub", ikona: "🏟", nazwa: "Mój klub", opis: "Stadion, kadra, historia klubu", grupa: "Klub", tryb: "modal" },
+  { key: "stadion", ikona: "🏟", nazwa: "Stadion 3D", opis: "Obiekt, trybuny, oświetlenie", grupa: "Klub", tryb: "inline" },
+  { key: "baza", ikona: "🏋", nazwa: "Ośrodek treningowy", opis: "Boiska i zaplecze, gdzie trenujesz", grupa: "Klub", tryb: "inline" },
+  { key: "murawa", ikona: "🌱", nazwa: "Murawa", opis: "Stan boiska, na którym grasz", grupa: "Klub", tryb: "inline" },
+  { key: "sztab", ikona: "🧰", nazwa: "Sztab", opis: "Trenerzy, fizjoterapeuci, lekarz", grupa: "Klub", tryb: "modal" },
+  { key: "trener", ikona: "🧑‍🏫", nazwa: "Profil trenera", opis: "Styl, charakter i kariera trenera", grupa: "Klub", tryb: "modal" },
+  { key: "zycie", ikona: "👥", nazwa: "Życie klubu", opis: "Ludzie klubu i wydarzenia", grupa: "Klub", tryb: "inline" },
+  { key: "rezerwy", ikona: "🔁", nazwa: "Rezerwy", opis: "Drugi zespół klubu", grupa: "Klub", tryb: "inline" },
+  { key: "historiaTr", ikona: "🔄", nazwa: "Historia transferów", opis: "Kto przyszedł, kto odszedł", grupa: "Klub", tryb: "inline" },
+  { key: "muzeum", ikona: "🏛", nazwa: "Muzeum klubu", opis: "Legendy, trofea, numery", grupa: "Klub", tryb: "modal" },
+  { key: "rezyser", ikona: "🎬", nazwa: "Wokół klubu", opis: "Sprawy i afery, o których się mówi", grupa: "Klub", tryb: "inline" },
   { key: "akademia", ikona: "🎓", nazwa: "Akademia", opis: "Rocznik U-17 i U-19, wychowankowie", grupa: "Klub", tryb: "modal" },
   { key: "stroje", ikona: "🎽", nazwa: "Stroje", opis: "Komplety meczowe drużyny", grupa: "Klub", tryb: "inline" },
   { key: "zdjecia", ikona: "📸", nazwa: "Zdjęcia drużyny", opis: "Galeria — jedno na sezon", grupa: "Klub", tryb: "modal" },
   { key: "karty", ikona: "🃏", nazwa: "Album kart", opis: "Karty kadry i karty specjalne", grupa: "Klub", tryb: "inline" },
   { key: "serwis", ikona: "📰", nazwa: "Wiadomości z kraju", opis: "Serwis, prasa lokalna i kibice", grupa: "Media", tryb: "inline" },
+  { key: "kibicownik", ikona: "📱", nazwa: "Kibicownik", opis: "Media społecznościowe kibiców", grupa: "Media", tryb: "inline" },
+  { key: "plotki", ikona: "🗞", nazwa: "Giełda plotek", opis: "Plotki transferowe", grupa: "Media", tryb: "inline" },
+  { key: "konferencja", ikona: "🎤", nazwa: "Konferencja prasowa", opis: "Co trener powiedział mediom", grupa: "Media", tryb: "inline" },
+  { key: "podsumowanie", ikona: "📺", nazwa: "Podsumowanie sezonu", opis: "Plansze sezonu ligi", grupa: "Media", tryb: "inline" },
   { key: "encyklopedia", ikona: "📚", nazwa: "Encyklopedia", opis: "Historia polskiej piłki, rekordy", grupa: "Media", tryb: "modal" },
   { key: "autorzy", ikona: "📷", nazwa: "Licencje i autorzy zdjęć", opis: "Zdjęcia i mapy na wolnych licencjach", grupa: "Media", tryb: "modal" },
   { key: "muzyka", ikona: "🎧", nazwa: "Muzyka i dźwięk", opis: "Soundtrack, głośność, dźwięk meczu", grupa: "Ustawienia", tryb: "ustawienia" },
+  { key: "glosy", ikona: "🎙", nazwa: "Głosy", opis: "Głosy postaci i komentatora", grupa: "Media", tryb: "inline" },
   { key: "grafika", ikona: "🎨", nazwa: "Grafika", opis: "3D, lekka grafika, motyw w barwach klubu", grupa: "Ustawienia", tryb: "ustawienia" },
   { key: "zapis", ikona: "💾", nazwa: "Zapisz jako…", opis: "Slot, nowy zapis albo plik", grupa: "Ustawienia", tryb: "ustawienia" },
 ];
@@ -133,6 +165,19 @@ export function SwiatZawodnika({ s, zawodnik }: { s: StanGry; zawodnik?: Perspek
               {o && otw === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={o} klub={o.kluby[o.mojKlub]} /></ScrollView>}
               {o && otw === "karty" && <View style={{ flex: 1 }}><AlbumKart s={o} /></View>}
               {o && otw === "serwis" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><SerwisKraj s={o} /><PrasaKibice s={o} /><Reprezentacja s={o} /></ScrollView>}
+              {o && otw === "extranet" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><Extranet s={o} odswiez={nic} /></ScrollView>}
+              {o && otw === "stadion" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>{Platform.OS === "web" && grafika3D() ? <Stadion3DWidok s={o} klub={o.kluby[o.mojKlub]} wysokosc={420} /> : <Text style={[st.maly, { margin: 16 }]}>Widok 3D stadionu jest dostępny w wersji przeglądarkowej z grafiką 3D.</Text>}</ScrollView>}
+              {o && otw === "baza" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>{Platform.OS === "web" && grafika3D() ? <BazaTreningowa3D s={o} klub={o.kluby[o.mojKlub]} wysokosc={380} /> : null}<LegendaBazy klub={o.kluby[o.mojKlub]} /></ScrollView>}
+              {o && otw === "murawa" && <Murawa s={o} odswiez={nic} />}
+              {o && otw === "zycie" && <ZycieKlubu s={o} odswiez={nic} />}
+              {o && otw === "rezerwy" && <EkranRezerw s={o} odswiez={nic} />}
+              {o && otw === "historiaTr" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><HistoriaTransferow s={o} klub={o.kluby[o.mojKlub]} /></ScrollView>}
+              {o && otw === "rezyser" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><DecyzjeRezysera s={o} odswiez={nic} /></ScrollView>}
+              {o && otw === "kibicownik" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><Spolecznosc s={o} /></ScrollView>}
+              {o && otw === "plotki" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><GieldaPlotek s={o} /></ScrollView>}
+              {o && otw === "konferencja" && (o.konferencja ? <KonferencjaEkran s={o} odswiez={nic} /> : <Text style={[st.maly, { margin: 16 }]}>Konferencja prasowa odbywa się po meczu — trener odpowiada na pytania dziennikarzy.</Text>)}
+              {o && otw === "podsumowanie" && <PodsumowanieSezonu s={o} onZamknij={zamknij} />}
+              {o && otw === "glosy" && <GeneratorGlosow s={o} odswiez={nic} />}
               {otw === "muzyka" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><Odtwarzacz /><UstawieniaDzwieku /></ScrollView>}
               {otw === "grafika" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>{Platform.OS === "web" ? <UstawieniaGrafiki klub={klub} /> : <Text style={[st.maly, { margin: 16 }]}>Ustawienia grafiki są dostępne w wersji przeglądarkowej.</Text>}</ScrollView>}
             </View>
@@ -148,6 +193,10 @@ export function SwiatZawodnika({ s, zawodnik }: { s: StanGry; zawodnik?: Perspek
         <WidokKlubu s={o} klubId={otw === "klub" ? o.mojKlub : null} onClose={zamknij} odswiez={nic} />
         <Akademia s={o} widoczny={otw === "akademia"} onClose={zamknij} odswiez={nic} />
         <GaleriaZdjec s={o} widoczny={otw === "zdjecia"} onClose={zamknij} />
+        <PucharyKraju s={o} widoczny={otw === "pucharyKraju"} onClose={zamknij} />
+        <Sztab s={o} widoczny={otw === "sztab"} onClose={zamknij} odswiez={nic} />
+        <ProfilTrenera s={o} widoczny={otw === "trener"} onClose={zamknij} odswiez={nic} />
+        <Muzeum s={o} widoczny={otw === "muzeum"} onClose={zamknij} odswiez={nic} />
       </> : null}
       <Encyklopedia widoczny={otw === "encyklopedia"} onClose={zamknij} />
       <AutorzyZdjec widoczny={otw === "autorzy"} onClose={zamknij} />

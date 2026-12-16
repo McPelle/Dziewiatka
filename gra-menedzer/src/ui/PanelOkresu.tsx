@@ -17,7 +17,7 @@ import { M } from "./motyw";
 import { SekcjeOkresu } from "./SekcjeOkresu";
 import { odm } from "../engine/losuj";
 import { kartaDnia, type PerspektywaZawodnika } from "./perspektywaKalendarza";
-import { meczNaZywoDnia, type MeczDniaZawodnika } from "../engine/karieraZawodnika/mecz";
+import type { MeczDniaZawodnika } from "../engine/karieraZawodnika/mecz";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -29,7 +29,7 @@ export function PanelOkresu({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () 
   const d = dataOkresu(s);
   const razem = dniRazem(o);
   const raport = zawodnik ? zawodnik.raport : s.raportyDni?.[0];
-  let md: MeczDniaZawodnika | null = null; if (zawodnik) { try { md = meczNaZywoDnia(s); } catch { md = null; } }
+  const md: MeczDniaZawodnika | null = zawodnik ? zawodnik.meczDnia : null;
   const [miesiac, setMiesiac] = useState(false);
   const [sparingLive, setSparingLive] = useState<[string, string] | null>(null);
   const [przejscie, setPrzejscie] = useState<{ stary: DzienKarty; nowy?: DzienKarty; licz?: () => DzienKarty | null } | null>(null);
@@ -112,7 +112,7 @@ export function PanelOkresu({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () 
         </View>
       )}
       <PrzyciskUefa s={s} data={d} odswiez={odswiez} zawodnik={zawodnik} />
-      <PrzyciskSuperpucharu s={s} data={d} odswiez={odswiez} zawodnikId={zawodnik?.zawodnikId} />
+      <PrzyciskSuperpucharu s={s} data={d} odswiez={odswiez} zawodnikId={zawodnik?.zawodnikId} onMecz={zawodnik?.zapiszMecz} />
       <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => {
           if (zawodnik) { if (!zawodnik.pracuje) zawodnik.dalej(); return; } // dzień kariery zawodnika (ta sama kartka PrzejscieDnia)
           const urlop = (x: typeof o) => x.dzien < x.dniUrlopu;
@@ -128,7 +128,7 @@ export function PanelOkresu({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
         {(() => { const sp = o.sparingi.find((x) => x.dzien === o.dzien && !x.wynik); const rk = sp && Object.values(s.kluby).find((x) => x.nazwa === sp.rywal && x.id !== s.mojKlub); if (!sp || (zawodnik && !md && rk)) return null;
           return (
-            <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: M.akcent }]} onPress={() => { if (rk) setSparingLive([s.mojKlub, rk.id]); else komunikat(`Sparing z „${sp.rywal}” to ekipa spoza lig — wynik poznasz po kliknięciu „Dalej”.`); }}>
+            <Pressable style={[st.przyciskMaly, { flexGrow: 1, minHeight: 44, alignItems: "center", justifyContent: "center", marginBottom: 0, borderColor: M.akcent }]} onPress={() => { if (rk && zawodnik) zawodnik.zagraj(); else if (rk) setSparingLive([s.mojKlub, rk.id]); else komunikat(`Sparing z „${sp.rywal}” to ekipa spoza lig — wynik poznasz po kliknięciu „Dalej”.`); }}>
               <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{rk ? "📺 Sparing na żywo" : "🤝 Sparing dziś"}</Text>
             </Pressable>
           ); })()}
@@ -142,7 +142,7 @@ export function PanelOkresu({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () 
         </Pressable>
       </View>
       {!zawodnik && <View style={{ marginTop: 8 }}><PrzyciskPrzewijania s={s} odswiez={odswiez} /></View>}
-      {sparingLive && <MeczNaZywo s={s} para={sparingLive} zawodnikId={zawodnik?.zawodnikId} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[1]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { setSparingLive(null); if (zawodnik) { zawodnik.poMeczu(m, md ?? { para: sparingLive, rola: "poza", rodzaj: "sparing" }); return; } s.meczLiveSparing = m; dalejDzien(s); odswiez(); komunikat("Sparing rozegrany — relacja w zakładce Mecze."); }} />}
+      {sparingLive && <MeczNaZywo s={s} para={sparingLive} puchar={{ nazwa: `Sparing — ${s.kluby[sparingLive[1]]?.nazwa ?? ""}`, dogrywka: false, neutralny: false, remis: true }} onAnuluj={() => setSparingLive(null)} onKoniec={(m) => { setSparingLive(null); s.meczLiveSparing = m; dalejDzien(s); odswiez(); komunikat("Sparing rozegrany — relacja w zakładce Mecze."); }} />}
     </View>
   );
 }

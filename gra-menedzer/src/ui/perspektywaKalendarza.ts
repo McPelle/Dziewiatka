@@ -23,8 +23,14 @@ export interface PerspektywaZawodnika {
   dalej: () => void;
   /** „Do meczu”: przewija dni i staje w dniu meczu (jak doMeczu menedżera) */
   doMeczu: () => void;
-  /** mecz na żywo zakończony: `md` — mecz dnia zawodnika (wynik zapisze silnik kariery); bez `md` wynik jest już w protokole */
+  /** mecz dnia zawodnika (karieraZawodnika/mecz: meczNaZywoDnia) — liga, puchar, sparing, liga juniorów */
+  meczDnia: MeczDniaZawodnika | null;
+  /** JEDNA droga do meczu na żywo zawodnika: „Zagraj mecz” kariery (MeczNaZywo oczami zawodnika → zakonczMeczZawodnika) */
+  zagraj: () => void;
+  /** mecz na żywo z przycisku wspólnego z menedżerem (UEFA) zakończony — wynik już w protokole, liczy się dzień kariery */
   poMeczu: (m: MeczLive, md?: MeczDniaZawodnika) => void;
+  /** mecz poza kolejką (Superpuchar, baraże) → dziennik meczów zawodnika */
+  zapiszMecz: (m: MeczLive, rozgrywki: string) => void;
   raport?: RaportKalendarza | null;
   /** zajęcia dodatkowe zawodnika na dany dzień (w karcie dnia zamiast planowania zajęć drużyny) */
   planDnia: (data: Date) => ReactNode;

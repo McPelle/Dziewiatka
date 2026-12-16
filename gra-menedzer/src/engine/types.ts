@@ -596,6 +596,8 @@ export interface StanGry {
   treningLive?: import("./treningLive").SesjaTreningu; // trening obejrzany na żywo — rozliczany w raporcie dnia
   meczLiveSparing?: import("./meczNaZywo").MeczLive; // sparing obejrzany na żywo — wynik przejmuje rozliczenie sparingu
   /** mecz juniorów (kariera zawodnika) rozegrany na żywo — wynik, strzelców i oceny przejmuje liga juniorów (juniorKolejka) */
+  /** Kariera zawodnika: kadra meczowa rywala w meczu ligi juniorów na żywo (karieraZawodnika/rywalJun) — znika po meczu. */
+  goscieJun?: { klubId: string; kat: KatJun; ids: string[] };
   meczLiveJun?: { kat: KatJun; sezon: number; kolejka: number; dom: string; gosc: string; gd: number; gg: number; xi: string[]; strzelcy: string[]; asysty: string[]; oceny: Record<string, number> };
   meczLiveUefa?: import("./meczNaZywo").MeczLive; // mecz UEFA obejrzany na żywo — rozlicza go generatorPucharowEuropejskich
   wersjaKalendarza?: number; // 2 — tydzień kolejki od poniedziałku, stałe dni od 2027/28, przełożenia z powodu pucharów (kalendarz.ts: migrujKalendarz)

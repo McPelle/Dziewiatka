@@ -91,3 +91,25 @@ export function przypieteWiadomosci(s: StanGry, pomin = 12, ile = 8): Wiadomosc[
     .filter((w) => (w.sezon === s.sezon ? s.kolejka - w.kolejka <= PRZYPIETE_KOLEJEK : w.sezon === s.sezon - 1 && s.kolejka <= PRZYPIETE_KOLEJEK) && !widoczne.has(klucz(w)))
     .slice(0, ile);
 }
+
+// ——— kariera zawodnika: ta sama skrzynka, inny adresat ———
+// Wiadomości o decyzjach zarządu, finansach, sponsorach, budowach i pracy trenera trafiają do osoby, która decyduje
+// (menedżer albo — w karierze zawodnika — trener AI i zarząd klubu). Zawodnik widzi resztę: mecze, urazy, kadrę,
+// pogodę, sprzęt, nagrody, media i życie drużyny. Jedna skrzynka, jeden filtr — PARYTET_TRYBOW.md.
+const TYLKO_DECYDUJACY: RegExp[] = [
+  /\b(budżet|kasa klubu|zarząd (ocenia|oczekuje|przyznał|obciął)|cel zarządu|sponsor\w*|umow\w+ sponsorsk|przetarg|budow\w+|licencj\w+ (klubu|na sezon)|bilet\w*|frekwencj\w+ i wpływy)/iu,
+  /\b(Twój kontrakt|przedłuż\w+ (Twój )?kontrakt|oferta pracy|zostałeś zwolniony|kurs licencyjn|zatrudnij|zwolnij)/iu,
+  /^(💰|🏗|💼|📑|🧾|📌)/u,
+  /(decyzj\w+ zarządu|wójt|burmistrz|włodar\w+|interpelac\w+|radn[ayi]\s|^🗓 Tydzień w klubie)/iu, // sprawy gminy i zarządu — decyduje klub
+];
+/** Skrzynka kariery zawodnika: wiadomości klubu bez spraw osoby decydującej, plus wszystkie wiadomości o zawodniku. */
+export function wiadomosciZawodnika(s: StanGry, zid: string, ile = 40): Wiadomosc[] {
+  const z = s.zawodnicy[zid]; const kto = z ? `${z.imie} ${z.nazwisko}`.trim() : "";
+  return s.wiadomosci.filter((w) => (kto && w.tekst.includes(kto)) || !TYLKO_DECYDUJACY.some((r) => r.test(w.tekst))).slice(0, ile);
+}
+/** Wiadomości o osobie (imię i nazwisko w treści) — do raportu dnia i dziennika kariery zawodnika. */
+export function wiadomosciOOsobie(s: StanGry, zid: string, lista: Wiadomosc[] = s.wiadomosci): Wiadomosc[] {
+  const z = s.zawodnicy[zid]; if (!z) return [];
+  const kto = `${z.imie} ${z.nazwisko}`.trim(), kr = `${(z.imie ?? "")[0] ?? ""}. ${z.nazwisko}`;
+  return lista.filter((w) => w.tekst.includes(kto) || w.tekst.includes(kr));
+}

@@ -2,7 +2,8 @@
 // Dwa mecze jednego dnia (runda pucharu podokręgowego w ramach kolejki) — dwa bloki jeden pod drugim.
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import type { Klub, StanGry } from "../../engine/types";
-import type { MeczZawodnika, RaportDnia } from "../../engine/karieraZawodnika";
+import { derbyMeczu, protokolMeczu, type MeczZawodnika, type RaportDnia } from "../../engine/karieraZawodnika";
+import { Relacja } from "../mecz/Relacja"; // ta sama relacja meczu co u menedżera: zdarzenia, oceny, sędziowie
 import { TablicaMeczu } from "../ds/ekranyGry";
 import { NaglowekArkusza } from "../ds/naglowki";
 import { Herb } from "../Herb";
@@ -28,11 +29,13 @@ export function BlokMeczu({ s, m }: { s: StanGry; m: MeczZawodnika }) {
   const riv = klubPoNazwie(s, m.rywal);
   const [a, b] = m.wynik.split(":");
   const ja = { znak: <Herb klub={moj} rozmiar={52} />, nazwa: moj.nazwa, moj: true };
+  const derby = derbyMeczu(s, m);
+  const protokol = protokolMeczu(s, m);
   const on = { znak: <Herb klub={riv} rozmiar={52} />, nazwa: m.rywal };
   return (
     <View>
       <TablicaMeczu dom={m.dom ? ja : on} gosc={m.dom ? on : ja} wynik={m.dom ? [a, b] : [b, a]} wynikPodpis="KONIEC"
-        nadtytul={m.rozgrywki} podtytul={`${m.data} · ${m.dom ? "u siebie" : "na wyjeździe"} · ${m.rezultat === "W" ? "zwycięstwo" : m.rezultat === "R" ? "remis" : "porażka"}`} />
+        nadtytul={m.rozgrywki} podtytul={`${m.data} · ${m.dom ? "u siebie" : "na wyjeździe"} · ${m.rezultat === "W" ? "zwycięstwo" : m.rezultat === "R" ? "remis" : "porażka"}${derby ? ` · ⚔ ${derby}` : ""}`} />
       <View style={[st.karta, { flexDirection: "row", alignItems: "center", gap: 14 }]}>
         <View accessibilityLabel={m.nota != null ? `Nota ${PL(m.nota)}` : "Bez noty"}
           style={{ width: 78, height: 78, borderRadius: 39, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: kolorNoty(m.nota), backgroundColor: "rgba(0,0,0,0.3)", ...web({ boxShadow: `0 0 18px ${kolorNoty(m.nota)}55` }) }}>
@@ -52,6 +55,7 @@ export function BlokMeczu({ s, m }: { s: StanGry; m: MeczZawodnika }) {
           { etykieta: "Kartki", wartosc: m.kartki, kolor: m.kartki ? "#ffce47" : undefined },
         ]} />
       </View>
+      {protokol ? <Relacja s={s} w={protokol} tytul="Protokół meczu" /> : null}
     </View>
   );
 }

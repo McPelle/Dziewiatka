@@ -11,6 +11,7 @@ import type { KatJun, Zawodnik } from "../types";
 import { FORMACJE } from "../mecz";
 import { skladJun } from "../juniorzy";
 import { xiJun } from "../ligaJuniorow";
+import { kadraRywalaJun, usunGosciJun } from "./rywalJun";
 import { wywiadPomeczowy, wywiadDlaMediow, rozmowaZFizjo, type FaktyMeczu } from "../generatorRozmow/meczZawodnika";
 import type { RaportDnia } from "./typy";
 import { kzStan, mojZawodnik } from "./wspolne";
@@ -38,18 +39,20 @@ function jedenastkaJun(lista: Zawodnik[], formacja = "4-4-2"): string[] {
 }
 
 /** Mecz juniorów dnia: liga juniorów gra w kolejce seniorów (sezon.ts → juniorKolejka) — para z terminarza ligi kategorii. */
-function meczJuniorowDnia(s: StanGry, kat: KatJun, zid: string): MeczDniaZawodnika | null {
+function meczJuniorowDnia(s: StanGry, kat: KatJun, zid: string, tworzRywala = false): MeczDniaZawodnika | null {
   const r = s.kolejka; if (s.meczLiveJun && s.meczLiveJun.sezon === s.sezon && s.meczLiveJun.kolejka === r) return null; // już zagrany na żywo
   const liga = s.juniorRozgrywki?.ligi.find((l) => l.kat === kat && l.kluby.includes(s.mojKlub)); if (!liga) return null;
   const p = liga.terminarz[r]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub); if (!p) return null;
   const rywal = p[0] === s.mojKlub ? p[1] : p[0];
-  const moi = xiJun(s, kat).map((z) => z.id), kadraMoja = skladJun(s, s.mojKlub, kat), kadraRywala = skladJun(s, rywal, kat);
+  const moi = xiJun(s, kat).map((z) => z.id), kadraMoja = skladJun(s, s.mojKlub, kat);
+  if (moi.length < 11) return null; // akademia bez pełnej jedenastki — mecz liczy symulacja ligi juniorów
+  // rywal: jego juniorzy albo (gdy klub AI nie ma zapisanej akademii) kadra meczowa gości — tworzona dopiero przy starcie meczu
+  const kadraRywala = kadraRywalaJun(s, rywal, kat, tworzRywala);
   const ichXI = jedenastkaJun(kadraRywala);
-  if (moi.length < 11 || ichXI.length < 11) return null; // drużyna bez pełnej jedenastki — mecz liczy symulacja ligi juniorów
   const law = (kadra: Zawodnik[], xi: string[]) => kadra.filter((z) => !xi.includes(z.id)).slice(0, 7).map((z) => z.id);
   const sklad = (id: string) => id === s.mojKlub
     ? { sklad: moi, formacja: "4-4-2", nastawienie: "zrownowazone" as const, lawka: law(kadraMoja, moi) }
-    : { sklad: ichXI, formacja: "4-4-2", nastawienie: "zrownowazone" as const, lawka: law(kadraRywala, ichXI) };
+    : ichXI.length >= 11 ? { sklad: ichXI, formacja: "4-4-2", nastawienie: "zrownowazone" as const, lawka: law(kadraRywala, ichXI) } : undefined;
   const rola: MeczDniaZawodnika["rola"] = moi.includes(zid) ? "XI" : law(kadraMoja, moi).includes(zid) ? "lawka" : "poza";
   return { para: [p[0], p[1]], rola, rodzaj: "junior", opcje: { dom: sklad(p[0]), gosc: sklad(p[1]) }, jun: { kat, kolejka: r } };
 }
@@ -90,7 +93,7 @@ export function dzienMeczuZawodnika(s: StanGry): boolean {
 
 /** „Do meczu” w karierze zawodnika: przewija dni (dzień zawodnika: zajęcia, trener, rynek) i ZATRZYMUJE SIĘ w dniu meczu —
  *  mecz gra się dopiero „Dalej” (symulacja) albo na żywo w 3D, tak jak u menedżera (engine/dzien: doMeczu). */
-export function doMeczuZawodnika(s: StanGry, maxDni = 120): { raporty: RaportDnia[]; dzienMeczu: boolean } {
+export function doMeczuZawodnika(s: StanGry, maxDni = 200): { raporty: RaportDnia[]; dzienMeczu: boolean } {
   const raporty: RaportDnia[] = [];
   for (let i = 0; i < maxDni; i++) {
     if (kzStan(s).koniec || dzienMeczuZawodnika(s)) break;
@@ -104,8 +107,19 @@ export function doMeczuZawodnika(s: StanGry, maxDni = 120): { raporty: RaportDni
 export function oczyZawodnika(s: StanGry, m: MeczLive) { sledzZawodnika(m, kzStan(s).zawodnikId, "zawodnik", true); return m; }
 
 /** Start meczu na żywo zawodnika bez UI (testy, symulacja): ten sam start co ekran meczu. */
+/** Start meczu dnia (UI „Zagraj mecz” i testy): mecz juniorów dostaje tu kadrę meczową rywala (rywalJun), gdy klub AI
+ *  nie ma zapisanej akademii — odczyt meczNaZywoDnia niczego w świecie nie tworzy. */
+export function przygotujMeczZawodnika(s: StanGry, md: MeczDniaZawodnika): MeczDniaZawodnika {
+  if (md.rodzaj !== "junior" || !md.jun) return md;
+  return meczJuniorowDnia(s, md.jun.kat, kzStan(s).zawodnikId, true) ?? md;
+}
+
+/** Mecz przerwany (wyjście z ekranu meczu): kadra meczowa gości znika. */
+export function anulujMeczZawodnika(s: StanGry) { usunGosciJun(s); }
+
 export function startMeczuZawodnika(s: StanGry): MeczLive | null {
-  const d = meczNaZywoDnia(s); if (!d) return null;
+  const d0 = meczNaZywoDnia(s); if (!d0) return null;
+  const d = przygotujMeczZawodnika(s, d0);
   const m = rozpocznijMeczNaZywo(s, d.para[0], d.para[1], d.opcje);
   if (d.puchar) { m.puchar = { nazwa: d.puchar.nazwa, dogrywka: d.puchar.dogrywka, transmisja: d.puchar.oprawa?.transmisja, obiekt: d.puchar.oprawa?.obiekt }; if (d.puchar.neutralny) m.atut = 1; }
   return oczyZawodnika(s, m);
@@ -126,7 +140,9 @@ export function zakonczMeczZawodnika(s: StanGry, m: MeczLive, mecz?: Pick<MeczDn
   if (mecz?.rodzaj === "junior" && mecz.jun) zapiszMeczJunNaZywo(s, m, mecz.jun);
   else if (mecz?.rodzaj === "sparing" || (m.puchar && /sparing|towarzysk/i.test(m.puchar.nazwa))) s.meczLiveSparing = m;
   else if (m.puchar) s.meczLivePuchar = m; else s.meczLive = m;
-  return poMeczuNaZywoZawodnika(s, m);
+  const r = poMeczuNaZywoZawodnika(s, m);
+  usunGosciJun(s);
+  return r;
 }
 
 /** Po meczu na żywo (wynik już w protokole: s.meczLive / meczLivePuchar / meczLiveSparing / meczLiveUefa / meczLiveJun):

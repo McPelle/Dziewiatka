@@ -1,16 +1,17 @@
-// Baraże klubu gracza po sezonie (karta z parami, „Na żywo” i „Symuluj”) — jeden komponent dla kariery menedżera (Pulpit)
-// i kariery zawodnika (zakładka „Kalendarz”: mecz barażowy oczami zawodnika, `zawodnikId`).
+// Baraże drużyny gracza (po ostatniej kolejce): tabela par, mecz na żywo albo symulacja. Wspólny panel kariery menedżera (Pulpit)
+// i kariery zawodnika (Kalendarz) — w karierze zawodnika drużynę w meczu na żywo prowadzi trener AI (meczNaZywo: decydujeGracz).
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { barazDoRozegrania, symulujBarazGracza, zapiszBaraz } from "../engine/sezon";
+import type { MeczLive } from "../engine/meczNaZywo";
+import { MeczNaZywo } from "./MeczNaZywo";
 import { Herb } from "./Herb";
 import { TekstZIkona } from "./Ikona";
-import { MeczNaZywo } from "./MeczNaZywo";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
 
-export function KartaBarazy({ s, odswiez, zawodnikId }: { s: StanGry; odswiez: () => void; zawodnikId?: string }) {
+export function PanelBarazy({ s, odswiez, onMecz, zawodnikId }: { s: StanGry; odswiez: () => void; onMecz?: (m: MeczLive, rozgrywki: string) => void; /** kariera zawodnika: mecz oczami zawodnika */ zawodnikId?: string }) {
   const [barazLive, setBarazLive] = useState<[string, string] | null>(null);
   return (
     <>
@@ -32,7 +33,7 @@ export function KartaBarazy({ s, odswiez, zawodnikId }: { s: StanGry; odswiez: (
         </View>); })()}
       {barazLive && (() => { const nast = barazDoRozegrania(s); return <MeczNaZywo s={s} para={barazLive} zawodnikId={zawodnikId} puchar={{ nazwa: `${s.barazeGracza?.nazwa ?? "Baraż"} — ${nast?.runda ?? ""}`, dogrywka: nast?.noga === 1 ? false : s.barazeGracza?.dogrywka ?? true, neutralny: false,
           remis: nast?.noga === 1, bilans: nast?.noga === 2 ? (() => { const n1 = s.barazeGracza!.mecze.find((x) => x.noga === 1)!; return { d: n1.gg ?? 0, g: n1.gd ?? 0 }; })() : undefined }} onAnuluj={() => setBarazLive(null)}
-        onKoniec={(m) => { setBarazLive(null); zapiszBaraz(s, m.gd, m.gg, m.polowa >= 3, m.karne?.zwyciezca ? [m.karne.d.filter(Boolean).length, m.karne.g.filter(Boolean).length] : undefined); odswiez(); }} />; })()}
+        onKoniec={(m) => { setBarazLive(null); onMecz?.(m, `${s.barazeGracza?.nazwa ?? "Baraż"} — ${barazDoRozegrania(s)?.runda ?? ""}`.replace(/ — $/, "")); zapiszBaraz(s, m.gd, m.gg, m.polowa >= 3, m.karne?.zwyciezca ? [m.karne.d.filter(Boolean).length, m.karne.g.filter(Boolean).length] : undefined); odswiez(); }} />; })()}
     </>
   );
 }
