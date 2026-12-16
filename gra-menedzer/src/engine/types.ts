@@ -260,6 +260,7 @@ export interface Klub {
   trybunaImienia?: string; // trybuna/stadion nazwany po zasłużonej legendzie (duma, atmosfera)
   wlasciciel?: WlasnoscKlubu; // model własności klubu (realia PL): wpływa na kasę, nastroje kibiców i ryzyka
   inwestorCierpliwosc?: number; // 0–100, tylko dla inwestora: wyniki poniżej celu obniżają; przy 0 wycofuje się z klubu
+  oswietlenieLx?: number; // łatka 1.17: zmierzone natężenie oświetlenia (lx) — kryterium licencyjne
   oswietlenie?: boolean; // maszty oświetleniowe (wymóg licencyjny II ligi+; umożliwiają mecze pod światłami)
   stadionZastepczy?: { klubId: string; od: number }; // R102: mecze u siebie na cudzym stadionie (umowa) — własny nie spełnia wymogu licencji
   monitoring?: boolean; // monitoring stadionu / system identyfikacji kibiców (wymóg licencyjny wyższych szczebli)

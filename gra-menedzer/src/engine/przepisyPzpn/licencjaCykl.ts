@@ -16,7 +16,8 @@ import { KASA_START } from "../generatorFinansow/stawki";
 import { wydzial } from "../wydzialGier";
 import { brakiMurawy } from "../murawa/licencja";
 import { dataGry } from "../extranet";
-import type { StanGry } from "../types";
+import type { Klub, StanGry } from "../types";
+import { maMonitoring, maOswietlenie } from "../sezon";
 import { odmSlowo } from "../losuj";
 import { przepisyStan, type LicencjaSezonu, type WynikLicencji } from "./typy";
 import { wLidze } from "../audyt2026/ligi";
@@ -32,6 +33,33 @@ export const NAZWA_WYNIKU: Record<WynikLicencji, string> = {
 export const KOMISJA = "Komisja ds. Licencji Klubowych PZPN";
 export const KOMISJA_ODW = "Komisja Odwoławcza ds. Licencji Klubowych PZPN";
 
+// ——— Łatka 1.17: kryteria z podręczników licencyjnych 2026/27 (PLE — Ekstraklasa, PL1 — 1. Liga, PL2 — 2. Liga, PL3 — 3. Liga) ———
+/** Natężenie oświetlenia (Ev, lx): PLE I.10 1600 (zasilanie awaryjne 800), PL1 1400, PL2 800, PL3 500. */
+export const LUKSY_LICENCJI: Record<number, number> = { 1: 1600, 2: 1400, 3: 800, 4: 500 };
+export const wymogLuksow = (poziom: number) => LUKSY_LICENCJI[poziom] ?? 0;
+/** Natężenie oświetlenia stadionu klubu: zapisane (lx) albo — gdy klub ma maszty bez pomiaru — na poziomie wymogu jego szczebla. */
+export function luksyKlubu(k: Klub): number { return k.oswietlenieLx ?? (maOswietlenie(k) ? wymogLuksow(Math.min(4, Math.max(1, k.poziom))) : 0); }
+/** Zespoły młodzieżowe: PLE S.02 — 5 (U-10, U-13, U-15, U-17, U-18/U-19 albo rezerwy z ≥ 70% zawodników do 21 lat),
+ *  PL1/PL2 — 4 (U-13, U-15, U-17, U-18/U-19), PL3 S.01 — 3. */
+export const ZESPOLY_MLODZIEZOWE: Record<number, number> = { 1: 5, 2: 4, 3: 4, 4: 3 };
+/** Liczba zespołów młodzieżowych klubu — model gry: poziom akademii (1–5) + 1. */
+export const zespolyMlodziezoweKlubu = (k: Klub) => Math.min(6, (k.akademia ?? 1) + 1);
+/** PLE I.18 A: sektor gości co najmniej 5% udostępnionych miejsc (Ekstraklasa; dla 1.–3. Ligi wartości nie sprawdzono). */
+export const SEKTOR_GOSCI_MIN = 0.05;
+/** Monitoring wizyjny: PLE I.23 A, PL2 I.22 A (wymóg do 2. Ligi włącznie). */
+export const monitoringWymagany = (poziom: number) => poziom <= 3;
+/** PLE pkt 6.2.4 (i odpowiedniki PL1–PL3): widełki kar Komisji ds. Licencji — kwota (zł) i punkty ujemne.
+ *  Punkty dla 1. i 2. Ligi — w podręcznikach nie odczytano osobnych widełek (null). */
+export const WIDELKI_KAR_LICENCYJNYCH: Record<number, { kwota: [number, number]; pkt: [number, number] | null }> = {
+  1: { kwota: [5_000, 1_000_000], pkt: [1, 10] }, 2: { kwota: [1_000, 200_000], pkt: null }, 3: { kwota: [1_000, 200_000], pkt: null }, 4: { kwota: [100, 5_000], pkt: [1, 6] },
+};
+/** F.09: zaległości na 30 września → obowiązkowo punkty ujemne w bieżącym sezonie (w widełkach szczebla; bez widełek — minimum 1). */
+export function punktyF09(poziom: number, zaleglosci: number): number {
+  if (zaleglosci <= 0) return 0;
+  const w = WIDELKI_KAR_LICENCYJNYCH[poziom]?.pkt ?? [1, 1];
+  return Math.min(w[1], Math.max(w[0], Math.ceil(zaleglosci / 100_000)));
+}
+
 /** Czy klub gracza przechodzi procedurę licencyjną PZPN (szczebel centralny). */
 export const licencjaCyklAktywny = (s: StanGry) => { const k = s.kluby[s.mojKlub]; return !!k && k.poziom >= 1 && k.poziom <= 4 && !s.zwolniony; };
 
@@ -42,7 +70,10 @@ export function brakiLicencyjne(s: StanGry): { infra: string[]; fin: string[]; p
   if (!k) return { infra, fin, personel };
   const min = minPojemnoscLicencji(k.poziom), ma = pojemnoscMeczowa(s, k);
   if (ma < min) infra.push(`stadion: ${ma.toLocaleString("pl-PL")} ${odmSlowo(ma, "miejsce siedzące", "miejsca siedzące", "miejsc siedzących")}, wymóg ${min.toLocaleString("pl-PL")}`);
-  if (k.poziom <= 2 && !k.oswietlenie && k.murawa !== "podgrzewana") infra.push("oświetlenie i podgrzewana murawa poniżej standardu szczebla");
+  { const lx = luksyKlubu(k), wym = wymogLuksow(k.poziom); if (wym && lx < wym) infra.push(`oświetlenie: ${lx} lx, wymóg ${wym} lx`); } // łatka 1.17: luksy osobno od podgrzewania
+  if (monitoringWymagany(k.poziom) && !maMonitoring(k)) infra.push("brak systemu monitoringu wizyjnego stadionu");
+  if (k.poziom <= 1 && (s.sektorGosciProcent ?? 0.06) < SEKTOR_GOSCI_MIN) infra.push(`sektor gości poniżej ${Math.round(SEKTOR_GOSCI_MIN * 100)}% udostępnionych miejsc`);
+  { const ile = zespolyMlodziezoweKlubu(k), wym = ZESPOLY_MLODZIEZOWE[k.poziom]; if (wym && ile < wym) personel.push(`zespoły młodzieżowe: ${ile}, wymóg ${wym}`); }
   if (s.murawa?.klubId === k.id) for (const b of brakiMurawy(s.murawa, k.poziom, s.murawa.pamiec.ostatniNr)) if (!(b.startsWith("podgrzewana murawa") && infra.some((x) => x.includes("podgrzewana")))) infra.push(b); // engine/murawa: wymiary, nawierzchnia, podgrzewanie z protokołem i okresem obowiązkowym
   if (k.kasa < 0) fin.push(`ujemne saldo klubu (${Math.round(k.kasa).toLocaleString("pl-PL")} zł) — brak zaświadczeń o niezaleganiu`);
   if ((wydzial(s).zaleglosci ?? 0) > 0) fin.push("zaległości wobec zawodników");
@@ -64,6 +95,12 @@ export function cyklLicencyjny(s: StanGry): string[] {
   }
   if (!licencjaCyklAktywny(s) || !k) return out;
   const d = dataGry(s); const rok = s.sezon + 1; // procedura toczy się wiosną (rok kalendarzowy sezon+1)
+  // łatka 1.17 — kryterium F.09: stan zobowiązań na 30 września; zaległości → punkty ujemne w bieżącym sezonie
+  { const xs = st as typeof st & { f09?: number }; const zal = wydzial(s).zaleglosci ?? 0;
+    if (xs.f09 !== s.sezon && d.getTime() >= new Date(s.sezon, 8, 30).getTime() && d.getTime() < new Date(s.sezon + 1, 0, 1).getTime()) {
+      xs.f09 = s.sezon; const pkt = punktyF09(k.poziom, zal);
+      if (pkt) { k.karaPunktowa = (k.karaPunktowa ?? 0) + pkt; out.push(`⚖️ ${KOMISJA}: kontrola zobowiązań na 30 września — zaległości wobec zawodników. ${pkt === 1 ? "1 punkt ujemny" : `${pkt} punkty ujemne`} w tabeli tego sezonu.`); }
+    } }
   const dzis = d.getTime();
   const T = (m: number, dz: number) => new Date(rok, m - 1, dz).getTime();
   let L = st.licencja;

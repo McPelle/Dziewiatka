@@ -4,7 +4,8 @@
 // w karierze reprezentacyjnej; zmęczenie i ryzyko urazu wracają do klubu.
 import { los, losInt, poisson, szansa, wybierz, wybierzWazone } from "./losuj";
 import type { StanGry, Zawodnik } from "./types";
-import { imieINazwisko } from "./odmiana";
+import { dopOsoby, imieINazwisko } from "./odmiana";
+import { etykietaMeczuKadryA } from "./generatorReprezentacji/rozgrywki";
 
 export interface MeczKadry { sezon: number; data: string; kadra: string; rywal: string; gs: number; gr: number; typ: string; strzelcy: string[]; moi: string[] }
 const RYWALE = [
@@ -54,6 +55,12 @@ function rozegraj(s: StanGry, kadra: string, sklad: Zawodnik[], ocenaKadry: numb
 }
 
 /** Przerwa na kadrę: powołania, 2 mecze każdej kadry, skutki dla klubu (zmęczenie, morale, uraz, prestiż). */
+/** Łatka 1.17 — FIFA RSTP 2026, Aneks 1 art. 2 ust. 4: zawodowiec, który podczas zwolnienia na mecz reprezentacji A doznał urazu
+ *  i jest czasowo całkowicie niezdolny do gry — klub dostaje odszkodowanie od FIFA (Club Protection Programme; kwoty w biuletynie
+ *  technicznym FIFA — nieodczytane, więc gra nie podaje kwoty). Kadry młodzieżowe i amatorzy — nie. */
+export function odszkodowanieFifa(z: Zawodnik, kadra: string): boolean {
+  return z.kontuzja > 0 && !/U-\d+/.test(kadra) && z.kontraktTyp !== "amator";
+}
 export function przerwaNaKadre(s: StanGry, data: Date) {
   const wszyscy = Object.values(s.zawodnicy).filter((z) => z.klubId && z.kontuzja === 0 && !s.kluby[z.klubId]?.pozaLiga);
   const polacy = wszyscy.filter((z) => !z.kraj || z.kraj === "Polska").sort((a, b) => b.umiej - a.umiej);
@@ -71,7 +78,7 @@ export function przerwaNaKadre(s: StanGry, data: Date) {
     if (k) kadry.push({ nazwa: k, sklad: [z] });
   }
   const dataTxt = `${data.getDate()}.${String(data.getMonth() + 1).padStart(2, "0")}.${data.getFullYear()}`;
-  const typ = data.getMonth() + 1 === 3 || data.getMonth() + 1 === 9 || data.getMonth() + 1 === 10 || data.getMonth() + 1 === 11 ? (s.sezon % 2 === 0 ? "eliminacje MŚ" : "eliminacje EURO") : "mecz towarzyski";
+  const typ = etykietaMeczuKadryA(s, data); // łatka 1.17: z kalendarza rozgrywek (jesień 2026 — Liga Narodów), nie z parzystości roku
   const wyniki: MeczKadry[] = [];
   const moiPowolani: string[] = [];
   for (const kd of kadry) {
@@ -81,7 +88,8 @@ export function przerwaNaKadre(s: StanGry, data: Date) {
       if (z.klubId === s.mojKlub) {
         moiPowolani.push(`${nazwa(z)} (${kd.nazwa})`);
         z.morale = Math.min(100, z.morale + 6); z.kondycja = Math.max(40, z.kondycja - 9);
-        if (szansa(0.035)) { z.kontuzja = losInt(1, 2); s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🚑 ${nazwa(z)} wrócił z kadry (${kd.nazwa}) z urazem — pauza ${z.kontuzja} kol.` }); }
+        if (szansa(0.035)) { z.kontuzja = losInt(1, 2); s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🚑 ${nazwa(z)} wrócił z kadry (${kd.nazwa}) z urazem — pauza ${z.kontuzja} kol.` });
+          if (odszkodowanieFifa(z, kd.nazwa)) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🛡 Uraz w meczu reprezentacji A: klub zgłasza ${dopOsoby(z)} do programu ochrony klubów FIFA — odszkodowanie za czas niezdolności do gry wypłaca FIFA.` }); }
       }
     }
     if (kd.sklad.length >= 11) {

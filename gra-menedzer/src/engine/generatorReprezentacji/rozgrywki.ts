@@ -34,6 +34,26 @@ export function oknaSezonu(rJ: number): { od: string; do: string; nazwa: string;
   });
 }
 
+// ——— łatka 1.17: etykieta meczu kadry A wg kalendarza rozgrywek (jeden silnik: menedżer, kariera zawodnika, kadry) ———
+const ETYKIETA_RODZAJU: Partial<Record<string, string>> = { LN: "Liga Narodów", LN_BARAZ: "Liga Narodów (baraż)", LN_KO: "Liga Narodów (faza pucharowa)", EL_EURO: "eliminacje EURO", EL_MS: "eliminacje MŚ", BARAZ: "baraże", EURO: "EURO", MS: "mistrzostwa świata", TOW: "mecz towarzyski" };
+/** Rodzaj meczu reprezentacji Polski (A) w danym oknie: najpierw z terminarza generatora reprezentacji (±10 dni), a gdy go
+ *  nie ma — z cyklu UEFA: jesień lat parzystych — Liga Narodów (2026, 2028), rok przed EURO — eliminacje EURO (2027),
+ *  rok przed MŚ — eliminacje MŚ (2029); marzec lat parzystych — faza pucharowa / baraże Ligi Narodów. */
+export function etykietaMeczuKadryA(s: StanGry, data: Date): string {
+  const st = s.reprezentacjePZPN;
+  if (st) {
+    const t = nrIso(iso(data));
+    const m = Object.values(st.mecze).filter((x) => x.kat === "A" && (x.dom === "Polska" || x.gosc === "Polska") && Math.abs(nrIso(x.data) - t) <= 10)
+      .sort((a, b) => Math.abs(nrIso(a.data) - t) - Math.abs(nrIso(b.data) - t))[0];
+    const r = m ? st.rozgrywki[m.roz]?.rodzaj : undefined;
+    if (r && ETYKIETA_RODZAJU[r]) return ETYKIETA_RODZAJU[r]!;
+  }
+  const mies = data.getMonth() + 1, rok = data.getFullYear();
+  if (![3, 9, 10, 11].includes(mies)) return "mecz towarzyski";
+  if (rok % 2 === 0) return "Liga Narodów";
+  return rok % 4 === 3 ? "eliminacje EURO" : "eliminacje MŚ";
+}
+
 // ——— terminarz ———
 /** Każdy z każdym (metoda koła). Zwraca kolejki par [gosp, gość]; `dwumecz` — runda rewanżowa z zamienionymi gospodarzami. */
 export function kolejkiKolowe(druzyny: string[], dwumecz: boolean, r?: Rng): [string, string][][] {

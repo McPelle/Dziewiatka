@@ -992,6 +992,12 @@ export function progMiejscaNajnizszej(n: number): number {
 }
 /** Nazwa celu: „Miejsce w pierwszej ósemce”. */
 export function celMiejsca(x: number): string { return `Miejsce w pierwszej ${ZBIOROWY_MS[x] ?? `${x}`}`; }
+/** Łatka 1.17 — kryteria małej tabeli: warunek „wszystkie mecze między zainteresowanymi rozegrane” — 1.–3. Liga (R123 art. 10
+ *  ust. 3 pkt 3) i ligi ZPN (IX/140 § 16 ust. 3 pkt 3); Ekstraklasa — nie. */
+export const kryteriaH2HPoWszystkichMeczach = (poziom: number) => poziom >= 2;
+/** Regulamin Ekstraklasy 2026/27 art. 10: przy więcej niż dwóch drużynach po różnicy bramek h2h — bramki zdobyte h2h. */
+export const bramkiH2HWKryteriach = (poziom: number, ileDruzyn: number) => poziom <= 1 && ileDruzyn > 2;
+
 /** Próg miejsca z celu „Miejsce w pierwszej …” albo null (inne cele). */
 export function progCeluMiejsca(cel: string | undefined | null): number | null {
   const m = /^Miejsce w pierwszej (\S+)$/.exec(cel ?? "");
@@ -1042,27 +1048,28 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
   // dodatkowego meczu przy równej liczbie punktów (taki zapis ma np. ŁZPN — spoza gry).
   const grupy = new Map<number, string[]>();
   for (const w of Object.values(t)) grupy.set(w.pkt, [...(grupy.get(w.pkt) ?? []), w.klubId]);
-  const mala: Record<string, { pkt: number; bil: number; bz: number }> = {};
+  const mala: Record<string, { pkt: number; bil: number; bz: number; n: number }> = {};
   for (const ids of grupy.values()) {
     if (ids.length < 2) continue;
     const zbior = new Set(ids);
-    for (const id of ids) mala[id] = { pkt: 0, bil: 0, bz: 0 };
+    for (const id of ids) mala[id] = { pkt: 0, bil: 0, bz: 0, n: ids.length };
     for (const kolejka of liga.wyniki) for (const w of kolejka ?? []) {
       if (w.anulowany || !zbior.has(w.dom) || !zbior.has(w.gosc)) continue; // SIL-039: wyniki anulowane nie liczą się też w małej tabeli
       const d = mala[w.dom], g = mala[w.gosc];
       d.bz += w.gd; g.bz += w.gg; d.bil += w.gd - w.gg; g.bil += w.gg - w.gd;
       if (w.gd > w.gg) d.pkt += 3; else if (w.gd < w.gg) g.pkt += 3; else { d.pkt++; g.pkt++; }
     }
-    // VI/78 art. 10 ust. 3 pkt 3 (1., 2. i 3. Liga): punkty i bilans bezpośrednie liczą się tylko po rozegraniu WSZYSTKICH
-    // zaplanowanych meczów między zainteresowanymi drużynami — wcześniej (w trakcie sezonu) decyduje od razu bilans bramek.
-    if (liga.poziom >= 2 && liga.poziom <= 4) {
+    // VI/78 art. 10 ust. 3 pkt 3 (1., 2. i 3. Liga) i uchwała IX/140 § 16 ust. 3 pkt 3 (ligi ZPN, łatka 1.17): punkty i bilans
+    // bezpośrednie liczą się tylko po rozegraniu WSZYSTKICH zaplanowanych meczów między zainteresowanymi drużynami — wcześniej
+    // (w trakcie sezonu) decyduje od razu bilans bramek. Ekstraklasa (RESA) — bez tego warunku.
+    if (kryteriaH2HPoWszystkichMeczach(liga.poziom)) {
       let plan = 0, gr = 0;
       for (const k of liga.terminarz ?? []) for (const [a, b] of k ?? []) if (zbior.has(a) && zbior.has(b)) plan++;
       for (const k of liga.wyniki) for (const w of k ?? []) if (zbior.has(w.dom) && zbior.has(w.gosc)) gr++;
       if (gr < plan) for (const id of ids) delete mala[id];
     }
   }
-  const m0 = { pkt: 0, bil: 0, bz: 0 };
+  const m0 = { pkt: 0, bil: 0, bz: 0, n: 0 };
   // Ekstraklasa: po zwycięstwach na wyjeździe — mniej punktów karnych za kartki (engine/fairPlay; liczone tylko przy remisie wszystkich wcześniejszych kryteriów)
   let fp: Record<string, number> | null = null;
   const pktFp = (id: string) => { if (!fp) fp = fairPlayWTabeli(liga) ? punktyFairPlay(s, liga) : {}; return fp[id] ?? 0; };
@@ -1070,6 +1077,7 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
     if (b.pkt !== a.pkt) return b.pkt - a.pkt;
     const ma = mala[a.klubId] ?? m0, mb = mala[b.klubId] ?? m0;
     return mb.pkt - ma.pkt || mb.bil - ma.bil
+      || (bramkiH2HWKryteriach(liga.poziom, ma.n) ? mb.bz - ma.bz : 0) // RESA art. 10: przy > 2 drużynach — bramki zdobyte w meczach bezpośrednich
       || b.bz - b.bs - (a.bz - a.bs) || b.bz - a.bz || b.w - a.w || (wWyj[b.klubId] ?? 0) - (wWyj[a.klubId] ?? 0)
       || pktFp(a.klubId) - pktFp(b.klubId)
       || s.kluby[a.klubId].nazwa.localeCompare(s.kluby[b.klubId].nazwa);

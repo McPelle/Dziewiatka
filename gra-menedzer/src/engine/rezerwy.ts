@@ -1,8 +1,8 @@
 // Zespoły jednego klubu (I, II, III) — wspólna kadra i gra w różnych zespołach wg uchwały PZPN IX/140 §4
 // (powtórzonej w regulaminach ZZPN, K-PZPN, Pomorskiego ZPN 2026/27 i MZPN 2025/26):
 // • w GÓRĘ — bez ograniczeń;
-// • zasada 48 h: kto zagrał w kolejce w jednym zespole, nie zagra w tej samej kolejce w innym (bramkarze — też, bo w grze
-//   mecze zespołów jednego klubu odbywają się w tym samym weekendzie);
+// • zasada 48 h (IX/140 § 4): w ciągu 48 godzin zawodnik może zagrać w innym zespole klubu tylko wtedy, gdy w poprzednim meczu
+//   rozegrał nie więcej niż połowę czasu gry (blokadaPowolania: próg 45 minut; bramkarz zwolniony);
 // • w DÓŁ — klub z zespołem w Ekstraklasie/I/II lidze: do 22 lat bez limitu, starsi tracą prawo gry w niższym zespole
 //   po 450 minutach (≈5 meczach) w wyższym zespole w danej rundzie;
 // • w DÓŁ — klub, którego najwyższy zespół gra w III lidze lub niżej: po rozegraniu 2/3 meczów wyższego zespołu w sezonie

@@ -67,8 +67,30 @@ export function kwotaZPuli(pula: number, pkt: number, suma: number, spadl: boole
   return Math.round(pula * (pkt / suma) * (spadl ? 0.5 : 1) * (druga ? 0.5 : 1) / 100) * 100;
 }
 
+// ——— Łatka 1.17: Pro Junior System 2026/27 (uchwała PZPN V/66) — 3. Liga ———
+//  • młodzieżowiec PJS: obywatel polski, który w roku zakończenia sezonu kończy najwyżej 19 lat (2026/27: rocznik 2008 i młodsi);
+//  • 1 pkt za minutę, wychowanek 2 pkt; próg zawodnika 270 minut i 5 meczów (liga);
+//  • pula 4 800 000 zł: w każdej z 4 grup 400 / 300 / 200 / 100 tys. zł za miejsca 1–4 i 200 tys. zł puli proporcjonalnej;
+//  • klub mający drużynę w Ekstraklasie, 1. lub 2. Lidze — tylko pula proporcjonalna; klub ze strefy spadkowej — 50%.
+export const PJS = { poziom: 4, wiekMax: 19, prog: { min: 270, mecze: 5 }, nagrody: [400_000, 300_000, 200_000, 100_000], pulaProporcjonalna: 200_000, grupy: 4, pula: 4_800_000 } as const;
+/** Najstarszy rocznik PJS w sezonie (rok startu sezonu): 2026 → 2008. */
+export const rocznikPJS = (sezon: number) => sezon + 1 - PJS.wiekMax;
+export const mnoznikPJS = (wychowanek: boolean) => (wychowanek ? 2 : 1);
+export const spelniaProgPJS = (min: number, mecze: number) => min >= PJS.prog.min && mecze >= PJS.prog.mecze;
+export interface KlubPJS { klubId: string; pkt: number; tylkoProporcjonalna: boolean; spadl: boolean }
+/** Nagrody PJS w jednej grupie: miejsca 1–4 (bez klubów z drużyną w E/1L/2L) + pula proporcjonalna; spadkowicz — 50%. */
+export function nagrodyPJS(kl: KlubPJS[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  const suma = kl.reduce((a, x) => a + Math.max(0, x.pkt), 0);
+  const ranking = kl.filter((x) => !x.tylkoProporcjonalna && x.pkt > 0).sort((a, b) => b.pkt - a.pkt);
+  ranking.slice(0, PJS.nagrody.length).forEach((x, i) => { out[x.klubId] = (out[x.klubId] ?? 0) + PJS.nagrody[i]; });
+  for (const x of kl) if (suma && x.pkt > 0) out[x.klubId] = (out[x.klubId] ?? 0) + PJS.pulaProporcjonalna * x.pkt / suma;
+  for (const x of kl) if (out[x.klubId] != null) out[x.klubId] = Math.round(out[x.klubId] * (x.spadl ? 0.5 : 1) / 100) * 100;
+  return out;
+}
+
 // ——— stan (w przepisyPzpn: `m20`) ———
 /** Wiersz zawodnika w klubie: punkty, minuty i mecze (liga + PP + UEFA), `w` — premia za wypożyczenie (klub, w którym grał). */
 export interface WierszM20 { p: number; m: number; n: number; w?: string; kad?: number }
 export interface KlubM20 { lv: number; z: Record<string, WierszM20> }
-export interface StanM20 { sezon: number; k: Record<string, KlubM20>; rozl?: boolean; info?: number[] }
+export interface StanM20 { sezon: number; k: Record<string, KlubM20>; rozl?: boolean; info?: number[]; /** łatka 1.17: Pro Junior System (3. Liga) */ pjs?: Record<string, KlubM20> }

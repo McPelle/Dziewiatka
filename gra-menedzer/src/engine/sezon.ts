@@ -3914,7 +3914,7 @@ export function rozbudujObiekt(s: StanGry, typ: TypObiektu): string | null {
 /** Czy klub ma maszty oświetleniowe (domyślnie zakładane na szczeblach zawodowych). */
 export function maOswietlenie(k: Klub): boolean { return k.oswietlenie ?? k.poziom <= 3; }
 /** Czy klub ma monitoring stadionu (domyślnie na wyższych szczeblach). */
-export function maMonitoring(k: Klub): boolean { return k.monitoring ?? k.poziom <= 2; }
+export function maMonitoring(k: Klub): boolean { return k.monitoring ?? k.poziom <= 3; } // łatka 1.17: wymóg licencyjny do 2. Ligi (PLE I.23, PL2 I.22)
 /** Rodzaj murawy (z pola lub pochodna szczebla). */
 export function rodzajMurawy(k: Klub): "podgrzewana" | "naturalna" | "sztuczna" {
   return k.murawa ?? (k.poziom <= 2 ? "podgrzewana" : k.poziom <= 4 ? "naturalna" : "sztuczna");
