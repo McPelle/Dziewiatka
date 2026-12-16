@@ -12,7 +12,7 @@
 //   npx tsx scripts/latka115/tester.ts
 import { swiat, swiatKariery } from "../latka19/scenariusz"; // (ładuje środowisko testów jako pierwsze)
 import fs from "node:fs"; import path from "node:path";
-import { kartaSztabu, terminySztabu, osobaSztabuMeczu, prowadzacyLawke, trenerGrupyZawodnika } from "../../src/engine/generatorSztabu/sztabWGrze";
+import { kartaSztabu, terminySztabu, osobaSztabuMeczu, prowadzacyLawke, trenerGrupyZawodnika, licencjaOsobno } from "../../src/engine/generatorSztabu/sztabWGrze";
 import { stanPersonelu, personelKlubu, zespol } from "../../src/engine/generatorSztabu";
 import { numeryMeczowe, nadrukiDruzyny, sliniakUZawodnika } from "../../src/engine/kompletMeczowy/nadruki";
 import { napisNaKoszulce } from "../../src/engine/napisKoszulki";
@@ -40,6 +40,8 @@ ok(moja.length >= 3 && moja.every((w) => w.tytul && w.licencja && w.wplyw && w.j
 ok(moja.some((w) => w.kanal === "trening") && moja.some((w) => w.kanal === "urazy" || w.kanal === "regeneracja"), "wpływ liczony z modelu wpływu: są osoby z wpływem na trening i na urazy/regenerację");
 ok(JSON.stringify(s.personel) === przed, "karta sztabu tylko czyta stan (personel bez zmian)");
 ok(JSON.stringify(kartaSztabu(s, kid)) === JSON.stringify(moja), "karta sztabu deterministyczna");
+ok(!licencjaOsobno("trener przygotowania motorycznego", "Trenerka przygotowania motorycznego") && !licencjaOsobno("—", "Kierownik drużyny")
+  && licencjaOsobno("UEFA A", "I asystent trenera") && licencjaOsobno("psycholog sportu (certyfikat)", "Fizjoterapeuta"), "karta sztabu: licencja nie powtarza nazwy roli (także w formie żeńskiej)");
 ok(zespol([4, 4]) < 2 * zespol([4]) && zespol([4, 4, 4]) - zespol([4, 4]) < zespol([4, 4]) - zespol([4]), "malejące zwroty: każda kolejna osoba w tej samej roli daje mniej");
 const poPoziomach: Record<number, number> = {}; let zleAI = 0, lawkaZgodna = 0, lawkaRazem = 0;
 for (const k of Object.values(s.kluby)) {

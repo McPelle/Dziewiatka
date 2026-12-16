@@ -146,3 +146,11 @@ export function trenerGrupyZawodnika(s: StanGry, z: Pick<Zawodnik, "wiek" | "klu
   if (!kadra.length) return undefined;
   return { grupa: nazwaGrupy(g), trener: kadra.find((t) => t.funkcja === "trener"), asystenci: kadra.filter((t) => t.funkcja === "asystent").length, mnoznik: mnoznikGrupy(s, kadra) };
 }
+
+/** licencja warta osobnej linii: nie „—” i nie powtórzenie nazwy roli */
+export function licencjaOsobno(licencja: string, tytul: string): boolean {
+  const n = (x: string) => x.toLowerCase().replace(/[^a-ząćęłńóśźż ]/g, "").replace(/\btrenerka\b/g, "trener").replace(/ +/g, " ").trim();
+  if (!licencja || licencja === "—") return false;
+  const l = n(licencja), r = n(tytul);
+  return !(r.startsWith(l.slice(0, 18)) || l.startsWith(r.slice(0, 18)));
+}

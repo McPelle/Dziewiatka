@@ -6,7 +6,7 @@
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { kartaSztabu, trenerGrupyZawodnika } from "../../engine/generatorSztabu/sztabWGrze";
+import { kartaSztabu, licencjaOsobno, trenerGrupyZawodnika } from "../../engine/generatorSztabu/sztabWGrze";
 import { Sekcja } from "../komponenty";
 import { Gwiazdki } from "../Gwiazdki";
 import { TwarzSztabu } from "../Twarz";
@@ -42,8 +42,9 @@ export function KartaSztabu({ s, klubId, junior, styl }: { s: StanGry; klubId: s
               <TwarzSztabu s={s} klubId={klubId} osobaId={w.id} seed={`${w.imie} ${w.nazwisko}`} plec={w.plec} rozmiar={40} wiek={w.wiek} rola="sztab" dna={w.dna} />
               <View style={{ flex: 1 }}>
                 <Text style={[st.tekst, { fontWeight: "700" }]} numberOfLines={1}>{w.imie} {w.nazwisko}</Text>
-                <Text style={st.maly} numberOfLines={1}>{w.tytul} · {w.wiek} l.</Text>
-                <Text style={[st.maly, { color: w.licencjaNiewazna ? "#ff9f43" : K.tekst }]} numberOfLines={1}>{w.licencja}{w.licencjaNiewazna ? " — nieważna (brak doszkalania)" : ""}{w.kurs ? ` · kurs: ${w.kurs}` : ""}{w.staz ? ` · staż: ${w.staz}` : ""}</Text>
+                <Text style={st.maly} numberOfLines={2}>{w.tytul} · {w.wiek} l.</Text>
+                {/* licencja pokrywająca się z nazwą roli (np. dyplom trenera przygotowania motorycznego) nie powtarza tytułu */}
+                {licencjaOsobno(w.licencja, w.tytul) || w.licencjaNiewazna || w.kurs || w.staz ? <Text style={[st.maly, { color: w.licencjaNiewazna ? "#ff9f43" : K.tekst }]} numberOfLines={2}>{licencjaOsobno(w.licencja, w.tytul) ? w.licencja : "kwalifikacje roli"}{w.licencjaNiewazna ? " — nieważna (brak doszkalania)" : ""}{w.kurs ? ` · kurs: ${w.kurs}` : ""}{w.staz ? ` · staż: ${w.staz}` : ""}</Text> : null}
                 <Text style={[st.maly, { color: w.kanal ? "#3fd47f" : undefined }]} numberOfLines={2}>{w.wplyw}{w.uwagi.length ? ` · ${w.uwagi.join(", ")}` : ""}</Text>
               </View>
               <Gwiazdki wartosc={w.jakosc} max={5} />
