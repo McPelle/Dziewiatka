@@ -7,6 +7,8 @@ import type { Klub, KontraktTyp, StanGry } from "../engine/types";
 import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA } from "./nazwy";
 import { NARODOWOSCI } from "./narodowosci";
 import { bezImiennika, imiennikRealnej } from "../engine/osobyGenerowane/bariera"; // moduł-liść bez importów (bez cyklu z realne.ts)
+import { notujZmianeTrenera, type ZmianaTreneraK } from "../engine/kronikaSwiata/stan"; // łatka 1.13: kronika żywego świata (moduł-liść)
+import { haszDna, kluczDna } from "../engine/dna";
 
 /** Narodowość realnych trenerów-cudzoziemców (pozostali realni — Polacy). Znajomość polskiego — szacunek gry. */
 const KRAJ_TRENERA: Record<string, { kraj: string; polski: number }> = {
@@ -209,6 +211,7 @@ export interface TrenerWolny {
   historia: WpisHistorii[]; // spell w ostatnim klubie na początku
   kraj?: string; polski?: number; // trener-cudzoziemiec
   real?: boolean; // prawdziwa osoba (z danych E–II liga) — zatrudniona gdziekolwiek zostaje prawdziwa (trenerReal)
+  /** łatka 1.13: DNA osoby (twarz) — ten sam trener w nowym klubie ma tę samą twarz */ dna?: number;
 }
 
 /** Uwalnia obecnego trenera klubu na rynek (dopisuje jego spell w tym klubie do historii). Nie obsadza wakatu. */
@@ -222,6 +225,7 @@ export function uwolnijTrenera(s: StanGry, klub: Klub): void {
     historia: [spell, ...(klub.trenerHistoria ?? [])].slice(0, 8),
     ...(klub.trenerKraj ? { kraj: klub.trenerKraj, polski: klub.trenerPolski } : {}),
     ...(klub.trenerReal ? { real: true } : {}),
+    ...(klub.trenerDna != null && klub.trenerId === idOsobyTrenera(klub) ? { dna: klub.trenerDna } : {}),
   };
   s.trenerzyWolni ??= [];
   // nie trzymamy emerytów ani zbyt długiej listy
@@ -240,10 +244,10 @@ export function obsadzWakat(s: StanGry, klub: Klub): void {
   const pasuje = (t: TrenerWolny) => !t.kraj ? Math.random() > SZANSA_OBCEGO[Math.min(8, klub.poziom - 1)] * 1.5 : Math.random() < SZANSA_OBCEGO[Math.min(8, klub.poziom - 1)] * 2.5 && (klub.poziom < 6 || (t.polski ?? 0) >= 40);
   const i = s.trenerzyWolni.findIndex((t) => RANGA_LIC[t.licencja] >= wymog - 1 && (t.wiek ?? 50) < 64 && !swiezoZtego(t) && pasuje(t));
   let imie: string, nazwisko: string, licencja: "C" | "B" | "A" | "PRO", wiek: number, historia: WpisHistorii[];
-  let kraj: string | undefined, polski: number | undefined, real = false;
+  let kraj: string | undefined, polski: number | undefined, real = false, dnaZRynku: number | undefined;
   if (i >= 0) {
     const t = s.trenerzyWolni.splice(i, 1)[0];
-    real = !!t.real;
+    real = !!t.real; dnaZRynku = t.dna;
     imie = t.imie; nazwisko = t.nazwisko; wiek = t.wiek ?? losInt(40, 60);
     licencja = RANGA_LIC[t.licencja] >= wymog ? t.licencja : licencjaDlaPoziomu(klub.poziom); // awans bywa z licencją w górę
     historia = t.historia; kraj = t.kraj; polski = t.polski;
@@ -252,6 +256,9 @@ export function obsadzWakat(s: StanGry, klub: Klub): void {
     imie = t.imie; nazwisko = t.nazwisko; wiek = t.wiek; licencja = licencjaDlaPoziomu(klub.poziom); historia = t.historia; kraj = t.kraj; polski = t.polski;
   } else {
     ({ imie, nazwisko } = bezImiennika(wybierz(IMIONA), wybierz(NAZWISKA), () => wybierz(IMIONA), () => wybierz(NAZWISKA))); wiek = losInt(34, 60); // nie imiennik prawdziwej osoby
+    // łatka 1.13: ta sama osoba = to samo imię i nazwisko = ta sama twarz — nowy trener nie może być imiennikiem trenera innego klubu
+    for (let p = 0; p < 30 && Object.values(s.kluby).some((k) => k.id !== klub.id && k.trenerImie === imie && k.trenerNazwisko === nazwisko); p++)
+      ({ imie, nazwisko } = bezImiennika(wybierz(IMIONA), wybierz(NAZWISKA), () => wybierz(IMIONA), () => wybierz(NAZWISKA)));
     licencja = licencjaDlaPoziomu(klub.poziom); historia = generujHistorie(s.sezon, klub.poziom);
   }
   klub.trenerImie = imie;
@@ -264,6 +271,9 @@ export function obsadzWakat(s: StanGry, klub: Klub): void {
   klub.trenerKontraktDo = s.sezon + dlugoscKontraktuTrenera(klub.poziom);
   klub.trenerHistoria = historia;
   if (kraj) { klub.trenerKraj = kraj; klub.trenerPolski = polski; } else { delete klub.trenerKraj; delete klub.trenerPolski; }
+  // łatka 1.13: tożsamość i DNA (twarz) od razu przy zatrudnieniu — trener z rynku zabiera swoją twarz do nowego klubu
+  klub.trenerId = idOsobyTrenera(klub);
+  klub.trenerDna = i >= 0 && dnaZRynku != null ? dnaZRynku : haszDna(kluczDna("trener", klub.trenerId!));
 }
 
 /** Nowy sezon dla trenerów klubów AI: starzenie, wygaśnięcia, przedłużenia i rotacja (odejścia/zwolnienia). */
@@ -276,8 +286,10 @@ export function trenerzyNowySezon(s: StanGry): void {
     const emerytura = (klub.trenerWiek ?? 0) >= 66;
     if (emerytura || (wygasl && Math.random() < 0.35)) {
       // odejście/zwolnienie → stary trener na rynek, wakat obsadza ktoś z rynku (awans) albo nowy
+      const stary = `${klub.trenerImie ?? ""} ${klub.trenerNazwisko ?? ""}`.trim();
       uwolnijTrenera(s, klub);
       obsadzWakat(s, klub);
+      notujZmianeTrenera(s, klub, stary, `${klub.trenerImie ?? ""} ${klub.trenerNazwisko ?? ""}`.trim(), emerytura ? "emerytura" : "umowa");
     } else if (wygasl) {
       klub.trenerKontraktDo = s.sezon + dlugoscKontraktuTrenera(klub.poziom);
       klub.trenerKontraktTyp = kontraktTypPoziom(klub.poziom);
@@ -288,10 +300,18 @@ export function trenerzyNowySezon(s: StanGry): void {
 }
 
 /** Zwolnienie trenera AI w trakcie sezonu (słabe wyniki) — stary na rynek, natychmiastowy następca. Zwraca następcę. */
-export function zwolnijTreneraAI(s: StanGry, klub: Klub): { imie: string; nazwisko: string } {
+export function zwolnijTreneraAI(s: StanGry, klub: Klub, powod: ZmianaTreneraK["powod"] = "wyniki"): { imie: string; nazwisko: string } {
+  const stary = `${klub.trenerImie ?? ""} ${klub.trenerNazwisko ?? ""}`.trim();
   uwolnijTrenera(s, klub);
   obsadzWakat(s, klub);
+  notujZmianeTrenera(s, klub, stary, `${klub.trenerImie ?? ""} ${klub.trenerNazwisko ?? ""}`.trim(), powod); // łatka 1.13: kronika żywego świata
   return { imie: klub.trenerImie ?? "", nazwisko: klub.trenerNazwisko ?? "" };
+}
+
+/** Trwały identyfikator osoby trenera (jak generatorAkcji/trenerAI: idTrenera i dna.ts: zapewnijDna) — imię, nazwisko, kraj. */
+export function idOsobyTrenera(k: Pick<Klub, "trenerImie" | "trenerNazwisko" | "trenerKraj">): string | undefined {
+  if (!k.trenerNazwisko) return undefined;
+  return `${(k.trenerImie ?? "").trim()} ${k.trenerNazwisko.trim()}`.trim() + (k.trenerKraj && k.trenerKraj !== "Polska" ? `|${k.trenerKraj}` : "");
 }
 
 /** Pełne imię i nazwisko trenera klubu (do UI). */

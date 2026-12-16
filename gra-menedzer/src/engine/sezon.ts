@@ -1,4 +1,5 @@
 import { wplywStylu } from "./kreatorMenedzera";
+import { kronikaSezonu } from "./kronikaSwiata";
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { dodajStresTrenera } from "./historiaOsob"; // 2.0.0: stres trenera gracza → generator starzenia
 import { dwumecz, opisWyniku, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
@@ -152,6 +153,7 @@ import { czKlubu, ukaranyKlub, czTer, rodzajNazwyKlubu } from "./audyt2026/rodza
 import { przytnijSkrzynke } from "./skrzynka";
 import { rozliczM20 } from "./mlodziezowiec20";
 import { ogloszenieFairPlay } from "./fairPlay";
+import { przyNowejGrze } from "./resetModulow";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
 function liczXIKolejki(s: StanGry, liga: Liga, przedMecze: Map<string, number>, kolejkaNr: number) {
@@ -1057,6 +1059,7 @@ function pominAwans(s: StanGry, poziom: number): number[] | undefined {
 /** Jeden mecz barażowy wg PZPN: na boisku WYŻEJ sklasyfikowanego (przewaga własnego boiska).
  * Remis → dogrywka, dalej remis → rzuty karne (lekko po stronie gospodarza). Zwraca zwycięzcę (awansuje/zostaje). */
 let ostatniBaraz = ""; // tekst wyniku ostatniego meczu barażowego (do komunikatu)
+przyNowejGrze(() => { ostatniBaraz = ""; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (wynik barażu)
 /** Czy w barażu przy remisie gra się dogrywkę (regulaminy 2026/27): baraże PZPN (o I, II, III ligę) i K-PZPN — dogrywka
  *  i karne; Pomorski, Zachodniopomorski i Małopolski ZPN (o IV/V ligę) — przy remisie od razu rzuty karne. */
 export function dogrywkaWBarazu(s: StanGry, poziomGorny: number): boolean {
@@ -1825,7 +1828,7 @@ function tydzien(s: StanGry) {
   }
   // Oferty za moich zawodników. Wystawieni na sprzedaż dostają je dużo chętniej (blisko ceny wywoławczej).
   { const wygasle = s.oferty.filter((o) => o.waznaDo != null && o.waznaDo < s.kolejka);
-    for (const o of wygasle.slice(0, 2)) { const z = s.zawodnicy[o.zawodnikId]; if (z) wiadomosc(s, `⌛ Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} za ${imieINazwisko(z)} wygasła bez odpowiedzi.`); } }
+    for (const o of wygasle.slice(0, 2)) { const z = s.zawodnicy[o.zawodnikId]; if (z) wiadomosc(s, `⌛ Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} za ${bierOsoby(z)} wygasła bez odpowiedzi.` /* audyt 45 pkt 10: biernik */); } }
   s.oferty = s.oferty.filter((o) => moj.zawodnicy.includes(o.zawodnikId) && (o.waznaDo == null || o.waznaDo >= s.kolejka)).slice(0, 12);
   ofertyRynkuGracza(s); // wypożyczenia, licytacje, oferty za amatorów (engine/rynekGracza.ts)
   // Deadline day: w ostatniej kolejce otwartego okna ofert jest więcej (gorączka transferowa).
@@ -2413,6 +2416,7 @@ export function nowySezon(s: StanGry) {
   try { porzadkiRezerw(s); } catch { /* rezerwyKlubu: liczniki minut tylko obecnych zawodników */ }
   try { przelomKadrAI(s, uzupelnijKadreAI); } catch (e) { console.warn("Przełom kadr AI", e); } // #78 (po wszystkich odejściach lata): limity kadr, 2 bramkarzy, młodzieżowcy na nowy sezon
   try { komunikatNaszywek(s); } catch { /* generatorBrandinguLig: „Nowe naszywki ligowe na koszulkach” po awansie/spadku/zmianie sponsora ligi */ }
+  try { kronikaSezonu(s); } catch { /* łatka 1.13: kronika żywego świata — końce karier, rozwój młodych, karuzela trenerska */ }
   przytnijSkrzynke(s); // przejście sezonu dodaje ~80 wiadomości — ważne (nagroda, zarząd, gala, Superpuchar, awanse) zostają (engine/skrzynka.ts)
 }
 /** R024: art. 15 RSTP FIFA — „sportowo uzasadniona przyczyna”: zawodnik uznany (established professional), który w sezonie
@@ -3855,9 +3859,20 @@ export function rozbudujStadion(s: StanGry, wariant = 1): string | null {
   wiadomosc(s, `🏗 ${w.nazwa}: +${w.miejsca.toLocaleString("pl")} miejsc (teraz ${k.pojemnosc.toLocaleString("pl")}). Koszt ${zl(w.koszt)}.`);
   return null;
 }
+/** Łatka 1.19 (pkt 17, łowca N9): obiekty, których koszt to głównie sprzęt (ekran, moduły LED, sterowanie), nie tanieją
+ *  razem ze szczeblem ligi jak praca budowlana — w klasie C telebim kosztował ok. 700 zł. Dolna granica = baza kosztu
+ *  obiektu z poziomu IV ligi (indeks 4). To założenie balansu gry, nie cena rynkowa (brak oficjalnego cennika — luka). */
+const SPRZETOWE: Partial<Record<TypObiektu, number>> = { telebim: 4 };
+export function bazaKosztuObiektu(poziomLigi: number, typ: TypObiektu): number {
+  const i = Math.max(0, Math.min(poziomLigi - 1, KOSZT_OBIEKTU.length - 1));
+  const dolny = SPRZETOWE[typ];
+  return dolny === undefined ? KOSZT_OBIEKTU[i] : Math.max(KOSZT_OBIEKTU[i], KOSZT_OBIEKTU[dolny]);
+}
+export function kosztObiektuKlubu(k: Klub, typ: TypObiektu): number {
+  return Math.round((bazaKosztuObiektu(k.poziom, typ) * KOSZT_TYPU[typ] * (poziomObiektu(k, typ) + 1)) / 100) * 100;
+}
 export function kosztObiektu(s: StanGry, typ: TypObiektu): number {
-  const k = s.kluby[s.mojKlub];
-  return Math.round((KOSZT_OBIEKTU[k.poziom - 1] * KOSZT_TYPU[typ] * (poziomObiektu(k, typ) + 1)) / 100) * 100;
+  return kosztObiektuKlubu(s.kluby[s.mojKlub], typ);
 }
 
 // ——— Akademia młodzieży ———

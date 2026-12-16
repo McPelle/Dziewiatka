@@ -9,8 +9,10 @@ import { losujUraz, nadajUraz } from "../urazy";
 import { dataB, dzienB, logB, losB, pelne, wSeniorach } from "./stan";
 import { tekstB } from "./rozmowy";
 import type { OsobaB } from "./typy";
+import { przyNowejGrze } from "../resetModulow";
 
 let memo: { k: string; v: { tGrunt: number; opis: string } | null } = { k: "", v: null };
+przyNowejGrze(() => { memo = { k: "", v: null }; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (pogoda dnia klubu)
 /** Pogoda dnia w mieście klubu (pamięć na jeden dzień i klub — kadra liczy ją raz). */
 function pogodaB(s: StanGry, klubId: string): { tGrunt: number; opis: string } | null {
   const k = `${klubId}|${s.sezon}|${dzienB(s)}|${s.kolejka}|${s.dzien ?? 0}|${(s as { ziarnoPogody?: number }).ziarnoPogody ?? 0}`;

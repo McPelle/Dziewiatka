@@ -92,3 +92,12 @@ szczebli i województw z zaburzeniami (kontuzje, pauzy, zmęczenie) + sezony Eks
 Odporność (zepsute stany, puste kadry, rywal z pucharu/spoza ligi): `npx tsx scripts/taktyka/odpornosc.ts`.
 Audyt 6 trybów od A do Z na wszystkich szczeblach 5 województw: `npx tsx scripts/asystent-auto/audyt.ts` (README tamże).
 Zrzuty: `bash scripts/studio-grafiki/szybki.sh <build>` i `node scripts/taktyka/zrzuty.mjs <build> <wyjście>`.
+
+## Drużyna A–Z (łatka 1.13, druzynaAZ.ts)
+
+Jedna drużyna meczowa dla każdego trybu: `ustawDruzyneAZ(s, { rywalId, uSiebie, rodzaj, zastosuj })` (kariera menedżera z AUTO
+i trener AI w karierze zawodnika — `asystentTaktyki` i `asystentMeczu` idą tą drogą) oraz `ustawKadreAZ(s, powołani, towarzyski)`
+(kadry: selekcjoner AI, gracz-selekcjoner z AUTO, mecz kadry na żywo). Wynik `DruzynaAZ`: formacja, XI z miejscami, ławka, role
+(kapitan/opaska, karne, rzuty wolne, rożne — z jedenastki, bez bramkarza przy SFG), zmiany i liczba rezerwowych wg przepisów
+(`przepisy.ts: regulyZmianMeczu / rezerwowiWProtokole` — te same liczby co `meczNaZywo.zasadyZmian`), taktyka pod rywala.
+Kontrola: `kontrolaDruzynyAZ` (pusta lista = drużyna poprawna). Tester: `npx tsx scripts/latka113/tester.ts`.

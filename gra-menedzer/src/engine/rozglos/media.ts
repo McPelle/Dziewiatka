@@ -74,7 +74,7 @@ export function tonAI(s: StanGry, z: Zawodnik, w: Pick<WywiadR, "id" | "rez" | "
   return r.wazone(Object.keys(wagi) as TonWywiadu[], (t) => wagi[t]) ?? "dyplomatycznie";
 }
 
-const REDAKCJE = ["Radio Sport", "Gazeta Regionalna", "Przegląd Piłkarski", "telewizja regionalna", "portal lokalny", "kanał klubowy"];
+const REDAKCJE = ["Radio Sport", "Gazeta Regionalna", "tygodnik „Futbolówka”", "telewizja regionalna", "portal lokalny", "kanał klubowy"];
 const REPORTERZY = ["Magdalena Kamińska", "Tomasz Wilczek", "Joanna Sowa", "Paweł Różański", "Katarzyna Lis", "Michał Bednarz", "Anna Pietrzak", "Grzegorz Mazur"];
 /** Nowy wywiad po meczu: pytanie + 4 odpowiedzi do wyboru. Gracz-piłkarz wybiera sam; w karierze menedżera odpowiada AI zawodnika. */
 export function nowyWywiad(s: StanGry, z: Zawodnik, o: OsobaR, m: MeczDlaMediow): WywiadR {

@@ -33,6 +33,8 @@ export interface MeczR {
   mvp?: string;
   /** odprawa asystenta AUTO (gracz-selekcjoner): ustawienie, ławka i zmiany wg przepisów meczu */
   odprawa?: string[];
+  /** łatka 1.13: mecz rozegrany na żywo z kalendarza zawodnika (naZywo.ts) — kto zagrał w Polsce, strzelcy (id; „sam.” — samobój rywala), kartki */
+  naZywo?: { xi: string[]; zagrali: string[]; strzelcy: string[]; kartki: { id: string; k: "Z" | "C" }[]; oceny?: Record<string, number>; minuty?: Record<string, number>; /** rozliczony w kalendarzu kadr (występy, tabela) */ rozliczony?: boolean };
 }
 
 export interface GrupaR { nazwa: string; druzyny: string[] }
@@ -126,4 +128,5 @@ export interface StanReprezentacji {
   zadania: { data: string; typ: string; rok: number; arg?: string }[]; // losowania / utworzenie rozgrywek w danym dniu
   ln?: { dywizja: string }; // dywizja Polski w Lidze Narodów (B po edycji 2026/27)
   tydzMsg?: { tydz: number; ile: number };
+  /** łatka 1.13: dzień gry ostatniego dnia kalendarza (kariera zawodnika) — mecz kadry z powołanym zawodnikiem czeka na ten dzień */ dzisGry?: number;
 }

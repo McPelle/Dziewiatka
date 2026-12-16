@@ -10,6 +10,7 @@
 // Wybór alternatyw unika fraz użytych niedawno (pamięć fraz: globalna i per rozmowa), więc nawet przy tych samych
 // faktach kolejne wypowiedzi brzmią inaczej. Przestrzeń kombinacji rośnie multiplikatywnie z każdym poziomem
 // zagnieżdżenia — przy kilkunastu poziomach i faktach z gry jest praktycznie nieskończona.
+import { przyNowejGrze } from "../resetModulow";
 import { hasz, type Los } from "./los";
 
 export type WartoscSlotu = string | number | null | undefined | (() => string | null | undefined);
@@ -29,6 +30,7 @@ export class PamiecFraz {
 }
 /** Globalna pamięć fraz (cała sesja gry) — współdzielona przez wszystkie rozmowy. */
 export const pamiecGlobalna = new PamiecFraz(2500);
+przyNowejGrze(() => pamiecGlobalna.wyczysc()); // łatka 1.14: frazy poprzedniej gry nie zmieniają tekstów nowej (ten sam start = ten sam świat)
 
 export interface OpcjeGen {
   r: Los;

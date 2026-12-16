@@ -10,6 +10,11 @@ let obietnica: Promise<Modul> | null = null;
 /** Ładuje silnik (idempotentne). */
 export function zaladujUefa(): Promise<Modul> { return (obietnica ??= import("./gra").then((m) => (mod = m), (e) => { obietnica = null; throw e; })); }
 export const uefaZaladowany = () => mod !== null;
+/** Silnik i prawdziwe kadry klubów europejskich — wszystko, czego dzień gry używa synchronicznie. Gra czeka na to przed nową
+ *  grą i wczytaniem zapisu (ui/zapis.ts: wczytajDaneGry). Bez tego pierwsze dni nowej gry zależały od stanu procesu: jeśli
+ *  silnik załadowała już poprzednia gra w tej sesji, UEFA grała od pierwszego dnia, a w świeżej sesji dni czekały na import()
+ *  (inna kolejność losowań, inny świat przy tym samym ziarnie — scripts/latka113/tester.ts, sekcja E). */
+export function przygotujUefa(): Promise<void> { return zaladujUefa().then((m) => m.wczytajKadryEuro()).then(() => undefined); }
 
 const NAZWA: Record<Rozg, string> = { LM: "Liga Mistrzów", LE: "Liga Europy", LK: "Liga Konferencji" };
 const ETAP: Record<string, string> = { Q1: "I runda eliminacji", Q2M: "II runda eliminacji", Q2L: "II runda eliminacji", Q3M: "III runda eliminacji", Q3L: "III runda eliminacji", POM: "runda play-off eliminacji", POL: "runda play-off eliminacji", LP: "faza ligowa", KPO: "play-off fazy pucharowej", R16: "1/8 finału", QF: "ćwierćfinał", SF: "półfinał", F: "finał" };

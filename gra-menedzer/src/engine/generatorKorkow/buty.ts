@@ -11,6 +11,7 @@ import { wygladOsoby } from "../wygladOsoby"; // 2.0.0: ulubiona marka korków z
 import { MARKI, MARKA, GIGANCI_REKAWIC, CENA_POZIOMU, type Marka, type Linia, type Poziom, type KategoriaLinii, type Kroj, type Material } from "./marki";
 import { pakiet, klasyczne, budzetowe, hsl, h32, u01, wybierz, komorkaKoloru, WZORY, jasnosc, type WzorCholewki } from "./kolory";
 import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, KontraktButowy, Zuzycie, Kolorystyka, Personalizacja, Podeszwa, NawierzchniaMeczu, Edycja, DetalButa } from "./typy";
+import { przyNowejGrze } from "../resetModulow";
 
 const ROK_DNI = 365;
 /** Dzień sezonu (0 = 1 lipca) — pakiety kolorystyczne i zużycie. Brak daty: połowa października (typowy mecz jesieni). */
@@ -37,6 +38,7 @@ const wazony = <T>(t: [T, number][], x: number): T => { const s = t.reduce((a, [
  *  agenta) — mają pierwszeństwo przed kontraktem wyliczonym z szczebla. `sygnowana` — w umowie jest edycja z nazwiskiem zawodnika. */
 export type UmowaSprzetowa = KontraktButowy & { sygnowana?: boolean };
 const UMOWY_SPRZETOWE = new Map<string, UmowaSprzetowa>();
+przyNowejGrze(() => UMOWY_SPRZETOWE.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (umowy sprzętowe — odtwarzane ze stanu (synchronizujSprzet))
 export function ustawUmoweSprzetowa(id: string, k: UmowaSprzetowa | null): void { if (k) UMOWY_SPRZETOWE.set(id, k); else UMOWY_SPRZETOWE.delete(id); }
 export function wyczyscUmowySprzetowe(): void { UMOWY_SPRZETOWE.clear(); }
 

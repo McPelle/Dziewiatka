@@ -64,7 +64,7 @@ export const PROFIL_KLUCZE = [
   "akademiaKlubu", "meczeJun", "rezerwyKlubu", "niedostepni", "extranet", "okresyArchiwum", "archiwumMeczow", "relacjaPuchar",
   // skrzynka, prasa, zarząd, kibice
   "wiadomosci", "wiadomosciWazne", "raportyDni", "prasa", "social", "zarzad", "cel", "celDlugo", "celPodniesiony", "budzetSezonu",
-  "zaufanieKibicow", "fetaSezon", "magazynSezon", "historia",
+  "zaufanieKibicow", "fetaSezon", "fetaPoPrzelomie", "magazynSezon", "historia",
   // transfery i skauting
   "oferty", "negocjacje", "obserwowani", "odkryci", "raportySkauta", "skauting", "misjeSkautow", "rynekTr",
   // klub: finanse, obiekty, sprawy
@@ -73,6 +73,8 @@ export const PROFIL_KLUCZE = [
   "frekwencjaSezonu", "sklepKlubowy", "sklepKibica", "murawa", "osrodek", "wydzial", "przetarg", "budowy", "europa",
   "kwalifikacjaPP", "barazeGracza", "statyLigowe", "xiKolejki", "xiHistoria", "kartyKolekcja", "poprawki", "lista2Reszta",
   "uczciwosc", "pilkaKobieca", "fairPlayOgl", "rekordy",
+  // łatka 1.14 (audyt 45, pkt 40): księga finansów i wskaźnik kosztów kadry UEFA dotyczą klubu menedżera — każdy ma własne
+  "ksiega", "uefaKoszty",
 ] as const;
 // kontrola kompilatora: każda nazwa z listy jest polem StanGry (literówka = błąd tsc)
 const _kontrolaKluczy: readonly (keyof StanGry)[] = PROFIL_KLUCZE; void _kontrolaKluczy;

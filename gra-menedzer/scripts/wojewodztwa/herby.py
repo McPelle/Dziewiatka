@@ -22,11 +22,16 @@ def jest_zaslepka(b: bytes, licznik: Counter) -> bool:
 def bez_dziur(im: Image.Image) -> Image.Image:
     """Białe pola WEWNĄTRZ herbu (pole tarczy, obwódka, tło napisu), które źródło miało już przezroczyste albo które
     wycięto razem z tłem, wracają jako biel; przezroczyste zostaje tylko tło połączone z krawędzią obrazu.
-    Logika i progi: scripts/herby-dziury/napraw.py (strażnik: scripts/herby-dziury/tester.ts)."""
+    Logika i progi: scripts/herby-dziury/napraw.py (strażnik: scripts/herby-dziury/tester.ts).
+    Potem krawędź: jasna otoczka resztek tła zdjęta, schodkowa alfa wygładzona — scripts/herby-krawedzie/napraw.py
+    (strażnik: scripts/herby-krawedzie/tester.ts)."""
     import importlib.util
-    sp = importlib.util.spec_from_file_location("herby_dziury_napraw", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../herby-dziury/napraw.py"))
+    kat = os.path.dirname(os.path.abspath(__file__))
+    sp = importlib.util.spec_from_file_location("herby_dziury_napraw", os.path.join(kat, "../herby-dziury/napraw.py"))
     m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
-    return m.bez_dziur(im)
+    sp2 = importlib.util.spec_from_file_location("herby_krawedzie_napraw", os.path.join(kat, "../herby-krawedzie/napraw.py"))
+    k = importlib.util.module_from_spec(sp2); sp2.loader.exec_module(k)
+    return k.bez_halo(m.bez_dziur(im))
 
 
 def _premul_resize(im: Image.Image, size):

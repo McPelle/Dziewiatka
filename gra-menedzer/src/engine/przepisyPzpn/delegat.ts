@@ -25,6 +25,7 @@ import { ryczaltMeczu } from "../generatorSedziow/ryczalty";
 import type { StanGry, Wynik } from "../types";
 import { hasz, przepisyStan } from "./typy";
 import { zKlubem } from "../odmiana";
+import { przyNowejGrze } from "../resetModulow";
 
 const WOJ = ["dolnośląskie", "kujawsko-pomorskie", "lubelskie", "lubuskie", "łódzkie", "małopolskie", "mazowieckie", "opolskie", "podkarpackie",
   "podlaskie", "pomorskie", "śląskie", "świętokrzyskie", "warmińsko-mazurskie", "wielkopolskie", "zachodniopomorskie"];
@@ -42,6 +43,7 @@ export function meczRyzyka(s: StanGry, domId: string, goscId: string): boolean {
 }
 
 const PAMIEC = new Map<string, DelegatMeczu>();
+przyNowejGrze(() => PAMIEC.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (delegat liczony z sezonem pierwszego użycia)
 function osobaDelegata(id: string, woj: string, organ: "PZPN" | "ZPN", kto: string, sezon: number): DelegatMeczu {
   const c = PAMIEC.get(id); if (c) return c;
   const los = new Los("delegat-osoba", id);

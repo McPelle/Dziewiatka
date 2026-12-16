@@ -8,6 +8,7 @@
 //   zamknięcie (co dalej: termin, podpis, telefon).
 // Gotowy tekst przechodzi przez rejestr (rejestr.tekstRozmowy) — strażnik unikalności w zapisie gry: nic się nie powtarza.
 // Teksty bez źródeł (bezZrodel) — przepisy objaśnia ekran zasad, nie rozmowa.
+import { przyNowejGrze } from "../resetModulow";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { Generator, PamiecFraz, popraw, type Gramatyka, type WartoscSlotu } from "./gramatyka";
 import { losZ, hasz } from "./los";
@@ -518,6 +519,7 @@ export function linieKontraktu<T extends { tekst: string }>(s: StanGry, ziarno: 
   return linieRozmowy(s, "prezentacja", ziarno, linie, o);
 }
 const cacheWiad = new Map<string, string>();
+przyNowejGrze(() => cacheWiad.clear()); // łatka 1.14: pamięć tekstów poprzedniej gry
 /** Wiadomość „Oficjalnie” o nowym zawodniku (stała dla zawodnika, klubu i dnia — UI może pytać wiele razy). */
 export function wiadomoscPrezentacjiGen(s: StanGry, z: Zawodnik, k: Klub, jak: string): string {
   const klucz = `${hasz(JSON.stringify([s.trener, s.sezon]))}|${z.id}|${k.id}|${s.licznikDni ?? 0}`;

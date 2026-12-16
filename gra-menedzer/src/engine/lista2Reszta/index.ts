@@ -331,6 +331,26 @@ export function akademiaL2R(s: StanGry): AkademiaL2R | undefined {
 }
 export const brakiLicencji = (ak: AkademiaL2R) => ak.trenerzy.filter((t) => !licencjaSpelnia(t.rola, t.licencja));
 
+/** Łatka 1.19: czy o tym trenerze klub jeszcze decyduje (decyzja z terminem w toku). */
+const decyzjaOczekuje = (st: StanL2R, t: TrenerAkademii) => st.decyzje.some((d) => d.kod === "licencjaAkademii" && String(d.dane.tid) === t.id);
+/** Łatka 1.19: koordynator szkolenia z licencją spełniającą wymóg drużyny (może być wpisany do protokołu meczu CLJ). */
+export function zastepcaWProtokole(ak: AkademiaL2R, t: TrenerAkademii): TrenerAkademii | undefined {
+  return ak.trenerzy.find((o) => o.id !== t.id && o.rola === "koordynator" && licencjaSpelnia(t.rola, o.licencja));
+}
+/** Łatka 1.19: walkower 0:3 w ostatnim rozegranym meczu drużyny juniorów klubu gracza w CLJ (U-19 / U-17). Zwraca opis albo null. */
+export function walkowerCLJ(s: StanGry, rola: RolaAkademii): string | null {
+  if (rola !== "U19" && rola !== "U17") return null; // CLJ U-15 nie jest rozgrywana w grze
+  const liga = s.juniorRozgrywki?.ligi.find((l) => l.kat === rola && l.kluby.includes(s.mojKlub)); if (!liga) return null;
+  for (let i = liga.wyniki.length - 1; i >= 0; i--) {
+    const w = (liga.wyniki[i] ?? []).find((x) => x.dom === s.mojKlub || x.gosc === s.mojKlub); if (!w) continue;
+    const dom = w.dom === s.mojKlub; const przed = `${w.gd}:${w.gg}`;
+    w.gd = dom ? 0 : 3; w.gg = dom ? 3 : 0;
+    const ryw = s.kluby[dom ? w.gosc : w.dom]?.nazwa ?? "rywal";
+    return `${i + 1}. kolejka, z ${ryw}: na boisku ${przed}, w tabeli ${dom ? "0:3" : "3:0"}`;
+  }
+  return null;
+}
+
 function tydzienAkademii(s: StanGry, r: number, n: number, out: string[]) {
   const st = stanL2R(s);
   const ak = akademiaL2R(s);
@@ -368,16 +388,28 @@ function tydzienAkademii(s: StanGry, r: number, n: number, out: string[]) {
     }
   }
   // kontrola na meczu CLJ (delegat sprawdza protokół)
+  // Łatka 1.19 (pkt 20, łowca N14): (1) trener, o którym klub właśnie decyduje (decyzja z terminem), nie jest jeszcze
+  // karany — kara dopiero po terminie decyzji; (2) jeśli w akademii jest koordynator z licencją spełniającą wymóg tej
+  // drużyny, dyrektor wpisuje go do protokołu (regulamin wymaga trenera z licencją na meczu, nie konkretnej osoby);
+  // (3) walkower naprawdę trafia do tabeli CLJ (wynik ostatniego meczu drużyny 0:3), a nie tylko do wiadomości.
   const bezCLJ = braki.filter((t) => t.rola === "U19" || t.rola === "U17" || t.rola === "U15");
   if (wCLJ(s) && bezCLJ.length && r >= 1 && r < n && szansa(0.45)) {
-    ak.naruszenia++;
-    const t = bezCLJ[0];
-    const kara = ak.naruszenia === 1 ? 1500 : ak.naruszenia === 2 ? 3000 : 0;
-    if (kara) moj.kasa -= kara;
-    const tekst = kara
-      ? `⚖️ Mecz CLJ (${t.rola.replace("U", "U-")}) bez trenera z wymaganą licencją — Wydział Gier nałożył karę ${zl(kara)}.${ak.naruszenia === 2 ? " Kolejne naruszenie oznacza walkower." : ""}`
-      : `⚖️ Kolejny mecz CLJ (${t.rola.replace("U", "U-")}) bez trenera z wymaganą licencją — mecz zweryfikowany jako walkower 0:3 na niekorzyść ${dopKlubu(moj.nazwa)}.`;
-    out.push(tekst); zapiszHistorie(st, s.sezon, tekst);
+    const t = bezCLJ.find((x) => !decyzjaOczekuje(st, x) && !zastepcaWProtokole(ak, x));
+    const zast = bezCLJ.find((x) => !decyzjaOczekuje(st, x) && zastepcaWProtokole(ak, x));
+    if (!t && zast && ak.zastepstwoSezon !== s.sezon) {
+      ak.zastepstwoSezon = s.sezon; const z = zastepcaWProtokole(ak, zast)!;
+      out.push(`🎓 Mecze CLJ (${zast.rola.replace("U", "U-")}): do protokołu wpisany jest ${NAZWA_ROLI[z.rola]} ${imieINazwisko(z)} (${z.licencja}) — wymóg licencji spełniony, dopóki ${imieINazwisko(zast)} nie ma uprawnień.`);
+    }
+    if (t) {
+      ak.naruszenia++;
+      const kara = ak.naruszenia === 1 ? 1500 : ak.naruszenia === 2 ? 3000 : 0;
+      if (kara) moj.kasa -= kara;
+      const wo = kara ? null : walkowerCLJ(s, t.rola);
+      const tekst = kara
+        ? `⚖️ Mecz CLJ (${t.rola.replace("U", "U-")}) bez trenera z wymaganą licencją — Wydział Gier nałożył karę ${zl(kara)}.${ak.naruszenia === 2 ? " Kolejne naruszenie oznacza walkower." : ""}`
+        : `⚖️ Kolejny mecz CLJ (${t.rola.replace("U", "U-")}) bez trenera z wymaganą licencją — mecz zweryfikowany jako walkower 0:3 na niekorzyść ${dopKlubu(moj.nazwa)}${wo ? ` (${wo})` : ""}.`;
+      out.push(tekst); zapiszHistorie(st, s.sezon, tekst);
+    }
   }
   // Ekstraklasa: ocena w procesie licencyjnym na kolejny sezon
   if (moj.poziom === 1 && r === Math.ceil(n * 0.75)) {

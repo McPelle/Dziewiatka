@@ -1,0 +1,13 @@
+Dziewiątka: Piłkarski Świat — co nowego w łatce 1.19 (silnik i balans)
+
+- Telebim i bandy LED kosztują tyle, ile sprzęt: w klasie C to już nie kilkaset złotych.
+- Selekcjoner reprezentacji A pracuje tylko dla PZPN. Trener klubu nie dostanie oferty na kadrę A.
+- Stary zapis, w którym prowadziłeś klub i kadrę A naraz: PZPN kończy łączenie funkcji, zostajesz w klubie.
+- Kadry młodzieżowe można nadal prowadzić razem z klubem.
+- Nowy selekcjoner wybrany przez PZPN nie jest jednocześnie trenerem żadnego klubu.
+- CLJ: dopóki decydujesz o trenerze bez licencji, mecz juniorów nie kończy się karą.
+- CLJ: koordynator szkolenia z właściwą licencją może być wpisany do protokołu meczu.
+- CLJ: walkower 0:3 trafia naprawdę do tabeli juniorów, a nie tylko do wiadomości.
+- Nowa gra i wczytanie zapisu nie pamiętają już poprzedniej gry (agenci, delegaci, wygląd osób, buty, przyśpiewki i inne).
+- Kluby rywali przeżywają ten sam „codzienny” rytm co Twoja drużyna — bot bez Twojej taktyki rzadziej zgarnia mistrzostwo.
+- Media w grze mają wyłącznie wymyślone nazwy; zniknął tytuł łudząco podobny do prawdziwej gazety.

@@ -14,6 +14,7 @@ import { losZ } from "./los";
 import { MIEJSCA } from "./wspolne";
 import { zbudujKontekst, slotyKontekstu } from "./kontekst";
 import { unikalnie, tekstZnany, zapamietajTekst } from "./unikat";
+import { przyNowejGrze } from "../resetModulow";
 
 export type SystemRozmowy =
   | "szatnia" | "rozmowa1na1" | "rozmowaProsta" | "konferencja" | "odprawa" | "przemowaPrzed" | "przerwa"
@@ -62,6 +63,7 @@ export const SYSTEMY_ROZMOW: Record<SystemRozmowy, OpisSystemu> = {
 };
 
 const uzycia: Record<string, number> = {};
+przyNowejGrze(() => wyzerujLicznikSystemow()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (licznik systemów rozmów)
 /** Ile tekstów przeszło przez rejestr w tym procesie (per system) — dla testerów. */
 export function licznikSystemow(): Record<string, number> { return { ...uzycia }; }
 export function wyzerujLicznikSystemow() { for (const k of Object.keys(uzycia)) delete uzycia[k]; }

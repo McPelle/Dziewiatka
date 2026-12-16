@@ -92,7 +92,9 @@ async function main() {
     PK.zalozSekcje(s, poz === 1 ? 2 : 4);
     const wiekStart = new Map(Object.values(s.zawodnicy).map((z) => [z.id, z.wiek]));
     for (let n = 0; n < sezony; n++) {
-      const t0 = Date.now(); const dni = graj(s, 520);
+      // wiadomości sekcji kobiecej zbierane w trakcie sezonu (skrzynka trzyma tylko najnowsze — LIMIT_WIADOMOSCI)
+      const wkWid = new WeakSet<object>(); const wkSez: string[] = [];
+      const t0 = Date.now(); const dni = graj(s, 520, () => { for (const w of s.wiadomosci.slice(0, 20)) if (!wkWid.has(w)) { wkWid.add(w); if (/kobiet|piłkark|dziewcz/i.test(w.tekst)) wkSez.push(w.tekst); } });
       ok(s.koniecSezonu, `sezon ${s.sezon} dobiegł końca (${dni} dni, ${((Date.now() - t0) / 1000).toFixed(0)} s)`);
       // urodziny
       ok(!!s.wiekUr, `wiek liczony z daty urodzin (wiekUr=${s.wiekUr})`);
@@ -121,9 +123,10 @@ async function main() {
       // piłka kobieca
       const st = PK.stanKobiecy(s);
       ok(!!st.sekcja, "piłka kobieca: sekcja działa do końca sezonu"); // historię sezonu sekcja zapisuje w pierwszym dniu nowego sezonu — sprawdzenie niżej
-      const wk = s.wiadomosci.filter((w) => /kobiet|piłkark|dziewcz/i.test(w.tekst)).map((w) => w.tekst);
+      const wk = wkSez; // łatka 1.14: cały sezon, nie tylko to, co zostało w skrzynce na koniec
       ok(wk.length > 0 && new Set(wk).size === wk.length, `piłka kobieca: ${wk.length} wiadomości, bez powtórek`);
       if (wk[0]) console.log(`    · np.: ${wk[0].slice(0, 150)}`);
+      for (const d of wk.filter((x, i) => wk.indexOf(x) !== i)) console.log(`    · powtórka: ${d.slice(0, 150)}`);
       // integralność — wymuszone łańcuchy (każdy szablon, losowa odpowiedź), potem kilka dni
       if (n === sezony - 1) {
         const przed = (s.uczciwosc?.wpisy.length ?? 0);

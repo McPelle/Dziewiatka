@@ -13,6 +13,7 @@ import { detale, IDX } from "./umiejetnosci";
 import { imieINazwisko } from "./odmiana";
 import { dniUrazu, wagaCiezkiegoUrazu } from "./trudnosc/haki";
 import { sladUrazu } from "./historiaOsob";
+import { przyNowejGrze } from "./resetModulow";
 
 export interface Uraz {
   typ: string;    // nazwa urazu
@@ -46,6 +47,7 @@ export const TYPY_URAZOW: TypUrazu[] = [
 /** Numer dzisiejszego dnia gry. Kalendarz okresu przygotowawczego i kolejek — bierzemy późniejszy (symulacja bez
  *  kalendarza dziennego, np. skrypty testowe, też przesuwa czas o tydzień na kolejkę). */
 let memo: { k: string; v: number } | null = null;
+przyNowejGrze(() => { memo = null; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (klucz bez ziarna świata)
 export function dzisiaj(s: StanGry): number {
   const k = `${s.sezon}|${s.kolejka}|${s.dzien ?? 0}|${s.okres ? `${s.okres.start}+${s.okres.dzien}` : ""}|${s.koniecSezonu ? 1 : 0}|${s.mojKlub}`;
   if (memo?.k === k) return memo.v;

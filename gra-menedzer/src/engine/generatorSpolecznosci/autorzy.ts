@@ -10,6 +10,7 @@ import { nowaOsoba } from "../generatorSwiata/osoby";
 import { ZDROBNIENIA } from "../generatorSwiata/slowniki";
 import type { Klub, StanGry } from "../types";
 import type { Archetyp, Autor, StylPisania } from "./typy";
+import { przyNowejGrze } from "../resetModulow";
 
 export const STALI = 30;
 export const PLATFORMA = "Kibicownik";
@@ -96,6 +97,7 @@ function podpisZ(los: Los, a: Archetyp, wiek: number, k: Klub, plec: "M" | "K"):
 }
 
 const _pula = new Map<string, Autor>();
+przyNowejGrze(() => _pula.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (autorzy kibiców)
 /** Autor nr `n` z puli kibiców klubu (stały dla kariery: klucz = ziarno świata + klub + n). */
 export function autorKibic(s: StanGry, ziarno: number, k: Klub, n: number, wymus?: Archetyp, lokalnaGrupa = false): Autor {
   const klucz = `spol:${ziarno}:${k.id}:${n}${wymus ? ":" + wymus : ""}${lokalnaGrupa ? ":L" : ""}`;

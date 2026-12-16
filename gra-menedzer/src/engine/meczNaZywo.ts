@@ -213,9 +213,11 @@ export interface OpcjeStartu {
   dom?: { sklad: string[]; formacja: string; nastawienie: Nastawienie; lawka?: string[] }; gosc?: { sklad: string[]; formacja: string; nastawienie: Nastawienie; lawka?: string[] };
   /** atut gospodarza z kolejki (frekwencja, derby, sektor gości) — gdy brak, 1,12 */
   atut?: number; pogoda?: number; derby?: boolean;
+  /** łatka 1.13: mecz reprezentacji na żywo (kariera zawodnika) — strona drużyny zawodnika i przepisy meczu (zmiany, ławka) */
+  moja?: "dom" | "gosc"; zasady?: ZasadyZmian;
 }
 export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, opc?: OpcjeStartu): MeczLive {
-  const zas = zasadyZmian(s);
+  const zas = opc?.zasady ?? zasadyZmian(s);
   const zesp = (id: string, rywal: string): ZespolLive => {
     const moj = id === s.mojKlub;
     const zad = id === domId ? opc?.dom : opc?.gosc;
@@ -226,7 +228,7 @@ export function rozpocznijMeczNaZywo(s: StanGry, domId: string, goscId: string, 
   };
   const poziom = Math.min(s.kluby[domId].poziom, s.kluby[goscId].poziom);
   const m: MeczLive = {
-    dom: zesp(domId, goscId), gosc: zesp(goscId, domId), moja: domId === s.mojKlub ? "dom" : "gosc",
+    dom: zesp(domId, goscId), gosc: zesp(goscId, domId), moja: opc?.moja ?? (domId === s.mojKlub ? "dom" : "gosc"),
     min: 0, polowa: 1, dolicz: [0, 0], dolUst: [false, false, false, false], dolDog: [0, 0], gd: 0, gg: 0, koniec: false,
     gole: [], kartki: [], urazy: [], zmianyLog: [], komentarz: [],
     staty: { strz: [0, 0], celne: [0, 0], rozne: [0, 0], faule: [0, 0], spalone: [0, 0], posD: 0, posN: 0, xg: [0, 0], slupki: [0, 0], obrony: [0, 0], strzaly: [] },

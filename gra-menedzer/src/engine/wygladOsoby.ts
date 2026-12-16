@@ -7,6 +7,7 @@
 // Wartości są w `v` (liczby; wybory = indeksy) — zapis gry trzyma je przy zawodniku (Zawodnik.wyglad), rejestr DNA → wygląd
 // zasila renderery, które znają tylko DNA. Brak pola = wartość z DNA (zawsze ta sama dla osoby).
 import type { GenyStarzenia } from "./generatorStarzenia/geny"; // tylko typ — geny.ts sam czyta rejestr wyglądu (bez cyklu importów)
+import { przyNowejGrze } from "./resetModulow";
 
 export interface WygladOsoby {
   wersja: 1;
@@ -17,6 +18,7 @@ export interface WygladOsoby {
 // ——— rejestr DNA → wygląd ———
 const rejestr = new Map<number, WygladOsoby>();
 let wersja = 0;
+przyNowejGrze(() => { rejestr.clear(); wersja++; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (wygląd osób — odtwarzany z zapisu (zarejestrujWygladySwiata))
 export function wersjaWygladow(): number { return wersja; }
 export function wygladOsoby(dna: number | undefined): WygladOsoby | undefined { return dna == null ? undefined : rejestr.get(dna >>> 0); }
 

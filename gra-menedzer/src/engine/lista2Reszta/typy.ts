@@ -18,7 +18,7 @@ export interface TrenerAkademii {
   kurs?: { licencja: LicencjaTrenera; doTyg: number };
   zwloka?: number; // ile razy decyzja o licencji skończyła się „na razie nic” (łowca N30: druga zwłoka → eskalacja, kurs z urzędu)
 }
-export interface AkademiaL2R { klubId: string; trenerzy: TrenerAkademii[]; naruszenia: number; sezonKontroli?: number; licznik: number }
+export interface AkademiaL2R { klubId: string; trenerzy: TrenerAkademii[]; naruszenia: number; sezonKontroli?: number; licznik: number; /** łatka 1.19: sezon, w którym ogłoszono zastępstwo koordynatora w protokole CLJ */ zastepstwoSezon?: number }
 
 export interface StanL2R {
   wersja: 1;

@@ -8,6 +8,7 @@ import { sluchaczeMeczu } from "./sluchacze";
 import { dateKolejki, kalendarzSzczebla } from "../kalendarz";
 import type { StanGry, Zdarzenie } from "../types";
 import type { StanRezerwKlubu } from "./typy";
+import { przyNowejGrze } from "../resetModulow";
 
 export function stanRezerw(s: StanGry): StanRezerwKlubu {
   const st = (s.rezerwyKlubu ??= { pol: "", min: {} });
@@ -39,6 +40,7 @@ export function odswiezLiczniki(s: StanGry, poziom = 1): StanRezerwKlubu {
 // ——— bieżąca kolejka (w pamięci, nie w zapisie): kto ile minut zagrał w której drużynie ———
 let tokenKolejki = "";
 const kolejkaMin = new Map<string, { klubId: string; min: number; br: boolean }[]>();
+przyNowejGrze(() => { kolejkaMin.clear(); tokenKolejki = ""; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (token sezon:kolejka powtarza się w nowej grze)
 const token = (s: StanGry) => `${s.sezon}:${s.kolejka}`;
 function kolejkaStanu(s: StanGry) {
   const t = token(s);

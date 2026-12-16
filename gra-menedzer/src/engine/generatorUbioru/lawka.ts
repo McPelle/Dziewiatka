@@ -14,6 +14,7 @@ import { temperaturaOdczuwalna, kolorZnacznika } from "./index";
 import { zrodloUbioru, type KluczZrodlaUbioru } from "./zrodla";
 import { h32, jasnosc, roznica } from "./wspolne";
 import { odm } from "../losuj";
+import { przyNowejGrze } from "../resetModulow";
 
 const u = (id: string, cecha: string) => (h32(`${id}:${cecha}`) % 10000) / 10000;
 
@@ -118,6 +119,7 @@ export function kolorSztabu(barwy: [string, string], zawodnicy: string[], sedzio
 export interface PreferencjaStrojuTrenera { gora: "auto" | "garnitur" | "dres" | "kurtka" | "plaszcz"; czapka: "auto" | "brak" | "zimowa" | "z daszkiem"; szalik: "auto" | "tak" | "nie";
   /** czapka zimowa: z pomponem (domyślnie) albo bez */ pompon?: "tak" | "nie" }
 const PREF_STROJU = new Map<string, PreferencjaStrojuTrenera>();
+przyNowejGrze(() => PREF_STROJU.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (strój trenera — odtwarzany z zapisu (zarejestrujMenedzera))
 export function ustawPreferencjeStrojuTrenera(id: string, p: PreferencjaStrojuTrenera | null | undefined) { if (p) PREF_STROJU.set(id, { ...p }); else PREF_STROJU.delete(id); }
 export const preferencjeStrojuTrenera = (id: string) => PREF_STROJU.get(id);
 /** Nakłada preferencję na ubiór z generatora: wybór gracza wygrywa, ale pogoda dalej ma głos — w deszczu i mrozie dres

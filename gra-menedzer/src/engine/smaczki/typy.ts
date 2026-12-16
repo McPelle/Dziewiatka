@@ -140,4 +140,4 @@ export interface WynikPlebiscytu {
   kategorie: { kategoria: string; lista: { zid: string; kto: string; klub: string; glosy: number }[] }[];
 }
 
-export interface StanSmaczkow { v: 1; osoby: Record<string, OsobaS>; kluby: Record<string, KlubS>; plebiscyty: WynikPlebiscytu[]; n: number; sezon?: number; ostDzien?: number }
+export interface StanSmaczkow { v: 1; osoby: Record<string, OsobaS>; kluby: Record<string, KlubS>; plebiscyty: WynikPlebiscytu[]; n: number; sezon?: number; ostDzien?: number; /** łatka 1.19: średni skutek smaczków na zawodnika kadry klubu gracza w sezonie (rownowaga/smaczkiAI.ts) */ rown?: { sezon: number; morale: number; forma: number } }

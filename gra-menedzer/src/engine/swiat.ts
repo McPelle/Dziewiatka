@@ -26,7 +26,6 @@ import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr �
 import { karieraZDanych, kadryZDanych, WERSJA_KARIER_REALNYCH } from "./generatorKarier/realne";
 import { dataUrodzeniaZ, ustawZegarUrodzin, zegarUrodzin } from "./urodziny/data";
 import { wyczyscPamiecSesjiRozmow } from "./generatorRozmow/pamiec";
-import { wyczyscNoweKlubySesji } from "./generatorNowychKlubow/rejestr";
 import { fairPlayWTabeli, punktyFairPlay } from "./fairPlay";
 import { awansRezerwMozliwy } from "./rezerwyKlubu/matka";
 import { korygujSileRezerw } from "./rezerwyKlubu/silaRezerw";
@@ -669,12 +668,14 @@ export function terminarz(kluby: string[]): [string, string][][] {
 }
 
 import { SCIEZKA_DOMYSLNA } from "../data/sciezkaDomyslna";
+import { wyczyscPamiecModulow } from "./resetModulow";
 import { dostrojSileLigi } from "./silaKlubow";
 import { rozstrzygnijKolnierzeSwiata } from "../ui/kolnierzeSwiata"; // unikalne kołnierze klubów spoza rejestru (wylosowanych) w świecie
 export { SCIEZKA_DOMYSLNA };
 
 export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): StanGry {
-  wyczyscPamiecSesjiRozmow(); wyczyscNoweKlubySesji(); // nowy świat: bez fraz z poprzedniej gry w tym procesie (generatorRozmow)
+  wyczyscPamiecModulow(); // łatka 1.14: pamięć modułów z poprzedniej gry nie zmienia nowego świata (resetModulow.ts)
+  wyczyscPamiecSesjiRozmow(); // nowy świat: bez fraz z poprzedniej gry w tym procesie (generatorRozmow)
   ustawZegarUrodzin(null); // nowy świat: wiek sezonowy aż do pierwszego dnia gry (engine/urodziny)
   const s: StanGry = {
     wersja: 1,

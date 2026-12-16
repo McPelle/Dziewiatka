@@ -8,11 +8,13 @@ import { um } from "../umiejetnosci";
 import type { StanGry, Zawodnik } from "../types";
 import { losZ, wazone, wez, type Los } from "./los";
 import type { PogodaDnia, Szczebel } from "./typy";
+import { przyNowejGrze } from "../resetModulow";
 
 export interface ProfilPoza { praca: boolean; zmiany: boolean; student: boolean; uczen: boolean; rolnik: boolean; osp: boolean; dziecko: boolean; budowa: boolean; fach?: string }
 
 const cache = new Map<string, ProfilPoza>();
 let ixCache: { s: StanGry; ix: IndeksMiejsc } | null = null;
+przyNowejGrze(() => { cache.clear(); ixCache = null; }); // paczka 1.14: id zawodnika z poprzedniej gry to inna osoba
 
 const dniOd = (data: Date, d: string) => { const [y, m, dd] = d.split("-").map(Number); return (data.getTime() - new Date(y, (m || 1) - 1, dd || 1).getTime()) / 86400000; };
 

@@ -1,5 +1,7 @@
 import { zapewnijDna } from "./dna";
 import { zapewnijLudziSwiata } from "./ludzieSwiata";
+import { czasNaPrzelom, przelomSezonuWspolny, type WynikPrzelomu } from "./przelomSezonu";
+import { kronikaDnia } from "./kronikaSwiata";
 import { dryfMorale } from "./szatnia/nastroj";
 import { dzienGry } from "./szatnia/stan";
 import { rozglosDnia } from "./rozglos/dzien";
@@ -184,14 +186,26 @@ function raportMedyczny(s: StanGry): string[] {
   return wp;
 }
 
+/** Łatka 1.14: przełom sezonu w karierze menedżera — ten sam kod co w karierze zawodnika (engine/przelomSezonu.ts).
+ *  Wołany przez „Dalej”, „Do meczu”, przewijanie kalendarza i skrót na pulpicie. Raport dnia: podsumowanie, cel zarządu, umowy. */
+export function przelomSezonuMenedzera(s: StanGry): WynikPrzelomu | null {
+  if (!czasNaPrzelom(s)) return null;
+  const w = przelomSezonuWspolny(s, "menedzer");
+  const d = s.okres ? dataOkresu(s) : dataGry(s);
+  (s.raportyDni ??= []).unshift({ data: `${DNI[(d.getDay() + 6) % 7]}, ${fmtData(d)}`, tytul: `Nowy sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`, ikona: "🗓", wpisy: [...w.wpisy, ...(w.kronika ? [w.kronika] : [])] });
+  s.raportyDni = s.raportyDni.slice(0, 21);
+  return w;
+}
+
 /** Przejdź do następnego dnia. Zwraca true, jeśli tego dnia rozegrano mecz Twojej drużyny (UI pokazuje relację). */
 /** Jeden dzień gry z księgą finansów (engine/ksiegaFinansow): etapy dnia przypisują kategorie zmian kasy, raz w tygodniu
  *  próbka kasy do wykresu. Księga nie może zatrzymać dnia. */
 export function dalejDzien(s: StanGry): boolean {
+  if (czasNaPrzelom(s) && !s.karieraZawodnika) { przelomSezonuMenedzera(s); return false; } // łatka 1.14: kalendarz sam przechodzi przez przełom sezonu
   try { uzgodnij(s, "inne", "przed-dniem"); } catch { /* księga */ }
   const dzien0 = dzienGry(s);
   try { const r = dalejDzienRdzen(s); odnowaMD1(s); return r; }
-  finally { try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { if (dzienGry(s) !== dzien0) smaczkiDnia(s); } catch { /* łatka 2.0.6: smaczki — szkoła, dieta, zdrowie, bliscy, praca, dojazdy, portfel, media, życie lokalne (engine/smaczki, oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
+  finally { try { if (dzienGry(s) !== dzien0) dryfMorale(s, s.taktyka.sklad); } catch { /* łatka 2.0.1: morale wraca ku sytuacji zawodnika (oba tryby) */ } try { if (dzienGry(s) !== dzien0) rozglosDnia(s); } catch { /* łatka 2.0.4: kadra, media, kibice i sponsor zawodnika (engine/rozglos, oba tryby) */ } try { if (dzienGry(s) !== dzien0) smaczkiDnia(s); } catch { /* łatka 2.0.6: smaczki — szkoła, dieta, zdrowie, bliscy, praca, dojazdy, portfel, media, życie lokalne (engine/smaczki, oba tryby) */ } try { if (dzienGry(s) !== dzien0) kronikaDnia(s); } catch { /* łatka 1.13: kronika żywego świata (oba tryby) */ } try { koniecDniaKsiegi(s, Math.floor((s.okres ? dataOkresu(s) : dataGry(s)).getTime() / 86400000)); } catch { /* księga */ } try { ujednolicSkrzynke(s); } catch { /* nazwy lig */ } }
 }
 /** engine/rownowaga: MD-1 — sztab odrabia zmęczenie zwykłego tygodnia zajęć przed meczem o punkty (liga i puchar; 2.0.3:
  *  także pierwszy mecz po okresie przygotowawczym, który kończy się inną ścieżką dnia). Rejestr zeruje się po odnowie. */
@@ -394,6 +408,7 @@ ustawHakKalendarzaZmianyKlubu(wyrownajKalendarzPoZmianieKlubu);
 /** Przeskocz do dnia meczu (pozostałe dni treningowe wykonują się w tle). */
 export function doMeczu(s: StanGry) {
   let g = 0;
+  if (czasNaPrzelom(s)) dalejDzien(s); // łatka 1.14: „Do meczu” po ostatniej kolejce — najpierw przełom sezonu
   if (s.okres) { while (s.okres && g++ < 200) dalejDzien(s); return; }
   while (dzisiaj(s).typ !== "mecz" && g++ < 8 + 7 * Math.max(0, s.tydzienPrzerwy ?? 0)) dalejDzien(s);
 }
@@ -436,7 +451,7 @@ export function przewin(s: StanGry, o: OpcjePrzewijania): WynikPrzewijania {
   const czekajace = () => (s.negocjacje ?? []).filter((n) => czekaNaCiebie(n, s)).length;
   const wiad0 = s.wiadomosci[0]; // SIL-074: znacznik najnowszej wiadomości (lista jest przycinana, więc jej długość nie mówi, ile przybyło)
   for (let i = 0; i < Math.min(o.dni, 120); i++) {
-    if (s.koniecSezonu) { w.powod = "🏁 Koniec sezonu — podsumowanie i awanse/spadki czekają na pulpicie."; break; }
+    if (czasNaPrzelom(s)) { const p = przelomSezonuMenedzera(s); w.dni++; w.powod = `🗓 Nowy sezon ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")} — awanse i spadki rozliczone.${p?.wpisy[0] ? ` ${p.wpisy[0]}` : ""}`; break; } // łatka 1.14: przewijanie przechodzi przez przełom sezonu
     if (s.zwolniony) { w.powod = "🚪 Jesteś bez klubu — przewijanie zatrzymane."; break; }
     if (!s.okres) {
       const d = dzisiaj(s);

@@ -174,7 +174,8 @@ export function juniorKolejka(s: StanGry, r: number): void {
   const rg = s.juniorRozgrywki;
   if (!rg) return;
   // kariera zawodnika: mecz juniorów rozegrany na żywo (MeczNaZywo) — jego wynik zamiast symulacji (jak s.meczLive u seniorów)
-  const live = s.meczLiveJun && s.meczLiveJun.sezon === s.sezon && s.meczLiveJun.kolejka === r ? s.meczLiveJun : undefined;
+  const live0 = s.meczLiveJun && s.meczLiveJun.sezon === s.sezon && s.meczLiveJun.kolejka === r ? s.meczLiveJun : undefined;
+  const live = live0 && !live0.puchar ? live0 : undefined, liveP = live0?.puchar ? live0 : undefined; // liga albo puchar juniorów
   s.meczLiveJun = undefined;
   for (const liga of rg.ligi) {
     if (r < liga.terminarz.length) {
@@ -193,11 +194,21 @@ export function juniorKolejka(s: StanGry, r: number): void {
       }
     }
   }
-  // Puchar co 5 kolejek (runda), jeśli zostało >1 drużyny.
-  if (r > 0 && r % 5 === 0) for (const puchar of rg.puchary) rundaPucharuJun(s, puchar);
+  // Puchar co 5 kolejek (runda), jeśli zostało >1 drużyny. Łatka 1.13: mecz pucharu rozegrany na żywo (kariera zawodnika) —
+  // jego wynik zamiast symulacji (jak w lidze juniorów).
+  if (r > 0 && r % 5 === 0) for (const puchar of rg.puchary) rundaPucharuJun(s, puchar, liveP);
 }
 
-function rundaPucharuJun(s: StanGry, puchar: PucharJun): void {
+/** Runda pucharu juniorów w kolejce r (co 5 kolejek): mecz mojego klubu w danej kategorii do rozegrania (para jeszcze
+ *  bez wyniku). Ta sama runda, którą rozgrywa juniorKolejka — wołane PRZED dniem meczu (kariera zawodnika: mecz na żywo). */
+export function meczPucharuJun(s: StanGry, kat: KatJun, r = s.kolejka): { nazwa: string; dom: string; gosc: string } | null {
+  if (!(r > 0 && r % 5 === 0)) return null;
+  const p = s.juniorRozgrywki?.puchary.find((x) => x.kat === kat); if (!p || p.zwyciezca) return null;
+  const para = p.pary.find((x) => x.gd == null && x.b && (x.a === s.mojKlub || x.b === s.mojKlub)); if (!para) return null;
+  return { nazwa: p.nazwa, dom: para.a, gosc: para.b! };
+}
+
+function rundaPucharuJun(s: StanGry, puchar: PucharJun, live?: StanGry["meczLiveJun"]): void {
   if (puchar.zwyciezca) return;
   const aktywni = puchar.pary.filter((p) => !p.b ? true : true);
   // rozegraj niezagrane pary
@@ -205,13 +216,16 @@ function rundaPucharuJun(s: StanGry, puchar: PucharJun): void {
   for (const p of puchar.pary) {
     if (p.gd != null) continue;
     if (!p.b) { p.gd = 1; p.gg = 0; cos = true; continue; } // wolny los
-    const w = grajMeczJun(s, p.a, p.b, puchar.kat);
-    // bez remisów w pucharze — dogrywka/karne rozstrzyga losowo lekko po gospodarzu
+    const naZywo = !!live && live.kat === puchar.kat && live.dom === p.a && live.gosc === p.b;
+    const w = naZywo ? { gd: live!.gd, gg: live!.gg } : grajMeczJun(s, p.a, p.b, puchar.kat);
+    // bez remisów w pucharze — dogrywka/karne rozstrzyga losowo lekko po gospodarzu (na żywo: seria rzutów karnych z meczu)
     let gd = w.gd, gg = w.gg;
-    if (gd === gg) { if (los(0, 1) < 0.52) gd++; else gg++; }
+    if (gd === gg) { if (naZywo && live!.karne) { if (live!.karne === "dom") gd++; else gg++; } else if (los(0, 1) < 0.52) gd++; else gg++; }
     p.gd = gd; p.gg = gg; cos = true;
     if ((p.a === s.mojKlub || p.b === s.mojKlub)) {
       const uSiebie = p.a === s.mojKlub, moje = uSiebie ? gd : gg, ich = uSiebie ? gg : gd;
+      // łatka 1.13: mecz pucharu juniorów w statystykach juniorów (gole, asysty, noty — jak mecz ligi; na żywo z protokołu)
+      { const rw = s.kluby[uSiebie ? p.b! : p.a]?.nazwa ?? "rywal"; statystykiMeczuJun(s, puchar.kat, uSiebie ? w.gd : w.gg, uSiebie ? w.gg : w.gd, rw, uSiebie, naZywo ? live : undefined); if (s.meczeJun?.[0]) s.meczeJun[0].puchar = puchar.nazwa; }
       const awans = moje > ich;
       s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🏆 ${puchar.nazwa}: ${moje}:${ich} ${zKlubem(s.kluby[uSiebie ? p.b! : p.a]?.nazwa ?? "rywalem")} — ${awans ? "awans dalej!" : "odpadli."}` });
     }
@@ -273,9 +287,10 @@ function wpis(s: StanGry, z: Zawodnik, kat: KatJun) {
 /** Łowca N17: wyjściowa jedenastka kategorii. U-17 gra swoim składem; U-19 — starsi (+ najwyżej tylu młodszych z U-17,
  *  ilu brakuje do jedenastki), więc ten sam 14-latek nie zbiera statystyk w obu ligach naraz (wpis() kasował je przy każdej zmianie kategorii). */
 export function xiJun(s: StanGry, kat: KatJun): Zawodnik[] {
-  const sk = skladJun(s, s.mojKlub, kat);
+  const naKadrze = (z: Zawodnik) => !!s.niedostepni?.[z.id]?.startsWith("powołanie"); // łatka 1.13: junior na zgrupowaniu kadry nie gra w lidze juniorów
+  const sk = skladJun(s, s.mojKlub, kat).filter((z) => !naKadrze(z));
   if (kat !== "U19") return sk.slice(0, 11);
-  const u17 = new Set(skladJun(s, s.mojKlub, "U17").slice(0, 11).map((z) => z.id));
+  const u17 = new Set(skladJun(s, s.mojKlub, "U17").filter((z) => !naKadrze(z)).slice(0, 11).map((z) => z.id));
   const starsi = sk.filter((z) => !u17.has(z.id));
   return [...starsi, ...sk.filter((z) => u17.has(z.id))].slice(0, 11);
 }

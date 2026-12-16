@@ -1,10 +1,11 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
+import { wyczyscPamiecModulow } from "../engine/resetModulow";
 import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { migrujNapisy } from "../engine/napisKoszulki";
 import { zarejestrujMenedzera } from "../engine/kreatorMenedzera";
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
 import { rozstrzygnijKolnierzeSwiata } from "./kolnierzeSwiata";
-import { stanKlubowUefa } from "../engine/klubyUefa/rynek";
+import { stanKlubowUefa, wczytajDaneRynkuUefa } from "../engine/klubyUefa/rynek";
 import { migrujPrzepisyPzpn } from "../engine/przepisyPzpn/typy";
 import { migrujSklepKibica } from "../engine/sklepKibica";
 import { migrujSponsoring } from "../engine/generatorSponsorow";
@@ -50,6 +51,7 @@ import { migrujPoprawkiGracza } from "../engine/poprawkiGracza/migracja";
 import { zapewnijPrzynaleznosc } from "../engine/generatorPrzynaleznosci";
 import { wczytajPrzynaleznosc } from "../data/przynaleznosc";
 import { wczytajFlagiKibicow } from "../engine/flagiRealne";
+import { przygotujUefa } from "../engine/generatorPucharowEuropejskich/most";
 import { migrujRynekTr } from "../engine/rynekTransferowy/stan";
 import { migrujKadryLim } from "../engine/kadryLimity/zgloszenie";
 import { poprawCelDlugo } from "../engine/celeZarzadu";
@@ -144,11 +146,13 @@ async function usun(k: string): Promise<void> {
   await idb("readwrite", (st) => st.delete(k));
 }
 
-/** Dane gry w osobnych częściach paczki (przynależność klubów, prawdziwe flagi kibiców) — silnik używa ich synchronicznie,
- *  więc MUSZĄ być wczytane przed nową grą i przed wczytaniem zapisu (App.tsx czeka na nie poza menu). Trzy próby. */
+/** Dane gry w osobnych częściach paczki (przynależność klubów, prawdziwe flagi kibiców, silnik i kadry pucharów europejskich,
+ *  prawdziwi zawodnicy klubów UEFA dla rynku transferowego)
+ *  — silnik używa ich synchronicznie, więc MUSZĄ być wczytane przed nową grą i przed wczytaniem zapisu (App.tsx czeka na nie
+ *  poza menu). Dzięki temu przebieg gry nie zależy od tego, co wcześniej działo się w tej sesji aplikacji. Trzy próby. */
 export async function wczytajDaneGry(): Promise<void> {
   for (let i = 0; ; i++) {
-    try { await Promise.all([wczytajPrzynaleznosc(), wczytajFlagiKibicow()]); return; }
+    try { await Promise.all([wczytajPrzynaleznosc(), wczytajFlagiKibicow(), przygotujUefa(), wczytajDaneRynkuUefa()]); return; }
     catch (e) { if (i >= 2) throw e; await new Promise((r) => setTimeout(r, 400 * (i + 1))); }
   }
 }
@@ -291,6 +295,7 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
 }
 
 function przygotuj(s: StanGry): StanGry {
+  wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
   // (wcześniej wyjątek → null → „brak zapisu” → nowa gra i autozapis nadpisywał karierę).
   // czasy kroków tylko pod profilem (scripts/stabilnosc/profil-wczytania.ts ustawia globalThis.__dzCzasyMigracji)

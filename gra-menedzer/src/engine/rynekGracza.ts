@@ -19,7 +19,7 @@ export function ofertyRynkuGracza(s: StanGry, dzienny = false) {
     const dzis = s.licznikDni ?? 0;
     for (const o of s.oferty) o.odDnia ??= dzis;
     const stare = s.oferty.filter((o) => dzis - (o.odDnia ?? dzis) > 14);
-    for (const o of stare.slice(0, 2)) { const z = s.zawodnicy[o.zawodnikId]; if (z) wiadomosc(s, `⌛ Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} za ${imieINazwisko(z)} wygasła bez odpowiedzi.`); }
+    for (const o of stare.slice(0, 2)) { const z = s.zawodnicy[o.zawodnikId]; if (z) wiadomosc(s, `⌛ Oferta ${dopKlubu(s.kluby[o.klubId]?.nazwa ?? "klubu")} za ${bierOsoby(z)} wygasła bez odpowiedzi.` /* audyt 45 pkt 10: biernik */); }
     if (stare.length) s.oferty = s.oferty.filter((o) => !stare.includes(o));
   }
   const moj = s.kluby[s.mojKlub]; if (!moj || !oknoOtwarte(s)) return;

@@ -4,6 +4,7 @@ import type { Klub } from "./types";
 import { dopMiasta, maskuj } from "./generatorKibicow/tekst";
 import { realnaPrzyspiewka } from "./generatorKibicow/doping";
 import { Los } from "./generatorKibicow/los";
+import { przyNowejGrze } from "./resetModulow";
 
 const WULGARNE = /\b(s?kurw\w*|chuj\w*|huj\w*|wy?pierd\w*|spierd\w*|pierd\w*|jeb\w*|zajeb\w*|wyjeb\w*|pojeb\w*|pizd\w*|cip\w*|dziwk\w*|cwel\w*|pedał\w*|pedal\w*|ciot\w*|kutas\w*|fiut\w*|dup[aąey]\w*|szmat\w*|gówn\w*|gown\w*|sraj\w*|srać\w*)/giu;
 /** Wulgaryzmy wykropkowane: „k…a" (pierwsza i ostatnia litera). */
@@ -17,6 +18,7 @@ const dla = (k: Klub) => PRZYSPIEWKI[k.nazwa]?.przyspiewki ?? [];
 
 /** Przyśpiewka pasująca do chwili: na rywala (derby/kosa), zgodowa, albo doping/okrzyk/miasto. Zwraca tekst ocenzurowany lub null. */
 const _ostatnie = new Map<string, Set<string>>();
+przyNowejGrze(() => _ostatnie.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (niedawne przyśpiewki)
 export function przyspiewka(k: Klub, rywal: Klub, o: { derby: boolean; zgoda: boolean; wynik: number }): string | null {
   // tylko przyśpiewki dopuszczone przez filtr treści generatora kibiców (bez przemocy, polityki, obelg etnicznych
   // i homofobicznych, bez urwanych fragmentów); „na rywala” — wyłącznie te o DZISIEJSZYM rywalu; wulgaryzmy k***a
