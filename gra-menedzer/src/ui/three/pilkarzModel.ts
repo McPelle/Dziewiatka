@@ -21,7 +21,9 @@ import { starzenieCiala, wiekDomyslny, wiekZRejestru } from "../../engine/genera
 import { koloryButow, korkiDlaRoli, materialButa, materialyPodeszwy, przebudujButy, type RodzajKorkow } from "./korki3d"; // prawdziwe korki: cholewka, podeszwa z kołkami, getr na bucie
 import { materialSkarpety, kolorSkarpety3d, skarpetyDomyslne, OBREB_GETRA_GLSL, OBREB_GETRA_VERT } from "./skarpety3d"; // łatka 1.4: getry cięte nad kostką + skarpety antypoślizgowe
 import { hakKoszulki, hakSpodenek, materialTermo, materialRekawic, materialLajkr, ciecieLajkr, kolorLamowki, type BieliznaPostaci } from "./bielizna3d"; // łatka 1.6.2: brzegi rękawa/nogawki, termo, lajkry, golf
-import { klipStudia } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
+import { klipStudia, kontaktKlipu } from "./ruchStudio"; // studio ruchu (scripts/studio-ruchu): leniwie ładowane klipy z mocapu i modelu biomechanicznego
+import { lustrzanyKlip, ustawSzkieletWzorcowy } from "./ruch3d/lustroKlipow";
+import { cechyRigu, najlepszaChwila, wybierzWariant } from "./ruch3d/dopasowanieRuchu"; // łatka 1.7: dopasowanie ruchu przy wejściu w akcję i powrocie do biegu // łatka 1.7: lustrzane klipy (lewonożni) zamiast odbicia postaci
 
 let gltf: GLTF | null = null;
 let gltfCywil: GLTF | null = null;
@@ -75,7 +77,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
-        przytnijKlipy(g); try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } gltf = g; ok(true);
+        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } gltf = g; ok(true);
         try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
       }, () => ok(false));
     } catch { ok(false); }
@@ -119,6 +121,11 @@ export interface Rig {
    *  falowanie koszulki (x — czas, y — amplituda [m]) jako uniform shadera. */
   /** Sylwetka z budowy ciała (sylwetka3d.ts): skala, bezwładność (ciężsi wolniej ruszają), wyskok do główki. */ syl?: Sylwetka;
   wysilek?: number; oddechF?: number; wydechy?: number; pozOdd?: THREE.Vector3; vOdd?: number; falowanie?: { value: THREE.Vector2 };
+  /** Silnik ruchu 1.7: punkt, na który patrzy głowa (zwykle pozycja piłki — referencja, bez kopiowania), wygładzone kąty
+   *  spojrzenia, waga, kierunek „twarzy” w układzie kości głowy; wagi biegu tyłem i kroków w miejscu przy obrocie; bardzo blisko kamery (IK stóp na telefonie). */
+  patrz?: THREE.Vector3; glY?: number; glP?: number; wPatrz?: number; przodGlowy?: THREE.Vector3; wTyl?: number; wObr?: number; bardzoBlisko?: boolean; /** przesunięcie fazy LOD */ lodOff?: number; /** śledzony zawodnik (ruch3d/sledzenie): pełna jakość animacji bez względu na odległość */ priorytet?: boolean;
+  /** Warstwa górna (łatka 1.7): poza górnej połowy ciała na tę klatkę (np. "radosc" — cieszynka w biegu), klip warstwy i jej waga */
+  gornaPoza?: string; gornaKlip?: string; gornaCel?: string; wGora?: number;
 }
 
 /** Hasz osoby (FNV-1a, bez znaku: `>>>`) — ten sam dla portretu i postaci 3D we wszystkich scenach. */
@@ -191,7 +198,7 @@ const _H = new THREE.Vector3(), _K = new THREE.Vector3(), _A = new THREE.Vector3
 /** IK stóp (foot locking): w staniu i wolnym ruchu stopa dotykająca murawy zostaje w miejscu w świecie, a biodro–kolano–kostka
  *  dopasowują się analitycznym IK dwóch kości (kolano w stronę bieguna z animacji). Gdy stopa odjedzie > 0,28 m — „krok” (nowa blokada). */
 function stopyIK(r: Rig) {
-  if (!r.stopyIK || !r.blisko || r.jednorazowa || !r.g || oszczednosc >= 1) { r.lockStopy = undefined; return; }
+  if (!r.stopyIK || !r.blisko || r.jednorazowa || !r.g || oszczednosc >= 2 || (oszczednosc === 1 && !r.bardzoBlisko)) { r.lockStopy = undefined; return; }
   const wBieg = (r.akcje.trucht?.getEffectiveWeight() ?? 0) + (r.akcje.sprint?.getEffectiveWeight() ?? 0) + (r.akcje.biegTylem?.getEffectiveWeight() ?? 0);
   if (wBieg > 0.45) { r.lockStopy = undefined; return; }
   r.korzen.updateMatrixWorld(true);
@@ -266,17 +273,59 @@ function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }) {
   m.customProgramCacheKey = () => poprzKlucz() + "|fal";
 }
 
+const _qGl = new THREE.Quaternion(), _qW = new THREE.Quaternion(), _qR = new THREE.Quaternion(), _qP = new THREE.Quaternion(), _qI = new THREE.Quaternion(), _vGl = new THREE.Vector3(), _vKier = new THREE.Vector3(), _vAkt = new THREE.Vector3();
+/** Obrót kości w świecie o część `w` obrotu `R` (lokalnie: qp⁻¹ · R^w · q_świat). */
+function obrocWSwiecie(k: THREE.Object3D, R: THREE.Quaternion, w: number) {
+  if (!k.parent) return;
+  _qP.identity().slerp(R, w); k.parent.getWorldQuaternion(_qI); k.getWorldQuaternion(_qW);
+  k.quaternion.copy(_qI.invert().multiply(_qP).multiply(_qW)); k.updateMatrixWorld(true);
+}
+/** Głowa patrzy na piłkę (silnik ruchu 1.7): kąty spojrzenia w układzie postaci z limitami (szyja ±75° w bok, −43°…+23° w pionie),
+ *  wygładzone jak ruch sakkadowy (szybko, bez skoków), rozdzielone na szyję (40%) i głowę. Obrót liczony w świecie z kierunku
+ *  „twarzy” kości głowy (zapamiętanego w pozie spoczynkowej) — bez założeń o osiach rigu. W akcjach (strzał, parada…) głowę
+ *  prowadzi klip; daleko od kamery — wyłączone (oszczędność). */
+function patrzGlowa(r: Rig, dt: number) {
+  const cel = r.patrz, head = r.kosci.head, neck = r.kosci.neck_01, fwd = r.przodGlowy;
+  const lustro = r.korzen.scale.x < 0;
+  const wc = cel && !r.jednorazowa && r.blisko && oszczednosc < 2 && !lustro ? 1 : 0;
+  r.wPatrz = lustro ? 0 : (r.wPatrz ?? 0) + (wc - (r.wPatrz ?? 0)) * (1 - Math.exp(-dt * 5));
+  if (r.wPatrz < 0.02 || !cel || !head || !neck || !fwd || !r.g) return;
+  neck.updateWorldMatrix(true, true);
+  head.getWorldPosition(_vGl); r.g.getWorldQuaternion(_qGl);
+  _vKier.subVectors(cel, _vGl).applyQuaternion(_qI.copy(_qGl).invert()); // kierunek do celu w układzie postaci
+  const yaw = Math.max(-1.3, Math.min(1.3, Math.atan2(_vKier.x, _vKier.z))), pit = Math.max(-0.75, Math.min(0.4, Math.atan2(_vKier.y, Math.hypot(_vKier.x, _vKier.z))));
+  const kS = 1 - Math.exp(-dt * 9);
+  r.glY = r.glY == null ? yaw : r.glY + (yaw - r.glY) * kS; r.glP = r.glP == null ? pit : r.glP + (pit - r.glP) * kS;
+  _vKier.set(Math.sin(r.glY) * Math.cos(r.glP), Math.sin(r.glP), Math.cos(r.glY) * Math.cos(r.glP)).applyQuaternion(_qGl); // pożądany kierunek w świecie
+  const w = r.wPatrz * 0.85;
+  head.getWorldQuaternion(_qW); _vAkt.copy(fwd).applyQuaternion(_qW).normalize();
+  obrocWSwiecie(neck, _qR.setFromUnitVectors(_vAkt, _vKier), 0.4 * w);
+  head.getWorldQuaternion(_qW); _vAkt.copy(fwd).applyQuaternion(_qW).normalize();
+  obrocWSwiecie(head, _qR.setFromUnitVectors(_vAkt, _vKier), w);
+}
+
 /** Jedna klatka postaci: animacja (mixer) + gesty sceny. Wołane przy rysowaniu, więc działa też tam, gdzie scena nie woła animuj().
  *  Daleko od kamery mikser liczony rzadziej (co 2.–3. klatkę) — mniej pracy procesora na iPhonie przy ~100 postaciach. */
+/** Licznik kosztu szkieletów (studio meczu, łatka 1.7): łączny czas klatkaRig [ms], liczba przeliczeń i pominięć (LOD). */
+export const statRigow = { ms: 0, n: 0, pominiete: 0 };
 export function klatkaRig(r: Rig, cam?: THREE.Camera) {
+  const t0 = performance.now(), n0 = statRigow.n;
+  klatkaRigW(r, cam);
+  statRigow.ms += performance.now() - t0; if (statRigow.n === n0) statRigow.pominiete++;
+}
+function klatkaRigW(r: Rig, cam?: THREE.Camera) {
   const t = performance.now() / 1000, dtR = Math.min(0.1, Math.max(0, t - (r.ost || t))); r.ost = t;
   r.dtZal = (r.dtZal ?? 0) + dtR * (r.skalaCzasu ?? 1);
   if (cam && r.g) {
     r.klatkaNr = (r.klatkaNr ?? 0) + 1;
-    const d2 = r.g.getWorldPosition(_poz).distanceToSquared(cam.position); r.blisko = d2 < 38 * 38;
-    const [d3, d2p] = OSZCZ_ODL[oszczednosc]; const co = d2 > d3 * d3 ? 3 : d2 > d2p * d2p ? 2 : 1;
-    if (co > 1 && r.klatkaNr % co !== 0 && r.dtZal < 0.15) return;
+    // odległość „ekranowa”: przy zbliżeniu obiektywu (TV, powtórka) postać jest większa w kadrze — liczy się jak bliższa (łatka 1.7)
+    const zoom = (cam as THREE.PerspectiveCamera).isPerspectiveCamera ? cam.projectionMatrix.elements[5] / 3.27 : 1;
+    const d2 = r.g.getWorldPosition(_poz).distanceToSquared(cam.position) / Math.max(0.3, zoom * zoom); r.blisko = d2 < 38 * 38 || !!r.priorytet; r.bardzoBlisko = d2 < 22 * 22 || !!r.priorytet;
+    const [d3, d2p] = OSZCZ_ODL[oszczednosc]; const co = r.priorytet ? 1 : d2 > d3 * d3 ? 3 : d2 > d2p * d2p ? 2 : 1;
+    // przesunięcie fazy LOD per postać: dalekie szkielety liczą się w różnych klatkach (równy koszt klatki, bez skoków co 3. klatkę)
+    if (co > 1 && (r.klatkaNr + (r.lodOff ??= Math.floor(r.tempo * 997) % 6)) % co !== 0 && r.dtZal < 0.15) return;
   }
+  statRigow.n++;
   const dtF = Math.min(0.5, r.dtZal); // pełny upływ czasu (do 0,5 s) — faza kroku liczona z przebytej drogi, nawet przy kilku FPS
   const dt = Math.min(0.15, r.dtZal); r.dtZal = 0;
   if (r.gen) fazaKroku(r, dtF);
@@ -326,6 +375,7 @@ export function klatkaRig(r: Rig, cam?: THREE.Camera) {
   ruchWtorny(r, dt, r.jednorazowa ? 0 : r.akcje.stoi?.getEffectiveWeight() ?? 0);
   for (const [k, q] of r.postawa) k.quaternion.multiply(q); // indywidualna postawa (korekty sceny, np. skręt głowy)
   stopyIK(r);
+  patrzGlowa(r, dt);
   const c = r.cele; if (!c || !r.g || (!c.r && !c.l)) { ograniczKorekty(r, dt); return; }
   r.korzen.updateMatrixWorld(true); r.g.getWorldQuaternion(_qGr);
   for (const st of ["r", "l"] as const) {
@@ -651,6 +701,9 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   }
   postawa.push(...postawaSylwetki(korzen, syl)); // masywni: ramiona lekko odwiedzione od tułowia
   const zapK = KOSCI_DYN.map((n) => kosci[n]).filter(Boolean) as THREE.Object3D[];
+  // kierunek „twarzy” (przód postaci, +Z) w układzie kości głowy — do patrzenia na piłkę (patrzGlowa)
+  let przodGlowy: THREE.Vector3 | undefined;
+  if (kosci.head) { g.updateMatrixWorld(true); const qh = kosci.head.getWorldQuaternion(new THREE.Quaternion()), qg = g.getWorldQuaternion(new THREE.Quaternion()); przodGlowy = new THREE.Vector3(0, 0, 1).applyQuaternion(qg).applyQuaternion(qh.invert()).normalize(); }
   const bind = new Map<THREE.Object3D, THREE.Quaternion>(zapK.map((k) => [k, k.quaternion.clone()]));
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
@@ -663,7 +716,7 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
     if (matSpod) hakSpodenek(matSpod, kolorLamowki(o.spodenki, o.dodatek, o.koszulka));
     g.userData.bielizna = { lajkry: o.lajkry, ciecie: ciecieLajkr(o.lajkryDlugie ? "spodnie" : "krotkie", h0), termo: o.termo, termoTyp } satisfies BieliznaPostaci;
   }
-  const rig: Rig = { syl, gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr, skarpety: matSkarpet, skarpetyWKolorGetra: !!matSkarpet && skarp.kolor.toLowerCase() === o.getry.toLowerCase() }, falowanie };
+  const rig: Rig = { przodGlowy, syl, gen, faza: ((h0 >>> 9) % 1000) / 1000, czesci, korzen, mixer, akcje, lustro: false, kosci, ost: 0, tempo: styl.tempo, postawa, g, styl, zapK, zapQ: zapK.map((k) => k.quaternion.clone()), bind, stroj: { kosz: matKosz, spod: matSpod, getry: matGetry, nr: matNr, skarpety: matSkarpet, skarpetyWKolorGetra: !!matSkarpet && skarp.kolor.toLowerCase() === o.getry.toLowerCase() }, falowanie };
   let pierwsza: THREE.Object3D | null = null;
   korzen.traverse((x) => { if (!pierwsza && (x as THREE.SkinnedMesh).isSkinnedMesh) pierwsza = x; });
   if (pierwsza) { let klatka = -1; (pierwsza as THREE.Object3D).onBeforeRender = (rend, _s, cam) => { const f = rend.info.render.frame; if (f !== klatka) { klatka = f; klatkaRig(rig, cam); } }; }
@@ -684,8 +737,35 @@ const rampa = (x: number, a: number, b: number) => Math.min(1, Math.max(0, (x - 
  *  w mikserze” (prawda dla każdego grającego klipu), więc blokowało to KAŻDĄ zmianę wag lokomocji (postać biegła w pozie „stoi”). */
 const trwaFade = (a: THREE.AnimationAction) => (a as unknown as { _weightInterpolant: unknown })._weightInterpolant != null;
 
+/** Chwila kontaktu z piłką [s] w klipach generatora (te same wartości co zamach w Mecz3D) — start akcji przesunięty dopasowaniem
+ *  ruchu jest zwalniany tak, żeby kontakt wypadł w tej samej chwili co dotąd (piłka rusza zgodnie z nogą). */
+const KONTAKT_GEN: Record<string, number> = { strzal: 0.43, podanie: 0.4, glowka: 0.33, aut: 0.5, wybicie: 0.42, podanieGorne: 0.42, przyjecieKlatka: 0.3, przyjecieUdo: 0.3, przyjeciePodeszwa: 0.25 };
+/** Dopasowanie ruchu przy wejściu w akcję z biegu: start klipu z chwili o ułożeniu nóg najbliższym obecnemu (do 0,15 s). */
+function wejscieWAkcje(r: Rig, a: THREE.AnimationAction, klip: string) {
+  const baza = klip.replace(/@lustro$/, ""), kc = KONTAKT_GEN[baza] ?? kontaktKlipu(baza); if (!kc) return;
+  const f = cechyRigu(r.korzen); if (!f) return;
+  const w = najlepszaChwila(a.getClip(), f, 0, Math.min(0.15, kc * 0.35), 0.6); if (!w || w[0] < 0.02) return;
+  a.time = w[0]; a.timeScale = (kc - w[0]) / kc;
+}
+/** Dopasowanie ruchu przy powrocie z akcji do lokomocji: faza kroku zgodna z ostatnią pozą akcji (bez „nożyc”). */
+function powrotDoBiegu(r: Rig, n: string) {
+  const a = r.akcje[n]; if (!a || !V_PROJ[n]) return;
+  const f = cechyRigu(r.korzen); if (!f) return;
+  const w = najlepszaChwila(a.getClip(), f); if (w) r.faza = w[0] / a.getClip().duration;
+}
+
+/** Akcja z lustrzanym klipem (nazwa + "@lustro"), dokładana do rigu przy pierwszym użyciu; undefined — brak szkieletu wzorcowego. */
+function akcjaLustrzana(r: Rig, klip: string): string | undefined {
+  const n = klip + "@lustro"; if (r.akcje[n]) return n;
+  const zr = r.akcje[klip], lc = lustrzanyKlip(zr.getClip()); if (!lc) return undefined;
+  const a = r.mixer.clipAction(lc); a.setLoop(zr.loop, zr.repetitions); a.clampWhenFinished = zr.clampWhenFinished; r.akcje[n] = a;
+  return n;
+}
+
 /** Steruje animacją: poza jednorazowa (strzał, parada…) albo mieszanie stoi/trucht/sprint wg prędkości (m/s). */
 export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro = false) {
+  // przyjęcie piłki klatką w biegu: tylko górna połowa ciała (warstwa), nogi biegną dalej — bez zatrzymania „w klipie”
+  if (poza === "przyjecieKlatka" && (v > 2.5 || (r.gornaCel === "przyjecieKlatka" && (r.wGora ?? 0) > 0.5)) && r.gen && !r.jednorazowa) { r.gornaPoza = "przyjecieKlatka"; poza = "bieg"; }
   let klip = POZA_KLIP[poza];
   if (klip === "parada" && r.akcje.paradaL) klip = lustro ? "paradaP" : "paradaL"; // parada z upadkiem w obie strony (osobne klipy zamiast lustra)
   if (klip === "paradaL" || klip === "paradaP") { // parada niska / wysoka (wysokość strzału ustawia scena: g.userData.paradaWysoka)
@@ -693,25 +773,35 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
   }
   if (klip === "radosc" && r.styl && r.jednorazowa !== klip) { const k2 = CIESZYNKI[r.styl.cieszynka % CIESZYNKI.length]; if (r.akcje[k2]) klip = k2; }
   klip = klipStudia(r, poza, klip, lustro, v) ?? klip; // wariant ze studia ruchu (DNA osoby), gdy paczka już wczytana
+  // lewonożni — lustrzany strzał/podanie; parada bez osobnych klipów stron — lustro wg strony. Łatka 1.7: lustrzany KLIP
+  // (ruch kości lewej strony na prawej, ruch3d/lustroKlipow) zamiast odbicia całej postaci — numer na plecach się nie odwraca
+  // krótkie podanie po ziemi w biegu (scena: g.userData.obieNogi): noga wg dopasowania ruchu — ta, która jest wolna w tej fazie kroku
+  if (klip && r.jednorazowa && r.jednorazowa !== klip && r.jednorazowa.replace(/@lustro$/, "") === klip) klip = r.jednorazowa; // trwająca akcja zostaje w wybranym wariancie (klip / lustro)
+  else if (klip && r.akcje[klip] && /^podanie/.test(klip) && r.g?.userData.obieNogi && v > 1) {
+    const m = akcjaLustrzana(r, klip), f = m ? cechyRigu(r.korzen) : null;
+    const w = m && f ? wybierzWariant([r.akcje[klip].getClip(), r.akcje[m].getClip()], f, r.styl?.lewonozny ? 1 : 0, 0.15, 0.6) : null;
+    if (w) klip = w.i ? m! : klip;
+  } else if (klip && r.akcje[klip] && ((lustro && klip === "parada" && !r.akcje.paradaL) || (r.styl?.lewonozny && /^(strzal|podanie)/.test(klip)))) klip = akcjaLustrzana(r, klip) ?? klip;
   if (klip && r.akcje[klip]) {
     if (r.jednorazowa !== klip) {
       // płynne przejście: pozy sceniczne (rozmowa, szatnia) przenikają się dłużej niż akcje meczowe
       const fade = KLIPY_SCEN.includes(klip) || klip === "siedzi" || klip === "klaszcze" ? 0.45 : klip === "radosc" || klip === "lezy" ? 0.25 : 0.14;
-      const a = r.akcje[klip]; a.reset(); a.setEffectiveWeight(1); a.fadeIn(fade); a.play();
+      const a = r.akcje[klip]; a.reset(); a.timeScale = 1; a.setEffectiveWeight(1); a.fadeIn(fade); a.play();
+      if (!r.jednorazowa && v > 1 && a.loop === THREE.LoopOnce) wejscieWAkcje(r, a, klip);
       if (r.jednorazowa && r.akcje[r.jednorazowa]) r.akcje[r.jednorazowa].fadeOut(fade);
       for (const n of LOKO) r.akcje[n]?.fadeOut(fade);
       for (const n of ["przyspieszenie", "hamowanie"]) if (r.auto?.n === n) { r.akcje[n]?.fadeOut(fade); r.auto = undefined; }
       r.jednorazowa = klip;
-      r.korzen.scale.x = (lustro && klip === "parada" && !r.akcje.paradaL) || (r.styl?.lewonozny && /^(strzal|podanie)/.test(klip)) ? -1 : 1; // lewonożni — lustrzany strzał/podanie
     }
   } else {
     if (r.jednorazowa) {
-      r.akcje[r.jednorazowa]?.fadeOut(0.2); r.jednorazowa = undefined; r.korzen.scale.x = 1;
+      r.akcje[r.jednorazowa]?.fadeOut(0.2); r.jednorazowa = undefined;
       // wraca tylko klip dominujący wg prędkości (reszta z wagą 0) — bez mieszanki trzech klipów po każdym podaniu
       const dom = v < 1.25 ? "stoi" : v < 5.25 ? "trucht" : "sprint";
+      if (r.gen && v > 0.5) powrotDoBiegu(r, v < 2.3 ? "chod" : dom);
       for (const n of r.gen ? LOKO : ["stoi", "trucht", "sprint", "biegTylem"]) { const a = r.akcje[n]; if (!a) continue; a.enabled = true; a.play(); a.stopFading(); if (n === dom) { a.setEffectiveWeight(1); a.fadeIn(0.2); } else a.setEffectiveWeight(0); }
     }
-    if (r.gen) { lokomocjaGen(r, v, dt); return; }
+    if (r.gen) { lokomocjaGen(r, v, dt); warstwaGorna(r, dt); return; }
     // wagi biegu: 0–2,5 m/s stoi→trucht, 3,5–7 m/s trucht→sprint; tempo kroku rośnie z prędkością
     const wT = Math.min(1, Math.max(0, v / 2.5)), wS = Math.min(1, Math.max(0, (v - 3.5) / 3.5));
     // bieg tyłem: własny klip (krótkie kroki, ugięte kolana) zamiast truchtu
@@ -724,7 +814,34 @@ export function animujModel(r: Rig, poza: string, v: number, dt: number, lustro 
     if (r.akcje.sprint) r.akcje.sprint.timeScale = Math.max(0.6, Math.min(1.6, v / 6.5)) * r.tempo;
     if (r.akcje.stoi) r.akcje.stoi.timeScale = r.tempo;
   }
-  void dt; // czas animacji liczy klatkaRig() przy rysowaniu
+  warstwaGorna(r, dt);
+}
+
+/** Warstwa górnej połowy ciała (łatka 1.7): klip akcji ograniczony do tułowia, rąk i głowy, nakładany na lokomocję — nogi dalej
+ *  biegną swoim cyklem (np. cieszynka w biegu: pięść, ręce w górę). Mikser uśrednia wagi, więc waga warstwy ×4 daje ~80% górnego
+ *  klipu na górze ciała i 0% na nogach (nogi nie mają ścieżek w klipie warstwy). Scena ustawia r.gornaPoza co klatkę. */
+const KOSCI_GORY = /^(spine_02|spine_03|clavicle_|upperarm_|lowerarm_|hand_|neck_01|head)/;
+const pamiecGory = new WeakMap<THREE.AnimationClip, THREE.AnimationClip>();
+const GORA_CIESZYNKI: Record<string, string> = { radosc: "radosc", radoscPiesc: "radoscPiesc", radoscSamolot: "radoscSamolot", radoscSkok: "radoscPiesc", radoscKolana: "radosc" };
+function warstwaGorna(r: Rig, dt: number) {
+  const chce = !r.jednorazowa && r.gornaPoza ? r.gornaPoza : undefined; r.gornaPoza = undefined;
+  if (chce && chce !== r.gornaCel) {
+    let baza = chce === "radosc" && r.styl ? CIESZYNKI[r.styl.cieszynka % CIESZYNKI.length] : chce; baza = GORA_CIESZYNKI[baza] ?? baza;
+    const zr = r.akcje[baza]?.getClip() ?? r.akcje.radosc?.getClip();
+    if (zr) {
+      const n = zr.name + "@gora";
+      if (!r.akcje[n]) { let c = pamiecGory.get(zr); if (!c) { c = new THREE.AnimationClip(n, zr.duration, zr.tracks.filter((t) => KOSCI_GORY.test(t.name))); pamiecGory.set(zr, c); } r.akcje[n] = r.mixer.clipAction(c); if (!/^radosc/.test(baza)) { r.akcje[n].setLoop(THREE.LoopOnce, 1); r.akcje[n].clampWhenFinished = true; } }
+      if (r.gornaKlip && r.gornaKlip !== n) r.akcje[r.gornaKlip]?.stop();
+      const a = r.akcje[n]; if (r.gornaKlip !== n || a.loop === THREE.LoopOnce || !a.isRunning()) { const w0 = r.gornaKlip === n ? a.getEffectiveWeight() : 0; a.reset(); a.setEffectiveWeight(w0); a.play(); }
+      r.gornaKlip = n; r.gornaCel = chce;
+    }
+  }
+  if (!chce) r.gornaCel = undefined;
+  if (!r.gornaKlip) return;
+  const cel = chce ? 1 : 0; r.wGora = (r.wGora ?? 0) + (cel - (r.wGora ?? 0)) * (dt > 0 ? 1 - Math.exp(-dt / 0.15) : 0);
+  const a = r.akcje[r.gornaKlip];
+  if (r.wGora < 0.01 && !chce) { a?.stop(); r.gornaKlip = r.gornaCel = undefined; r.wGora = 0; return; }
+  a?.setEffectiveWeight(4 * r.wGora);
 }
 
 /** Lokomocja z klipów generatora: stoi → chód → trucht → sprint (wagi z prędkości), bieg tyłem, krok dostawny (ruch w bok
@@ -734,21 +851,28 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
   const A = r.akcje, g = r.g;
   r.vAkt = v;
   // kierunek ruchu względem twarzy i prędkość kątowa (z pozycji/obrotu postaci między wywołaniami)
-  let bok = 0, om = 0;
+  let bok = 0, prz = 1, om = 0, dObr = 0;
   if (g && dt > 0) {
     g.getWorldPosition(_pl);
     if (r.pozPop) {
       _pd.subVectors(_pl, r.pozPop); _pd.y = 0; const d = _pd.length();
-      if (d > 1e-4) { const ry = g.rotation.y; bok = (_pd.x * Math.cos(ry) - _pd.z * Math.sin(ry)) / d; } // +1: w lewo postaci (+X modelu)
-      // faza kroku z przebytej drogi (długość cyklu klipu × skala postaci): stopa w podporze stoi na murawie przy każdym FPS i tempie meczu
-      if (d < 1.5 && !r.jednorazowa) r.faza = ((r.faza ?? 0) + d / Math.max(0.4, (r.Lkroku ?? 2.2) * (g.scale.y || 1))) % 1;
+      if (d > 1e-4) { const ry = g.rotation.y; bok = (_pd.x * Math.cos(ry) - _pd.z * Math.sin(ry)) / d; prz = (_pd.x * Math.sin(ry) + _pd.z * Math.cos(ry)) / d; } // bok +1: w lewo postaci (+X modelu); prz +1: do przodu
       let dr = g.rotation.y - (r.rotPop ?? g.rotation.y); dr = Math.atan2(Math.sin(dr), Math.cos(dr)); om = dr / dt;
+      // obrót w miejscu (łatka 1.7): stopy drobią w rytmie obrotu (łuk stopy ~0,3 m na radian) zamiast obrotu „kartonu” na sztywnych nogach
+      dObr = (1 - rampa(v, 0.5, 1.3)) * Math.min(Math.abs(dr), 0.3) * 0.3;
+      // faza kroku z przebytej drogi (długość cyklu klipu × skala postaci): stopa w podporze stoi na murawie przy każdym FPS i tempie meczu
+      if (d < 1.5 && !r.jednorazowa) r.faza = ((r.faza ?? 0) + (d + dObr) / Math.max(0.4, (r.Lkroku ?? 2.2) * (g.scale.y || 1))) % 1;
     }
     (r.pozPop ??= new THREE.Vector3()).copy(_pl); r.rotPop = g.rotation.y;
   }
   const k = dt > 0 ? 1 - Math.exp(-dt / 0.18) : 0; // wygładzenie wag pomocniczych (bez przeskoków)
-  const tyl = !!r.wstecz && !!A.biegTylem;
-  const celBok = !tyl && v > 0.5 && v < 3.2 && A.krokBocznyL ? rampa(Math.abs(bok), 0.62, 0.86) : 0;
+  // kierunek ruchu względem ciała — ciągłe mieszanie (łatka 1.7): przód / bok / tył z wygładzonymi wagami zamiast przełącznika
+  const celTyl = A.biegTylem && v > 0.45 && v < 5.2 ? Math.max(r.wstecz ? 1 : 0, rampa(-prz, 0.3, 0.75)) : 0;
+  r.wTyl = (r.wTyl ?? 0) + (celTyl - (r.wTyl ?? 0)) * k;
+  const wTyl = r.wTyl, tyl = wTyl > 0.5;
+  const celObr = A.krokBocznyL ? (1 - rampa(v, 0.6, 1.4)) * rampa(Math.abs(om), 0.7, 2.2) * Math.sign(om || 1) : 0;
+  r.wObr = (r.wObr ?? 0) + (celObr - (r.wObr ?? 0)) * (dt > 0 ? 1 - Math.exp(-dt / 0.12) : 0);
+  const celBok = v > 0.35 && v < 3.8 && A.krokBocznyL ? rampa(Math.abs(bok), 0.55, 0.86) * (1 - rampa(v, 3.2, 3.8)) * (1 - wTyl) : 0;
   r.wBok = (r.wBok ?? 0) + (celBok * Math.sign(bok || 1) - (r.wBok ?? 0)) * k;
   const celLuk = !tyl && v > 4.5 && A.sprintLukL ? rampa(Math.abs(om) * v, 2.5, 5.5) * Math.sign(om || 1) : 0;
   r.wLuk = (r.wLuk ?? 0) + (celLuk - (r.wLuk ?? 0)) * k;
@@ -765,15 +889,17 @@ function lokomocjaGen(r: Rig, v: number, dt: number) {
   // wagi bazowe: 0,15–0,8 m/s stoi→chód, 1,9–2,7 chód→trucht, 4,2–6 trucht→sprint
   const wSt = 1 - rampa(v, 0.15, 0.8), wCh = rampa(v, 0.15, 0.8) * (1 - rampa(v, 1.9, 2.7)), wTr = rampa(v, 1.9, 2.7) * (1 - rampa(v, 4.2, 6)), wSp = rampa(v, 4.2, 6);
   const z = Math.min(1, Math.max(0, r.zmeczenie ?? 0, r.styl?.ciezkosc ?? 0)), bk = Math.abs(r.wBok ?? 0), lk = Math.abs(r.wLuk ?? 0), gk = r.wGk ?? 0;
-  const ruch = 1 - wSt, reszta = (1 - bk) * (1 - wAuto);
+  const ruch = 1 - wSt, reszta = (1 - bk) * (1 - wAuto), przod = 1 - wTyl;
+  // kroki w miejscu przy obrocie: część wagi stania przechodzi na krok dostawny w stronę obrotu (faza z łuku stóp, dObr)
+  const wo = Math.abs(r.wObr ?? 0) * wSt * (1 - wAuto), stWaga = wSt * (1 - wAuto) - wo;
   const ws: Record<string, number> = {
-    stoi: wSt * (1 - gk) * (1 - wAuto), bramkarzGotowy: wSt * gk * (1 - wAuto),
-    chod: tyl ? 0 : wCh * reszta * (A["chod@zmeczony"] ? 1 - z : 1), "chod@zmeczony": tyl ? 0 : wCh * reszta * z,
-    trucht: tyl ? 0 : wTr * reszta * (A["trucht@zmeczony"] ? 1 - z : 1), "trucht@zmeczony": tyl ? 0 : wTr * reszta * z,
-    sprint: tyl ? 0 : wSp * reszta * (1 - lk) * (A["sprint@zmeczony"] ? 1 - z : 1), "sprint@zmeczony": tyl ? 0 : wSp * reszta * (1 - lk) * z,
-    sprintLukL: tyl ? 0 : wSp * reszta * Math.max(0, r.wLuk ?? 0), sprintLukP: tyl ? 0 : wSp * reszta * Math.max(0, -(r.wLuk ?? 0)),
-    krokBocznyL: ruch * Math.max(0, r.wBok ?? 0) * (1 - wAuto), krokBocznyP: ruch * Math.max(0, -(r.wBok ?? 0)) * (1 - wAuto),
-    biegTylem: tyl ? ruch * (1 - wAuto) : 0,
+    stoi: stWaga * (1 - gk), bramkarzGotowy: stWaga * gk,
+    chod: przod * wCh * reszta * (A["chod@zmeczony"] ? 1 - z : 1), "chod@zmeczony": przod * wCh * reszta * z,
+    trucht: przod * wTr * reszta * (A["trucht@zmeczony"] ? 1 - z : 1), "trucht@zmeczony": przod * wTr * reszta * z,
+    sprint: przod * wSp * reszta * (1 - lk) * (A["sprint@zmeczony"] ? 1 - z : 1), "sprint@zmeczony": przod * wSp * reszta * (1 - lk) * z,
+    sprintLukL: przod * wSp * reszta * Math.max(0, r.wLuk ?? 0), sprintLukP: przod * wSp * reszta * Math.max(0, -(r.wLuk ?? 0)),
+    krokBocznyL: ruch * Math.max(0, r.wBok ?? 0) * (1 - wAuto) + wo * ((r.wObr ?? 0) > 0 ? 1 : 0), krokBocznyP: ruch * Math.max(0, -(r.wBok ?? 0)) * (1 - wAuto) + wo * ((r.wObr ?? 0) < 0 ? 1 : 0),
+    biegTylem: ruch * wTyl * (1 - wAuto),
   };
   for (const [n, w] of Object.entries(ws)) { const a = A[n]; if (!a) continue; if (a.getEffectiveWeight() !== w && !trwaFade(a)) a.setEffectiveWeight(w); }
   if (A.stoi) A.stoi.timeScale = r.tempo; if (A.bramkarzGotowy) A.bramkarzGotowy.timeScale = r.tempo;

@@ -28,7 +28,9 @@ await p.reload({ timeout: 180000 });
 const ok = await szybkiMecz(p, { log }).catch(async (e) => { await p.screenshot({ path: path.join(WY, "blad_startu.png") }).catch(() => {}); bledy.push(String(e).slice(0, 200)); return false; });
 const w = { data: new Date().toISOString(), profil: PR, dt: DT, bledy };
 if (ok) {
-  await p.getByText("1×").first().click({ timeout: 5000 }).catch(() => {});
+  await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" })); await p.waitForTimeout(800); // płótno w widoku: poza ekranem scena nie rysuje (IntersectionObserver)
+    await p.getByText("1×").first().click({ timeout: 15000 }).catch(() => {});
+    await p.evaluate(() => document.querySelector("canvas")?.scrollIntoView({ block: "start" }));
   await p.waitForTimeout(8000);
   const probki = await p.evaluate((ms) => new Promise((r) => { const out = []; const t0 = performance.now();
     const f = () => { const x = window.__studio.ruch?.(); if (x) out.push(x); if (performance.now() - t0 < ms) requestAnimationFrame(f); else r(out); }; requestAnimationFrame(f); }), SEK * 1000);
