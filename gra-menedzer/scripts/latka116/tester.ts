@@ -47,9 +47,10 @@ for (const zak of zakladki) {
 ok(kwotaSkrot(6030000) === "6,03 mln zł" && kwotaSkrot(-12000) === "−12 tys. zł" && czytaj("src/ui/ds/ekrany.tsx").includes('from "./kwota"'), "kwotaSkrot w jednym miejscu (ds/kwota), ds/ekrany ją re-eksportuje");
 
 console.log("\nC. Nagłówki okien z systemu wizualnego");
-for (const f of ["src/ui/EdytorZawodnika.tsx", "src/ui/ZapiszGre.tsx", "src/ui/KapitanowieWybor.tsx", "src/ui/EdytorKlubu.tsx", "src/ui/herbWlasny/PanelHerbuWlasnego.tsx"]) {
+for (const f of ["src/ui/EdytorZawodnika.tsx", "src/ui/ZapiszGre.tsx", "src/ui/KapitanowieWybor.tsx", "src/ui/EdytorKlubu.tsx", "src/ui/herbWlasny/PanelHerbuWlasnego.tsx", "src/ui/KartaDnia.tsx", "src/ui/wizerunek/EdytorKadru.tsx"]) {
   const t = czytaj(f); ok(/<NaglowekArkusza\b[^>]*onZamknij=/.test(t) && !/style=\{st\.tytul\}>/.test(t), `${path.basename(f)}: NaglowekArkusza z zamknięciem`);
 }
+ok(/<NaglowekArkusza\b[^>]*nadtytul="Stałe fragmenty gry"[^>]*onZamknij=/.test(czytaj("src/ui/Sklad.tsx")), "Skład: okno wykonawcy stałych fragmentów z NaglowekArkusza");
 ok(/<KartaWyboru\b/.test(czytaj("src/ui/PucharEkran.tsx")), "Puchary: wejście do pucharów europejskich jako KartaWyboru");
 
 console.log("\nD. Stadiony 3D — dachy, duże areny, kolizje");

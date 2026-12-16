@@ -9,7 +9,8 @@ import { fmtData } from "../engine/dzien";
 import { rywaleSparingowi, zaplanujSparing } from "../engine/okres";
 import { FOKUSY, INTENSYWNOSCI, KATALOG, opisAkt, planNa, powielTygodniowo, propozycjaSparingu, zaplanuj, type Aktywnosc, type RodzajAkt } from "../engine/planDnia";
 import type { Intensywnosc, StanGry, Trening } from "../engine/types";
-import { CZCIONKA, K, st } from "./styl";
+import { K, st } from "./styl";
+import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
 import { zl } from "./format";
 import { ZaproszeniaSparingu } from "./ZaproszeniaSparingu";
@@ -47,8 +48,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: "90%" }]}>
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }}>
-            <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 12, letterSpacing: 0.6, fontFamily: CZCIONKA }}>{DZ[data.getDay()].toUpperCase()}</Text>
-            <Text style={[st.tytul, { fontSize: 20 }]}>📅 {fmtData(data)}</Text>
+            <NaglowekArkusza ikona="📅" nadtytul={DZ[data.getDay()]} tytul={fmtData(data)} onZamknij={onClose} />
             <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
               <Text style={st.naglowek}>W tym dniu</Text>
               {(() => { try { const p = pogodaDniaKlubu(s, s.mojKlub, data); return <Text style={[st.maly, { marginBottom: 2 }]}>{p.ikona} {p.tMin}…{p.tMax}°C, {p.nazwa}</Text>; } catch { return null; } })()}

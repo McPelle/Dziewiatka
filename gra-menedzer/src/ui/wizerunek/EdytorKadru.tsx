@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Image, Modal, PanResponder, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { K, st, web } from "../styl";
+import { NaglowekArkusza } from "../ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { analizujKolory, KADR } from "./kolory";
 import { doKwadratu, jpegDoMalego } from "./jpegMaly";
 import { dodajRekordWizerunku, TEKST_PRYWATNOSCI } from "./index";
@@ -71,7 +72,7 @@ export function EdytorKadru({ zrodlo, tytul, onGotowe, onAnuluj }: { zrodlo: str
     <Modal visible transparent animationType="fade" onRequestClose={onAnuluj}>
       <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.72)", justifyContent: "center", alignItems: "center", padding: 12 }}>
         <ScrollView style={{ maxWidth: 420, width: "100%" }} contentContainerStyle={[st.karta, { alignItems: "center" }]}>
-          <Text style={[st.tytul, { fontSize: 18, marginBottom: 6 }]}>{tytul ?? "📷 Kadr zdjęcia"}</Text>
+          <View style={{ alignSelf: "stretch" }}><NaglowekArkusza ikona="📷" nadtytul="Zdjęcie" tytul={(tytul ?? "Kadr zdjęcia").replace(/^📷\s*/, "")} onZamknij={onAnuluj} /></View>
           <View {...pan.panHandlers} style={[{ width: P, height: P, overflow: "hidden", borderRadius: 12, backgroundColor: "#808080" }, web({ cursor: "grab", touchAction: "none", userSelect: "none" })]}>
             <Image source={{ uri: zrodlo }} resizeMode="stretch"
               style={{ position: "absolute", width: iw, height: ih, left: P / 2 + kadr.x * P - iw / 2, top: P / 2 + kadr.y * P - ih / 2, transform: [{ rotate: `${kadr.obrot}deg` }] }} />

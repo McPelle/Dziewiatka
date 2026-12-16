@@ -25,6 +25,7 @@ import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 import { etapUrazu } from "../engine/urazy";
 import { TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
+import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
 import { kolorOceny, OcenaOVR, PlakietkaPoz, PustyStan, Sekcja, Zakladki } from "./komponenty";
 import { NaglowekZakladki } from "./ds/ekrany";
@@ -272,7 +273,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <View style={st.zaslona}>
           <View style={[st.arkusz, { maxHeight: "80%" }]}>
             <ScrollView contentContainerStyle={{ padding: 18 }}>
-              <Text style={st.tytul}>Wykonawca: {sfg === "karne" ? "rzuty karne" : sfg === "wolne" ? "rzuty wolne" : "rzuty rożne"}</Text>
+              <NaglowekArkusza ikona="🎯" nadtytul="Stałe fragmenty gry" tytul={`Wykonawca: ${sfg === "karne" ? "rzuty karne" : sfg === "wolne" ? "rzuty wolne" : "rzuty rożne"}`} onZamknij={() => setSfg(null)} />
               <Pressable style={[st.przyciskMaly, { alignItems: "center", marginVertical: 8, borderColor: M.akcent }]} onPress={() => { if (sfg) ustawWykonawca(s, sfg, null); setSfg(null); odswiez(); }}>
                 <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Auto (najlepszy dostępny)</Text>
               </Pressable>
