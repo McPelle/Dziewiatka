@@ -1,7 +1,7 @@
 {
   "numer": "1.8",
   "data": "16.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Stadion brzmi jak trzeba: kameralna klasa C, pełna Ekstraklasa, europejskie noce i derby — słychać kopnięcia, słupek, siatkę i gwizdek, a kibice reagują na okazje, gole i faule",
     "Dźwięk podąża za piłką i kamerą: im bliżej akcji, tym głośniej",
@@ -11,6 +11,18 @@
     "Lajkry, krótkie i długie, zawsze w kolorze spodenek, a koszulka termoaktywna zawsze w kolorze koszulki"
   ],
   "historia": [
+    {
+      "numer": "1.8",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Stadion brzmi jak trzeba: kameralna klasa C, pełna Ekstraklasa, europejskie noce i derby — słychać kopnięcia, słupek, siatkę i gwizdek, a kibice reagują na okazje, gole i faule",
+        "Dźwięk podąża za piłką i kamerą: im bliżej akcji, tym głośniej",
+        "Nowy komentarz zgrany z akcją na boisku — komentator się nie powtarza, odmienia nazwiska i pamięta dublety",
+        "W ustawieniach wybierasz komentarz: napisy, głos, oba albo wyłączony, do tego tempo głosu i przycisk „Posłuchaj” (domyślnie czytelne napisy)",
+        "Grafika meczu sama dobiera jakość do telefonu lub komputera i zapamiętuje ją na kolejne mecze",
+        "Lajkry, krótkie i długie, zawsze w kolorze spodenek, a koszulka termoaktywna zawsze w kolorze koszulki"
+      ]
+    },
     {
       "numer": "2.0.1",
       "data": "16.12.2026",
