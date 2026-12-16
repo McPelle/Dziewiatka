@@ -90,13 +90,13 @@ export function pilkaRozgrywek(t: TozsamoscPilki, gosp: GospodarzPilki = {}): Pi
   if (d) {
     const m = markaPilki(d.producent, gosp);
     return { id: d.id, nazwa: `${m.nazwa} ${d.model} — ${dopisek(t, d)}`, marka: { id: m.id, nazwa: m.nazwa }, model: d.model, wzor: d.wzor, barwy: d.barwy, zimowa: d.zimowa, zimowaProducenta: d.zimowaProducenta,
-      oficjalna: d.id !== "neutralna" && d.pewnosc !== "brak źródła" || d.id === "3liga", pewnosc: d.pewnosc, napis: d.napis, baza: d.barwy.baza, pas1: d.barwy.p1, pas2: d.barwy.p2, szwy: d.barwy.linia };
+      oficjalna: d.id !== "neutralna" && d.pewnosc !== "niepotwierdzone" || d.id === "3liga", pewnosc: d.pewnosc, napis: d.napis, baza: d.barwy.baza, pas1: d.barwy.p1, pas2: d.barwy.p2, szwy: d.barwy.linia };
   }
   const m = markaPilki("gospodarz", gosp);
   const [p1, p2, p3] = BARWY_GOSPODARZA[fnv(`pilka:${m.id}:${gosp.nazwa ?? "?"}`) % BARWY_GOSPODARZA.length];
   const barwy: BarwyPilki = { baza: "#f4f4f4", p1, p2, p3, linia: "#9a9ca3", znak: "#111111" };
   return { id: `gospodarz:${m.id}`, nazwa: `${m.nazwa} Mecz — ${dopisek(t, null)}`, marka: { id: m.id, nazwa: m.nazwa }, model: "Mecz", wzor: "klasyczny", barwy, zimowa: { ...barwy, baza: "#ff7a1a", linia: "#c85a10" }, zimowaProducenta: false,
-    oficjalna: false, pewnosc: "brak źródła", baza: barwy.baza, pas1: p1, pas2: p2, szwy: barwy.linia };
+    oficjalna: false, pewnosc: "niepotwierdzone", baza: barwy.baza, pas1: p1, pas2: p2, szwy: barwy.linia };
 }
 
 /** Barwy na mecz: zimą (śnieg / piłka zimowa ogłoszona przez silnik meczu) — wersja zimowa. */

@@ -2,7 +2,7 @@
 // Każdy wpis: prawdziwy producent (TYLKO klucz do tabeli PRODUCENT_NA_MARKE — nigdy w UI), nasza nazwa modelu, wzór paneli
 // zgodny z prawdziwą piłką sezonu (rysowany proceduralnie: ui/three/pilkaTekstura.ts), barwy z opisu organizatora/producenta,
 // wersja zimowa (gdy producent ją ma — jego barwy; inaczej zimowa wersja gry), pewność i źródło (komentarz, README).
-// Badanie: scratch l1112/badanie.md + pilki.md (stan 16.12.2026). Bez zgadywania: brak źródła → `pewnosc: "brak źródła"` i
+// Badanie: scratch l1112/badanie.md + pilki.md (stan 16.12.2026). Bez zgadywania: brak źródła → `pewnosc: "niepotwierdzone"` i
 // piłka gospodarza (z atestem — Przepisy Gry, Przepis 2) albo neutralna piłka organizatora.
 import type { ProducentPilki } from "./marki";
 
@@ -23,7 +23,7 @@ export type WzorPilki =
   | "odlamki"     // ostre odłamki w trzech barwach (wzór klubowy-meczowy z atestem, IV liga u partnerów technicznych ZPN)
   | "klasyczny";  // klasyczne 32 panele z ciemnymi pięciokątami (piłka gospodarza / neutralna)
 
-export type PewnoscPilki = "potwierdzone" | "prawdopodobne" | "przeciek" | "ostatnia edycja" | "brak źródła";
+export type PewnoscPilki = "potwierdzone" | "prawdopodobne" | "przeciek" | "ostatnia edycja" | "niepotwierdzone";
 
 export interface BarwyPilki { baza: string; p1: string; p2: string; p3: string; linia: string; /** znak marki i napisy */ znak: string }
 export interface PilkaDef {
@@ -54,7 +54,7 @@ export const PILKI: Record<string, PilkaDef> = Object.fromEntries([
   // Betclic 2. Liga: Select Brillant Super FIFA z logo ligi — pgsport.pl („oficjalna piłka 2026/2027”); barwy ligi z emblematu (czerwień/biel)
   P("2liga", "select", "Szlif Liga 2", "szlif", B("#f6f6f6", "#e41c2b", "#aaadb0", "#111111", "#a9a9ad", "#111111"), "prawdopodobne"),
   // Betclic 3. Liga: „oficjalne piłki dostarczane przez PZPN/PLP” — marki nie podano (podręcznik marketingowy PZPN 2025/26)
-  P("3liga", "neutralna", "Liga Centralna", "klasyczny", B("#f6f6f6", "#e51c2b", "#8d191b", "#111111"), "brak źródła"),
+  P("3liga", "neutralna", "Liga Centralna", "klasyczny", B("#f6f6f6", "#e51c2b", "#8d191b", "#111111"), "niepotwierdzone"),
   // ——— ZPN (IV liga i niżej) ———
   // ZZPN: KEEZA Cyclone obowiązkowa od IV ligi do klasy B — zzpn.pl (komunikat 2015, aktualności 2276); barw brak w źródłach
   P("zzpn", "keeza", "Bałtyk", "klasyczny", B("#f6f6f6", "#0f4c9e", "#ffcc00", "#111111"), "potwierdzone"),
@@ -100,7 +100,7 @@ export const PILKI: Record<string, PilkaDef> = Object.fromEntries([
   // CONCACAF: złota piłka z symetrycznymi rombami (umowa 7-letnia od 2024, także przyszłe turnieje kadr) — concacaf.com
   P("CONCACAF", "molten", "Złoty Romb", "romby", B("#e6c35c", "#b8902f", "#ffffff", "#7a5a12", "#b8902f", "#111111"), "potwierdzone"),
   // brak źródła: OFC, młodzieżowe UEFA (U-21/U-19/U-17), MŚ U-20/U-17, turniej olimpijski — neutralna piłka organizatora
-  P("neutralna", "neutralna", "Mecz", "klasyczny", B("#f6f6f6", "#111111", "#7a7d85", "#c8102e"), "brak źródła"),
+  P("neutralna", "neutralna", "Mecz", "klasyczny", B("#f6f6f6", "#111111", "#7a7d85", "#c8102e"), "niepotwierdzone"),
 ].map((p) => [p.id, p]));
 
 /** Barwy piłki gospodarza (rozgrywki bez oficjalnej piłki): stała paleta z ziarna gospodarza. */

@@ -147,7 +147,7 @@ const sprawdzRozgrywke = (t: T, oczPilka: string | null | undefined, kadraLogo?:
   // piłka
   const id = idPilkiRozgrywek(t);
   if (oczPilka !== undefined) spr(id === oczPilka, `${t.klucz}: piłka ${id ?? "gospodarza"} (oczekiwana ${oczPilka ?? "gospodarza"})`);
-  if (id && PILKI[id] && PILKI[id].pewnosc !== "brak źródła") spr(b.oficjalna && b.id === id && !b.id.startsWith("gospodarz"), `${t.klucz}: badanie dało piłkę ${id} — bez zapasowej (${b.id})`);
+  if (id && PILKI[id] && PILKI[id].pewnosc !== "niepotwierdzone") spr(b.oficjalna && b.id === id && !b.id.startsWith("gospodarz"), `${t.klucz}: badanie dało piłkę ${id} — bez zapasowej (${b.id})`);
   // (nazwa rozgrywek w dopisku może zawierać oficjalnego partnera tytularnego ligi, np. „KEEZA 4 Liga ZZPN” — to nazwa ligi, nie piłki)
   spr(!PRAWDZIWE_PILKI.test(b.nazwa.split(" — ")[0]) && !PRAWDZIWE_PILKI.test(b.model) && !PRAWDZIWE_PILKI.test(b.marka.nazwa), `${t.klucz}: nazwa piłki bez prawdziwego producenta/modelu (${b.nazwa})`);
   spr(b.zimowa.baza !== b.barwy.baza || b.zimowaProducenta, `${t.klucz}: piłka ma wersję zimową`);
