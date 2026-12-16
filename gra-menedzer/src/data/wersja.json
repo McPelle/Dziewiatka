@@ -1,14 +1,16 @@
 {
-  "numer": "2.0.1",
+  "numer": "2.0.2",
   "data": "16.12.2026",
-  "wydana": true,
+  "wydana": false,
   "coNowego": [
-    "Zakładka Szatnia: morale, pewność siebie i presja, relacje z kolegami i głosowanie na kapitana",
-    "Rozmowy z trenerem jako pełne scenki — trener pamięta, co mówiłeś, zna wyniki, tabelę, pogodę i Twoje liczby; trener i trenerka mówią poprawną polszczyzną",
-    "Każda rozmowa w grze jest inna: szatnia, konferencje prasowe, zarząd, sponsorzy i szybkie rozmowy w obu karierach nigdy się nie powtarzają",
-    "Mowy trenera przed meczem, w przerwie i po meczu — w karierze zawodnika słyszysz odprawę trenera",
-    "Prośby do trenera (pozycja, rzuty wolne, więcej minut) — rozpatruje je trener, a u menedżera Ty",
-    "Kartki według przepisów PZPN 2026/27, cieszynki i kamizelka GPS z danymi z treningu"
+    "Kontrakty jak w prawdziwej piłce: amatorski, kontraktowy i zawodowy, od 16 lat, maksymalnie na 5 lat (do 18. roku życia — na 3)",
+    "Agent piłkarski: z licencją FIFA albo bez, z prowizją, jakością i umową na najwyżej 2 lata",
+    "Oferty klubów, testy i negocjacje: pensja, długość umowy, odstępne, premie i procent od kolejnej sprzedaży",
+    "Transfery i wypożyczenia tylko w oknach — wypożyczeni wracają do macierzystego klubu",
+    "Ekwiwalent PZPN, rekompensata FIFA za szkolenie i 5% solidarności dla klubów, które wychowały zawodnika",
+    "Spory kontraktowe w Izbie PZPN, giełda plotek i prezentacja nowego klubu po transferze",
+    "Rozmowy z trenerem i zarządem o nowym kontrakcie albo zgodzie na transfer — w karierze zawodnika i menedżera",
+    "Nowa zakładka „Kontrakt” w karierze zawodnika: umowa, agent, oferty i rozliczenia"
   ],
   "historia": [
     {
