@@ -146,6 +146,11 @@ def wykoncz(im, maska, piorko=1.0, wypelnij=True, wyspy=0.01):
     a = np.asarray(im).copy()
     a[..., 3] = np.minimum(a[..., 3], np.asarray(al))
     out = Image.fromarray(a, "RGBA")
+    if wypelnij:  # alfa źródła mogła mieć już wycięte białe pola w środku tarczy — wracają jako biel
+        import os, sys
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../wojewodztwa"))
+        from herby import bez_dziur
+        out = bez_dziur(out)
     bb = out.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
     if bb:
         out = out.crop(bb)

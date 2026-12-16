@@ -14,7 +14,8 @@ Zasady:
   dwie karty: zgoda i układ → układ (słabsza relacja),
 - Wikipedia: typ wg najbliższego słowa kluczowego przed linkiem do klubu w tym samym zdaniu; „zerwana / dawniej / była …”
   → relacja była (z rokiem „do”, jeśli podany); „od 1998” → rok początku,
-- zgoda/układ z danych gry, gdy OBA kluby mają kartę ekipy SO i żadna jej nie wymienia → „była” (nieaktualna w 2026),
+- zgoda/układ/kosa z danych gry, gdy OBA kluby mają prowadzoną kartę ekipy SO i żadna jej nie wymienia → „była” (nieaktualna
+  w 2026; kosy od łatki 1.10 — wcześniej reguła obejmowała tylko zgody i układy),
 - dopasowanie nazwy: pełna nazwa → słowa bez form prawnych i roku → podzbiór słów + miejscowość; kilka klubów o tej
   samej nazwie → to samo województwo co klub odnoszący; nadal niejednoznaczne → pomijamy (raport),
 - rezerwy dziedziczą relacje pierwszej drużyny (REZERWY_SIECI),
@@ -319,7 +320,7 @@ def main():
         if wpisy:
             zrodla[f"{a} | {b}"] = [{k: e[k] for k in ("zr", "strona", "typ", "stan", "url", "odczyt", "od", "do", "sekcja", "uwaga", "data") if e.get(k) is not None} for e in lst]
 
-    # ——— dane gry sprzed sieci: zgody/układy niepotwierdzone przez obie karty SO 2026 → „była” ———
+    # ——— dane gry sprzed sieci: zgody/układy/kosy niepotwierdzone przez obie karty SO 2026 → „była” ———
     jest = {para(r["a"], r["b"]) for r in rel}
     stare = {}
     for r in baza["relacje"]:
@@ -332,6 +333,16 @@ def main():
                 stare.setdefault(para(k, y), "zgoda")
     for pz in baza["przyjaznie"]:
         stare.setdefault(para(pz["a"], pz["b"]), "zgoda")
+    # łatka 1.10: ta sama reguła dla KOS (wcześniej tylko zgody/układy) — stare kosy (m.in. hurtowy import list „kos”
+    # z 2026-11-28), których nie wymienia żadna z dwóch prowadzonych kart 2026, zawyżały liczbę kos (1682 przy 210 zgodach)
+    for r in baza["relacje"]:
+        if r["typ"] == "kosa":
+            stare.setdefault(para(r["a"], r["b"]), "kosa")
+    for k, _, ko in baza["grupy"]:
+        for y in ko:
+            y = re.sub(r"\s*\(.*?\)\s*$", "", y).strip()
+            if y in kluby:
+                stare.setdefault(para(k, y), "kosa")
     n_byle_so = 0
     for p, typ in sorted(stare.items()):
         a, b = p

@@ -1,6 +1,8 @@
 // Generator opraw: rodzaj (wg siły sceny, liczby kibiców w sektorze, pogody i okazji), motyw (herb, rok założenia,
 // przydomek, miasto, region, nazwa klubu, legenda), hasło (hasla.ts), układ barw i pełny opis warstw dla renderera 3D.
-// Każda oprawa ma podpis zapamiętywany w s.oprawyUzyte — klub nigdy nie pokazuje dwa razy tej samej.
+// Każda oprawa ma podpis zapamiętywany w s.oprawyUzyte — klub nigdy nie pokazuje dwa razy tej samej — a od łatki 1.10 także
+// hasz projektu w s.trybunyKibicow.hasze (trybunyKibicow/straznik.ts): żadne dwie oprawy w całej grze nie są identyczne.
+// Skala od małej (malowany transparent w klasie C) do wielkiej (Ekstraklasa, derby, puchary: sektorówka, kartoniada, sztandary).
 import { barwyKlubu } from "../../data/barwy";
 import type { RodzajOprawy, UkladBarw } from "../oprawy";
 import type { Klub, StanGry } from "../types";
@@ -10,6 +12,7 @@ import { barwyMsc, czysc, kolorM, lp } from "./tekst";
 import { tozsamosc, type Motyw, type TozsamoscKlubu } from "./tozsamosc";
 import type { Okazja, OprawaGen, OprawaRender, WarstwaOprawy } from "./typy";
 import { imieINazwisko } from "../odmiana";
+import { haszProjektu, projektZajety, zarezerwujProjekt } from "../trybunyKibicow/straznik";
 
 const duzaL = (t: string) => t[0].toUpperCase() + t.slice(1);
 export const NAZWA_RODZAJU_GEN: Record<RodzajOprawy, string> = {
@@ -139,6 +142,19 @@ function opisOprawy(L: Los, rodzaj: RodzajOprawy, uklad: UkladBarw, kol: string[
   return czysc(`${t}${ok2}.`);
 }
 
+/** Łatka 1.10: skala oprawy — od małej (transparent na płocie w klasie C) do wielkiej (Ekstraklasa, derby, puchary). */
+/** Liczby używane jako szyfry skrajnych ugrupowań (14, 18, 28, 88, 1488…) nigdy nie trafiają do opisu opraw. */
+const bezLiczbZnakow = (n: number) => ([14, 18, 28, 88, 148, 188, 1488].includes(n) ? n + 1 : n);
+export function skalaOprawy(rodzaj: RodzajOprawy, kibice: number, poziom: number, okazja: Okazja["typ"]): NonNullable<OprawaGen["skala"]> {
+  const duzaOkazja = okazja === "derby" || okazja === "puchar" || okazja === "wielki_mecz" || okazja === "mistrzostwo";
+  if (rodzaj === "transparent_malowany" || kibice < 60) return "mała";
+  if (rodzaj === "dwupoziomowa" || ((rodzaj === "sektorowka" || rodzaj === "kartoniada") && kibice >= 2500 && (poziom <= 2 || duzaOkazja))) return "wielka";
+  // mała scena (poniżej ~400 kibiców w sektorze) — mała sektorówka / kilka rac to wciąż oprawa średnia, nie duża
+  if (kibice >= 400 && (rodzaj === "sektorowka" || rodzaj === "kartoniada" || rodzaj === "pirotechniczna" || rodzaj === "folie")) return "duża";
+  return "średnia";
+}
+const NAZWA_ELEMENTU: Record<RodzajOprawy, string> = { sektorowka: "sektorówka", kartoniada: "kartoniada", flagi_na_kijach: "flagi", folie: "folie", transparent_malowany: "transparent", dwupoziomowa: "sektorówka + kartoniada", szaliki: "szaliki", pirotechniczna: "pirotechnika" };
+
 /** Nowa oprawa klubu — deterministyczna z ziarna (klub, sezon, kolejka, licznik opraw) i NIEPOWTARZALNA (podpis w s.oprawyUzyte). */
 export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
   const uzyteL = ((s.oprawyUzyte ??= {})[k.nazwa] ??= []);
@@ -161,11 +177,14 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
     const derbyDoc = o.okazja.typ === "derby";
     const h = haslo(L, o.okazja, sl, { wyjazd: o.sektor === "gosci", tenSamOsrodek: o.tenSamOsrodek, docinki: derbyDoc, pas: ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach", "szaliki"].includes(rodzaj) && L.szansa(0.6), uzyte: new Set(uzyteL.map((x) => x.split("|")[2])) });
     const pirSzansa = rodzaj === "pirotechniczna" ? 1 : tz.sila * (derbyDoc ? 0.55 : o.okazja.typ === "jubileusz" || o.okazja.typ === "awans" || o.okazja.typ === "mistrzostwo" ? 0.45 : o.okazja.typ === "pamiec" ? 0.05 : 0.2);
-    const pir: OprawaRender["pirotechnika"] = L.szansa(pirSzansa) ? { race: Math.max(4, Math.round(Math.min(o.kibice, 6000) / L.int(25, 60))), stroboskopy: tz.sila > 0.4 && L.szansa(0.5), dym: L.szansa(0.5) ? kolorM(kol[0]) : undefined, moment: rodzaj === "pirotechniczna" ? "start" : "koniec", czas: L.int(25, 70) } : undefined;
+    const pir: OprawaRender["pirotechnika"] = L.szansa(pirSzansa) ? { race: bezLiczbZnakow(Math.max(4, Math.round(Math.min(o.kibice, 6000) / L.int(25, 60)))), stroboskopy: tz.sila > 0.4 && L.szansa(0.5), dym: L.szansa(0.5) ? kolorM(kol[0]) : undefined, moment: rodzaj === "pirotechniczna" ? "start" : "koniec", czas: L.int(25, 70) } : undefined;
     const { w, animacja } = warstwy(L, rodzaj, uklad, kol, motyw, h.glowne, tz, o.okazja, o.kibice);
     const podpis = `${rodzaj}|${motyw.opis}|${h.glowne}|${uklad}|${kol.join(",")}|${h.pas ?? ""}`;
     if (uzyte.has(podpis)) continue;
     const gosc = o.sektor === "gosci";
+    const skala = skalaOprawy(rodzaj, o.kibice, k.poziom, o.okazja.typ);
+    const sztandary = (skala === "duża" || skala === "wielka") && L.szansa(skala === "wielka" ? 0.7 : 0.35);
+    const elementy = [NAZWA_ELEMENTU[rodzaj], ...(h.pas && rodzaj !== "transparent_malowany" ? ["transparent"] : []), ...(sztandary ? ["sztandary"] : []), ...(skala === "wielka" && rodzaj !== "flagi_na_kijach" && L.szansa(0.5) ? ["flagi"] : []), ...(pir && rodzaj !== "pirotechniczna" ? ["pirotechnika"] : [])];
     const render: OprawaRender = {
       wersja: 1, miejsce: gosc ? "klatka" : rodzaj === "transparent_malowany" ? "mlyn_srodek" : rodzaj === "dwupoziomowa" ? "cala_trybuna" : "mlyn",
       szer: gosc ? Math.min(20, 6 + Math.sqrt(o.kibice) * 0.5) : rodzaj === "transparent_malowany" ? Math.min(30, 8 + h.glowne.length * 0.4) : Math.min(70, 12 + Math.sqrt(o.kibice) * 0.9),
@@ -173,19 +192,27 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
       warstwy: w, pasDolny: h.pas ? { tekst: h.pas, kolor: kontrast(kol[1]), tlo: kol[1] } : undefined, pirotechnika: pir, animacja,
       czas: rodzaj === "transparent_malowany" ? 1500 : rodzaj === "pirotechniczna" ? (pir?.czas ?? 40) : L.int(90, 240), podpis,
     };
+    const hp = haszProjektu({ rodzaj, motyw: motyw.opis, haslo: h.glowne, uklad, kolory: kol, pasDolny: h.pas, render, herbKlubu: w.some((x) => x.typ === "herb" || (x.typ === "kartony" && x.wzor === "herb")) ? k.nazwa : undefined, pirotechnika: !!pir, elementy });
+    if (projektZajety(s, hp)) continue; // taki projekt był już gdzieś w grze (inny klub, inny sezon) — szukamy innego
+    const sztTekst = sztandary ? L.jeden([" Po bokach sektora sztandary na masztach w barwach klubu.", " Przy płocie powiewają sztandary z herbem i rokiem założenia."]) : "";
     wynik = {
+      hasz: hp, skala, elementy,
       id: podpis, klub: k.nazwa, rodzaj, motyw: `${motyw.emoji} ${motyw.opis}`, haslo: h.glowne, uklad, okazja: o.okazja.opis, kolory: [kol[0], kol[1]], herb: motyw.ksztalt === "herb",
       sezon: s.sezon, pirotechnika: !!pir, obrazliwa: false, rywalKolory: o.okazja.typ === "zgoda" ? barwyKlubu(o.rywal.nazwa) : undefined,
-      opis: opisOprawy(L, rodzaj, uklad, kol, motyw, h.glowne, h.pas, pir, o.okazja, o.kibice, gosc),
+      opis: opisOprawy(L, rodzaj, uklad, kol, motyw, h.glowne, h.pas, pir, o.okazja, o.kibice, gosc) + sztTekst,
       render, okazje: [o.okazja.typ], docinka: h.docinka || undefined, pasDolny: h.pas, motywy: [motyw],
     };
   }
-  if (!wynik) { // awaryjnie (setki opraw tego klubu): numerowany malowany transparent
-    const n = uzyteL.length + 1, kol = [kolKlubu[0], kolKlubu[1]];
+  if (!wynik) { // awaryjnie (setki opraw tego klubu): numerowany malowany transparent — numer aż do wolnego projektu w całej grze
+    const kol = [kolKlubu[0], kolKlubu[1]];
+    let n = uzyteL.length + 1;
+    const projekt = (nr: number) => haszProjektu({ rodzaj: "transparent_malowany", motyw: "nr", haslo: `${tz.K} — oprawa nr ${nr}`, uklad: "srodek", kolory: kol, pirotechnika: false, herbKlubu: k.nazwa });
+    while (projektZajety(s, projekt(n))) n++;
     const tekst = `${tz.K} — oprawa nr ${n}`;
     wynik = { id: `nr${n}|${k.nazwa}`, klub: k.nazwa, rodzaj: "transparent_malowany", motyw: "🧣 kibic z szalikiem nad głową", haslo: tekst, uklad: "srodek", okazja: o.okazja.opis, kolory: [kol[0], kol[1]], herb: false, sezon: s.sezon, pirotechnika: false,
-      opis: `Malowany transparent „${tekst}”.`, okazje: [o.okazja.typ], motywy: [], render: { wersja: 1, miejsce: "mlyn_srodek", szer: 14, wys: 1.6, warstwy: [{ typ: "tlo", uklad: "srodek", kolory: kol }, { typ: "napis", tekst, x: 0.5, y: 0.5, wys: 0.42, kolor: "#ffffff", czcionka: "pismo" }], animacja: "statyczna", czas: 1500, podpis: `nr${n}` } };
+      opis: `Malowany transparent „${tekst}”.`, okazje: [o.okazja.typ], motywy: [], hasz: projekt(n), skala: "mała", elementy: ["transparent"], render: { wersja: 1, miejsce: "mlyn_srodek", szer: 14, wys: 1.6, warstwy: [{ typ: "tlo", uklad: "srodek", kolory: kol }, { typ: "napis", tekst, x: 0.5, y: 0.5, wys: 0.42, kolor: "#ffffff", czcionka: "pismo" }], animacja: "statyczna", czas: 1500, podpis: `nr${n}` } };
   }
+  if (wynik.hasz) zarezerwujProjekt(s, wynik.hasz);
   uzyteL.push(wynik.id);
   if (uzyteL.length > 400) s.oprawyUzyte[k.nazwa] = uzyteL.slice(-400);
   return wynik;

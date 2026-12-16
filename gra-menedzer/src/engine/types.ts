@@ -295,6 +295,7 @@ export interface Wynik {
   kara?: number; // kara dyscyplinarna Twojego klubu za kartki w tym meczu (zł, PZPN)
   anulowany?: boolean; // wynik anulowany (drużyna wycofana w rundzie jesiennej) — nie liczy się do tabeli
   walkower?: boolean; // wynik zweryfikowany jako walkower (bez protestu do Wydziału Gier)
+  karne?: [number, number]; // puchar: seria rzutów karnych (trafione gospodarzy, gości) — gd/gg mają wtedy +1 dla zwycięzcy serii (puchar.ts)
   staty?: { pos: [number, number]; strz: [number, number]; celne: [number, number]; rozne: [number, number]; xg?: [number, number]; faule?: [number, number]; spalone?: [number, number]; slupki?: [number, number]; obronione?: [number, number] }; // statystyki meczu (posiadanie %, strzały, celne, rożne, xG, faule, spalone, słupki, obrony)
   sedzia?: { glowny: string; styl: "łagodny" | "normalny" | "surowy"; asystenci: string[]; techniczny?: string; var: boolean; avar: boolean; klasa?: string; varSedzia?: string; avarSedzia?: string; fifa?: boolean; real?: boolean; region?: string }; // obsada sędziowska meczu (PZPN): komplet + uprawnienia/klasa + VAR/AVAR; realni na szczeblu centralnym
   oceny?: { id: string; ocena: number }[]; // oceny Twoich zawodników w tym meczu (Mecze → relacja)
@@ -560,7 +561,7 @@ export interface StanGry {
   znaniZawodnicy?: string[]; // kadra przy ostatniej prezentacji (do wykrywania nowych)
   prognoza?: import("./pogoda").Prognoza; // prognoza pogody na mecz tej kolejki
   ziarnoPogody?: string; // ziarno generatora pogody (engine/generatorPogody) — stała historia pogody kariery
-  wedrujacaOprawa?: import("./oprawy").WedrujacaOprawa; // biało-czerwona oprawa z orłami krążąca po klubach
+  wedrujacaOprawa?: import("./trybunyKibicow/typy").WedrujacaOprawa; // łatka 1.10: wędrująca oprawa „Do boju Polsko” (własny projekt) — przechodzi przez zgody i układy, historia trasy
   trudnosc?: string; // poziom trudności (engine/trudnosc): latwy | sredni | trudny | bardzoTrudny | legendarny (dawny „normalny” = sredni)
   trudnoscKariery?: import("./trudnosc/stan").StanTrudnosci; // historia poziomu: start, obniżenia, jeden zapis, pamięć kibiców
   osiagniecia?: Record<string, number>; // id osiągnięcia → sezon odblokowania
@@ -718,6 +719,9 @@ export interface StanGry {
   sztabWolni?: Pracownik[]; // rynek wolnych specjalistów sztabu (bez klubu) — zatrudniasz stąd, odchodzący tu wracają
   personel?: import("./generatorSztabu/typy").StanPersonelu; // pełny sztab i personel klubu gracza (generatorSztabu): każda osoba z atrybutami, licencją, umową i smaczkami
   trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
+  ludzieSwiata?: import("./ludzieSwiata/typy").StanLudziSwiata; // łatka 1.6.7: trwali ludzie wokół klubów i miast (kibice, ultrasi, stewardzi, policja, dziennikarze, prezesi) — starzeją się jak piłkarze
+  trybunyKibicow?: import("./trybunyKibicow/typy").StanTrybun; // łatka 1.10: hasze projektów opraw (unikalność w całej grze), rejestr zdarzeń i kar, sankcje UEFA, ostatnie oprawy
+  kibiceRelacje?: import("./kibiceRelacje/typy").StanKibiceRelacji; // łatka 1.9: relacje kibiców pierwszych drużyn — recydywa kar w sezonie, transfery do klubów z kosą, liczniki meczów
   sedziowie?: Sedziowie; // kadra sędziowska świata: realna (szczebel centralny) + generowana regionalna (wg PZPN)
   superpuchar?: { sezon: number; zwyciezca: string; przegrany: string; wynik: string }; // ostatni Superpuchar Polski (mistrz vs zdobywca PP)
   superpucharMecz?: { sezon: number; dom: string; gosc: string; data: string }; // Superpuchar z udziałem klubu gracza — czeka na rozegranie na żywo (lipiec; engine/superpucharNaZywo.ts)

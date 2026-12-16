@@ -12,6 +12,7 @@ import { silaKlubu } from "./swiat";
 import { dateKolejki, kalendarzSzczebla } from "./kalendarz";
 import { obsadaMiedzynarodowa } from "../data/sedziowie";
 import { obsadaUefa, opisObsadyUefa } from "./generatorSedziow/uefa";
+import { kibiceUefa } from "./trybunyKibicow/uefa";
 import type { Europa, EuroRywal, MeczLigowy, StanGry } from "./types";
 import { przytnijSkrzynke } from "./skrzynka";
 
@@ -242,6 +243,11 @@ export function rundaEuropy(s: StanGry): { rozegrano: boolean; wynik?: string } 
   e.przeciwnikDane = dane;
   const finalowy = etap.typ === "final";
   const mecz = finalowy ? symulujFinal(s, klubR) : symulujDwumecz(s, klubR);
+  { // łatka 1.10: kibice w pucharach — kary UEFA, częściowe zamknięcie trybuny, zakaz wyjazdu (oba tryby, wspólny moduł)
+    const mn = s.kluby[s.mojKlub]?.nazwa ?? "";
+    const nogi: [string | undefined, string | undefined][] = finalowy ? [[undefined, s.mojKlub]] : [[s.mojKlub, undefined], [undefined, s.mojKlub]];
+    nogi.forEach(([d, g], i) => { for (const t of kibiceUefa(s, { id: `${e.rozgrywki}|${etap.nazwa}|${i}`, dom: d, gosc: g, domNazwa: d ? mn : klubR.nazwa, goscNazwa: g ? mn : klubR.nazwa, final: finalowy, pirotechnika: true })) wiadomosc(s, t); });
+  }
   const nagroda = nagrodaEtapu(e.rozgrywki, etap);
   s.kluby[s.mojKlub].kasa += nagroda;
   s.kluby[s.mojKlub].renoma = Math.min(1, s.kluby[s.mojKlub].renoma + 0.01);

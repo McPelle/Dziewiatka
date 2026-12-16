@@ -34,6 +34,7 @@ import { KRAJE } from "./wspolczynniki";
 import { MIN_MIEJSC, kategoriaStadionu, karaPirotechnika, pauzaZaZolta, varWMeczu, wymaganaKategoria, ZASADY_MECZU } from "./regulamin";
 import { fmtEur, zl } from "./premie";
 import { finalSezonu, finalyGeneratora } from "./terminy";
+import { kibiceUefa, rejestrujPirotechnikeUefa, zakazWyjazduUefa } from "../trybunyKibicow/uefa"; // łatka 1.10: kary UEFA, zamknięte trybuny, zakaz wyjazdów
 import { terminyZgloszen, zglosKadre, zgloszony } from "./kadra";
 import { przedMeczemUefa } from "./przedmeczowe";
 import { asystentMeczu } from "../generatorTaktyki"; // asystent AUTO na mecz UEFA
@@ -150,7 +151,8 @@ function silnikGry(s: StanGry): Silnik {
   return {
     graj: (m, sz, k) => (sz.mojKlub && (m.d === sz.mojKlub || m.g === sz.mojKlub) && s.kluby[s.mojKlub] ? grajGracza(s, sz, m, k) : undefined),
     sila: (k) => { const id = idGry(k); return id && s.kluby[id] ? silaKlubu(s, id) : undefined; },
-    poMeczu: (m, sz) => { if (m.d.startsWith("pl:") || m.g.startsWith("pl:")) { otoczenie(s, sz, m); m20MeczUefaTla(s, [idGry(m.d), idGry(m.g)], m.r, ETAPY_ELIM.includes(m.e), m.id); } }, // mlodziezowiec20: minuty polskich klubów AI
+    poMeczu: (m, sz) => { if (m.d.startsWith("pl:") || m.g.startsWith("pl:")) { otoczenie(s, sz, m);
+      for (const t of kibiceUefa(s, { id: m.id, dom: idGry(m.d), gosc: idGry(m.g), domNazwa: sz.uczestnicy[m.d]?.nazwa ?? m.d, goscNazwa: sz.uczestnicy[m.g]?.nazwa ?? m.g, final: m.e === "F" })) wiad(s, t); /* łatka 1.10: kibice w pucharach (kary UEFA, sankcje) */ m20MeczUefaTla(s, [idGry(m.d), idGry(m.g)], m.r, ETAPY_ELIM.includes(m.e), m.id); } }, // mlodziezowiec20: minuty polskich klubów AI
     kadra: (k, sz) => kadraDoSkladu(s, sz, k),
   };
 }
@@ -195,11 +197,14 @@ function otoczenie(s: StanGry, sz: SezonUefa, m: MeczU) {
   }
   if (!m.sedzia) { const o = sedziaUefa(sz, m); if (o) m.sedzia = `${imieINazwisko(o.glowny)} (${o.kraj})${o.var ? " · VAR" : ""}`; }
   // pirotechnika kibiców polskiego klubu (Aneks A Regulaminu Dyscyplinarnego UEFA) — kara dla klubu, którego kibice odpalili
-  if (!m.pirotechnika && R() < 0.2) {
-    const pl = m.d.startsWith("pl:") ? m.d : m.g; const odp = 2 + Math.floor(R() * 14), rz = R() < 0.4 ? 1 + Math.floor(R() * 3) : 0;
+  const plK = m.d.startsWith("pl:") ? m.d : m.g;
+  if (!m.pirotechnika && !(plK === m.g && zakazWyjazduUefa(s, idGry(plK) ?? "")) && R() < 0.2) { // łatka 1.10: kibice z zakazem wyjazdu UEFA nie odpalają rac w sektorze gości
+    const pl = plK; const odp = 2 + Math.floor(R() * 14), rz = R() < 0.4 ? 1 + Math.floor(R() * 3) : 0;
     const recydywa = Object.values(sz.mecze).some((x) => x !== m && x.pirotechnika && (x.d === pl || x.g === pl));
     m.pirotechnika = karaPirotechnika(m.r, odp, rz, recydywa);
-    if (pl === sz.mojKlub && s.kluby[s.mojKlub]) { const kara = zl(m.pirotechnika); s.kluby[s.mojKlub].kasa -= kara; wiad(s, `🔥 Kara UEFA za pirotechnikę (${odp} rac${rz ? `, ${rz} rzucone przedmioty` : ""}${recydywa ? ", recydywa +50%" : ""}): ${fmtEur(m.pirotechnika)} (${kara.toLocaleString("pl-PL")} zł).`); }
+    const idPl = idGry(pl), kl = idPl ? s.kluby[idPl] : undefined;
+    if (kl && idPl) { const kara = rejestrujPirotechnikeUefa(s, idPl, `${m.d}|${m.g}`, m.pirotechnika); kl.kasa -= kara; // łatka 1.10: zdarzenie i kara w rejestrze (także kluby AI)
+      if (pl === sz.mojKlub) wiad(s, `🔥 Kara UEFA za pirotechnikę (${odp} rac${rz ? `, ${rz} rzucone przedmioty` : ""}${recydywa ? ", recydywa +50%" : ""}): ${fmtEur(m.pirotechnika)} (${kara.toLocaleString("pl-PL")} zł).`); }
   }
 }
 
@@ -395,7 +400,8 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   try { generujKonferencje(s, my, oni, false, w); } catch { /* konferencja UEFA */ }
   const kl = s.kluby[moj]; kl.renoma = Math.min(1, kl.renoma + (my > oni ? 0.004 : my === oni ? 0.002 : 0.001));
   if (s.zaufanieKibicow != null) s.zaufanieKibicow = Math.max(0, Math.min(100, s.zaufanieKibicow + (my > oni ? 2 : my < oni ? -1 : 0)));
-  if (!uSiebie && m.e !== "F") { const kr = klubPoId(rk); const pojR = kr?.pojemnosc ?? s.kluby[rywId]?.pojemnosc ?? 20000; const sektor = Math.ceil(pojR * ZASADY_MECZU.sektorGosci); const jedzie = Math.min(sektor, Math.round(sektor * (0.3 + Math.random() * 0.7))); wiad(s, `🚌 Wyjazd kibiców: ${jedzie.toLocaleString("pl-PL")} ${odmSlowo(jedzie, "fan", "fanów", "fanów")} w sektorze gości (UEFA: min. 5% pojemności = ${sektor.toLocaleString("pl-PL")} ${odmSlowo(sektor, "miejsce", "miejsca", "miejsc")}, bilet maks. ${ZASADY_MECZU.maksBiletGosci} €).`); }
+  if (!uSiebie && m.e !== "F" && zakazWyjazduUefa(s, moj)) wiad(s, `🚫 Wyjazd kibiców: zakaz UEFA — bez biletów do sektora gości na ten mecz.`);
+  else if (!uSiebie && m.e !== "F") { const kr = klubPoId(rk); const pojR = kr?.pojemnosc ?? s.kluby[rywId]?.pojemnosc ?? 20000; const sektor = Math.ceil(pojR * ZASADY_MECZU.sektorGosci); const jedzie = Math.min(sektor, Math.round(sektor * (0.3 + Math.random() * 0.7))); wiad(s, `🚌 Wyjazd kibiców: ${jedzie.toLocaleString("pl-PL")} ${odmSlowo(jedzie, "fan", "fanów", "fanów")} w sektorze gości (UEFA: min. 5% pojemności = ${sektor.toLocaleString("pl-PL")} ${odmSlowo(sektor, "miejsce", "miejsca", "miejsc")}, bilet maks. ${ZASADY_MECZU.maksBiletGosci} €).`); }
   const rywN = sz.uczestnicy[rk]?.nazwa ?? s.kluby[rywId]?.nazwa;
   wiad(s, `⭐ ${NAZWA_R[m.r]} (${etapTxt}): ${s.kluby[domId].nazwa} — ${s.kluby[goscId].nazwa} ${w.gd}:${w.gg}${dg ? " po dogrywce" : ""}${kk ? ` (karne ${kk[0]}:${kk[1]})` : ""}${liveOk ? " — obejrzany na żywo" : ""}.${sedziaTxt ? ` Sędzia: ${sedziaTxt}.` : ""}`);
   void rywN;

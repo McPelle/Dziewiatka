@@ -158,6 +158,7 @@ function odwiedzOsoby(s: object, lista: ({ dna?: number } | undefined)[] | undef
     && odwiedz(st.personel?.osoby, 0) && odwiedz(st.personel?.rynek, 0) && odwiedz(st.personel?.kadraAkademii, 0) // sztab i personel klubu gracza (generatorSztabu) — DNA z trwałego klucza
     && odwiedz(st.poprawki?.siecSkautow, 0) && odwiedz(st.poprawki?.rynekSkautow, 0) // sieć skautów klubu gracza i rynek skautów (poprawkiGracza) — DNA z trwałego id
     && odwiedz((st as { sponsoring?: { osoby?: unknown } }).sponsoring?.osoby, 0) // prezesi i właściciele firm sponsorskich (generatorSponsorow) — DNA z trwałego id
+    && odwiedz((st as { ludzieSwiata?: { osoby?: unknown } }).ludzieSwiata?.osoby, 0) // łatka 1.6.7: ludzie świata (kibice, ultrasi, stewardzi, policja, dziennikarze, prezesi) — DNA z trwałego klucza
     && odwiedz((st as { murawa?: { greenkeeper?: unknown; ludzie?: unknown } }).murawa?.greenkeeper, 0) && odwiedz((st as { murawa?: { ludzie?: unknown } }).murawa?.ludzie, 0)); // greenkeeper i pomocnicy (engine/murawa) — DNA z trwałego id // sieć skautów klubu gracza i rynek skautów (poprawkiGracza) — DNA z trwałego id
 }
 

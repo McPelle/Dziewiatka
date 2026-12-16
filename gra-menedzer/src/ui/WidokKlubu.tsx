@@ -41,6 +41,7 @@ import { dnaTreneraKlubu } from "../engine/generatorAkcji/trenerAI";
 import { ProfilTreneraRywala } from "./menu/ProfilTreneraRywala";
 import { Sponsorzy } from "./Sponsorzy";
 import { Bezpieczenstwo } from "./Bezpieczenstwo";
+import { TrybunyKibicow } from "./TrybunyKibicow";
 import { kulturaTrybun } from "../engine/flagi";
 import { FlagaSvg } from "./FlagaSvg";
 import { relacjeKlubuOpis } from "../engine/generatorKibicow/relacje";
@@ -232,9 +233,10 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 3 }}>
                     {kt.flagi.map((f, i) => <FlagaSvg key={i} f={f} wys={20} herb={HERBY[kluczHerbu(klub) ?? ""]} />)}
                   </View>
-                  <Text style={[st.maly, { marginTop: 4 }]}>🎆 Opraw pokazanych przez kibiców: {(s.oprawyUzyte?.[klub.nazwa] ?? []).length} (żadna się nie powtarza)</Text>
+                  <Text style={[st.maly, { marginTop: 4 }]}>🎆 Opraw pokazanych przez kibiców: {(s.oprawyUzyte?.[klub.nazwa] ?? []).length} (żadna nie powtarza się w całej grze)</Text>
                   {sank.map((t, i) => <Text key={i} style={[st.maly, { color: K.czerwony }]}>{t}</Text>)}
                 </View>); })()}
+              <TrybunyKibicow s={s} klub={klub} /* łatka 1.10: oprawy, atmosfera i wędrująca oprawa — ten sam widok w obu karierach */ />
               <HistoriaTransferow s={s} klub={klub} onZawodnik={(id) => (onZawodnik ? onZawodnik(id) : setProfil(id))} />
               <KronikaKlubu s={s} klub={klub} />
               <View style={{ marginTop: 16 }}>
