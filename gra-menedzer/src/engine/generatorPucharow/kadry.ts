@@ -4,6 +4,7 @@
 // imiona i nazwiska z data/nazwy.ts z regionalnym akcentem (Kaszuby, Podhale, Śląsk, Podlasie, Mazury).
 // Każda osoba ma DNA (dnaTla — „zawodnik:kadraPP:<klub>”, nr) — te same osoby co sezon (rotacja ~1/4 kadry na sezon);
 // utrwalenie w świecie gry (podgląd, skauting, transfer): silnik.ts klubDlaDruzyny / utrwalDruzyne.
+import { przyNowejGrze } from "../resetModulow";
 import { dnaTla, haszDna, losDna } from "../dna";
 import { ROSTERY_PELNE } from "../swiat";
 import { czyRealnaOsoba } from "../osobyGenerowane/realne";
@@ -25,6 +26,7 @@ function ulozXI(l: ZawodnikPP[]): ZawodnikPP[] {
   return [...xi, ...reszta];
 }
 const pamiec = new Map<string, ZawodnikPP[]>();
+przyNowejGrze(() => pamiec.clear()); // łatka 1.14: bez pamięci poprzedniej gry
 /** Kadra drużyny w sezonie (deterministyczna). */
 export function kadraDruzyny(s: StanGry, d: Druzyna, sezon = s.sezon): ZawodnikPP[] {
   const klucz = `${d.klucz}|${sezon}`; const c = pamiec.get(klucz); if (c) return c;

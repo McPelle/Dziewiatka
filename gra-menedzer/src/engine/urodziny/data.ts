@@ -6,6 +6,8 @@
 //  - „wg urodzin” (od audytu r9, pkt 16): `wiek` = wiek w dniu gry, rośnie w dniu urodzin (engine/urodziny/index.ts).
 // Zegar (`zegarUrodzin`) mówi, który tryb obowiązuje dla aktywnej gry; ustawia go dzienny hak, wczytanie zapisu i nowa gra.
 
+import { przyNowejGrze } from "../resetModulow";
+
 const DNI_MIES = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 /** Dzień i miesiąc urodzin: prawdziwy (dataUr) albo stały z id (ten sam wzór co dawniej w swiat.dataUrodzenia — daty z profilu się nie zmieniają). */
@@ -54,6 +56,7 @@ let zegar: { data: Date; sezon: number } | null = null;
 /** Ustawia (albo zeruje) zegar: data dnia gry i sezon. Null = tryb sezonowy (stara gra przed migracją, nowy świat). */
 export function ustawZegarUrodzin(z: { data: Date; sezon: number } | null): void { zegar = z ? { data: new Date(z.data), sezon: z.sezon } : null; }
 export const zegarUrodzin = () => zegar;
+przyNowejGrze(() => { zegar = null; }); // łatka 1.14: zegar poprzedniej gry nie przechodzi do nowej (wczytanie ustawia go z zapisu)
 
 const dd = (n: number) => String(n).padStart(2, "0");
 /** „DD.MM.RRRR” zgodne z wiekiem w aktywnym trybie (prawdziwa data ma pierwszeństwo). */

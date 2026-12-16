@@ -2,6 +2,7 @@
 // Wpływa na ton i treść kolejnych rozmów („Trenerze, mówił pan miesiąc temu, że zagram…”), na nastrój szatni
 // (koledzy wiedzą, co się dzieje) i na prasę (przecieki z szatni). Do tego „kształty” ostatnich rozmów —
 // strażnik unikalności odrzuca rozmowy zbyt podobne do niedawnych.
+import { przyNowejGrze } from "../resetModulow";
 import type { StanGry } from "../types";
 import { hasz } from "./los";
 
@@ -182,3 +183,4 @@ export function otwarcieZbytPodobne(klucz: string, tekst: string, prog = 0.34): 
 }
 export function zapiszOtwarcie(klucz: string, tekst: string) { ostatnieOtwarcia.push({ klucz, tri: trigramy(tekst) }); if (ostatnieOtwarcia.length > 300) ostatnieOtwarcia.shift(); }
 export const _trigramy = trigramy;
+przyNowejGrze(() => { ostatnieOtwarcia.length = 0; }); // łatka 1.14: otwarcia poprzedniej gry nie zmieniają tekstów nowej

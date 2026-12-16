@@ -9,6 +9,7 @@
 import { Los } from "../generatorSwiata/los";
 import { faktyKlubu, mediaKlubu } from "../generatorSwiata/fakty";
 import { dopKlubu, narzKlubu } from "../odmiana";
+import { odm } from "../losuj";
 import type { StanGry } from "../types";
 import type { StanTrudnosci } from "./stan";
 
@@ -36,7 +37,7 @@ export function presjaMediow(s: StanGry, st: StanTrudnosci, c: KontekstPorazki, 
   const m = media(s);
   const k = s.kluby[s.mojKlub];
   const kto = los.z([m.gazeta, m.portal, m.radio, `felietonista ${m.gazeta}`, `komentator ${m.radio}`]);
-  const seriaTxt = c.seria <= -2 ? los.z([`${-c.seria}. porażka z rzędu`, `seria ${-c.seria} porażek`, `${-c.seria} mecze bez punktu`]) : los.z(["kolejna wpadka", "bolesna porażka", "zimny prysznic"]);
+  const seriaTxt = c.seria <= -2 ? los.z([`${-c.seria}. porażka z rzędu`, `seria ${-c.seria} porażek`, `${odm(-c.seria, "mecz", "mecze", "meczów")} bez punktu` /* łatka 1.14: „5 meczów”, nie „5 mecze” */]) : los.z(["kolejna wpadka", "bolesna porażka", "zimny prysznic"]);
   const miejsceTxt = c.miejsce && c.liczba ? los.z([`${c.miejsce}. miejsce w tabeli`, `dopiero ${c.miejsce}. lokata`, `${c.miejsce}. pozycja na ${c.liczba} drużyn`]) : "";
   const pula = [
     { id: "m1", t: () => `📰 ${kto}: „${k.nazwa} — ${seriaTxt}. ${c.wynik} ${c.uSiebie ? "przed własną publicznością" : "na wyjeździe"} z ${narzKlubu(c.rywal)}${miejsceTxt ? `, ${miejsceTxt}` : ""}.”` },

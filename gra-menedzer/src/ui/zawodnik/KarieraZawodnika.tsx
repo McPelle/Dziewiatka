@@ -276,7 +276,8 @@ function MojZawodnik({ s }: { s: StanGry }) {
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ color: K.tekst, fontSize: 20, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={2}>{p.imie} {p.nazwisko}{p.numer ? <Text style={{ color: K.akcent }}>  #{p.numer}</Text> : null}</Text>
           <Text style={st.maly} numberOfLines={2}>{p.pozycja} · {p.wiek} l. · noga {p.noga}</Text>
-          <Text style={st.maly} numberOfLines={1}>{p.wzrost ?? "—"} cm{p.waga ? ` · ${p.waga} kg` : ""} · ur. {p.dataUr}</Text>
+          {/* łatka 1.14: na wąskim ekranie (390 px) data urodzenia przechodzi do drugiego wiersza w całości, nie jest ucinana */}
+          <Text style={st.maly} numberOfLines={2}>{p.wzrost ?? "—"} cm{p.waga ? ` · ${p.waga} kg` : ""} · {`ur. ${p.dataUr}`}</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}>
             <Herb klub={s.kluby[p.klubId]} rozmiar={20} />
             <Text style={[st.maly, { color: K.tekst, flex: 1 }]} numberOfLines={2}>{p.klub} · {nazwaDruzyny(kz0(s))}</Text>

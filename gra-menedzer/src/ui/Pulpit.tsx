@@ -19,6 +19,7 @@ import { KartaWyzwania } from "./Wyzwania";
 import { KafelkiPulpitu } from "./KafelkiPulpitu";
 import { FinalUefaPoSezonie } from "./FinalUefaPoSezonie"; // finały LM/LE/LK po zakończeniu ligi (na żywo)
 import { kalMojejLigi } from "../engine/sezon";
+import { dalejDzien } from "../engine/dzien";
 import { PanelBarazy } from "./PanelBarazy"; // wspólny z karierą zawodnika
 import { nowiWKlubie, Prezentacja } from "./Prezentacja";
 import { prognozaMeczu } from "../engine/pogoda";
@@ -33,7 +34,7 @@ import { dataGry } from "../engine/extranet";
 import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { sezonTxt, zl } from "./format";
 import { jestDerby, jestPrzyjazn } from "../engine/derby";
-import { bilansKolejki, ileKolejek, kosztObozu, latTrenera, mojaLiga, nowySezon, OBOZY, obozDostepny, premiaZaCel, przejmijKlub, przyjmijOferteTrenera, stylRywala, wolneKlubyDlaZwolnionego, wyslijNaOboz, zagrajKolejke } from "../engine/sezon";
+import { bilansKolejki, ileKolejek, kosztObozu, latTrenera, mojaLiga, OBOZY, obozDostepny, premiaZaCel, przejmijKlub, przyjmijOferteTrenera, stylRywala, wolneKlubyDlaZwolnionego, wyslijNaOboz, zagrajKolejke } from "../engine/sezon";
 import { sezonCelu } from "../engine/celeZarzadu"; // termin celu „2027/28”
 import { tabelaLigi } from "../engine/swiat";
 import { pogodaDniaKlubu } from "../engine/pogoda/index";
@@ -63,6 +64,9 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
   const [feta, setFeta] = useState<string | null>(null);
   useEffect(() => przygotujZdjecieDruzyny(s, 7000), [s.mojKlub, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- zdjęcie drużyny 3D przygotowane w bezczynności po starcie (zimne otwarcie bez czekania)
   const [fetaTrofea, setFetaTrofea] = useState<WpisTrofeum[]>([]);
+  /** Feta sezonu (awans, mistrzostwo, puchar) — po przełomie sezonu z kalendarza albo ze skrótu na pulpicie. */
+  const fetaSezonu = (sezKon: number) => { const h = s.historia?.[s.historia.length - 1]; const tr = trofeaSezonuGracza(s, sezKon).filter((t) => !t.juniorzy && (t.model3d || t.medal)); const gl = glowneTrofeum(tr); if (((h && (h.wynik === "awans" || h.wynik === "mistrz" || h.puchar)) || gl) && s.fetaSezon !== sezKon) { s.fetaSezon = sezKon; setFetaTrofea(tr); setFeta(gl ? (gl.kod === "ekstraklasa-1" ? "MISTRZOSTWO POLSKI" : gl.kod === "pp-zdobywca" ? "PUCHAR POLSKI" : gl.forma === "medale" ? (gl.medal === "srebrny" ? "WICEMISTRZOSTWO" : "BRĄZOWE MEDALE") : /awans/.test(gl.kod) ? "AWANS" : gl.kod.startsWith("pp-") ? "PUCHAR" : "MISTRZOSTWO") : h?.wynik === "mistrz" ? "MISTRZOSTWO" : h?.wynik === "awans" ? "AWANS" : h?.puchar === "glowny" ? "PUCHAR POLSKI" : "PUCHAR ZPN"); } };
+  useEffect(() => { const sk = s.fetaPoPrzelomie; if (sk != null) { s.fetaPoPrzelomie = undefined; fetaSezonu(sk); } }, [s.sezon, s.fetaPoPrzelomie]); // eslint-disable-line react-hooks/exhaustive-deps -- łatka 1.14: przełom z „Dalej”
   const [magazyn, setMagazyn] = useState(false);
   const [widokKlub, setWidokKlub] = useState<string | null>(null);
   const [kariera, setKariera] = useState(false);
@@ -373,9 +377,8 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
       {s.koniecSezonu && <FinalUefaPoSezonie s={s} odswiez={odswiez} />}
       {s.koniecSezonu && <Pressable style={[st.przyciskMaly, { marginHorizontal: 12, marginTop: 10 }]} onPress={() => setMagazyn(true)}><TekstZIkona tekst={`📺 Magazyn — podsumowanie sezonu`} styl={st.przyciskMalyTekst} /></Pressable>}
       {s.koniecSezonu ? (
-        <Pressable style={st.przycisk} onPress={() => { const sezKon = s.sezon; nowySezon(s); const h = s.historia?.[s.historia.length - 1]; const tr = trofeaSezonuGracza(s, sezKon).filter((t) => !t.juniorzy && (t.model3d || t.medal)); const gl = glowneTrofeum(tr);
-          if (((h && (h.wynik === "awans" || h.wynik === "mistrz" || h.puchar)) || gl) && s.fetaSezon !== sezKon) { s.fetaSezon = sezKon; setFetaTrofea(tr); setFeta(gl ? (gl.kod === "ekstraklasa-1" ? "MISTRZOSTWO POLSKI" : gl.kod === "pp-zdobywca" ? "PUCHAR POLSKI" : gl.forma === "medale" ? (gl.medal === "srebrny" ? "WICEMISTRZOSTWO" : "BRĄZOWE MEDALE") : /awans/.test(gl.kod) ? "AWANS" : gl.kod.startsWith("pp-") ? "PUCHAR" : "MISTRZOSTWO") : h?.wynik === "mistrz" ? "MISTRZOSTWO" : h?.wynik === "awans" ? "AWANS" : h?.puchar === "glowny" ? "PUCHAR POLSKI" : "PUCHAR ZPN"); } odswiez(); }}>
-          <Text style={st.przyciskTekst}>Zakończ sezon — awanse i spadki ›</Text>
+        <Pressable style={st.przycisk} onPress={() => { dalejDzien(s); odswiez(); }}>
+          <Text style={st.przyciskTekst}>Dalej — nowy sezon (awanse i spadki) ›</Text>
         </Pressable>
       ) : (
         <>

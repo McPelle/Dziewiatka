@@ -8,7 +8,8 @@ import { wiadomosciOOsobie } from "../skrzynka";
 import { kotwicaZKreatora } from "../generatorKarier/biografia";
 import { dzienUrodzin, urodzinyWDniu } from "../urodziny/data";
 import { dalejDzien, dzisiaj } from "../dzien";
-import { nowySezon, otworzKarieraTrenera, przyjmijPropozycjeTrenera } from "../sezon";
+import { otworzKarieraTrenera, przyjmijPropozycjeTrenera } from "../sezon";
+import { przelomSezonuWspolny } from "../przelomSezonu";
 import { zwolnijTreneraAI } from "../../data/trenerzy";
 import { statySezonu } from "../statystykiLigowe/odczyt";
 import { LZ } from "../statystykiLigowe/typy";
@@ -319,8 +320,8 @@ function przelomSezonu(s: StanGry): RaportDnia {
   const kPrzed = s.kluby[s.mojKlub]; const seniorPrzed = kz.druzyna === "seniorzy";
   if (seniorPrzed && kPrzed) (kz.poziomy ??= {})[stary] = kPrzed.poziom; // 2.0.5: staż na szczeblu (kursy trenerskie PZPN)
   const meczeSezonu = (z.mecze ?? 0) + (z.meczeRezerwy ?? 0), poziomPrzed = kPrzed?.poziom ?? s.ligi.length;
-  nowySezon(s);
-  { const kr = s.wiadomosci.find((w) => w.sezon === s.sezon && w.tekst.startsWith(`${PREFIKS_KRONIKI} — lato`)); if (kr) wpisDziennika(s, "🌍", kr.tekst, undefined, "inne", 1); } // łatka 1.13: kronika przełomu sezonu
+  const przelom = przelomSezonuWspolny(s, "zawodnik"); // łatka 1.14: ten sam przełom sezonu co w karierze menedżera (engine/przelomSezonu.ts)
+  if (przelom.kronika) wpisDziennika(s, "🌍", przelom.kronika, undefined, "inne", 1); // łatka 1.13: kronika przełomu sezonu
   rynekPoDniu(s); // powrót z wypożyczenia, koniec kontraktu (Bosman) — przed strażnikiem
   pilnujZawodnika(s); pilnujSwiata(s);
   // 2.0.5: ta sama ocena końca kariery co w sezon.ts dla zawodników świata (wiek i spadek już po nowySezon, minuty z sezonu)

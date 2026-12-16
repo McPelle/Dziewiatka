@@ -1,5 +1,6 @@
 // Most generatora pucharów z silnikiem gry (engine/puchar.ts): skład STS PP wg regulaminu, kluby-goście (zdobywcy PP ZPN
 // i drużyny spoza świata gry), schemat rundy wstępnej, koszyki I rundy, zwycięzcy innych podokręgów i terminy rund (kolejki).
+import { przyNowejGrze } from "../resetModulow";
 import { dateKolejki, kalendarzSzczebla, rokJesieni } from "../kalendarz";
 import { chronieniZawodnicy, generujStadion, nadajNumery, noweId, nowyZawodnik } from "../swiat";
 import { kadraDruzyny } from "./kadry";
@@ -13,6 +14,7 @@ import { datyRundZpn, kolejkiDlaDat, oknaSts, srodaTygodnia } from "./terminy";
 import type { Druzyna } from "./typy";
 
 const cache = new Map<string, SkladSts | null>();
+przyNowejGrze(() => cache.clear()); // łatka 1.14: bez pamięci poprzedniej gry
 /** Laboratorium „przed” (porównanie dryfu): PUCHARY_WYLACZ=1 — silnik gry wraca do dawnego pucharu. */
 export const generatorWylaczony = () => typeof process !== "undefined" && !!process.env?.PUCHARY_WYLACZ;
 /** Skład STS PP bieżącego sezonu (null, gdy brak tabel poprzedniego sezonu — wtedy silnik zostaje przy dawnym podziale). */

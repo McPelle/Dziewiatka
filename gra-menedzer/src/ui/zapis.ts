@@ -1,4 +1,5 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
+import { wyczyscPamiecModulow } from "../engine/resetModulow";
 import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
 import { migrujNapisy } from "../engine/napisKoszulki";
 import { zarejestrujMenedzera } from "../engine/kreatorMenedzera";
@@ -288,6 +289,7 @@ export async function zapiszSlot(s: StanGry, opcje: { nowy?: boolean; id?: strin
 }
 
 function przygotuj(s: StanGry): StanGry {
+  wyczyscPamiecModulow(); // łatka 1.14: wczytany zapis nie dziedziczy pamięci modułów poprzedniej gry
   // SIL-004: każda migracja osobno — błąd jednej (nietypowe pole w starym zapisie) nie może sprawić, że zapis „zniknie”
   // (wcześniej wyjątek → null → „brak zapisu” → nowa gra i autozapis nadpisywał karierę).
   // czasy kroków tylko pod profilem (scripts/stabilnosc/profil-wczytania.ts ustawia globalThis.__dzCzasyMigracji)

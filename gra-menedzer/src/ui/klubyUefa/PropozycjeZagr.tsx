@@ -35,7 +35,7 @@ export function PropozycjeZagr({ s, odswiez }: { s: StanGry; odswiez: () => void
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <HerbKlubuNazwa s={s} nazwa={`${p.klub} (${p.kraj})`} rozmiar={16} />
                 <Text style={[st.maly, { color: K.tekst, flex: 1 }]} numberOfLines={2}>
-                  {p.klub} — {p.kw ? `odstępne ${zl(p.kw)}` : "rozwiązanie umowy za porozumieniem"} · pensja {zl(p.pensja)} · {dni <= 0 ? "ostatni dzień" : `jeszcze ${dni} ${dni === 1 ? "dzień" : "dni"}`}
+                  {p.klub} — {p.kw ? `odstępne ${zl(p.kw)}` : "rozwiązanie umowy za porozumieniem"} · pensja {zl(p.pensja)}/kol. · {dni <= 0 ? "ostatni dzień" : `jeszcze ${dni} ${dni === 1 ? "dzień" : "dni"}`}
                 </Text>
               </View>
             </View>
