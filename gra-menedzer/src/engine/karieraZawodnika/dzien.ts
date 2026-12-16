@@ -35,6 +35,7 @@ import { usunGosciJun } from "./rywalJun";
 import { planujSparingiTreneraAI } from "../okres";
 import { odbierzNoweRozglosu } from "../rozglos/stan";
 import { odbierzNoweSmaczkow } from "../smaczki/stan";
+import { odbierzNoweB } from "../smaczkiB/stan";
 
 /** Migawka liczników zawodnika przed dniem (różnica po dniu = jego mecz). */
 interface Migawka { sezon: number; min: number; mecze: number; gole: number; asysty: number; zolte: number; mk: number; gk: number; jun?: { sezon: number; kat: string; m: number; g: number; a: number; oc: number } }
@@ -277,6 +278,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   wpisy.push(...wpisyRynku);
   for (const w of odbierzNoweRozglosu(s, z.id)) { wpisy.push(`${w.ikona} ${w.tekst}`); if (w.waga >= 2) wpisDziennika(s, w.ikona, w.tekst, undefined, "inne", w.waga); } // 2.0.4: kadra, media, kibice, sponsor (engine/rozglos — ten sam moduł co u menedżera)
   for (const w of odbierzNoweSmaczkow(s, z.id)) { wpisy.push(`${w.ikona} ${w.tekst}`); if (w.waga >= 2) wpisDziennika(s, w.ikona, w.tekst, undefined, "inne", w.waga); } // 2.0.6: smaczki (engine/smaczki — ten sam moduł co u menedżera)
+  for (const w of odbierzNoweB(s, z.id)) { wpisy.push(`${w.ikona} ${w.tekst}`); if (w.waga >= 2) wpisDziennika(s, w.ikona, w.tekst, undefined, "inne", w.waga); } // 2.0.6 B: życie piłkarza, hala i plaża (engine/smaczkiB, engine/futsalPlaza — te same moduły co u menedżera)
   if (raport.decyzja && !mecze.length) wpisy.push(`🧑‍🏫 ${raport.decyzja.trener}: ${statusTekst(raport.decyzja)}.`);
   zapamietajZawodnika(s);
   return raport;

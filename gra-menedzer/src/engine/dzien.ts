@@ -62,6 +62,8 @@ export type TypDnia = "regeneracja" | "trening" | "puchar" | "europa" | "odprawa
 import { przytnijSkrzynke } from "./skrzynka";
 import { dodatkiDnia } from "./dodatkiDnia";
 import { smaczkiDnia } from "./smaczki/dzien"; // łatka 2.0.6: smaczki codzienności (wspólne dla obu trybów)
+import { smaczkiBDnia } from "./smaczkiB/dzien"; // 2.0.6 B: smaczki 16–30 (obozy, kursy, podatki, kadra ZPN, rytuały, szatnia…) — wspólne dla obu trybów
+import { futsalPlazaDnia } from "./futsalPlaza/dzien"; // 2.0.6 B: futsal i piłka plażowa czynnego piłkarza
 export interface Dzien { idx: number; nazwa: string; data: Date; typ: TypDnia; tytul: string; ikona: string; akt?: import("./planDnia").Aktywnosc }
 const DNI = ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"];
 const MIES = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
@@ -243,6 +245,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   reprezentacjeDnia(s); // kadry PZPN: powołania, mecze, tabele, ranking FIFA (generatorReprezentacji/)
   uzgodnij(s, "inne", "reprezentacje");
   swiatReprezentacjiDnia(s); // świat reprezentacji (generatorSwiataReprezentacji/) — po kadrach PZPN (lustro wyników Polski)
+  try { const pt = s.okres ? null : planTygodnia(s), d0 = Math.min(s.dzien ?? 0, 6); smaczkiBDnia(s); futsalPlazaDnia(s, { mecz11: pt?.[d0]?.typ === "mecz", mecz11Jutro: pt?.[d0 + 1]?.typ === "mecz" }); } catch (e) { if ((globalThis as { __smaczkiScisle?: boolean }).__smaczkiScisle) throw e; } // 2.0.6 B (engine/smaczkiB, engine/futsalPlaza)
   uzgodnij(s, "transfery", "przepisy-kadrowe");
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).
   const pol = Math.ceil(ileKolejek(s) / 2);

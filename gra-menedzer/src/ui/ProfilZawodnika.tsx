@@ -1,5 +1,5 @@
 import { NagrodyZawodnika } from "./Trofea";
-import { ZycieZawodnika } from "./smaczki/PanelZycia"; // 2.0.6: życie poza boiskiem — ten sam panel co w karierze zawodnika
+import { ZycieIHala } from "./smaczki/PanelZycia"; // 2.0.6: „Życie” (A+B) i „Hala i plaża” — te same panele co w karierze zawodnika
 import { RozglosZawodnika } from "./rozglos/PanelRozglosu"; // 2.0.4: kadra, media, sponsor — te same panele co w karierze zawodnika
 import { ZmianaNapisu } from "./zawodnik/KartaNapisu";
 import { PanelSzatni } from "./szatnia/PanelSzatni"; // 2.0.1: szatnia i trener — ten sam panel co w karierze zawodnika
@@ -451,7 +451,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 <PanelSzatni s={s} zid={z.id} styl={{ marginHorizontal: 0, marginTop: 14 }} />
               </>) : null}
               {z.klubId === s.mojKlub ? <RozglosZawodnika s={s} zid={z.id} odswiez={odswiez} styl={{ marginHorizontal: 0, marginTop: 14 }} /> : null}
-              {z.klubId === s.mojKlub ? <ZycieZawodnika s={s} zid={z.id} odswiez={odswiez} styl={{ marginHorizontal: 0, marginTop: 14 }} /> : null}
+              {z.klubId === s.mojKlub ? <ZycieIHala s={s} zid={z.id} odswiez={odswiez} styl={{ marginHorizontal: 0, marginTop: 14 }} /> : null}
               <SprzetZawodnika s={s} z={z} />
               <Sekcja tytul="Dane i kontrakt" ikona="📄" styl={{ marginHorizontal: 0, marginTop: 14 }}>
                 {z.wychowanek && <Wiersz etyk="Wychowanek" wart={`🎓 ${z.wychowanek}${z.pochodzenie ? ` · ${z.pochodzenie}` : ""}`} kolor={K.zielony} />}

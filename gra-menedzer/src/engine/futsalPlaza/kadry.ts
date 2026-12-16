@@ -1,0 +1,46 @@
+// Futsal i piłka plażowa — powołania do reprezentacji: futsal (A, U-19), plaża (A). Kadry kobiet tylko w katalogu
+// (postacie w grze to mężczyźni). Terminy zgrupowań i rywale — model; próg: ocena halowa/plażowa z meczów i szczebel ligi.
+import type { StanGry, Zawodnik } from "../types";
+import { dataB, dzienB, logB, osobaB, pelne, txtB } from "../smaczkiB/stan";
+import { losFP, odczytFP, terminDzis } from "./stan";
+import { odm } from "../losuj";
+import { tekstFP } from "./rozmowy";
+import { KADRY_FP } from "./rozgrywki";
+import type { Dyscyplina, OsobaFP } from "./typy";
+
+/** Okna zgrupowań (miesiąc, dzień) — model. */
+export const OKNA: Record<string, [number, number][]> = {
+  fA: [[9, 21], [10, 19], [11, 16], [2, 22], [3, 22], [4, 12]],
+  fU19: [[10, 6], [3, 3], [4, 20]],
+  pA: [[6, 22], [7, 13], [8, 10], [9, 7]],
+};
+const RYWALE = ["Czechy", "Słowacja", "Węgry", "Chorwacja", "Słowenia", "Ukraina", "Litwa", "Łotwa", "Rumunia", "Portugalia", "Hiszpania", "Włochy", "Francja", "Niemcy", "Holandia", "Belgia", "Szwajcaria", "Gruzja", "Azerbejdżan", "Kazachstan"];
+const PROGI: Record<string, { min: number; poziomMax: number; wiekMax?: number; wiekMin?: number; dysc: Dyscyplina }> = {
+  fA: { min: 74, poziomMax: 2, wiekMin: 19, dysc: "futsal" },
+  fU19: { min: 58, poziomMax: 4, wiekMax: 19, dysc: "futsal" },
+  pA: { min: 70, poziomMax: 2, wiekMin: 18, dysc: "plaza" },
+};
+export const nazwaKadry = (kod: string) => [...KADRY_FP.futsal, ...KADRY_FP.plaza].find((k) => k.kod === kod)?.nazwa ?? kod;
+
+export function kadryFPDnia(s: StanGry, z: Zawodnik, o: OsobaFP): void {
+  const dt = dataB(s);
+  for (const [kod, okna] of Object.entries(OKNA)) {
+    if (!okna.some(([mm, d]) => terminDzis(o, dt, mm, d, kod))) continue;
+    const pr = PROGI[kod]; const u = o.udzial[pr.dysc] ?? o.historia.find((h) => h.dysc === pr.dysc);
+    if (!u) continue;
+    const L = odczytFP(s)?.ligi[u.ligaKey]; const poziom = L?.poziom ?? 9;
+    if (poziom > pr.poziomMax || (pr.wiekMax && z.wiek > pr.wiekMax) || (pr.wiekMin && z.wiek < pr.wiekMin)) continue;
+    if (o.rating[pr.dysc] < pr.min || z.uraz) continue;
+    const r = losFP(s, "kadraFP", z.id, kod, dzienB(s));
+    if (!r.szansa(0.55 + (o.rating[pr.dysc] - pr.min) / 40)) continue;
+    const rywal = r.wybierz(RYWALE); const kadra = nazwaKadry(kod);
+    logB(s, osobaB(s, z.id), 31, "🇵🇱", tekstFP(s, "powolanie", `pow|${z.id}|${kod}|${dzienB(s)}`, { imie: pelne(z), kadra, rywal }), 3);
+    const zagral = r.szansa(0.75); const gole = zagral ? r.int(0, pr.dysc === "plaza" ? 2 : 1) : 0;
+    const ga = r.int(0, pr.dysc === "plaza" ? 7 : 5) + gole, gb = r.int(0, pr.dysc === "plaza" ? 7 : 5);
+    const wynik = `${ga}:${gb}`;
+    o.kadry.unshift({ d: dzienB(s), data: txtB(dt), kadra, dysc: pr.dysc, rywal, wynik, gole, zagral });
+    if (o.kadry.length > 30) o.kadry.length = 30;
+    if (zagral) logB(s, osobaB(s, z.id), 31, "🏟", tekstFP(s, "kadra_mecz", `km|${z.id}|${kod}|${dzienB(s)}`, { kadra, rywal, wynik, imie: pelne(z), gole_t: gole ? odm(gole, "gol", "gole", "goli") : "bez gola", minuty: r.int(12, 34) }), 2);
+    z.morale = Math.min(100, z.morale + 4);
+  }
+}

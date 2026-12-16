@@ -1,4 +1,4 @@
-// Smaczki (łatka 2.0.6) — wspólny panel „Życie” obu trybów: zakładka w karierze zawodnika (postać gracza) i sekcja w profilu
+// Smaczki (łatka 2.0.6) — wspólny panel „Życie” obu trybów (część A: engine/smaczki, część B: engine/smaczkiB — jedna zakładka): zakładka w karierze zawodnika (postać gracza) i sekcja w profilu
 // zawodnika menedżera (kadra klubu). Dane wyłącznie z engine/smaczki (sekcjeOsoby, decyzjeOsoby, wybierzDecyzje, ustawienia).
 // Kariera zawodnika: gracz podejmuje decyzje osobiste i klubowe swojej postaci. Kariera menedżera: menedżer decyduje
 // w sprawach klubu (np. plan rehabilitacji, dieta), sprawy osobiste rozstrzyga zawodnik (AI) — menedżer je widzi.
@@ -12,6 +12,8 @@ import {
 import { PustyStan, Sekcja, WierszDanych, Zakladki } from "../komponenty";
 import { komunikat } from "../okna";
 import { CZCIONKA, K, st } from "../styl";
+import { PanelZycia as PanelZyciaPilkarza } from "../smaczkiB/PanelZycia"; // 2.0.6 B: obozy, kursy, podatki, kadra ZPN, rytuały, szatnia…
+import { PanelHaliPlazy } from "../futsalPlaza/PanelHaliPlazy"; // 2.0.6 B: futsal i piłka plażowa
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
 type ZakZ = "sprawy" | "codziennosc" | "zdrowie" | "bliscy" | "portfel" | "lokalnie";
@@ -125,8 +127,8 @@ function Portfel({ s, zid, styl }: Props) {
   );
 }
 
-/** Panel „Życie” — ten sam w karierze zawodnika i w profilu zawodnika menedżera. */
-export function ZycieZawodnika({ s, zid, odswiez, styl }: Props) {
+/** Część A „Życia”: szkoła, dieta i sen, zdrowie, bliscy, portfel, okolica. */
+function ZyciePozaBoiskiem({ s, zid, odswiez, styl }: Props) {
   const [zak, setZak] = useState<ZakZ>("sprawy");
   const sekcje = sekcjeOsoby(s, zid);
   if (!sekcje.length) return <PustyStan ikona="🗓" tytul="Życie poza boiskiem" podpowiedz="Dane pojawią się po pierwszym dniu gry." maly />;
@@ -137,6 +139,32 @@ export function ZycieZawodnika({ s, zid, odswiez, styl }: Props) {
       {zak === "codziennosc" ? <Ustawienia s={s} zid={zid} odswiez={odswiez} styl={styl} /> : null}
       {sekcje.filter((x) => KODY[zak].includes(x.kod)).map((x) => <Tabela key={x.kod} x={x} styl={styl} />)}
       {zak === "portfel" ? <Portfel s={s} zid={zid} styl={styl} /> : null}
+    </View>
+  );
+}
+
+type ZakZycia = "poza" | "pilka";
+const ZAK_ZYCIA: [ZakZycia, string][] = [["poza", "Poza boiskiem"], ["pilka", "Wokół piłki"]];
+/** Panel „Życie” — JEDEN w karierze zawodnika (zakładka „Życie”) i w profilu zawodnika menedżera: część A (poza boiskiem)
+ *  i część B (wokół piłki: obozy, trener personalny, kursy, podatki, kadra ZPN, szatnia, rytuały, po 35). */
+export function ZycieZawodnika({ s, zid, odswiez, styl }: Props) {
+  const [zak, setZak] = useState<ZakZycia>("poza");
+  return (
+    <View style={{ marginTop: 14 }}>
+      <Zakladki opcje={ZAK_ZYCIA} wartosc={zak} na={setZak} />
+      {zak === "poza" ? <ZyciePozaBoiskiem s={s} zid={zid} odswiez={odswiez} styl={styl} /> : <PanelZyciaPilkarza s={s} zid={zid} odswiez={odswiez} styl={styl} />}
+    </View>
+  );
+}
+
+type ZakProfilu = "zycie" | "hala";
+/** Profil zawodnika u menedżera: „Życie” (A+B) oraz osobno „Hala i plaża” — jak zakładki w karierze zawodnika. */
+export function ZycieIHala({ s, zid, odswiez, styl }: Props) {
+  const [zak, setZak] = useState<ZakProfilu>("zycie");
+  return (
+    <View style={{ marginTop: 14 }}>
+      <Zakladki opcje={[["zycie", "Życie"], ["hala", "Hala i plaża"]]} wartosc={zak} na={setZak} />
+      {zak === "zycie" ? <ZycieZawodnika s={s} zid={zid} odswiez={odswiez} styl={styl} /> : <PanelHaliPlazy s={s} zid={zid} odswiez={odswiez} styl={styl} />}
     </View>
   );
 }
