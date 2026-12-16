@@ -618,13 +618,19 @@ export function profilKlubu(s: StanGry, klubId = s.mojKlub): ProfilKlubu {
   };
 }
 
+/** Bazowa liczba obserwujących profil zawodnika (szczebel, umiejętności, wiek, reprezentant) — jedno źródło dla profili klubu
+ *  i dla konta zawodnika w module rozgłosu (rozglos/media.ts dokłada do tego popularność z boiska). */
+export function obserwujacyZawodnika(z: Pick<Zawodnik, "id" | "umiej" | "wiek" | "reprezentant">, poziom: number): number {
+  const h = (haszDna(`obsZ:${z.id}`) % 1000) / 1000;
+  const baza = [24000, 5200, 1500, 700, 320, 180, 110, 70, 45][Math.max(0, Math.min(8, poziom - 1))];
+  return Math.round(baza * Math.pow(1.045, z.umiej - 50) * (z.wiek < 27 ? 1.3 : 0.9) * (z.reprezentant ? 3 : 1) * (0.4 + h * 1.4));
+}
+
 /** Profile zawodników klubu (obserwujący wg poziomu, umiejętności, wieku i statusu reprezentanta). */
 export function profileZawodnikow(s: StanGry, klubId = s.mojKlub): ProfilZawodnikaSpol[] {
   const k = s.kluby[klubId];
   return k.zawodnicy.map((id) => s.zawodnicy[id]).filter(Boolean).map((z) => {
-    const h = (haszDna(`obsZ:${z.id}`) % 1000) / 1000;
-    const baza = [24000, 5200, 1500, 700, 320, 180, 110, 70, 45][Math.min(8, k.poziom - 1)];
-    const obs = Math.round(baza * Math.pow(1.045, z.umiej - 50) * (z.wiek < 27 ? 1.3 : 0.9) * (z.reprezentant ? 3 : 1) * (0.4 + h * 1.4));
+    const obs = obserwujacyZawodnika(z, k.poziom);
     const los = new Los("bioZ", z.id);
     const bio = [`${POZ[z.poz]?.[0] ?? "zawodnik"} ${k.nazwa}`, z.numer ? `#${z.numer}` : "", los.z(["⚽", "💪", "🙏", "", "Rodzina · piłka", "Dzień po dniu", "Praca, cierpliwość, gole"])].filter(Boolean).join(" · ");
     return { id: z.id, nazwa: `${z.imie} ${z.nazwisko}`, handle: handle(`${z.imie}${z.nazwisko}${z.numer ?? ""}`), bio, obserwujacy: obs, weryfikowany: k.poziom <= 3 || !!z.reprezentant };

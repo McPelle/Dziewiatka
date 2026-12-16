@@ -33,8 +33,16 @@ function rozkladPoziomow(p: number, umiej: number, wiek: number): [Poziom, numbe
 }
 const wazony = <T>(t: [T, number][], x: number): T => { const s = t.reduce((a, [, w]) => a + Math.max(0, w), 0); let r = x * s; for (const [v, w] of t) { r -= Math.max(0, w); if (r <= 0) return v; } return t[t.length - 1][0]; };
 
+/** 2.0.4: umowy sprzętowe zawodników z modułu rozgłosu (rozglos/sponsor.ts — sponsor sprzętowy wybrany przez zawodnika albo jego
+ *  agenta) — mają pierwszeństwo przed kontraktem wyliczonym z szczebla. `sygnowana` — w umowie jest edycja z nazwiskiem zawodnika. */
+export type UmowaSprzetowa = KontraktButowy & { sygnowana?: boolean };
+const UMOWY_SPRZETOWE = new Map<string, UmowaSprzetowa>();
+export function ustawUmoweSprzetowa(id: string, k: UmowaSprzetowa | null): void { if (k) UMOWY_SPRZETOWE.set(id, k); else UMOWY_SPRZETOWE.delete(id); }
+export function wyczyscUmowySprzetowe(): void { UMOWY_SPRZETOWE.clear(); }
+
 /** Kontrakt butowy wg szczebla, umiejętności i wieku. Ciągłość: kontrakty 2–4 sezony, 60% odnowień u tej samej marki. */
 export function kontraktButowy(o: OsobaSprzetu, ctx: KontekstSprzetu): KontraktButowy {
+  const u = UMOWY_SPRZETOWE.get(o.id); if (u && u.od <= ctx.sezon && ctx.sezon <= u.do) return u;
   const p = poziomOs(o), um = o.umiej ?? 50, wiek = o.wiek ?? 24;
   const dl = 2 + (h32(klucz(o) + "|kdl") % 3), faza = h32(klucz(o) + "|kfz") % dl;
   const nr = Math.floor((ctx.sezon + faza) / dl), od = nr * dl - faza, doS = od + dl - 1;
@@ -247,7 +255,7 @@ export function butyZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu): SprzetButo
   // edycja
   let ed: Edycja | null = null;
   if (k.spor) ed = "zamalowana";
-  else if (k.rodzaj === "gwiazda" && u01(`${klucz(o)}|sygP|${ok.sezon}|${ok.pakiet}`) < 0.55) ed = "sygnowana";
+  else if ((k as UmowaSprzetowa).sygnowana || (k.rodzaj === "gwiazda" && u01(`${klucz(o)}|sygP|${ok.sezon}|${ok.pakiet}`) < 0.55)) ed = "sygnowana";
   else if (ctx.derby && ctx.barwy && k.rodzaj !== "brak" && k.marka && U(o, "derby") < 0.3) ed = "derby";
   else if (szcz) ed = "szczesliwe"; else if (poBracie) ed = "poBracie";
   const kol = kolorystyka(o, ctx, m, poz, linia.kategoria, k, ok, ed, w);

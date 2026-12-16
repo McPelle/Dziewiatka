@@ -40,9 +40,11 @@ export function kluczWygladu(dna: number | undefined): string {
 }
 
 /** Wszystkie osoby świata z wyglądem z edytora (zawodnik kariery i ewentualni inni) → rejestr. Wołane przy wczytaniu gry/startu. */
-export function zarejestrujWygladySwiata(s: { zawodnicy?: Record<string, { dna?: number; wyglad?: WygladOsoby }> }): number {
+export function zarejestrujWygladySwiata(s: { zawodnicy?: Record<string, { dna?: number; wyglad?: WygladOsoby }>; poKarierze?: { zawodnik?: { dna?: number; wyglad?: WygladOsoby } } }): number {
   let n = 0;
   for (const z of Object.values(s.zawodnicy ?? {})) if (z?.wyglad && z.dna != null) { ustawWygladOsoby(z.dna, z.wyglad); n++; }
+  // 2.0.5: były zawodnik (koniec kariery / trener gracza) — ta sama twarz i starzenie z edytora
+  const b = s.poKarierze?.zawodnik; if (b?.wyglad && b.dna != null) { ustawWygladOsoby(b.dna, b.wyglad); n++; }
   return n;
 }
 

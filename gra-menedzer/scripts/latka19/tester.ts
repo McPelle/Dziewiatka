@@ -99,12 +99,12 @@ function sekcjaWplyw() {
 function sekcjaTryby() {
   console.log("\n3. Mecz z kosą i mecz przyjaźni — pełna kolejka silnika w obu trybach");
   for (const typ of ["kosa", "zgoda"] as const) {
-    const { m, z, rozne, dni } = kolejkaZRelacja(typ);
+    const { m, z, rozne, dni, innyLos, stanZgodny } = kolejkaZRelacja(typ);
     ok(m.zagrany && z.zagrany, `${typ}: kolejka rozegrana w obu trybach (prawdziwa kariera zawodnika, ${dni} dni krok w krok)`);
     ok(m.kat === (typ === "kosa" ? 3 : 1) && z.kat === m.kat, `${typ}: kategoria meczu ${m.kat} w obu trybach`);
     const znak = typ === "kosa" ? /Kategoria meczu: mecz podwyższonego ryzyka/ : /Mecz przyjaźni/;
     ok(m.teksty.some((t) => znak.test(t)), `${typ}: wpis w skrzynce (${(m.teksty.find((t) => znak.test(t)) ?? "brak").slice(0, 110)}…)`);
-    ok(JSON.stringify(m.teksty) === JSON.stringify(z.teksty) && m.stan === z.stan && rozne === 0, `${typ}: te same wpisy (${m.teksty.length}) i ten sam stan relacji w karierze menedżera i zawodnika`);
+    ok(JSON.stringify(m.teksty) === JSON.stringify(z.teksty) && stanZgodny && rozne === 0, `${typ}: te same wpisy (${m.teksty.length}) i ten sam stan relacji w karierze menedżera i zawodnika (dni z innym strumieniem losowań: ${innyLos})`);
     ok(m.teksty.every((t) => !ZAKAZANE.test(t)), `${typ}: wpisy bez zakazanych słów`);
     const st = JSON.parse(m.stan || "{}");
     ok(typ === "kosa" ? st.mecze?.kosy >= 1 : st.mecze?.zgody >= 1, `${typ}: licznik meczów w stanie (${m.stan.slice(0, 80)})`);
@@ -138,8 +138,9 @@ function sekcjaTransfer() {
 // ——— 5. determinizm, zapis, migracja ———
 function sekcjaZapis() {
   console.log("\n5. Determinizm, zapis i wczytanie, migracja");
-  const a = kolejkaZRelacja("menedzer", "kosa"), b = kolejkaZRelacja("menedzer", "kosa");
-  ok(a.stan === b.stan && JSON.stringify(a.teksty) === JSON.stringify(b.teksty), "ten sam przebieg dwa razy = te same wpisy i stan (determinizm)");
+  const a = kolejkaZRelacja("kosa"), b = kolejkaZRelacja("kosa");
+  ok(a.z.teksty.length > 0 && a.z.stan === b.z.stan && JSON.stringify(a.z.teksty) === JSON.stringify(b.z.teksty) && JSON.stringify(a.m.teksty) === JSON.stringify(b.m.teksty),
+    `ten sam przebieg dwa razy = te same wpisy (${a.z.teksty.length}) i stan (determinizm)`);
   const s = swiat(1999);
   const kosa = paraWSwiecie(s, "kosa")!;
   const p1 = JSON.stringify(profilKibicowMeczu(s, kosa[0], kosa[1])), p2 = JSON.stringify(profilKibicowMeczu(s, kosa[0], kosa[1]));

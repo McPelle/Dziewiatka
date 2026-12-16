@@ -9,6 +9,7 @@ import { Herb } from "../Herb";
 import { SiatkaKafli } from "../komponenty";
 import { CZCIONKA, K, st, web } from "../styl";
 import { ODST } from "../ds/tokeny";
+import { NAZWA_DECYZJI, type Decyzja } from "../../engine/silnikSymulacja/decyzje";
 
 export const ROLA_MECZU: Record<MeczZawodnika["rola"], string> = {
   XI: "Pierwszy skład", zLawki: "Wejście z ławki", lawka: "Cały mecz na ławce", pozaKadra: "Poza kadrą meczową", niedostepny: "Niedostępny (uraz lub pauza)",
@@ -71,6 +72,19 @@ export function RaportMeczuZawodnika({ s, mecze, raport, przewinieto, onZamknij 
                 <BlokMeczu s={s} m={m} />
               </View>
             ))}
+            {/* 2.0.3: mecz z oczu zawodnika — decyzje (rozliczone przez silnik meczu) i rozmowy po meczu (generator rozmów) */}
+            {mecze.filter((x) => x.zOczu && x.zOczu.decyzje > 0).map((x, i) => (
+              <View key={`o${i}`} style={st.karta}>
+                <Text style={st.naglowek}>👁 Twoje decyzje: {x.zOczu!.udane}/{x.zOczu!.decyzje} udanych</Text>
+                {x.zOczu!.lista.map((d, j) => <Text key={j} style={[st.maly, { color: d.sukces ? K.zielony : K.czerwony, marginTop: 2 }]}>{d.min} · {NAZWA_DECYZJI[d.rodzaj as Decyzja] ?? d.rodzaj} ({Math.round(d.szansa * 100)}%) — {d.efekt}</Text>)}
+              </View>
+            ))}
+            {([["🎙 Wywiad przy linii", raport?.wywiad], ["📰 Wywiad dla mediów", raport?.media], ["🩺 Gabinet fizjoterapii", raport?.fizjo]] as const).map(([tyt, linie]) => linie?.length ? (
+              <View key={tyt} style={st.karta}>
+                <Text style={st.naglowek}>{tyt}</Text>
+                {linie.map((l, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 4 : 0 }]}><Text style={{ fontWeight: "800", color: l.kto === "zawodnik" ? K.zielony : K.tekst }}>{l.mowca}: </Text>{l.tekst}</Text>)}
+              </View>
+            ) : null)}
             {raport?.wpisy?.length ? (
               <View style={st.karta}>
                 <Text style={st.naglowek}>{raport.tytul}</Text>

@@ -9,6 +9,7 @@ import { BARWY_GOSPODARZA, PILKI, type BarwyPilki, type PewnoscPilki, type Pilka
 import { markaPilki } from "./marki";
 export { PILKI, type PilkaDef, type WzorPilki, type BarwyPilki, type PewnoscPilki } from "./katalog";
 export { PRODUCENT_NA_MARKE, markaPilki, type ProducentPilki } from "./marki";
+export { decyzjaPilkiZimowej, czyPilkaZimowa, type DecyzjaPilkiZimowej, type PowodPilkiZimowej, type WarunkiPilkiZimowej } from "./zima";
 
 /** Piłka meczu (UI, 3D). Pola baza/pas1/pas2/szwy — zgodność z dawnym przebarwianiem maski. */
 export interface PilkaMeczu {
@@ -99,5 +100,5 @@ export function pilkaRozgrywek(t: TozsamoscPilki, gosp: GospodarzPilki = {}): Pi
     oficjalna: false, pewnosc: "niepotwierdzone", baza: barwy.baza, pas1: p1, pas2: p2, szwy: barwy.linia };
 }
 
-/** Barwy na mecz: zimą (śnieg / piłka zimowa ogłoszona przez silnik meczu) — wersja zimowa. */
+/** Barwy na mecz: `zima` = decyzja sędziego (decyzjaPilkiZimowej — jedna dla silnika, sceny i obu karier) → wersja zimowa. */
 export const barwyNaMecz = (p: PilkaMeczu, zima: boolean): BarwyPilki => (zima ? p.zimowa : p.barwy);

@@ -19,7 +19,7 @@ import { zl } from "../losuj";
 import { losRynku, type Rng } from "./los";
 import { migrujRynek, stanRynku, wiesc } from "./stan";
 import { noweLicytacjeDnia, postepLicytacji } from "./licytacje";
-import { dementujStare, dodajPlotke, tekstPrzecieku, tekstZainteresowania, zrodloPlotki } from "./plotki";
+import { dementujStare, dodajPlotke, tekstPrzecieku, tekstZainteresowania, tekstWyjazdu, zrodloPlotki } from "./plotki";
 import { doKierunku, emigracja, etykietaZagr, kandydaciWyjazdu, kierunekWyjazdu, kwotaZagraniczna, powrotZEmigracji, przyjazdZZagranicy, wyjazdZaGranice } from "./zagranica";
 import { koncowkaOkna, oknoSzczebla } from "./okna";
 import { opcjaWykupuAI, rozliczBonusy, rozliczWykupyAI, warunkiAI, wykonajTransferAI } from "./umowy";
@@ -92,7 +92,7 @@ function zagranicaDnia(s: StanGry): void {
       } else {
         const od = s.kluby[z.klubId!]!;
         const { zr, w } = zrodloPlotki(1, r, true);
-        dodajPlotke(s, { z: z.id, t: `${imieINazwisko(z)} wyjeżdża ${doKierunku(k)}. ${od.nazwa} ${czTer(od.nazwa, "zarobi", "zarobią")} ${kw > 0 ? `${zl(kw)}` : "niewiele — kończył mu się kontrakt"}.`, zr, p: true, st: "potw", w });
+        dodajPlotke(s, { z: z.id, t: tekstWyjazdu(s, z, od, doKierunku(k), kw, r), zr, p: true, st: "potw", w });
         const nota = notaMaloletniego(z, mozeWyjechac(z, k.kraj)); // RSTP FIFA art. 19 (przepisyPzpn/maloletni.ts)
         const solid = wyjazdZaGranice(s, z, k, kw);
         const t = `🌍 ${[z.imie, z.nazwisko].filter(Boolean).join(" ")} (${Math.floor(z.umiej)}) odchodzi ${zKlubu(od.nazwa)} ${doKierunku(k)}${kw > 0 ? ` za ${zl(kw)}` : " (koniec kontraktu)"}.${solid}${nota}`;

@@ -61,13 +61,17 @@ function noweTeksty(przed: string[], po: string[]): string[] {
  * Mecz klubu gracza z relacją kibiców w pełnej kolejce: prawdziwa kariera zawodnika i widok menedżera tego samego świata
  * robią każdy dzień krok w krok (to samo ziarno). Wynik dla każdego trybu: wpisy o meczu, stan relacji, kategoria.
  */
-export function kolejkaZRelacja(typ: "kosa" | "zgoda", ziarno = 1919): { m: Wynik; z: Wynik; rozne: number; dni: number } {
+/** Pełna kolejka klubu gracza z relacją krok w krok. Wpisy o meczu muszą być identyczne; stan s.kibiceRelacje porównywany po każdym
+ *  dniu — różnica dopuszczalna tylko w dniu, w którym oba tryby zużyły inną liczbę losowań (`innyLos`, krokWKrok: losZgodny), bo
+ *  drużyna gracza trenuje w obu trybach inaczej (plan menedżera / trener AI + trening 1:1) i dalsze mecze świata (kary innych
+ *  klubów, transfery AI) dostają inny los. `stanZgodny`: stan końcowy równy albo różnica wyłącznie z innego strumienia losowań. */
+export function kolejkaZRelacja(typ: "kosa" | "zgoda", ziarno = 1919): { m: Wynik; z: Wynik; rozne: number; dni: number; innyLos: number; stanZgodny: boolean } {
   const s = swiatKariery(ziarno, "zawodnik");
   const liga = s.ligi.find((l) => l.kluby.includes(s.mojKlub))!;
   const k0 = s.kolejka;
   const para = liga.terminarz[k0]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
   const pusty: Wynik = { teksty: [], stan: "", kat: 0, zagrany: false };
-  if (!para) return { m: pusty, z: pusty, rozne: 0, dni: 0 };
+  if (!para) return { m: pusty, z: pusty, rozne: 0, dni: 0, innyLos: 0, stanZgodny: true };
   const ryw = s.kluby[para[0] === s.mojKlub ? para[1] : para[0]];
   s.relacjeDyn = [{ a: s.kluby[s.mojKlub].nazwa, b: ryw.nazwa, typ, od: s.sezon }]; // relacja zmieniona w grze (ten sam mechanizm co dane)
   const kat = profilKibicowMeczu(s, para[0], para[1]).kategoria;
@@ -75,10 +79,11 @@ export function kolejkaZRelacja(typ: "kosa" | "zgoda", ziarno = 1919): { m: Wyni
   const teksty = (x: StanGry) => x.wiadomosci.map((w) => w.tekst);
   const w = krokWKrok(s, (x, i) => { przed = teksty(x); return i < 200 && x.kolejka === k0 && !x.koniecSezonu ? "dzien" : null; }, ziarno * 10,
     (x) => JSON.stringify(x.kibiceRelacje),
-    { poKroku: (m, z) => { ostatniM = m; tm.push(...noweTeksty(przed, teksty(m)).filter((t) => WPISY.test(t))); tz.push(...noweTeksty(przed, teksty(z)).filter((t) => WPISY.test(t))); } });
+    { losZgodny: true, poKroku: (m, z) => { ostatniM = m; tm.push(...noweTeksty(przed, teksty(m)).filter((t) => WPISY.test(t))); tz.push(...noweTeksty(przed, teksty(z)).filter((t) => WPISY.test(t))); } });
   return {
     m: { teksty: tm, stan: JSON.stringify(ostatniM.kibiceRelacje), kat, zagrany: ostatniM.kolejka > k0 },
     z: { teksty: tz, stan: JSON.stringify(s.kibiceRelacje), kat, zagrany: s.kolejka > k0 },
-    rozne: w.rozne, dni: w.kroki,
+    rozne: w.rozne, dni: w.kroki, innyLos: w.innyLos,
+    stanZgodny: JSON.stringify(ostatniM.kibiceRelacje) === JSON.stringify(s.kibiceRelacje) || w.innyLos > 0,
   };
 }

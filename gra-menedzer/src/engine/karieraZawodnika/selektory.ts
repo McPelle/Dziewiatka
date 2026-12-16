@@ -1,4 +1,5 @@
 // Selektory i akcje dla ekranów kariery zawodnika (2.0.0). Selektory czyste (nie zmieniają stanu); akcje opisane jako akcje.
+import { kadraWDniu } from "../rozglos/kadra";
 import type { StanGry, Zawodnik } from "../types";
 import { ETYKIETA_POZ } from "../../data/pozycje";
 import { ETYKIETA_ATRYB, SKILL } from "../atrybuty";
@@ -81,7 +82,8 @@ export function najblizszeMecze(s: StanGry, ile = 3): { rywal: string; dom: bool
 export function kalendarzTygodnia(s: StanGry): { data: string; iso: string; nazwa: string; typ: string; tytul: string; aktywnosc: AktywnoscDnia; dzis: boolean }[] {
   if (s.okres) return [];
   const kz = kzStan(s);
-  return planTygodnia(s).map((d) => ({ data: `${String(d.data.getDate()).padStart(2, "0")}.${String(d.data.getMonth() + 1).padStart(2, "0")}`, iso: isoData(d.data), nazwa: d.nazwa, typ: d.typ, tytul: d.tytul, aktywnosc: kz.planDni?.[isoData(d.data)] ?? kz.aktywnosc, dzis: d.idx === (s.dzien ?? 0) }));
+  const kadra = (iso: string) => { try { const k = kadraWDniu(s, kz.zawodnikId, iso); return k && k.rola === "powolany" ? ` · 🇵🇱 ${k.nazwa}` : ""; } catch { return ""; } }; // 2.0.4: dni zgrupowania
+  return planTygodnia(s).map((d) => ({ data: `${String(d.data.getDate()).padStart(2, "0")}.${String(d.data.getMonth() + 1).padStart(2, "0")}`, iso: isoData(d.data), nazwa: d.nazwa, typ: d.typ, tytul: d.tytul + kadra(isoData(d.data)), aktywnosc: kz.planDni?.[isoData(d.data)] ?? kz.aktywnosc, dzis: d.idx === (s.dzien ?? 0) }));
 }
 
 // ——— akcje ———

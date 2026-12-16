@@ -3,7 +3,8 @@
 // przecieków” agentów (medialny agent podbija stawkę przed rozmowami o kontrakcie) i z pomyłek mediów. Prawdziwość jest
 // ukryta, dopóki sprawa się nie rozstrzygnie (potwierdzenie / dementi). Media są wymyślone.
 import { ETYKIETA_POZ } from "../../data/pozycje";
-import { dopKlubu, dopOsoby, narzOsoby, bierOsoby } from "../odmiana";
+import { dopKlubu } from "../odmiana";
+import { rozmowaKontraktowa } from "../generatorRozmow/kontrakty";
 import { profilAgenta } from "./agenci";
 import { KRAJ_DOP } from "./zagranica";
 import type { Rng } from "./los";
@@ -38,52 +39,27 @@ export function kwotaPlotki(kw: number): string {
   return `ok. ${(Math.round(kw / 100_000) / 10).toLocaleString("pl-PL")} mln zł`;
 }
 
-const SZCZEGOL_WSPOLNY = ["Klub nie komentuje.", "Agent zawodnika „niczego nie wyklucza”.", "Na razie bez oficjalnej oferty.", "Sprawa ma się wyjaśnić do końca okna."];
-const SZCZEGOL_PRAWDA = ["Skauci byli na ostatnim meczu.", "Prezes miał już rozmawiać z agentem.", "Klub szuka wzmocnienia na tej pozycji.", "Trener podobno osobiście naciska na ten transfer.", "Rozmowy mają ruszyć w tym tygodniu."];
-const SZCZEGOL_FALSZ = ["Informacja niepotwierdzona.", "Nikt w klubie o tym nie słyszał.", "Źródło nie podaje szczegółów.", "Brzmi to bardziej jak życzenie niż konkret."];
-
 /** Imię i nazwisko bez podwójnej spacji (zawodnicy jednoimienni, np. Brazylijczycy). */
 export const pelne = (z: { imie: string; nazwisko: string }) => [z.imie, z.nazwisko].filter(Boolean).join(" ");
-const cap = (t: string) => t ? t[0].toUpperCase() + t.slice(1) : t;
 /** Dopełniacz klubu zagranicznego: „klubu z ligi cypryjskiej”, „Sparty Praga”, „klubu Real Madryt”. */
 export function dopZagr(n: string): string {
   if (/^klub /.test(n)) return n.replace(/^klub /, "klubu ");
   if (/^beniaminek /.test(n)) return n.replace(/^beniaminek /, "beniaminka ");
   const d = dopKlubu(n); return d !== n ? d : `klubu ${n}`;
 }
+// 2.0.2: teksty plotek z generatora rozmów (generatorRozmow/kontrakty.ts, system „gieldaPlotek”) — kompozycja z faktów,
+// unikalna w zapisie gry; ziarno z losu rynku (deterministycznie).
+const zr = (r: Rng, tag: string) => `${tag}|${r.int(0, 1_000_000_000)}`;
 /** Tekst plotki o zainteresowaniu klubu (z Polski albo zza granicy). */
 export function tekstZainteresowania(s: StanGry, z: Zawodnik, klub: Klub | string, r: Rng, prawdziwa: boolean, faza: "sondaz" | "oferty", kwota = 0): string {
-  const nazwaK = typeof klub === "string" ? klub : klub.nazwa;
   const zagr = typeof klub === "string";
-  const opis = opisZawodnika(s, z, r);
-  const n = pelne(z);
-  const kDop = zagr ? dopZagr(nazwaK) : dopKlubu(nazwaK);
-  const kMian = cap(nazwaK);
-  const zdania = faza === "sondaz" ? [
-    () => `${kMian} interesuje się ${narzOsoby(z)} (${opis}).`,
-    () => `Skauci ${kDop} obserwowali ${dopOsoby(z)} — ${opis} jest podobno na liście życzeń.`,
-    () => `${n}, ${opis}, na celowniku ${kDop}.`,
-    () => `${kMian} pyta o ${bierOsoby(z)} (${opis}).`,
-    () => `W sztabie ${kDop} padło nazwisko: ${n} (${opis}).`,
-  ] : [
-    () => `Do ${z.klubId ? dopKlubu(s.kluby[z.klubId]?.nazwa ?? "klubu") : "zawodnika"} wpłynęła oferta ${kDop} za ${bierOsoby(z)} — ${kwotaPlotki(kwota)}.`,
-    () => `${kMian} konkretnie: oferta za ${bierOsoby(z)} (${opis}) — ${kwotaPlotki(kwota)}.`,
-    () => `Na stole leży oferta ${kDop} za ${bierOsoby(z)}. Mowa o kwocie ${kwotaPlotki(kwota).replace(/^ok\. /, "rzędu ")}.`,
-  ];
-  const zd = r.wybierz(zdania)();
-  const szcz = r.szansa(0.6) ? ` ${r.wybierz(r.szansa(0.5) ? SZCZEGOL_WSPOLNY : prawdziwa ? SZCZEGOL_PRAWDA : SZCZEGOL_FALSZ)}` : "";
-  return zd + szcz;
+  const stary = z.klubId ? s.kluby[z.klubId] : undefined;
+  return rozmowaKontraktowa(s, zagr ? "plotkaZagranica" : faza === "sondaz" ? "plotkaSondaz" : "plotkaOferta", { z, klub, stary, kwota: faza === "oferty" || zagr ? kwota : undefined, prawdziwa, opisZaw: opisZawodnika(s, z, r), sluchacz: "menedzer" }, { ziarno: zr(r, "zaint") });
 }
 
 /** Licytacja: kilka klubów — „O X biją się trzy kluby: A, B i C”. */
 export function tekstLicytacji(s: StanGry, z: Zawodnik, kluby: string[], r: Rng): string {
-  const ile = ["", "jeden klub", "dwa kluby", "trzy kluby", "cztery kluby", "pięć klubów"][Math.min(5, kluby.length)];
-  const lista = kluby.length > 1 ? `${kluby.slice(0, -1).join(", ")} i ${kluby[kluby.length - 1]}` : kluby[0];
-  return r.wybierz([
-    `O ${dopOsoby(z)} (${opisZawodnika(s, z, r)}) biją się ${ile}: ${lista}.`,
-    `Licytacja o ${bierOsoby(z)}: ${lista}. ${r.wybierz(["Kto da więcej?", "Decyzja należy do klubu i zawodnika.", "Agent zaciera ręce."])}`,
-    `${pelne(z)} rozchwytywany — chętnych jest ${ile}: ${lista}.`,
-  ]);
+  return rozmowaKontraktowa(s, "plotkaLicytacja", { z, kluby, opisZaw: opisZawodnika(s, z, r), prawdziwa: true, sluchacz: "menedzer" }, { ziarno: zr(r, "lic") });
 }
 
 /** Fałszywa plotka od agenta (kontrolowany przeciek) — zwykle przed rozmowami o kontrakcie. */
@@ -91,14 +67,13 @@ export function tekstPrzecieku(s: StanGry, z: Zawodnik, r: Rng): { t: string; kr
   const p = z.agent ? profilAgenta(z.agent) : undefined;
   const kraj = p?.kraj ?? r.wybierz(["Niemcy", "Turcja", "Cypr", "Belgia", "Czechy", "Holandia", "Grecja"]);
   const krajD = KRAJ_DOP[kraj] ?? kraj;
-  const opis = opisZawodnika(s, z, r);
-  const t = r.wybierz([
-    () => `${pelne(z)} (${opis}) ma „kilka ofert z ${krajD}” — twierdzi jego agent${p ? `, ${p.nazwa} (${p.agencja})` : ""}.`,
-    () => `Z otoczenia agenta ${dopOsoby(z)} słychać o zainteresowaniu z ${krajD}. ${r.wybierz(["Konkretów brak.", "Nazwy klubu nie podano.", "Klub zawodnika wzrusza ramionami."])}`,
-    () => `${pelne(z)} „może latem zmienić otoczenie” — ${opis} miał być widziany na rozmowach w stolicy.`,
-    () => `Agent ${dopOsoby(z)}: „Telefon dzwoni. Zobaczymy, co będzie najlepsze dla chłopaka”.`,
-  ])();
+  const t = rozmowaKontraktowa(s, "plotkaPrzeciek", { z, kraj, krajD, agent: p?.nazwa, agencja: p?.agencja, opisZaw: opisZawodnika(s, z, r), prawdziwa: false, sluchacz: "menedzer" }, { ziarno: zr(r, "przec") });
   return { t, kraj };
+}
+
+/** Plotka potwierdzona: wyjazd za granicę (komunikat). */
+export function tekstWyjazdu(s: StanGry, z: Zawodnik, od: Klub, kierunek: string, kwota: number, r: Rng): string {
+  return rozmowaKontraktowa(s, "plotkaWyjazd", { z, stary: od, kierunek, kwota, sluchacz: "menedzer" }, { ziarno: zr(r, "wyj") });
 }
 
 export function dodajPlotke(s: StanGry, p: Omit<Plotka, "id" | "d" | "s">): Plotka {

@@ -118,8 +118,12 @@ export interface Zawodnik {
   zdjecie?: string; // wgrane zdjęcie (data URI) — wgrywa użytkownik, trzymane lokalnie
   twarz?: TwarzCechy; // nadpisania wyglądu generowanego awatara
   wyglad?: import("./wygladOsoby").WygladOsoby; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA, starzeje się wspólnym generatorem
+  napisKoszulki?: import("./napisKoszulki").NapisKoszulki; // łatka 1.12: napis nad numerem (brak = nazwisko) — wg szczebla (engine/napisKoszulki)
+  rejestracja?: import("./rejestracjaZawodnika").RejestracjaZawodnika; // łatka 1.12: rejestracja w Extranecie PZPN przy tworzeniu (karta, klub macierzysty, smaczki)
   slady?: import("./generatorStarzenia/historia").SladyKariery; // 2.0.0: trwałe ślady kariery (złamany nos, blizna) po urazach
   agent?: string; // agent piłkarski (profesjonaliści) — negocjuje kontrakt
+  mandat?: import("./kontrakty/typy").Mandat; // 2.0.2: umowa o reprezentację z agentem (licencja FIFA, prowizja, jakość, termin) — engine/kontrakty
+  udzialTransferu?: number; // 2.0.2: % kwoty następnego transferu dla zawodnika (klauzula w jego kontrakcie)
   klauzula?: number; // klauzula wykupu (zł) — zapłacenie jej wymusza negocjacje z zawodnikiem, klub nie może zablokować
   odsprzedaz?: { klubId: string; proc: number }; // klauzula odsprzedaży: % z przyszłego transferu dla klubu-sprzedawcy
   jun?: { sezon: number; kat: KatJun; m: number; g: number; a: number; oc: number; wyr: number }; // statystyki w lidze juniorów (sezon): mecze, gole, asysty, suma ocen, wyróżnienia
@@ -230,6 +234,7 @@ export interface Klub {
   herbProjekt?: ProjektHerbu; // herb z projektanta (kształt, wzór, godło, monogram, gwiazdki, wstęga)
   tozsamosc?: TozsamoscKlubu; // tożsamość klubu gracza
   strojePola?: StrojPolaWlasny[]; // 2.0.0 kreator klubu: komplety domowy / wyjazdowy / trzeci (brak = generowane z barw)
+  zakladanie?: import("./zakladanieKlubu").ZakladanieKlubu; // łatka 1.12: jak klub gracza został założony (forma prawna, obiekt, nabór, sztab)
   projektKlubu?: { dna: number; v: Record<string, number> }; // 2.0.0: DNA klubu i wartości kreatora (jedna struktura — edycja, zapis i wczytanie)
   rezerwaId?: string; // id zespołu rezerw (dla pierwszego zespołu)
   juniorzy?: string[]; // skład U-21 (akademia) — id zawodników poza kadrą pierwszego zespołu (Twój klub)
@@ -524,7 +529,11 @@ export interface Europa {
 
 export interface StanGry {
   karieraZawodnika?: import("./karieraZawodnika/typy").StanKarieryZawodnika; // łatka 2.0.0: tryb „kariera zawodnika” (brak = kariera menedżera) — engine/karieraZawodnika
+  poKarierze?: import("./koniecKariery/typy").StanPoKarierze; // łatka 2.0.5: życie po karierze postaci gracza (ścieżki, licencje, podsumowanie) — zostaje po przejściu w karierę menedżera (ta sama osoba)
+  emerytury?: import("./koniecKariery/typy").EmeryturaSwiata[]; // łatka 2.0.5: archiwum zakończonych karier świata (ostatnie 400) — wspólne reguły engine/koniecKariery
   szatnia?: import("./szatnia/typy").StanSzatni; // łatka 2.0.1: szatnia i trener (relacje, wybory kapitana, ustalenia z trenerem) — wspólne dla obu trybów (engine/szatnia)
+  rozglos?: import("./rozglos/typy").StanRozglosu; // łatka 2.0.4: kadra, media (Kibicownik, Rynkoskop), kibice i sponsor zawodnika — wspólne dla obu trybów (engine/rozglos)
+  kontrakty?: import("./kontrakty/typy").StanKontraktow; // łatka 2.0.2: oferty dla zawodnika, testy, spory w Izbie, portfel zawodnika — wspólne dla obu trybów (engine/kontrakty)
   poprawki?: import("./poprawkiGracza/typy").StanPoprawek; // poprawki gracza: sieć skautów, zaproszenia na sparingi, księga wpływów sponsorów, prośby o testy, numery (engine/poprawkiGracza)
   lista2Reszta?: import("./lista2Reszta/typy").StanL2R; // lista urealnień 2 (8, 15, 22, 38, 42, 127, 161): decyzje, akademia, fuzja gracza
   planDni?: Record<string, import("./planDnia").Aktywnosc>; // zaplanowane zajęcia drużyny na dni kalendarza (rrrr-mm-dd)
@@ -610,6 +619,8 @@ export interface StanGry {
   trenerMiasto?: string; // miejsce urodzenia / pochodzenia trenera gracza
   trenerNarodowosc?: string; // narodowość trenera gracza (brak = Polska)
   trenerBylyPilkarz?: string; // kariera zawodnicza trenera (opis, np. „III liga, obrońca”)
+  trenerWyglad?: import("./wygladOsoby").WygladOsoby; // łatka 1.12: wygląd trenera gracza z kreatora menedżera (nadpisania na trenerDna)
+  trenerProfil?: import("./kreatorMenedzera").ProfilMenedzera; // łatka 1.12: kreator menedżera — strój na ławkę, styl pracy, przeszłość
   trenerLicencjaOd?: number; // sezon uzyskania / ostatniego przedłużenia licencji trenerskiej
   trenerZdjecie?: string; // wgrane zdjęcie trenera (data URI) — lokalnie
   trenerKariera?: WpisTrenera[]; // historia prowadzonych klubów ze statystykami

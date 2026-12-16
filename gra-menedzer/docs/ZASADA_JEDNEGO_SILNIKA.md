@@ -24,6 +24,8 @@ Zasada obowiązuje na stałe (od łatki 2.0.0). Pełna inwentaryzacja elementów
 | kalendarz | `engine/kalendarz.ts`, `engine/dzien.ts` (`planTygodnia`) | kalendarz tygodnia zawodnika z `planTygodnia` |
 | statystyki | `engine/statystykiLigowe` | oceny i forma (`opisFormy`); rejestr KZ — do scalenia |
 | szatnia (2.0.1) | `engine/szatnia/` (`widokSzatni`, `decyzjaSkladu`, `rozpatrzProsbe`, `wyboryKapitana`, `daneGps`) i `ui/szatnia/PanelSzatni` | „Szatnia” i decyzja trenera (`trener.ts` deleguje do `decyzjaSkladu`) |
+| kontrakty i transfery (2.0.2) | `engine/kontrakty/` (`walidujWarunki`, `ocenaWarunkow`, `zlozOferteZawodnikowi`, `dzienOfert`, `zlozSpor`, `rozliczenieSzkoleniowe`, `ocenaRozmowyKontraktowej`) — u menedżera: negocjacje (`transfery.ts`), izba w wydziale gier, wyjazd FIFA, prośby zawodników | zakładka „Kontrakt” (`ui/zawodnik/KontraktZawodnika.tsx`), świat za zawodnikiem (`karieraZawodnika/rynek.ts`); `GieldaPlotek` i `Prezentacja` jak u menedżera |
+| kadra, media, kibice, sponsor (2.0.4) | `engine/rozglos/` (`rozglosDnia` w `dalejDzien`, `kadraDnia`, `poMeczuMedia`, `odpowiedzNaWywiad`, `sponsorDnia`, `transferKibice`, `rynkoskop`), `generatorReprezentacji/zwolnienia.ts`, `generatorRozmow/rozglos.ts` i `ui/rozglos/PanelRozglosu` — u menedżera: sekcja Kadra/Media/Sponsor w profilu zawodnika (decyduje AI zawodnika i agent; menedżer może zatrzymać zawodnika poza oknem FIFA) | zakładki „Kadra”, „Media”, „Sponsor” (decyduje gracz); wpisy rozgłosu w raporcie dnia (`odbierzNoweRozglosu`) |
 | zapis | `ui/zapis.ts` (`przygotuj` — wspólne migracje, `zapewnijDna`, rejestry wyglądu/historii) | osobne klucze i sloty, wspólna ścieżka wczytania |
 
 ## Gdzie tryby się różnią (i dlaczego)

@@ -43,9 +43,20 @@ export interface Opcje360 {
   /** tryb startowy: z zawodnikiem / sam strój (domyślnie: z zawodnikiem, gdy jest zawodnik) */ tryb?: Tryb360;
   /** pogoda startowa (np. z pogody najbliższego meczu) — generator ubioru dobiera warstwy */ pogoda?: Pogoda360;
   /** tytuł okna (np. „Wisła Kraków — stroje 2026/27”) */ tytul?: string;
+  /** łatka 1.12 — podgląd na żywo w kreatorach: klucz wersji wyglądu (zmiana = nowa postać w tej samej scenie, bez remontu),
+   *  rękaw/getry z wyglądu (zamiast chipów), postać w ubraniu cywilnym (trener), tryb podglądu bez chipów i okna */
+  odswiez?: string; rekaw?: Rekaw360; getry?: Getry360; cywil?: Cywil360Opcje; podglad?: boolean;
   /** rozgrywki do przełączania na żywo (naszywki/reklamy zastępują `naszywki`/`sponsorzy`) i wybrany wariant na start */ rozgrywki?: Rozgrywki360[]; rozgrywkiStart?: number;
 }
 
 /** Sterowanie widokiem z zewnątrz (przyciski nad sceną). */
 export type Cel360 = "przod" | "herb" | "rekaw" | "plecy" | "spodenki" | "korki";
-export interface Api360 { reset(): void; pokaz(c: Cel360): void; ustaw(kat: number, zoom?: number): void }
+export interface Api360 { reset(): void; pokaz(c: Cel360): void; ustaw(kat: number, zoom?: number): void;
+  /** łatka 1.12 (podgląd na żywo w kreatorach): obrót o kąt w radianach, przybliżenie o czynnik, auto-obrót wł./wył. */
+  obroc?(d: number): void; przybliz?(f: number): void; auto?(wl: boolean): void }
+/** Ubranie cywilne w podglądzie (kreator menedżera: strój na ławkę). Rozwiązywane w leniwym kawałku 3D (scena360) tym samym
+ *  generatorem ubioru sztabu co ławka w meczu (ubiorSztabuZBarw → opcjePostaciSztabu + czapka i szalik). */
+export interface Cywil360Opcje {
+  pref: { gora: "auto" | "garnitur" | "dres" | "kurtka" | "plaszcz"; czapka: "auto" | "brak" | "zimowa" | "z daszkiem"; szalik: "auto" | "tak" | "nie" };
+  temp: number; poziom: number; barwy: [string, string]; kit: { baza: string; dodatek: string };
+}

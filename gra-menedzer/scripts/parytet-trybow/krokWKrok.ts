@@ -4,7 +4,7 @@
 // Dlaczego nie dwa osobne przebiegi: drużyna gracza trenuje w obu trybach inaczej (plan menedżera / trener AI + trening 1:1),
 // a w nowySezon umowy kolegów zawodnika przedłuża klub jak AI (2.0.0) — losowania świata się rozchodzą, choć każda wspólna
 // funkcja (kibice, trybuny, ludzie świata) liczy z tego samego stanu to samo. Krok w krok sprawdza dokładnie to.
-// Używają: scripts/parytet-trybow/tester.ts (sekcje 9–11), scripts/latka19/tester.ts, scripts/latka110/tester.ts.
+// Używają: scripts/parytet-trybow/tester.ts (sekcje 17–19), scripts/latka19/tester.ts, scripts/latka110/tester.ts.
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import { dalejDzien } from "../../src/engine/dzien";
 import { nowySezon } from "../../src/engine/sezon";

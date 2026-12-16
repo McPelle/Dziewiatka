@@ -95,7 +95,8 @@ function jedenScenariusz(nr: number, sc: Scen) {
     const wK = k.zawodnicy.includes(id), wA = (k.juniorzy ?? []).includes(id);
     if (wK === wA) dodaj(`dzień ${dni}: zawodnik w kadrze=${wK}, w akademii=${wA}`);
     if ((s.karieraZawodnika!.druzyna === "seniorzy") !== wK) dodaj(`dzień ${dni}: drużyna ${s.karieraZawodnika!.druzyna} niezgodna z listą klubu`);
-    if (z.kontraktTyp !== "amator") dodaj(`dzień ${dni}: kontrakt ${z.kontraktTyp} (2.0.0 — tylko amator)`);
+    if (z.kontraktTyp !== "amator" && z.wiek < 16) dodaj(`dzień ${dni}: kontrakt ${z.kontraktTyp} przed 16. urodzinami (2.0.2: kontrakt od 16 lat)`);
+    if (z.kontraktTyp === "amator" && z.pensja > 0) dodaj(`dzień ${dni}: amator z pensją ${z.pensja}`);
     if (!(z.kondycja >= 0 && z.kondycja <= 100) || !(z.morale >= 0 && z.morale <= 100) || !(z.forma >= -5 && z.forma <= 5)) dodaj(`dzień ${dni}: kondycja/morale/forma poza zakresem (${z.kondycja}/${z.morale}/${z.forma})`);
     if (!(z.umiej > 0 && z.umiej <= z.potencjal + 0.5)) dodaj(`dzień ${dni}: OVR ${z.umiej} poza (0, potencjał ${z.potencjal}]`);
     if (z.imie !== "Jakub") dodaj(`dzień ${dni}: zmieniło się imię zawodnika (${z.imie})`);

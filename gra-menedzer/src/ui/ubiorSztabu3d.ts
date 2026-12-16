@@ -14,7 +14,7 @@ import { kolorSztabu, napisNaKolorze, regulaminLawki, rozgrywkiLawki, ubiorSztab
 import type { Organizator } from "../engine/generatorUbioru";
 import { szczebelPoziomu } from "../engine/obsadaSedziowska";
 import { dataGry } from "../engine/extranet";
-import { warunkiUbioru } from "./ubior3d";
+import { czapkaBramkarza, warunkiUbioru } from "./ubior3d";
 import { pogodaUbioruMeczu } from "./three/pogodaSwiatlo";
 import { barwyKlubu } from "./barwy";
 import { kity } from "./strojeDane";
@@ -119,6 +119,49 @@ export function dodajAkcesoriaSztabu(p: Postac, ub: UbiorSztabu): THREE.Object3D
     out.push(o);
   }
   return out;
+}
+
+/** Łatka 1.12: czapka (z daszkiem / zimowa) i szalik z ubioru sztabu — na kości głowy i szyi (wybór w kreatorze menedżera albo
+ *  generator wg pogody). Wcześniej generator je wybierał, ale postać ich nie nosiła. Ponowne wywołanie podmienia elementy. */
+export function dodajCzapkeISzalik(p: Postac, ub: Pick<UbiorSztabu, "czapka" | "szalik" | "kolor" | "dodatek">): void {
+  const r = p.rig; if (!r) return;
+  const kolCz = ub.kolor === "#1c1f26" || ub.kolor === "#14161b" ? "#2a2e36" : ub.kolor;
+  // z daszkiem — ta sama czapka co bramkarza (geometria i ustawienie nad kością głowy)
+  czapkaBramkarza(r, ub.czapka === "z daszkiem" ? kolCz : null);
+  const glowa = r.kosci.head, szyja = r.kosci.neck_01 ?? r.kosci.head;
+  for (const [k, n] of [[glowa, "czapkaZimowa"], [szyja, "szalikSztabu"]] as const) { const o = k?.getObjectByName(n); if (o) k!.remove(o); }
+  r.korzen.updateMatrixWorld(true);
+  const qK = r.korzen.getWorldQuaternion(new THREE.Quaternion()), sK = r.korzen.getWorldScale(new THREE.Vector3()).y || 1;
+  const przypnij = (kosc: THREE.Object3D, g: THREE.Object3D, dy: number, dz: number) => {
+    const cel = new THREE.Vector3().setFromMatrixPosition(kosc.matrixWorld).add(new THREE.Vector3(0, dy * sK, dz * sK).applyQuaternion(qK));
+    kosc.add(g); g.position.copy(kosc.worldToLocal(cel));
+    g.quaternion.copy(kosc.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(qK));
+    g.scale.setScalar(sK / (kosc.getWorldScale(new THREE.Vector3()).y || 1));
+    g.traverse((o) => { (o as THREE.Mesh).castShadow = true; });
+  };
+  if (ub.czapka === "zimowa" && glowa) { // czapka-beanie: obszerna kopuła zakrywająca włosy, gruby wywinięty ściągacz i pompon —
+    // kolor czytelny od przodu (ciemny strój formalny → czapka w barwie dodatku klubu), ściągacz i pompon w kontraście
+    const jasnosc = (h: string) => { const c = new THREE.Color(h); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; };
+    const korpus = jasnosc(ub.kolor) < 0.12 ? ub.dodatek : ub.kolor;
+    const kontrast = korpus.toLowerCase() === ub.dodatek.toLowerCase() || Math.abs(jasnosc(korpus) - jasnosc(ub.dodatek)) < 0.15 ? (jasnosc(korpus) > 0.6 ? "#1f2a44" : "#f2f2f2") : ub.dodatek;
+    const g = new THREE.Group(); g.name = "czapkaZimowa";
+    const kop = GEO.get("beanie3") ?? (GEO.set("beanie3", new THREE.SphereGeometry(0.115, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.56).scale(0.93, 1.02, 1.13)), GEO.get("beanie3")!);
+    const sciag = GEO.get("beanieS3") ?? (GEO.set("beanieS3", new THREE.CylinderGeometry(0.116, 0.118, 0.045, 22, 1, true).scale(0.93, 1, 1.13)), GEO.get("beanieS3")!);
+    const pompon = GEO.get("beanieP") ?? (GEO.set("beanieP", new THREE.IcosahedronGeometry(0.034, 1)), GEO.get("beanieP")!);
+    g.add(new THREE.Mesh(kop, mat(`czapka${korpus}`, () => new THREE.MeshStandardMaterial({ color: korpus, roughness: 0.95 }))));
+    const mK = mat(`czapkaS${kontrast}`, () => new THREE.MeshStandardMaterial({ color: kontrast, roughness: 0.95, side: THREE.DoubleSide }));
+    const s2 = new THREE.Mesh(sciag, mK); s2.position.y = -0.002; g.add(s2);
+    const pp = new THREE.Mesh(pompon, mK); pp.position.y = 0.115 * 1.02 + 0.018; g.add(pp);
+    przypnij(glowa, g, 0.068, 0.016);
+  }
+  if (ub.szalik && szyja) { // szalik: pętla wokół szyi + dwa końce na piersi, w barwach (dodatek / kolor)
+    const g = new THREE.Group(); g.name = "szalikSztabu";
+    const m1 = mat(`szalik${ub.dodatek}`, () => new THREE.MeshStandardMaterial({ color: ub.dodatek, roughness: 0.95 }));
+    const tor = GEO.get("szalikT") ?? (GEO.set("szalikT", new THREE.TorusGeometry(0.075, 0.026, 8, 20).rotateX(Math.PI / 2).scale(1, 1, 1.15)), GEO.get("szalikT")!);
+    g.add(new THREE.Mesh(tor, m1));
+    for (const x of [-0.035, 0.03]) { const e = new THREE.Mesh(box(0.055, 0.22, 0.02), m1); e.position.set(x, -0.12, 0.095); e.rotation.z = x * 2; g.add(e); }
+    przypnij(szyja, g, -0.01, 0.0);
+  }
 }
 
 /** Ławka wg wyposażenia (wyposazenieLawki): fotele kubełkowe w barwie sztabu (podgrzewane — czerwony pasek grzałki), wiata

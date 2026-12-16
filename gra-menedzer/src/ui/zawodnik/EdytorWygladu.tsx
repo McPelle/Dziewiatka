@@ -1,8 +1,12 @@
 // Edytor wyglądu zawodnika (2.0.0) — krok „Wygląd” kreatora: podgląd na żywo (portret 3D w wieku 18/25/32/38/44/50,
 // zbliżenie twarzy, sylwetka 3D w stroju klubu z obrotem), gotowe ustawienia (losuj, losuj twarz, losuj ciało, podobny do rodzica),
 // zakładki Głowa / Twarz / Włosy / Ciało / Detale / Sprzęt i opis wpływu budowy na grę. Wartości: wygladSchemat.ts → engine/wygladOsoby.
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Pressable, Text, View, useWindowDimensions } from "react-native";
+import { ocenNapis, type NapisKoszulki } from "../../engine/napisKoszulki";
+import { KartaNapisu } from "./KartaNapisu";
+import type { Api360, Cywil360Opcje, Getry360, Rekaw360 } from "../stroj360/typy";
+import { Sterowanie360, UkladPodgladu, useSzerokiKreator, wysokoscPodgladu } from "../kreator/PodgladNaZywo";
 import type { Klub, PozycjaSzczegolowa, Zawodnik } from "../../engine/types";
 import { kluczWygladu, ustawWygladOsoby, wplywWygladu } from "../../engine/wygladOsoby";
 import { czynnikiFizyczne } from "../../engine/budowa";
@@ -23,12 +27,22 @@ export interface PropsEdytora {
   klub: Klub | null; jersey: string; dodatek?: string;
   v: Record<string, number>; setV: (v: Record<string, number>) => void; baza: Record<string, number>;
   /** zakładka startowa (testy/zrzuty) */ zakladka?: ZakladkaWygladu;
+  /** łatka 1.12: napis na koszulce (karta w zakładce „Sprzęt”) i poziom ligi klubu (przepisy szczebla) */
+  napis?: NapisKoszulki; setNapis?: (n: NapisKoszulki) => void; poziom?: number;
+  /** łatka 1.12 — kreator menedżera (ta sama rama): postać w ubraniu cywilnym, własna oś wieku, zakładka zamiast „Sprzętu” */
+  cywil?: Cywil360Opcje; wieki?: number[]; zakladkaDodatkowa?: { et: string; tresc: ReactNode }; rolaTwarzy?: "trener";
 }
+const GETRY_360: Getry360[] = ["auto", "wysoko", "opuszczone"];
+const REKAW_360: Rekaw360[] = ["auto", "krotki", "dlugi", "termo"];
 
 export function EdytorWygladu(p: PropsEdytora) {
-  const [zak, setZak] = useState<ZakladkaWygladu>(p.zakladka ?? "glowa");
-  const [wiekP, setWiekP] = useState(18);
-  const [widok, setWidok] = useState<"twarz" | "zblizenie" | "sylwetka">("twarz");
+  const [zak, setZak] = useState<ZakladkaWygladu | "ekstra">(p.zakladka ?? "glowa");
+  const wieki = p.wieki ?? WIEKI_PODGLADU;
+  const [wiekP, setWiekP] = useState(wieki[0]);
+  const zakladki: [ZakladkaWygladu | "ekstra", string][] = p.zakladkaDodatkowa ? [...ZAKLADKI_WYGLADU.filter(([z]) => z !== "sprzet"), ["ekstra", p.zakladkaDodatkowa.et]] : ZAKLADKI_WYGLADU;
+  const [widok, setWidok] = useState<"twarz" | "zblizenie" | "sylwetka">("sylwetka");
+  const [api, setApi] = useState<Api360 | null>(null);
+  const okno = useWindowDimensions(); const szeroki = useSzerokiKreator();
   const [ziarno, setZiarno] = useState(1);
   const [wer, setWer] = useState(0);
   const czas = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -36,7 +50,7 @@ export function EdytorWygladu(p: PropsEdytora) {
   // podgląd na żywo: rejestr wyglądu (wspólny moduł) po krótkiej przerwie w przesuwaniu suwaka
   useEffect(() => {
     if (czas.current) clearTimeout(czas.current);
-    czas.current = setTimeout(() => { ustawWygladOsoby(p.dna, tylkoZmiany(v, p.baza)); setWer((x) => x + 1); }, 220);
+    czas.current = setTimeout(() => { ustawWygladOsoby(p.dna, tylkoZmiany(v, p.baza)); setWer((x) => x + 1); }, 60); // krótka przerwa: suwak nie buduje postaci co klatkę, a zmiana jest widoczna od razu
     return () => { if (czas.current) clearTimeout(czas.current); };
   }, [v, p.dna, p.baza]);
   const hist = useHistoria(v, p.setV);
@@ -47,37 +61,62 @@ export function EdytorWygladu(p: PropsEdytora) {
   const waga = v.waga ?? 75, bmi = waga / (p.wzrost / 100) ** 2;
   const cz = czynnikiFizyczne({ wzrost: p.wzrost, waga, bmi }, bramkarz);
   const kw = kluczWygladu(p.dna) + "|" + wer;
-  const rola = wiekP < 19 ? "junior" : "zawodnik";
+  const rola = p.rolaTwarzy ?? (wiekP < 19 ? "junior" : "zawodnik");
   const zawodnik3d = useMemo(() => ({
     id: `kz-podglad-${p.dna}`, imie: p.imie || "Jan", nazwisko: p.nazwisko || "Nowak", dna: p.dna, wiek: wiekP, wzrost: p.wzrost, waga, wagaMeczowa: waga,
     poz: bramkarz ? "BR" : "POM", pozS: p.pozS, numer: 9, umiej: 30, potencjal: 50, atrybuty: {}, kariera: [], kontuzja: 0, forma: 0, kondycja: 100, morale: 70, klubId: p.klub?.id ?? null, wyglad: tylkoZmiany(v, p.baza),
   }) as unknown as Zawodnik, [p.dna, p.imie, p.nazwisko, wiekP, p.wzrost, waga, bramkarz, p.pozS, p.klub, kw]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ocena = useMemo(() => ocenNapis({ imie: p.imie || "Jan", nazwisko: p.nazwisko || "Nowak" }, p.napis, p.poziom ?? 6), [p.imie, p.nazwisko, p.napis, p.poziom]);
+  const napisPlecy = ocena.dozwolony ? ocena.naKoszulce : (p.nazwisko || "NOWAK").toLocaleUpperCase("pl");
+  // po zmianie napisu scena pokazuje plecy (napis nad numerem)
+  const pierwszyNapis = useRef(true);
+  useEffect(() => { if (pierwszyNapis.current) { pierwszyNapis.current = false; return; } api?.pokaz("plecy"); }, [napisPlecy]); // eslint-disable-line react-hooks/exhaustive-deps
   const komplety = useMemo(() => {
     if (!p.klub) return [{ etykieta: "Strój", kit: { baza: p.jersey, dodatek: p.dodatek ?? "#ffffff", wzor: "jednolity" } }];
     const k = kity(p.klub); const kit = (bramkarz ? k.bramkarz[0] : k.pole[0]) ?? { baza: p.jersey, dodatek: "#fff", wzor: "jednolity" };
     return [{ etykieta: bramkarz ? "Bramkarski" : "Domowy", kit, bramkarz }];
   }, [p.klub, bramkarz, p.jersey, p.dodatek]);
 
+  const wys3d = wysokoscPodgladu(okno.width, okno.height, szeroki);
+  const szer3d = szeroki ? 360 : Math.min(okno.width - 24, 420);
+  const podglad = (
+    <View style={{ alignItems: "center", paddingTop: 6 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginBottom: 4 }}>
+        {([["sylwetka", "Postać 3D"], ["twarz", "Portret"], ["zblizenie", "Twarz z bliska"]] as const).map(([w, t]) => (
+          <Pressable key={w} onPress={() => setWidok(w)} accessibilityRole="button" accessibilityState={{ selected: widok === w }} accessibilityLabel={`Podgląd: ${t}`}
+            style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: widok === w ? K.akcent : K.linia, backgroundColor: widok === w ? "rgba(255,206,71,0.16)" : "transparent" }}>
+            <Text style={{ color: widok === w ? K.akcent : K.szary, fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>{t}</Text>
+          </Pressable>
+        ))}
+      </View>
+      {widok === "sylwetka" ? (
+        <View style={{ width: "100%", alignItems: "center" }}>
+          {/* jedna scena przez cały kreator: zmiana wyglądu = nowy klucz `odswiez`, bez ponownego montowania */}
+          <Stroj360 komplety={komplety} zawodnik={zawodnik3d} numer={9} nazwisko={napisPlecy} szer={szer3d} wys={wys3d} tryb="postac" podglad cywil={p.cywil}
+            odswiez={`${kw}|${wiekP}|${p.wzrost}`} getry={GETRY_360[v.getry ?? 0] ?? "auto"} rekaw={REKAW_360[v.rekaw ?? 0] ?? "auto"} onApi={setApi} />
+          <Sterowanie360 api={api} />
+        </View>
+      ) : (
+        <View style={{ height: wys3d, justifyContent: "center" }}>
+          <Twarz key={`${kw}|${wiekP}|${widok}`} seed={`kz${p.dna}`} dna={p.dna} rola={rola} wiek={wiekP} rozmiar={widok === "zblizenie" ? Math.min(230, wys3d - 10) : Math.min(150, wys3d - 10)} jersey={p.jersey} dodatek={p.dodatek} bezRamki={widok === "zblizenie"} />
+        </View>
+      )}
+    </View>
+  );
   return (
-    <View>
-      {/* ——— podgląd (wspólny panel kreatorów: widoki + oś czasu) ——— */}
-      <PanelPodgladu widoki={[["twarz", "Portret"], ["zblizenie", "Twarz z bliska"], ["sylwetka", "Sylwetka 3D"]]} widok={widok} setWidok={setWidok}
-        os={WIEKI_PODGLADU} osEt={(w) => `${w} l.`} osA11y={(w) => `Wiek ${w} lat`} punkt={wiekP} setPunkt={setWiekP}
-        opis="Starzenie liczy ten sam generator co u wszystkich postaci — siwienie, zakola i zmarszczki według genów z zakładki Włosy i Twarz.">
-        {widok === "sylwetka" ? (
-          <View style={{ width: "100%", alignItems: "center" }}>
-            <Stroj360 key={`${kw}|${wiekP}`} komplety={komplety} zawodnik={zawodnik3d} numer={9} nazwisko={(p.nazwisko || "NOWAK").toUpperCase()} szer={300} wys={360} tryb="postac" />
-            <Text style={[st.maly, { marginTop: 4, textAlign: "center" }]}>Przeciągnij, by obrócić · szczypanie / kółko — przybliżenie · strój: {p.klub?.nazwa ?? "klub"}</Text>
-          </View>
-        ) : (
-          <Twarz key={`${kw}|${wiekP}|${widok}`} seed={`kz${p.dna}`} dna={p.dna} rola={rola} wiek={wiekP} rozmiar={widok === "zblizenie" ? 230 : 150} jersey={p.jersey} dodatek={p.dodatek} bezRamki={widok === "zblizenie"} />
-        )}
+    <UkladPodgladu podglad={podglad}>
+      {/* ——— oś czasu: starzenie (ten sam generator co u wszystkich postaci) ——— */}
+      <PanelPodgladu widoki={[]} widok={widok} setWidok={setWidok}
+        os={wieki} osEt={(w) => `${w} l.`} osA11y={(w) => `Wiek ${w} lat`} punkt={wiekP} setPunkt={setWiekP}
+        opis="Starzenie liczy ten sam generator co u wszystkich postaci — siwienie, zakola i zmarszczki według genów z zakładki Włosy i Twarz. Przeciągnij postać, by obrócić; szczypanie / kółko — przybliżenie.">
+        <Text style={[st.maly, { textAlign: "center" }]}>Wiek na podglądzie</Text>
       </PanelPodgladu>
       {/* ——— gotowe ustawienia ——— */}
       <PasekGotowych przyciski={[["losuj", "🎲 Losuj"], ["twarz", "🙂 Losuj twarz"], ["cialo", "💪 Losuj ciało"], ["rodzic", "👨‍👦 Podobny do rodzica"]] as const} na={preset}
         cofnij={hist.cofnij} mozeCofnac={hist.moze} reset={() => hist.ustaw({ ...p.baza })} resetEt="↺ Z DNA" resetA11y="Przywróć wygląd z DNA" />
       {/* ——— zakładki ——— */}
-      <Zakladki opcje={ZAKLADKI_WYGLADU} wartosc={zak} na={setZak} />
+      <Zakladki opcje={zakladki} wartosc={zak} na={setZak} />
+      {zak === "ekstra" ? p.zakladkaDodatkowa?.tresc : null}
       {zak === "cialo" ? (
         <View style={[st.karta, { marginTop: ODST.s }]}>
           <Text style={stlS.sek}>Wzrost</Text>
@@ -87,14 +126,16 @@ export function EdytorWygladu(p: PropsEdytora) {
           <Text style={[st.maly, { textAlign: "right" }]}>{p.wzrost} cm · BMI {bmi.toFixed(1).replace(".", ",")}</Text>
         </View>
       ) : null}
-      <SekcjePol pola={POLA_WYGLADU} zak={zak} v={v} baza={p.baza} ustaw={ustaw} tekst={(pole, x) => wartoscTekst(pole as PoleWygladu, x)} />
+      {zak === "sprzet" && p.setNapis ? <KartaNapisu napis={p.napis} setNapis={p.setNapis} ocena={ocena} /> : null}
+      <SekcjePol pola={POLA_WYGLADU} zak={zak as ZakladkaWygladu} v={v} baza={p.baza} ustaw={ustaw} tekst={(pole, x) => wartoscTekst(pole as PoleWygladu, x)} />
       {zak === "cialo" ? (
         <KartaWplywu tytul="Wpływ budowy na grę (łagodny)" linie={wplyw.opisy}
           glowny={`Gra głową ${cz.powietrze >= 0.3 ? "lepsza" : cz.powietrze <= -0.3 ? "słabsza" : "przeciętna"} · starcia ${cz.starcia >= 0.3 ? "mocniejsze" : cz.starcia <= -0.3 ? "słabsze" : "przeciętne"} · zwrotność ${cz.zwrotnosc >= 0.3 ? "większa" : cz.zwrotnosc <= -0.3 ? "mniejsza" : "przeciętna"}${cz.wytrzymalosc <= -0.3 ? " · szybciej się męczysz" : ""}${bramkarz ? ` · zasięg ${cz.zasieg >= 0.3 ? "duży" : cz.zasieg <= -0.3 ? "mały" : "przeciętny"}` : ""}.`}
           stopka="Wzrost i waga działają w meczu przez ten sam silnik co u każdego piłkarza; proporcje dają najwyżej ±2 punkty atrybutów na starcie." />
       ) : null}
-    </View>
+    </UkladPodgladu>
   );
 }
+
 const stlS = { sek: stlSekcji };
 export { PROM };

@@ -1,5 +1,7 @@
 import { migrujNazwyMarek } from "../engine/migracjaMarek";
 import { zarejestrujHistorieSwiata } from "../engine/historiaOsob";
+import { migrujNapisy } from "../engine/napisKoszulki";
+import { zarejestrujMenedzera } from "../engine/kreatorMenedzera";
 import { zarejestrujGlosyZeStanu } from "./glosy/stan";
 import { rozstrzygnijKolnierzeSwiata } from "./kolnierzeSwiata";
 import { stanKlubowUefa } from "../engine/klubyUefa/rynek";
@@ -57,6 +59,7 @@ import { migrujKsiegeFinansow } from "../engine/ksiegaFinansow/migracja";
 import { migrujTrudnosc } from "../engine/trudnosc/stan";
 import { odmowaJednegoZapisu, oznaczJedenZapis, slotJednegoZapisu } from "./trudnosc/jedenZapis";
 import { migrujKarieraZawodnika } from "../engine/karieraZawodnika/migracja";
+import { migrujKoniecKariery } from "../engine/koniecKariery/swiat";
 
 const KLUCZ = "menedzer-zapis-1";
 const KLUCZ_KOPII = "menedzer-zapis-1-kopia"; // kopia zapasowa autozapisu (co 10. zapis)
@@ -327,7 +330,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("kibice — relacje", () => { zapewnijKibiceRelacji(s); });
   krok("kibice — trybuny", () => { zapewnijTrybuny(s); }); // łatka 1.10: hasze opraw, rejestr zdarzeń i kar, sankcje UEFA; dawna wędrująca oprawa → wersja 2 (historia trasy) // łatka 1.9: recydywa kar, transfery do klubów z kosą (stary zapis — czysty stan, uszkodzony — naprawiony)
   krok("ludzie świata", () => { zapewnijLudziSwiata(s); }); // łatka 1.6.7: trwali kibice, stewardzi, policja, dziennikarze, prezesi (stare zapisy — obsadzeni z tożsamości rozmów i życia klubu); PRZED „dna”
-  krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
+  krok("dna", () => { zapewnijDna(s as any); }); krok("historiaOsob", () => { zarejestrujHistorieSwiata(s); }); krok("kreatory112", () => { migrujNapisy(s); zarejestrujMenedzera(s); }); // łatka 1.12: napisy na koszulkach (stare zapisy), wygląd i strój trenera z kreatora menedżera // 2.0.0: wygląd z edytora, stres trenera, ślady urazów → wspólny generator starzenia // każda osoba z unikalnym „DNA wyglądu” (twarz, mimika, postura, chód) // stare zapisy: wyrównaj kontrakty do szczebla klubu (np. amatorzy w IV/III lidze)
   krok("budowa", () => { zapewnijBudowe(s); }); // wzrost i waga każdej osoby: prawdziwe (Imię Nazwisko|data → |klub: → |sedzia), reszta z DNA
   krok("talenty", () => { zapewnijTalenty(s); }); // generatorTalentow: juniorzy akademii ze starych zapisów dostają profil i pochodzenie (bez zmian statystyk)
   krok("biografie", () => { zapewnijBiografie(s); }); // generatorKarier: biografie zawodników (stare zapisy)
@@ -358,6 +361,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("poziom trudności", () => { migrujTrudnosc(s); }); // engine/trudnosc (#1159): dawny „normalny” → „Średni” (też profile hot-seat), stan historii poziomu
   krok("kołnierze świata", () => { rozstrzygnijKolnierzeSwiata(s.kluby); }); // ui/kolnierzeSwiata (1.4.2): kluby spoza rejestru — unikalne kołnierze w świecie (stare zapisy bez Klub.kolnierzSol)
   krok("kariera zawodnika", () => { migrujKarieraZawodnika(s); }); // 2.0.0: tryb „kariera zawodnika” (brak pola = menedżer, bez zmian)
+  krok("koniec kariery", () => { migrujKoniecKariery(s); }); // 2.0.5: życie po karierze (s.poKarierze) i archiwum emerytur — stare zapisy bez pól działają
   return s;
 }
 

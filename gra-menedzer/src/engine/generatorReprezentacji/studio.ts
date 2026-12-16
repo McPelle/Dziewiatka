@@ -14,6 +14,7 @@ import { rozstrzygnij, start2026, wykonajZadanie, wynikRealny, zaplanujSezon, zg
 import { KRAJ, silaKraju, zKrajem } from "./kraje";
 import { rozegrajMeczInny, rozegrajMeczPolski } from "./mecz";
 import { kadraZRecznego, wybierzKadre } from "./powolania";
+import { decyzjeKlubowPoPowolaniu, zaplanujKonsultacje } from "./zwolnienia";
 import { rozwojPoza, zasiejKadrowiczow } from "./pula";
 import { dataSlownie, dataKrotko, losStaly, nrIso, plusDni } from "./rozgrywki";
 import { decyzjePZPN, poMeczuSelekcjonera, sezonSelekcjonera } from "./selekcjoner";
@@ -66,6 +67,7 @@ export function stanReprezentacji(s: StanGry): StanReprezentacji {
     // stary zapis w późniejszym sezonie: trwające eliminacje (losowane w grudniu poprzedniego roku)
     if (rJ % 2 === 1) st.zadania.push({ data: `${rJ}-07-01`, typ: rJ % 4 === 3 ? "los-euro" : "los-ms", rok: rJ + 1 });
   }
+  zaplanujKonsultacje(st, rJ); // 2.0.4: konsultacje szkoleniowe U-15–U-19 poza oknami FIFA (zwolnienia.ts)
   // dni sprzed migracji przetwarzane po cichu (bez wiadomości i skutków dla klubu)
   const cel = nrDnia(dzis);
   for (let d = st.dzien + 1; d < cel; d++) { dzienR(s, st, d, true); st.dzien = d; }
@@ -129,6 +131,7 @@ function nowySezonR(s: StanGry, st: StanReprezentacji, rJ: number, cichy: boolea
     st.sezon++;
     rozwojPoza(st, st.sezon);
     zaplanujSezon(s, st, st.sezon);
+    zaplanujKonsultacje(st, st.sezon);
     const w = sezonSelekcjonera(s, st); if (w && !cichy) wiadR(s, st, w, true);
   }
   // porządki: mecze i zgrupowania sprzed dwóch sezonów (wyniki zostają w archiwum i w karierach zawodników)
@@ -171,6 +174,7 @@ function powolaj(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, cichy: boo
   // poza oknem FIFA klub zagraniczny może nie zwolnić zawodnika kadry młodzieżowej (zał. 1 RSTP); polskie kluby — uchwała PZPN
   const r = losStaly(s, `zwolnienia|${zg.id}`);
   if (!zg.obowiazkowe) for (const p of powolani) { const z = s.zawodnicy[p.id]; if (!z && st.poza[p.id]?.realny && st.poza[p.id].kraj && st.poza[p.id].kraj !== "Polska" && r.szansa(0.15)) zg.zwolnieni.push({ id: p.id, powod: "klub nie zwolnił zawodnika (termin poza oknem FIFA)" }); }
+  decyzjeKlubowPoPowolaniu(s, st, zg); // 2.0.4: polskie kluby AI mogą zatrzymać juniora poza oknem FIFA (zwolnienia.ts — oba tryby)
   zapamietaj(s, st, powolani.filter((p) => s.zawodnicy[p.id]).map((p) => p.id));
   if (cichy) return;
   const def = KADRY[zg.kat];
@@ -183,7 +187,7 @@ function powolaj(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, cichy: boo
     const nowi = powolani.filter((p) => !p.rez && !((s.zawodnicy[p.id]?.kadraStat?.mecze ?? 0) > 0 || (st.poza[p.id]?.czapki.A?.[0] ?? 0) > 0)).map((p) => nazw(p.id));
     wiadR(s, st, `📋 ${selekcjoner(st, "A")} ogłosił powołania na ${rywale.length ? `mecze ${listaRywali(rywale)}` : "zgrupowanie"} (${dataKrotko(zg.od)}–${dataKrotko(zg.do)}): ${powolani.filter((p) => !p.rez).length} zawodników${nowi.length ? `, nowi w kadrze: ${nowi.slice(0, 3).join(", ")}` : ""}.${moi.length ? ` Z Twojego klubu: ${moi.map((p) => nazw(p.id)).join(", ")}!` : ""}`, true);
   } else if (moi.length) {
-    wiadR(s, st, `🇵🇱 ${def.nazwa} — powołania (selekcjoner ${selekcjoner(st, zg.kat)}) na ${rywale.length ? `mecze ${listaRywali(rywale)}` : "zgrupowanie"} (${dataKrotko(zg.od)}–${dataKrotko(zg.do)}). Z Twojego klubu: ${moi.map((p) => nazw(p.id)).join(", ")}.${zg.obowiazkowe ? "" : " Termin poza oknem FIFA — PZPN wymaga zwolnienia zawodnika przez polski klub."}`, true);
+    wiadR(s, st, `🇵🇱 ${def.nazwa} — powołania (selekcjoner ${selekcjoner(st, zg.kat)}) na ${rywale.length ? `mecze ${listaRywali(rywale)}` : "zgrupowanie"} (${dataKrotko(zg.od)}–${dataKrotko(zg.do)}). Z Twojego klubu: ${moi.map((p) => nazw(p.id)).join(", ")}.${zg.obowiazkowe || s.karieraZawodnika ? "" : " Termin poza oknem FIFA — możesz zatrzymać zawodnika na mecze o punkty (profil zawodnika → Kadra) do startu zgrupowania."}`, true);
   }
   if (moi.length && (zg.kat === "A" || zg.kat === "U21")) { const k = `${zg.kat}|${zg.od.slice(0, 7)}`; const pam = ((st as StanReprezentacji & { zarzadOkna?: string[] }).zarzadOkna ??= []); if (!pam.includes(k)) { pam.push(k); if (pam.length > 30) pam.shift(); s.zarzad = Math.min(100, s.zarzad + 1); } }
 }

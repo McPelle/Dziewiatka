@@ -23,10 +23,10 @@ export function Widok360Scena({ komplet, pelny, api, onStan, onDotyk, onStukniec
     w.onStukniecie = () => { const f = cb.current.onStukniecie; if (!f) return false; f(); return true; };
     w.onGotowy = (ok) => cb.current.onStan?.(ok ? "gotowy" : "blad");
     widok.current = w;
-    cb.current.api?.({ reset: () => w.reset(), pokaz: (c) => w.pokaz(c), ustaw: (k, z) => w.ustaw(k, z) });
+    cb.current.api?.({ reset: () => w.reset(), pokaz: (c) => w.pokaz(c), ustaw: (k, z) => w.ustaw(k, z), obroc: (d) => w.obroc(d), przybliz: (f) => w.przybliz(f), auto: (wl) => w.autoObrot(wl) });
     return () => { cb.current.api?.(null); widok.current = null; w.zniszcz(); };
   }, [pelny]);
-  const klucz = JSON.stringify([komplet.stroj, komplet.tryb, komplet.pogoda, komplet.zawodnik?.id, komplet.osoba, komplet.poziom, komplet.rekaw, komplet.getry]);
+  const klucz = JSON.stringify([komplet.stroj, komplet.tryb, komplet.pogoda, komplet.zawodnik?.id, komplet.osoba, komplet.poziom, komplet.rekaw, komplet.getry, komplet.odswiez, komplet.cywil]);
   useEffect(() => {
     const w = widok.current; if (!w) return;
     let zyje = true;

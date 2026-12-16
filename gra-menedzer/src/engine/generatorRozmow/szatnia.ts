@@ -19,7 +19,7 @@ import { bierOsoby, dopOsoby, imieINazwisko, narzOsoby, zZe } from "../odmiana";
 import { charakterOsoby } from "../charakter";
 import { unikalnie, zdania } from "./unikat";
 
-export type TematRozmowy = "minuty" | "pozycja" | "kapitan" | "karne" | "wolne" | "rozne" | "lider";
+export type TematRozmowy = "minuty" | "pozycja" | "kapitan" | "karne" | "wolne" | "rozne" | "lider" | "transfer" | "kontrakt";
 export type TonRozmowy = "spokojnie" | "stanowczo" | "ultimatum";
 export type DecyzjaRozmowy = "zgoda" | "obietnica" | "odmowa";
 export interface LiniaRozmowy { kto: "zawodnik" | "trener" | "narracja" | "kolega" | "kapitan" | "rozmowca"; tekst: string; /** imię i nazwisko mówiącego (prezes, przedstawiciel sponsora…), gdy kto = „rozmowca” */ mowca?: string }
@@ -54,7 +54,7 @@ export function plecTrenera(s: StanGry): "M" | "K" {
 export const osobaTrenera = (s: StanGry): Osoba => { const t = (s.trener || "Jan Trener").trim().split(/\s+/); return { imie: t[0] ?? "Jan", nazwisko: t.slice(1).join(" ") || "Trener" }; };
 const PL1 = (x: number) => x.toFixed(1).replace(".", ",");
 const ile = (n: number, a: string, b: string, c: string) => `${n} ${odmL(n, a, b, c)}`;
-const TEMAT_NAZWA: Record<TematRozmowy, string> = { minuty: "minuty", pozycja: "zmianę pozycji", kapitan: "opaskę kapitana", karne: "rzuty karne", wolne: "rzuty wolne", rozne: "rzuty rożne", lider: "większą rolę w drużynie" };
+const TEMAT_NAZWA: Record<TematRozmowy, string> = { minuty: "minuty", pozycja: "zmianę pozycji", kapitan: "opaskę kapitana", karne: "rzuty karne", wolne: "rzuty wolne", rozne: "rzuty rożne", lider: "większą rolę w drużynie", transfer: "zgodę na transfer", kontrakt: "nowy kontrakt" };
 const SFG_NAZWA: Record<string, string> = { karne: "rzuty karne", wolne: "rzuty wolne", rozne: "rzuty rożne" };
 const DNI_TYG = ["poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota", "niedziela"];
 
@@ -186,6 +186,8 @@ const G: Gramatyka = {
   temat_karne: ["[Chcę strzelać karne.|Chodzi o rzuty karne.|Chcę podchodzić do jedenastek.] [Czuję je.|Na treningach nie pudłuję.|Mam do tego głowę.]"],
   temat_wolne: ["[Chodzi o rzuty wolne.|Chcę bić stałe fragmenty — wolne.|Chcę podchodzić do wolnych.] [Mam to w nodze.|Ćwiczę je codziennie po zajęciach.|Na treningach wpadają mi regularnie.]"],
   temat_rozne: ["[Chodzi o rożne.|Chcę bić rzuty rożne.|Chcę dośrodkowywać z narożnika.] [Mam dobre podanie w pole karne.|Ćwiczę to po zajęciach.|Chłopaki z przodu lubią moje piłki.]"],
+  temat_transfer: ["[Chodzi o moją przyszłość.|Przyszedłem w sprawie transferu.|Chcę porozmawiać o odejściu.] [Chciałbym, żeby klub zgodził się na mój transfer.|Proszę o zgodę na zmianę klubu, jeśli przyjdzie dobra oferta.|Potrzebuję nowego wyzwania.]"],
+  temat_kontrakt: ["[Chodzi o moją umowę.|Przyszedłem w sprawie kontraktu.|Chcę porozmawiać o przyszłości w klubie.] [Chciałbym podpisać nową umowę.|Czas porozmawiać o nowym kontrakcie.|Chcę tu zostać, ale na nowych warunkach.]"],
   temat_lider: ["[Chcę większej roli w drużynie.|Chodzi o moją rolę w zespole.|Chcę być kimś więcej niż tylko zawodnikiem z kadry.] [Chcę mieć głos w szatni.|Chcę prowadzić młodszych.|Czuję, że mogę pociągnąć zespół.]"],
   ton_stanowczo: ["[Powiem wprost.|Nie będę owijał w bawełnę.|Mówię to stanowczo, bo mi zależy.|Nie przyszedłem prosić o łaskę.]"],
   ton_ultimatum: ["[Jeśli nic się nie zmieni, zacznę szukać klubu.|Albo coś się zmieni, albo poproszę o zgodę na odejście.|Mam dość czekania — to ostatni raz, kiedy o to proszę.|Postawię sprawę jasno: albo to, albo rozmawiam z agentem.]"],
@@ -227,6 +229,10 @@ const G: Gramatyka = {
   roz_sfg_plus: ["[Statystyki z treningów są po twojej stronie.|<m:Widziałem|Widziałam> twoje serie po zajęciach.|Masz to w nodze.] [Spróbujemy.|Dostaniesz szansę.]"],
   roz_sfg_minus: ["[{wyk} trafia regularniej.|Na razie zostaje {wyk}.|{wyk} ma lepszą skuteczność.] [Pracuj nad tym dalej.|Pokaż serie na treningach.]"],
   roz_lider_plus: ["[Widzę, jak rozmawiasz z młodymi.|Masz posłuch.|Doświadczenie robi swoje.] [Potrzebuję takich ludzi.|Drużyna tego potrzebuje.]"],
+  roz_transfer_plus: ["[Nie będę cię trzymać na siłę.|Rozumiem, że chcesz iść dalej.|Zarząd też o tym rozmawiał.] [Jeśli przyjdzie rozsądna oferta, nie będziemy blokować.|Prezes się zgodzi przy dobrej ofercie.]"],
+  roz_transfer_minus: ["[Jesteś mi potrzebny.|Nie wyobrażam sobie składu bez ciebie.|Zarząd nie chce o tym słyszeć.] [Teraz nikogo nie puszczamy.|Masz ważną umowę.|Wrócimy do tego latem.]"],
+  roz_kontrakt_plus: ["[Pracujesz dobrze.|Widać twój postęp.|Zarząd cię docenia.] [Prezes przygotuje propozycję.|Porozmawiam z zarządem o nowej umowie.]"],
+  roz_kontrakt_minus: ["[Na to jeszcze za wcześnie.|Masz ważną umowę.|Zarząd nie ma teraz pieniędzy na nowe umowy.] [Najpierw pokaż więcej na boisku.|Wrócimy do tematu po sezonie.]"],
   roz_lider_minus: ["[Na to trzeba zapracować.|Liderem się nie zostaje z nadania.|Jeszcze nie teraz.] [Najpierw graj równo.|Pokaż to na boisku, nie w gabinecie.]"],
   roz_tabela: ["[Mamy {punkty} pkt i miejsce numer {pozycja} w tabeli|Tabela: miejsce {pozycja}, {punkty} pkt|W tabeli jesteśmy na miejscu {pozycja}] — [każda decyzja ma znaczenie|nie mogę ryzykować|potrzebuję stabilizacji].", "[W sobotę {nastRywal}|Przed nami {nastRywal}|Następny rywal: {nastRywal}] — [to dobry moment, żeby coś zmienić|nie będę przed tym meczem rewolucjonizował|myślę już tylko o tym meczu]."],
   nawyk_perf: ["[Diabeł tkwi w szczegółach.|Każdy detal się liczy.|<m:Zrobiłem|Zrobiłam> notatki z każdego treningu.]"],
@@ -251,6 +257,10 @@ const G: Gramatyka = {
   dec_sfg_zgoda: ["[Dobra.|Zgoda.|Okej.] [Od najbliższego meczu {sfg} są twoje.|{sfg} — ty podchodzisz do piłki.|Dostajesz {sfg} na dwa miesiące, potem ocenimy.] [Nie zawiedź.|Trenuj je dalej.]"],
   dec_sfg_odmowa: ["[Nie.|Na razie nie.|Zostaje, jak jest.] [{sfg} zostają u {wykD}.|Wykonawcą zostaje {wyk}.|Za mało cię widzę przy piłce na treningu.] [Pracuj nad tym.|Przekonaj mnie na treningu.]"],
   dec_lider_zgoda: ["[Dobrze.|Zgoda.] [Od dziś jesteś w radzie drużyny.|Chcę cię widzieć w roli lidera — w szatni i na boisku.|Bierzesz młodych pod skrzydła.] [To zobowiązuje.|Pokaż to.]"],
+  dec_transfer_zgoda: ["[Dobrze.|Zgoda.|Niech będzie.] [Zarząd wystawi cię na listę transferową.|Przy dobrej ofercie dostaniesz zgodę.] [Ale do końca grasz dla nas na sto procent.|Do tego czasu pełne zaangażowanie.]"],
+  dec_transfer_odmowa: ["[Nie.|Nie ma zgody.|Na razie nie.] [Zostajesz u nas.|Jesteś częścią planu na ten sezon.|Nie puścimy cię teraz.]"],
+  dec_kontrakt_zgoda: ["[Dobrze.|Zgoda.] [Zarząd przedstawi ci propozycję nowej umowy.|Prezes zaprosi cię na rozmowę o kontrakcie.] [Przeczytaj ją spokojnie.|Porozmawiaj z rodziną albo z agentem.]"],
+  dec_kontrakt_odmowa: ["[Nie teraz.|Na razie nie.] [Obecna umowa obowiązuje.|Wrócimy do tego po sezonie.|Najpierw graj równo.]"],
   dec_lider_odmowa: ["[Nie teraz.|Jeszcze nie.] [Najpierw graj równo.|Na to trzeba zapracować.|Pokaż to na boisku.]"],
   // odpowiedź zawodnika
   odp_plus: ["[Dzięki|Dziękuję|Dzięki, naprawdę], #trenerW#. [Nie zawiodę.|Zobaczy <a:pan|pani>.|Pokażę to na boisku.|To dla mnie dużo znaczy.]", "[Super.|Wiedziałem, że <a:pan|pani> zrozumie.|O to mi chodziło.] [Nie pożałuje <a:pan|pani>.|Dam z siebie wszystko.]"],

@@ -135,9 +135,9 @@ async function main() {
   const z2 = haszWProcesie("zawodnik", SEZONY, 1671);
   // kariera zawodnika z kreatora (2.0): determinizm — ta sama gra w dwóch świeżych procesach (w jednym procesie kolejne przebiegi
   // dzielą pamięci podręczne modułów silnika — dotyczy obu trybów); parytet 1:1 z karierą menedżera (ten sam klub, krok w krok)
-  // sprawdza scripts/parytet-trybow/tester.ts, sekcja 9
+  // sprawdza scripts/parytet-trybow/tester.ts, sekcja 17
   const z3 = z2.emulacja ? z2 : haszWProcesie("zawodnik", SEZONY, 1671);
-  ok(z2.emulacja ? z2.hasz === hM : z2.osob > 100 && z3.hasz === z2.hasz, z2.emulacja ? `parytet: ta sama ścieżka i klub w obu trybach — identyczni ludzie świata w każdym sezonie (${z2.hasz.slice(0, 10)})` : `kariera zawodnika z kreatora: ludzie świata obsadzeni (${z2.osob}), ta sama gra dwa razy — identyczny rejestr w każdym sezonie (${z2.hasz.slice(0, 10)} = ${z3.hasz.slice(0, 10)}); parytet 1:1 — scripts/parytet-trybow sekcja 9`);
+  ok(z2.emulacja ? z2.hasz === hM : z2.osob > 100 && z3.hasz === z2.hasz, z2.emulacja ? `parytet: ta sama ścieżka i klub w obu trybach — identyczni ludzie świata w każdym sezonie (${z2.hasz.slice(0, 10)})` : `kariera zawodnika z kreatora: ludzie świata obsadzeni (${z2.osob}), ta sama gra dwa razy — identyczny rejestr w każdym sezonie (${z2.hasz.slice(0, 10)} = ${z3.hasz.slice(0, 10)}); parytet 1:1 — scripts/parytet-trybow sekcja 17`);
   // ten sam stan wejściowy → ten sam przełom (czysta funkcja stanu, bez Math.random)
   { const j = JSON.stringify(m.s); const a = JSON.parse(j), b = JSON.parse(j); a.sezon++; b.sezon++; ludzieNowySezon(a); ludzieNowySezon(b); ok(JSON.stringify(a.ludzieSwiata) === JSON.stringify(b.ludzieSwiata), "przełom sezonu ludzi świata: ten sam stan → ten sam wynik (bez Math.random)"); }
   // ludzieNowySezon jest idempotentny (drugie wołanie w tym samym sezonie nie postarza drugi raz)
