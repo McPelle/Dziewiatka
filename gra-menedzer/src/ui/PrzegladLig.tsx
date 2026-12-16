@@ -160,8 +160,10 @@ export function PrzegladLig({ s, widoczny, onClose, odswiez }: { s: StanGry; wid
     const dd = w.d as KlubDane & { stadion?: string; adres?: string };
     tresc = (
       <View>
-        <NaglowekZakladki nadtytul={nazwaLigi(w.l.nazwa)} tytul={w.d.nazwa} podtytul={[w.d.miasto, dd.stadion, dd.adres].filter(Boolean).join(" · ")}
-          znak={<Herb klub={pseudoKlub(w.d, w.l.poziom)} rozmiar={56} />} styl={{ marginHorizontal: 0 }} />
+        {/* belka ekranu ma już nazwę klubu i ligę — karta podglądu: obiekt, adres i liczby kadry (bez powtórzeń) */}
+        <NaglowekZakladki nadtytul="Podgląd klubu" tytul={dd.stadion ?? w.d.miasto} podtytul={[dd.stadion ? w.d.miasto : null, dd.adres].filter(Boolean).join(" · ") || undefined}
+          znak={<Herb klub={pseudoKlub(w.d, w.l.poziom)} rozmiar={56} />} styl={{ marginHorizontal: 0 }}
+          statystyki={[{ e: "Poziom", v: w.l.poziom }, { e: "Kadra", v: kadra.length }, { e: "Śr. OVR", v: kadra.length ? Math.round(kadra.reduce((a, z) => a + z.umiej, 0) / kadra.length) : "—" }, { e: "Wiek", v: kadra.length ? (kadra.reduce((a, z) => a + z.wiek, 0) / kadra.length).toFixed(1).replace(".", ",") : "—" }]} />
         <TytulSekcji tytul="Kadra — podgląd" licznik={kadra.length} wKarcie />
         <Text style={[st.maly, { marginBottom: 4 }]}>Amatorzy spoza symulacji: składy generowane (podgląd), bez transferów.</Text>
         {kadra.map((z) => (

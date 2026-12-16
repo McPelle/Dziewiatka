@@ -29,6 +29,8 @@ export function czasNaKlatke(st: StanAutoJakosci, odOstatniej: number): boolean 
 
 /** Pomiar jednej narysowanej klatki (ms od poprzedniej). Zwraca nowy poziom, gdy się zmienił, inaczej null. */
 export function krokAutoJakosci(st: StanAutoJakosci, msKlatki: number, teraz: number): number | null {
+  const g = globalThis as { __dzJakosc?: { poziom: number; klatki: number } }; // diagnostyka (pomiar wydajności: scripts/latka115/pomiarJakosci.mjs)
+  g.__dzJakosc = { poziom: st.poziom, klatki: (g.__dzJakosc?.klatki ?? 0) + 1 };
   if (!(msKlatki > 0) || msKlatki > 1000) return null; // karta w tle / pauza — nie liczymy
   st.probki.push(msKlatki); if (st.probki.length > OKNO) st.probki.shift();
   if (st.probki.length < OKNO || teraz - st.ostZmiana < BLOKADA_MS) return null;

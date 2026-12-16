@@ -65,6 +65,7 @@
 //     w kalendarzu, ludzie sztabu na ławce meczu 3D, trener grupy młodzieżowej, numery na koszulkach wg protokołu, śliniak
 //     u niepełnoletnich — te same funkcje i ten sam wynik w obu trybach (krok w krok przez prawdziwą karierę zawodnika);
 //     wspólne sceny 3D rozmów (wywiad, rozmowa z trenerem) i auto-jakość. Pełny tester: scripts/latka115/tester.ts.
+//     Osobny test trybu kadr (24 kadry): mecz reprezentacji 3D, numery i napisy kadry, brak reklam, wspólne sceny rozmów 3D.
 // 25. Łatka 1.16 (grafika): obie kariery na wspólnym systemie wizualnym — każda zakładka kariery zawodnika ma belkę
 //     NaglowekZakladki jak zakładki menedżera (dane z jednego selektora ui/zawodnik/belkiZakladek z silnika wspólnego),
 //     dolny pasek mieści podpisy na 360 px, okna edytorów i zapisu z NaglowekArkusza.
@@ -896,11 +897,42 @@ async function sekcjaSztab115() {
   ok(imp("src/ui/three/Mecz3D.tsx", /generatorSztabu\/sztabWGrze$/) && imp("src/ui/three/Mecz3D.tsx", /kompletMeczowy\/nadruki$/), "mecz 3D (jeden dla obu trybów): ludzie sztabu z karty sztabu, numery wg protokołu, śliniak wg wieku");
 }
 
+/** 24 (kadry). Łatka 1.15 w trybie kadr: mecz reprezentacji 3D, nadruki i numery kadry, sceny rozmów 3D — ten sam silnik
+ *  co w karierze menedżera i zawodnika (bez własnych kopii w kodzie reprezentacji). */
+async function sekcjaKadry115() {
+  console.log("\n24 (kadry). Tryb kadr — mecz 3D, nadruki i numery reprezentacji, sceny rozmów 3D z jednego silnika");
+  const { numeryKadry, sliniakUZawodnika } = await import("../../src/engine/kompletMeczowy/nadruki");
+  const { zasadyReklam } = await import("../../src/engine/generatorReklamStroju/zasady");
+  const { napisNaKoszulce } = await import("../../src/engine/napisKoszulki");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  const s = swiatKariery(1152, "zawodnik"); const m = JSON.parse(JSON.stringify(s)) as StanGry; delete m.karieraZawodnika;
+  // ekran reprezentacji i mecz kadry 3D: te same komponenty w obu karierach, mecz przez wspólny Mecz3D
+  ok(["src/ui/Wiecej.tsx", "src/ui/zawodnik/SwiatZawodnika.tsx"].every((f) => /import\("\.\.?\/(\.\.\/)?reprezentacje\/EkranReprezentacji"\)/.test(czytaj(f))), /* leniwe import() */ "ekran reprezentacji: ten sam komponent u menedżera (Więcej) i zawodnika (Świat)");
+  ok(imp("src/ui/reprezentacje/MeczSwiata3D.tsx", /\.\.\/MeczNaZywo$/) && imp("src/ui/MeczNaZywo.tsx", /three\/Mecz3D|Mecz3D/) || /Mecz3D/.test(czytaj("src/ui/MeczNaZywo.tsx")), "mecz kadry 3D: MeczSwiata3D → MeczNaZywo → Mecz3D (ten sam silnik meczu co w lidze)");
+  ok(imp("src/ui/reprezentacje/swiat3d.ts", /kompletMeczowy\/nadruki$/) && /numeryKadry\(/.test(czytaj("src/ui/reprezentacje/swiat3d.ts")), "numery kadry w meczu 3D z kompletMeczowy/nadruki (numeryKadry) — ta sama funkcja co w klubach");
+  ok(/zawszeNapis: true/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /naszywkiProjektu[\s\S]{0,600}rodzaj === "reprezentacja"\) w\.numerPrzod = true/.test(czytaj("src/ui/naszywkiObraz.ts")), "stroje kadry w 3D: napis nad numerem zawsze, numer z przodu (naszywkiProjektu) — wspólny malarz strojów");
+  const zr = zasadyReklam({ rodzaj: "reprezentacja" } as never);
+  ok(!zr.miejsca.length && zr.maxPrzod === 0 && zr.maxTyl === 0, "reprezentacje: zero reklam na strojach (bez sponsora na piersi i śliniaka) — jedna reguła generatora reklam");
+  ok(sliniakUZawodnika("reprezentacja", 17) === sliniakUZawodnika("reprezentacja", 25), "śliniak w kadrze nie zależy od wieku (brak reklam) — ta sama funkcja co w klubach");
+  // powołani zawodnicy świata: ten sam napis i te same numery kadry w obu trybach
+  const pol = Object.values(s.zawodnicy).filter((z) => (z.kraj ?? "Polska") === "Polska" && z.klubId).sort((a, b) => b.umiej - a.umiej).slice(0, 26);
+  const lista = (x: StanGry) => pol.map((z) => ({ nr: x.zawodnicy[z.id]?.numer, poz: x.zawodnicy[z.id]?.poz }));
+  const nA = numeryKadry(lista(s)), nB = numeryKadry(lista(m));
+  ok(pol.length >= 20 && r6(nA) === r6(nB) && new Set(nA).size === nA.length && nA.every((n) => n >= 1 && n <= 99), `numery kadry (${pol.length} powołanych): bez dubli, 1–99, identyczne w obu trybach`);
+  const napisy = (x: StanGry) => pol.map((z) => napisNaKoszulce(x.zawodnicy[z.id], { poziom: 1, zawszeNapis: true }));
+  ok(napisy(s).every(Boolean) && r6(napisy(s)) === r6(napisy(m)), "napisy na plecach kadrowiczów: zawsze obecne i identyczne w obu trybach (także napis wybrany w kreatorze)");
+  // sceny rozmów 3D: kadra korzysta ze wspólnych scen (wywiad i rozmowa) — kod reprezentacji nie ma własnych scen konferencji
+  const rep = pliki(path.join(GRA, "src/ui/reprezentacje"));
+  ok(!rep.some((f) => /new THREE\.Scene|Konferencja3D|Rozmowa3D/.test(fs.readFileSync(f, "utf8")) && !/swiat3d\.ts$/.test(f)), "kod reprezentacji bez własnych scen konferencji/rozmów 3D (wspólne: Konferencja3D, Rozmowa3D, Wywiad3D)");
+  ok(imp("src/ui/rozglos/PanelRozglosu.tsx", /Wywiad3D$/) && imp("src/ui/zawodnik/KarieraZawodnika.tsx", /rozglos\/PanelRozglosu$/) || /PanelRozglosu/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "wywiad 3D powołanego zawodnika — ten sam panel mediów i scena w obu karierach");
+  ok(/krokAutoJakosci\(/.test(czytaj("src/ui/three/Konferencja3D.tsx")) && /krokAutoJakosci\(/.test(czytaj("src/ui/three/Rozmowa3D.tsx")), "auto-jakość scen rozmów 3D — jedna implementacja (zywePostacie/autoJakosc) dla klubów i kadr");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
     [15, sekcjaParytetAZ], [16, sekcjaParytetAZDzialanie],
-    [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [20, sekcjaKalendarz], [21, sekcjaSmaczki], [21, sekcjaSmaczkiB], [21, sekcjaMenuKariery], [24, sekcjaSztab115], [25, sekcjaGrafika116]];
+    [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [20, sekcjaKalendarz], [21, sekcjaSmaczki], [21, sekcjaSmaczkiB], [21, sekcjaMenuKariery], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116]];
   for (const [n, f] of sekcje) if (chce(n)) await f();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — parytet trybów: jeden silnik");

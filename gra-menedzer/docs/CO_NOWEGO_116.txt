@@ -5,3 +5,10 @@ Okna edytora zawodnika i klubu, zapisu gry, wyboru kapitana i własnego herbu ma
 Stadiony 3D: żadna trybuna, dach ani budynek nie wchodzi na murawę ani w pas przy boisku — także przy deszczu z zasuniętym dachem
 Okno dnia w kalendarzu, kadrowanie zdjęcia i wybór wykonawcy stałych fragmentów mają ten sam nagłówek z ✕ co reszta gry (w obu karierach)
 Mecz 3D na małych stadionach: dach trybuny pod kamerą telewizyjną nie zasłania już dołu obrazu i bliższej linii bocznej
+Mecz 3D: drzewa, domy i latarnie za trybuną pod kamerą telewizyjną nie wchodzą już w dół obrazu — widać całe boisko
+Dach rozsuwany na wielkich arenach zasuwa się w mroźne dni także przy zwykłym obrazie meczu
+Gra wieloosobowa na jednym urządzeniu: panel tury z belką klubu, liczbą gotowych menedżerów i tym, kto gra następny
+Trening na żywo ma nagłówek jak inne okna gry, z przyciskiem zamknięcia; sekcje treningu są czytelnie podpisane
+Przegląd lig: ligi i kluby jako wygodne karty do dotknięcia, a podgląd klubu pokazuje stadion, średnią ocen i wiek kadry
+Licencja trenera: przedłużenie wymaga 15 godzin doszkalania w ciągu trzech lat — każda konferencja szkoleniowa to 5 godzin
+Media w grze mają wyłącznie wymyślone redakcje i stacje radiowe

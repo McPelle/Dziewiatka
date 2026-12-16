@@ -34,7 +34,7 @@ export function TuraHotseat({ s, odswiez }: { s: StanGry; odswiez: () => void })
         {kol.map((x, i) => (
           <View key={i} style={[st.wiersz, { paddingVertical: 4 }]}>
             <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: x.kolor, marginRight: 8, opacity: x.status === "czeka" ? 0.5 : 1 }} />
-            <Text style={[st.maly, { flex: 1, color: x.status === "aktywny" ? K.tekst : K.szary, fontWeight: x.status === "aktywny" ? "800" : "400" }]} numberOfLines={1}>
+            <Text style={[st.maly, { flex: 1, color: x.status === "aktywny" ? K.tekst : K.szary, fontWeight: x.status === "aktywny" ? "800" : "400" }]} numberOfLines={2}>
               {x.imie} · {x.klub}{x.gospodarz ? " · gospodarz kalendarza" : ""}
             </Text>
             <Text style={[st.maly, { color: x.status === "gotowy" ? K.zielony : x.status === "aktywny" ? M.akcent : K.szary }]}>{x.status === "gotowy" ? "✓ " : ""}{STATUS[x.status]}</Text>

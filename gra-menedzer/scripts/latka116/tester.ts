@@ -100,5 +100,6 @@ if (!process.argv.includes("--bez-3d")) {
   ok(/z kolizjami na murawie: 0/.test(lo), `otoczenie (budynki, boiska kompleksu, drzewa…) poza murawą: ${lo}`);
 }
 
+{ const co = czytaj("docs/CO_NOWEGO_116.txt"); ok(co.split("\n").filter(Boolean).length >= 10 && !/https?:|źródł|regulamin|uchwał|IFAB|art\.|podręcznik/i.test(co), "docs/CO_NOWEGO_116.txt — linie dla gracza bez źródeł"); }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); for (const b of bledy) console.log(` • ${b}`); process.exit(1); }
 console.log("\nOK — łatka 1.16");

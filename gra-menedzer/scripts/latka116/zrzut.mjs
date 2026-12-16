@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zrzuty telefonu łatki 1.16 (lekki harness, bez expo export): node scripts/latka116/zrzut.mjs <katalog> [prefiks]
+// Zrzuty telefonu łatki 1.16 (lekki harness, bez expo export): node scripts/latka116/zrzut.mjs <katalog> [prefiks] [sceny,po,przecinku]
 import { createRequire } from "node:module";
 import fs from "node:fs"; import path from "node:path";
 import * as esbuild from "esbuild";
@@ -18,12 +18,17 @@ await esbuild.build({ entryPoints: [path.join(TU, "harness.tsx")], bundle: true,
 fs.writeFileSync(H + "/index.html", '<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;background:#0b1622"><div id="root"></div><script src="h.js"></script></body></html>');
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(process.env.NODE_PATH || "/opt/node22/lib/node_modules", "playwright"))); }
 const b = await chromium.launch();
-for (const [e, w, h] of [["kz", 390, 844], ["pulpit", 390, 844], ["dzien", 390, 844], ["paski", 360, 300]]) {
+const SCENY = [["kz", 390, 844], ["pulpit", 390, 844], ["dzien", 390, 844], ["paski", 360, 300], ["akademia", 390, 844], ["hotseat", 390, 844], ["trening", 390, 844], ["ligi", 390, 844], ["ligaKlub", 390, 844], ["trener", 390, 844]];
+const TYLKO = process.argv[4] ? process.argv[4].split(",") : null; // np. akademia,hotseat
+for (const [e, w, h] of SCENY.filter(([x]) => !TYLKO || TYLKO.includes(x))) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
   const bl = []; p.on("pageerror", (x) => bl.push(String(x).slice(0, 200)));
   await p.goto(`file://${H}/index.html#e=${e}`, { timeout: 180000 });
   try { await p.waitForFunction(() => window.__gotowe, null, { timeout: 180000 }); } catch { bl.push("timeout"); }
   await p.waitForTimeout(1500);
+  if (e === "trener") { await p.getByText(/Konferencja szkoleniowa \(/).first().scrollIntoViewIfNeeded().catch(() => {}); await p.waitForTimeout(600); }
+  if (e === "ligaKlub") for (const wz of [/^Świętokrzyskie/, /^Klasa B|^Klasa A/, /./, /./]) { // województwo → szczebel → liga → klub (karty wyboru)
+    const k = p.locator('[role="button"][aria-label]').filter({ hasText: wz }); const n = await k.count(); if (!n) break; await k.nth(wz.source === "." ? n - 1 : 0).click().catch(() => {}); await p.waitForTimeout(1200); }
   await p.screenshot({ path: path.join(WY, `${PRE}${e}.png`) }); console.log(e, bl.length ? bl.join(" | ") : "ok");
   await ctx.close();
 }

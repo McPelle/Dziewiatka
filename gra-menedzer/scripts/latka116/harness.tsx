@@ -1,6 +1,8 @@
 // Harness zrzutów telefonu łatki 1.16 (bez expo export): prawdziwe komponenty ekranów w react-native-web.
 // #e=kz (kariera zawodnika, zakładka startowa z belką + dolny pasek) | pulpit (Pulpit menedżera + dolny pasek) | dzien (okno dnia)
 //   | paski (dolny pasek obu karier na szerokości okna — 360 px)
+//   | akademia (zakładka Akademia) | hotseat (panel tury gry wieloosobowej) | trening (trening na żywo — nagłówek) | ligi (przegląd lig)
+//   | ligaKlub (podgląd klubu spoza piramidy) | trener (profil trenera — licencja i doszkalanie)
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { ScrollView, View, Text } from "react-native";
@@ -17,6 +19,12 @@ import { useUklad } from "../../src/ui/ds/responsywnosc";
 import { MENU_MENEDZERA, MENU_ZAWODNIKA } from "../../src/ui/ds/menuKariery";
 import { K } from "../../src/ui/styl";
 import { wczytajDaneGry } from "../../src/ui/zapis";
+import { Akademia } from "../../src/ui/Akademia";
+import { TuraHotseat } from "../../src/ui/TuraHotseat";
+import { TreningNaZywo } from "../../src/ui/TreningNaZywo";
+import { PrzegladLig } from "../../src/ui/PrzegladLig";
+import { ProfilTrenera } from "../../src/ui/ProfilTrenera";
+import { dodajMenedzera, klubyDoObjecia } from "../../src/engine/hotseat";
 
 const e = new URLSearchParams(location.hash.slice(1)).get("e") ?? "kz";
 
@@ -42,6 +50,11 @@ function App() {
   }
   if (e === "paski") return <Paski />;
   const s = nowaGra("Trener Testowy"); rozpocznijKariere(s, s.ligi[0].kluby[0]); (s as any).samouczekZrobiony = true;
+  if (e === "akademia") return <View style={{ flex: 1, backgroundColor: K.tlo }}><Akademia s={s} widoczny onClose={nic} odswiez={nic} /></View>;
+  if (e === "hotseat") { const k2 = klubyDoObjecia(s).find((k) => k.poziom === s.kluby[s.mojKlub].poziom) ?? klubyDoObjecia(s)[0]; dodajMenedzera(s, "Anna Druga", k2.id); return <View style={{ flex: 1, backgroundColor: K.tlo }}><ScrollView><TuraHotseat s={s} odswiez={nic} /></ScrollView></View>; }
+  if (e === "trening") return <View style={{ flex: 1, backgroundColor: K.tlo }}><TreningNaZywo s={s} dzien={dzisiaj(s)} onKoniec={nic} onAnuluj={nic} /></View>;
+  if (e === "ligi" || e === "ligaKlub") return <View style={{ flex: 1, backgroundColor: K.tlo }}><PrzegladLig s={s} widoczny onClose={nic} odswiez={nic} /></View>;
+  if (e === "trener") { s.trenerDoszkalanie = [{ sezon: s.sezon, kolejka: 0, h: 5 }]; return <View style={{ flex: 1, backgroundColor: K.tlo }}><ProfilTrenera s={s} widoczny onClose={nic} odswiez={nic} /></View>; }
   return <PulpitZPaskiem s={s} />;
 }
 function PulpitZPaskiem({ s }: { s: any }) {

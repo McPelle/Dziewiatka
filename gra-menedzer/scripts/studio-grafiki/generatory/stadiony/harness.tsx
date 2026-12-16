@@ -8,6 +8,7 @@ const { zbudujStadion, swiatla } = S3D;
 // kamera orbity: funkcja z bieżącego stadion3d; w buildzie „--przed” (stan z gita bez niej) — dawna formuła
 const wysokoscKameryOrbity = (g: THREE.Object3D, r: number, y: number): number => ((S3D as Record<string, unknown>).wysokoscKameryOrbity as ((g: THREE.Object3D, r: number, y: number) => number) | undefined)?.(g, r, y) ?? y;
 import { planMeczu } from "../../../../src/ui/three/pogodaSwiatlo";
+import { klinKameryTV } from "../../../../src/ui/three/klinKameryTV";
 import { zbudujSezon } from "../../../../src/ui/three/pogodaSwiatlo/sezon3d";
 import { DL, SZ } from "../../../../src/ui/three/trybuny3d";
 import { Stadion3DWidok } from "../../../../src/ui/three/Stadion3DWidok";
@@ -76,8 +77,11 @@ function ScenaMeczu() {
       else if (r === "blisko") { cam.fov = 40; cam.position.set(4, 3, -SZ / 2 + 1); cam.lookAt(-6, 5, -SZ / 2 - 12); }
       else if (r === "mlyn") { cam.fov = 22; cam.position.set(-DL / 2 + 14, 6, 6); cam.lookAt(-DL / 2 - 14, 6, -2); }
       else if (r === "goscie") { cam.fov = 22; cam.position.set(DL / 2 - 14, 6, -6); cam.lookAt(DL / 2 + 14, 6, -SZ * 0.27); }
+      else if (r === "tvgra") cam.position.set(0, 24, SZ / 2 + 46); // kamera TV w trakcie gry (Mecz3D: panorama operatora)
       else cam.position.set(0, 30, SZ / 2 + 52);
-      if (!["trybuna", "blisko", "mlyn", "goscie"].includes(r)) cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
+      if (!["trybuna", "blisko", "mlyn", "goscie"].includes(r)) cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      klinTV?.ustaw(r === "tv" || r === "tvgra" ? cam.position : null); }; // klin kamery TV jak w Mecz3D (stan „przed” — bez klina)
+    const klinTV = (stad as { otoczenie?: THREE.Object3D }).otoczenie ? klinKameryTV((stad as { otoczenie?: THREE.Object3D }).otoczenie!, stad.grupa, SZ / 2) : null; if (klinTV) renderer.localClippingEnabled = true;
     ustaw("tv"); (window as any).__dzKameraMeczu = ustaw;
     (window as any).__dzScena3D = { scena, cam, renderer, stad };
     let raf = 0; const petla = () => { (stad as any).aktualizuj?.(performance.now() / 1000, 0.3); sezon?.aktualizuj(performance.now() / 1000, cam); renderer.render(scena, cam); raf = requestAnimationFrame(petla); };
