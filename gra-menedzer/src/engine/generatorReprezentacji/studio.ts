@@ -81,9 +81,24 @@ export function reprezentacjeDo(s: StanGry, data: Date) {
   const st = stanReprezentacji(s);
   const cel = nrDnia(data);
   for (let d = st.dzien + 1; d <= cel; d++) { dzienR(s, st, d, false); st.dzien = d; }
+  // łatka 1.13: mecz kadry zawodnika odłożony do jego dnia (przegląd kolejki sięga dalej) — gra się, gdy dzień nadejdzie
+  if (cel <= st.dzien && s.karieraZawodnika) { const t = isoZNr(cel); if (Object.values(st.mecze).some((m) => (m.gd == null || (m.naZywo && !m.naZywo.rozliczony)) && m.data <= t && (m.dom === "Polska" || m.gosc === "Polska"))) dzienR(s, st, cel, false); }
+}
+
+/** Łatka 1.13: mecz Polski z powołanym zawodnikiem kariery (lista podstawowa) czeka na swój dzień w kalendarzu zawodnika —
+ *  przetwarzanie kadr „do daty kolejki” (sezon.ts) nie może rozegrać go wcześniej, bo zawodnik ma go zagrać na żywo. */
+function czekaNaZawodnika(s: StanGry, st: StanReprezentacji, m: MeczR, t: string): boolean {
+  const kz = s.karieraZawodnika; if (!kz || kz.koniec || m.gd != null || (m.dom !== "Polska" && m.gosc !== "Polska")) return false;
+  const dzis = isoZNr(st.dzisGry ?? nrDnia(dataGry(s))); if (m.data <= dzis || m.data > t) return false;
+  const zg = st.zgrupowania.find((x) => x.mecze.includes(m.id));
+  return !!zg?.powolani?.some((p) => p.id === kz.zawodnikId && !p.rez);
 }
 /** Hak dzienny (dalejDzien). */
-export function reprezentacjeDnia(s: StanGry) { if (!s.zwolniony) reprezentacjeDo(s, dataGry(s)); }
+export function reprezentacjeDnia(s: StanGry) {
+  if (s.zwolniony) return;
+  if (_aktywne && s.kluby?.[s.mojKlub] && s.karieraZawodnika) stanReprezentacji(s).dzisGry = nrDnia(dataGry(s)); // łatka 1.13: dzień kalendarza zawodnika (przegląd kolejki liczy datę naprzód)
+  reprezentacjeDo(s, dataGry(s));
+}
 /** Hak zmiany sezonu (nowySezon, po s.sezon++): dogrywa czerwiec/lipiec (turnieje finałowe) i planuje nowy sezon kadr. */
 export function reprezentacjeNowySezon(s: StanGry) { if (_aktywne) reprezentacjeDo(s, new Date(rokJesieni(s.sezon), 6, 2)); }
 
@@ -116,14 +131,14 @@ function dzienR(s: StanGry, st: StanReprezentacji, d: number, cichy: boolean) {
   // 2) powołania
   for (const zg of st.zgrupowania) if (!zg.powolani && !zg.zakonczone && zg.ogloszenie <= t) powolaj(s, st, zg, cichy);
   // 3) mecze dnia
-  const dzis = Object.values(st.mecze).filter((m) => m.gd == null && m.data <= t).sort((a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id));
+  const dzis = Object.values(st.mecze).filter((m) => (m.gd == null || (m.naZywo && !m.naZywo.rozliczony)) && m.data <= t && !czekaNaZawodnika(s, st, m, t)) /* łatka 1.13: mecz kadry obejrzany na żywo — wynik jest, rozliczenie (występy, tabela) tutaj */.sort((a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id));
   if (dzis.length) {
     const dotkniete = new Set<string>();
     for (const m of dzis) { zagraj(s, st, m, cichy); dotkniete.add(m.roz); }
     for (const id of dotkniete) { const roz = st.rozgrywki[id]; if (!roz) continue; const w = rozstrzygnij(s, st, roz); if (w) poRozstrzygnieciu(s, st, roz, w, cichy); }
   }
   // 4) koniec zgrupowań
-  for (const zg of st.zgrupowania) if (zg.powolani && !zg.zakonczone && zg.do < t) zakonczZgrupowanie(s, st, zg, cichy);
+  for (const zg of st.zgrupowania) if (zg.powolani && !zg.zakonczone && zg.do < t && !zg.mecze.some((id) => st.mecze[id] && czekaNaZawodnika(s, st, st.mecze[id], t))) zakonczZgrupowanie(s, st, zg, cichy);
 }
 
 function nowySezonR(s: StanGry, st: StanReprezentacji, rJ: number, cichy: boolean) {
@@ -195,13 +210,14 @@ function powolaj(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, cichy: boo
 // ——— mecz ———
 function zagraj(s: StanGry, st: StanReprezentacji, m: MeczR, cichy: boolean) {
   const roz = st.rozgrywki[m.roz];
-  const real = wynikRealny(m); if (real) { m.gd = real[0]; m.gg = real[1]; m.realny = !m.orient; delete (m as MeczR & { _real?: unknown })._real; }
+  const real = m.naZywo ? null : wynikRealny(m); if (real) { m.gd = real[0]; m.gg = real[1]; m.realny = !m.orient; delete (m as MeczR & { _real?: unknown })._real; }
   if (!roz) { if (m.gd == null) rozegrajMeczInny(s, m); return; }
   if (m.dom !== "Polska" && m.gosc !== "Polska") { rozegrajMeczInny(s, m); return; }
   let zg = st.zgrupowania.find((z) => z.mecze.includes(m.id));
   if (!zg) { zgrupowaniaDla(st, roz); zg = st.zgrupowania.find((z) => z.mecze.includes(m.id)); }
   if (zg && !zg.powolani) powolaj(s, st, zg, cichy);
   const w = rozegrajMeczPolski(s, st, roz, m, zg);
+  if (m.naZywo) m.naZywo.rozliczony = true;
   const plDom = m.dom === "Polska"; const rywal = plDom ? m.gosc : m.dom; const pl = plDom ? m.gd! : m.gg!, ry = plDom ? m.gg! : m.gd!;
   const kw = kompletNaMecz(m.kat, rywal, plDom); m.stroje = { pl: kw.pole.id, gk: kw.bramkarz.id, rywal: kw.rywalKomplet };
   if (m.kat === "A") rankingPoMeczu(st, m, roz, rywal, pl, ry);

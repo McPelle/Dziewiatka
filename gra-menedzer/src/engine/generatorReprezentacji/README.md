@@ -161,3 +161,17 @@ rejestrujStrojeRywali((kraj, kat) => ({ dom: { baza, spodenki, getry }, wyj: {..
   jedna drużyna zajęta w marcu (`LN_BARAZE_2027` + przegrani ćwierćfinaliści), koszyk 5 tylko do G–L, gospodarze + Irlandia Płn. rozdzieleni.
   Źródło: en.wikipedia „UEFA Euro 2028 qualifying” (Competition-related restrictions).
 - Ranking FIFA: EURO 35 / od ćwierćfinału 40, MŚ 50 / 60. Zakładka „Ranking” pokazuje miejsce z `miejsceWRankingu` (generatorSwiataReprezentacji).
+
+## Mecz kadry na żywo z kalendarza zawodnika (łatka 1.13, naZywo.ts)
+
+- Zawodnik kariery powołany na listę podstawową (nie rezerwową, nie odesłany, zdrowy, bez pauzy za kartki): w dniu meczu Polski
+  `meczKadryDnia` daje wejście „Zagraj mecz” — ta sama droga co każdy mecz dnia (`karieraZawodnika/mecz.ts`).
+- Na czas meczu powstają dwie drużyny meczowe (`kadra-pl`, `kadra-rywal`), znikają po meczu. Skład, ławka i role (kapitan, karne,
+  wolne, rożne) — asystent AUTO A–Z (`generatorTaktyki/druzynaAZ.ts: ustawKadreAZ`); zmiany i 12 rezerwowych — przepis 3 IFAB /
+  regulaminy UEFA (`generatorTaktyki/przepisy.ts`). Wynik, skład, strzelcy i kartki trafiają do meczu (`MeczR.naZywo`), a
+  `rozegrajMeczPolski` liczy z nich występy, gole i debiuty (te same liczniki co przy symulacji).
+- Mecz Polski z powołanym zawodnikiem kariery czeka na jego dzień (`studio.ts: czekaNaZawodnika`) — przegląd kolejki, który sięga
+  kalendarzem naprzód, nie rozgrywa go wcześniej. Junior na zgrupowaniu nie gra w tym czasie w lidze juniorów.
+- Mecze z prawdziwym wynikiem (już rozegrane w rzeczywistości) nie mają wejścia na żywo — liczy się prawdziwy wynik.
+- Luka: kadra rywala jest generowana (siła z tabeli krajów i rankingu młodzieżowego, imiona z narodowości rywala) — gra nie ma
+  pełnych kadr innych federacji.
