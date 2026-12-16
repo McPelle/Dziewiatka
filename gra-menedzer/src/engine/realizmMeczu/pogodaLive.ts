@@ -3,13 +3,14 @@
 // • mnożnik goli i atutu gospodarza z Pogoda.gole / Pogoda.atut — identyczny jak w sezon.ts → zagrajMecz (spójność trybów);
 // • wiatr: drużyna grająca z wiatrem ma lekką przewagę (długie piłki, strzały z dystansu), po przerwie strony się zmieniają;
 //   stronę z wiatrem wybiera kapitan, który wygrał losowanie i wybrał bramkę (Przepis 8.1 — engine/kapitanowie);
-// • śnieg: piłka zimowa (pomarańczowa), odśnieżanie linii w przerwie; mróz: twarda murawa, ławki pod kocami;
+// • śnieg: piłka zimowa wg decyzji sędziego (pilkaRozgrywek/zima: tylko płyta pokryta śniegiem), odśnieżanie linii
+//   w przerwie; mróz: twarda murawa, ławki pod kocami;
 // • mgła: sędzia sprawdza widoczność (zwyczaj: z jednej bramki musi być widać drugą), przy gęstnieniu — przerwa w grze;
 // • deszcz: śliska murawa, kałuże zatrzymujące piłkę, mokra piłka wypadająca bramkarzom z rąk;
 // • upał: nawadnianie przy linii (przerwy na schłodzenie robi już silnik — protokół FIFA, meczNaZywo.ts).
 // Wszystko deterministyczne z ziarna meczu (Los) — po wczytaniu zapisu te same wydarzenia.
 import { pogodaWDniuMeczu } from "../pogoda";
-import { pilkaDlaMeczu } from "../pilki";
+import { decyzjaPilkiZimowej, pilkaDlaMeczu } from "../pilki";
 import { Los } from "../generatorSwiata/los";
 import type { Komentarz, MeczLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
@@ -31,11 +32,14 @@ export function pogodaLive(s: StanGry, m: MeczLive, R: StanRealizmu): PogodaLive
     const zWiatrem1 = los && los.wybor === "bramka" ? los.wygral : L.szansa(0.5) ? "dom" : "gosc";
     pw.wiatr = { zWiatrem1, sila: kod === "sztorm" ? 1 : 0.55 + L.f() * 0.25 };
   }
-  if (kod === "snieg" || p.kodBoiska === "zasniezona") { // piłka zimowa także przy śniegu leżącym na płycie (mechanizm pogody)
+  // piłka zimowa: decyzja sędziego z warunków meczu (łatka 1.11.3 — ta sama funkcja w kolejce, scenie 3D i obu karierach)
+  const dz = decyzjaPilkiZimowej({ kod, kodBoiska: p.kodBoiska, odbywa: p.odbywa, naSztucznej: p.naSztucznej, widok3d: p.widok3d });
+  pw.zimowa = dz.zimowa; pw.zimowaPowod = dz.powod;
+  if (dz.zimowa) {
     try {
       const pm = pilkaDlaMeczu(s, m); // jak w Mecz3D (łatka 1.11.2: oficjalna piłka rozgrywek 2026/27)
       pw.pilkaZimowa = pm.zimowaProducenta ? `${pm.nazwa} w wersji zimowej` : `${pm.marka.nazwa} ${pm.model} w zimowym kolorze`;
-    } catch { pw.pilkaZimowa = "pomarańczowa piłka zimowa"; }
+    } catch { pw.pilkaZimowa = "piłka w zimowym kolorze"; }
   }
   R.pogoda = pw;
   return pw;
@@ -70,12 +74,16 @@ export function wpisyPogody(s: StanGry, m: MeczLive, R: StanRealizmu, minTxt: st
       deszcz: [`🌧 Pada od rana${t} — murawa ciężka i śliska, piłka przyspiesza na mokrej trawie, w polu karnym stoją kałuże.`, `🌧 Deszcz${t}: obsługa zdążyła tylko wygrabić wodę spod bramek — będzie ślisko.`],
       sztorm: [`🌊 Wichura${t} — chorągiewki przy narożnikach wygięte, piłka po wybiciu bramkarza potrafi wrócić na połowę.`],
       wiatr: [`🌬 Mocno wieje${t} — długie piłki i dośrodkowania będą loterią.`, `🌬 Silny wiatr wzdłuż boiska${t}; flagi na masztach prosto jak deska.`],
-      snieg: [`❄️ Śnieg${t}: linie odśnieżone i podmalowane, w grze ${pw.pilkaZimowa ?? "pomarańczowa piłka"} — biała zginęłaby na tle murawy.`],
+      snieg: pw.zimowa === false
+        ? [`❄️ Pada śnieg${t}, ale płyta zostaje zielona — sędzia po kontroli boiska zostawił zwykłą piłkę; kolorowa zlewałaby się z trawą.`]
+        : [`❄️ Śnieg${t}: linie odśnieżone i podmalowane, w grze ${pw.pilkaZimowa ?? "piłka w zimowym kolorze"} — biała zginęłaby na tle zaśnieżonej murawy.`],
       mroz: [`🥶 Mróz${t} — twarda murawa, rezerwowi pod kocami i w puchowych kurtkach, zawodnicy w rękawiczkach i termice.`],
       mgla: [`🌫 Mgła${t} — przed meczem sędzia stanął na linii bramkowej i sprawdził, czy widać drugą bramkę. Widać — gramy.`],
       upal: [`🥵 Upał${t} — przy liniach stoją skrzynki z wodą, zawodnicy piją przy każdej przerwie w grze.`],
     };
     const w = opis[pw.kod]; if (w) dodaj(L.z(w));
+    // śnieg leży na płycie, choć już nie pada (mróz, pochmurno…): decyzja sędziego o piłce zimowej
+    if (pw.zimowa && pw.kod !== "snieg") dodaj(`❄️ Na płycie leży śnieg — sędzia przy kontroli boiska zarządził grę piłką zimową: ${pw.pilkaZimowa ?? "piłka w zimowym kolorze"}.`);
     if (pw.wiatr) dodaj(`🌬 W 1. połowie z wiatrem gra ${nazwaKl(s, m, pw.wiatr.zWiatrem1)}${m.losowanie?.wybor === "bramka" ? " — kapitan wybrał tę stronę po wygranym losowaniu" : ""}.`);
   }
   if (R.ilePogody >= 6) return out;

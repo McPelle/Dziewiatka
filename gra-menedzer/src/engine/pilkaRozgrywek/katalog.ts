@@ -2,6 +2,7 @@
 // Każdy wpis: prawdziwy producent (TYLKO klucz do tabeli PRODUCENT_NA_MARKE — nigdy w UI), nasza nazwa modelu, wzór paneli
 // zgodny z prawdziwą piłką sezonu (rysowany proceduralnie: ui/three/pilkaTekstura.ts), barwy z opisu organizatora/producenta,
 // wersja zimowa (gdy producent ją ma — jego barwy; inaczej zimowa wersja gry), pewność i źródło (komentarz, README).
+// Łatka 1.11.3: zimowe piłki 2026/27 z badania (LM, LK; LN i MŚ z 1.11.2); kiedy grać zimową — pilkaRozgrywek/zima.ts.
 // Badanie: scratch l1112/badanie.md + pilki.md (stan 16.12.2026). Bez zgadywania: brak źródła → `pewnosc: "niepotwierdzone"` i
 // piłka gospodarza (z atestem — Przepisy Gry, Przepis 2) albo neutralna piłka organizatora.
 import type { ProducentPilki } from "./marki";
@@ -69,13 +70,21 @@ export const PILKI: Record<string, PilkaDef> = Object.fromEntries([
   // ——— UEFA kluby ———
   // Liga Mistrzów 26/27 (faza ligowa; eliminacje — ta sama piłka rozgrywek): Starball, metaliczna biel, mgła w gwiazdach,
   // różowe znaki — uefa.com 08.2026, soccerbible.com; ostatni sezon tego producenta (od 27/28 inny dostawca)
-  P("LM", "adidas", "Gwiazda Mgła", "gwiazdy", B("#f4f5f8", "#5a7bd8", "#b07ae8", "#0d1a5c", "#c8cdd8", "#ff3d8b"), "potwierdzone"),
+  // ZIMA (łatka 1.11.3): Pro Winter 26/27 „Lucid Lemon / Purple Burst” — fluorescencyjna cytrynowo-zielona baza, gwiazdy
+  // w neonowej zieleni, fiolecie i błękicie; tylko na boisku pokrytym śniegiem — footyheadlines 22.07.2026 (premiera),
+  // prodirectsport (opis producenta: „neon green, purple and blue”), footyheadlines (Bayern–Slavia: śnieg, zielona płyta → biała)
+  P("LM", "adidas", "Gwiazda Mgła", "gwiazdy", B("#f4f5f8", "#5a7bd8", "#b07ae8", "#0d1a5c", "#c8cdd8", "#ff3d8b"), "potwierdzone",
+    { zimowa: B("#dcf03c", "#7b3ff2", "#33d96a", "#2f62e8", "#a9b82e", "#5b2bc4") }),
   // Finał LM 2027 (Madryt): biel, złote gwiazdy, niebieskie znaki, motyw miast finałów 2002–2026 — PRZECIEK (footyheadlines)
   P("LMfinal", "adidas", "Gwiazda Finał", "gwiazdy", B("#f7f6f0", "#d4af37", "#e9cf7a", "#1d3f8f", "#d8cfae", "#1d3f8f"), "przeciek", { napis: "MADRID 27" }),
   // Liga Europy 26/27: Kipsta, biel, czarne kanciaste pasy, pomarańcz i karmin — uefa.com 2.06.2026, footyheadlines
+  // ZIMA: wersja zimowa 26/27 istnieje (karta produktu producenta „Winter Version”), ale barw nie podano → zimowa wersja gry
   P("LE", "kipsta", "Prąd Zygzak", "kanciasta", B("#f7f7f7", "#111111", "#f14d04", "#b3141f"), "potwierdzone"),
   // Liga Konferencji 26/27: Kipsta, biel, czarne pasy, łukowe fale zieleni z różowymi krawędziami — uefa.com, footyheadlines
-  P("LK", "kipsta", "Prąd Łuk", "lukowa", B("#f7f7f7", "#111111", "#04bf14", "#ff3d8b"), "potwierdzone"),
+  // ZIMA (łatka 1.11.3): wersja zimowa 26/27 „fluo ultra orange / smoked black / carbon grey” — karta produktu w sklepie
+  // producenta (decathlon.co.uk / decathlon.ch, rozmiar 5, „Winter Version”); pasy i fale zachowują układ
+  P("LK", "kipsta", "Prąd Łuk", "lukowa", B("#f7f7f7", "#111111", "#04bf14", "#ff3d8b"), "potwierdzone",
+    { zimowa: B("#ff5a14", "#1c1c1e", "#4a4d53", "#2a2b2e", "#3a3c40", "#111111") }),
   // ——— UEFA kadry ———
   // Liga Narodów 26/27: granat, cytryna, biel, srebro; pomarańczowy znak; wersja zimowa Pro Winter — footyheadlines, adidas.co.uk, dicks
   P("LN", "adidas", "Szprycha Narodów", "szprychy", B("#f6f6f6", "#14183a", "#c0c4cc", "#e8f04a", "#c0c4cc", "#ff7a1a"), "potwierdzone", { zimowa: B("#e8f04a", "#14183a", "#c0c4cc", "#ffffff", "#c0c4cc", "#ff7a1a") }),

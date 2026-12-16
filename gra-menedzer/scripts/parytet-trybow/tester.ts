@@ -19,6 +19,8 @@
 // 12. Koniec kariery (2.0.5): jedna ocena końca (engine/koniecKariery) w obu trybach — ten sam świat → te same decyzje
 //     o weteranach; postać gracza oceniana tą samą funkcją co AI; ceremonia i podsumowanie wspólne; brak kopii reguł
 //     w kodzie kariery zawodnika; przejście zawodnik → trener zachowuje osobę (DNA, data urodzenia, twarz).
+// 13. Piłka zimowa (łatka 1.11.3): decyzja sędziego o piłce zimowej (pilkaRozgrywek/zima) — ta sama w świecie menedżera
+//     i zawodnika dla każdego meczu sezonu; jeden moduł osiągalny z kariery zawodnika; silnik, scena i kolejka go wołają.
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i]
 import { ustawZiarno } from "../testy-gry/srodowisko"; // MUSI być pierwsze
 import fs from "node:fs"; import path from "node:path";
@@ -40,6 +42,8 @@ import { STROJE_KLUBOW } from "../../src/data/stroje";
 import { przygotujZTekstu } from "../../src/ui/zapis";
 import { mojZawodnik, zakonczKariereZawodnika, ocenaKoncaZawodnika } from "../../src/engine/karieraZawodnika";
 import { ocenaKonca, ceremoniaPozegnania, przejdzDoKarieryMenedzera, ofertyTrenera, mozeObjac, rynekKonca } from "../../src/engine/koniecKariery";
+import { pogodaMeczuKlubu } from "../../src/engine/generatorPogody";
+import { decyzjaPilkiZimowej } from "../../src/engine/pilkaRozgrywek";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -356,6 +360,23 @@ console.log("12. Koniec kariery: jedna ocena, ceremonia i przejście w trenera")
   cisza(() => przejdzDoKarieryMenedzera(s, cel.klubId));
   ok(!s.karieraZawodnika && s.mojKlub === cel.klubId && s.trener === `${z0.imie} ${z0.nazwisko}` && s.trenerDna === z0.dna && s.trenerDataUr === z0.dataUr, "przejście: kariera menedżera tą samą osobą (imię, DNA, data urodzenia)");
   ok(r6(parametryTwarzy({ dna: s.trenerDna!, seed: s.trenerSeed ?? s.trener, wiek: 45, rola: "trener" })) === twarzPrzed, "twarz trenera = twarz byłego zawodnika (ten sam generator i DNA)");
+}
+// ——— 13. piłka zimowa — jedna decyzja sędziego ———
+console.log("13. Piłka zimowa — jedna decyzja w obu trybach");
+{
+  let n = 0, zim = 0, zielona = 0; const rozne: string[] = [];
+  for (const L of m.ligi.slice(0, 6)) for (const dom of L.kluby.slice(0, 3)) for (let k = 0; k < L.terminarz.length; k++) {
+    const pa = pogodaMeczuKlubu(m, dom, k), pb = pogodaMeczuKlubu(z, dom, k);
+    const a = decyzjaPilkiZimowej(pa), b = decyzjaPilkiZimowej(pb); n++;
+    if (a.zimowa) zim++; if (a.powod === "sniezy-zielona-murawa") zielona++;
+    if (r6(a) !== r6(b) || a.zimowa !== (pa.kodBoiska === "zasniezona" && pa.odbywa !== false && !pa.naSztucznej)) rozne.push(`${m.kluby[dom]?.nazwa}@${k}`);
+  }
+  ok(n > 0 && !rozne.length, `piłka zimowa: ta sama decyzja sędziego w świecie menedżera i zawodnika (${n} meczów, ${zim} piłką zimową, ${zielona} × śnieg na zielonej płycie${rozne.length ? `; różnice: ${rozne.slice(0, 5).join(", ")}` : ""})`);
+  ok(osiagalne.has(path.join(GRA, "src/engine/pilkaRozgrywek/zima.ts")), "moduł decyzji o piłce zimowej osiągalny z kariery zawodnika (wspólny silnik)");
+  const czytaj = (f: string) => fs.readFileSync(path.join(GRA, f), "utf8");
+  ok(/decyzjaPilkiZimowej\(/.test(czytaj("src/engine/realizmMeczu/pogodaLive.ts")) && /pilkaZimowaMeczu\(/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /pilkaZimowaMeczu\(/.test(czytaj("src/ui/MeczNaZywo.tsx")) && /czyPilkaZimowa\(/.test(czytaj("src/engine/sezon.ts")),
+    "silnik meczu, scena 3D, podgląd piłki i kolejka wołają tę samą decyzję");
+  ok(!KZ.some((f) => /function\s+\w*[Zz]imow\w*\s*\(/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika bez własnej reguły piłki zimowej");
 }
 if (bledy.length) { console.log(`\nBŁĘDY: ${bledy.length}`); process.exit(1); }
 console.log("\nOK — parytet trybów: jeden silnik");

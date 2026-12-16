@@ -1,6 +1,6 @@
 // Widok meczu w 3D: postacie biegające za akcją, piłka po torze z łukami, bramkarze, sędzia i asystenci,
 // realizacja jak w TV (kamera z boku / zza bramki / z góry / zbliżenie, automatyczny reżyser), powtórka gola w zwolnionym
-// tempie, poświata reflektorów (bloom), głębia ostrości przy zbliżeniach, pogoda (deszcz, śnieg = pomarańczowa piłka, mgła),
+// tempie, poświata reflektorów (bloom), głębia ostrości przy zbliżeniach, pogoda (deszcz, śnieg — piłka zimowa wg decyzji sędziego, mgła),
 // kibice reagujący na akcje i dźwięk przestrzenny.
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { MeczR } from "../../engine/generatorReprezentacji";
@@ -16,7 +16,7 @@ import type { RolaSztabuLawki } from "../../engine/generatorUbioru";
 import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { strojeMeczuKadry } from "../reprezentacje/strojeKadryMecz";
 import { dzisiaj } from "../../engine/dzien";
-import { pilkaDlaTozsamosci, pilkaRozgrywek, type PilkaMeczu } from "../../engine/pilki"; // łatka 1.11.2: oficjalna piłka rozgrywek 2026/27
+import { decyzjaPilkiZimowej, pilkaDlaTozsamosci, pilkaRozgrywek, type PilkaMeczu } from "../../engine/pilki"; // łatka 1.11.2: oficjalna piłka rozgrywek 2026/27
 import { materialPilki } from "./pilkaTekstura";
 import { uriLogoOprawy } from "../logoOprawy";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
@@ -43,7 +43,7 @@ import { uriObrazka } from "./Konferencja3D";
 import type { PozycjaSzczegolowa, StanGry } from "../../engine/types";
 import type { StrojeMeczu } from "../strojeDane";
 import { DL, SZ, swiatla, uproscMaterialy, ustawWymiaryBoiska, zbudujStadion, zuzycieMurawy } from "./stadion3d";
-import { kartkiSztabuTeraz, oprawaMeczuLive, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
+import { kartkiSztabuTeraz, oprawaMeczuLive, pilkaZimowaMeczu, wiatrNaBoisku, type OprawaSzczebla } from "../../engine/realizmMeczu";
 import { jestSpiker, spikerDoliczony, spikerFrekwencja, spikerKarny, spikerKoniec, spikerPirotechnika, spikerPowitanie, spikerPrzerwa, spikerZmiana } from "../../engine/spiker";
 import { mow } from "./glos";
 import { widokMurawy } from "../../engine/murawa/hak";
@@ -272,8 +272,9 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     const tozS = (() => { try { return oprR ?? (zewn?.opis?.dom ? (() => { const r = rozgrywkiMeczu(s, zewn.opis!.dom!, kd.id); return r.rodzaj === "reprezentacja" ? tozsamoscReprezentacji(r, null) : undefined; })() : undefined); } catch { return undefined; } })();
     // łatka 1.11.2: piłka meczowa wg rozgrywek (engine/pilkaRozgrywek) — ta sama reguła co relacja (realizmMeczu/pogodaLive) i podgląd
     const pm: PilkaMeczu = (() => { try { return tozS ? pilkaDlaTozsamosci(s, tozS, kd.id) : pilkaRozgrywek({ klucz: "sparing", rodzaj: "sparing", poziom: m.poziom, zpn: "", nazwa: "" }, {}); } catch { return pilkaRozgrywek({ klucz: "sparing", rodzaj: "sparing", poziom: m.poziom, zpn: "", nazwa: "" }, {}); } })();
-    // zimowa (pomarańczowa): przy śniegu w scenie albo gdy silnik meczu ogłosił piłkę zimową (realizm.pogoda.pilkaZimowa — ta sama nazwa w relacji)
-    const zimaP = ust.pogoda === "snieg" || !!m.realizm?.pogoda?.pilkaZimowa;
+    // piłka zimowa (łatka 1.11.3): decyzja sędziego z silnika meczu (realizmMeczu.pilkaZimowaMeczu → pilkaRozgrywek/zima — ta sama
+    // w relacji, podglądzie i obu karierach); mecz świata bez danych boiska — ta sama funkcja z pogody sceny
+    const zimaP = (zewn ? undefined : pilkaZimowaMeczu(s, m)) ?? decyzjaPilkiZimowej({ widok3d: ust.pogoda }).zimowa;
     const jakoscP = ust.lekka ? 0 : 2;
     const opSt: OprawaStadionu3D | undefined = (() => { try {
       const opisM = zewn?.opis?.dom ?? (meczKadry ? { rodzaj: "reprezentacja", nazwa: meczKadry.faza, kat: meczKadry.kat } as MeczOpis : m);
