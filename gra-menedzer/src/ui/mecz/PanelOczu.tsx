@@ -25,7 +25,7 @@ export function HudOczu({ s, m }: { s: StanGry; m: MeczLive }) {
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, padding: 8, borderRadius: 10, backgroundColor: "rgba(10,16,30,0.8)", borderWidth: 1, borderColor: "#ffd84d66" }}>
       <View style={{ flex: 1.4 }}>
         <Text style={{ color: "#ffd84d", fontSize: 12, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={1}>👁 {z.numer ? `${z.numer} ` : ""}{z.imie} {z.nazwisko}</Text>
-        <Text style={[st.maly, { fontSize: 10.5 }]} numberOfLines={1}>{o.tryb === "zawodnik" ? "Ty" : "śledzony"} · {status} · {min}′ · ⚡ {udane}/{o.historia.length} udanych</Text>
+        <Text style={[st.maly, { fontSize: 10.5 }]} numberOfLines={1}>{status} · {min}′ · ⚡ {udane}/{o.historia.length}</Text>
       </View>
       <View style={{ alignItems: "center", minWidth: 54 }}>
         <Text style={[st.maly, { fontSize: 9.5 }]}>NOTA</Text>
