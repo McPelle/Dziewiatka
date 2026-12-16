@@ -74,6 +74,15 @@ export interface TozsamoscRozgrywek {
   poziom: number;
   /** kod ZPN (rozgrywki wojewódzkie) */
   zpn?: string;
+  /** 1.11.2: ZBADANE barwy identyfikacji tych rozgrywek (z emblematu, z identyfikacji 2026/27 albo z katalogu rozgrywek kadr) —
+   *  paleta oprawy jest z nich zbudowana (tester łatki 1.11.2) */
+  barwyZrodla: string[];
+  /** 1.11.2: skąd są nazwa, barwy i logo (np. „id:ekstraklasa-2026/27”, „logo:4liga_slaska”, „katalogR:uefa:euro”) */
+  zrodloDanych: string;
+  /** 1.11.2: pełna oficjalna nazwa z partnerem tytularnym na nośniki stadionu (łuk, tablica, koło, owijki) — wersaliki */
+  nazwaStadion: string;
+  /** 1.11.2: mecz kadr — rodzaj, kategoria, konfederacja, etap (piłka meczowa i fazy) */
+  kadra?: { repr: string; kat?: string; konf?: string; skrot?: string; etap?: string };
 }
 
 /** Zasady meczu ważne dla grafiki (wg regulaminów PZPN/ZPN/UEFA — z istniejących generatorów gry). */

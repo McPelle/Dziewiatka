@@ -32,8 +32,12 @@ export const SKALA_TV: Record<Realizacja, SkalaTV> = { tv: "pelna", tv_lekka: "t
 export const KOLEJNOSC_SKALI: SkalaTV[] = ["pelna", "transmisja", "regionalna", "lokalna", "amatorska"];
 export const NAZWA_SKALI: Record<SkalaTV, string> = { pelna: "pełna realizacja TV", transmisja: "transmisja nadawcy", regionalna: "stream związku", lokalna: "lokalna transmisja klubu", amatorska: "nagranie z trybuny" };
 
-/** Plansza (napis + barwy) — rysowana w grze, bez logotypów. */
-export interface PlanszaOprawy { tekst: string; pod?: string; tlo: string; akcent: string }
+/** Plansza (napis + barwy) — 1.11.2: z oryginalnym logo ROZGRYWEK (to samo co belka TV i naszywki; nigdy logo stacji TV). */
+export interface PlanszaOprawy { tekst: string; pod?: string; tlo: string; akcent: string; /** rysuj logo rozgrywek obok napisu */ logo?: boolean }
+/** Logo rozgrywek do oprawy: plik emblematu (assets/ligi) albo obraz wektorowy edycji (kadry); UI zamienia na obraz. */
+export interface LogoOprawy { plik?: string; uri?: string; nazwa?: string; poziom?: number }
+/** Krok ceremonii przedmeczowej (kolejność wg realiów rozgrywek). */
+export type KrokCeremonii = "wyjscie" | "hymnRozgrywek" | "hymnyNarodowe" | "hymnPanstwowy" | "powitanie" | "zdjecia" | "losowanie" | "minutaCiszy";
 
 export interface PlanOprawyStadionu {
   klucz: string;
@@ -53,11 +57,14 @@ export interface PlanOprawyStadionu {
   /** stół z trofeum i medalami przy linii (finały pucharów ZPN, superpuchary ZPN) */ stolTrofeum: boolean;
   /** baner związku na ogrodzeniu (finały pucharów ZPN) */ banerZwiazku: PlanszaOprawy | null;
   hymn: "narodowe" | "rozgrywek" | "brak";
+  /** 1.11.2: logo rozgrywek na nośnikach (łuk, tablica, koło, owijki, postument) */ logo: LogoOprawy | null;
+  /** 1.11.2: kolejność ceremonii przedmeczowej */ ceremonia: KrokCeremonii[];
+  /** 1.11.2: hymn rozgrywek odtwarzany przy wyjściu (zdarzenie dźwiękowe) — nazwa po polsku, bez nagrań spoza gry */ hymnRozgrywek?: string;
 }
 
 export interface WejscieOprawyStadionu {
   /** tożsamość rozgrywek meczu (oprawaRozgrywek) — z realizacją, gdy znana */
-  t: Pick<TozsamoscRozgrywek, "klucz" | "rodzaj" | "krotka" | "znak" | "organizator" | "paleta" | "uroczystosc" | "poziom"> & { realizacja?: Realizacja };
+  t: Pick<TozsamoscRozgrywek, "klucz" | "rodzaj" | "krotka" | "znak" | "organizator" | "paleta" | "uroczystosc" | "poziom"> & Partial<Pick<TozsamoscRozgrywek, "nazwaStadion" | "plikLogo" | "logoObraz" | "logo" | "kadra">> & { realizacja?: Realizacja };
   /** stadion „czysty” wg engine/reklamyStadionu */ czysty: boolean;
   /** bandy LED wg planu band */ led: boolean;
 }
@@ -91,14 +98,17 @@ export function szczebelRozgrywek(t: Pick<TozsamoscRozgrywek, "klucz" | "rodzaj"
   return szczebelLigi(t.klucz.replace(/^(liga|baraz):/, "").replace(/@.*$/, ""), t.poziom);
 }
 
-/** Nazwa rozgrywek na nośnikach stadionu — bez prawdziwych sponsorów tytularnych (jak bandy: reklamyStadionu/bandyTV). */
-export function nazwaNaStadion(t: Pick<TozsamoscRozgrywek, "klucz" | "rodzaj" | "krotka" | "poziom">): string {
-  if (t.rodzaj === "pucharPolski") return "PUCHAR POLSKI";
-  if (t.rodzaj === "superpuchar") return "SUPERPUCHAR POLSKI";
-  const sz = szczebelRozgrywek(t);
-  if (sz === "ekstraklasa") return "EKSTRAKLASA";
-  if (sz === "1liga" || sz === "2liga" || sz === "3liga") return `${sz[0]}. LIGA`;
-  return t.krotka.replace(/^(PKO BP|BETCLIC|STS|FORTUNA|SUPERBET)\s+/i, "");
+/** Nazwa rozgrywek na nośnikach stadionu — 1.11.2: PEŁNA oficjalna nazwa z partnerem tytularnym, jak w rzeczywistości
+ *  („PKO BP EKSTRAKLASA”, „BETCLIC 1. LIGA”, „STS PUCHAR POLSKI”; zgłoszenie gracza do oprawy 1.11). */
+export function nazwaNaStadion(t: Pick<TozsamoscRozgrywek, "krotka"> & Partial<Pick<TozsamoscRozgrywek, "nazwaStadion">>): string {
+  return t.nazwaStadion ?? t.krotka;
+}
+
+/** Hymn rozgrywek przy wyjściu drużyn (UEFA od play-off; turnieje i mecze o punkty kadr — hymn organizatora). */
+function hymnRozgrywek(t: WejscieOprawyStadionu["t"], uefaPelna: boolean): string | undefined {
+  if (t.rodzaj === "uefa" && uefaPelna) return t.klucz.startsWith("LM") ? "hymn Ligi Mistrzów" : t.klucz.startsWith("LE") ? "hymn Ligi Europy" : "hymn Ligi Konferencji";
+  if (t.rodzaj === "reprezentacja" && t.kadra && t.kadra.repr !== "towarzyski") return t.organizator === "FIFA" ? "hymn FIFA" : t.organizator === "UEFA" ? (t.kadra.repr.startsWith("ligaNarodow") ? "hymn Ligi Narodów" : "hymn UEFA") : undefined; // pozostałe konfederacje: brak źródła — bez hymnu
+  return undefined;
 }
 
 const TURNIEJ_KADR = (t: WejscieOprawyStadionu["t"]) => t.rodzaj === "reprezentacja" && t.uroczystosc >= 2;
@@ -109,7 +119,8 @@ export function planOprawyStadionu(w: WejscieOprawyStadionu): PlanOprawyStadionu
   const r = t.realizacja ?? realizacjaTypowa(t);
   const sz = szczebelRozgrywek(t);
   const P = t.paleta;
-  const pl = (tekst: string, pod?: string, odwr = false): PlanszaOprawy => ({ tekst, pod, tlo: odwr ? P.akcent : P.tlo, akcent: odwr ? P.tlo : P.akcent });
+  const maLogo = !!(t.logoObraz || t.plikLogo || t.logo);
+  const pl = (tekst: string, pod?: string, odwr = false): PlanszaOprawy => ({ tekst, pod, tlo: odwr ? P.akcent : P.tlo, akcent: odwr ? P.tlo : P.akcent, logo: maLogo });
   const nazwa = nazwaNaStadion(t);
   const tv = r === "tv" || r === "tv_lekka";
   const uefa = t.rodzaj === "uefa", kadra = t.rodzaj === "reprezentacja";
@@ -138,7 +149,17 @@ export function planOprawyStadionu(w: WejscieOprawyStadionu): PlanOprawyStadionu
   const kubiki = sz === "1liga" || (sz === "2liga" && tv) ? pl(nazwa) : null;
   const akredytacje = uefa || kadra ? { kolor: uefa ? "#0b1f4b" : t.organizator === "FIFA" ? "#1d3f8f" : P.tlo, napis: uefa ? "UEFA" : (t.organizator || "UEFA").toUpperCase() } : null;
   const finalZpn = (t.rodzaj === "pucharZPN" && t.uroczystosc >= 2) || t.rodzaj === "superpucharZPN";
+  const hR = hymnRozgrywek(t, uefaPelna);
+  // ceremonia (kolejność jak w realiach): wyjście → hymn rozgrywek (UEFA/kadry) → hymny narodowe (kadry) / hymn państwowy (finał
+  // STS PP) → powitanie → zdjęcia drużyn (mecze z oprawą TV) → losowanie stron
+  const ceremonia: KrokCeremonii[] = ["wyjscie"];
+  if (hR) ceremonia.push("hymnRozgrywek");
+  if (kadra) ceremonia.push("hymnyNarodowe"); else if (finalPP) ceremonia.push("hymnPanstwowy");
+  ceremonia.push("powitanie"); if (tv) ceremonia.push("zdjecia"); ceremonia.push("losowanie");
+  // logo rozgrywek: emblemat (assets/ligi) albo logo edycji (kadry); niższe ligi — tylko gdy rozgrywki mają nośniki
+  const logo: LogoOprawy | null = t.logoObraz ? { uri: t.logoObraz.uri } : t.plikLogo || t.logo ? { plik: t.plikLogo, nazwa: t.logo?.nazwa, poziom: t.logo?.poziom } : null;
   return {
+    logo, ceremonia, hymnRozgrywek: hR,
     klucz: t.klucz, szczebel: sz, skalaTV: SKALA_TV[r], czysty, led,
     ledDoliczonyLigi: led && !czysty && (sz === "ekstraklasa" || ligaCentr),
     tablicaCentralna, luk, postument,

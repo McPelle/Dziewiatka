@@ -2,7 +2,10 @@
 // głównej, kubiki za chorągiewkami, łuk wejściowy i postument z piłką/trofeum przy tunelu, okrągły baner na kole środkowym
 // z niosącymi (tylko przy wyjściu drużyn), flagi organizatora / RESPECT / rozgrywek na masztach, owijki czół trybun,
 // stół z trofeum i baner związku (finały pucharów ZPN), akredytacje na smyczy u sztabu (UEFA, kadry).
-// Grafika rysowana w grze (napis + barwy rozgrywek, zasoby/planszeBand) — bez logotypów stacji i bez znaków spoza gry.
+// 1.11.2: plansze w prawdziwej identyfikacji rozgrywek — pełna oficjalna nazwa z partnerem tytularnym, barwy z identyfikacji
+// 2026/27 i ORYGINALNE logo rozgrywek (to samo, które pokazują belka TV i naszywki: assets/ligi albo logo edycji kadr — adres
+// obrazu podaje UI w `logoUri`, moduł nie zna plików). Nigdy logotypów stacji TV. Piłka na postumencie — piłka meczu
+// (engine/pilkaRozgrywek, tekstura ui/three/pilkaTekstura).
 // Wydajność (telefon): wszystkie plansze w JEDNYM atlasie canvas, elementy statyczne w jednej scalonej siatce (1 wywołanie
 // rysowania), niosący koło — jedna siatka instancjonowana; animacje (falowanie koła, łopotanie flag), owijki, smycze i cienie
 // włączane wg poziomu auto-jakości (engine/oprawaStadionu.elementyWgJakosci).
@@ -11,6 +14,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { kodujPlansze } from "../../engine/reklamyStadionu/bandyTV";
 import { elementyWgJakosci, type ElementyJakosci, type PlanOprawyStadionu, type PlanszaOprawy } from "../../engine/oprawaStadionu";
 import { rysujPlanszeBandy } from "./zasoby/planszeBand";
+import type { PilkaMeczu } from "../../engine/pilkaRozgrywek";
+import { materialPilki } from "./pilkaTekstura";
 import { DL, SZ } from "./trybuny3d";
 
 export interface ObrysOprawy { klucz: string; min: THREE.Vector3; max: THREE.Vector3 }
@@ -24,12 +29,31 @@ export interface OprawaStadionu3D {
 }
 
 const CW = 512, CH = 128;
-/** Atlas plansz: komórka 512 × 128, 2 kolumny. */
-function atlasPlansz(plansze: PlanszaOprawy[]): { tex: THREE.CanvasTexture; uv: (i: number) => [number, number, number, number] } {
+const jas = (h: string) => { const n = parseInt(h.replace("#", "").slice(0, 6), 16) || 0; return (((n >> 16) & 255) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255; };
+/** Logo wpisane w prostokąt (zachowane proporcje). */
+function rysujLogo(g: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  const pr = (img.naturalWidth || img.width || 1) / (img.naturalHeight || img.height || 1); let lw = w, lh = w / pr; if (lh > h) { lh = h; lw = h * pr; }
+  g.drawImage(img, x + (w - lw) / 2, y + (h - lh) / 2, lw, lh);
+}
+/** Plansza rozgrywek z logo: tło w barwie identyfikacji, logo rozgrywek z lewej, pełna nazwa i etap obok, pas akcentu u dołu. */
+function rysujPlanszeLogo(g: CanvasRenderingContext2D, p: PlanszaOprawy, logo: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  g.save(); g.fillStyle = p.tlo; g.fillRect(x, y, w, h);
+  g.fillStyle = p.akcent; g.fillRect(x, y + h * 0.9, w, h * 0.1);
+  rysujLogo(g, logo, x + h * 0.08, y + h * 0.06, h * 1.3, h * 0.78);
+  const tx = x + h * 1.5, mx = w - h * 1.6; g.fillStyle = jas(p.tlo) > 0.55 ? "#111418" : "#ffffff"; g.textAlign = "left"; g.textBaseline = "middle";
+  if (p.pod) { g.font = `900 ${Math.round(h * 0.34)}px Arial, sans-serif`; g.fillText(p.tekst, tx, y + h * 0.34, mx); g.globalAlpha = 0.85; g.font = `700 ${Math.round(h * 0.2)}px Arial, sans-serif`; g.fillText(p.pod, tx, y + h * 0.68, mx); g.globalAlpha = 1; }
+  else { g.font = `900 ${Math.round(h * 0.38)}px Arial, sans-serif`; g.fillText(p.tekst, tx, y + h * 0.46, mx); }
+  g.restore();
+}
+/** Atlas plansz: komórka 512 × 128, 2 kolumny. Z logo rozgrywek — rysowany ponownie po wczytaniu obrazu. */
+function atlasPlansz(plansze: PlanszaOprawy[], logoUri?: string): { tex: THREE.CanvasTexture; uv: (i: number) => [number, number, number, number] } {
   const kol = 2, rz = Math.max(1, Math.ceil(plansze.length / kol));
   const c = document.createElement("canvas"); c.width = CW * kol; c.height = CH * rz; const x = c.getContext("2d")!;
-  plansze.forEach((p, i) => rysujPlanszeBandy(x, kodujPlansze({ ...p, rodzaj: "rozgrywki" }), (i % kol) * CW, Math.floor(i / kol) * CH, CW, CH));
+  const rysuj = (logo?: HTMLImageElement) => plansze.forEach((p, i) => { const px = (i % kol) * CW, py = Math.floor(i / kol) * CH;
+    if (logo && p.logo) rysujPlanszeLogo(x, p, logo, px, py, CW, CH); else rysujPlanszeBandy(x, kodujPlansze({ ...p, rodzaj: "rozgrywki" }), px, py, CW, CH); });
+  rysuj();
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  if (logoUri && typeof Image !== "undefined") { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { rysuj(im); tex.needsUpdate = true; }; im.src = logoUri; }
   const eu = 0.5 / c.width, ev = 0.5 / c.height;
   return { tex, uv: (i) => { const u0 = (i % kol) / kol, v1 = 1 - Math.floor(i / kol) / rz; return [u0 + eu, v1 - 1 / rz + ev, u0 + 1 / kol - eu, v1 - ev]; } };
 }
@@ -53,7 +77,7 @@ class Prostokaty {
 }
 
 /** Tekstura banera koła: tarcza w barwach rozgrywek, wzór (gwiazdy / fala / pierścień), napis. */
-function teksturaKola(k: NonNullable<PlanOprawyStadionu["koloSrodkowe"]>): THREE.CanvasTexture {
+function teksturaKola(k: NonNullable<PlanOprawyStadionu["koloSrodkowe"]>, logoUri?: string): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d")!;
   const g = x.createRadialGradient(256, 256, 20, 256, 256, 256); g.addColorStop(0, k.tlo); g.addColorStop(1, "#05070c");
   x.fillStyle = g; x.beginPath(); x.arc(256, 256, 255, 0, Math.PI * 2); x.fill();
@@ -65,9 +89,16 @@ function teksturaKola(k: NonNullable<PlanOprawyStadionu["koloSrodkowe"]>): THREE
     x.lineWidth = 10; for (let w = 0; w < 3; w++) { x.beginPath(); for (let a = 0; a <= 360; a += 6) { const r = 150 + w * 26 + Math.sin((a * Math.PI) / 30) * 9; const b = (a * Math.PI) / 180; x.lineTo(256 + Math.cos(b) * r, 256 + Math.sin(b) * r); } x.stroke(); }
   } else { x.lineWidth = 6; x.beginPath(); x.arc(256, 256, 190, 0, Math.PI * 2); x.stroke(); }
   x.fillStyle = "#ffffff"; x.textAlign = "center"; x.textBaseline = "middle";
-  x.font = "900 46px Arial, sans-serif"; x.fillText(k.tekst, 256, k.pod ? 238 : 256, 300);
-  if (k.pod) { x.font = "700 26px Arial, sans-serif"; x.globalAlpha = 0.85; x.fillText(k.pod, 256, 290, 280); x.globalAlpha = 1; }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const napisy = (zLogo: boolean) => {
+    x.font = `900 ${zLogo ? 30 : 46}px Arial, sans-serif`; x.fillText(k.tekst, 256, zLogo ? 338 : k.pod ? 238 : 256, 300);
+    if (k.pod) { x.font = "700 24px Arial, sans-serif"; x.globalAlpha = 0.85; x.fillText(k.pod, 256, zLogo ? 374 : 290, 280); x.globalAlpha = 1; }
+  };
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  if (logoUri && k.logo && typeof Image !== "undefined") {
+    const tloSrodka = x.getImageData(0, 0, 512, 512); napisy(false);
+    const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { x.putImageData(tloSrodka, 0, 0); rysujLogo(x, im, 146, 120, 220, 180); napisy(true); t.needsUpdate = true; }; im.src = logoUri;
+  } else napisy(false);
+  return t;
 }
 
 /** Niosący baner (prosta sylwetka, kolory wierzchołków) — jedna geometria do siatki instancjonowanej. */
@@ -86,7 +117,7 @@ function geometriaNiosacego(kurtka: string): THREE.BufferGeometry {
 }
 
 /** Buduje oprawę stadionu do sceny meczu. `bandyZ` — odległość band od linii bocznej (stadion3d: 4 m, z bieżnią 1,9 m). */
-export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: ObrysOprawy[]; bandyOdl?: number; jakosc: number; lekka: boolean; barierka?: boolean }): OprawaStadionu3D {
+export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: ObrysOprawy[]; bandyOdl?: number; jakosc: number; lekka: boolean; barierka?: boolean; /** adres obrazu logo rozgrywek (UI: logoOprawy) */ logoUri?: string; /** piłka meczu na postument */ pilka?: PilkaMeczu; zima?: boolean }): OprawaStadionu3D {
   const grupa = new THREE.Group(); grupa.name = "oprawaStadionu";
   const wyjscieG = new THREE.Group(); wyjscieG.name = "oprawaWyjscia"; grupa.add(wyjscieG);
   const nie = (): OprawaStadionu3D => ({ grupa, aktualizuj: () => undefined, ustawJakosc: () => undefined, akredytacja: () => undefined, plan });
@@ -98,7 +129,7 @@ export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: Obr
   const iTab = idx(plan.tablicaCentralna), iLuk = idx(plan.luk), iPost = idx(plan.postument?.plansza), iKub = idx(plan.kubiki), iOw = idx(plan.owijki), iZw = idx(plan.banerZwiazku);
   const iFlag = plan.flagi.map((f) => idx(f));
   if (!plansze.length && !plan.koloSrodkowe && !plan.stolTrofeum) return nie();
-  const at = plansze.length ? atlasPlansz(plansze) : null;
+  const at = plansze.length ? atlasPlansz(plansze, o.logoUri) : null;
   const matPl = at ? new THREE.MeshStandardMaterial({ map: at.tex, roughness: 0.6, side: THREE.FrontSide }) : null;
   const matStal = new THREE.MeshStandardMaterial({ color: 0x2a2e35, roughness: 0.5, metalness: 0.5 });
   const cienie: THREE.Mesh[] = [];
@@ -175,7 +206,8 @@ export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: Obr
       const noga = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.3, 12), zloto); noga.position.set(3.2, 1.2, zT - 0.3); postument.add(noga);
       const czasza = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.08, 0.34, 16), zloto); czasza.position.set(3.2, 1.52, zT - 0.3); postument.add(czasza);
     } else {
-      const p = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.4 })); p.position.set(3.2, 1.16, zT - 0.3); postument.add(p);
+      const mp = o.pilka ? materialPilki(o.pilka, { zima: !!o.zima, jakosc: o.jakosc, lekka: o.lekka }) : new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.4 });
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), mp); p.name = "pilkaPostumentu"; p.position.set(3.2, 1.16, zT - 0.3); p.rotation.y = -Math.PI / 2; postument.add(p);
     }
     wyjscieG.add(postument);
   }
@@ -187,7 +219,7 @@ export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: Obr
     const P = g.getAttribute("position") as THREE.BufferAttribute; P.setUsage(THREE.DynamicDrawUsage);
     for (let i = 0; i < P.count; i++) { const r = Math.hypot(P.getX(i), P.getZ(i)) / R; P.setY(i, Y_KOLA - 0.45 * (1 - r * r)); } // ugięty do środka
     koloBaza = new Float32Array(P.array as ArrayLike<number>);
-    kolo = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: teksturaKola(plan.koloSrodkowe), roughness: 0.75, side: THREE.DoubleSide }));
+    kolo = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: teksturaKola(plan.koloSrodkowe, o.logoUri), roughness: 0.75, side: THREE.DoubleSide }));
     kolo.name = "banerKola"; wyjscieG.add(kolo);
     niosacy = new THREE.InstancedMesh(geometriaNiosacego(plan.koloSrodkowe.akcent), new THREE.MeshLambertMaterial({ vertexColors: true }), NIOS);
     const mm = new THREE.Matrix4(), q = new THREE.Quaternion();

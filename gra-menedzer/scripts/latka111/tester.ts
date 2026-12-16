@@ -33,8 +33,9 @@ const log = console.log; const cisza = () => { console.log = () => {}; console.w
 let bledy = 0, ok = 0;
 const spr = (w: boolean, t: string) => { if (w) ok++; else { bledy++; log(`✘ ${t}`); } };
 const NADAWCY = /(canal\s*\+|polsat|\btvp\b|eleven|viaplay|\btvn\b|dazn|\bsky\b|\bbbc\b|\bespn\b|\bitv\b|\bzdf\b|\bard\b|rai sport|bein|youtube|facebook|https?:|www\.)/i;
-/** Na stadionie (tablica, łuk, koło, flagi) — sama nazwa rozgrywek, bez prawdziwych sponsorów tytularnych (jak bandy: bandyTV). */
-const SPONSORZY = /(betclic|\bsts\b|pko\b|fortuna|superbet|totolotek|orlen|lotto|ekstraklasa s\.a\.)/i;
+/** Na stadionie (tablica, łuk, koło, flagi) — łatka 1.11.2 (zgłoszenie gracza): PEŁNA oficjalna nazwa rozgrywek z partnerem
+ *  tytularnym (PKO BP Ekstraklasa, Betclic 1.–3. Liga, STS Puchar Polski) — wymagana, nie zakazana; nadal bez stacji TV. */
+const SPONSOR_WYMAGANY: [RegExp, RegExp][] = [[/^liga:.*Ekstraklasa/, /^PKO BP EKSTRAKLASA/], [/^liga:Betclic [123]\. Liga/, /^BETCLIC [123]\. LIGA/], [/^pp:/, /^STS PUCHAR POLSKI/], [/^sp$/, /^STS SUPERPUCHAR POLSKI/]];
 const PUSTE = /\bundefined\b|\bNaN\b|\bnull\b/;
 
 // ══ 1. KATALOG ══
@@ -131,12 +132,17 @@ for (const k of ["liga:PKO BP Ekstraklasa", "liga:Betclic 1. Liga", "liga:Betcli
 log("\n══ 3. BEZ PRAWDZIWYCH STACJI TV I LOGOTYPÓW ══");
 const zle = teksty.filter((x) => NADAWCY.test(x) || PUSTE.test(x));
 spr(zle.length === 0, `teksty oprawy TV bez prawdziwych stacji i pustych pól (${zle.slice(0, 5).join(" | ")})`);
-const zleS = tekstyStadionu.filter((x) => NADAWCY.test(x) || SPONSORZY.test(x) || PUSTE.test(x));
-spr(zleS.length === 0, `napisy oprawy stadionu bez stacji i bez prawdziwych sponsorów tytularnych (${[...new Set(zleS)].slice(0, 5).join(" | ")})`);
+const zleS = tekstyStadionu.filter((x) => NADAWCY.test(x) || PUSTE.test(x));
+spr(zleS.length === 0, `napisy oprawy stadionu bez stacji i pustych pól (${[...new Set(zleS)].slice(0, 5).join(" | ")})`);
+for (const [rk, rn] of SPONSOR_WYMAGANY) for (const [k, p] of planyKat) if (rk.test(k)) {
+  const n = [p.tablicaCentralna, p.luk, p.koloSrodkowe, p.postument?.plansza].find(Boolean)?.tekst;
+  if (n) spr(rn.test(n), `1.11.2: ${k} — pełna nazwa z partnerem tytularnym na nośnikach (${n})`);
+}
 log(`  napisów TV: ${teksty.length}, napisów na stadionie: ${tekstyStadionu.length} (przykłady: ${[...new Set(tekstyStadionu.filter(Boolean))].slice(0, 8).join(" · ")})`);
 {
   const zrodla = ["src/ui/three/oprawaStadionu3d.ts", "src/engine/oprawaStadionu/index.ts", "src/ui/three/siatkaReakcja.ts"].map((p) => fs.readFileSync(path.join(__dirname, "../..", p), "utf8"));
-  spr(zrodla.every((z) => !/require\(|\.png|\.jpe?g|\.svg["']|assets\/|plikLogo|logoObraz/.test(z)), "moduły oprawy stadionu nie ładują obrazów (logotypów) — tylko napisy i barwy");
+  // 1.11.2: logo ROZGRYWEK na nośnikach — adres podaje UI (ui/logoOprawy.ts, te same zasoby co belka TV); moduły 3D/silnika nie ładują plików
+  spr(zrodla.every((z) => !/require\(|\.png|\.jpe?g|\.svg["']|assets\//.test(z.replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, ""))), "moduły oprawy stadionu nie ładują plików obrazów (logo rozgrywek podaje UI)");
   spr(zrodla.every((z) => !NADAWCY.test(z.replace(/\/\/.*$/gm, ""))), "w kodzie oprawy stadionu nie ma nazw prawdziwych stacji");
 }
 
