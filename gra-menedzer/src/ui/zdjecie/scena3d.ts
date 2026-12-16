@@ -19,6 +19,7 @@ import { ustawRozmiar, zRendererem } from "../obraz3d/renderer";
 import { rysujTloStadionu } from "./tloStadionu";
 export { odciskProjektu } from "../obraz3d/odcisk";
 import { PILKA_TEX } from "../three/zasoby/pilka";
+import { materialPilki } from "../three/pilkaTekstura";
 import { dnaOsoby, type RolaOsoby } from "../../engine/dna";
 import type { Kit } from "../strojeDane";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, WejscieZdjecia3D, WynikZdjecia3D } from "./typy";
@@ -226,7 +227,9 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
     for (const sx of [-1, 1]) for (let i = 0; i <= Math.ceil(nP / 3); i++) { const nog = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.42, 0.36), new THREE.MeshStandardMaterial({ color: 0x6e6a62 })); nog.position.set(sx * (i * SP_PRZOD * 3 * 0.5 + 0.1), 0.2, RZ.przod.z - 0.02); if (Math.abs(nog.position.x) < nP * SP_PRZOD / 2) scena.add(nog); }
     const podest = new THREE.Mesh(new THREE.BoxGeometry(nT * SP + 1.2, RZ.tyl.y, 0.75), new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: 0.9 })); podest.position.set(przT, RZ.tyl.y / 2, RZ.tyl.z); podest.castShadow = podest.receiveShadow = true; scena.add(podest);
     const kap = pozycje.find((q) => q.m.typ === "zawodnik" && q.m.o.kapitan && q.rzad === "przod");
-    if (kap) { const tp = new THREE.TextureLoader().load(PILKA_TEX); tp.colorSpace = THREE.SRGBColorSpace; const pil = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ map: tp, roughness: 0.5 })); pil.position.set(kap.x, 0.11, RZ.przod.z + 0.52); pil.rotation.set(0.4, 0.8, 0); scena.add(pil); }
+    if (kap) { // łatka 1.11.2: oficjalna piłka ligi klubu (bez danych — dawna tekstura)
+      const mp = we.pilka ? materialPilki(we.pilka, { zima: false, jakosc: 3, lekka: false }) : (() => { const tp = new THREE.TextureLoader().load(PILKA_TEX); tp.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: tp, roughness: 0.5 }); })();
+      const pil = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), mp); pil.position.set(kap.x, 0.11, RZ.przod.z + 0.52); pil.rotation.set(0.4, 0.8, 0); scena.add(pil); }
 
     // kamera: teleobiektyw z kilku metrów, lekko z góry; dół kadru = stopy pierwszego rzędu, nad głowami zostaje miejsce na baner
     const aspekt = we.szer / we.wys, fov = 24;

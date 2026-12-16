@@ -15,8 +15,9 @@ import type { RolaSztabuLawki } from "../../engine/generatorUbioru";
 import { dodajAkcesoriaSztabu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { strojeMeczuKadry } from "../reprezentacje/strojeKadryMecz";
 import { dzisiaj } from "../../engine/dzien";
-import { PILKA_MASKA } from "./zasoby/pilkaMaska";
-import { pilkaMeczu, pucharPilki } from "../../engine/pilki";
+import { pilkaDlaTozsamosci, pilkaRozgrywek, type PilkaMeczu } from "../../engine/pilki"; // łatka 1.11.2: oficjalna piłka rozgrywek 2026/27
+import { materialPilki } from "./pilkaTekstura";
+import { uriLogoOprawy } from "../logoOprawy";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
 import { ladujModele, modeleGotowe, ustawBudoweTrenera, ustawDnaTrenera, ustawOszczednosc, statRigow, ustawZycie, zmienStroj } from "./pilkarzModel";
 import { oswietlenieTV, type OswietlenieTV } from "./tv/oswietlenieTV";
@@ -256,15 +257,22 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     // bandy LED: plansza rozgrywek (paleta + nazwa na belkę) przy wyjściu drużyn i na początku 2. połowy
     const planszaBand = (czas: number) => { if (oprR && oprR.stylBelki.uklad !== "minimalny") stad.ledy?.plansza(oprR.paleta.tlo, oprR.paleta.akcent, oprR.krotka + (oprR.faza ? ` · ${oprR.faza}` : ""), czas); };
     // łatka 1.11: oprawa stadionu wg rozgrywek (engine/oprawaStadionu) — tablica centralna, łuk, postument, koło, flagi, owijki, kubiki
+    // tożsamość rozgrywek liczona RAZ — oprawa stadionu i piłka meczowa z tego samego źródła (oba tryby kariery, mecze świata)
+    const tozS = (() => { try { return oprR ?? (zewn?.opis?.dom ? (() => { const r = rozgrywkiMeczu(s, zewn.opis!.dom!, kd.id); return r.rodzaj === "reprezentacja" ? tozsamoscReprezentacji(r, null) : undefined; })() : undefined); } catch { return undefined; } })();
+    // łatka 1.11.2: piłka meczowa wg rozgrywek (engine/pilkaRozgrywek) — ta sama reguła co relacja (realizmMeczu/pogodaLive) i podgląd
+    const pm: PilkaMeczu = (() => { try { return tozS ? pilkaDlaTozsamosci(s, tozS, kd.id) : pilkaRozgrywek({ klucz: "sparing", rodzaj: "sparing", poziom: m.poziom, zpn: "", nazwa: "" }, {}); } catch { return pilkaRozgrywek({ klucz: "sparing", rodzaj: "sparing", poziom: m.poziom, zpn: "", nazwa: "" }, {}); } })();
+    // zimowa (pomarańczowa): przy śniegu w scenie albo gdy silnik meczu ogłosił piłkę zimową (realizm.pogoda.pilkaZimowa — ta sama nazwa w relacji)
+    const zimaP = ust.pogoda === "snieg" || !!m.realizm?.pogoda?.pilkaZimowa;
+    const jakoscP = ust.lekka ? 0 : 2;
     const opSt: OprawaStadionu3D | undefined = (() => { try {
       const opisM = zewn?.opis?.dom ?? (meczKadry ? { rodzaj: "reprezentacja", nazwa: meczKadry.faza, kat: meczKadry.kat } as MeczOpis : m);
       const pb = planBandTV(s, kdS, opisM);
-      const t = oprR ?? (zewn?.opis?.dom ? (() => { const r = rozgrywkiMeczu(s, zewn.opis!.dom!, kd.id); return r.rodzaj === "reprezentacja" ? tozsamoscReprezentacji(r, null) : undefined; })() : undefined);
+      const t = tozS;
       if (!t) return undefined;
       const plan = planOprawyStadionu({ t: { ...t, realizacja: oprR?.realizacja }, czysty: pb.czysty, led: pb.led });
       const bandy = stad.grupa.getObjectByName("bandy") as THREE.Mesh | undefined; let odl: number | undefined;
       if (bandy) { bandy.geometry.computeBoundingBox(); odl = Math.max(1.5, -(bandy.geometry.boundingBox!.min.z) - SZ / 2 - 0.075); }
-      const o3 = zbudujOpraweStadionu(plan, { obrysy: stad.obrysy, bandyOdl: odl, jakosc: ust.lekka ? 0 : 2, lekka: !!ust.lekka, barierka: pb.rodzaj === "banery" });
+      const o3 = zbudujOpraweStadionu(plan, { obrysy: stad.obrysy, bandyOdl: odl, jakosc: ust.lekka ? 0 : 2, lekka: !!ust.lekka, barierka: pb.rodzaj === "banery", logoUri: uriLogoOprawy(plan.logo), pilka: pm, zima: zimaP });
       scena.add(o3.grupa); return o3;
     } catch { return undefined; } })();
     let ledDolPol = 0, siatkaPelna = !ust.lekka; // LED ligi w doliczonym czasie (raz na połowę); siatka: lokalna reakcja na gol (poziom ≥ średni)
@@ -305,23 +313,8 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       racyEf = stworzRace(pozycjeRac(60, obrysMlyna(), DL, SZ), ust.lekka); race = racyEf.punkty; scena.add(racyEf.grupa);
       dym = new THREE.Mesh(new THREE.SphereGeometry(1, 4, 3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })); dym.visible = false; // dym: cząstki w racyEf
     }
-    // piłka (zimą pomarańczowa) + cień
-    // piłka meczowa wg rozgrywek (oficjalna piłka ligi/pucharu albo gospodarza) — wzór z Blendera przebarwiony shaderem
-    const pm = pilkaMeczu(s, m.poziom, { gospodarz: kd.nazwa, klubGosp: kd, puchar: pucharPilki(s, m.puchar ? m.puchar.nazwa || "puchar" : undefined) }); // ta sama reguła co relacja (realizmMeczu/pogodaLive)
-    // zimowa (pomarańczowa): przy śniegu w scenie albo gdy silnik meczu ogłosił piłkę zimową (realizm.pogoda.pilkaZimowa — ta sama nazwa w relacji)
-    const pz = ust.pogoda === "snieg" || !!m.realizm?.pogoda?.pilkaZimowa ? (pm.zimowa ?? { baza: "#ff7a1a", pas1: pm.pas1, pas2: pm.pas2 }) : pm;
-    // maska wzoru (R/G = pasy, B = szwy) — dane, nie kolor: bez konwersji sRGB; gdy się nie wczyta — prosty wzór z kanwy
-    const texPilki = new THREE.TextureLoader().load(PILKA_MASKA, undefined, undefined, () => {
-      const c = document.createElement("canvas"); c.width = 64; c.height = 32; const g = c.getContext("2d")!; g.fillStyle = "#000"; g.fillRect(0, 0, 64, 32); g.fillStyle = "#0000ff"; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(8 + i * 11, i % 2 ? 10 : 22, 4, 0, 7); g.fill(); }
-      matPilki.map = new THREE.CanvasTexture(c); matPilki.needsUpdate = true; });
-    texPilki.colorSpace = THREE.NoColorSpace;
-    // tryb lekki: od razu Lambert (uproscMaterialy gubił shader przebarwiający maskę — piłka w kolorach maski RGB)
-    const matPilki: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial = ust.lekka ? new THREE.MeshLambertMaterial({ map: texPilki }) : new THREE.MeshStandardMaterial({ map: texPilki, roughness: 0.38 });
-    matPilki.onBeforeCompile = (sh) => {
-      sh.uniforms.uB = { value: new THREE.Color(pz.baza) }; sh.uniforms.uP1 = { value: new THREE.Color(pz.pas1) }; sh.uniforms.uP2 = { value: new THREE.Color(pz.pas2) }; sh.uniforms.uS = { value: new THREE.Color(pm.szwy) };
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uB; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uS;")
-        .replace("#include <map_fragment>", "vec4 mk = texture2D(map, vMapUv); vec3 kol = uB * (1.0 - mk.r - mk.g) + uP1 * mk.r + uP2 * mk.g; kol = mix(kol, uS, mk.b); diffuseColor.rgb *= kol;");
-    };
+    // piłka meczowa (zimą wersja zimowa) + cień — wzór paneli, barwy i znak marki z katalogu piłek 2026/27 (ui/three/pilkaTekstura)
+    const matPilki = materialPilki(pm, { zima: zimaP, jakosc: jakoscP, lekka: !!ust.lekka });
     const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 22), matPilki);
     pilka.castShadow = true; scena.add(pilka); ustawCelWzroku(scena, pilka);
     const cienP = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35, depthWrite: false }));
