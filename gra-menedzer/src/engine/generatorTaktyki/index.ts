@@ -28,7 +28,7 @@ import { kontekstMeczu, type KontekstMeczu, type RodzajMeczu } from "./kontekst"
 import { korektaFormacji, korektaInstrukcji, korektaMentalnosci, kluczowiKadry, minutyZmian, ocenaWTrybie, przedHitem, zagrozeniPauzaIds, TRYBY, type KontekstTrybu, type TrybAsystenta } from "./tryby";
 import { migawka, odprawaAsystenta } from "./odprawa";
 import { hakiAsystenta } from "./haki";
-import { skladKadry } from "./reprezentacja";
+import { druzynaZPlanu, ustawKadreAZ, type DruzynaAZ, type TrybAZ } from "./druzynaAZ";
 import { zmianyAsystentaLive } from "./zmianyLive";
 import { INSTRUKCJE_NEUTRALNE, ocenaModelem, silaRywala, type RywalModelu } from "./modelMeczu";
 import type { Nastawienie, PozycjaSzczegolowa, StanGry, Zawodnik } from "../types";
@@ -43,6 +43,7 @@ export { kontekstMeczu, type KontekstMeczu, type RodzajMeczu } from "./kontekst"
 export { regulyZmianMeczu } from "./przepisy";
 export { optymalneRole, najlepszeRolePelne, wartoscRol, przydzialWegierski } from "./przydzial";
 export type { Odprawa, MigawkaTaktyki } from "./odprawa";
+export { ustawKadreAZ, kontrolaDruzynyAZ, type DruzynaAZ, type TrybAZ, type RoleAZ, type MiejsceAZ } from "./druzynaAZ"; // łatka 1.13: asystent AUTO A–Z
 
 /** Formacje „proste” — wszystko, co asystent zaproponuje trenerowi bez licencji i sztabu (klasy A/B/C). */
 const PROSTE = ["4-4-2", "4-5-1", "4-3-3", "4-2-3-1", "4-4-1-1", "3-5-2", "5-3-2", "4-1-4-1"];
@@ -372,13 +373,25 @@ export function zastosujPlan(s: StanGry, p: PlanAsystenta, zakres: ZakresAuto = 
 
 /** Hak przed kolejką (sezon.ts, gdy włączony asystent AUTO). Zwraca wiadomość dla gracza albo null, gdy generator nie dał
  *  poprawnego składu (wtedy działa stary automat silnika). */
+/** Łatka 1.13 — ASYSTENT AUTO A–Z: drużyna klubu na mecz (kariera menedżera z AUTO, kariera zawodnika — trener AI)
+ *  jednym wywołaniem: plan asystenta (XI wg formy, kondycji, pozycji, kartek i urazów; ławka i zmiany wg przepisów ligi;
+ *  role: kapitan, karne, rzuty wolne, rożne; taktyka pod rywala) + jednolity opis DruzynaAZ (druzynaAZ.ts) do kontroli.
+ *  `zastosuj` — zapis do s.taktyka / s.wykonawcy (jak przycisk AUTO). Reprezentacja: druzynaAZ.ts → ustawKadreAZ. */
+export function ustawDruzyneAZ(s: StanGry, o: { rywalId?: string; uSiebie?: boolean; rodzaj?: RodzajMeczu; zastosuj?: boolean; tryb?: TrybAZ } = {}): { druzyna: DruzynaAZ; plan: PlanAsystenta } {
+  const rodzaj: RodzajMeczu = o.rodzaj ?? "liga";
+  const plan = o.rywalId ? planAsystenta(s, { rywalId: o.rywalId, uSiebie: o.uSiebie ?? true, puchar: rodzaj !== "liga", rodzaj }) : planAsystenta(s, o.rodzaj ? { rodzaj } : {});
+  const zdolnych = dostepniNaMecz(s, s.mojKlub, s.powolaniKlubowi ?? []).length;
+  if (o.zastosuj) zastosujPlan(s, plan, "wszystko");
+  return { druzyna: druzynaZPlanu(s, plan, o.tryb ?? (s.karieraZawodnika ? "zawodnik" : "menedzer"), plan.rodzaj ?? rodzaj, zdolnych), plan };
+}
+
 export function asystentTaktyki(s: StanGry): string[] | null {
   try {
     const t = s.taktyka; if (!t?.auto || !s.kluby[s.mojKlub]) return null;
     // AUTO zawsze przygotowuje drużynę w CAŁOŚCI (skład, ławka, formacja, role, instrukcje, SFG, plany, zmiany) —
     // dawny zakres „tylko skład” ze starych zapisów traktujemy jak pełny (polecenie gracza 9.12)
     const zakres: ZakresAuto = "wszystko";
-    const plan = planAsystenta(s, {});
+    const { plan } = ustawDruzyneAZ(s); // łatka 1.13: jedna droga A–Z (menedżer z AUTO i trener AI w karierze zawodnika)
     // stary automat przejmuje skład — ławka z poprzedniego planu (z zawodnikami, którzy dziś są niedostępni) nie zostaje
     if (!plan.poprawny || plan.xi.length < Math.min(11, dostepniNaMecz(s, s.mojKlub, s.powolaniKlubowi ?? []).length)) { t.lawka = undefined; return null; }
     zastosujPlan(s, plan, zakres);
@@ -394,14 +407,14 @@ export function asystentTaktyki(s: StanGry): string[] | null {
 export function asystentMeczu(s: StanGry, o: { rywalId: string; uSiebie: boolean; rodzaj: RodzajMeczu }): string[] | null {
   try {
     const t = s.taktyka; if (!t?.auto || !s.kluby[s.mojKlub]) return null;
-    const plan = planAsystenta(s, { rywalId: o.rywalId, uSiebie: o.uSiebie, puchar: o.rodzaj !== "liga", rodzaj: o.rodzaj });
+    const { plan } = ustawDruzyneAZ(s, { rywalId: o.rywalId, uSiebie: o.uSiebie, rodzaj: o.rodzaj }); // łatka 1.13: jedna droga A–Z
     if (!plan.poprawny || plan.xi.length < 11) return null;
     zastosujPlan(s, plan, "wszystko");
     return plan.odprawa ? plan.odprawa.sekcje.filter((x) => ["Odprawa", "Co zmieniłem"].includes(x.naglowek)).flatMap((x) => x.zdania).slice(0, 6) : [];
   } catch (e) { console.warn("generatorTaktyki: mecz", e); return null; }
 }
 
-hakiAsystenta.mecz = asystentMeczu; hakiAsystenta.kadra = skladKadry; hakiAsystenta.zmianyLive = zmianyAsystentaLive; // puchar.ts, meczNaZywo.ts (bez cyklu importów — generatorTaktyki/haki.ts)
+hakiAsystenta.mecz = asystentMeczu; hakiAsystenta.kadra = (s, ludzie, tow) => { const d = ustawKadreAZ(s, ludzie, tow); return d ? { xi: d.xi.map((m) => m.id), lawka: d.lawka, formacja: d.formacja, zdania: d.odprawa, role: d.role } : null; }; // łatka 1.13: kadra A–Z (druzynaAZ.ts) hakiAsystenta.zmianyLive = zmianyAsystentaLive; // puchar.ts, meczNaZywo.ts (bez cyklu importów — generatorTaktyki/haki.ts)
 
 /** Plan w danym trybie i zastosowanie go w całości (przyciski wariantów w UI). Zwraca plan albo null (przepisy). */
 export function zastosujTryb(s: StanGry, tryb: TrybAsystenta, wlaczAuto = true): PlanAsystenta | null {
