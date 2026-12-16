@@ -128,7 +128,7 @@
     // pobierane fetch() z licznikiem bajtów („Pobieranie aktualizacji X / Y MB”), zapisywane w pamięci podręcznej (ta sama co
     // service workera) i dopiero potem wstawiane jako <script src> po kolei — drugie zapytanie trafia w pamięć, nie w sieć.
     // Przycisk naprawy: dopiero gdy pobieranie STOI (25 s bez bajtów) albo gra nie wystartowała 20 s po wczytaniu skryptów.
-    var L = window.__dzLadowanie = { skrypty: [["./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js",3751],["./_expo/static/js/web/index-1d120e59352fcdc8.js",19023171]], bajty: 0, gotowe: false, ostatni: Date.now(), t0: Date.now(), ab: null };
+    var L = window.__dzLadowanie = { skrypty: [["./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js",3751],["./_expo/static/js/web/index-f54db4251096d54e.js",19025870]], bajty: 0, gotowe: false, ostatni: Date.now(), t0: Date.now(), ab: null };
     var MB = function (b) { return (b / 1048576).toFixed(1).replace(".", ","); };
     var RAZEM = L.skrypty.reduce(function (a, s) { return a + s[1]; }, 0);
     var aktualizacja = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
@@ -243,6 +243,6 @@
     });
   })();
 </script>
-<script>window.__WERSJA = "d0b73c"; window.__WERSJA_NUMER = "1.7";</script>
+<script>window.__WERSJA = "d5dbca"; window.__WERSJA_NUMER = "1.6.6";</script>
 </body>
 </html>
