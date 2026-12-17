@@ -24,6 +24,7 @@ import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBr
 import { dodajSponsorowStadionu, ledBand, planBand, sponsorzyBand } from "./sponsorzyStadionu3d";
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
 import { rekwizytyKibicow, type Rekwizyty } from "./zasoby/flagi";
+import { teksturaFlagiKraju } from "./zasoby/flagaKraju3d";
 import { GLSL_RUCH, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d";
 import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, ubiorKibica, uniformyBarw, zimaZDaty } from "./zasoby/ubiorKibicow";
 import { dataGry } from "../../engine/extranet";
@@ -255,7 +256,7 @@ export function wysokoscKameryOrbity(grupa: THREE.Object3D, r: number, y: number
 export interface OpcjeStadionu { noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
   /** mróz w dniu meczu (temperatura ≤ 0 °C z pogody meczu) — zasuwa dach rozsuwany jak deszcz i śnieg */ mroz?: boolean;
   /** rodzaj tablicy wyników z oprawy szczebla meczu (realizmMeczu) — brak: z DNA obiektu */ tablica?: "telebim" | "elektroniczna" | "reczna" | "brak";
-  /** kibice gości w sektorze gości (róg trybuny za bramką gości): barwy i liczba — reagują osobno (emocje gości) */ goscie?: { kolory: [string, string]; ile: number } }
+  /** kibice gości w sektorze gości (róg trybuny za bramką gości): barwy i liczba — reagują osobno (emocje gości) */ goscie?: { kolory: [string, string]; ile: number; /** P6: kibice reprezentacji — prawdziwa flaga państwa na kijach */ kraj?: string } }
 /** Bieżące zachowanie trybun (Mecz3D → stadion): emocje gości, doping w rytmie, „och”, gwizdy. */
 export interface ReakcjeTrybun { emG?: number; doping?: number; dopingG?: number; takt?: number; och?: number; gwizdy?: number }
 const OS_Y = new THREE.Vector3(0, 1, 0);
@@ -677,7 +678,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
       if (o.goscie && gIdx.length > 30) {
         const rg = rng(klub.nazwa + ":goscie:" + z.klucz), pf: number[] = [];
         for (let k = 0; k < Math.min(8, Math.round(gIdx.length / 60) + 2); k++) { const b = gIdx[Math.floor(rg() * gIdx.length)]; pf.push(baza[b * 3] + (rg() - 0.5) * 0.3, baza[b * 3 + 1] + 0.9, baza[b * 3 + 2]); }
-        const rk = rekwizytyKibicow({ pozycje: pf, kolory: o.goscie.kolory, rodzaj: "drzewce", ziarno: Math.floor(rg() * 1e6) }), im2 = rk.obiekt, nn = im2.count;
+        const rk = rekwizytyKibicow({ pozycje: pf, kolory: o.goscie.kolory, rodzaj: "drzewce", ziarno: Math.floor(rg() * 1e6), flaga: o.goscie.kraj ? teksturaFlagiKraju(o.goscie.kraj, o.goscie.kolory) : null }), im2 = rk.obiekt, nn = im2.count;
         if (ukryj) im2.onBeforeRender = (_r, _s, cam) => { im2.count = ukryj(cam) === 0 ? nn : 0; };
         grupa.add(im2); rekwizyty.push(rk);
       }

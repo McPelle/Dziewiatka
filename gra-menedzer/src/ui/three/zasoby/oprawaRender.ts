@@ -5,6 +5,8 @@ import * as THREE from "three";
 import type { OprawaRender, WarstwaOprawy } from "../../../engine/generatorKibicow/typy";
 import { rekwizytyKibicow, type Rekwizyty } from "./flagi";
 import type { Obrys } from "./naTrybunie";
+import { ulozWarstwyOprawy, type WarstwaUlozona } from "./ukladOprawy";
+import { krajZPodpisu, obrazFlagiKraju, teksturaFlagiKraju } from "./flagaKraju3d";
 
 const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };
 const hasz = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0; };
@@ -26,10 +28,10 @@ function tlo(g: CanvasRenderingContext2D, W: number, H: number, uklad: string, k
   g.restore();
 }
 
-function napis(g: CanvasRenderingContext2D, W: number, H: number, tekst: string, x: number, y: number, wys: number, kolor: string, czc: string, tloN?: string) {
+function napis(g: CanvasRenderingContext2D, W: number, H: number, tekst: string, x: number, y: number, wys: number, kolor: string, czc: string, tloN?: string, maxSzer = 0.9) {
   const t = tekst.toUpperCase();
   let r = Math.round(H * wys); const f = () => (CZCIONKI[czc] ?? CZCIONKI.blok).replace("{r}", String(r));
-  g.font = f(); while (g.measureText(t).width > W * 0.9 && r > 14) { r -= 2; g.font = f(); }
+  g.font = f(); while (g.measureText(t).width > W * maxSzer && r > 14) { r -= 2; g.font = f(); }
   const sz = g.measureText(t).width;
   if (tloN) { g.fillStyle = tloN; g.fillRect(x * W - sz / 2 - r * 0.3, y * H - r * 0.75, sz + r * 0.6, r * 1.5); }
   g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
@@ -53,11 +55,11 @@ function maskaKartonow(wzor: string, kol: number, wie: number, tekst?: string): 
   return (cx, cy) => d[(cy * kol + cx) * 4 + 3] > 100;
 }
 
-function warstwa(g: CanvasRenderingContext2D, W: number, H: number, w: WarstwaOprawy, r: () => number, maTlo: boolean, herb: (x: number, y: number, s: number) => void) {
+function warstwa(g: CanvasRenderingContext2D, W: number, H: number, w: WarstwaUlozona, r: () => number, maTlo: boolean, herb: (x: number, y: number, s: number) => void, flaga?: HTMLCanvasElement | null) {
   switch (w.typ) {
     case "tlo": tlo(g, W, H, w.uklad, w.kolory); break;
-    case "napis": napis(g, W, H, w.tekst, w.x, w.y, w.wys, w.kolor, w.czcionka, w.tlo); break;
-    case "liczba": napis(g, W, H, w.tekst, w.x, w.y, w.wys, w.kolor, "blok"); break;
+    case "napis": napis(g, W, H, w.tekst, w.x, w.y, w.wys, w.kolor, w.czcionka, w.tlo, w.maxSzer); break;
+    case "liczba": napis(g, W, H, w.tekst, w.x, w.y, w.wys, w.kolor, "blok", undefined, w.maxSzer); break;
     case "herb": herb(w.x * W, w.y * H, w.rozmiar * H); break;
     case "motyw": {
       const R = (w.rozmiar * H) / 2;
@@ -78,7 +80,11 @@ function warstwa(g: CanvasRenderingContext2D, W: number, H: number, w: WarstwaOp
     }
     case "folie": for (let k = 0; k < 140; k++) { g.fillStyle = `rgba(255,255,255,${0.1 + r() * 0.25 * w.blysk})`; g.fillRect(r() * W, r() * H, 20 + r() * 40, 3 + r() * 4); } break;
     case "flagi": { // tło pod flagami 3D: kibice w barwach, gęsto
-      for (let k = 0; k < 220; k++) { const x = r() * W, y = r() * H, s = 18 + r() * 26; g.fillStyle = w.kolory[k % w.kolory.length]; g.fillRect(x, y, s, s * 0.66); g.fillStyle = "#3a3a3a"; g.fillRect(x - 2, y, 3, s * 1.3); }
+      // P6: kibice rywala reprezentacji — prawdziwa flaga państwa (np. Austria: czerwień–biel–czerwień), nie dwa pola
+      for (let k = 0; k < 220; k++) { const x = r() * W, y = r() * H, s = 18 + r() * 26;
+        if (flaga) { g.drawImage(flaga, x, y, s, s * (flaga.height / flaga.width)); g.fillStyle = "rgba(0,0,0,0.18)"; g.fillRect(x + s * 0.55, y, s * 0.12, s * 0.66); }
+        else { g.fillStyle = w.kolory[k % w.kolory.length]; g.fillRect(x, y, s, s * 0.66); }
+        g.fillStyle = "#3a3a3a"; g.fillRect(x - 2, y, 3, s * 1.3); }
       break;
     }
     case "szaliki": {
@@ -97,14 +103,17 @@ function warstwa(g: CanvasRenderingContext2D, W: number, H: number, w: WarstwaOp
 /** Płótno oprawy (w × h metrów) jako siatka z teksturą. `herbUri` — obrazek herbu klubu (opcjonalnie). */
 export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: string | null): THREE.Mesh {
   const c = document.createElement("canvas"); c.width = 1024; c.height = Math.max(64, Math.round((1024 * h) / w)); const g = c.getContext("2d")!; const W = c.width, H = c.height;
-  const rnd = los(hasz(r.podpis));
   const maTlo = r.warstwy.some((x) => x.typ === "tlo");
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const herb = (x: number, y: number, s: number) => {
     g.fillStyle = "#ffffff"; g.strokeStyle = "#111"; g.lineWidth = 4; g.beginPath(); g.moveTo(x - s * 0.4, y - s * 0.45); g.lineTo(x + s * 0.4, y - s * 0.45); g.lineTo(x + s * 0.4, y + s * 0.05); g.quadraticCurveTo(x, y + s * 0.55, x, y + s * 0.5); g.quadraticCurveTo(x, y + s * 0.55, x - s * 0.4, y + s * 0.05); g.closePath(); g.fill(); g.stroke();
     if (herbUri && typeof Image !== "undefined") { const im = new Image(); im.onload = () => { g.drawImage(im, x - s / 2, y - s / 2, s, s); tex.needsUpdate = true; }; im.src = herbUri; }
   };
-  for (const x of r.warstwy) warstwa(g, W, H, x, rnd, maTlo, herb);
+  const kraj = krajZPodpisu(r.podpis);
+  const rysuj = (flaga: HTMLCanvasElement | null) => {
+  g.clearRect(0, 0, W, H);
+  const rnd = los(hasz(r.podpis));
+  for (const x of ulozWarstwyOprawy(r.warstwy, W / H)) warstwa(g, W, H, x, rnd, maTlo, herb, flaga); // P6: motyw nigdy nie zasłania hasła
   if (r.szalikiPas?.length) { // P2: rząd szalików klubów nad pasem dolnym (pasy w barwach + frędzle)
     const y0 = H * (r.pasDolny ? 0.76 : 0.88), hh = H * 0.07, n = Math.max(8, Math.round(W / 46));
     for (let i = 0; i < n; i++) { const kol = r.szalikiPas[i % r.szalikiPas.length], x = (i + 0.5) * (W / n), sw = W / n * 0.82;
@@ -112,8 +121,47 @@ export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: stri
       g.fillStyle = kol; for (let f = 0; f < 6; f++) g.fillRect(x - sw / 2 + f * sw / 6 + 1, y0 + hh, 2, hh * 0.3); }
   }
   if (r.pasDolny) { const ph = H * 0.16; g.fillStyle = r.pasDolny.tlo; g.fillRect(0, H - ph, W, ph); napis(g, W, H, r.pasDolny.tekst, 0.5, 1 - 0.08, 0.1, r.pasDolny.kolor, "blok"); }
+  if (!kartoniada) tkanina(g, W, H, hasz(r.podpis));
   tex.needsUpdate = true;
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+  };
+  const kartoniada = r.warstwy.length > 0 && r.warstwy.every((x) => x.typ === "kartony");
+  rysuj(null); tex.anisotropy = 4;
+  if (kraj) void obrazFlagiKraju(kraj).then((f) => { if (f) rysuj(f); });
+  return plotnoZFaldami(tex, w, h, kartoniada ? 0 : 1, hasz(r.podpis));
+}
+
+/** P6 (punkt 58): faktura TKANINY sektorówki — splot (drobna krata nitek), szwy łączące bryty co ~2,5 m i delikatne
+ *  przetarcia farby; rysowane raz na płótnie (zero kosztu na klatkę). */
+export function tkanina(g: CanvasRenderingContext2D, W: number, H: number, ziarno = 1) {
+  const r = los(ziarno ^ 0x5eed);
+  g.save();
+  g.globalCompositeOperation = "multiply";
+  g.fillStyle = "rgba(0,0,0,0.07)"; for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1); // wątek
+  g.fillStyle = "rgba(0,0,0,0.05)"; for (let x = 0; x < W; x += 3) g.fillRect(x, 0, 1, H); // osnowa
+  const bryty = Math.max(4, Math.round(W / 90));
+  g.fillStyle = "rgba(0,0,0,0.22)"; for (let i = 1; i < bryty; i++) g.fillRect(Math.round((i * W) / bryty), 0, 2, H); // szwy brytów
+  g.globalCompositeOperation = "screen";
+  for (let k = 0; k < 90; k++) { g.fillStyle = `rgba(255,255,255,${0.03 + r() * 0.05})`; g.fillRect(r() * W, r() * H, 6 + r() * 30, 1 + r() * 2); } // przetarcia
+  g.restore();
+}
+
+/** P6: płótno z FAŁDAMI i światłem — siatka z pionowymi fałdami (materiał wisi na kibicach, napięty u góry, luźniejszy niżej)
+ *  i Lambert (oświetlenie sceny: reflektory w nocy, słońce w dzień) z lekkim samoświeceniem tekstury, żeby hasło było czytelne
+ *  także w cieniu dachu. `faldy` 0 — kartoniada (sztywne kartony, płasko). Program Lambert z mapą: wspólny z innymi płótnami. */
+export function plotnoZFaldami(tex: THREE.Texture, w: number, h: number, faldy: number, ziarno = 1): THREE.Mesh {
+  const sx = faldy > 0 ? Math.min(96, Math.max(16, Math.round(w * 1.4))) : 1, sy = faldy > 0 ? 8 : 1;
+  const geo = new THREE.PlaneGeometry(w, h, sx, sy);
+  if (faldy > 0) {
+    const p = geo.attributes.position as THREE.BufferAttribute, f = (ziarno % 997) / 997 * 6.28;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), v = 0.5 - y / h; // v: 0 u góry (napięte), 1 na dole
+      const z = (Math.sin(x * 2.1 + f) * 0.09 + Math.sin(x * 5.3 + f * 1.7) * 0.035) * (0.35 + 0.65 * v) * faldy;
+      p.setZ(i, z);
+    }
+    geo.computeVertexNormals();
+  }
+  const m = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide, emissive: new THREE.Color(0x4a4a4a), emissiveMap: tex });
+  return new THREE.Mesh(geo, m);
 }
 
 /** Flagi na kijach (warstwa „flagi”) jako rekwizyty 3D rozstawione po obrysie młyna; null, gdy oprawa ich nie ma. */
@@ -125,5 +173,6 @@ export function flagiOprawy(r: OprawaRender, ob: Obrys, ziarno = 1): Rekwizyty |
   for (let i = 0; i < n; i++) { const t = 0.08 + rnd() * 0.8, gl = p0 + t * (p1 - p0), wz = rnd(); // głębokość trybuny: dalej od boiska = wyżej
     const y = ob.min.y + t * (ob.max.y - ob.min.y) + 0.9;
     if (osX) poz.push(gl, y, ob.min.z + wz * (ob.max.z - ob.min.z)); else poz.push(ob.min.x + wz * (ob.max.x - ob.min.x), y, gl); }
-  return rekwizytyKibicow({ pozycje: poz, kolory: [f.kolory[0], f.kolory[1] ?? f.kolory[0]], rodzaj: "drzewce", ziarno: hasz(r.podpis) });
+  const kraj = krajZPodpisu(r.podpis);
+  return rekwizytyKibicow({ pozycje: poz, kolory: [f.kolory[0], f.kolory[1] ?? f.kolory[0]], rodzaj: "drzewce", ziarno: hasz(r.podpis), flaga: kraj ? teksturaFlagiKraju(kraj, [f.kolory[0], f.kolory[1] ?? f.kolory[0]]) : null });
 }

@@ -4,6 +4,15 @@
 // react-native-svg / Image, w belce TV, na nośnikach stadionu i w tabeli map oznaczeń).
 const GRANAT = "#050a2b", GRANAT2 = "#14204f", SREBRO = "#c9d3e3", POMARANCZ = "#f14d04";
 
+/** P6: położenie i szerokość napisów emblematu (linia bazowa y, szerokość tekstu) — pole ochronne wewnątrz lamówki tarczy. */
+export const POLE_NAPISU_SUPERPUCHARU = { y1: 141, szer1: 80, wys1: 9, y2: 156, szer2: 62, wys2: 8 } as const;
+/** P6: x wewnętrznej lamówki tarczy (prawa strona) na wysokości y — ta sama krzywa co w SVG (C146 140 118 168 82 185). */
+export function brzegLamowkiSuperpucharu(y: number): number {
+  if (y <= 98) return 146;
+  const b = (p0: number, p1: number, p2: number, p3: number, t: number) => (1 - t) ** 3 * p0 + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * p3;
+  let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (b(98, 140, 168, 185, m) < y) lo = m; else hi = m; }
+  return b(146, 146, 118, 82, (lo + hi) / 2);
+}
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 /** SVG emblematu (proporcja 0,82). `rok` — rok edycji pod nazwą. */
 export function svgEmblematuSuperpucharuUefa(rok?: number): string {
@@ -21,8 +30,11 @@ export function svgEmblematuSuperpucharuUefa(rok?: number): string {
     + `<path d="M106 52 C122 52 124 74 104 80" fill="none" stroke="url(#s)" stroke-width="5" stroke-linecap="round"/>`
     + `<rect x="78" y="95" width="8" height="18" fill="url(#s)"/><rect x="68" y="112" width="28" height="6" rx="1.5" fill="url(#s)"/><rect x="62" y="118" width="40" height="7" rx="1.5" fill="url(#s)"/>`
     + gw(40, 46, 7) + gw(124, 46, 7)
-    + `<text x="82" y="146" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="12.5" letter-spacing=".2" textLength="104" lengthAdjust="spacingAndGlyphs" fill="#ffffff">SUPERPUCHAR</text>`
-    + `<text x="82" y="163" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="12.5" letter-spacing="3" fill="${SREBRO}">UEFA${rok ? ` ${esc(String(rok))}` : ""}</text>`
+    // P6 (punkt 59): napisy w POLU OCHRONNYM tarczy — wewnętrzna lamówka na wysokości napisu ma x ≈ 134–139 (krzywa Béziera
+    // dolnej części tarczy), więc „SUPERPUCHAR” ma stałą szerokość 80 (42–122) i stoi wyżej; „UEFA rok” węższy (≤ 64: 50–114).
+    // Margines ≥ 10 jednostek od lamówki sprawdza scripts/paczka-p6/tester.ts (POLE_NAPISU_SUPERPUCHARU).
+    + `<text x="82" y="${POLE_NAPISU_SUPERPUCHARU.y1}" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="11.5" letter-spacing=".2" textLength="${POLE_NAPISU_SUPERPUCHARU.szer1}" lengthAdjust="spacingAndGlyphs" fill="#ffffff">SUPERPUCHAR</text>`
+    + `<text x="82" y="${POLE_NAPISU_SUPERPUCHARU.y2}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="10.5" letter-spacing="1.5"${rok ? ` textLength="${POLE_NAPISU_SUPERPUCHARU.szer2}" lengthAdjust="spacingAndGlyphs"` : ""} fill="${SREBRO}">UEFA${rok ? ` ${esc(String(rok))}` : ""}</text>`
     + `</svg>`;
 }
 export function uriEmblematuSuperpucharuUefa(rok?: number): { uri: string; prop: number } {
