@@ -13,7 +13,7 @@ import { M, akcentA } from "./motyw";
 import { NaglowekArkusza } from "./ds/naglowki";
 import { Ikona } from "./Ikona";
 import { DOTYK } from "./ds/tokeny";
-import { dnaTreneraGracza } from "./wiekOsoby";
+import { dnaTreneraGracza, wiekTreneraGracza } from "./wiekOsoby";
 
 const Efekt = ({ et, v }: { et: string; v?: number }) => (!v ? null : (
   <Text style={[st.maly, { color: v > 0 ? K.zielony : K.czerwony, marginRight: 10 }]}>{et} {v > 0 ? "▲" : "▼"}</Text>
@@ -41,7 +41,9 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
   const om = liga?.wyniki.slice(0, s.kolejka).reverse().flat().find((w) => w && (w.dom === s.mojKlub || w.gosc === s.mojKlub));
   const nastroj = !om ? 0 : om.dom === s.mojKlub ? om.gd - om.gg : om.gg - om.gd;
   const odpowiedz = (i: number) => {
-    if (i >= 0 && k) mow(k.opcje[i].tekst, "trener", { przerwij: true, kto: s.trener, plec: plecZImienia(s.trener) });
+    if (i >= 0 && k) { // P6: głos trenera spójny z wyglądem (DNA, wiek) i intonacja z charakteru odpowiedzi (unik — ciszej i wolniej, ostra — szybciej)
+      const o = k.opcje[i], ostra = (o.morale ?? 0) + (o.kibice ?? 0) + (o.zarzad ?? 0) < 0;
+      mow(o.tekst, "trener", { przerwij: true, kto: s.trener, plec: plecZImienia(s.trener), dna: dnaTreneraGracza(s), wiek: wiekTreneraGracza(s), intonacja: o.unik ? { ton: -0.03, tempo: -0.05 } : ostra ? { ton: 0.03, tempo: 0.05 } : { ton: 0, tempo: 0 } }); }
     if (k) { const o = i >= 0 ? k.opcje[i] : undefined; setOstOdp(o ? { znak: (o.morale ?? 0) + (o.kibice ?? 0) + (o.zarzad ?? 0), unik: !!o.unik } : { znak: -3, unik: false }); }
     setNrOdp((n) => n + 1);
     if (i >= 0 && k) { try { zapamietajOdpowiedzKonf(s, k, i); } catch { /* pamięć dziennikarzy — opcjonalna */ } }

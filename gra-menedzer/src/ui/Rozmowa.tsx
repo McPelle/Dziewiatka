@@ -53,7 +53,7 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
         if (k.kto === "narrator") return;
         const e = infoEmocji(k.emocja);
         setMowi(k.kto === "trener" ? "trener" : "zawodnik");
-        if (k.kto === "trener") mow(k.tekst, "trener", { przerwij: true, kto: s.trener, plec: plecTrenera, intonacja: { ton: e.ton, tempo: e.tempo } });
+        if (k.kto === "trener") mow(k.tekst, "trener", { przerwij: true, kto: s.trener, plec: plecTrenera, dna: dnaTreneraGracza(s), wiek: wiekTreneraGracza(s), intonacja: { ton: e.ton, tempo: e.tempo } }); // P6: głos spójny z wyglądem
         else mow(k.tekst, "zawodnik", { przerwij: !!k.przerywa || i === 0, kto: r.imie + r.nazwisko, plec: r.plec, jezyk: k.glos, intonacja: { ton: e.ton, tempo: e.tempo } });
       }, t));
     });
