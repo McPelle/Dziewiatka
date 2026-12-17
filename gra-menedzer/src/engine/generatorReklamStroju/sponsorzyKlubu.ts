@@ -1,7 +1,7 @@
 // Lista umów sponsorskich klubu do rozmieszczenia: klub gracza — prawdziwe umowy (s.sponsorzy, aktywne w sezonie);
 // kluby AI — stałe, wymyślone marki deterministycznie z nazwy klubu (te same co dawniej w ui/sponsorzyStroju.ts).
 import { LOKALNI, PRODUCENCI, SPONSORZY_NAZWY } from "../sezon";
-import { nazwaSponsoraGen } from "../poprawkiGracza/nazwySponsorow";
+import { markaStrojowZPuli, nazwaSponsoraGen } from "../poprawkiGracza/nazwySponsorow";
 import type { Klub, Sponsor, SponsorTyp, StanGry } from "../types";
 
 export type UmowaSponsora = Pick<Sponsor, "nazwa" | "typ" | "wartosc">;
@@ -24,7 +24,9 @@ export function umowyKlubu(s: (Pick<StanGry, "mojKlub" | "sezon"> & { sponsorzy?
   if (p <= 8) { const kl = klub.nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, ""), dl = 3 + (h % 3), faza = (h >>> 3) % dl, okres = (x: number) => Math.floor((x + faza) / dl);
     const nr = okres(s?.sezon ?? 2026), dalej = hasz(`stroje|przedluz|${kl}|${nr}`) % 100 < 40;
     const nrM = dalej ? nr - 1 : nr;
-    lista.push({ nazwa: nazwaSponsoraGen("producent", uzyte, nrM === okres(2026) ? `ai|${kl}|stroje` : `ai|${kl}|stroje|${nrM}`), typ: "producent", wartosc: 0 }); } void PRODUCENCI; void SPONSORZY_NAZWY;
+    // P2: od kolejnego przetargu (po okresie z sezonem 2026) co druga umowa AI z katalogu 100 marek strojów (data/producenciStrojow)
+    const zKatalogu = nrM !== okres(2026) && hasz(`stroje|katalog|${kl}|${nrM}`) % 2 === 0 ? markaStrojowZPuli(uzyte, `ai|${kl}|stroje|${nrM}`) : null;
+    lista.push({ nazwa: zKatalogu ?? nazwaSponsoraGen("producent", uzyte, nrM === okres(2026) ? `ai|${kl}|stroje` : `ai|${kl}|stroje|${nrM}`), typ: "producent", wartosc: 0 }); } void PRODUCENCI; void SPONSORZY_NAZWY;
   return lista;
 }
 

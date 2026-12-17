@@ -20,6 +20,7 @@ function tlo(g: CanvasRenderingContext2D, W: number, H: number, uklad: string, k
   else if (uklad === "szachownica") for (let x = 0; x < 16; x++) for (let y = 0; y < 4; y++) { g.fillStyle = (x + y) % 2 ? a : b; g.fillRect(x * W / 16, y0 + y * h0 / 4, W / 16 + 1, h0 / 4 + 1); }
   else if (uklad === "ukos") { g.fillStyle = b; for (let i = -6; i < 24; i += 2) { g.beginPath(); g.moveTo(i * 64, y0); g.lineTo(i * 64 + 64, y0); g.lineTo(i * 64 + 64 - h0, y0 + h0); g.lineTo(i * 64 - h0, y0 + h0); g.fill(); } }
   else if (uklad === "promienie") { g.fillStyle = b; for (let i = 0; i < 24; i += 2) { g.beginPath(); g.moveTo(W / 2, y0 + h0 / 2); g.arc(W / 2, y0 + h0 / 2, W, (i / 24) * Math.PI * 2, ((i + 1) / 24) * Math.PI * 2); g.fill(); } }
+  else if (uklad === "polowy") { g.fillStyle = b; g.fillRect(0, y0 + h0 / 2, W, h0 / 2 + 1); } // dwa pola jak flaga (biel u góry, czerwień u dołu)
   else if (uklad === "fale") { g.fillStyle = b; for (let y = y0; y < y0 + h0; y += 40) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W; x += 32) g.lineTo(x, y + Math.sin(x / 60) * 12); g.lineTo(W, y + 18); g.lineTo(0, y + 18); g.fill(); } }
   else { g.fillStyle = b; g.fillRect(0, y0 + h0 * 0.25, W, h0 * 0.5); }
   g.restore();
@@ -104,6 +105,12 @@ export function meshOprawy(r: OprawaRender, w: number, h: number, herbUri?: stri
     if (herbUri && typeof Image !== "undefined") { const im = new Image(); im.onload = () => { g.drawImage(im, x - s / 2, y - s / 2, s, s); tex.needsUpdate = true; }; im.src = herbUri; }
   };
   for (const x of r.warstwy) warstwa(g, W, H, x, rnd, maTlo, herb);
+  if (r.szalikiPas?.length) { // P2: rząd szalików klubów nad pasem dolnym (pasy w barwach + frędzle)
+    const y0 = H * (r.pasDolny ? 0.76 : 0.88), hh = H * 0.07, n = Math.max(8, Math.round(W / 46));
+    for (let i = 0; i < n; i++) { const kol = r.szalikiPas[i % r.szalikiPas.length], x = (i + 0.5) * (W / n), sw = W / n * 0.82;
+      g.fillStyle = kol; g.fillRect(x - sw / 2, y0, sw, hh); g.fillStyle = "rgba(255,255,255,0.85)"; g.fillRect(x - sw / 2, y0 + hh * 0.42, sw, hh * 0.16);
+      g.fillStyle = kol; for (let f = 0; f < 6; f++) g.fillRect(x - sw / 2 + f * sw / 6 + 1, y0 + hh, 2, hh * 0.3); }
+  }
   if (r.pasDolny) { const ph = H * 0.16; g.fillStyle = r.pasDolny.tlo; g.fillRect(0, H - ph, W, ph); napis(g, W, H, r.pasDolny.tekst, 0.5, 1 - 0.08, 0.1, r.pasDolny.kolor, "blok"); }
   tex.needsUpdate = true;
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));

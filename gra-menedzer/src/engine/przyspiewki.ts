@@ -1,7 +1,8 @@
-// Przyśpiewki na trybunach: dobór do sytuacji (wynik, derby/kosa, zgoda) i cenzura wulgaryzmów (kropki).
+// Przyśpiewki na trybunach: dobór do sytuacji (wynik, derby/kosa, zgoda). Zasada 40: na trybunę trafiają tylko teksty
+// dopuszczone filtrem treści (generatorKibicow/tekst.ts) — maskowanie zostaje jako siatka bezpieczeństwa.
 import { PRZYSPIEWKI } from "../data/przyspiewki";
 import type { Klub } from "./types";
-import { dopMiasta, maskuj } from "./generatorKibicow/tekst";
+import { dopMiasta, maskuj, trescDozwolona } from "./generatorKibicow/tekst";
 import { realnaPrzyspiewka } from "./generatorKibicow/doping";
 import { Los } from "./generatorKibicow/los";
 import { przyNowejGrze } from "./resetModulow";
@@ -20,8 +21,8 @@ const dla = (k: Klub) => PRZYSPIEWKI[k.nazwa]?.przyspiewki ?? [];
 const _ostatnie = new Map<string, Set<string>>();
 przyNowejGrze(() => _ostatnie.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (niedawne przyśpiewki)
 export function przyspiewka(k: Klub, rywal: Klub, o: { derby: boolean; zgoda: boolean; wynik: number }): string | null {
-  // tylko przyśpiewki dopuszczone przez filtr treści generatora kibiców (bez przemocy, polityki, obelg etnicznych
-  // i homofobicznych, bez urwanych fragmentów); „na rywala” — wyłącznie te o DZISIEJSZYM rywalu; wulgaryzmy k***a
+  // tylko przyśpiewki dopuszczone przez filtr treści generatora kibiców (zasada 40: bez wulgaryzmów, przemocy, policji,
+  // narkotyków, polityki, religii i obelg, bez urwanych fragmentów); „na rywala” — wyłącznie te o DZISIEJSZYM rywalu
   const ost = (_ostatnie.get(k.nazwa) ?? new Set<string>()); _ostatnie.set(k.nazwa, ost);
   const t = realnaPrzyspiewka(new Los(Math.floor(Math.random() * 4294967296)), k, rywal, { wynik: o.wynik, min: 0, derby: o.derby, zgoda: o.zgoda }, ost);
   if (ost.size > 10) ost.delete(ost.values().next().value as string); // bez powtórek tej samej pieśni w krótkim odstępie
@@ -42,7 +43,8 @@ export function improwizacja(k: Klub, r: Klub, c: { wynik: number; min: number; 
   if (c.wynik > 0) pula.push(`Prowadzi ${K}, a ${R} płacze!`, `${R}, ${R}, jedziecie do domu z niczym!`, `Jeszcze jeden, jeszcze jeden — ${K}!`);
   else if (c.wynik < 0) pula.push(`${K} walczy, ${K} gra — my jesteśmy z wami do końca!`, `Nie poddawać się! Całe miasto jest z wami!`, `Chłopaki, podnieście głowy — jeszcze wszystko przed nami!`);
   else pula.push(`Dalej, ${K}, strzel tego gola!`, `${M}, ${M}, ${M} — tylko ${K}!`, `Hej, ${K}, my jesteśmy z wami!`);
-  if (c.derby) pula.push(`${R} to wieś, ${M} to stolica!`, ...(dopMiasta(MR) ? [`Kto nie skacze, ten z ${dopMiasta(MR)}!`] : []), `${R}, ${R}, nic was nie słychać!`, `${R} — wasza flaga wisi u nas!`);
+  if (c.derby) pula.push(`${R} to wieś, ${M} to stolica!`, ...(dopMiasta(MR) ? [`Kto nie skacze, ten z ${dopMiasta(MR)}!`] : []), `${R}, ${R}, nic was nie słychać!`);
   if (c.min >= 85 && c.wynik >= 0) pula.push(`Ostatnie minuty — wszyscy razem, głośniej!`, `Jeszcze chwila — ${K} do końca!`);
-  return cenzura(pula[Math.floor(Math.random() * pula.length)]);
+  const czyste = pula.filter(trescDozwolona); // zasada 40: improwizacja też przez filtr treści (np. przydomek klubu)
+  return cenzura((czyste.length ? czyste : pula)[Math.floor(Math.random() * (czyste.length || pula.length))]);
 }

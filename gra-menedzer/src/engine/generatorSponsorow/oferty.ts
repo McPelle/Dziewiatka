@@ -6,7 +6,7 @@
 import { firmaDuza, firmaLokalna } from "../generatorFinansow/firmy";
 import { Los } from "../generatorSwiata/los";
 import { mnoznikOferty } from "../generatorReklamStroju/wycena";
-import { nazwaPodejrzana, nazwaSponsoraGen } from "../poprawkiGracza/nazwySponsorow";
+import { markaStrojowZPuli, nazwaPodejrzana, nazwaSponsoraGen } from "../poprawkiGracza/nazwySponsorow";
 import type { Sponsor, SponsorTyp, StanGry } from "../types";
 import { BRANZE, branzeDlaTypu, ocenaPrawna } from "./branze";
 import { DLUGOSC, WIDELKI_GLOWNY, centralny, wagiZrodel, widelki } from "./szczebel";
@@ -139,7 +139,8 @@ export function generujOferte(s: StanGry, typ: SponsorTyp, klucz: string, o: { z
       opis = zrodlo === "barter" ? "lokalna firma — pomoc rzeczowa zamiast pieniędzy" : "lokalna firma z miasta, właściciel chodzi na mecze";
     }
   } else if (typ === "producent" || typ === "techniczny" || typ === "napoje" || typ === "medyczny" || typ === "finansowy" || typ === "bukmacher" || typ === "medialny" || typ === "akademia" || los.szansa(0.5)) {
-    nazwa = nazwaSponsoraGen(typ === "techniczny" ? "producent" : typ, uzyte, `oferta|${s.mojKlub}|${s.sezon}|${klucz}`);
+    nazwa = ((typ === "producent" || typ === "techniczny") && los.szansa(0.5) ? markaStrojowZPuli(uzyte, `oferta|${s.mojKlub}|${s.sezon}|${klucz}`) : null) // P2: katalog 100 marek strojów
+      ?? nazwaSponsoraGen(typ === "techniczny" ? "producent" : typ, uzyte, `oferta|${s.mojKlub}|${s.sezon}|${klucz}`);
     branza = typ === "producent" || typ === "techniczny" ? "odziezSportowa" : typ === "bukmacher" ? "bukmacher" : (o.branza ?? branzaZNazwy(nazwa, typ));
     if (!branzeDlaTypu(typ, false).includes(branza) && BRANZE[branza].dlaTypow) branza = branzeDlaTypu(typ, false)[0];
     firma = `${nazwa} ${los.z(["sp. z o.o.", "S.A.", "sp. z o.o. sp.k."])}`;

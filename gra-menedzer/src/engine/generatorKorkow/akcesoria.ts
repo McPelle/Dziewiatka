@@ -8,6 +8,7 @@ import { MARKI_REKAWIC, MARKA_REKAWIC, type MarkaRekawic } from "./marki";
 import { umowaBramkarza } from "./buty";
 import { h32, u01, wybierz, hsl, komorkaKoloru } from "./kolory";
 import type { OsobaSprzetu, KontekstSprzetu } from "./typy";
+import { wolnaSygnatura, zajmijSygnature } from "./rejestrGlobalny";
 
 export type KrojRekawic = "negatyw" | "plaski" | "rolowany" | "hybryda";
 export const NAZWA_KROJU_REKAWIC: Record<KrojRekawic, string> = { negatyw: "krój negatywowy (szwy do środka)", plaski: "krój płaski (klasyczny)", rolowany: "palce rolowane", hybryda: "hybryda: negatyw + rolowany kciuk" };
@@ -80,8 +81,9 @@ export function rekawiceDruzyny(bramkarze: OsobaSprzetu[], ctx: KontekstSprzetu)
   const out = new Map<string, Rekawice>(), zaj = new Set<string>();
   for (const o of [...bramkarze].sort((a, b) => (a.id < b.id ? -1 : 1))) {
     let w = 0, r = rekawiceBramkarskie(o, { ...ctx, wariant: 0 });
-    while (zaj.has(r.odcisk) && w < 20) r = rekawiceBramkarskie(o, { ...ctx, wariant: ++w });
-    zaj.add(r.odcisk); out.set(o.id, r);
+    // P2: odcisk wolny w drużynie i w całej grze (rejestr globalny rękawic)
+    while ((zaj.has(r.odcisk) || !wolnaSygnatura("rekawice", o.id, `${ctx.sezon}|${r.odcisk}`)) && w < 40) r = rekawiceBramkarskie(o, { ...ctx, wariant: ++w });
+    zaj.add(r.odcisk); zajmijSygnature("rekawice", o.id, `${ctx.sezon}|${r.odcisk}`); out.set(o.id, r);
   }
   return out;
 }

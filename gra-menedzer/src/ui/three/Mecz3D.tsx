@@ -929,6 +929,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         else if (o.uklad === "szachownica") for (let x = 0; x < 16; x++) for (let y = 0; y < 4; y++) { g.fillStyle = (x + y) % 2 ? a : b; g.fillRect(x * W2 / 16, y * H2 / 4, W2 / 16 + 1, H2 / 4 + 1); }
         else if (o.uklad === "ukos") { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; for (let i = -4; i < 20; i += 2) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64 + 64, 0); g.lineTo(i * 64 + 64 - H2, H2); g.lineTo(i * 64 - H2, H2); g.fill(); } }
         else if (o.uklad === "promienie") { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; for (let i = 0; i < 24; i += 2) { g.beginPath(); g.moveTo(W2 / 2, H2 / 2); g.arc(W2 / 2, H2 / 2, W2, (i / 24) * Math.PI * 2, ((i + 1) / 24) * Math.PI * 2); g.fill(); } }
+        else if (o.uklad === "polowy") { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; g.fillRect(0, H2 / 2, W2, H2 / 2); }
         else if (o.uklad === "fale") { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; for (let y = 0; y < H2; y += 40) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W2; x += 32) g.lineTo(x, y + Math.sin(x / 60) * 12); g.lineTo(W2, y + 18); g.lineTo(0, y + 18); g.fill(); } }
         else { g.fillStyle = a; g.fillRect(0, 0, W2, H2); g.fillStyle = b; g.fillRect(0, H2 * 0.25, W2, H2 * 0.5); }
       };

@@ -134,8 +134,8 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
 {
   const DAWNE = ["Kolos", "Sportivo", "Vigor", "Aero", "Pulsar", "Atleta", "Rexon", "Volt", "Kadar", "Orkan", "Rapid", "Zenit", "Primo", "Falcon", "Olimp", "Strefa", "Taurus", "Nord", "Legio", "Victor", "Arena", "Kondor", "Spark", "Furia", "Impuls", "Dynamo", "Tytan", "Grom", "Fenix", "Kometa", "Sprinter", "Maraton", "Gladiator", "Atom", "Lider", "Mistral", "Wulkan", "Huragan", "Lawina", "Szpada", "Rekin", "Wichura", "Sfera", "Kobra", "Tarcza", "Oszczep"];
   const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const nowe = [...PRODUCENCI.slice(46), PRODUCENCI[41]], blisko = nowe.filter((n) => PRAWDZIWE_MARKI.some((p) => norm(p) === norm(n) || (norm(p).length >= 4 && norm(n).includes(norm(p)))));
-  ok(PRODUCENCI.length === 50 && DAWNE.every((n, i) => PRODUCENCI[i] === n) && new Set(PRODUCENCI).size === 50 && !blisko.length, `PRODUCENCI: ${PRODUCENCI.length} (dawne 46 bez zmian i w tej samej kolejności; nowe: ${nowe.join(", ")})`);
+  const nowe = [...PRODUCENCI.slice(46, 50), PRODUCENCI[41]], blisko = nowe.filter((n) => PRAWDZIWE_MARKI.some((p) => norm(p) === norm(n) || (norm(p).length >= 4 && norm(n).includes(norm(p)))));
+  ok(PRODUCENCI.length === 100 /* paczka P2: +50 */ && DAWNE.every((n, i) => PRODUCENCI[i] === n) && new Set(PRODUCENCI).size === 100 && !blisko.length, `PRODUCENCI: ${PRODUCENCI.length} (dawne 46 bez zmian i w tej samej kolejności; nowe: ${nowe.join(", ")})`);
   let zle = 0, n = 0, stare = 0, nN = 0;
   for (let i = 0; i < 4000; i++) {
     const P = PRODUCENCI[i % 50], st = { ...ST[i % ST.length], producent: P }, poz = 1 + (i % 9), os = { id: `oz${i}`, dna: i * 2246822519 >>> 0 };

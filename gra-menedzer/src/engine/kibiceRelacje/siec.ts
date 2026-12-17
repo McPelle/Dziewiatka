@@ -5,6 +5,7 @@
 import { RELACJE_KIBICOW } from "../../data/relacjeKibicow";
 import { REZERWY_SIECI } from "../../data/relacjeKibicowSiec";
 import { GRUPY_KIBICOW } from "../../data/grupyKibicow";
+import { trescDozwolona } from "../generatorKibicow/tekst";
 import type { Klub, StanGry } from "../types";
 import type { RelacjaPary, TypRelacji } from "./typy";
 
@@ -95,9 +96,14 @@ export function nazwaGrupyNaFlage(nazwaKlubu: string): string | undefined {
   const g = GRUPY_KIBICOW[nazwaKlubu]; if (!g || toRezerwy(nazwaKlubu)) return undefined;
   const kand = [...(g.ultras ?? []), ...(g.flagi ?? []), ...(g.fanklub ?? [])];
   const chul = new Set(g.chuligani ?? []); // nazwa, która w danych figuruje też jako grupa chuligańska — nigdy na flagę
-  return kand.find((n) => n.length >= 3 && n.length <= 32 && !chul.has(n) && !ZAKAZANE.test(n));
+  return kand.find((n) => n.length >= 3 && n.length <= 32 && !chul.has(n) && !ZAKAZANE.test(n) && napisFlagiDozwolony(n));
 }
-export const nazwaNeutralna = (n: string) => n.length >= 3 && n.length <= 32 && !ZAKAZANE.test(n);
+export const nazwaNeutralna = (n: string) => n.length >= 3 && n.length <= 32 && !ZAKAZANE.test(n) && trescDozwolona(n);
+// paczka P2 (zasada 40): napis na fladze / transparencie w grze — prawdziwa nazwa grupy, dzielnicy, fanklubu albo hasło, ale nigdy
+// nazwa kojarzona z przemocą, chuligaństwem, nacjonalizmem i szyframi skrajnych ugrupowań (liczby jako osobne tokeny, nie lata)
+const ZAKAZANE_FLAGI = /hool|terror|banit|chulig|firma|bojów|bojow|fight|army|armia|wojown|nienawi|krew|śmier|smier|zabij|wróg|wrog|kibole|szalikowc|sprawc|white|power|pride|honor|ojczyzn|narod|nacjo|combat|(?<![\d])(?:14|88|1488|c18)(?![\d])|ruski|zyd|żyd|cyga|mafi|gang|kartel|cartel/i;
+/** Czy napis może zawisnąć na płocie w grze (filtr treści zasady 40 + nazwy chuligańskie i szyfry). */
+export const napisFlagiDozwolony = (t: string): boolean => !!t && !ZAKAZANE_FLAGI.test(t) && trescDozwolona(t);
 
 /** Relacja z najbliższym rywalem ligowym klubu (terminarz bieżącej kolejki) — dla życia klubu i zapowiedzi. */
 export function relacjaZNajblizszym(s: StanGry, klubId: string): (RelacjaPary & { rywalId: string; uSiebie: boolean }) | null {

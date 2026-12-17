@@ -1,13 +1,16 @@
 // Kultura trybun: młyn (sektor najzagorzalszych kibiców z gniazdowym, bębnem i megafonem), oflagowanie płotu
 // (flagi dzielnic, osiedli, fanklubów z okolicznych miejscowości, grup kibicowskich, zgód), oprawy i pirotechnika.
-// Dzielnice i miejscowości są prawdziwe; NAZWY GRUP KIBICOWSKICH są wygenerowane (gra nie przypisuje zachowań
-// realnym grupom). Wszystko stałe dla klubu (z ziarna nazwy), więc te same flagi wiszą co mecz.
+// Dzielnice i miejscowości są prawdziwe; tam, gdzie dane mają PRAWDZIWE nazwy grup (grupyKibicow, flagiKibicow) — wiszą
+// prawdziwe, inaczej wygenerowane (gra nie przypisuje zachowań realnym grupom). Paczka P2 (zasada 40): każdy napis przechodzi
+// przez napisFlagiDozwolony — bez nazw chuligańskich, przemocy, wulgaryzmów, polityki, religii i szyfrów. Wszystko stałe dla
+// klubu (z ziarna nazwy), więc te same flagi wiszą co mecz.
 import { MIASTA, odlegloscMiast } from "../data/miasta";
 import type { Klub, StanGry } from "./types";
 import { barwyKlubu } from "../data/barwy";
 import { GRUPY_KIBICOW } from "../data/grupyKibicow";
 import { RELACJE_KIBICOW } from "../data/relacjeKibicow";
 import { flagiRealneKlubu, pierwszaDruzyna, wczytajFlagiKibicow } from "./flagiRealne";
+import { napisFlagiDozwolony } from "./kibiceRelacje/siec";
 import type { FlagaRealna, FontFlagi, KsztaltFlagi, UkladFlagi } from "../data/flagiKibicowTypy";
 void wczytajFlagiKibicow(); // prawdziwe flagi (scripts/kibice/flagi) — osobna część paczki, ładowana w tle
 
@@ -90,7 +93,13 @@ function okolicaMiasta(miasto: string): string[] {
 /** Ile flag / jak „mocna" scena kibicowska wg szczebla i renomy. */
 function sila(k: Klub) { return Math.max(0.05, (k.poziom <= 1 ? 1 : k.poziom <= 2 ? 0.75 : k.poziom <= 3 ? 0.55 : k.poziom <= 4 ? 0.4 : k.poziom <= 5 ? 0.25 : k.poziom <= 6 ? 0.15 : 0.07) * (0.6 + (k.renoma ?? 0.5) * 0.8)); }
 
+/** Kultura trybun klubu — tylko napisy dozwolone (zasada 40) na flagach i w nazwach grup. */
 export function kulturaTrybun(s: StanGry, k: Klub, kolory: [string, string] = barwyKlubu(k.nazwa)): KulturaTrybun {
+  const kt = kulturaTrybunSurowa(s, k, kolory);
+  const grupy = kt.grupy.filter(napisFlagiDozwolony);
+  return { ...kt, flagi: kt.flagi.filter((f) => napisFlagiDozwolony(f.tekst)), grupy: grupy.length ? grupy : kt.realne ? [] : grupy };
+}
+function kulturaTrybunSurowa(s: StanGry, k: Klub, kolory: [string, string]): KulturaTrybun {
   const r = rng(k.nazwa + "trybuny"), sl = sila(k), K = krot(k);
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
   const mlyn = sl > 0.3 ? pick([`Młyn — Trybuna ${pick(["Północna", "Południowa", "Wschodnia", "Zachodnia"])}`, "Kocioł za bramką", `Sektor „${pick(["Gniazdo", "Kocioł", "Twierdza", "Ściana"])}”`]) : sl > 0.12 ? "Gniazdo przy bramie" : "Kibice przy barierce";

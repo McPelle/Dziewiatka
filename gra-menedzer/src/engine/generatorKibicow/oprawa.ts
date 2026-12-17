@@ -13,6 +13,7 @@ import { tozsamosc, type Motyw, type TozsamoscKlubu } from "./tozsamosc";
 import type { Okazja, OprawaGen, OprawaRender, WarstwaOprawy } from "./typy";
 import { imieINazwisko } from "../odmiana";
 import { haszProjektu, projektZajety, zarezerwujProjekt } from "../trybunyKibicow/straznik";
+import { nazwaGrupyNaFlage } from "../kibiceRelacje/siec";
 
 const duzaL = (t: string) => t[0].toUpperCase() + t.slice(1);
 export const NAZWA_RODZAJU_GEN: Record<RodzajOprawy, string> = {
@@ -21,7 +22,7 @@ export const NAZWA_RODZAJU_GEN: Record<RodzajOprawy, string> = {
 };
 const UKLADY: UkladBarw[] = ["pasy_pion", "pasy_poziom", "szachownica", "ukos", "promienie", "srodek", "fale"];
 /** Układ barw: [mianownik, dopełniacz]. */
-const OPIS_UKLADU: Record<UkladBarw, [string, string]> = { pasy_pion: ["pionowe pasy", "pionowych pasów"], pasy_poziom: ["poziome pasy", "poziomych pasów"], szachownica: ["szachownica", "szachownicy"], ukos: ["ukośne pasy", "ukośnych pasów"], promienie: ["promienie od środka", "promieni rozchodzących się od środka"], srodek: ["szeroki pas przez środek", "szerokiego pasa przez środek"], fale: ["fale", "fal"] };
+const OPIS_UKLADU: Record<UkladBarw, [string, string]> = { pasy_pion: ["pionowe pasy", "pionowych pasów"], pasy_poziom: ["poziome pasy", "poziomych pasów"], szachownica: ["szachownica", "szachownicy"], ukos: ["ukośne pasy", "ukośnych pasów"], promienie: ["promienie od środka", "promieni rozchodzących się od środka"], srodek: ["szeroki pas przez środek", "szerokiego pasa przez środek"], fale: ["fale", "fal"] , polowy: ["dwa poziome pola", "dwóch poziomych pól"] };
 
 export interface OpcjeOprawy {
   sektor: "gospodarzy" | "gosci"; kibice: number; /* ilu kibiców w sektorze */ pogoda?: string; rywal: Klub; okazja: Okazja; tenSamOsrodek?: boolean; licznik?: number; budzet?: number /* 0–1 */;
@@ -176,6 +177,10 @@ export function generujOprawe(s: StanGry, k: Klub, o: OpcjeOprawy): OprawaGen {
     if (L.szansa(0.15) && o.okazja.typ !== "zgoda") kol = [...kol, kol[0] === "#ffffff" ? "#111111" : "#ffffff"]; // trzeci kolor (biel/czerń) dla kontrastu
     const derbyDoc = o.okazja.typ === "derby";
     const h = haslo(L, o.okazja, sl, { wyjazd: o.sektor === "gosci", tenSamOsrodek: o.tenSamOsrodek, docinki: derbyDoc, pas: ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach", "szaliki"].includes(rodzaj) && L.szansa(0.6), uzyte: new Set(uzyteL.map((x) => x.split("|")[2])) });
+    // paczka P2 (zasada 40): na pasie pod sektorówką / kartoniadą często PRAWDZIWA nazwa grupy kibiców klubu (z danych; tylko
+    // neutralne nazwy — nazwaGrupyNaFlage odrzuca grupy chuligańskie i napisy niedozwolone); osobne ziarno — reszta projektu bez zmian
+    const grupaFl = nazwaGrupyNaFlage(k.nazwa);
+    if (grupaFl && !h.pas && ["sektorowka", "kartoniada", "dwupoziomowa", "flagi_na_kijach"].includes(rodzaj) && L.pod("grupa").szansa(0.4)) h.pas = grupaFl.toUpperCase();
     const pirSzansa = rodzaj === "pirotechniczna" ? 1 : tz.sila * (derbyDoc ? 0.55 : o.okazja.typ === "jubileusz" || o.okazja.typ === "awans" || o.okazja.typ === "mistrzostwo" ? 0.45 : o.okazja.typ === "pamiec" ? 0.05 : 0.2);
     const pir: OprawaRender["pirotechnika"] = L.szansa(pirSzansa) ? { race: bezLiczbZnakow(Math.max(4, Math.round(Math.min(o.kibice, 6000) / L.int(25, 60)))), stroboskopy: tz.sila > 0.4 && L.szansa(0.5), dym: L.szansa(0.5) ? kolorM(kol[0]) : undefined, moment: rodzaj === "pirotechniczna" ? "start" : "koniec", czas: L.int(25, 70) } : undefined;
     const { w, animacja } = warstwy(L, rodzaj, uklad, kol, motyw, h.glowne, tz, o.okazja, o.kibice);

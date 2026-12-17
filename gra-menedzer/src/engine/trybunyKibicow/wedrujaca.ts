@@ -1,6 +1,7 @@
-// Łatka 1.10 — wędrująca oprawa „Do boju Polsko”: WŁASNY projekt gry (nie kopia żadnej prawdziwej oprawy) — biało-czerwona
-// sektorówka w fale z sercem splecionym z szalików klubów, które ją sobie przekazały; każdy przystanek dokłada szalik
-// gospodarza, więc każdy pokaz jest inny (strażnik unikalności). Przechodzi z rąk do rąk między PIERWSZYMI drużynami wg zgód
+// Łatka 1.10 — wędrująca oprawa „Do boju Polsko”. Paczka P2 (decyzja gracza, zasada 40): płótno wygląda jak prawdziwa
+// biało-czerwona oprawa z hasłem (motyw i układ: dwa pola flagi + hasło — trybunyKibicow/doBojuPolsko.ts, wykonanie nasze);
+// każdy przystanek dokłada szalik gospodarza (barwy szalików z trasy w projekcie i opisie) i swój pas „Przystanek N — klub”,
+// więc każdy pokaz jest inny (strażnik unikalności). Przechodzi z rąk do rąk między PIERWSZYMI drużynami wg zgód
 // i układów (potem sojusze; gdy nie ma komu jej dać — wraca do poprzedniego klubu na trasie i rusza stamtąd).
 // Pełna historia trasy w zapisie (s.wedrujacaOprawa.trasa) — widoczna w grze w obu karierach. Deterministycznie (Los).
 import { barwyKlubu } from "../../data/barwy";
@@ -11,9 +12,10 @@ import { dopKlubu } from "../odmiana";
 import { osobaSwiata } from "../ludzieSwiata/odczyt";
 import type { Klub, StanGry } from "../types";
 import { haszProjektu, zarezerwujProjekt } from "./straznik";
+import { BIEL, CZERWIEN, HASLO_DO_BOJU, renderDoBojuPolsko } from "./doBojuPolsko";
 import type { PrzystanekWedrujacej, WedrujacaOprawa } from "./typy";
 
-export const HASLO_WEDRUJACEJ = "Do boju Polsko";
+export const HASLO_WEDRUJACEJ = HASLO_DO_BOJU;
 const LIMIT_TRASY = 400;
 /** Po ilu kolejkach bez pokazu (brak meczu u siebie) oprawa i tak idzie dalej. */
 const MAKS_KOLEJEK = 4;
@@ -98,26 +100,17 @@ export function wedrujacaTydzien(s: StanGry): { tekst: string; wazny: boolean } 
   return { tekst: `🇵🇱 Wędrująca oprawa „${HASLO_WEDRUJACEJ}” ${jak}.${u ? ` ${u.plec === "K" ? "Odebrała" : "Odebrał"} ją ${u.imie} ${u.nazwisko}.` : ""} Przystanek nr ${w.trasa.length}; ostatnio: ${w.trasa.slice(-4).map((x) => x.klub).join(" → ")}.`, wazny };
 }
 
-/** Projekt pokazu na przystanku nr `nr` (własny projekt gry). Serce z szalików: barwy klubów z trasy (do 10 ostatnich). */
+/** Projekt pokazu na przystanku nr `nr`: płótno „Do boju Polsko” (doBojuPolsko.ts) + szaliki klubów z trasy (do 10 ostatnich). */
 export function projektWedrujacej(s: StanGry, k: Klub, nr: number, trasa: PrzystanekWedrujacej[]): OprawaGen {
   const szaliki = [...new Set(trasa.slice(-10).map((p) => barwyKlubu(p.klub)[0]).concat(barwyKlubu(k.nazwa)[0]))];
-  const kol = ["#ffffff", "#d4213d"];
-  const render: OprawaRender = {
-    wersja: 1, miejsce: "mlyn", szer: 46, wys: 10, animacja: "rozwin_od_dolu", czas: 180, podpis: `wedrujaca|${nr}|${k.nazwa}`,
-    warstwy: [
-      { typ: "tlo", uklad: "fale", kolory: kol },
-      { typ: "szaliki", kolory: szaliki, uklad: "rozpiete" },
-      { typ: "motyw", ksztalt: "serce", emoji: "❤️", opis: "serce splecione z szalików klubów, które przekazały sobie oprawę", x: 0.5, y: 0.42, rozmiar: 0.56, kolor: "#d4213d", obrys: "#ffffff" },
-      { typ: "napis", tekst: HASLO_WEDRUJACEJ.toUpperCase(), x: 0.5, y: 0.85, wys: 0.13, kolor: "#ffffff", tlo: "rgba(150,0,30,0.55)", czcionka: "blok" },
-    ],
-    pasDolny: { tekst: `Przystanek ${nr} — ${k.nazwa}`, kolor: "#ffffff", tlo: "#d4213d" },
-  };
-  const hasz = haszProjektu({ rodzaj: "sektorowka", motyw: "wedrujaca", haslo: HASLO_WEDRUJACEJ, uklad: "fale", kolory: [...kol, ...szaliki], pasDolny: render.pasDolny!.tekst, render, pirotechnika: false, wedrujaca: `${nr}|${k.nazwa}` });
+  const kol = [BIEL, CZERWIEN];
+  const render: OprawaRender = { ...renderDoBojuPolsko(`wedrujaca|${nr}|${k.nazwa}`, { tekst: `Przystanek ${nr} — ${k.nazwa}`, kolor: BIEL, tlo: CZERWIEN }, 46), szalikiPas: szaliki };
+  const hasz = haszProjektu({ rodzaj: "sektorowka", motyw: "wedrujaca", haslo: HASLO_WEDRUJACEJ, uklad: "polowy", kolory: [...kol, ...szaliki], pasDolny: render.pasDolny!.tekst, render, pirotechnika: false, wedrujaca: `${nr}|${k.nazwa}` });
   return {
-    id: `wedrujaca|${nr}|${k.nazwa}`, klub: k.nazwa, rodzaj: "sektorowka", motyw: "🇵🇱 serce z szalików klubów z trasy", haslo: HASLO_WEDRUJACEJ, uklad: "fale",
-    okazja: "wędrująca oprawa", kolory: ["#ffffff", "#d4213d"], herb: false, sezon: s.sezon, pirotechnika: false, obrazliwa: false,
-    opis: `wędrująca oprawa „${HASLO_WEDRUJACEJ}” — biało-czerwona sektorówka w fale z sercem splecionym z szalików ${szaliki.length} ${szaliki.length === 1 ? "klubu" : "klubów"}, które ją sobie przekazały; na dole pas „Przystanek ${nr} — ${k.nazwa}”. Kibice ${dopKlubu(k.nazwa)} dokładają swój szalik.`,
-    render, okazje: ["prezentacja"], motywy: [], hasz, skala: "wielka", elementy: ["sektorówka", "szaliki", "transparent"],
+    id: `wedrujaca|${nr}|${k.nazwa}`, klub: k.nazwa, rodzaj: "sektorowka", motyw: "🇵🇱 biało-czerwona flaga z hasłem i szaliki klubów z trasy", haslo: HASLO_WEDRUJACEJ, uklad: "polowy",
+    okazja: "wędrująca oprawa", kolory: [BIEL, CZERWIEN], herb: false, sezon: s.sezon, pirotechnika: false, obrazliwa: false,
+    opis: `wędrująca oprawa „${HASLO_WEDRUJACEJ}” — biało-czerwona sektorówka w dwóch polach jak flaga, przez oba pola hasło „${HASLO_WEDRUJACEJ.toUpperCase()}”, w sektorze biało-czerwone flagi na kijach; nad pasem dolnym rząd szalików ${szaliki.length} ${szaliki.length === 1 ? "klubu" : "klubów"}, które ją sobie przekazały, na dole pas „Przystanek ${nr} — ${k.nazwa}”. Kibice ${dopKlubu(k.nazwa)} dokładają swój szalik.`,
+    render, okazje: ["prezentacja"], motywy: [], hasz, skala: "wielka", elementy: ["sektorówka", "flagi", "szaliki", "transparent"],
   };
 }
 

@@ -59,14 +59,19 @@ export function nadrukiZawodnika(id: string): NadrukiDruzyny | undefined { retur
 
 /** Numery dla kadry meczowej bez stałej numeracji z danych (reprezentacje rywali): numer z powołania, jeśli jest 1–99 i
  *  jeszcze wolny; reszta — bramkarze 1, 12, 23 (zwyczaj turniejów UEFA/FIFA: nr 1 dla bramkarza), pozostali najniższe wolne.
- *  Wynik bez powtórzeń (dawniej „nr ?? kolejność” dawało dublety, np. kolejność 7 i nr 7 z powołania). */
+ *  Wynik bez powtórzeń (dawniej „nr ?? kolejność” dawało dublety, np. kolejność 7 i nr 7 z powołania). Numer 1 nigdy u zawodnika z pola. */
 export function numeryKadry(lista: readonly { nr?: number; poz?: string }[]): number[] {
   const zajete = new Set<number>(); const out: (number | undefined)[] = lista.map((z) => {
-    const n = z.nr; if (n != null && Number.isInteger(n) && n >= 1 && n <= 99 && !zajete.has(n)) { zajete.add(n); return n; } return undefined;
+    const n = z.nr;
+    // P2 (audyt nadruków N08): numer 1 tylko dla bramkarza — „1” z danych powołania u zawodnika z pola (np. kadry U21 Austrii,
+    // U19 Czarnogóry) dostaje numer wolny jak pozostali, a „1” czeka na bramkarza
+    if (n === 1 && z.poz != null && z.poz !== "BR") return undefined;
+    if (n != null && Number.isInteger(n) && n >= 1 && n <= 99 && !zajete.has(n)) { zajete.add(n); return n; } return undefined;
   });
+  const wolnyBez1 = (pref: number[]) => { for (const p of pref) if (!zajete.has(p)) { zajete.add(p); return p; } for (let n = 2; n <= 99; n++) if (!zajete.has(n)) { zajete.add(n); return n; } return 99; };
   const wolny = (pref: number[]) => { for (const p of pref) if (!zajete.has(p)) { zajete.add(p); return p; } for (let n = 1; n <= 99; n++) if (!zajete.has(n)) { zajete.add(n); return n; } return 99; };
   lista.forEach((z, i) => { if (out[i] == null && z.poz === "BR") out[i] = wolny([1, 12, 23, 13, 22, 30]); });
-  lista.forEach((z, i) => { if (out[i] == null) out[i] = wolny([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26]); });
+  lista.forEach((z, i) => { if (out[i] == null && z.poz !== "BR") out[i] = wolnyBez1([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26]); });
   return out as number[];
 }
 
