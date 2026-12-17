@@ -210,7 +210,7 @@ for (const u of URZ) {
     let rozegrany = false;
     for (let i = 0; i < 70 && !rozegrany; i++) {
       await nakladki();
-      const r = p.getByText(/^📺 Na żywo$|^📺 Sparing na żywo/).first(); // „⚽ Rozegraj mecz ›” symuluje — na żywo: „📺 Na żywo”
+      const r = p.getByText(/^(📺 )?Na żywo$|^(📺 )?Sparing na żywo/).first(); // „⚽ Rozegraj mecz ›” symuluje — na żywo: „📺 Na żywo”
       if (await r.isVisible().catch(() => false)) {
         await r.click().catch(() => {}); await p.waitForTimeout(2500);
         if (await klik(/^▶ Rozpocznij mecz/, { limit: 20000, pauza: 4000 })) {

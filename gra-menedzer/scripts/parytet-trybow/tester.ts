@@ -1342,6 +1342,8 @@ async function sekcjaP7() {
   // filtr treści i „Co dziś ważne” — jedna funkcja w engine (bez kopii w KZ)
   ok(!KZ.some((f) => /function\s+(powodOdrzucenia|trescDozwolona|kandydaciRol|etykietaLiczby)\b|const (UPIJANIE|RELIGIA|NIEDOZWOLONE)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych kopii filtra treści, przydziału ról ani etykiet paska liczb");
   ok(/grupy\.set\(p,/.test(czytaj("src/engine/generatorZywegoSwiata/dzisiaj.ts")), "„Co dziś ważne” (wspólny generatorZywegoSwiata/dzisiaj): niedostępni pogrupowani wg powodu w obu trybach");
+}
+
 // ——— 34. paczka P4 (dane): sędziowie UEFA/FIFA z datą urodzenia i rokiem listy FIFA (Wikidane) — jeden silnik ———
 async function sekcjaP4Dane() {
   console.log("34. Paczka P4 — dane osób sędziów (urodzony, fifaOd) w obsadach kadr i pucharów — jeden silnik");
