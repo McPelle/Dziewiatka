@@ -1402,6 +1402,16 @@ async function sekcjaP9() {
     for (const x of [o.glowny, ...o.asystenci, o.czwarty, o.varSedzia, o.avarSedzia]) if (x) { osoby++; if (!x.real) gen++; if (x.kraj !== o.kraj) obce++; }
   }
   ok(gen / Math.max(1, osoby) < 0.05 && obce === 0, `zespoły UEFA: prawdziwe osoby z jednej federacji (${osoby - gen}/${osoby} prawdziwych, obcych federacji: ${obce})`);
+  // runda 2: reszta scen (ceremonie, gablota, losowanie UEFA, ośrodek, baza, ćwiczenia, mapa, murawa, tło menu) — ta sama fabryka
+  // w karierze menedżera i zawodnika (ceremonie i gablota są wspólne); szatnia (przed meczem — menedżer i kapitan, przerwa) żyje tak jak rozmowy
+  const R2 = ["src/ui/three/Trofea3D.tsx", "src/ui/three/CeremoniaMistrzostwa3D.tsx", "src/ui/CeremoniaPucharu3D.tsx", "src/ui/three/LosowanieUefa3D.tsx", "src/ui/three/osrodek/Osrodek3D.tsx",
+    "src/ui/three/BazaTreningowa3D.tsx", "src/ui/three/Cwiczenia3D.tsx", "src/ui/three/Biuro3D.tsx", "src/ui/three/Stadion3DMenu.tsx", "src/ui/menu/Mapa3D.tsx", "src/ui/murawa/PodgladMurawy3D.tsx"];
+  const wlasneR2 = R2.filter((f) => /new THREE\.WebGLRenderer\(/.test(czytaj(f)) || !/startujScene\(/.test(czytaj(f)));
+  ok(!wlasneR2.length, `ceremonie, gablota, losowanie, ośrodek, baza, ćwiczenia, mapa, murawa, tło menu: ta sama fabryka (startujScene)${wlasneR2.length ? ` — własny: ${wlasneR2.join(", ")}` : ""}`);
+  ok(/from "\.\/zywePostacie\/rozmowaZywa"/.test(czytaj("src/ui/three/Szatnia3D.tsx")) && !/naMowe\(/.test(czytaj("src/ui/three/Szatnia3D.tsx")), "szatnia: głos→usta i mimika z tego samego modułu co konferencje i rozmowy");
+  ok(!KZ.some((f) => /function\s+(startujScene|nalozFakture|tkaninaDlaRoli)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych kopii rundy 2 (start sceny, faktury, tkaniny cywilne)");
+  const tk = await import("../../src/ui/three/zasoby/tkaninyCywilne");
+  ok(tk.tkaninaDlaRoli("prezes", false) === "welna" && tk.tkaninaDlaRoli("trener", true) === "dres", "tkaniny cywilne: jedna reguła dla wszystkich scen (garnitur, dres sztabu)");
 }
 
 async function main() {

@@ -5,6 +5,7 @@
 //   C. Żywe konferencje i rozmowy — jeden moduł (rozmowaZywa): głos→usta, mimika wg odpowiedzi, mruganie i oddech na frazach,
 //      ścianka sponsorów z logotypami naszych marek, prezentacja z życiem postaci
 //   D. Dokumentacja — docs/CO_NOWEGO_P9.txt
+//   E. Runda 2 — pozostałe sceny na fabryce (startujScene) z kadrem, żywa szatnia (usta, mimika), tkaniny cywilne i faktury wnętrz
 //   npx tsx scripts/paczka-p9/tester.ts
 import "../testy-gry/srodowisko"; // MUSI być pierwsze (zaślepki react-native / AsyncStorage)
 import fs from "node:fs"; import path from "node:path";
@@ -117,13 +118,75 @@ async function czescC() {
   ok(/dna: dnaTreneraGracza\(s\), wiek: wiekTreneraGracza\(s\)/.test(czytaj("src/ui/Konferencja.tsx")) && /kto: k\.dziennikarz \?/.test(czytaj("src/ui/Konferencja.tsx")), "głos: trener z DNA i wiekiem (jak wygląd), dziennikarz — własny stały głos osoby");
 }
 
+// ——— E. Runda 2 ———
+/** Sceny przeniesione w rundzie 2 (plik, nazwa w diagnostyce). */
+export const SCENY_R2: [string, string][] = [
+  ["src/ui/three/Trofea3D.tsx", "trofea"], ["src/ui/three/Trofea3D.tsx", "feta"], ["src/ui/three/CeremoniaMistrzostwa3D.tsx", "ceremonia-mistrzostwa"],
+  ["src/ui/CeremoniaPucharu3D.tsx", "ceremonia-pucharu"], ["src/ui/three/LosowanieUefa3D.tsx", "losowanie-uefa"], ["src/ui/three/osrodek/Osrodek3D.tsx", "osrodek"],
+  ["src/ui/three/osrodek/PodgladSiatki3D.tsx", "siatka"], ["src/ui/three/BazaTreningowa3D.tsx", "baza-treningowa"], ["src/ui/three/Cwiczenia3D.tsx", "cwiczenia"],
+  ["src/ui/three/Biuro3D.tsx", "biuro"], ["src/ui/three/Stadion3DMenu.tsx", "menu-stadion"], ["src/ui/menu/Mapa3D.tsx", "menu-mapa"], ["src/ui/murawa/PodgladMurawy3D.tsx", "murawa"],
+];
+/** Świadomie zostają przy własnym rendererze (opis w LUKI_P9): mecz (przebudowa po 22.12), stadion klubu (zwiedzanie, ponowienia, bloom),
+ *  wspólny renderer podglądów 360°, renderery obrazków i portretów (preserveDrawingBuffer, poza ekranem — to nie sceny na żywo). */
+export const WLASNY_RENDERER = ["src/ui/three/Mecz3D.tsx", "src/ui/three/Stadion3DWidok.tsx", "src/ui/stroj360/scena360.ts", "src/ui/obraz3d/renderer.ts", "src/ui/three/twarz3d.ts", "src/ui/three/renderer/utworzRenderer.ts"];
+function pliki(kat: string): string[] {
+  const out: string[] = [];
+  for (const w of fs.readdirSync(path.join(GRA, kat), { withFileTypes: true })) {
+    const r = path.join(kat, w.name);
+    if (w.isDirectory()) out.push(...pliki(r)); else if (/\.(ts|tsx)$/.test(w.name)) out.push(r);
+  }
+  return out;
+}
+async function czescE() {
+  console.log("\nE. Runda 2 — reszta scen, żywa szatnia, tkaniny");
+  const sz = czytaj("src/ui/three/renderer/scenaZywa.ts");
+  ok(/export function startujScene\(/.test(sz) && /if \(anul\) \{ sz\.zwolnij\(\); return; \}/.test(sz) && /naBrak\?\.\(\)/.test(sz), "startujScene: sprzątanie od razu (useEffect), zwolnienie po odmontowaniu w trakcie startu, zapas bez WebGL");
+  for (const [f, nazwa] of SCENY_R2) {
+    const t = czytaj(f);
+    ok(new RegExp(`(startujScene|startSceny)\\(el, (\\{ nazwa: )?"${nazwa}"`).test(t) && !/new THREE\.WebGLRenderer\(/.test(t) && !/podepnijDiagnostyke\(/.test(t), `${nazwa}: renderer z fabryki (WebGPU/WebGL)`);
+    ok(!/renderer\.render\(/.test(t) && /sz\.klatka\(|zs\.klatka\(|sz\.poKlatce\(/.test(t) && /czyRysowac\(/.test(t), `${nazwa}: rysowanie przez fabrykę, pauza poza ekranem i limit klatek przy oszczędzaniu baterii`);
+    ok(/kluczKadruSceny\(/.test(t) || nazwa === "menu-stadion", `${nazwa}: prerender (kadr sceny w ramce do pierwszej klatki)`);
+    ok(!/renderer\.domElement\.addEventListener\("(pointerdown|wheel|click)"/.test(t), `${nazwa}: dotyk na ramce (płótno może się podmienić WebGPU → WebGL)`);
+  }
+  const zostaly = pliki("src").filter((f) => /new THREE\.WebGLRenderer\(/.test(czytaj(f))).map((f) => f.replace(/\\/g, "/"));
+  const obce = zostaly.filter((f) => !WLASNY_RENDERER.includes(f));
+  ok(obce.length === 0, `własny WebGLRenderer tylko tam, gdzie świadomie (mecz, stadion klubu, 360°, obrazki i portrety)${obce.length ? ": " + obce.join(", ") : ""}`);
+  ok(!/postprocessing\/EffectComposer/.test(czytaj("src/ui/three/Stadion3DMenu.tsx")), "tło menu (stadion): bez zbędnego EffectComposer — może iść przez WebGPU");
+  ok(/tylkoWebGL: zBloomem \|\| lekka/.test(czytaj("src/ui/three/Trofea3D.tsx")), "gablota i feta: poświata (bloom) tylko na WebGL, bez niej — WebGPU");
+  // żywa szatnia
+  const st = czytaj("src/ui/three/Szatnia3D.tsx");
+  ok(/podepnijMowcow\(/.test(st) && /e\.rola === "trener"/.test(st) && /e\.rola !== "zawodnik" \|\| !e\.kto/.test(st) && /wypiszMowcow\(\)/.test(st), "szatnia: usta w rytm głosu — trener i zawodnik (po id), wypisanie przy sprzątaniu");
+  ok((st.match(/emocjaRozmowy\(/g) ?? []).length >= 4 && /krokZycia\(zT/.test(st) && /krokZycia\(z, dt/.test(st), "szatnia: mimika z tabeli rozmów (trener, mówiący, słuchający, przerwa) i życie mówców (wzrok, mrugnięcia, oddech)");
+  ok((st.match(/zyjMowcy\(dt, t/g) ?? []).length >= 2, "szatnia przed meczem i w przerwie: ten sam krok życia mówców");
+  const pd = czytaj("src/ui/PrzedMeczem.tsx");
+  ok(/mow\(w\.tekst, q\.id === "trener" \? "trener" : "zawodnik", \{ kto: q\.id === "trener" \? trener : q\.id/.test(pd), "przed meczem: głos zawodnika niesie jego id — usta rusza właściwy zawodnik");
+  // tkaniny cywilne i faktury wnętrz
+  const tk = await import("../../src/ui/three/zasoby/tkaninyCywilne");
+  const rodz = ["welna", "dzianina", "dres", "drewno", "tynk"] as const;
+  const px = rodz.map((r) => tk.pikseleTkaniny(r));
+  ok(px.every((p) => p.normalne.length === 128 * 128 * 4 && p.szorstkosc.length === 128 * 128 * 4), "faktury: kafle 128 × 128 (lekkie — kilka kB na rodzaj)");
+  const wypukle = px.every((p) => { let z = 0; for (let i = 2; i < p.normalne.length; i += 4) z += p.normalne[i]; return z / (128 * 128) > 200; });
+  ok(wypukle, "mapy normalnych: poprawne (składowa Z dominuje — bez „dziur” w świetle)");
+  const ciagle = rodz.every((r) => { let d = 0; for (let y = 0; y < 128; y++) d += Math.abs(tk.wysokoscSplotu(r, 0, y) - tk.wysokoscSplotu(r, 128, y)); return d < 1e-6; });
+  ok(ciagle, "kafle ciągłe (bez szwu na brzegu — okresy splotu dzielą 128)");
+  const sr = (p: { szorstkosc: Uint8ClampedArray }) => { let a = 0; for (let i = 1; i < p.szorstkosc.length; i += 4) a += p.szorstkosc[i]; return a / (128 * 128) / 255; };
+  ok(sr(px[2]) < sr(px[0]) && sr(px[0]) < sr(px[1]), `szorstkość: dres (poliester) gładszy od wełny, sweter najbardziej matowy (${sr(px[2]).toFixed(2)} < ${sr(px[0]).toFixed(2)} < ${sr(px[1]).toFixed(2)})`);
+  ok(tk.tkaninaDlaRoli("prezes", false) === "welna" && tk.tkaninaDlaRoli("dziennikarz", false) === "welna" && tk.tkaninaDlaRoli("kibic", false) === "dzianina" && tk.tkaninaDlaRoli("trener", true) === "dres", "rodzaj tkaniny z roli: garnitur (prezes, dziennikarz), sweter (kibic), dres (odzież klubowa sztabu)");
+  const m = new THREE.MeshStandardMaterial(); tk.nalozFakture(m, "welna");
+  ok(m.normalMap === null && !m.onBeforeCompile.toString().includes("tk"), "bez przeglądarki: nic nie robi (bez płótna) i nigdy nie wstrzykuje shadera");
+  const src = czytaj("src/ui/three/zasoby/tkaninyCywilne.ts");
+  ok(!/onBeforeCompile/.test(src.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n")) && /m\.normalMap = t\.n/.test(src), "tkaniny cywilne: tylko standardowe mapy materiału — działają w WebGPU bez przejścia na WebGL");
+  ok(/else if \(!lekka && o\.cywil\) \{ const tk = tkaninaDlaRoli\(o\.rola, !!o\.odziez\)/.test(czytaj("src/ui/three/pilkarzModel.ts")), "postacie cywilne (pełna grafika): kurtka/marynarka/sweter i spodnie z fakturą; tryb lekki — bez zmian (60 kl./s)");
+  ok(/nalozFakture\(sciana, "tynk"/.test(st) && /nalozFakture\(drewno, "drewno"/.test(st) && /nalozFakture\(stol\.material/.test(czytaj("src/ui/three/Konferencja3D.tsx")), "szatnia (tynk, ławki) i sala konferencyjna (obrus / blat): bogatsze materiały, tylko w pełnej grafice");
+}
+
 function czescD() {
   console.log("\nD. Dokumentacja");
   ok(istnieje("docs/CO_NOWEGO_P9.txt") && czytaj("docs/CO_NOWEGO_P9.txt").split("\n").filter((l) => l.trim()).length <= 12, "docs/CO_NOWEGO_P9.txt (zdania dla gracza, ≤ 10)");
 }
 
 async function main() {
-  await czescA(); await czescB(); await czescC(); czescD();
+  await czescA(); await czescB(); await czescC(); await czescE(); czescD();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}/${n}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log(`\nOK — paczka P9: ${n} sprawdzeń`); process.exit(0);
 }
