@@ -41020,6 +41020,96 @@
 "FK Ozren Sokobanja"
 ]
 },
+"obcy-p12-1-goppinger-sv-logo": {
+"plik": "1.Göppinger SV Logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:1.G%C3%B6ppinger_SV_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q320161"
+],
+"nazwy": [
+"1. Göppinger SV"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-1-wiener-neustadter-sc": {
+"plik": "1. Wiener Neustädter SC.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:1._Wiener_Neust%C3%A4dter_SC.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q163694"
+],
+"nazwy": [
+"1. Wiener Neustädter SC"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-ac-sparta-logo2021": {
+"plik": "AC-Sparta-LOGO2021.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:AC-Sparta-LOGO2021.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q193481"
+],
+"nazwy": [
+"AC Sparta Praga"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-admira-wacker-logo-2024": {
+"plik": "Admira Wacker logo 2024.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Admira_Wacker_logo_2024.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q698702"
+],
+"nazwy": [
+"FC Admira Mödling"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-akranes": {
+"plik": "Akranes.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Akranes.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q291691"
+],
+"nazwy": [
+"[[Íþróttabandalag Akraness"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-almagro-escudo2024": {
+"plik": "Almagro escudo2024.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Almagro_escudo2024.png",
+"licencja": "CC0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1102935"
+],
+"nazwy": [
+"Club Almagro (Buenos Aires)"
+],
+"zrodlo_p12": "artykul"
+},
 "obcy-p12-aragua-fc-logo-png": {
 "plik": "Aragua fc logo png.png",
 "wiki": "es",
@@ -41034,6 +41124,21 @@
 "Aragua F.C."
 ],
 "zrodlo_p12": "artykul"
+},
+"obcy-p12-ararat-armenia": {
+"plik": "Ararat-Armenia.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Ararat-Armenia.png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q39056364"
+],
+"nazwy": [
+"Ararat-Armenia-2"
+],
+"zrodlo_p12": "wikidane P154/P94"
 },
 "obcy-p12-asd-castel-di-sangro": {
 "plik": "ASD Castel di Sangro.jpg",
@@ -41050,6 +41155,21 @@
 "Castel di Sangro Cep 1953"
 ],
 "zrodlo_p12": "artykul"
+},
+"obcy-p12-ask-koflach": {
+"plik": "ASK Köflach.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:ASK_K%C3%B6flach.png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q297807"
+],
+"nazwy": [
+"ASK Köflach"
+],
+"zrodlo_p12": "wikidane P154/P94"
 },
 "obcy-p12-ask-voitsberg-logo": {
 "plik": "ASK Voitsberg Logo.svg",
@@ -41097,6 +41217,52 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-austin-bold-fc-logo": {
+"plik": "Austin Bold FC logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Austin_Bold_FC_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q56062930"
+],
+"nazwy": [
+"Austin Bold"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-berliner-fu-ballclub-dynamo": {
+"plik": "Berliner Fußballclub Dynamo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Berliner_Fu%C3%9Fballclub_Dynamo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q159930"
+],
+"nazwy": [
+"BFC Dynamo",
+"BFC Dynamo (Berlin)"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-bischofswerdaer-fv-08": {
+"plik": "Bischofswerdaer FV 08.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Bischofswerdaer_FV_08.png",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q318218"
+],
+"nazwy": [
+"Bischofswerdaer FV"
+],
+"zrodlo_p12": "artykul"
+},
 "obcy-p12-boavista-sport-club-saf-logo": {
 "plik": "Boavista Sport Club SAF logo.png",
 "wiki": "en",
@@ -41127,6 +41293,51 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-borussia-dortmund-logo": {
+"plik": "Borussia Dortmund logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Borussia_Dortmund_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q41420"
+],
+"nazwy": [
+"BV Borussia 1909 II (Dortmund)"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-breno-calcio-logo-2024": {
+"plik": "Breno Calcio Logo 2024.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Breno_Calcio_Logo_2024.png",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q3626850"
+],
+"nazwy": [
+"Breno"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-bsg-chemie-leipzig-logo": {
+"plik": "BSG Chemie Leipzig Logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:BSG_Chemie_Leipzig_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q19835069"
+],
+"nazwy": [
+"BSG Chemie Leipzig"
+],
+"zrodlo_p12": "artykul"
+},
 "obcy-p12-chayka-peschanokopskoye-fc-logo-2020": {
 "plik": "Chayka Peschanokopskoye FC logo 2020.svg",
 "wiki": "en",
@@ -41154,6 +41365,66 @@
 ],
 "nazwy": [
 "Çorluspor 1947"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-corpereira2019": {
+"plik": "Corpereira2019.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Corpereira2019.png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q515178"
+],
+"nazwy": [
+"Deportivo Pereira"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-cska-sofia-logo-for-70th-anniversary": {
+"plik": "CSKA Sofia logo for 70th anniversary.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:CSKA_Sofia_logo_for_70th_anniversary.png",
+"licencja": "CC BY-SA 3.0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q136433"
+],
+"nazwy": [
+"PFC CSKA Sofia III"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-da39a3ee5e": {
+"plik": "Емблема ФСК Прикарпаття.gif",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:%D0%95%D0%BC%D0%B1%D0%BB%D0%B5%D0%BC%D0%B0_%D0%A4%D0%A1%D0%9A_%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D1%80%D0%BF%D0%B0%D1%82%D1%82%D1%8F.gif",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q2473729"
+],
+"nazwy": [
+"FC Prykarpattia Ivano-Frankivsk (1998)"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-de-volewijckers": {
+"plik": "De Volewijckers.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:De_Volewijckers.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q15874169"
+],
+"nazwy": [
+"ASC De Volewijckers"
 ],
 "zrodlo_p12": "artykul"
 },
@@ -41233,6 +41504,36 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-escudo-del-club-atletico-independiente-de-avellaneda": {
+"plik": "Escudo del Club Atlético Independiente de Avellaneda.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Escudo_del_Club_Atl%C3%A9tico_Independiente_de_Avellaneda.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q214978"
+],
+"nazwy": [
+"Club Atlético Independiente"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-escudo-del-club-deportivo-maipu": {
+"plik": "Escudo del Club Deportivo Maipu.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Escudo_del_Club_Deportivo_Maipu.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q3775566"
+],
+"nazwy": [
+"Deportivo Maipú"
+],
+"zrodlo_p12": "artykul"
+},
 "obcy-p12-escudo-del-club-independiente-rivadavia": {
 "plik": "Escudo del Club Independiente Rivadavia.svg",
 "wiki": "en",
@@ -41249,6 +41550,21 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-fc-dinamo-tbilisi-logo": {
+"plik": "FC Dinamo Tbilisi logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:FC_Dinamo_Tbilisi_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q201006"
+],
+"nazwy": [
+"Dinamo Tbilisi-2"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
 "obcy-p12-fc-felgueiras": {
 "plik": "FC Felgueiras.svg",
 "wiki": "de",
@@ -41263,6 +41579,51 @@
 "F.C. Felgueiras (2006)"
 ],
 "zrodlo_p12": "artykul"
+},
+"obcy-p12-fc-gundelfingen-logo": {
+"plik": "FC Gundelfingen Logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:FC_Gundelfingen_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1387146"
+],
+"nazwy": [
+"FC Gundelfingen"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-fc-huerth-logo": {
+"plik": "FC Huerth Logo.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:FC_Huerth_Logo.png",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q113698"
+],
+"nazwy": [
+"FC Hürth"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-fc-nottingen-logo": {
+"plik": "FC Nöttingen logo.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:FC_N%C3%B6ttingen_logo.png",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q464066"
+],
+"nazwy": [
+"FC Nöttingen"
+],
+"zrodlo_p12": "wikidane P154/P94"
 },
 "obcy-p12-fc-pampilhosa": {
 "plik": "FC Pampilhosa.png",
@@ -41294,6 +41655,52 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-fc-sparta-brno-logo": {
+"plik": "FC Sparta Brno (logo).svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:FC_Sparta_Brno_(logo).svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q11985897"
+],
+"nazwy": [
+"Sparta Brno"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-fc-zenit-1-star-2015-logo": {
+"plik": "FC Zenit 1 star 2015 logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:FC_Zenit_1_star_2015_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q29108"
+],
+"nazwy": [
+"FC Zenit-2 St. Petersburg"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-fc-zirka-kropyvnytskyi-logo": {
+"plik": "FC Zirka Kropyvnytskyi Logo.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:FC_Zirka_Kropyvnytskyi_Logo.png",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q2617777"
+],
+"nazwy": [
+"FC Zirka Kropyvnytskyi",
+"Zirka Kropywnycki"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
 "obcy-p12-fckrasnodar": {
 "plik": "Fckrasnodar.png",
 "wiki": "de",
@@ -41323,6 +41730,66 @@
 "Feyenoord Academy (Varkenoord)"
 ],
 "zrodlo_p12": "artykul"
+},
+"obcy-p12-fk-trinec-logo": {
+"plik": "FK Třinec logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:FK_T%C5%99inec_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1439505"
+],
+"nazwy": [
+"Fotbal Třinec"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-fsv-63-luckenwalde-logo": {
+"plik": "FSV 63 Luckenwalde Logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:FSV_63_Luckenwalde_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q479371"
+],
+"nazwy": [
+"FSV Luckenwalde"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-fv-ravensburg-logo": {
+"plik": "FV Ravensburg Logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:FV_Ravensburg_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1389938"
+],
+"nazwy": [
+"FV Ravensburg"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-galatasaray-sports-club-logo": {
+"plik": "Galatasaray Sports Club Logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Galatasaray_Sports_Club_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q495299"
+],
+"nazwy": [
+"Galatasaray SK"
+],
+"zrodlo_p12": "wikidane P154/P94"
 },
 "obcy-p12-gfk-ohrid-lihnidos": {
 "plik": "GFK Ohrid Lihnidos.png",
@@ -41369,6 +41836,51 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-go-ahead-eagles-logo-2015-heden": {
+"plik": "Go Ahead Eagles logo 2015-heden.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Go_Ahead_Eagles_logo_2015-heden.png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q749589"
+],
+"nazwy": [
+"DVV Go Ahead Eagles"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-golcukspor": {
+"plik": "Gölcükspor.png",
+"wiki": "de",
+"opis": "https://de.wikipedia.org/wiki/Datei:G%C3%B6lc%C3%BCkspor.png",
+"licencja": "Logo",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1559309"
+],
+"nazwy": [
+"Gölcükspor"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-greifswalder-fc-logo": {
+"plik": "Greifswalder FC Logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Greifswalder_FC_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q55364716"
+],
+"nazwy": [
+"Greifswalder FC"
+],
+"zrodlo_p12": "artykul"
+},
 "obcy-p12-hebar-pazardzhik-current-logo": {
 "plik": "Hebar Pazardzhik Current Logo.png",
 "wiki": "es",
@@ -41383,6 +41895,21 @@
 "FC Hebar Pazardzhik"
 ],
 "zrodlo_p12": "artykul"
+},
+"obcy-p12-hnk-hajduk-split-logo": {
+"plik": "HNK Hajduk Split logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:HNK_Hajduk_Split_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q181216"
+],
+"nazwy": [
+"HNK Hajduk II (Split)"
+],
+"zrodlo_p12": "wikidane P154/P94"
 },
 "obcy-p12-ifk-ostersund-logo": {
 "plik": "IFK Ostersund logo.svg",
@@ -41429,6 +41956,21 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-limoges-football-logo": {
+"plik": "Limoges Football Logo.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Limoges_Football_Logo.png",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1387308"
+],
+"nazwy": [
+"Limoges FC"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
 "obcy-p12-logo-1-fc-frankfurt-oder": {
 "plik": "Logo 1. FC Frankfurt (Oder).svg",
 "wiki": "en",
@@ -41474,6 +42016,51 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-logo-fc-eilenburg-neu": {
+"plik": "Logo FC Eilenburg neu.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_FC_Eilenburg_neu.png",
+"licencja": "CC0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q479344"
+],
+"nazwy": [
+"FC Eilenburg"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-logo-fc-memmingen": {
+"plik": "Logo FC Memmingen.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_FC_Memmingen.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q566136"
+],
+"nazwy": [
+"FC Memmingen"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-logo-fc-montceau-bourgogne": {
+"plik": "Logo FC Montceau Bourgogne.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_FC_Montceau_Bourgogne.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1387379"
+],
+"nazwy": [
+"FC Montceau Bourgogne"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
 "obcy-p12-logo-fc-paradiso": {
 "plik": "Logo FC Paradiso.png",
 "wiki": "en",
@@ -41488,6 +42075,51 @@
 "FC Paradiso"
 ],
 "zrodlo_p12": "artykul"
+},
+"obcy-p12-logo-fussball-verein-spvgg-cannstatt": {
+"plik": "Logo+Fussball-Verein+SpVgg Cannstatt.gif",
+"wiki": "de",
+"opis": "https://de.wikipedia.org/wiki/Datei:Logo%2BFussball-Verein%2BSpVgg_Cannstatt.gif",
+"licencja": "Logo",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q835878"
+],
+"nazwy": [
+"SpVgg Cannstatt"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-logo-malchowersv": {
+"plik": "Logo MalchowerSV.svg",
+"wiki": "de",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_MalchowerSV.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q537276"
+],
+"nazwy": [
+"Malchower SV"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-logo-of-campobasso-football-club": {
+"plik": "Logo of Campobasso Football Club.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_of_Campobasso_Football_Club.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q3394275"
+],
+"nazwy": [
+"S.S.D. Città di Campobasso"
+],
+"zrodlo_p12": "wikidane P154/P94"
 },
 "obcy-p12-logo-of-central-valley-fuego-fc": {
 "plik": "Logo of Central Valley Fuego FC.svg",
@@ -41534,6 +42166,36 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-logo-royal-tournai-football-club": {
+"plik": "Logo Royal Tournai Football Club.jpg",
+"wiki": "fr",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_Royal_Tournai_Football_Club.jpg",
+"licencja": "CC BY 2.5",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q942909"
+],
+"nazwy": [
+"RFC Tournai"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-logo-sorrento-calcio": {
+"plik": "Logo Sorrento Calcio.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_Sorrento_Calcio.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1508747"
+],
+"nazwy": [
+"AS Sorrento Calcio"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
 "obcy-p12-logo-ss-folgore-falciano": {
 "plik": "Logo SS Folgore Falciano.png",
 "wiki": "en",
@@ -41546,6 +42208,36 @@
 ],
 "nazwy": [
 "SS Folgore Falciano Calcio"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-logo-union-namur": {
+"plik": "Logo Union Namur.png",
+"wiki": "fr",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_Union_Namur.png",
+"licencja": "CC BY 2.5",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1539341"
+],
+"nazwy": [
+"UR Namur"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-logo-us-saint-malo-2012": {
+"plik": "Logo US Saint-Malo - 2012.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_US_Saint-Malo_-_2012.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q948538"
+],
+"nazwy": [
+"US Saint-Malo"
 ],
 "zrodlo_p12": "artykul"
 },
@@ -41564,6 +42256,82 @@
 "Maccabi Herzliya F.C."
 ],
 "zrodlo_p12": "artykul"
+},
+"obcy-p12-neckarelz-spvgg": {
+"plik": "Neckarelz SpVgg.gif",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Neckarelz_SpVgg.gif",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q2306227"
+],
+"nazwy": [
+"SpVgg Neckarelz"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-niendorfer-tsv-logo": {
+"plik": "Niendorfer TSV logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Niendorfer_TSV_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q2789853"
+],
+"nazwy": [
+"Niendorfer TSV"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-nk-belisce": {
+"plik": "NK Belišće.svg",
+"wiki": "de",
+"opis": "https://de.wikipedia.org/wiki/Datei:NK_Beli%C5%A1%C4%87e.svg",
+"licencja": "Logo",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1288460"
+],
+"nazwy": [
+"NK Belišće"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-nk-tresnjevka-zagreb": {
+"plik": "NK Trešnjevka Zagreb.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:NK_Tre%C5%A1njevka_Zagreb.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1559305"
+],
+"nazwy": [
+"NK Trešnjevka"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-nkistra1961-logo": {
+"plik": "NKIstra1961 logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:NKIstra1961_logo.svg",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q725916"
+],
+"nazwy": [
+"NK Istra",
+"NK Istra 1961 II (Pula)"
+],
+"zrodlo_p12": "wikidane P154/P94"
 },
 "obcy-p12-north-carolina-football-club-logo-1-star": {
 "plik": "North Carolina Football Club logo (1 star).png",
@@ -41595,6 +42363,36 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-ogc-nice-simplified-logo": {
+"plik": "OGC Nice (simplified logo).svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:OGC_Nice_(simplified_logo).svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q185163"
+],
+"nazwy": [
+"OGC Nice-Côte d'Azur"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-pfc-lokomotiv-plovdiv-logo": {
+"plik": "PFC Lokomotiv Plovdiv Logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:PFC_Lokomotiv_Plovdiv_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1124841"
+],
+"nazwy": [
+"Lokomotiw Płowdiw"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
 "obcy-p12-red-bull-brasil": {
 "plik": "Red Bull Brasil.svg",
 "wiki": "de",
@@ -41625,6 +42423,67 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-royal-white-star-bruxelles-logo": {
+"plik": "Royal White Star Bruxelles logo.jpg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Royal_White_Star_Bruxelles_logo.jpg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q784311"
+],
+"nazwy": [
+"Royal White Star Bruxelles"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-saipa-football-club-de-tehran": {
+"plik": "Saipa Football Club de Tehran.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Saipa_Football_Club_de_Tehran.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q782983"
+],
+"nazwy": [
+"Saipa Karadż",
+"Saipa Teheran"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-santa-cruz-futebol-clube-logo": {
+"plik": "Santa Cruz Futebol Clube logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Santa_Cruz_Futebol_Clube_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q508440"
+],
+"nazwy": [
+"Santa Cruz Futebol Clube"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-sao-bento": {
+"plik": "São Bento.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:S%C3%A3o_Bento.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q2986008"
+],
+"nazwy": [
+"Esporte Clube São Bento"
+],
+"zrodlo_p12": "artykul"
+},
 "obcy-p12-sao-caetano-futebol-logo": {
 "plik": "São Caetano Futebol logo.png",
 "wiki": "en",
@@ -41640,6 +42499,36 @@
 ],
 "zrodlo_p12": "artykul"
 },
+"obcy-p12-sc-fortuna-koeln-logo-since-2019": {
+"plik": "SC Fortuna Koeln Logo since 2019.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:SC_Fortuna_Koeln_Logo_2019%E2%80%9306-2026.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q310608"
+],
+"nazwy": [
+"SC Fortuna Köln"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-sgv-freiberg-fu-ball-logo": {
+"plik": "SGV Freiberg Fußball logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:SGV_Freiberg_Fu%C3%9Fball_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q885184"
+],
+"nazwy": [
+"SGV Freiberg"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
 "obcy-p12-sk-1923-gabcikovo-logo": {
 "plik": "SK 1923 Gabcikovo Logo.png",
 "wiki": "en",
@@ -41654,6 +42543,96 @@
 "ŠK 1923 Gabčíkovo"
 ],
 "zrodlo_p12": "artykul"
+},
+"obcy-p12-slavia-symbol-nowordmark-rgb": {
+"plik": "Slavia-symbol-nowordmark-RGB.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Slavia-symbol-nowordmark-RGB.png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q194393"
+],
+"nazwy": [
+"Slavia Prag B"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-sobaeksu-sports-group": {
+"plik": "Sobaeksu Sports Group.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Sobaeksu_Sports_Group.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q705581"
+],
+"nazwy": [
+"Sobaeksu"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-sofr41": {
+"plik": "SOFR41.png",
+"wiki": "fr",
+"opis": "https://commons.wikimedia.org/wiki/File:SOFR41.png",
+"licencja": "CC0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1757023"
+],
+"nazwy": [
+"SO Romorantin"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-sportfreunde-signet-rot-mit-outline": {
+"plik": "Sportfreunde Signet rot mit outline.png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Sportfreunde_Signet_rot_mit_outline.png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q609926"
+],
+"nazwy": [
+"Sportfreunde Siegen"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-sv-darmstadt-98-logo": {
+"plik": "SV Darmstadt 98 Logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:SV_Darmstadt_98_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q479351"
+],
+"nazwy": [
+"SV Darmstadt 98"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-sv-elversberg-logo-2021": {
+"plik": "SV Elversberg Logo 2021.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:SV_Elversberg_Logo_2021.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q692691"
+],
+"nazwy": [
+"SV 07 Elversberg"
+],
+"zrodlo_p12": "wikidane P154/P94"
 },
 "obcy-p12-sv-schwechat-logo": {
 "plik": "SV Schwechat Logo.svg",
@@ -41684,6 +42663,36 @@
 "SV 19 Straelen"
 ],
 "zrodlo_p12": "artykul"
+},
+"obcy-p12-svbraute": {
+"plik": "Svbraute.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Svbraute.png",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q2208356"
+],
+"nazwy": [
+"SV Böblingen"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-svetkavitza-logo": {
+"plik": "Svetkavitza Logo.svg",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Svetkavitza_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1388695"
+],
+"nazwy": [
+"Swetkawica Tyrgowiszte"
+],
+"zrodlo_p12": "wikidane P154/P94"
 },
 "obcy-p12-team-570": {
 "plik": "Team 570.png",
@@ -41728,6 +42737,82 @@
 "nazwy": [
 "Union Sankt Florian",
 "Union St. Florian"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-vanl-se-if": {
+"plik": "Vanløse IF.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Vanl%C3%B8se_IF.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q1193532"
+],
+"nazwy": [
+"Vanløse IF"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-vfl-08-vichttal-logo": {
+"plik": "VfL 08 Vichttal Logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:VfL_08_Vichttal_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q30300094"
+],
+"nazwy": [
+"VfL 08 Vichttal"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-virtus-logo-nuovo-scontorno-1": {
+"plik": "Virtus logo nuovo scontorno (1).png",
+"wiki": "commons",
+"opis": "https://commons.wikimedia.org/wiki/File:Virtus_logo_nuovo_scontorno_(1).png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q3660049"
+],
+"nazwy": [
+"S.S. Virtus"
+],
+"zrodlo_p12": "wikidane P154/P94"
+},
+"obcy-p12-vsg-altglienicke": {
+"plik": "VSG Altglienicke.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:VSG_Altglienicke.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q445897"
+],
+"nazwy": [
+"VSG Altglienicke",
+"VSG Altglienicke II"
+],
+"zrodlo_p12": "artykul"
+},
+"obcy-p12-wis-a-tczew-logo": {
+"plik": "Wisła Tczew logo.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Wis%C5%82a_Tczew_logo.png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [],
+"q": [
+"Q9375457"
+],
+"nazwy": [
+"Wisła Tczew"
 ],
 "zrodlo_p12": "artykul"
 },
