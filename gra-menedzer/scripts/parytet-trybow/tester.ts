@@ -1283,6 +1283,36 @@ async function sekcjaP3Oprawa() {
   ok(!!ta?.model3d?.startsWith("proj:") && ta.model3d === tb?.model3d, `trofeum ligi ZPN: ten sam własny projekt w obu trybach (${ta?.model3d})`);
 }
 
+// ——— 34. paczka P4 (dane): sędziowie UEFA/FIFA z datą urodzenia i rokiem listy FIFA (Wikidane) — jeden silnik ———
+async function sekcjaP4Dane() {
+  console.log("34. Paczka P4 — dane osób sędziów (urodzony, fifaOd) w obsadach kadr i pucharów — jeden silnik");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { wczytajSedziowUefa, obsadaUefa, daneOsobyUefa } = await import("../../src/engine/generatorSedziow/uefa");
+  const { obsadyDniaR } = await import("../../src/engine/generatorReprezentacji/sedziowie");
+  const { stanReprezentacji, reprezentacjeDnia } = await import("../../src/engine/generatorReprezentacji/studio");
+  const U = await import("../../src/data/sedziowieUefa"); const F = await import("../../src/data/sedziowieFifa");
+  await wczytajSedziowUefa();
+  // dane: tylko z Wikidanych (scripts/paczka-p4/dane/sedziowie_wd.json) — każdy wpis ma oba pola (wartość albo null)
+  const wd = JSON.parse(fs.readFileSync(path.join(GRA, "scripts/paczka-p4/dane/sedziowie_wd.json"), "utf8")) as Record<string, { q: string | null; urodzony: string | null; fifaOd: number | null }>;
+  ok(U.SEDZIOWIE_UEFA.every((x) => x.urodzony !== undefined && x.fifaOd !== undefined), "lista UEFA: każdy sędzia ma pola urodzony i fifaOd (null = brak w Wikidanych)");
+  ok(Object.entries(wd).every(([, v]) => (v.urodzony == null && v.fifaOd == null) || !!v.q), "data urodzenia / rok FIFA tylko przy dopasowanym elemencie Wikidanych (bez zgadywania)");
+  ok(Object.entries(F.DANE_OSOB_FIFA).every(([k, v]) => (wd[k]?.urodzony ?? null) === v.urodzony && (wd[k]?.fifaOd ?? null) === v.fifaOd), "dane osób FIFA = plik źródłowy Wikidanych");
+  const pol = U.SEDZIOWIE_UEFA.find((x) => x.kraj === "POL" && x.urodzony);
+  ok(!pol || daneOsobyUefa(pol.imie, pol.nazwisko, "Polska").urodzony === pol.urodzony, "polski sędzia (zapis z polskimi znakami) dostaje dane z listy UEFA");
+  const o1 = obsadaUefa({ rozgrywki: "LM", etap: "Faza ligowa", krajDom: "Polska", krajGosc: "Hiszpania", klucz: "p4:test" });
+  ok(!!o1 && o1.glowny.urodzony !== undefined && o1.glowny.fifaOd !== undefined, "obsada UEFA: sędzia główny niesie urodzony/fifaOd z danych");
+  // ten sam świat w obu trybach → te same obsady kadr razem z danymi osób
+  ustawZiarno(3434); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Piotr", nazwisko: "Czwartkowy", dataUr: `04.04.${zs.sezon - 22}`, pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  cisza(() => { reprezentacjeDnia(zs); reprezentacjeDnia(ms); });
+  const stZ = stanReprezentacji(zs), stM = stanReprezentacji(ms);
+  const daty = [...new Set(Object.values(stZ.mecze).filter((x) => x.gd == null).map((x) => x.data))].sort().slice(0, 5);
+  const sig = (st: typeof stZ) => JSON.stringify(daty.map((d) => [...obsadyDniaR(st, d)].map(([id, o]) => [id, o.glowny, o.asystenci, o.czwarty])));
+  ok(daty.length > 0 && sig(stZ) === sig(stM), `obsady kadr z datami urodzenia: identyczne dla selekcjonera i kadrowicza (${daty.length} dni)`);
+  ok(!KZ.some((f) => /DANE_OSOB_(FIFA|UEFA)|daneOsobyUefa/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnej kopii danych osób sędziów");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1291,7 +1321,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

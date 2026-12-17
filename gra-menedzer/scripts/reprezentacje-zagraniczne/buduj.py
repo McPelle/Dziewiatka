@@ -667,6 +667,10 @@ with open(f"{D}/otoczenie.ts", "w", encoding="utf-8") as f:
     f.write("/** id stadionu → nazwy (kraj = kadra A, „kraj U21”…, nazwa stadionu). */\nexport const NAZWY_OTOCZENIA_Z: Record<string, string[]> = " + json.dumps({k: sorted(set(v)) for k, v in nz.items()}, ensure_ascii=False) + ";\n")
 # prawdziwe herby federacji (herby.py → assets/herby/reprezentacje/<KOD>.png); źródło i licencja każdego pliku: .dane/herby.json
 HERBY = json.load(open(f"{B}/herby.json")) if os.path.exists(f"{B}/herby.json") else {}
+# paczka P4 (pkt 48): herby federacji uzupełnione osobno (scripts/paczka-p4/federacje_herby.py; źródło i licencja w pliku)
+_P4 = os.path.join(GRA, "scripts", "paczka-p4", "dane", "federacje_herby.json")
+if os.path.exists(_P4):
+    HERBY.update({k: v for k, v in json.load(open(_P4, encoding="utf-8")).items() if v.get("plik")})
 with open(f"{D}/herby.ts", "w", encoding="utf-8") as f:
     f.write(NAGL + "// Prawdziwe herby/emblematy federacji (oryginały: uefa.com, Wikipedia/Commons, Wikidata P154 — źródło i licencja\n"
             "// każdego pliku w scripts/reprezentacje-zagraniczne/.dane/herby.json), tło wycięte, 256 px. Moduł ładowany LENIWIE.\n"

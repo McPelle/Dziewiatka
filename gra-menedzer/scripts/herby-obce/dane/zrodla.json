@@ -32,6 +32,38 @@
 "1. FC Saarbrücken"
 ]
 },
+"obcy-1-sk-prostejov": {
+"plik": "1. SK Prostějov.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:1._SK_Prost%C4%9Bjov.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"1. SK Prostějov"
+],
+"q": [
+"Q1956025"
+],
+"nazwy": [
+"1. SK Prostějov"
+]
+},
+"obcy-1-wiener-neustadter-sc-2008-logo": {
+"plik": "1. Wiener Neustädter SC (2008) Logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:1._Wiener_Neust%C3%A4dter_SC_(2008)_Logo.png",
+"licencja": "PD",
+"nonfree": false,
+"artykuly": [
+"1. Wiener Neustädter SC"
+],
+"q": [
+"Q134073"
+],
+"nazwy": [
+"SC Wiener Neustadt"
+]
+},
 "obcy-1fc-tatran": {
 "plik": "1FC Tatran.png",
 "wiki": "en",
@@ -65,6 +97,39 @@
 "nazwy": [
 "Kiwi",
 "Vailima Kiwi"
+]
+},
+"obcy-2020": {
+"plik": "Емблема РНК Верес 2020.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:%D0%95%D0%BC%D0%B1%D0%BB%D0%B5%D0%BC%D0%B0_%D0%A0%D0%9D%D0%9A_%D0%92%D0%B5%D1%80%D0%B5%D1%81_2020.png",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"NK Veres Rivne"
+],
+"q": [
+"Q2635403"
+],
+"nazwy": [
+"NK Veres Rivne",
+"FC Veres Rivne"
+]
+},
+"obcy-2026-finn-harps-crest": {
+"plik": "2026 Finn Harps Crest.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:2026_Finn_Harps_Crest.png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [
+"Finn Harps F.C."
+],
+"q": [
+"Q1352136"
+],
+"nazwy": [
+"Finn Harps F.C."
 ]
 },
 "obcy-6-de-setembro-logo": {
@@ -236,6 +301,22 @@
 "Asociación Deportiva San Carlos"
 ]
 },
+"obcy-a-d-sanjoanense-logo": {
+"plik": "A.D. Sanjoanense logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:A.D._Sanjoanense_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"A.D. Sanjoanense"
+],
+"q": [
+"Q2868240"
+],
+"nazwy": [
+"A.D. Sanjoanense"
+]
+},
 "obcy-a-e-kifisia-f-c-logo": {
 "plik": "A.E. Kifisia F.C. logo.svg",
 "wiki": "en",
@@ -286,6 +367,22 @@
 "AS Vénus"
 ]
 },
+"obcy-aarhus-fremad": {
+"plik": "Aarhus Fremad.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Aarhus_Fremad.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Aarhus Fremad"
+],
+"q": [
+"Q239624"
+],
+"nazwy": [
+"Aarhus Fremad"
+]
+},
 "obcy-abha-club-logo": {
 "plik": "Abha Club Logo.svg",
 "wiki": "en",
@@ -321,6 +418,40 @@
 "Abu Muslim"
 ]
 },
+"obcy-ac-ajaccio-logo": {
+"plik": "AC Ajaccio logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:AC_Ajaccio_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AC Ajaccio"
+],
+"q": [
+"Q270051"
+],
+"nazwy": [
+"AC Ajaccio"
+]
+},
+"obcy-ac-carpi-crest": {
+"plik": "AC Carpi crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:AC_Carpi_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AC Carpi"
+],
+"q": [
+"Q610621"
+],
+"nazwy": [
+"Carpi FC",
+"AC Carpi",
+"Carpi F.C. 1909"
+]
+},
 "obcy-ac-monza-logo-2021": {
 "plik": "AC Monza logo (2021).svg",
 "wiki": "en",
@@ -338,6 +469,41 @@
 "AC Monza",
 "A.C. Monza",
 "S.S. Monza 1912"
+]
+},
+"obcy-ac-oulu-logo": {
+"plik": "AC Oulu logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:AC_Oulu_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"AC Oulu"
+],
+"q": [
+"Q289516"
+],
+"nazwy": [
+"AC Oulu"
+]
+},
+"obcy-ac-perugia-logo": {
+"plik": "Ac Perugia logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Ac_Perugia_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AC Perugia Calcio"
+],
+"q": [
+"Q16344"
+],
+"nazwy": [
+"Perugia Calcio",
+"AC Perugia Calcio",
+"AC Perugia",
+"A.C. Perugia Calcio"
 ]
 },
 "obcy-ac-reggiana-1919-crest": {
@@ -520,6 +686,39 @@
 "Accra Hearts of Oak S.C."
 ]
 },
+"obcy-accrington-stanley-f-c-logo": {
+"plik": "Accrington Stanley F.C. logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Accrington_Stanley_F.C._logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Accrington Stanley F.C."
+],
+"q": [
+"Q48843"
+],
+"nazwy": [
+"Accrington Stanley F.C."
+]
+},
+"obcy-acrefc": {
+"plik": "Acrefc.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Acrefc.png",
+"licencja": "CC BY 4.0",
+"nonfree": false,
+"artykuly": [
+"Hapoel Acre F.C."
+],
+"q": [
+"Q1513003"
+],
+"nazwy": [
+"Hapoel Acre F.C.",
+"Hapoel Akka"
+]
+},
 "obcy-ad-alcorcon-logo": {
 "plik": "AD Alcorcón logo.svg",
 "wiki": "en",
@@ -655,6 +854,22 @@
 "Aduana Stars"
 ]
 },
+"obcy-ae-prat": {
+"plik": "AE Prat.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:AE_Prat.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AE Prat"
+],
+"q": [
+"Q2701803"
+],
+"nazwy": [
+"AE Prat"
+]
+},
 "obcy-aek-athens-fc-logo": {
 "plik": "AEK Athens FC logo.svg",
 "wiki": "en",
@@ -673,6 +888,23 @@
 "AEK Athens B F.C."
 ]
 },
+"obcy-afc-fylde-2014": {
+"plik": "AFC Fylde (2014).svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:AFC_Fylde_(2014).svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AFC Fylde"
+],
+"q": [
+"Q18280"
+],
+"nazwy": [
+"AFC Fylde",
+"A.F.C. Fylde"
+]
+},
 "obcy-afc-leopards": {
 "plik": "AFC Leopards.png",
 "wiki": "en",
@@ -687,6 +919,23 @@
 ],
 "nazwy": [
 "AFC Leopards"
+]
+},
+"obcy-afc-telford-united-logo": {
+"plik": "AFC Telford United logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:AFC_Telford_United_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AFC Telford United"
+],
+"q": [
+"Q18505"
+],
+"nazwy": [
+"AFC Telford United",
+"A.F.C. Telford United"
 ]
 },
 "obcy-afc-wimbledon-2020-logo": {
@@ -850,6 +1099,39 @@
 ],
 "nazwy": [
 "Ajman"
+]
+},
+"obcy-akhmat-grozny-logo": {
+"plik": "Akhmat Grozny logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Akhmat_Grozny_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Akhmat Grozny"
+],
+"q": [
+"Q240444"
+],
+"nazwy": [
+"Achmat Grozny",
+"FC Akhmat Grozny"
+]
+},
+"obcy-akropolis-if-logo": {
+"plik": "Akropolis IF logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Akropolis_IF_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Akropolis IF"
+],
+"q": [
+"Q421059"
+],
+"nazwy": [
+"Akropolis IF"
 ]
 },
 "obcy-akwa-united-f-c": {
@@ -2354,6 +2636,22 @@
 "Aldershot Town F.C."
 ]
 },
+"obcy-alemannia-aachen-2010": {
+"plik": "Alemannia Aachen 2010.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Alemannia_Aachen_2010.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Alemannia Aachen"
+],
+"q": [
+"Q153535"
+],
+"nazwy": [
+"Alemannia Aachen"
+]
+},
 "obcy-alfreton-town-fc-logo": {
 "plik": "Alfreton Town FC logo.svg",
 "wiki": "en",
@@ -2369,6 +2667,22 @@
 "nazwy": [
 "Alfreton Town",
 "Alfreton Town F.C."
+]
+},
+"obcy-algeciras-cf-logo": {
+"plik": "Algeciras CF logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Algeciras_CF_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Algeciras CF"
+],
+"q": [
+"Q646281"
+],
+"nazwy": [
+"Algeciras CF"
 ]
 },
 "obcy-alianza-fc-el-salvador-logo": {
@@ -2421,6 +2735,22 @@
 "All Saints United"
 ]
 },
+"obcy-alloa-athletic-fc-crest": {
+"plik": "Alloa Athletic FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Alloa_Athletic_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Alloa Athletic F.C."
+],
+"q": [
+"Q1377801"
+],
+"nazwy": [
+"Alloa Athletic F.C."
+]
+},
 "obcy-altinordu-fk": {
 "plik": "Altinordu FK.png",
 "wiki": "en",
@@ -2454,6 +2784,22 @@
 "nazwy": [
 "Altona Magic",
 "Altona Magic SC"
+]
+},
+"obcy-altrincham-fc-crest": {
+"plik": "Altrincham FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Altrincham_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Altrincham F.C."
+],
+"q": [
+"Q18660"
+],
+"nazwy": [
+"Altrincham F.C."
 ]
 },
 "obcy-aluminium-arak-f-c-logo": {
@@ -2727,6 +3073,22 @@
 "Antigua"
 ]
 },
+"obcy-antiguoko-ke": {
+"plik": "Antiguoko KE.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Antiguoko_KE.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Antiguoko"
+],
+"q": [
+"Q1967477"
+],
+"nazwy": [
+"Antiguoko"
+]
+},
 "obcy-apejes-academy-logo": {
 "plik": "APEJES Academy logo.png",
 "wiki": "en",
@@ -2825,6 +3187,23 @@
 ],
 "nazwy": [
 "April 25"
+]
+},
+"obcy-aqvital-fc-csakvar-logo": {
+"plik": "Aqvital FC Csákvár logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Aqvital_FC_Cs%C3%A1kv%C3%A1r_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Aqvital FC Csákvár"
+],
+"q": [
+"Q875114"
+],
+"nazwy": [
+"Aqvital FC Csákvár",
+"Csákvári TK"
 ]
 },
 "obcy-arabeunido-pan": {
@@ -2975,6 +3354,24 @@
 ],
 "nazwy": [
 "AS Bamako"
+]
+},
+"obcy-as-cittadella-logo": {
+"plik": "AS Cittadella logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:AS_Cittadella_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AS Cittadella"
+],
+"q": [
+"Q6673"
+],
+"nazwy": [
+"AS Cittadella",
+"A.S. Cittadella",
+"A. S. Cittadella"
 ]
 },
 "obcy-as-douane-mauritania-logo": {
@@ -3172,6 +3569,22 @@
 "Ponta Leste"
 ]
 },
+"obcy-as-reggina-1914-crest": {
+"plik": "AS Reggina 1914 crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:AS_Reggina_1914_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AS Reggina 1914"
+],
+"q": [
+"Q8476"
+],
+"nazwy": [
+"Reggina 1914"
+]
+},
 "obcy-as-taiarapu": {
 "plik": "AS Taiarapu.png",
 "wiki": "en",
@@ -3267,6 +3680,22 @@
 ],
 "nazwy": [
 "Vita"
+]
+},
+"obcy-asane-fotball-logo": {
+"plik": "Asane Fotball logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Asane_Fotball_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Åsane Fotball"
+],
+"q": [
+"Q217607"
+],
+"nazwy": [
+"Åsane Fotball"
 ]
 },
 "obcy-asante-kotoko-sc-logo": {
@@ -3706,6 +4135,22 @@
 "Atlético San Luis"
 ]
 },
+"obcy-atletico-sanluqueno-cf-logo": {
+"plik": "Atlético Sanluqueño CF logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Atl%C3%A9tico_Sanluque%C3%B1o_CF_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Atlético Sanluqueño CF"
+],
+"q": [
+"Q1956993"
+],
+"nazwy": [
+"Atlético Sanluqueño CF"
+]
+},
 "obcy-atletico-tucuman-nuevo2": {
 "plik": "Atletico tucuman nuevo2.svg",
 "wiki": "en",
@@ -3853,6 +4298,24 @@
 "AV Alta"
 ]
 },
+"obcy-avai-futebol-clube-logo": {
+"plik": "Avaí Futebol Clube logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Ava%C3%AD_Futebol_Clube_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Avaí FC"
+],
+"q": [
+"Q374069"
+],
+"nazwy": [
+"Avaí Florianópolis",
+"Avaí Futebol Clube",
+"Avaí FC"
+]
+},
 "obcy-avenues-united": {
 "plik": "Avenues United.png",
 "wiki": "en",
@@ -3900,6 +4363,23 @@
 "nazwy": [
 "Avondale",
 "Avondale FC"
+]
+},
+"obcy-avs-futebol-sad-logo": {
+"plik": "AVS Futebol SAD logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:AVS_Futebol_SAD_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"AVS Futebol SAD"
+],
+"q": [
+"Q120775987"
+],
+"nazwy": [
+"AVS Futebol SAD",
+"AVS Futebol"
 ]
 },
 "obcy-avv-swift-logo": {
@@ -4147,6 +4627,23 @@
 "Bangbeung"
 ]
 },
+"obcy-band-rmaspor-logo": {
+"plik": "Bandırmaspor logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Band%C4%B1rmaspor_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Bandırmaspor"
+],
+"q": [
+"Q806415"
+],
+"nazwy": [
+"Bandırmaspor",
+"Bandırmaspor Kulübü"
+]
+},
 "obcy-bandari-fc-kenya-logo": {
 "plik": "Bandari FC Kenya logo.jpg",
 "wiki": "en",
@@ -4379,6 +4876,22 @@
 "Basford United"
 ]
 },
+"obcy-bath-city-logo": {
+"plik": "Bath City logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Bath_City_logo.svg",
+"licencja": "PD",
+"nonfree": false,
+"artykuly": [
+"Bath City F.C."
+],
+"q": [
+"Q368500"
+],
+"nazwy": [
+"Bath City F.C."
+]
+},
 "obcy-bath-estate-fc": {
 "plik": "Bath Estate FC.svg",
 "wiki": "en",
@@ -4511,6 +5024,23 @@
 "Beijing Guo'an"
 ]
 },
+"obcy-beitar-tel-aviv-bat-yam-f-c": {
+"plik": "Beitar Tel Aviv Bat Yam F.C.jpg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Beitar_Tel_Aviv_Bat_Yam_F.C.jpg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Beitar Tel Aviv Holon F.C."
+],
+"q": [
+"Q2616129"
+],
+"nazwy": [
+"Beitar Tel Aviv Bat Yam F.C.",
+"Beitar Tel Aviv Ramla F.C."
+]
+},
 "obcy-belasitsa-petrich": {
 "plik": "Belasitsa Petrich.png",
 "wiki": "en",
@@ -4543,6 +5073,23 @@
 "nazwy": [
 "Vanspor",
 "Vanspor F.K."
+]
+},
+"obcy-belenenses-sad-logo": {
+"plik": "Belenenses SAD logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Belenenses_SAD_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"B-SAD"
+],
+"q": [
+"Q59212899"
+],
+"nazwy": [
+"B-SAD",
+"Belenenses SAD"
 ]
 },
 "obcy-benevento-calcio-logo": {
@@ -4640,6 +5187,22 @@
 ],
 "nazwy": [
 "BFC Preussen"
+]
+},
+"obcy-bfc-siofok": {
+"plik": "BFC Siófok.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:BFC_Si%C3%B3fok.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"BFC Siófok"
+],
+"q": [
+"Q787320"
+],
+"nazwy": [
+"BFC Siófok"
 ]
 },
 "obcy-bg-pathum-united-f-c-logo": {
@@ -4871,6 +5434,22 @@
 "Boeung Ket"
 ]
 },
+"obcy-boldklubben93logo": {
+"plik": "Boldklubben93logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Boldklubben93logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Boldklubben af 1893"
+],
+"q": [
+"Q795173"
+],
+"nazwy": [
+"Boldklubben af 1893"
+]
+},
 "obcy-bollullos-cf": {
 "plik": "Bollullos CF.png",
 "wiki": "en",
@@ -4885,6 +5464,24 @@
 ],
 "nazwy": [
 "Bollullos"
+]
+},
+"obcy-boluspor-logo": {
+"plik": "Boluspor logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Boluspor_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Boluspor"
+],
+"q": [
+"Q891679"
+],
+"nazwy": [
+"Boluspor",
+"Boluspor U21",
+"Boluspor Kulübü"
 ]
 },
 "obcy-boreham-wood-fc-logo": {
@@ -4990,6 +5587,40 @@
 "Bourges Foot 18"
 ]
 },
+"obcy-bray-wanderers-f-c-crest": {
+"plik": "Bray Wanderers F.C. Crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Bray_Wanderers_F.C._Crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Bray Wanderers F.C."
+],
+"q": [
+"Q902962"
+],
+"nazwy": [
+"Bray Wanderers F.C.",
+"Bray Wanderers A.F.C."
+]
+},
+"obcy-bregalnicastip": {
+"plik": "BregalnicaStip.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:BregalnicaStip.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Bregalnica Štip"
+],
+"q": [
+"Q2001956"
+],
+"nazwy": [
+"FK Bregalnica Štip",
+"Bregałnica Sztip"
+]
+},
 "obcy-bremer-sv-logo": {
 "plik": "Bremer SV logo.svg",
 "wiki": "en",
@@ -5004,6 +5635,23 @@
 ],
 "nazwy": [
 "Bremer SV"
+]
+},
+"obcy-brera-strumica-logo": {
+"plik": "Brera Strumica logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Brera_Strumica_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC AP Brera Strumica"
+],
+"q": [
+"Q24914473"
+],
+"nazwy": [
+"FC AP Brera Strumica",
+"Akademija Pandew"
 ]
 },
 "obcy-brescia-calcio-badge": {
@@ -5152,6 +5800,22 @@
 ],
 "nazwy": [
 "BSRC"
+]
+},
+"obcy-bryne-fk-logo": {
+"plik": "Bryne FK logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Bryne_FK_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Bryne FK"
+],
+"q": [
+"Q995313"
+],
+"nazwy": [
+"Bryne FK"
 ]
 },
 "obcy-bucheon-fc-1995-logo": {
@@ -5397,6 +6061,40 @@
 ],
 "nazwy": [
 "CD Dragón"
+]
+},
+"obcy-c-d-feirense-logo": {
+"plik": "C.D. Feirense logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:C.D._Feirense_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"C.D. Feirense"
+],
+"q": [
+"Q671042"
+],
+"nazwy": [
+"C.D. Feirense",
+"CD Feirense",
+"Feirense"
+]
+},
+"obcy-c-d-mafra-logo": {
+"plik": "C.D. Mafra logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:C.D._Mafra_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"C.D. Mafra"
+],
+"q": [
+"Q618990"
+],
+"nazwy": [
+"C.D. Mafra"
 ]
 },
 "obcy-c-d-municipal-limeno-logo": {
@@ -6059,6 +6757,22 @@
 "Cayon Rockets"
 ]
 },
+"obcy-cd-alcoyano": {
+"plik": "CD Alcoyano.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:CD_Alcoyano.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"CD Alcoyano"
+],
+"q": [
+"Q837238"
+],
+"nazwy": [
+"CD Alcoyano"
+]
+},
 "obcy-cd-atletico-tomelloso": {
 "plik": "CD Atlético Tomelloso.png",
 "wiki": "en",
@@ -6073,6 +6787,22 @@
 ],
 "nazwy": [
 "Atlético Tomelloso"
+]
+},
+"obcy-cd-aves-logo": {
+"plik": "CD Aves logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:CD_Aves_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"C.D. Aves"
+],
+"q": [
+"Q1023163"
+],
+"nazwy": [
+"CD Aves"
 ]
 },
 "obcy-cd-basconia": {
@@ -6141,6 +6871,22 @@
 "Costa do Sol"
 ]
 },
+"obcy-cd-eldense-logo": {
+"plik": "CD Eldense logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:CD_Eldense_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"CD Eldense"
+],
+"q": [
+"Q600232"
+],
+"nazwy": [
+"CD Eldense"
+]
+},
 "obcy-cd-fas": {
 "plik": "CD FAS.svg",
 "wiki": "en",
@@ -6189,6 +6935,23 @@
 ],
 "nazwy": [
 "Hercules U-17"
+]
+},
+"obcy-cd-ilicitano-logo": {
+"plik": "CD Ilicitano logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:CD_Ilicitano_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Elche CF Ilicitano"
+],
+"q": [
+"Q368016"
+],
+"nazwy": [
+"Elche CF Ilicitano",
+"Elche Ilicitano CF"
 ]
 },
 "obcy-cd-lugo-logo": {
@@ -6256,6 +7019,23 @@
 "nazwy": [
 "Marathón",
 "C.D. Marathón"
+]
+},
+"obcy-cd-numancia-logo": {
+"plik": "CD Numancia logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:CD_Numancia_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"CD Numancia"
+],
+"q": [
+"Q12158"
+],
+"nazwy": [
+"CD Numancia",
+"CD Numancia de Soria"
 ]
 },
 "obcy-cd-plaza-amador-logo": {
@@ -6343,6 +7123,22 @@
 "CD Teruel"
 ]
 },
+"obcy-cd-vitoria": {
+"plik": "CD Vitoria.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:CD_Vitoria.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"CD Vitoria"
+],
+"q": [
+"Q3681525"
+],
+"nazwy": [
+"CD Vitoria"
+]
+},
 "obcy-ce-l-hospitalet-logo": {
 "plik": "CE L'Hospitalet logo.svg",
 "wiki": "en",
@@ -6374,6 +7170,24 @@
 "nazwy": [
 "CE Sabadell FC",
 "CE Sabadell FC B"
+]
+},
+"obcy-ceara-sporting-club-logo": {
+"plik": "Ceará Sporting Club logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Cear%C3%A1_Sporting_Club_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Ceará Sporting Club"
+],
+"q": [
+"Q1052219"
+],
+"nazwy": [
+"Ceará Sporting Club",
+"Ceará Fortaleza",
+"Ceará SC"
 ]
 },
 "obcy-cedar-stars-rush-badge": {
@@ -6540,6 +7354,22 @@
 "Cerro Largo"
 ]
 },
+"obcy-cf-badalona-logo": {
+"plik": "CF Badalona logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:CF_Badalona_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"CF Badalona"
+],
+"q": [
+"Q856280"
+],
+"nazwy": [
+"CF Badalona"
+]
+},
 "obcy-cf-esperanca-d-andorra-logo": {
 "plik": "CF Esperança d'Andorra logo.png",
 "wiki": "en",
@@ -6619,6 +7449,22 @@
 ],
 "nazwy": [
 "CF Motril"
+]
+},
+"obcy-cf-pobla-de-mafumet": {
+"plik": "CF Pobla de Mafumet.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:CF_Pobla_de_Mafumet.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"CF Pobla de Mafumet"
+],
+"q": [
+"Q3321015"
+],
+"nazwy": [
+"CF Pobla de Mafumet"
 ]
 },
 "obcy-cf-rayo-majadahonda-logo": {
@@ -6788,6 +7634,24 @@
 "Chelmsford City F.C."
 ]
 },
+"obcy-cheltenham-town-f-c-logo": {
+"plik": "Cheltenham Town F.C. logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Cheltenham_Town_F.C._logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Cheltenham Town F.C."
+],
+"q": [
+"Q48932"
+],
+"nazwy": [
+"Cheltenham Town F.C.",
+"Cheltenham Town FC",
+"Cheltenham Town"
+]
+},
 "obcy-chemnitzer-fc-logo": {
 "plik": "Chemnitzer FC Logo.svg",
 "wiki": "en",
@@ -6853,6 +7717,23 @@
 "Chennaiyin"
 ]
 },
+"obcy-cherno-more-varna": {
+"plik": "Cherno More Varna.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Cherno_More_Varna.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"PFC Cherno More Varna"
+],
+"q": [
+"Q290629"
+],
+"nazwy": [
+"PFC Cherno More Varna",
+"Czerno More Warna"
+]
+},
 "obcy-chertanovo-fc-logo-2021": {
 "plik": "Chertanovo FC logo 2021.svg",
 "wiki": "en",
@@ -6900,6 +7781,22 @@
 "nazwy": [
 "Cheshunt",
 "Cheshunt F.C."
+]
+},
+"obcy-chester-fc": {
+"plik": "Chester-fc.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Chester-fc.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Chester F.C."
+],
+"q": [
+"Q2041933"
+],
+"nazwy": [
+"Chester F.C."
 ]
 },
 "obcy-chesterfield-fc-crest": {
@@ -7002,6 +7899,22 @@
 "Chippa United"
 ]
 },
+"obcy-chippenham-town-f-c-logo": {
+"plik": "Chippenham Town F.C. logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Chippenham_Town_F.C._logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Chippenham Town F.C."
+],
+"q": [
+"Q5101644"
+],
+"nazwy": [
+"Chippenham Town F.C."
+]
+},
 "obcy-chonburi-fc-logo-2024": {
 "plik": "Chonburi FC Logo 2024.png",
 "wiki": "en",
@@ -7033,6 +7946,22 @@
 "nazwy": [
 "Chongqing Tonglianglong",
 "Chongqing Tonglianglong F.C."
+]
+},
+"obcy-chorley-fc-crest": {
+"plik": "Chorley FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Chorley_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Chorley F.C."
+],
+"q": [
+"Q18287"
+],
+"nazwy": [
+"Chorley F.C."
 ]
 },
 "obcy-chornomorets-odessa-logo-2021": {
@@ -7749,6 +8678,22 @@
 "Atlético Mineiro Belo Horizonte"
 ]
 },
+"obcy-clube-atletico-tubarao": {
+"plik": "Clube Atlético Tubarão.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Clube_Atl%C3%A9tico_Tubar%C3%A3o.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Clube Atlético Tubarão"
+],
+"q": [
+"Q2980323"
+],
+"nazwy": [
+"Clube Atlético Tubarão"
+]
+},
 "obcy-clube-de-regatas-do-flamengo-logo": {
 "plik": "Clube de Regatas do Flamengo logo.svg",
 "wiki": "en",
@@ -8081,6 +9026,22 @@
 "San Cristóbal"
 ]
 },
+"obcy-cr-bouzas": {
+"plik": "CR Bouzas.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:CR_Bouzas.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Rápido de Bouzas"
+],
+"q": [
+"Q2793615"
+],
+"nazwy": [
+"Rápido de Bouzas"
+]
+},
 "obcy-crawley-town-fc-crest": {
 "plik": "Crawley Town FC crest.svg",
 "wiki": "en",
@@ -8330,6 +9291,22 @@
 ],
 "nazwy": [
 "Curicó Unido"
+]
+},
+"obcy-curzon-ashton-f-c-logo": {
+"plik": "Curzon Ashton F.C. logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Curzon_Ashton_F.C._logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Curzon Ashton F.C."
+],
+"q": [
+"Q18313"
+],
+"nazwy": [
+"Curzon Ashton F.C."
 ]
 },
 "obcy-cusco-fc-logo": {
@@ -9030,6 +10007,22 @@
 "Dijon FCO B"
 ]
 },
+"obcy-dinamo-minsk-logo": {
+"plik": "Dinamo Minsk logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Dinamo_Minsk_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Dinamo-2 Minsk"
+],
+"q": [
+"Q24909001"
+],
+"nazwy": [
+"FC Dinamo-2 Minsk"
+]
+},
 "obcy-diriangen-fc-logo": {
 "plik": "Diriangén FC logo.png",
 "wiki": "en",
@@ -9144,6 +10137,24 @@
 "Don Bosco FC"
 ]
 },
+"obcy-doncaster-rovers-f-c-logo": {
+"plik": "Doncaster Rovers F.C. logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Doncaster_Rovers_F.C._logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Doncaster Rovers F.C."
+],
+"q": [
+"Q19589"
+],
+"nazwy": [
+"Doncaster Rovers F.C.",
+"Doncaster Rovers FC",
+"Doncaster Rovers"
+]
+},
 "obcy-doqara-sc-logo": {
 "plik": "Doqara SC logo.png",
 "wiki": "en",
@@ -9223,6 +10234,23 @@
 ],
 "nazwy": [
 "Downton"
+]
+},
+"obcy-doxa-katokopias-new": {
+"plik": "Doxa Katokopias new.jpg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Doxa_Katokopias_new.jpg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Doxa Katokopias FC"
+],
+"q": [
+"Q1253472"
+],
+"nazwy": [
+"Doxa Katokopias FC",
+"Doxa Katokopia"
 ]
 },
 "obcy-dpmm": {
@@ -9392,6 +10420,20 @@
 "OFK Dynamo Malženice",
 "OFK Malženice"
 ]
+},
+"obcy-dynamo-moscow-logo": {
+"plik": "Dynamo Moscow logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Dynamo_Moscow_logo.svg",
+"licencja": "PD",
+"nonfree": true,
+"artykuly": [
+"FC Dynamo Moscow"
+],
+"q": [
+"Q17497"
+],
+"nazwy": []
 },
 "obcy-dynamoceskebudejovice": {
 "plik": "DynamoČeskéBudějovice.svg",
@@ -9622,6 +10664,23 @@
 "Egersund",
 "Egersunds IK",
 "Egersunds IK 2"
+]
+},
+"obcy-eintracht-braunschweig-logo": {
+"plik": "Eintracht Braunschweig logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Eintracht_Braunschweig_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Eintracht Braunschweig"
+],
+"q": [
+"Q154053"
+],
+"nazwy": [
+"Eintracht Braunschweig II",
+"Eintracht Brunszwik"
 ]
 },
 "obcy-ekenas-if-logo": {
@@ -9857,6 +10916,24 @@
 "Enfield Town"
 ]
 },
+"obcy-enosis-neon-paralimni-logo": {
+"plik": "Enosis Neon Paralimni logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Enosis_Neon_Paralimni_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Enosis Neon Paralimni FC"
+],
+"q": [
+"Q959341"
+],
+"nazwy": [
+"Enosis Neon Paralimni FC",
+"Enosis Neon Paralimni",
+"Enosis Paralimni"
+]
+},
 "obcy-enppi-sc-logo": {
 "plik": "ENPPI SC Logo.svg",
 "wiki": "en",
@@ -10068,6 +11145,22 @@
 "nazwy": [
 "Boston River",
 "Boston River Montevideo"
+]
+},
+"obcy-escudo-cd-badajoz-1905-fondo-blanco": {
+"plik": "ESCUDO-CD-BADAJOZ-1905-fondo-blanco.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:ESCUDO-CD-BADAJOZ-1905-fondo-blanco.png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [
+"CD Badajoz"
+],
+"q": [
+"Q853043"
+],
+"nazwy": [
+"CD Badajoz"
 ]
 },
 "obcy-escudo-cienciano": {
@@ -10305,6 +11398,22 @@
 "Real Estelí FC"
 ]
 },
+"obcy-escudo-deportivo-ucam-ucam-murcia-cf-ucam-murcia-cb": {
+"plik": "Escudo Deportivo UCAM - UCAM Murcia CF - UCAM Murcia CB.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Escudo_Deportivo_UCAM_-_UCAM_Murcia_CF_-_UCAM_Murcia_CB.png",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [
+"UCAM Murcia CF"
+],
+"q": [
+"Q32444"
+],
+"nazwy": [
+"UCAM Murcia CF"
+]
+},
 "obcy-escudo-do-labasa-fc": {
 "plik": "Escudo do Labasa FC.png",
 "wiki": "pt",
@@ -10505,6 +11614,39 @@
 "Bahia Salvador"
 ]
 },
+"obcy-esporte-clube-juventude-logo": {
+"plik": "Esporte Clube Juventude logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Esporte_Clube_Juventude_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Esporte Clube Juventude"
+],
+"q": [
+"Q910453"
+],
+"nazwy": [
+"Esporte Clube Juventude"
+]
+},
+"obcy-esporte-clube-vitoria-2024": {
+"plik": "Esporte Clube Vitória (2024).svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Esporte_Clube_Vit%C3%B3ria_(2024).svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Esporte Clube Vitória"
+],
+"q": [
+"Q274465"
+],
+"nazwy": [
+"Vitória Salvador",
+"Esporte Clube Vitória"
+]
+},
 "obcy-estac-troyes-logo": {
 "plik": "ESTAC Troyes Logo.svg",
 "wiki": "en",
@@ -10675,6 +11817,22 @@
 "Excelsior Rotterdam",
 "S.B.V. Excelsior",
 "SBV Excelsior"
+]
+},
+"obcy-exeter-city-fc": {
+"plik": "Exeter City FC.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Exeter_City_FC.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Exeter City F.C."
+],
+"q": [
+"Q48939"
+],
+"nazwy": [
+"Exeter City F.C."
 ]
 },
 "obcy-extremadura-ud": {
@@ -11092,6 +12250,20 @@
 "Altyn Asyr"
 ]
 },
+"obcy-fc-amkar-perm-logo": {
+"plik": "FC Amkar Perm logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Amkar_Perm_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Amkar Perm"
+],
+"q": [
+"Q274642"
+],
+"nazwy": []
+},
 "obcy-fc-andijon-logo": {
 "plik": "FC Andijon logo.png",
 "wiki": "en",
@@ -11192,6 +12364,20 @@
 "nazwy": [
 "Asia Talas"
 ]
+},
+"obcy-fc-ballkani": {
+"plik": "FC Ballkani.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Ballkani.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Ballkani"
+],
+"q": [
+"Q1718604"
+],
+"nazwy": []
 },
 "obcy-fc-baltika-kaliningrad-logo": {
 "plik": "FC Baltika Kaliningrad logo.png",
@@ -11294,6 +12480,23 @@
 "BKMA Erywań"
 ]
 },
+"obcy-fc-blau-wei-linz-logo": {
+"plik": "FC Blau-Weiß Linz logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Blau-Wei%C3%9F_Linz_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Blau-Weiß Linz"
+],
+"q": [
+"Q696525"
+],
+"nazwy": [
+"FC Blau-Weiß Linz",
+"Blau-Weiß Linz"
+]
+},
 "obcy-fc-borgo-logo": {
 "plik": "FC Borgo logo.svg",
 "wiki": "en",
@@ -11380,6 +12583,23 @@
 "FC Cartagena"
 ]
 },
+"obcy-fc-caspiy-logo": {
+"plik": "FC Caspiy logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Caspiy_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Caspiy"
+],
+"q": [
+"Q1735177"
+],
+"nazwy": [
+"FC Caspiy",
+"Kaspij Aktau"
+]
+},
 "obcy-fc-chambly-logo": {
 "plik": "FC Chambly logo.svg",
 "wiki": "en",
@@ -11412,6 +12632,22 @@
 ],
 "nazwy": [
 "Chernomorets Novorossiysk"
+]
+},
+"obcy-fc-chiasso-logo": {
+"plik": "FC Chiasso logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Chiasso_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Chiasso"
+],
+"q": [
+"Q668573"
+],
+"nazwy": [
+"FC Chiasso"
 ]
 },
 "obcy-fc-chitwan-logo": {
@@ -11685,6 +12921,38 @@
 "FC Emmen"
 ]
 },
+"obcy-fc-erzgebirge-aue-logo": {
+"plik": "FC Erzgebirge Aue logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Erzgebirge_Aue_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Erzgebirge Aue"
+],
+"q": [
+"Q141882"
+],
+"nazwy": [
+"FC Erzgebirge Aue",
+"Erzgebirge Aue",
+"FC Erzgebirge Aue II"
+]
+},
+"obcy-fc-fakel-voronezh-logo": {
+"plik": "FC Fakel Voronezh logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Fakel_Voronezh_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Fakel Voronezh"
+],
+"q": [
+"Q1388889"
+],
+"nazwy": []
+},
 "obcy-fc-fleury-91-men-logo": {
 "plik": "FC Fleury 91 (men) logo.svg",
 "wiki": "en",
@@ -11763,6 +13031,22 @@
 ],
 "nazwy": [
 "Freienbach"
+]
+},
+"obcy-fc-gandzasar-kapan-logo": {
+"plik": "FC Gandzasar Kapan logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Gandzasar_Kapan_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Gandzasar Kapan"
+],
+"q": [
+"Q847326"
+],
+"nazwy": [
+"FC Gandzasar Kapan"
 ]
 },
 "obcy-fc-gaz-metan-targu-mures-logo": {
@@ -11845,6 +13129,22 @@
 ],
 "nazwy": [
 "Gonio"
+]
+},
+"obcy-fc-helsing-r-logo": {
+"plik": "FC Helsingør logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Helsing%C3%B8r_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Helsingør"
+],
+"q": [
+"Q5424959"
+],
+"nazwy": [
+"FC Helsingør"
 ]
 },
 "obcy-fc-hermannstadt-logo": {
@@ -12134,6 +13434,23 @@
 "Kudrivka"
 ]
 },
+"obcy-fc-kyzylzhar-logo": {
+"plik": "FC Kyzylzhar logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Kyzylzhar_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Kyzylzhar"
+],
+"q": [
+"Q630939"
+],
+"nazwy": [
+"FC Kyzylzhar",
+"Kyzyłżar Petropawł"
+]
+},
 "obcy-fc-laval-logo": {
 "plik": "FC Laval logo.png",
 "wiki": "en",
@@ -12166,6 +13483,22 @@
 "FC Liefering",
 "Liefering",
 "USK Anif"
+]
+},
+"obcy-fc-liria": {
+"plik": "FC Liria.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Liria.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"KF Liria Prizren"
+],
+"q": [
+"Q1475458"
+],
+"nazwy": [
+"KF Liria Prizren"
 ]
 },
 "obcy-fc-livyi-bereh-kyiv-logo": {
@@ -12233,6 +13566,22 @@
 "nazwy": [
 "Machida Zelvia",
 "FC Machida Zelvia"
+]
+},
+"obcy-fc-martigues-logo-2026": {
+"plik": "FC Martigues logo 2026.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Martigues_logo_2026.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Martigues"
+],
+"q": [
+"Q1132418"
+],
+"nazwy": [
+"FC Martigues"
 ]
 },
 "obcy-fc-mash-al-logo": {
@@ -12330,6 +13679,37 @@
 "nazwy": [
 "Muras United"
 ]
+},
+"obcy-fc-mynai-logo": {
+"plik": "FC Mynai logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Mynai_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Mynai"
+],
+"q": [
+"Q54877936"
+],
+"nazwy": [
+"FC Mynai",
+"FK Mynaj"
+]
+},
+"obcy-fc-naftan-novopolotsk-logo": {
+"plik": "FC Naftan Novopolotsk logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Naftan_Novopolotsk_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Naftan Novopolotsk"
+],
+"q": [
+"Q840765"
+],
+"nazwy": []
 },
 "obcy-fc-naples-naples-florida-united-states-logo": {
 "plik": "FC Naples (Naples, Florida, United States) logo.svg",
@@ -12550,6 +13930,27 @@
 "FC Polissya-2 Zhytomyr"
 ]
 },
+"obcy-fc-politehnica-iasi": {
+"plik": "FC Politehnica Iasi.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Politehnica_Iasi.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Politehnica Iași (2010)",
+"FC Politehnica Iași (1945)"
+],
+"q": [
+"Q1024390",
+"Q926152"
+],
+"nazwy": [
+"FC Politehnica Iași (2010)",
+"Politehnica Jassy",
+"CSMS Jassy",
+"Politehnica Iași"
+]
+},
 "obcy-fc-port-moresby-logo": {
 "plik": "FC Port Moresby Logo.jpg",
 "wiki": "en",
@@ -12580,6 +13981,36 @@
 ],
 "nazwy": [
 "Porto Taibesse"
+]
+},
+"obcy-fc-pyunik-logo-2026": {
+"plik": "FC Pyunik logo 2026.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Pyunik_logo_2026.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Pyunik"
+],
+"q": [
+"Q244317"
+],
+"nazwy": []
+},
+"obcy-fc-rapperswil-jona-logo": {
+"plik": "FC Rapperswil-Jona logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Rapperswil-Jona_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Rapperswil-Jona"
+],
+"q": [
+"Q681483"
+],
+"nazwy": [
+"FC Rapperswil-Jona"
 ]
 },
 "obcy-fc-residence-walferdange-logo": {
@@ -12665,6 +14096,22 @@
 "FC Ruggell"
 ]
 },
+"obcy-fc-rustavi-logo": {
+"plik": "FC Rustavi logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Rustavi_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Rustavi"
+],
+"q": [
+"Q107630644"
+],
+"nazwy": [
+"FC Rustavi"
+]
+},
 "obcy-fc-saint-eloi-lupopo-logo": {
 "plik": "FC Saint-Éloi Lupopo logo.png",
 "wiki": "en",
@@ -12745,6 +14192,58 @@
 "FC Seoul",
 "Seoul",
 "FC Seul"
+]
+},
+"obcy-fc-sheriff": {
+"plik": "FC Sheriff.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Sheriff.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Sheriff Tiraspol",
+"FC Sheriff-2 Tiraspol"
+],
+"q": [
+"Q210768",
+"Q4523150"
+],
+"nazwy": [
+"FC Sheriff Tyraspol",
+"FC Sheriff-2 Tiraspol"
+]
+},
+"obcy-fc-slutsk-logo": {
+"plik": "Fc-slutsk-logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Fc-slutsk-logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Slutsk"
+],
+"q": [
+"Q281878"
+],
+"nazwy": [
+"FK Słuck",
+"FC Slutsk"
+]
+},
+"obcy-fc-smorgon": {
+"plik": "FC Smorgon.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Smorgon.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Smorgon"
+],
+"q": [
+"Q929339"
+],
+"nazwy": [
+"FK Smorgonie"
 ]
 },
 "obcy-fc-sochaux-montbeliard-logo": {
@@ -12882,6 +14381,40 @@
 "FC Talyp Sporty"
 ]
 },
+"obcy-fc-taraz": {
+"plik": "FC Taraz.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Taraz.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Taraz"
+],
+"q": [
+"Q1042829"
+],
+"nazwy": [
+"FC Taraz",
+"FK Taraz"
+]
+},
+"obcy-fc-telavi-logo": {
+"plik": "FC Telavi Logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Telavi_Logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Telavi"
+],
+"q": [
+"Q60658427"
+],
+"nazwy": [
+"FC Telavi",
+"SK Telawi"
+]
+},
 "obcy-fc-tobol-logo": {
 "plik": "FC Tobol logo.svg",
 "wiki": "en",
@@ -12931,6 +14464,22 @@
 "FC Torpedo-BelAZ Zhodino"
 ]
 },
+"obcy-fc-trollhattan-logo": {
+"plik": "FC Trollhättan logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:FC_Trollh%C3%A4ttan_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"FC Trollhättan"
+],
+"q": [
+"Q942443"
+],
+"nazwy": [
+"FC Trollhättan"
+]
+},
 "obcy-fc-tulsa-logo": {
 "plik": "FC Tulsa logo.svg",
 "wiki": "en",
@@ -12945,6 +14494,23 @@
 ],
 "nazwy": [
 "FC Tulsa"
+]
+},
+"obcy-fc-u-craiova-1948-logo": {
+"plik": "FC U Craiova 1948 logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_U_Craiova_1948_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC U Craiova 1948"
+],
+"q": [
+"Q584629"
+],
+"nazwy": [
+"FC U Craiova 1948",
+"Universitatea Krajowa"
 ]
 },
 "obcy-fc-ufa-logo": {
@@ -13115,6 +14681,23 @@
 "FC Voluntari"
 ]
 },
+"obcy-fc-wacker-innsbruck-logo": {
+"plik": "FC Wacker Innsbruck logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Wacker_Innsbruck_logo.svg",
+"licencja": "PD",
+"nonfree": false,
+"artykuly": [
+"FC Wacker Innsbruck"
+],
+"q": [
+"Q2291116"
+],
+"nazwy": [
+"FC Wacker Innsbruck",
+"Wacker Innsbruck II"
+]
+},
 "obcy-fc-wil-logo": {
 "plik": "FC Wil logo.svg",
 "wiki": "en",
@@ -13169,6 +14752,23 @@
 "Jelimaj Semej"
 ]
 },
+"obcy-fc-yenisey-krasnoyarsk-logo": {
+"plik": "FC Yenisey Krasnoyarsk logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Yenisey_Krasnoyarsk_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Yenisey Krasnoyarsk"
+],
+"q": [
+"Q546034"
+],
+"nazwy": [
+"FC Yenisey Krasnoyarsk",
+"Jenisej Krasnojarsk"
+]
+},
 "obcy-fc-zhenis-logo": {
 "plik": "FC Zhenis logo.svg",
 "wiki": "en",
@@ -13184,6 +14784,40 @@
 "nazwy": [
 "Zhenis",
 "FC Zhenis"
+]
+},
+"obcy-fc-zvezda-bgu": {
+"plik": "FC Zvezda-BGU.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FC_Zvezda-BGU.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC SKA-1938 Minsk"
+],
+"q": [
+"Q3091283"
+],
+"nazwy": [
+"Zwiazda-BDU Mińsk",
+"FC Energetik-BGU Minsk"
+]
+},
+"obcy-fcb-magpies": {
+"plik": "FCB Magpies.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FCB_Magpies.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"F.C. Magpies"
+],
+"q": [
+"Q19577058"
+],
+"nazwy": [
+"F.C. Bruno's Magpies",
+"F.C. Magpies"
 ]
 },
 "obcy-fckhimkiforwiki": {
@@ -13383,6 +15017,39 @@
 "Ferrymead Bays"
 ]
 },
+"obcy-ff-jaro-logotype": {
+"plik": "FF Jaro logotype.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FF_Jaro_logotype.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FF Jaro"
+],
+"q": [
+"Q746853"
+],
+"nazwy": [
+"FF Jaro"
+]
+},
+"obcy-figueirense-futebol-clube-logo": {
+"plik": "Figueirense Futebol Clube logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Figueirense_Futebol_Clube_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Figueirense FC"
+],
+"q": [
+"Q218334"
+],
+"nazwy": [
+"Figueirense Florianópolis",
+"Figueirense FC"
+]
+},
 "obcy-fk-alga-bishkek-logo": {
 "plik": "FK Alga Bishkek Logo.svg",
 "wiki": "en",
@@ -13414,6 +15081,40 @@
 ],
 "nazwy": [
 "Arkadag"
+]
+},
+"obcy-fk-backa": {
+"plik": "FK Backa.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Backa.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"OFK Bačka"
+],
+"q": [
+"Q284077"
+],
+"nazwy": [
+"OFK Bačka",
+"FK Bačka Palanka"
+]
+},
+"obcy-fk-banik-sokolov-2024-logo": {
+"plik": "FK Banik Sokolov, 2024 logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Banik_Sokolov,_2024_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Baník Sokolov"
+],
+"q": [
+"Q1388806"
+],
+"nazwy": [
+"FK Baník Sokolov",
+"Baník Sokolov"
 ]
 },
 "obcy-fk-beograd-crest": {
@@ -13469,6 +15170,23 @@
 "Dukla Praga"
 ]
 },
+"obcy-fk-grbalj": {
+"plik": "FK Grbalj.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Grbalj.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"OFK Grbalj"
+],
+"q": [
+"Q383787"
+],
+"nazwy": [
+"OFK Grbalj",
+"FK Grbalj Radanovići"
+]
+},
 "obcy-fk-imt-logo": {
 "plik": "FK IMT logo.svg",
 "wiki": "en",
@@ -13484,6 +15202,87 @@
 "nazwy": [
 "IMT",
 "FK IMT"
+]
+},
+"obcy-fk-indija": {
+"plik": "FK Indija.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Indija.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Inđija"
+],
+"q": [
+"Q591746"
+],
+"nazwy": [
+"FK Inđija"
+]
+},
+"obcy-fk-iskra-danilovgrad-logo": {
+"plik": "FK Iskra Danilovgrad logo.png",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:FK_Iskra_Danilovgrad_logo.png",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"FK Iskra Danilovgrad"
+],
+"q": [
+"Q5426167"
+],
+"nazwy": [
+"FK Iskra Danilovgrad"
+]
+},
+"obcy-fk-jerv-logo": {
+"plik": "FK Jerv logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Jerv_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Jerv"
+],
+"q": [
+"Q5426192"
+],
+"nazwy": [
+"FK Jerv"
+]
+},
+"obcy-fk-kabel-crest": {
+"plik": "FK Kabel crest.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Kabel_crest.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Kabel"
+],
+"q": [
+"Q12760471"
+],
+"nazwy": [
+"FK Kabel"
+]
+},
+"obcy-fk-kom-logo-new": {
+"plik": "Fk kom logo new.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Fk_kom_logo_new.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Kom"
+],
+"q": [
+"Q597537"
+],
+"nazwy": [
+"FK Kom",
+"Kom Podgorica"
 ]
 },
 "obcy-fk-macva": {
@@ -13536,6 +15335,22 @@
 "nazwy": [
 "Metta",
 "FK Metta"
+]
+},
+"obcy-fk-mladost-doboj-kakanj-logo": {
+"plik": "FK Mladost Doboj Kakanj Logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Mladost_Doboj_Kakanj_Logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Mladost Doboj Kakanj"
+],
+"q": [
+"Q12630865"
+],
+"nazwy": [
+"FK Mladost Doboj Kakanj"
 ]
 },
 "obcy-fk-mladost-gat-logo": {
@@ -13607,6 +15422,23 @@
 "FK Pohronie"
 ]
 },
+"obcy-fk-pribram-logo": {
+"plik": "FK Pribram logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Pribram_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Příbram"
+],
+"q": [
+"Q162472"
+],
+"nazwy": [
+"1. FK Příbram",
+"FK Příbram"
+]
+},
 "obcy-fk-radnik-hadzici-logo": {
 "plik": "FK Radnik Hadžići Logo.svg",
 "wiki": "en",
@@ -13642,6 +15474,56 @@
 "FK Radnik Surdulica"
 ]
 },
+"obcy-fk-rudar-prijedor-logo": {
+"plik": "FK Rudar Prijedor logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Rudar_Prijedor_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Rudar Prijedor"
+],
+"q": [
+"Q1389072"
+],
+"nazwy": [
+"FK Rudar Prijedor"
+]
+},
+"obcy-fk-sileks-logo": {
+"plik": "FK Sileks logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Sileks_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Sileks"
+],
+"q": [
+"Q933213"
+],
+"nazwy": [
+"FK Sileks",
+"Sileks Kratowo"
+]
+},
+"obcy-fk-slavoj-vysehrad-logo": {
+"plik": "FK Slavoj Vyšehrad logo.gif",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Slavoj_Vy%C5%A1ehrad_logo.gif",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Slavoj Vyšehrad"
+],
+"q": [
+"Q1389075"
+],
+"nazwy": [
+"FC Slavoj Vyšehrad",
+"FK Slavoj Vyšehrad"
+]
+},
 "obcy-fk-sloga-doboj-logo": {
 "plik": "FK Sloga Doboj logo.svg",
 "wiki": "en",
@@ -13660,6 +15542,23 @@
 "FK Sloga Meridian"
 ]
 },
+"obcy-fk-teleoptik-crest": {
+"plik": "FK Teleoptik crest.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_Teleoptik_crest.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Teleoptik"
+],
+"q": [
+"Q2184917"
+],
+"nazwy": [
+"FK Teleoptik",
+"FK Teleoptik Belgrad"
+]
+},
 "obcy-fk-tukums-2000-logo": {
 "plik": "FK Tukums 2000 logo.svg",
 "wiki": "en",
@@ -13675,6 +15574,23 @@
 "nazwy": [
 "Tukums 2000",
 "FK Tukums 2000"
+]
+},
+"obcy-fk-viagem-usti-nad-labem-logo-2026": {
+"plik": "FK VIAGEM Usti nad Labem, logo 2026.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FK_VIAGEM_Usti_nad_Labem,_logo_2026.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Viagem Ústí nad Labem"
+],
+"q": [
+"Q220928"
+],
+"nazwy": [
+"FK Ústí nad Labem",
+"FK Viagem Ústí nad Labem"
 ]
 },
 "obcy-fk-zeleziarne-podbrezova-logo": {
@@ -13729,6 +15645,22 @@
 "Zvijezda 09"
 ]
 },
+"obcy-fkpodgorica": {
+"plik": "FKPodgorica.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FKPodgorica.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Podgorica"
+],
+"q": [
+"Q20949669"
+],
+"nazwy": [
+"FK Podgorica"
+]
+},
 "obcy-fksalaspils": {
 "plik": "FKSALASPILS.jpg",
 "wiki": "commons",
@@ -13743,6 +15675,22 @@
 ],
 "nazwy": [
 "FK Salaspils"
+]
+},
+"obcy-fkvidar": {
+"plik": "FKVidar.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:FKVidar.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FK Vidar"
+],
+"q": [
+"Q2498341"
+],
+"nazwy": [
+"FK Vidar"
 ]
 },
 "obcy-fkvozdovac": {
@@ -13779,6 +15727,22 @@
 "nazwy": [
 "Fleetwood Town",
 "Fleetwood Town F.C."
+]
+},
+"obcy-floridsdorfer-ac-logo": {
+"plik": "Floridsdorfer AC (logo).svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Floridsdorfer_AC_(logo).svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Floridsdorfer AC"
+],
+"q": [
+"Q696474"
+],
+"nazwy": [
+"Floridsdorfer AC"
 ]
 },
 "obcy-fluminense-football-club": {
@@ -13829,6 +15793,23 @@
 ],
 "nazwy": [
 "Foolad"
+]
+},
+"obcy-football-bourg-en-bresse-peronnas-01-logo": {
+"plik": "Football Bourg-en-Bresse Peronnas 01 logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Football_Bourg-en-Bresse_Peronnas_01_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Football Bourg-en-Bresse Péronnas 01"
+],
+"q": [
+"Q74030"
+],
+"nazwy": [
+"Football Bourg-en-Bresse Péronnas 01",
+"FC Bourg-Péronnas"
 ]
 },
 "obcy-forest-green-rovers-crest": {
@@ -14013,6 +15994,22 @@
 "Frosinone Calcio"
 ]
 },
+"obcy-fsv-frankfurt-1899": {
+"plik": "FSV Frankfurt 1899.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:FSV_Frankfurt_1899.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"FSV Frankfurt"
+],
+"q": [
+"Q157352"
+],
+"nazwy": [
+"FSV Frankfurt"
+]
+},
 "obcy-fsvfernwald": {
 "plik": "Fsvfernwald.png",
 "wiki": "en",
@@ -14113,6 +16110,22 @@
 "Gaborone United"
 ]
 },
+"obcy-galway-united-f-c-crest": {
+"plik": "Galway United F.C. crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Galway_United_F.C._crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Galway United F.C."
+],
+"q": [
+"Q945043"
+],
+"nazwy": [
+"Galway United F.C."
+]
+},
 "obcy-gangwon-fc": {
 "plik": "Gangwon FC.svg",
 "wiki": "en",
@@ -14196,6 +16209,25 @@
 "Gazélec Ajaccio"
 ]
 },
+"obcy-gazisehir-gaziantep-logo": {
+"plik": "Gazişehir Gaziantep logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Gazi%C5%9Fehir_Gaziantep_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Gaziantep F.K."
+],
+"q": [
+"Q824850"
+],
+"nazwy": [
+"Gaziantep F.K.",
+"Gazişehir Gaziantep FK",
+"Gaziantep FK",
+"Gaziantep Büyükşehir Belediyespor"
+]
+},
 "obcy-genclerbirligi-s-k-crest": {
 "plik": "Gençlerbirliği S.K. crest.svg",
 "wiki": "en",
@@ -14261,6 +16293,22 @@
 ],
 "nazwy": [
 "Ghazl El Mahalla"
+]
+},
+"obcy-gif-sundsvall-logo": {
+"plik": "GIF Sundsvall logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:GIF_Sundsvall_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"GIF Sundsvall"
+],
+"q": [
+"Q725332"
+],
+"nazwy": [
+"GIF Sundsvall"
 ]
 },
 "obcy-gimnasia-esgrima-lp-logo": {
@@ -14546,6 +16594,22 @@
 "Grêmio F.B.P.A. Academy"
 ]
 },
+"obcy-gremio-novorizontino": {
+"plik": "Grêmio Novorizontino.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Gr%C3%AAmio_Novorizontino.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Grêmio Novorizontino"
+],
+"q": [
+"Q10292312"
+],
+"nazwy": [
+"Grêmio Novorizontino"
+]
+},
 "obcy-grenada-logo": {
 "plik": "Grenada logo.png",
 "wiki": "en",
@@ -14592,6 +16656,22 @@
 ],
 "nazwy": [
 "Grenoble Foot 38"
+]
+},
+"obcy-grorud-il-logo": {
+"plik": "Grorud IL logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Grorud_IL_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Grorud IL"
+],
+"q": [
+"Q9164279"
+],
+"nazwy": [
+"Grorud IL"
 ]
 },
 "obcy-grupo-desportivo-de-sesimbra": {
@@ -14728,6 +16808,23 @@
 "Guantanamo"
 ]
 },
+"obcy-guarani-futebol-clube-logo": {
+"plik": "Guarani Futebol Clube logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Guarani_Futebol_Clube_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Guarani FC"
+],
+"q": [
+"Q1133475"
+],
+"nazwy": [
+"Guarani FC",
+"Guarani Campinas"
+]
+},
 "obcy-guyana-defense-force": {
 "plik": "Guyana Defense Force.svg",
 "wiki": "en",
@@ -14774,6 +16871,23 @@
 ],
 "nazwy": [
 "Gyeongnam FC"
+]
+},
+"obcy-gyirmot-fc-gyor-logo": {
+"plik": "Gyirmót FC Győr logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Gyirm%C3%B3t_FC_Gy%C5%91r_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Gyirmót FC Győr"
+],
+"q": [
+"Q647948"
+],
+"nazwy": [
+"Gyirmót FC Győr",
+"Gyirmót FC"
 ]
 },
 "obcy-hafia-fc-logo": {
@@ -14878,6 +16992,23 @@
 "Hammarby Talang FF"
 ]
 },
+"obcy-handknattleiksfelag-kopavogs": {
+"plik": "Handknattleiksfélag Kópavogs.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Handknattleiksf%C3%A9lag_K%C3%B3pavogs.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Handknattleiksfélag Kópavogs"
+],
+"q": [
+"Q1563840"
+],
+"nazwy": [
+"Handknattleiksfélag Kópavogs",
+"HK Kópavogur"
+]
+},
 "obcy-hang-yuen-fc": {
 "plik": "Hang Yuen FC.png",
 "wiki": "en",
@@ -14928,6 +17059,23 @@
 "Hanworth Villa"
 ]
 },
+"obcy-hapoel-hadera": {
+"plik": "Hapoel hadera.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Hapoel_hadera.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Hapoel Hadera F.C."
+],
+"q": [
+"Q6073188"
+],
+"nazwy": [
+"Hapoel Hadera F.C.",
+"Hapoel Hadera"
+]
+},
 "obcy-hapoel-ironi-kiryat-shmona-f-c-logo": {
 "plik": "Hapoel Ironi Kiryat Shmona F.C. logo.svg",
 "wiki": "en",
@@ -14961,6 +17109,37 @@
 "Hapoel Jerusalem",
 "Hapoel Jerusalem F.C."
 ]
+},
+"obcy-hapoel-kfar-saba-fc": {
+"plik": "Hapoel kfar-saba fc.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Hapoel_kfar-saba_fc.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Hapoel Kfar Saba F.C."
+],
+"q": [
+"Q761583"
+],
+"nazwy": [
+"Hapoel Kfar Saba F.C.",
+"Hapoel Kfar Saba"
+]
+},
+"obcy-hapoel-ramat-gan": {
+"plik": "Hapoel ramat-gan.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Hapoel_ramat-gan.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Hapoel Ramat Gan Givatayim F.C."
+],
+"q": [
+"Q1344306"
+],
+"nazwy": []
 },
 "obcy-hapoel-tel-aviv-f-c-logo": {
 "plik": "Hapoel Tel Aviv F.C. logo.svg",
@@ -15116,6 +17295,38 @@
 "Hässleholms IF"
 ]
 },
+"obcy-hatayspor-crest": {
+"plik": "Hatayspor crest.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Hatayspor_crest.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Hatayspor"
+],
+"q": [
+"Q1110567"
+],
+"nazwy": [
+"Hatayspor"
+]
+},
+"obcy-hb-koge-logo": {
+"plik": "HB Koge logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:HB_Koge_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"HB Køge"
+],
+"q": [
+"Q541289"
+],
+"nazwy": [
+"HB Køge"
+]
+},
 "obcy-hba-police-panthers-fc-logo": {
 "plik": "HBA Police Panthers FC logo.png",
 "wiki": "en",
@@ -15212,6 +17423,24 @@
 "nazwy": [
 "Henan FC",
 "Henan"
+]
+},
+"obcy-hercules-cf-crest": {
+"plik": "Hercules CF crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Hercules_CF_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Hércules CF"
+],
+"q": [
+"Q11963"
+],
+"nazwy": [
+"Hércules Alicante",
+"Hércules CF B",
+"Hércules CF"
 ]
 },
 "obcy-hfx-wanderers-fc-logo": {
@@ -15856,6 +18085,22 @@
 "IF Gnistan"
 ]
 },
+"obcy-if-sylvia-logo": {
+"plik": "IF Sylvia logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:IF_Sylvia_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"IF Sylvia"
+],
+"q": [
+"Q1653582"
+],
+"nazwy": [
+"IF Sylvia"
+]
+},
 "obcy-ifira-black-bird-fc-logo": {
 "plik": "Ifira Black Bird FC Logo.png",
 "wiki": "en",
@@ -15984,6 +18229,38 @@
 ],
 "nazwy": [
 "IJsselmeervogels"
+]
+},
+"obcy-ik-brage-logo": {
+"plik": "IK Brage logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:IK_Brage_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"IK Brage"
+],
+"q": [
+"Q1140076"
+],
+"nazwy": [
+"IK Brage"
+]
+},
+"obcy-ik-frej-logo": {
+"plik": "IK Frej logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:IK_Frej_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"IK Frej"
+],
+"q": [
+"Q1162813"
+],
+"nazwy": [
+"IK Frej"
 ]
 },
 "obcy-ik-oddevold-emblem-2020-rgb": {
@@ -16414,6 +18691,23 @@
 "Islanders FC"
 ]
 },
+"obcy-istanbulspor": {
+"plik": "Istanbulspor.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Istanbulspor.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"İstanbulspor"
+],
+"q": [
+"Q344328"
+],
+"nazwy": [
+"İstanbulspor",
+"İstanbulspor A.Ş."
+]
+},
 "obcy-istres-fc-crest": {
 "plik": "Istres FC crest.svg",
 "wiki": "en",
@@ -16690,6 +18984,22 @@
 "Johor Darul Takzim II F.C."
 ]
 },
+"obcy-jonkopings-sodra-if-logo": {
+"plik": "Jonkopings Sodra IF logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Jonkopings_Sodra_IF_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Jönköpings Södra IF"
+],
+"q": [
+"Q931714"
+],
+"nazwy": [
+"Jönköpings Södra IF"
+]
+},
 "obcy-jordan-knights-fc-logo": {
 "plik": "Jordan Knights FC logo.png",
 "wiki": "en",
@@ -16802,6 +19112,22 @@
 ],
 "nazwy": [
 "Jwaya"
+]
+},
+"obcy-ka-logo-new": {
+"plik": "Ka-logo-new.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Ka-logo-new.svg",
+"licencja": "CC BY-SA 4.0",
+"nonfree": false,
+"artykuly": [
+"Knattspyrnufélag Akureyrar"
+],
+"q": [
+"Q571264"
+],
+"nazwy": [
+"Knattspyrnufélag Akureyrar"
 ]
 },
 "obcy-kabuscorp-s-c-p-logo": {
@@ -17136,6 +19462,23 @@
 "Karmiótissa Páno Polemidión"
 ]
 },
+"obcy-kas-eupen-logo": {
+"plik": "Kas Eupen Logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Kas_Eupen_Logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"KAS Eupen"
+],
+"q": [
+"Q1423718"
+],
+"nazwy": [
+"K.A.S. Eupen",
+"KAS Eupen"
+]
+},
 "obcy-kashima-antlers": {
 "plik": "Kashima Antlers.svg",
 "wiki": "en",
@@ -17150,6 +19493,24 @@
 ],
 "nazwy": [
 "Kashima Antlers"
+]
+},
+"obcy-kastrioti-club-logo": {
+"plik": "Kastrioti Club Logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Kastrioti_Club_Logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"KS Kastrioti"
+],
+"q": [
+"Q1334445"
+],
+"nazwy": [
+"KS Kastrioti",
+"Kastrioti Kruja",
+"Kastrioti Krujë"
 ]
 },
 "obcy-kasuka-f-c-logo": {
@@ -17200,6 +19561,22 @@
 "Katsina United"
 ]
 },
+"obcy-kawasaki-frontale-logo": {
+"plik": "Kawasaki Frontale logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Kawasaki_Frontale_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Kawasaki Frontale"
+],
+"q": [
+"Q874016"
+],
+"nazwy": [
+"Kawasaki Frontale"
+]
+},
 "obcy-kawkab-marrakech-kacm-logo-png": {
 "plik": "Kawkab Marrakech ( KACM ) Logo png.png",
 "wiki": "en",
@@ -17230,6 +19607,22 @@
 ],
 "nazwy": [
 "Kayserispor"
+]
+},
+"obcy-kazincbarcikai-sc": {
+"plik": "Kazincbarcikai SC.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Kazincbarcikai_SC.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Kazincbarcikai SC"
+],
+"q": [
+"Q744758"
+],
+"nazwy": [
+"Kazincbarcikai SC"
 ]
 },
 "obcy-kazmasc": {
@@ -17314,6 +19707,39 @@
 "nazwy": [
 "Kerry",
 "Kerry F.C. (Ireland)"
+]
+},
+"obcy-kf-shkupi-logo": {
+"plik": "KF Shkupi logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:KF_Shkupi_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"KF Shkupi"
+],
+"q": [
+"Q16839383"
+],
+"nazwy": [
+"KF Shkupi",
+"Shkupi Skopje"
+]
+},
+"obcy-kfc-komarno-logo": {
+"plik": "KFC Komárno logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:KFC_Kom%C3%A1rno_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"KFC Komárno"
+],
+"q": [
+"Q921158"
+],
+"nazwy": [
+"KFC Komárno"
 ]
 },
 "obcy-kfum-kameratene-logo": {
@@ -17446,6 +19872,23 @@
 ],
 "nazwy": [
 "Kirivong Sok Sen Chey"
+]
+},
+"obcy-kjelsas-fotball-logo": {
+"plik": "Kjelsas Fotball Logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Kjelsas_Fotball_Logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Kjelsås Fotball"
+],
+"q": [
+"Q2760461"
+],
+"nazwy": [
+"Kjelsås Fotball",
+"Kjelsås Fotball 2"
 ]
 },
 "obcy-kolding-if-logo": {
@@ -17729,6 +20172,22 @@
 "Lancing"
 ]
 },
+"obcy-landskrona-bois": {
+"plik": "Landskrona BoIS.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Landskrona_BoIS.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Landskrona BoIS"
+],
+"q": [
+"Q863273"
+],
+"nazwy": [
+"Landskrona BoIS"
+]
+},
 "obcy-lanexang-united-f-c": {
 "plik": "Lanexang United F.C.png",
 "wiki": "en",
@@ -17792,6 +20251,22 @@
 "nazwy": [
 "Las Rozas",
 "Las Rozas CF"
+]
+},
+"obcy-latina-calcio-1932-crest": {
+"plik": "Latina Calcio 1932 crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Latina_Calcio_1932_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Latina Calcio 1932"
+],
+"q": [
+"Q2118510"
+],
+"nazwy": [
+"Latina Calcio 1932"
 ]
 },
 "obcy-lautoka-fa": {
@@ -17995,6 +20470,22 @@
 "Police Service"
 ]
 },
+"obcy-levanger-fk-logo": {
+"plik": "Levanger FK logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Levanger_FK_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Levanger FK"
+],
+"q": [
+"Q4586760"
+],
+"nazwy": [
+"Levanger FK"
+]
+},
 "obcy-levante-union-deportiva-s-a-d-logo": {
 "plik": "Levante Unión Deportiva, S.A.D. logo.svg",
 "wiki": "en",
@@ -18162,6 +20653,22 @@
 "Linare"
 ]
 },
+"obcy-linares-deportivo": {
+"plik": "Linares Deportivo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Linares_Deportivo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Linares Deportivo"
+],
+"q": [
+"Q5976634"
+],
+"nazwy": [
+"Linares Deportivo"
+]
+},
 "obcy-lioli-football-club": {
 "plik": "Lioli Football Club.jpg",
 "wiki": "en",
@@ -18192,6 +20699,22 @@
 ],
 "nazwy": [
 "Lion City Sailors"
+]
+},
+"obcy-lions-gibraltar-f-c": {
+"plik": "Lions Gibraltar F.C.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Lions_Gibraltar_F.C.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Lions Gibraltar F.C."
+],
+"q": [
+"Q15926443"
+],
+"nazwy": [
+"Lions Gibraltar F.C."
 ]
 },
 "obcy-lionsbridge-football-club-logo": {
@@ -18259,6 +20782,38 @@
 "Livingston F.C."
 ]
 },
+"obcy-ljungskile-sk-logo": {
+"plik": "Ljungskile SK logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Ljungskile_SK_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Ljungskile SK"
+],
+"q": [
+"Q259029"
+],
+"nazwy": [
+"Ljungskile SK"
+]
+},
+"obcy-lleida-cf-logo": {
+"plik": "Lleida CF logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Lleida_CF_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Lleida CF"
+],
+"q": [
+"Q1040719"
+],
+"nazwy": [
+"Lleida Esportiu"
+]
+},
 "obcy-lobos-upnfm-logo": {
 "plik": "Lobos UPNFM logo.png",
 "wiki": "en",
@@ -18273,6 +20828,23 @@
 ],
 "nazwy": [
 "UPNFM"
+]
+},
+"obcy-logo-aa-ponte-preta": {
+"plik": "Logo AA Ponte Preta.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_AA_Ponte_Preta.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Associação Atlética Ponte Preta"
+],
+"q": [
+"Q219120"
+],
+"nazwy": [
+"Associação Atlética Ponte Preta",
+"Ponte Preta Campinas"
 ]
 },
 "obcy-logo-betaald-voetbal-de-graafschap": {
@@ -18292,6 +20864,23 @@
 "De Graafschap"
 ]
 },
+"obcy-logo-catania-fc": {
+"plik": "Logo CATANIA FC.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_CATANIA_FC.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Catania FC"
+],
+"q": [
+"Q2018"
+],
+"nazwy": [
+"Catania FC",
+"Calcio Catania"
+]
+},
 "obcy-logo-de-bashundhara-kings": {
 "plik": "Logo de Bashundhara Kings.svg",
 "wiki": "en",
@@ -18306,6 +20895,22 @@
 ],
 "nazwy": [
 "Bashundhara Kings"
+]
+},
+"obcy-logo-dsv-leoben": {
+"plik": "Logo DSV Leoben.jpg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_DSV_Leoben.jpg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"DSV Leoben"
+],
+"q": [
+"Q876583"
+],
+"nazwy": [
+"DSV Leoben"
 ]
 },
 "obcy-logo-etoile-du-sahel": {
@@ -18340,6 +20945,23 @@
 "nazwy": [
 "Viktoria Köln",
 "FC Viktoria Köln"
+]
+},
+"obcy-logo-fk-kolubara": {
+"plik": "Logo FK Kolubara.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Logo_FK_Kolubara.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"FK Kolubara"
+],
+"q": [
+"Q2662732"
+],
+"nazwy": [
+"FK Kolubara",
+"FK Kolubara Lazarevac"
 ]
 },
 "obcy-logo-fk-sloboda": {
@@ -19026,6 +21648,23 @@
 "Louisville City FC"
 ]
 },
+"obcy-lr-vicenza-virtus-logo": {
+"plik": "LR Vicenza Virtus (logo).svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:LR_Vicenza_Virtus_(logo).svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"LR Vicenza"
+],
+"q": [
+"Q56542463"
+],
+"nazwy": [
+"Vicenza Calcio",
+"L.R. Vicenza"
+]
+},
 "obcy-luang-prabang-fc-logo": {
 "plik": "Luang Prabang FC logo.png",
 "wiki": "en",
@@ -19125,6 +21764,22 @@
 "Lushnja"
 ]
 },
+"obcy-lusitania-f-c-logo": {
+"plik": "Lusitânia F.C. logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Lusit%C3%A2nia_F.C._logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Lusitânia F.C."
+],
+"q": [
+"Q6705180"
+],
+"nazwy": [
+"Lusitânia F.C."
+]
+},
 "obcy-lusitano-g-c-logo": {
 "plik": "Lusitano G.C. logo.svg",
 "wiki": "en",
@@ -19171,6 +21826,22 @@
 ],
 "nazwy": [
 "Lymers"
+]
+},
+"obcy-lynx-football-club": {
+"plik": "Lynx football club.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Lynx_football_club.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Lynx F.C."
+],
+"q": [
+"Q13423234"
+],
+"nazwy": [
+"Lynx F.C."
 ]
 },
 "obcy-lyon-la-duchere-logo": {
@@ -19419,6 +22090,22 @@
 "MMC"
 ]
 },
+"obcy-manchester-62-fc-badge": {
+"plik": "Manchester 62 FC badge.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Manchester_62_FC_badge.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Manchester 62 F.C."
+],
+"q": [
+"Q17317546"
+],
+"nazwy": [
+"Manchester 62 F.C."
+]
+},
 "obcy-manisa-fk-logo": {
 "plik": "Manisa FK logo.png",
 "wiki": "en",
@@ -19551,6 +22238,23 @@
 ],
 "nazwy": [
 "Manzini Sea Birds"
+]
+},
+"obcy-marbella-fc-logo": {
+"plik": "Marbella FC logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Marbella_FC_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Marbella FC"
+],
+"q": [
+"Q2298585"
+],
+"nazwy": [
+"Marbella FC",
+"UD Marbella"
 ]
 },
 "obcy-mardin-1969-sk": {
@@ -19883,6 +22587,22 @@
 "Banjul United"
 ]
 },
+"obcy-merida-ad-logo": {
+"plik": "Mérida AD logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:M%C3%A9rida_AD_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Mérida AD"
+],
+"q": [
+"Q5726133"
+],
+"nazwy": [
+"Mérida AD"
+]
+},
 "obcy-merstham-f-c": {
 "plik": "Merstham F.C.png",
 "wiki": "en",
@@ -19929,6 +22649,23 @@
 ],
 "nazwy": [
 "Metropolitan FA"
+]
+},
+"obcy-mezokovesdi-se-logo": {
+"plik": "Mezőkövesdi SE logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Mez%C5%91k%C3%B6vesdi_SE_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Mezőkövesdi SE"
+],
+"q": [
+"Q1176524"
+],
+"nazwy": [
+"Mezőkövesdi SE",
+"Mezőkövesd-Zsóry SE"
 ]
 },
 "obcy-mfa-munkacs-mukacheve": {
@@ -20014,6 +22751,22 @@
 "Tatran Liptovský Mikuláš",
 "MFK Tatran Liptovský Mikuláš",
 "Tatran Liptowski Mikułasz"
+]
+},
+"obcy-mfk-vitkovice-logo": {
+"plik": "MFK Vítkovice logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:MFK_V%C3%ADtkovice_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"MFK Vítkovice"
+],
+"q": [
+"Q1387864"
+],
+"nazwy": [
+"MFK Vítkovice"
 ]
 },
 "obcy-mfk-zemplin-michalovce-logo": {
@@ -20132,6 +22885,40 @@
 ],
 "nazwy": [
 "Miramar Rangers"
+]
+},
+"obcy-mirassol-futebol-clube": {
+"plik": "Mirassol Futebol Clube.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Mirassol_Futebol_Clube.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Mirassol Futebol Clube"
+],
+"q": [
+"Q2622870"
+],
+"nazwy": [
+"Mirassol Futebol Clube"
+]
+},
+"obcy-mjondalen-if-logo": {
+"plik": "Mjondalen IF logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Mjondalen_IF_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Mjøndalen IF Fotball"
+],
+"q": [
+"Q1415807"
+],
+"nazwy": [
+"Mjøndalen IF",
+"Mjøndalen IF Fotball",
+"Mjøndalen IF II"
 ]
 },
 "obcy-moataa-sc-logo": {
@@ -20378,6 +23165,22 @@
 ],
 "nazwy": [
 "Montevideo City Torque"
+]
+},
+"obcy-morecambe-fc-crest": {
+"plik": "Morecambe FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Morecambe_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Morecambe F.C."
+],
+"q": [
+"Q48944"
+],
+"nazwy": [
+"Morecambe F.C."
 ]
 },
 "obcy-moreirense-futebol-clube-logo": {
@@ -20677,6 +23480,22 @@
 ],
 "nazwy": [
 "Chao Pak Kei"
+]
+},
+"obcy-mvv-maastricht-logo": {
+"plik": "MVV Maastricht logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:MVV_Maastricht_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"MVV Maastricht"
+],
+"q": [
+"Q876568"
+],
+"nazwy": [
+"MVV Maastricht"
 ]
 },
 "obcy-myawady": {
@@ -21386,6 +24205,38 @@
 "Ninh Bình"
 ]
 },
+"obcy-nk-celik-zenica-logo": {
+"plik": "NK Čelik Zenica Logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_%C4%8Celik_Zenica_Logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Čelik Zenica"
+],
+"q": [
+"Q39290"
+],
+"nazwy": [
+"NK Čelik Zenica"
+]
+},
+"obcy-nk-croatia-zmijavci-logo": {
+"plik": "NK Croatia Zmijavci Logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Croatia_Zmijavci_Logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Croatia Zmijavci"
+],
+"q": [
+"Q12637580"
+],
+"nazwy": [
+"NK Croatia Zmijavci"
+]
+},
 "obcy-nk-dubrava-zagreb-logo": {
 "plik": "NK Dubrava Zagreb Logo.svg",
 "wiki": "en",
@@ -21418,6 +24269,87 @@
 "NK Dugopolje"
 ]
 },
+"obcy-nk-gosk-gabela-crest": {
+"plik": "NK GOŠK Gabela crest.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_GO%C5%A0K_Gabela_crest.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK GOŠK Gabela"
+],
+"q": [
+"Q212119"
+],
+"nazwy": [
+"NK GOŠK Gabela"
+]
+},
+"obcy-nk-hrvatski-dragovoljac-logo": {
+"plik": "NK Hrvatski Dragovoljac Logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Hrvatski_Dragovoljac_Logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Hrvatski Dragovoljac"
+],
+"q": [
+"Q1258871"
+],
+"nazwy": [
+"NK Hrvatski Dragovoljac",
+"Hrvatski Dragovoljac Zagrzeb"
+]
+},
+"obcy-nk-ib-1975-ljubljana": {
+"plik": "NK IB 1975 Ljubljana.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_IB_1975_Ljubljana.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK IB 1975 Ljubljana"
+],
+"q": [
+"Q845146"
+],
+"nazwy": [
+"Interblock Lublana"
+]
+},
+"obcy-nk-imotski-logo": {
+"plik": "NK Imotski logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Imotski_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Imotski"
+],
+"q": [
+"Q1961093"
+],
+"nazwy": [
+"NK Imotski"
+]
+},
+"obcy-nk-jarun-zagreb-logo": {
+"plik": "NK Jarun Zagreb logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Jarun_Zagreb_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Jarun Zagreb"
+],
+"q": [
+"Q16110403"
+],
+"nazwy": [
+"NK Jarun Zagreb"
+]
+},
 "obcy-nk-kamen-ivanbegovina-logo": {
 "plik": "NK Kamen Ivanbegovina logo.png",
 "wiki": "en",
@@ -21432,6 +24364,56 @@
 ],
 "nazwy": [
 "Kamen Podbablje"
+]
+},
+"obcy-nk-krka": {
+"plik": "NK Krka.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Krka.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Krka"
+],
+"q": [
+"Q6954532"
+],
+"nazwy": [
+"NK Krka",
+"NK Krka (Novo Mesto)"
+]
+},
+"obcy-nk-krsko-posavje": {
+"plik": "NK Krsko Posavje.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Krsko_Posavje.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Krško Posavje"
+],
+"q": [
+"Q9171502"
+],
+"nazwy": [
+"NK Krško",
+"NK Krško Posavje"
+]
+},
+"obcy-nk-kustosija-2025": {
+"plik": "NK Kustosija 2025.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Kustosija_2025.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Kustošija"
+],
+"q": [
+"Q16110505"
+],
+"nazwy": [
+"NK Kustošija"
 ]
 },
 "obcy-nk-lucko-zagreb": {
@@ -21482,6 +24464,22 @@
 "nazwy": [
 "NK(FC) Neretvanac Opuzen",
 "NK Neretvanac Opuzen"
+]
+},
+"obcy-nk-novigrad-logo": {
+"plik": "NK Novigrad logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Novigrad_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Novigrad"
+],
+"q": [
+"Q12637744"
+],
+"nazwy": [
+"NK Novigrad"
 ]
 },
 "obcy-nk-radomlje": {
@@ -21552,6 +24550,23 @@
 "NK Solin"
 ]
 },
+"obcy-nk-tabor-sezana-logo": {
+"plik": "NK Tabor Sežana logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Tabor_Se%C5%BEana_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Tabor Sežana"
+],
+"q": [
+"Q6592551"
+],
+"nazwy": [
+"NK Tabor Sežana",
+"MND Tabor Sežana"
+]
+},
 "obcy-nk-triglav-kranj": {
 "plik": "NK Triglav Kranj.svg",
 "wiki": "en",
@@ -21598,6 +24613,54 @@
 "Q16958147"
 ],
 "nazwy": []
+},
+"obcy-nk-vitez-logo": {
+"plik": "NK Vitez logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Vitez_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Vitez"
+],
+"q": [
+"Q1552445"
+],
+"nazwy": [
+"NK Vitez"
+]
+},
+"obcy-nk-zadar-logo": {
+"plik": "NK Zadar logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Zadar_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Zadar"
+],
+"q": [
+"Q738427"
+],
+"nazwy": [
+"NK Zadar"
+]
+},
+"obcy-nk-zagreb": {
+"plik": "NK Zagreb.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:NK_Zagreb.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"NK Zagreb"
+],
+"q": [
+"Q462411"
+],
+"nazwy": [
+"NK Zagreb"
+]
 },
 "obcy-nkanafclogo": {
 "plik": "NkanaFclogo.png",
@@ -21779,6 +24842,24 @@
 "Northwood F.C."
 ]
 },
+"obcy-novara-fc-crest": {
+"plik": "Novara FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Novara_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Novara FC"
+],
+"q": [
+"Q8416"
+],
+"nazwy": [
+"Novara Calcio",
+"Novara F.C.",
+"Novara FC"
+]
+},
 "obcy-nsingizini-hotspurs-official-green-linelogo-22-2023-design-0": {
 "plik": "Nsingizini Hotspurs Official green lineLogo 22 2023 Design 001.png",
 "wiki": "en",
@@ -21828,6 +24909,22 @@
 "National University"
 ]
 },
+"obcy-nuovo-pordenone-2024-fc-asd-crest": {
+"plik": "Nuovo Pordenone 2024 FC ASD crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Nuovo_Pordenone_2024_FC_ASD_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Nuovo Pordenone 2024 FC ASD"
+],
+"q": [
+"Q257078"
+],
+"nazwy": [
+"Pordenone Calcio"
+]
+},
 "obcy-nyasa-big-bullets-fc-logo": {
 "plik": "Nyasa Big Bullets FC logo.png",
 "wiki": "en",
@@ -21842,6 +24939,22 @@
 ],
 "nazwy": [
 "Nyasa Big Bullets"
+]
+},
+"obcy-nyiregyhaza-spartacus-fc-logo": {
+"plik": "Nyíregyháza Spartacus FC logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Ny%C3%ADregyh%C3%A1za_Spartacus_FC_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Nyíregyháza Spartacus FC"
+],
+"q": [
+"Q1051340"
+],
+"nazwy": [
+"Nyíregyháza Spartacus FC"
 ]
 },
 "obcy-o-elvas-c-a-d-logo": {
@@ -21956,6 +25069,22 @@
 ],
 "nazwy": [
 "Spartak Pleven"
+]
+},
+"obcy-official-fc-zimbru-logo": {
+"plik": "Official FC Zimbru logo.jpg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Official_FC_Zimbru_logo.jpg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Zimbru-2 Chișinău"
+],
+"q": [
+"Q12175012"
+],
+"nazwy": [
+"FC Zimbru-2 Chișinău"
 ]
 },
 "obcy-official-logo-of-rahmatganj-mfs": {
@@ -22416,6 +25545,23 @@
 "Ourense CF"
 ]
 },
+"obcy-oxford-united-fc-logo": {
+"plik": "Oxford United FC logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Oxford_United_FC_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Oxford United F.C."
+],
+"q": [
+"Q48946"
+],
+"nazwy": [
+"Oxford United F.C.",
+"Oxford United FC"
+]
+},
 "obcy-pachuca-tuzos-logo": {
 "plik": "Pachuca Tuzos logo.svg",
 "wiki": "en",
@@ -22618,6 +25764,24 @@
 "PanSa East F.C."
 ]
 },
+"obcy-panseraikos-new-emblem": {
+"plik": "Panseraikos new emblem.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Panseraikos_new_emblem.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Panserraikos F.C."
+],
+"q": [
+"Q1417287"
+],
+"nazwy": [
+"Panserraikos F.C.",
+"MGS Panserraikos",
+"Panserraikos"
+]
+},
 "obcy-panthere-sportive-du-nde-fc-new-logo": {
 "plik": "Panthère Sportive du Ndé FC new logo.png",
 "wiki": "en",
@@ -22749,6 +25913,22 @@
 ],
 "nazwy": [
 "Partick Thistle F.C."
+]
+},
+"obcy-pas-lamia-1964-logo": {
+"plik": "PAS Lamia 1964 logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:PAS_Lamia_1964_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"PAS Lamia 1964"
+],
+"q": [
+"Q6481836"
+],
+"nazwy": [
+"PAS Lamia 1964"
 ]
 },
 "obcy-pau-fc-logo": {
@@ -23212,6 +26392,39 @@
 "Pittsburgh Riverhounds SC"
 ]
 },
+"obcy-platanias-fc-logo": {
+"plik": "Platanias FC logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Platanias_FC_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Platanias F.C."
+],
+"q": [
+"Q24474"
+],
+"nazwy": [
+"AO Platania Chanion",
+"Platanias F.C."
+]
+},
+"obcy-plymouth-argyle-f-c-logo": {
+"plik": "Plymouth Argyle F.C. logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Plymouth_Argyle_F.C._logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Plymouth Argyle F.C."
+],
+"q": [
+"Q48947"
+],
+"nazwy": [
+"Plymouth Argyle F.C."
+]
+},
 "obcy-png-hekari-logo": {
 "plik": "PNG Hekari Logo.png",
 "wiki": "en",
@@ -23227,6 +26440,24 @@
 "nazwy": [
 "Hekari United",
 "PNG Hekari"
+]
+},
+"obcy-pofc-botev-vratsa-logo": {
+"plik": "POFC Botev Vratsa logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:POFC_Botev_Vratsa_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"POFC Botev Vratsa"
+],
+"q": [
+"Q634701"
+],
+"nazwy": [
+"POFC Botev Vratsa",
+"Botew Wraca",
+"Botev Vratsa"
 ]
 },
 "obcy-pohang-steelers-emblem-5-stars": {
@@ -23323,6 +26554,22 @@
 "Ponce FC"
 ]
 },
+"obcy-pontevedra-cf-logo": {
+"plik": "Pontevedra CF logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Pontevedra_CF_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Pontevedra CF"
+],
+"q": [
+"Q849271"
+],
+"nazwy": [
+"Pontevedra CF"
+]
+},
 "obcy-popo-fc-logo": {
 "plik": "POPO FC Logo.png",
 "wiki": "en",
@@ -23388,6 +26635,23 @@
 "Port Vale",
 "Port Vale F.C.",
 "Port Vale FC"
+]
+},
+"obcy-portimonense-sporting-clube-logo": {
+"plik": "Portimonense Sporting Clube logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Portimonense_Sporting_Clube_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Portimonense S.C."
+],
+"q": [
+"Q621120"
+],
+"nazwy": [
+"Portimonense SC",
+"Portimonense"
 ]
 },
 "obcy-portland-hearts-of-pine-logo": {
@@ -24000,6 +27264,23 @@
 "RC Kadiogo"
 ]
 },
+"obcy-raith-rovers-fc-crest": {
+"plik": "Raith Rovers FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Raith_Rovers_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Raith Rovers F.C."
+],
+"q": [
+"Q1046939"
+],
+"nazwy": [
+"Raith Rovers F.C.",
+"Raith Rovers FC"
+]
+},
 "obcy-raja-ca-logo": {
 "plik": "Raja CA logo.png",
 "wiki": "en",
@@ -24031,6 +27312,22 @@
 ],
 "nazwy": [
 "Rakhine United"
+]
+},
+"obcy-ramathasharonlogo": {
+"plik": "RamatHaSharonLogo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:RamatHaSharonLogo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Hapoel Nir Ramat HaSharon F.C."
+],
+"q": [
+"Q1118683"
+],
+"nazwy": [
+"Hapoel Nir Ramat HaSharon F.C."
 ]
 },
 "obcy-rangers-fc": {
@@ -24083,6 +27380,22 @@
 ],
 "nazwy": [
 "Ratchaburi"
+]
+},
+"obcy-raufoss-il-logo": {
+"plik": "Raufoss IL logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Raufoss_IL_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Raufoss IL"
+],
+"q": [
+"Q630890"
+],
+"nazwy": [
+"Raufoss IL"
 ]
 },
 "obcy-ravshan-kulob-logo": {
@@ -24169,6 +27482,24 @@
 "RC Celta Fortuna"
 ]
 },
+"obcy-rc-deportivo-a-coruna-logo-2026": {
+"plik": "RC Deportivo A Coruña logo 2026.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:RC_Deportivo_A_Coru%C3%B1a_logo_2026.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Deportivo de A Coruña",
+"Deportivo Fabril"
+],
+"q": [
+"Q8760",
+"Q1705764"
+],
+"nazwy": [
+"Deportivo Fabril"
+]
+},
 "obcy-rca-zemamra-logo": {
 "plik": "RCA Zemamra logo.svg",
 "wiki": "en",
@@ -24199,6 +27530,22 @@
 ],
 "nazwy": [
 "Real Ávila CF"
+]
+},
+"obcy-real-balompedica-linense": {
+"plik": "Real Balompédica Linense.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Real_Balomp%C3%A9dica_Linense.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Real Balompédica Linense"
+],
+"q": [
+"Q985272"
+],
+"nazwy": [
+"Real Balompédica Linense"
 ]
 },
 "obcy-real-cd-espana": {
@@ -24376,6 +27723,24 @@
 "Sporting de Gijón B"
 ]
 },
+"obcy-real-union-logo": {
+"plik": "Real Unión logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Real_Uni%C3%B3n_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Real Unión"
+],
+"q": [
+"Q726810"
+],
+"nazwy": [
+"Real Unión",
+"Real Unión Irún",
+"Real Unión Club de Irún"
+]
+},
 "obcy-real-valladolid-cf-crest": {
 "plik": "Real Valladolid CF crest.svg",
 "wiki": "en",
@@ -24394,6 +27759,24 @@
 "Real Valladolid B",
 "Real Valladolid Promesas",
 "Valladolid B"
+]
+},
+"obcy-real-zaragoza-logo": {
+"plik": "Real Zaragoza logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Real_Zaragoza_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Real Zaragoza",
+"Deportivo Aragón"
+],
+"q": [
+"Q10308",
+"Q741695"
+],
+"nazwy": [
+"Deportivo Aragón"
 ]
 },
 "obcy-rebels-fc": {
@@ -24510,6 +27893,22 @@
 "Rewa"
 ]
 },
+"obcy-rfc-liege-logo": {
+"plik": "RFC Liège logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:RFC_Li%C3%A8ge_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"RFC Liège"
+],
+"q": [
+"Q1347229"
+],
+"nazwy": [
+"RFC Liège"
+]
+},
 "obcy-rfc-seraing-1922-logo": {
 "plik": "RFC Seraing (1922) logo.svg",
 "wiki": "en",
@@ -24525,6 +27924,25 @@
 "nazwy": [
 "Seraing",
 "RFC Seraing"
+]
+},
+"obcy-rfk-graficar-beograd-logo": {
+"plik": "RFK Grafičar Beograd logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:RFK_Grafi%C4%8Dar_Beograd_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"RFK Grafičar Beograd"
+],
+"q": [
+"Q3063273"
+],
+"nazwy": [
+"RFK Grafičar Beograd",
+"FK Grafičar Beograd",
+"RFK Grafičar Belgrad",
+"FK Grafičar (Belgrad)"
 ]
 },
 "obcy-richards-bay-f-c-logo": {
@@ -24624,6 +28042,23 @@
 ],
 "nazwy": [
 "Rimyongsu"
+]
+},
+"obcy-ripensia-timisoara-logo": {
+"plik": "Ripensia Timisoara logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Ripensia_Timisoara_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Ripensia Timișoara"
+],
+"q": [
+"Q186448"
+],
+"nazwy": [
+"Ripensia Timișoara",
+"FC Ripensia Timișoara"
 ]
 },
 "obcy-riyadi-abbasiyah-logo": {
@@ -25063,6 +28498,41 @@
 "Ryomyong"
 ]
 },
+"obcy-s-c-covilha-logo": {
+"plik": "S.C. Covilhã logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:S.C._Covilh%C3%A3_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"S.C. Covilhã"
+],
+"q": [
+"Q1891367"
+],
+"nazwy": [
+"S.C. Covilhã",
+"Sporting da Covilhã"
+]
+},
+"obcy-s-c-farense-logo": {
+"plik": "S.C. Farense logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:S.C._Farense_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"S.C. Farense"
+],
+"q": [
+"Q744353"
+],
+"nazwy": [
+"S.C. Farense",
+"SC Farense",
+"Farense"
+]
+},
 "obcy-s-d-aucas": {
 "plik": "S.D. Aucas.svg",
 "wiki": "en",
@@ -25261,6 +28731,22 @@
 "San Diego FC Academy"
 ]
 },
+"obcy-san-fernando-cd": {
+"plik": "San Fernando CD.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:San_Fernando_CD.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"San Fernando CD"
+],
+"q": [
+"Q847077"
+],
+"nazwy": [
+"San Fernando CD"
+]
+},
 "obcy-san-francisco-fc-panama": {
 "plik": "San Francisco FC (Panama).svg",
 "wiki": "en",
@@ -25297,6 +28783,24 @@
 "San Jose Earthquakes Academy"
 ]
 },
+"obcy-san-marino-calcio-logo": {
+"plik": "San Marino Calcio logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:San_Marino_Calcio_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"San Marino Calcio"
+],
+"q": [
+"Q742685"
+],
+"nazwy": [
+"San Marino Calcio",
+"A.S.D. Victor San Marino",
+"ASD Victor San Marino"
+]
+},
 "obcy-sandefjord-fotball-logo": {
 "plik": "Sandefjord Fotball logo.svg",
 "wiki": "en",
@@ -25329,6 +28833,23 @@
 ],
 "nazwy": [
 "Sandhurst Town"
+]
+},
+"obcy-sandnes-ulf-logo": {
+"plik": "Sandnes Ulf logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Sandnes_Ulf_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Sandnes Ulf"
+],
+"q": [
+"Q645229"
+],
+"nazwy": [
+"Sandnes Ulf",
+"Sandnes Ulf 2"
 ]
 },
 "obcy-sandvikens-if-logo": {
@@ -25378,6 +28899,22 @@
 ],
 "nazwy": [
 "Sankata"
+]
+},
+"obcy-sanliurfaspor": {
+"plik": "Sanliurfaspor.gif",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Sanliurfaspor.gif",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Şanlıurfaspor"
+],
+"q": [
+"Q388487"
+],
+"nazwy": [
+"Şanlıurfaspor"
 ]
 },
 "obcy-santa-tecla-fc": {
@@ -25443,6 +28980,22 @@
 ],
 "nazwy": [
 "Santiago Wanderers"
+]
+},
+"obcy-santos-fc-jamaica": {
+"plik": "Santos FC Jamaica.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Santos_FC_Jamaica.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Santos F.C. (Jamaica)"
+],
+"q": [
+"Q7420611"
+],
+"nazwy": [
+"Santos F.C."
 ]
 },
 "obcy-santos-futebol-clube-logo-with-two-stars-and-a-golden-crown": {
@@ -25663,6 +29216,23 @@
 "Kiyovu Sports"
 ]
 },
+"obcy-sc-mika": {
+"plik": "SC Mika.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:SC_Mika.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"FC Mika"
+],
+"q": [
+"Q584440"
+],
+"nazwy": [
+"FC Mika",
+"Mika Erywań"
+]
+},
 "obcy-sc-mirandela-logo": {
 "plik": "SC Mirandela logo.svg",
 "wiki": "en",
@@ -25678,6 +29248,23 @@
 "nazwy": [
 "Mirandela",
 "SC Mirandela"
+]
+},
+"obcy-sc-olhanense": {
+"plik": "SC Olhanense.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:SC_Olhanense.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"S.C. Olhanense"
+],
+"q": [
+"Q621259"
+],
+"nazwy": [
+"SC Olhanense",
+"S.C. Olhanense"
 ]
 },
 "obcy-sc-telstar-logo": {
@@ -25811,6 +29398,22 @@
 "Scottland"
 ]
 },
+"obcy-sd-amorebieta-logo": {
+"plik": "SD Amorebieta logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:SD_Amorebieta_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"SD Amorebieta"
+],
+"q": [
+"Q515516"
+],
+"nazwy": [
+"SD Amorebieta"
+]
+},
 "obcy-sd-compostela-logo": {
 "plik": "SD Compostela logo.svg",
 "wiki": "en",
@@ -25843,6 +29446,22 @@
 "SD Eibar"
 ]
 },
+"obcy-sd-logrones": {
+"plik": "SD Logroñés.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:SD_Logro%C3%B1%C3%A9s.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"SD Logroñés"
+],
+"q": [
+"Q847105"
+],
+"nazwy": [
+"SD Logroñés"
+]
+},
 "obcy-sd-ponferradina-emblem": {
 "plik": "SD Ponferradina emblem.svg",
 "wiki": "en",
@@ -25858,20 +29477,6 @@
 "nazwy": [
 "Ponferradina",
 "SD Ponferradina"
-]
-},
-"obcy-sdb-134105": {
-"plik": "https://r2.thesportsdb.com/images/media/team/badge/iwio2w1626201723.png",
-"wiki": "thesportsdb.com",
-"opis": "https://www.thesportsdb.com/team/134105",
-"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
-"nonfree": true,
-"artykuly": [
-"thesportsdb:134105 Olhanense (Portugal, Taca de Portugal)"
-],
-"q": [],
-"nazwy": [
-"SC Olhanense"
 ]
 },
 "obcy-sdb-134475": {
@@ -25986,34 +29591,6 @@
 "UD Ibiza"
 ]
 },
-"obcy-sdb-137754": {
-"plik": "https://r2.thesportsdb.com/images/media/team/badge/9ef43k1690954396.png",
-"wiki": "thesportsdb.com",
-"opis": "https://www.thesportsdb.com/team/137754",
-"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
-"nonfree": true,
-"artykuly": [
-"thesportsdb:137754 Marbella (Spain, Spanish Segunda RFEF Group 4)"
-],
-"q": [],
-"nazwy": [
-"Marbella FC"
-]
-},
-"obcy-sdb-138076": {
-"plik": "https://r2.thesportsdb.com/images/media/team/badge/iy1sn51579467152.png",
-"wiki": "thesportsdb.com",
-"opis": "https://www.thesportsdb.com/team/138076",
-"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
-"nonfree": true,
-"artykuly": [
-"thesportsdb:138076 Podgorica (Montenegro, Montenegrin Second League)"
-],
-"q": [],
-"nazwy": [
-"FK Podgorica"
-]
-},
 "obcy-sdb-138295": {
 "plik": "https://r2.thesportsdb.com/images/media/team/badge/uv7z921579989369.png",
 "wiki": "thesportsdb.com",
@@ -26056,20 +29633,6 @@
 "Ruh Lviv"
 ]
 },
-"obcy-sdb-138853": {
-"plik": "https://r2.thesportsdb.com/images/media/team/badge/0a09qc1690493592.png",
-"wiki": "thesportsdb.com",
-"opis": "https://www.thesportsdb.com/team/138853",
-"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
-"nonfree": true,
-"artykuly": [
-"thesportsdb:138853 Farense (Portugal, Portuguese LigaPro)"
-],
-"q": [],
-"nazwy": [
-"SC Farense"
-]
-},
 "obcy-sdb-138930": {
 "plik": "https://r2.thesportsdb.com/images/media/team/badge/cbjteh1730928843.png",
 "wiki": "thesportsdb.com",
@@ -26084,34 +29647,6 @@
 "Csikszereda"
 ]
 },
-"obcy-sdb-138933": {
-"plik": "https://r2.thesportsdb.com/images/media/team/badge/sl5sym1580765165.png",
-"wiki": "thesportsdb.com",
-"opis": "https://www.thesportsdb.com/team/138933",
-"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
-"nonfree": true,
-"artykuly": [
-"thesportsdb:138933 Ripensia Timisoara (Romania, _No League Soccer)"
-],
-"q": [],
-"nazwy": [
-"Ripensia Timișoara"
-]
-},
-"obcy-sdb-138939": {
-"plik": "https://r2.thesportsdb.com/images/media/team/badge/5uv4ni1657195692.png",
-"wiki": "thesportsdb.com",
-"opis": "https://www.thesportsdb.com/team/138939",
-"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
-"nonfree": true,
-"artykuly": [
-"thesportsdb:138939 Boluspor (Turkey, Turkish 1 Lig)"
-],
-"q": [],
-"nazwy": [
-"Boluspor"
-]
-},
 "obcy-sdb-138951": {
 "plik": "https://r2.thesportsdb.com/images/media/team/badge/ivoq4l1679510278.png",
 "wiki": "thesportsdb.com",
@@ -26124,20 +29659,6 @@
 "q": [],
 "nazwy": [
 "Çorum"
-]
-},
-"obcy-sdb-138970": {
-"plik": "https://r2.thesportsdb.com/images/media/team/badge/e4ynam1580904361.png",
-"wiki": "thesportsdb.com",
-"opis": "https://www.thesportsdb.com/team/138970",
-"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
-"nonfree": true,
-"artykuly": [
-"thesportsdb:138970 Bandırmaspor (Turkey, Turkish 1 Lig)"
-],
-"q": [],
-"nazwy": [
-"Bandırmaspor"
 ]
 },
 "obcy-sdb-138974": {
@@ -26324,20 +29845,6 @@
 "Eskhata"
 ]
 },
-"obcy-sdb-140497": {
-"plik": "https://r2.thesportsdb.com/images/media/team/badge/4f60su1639481382.png",
-"wiki": "thesportsdb.com",
-"opis": "https://www.thesportsdb.com/team/140497",
-"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
-"nonfree": true,
-"artykuly": [
-"thesportsdb:140497 Alcoyano (Spain, Spanish Segunda Federación Group 3)"
-],
-"q": [],
-"nazwy": [
-"CD Alcoyano"
-]
-},
 "obcy-sdb-140643": {
 "plik": "https://r2.thesportsdb.com/images/media/team/badge/hnv7fi1784829453.png",
 "wiki": "thesportsdb.com",
@@ -26521,20 +30028,6 @@
 "Aubagne"
 ]
 },
-"obcy-sdb-143382": {
-"plik": "https://r2.thesportsdb.com/images/media/team/badge/3k2pot1783788506.png",
-"wiki": "thesportsdb.com",
-"opis": "https://www.thesportsdb.com/team/143382",
-"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
-"nonfree": true,
-"artykuly": [
-"thesportsdb:143382 Serikspor (Turkey, Turkish 2 Lig)"
-],
-"q": [],
-"nazwy": [
-"Serikspor"
-]
-},
 "obcy-sdb-143536": {
 "plik": "https://r2.thesportsdb.com/images/media/team/badge/wgmllf1629159139.png",
 "wiki": "thesportsdb.com",
@@ -26603,20 +30096,6 @@
 "q": [],
 "nazwy": [
 "Newroz"
-]
-},
-"obcy-sdb-144246": {
-"plik": "https://r2.thesportsdb.com/images/media/team/badge/asdjgc1733549950.png",
-"wiki": "thesportsdb.com",
-"opis": "https://www.thesportsdb.com/team/144246",
-"licencja": "logotyp klubu (znak towarowy) — TheSportsDB",
-"nonfree": true,
-"artykuly": [
-"thesportsdb:144246 Eldense (Spain, Spanish La Liga 2)"
-],
-"q": [],
-"nazwy": [
-"CD Eldense"
 ]
 },
 "obcy-sdb-144736": {
@@ -27836,6 +31315,38 @@
 "Sepahan Isfahan"
 ]
 },
+"obcy-serikspor-logo": {
+"plik": "Serikspor logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Serikspor_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Serikspor"
+],
+"q": [
+"Q61073910"
+],
+"nazwy": [
+"Serikspor"
+]
+},
+"obcy-sestao-river-club-logo": {
+"plik": "Sestao River Club logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Sestao_River_Club_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Sestao River Club"
+],
+"q": [
+"Q579901"
+],
+"nazwy": [
+"Sestao River Club"
+]
+},
 "obcy-setra-club": {
 "plik": "Setra Club.png",
 "wiki": "en",
@@ -28246,6 +31757,22 @@
 "Studenti ILFK Tirana"
 ]
 },
+"obcy-shonan-bellmare-logo": {
+"plik": "Shonan Bellmare logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Shonan_Bellmare_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Shonan Bellmare"
+],
+"q": [
+"Q692856"
+],
+"nazwy": [
+"Shonan Bellmare"
+]
+},
 "obcy-shrewsbury-town-f-c-logo": {
 "plik": "Shrewsbury Town F.C. logo.svg",
 "wiki": "en",
@@ -28464,6 +31991,22 @@
 "ŠKF Sereď"
 ]
 },
+"obcy-skive-ik-logo": {
+"plik": "Skive IK logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Skive_IK_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Skive IK"
+],
+"q": [
+"Q1036992"
+],
+"nazwy": [
+"Skive IK"
+]
+},
 "obcy-skra-czestochowa-crest": {
 "plik": "Skra Częstochowa crest.svg",
 "wiki": "en",
@@ -28614,6 +32157,22 @@
 "SO Cholet"
 ]
 },
+"obcy-soccer-club-kuopio-futis-98": {
+"plik": "Soccer Club Kuopio Futis-98.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Soccer_Club_Kuopio_Futis-98.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"SC Kuopio Futis-98"
+],
+"q": [
+"Q7550299"
+],
+"nazwy": [
+"SC Kuopio Futis-98"
+]
+},
 "obcy-sociedade-esportiva-palmeiras-logo-1-red-star": {
 "plik": "Sociedade Esportiva Palmeiras logo (1 red star).svg",
 "wiki": "en",
@@ -28735,6 +32294,22 @@
 "Solar SC"
 ]
 },
+"obcy-solihull-moors-fc-crest": {
+"plik": "Solihull Moors FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Solihull_Moors_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Solihull Moors F.C."
+],
+"q": [
+"Q2975959"
+],
+"nazwy": [
+"Solihull Moors F.C."
+]
+},
 "obcy-solomon-warriors-fc": {
 "plik": "Solomon Warriors FC.png",
 "wiki": "en",
@@ -28782,6 +32357,22 @@
 ],
 "nazwy": [
 "Somerset Trojans"
+]
+},
+"obcy-soroksar-sc-logo": {
+"plik": "Soroksár SC logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Soroks%C3%A1r_SC_logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Soroksár SC"
+],
+"q": [
+"Q1290413"
+],
+"nazwy": [
+"Soroksár SC"
 ]
 },
 "obcy-sorrento-fc-logo": {
@@ -28912,6 +32503,22 @@
 "Southern Strikers"
 ]
 },
+"obcy-southport-fc-crest": {
+"plik": "Southport FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Southport_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Southport F.C."
+],
+"q": [
+"Q18525"
+],
+"nazwy": [
+"Southport F.C."
+]
+},
 "obcy-sp-falcons": {
 "plik": "SP Falcons.png",
 "wiki": "en",
@@ -28926,6 +32533,24 @@
 ],
 "nazwy": [
 "SP Falcons"
+]
+},
+"obcy-spal-ferrara": {
+"plik": "SPAL Ferrara.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:SPAL_Ferrara.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Ars et Labor Ferrara Calcio"
+],
+"q": [
+"Q13385"
+],
+"nazwy": [
+"SPAL",
+"S.P.A.L.",
+"S.P.A.L. 2013"
 ]
 },
 "obcy-sparta-rotterdam-logo": {
@@ -29231,6 +32856,22 @@
 "Greuther Fürth",
 "SpVgg Greuther Fürth",
 "SpVgg Greuther Fürth II"
+]
+},
+"obcy-spvgg-unterhaching-logo": {
+"plik": "SpVgg Unterhaching logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:SpVgg_Unterhaching_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"SpVgg Unterhaching"
+],
+"q": [
+"Q158121"
+],
+"nazwy": [
+"SpVgg Unterhaching"
 ]
 },
 "obcy-squires-gate-fc-logo": {
@@ -29582,6 +33223,22 @@
 "Stellenbosch F.C."
 ]
 },
+"obcy-stema-concordia": {
+"plik": "Stema Concordia.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Stema_Concordia.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"CS Concordia Chiajna"
+],
+"q": [
+"Q1024463"
+],
+"nazwy": [
+"CS Concordia Chiajna"
+]
+},
 "obcy-steve-biko-fc-logo": {
 "plik": "Steve Biko FC (logo).png",
 "wiki": "en",
@@ -29597,6 +33254,22 @@
 "nazwy": [
 "Steve Biko",
 "Steve Biko FC"
+]
+},
+"obcy-stirling-albion-fc-crest": {
+"plik": "Stirling Albion FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Stirling_Albion_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Stirling Albion F.C."
+],
+"q": [
+"Q282126"
+],
+"nazwy": [
+"Stirling Albion F.C."
 ]
 },
 "obcy-stk-samorin": {
@@ -29650,6 +33323,37 @@
 "Stocksbridge Park Steels F.C."
 ]
 },
+"obcy-str-msgodset-if-logo": {
+"plik": "Strømsgodset IF logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Str%C3%B8msgodset_IF_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Strømsgodset Toppfotball"
+],
+"q": [
+"Q7482049"
+],
+"nazwy": []
+},
+"obcy-strommen-if-logo": {
+"plik": "Strommen IF logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Strommen_IF_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Strømmen IF"
+],
+"q": [
+"Q222074"
+],
+"nazwy": [
+"Strømmen IF",
+"Strømmen IF 2"
+]
+},
 "obcy-strykers-fc": {
 "plik": "Strykers FC.png",
 "wiki": "en",
@@ -29664,6 +33368,22 @@
 ],
 "nazwy": [
 "Bank of Guam Strykers FC"
+]
+},
+"obcy-stuttgarter-kickers-logo": {
+"plik": "Stuttgarter Kickers Logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Stuttgarter_Kickers_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Stuttgarter Kickers"
+],
+"q": [
+"Q170105"
+],
+"nazwy": [
+"Stuttgarter Kickers"
 ]
 },
 "obcy-sudeva-delhi-fc": {
@@ -29875,6 +33595,38 @@
 "SV Höngg"
 ]
 },
+"obcy-sv-horn-logo": {
+"plik": "SV Horn logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:SV_Horn_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"SV Horn"
+],
+"q": [
+"Q689889"
+],
+"nazwy": [
+"SV Horn"
+]
+},
+"obcy-sv-lafnitz": {
+"plik": "SV Lafnitz.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:SV_Lafnitz.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"SV Lafnitz"
+],
+"q": [
+"Q15137936"
+],
+"nazwy": [
+"SV Lafnitz"
+]
+},
 "obcy-sv-leo-victor": {
 "plik": "SV Leo Victor.svg",
 "wiki": "en",
@@ -29889,6 +33641,22 @@
 ],
 "nazwy": [
 "Leo Victor"
+]
+},
+"obcy-sv-meppen-logo-2022": {
+"plik": "SV Meppen Logo 2022.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:SV_Meppen_Logo_2022.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"SV Meppen"
+],
+"q": [
+"Q819400"
+],
+"nazwy": [
+"SV Meppen"
 ]
 },
 "obcy-sv-muttenz": {
@@ -30190,6 +33958,22 @@
 "Hanoi FC"
 ]
 },
+"obcy-tacoma-defiance-primary-logo": {
+"plik": "Tacoma Defiance primary logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Tacoma_Defiance_primary_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Tacoma Defiance"
+],
+"q": [
+"Q18378129"
+],
+"nazwy": [
+"Tacoma Defiance"
+]
+},
 "obcy-tacoma-stars-masl-logo": {
 "plik": "Tacoma stars masl logo.svg",
 "wiki": "en",
@@ -30450,6 +34234,23 @@
 "Tavua"
 ]
 },
+"obcy-tb-tvoroyri-logo": {
+"plik": "TB Tvoroyri Logo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:TB_Tvoroyri_Logo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Tvøroyrar Bóltfelag"
+],
+"q": [
+"Q778858"
+],
+"nazwy": [
+"Tvøroyrar Bóltfelag",
+"TB Tvøroyri"
+]
+},
 "obcy-tema-youth": {
 "plik": "Tema Youth.jpg",
 "wiki": "en",
@@ -30545,6 +34346,24 @@
 "nazwy": [
 "Terengganu",
 "Terengganu FC"
+]
+},
+"obcy-ternana-calcio-crest": {
+"plik": "Ternana Calcio crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Ternana_Calcio_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Nuova Ternana 1925"
+],
+"q": [
+"Q8623"
+],
+"nazwy": [
+"Ternana Calcio",
+"Ternana Unicusano Calcio",
+"Nuova Ternana 1925"
 ]
 },
 "obcy-than-quang-ninh-fc-logo": {
@@ -30796,6 +34615,23 @@
 "Tolima"
 ]
 },
+"obcy-top-oss-logo": {
+"plik": "TOP Oss logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:TOP_Oss_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"TOP Oss"
+],
+"q": [
+"Q1149034"
+],
+"nazwy": [
+"TOP Oss",
+"FC Oss"
+]
+},
 "obcy-tormenta-fc-logo": {
 "plik": "Tormenta FC logo.svg",
 "wiki": "en",
@@ -30998,6 +34834,22 @@
 "Trelleborg"
 ]
 },
+"obcy-tromsdalen-uil-logo": {
+"plik": "Tromsdalen UIL logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Tromsdalen_UIL_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Tromsdalen UIL"
+],
+"q": [
+"Q2705645"
+],
+"nazwy": [
+"Tromsdalen UIL"
+]
+},
 "obcy-ts-galaxy": {
 "plik": "TS Galaxy.png",
 "wiki": "en",
@@ -31012,6 +34864,27 @@
 ],
 "nazwy": [
 "TS Galaxy"
+]
+},
+"obcy-tsv-1860-munchen": {
+"plik": "TSV 1860 München.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:TSV_1860_M%C3%BCnchen.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"TSV 1860 Munich"
+],
+"q": [
+"Q131603"
+],
+"nazwy": [
+"TSV 1860 Munich",
+"TSV 1860 Munich II",
+"TSV 1860 Monachium",
+"TSV 1860 München II",
+"TSV München von 1860",
+"TSV 1860 Monachium II"
 ]
 },
 "obcy-tsv-havelse-logo": {
@@ -31094,6 +34967,22 @@
 "Tupapa Maraerenga"
 ]
 },
+"obcy-turkgucu-munchen-logo": {
+"plik": "Türkgücü München Logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:T%C3%BCrkg%C3%BCc%C3%BC_M%C3%BCnchen_Logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Türkgücü München"
+],
+"q": [
+"Q53410120"
+],
+"nazwy": [
+"Türkgücü München"
+]
+},
 "obcy-tus-esens-logo": {
 "plik": "TuS Esens Logo.png",
 "wiki": "en",
@@ -31156,6 +35045,23 @@
 ],
 "nazwy": [
 "Tusker"
+]
+},
+"obcy-u-d-vilafranquense": {
+"plik": "U.D. Vilafranquense.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:U.D._Vilafranquense.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"U.D. Vilafranquense"
+],
+"q": [
+"Q3551877"
+],
+"nazwy": [
+"UD Vilafranquense",
+"U.D. Vilafranquense"
 ]
 },
 "obcy-ub-conquense-logo": {
@@ -31238,6 +35144,22 @@
 ],
 "nazwy": []
 },
+"obcy-ud-alzira": {
+"plik": "UD Alzira.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:UD_Alzira.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"UD Alzira"
+],
+"q": [
+"Q1091462"
+],
+"nazwy": [
+"UD Alzira"
+]
+},
 "obcy-ud-las-palmas-logo": {
 "plik": "UD Las Palmas logo.svg",
 "wiki": "en",
@@ -31272,6 +35194,38 @@
 "UD Logroñés"
 ]
 },
+"obcy-ud-melilla-escudo": {
+"plik": "UD Melilla escudo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:UD_Melilla_escudo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"UD Melilla"
+],
+"q": [
+"Q680336"
+],
+"nazwy": [
+"UD Melilla"
+]
+},
+"obcy-ud-san-sebastian-de-los-reyes-logo": {
+"plik": "UD San Sebastián de los Reyes logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:UD_San_Sebasti%C3%A1n_de_los_Reyes_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"UD San Sebastián de los Reyes"
+],
+"q": [
+"Q2054565"
+],
+"nazwy": [
+"UD San Sebastián de los Reyes"
+]
+},
 "obcy-ud-socuellamos": {
 "plik": "UD Socuéllamos.png",
 "wiki": "en",
@@ -31302,6 +35256,40 @@
 ],
 "nazwy": [
 "UD Songo"
+]
+},
+"obcy-ue-cornella-crest": {
+"plik": "UE Cornella crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:UE_Cornella_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"UE Cornellà"
+],
+"q": [
+"Q765016"
+],
+"nazwy": [
+"UE Cornellá",
+"UE Cornellà"
+]
+},
+"obcy-ue-lleida-escudo": {
+"plik": "UE Lleida escudo.png",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:UE_Lleida_escudo.png",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"UE Lleida"
+],
+"q": [
+"Q837218"
+],
+"nazwy": [
+"UE Lleida",
+"U.E. Lleida"
 ]
 },
 "obcy-ue-olot-logo": {
@@ -44772,6 +48760,23 @@
 "Ulinzi Stars"
 ]
 },
+"obcy-ull-kisa-il-logo": {
+"plik": "Ull-Kisa IL logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Ull-Kisa_IL_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Ullensaker/Kisa IL"
+],
+"q": [
+"Q1780819"
+],
+"nazwy": [
+"Ullensaker/Kisa IL",
+"Ull/Kisa"
+]
+},
 "obcy-ulsan-hyundai-fc": {
 "plik": "Ulsan Hyundai FC.svg",
 "wiki": "en",
@@ -45019,6 +49024,39 @@
 "Urawa Red Diamonds"
 ]
 },
+"obcy-us-avellino": {
+"plik": "US Avellino.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:US_Avellino.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"US Avellino 1912"
+],
+"q": [
+"Q298217"
+],
+"nazwy": [
+"US Avellino",
+"US Avellino 1912"
+]
+},
+"obcy-us-avranches-logo": {
+"plik": "US Avranches logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:US_Avranches_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"US Avranches"
+],
+"q": [
+"Q3550489"
+],
+"nazwy": [
+"US Avranches"
+]
+},
 "obcy-us-ben-guerdane-logo": {
 "plik": "US Ben Guerdane logo.png",
 "wiki": "en",
@@ -45213,6 +49251,24 @@
 "US Thionville Lusitanos"
 ]
 },
+"obcy-us-triestina-calcio-1918-crest": {
+"plik": "US Triestina Calcio 1918 crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:US_Triestina_Calcio_1918_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"US Triestina Calcio 1918"
+],
+"q": [
+"Q13381"
+],
+"nazwy": [
+"U.S. Triestina Calcio 1918",
+"US Triestina Calcio",
+"US Triestina Calcio 1918"
+]
+},
 "obcy-us-vibonese-calcio-logo": {
 "plik": "US Vibonese Calcio logo.svg",
 "wiki": "en",
@@ -45310,6 +49366,22 @@
 ],
 "nazwy": [
 "Uthai Thani"
+]
+},
+"obcy-utsiktens-bk-logo": {
+"plik": "Utsiktens BK logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Utsiktens_BK_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Utsiktens BK"
+],
+"q": [
+"Q7903261"
+],
+"nazwy": [
+"Utsiktens BK"
 ]
 },
 "obcy-uxbridge-f-c-logo": {
@@ -45650,6 +49722,22 @@
 "Vermont Green FC"
 ]
 },
+"obcy-vfl-bochum-logo": {
+"plik": "VfL Bochum logo.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:VfL_Bochum_logo.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"VfL Bochum"
+],
+"q": [
+"Q105861"
+],
+"nazwy": [
+"VfL Bochum II"
+]
+},
 "obcy-vfl-osnabrueck-logo-2021": {
 "plik": "VfL Osnabrueck Logo 2021–.svg",
 "wiki": "en",
@@ -45681,6 +49769,22 @@
 "nazwy": [
 "Victory Sports Club",
 "Victory"
+]
+},
+"obcy-vila-nova-logo-oficial": {
+"plik": "Vila Nova Logo Oficial.svg",
+"wiki": "en",
+"opis": "https://commons.wikimedia.org/wiki/File:Vila_Nova_Logo_Oficial.svg",
+"licencja": "Public domain",
+"nonfree": false,
+"artykuly": [
+"Vila Nova Futebol Clube"
+],
+"q": [
+"Q1513287"
+],
+"nazwy": [
+"Vila Nova Futebol Clube"
 ]
 },
 "obcy-village-superstars": {
@@ -46111,6 +50215,22 @@
 "WE United"
 ]
 },
+"obcy-wealdstone-fc-crest": {
+"plik": "Wealdstone FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Wealdstone_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Wealdstone F.C."
+],
+"q": [
+"Q9437"
+],
+"nazwy": [
+"Wealdstone F.C."
+]
+},
 "obcy-wellington-olympic-afc": {
 "plik": "Wellington Olympic AFC.jpg",
 "wiki": "en",
@@ -46125,6 +50245,23 @@
 ],
 "nazwy": [
 "Wellington Olympic"
+]
+},
+"obcy-wellington-phoenix-fc-logo": {
+"plik": "Wellington Phoenix FC logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Wellington_Phoenix_FC_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Wellington Phoenix FC"
+],
+"q": [
+"Q815890"
+],
+"nazwy": [
+"Wellington Phoenix FC Reserves",
+"Wellington Phoenix FC"
 ]
 },
 "obcy-welwalo-adigrat-university-fc": {
@@ -46751,6 +50888,23 @@
 "Yeelen Olympique"
 ]
 },
+"obcy-yeovil-town-fc-crest": {
+"plik": "Yeovil Town FC crest.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Yeovil_Town_FC_crest.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Yeovil Town F.C."
+],
+"q": [
+"Q19651"
+],
+"nazwy": [
+"Yeovil Town F.C.",
+"Yeovil Town FC"
+]
+},
 "obcy-yongin-fc-logo": {
 "plik": "Yongin FC logo.svg",
 "wiki": "en",
@@ -46765,6 +50919,22 @@
 ],
 "nazwy": [
 "Yongin FC"
+]
+},
+"obcy-york-city-fc": {
+"plik": "York City FC.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:York_City_FC.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"York City F.C."
+],
+"q": [
+"Q48954"
+],
+"nazwy": [
+"York City F.C."
 ]
 },
 "obcy-young-africans-sc-logo": {
@@ -46896,6 +51066,22 @@
 "nazwy": [
 "Zamalek",
 "Zamalek SC"
+]
+},
+"obcy-zamora-cf-logo": {
+"plik": "Zamora CF logo.svg",
+"wiki": "en",
+"opis": "https://en.wikipedia.org/wiki/File:Zamora_CF_logo.svg",
+"licencja": "Fair use",
+"nonfree": true,
+"artykuly": [
+"Zamora CF"
+],
+"q": [
+"Q544120"
+],
+"nazwy": [
+"Zamora CF"
 ]
 },
 "obcy-zanaco-fc": {

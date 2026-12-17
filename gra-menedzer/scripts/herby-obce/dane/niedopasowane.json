@@ -21,16 +21,6 @@
 "euro:kariery"
 ]
 },
-"1. FK Příbram": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "1. Göppinger SV": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -46,16 +36,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"1. SK Prostějov": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "1. Wiener Neustädter SC": {
@@ -102,14 +82,6 @@
 "euro:kariery"
 ]
 },
-"A. S. Cittadella": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "A.C. Castellana Calcio": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [],
@@ -147,13 +119,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"A.C. Perugia Calcio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
 ]
 },
 "A.C. Prato": {
@@ -226,14 +191,6 @@
 "spozaSwiata"
 ]
 },
-"A.D. Sanjoanense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "A.E. Sparti F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -249,23 +206,7 @@
 "spozaSwiata"
 ]
 },
-"A.F.C. Fylde": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "A.F.C. Sudbury": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"A.F.C. Telford United": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -296,14 +237,6 @@
 ]
 },
 "A.S. Cisco Calcio Roma": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"A.S. Cittadella": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -443,14 +376,6 @@
 "euro:kariery"
 ]
 },
-"A.S.D. Victor San Marino": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "A.S.D.C. Verbania": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -474,14 +399,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"AC Ajaccio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "AC Arles": {
@@ -513,13 +430,6 @@
 "kariery"
 ]
 },
-"AC Carpi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
 "AC Lumezzane": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -544,35 +454,12 @@
 "spozaSwiata"
 ]
 },
-"AC Oulu": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "AC Pavia 1911": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"AC Perugia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"swiat:kariery"
-]
-},
-"AC Perugia Calcio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
 ]
 },
 "AC Ponte San Pietro SSD": {
@@ -794,16 +681,6 @@
 "swiat:kariery"
 ]
 },
-"AE Prat": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "AE Zakakíou": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -895,14 +772,6 @@
 "spozaSwiata"
 ]
 },
-"AFC Fylde": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "AFC Nové Mesto nad Váhom": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -913,14 +782,6 @@
 ]
 },
 "AFC Progresul Spartac București": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"AFC Telford United": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -1098,16 +959,6 @@
 "kraje": [],
 "zr": [
 "kariery",
-"swiat:kariery"
-]
-},
-"AO Platania Chanion": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
 "swiat:kariery"
 ]
 },
@@ -1301,14 +1152,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"AS Cittadella": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "AS Cittadella 1973": {
@@ -1752,14 +1595,6 @@
 "spozaSwiata"
 ]
 },
-"ASD Victor San Marino": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "ASI Abengourou": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -1860,23 +1695,6 @@
 "kariery"
 ]
 },
-"AVS Futebol": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"AVS Futebol SAD": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "AZ Picerno": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -1894,14 +1712,6 @@
 },
 "AaB Aalborg": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Aarhus Fremad": {
-"powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
 "euro:kariery",
@@ -2111,24 +1921,6 @@
 "spozaSwiata"
 ]
 },
-"Accrington Stanley F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Achmat Grozny": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Achuapa": {
 "powod": "plik odrzucony: tlo",
 "kraje": [
@@ -2279,13 +2071,6 @@
 "kariery"
 ]
 },
-"Akademija Pandew": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
 "Akademisk BK": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -2324,14 +2109,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Akropolis IF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Aktiv Pro Wiśniowa": {
@@ -2698,25 +2475,6 @@
 "spozaSwiata"
 ]
 },
-"Alemannia Aachen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata"
-]
-},
-"Algeciras CF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Alibeyköy S.K.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -2757,14 +2515,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Alloa Athletic F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Alma Juventus Fano 1906": {
@@ -2843,14 +2593,6 @@
 "kariery",
 "spozaSwiata",
 "swiat:kariery"
-]
-},
-"Altrincham F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Altyn Tach": {
@@ -3153,14 +2895,6 @@
 "spozaSwiata"
 ]
 },
-"Antiguoko": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Anwar Al-Abyar": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -3221,14 +2955,6 @@
 "zr": [
 "kariery",
 "swiat:kariery"
-]
-},
-"Aqvital FC Csákvár": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Aragua F.C.": {
@@ -3546,14 +3272,6 @@
 ]
 },
 "Associação Atlética Internacional (Bebedouro)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Associação Atlética Ponte Preta": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -3896,16 +3614,6 @@
 "spozaSwiata"
 ]
 },
-"Atlético Sanluqueño CF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Atlético Semu": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -4027,31 +3735,6 @@
 "kadry:U20"
 ]
 },
-"Avaí FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Avaí Florianópolis": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata"
-]
-},
-"Avaí Futebol Clube": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Avenues FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -4137,14 +3820,6 @@
 "spozaSwiata"
 ]
 },
-"B-SAD": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "B71 Sandoy": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -4212,14 +3887,6 @@
 "kariery",
 "spozaSwiata",
 "swiat:kariery"
-]
-},
-"BFC Siófok": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "BK Derby": {
@@ -4440,15 +4107,6 @@
 "euro:kariery"
 ]
 },
-"Bandırmaspor Kulübü": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Bangor 1876 F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -4458,14 +4116,6 @@
 ]
 },
 "Bangu Rio de Janeiro": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Baník Sokolov": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -4564,14 +4214,6 @@
 "kadry:U20"
 ]
 },
-"Bath City F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Bati Academy": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [
@@ -4637,26 +4279,10 @@
 "spozaSwiata"
 ]
 },
-"Beitar Tel Aviv Bat Yam F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Beitar Tel Aviv F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
-"spozaSwiata"
-]
-},
-"Beitar Tel Aviv Ramla F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
 "spozaSwiata"
 ]
 },
@@ -4684,14 +4310,6 @@
 ],
 "zr": [
 "kadry:A"
-]
-},
-"Belenenses SAD": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Belfast Celtic F.C. (1978)": {
@@ -4950,18 +4568,6 @@
 "kadry:A"
 ]
 },
-"Blau-Weiß Linz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"Austria"
-],
-"zr": [
-"kariery",
-"spozaSwiata",
-"sparingi",
-"swiat:kariery"
-]
-},
 "Blaze Sporting Academy": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -5094,32 +4700,7 @@
 "spozaSwiata"
 ]
 },
-"Boldklubben af 1893": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Bollebygds IF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Boluspor Kulübü": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"Boluspor U21": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -5193,22 +4774,6 @@
 ]
 },
 "Botafogo Futebol Clube (SP)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Botev Vratsa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:wypozyczenia",
-"spozaSwiata"
-]
-},
-"Botew Wraca": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -5308,22 +4873,6 @@
 "swiat:kariery"
 ]
 },
-"Bray Wanderers A.F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Bray Wanderers F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Brazil da Bola Stargard Szczeciński": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -5336,13 +4885,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery",
-"spozaSwiata"
-]
-},
-"Bregałnica Sztip": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
 "spozaSwiata"
 ]
 },
@@ -5426,14 +4968,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Bryne FK": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Brøndbyernes IF": {
@@ -5692,14 +5226,6 @@
 "euro:kariery"
 ]
 },
-"C.D. Feirense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "C.D. Fátima": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -5709,14 +5235,6 @@
 ]
 },
 "C.D. Guadalajara": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"C.D. Mafra": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -5920,25 +5438,7 @@
 "spozaSwiata"
 ]
 },
-"CD Aves": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "CD Azuaga": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"CD Badajoz": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -6078,16 +5578,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"CD Feirense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "CD Fátima": {
@@ -6285,23 +5775,6 @@
 "swiat:kariery"
 ]
 },
-"CD Numancia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"CD Numancia de Soria": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "CD Palencia Cristo Atlético": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -6430,16 +5903,6 @@
 "spozaSwiata"
 ]
 },
-"CD Vitoria": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "CDA Navalcarnero": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -6519,16 +5982,6 @@
 "spozaSwiata"
 ]
 },
-"CF Badalona": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "CF Balaguer": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -6606,14 +6059,6 @@
 ]
 },
 "CF Platges de Calvià": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"CF Pobla de Mafumet": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -6733,14 +6178,6 @@
 ]
 },
 "CS Buftea": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"CS Concordia Chiajna": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -6962,14 +6399,6 @@
 "spozaSwiata"
 ]
 },
-"CSMS Jassy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "CSO Amnéville": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -7037,13 +6466,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"Calcio Catania": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
 ]
 },
 "Calcio Foggia 1920": {
@@ -7167,23 +6589,6 @@
 "sparingi"
 ]
 },
-"Carpi F.C. 1909": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
-"Carpi FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Carrarese Calcio 1908": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -7257,16 +6662,6 @@
 "euro:kariery"
 ]
 },
-"Catania FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Cattolica Calcio 1923": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -7310,28 +6705,6 @@
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
-"spozaSwiata"
-]
-},
-"Ceará Fortaleza": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
-"Ceará SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
-"Ceará Sporting Club": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
 "spozaSwiata"
 ]
 },
@@ -7574,29 +6947,6 @@
 "kadry:U17"
 ]
 },
-"Cheltenham Town": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
-"Cheltenham Town F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Cheltenham Town FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"swiat:kariery"
-]
-},
 "Chennai City F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -7615,14 +6965,6 @@
 ]
 },
 "Cherry Orchard F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Chester F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -7649,14 +6991,6 @@
 "kadry:U17"
 ]
 },
-"Chippenham Town F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Choiseul": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -7671,14 +7005,6 @@
 "kraje": [],
 "zr": [
 "kariery"
-]
-},
-"Chorley F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Chorrillo F.C.": {
@@ -8167,14 +7493,6 @@
 "spozaSwiata"
 ]
 },
-"Clube Atlético Tubarão": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Clube Atlético do Porto": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -8480,15 +7798,6 @@
 "spozaSwiata"
 ]
 },
-"Csákvári TK": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Csíkszereda Miercurea-Ciuc": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -8536,14 +7845,6 @@
 "spozaSwiata"
 ]
 },
-"Curzon Ashton F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Cyclones Cali": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -8559,18 +7860,6 @@
 "zr": [
 "kariery",
 "spozaSwiata",
-"swiat:kariery"
-]
-},
-"Czerno More Warna": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"Bułgaria"
-],
-"zr": [
-"kariery",
-"spozaSwiata",
-"sparingi",
 "swiat:kariery"
 ]
 },
@@ -8707,17 +7996,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"DSV Leoben": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"trenerzy",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "DTS Academy": {
@@ -9073,13 +8351,6 @@
 "spozaSwiata"
 ]
 },
-"Deportivo Aragón": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
 "Deportivo Ebenezer": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -9090,14 +8361,6 @@
 ]
 },
 "Deportivo Español": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Deportivo Fabril": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -9391,29 +8654,6 @@
 "euro:kariery"
 ]
 },
-"Doncaster Rovers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
-"Doncaster Rovers F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Doncaster Rovers FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"swiat:kariery"
-]
-},
 "Dorogi FC": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -9438,24 +8678,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Doxa Katokopia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Doxa Katokopias FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "Dragon Club (Yaoundé)": {
@@ -9819,22 +9041,6 @@
 "spozaSwiata"
 ]
 },
-"Eintracht Braunschweig II": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Eintracht Brunszwik": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Ekibastuziec Ekibastuz": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -9857,23 +9063,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"Elche CF Ilicitano": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"Elche Ilicitano CF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
 ]
 },
 "Elgin City F.C.": {
@@ -9955,31 +9144,6 @@
 "spozaSwiata"
 ]
 },
-"Enosis Neon Paralimni": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Enosis Neon Paralimni FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Enosis Paralimni": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"Cypr"
-],
-"zr": [
-"sparingi"
-]
-},
 "Enskede IK": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -10030,15 +9194,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Erzgebirge Aue": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"Niemcy"
-],
-"zr": [
-"sparingi"
 ]
 },
 "Escola Futbolu Pruszcz Gdański": {
@@ -10149,14 +9304,6 @@
 "spozaSwiata"
 ]
 },
-"Esporte Clube Juventude": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Esporte Clube Noroeste": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -10189,14 +9336,6 @@
 ]
 },
 "Esporte Clube São José": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Esporte Clube Vitória": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -10280,14 +9419,6 @@
 "kadry:A"
 ]
 },
-"Exeter City F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Eyüpspor Kulübü": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -10298,14 +9429,6 @@
 ]
 },
 "F.C. Boca Gibraltar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"F.C. Bruno's Magpies": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -10347,14 +9470,6 @@
 ]
 },
 "F.C. Kafr Qasim": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"F.C. Magpies": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -10487,14 +9602,6 @@
 "euro:kariery"
 ]
 },
-"FC AP Brera Strumica": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FC Academia Chișinău": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -10542,14 +9649,6 @@
 ]
 },
 "FC Akademiya Tolyatti": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FC Akhmat Grozny": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -10806,22 +9905,6 @@
 "spozaSwiata"
 ]
 },
-"FC Blau-Weiß Linz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
-"FC Bourg-Péronnas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "FC Brașov": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -10877,14 +9960,6 @@
 "spozaSwiata"
 ]
 },
-"FC Caspiy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FC Chamalières": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -10909,14 +9984,6 @@
 ]
 },
 "FC Chelyabinsk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FC Chiasso": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -10977,14 +10044,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"FC Dinamo-2 Minsk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "FC Dinaz Vyshhorod": {
@@ -11151,14 +10210,6 @@
 "kadry:A"
 ]
 },
-"FC Energetik-BGU Minsk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FC Energie Cottbus": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -11174,21 +10225,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"FC Erzgebirge Aue": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FC Erzgebirge Aue II": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"sparingi"
 ]
 },
 "FC Espoo": {
@@ -11268,13 +10304,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"FC Gandzasar Kapan": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
 ]
 },
 "FC Gareji Sagarejo": {
@@ -11363,16 +10392,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"FC Helsingør": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "FC Hertha Wels": {
@@ -11633,14 +10652,6 @@
 "spozaSwiata"
 ]
 },
-"FC Kyzylzhar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FC La Unión Atlético": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -11783,16 +10794,6 @@
 "spozaSwiata"
 ]
 },
-"FC Martigues": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "FC Mashuk-KMV Pyatigorsk": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -11876,14 +10877,6 @@
 "spozaSwiata"
 ]
 },
-"FC Mika": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FC Montana": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -11943,14 +10936,6 @@
 },
 "FC Myllypuro": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FC Mynai": {
-"powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
 "euro:kariery",
@@ -12067,13 +11052,6 @@
 "spozaSwiata"
 ]
 },
-"FC Oss": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
 "FC Pakruojis": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -12121,13 +11099,6 @@
 "spozaSwiata"
 ]
 },
-"FC Politehnica Iași (2010)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
 "FC Pro Vercelli 1892": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -12164,14 +11135,6 @@
 "euro:kariery"
 ]
 },
-"FC Rapperswil-Jona": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FC Rieti": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -12181,14 +11144,6 @@
 ]
 },
 "FC Rilski Sportist Samokov": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FC Ripensia Timișoara": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -12238,14 +11193,6 @@
 ]
 },
 "FC Rozova Dolina Kazanlak": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FC Rustavi": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -12342,21 +11289,6 @@
 "euro:kariery"
 ]
 },
-"FC Sheriff Tyraspol": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FC Sheriff-2 Tiraspol": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
 "FC Shinnik Yaroslavl": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -12402,14 +11334,6 @@
 "euro:kariery"
 ]
 },
-"FC Slavoj Vyšehrad": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FC Slivnishki Geroy": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -12423,14 +11347,6 @@
 "kraje": [],
 "zr": [
 "kariery"
-]
-},
-"FC Slutsk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "FC Smolevichi": {
@@ -12587,26 +11503,11 @@
 "spozaSwiata"
 ]
 },
-"FC Taraz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
 "FC Tavria-Skif Rozdol": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"FC Telavi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "FC Thalwil": {
@@ -12617,14 +11518,6 @@
 ]
 },
 "FC Torpedo Armavir": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FC Trollhättan": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -12654,16 +11547,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"FC U Craiova 1948": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "FC Unirea Constanța": {
@@ -12756,14 +11639,6 @@
 "kraje": [],
 "zr": [
 "kariery",
-"spozaSwiata"
-]
-},
-"FC Veres Rivne": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
 "spozaSwiata"
 ]
 },
@@ -12929,16 +11804,6 @@
 "swiat:kariery"
 ]
 },
-"FC Wacker Innsbruck": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "FC Warrior Valga": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -12960,14 +11825,6 @@
 "zr": [
 "kariery",
 "swiat:kariery"
-]
-},
-"FC Yenisey Krasnoyarsk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "FC Yunist Chernihiv": {
@@ -13007,14 +11864,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"FC Zimbru-2 Chișinău": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "FC Zirka Kropyvnytskyi": {
@@ -13139,14 +11988,6 @@
 "kadry:U17"
 ]
 },
-"FF Jaro": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FFA Centre of Excellence": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -13264,16 +12105,6 @@
 "swiat:kariery"
 ]
 },
-"FK Baník Sokolov": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "FK Baranowicze": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -13283,14 +12114,6 @@
 ]
 },
 "FK Bačka 1901": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Bačka Palanka": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -13342,14 +12165,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"FK Bregalnica Štip": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "FK Budućnost Krušik 2014 (Valjevo)": {
@@ -13507,23 +12322,6 @@
 "euro:kariery"
 ]
 },
-"FK Grafičar (Belgrad)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"FK Grafičar Beograd": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FK Granitas": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -13531,13 +12329,6 @@
 ],
 "zr": [
 "kadry:U18"
-]
-},
-"FK Grbalj Radanovići": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
 ]
 },
 "FK Hajduk Belgrad": {
@@ -13611,22 +12402,6 @@
 "spozaSwiata"
 ]
 },
-"FK Inđija": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Iskra Danilovgrad": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FK Javor (Ivanjica)": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -13659,14 +12434,6 @@
 "spozaSwiata"
 ]
 },
-"FK Jerv": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FK Jezero": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -13689,14 +12456,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"FK Kabel": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "FK Karaorman": {
@@ -13739,32 +12498,8 @@
 "spozaSwiata"
 ]
 },
-"FK Kolubara": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Kolubara Lazarevac": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FK Kolín": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Kom": {
-"powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
 "euro:kariery",
@@ -13912,21 +12647,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Mladost Doboj Kakanj": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Mynaj": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
 "spozaSwiata"
 ]
 },
@@ -14095,13 +12815,6 @@
 "euro:kariery"
 ]
 },
-"FK Příbram": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
 "FK Rabotnichki": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -14182,14 +12895,6 @@
 "spozaSwiata"
 ]
 },
-"FK Rudar Prijedor": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FK Senta": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -14214,14 +12919,6 @@
 "spozaSwiata"
 ]
 },
-"FK Sileks": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FK Sinđelić Belgrad": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -14238,14 +12935,6 @@
 ]
 },
 "FK Skopje": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Slavoj Vyšehrad": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -14306,14 +12995,6 @@
 "euro:kariery"
 ]
 },
-"FK Smorgonie": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FK Sopot": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -14353,16 +13034,6 @@
 "euro:kariery"
 ]
 },
-"FK Słuck": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "FK TSC (Bačka Topola)": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -14371,31 +13042,7 @@
 "swiat:kariery"
 ]
 },
-"FK Taraz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "FK Tekstilac Odžaci": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Teleoptik": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Teleoptik Belgrad": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -14451,22 +13098,6 @@
 "kariery",
 "spozaSwiata",
 "swiat:kariery"
-]
-},
-"FK Viagem Ústí nad Labem": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Vidar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "FK Vigør": {
@@ -14557,14 +13188,6 @@
 ]
 },
 "FK Ørn Horten 2": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"FK Ústí nad Labem": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -14706,15 +13329,6 @@
 "kraje": [],
 "zr": [
 "kariery"
-]
-},
-"FSV Frankfurt": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata"
 ]
 },
 "FSV Luckenwalde": {
@@ -14874,14 +13488,6 @@
 "spozaSwiata"
 ]
 },
-"Farense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Farnborough F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -14938,13 +13544,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"Feirense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
 ]
 },
 "Feirense Futebol Clube": {
@@ -15016,30 +13615,6 @@
 "spozaSwiata"
 ]
 },
-"Figueirense FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Figueirense Florianópolis": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Finn Harps F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "First Vienna FC": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -15068,16 +13643,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"Floridsdorfer AC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "Florø SK": {
@@ -15132,13 +13697,6 @@
 },
 "Fonte Grada": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
-"Football Bourg-en-Bresse Péronnas 01": {
-"powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
 "euro:kariery"
@@ -15515,14 +14073,6 @@
 "spozaSwiata"
 ]
 },
-"GIF Sundsvall": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "GKP Gorzów Wielkopolski": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -15682,14 +14232,6 @@
 "euro:kariery"
 ]
 },
-"Galway United F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Gamba Kadoma": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -15757,39 +14299,6 @@
 ]
 },
 "Gazelle FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Gaziantep Büyükşehir Belediyespor": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
-"Gaziantep F.K.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Gaziantep FK": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"transfery",
-"swiat:kariery"
-]
-},
-"Gazişehir Gaziantep FK": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -16177,14 +14686,6 @@
 "kariery"
 ]
 },
-"Grorud IL": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Gryf Świdnica": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -16217,14 +14718,6 @@
 ]
 },
 "Grêmio Esportivo Glória": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Grêmio Novorizontino": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -16265,22 +14758,6 @@
 ]
 },
 "Guangzhou FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Guarani Campinas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Guarani FC": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -16391,23 +14868,6 @@
 "spozaSwiata"
 ]
 },
-"Gyirmót FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"Gyirmót FC Győr": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Gyulai FC": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -16515,14 +14975,6 @@
 "kadry:U17"
 ]
 },
-"HB Køge": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "HFK Třebíč": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -16546,14 +14998,6 @@
 ]
 },
 "HJS Akatemia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"HK Kópavogur": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -16739,14 +15183,6 @@
 "spozaSwiata"
 ]
 },
-"Handknattleiksfélag Kópavogs": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Hanover Harps FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -16762,23 +15198,7 @@
 "spozaSwiata"
 ]
 },
-"Hapoel Acre F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Hapoel Afula F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Hapoel Akka": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -16802,21 +15222,6 @@
 "spozaSwiata"
 ]
 },
-"Hapoel Hadera": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Hapoel Hadera F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
 "Hapoel Herzliya F.C.": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [],
@@ -16833,32 +15238,8 @@
 "spozaSwiata"
 ]
 },
-"Hapoel Kfar Saba": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"Hapoel Kfar Saba F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
 "Hapoel Kfar Shalem F.C.": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Hapoel Nir Ramat HaSharon F.C.": {
-"powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
 "euro:kariery",
@@ -16914,14 +15295,6 @@
 ]
 },
 "Hassania Agadir": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Hatayspor": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -17309,16 +15682,6 @@
 "sparingi"
 ]
 },
-"Hrvatski Dragovoljac Zagrzeb": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Hualien High School": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -17402,35 +15765,6 @@
 "euro:kariery"
 ]
 },
-"Hércules Alicante": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"Hércules CF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"Hiszpania"
-],
-"zr": [
-"euro:kariery",
-"spozaSwiata",
-"sparingi"
-]
-},
-"Hércules CF B": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Hódmezővásárhelyi FC": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -17485,14 +15819,6 @@
 ]
 },
 "IF Skarp": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"IF Sylvia": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -17564,22 +15890,6 @@
 ]
 },
 "III. Kerületi TVE": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"IK Brage": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"IK Frej": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -17871,15 +16181,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery",
-"spozaSwiata"
-]
-},
-"Interblock Lublana": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
 "spozaSwiata"
 ]
 },
@@ -18298,14 +16599,6 @@
 "spozaSwiata"
 ]
 },
-"Jenisej Krasnojarsk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Jeunesse Schieren": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -18445,14 +16738,6 @@
 "kariery"
 ]
 },
-"Jönköpings Södra IF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Júbilo Iwata": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [
@@ -18462,14 +16747,6 @@
 "euro:kariery",
 "spozaSwiata",
 "sparingi"
-]
-},
-"K.A.S. Eupen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "K.F.C. Dessel Sport": {
@@ -18517,16 +16794,6 @@
 "kraje": [],
 "zr": [
 "kariery"
-]
-},
-"KAS Eupen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "KF Arbëria": {
@@ -18659,14 +16926,6 @@
 "euro:kariery"
 ]
 },
-"KF Liria Prizren": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "KF Oriku": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -18676,14 +16935,6 @@
 ]
 },
 "KF Rahoveci": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"KF Shkupi": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -18793,16 +17044,6 @@
 "swiat:kariery"
 ]
 },
-"KFC Komárno": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "KFC Lommel SK": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -18902,14 +17143,6 @@
 "kraje": [],
 "zr": [
 "kariery"
-]
-},
-"KS Kastrioti": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "KS Pogradeci": {
@@ -19178,39 +17411,7 @@
 "spozaSwiata"
 ]
 },
-"Kaspij Aktau": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
-"Kastrioti Kruja": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Kastrioti Krujë": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Kategoria:V-Varen Nagasaki": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Kawasaki Frontale": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -19245,17 +17446,6 @@
 "zr": [
 "kadry:U20",
 "kadry:U17"
-]
-},
-"Kazincbarcikai SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"transfery",
-"swiat:kariery"
 ]
 },
 "Kedah Darul Aman F.C.": {
@@ -19462,22 +17652,6 @@
 "euro:kariery"
 ]
 },
-"Kjelsås Fotball": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Kjelsås Fotball 2": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Klaipėda": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -19488,14 +17662,6 @@
 ]
 },
 "Knattspyrnudeild UMFG": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Knattspyrnufélag Akureyrar": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -19541,13 +17707,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery",
-"spozaSwiata"
-]
-},
-"Kom Podgorica": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
 "spozaSwiata"
 ]
 },
@@ -19780,14 +17939,6 @@
 "euro:kariery"
 ]
 },
-"Kyzyłżar Petropawł": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Kyzyłżar Pietropawłowsk": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -19810,14 +17961,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"L.R. Vicenza": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "LASK Amateur OÖ": {
@@ -20024,14 +18167,6 @@
 "spozaSwiata"
 ]
 },
-"Landskrona BoIS": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Langevåg IL": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [],
@@ -20047,16 +18182,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Latina Calcio 1932": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "Latina U19": {
@@ -20233,14 +18358,6 @@
 "kadry:U17"
 ]
 },
-"Levanger FK": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Lexington SC": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -20373,16 +18490,6 @@
 "spozaSwiata"
 ]
 },
-"Linares Deportivo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Lindome GIF": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -20417,23 +18524,7 @@
 "kadry:U20"
 ]
 },
-"Lions Gibraltar F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Ljungby IF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Ljungskile SK": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -20454,16 +18545,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"Lleida Esportiu": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "Lokomotiva Beograd": {
@@ -20775,14 +18856,6 @@
 "sparingi"
 ]
 },
-"Lusitânia F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Luzenac AP": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -20812,14 +18885,6 @@
 "kraje": [],
 "zr": [
 "kariery",
-"spozaSwiata"
-]
-},
-"Lynx F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
 "spozaSwiata"
 ]
 },
@@ -21000,14 +19065,6 @@
 "spozaSwiata"
 ]
 },
-"MFK Vítkovice": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "MFK Vítkovice (Ostrawa)": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -21023,14 +19080,6 @@
 "kraje": [],
 "zr": [
 "kariery"
-]
-},
-"MGS Panserraikos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "MGTS Działoszyce": {
@@ -21076,13 +19125,6 @@
 "kariery",
 "spozaSwiata",
 "swiat:kariery"
-]
-},
-"MND Tabor Sežana": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
 ]
 },
 "MNK Izola": {
@@ -21209,16 +19251,6 @@
 "kraje": [],
 "zr": [
 "kariery"
-]
-},
-"MVV Maastricht": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "Maccabi Herclijja": {
@@ -21385,14 +19417,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Manchester 62 F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Manchester City Academy Dubai": {
@@ -21841,24 +19865,6 @@
 "spozaSwiata"
 ]
 },
-"Mezőkövesd-Zsóry SE": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"Mezőkövesdi SE": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Miami Strikers FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -21900,13 +19906,6 @@
 "spozaSwiata"
 ]
 },
-"Mika Erywań": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
 "Mikkelin Palloilijat": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -21937,14 +19936,6 @@
 "kariery"
 ]
 },
-"Mirassol Futebol Clube": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Mjøndalen": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -21952,28 +19943,6 @@
 ],
 "zr": [
 "kadry:U20"
-]
-},
-"Mjøndalen IF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Mjøndalen IF Fotball": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
-"Mjøndalen IF II": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
 ]
 },
 "Mkushi Rising Stars": {
@@ -22085,14 +20054,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"Morecambe F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Morell": {
@@ -22223,17 +20184,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Mérida AD": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"transfery",
-"swiat:kariery"
 ]
 },
 "México FC   S.A.D.": {
@@ -22506,14 +20456,6 @@
 "spozaSwiata"
 ]
 },
-"NK Croatia Zmijavci": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "NK Dob": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -22547,16 +20489,6 @@
 "swiat:kariery"
 ]
 },
-"NK GOŠK Gabela": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "NK Grobničan": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -22580,24 +20512,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"NK Hrvatski Dragovoljac": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"NK Imotski": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "NK Istra": {
@@ -22648,14 +20562,6 @@
 "spozaSwiata"
 ]
 },
-"NK Jarun Zagreb": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "NK Junak Sinj": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -22690,48 +20596,6 @@
 ]
 },
 "NK Kranj": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"NK Krka": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"NK Krka (Novo Mesto)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata"
-]
-},
-"NK Krško": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"NK Krško Posavje": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"NK Kustošija": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -22799,14 +20663,6 @@
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
-"spozaSwiata"
-]
-},
-"NK Novigrad": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
 "spozaSwiata"
 ]
 },
@@ -22900,14 +20756,6 @@
 "euro:kariery"
 ]
 },
-"NK Tabor Sežana": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "NK Tehničar 1974 (Cvetkovec)": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -22964,30 +20812,12 @@
 "spozaSwiata"
 ]
 },
-"NK Veres Rivne": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "NK Veržej": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"NK Vitez": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "NK Višnjevac": {
@@ -22999,28 +20829,11 @@
 "swiat:kariery"
 ]
 },
-"NK Zadar": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "NK Zagora Unešić": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
 "euro:kariery",
-"spozaSwiata"
-]
-},
-"NK Zagreb": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
 "spozaSwiata"
 ]
 },
@@ -23061,16 +20874,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"NK Čelik Zenica": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "NK Šampion": {
@@ -23762,31 +21565,6 @@
 "euro:kariery"
 ]
 },
-"Novara Calcio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"Novara F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Novara FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
 "Nowshera Star": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -23813,23 +21591,7 @@
 "spozaSwiata"
 ]
 },
-"Nuova Ternana 1925": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Nyköpings BIS": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Nyíregyháza Spartacus FC": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -23903,13 +21665,6 @@
 "spozaSwiata"
 ]
 },
-"OFK Bačka": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
 "OFK Bečej 1918": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -23928,14 +21683,6 @@
 ]
 },
 "OFK Gradina": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"OFK Grbalj": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -24572,23 +22319,6 @@
 "spozaSwiata"
 ]
 },
-"Oxford United F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Oxford United FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"transfery",
-"swiat:kariery"
-]
-},
 "Oyili FC": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -24661,14 +22391,6 @@
 "spozaSwiata"
 ]
 },
-"PAS Lamia 1964": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "PCC Athletic Lancers": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -24683,14 +22405,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"PFC Cherno More Varna": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "PFC Montana": {
@@ -24804,14 +22518,6 @@
 "kadry:U17"
 ]
 },
-"POFC Botev Vratsa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "PS Kemi": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -24893,20 +22599,6 @@
 "kariery",
 "spozaSwiata",
 "swiat:kariery"
-]
-},
-"Panserraikos": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
-"Panserraikos F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
 ]
 },
 "Paraguay Under-23": {
@@ -25133,14 +22825,6 @@
 "euro:kariery"
 ]
 },
-"Perugia Calcio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Peterhead F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -25285,14 +22969,6 @@
 "kariery"
 ]
 },
-"Platanias F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Plateau United": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -25354,14 +23030,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"Plymouth Argyle F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Podilla Chmielnicki": {
@@ -25452,23 +23120,6 @@
 "swiat:kariery"
 ]
 },
-"Politehnica Iași": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"Politehnica Jassy": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Polonia Kraków": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -25506,24 +23157,6 @@
 "euro:kariery"
 ]
 },
-"Ponte Preta Campinas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Pontevedra CF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Poole Town F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -25541,16 +23174,6 @@
 "sparingi"
 ]
 },
-"Pordenone Calcio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Porriño Industrial FC": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -25559,30 +23182,11 @@
 "spozaSwiata"
 ]
 },
-"Portimonense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"Portugalia"
-],
-"zr": [
-"sparingi"
-]
-},
 "Portimonense S.C.": {
 "powod": "brak pliku logo w artykule (en/Wikidane/wiki kraju)",
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"Portimonense SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "Portugal SV Witten": {
@@ -25995,14 +23599,6 @@
 "spozaSwiata"
 ]
 },
-"RFC Liège": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "RFC Tournai": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -26010,22 +23606,6 @@
 "kariery",
 "spozaSwiata",
 "swiat:kariery"
-]
-},
-"RFK Grafičar Belgrad": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"RFK Grafičar Beograd": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "RFK Novi Sad": {
@@ -26174,22 +23754,6 @@
 "spozaSwiata"
 ]
 },
-"Raith Rovers F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
-"Raith Rovers FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Rakhapura United": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -26234,14 +23798,6 @@
 "swiat:kariery"
 ]
 },
-"Raufoss IL": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Ravan Baku FK": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -26272,14 +23828,6 @@
 ]
 },
 "Reading United AC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Real Balompédica Linense": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -26399,31 +23947,6 @@
 "kadry:U20"
 ]
 },
-"Real Unión": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Real Unión Club de Irún": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"Real Unión Irún": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Recreativo Huelva": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -26525,16 +24048,6 @@
 "kraje": [],
 "zr": [
 "kariery"
-]
-},
-"Reggina 1914": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "Reipas Lahti": {
@@ -26977,16 +24490,6 @@
 "euro:kariery"
 ]
 },
-"Rápido de Bouzas": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Räppe GoIF": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -27010,23 +24513,7 @@
 "spozaSwiata"
 ]
 },
-"S.C. Covilhã": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "S.C. Espinho": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"S.C. Farense": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -27056,14 +24543,6 @@
 "euro:kariery"
 ]
 },
-"S.C. Olhanense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "S.C. Praiense": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -27085,21 +24564,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"S.P.A.L.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"S.P.A.L. 2013": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
 ]
 },
 "S.S. Arezzo": {
@@ -27344,14 +24808,6 @@
 "spozaSwiata"
 ]
 },
-"SC Kuopio Futis-98": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "SC Malesherbois": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -27436,16 +24892,6 @@
 "spozaSwiata"
 ]
 },
-"SC Wiener Neustadt": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "SC/ESV Parndorf 1919": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -27467,16 +24913,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"SD Amorebieta": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "SD Beasain": {
@@ -27526,16 +24962,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"SD Logroñés": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "SDJuSzOR Mikołajów": {
@@ -27783,13 +25209,6 @@
 "euro:kariery"
 ]
 },
-"SK Telawi": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
 "SK Vard Haugesund": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -27949,16 +25368,6 @@
 "kraje": [],
 "zr": [
 "kariery"
-]
-},
-"SPAL": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "SPN Szamotuły": {
@@ -28195,34 +25604,11 @@
 "kariery"
 ]
 },
-"SV Horn": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [
-"Austria"
-],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"sparingi",
-"swiat:kariery"
-]
-},
 "SV Kuchl": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
 "zr": [
 "euro:kariery"
-]
-},
-"SV Lafnitz": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "SV Lebring": {
@@ -28247,16 +25633,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"SV Meppen": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "SV Rödinghausen": {
@@ -28559,16 +25935,6 @@
 "kadry:U17"
 ]
 },
-"San Fernando CD": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "San Jorge": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -28588,14 +25954,6 @@
 ]
 },
 "San Lorenzo de Almagro": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"San Marino Calcio": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -28632,21 +25990,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"Sandnes Ulf": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Sandnes Ulf 2": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
 ]
 },
 "Santa Cruz": {
@@ -28708,14 +26051,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Santos F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Santos FC": {
@@ -28943,16 +26278,6 @@
 "spozaSwiata"
 ]
 },
-"Sestao River Club": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Sevan FC": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -29102,23 +26427,6 @@
 "spozaSwiata"
 ]
 },
-"Shkupi Skopje": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Shonan Bellmare": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata"
-]
-},
 "Shula Aden": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -29176,13 +26484,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Sileks Kratowo": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
 ]
 },
 "Silent Dąbrowa Górnicza": {
@@ -29304,16 +26605,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"Skive IK": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "Slagelse B&I": {
@@ -29464,14 +26755,6 @@
 "spozaSwiata"
 ]
 },
-"Solihull Moors F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Sollentuna FK": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -29496,14 +26779,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Soroksár SC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Sorrento Calcio": {
@@ -29537,14 +26812,6 @@
 "kadry:U20"
 ]
 },
-"Southport F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Southridge Admirals": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -29574,16 +26841,6 @@
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"SpVgg Unterhaching": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
 "kariery",
 "spozaSwiata",
 "swiat:kariery"
@@ -29772,14 +27029,6 @@
 ]
 },
 "Sporting Praia": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Sporting da Covilhã": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -30130,14 +27379,6 @@
 "kadry:U20"
 ]
 },
-"Stirling Albion F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Stockport Sports F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -30208,30 +27449,6 @@
 "kraje": [],
 "zr": [
 "euro:kariery",
-"spozaSwiata"
-]
-},
-"Strømmen IF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Strømmen IF 2": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
-"Stuttgarter Kickers": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
 "spozaSwiata"
 ]
 },
@@ -30561,14 +27778,6 @@
 "kadry:U17"
 ]
 },
-"TB Tvøroyri": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "TB/FC Suðuroy/Royn": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -30631,14 +27840,6 @@
 "kariery"
 ]
 },
-"TOP Oss": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "TP-47": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -30687,61 +27888,12 @@
 "kariery"
 ]
 },
-"TSV 1860 Monachium": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"TSV 1860 Monachium II": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
-"TSV 1860 Munich": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"TSV 1860 Munich II": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"TSV 1860 München II": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "TSV Eintracht Stadtallendorf": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
 "kariery",
 "spozaSwiata",
-"swiat:kariery"
-]
-},
-"TSV München von 1860": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata",
-"transfery",
 "swiat:kariery"
 ]
 },
@@ -30764,14 +27916,6 @@
 ]
 },
 "Taastrup FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Tacoma Defiance": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -31053,24 +28197,6 @@
 ]
 },
 "Teramo Calcio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Ternana Calcio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
-"Ternana Unicusano Calcio": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -31447,14 +28573,6 @@
 "euro:kariery"
 ]
 },
-"Tromsdalen UIL": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Troyes II": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -31554,14 +28672,6 @@
 "spozaSwiata"
 ]
 },
-"Tvøroyrar Bóltfelag": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Täby FK": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -31586,16 +28696,6 @@
 "spozaSwiata"
 ]
 },
-"Türkgücü München": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Türkiyemspor Berlin": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -31613,22 +28713,6 @@
 ]
 },
 "U.D. Oliveirense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"U.D. Vilafranquense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"U.E. Lleida": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -31714,14 +28798,6 @@
 "spozaSwiata"
 ]
 },
-"U.S. Triestina Calcio 1918": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "U.S. Viterbese 1908": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -31786,16 +28862,6 @@
 "kadry:A"
 ]
 },
-"UCAM Murcia CF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "UCF Knights": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -31810,16 +28876,6 @@
 "kraje": [],
 "zr": [
 "spozaSwiata"
-]
-},
-"UD Alzira": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "UD Barbastro": {
@@ -31876,24 +28932,6 @@
 "spozaSwiata"
 ]
 },
-"UD Marbella": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"UD Melilla": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "UD Montijo": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -31918,16 +28956,6 @@
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"UD San Sebastián de los Reyes": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "UD Santarém": {
@@ -31981,16 +29009,6 @@
 "spozaSwiata"
 ]
 },
-"UD Vilafranquense": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "UDC Chantrea": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -31999,39 +29017,12 @@
 "spozaSwiata"
 ]
 },
-"UE Cornellà": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
-"UE Cornellá": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "UE Figueres": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
 "euro:kariery",
 "spozaSwiata"
-]
-},
-"UE Lleida": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
 ]
 },
 "UE Quart": {
@@ -32279,30 +29270,6 @@
 "swiat:kariery"
 ]
 },
-"US Avellino": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"US Avellino 1912": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"US Avranches": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "US Capistrello": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -32477,21 +29444,6 @@
 "swiat:kariery"
 ]
 },
-"US Triestina Calcio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"swiat:kariery"
-]
-},
-"US Triestina Calcio 1918": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
 "US Viterbese 1908": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -32585,23 +29537,7 @@
 "kadry:U20"
 ]
 },
-"Ull/Kisa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Ullareds IK": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Ullensaker/Kisa IL": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -32819,13 +29755,6 @@
 "euro:kariery"
 ]
 },
-"Universitatea Krajowa": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
 "University College Cork A.F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -32961,14 +29890,6 @@
 ]
 },
 "Utebo FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Utsiktens BK": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -33236,14 +30157,6 @@
 "kariery"
 ]
 },
-"VfL Bochum II": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "VfL Kamen": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -33278,14 +30191,6 @@
 ]
 },
 "Viareggio Calcio": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Vicenza Calcio": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -33363,14 +30268,6 @@
 ],
 "zr": [
 "kadry:U17"
-]
-},
-"Vila Nova Futebol Clube": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Viladecans": {
@@ -33470,14 +30367,6 @@
 ]
 },
 "Vitória Futebol Clube (ES)": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Vitória Salvador": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -33653,13 +30542,6 @@
 "spozaSwiata"
 ]
 },
-"Wacker Innsbruck II": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"spozaSwiata"
-]
-},
 "Wadi Degla SC": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -33749,14 +30631,6 @@
 "kadry:A"
 ]
 },
-"Wealdstone F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Wehen Wiesbaden": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [
@@ -33767,21 +30641,6 @@
 ]
 },
 "Welling United F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Wellington Phoenix FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery"
-]
-},
-"Wellington Phoenix FC Reserves": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -34219,22 +31078,6 @@
 "swiat:kariery"
 ]
 },
-"Yeovil Town F.C.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Yeovil Town FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"kariery",
-"spozaSwiata"
-]
-},
 "Yeşil Bursa": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -34260,14 +31103,6 @@
 ]
 },
 "Yokohama FC": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"York City F.C.": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
@@ -34405,16 +31240,6 @@
 "spozaSwiata"
 ]
 },
-"Zamora CF": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"kariery",
-"spozaSwiata",
-"swiat:kariery"
-]
-},
 "Zamudio SD": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
@@ -34488,14 +31313,6 @@
 "zr": [
 "kadry:U17",
 "euro:kariery"
-]
-},
-"Zwiazda-BDU Mińsk": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
 ]
 },
 "Zébra Élites Charleroi": {
@@ -34810,14 +31627,6 @@
 "spozaSwiata"
 ]
 },
-"Åsane Fotball": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "Çiğli Belediyespor": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -34978,22 +31787,6 @@
 "spozaSwiata"
 ]
 },
-"İstanbulspor": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"İstanbulspor A.Ş.": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
 "İstanbulspor Kulübü": {
 "powod": "nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem i nazwą",
 "kraje": [],
@@ -35107,14 +31900,6 @@
 ]
 },
 "Şamaxı FK": {
-"powod": "plik odrzucony: nie pobrany",
-"kraje": [],
-"zr": [
-"euro:kariery",
-"spozaSwiata"
-]
-},
-"Şanlıurfaspor": {
 "powod": "plik odrzucony: nie pobrany",
 "kraje": [],
 "zr": [
