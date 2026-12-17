@@ -5,10 +5,6 @@
 //   --szybko: tylko przypadki graniczne (bez pełnych sezonów)
 import "../testy-gry/srodowisko";
 import { ustawZiarno } from "../testy-gry/srodowisko";
-// 1.19 (punkt 38): tester przeniesiony z kopii lokalnej do repozytorium. Moduł silnika src/engine/przepisyKadrowe/ nie jest jeszcze
-// w gałęzi gry (był tylko lokalnie) — bez niego tester kończy się kodem 3 z opisem luki zamiast błędu importu.
-{ const _fs = require("node:fs") as typeof import("node:fs"); const _p = require("node:path") as typeof import("node:path");
-  if (!_fs.existsSync(_p.join(__dirname, "../../src/engine/przepisyKadrowe"))) { console.log("LUKA: brak modułu src/engine/przepisyKadrowe/ w tej gałęzi — tester czeka na jego dołączenie (lista zaległości, punkt 38)."); process.exit(3); } }
 
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 let bledy = 0, ostrz = 0;
@@ -120,7 +116,9 @@ async function main() {
     const lB = sE.ligi.findIndex((l) => /klasa b/i.test(l.nazwa ?? "")) + 1;
     if (lB > 0) ok(["brak", "protest"].includes(PK.trybEgzekwowaniaUE(sE, lB)), `klasa B: ${PK.trybEgzekwowaniaUE(sE, lB)} (MZPN — dowolna liczba)`);
     const lOkr = sE.ligi.findIndex((l) => /okręgow/i.test(l.nazwa ?? "")) + 1;
-    if (lOkr > 0) ok(PK.trybEgzekwowaniaUE(sE, lOkr) === "weryfikacja", "okręgówka: weryfikacja protokołu przez Wydział Gier");
+    // punkt 43: ZPN bez limitu na tym szczeblu (np. wielkopolski od 1.17) → „brak”; z limitem → weryfikacja protokołu
+    if (lOkr > 0) { const { limitSpozaUE } = await import("../../src/engine/mecz"); const bezLim = limitSpozaUE(lOkr, sE.sciezka, sE.ligi[lOkr - 1]?.nazwa) >= 99;
+      ok(PK.trybEgzekwowaniaUE(sE, lOkr) === (bezLim ? "brak" : "weryfikacja"), `okręgówka: ${bezLim ? "ZPN bez limitu spoza UE — brak egzekwowania" : "weryfikacja protokołu przez Wydział Gier"}`); }
     const s = start("krakow-i", 2, "Tester R9b")!;
     const sk = s.kluby[s.mojKlub].zawodnicy.slice(0, 11);
     for (const id of sk.slice(0, 3)) s.zawodnicy[id].kraj = "Brazylia";

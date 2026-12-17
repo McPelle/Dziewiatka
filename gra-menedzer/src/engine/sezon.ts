@@ -99,7 +99,7 @@ import { zwolnienieAI, tydzienTymczasowych } from "./karuzelaTrenerska/tymczasow
 import { egzekwujLimitUE } from "./przepisyKadrowe/limitSpozaUe";
 import { wykonajDegradacje } from "./przepisyKadrowe/wycofanie";
 import { warunkiPrzerwania, poPrzerwaniu } from "./przepisyKadrowe/wypozyczenia"; // punkt 43 (#29): umowa wypożyczenia // punkt 43: degradacja po wycofaniu drużyny // punkt 43: egzekwowanie limitu spoza UE wg szczebla
-import { kibiceKolejka, rozliczSezonKibicow } from "./zaufanieKibicow"; // punkt 43: zaufanie kibiców z punktem równowagi
+import { kibiceKolejka, rozliczSezonKibicow } from "./zaufanieKibicow/model"; // punkt 43: zaufanie kibiców z punktem równowagi
 import { poZmianieKlubuGracza } from "./karuzelaTrenerska/zmianaKlubu"; // punkt 43: wakat w starym klubie, koniec przerwy
 import { personelNowySezon } from "./generatorSztabu/nowySezon";
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";

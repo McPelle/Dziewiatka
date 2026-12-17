@@ -112,7 +112,7 @@ console.log(`C. Regresje błędów łowcy i audytu 45 (${czas()})`);
 {
   ok(/odm\(-c\.seria, "mecz", "mecze", "meczów"\)/.test(czytaj("src/engine/trudnosc/smaczki.ts")) && !/\$\{-c\.seria\} mecze bez punktu/.test(czytaj("src/engine/trudnosc/smaczki.ts")), "łowca (IV liga): „5 meczów bez punktu”, nie „5 mecze”");
   ok(bierOsoby({ imie: "Krzysztof", nazwisko: "Kalinowski" }) === "Krzysztofa Kalinowskiego" && [czytaj("src/engine/sezon.ts"), czytaj("src/engine/rynekGracza.ts")].every((t) => /za \$\{bierOsoby\(z\)\} wygasła/.test(t)), "audyt 45 pkt 10: „Oferta … za Krzysztofa Kalinowskiego wygasła” (biernik)");
-  ok(/zl\(p\.pensja\)\}\/kol\./.test(czytaj("src/ui/klubyUefa/PropozycjeZagr.tsx")), "audyt 45 pkt 19: pensja w propozycjach z zagranicy z jednostką (/kol., jak w negocjacjach)");
+  ok(/zlMies\(s, p\.pensja\)/.test(czytaj("src/ui/klubyUefa/PropozycjeZagr.tsx")), "audyt 45 pkt 19: pensja w propozycjach z zagranicy z jednostką (zł/mies. od punktu 43, jak w negocjacjach)");
   const pk = PROFIL_KLUCZE as readonly string[];
   ok(["ksiega", "uefaKoszty", "fetaPoPrzelomie"].every((k) => pk.includes(k)), "audyt 45 pkt 40: gra wieloosobowa — księga finansów, koszty kadry UEFA i feta sezonu osobno dla każdego menedżera");
   ok(!pk.includes("ostatniPrzelom"), "przełom sezonu jest wspólny dla świata (nie w profilu menedżera)");

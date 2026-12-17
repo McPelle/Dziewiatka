@@ -2,10 +2,6 @@
 //   npx tsx scripts/trener-kariera/szybki.ts [--szczebel B|4|1] [--typ porozumienie|rezygnacja] [--tygodnie 4] [--dni 45] [--ziarno 7]
 import "../testy-gry/srodowisko";
 import { ustawZiarno } from "../testy-gry/srodowisko";
-// 1.19 (punkt 38): tester przeniesiony z kopii lokalnej do repozytorium. Moduł silnika src/engine/karuzelaTrenerska/ nie jest jeszcze
-// w gałęzi gry (był tylko lokalnie) — bez niego tester kończy się kodem 3 z opisem luki zamiast błędu importu.
-{ const _fs = require("node:fs") as typeof import("node:fs"); const _p = require("node:path") as typeof import("node:path");
-  if (!_fs.existsSync(_p.join(__dirname, "../../src/engine/karuzelaTrenerska"))) { console.log("LUKA: brak modułu src/engine/karuzelaTrenerska/ w tej gałęzi — tester czeka na jego dołączenie (lista zaległości, punkt 38)."); process.exit(3); } }
 const arg = (n: string, d: string) => { const i = process.argv.indexOf(n); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 async function main() {
   const { nowaGra } = await import("../../src/engine/swiat");

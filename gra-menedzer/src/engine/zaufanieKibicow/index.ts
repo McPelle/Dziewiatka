@@ -9,10 +9,14 @@
 //   zlecSondaz(s, temat) / tematyDostepne(s) / sondazeKlubu(s) — sondaże (łańcuch reżysera „sondazKibicow”)
 //   zgodaSondazu(s, temat, klucz?)       — czy kibice zgodzili się w ważnym sondażu (hak: naming, transfer z obozu rywala)
 import { rozpocznijLancuch } from "../generatorWydarzen/rezyser";
+import { zarejestrujSzablon } from "../generatorWydarzen/szablony";
+import { sondazKibicow } from "./szablon";
 import type { StanGry } from "../types";
 import { nastroj, przeliczRownowage, stanZaufania } from "./model";
 import { NAZWA_TEMATU, ofertaNaming, tematyDostepne } from "./sondaze";
 import type { Skladnik, Sondaz, SezonZaufania, TematSondazu, WpisZaufania } from "./typy";
+
+zarejestrujSzablon(sondazKibicow); // sondaż kibiców w reżyserze (łańcuch z decyzjami) — rejestracja stąd, bez cyklu importów
 
 export { kibiceDzien, kibiceKolejka, rozliczSezonKibicow, zmienZaufanie, zgodaSondazu, nastroj, stanZaufania, oczekiwaneMiejsce, zwrot, bazaSzczebla, type RozliczenieSezonu } from "./model";
 export { tematyDostepne, NAZWA_TEMATU, IKONA_TEMATU, opisWynikow, kanalSondazu } from "./sondaze";
