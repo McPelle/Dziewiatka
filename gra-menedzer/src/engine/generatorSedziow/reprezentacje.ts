@@ -12,7 +12,7 @@
 // / VAR danej federacji, miejsce w zespole jest pokazane bez nazwiska („nazwisko nieopublikowane”). Dane osób, których brak
 // w listach (data urodzenia, rok wpisu na listę FIFA), mają wartość null — luka w docs/LUKI_P5.txt.
 // Twarze (pkt 42): osoba ma opcjonalne `twarzZdjecieId` (zdjęcie na wolnej licencji z katalogu twarzy); brak — twarz z DNA.
-import { SEDZIOWIE_FIFA_MS2026 } from "../../data/sedziowieFifa";
+import { DANE_OSOB_FIFA, SEDZIOWIE_FIFA_MS2026 } from "../../data/sedziowieFifa";
 import { KRAJE_SWIATA, kodKraju } from "../generatorSwiataReprezentacji/kraje";
 import { dnaOsoby, haszDna } from "../dna";
 import { anonimUefa, nazwaOsobyUefa, obsadaUefa, sedziowieUefaWczytani, type ObsadaUefa, type OsobaUefa } from "./uefa";
@@ -49,7 +49,9 @@ export function varWMeczuKadry(kat: string, rodzaj: string): boolean {
 
 const konfKraju = (n: string) => KRAJE_SWIATA.find((k) => k.kod === kodKraju(n))?.konf;
 const nazwaKodu = (kod: string) => KRAJE_SWIATA.find((k) => k.kod === kod)?.n ?? kod;
-const osobaFifa = (x: [string, string], kraj: string, funkcja: OsobaUefa["funkcja"]): OsobaUefa => ({ imie: x[0], nazwisko: x[1], kraj, real: true, funkcja, dna: dnaOsoby("sedzia", `${x[0]} ${x[1]}|fifa:${kraj}`), twarzZdjecieId: null });
+/** P4/pkt 57b: data urodzenia i rok wpisu na listę FIFA z danych listy (Wikidane); brak — null. */
+const daneOsobyFifa = (kod: string, x: [string, string]) => DANE_OSOB_FIFA[`${kod}|${x[0]} ${x[1]}`] ?? { urodzony: null, fifaOd: null };
+const osobaFifa = (x: [string, string], kraj: string, funkcja: OsobaUefa["funkcja"], kod = ""): OsobaUefa => ({ imie: x[0], nazwisko: x[1], kraj, real: true, funkcja, dna: dnaOsoby("sedzia", `${x[0]} ${x[1]}|fifa:${kraj}`), twarzZdjecieId: null, ...daneOsobyFifa(kod, x) });
 
 /** Zespół z federacji spoza UEFA — z listy MŚ 2026 (prawdziwe osoby); miejsca bez osoby na liście — bez nazwiska. */
 function zespolFifa(kod: string, klucz: string, varM: boolean, nazwaR: string, etap: string, zajeci?: Set<string>): ObsadaUefa | undefined {
@@ -59,7 +61,7 @@ function zespolFifa(kod: string, klucz: string, varM: boolean, nazwaR: string, e
   const h = haszDna(`kadra-fifa:${klucz}`);
   const uzyte = new Set<string>(zajeci ?? []);
   const wez = (o: OsobaUefa) => { uzyte.add(`${o.imie} ${o.nazwisko}`); return o; };
-  const zListy = (l: [string, string][], salt: number, f: OsobaUefa["funkcja"]) => { const w = l.filter((x) => !uzyte.has(`${x[0]} ${x[1]}`)); return w.length ? wez(osobaFifa(w[(h >>> salt) % w.length], kraj, f)) : undefined; };
+  const zListy = (l: [string, string][], salt: number, f: OsobaUefa["funkcja"]) => { const w = l.filter((x) => !uzyte.has(`${x[0]} ${x[1]}`)); return w.length ? wez(osobaFifa(w[(h >>> salt) % w.length], kraj, f, kod)) : undefined; };
   const glowny = zListy(L.g, 3, "sędzia"); if (!glowny) return undefined;
   const czwarty = zListy(L.g, 9, "sędzia") ?? anonimUefa(kraj, "4. sędzia");
   let varSedzia: OsobaUefa | undefined, avarSedzia: OsobaUefa | undefined;

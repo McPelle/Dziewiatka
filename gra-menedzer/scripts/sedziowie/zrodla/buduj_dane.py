@@ -65,6 +65,10 @@ def uefa():
     linie.append(f"export const VAR_UEFA_MS2026: {{ imieNazwisko: string; kraj: string }}[] = {js(var)};")
     with open(os.path.join(REPO, "src/data/sedziowieUefa.ts"), "w", encoding="utf-8") as f:
         f.write("\n".join(linie) + "\n")
+    # P4/pkt 57b: data urodzenia i rok wpisu na listę FIFA (Wikidane, scripts/paczka-p4/dane/sedziowie_wd.json) — dopisywane po zapisie
+    sys.path.insert(0, os.path.join(REPO, "scripts", "paczka-p4"))
+    import sedziowie_wd  # noqa: E402
+    sedziowie_wd.zapisz_ts()
     return len(out)
 
 # ——— ZPN ———

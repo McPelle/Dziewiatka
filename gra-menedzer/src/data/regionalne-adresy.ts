@@ -1275,6 +1275,7 @@ export const REGIONALNE_DANE: Record<string, { stadion?: string; adres?: string 
   "Victoria Nidek": { stadion: "Boisko LKS Victoria" }, // https://regiowyniki.pl/mecz/299719/Pilka_Nozna/Malopolskie/Klasa_B/
   "Znicz Sułkowice Bolęcina": { stadion: "Stadion LKS Znicz Sułkowice", adres: "Os. Kierczaki 25, Rzyki" }, // https://regiowyniki.pl/mecz/300441/Pilka_Nozna/Malopolskie/Klasa_A/
   "Świt Osielec": { stadion: "Boisko GKS Świt", adres: "Osielec 500" }, // https://regiowyniki.pl/mecz/296502/Pilka_Nozna/Malopolskie/Klasa_B/
+  "Naprzód Jędrzejów": { stadion: "Stadion Naprzód Jędrzejów" }, // https://www.wikidata.org/wiki/Q6965131
 };
 
 export function nalozRegionalne(kluby: KlubDane[]): void {
