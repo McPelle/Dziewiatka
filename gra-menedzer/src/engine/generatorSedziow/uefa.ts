@@ -69,8 +69,22 @@ function poPolsku(o: SedziaUefa): { imie: string; nazwisko: string } {
   for (const l of Object.values(KS_PZPN)) for (const r of Object.values(l)) { const x = r.find((y) => bezPl(y.nazwisko) === bezPl(o.nazwisko) && bezPl(y.imie) === bezPl(o.imie)); if (x) return x; }
   return o;
 }
+/** P4/pkt 57b: data urodzenia i rok wpisu na listę FIFA (Wikidane, przez dane list) — klucz „KOD|imię nazwisko” bez znaków
+ *  diakrytycznych (polscy sędziowie mają w grze zapis z polskimi znakami). Brak w danych — null (bez zgadywania). */
+let INDEKS_OSOB: Map<string, { urodzony: string | null; fifaOd: number | null }> | null = null;
+export function daneOsobyUefa(imie: string, nazwisko: string, kraj: string): { urodzony: string | null; fifaOd: number | null } {
+  if (!D) return { urodzony: null, fifaOd: null };
+  const kl = (kod: string, n: string) => `${kod}|${bezPl(n).replace(/[^a-z]/g, "")}`;
+  if (!INDEKS_OSOB) {
+    INDEKS_OSOB = new Map();
+    for (const [k, v] of Object.entries(D.DANE_OSOB_UEFA ?? {})) { const [kod, n] = k.split("|"); INDEKS_OSOB.set(kl(kod, n), v); }
+    for (const x of D.SEDZIOWIE_UEFA) INDEKS_OSOB.set(kl(x.kraj, `${x.imie} ${x.nazwisko}`), { urodzony: x.urodzony ?? null, fifaOd: x.fifaOd ?? null });
+  }
+  const kod = D.KRAJE_UEFA[kraj] ? kraj : Object.keys(D.KRAJE_UEFA).find((k) => D!.KRAJE_UEFA[k] === kraj) ?? kraj;
+  return INDEKS_OSOB.get(kl(kod, `${imie} ${nazwisko}`)) ?? { urodzony: null, fifaOd: null };
+}
 const osoba = (o: { imie: string; nazwisko: string }, kraj: string, kat?: KategoriaUefa): OsobaUefa =>
-  ({ imie: o.imie, nazwisko: o.nazwisko, kraj, kat, real: true, dna: dnaOsoby("sedzia", `${o.imie} ${o.nazwisko}|uefa:${kraj}`) });
+  ({ imie: o.imie, nazwisko: o.nazwisko, kraj, kat, real: true, dna: dnaOsoby("sedzia", `${o.imie} ${o.nazwisko}|uefa:${kraj}`), ...daneOsobyUefa(o.imie, o.nazwisko, kraj) });
 const PODOBNY: Record<string, string> = { Szkocja: "Anglia", Irlandia: "Anglia", "Irlandia Północna": "Anglia", Walia: "Anglia", Gibraltar: "Anglia", Malta: "Włochy", Andora: "Hiszpania", "San Marino": "Włochy", Luksemburg: "Niemcy", Liechtenstein: "Niemcy", "Wyspy Owcze": "Dania", Kazachstan: "Ukraina", Izrael: "Turcja", Cypr: "Grecja", Mołdawia: "Rumunia" };
 /** Asystent bez publicznej listy — osoba GENEROWANA (DNA), oznaczona „gen.”: imię i nazwisko złożone z imion i nazwisk
  *  RÓŻNYCH sędziów tej federacji z listy UEFA (typowe dla kraju; nigdy pełne imię i nazwisko prawdziwej osoby);
@@ -174,8 +188,13 @@ export function obsadaUefa(o: { rozgrywki: RozgrywkiUefa; etap: string; krajDom:
 }
 
 /** Krótki opis obsady do ścieżki pucharu (engine/europa.ts: e.sciezka[].sedzia). */
+/** P4/pkt 57b: „ur. 1984, na liście FIFA od 2014” — tylko z danych (Wikidane); brak obu — pusto. */
+export function metrykaSedziego(o: OsobaUefa): string {
+  const c = [o.urodzony ? `ur. ${o.urodzony.length === 10 ? o.urodzony.split("-").reverse().join(".") : o.urodzony}` : "", o.fifaOd ? `na liście FIFA od ${o.fifaOd}` : ""].filter(Boolean);
+  return c.length ? ` [${c.join(", ")}]` : "";
+}
 export function opisObsadyUefa(o: ObsadaUefa): string {
-  return `${nazwaOs(o.glowny)} · asyst.: ${o.asystenci.map(nazwaOs).join(", ")} · 4.: ${nazwaOs(o.czwarty)}${o.varSedzia ? ` · VAR: ${nazwaOs(o.varSedzia)}` : ""}${o.avarSedzia ? ` · AVAR: ${nazwaOs(o.avarSedzia)}` : ""}`;
+  return `${nazwaOs(o.glowny)}${metrykaSedziego(o.glowny)} · asyst.: ${o.asystenci.map(nazwaOs).join(", ")} · 4.: ${nazwaOs(o.czwarty)}${o.varSedzia ? ` · VAR: ${nazwaOs(o.varSedzia)}` : ""}${o.avarSedzia ? ` · AVAR: ${nazwaOs(o.avarSedzia)}` : ""}`;
 }
 
 // ——— terminy LM 2026/27 (uefa.com) i delegacje polskich sędziów ———

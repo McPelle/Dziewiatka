@@ -44,7 +44,7 @@ function czescA() {
   ok(/MOTYW|motywGry/.test(czytaj("scripts/paczka/ekranStartu.mjs")) && /for \(const \[k, v\] of Object\.entries\(m\.cienie\)\)/.test(czytaj("scripts/paczka/ekranStartu.mjs")), "ekran startu czyta te same tokeny (zmienne --dzm-*)");
   const app = czytaj("App.tsx"), nag = app.slice(app.indexOf("function NaglowekKlubu"), app.indexOf("function NaglowekKlubu") + 9000);
   ok(!/barwy klubu jako cienkie paski u góry/.test(nag) && !/borderBottomColor: akc/.test(nag), "nagłówek kariery: bez pasków w barwach klubu u góry i bez niebieskiej linii (złota linia z motywu)");
-  ok(/K\.zlotoLinia/.test(nag) && /G\.medalion/.test(nag) && /CIENIE\.medalion/.test(nag) && /G\.naglowek/.test(nag), "nagłówek: herb na medalionie, scrim sceny 3D z motywu (napisy nie zlewają się z tłem)");
+  ok(/K\.zlotoLinia/.test(nag) && /G\.naglowek/.test(nag) && !/K\.medalion/.test(nag), "nagłówek: złota linia i scrim sceny 3D z motywu, herb bez tła (bez medalionu — zasada herbów bez tła)");
   ok(!istnieje("src/fp.html"), "src/fp.html usunięty (nieużywana strona)");
   // skrócone tabele: strefy i pełne nazwy
   const kaf = czytaj("src/ui/KafelkiPulpitu.tsx");

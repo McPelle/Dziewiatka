@@ -81,7 +81,8 @@ def main():
     # Nazwa używana w kilku krajach → tylko z krajem (HERB_OBCE_NAZWY_KRAJ), jak wyżej.
     SR = wczytaj("sdb_rozw.json")
     for n, r in SR.items():
-        if not r.get("slug") or not os.path.exists(os.path.join(GRA, "assets/herby/obce", r["slug"] + ".png")):
+        jest_plik = bool(r.get("slug")) and os.path.exists(os.path.join(GRA, "assets/herby/obce", r["slug"] + ".png"))
+        if not r.get("slug"):
             continue
         kod = (r.get("kod") or "").upper()
         if n in nazwy or (n in nazwy_kraj and (not kod or kod in nazwy_kraj[n])):
@@ -92,6 +93,8 @@ def main():
             ten_sam = [kl for x, kl in nazwy_kraj[n].items() if x in rodz]
             if ten_sam:
                 nazwy_kraj[n][kod] = ten_sam[0]; nie.pop(n, None); continue
+        if not jest_plik:  # (P4) alias kraju „ten sam kraj innym kodem” nie potrzebuje pliku TheSportsDB — reszta tak
+            continue
         kl = "obcy-" + r["slug"]
         z = zrodla.setdefault(kl, {"plik": r["badge"], "wiki": "thesportsdb.com", "opis": f"https://www.thesportsdb.com/team/{r['id']}",
                                    "licencja": "logotyp klubu (znak towarowy) — TheSportsDB", "nonfree": True,
