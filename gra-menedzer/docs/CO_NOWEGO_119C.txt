@@ -14,3 +14,6 @@ Dziewiątka: Piłkarski Świat — co nowego w łatce 1.19 (stroje i 3D)
 - Zmarzluchy zakładają rękawiczki już w chłodzie, twardziele grają w krótkim rękawie.
 - Lajkry zawsze w kolorze spodenek, koszulka termiczna zawsze w kolorze koszulki.
 - Szybki mecz nie pokazuje już samouczka kariery nad boiskiem.
+- Dłonie: rękaw marynarki i kurtki sztabu domyka się równo na nadgarstku — ręka nie wygląda na uciętą.
+- Rękawice (bramkarskie i zimowe) bez termo: skóra przedramienia nie wchodzi już zębami w mankiet.
+- Akredytacja wisi na mostku przed marynarką, a nie w niej.

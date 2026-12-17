@@ -340,7 +340,7 @@ if (uTermoTyp > 0.5 && abs(vBzK.x) < 0.2 && vBzK.y > 1.3) {
 }
 
 /** Ustawienia bielizny postaci zapisane przez stworzModel (g.userData.bielizna) — nakładane na skórę po twarzy (stworzPostac). */
-export interface BieliznaPostaci { lajkry?: string; ciecie: number; termo?: string; termoTyp: number }
+export interface BieliznaPostaci { lajkry?: string; ciecie: number; termo?: string; termoTyp: number; /** 1.19 C: rękawiczki/rękawice bez termo — szew nadgarstka też domknięty (skóra przedramienia nie wchodzi „zębami” w mankiet) */ rekawice?: boolean }
 /** 1.6.3: domknięcie szwu nadgarstka na skórze (siatki „Dlonie”/„Przedramie” w kolorze skóry) — przy termo i rękawicach. */
 export function domknijNadgarstek(mat: THREE.Material) {
   if (mat.userData.nadgarstek || mat.userData.termo || mat.userData.rekawice) return; mat.userData.nadgarstek = true;
@@ -355,11 +355,12 @@ export function nalozBieliznePostaci(korzen: THREE.Object3D) {
   let matSkory: THREE.Material | undefined;
   korzen.traverse((o) => { const sm = o as THREE.Mesh; if (!matSkory && sm.isMesh && sm.userData.czesc === "Skora") matSkory = sm.material as THREE.Material; });
   if (matSkory) korzen.traverse((o) => { const sm = o as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Lajkry") sm.material = matSkory!; });
-  const b = korzen.userData.bielizna as BieliznaPostaci | undefined; if (!b || (!b.lajkry && !b.termo)) return;
+  const b = korzen.userData.bielizna as BieliznaPostaci | undefined; if (!b || (!b.lajkry && !b.termo && !b.rekawice)) return;
   korzen.traverse((o) => {
     const sm = o as THREE.Mesh;
-    if (sm.isMesh && b.termo && (sm.userData.czesc === "Dlonie" || sm.userData.czesc === "Przedramie")) domknijNadgarstek(sm.material as THREE.Material);
+    if (sm.isMesh && (b.termo || b.rekawice) && (sm.userData.czesc === "Dlonie" || sm.userData.czesc === "Przedramie")) domknijNadgarstek(sm.material as THREE.Material);
     if (!sm.isMesh || sm.userData.czesc !== "Skora") return;
+    if (!b.lajkry && !b.termo) return;
     const U = bieliznaWSkorze(sm.material as THREE.Material);
     if (b.lajkry) { U.uLajk.value.set(b.lajkry); U.uCut.value = b.ciecie; }
     if (b.termo) { U.uTermo.value.set(b.termo); U.uTermoTyp.value = b.termoTyp; }

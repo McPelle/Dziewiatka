@@ -258,8 +258,9 @@ export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: Obr
     if (!plan.akredytacje) return;
     if (!texKarty) { const c = document.createElement("canvas"); c.width = 64; c.height = 96; const x = c.getContext("2d")!; x.fillStyle = "#ffffff"; x.fillRect(0, 0, 64, 96); x.fillStyle = plan.akredytacje.kolor; x.fillRect(0, 0, 64, 26); x.fillStyle = "#ffffff"; x.font = "900 16px Arial"; x.textAlign = "center"; x.fillText(plan.akredytacje.napis, 32, 19); x.fillStyle = "#9aa3ad"; x.fillRect(10, 36, 22, 28); x.fillStyle = "#1b1f24"; for (let i = 0; i < 3; i++) x.fillRect(36, 40 + i * 9, 20, 4); texKarty = new THREE.CanvasTexture(c); texKarty.colorSpace = THREE.SRGBColorSpace; }
     if (!geoAkr) { // karta + dwa paski smyczy w jednej geometrii (1 wywołanie na osobę); paski biorą barwę z górnego pasa karty
-      const karta = new THREE.PlaneGeometry(0.09, 0.13).translate(0, -0.36, 0.165);
-      const paski = [-1, 1].map((sx) => { const b = new THREE.BoxGeometry(0.012, 0.34, 0.004); b.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(sx * 0.05, -0.17, 0.15), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.12, 0, sx * 0.17)), new THREE.Vector3(1, 1, 1))); const U = b.getAttribute("uv") as THREE.BufferAttribute; for (let i = 0; i < U.count; i++) U.setXY(i, 0.5, 0.9); return b; });
+      // 1.19 C: karta na wysokości mostka (wcześniej wisiała na brzuchu), paski od karku do górnych rogów karty
+      const karta = new THREE.PlaneGeometry(0.09, 0.13).translate(0, -0.25, 0.2);
+      const paski = [-1, 1].map((sx) => { const b = new THREE.BoxGeometry(0.012, 0.2, 0.004); b.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(sx * 0.045, -0.09, 0.165), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, 0, sx * 0.17)), new THREE.Vector3(1, 1, 1))); const U = b.getAttribute("uv") as THREE.BufferAttribute; for (let i = 0; i < U.count; i++) U.setXY(i, 0.5, 0.9); return b; });
       geoAkr = mergeGeometries([karta.toNonIndexed(), ...paski.map((b) => b.toNonIndexed())]); karta.dispose(); paski.forEach((b) => b.dispose());
       matAkr = new THREE.MeshLambertMaterial({ map: texKarty, side: THREE.DoubleSide });
     }

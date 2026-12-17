@@ -6,7 +6,7 @@
 //      prawdziwych; bramkarz z umową „jedna marka” ma korki i rękawice tej samej marki (100%), oba warianty umów na górze i na dole,
 //      marka rękawic niezależna od producenta strojów klubu, pary unikalne; rękawiczki zimowe — warianty w linii producenta.
 //   npx tsx scripts/lowca-bledow/test_lataka163.ts
-import { ubiorZawodnika, napisRzepu, zasadaZnacznika, type StrojUbioru } from "../../src/engine/generatorUbioru";
+import { ubiorZawodnika, napisRzepu, rodzajRzepu, zasadaZnacznika, type StrojUbioru } from "../../src/engine/generatorUbioru";
 import { MARKI, MARKI_REKAWIC, PRAWDZIWE_MARKI, rekawiceBramkarskie, rekawiceDruzyny, butyZawodnika } from "../../src/engine/generatorKorkow";
 import { PRODUCENCI } from "../../src/engine/sezon";
 import { migrujNazwyMarek } from "../../src/engine/migracjaMarek";
@@ -34,14 +34,15 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
       if (!r.bramkarskie) { if (r.napis) zle++; if (st.producent) { prodN++; if (r.marka === st.producent) prodZgodny++; } continue; }
       br++; if (!r.dlon || r.dlon === r.kolor) bezLateksu++; if (r.kolor === "#111111" && st.koszulka !== "#111111") czarne++;
       const g = poz <= 1 ? 0 : poz >= 5 ? 1 : -1; if (g >= 0) { nPoz[g]++; if (!r.napis) brakPoz[g]++; }
-      if (r.napis) { napisy++; if (r.napis !== os.imie.toLocaleUpperCase("pl") && r.napis !== os.nazwisko.toLocaleUpperCase("pl")) zle++; }
+      if (r.napis) { napisy++; const rz = rodzajRzepu(os); // 1.19 C: także inicjały (z kropkami albo z numerem) — max 13 znaków
+        if (rz === "imie" || rz === "nazwisko" ? r.napis !== (rz === "imie" ? os.imie : os.nazwisko).toLocaleUpperCase("pl") : !/^[\p{Lu}.\- 0-9]{2,13}$/u.test(r.napis)) zle++; }
       if (napisRzepu(os, poz) !== (r.napis ?? null)) zle++;
     }
   }
   const bez = 1 - napisy / br;
   ok(rek > 10000 && bezMarki === 0, `rękawice ze znakiem marki: ${rek - bezMarki}/${rek} (100%)`);
   ok(prodN > 0 && prodZgodny === prodN, `rękawiczki zimowe w marce producenta stroju: ${prodZgodny}/${prodN}`);
-  ok(zle === 0 && bez > 0.12 && bez < 0.3, `napisy na rzepie: tylko imię/nazwisko, deterministyczne (błędów ${zle}); bez napisu ${(bez * 100).toFixed(0)}% bramkarzy`);
+  ok(zle === 0 && bez > 0.12 && bez < 0.3, `napisy na rzepie: imię, nazwisko albo inicjały, deterministyczne (błędów ${zle}); bez napisu ${(bez * 100).toFixed(0)}% bramkarzy`);
   ok(brakPoz[1] / nPoz[1] > brakPoz[0] / nPoz[0], `bez napisu: Ekstraklasa ${(brakPoz[0] / nPoz[0] * 100).toFixed(0)}%, IV liga i niżej ${(brakPoz[1] / nPoz[1] * 100).toFixed(0)}%`);
   ok(bezLateksu === 0 && czarne / br < 0.2, `rękawice bramkarskie: lateks wnętrza inny niż wierzch (bez ${bezLateksu}), czarne przy kolorowym stroju ${(czarne / br * 100).toFixed(0)}%`);
 }
