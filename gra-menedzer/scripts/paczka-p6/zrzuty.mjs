@@ -64,9 +64,9 @@ for (const u of URZ) {
     await klik("Mecze", { dokladnie: true }); await zrzut("terminarz");
     await klik("Transfery", { dokladnie: true }); await zrzut("transfery", 2500);
     await klik("Więcej", { dokladnie: true }); await zrzut("wiecej", 1500);
-    if (await klik("Sztab", { dokladnie: true })) { await zrzut("sztab", 2000); await klik("Więcej", { dokladnie: true }); }
-    if (await klik("Ustawienia", { dokladnie: true })) await zrzut("ustawienia", 1500);
-    await p.goto(srv.url); await p.getByText("Kontynuuj karierę").first().waitFor({ timeout: 60000 }).catch(() => {}); await zrzut("menu_z_zapisem", 5000);
+    if (await klik("Sztab", { dokladnie: true })) { await zrzut("sztab", 2000); const x = p.getByRole("button", { name: /Zamknij/ }).first(); if (await x.count()) await x.click().catch(() => {}); else await p.keyboard.press("Escape"); await p.waitForTimeout(800); }
+    { const u = p.getByText("Silnik grafiki 3D").first(); if (await u.count()) { await u.scrollIntoViewIfNeeded().catch(() => {}); await zrzut("ustawienia", 1200); } else console.log("   ⚠ brak ustawień renderera w Więcej"); }
+    await p.goto(srv.url); await p.reload({ waitUntil: "domcontentloaded" }); await p.getByText("Kontynuuj karierę").first().waitFor({ timeout: 60000 }).catch(() => {}); await zrzut("menu_z_zapisem", 5000);
   });
   await run("zawodnik", async ({ p, zrzut, klik }) => {
     await p.getByText("Nowa kariera").first().waitFor({ timeout: 120000 });
