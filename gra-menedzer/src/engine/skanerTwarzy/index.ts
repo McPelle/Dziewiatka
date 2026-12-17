@@ -8,6 +8,8 @@ import { koloryTwarzy, type KoloryTwarzy, type ObrazRGBA } from "./kolory";
 import { ocenZdjecie, type Uwaga } from "./jakosc";
 import { wygladZeSkanu, type WygladZeSkanu } from "./wyglad";
 import { KALIBRACJA, type Kalibracja } from "./kalibracja";
+import { cechyKsztaltu } from "./cechy";
+import { modelPunktow } from "./model";
 
 export type { WidokTwarzy, WynikDopasowania } from "./dopasowanie";
 export type { ObrazRGBA, KoloryTwarzy, RGB } from "./kolory";
@@ -53,6 +55,8 @@ export interface WynikSkanu {
   dopasowanie: WynikDopasowania | null; kolory: KoloryTwarzy | null;
   wyglad: WygladZeSkanu;
   /** wskaźnik dopasowania 0..100 */ zgodnosc: number;
+  /** (diagnostyka, testery/uczenie) surowe odczyty morfów i cechy — same liczby, nie trafiają do zapisu */
+  cechy?: { morfySurowe: Record<string, number>; ksztalt: number[]; wlosy: number[]; zarost: number[] };
 }
 
 /** Kąty widzenia [rad] sprawdzane, gdy zdjęcie go nie podaje: teleobiektyw/portret, zwykły aparat, przedni aparat telefonu. */
@@ -60,8 +64,18 @@ export const POLA_APARATU = [0.3, 0.65, 1.1];
 
 /** Kalibracja kształtu (z testera): detektor „ściąga” twarze do swojej przeciętnej, więc odczyt mnożymy przez zmierzone
  *  wzmocnienie; morfy, których punkty twarzy nie mierzą (wzmocnienie 0), zostają na średniej populacji. */
-function skalibrujKsztalt(ks: WynikDopasowania, kk: NonNullable<Kalibracja["ksztalt"]>, bok: boolean, zakresy?: Record<string, [number, number]>) {
+function skalibrujKsztalt(ks: WynikDopasowania, kk: NonNullable<Kalibracja["ksztalt"]>, bok: boolean, zakresy?: Record<string, [number, number]>, cechy?: number[], reg?: Kalibracja["regresja"]) {
+  const surowe = { ...ks.morfy }; const tab = reg ? (bok ? reg.dwa : reg.przod) : null;
   for (const m of Object.keys(ks.morfy)) {
+    const r = tab?.[m];
+    if (r && cechy && kk[m]) {
+      // regresja: surowe odczyty wszystkich morfów (względem średniej populacji) + cechy reszt dopasowania
+      let y = r.w[0]; MORFY_SKANU.forEach((q, i) => { y += r.w[1 + i] * ((surowe[q] ?? 0) - (kk[q]?.[0] ?? 0)); });
+      cechy.forEach((c, i) => { y += r.w[1 + MORFY_SKANU.length + i] * (Number.isFinite(c) ? (c - reg!.mu[i]) / (reg!.sd[i] || 1) : 0); });
+      const z = zakresy?.[m] ?? [-1, 1.2];
+      ks.morfy[m] = Math.round(Math.max(z[0], Math.min(z[1], kk[m][0] + y)) * 1000) / 1000; ks.pewnosc[m] = Math.max(0, Math.min(1, r.zysk));
+      continue;
+    }
     const k = kk[m]; if (!k) continue;
     const [mu, , gP, cP, gB, cB, zysk] = k; const g = bok ? gB : gP, c = bok ? cB : cP;
     const z = zakresy?.[m] ?? [-1, 1.2];
@@ -86,11 +100,14 @@ export function skanujTwarz(przod: ZdjecieSkanu, bok: ZdjecieSkanu | null, o: Op
   const kk = kal.ksztalt; const sigma: Record<string, number> = {}, srednia: Record<string, number> = {};
   if (kk) for (const m of MORFY_SKANU) { if (kk[m]) { srednia[m] = kk[m][0]; sigma[m] = kk[m][1]; } }
   else if (!bokOk) for (const m of MORFY_PROFILU) sigma[m] = 0.25; // bez profilu: głębia tylko z sieci — ostrożniej
-  const dopasuj = (pole?: number) => dopasujKsztalt(pole ? widoki.map((w) => ({ ...w, pole: w.pole ?? pole })) : widoki, { morfy: MORFY_SKANU, stale: st.stale, przesuniecia: st.przesuniecia, zakresy: o.zakresy, sigma, srednia, szum: kk ? kal.szumKsztaltu : undefined });
+  const dopasuj = (pole?: number) => dopasujKsztalt(pole ? widoki.map((w) => ({ ...w, pole: w.pole ?? pole })) : widoki, { morfy: MORFY_SKANU, stale: st.stale, przesuniecia: st.przesuniecia, zakresy: o.zakresy, sigma, srednia, szum: kk ? kal.szumKsztaltu : undefined, reszty: true });
   // kąt widzenia aparatu nieznany (selfie, zwykłe zdjęcie, teleobiektyw) — perspektywa zmienia proporcje nosa i twarzy,
   // więc próbujemy kilku i bierzemy najlepiej pasujący
   const ks = o.bezKsztaltu ? null : przod.pole != null ? dopasuj() : POLA_APARATU.map(dopasuj).reduce((a, b) => (b.rmsMm < a.rmsMm ? b : a));
-  if (ks && kk) skalibrujKsztalt(ks, kk, !!bokOk, o.zakresy);
+  const morfySurowe = ks ? { ...ks.morfy } : {};
+  const cechyK = ks ? cechyKsztaltu(ks, modelPunktow()) : [];
+  if (ks) delete ks.reszty; // reszty tylko do cech — wynik bez dużych tablic
+  if (ks && kk) skalibrujKsztalt(ks, kk, !!bokOk, o.zakresy, cechyK, kal.regresja);
   const wyglad = wygladZeSkanu(ks, kol, kal);
-  return { ok: true, uwagi, dopasowanie: ks, kolory: kol, wyglad, zgodnosc: ks?.zgodnosc ?? 0 };
+  return { ok: true, uwagi, dopasowanie: ks, kolory: kol, wyglad, zgodnosc: ks?.zgodnosc ?? 0, cechy: { morfySurowe, ksztalt: cechyK, wlosy: kol?.cechyWlosow ?? [], zarost: kol?.cechyZarostu ?? [] } };
 }

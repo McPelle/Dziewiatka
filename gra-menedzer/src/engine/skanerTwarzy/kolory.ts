@@ -3,6 +3,7 @@
 // (mediany, odcięcie odblasków i cieni). Wynik to wybory i suwaki NASZEGO edytora (palety gry), nie piksele zdjęcia.
 // Czysty TS: obraz jako tablica RGBA (bez DOM) — ta sama funkcja w przeglądarce, w testerze (Node) i w aplikacji natywnej.
 import { KALIBRACJA } from "./kalibracja";
+import { cechyWlosow, cechyZarostu } from "./cechy";
 import { BREW_L_DOL, BREW_L_GORA, BREW_P_DOL, BREW_P_GORA, OKO_L, OKO_P, P, TECZOWKA_L, TECZOWKA_P } from "./punkty";
 
 export interface ObrazRGBA { szer: number; wys: number; dane: ArrayLike<number> }
@@ -101,6 +102,8 @@ export interface KoloryTwarzy {
   /** zarost: ciemnienie obszarów względem policzków (0..1) */ zarost: { warga: number; broda: number; zuchwa: number; policzki: number };
   /** brwi: grubość (ułamek rozstawu oczu) i gęstość 0..1 */ brwiGrubosc: number; brwiGestosc: number;
   balans: Balans;
+  /** (runda 2) cechy obrazu dla klasyfikatorów fryzury i zarostu (cechy.ts) */ cechyWlosow: number[]; cechyZarostu: number[];
+  /** (runda 2) kolor pasa nad czołem bez odrzucania pikseli podobnych do skóry — kolor włosów, gdy są podobne do skóry */ wlosyPas: RGB | null;
 }
 
 /** Wszystkie kolory twarzy z jednego zdjęcia (widok z przodu). `p` — 478×3 punktów w pikselach. */
@@ -185,7 +188,9 @@ export function koloryTwarzy(o: ObrazRGBA, p: ArrayLike<number>): KoloryTwarzy {
     return Math.max(0, Math.min(1, d));
   };
   const zarost = { warga: ciemn([164, 167, 393, 37, 267], 0.07), broda: ciemn([199, 175, 152, 200, 421], 0.1), zuchwa: ciemn([172, 397, 136, 365, 150, 379], 0.1), policzki: ciemn([207, 427, 206, 426], 0.08) };
-  return { skora, oczy, wlosy, brwi, pokrycieWlosow: pokrycie, liniaWlosow: linia, objetosc, boki, zarost, brwiGrubosc: gr, brwiGestosc: Math.min(1, gest), balans: b };
+  return { skora, oczy, wlosy, brwi, pokrycieWlosow: pokrycie, liniaWlosow: linia, objetosc, boki, zarost, brwiGrubosc: gr, brwiGestosc: Math.min(1, gest), balans: b,
+    wlosyPas: (() => { const m = srednia(pas, 0.4, 0.92); return m ? doSRGB(popraw(m, b)) : null; })(),
+    cechyWlosow: cechyWlosow(o, p, b), cechyZarostu: cechyZarostu(o, p, b) };
 }
 
 /** Najbliższy kolor palety (Lab; wL — waga jasności). Zwraca indeks i odległość. */
