@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Image, Modal, PanResponder, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { skanujTwarz, type WynikSkanu } from "../../engine/skanerTwarzy";
+import type { Wariant } from "../../engine/skanerTwarzy/wyglad";
 import { ustawWygladOsoby, wygladOsoby } from "../../engine/wygladOsoby";
 import { zaladujTwarz3d } from "../leniwe/twarz3d";
 import { CZCIONKA, K, st, web } from "../styl";
@@ -31,6 +32,13 @@ export function SkanerTwarzy(p: PropsSkanera) {
   const [wynik, setWynik] = useState<WynikSkanu | null>(null);
   const [vPo, setVPo] = useState<Record<string, number> | null>(null);
   const [widok, setWidok] = useState<"po" | "przed">("po");
+  // runda 2: wybór wariantu fryzury i zarostu jednym dotknięciem (domyślnie najbardziej prawdopodobny)
+  const [wyb, setWyb] = useState<{ fryzura: number; zarost: number }>({ fryzura: 0, zarost: 0 });
+  const warianty = wynik?.wyglad.warianty;
+  const vWybrane = useMemo(() => {
+    if (!vPo || !warianty) return vPo;
+    return { ...vPo, ...(warianty.fryzura[wyb.fryzura]?.v ?? {}), ...(warianty.zarost[wyb.zarost]?.v ?? {}) };
+  }, [vPo, warianty, wyb]);
   const okno = useWindowDimensions(); const szer = Math.min(okno.width - 24, 760); const kol = szer > 560 ? 2 : 1;
   const zyje = useRef(true); useEffect(() => () => { zyje.current = false; }, []);
 
@@ -55,7 +63,7 @@ export function SkanerTwarzy(p: PropsSkanera) {
       if (bz) setBok({ z: bz, podglad: podgladZPunktami(bz, wb?.punkty ?? null) });
       setWynik(w);
       if (!w.ok) { setEtap({ t: "blad", tekst: w.uwagi.filter((u) => u.poziom === "blad").map((u) => u.tekst).join(" ") + " Możesz też ustawić wygląd suwakami jak dotąd." }); return; }
-      setVPo(scalSkan(p.v, w.wyglad.v)); setWidok("po"); setEtap({ t: "wynik" });
+      setVPo(scalSkan(p.v, w.wyglad.v)); setWyb({ fryzura: 0, zarost: 0 }); setWidok("po"); setEtap({ t: "wynik" });
     } catch (e) {
       setEtap({ t: "blad", tekst: `Skaner nie zadziałał na tym urządzeniu (${String((e as Error)?.message ?? e).slice(0, 80)}). Wygląd ustawisz suwakami jak dotąd.` });
     }
@@ -108,7 +116,7 @@ export function SkanerTwarzy(p: PropsSkanera) {
             </View>
           ) : null}
 
-          {etap.t === "wynik" && wynik && vPo && przod ? (
+          {etap.t === "wynik" && wynik && vPo && vWybrane && przod ? (
             <View style={{ marginTop: ODST.m }}>
               <View style={{ flexDirection: kol === 2 ? "row" : "column", gap: 12, alignItems: "center", justifyContent: "center" }}>
                 <View style={{ alignItems: "center" }}>
@@ -117,7 +125,7 @@ export function SkanerTwarzy(p: PropsSkanera) {
                   <Text style={[st.maly, { marginTop: 4 }]}>Twoje zdjęcie (punkty twarzy)</Text>
                 </View>
                 <View style={{ alignItems: "center" }}>
-                  <GlowaObrotowa osoba={p.osoba} v={widok === "po" ? vPo : p.v} baza={p.baza} rozmiar={kol === 2 ? 300 : Math.min(320, szer - 40)} />
+                  <GlowaObrotowa osoba={p.osoba} v={widok === "po" ? vWybrane : p.v} baza={p.baza} rozmiar={kol === 2 ? 300 : Math.min(320, szer - 40)} />
                   <View style={{ flexDirection: "row", gap: 6, marginTop: 4 }}>
                     {(["przed", "po"] as const).map((w) => (
                       <Pressable key={w} onPress={() => setWidok(w)} accessibilityRole="button" accessibilityState={{ selected: widok === w }} style={[st.chip, { minHeight: 36, paddingVertical: 4 }, widok === w ? st.chipAktywny : null]}>
@@ -127,12 +135,16 @@ export function SkanerTwarzy(p: PropsSkanera) {
                   </View>
                 </View>
               </View>
+              {warianty ? (["fryzura", "zarost"] as const).map((rodz) => warianty[rodz].length > 1 ? (
+                <Warianty key={rodz} tytul={rodz === "fryzura" ? "Fryzura — wybierz, która pasuje" : "Zarost — wybierz, który pasuje"} lista={warianty[rodz]} wybrany={wyb[rodz]}
+                  onWybierz={(i) => { setWyb((x) => ({ ...x, [rodz]: i })); setWidok("po"); }} osoba={p.osoba} vBaza={vWybrane} baza={p.baza} />
+              ) : null) : null}
               <Dopasowanie z={wynik.zgodnosc} profil={!!bok} />
               {wynik.uwagi.length ? <View style={{ marginTop: 8 }}>{wynik.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: KOL.ostrzezenie }]}>⚠️ {u.tekst}</Text>)}</View> : null}
               <View style={{ marginTop: 8 }}>{wynik.wyglad.opisy.map((o, i) => <Text key={i} style={st.maly}>• {o}</Text>)}</View>
               <Text style={[st.maly, { marginTop: 6 }]}>Po zastosowaniu wszystkie suwaki (Głowa, Twarz, Włosy) zostają do ręcznej korekty — „Cofnij” przywraca poprzedni wygląd.</Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12, justifyContent: "center" }}>
-                <Przycisk t="✔ Zastosuj i popraw suwakami" glowny onP={() => { p.onZastosuj(vPo); zamknij(); }} />
+                <Przycisk t="✔ Zastosuj i popraw suwakami" glowny onP={() => { p.onZastosuj(vWybrane); zamknij(); }} />
                 <Przycisk t="Inne zdjęcie" onP={() => { setEtap({ t: "start" }); }} />
                 <Przycisk t="Anuluj" onP={zamknij} />
               </View>
@@ -141,6 +153,48 @@ export function SkanerTwarzy(p: PropsSkanera) {
         </ScrollView>
       </View>
     </Modal>
+  );
+}
+
+/** Kolejka renderów głowy: rejestr wyglądu jest wspólny, więc miniatury i obracana głowa renderują się po kolei. */
+let kolejkaRenderu: Promise<unknown> = Promise.resolve();
+function wKolejce<T>(f: () => Promise<T>): Promise<T> { const r = kolejkaRenderu.then(f, f); kolejkaRenderu = r.catch(() => undefined); return r; }
+
+/** Warianty fryzury albo zarostu: miniatury głowy z przodu, dotknięcie = wybór (podgląd i „Zastosuj” biorą wybrany). */
+function Warianty({ tytul, lista, wybrany, onWybierz, osoba, vBaza, baza }: { tytul: string; lista: Wariant[]; wybrany: number; onWybierz: (i: number) => void; osoba: OsobaSkanu; vBaza: Record<string, number>; baza: Record<string, number> }) {
+  return (
+    <View style={{ marginTop: 12 }}>
+      <Text style={[st.tekst, { fontWeight: "800" }]}>{tytul}</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
+        {lista.map((w, i) => (
+          <Pressable key={i} onPress={() => onWybierz(i)} accessibilityRole="button" accessibilityState={{ selected: wybrany === i }} accessibilityLabel={`${w.opis}, ${Math.round(w.p * 100)}%`}
+            style={{ alignItems: "center", padding: 4, borderRadius: 10, borderWidth: 2, borderColor: wybrany === i ? K.akcent : "transparent", backgroundColor: wybrany === i ? "rgba(255,206,71,0.10)" : "transparent" }}>
+            <Miniatura osoba={osoba} v={{ ...vBaza, ...w.v }} baza={baza} />
+            <Text style={[st.maly, { maxWidth: 104, textAlign: "center", color: wybrany === i ? K.akcent : K.tekst }]} numberOfLines={2}>{w.opis}</Text>
+            <Text style={[st.maly, { fontSize: 11 }]}>{i === 0 ? "najbardziej prawdopodobne" : `${Math.round(w.p * 100)}%`}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+function Miniatura({ osoba, v, baza }: { osoba: OsobaSkanu; v: Record<string, number>; baza: Record<string, number> }) {
+  const [u, setU] = useState<string | null>(null);
+  const klucz = useMemo(() => JSON.stringify(tylkoZmiany(v, baza).v), [v, baza]);
+  useEffect(() => {
+    let ok = true;
+    wKolejce(async () => {
+      if (!ok) return null;
+      const m = await zaladujTwarz3d(); const stare = wygladOsoby(osoba.dna);
+      try { ustawWygladOsoby(osoba.dna, tylkoZmiany(v, baza)); return await m.glowa3dWidok({ dna: osoba.dna, seed: `kz${osoba.dna}`, wiek: osoba.wiek, rola: osoba.rola, przezroczyste: true }, { obrot: 0.25, rozmiar: 192 }); }
+      finally { ustawWygladOsoby(osoba.dna, stare ?? null); }
+    }).then((x) => { if (ok) setU(x ?? null); }).catch(() => undefined);
+    return () => { ok = false; };
+  }, [klucz, osoba.dna, osoba.wiek, osoba.rola]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <View style={[{ width: 96, height: 96, borderRadius: 8, backgroundColor: "#1a2432", alignItems: "center", justifyContent: "center", overflow: "hidden" }, web({ backgroundImage: "radial-gradient(circle at 50% 40%, #2b3a50, #111925)" })]}>
+      {u ? <Image source={{ uri: u }} style={{ width: 96, height: 96 }} /> : <ActivityIndicator color={K.akcent} />}
+    </View>
   );
 }
 
@@ -183,8 +237,7 @@ function GlowaObrotowa({ osoba, v, baza, rozmiar }: { osoba: OsobaSkanu; v: Reco
       try {
         // najpierw widok z przodu (od razu na ekranie), potem kolejne kąty na boki
         for (const [n, j] of [4, 3, 5, 2, 6, 1, 7, 0, 8].entries()) {
-          ustawWygladOsoby(osoba.dna, tylkoZmiany(v, baza));
-          out[j] = await m.glowa3dWidok({ dna: osoba.dna, seed: `kz${osoba.dna}`, wiek: osoba.wiek, rola: osoba.rola, przezroczyste: true }, { obrot: KATY[j], rozmiar: 320 });
+          out[j] = await wKolejce(async () => { ustawWygladOsoby(osoba.dna, tylkoZmiany(v, baza)); return m.glowa3dWidok({ dna: osoba.dna, seed: `kz${osoba.dna}`, wiek: osoba.wiek, rola: osoba.rola, przezroczyste: true }, { obrot: KATY[j], rozmiar: 320 }); });
           if (!ok) return;
           if (n === 0 || n === KATY.length - 1) setKlatki([...out]);
         }

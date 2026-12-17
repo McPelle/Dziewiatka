@@ -45,6 +45,21 @@ export function losujTwarze(n: number, ziarno: number, dna0: number): Twarz[] {
   return out;
 }
 
+/** Runda 2: te same kształty, karnacje i oczy co `losujTwarze` (ten sam strumień losowy), ale pełny wachlarz fryzur
+ *  (wszystkie style edytora i długości), kolorów włosów, linii włosów (zakola) i zarostu — z drugiego, osobnego generatora. */
+export function losujTwarzeR2(n: number, ziarno: number, dna0: number): Twarz[] {
+  let s = (ziarno ^ 0x5bd1e995) >>> 0; const r = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  const DL = [1, 0.5, 0, 1.6, 1.6, 1.8, 2.2, 2.2, 2.2, 2.2, 2.6, 2.6]; // FRYZURY_EDYTORA[].dl
+  return losujTwarze(n, ziarno, dna0).map((t, k) => {
+    const f = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 0, 2, 6][k % 14];
+    const dl = f === 2 ? 0 : Math.round((DL[f] * (0.85 + r() * 0.3) + (f >= 6 && f <= 8 && r() < 0.3 ? 0.7 : 0)) * 10) / 10;
+    const zarost = [0, 1, 2, 3, 4, 5, 6, 0, 0, 0][Math.floor(r() * 10)];
+    const linia = r() < 0.2 ? Math.round((0.04 + r() * 0.04) * 200) / 200 : 0;
+    // bez opaski na włosy (sprzęt meczowy z DNA zasłania linię włosów — na selfie jej nie ma)
+    return { ...t, v: { ...t.v, fryzura: f, dlugosc: dl, zarost, linia, kolorWlosow: Math.floor(r() * 11), opaskaWlosy: 0 } };
+  });
+}
+
 type Det = { punkty: number[]; mimika: Record<string, number>; szer: number; wys: number };
 type Probka = { dna: number; v: Record<string, number>; przod: Det | null; bok: Det | null };
 async function zbior(n: number, ziarno: number, dna0: number, plik: string) {

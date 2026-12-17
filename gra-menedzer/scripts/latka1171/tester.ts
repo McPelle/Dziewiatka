@@ -2,7 +2,7 @@
 //   npx tsx scripts/latka1171/tester.ts            — całość: testy silnika + koniec-do-końca w przeglądarce (render → detektor → skan)
 //   npx tsx scripts/latka1171/tester.ts --szybko   — bez przeglądarki (silnik, prywatność, dane modelu)
 //   npx tsx scripts/latka1171/tester.ts --kalibruj — pomiar kolorów/progów na renderach gry → src/engine/skanerTwarzy/kalibracja.ts
-//   opcje: --n <liczba twarzy> (domyślnie 12), --zrzuty (arkusz porównań: <scratchpad>/l1171_porownanie*.png)
+//   opcje: --n <liczba twarzy> (domyślnie 12), --zrzuty (arkusz porównań: <scratchpad>/skan2_porownanie*.png)
 // Twarze testowe to WYŁĄCZNIE rendery naszej głowy 3D ze znanymi parametrami (bez zdjęć prawdziwych osób): render → detektor
 // gry → skanujTwarz (ta sama droga co w kreatorze) → porównanie odtworzonych parametrów z prawdą → progi.
 import fs from "node:fs"; import path from "node:path";
@@ -10,10 +10,11 @@ import { KALIBRACJA, MORFY_PROFILU, MORFY_SKANU, dopasujKsztalt, koloryTwarzy, m
 import { bialkoOka, hex, lab, dE, type RGB } from "../../src/engine/skanerTwarzy/kolory";
 import type { Kalibracja } from "../../src/engine/skanerTwarzy/kalibracja";
 import { obrotZWektora } from "../../src/engine/skanerTwarzy/algebra";
-import { losujTwarze as losujUcz, type Twarz as TwarzUcz } from "./ucz";
+import { losujTwarzeR2, type Twarz as TwarzUcz } from "./ucz";
+import { miary } from "./runda2";
 import { opcjeSkanu, scalSkan } from "../../src/ui/skaner/adapter";
 import { tylkoZmiany, wartosciBazowe } from "../../src/ui/zawodnik/wygladSchemat";
-import { KOLORY_OCZU_EDYTOR, KOLORY_WLOSOW_EDYTOR, zakresMorfu } from "../../src/ui/three/twarzParametry";
+import { FRYZURY_EDYTORA, KOLORY_OCZU_EDYTOR, KOLORY_WLOSOW_EDYTOR, zakresMorfu } from "../../src/ui/three/twarzParametry";
 
 const GRA = path.resolve(__dirname, "../..");
 const SCR = "/tmp/claude-0/-home-user/025f8b9d-3fb5-53a5-86a1-967f60dc046d/scratchpad";
@@ -22,18 +23,23 @@ const jest = (n: string) => process.argv.includes("--" + n);
 const bledy: string[] = [];
 const ok = (w: boolean, opis: string) => { if (w) console.log(`✓ ${opis}`); else { bledy.push(opis); console.log(`✗ ${opis}`); } };
 const sredniaPop = (m: string) => KALIBRACJA.ksztalt?.[m]?.[0] ?? 0; // twarz przeciętna = średnia populacji twarzy gry
-const MIERZONE = MORFY_SKANU.filter((m) => (KALIBRACJA.ksztalt?.[m]?.[2] ?? 1) > 0); // morfy, które skaner mierzy (reszta: średnia)
+// morfy, które skaner mierzy (wzmocnienie kalibracji albo regresja z rundy 2); reszta zostaje na średniej populacji
+const MIERZONE = MORFY_SKANU.filter((m) => (KALIBRACJA.ksztalt?.[m]?.[2] ?? 1) > 0 || !!KALIBRACJA.regresja?.przod?.[m]);
+const FRYZ = FRYZURY_EDYTORA.map((f) => f.et.toLowerCase()), ZAR = ["gładko", "kilkudniowy", "krótka broda", "pełna broda", "kozia", "wąsy+zarost", "wąsy"];
 const sr = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
 
-// ——— progi jakości (ustalone na zestawie testowym; zmiana silnika nie może ich pogorszyć) ———
+// ——— progi jakości (runda 2: podniesione do wyników na zestawie testowym z zapasem; zmiana silnika nie może ich pogorszyć) ———
 export const PROGI = {
-  /** średni błąd bezwzględny wszystkich morfów kształtu (jednostki suwaka) — tylko przód / przód + bok */ maePrzod: 0.26, maeDwa: 0.26,
-  /** o ile skan (wszystkie morfy) jest bliżej prawdy niż twarz przeciętna populacji gry */ poprawaPrzod: 0.05,
-  /** o ile mniejszy błąd na morfach, które skaner mierzy (proporcje głowy, oczu, ust, brody) */ poprawaMierzone: 0.18, ileMierzonych: 10,
+  /** średni błąd bezwzględny wszystkich morfów kształtu (jednostki suwaka) — tylko przód / przód + bok */ maePrzod: 0.23, maeDwa: 0.23,
+  /** o ile skan (wszystkie morfy) jest bliżej prawdy niż twarz przeciętna populacji gry */ poprawaPrzod: 0.15,
+  /** o ile mniejszy błąd na morfach, które skaner mierzy (proporcje głowy, oczu, ust, brody) */ poprawaMierzone: 0.22, ileMierzonych: 20,
   /** błąd punktów po dopasowaniu [mm] (render naszej głowy) */ rmsMm: 1.6,
   /** karnacja: średni błąd (skala 0..7,4) */ karnacja: 0.45,
   /** kolor oczu / włosów trafiony albo bliski (ΔE palety < 14); oczy: trafiona rodzina barwy (brązowe / piwne-zielone / szaro-niebieskie) */ oczy: 0.55, oczyRodzina: 0.8, wlosy: 0.6,
-  /** zarost: trafiona kategoria albo sąsiednia (kilkudniowy↔krótka broda, wąsy↔wąsy z zarostem) */ zarost: 0.7,
+  /** zarost: trafiona kategoria albo sąsiednia (kilkudniowy↔krótka broda, wąsy↔wąsy z zarostem) */ zarost: 0.9,
+  /** (runda 2) fałszywy zarost na gładkiej twarzy — liczba twarzy */ falszywyZarost: 0,
+  /** (runda 2) rodzina fryzury trafiona; „ogolona” na głowie z włosami — liczba twarzy */ styl: 0.85, falszywaOgolona: 0,
+  /** (runda 2) zarost dokładnie; trafienie wśród wariantów do wyboru (fryzura i zarost) */ zarostDokladnie: 0.8, top3: 0.95,
 };
 
 // ——— 1. dane modelu i silnik bez przeglądarki ———
@@ -90,7 +96,7 @@ function testPrywatnosci() {
 // ——— 3. koniec-do-końca w przeglądarce ———
 type Twarz = TwarzUcz & { wiek: number; rola: "zawodnik" };
 // twarze testowe: kształt innej losowej twarzy gry (rozkład populacji gry — te same twarze, które gra sama tworzy), inne ziarno niż zbiór uczący
-const losujTwarze = (n: number): Twarz[] => losujUcz(n, 20261216, 5000).map((t) => ({ ...t, wiek: 24, rola: "zawodnik" as const }));
+const losujTwarze = (n: number): Twarz[] => losujTwarzeR2(n, 20261216, 5000).map((t) => ({ ...t, wiek: 24, rola: "zawodnik" as const }));
 const rgba = (b64: string, szer: number, wys: number): ObrazRGBA => ({ szer, wys, dane: new Uint8Array(Buffer.from(b64, "base64")) });
 
 async function testPrzegladarki(n: number, zrzuty: boolean) {
@@ -118,46 +124,37 @@ async function testPrzegladarki(n: number, zrzuty: boolean) {
         const vS = scalSkan(baza, (w2 ?? w1).wyglad.v);
         const s1 = await p.wywolaj<string>("renderuj", osoba, tylkoZmiany(vS, baza).v, { obrot: 0.04, pochylenie: 0.03, rozmiar: 320 });
         const s2 = await p.wywolaj<string>("renderuj", osoba, tylkoZmiany(vS, baza).v, { obrot: t.bok, pochylenie: 0.02, rozmiar: 320 });
-        karty.push({ prawda: fot, skan: s1, skanBok: s2, opis: `#${t.dna} · dopasowanie ${(w2 ?? w1).zgodnosc}% · błąd morfów ${sr(MORFY_SKANU.map((m) => Math.abs(((w2 ?? w1).dopasowanie?.morfy[m] ?? 0) - t.v["m_" + m]))).toFixed(2)}` });
-        if (karty.length === 1) fs.writeFileSync(path.join(SCR, "l1171_twarz_testowa.png"), Buffer.from(fot.split(",")[1], "base64"));
+        karty.push({ prawda: fot, skan: s1, skanBok: s2, opis: `#${t.dna} · dopasowanie ${(w2 ?? w1).zgodnosc}% · błąd morfów ${sr(MORFY_SKANU.map((m) => Math.abs(((w2 ?? w1).dopasowanie?.morfy[m] ?? 0) - t.v["m_" + m]))).toFixed(2)} (przeciętna ${sr(MORFY_SKANU.map((m) => Math.abs(sredniaPop(m) - t.v["m_" + m]))).toFixed(2)}) · fryzura ${FRYZ[t.v.fryzura]}→${FRYZ[(w2 ?? w1).wyglad.v.fryzura ?? -1] ?? "?"} · zarost ${ZAR[t.v.zarost]}→${ZAR[(w2 ?? w1).wyglad.v.zarost ?? -1] ?? "?"}` });
+        if (karty.length === 1) fs.writeFileSync(path.join(SCR, "skan2_twarz_testowa.png"), Buffer.from(fot.split(",")[1], "base64"));
       }
     }
-    // ——— wyniki ———
-    const mae = (w: WynikSkanu | null, t: Twarz, lista = MORFY_SKANU) => (w?.dopasowanie ? sr(lista.map((m) => Math.abs(w.dopasowanie!.morfy[m] - t.v["m_" + m]))) : NaN);
-    const m1 = sr(wyn.map((x) => mae(x.w1, x.t))), m2 = sr(wyn.filter((x) => x.w2).map((x) => mae(x.w2, x.t))), m0 = sr(wyn.map((x) => x.zero));
-    const mae0 = (t: Twarz, lista: string[]) => sr(lista.map((m) => Math.abs(sredniaPop(m) - t.v["m_" + m])));
-    const z1 = sr(wyn.map((x) => mae(x.w1, x.t, MIERZONE))), z2 = sr(wyn.filter((x) => x.w2).map((x) => mae(x.w2, x.t, MIERZONE))), z0 = sr(wyn.map((x) => mae0(x.t, MIERZONE)));
-    console.log(`\nBłąd odtworzenia morfów (MAE, ${wyn.length} twarzy z populacji gry): twarz przeciętna ${m0.toFixed(3)} → przód ${m1.toFixed(3)} → przód + bok ${m2.toFixed(3)}`);
-    console.log(`  ${MIERZONE.length} morfów mierzonych przez skaner (${MIERZONE.join(", ")}): przeciętna ${z0.toFixed(3)} → przód ${z1.toFixed(3)} (−${Math.round((1 - z1 / z0) * 100)}%) → przód + bok ${z2.toFixed(3)} (−${Math.round((1 - z2 / z0) * 100)}%)`);
-    const naMorf = MORFY_SKANU.map((m) => [m, sr(wyn.map((x) => Math.abs(x.w1.dopasowanie!.morfy[m] - x.t.v["m_" + m]))), sr(wyn.map((x) => Math.abs(sredniaPop(m) - x.t.v["m_" + m])))] as const).sort((a, b) => (b[2] - b[1]) - (a[2] - a[1]));
-    console.log("  na morf, przód (błąd | przeciętna): " + naMorf.map(([m, e, z]) => `${m} ${e.toFixed(2)}|${z.toFixed(2)}`).join(", "));
-    const rms = sr(wyn.map((x) => x.w1.dopasowanie?.rmsMm ?? 99)), zg = sr(wyn.map((x) => x.w1.zgodnosc));
-    ok(m1 <= PROGI.maePrzod, `błąd morfów — samo zdjęcie z przodu: ${m1.toFixed(3)} ≤ ${PROGI.maePrzod}`);
-    ok(m2 <= PROGI.maeDwa, `błąd morfów — przód + bok: ${m2.toFixed(3)} ≤ ${PROGI.maeDwa}`);
-    ok(1 - m1 / m0 >= PROGI.poprawaPrzod, `skan (wszystkie morfy) bliżej prawdy niż twarz przeciętna o ${Math.round((1 - m1 / m0) * 100)}% (≥ ${Math.round(PROGI.poprawaPrzod * 100)}%)`);
-    ok(1 - z1 / z0 >= PROGI.poprawaMierzone && 1 - z2 / z0 >= PROGI.poprawaMierzone, `morfy mierzone: błąd mniejszy o ${Math.round((1 - z1 / z0) * 100)}% / ${Math.round((1 - z2 / z0) * 100)}% (≥ ${Math.round(PROGI.poprawaMierzone * 100)}%)`);
+    // ——— wyniki (te same miary co scripts/latka1171/runda2.ts ocen) ———
+    const r = miary(wyn.map((x) => ({ z: { ...x.t, przod: null, detBok: null }, w1: x.w1, w2: x.w2 })), MIERZONE);
+    console.log(`\nBłąd odtworzenia morfów (MAE, ${r.n} twarzy z populacji gry): twarz przeciętna ${r.mae0.toFixed(3)} → przód ${r.maePrzod.toFixed(3)} → przód + bok ${r.maeDwa.toFixed(3)}`);
+    console.log(`  ${MIERZONE.length} morfów mierzonych przez skaner (${MIERZONE.join(", ")}): przeciętna ${r.mierz0.toFixed(3)} → przód ${r.mierzPrzod.toFixed(3)} (−${Math.round((1 - r.mierzPrzod / r.mierz0) * 100)}%) → przód + bok ${r.mierzDwa.toFixed(3)} (−${Math.round((1 - r.mierzDwa / r.mierz0) * 100)}%)`);
+    console.log("  na morf (przód | przód + bok | przeciętna): " + Object.entries(r.naMorf).sort((x, y) => (y[1][2] - y[1][0]) - (x[1][2] - x[1][0])).map(([m, [e, e2, z]]) => `${m} ${e.toFixed(2)}|${e2.toFixed(2)}|${z.toFixed(2)}`).join(", "));
+    const zg = sr(wyn.map((x) => x.w1.zgodnosc));
+    ok(r.maePrzod <= PROGI.maePrzod, `błąd morfów — samo zdjęcie z przodu: ${r.maePrzod.toFixed(3)} ≤ ${PROGI.maePrzod}`);
+    ok(r.maeDwa <= PROGI.maeDwa, `błąd morfów — przód + bok: ${r.maeDwa.toFixed(3)} ≤ ${PROGI.maeDwa}`);
+    ok(1 - r.maePrzod / r.mae0 >= PROGI.poprawaPrzod, `skan (wszystkie morfy) bliżej prawdy niż twarz przeciętna o ${Math.round((1 - r.maePrzod / r.mae0) * 100)}% (≥ ${Math.round(PROGI.poprawaPrzod * 100)}%)`);
+    ok(1 - r.mierzPrzod / r.mierz0 >= PROGI.poprawaMierzone && 1 - r.mierzDwa / r.mierz0 >= PROGI.poprawaMierzone, `morfy mierzone: błąd mniejszy o ${Math.round((1 - r.mierzPrzod / r.mierz0) * 100)}% / ${Math.round((1 - r.mierzDwa / r.mierz0) * 100)}% (≥ ${Math.round(PROGI.poprawaMierzone * 100)}%)`);
     ok(MIERZONE.length >= PROGI.ileMierzonych, `skaner mierzy ${MIERZONE.length} morfów kształtu (≥ ${PROGI.ileMierzonych})`);
-    ok(rms <= PROGI.rmsMm, `błąd punktów po dopasowaniu ${rms.toFixed(2)} mm ≤ ${PROGI.rmsMm} (wskaźnik dopasowania średnio ${zg.toFixed(0)}%)`);
-    // kolory
-    const kar = sr(wyn.map((x) => Math.abs((x.w1.wyglad.v.karnacja ?? 99) - x.t.v.karnacja)));
-    const blisko = (a: number | undefined, b: number, pal: string[]) => a != null && (a === b || dE(lab(hex(pal[a])), lab(hex(pal[b]))) < 14);
-    const oczy = sr(wyn.map((x) => (blisko(x.w1.wyglad.v.kolorOczu, x.t.v.kolorOczu, KOLORY_OCZU_EDYTOR) ? 1 : 0)));
-    const wlosyLista = wyn.filter((x) => x.t.v.fryzura !== 2);
-    const wlosy = sr(wlosyLista.map((x) => (blisko(x.w1.wyglad.v.kolorWlosow, x.t.v.kolorWlosow, KOLORY_WLOSOW_EDYTOR) ? 1 : 0)));
-    const SAS: Record<number, number[]> = { 0: [0], 1: [1, 2], 2: [2, 1, 3], 3: [3, 2], 4: [4], 5: [5, 6, 1], 6: [6, 5] };
-    const zar = sr(wyn.map((x) => ((SAS[x.t.v.zarost] ?? []).includes(x.w1.wyglad.v.zarost ?? -1) ? 1 : 0)));
-    const lysi = wyn.filter((x) => x.t.v.fryzura === 2); const lysiOk = sr(lysi.map((x) => ([1, 2].includes(x.w1.wyglad.v.fryzura ?? -1) ? 1 : 0)));
+    ok(r.rmsMm <= PROGI.rmsMm, `błąd punktów po dopasowaniu ${r.rmsMm.toFixed(2)} mm ≤ ${PROGI.rmsMm} (wskaźnik dopasowania średnio ${zg.toFixed(0)}%)`);
     console.log(`  zarost: ${wyn.map((x) => `${x.t.v.zarost}→${x.w1.wyglad.v.zarost}`).join(" ")} · fryzury: ${wyn.map((x) => `${x.t.v.fryzura}→${x.w1.wyglad.v.fryzura}`).join(" ")}`);
-    console.log(`  oczy: ${wyn.map((x) => `${x.t.v.kolorOczu}→${x.w1.wyglad.v.kolorOczu}`).join(" ")} · włosy (fryzura:prawda→skan): ${wlosyLista.map((x) => `${x.t.v.fryzura}:${x.t.v.kolorWlosow}→${x.w1.wyglad.v.kolorWlosow}`).join(" ")}`);
+    console.log(`  oczy: ${wyn.map((x) => `${x.t.v.kolorOczu}→${x.w1.wyglad.v.kolorOczu}`).join(" ")} · włosy: ${wyn.filter((x) => x.t.v.fryzura !== 2).map((x) => `${x.t.v.kolorWlosow}→${x.w1.wyglad.v.kolorWlosow}`).join(" ")}`);
     console.log(`  karnacja: ${wyn.map((x) => `${x.t.v.karnacja}→${x.w1.wyglad.v.karnacja}`).join(" ")}`);
-    ok(kar <= PROGI.karnacja, `karnacja: średni błąd ${kar.toFixed(2)} ≤ ${PROGI.karnacja}`);
-    const RODZINA = [0, 0, 0, 1, 1, 1, 2, 2, 2, 0]; // KOLORY_OCZU_EDYTOR: brązowe, piwne/zielone, szare/niebieskie
-    const rodz = sr(wyn.map((x) => (RODZINA[x.w1.wyglad.v.kolorOczu ?? -1] === RODZINA[x.t.v.kolorOczu] ? 1 : 0)));
-    ok(rodz >= PROGI.oczyRodzina, `kolor oczu — rodzina barwy: ${Math.round(rodz * 100)}% ≥ ${Math.round(PROGI.oczyRodzina * 100)}%`);
-    ok(oczy >= PROGI.oczy, `kolor oczu trafiony/bliski: ${Math.round(oczy * 100)}% ≥ ${Math.round(PROGI.oczy * 100)}%`);
-    ok(wlosy >= PROGI.wlosy, `kolor włosów trafiony/bliski: ${Math.round(wlosy * 100)}% ≥ ${Math.round(PROGI.wlosy * 100)}%`);
-    ok(zar >= PROGI.zarost, `zarost: trafiona lub sąsiednia kategoria ${Math.round(zar * 100)}% ≥ ${Math.round(PROGI.zarost * 100)}%`);
-    ok(!lysi.length || lysiOk >= 0.66, `ogolona głowa rozpoznana: ${Math.round(lysiOk * 100)}%`);
+    ok(r.karnacja <= PROGI.karnacja, `karnacja: średni błąd ${r.karnacja.toFixed(2)} ≤ ${PROGI.karnacja}`);
+    ok(r.oczyRodzina >= PROGI.oczyRodzina, `kolor oczu — rodzina barwy: ${Math.round(r.oczyRodzina * 100)}% ≥ ${Math.round(PROGI.oczyRodzina * 100)}%`);
+    ok(r.oczy >= PROGI.oczy, `kolor oczu trafiony/bliski: ${Math.round(r.oczy * 100)}% ≥ ${Math.round(PROGI.oczy * 100)}%`);
+    ok(r.wlosy >= PROGI.wlosy, `kolor włosów trafiony/bliski: ${Math.round(r.wlosy * 100)}% ≥ ${Math.round(PROGI.wlosy * 100)}%`);
+    ok(r.zarost >= PROGI.zarost, `zarost: trafiona lub sąsiednia kategoria ${Math.round(r.zarost * 100)}% ≥ ${Math.round(PROGI.zarost * 100)}%`);
+    ok(r.falszywyZarost <= PROGI.falszywyZarost, `fałszywy zarost (wąs/broda na gładkiej twarzy): ${r.falszywyZarost} z ${r.bezZarostu} (≤ ${PROGI.falszywyZarost})`);
+    ok(r.styl >= PROGI.styl, `fryzura — rodzina stylu (krótkie/maszynka/ogolona/kręcone/gładkie-zaczesane): ${Math.round(r.styl * 100)}% ≥ ${Math.round(PROGI.styl * 100)}%`);
+    ok(r.zarostDokladnie >= PROGI.zarostDokladnie, `zarost: dokładnie trafiona kategoria ${Math.round(r.zarostDokladnie * 100)}% ≥ ${Math.round(PROGI.zarostDokladnie * 100)}%`);
+    ok(r.stylTop3 >= PROGI.top3 && r.zarostTop3 >= PROGI.top3, `wybór po skanie (2–3 warianty): fryzura wśród nich ${Math.round(r.stylTop3 * 100)}%, zarost ${Math.round(r.zarostTop3 * 100)}% (≥ ${Math.round(PROGI.top3 * 100)}%)`);
+    ok(r.falszywaOgolona <= PROGI.falszywaOgolona, `„ogolona” na głowie z włosami: ${r.falszywaOgolona} (≤ ${PROGI.falszywaOgolona})`);
+    ok(r.ogolonaRozpoznana >= 0.66, `ogolona głowa rozpoznana: ${Math.round(r.ogolonaRozpoznana * 100)}%`);
+    if (r.pomylkiStylu.length) console.log(`  pomyłki stylu: ${r.pomylkiStylu.join(" ")}`);
     // słabe zdjęcie: brak twarzy → czytelny komunikat
     const pusty = await p.wywolaj<unknown>("wykryj", await p.wywolaj<string>("renderuj", { dna: 1, seed: "x", wiek: 30, rola: "zawodnik" }, null, { obrot: Math.PI, rozmiar: 320 }));
     ok(pusty === null, "zdjęcie bez twarzy (tył głowy) → detektor nie zwraca twarzy (okno: komunikat i zwykły kreator)");
@@ -171,7 +168,7 @@ async function arkusz(p: Awaited<ReturnType<typeof import("./przegladarka")["otw
     await p.strona.setViewportSize({ width: 1300, height: 860 });
     await p.strona.setContent(html(karty.slice(i, i + 6)));
     await new Promise((r) => setTimeout(r, 500));
-    const plik = path.join(SCR, `l1171_porownanie${i ? "_" + (i / 6 + 1) : ""}.png`);
+    const plik = path.join(SCR, `skan2_porownanie${i ? "_" + (i / 6 + 1) : ""}.png`);
     await p.strona.screenshot({ path: plik, fullPage: true }); console.log("  arkusz:", plik);
   }
 }
