@@ -386,7 +386,7 @@ for k in L:
         widz.add(klucz)
         uwk = {}
         if re.search(r"on loan from", uw, re.I):
-            uwk["wypozyczonyZ"] = re.sub(r"(?i).*on loan from\s*", "", uw).strip()
+            uwk["wypozyczonyZ"] = re.sub(r"\[\[|\]\]", "", re.sub(r"(?i).*on loan from\s*", "", uw)).strip()  # bez znaczników wiki „[[”
         if re.search(r"captain", uw, re.I) and not re.search(r"vice", uw, re.I):
             uwk["kapitan"] = True
         if uwk:
