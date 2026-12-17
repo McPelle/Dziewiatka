@@ -56,6 +56,7 @@ export function wygladZeSkanu(ks: WynikDopasowania | null, k: KoloryTwarzy | nul
       v.fryzura = k.pokrycieWlosow < 0.45 ? 1 : boki > 0.8 && obj > 0.12 && odSkory > 25 ? 6 : 0;
       v.dlugosc = r2(v.fryzura === 6 ? kl(1.4 + obj * 4, 1.4, 3) : kl(0.8 + obj * 3, 0.5, 1.4));
       v.linia = Math.round(kl((k.liniaWlosow - kal.linia0) / kal.liniaNaJedn, -0.03, 0.08) * 200) / 200;
+      v.opaskaWlosy = 0; // sprzęt meczowy to nie twarz
       opisy.push("Kolor włosów, linia włosów i przybliżona fryzura (fryzurę najlepiej poprawić ręcznie).");
     } else if (k.skora) { v.fryzura = 2; v.dlugosc = 0; opisy.push("Głowa ogolona lub bardzo krótkie włosy."); }
     // brwi

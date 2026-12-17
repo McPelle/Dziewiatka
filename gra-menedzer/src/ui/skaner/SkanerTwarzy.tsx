@@ -91,7 +91,7 @@ export function SkanerTwarzy(p: PropsSkanera) {
                 <Przycisk t="🖼️ Wybierz zdjęcie" onP={() => wybierz("przod", false)} />
               </View>
               <Text style={[st.tekst, { fontWeight: "800", marginTop: ODST.m }]}>2. Zdjęcie z boku (opcjonalnie)</Text>
-              <Text style={st.maly}>Głowa obrócona o ok. 45° — dokładniejszy nos (długość, garb, wysunięcie), broda i czoło.</Text>
+              <Text style={st.maly}>Głowa obrócona o ok. 45° — drugi widok tej samej twarzy (kształt liczony z obu zdjęć).</Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
                 <Przycisk t={bok ? "✔ Zdjęcie z boku — zmień" : "➕ Dodaj zdjęcie z boku"} onP={() => wybierz("bok", false)} />
                 {bok ? <Przycisk t="Usuń" onP={() => setBok(null)} /> : null}
@@ -165,7 +165,7 @@ function Dopasowanie({ z, profil }: { z: number; profil: boolean }) {
     <View style={{ marginTop: 12, alignItems: "center", gap: 4 }}>
       <Text style={[st.tekst, { fontWeight: "900" }]}>Dopasowanie kształtu: <Text style={{ color: kolor }}>{z}%</Text></Text>
       <Pasek u={z / 100} kolor={kolor} />
-      <Text style={[st.maly, { textAlign: "center" }]}>{z >= 80 ? "Bardzo dobre — punkty twarzy pokrywają się z modelem." : z >= 60 ? "Dobre — sprawdź szczegóły suwakami." : "Słabe — spróbuj zdjęcia z przodu przy lepszym świetle."}{profil ? " Użyto zdjęcia z boku." : " Zdjęcie z boku poprawi nos i brodę."}</Text>
+      <Text style={[st.maly, { textAlign: "center" }]}>{z >= 80 ? "Bardzo dobre — punkty twarzy pokrywają się z modelem." : z >= 60 ? "Dobre — sprawdź szczegóły suwakami." : "Słabe — spróbuj zdjęcia z przodu przy lepszym świetle."}{profil ? " Użyto też zdjęcia z boku." : ""}</Text>
     </View>
   );
 }

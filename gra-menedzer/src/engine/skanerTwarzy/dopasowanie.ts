@@ -198,7 +198,8 @@ export function dopasujKsztalt(widoki: WidokTwarzy[], o: OpcjeDopasowania): Wyni
   return { morfy, pewnosc, mimika, pozy: pz, rmsMm, zgodnosc: zgodnoscZBledu(rmsMm), bledy, reszty };
 }
 
-/** Wskaźnik dopasowania 0..100 z błędu punktów [mm] (skalibrowany testerem scripts/latka1171: render naszej głowy ≈ 0,4–0,8 mm). */
-export function zgodnoscZBledu(rmsMm: number): number { return Math.round(100 * Math.exp(-((Math.max(0, rmsMm - 0.3) / 2.2) ** 2))); }
+/** Wskaźnik dopasowania 0..100 z błędu punktów [mm] (tester scripts/latka1171: render naszej głowy ≈ 1,1 mm → ~96%;
+ *  zła perspektywa albo inna twarz na drugim zdjęciu ≈ 3–4 mm → poniżej 50%). */
+export function zgodnoscZBledu(rmsMm: number): number { return Math.round(100 * Math.exp(-((Math.max(0, rmsMm - 0.6) / 3) ** 2))); }
 
 export { JEDN3 };

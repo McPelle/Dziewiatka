@@ -55,6 +55,9 @@ export interface WynikSkanu {
   /** wskaźnik dopasowania 0..100 */ zgodnosc: number;
 }
 
+/** Kąty widzenia [rad] sprawdzane, gdy zdjęcie go nie podaje: teleobiektyw/portret, zwykły aparat, przedni aparat telefonu. */
+export const POLA_APARATU = [0.3, 0.65, 1.1];
+
 /** Kalibracja kształtu (z testera): detektor „ściąga” twarze do swojej przeciętnej, więc odczyt mnożymy przez zmierzone
  *  wzmocnienie; morfy, których punkty twarzy nie mierzą (wzmocnienie 0), zostają na średniej populacji. */
 function skalibrujKsztalt(ks: WynikDopasowania, kk: NonNullable<Kalibracja["ksztalt"]>, bok: boolean, zakresy?: Record<string, [number, number]>) {
@@ -83,7 +86,10 @@ export function skanujTwarz(przod: ZdjecieSkanu, bok: ZdjecieSkanu | null, o: Op
   const kk = kal.ksztalt; const sigma: Record<string, number> = {}, srednia: Record<string, number> = {};
   if (kk) for (const m of MORFY_SKANU) { if (kk[m]) { srednia[m] = kk[m][0]; sigma[m] = kk[m][1]; } }
   else if (!bokOk) for (const m of MORFY_PROFILU) sigma[m] = 0.25; // bez profilu: głębia tylko z sieci — ostrożniej
-  const ks = o.bezKsztaltu ? null : dopasujKsztalt(widoki, { morfy: MORFY_SKANU, stale: st.stale, przesuniecia: st.przesuniecia, zakresy: o.zakresy, sigma, srednia, szum: kk ? kal.szumKsztaltu : undefined });
+  const dopasuj = (pole?: number) => dopasujKsztalt(pole ? widoki.map((w) => ({ ...w, pole: w.pole ?? pole })) : widoki, { morfy: MORFY_SKANU, stale: st.stale, przesuniecia: st.przesuniecia, zakresy: o.zakresy, sigma, srednia, szum: kk ? kal.szumKsztaltu : undefined });
+  // kąt widzenia aparatu nieznany (selfie, zwykłe zdjęcie, teleobiektyw) — perspektywa zmienia proporcje nosa i twarzy,
+  // więc próbujemy kilku i bierzemy najlepiej pasujący
+  const ks = o.bezKsztaltu ? null : przod.pole != null ? dopasuj() : POLA_APARATU.map(dopasuj).reduce((a, b) => (b.rmsMm < a.rmsMm ? b : a));
   if (ks && kk) skalibrujKsztalt(ks, kk, !!bokOk, o.zakresy);
   const wyglad = wygladZeSkanu(ks, kol, kal);
   return { ok: true, uwagi, dopasowanie: ks, kolory: kol, wyglad, zgodnosc: ks?.zgodnosc ?? 0 };
