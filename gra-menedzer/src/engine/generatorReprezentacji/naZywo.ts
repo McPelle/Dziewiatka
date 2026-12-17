@@ -21,6 +21,8 @@ import { mlodziezowaSila } from "./kraje";
 import { pauzuje, REF_XI } from "./mecz";
 import { losStaly, pierwszyMecz } from "./rozgrywki";
 import { wynikRealny } from "./etapy";
+import { obsadyDniaR, obsadzDzienKadr } from "./sedziowie";
+import { ustawObsadeZewnetrzna } from "../generatorSedziow/obsada";
 import { reprezentacjeAktywne, stanReprezentacji } from "./studio";
 import type { Kat, MeczR, StanReprezentacji } from "./typy";
 
@@ -109,6 +111,9 @@ export function przygotujKadreNaZywo(s: StanGry, md: MeczKadryDnia): { para: [st
   if (!sPL || !sRY) { usunKadreNaZywo(s); return null; }
   const reg = regulyZmianMeczu(s, "reprezentacja", md.towarzyski);
   const para: [string, string] = md.plDom ? [KLUB_KADRY_PL, KLUB_KADRY_RYWAL] : [KLUB_KADRY_RYWAL, KLUB_KADRY_PL];
+  // P5/pkt 57: zespół sędziowski kadr (UEFA/FIFA, neutralny) — ten sam w zapowiedzi, relacji na żywo i wyniku (oba tryby kariery)
+  const ob = obsadyDniaR(st, m.data).get(m.id); obsadzDzienKadr(st, m.data);
+  if (ob) ustawObsadeZewnetrzna(para[0], para[1], { wynik: ob.wynik, glowny: ob.glowny });
   const p1 = pierwszyMecz(st, m); // rewanż dwumeczu: liczy się suma bramek (gospodarz rewanżu był gościem 1. meczu)
   return {
     para,
@@ -166,6 +171,7 @@ export function meczeKadryZawodnika(s: StanGry, zid: string, dataIso: string): {
 /** Drużyny meczowe kadr znikają ze świata (po meczu, przy przerwanym meczu i na starcie następnego dnia). */
 export function usunKadreNaZywo(s: StanGry) {
   const g = goscie(s).goscieKadry; if (!g) return;
+  ustawObsadeZewnetrzna(KLUB_KADRY_PL, KLUB_KADRY_RYWAL); ustawObsadeZewnetrzna(KLUB_KADRY_RYWAL, KLUB_KADRY_PL); // P5/pkt 57
   for (const id of g.zawodnicy) delete s.zawodnicy[id];
   for (const k of g.kluby) delete s.kluby[k];
   delete goscie(s).goscieKadry;

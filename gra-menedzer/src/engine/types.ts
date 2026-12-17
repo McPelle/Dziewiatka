@@ -222,6 +222,7 @@ export interface Klub {
   zawodnicy: string[];
   prawdziwy: boolean;
   wycofany?: { sezon: number; powrot: number }; // wycofał się z rozgrywek (finanse) — może reaktywować się w sezonie `powrot` (od najniższej klasy)
+  rozwiazany?: number; // P5 (punkt 24): fikcyjny klub rozwiązany (sezon) po latach bez reaktywacji — nie wraca, jego miejscowość wraca do puli nowych klubów
   polaczonyZ?: string; // #22: klub połączył się z innym (fuzja) — id klubu, który przejął jego zawodników; nie reaktywuje się
   wlasny?: boolean; // klub stworzony przez gracza
   woj?: string; // województwo klubu (ustalone przy tworzeniu z danych ligi — nazwy wsi powtarzają się w różnych województwach)
@@ -736,7 +737,7 @@ export interface StanGry {
   sedziowie?: Sedziowie; // kadra sędziowska świata: realna (szczebel centralny) + generowana regionalna (wg PZPN)
   superpuchar?: { sezon: number; zwyciezca: string; przegrany: string; wynik: string }; // ostatni Superpuchar Polski (mistrz vs zdobywca PP)
   superpucharMecz?: { sezon: number; dom: string; gosc: string; data: string }; // Superpuchar z udziałem klubu gracza — czeka na rozegranie na żywo (lipiec; engine/superpucharNaZywo.ts)
-  wykonawcy?: { karne?: string; wolne?: string; rozne?: string }; // wyznaczeni wykonawcy stałych fragmentów (id zawodników klubu gracza)
+  wykonawcy?: { karne?: string; wolne?: string; rozne?: string; /** P5: wolne pośrednie (z boku) */ wolneDosr?: string; /** P5: rożne z prawej (rozne = z lewej) */ rozneP?: string; /** P5: długie wrzuty z autu */ wrzut?: string }; // wyznaczeni wykonawcy stałych fragmentów (id zawodników klubu gracza)
   trening: Trening; // ukierunkowanie treningu klubowego
   treningIntensywnosc?: Intensywnosc; // intensywność treningu (rozwój vs zmęczenie/kontuzje)
   treningAuto?: boolean; // true = sztab (asystent) sam dobiera fokus treningu co tydzień

@@ -20,6 +20,7 @@ import { poisson } from "../losuj";
 import { haszDna, kluczDna } from "../dna";
 import { budowaTreneraKlubu } from "../budowaGra";
 import { wojLigi } from "../regiony";
+import { wspolrzedneMiasta } from "../../data/miasta";
 import type { Klub, StanGry } from "../types";
 import { projektHerbu, svgHerbu, uriSvg } from "./herb";
 import { rejestrujNowyKlub } from "./rejestr";
@@ -131,13 +132,26 @@ export function szansaWycofaniaNajnizszej(woj: string | undefined, rozmiarGrupy:
 /** Po ilu sezonach od wycofania miejscowość klubu wraca do puli nowych klubów. */
 export const LAT_DO_ODNOWY = 5;
 
+/** P5 (punkt 24): fikcyjny klub (nowy klub z gry, nie z danych) wycofany z rozgrywek, który przez LAT_DO_ODNOWY sezonów nie
+ *  wrócił, zostaje formalnie rozwiązany — nie reaktywuje się, a jego miejscowość i boisko wracają do puli nowych klubów
+ *  (bez ryzyka, że po założeniu nowego klubu w tej miejscowości stary wróci obok niego). Zwraca nazwy rozwiązanych. */
+export function rozwiazStareWycofane(s: StanGry): string[] {
+  const out: string[] = [];
+  for (const k of Object.values(s.kluby)) {
+    if (k.prawdziwy !== false || k.wlasny || k.rozwiazany || !k.wycofany || !k.pozaPiramida) continue;
+    if (s.sezon - k.wycofany.sezon < LAT_DO_ODNOWY) continue;
+    k.rozwiazany = s.sezon; out.push(k.nazwa);
+  }
+  return out;
+}
+
 export function wolneMiejscowosci(s: StanGry, ost: number): MiejscowoscPuli[] {
   const woj = wojLigi(s.ligi[ost]?.nazwa ?? "")?.[0];
   const pula = woj ? PULA_MIEJSCOWOSCI[woj] : undefined;
   if (!woj || !pula?.length) return [];
   // miejscowość klubu, który się wycofał i od lat nie wrócił, znów może mieć klub (jak w rzeczywistości: po upadku klubu
   // ktoś po latach zakłada nowy) — pula się odnawia, kluby nigdy się nie kończą, a każdy jest w prawdziwej miejscowości
-  const trwa = (k: Klub) => !(k.wycofany && s.sezon - k.wycofany.sezon >= LAT_DO_ODNOWY);
+  const trwa = (k: Klub) => !k.rozwiazany && !(k.wycofany && s.sezon - k.wycofany.sezon >= LAT_DO_ODNOWY);
   const zajete = new Set(Object.values(s.kluby).filter((k) => (k.woj ?? woj) === woj && trwa(k)).map((k) => k.miasto));
   const boiska = new Set(Object.values(s.kluby).filter(trwa).map((k) => k.adresUrzedowy?.osmBoisko).filter(Boolean));
   const okreg = new Set(miejscowosciOkregu(s, ost));
@@ -151,7 +165,36 @@ export function wolneMiejscowosci(s: StanGry, ost: number): MiejscowoscPuli[] {
     if (p) return trafiaDoLigi({ nazwa: `__nowy__ ${e.m}`, miasto: e.m, woj, przynaleznosc: p }, liga) === true;
     return !!e.sasiad && okreg.has(e.sasiad);
   });
-  return okreg.size ? wOkregu : wolne;
+  if (!okreg.size) return wolne;
+  if (wOkregu.length) return wOkregu;
+  // P5 (punkt 24): podokręg grupy wyczerpał pulę — nowe zgłoszenie z SĄSIEDNIEGO podokręgu tego samego województwa
+  // (najbliższa jednostka ZPN; klub zachowuje swoją przynależność, gra w grupie najbliższej siedziby)
+  return zSasiedniegoPodokregu(s, ost, woj, wolne, [...okreg]);
+}
+
+/** Najdalej tyle km od środka grupy może leżeć miejscowość z sąsiedniego podokręgu (dojazdy na mecze najniższej klasy). */
+export const KM_SASIEDNI = 45;
+const kmMiedzy = (a: [number, number], b: [number, number]) => {
+  const R = 6371, rad = Math.PI / 180, dLat = (b[0] - a[0]) * rad, dLon = (b[1] - a[1]) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+/** Jednostki ZPN (podokręgi) klubów grupy `ost`. */
+export function jednostkiGrupy(s: StanGry, ost: number): Set<string> {
+  return new Set(s.ligi[ost]?.kluby.map((id) => s.kluby[id]?.przynaleznosc?.jednostka).filter((x): x is string => !!x) ?? []);
+}
+/** Wolne miejscowości puli z najbliższego INNEGO podokręgu województwa (w promieniu KM_SASIEDNI od środka grupy),
+ *  posortowane od najbliższej. Pusta lista — w okolicy nie ma już wolnych miejscowości (nic nie wymyślamy). */
+export function zSasiedniegoPodokregu(s: StanGry, ost: number, woj: string, wolne: MiejscowoscPuli[], okreg: string[]): MiejscowoscPuli[] {
+  const pkt = okreg.map((m) => wspolrzedneMiasta(m, woj)).filter((x): x is [number, number] => !!x);
+  if (!pkt.length) return [];
+  const sr: [number, number] = [pkt.reduce((a, p) => a + p[0], 0) / pkt.length, pkt.reduce((a, p) => a + p[1], 0) / pkt.length];
+  const swoje = jednostkiGrupy(s, ost);
+  const kand = wolne.map((e) => ({ e, km: kmMiedzy(sr, [e.lat, e.lon]), j: przynaleznoscMiejscowosci(woj, e)?.jednostka }))
+    .filter((x) => x.j && !swoje.has(x.j) && x.km <= KM_SASIEDNI).sort((a, b) => a.km - b.km || a.e.m.localeCompare(b.e.m));
+  if (!kand.length) return [];
+  const j = kand[0].j; // najbliższy sąsiedni podokręg
+  return kand.filter((x) => x.j === j).slice(0, 12).map((x) => x.e);
 }
 
 const _przynM = new Map<string, PrzynaleznoscZapis | null>();
@@ -234,7 +277,8 @@ export function zalozKlubZPuli(s: StanGry, ost: number, wprowadz: Wprowadz, n = 
       if (sas) k.trenerHistoria = [{ klub: `${sas.nazwa} (juniorzy)`, od: rok - los.int(2, 6), do: rok - 1 }];
     }
     k.juniorPoziom ??= ost + 1; // szczebel juniorski = szczebel seniorów (jak inicjalizujJuniorPoziom)
-    k.tozsamosc = { ...(k.tozsamosc ?? {}), historia: historiaZalozenia(k, e, rok, los, opisBarw(barwy)) };
+    const sasiedni = !!pz?.jednostka && !jednostkiGrupy(s, ost).has(pz.jednostka) && jednostkiGrupy(s, ost).size > 0;
+    k.tozsamosc = { ...(k.tozsamosc ?? {}), historia: historiaZalozenia(k, e, rok, los, opisBarw(barwy)) + (sasiedni ? ` Klub należy do podokręgu ${pz!.jednostka}; w najbliższej okolicy nie było grupy z wolnym miejscem, więc pierwszy sezon gra w grupie sąsiedniego podokręgu (${s.ligi[ost].nazwa}).` : "") };
     return id;
   }
   return null;

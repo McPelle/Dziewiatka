@@ -67,7 +67,7 @@ export function MeczSwiata({ s, e, m, dzis }: { s: StanGry; e: Edycja; m: MeczS;
     return { [m.a]: dla(m.a), [m.b]: dla(m.b) } as Record<string, ReturnType<typeof dla>>;
   }, [e.id, m.f, m.a, m.b, m.d]); // eslint-disable-line react-hooks/exhaustive-deps
   const stroje = useMemo(() => (dane && kat ? strojeMeczuZ({ r: dane.a as unknown as ReprezentacjaZ | null, kraj: nazwaRz(m.a) }, { r: dane.b as unknown as ReprezentacjaZ | null, kraj: nazwaRz(m.b) }, kat) : null), [dane, kat]);
-  const obsada = uefa && sedziowie && e.kat === "A" ? obsadaUefa({ rozgrywki: "LM", etap: m.f === "finał" ? "FINAŁ" : m.ko || m.dw ? "1/8 finału" : "Faza ligowa", krajDom: nazwaRz(m.a), krajGosc: nazwaRz(m.b), klucz: `swiat:${e.id}:${m.d}:${m.a}:${m.b}` }) : undefined;
+  const obsada = uefa && sedziowie && e.kat === "A" ? obsadaUefa({ rozgrywki: "LM", etap: m.f === "finał" ? "FINAŁ" : m.ko || m.dw ? "1/8 finału" : "Faza ligowa", krajDom: nazwaRz(m.a), krajGosc: nazwaRz(m.b), klucz: `swiat:${e.id}:${m.d}:${m.a}:${m.b}`, tylkoRealni: true /* P5/pkt 57: bez generowanych nazwisk */ }) : undefined;
   const obsadaF = !(uefa && e.kat === "A") ? obsadaFifa({ konf: e.konf, a: m.a, b: m.b, klucz: `swiat:${e.id}:${m.d}:${m.a}:${m.b}`, var: e.kat === "A" && !/^el\./.test(e.skrot) && e.def !== "tow" }) : undefined;
   // stadion: gospodarza meczu; na terenie neutralnym — jeden ze stadionów kraju-gospodarza turnieju (kadra A — największe areny)
   const stGosp = gospT && dane?.g ? (dane.g.kategorie.A?.stadiony ?? []) : [];

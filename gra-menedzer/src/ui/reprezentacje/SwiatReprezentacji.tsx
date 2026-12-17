@@ -10,7 +10,7 @@ import { emblematRozgrywek } from "../../engine/generatorReprezentacji";
 import type { RodzajR } from "../../engine/generatorReprezentacji/typy";
 import {
   FAKTY, NAZWA_KONF, PO_KODZIE, nazwaRz, PRZYNALEZNOSC, bilansZPolska, dataSlownie, edycjeSwiata, hymnKraju, nazwaKraju, podrozKadry, rankingSwiata,
-  stanSwiata, tabelaGrupyS, terminarzSwiata, wynikZnany, type Edycja, type MeczS,
+  stanSwiata, tabelaGrupyS, terminarzSwiata, wynikZnany, turniejeU15, sedziaU15, dataKr, type Edycja, type MeczS,
 } from "../../engine/generatorSwiataReprezentacji";
 import { IkonaLubEmoji } from "../Ikona";
 import { PustyStan } from "../komponenty";
@@ -25,8 +25,8 @@ import { TozsamoscSwiata } from "./TozsamoscEdycjiR";
 import { ProfilZawodnika } from "../ProfilZawodnika";
 import { dec } from "../format";
 
-type Zak = "rozgrywki" | "gospodarze" | "ranking" | "terminarz" | "archiwum" | "powolania" | "ciekawostki";
-const ZAK: [Zak, string, string][] = [["rozgrywki", "Rozgrywki", "🏆"], ["gospodarze", "Gospodarze", "🏟"], ["ranking", "Ranking FIFA", "🌍"], ["terminarz", "Terminarz", "📅"], ["archiwum", "Archiwum", "📖"], ["powolania", "Powołania", "📋"], ["ciekawostki", "Ciekawostki", "💡"]];
+type Zak = "rozgrywki" | "gospodarze" | "ranking" | "terminarz" | "u15" | "archiwum" | "powolania" | "ciekawostki";
+const ZAK: [Zak, string, string][] = [["rozgrywki", "Rozgrywki", "🏆"], ["gospodarze", "Gospodarze", "🏟"], ["ranking", "Ranking FIFA", "🌍"], ["terminarz", "Terminarz", "📅"], ["u15", "Kadry U-15", "🌱"], ["archiwum", "Archiwum", "📖"], ["powolania", "Powołania", "📋"], ["ciekawostki", "Ciekawostki", "💡"]];
 const isoD = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 /** Emblemat rozgrywek (generator reprezentacji — te same naszywki co przy meczach Polski) dla rozgrywek UEFA/FIFA. */
 const RODZAJ: [RegExp, RodzajR][] = [[/^ms\d/, "MS"], [/^euro\d/, "EURO"], [/^ln\d/, "LN"], [/^eleuro/, "EL_EURO"], [/^elms/, "EL_MS"], [/^meu21/, "ME_U21"], [/^msu20/, "MS_U20"], [/^meu19/, "ME_U19"], [/^meu17/, "ME_U17"], [/^msu17/, "MS_U17"]];
@@ -131,6 +131,16 @@ export function SwiatReprezentacji({ s }: { s: StanGry }) {
     const t = terminarzSwiata(s, dzis, 21);
     tresc = <View style={st.karta}><Naglowek ikona="📅" t="Najbliższe 3 tygodnie — kadry A" />
       {t.length ? t.slice(0, 80).map(({ e, m }, i) => <View key={i}><Text style={[st.maly, { fontSize: 11, marginTop: 4 }]}>{e.skrot}</Text>{wiersz(m, i, e)}</View>) : <PustyStan maly ikona="📅" tytul="Brak meczów reprezentacji" podpowiedz="Mecze kadr grane są w oknach FIFA i w turniejach finałowych." />}
+    </View>;
+  } else if (zak === "u15") {
+    // P5 (punkt 55): kadry U-15 całego świata — turnieje rozwojowe UEFA i mecze towarzyskie w oknach sezonu
+    const tur = turniejeU15(s, sw, dzis).filter((x) => x.mecze.some((m) => m.d <= dzis));
+    tresc = <View style={st.karta}><Naglowek ikona="🌱" t="Kadry U-15 — sezon" />
+      <Text style={[st.maly, { marginBottom: 6 }]}>Każda federacja ma kadrę U-15. W Europie grają turnieje rozwojowe UEFA (cztery drużyny, każdy z każdym, u gospodarza), na innych kontynentach — mecze towarzyskie. Bez tabel o tytuł: liczą się minuty dla całej kadry.</Text>
+      {tur.length ? tur.slice(0, 60).map((x) => <View key={x.id} style={{ marginTop: 6 }}>
+        <Text style={[st.maly, { fontWeight: "800" }]}>{x.nazwa}{x.gosp && x.rodzaj === "rozwojowy" ? ` · gospodarz: ${nazwaKraju(x.gosp)}` : ""}</Text>
+        {x.mecze.filter((m) => m.d <= dzis).map((m) => <View key={m.id} style={[st.wiersz, { gap: 6, paddingVertical: 2 }]}><Text style={[st.maly, { width: 44 }]}>{dataKr(m.d)}</Text><Kraj kod={m.a} /><Text style={[st.maly, { fontWeight: "800" }]}>{m.ga}:{m.gb}</Text><Kraj kod={m.b} />{sedziaU15(x, m) ? <Text style={[st.maly, { flex: 1, fontSize: 11, textAlign: "right" }]} numberOfLines={1}>🧑‍⚖️ {sedziaU15(x, m)}</Text> : null}</View>)}
+      </View>) : <PustyStan maly ikona="🌱" tytul="Kadry U-15 jeszcze nie grały" podpowiedz="Mecze U-15 rozgrywane są w oknach: wrzesień/październik, marzec i czerwiec." />}
     </View>;
   } else if (zak === "archiwum") {
     const a = [...sw.archiwum].sort((x, y) => y.rok - x.rok || x.nazwa.localeCompare(y.nazwa));

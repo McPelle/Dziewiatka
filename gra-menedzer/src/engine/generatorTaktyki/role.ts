@@ -11,7 +11,7 @@ import type { Zadanie } from "./typy";
 const A = (z: Zawodnik, k: KluczUm) => detale(z)[IDX[k]];
 
 /** Domyślne zadanie roli (przed korektą nastawienia i strony). */
-const ZADANIE_ROLI: Record<string, Zadanie> = {
+export const ZADANIE_ROLI: Record<string, Zadanie> = {
   klasyczny: "obrona", rozgrywajacy: "wsparcie", stoper: "obrona", kryjacy: "obrona", libero: "wsparcie",
   boczny_of: "wsparcie", wahadlowy: "wsparcie", odwrocony_obr: "wsparcie",
   box2box: "wsparcie", regista: "wsparcie", niszczyciel: "obrona", kotwica: "obrona", playmaker: "wsparcie", mezzala: "atak",

@@ -86,4 +86,5 @@ export interface ProfilMeczowy {
 }
 
 /** Osoba w obsadzie (realna albo generowana) z DNA i stylem. */
-export interface OsobaObsady { klucz: string; imie: string; nazwisko: string; dna: number; plec: "M" | "K"; real: boolean; styl: StylSedziego; gen?: SedziaGen }
+export interface OsobaObsady { klucz: string; imie: string; nazwisko: string; dna: number; plec: "M" | "K"; real: boolean; styl: StylSedziego; gen?: SedziaGen;
+  /** P5/pkt 42: id zdjęcia twarzy na wolnej licencji (katalog twarzy); brak / null — twarz generowana z `dna` */ twarzZdjecieId?: string | null }

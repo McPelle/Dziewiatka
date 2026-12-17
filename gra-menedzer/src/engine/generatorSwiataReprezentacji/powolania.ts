@@ -18,6 +18,7 @@ import { kodKraju, nazwaKraju, PO_KODZIE, silaKat, silaZPunktow } from "./kraje"
 import { hakiDnia, stanSwiata, wiadS } from "./stan";
 import type { Edycja, StanSwiata } from "./typy";
 import { kamienMilowy } from "./smaczki";
+import { OKNA_U15, oknaSezonuU15 } from "./u15";
 import { imieINazwisko } from "../odmiana";
 
 /** Świadczenia dla klubów (zł; kurs w grze 1 USD ≈ 4 zł, 1 € ≈ 4,3 zł).
@@ -105,6 +106,17 @@ export function zapiszDorobek(z: Zawodnik, p: Pow, mecze: { e: Edycja; m: { d: s
   return debiut;
 }
 
+/** P5 (punkt 55): kadra U-15 świata — zawodnik gry z rocznika U-15 (ta sama reguła rocznika co kadry PZPN) w oknie, w którym
+ *  kadry U-15 grają (OKNA_U15: turnieje rozwojowe UEFA / mecze towarzyskie); poza tymi oknami — najmłodsza kategoria konfederacji. */
+function katU15(z: Pick<Zawodnik, "dataUr" | "wiek">, o: OknoFifa): "U15" | null {
+  const rJ = Number(o.od.slice(5, 7)) >= 7 ? Number(o.od.slice(0, 4)) : Number(o.od.slice(0, 4)) - 1;
+  const idx = oknaSezonuU15(rJ).findIndex((x) => x.od === o.od);
+  if (!OKNA_U15.includes(idx)) return null;
+  const rok = z.dataUr && /\d{4}$/.test(z.dataUr) ? Number(z.dataUr.slice(-4)) : Number(o.od.slice(0, 4)) - z.wiek;
+  const L = KADRY.U15.rocznik(rJ);
+  return L != null && rok >= L ? "U15" : null;
+}
+
 /** Kandydaci gry (obcokrajowcy z każdej ligi, z kodem FIFA) — raz na dzień ogłoszenia. */
 function kandydaci(s: StanGry): { z: Zawodnik; kod: string }[] {
   const out: { z: Zawodnik; kod: string }[] = [];
@@ -129,7 +141,7 @@ export function powolajNaOkno(s: StanGry, sw: StanSwiata, o: OknoFifa, cichy: bo
     const pA = progPowolania(pkt, "A");
     const szansaA = Math.max(0, Math.min(1, (z.umiej - pA + 3) / 6)) * (z.wiek <= 34 ? 1 : 0.6);
     if (szansaA > 0 && r.f() < szansaA && (naKraj[`${kod}A`] ?? 0) < 23) kat = "A";
-    else if (z.wiek <= 22) { const kk = katMlodziezowa(z, o.od, PO_KODZIE[kod]?.konf); if (!kk) continue; const p = progPowolania(pkt, kk); if (z.umiej >= p && r.szansa(Math.min(1, (z.umiej - p + 2) / 5)) && (naKraj[`${kod}${kk}`] ?? 0) < 23) kat = kk; }
+    else if (z.wiek <= 22) { const kk = katU15(z, o) ?? katMlodziezowa(z, o.od, PO_KODZIE[kod]?.konf); if (!kk) continue; const p = progPowolania(pkt, kk); if (z.umiej >= p && r.szansa(Math.min(1, (z.umiej - p + 2) / 5)) && (naKraj[`${kod}${kk}`] ?? 0) < 23) kat = kk; }
     if (!kat) continue;
     naKraj[`${kod}${kat}`] = (naKraj[`${kod}${kat}`] ?? 0) + 1;
     const pod = podrozKadry(kod);

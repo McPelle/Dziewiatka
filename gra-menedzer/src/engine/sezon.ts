@@ -28,7 +28,7 @@ import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena";
 import { blokadaZgloszenia, przegladKadrAI, przepisyKadry, wolneMiejsca } from "./kadryLimity"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja";
-import { ileNowychWGrupie, maPule as maPuleNowych, szansaWycofaniaNajnizszej, zalozKlubZPuli } from "./generatorNowychKlubow";
+import { ileNowychWGrupie, maPule as maPuleNowych, rozwiazStareWycofane, szansaWycofaniaNajnizszej, zalozKlubZPuli } from "./generatorNowychKlubow";
 import { epokaPoSezonie, miejscowosciOkregu, migawkaEpoki, nadajTozsamosc, nazwaNowegoKlubu, skrotKlubu } from "./generatorEpoki";
 import { stanSwiata } from "./generatorSwiata/stan";
 import { zakazTransferow } from "./wydzialGier";
@@ -102,6 +102,7 @@ import { warunkiPrzerwania, poPrzerwaniu } from "./przepisyKadrowe/wypozyczenia"
 import { kibiceKolejka, rozliczSezonKibicow } from "./zaufanieKibicow/model"; // punkt 43: zaufanie kibiców z punktem równowagi
 import { poZmianieKlubuGracza } from "./karuzelaTrenerska/zmianaKlubu"; // punkt 43: wakat w starym klubie, koniec przerwy
 import { personelNowySezon } from "./generatorSztabu/nowySezon";
+import { sztabWCzasieNowySezon } from "./generatorSztabu/rozwojSztabu"; // P5 (punkt 25): sztab w czasie
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
 import { ludzieNowySezon, zapewnijLudziSwiata } from "./ludzieSwiata"; // łatka 1.6.7: trwali ludzie świata
 import { jestKlubemCzekajacegoCzlowieka, taktykaCzlowieka } from "./hotseat/stan"; // gra wieloosobowa: taktyka czekających menedżerów
@@ -2809,7 +2810,8 @@ function nowySezonWlasciwy(s: StanGry) {
       // Sufit grupy: typowa +2 i najwyżej +2 względem minionego sezonu (ZPN nie powiększa grupy skokowo w jedno lato).
       const sufit = LICZEBNOSC_STALA ? liczebnoscRegulaminowa(typowa) : ograniczWzrostGrupy(s.ligi[ost].nazwa, Math.min(typowa + 2, tabele[ost].length + 2), Math.max(typowa, tabele[ost].length));
       // Reaktywacje: kluby wycofane z rozgrywek wracają pod tą samą nazwą (herb, barwy, stadion, historia) — od najniższej klasy.
-      const doReaktywacji = Object.values(s.kluby).filter((k) => k.pozaPiramida && k.wycofany && k.wycofany.powrot <= s.sezon + 1 && trafiaDo(k, s.ligi[ost - 1]?.nazwa ?? s.ligi[ost].nazwa, s.ligi[ost].nazwa));
+      for (const n of rozwiazStareWycofane(s).slice(0, 3)) wiadomosc(s, `🗂 ${n}: po latach bez powrotu do rozgrywek klub został rozwiązany — boisko czeka na nową drużynę.`); // P5 (punkt 24)
+      const doReaktywacji = Object.values(s.kluby).filter((k) => k.pozaPiramida && k.wycofany && !k.rozwiazany && k.wycofany.powrot <= s.sezon + 1 && trafiaDo(k, s.ligi[ost - 1]?.nazwa ?? s.ligi[ost].nazwa, s.ligi[ost].nazwa));
       for (const k of doReaktywacji.slice(0, 2)) {
         if (nowe[ost].length >= sufit) break;
         const przerwa = s.sezon + 1 - k.wycofany!.sezon;
@@ -3286,6 +3288,7 @@ function nowySezonWlasciwy(s: StanGry) {
     if (mk?.stadionZastepczy && (mk.pojemnosc ?? 0) >= minPojemnoscLicencji(mk.poziom)) { delete mk.stadionZastepczy; wiadomosc(s, `🏟 Wasz stadion spełnia wymogi licencyjne ${s.ligi[mk.poziom - 1]?.nazwa ?? "szczebla"} — mecze u siebie znów na własnym obiekcie.`); } }
   sztabNowySezon(s);       // sztab: wygaśnięcia kontraktów, przedłużenia, rotacja (wszystkie kluby)
   try { personelNowySezon(s); } catch { /* generatorSztabu: personel klubu gracza — umowy, emerytury, licencje, mistrz typera */ }
+  try { sztabWCzasieNowySezon(s); } catch { /* P5: rozwój i rotacja sztabów (kluby AI, personel w obu karierach, kursy w KZ) */ }
   trenerzyNowySezon(s);    // trenerzy klubów AI: odejścia/zwolnienia i nowe angaże
   try { ludzieNowySezon(s); } catch (e) { console.warn("ludzie świata — nowy sezon", e); } // łatka 1.6.7: kibice, stewardzi, policja, dziennikarze, prezesi: +1 rok, emerytury i następcy (oba tryby)
   rozliczRaty(s);          // spłata zaległych rat transferowych

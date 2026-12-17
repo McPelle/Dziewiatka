@@ -29,7 +29,9 @@ export interface MeczR {
   /** komplety meczu (stroje.ts: kompletNaMecz — kontrast z rywalem): id kompletu Polski z pola i bramkarza, komplet rywala */ stroje?: { pl: string; gk: string; rywal: "domowy" | "wyjazdowy" | "trzeci" };
   sklad?: string[]; // id polskich zawodników, którzy zagrali (osoby gry albo kadrowicze spoza ligi)
   kartki?: { id: string; k: "Z" | "C" }[];
-  sedzia?: string;
+  sedzia?: string; // sędzia główny „Imię Nazwisko (Kraj)” (P5/pkt 57: generatorSedziow/reprezentacje.ts)
+  /** P5/pkt 57: cały zespół sędziowski (główny, asystenci, 4. sędzia, VAR/AVAR), kategoria/lista i czy VAR */
+  sedziowie?: string; sedziaKlasa?: string; sedziaVar?: boolean;
   mvp?: string;
   /** odprawa asystenta AUTO (gracz-selekcjoner): ustawienie, ławka i zmiany wg przepisów meczu */
   odprawa?: string[];

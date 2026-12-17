@@ -14,7 +14,9 @@ import { KATEGORIE_Z, NAZWA_KAT, kompletyZ, reprezentacjaZ, wczytajReprezentacje
 import { stanReprezentacji, dataSlownie, kompletNaMecz, type Kat, type KompletR, type MeczR } from "../../engine/generatorReprezentacji";
 import { reprZRodzajuR, rozgrywkiKadry } from "../../engine/generatorNaszywek";
 import { wariantyNaszywekKadry } from "./StrojeKadry";
-import { obsadaUefa, opisObsadyUefa, wczytajSedziowUefa, sedziowieUefaWczytani } from "../../engine/generatorSedziow";
+import { wczytajSedziowUefa, sedziowieUefaWczytani } from "../../engine/generatorSedziow";
+import { opisZespoluKadry } from "../../engine/generatorSedziow/reprezentacje";
+import { obsadaMeczuR } from "../../engine/generatorReprezentacji/sedziowie";
 import { StrojSvg } from "../StrojSvg";
 import { Twarz } from "../Twarz";
 import { WierszDanych, PlakietkaPoz } from "../komponenty";
@@ -27,6 +29,7 @@ import { roznicaKolorow } from "../strojeDane";
 import { HerbKlubuNazwa } from "../HerbKlubuNazwa";
 import { ProfilKadrowicza, WierszKadrowicza, type DaneKadrowicza } from "./WierszKadrowicza";
 import { KartaMeczuR } from "./KartaMeczuR";
+import { meczeU15Kraju, nazwaKraju, stanSwiata, statystykiU15 } from "../../engine/generatorSwiataReprezentacji";
 import { ProfilZawodnika } from "../ProfilZawodnika";
 
 type Zakladka = "kadra" | "sztab" | "stadion" | "stroje" | "historia" | "dane";
@@ -161,10 +164,34 @@ function Stroje({ s, r, kat, kapitan, bramkarz, start }: { s: StanGry; r: Reprez
   );
 }
 
-function Historia({ r, kat, mecze, otworz }: { r: ReprezentacjaPelnaZ; kat: KatZ; mecze: MeczR[]; otworz: (m: MeczR) => void }) {
+/** P5 (punkt 55): sezon kadry U-15 w świecie — mecze (turnieje rozwojowe UEFA / towarzyskie), bilans, najczęściej grający
+ *  i strzelcy (miejsce w kadrze → osoba z kadry U-15 tego sezonu). */
+function SezonU15({ s, r }: { s: StanGry; r: ReprezentacjaPelnaZ }) {
+  const dzis = isoD(dataGry(s));
+  const mecze = useMemo(() => { try { return meczeU15Kraju(s, stanSwiata(s), r.kod, dzis); } catch { return []; } }, [s, r.kod, dzis]);
+  const k = r.kategorie.U15;
+  if (!mecze.length) return <Text style={[st.maly, { marginBottom: 8 }]}>Kadra U-15 nie rozegrała jeszcze w tym sezonie meczu (gra w oknach: wrzesień/październik, marzec, czerwiec).</Text>;
+  const sx = statystykiU15(mecze, r.kod);
+  const linia = (p: string) => (k?.zawodnicy ?? []).filter((z) => (z.poz ?? "") === p);
+  const osoba = (klucz: string) => { const [p, n] = klucz.split(":"); const l = linia(p); return l.length ? l[Number(n) % l.length] : undefined; };
+  const top = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5).map(([kl, n]) => { const o = osoba(kl); return o ? `${o.imie} ${o.nazwisko} (${n})` : null; }).filter(Boolean);
+  const strz = top(sx.gole), wyst = top(sx.wyst);
+  return (
+    <View style={{ marginBottom: 8 }}>
+      <Text style={[st.tekst, { fontWeight: "800" }]}>Sezon kadry U-15</Text>
+      <Text style={st.tekst}>{odm(sx.mecze, "mecz", "mecze", "meczów")}: {sx.w} zw. · {sx.r} rem. · {sx.p} por. · bramki {sx.bz}:{sx.bs}</Text>
+      {mecze.map((m) => <Text key={m.id} style={st.maly}>{dataSlownie(m.d)} · {nazwaKraju(m.a)} – {nazwaKraju(m.b)} {m.ga}:{m.gb} · {m.faza}</Text>)}
+      {strz.length ? <WierszDanych etyk="Strzelcy" wart={strz.join(", ")} /> : null}
+      {wyst.length ? <WierszDanych etyk="Najwięcej występów" wart={wyst.join(", ")} /> : null}
+    </View>
+  );
+}
+
+function Historia({ s, r, kat, mecze, otworz }: { s: StanGry; r: ReprezentacjaPelnaZ; kat: KatZ; mecze: MeczR[]; otworz: (m: MeczR) => void }) {
   const k = r.kategorie[kat], b = r.bilansZPolska;
   return (
     <View style={{ marginTop: 6 }}>
+      {kat === "U15" ? <SezonU15 s={s} r={r} /> : null}
       {kat === "A" && b ? (
         <View style={{ marginBottom: 8 }}>
           <Text style={[st.tekst, { fontWeight: "800" }]}>Bilans z Polską</Text>
@@ -187,7 +214,7 @@ function Historia({ r, kat, mecze, otworz }: { r: ReprezentacjaPelnaZ; kat: KatZ
       {k?.pierwszyMecz ? <WierszDanych etyk="Pierwszy mecz" wart={k.pierwszyMecz} /> : null}
       {k?.najwyzszeZwyciestwo ? <WierszDanych etyk="Najwyższe zwycięstwo" wart={k.najwyzszeZwyciestwo} /> : null}
       {k?.najwyzszaPorazka ? <WierszDanych etyk="Najwyższa porażka" wart={k.najwyzszaPorazka} /> : null}
-      {!k?.turnieje.length && !k?.najwiecejMeczow && !b ? <Text style={st.maly}>Ta kadra nie ma jeszcze zapisanej historii występów.</Text> : null}
+      {!k?.turnieje.length && !k?.najwiecejMeczow && !b && kat !== "U15" ? <Text style={st.maly}>Ta kadra nie ma jeszcze zapisanej historii występów.</Text> : null}
     </View>
   );
 }
@@ -227,7 +254,9 @@ function NajblizszyMecz({ s, r, m, kat, pol }: { s: StanGry; r: ReprezentacjaZ; 
     const brR = bramkarzeZ(rywal, ich, kat).sort((a, b) => Math.min(roznicaKolorow(b.baza, plK.baza), roznicaKolorow(b.baza, kr.baza), roznicaKolorow(b.baza, plB.baza)) - Math.min(roznicaKolorow(a.baza, plK.baza), roznicaKolorow(a.baza, kr.baza), roznicaKolorow(a.baza, plB.baza)))[0];
     return plDom ? { dom: plK, gosc: kr, brDom: plB, brGosc: brR, uwagi: [w.powod] } : { dom: kr, gosc: plK, brDom: brR, brGosc: plB, uwagi: [w.powod] };
   }, [m.id, pol, r]);
-  const obsada = sedziowie && kat === "A" ? obsadaUefa({ rozgrywki: "LM", etap: "Faza ligowa", krajDom: m.dom, krajGosc: m.gosc, klucz: `repr:${m.id}` }) : undefined;
+  // P5/pkt 57: ta sama obsada co w kalendarzu kadr (ogłoszona kilka dni przed meczem) — wspólna dla obu trybów kariery
+  const przewid = !m.sedziowie && sedziowie ? obsadaMeczuR(stanReprezentacji(s), m) : undefined;
+  const opisObsady = m.sedziowie ?? (przewid ? opisZespoluKadry(przewid) : undefined);
   return (
     <View style={[st.karta, { marginHorizontal: 0, marginTop: 8 }]}>
       <Text style={[st.tekst, { fontWeight: "800" }]}>Najbliższy mecz z Polską: {m.dom} – {m.gosc}</Text>
@@ -243,7 +272,7 @@ function NajblizszyMecz({ s, r, m, kat, pol }: { s: StanGry; r: ReprezentacjaZ; 
         </View>
       ) : <Text style={st.maly}>Brak danych strojów jednej z drużyn.</Text>}
       {stroje?.uwagi.map((u, i) => <Text key={i} style={[st.maly, { color: K.szary }]}>{u}</Text>)}
-      {obsada ? <Text style={[st.maly, { marginTop: 4 }]}>Sędziowie (lista UEFA, kraj neutralny — {obsada.kraj}): {opisObsadyUefa(obsada)}</Text> : null}
+      {opisObsady ? <Text style={[st.maly, { marginTop: 4 }]}>Sędziowie (kraj neutralny{m.sedzia ? "" : ", obsada przewidywana"}): {opisObsady}</Text> : null}
     </View>
   );
 }
@@ -291,7 +320,7 @@ export function PodgladReprezentacji({ s, kraj, katStart = "A" }: { s: StanGry; 
       {z === "sztab" && <Sztab r={r} kat={kat} />}
       {z === "stadion" && <Stadion s={s} r={r} kat={kat} />}
       {z === "stroje" && <Stroje s={s} r={r} kat={kat} kapitan={kapitan} bramkarz={bramkarz} start={startR} />}
-      {z === "historia" && <Historia r={r} kat={kat} mecze={mecze} otworz={setMeczR} />}
+      {z === "historia" && <Historia s={s} r={r} kat={kat} mecze={mecze} otworz={setMeczR} />}
       {meczR && <KartaMeczuR s={s} st0={st0} m={meczR} onClose={() => setMeczR(null)} profil={setProfil} />}
       {profil && <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => undefined} />}
       {z === "dane" && <Dane r={r} kat={kat} />}

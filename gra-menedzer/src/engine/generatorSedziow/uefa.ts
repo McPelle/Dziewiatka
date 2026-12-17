@@ -32,7 +32,12 @@ void wczytajSedziowUefa();
 
 export type RozgrywkiUefa = "LM" | "LE" | "LK";
 export type FazaUefa = "kwal" | "playoff" | "liga" | "ko" | "final";
-export interface OsobaUefa { imie: string; nazwisko: string; kraj: string; dna: number; real: boolean; kat?: KategoriaUefa }
+export interface OsobaUefa { imie: string; nazwisko: string; kraj: string; dna: number; real: boolean; kat?: KategoriaUefa;
+  /** P5/pkt 42: id zdjęcia twarzy na wolnej licencji (katalog twarzy); brak / null — twarz generowana z `dna` */ twarzZdjecieId?: string | null;
+  /** P5/pkt 57: funkcja w zespole (dane o osobie — z listy: sędzia / asystent / VAR) */ funkcja?: "sędzia" | "asystent" | "VAR";
+  /** P5/pkt 57: data / rok urodzenia i rok wpisu na listę FIFA — tylko ze źródła oficjalnego lub Wikidata; brak — null (LUKI_P5) */
+  urodzony?: string | null; fifaOd?: number | null;
+  /** P5/pkt 57: osoba nieopublikowana imiennie (brak oficjalnej listy) — bez zmyślonego nazwiska */ anonim?: boolean }
 export interface ObsadaUefa {
   glowny: OsobaUefa; asystenci: [OsobaUefa, OsobaUefa]; czwarty: OsobaUefa; varSedzia?: OsobaUefa; avarSedzia?: OsobaUefa;
   kraj: string; var: boolean; opis: string; wynik: NonNullable<Wynik["sedzia"]>;
@@ -70,6 +75,7 @@ const PODOBNY: Record<string, string> = { Szkocja: "Anglia", Irlandia: "Anglia",
 /** Asystent bez publicznej listy — osoba GENEROWANA (DNA), oznaczona „gen.”: imię i nazwisko złożone z imion i nazwisk
  *  RÓŻNYCH sędziów tej federacji z listy UEFA (typowe dla kraju; nigdy pełne imię i nazwisko prawdziwej osoby);
  *  kraj z 1 sędzią na liście — pula kraju podobnego, a gdy i tej brak — dane narodowości gry. */
+export function generowanySedziaUefa(kraj: string, klucz: string): OsobaUefa { return generowany(kraj, klucz); }
 function generowany(kraj: string, klucz: string): OsobaUefa {
   const h = haszDna(`asystent-uefa:${kraj}:${klucz}`);
   const kod = (k: string) => Object.entries(D!.KRAJE_UEFA).find(([, n]) => n === k)?.[0];
@@ -89,19 +95,25 @@ function generowany(kraj: string, klucz: string): OsobaUefa {
   return { imie: n.imiona[h % n.imiona.length], nazwisko: n.nazwiska[(h >>> 8) % n.nazwiska.length], kraj, real: false, dna: dnaOsoby("sedzia", `uefa-gen:${kraj}:${klucz}`) };
 }
 
-const nazwaOs = (o: OsobaUefa) => `${imieINazwisko(o)} (${o.kraj}${o.real ? "" : ", gen."})`;
+export const nazwaOsobyUefa = (o: OsobaUefa) => nazwaOs(o);
+const nazwaOs = (o: OsobaUefa) => (o.anonim ? `${o.nazwisko} (${o.kraj}) — nazwisko nieopublikowane` : `${imieINazwisko(o)} (${o.kraj}${o.real ? "" : ", gen."})`);
+/** P5/pkt 57: miejsce w zespole bez oficjalnej listy imiennej — bez nazwiska (zasada: tylko prawdziwe dane osób). */
+export const anonimUefa = (kraj: string, rola: string): OsobaUefa => ({ imie: "", nazwisko: rola, kraj, real: false, anonim: true, dna: dnaOsoby("sedzia", `anonim:${kraj}:${rola}`) });
 
 /**
  * Obsada meczu pucharu UEFA (deterministyczna z `klucz`). `krajDom`/`krajGosc` — kraje drużyn (nazwy jak w grze, np. „Polska”).
  * Gdy listy UEFA nie są jeszcze wczytane — undefined (wołający zostaje przy dotychczasowej obsadzie).
  */
-export function obsadaUefa(o: { rozgrywki: RozgrywkiUefa; etap: string; krajDom: string; krajGosc: string; klucz: string; zajeci?: Set<string> }): ObsadaUefa | undefined {
+export function obsadaUefa(o: { rozgrywki: RozgrywkiUefa; etap: string; krajDom: string; krajGosc: string; klucz: string; zajeci?: Set<string>;
+  /** paczka P5 (mecze kadr): kategorie UEFA zamiast reguły pucharów, VAR wg rozgrywek kadr, nazwa rozgrywek do opisu */
+  kategorie?: KategoriaUefa[]; varMeczu?: boolean; nazwa?: string;
+  /** P5/pkt 57: tylko prawdziwe osoby — zamiast generowanych miejsce bez nazwiska (mecze kadr) */ tylkoRealni?: boolean }): ObsadaUefa | undefined {
   if (!D) return undefined;
   const faza = fazaUefa(o.etap);
   const kraje = D.KRAJE_UEFA;
   const krajKodu = (k: string) => kraje[k] ?? k;
   const wykl = new Set([o.krajDom, o.krajGosc, "Rosja"]); // neutralność + RUS (model)
-  const kat = kategorie(o.rozgrywki, faza);
+  const kat = o.kategorie?.length ? o.kategorie : kategorie(o.rozgrywki, faza);
   const h = haszDna(`uefa:${o.rozgrywki}:${o.klucz}`);
   const katW = kat[h % kat.length];
   let pula = D.SEDZIOWIE_UEFA.filter((x) => x.kat === katW && !wykl.has(krajKodu(x.kraj)) && !o.zajeci?.has(`${x.imie} ${x.nazwisko}`));
@@ -115,7 +127,9 @@ export function obsadaUefa(o: { rozgrywki: RozgrywkiUefa; etap: string; krajDom:
   const wez = (x: OsobaUefa) => { uzyte.add(`${x.imie} ${x.nazwisko}`); return x; };
   const wolny = (x: { imie: string; nazwisko: string }) => !uzyte.has(`${x.imie} ${x.nazwisko}`) && !uzyte.has(`${poPolsku(x as SedziaUefa).imie} ${poPolsku(x as SedziaUefa).nazwisko}`);
   const nazwiskaZesp = () => new Set([...uzyte].map((n) => n.split(" ").slice(1).join(" ")));
+  const ROLA: Record<string, string> = { "4": "4. sędzia", var: "sędzia VAR", avar: "asystent VAR", a1: "asystent", a2: "asystent" };
   const gen = (rola: string) => {
+    if (o.tylkoRealni) return anonimUefa(krajKodu(g.kraj), ROLA[rola] ?? "asystent");
     for (let i = 0; i < 16; i++) { const x = generowany(kraj, `${o.klucz}:${rola}:${i}`); if (wolny(x) && !nazwiskaZesp().has(x.nazwisko)) return wez(x); }
     for (let i = 0; i < 12; i++) { const x = generowany(kraj, `${o.klucz}:${rola}:${i}`); if (wolny(x)) return wez(x); }
     return wez(generowany(kraj, `${o.klucz}:${rola}`));
@@ -124,7 +138,7 @@ export function obsadaUefa(o: { rozgrywki: RozgrywkiUefa; etap: string; krajDom:
   const rodacy = D.SEDZIOWIE_UEFA.filter((x) => x.kraj === g.kraj && x !== g);
   const zListy = (salt: number): OsobaUefa | undefined => { const w = rodacy.filter(wolny); if (!w.length) return undefined; const x = w[(h >>> salt) % w.length]; return wez(osoba(poPolsku(x), kraj, x.kat)); };
   const czwarty = zListy(9) ?? gen("4");
-  const jestVar = varWMeczuUefa(o.rozgrywki, faza);
+  const jestVar = o.varMeczu ?? varWMeczuUefa(o.rozgrywki, faza);
   let varS: OsobaUefa | undefined, avarS: OsobaUefa | undefined;
   if (jestVar) {
     if (g.kraj === "POL") {
@@ -149,11 +163,12 @@ export function obsadaUefa(o: { rozgrywki: RozgrywkiUefa; etap: string; krajDom:
     }
     return [gen("a1"), gen("a2")];
   })();
-  const opis = `${NAZWA[o.rozgrywki]} — ${o.etap}: sędzia kategorii ${g.kat} UEFA (${kraj})`;
+  const nazwaR = o.nazwa ?? NAZWA[o.rozgrywki];
+  const opis = `${nazwaR} — ${o.etap}: sędzia kategorii ${g.kat} UEFA (${kraj})`;
   const wynik: NonNullable<Wynik["sedzia"]> = {
     glowny: nazwaOs(glowny), styl: "normalny", asystenci: asystenci.map(nazwaOs), techniczny: nazwaOs(czwarty),
     var: jestVar, avar: jestVar, varSedzia: varS ? nazwaOs(varS) : undefined, avarSedzia: avarS ? nazwaOs(avarS) : undefined,
-    klasa: `sędzia UEFA (${g.kat}) — ${NAZWA[o.rozgrywki]}`, fifa: true, real: true, region: "międzynarodowy",
+    klasa: `sędzia UEFA (${g.kat}) — ${nazwaR}`, fifa: true, real: true, region: "międzynarodowy",
   };
   return { glowny, asystenci, czwarty, varSedzia: varS, avarSedzia: avarS, kraj, var: jestVar, opis, wynik };
 }
