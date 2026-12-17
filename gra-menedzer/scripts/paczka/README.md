@@ -27,6 +27,59 @@ awaryjny i lokalne testy `test_u.html`). Ten katalog zawiera narzędzia do odchu
 4. **Jeden plik.** `build-html.mjs` wkleja skrypty startowe wprost, a części leniwe jako funkcje uruchamiane na żądanie
    (przechwycenie `<script src>` loadera Expo) — działa z `file://`, bez sieci; herby jako data URI (WebP po `herby_webp.py`).
 
+## Aktualizacja jednym kliknięciem (punkt 44)
+
+Zgłoszenie: „spałem, wyszło kilkanaście łatek, a po włączeniu gra aktualizuje się poprawka po poprawce i muszę ciągle klikać
+»Uruchom ponownie«”. Kod: `aktualizacja.js` (strona), `serviceWorker.mjs` (sw.js), `pasekAktualizacji.js` (pasek),
+`indexHtml.mjs` (szablon index.html), `wydanie.mjs` (składanie index.html + sw.js + `wersja-gry.json` — też dla testów).
+
+**Skąd wielokrotne klikanie (do 2.1.1):**
+1. Nawigacja zwracała zapamiętany STARY index.html, gdy skrypty nowej wersji nie były w pamięci (lub sieć nie zdążyła w 3,5 s)
+   → gra startowała w starej wersji, nowa instalowała się w tle, potem pasek. O wersji decydował wyścig, nie gracz.
+2. Instalacja trwa (dziesiątki MB na 3G); gdy w tym czasie wyjdzie kolejna łatka, przeglądarka kończy instalację POŚREDNIEJ,
+   gracz dostaje pasek, klika, a przy następnym sprawdzeniu (`visibilitychange` → `reg.update()`) — kolejna instalacja i pasek.
+3. `reg.waiting` z poprzedniej sesji („Później”, zamknięcie gry) — przy starcie pasek dla starej oczekującej wersji, a za chwilę
+   drugi dla nowszej.
+4. `controllerchange` z innej karty/Safari obok PWA → pasek „Uruchom ponownie” w tej karcie, niezależnie od własnego.
+5. GitHub Pages wysyła `Cache-Control: max-age=600` także dla index.html: `cache.addAll(RDZEN)` mógł zapisać w nowej wersji
+   STARY index.html z pamięci HTTP przeglądarki (wersja strony ≠ wersja service workera), a nawigacja w ciągu 10 min też
+   dostawała stary index — gra uruchamiała się w starej wersji mimo „aktualizacji”.
+6. iOS PWA wznawiana z tła: `visibilitychange` → `reg.update()` → kolejna instalacja i pasek — po każdej łatce osobno.
+7. Postęp nie był widoczny (instalacja service workera nie raportowała bajtów), więc nie było wiadomo, kiedy „już”.
+
+**Teraz:**
+- Start (zimny albo powrót do aplikacji w MENU): strona pobiera `wersja-gry.json?t=…` (`cache: "no-store"`, limit 3,5 s).
+  Nowsza wersja → ekran „Aktualizacja do wersji X — Pobieranie a / b MB — n%” zamiast gry; `reg.update()` instaluje od razu
+  NAJNOWSZĄ (pośrednie pomijane — serwer ma tylko bieżące wydanie), sw.js raportuje bajty (`postMessage` „dz-postep”), po
+  100% sama aktywacja i przeładowanie — 0 kliknięć. Wyszła nowsza w trakcie → `PRZERWIJ` dla instalującego się workera
+  (pobrane pliki zostają w `dz-pliki`) i instalacja najnowszej. Po 20 s — „Zagraj w obecnej wersji”; wolne łącze — „Wolne połączenie…”.
+- Offline / brak odpowiedzi / błąd: start obecnej wersji bez czekania dłużej niż limit; oczekująca, w całości pobrana wersja
+  (`reg.waiting`) włącza się od razu przy starcie także bez sieci. Zerwane pobieranie na ekranie aktualizacji → start obecnej
+  wersji, a przy następnym starcie wznowienie (pobierane tylko brakujące pliki). Bezpiecznik pętli: najwyżej 2 przejścia na tę
+  samą wersję w sesji (`sessionStorage.dzAktProby`); serwer bez nowego sw.js (opóźnienie CDN) → po 3 próbach start obecnej.
+- W trakcie gry (sprawdzanie przy starcie, powrocie do aplikacji, `online`, co 15 min): pasek pokazuje postęp pobierania (bez
+  przycisków, nie przyjmuje dotyku, te same zasady: tylko zwykły ekran, u góry), „Uruchom ponownie” dopiero przy 100%
+  NAJNOWSZEJ; kolejna łatka → pasek wraca do postępu (`wycofaj`) — nigdy osobny pasek dla wersji pośredniej.
+- Nawigacja: index.html TEJ wersji z jej pamięci (`dz-rdzen-<wersja>`), bez wyścigu z siecią. Rdzeń pobierany z `?v=<wersja>`
+  i `cache: "no-store"`; plik rdzenia o tym samym skrócie (manifest, ikony, modele 3D) kopiowany z poprzedniej wersji.
+- Wersja (`wersja-gry.json` → `wersja` = ID service workera) zależy też od treści rdzenia (index.html, ikony, modele).
+- Pamięci `glosy`/`skaner`, `dz-stan`, `dz-pliki` i zapisy kariery (localStorage/IndexedDB) — nietknięte; aktywacja krótka (1.19 A).
+- Pierwsza wizyta (bez service workera) — jak dotąd: ładowanie z postępem, instalacja w tle.
+- Uwaga: przejście z 2.1.1 na pierwszą wersję z tym mechanizmem idzie jeszcze starą drogą (stara strona, jeden pasek).
+
+Testy: `npx tsx scripts/latka-aktualizacja/tester.ts` (atrapa przeglądarki: pełny cykl życia service workera, prawdziwy sw.js
+i skrypty z index.html), `node scripts/latka-aktualizacja/przegladarka.mjs` (Chromium, sztuczna gra z kilkunastoma wydaniami,
+zrzuty `akt44_*.png`), `node scripts/konferencja-restart/pasek.mjs` (prawdziwa gra, łatka w trakcie konferencji).
+
+**Aplikacja natywna (Android/iOS) — później, ten sam model:** EAS Update / expo-updates (OTA dla JS i zasobów; zmiany natywne
+tylko przez sklep). Odpowiedniki: `wersja-gry.json` → manifest kanału; `checkForUpdateAsync()` przy starcie z limitem 3–4 s
+(`fallbackToCacheTimeout` / własny ekran startowy z `SplashScreen.preventAutoHideAsync()`); `fetchUpdateAsync()` pobiera tylko
+NAJNOWSZĄ aktualizację kanału (pośrednie pomijane), postęp z `useUpdates()` (`downloadProgress`); po pobraniu przy starcie —
+`reloadAsync()` bez pytania (0 kliknięć), w trakcie gry — ten sam pasek (tylko zwykły ekran) i `reloadAsync()` po zapisie kariery
+(`__dzPrzedPrzeladowaniem` → wspólna funkcja zapisu). Offline: `checkAutomatically: "ON_LOAD"` + start z wbudowanej/ostatniej
+aktualizacji; zapisy w AsyncStorage/plikach są poza aktualizacją. Na natywnym ten plik i `window.__dzEkranGry` nie działają
+(App.tsx ustawia go tylko na webie).
+
 ## Pomiar
 
 ```

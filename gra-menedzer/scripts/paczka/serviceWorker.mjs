@@ -5,13 +5,27 @@
 // przeładowanie i części JS ekranów otwieranych przyciskami), dopóki trwa „activate” — na iPhonie to kilka sekund martwych
 // przycisków zaraz po „Uruchom ponownie”. Teraz: activate = usunięcie starych wersji rdzenia + clients.claim(); porządki
 // w dz-pliki idą później, w tle (komunikat DOCIAGNIJ, gdy gra już działa), partiami, bez blokowania zapytań.
-/** @param {{ wersja: string, rdzen: string[], start: string[], czesci: string[], zasoby: string[], paczki: [string, string[]][] }} o */
-export function kodServiceWorkera({ wersja, rdzen, start, czesci, zasoby, paczki }) {
+// Łatka „punkt 44” (zgłoszenie: „po nocy z kilkunastoma łatkami gra aktualizuje się poprawka po poprawce, ciągle »Uruchom
+// ponownie«”): aktualizacja jednym zamachem — opis całości w scripts/paczka/README.md („Aktualizacja jednym kliknięciem”).
+//  • instalacja liczy BRAKUJĄCE bajty (rozmiary plików wpisane w sw.js) i raportuje postęp stronie (postMessage „dz-postep”);
+//  • rdzeń (index.html, manifest, ikony, modele 3D) pobierany ZAWSZE świeży (?v=<wersja>, cache: "no-store") — dawniej addAll
+//    mógł zapisać w nowej wersji stary index.html z pamięci HTTP przeglądarki (GitHub Pages: max-age=600);
+//    plik rdzenia o tym samym skrócie co w innej wersji (także przerwanej instalacji) jest kopiowany z pamięci, nie z sieci;
+//  • PRZERWIJ (strona wie o nowszej wersji): instalacja pośredniej wersji kończy się od razu, pobrane pliki zostają (dz-pliki),
+//    kolejna instalacja (najnowsza) zaczyna od miejsca, w którym tamta przerwała;
+//  • nawigacja = index.html TEJ wersji z jej pamięci (bez wyścigu 3,5 s z siecią): o nowej wersji decyduje strona
+//    (wersja-gry.json, scripts/paczka/aktualizacja.js), więc strona i service worker zawsze są tej samej wersji.
+/** @param {{ wersja: string, numer?: string, rdzen: (string | [string, number, string])[], start: string[], czesci: string[], zasoby: string[], paczki: [string, string[]][], rozmiary?: Record<string, number> }} o */
+export function kodServiceWorkera({ wersja, numer = "", rdzen, start, czesci, zasoby, paczki, rozmiary = {} }) {
+  const R = rdzen.map((x) => (Array.isArray(x) ? x : [x, 0, ""])).filter(([p]) => !/\/(sw\.js|_headers|\.nojekyll|wersja-gry\.json)$/.test(p));
+  const ROZ = {}; for (const p of czesci) ROZ[p] = rozmiary[p] || 0;
   return `// Service worker gry „Dziewiątka" — wersja ${wersja} (scripts/paczka/serviceWorker.mjs, opis: scripts/paczka/README.md)
 const WERSJA = "dz-rdzen-${wersja}", TRWALE = "dz-pliki"; // TRWALE: pliki z hashem w nazwie — niezmienne, zostają między wersjami
-const RDZEN = ${JSON.stringify(rdzen.filter((p) => !/\/(sw\.js|_headers|\.nojekyll)$/.test(p)))};
+const ID = ${JSON.stringify(wersja)}, NUMER = ${JSON.stringify(String(numer))}; // ID = jak „wersja” w wersja-gry.json; NUMER — dla gracza
+const RDZEN = ${JSON.stringify(R)}; // [ścieżka, bajty, skrót treści]
 const START = ${JSON.stringify(start)}; // skrypty startowe tej wersji — pobierane PIERWSZE
 const CZESCI = ${JSON.stringify(czesci)};
+const ROZMIARY = ${JSON.stringify(ROZ)}; // bajty części — do paska postępu aktualizacji
 const ZASOBY = ${JSON.stringify(zasoby)};
 const PACZKI = ${JSON.stringify(paczki)}; // [paczka, [pliki w środku]] — patrz scripts/build-strona.mjs, krok 6
 const bezw = (p) => new URL(p, self.registration.scope).href;
@@ -23,17 +37,88 @@ async function zapewnij(c, lista, rownolegle, stop) {
   await Promise.all(Array.from({ length: rownolegle }, watek));
   return bledy;
 }
+// ——— instalacja z postępem (łatka „punkt 44”) ———
+const postep = { bajty: 0, razem: 0, stan: "czeka" }; // stan: czeka | pobieranie | gotowa | blad | przerwana
+let instalacjaTrwa = false, przerwij = false; const wLocie = new Set();
+let ostatniKom = 0;
+async function oglos(wymus) { // postęp do wszystkich kart gry (także tych pod kontrolą starej wersji)
+  const t = Date.now(); if (!wymus && t - ostatniKom < 200) return; ostatniKom = t;
+  const kom = { typ: "dz-postep", wersja: ID, numer: NUMER, bajty: Math.min(postep.bajty, postep.razem), razem: postep.razem, stan: postep.stan };
+  try { for (const k of await self.clients.matchAll({ includeUncontrolled: true, type: "window" })) k.postMessage(kom); } catch (e) { /* */ }
+}
+const SKROT = "X-Dz-Skrot";
+async function zSkrotem(c, p, h) { const m = await c.match(bezw(p)); return m && m.headers.get(SKROT) === h ? m : null; }
+async function zInnejWersji(p, h) { // ten sam plik rdzenia w innej wersji (poprzedniej albo przerwanej instalacji)
+  for (const k of await caches.keys()) if (k !== WERSJA && k.startsWith("dz-rdzen-")) { const m = await zSkrotem(await caches.open(k), p, h); if (m) return m; }
+  return null;
+}
+// Jeden plik z siecią: licznik bajtów (wkład pliku do postępu nigdy nie maleje — ponowna próba liczy się od miejsca, w którym
+// przerwała poprzednia), zapis do pamięci dopiero CAŁEGO pliku. Wynik: 0 = OK, kod HTTP albo -1 = brak sieci.
+const wklad = new Map();
+async function pobierzPlik(p, url, cel, klucz, naglowki, init) {
+  const k = typeof AbortController !== "undefined" ? new AbortController() : null; if (k) wLocie.add(k);
+  let mam = 0; const dodaj = (n) => { mam += n; const w = wklad.get(p) || 0; if (mam > w) { postep.bajty += mam - w; wklad.set(p, mam); } };
+  try {
+    const r = await fetch(url, Object.assign({ signal: k ? k.signal : undefined }, init || {}));
+    if (!r.ok) return r.status;
+    let tresc;
+    if (r.body && r.body.getReader) {
+      const rd = r.body.getReader(), kaw = [];
+      for (;;) { const x = await rd.read(); if (x.done) break; kaw.push(x.value); dodaj(x.value.length); oglos(); if (przerwij) throw new Error("przerwana"); }
+      tresc = new Blob(kaw, { type: r.headers.get("Content-Type") || "" });
+    } else { tresc = await r.blob(); dodaj(tresc.size); }
+    const h = new Headers(r.headers); for (const n in naglowki || {}) h.set(n, naglowki[n]);
+    h.set("Content-Length", String(tresc.size)); // treść już rozpakowana (gzip serwera) — długość z dysku
+    await cel.put(klucz, new Response(tresc, { status: 200, headers: h }));
+    return 0;
+  } catch (e) { if (przerwij) throw new Error("przerwana"); return -1; }
+  finally { if (k) wLocie.delete(k); }
+}
+async function instaluj() {
+  instalacjaTrwa = true; przerwij = false; wklad.clear(); postep.bajty = 0; postep.razem = 0; postep.stan = "czeka";
+  const rc = await caches.open(WERSJA), c = await caches.open(TRWALE);
+  // 1) co trzeba pobrać: rdzeń o innym skrócie niż w pamięci + części JS, których nie ma w dz-pliki (pośrednie wersje pomijane —
+  //    liczy się tylko to, czego brakuje do TEJ wersji)
+  const brakR = [];
+  for (const [p, b, h] of RDZEN) {
+    if (h && (await zSkrotem(rc, p, h))) continue;
+    const z = h ? await zInnejWersji(p, h) : null;
+    if (z) { await rc.put(bezw(p), z); continue; }
+    brakR.push([p, b, h]);
+  }
+  const brakC = []; for (const p of CZESCI) if (!(await c.match(bezw(p)))) brakC.push(p);
+  const startowe = new Set(START);
+  postep.razem = brakR.reduce((a, x) => a + (x[1] || 0), 0) + brakC.reduce((a, p) => a + (ROZMIARY[p] || 0), 0);
+  postep.stan = "pobieranie"; await oglos(true);
+  const proba = async (f) => { let w = await f(); if (w === -1 && !przerwij) { await new Promise((ok) => setTimeout(ok, 1500)); w = await f(); } if (przerwij) throw new Error("przerwana"); return w; };
+  // 2) rdzeń: zawsze świeży z serwera (?v= omija pamięć HTTP i CDN; no-store — nie zapisuje go też przeglądarka)
+  for (const [p, , h] of brakR) {
+    const u = bezw(p), w = await proba(() => pobierzPlik(p, u + (u.includes("?") ? "&" : "?") + "v=" + ID, rc, u, h ? { [SKROT]: h } : {}, { cache: "no-store" }));
+    if (w) throw new Error("rdzeń: " + p + " (" + w + ")");
+  }
+  // 3) gdy strona właśnie pobiera skrypty startowe (znacznik dz-stan), czekamy (maks. 150 s), żeby nie dzielić łącza 3G na dwa
+  const st = await caches.open("dz-stan");
+  for (let n = 0; n < 60 && !przerwij; n++) { const m = await st.match(bezw("./__laduje")); if (!m || Date.now() - +(await m.text()) > 15000) break; await new Promise((ok) => setTimeout(ok, 2500)); }
+  // 4) części JS: najpierw startowe (po jednej), potem reszta po 3 naraz; pliki z hashem — zostają w dz-pliki także po przerwaniu
+  const kolejka = [...brakC.filter((p) => startowe.has(p)), ...brakC.filter((p) => !startowe.has(p))];
+  let i = 0, bledy = 0, stop429 = false;
+  async function watek() {
+    while (i < kolejka.length && !stop429) {
+      const p = kolejka[i++]; if (await c.match(bezw(p))) { const w = wklad.get(p) || 0; postep.bajty += Math.max(0, (ROZMIARY[p] || 0) - w); wklad.set(p, ROZMIARY[p] || 0); continue; } // mogła je w międzyczasie zapisać strona
+      const w = await proba(() => pobierzPlik(p, bezw(p), c, bezw(p)));
+      if (w) { bledy++; if (w === 429) stop429 = true; } // GitHub Pages ogranicza liczbę zapytań — dokończy się przy kolejnej próbie
+      else { const d = ROZMIARY[p] || 0, x = wklad.get(p) || 0; if (d > x) { postep.bajty += d - x; wklad.set(p, d); } } // rozmiar z budowania (100% = 100%)
+    }
+  }
+  try { await Promise.all([watek(), watek(), watek()]); }
+  catch (e) { postep.stan = przerwij ? "przerwana" : "blad"; await oglos(true); throw e; }
+  if (bledy) { postep.stan = "blad"; await oglos(true); throw new Error("nie pobrano wszystkich części gry (" + bledy + ")"); }
+  postep.bajty = postep.razem; postep.stan = "gotowa"; await oglos(true);
+}
 self.addEventListener("install", (e) => {
-  e.waitUntil((async () => {
-    // 1.6.4: atomowo — stara wersja działa (jej pamięć nietknięta), dopóki ta nie ma WSZYSTKIEGO; błąd = instalacja od nowa później.
-    // Gdy strona właśnie pobiera skrypty startowe (znacznik dz-stan), czekamy (maks. 150 s), żeby nie dzielić łącza 3G na dwa.
-    await (await caches.open(WERSJA)).addAll(RDZEN);
-    const st = await caches.open("dz-stan");
-    for (let n = 0; n < 60; n++) { const m = await st.match(bezw("./__laduje")); if (!m || Date.now() - +(await m.text()) > 15000) break; await new Promise((ok) => setTimeout(ok, 2500)); }
-    const c = await caches.open(TRWALE);
-    if (await zapewnij(c, START, 1)) throw new Error("nie pobrano skryptów startowych");
-    if (await zapewnij(c, CZESCI, 3)) throw new Error("nie pobrano wszystkich części gry");
-  })());
+  // 1.6.4: atomowo — stara wersja działa (jej pamięć nietknięta), dopóki ta nie ma WSZYSTKIEGO; błąd = instalacja od nowa później
+  // (pobrane pliki zostają — wznowienie od miejsca przerwania).
+  e.waitUntil(instaluj().catch((b) => { if (postep.stan === "pobieranie" || postep.stan === "czeka") { postep.stan = przerwij ? "przerwana" : "blad"; oglos(true); } throw b; }).finally(() => { instalacjaTrwa = false; }));
 });
 // 1.19: aktywacja krótka — w tym czasie przeglądarka wstrzymuje każde zapytanie strony (przeładowanie po „Uruchom ponownie”,
 // części JS ekranów pod przyciskami). Tylko usunięcie starych wersji rdzenia (kilka całych pamięci naraz — inaczej stary
@@ -91,6 +176,11 @@ function rozpakuj(paczka) {
 let dociaganie = null;
 self.addEventListener("message", (e) => {
   if (e.data === "AKTUALIZUJ") self.skipWaiting();
+  const d = e.data && typeof e.data === "object" ? e.data : {};
+  // strona pyta, jaką wersję niesie ten worker (oczekujący / instalujący się) i ile już pobrał
+  if (d.typ === "WERSJA" && e.ports && e.ports[0]) e.ports[0].postMessage({ wersja: ID, numer: NUMER, postep: Object.assign({}, postep) });
+  // jest nowsza wersja niż ta, która się instaluje — przerwij od razu (pobrane pliki zostają), zaraz zainstaluje się najnowsza
+  if (d.typ === "PRZERWIJ" && instalacjaTrwa && d.wersja !== ID) { przerwij = true; for (const k of wLocie) { try { k.abort(); } catch (x) { /* */ } } }
   if (e.data === "PORZADKI" && !porzadkowanie) { porzadkowanie = porzadki().catch(() => 0).then(() => { porzadkowanie = null; }); e.waitUntil(porzadkowanie); }
   if (e.data === "DOCIAGNIJ" && !dociaganie) { // herby i obrazy na tryb offline — po 3 naraz, w tle; przerwane dokończy się przy następnym starcie
     dociaganie = caches.open(TRWALE).then((c) => dociagnijPaczki(c)).catch(() => {}).then(() => { dociaganie = null; });
@@ -101,18 +191,18 @@ self.addEventListener("fetch", (e) => {
   const r = e.request;
   ostatnieZapytanie = Date.now();
   if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
+  if (/\\/wersja-gry\\.json$/.test(new URL(r.url).pathname)) return; // sprawdzanie wersji — zawsze sieć, nigdy pamięć
   if (r.mode === "navigate") {
-    // 1.6.4: ATOMOWA ZMIANA WERSJI. index.html z sieci (świeży) tylko wtedy, gdy WSZYSTKIE jego skrypty startowe są już w pamięci;
-    // inaczej zapamiętana, kompletna wersja (gra startuje od razu, także na 3G), a nowa instaluje się w tle — pasek „Nowa wersja”.
-    // Bez zapamiętanej wersji (pierwsze uruchomienie, po naprawie) — sieć, ładowanie z postępem w index.html.
+    // Łatka „punkt 44”: index.html TEJ wersji z jej pamięci (strona i service worker zawsze w tej samej wersji). Dawniej: wyścig
+    // 3,5 s z siecią i zapamiętana wersja, gdy skrypty nowej nie były w pamięci — gra startowała w starej wersji, a nowa
+    // instalowała się w tle (pasek „Uruchom ponownie” po każdej łatce). Teraz o nowej wersji decyduje strona przy starcie
+    // (wersja-gry.json → pobieranie z postępem → automatyczne przejście). Bez zapamiętanej wersji (pierwsze uruchomienie,
+    // po naprawie) — sieć, ładowanie z postępem w index.html.
     e.respondWith((async () => {
-      const zap = (await caches.match(bezw("./index.html"), { ignoreSearch: true })) || (await caches.match(bezw("./")));
-      const zSieci = (async () => { const res = await fetch(r); if (!res.ok) throw new Error(String(res.status)); if (!zap) return res;
-        const html = await res.clone().text(), skr = [...new Set([...html.matchAll(/\\.\\/_expo\\/static\\/js\\/web\\/[^"'\\s]+\\.js/g)].map((m) => m[0]))];
-        for (const s of skr) if (!(await caches.match(bezw(s), { ignoreSearch: true }))) return zap;
-        return res; })();
-      if (!zap) return zSieci.catch(() => Response.error());
-      return Promise.race([zSieci, new Promise((ok) => setTimeout(() => ok(zap), 3500))]).catch(() => zap);
+      const rc = await caches.open(WERSJA);
+      const zap = (await rc.match(bezw("./index.html"))) || (await rc.match(bezw("./")));
+      if (zap) return zap;
+      try { return await fetch(r); } catch (b) { return (await caches.match(bezw("./index.html"), { ignoreSearch: true })) || Response.error(); }
     })());
     return;
   }

@@ -30,19 +30,24 @@ if (spawnSync("cp", ["-al", STRONA, KAT]).status !== 0) throw new Error("nie sko
 const podmien = (rel, tresc) => { const f = path.join(KAT, rel); fs.rmSync(f, { force: true }); fs.writeFileSync(f, tresc); };
 let html = fs.readFileSync(path.join(KAT, "index.html"), "utf8");
 const maNowy = html.includes("__dzPasekAktualizacji");
-if (!STARA && !maNowy) {
-  // folder zbudowany przed poprawką: wstawiamy bieżący pasek tak, jak robi to scripts/build-strona.mjs
-  const pasek = fs.readFileSync(path.join(GRA, "scripts/paczka/pasekAktualizacji.js"), "utf8");
-  const b = fs.readFileSync(path.join(GRA, "scripts/build-strona.mjs"), "utf8");
-  const css = b.match(/  \/\* pasek nowej wersji[\s\S]*?#nw-pozniej \{[^\n]*\n/)[0];
-  html = html.replace(/  #nowa-wersja \{[\s\S]*?#nowa-wersja button \{[^\n]*\n/, css);
-  html = html.replace(/<div id="nowa-wersja">[\s\S]*?<\/div>/, b.match(/<div id="nowa-wersja" role="status">[^\n]*/)[0] + `\n<script>${pasek.replace(/<\/script/gi, "<\\/script")}</script>`);
-  html = html.replace(/        function pokaz\(w\) \{[\s\S]*?\n        \}\n        if \(reg\.waiting/, b.match(/        function pokaz\(w\) \{[\s\S]*?\n        \}\n        if \(reg\.waiting/)[0]);
-  html = html.replace(/        if \(bylKontroler\) \{[\s\S]*?\n        \}\n        bylKontroler = true;/, b.match(/        if \(bylKontroler\) \{[\s\S]*?\n        \}\n        bylKontroler = true;/)[0]);
-  if (!html.includes("__dzPasekAktualizacji.zglos")) throw new Error("nie udało się wstawić nowego paska do index.html");
-  podmien("index.html", html);
-  log("index.html: wstawiony bieżący pasek aktualizacji (folder zbudowany przed poprawką)");
-} else if (STARA && maNowy) throw new Error("--stara: folder ma już nowy pasek — podaj starszy build");
+// punkt 44: index.html, sw.js i wersja-gry.json składane BIEŻĄCYM kodem (scripts/paczka/wydanie.mjs — to samo, co robi
+// scripts/build-strona.mjs) z plików gotowego folderu; „wydanie łatki” w trakcie konferencji = to samo złożenie z innym numerem
+// (nowa wersja, nowy sw.js i wersja-gry.json na serwerze) — jak prawdziwa łatka, a nie tylko dopisek w sw.js.
+const { zlozWersje } = await import(new URL("../paczka/wydanie.mjs", import.meta.url).href);
+const swStary = fs.readFileSync(path.join(KAT, "sw.js"), "utf8");
+const stala = (n) => JSON.parse(new RegExp(`^const ${n} = (\\[.*\\]);`, "m").exec(swStary)[1]);
+const plikiStrony = []; (function chodz(d) { for (const e of fs.readdirSync(d)) { const p = path.join(d, e); if (fs.statSync(p).isDirectory()) chodz(p); else plikiStrony.push("./" + path.relative(KAT, p).split(path.sep).join("/")); } })(KAT);
+const JSW = "./_expo/static/js/web/";
+const BAZA = { numer: /__WERSJA_NUMER = "([^"]*)"/.exec(html)[1], hash: /__WERSJA = "([^"]*)"/.exec(html)[1], wIk: /ikona-180\.png\?v=(\w+)/.exec(html)[1], ikonaStartu: /id="startIkona" src="([^"]+)"/.exec(html)[1] };
+function wydaj(numer) {
+  const start = stala("START").map((p) => p.slice(JSW.length)), czesci = stala("CZESCI").map((p) => p.slice(JSW.length));
+  const w = zlozWersje({ pliki: plikiStrony.filter((p) => !/^\.\/(sw\.js|wersja-gry\.json)$/.test(p)), czytaj: (p) => fs.readFileSync(path.join(KAT, p)), rozmiar: (p) => fs.statSync(path.join(KAT, p)).size,
+    startowe: start, leniwe: czesci.filter((f) => !start.includes(f)), paczki: [] /* bez paczek offline (~190 MB herbów i obrazów) — test dotyczy paska, a dysk bywa ciasny */, hash: BAZA.hash, numer, wIk: BAZA.wIk, ikonaStartu: BAZA.ikonaStartu });
+  podmien("index.html", w.html); podmien("sw.js", w.sw); podmien("wersja-gry.json", w.json);
+  return w.wersja;
+}
+if (!STARA) { const w = wydaj(BAZA.numer); log(`index.html + sw.js + wersja-gry.json złożone bieżącym kodem (wersja ${w}, ${BAZA.numer})`); }
+else if (maNowy) throw new Error("--stara: folder ma już nowy pasek — podaj starszy build");
 const sw0 = fs.readFileSync(path.join(KAT, "sw.js"), "utf8");
 
 const { chromium } = playwright();
@@ -63,7 +68,11 @@ const konferencjaOtwarta = () => widac(/^Odmów dalszych odpowiedzi/);
 /** dni gry w silniku (window.__dz — narzędzie pomiaru) aż do konferencji; potem odświeżenie UI */
 const doKonferencji = () => strona.evaluate(() => { const d = window.__dz; const s = d.stan(); let i = 0; while (!s.konferencja && i++ < 80) d.dalejDzien(s); d.odswiez(); return s.konferencja ? `${s.konferencja.typ} ${s.konferencja.nr}/${s.konferencja.ile}` : null; });
 const odpowiedzi = () => strona.locator('[aria-modal="true"] [tabindex="0"]').filter({ hasText: /Szatnia|Zarząd|Kibice|Motywacja|wymijająco/ });
-const aktualizacja = async () => { podmien("sw.js", sw0 + `\n// wydanie testowe ${Date.now()}\n`); await strona.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r && r.update())).catch(() => {}); };
+// łatka: STARA — dopisek w sw.js; NOWA — prawdziwe nowe wydanie (inny numer → nowa wersja); strona sprawdza wersję jak co 15 min
+const aktualizacja = async () => {
+  if (STARA) podmien("sw.js", sw0 + `\n// wydanie testowe ${Date.now()}\n`); else log(`  łatka na serwerze: wersja ${wydaj(BAZA.numer + "-test")}`);
+  await strona.evaluate(() => (window.__dzAktualizacja?.sprawdzTeraz ? window.__dzAktualizacja.sprawdzTeraz("okresowo") : navigator.serviceWorker.getRegistration().then((r) => r && r.update()))).catch(() => {});
+};
 
 try {
   // ——— start: nowa kariera (Ekstraklasa), service worker przejmuje stronę ———
@@ -137,6 +146,7 @@ try {
       await czekaj(/^Więcej$/, 120000); await zrzut("NOWA-po-aktualizacji");
       const r = await strona.evaluate(() => window.__dzSkrzynka?.ostatniRestart());
       if (r?.przyczyna === "aktualizacja") ok(`czarna skrzynka po aktualizacji: „${r.opis}”`); else zle(`czarna skrzynka po aktualizacji: ${JSON.stringify(r)?.slice(0, 200)}`);
+      if (!STARA) { const num = await strona.evaluate(() => window.__WERSJA_NUMER); if (num === BAZA.numer + "-test") ok(`po „Uruchom ponownie” działa NOWA wersja (${num})`); else zle(`po „Uruchom ponownie” wersja ${num} zamiast ${BAZA.numer}-test`); }
     }
     if (n === 3 && !STARA) {
       // ——— awaria karty w trakcie konferencji (jak ubicie przez iOS) ———

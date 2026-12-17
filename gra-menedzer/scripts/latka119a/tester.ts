@@ -104,8 +104,9 @@ async function czescA() {
   ok(po.wTrakcieGry === po.zbedneZostaly, `porządki ustępują grze: w trakcie zapytań strony nic nie usunięto (${po.zbedneZostaly - po.wTrakcieGry} usuniętych)`);
   ok(/await spokoj\(\)/.test(czytaj("scripts/paczka/serviceWorker.mjs").split("async function dociagnijPaczki")[1] ?? ""), "rozpakowywanie paczek offline też ustępuje grze (spokoj)");
   ok(po.plikow === po.potrzebne, `potrzebne pliki zostają (${po.plikow}/${po.potrzebne})`);
-  const bs = czytaj("scripts/build-strona.mjs");
-  ok(/kodServiceWorkera\(/.test(bs) && /from "\.\/paczka\/serviceWorker\.mjs"/.test(bs), "build-strona.mjs buduje sw.js z serviceWorker.mjs (ten sam kod, który tu testujemy)");
+  // punkt 44: index.html i sw.js składa scripts/paczka/wydanie.mjs (szablon strony: scripts/paczka/indexHtml.mjs)
+  const bs = czytaj("scripts/build-strona.mjs") + czytaj("scripts/paczka/wydanie.mjs") + czytaj("scripts/paczka/indexHtml.mjs");
+  ok(/kodServiceWorkera\(/.test(bs) && /from "\.\/(paczka\/)?serviceWorker\.mjs"/.test(bs) && /from "\.\/paczka\/wydanie\.mjs"/.test(bs), "build-strona.mjs buduje sw.js z serviceWorker.mjs (ten sam kod, który tu testujemy)");
   ok(/postMessage\("PORZADKI"\)/.test(bs) && /setTimeout\(porzadki, 20000\)/.test(bs), "strona wysyła PORZADKI po starcie gry (także na wolnym łączu)");
   const sw = czytaj("scripts/paczka/serviceWorker.mjs"); const akt = sw.slice(sw.indexOf('addEventListener("activate"'), sw.indexOf("let porzadkowanie"));
   ok(!/c\.keys\(\)|\.delete\(r\)/.test(akt), "w „activate” nie ma przeglądania pamięci plików");
