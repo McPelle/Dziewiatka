@@ -1,31 +1,15 @@
 import { Platform, StyleSheet } from "react-native";
+import MOTYW from "./motywGry.json";
 
 // Profesjonalny motyw „nocna murawa” — głęboka zieleń, subtelne linie, złoto jako akcent.
 // Motyw „noc meczowa” (przebudowa 2026): grafitowo-granatowa baza jak w menu konsolowych gier piłkarskich, karty z matowego
 // szkła nad wyrenderowanym w Blenderze stadionem, złoto dla głównych akcji, neonowa zieleń dla aktywnych elementów.
-export const K = {
-  tlo: "#070c14", // głęboki granat-grafit
-  pas: "#0b1420",
-  karta: "#101b2a", // szkło kart (na natywnych pełny kolor)
-  karta2: "#17263a", // chipy / małe przyciski
-  linia: "rgba(255,255,255,0.08)",
-  liniaMocna: "rgba(255,255,255,0.18)",
-  tekst: "#f1f6fc",
-  szary: "#9db0c6", // chłodny szary
-  akcent: "#ffce47", // złoto (CTA, aktywne)
-  akcent2: "#1ee68f", // neonowa zieleń (aktywne / dodatnie)
-  zielony: "#3fd47f",
-  czerwony: "#ff6470",
-  niebieski: "#5aa9ff",
-  naZlocie: "#1d1405", // tekst na złotym tle (aktywny chip, złoty przycisk)
-  murawa: "#0c5230", // (stary motyw — już nieużywany w UI; zostawiony dla zgodności)
-  murawaCien: "#083f24",
-};
+// JEDNO ŹRÓDŁO MOTYWU: src/ui/motywGry.json — te same wartości czyta scripts/paczka/indexHtml.mjs (zmienne CSS --dzm-* dla ekranu
+// startowego/aktualizacji i paska nowej wersji, które działają zanim wczyta się JS gry). Zmiana motywu tutaj = zmiana także tam.
+export const K = { ...MOTYW.kolory };
 
 // Jednolita, czytelna czcionka (na web stos systemowych sans-serif; na natywnych — systemowa).
-export const CZCIONKA = Platform.OS === "web"
-  ? '"SF Pro Display", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif'
-  : undefined;
+export const CZCIONKA = Platform.OS === "web" ? MOTYW.czcionka : undefined;
 
 // Delikatny cień wyniesienia dla kart (web/iOS/Android).
 export const cien = {
@@ -40,13 +24,7 @@ export const cien = {
 const W = Platform.OS === "web";
 /** Styl tylko dla web (gradienty/cienie CSS) — na natywnych pomijany. */
 export const web = (o: Record<string, unknown>) => (W ? (o as object) : {});
-export const G = {
-  tlo: "radial-gradient(120% 70% at 50% -10%, #17324d 0%, #0a1422 45%, #05080e 100%)",
-  karta: "linear-gradient(160deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 40%, rgba(10,16,26,0.35) 100%)",
-  zloto: "linear-gradient(180deg, #fff0a6 0%, #ffd54a 28%, #f2b322 62%, #d6930f 100%)",
-  szklo: "linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.18) 100%)",
-  ciemny: "linear-gradient(180deg, #1b2d44 0%, #111d2e 100%)",
-};
+export const G = { ...MOTYW.gradienty };
 import { TLO_PION, TLO_POZIOM } from "./zasoby/tloMenu";
 /** Tło ekranów: render stadionu z Blendera pod przyciemniającym gradientem (web). Obraz zależny od orientacji wybiera
  *  media query w CSS (zmienna --dz-tlo) — po obróceniu telefonu tło zmienia się bez przeładowania. Bez background-attachment:
@@ -66,9 +44,9 @@ const tloObraz = () => (W ? `var(--dz-tlo, ${G.tlo})` : G.tlo);
 const mv = (n: string, d: string) => (W ? `var(${n}, ${d})` : d);
 // tło ekranu: [znak wodny herbu] + [poświata w barwach klubu] + zdjęcie stadionu — jedno tło CSS, bez dodatkowych warstw DOM
 const tloEkranu = () => (W ? `var(--dz-wm, linear-gradient(transparent, transparent)), var(--dz-tint, linear-gradient(transparent, transparent)), var(--dz-klimat, linear-gradient(transparent, transparent)), ${tloObraz()}` : G.tlo);
-const cienKarty = "0 14px 28px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.35)";
-const cienPrzycisku = "0 5px 0 #9c6a07, 0 12px 20px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(0,0,0,0.18)";
-const cienMalego = "0 3px 0 rgba(0,0,0,0.45), 0 6px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)";
+const cienKarty = MOTYW.cienie.karta;
+const cienPrzycisku = MOTYW.cienie.przycisk;
+const cienMalego = MOTYW.cienie.maly;
 
 /** Gotowe wykończenia 3D (tylko web): płyta (karta/kafel), szkło (mały przycisk), ikona w pudełku. */
 export const plyta3D = web({ backgroundImage: G.karta, boxShadow: "0 4px 0 rgba(0,0,0,0.4), 0 10px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.09)" });
@@ -77,22 +55,22 @@ export const ikona3D = web({ backgroundImage: G.ciemny, boxShadow: "0 3px 0 rgba
 /** Wejście elementu (web, CSS przez react-native-web): krótkie wyłonienie z uniesieniem o 8 px — karty sekcji, puste stany.
  *  Tylko opacity/transform (kompozytor GPU), raz przy zamontowaniu; bez opóźnień, żeby nic nie „czekało” na animację. */
 export const animWejscie = web({ animationKeyframes: [{ from: { opacity: 0, transform: [{ translateY: 8 }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } }], animationDuration: "320ms", animationTimingFunction: "cubic-bezier(0.2, 0.8, 0.2, 1)", animationFillMode: "both" });
-export const pasek3D = web({ boxShadow: "inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06)" });
+export const pasek3D = web({ boxShadow: MOTYW.cienie.pasek });
 
 export const st = StyleSheet.create({
   ekran: { flex: 1, backgroundColor: K.tlo, ...web({ backgroundImage: tloEkranu(), backgroundSize: "var(--dz-wm-size, 100% 100%), 100% 100%, var(--dz-klimat-size, 100% 100%), cover, cover", backgroundPosition: "var(--dz-wm-pos, center), center top, var(--dz-klimat-pos, center top), center top, center top", backgroundRepeat: "no-repeat" }) },
-  karta: { backgroundColor: K.karta, borderRadius: 16, padding: 16, marginHorizontal: 12, marginTop: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...cien, ...web({ backgroundColor: "rgba(16,27,42,0.97)", backgroundImage: G.karta, boxShadow: cienKarty }) }, // bez backdrop-filter: dziesiątki rozmytych kart dławią przewijanie na iPhonie
+  karta: { backgroundColor: K.karta, borderRadius: MOTYW.zaokraglenia.karta, padding: 16, marginHorizontal: 12, marginTop: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", ...cien, ...web({ backgroundColor: "rgba(16,27,42,0.97)", backgroundImage: G.karta, boxShadow: cienKarty }) }, // bez backdrop-filter: dziesiątki rozmytych kart dławią przewijanie na iPhonie
   tytul: { color: K.tekst, fontSize: 21, fontWeight: "800", letterSpacing: -0.3, fontFamily: CZCIONKA, ...web({ textShadow: "0 2px 6px rgba(0,0,0,0.5)" }) },
   naglowek: { color: "#dce8f5", fontSize: 11.5, fontWeight: "900", letterSpacing: 1.8, textTransform: "uppercase", marginBottom: 10, fontFamily: CZCIONKA, borderLeftWidth: 3, borderLeftColor: mv("--dz-akc2", "#1ee68f"), paddingLeft: 8, ...web({ textShadow: "0 1px 0 rgba(0,0,0,0.6)" }) },
   tekst: { color: K.tekst, fontSize: 15, fontFamily: CZCIONKA },
   maly: { color: K.szary, fontSize: 13, fontFamily: CZCIONKA },
   wiersz: { flexDirection: "row", alignItems: "center" },
-  przycisk: { backgroundColor: mv("--dz-akc", K.akcent), borderRadius: 14, paddingVertical: 15, alignItems: "center", marginHorizontal: 12, marginTop: 14, marginBottom: 4, ...cien, ...web({ backgroundImage: mv("--dz-btn", G.zloto), boxShadow: mv("--dz-btn-cien", cienPrzycisku), borderWidth: 1, borderColor: mv("--dz-btn-brzeg", "#b47a08") }) },
+  przycisk: { backgroundColor: mv("--dz-akc", K.akcent), borderRadius: MOTYW.zaokraglenia.przycisk, paddingVertical: 15, alignItems: "center", marginHorizontal: 12, marginTop: 14, marginBottom: 4, ...cien, ...web({ backgroundImage: mv("--dz-btn", G.zloto), boxShadow: mv("--dz-btn-cien", cienPrzycisku), borderWidth: 1, borderColor: mv("--dz-btn-brzeg", MOTYW.przyciskBrzeg) }) },
   przyciskTekst: { color: mv("--dz-akc-txt", K.naZlocie), fontSize: 16, fontWeight: "900", letterSpacing: 0.4, textAlign: "center", fontFamily: CZCIONKA, ...web({ textShadow: mv("--dz-btn-txt-cien", "0 1px 0 rgba(255,255,255,0.55)") }) },
-  przyciskMaly: { backgroundColor: K.karta2, borderRadius: 12, minHeight: 44, justifyContent: "center", paddingVertical: 9, paddingHorizontal: 13, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", marginBottom: 3, ...web({ backgroundImage: G.szklo, boxShadow: cienMalego }) },
+  przyciskMaly: { backgroundColor: K.karta2, borderRadius: MOTYW.zaokraglenia.maly, minHeight: 44, justifyContent: "center", paddingVertical: 9, paddingHorizontal: 13, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)", marginBottom: 3, ...web({ backgroundImage: G.szklo, boxShadow: cienMalego }) },
   przyciskMalyTekst: { color: K.tekst, fontSize: 14, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px rgba(0,0,0,0.6)" }) },
   // duży przycisk drugorzędny (szkło zamiast złota) — używać zamiast nadpisywania backgroundColor na st.przycisk (na web gradient złota zostaje)
-  przyciskDrugi: { backgroundColor: K.karta2, borderRadius: 14, paddingVertical: 14, alignItems: "center", justifyContent: "center", marginHorizontal: 12, marginTop: 14, marginBottom: 4, borderWidth: 1, borderColor: K.liniaMocna, ...web({ backgroundImage: G.szklo, boxShadow: cienMalego }) },
+  przyciskDrugi: { backgroundColor: K.karta2, borderRadius: MOTYW.zaokraglenia.przycisk, paddingVertical: 14, alignItems: "center", justifyContent: "center", marginHorizontal: 12, marginTop: 14, marginBottom: 4, borderWidth: 1, borderColor: K.liniaMocna, ...web({ backgroundImage: G.szklo, boxShadow: cienMalego }) },
   przyciskDrugiTekst: { color: K.tekst, fontSize: 15, fontWeight: "800", textAlign: "center", fontFamily: CZCIONKA, ...web({ textShadow: "0 1px 2px rgba(0,0,0,0.6)" }) },
   // przycisk-ikona (−/+, « ‹ › », ✕) — cel dotyku min. 44×44
   przyciskIkona: { minWidth: 44, minHeight: 44, paddingVertical: 0, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },

@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cssEkranu, zmienneMotywu } from "./ekranStartu.mjs";
 
 const TU = dirname(fileURLToPath(import.meta.url));
 const skrypt = (kod) => kod.replace(/<\/script/gi, "<\\/script");
@@ -32,42 +33,33 @@ export function kodIndexHtml({ wIk, ikonaStartu, skrypty, hash, numer, wersjaSw,
 <link rel="apple-touch-icon" href="./ikona-180.png?v=${wIk}" />
 <link rel="icon" type="image/png" sizes="512x512" href="./ikona-512.png?v=${wIk}" />
 <style id="expo-reset">
-  html, body { height: 100%; background: #06130d; overscroll-behavior: none; } /* iOS/Android: bez „gumki” całego dokumentu — gest zostaje w liście, którą przewija palec */
+  html, body { height: 100%; background: #070c14; overscroll-behavior: none; } /* iOS/Android: bez „gumki” całego dokumentu — gest zostaje w liście, którą przewija palec */
   body { overflow: hidden; margin: 0; }
   #root { display: flex; height: 100%; flex: 1; } /* pasek „home” iPhone’a: odstęp daje SafeAreaView gry (env(safe-area-inset-bottom)) — tu bez drugiego odjęcia, inaczej 34 px pustego pasa */
   /* pasek nowej wersji (scripts/paczka/pasekAktualizacji.js): u GÓRY pod wycięciem — nie na przyciskach gry i dolnym pasku zakładek;
-     pierwsze 1,5 s bez dotyku (.blokada: tapnięcie przechodzi do gry), w trakcie meczu/konferencji/rozmowy niewidoczny */
-  #nowa-wersja { position: fixed; left: 10px; right: 10px; top: calc(8px + env(safe-area-inset-top)); z-index: 99999; display: none;
-    background: #ffce47; color: #15300c; border-radius: 14px; padding: 10px 12px; font: 700 13px -apple-system, system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.45);
-    transform: translateY(-140%); opacity: 0; transition: transform .35s ease-out, opacity .35s ease-out; max-width: 560px; margin: 0 auto; }
-  #nowa-wersja.widoczny { transform: none; opacity: 1; }
-  #nowa-wersja.blokada { pointer-events: none; }
-  #nowa-wersja.blokada button { opacity: .55; }
-  #nowa-wersja .nw-przyciski { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
-  #nowa-wersja button { min-height: 40px; background: #15300c; color: #ffce47; border: 0; border-radius: 10px; padding: 8px 14px; font: 800 13px -apple-system, system-ui, sans-serif; }
-  /* punkt 44: w trakcie pobierania nowej wersji pasek pokazuje postęp — bez przycisków, nie przyjmuje dotyku */
-  #nw-postep { display: none; margin-top: 7px; height: 5px; border-radius: 3px; background: rgba(21,48,12,.25); overflow: hidden; }
-  #nw-postep-pasek { height: 100%; width: 0; background: #15300c; transition: width .3s; }
-  #nowa-wersja.pobieranie { pointer-events: none; padding: 8px 12px; font-size: 12px; opacity: .96; }
-  #nowa-wersja.pobieranie #nw-postep { display: block; }
-  #nowa-wersja.pobieranie .nw-przyciski { display: none; }
-  #nowa-wersja button#nw-pozniej { background: transparent; color: #15300c; border: 1px solid rgba(21,48,12,.45); }
+     pierwsze 1,5 s bez dotyku (.blokada: tapnięcie przechodzi do gry), w trakcie meczu/konferencji/rozmowy niewidoczny;
+     punkt 44: w trakcie pobierania (.pobieranie) pokazuje postęp — bez przycisków, nie przyjmuje dotyku.
+     Wygląd ekranu startowego/aktualizacji i paska: scripts/paczka/ekranStartu.mjs; kolory/fonty/zaokrąglenia z motywu gry
+     (src/ui/motywGry.json → zmienne --dzm-*) */
+  ${zmienneMotywu()}
+  ${cssEkranu()}
   /* ikona i napis pojawiają się RAZEM: ikona jest w samym HTML (data URI), a napis czeka na jej zdekodowanie (awaryjnie 1,5 s) */
   #start:not(.gotowy) .napis, #start:not(.gotowy) #startIkona { visibility: hidden; }
-  #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; color: #ffce47; font: 800 22px -apple-system, system-ui, sans-serif; background: #06130d; z-index: 1; }
 </style>
 </head>
 <body>
 <noscript>Włącz JavaScript, aby uruchomić grę.</noscript>
-<div id="start"><img id="startIkona" src="${ikonaStartu}" width="96" height="96" decoding="sync" style="border-radius:22px" alt="" /><div class="napis" style="margin-top:14px">DZIEWIĄTKA</div><div class="napis" style="font-size:11px;letter-spacing:4px;margin-top:4px">PIŁKARSKI ŚWIAT</div><div class="napis" id="startNapis" style="font-size:12px;color:#9fb3a6;margin-top:6px">Ładowanie gry…</div>
-  <div id="postep" style="display:none;margin-top:10px;width:220px;height:6px;border-radius:3px;background:#1c3326;overflow:hidden"><div id="postepPasek" style="height:100%;width:0;background:#ffce47;transition:width .3s"></div></div>
-  <div id="wolno" style="display:none;margin:10px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center"></div>
-  <div id="blad" style="display:none;margin:14px 22px 0;font:600 12px -apple-system,system-ui,sans-serif;color:#ff8a8a;text-align:center;word-break:break-word"></div>
-  <button id="napraw" style="display:none;margin-top:16px;background:#ffce47;color:#15300c;border:0;border-radius:12px;padding:12px 16px;font:800 14px -apple-system,system-ui,sans-serif">Napraw i uruchom ponownie</button>
-  <div id="naprawOpis" style="display:none;margin:8px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center">Ponawia pobieranie tego, czego brakuje. Twoje zapisy kariery zostają.</div>
+<div id="start" class="dz-ekran">
+  <div class="dz-marka"><div class="dz-logo"><img id="startIkona" src="${ikonaStartu}" width="112" height="112" decoding="sync" alt="" /></div><div class="napis dz-tytul">DZIEWIĄTKA</div><div class="napis dz-pod">PIŁKARSKI ŚWIAT</div></div>
+  <div class="dz-panel" id="startPanel"><div class="napis dz-status" id="startNapis">Ładowanie gry…</div>
+  <div id="postep" class="dz-tor" style="display:none"><div id="postepPasek" class="dz-wypelnienie"></div></div>
+  <div id="wolno" class="dz-wolno" style="display:none"></div>
+  <div id="blad" class="dz-blad" style="display:none"></div>
+  <button id="napraw" class="dz-przycisk" style="display:none">Napraw i uruchom ponownie</button>
+  <div id="naprawOpis" class="dz-opis" style="display:none">Ponawia pobieranie tego, czego brakuje. Twoje zapisy kariery zostają.</div></div>
 </div>
 <div id="root"></div>
-<div id="nowa-wersja" role="status"><span id="nw-tekst">⚽ Nowa wersja gry jest gotowa. Kariera zapisze się i wróci na ten sam ekran.</span><div id="nw-postep"><div id="nw-postep-pasek"></div></div><div class="nw-przyciski"><button id="nw-pozniej" type="button">Później</button><button id="nw-ok" type="button">Uruchom ponownie</button></div></div>
+<div id="nowa-wersja" role="status"><div class="nw-glowa" aria-hidden="true"><span class="nw-ikona"></span><div class="nw-teksty"><div id="nw-tytul">Nowa wersja gry jest gotowa</div><div id="nw-opis">Kariera zapisze się i wróci na ten sam ekran.</div></div><span id="nw-proc"></span></div><span id="nw-tekst" class="dz-sr">⚽ Nowa wersja gry jest gotowa. Kariera zapisze się i wróci na ten sam ekran.</span><div id="nw-postep"><div id="nw-postep-pasek"></div></div><div class="nw-przyciski"><button id="nw-pozniej" type="button">Później</button><button id="nw-ok" type="button">Uruchom ponownie</button></div></div>
 <script>window.__WERSJA = "${hash.slice(0, 6)}"; window.__WERSJA_NUMER = "${numer}"; window.__WERSJA_SW = "${wersjaSw}";</script>
 <script>${skrypt(pasek)}</script>
 <script>${skrypt(aktualizacja)}</script>
@@ -159,7 +151,7 @@ export function kodIndexHtml({ wIk, ikonaStartu, skrypty, hash, numer, wersjaSw,
       try { var sk = window.__dzSkrzynka; if (sk && sk.przeladowanie) sk.przeladowanie("naprawa"); } catch (e) { /* */ }
       Promise.all(p).catch(function () {}).then(function () { location.reload(); });
     };
-    var obs = new MutationObserver(function () { if (document.getElementById("root").children.length) { start.remove(); obs.disconnect(); znacznik(false); try { sessionStorage.removeItem("dzNaprawa"); } catch (e) { /* */ } } });
+    var obs = new MutationObserver(function () { if (document.getElementById("root").children.length) { start.classList.add("znika"); setTimeout(function () { start.remove(); }, 320); obs.disconnect(); znacznik(false); try { sessionStorage.removeItem("dzNaprawa"); } catch (e) { /* */ } } });
     obs.observe(document.getElementById("root"), { childList: true });
     if (!("serviceWorker" in navigator)) return;
     // herby i portrety do pracy bez internetu: service worker dociąga je w tle, gdy gra już działa (i przy każdym powrocie do gry)

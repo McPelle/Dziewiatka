@@ -148,25 +148,36 @@
   // ——— ekran aktualizacji (start albo powrót do aplikacji w menu) ———
   var E = null;
   function el(id) { return D.getElementById(id); }
+  // wygląd: klasy dz-* (CSS w scripts/paczka/ekranStartu.mjs, kolory z motywu gry); w stylach wpisanych tu tylko „display:none”
   function ekran() {
     if (E) return E;
     var s = el("start");
-    if (!s) { // gra już działa (wznowienie w menu) — nakładka jak ekran startowy
-      s = D.createElement("div"); s.id = "akt-ekran";
-      s.setAttribute("style", "position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#06130d;color:#ffce47;font:800 22px -apple-system,system-ui,sans-serif");
-      s.innerHTML = '<div>DZIEWIĄTKA</div><div style="font-size:11px;letter-spacing:4px;margin-top:4px">PIŁKARSKI ŚWIAT</div>';
+    if (!s) { // gra już działa (wznowienie w menu) — nakładka jak ekran startowy (ikona z pamięci gry: rdzeń wersji)
+      s = D.createElement("div"); s.id = "akt-ekran"; s.className = "dz-ekran";
+      s.innerHTML = '<div class="dz-marka"><div class="dz-logo"><img src="./ikona-180.png" width="112" height="112" alt="" /></div><div class="dz-tytul">DZIEWIĄTKA</div><div class="dz-pod">PIŁKARSKI ŚWIAT</div></div><div class="dz-panel" id="aktPanel"></div>';
       D.body.appendChild(s);
     }
-    var dziecko = function (id, styl, tag) { var x = el(id); if (!x) { x = D.createElement(tag || "div"); x.id = id; x.setAttribute("style", styl); s.appendChild(x); } return x; };
+    var panel = el("startPanel") || el("aktPanel") || s;
+    var dziecko = function (id, klasa, rodzic, tag, styl) { var x = el(id); if (!x) { x = D.createElement(tag || "div"); x.id = id; x.className = klasa; if (styl) x.setAttribute("style", styl); rodzic.appendChild(x); } return x; };
+    var k = dziecko("aktKarta", "dz-karta", panel);
+    var g = dziecko("aktGlowa", "dz-glowa", k), gl = dziecko("aktGlowaL", "", g);
+    dziecko("aktChip", "dz-chip", gl).textContent = "AKTUALIZACJA GRY";
+    var z = dziecko("aktZ", "dz-z", gl);
     E = {
-      kontener: s,
-      napis: dziecko("aktNapis", "font:600 13px -apple-system,system-ui,sans-serif;color:#e8f0ea;margin-top:12px;text-align:center"),
-      szczegol: dziecko("aktSzczegol", "font:500 12px -apple-system,system-ui,sans-serif;color:#9fb3a6;margin-top:6px;text-align:center"),
-      tor: dziecko("aktTor", "margin-top:10px;width:240px;height:8px;border-radius:4px;background:#1c3326;overflow:hidden"),
-      wolno: dziecko("aktWolno", "display:none;margin:10px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center"),
-      przycisk: dziecko("aktStara", "display:none;margin-top:16px;background:transparent;color:#ffce47;border:1px solid #ffce47;border-radius:12px;padding:10px 16px;font:700 13px -apple-system,system-ui,sans-serif", "button"),
+      kontener: s, karta: k, z: z,
+      wersja: dziecko("aktWersja", "dz-wersja", g),
+      napis: dziecko("aktNapis", "dz-sr", k), // pełne teksty (czytnik ekranu, testy); na ekranie — rozbite niżej
+      tor: dziecko("aktTor", "dz-tor", k),
     };
-    if (!el("aktPasek")) { var p = D.createElement("div"); p.id = "aktPasek"; p.setAttribute("style", "height:100%;width:0;background:#ffce47;transition:width .3s"); E.tor.appendChild(p); }
+    var l1 = dziecko("aktLinia", "dz-linia", k), l2 = dziecko("aktLinia2", "dz-linia dz-male", k);
+    E.stan = dziecko("aktStan", "dz-stan", l1); E.proc = dziecko("aktProc", "dz-proc", l1);
+    E.mb = dziecko("aktMB", "", l2); E.czas = dziecko("aktCzas", "", l2);
+    E.szczegol = dziecko("aktSzczegol", "dz-sr", k);
+    E.co = dziecko("aktCo", "dz-co", k, "div", "display:none"); E.coTytul = dziecko("aktCoTytul", "dz-co-tytul", E.co); E.coLista = dziecko("aktCoLista", "", E.co, "ul");
+    E.wolno = dziecko("aktWolno", "dz-wolno", k, "div", "display:none");
+    E.przycisk = dziecko("aktStara", "dz-przycisk dz-drugi", k, "button", "display:none");
+    [l1, l2, E.wersja, g].forEach(function (x) { x.setAttribute("aria-hidden", "true"); });
+    if (!el("aktPasek")) { var p = D.createElement("div"); p.id = "aktPasek"; p.className = "dz-wypelnienie"; E.tor.appendChild(p); }
     E.pasek = el("aktPasek");
     E.przycisk.textContent = "Zagraj w obecnej wersji";
     E.przycisk.onclick = function () { zd("gracz: zagraj w obecnej wersji"); zamknijEkran(); graj(); };
@@ -176,8 +187,31 @@
   function zamknijEkran() {
     if (!E) return;
     if (E.kontener.id === "akt-ekran") E.kontener.remove ? E.kontener.remove() : E.kontener.parentNode.removeChild(E.kontener);
-    else { ["aktNapis", "aktSzczegol", "aktTor", "aktWolno", "aktStara"].forEach(function (id) { var x = el(id); if (x) x.style.display = "none"; }); var sn = el("startNapis"); if (sn) sn.style.display = ""; }
+    else { ["aktKarta", "aktNapis", "aktSzczegol", "aktTor", "aktWolno", "aktStara"].forEach(function (id) { var x = el(id); if (x) x.style.display = "none"; }); var sn = el("startNapis"); if (sn) sn.style.display = ""; }
     E = null;
+  }
+  // ekran aktualizacji: numer wersji, stan, %, MB, szacowany czas i „Co nowego” (z wersja-gry.json) — tylko widok, bez logiki
+  function widok(t) {
+    if (!E.wersja) return;
+    var p = A.postep, num = (cel && cel.numer) || (p && p.numer) || "", konczy = t[2] >= 1;
+    E.wersja.textContent = num;
+    E.z.textContent = NUMER && NUMER !== num ? "z wersji " + NUMER : "";
+    var pob = !!(p && p.razem) && !konczy;
+    E.stan.textContent = pob ? "Pobieranie" : t[1];
+    E.proc.textContent = Math.floor(100 * t[2]) + "%";
+    E.mb.textContent = p && p.razem ? MB(Math.min(p.bajty, p.razem)) + " / " + MB(p.razem) + " MB" : "";
+    var cz = "";
+    if (pob && p.bajty > 0) { var sek = (Date.now() - p.t0) / 1000; if (sek >= 2) { var r = (p.razem - p.bajty) / (p.bajty / sek); cz = r < 60 ? "zostało ok. " + Math.max(5, Math.ceil(r / 5) * 5) + " s" : "zostało ok. " + Math.ceil(r / 60) + " min"; } }
+    var wolne = E.wolno.style.display === "block"; if (wolne) cz = ""; // przy wolnym łączu czas podaje komunikat niżej
+    if (wolne) E.karta.classList.add("dz-wolne"); else E.karta.classList.remove("dz-wolne");
+    E.czas.textContent = cz;
+    if (konczy) E.karta.classList.add("dz-gotowa"); else E.karta.classList.remove("dz-gotowa");
+    if (E.coDla !== cel) {
+      E.coDla = cel; var lista = (cel && cel.coNowego) || [];
+      E.coLista.innerHTML = "";
+      for (var i = 0; i < lista.length && i < 3; i++) { var li = D.createElement("li"); li.textContent = String(lista[i]); E.coLista.appendChild(li); }
+      E.coTytul.textContent = "Co nowego w " + num; E.co.style.display = lista.length ? "block" : "none";
+    }
   }
   function tekstPostepu() {
     var p = A.postep, num = (cel && cel.numer) || (p && p.numer) || "";
@@ -194,7 +228,7 @@
     if (E && A.etap === "ekran") {
       if (!A.historia) A.historia = []; var h = A.historia[A.historia.length - 1];
       if (!h || h[1] !== t[1]) { A.historia.push([Date.now(), t[1], t[2], t[0]]); if (A.historia.length > 500) A.historia.shift(); }
-      E.napis.textContent = t[0]; E.szczegol.textContent = t[1]; E.pasek.style.width = (100 * t[2]).toFixed(1) + "%";
+      E.napis.textContent = t[0]; E.szczegol.textContent = t[1]; E.pasek.style.width = (100 * t[2]).toFixed(1) + "%"; widok(t);
       var p = A.postep, c = N.connection;
       if (p && p.razem && !gotowa) {
         var el2 = Date.now() - p.t0, v = p.bajty / Math.max(1, el2 / 1000), wolne = (c && /(^|-)2g|3g/.test(c.effectiveType || "")) || (el2 > 6000 && v < 200 * 1024);

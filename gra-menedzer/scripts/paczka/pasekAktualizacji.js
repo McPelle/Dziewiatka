@@ -28,7 +28,19 @@
   function ustawTryb(t, tekst) {
     if (tryb !== t) { if (widoczny) schowaj(); tryb = t; } // zmiana trybu = pokazanie od nowa (z blokadą 1,5 s, gdy są przyciski)
     if (t === "postep") el.classList.add("pobieranie"); else el.classList.remove("pobieranie");
-    var tx = document.getElementById("nw-tekst"); if (tx && tekst) tx.textContent = tekst;
+    var tx = document.getElementById("nw-tekst"); if (tx && tekst) { tx.textContent = tekst; rozloz(tekst); }
+  }
+  // wygląd (scripts/paczka/ekranStartu.mjs): pełny tekst zostaje w #nw-tekst (czytnik ekranu, stan()), a na ekranie — tytuł,
+  // opis i procent osobno: „Pobieranie nowej wersji 2.1.3 — 1,2 / 3,3 MB — 37%” → tytuł | „1,2 / 3,3 MB” | „37%”
+  function rozloz(t) {
+    var ty = document.getElementById("nw-tytul"), op = document.getElementById("nw-opis"), pr = document.getElementById("nw-proc");
+    if (!ty || !op || !pr) return;
+    t = String(t).replace(/^\u26bd\s*/, "");
+    var proc = "", opis = "", m = /\s—\s(\d+%)$/.exec(t);
+    if (m) { proc = m[1]; t = t.slice(0, m.index); }
+    var i = t.indexOf(" — "), j = t.indexOf(". ");
+    if (i > 0) { opis = t.slice(i + 3); t = t.slice(0, i); } else if (j > 0) { opis = t.slice(j + 2); t = t.slice(0, j); }
+    ty.textContent = t; op.textContent = opis; pr.textContent = proc;
   }
   function pokazTeraz() {
     widoczny = true; pokazanoT = Date.now(); el.style.display = "block";
