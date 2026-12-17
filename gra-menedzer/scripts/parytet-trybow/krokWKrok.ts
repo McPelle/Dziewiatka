@@ -34,6 +34,8 @@ export type OpcjeKrokow = {
   losZgodny?: boolean;
   /** Porównanie stanów (domyślnie identyczność); dostaje też stan sprzed kroku i rodzaj kroku. */
   rowne?: (a: string, b: string, przed: string, k: Krok) => boolean;
+  /** Przed krokiem, gdy widok menedżera już powstał (np. rejestrator wpisów skrzynki w obu stanach). */
+  przedKrokiem?: (m: StanGry, z: StanGry, i: number) => void;
   /** Po kroku (np. zbieranie wpisów; stan sprzed kroku można zapamiętać w `plan`). */
   poKroku?: (m: StanGry, z: StanGry, i: number) => void;
 };
@@ -48,6 +50,7 @@ export function krokWKrok(z: StanGry, plan: Krok[] | ((z: StanGry, i: number) =>
   for (;; i++) {
     const k = typeof plan === "function" ? plan(z, i) : plan[i]; if (!k) break;
     const m = widokMenedzera(z); const przed = stan(z);
+    o.przedKrokiem?.(m, z, i);
     ustawZiarno(ziarno + i); const nm = zLicznikiem(() => krokMenedzera(m, k));
     ustawZiarno(ziarno + i); const nz = zLicznikiem(() => krokZawodnika(z, k));
     const a = stan(m), b = stan(z);

@@ -113,7 +113,7 @@ import { decyzjaPilkiZimowej } from "../../src/engine/pilkaRozgrywek";
 import { rozpocznijMeczNaZywo, krokMinuty, sledzZawodnika, decyzjaAuto } from "../../src/engine/meczNaZywo"; // 10. mecz z oczu zawodnika (2.0.3)
 import { ARCHETYPY, gotoweUstawienieKlubu, projektKlubu, propozycjeHerbow, walidujKlub, wartosciBazoweKlubu, etapKlubu, wplywKlubu, type DaneKlubu } from "../../src/engine/tworzenieKlubu";
 import { STROJE_KLUBOW } from "../../src/data/stroje";
-import { przygotujZTekstu } from "../../src/ui/zapis";
+import { przygotujZTekstu, wczytajDaneGry } from "../../src/ui/zapis";
 import { krokWKrok, type Krok } from "./krokWKrok";
 import { symuluj, haszPrzebiegu, haszWProcesie, type Migawka } from "../latka167/symulacja";
 import { rolaOsobySwiata, wszyscyLudzieSwiata } from "../../src/engine/ludzieSwiata";
@@ -1071,6 +1071,10 @@ async function main() {
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
     [26, sekcjaPrzepisy117], [27, sekcjaLatka119]];
+  // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
+  // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
+  // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
+  await wczytajDaneGry();
   for (const [n, f] of sekcje) if (chce(n)) await f();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — parytet trybów: jeden silnik");

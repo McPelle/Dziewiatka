@@ -51,11 +51,28 @@ export function paraWSwiecie(s: StanGry, typ: "zgoda" | "kosa"): [string, string
 // ——— 3. pełna kolejka w obu trybach (krok w krok) ———
 export type Wynik = { teksty: string[]; stan: string; kat: number; zagrany: boolean };
 const WPISY = /Kategoria meczu|Mecz przyjaźni|kosą|meczu podwyższonego ryzyka|Gwizdy|z kosą/;
-/** Nowe wpisy skrzynki po kroku (różnica wielozbiorów tekstów — kopia stanu ma inne obiekty wiadomości). */
-function noweTeksty(przed: string[], po: string[]): string[] {
-  const n = new Map<string, number>(); for (const t of przed) n.set(t, (n.get(t) ?? 0) + 1);
-  const out: string[] = []; for (const t of [...po].reverse()) { const c = n.get(t) ?? 0; if (c > 0) n.set(t, c - 1); else out.push(t); }
-  return out;
+/**
+ * Rejestrator wpisów skrzynki na czas jednego kroku: każdy wpis dodany do s.wiadomosci (unshift/push albo nowa tablica) trafia do
+ * `out` w kolejności dodania — ZANIM przycięcie skrzynki (skrzynka.ts, LIMIT_WIADOMOSCI) usunie go z listy. Dawniej wpisy brane
+ * były z różnicy skrzynki przed i po kroku, a w dniu meczu widok menedżera dostaje ~60 wpisów (osiągnięcia, umowy sprzętowe
+ * kolegów), więc wpis o meczu z kosą wypadał z jego skrzynki zależnie od liczby innych wpisów dnia (np. oferta z rynku klubów
+ * UEFA, gdy dane gry są wczytane). Zwraca funkcję zdejmującą rejestrator (stan wraca do zwykłej tablicy).
+ */
+function rejestrujWpisy(s: StanGry, out: string[]): () => void {
+  type W = StanGry["wiadomosci"];
+  const znane = new Set<object>(s.wiadomosci);
+  const nowe = (lista: readonly W[number][]) => { for (const w of lista) if (w && !znane.has(w)) { znane.add(w); out.push(w.tekst); } };
+  const METODY = ["unshift", "push"] as const;
+  const opakuj = (l: W): W => {
+    for (const f of METODY) Object.defineProperty(l, f, { value: (...a: W) => { nowe(a); return Array.prototype[f].apply(l, a); }, configurable: true, writable: true, enumerable: false });
+    return l;
+  };
+  let lista = opakuj(s.wiadomosci);
+  Object.defineProperty(s, "wiadomosci", { configurable: true, enumerable: true, get: () => lista, set: (v: W) => { nowe(v); lista = opakuj(v); } });
+  return () => {
+    for (const f of METODY) delete (lista as unknown as Record<string, unknown>)[f];
+    Object.defineProperty(s, "wiadomosci", { value: lista, configurable: true, enumerable: true, writable: true });
+  };
 }
 /**
  * Mecz klubu gracza z relacją kibiców w pełnej kolejce: prawdziwa kariera zawodnika i widok menedżera tego samego świata
@@ -75,11 +92,13 @@ export function kolejkaZRelacja(typ: "kosa" | "zgoda", ziarno = 1919): { m: Wyni
   const ryw = s.kluby[para[0] === s.mojKlub ? para[1] : para[0]];
   s.relacjeDyn = [{ a: s.kluby[s.mojKlub].nazwa, b: ryw.nazwa, typ, od: s.sezon }]; // relacja zmieniona w grze (ten sam mechanizm co dane)
   const kat = profilKibicowMeczu(s, para[0], para[1]).kategoria;
-  const tm: string[] = [], tz: string[] = []; let przed: string[] = []; let ostatniM: StanGry = s;
-  const teksty = (x: StanGry) => x.wiadomosci.map((w) => w.tekst);
-  const w = krokWKrok(s, (x, i) => { przed = teksty(x); return i < 200 && x.kolejka === k0 && !x.koniecSezonu ? "dzien" : null; }, ziarno * 10,
+  const tm: string[] = [], tz: string[] = []; let ostatniM: StanGry = s;
+  let nm: string[] = [], nz: string[] = [], zdejmij: (() => void)[] = [];
+  const w = krokWKrok(s, (x, i) => (i < 200 && x.kolejka === k0 && !x.koniecSezonu ? "dzien" : null), ziarno * 10,
     (x) => JSON.stringify(x.kibiceRelacje),
-    { losZgodny: true, poKroku: (m, z) => { ostatniM = m; tm.push(...noweTeksty(przed, teksty(m)).filter((t) => WPISY.test(t))); tz.push(...noweTeksty(przed, teksty(z)).filter((t) => WPISY.test(t))); } });
+    { losZgodny: true,
+      przedKrokiem: (m, z) => { nm = []; nz = []; zdejmij = [rejestrujWpisy(m, nm), rejestrujWpisy(z, nz)]; },
+      poKroku: (m) => { for (const f of zdejmij) f(); ostatniM = m; tm.push(...nm.filter((t) => WPISY.test(t))); tz.push(...nz.filter((t) => WPISY.test(t))); } });
   return {
     m: { teksty: tm, stan: JSON.stringify(ostatniM.kibiceRelacje), kat, zagrany: ostatniM.kolejka > k0 },
     z: { teksty: tz, stan: JSON.stringify(s.kibiceRelacje), kat, zagrany: s.kolejka > k0 },
