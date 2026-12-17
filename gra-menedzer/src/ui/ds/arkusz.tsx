@@ -16,7 +16,7 @@ import { PasekLiczb } from "./ekranyGry";
 import type { StatNaglowka } from "./ekrany";
 import { KolumnyUkladu } from "./uklad";
 import { useUklad } from "./responsywnosc";
-import { anim } from "./ruch";
+import { anim, ograniczRuch } from "./ruch";
 import { ODST, RUCH, WEB } from "./tokeny";
 import { kolumnyArkusza, szerokoscArkusza } from "./arkuszUklad";
 import { ListaWirtualna } from "./listaWirtualna";
@@ -42,7 +42,8 @@ export function ArkuszEkranu<T extends string = string>({ widoczny, onZamknij, i
   const n = kolumny ? kolumnyArkusza(u) : 1;
   const maks = szerokoscArkusza(u, n);
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onZamknij}>
+    // „ogranicz ruch” (systemowe): arkusz pojawia się bez wjazdu od dołu
+    <Modal visible={widoczny} transparent animationType={ograniczRuch() ? "none" : "slide"} onRequestClose={onZamknij}>
       <View style={st.zaslona}>
         <View style={[st.arkusz, { maxHeight: wys }, WEB && maks ? ({ maxWidth: maks } as object) : null]}>
           <View style={{ paddingHorizontal: ODST.l + 2, paddingTop: ODST.l + 2 }}>

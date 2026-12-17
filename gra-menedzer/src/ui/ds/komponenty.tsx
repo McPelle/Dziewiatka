@@ -8,7 +8,7 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import Svg, { Circle, Line, Path, Polyline, Rect } from "react-native-svg";
 import { IkonaLubEmoji } from "../Ikona";
 import { CIEN, DOTYK, GRAD, KOL, ODST, PROM, RUCH, TYP, WEB, akcentA } from "./tokeny";
-import { anim, ozdobnyRuch } from "./ruch";
+import { anim, ograniczRuch, ozdobnyRuch } from "./ruch";
 import { useWstecz } from "./wstecz";
 import { useUklad } from "./responsywnosc";
 import { PrzyciskZamknij } from "./zamknij";
@@ -216,7 +216,7 @@ export function Okno({ widoczny, onZamknij, tytul, nadtytul, children, stopka }:
   // telefon: arkusz od dołu; tablet/komputer (ds/responsywnosc): wyśrodkowane okno o ograniczonej szerokości
   const srodek = useUklad().typ !== "telefon";
   return (
-    <Modal visible={widoczny} transparent animationType={srodek ? "fade" : "slide"} onRequestClose={onZamknij}>
+    <Modal visible={widoczny} transparent animationType={ograniczRuch() ? "none" : srodek ? "fade" : "slide"} onRequestClose={onZamknij}>
       <Pressable accessibilityLabel="Zamknij okno" onPress={onZamknij} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: srodek ? "center" : "flex-end", alignItems: srodek ? "center" : "stretch", padding: srodek ? ODST.xl : 0 }}>
         <Pressable onPress={() => {}} style={{ maxHeight: srodek ? "88%" : "90%", ...(srodek ? { width: "100%", maxWidth: 720, borderRadius: PROM.xl, borderWidth: 1 } : {}), backgroundColor: KOL.pow1, borderTopLeftRadius: PROM.xl, borderTopRightRadius: PROM.xl, borderTopWidth: 2, borderColor: akcentA(0.55), ...CIEN[3], ...web({ backgroundImage: GRAD.karta, paddingBottom: "env(safe-area-inset-bottom, 0px)" }) }}>
           <View style={{ alignItems: "center", paddingTop: ODST.s }}><View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: KOL.liniaMocna }} /></View>

@@ -186,6 +186,8 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
     <View style={st.ekran}>
       <BelkaEkranu nadtytul="Kariera zawodnika" tytul={`${z.imie} ${z.nazwisko}`} podtytul={koniec ? `Po karierze · ${dataTxt}` : `${klub.nazwa} · ${nazwaDruzyny(kz.druzyna)} · ${dataTxt}`}
         znak={<TwarzZawodnika s={s} z={z} rozmiar={40} />} onWstecz={onMenu} barwy={{ tlo: pal.tlo, akcent: pal.akcent, akcent2: pal.akcent2 }}
+        // P10: na telefonie i tablecie żywa scena 3D zakładki POD belką (jak pasek kariery menedżera — ten sam ScenaNaglowka, jeden renderer)
+        tlo={!u.boczneMenu && Platform.OS === "web" && grafika3D() ? <ScenaNaglowka s={s} zakladka={SCENA_ZAKLADKI[zak] ?? "pulpit"} /> : undefined}
         prawy={<Pressable onPress={zapiszGre} accessibilityRole="button" accessibilityLabel="Zapisz grę" style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 12, borderRadius: PROM.m, justifyContent: "center", backgroundColor: pressed ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.25)", borderWidth: 1, borderColor: "rgba(255,255,255,0.2)" })}>
           {zapisuje ? <ActivityIndicator color={pal.akcent} /> : <Text style={{ color: "#fff", fontWeight: "800", fontSize: 13, fontFamily: CZCIONKA }}>Zapisz</Text>}
         </Pressable>} />

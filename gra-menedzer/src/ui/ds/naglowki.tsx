@@ -17,12 +17,16 @@ const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 
 export interface BarwyBelki { tlo: string; akcent: string; akcent2?: string }
 const GRA: BarwyBelki = { tlo: "#0d1a2b", akcent: "#ffce47", akcent2: "#f4f7fb" };
+/** Tytuł belki: do 20 znaków TYP.h2 w jednej linii; dłuższy — 17 px i do 2 linii (bez „…” na iPhonie 390 px). */
+export const stylTytuluBelki = (t: string): { linie: number; styl: object | null } => (t.length <= 20 ? { linie: 1, styl: null } : { linie: 2, styl: { fontSize: 17, lineHeight: 21 } });
 
 /** Belka ekranu „pełnej strony” (poza karierą). `znak` domyślnie tarcza gry; `ikona` — emoji z mapy Ikona → ikona wektorowa. */
-export const BelkaEkranu = memo(function BelkaEkranu({ tytul, nadtytul = "Dziewiątka", podtytul, ikona, znak, prawy, onWstecz, barwy = GRA, wewnatrz }: {
+export const BelkaEkranu = memo(function BelkaEkranu({ tytul, nadtytul = "Dziewiątka", podtytul, ikona, znak, prawy, onWstecz, barwy = GRA, wewnatrz, tlo }: {
   tytul: string; nadtytul?: string; podtytul?: string; ikona?: string; znak?: ReactNode | null; prawy?: ReactNode; onWstecz?: () => void; barwy?: BarwyBelki;
   /** belka pod paskiem kariery (ekrany „Więcej”) — bez odstępu na wycięcie ekranu */ wewnatrz?: boolean;
+  /** P10: żywe tło 3D pod belką (scena nagłówka kariery — ScenaNaglowka); napisy na gradiencie czytelności jak w pasku menedżera */ tlo?: ReactNode;
 }) {
+  const ts = stylTytuluBelki(tytul); // P10: długie tytuły (imię i nazwisko zawodnika) — mniejsza czcionka i 2. linia zamiast „…”
   const a2 = barwy.akcent2 ?? "#ffffff";
   useWstecz(onWstecz, !!onWstecz); // Esc / „wstecz” systemu = przycisk „‹” belki (ds/wstecz)
   return (
@@ -35,6 +39,10 @@ export const BelkaEkranu = memo(function BelkaEkranu({ tytul, nadtytul = "Dziewi
         boxShadow: `0 8px 22px rgba(0,0,0,0.5), inset 0 -1px 0 ${barwy.akcent}55`,
       }),
     }}>
+      {tlo ? <>
+        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}>{tlo}</View>
+        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, ...web({ backgroundImage: `linear-gradient(100deg, ${barwy.tlo}f7 0%, ${barwy.tlo}f0 55%, ${barwy.tlo}cc 78%, ${barwy.tlo}80 100%)` }) }} />
+      </> : null}
       {/* szalik barw u góry — ten sam motyw co krawędź kurtyny przejść */}
       <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 3, flexDirection: "row" }}>
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? barwy.akcent : a2, opacity: 0.7 }} />)}
@@ -55,7 +63,7 @@ export const BelkaEkranu = memo(function BelkaEkranu({ tytul, nadtytul = "Dziewi
           {nadtytul ? <Text numberOfLines={1} style={[TYP.etykieta, { color: barwy.akcent, letterSpacing: 2.4, fontSize: 10.5 }]}>{nadtytul}</Text> : null}
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             {ikona ? <IkonaLubEmoji znak={ikona} rozmiar={19} kolor={barwy.akcent} /> : null}
-            <Text numberOfLines={1} style={[TYP.h2, { color: "#fff", flexShrink: 1 }, web({ textShadow: "0 2px 8px rgba(0,0,0,0.6)" })]}>{tytul}</Text>
+            <Text numberOfLines={ts.linie} style={[TYP.h2, { color: "#fff", flexShrink: 1 }, ts.styl, web({ textShadow: "0 2px 8px rgba(0,0,0,0.6)" })]}>{tytul}</Text>
           </View>
           {podtytul ? <Text numberOfLines={2} style={[TYP.maly, { color: KOL.tekst2 ?? "rgba(255,255,255,0.78)", marginTop: 1 }]}>{podtytul}</Text> : null}
         </View>
