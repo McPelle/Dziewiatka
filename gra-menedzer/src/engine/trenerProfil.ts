@@ -58,17 +58,13 @@ export function stanLicencji(s: StanGry): { waznaDo: number; wymaganaTeraz: Lice
   return { waznaDo: od + 3, wymaganaTeraz: wym, spelnia: RANGA[ma] >= RANGA[wym], obcokrajowiec: !!s.trenerNarodowosc };
 }
 /** Doszkalanie trenerów: przedłużenie licencji wymaga 15 h doszkalania w okresie jej ważności (3 lata); jedna konferencja
- *  szkoleniowa ZPN/PZPN = 5 h (najwyżej jedna w kolejce i jedna liczona w roku). Przedłużenie w ostatnim roku ważności albo po wygaśnięciu. */
+ *  szkoleniowa ZPN/PZPN = 5 h (najwyżej jedna w kolejce). Przedłużenie w ostatnim roku ważności albo po wygaśnięciu. */
 export const GODZINY_DOSZKALANIA = 15;
 export const GODZINY_KONFERENCJI = 5;
-/** P9 r2: z jednego roku do przedłużenia liczy się najwyżej 5 h (wymóg ZPN przy przedłużaniu licencji: minimum 15 h z trzech
- *  ostatnich lat, z czego maksimum 5 h w jednym roku — komunikat Małopolskiego ZPN, 10.2025). */
-export const MAKS_GODZIN_ROCZNIE = 5;
-/** Godziny doszkalania zaliczone w obecnym okresie ważności licencji (najwyżej 5 h z jednego roku). */
+/** Godziny doszkalania zaliczone w obecnym okresie ważności licencji. */
 export function godzinyDoszkalania(s: StanGry): number {
-  const od = s.trenerLicencjaOd ?? s.sezon, rok = new Map<number, number>();
-  for (const x of s.trenerDoszkalanie ?? []) if (x.sezon >= od) rok.set(x.sezon, (rok.get(x.sezon) ?? 0) + x.h);
-  return [...rok.values()].reduce((a, h) => a + Math.min(MAKS_GODZIN_ROCZNIE, h), 0);
+  const od = s.trenerLicencjaOd ?? s.sezon;
+  return (s.trenerDoszkalanie ?? []).filter((x) => x.sezon >= od).reduce((a, x) => a + x.h, 0);
 }
 /** Udział w konferencji szkoleniowej (+5 h); przy komplecie 15 h w ostatnim roku ważności — przedłużenie licencji o 3 lata. Zwraca błąd albo null. */
 export function doszkalanie(s: StanGry): string | null {
@@ -84,7 +80,6 @@ export function doszkalanie(s: StanGry): string | null {
     przedluz(h); return null;
   }
   if ((s.trenerDoszkalanie ?? []).some((x) => x.sezon === s.sezon && x.kolejka === s.kolejka)) return "W tej kolejce konferencja szkoleniowa już zaliczona — następna w kolejnej kolejce.";
-  if ((s.trenerDoszkalanie ?? []).filter((x) => x.sezon === s.sezon).reduce((a, x) => a + x.h, 0) >= MAKS_GODZIN_ROCZNIE) return `W tym roku masz już ${MAKS_GODZIN_ROCZNIE} h doszkalania — do przedłużenia licencji liczy się najwyżej ${MAKS_GODZIN_ROCZNIE} h z jednego roku. Następna konferencja w kolejnym sezonie.`;
   const koszt = Math.round(({ C: 300, B: 500, A: 900, PRO: 1800 } as Record<Licencja, number>)[lic] / 3 / 10) * 10;
   if (klub.kasa < koszt) return "Klub nie ma środków na opłatę konferencji szkoleniowej.";
   klub.kasa -= koszt; (s.trenerDoszkalanie ??= []).push({ sezon: s.sezon, kolejka: s.kolejka, h: GODZINY_KONFERENCJI });

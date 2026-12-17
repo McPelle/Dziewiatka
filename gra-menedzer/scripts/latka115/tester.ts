@@ -127,21 +127,17 @@ ok(/terminySztabu\(s, dzis\)/.test(czytaj("src/ui/kalendarzZdarzenia.ts")), "kal
 ok(/osobaSztabuMeczu\(s, klubId, i \? "asystent" : "kierownik"\)/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /osobaSztabuMeczu\(s, klubId, rola === "lekarz"/.test(czytaj("src/ui/three/Mecz3D.tsx")), "mecz 3D: asystent, kierownik, fizjoterapeuta i lekarz z karty sztabu");
 ok(/numerySd\[sd\]\?\.get\(id\)/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /sliniakUZawodnika\(rodzajSd\[sd\]/.test(czytaj("src/ui/three/Mecz3D.tsx")), "mecz 3D: numery wg protokołu i śliniak wg wieku zawodnika");
 ok(/tyl \|\| !naszywki \|\| naszywki\.numerPrzod/.test(czytaj("src/ui/StrojSvg.tsx")), "podgląd stroju 2D: numer z przodu tylko przy numerPrzod (reprezentacje)");
-// doszkalanie trenerów: 15 h w okresie ważności licencji (3 lata), konferencja = 5 h, najwyżej jedna w kolejce i 5 h liczone z jednego
-// roku (P9 r2: wymóg ZPN — minimum 15 h z trzech lat, maksimum 5 h w roku); przedłużenie w ostatnim roku
+// doszkalanie trenerów: 15 h w okresie ważności licencji (3 lata), konferencja = 5 h, najwyżej jedna w kolejce; przedłużenie w ostatnim roku
 {
   const D = require("../../src/engine/trenerProfil") as typeof import("../../src/engine/trenerProfil");
-  const d = kopia(s); d.trenerLicencja = "B"; d.trenerLicencjaOd = d.sezon - 2; d.kluby[d.mojKlub].kasa = 1e6;
-  d.trenerDoszkalanie = [{ sezon: d.sezon - 2, kolejka: 3, h: 5 }, { sezon: d.sezon - 1, kolejka: 5, h: 5 }];
+  const d = kopia(s); d.trenerLicencja = "B"; d.trenerLicencjaOd = d.sezon - 2; d.trenerDoszkalanie = []; d.kluby[d.mojKlub].kasa = 1e6;
   const od0 = d.trenerLicencjaOd, wyn: (string | null)[] = [];
-  wyn.push(D.doszkalanie(d)); // trzeci rok: 15 h → przedłużenie
-  ok(wyn[0] === null && d.trenerLicencjaOd === d.sezon && od0 !== d.sezon && !(d.trenerDoszkalanie ?? []).length,
-    `doszkalanie: po ${D.GODZINY_KONFERENCJI} h w każdym z 3 lat (${D.GODZINY_DOSZKALANIA} h) w ostatnim roku → licencja przedłużona o 3 lata`);
+  for (let i = 0; i < 3; i++) { wyn.push(D.doszkalanie(d)); if (i < 2) wyn.push(D.doszkalanie(d)); d.kolejka++; }
+  ok(wyn.filter((x) => x === null).length === 3 && wyn.filter((x) => x && /już zaliczona/.test(x)).length === 2 && d.trenerLicencjaOd === d.sezon && od0 !== d.sezon && !(d.trenerDoszkalanie ?? []).length,
+    `doszkalanie: 3 konferencje × ${D.GODZINY_KONFERENCJI} h = ${D.GODZINY_DOSZKALANIA} h w ostatnim roku → licencja przedłużona o 3 lata; druga konferencja w tej samej kolejce odrzucona`);
   const e = kopia(s); e.trenerLicencjaOd = e.sezon; e.trenerDoszkalanie = []; e.kluby[e.mojKlub].kasa = 1e6;
-  const w1 = D.doszkalanie(e), w2 = D.doszkalanie(e); e.kolejka++; const w3 = D.doszkalanie(e);
-  ok(w1 === null && /już zaliczona/.test(w2 ?? "") && /najwyżej 5 h z jednego roku/.test(w3 ?? "") && D.godzinyDoszkalania(e) === 5, "doszkalanie: druga konferencja w tej samej kolejce i ponad 5 h w jednym roku odrzucone");
-  const f = kopia(s); f.trenerLicencjaOd = f.sezon - 1; f.trenerDoszkalanie = [{ sezon: f.sezon - 1, kolejka: 1, h: 5 }, { sezon: f.sezon - 1, kolejka: 2, h: 5 }, { sezon: f.sezon - 1, kolejka: 3, h: 5 }];
-  ok(D.godzinyDoszkalania(f) === 5, "doszkalanie: stare zapisy (15 h w jednym roku) liczą się jako 5 h");
+  for (let i = 0; i < 4; i++) { D.doszkalanie(e); e.kolejka++; }
+  ok(e.trenerLicencjaOd === e.sezon && D.godzinyDoszkalania(e) === 15 && /ostatnim roku/.test(D.doszkalanie(e) ?? ""), "doszkalanie: komplet 15 h w 1. roku ważności — przedłużenie dopiero w ostatnim roku (bez nadmiarowych godzin)");
 }
 // pula mediów (redakcje dziennikarzy, wywiady, radio i TV transmisji): wyłącznie wymyślone tytuły — żadnych prawdziwych redakcji i stacji
 const PRAWDZIWE_MEDIA = /Gazeta Krakowska|Dziennik Polski|Przegląd Sportowy|Gazeta Wyborcza|Super Express|\bFakt\b(?! )|Sport\.pl|SportoweFakty|Meczyki|Weszło|Piłka Nożna|Echo Dnia|Dziennik Bałtycki|Głos Wielkopolski|Dziennik Zachodni|Gazeta Wrocławska|Kurier Lubelski|Kurier Poranny|Gazeta Pomorska|Express Bydgoski|Dziennik Łódzki|Głos Szczeciński|Kurier Szczeciński|Gazeta Lubuska|Nowa Trybuna Opolska|Gazeta Olsztyńska|Gazeta Współczesna|Tygodnik Podhalański|Radio (Pogoda|ZET|Maryja|Kraków|Gdańsk|Eska|Złote Przeboje|Plus)\b|RMF|Polskie Radio|TVP|Polsat|Canal\+|Eleven Sports|Viaplay|Kanał Sportowy|Interia|Onet|Eurosport|Sky Sports|ESPN|DAZN|beIN|Kicker|Marca|Gazzetta/;
