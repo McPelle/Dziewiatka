@@ -57,7 +57,11 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
   for (let i = 0; i < 40; i++) { if (/Nowa kariera/.test(await p.textContent("body").catch(() => "") || "")) break; await p.waitForTimeout(2000); }
   await klik("Nowa kariera"); await p.waitForTimeout(2000);
   if (!/Ekstraklasa|Liga/.test(LIGA)) await klik("Śląskie", true);
-  await klik(LIGA); await klik(KLUB); await klik("Wybierz ›"); await p.waitForTimeout(9000); await klik("Pomiń samouczek");
+  await klik(LIGA); await klik(KLUB); await klik("Wybierz ›");
+  // samouczek pojawia się dopiero po zamontowaniu kariery (dane ładowane w tle) — czekamy na niego i zamykamy, inaczej zasłania każdą scenę
+  await p.getByText("Pomiń samouczek").first().waitFor({ state: "visible", timeout: 60000 }).catch(() => {}); await p.waitForTimeout(600);
+  for (let i = 0; i < 4 && await p.getByText("Pomiń samouczek").first().isVisible().catch(() => false); i++) { await p.getByText("Pomiń samouczek").first().click({ timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); }
+  await p.evaluate(() => { try { localStorage.setItem("dz_samouczek", "1"); } catch { /* */ } });
   const sceny = []; wynik.profile[prof] = { sceny, bledy };
   for (const wpis of UJECIA) {
     const [uj, godz = "11"] = wpis.split("@");

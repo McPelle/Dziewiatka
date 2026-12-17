@@ -7,6 +7,7 @@ import { M } from "./motyw";
 import { KafelIkony } from "./Ikona";
 import { anim, DOTYK, GRAD, ODST, PROM, TYP, WEB } from "./ds";
 import { SCIEZKI } from "../data/sciezki";
+import { zapisz } from "./zapis";
 
 /** Liczba województw w grze (z danych ścieżek — nowe województwa wchodzą automatycznie; bez „Losowego regionu”). */
 const LICZBA_WOJ = new Set(SCIEZKI.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size;
@@ -36,7 +37,8 @@ export function Samouczek({ s, odswiez, kroki = KROKI }: { s: StanGry; odswiez: 
   const [krok, setKrok] = useState(0);
   if (s.samouczekZrobiony) return null;
   const [ik, tyt, opis] = kroki[krok];
-  const koniec = () => { s.samouczekZrobiony = true; odswiez(); };
+  // zapis od razu: zamknięcie gry tuż po pominięciu samouczka nie może pokazać go ponownie przy następnym starcie
+  const koniec = () => { s.samouczekZrobiony = true; odswiez(); void zapisz(s).catch(() => {}); };
   const ost = krok + 1 >= kroki.length;
   const web = (o: object) => (WEB ? o : {});
   // karta w systemie wizualnym (ds): ikona wektorowa w kafelku 3D, kropki postępu w akcencie klubu, przycisk w barwie motywu
