@@ -16,6 +16,8 @@ import { wpisyKadrKalendarza } from "../engine/reprezentacjeKlubu";
 import { terminySztabu } from "../engine/generatorSztabu/sztabWGrze";
 
 export const kluczKalendarza = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+/** Przewijanie kalendarza: miesiąc o `o` dalej/wcześniej (‹ › o 1, « » o 12 — kolejne lata bez ograniczeń; test: scripts/latka119a). */
+export const przesunMiesiac = (d: Date, o: number) => new Date(d.getFullYear(), d.getMonth() + o, 1);
 /** mecz → dotknięcie otwiera kartę meczu (relacja / zapowiedź); sparing → karta sparingu (KalendarzMiesiac: kartaSparingu) */
 export type WpisKalendarza = { ikona: string; tekst: string; kolor?: string; mecz?: MeczKarty; sparing?: NonNullable<StanGry["okres"]>["sparingi"][number] };
 /** Kolory wpisów — paleta UI (K ze styl.ts) podawana przez komponent; moduł zostaje bez zależności od stylów. */
