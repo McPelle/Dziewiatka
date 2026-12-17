@@ -87,8 +87,8 @@ for (const u of URZ) {
     if (!Z3D) await ctx.addInitScript(() => { try { localStorage.setItem("dz_3d", "0"); } catch {} });
     const p = await ctx.newPage();
     let ekran = nazwa;
-    p.on("console", (m) => { const t = m.text(); if (m.type() === "error" && !SZUM.test(t)) { wynU.bledy.push(`[${ekran}] ${t.slice(0, 300)}`); raport.bledy++; if (SHADER.test(t)) raport.shadery++; } else if (m.type() === "warning" && SHADER.test(t) && /error/i.test(t)) { wynU.bledy.push(`[${ekran}] shader: ${t.slice(0, 200)}`); raport.shadery++; } });
-    p.on("pageerror", (e) => { wynU.bledy.push(`[${ekran}] wyjątek: ${e.message.slice(0, 300)}`); raport.bledy++; });
+    p.on("console", (m) => { const t = m.text(); if (m.type() === "error" && !SZUM.test(t)) { wynU.bledy.push(`[${ekran}] ${t.slice(0, 300)}`); console.log(`  ✖ konsola [${ekran}] ${t.slice(0, 200)}`); raport.bledy++; if (SHADER.test(t)) raport.shadery++; } else if (m.type() === "warning" && SHADER.test(t) && /error/i.test(t)) { wynU.bledy.push(`[${ekran}] shader: ${t.slice(0, 200)}`); raport.shadery++; } });
+    p.on("pageerror", (e) => { wynU.bledy.push(`[${ekran}] wyjątek: ${e.message.slice(0, 300)}`); console.log(`  ✖ wyjątek [${ekran}] ${e.message.slice(0, 200)}`); raport.bledy++; });
     p.on("dialog", (d) => d.accept().catch(() => {}));
     const widac = async (t, o = {}) => (o.dokladnie ? p.getByText(t, { exact: true }) : p.getByText(t)).first().isVisible().catch(() => false);
     const klik = async (t, o = {}) => {
@@ -105,7 +105,7 @@ for (const u of URZ) {
       for (let i = 0; i < 6; i++) {
         let zrobione = false;
         for (const re of [/^Pomiń samouczek$/, /^Odmów dalszych odpowiedzi/, /^(Zamknij|Rozumiem|OK|Zaczynamy!|Pomiń)$/]) { // bez „Dalej ›” — to przycisk dnia gry
-          const l = p.getByText(re).last(); if (await l.isVisible().catch(() => false)) { await l.click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(400); zrobione = true; break; }
+          const l = p.getByText(re).last(); if (await l.isVisible().catch(() => false)) { await l.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {}); await l.click({ timeout: 3000 }).catch(() => l.click({ timeout: 2000, force: true }).catch(() => {})); await p.waitForTimeout(400); zrobione = true; break; }
         }
         if (!zrobione) return;
       }
@@ -207,13 +207,15 @@ for (const u of URZ) {
     await zakladka(c, "Klub");
     // przewinięcie okresu przygotowawczego (jak gracz: „Do startu rozgrywek”), potem dzień po dniu do meczu ligowego
     if (await klik(/^⏩ Do startu rozgrywek/, { pauza: 3000 })) { await klik(/^(Tak|Przewiń|OK|Dalej)$/, { limit: 3000, pauza: 4000 }); for (let i = 0; i < 40 && !(await widac(/^Dalej ›/)); i++) await p.waitForTimeout(1500); }
-    let rozegrany = false;
-    for (let i = 0; i < 70 && !rozegrany; i++) {
-      await nakladki();
+    let rozegrany = false; const tKoniec = Date.now() + 8 * 60000;
+    for (let i = 0; i < 70 && !rozegrany && Date.now() < tKoniec; i++) {
+      await nakladki(); if (i % 10 === 0) console.log(`  · [mecz] krok ${i}`);
       const r = p.getByText(/^(📺 )?Na żywo$|^(📺 )?Sparing na żywo/).first(); // „⚽ Rozegraj mecz ›” symuluje — na żywo: „📺 Na żywo”
       if (await r.isVisible().catch(() => false)) {
         await r.click().catch(() => {}); await p.waitForTimeout(2500);
-        if (await klik(/^▶ Rozpocznij mecz/, { limit: 20000, pauza: 4000 })) {
+        // od 2.1.x przed meczem jest plan przedmeczu (szatnia, rozgrzewka, mowa) — przegląd zleca go asystentowi
+        if (await klik(/Zasymuluj przedmecz/, { limit: 8000, pauza: 4000 })) await ocen("mecz_przedmecz_po");
+        if (await klik(/^▶ Rozpocznij mecz|Rozpocznij mecz|Wyjście na boisko|Pierwszy gwizdek/, { limit: 20000, pauza: 4000 })) {
           await ocen("mecz_start");
           for (let k = 0; k < 12; k++) { await p.waitForTimeout(2500); if (await widac(/Przerwa|PRZERWA|Koniec meczu|KONIEC/)) break; }
           await ocen("mecz_w_trakcie");
@@ -225,7 +227,7 @@ for (const u of URZ) {
       const d = p.getByText(/^Dalej ›/).first(); if (await d.isVisible().catch(() => false)) await d.click().catch(() => {}); else await zakladka(c, "Klub").catch(() => {});
       await p.waitForTimeout(600);
     }
-    if (!rozegrany) console.log("  · mecz na żywo nie zaczął się w 70 dniach");
+    if (!rozegrany) { console.log("  · mecz na żywo nie zaczął się w limicie (70 dni / 8 min)"); await ocen("mecz_brak_startu"); }
     await nakladki(); await zakladka(c, "Klub"); await ocen("klub_po_meczu");
     await zakladka(c, "Tabela"); await ocen("tabela_po_meczu"); await podzakladki(c, "tabela_po", /^(Strzelcy)$/);
     async function widac(re) { return p.getByText(re).first().isVisible().catch(() => false); }

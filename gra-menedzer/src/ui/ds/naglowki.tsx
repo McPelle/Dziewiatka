@@ -77,7 +77,7 @@ export const NaglowekArkusza = memo(function NaglowekArkusza({ tytul, nadtytul, 
       <View style={{ flexDirection: "row", alignItems: "center", gap: ODST.m }}>
         {ikona ? <KafelIkony znak={ikona} rozmiar={44} /> : null}
         <View style={{ flex: 1, minWidth: 0 }}>
-          {nadtytul ? <Text numberOfLines={1} style={[TYP.etykieta, { color: M.akcent, letterSpacing: 2 }]}>{nadtytul}</Text> : null}
+          {nadtytul ? <Text numberOfLines={2} style={[TYP.etykieta, { color: M.akcent, letterSpacing: nadtytul.length > 22 ? 1 : 2 }]}>{nadtytul}</Text> : null}
           <Text numberOfLines={2} style={[TYP.h2, { color: "#fff" }, web({ textShadow: "0 2px 8px rgba(0,0,0,0.5)" })]}>{tytul}</Text>
         </View>
         {prawy}

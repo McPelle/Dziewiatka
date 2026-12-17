@@ -81,6 +81,15 @@ async function main() {
   const fp = filtrPrzyspiewek(); ok(fp.dopuszczone >= 653 && fp.odrzucone.every((x) => !T.dozwolony(x)), `przyśpiewki z danych: ${fp.dopuszczone}/${fp.wszystkie} dopuszczone (poprawki filtra nie wpuściły nic nowego)`);
   ok(fs.existsSync(path.join(GRA, "scripts/paczka-p7/audyt37.ts")) && fs.existsSync(path.join(GRA, "scripts/paczka-p7/fuzzer.mjs")) && fs.existsSync(path.join(GRA, "scripts/paczka-p7/przeglad.mjs")) && fs.existsSync(path.join(GRA, "scripts/paczka-p7/start.cjs")), "narzędzia P7: audyt37.ts, fuzzer.mjs, przeglad.mjs, start.cjs");
 
+  // 2.1.5 — diagnostyka silnika 3D po ludzku (zrzut z iPhone'a: „WebGPU w tym urządzeniu: dostępne — apple apple.”)
+  const D = await import("../../src/ui/three/renderer/opisDiagnostyki");
+  const sd = D.opisSondyGpu({ stan: "dostepne" });
+  ok(sd === "WebGPU: dostępne na tym urządzeniu" && !/apple|—/i.test(sd), `Grafika: sonda WebGPU bez nazw producenta i powtórzeń („${sd}”)`);
+  const os1 = D.opisOstatniejSceny("webgl", "scena tylko WebGL"), os2 = D.opisOstatniejSceny("webgpu", "WebGPU (apple apple)"), os3 = D.opisOstatniejSceny("webgl", "scena z shaderami GLSL bez portu WebGPU");
+  ok(os1 === "Ostatnia scena 3D działała na WebGL (ta scena nie ma jeszcze wersji WebGPU)." && os3 === os1 && os2 === "Ostatnia scena 3D działała na WebGPU." , `Grafika: ostatnia scena po ludzku („${os1}” / „${os2}”)`);
+  const zr = fs.readFileSync(path.join(GRA, "src/ui/three/renderer/UstawieniaRenderera.tsx"), "utf8");
+  ok(!/info\?\.vendor|architecture|WebGPU w tym urządzeniu|Ostatnia scena: \{/.test(zr) && /opisSondyGpu\(/.test(zr) && /opisOstatniejSceny\(/.test(zr), "Grafika: ekran ustawień używa opisów (bez vendor/architecture w tekście)");
+
   if (process.argv.includes("--audyt")) {
     const r = spawnSync(process.execPath, [...process.execArgv, path.join(__dirname, "audyt37.ts"), "--tryby", "zawodnik", "--sezony", "1"], { encoding: "utf8", maxBuffer: 64 << 20 });
     const zle = (r.stdout ?? "").split("\n").filter((l) => l.includes("✗"));

@@ -8,19 +8,20 @@ import {
   wyczyscAwarieWebGPU, type UstawienieRenderera,
 } from "./ustawienia";
 import { odswiezLicznikFps } from "./licznikFps";
+import { opisOstatniejSceny, opisSondyGpu, type StanSondyGpu } from "./opisDiagnostyki";
 
 const OPCJE: { v: UstawienieRenderera; t: string }[] = [{ v: "auto", t: "Automatycznie" }, { v: "webgpu", t: "WebGPU" }, { v: "webgl", t: "WebGL" }];
 
 function useSondaGpu(): string {
-  const [opis, setOpis] = useState(maNavigatorGpu() ? "sprawdzam…" : "niedostępne w tej przeglądarce");
+  const [stan, setStan] = useState<StanSondyGpu>(maNavigatorGpu() ? { stan: "sprawdzam" } : { stan: "brak-api" });
   useEffect(() => {
     if (!maNavigatorGpu()) return; let zyje = true;
-    (navigator as unknown as { gpu: { requestAdapter: () => Promise<{ info?: { vendor?: string; architecture?: string }; isFallbackAdapter?: boolean } | null> } }).gpu.requestAdapter()
-      .then((a) => { if (!zyje) return; setOpis(!a ? "brak adaptera (sterownik lub blokada GPU)" : `dostępne${a.isFallbackAdapter ? " (programowe)" : ""}${a.info?.vendor ? ` — ${a.info.vendor}${a.info.architecture ? " " + a.info.architecture : ""}` : ""}`); })
-      .catch(() => { if (zyje) setOpis("błąd sondy"); });
+    (navigator as unknown as { gpu: { requestAdapter: () => Promise<{ isFallbackAdapter?: boolean } | null> } }).gpu.requestAdapter()
+      .then((a) => { if (zyje) setStan(!a ? { stan: "brak-adaptera" } : { stan: "dostepne", programowe: !!a.isFallbackAdapter }); })
+      .catch(() => { if (zyje) setStan({ stan: "blad" }); });
     return () => { zyje = false; };
   }, []);
-  return opis;
+  return opisSondyGpu(stan);
 }
 
 export function UstawieniaRenderera() {
@@ -40,8 +41,8 @@ export function UstawieniaRenderera() {
           </Pressable>
         ))}
       </View>
-      <Text style={[st.maly, { marginTop: 6 }]}>WebGPU w tym urządzeniu: {sonda}.</Text>
-      {ost ? <Text style={st.maly}>Ostatnia scena: {ost.tryb === "webgpu" ? "WebGPU" : "WebGL"} — {ost.powod}.</Text> : null}
+      <Text style={[st.maly, { marginTop: 6 }]}>{sonda}{sonda.endsWith("…") ? "" : "."}</Text>
+      {ost ? <Text style={st.maly}>{opisOstatniejSceny(ost.tryb, ost.powod)}</Text> : null}
       {awaria ? (
         <Pressable onPress={() => { wyczyscAwarieWebGPU(); setUst(ustawienieRenderera()); }} style={{ minHeight: 44, justifyContent: "center" }}>
           <Text style={st.maly}>Ostatni problem z WebGPU ({new Date(awaria.t).toLocaleDateString("pl-PL")}): {awaria.powod}. Tryb automatyczny używa teraz WebGL. Dotknij, aby spróbować WebGPU ponownie.</Text>
