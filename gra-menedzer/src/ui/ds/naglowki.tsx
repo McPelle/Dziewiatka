@@ -11,6 +11,7 @@ import { M } from "../motyw";
 import { LOGO_TARCZA } from "../zasoby/logo";
 import { DOTYK, KOL, ODST, PROM, TYP, WEB } from "./tokeny";
 import { useWstecz } from "./wstecz";
+import { useUklad } from "./responsywnosc";
 import { PrzyciskZamknij } from "./zamknij";
 
 const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
@@ -26,7 +27,10 @@ export const BelkaEkranu = memo(function BelkaEkranu({ tytul, nadtytul = "Dziewi
   /** belka pod paskiem kariery (ekrany „Więcej”) — bez odstępu na wycięcie ekranu */ wewnatrz?: boolean;
   /** P10: żywe tło 3D pod belką (scena nagłówka kariery — ScenaNaglowka); napisy na gradiencie czytelności jak w pasku menedżera */ tlo?: ReactNode;
 }) {
-  const ts = stylTytuluBelki(tytul); // P10: długie tytuły (imię i nazwisko zawodnika) — mniejsza czcionka i 2. linia zamiast „…”
+  const u = useUklad();
+  // szerokość kolumny tytułu: ekran (bez bocznego menu) − odstępy − „‹” − znak − przycisk po prawej
+  const szerTytulu = Math.min(u.szer - (u.boczneMenu ? u.szerMenu : 0), u.maxTresc) - 2 * ODST.m - 52 - (znak === null ? 0 : 50) - (prawy ? 84 : 0) - (ikona ? 26 : 0);
+  const ts = stylTytuluBelki(tytul, szerTytulu); // P10: długie tytuły (imię i nazwisko zawodnika) — mniejsza czcionka i 2. linia zamiast „…”
   const a2 = barwy.akcent2 ?? "#ffffff";
   useWstecz(onWstecz, !!onWstecz); // Esc / „wstecz” systemu = przycisk „‹” belki (ds/wstecz)
   return (

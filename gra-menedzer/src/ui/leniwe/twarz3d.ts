@@ -6,6 +6,8 @@ export type { OsobaTwarzy } from "../three/twarz3d";
 let modul: typeof T3 | null = null;
 let obietnica: Promise<typeof T3> | null = null;
 export const zaladujTwarz3d = () => (obietnica ??= import("../three/twarz3d").then((m) => (modul = m), (e) => { obietnica = null; throw e; }));
+/** P10: silnik portretów już wczytany (bez wczytywania na zapas) */
+export const twarz3dWczytany = () => modul;
 
 export function portret3d(o: T3.OsobaTwarzy): Promise<string | null> {
   return modul ? modul.portret3d(o) : zaladujTwarz3d().then((m) => m.portret3d(o), () => null);

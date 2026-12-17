@@ -7,7 +7,8 @@
 //    własnych marginesów bocznych (koniec „karty w karcie”);
 //  • tablet / komputer: szerszy arkusz i treść w dwóch kolumnach (karty jak w gazecie — KolumnyUkladu), telefon: jedna kolumna;
 //  • zmiana zakładki: krótkie wejście treści (ds/ruch — wyłączane w trybie lekkim i przy „ogranicz ruch”).
-import { type ReactElement, type ReactNode } from "react";
+import { type ReactElement, type ReactNode, useEffect } from "react";
+import { pauzaPortretowNa } from "./pauzaPrzewijania";
 import { Modal, ScrollView, View } from "react-native";
 import { Zakladki } from "../komponenty";
 import { st } from "../styl";
@@ -44,6 +45,8 @@ export function ArkuszEkranu<T extends string = string>({ widoczny, onZamknij, i
   const u = useUklad();
   const n = kolumny ? kolumnyArkusza(u) : 1;
   const maks = szerokoscArkusza(u, n);
+  // wjazd arkusza i pierwszy obraz bez czekania na rendery portretów 3D (dochodzą ~0,45 s później)
+  useEffect(() => { if (widoczny) pauzaPortretowNa(450); }, [widoczny]);
   return (
     // „ogranicz ruch” (systemowe): arkusz pojawia się bez wjazdu od dołu
     <Modal visible={widoczny} transparent animationType={ograniczRuch() ? "none" : wejscie} onRequestClose={onZamknij}>

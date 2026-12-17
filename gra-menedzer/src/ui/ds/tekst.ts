@@ -28,6 +28,28 @@ export const miesciSie = (t: string, szer: number, fs: number): boolean => szero
 /** Szerokość kolumny nazwy w wierszu kadry na telefonie: ekran − marginesy karty (2×12) − padding sekcji (2×14) − kółko (40) − twarz (50) − OVR (48). */
 export const szerNazwyKadry = (szerEkranu: number): number => szerEkranu - 24 - 28 - 40 - 50 - 48;
 
-/** Tytuł belki ekranu: do 20 znaków TYP.h2 w jednej linii; dłuższy — 17 px i do 2 linii (bez „…” na iPhonie 390 px). */
-export const stylTytuluBelki = (t: string): { linie: number; styl: { fontSize: number; lineHeight: number } | null } =>
-  (t.length <= 20 ? { linie: 1, styl: null } : { linie: 2, styl: { fontSize: 17, lineHeight: 21 } });
+/** Ile linii zajmie tekst przy czcionce `fs` w kolumnie `szer` px (zawijanie po spacjach i po łączniku, jak w przeglądarce). */
+export function linieTekstu(t: string, szer: number, fs: number): number {
+  const slowa = t.split(/(?<=-)|\s+/).filter(Boolean);
+  let linie = 1, w = 0, poLaczniku = false; const spacja = 0.3 * fs;
+  for (const sl of slowa) {
+    const ws = szerokoscEm(sl) * 1.04 * fs;
+    if (ws > szer) return 99; // samo słowo dłuższe niż linia — ucięłoby się
+    const odst = w > 0 && !poLaczniku ? spacja : 0;
+    if (w + odst + ws <= szer) w += odst + ws; else { linie++; w = ws; }
+    poLaczniku = sl.endsWith("-");
+  }
+  return linie;
+}
+
+/** Największa czcionka (od `baza` w dół do `min`, co 0,5 px), przy której tekst mieści się w `linie` liniach kolumny `szer`. */
+export function rozmiarWLiniach(t: string, szer: number, baza: number, min: number, linie = 2): { fontSize: number; lineHeight: number } {
+  let fs = baza;
+  while (fs > min && linieTekstu(t, szer, fs) > linie) fs -= 0.5;
+  return { fontSize: fs, lineHeight: Math.round(fs * 1.24) };
+}
+
+/** Tytuł belki ekranu: do 20 znaków TYP.h2 w jednej linii; dłuższy — do 2 linii, 17 px, a gdy i to za mało (np. nazwisko
+ *  z łącznikiem „Konstantopoulos-Wiśniewski”) — mniejsza czcionka dobrana do szerokości `szer` (bez „…” na iPhonie 390 px). */
+export const stylTytuluBelki = (t: string, szer?: number): { linie: number; styl: { fontSize: number; lineHeight: number } | null } =>
+  (t.length <= 20 ? { linie: 1, styl: null } : { linie: 2, styl: szer ? rozmiarWLiniach(t, szer, 17, 12) : { fontSize: 17, lineHeight: 21 } });

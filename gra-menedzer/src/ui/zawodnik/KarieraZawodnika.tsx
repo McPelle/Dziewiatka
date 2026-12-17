@@ -73,6 +73,7 @@ import { kartaDnia, type DzienKarty, type PerspektywaZawodnika } from "../perspe
 import { MeczNaZywo } from "../MeczNaZywo";
 import { PrzejscieZakladki } from "../ds/przejscia";
 import { KolumnyUkladu } from "../ds/uklad";
+import { rozmiarWLiniach } from "../ds/tekst";
 import { DecyzjaOKoncu, PoKarierze } from "./PoKarierze"; // 2.0.5: koniec kariery i życie po niej
 import { PanelHaliPlazy } from "../futsalPlaza/PanelHaliPlazy"; // 2.0.6 B: futsal i piłka plażowa
 
@@ -278,7 +279,11 @@ function KartaDnia({ r, onZamknij }: { r: RaportDnia; onZamknij: () => void }) {
 }
 
 // ——— „Mój zawodnik” ———
+/** Kolumna nazwiska w karcie profilu: kolumna treści − marginesy i padding karty − portret (96) − odstęp − ocena OVR. */
+const szerNazwyProfilu = (u: { szer: number; szerMenu: number; maxTresc: number; kolumny: number }) =>
+  (u.kolumny > 1 ? (Math.min(u.szer - u.szerMenu, u.maxTresc) - 12) / 2 : u.szer) - 24 - 28 - 96 - 14 - 64;
 function MojZawodnik({ s }: { s: StanGry }) {
+  const uk = useUklad(); // P10: nazwisko w karcie profilu dopasowane do szerokości (2 linie, bez „…”)
   const z = mojZawodnik(s);
   const p = profilZawodnika(s);
   const d = decyzjaTrenera(s);
@@ -302,7 +307,7 @@ function MojZawodnik({ s }: { s: StanGry }) {
       <View style={[st.karta, { flexDirection: "row", gap: 14, alignItems: "center" }]}>
         <TwarzZawodnika s={s} z={z} rozmiar={96} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: K.tekst, fontSize: 20, fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={2}>{p.imie} {p.nazwisko}{p.numer ? <Text style={{ color: K.akcent }}>  #{p.numer}</Text> : null}</Text>
+          <Text style={{ color: K.tekst, ...rozmiarWLiniach(`${p.imie} ${p.nazwisko}${p.numer ? `  #${p.numer}` : ""}`, szerNazwyProfilu(uk), 20, 13), fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={2}>{p.imie} {p.nazwisko}{p.numer ? <Text style={{ color: K.akcent }}>  #{p.numer}</Text> : null}</Text>
           <Text style={st.maly} numberOfLines={2}>{p.pozycja} · {p.wiek} l. · noga {p.noga}</Text>
           {/* łatka 1.14: na wąskim ekranie (390 px) data urodzenia przechodzi do drugiego wiersza w całości, nie jest ucinana */}
           <Text style={st.maly} numberOfLines={2}>{p.wzrost ?? "—"} cm{p.waga ? ` · ${p.waga} kg` : ""} · {`ur. ${p.dataUr}`}</Text>
