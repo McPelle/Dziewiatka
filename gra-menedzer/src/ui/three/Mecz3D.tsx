@@ -1726,7 +1726,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         } else nosze.visible = false;
         for (const md of medycy) for (const [q, dx, dz] of [[md.fizjo, 0.7, 0.3], [md.lekarz, -0.7, 0.35]] as const) {
           const fz = q.p;
-          if (q.siedzi) { if (fz.g.visible) { fz.poza = "siedzi"; fz.pozaT = 1; anim(fz, 0, dt); } continue; }
+          if (q.siedzi) { if (fz.g.visible) { fz.poza = q === md.lekarz ? "siedziRekeSkrzyz" : "siedzi"; fz.pozaT = 1; anim(fz, 0, dt); } continue; } // P6: lekarz w długich spodniach siedzi z założonymi rękami — dłonie z klipu „siedzi” wchodziły w nogawki
           const naBoisku = md === medAkt && lezacy;
           const cel = naBoisku ? tmp.set(lezacy.g.position.x + dx, 0, lezacy.g.position.z + dz) : tmp.copy(q.baza);
           const d = fz.g.position.distanceTo(cel);
