@@ -132,7 +132,7 @@
     // pobierane fetch() z licznikiem bajtów („Pobieranie aktualizacji X / Y MB”), zapisywane w pamięci podręcznej (ta sama co
     // service workera) i dopiero potem wstawiane jako <script src> po kolei — drugie zapytanie trafia w pamięć, nie w sieć.
     // Przycisk naprawy: dopiero gdy pobieranie STOI (25 s bez bajtów) albo gra nie wystartowała 20 s po wczytaniu skryptów.
-    var L = window.__dzLadowanie = { skrypty: [["./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js",3751],["./_expo/static/js/web/index-88f777bd54a01d69.js",20133362]], bajty: 0, gotowe: false, ostatni: Date.now(), t0: Date.now(), ab: null };
+    var L = window.__dzLadowanie = { skrypty: [["./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js",3751],["./_expo/static/js/web/index-bc2982b31ec7ed92.js",18092622]], bajty: 0, gotowe: false, ostatni: Date.now(), t0: Date.now(), ab: null };
     var MB = function (b) { return (b / 1048576).toFixed(1).replace(".", ","); };
     var RAZEM = L.skrypty.reduce(function (a, s) { return a + s[1]; }, 0);
     var aktualizacja = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
@@ -194,7 +194,7 @@
       var p = [], pelna = n >= 2;
       if ("serviceWorker" in navigator) p.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
       if (window.caches) p.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) {
-        if (pelna) return /glosy/.test(x) ? null : caches.delete(x);
+        if (pelna) return /glosy|skaner/.test(x) ? null : caches.delete(x);
         return caches.open(x).then(function (c) { return Promise.all(L.skrypty.map(function (s) { return c.delete(new URL(s[0], location.href).href, { ignoreSearch: true }); })); });
       })); }));
       try { var sk = window.__dzSkrzynka; if (sk && sk.przeladowanie) sk.przeladowanie("naprawa"); } catch (e) { /* */ }
@@ -205,6 +205,8 @@
     if (!("serviceWorker" in navigator)) return;
     var chcePrzeladowania = false, bylKontroler = !!navigator.serviceWorker.controller;
     // herby i portrety do pracy bez internetu: service worker dociąga je w tle, gdy gra już działa (i przy każdym powrocie do gry)
+    // 1.19: porządki w pamięci plików po aktualizacji (dawniej w aktywacji service workera — blokowały przyciski po „Uruchom ponownie”)
+    function porzadki() { if (start.isConnected) return; navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage("PORZADKI"); }).catch(function () {}); }
     function dociagnij() { var c = navigator.connection; if (start.isConnected || (c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "")))) return; navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage("DOCIAGNIJ"); }).catch(function () {}); } // 1.6.4: paczki offline (ok. 90 MB) nie w trakcie startu i nie na wolnym łączu
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").then(function (reg) {
@@ -226,7 +228,7 @@
         // sprawdzaj aktualizacje przy powrocie do gry (np. po włączeniu internetu)
         document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { reg.update().catch(function () {}); dociagnij(); } });
         window.addEventListener("online", function () { reg.update().catch(function () {}); dociagnij(); });
-        setTimeout(dociagnij, 15000); setTimeout(dociagnij, 60000);
+        setTimeout(dociagnij, 15000); setTimeout(dociagnij, 60000); setTimeout(porzadki, 20000); setTimeout(porzadki, 90000);
       }).catch(function () {});
       // pierwsza instalacja przejmuje stronę bez przeładowania (inaczej gra restartowałaby się w trakcie pierwszej rozgrywki).
       // Przeładowanie TYLKO na życzenie gracza (przycisk „Uruchom ponownie”). Zmiana kontrolera z innego powodu (aktualizacja
@@ -247,6 +249,6 @@
     });
   })();
 </script>
-<script>window.__WERSJA = "aac5cd"; window.__WERSJA_NUMER = "2.1";</script>
+<script>window.__WERSJA = "271c6a"; window.__WERSJA_NUMER = "2.1.1";</script>
 </body>
 </html>
