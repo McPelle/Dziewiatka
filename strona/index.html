@@ -30,6 +30,12 @@
   #nowa-wersja.blokada button { opacity: .55; }
   #nowa-wersja .nw-przyciski { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
   #nowa-wersja button { min-height: 40px; background: #15300c; color: #ffce47; border: 0; border-radius: 10px; padding: 8px 14px; font: 800 13px -apple-system, system-ui, sans-serif; }
+  /* punkt 44: w trakcie pobierania nowej wersji pasek pokazuje postęp — bez przycisków, nie przyjmuje dotyku */
+  #nw-postep { display: none; margin-top: 7px; height: 5px; border-radius: 3px; background: rgba(21,48,12,.25); overflow: hidden; }
+  #nw-postep-pasek { height: 100%; width: 0; background: #15300c; transition: width .3s; }
+  #nowa-wersja.pobieranie { pointer-events: none; padding: 8px 12px; font-size: 12px; opacity: .96; }
+  #nowa-wersja.pobieranie #nw-postep { display: block; }
+  #nowa-wersja.pobieranie .nw-przyciski { display: none; }
   #nowa-wersja button#nw-pozniej { background: transparent; color: #15300c; border: 1px solid rgba(21,48,12,.45); }
   /* ikona i napis pojawiają się RAZEM: ikona jest w samym HTML (data URI), a napis czeka na jej zdekodowanie (awaryjnie 1,5 s) */
   #start:not(.gotowy) .napis, #start:not(.gotowy) #startIkona { visibility: hidden; }
@@ -46,7 +52,8 @@
   <div id="naprawOpis" style="display:none;margin:8px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center">Ponawia pobieranie tego, czego brakuje. Twoje zapisy kariery zostają.</div>
 </div>
 <div id="root"></div>
-<div id="nowa-wersja" role="status">⚽ Nowa wersja gry jest gotowa. Kariera zapisze się i wróci na ten sam ekran.<div class="nw-przyciski"><button id="nw-pozniej" type="button">Później</button><button id="nw-ok" type="button">Uruchom ponownie</button></div></div>
+<div id="nowa-wersja" role="status"><span id="nw-tekst">⚽ Nowa wersja gry jest gotowa. Kariera zapisze się i wróci na ten sam ekran.</span><div id="nw-postep"><div id="nw-postep-pasek"></div></div><div class="nw-przyciski"><button id="nw-pozniej" type="button">Później</button><button id="nw-ok" type="button">Uruchom ponownie</button></div></div>
+<script>window.__WERSJA = "a7d9fe"; window.__WERSJA_NUMER = "2.1.2"; window.__WERSJA_SW = "14d1a318fcaa";</script>
 <script>// Pasek „Nowa wersja gry jest gotowa” (index.html, wklejany przez scripts/build-strona.mjs; test: scripts/konferencja-restart/pasek.mjs).
 // Zgłoszenie gracza (iPhone, PWA, dzień z kilkoma łatkami): w trakcie konferencji pomeczowej pasek wyskoczył nagle na dole
 // ekranu, dokładnie pod palcem — w miejscu przycisków odpowiedzi — i tapnięcie trafiło w „Uruchom ponownie”: ekran „9”,
@@ -59,9 +66,12 @@
 //    celował), a przycisk reaguje tylko na dotyk ZACZĘTY co najmniej 1,5 s po pokazaniu;
 //  • stoi u góry ekranu pod wycięciem (safe-area), nie na dolnym pasku zakładek i przyciskach odpowiedzi;
 //  • „Później” chowa pasek do następnego powrotu do gry (albo na 10 min).
+// Łatka „punkt 44” (scripts/paczka/aktualizacja.js): zanim nowa wersja jest cała w pamięci, pasek pokazuje POSTĘP pobierania
+// (te same zasady widoczności; bez przycisków i bez przyjmowania dotyku — tapnięcie przechodzi do gry). „Uruchom ponownie”
+// dopiero przy 100% najnowszej wersji; gdy w tym czasie wyjdzie kolejna łatka — pasek wraca do postępu (wycofaj), nigdy drugi pasek.
 (function () {
   var BLOKADA_MS = 1500, SPOKOJ_MS = 2000, POZNIEJ_MS = 600000;
-  var el = null, akcja = null, widoczny = false, pokazanoT = 0, dotykT = 0, wolnyOd = 0, odlozonyDo = 0, timer = 0;
+  var el = null, akcja = null, tryb = null /* "postep" | "gotowa" */, widoczny = false, pokazanoT = 0, dotykT = 0, wolnyOd = 0, odlozonyDo = 0, timer = 0;
   function zajety() {
     try {
       if (document.querySelector('[aria-modal="true"]')) return true;
@@ -71,13 +81,18 @@
   }
   function przycisk() { return document.getElementById("nw-ok"); }
   function schowaj() { if (!el) return; widoczny = false; el.classList.remove("widoczny"); el.style.display = "none"; }
+  function ustawTryb(t, tekst) {
+    if (tryb !== t) { if (widoczny) schowaj(); tryb = t; } // zmiana trybu = pokazanie od nowa (z blokadą 1,5 s, gdy są przyciski)
+    if (t === "postep") el.classList.add("pobieranie"); else el.classList.remove("pobieranie");
+    var tx = document.getElementById("nw-tekst"); if (tx && tekst) tx.textContent = tekst;
+  }
   function pokazTeraz() {
     widoczny = true; pokazanoT = Date.now(); el.style.display = "block";
     el.classList.add("blokada"); el.classList.remove("widoczny"); void el.offsetWidth; el.classList.add("widoczny");
     setTimeout(function () { if (widoczny && Date.now() - pokazanoT >= BLOKADA_MS - 20) el.classList.remove("blokada"); }, BLOKADA_MS);
   }
   function sprawdz() {
-    if (!el || !akcja) return;
+    if (!el || !tryb) return;
     var t = Date.now();
     if (zajety()) { wolnyOd = 0; if (widoczny) schowaj(); return; }
     if (!wolnyOd) wolnyOd = t;
@@ -95,24 +110,340 @@
     ok.addEventListener("click", function (e) {
       var t = Date.now();
       // dotyk zaczęty przed upływem blokady (albo zanim pasek się pokazał) — to nie była decyzja gracza
-      if (!widoczny || t - pokazanoT < BLOKADA_MS || (naOk && naOk - pokazanoT < BLOKADA_MS)) { e.preventDefault(); e.stopPropagation(); return; }
+      if (!widoczny || tryb !== "gotowa" || !akcja || t - pokazanoT < BLOKADA_MS || (naOk && naOk - pokazanoT < BLOKADA_MS)) { e.preventDefault(); e.stopPropagation(); return; }
       ok.disabled = true; ok.textContent = "Zapisywanie…"; if (pozniej) pozniej.style.display = "none";
       try { var s = window.__dzSkrzynka; if (s && s.przeladowanie) s.przeladowanie("aktualizacja"); } catch (x) { /* */ }
-      var a = akcja; akcja = null; clearInterval(timer); timer = 0; a && a(); // timer = 0: kolejne zgłoszenie (np. druga łatka) znów uruchamia sprawdzanie
+      var a = akcja; akcja = null; tryb = null; clearInterval(timer); timer = 0; a && a(); // timer = 0: kolejne zgłoszenie znów uruchamia sprawdzanie
     });
     if (pozniej) pozniej.addEventListener("click", function () { if (Date.now() - pokazanoT < BLOKADA_MS) return; odlozonyDo = Date.now() + POZNIEJ_MS; schowaj(); });
     return true;
   }
+  var zgloszen = 0;
   /** Nowa wersja czeka — `a` przeładowuje grę (po zapisie kariery). Pasek pokaże się, gdy gracz będzie na zwykłym ekranie. */
   window.__dzPasekAktualizacji = {
-    zglos: function (a) {
+    zglos: function (a, tekst) {
       if (!gotowy) gotowy = uruchom();
       if (!gotowy) return;
-      akcja = a; if (!timer) timer = setInterval(sprawdz, 500); sprawdz();
+      if (tryb !== "gotowa") zgloszen++;
+      akcja = a; ustawTryb("gotowa", tekst || "⚽ Nowa wersja gry jest gotowa. Kariera zapisze się i wróci na ten sam ekran.");
+      var ok = przycisk(); if (ok) { ok.disabled = false; ok.textContent = "Uruchom ponownie"; } var pz = document.getElementById("nw-pozniej"); if (pz) pz.style.display = "";
+      if (!timer) timer = setInterval(sprawdz, 500); sprawdz();
     },
-    stan: function () { return { widoczny: widoczny, blokada: !!(el && el.classList && el.classList.contains("blokada")), czeka: !!akcja, zajety: zajety(), pokazanoT: pokazanoT }; },
+    /** Pobieranie nowej wersji trwa — `u` od 0 do 1. Bez przycisków; pasek nie przyjmuje dotyku. */
+    postep: function (tekst, u) {
+      if (!gotowy) gotowy = uruchom();
+      if (!gotowy || tryb === "gotowa") return;
+      ustawTryb("postep", tekst);
+      var p = document.getElementById("nw-postep-pasek"); if (p) p.style.width = (100 * Math.max(0, Math.min(1, u || 0))).toFixed(1) + "%";
+      if (!timer) timer = setInterval(sprawdz, 500); sprawdz();
+    },
+    /** Gotowa wersja okazała się pośrednia (wyszła nowsza) — z powrotem do postępu, bez drugiego paska. */
+    wycofaj: function () { if (tryb !== "gotowa") return; akcja = null; ustawTryb("postep", "⚽ Pobieranie nowej wersji…"); },
+    stan: function () { return { widoczny: widoczny, tryb: tryb, zgloszen: zgloszen, blokada: !!(el && el.classList && el.classList.contains("blokada")), czeka: tryb === "gotowa" && !!akcja, zajety: zajety(), pokazanoT: pokazanoT, tekst: (document.getElementById("nw-tekst") || {}).textContent }; },
     BLOKADA_MS: BLOKADA_MS,
   };
+})();
+</script>
+<script>// Aktualizacja gry JEDNYM ZAMACHEM (łatka „punkt 44”) — kod strony, wklejany do index.html przez scripts/paczka/indexHtml.mjs.
+// Testy: scripts/latka-aktualizacja/tester.ts (atrapa przeglądarki z prawdziwym sw.js) i przegladarka.mjs (Chromium).
+// Zgłoszenie gracza: „Spałem, wyszło kilkanaście łatek, a po włączeniu gra aktualizuje się poprawka po poprawce i muszę ciągle
+// klikać »Uruchom ponownie«”. Dawniej o nowej wersji decydował wyłącznie service worker: nawigacja dawała zapamiętaną STARĄ
+// wersję, nowa instalowała się w tle, a potem pasek — po każdej łatce osobno (patrz README: „Skąd wielokrotne klikanie”).
+// Teraz:
+//  1. START (zimny albo wznowienie aplikacji w menu): strona pyta serwer o wersja-gry.json (cache: no-store, ?t=, limit 3,5 s).
+//     Jest nowsza niż ta strona → gra NIE startuje w starej wersji: ekran „Aktualizacja do wersji X — pobieranie a / b MB — n%”
+//     (bajty liczy service worker), od razu NAJNOWSZA (pośrednie pomijane), potem sama aktywacja i start — zero kliknięć.
+//     Wyjdzie jeszcze nowsza w trakcie pobierania → przerwanie i przejście na nią (pobrane pliki zostają).
+//  2. Offline / błąd / limit czasu sprawdzenia → start zapamiętanej wersji bez czekania; nowa (jeśli pobrała się wcześniej
+//     w tle — reg.waiting) włącza się od razu przy starcie, bez sieci. Po 20 s pobierania — „Zagraj w obecnej wersji”.
+//  3. Łatka W TRAKCIE GRY: pasek (scripts/paczka/pasekAktualizacji.js — tylko na zwykłym ekranie, u góry, blokada 1,5 s) pokazuje
+//     postęp pobierania, a „Uruchom ponownie” dopiero przy 100% NAJNOWSZEJ wersji; kolejne łatki = ten sam pasek, jedno kliknięcie.
+//  4. Zapisy kariery (localStorage/IndexedDB), pamięci głosów i skanera — nietknięte; aktywacja krótka (1.19 A).
+(function () {
+  var W = window, D = document, N = navigator;
+  var CFG = W.__dzAktCfg || {}; // testy skracają czasy
+  var LIMIT_MS = CFG.limit || 3500, PRZYCISK_MS = CFG.przycisk || 20000, W_TLE_MS = CFG.wTle || 15 * 60000, W_TRAKCIE_MS = CFG.wTrakcie || 30000, PIERWSZE_MS = CFG.pierwsze || 5000;
+  var WLASNA = W.__WERSJA_SW || "", NUMER = W.__WERSJA_NUMER || "";
+  var SW = N.serviceWorker;
+  var reg = null, cel = null, gotowa = null, prob = 0, ostatniaPonowa = 0, przeladowano = false, chcePrzeladowania = false;
+  var A = { etap: "start", cel: null, postep: null, wersja: WLASNA, numer: NUMER, zdarzenia: [], probki: [] };
+  W.__dzAktualizacja = A;
+  function zd(t) { A.zdarzenia.push([Date.now(), t]); if (A.zdarzenia.length > 200) A.zdarzenia.shift(); }
+  var MB = function (b) { return (b / 1048576).toFixed(1).replace(".", ","); };
+
+  // ——— sprawdzenie wersji na serwerze (mały plik, nigdy z pamięci) ———
+  function sprawdz(limit) {
+    if (!W.fetch || N.onLine === false) return Promise.resolve(null);
+    return new Promise(function (ok) {
+      var ab = W.AbortController ? new AbortController() : null, koniec = false;
+      var t = setTimeout(function () { if (koniec) return; koniec = true; try { if (ab) ab.abort(); } catch (e) { /* */ } ok(null); }, limit);
+      fetch("./wersja-gry.json?t=" + Date.now(), { cache: "no-store", signal: ab ? ab.signal : undefined })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (koniec) return; koniec = true; clearTimeout(t); ok(j && j.wersja ? j : null); }, function () { if (koniec) return; koniec = true; clearTimeout(t); ok(null); });
+    });
+  }
+  // jaką wersję niesie worker (oczekujący/instalujący się); stary sw.js (sprzed 44) nie odpowiada → null
+  function wersjaWorkera(w) {
+    return new Promise(function (ok) {
+      if (!w || !W.MessageChannel) return ok(null);
+      var k = new MessageChannel(), t = setTimeout(function () { ok(null); }, 1500);
+      k.port1.onmessage = function (e) { clearTimeout(t); ok(e.data || null); };
+      try { w.postMessage({ typ: "WERSJA" }, [k.port2]); } catch (e) { clearTimeout(t); ok(null); }
+    });
+  }
+  function ustawCel(j) { if (!cel || cel.wersja !== j.wersja) prob = 0; cel = A.cel = j; }
+  function proby(w) { try { var x = JSON.parse(sessionStorage.getItem("dzAktProby") || "null"); return x && x.w === w ? x.n : 0; } catch (e) { return 0; } }
+  function liczProbe(w) { try { sessionStorage.setItem("dzAktProby", JSON.stringify({ w: w, n: proby(w) + 1 })); } catch (e) { /* */ } }
+
+  // ——— postęp z service workera ———
+  if (SW) SW.addEventListener("message", function (e) {
+    var d = e.data; if (!d || d.typ !== "dz-postep") return;
+    if (cel && d.wersja !== cel.wersja) return; // pośrednia (przerywana) — nie miesza się z paskiem najnowszej
+    var p = A.postep;
+    if (!p || p.wersja !== d.wersja || p.razem !== d.razem) p = A.postep = { wersja: d.wersja, numer: d.numer, bajty: 0, razem: d.razem, t0: Date.now(), stan: d.stan };
+    p.bajty = Math.max(p.bajty, d.bajty); p.stan = d.stan; p.t = Date.now(); // nigdy wstecz
+    if (!cel) cel = A.cel = { wersja: d.wersja, numer: d.numer };
+    A.probki.push([p.t, p.bajty, p.razem, d.wersja]); if (A.probki.length > 2000) A.probki.shift();
+    odswiez();
+  });
+
+  // ——— śledzenie rejestracji ———
+  function obserwuj(r) {
+    if (!r || r.__dzObs) return; r.__dzObs = 1; reg = r;
+    r.addEventListener("updatefound", function () { var w = r.installing; if (w) sledz(w); });
+    if (r.installing) sledz(r.installing);
+  }
+  function sledz(w) {
+    zd("instaluje się worker");
+    w.addEventListener("statechange", function () {
+      if (w.state === "installed") zainstalowany(w);
+      else if (w.state === "redundant" && !gotowa) {
+        zd("instalacja przerwana/nieudana");
+        // na ekranie aktualizacji: bez sieci nie ma na co czekać — start obecnej wersji (pobrane pliki zostają, dokończy się później)
+        if (A.etap === "ekran" && !A.aktywacja) sprawdz(LIMIT_MS).then(function (j) { if (A.etap !== "ekran" || A.aktywacja) return; if (!j) { zd("brak sieci w trakcie pobierania — start obecnej wersji"); zamknijEkran(); graj(); } else { if (j.wersja !== cel.wersja) ustawCel(j); ponow(); } });
+        else setTimeout(function () { if (cel && cel.wersja !== WLASNA) ponow(); }, 1500);
+      }
+    });
+  }
+  // pełna wersja w pamięci (instalacja atomowa) — przejście tylko na NAJNOWSZĄ
+  function zainstalowany(w) {
+    wersjaWorkera(w).then(function (v) {
+      if (reg && reg.waiting !== w) return; // tymczasem zastąpiona
+      var wer = v && v.wersja;
+      if (wer && wer === WLASNA) { zd("oczekuje ta sama wersja — bez paska"); return; }
+      if (cel && wer && wer !== cel.wersja && prob < 3) { zd("pośrednia " + wer + " — pobieram najnowszą " + cel.wersja); ponow(); return; }
+      var dalej = function () {
+        gotowa = w; zd("gotowa " + (wer || "?"));
+        if (A.postep && (!wer || A.postep.wersja === wer)) A.postep.bajty = A.postep.razem;
+        if (!cel && v) cel = A.cel = { wersja: v.wersja, numer: v.numer };
+        if (A.etap === "ekran") aktywuj(w); else zglosGotowa();
+        odswiez();
+      };
+      if (cel || !wer) return dalej();
+      // nowa wersja pojawiła się sama (np. przeglądarka sprawdziła sw.js) — upewnij się, że to najnowsza
+      sprawdz(5000).then(function (j) { if (j && j.wersja !== wer && j.wersja !== WLASNA) { ustawCel(j); zd("jest nowsza niż oczekująca"); ponow(); } else dalej(); });
+    });
+  }
+  // dociągnij (zainstaluj) najnowszą wersję — reg.update(); instalacja innej wersji jest przerywana
+  function pobierz() {
+    if (!reg) return;
+    var i = reg.installing, w = reg.waiting;
+    Promise.all([wersjaWorkera(w), wersjaWorkera(i)]).then(function (v) {
+      if (w && cel && v[0] && v[0].wersja === cel.wersja) { zainstalowany(w); return; }
+      if (i && cel && v[1] && v[1].wersja === cel.wersja) { zd("instalacja najnowszej już trwa"); return; }
+      if (i) { zd("przerywam instalację " + (v[1] && v[1].wersja)); try { i.postMessage({ typ: "PRZERWIJ", wersja: cel && cel.wersja }); } catch (e) { /* */ } }
+      if (gotowa && cel && gotowa === w && v[0] && v[0].wersja !== cel.wersja) { gotowa = null; if (W.__dzPasekAktualizacji && W.__dzPasekAktualizacji.wycofaj) W.__dzPasekAktualizacji.wycofaj(); }
+      aktualizuj();
+    });
+  }
+  function aktualizuj() {
+    zd("reg.update()"); ostatniaPonowa = Date.now();
+    var r = reg; r.update().catch(function () { /* offline — spróbujemy później */ }).then(function () {
+      setTimeout(function () { // nic się nie instaluje, a nie mamy najnowszej (np. sw.js z pamięci serwera) — ponów kilka razy
+        if (gotowa || przeladowano || r.installing) return;
+        if (++prob <= 3) return setTimeout(aktualizuj, (CFG.ponow || 2000) * prob);
+        zd("serwer nie daje nowej wersji (3 próby)");
+        if (A.etap === "ekran" && !A.aktywacja) { zamknijEkran(); graj(); } // nie trzymamy gracza na ekranie — spróbujemy w tle
+      }, CFG.czekajInst || 1500);
+    });
+  }
+  function ponow() { if (!reg || przeladowano) return; if (Date.now() - ostatniaPonowa < 1000) return setTimeout(ponow, 1000); pobierz(); }
+
+  // ——— przejście na nową wersję (aktywacja + przeładowanie) ———
+  function przeladuj() { if (przeladowano) return; przeladowano = true; zd("przeładowanie"); location.reload(); }
+  function aktywuj(w) {
+    if (A.aktywacja) return; A.aktywacja = true; chcePrzeladowania = true; zd("aktywacja");
+    if (cel) liczProbe(cel.wersja);
+    odswiez(); // „Uruchamianie nowej wersji…”, pasek 100% — chwilę widoczne, zanim strona się przeładuje
+    setTimeout(function () { try { w.postMessage("AKTUALIZUJ"); } catch (e) { /* */ } }, A.etap === "ekran" ? 300 : 0);
+    setTimeout(przeladuj, 6000); // gdyby controllerchange nie dotarł
+  }
+  if (SW) {
+    var bylKontroler = !!SW.controller;
+    // pierwsza instalacja przejmuje stronę bez przeładowania; przeładowanie tylko na nasze życzenie (aktywacja przy starcie albo
+    // „Uruchom ponownie”). Zmiana kontrolera z innego powodu (druga karta) nie restartuje gry — pasek.
+    SW.addEventListener("controllerchange", function () {
+      if (przeladowano) return;
+      if (chcePrzeladowania) return przeladuj();
+      if (bylKontroler && W.__dzPasekAktualizacji) W.__dzPasekAktualizacji.zglos(function () { zapisz().then(przeladuj); });
+      bylKontroler = true;
+    });
+  }
+  function zapisz() { var z = W.__dzPrzedPrzeladowaniem; return z ? Promise.resolve().then(z).catch(function () { /* */ }) : Promise.resolve(); }
+
+  // ——— ekran aktualizacji (start albo powrót do aplikacji w menu) ———
+  var E = null;
+  function el(id) { return D.getElementById(id); }
+  function ekran() {
+    if (E) return E;
+    var s = el("start");
+    if (!s) { // gra już działa (wznowienie w menu) — nakładka jak ekran startowy
+      s = D.createElement("div"); s.id = "akt-ekran";
+      s.setAttribute("style", "position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#06130d;color:#ffce47;font:800 22px -apple-system,system-ui,sans-serif");
+      s.innerHTML = '<div>DZIEWIĄTKA</div><div style="font-size:11px;letter-spacing:4px;margin-top:4px">PIŁKARSKI ŚWIAT</div>';
+      D.body.appendChild(s);
+    }
+    var dziecko = function (id, styl, tag) { var x = el(id); if (!x) { x = D.createElement(tag || "div"); x.id = id; x.setAttribute("style", styl); s.appendChild(x); } return x; };
+    E = {
+      kontener: s,
+      napis: dziecko("aktNapis", "font:600 13px -apple-system,system-ui,sans-serif;color:#e8f0ea;margin-top:12px;text-align:center"),
+      szczegol: dziecko("aktSzczegol", "font:500 12px -apple-system,system-ui,sans-serif;color:#9fb3a6;margin-top:6px;text-align:center"),
+      tor: dziecko("aktTor", "margin-top:10px;width:240px;height:8px;border-radius:4px;background:#1c3326;overflow:hidden"),
+      wolno: dziecko("aktWolno", "display:none;margin:10px 26px 0;font:500 11px -apple-system,system-ui,sans-serif;color:#9fb3a6;text-align:center"),
+      przycisk: dziecko("aktStara", "display:none;margin-top:16px;background:transparent;color:#ffce47;border:1px solid #ffce47;border-radius:12px;padding:10px 16px;font:700 13px -apple-system,system-ui,sans-serif", "button"),
+    };
+    if (!el("aktPasek")) { var p = D.createElement("div"); p.id = "aktPasek"; p.setAttribute("style", "height:100%;width:0;background:#ffce47;transition:width .3s"); E.tor.appendChild(p); }
+    E.pasek = el("aktPasek");
+    E.przycisk.textContent = "Zagraj w obecnej wersji";
+    E.przycisk.onclick = function () { zd("gracz: zagraj w obecnej wersji"); zamknijEkran(); graj(); };
+    var sn = el("startNapis"); if (sn) sn.style.display = "none";
+    return E;
+  }
+  function zamknijEkran() {
+    if (!E) return;
+    if (E.kontener.id === "akt-ekran") E.kontener.remove ? E.kontener.remove() : E.kontener.parentNode.removeChild(E.kontener);
+    else { ["aktNapis", "aktSzczegol", "aktTor", "aktWolno", "aktStara"].forEach(function (id) { var x = el(id); if (x) x.style.display = "none"; }); var sn = el("startNapis"); if (sn) sn.style.display = ""; }
+    E = null;
+  }
+  function tekstPostepu() {
+    var p = A.postep, num = (cel && cel.numer) || (p && p.numer) || "";
+    var naglowek = "Aktualizacja do wersji " + num;
+    if (gotowa || (p && p.stan === "gotowa")) return [naglowek, "Uruchamianie nowej wersji…", 1];
+    if (!p) return [naglowek, "Łączenie z serwerem…", 0];
+    if (!p.razem) return [naglowek, "Przygotowywanie plików…", 0];
+    var u = Math.min(1, p.bajty / p.razem);
+    return [naglowek, "Pobieranie " + MB(p.bajty) + " / " + MB(p.razem) + " MB — " + Math.floor(u * 100) + "%", u];
+  }
+  function odswiez() {
+    var t = tekstPostepu();
+    A.tekst = t[0] + " — " + t[1];
+    if (E && A.etap === "ekran") {
+      if (!A.historia) A.historia = []; var h = A.historia[A.historia.length - 1];
+      if (!h || h[1] !== t[1]) { A.historia.push([Date.now(), t[1], t[2], t[0]]); if (A.historia.length > 500) A.historia.shift(); }
+      E.napis.textContent = t[0]; E.szczegol.textContent = t[1]; E.pasek.style.width = (100 * t[2]).toFixed(1) + "%";
+      var p = A.postep, c = N.connection;
+      if (p && p.razem && !gotowa) {
+        var el2 = Date.now() - p.t0, v = p.bajty / Math.max(1, el2 / 1000), wolne = (c && /(^|-)2g|3g/.test(c.effectiveType || "")) || (el2 > 6000 && v < 200 * 1024);
+        if (wolne) { var zost = v > 1 ? Math.ceil((p.razem - p.bajty) / v / 60) : 0; E.wolno.style.display = "block";
+          E.wolno.textContent = "Wolne połączenie — to może potrwać" + (zost > 0 ? " ok. " + zost + " min" : " kilka minut") + ". Gra uruchomi się sama, nie zamykaj jej."; }
+      }
+    }
+    var pa = W.__dzPasekAktualizacji;
+    if (A.etap === "gra" && pa && pa.postep && cel && cel.wersja !== WLASNA && !gotowa) pa.postep("⚽ Pobieranie nowej wersji " + (cel.numer || "") + " — " + t[1].replace(/^Pobieranie /, ""), t[2]);
+  }
+  function ekranAktualizacji() {
+    A.etap = "ekran"; zd("ekran aktualizacji → " + (cel && cel.wersja)); ekran(); odswiez();
+    var t0 = Date.now();
+    var tik = setInterval(function () {
+      if (A.etap !== "ekran") return clearInterval(tik);
+      odswiez();
+      if (Date.now() - t0 > PRZYCISK_MS && !A.aktywacja && E) E.przycisk.style.display = "inline-block"; // nikt nie utknie
+    }, 500);
+    var co = setInterval(function () { // w trakcie pobierania wyszła jeszcze nowsza — przejdź na nią
+      if (A.etap !== "ekran" || A.aktywacja) return clearInterval(co);
+      sprawdz(8000).then(function (j) { if (j && cel && j.wersja !== cel.wersja && !A.aktywacja) { zd("w trakcie pobierania wyszła " + j.wersja); ustawCel(j); A.postep = null; gotowa = null; pobierz(); } });
+    }, W_TRAKCIE_MS);
+    if (reg) pobierz(); else SW.getRegistration().then(function (r) { obserwuj(r); if (r) pobierz(); else graj(); }, graj);
+  }
+
+  // ——— gra działa: sprawdzanie w tle, pasek ———
+  var startuj = null;
+  function graj() {
+    if (A.etap === "gra") return; A.etap = "gra"; zd("start gry " + WLASNA);
+    if (startuj) { var s = startuj; startuj = null; s(); }
+    odswiez();
+  }
+  function zglosGotowa() {
+    var pa = W.__dzPasekAktualizacji; if (!pa || !gotowa) return;
+    var w = gotowa;
+    pa.zglos(function () {
+      zd("gracz: uruchom ponownie");
+      chcePrzeladowania = true;
+      zapisz().then(function () { var x = (reg && reg.waiting) || w; try { x.postMessage("AKTUALIZUJ"); } catch (e) { /* */ } setTimeout(przeladuj, 6000); });
+    }, "⚽ Nowa wersja gry " + ((cel && cel.numer) || "") + " jest gotowa. Kariera zapisze się i wróci na ten sam ekran.");
+  }
+  function naMenu() { // gracz nie jest w karierze ani w żadnym oknie — można przeładować bez pytania
+    try { if (D.querySelector('[aria-modal="true"]')) return false; var s = W.__dzSkrzynka; if (s && s.zajety && s.zajety()) return false; } catch (e) { /* */ }
+    return W.__dzEkranGry === "menu";
+  }
+  var sprawdzanie = false, znowu = null, ponowSiec = 0;
+  function sprawdzWTle(powod) {
+    if (przeladowano || A.etap === "ekran" || !reg) return;
+    if (sprawdzanie) { znowu = powod; return; } // trwa (np. zawieszone łącze) — powtórz zaraz po nim
+    sprawdzanie = true;
+    sprawdz(powod === "powrot" ? LIMIT_MS : 10000).then(function (j) {
+      sprawdzanie = false;
+      if (znowu) { var zn = znowu; znowu = null; setTimeout(function () { sprawdzWTle(zn); }, 0); }
+      if (!j) {
+        if (reg.waiting && !gotowa) zainstalowany(reg.waiting);
+        if (!ponowSiec) ponowSiec = setTimeout(function () { ponowSiec = 0; sprawdzWTle("ponow"); }, CFG.ponowSiec || 60000); // brak odpowiedzi — znów za minutę
+        return;
+      }
+      if (j.wersja === WLASNA) return;
+      var nowyCel = !cel || cel.wersja !== j.wersja; ustawCel(j);
+      if (powod === "powrot" && naMenu() && proby(j.wersja) < 2) { zd("powrót do aplikacji w menu — aktualizacja od razu"); gotowa = null; return ekranAktualizacji(); }
+      if (nowyCel) { zd("w tle: nowa wersja " + j.wersja); if (gotowa) { gotowa = null; if (W.__dzPasekAktualizacji && W.__dzPasekAktualizacji.wycofaj) W.__dzPasekAktualizacji.wycofaj(); } A.postep = null; }
+      if (nowyCel || !gotowa) pobierz(); // także ponowienie wcześniej nieudanego pobierania (pobierz nie przerywa trwającej instalacji celu)
+      odswiez();
+    });
+  }
+
+  /** Wołane przez ładowanie index.html zamiast startu gry: decyduje, czy najpierw aktualizacja. */
+  A.start = function (f) {
+    startuj = f;
+    if (!SW || !SW.controller || !SW.getRegistration) { A.etap = "pierwsza"; zd("bez service workera — zwykły start"); var s = startuj; startuj = null; A.etap = "gra"; s(); return; }
+    A.etap = "sprawdzanie"; var t0 = Date.now();
+    var limit = setTimeout(function () { if (A.etap === "sprawdzanie") { zd("limit sprawdzenia " + LIMIT_MS + " ms — start obecnej wersji"); graj(); } }, LIMIT_MS);
+    Promise.all([sprawdz(LIMIT_MS), SW.getRegistration().catch(function () { return null; })]).then(function (x) {
+      var j = x[0]; obserwuj(x[1]);
+      if (j && j.wersja !== WLASNA) ustawCel(j);
+      if (A.etap !== "sprawdzanie") { if (cel && reg) { A.postep = null; pobierz(); } return; } // za późno — pobieranie w tle, pasek w grze
+      A.sprawdzenieMs = Date.now() - t0;
+      if (cel && proby(cel.wersja) < 2) { clearTimeout(limit); return ekranAktualizacji(); }
+      if (!j && reg && reg.waiting) { // offline, ale nowa wersja pobrała się wcześniej w tle — włącz ją od razu
+        var w = reg.waiting;
+        return wersjaWorkera(w).then(function (v) {
+          if (A.etap !== "sprawdzanie") return;
+          clearTimeout(limit);
+          if ((v && v.wersja === WLASNA) || proby((v && v.wersja) || "?") >= 2) return graj();
+          if (v) cel = A.cel = { wersja: v.wersja, numer: v.numer };
+          gotowa = w; A.etap = "ekran"; ekran(); odswiez(); aktywuj(w);
+        });
+      }
+      clearTimeout(limit); graj();
+      if (cel && reg) pobierz(); // zbyt wiele prób przejścia (pętla?) — gra w obecnej, nowa w tle
+    });
+  };
+  /** Po rejestracji service workera (index.html, „load”): sprawdzanie w tle i przy powrocie do aplikacji. */
+  A.poStarcie = function (r) {
+    obserwuj(r);
+    if (cel && A.etap === "gra" && !gotowa && !r.installing) pobierz();
+    setTimeout(function () { sprawdzWTle("start"); }, PIERWSZE_MS);
+    setInterval(function () { if (D.visibilityState !== "hidden") sprawdzWTle("okresowo"); }, W_TLE_MS);
+    D.addEventListener("visibilitychange", function () { if (D.visibilityState === "visible") sprawdzWTle("powrot"); });
+    W.addEventListener("online", function () { sprawdzWTle("online"); });
+  };
+  A.sprawdzTeraz = sprawdzWTle; // testy
 })();
 </script>
 <script>
@@ -132,7 +463,7 @@
     // pobierane fetch() z licznikiem bajtów („Pobieranie aktualizacji X / Y MB”), zapisywane w pamięci podręcznej (ta sama co
     // service workera) i dopiero potem wstawiane jako <script src> po kolei — drugie zapytanie trafia w pamięć, nie w sieć.
     // Przycisk naprawy: dopiero gdy pobieranie STOI (25 s bez bajtów) albo gra nie wystartowała 20 s po wczytaniu skryptów.
-    var L = window.__dzLadowanie = { skrypty: [["./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js",3751],["./_expo/static/js/web/index-bc2982b31ec7ed92.js",18092622]], bajty: 0, gotowe: false, ostatni: Date.now(), t0: Date.now(), ab: null };
+    var L = window.__dzLadowanie = { skrypty: [["./_expo/static/js/web/__expo-metro-runtime-481f1cd0980a953b.js",3751],["./_expo/static/js/web/index-4bb102da2983e989.js",18206725]], bajty: 0, gotowe: false, ostatni: Date.now(), t0: Date.now(), ab: null };
     var MB = function (b) { return (b / 1048576).toFixed(1).replace(".", ","); };
     var RAZEM = L.skrypty.reduce(function (a, s) { return a + s[1]; }, 0);
     var aktualizacja = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
@@ -150,7 +481,7 @@
         w.textContent = "Wolne połączenie — to może potrwać" + (zost > 0 ? " ok. " + zost + " min" : " kilka minut") + ". Gra uruchomi się sama, nie zamykaj jej."; }
       if (Date.now() - L.ostatni > 25000) pokazNaprawe();
     }
-    var tik = setInterval(function () { pokazPostep(); if (L.gotowe || !start.isConnected) clearInterval(tik); else if (Date.now() - L.t0 > 4000) znacznik(true); }, 1000);
+    function tykaj() { var tik = setInterval(function () { pokazPostep(); if (L.gotowe || !start.isConnected) clearInterval(tik); else if (Date.now() - L.t0 > 4000) znacznik(true); }, 1000); }
     function pobierz(u, ponow) { // już w pamięci (zwykły start) — bez czytania 18 MB do pamięci strony
       var bez = function () { return pobierzSiec(u, ponow); };
       if (ponow || !window.caches || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return bez();
@@ -183,7 +514,10 @@
       });
     }
     L.laduj = laduj;
-    if (window.fetch && window.Promise && window.Blob) laduj(false); else wstaw(0);
+    // punkt 44: zanim gra wystartuje, scripts/paczka/aktualizacja.js sprawdza (maks. 3,5 s), czy na serwerze nie ma nowszej wersji —
+    // jeśli jest, najpierw ją pobiera (ekran z postępem) i uruchamia już nową; inaczej (także offline) start od razu
+    function startuj() { L.t0 = Date.now(); tykaj(); if (window.fetch && window.Promise && window.Blob) laduj(false); else wstaw(0); }
+    if (window.__dzAktualizacja && window.__dzAktualizacja.start) window.__dzAktualizacja.start(startuj); else startuj();
     // NAPRAW (1.6.4): nie wyrzuca działającej pamięci gry. 1) pobieranie stoi → ponów je od razu (bez przeładowania, z postępem);
     // 2) skrypty są, a gra nie startuje → usuń z pamięci tylko skrypty startowe tej wersji (mogły się uszkodzić), wyrejestruj service
     //    workera (strona pójdzie prosto do sieci) i przeładuj; 3) dopiero trzecia próba w tej sesji czyści całą pamięć jak dawniej.
@@ -203,52 +537,21 @@
     var obs = new MutationObserver(function () { if (document.getElementById("root").children.length) { start.remove(); obs.disconnect(); znacznik(false); try { sessionStorage.removeItem("dzNaprawa"); } catch (e) { /* */ } } });
     obs.observe(document.getElementById("root"), { childList: true });
     if (!("serviceWorker" in navigator)) return;
-    var chcePrzeladowania = false, bylKontroler = !!navigator.serviceWorker.controller;
     // herby i portrety do pracy bez internetu: service worker dociąga je w tle, gdy gra już działa (i przy każdym powrocie do gry)
     // 1.19: porządki w pamięci plików po aktualizacji (dawniej w aktywacji service workera — blokowały przyciski po „Uruchom ponownie”)
     function porzadki() { if (start.isConnected) return; navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage("PORZADKI"); }).catch(function () {}); }
     function dociagnij() { var c = navigator.connection; if (start.isConnected || (c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "")))) return; navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage("DOCIAGNIJ"); }).catch(function () {}); } // 1.6.4: paczki offline (ok. 90 MB) nie w trakcie startu i nie na wolnym łączu
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").then(function (reg) {
-        function pokaz(w) {
-          // pasek pokaże się dopiero na zwykłym ekranie (nie w meczu/konferencji/rozmowie) i przez 1,5 s nie przyjmie tapnięcia;
-          // po „Uruchom ponownie”: najpierw zapis kariery (App: window.__dzPrzedPrzeladowaniem, src/ui/stabilnosc/wznowienie.ts),
-          // potem aktywacja nowej wersji
-          window.__dzPasekAktualizacji.zglos(function () {
-            chcePrzeladowania = true;
-            var z = window.__dzPrzedPrzeladowaniem; var p = z ? Promise.resolve().then(z).catch(function () {}) : Promise.resolve();
-            p.then(function () { if (reg.waiting) reg.waiting.postMessage("AKTUALIZUJ"); else w.postMessage("AKTUALIZUJ"); setTimeout(function () { if (!przeladowano) { przeladowano = true; location.reload(); } }, 6000); });
-          });
-        }
-        if (reg.waiting && navigator.serviceWorker.controller) pokaz(reg.waiting);
-        reg.addEventListener("updatefound", function () {
-          var w = reg.installing; if (!w) return;
-          w.addEventListener("statechange", function () { if (w.state === "installed" && navigator.serviceWorker.controller) pokaz(w); });
-        });
-        // sprawdzaj aktualizacje przy powrocie do gry (np. po włączeniu internetu)
-        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { reg.update().catch(function () {}); dociagnij(); } });
-        window.addEventListener("online", function () { reg.update().catch(function () {}); dociagnij(); });
+        // punkt 44: nowe wersje wykrywa scripts/paczka/aktualizacja.js (wersja-gry.json przy starcie, przy powrocie do gry, co 15 min);
+        // w trakcie gry pasek pokazuje postęp pobierania, a „Uruchom ponownie” dopiero, gdy NAJNOWSZA wersja jest cała w pamięci
+        if (window.__dzAktualizacja && window.__dzAktualizacja.poStarcie) window.__dzAktualizacja.poStarcie(reg);
+        document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") dociagnij(); });
+        window.addEventListener("online", dociagnij);
         setTimeout(dociagnij, 15000); setTimeout(dociagnij, 60000); setTimeout(porzadki, 20000); setTimeout(porzadki, 90000);
       }).catch(function () {});
-      // pierwsza instalacja przejmuje stronę bez przeładowania (inaczej gra restartowałaby się w trakcie pierwszej rozgrywki).
-      // Przeładowanie TYLKO na życzenie gracza (przycisk „Uruchom ponownie”). Zmiana kontrolera z innego powodu (aktualizacja
-      // wywołana w drugiej karcie / w Safari obok PWA) nie restartuje gry w trakcie kariery — stara wersja gra dalej,
-      // a nowa włączy się przy następnym otwarciu (pasek informuje).
-      var przeladowano = false;
-      navigator.serviceWorker.addEventListener("controllerchange", function () {
-        if (przeladowano) return;
-        if (chcePrzeladowania) { przeladowano = true; location.reload(); return; }
-        if (bylKontroler) {
-          window.__dzPasekAktualizacji.zglos(function () {
-            var z = window.__dzPrzedPrzeladowaniem;
-            (z ? Promise.resolve().then(z).catch(function () {}) : Promise.resolve()).then(function () { przeladowano = true; location.reload(); });
-          });
-        }
-        bylKontroler = true;
-      });
     });
   })();
 </script>
-<script>window.__WERSJA = "271c6a"; window.__WERSJA_NUMER = "2.1.1";</script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "numer": "2.1.3",
   "data": "17.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Nowy ekran aktualizacji w stylu gry: noc meczowa z jupiterami i murawą, duży numer wersji, złoty pasek z toczącą się piłką, procenty, MB i szacowany czas",
     "Pasek nowej wersji w trakcie gry wygląda jak menu gry — piłka, procent i złoty przycisk „Uruchom ponownie”",
@@ -44,6 +44,43 @@
     "Mapa oznaczeń strojów A–E: Polska, ZPN, puchary europejskie, reprezentacje i ligi świata — naszywki i zasady napisów w jednym miejscu."
   ],
   "historia": [
+    {
+      "numer": "2.1.2",
+      "data": "17.12.2026",
+      "coNowego": [
+        "Aktualizacja jednym zamachem: po otwarciu gry od razu pobiera się najnowsza wersja, nawet po kilku łatkach naraz — bez ciągłego „Uruchom ponownie”",
+        "Ekran startowy pokazuje, do jakiej wersji się aktualizujesz i ile już pobrano (MB i procenty), a potem gra sama się uruchamia",
+        "Łatka wydana w trakcie gry: pasek u góry pokazuje postęp, a „Uruchom ponownie” pojawia się raz, dopiero gdy wszystko jest gotowe",
+        "Bez internetu albo przy bardzo słabym łączu gra startuje w obecnej wersji, a nowa dokończy się przy następnym uruchomieniu",
+        "Karuzela trenerska: zwolniony trener AI zostawia klub trenerowi tymczasowemu, a każdy trener ma swój styl i ulubioną formację",
+        "Raport skauta mówi teraz także o trenerze rywala — jak lubi grać i czego się spodziewać",
+        "Na wyższych poziomach trudności rywal dobiera taktykę pod Twoją drużynę",
+        "Rozstanie za porozumieniem i czas bez pracy: oferty klubów przychodzą do Ciebie, a wypoczęty trener w nowym klubie zaczyna z nowymi pomysłami (lepsze morale szatni, więcej cierpliwości zarządu)",
+        "Zaufanie kibiców wraca do równowagi zamiast przyklejać się do 0 albo 100 — pasek na pulpicie wyjaśnia, skąd bierze się nastrój trybun",
+        "Sondaże wśród kibiców przed ważnymi decyzjami klubu",
+        "Pensje pokazujemy i negocjujemy miesięcznie (zł/mies.) — stare zapisy przeliczają się same",
+        "Akademia: przyjęcia nowych chłopaków i zgody na grę 14- i 15-latków w seniorach (rodzice, lekarz)",
+        "Wypożyczenia z gwarancją minut i raportami; przerwanie wypożyczenia ma swoje warunki",
+        "Limit zawodników spoza UE egzekwowany zależnie od szczebla; wycofanie drużyny oznacza karę i degradację",
+        "Bramkarze mają na rzepie rękawic nazwisko, imię albo inicjały (czasem z numerem).",
+        "Krwawiąca rana: zawodnik schodzi, wraca w zapasowej koszulce z tym samym numerem.",
+        "W niższych ligach zapasowa koszulka jest czysta — numer nakleja się z taśmy.",
+        "Po ranie głowy wraca z opaską, po rozciętym łuku — z plastrem.",
+        "Puchary europejskie i kadry: sztab nosi imienne akredytacje na smyczy (funkcja, strefy, numer).",
+        "Lekarz i fizjoterapeuta też mają akredytację — w kolorze służby medycznej.",
+        "Kamizelka GPS pod koszulką: widać moduł na plecach na treningu, w szatni i w meczach wyższych lig.",
+        "W szatni stoi skrzynia ładująca moduły GPS (tylko w klubach z systemem GPS).",
+        "Wyjście z tunelu: kadry w bluzach hymnowych, w chłodzie także drużyny w pucharach.",
+        "Bluzy i kurtki zdejmują po hymnie, a gdy hymnu nie ma — przy powitaniu.",
+        "W mrozie część zawodników gra w czarnej czapce zimowej — zależnie od nawyku.",
+        "Zmarzluchy zakładają rękawiczki już w chłodzie, twardziele grają w krótkim rękawie.",
+        "Lajkry zawsze w kolorze spodenek, koszulka termiczna zawsze w kolorze koszulki.",
+        "Szybki mecz nie pokazuje już samouczka kariery nad boiskiem.",
+        "Dłonie: rękaw marynarki i kurtki sztabu domyka się równo na nadgarstku — ręka nie wygląda na uciętą.",
+        "Rękawice (bramkarskie i zimowe) bez termo: skóra przedramienia nie wchodzi już zębami w mankiet.",
+        "Akredytacja wisi na mostku przed marynarką, a nie w niej."
+      ]
+    },
     {
       "numer": "2.1.1",
       "data": "17.12.2026",

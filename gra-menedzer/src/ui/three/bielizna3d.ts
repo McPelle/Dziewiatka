@@ -131,7 +131,7 @@ export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: TH
     Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT });
     // rękaw odstaje od ramienia przy brzegu (grubość, luz) — tylko na rękawie, przy krótkim rękawie
     vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamie(position, rr, aa); if (rr < 0.11) transformed += objectNormal * ${ODSTEP_REKAWA} * smoothstep(-0.06, 0.0, tt - bzBrzeg(aa)); }`); // 1.6.6: 3 mm — rękaw odstaje od przylegającego termo (1.6.3: 2 mm; wnętrze rękawa = lamówka, bez czarnej szpary)
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uBzK;\n${GLSL_RAMIE}`);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uBzK;\n${sh.vertexShader.includes("float bzRamie(") ? "" : GLSL_RAMIE}`);
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_SZYJA}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
 float bzD = 1.0;
@@ -345,7 +345,9 @@ export interface BieliznaPostaci { lajkry?: string; ciecie: number; termo?: stri
 export function domknijNadgarstek(mat: THREE.Material) {
   if (mat.userData.nadgarstek || mat.userData.termo || mat.userData.rekawice) return; mat.userData.nadgarstek = true;
   lancuch(mat, "nadg1", (sh) => {
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${GLSL_RAMIE}`).replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed = bzNadgarstek(transformed);");
+    // 2.1.2: materiał rękawa (hakKoszulki) ma już funkcje ramienia — drugi raz = „function already has a body” i shader się nie kompiluje
+    const ma = sh.vertexShader.includes("float bzRamie(");
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", ma ? "#include <common>" : `#include <common>\n${GLSL_RAMIE}`).replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed = bzNadgarstek(transformed);");
   });
 }
 /** Po nałożeniu twarzy i jednolitej skóry: lajkry (krótkie) i termo przy szyi na materiale siatki „Skora”. */
