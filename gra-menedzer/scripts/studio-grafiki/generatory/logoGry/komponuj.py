@@ -314,10 +314,9 @@ def wepnij_ramke(w, herb_png, kat_tla):
     zapisz_png(skaluj(pelna, 512), os.path.join(IK, "ikona9-512.png"))
     zapisz_png(skaluj(pelna, 180), os.path.join(IK, "ikona9-180.png"))
     zapisz_png(pelna, os.path.join(A, "icon.png"), 256)
-    zapisz_png(skaluj(pelna, 512), os.path.join(A, "android-icon-background.png"), 256)
-    Image.new("RGBA", (512, 512), (0, 0, 0, 0)).save(os.path.join(A, "android-icon-foreground.png"), optimize=True)
+    # 1.19: Android (adaptacyjna i „maskable” PWA) ma własną ikonę z aluminiową ramką — ikonaAndroid.py (po zmianie herbu uruchom ją ponownie)
     open(os.path.join(IK, "wersja.txt"), "w").write(f"4 ramka {w - 4}\n")
-    for f in ("ikona/ikona9-1024.png", "ikona/ikona9-512.png", "ikona/ikona9-180.png", "icon.png", "android-icon-background.png"):
+    for f in ("ikona/ikona9-1024.png", "ikona/ikona9-512.png", "ikona/ikona9-180.png", "icon.png"):
         print(f"{f:34s} {os.path.getsize(os.path.join(A, f)) // 1024:5d} kB")
 
 

@@ -78,7 +78,9 @@ function przerob(f, startowy) {
   js = js.replace(/(["'`])\/_expo\/static\/js\/web\//g, `$1${JS_URL}`);
   js = js.replace(/(["'`])(\/assets\/[^"'`]+?\.png)\1/g, (m, q, p) => (zmianyAssetow.has(p) ? q + "." + zmianyAssetow.get(p) + q : q + "." + p + q));
   js = js.replace(/(["'`])\/assets\//g, "$1./assets/");
-  if (startowy) js = js.replace(/(["'`])data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]{4096,})\1/g, (m, q, typ, b64) => {
+  // 1.19: także części leniwe z pulą obrazów (≥ 100 osadzonych — pula portretów wypadła z paczki startowej razem z ekranami kariery)
+  const pula = !startowy && (js.match(/data:image\/(webp|png|jpeg);base64,/g)?.length ?? 0) >= 100;
+  if (startowy || pula) js = js.replace(/(["'`])data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]{4096,})\1/g, (m, q, typ, b64) => {
     const b = Buffer.from(b64, "base64"); const nazwa = `assets/osadzone/${sha(b)}.${typ === "jpeg" ? "jpg" : typ}`;
     writeFileSync(join(OUT, nazwa), b); osadzone++; osadzoneB += b64.length;
     return `${q}./${nazwa}${q}`;
