@@ -8,6 +8,7 @@
 //   zamknięcie (co dalej: termin, podpis, telefon).
 // Gotowy tekst przechodzi przez rejestr (rejestr.tekstRozmowy) — strażnik unikalności w zapisie gry: nic się nie powtarza.
 // Teksty bez źródeł (bezZrodel) — przepisy objaśnia ekran zasad, nie rozmowa.
+import { zlMies } from "../przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { przyNowejGrze } from "../resetModulow";
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { Generator, PamiecFraz, popraw, type Gramatyka, type WartoscSlotu } from "./gramatyka";
@@ -388,7 +389,7 @@ function sloty(s: StanGry, d: DaneKontraktu, rozm: Osoba | null, adr: { imie?: s
   if (d.kwota != null && d.kwota > 0) { sl.kwota = zl(d.kwota); sl.kwotaUcho = kwotaUcho(d.kwota); sl.kwotaRzedu = d.kwota >= 10_000 ? kwotaUcho(d.kwota).replace(/^ok\. /, "rzędu ") : d.kwota >= 1000 ? "kilku tysięcy złotych" : "kilkuset złotych"; }
   else if (d.kwota === 0) { sl.kwotaUcho = "bez kwoty odstępnego"; }
   if (d.prog) sl.prog = zl(d.prog);
-  if (d.pensja != null) { sl.pensja = zl(d.pensja); sl.pensjaTxt = d.pensja > 0 ? `${zl(d.pensja)} za kolejkę` : "status amatora, zwrot kosztów"; }
+  if (d.pensja != null) { const pzK = typeof d.klub === "object" ? d.klub?.poziom : undefined; sl.pensja = d.pensja > 0 ? zlMies(s, d.pensja, pzK) : zl(0); sl.pensjaTxt = d.pensja > 0 ? zlMies(s, d.pensja, pzK) : "status amatora, zwrot kosztów"; } // punkt 43 (#19): umowy miesięczne
   if (d.lata) { sl.lataTxt = odm(d.lata, "sezon", "sezony", "sezonów"); }
   if (d.premia) sl.premia = zl(d.premia);
   if (d.klauzula) sl.klauzula = zl(d.klauzula);

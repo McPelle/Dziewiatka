@@ -1,4 +1,5 @@
 import { imieINazwisko } from "../engine/odmiana";
+import { zlMies, naMiesiac, zMiesiecznej, krokMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
@@ -60,8 +61,8 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
       )}
       {aktywna && n.etap === "zawodnik" && w && (czeka || !n.propozycja) && (
         <View style={{ marginTop: 6, backgroundColor: K.karta2, borderRadius: 8, padding: 8 }}>
-          <Text style={[st.maly, { fontWeight: "800" }]}>Oczekiwania: {zl(w0!.pensja)}/kol. · {w0!.lata} sez. · rola: {ROLA_NAZWA[w0!.rola]}</Text>
-          {n.przedluzenie && <Text style={[st.maly, { marginTop: 2 }]}>Obecna umowa: {zl(z.pensja)}/kol. do {z.kontraktDo}{z.klauzula ? ` · klauzula ${zl(z.klauzula)}` : ""}{z.opcjaKlubu ? " · opcja klubu +1 rok" : ""}</Text>}
+          <Text style={[st.maly, { fontWeight: "800" }]}>Oczekiwania: {zlMies(s, w0!.pensja)} · {w0!.lata} sez. · rola: {ROLA_NAZWA[w0!.rola]}</Text>
+          {n.przedluzenie && <Text style={[st.maly, { marginTop: 2 }]}>Obecna umowa: {zlMies(s, z.pensja)} do {z.kontraktDo}{z.klauzula ? ` · klauzula ${zl(z.klauzula)}` : ""}{z.opcjaKlubu ? " · opcja klubu +1 rok" : ""}</Text>}
           {z.agent && <Text style={[st.maly, { marginTop: 2 }]}>🕴 Prowizja agenta przy tej propozycji: ok. {zl(prowizjaSzac(z, w))} (płaci klub przy podpisie)</Text>}
           {umowaZaMeczDostepna(s) && (
             <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
@@ -72,7 +73,7 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
           {w.zaMecz
             ? <><Step et="Stawka za rozegrany mecz (zł)" v={w.zaMecz} set={(x) => setW({ ...w, zaMecz: Math.max(10, x) })} krok={Math.max(10, krokP)} />
                 <Text style={[st.maly, { fontSize: 10.5 }]}>Bez stałej pensji — klub płaci tylko za mecze, w których zawodnik zagrał. Każde wynagrodzenie (także za mecz) oznacza, że zawodnik nie jest już amatorem: potrzebna pisemna umowa. Zawodnik przelicza stawkę na spodziewane występy wg obiecanej roli.</Text></>
-            : <Step et="Pensja (zł/kolejkę)" v={w.pensja} set={(x) => setW({ ...w, pensja: x })} krok={krokP} />}
+            : <Step et="Pensja (zł/mies.)" v={naMiesiac(s, w.pensja)} set={(x) => setW({ ...w, pensja: zMiesiecznej(s, x) })} krok={krokMies(naMiesiac(s, w0?.pensja ?? 0))} />}
           <Step et="Premia za podpis" v={w.premia} set={(x) => setW({ ...w, premia: x })} krok={Math.max(100, krokP * 4)} />
           <Step et="Premia za gola" v={w.bonusGol} set={(x) => setW({ ...w, bonusGol: x })} krok={Math.max(50, krokP)} />
           <Step et="Premia za występ" v={w.bonusMecz} set={(x) => setW({ ...w, bonusMecz: x })} krok={Math.max(10, Math.round(krokP / 2))} />

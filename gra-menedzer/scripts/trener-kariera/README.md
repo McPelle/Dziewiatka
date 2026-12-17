@@ -9,9 +9,3 @@ Silnik: `src/engine/karuzelaTrenerska/` (README tam). Wszystko ciężkie urucham
 | `npx tsx scripts/trener-kariera/szybki.ts [--szczebel B] [--typ rezygnacja] [--tygodnie 4]` | mała próbka: kilkadziesiąt dni, rozstanie, kilka tygodni przerwy, nowy klub, skaut |
 | `npx tsx scripts/trener-kariera/zapis.ts <katalog> [--poziom 4]` | zapisy `zatrudniony.json` i `bez_pracy.json` do zrzutów |
 | `node scripts/trener-kariera/zrzuty.mjs <wyjście> --katalog <build szybki.sh> --zapisy <katalog>` | iPhone/Pixel, DPR 2: karta „Rozstanie z klubem”, Scouting → „Trener rywala”, panel „Trener bez klubu” strona po stronie + `pomiar.json` |
-
-## Stan w repozytorium (łatka 1.19, punkt 38)
-
-Testery przeniesione z kopii lokalnej (wcześniej tylko na dysku, bez gałęzi). Moduł silnika, który sprawdzają
-(`src/engine/karuzelaTrenerska/` oraz haki w `dzien.ts` i panele UI), też był tylko lokalnie i **nie ma go jeszcze w gałęzi gry** —
-do czasu jego dołączenia tester kończy się kodem 3 z komunikatem „LUKA”.

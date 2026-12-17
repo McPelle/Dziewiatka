@@ -2,6 +2,7 @@
 // ds/ekrany NaglowekZakladki (barwy klubu, kafel ikony, nadtytuł wersalikami, tytuł, pasek 2–4 liczb). Tu TYLKO dane
 // (czysta funkcja bez react-native — sprawdza ją tester parytetu, sekcja 25); rysuje KarieraZawodnika.tsx.
 // Liczby wyłącznie z silnika wspólnego dla obu trybów (karieraZawodnika/selektory, kontrakty, rozglos) — bez własnych reguł.
+import { naMiesiac } from "../../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import type { StanGry } from "../../engine/types";
 import { profilZawodnika, decyzjaTrenera, statystykiSezonu, statystykiKariery, dziennikZawodnika } from "../../engine/karieraZawodnika/selektory";
 import { kzStan, mojZawodnik } from "../../engine/karieraZawodnika/wspolne";
@@ -68,7 +69,7 @@ export function belkaZakladkiZawodnika(s: StanGry, zak: ZakZawodnika): BelkaZakl
     case "kontrakt": {
       const p = portfelZawodnika(s, z.id); const of = ofertyZawodnika(s, z.id).filter((o) => !["zrealizowana", "odrzucona", "wygasla"].includes(o.etap));
       return { ...baza, podtytul: `${NAZWA_TYPU[typKontraktu(z)]} · ${klub?.nazwa ?? ""}`,
-        statystyki: [{ e: "Pensja/kol.", v: z.pensja ? kwotaSkrot(z.pensja) : "—" }, { e: "Portfel", v: kwotaSkrot(p.saldo), kolor: p.saldo < 0 ? CZERWONY : ZIELONY }, { e: "Oferty", v: of.length, kolor: of.length ? ZOLTY : undefined }, { e: "Agent", v: mandatAgenta(s, z) ? "Tak" : "Nie" }] };
+        statystyki: [{ e: "Pensja/mies.", v: z.pensja ? kwotaSkrot(naMiesiac(s, z.pensja, z.klubId ? s.kluby[z.klubId]?.poziom : undefined)) : "—" }, { e: "Portfel", v: kwotaSkrot(p.saldo), kolor: p.saldo < 0 ? CZERWONY : ZIELONY }, { e: "Oferty", v: of.length, kolor: of.length ? ZOLTY : undefined }, { e: "Agent", v: mandatAgenta(s, z) ? "Tak" : "Nie" }] };
     }
     case "media": {
       const w = widokMediow(s, z.id);

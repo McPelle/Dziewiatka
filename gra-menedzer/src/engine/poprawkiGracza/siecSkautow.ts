@@ -4,6 +4,7 @@
 // limitMisji / wyslijMisje / zakonczMisjeFiltr biorą stąd poziom i premie). Rynek kandydatów odświeża się co 4 tygodnie
 // (deterministycznie z ziarna kariery), każda osoba ma trwałe id i DNA (zapewnijDna → odwiedzOsoby: poprawki.siecSkautow,
 // poprawki.rynekSkautow). Bez importu wartości z skauting.ts (skauting importuje ten plik).
+import { zlMies } from "../przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { haszDna, zajeteDna } from "../dna";
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
 import { NARODOWOSCI } from "../../data/narodowosci";
@@ -104,7 +105,7 @@ export function zatrudnijSkauta(s: StanGry, id: string): string | null {
   if (k.kasa < start) return `Brakuje pieniędzy (na start ${start.toLocaleString("pl-PL")} zł).`;
   k.kasa -= start;
   st.siecSkautow.push({ ...sk, od: s.sezon, kontraktDo: s.sezon + 1, misje: 0, odkrycia: 0 });
-  wiadomoscP(s, `🔭 Do sieci skautów dołącza ${imieINazwisko(sk)} (${sk.region}, ${sk.specjalizacja}). Pensja ${sk.pensja.toLocaleString("pl-PL")} zł/kolejkę.`);
+  wiadomoscP(s, `🔭 Do sieci skautów dołącza ${imieINazwisko(sk)} (${sk.region}, ${sk.specjalizacja}). Pensja ${zlMies(s, sk.pensja)}.`);
   return null;
 }
 /** Zwolnienie (odprawa: 4 pensje); misja w toku zostaje przerwana. */

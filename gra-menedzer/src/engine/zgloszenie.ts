@@ -17,6 +17,7 @@
 // • kara finansowa za wycofanie: 2× opłata wpisowa (szacunek);
 // • wycofanie klubu AI w trakcie sezonu: rzadkie zdarzenie w V lidze i niżej, nie w lidze Twojej drużyny
 //   (Twój terminarz pozostaje nienaruszony).
+import { skutkiWycofania, zarejestrujDegradacje, zwolnijPoWycofaniu, powiadomOWycofaniu } from "./przepisyKadrowe/wycofanie"; // punkt 43 (#25)
 import { obsadaCentralna, szczebelPoziomu, NAZWA_SZCZEBLA, type Szczebel } from "./obsadaSedziowska";
 import { szansa, wybierz, zl } from "./losuj";
 import type { StanGry } from "./types";
@@ -115,13 +116,18 @@ export function wycofajDruzyne(s: StanGry, klubId: string, powod: string): strin
     liga.terminarz[i] = pary.filter(([a, b]) => a !== klubId && b !== klubId);
   }
   k.karaPunktowa = (k.karaPunktowa ?? 0) + 999; // ostatnie miejsce → spadek (model gry)
-  const kara = OPLATA_WPISOWA[szczebelPoziomu(s, liga.poziom)] * 2;
+  // punkt 43 (#25): kara i degradacja wg szczebla i ZPN (przepisyKadrowe/wycofanie), wykonywana przy układaniu lig nowego sezonu
+  const sk = skutkiWycofania(s, liga.poziom, klubId);
+  const kara = Math.max(sk.kara, OPLATA_WPISOWA[szczebelPoziomu(s, liga.poziom)] * 2);
   k.kasa -= kara;
   z.wycofania.push({ klubId, poziom: liga.poziom, kolejka: r, anulowane, powod });
+  zarejestrujDegradacje(s, klubId, liga.poziom, `wycofanie z rozgrywek ${liga.nazwa}`, sk.oIle);
+  const wolni = zwolnijPoWycofaniu(s, klubId);
   const skutek = anulowane
     ? `rozegrała ${rozegrane}/${wszystkie} meczów (< 50%) — wszystkie wyniki z jej udziałem anulowano`
     : `rozegrała ${rozegrane}/${wszystkie} meczów (≥ 50%) — w pozostałych spotkaniach walkowery 3:0 dla rywali`;
-  const tekst = `🚫 ${k.nazwa} wycofany z rozgrywek ${liga.nazwa} (${powod}): drużyna ${skutek}. Zajmie ostatnie miejsce i spadnie; kara ${zl(kara)}.`;
+  const tekst = `🚫 ${k.nazwa} wycofany z rozgrywek ${liga.nazwa} (${powod}): drużyna ${skutek}. Zajmie ostatnie miejsce, ${sk.opis}; kara ${zl(kara)}.`;
+  powiadomOWycofaniu(s, klubId, wolni);
   if (klubId === s.mojKlub) {
     s.zarzad = Math.max(0, s.zarzad - 30);
     s.zaufanieKibicow = Math.max(0, (s.zaufanieKibicow ?? 60) - 25);

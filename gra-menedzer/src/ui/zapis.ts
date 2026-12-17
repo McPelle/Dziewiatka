@@ -13,6 +13,7 @@ import { migrujTrening } from "../engine/generatorTreningu/stan";
 import { migrujAkademie } from "../engine/akademia";
 import { migrujPersonel } from "../engine/generatorSztabu/stan";
 import { migrujMurawe } from "../engine/murawa/gra";
+import { migrujPensjeMiesieczne } from "../engine/przepisyKadrowe/pensje"; // punkt 43
 import { wlaczWiekWgUrodzin } from "../engine/urodziny";
 import { naprawHotseat } from "../engine/hotseat";
 import { ZMIANY_NAZW_SPONSOROW } from "../engine/sezon";
@@ -357,6 +358,7 @@ function przygotuj(s: StanGry): StanGry {
   krok("sztab i personel", () => { migrujPersonel(s); }); // generatorSztabu: pełny personel klubu gracza (stare zapisy — powstaje leniwie z Klub.sztab i ludzi klubu)
   krok("rynek transferowy gracza", () => { migrujRynekTr(s); }); // rynekTransferowy: propozycje, prawa z umów, klauzule gry, raty (stare zapisy — pusty stan)
   krok("limity kadr", () => { migrujKadryLim(s); }); // kadryLimity: lista zgłoszeń gracza (wycofani) — stare zapisy: pusty stan, limity liczone z kadry
+  krok("pensje-miesieczne", () => { migrujPensjeMiesieczne(s); }); // punkt 43 (#19): teksty „zł/kol.” → „zł/mies.” (idempotentne); brakujące pola modułów ocalonych = domyślne (leniwie)
   krok("murawa", () => { migrujMurawe(s); }); // engine/murawa: stary zapis bez murawy działa (stan powstaje w pierwszym dniu), istniejący — uzupełnione pola; rejestr dla 3D
   krok("hot-seat", () => { naprawHotseat(s); }); // engine/hotseat: gra wieloosobowa — menedżerowie bez klubu odpadają, indeksy w zakresie
   krok("urodziny", () => { wlaczWiekWgUrodzin(s); }); // engine/urodziny: wiek sezonowy → wiek w dniu gry (dalej rośnie w dniu urodzin); daty urodzenia bez zmian

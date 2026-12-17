@@ -24,3 +24,7 @@ export const SZABLONY: Szablon[] = [
   klubWKlopotach, rozmowyFuzyjne,
   ...SZABLONY_UCZCIWOSCI, sekcjaKobieca,
 ];
+
+/** Szablony modułów, które same zależą od silnika sezonu (np. zaufanieKibicow → swiat → sezon): rejestrują się z własnego
+ *  index.ts, żeby rejestr nie wciągał ich przy ładowaniu (strażnik: cykl importów / TDZ). Ponowna rejestracja — bez zmian. */
+export function zarejestrujSzablon(t: Szablon): void { if (!SZABLONY.some((x) => x.id === t.id)) SZABLONY.push(t); }

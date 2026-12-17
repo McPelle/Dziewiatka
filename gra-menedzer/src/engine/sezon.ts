@@ -1,4 +1,5 @@
 import { wplywStylu } from "./kreatorMenedzera";
+import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { kronikaSezonu } from "./kronikaSwiata";
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
 import { dodajStresTrenera } from "./historiaOsob"; // 2.0.0: stres trenera gracza → generator starzenia
@@ -92,7 +93,14 @@ import { przerwaWSzatni, regeneracjaSztabu } from "./rownowaga"; // równowaga g
 import { graWRezerwachAI, kompensataPrzygotowan, mnoznikRozwojuKlubu, tygodniePrzygotowanAI } from "./rownowaga/rozwoj"; // rozwój: te same mnożniki dla wszystkich
 import { poMeczuAI } from "./rownowaga/morale";
 import { atmosferaMeczuAI } from "./rownowaga/kalendarzAI";
-import { formacjaAIPodRywala, formacjaBazowaAI } from "./rownowaga/formacjaAI"; // N33: formacja AI pod rywala
+import { formacjaKlubuAI, nastawienieKlubuAI } from "./karuzelaTrenerska/formacja"; // N33 + punkt 43: formacja AI (tożsamość trenera, pod rywala, poziom trudności)
+import { dopisekStylu, raportSkautaTrenera, tydzienTozsamosci } from "./karuzelaTrenerska/tozsamosc"; // punkt 43: tożsamość taktyczna trenerów AI
+import { zwolnienieAI, tydzienTymczasowych } from "./karuzelaTrenerska/tymczasowi"; // punkt 43: trenerzy tymczasowi klubów AI
+import { egzekwujLimitUE } from "./przepisyKadrowe/limitSpozaUe";
+import { wykonajDegradacje } from "./przepisyKadrowe/wycofanie";
+import { warunkiPrzerwania, poPrzerwaniu } from "./przepisyKadrowe/wypozyczenia"; // punkt 43 (#29): umowa wypożyczenia // punkt 43: degradacja po wycofaniu drużyny // punkt 43: egzekwowanie limitu spoza UE wg szczebla
+import { kibiceKolejka, rozliczSezonKibicow } from "./zaufanieKibicow/model"; // punkt 43: zaufanie kibiców z punktem równowagi
+import { poZmianieKlubuGracza } from "./karuzelaTrenerska/zmianaKlubu"; // punkt 43: wakat w starym klubie, koniec przerwy
 import { personelNowySezon } from "./generatorSztabu/nowySezon";
 import { przypiszTrenera, trenerzyNowySezon, zwolnijTreneraAI } from "../data/trenerzy";
 import { ludzieNowySezon, zapewnijLudziSwiata } from "./ludzieSwiata"; // łatka 1.6.7: trwali ludzie świata
@@ -650,16 +658,15 @@ export function przygotujKolejke(s: StanGry) {
 }
 
 function nastawienieAI(s: StanGry, klubId: string, rywalId: string): Nastawienie {
-  const a = s.kluby[klubId].renoma, b = s.kluby[rywalId].renoma;
-  if (a - b > 0.25) return "ofensywne";
-  if (b - a > 0.25) return "obronne";
-  return "zrownowazone";
+  return nastawienieKlubuAI(s, klubId, rywalId); // punkt 43: charakter trenera (hazardzista atakuje, asekurant się cofa, kryzys)
 }
 
 export function formacjaAI(klubId: string, s?: StanGry, rywalId?: string) {
   // N33 (łatka 1.6): z rywalem — trener AI dobiera ustawienie pod przeciwnika jak asystent AUTO gracza (rownowaga/formacjaAI,
   // liczone raz na kolejkę); bez rywala — ulubiona formacja trenera (dawna stała reguła).
-  return s && rywalId ? formacjaAIPodRywala(s, klubId, rywalId) : formacjaBazowaAI(klubId);
+  // Punkt 43 (ocalone): ulubione ustawienie = tożsamość taktyczna trenera (DNA osoby; kryzys, plan na faworyta) — przechodzi
+  // z trenerem do nowego klubu. Na rywala gracza trener dobiera ustawienie ze swojego repertuaru wg poziomu trudności.
+  return formacjaKlubuAI(s, klubId, rywalId);
 }
 
 /** Opis stylu gry rywala (do podglądu meczu): nastawienie wg formacji + mocna/słaba strona składu. */
@@ -674,7 +681,8 @@ export function stylRywala(s: StanGry, klubId: string): string {
   const atak = sr("NAP"), obrona = sr("OBR"), pom = sr("POM");
   const linie: [string, number][] = [["groźny atak", atak], ["mocna obrona", obrona], ["silny środek pola", pom]];
   const mocna = linie.sort((a, b) => b[1] - a[1])[0][0];
-  return `${nast}, ${f} · ${mocna}`;
+  let dop = ""; try { dop = ` · ${dopisekStylu(s, klubId)}`; } catch { /* tożsamość trenera */ }
+  return `${nast}, ${f} · ${mocna}${dop}`;
 }
 
 /** Scouting rywala: miejsce, forma, siła względem Twojej, gwiazda, najlepszy strzelec, formacja. */
@@ -693,7 +701,8 @@ export function scoutRywala(s: StanGry, rywalId: string) {
   const ocena = roznica > 4 ? "wyraźnie silniejszy" : roznica > 1.5 ? "silniejszy" : roznica < -4 ? "wyraźnie słabszy" : roznica < -1.5 ? "słabszy" : "wyrównany";
   return {
     nazwa: k.nazwa, pozycja: idx + 1, liczba: tab.length, pkt: row?.pkt ?? 0, m: row?.m ?? 0, bz: row?.bz ?? 0, bs: row?.bs ?? 0,
-    forma: (row?.forma ?? []).slice(-5), gwiazda, strzelec, sila, mojaSila, ocena, formacja: formacjaAI(rywalId), styl: stylRywala(s, rywalId), renoma: k.renoma, poziom: k.poziom,
+    forma: (row?.forma ?? []).slice(-5), gwiazda, strzelec, sila, mojaSila, ocena, formacja: formacjaAI(rywalId, s), styl: stylRywala(s, rywalId), renoma: k.renoma, poziom: k.poziom,
+    trener: (() => { try { return raportSkautaTrenera(s, rywalId); } catch { return []; } })(), // punkt 43: trener rywala (tożsamość, tymczasowy, zmiana na ławce)
   };
 }
 
@@ -1178,11 +1187,16 @@ export function zagrajKolejke(s: StanGry) {
         const limit = limitSpozaUE(pM, s.sciezka, s.ligi[pM - 1]?.nazwa);
         if (ileSpozaUE(s, skladMoj, pM) > limit) {
           const uSiebie = dom === s.mojKlub;
-          const w = { dom, gosc, gd: uSiebie ? 0 : 3, gg: uSiebie ? 3 : 0, zdarzenia: [], walkower: true };
-          s.ostatnieOceny = [];
-          po_meczu(s, uSiebie, w.gd, w.gg, dom, gosc);
-          wiadomosc(s, `Walkower 0:3 — za dużo zawodników spoza UE w składzie (limit ${limit} wg przepisów PZPN).`);
-          return w;
+          // punkt 43 (#21): egzekwowanie wg szczebla — centralnie weryfikacja automatyczna, IV liga i okręgówka: Wydział Gier
+          // przy weryfikacji protokołu, klasy A–C: tylko po proteście rywala
+          const e = egzekwujLimitUE(s, pM, skladMoj, uSiebie ? gosc : dom, uSiebie);
+          wiadomosc(s, e.tekst);
+          if (e.walkower) {
+            const w = { dom, gosc, gd: uSiebie ? 0 : 3, gg: uSiebie ? 3 : 0, zdarzenia: [], walkower: true };
+            s.ostatnieOceny = [];
+            po_meczu(s, uSiebie, w.gd, w.gg, dom, gosc);
+            return w;
+          }
         }
       }
       const derbyNazwa = jestDerby(s, dom, gosc);
@@ -1554,6 +1568,7 @@ export function zagrajKolejke(s: StanGry) {
 
 /** Karuzela trenerska: kluby AI ze słabymi wynikami (znacznie poniżej oczekiwań wg renomy) zwalniają trenera w trakcie sezonu. */
 export function trenerzyWTrakcie(s: StanGry) {
+  try { tydzienTymczasowych(s); tydzienTozsamosci(s); } catch (e) { if (typeof console !== "undefined") console.warn("karuzelaTrenerska:", e); } // punkt 43: tymczasowi (licencje, 60 dni) i zmiany stylu rywali
   const mL = mojaLiga(s);
   let zwolnien = 0; // limit na kolejkę, by nie zasypać wiadomości
   for (const liga of s.ligi) {
@@ -1579,15 +1594,11 @@ export function trenerzyWTrakcie(s: StanGry) {
       if (klub.trenerOd != null && klub.trenerOd >= s.sezon && frac < 0.6) continue;
       const szansaZwol = 0.04 + Math.min(0.12, rozczarowanie * 0.02); // im większe rozczarowanie, tym bardziej gorąca posada
       if (!szansa(szansaZwol)) continue;
-      const staryImie = `${klub.trenerImie ?? ""} ${klub.trenerNazwisko ?? ""}`.trim();
-      const nast = zwolnijTreneraAI(s, klub);
+      // punkt 43 (#18): okres tymczasowy (asystent, trener rezerw / U-19…) z realiami licencyjnymi albo od razu następca
+      const tekst = zwolnienieAI(s, klub, rank);
       zwolnien++;
       // wiadomość tylko dla Twojej ligi i czołowych szczebli (reszta cicho, by nie spamować)
-      if (liga === mL || klub.poziom <= 2) {
-        // #173 w niższych ligach często drużynę do końca rundy prowadzi tymczasowo asystent / grający trener
-        const tymcz = klub.poziom >= 4 && szansa(0.35);
-        wiadomosc(s, tymcz ? `🔴 ${klub.nazwa} rozstaje się z trenerem (${staryImie}) — ${rank}. miejsce. Do końca rundy drużynę tymczasowo poprowadzi ${imieINazwisko(nast)} (dotychczasowy asystent), zarząd szuka następcy z licencją wymaganą przez ${klub.poziom <= 4 ? "PZPN" : "ZPN"}.` : `🔴 ${klub.nazwa} ${czTer(klub.nazwa, "zwalnia", "zwalniają")} trenera (${staryImie}) po słabych wynikach — ${rank}. miejsce. Następca: ${imieINazwisko(nast)}.`);
-      }
+      if (liga === mL || klub.poziom <= 2) wiadomosc(s, tekst);
       if (zwolnien >= 2) return; // maks. 2 zwolnienia na kolejkę w całym świecie
     }
   }
@@ -1789,7 +1800,9 @@ function tydzien(s: StanGry) {
   // Morale Twojej kadry: gra/ławka, ostatni wynik, pensja vs żądanie, ambicja (overqualified).
   const wyn = mojaLiga(s).wyniki[s.kolejka]?.find((w) => w.dom === s.mojKlub || w.gosc === s.mojKlub);
   const wynikMoralny = wyn ? ((wyn.dom === s.mojKlub ? wyn.gd : wyn.gg) - (wyn.dom === s.mojKlub ? wyn.gg : wyn.gd)) : 0;
-  if (wyn) s.zaufanieKibicow = Math.max(0, Math.min(100, (s.zaufanieKibicow ?? 60) + (wynikMoralny > 0 ? 3 + Math.min(2, wynikMoralny) : wynikMoralny < 0 ? -3 : 0)));
+  // punkt 43 (zaufanieKibicow): wynik działa przez niespodziankę względem oczekiwań (siła rywala, boisko, derby) i wygasa ku
+  // punktowi równowagi — zamiast stałego ±3 bez wygaszania (zaufanie przyklejało się do 100 albo spadało do kilku punktów)
+  if (wyn) { try { kibiceKolejka(s, wyn); } catch (e) { if (typeof console !== "undefined") console.warn("zaufanieKibicow:", e); } }
   // Rada kibiców: przy bardzo niskim zaufaniu trybuny protestują (transparenty, bojkot) — psują atmosferę i naciskają na zarząd.
   if ((s.zaufanieKibicow ?? 60) < 18 && szansa(0.5)) {
     for (const id of moj.zawodnicy) { const z = s.zawodnicy[id]; if (z) z.morale = Math.max(0, z.morale - 2); }
@@ -2737,6 +2750,7 @@ function nowySezonWlasciwy(s: StanGry) {
     if (obcy.length && s.kluby[s.mojKlub].poziom >= i + 1 && s.kluby[s.mojKlub].poziom <= i + 2)
       wiadomosc(s, `🗺 Spadek z ${dopLigi(nazwaG)}: ${obcy.map((id) => s.kluby[id].nazwa).join(", ")} — trafiają do lig swoich województw/podokręgów (nie do ${dopLigi(nazwaD)}).`);
   }
+  try { for (const t of wykonajDegradacje(s, nowe, tabele)) wiadomosc(s, t); } catch (e) { if (typeof console !== "undefined") console.warn("przepisyKadrowe:", e); } // punkt 43 (#25): degradacja o dwie klasy po wycofaniu (łańcuch uzupełnień)
   const nadmiarOst: string[] = []; // drużyny usunięte z przepełnionej najniższej grupy — wydział gier przydziela je niżej (przenieśNadmiar)
   // Najniższa liga: po awansach uzupełniamy ją nowymi zgłoszeniami z regionu (nowe kluby / spadkowicze z klasy C),
   // a nadmiar (gdy z góry przybyło więcej) — spada do klasy C (poza symulacją).
@@ -3005,6 +3019,15 @@ function nowySezonWlasciwy(s: StanGry) {
   else start = 58; // utrzymanie/górna połowa osiągnięte
   zarzadPrzedOcena = s.zarzad; // ocena końcowa: fatalny sezon (zaufanie bliskie zera) = zwolnienie mimo nowego „otwarcia"
   s.zarzad = Math.round(s.zarzad * 0.25 + start * 0.75);
+
+  // punkt 43 (zaufanieKibicow): rozliczenie sezonu względem celu — zostaje w pamięci kibiców na jesień
+  try {
+    const benK = s.historia.length >= 2 && s.historia[s.historia.length - 2].wynik === "awans";
+    const celOk = wynik === "mistrz" || wynik === "awans" || (s.cel === CEL_PUCHARY ? mojeMiejsce <= 4 : s.cel !== "Awans" && wynik !== "spadek" && !(mojeMiejsce > (progCeluMiejsca(s.cel) ?? 99)));
+    const stanK = (wynik === "mistrz" || wynik === "awans") && s.cel !== "Awans" ? "przekroczony" : celOk ? "spelniony" : "niespelniony";
+    const tk = rozliczSezonKibicow(s, { stan: stanK, miejsce: mojeMiejsce, n: tabMoja.length, wynik, beniaminek: benK });
+    if (tk) wiadomosc(s, tk);
+  } catch (e) { if (typeof console !== "undefined") console.warn("zaufanieKibicow:", e); }
 
   // Tożsamość lokalna: w niższych ligach (IV liga i niżej) kibice chcą „swoich" — przewaga wychowanków/miejscowych
   // podnosi zaufanie trybun, a skład zbudowany z samych najemników z daleka je obniża.
@@ -4345,7 +4368,7 @@ export function wypozyczDoSiebie(s: StanGry, zawodnikId: string): string | null 
   moj.zawodnicy.push(z.id);
   przejscieDoKlubu(s, z, moj.nazwa); zapiszTransfer(s, z, parent.nazwa, moj.nazwa, "wypozyczenie", oplata);
   nadajNumerNowemu(s, moj, z);
-  const dop = z.doplataMacierzystego ? `, ${parent.nazwa} dopłaca ${zl(z.doplataMacierzystego)}/kol. do pensji` : "";
+  const dop = z.doplataMacierzystego ? `, ${parent.nazwa} dopłaca ${zlMies(s, z.doplataMacierzystego)} do pensji` : "";
   wiadomosc(s, `Wypożyczono ${imieINazwisko(z)} ${zKlubem(parent.nazwa)} do końca sezonu${oplata ? ` (opłata ${zl(oplata)})` : ""}${dop}.`);
   return null;
 }
@@ -4388,7 +4411,7 @@ export function wypozyczDoKlubu(s: StanGry, zawodnikId: string, celId: string, p
   z.klubId = cel.id;
   uzupelnijSkladPoOdejsciu(s);
   cel.zawodnicy.push(z.id); przejscieDoKlubu(s, z, cel.nazwa); zapiszTransfer(s, z, moj.nazwa, cel.nazwa, "wypozyczenie");
-  const dop = z.doplataMacierzystego ? ` (dopłacasz ${zl(z.doplataMacierzystego)}/kol. do pensji)` : "";
+  const dop = z.doplataMacierzystego ? ` (dopłacasz ${zlMies(s, z.doplataMacierzystego)} do pensji)` : "";
   wiadomosc(s, `${imieINazwisko(z)} wypożyczony do ${dopKlubu(cel.nazwa)}${cel.poziom > moj.poziom ? " (niższa liga)" : ""} na sezon${dop} — będzie grał i się rozwijał.`);
   return null;
 }
@@ -4463,8 +4486,10 @@ export function zakonczWypozyczenieTeraz(s: StanGry, zawodnikId: string): string
   if (!oknoOtwarte(s)) return "Wypożyczenie można skrócić tylko w okienku transferowym (aneks do umowy wypożyczenia).";
   { const drugi = moje ? z.klubId : z.macierzysty; if (drugi && !zgodaNaSkrocenieWypozyczenia(s, z, drugi)) return `${s.kluby[drugi]?.nazwa ?? "Drugi klub"} nie zgadza się na skrócenie wypożyczenia — ${moje ? "zawodnik gra tam w podstawowym składzie" : "nie ma miejsca w kadrze"}.`; }
   if (moje) { const bl = blokadaZgloszenia(s, s.mojKlub, z); if (bl) return `⛔ ${bl} Zrób miejsce przed powrotem.`; }
+  const wp = warunkiPrzerwania(s, z, moje); if (wp.blokada) return wp.blokada; // punkt 43 (#29): klauzula odwołania / rekompensata, zawodnik z zagranicy
   const docelowy = moje ? s.kluby[s.mojKlub].nazwa : (z.macierzysty ? s.kluby[z.macierzysty].nazwa : "klub macierzysty");
   wrocZWypozyczenia(s, z);
+  try { poPrzerwaniu(s, zawodnikId, moje, wp.koszt); } catch { /* rozliczenie umowy wypożyczenia */ }
   if (uCiebie) { s.taktyka.sklad = s.taktyka.sklad.filter((x) => x !== z.id); if (s.kapitan === z.id) s.kapitan = null; uzupelnijSkladPoOdejsciu(s); }
   wiadomosc(s, moje
     ? `${imieINazwisko(z)} odwołany z wypożyczenia i wraca do Was.`
@@ -4600,7 +4625,7 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
   nadajNumerNowemu(s, moj, z);
   const czScheme = wolny ? `wolny transfer${premia ? `, premia ${zl(premia)}` : ""}` : raty > 1 ? `${zl(o.kwota)} w ${raty} ratach` : `za ${zl(o.kwota)}`;
   const dod = [(o.odsprzedazProc ?? 0) > 0 ? `odsprzedaż ${o.odsprzedazProc}%` : "", (o.klauzula ?? 0) > 0 ? `klauzula ${zl(o.klauzula!)}` : ""].filter(Boolean).join(", ");
-  wiadomosc(s, `✍️ Transfer dobity: ${imieINazwisko(z)} (${z.poz}) — ${czScheme}, pensja ${zl(o.pensja)}/kol., umowa do ${z.kontraktDo}${dod ? ` (${dod})` : ""}${prowizja ? `, prowizja agenta ${zl(prowizja)}` : ""}.`);
+  wiadomosc(s, `✍️ Transfer dobity: ${imieINazwisko(z)} (${z.poz}) — ${czScheme}, pensja ${zlMies(s, o.pensja)}, umowa do ${z.kontraktDo}${dod ? ` (${dod})` : ""}${prowizja ? `, prowizja agenta ${zl(prowizja)}` : ""}.`);
   return { ok: true };
 }
 
@@ -4847,7 +4872,9 @@ export function zwolnijZawodnika(s: StanGry, zawodnikId: string): string | null 
 }
 
 export function przejmijKlub(s: StanGry, klubId: string) {
+  const stary = s.mojKlub;
   rozpocznijKariere(s, klubId);
+  try { poZmianieKlubuGracza(s, stary, klubId); } catch (e) { if (typeof console !== "undefined") console.warn("karuzelaTrenerska:", e); } // punkt 43: wakat w starym klubie, trener AI nowego na rynek, koniec przerwy
 }
 
 /** Przyjęcie oferty pracy od innego klubu (gdy masz dobre wyniki) — przenosisz się i zaczynasz nowy rozdział. */

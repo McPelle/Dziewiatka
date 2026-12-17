@@ -1,4 +1,5 @@
 import { wiekOsoby } from "./wiekOsoby";
+import { zlMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { TekstZIkona } from "./Ikona";
 import { NaglowekArkusza } from "./ds/naglowki";
 import { PasekLiczb } from "./ds/ekranyGry";
@@ -91,7 +92,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                             <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(czlonek.kraj)?.flaga ?? "🇵🇱"} {czlonek.imie} {czlonek.nazwisko}</Text>
                             <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(czlonek.id ?? czlonek.imie + czlonek.nazwisko, czlonek.wiek, s.sezon)}{czlonek.kraj && czlonek.kraj !== "Polska" ? ` · ${czlonek.kraj} · ${NAZWA_JEZYKA[jezykKraju(czlonek.kraj)]}, polski ${Math.round(czlonek.polski ?? 0)}%${(czlonek.polski ?? 0) < 55 ? " — bez tłumacza pracuje słabiej" : ""}` : ""}</Text>
                             <BudowaInfo b={budowaPracownika(czlonek)} maly />
-                            <Text style={st.maly}><Text style={{ color: M.akcent }}>{gwiazdki(czlonek.poziom)}</Text> · {zl(czlonek.pensja)}/kol.</Text>
+                            <Text style={st.maly}><Text style={{ color: M.akcent }}>{gwiazdki(czlonek.poziom)}</Text> · {zlMies(s, czlonek.pensja)}</Text>
                             {(() => { const ch = charakterOsoby(czlonek); return <Text style={[st.maly, { fontSize: 11, color: "#c9d6e6" }]}>🧠 {ch.temperament} · {ch.styl}{"\n"}➕ {ch.mocna} · ➖ {ch.slaba}</Text>; })()}
                             <Text style={[st.maly, { fontSize: 11 }]}>🎓 {kwalifikacjaSztabu({ ...czlonek, rola: r.rola })}{czlonek.specjalizacja ? ` · specjalizacja: ${czlonek.specjalizacja}` : ""}</Text>
                             <Text style={st.maly}>
@@ -139,7 +140,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                               <Text style={[st.tekst, { fontSize: 14 }]}>{narodowoscKraju(kand.kraj)?.flaga ?? "🇵🇱"} {kand.imie} {kand.nazwisko}</Text>
                               <Text style={[st.maly, { fontSize: 11 }]}>🎂 {urodzony(kand.id ?? kand.imie + kand.nazwisko, kand.wiek, s.sezon)}{kand.kraj && kand.kraj !== "Polska" ? ` · ${NAZWA_JEZYKA[jezykKraju(kand.kraj)]}, polski ${Math.round(kand.polski ?? 0)}%` : ""}</Text>
                               <BudowaInfo b={budowaPracownika(kand)} maly />
-                              <Text style={st.maly}><Text style={{ color: M.akcent }}>{gwiazdki(kand.poziom)}</Text> · {zl(kand.pensja)}/kol. · podpis {zl(kand.pensja * 4)}</Text>
+                              <Text style={st.maly}><Text style={{ color: M.akcent }}>{gwiazdki(kand.poziom)}</Text> · {zlMies(s, kand.pensja)} · podpis {zl(kand.pensja * 4)}</Text>
                               <Text style={[st.maly, { fontSize: 11 }]}>🎓 {kwalifikacjaSztabu({ ...kand, rola: r.rola })}{kand.specjalizacja ? ` · ${kand.specjalizacja}` : ""}</Text>
                             </View>
                           </View>
@@ -186,7 +187,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                   <Text style={st.naglowek}>🗣 Języki w szatni</Text>
                   <Text style={st.maly}>Obcokrajowców: {obcy.length} · słabo mówiących po polsku: {slabo.length}{slabo.length ? ` (${slabo.slice(0, 4).map((z) => `${z!.nazwisko} — ${NAZWA_JEZYKA[jezykZawodnika(z!)]}, ${Math.round(polski(z!))}%`).join("; ")})` : ""}</Text>
                   <Text style={[st.naglowek, { marginTop: 8 }]}>👥 Tłumacze klubu</Text>
-                  <Text style={[st.maly, { fontSize: 11.5, marginBottom: 4 }]}>Tłumacze i kursy płatne co tydzień (/tydz.), sztab — co kolejkę (/kol.); w trakcie sezonu kolejka = tydzień, więc kwoty są porównywalne.</Text>
+                  <Text style={[st.maly, { fontSize: 11.5, marginBottom: 4 }]}>Tłumacze i kursy płatne co tydzień (/tydz.), sztab — umowy miesięczne (zł/mies.).</Text>
                   {potrzebneJezyki(s).length ? <Text style={st.maly}>Szatnia potrzebuje: {potrzebneJezyki(s).map((j) => `${NAZWA_JEZYKA[j]}${tlumaczDla(s, j) ? " ✓" : " ✗"}`).join(", ")}</Text> : <Text style={st.maly}>Wszyscy dogadują się po polsku — tłumacz niepotrzebny.</Text>}
                   {tlumaczeKlubu(s).map((t) => (
                     <View key={t.id} style={[st.wiersz, { marginTop: 6, gap: 8 }]}>

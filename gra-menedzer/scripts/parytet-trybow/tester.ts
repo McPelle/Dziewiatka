@@ -28,6 +28,8 @@
 // 14. Łatka 1.12: kreatory — rejestracja zawodnika, napis na koszulce, zakładanie klubu, kreator menedżera (oba tryby).
 // 15. Parytet A–Z: KAŻDY wiersz sekcji 1–27 ma stan „działa”, „nie dotyczy” (z powodem) albo „czeka na 1.10”
 //     („brak”/„częściowo” = błąd); punkt podpięcia z kolumny stanu istnieje i jest osiągalny z kodu KZ; liczby zgodne z podsumowaniem.
+// 30. Punkt 43 (ocalone moduły): karuzela trenerska, przepisy kadrowe, zaufanie kibiców i kontra rywala — te same funkcje
+//     w obu trybach, osiągalne z dalejDzien, bez DOM, pamięć w resetModulow, ten sam świat → ten sam wynik.
 // 16. Parytet A–Z w działaniu: trener AI decyduje w meczu na żywo, mecz na żywo trafia do rejestru zawodnika, sparingi trenera AI,
 //     skrzynka zawodnika bez spraw zarządu, osiągnięcia zawodnika, biografia z kreatora, decyzja trenera z młodzieżowcem.
 
@@ -1127,6 +1129,38 @@ async function sekcjaStroje119c() {
   ok(["krew", "akredytacje", "gps", "wyjscie"].every((f) => g.has(path.join(GRA, `src/engine/generatorUbioru/${f}.ts`))) && imp("src/ui/three/Szatnia3D.tsx", /generatorUbioru\/gps$/) && imp("src/ui/three/Cwiczenia3D.tsx", /generatorUbioru\/gps$/), "moduły 1.19 C osiągalne z kariery zawodnika; szatnia i trening 3D pytają silnik");
 }
 
+// ——— 30. punkt 43: ocalone moduły (karuzela trenerska, przepisy kadrowe, zaufanie kibiców, kontra taktyczna) ———
+async function sekcjaOcalone43() {
+  console.log("30. Punkt 43 — ocalone moduły: karuzela trenerska, przepisy kadrowe, zaufanie kibiców, kontra rywala — jeden silnik");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { formacjaKlubuAI, nastawienieKlubuAI } = await import("../../src/engine/karuzelaTrenerska/formacja");
+  const { kibiceDzien, linijkaZaufania } = await import("../../src/engine/zaufanieKibicow");
+  const { przepisyKadroweDnia } = await import("../../src/engine/przepisyKadrowe");
+  const { zlMies } = await import("../../src/engine/przepisyKadrowe/pensje");
+  const MODULY = ["karuzelaTrenerska", "przepisyKadrowe", "zaufanieKibicow"];
+  const g = grafOsiagalnych();
+  ok(MODULY.every((m) => g.has(path.join(GRA, `src/engine/${m}/index.ts`)) || g.has(path.join(GRA, `src/engine/${m}/formacja.ts`))) && g.has(path.join(GRA, "src/engine/trudnosc/taktykaRywala.ts")), "karuzelaTrenerska, przepisyKadrowe, zaufanieKibicow i trudnosc/taktykaRywala osiągalne z dalejDzien i kariery zawodnika");
+  const dz = czytaj("src/engine/dzien.ts"), sz = czytaj("src/engine/sezon.ts");
+  ok(/kibiceDzien\(s\)/.test(dz) && /przepisyKadroweDnia\(s\)/.test(dz) && /formacjaKlubuAI\(/.test(sz) && /nastawienieKlubuAI\(/.test(sz) && /kibiceKolejka\(s, /.test(sz) && /wykonajDegradacje\(s, /.test(sz), "jedno wejście w dzień i sezon (dalejDzien → kibice, przepisy; sezon → formacja AI, kibice po kolejce, degradacja) — wspólne dla trybów");
+  ok(imp("src/engine/meczNaZywo.ts", /karuzelaTrenerska\/formacja$/) && imp("src/engine/puchar.ts", /karuzelaTrenerska\/formacja$/), "mecz na żywo i puchar biorą formację i nastawienie AI z tego samego modułu (bez kopii reguł)");
+  const engine: string[] = []; for (const m of [...MODULY, "trudnosc"]) for (const f of fs.readdirSync(path.join(GRA, "src/engine", m))) if (/\.ts$/.test(f)) engine.push(czytaj(`src/engine/${m}/${f}`).replace(/\/\/.*$/gm, ""));
+  ok(!engine.some((t) => /\bdocument\.|\bwindow\.|HTMLElement|from "react/.test(t)), "silnik ocalonych modułów bez DOM i Reacta (przenośny)");
+  ok(!KZ.some((f) => /function\s+(kibiceDzien|przepisyKadroweDnia|formacjaKlubuAI|zwolnienieAI|zlMies)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych kopii tych reguł");
+  ok(/przyNowejGrze\(/.test(czytaj("src/engine/karuzelaTrenerska/tozsamosc.ts")) && /przyNowejGrze\(/.test(czytaj("src/engine/zaufanieKibicow/model.ts")), "pamięć modułów (tożsamość trenerów, nazwy klubów kibiców) czyszczona przy nowej grze i wczytaniu");
+  ok(/migrujPensjeMiesieczne\(s\)/.test(czytaj("src/ui/zapis.ts")), "stary zapis: migracja pensji miesięcznych w ui/zapis (brakujące pola = domyślne)");
+  // ten sam świat w obu trybach → ten sam wynik
+  ustawZiarno(4343); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Olek", nazwisko: "Ocalony", dataUr: `03.03.${zs.sezon - 21}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const liga = zs.ligi[zs.kluby[zs.mojKlub].poziom - 1].kluby.filter((x) => x !== zs.mojKlub);
+  const f = (s: typeof zs) => JSON.stringify(liga.map((k) => [formacjaKlubuAI(s, k), formacjaKlubuAI(s, k, liga[0] === k ? liga[1] : liga[0]), nastawienieKlubuAI(s, k, liga[0] === k ? liga[1] : liga[0])]));
+  ok(f(zs) === f(ms), `formacja i nastawienie trenerów AI identyczne w obu trybach (${liga.length} klubów ligi gracza)`);
+  ustawZiarno(91); cisza(() => { kibiceDzien(zs); przepisyKadroweDnia(zs); });
+  ustawZiarno(91); cisza(() => { kibiceDzien(ms); przepisyKadroweDnia(ms); });
+  ok(JSON.stringify([zs.kibiceZaufanie ?? null, zs.przepisyKadrowe ?? null]) === JSON.stringify([ms.kibiceZaufanie ?? null, ms.przepisyKadrowe ?? null]), "dzień zaufania kibiców i przepisów kadrowych: ten sam stan w obu trybach");
+  ok(linijkaZaufania(zs) === linijkaZaufania(ms) && zlMies(zs, 1000) === zlMies(ms, 1000), `opis zaufania i pensja miesięczna te same w obu trybach („${zlMies(zs, 1000)}”)`);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1135,7 +1169,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

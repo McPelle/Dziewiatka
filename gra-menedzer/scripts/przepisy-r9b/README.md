@@ -30,9 +30,3 @@ Opcja `--ziarno N` (domyślnie 2026). Kod wyjścia: 0 = OK, 1 = błędy (lista �
 - `licznikFIFA(s)` / `blokadaZagr` — limit FIFA razem z wypożyczeniami międzynarodowymi.
 - `zarejestrujDegradacje(s, klubId, poziom, powod)` — każde nowe źródło wycofania lub skreślenia rejestruje się tutaj, a wykonanie przychodzi samo przy nowym sezonie.
 - `egzekwujLimitUE` / `rywalMozePrzekroczycUE` — limit spoza UE w praktyce danej klasy.
-
-## Stan w repozytorium (łatka 1.19, punkt 38)
-
-Testery przeniesione z kopii lokalnej (wcześniej tylko na dysku, bez gałęzi). Moduł silnika, który sprawdzają
-(`src/engine/przepisyKadrowe/` oraz haki w `dzien.ts` i panele UI), też był tylko lokalnie i **nie ma go jeszcze w gałęzi gry** —
-do czasu jego dołączenia tester kończy się kodem 3 z komunikatem „LUKA”.
