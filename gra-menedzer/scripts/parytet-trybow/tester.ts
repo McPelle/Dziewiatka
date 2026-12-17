@@ -1388,6 +1388,13 @@ async function sekcjaP10() {
   ok(/import\("\.\.\/tlo3d\/ScenaNaglowka"\)/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /import\("\.\/src\/ui\/tlo3d\/ScenaNaglowka"\)/.test(czytaj("App.tsx")), "scena 3D nagłówka: ten sam moduł w pasku kariery menedżera (App) i pod belką kariery zawodnika");
   ok(/ScenaNaglowka s=\{s\} zakladka=\{SCENA_ZAKLADKI\[zak\]/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /tlo=\{!u\.boczneMenu/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "kariera zawodnika: scena 3D także na telefonie (jak u menedżera), na komputerze — pasek nad treścią");
   ok(imp("src/ui/zawodnik/KarieraZawodnika.tsx", /ds\/naglowki$/) && imp("src/ui/Wiecej.tsx", /ds\/naglowki$/), "belka ekranu (ds/naglowki) wspólna: „Więcej” menedżera i kariera zawodnika");
+  // runda 2: te same okna i ten sam ruch w obu karierach
+  ok(imp("src/ui/zawodnik/RaportMeczuZawodnika.tsx", /ds\/arkusz$/) && imp("src/ui/ProfilZawodnika.tsx", /ds\/arkusz$/) && imp("src/ui/Finanse.tsx", /ds\/arkusz$/),
+    "okna obu karier na jednym ArkuszEkranu (raport meczu zawodnika, profil zawodnika, okna klubu menedżera)");
+  ok(/<PrzejscieZakladki klucz=\{zak\}/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /<PrzejscieZakladki klucz=\{zakladka\}/.test(czytaj("App.tsx")) && imp("src/ui/zawodnik/KarieraZawodnika.tsx", /ds\/przejscia$/),
+    "zmiana zakładki: to samo przejście (ds/przejscia) w karierze menedżera i zawodnika");
+  ok(["src/ui/zawodnik/KontraktZawodnika.tsx", "src/ui/zawodnik/SzatniaZawodnika.tsx", "src/ui/Transfery.tsx", "src/ui/TaktykaPanel.tsx"].every((f) => imp(f, /ds\/uklad$/)),
+    "tablet: te same dwie kolumny (KolumnyUkladu) w ekranach obu karier (kontrakt, szatnia, transfery, taktyka)");
   // skaner: ten sam komponent na kroku „Twarz” obu kreatorów, ten sam stan kreatora i zapis parametrów
   ok(imp("src/ui/zawodnik/KreatorZawodnika.tsx", /KreatorWygladu$/) && /<SkanerKreatora /.test(czytaj("src/ui/zawodnik/KreatorZawodnika.tsx")), "kreator zawodnika (kariera zawodnika): SkanerKreatora z KreatorWygladu");
   ok(imp("src/ui/trener/KreatorMenedzera.tsx", /zawodnik\/KreatorWygladu$/) && /<SkanerKreatora /.test(czytaj("src/ui/trener/KreatorMenedzera.tsx")), "kreator menedżera: ten sam SkanerKreatora z KreatorWygladu");

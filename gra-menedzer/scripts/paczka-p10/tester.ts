@@ -135,6 +135,15 @@ async function main() {
   ok(/accessibilityLabel="Oszczędzanie baterii"/.test(wc) && /removeItem\("dz_bateria"\)/.test(wc) && /setItem\("dz_bateria", v\)/.test(wc) && /v === "1" \|\| v === "0" \? v : "auto"/.test(wc) && !/renderer\/scenaZywa/.test(wc),
     "oszczędzanie baterii: Auto / Wł. / Wył. — stan faktyczny (brak dz_bateria = „Auto”), zapis \"1\"/\"0\", Auto usuwa klucz; bez importu kodu renderera");
 
+  console.log("\n— Runda 2: szybkość, przejścia, kolumny —");
+  const sz = czytaj("src/ui/Sztab.tsx");
+  ok(/const reszta = useOdroczone\(widoczny\)/.test(sz) && /!reszta \?/.test(sz) && /export function useOdroczone/.test(czytaj("src/ui/ds/listaStopniowa.ts")), "Sztab: personel, licencja i języki montowane po pierwszym obrazie okna (szybkie otwarcie)");
+  ok((czytaj("src/ui/Tabela.tsx").match(/wierszWirtualny\(44\)/g) ?? []).length >= 2, "Tabela i strzelcy: wiersze poza ekranem nie są układane (content-visibility)");
+  ok(/<FlatList/.test(czytaj("src/ui/Transfery.tsx")) && /<ListaWirtualna /.test(czytaj("src/ui/ds/arkusz.tsx")), "rynek transferowy (FlatList) i listy w arkuszach (ListaWirtualna) — wirtualne");
+  ok(/<PrzejscieZakladki klucz=\{zak\} kierunek=\{kierZak\.current\}/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "kariera zawodnika: przejście przy zmianie zakładki (jak u menedżera; „ogranicz ruch” — bez ruchu)");
+  ok(/<KolumnyUkladu maks=\{2\}>/.test(czytaj("src/ui/zawodnik/KontraktZawodnika.tsx")) && /<KolumnyUkladu maks=\{2\}>/.test(czytaj("src/ui/zawodnik/SzatniaZawodnika.tsx")) && /<KolumnyUkladu maks=\{2\}>/.test(czytaj("src/ui/Transfery.tsx")) && /<KolumnyUkladu maks=\{2\}>/.test(czytaj("src/ui/Reprezentacja.tsx")) && /<KolumnyUkladu maks=\{2\}>/.test(czytaj("src/ui/TaktykaPanel.tsx")),
+    "tablet: dwie kolumny kart — kontrakt, szatnia i profil zawodnika, transfery, reprezentacje, taktyka");
+
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — paczka P10");
   process.exit(0);

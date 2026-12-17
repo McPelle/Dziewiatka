@@ -105,6 +105,12 @@ for (const u of URZ) {
     }
     await ocen("kreator_zawodnika_twarz");
     if (await skaner("zawodnik · krok z twarzą")) await ocen("kreator_zawodnika_skaner");
+    // dalej: start kariery zawodnika i jej ekrany (wspólny system: belka, karty, 2 kolumny na tablecie, przejścia zakładek)
+    for (let i = 0; i < 4; i++) { const d = p.getByText(/^(Dalej ›|Rozpocznij karierę)$/).last(); if (!(await d.isVisible().catch(() => false))) break; await d.click().catch(() => {}); await p.waitForTimeout(3000); await nakladki(); }
+    if (await p.getByText(/^Więcej$/).last().waitFor({ timeout: 90000 }).then(() => true).catch(() => false)) {
+      await p.waitForTimeout(2500); await nakladki(); await ocen("kz_start", { pauza: 1500 });
+      for (const z of ["Kontrakt", "Szatnia", "Mecze", "Więcej"]) { const l = p.getByText(new RegExp(`^${z}$`)).last(); if (!(await l.isVisible().catch(() => false))) continue; await l.click().catch(() => {}); await p.waitForTimeout(1500); await nakladki(); await ocen(`kz_${z}`); }
+    } else console.log(`  · [${u}] kariera zawodnika nie wystartowała w limicie`);
   });
   // ——— kariera menedżera: klub, kadra i arkusze z „Więcej” ———
   await sesja("arkusze", async (c) => {
@@ -119,7 +125,14 @@ for (const u of URZ) {
     for (const n of ["Finanse", "Akademia", "Trening", "Sztab", "Dziennik kariery"]) {
       await zak("Więcej");
       const l = p.getByText(n, { exact: true }).first(); if (!(await l.count())) { console.log(`  · brak w Więcej: ${n}`); continue; }
-      await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click().catch(() => {}); await p.waitForTimeout(1800);
+      await l.scrollIntoViewIfNeeded().catch(() => {});
+      // czas otwarcia okna: od dotknięcia do pierwszego wiersza treści (Sztab: cel < 800 ms na profilu iPhone)
+      const znak = { Finanse: "Stan konta", Akademia: "Przegląd", Trening: "Plan", Sztab: "Rozmowy w klubie", "Dziennik kariery": "Wszystko" }[n];
+      const t0 = Date.now(); await l.click().catch(() => {});
+      await p.getByText(znak, { exact: false }).last().waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+      const ms = Date.now() - t0; (wynU.czasy ??= {})[n] = ms; console.log(`  ⏱ [${u}] ${n}: ${ms} ms`);
+      if (n === "Sztab" && u === "iphone" && ms >= 800) raport.braki.push(`${u}: Sztab otwiera się ${ms} ms (cel < 800)`);
+      await p.waitForTimeout(1200);
       await ocen(`arkusz_${n}`);
       await p.mouse.wheel(0, 1200); await ocen(`arkusz_${n}_dol`, { pauza: 500 });
       for (let i = 0; i < 3; i++) { const x = p.getByText(/^✕$|^‹ Wstecz$|^Wstecz$/).last(); if (!(await x.isVisible().catch(() => false))) break; await x.click().catch(() => {}); await p.waitForTimeout(500); }

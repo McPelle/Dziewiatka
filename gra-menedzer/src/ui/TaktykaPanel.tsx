@@ -17,6 +17,7 @@ import { M } from "./motyw";
 import { AsystentTaktyki } from "./taktyka/AsystentTaktyki";
 import { PasekLiczb } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
+import { KolumnyUkladu } from "./ds/uklad";
 import { Ikona, TekstZIkona } from "./Ikona"; // generatorTaktyki: asystent AUTO i plan na mecz
 
 type Opcja<T extends string> = [T, string];
@@ -62,7 +63,7 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
 
   const NAZWA_NAST: Record<string, string> = { autobus: "Autobus", obronne: "Obronne", zrownowazone: "Zrównow.", ofensywne: "Ofensywne" };
   return (
-    <>
+    <KolumnyUkladu maks={2}>
       {/* tablica taktyki (ds/ekranyGry PasekLiczb) — ten sam język co belki zakładek kariery (etap 3) */}
       <PasekLiczb tytul="Twoja taktyka" statystyki={[
         { e: "Formacja", v: t.formacja.length > 9 ? t.formacja.slice(0, 9) + "…" : t.formacja, kolor: M.akcent },
@@ -245,6 +246,6 @@ export function TaktykaPanel({ s, odswiez }: { s: StanGry; odswiez: () => void }
         })()}
         <Text style={[st.maly, { fontSize: 11, marginTop: 6 }]}>Instrukcja działa, gdy zawodnik ma do niej umiejętności (np. „strzelaj z dystansu” przy słabym strzale z dystansu szkodzi). Role ustawisz w profilu zawodnika.</Text>
       </Sekcja>
-    </>
+    </KolumnyUkladu>
   );
 }

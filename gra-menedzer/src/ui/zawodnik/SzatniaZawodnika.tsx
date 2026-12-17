@@ -18,6 +18,7 @@ import { Rozmowa3DScena } from "../szatnia/Rozmowa3DScena"; // 1.15: rozmowa z t
 import { KartaSztabu } from "../sztab/KartaSztabu"; // 1.15: sztab szkoleniowy klubu (wspólna karta)
 import { komunikat } from "../okna";
 import { K, st, CZCIONKA } from "../styl";
+import { KolumnyUkladu } from "../ds/uklad";
 
 type Temat = "minuty" | "pozycja" | "rola" | "transfer" | "kontrakt";
 const DEC_KOLOR: Record<string, string> = { zgoda: "#3fd47f", obietnica: "#ffce47", odmowa: "#ff6470" };
@@ -50,7 +51,7 @@ export function SzatniaZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => vo
   const koledzy = s.kluby[s.mojKlub].zawodnicy.filter((id) => id !== z.id && s.zawodnicy[id]).map((id) => ({ id, w: relacja(s, z.id, id) })).sort((a, b) => b.w - a.w).slice(0, 10);
   const historia = s.szatnia?.rozmowy[z.id] ?? [];
   return (
-    <>
+    <KolumnyUkladu maks={2}>
       <Sekcja tytul={`Rozmowa z trenerem${s.trener ? ` · ${s.trener}` : ""}`} ikona="💬">
         {!seniorzy ? <Text style={st.maly}>Rozmowy o minutach, pozycji i roli prowadzisz z trenerem pierwszego zespołu — po powołaniu do seniorów. W akademii o składzie decyduje ranking trenera akademii.</Text> : (<>
           <Text style={[st.naglowek, { marginBottom: 6 }]}>O czym chcesz porozmawiać?</Text>
@@ -113,6 +114,6 @@ export function SzatniaZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => vo
           </View>
         ),
       }} />
-    </>
+    </KolumnyUkladu>
   );
 }

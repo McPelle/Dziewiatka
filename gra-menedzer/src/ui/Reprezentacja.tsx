@@ -8,6 +8,7 @@ import { PustyStan } from "./komponenty";
 import { Herb } from "./Herb";
 import { TwarzZawodnika } from "./Twarz";
 import { WierszKadrowicza } from "./reprezentacje/WierszKadrowicza";
+import { KolumnyUkladu } from "./ds/uklad";
 
 /** Reprezentacje: ostatnie mecze kadry Polski i U-21, Twoi reprezentanci i ich kariera w kadrze. */
 export function Reprezentacja({ s }: { s: StanGry }) {
@@ -16,7 +17,8 @@ export function Reprezentacja({ s }: { s: StanGry }) {
   const moi = s.kluby[s.mojKlub].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z?.kadraStat && z.kadraStat.mecze > 0);
   const legendy = Object.values(s.zawodnicy).filter((z) => z.kadraStat && (z.kadraStat.kraj === "Polska") && z.kadraStat.mecze > 0)
     .sort((a, b) => b.kadraStat!.mecze - a.kadraStat!.mecze).slice(0, 8);
-  return (<>
+  return (
+    <KolumnyUkladu maks={2}>
     <View style={[st.karta, { marginTop: 10 }]}>
       <Text style={st.naglowek}>🇵🇱 Reprezentacje</Text>
       <Text style={st.maly}>Przerwy na kadrę: wrzesień, październik, listopad, marzec. Powołania dostają najlepsi Polacy z całej gry (seniorzy i U-21) oraz wyróżniający się obcokrajowcy z Twojego klubu.</Text>
@@ -53,5 +55,6 @@ export function Reprezentacja({ s }: { s: StanGry }) {
       </>)}
     </View>
     <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />
-  </>);
+    </KolumnyUkladu>
+  );
 }

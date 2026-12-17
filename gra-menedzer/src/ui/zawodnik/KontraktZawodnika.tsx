@@ -17,6 +17,7 @@ import { GieldaPlotek } from "../GieldaPlotek";
 import { Prezentacja } from "../Prezentacja";
 import { komunikat, potwierdz } from "../okna";
 import { K, st, CZCIONKA } from "../styl";
+import { KolumnyUkladu } from "../ds/uklad";
 
 const KOLOR_ETAPU: Record<string, string> = { nowa: "#ffce47", negocjacje: "#9db0c6", test: "#9db0c6", zgodaKlubu: "#9db0c6", medyczne: "#9db0c6", czekaNaOkno: "#9db0c6", zrealizowana: "#3fd47f", odrzucona: "#ff6470", wygasla: "#ff9f43" };
 
@@ -87,7 +88,7 @@ export function KontraktZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => v
   const prez = (s.kontrakty?.prezentacje ?? []).find((x) => x.zid === z.id && !x.pokazana && x.klubId === s.mojKlub);
   const [pokazAgentow, setPokazAgentow] = useState(false);
   return (
-    <>
+    <KolumnyUkladu maks={2}>
       {prez ? <Prezentacja s={s} id={z.id} onClose={() => { prez.pokazana = true; for (const x of stanKontraktow(s).prezentacje) if (x.zid === z.id) x.pokazana = true; odswiez(); }} /> : null}
       <Sekcja tytul="Umowa" ikona="📄">
         <WierszDanych pierwszy etyk="Status" wart={NAZWA_TYPU[typ]} />
@@ -147,6 +148,6 @@ export function KontraktZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => v
         {ZASADY_KONTRAKTOW.map((t, i) => <Text key={i} style={[st.maly, { marginTop: 3 }]}>• {t}</Text>)}
         <Text style={[st.maly, { marginTop: 6, fontFamily: CZCIONKA }]}>Klub: {k.nazwa}.</Text>
       </Sekcja>
-    </>
+    </KolumnyUkladu>
   );
 }

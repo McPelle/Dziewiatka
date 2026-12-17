@@ -72,6 +72,7 @@ import { PrzejscieDnia } from "../PrzejscieDnia";
 import { kartaDnia, type DzienKarty, type PerspektywaZawodnika } from "../perspektywaKalendarza";
 import { MeczNaZywo } from "../MeczNaZywo";
 import { PrzejscieZakladki } from "../ds/przejscia";
+import { KolumnyUkladu } from "../ds/uklad";
 import { DecyzjaOKoncu, PoKarierze } from "./PoKarierze"; // 2.0.5: koniec kariery i życie po niej
 import { PanelHaliPlazy } from "../futsalPlaza/PanelHaliPlazy"; // 2.0.6 B: futsal i piłka plażowa
 
@@ -296,7 +297,7 @@ function MojZawodnik({ s }: { s: StanGry }) {
   const zapiszNr = () => { const e = wybierzNumer(s, Number(nr)); if (e) komunikat(e); else { setEdycjaNr(false); setW((x) => x + 1); } };
   const wolne = useMemo(() => (edycjaNr ? wolneNumery(s).slice(0, 30) : []), [edycjaNr]);
   return (
-    <>
+    <KolumnyUkladu maks={2}>
       {/* nagłówek zawodnika */}
       <View style={[st.karta, { flexDirection: "row", gap: 14, alignItems: "center" }]}>
         <TwarzZawodnika s={s} z={z} rozmiar={96} />
@@ -430,7 +431,7 @@ function MojZawodnik({ s }: { s: StanGry }) {
       <Sekcja tytul="Dziennik" ikona="📖">
         {dziennikZawodnika(s, 4).map((w, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 5 : 0 }]}>{w.ikona} <Text style={{ color: K.szary }}>{w.data}</Text> {w.tekst}</Text>)}
       </Sekcja>
-    </>
+    </KolumnyUkladu>
   );
 }
 

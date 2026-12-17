@@ -31,6 +31,7 @@ import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { PropozycjeZagr } from "./klubyUefa/PropozycjeZagr";
 import { NaglowekZakladki, kwotaSkrot } from "./ds/ekrany";
 import { ArkuszEkranu } from "./ds/arkusz";
+import { KolumnyUkladu } from "./ds/uklad";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfer", t));
 
@@ -144,6 +145,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           { e: "Bilans/kol.", v: kwotaSkrot(bilKol), kolor: bilKol < 0 ? K.czerwony : K.zielony },
           { e: "FFP płace", v: `${Math.round(ffp.ratio * 100)}%`, kolor: ffp.przekroczony ? K.czerwony : ffp.ratio > 1 ? M.akcent : K.zielony },
         ]} />
+      <KolumnyUkladu maks={2}>{/* P10: panele rynku na tablecie w dwóch kolumnach, filtry i lista na całej szerokości */}
       <PanelRynku s={s} odswiez={odswiez} />
       <NegocjacjePanel s={s} odswiez={odswiez} />
       <GieldaPlotek s={s} />
@@ -281,6 +283,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           </Text>
         ); })()}
       </View>
+      </KolumnyUkladu>
 
       {/* FILTRY */}
       <View style={[st.karta, { paddingVertical: 10 }]}>
