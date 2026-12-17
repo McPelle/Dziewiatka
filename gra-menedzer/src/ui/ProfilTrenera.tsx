@@ -6,7 +6,7 @@ import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { StanGry } from "../engine/types";
-import { doszkalanie, godzinyDoszkalania, GODZINY_DOSZKALANIA, GODZINY_KONFERENCJI, imieNazwisko, stanLicencji, uprawnieniaLicencji, zmienDaneTrenera } from "../engine/trenerProfil";
+import { doszkalanie, godzinyDoszkalania, GODZINY_DOSZKALANIA, FORMY_DOSZKALANIA, OPLATA_PRZEDLUZENIA, trybPrzedluzenia, oplataKonferencji, type FormaDoszkalania, imieNazwisko, stanLicencji, uprawnieniaLicencji, zmienDaneTrenera } from "../engine/trenerProfil";
 import { KURSY, nastepnaLicencja, punktyDorobku, zapiszNaKurs } from "../engine/licencje";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
@@ -78,7 +78,8 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
 
             <View style={[st.karta, { marginHorizontal: 0, marginTop: 16 }]}>
               <Text style={st.naglowek}>🎓 Licencja trenerska UEFA {s.trenerLicencja ?? "C"}</Text>
-              <Text style={st.maly}>Wydana przez PZPN · ważna do 30.06.{lic.waznaDo} r. — przedłużenie co 3 lata po {GODZINY_DOSZKALANIA} h doszkalania (konferencje szkoleniowe trenerów). Zaliczone: {Math.min(godzinyDoszkalania(s), GODZINY_DOSZKALANIA)}/{GODZINY_DOSZKALANIA} h.</Text>
+              <Text style={st.maly}>Wydana przez PZPN · ważna do 31.12.{lic.waznaDo} r. — przedłużenie co 3 lata po {GODZINY_DOSZKALANIA} pkt szkoleń uzupełniających (konferencje, warsztaty, szkolenia online). Zebrane: {Math.min(godzinyDoszkalania(s), GODZINY_DOSZKALANIA)}/{GODZINY_DOSZKALANIA} pkt.</Text>
+              <Text style={st.maly}>{(() => { const tp = trybPrzedluzenia(s), op = OPLATA_PRZEDLUZENIA[tp][(s.trenerLicencja ?? "C") as "C" | "B" | "A" | "PRO"]; return `Opłata za przedłużenie: ${op > 0 ? `${op} zł` : "bez opłaty"}${tp === "nadzwyczajny" ? " (wniosek po terminie — tryb nadzwyczajny)" : ""}.`; })()}</Text>
               {lic.obcokrajowiec && <Text style={st.maly}>Trener z zagranicy: licencja uznawana w ramach Konwencji Trenerskiej UEFA.</Text>}
               <Text style={[st.maly, { marginTop: 6, color: lic.spelnia ? K.zielony : K.czerwony }]}>Obecny szczebel wymaga UEFA {lic.wymaganaTeraz} — {lic.spelnia ? "spełniasz wymóg" : "prowadzisz zespół warunkowo, zapisz się na kurs"}.</Text>
               <SciezkaLicencji s={s} wymagana={lic.wymaganaTeraz} />
@@ -88,7 +89,8 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
               <View style={[st.wiersz, { gap: 8, marginTop: 8, flexWrap: "wrap" }]}>
                 {nast && !s.kursLicencji && <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => { setInfo(zapiszNaKurs(s) ?? `✔ Zapisano na kurs UEFA ${nast}.`); odswiez(); }}><TekstZIkona tekst={`📚 Zapisz się na kurs`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} /></Pressable>}
                 {s.kursLicencji && <Text style={st.maly}>📚 Trwa kurs UEFA {s.kursLicencji.cel} — zostało {s.kursLicencji.pozostalo} tyg.</Text>}
-                <Pressable style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { setInfo(doszkalanie(s) ?? `✔ ${(s.wiadomosci[0]?.tekst ?? "Doszkalanie zaliczone.").replace(/^🎓\s*/, "")}`); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>🧑‍🏫 Konferencja szkoleniowa ({GODZINY_KONFERENCJI} h)</Text></Pressable>
+                {(Object.keys(FORMY_DOSZKALANIA) as FormaDoszkalania[]).map((f) => { const d = FORMY_DOSZKALANIA[f], koszt = oplataKonferencji((s.trenerLicencja ?? "C") as "C" | "B" | "A" | "PRO", f); return (
+                  <Pressable key={f} style={[st.przyciskMaly, { borderColor: K.niebieski }]} onPress={() => { setInfo(doszkalanie(s, f) ?? `✔ ${(s.wiadomosci[0]?.tekst ?? "Szkolenie zaliczone.").replace(/^🎓\s*/, "")}`); odswiez(); }}><Text style={[st.przyciskMalyTekst, { color: K.niebieski }]}>{d.online ? "💻" : "🧑‍🏫"} {d.krotko} · {d.pkt} pkt · {koszt > 0 ? zl(koszt) : "bezpłatnie"}</Text></Pressable>); })}
               </View>
             </View>
             <Pressable style={[st.przyciskMaly, { marginTop: 14, alignSelf: "center" }]} onPress={onClose}><Text style={st.przyciskMalyTekst}>Zamknij</Text></Pressable>

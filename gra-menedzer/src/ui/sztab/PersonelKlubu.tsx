@@ -51,7 +51,7 @@ function KartaOsoby({ s, c, odswiez, onRozmowa }: { s: StanGry; c: CzlonekSztabu
   const ch = charakterCzlonka(s, c, k.poziom);
   const d = DEF[c.rola];
   const kurs = kursDla(s, c);
-  const lic = d.trener && c.licencjaOd != null ? (licencjaWazna(c, s.sezon) ? `ważna do ${c.licencjaOd + 3} r. · doszkalanie ${c.doszkalanie ?? 0}/15 h` : "⚠ wygasła — brak doszkalania") : null;
+  const lic = d.trener && c.licencjaOd != null ? (licencjaWazna(c, s.sezon) ? `ważna do 31.12.${c.licencjaOd + 3} r. · doszkalanie ${c.doszkalanie ?? 0}/15 pkt` : "⚠ wygasła — brak doszkalania") : null;
   return (
     <View style={{ marginTop: 6, paddingTop: 8, borderTopWidth: 1, borderTopColor: K.linia }}>
       <View style={[st.wiersz, { gap: 10, alignItems: "flex-start" }]}>

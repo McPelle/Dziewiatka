@@ -2,7 +2,8 @@
 // Realia: licencje trenerskie (UEFA C/B/A/Pro) wydaje PZPN; licencja jest ważna 3 lata i jest przedłużana po udziale
 // w doszkalaniu (konferencje szkoleniowe organizowane przez ZPN/PZPN); trener z zagranicy pracuje na podstawie
 // licencji uznawanej w ramach Konwencji Trenerskiej UEFA; dane trenera (także zmiana nazwiska) aktualizuje związek w ewidencji.
-import { wymaganaLicencja, type Licencja } from "./licencje";
+import { licencjaWygasla, wymaganaLicencja, type Licencja } from "./licencje";
+import { dataGry } from "./extranet";
 import type { StanGry } from "./types";
 
 const RANGA: Record<Licencja, number> = { C: 0, B: 1, A: 2, PRO: 3 };
@@ -57,34 +58,90 @@ export function stanLicencji(s: StanGry): { waznaDo: number; wymaganaTeraz: Lice
   const ma = (s.trenerLicencja ?? "C") as Licencja;
   return { waznaDo: od + 3, wymaganaTeraz: wym, spelnia: RANGA[ma] >= RANGA[wym], obcokrajowiec: !!s.trenerNarodowosc };
 }
-/** Doszkalanie trenerów: przedłużenie licencji wymaga 15 h doszkalania w okresie jej ważności (3 lata); jedna konferencja
- *  szkoleniowa ZPN/PZPN = 5 h (najwyżej jedna w kolejce). Przedłużenie w ostatnim roku ważności albo po wygaśnięciu. */
-export const GODZINY_DOSZKALANIA = 15;
-export const GODZINY_KONFERENCJI = 5;
-/** Godziny doszkalania zaliczone w obecnym okresie ważności licencji. */
-export function godzinyDoszkalania(s: StanGry): number {
-  const od = s.trenerLicencjaOd ?? s.sezon;
-  return (s.trenerDoszkalanie ?? []).filter((x) => x.sezon >= od).reduce((a, x) => a + x.h, 0);
+/** Doszkalanie trenerów (szkolenie uzupełniające) — KONWENCJA TRENERSKA PZPN (uchwała Zarządu PZPN nr V/64 z 19.05.2025,
+ *  w mocy od 1.07.2025; uchyliła uchwałę I/9 z 30.01.2024 — art. 56 pkt 4; tekst przeczytany):
+ *  • art. 42 ust. 1: do przedłużenia licencji „co najmniej 15 punktów ze szkoleń uzupełniających w cyklu trzyletnim”;
+ *  • załącznik nr 4 (punktacja): kursokonferencja PZPN (6 h) — 5 pkt, konferencja stacjonarna/hybrydowa (5 h) — 3 pkt,
+ *    warsztaty (2 h) — 2 pkt, konferencja online (4 h) — 2 pkt, webinar online (60 min) — 1 pkt;
+ *  • art. 31 ust. 2: licencja ważna trzy lata kalendarzowe, „nie dłużej niż do 31 grudnia trzy lata po jej pierwszym wydaniu”;
+ *  • art. 31 ust. 7 + załącznik nr 18: wniosek o przedłużenie do 20 grudnia roku, w którym kończy się ważność; po terminie —
+ *    tryb nadzwyczajny z wyższą opłatą (kwoty niżej).
+ *  Model gry: cykl = okres ważności licencji (sezony od przyznania/przedłużenia); jedno szkolenie w kolejce, kursokonferencja
+ *  raz w sezonie; opłaty za udział w szkoleniach — model gry (webinary PZPN bezpłatne — zał. 4: „darmowe wydarzenia
+ *  organizowane przez PZPN”). Zapisy sprzed zmiany (bez pola `forma`) liczą się po swojej dawnej wartości (5) — nic nie przepada. */
+export const GODZINY_DOSZKALANIA = 15; // punkty szkoleń uzupełniających w cyklu (nazwa zostaje dla zgodności zapisów i testów)
+export const PUNKTY_DOSZKALANIA = GODZINY_DOSZKALANIA;
+export type FormaDoszkalania = "kursokonferencja" | "konferencja" | "warsztaty" | "konferencjaOnline" | "webinar";
+export const FORMY_DOSZKALANIA: Record<FormaDoszkalania, { nazwa: string; krotko: string; czas: string; pkt: number; online: boolean; mnoznikOplaty: number }> = {
+  kursokonferencja: { nazwa: "Kursokonferencja PZPN", krotko: "Kursokonferencja", czas: "6 h", pkt: 5, online: false, mnoznikOplaty: 1.5 },
+  konferencja: { nazwa: "Konferencja szkoleniowa trenerów", krotko: "Konferencja", czas: "5 h", pkt: 3, online: false, mnoznikOplaty: 1 },
+  warsztaty: { nazwa: "Warsztaty trenerskie", krotko: "Warsztaty", czas: "2 h", pkt: 2, online: false, mnoznikOplaty: 0.6 },
+  konferencjaOnline: { nazwa: "Konferencja online", krotko: "Konferencja online", czas: "4 h", pkt: 2, online: true, mnoznikOplaty: 0.4 },
+  webinar: { nazwa: "Webinar PZPN", krotko: "Webinar", czas: "60 min", pkt: 1, online: true, mnoznikOplaty: 0 },
+};
+/** Dawny eksport: punkty za konferencję stacjonarną (zał. 4). */
+export const GODZINY_KONFERENCJI = FORMY_DOSZKALANIA.konferencja.pkt;
+/** Opłaty za przedłużenie licencji (zł) — Konwencja Trenerska PZPN, załącznik nr 18: tryb zwyczajny (wniosek do 20 grudnia):
+ *  UEFA Pro i A bezpłatnie, UEFA B 300 zł, UEFA C 150 zł; tryb nadzwyczajny (po 20 grudnia): UEFA Pro 5000 zł, UEFA A 2000 zł,
+ *  UEFA B 900 zł, UEFA C 450 zł. */
+export const OPLATA_PRZEDLUZENIA: Record<"zwyczajny" | "nadzwyczajny", Record<Licencja, number>> = {
+  zwyczajny: { PRO: 0, A: 0, B: 300, C: 150 },
+  nadzwyczajny: { PRO: 5000, A: 2000, B: 900, C: 450 },
+};
+type WpisDoszkalania = { sezon: number; kolejka: number; h: number; forma?: FormaDoszkalania };
+const wpisy = (s: StanGry) => { const od = s.trenerLicencjaOd ?? s.sezon; return ((s.trenerDoszkalanie ?? []) as WpisDoszkalania[]).filter((x) => x.sezon >= od); };
+/** Punkty szkoleń uzupełniających zaliczone w obecnym cyklu (okresie ważności licencji). */
+export function godzinyDoszkalania(s: StanGry): number { return wpisy(s).reduce((a, x) => a + x.h, 0); }
+export const punktyDoszkalania = godzinyDoszkalania;
+/** Tryb przedłużenia: wniosek po 20 grudnia roku końca ważności (albo po wygaśnięciu) — nadzwyczajny (art. 31 ust. 7). */
+export function trybPrzedluzenia(s: StanGry): "zwyczajny" | "nadzwyczajny" {
+  if (licencjaWygasla(s)) return "nadzwyczajny";
+  const wd = stanLicencji(s).waznaDo;
+  try { const d = dataGry(s); return d.getFullYear() === wd && d.getMonth() === 11 && d.getDate() > 20 ? "nadzwyczajny" : "zwyczajny"; } catch { return "zwyczajny"; }
 }
-/** Udział w konferencji szkoleniowej (+5 h); przy komplecie 15 h w ostatnim roku ważności — przedłużenie licencji o 3 lata. Zwraca błąd albo null. */
-export function doszkalanie(s: StanGry): string | null {
-  const klub = s.kluby[s.mojKlub]; if (!klub) return "Brak klubu.";
+/** Opłata za udział w szkoleniu (model gry): wg poziomu licencji i formy (webinar PZPN bezpłatny). */
+export function oplataKonferencji(lic: Licencja, forma: FormaDoszkalania = "konferencja"): number {
+  const baza = ({ C: 300, B: 500, A: 900, PRO: 1800 } as Record<Licencja, number>)[lic] / 3;
+  return Math.round((baza * FORMY_DOSZKALANIA[forma].mnoznikOplaty) / 10) * 10;
+}
+/** Portfel, z którego idą opłaty: kasa klubu (trener w klubie) albo oszczędności trenera bez pracy. */
+export interface PlatnikDoszkalania { ile: () => number; zaplac: (zl: number) => void }
+/** Wspólny rdzeń doszkalania (menedżer w klubie i trener bez pracy — jeden silnik). Zwraca błąd albo null;
+ *  komunikat sukcesu trafia do wiadomości (i do `wynik.tekst`). */
+export function zaliczDoszkalanie(s: StanGry, forma: FormaDoszkalania, platnik: PlatnikDoszkalania, wynik: { tekst?: string; przedluzono?: boolean } = {}): string | null {
   const st = stanLicencji(s), ostatniRok = st.waznaDo - s.sezon <= 1, lic = (s.trenerLicencja ?? "C") as Licencja;
-  const przedluz = (h: number) => {
-    s.trenerLicencjaOd = s.sezon; s.trenerDoszkalanie = [];
-    s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎓 Doszkalanie zaliczone (${h} h w okresie ważności) — licencja UEFA ${lic} przedłużona do ${s.sezon + 3} r.` });
+  const f = FORMY_DOSZKALANIA[forma] ?? FORMY_DOSZKALANIA.konferencja;
+  const wiad = (tekst: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst }); wynik.tekst = tekst; };
+  const przedluz = (p: number): string | null => {
+    const tp = trybPrzedluzenia(s), op = OPLATA_PRZEDLUZENIA[tp][lic];
+    if (op > 0 && platnik.ile() < op) return `Masz ${p} pkt doszkalania, ale brakuje środków na opłatę za przedłużenie licencji (${op} zł${tp === "nadzwyczajny" ? ", tryb nadzwyczajny" : ""}).`;
+    if (op > 0) platnik.zaplac(op);
+    s.trenerLicencjaOd = s.sezon; s.trenerDoszkalanie = []; wynik.przedluzono = true;
+    wiad(`🎓 Doszkalanie zaliczone (${p} pkt w cyklu) — licencja UEFA ${lic} przedłużona do 31.12.${s.sezon + 3} r.${tp === "nadzwyczajny" ? ` Wniosek po 20 grudnia — tryb nadzwyczajny, opłata ${op} zł.` : op > 0 ? ` Opłata ${op} zł.` : " Bez opłaty."}`);
+    return null;
   };
-  const h = godzinyDoszkalania(s);
-  if (h >= GODZINY_DOSZKALANIA) {
-    if (!ostatniRok) return `Masz komplet ${h} h doszkalania — licencję przedłużysz w ostatnim roku ważności (${st.waznaDo - 1}–${st.waznaDo}).`;
-    przedluz(h); return null;
+  const p = godzinyDoszkalania(s);
+  if (p >= PUNKTY_DOSZKALANIA) {
+    if (!ostatniRok) return `Masz komplet ${p} pkt doszkalania — licencję przedłużysz w ostatnim roku ważności (${st.waznaDo - 1}–${st.waznaDo}).`;
+    return przedluz(p);
   }
-  if ((s.trenerDoszkalanie ?? []).some((x) => x.sezon === s.sezon && x.kolejka === s.kolejka)) return "W tej kolejce konferencja szkoleniowa już zaliczona — następna w kolejnej kolejce.";
-  const koszt = Math.round(({ C: 300, B: 500, A: 900, PRO: 1800 } as Record<Licencja, number>)[lic] / 3 / 10) * 10;
-  if (klub.kasa < koszt) return "Klub nie ma środków na opłatę konferencji szkoleniowej.";
-  klub.kasa -= koszt; (s.trenerDoszkalanie ??= []).push({ sezon: s.sezon, kolejka: s.kolejka, h: GODZINY_KONFERENCJI });
-  const nh = h + GODZINY_KONFERENCJI;
-  if (nh >= GODZINY_DOSZKALANIA && ostatniRok) przedluz(nh);
-  else s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎓 Konferencja szkoleniowa trenerów zaliczona (${GODZINY_KONFERENCJI} h, opłata ${koszt} zł) — doszkalanie ${Math.min(nh, GODZINY_DOSZKALANIA)}/${GODZINY_DOSZKALANIA} h w okresie ważności licencji.${nh >= GODZINY_DOSZKALANIA ? ` Przedłużenie w ostatnim roku ważności (${st.waznaDo - 1}–${st.waznaDo}).` : ""}` });
+  if ((s.trenerDoszkalanie ?? []).some((x) => x.sezon === s.sezon && x.kolejka === s.kolejka)) return "W tej kolejce konferencja szkoleniowa już zaliczona — następne szkolenie w kolejnej kolejce.";
+  if (forma === "kursokonferencja" && ((s.trenerDoszkalanie ?? []) as WpisDoszkalania[]).some((x) => x.sezon === s.sezon && x.forma === "kursokonferencja")) return "Kursokonferencja PZPN odbywa się raz w sezonie — w tym sezonie już w niej uczestniczyłeś.";
+  const koszt = oplataKonferencji(lic, forma);
+  if (platnik.ile() < koszt) return `Brak środków na opłatę: ${f.nazwa.toLowerCase()} (${koszt} zł).`;
+  if (koszt > 0) platnik.zaplac(koszt);
+  (s.trenerDoszkalanie ??= []).push({ sezon: s.sezon, kolejka: s.kolejka, h: f.pkt, forma } as WpisDoszkalania);
+  const np = godzinyDoszkalania(s);
+  if (np >= PUNKTY_DOSZKALANIA && ostatniRok) {
+    const b = przedluz(np);
+    if (b) wiad(`🎓 ${f.nazwa} zaliczona — komplet ${np} pkt. ${b}`);
+    return null;
+  }
+  wiad(`🎓 ${f.nazwa} (${f.czas}${f.online ? ", online" : ""}) zaliczona — ${f.pkt} pkt${koszt > 0 ? `, opłata ${koszt} zł` : ", bezpłatnie"}; doszkalanie ${Math.min(np, PUNKTY_DOSZKALANIA)}/${PUNKTY_DOSZKALANIA} pkt w cyklu licencji.${np >= PUNKTY_DOSZKALANIA ? ` Przedłużenie w ostatnim roku ważności (${st.waznaDo - 1}–${st.waznaDo}).` : ""}`);
   return null;
+}
+/** Udział menedżera w szkoleniu (opłata z kasy klubu); przy komplecie 15 pkt w ostatnim roku ważności — przedłużenie licencji. Zwraca błąd albo null. */
+export function doszkalanie(s: StanGry, forma: FormaDoszkalania = "konferencja"): string | null {
+  const klub = s.kluby[s.mojKlub]; if (!klub) return "Brak klubu.";
+  return zaliczDoszkalanie(s, forma, { ile: () => klub.kasa, zaplac: (zl) => { klub.kasa -= zl; } });
 }
