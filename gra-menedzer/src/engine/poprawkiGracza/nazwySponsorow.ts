@@ -4,6 +4,7 @@
 // oraz klubów piłkarskich (Arka, Korona, Piast…). Nie dotyczy lokalnych opisów („Piekarnia Gminna”, „Dotacja — Gmina X”).
 import { haszDna, losDna } from "../dna";
 import type { SponsorTyp } from "../types";
+import { PRODUCENCI } from "../../data/producenciStrojow";
 
 const R1 = ["Bor", "Wel", "Mir", "Dal", "Ster", "Kal", "Rud", "Gaj", "Jar", "Dęb", "Sok", "Kres", "Bron", "Grab", "Jaw", "Lip", "Zor", "Wol", "Brzez", "Ol", "Krzem", "Mszan", "Sad", "Wrzos", "Cis", "Klon", "Jodł", "Buk", "Głaz", "Zdrój", "Brod", "Łęg", "Kamion", "Pias", "Grań", "Strug", "Wid", "Zagaj", "Lesz", "Świer", "Modrz", "Jasion", "Orl", "Turk", "Jez", "Przes", "Wrot", "Nadr", "Podl", "Rokit"];
 const R2 = ["", "o", "a", "e", "i", "y"];
@@ -73,3 +74,12 @@ export function nazwaSponsoraGen(typ: SponsorTyp, uzyte: Set<string>, ziarno: st
   }
   const awaryjna = `Partner ${uzyte.size + 1}`; uzyte.add(awaryjna); return awaryjna;
 }
+
+/** Paczka P2 (punkt 45): marka strojów z katalogu 100 fikcyjnych producentów (data/producenciStrojow) — deterministycznie z ziarna,
+ *  z pominięciem nazw zajętych i podejrzanych (filtr marek). Brak wolnej — null (wtedy generator nazw). */
+export function markaStrojowZPuli(uzyte: Set<string>, ziarno: string): string | null {
+  const wolne = PRODUCENCI.filter((n) => !uzyte.has(n) && !nazwaPodejrzana(n)); if (!wolne.length) return null;
+  const n = wolne[haszDna(`producent|${ziarno}`) % wolne.length]; uzyte.add(n); return n;
+}
+/** Czy nazwa to marka sprzętu sportowego (katalog producentów albo rdzeń sportowy generatora) — styl tablic na bandach. */
+export function nazwaMarkiSportowej(n: string): boolean { return PRODUCENCI.includes(n) || R_SPORT1.some((a) => n.startsWith(a) && R_SPORT2.includes(n.slice(a.length))); }

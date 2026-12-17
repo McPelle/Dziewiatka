@@ -28,6 +28,7 @@ export interface OprawaRender {
   szer: number; wys: number; // metry (sugestia dla renderera; dopasuj do obrysu trybuny)
   warstwy: WarstwaOprawy[];
   pasDolny?: { tekst: string; kolor: string; tlo: string }; // malowany transparent pod sektorówką / kartoniadą
+  /** paczka P2: rząd szalików (barwy klubów) nad pasem dolnym — wędrująca oprawa „Do boju Polsko” */ szalikiPas?: string[];
   pirotechnika?: PirotechnikaOprawy;
   /** Jak oprawa się „dzieje”: rozwinięcie sektorówki od dołu, podniesienie kartonów, falowanie folii. */
   animacja: "rozwin_od_dolu" | "podnies" | "faluj" | "machaj" | "statyczna";

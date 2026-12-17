@@ -9,9 +9,13 @@ import type { OprawaGen } from "./generatorKibicow/typy";
 import { pokazWedrujaca } from "./trybunyKibicow/wedrujaca";
 import { dopiszOprawe, zapewnijTrybuny } from "./trybunyKibicow/stan";
 import { osobaSwiata } from "./ludzieSwiata/odczyt";
+import { kontekstReprezentacji } from "./generatorNaszywek/reprezentacje";
+import { oprawaKadryPolski, oprawaKadryRywala } from "./trybunyKibicow/doBojuPolsko";
+import { FLAGI_BARWY } from "./generatorKolnierzy/profile";
+import { barwyKlubu } from "../data/barwy";
 
 export type RodzajOprawy = "sektorowka" | "kartoniada" | "flagi_na_kijach" | "folie" | "transparent_malowany" | "dwupoziomowa" | "szaliki" | "pirotechniczna";
-export type UkladBarw = "pasy_pion" | "pasy_poziom" | "szachownica" | "ukos" | "promienie" | "srodek" | "fale";
+export type UkladBarw = "pasy_pion" | "pasy_poziom" | "szachownica" | "ukos" | "promienie" | "srodek" | "fale" | "polowy"; // polowy: dwa poziome pola jak flaga (oprawa „Do boju Polsko”)
 export interface Oprawa {
   id: string; klub: string; rodzaj: RodzajOprawy; motyw: string; haslo: string; uklad: UkladBarw; okazja: string;
   kolory: [string, string]; herb: boolean; opis: string; sezon: number; pirotechnika: boolean;
@@ -31,6 +35,17 @@ export interface PokazOprawy { o: Oprawa; min: number; sektor: "gospodarzy" | "g
 export function planOpraw(s: StanGry, kd: Klub, kg: Klub, o: { derby: string | null; zgoda: string | null; puchar?: boolean; gosci: number; silaD: number; silaG: number; widzowie?: number; pogoda?: string }): PokazOprawy[] {
   // Oprawy składa generator kibiców (engine/generatorKibicow): okazje z żywego stanu gry (derby/kosa, zgoda, jubileusz,
   // awans, pożegnanie legendy…), siła sceny, liczba kibiców i pogoda; hasła bez wulgaryzmów; pełny opis warstw dla 3D (o.render).
+  // paczka P2: mecz reprezentacji (świat meczu z kontekstem kadr) — kibice kadr, nie klubów: Polska „Do boju Polsko”
+  // (wierny motyw biało-czerwonej oprawy z hasłem), rywal — flagi na kijach w barwach flagi kraju
+  if (kontekstReprezentacji(s)) {
+    const kadry: PokazOprawy[] = [];
+    for (const [k, r, sektor] of [[kd, kg, "gospodarzy"], [kg, kd, "gosci"]] as const) {
+      if (sektor === "gosci" && o.gosci <= 0) continue;
+      const fl = FLAGI_BARWY[k.nazwa], kol: [string, string] = fl ? [fl[0], fl[1] ?? fl[0]] : barwyKlubu(k.nazwa);
+      kadry.push({ o: k.nazwa === "Polska" ? oprawaKadryPolski(s.sezon, r.nazwa, sektor) : oprawaKadryRywala(k.nazwa, kol, s.sezon, sektor), min: sektor === "gospodarzy" ? 0 : 1, sektor });
+    }
+    return kadry;
+  }
   const out: PokazOprawy[] = planOprawGen(s, kd, kg, { ...o, pogoda: o.pogoda ?? pogodaZeStanu(s, kd.miasto) });
   // łatka 1.10: wędrująca oprawa „Do boju Polsko” (własny projekt) — jeśli akurat jest u gospodarza i jeszcze jej nie pokazał
   const w = pokazWedrujaca(s, kd, kg, o.widzowie ?? Math.max(1, Math.round(kd.pojemnosc * 0.5)));

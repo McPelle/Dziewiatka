@@ -30,6 +30,9 @@
 //     („brak”/„częściowo” = błąd); punkt podpięcia z kolumny stanu istnieje i jest osiągalny z kodu KZ; liczby zgodne z podsumowaniem.
 // 30. Punkt 43 (ocalone moduły): karuzela trenerska, przepisy kadrowe, zaufanie kibiców i kontra rywala — te same funkcje
 //     w obu trybach, osiągalne z dalejDzien, bez DOM, pamięć w resetModulow, ten sam świat → ten sam wynik.
+// 31. Paczka P2 (kibice i marki): filtr przyśpiewek i haseł, „Do boju Polsko” (klubowa wędrująca i kadra), globalny rejestr
+//     sprzętu (korki, rękawice, buty sędziów) — jeden moduł dla obu trybów, bez DOM, pamięć w resetModulow, ten sam świat
+//     → te same oprawy i ten sam przydział sprzętu.
 // 16. Parytet A–Z w działaniu: trener AI decyduje w meczu na żywo, mecz na żywo trafia do rejestru zawodnika, sparingi trenera AI,
 //     skrzynka zawodnika bez spraw zarządu, osiągnięcia zawodnika, biografia z kreatora, decyzja trenera z młodzieżowcem.
 
@@ -1204,6 +1207,37 @@ async function sekcjaP5Swiat() {
   ok(/obsadyDniaR\(st, m\.data\)/.test(czytaj("src/engine/generatorReprezentacji/naZywo.ts")) && /ustawObsadeZewnetrzna\(para\[0\], para\[1\]/.test(czytaj("src/engine/generatorReprezentacji/naZywo.ts")) && /m\.sedziowie/.test(czytaj("src/ui/reprezentacje/KartaMeczuR.tsx")), "mecz kadry na żywo (oba tryby) prowadzi ten sam zespół; karta meczu kadry pokazuje zespół w zapowiedzi i relacji");
 }
 
+async function sekcjaP2() {
+  console.log("31. Paczka P2 — kibice (filtr, Do boju Polsko, nazwy grup), marki i unikalny sprzęt — jeden silnik");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { napisFlagiDozwolony } = await import("../../src/engine/kibiceRelacje");
+  const { planOpraw } = await import("../../src/engine/oprawy");
+  const { kulturaTrybun } = await import("../../src/engine/flagi");
+  const { rejestrujSwiatSprzetu, sprzetZRejestru, statystykaRejestru, przydzial, wyczyscPamiecSprzetu } = await import("../../src/engine/generatorKorkow");
+  const g = grafOsiagalnych();
+  const PLIKI = ["src/engine/generatorKibicow/tekst.ts", "src/engine/trybunyKibicow/doBojuPolsko.ts", "src/engine/generatorKorkow/rejestrGlobalny.ts", "src/data/producenciStrojow.ts"];
+  ok(PLIKI.every((f) => g.has(path.join(GRA, f))), "filtr, „Do boju Polsko”, rejestr globalny sprzętu i pula producentów osiągalne z kodu kariery zawodnika");
+  ok(!PLIKI.some((f) => /\bdocument\.|\bwindow\.|HTMLElement|from "react/.test(czytaj(f).replace(/\/\/.*$/gm, ""))), "moduły P2 bez DOM i Reacta (przenośne)");
+  ok(/przyNowejGrze\(/.test(czytaj("src/engine/generatorKorkow/rejestrGlobalny.ts")), "rejestr globalny sprzętu czyszczony przy nowej grze (resetModulow)");
+  ok(!KZ.some((f) => /function\s+(dozwolony|trescDozwolona|warstwyDoBojuPolsko|wolnyWariant|rejestrujSwiatSprzetu)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych kopii filtra, oprawy ani rejestru");
+  // ten sam świat w obu trybach → te same oprawy, flagi i przydział sprzętu
+  ustawZiarno(3131); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Paweł", nazwisko: "Paczkowy", dataUr: `04.04.${zs.sezon - 20}`, pozS: "SP", noga: "lewa", wzrost: 181, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const liga = zs.ligi[0].kluby.slice(0, 6);
+  const op = (s: typeof zs) => { ustawZiarno(77); return JSON.stringify(liga.slice(0, 5).map((k, i) => cisza(() => planOpraw(s, s.kluby[k], s.kluby[liga[i + 1]], { derby: null, zgoda: null, gosci: 300, silaD: 0.8, silaG: 0.6, widzowie: 9000 })).map((p) => [p.sektor, p.o.haslo, (p.o as { hasz?: string }).hasz]))); };
+  const o1 = op(zs), o2 = op(ms);
+  ok(o1 === o2, "plan opraw (hasła, hasze projektów) identyczny w obu trybach");
+  const fl = (s: typeof zs) => JSON.stringify(liga.map((k) => kulturaTrybun(s, s.kluby[k]).flagi.map((f) => f.tekst)));
+  ok(fl(zs) === fl(ms), "flagi kibiców (prawdziwe nazwy grup) identyczne w obu trybach");
+  ok(liga.every((k) => kulturaTrybun(zs, zs.kluby[k]).flagi.every((f) => napisFlagiDozwolony(f.tekst))), "napisy flag przechodzą filtr treści (zasada 40)");
+  const spr = (s: typeof zs) => { wyczyscPamiecSprzetu(); cisza(() => rejestrujSwiatSprzetu(s as never, new Date(s.sezon, 7, 1))); const p = przydzial("buty"); return { st: statystykaRejestru("buty"), h: JSON.stringify([...p].sort()) }; };
+  const a = spr(zs), b = spr(ms);
+  ok(a.h === b.h && a.st.spojny && a.st.osob === a.st.sygnatur, `przydział sprzętu (globalny rejestr) identyczny w obu trybach, ${a.st.osob} osób = ${a.st.sygnatur} sygnatur`);
+  const z0 = zs.zawodnicy[zs.kluby[liga[0]].zawodnicy[0]];
+  ok(sprzetZRejestru({ id: z0.id, dna: z0.dna, wiek: z0.wiek }).sygnatura.length > 0, "sprzęt zawodnika z rejestru dostępny w obu trybach");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1212,7 +1246,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [32, sekcjaP5Swiat]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

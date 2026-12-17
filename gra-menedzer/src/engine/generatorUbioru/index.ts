@@ -21,7 +21,7 @@ import { h32, jasnosc, roznica } from "./wspolne";
 import { kolorRekawiczekPola, kolorRekawicBramkarza, widocznePrzyDloni } from "./rekawiczki";
 import { kontrolaOchraniaczy } from "../kompletMeczowy/kontrolaOchraniaczy";
 import { nogiZawodnika, przepisKoloruSkarpet, type NogiZawodnika, type StylSkarpet } from "../kompletMeczowy/getry";
-import { rekawiceBramkarskie, czasSprzetu, MARKI } from "../generatorKorkow";
+import { rekawiceZRejestru, czasSprzetu, MARKI } from "../generatorKorkow";
 import { nadrukiZawodnika, type NadrukiDruzyny } from "../kompletMeczowy/nadruki";
 export { ZRODLA_UBIORU, zrodloUbioru } from "./zrodla";
 export * from "./lawka";
@@ -272,7 +272,7 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   // ——— rękawiczki ———
   let rekawiczki: Ubior["rekawiczki"] = null;
   // kolor rękawiczek dobierany niżej (po wierzchu rezerwowego): zawsze wyraźnie inny niż widoczny rękaw / termo / rękaw bluzy
-  const rekBr = br && rola !== "rezerwowyBramkarz" ? rekawiceBramkarskie({ id: osoba.id, dna: osoba.dna, wiek: osoba.wiek, poziom: w.poziom, bramkarz: true }, { sezon: czasSprzetu().sezon }) : null; // generatorKorkow: marka, krój i kolor rękawic z DNA
+  const rekBr = br && rola !== "rezerwowyBramkarz" ? rekawiceZRejestru({ id: osoba.id, dna: osoba.dna, wiek: osoba.wiek, poziom: w.poziom, bramkarz: true }, { sezon: czasSprzetu().sezon }) : null; // generatorKorkow: marka, krój i kolor rękawic z DNA
   if (rekBr) rekawiczki = { kolor: rekBr.kolor, bramkarskie: true, akcent: rekBr.akcent, dlon: rekBr.dlon, napis: napisRzepu(osoba, w.poziom), marka: rekBr.marka.nazwa };
   else { const pR = upal ? 0 : T0 < 0 ? 0.85 : T0 < 5 ? 0.6 : T0 < 10 ? 0.22 : 0; if (u(osoba, "rekawiczki") < pR || (nz.rekawiczkiWczesnie && !upal && T0 < 12)) rekawiczki = { kolor: "#111111", bramkarskie: false, marka: producentOdziezy(st) }; }
   // ——— czapka bramkarza: razące niskie słońce, bez opadu; nawyk z DNA (~70% bramkarzy ją zakłada), kolor stroju bramkarskiego albo czarna ———

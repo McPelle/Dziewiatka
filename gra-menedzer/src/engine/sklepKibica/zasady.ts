@@ -28,7 +28,7 @@ export function kontrolaNapisu(napis: string, rywale: string[] = []): string | n
   if (!t) return null;
   if (t.length > 28) return "Napis jest za długi — na szaliku mieści się do 28 znaków.";
   if (maWulgaryzm(t)) return "Napis zawiera wulgaryzm — taki towar nie przejdzie przez dział marketingu ani przez komisję ligi.";
-  if (!dozwolony(t)) return "Napis narusza zasady (polityka, obelgi, dyskryminacja albo przemoc) — klubowi grozi kara dyscyplinarna.";
+  if (!dozwolony(t)) return "Napis narusza zasady (polityka, religia, obelgi, dyskryminacja, przemoc, narkotyki albo alkohol) — klubowi grozi kara dyscyplinarna.";
   const low = t.toLowerCase();
   if (/(śmierć|smierc|zgiń|zgin|wypierd|precz|nienawi|hwdp|jebać|jebac|j\*\*\*ć|kurw)/i.test(low)) return "Napis jest obraźliwy — klub nie sprzeda gadżetu obrażającego kogokolwiek.";
   if (rywale.some((r) => r && low.includes(r.toLowerCase())) && /(gor|nie|anty|bez|won|out)/i.test(low)) return "Napis wymierzony w rywala — edycje derbowe tak, obrażanie sąsiada nie.";

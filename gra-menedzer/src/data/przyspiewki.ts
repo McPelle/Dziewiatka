@@ -1,6 +1,7 @@
 // Prawdziwe przyśpiewki kibiców (krótkie, z dopingu) — tylko znalezione w źródłach (śpiewniki kibiców, prace naukowe,
-// fora, opisy nagrań). Teksty dosłowne (także o „bitkach”, piwie, z odniesieniami religijnymi) — wulgaryzmy w grze są
-// wykropkowane (cenzura w engine/przyspiewki.ts); pominięte tylko rasistowskie, antysemickie, homofobiczne i polityczne.
+// fora, opisy nagrań). Zasada 40 (paczka P2): w danych zostają WYŁĄCZNIE teksty dozwolone przez filtr treści
+// (engine/generatorKibicow/tekst.ts: trescDozwolona) — bez wulgaryzmów (także zamaskowanych „ku**y”, „je..ć”), obelg,
+// przemocy, policji jako celu, narkotyków, upijania się, polityki i religii; usunięte, nie wykropkowane. Tester: scripts/paczka-p2.
 export interface Przyspiewka { tekst: string; typ: "doping" | "miasto" | "zgoda" | "rywal" | "okrzyk"; rywal?: string }
 export interface PrzyspiewkiKlubu { hymn?: string; przyspiewki: Przyspiewka[] }
 export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
@@ -35,10 +36,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Pamiętam, że jestem z Olsztyna. Pamiętam i mam to we krwi. Pamiętam i nie zapomnę. Nigdy nie zejdę na psy!",
-"typ": "miasto"
-},
-{
 "tekst": "To my, to my, Stomil Olsztyn to my!",
 "typ": "okrzyk"
 },
@@ -49,10 +46,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "To my fanatycy z warmińskiej stolicy. A Stomil! Za OKS! Pójdziemy aż po życia kres!",
 "typ": "miasto"
-},
-{
-"tekst": "Olalaoli! Olalaole! Dziś Stomil wygra, a my za to najebiemy się!",
-"typ": "doping"
 },
 {
 "tekst": "Obojętnie gdzie grasz, tam spodziewaj się nas. Bo najlepszy w Polsce jest tylko Stomil OKS!",
@@ -141,48 +134,8 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "rywal": "Hutnik Kraków"
 },
 {
-"tekst": "W naszym mieście Olsztyn, gdzie apostoł w herbie jest, mamy swą drużynę, która zwie się OKS. OKS-ie, OKS-ie, ukochany klubie nasz, masz kibiców swoich w mieście, masz kibiców, masz. Aleluja, aleluja, alleluja OKS!",
-"typ": "miasto"
-},
-{
-"tekst": "Dla nas ten klub! Jest niczym Bóg! Kochamy Go! Hej Stomil gol!",
-"typ": "doping"
-},
-{
 "tekst": "Hej, hej, nalejcie piwa! Hej, hej, nalejcie piwa! Hej, hej, nalejcie piwa! Viva OKS-ie!",
 "typ": "doping"
-},
-{
-"tekst": "Płoną stadiony, płynie krew, OKS już tam jest! Płoną stadiony, płynie krew, OKS już tam jest!",
-"typ": "doping"
-},
-{
-"tekst": "Ile to już lat, czekam na ten fakt, pierwszej ligi smak, będę z Tobą tam… Zawsze tam gdzie Ty, do końca naszych dni. Przyjaźń święta rzecz, strzeż się wrogu, strzeż…",
-"typ": "doping"
-},
-{
-"tekst": "Tutaj ziomków mam, na wyniki s***. Wóda, browar, joint, Stomil Olsztyn front!",
-"typ": "doping"
-},
-{
-"tekst": "A gdy trening Cię już znudzi i przestaniesz w piłkę grać, możesz wtedy piłę rzucić i browary, wódę chlać! Hej Stomil Olsztyn! Tylko nasz OKS Olsztyn może wszystkim szczęście dać!",
-"typ": "doping"
-},
-{
-"tekst": "O mój OKS-ie, nie zdradzę Cię! Inni Cię zdradzili, drogo zapłacili, a ja NIE! A jak mi odpowiesz: olsztyński psie – w mordę walę gnoja, wypijam jabola za OKS!",
-"typ": "doping"
-},
-{
-"tekst": "Jak te topy na konopi, heja! Tak ja kocham Cię! Jak maniutkę, która się rozbiera! Tak ja kocham Cię! Jak te race na stadionach mienią! Tak ja kocham Cię! Jak avanti, gdy wrogowie wieją! Tak ja kocham Cię!",
-"typ": "doping"
-},
-{
-"tekst": "Jeden za wszystkich! Wszyscy za jednego! To święta rzecz… Denaturat Boys sialalala!",
-"typ": "okrzyk"
-},
-{
-"tekst": "Denaturat Boys! Sialalalala, hej! Denaturat Boys! Sialalalala!",
-"typ": "okrzyk"
 }
 ]
 },
@@ -267,40 +220,14 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Hej Kętrzyn gol, sialalalalalala",
 "typ": "okrzyk"
-},
-{
-"tekst": "Na północnym wschodzie Polski, gdzie niełatwo żyje się, w małym mieście urodzony, co nazywa Kętrzyn się, za to Boże ci dziękuję, że nie jestem ełckim psem, w moim sercu jest Granica, kocham Kętrzyn KKS",
-"typ": "rywal",
-"rywal": "MKS Mazur Ełk"
-},
-{
-"tekst": "Dla nas ten klub jest niczym Bóg, kochamy go, hej Kętrzyn gol! Lalalala, lalalala…",
-"typ": "doping"
 }
 ]
 },
 "Arka Gdynia": {
 "przyspiewki": [
 {
-"tekst": "Poszli, znaleźli Lechię na strychu. Wpierdol spuścili, zeszli po cichu. Gdyby Lechia nie skakała, toby wpierdol nie dostała. Wedle rozkazu.",
-"typ": "rywal",
-"rywal": "Lechia Gdańsk"
-},
-{
 "tekst": "Słuchaj, Jezu, jak Cię błaga lud, zrób z Areczki mistrza Polski, zrób",
 "typ": "doping"
-},
-{
-"tekst": "Nasz święty klub, MZKS, będziemy przy nim aż po życia kres... Więc właśnie tam, gdzie Arka gra, dopingujemy wciąż, śpiewając tak: Ole olee",
-"typ": "doping"
-},
-{
-"tekst": "To Nasz, to Nasz Święty Klub, Nasz MZKS, MZKS. My jesteśmy z Tobą! Klubie! Klubie! Klubie Ty Nasz! la la la... heja Areczka",
-"typ": "doping"
-},
-{
-"tekst": "Arka to pany, żółto-niebieskie szatany!",
-"typ": "okrzyk"
 },
 {
 "tekst": "Żółty piach plaży, niebieskie morze, barwy klubowe, Arce pomoże, znów dzisiaj Arka gra.",
@@ -355,18 +282,8 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Weź pod rękę Lechię swą, idź nad morze, utop ją i zaśpiewaj jej: jednej ku**y mniej, hej!",
-"typ": "rywal",
-"rywal": "Lechia Gdańsk"
-},
-{
 "tekst": "Do boju Arkowcy, do boju Arkowcy, marsz, marsz, marsz, do boju marsz, zwycięstwo czeka nas",
 "typ": "doping"
-},
-{
-"tekst": "Mieszkam tam, gdzie Arka w piłkę gra, mieszka z nami też zaj**any BKS, chcesz czy nie, na stadion wpi**dol się i Lechistę chwyć, żeby sku**iel nie mógł żyć",
-"typ": "rywal",
-"rywal": "Lechia Gdańsk"
 },
 {
 "tekst": "Bo w Trójmieście BKS jest przegrany, każdy kibic o tym wie",
@@ -379,10 +296,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "O Areczko, Areczko, Areczko, Ty najlepszych kibiców w Polsce masz",
-"typ": "doping"
-},
-{
-"tekst": "Arka to jest potęga, Arka najlepsza jest, Arka to chuligani, Arka MZKS",
 "typ": "doping"
 },
 {
@@ -411,16 +324,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Zielone jabłuszko przekrojone na krzyż, czemu ty Lechisto krzywo na mnie patrzysz. Bum tarara bum, mówi Arka Lechii: pocałuj mnie w ch**",
-"typ": "rywal",
-"rywal": "Lechia Gdańsk"
-},
-{
-"tekst": "Chociaż by was było jak liści na dębie, będziecie spie**alać jak gdańskie gołębie",
-"typ": "rywal",
-"rywal": "Lechia Gdańsk"
-},
-{
 "tekst": "Nie płacz Areczko ma, z żalu co serce rwie, nie płacz Areczko ma, bo w drugiej lidze nie jest źle",
 "typ": "doping"
 },
@@ -429,18 +332,8 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Pijemy, pijemy piwo – Lechia k... jest i starą dziwą! Pijemy, pijemy wódkę – zaj...my Lechię prostytutkę!",
-"typ": "rywal",
-"rywal": "Lechia Gdańsk"
-},
-{
 "tekst": "Arka Gdynia, Arka to nasz klub, jak w rodzinie kibic składa ślub, zawsze przy niej, zawsze razem z nią, Arka gola, podaj, strzelaj, gooool!",
 "typ": "doping"
-},
-{
-"tekst": "Chociaż gnębi nas policja, my ją olewamy, ukochanej gdyńskiej Arce swe serca oddamy. Chociaż Lechia cwaniakuje, my ją olewamy",
-"typ": "rywal",
-"rywal": "Lechia Gdańsk"
 },
 {
 "tekst": "Heja Areczko, klubie kochany, strzelisz dwie bramy, a my pochlamy za twoje zdrowie, niech cała Polska się o tym dowie",
@@ -497,11 +390,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "okrzyk"
 },
 {
-"tekst": "Burza na morzu szalała, piorun pierd...lnął w szalupę, Lechia się burty trzymała, a Śląsk pierd... ją w dupę",
-"typ": "rywal",
-"rywal": "Lechia Gdańsk"
-},
-{
 "tekst": "Que sera sera, Areczka trzy punkty ma!",
 "typ": "okrzyk"
 },
@@ -515,20 +403,11 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "okrzyk"
 },
 {
-"tekst": "Czekam na wiatr, co rozgoni kurwy szczecińskiej Pogoni. Stanę wtedy na raz i plunę kurwom w twarz!",
-"typ": "rywal",
-"rywal": "Pogoń Szczecin"
-},
-{
 "tekst": "Nad nami niebieskie niebo, na gdyńskiej plaży żółty piach, jesteśmy tu, aby śpiewać, by pomóc Arce mecz wygrać",
 "typ": "miasto"
 },
 {
 "tekst": "Gdy wygrywa Arka Gdynia, będą piwa, będą wina! Arka Gdynia! Arka Gdynia!",
-"typ": "doping"
-},
-{
-"tekst": "Żółto-niebieskie barwy w naszym herbie mienią się, to Areczki kibice zajebiście bawią się",
 "typ": "doping"
 },
 {
@@ -542,16 +421,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Macie to wygrać!",
 "typ": "doping"
-},
-{
-"tekst": "Wśród nocnej ciszy głos się rozchodzi. Wstańcie, Arkowcy, Lechia nadchodzi. Weźcie pałki, weźcie noże, Lechia kurwa żyć nie może. Wedle rozkazu.",
-"typ": "rywal",
-"rywal": "Lechia Gdańsk"
-},
-{
-"tekst": "Gdy dorośniesz synu mój, całą Lechię weź na ch.., potem cały stadion spal, niech te kurwy mają bal",
-"typ": "rywal",
-"rywal": "Lechia Gdańsk"
 },
 {
 "tekst": "Czy Ty wiesz Areczko, jak ja bardzo kocham Cię, bo mam żółte serce i niebieską w żyłach krew",
@@ -652,57 +521,8 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "okrzyk"
 },
 {
-"tekst": "Wisła krakowska największa k…wa zomowska!",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
-},
-{
-"tekst": "Wisła, k…wy, świnie, geje, cała Polska z was się śmieje",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
-},
-{
-"tekst": "Lepiej siostrę mieć w burdelu niż brata za Wisłą",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
-},
-{
-"tekst": "Wisła szmato, co ty na to?!",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
-},
-{
-"tekst": "Wisła to k…wa jest milicyjna!",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
-},
-{
-"tekst": "Ziemia Święta na Kałuży, tu Cracovio. Zawsze będziesz miała wiernych kibiców, którzy kochają Cię, z Tobą będą po życia kres.",
-"typ": "miasto"
-},
-{
-"tekst": "Hej kibicu, zgoda święta rzecz, tylko Pasy i poznański Lech, jeden za drugim się stawi, razem dziś się bawi, przyjaźń będzie...",
-"typ": "zgoda",
-"rywal": "Lech Poznań"
-},
-{
 "tekst": "Cracovia to jest duma",
 "typ": "doping"
-},
-{
-"tekst": "Nie zejdę na psy!",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
-},
-{
-"tekst": "Byli zdrajcami i ubekami",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
-},
-{
-"tekst": "Waszym ojcem Josef...",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
 },
 {
 "tekst": "Nie licząc dni, godzin i lat...",
@@ -711,19 +531,9 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Nawet w chwili złej...",
 "typ": "doping"
-},
-{
-"tekst": "Dziś Cracovio w wroga krwi umoczymy barwy swe i wciągniemy je na twarz, kiedy zechce nam się śmiać! Łowcy psów – Cracovia!",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
-},
-{
-"tekst": "Nikt nam nie zrobi nic! Bo z nami jest Marszałek Śmigły-Rydz. Więc zarepetuj broń i w Białą Gwiazdę mierz. Za ból, za krew, za lata łez, Cracovii nadszedł czas!",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
 }
 ],
-"hymn": "Hymn Cracovii (Maciej Maleńczuk) – „Kraków to stolica Polski, perła ukryta we mgle” … „nie zejdę na psy”"
+"hymn": "Hymn Cracovii"
 },
 "Elana Toruń": {
 "przyspiewki": [
@@ -753,10 +563,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "GKS Katowice": {
 "przyspiewki": [
 {
-"tekst": "GieKS to życie, stadion świątynia, nic nie zastąpi naszego młyna, szale są w górze, race się palą, wszyscy kibice głośno śpiewają, Giekaes, Giekaes.",
-"typ": "doping"
-},
-{
 "tekst": "Wygraj GieKSo, wygraj, walcz, sił nie oszczędzaj, cały stadion czeka na twój goool, hej, hej, hej hej",
 "typ": "doping"
 },
@@ -781,21 +587,8 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Tyskie k**** jazda!",
-"typ": "rywal",
-"rywal": "GKS Tychy"
-},
-{
 "tekst": "Zaśpiewaj pieśń i poczuj zew, trójkolorowa w naszych żyłach płynie krew, górniczy klub każdy go zna, będziemy zawsze tam, gdzie nasza...",
 "typ": "miasto"
-},
-{
-"tekst": "Aż po śmierć!",
-"typ": "okrzyk"
-},
-{
-"tekst": "Naprzód GieKSiarze, ambicja każe, wygrać dziś ten mecz, bo to święta rzecz.",
-"typ": "doping"
 },
 {
 "tekst": "Każdy go zna!",
@@ -832,10 +625,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "rywal": "GKS Katowice"
 },
 {
-"tekst": "Nieważne gdzie – je**ć policję!",
-"typ": "okrzyk"
-},
-{
 "tekst": "Tyska banda na trybunach tutaj jest",
 "typ": "miasto"
 },
@@ -854,11 +643,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "rywal": "Górnik Zabrze"
 },
 {
-"tekst": "Cała Polska je**e Śląska!",
-"typ": "rywal",
-"rywal": "Śląsk Wrocław"
-},
-{
 "tekst": "U nas zawsze jest czysto",
 "typ": "rywal",
 "rywal": "Ruch Chorzów"
@@ -873,10 +657,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "Łódzki ŁKS! Tyski GKS!",
-"typ": "zgoda"
-},
-{
-"tekst": "Płoną race, lecą dymy…",
 "typ": "zgoda"
 },
 {
@@ -962,10 +742,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Serca płoną wciąż, dziś nasz Górnik gra, znów się bawi wielka Torcida! Wstań, zaciśnij pięść, poczuj walki smak...",
-"typ": "doping"
-},
-{
 "tekst": "Górnicze skarby pod ziemią!",
 "typ": "miasto"
 },
@@ -1028,15 +804,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Górnika wspieramy i jebi**y WKS",
-"typ": "rywal",
-"rywal": "Śląsk Wrocław"
-},
-{
-"tekst": "A Stambuł pierd**i się",
-"typ": "doping"
-},
-{
 "tekst": "A Śląsk Wrocław...",
 "typ": "rywal",
 "rywal": "Śląsk Wrocław"
@@ -1048,10 +815,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "Bo ten klub, to my, w Górnik Zabrze wierzymy! Bo ten klub, to my, religia warta krwi!",
-"typ": "doping"
-},
-{
-"tekst": "Serca płoną wciąż, dziś nasz Górnik gra!",
 "typ": "doping"
 },
 {
@@ -1141,20 +904,8 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "okrzyk"
 },
 {
-"tekst": "W Białymstoku naszym mieście, gdzie morowa wiara jest, ukochana ma drużyna, Jagiellonia BKS! Alleluja, alleluja, alleluja BKS! Alleluja, alleluja, Jagiellonia BKS!",
-"typ": "miasto"
-},
-{
-"tekst": "Jagiellonia Pany, żółto-czerwone szatany!",
-"typ": "okrzyk"
-},
-{
 "tekst": "W górę serca, zwycięży BKS, zwycięży BKS, zwycięży BKS!",
 "typ": "okrzyk"
-},
-{
-"tekst": "Pamiętam tylko to, o Jagiellonię szło, dla której kładłem cały świat u stóp, dla której całe zło zwalczałem pięścią swą, za co przyrzekła miłość aż po grób. Tysięcy gardeł zew, niosący głośno pieśń, lata spędzone na niejednej z dróg, setki przebytych tras, pamięta każdy z nas, na wielu z nich napotykany wróg.",
-"typ": "doping"
 }
 ],
 "hymn": "Hymn Jagiellonii (aut. Tomasz „Kodżak” Kozak, 2010) – „W mieście Białystok, w tym w którym żyję, oddałem serce drużynie. Wstań, unieś barwy…”"
@@ -1266,11 +1017,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "okrzyk"
 },
 {
-"tekst": "Hej kibicu, zgoda święta rzecz, tylko Pasy i poznański Lech, jeden za drugim się stawi, razem dziś się bawi, przyjaźń będzie...",
-"typ": "zgoda",
-"rywal": "Cracovia"
-},
-{
 "tekst": "Wspaniały to był doping, nie zapomnę go nigdy",
 "typ": "doping"
 },
@@ -1304,10 +1050,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "Trelemorele",
 "typ": "rywal",
 "rywal": "Wisła Kraków"
-},
-{
-"tekst": "Rządzie p********!",
-"typ": "okrzyk"
 }
 ],
 "hymn": "Hymn Lecha Poznań (zesp. Stress) – „Ludzi tłum przez miasto gna, dziś Kolejorz mecz swój gra”"
@@ -1315,35 +1057,8 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "Lechia Gdańsk": {
 "przyspiewki": [
 {
-"tekst": "Poszli, znaleźli Arkę na strychu. Wpierdol spuścili, zeszli po cichu. Gdyby Arka nie fikała, toby wpierdol nie dostała. Wedle rozkazu.",
-"typ": "rywal",
-"rywal": "Arka Gdynia"
-},
-{
-"tekst": "Poszli, znaleźli Arkowca w rowie i dla przykładu dali po głowie",
-"typ": "rywal",
-"rywal": "Arka Gdynia"
-},
-{
-"tekst": "W Wolnym Mieście Gdańsku, gdzie korona w herbie jest, mamy swą drużynę, która zwie się B.K.S! Alleluja, alleluja, alleluja B.K.S!!!",
-"typ": "miasto"
-},
-{
 "tekst": "Posłuchajcie tej historii, która w naszych duszach gra, o nich pieśń Wam dam, oni tworzą klan, Wojownicy Lechii Gdańsk",
 "typ": "doping"
-},
-{
-"tekst": "Zdobywając Górkę jak warowny gród, gdzie się hańbą okrył wróg",
-"typ": "rywal",
-"rywal": "Arka Gdynia"
-},
-{
-"tekst": "Solidarność – Lechia Gdańsk!",
-"typ": "okrzyk"
-},
-{
-"tekst": "Precz z komuną!",
-"typ": "okrzyk"
 },
 {
 "tekst": "Ooo Nasz! Ooo Nasz! My wierzymy tylko w B.K.S. Hej Lechio! Ooo Nasz! Ooo Nasz!",
@@ -1362,10 +1077,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "miasto"
 },
 {
-"tekst": "...dobrze bawimy się, aejao hej Lechia gol. Jesteśmy ch** wie gdzie, alkohol leje się, aejao wódka, piwo",
-"typ": "doping"
-},
-{
 "tekst": "Czekam na wiatr...",
 "typ": "rywal",
 "rywal": "Pogoń Szczecin"
@@ -1381,11 +1092,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Wielka Lechia Gdańsk!",
 "typ": "okrzyk"
-},
-{
-"tekst": "Wśród nocnej ciszy głos się rozchodzi. Wstańcie, Lechiści, Arka nadchodzi. Weźcie pałki i zapałki, podpalimy stadion Arki. Wedle rozkazu.",
-"typ": "rywal",
-"rywal": "Arka Gdynia"
 }
 ],
 "hymn": "Ooo Nasz! Ooo Nasz! (My wierzymy tylko w B.K.S. – hymn kibiców)"
@@ -1430,30 +1136,7 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Widzew to kurwa, jebać ŁKS / Spadnie GKS na sezonów sześć",
-"typ": "rywal",
-"rywal": "Widzew Łódź"
-},
-{
-"tekst": "Spadnie GKS na sezonów sześć / Wisłę przejdziemy, Lecha zajebiemy",
-"typ": "rywal",
-"rywal": "GKS Katowice"
-},
-{
-"tekst": "Wisłę przejdziemy, Lecha zajebiemy / Ligę wygramy, Puchar będzie nasz",
-"typ": "rywal",
-"rywal": "Lech Poznań"
-},
-{
-"tekst": "Legia CWKS / Ciebie po życia kres / będziemy wspierać / a wrogów jebać",
-"typ": "doping"
-},
-{
 "tekst": "CWKS Legia, CWKS Legia / Ja kocham tylko Legię, Legię Warszawa / CWKS Legia, CWKS Legia / ja kocham tylko Legię, Legię Warszawa",
-"typ": "doping"
-},
-{
-"tekst": "Czarna eLka w kółeczku się mieni / To jest Legii święty znak / Jej kibice są niezwyciężeni / Boi się ich cały świat",
 "typ": "doping"
 },
 {
@@ -1485,18 +1168,9 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Święty znak nosisz na sercu. / Więc ucałuj dzisiaj go! / Pomódl się za swą drużynę / Czarna eLka jest z Tobą!",
-"typ": "doping"
-},
-{
 "tekst": "Bo Polonii tutaj nie ma / Bo w Warszawie jeden klub",
 "typ": "rywal",
 "rywal": "Polonia Warszawa"
-},
-{
-"tekst": "Lech poszedł się gdzieś je..ć! / Korona gdzieś dupę myje",
-"typ": "rywal",
-"rywal": "Lech Poznań"
 },
 {
 "tekst": "Ja kocham Legię / la la la la la la la / Ja kocham Legię / la la la la la la la",
@@ -1588,10 +1262,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Posłuchajcie bracia opowieści mej / o kibicach i o Legii warszawskiej / Była młoda i waleczna z roku na rok coraz lepsza / a jej trener z kibicami wódkę pił",
-"typ": "doping"
-},
-{
 "tekst": "Przeżyj to sam, / Dzisiaj Legia mistrza Polski ma / Nasza Legia... Warszawa",
 "typ": "doping"
 },
@@ -1632,20 +1302,12 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "okrzyk"
 },
 {
-"tekst": "Za kibicowski trud / za święte barwy Twe / za ten syreni gród / Legio wygraj dzisiaj ten mecz",
-"typ": "miasto"
-},
-{
 "tekst": "Za nasze miasto / I za te barwy / Oddamy całe życie swe / Zwyciężaj dla nas",
 "typ": "miasto"
 },
 {
 "tekst": "Złodzieje i pijacy są / Kibice z Warszawy / Złodziejsko-przemytniczy klub / To Legia Warszawa",
 "typ": "miasto"
-},
-{
-"tekst": "Glory Glory alleluja, Legia wygra, nie ma ch…ja! Glory Glory alleluuuja, Legia wygra dzisiaj mecz!",
-"typ": "doping"
 },
 {
 "tekst": "Jak w Warszawie stawiam klocka...",
@@ -1661,10 +1323,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "Pogoń to faja, Widzewowi liże jaja",
 "typ": "rywal",
 "rywal": "Pogoń Szczecin"
-},
-{
-"tekst": "Precz z komuną! MO – Gestapo!",
-"typ": "okrzyk"
 },
 {
 "tekst": "Puchar będzie nasz!",
@@ -1691,16 +1349,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "rywal": "Raków Częstochowa"
 },
 {
-"tekst": "Na Zygmunta placu melanż / Wisła rozjebana jest / Szampan hukiem otwierany / Dzisiaj święto wielkie jest!",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
-},
-{
-"tekst": "Młody legionisto, smutek z twarzy zmaż / Bo na Konwiktorskiej już za parę lat / Nie będzie nikogo, będą same zgliszcza / Polonia spalona, a Legia ma mistrza!",
-"typ": "rywal",
-"rywal": "Polonia Warszawa"
-},
-{
 "tekst": "Hej Legiunio! Hej Legiunio! / Tutaj twa Warszawska brać / Nie poddawaj dzisiaj się / Proszę Ciebie, k... mać!",
 "typ": "doping"
 },
@@ -1713,19 +1361,7 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Boją się nas kibice angielscy / Boją się nas także holenderscy / Boi się nas policja angielska / Boi się nas także holenderska / Boi się nas Torcida Górnika / Boi się nas cały świat!",
-"typ": "doping"
-},
-{
-"tekst": "Tyle jeszcze jest meczów przed nami, / tylu wrogów padnie u naszych stóp. / Tyle jeszcze wyjazdów z zakazami, / ciebie Legio będę kochał aż po grób!",
-"typ": "doping"
-},
-{
 "tekst": "Pozdrawiamy was bracia za kratami, / pamiętajcie tych kilka prostych słów, / że my o was tu zawsze pamiętamy / i czekamy kiedy tu będziecie znów.",
-"typ": "doping"
-},
-{
-"tekst": "Deszcze niespokojne / Potargały sad / A my na tej wojnie / Ładnych parę lat / Do domu wrócimy / W piecu napalimy / Nakarmimy psa, psa, psa",
 "typ": "doping"
 },
 {
@@ -1744,11 +1380,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "A po dymie zapalimy...",
 "typ": "doping"
-},
-{
-"tekst": "Jak was k****y dopadniemy...",
-"typ": "rywal",
-"rywal": "Chrobry Głogów"
 },
 {
 "tekst": "Lubimy igrać z ogniem",
@@ -1826,11 +1457,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "rywal": "Śląsk Wrocław"
 },
 {
-"tekst": "Chodźcie do lasu!",
-"typ": "rywal",
-"rywal": "Stal Stalowa Wola"
-},
-{
 "tekst": "W mieście starym jak świat drużyna lubelska gra, my wierni kibice Jej zaśpiewamy tę pieśń. Piłka okrągła, a brameczki dwie, dziś wygra Motor, każdy o tym wie",
 "typ": "miasto"
 },
@@ -1864,10 +1490,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "Na dworcu jest tłok, w pociągu jest tłok, kibice na Motor jadą, wtem jeden z nich wstał i głośno się śmiał, zaśpiewał o eRkaesie",
-"typ": "doping"
-},
-{
-"tekst": "O mój eRkaesie, nie zdradzę Cię! Inni Cię zdradzili, Tobą pogardzili, ale ja nie! A jak mi ktoś powie: lubelski psie – złapię za cegłówkę, rozpier..ę główkę i skończy się",
 "typ": "doping"
 },
 {
@@ -1913,19 +1535,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Czy wszyscy są szczęśliwi? – YES! – Gdy nasz Motorek gra – YES! – Bo tylko nasz Motorek – YES! – zwycięstwo pewne ma – YES!",
 "typ": "okrzyk"
-},
-{
-"tekst": "Zawsze wierni i oddani z Zygmuntowskich chuligani!",
-"typ": "miasto"
-},
-{
-"tekst": "Ejaa ejaa ejaaooo, Motor chuligani, niezniszczalna naboja!",
-"typ": "okrzyk"
-},
-{
-"tekst": "Miała matka syna, syna jedynego, chciała go wychować na fana wiernego. Niech żyje Motor, Motor i Śląsk Wrocław, niech żyje zadyma, gdzie się … dyma",
-"typ": "zgoda",
-"rywal": "Śląsk Wrocław"
 },
 {
 "tekst": "Hej Motor goool! La la la la la la la…",
@@ -2005,30 +1614,12 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Banda frajerów!",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
-},
-{
 "tekst": "Wszyscy do Nowego Targu!",
-"typ": "doping"
-},
-{
-"tekst": "Oddałem serce za drużynę, oddałem duszę, własną krew i wierzę, że kiedyś zasłynie lubelski klub nasz RKS. To my lubelscy fani, fani chuligani, za Motor, za RKS pójdziemy aż po życia kres",
-"typ": "doping"
-},
-{
-"tekst": "Gdy na świat się narodziłem, zrozumiałem wtedy że, że Motorek moim klubem, że Motorek znaczy śmierć. Więc do boju eRkaesie, więc do boju naprzód marsz, Ty najlepiej w całej Polsce, Ty najlepiej w piłkę grasz.",
 "typ": "doping"
 },
 {
 "tekst": "Śpiewam wam, już wiem, Motor moim klubem był i jest, jeszcze raz śpiewam wam: Motor mistrzem jest. Tam przyjaciół kilku mam, od lat z nimi zawsze jeżdżę, z nimi chlam, jeszcze raz śpiewam wam: Motor mistrzem jest.",
 "typ": "doping"
-},
-{
-"tekst": "A po meczu przychodzi bój, a po boju spokój, a policja wciąż bije nas, prosząc nas o spokój. A w pociągu zadyma jest, a w Radomiu izba, do Wrocławia dojedzie część, Avia stara p….",
-"typ": "rywal",
-"rywal": "Avia Świdnik"
 }
 ],
 "hymn": "Koziego Grodu Duma (przyśpiewka z trybun, nagrana jako oficjalny hymn) – „Koziego Grodu Duma, to Motor z Lublina”"
@@ -2103,23 +1694,8 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "miasto"
 },
 {
-"tekst": "Choć niewiele nas tu jest, Alleluuuja, my za Piastem fest a fest, Alleluuuja, Górnik Zabrze ku…wą jest, Alleluuuja, zaje…any zabrski pies, Alleluuuja",
-"typ": "rywal",
-"rywal": "Górnik Zabrze"
-},
-{
 "tekst": "GKS... gliwicki GKS...",
 "typ": "miasto"
-},
-{
-"tekst": "Szlachta to my! A nie k**** wy!",
-"typ": "rywal",
-"rywal": "Górnik Zabrze"
-},
-{
-"tekst": "Że są dwie ku**y w Krakowie...",
-"typ": "rywal",
-"rywal": "Wisła Kraków"
 },
 {
 "tekst": "Czy wygrywasz, czy nie...",
@@ -2135,16 +1711,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "W Gliwicach życia nie macie",
-"typ": "rywal",
-"rywal": "Górnik Zabrze"
-},
-{
-"tekst": "Jazda z ku*wami!",
-"typ": "rywal",
-"rywal": "GKS Katowice"
-},
-{
-"tekst": "Chodźcie do lasu...",
 "typ": "rywal",
 "rywal": "Górnik Zabrze"
 },
@@ -2237,11 +1803,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Nie rzucim ziemi, skąd nasz Klub, nie damy pogrześć sławy. Gryfa my naród, Gryfa Ród - Szczeciński Klub Sportowy.",
 "typ": "doping"
-},
-{
-"tekst": "Nie będą pyry pluć nam w twarz, ni bluzgać nas od śledzi! Do boju stanie Gryfa Ród! Tak nam dopomóż Bóg!",
-"typ": "rywal",
-"rywal": "Lech Poznań"
 },
 {
 "tekst": "Na Standarze Gryf złotem się mieni – to Pogoni Szczecin znak.",
@@ -2367,15 +1928,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Widzew to kurwa, jebać ŁKS, spadnie GKS na sezonów sześć, Wisłę przejdziemy, Lecha zajebiemy, ligę wygramy, Puchar będzie nasz",
-"typ": "rywal",
-"rywal": "Lech Poznań"
-},
-{
-"tekst": "Pogoń szczecińska to najlepszy klub, kto nie wierzy, to chuj mu w dziób",
-"typ": "doping"
-},
-{
 "tekst": "Czy wygrywasz czy nie, ja i tak kocham Cię, bo najlepsza w Polsce jest Pogoń Szczecin MKS",
 "typ": "doping"
 },
@@ -2390,10 +1942,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "My fani Pogoni, niebiesko-czerwoni, za Pogoń, za MKS pójdziemy aż po życia kres",
 "typ": "doping"
-},
-{
-"tekst": "W wolnym mieście Szczecin, gdzie Gryf herbem miasta jest, mamy swą drużynę, która zwie się MKS. Alleluja, alleluja, alleluja MKS!",
-"typ": "miasto"
 },
 {
 "tekst": "Kocham Pogoń szczecińską, dla niej oddałbym wszystko, serce moje jedyne oddam swojej drużynie",
@@ -2444,16 +1992,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Pogotowie! Pogotowie!",
-"typ": "rywal",
-"rywal": "Śląsk Wrocław"
-},
-{
-"tekst": "Cracovia k****!",
-"typ": "rywal",
-"rywal": "Cracovia"
-},
-{
 "tekst": "Moonlight Shadow (nowa przyśpiewka Pogoni)",
 "typ": "doping"
 },
@@ -2461,19 +1999,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "Jedziemy z...",
 "typ": "rywal",
 "rywal": "ŁKS Łódź"
-},
-{
-"tekst": "Macie wygrać, tak jak chcemy, bo was kurwa rozjebiemy",
-"typ": "doping"
-},
-{
-"tekst": "O mój MKS-ie, ja kocham Cię! Inni Cię zdradzili, Lecha polubili, ale ja nie! A jak ktoś mnie nazwie: ty szczeciński psie – w mordę leję chama, Pogoń ukochana, ja kocham Cię!",
-"typ": "rywal",
-"rywal": "Lech Poznań"
-},
-{
-"tekst": "Boją się nas kibice angielscy, boją się nas fani holenderscy, boi się nas cała bundesliga, boi się nas cała pierwsza liga, boi się nas policja angielska, boi się nas także holenderska. O Pogonio, Pogonio, Pogonio, boi się nas cały świat!",
-"typ": "doping"
 },
 {
 "tekst": "My Portowcy, my Portowcy, granatowo-bordowa krew. W naszych sercach zawsze Pogoń jest!",
@@ -2500,10 +2025,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "100 lat dziś Polonia ma",
-"typ": "doping"
-},
-{
-"tekst": "K**** pokonamy!",
 "typ": "doping"
 },
 {
@@ -2687,11 +2208,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "Resovia": {
 "przyspiewki": [
 {
-"tekst": "Na ulicy Hetmańskiej ma siedzibę swą Stal rzeszowska, tak nazwali k**wę tą. Powiem Ci k**wo, czemu nienawidzisz mnie: bo ja kocham Sovię i Ty dobrze o tym wiesz",
-"typ": "rywal",
-"rywal": "Stal Rzeszów"
-},
-{
 "tekst": "Na ulicy Hetmańskiej...",
 "typ": "rywal",
 "rywal": "Stal Rzeszów"
@@ -2731,11 +2247,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Horto Magiko (przyśpiewka Niebieskich)",
 "typ": "doping"
-},
-{
-"tekst": "Bijcie się z nami!",
-"typ": "rywal",
-"rywal": "Górnik Zabrze"
 },
 {
 "tekst": "Ole ole, ole ola...",
@@ -2849,10 +2360,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "Zawsze wierni i oddani, po kres życia Psycho Fani!",
-"typ": "okrzyk"
-},
-{
-"tekst": "Oficjalni chuligani KS Ruch!",
 "typ": "okrzyk"
 },
 {
@@ -2976,10 +2483,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "Stal Mielec": {
 "przyspiewki": [
 {
-"tekst": "W grodzie nad Wisłoką, gdzie potężny zakład jest, jest taka drużyna, która zwie się FKS. Alleluja, alleluja, alleluja FKS!",
-"typ": "miasto"
-},
-{
 "tekst": "Stal mielecka! Au!",
 "typ": "okrzyk"
 },
@@ -2990,11 +2493,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Gramy u siebie!",
 "typ": "okrzyk"
-},
-{
-"tekst": "Coście tak cicho, hej k..wy!",
-"typ": "rywal",
-"rywal": "Podbeskidzie Bielsko-Biała"
 },
 {
 "tekst": "Śląsk, dziękujemy!",
@@ -3012,11 +2510,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "A Resovię...",
-"typ": "rywal",
-"rywal": "Resovia"
-},
-{
-"tekst": "Chodźcie do lasu!",
 "typ": "rywal",
 "rywal": "Resovia"
 }
@@ -3063,11 +2556,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "Ruch, Ruch, HKS! (zgodowy doping)",
 "typ": "zgoda",
 "rywal": "Ruch Chorzów"
-},
-{
-"tekst": "Ruda Śląska łowcy szczew...",
-"typ": "rywal",
-"rywal": "GKS Katowice"
 },
 {
 "tekst": "Nie zginęłaś i nie zginiesz, póki ciągle jeszcze płynie w nas niebieska krew",
@@ -3122,20 +2610,12 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Zielona rewolucja!",
 "typ": "okrzyk"
-},
-{
-"tekst": "Tak pisała się historia, gramy tutaj od stu lat. Żadne zło i żadna wojna nie zabiła wiary w nas. Warta...",
-"typ": "doping"
 }
 ],
 "hymn": "Hymn Warty Poznań (skomp. Sylwia Grzeszczak, 2011) – „Tak pisała się historia, gramy tutaj od stu lat”"
 },
 "Widzew Łódź": {
 "przyspiewki": [
-{
-"tekst": "W naszym mieście Łodzi, gdzie łódeczka w herbie jest, mamy swą drużynę, która zwie się RTS! Alleluja, alleluja, alleluja - Widzew Łódź!",
-"typ": "miasto"
-},
 {
 "tekst": "Serce Łodzi bije właśnie tu!",
 "typ": "miasto"
@@ -3164,16 +2644,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Brøndby (przyśpiewka na melodię Brøndby)",
 "typ": "doping"
-},
-{
-"tekst": "Jagiellonia jest zboczona, stara...",
-"typ": "rywal",
-"rywal": "Jagiellonia Białystok"
-},
-{
-"tekst": "Nasz Widzewie! Roz*** te k***!",
-"typ": "rywal",
-"rywal": "Legia Warszawa"
 },
 {
 "tekst": "Widzew dla mnie to jest cały świat!",
@@ -3206,35 +2676,12 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "okrzyk"
 },
 {
-"tekst": "Na Pasy sr…my, Wisłę w sercu mamy",
-"typ": "rywal",
-"rywal": "Cracovia"
-},
-{
-"tekst": "Wisła: Wisła! – Cracovia: K…wa! – Wisła: Twoja stara! – Cracovia: Was je…ała! – Wisła: Może by chciała, ale się w majty zes…ła!",
-"typ": "rywal",
-"rywal": "Cracovia"
-},
-{
-"tekst": "Z tysięcy klubów ja wybrałem ten, ten boski krakowski nasz TS.",
-"typ": "doping"
-},
-{
 "tekst": "Siedzibę dał mu Kraka gród, a w herbie gwiazdę białą. Niech chwała Twoja wiecznie trwa, niech świeci gwiazda twa.",
 "typ": "miasto"
 },
 {
-"tekst": "Święte barwy swe wznieś i zaśpiewaj tę pieśń. Niech patrzy cały świat, jak nasza Wisła gra. Więc naprzód w bój, kochany klubie mój",
-"typ": "doping"
-},
-{
 "tekst": "Biała Gwiazda na niebie się mieni, / Tak powstaje Wisły znak. / Jej kibice są niezwyciężeni, / Boi się nas cały świat.",
 "typ": "doping"
-},
-{
-"tekst": "Stadion Legii pali się. / Legia płonie i nigdy nie zgaśnie,",
-"typ": "rywal",
-"rywal": "Legia Warszawa"
 },
 {
 "tekst": "Biała Gwiazdo - świeć daleko stąd, / Świeć daleko, poprzez cały ląd. / Powiedz wszystkim, że Wisełka ma / Jest najlepsza i najwspanialsza. (Bis)",
@@ -3269,16 +2716,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "Boi się nas Legia Warszawa, / Boi się nas Chorzowski Ruch.",
 "typ": "rywal",
 "rywal": "Legia Warszawa"
-},
-{
-"tekst": "Boi się nas gumiorski Hutnik, / Boją się nas pasiaste psy.",
-"typ": "rywal",
-"rywal": "Hutnik Kraków"
-},
-{
-"tekst": "Boją się nas pasiaste psy. / Bo nasza armia to potęga",
-"typ": "rywal",
-"rywal": "Cracovia"
 },
 {
 "tekst": "Czy wygrywasz czy nie, / Zawsze ja kocham Cię. / W sercu moim Wisła, / i na dobre i na złe.",
@@ -3466,32 +2903,8 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "rywal": "Lechia Gdańsk"
 },
 {
-"tekst": "Płonie ognisko na Łazienkowskiej, stadion Legii pali się. Legia płonie i nigdy nie zgaśnie, kibice Wisły cieszą się",
-"typ": "rywal",
-"rywal": "Legia Warszawa"
-},
-{
-"tekst": "Boi się nas Legia Warszawa, boi się nas chorzowski Ruch, boi się nas gumiorski Hutnik, boją się nas pasiaste psy",
-"typ": "rywal",
-"rywal": "Cracovia"
-},
-{
-"tekst": "I nad Odrą we Wrocławiu, gdzie orzełek w herbie jest, mamy swego brata, który zwie się WKS. Aleluja, aleluja WKS, przyjacielem Wisły jest",
-"typ": "zgoda",
-"rywal": "Śląsk Wrocław"
-},
-{
-"tekst": "Mamy swego brata, który zwie się BKS. Aleluja, aleluja BKS, przyjacielem Wisły jest",
-"typ": "zgoda",
-"rywal": "Lechia Gdańsk"
-},
-{
 "tekst": "Było ich sześciu, potem dwunastu...",
 "typ": "doping"
-},
-{
-"tekst": "To my! Wściekłe psy!",
-"typ": "okrzyk"
 },
 {
 "tekst": "Naprzód Wisło, naprzód TS, naprzód Wisło, wygraj ten mecz, jesteśmy tu, by wspierać Cię, u siebie czy na...",
@@ -3499,10 +2912,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "Wisełko nasza, coraz bliżej Ekstraklasa",
-"typ": "doping"
-},
-{
-"tekst": "Zemsty przyjdzie czas",
 "typ": "doping"
 },
 {
@@ -3520,25 +2929,12 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "rywal": "Legia Warszawa"
 },
 {
-"tekst": "Święte barwy",
-"typ": "doping"
-},
-{
 "tekst": "My chłopcy z Reymonta",
 "typ": "miasto"
 },
 {
 "tekst": "Koniec głaskania!",
 "typ": "doping"
-},
-{
-"tekst": "Przegrywacie z frajerami!",
-"typ": "doping"
-},
-{
-"tekst": "Stadion Legii pali się",
-"typ": "rywal",
-"rywal": "Legia Warszawa"
 },
 {
 "tekst": "Nie wybaczymy!",
@@ -3552,33 +2948,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "W szeregi ekstraklasy",
 "typ": "doping"
-},
-{
-"tekst": "Płoną perony, płynie krew, to szlak Wiślackiej wiary, rzucamy wokół śmierci zew, łopoczą nam sztandary. Niech chwała twoja wiecznie trwa, zwyciężaj Wisło ma, zwyciężaj Wisło ma!",
-"typ": "doping"
-},
-{
-"tekst": "U nas w mieście na Reymonta, gdzie najlepsza wiara jest, ukochana jest drużyna, co się Wisła Kraków zwie. Aleluja, aleluja, aleluja, nasz TS! Aleluja, aleluja, każdy dziś wie co to jest.",
-"typ": "miasto"
-},
-{
-"tekst": "Glory, Glory aleluja, Wisła wygra, nie ma zbuja! Glory, Glory aleluja, Wisła wygra dziś ten mecz na pewno!",
-"typ": "doping"
-},
-{
-"tekst": "W wolnym mieście Gdańsku, gdzie korona w herbie jest, mamy swego brata, który zwie się BKS. Aleluja, aleluja, aleluja BKS! Aleluja, aleluja, przyjacielem Wisły jest.",
-"typ": "zgoda",
-"rywal": "Lechia Gdańsk"
-},
-{
-"tekst": "I nad Odrą we Wrocławiu, gdzie orzełek w herbie jest, mamy swego brata, który zwie się WKS. Aleluja, aleluja, aleluja WKS! Aleluja, aleluja, przyjacielem Wisły jest.",
-"typ": "zgoda",
-"rywal": "Śląsk Wrocław"
-},
-{
-"tekst": "Kosa w ręku, krew na bucie, Wisła rządzi w Nowej Hucie!",
-"typ": "rywal",
-"rywal": "Hutnik Kraków"
 }
 ],
 "hymn": "Jak długo na Wawelu (Zwycięży Orzeł Biały, zwycięży polski ród, zwycięży nasza Wisła, bo to krakowski klub)"
@@ -3629,11 +2998,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Cała Polska je**e Śląska!",
-"typ": "rywal",
-"rywal": "Śląsk Wrocław"
-},
-{
 "tekst": "My się jeszcze nie zwijamy...",
 "typ": "doping"
 },
@@ -3669,32 +3033,12 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "Zawisza Bydgoszcz": {
 "przyspiewki": [
 {
-"tekst": "Hej, Zawiszo, Rycerzu nasz, to Twoje imię dla nas święte jest, kochamy Cię, po życia kres, z nami na zawsze WKS.",
-"typ": "doping"
-},
-{
-"tekst": "Na sobie masz święte barwy, na sercu Zawiszy herb, pamiętaj o tym, piłkarzu, wychodząc na każdy mecz.",
-"typ": "doping"
-},
-{
 "tekst": "Zawisza jest twoim klubem, a celem zwycięstwo jest, więc walcz, jak nigdy przedtem, o honor i WKS.",
 "typ": "doping"
 },
 {
 "tekst": "Ooooo nasza wiara, niezachwiana, ZAWISZO nasz, niejedni Cię zdradzili i już dawno nie ma ich, a my będziemy z Tobą do ostatnich życia chwil.",
 "typ": "doping"
-},
-{
-"tekst": "To nasz, to nasz, Święty Klub, to WKS jest, wojskowy, wojskowy. A my, a my, my wierzymy tylko w WKS wojskowy, wojskowy.",
-"typ": "doping"
-},
-{
-"tekst": "On w moim sercu jest, z nim aż po życia kres, bo to jest święty Klub i to jest miłość ma, Bydgoski ZAWISZA.",
-"typ": "miasto"
-},
-{
-"tekst": "Alle Alleluja Alleluja WKS!",
-"typ": "okrzyk"
 },
 {
 "tekst": "W górę serca, zwycięży WKS, zwycięży WKS!",
@@ -3759,10 +3103,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "ŁKS Łódź": {
 "przyspiewki": [
 {
-"tekst": "My kibice Łodzi, wódka nam nie szkodzi, za Łódź, za ŁKS, pójdziemy aż po życia kres.",
-"typ": "doping"
-},
-{
 "tekst": "ŁKS-em bije serce Łodzi",
 "typ": "miasto"
 },
@@ -3800,11 +3140,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "okrzyk"
 },
 {
-"tekst": "Do nienawiści...",
-"typ": "rywal",
-"rywal": "Jagiellonia Białystok"
-},
-{
 "tekst": "Flagi kradniecie",
 "typ": "rywal",
 "rywal": "Widzew Łódź"
@@ -3819,19 +3154,7 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "Śląsk Wrocław": {
 "przyspiewki": [
 {
-"tekst": "Oddałem serce za drużynę, oddałem za nią duszę swą. I wierzę, że kiedyś zasłynie mój święty klub - WKS Śląsk",
-"typ": "doping"
-},
-{
 "tekst": "To my, kibice Śląska, zna nas cała Polska. Za Śląsk, za WKS, pójdziemy aż po życia kres!",
-"typ": "doping"
-},
-{
-"tekst": "O WKS! Nasz święty klub. Będziemy razem przy nim stali aż po grób!",
-"typ": "doping"
-},
-{
-"tekst": "O WKS! Naszym świętym klubem jest, my kibice, zróbmy wszystko, by w tej magicznej chwili śpiewem wspierać go!",
 "typ": "doping"
 },
 {
@@ -3848,10 +3171,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 },
 {
 "tekst": "O Wrocławiu pragnę marzyć, we Wrocławiu pragnę żyć! I Śląsk Wrocław dopingować i ze Śląskiem w zgodzie żyć! Więc do boju WuKaeSie, po zwycięstwo naprzód marsz!",
-"typ": "miasto"
-},
-{
-"tekst": "U nas we Wrocławiu, gdzie najlepsze piwo jest, mamy swą drużynę, która zwie się WKS! Alleluja, alleluja, alleluja WKS! Śląsk najlepszy w Polsce jest!",
 "typ": "miasto"
 },
 {
@@ -3934,11 +3253,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "okrzyk"
 },
 {
-"tekst": "Gieksa prostytutka!",
-"typ": "rywal",
-"rywal": "GKS Katowice"
-},
-{
 "tekst": "Wielki Śląsk Wrocław, sialalalala...",
 "typ": "doping"
 },
@@ -3949,11 +3263,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Niepokonany Śląsk Wrocław, nasz ukochany!",
 "typ": "doping"
-},
-{
-"tekst": "Ściągać te szmaty i wyp... do chaty",
-"typ": "rywal",
-"rywal": "Odra Opole"
 },
 {
 "tekst": "Nie z pierwszej łapanki – ultrasi Śląska i Miedzianki!",
@@ -3971,10 +3280,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "„Literka” – wspólna śpiewka braci z Vinety i Świtu Skolwin",
 "typ": "zgoda",
 "rywal": "Vineta Wolin"
-},
-{
-"tekst": "...w mordę leję chama...",
-"typ": "okrzyk"
 }
 ]
 },
@@ -4011,11 +3316,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 {
 "tekst": "Wstawaj, wstawaj, wstawaj...",
 "typ": "doping"
-},
-{
-"tekst": "Tak się k**wy napinacie...",
-"typ": "rywal",
-"rywal": "Podbeskidzie Bielsko-Biała"
 },
 {
 "tekst": "Klubie kochany...",
@@ -4059,10 +3359,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "okrzyk"
 },
 {
-"tekst": "Dobij tą k..rwę, Oderko!",
-"typ": "doping"
-},
-{
 "tekst": "Do przodu z uporem, pod specjalnym nadzorem!",
 "typ": "doping"
 },
@@ -4079,10 +3375,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "typ": "doping"
 },
 {
-"tekst": "Walczyć, grać, zapierdalać!",
-"typ": "doping"
-},
-{
 "tekst": "Degradacji przyszedł czas, 4 liga wita nas!",
 "typ": "doping"
 },
@@ -4095,25 +3387,11 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "ROW 1964 Rybnik": {
 "przyspiewki": [
 {
-"tekst": "Wojna! Auu!",
-"typ": "rywal",
-"rywal": "Ruch Chorzów"
-},
-{
 "tekst": "Gladiators!",
 "typ": "okrzyk"
 },
 {
-"tekst": "Je**ć Zagłębie Sosnowiec!",
-"typ": "rywal",
-"rywal": "Zagłębie Sosnowiec"
-},
-{
 "tekst": "ROW Rybnik zielono-czarny!",
-"typ": "doping"
-},
-{
-"tekst": "ROW Rybnik, jazda z k**wami!",
 "typ": "doping"
 },
 {
@@ -4225,10 +3503,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "Piast Żmigród": {
 "przyspiewki": [
 {
-"tekst": "Piłka nożna bez policji! Piłka nożna dla kibiców!",
-"typ": "okrzyk"
-},
-{
 "tekst": "Piast Żmigród to jest potęga!",
 "typ": "doping"
 },
@@ -4276,11 +3550,6 @@ export const PRZYSPIEWKI: Record<string, PrzyspiewkiKlubu> = {
 "tekst": "Daję wam 10 lat i zapomni o was świat!",
 "typ": "rywal",
 "rywal": "MRKS Czechowice-Dziedzice"
-},
-{
-"tekst": "Na pohybel tej bytomskiej…",
-"typ": "rywal",
-"rywal": "Polonia Bytom"
 },
 {
 "tekst": "Setunie na trybunie!",

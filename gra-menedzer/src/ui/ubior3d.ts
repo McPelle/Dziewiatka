@@ -59,7 +59,9 @@ export function opcjeSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbior
     // tylko pod krótkim; lajkry wyłącznie długie (do kostki); getry klasyczne ze stopą (bez cięcia i skarpet antypoślizgowych);
     // rękawiczki zimowe w marce partnera kolegium; ciemne buty z rejestru 50 marek (para unikalna, widoczny znak)
     const dlugi = (zespol && zespol.id !== o.id ? ubiorZawodnika(zespol, w, st, "pole") : ub).koszulka.rekaw === "dlugi";
-    const b = butySedziego({ id: o.id, dna: o.dna });
+    // P2: para przypisana do OSOBY sędziego (trwałe DNA z kolegium), nie do meczu — ten sam sędzia zawsze w tych samych butach,
+    // a dwóch sędziów nigdy w identycznych (rejestr globalny „sedzia”)
+    const b = butySedziego({ id: o.dna != null ? `sedzia-dna-${o.dna}` : o.id, dna: o.dna });
     return { dlugiRekaw: dlugi, termo: dlugi ? undefined : ub.termo?.kolor, termoGolf: !dlugi && ub.termo?.kroj === "golf", lajkry: ub.lajkry?.kolor, lajkryDlugie: !!ub.lajkry, skarpetyStyl: "klasyczne", skarpetyTasma: false,
       rekawiczki: ub.rekawiczki ? kolorKontrastowy([], [ub.koszulka.kolorRekawa, ub.termo?.kolor ?? ""]) : undefined, rekawiceMarka: ub.rekawiczki ? kit.producent ?? ub.rekawiczki.marka : undefined, // czarne, a przy czarnym rękawie — białe
       buty: b.kolor, butyAkcent: b.akcent, butyWzor: b.wzor };

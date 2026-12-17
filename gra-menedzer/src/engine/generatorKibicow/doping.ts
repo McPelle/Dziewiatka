@@ -1,5 +1,5 @@
-// Doping: prawdziwe przyśpiewki (TYLKO z istniejących danych data/przyspiewki.ts, dosłownie — wulgaryzmy maskowane,
-// treści rasistowskie/antysemickie/homofobiczne/polityczne i nawołujące do przemocy odrzucane) oraz generowane
+// Doping: prawdziwe przyśpiewki (TYLKO z istniejących danych data/przyspiewki.ts, dosłownie — zasada 40: filtr treści
+// odrzuca wulgaryzmy w każdej postaci, obelgi, przemoc, policję, narkotyki, upijanie się, politykę i religię) oraz generowane
 // szablony dopingu (okrzyki, zaśpiewy, call-and-response dwóch trybun) — dla każdego klubu, także z B-klasy.
 import { PRZYSPIEWKI, type Przyspiewka } from "../../data/przyspiewki";
 import type { Klub } from "../types";

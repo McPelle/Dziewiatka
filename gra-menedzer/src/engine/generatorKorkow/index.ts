@@ -5,13 +5,17 @@
 //  • REJESTR: rejestrujDruzyneSprzetu / rejestrujKlubSprzetu(s, klubId) — gwarancja unikalności w drużynie (odcisk wizualny),
 //    sprzetZRejestru(osoba, warunki) — droga dla scen 3D i kompletu meczowego (nogi.buty).
 // Unikalność: deterministycznie z DNA/ID; w obrębie drużyny rejestr podbija `wariant` (inna kolorystyka/wzór), aż odcisk
-// wizualny (znak marki + komórka koloru cholewki + komórka akcentu + wzór) będzie niepowtarzalny. Stabilność: para zmienia się
+// wizualny (znak marki + komórka koloru cholewki + komórka akcentu + wzór) będzie niepowtarzalny. Paczka P2 (punkt 46): do tego
+// GLOBALNY rejestr (rejestrGlobalny.ts) — sygnatura pary korków, rękawic bramkarza i butów sędziego jest jedna na całą grę. Stabilność: para zmienia się
 // tylko przy nowym pakiecie producenta (kontrakt), zakupie (co 1–3 sezony), zmianie kontraktu lub rozpadzie „szczęśliwych”.
 import { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, type UmowaSprzetowa } from "./buty";
 import { butyNaMecz, ocenaPodeszwy } from "./podeszwa";
 import { nawierzchniaDomyslna } from "../generatorPogody/boisko";
 import { rekawiceBramkarskie, rekawiceDruzyny, akcesoriaZawodnika } from "./akcesoria";
 import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, WarunkiMeczuSprzetu, ButyNaMecz, NawierzchniaMeczu } from "./typy";
+import type { Rekawice } from "./akcesoria";
+import { wolnyWariant, zajmijSygnature, wyczyscRejestrGlobalny } from "./rejestrGlobalny";
+export { wolnaSygnatura, zajmijSygnature, zwolnijOsobe, statystykaRejestru, przydzial, wyczyscRejestrGlobalny, type RodzajSprzetu } from "./rejestrGlobalny";
 export * from "./typy";
 export * from "./marki";
 export { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, type UmowaSprzetowa, butyNaMecz, ocenaPodeszwy, rekawiceBramkarskie, rekawiceDruzyny, akcesoriaZawodnika };
@@ -21,7 +25,9 @@ export { komorkaKoloru, NAZWA_WZORU, WZORY, type WzorCholewki } from "./kolory";
 let CZAS: { sezon: number; data?: Date } = { sezon: 2025 };
 const INFO = new Map<string, OsobaSprzetu>(), WARIANT = new Map<string, number>(), DOM = new Map<string, NawierzchniaMeczu>();
 const ZNANE_DRUZYNY = new Map<string, string>(); // klucz drużyny → podpis składu (bez ponownego liczenia)
-przyNowejGrze(() => { INFO.clear(); WARIANT.clear(); DOM.clear(); ZNANE_DRUZYNY.clear(); CZAS = { sezon: 2025 }; }); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (buty zawodników wg id)
+/** Pamięć sprzętu (rejestry drużyn, warianty, rejestr globalny) — czyszczona przy nowej grze; tester parytetu woła ją wprost. */
+export function wyczyscPamiecSprzetu(): void { INFO.clear(); WARIANT.clear(); DOM.clear(); ZNANE_DRUZYNY.clear(); WARIANT_R.clear(); WARIANT_S.clear(); CZAS = { sezon: 2025 }; wyczyscRejestrGlobalny(); }
+przyNowejGrze(wyczyscPamiecSprzetu); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (buty zawodników wg id)
 export function ustawCzasSprzetu(sezon: number, data?: Date): void { if (sezon !== CZAS.sezon || (data && data.getTime() !== CZAS.data?.getTime())) { CZAS = { sezon, data }; ZNANE_DRUZYNY.clear(); } }
 export function czasSprzetu() { return CZAS; }
 
@@ -34,9 +40,9 @@ export function rejestrujDruzyneSprzetu(klucz: string, osoby: OsobaSprzetu[], ct
   const zajete = new Set<string>();
   for (const o of [...osoby].sort((a, b) => (a.id < b.id ? -1 : 1))) {
     INFO.set(o.id, o); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa);
-    let w = 0, b = butyZawodnika(o, { ...c, wariant: 0 });
-    while (zajete.has(b.odciskWizualny) && w < 40) { w++; b = butyZawodnika(o, { ...c, wariant: w }); }
-    zajete.add(b.odciskWizualny); WARIANT.set(o.id, w); wynik.set(o.id, b);
+    // wariant: sygnatura wolna w CAŁEJ grze (rejestr globalny) i odcisk wizualny wolny w drużynie
+    const { w, x: b } = wolnyWariant("buty", o.id, 0, (w) => butyZawodnika(o, { ...c, wariant: w }), (b) => `${c.sezon}|${b.sygnatura}`, (b) => !zajete.has(b.odciskWizualny));
+    zajete.add(b.odciskWizualny); zajmijSygnature("buty", o.id, `${c.sezon}|${b.sygnatura}`); WARIANT.set(o.id, w); wynik.set(o.id, b);
   }
   ZNANE_DRUZYNY.set(klucz, podpis);
   return wynik;
@@ -56,11 +62,33 @@ export function rejestrujKlubSprzetu(s: StanR, klubId: string, data?: Date): voi
   rejestrujDruzyneSprzetu(klubId, osoby, { nawierzchniaDomowa: naw, barwy: k.barwyWlasne });
 }
 
-/** Sprzęt zawodnika z rejestru (dane i wariant z rejestru drużyny; brak — z tego, co podano). */
+/** Sprzęt zawodnika z rejestru (dane i wariant z rejestru drużyny; brak — z tego, co podano). Bez jawnego `wariant` para przechodzi
+ *  przez rejestr globalny (P2): gdy jej sygnatura należy do kogoś innego w grze, wariant jest podbijany i zapamiętany. */
 export function sprzetZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> = {}): SprzetButow {
   const inf = INFO.get(o.id);
   const os: OsobaSprzetu = inf ? { ...o, ...inf, dna: o.dna ?? inf.dna, wiek: o.wiek ?? inf.wiek } : o;
-  return butyZawodnika(os, { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data, nawierzchniaDomowa: ctx.nawierzchniaDomowa ?? DOM.get(o.id), barwy: ctx.barwy, derby: ctx.derby, wariant: ctx.wariant ?? WARIANT.get(o.id) ?? 0 });
+  const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data, nawierzchniaDomowa: ctx.nawierzchniaDomowa ?? DOM.get(o.id), barwy: ctx.barwy, derby: ctx.derby };
+  if (ctx.wariant != null || ctx.derby) return butyZawodnika(os, { ...c, wariant: ctx.wariant ?? WARIANT.get(o.id) ?? 0 }); // jawny wariant / edycja derbowa — bez zmian w rejestrze
+  const { w, x } = wolnyWariant("buty", o.id, WARIANT.get(o.id) ?? 0, (w) => butyZawodnika(os, { ...c, wariant: w }), (b) => `${c.sezon}|${b.sygnatura}`);
+  zajmijSygnature("buty", o.id, `${c.sezon}|${x.sygnatura}`); if (w !== (WARIANT.get(o.id) ?? 0)) WARIANT.set(o.id, w);
+  return x;
+}
+
+/** P2: rękawice bramkarza z rejestru globalnego — para niepowtarzalna w całej grze (wariant podbijany przy kolizji). */
+const WARIANT_R = new Map<string, number>(), WARIANT_S = new Map<string, number>();
+export function rekawiceZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> = {}): Rekawice {
+  const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data };
+  const { w, x } = wolnyWariant("rekawice", o.id, WARIANT_R.get(o.id) ?? 0, (w) => rekawiceBramkarskie({ ...o, bramkarz: true }, { ...c, wariant: w }), (r) => `${c.sezon}|${r.odcisk}`);
+  zajmijSygnature("rekawice", o.id, `${c.sezon}|${x.odcisk}`); WARIANT_R.set(o.id, w);
+  return x;
+}
+
+/** P2: rejestr całego świata (wszystkie kluby wg id — deterministyczny przydział; tester „0 kolizji”, start sezonu). */
+export function rejestrujSwiatSprzetu(s: StanR, data?: Date): number {
+  let n = 0;
+  for (const id of Object.keys(s.kluby ?? {}).sort()) { const k = s.kluby[id]; if (!k?.zawodnicy?.length) continue; rejestrujKlubSprzetu(s, id, data); n++;
+    for (const zid of k.zawodnicy) { const z = s.zawodnicy?.[zid]; if (z?.poz === "BR") rekawiceZRejestru({ id: z.id, dna: z.dna, wiek: z.wiek, poziom: k.poziom ?? 5, kraj: z.kraj, bramkarz: true }); } }
+  return n;
 }
 
 /** Wygląd butów dla 3D (korki3d.ts: materialButa) — wszystko, co rysuje shader. */
@@ -93,7 +121,10 @@ export function butyKompletu(o: OsobaSprzetu, w: WarunkiMeczuSprzetu & { poziom?
  *  znak marki kontrastowy (widoczny), para unikalna (sygnatura z rejestru jak u zawodników). */
 const CIEMNE_BUTY = ["#121212", "#1a1a1a", "#161b24", "#1f1f22", "#14181a", "#231d1d"];
 export function butySedziego(o: OsobaSprzetu): { kolor: string; akcent: string; wzor: WzorButa3d; marka: string; model: string; sygnatura: string } {
-  const b = sprzetZRejestru({ ...o, bramkarz: false });
+  // P2: para sędziego niepowtarzalna wśród wszystkich sędziów gry (rejestr globalny „sedzia”)
+  const sez = CZAS.sezon;
+  const { w: wS, x: b } = wolnyWariant("sedzia", o.id, WARIANT_S.get(o.id) ?? 0, (w) => sprzetZRejestru({ ...o, bramkarz: false }, { wariant: w }), (b) => `${sez}|${b.sygnatura}`);
+  zajmijSygnature("sedzia", o.id, `${sez}|${b.sygnatura}`); WARIANT_S.set(o.id, wS);
   const kolor = CIEMNE_BUTY[[...b.sygnatura].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % CIEMNE_BUTY.length];
   const w = wzorButa3d(b), akcent = "#2a2a2a";
   return { kolor, akcent, marka: b.marka.nazwa, model: b.model, sygnatura: `sedzia|${b.sygnatura}`,

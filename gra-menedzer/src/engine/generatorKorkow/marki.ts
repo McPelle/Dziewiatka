@@ -84,7 +84,7 @@ export const MARKI: Marka[] = [
     linie: [L("Mini", "dziecieca", ["klub", "market"], ["niski"], ["syntetyk"], 2015, 2), L("Junior", "dziecieca", ["akademia", "klub"], ["niski", "skarpeta"], ["syntetyk"], 2017, 2)] },
 ];
 
-// ——— 1.6.3: 38 kolejnych marek (razem 50; rejestr: dopisanie wiersza do GIGANCI/SPECJALISCI = nowa marka — kolejne 50 do 100 bez zmian w kodzie) — wspólni giganci z producentami strojów + specjaliści od butów ———
+// ——— 1.6.3: 38 kolejnych marek (razem 50; paczka P2: +50 specjalistów — razem 100; rejestr: dopisanie wiersza do GIGANCI/SPECJALISCI = nowa marka — kolejne 50 do 100 bez zmian w kodzie) — wspólni giganci z producentami strojów + specjaliści od butów ———
 // Giganci: te same nazwy co w sezon.ts PRODUCENCI (tam szyją stroje klubowe); bez nazw bliskich prawdziwym markom sportowym.
 // Specjaliści: rzemiosło włoskie, niemiecka technika, brazylijski futsal, japońska precyzja, hiszpańska cancha, angielska
 // klasyka, skandynawski minimalizm, polskie marki lokalne i budżetowe. Znak 3D: logo z generatora (bez tła, kanał alfa).
@@ -109,6 +109,21 @@ const SPECJALISCI: DefMarki[] = [
   ["Vindur", "SKAND", "premium", [0.4, 0.3, 0.3]],
   ["Murawa", "PL", "sredni", [0.1, 0.5, 2.4]], ["Orlik", "PL", "budzet", [0, 0.2, 2.6]], ["Wolej", "PL", "sredni", [0.1, 0.4, 1.8]],
   ["Ekogol", "global", "budzet", [0, 0, 2]],
+  // paczka P2 (punkt 45): +50 marek butów (razem 100) — nazwy własne, bez kolizji i bez podobieństwa do prawdziwych marek;
+  // znak = logo z generatora (ten sam styl co pozostałe), linie modeli z segmentu i pochodzenia (nowaMarka)
+  ["Benvolta", "IT", "premium", [0.6, 0.4, 0.3]], ["Scattino", "IT", "sredni", [0.2, 0.4, 0.8]], ["Corvanti", "IT", "premium", [0.6, 0.4, 0.3]], ["Tornaccio", "IT", "sredni", [0.2, 0.4, 0.8]],
+  ["Velaria", "IT", "sredni", [0.2, 0.4, 0.8]], ["Pallaro", "IT", "budzet", [0, 0.15, 1.2]], ["Steinholt", "DE", "premium", [0.6, 0.4, 0.3]], ["Lauffeld", "DE", "sredni", [0.2, 0.4, 0.8]],
+  ["Brenngard", "DE", "sredni", [0.2, 0.4, 0.8]], ["Torstahl", "DE", "premium", [0.6, 0.4, 0.3]], ["Felsgrund", "DE", "budzet", [0, 0.15, 1.2]], ["Ginjeiro", "BR", "premium", [0.6, 0.4, 0.3]],
+  ["Pedalada", "BR", "sredni", [0.2, 0.4, 0.8]], ["Chutaco", "BR", "sredni", [0.2, 0.4, 0.8]], ["Malandro", "BR", "budzet", [0, 0.15, 1.2]], ["Varzeano", "BR", "sredni", [0.2, 0.4, 0.8]],
+  ["Kazeno", "JP", "premium", [0.6, 0.4, 0.3]], ["Shunsoku", "JP", "premium", [0.6, 0.4, 0.3]], ["Tobira", "JP", "sredni", [0.2, 0.4, 0.8]], ["Kirameki", "JP", "sredni", [0.2, 0.4, 0.8]],
+  ["Ikazuchi", "JP", "budzet", [0, 0.15, 1.2]], ["Regateo", "ES", "sredni", [0.2, 0.4, 0.8]], ["Remolino", "ES", "premium", [0.6, 0.4, 0.3]], ["Chilena", "ES", "sredni", [0.2, 0.4, 0.8]],
+  ["Tiquito", "ES", "budzet", [0, 0.15, 1.2]], ["Pisada", "ES", "sredni", [0.2, 0.4, 0.8]], ["Thornbury", "EN", "premium", [0.6, 0.4, 0.3]], ["Wexley", "EN", "sredni", [0.2, 0.4, 0.8]],
+  ["Brackenford", "EN", "sredni", [0.2, 0.4, 0.8]], ["Ellingham", "EN", "budzet", [0, 0.15, 1.2]], ["Corbridge", "EN", "premium", [0.6, 0.4, 0.3]], ["Fjordvik", "SKAND", "premium", [0.6, 0.4, 0.3]],
+  ["Tindra", "SKAND", "sredni", [0.2, 0.4, 0.8]], ["Brisvind", "SKAND", "sredni", [0.2, 0.4, 0.8]], ["Snoleik", "SKAND", "budzet", [0, 0.15, 1.2]], ["Vargfjell", "SKAND", "sredni", [0.2, 0.4, 0.8]],
+  ["Przewrotka", "PL", "sredni", [0.05, 0.4, 1.6]], ["Kiwka", "PL", "budzet", [0, 0.2, 1.8]], ["Szpic", "PL", "sredni", [0.05, 0.4, 1.6]], ["Lobik", "PL", "budzet", [0, 0.2, 1.8]],
+  ["Wślizg", "PL", "sredni", [0.05, 0.4, 1.6]], ["Drybling", "PL", "sredni", [0.05, 0.4, 1.6]], ["Zwód", "PL", "budzet", [0, 0.2, 1.8]], ["Nożyce", "PL", "budzet", [0, 0.2, 1.8]],
+  ["Piętka", "PL", "sredni", [0.05, 0.4, 1.6]], ["Podcinka", "PL", "budzet", [0, 0.2, 1.8]], ["Kickora", "global", "budzet", [0, 0.15, 1.2]], ["Strikeo", "global", "budzet", [0, 0.15, 1.2]],
+  ["Futbix", "global", "sredni", [0.2, 0.4, 0.8]], ["Balonix", "global", "budzet", [0, 0.15, 1.2]],
 ];
 const KOLORY_MAREK = ["#e53935", "#1e88e5", "#43a047", "#fdd835", "#8e24aa", "#fb8c00", "#00acc1", "#d81b60", "#3949ab", "#7cb342", "#6d4c41", "#546e7a", "#c0ca33", "#f4511e", "#00897b", "#5e35b1"];
 const fnvM = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -136,7 +151,7 @@ export interface MarkaRekawic { id: string; nazwa: string; znak: ZnakMarki; peln
   /** 1.6.3: tylko rękawice (specjalista) czy gigant robiący też buty (ta sama marka w MARKI) */ specjalista: boolean; pochodzenie?: Pochodzenie;
   /** waga udziału (elita / pro / niżej) */ udzial: [number, number, number] }
 // 1.6.3: 50 marek rękawic bramkarskich — 36 wyłącznie rękawicowych (polskie i zagraniczne) + 14 gigantów z rejestru butów
-// (umowa „jedna marka”: korki i rękawice bramkarza tej samej marki). Dopisanie wiersza = nowa marka (cel: 100).
+// (umowa „jedna marka”: korki i rękawice bramkarza tej samej marki). Paczka P2: +50 wyłącznie rękawicowych — razem 100.
 type DefR = [nazwa: string, poch: Pochodzenie, segment: Segment, udzial: [number, number, number]];
 const SPECJALISCI_REKAWIC: DefR[] = [
   ["Parado", "global", "premium", [3, 2.5, 1]], ["Klamra", "PL", "sredni", [0.6, 1.4, 2]], ["Gripnor", "SKAND", "premium", [2.4, 2, 1]], ["Chwytak", "PL", "budzet", [0, 0.3, 2.5]],
@@ -148,6 +163,20 @@ const SPECJALISCI_REKAWIC: DefR[] = [
   ["Saveur", "global", "sredni", [0.5, 0.7, 0.7]], ["Parata", "IT", "premium", [1.2, 1, 0.5]], ["Defenso", "global", "budzet", [0, 0.4, 1.6]], ["Torwand", "DE", "sredni", [0.7, 0.9, 0.9]],
   ["Handvik", "SKAND", "sredni", [0.6, 0.7, 0.6]], ["Greppa", "SKAND", "sredni", [0.4, 0.6, 0.6]], ["Maozinha", "BR", "sredni", [0.5, 0.6, 0.7]], ["Defesa", "BR", "premium", [1, 0.8, 0.5]],
   ["Agarre", "ES", "sredni", [0.5, 0.7, 0.7]], ["Atajo", "ES", "budzet", [0, 0.3, 1.2]], ["Tsukamu", "JP", "premium", [0.9, 0.7, 0.4]], ["Mamoru", "JP", "sredni", [0.4, 0.5, 0.5]],
+  // paczka P2 (punkt 45): +50 marek rękawic (razem 100) — wyłącznie rękawicowe, nazwy własne
+  ["Pułapka", "PL", "premium", [1, 0.9, 0.5]], ["Zaporka", "PL", "sredni", [0.4, 0.8, 1]], ["Rygiel", "PL", "budzet", [0, 0.3, 1.4]], ["Kłódka", "PL", "sredni", [0.4, 0.8, 1]],
+  ["Pajęczyna", "PL", "budzet", [0, 0.3, 1.4]], ["Murek", "PL", "premium", [1, 0.9, 0.5]], ["Wyrzut", "PL", "sredni", [0.4, 0.8, 1]], ["Odbicie", "PL", "budzet", [0, 0.3, 1.4]],
+  ["Łapacz", "PL", "sredni", [0.4, 0.8, 1]], ["Paluch", "PL", "budzet", [0, 0.3, 1.4]], ["Zatrzask", "PL", "premium", [1, 0.9, 0.5]], ["Strażnik", "PL", "sredni", [0.4, 0.8, 1]],
+  ["Wyskok", "PL", "budzet", [0, 0.3, 1.4]], ["Przedpole", "PL", "sredni", [0.4, 0.8, 1]], ["Słupek", "PL", "budzet", [0, 0.3, 1.4]], ["Uscita", "IT", "premium", [1, 0.9, 0.5]],
+  ["Tuffo", "IT", "sredni", [0.4, 0.8, 1]], ["Chiusura", "IT", "budzet", [0, 0.3, 1.4]], ["Portierino", "IT", "sredni", [0.4, 0.8, 1]], ["Mancino", "IT", "budzet", [0, 0.3, 1.4]],
+  ["Respinta", "IT", "premium", [1, 0.9, 0.5]], ["Estirada", "ES", "premium", [1, 0.9, 0.5]], ["Bloqueo", "ES", "sredni", [0.4, 0.8, 1]], ["Palomita", "ES", "budzet", [0, 0.3, 1.4]],
+  ["Despeje", "ES", "sredni", [0.4, 0.8, 1]], ["Arquerito", "ES", "budzet", [0, 0.3, 1.4]], ["Cerrojo", "ES", "premium", [1, 0.9, 0.5]], ["Parierer", "DE", "premium", [1, 0.9, 0.5]],
+  ["Faustling", "DE", "sredni", [0.4, 0.8, 1]], ["Reflexer", "DE", "budzet", [0, 0.3, 1.4]], ["Kastenwart", "DE", "sredni", [0.4, 0.8, 1]], ["Schlussmann", "DE", "budzet", [0, 0.3, 1.4]],
+  ["Netherby", "EN", "premium", [1, 0.9, 0.5]], ["Tipover", "EN", "sredni", [0.4, 0.8, 1]], ["Glovewick", "EN", "budzet", [0, 0.3, 1.4]], ["Parryford", "EN", "sredni", [0.4, 0.8, 1]],
+  ["Clutchmoor", "EN", "budzet", [0, 0.3, 1.4]], ["Vaktmann", "SKAND", "sredni", [0.4, 0.8, 1]], ["Handskeby", "SKAND", "budzet", [0, 0.3, 1.4]], ["Malvik", "SKAND", "premium", [1, 0.9, 0.5]],
+  ["Stengrind", "SKAND", "sredni", [0.4, 0.8, 1]], ["Goleirao", "BR", "premium", [1, 0.9, 0.5]], ["Espalmada", "BR", "sredni", [0.4, 0.8, 1]], ["Rebatida", "BR", "budzet", [0, 0.3, 1.4]],
+  ["Voabola", "BR", "sredni", [0.4, 0.8, 1]], ["Mamorite", "JP", "premium", [1, 0.9, 0.5]], ["Kyatchi", "JP", "sredni", [0.4, 0.8, 1]], ["Hokaku", "JP", "budzet", [0, 0.3, 1.4]],
+  ["Palmix", "global", "budzet", [0, 0.3, 1.4]], ["Murowiec", "global", "premium", [1, 0.9, 0.5]],
 ];
 /** Giganci z rękawicami (marka butów robi też rękawice): 3 dawne (Velkor, Tarnis, Zefira) + 11 pierwszych gigantów strojowych. */
 export const GIGANCI_REKAWIC = ["velkor", "tarnis", "zefira", ...MARKI.filter((m) => m.strojowa).slice(0, 11).map((m) => m.id)];

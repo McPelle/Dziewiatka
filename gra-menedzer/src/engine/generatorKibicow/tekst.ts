@@ -1,44 +1,88 @@
-// Narzędzia tekstowe generatora kibiców: maskowanie wulgaryzmów (k***a), filtr treści niedozwolonych (rasizm,
-// antysemityzm, homofobia, polityka, nawoływanie do przemocy), rodzaj gramatyczny klubu, dopełniacz miasta,
-// nazwy barw z kolorów HEX i krótka „trybunowa" nazwa klubu.
+// Narzędzia tekstowe generatora kibiców: filtr treści (zasada 40 — na trybunach w grze NIE ma treści wulgarnych, także
+// zamaskowanych gwiazdkami/kropkami, obraźliwych, o przemocy, narkotykach, polityce i religii; rasizm, antysemityzm,
+// homofobia i nawoływanie do przemocy odrzucane zawsze), maskowanie wulgaryzmów (siatka bezpieczeństwa dla tekstów
+// spoza danych), rodzaj gramatyczny klubu, dopełniacz miasta, nazwy barw z kolorów HEX i krótka „trybunowa" nazwa klubu.
+// Filtr jest czystym TS (bez DOM) — ten sam w karierze menedżera, karierze zawodnika i w meczach kadr.
 import { dopKlubu, narzKlubu } from "../odmiana";
 import { przydomek, przydomekGlowny } from "../../data/przydomki";
 import type { Klub } from "../types";
 
 // ——— wulgaryzmy ———
-const WULGARNE = /(?<![\p{L}])(s?kurw\p{L}*|chuj\p{L}*|huj\p{L}*|\p{L}{0,4}pierd\p{L}*|\p{L}{0,4}jeb\p{L}*|jebi\p{L}*|pizd\p{L}*|cip\p{L}*|dziwk\p{L}*|kutas\p{L}*|fiut\p{L}*|dup\p{L}*|szmat\p{L}*|gówn\p{L}*|gown\p{L}*|sr[aeu]\p{L}*|kurew\p{L}*|skurwysyn\p{L}*|prostytut\p{L}*)(?![\p{L}])/giu;
+const WULGARNE = /(?<![\p{L}])(s?kurw\p{L}*|chuj\p{L}*|huj\p{L}*|\p{L}{0,4}pierd\p{L}*|\p{L}{0,4}jeb\p{L}*|jebi\p{L}*|pizd\p{L}*|cip[aeyiouk]\p{L}*|dziwk\p{L}*|kutas\p{L}*|fiut\p{L}*|dup(?!l)\p{L}*|szmat\p{L}*|gówn\p{L}*|gown\p{L}*|(?:o|po|ze|wy|za|na|ob)?sra[ćcłlnjkm]\p{L}*|kurew\p{L}*|skurwysyn\p{L}*|prostytut\p{L}*)(?![\p{L}])/giu;
 // słowo już częściowo zamaskowane w źródle: „ku**y”, „k…wa”, „je..ć”, „k....”, „p….”
 const ZAMASKOWANE = /\p{L}[\p{L}]*(?:\*+|…+|\.{2,})[\p{L}*….]*/gu;
 const maska = (w: string) => { const litery = [...w].filter((c) => /\p{L}/u.test(c)); const ost = /\p{L}$/u.test(w) ? w[w.length - 1] : ""; return `${litery[0] ?? ""}***${ost && litery.length > 1 ? ost : ""}`; };
-/** Wulgaryzmy zawsze maskowane: „kurwa” → „k***a”, „ku**y” → „k***y”. */
+/** Wulgaryzmy zawsze maskowane: „kurwa” → „k***a”, „ku**y” → „k***y” (siatka bezpieczeństwa — filtr i tak ich nie wpuszcza). */
 export function maskuj(t: string): string {
   return t.replace(ZAMASKOWANE, (w) => {
     if (!w.includes("*") && !/[.…]+\p{L}/u.test(w) && !/^(k|ku|kur|ch|hu|je|jeb|p|pi|pie|pier|sp|spi|wyp|zaj|cw|sz|dz|sk)$/iu.test(w.match(/^\p{L}+/u)?.[0] ?? "")) return w; // zwykły wielokropek („cię...”, „la la la…”)
     return maska(w.replace(/[.…]+$/u, (x) => (x.length >= 2 ? "" : x)));
   }).replace(WULGARNE, (w) => maska(w));
 }
-export const maWulgaryzm = (t: string) => { WULGARNE.lastIndex = 0; const a = WULGARNE.test(t); WULGARNE.lastIndex = 0; return a || /\*\*\*/.test(maskuj(t)); };
+
+// ——— normalizacja do filtra: małe litery, bez polskich znaków, cyfry „leet” w słowach na litery, powtórzone litery skrócone ———
+const LEET: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s" };
+/** „KUUURWA”, „ku®wa”, „p1zda”, „Bóg” → postać porównywana z rdzeniami filtra („kurwa”, „pizda”, „bog”). */
+export function normalizujDoFiltra(t: string): string {
+  return t.toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/(?<=\p{L})[013457@$]|[013457@$](?=\p{L})/gu, (c) => LEET[c] ?? c)
+    .replace(/(\p{L})\1{2,}/gu, "$1");
+}
+/** Litery rozstrzelone separatorami („k u r w a”, „k.u.r.w.a”, „j-e-b-a-ć”) sklejone w jedno słowo (tylko ciągi ≥ 3 pojedynczych liter). */
+const sklejRozstrzelone = (n: string) => n.replace(/(?<!\p{L})\p{L}(?=[\s.\-_|/])(?:[\s.\-_|/]+\p{L}(?!\p{L})){2,}/gu, (w) => w.replace(/[^\p{L}]/gu, ""));
+/** Słowo z gwiazdką, krzyżykiem albo kropkami wewnątrz („ku**a”, „k#rwa”, „je..ć”, „s***”, „p…a”) — w źródłach to zawsze wulgaryzm. */
+const MASKA_W_SLOWIE = /\p{L}[*#%]+|[*#%]{2,}\p{L}|\p{L}(?:\.{2,}|…)\p{L}/u;
+// rdzenie na postaci znormalizowanej (bez ogonków): w dowolnym miejscu słowa — z przedrostkami i odmianą („wypierdalac”, „najebiemy”)
+const WULG_W_SLOWIE = /kurw|kurew|chuj|pierd|jeb|pizd|kutas|cwel|dziwk|gown|skurw|ciul|szmaci|kurd(?:e|el)/u;
+// rdzenie od początku słowa (żeby „srebro”, „podupadac”, „cipolla”… nie wpadały)
+const WULG_POCZ = /(?<!\p{L})(?:dup(?!l)|cip[aeyiouk]|fiut|szmat|(?:o|po|ze|wy|za|na|ob)?sra[clnjkm]|huj|debil|kretyn|idiot|frajer|pedal|pedzi|ciot|kurde|zjeb|spadaj|ssij|ssac)/u;
+/** Wulgaryzm w dowolnej postaci: pełny, zamaskowany gwiazdkami/kropkami, „leet”, rozstrzelony, z przedrostkiem lub w odmianie. */
+export const maWulgaryzm = (t: string): boolean => {
+  if (!t) return false;
+  WULGARNE.lastIndex = 0; const a = WULGARNE.test(t); WULGARNE.lastIndex = 0;
+  if (a || MASKA_W_SLOWIE.test(t)) return true;
+  const n = normalizujDoFiltra(t), r = sklejRozstrzelone(n);
+  return WULG_W_SLOWIE.test(n) || WULG_POCZ.test(n) || (r !== n && (WULG_W_SLOWIE.test(r) || WULG_POCZ.test(r)));
+};
 
 // ——— treści niedozwolone (przyśpiewki z danych, które NIE trafiają do gry) ———
 const NIEDOZWOLONE: RegExp[] = [
   // rasizm, antysemityzm, ksenofobia, wyzwiska etniczne i regionalne
-  /\bżyd|\bzyd|cygan|murzyn|czarnuch|małp|szwab|rusk|hanys|gorol|ukrai|banderow|ciapat|arab|turas/iu,
+  /\bżyd|(?<!\p{L})żyd|\bzyd|cygan|murzyn|czarnuch|małp|szwab|rusk|hanys|gorol|ukrai|banderow|ciapat|arab|turas/iu,
   // homofobia i seksizm w roli obelgi
   /pedał|pedal|ciot|\bgej|lesb|zbocz|cwel|homo|dziwk|prostytut|burdel|siostr\p{L}* w|twoja stara|stara \p{L}*\s*$|matk\p{L}* tw/iu,
   // polityka i historia polityczna
   /ubek|ubecj|zomo|milicj|komun|komuch|marszał|śmigły|rydz|józef|josef|stalin|hitler|bolszew|partia|rząd\b|premier|prezydent|sejm|tusk|kaczy|pis\b|po\b.*pis|solidarn|lewac|faszy|nazi|\bss\b|gestapo|wołyń|katyń|smoleńsk/iu,
   // przemoc, ustawki, broń, podpalenia, groźby
-  /\bno(?:że|żem|żami|żyk|żownik)|pałk|maczet|kos[aąy] w|zabij|zabić|morduj|śmierć|krew na|krwi umocz|wpierd|wpi\*|wpi\.|utop|spal|podpal|płonie|pali się|zgliszcz|do lasu|bijcie|bić się|po głowie|dopadniemy|w mordę|leję|pohyb|wojn|armia to potęg|broń|zarepet|na strychu|łowcy|pogotowie|wedle rozkazu/iu,
-  // policja jako cel
-  /polic\p{L}* (?:wciąż )?bij|olewamy/iu,
+  /\bno(?:że|żem|żami|żyk|żownik)|pałk|maczet|kastet|siekier|kos[aąy] w|zabij|zabić|morduj|morder|śmierć|smierc|krew na|krwi umocz|krwaw|(?<!żyłach )płynie krew(?!\s+w)|krew się leje|przelej\p{L}* krew|do krwi|wpierd|wpi\*|wpi\.|utop|spal|podpal|płon|pali się|zgliszcz|do lasu|bijcie|bić się|bitk|bitew|ustawk|zadym|rozrób|po głowie|dopadniemy|w mordę|leję|pohyb|wojn|armia to potęg|broń|zarepet|na strychu|łowcy|pogotowie|wedle rozkazu|wróg|wrog|wrogi|wrogów|nienawi|zemst|zemść|zmiażdż|zgniecie|zdepcz|rozwal|rozniesiem|łomot|wpieprz|piekł|piekło|terror|hooligan|chulig/iu,
+  // policja i służby jako cel (każda wzmianka — na trybunie w grze o policji się nie śpiewa)
+  /polic|psiarni|psiarz|smerf|(?<!\p{L})psy(?!\p{L})|mundurow|hwdp|jp\s*100|\bjp\b/iu,
 ];
+// narkotyki i upijanie się (na postaci znormalizowanej)
+const NARKOTYKI = /(?<!\p{L})(?:joint|jointa|jointy|blant|lufk|skret[ay]?(?!\p{L})|marihuan|haszysz|hasz(?!\p{L})|kokain|amfetamin|amf[aey](?!\p{L})|heroin|mefedron|dopalacz|cpa[cjlmn]|cpun|narkot|dragi|dragow|trawk[aei]|ziol[oa](?!\p{L})|zielsk|ecstasy|extasy|lsd(?!\p{L}))/u;
+const UPIJANIE = /wódk|wód[aęy](?!\p{L})|gorzał|chla[ćcjlł]|nachla|schla|naje?b|pijan|bimber|spirytus|denaturat|nawalen|zalan[iy] w trupa|flaszk|półlitr/iu;
+// religia (na postaci znormalizowanej — „Bóg”, „Boże”, „Maryja”, „alleluja”, „święta wojna”, „modlić się”…)
+const RELIGIA = /(?<!\p{L})(?:bog|boga|bogu|bogiem|bogow|bozk\p{L}*|boz[eyaą]|bozego|bozej|bozym|bosk\p{L}*|bostw\p{L}*|jezus\p{L}*|chryst\p{L}*|maryj\p{L}*|madonn\p{L}*|allel\p{L}*|alel\p{L}*|amen|modl\p{L}*|pacierz\p{L}*|kosci[oe]l\p{L}*|papiez\p{L}*|papiesk\p{L}*|ksiad\p{L}*|ksiez\p{L}*|biskup\p{L}*|zakonn\p{L}*|aniol\p{L}*|aniel\p{L}*|diab[e]?l\p{L}*|szatan\p{L}*|apostol\p{L}*|zbawi\p{L}*|zbawc\p{L}*|blogoslaw\p{L}*|kaplic\p{L}*|parafi\p{L}*|mesjasz\p{L}*|swiatyn\p{L}*|grzeszn\p{L}*|niebios\p{L}*|swiet(?:y|ego|emu|ym|ych|ymi|a|ej|e)|krucjat\p{L}*|wiary swietej)(?!\p{L})/u;
 const NIEPELNE = /(\.\.\.|…)\s*$/u; // urwane w źródle fragmenty („Lechia to...”) — nie śpiewa się połowy zwrotki
-/** Czy tekst z danych może trafić na trybunę w grze. */
+/** Powód odrzucenia TREŚCI (zasada 40) albo null, gdy treść dozwolona. Kategorie: wulgaryzm, obelga/dyskryminacja/polityka/przemoc/policja, narkotyki, alkohol, religia. */
+export function powodOdrzucenia(t: string): "wulgaryzm" | "tresc" | "narkotyki" | "alkohol" | "religia" | null {
+  if (!t) return null;
+  if (maWulgaryzm(t)) return "wulgaryzm";
+  const n = normalizujDoFiltra(t), r = sklejRozstrzelone(n), ts = sklejRozstrzelone(t); // „p o l i c j a” → „policja”
+  if (NIEDOZWOLONE.some((x) => x.test(t) || x.test(ts))) return "tresc";
+  if (NARKOTYKI.test(n) || NARKOTYKI.test(r)) return "narkotyki";
+  if (UPIJANIE.test(t) || UPIJANIE.test(ts)) return "alkohol";
+  if (RELIGIA.test(n) || RELIGIA.test(r)) return "religia";
+  return null;
+}
+/** Czy TREŚĆ tekstu jest zgodna z zasadą 40 (bez względu na formę — do czyszczenia danych i napisów na flagach/gadżetach). */
+export const trescDozwolona = (t: string): boolean => powodOdrzucenia(t) === null;
+/** Czy tekst z danych może trafić na trybunę w grze: treść (zasada 40) + forma (bez urwanych zwrotek i opisów w nawiasach). */
 export function dozwolony(t: string): boolean {
   if (!t || t.length < 6) return false;
   if (NIEPELNE.test(t.trim()) && t.length < 60 && !t.includes("!")) return false;
   if (/\((?!bis\))[^)]*\)/iu.test(t)) return false; // opisy w nawiasach („bluzgi Lecha w Warszawie”)
-  return !NIEDOZWOLONE.some((r) => r.test(t));
+  return trescDozwolona(t);
 }
 
 // ——— rodzaj gramatyczny klubu (do „ukochany/ukochana/ukochane/ukochani”) ———

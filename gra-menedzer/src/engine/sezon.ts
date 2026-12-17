@@ -3604,14 +3604,9 @@ export const SPONSORZY_NAZWY = [
   "WęgielPol", "SzkłoPol", "CementBud", "PlastMax", "RybkaPol", "OwocPlus", "MięsPol", "ChłodniaKrak", "SprzętBud", "Autokomis Bystry",
   "TurystykaBeskid", "HoteleKarpaty", "SklepySport", "Telesfera", "DomMedia", "Radio Sąsiad", "GazetaLok", "PortalSport", "Kasa Spółdzielcza Zgoda",
 ]; // ponad 60 fikcyjnych sponsorów (firmy dające pieniądze klubowi)
-// Fikcyjne marki sportowe (dostawcy strojów) — bez znaków towarowych.
-export const PRODUCENCI = [
-  "Kolos", "Sportivo", "Vigor", "Aero", "Pulsar", "Atleta", "Rexon", "Volt", "Kadar", "Orkan", "Rapid", "Zenit",
-  "Primo", "Falcon", "Olimp", "Strefa", "Taurus", "Nord", "Legio", "Victor", "Arena", "Kondor", "Spark", "Furia",
-  "Impuls", "Dynamo", "Tytan", "Grom", "Fenix", "Kometa", "Sprinter", "Maraton", "Gladiator", "Atom", "Lider", "Mistral",
-  "Wulkan", "Huragan", "Lawina", "Szpada", "Rekin", "Wichura", "Sfera", "Kobra", "Tarcza", "Oszczep",
-  "Halny", "Bryza", "Iskra", "Brzask", // 1.6.3: +4 na końcu (kolejność bez zmian — zapisy); indeks 41: „Pumax” → „Wichura” (migracjaMarek)
-]; // 50 fikcyjnych marek strojów
+// Fikcyjne marki sportowe (dostawcy strojów) — lista w data/producenciStrojow.ts (paczka P2: 100 marek; czyste dane, bez cyklu importów).
+export { PRODUCENCI } from "../data/producenciStrojow";
+import { PRODUCENCI } from "../data/producenciStrojow";
 // Udział w bazowej puli sponsorskiej. Kluczowe 4 jak dotąd; dodatkowe sloty są mniejsze (razem ~+30% przy komplecie).
 const SPONSOR_UDZIAL: Record<SponsorTyp, number> = {
   glowny: 1, techniczny: 0.4, stadionowy: 0.3, producent: 0.5,

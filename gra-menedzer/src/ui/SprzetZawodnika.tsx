@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import type { StanGry, Zawodnik } from "../engine/types";
-import { rejestrujKlubSprzetu, sprzetZRejestru, rekawiceBramkarskie, akcesoriaZawodnika, butyNaMecz, NAZWA_PODESZWY, NAZWA_KATEGORII, type NawierzchniaMeczu } from "../engine/generatorKorkow";
+import { rejestrujKlubSprzetu, sprzetZRejestru, rekawiceZRejestru, akcesoriaZawodnika, butyNaMecz, NAZWA_PODESZWY, NAZWA_KATEGORII, type NawierzchniaMeczu } from "../engine/generatorKorkow";
 import { NAZWA_KROJU_REKAWIC } from "../engine/generatorKorkow/akcesoria";
 import { opisSprzetu } from "../engine/generatorKorkow/smaczki";
 import { nawierzchniaDomyslna } from "../engine/generatorPogody/boisko";
@@ -37,7 +37,7 @@ export function SprzetZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
       const skarpety = ns.styl === "klasyczne" ? "klasyczne getry ze stopą"
         : `getry cięte nad kostką, skarpety antypoślizgowe ${ns.ulubiony === "biale" ? "białe" : ns.ulubiony === "czarne" ? "czarne" : "w kolorze getrów"}${scisle && ns.ulubiony !== "wKolorGetra" ? " (w lidze: w kolorze getrów albo pod taśmą)" : ""}`;
       const ochraniacze = ochraniaczeZawodnika({ id: z.id, dna: z.dna, wiek: z.wiek, wzrost: z.wzrost, poziom: k?.poziom ?? 8, bramkarz: z.poz === "BR" }).opis;
-      return { skarpety, ochraniacze, b, op: opisSprzetu(b), mecz: butyNaMecz(b, { nawierzchnia: naw }), naw, r: z.poz === "BR" ? rekawiceBramkarskie(os, { sezon: s.sezon }) : null, ak: akcesoriaZawodnika(os, { sezon: s.sezon }, k?.barwyWlasne) };
+      return { skarpety, ochraniacze, b, op: opisSprzetu(b), mecz: butyNaMecz(b, { nawierzchnia: naw }), naw, r: z.poz === "BR" ? rekawiceZRejestru(os, { sezon: s.sezon }) : null, ak: akcesoriaZawodnika(os, { sezon: s.sezon }, k?.barwyWlasne) };
     } catch { return null; }
   }, [s, z]);
   if (!dane) return null;

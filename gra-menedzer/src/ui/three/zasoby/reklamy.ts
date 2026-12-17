@@ -4,6 +4,8 @@
 import * as THREE from "three";
 import { rysujPlanszeBandy } from "./planszeBand";
 import { REKLAMY_ATLAS, REKLAMY_H, REKLAMY_INDEKS, REKLAMY_KOL, REKLAMY_W, REKLAMY_WIER } from "./reklamyDane";
+import { nazwaMarkiSportowej } from "../../../engine/poprawkiGracza/nazwySponsorow";
+import { MARKI, MARKI_REKAWIC } from "../../../engine/generatorKorkow/marki";
 
 let _atlas: THREE.Texture | null = null;
 function atlas(): THREE.Texture {
@@ -84,8 +86,9 @@ const BRANZE_W_LOCIE: [string[], Znak, string][] = [
   [["hydraul", "myjnia", "woda", "zdroj", "potok", "chem"], "kropla", "czysto i sprawnie"],
   [["kłos", "piekar", "mlecz", "mięs", "masarn", "spożyw", "chłodn", "rybk", "fish", "pizzer", "bar", "pub", "delikates", "market", "ubojn", "drob"], "klos", "smak regionu"],
   [["bałtyk", "wiśl", "vistul", "odra", "arka"], "fala", "od morza do gór"],
-  [["typ", "gol", "kupon", "sport", "bet"], "pilka", "graj z głową 18+"],
-  [["bank", "kasa", "skarb", "invest", "ubezp", "biuro", "leasing", "rachunk"], "moneta", "bezpieczne finanse"],
+  [["typy", "zakład", "kupon", "bet", "typ", "gol"], "pilka", "graj z głową 18+"],
+  [["bank", "kasa", "skarb", "invest", "ubezp", "biuro", "leasing", "rachunk", "finans", "faktoring"], "moneta", "bezpieczne finanse"],
+  [["napoj", "sok", "tłoczn", "woda"], "kropla", "orzeźwienie na każdą połowę"],
   [["trans", "logist", "moto", "auto", "star", "zbyt", "wulkaniz", "car", "opony", "warsztat", "sped"], "strzalka", "dowieziemy na czas"],
 ];
 const BARWY_MAREK = [0.0, 0.02, 0.07, 0.12, 0.3, 0.37, 0.47, 0.55, 0.6, 0.64, 0.72, 0.97];
@@ -139,6 +142,11 @@ export function rysujTabliceWLocie(g: CanvasRenderingContext2D, nazwa: string, x
   else if (styl === 2) { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#22262e"); gr.addColorStop(1, ciemny); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = akcent; g.fillRect(0, 0, w, h * 0.07); kolZ = akcent; tloZ = ciemny; }
   else if (styl === 3) { const jasne = los() < 0.5; g.fillStyle = jasne ? bialy : ciemny; g.fillRect(0, 0, w, h); g.fillStyle = glowny; g.beginPath(); g.moveTo(0, 0); g.lineTo(w * 0.24, 0); g.lineTo(w * 0.2, h); g.lineTo(0, h); g.fill(); kolT = jasne ? glowny : bialy; }
   else { g.fillStyle = glowny; g.fillRect(0, 0, w, h); for (let k = 0; k < 6; k++) { const x0 = w * 0.78 + k * h * 0.45; g.fillStyle = k % 2 ? glownyCiem : akcent; g.beginPath(); g.moveTo(x0, h); g.lineTo(x0 + h * 0.25, h); g.lineTo(x0 + h * 0.85, 0); g.lineTo(x0 + h * 0.6, 0); g.fill(); } }
+  // paczka P2 (punkt 41): branże w stylu i klimacie prawdziwych kampanii (WŁASNE nazwy i znaki): bukmacher — ciemne tło,
+  // neonowy akcent i obowiązkowe „18+”; bank — granat/morska zieleń ze złotą linią; napoje — świeży gradient z bąbelkami;
+  // sprzęt sportowy — czarno-biała tablica, jeden szewron w kolorze marki (bez pasków i „haczyków” kojarzonych z prawdziwymi markami)
+  const rodzBr = sprzetSportowy(nazwa) ? "sprzet" : zn === "pilka" ? "bukmacher" : zn === "moneta" ? "bank" : zn === "kropla" && /napoj|sok|tłoczn|woda/.test(low) ? "napoje" : null;
+  if (rodzBr) { rysujBranze(g, rodzBr, nazwa, w, h, los, hs); g.restore(); return; }
   rysujZnak(g, zn, styl === 3 ? w * 0.1 : h * 0.62, h * 0.47, h * 0.3, kolZ, tloZ);
   const tekst = (hs >>> 3) % 3 ? nazwa.toUpperCase() : nazwa;
   const x0 = styl === 3 ? w * 0.26 : h * 1.25, x1 = w * (styl === 4 ? 0.76 : 0.96);
@@ -151,4 +159,51 @@ export function rysujTabliceWLocie(g: CanvasRenderingContext2D, nazwa: string, x
   g.fillText(tekst, tx, h * (jestHaslo ? 0.38 : 0.5));
   if (jestHaslo) { g.font = `600 ${Math.round(h * 0.15)}px Arial, sans-serif`; g.fillStyle = styl === 2 ? akcent : kolT; g.globalAlpha = styl === 2 ? 1 : 0.8; g.fillText(haslo.toUpperCase(), tx + 2, h * 0.74); }
   g.restore();
+}
+
+// ——— paczka P2 (punkt 41): tablice branżowe ———
+const SPORTOWE = new Set([...MARKI.map((m) => m.nazwa), ...MARKI_REKAWIC.map((m) => m.nazwa)]);
+const sprzetSportowy = (n: string) => SPORTOWE.has(n) || nazwaMarkiSportowej(n);
+const HASLA_BRANZ: Record<"sprzet" | "bukmacher" | "bank" | "napoje", string[]> = {
+  sprzet: ["nowa kolekcja meczowa", "stworzone do gry", "sprzęt zawodowców", "zagraj na swoich warunkach"],
+  bukmacher: ["kursy na każdy mecz · 18+", "typuj z głową · 18+", "graj odpowiedzialnie · 18+"],
+  bank: ["konto dla kibica", "bank blisko Ciebie", "bezpieczne finanse", "Twoje plany, nasze wsparcie"],
+  napoje: ["orzeźwienie na każdą połowę", "pij wodę, graj dalej", "naturalnie z regionu", "na rozgrzewkę i po meczu"],
+};
+function rysujBranze(g: CanvasRenderingContext2D, r: keyof typeof HASLA_BRANZ, nazwa: string, w: number, h: number, los: () => number, hs: number): void {
+  const haslo = HASLA_BRANZ[r][hs % HASLA_BRANZ[r].length];
+  const kolMarki = hsl(los(), 0.85, 0.5), tekst = nazwa.toUpperCase();
+  let kolT = "#ffffff", kolH = "rgba(255,255,255,0.85)", x0 = h * 0.35;
+  if (r === "sprzet") {
+    const jasne = (hs >>> 5) % 2 === 0; g.fillStyle = jasne ? "#f4f4f2" : "#0d0d0f"; g.fillRect(0, 0, w, h);
+    g.fillStyle = kolMarki; g.beginPath(); g.moveTo(h * 0.25, h * 0.72); g.lineTo(h * 0.62, h * 0.3); g.lineTo(h * 0.99, h * 0.72); g.lineTo(h * 0.84, h * 0.72); g.lineTo(h * 0.62, h * 0.48); g.lineTo(h * 0.4, h * 0.72); g.closePath(); g.fill(); // jeden szewron
+    kolT = jasne ? "#0d0d0f" : "#ffffff"; kolH = kolMarki; x0 = h * 1.2;
+    g.fillStyle = kolMarki; g.fillRect(w - h * 0.18, 0, h * 0.18, h);
+  } else if (r === "bukmacher") {
+    const neon = ["#b6ff2e", "#ff7a00", "#00e5ff", "#ffd400"][hs % 4];
+    g.fillStyle = "#0e1116"; g.fillRect(0, 0, w, h); g.fillStyle = neon; g.fillRect(0, h * 0.88, w, h * 0.12);
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(h * 0.9, 0); g.lineTo(h * 0.5, h * 0.88); g.lineTo(0, h * 0.88); g.fill();
+    g.fillStyle = "#0e1116"; g.font = `900 ${Math.round(h * 0.34)}px Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("%", h * 0.34, h * 0.44);
+    // obowiązkowe oznaczenie 18+ (koło przy prawej krawędzi)
+    g.strokeStyle = "#ffffff"; g.lineWidth = h * 0.05; g.beginPath(); g.arc(w - h * 0.5, h * 0.44, h * 0.28, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#ffffff"; g.font = `900 ${Math.round(h * 0.22)}px Arial, sans-serif`; g.fillText("18+", w - h * 0.5, h * 0.45);
+    kolH = neon; x0 = h * 1.05;
+  } else if (r === "bank") {
+    const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, ["#0b2a5b", "#063f45", "#1d1f4f"][hs % 3]); gr.addColorStop(1, "#071425"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#d4af37"; g.fillRect(0, h * 0.9, w, h * 0.04);
+    g.strokeStyle = "#d4af37"; g.lineWidth = h * 0.06; g.beginPath(); g.arc(h * 0.58, h * 0.45, h * 0.27, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#d4af37"; g.fillRect(h * 0.52, h * 0.27, h * 0.12, h * 0.36);
+    kolH = "#e8d9a8"; x0 = h * 1.05;
+  } else {
+    const gr = g.createLinearGradient(0, 0, 0, h); const b = ["#29b6f6", "#00acc1", "#ff9800", "#7cb342"][hs % 4]; gr.addColorStop(0, b); gr.addColorStop(1, "#0b3c5d"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(255,255,255,0.22)"; for (let i = 0; i < 26; i++) { g.beginPath(); g.arc(los() * w, los() * h, 1.5 + los() * h * 0.06, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(h * 0.6, h * 0.14); g.bezierCurveTo(h * 0.68, h * 0.34, h * 0.86, h * 0.48, h * 0.82, h * 0.62); g.arc(h * 0.6, h * 0.62, h * 0.22, 0, Math.PI); g.bezierCurveTo(h * 0.34, h * 0.48, h * 0.52, h * 0.34, h * 0.6, h * 0.14); g.fill();
+    x0 = h * 1.1;
+  }
+  const x1 = w - (r === "bukmacher" ? h * 0.95 : r === "sprzet" ? h * 0.35 : h * 0.3);
+  const kroj = r === "sprzet" ? "italic 900 {px}px 'Arial Black', Arial, sans-serif" : r === "bank" ? "bold {px}px Georgia, 'DejaVu Serif', serif" : "900 {px}px 'Arial Black', Arial, sans-serif";
+  let px = Math.round(h * 0.5); g.font = kroj.replace("{px}", String(px));
+  while (g.measureText(tekst).width > (x1 - x0) && px > h * 0.22) { px -= 1; g.font = kroj.replace("{px}", String(px)); }
+  g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = kolT; g.fillText(tekst, x0, h * 0.4);
+  g.font = `700 ${Math.round(h * 0.15)}px Arial, sans-serif`; g.fillStyle = kolH; g.fillText(haslo.toUpperCase(), x0 + 2, h * 0.76, x1 - x0);
 }
