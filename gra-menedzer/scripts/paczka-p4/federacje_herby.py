@@ -152,9 +152,6 @@ def main():
     print("federacje: z herbem", ok, "bez", brak)
 
 
-if __name__ == "__main__" and "--zapisz" not in sys.argv:
-    main()
-    zapisz_ts()
 
 
 def zapisz_ts():
@@ -174,5 +171,7 @@ def zapisz_ts():
     print("herby federacji w grze:", len(wiersze), "(przed:", len(linie), ")")
 
 
-if __name__ == "__main__" and "--zapisz" in sys.argv:
+if __name__ == "__main__":
+    if "--zapisz" not in sys.argv:
+        main()
     zapisz_ts()

@@ -28,7 +28,7 @@ Pkt 48 — herby federacji i obcych klubów
   wymaga API https://commons.wikimedia.org/w/api.php i https://en.wikipedia.org/w/api.php — 429, przerwane.
   Pliki-flagi pozostałe w assets/herby/reprezentacje (np. ANG, KEN, VIE) nie są wpięte w grę.
 - VIR (Wyspy Dziewicze USA): plik w zasobach to pieczęć terytorium, nie znak federacji — nie wpięty.
-- Obce kluby: __OBCE_LUKA__
+- Obce kluby: 2453 z 4463 klubów nadal bez herbu (herbów 2805 → 4389); z tego 1651 bez pewnego artykułu, 228 bez pliku logo, 569 „nie pobrany” (upload.wikimedia.org: 429 z Retry-After 600 s — przerwane zgodnie z limitem), 5 odrzuconych przez kontrolę tła.
   Przyczyny pozostałych: „nie znaleziono artykułu klubu piłkarskiego (en/pl) zgodnego z krajem” (brak pewnego dopasowania),
   „brak pliku logo w artykule”, „plik odrzucony: nie pobrany” (kolejka pobierania — serwer miniatur Wikimedia odpowiada 429,
   pobieracz czeka i pomija plik do następnego przebiegu; przerwy też przy wolnym miejscu na dysku < 450 MB).
@@ -51,7 +51,7 @@ Pkt 29 — loga lig (405 lig/grup; 144 z oryginalnym emblematem ligi, 83 ze znak
   (oferta sponsorska 2025/26, bez znaku ligi 2026/27), https://lubuskizpn.pl/wp-content/uploads/2022/03/Regulamin-IV-ligi-i-nizsz.klas-rozgr.Sezon-2025-2026.pdf.
 - Bez zmian: 144 oryginały lig; pozostałe 261 — znak podokręgu / ZPN / generowany (README scripts/loga-lig — pełna lista miejsc szukania).
 
-Pkt 30, 31, 54 — realia bez oficjalnego źródła
+Pkt 30, Pkt 31, Pkt 54 — realia bez oficjalnego źródła
 - Doszkalanie trenerów (15 h w 3 lata): komunikat Małopolskiego ZPN „Przedłużenie licencji trenerskiej” powołuje się na uchwałę
   Zarządu PZPN nr I/9 z 30.01.2024 — plik https://www.mzpnkrakow.pl/wp-content/uploads/2025/10/Przedluzenie-licencji-trenerskiej.pdf
   przekierowuje na https://malopolskizpn.pl/wp-content/uploads/2025/10/Przedluzenie-licencji-trenerskiej.pdf → 404.

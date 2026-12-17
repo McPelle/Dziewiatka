@@ -128,9 +128,6 @@ def main():
     print("sędziowie (Wikidane):", stat)
 
 
-if __name__ == "__main__" and "--zapisz" not in sys.argv:
-    main()
-    zapisz_ts()
 
 
 # ——— zapis do plików danych gry (wywoływany też przez scripts/sedziowie/zrodla/buduj_dane.py) ———
@@ -168,5 +165,7 @@ def zapisz_ts():
     print("zapisano:", pu, pf)
 
 
-if __name__ == "__main__" and "--zapisz" in sys.argv:
+if __name__ == "__main__":
+    if "--zapisz" not in sys.argv:
+        main()
     zapisz_ts()

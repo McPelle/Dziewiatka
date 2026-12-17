@@ -1,0 +1,9 @@
+• Herby klubów zagranicznych: 2805 → 4389 (bez przezroczystego tła), klubów bez herbu 4463 → 2453.
+• Kadry z herbami klubów: 427/2821 → 2547/2821, wypożyczenia 692/6021 → 4814/6021, kariery 163/1469 → 824/1470.
+• Kluby europejskie z herbem: 427/433 → 433/433, sparingi 107/315 → 268/315, transfery 42/170 → 149/171.
+• Znaki federacji reprezentacji: 135 → 142 z 211 (dodane: Bangladesz, Boliwia, Republika Zielonego Przylądka, Gujana, Haiti, Katar, Senegal).
+• Sędziowie UEFA i FIFA z datą urodzenia: 0 → 299 z 440, z rokiem wejścia na listę FIFA: 0 → 40 (pozostali: brak danych).
+• Opis obsady meczu pucharowego pokazuje datę urodzenia i staż FIFA głównego sędziego: 0 → 1 pole.
+• Kluby bez nazwy stadionu: 169 → 168 (Naprzód Jędrzejów).
+• Loga lig w oryginale: 144 → 144 z 405 (brak nowych wolnych plików).
+• Herby klubów klas A–C (63 kluby): 0 → 0 (brak herbu w otwartych źródłach — opisane w docs/LUKI_P4.txt).
