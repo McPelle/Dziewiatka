@@ -94,14 +94,14 @@ try {
   S.k = 11; S.kbs = 1100; S.bajty = 0; S.zapytania = [];
   p = await kontekst.newPage();
   let nawigacji = 0; p.on("framenavigated", (f) => { if (f === p.mainFrame()) nawigacji++; });
-  const proby = []; let staraGra = false, zrobiony = false;
+  const proby = []; let staraGra = false, zrobiony = false, wyglad = null;
   const tA = Date.now();
   await p.goto(URL_GRY);
   while (Date.now() - tA < 90000) {
     const s = await stanEkranu(p);
     if (s?.gra === "Gra 1.0.1") staraGra = true;
     if (s?.gra === "Gra 1.0.11") break;
-    if (s?.szczegol) { proby.push(s); const m = /— (\d+)%$/.exec(s.szczegol); if (!zrobiony && m && +m[1] >= 35) { zrobiony = true; await zrzut(p, "start_pobieranie"); } }
+    if (s?.szczegol) { proby.push(s); const m = /— (\d+)%$/.exec(s.szczegol); if (!zrobiony && m && +m[1] >= 35) { zrobiony = true; await zrzut(p, "start_pobieranie"); wyglad = await p.evaluate(() => { const g = (id) => document.getElementById(id)?.textContent || ""; return { w: g("aktWersja"), pr: g("aktProc"), mb: g("aktMB"), st: g("aktStan"), kl: document.getElementById("start")?.className, zm: getComputedStyle(document.documentElement).getPropertyValue("--dzm-k-akcent").trim() }; }).catch(() => null); } }
     await spij(80);
   }
   const czas = Date.now() - tA, koniec = await tekstGry(p);
@@ -112,6 +112,9 @@ try {
   const pr = proby.map((x) => /— (\d+)%$/.exec(x.szczegol)).filter(Boolean).map((m) => +m[1]);
   ok(pr.length >= 5 && pr.every((x, i) => i === 0 || x >= pr[i - 1]), `procent rośnie monotonicznie: ${[...new Set(pr)].join(" → ")}`);
   ok(proby.some((x) => /^Pobieranie \d+,\d \/ \d+,\d MB — \d+%$/.test(x.szczegol)) && proby.every((x) => x.napis === "Aktualizacja do wersji 1.0.11"), "ekran: „Aktualizacja do wersji 1.0.11” + „Pobieranie a / b MB — n%”");
+  // wygląd (poprawka „ekran aktualizacji”): numer wersji, % i MB osobno, ekran w stylu gry, kolory z motywu (src/ui/motywGry.json)
+  ok(wyglad && wyglad.w === "1.0.11" && /^\d+%$/.test(wyglad.pr) && /^\d+,\d \/ \d+,\d MB$/.test(wyglad.mb) && wyglad.st === "Pobieranie" && /dz-ekran/.test(wyglad.kl) && wyglad.zm === "#ffce47",
+    `ekran w stylu gry: wersja „${wyglad?.w}”, „${wyglad?.pr}”, „${wyglad?.mb}”, akcent motywu ${wyglad?.zm}`);
   ok(!S.zapytania.some((u) => /\/(manifest\.webmanifest|ikona-180\.png)(\?|$)/.test(u)), "manifest i ikona nie pobrane ponownie (ten sam skrót — kopia z poprzedniej wersji)");
   const dane = await p.evaluate(async () => ({ k: localStorage.getItem("dz_kariera"), g: await (await (await caches.open("dz-glosy-1")).match("/glosy/pl.onnx"))?.text(), rdzenie: (await caches.keys()).filter((k) => k.startsWith("dz-rdzen-")) }));
   ok(dane.k === "Legia 2027" && dane.g === "glos", "zapis kariery i pamięć głosów nietknięte");
