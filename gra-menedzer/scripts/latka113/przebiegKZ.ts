@@ -30,5 +30,5 @@ export async function przebiegKZ(ziarno: number, dni: number): Promise<{ hasz: s
 if (require.main === module) {
   const argv = process.argv.slice(2);
   const arg = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
-  void przebiegKZ(+arg("ziarno", "4242"), +arg("dni", "40")).then((w) => { console.log(`HASZ ${JSON.stringify(w)}`); process.exit(0); });
+  void przebiegKZ(+arg("ziarno", "4242"), +arg("dni", "40")).then((w) => { process.stdout.write(`HASZ ${JSON.stringify(w)}\n`, () => process.exit(0)); }); // 2.1.3: exit dopiero po opróżnieniu potoku (duży stan > 64 KB był ucinany)
 }
