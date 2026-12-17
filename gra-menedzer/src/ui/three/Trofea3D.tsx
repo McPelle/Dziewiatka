@@ -75,7 +75,7 @@ function startSceny(el: HTMLElement, nazwa: string, klucz: string, buduj: (scena
     const krok = buduj(scena, cam);
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
     const composer = zBloomem ? new EffectComposer(renderer) : null;
-    if (composer) { composer.addPass(new RenderPass(scena, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), bloom, 0.5, 0.8)); composer.addPass(new OutputPass()); }
+    if (composer) { composer.addPass(new RenderPass(scena, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), bloom, 0.4, 0.92)); /* P9 r2: próg 0,92 — świecą reflektory i fajerwerki, nie białe stroje */ composer.addPass(new OutputPass()); }
     let raf = 0, t = 0, ost = performance.now(), stop = false;
     const petla = () => {
       raf = requestAnimationFrame(petla); const n = performance.now();
@@ -198,7 +198,7 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
           stad.aktualizuj(t, 1);
           cam.position.set(Math.sin(t * 0.2) * 13, 4 + Math.sin(t * 0.3), Math.cos(t * 0.2) * 13); cam.lookAt(0, 1.6, 1.5);
         };
-      }, 0.9, () => setBrak3D(true));
+      }, 0.45, () => setBrak3D(true)); // P9 r2: słabsza poświata — przy 0,9 biel strojów zlewała się w plamy (Android, pełna grafika)
     }
   }, [klub.id]);
   if (brak3D) return <KadrSceny klucz={klKadru} proporcja={9 / 12} statyczny />;
