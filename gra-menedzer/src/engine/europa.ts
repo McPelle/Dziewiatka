@@ -22,7 +22,7 @@ interface Etap { nazwa: string; typ: TypEtapu }
 /** Pełna realna obsada międzynarodowa (komplet UEFA: główny + 2 asyst. + 4. + VAR + AVAR) do opisu meczu. */
 function sedziaIntl(r: Europa["rozgrywki"], etap?: string, rywal?: EuroKlub, klucz?: string): string {
   // studio sędziów: realni sędziowie z list UEFA 2026/27, neutralni wobec obu krajów, zespół z jednej federacji (generatorSedziow/uefa.ts)
-  const u = etap && rywal ? obsadaUefa({ rozgrywki: r, etap, krajDom: "Polska", krajGosc: rywal.kraj, klucz: klucz ?? `${etap}:${rywal.nazwa}` }) : undefined;
+  const u = etap && rywal ? obsadaUefa({ rozgrywki: r, etap, krajDom: "Polska", krajGosc: rywal.kraj, klucz: klucz ?? `${etap}:${rywal.nazwa}`, tylkoRealni: true /* gracz 17.12: sędziowie w Europie tylko prawdziwi */ }) : undefined;
   if (u) return opisObsadyUefa(u);
   const o = obsadaMiedzynarodowa({ nasz: "Polska", ranga: r });
   return `${o.glowny} · asyst.: ${o.asystenci.join(", ")}${o.techniczny ? ` · 4.: ${o.techniczny}` : ""}${o.varSedzia ? ` · VAR: ${o.varSedzia}` : ""}${o.avarSedzia ? ` · AVAR: ${o.avarSedzia}` : ""}`;
