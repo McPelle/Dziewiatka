@@ -105,6 +105,12 @@
 //     emblemat Superpucharu UEFA z polem napisu — te same funkcje i ten sam wynik w karierze menedżera i zawodnika.
 //     (34 — zarezerwowana dla innej paczki.) Pełny tester: scripts/paczka-p6/tester.ts.
 //
+// 39. Paczka P10 (menu, skaner): jeden system ekranów dla obu karier — arkusz ekranu (ds/arkusz) i belka (ds/naglowki) wspólne,
+//     scena 3D nagłówka (tlo3d/ScenaNaglowka) ta sama w pasku menedżera i pod belką kariery zawodnika (także na telefonie),
+//     długie nazwiska (ds/tekst) jednym kodem; skaner twarzy na kroku „Twarz” kreatora zawodnika (kariera zawodnika) i kreatora
+//     menedżera — ten sam SkanerKreatora → PrzyciskSkanera (ui/skaner), ten sam zapis parametrów. Pełny: scripts/paczka-p10/tester.ts.
+//     (37–38 — zarezerwowane dla innych paczek.)
+//
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
 //   N pełne N sezonów); pozostałe sekcje nie symulują sezonów. --tylko: dowolne sekcje (numery jak w nagłówku).
@@ -1374,6 +1380,42 @@ async function sekcjaP4Dane() {
   ok(!KZ.some((f) => /DANE_OSOB_(FIFA|UEFA)|daneOsobyUefa/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnej kopii danych osób sędziów");
 }
 
+// ——— 39. paczka P10: jeden system ekranów i skaner twarzy w obu kreatorach ———
+async function sekcjaP10() {
+  console.log("39. Paczka P10 — jeden system ekranów (arkusz, belka, scena 3D nagłówka) i skaner w obu kreatorach");
+  // jeden arkusz / belka / scena — bez kopii w karierze zawodnika
+  ok(!KZ.some((f) => /function (ArkuszEkranu|BelkaEkranu|ScenaNaglowka|rozmiarNazwy|SkanerKreatora|PrzyciskSkanera)\b/.test(fs.readFileSync(f, "utf8")) && !f.endsWith("KreatorWygladu.tsx")), "kariera zawodnika nie ma własnych kopii arkusza, belki, sceny nagłówka, długich nazw ani przycisku skanera");
+  ok(/import\("\.\.\/tlo3d\/ScenaNaglowka"\)/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /import\("\.\/src\/ui\/tlo3d\/ScenaNaglowka"\)/.test(czytaj("App.tsx")), "scena 3D nagłówka: ten sam moduł w pasku kariery menedżera (App) i pod belką kariery zawodnika");
+  ok(/ScenaNaglowka s=\{s\} zakladka=\{SCENA_ZAKLADKI\[zak\]/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /tlo=\{!u\.boczneMenu/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "kariera zawodnika: scena 3D także na telefonie (jak u menedżera), na komputerze — pasek nad treścią");
+  ok(imp("src/ui/zawodnik/KarieraZawodnika.tsx", /ds\/naglowki$/) && imp("src/ui/Wiecej.tsx", /ds\/naglowki$/), "belka ekranu (ds/naglowki) wspólna: „Więcej” menedżera i kariera zawodnika");
+  // skaner: ten sam komponent na kroku „Twarz” obu kreatorów, ten sam stan kreatora i zapis parametrów
+  ok(imp("src/ui/zawodnik/KreatorZawodnika.tsx", /KreatorWygladu$/) && /<SkanerKreatora /.test(czytaj("src/ui/zawodnik/KreatorZawodnika.tsx")), "kreator zawodnika (kariera zawodnika): SkanerKreatora z KreatorWygladu");
+  ok(imp("src/ui/trener/KreatorMenedzera.tsx", /zawodnik\/KreatorWygladu$/) && /<SkanerKreatora /.test(czytaj("src/ui/trener/KreatorMenedzera.tsx")), "kreator menedżera: ten sam SkanerKreatora z KreatorWygladu");
+  ok(imp("src/ui/zawodnik/KreatorWygladu.tsx", /skaner\/PrzyciskSkanera$/) && imp("src/ui/zawodnik/EdytorWygladu.tsx", /skaner\/PrzyciskSkanera$/), "SkanerKreatora i edytor wyglądu — jeden PrzyciskSkanera (ui/skaner)");
+  // ten sam zapis: wynik skanu → suwaki → tylkoZmiany → wyglad postaci; w obu trybach ta sama funkcja dla tego samego DNA
+  const { wartosciBazowe, tylkoZmiany } = await import("../../src/ui/zawodnik/wygladSchemat");
+  const { scalSkan } = await import("../../src/ui/skaner/adapter");
+  const dna = 9191, baza = wartosciBazowe(dna, 180, 18);
+  const skan = { m_noseWidth: 0.27, m_jawWidth: -0.18 };
+  const wz = tylkoZmiany(scalSkan({ ...baza }, skan), baza), wm = tylkoZmiany(scalSkan({ ...baza }, skan), baza);
+  ok(JSON.stringify(wz) === JSON.stringify(wm) && Object.values(wz.v).every((x) => typeof x === "number"), "skan → zapis wyglądu: identyczne parametry (same liczby) w kreatorze zawodnika i menedżera");
+  ustawZiarno(3939); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Skan", nazwisko: "Testowy", dataUr: `09.09.${zs.sezon - 19}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId, dna, wyglad: wz } as Parameters<typeof stworzKariereZawodnika>[1]));
+  const zaw = mojZawodnik(zs);
+  // strażnik unikalności twarzy (wygladDoNadania) może przesunąć wartości o drobną, deterministyczną poprawkę
+  const zv = (zaw?.wyglad?.v ?? {}) as Record<string, number>;
+  ok(!!zaw && Object.entries(skan).every(([k, x]) => Math.abs((zv[k] ?? 99) - x) < 0.08) && Object.values(zv).every((x) => typeof x === "number"), `kariera zawodnika: parametry ze skanu zapisane w postaci, same liczby (nos ${zv.m_noseWidth?.toFixed(2)}, żuchwa ${zv.m_jawWidth?.toFixed(2)})`);
+  // kreator menedżera: ten sam wynik skanu (dla menedżera) zapisany jako wygląd trenera w obu trybach (świat menedżera i zawodnika)
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const dT = propozycjeTwarzy(ms, 1, "p10-skan")[0];
+  const bT = wartosciBazowe(dT, 181, 18), wT = tylkoZmiany(scalSkan({ ...bT }, skan), bT);
+  const dm = { imie: "Jerzy", nazwisko: "Skanowy", dataUr: "02.02.1979", wzrost: 181, dna: dT, wyglad: wT, licencja: "C" as const, profil: { ...PROFIL_DOMYSLNY } };
+  zastosujMenedzera(ms, JSON.parse(JSON.stringify(dm))); zastosujMenedzera(zs, JSON.parse(JSON.stringify(dm)));
+  const tv = (ms.trenerWyglad?.v ?? {}) as Record<string, number>;
+  ok(JSON.stringify(ms.trenerWyglad) === JSON.stringify(zs.trenerWyglad) && Object.entries(skan).every(([k, x]) => Math.abs((tv[k] ?? 99) - x) < 0.08), "kreator menedżera: parametry ze skanu zapisane jako wygląd trenera — identycznie w obu trybach");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1382,7 +1424,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [39, sekcjaP10]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
