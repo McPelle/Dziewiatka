@@ -1,7 +1,7 @@
 {
   "numer": "2.1.5",
   "data": "17.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Szybszy start na telefonie — menu gotowe wcześniej (ok. 1,3 s szybciej na iPhonie), tło stadionu nie blokuje dotyku.",
     "Ekran „Nowa kariera” otwiera się od razu, dane gry dochodzą w tle; mniej danych do pobrania przy pierwszym uruchomieniu.",
@@ -14,6 +14,21 @@
     "Profil zawodnika: podpisy strojów i nagłówek mieszczą się na ekranie; tytuły okien mieszczą się w dwóch liniach."
   ],
   "historia": [
+    {
+      "numer": "2.1.5",
+      "data": "17.12.2026",
+      "coNowego": [
+        "Szybszy start na telefonie — menu gotowe wcześniej (ok. 1,3 s szybciej na iPhonie), tło stadionu nie blokuje dotyku.",
+        "Ekran „Nowa kariera” otwiera się od razu, dane gry dochodzą w tle; mniej danych do pobrania przy pierwszym uruchomieniu.",
+        "Ustawienia → Grafika: czytelny opis silnika 3D (np. „WebGPU: dostępne na tym urządzeniu”, „Ostatnia scena 3D działała na WebGL”).",
+        "Lista sztabu i personelu oraz kadra otwierają się płynnie także w Ekstraklasie.",
+        "Bramkarz grający awaryjnie w polu dostaje rolę pomocnika lub obrońcy.",
+        "Napisy kibiców: „Zarząd do dymisji” i nazwy miejscowości już przechodzą przez filtr.",
+        "„Co dziś ważne”: niedostępni z tym samym powodem w jednym zdaniu; zgłoszeni spoza listy nie liczą się jako nieobecni na treningu.",
+        "Telefony: bez ucinania etykiet liczb, opisów poziomu trudności, wpisów dziennika, historii transferów i terminarza.",
+        "Profil zawodnika: podpisy strojów i nagłówek mieszczą się na ekranie; tytuły okien mieszczą się w dwóch liniach."
+      ]
+    },
     {
       "numer": "2.1.4",
       "data": "17.12.2026",

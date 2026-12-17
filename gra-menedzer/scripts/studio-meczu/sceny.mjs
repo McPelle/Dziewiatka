@@ -67,6 +67,8 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
     const [uj, godz = "11"] = wpis.split("@");
     await p.evaluate(([u, g]) => { localStorage.setItem("dz_ujecie", u); localStorage.setItem("dz_test_godz", g); localStorage.setItem("dz_biuro", "1"); }, [uj, godz]);
     await p.goto(url); let gotowe = false;
+    // gra wznawia karierę od razu (od 2.1.x) — sceny tła są w menu głównym, więc wracamy do menu
+    for (let i = 0; i < 20 && !(await p.locator("[data-ujecie]").count().catch(() => 0)); i++) { if (await p.getByText(/^\W*Menu$/).first().isVisible().catch(() => false)) { await p.getByText(/^\W*Menu$/).first().click({ timeout: 5000 }).catch(() => {}); } await p.waitForTimeout(1500); }
     for (let i = 0; i < 40 && !gotowe; i++) { gotowe = await p.evaluate(() => { const e = document.querySelector("[data-ujecie]"); return !!e && (e.dataset.plener === "1" || /^(biurko|okno|deszczNaSzybie|sniegZaOknem|telefonOkna|programMeczowy)$/.test(e.dataset.ujecie || "")); }); if (!gotowe) await p.waitForTimeout(1500); }
     await p.waitForTimeout(1500);
     const pliki = []; for (let i = 0; i < 3; i++) { const f = `${prof}_${uj}_${godz}_${i}.png`; await p.screenshot({ path: path.join(WY, f) }); pliki.push(f); await p.waitForTimeout(2500); }

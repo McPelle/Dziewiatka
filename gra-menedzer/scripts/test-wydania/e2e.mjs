@@ -203,7 +203,13 @@ async function testProfilu(przegl, url, profil, pelny) {
         if (await p.isVisible().catch(() => false)) { await klik(p); przewiniete = true; await strona.waitForTimeout(1500); continue; }
       }
       const b = strona.getByText(/^(⚽ Rozegraj mecz|🏆 Rozegraj mecz pucharowy|⭐ Rozegraj mecz europejski|🤝 Sparing dziś|📺 Sparing na żywo|Dalej ›)/).first();
-      if (!(await b.isVisible().catch(() => false))) { await zakladka("Klub").catch(() => {}); await strona.waitForTimeout(500); if (!(await b.isVisible().catch(() => false))) throw new Error(`brak przycisku „Dalej” (dzień ${dni})`); }
+      if (!(await b.isVisible().catch(() => false))) {
+        // 2.1.5: część danych świata dochodzi po wyborze klubu (paczka startowa mniejsza) — na żywej stronie przy pierwszym wejściu
+        // ekran Klub pokazuje chwilę kółko ładowania; czekamy na niego (do 60 s), zamykając samouczek, zanim uznamy brak przycisku
+        await zakladka("Klub").catch(() => {});
+        for (const t0 = Date.now(); Date.now() - t0 < 60000 && !(await b.isVisible().catch(() => false)); await strona.waitForTimeout(500)) await zamknijNakladki().catch(() => {});
+        if (!(await b.isVisible().catch(() => false))) throw new Error(`brak przycisku „Dalej” (dzień ${dni}, 60 s)`);
+      }
       const t = (await b.innerText()).trim();
       await b.scrollIntoViewIfNeeded().catch(() => {});
       try { await b.click({ timeout: T(10000) }); } catch (e) { // coś zasłoniło przycisk (nakładka, animacja) — zamykamy i próbujemy jeszcze raz
@@ -243,7 +249,8 @@ async function testProfilu(przegl, url, profil, pelny) {
       if (!sposob) throw new Error("po przeładowaniu ani wznowienia kariery, ani „Kontynuuj karierę” w menu (90 s)");
       if (sposob === "menu") await kliknij("Kontynuuj karierę", 60000);
       await czekajNaTekst(/^Więcej$/, 90000); await zamknijNakladki(); await zakladka("Klub");
-      const po = await sygnatura();
+      let po = await sygnatura();
+      for (const t0 = Date.now(); !po && Date.now() - t0 < 60000; ) { await strona.waitForTimeout(500); await zamknijNakladki().catch(() => {}); po = await sygnatura(); }
       if (!po) throw new Error("po wczytaniu brak daty gry na ekranie Klub");
       if (przed && po !== przed) throw new Error(`wczytany zapis z innego dnia: przed ${przed}, po ${po}`);
       // menu główne → „Kontynuuj karierę” (Esc na zakładce Klub = wyjście do menu, jak „‹ Menu”)
