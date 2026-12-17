@@ -110,8 +110,11 @@ export function odwrotnaNoga(z: Zawodnik, slot: PozycjaSzczegolowa): boolean {
 const maBocznegoPrzed = (sloty: PozycjaSzczegolowa[], slot: PozycjaSzczegolowa) => sloty.some((p) => (slot === "LO" ? ["LP", "LS", "LWA"] : ["PP", "PS", "PWA"]).includes(p));
 
 /** Role zawodnika na slocie z wagą (dopasowanie do roli 0,4–1,4 + korekty układu). `slotIdx` — indeks slotu w formacji. */
+/** Linia slotu (kategoria ról) — bramkarz awaryjnie w polu dostaje rolę linii, w której gra (audyt P7: „klasyczny” na LP). */
+const LINIA_SLOTU: Partial<Record<PozycjaSzczegolowa, "OBR" | "POM" | "NAP">> = { LO: "OBR", SO: "OBR", PO: "OBR", LWA: "OBR", PWA: "OBR", DP: "POM", SP: "POM", LP: "POM", PP: "POM", OP: "POM", LS: "NAP", PS: "NAP", NAP: "NAP", DN: "NAP" };
+
 export function kandydaciRol(z: Zawodnik, slot: PozycjaSzczegolowa, k: KontekstRol, slotIdx = -1): { kod: string; w: number }[] {
-  const lista = ROLE_POZYCJI[z.poz] ?? [];
+  const lista = ROLE_POZYCJI[slot === "BR" ? "BR" : z.poz === "BR" ? LINIA_SLOTU[slot] ?? z.poz : z.poz] ?? [];
   const pref = ROLE_SLOTU[slot] ?? [];
   const maPref = lista.some((r) => pref.includes(r.kod));
   const maSkrzydla = k.sloty.some((p) => ["LS", "PS", "LP", "PP", "LWA", "PWA"].includes(p));

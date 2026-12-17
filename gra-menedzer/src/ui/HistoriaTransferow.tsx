@@ -41,10 +41,10 @@ export function HistoriaTransferow({ s, klub, onZawodnik }: { s: StanGry; klub: 
       <Pressable disabled={!zaw || !onZawodnik} onPress={() => zaw && onZawodnik?.(w.z)} style={[st.wiersz, { paddingVertical: 6, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia, gap: 8 }]}>
         <Text style={{ fontSize: 16, width: 22, textAlign: "center" }}>{IKONA_TYPU[w.t]}</Text>
         <View style={{ flex: 1 }}>
-          <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "700" }]} numberOfLines={1}>{w.n} <Text style={st.maly}>· {w.p} · {w.w} l. · OVR {w.u}</Text></Text>
+          <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "700" }]} numberOfLines={2}>{w.n} <Text style={st.maly}>· {w.p} · {w.w} l. · OVR {w.u}</Text></Text>
           <View style={[st.wiersz, { gap: 5, marginTop: 1 }]}>
             <HerbKlubuNazwa s={s} nazwa={inny} rozmiar={14} brak={rodzajBrakuZTypu(w.t, kierunek)} />
-            <Text style={[st.maly, { flex: 1 }]} numberOfLines={2}>
+            <Text style={[st.maly, { flex: 1 }]} numberOfLines={3}>
               {kierunek === "in" ? (inny ? `z: ${inny}` : w.t === "akademia" ? "z: własna akademia" : w.t === "nowy" ? "z: niższe ligi / bez klubu" : "z: bez klubu") : (inny ? `do: ${inny}` : "do: bez klubu")}
               {" · "}{OPIS_TYPU[w.t]}{w.d ? ` · ${w.d.startsWith(w.o === "Z" ? "zima" : "lato") ? w.d : `${w.o === "Z" ? "zima" : "lato"}, ${w.d}`}` : ""}
             </Text>

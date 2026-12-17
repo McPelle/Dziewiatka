@@ -1,7 +1,7 @@
 // Prawdziwe kariery (src/data/karieryRealne.ts → scripts/kariery/pobieranie/buduj.py) → etapy kariery gry (WpisKariery)
 // i kariera reprezentacyjna (z.kadry). Każda kariera przechodzi przez naprawKariere (reguły spójności — sciezka.ts).
 // Bez importu swiat.ts (swiat importuje ten moduł).
-import { KARIERY_REALNE } from "../../data/karieryRealne";
+import { KARIERY_REALNE_DANE } from "../daneLeniwe"; // punkt 35: dane poza paczką startową (wczytajDaneGry)
 import type { EtapRealny, KadraRealna, KarieraRealna } from "../../data/karieryRealneTypy";
 import type { WpisKariery, Zawodnik } from "../types";
 import { naprawKariere } from "./sciezka";
@@ -14,12 +14,14 @@ let _poFold: Map<string, KarieraRealna> | null = null;
 export function karieraRealnaDane(imie: string, nazwisko: string, dataUr?: string): KarieraRealna | undefined {
   if (!dataUr) return undefined;
   const k = kluczRealny(imie, nazwisko, dataUr);
+  const KARIERY_REALNE = KARIERY_REALNE_DANE.dane().KARIERY_REALNE;
   const d = KARIERY_REALNE[k]; if (d) return d;
   if (!_poFold) { _poFold = new Map(); for (const [kl, v] of Object.entries(KARIERY_REALNE)) { const f = bezZnakow(kl); if (!_poFold.has(f)) _poFold.set(f, v); } }
   return _poFold.get(bezZnakow(k));
 }
 /** Wersja bazy — zmiana danych wymusza odświeżenie historii w starych zapisach (swiat.ts → odswiezKarieryRealne). */
-export const WERSJA_KARIER_REALNYCH = 3_000_000 + Object.keys(KARIERY_REALNE).length;
+let _wersja = 0;
+export const wersjaKarierRealnych = (): number => (_wersja ||= 3_000_000 + Object.keys(KARIERY_REALNE_DANE.dane().KARIERY_REALNE).length);
 
 const rokUrodzenia = (dataUr?: string) => (dataUr && /\d{4}$/.test(dataUr) ? Number(dataUr.slice(-4)) : undefined);
 

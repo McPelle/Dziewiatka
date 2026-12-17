@@ -19,7 +19,7 @@ import { G } from "../styl";
 import { CIEN, DOTYK, GRAD, KOL, ODST, PROM, RUCH, TYP, WEB } from "./tokeny";
 import { anim, kaskada, ozdobnyRuch } from "./ruch";
 import { useUklad } from "./responsywnosc";
-import { rozmiarLiczby, type StatNaglowka } from "./ekrany";
+import { etykietaLiczby, rozmiarLiczby, type StatNaglowka } from "./ekrany";
 
 const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 /** Tło karty w barwach motywu — to samo co NaglowekZakladki (radialna poświata akcentu + gradient tła klubu). */
@@ -42,7 +42,7 @@ export const PasekLiczb = memo(function PasekLiczb({ statystyki, styl, wKarcie, 
             {typeof st.v === "string" || typeof st.v === "number"
               ? <Text numberOfLines={1} style={[duzy ? TYP.h2 : TYP.h3, { color: st.kolor ?? KOL.tekst, fontWeight: "900" }, rozmiarLiczby(String(st.v), duzy, statystyki.length)]}>{st.v}</Text>
               : <View style={{ minHeight: duzy ? 24 : 21, justifyContent: "center" }}>{st.v}</View>}
-            <Text numberOfLines={1} style={[TYP.etykieta, { color: KOL.tekst3, fontSize: duzy ? 10.5 : 9.5, letterSpacing: 1, marginTop: 2 }]}>{st.e}</Text>
+            <Text numberOfLines={1} style={[TYP.etykieta, { color: KOL.tekst3, marginTop: 2 }, etykietaLiczby(st.e, duzy, statystyki.length)]}>{st.e}</Text>
           </View>
         ))}
       </View>
@@ -52,12 +52,15 @@ export const PasekLiczb = memo(function PasekLiczb({ statystyki, styl, wKarcie, 
 
 /** Wiersz wyboru (karta): znak po lewej (herb, logo ligi, ikona), tytuł, podtytuł, opcjonalny `dodatek` (np. OVR), po prawej
  *  pigułka akcji (`akcja`, np. „Wybierz ›”) albo strzałka. Cała karta to cel dotyku (≥ 64 px). `wyrozniona` — złota ramka. */
-export const KartaWyboru = memo(function KartaWyboru({ znak, ikona, tytul, podtytul, dodatek, akcja, onPress, wyrozniona, zaznaczona, indeks = 0, etykieta, styl, linieTytulu = 1 }: {
+export const KartaWyboru = memo(function KartaWyboru({ znak, ikona, tytul, podtytul, dodatek, akcja, onPress, wyrozniona, zaznaczona, indeks = 0, etykieta, styl, linieTytulu = 1, dodatekPodTekstem }: {
   znak?: ReactNode; ikona?: string; tytul: string; podtytul?: string; dodatek?: ReactNode; akcja?: string; onPress: () => void;
   wyrozniona?: boolean; zaznaczona?: boolean; indeks?: number; etykieta?: string; styl?: object; linieTytulu?: number;
+  /** na telefonie `dodatek` pod podtytułem zamiast obok (długi podtytuł + szeroki dodatek) */ dodatekPodTekstem?: boolean;
 }) {
   const u = useUklad();
   const ak = wyrozniona || zaznaczona;
+  // P7 (punkt 53): na telefonie dodatek (gwiazdki, OVR, opis) pod tekstem — obok ścieśniał podtytuł do „Realia polskiej pił…”
+  const dodatekPod = !!dodatek && !!dodatekPodTekstem && u.typ === "telefon";
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={etykieta ?? (podtytul ? `${tytul}, ${podtytul}` : tytul)} accessibilityState={zaznaczona ? { selected: true } : undefined}
       style={({ pressed }) => [{
@@ -71,9 +74,10 @@ export const KartaWyboru = memo(function KartaWyboru({ znak, ikona, tytul, podty
         : ikona ? <KafelIkony znak={ikonaDla(ikona) ? ikona : undefined} nazwa={ikonaDla(ikona) ? undefined : ikona} rozmiar={u.typ === "telefon" ? 42 : 48} /> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={linieTytulu} style={[TYP.trescMocna, { color: KOL.tekst, fontSize: tytul.length > 22 ? 14.5 : 15.5, fontWeight: "800" }]}>{tytul}</Text>
-        {podtytul ? <Text numberOfLines={2} style={[TYP.maly, { color: KOL.tekst3, marginTop: 1, fontSize: 12.5 }]}>{podtytul}</Text> : null}
+        {podtytul ? <Text numberOfLines={3} style={[TYP.maly, { color: KOL.tekst3, marginTop: 1, fontSize: 12.5 }]}>{podtytul}</Text> : null}
+        {dodatekPod ? <View style={{ marginTop: 4, alignSelf: "flex-start" }}>{dodatek}</View> : null}
       </View>
-      {dodatek}
+      {dodatekPod ? null : dodatek}
       {akcja ? (
         <View style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: PROM.pelny, justifyContent: "center", backgroundColor: akcentA(0.14), borderWidth: 1, borderColor: M.akcentBrzeg }}>
           <Text numberOfLines={1} style={[TYP.mikro, { color: M.akcent, fontSize: 12.5, fontWeight: "900" }]}>{akcja}</Text>

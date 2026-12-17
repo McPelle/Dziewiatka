@@ -267,7 +267,8 @@ function AppGry() {
   if (laduje && ekran !== "menu") return <EkranLadowania tekst="Wczytywanie kariery…" />;
   if (czekaNaZapis && wznow && ekran === "menu") return <EkranLadowania tekst="Wznawianie kariery…" />;
   if ((czekaKZ || ladujeKZ) && ekran === "menu") return <EkranLadowania tekst={czekaKZ ? "Wznawianie kariery zawodnika…" : "Wczytywanie kariery zawodnika…"} />;
-  if (!daneGotowe && ekran !== "menu" && ekran !== "gra") return <EkranLadowania tekst="Wczytywanie danych gry…" />;
+  // punkt 35: „Nowa kariera” otwiera wybór ligi od razu — NowaGra sama czeka na dane przed budową świata (lista klubów, kreatory)
+  if (!daneGotowe && ekran !== "menu" && ekran !== "gra" && ekran !== "nowa") return <EkranLadowania tekst="Wczytywanie danych gry…" />;
 
   return (
     <SafeAreaView style={st.ekran}>
@@ -286,7 +287,7 @@ function AppGry() {
       {ekran === "nowa" && (
         <ObszarTresci maks={1100}>
           {kreatorKlubuNowej ? null : <HeroStart onWstecz={stan ? () => doEkranu("menu", "Menu", -1) : undefined} />}
-          <NowaGra onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} onKreatorKlubu={setKreatorKlubuNowej} />
+          <NowaGra daneGotowe={daneGotowe} onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} onKreatorKlubu={setKreatorKlubuNowej} />
         </ObszarTresci>
       )}
       {ekran === "gra" && stan && (

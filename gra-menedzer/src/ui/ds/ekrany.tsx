@@ -19,6 +19,8 @@ import { PrzyciskZamknij } from "./zamknij";
 const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 
 export interface StatNaglowka { e: string; v: ReactNode; kolor?: string }
+export { etykietaLiczby } from "./etykietaLiczby";
+import { etykietaLiczby } from "./etykietaLiczby";
 /** Długie wartości paska liczb („6,03 mln zł”) zmniejszamy, żeby mieściły się w kolumnie telefonu (adjustsFontSizeToFit nie działa na webie). */
 export const rozmiarLiczby = (t: string, duzy: boolean, ile: number) => {
   const miesci = (duzy ? 12 : 8) * (4 / Math.max(2, ile));
@@ -57,7 +59,7 @@ export const NaglowekZakladki = memo(function NaglowekZakladki({ nadtytul, tytul
               {typeof st.v === "string" || typeof st.v === "number"
                 ? <Text numberOfLines={1} style={[duzy ? TYP.h2 : TYP.h3, { color: st.kolor ?? KOL.tekst, fontWeight: "900" }, rozmiarLiczby(String(st.v), duzy, statystyki.length)]}>{st.v}</Text>
                 : <View style={{ minHeight: duzy ? 24 : 21, justifyContent: "center" }}>{st.v}</View>}
-              <Text numberOfLines={1} style={[TYP.etykieta, { color: KOL.tekst3, fontSize: duzy ? 10.5 : 9.5, letterSpacing: 1, marginTop: 2 }]}>{st.e}</Text>
+              <Text numberOfLines={1} style={[TYP.etykieta, { color: KOL.tekst3, marginTop: 2 }, etykietaLiczby(st.e, duzy, statystyki.length)]}>{st.e}</Text>
             </View>
           ))}
         </View>

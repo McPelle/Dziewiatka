@@ -20,6 +20,10 @@ import type { OpcjePostaci3D } from "./typy";
 
 const Okno360 = leniwy<{ widoczny: boolean; onZamknij: () => void; opcje: Opcje360 }>(() => import("../stroj360/Stroj360").then((m) => m.Okno360), { ladujGdy: (x) => x.widoczny });
 
+/** P7 (punkt 53): w miniaturze (profil zawodnika na telefonie) bez sezonu w etykiecie kompletu — „Bramkarski 1 2026/27”
+ *  wychodził poza kartę; sezon jest w tytule okna 360°. */
+const etykietaKompakt = (e: string) => e.replace(/\s+\d{4}(\/\d{2})?$/, "");
+
 export interface PropsStrojObraz3D extends PropsStroj360 {
   /** zawodnicy z kadry klubu w strojach (twarz i sylwetka z DNA): pole — komplety z pola, bramkarz — bramkarskie; numer i nazwisko z nich */
   modele?: { pole?: Zawodnik | null; bramkarz?: Zawodnik | null };
@@ -103,13 +107,13 @@ function Obraz(p0: PropsStrojObraz3D) {
       </Pressable>
       {komplety.length > 1 ? (kompakt ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 6, flexGrow: 0 }}>
-          {komplety.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === idx} maly on={() => setIdx(i)} />)}
+          {komplety.map((x, i) => <Chip key={i} t={etykietaKompakt(x.etykieta)} akt={i === idx} maly on={() => setIdx(i)} />)}
         </ScrollView>
       ) : (
         <View style={{ marginTop: 6, flexDirection: "row", flexWrap: "wrap", justifyContent: "center" }}>
           {komplety.map((x, i) => <Chip key={i} t={x.etykieta} akt={i === idx} on={() => setIdx(i)} />)}
         </View>
-      )) : kompakt ? <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 3, fontWeight: "700", fontFamily: CZCIONKA }}>{k.etykieta}</Text> : null}
+      )) : kompakt ? <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 3, fontWeight: "700", fontFamily: CZCIONKA }}>{etykietaKompakt(k.etykieta)}</Text> : null}
       {!kompakt && p0.rozgrywki && p0.rozgrywki.length > 1 ? (
         <View style={{ marginTop: 4 }}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center" }}>

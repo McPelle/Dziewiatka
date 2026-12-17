@@ -1311,6 +1311,39 @@ async function sekcjaP6Grafika() {
   ok(svgEmblematuSuperpucharuUefa(2026) === svgEmblematuSuperpucharuUefa(2026), "emblemat Superpucharu UEFA: jeden, deterministyczny");
 }
 
+// ——— 36. paczka P7 (start, audyt, ekrany telefonu): dane leniwe, role A–Z, filtr treści, „Co dziś ważne” — jeden kod ———
+async function sekcjaP7() {
+  console.log("36. Paczka P7 — dane leniwe, role A–Z, filtr treści, „Co dziś ważne” — jeden kod dla obu trybów");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { DANE_LENIWE, NOWE_KLUBY } = await import("../../src/engine/daneLeniwe");
+  const { odswiezKarieryRealne, karieryWersja } = await import("../../src/engine/swiat");
+  const m = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry, z = JSON.parse(JSON.stringify(swiatZawodnika())) as StanGry;
+  delete m.karieryWersja; delete z.karieryWersja;
+  cisza(() => { odswiezKarieryRealne(m); odswiezKarieryRealne(z); });
+  ok(m.karieryWersja === karieryWersja() && m.karieryWersja === z.karieryWersja, `wersja karier realnych (dane leniwe) ta sama przy wczytaniu zapisu menedżera i zawodnika (${m.karieryWersja})`);
+  ok(DANE_LENIWE.every((d) => d.wczytane()) && NOWE_KLUBY.dane() === NOWE_KLUBY.dane(), "dane leniwe wczytane raz (wczytajDaneGry) — wspólne dla obu trybów");
+  const imp = /from "[./]*(data\/noweKluby|data\/karieryRealne|assets\/kariery-realne\.json)"/;
+  const kopieDanych = KZ.filter((f) => imp.test(fs.readFileSync(f, "utf8")));
+  ok(!kopieDanych.length, `kariera zawodnika nie importuje danych leniwych bezpośrednio${kopieDanych.length ? ` (${kopieDanych.map((f) => path.relative(GRA, f)).join(", ")})` : ""}`);
+  // role A–Z: bramkarz awaryjnie w polu — ten sam przydział w obu trybach (trener AI w KZ i asystent menedżera)
+  ustawZiarno(3636); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Roman", nazwisko: "Audytowy", dataUr: `06.06.${zs.sezon - 22}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const ileBR = (s: typeof zs) => s.kluby[s.mojKlub].zawodnicy.filter((id) => s.zawodnicy[id]?.poz === "BR").length;
+  // zostaw w kadrze tylko 11 zdolnych, w tym dwóch bramkarzy — jeden musi zagrać w polu
+  for (const s of [zs, ms]) {
+    const kad = s.kluby[s.mojKlub].zawodnicy; const br = kad.filter((id) => s.zawodnicy[id].poz === "BR"), pole = kad.filter((id) => s.zawodnicy[id].poz !== "BR");
+    if (br.length >= 2) { s.niedostepni ??= {}; for (const id of [...br.slice(2), ...pole.slice(9)]) s.niedostepni[id] = "🤕 Uraz (test parytetu)"; }
+  }
+  const dz = cisza(() => ustawDruzyneAZ(zs)).druzyna, dm = cisza(() => ustawDruzyneAZ(ms)).druzyna;
+  const brPole = (d: typeof dz) => d.xi.filter((x) => x.poz === "BR" && x.slot !== "BR");
+  ok(ileBR(zs) < 2 || (kontrolaDruzynyAZ(zs, dz).every((b) => !/rolą bramkarza/.test(b)) && kontrolaDruzynyAZ(ms, dm).every((b) => !/rolą bramkarza/.test(b))), `bramkarz awaryjnie w polu dostaje rolę linii, w której gra — oba tryby (${brPole(dz).map((x) => `${x.slot}: ${x.rola}`).join(", ") || "bez bramkarza w polu"})`);
+  ok(JSON.stringify(dz.xi.map((x) => [x.id, x.slot, x.rola])) === JSON.stringify(dm.xi.map((x) => [x.id, x.slot, x.rola])), "role A–Z: ten sam wynik w karierze zawodnika i menedżera");
+  // filtr treści i „Co dziś ważne” — jedna funkcja w engine (bez kopii w KZ)
+  ok(!KZ.some((f) => /function\s+(powodOdrzucenia|trescDozwolona|kandydaciRol|etykietaLiczby)\b|const (UPIJANIE|RELIGIA|NIEDOZWOLONE)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych kopii filtra treści, przydziału ról ani etykiet paska liczb");
+  ok(/grupy\.set\(p,/.test(czytaj("src/engine/generatorZywegoSwiata/dzisiaj.ts")), "„Co dziś ważne” (wspólny generatorZywegoSwiata/dzisiaj): niedostępni pogrupowani wg powodu w obu trybach");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1319,7 +1352,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [35, sekcjaP6Grafika]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [35, sekcjaP6Grafika], [36, sekcjaP7]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

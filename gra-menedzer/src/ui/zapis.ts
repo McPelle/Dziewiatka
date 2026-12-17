@@ -51,6 +51,7 @@ import { migrujNazwyKlubow } from "../data/zmianyNazwKlubow";
 import { migrujPoprawkiGracza } from "../engine/poprawkiGracza/migracja";
 import { zapewnijPrzynaleznosc } from "../engine/generatorPrzynaleznosci";
 import { wczytajPrzynaleznosc } from "../data/przynaleznosc";
+import { wczytajDaneLeniwe } from "../engine/daneLeniwe"; // punkt 35: duże dane silnika poza paczką startową
 import { wczytajFlagiKibicow } from "../engine/flagiRealne";
 import { przygotujUefa } from "../engine/generatorPucharowEuropejskich/most";
 import { migrujRynekTr } from "../engine/rynekTransferowy/stan";
@@ -153,7 +154,7 @@ async function usun(k: string): Promise<void> {
  *  poza menu). Dzięki temu przebieg gry nie zależy od tego, co wcześniej działo się w tej sesji aplikacji. Trzy próby. */
 export async function wczytajDaneGry(): Promise<void> {
   for (let i = 0; ; i++) {
-    try { await Promise.all([wczytajPrzynaleznosc(), wczytajFlagiKibicow(), przygotujUefa(), wczytajDaneRynkuUefa()]); return; }
+    try { await Promise.all([wczytajPrzynaleznosc(), wczytajFlagiKibicow(), przygotujUefa(), wczytajDaneRynkuUefa(), wczytajDaneLeniwe()]); return; }
     catch (e) { if (i >= 2) throw e; await new Promise((r) => setTimeout(r, 400 * (i + 1))); }
   }
 }

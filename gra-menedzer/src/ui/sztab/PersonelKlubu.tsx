@@ -1,5 +1,6 @@
 // Ekran pełnego sztabu i personelu klubu (generatorSztabu): Ludzie (karty każdej osoby), Zadania, Umowy, Rynek (negocjacje),
 // Licencje (kryteria personalne, kursy, ławka, „trener w protokole”), Sprawy (decyzje, odprawa, typer, dziennik).
+import { useStopniowo, wierszWirtualny } from "../ds/listaStopniowa"; // P7: wirtualizacja listy personelu
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import {
@@ -91,6 +92,10 @@ function Ludzie({ s, odswiez, onRozmowa }: { s: StanGry; odswiez: () => void; on
   const grupy: GrupaPersonelu[] = ["trenerzy", "medyczni", "organizacja", "skauting", "klub"];
   const obsadzone = new Set(stn.osoby.flatMap((o) => [o.rola, ...(o.funkcje ?? [])]));
   const ob = obowiazkiTrenera(k.poziom, obsadzone);
+  // P7 (punkt 53): długi personel (Ekstraklasa: kilkadziesiąt osób z portretami) — wiersze partiami i bez układania poza
+  // ekranem (ds/listaStopniowa: na natywnych partie co klatkę), żeby arkusz Sztabu otwierał się od razu
+  const widoczne = useStopniowo(stn.osoby.length, 6, 8);
+  let nrWiersza = 0;
   return (
     <View>
       {ob.length > 0 && <View style={[st.karta, { marginHorizontal: 0, marginTop: 6, borderColor: M.akcent, borderWidth: 1 }]}><Text style={st.naglowek}>Na Twojej głowie</Text>{ob.map((t) => <Text key={t} style={[st.maly, { fontSize: 12.5 }]}>• {t}</Text>)}</View>}
@@ -100,8 +105,8 @@ function Ludzie({ s, odswiez, onRozmowa }: { s: StanGry; odswiez: () => void; on
           <View key={g} style={{ marginTop: 10 }}>
             <Text style={st.naglowek}>{NAZWA_GRUPY[g]} ({os.length})</Text>
             {!os.length && <Text style={[st.maly, { fontSize: 12 }]}>Nikt — {g === "trenerzy" ? "pracujesz sam" : "brak osób w tym dziale"}.</Text>}
-            {os.map((c) => { const wRoli = os.filter((o) => o.rola === c.rola); const nr = wRoli.indexOf(c); const gl = glebokosc(c.rola, obsadzone as Set<RolaPersonelu>); return (
-              <View key={c.id} style={[st.karta, { marginHorizontal: 0, marginTop: 6, padding: 10, marginLeft: Math.min(3, gl) * 12, borderLeftWidth: gl ? 2 : 1, borderLeftColor: gl ? M.akcent : K.linia }]}>
+            {os.map((c) => { if (nrWiersza++ >= widoczne) return null; const wRoli = os.filter((o) => o.rola === c.rola); const nr = wRoli.indexOf(c); const gl = glebokosc(c.rola, obsadzone as Set<RolaPersonelu>); return (
+              <View key={c.id} style={[st.karta, { marginHorizontal: 0, marginTop: 6, padding: 10, marginLeft: Math.min(3, gl) * 12, borderLeftWidth: gl ? 2 : 1, borderLeftColor: gl ? M.akcent : K.linia }, otw === c.id ? null : wierszWirtualny(76)]}>
                 <Pressable onPress={() => setOtw(otw === c.id ? null : c.id)} style={[st.wiersz, { gap: 10 }]}>
                   <Twarzyczka s={s} c={c} />
                   <View style={{ flex: 1, minWidth: 0 }}>

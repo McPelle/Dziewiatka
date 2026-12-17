@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { zlozWersje } from "./paczka/wydanie.mjs";
+import { kompaktujAssety } from "./paczka/kompaktujAssety.mjs";
 
 const DIST = process.argv[2] || "dist";
 const OUT = process.argv[3] || "../strona";
@@ -87,8 +88,11 @@ function przerob(f, startowy) {
     writeFileSync(join(OUT, nazwa), b); osadzone++; osadzoneB += b64.length;
     return `${q}./${nazwa}${q}`;
   });
+  // punkt 35: ok. 8000 modułów obrazów → jedna tablica i jedna wspólna fabryka (mniej kodu do skompilowania przy starcie)
+  const k = kompaktujAssety(js); js = k.js; modulyObrazow += k.ile;
   return js;
 }
+let modulyObrazow = 0;
 const tresci = new Map();
 for (const f of wszystkieJs) tresci.set(f, przerob(f, startowe.includes(f)));
 // nazwy części mają hash Expo; po przeróbce liczymy własny (pamięć podręczna nie może pomylić wersji)
@@ -99,7 +103,7 @@ for (let [f, js] of tresci) {
 }
 const startoweN = startowe.map((f) => nazwy.get(f)), leniweN = leniwe.map((f) => nazwy.get(f));
 const hash = sha(startoweN.join("|") + leniweN.join("|"), 10);
-console.error(`JS: startowe ${startoweN.length} (${(startoweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB), części leniwe ${leniweN.length} (${(leniweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB); obrazy wyjęte z JS: ${osadzone} (${(osadzoneB / 1048576).toFixed(1)} MB base64)`);
+console.error(`JS: startowe ${startoweN.length} (${(startoweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB), części leniwe ${leniweN.length} (${(leniweN.reduce((a, f) => a + statSync(join(OUT, JS_URL, f)).size, 0) / 1048576).toFixed(1)} MB); obrazy wyjęte z JS: ${osadzone} (${(osadzoneB / 1048576).toFixed(1)} MB base64); moduły obrazów zebrane w tablice: ${modulyObrazow}`);
 
 // 4) Ikony + manifest.
 for (const [z, d] of [["ikona9-180.png", "ikona-180.png"], ["ikona9-512.png", "ikona-512.png"], ["ikona9-android-512.png", "ikona-android-512.png"]]) if (existsSync(join(IKONY, z))) cpSync(join(IKONY, z), join(OUT, d));

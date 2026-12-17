@@ -4,6 +4,7 @@ import { memo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { KartaWyboru, Przelacznik, TytulSekcji, KOL, ODST, PROM, TYP, WEB, CIEN, GRAD } from "../ds";
 import { Ikona } from "../Ikona";
+import { useUklad } from "../ds/responsywnosc";
 import { OPISY, PARAMETRY, POZIOMY, nazwaPoziomu, poziomTrudnosci, rangaPoziomu, tabelaRoznic, type PoziomTrudnosci } from "../../engine/trudnosc/poziomy";
 import { nizszePoziomy, obnizPoziom, stanTrudnosci, jedenZapisAktywny } from "../../engine/trudnosc/stan";
 import type { StanGry } from "../../engine/types";
@@ -64,6 +65,7 @@ export function TabelaRoznic({ wybrany }: { wybrany?: PoziomTrudnosci }) {
 /** Wybór poziomu przy nowej karierze. */
 export function WyborTrudnosci({ wybrany, onWybierz, jedenZapis, onJedenZapis }: { wybrany: PoziomTrudnosci; onWybierz: (p: PoziomTrudnosci) => void; jedenZapis: boolean; onJedenZapis: (v: boolean) => void }) {
   const [tabela, setTabela] = useState(false);
+  const u = useUklad();
   const o = OPISY[wybrany];
   return (
     <View>
@@ -71,7 +73,7 @@ export function WyborTrudnosci({ wybrany, onWybierz, jedenZapis, onJedenZapis }:
       {POZIOMY.map((p, i) => (
         <KartaWyboru key={p} ikona={OPISY[p].ikona} tytul={OPISY[p].nazwa} podtytul={OPISY[p].krotko} zaznaczona={p === wybrany} indeks={i} onPress={() => onWybierz(p)}
           etykieta={`Poziom ${OPISY[p].nazwa}: ${OPISY[p].krotko}`} akcja={p === wybrany ? "Wybrany" : undefined}
-          dodatek={<View style={{ alignItems: "flex-end", gap: 2 }}><Gwiazdki ile={OPISY[p].gwiazdki} kolor={OPISY[p].kolor} /><Text style={[TYP.mikro, { fontSize: 10, color: KOL.tekst3 }]}>{OPISY[p].dla}</Text></View>} />
+          dodatekPodTekstem dodatek={<View style={u.typ === "telefon" ? { flexDirection: "row", alignItems: "center", gap: 8 } : { alignItems: "flex-end", gap: 2 }}><Gwiazdki ile={OPISY[p].gwiazdki} kolor={OPISY[p].kolor} /><Text style={[TYP.mikro, { fontSize: 10, color: KOL.tekst3 }]}>{OPISY[p].dla}</Text></View>} />
       ))}
       <View style={{ marginHorizontal: ODST.m, marginTop: ODST.s, padding: ODST.m, borderRadius: PROM.l, borderWidth: 1, borderColor: o.kolor, backgroundColor: KOL.pow1, ...web({ backgroundImage: GRAD.karta }) }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>

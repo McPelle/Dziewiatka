@@ -51,7 +51,14 @@ export function coDzisWaznePodsumowanie(s: StanGry): Dzisiaj | null {
   if (urodz.length) wpisy.push({ ikona: "🎂", tekst: `Urodziny: ${urodz.map((z) => { const r = Number(dataUrodzenia(z, s.sezon).slice(6)); return `${imieINazwisko(z)} (${data.getFullYear() - r} l.)`; }).join(", ")} — tort w szatni po treningu.` });
   // nieobecni z powodów życiowych (bez kontuzji i kartek — te pokazuje lista spraw)
   const nied = kadra.filter((z) => s.niedostepni?.[z.id]);
-  if (nied.length) wpisy.push({ ikona: "🧳", tekst: `Niedostępni: ${nied.slice(0, 5).map((z) => `${z.nazwisko} — ${s.niedostepni[z.id].replace(/^[^\p{L}]+/u, "").replace(/^Extranet:\s*/, "")}`).join("; ")}${nied.length > 5 ? ` (+${nied.length - 5})` : ""}.`, gdzie: "sklad" });
+  if (nied.length) {
+    // P7 (punkt 53): ten sam powód raz, z listą nazwisk („Zgłoszenie: poza listą (…): A, B, C”) — zamiast pięciu powtórzeń na telefonie
+    const powod = (z: (typeof nied)[number]) => s.niedostepni[z.id].replace(/^[^\p{L}]+/u, "").replace(/^Extranet:\s*/, "");
+    const grupy = new Map<string, string[]>();
+    for (const z of nied.slice(0, 8)) { const p = powod(z); grupy.set(p, [...(grupy.get(p) ?? []), z.nazwisko]); }
+    const opis = [...grupy].map(([p, kto]) => (kto.length > 1 ? `${p}: ${kto.join(", ")}` : `${kto[0]} — ${p}`)).join("; ");
+    wpisy.push({ ikona: "🧳", tekst: `Niedostępni: ${opis}${nied.length > 8 ? ` (+${nied.length - 8})` : ""}.`, gdzie: "sklad" });
+  }
   const art = s.prasa?.[0];
   if (art && art.sezon === s.sezon && s.kolejka - art.kolejka <= 1) wpisy.push({ ikona: "📰", tekst: `${art.gazeta}: „${art.tytul}”` });
   const naglowek = `${DNI[data.getDay()][0].toUpperCase()}${DNI[data.getDay()].slice(1)}, ${fmtData(data)} · ${pora.ikona} ${pora.nazwa}`;

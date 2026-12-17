@@ -2,7 +2,7 @@ import { PrzyciskWstecz } from "./PrzyciskWstecz";
 import { TekstJednaLinia } from "./TekstJednaLinia";
 import { KafelIkony } from "./Ikona";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SCIEZKI } from "../data/sciezki";
 import { sortujGrupy } from "../engine/kolejnoscGrup";
 import { sciezkaDlaKlubu } from "../engine/regiony";
@@ -137,7 +137,20 @@ const grupyTxt = (n: number) => `${n} ${n === 1 ? "grupa" : [2, 3, 4].includes(n
 const domyslnyTrener = () => { const I = ["Marek", "Tomasz", "Piotr", "Krzysztof", "Andrzej", "Paweł", "Michał", "Jarosław"], N = ["Nowak", "Kowalczyk", "Zieliński", "Wójcik", "Lewandowski", "Kamiński", "Dąbrowski", "Mazur"]; return `${I[Math.floor(Math.random() * I.length)]} ${N[Math.floor(Math.random() * N.length)]}`; };
 
 /** `onKreatorKlubu` — 2.0.0: kreator klubu ma własną belkę i kroki, więc rodzic chowa wtedy belkę „Nowa kariera” (jeden nagłówek). */
-export function NowaGra({ onStart, onKreatorKlubu }: { onStart: (s: StanGry) => void; onKreatorKlubu?: (aktywny: boolean) => void }) {
+/** `daneGotowe` (punkt 35): ekran wyboru ligi pokazuje się od razu po dotknięciu „Nowa kariera”, a dane gry (ui/zapis.ts → wczytajDaneGry)
+ *  dociągają się w tle — świat ligi (lista klubów, kreatory) budujemy dopiero, gdy są gotowe; do tego czasu szkielet listy. */
+/** Dane gry jeszcze się wczytują (pierwsze sekundy po starcie) — krótki ekran zamiast budowy świata bez danych. */
+function CzekaNaDane({ onWstecz, nakladka }: { onWstecz: () => void; nakladka?: boolean }) {
+  return (
+    <View style={[nakladka ? { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, zIndex: 50, backgroundColor: K.tlo } : st.ekran, { alignItems: "center", justifyContent: "center", padding: 24, gap: 14 }]}>
+      <ActivityIndicator color={K.akcent} />
+      <Text style={[st.tekst, { textAlign: "center" }]}>Wczytywanie danych gry…</Text>
+      <Pressable accessibilityRole="button" onPress={onWstecz} style={{ paddingVertical: 8, paddingHorizontal: 18 }}><Text style={{ color: K.szary, fontWeight: "700" }}>‹ Wstecz</Text></Pressable>
+    </View>
+  );
+}
+
+export function NowaGra({ onStart, onKreatorKlubu, daneGotowe = true }: { onStart: (s: StanGry) => void; onKreatorKlubu?: (aktywny: boolean) => void; daneGotowe?: boolean }) {
   const [trener, setTrener] = useState("");
   const [tryb, setTryb] = useState<TrybGry>("kariera");
   const [ziarno, setZiarno] = useState(0);
@@ -212,6 +225,7 @@ export function NowaGra({ onStart, onKreatorKlubu }: { onStart: (s: StanGry) => 
   );
 
   // ——— Kreator własnego klubu ———
+  if (widok.typ === "kreator" && !daneGotowe) return <CzekaNaDane onWstecz={() => setWidok(widok.powrot)} />;
   if (widok.typ === "kreator") {
     const sw = budujSwiat(widok.sciezkaId);
     return <KreatorKlubu sw={sw} idx={widok.idx} onWstecz={() => setWidok(widok.powrot)} onUtworz={(o) => {
@@ -256,12 +270,12 @@ export function NowaGra({ onStart, onKreatorKlubu }: { onStart: (s: StanGry) => 
   if (widok.typ === "kluby") {
     // płynność: budowa świata ligi trwa na telefonie 1–3 s — najpierw pokazujemy ekran klubów ze szkieletem listy
     // (reakcja na dotknięcie w jednej klatce), a świat budujemy dopiero po narysowaniu klatki
-    if (!cache.current.has(widok.sciezkaId + ":" + ziarno)) {
+    if (!daneGotowe || !cache.current.has(widok.sciezkaId + ":" + ziarno)) {
       const id = widok.sciezkaId;
       return (
         <View style={st.ekran}>
-          <Pasek tytul="Wybierz klub" pod={`${nazwaLigi(widok.tytul)} · losowanie kadr…`} onBack={() => setWidok(widok.powrot)} krok={2} />
-          <PoKlatce zrob={() => { budujSwiat(id); setGotowe((x) => x + 1); }} />
+          <Pasek tytul="Wybierz klub" pod={`${nazwaLigi(widok.tytul)} · ${daneGotowe ? "losowanie kadr…" : "wczytywanie danych gry…"}`} onBack={() => setWidok(widok.powrot)} krok={2} />
+          {daneGotowe ? <PoKlatce zrob={() => { budujSwiat(id); setGotowe((x) => x + 1); }} /> : null}
           <View style={{ paddingHorizontal: 12, paddingTop: 8, gap: 8 }}>
             {Array.from({ length: 7 }, (_, i) => <Szkielet key={i} wys={i ? 62 : 70} promien={14} />)}
           </View>
@@ -345,7 +359,8 @@ export function NowaGra({ onStart, onKreatorKlubu }: { onStart: (s: StanGry) => 
   // ——— ROOT ———
   return (
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 30 }}>
-      {kreatorM ? <KreatorMenedzera s={budujSwiat(SCIEZKI[0].id)} poczatek={menedzer} onZamknij={() => setKreatorM(false)}
+      {kreatorM && !daneGotowe ? <CzekaNaDane onWstecz={() => setKreatorM(false)} nakladka /> : null}
+      {kreatorM && daneGotowe ? <KreatorMenedzera s={budujSwiat(SCIEZKI[0].id)} poczatek={menedzer} onZamknij={() => setKreatorM(false)}
         onGotowe={(d) => { setMenedzer(d); setTrener(`${d.imie} ${d.nazwisko}`); }} /> : null}
       <KrokiKreatora kroki={["Liga", "Grupa", "Klub"]} aktywny={0} />
       <View style={st.karta}>

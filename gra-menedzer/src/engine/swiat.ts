@@ -21,9 +21,9 @@ import { IMIONA, MIANA, MIEJSCOWOSCI, NAZWISKA, NAZWISKA_KASZUBSKIE, NAZWISKA_GO
 import ROSTERY_JSON from "../../assets/rostery.json";
 import ROSTERY_POZ_JSON from "../../assets/rostery-poz.json";
 import ROSTERY_PELNE_JSON from "../../assets/rostery-pelne.json";
-import KARIERY_STARE from "../../assets/kariery-realne.json"; // dawna baza — tylko do migracji starych zapisów (odjęcie jej liczb)
+import { KARIERY_STARE_DANE } from "./daneLeniwe"; // dawna baza (assets/kariery-realne.json) — tylko do migracji starych zapisów (odjęcie jej liczb); punkt 35: poza paczką startową
 import KADRY_REALNE from "../../assets/kadry-realne.json"; // dawna baza kadr — tylko do migracji (dorobek z gry = różnica)
-import { karieraZDanych, kadryZDanych, WERSJA_KARIER_REALNYCH } from "./generatorKarier/realne";
+import { karieraZDanych, kadryZDanych, wersjaKarierRealnych } from "./generatorKarier/realne";
 import { dataUrodzeniaZ, ustawZegarUrodzin, zegarUrodzin } from "./urodziny/data";
 import { wyczyscPamiecSesjiRozmow } from "./generatorRozmow/pamiec";
 import { fairPlayWTabeli, punktyFairPlay } from "./fairPlay";
@@ -345,11 +345,12 @@ export function kadryRealne(z: Zawodnik, imie: string, nazw: string, dataUr: str
 }
 
 /** Wersja bazy prawdziwych karier — po aktualizacji danych stare zapisy dostają poprawione historie przy wczytaniu. */
-export const KARIERY_WERSJA = WERSJA_KARIER_REALNYCH;
+/** Wersja bazy karier realnych (funkcja: dane wczytują się poza paczką startową). */
+export const karieryWersja = (): number => wersjaKarierRealnych();
 /** Stare zapisy: prawdziwi zawodnicy (Ekstraklasa → II liga) dostają prawdziwą historię klubów i reprezentacji sprzed startu
  *  kariery gracza (zamiast wygenerowanej/błędnej); etapy i mecze kadry rozegrane już w grze zostają (bez podwójnego liczenia). */
 export function odswiezKarieryRealne(s: StanGry): void {
-  if (s.karieryWersja === KARIERY_WERSJA) return;
+  if (s.karieryWersja === karieryWersja()) return;
   const start = Math.min(s.sezon, ...(s.historia ?? []).map((h) => h.sezon));
   const stareKadry = KADRY_REALNE as unknown as Record<string, { druzyna: string; mecze: number; gole?: number }[]>;
   for (const z of Object.values(s.zawodnicy ?? {})) {
@@ -378,12 +379,12 @@ export function odswiezKarieryRealne(s: StanGry): void {
     }
     kadryZDanych(z, wGrzeK);
   }
-  s.karieryWersja = KARIERY_WERSJA;
+  s.karieryWersja = karieryWersja();
 }
 /** Dorobek z gry zapisany w etapie trwającym od startu (stary zapis: liczby ze starej bazy + sezony z gry). */
 function dorobekZGry(z: Zawodnik, w: WpisKariery): { mecze: number; gole: number; sez?: WpisKariery["sez"] } {
   if (w.sez?.length) return { mecze: w.sez.reduce((a, x) => a + x[1], 0), gole: w.sez.reduce((a, x) => a + x[2], 0), sez: w.sez };
-  const st = (KARIERY_STARE as unknown as Record<string, { klub: string; od: number; mecze?: number; gole?: number }[]>)[`${z.imie} ${z.nazwisko}|${z.dataUr ?? ""}`];
+  const st = (KARIERY_STARE_DANE.dane() as unknown as Record<string, { klub: string; od: number; mecze?: number; gole?: number }[]>)[`${z.imie} ${z.nazwisko}|${z.dataUr ?? ""}`];
   const bazowy = st?.find((x) => x.klub === w.klub && x.od === w.od);
   return { mecze: Math.max(0, w.mecze - (bazowy?.mecze ?? 0)), gole: Math.max(0, w.gole - (bazowy?.gole ?? 0)) };
 }

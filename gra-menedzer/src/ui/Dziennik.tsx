@@ -86,7 +86,7 @@ export function DziennikSkrot({ s, ile = 4, onWiecej }: { s: StanGry; ile?: numb
         <View key={m.klucz} style={[st.wiersz, { gap: 8, paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }]}>
           <Text style={{ fontSize: 16 }}>{m.ikona}</Text>
           <View style={{ flex: 1 }}>
-            <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "700" }]} numberOfLines={1}>{m.tytul}</Text>
+            <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "700" }]} numberOfLines={2}>{m.tytul}</Text>
             <Text style={[st.maly, { fontSize: 11 }]}>{sezTxt(m.sezon)} · {kiedy(m)}</Text>
           </View>
         </View>

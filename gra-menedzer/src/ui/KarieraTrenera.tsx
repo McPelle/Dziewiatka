@@ -94,7 +94,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
               <View style={[st.wiersz, { gap: 8, marginTop: 10 }]}>
                 {([["dziennik", "📖 Dziennik"], ["muzeum", "🏛 Muzeum klubu"], ["zdjecia", "📸 Zdjęcia drużyny"]] as const).map(([k, et]) => (
                   <Pressable key={k} accessibilityRole="button" style={[st.przyciskMaly, { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }]} onPress={() => setOkno(k)}>
-                    <TekstZIkona tekst={et} styl={[st.przyciskMalyTekst, { fontSize: 12.5 }]} linie={1} rozmiarIkony={15} />
+                    <View style={{ maxWidth: "100%" }}><TekstZIkona tekst={et} styl={[st.przyciskMalyTekst, { fontSize: 12.5, textAlign: "center" }]} linie={2} rozmiarIkony={15} /></View>
                   </Pressable>
                 ))}
               </View>

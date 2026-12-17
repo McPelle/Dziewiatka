@@ -276,7 +276,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
         <View style={[st.arkusz, { maxHeight: "88%" }]}>
           {/* pasek arkusza (ds): uchwyt, klub i pozycja wersalikami, zamknięcie ✕ 44 px — zawsze widoczny nad przewijaną treścią */}
           {z && (
-            <PasekArkusza nadtytul={`Profil zawodnika${z.klubId && s.kluby[z.klubId] ? ` · ${s.kluby[z.klubId].nazwa}` : " · bez klubu"}`} kolor={KOLOR_POZ[z.poz]} onZamknij={onClose} etykieta="Zamknij profil" />
+            <PasekArkusza nadtytul={`Profil${z.klubId && s.kluby[z.klubId] ? ` · ${s.kluby[z.klubId].nazwa}` : " zawodnika · bez klubu"}`} kolor={KOLOR_POZ[z.poz]} onZamknij={onClose} etykieta="Zamknij profil" />
           )}
           {z && (
             <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 18 }}>

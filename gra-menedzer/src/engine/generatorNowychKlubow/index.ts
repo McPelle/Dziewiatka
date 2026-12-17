@@ -7,7 +7,8 @@
 //   nadajNumery) → nadajTozsamosc (generatorEpoki: barwy, przydomek, herbProjekt) → herb SVG studia (herb.ts, herbWlasny)
 //   → przynależność ZPN (generatorPrzynaleznosci). Resztę (zarząd i prezes, kibice, sponsorzy, sklep, księga, historia,
 //   rywale/derby, życie klubu, stroje 3+3 z barw, licencja) gra wylicza leniwie z klubu — jak dla każdego innego.
-import { OSM_BOISK_NOWYCH, PULA_MIEJSCOWOSCI, CZESTOSC_NOWYCH, type MiejscowoscPuli, type ObiektAdresowy } from "../../data/noweKluby";
+import type { MiejscowoscPuli, ObiektAdresowy } from "../../data/noweKluby";
+import { NOWE_KLUBY } from "../daneLeniwe"; // punkt 35: dane poza paczką startową (wczytajDaneGry)
 import { danePrzynaleznosci } from "../../data/przynaleznosc";
 import { wMiejscowosci } from "../audyt2026/miejsce";
 import { miejscowosciOkregu, nadajTozsamosc, nazwaNowegoKlubu, skrotKlubu } from "../generatorEpoki";
@@ -119,12 +120,12 @@ const opisBarw = (b: [string, string]) => { const a = PL_BARWY[b[0].toLowerCase(
 
 /** Ile nowych klubów zgłasza się w JEDNEJ grupie najniższej klasy (częstość z list ZPN) — undefined: brak danych (stary model). */
 export function ileNowychWGrupie(woj: string | undefined): number | undefined {
-  const c = woj ? CZESTOSC_NOWYCH[woj] : undefined;
+  const c = woj ? NOWE_KLUBY.dane().CZESTOSC_NOWYCH[woj] : undefined;
   return c ? Math.min(3, poisson(c.nowe)) : undefined;
 }
 /** Szansa wycofania pojedynczej drużyny najniższej klasy w sezonie (z list ZPN) — undefined: brak danych. */
 export function szansaWycofaniaNajnizszej(woj: string | undefined, rozmiarGrupy: number): number | undefined {
-  const c = woj ? CZESTOSC_NOWYCH[woj] : undefined;
+  const c = woj ? NOWE_KLUBY.dane().CZESTOSC_NOWYCH[woj] : undefined;
   return c && rozmiarGrupy > 0 ? Math.min(0.25, c.wycofane / rozmiarGrupy) : undefined;
 }
 
@@ -147,7 +148,7 @@ export function rozwiazStareWycofane(s: StanGry): string[] {
 
 export function wolneMiejscowosci(s: StanGry, ost: number): MiejscowoscPuli[] {
   const woj = wojLigi(s.ligi[ost]?.nazwa ?? "")?.[0];
-  const pula = woj ? PULA_MIEJSCOWOSCI[woj] : undefined;
+  const pula = woj ? NOWE_KLUBY.dane().PULA_MIEJSCOWOSCI[woj] : undefined;
   if (!woj || !pula?.length) return [];
   // miejscowość klubu, który się wycofał i od lat nie wrócił, znów może mieć klub (jak w rzeczywistości: po upadku klubu
   // ktoś po latach zakłada nowy) — pula się odnawia, kluby nigdy się nie kończą, a każdy jest w prawdziwej miejscowości
@@ -216,7 +217,7 @@ export function przynaleznoscMiejscowosci(woj: string, e: MiejscowoscPuli): Przy
 }
 
 /** Czy dla województwa grupy jest pula (true → nowe kluby tylko z puli; false → stary model gry). */
-export const maPule = (s: StanGry, ost: number) => { const w = wojLigi(s.ligi[ost]?.nazwa ?? "")?.[0]; return !!(w && PULA_MIEJSCOWOSCI[w]?.length); };
+export const maPule = (s: StanGry, ost: number) => { const w = wojLigi(s.ligi[ost]?.nazwa ?? "")?.[0]; return !!(w && NOWE_KLUBY.dane().PULA_MIEJSCOWOSCI[w]?.length); };
 
 /** Zakłada fikcyjny klub w prawdziwej miejscowości z puli. null — pula okręgu wyczerpana (nic nie wymyślamy). */
 export function zalozKlubZPuli(s: StanGry, ost: number, wprowadz: Wprowadz, n = 0): string | null {
@@ -228,7 +229,7 @@ export function zalozKlubZPuli(s: StanGry, ost: number, wprowadz: Wprowadz, n = 
   const los = new Los(ziarno, "nowyKlubPula", s.sezon, ost, n, Object.keys(s.kluby).length);
   const rok = s.sezon + 1;
   for (let proba = 0; proba < 6; proba++) {
-    const e = los.wazone(kand, (x) => (x.boisko.mini ? 1 : 3) * (OSM_BOISK_NOWYCH[x.boisko.osm] ? 2 : 1) * (x.obiekty.length ? 1.5 : 1));
+    const e = los.wazone(kand, (x) => (x.boisko.mini ? 1 : 3) * (NOWE_KLUBY.dane().OSM_BOISK_NOWYCH[x.boisko.osm] ? 2 : 1) * (x.obiekty.length ? 1.5 : 1));
     const realne = czlonyPrawdziwych(s, e.m, woj);
     let nazwa: string | undefined;
     for (let p = 0; p < 12 && !nazwa; p++) {
@@ -251,7 +252,7 @@ export function zalozKlubZPuli(s: StanGry, ost: number, wprowadz: Wprowadz, n = 
     const k = s.kluby[id];
     k.prawdziwy = false; k.zalozony = rok; k.renoma = 0.05; k.kasa = Math.round(k.kasa * 0.5); k.woj = woj;
     k.adresUrzedowy = adresUrzedowy;
-    const osm = OSM_BOISK_NOWYCH[e.boisko.osm];
+    const osm = NOWE_KLUBY.dane().OSM_BOISK_NOWYCH[e.boisko.osm];
     k.pojemnosc = e.boisko.mini ? los.int(40, 120) : los.int(100, 400);
     const naw = (e.boisko.nawierzchnia ?? "").toLowerCase();
     k.murawa = osm?.obiekt?.murawa ?? (/artificial|artifical|syntetic|plastic|tartan/.test(naw) ? "sztuczna" : /grass|natural/.test(naw) ? "naturalna" : k.murawa);

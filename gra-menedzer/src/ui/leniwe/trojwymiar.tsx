@@ -2,6 +2,8 @@
 // Paczka startowa gry nie zawiera silnika 3D — menu pokazuje się od razu (z tłem 2D), a 3D dochodzi w tle.
 // Te same nazwy i właściwości co oryginały w src/ui/three/* — w ekranach zmienia się tylko ścieżka importu.
 import { ActivityIndicator, Text, View } from "react-native";
+import { poSpokoju } from "./spokoj";
+import { wczytajDaneGry } from "../zapis"; // punkt 35: tło 3D menu po danych gry (te same obietnice co App)
 import type * as Mecz from "../three/Mecz3D";
 import type * as Szatnia from "../three/Szatnia3D";
 import type * as Cwiczenia from "../three/Cwiczenia3D";
@@ -36,9 +38,10 @@ function Wczytywanie({ wysokosc = 220, napis = "Wczytywanie grafiki 3D…" }: { 
 }
 
 // ——— tło menu i biuro: najpierw klikalne menu z tłem 2D, 3D dochodzi po chwili ———
-export const Stadion3DMenu = leniwy<Props<typeof Menu.Stadion3DMenu>>(() => import("../three/Stadion3DMenu").then((m) => m.Stadion3DMenu), { zastepczy: () => <TloMenuZKadru />, opoznij: 400 }); // 1.6.1: od razu ostatni kadr stadionu 3D
+// punkt 35: 3D dopiero po wczytaniu danych gry i w bezczynności (leniwe/spokoj.ts) — wcześniej ok. 2 s blokady dotyku zaraz po menu
+export const Stadion3DMenu = leniwy<Props<typeof Menu.Stadion3DMenu>>(() => import("../three/Stadion3DMenu").then((m) => m.Stadion3DMenu), { zastepczy: () => <TloMenuZKadru />, opoznij: 400, czekaj: () => poSpokoju(wczytajDaneGry) }); // 1.6.1: od razu ostatni kadr stadionu 3D
 // biuro trenera: nowa scena (pora dnia z zegara i słońca w mieście klubu, okazje sezonowe, pulpit na monitorze) — src/ui/menu/BiuroTrenera3D.tsx
-export const Biuro3D = leniwy<Props<typeof Biuro.BiuroTrenera3D>>(() => import("../menu/BiuroTrenera3D").then((m) => m.BiuroTrenera3D), { zastepczy: () => <TloStadion />, opoznij: 600 });
+export const Biuro3D = leniwy<Props<typeof Biuro.BiuroTrenera3D>>(() => import("../menu/BiuroTrenera3D").then((m) => m.BiuroTrenera3D), { zastepczy: () => <TloStadion />, opoznij: 600, czekaj: () => poSpokoju(wczytajDaneGry) });
 
 // mapa województwa 3D (makieta terenu z klubami) — kawałek z three.js tylko po włączeniu „3D” na mapie
 export const Mapa3D = leniwy<Props<typeof MapaM.Mapa3D>>(() => import("../menu/Mapa3D").then((m) => m.Mapa3D), { zastepczy: (p) => <Wczytywanie wysokosc={p.wysokosc} napis="Wczytywanie mapy 3D…" />, naBlad: (p) => p.onBlad?.() });

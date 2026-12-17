@@ -44,6 +44,8 @@ type Opcje<P> = {
   ladujGdy?: (p: P) => boolean;
   /** opóźnienie startu pobierania w ms (tło menu: najpierw klikalne menu, potem 3D) */
   opoznij?: number;
+  /** punkt 35: po `opoznij` czekaj jeszcze na tę obietnicę (np. dane gry wczytane + bezczynny wątek — tło 3D menu, leniwe/spokoj.ts) */
+  czekaj?: () => Promise<unknown>;
   /** wywoływane, gdy kawałka nie da się pobrać/uruchomić (np. Mecz3D → tryb 2D) */
   naBlad?: (p: P) => void;
 };
@@ -69,11 +71,13 @@ export function leniwy<P extends object>(laduj: () => Promise<ComponentType<P>>,
   let L = lazy(wczytaj);
   function Leniwy(p: P) {
     const chce = !o.ladujGdy || o.ladujGdy(p);
-    const [bylo, setBylo] = useState(chce && !o.opoznij);
+    const [bylo, setBylo] = useState(chce && !o.opoznij && !o.czekaj);
     useEffect(() => {
       if (bylo || !chce) return;
-      if (!o.opoznij) { setBylo(true); return; }
-      const t = setTimeout(() => setBylo(true), o.opoznij); return () => clearTimeout(t);
+      let zyje = true;
+      const dalej = () => { if (!zyje) return; if (!o.czekaj) { setBylo(true); return; } o.czekaj().catch(() => undefined).then(() => { if (zyje) setBylo(true); }); };
+      if (!o.opoznij) { dalej(); return () => { zyje = false; }; }
+      const t = setTimeout(dalej, o.opoznij); return () => { zyje = false; clearTimeout(t); };
     }, [bylo, chce]);
     const zapas = o.zastepczy ? o.zastepczy(p) : null;
     if (!bylo) return <>{zapas}</>;

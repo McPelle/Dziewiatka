@@ -7,7 +7,7 @@
 import ROSTERY from "../../../assets/rostery.json";
 import ROSTERY_POZ from "../../../assets/rostery-poz.json";
 import ROSTERY_PELNE from "../../../assets/rostery-pelne.json";
-import KARIERY from "../../../assets/kariery-realne.json";
+import { KARIERY_STARE_DANE } from "../daneLeniwe"; // assets/kariery-realne.json — punkt 35: poza paczką startową
 import KADRY from "../../../assets/kadry-realne.json";
 import B_E from "../../../assets/budowa-realna/ekstraklasa.json";
 import B_1 from "../../../assets/budowa-realna/i-liga.json";
@@ -35,7 +35,7 @@ export function realneOsoby(): Set<string> {
   };
   dodajPary(ROSTERY); dodajPary(ROSTERY_POZ); dodajPary(ROSTERY_PELNE);
   // klucze „Imię Nazwisko|DD.MM.RRRR”
-  for (const rek of [KARIERY, KADRY, B_E, B_1, B_2, B_T] as unknown[]) for (const k of Object.keys(rek as object)) z.add(kluczOsoby(k.split("|")[0], ""));
+  for (const rek of [KARIERY_STARE_DANE.dane(), KADRY, B_E, B_1, B_2, B_T] as unknown[]) for (const k of Object.keys(rek as object)) z.add(kluczOsoby(k.split("|")[0], ""));
   for (const t of Object.values(TRENERZY)) z.add(kluczOsoby(t.imie, t.nazwisko));
   for (const k of KADROWICZE_REALNI) z.add(kluczOsoby(k[0], "")); // kadrowicze (np. „Piotr Zieliński”) — wcześniej poza indeksem: generowany III-ligowiec nosił imię i nazwisko gwiazdy kadry (i jej cechy twarzy)
   z.delete("");
@@ -51,7 +51,7 @@ export function realneWyzsze(): Set<string> {
   const z = new Set<string>();
   for (const rek of [ROSTERY_POZ, ROSTERY_PELNE] as unknown[]) for (const lista of Object.values(rek as Record<string, unknown[]>))
     for (const w of Array.isArray(lista) ? lista : []) if (Array.isArray(w) && typeof w[0] === "string" && typeof w[1] === "string") z.add(kluczOsoby(w[0], w[1]));
-  for (const rek of [KARIERY, KADRY, B_E, B_1, B_2, B_T] as unknown[]) for (const k of Object.keys(rek as object)) z.add(kluczOsoby(k.split("|")[0], ""));
+  for (const rek of [KARIERY_STARE_DANE.dane(), KADRY, B_E, B_1, B_2, B_T] as unknown[]) for (const k of Object.keys(rek as object)) z.add(kluczOsoby(k.split("|")[0], ""));
   for (const t of Object.values(TRENERZY)) z.add(kluczOsoby(t.imie, t.nazwisko));
   for (const k of KADROWICZE_REALNI) z.add(kluczOsoby(k[0], "")); // jak w realneOsoby — kadrowicze to NIE „dane niższych lig” (migracja ich nie rusza)
   z.delete("");

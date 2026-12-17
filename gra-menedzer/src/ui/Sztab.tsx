@@ -165,7 +165,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
             })}
 
             <Text style={[st.naglowek, { marginTop: 12 }]}>Cały sztab i personel klubu</Text>
-            <PersonelKlubu s={s} odswiez={odswiez} onRozmowa={setRozmowa} />
+            {widoczne >= ROLE_SZTABU.length ? <PersonelKlubu s={s} odswiez={odswiez} onRozmowa={setRozmowa} /> : <Text style={st.maly}>Wczytywanie personelu…</Text>}
 
             <Text style={[st.naglowek, { marginTop: 12 }]}>Licencja i języki</Text>
             {/* licencja trenerska UEFA */}
