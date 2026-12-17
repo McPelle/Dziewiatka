@@ -1,4 +1,4 @@
-• Nowy nagłówek kariery: herb klubu na ciemnym medalionie ze złotym otokiem, złota linia zamiast niebieskiego paska u góry — herb i nazwa klubu nie zlewają się już z tłem.
+• Nowy nagłówek kariery: złota linia zamiast niebieskiego paska u góry, herb klubu wyraźny na ciemnym tle — herb i nazwa klubu nie zlewają się już ze sceną.
 • Scena 3D w nagłówku nie prześwituje pod napisami; tablica z tabelą pokazuje strefy (awans, puchary, spadek) i pełne nazwy klubów.
 • „Tabela wokół Ciebie” na pulpicie: strefy miejsc z legendą (w Ekstraklasie także miejsca w eliminacjach europejskich) i pełne nazwy w dwóch liniach.
 • Wspólny motyw gry rozszerzony o nowe kolory, gradienty i cienie nagłówka — menu, ekran startu i ekrany kariery wyglądają spójnie.

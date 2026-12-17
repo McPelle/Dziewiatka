@@ -382,10 +382,8 @@ function NaglowekKlubu({ s, zakladka, u, onMenu, onNowa }: { s: StanGry; zakladk
         <Text style={{ color: "#fff", fontSize: fs(11), fontWeight: "800", fontFamily: CZCIONKA }}>Menu</Text>
       </Pressable>}
       <View style={{ alignItems: "center" }}>
-        {/* P6: herb na ciemnym medalionie ze złotym otokiem — nie zlewa się ze sceną 3D ani z barwami klubu w tle */}
-        <View style={{ width: Math.round(46 * f), height: Math.round(46 * f), borderRadius: Math.round(23 * f), alignItems: "center", justifyContent: "center", backgroundColor: K.medalion, borderWidth: Platform.OS === "web" ? 0 : 1.5, borderColor: K.zlotoLinia, ...web({ backgroundImage: G.medalion, boxShadow: CIENIE.medalion }) }}>
-          <Herb klub={klub} rozmiar={Math.round(34 * f)} bezPoswiaty />
-        </View>
+        {/* herb bez tła (zasada gry: herby i emblematy bez kafelka/obrysu) — czytelność daje ciemny gradient nagłówka po lewej */}
+        <Herb klub={klub} rozmiar={Math.round(40 * f)} />
         {rok ? <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: fs(8.5), fontWeight: "800", letterSpacing: 0.6, marginTop: 2, fontFamily: CZCIONKA }}>EST. {rok}</Text> : null}
       </View>
       <View style={{ flex: 1, marginLeft: 12 * f }}>
