@@ -3,6 +3,7 @@
 // i modeli w scenach 3D (twarzModelu.ts) — ta sama osoba wygląda tak samo na portrecie i na boisku.
 // Czysty TypeScript (bez three.js). Wszystkie przesunięcia bitowe — `>>>` (liczby bez znaku).
 import { CECHY_REALNYCH, cechyRealneWlaczone, type CechyRealne } from "../../data/cechyRealnych"; // twarze na podobieństwo (bez zdjęć): scripts/twarze-podobienstwo
+import { normNazwy, twarzWzoruOsoby, twarzWzoruSedziego } from "../../data/twarzeRealne"; // P8 (pkt 42): parametry wyliczone skanerem ze zdjęć-wzorów (zdjęć w grze brak)
 import { AZJA, POLUDNIE, probkaKarnacji } from "../../engine/karnacja";
 import { haszDna, plecZImienia, profilWygladu, type ProfilWygladu, type RolaOsoby } from "../../engine/dna";
 import { historiaOsoby, kluczHistorii, wyblakniecieTatuazu } from "../../engine/generatorStarzenia"; // 2.0.0: stres i ślady kariery (wspólny moduł)
@@ -61,7 +62,7 @@ export function zakresMorfu(n: string): [number, number] | undefined { const m =
 
 // regiony i rozkład karnacji wg narodowości/pochodzenia: engine/karnacja.ts (Polacy jasni, ciemniejsze tylko z narodowości/pochodzenia)
 
-export const normNazwy = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/[\s-]/g, "");
+export { normNazwy } from "../../data/twarzeRealne"; // P8: jedna definicja klucza realnych osób
 
 /** FNV-1a (32 bit, bez znaku). */
 export function hash32(s: string): number {
@@ -185,13 +186,34 @@ export function cechyRealne(o: Pick<OsobaTwarzy, "seed" | "realna">): CechyRealn
   return CECHY_REALNYCH[normNazwy(o.seed)];
 }
 
+/** P8 (pkt 42): parametry twarzy z wzoru (wyliczone skanerem gry ze zdjęcia na wolnej licencji — w grze tylko liczby) dla
+ *  realnej osoby (z.realny / trenerReal: klucz imię+nazwisko) albo sędziego PZPN (klucz DNA). Brak → twarz z DNA jak dotąd.
+ *  Jedno źródło prawdy dla portretu 2D/3D, karty, konferencji, scen 3D i meczu — wszystko liczy parametryTwarzy. */
+export function twarzWzoru(o: Pick<OsobaTwarzy, "seed" | "realna" | "dna">): Readonly<Record<string, number>> | undefined {
+  if (o.realna === true && o.seed) { const t = twarzWzoruOsoby(normNazwy(o.seed)); if (t) return t; }
+  return o.dna != null ? twarzWzoruSedziego(o.dna) : undefined;
+}
+
+/** P8: pola wzoru (edytora wyglądu) pokrywane przez dane tekstowe realnej osoby — te mają pierwszeństwo. */
+const POLA_TEKSTU: [keyof CechyRealne, string[]][] = [["skora", ["karnacja"]], ["wlosy", ["kolorWlosow"]], ["dlugosc", ["dlugosc", "fryzura"]], ["fryzura", ["fryzura"]], ["lysy", ["linia"]], ["zarost", ["zarost", "zarostGest"]], ["oczy", ["kolorOczu"]]];
+function bezPolTekstu(wz: Record<string, number>, znane: CechyRealne): Record<string, number> {
+  const w = { ...wz };
+  for (const [pole, klucze] of POLA_TEKSTU) if (znane[pole] != null) for (const k of klucze) delete w[k];
+  return w;
+}
+
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const dna = dnaTwarzy(o);
+  // P8: wzór to baza wyglądu (jak wartości z edytora) — starzenie, stres i ślady kariery dalej z DNA i historii osoby
+  const wz0 = twarzWzoru({ seed: o.seed, realna: o.realna, dna });
+  if (wz0 && o.cechy) o = { ...o, cechy: undefined };
   const seed = "dna:" + dna;
   const h = hash32(seed), R = losowe(h), R2 = losowe(hash32(seed + "#2")), R3 = losowe(hash32(seed + "#3"));
   const g = (r: () => number) => (r() + r() + r()) / 3; // ~normalny, 0..1
   const znane = cechyRealne(o); // realna osoba: cechy z publicznych danych tekstowych mają pierwszeństwo przed DNA (reszta z DNA)
+  // z wzorem: kolejność dane tekstowe (ręcznie sprawdzone) > wzór ze zdjęcia > DNA — pola wzoru, które dane tekstowe podają, odpadają
+  const wz = wz0 && znane ? bezPolTekstu(wz0, znane) : wz0;
   const kraj = o.kraj || "Polska";
   const rola: RolaOsoby = o.rola ?? ((o.wiek ?? 25) < 19 ? "junior" : "zawodnik");
   // wiek: z danych osoby, z rejestru (inna scena znała wiek tego DNA) albo typowy dla roli z DNA (generator starzenia)
@@ -204,7 +226,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const prof: ProfilWygladu = profilWygladu(dna, rola, plec);
   const D = prof.detale;
   // 2.0.0: wygląd z edytora (kreator zawodnika) i historia życia (stres, ślady urazów) — wspólne moduły, nadpisania na DNA
-  const W = !znane ? wygladOsoby(dna)?.v : undefined, H = historiaOsoby(dna);
+  const W = wz ? { ...wz, ...(wygladOsoby(dna)?.v ?? {}) } : !znane ? wygladOsoby(dna)?.v : undefined, H = historiaOsoby(dna);
   const wj = (k: string) => W != null && typeof W[k] === "number" && Number.isFinite(W[k]);
   // ——— karnacja ———
   let sk: number;
@@ -368,7 +390,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const zarostDanych = znane?.zarost != null && S.zarost >= 0.12 && !K; // broda/wąsy z publicznych danych — bez korekt losowych
   if (!wybrany && !zarostDanych && azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
   if (!wybrany && !zarostDanych && S.zarost < 0.6 && zarost >= 2) zarost = 1;
-  if (rola === "sedzia" || rola === "policjant") zarost = zarost >= 3 ? 1 : zarost;
+  if ((rola === "sedzia" || rola === "policjant") && !wz) zarost = zarost >= 3 ? 1 : zarost; // sędzia z wzoru — zarost jak na wzorze
   // wybór z kreatora („Broda”, „Wąsy”) ma być wyraźnie widoczny także u 18–19-latka
   R3(); const zarostDl = wj("zarostGest") && zarost > 0 ? clamp(W!.zarostGest, 0, 1) * (0.4 + 0.6 * S.zarost) : Math.max(clamp(sty.dlugoscZarostu, 0, 1) * S.zarost, wybrany && zarost >= 2 ? 0.75 : 0, zarostDanych && zarost >= 2 ? (zarost === 3 ? 0.7 : 0.5) : 0);
   const gladko = wybrany && zarost === 0;
@@ -461,7 +483,8 @@ export function kluczPortretu(o: OsobaTwarzy): string {
   const c = o.cechy ? `${o.cechy.skora ?? ""},${o.cechy.wlosy ?? ""},${o.cechy.stylWlosow ?? ""},${o.cechy.zarost ?? ""}` : "";
   const st = o.stroj && !o.przezroczyste ? `${o.stroj.baza}${o.stroj.dodatek}${o.stroj.wzor ?? ""}${o.stroj.sponsor ?? ""}${o.stroj.herb ? o.stroj.herb.length + o.stroj.herb.slice(-24) : ""}${o.stroj.kolnierz ?? ""}` : "";
   const pz = o.cechy?.wlosy != null && postarzanieZdjec() ? "|pz" : ""; // wygląd ze zdjęcia postarzany (ustawienie gracza)
-  const zn = cechyRealne(o), rz = zn ? `|r${hash32(JSON.stringify(zn)).toString(36)}` : ""; // cechy realnej osoby — zmiana danych = nowy portret tylko tej osoby
+  const zn = cechyRealne(o), wz = twarzWzoru({ seed: o.seed, realna: o.realna, dna: dnaTwarzy(o) });
+  const rz = (zn ? `|r${hash32(JSON.stringify(zn)).toString(36)}` : "") + (wz ? `|p${hash32(JSON.stringify(wz)).toString(36)}` : ""); // cechy realnej osoby i (P8) twarz z wzoru — zmiana danych = nowy portret tylko tej osoby
   const wh = `${kluczWygladu(o.dna != null ? o.dna : undefined)}${kluczHistorii(o.dna)}`; // 2.0.0: edytor wyglądu, stres i ślady kariery
   return `v${WERSJA}${pz}${rz}${wh}|${st}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
 }

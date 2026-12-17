@@ -14,6 +14,7 @@
 // Rotacja: ten sam arbiter nie prowadzi Twojej drużyny częściej niż co 4 kolejki.
 import { dopKlubu, imieINazwisko } from "../odmiana";
 import { dnaOsoby, plecZImienia } from "../dna";
+import { idTwarzySedziego } from "../../data/twarzeRealne";
 import { Los } from "../generatorSwiata/los";
 import { KS_PZPN, type SedziaKs } from "../../data/sedziowieKs";
 import { szczebelPoziomu, tylkoSedziaGlowny, type Szczebel } from "../obsadaSedziowska";
@@ -56,7 +57,8 @@ export const generatorSedziowWlaczony = () => WLACZONY;
 // ——— osoby ———
 export function osobaRealna(o: { imie: string; nazwisko: string }): OsobaObsady {
   const dna = dnaOsoby("sedzia", `${o.imie} ${o.nazwisko}|centralny`);
-  return { klucz: `ks:${imieINazwisko(o)}`, imie: o.imie, nazwisko: o.nazwisko, dna, plec: plecZImienia(o.imie), real: true, styl: stylZDna(dna, true) };
+  const twarz = idTwarzySedziego(dna); // P8 (pkt 42): twarz z wzoru (parametry ze skanera; zdjęć w grze brak) — klucz = to samo DNA
+  return { klucz: `ks:${imieINazwisko(o)}`, imie: o.imie, nazwisko: o.nazwisko, dna, plec: plecZImienia(o.imie), real: true, styl: stylZDna(dna, true), ...(twarz ? { twarzZdjecieId: twarz } : {}) };
 }
 /** Osoba z kadry kolegium (generowana albo PRAWDZIWA z listy kolegium — wtedy real: true, styl neutralny). */
 export function osobaGen(o: SedziaGen): OsobaObsady {
