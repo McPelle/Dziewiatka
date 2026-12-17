@@ -14,6 +14,7 @@ import { profilStadionu, type KodPogody } from "../profil";
 import { planDopingu } from "./dopingRytm";
 import { stylGwizdka } from "./sedzia";
 import type { PlanDzwieku } from "./typy";
+import { dnaTreneraGracza } from "../../wiekOsoby";
 
 const KODY: KodPogody[] = ["slonce", "pochmurno", "wiatr", "deszcz", "sztorm", "snieg", "mroz", "mgla", "upal"];
 const proba = <T,>(f: () => T, d: T): T => { try { return f() ?? d; } catch { return d; } };
@@ -21,7 +22,7 @@ const proba = <T,>(f: () => T, d: T): T => { try { return f() ?? d; } catch { re
 /** DNA trenera klubu: trener gracza (s.trenerDna), trener AI (klub.trenerDna z zapewnijDna) albo trwały klucz klubu. */
 function dnaTrenera(s: StanGry, klubId: string): number {
   const k = s.kluby[klubId] as { trenerDna?: number } | undefined;
-  if (klubId === s.mojKlub && s.trenerDna != null) return s.trenerDna;
+  if (klubId === s.mojKlub) return dnaTreneraGracza(s);
   return k?.trenerDna ?? dnaOsoby("trener", `klub:${klubId}`);
 }
 

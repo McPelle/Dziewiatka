@@ -203,7 +203,7 @@ export function PlanszaWynikuTV({ s, m, o, etap, wynik }: { s: StanGry; m: MeczL
   if (czyKadry(o)) return <StatystykiKadr s={s} m={m} o={o} etap={etap} wynik={wynik} />; // mecze kadr: statystyki w skórce turnieju
   const P = o.paleta, b = stanBelki(m, wynik); const [sd, sg] = strzelcyPlanszy(s, m);
   const kd = s.kluby[m.dom.klubId], kg = s.kluby[m.gosc.klubId];
-  const lista = (l: typeof sd, prawa: boolean) => <View style={{ flex: 1, alignItems: prawa ? "flex-end" : "flex-start" }}>{l.map((g, i) => <Text key={i} style={{ color: P.tekst, fontSize: 10.5, fontFamily: CZCIONKA }} numberOfLines={1}>{prawa ? "" : "⚽ "}{g.nazwisko} {g.min}{g.typ === "karny" ? " (k)" : g.typ === "samoboj" ? " (sam.)" : ""}{prawa ? " ⚽" : ""}</Text>)}</View>;
+  const lista = (l: typeof sd, prawa: boolean) => <View style={{ flex: 1, alignItems: prawa ? "flex-end" : "flex-start" }}>{l.map((g, i) => <Text key={i} style={{ color: P.tekst, fontSize: 10.5, lineHeight: 13, fontFamily: CZCIONKA, textAlign: prawa ? "right" : "left" }} numberOfLines={2}>{prawa ? "" : "⚽ "}{g.nazwisko} {g.min}{g.typ === "karny" ? " (k)" : g.typ === "samoboj" ? " (sam.)" : ""}{prawa ? " ⚽" : ""}</Text>)}</View>;
   return (
     <Wejscie o={o} style={{ marginVertical: 8 }}>
       <View style={[{ borderRadius: 10, overflow: "hidden", borderWidth: 1, borderColor: P.linia }, tloFaktury(o, P.tlo, P.tlo2)]}>

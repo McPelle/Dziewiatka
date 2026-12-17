@@ -10,15 +10,22 @@ export function wiekOsoby(s: StanGry, o: { dataUr?: string; urodzony?: string; w
 
 /** Łatka 1.6.6: wiek trenera gracza do portretu (wcześniej portret dostawał wiek domyślny z DNA — trener nie starzał się przez
  *  całą karierę). Z daty urodzenia (Profil trenera), a bez niej: wiek domyślny z DNA w sezonie startu gry (2026/27) + sezony kariery. */
-export function wiekTreneraGracza(s: Pick<StanGry, "sezon" | "trenerDataUr" | "trenerDna">): number | undefined {
+export function wiekTreneraGracza(s: Pick<StanGry, "sezon" | "trenerDataUr" | "trenerDna"> & Partial<Pick<StanGry, "trener" | "trenerSeed">>): number | undefined {
   const m = s.trenerDataUr?.match(/(\d{4})\s*$/);
   if (m) return s.sezon - Number(m[1]);
-  if (s.trenerDna == null) return undefined;
-  return wiekDomyslny(s.trenerDna, "trener") + Math.max(0, s.sezon - SEZON_STARTU_GRY);
+  return wiekDomyslny(dnaTreneraGracza(s), "trener") + Math.max(0, s.sezon - SEZON_STARTU_GRY);
+}
+
+/** P6: JEDNO DNA wyglądu trenera gracza dla portretu, profilu, konferencji, rozmów i scen 3D. Kariery bez kreatora menedżera nie
+ *  mają s.trenerDna — wcześniej pulpit liczył twarz z napisu imienia, widok klubu z klucza „trener”, a sceny 3D z DNA domyślnego,
+ *  więc ten sam trener bywał raz łysy, raz z brodą. Teraz wszędzie: zapisane DNA albo trwały klucz z imienia (dnaOsoby). */
+export function dnaTreneraGracza(s: Partial<Pick<StanGry, "trenerDna" | "trener" | "trenerSeed">>): number {
+  return dnaOsoby("trener", s.trenerSeed ?? s.trener ?? "Trener", s.trenerDna);
 }
 const SEZON_STARTU_GRY = 2026; // engine/swiat.nowaGra: sezon 2026/27
 
 import { wiekDomyslny } from "../engine/generatorStarzenia";
+import { dnaOsoby } from "../engine/dna";
 import { WIEK_MLODZIEZOWCA } from "../engine/swiat";
 /** Najstarszy rocznik młodzieżowca w danym sezonie (sezon − WIEK_MLODZIEZOWCA, np. 2026/27 → 2006) — do tekstów UI. */
 export const rocznikMlodziezowca = (sezon: number) => sezon - WIEK_MLODZIEZOWCA;

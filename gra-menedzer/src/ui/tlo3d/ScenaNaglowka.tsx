@@ -9,7 +9,8 @@ import { View } from "react-native";
 import * as THREE from "three";
 import { barwyKlubu } from "../../data/barwy";
 import { nazwaLigi } from "../../data/nazwyLigOficjalne";
-import { mojaLiga } from "../../engine/sezon";
+import { mojaLiga, strefyTabeli } from "../../engine/sezon";
+import { KOLOR_STREFY, strefaMiejsca } from "../WierszTabeli";
 import { tabelaLigi } from "../../engine/swiat";
 import type { StanGry } from "../../engine/types";
 import { lekkaGrafika } from "../leniwe/grafika";
@@ -25,7 +26,7 @@ function dane(s: StanGry, id: IdSceny): DaneSceny {
   const p = poraDnia(new Date(), klub.miasto);
   const d: DaneSceny = { k1, k2, klub: klub.nazwa, skrot: klub.skrot, niebo: p.niebo, noc: p.lampy, koszulki: [], tabela: [], liga: "", finanse: [], kasa: zl(klub.kasa ?? 0) };
   if (id === "sklad") d.koszulki = klub.zawodnicy.map((z) => s.zawodnicy[z]).filter(Boolean).sort((a, b) => (a.numer ?? 99) - (b.numer ?? 99)).slice(0, 7).map((z) => ({ numer: z.numer ?? 0, nazwisko: z.nazwisko ?? "" }));
-  if (id === "tabela") { try { const l = mojaLiga(s); d.liga = nazwaLigi(l.nazwa); d.tabela = tabelaLigi(s, l).slice(0, 6).map((w, i) => ({ poz: i + 1, nazwa: s.kluby[w.klubId]?.nazwa ?? "", pkt: w.pkt, moj: w.klubId === s.mojKlub })); } catch { /* tabela niedostępna */ } }
+  if (id === "tabela") { try { const l = mojaLiga(s); d.liga = nazwaLigi(l.nazwa); const t = tabelaLigi(s, l), z = strefyTabeli(s, klub.poziom, t.length); const kolS = (i: number) => { const v = strefaMiejsca(i, t.length, z) ?? (klub.poziom === 1 && i < 4 ? (i < 2 ? "lm" : "lk") : null); return v ? KOLOR_STREFY[v] : undefined; }; d.tabela = t.slice(0, 6).map((w, i) => ({ poz: i + 1, nazwa: s.kluby[w.klubId]?.nazwa ?? "", pkt: w.pkt, moj: w.klubId === s.mojKlub, strefa: kolS(i) })); } catch { /* tabela niedostępna */ } }
   return d;
 }
 

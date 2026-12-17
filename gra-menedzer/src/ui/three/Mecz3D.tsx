@@ -126,6 +126,7 @@ import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ust
 import { planOtoczeniaMeczu, nowyRezyserTrybun, wierzchLawki, miejscePodajacego, celRozgrzewki } from "./otoczenieMeczu"; // otoczenie meczu wg szczebla: służby, media, podający, rozgrzewka, ławka, reakcje trybun
 import { aparatFoto, racaNaMurawie, rekwizytyPrzyBoisku, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
 import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { dnaTreneraGracza } from "../wiekOsoby";
 const uriHerbuKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]); // #1160: herb własny (fikcyjne nowe kluby, klub gracza) przed plikiem
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "zawodnikGora" | "obrot" | "trybuna"; // 2.0.3: „zawodnikGora” — z góry nad śledzonym zawodnikiem
@@ -181,7 +182,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
   // oba modele: piłkarz i cywil (trener, sztab, służby) — bez modelu cywila sztab powstawał jako postać zastępcza w stroju meczowym
   // (spodenki i getry zamiast spodni z ubioru sztabu); ladujModele czeka na cywila najwyżej 4 s
   const [model, setModel] = useState(modeleGotowe());
-  ustawDnaTrenera(s.trenerDna); try { ustawBudoweTrenera(budowaTreneraGracza(s)); } catch { /* bez budowy — z DNA */ }
+  ustawDnaTrenera(dnaTreneraGracza(s)); try { ustawBudoweTrenera(budowaTreneraGracza(s)); } catch { /* bez budowy — z DNA */ }
   useEffect(() => { void ladujRuchStudio().catch(() => false); }, []); // klipy studia ruchu: plik binarny pobierany przy wejściu w mecz 3D (raz, z pamięcią podręczną)
   useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 8000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
 

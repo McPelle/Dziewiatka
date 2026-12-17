@@ -33,6 +33,7 @@ import { NaglowekZakladki } from "./ds/ekrany";
 import { KartkiDruzyny } from "./statystykiLigowe/KartkiDruzyny"; // punkt 39
 import { MiniForma } from "./statystykiLigowe/StatystykiZawodnika"; // punkt 35: forma 5 ostatnich ocen
 import { KolumnyUkladu } from "./ds/uklad";
+import { useStopniowo, wierszWirtualny } from "./ds/listaStopniowa"; // P6: wirtualizacja długiej listy kadry
 import { KafelIkony, TekstZIkona } from "./Ikona";
 import { imieINazwisko } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
@@ -57,6 +58,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const sila = silaSkladu(s, t.sklad, t.formacja, !!t.reczneSloty);
   const pozM = s.kluby[s.mojKlub].poziom; const wymM = wymogMlodziezowca(pozM, s.sciezka, s.ligi[pozM - 1]?.nazwa); const ileM = t.sklad.filter((id) => s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], pozM, s.sciezka)).length; const maMlodziezowca = ileM >= wymM;
   const f = FORMACJE[t.formacja];
+  const widoczne = useStopniowo(kadra.length); let przes = 0; // P6: wiersze kadry partiami (portrety 3D nie blokują wejścia)
   const niedostepnych = kadra.filter((z) => z.kontuzja > 0 || z.zawieszenie > 0 || s.niedostepni[z.id]).length;
   const wSkladzie = (poz: string) => t.sklad.filter((id) => s.zawodnicy[id]?.poz === poz).length;
 
@@ -141,16 +143,17 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         <KolumnyUkladu maks={2}>
         {POZYCJE.map((poz) => {
           const lista = kadra.filter((z) => z.poz === poz);
+          const od = przes; przes += lista.length;
           return (
             <Sekcja key={poz} tytul={{ BR: "Bramkarze", OBR: "Obrońcy", POM: "Pomocnicy", NAP: "Napastnicy" }[poz] ?? poz} akcent={KOLOR_POZ[poz]}
               prawy={<Text style={{ color: K.szary, fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>XI {wSkladzie(poz)}/{f[poz]} · {lista.length}</Text>}>
               {lista.length === 0 && <PustyStan maly ikona="👤" tytul="Brak zawodników na tej pozycji" podpowiedz="Poszukaj na rynku (Transfery) albo w akademii." />}
-              {lista.map((z, idx) => {
+              {lista.slice(0, Math.max(0, widoczne - od)).map((z, idx) => {
                 const gra = t.sklad.includes(z.id);
                 const brak = z.kontuzja > 0 ? `🚑 ${z.uraz ? `${z.uraz.typ} · wraca za ${odm(etapUrazu(s, z)?.dni ?? 0, "dzień", "dni", "dni")}` : `kontuzja ${z.kontuzja} kol.`}` : z.zawieszenie > 0 ? `⛔ pauza ${z.zawieszenie} kol.` : s.niedostepni[z.id];
                 const rok = dataKontraktu(z.kontraktDo).split(" ").pop();
                 return (
-                  <View key={z.id} style={[st.wiersz, { paddingVertical: 8, minHeight: 58, borderTopWidth: idx ? 1 : 0, borderTopColor: K.linia, opacity: brak ? 0.5 : 1 }]}>
+                  <View key={z.id} style={[st.wiersz, { paddingVertical: 8, minHeight: 58, borderTopWidth: idx ? 1 : 0, borderTopColor: K.linia, opacity: brak ? 0.5 : 1 }, wierszWirtualny(62)]}>
                     <Pressable onPress={() => przelacz(z)} hitSlop={8} accessibilityLabel={gra ? `Zdejmij ${z.nazwisko} ze składu` : `Wstaw ${z.nazwisko} do składu`}
                       style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: gra ? M.akcent : "rgba(255,255,255,0.04)", borderWidth: 1.5, borderColor: gra ? M.akcent : K.liniaMocna, marginRight: 10, alignItems: "center", justifyContent: "center" }}>
                       {gra && <Text style={{ color: K.naZlocie, fontWeight: "900" }}>✓</Text>}

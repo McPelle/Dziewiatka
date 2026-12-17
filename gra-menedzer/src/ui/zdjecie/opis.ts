@@ -12,6 +12,7 @@ import { sponsorzyStroju } from "../sponsorzyStroju";
 import type { FunkcjaSztabu, MiejsceNaZdjeciu, SztabNaZdjeciu3D, WejscieZdjecia3D } from "./typy";
 import { imieINazwisko } from "../../engine/odmiana";
 import { pilkaLigiKlubu } from "../../engine/pilki";
+import { dnaTreneraGracza } from "../wiekOsoby";
 
 export const WERSJA_ZDJECIA_3D = 10; // 10: numer na piersi z ukladPiersi (pod sponsorem, bez kolizji), śliniak nad linią herbu; 9: 9: ubiór z generatora ubioru (lajkry, skarpety, getry z nagolennikiem), kołnierz przy szyi; 8: tło — trybuna główna stadionu klubu, cienie; wspólny renderer offscreen (obraz3d)
 /** Układ ustawienia (metry): rozstaw w rzędach stojących i na ławce. */
@@ -37,7 +38,7 @@ export function sztabZdjecia(s: StanGry, z: ZdjecieDruzyny): SztabNaZdjeciu3D[] 
   const [imT, ...nzT] = z.trener.split(" ");
   const trener: SztabNaZdjeciu3D = {
     klucz: moj ? "trener-moj" : `trener:${z.trener}`, imie: imT ?? "", nazwisko: nzT.join(" "), funkcja: "trener",
-    dna: moj ? dnaOsoby("trener", s.trenerSeed ?? s.trener ?? "trener", s.trenerDna) : dnaOsoby("trener", z.trener),
+    dna: moj ? dnaTreneraGracza(s) : dnaOsoby("trener", z.trener),
     budowa: moj ? (() => { try { return budowaTreneraGracza(s); } catch { return undefined; } })() : undefined,
   };
   return [trener, ...z.sztab.map((o): SztabNaZdjeciu3D => {

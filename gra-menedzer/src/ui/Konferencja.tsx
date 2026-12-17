@@ -13,6 +13,7 @@ import { M, akcentA } from "./motyw";
 import { NaglowekArkusza } from "./ds/naglowki";
 import { Ikona } from "./Ikona";
 import { DOTYK } from "./ds/tokeny";
+import { dnaTreneraGracza } from "./wiekOsoby";
 
 const Efekt = ({ et, v }: { et: string; v?: number }) => (!v ? null : (
   <Text style={[st.maly, { color: v > 0 ? K.zielony : K.czerwony, marginRight: 10 }]}>{et} {v > 0 ? "▲" : "▼"}</Text>
@@ -54,7 +55,7 @@ export function KonferencjaEkran({ s, odswiez }: { s: StanGry; odswiez: () => vo
             <ScrollView contentContainerStyle={{ padding: 18 }}>
               {Platform.OS === "web" && grafika3D() && (
                 <View style={{ marginBottom: 12 }}>
-                  <Konferencja3D trenerDna={s.trenerDna} klub={mojKlub} marka={producentKlubu(s, mojKlub)} sponsorzy={(s.sponsorzy ?? []).map((x) => x.nazwa)} typ={k.typ ?? "przed"} nastroj={k.typ === "po" ? nastroj : 0} nrPytania={(k.nr ?? 0) * 100 + k.pytanie.length} nrOdpowiedzi={nrOdp}
+                  <Konferencja3D trenerDna={dnaTreneraGracza(s)} klub={mojKlub} marka={producentKlubu(s, mojKlub)} sponsorzy={(s.sponsorzy ?? []).map((x) => x.nazwa)} typ={k.typ ?? "przed"} nastroj={k.typ === "po" ? nastroj : 0} nrPytania={(k.nr ?? 0) * 100 + k.pytanie.length} nrOdpowiedzi={nrOdp}
                     poziom={mojKlub.poziom} dziennikarze={pulaDz} pytajacy={k.dziennikarz ? k.dziennikarz.klucz ?? `${k.dziennikarz.imie} ${k.dziennikarz.nazwisko}` : undefined} reakcja={ostOdp.znak} unik={ostOdp.unik} />
                   <View style={{ position: "absolute", left: 8, bottom: 8, backgroundColor: "rgba(0,0,0,0.65)", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 4 }}>
                     <Text style={{ color: "#fff", fontSize: 10.5, fontWeight: "800", fontFamily: CZCIONKA }}>🔴 NA ŻYWO · {k.media ?? "Media"}</Text>

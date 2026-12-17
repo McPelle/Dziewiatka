@@ -1,7 +1,7 @@
 // Edycja profilu trenera gracza + licencja trenerska (ważność, uprawnienia na szczeblach, doszkalanie) wg realiów PZPN.
 import { KreatorMenedzera } from "./trener/KreatorMenedzera";
 import { STROJE_LAWKI, STYLE_PRACY } from "../engine/kreatorMenedzera";
-import { wiekTreneraGracza } from "./wiekOsoby";
+import { wiekTreneraGracza, dnaTreneraGracza } from "./wiekOsoby";
 import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -45,7 +45,7 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             {/* nagłówek jak karta menedżera: twarz, nazwisko, licencja, klub */}
             <View style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 0, gap: 12, borderColor: akcentA(0.45) }]}>
-              <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} wiek={wiekTreneraGracza(s)} rozmiar={60} zdjecie={s.trenerZdjecie} rola="trener" dna={s.trenerDna} />
+              <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} wiek={wiekTreneraGracza(s)} rozmiar={60} zdjecie={s.trenerZdjecie} rola="trener" dna={dnaTreneraGracza(s)} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={[st.maly, { fontSize: 11, fontWeight: "900", letterSpacing: 1.6, textTransform: "uppercase", color: M.akcent }]}>Profil trenera</Text>
                 <Text style={[st.tytul, { fontSize: 19 }]} numberOfLines={1}>{imie} {nazwisko}</Text>
