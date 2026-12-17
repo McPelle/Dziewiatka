@@ -95,6 +95,11 @@
 //     (rozwój i odejścia AI), nowe kluby, kadry U-15, sędziowie meczów kadr — te same moduły i ten sam wynik w obu trybach.
 //     (31 — zarezerwowana dla innej paczki.) Pełny tester: scripts/paczka-p5/tester.ts.
 //
+// 33. Paczka P3 (oprawa): Superpuchar UEFA (zwycięzca LM – zwycięzca LE, sierpień) i naszywka „DEBUT” w LM — jeden moduł
+//     (engine/superpucharUefa, engine/debiutLM) wołany z dalejDzien i silnika UEFA, ten sam przycisk meczu w kalendarzu obu
+//     trybów (PrzyciskSuperpucharuUefa w PanelDnia i PanelOkresu); projekty trofeów ZPN (engine/projektyTrofeow) w dodajTrofeum —
+//     ten sam świat → ta sama edycja, ten sam wynik i te same trofea. Pełny tester: scripts/paczka-p3/tester.ts.
+//
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
 //   N pełne N sezonów); pozostałe sekcje nie symulują sezonów. --tylko: dowolne sekcje (numery jak w nagłówku).
@@ -1238,6 +1243,46 @@ async function sekcjaP2() {
   ok(sprzetZRejestru({ id: z0.id, dna: z0.dna, wiek: z0.wiek }).sygnatura.length > 0, "sprzęt zawodnika z rejestru dostępny w obu trybach");
 }
 
+// ——— 33. paczka P3 (oprawa): Superpuchar UEFA, naszywka DEBUT, projekty trofeów ZPN — jeden silnik ———
+async function sekcjaP3Oprawa() {
+  console.log("33. Paczka P3 — Superpuchar UEFA, debiut w LM, trofea ZPN — jeden silnik");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const g = grafOsiagalnych();
+  const MOD = ["superpucharUefa/index.ts", "superpucharUefa/rola.ts", "debiutLM.ts", "projektyTrofeow/index.ts"];
+  const brak = MOD.filter((m) => !g.has(path.join(GRA, "src/engine", m)));
+  ok(!brak.length, `moduły P3 osiągalne z kariery zawodnika i dalejDzien${brak.length ? ` (brak: ${brak.join(", ")})` : ""}`);
+  ok(!KZ.some((f) => /function\s+(zaplanujSuperpucharUefa|rozliczSuperpucharUefa|superpucharUefaDzien|debiutantLM|zapiszWystepyLM|projektTrofeum|modelTrofeumP3)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych kopii reguł P3");
+  ok(/superpucharUefaDzien\(s,/.test(czytaj("src/engine/dzien.ts")) && /zapiszWystepyLM\(/.test(czytaj("src/engine/generatorPucharowEuropejskich/gra.ts")) && /modelTrofeumP3\(/.test(czytaj("src/engine/nagrody.ts")), "Superpuchar UEFA w kroku dnia, występy w LM w silniku UEFA, projekty trofeów w dodajTrofeum — wspólne punkty silnika");
+  for (const pan of ["src/ui/PanelDnia.tsx", "src/ui/PanelOkresu.tsx"]) ok(/<PrzyciskSuperpucharuUefa s=\{s\}[^>]*zawodnikId=\{zawodnik\?\.zawodnikId\}[^>]*onMecz=\{zawodnik\?\.zapiszMecz\}/.test(czytaj(pan)), `${path.basename(pan)}: ten sam przycisk Superpucharu UEFA w obu trybach (perspektywa zawodnika)`);
+  const P3 = MOD.map((m) => czytaj(`src/engine/${m}`).replace(/\/\/.*$/gm, ""));
+  ok(!P3.some((t) => /\bdocument\.|\bwindow\.|HTMLElement|from "react/.test(t)), "silnik P3 bez DOM i Reacta (przenośny)");
+  // ten sam świat w obu trybach: klub gracza zwycięzcą LM → ta sama edycja Superpucharu, ten sam wynik, te same trofea
+  const { superpucharUefaDzien, superpucharUefa } = await import("../../src/engine/superpucharUefa");
+  const { debiutantLM } = await import("../../src/engine/debiutLM");
+  const { dodajTrofeum } = await import("../../src/engine/nagrody");
+  ustawZiarno(3333); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Paweł", nazwisko: "Trzeciak", dataUr: `04.04.${zs.sezon - 22}`, pozS: "SP", noga: "lewa", wzrost: 182, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const przygotuj = (s: typeof zs) => { (s as { uefa?: unknown }).uefa = { rok: 2026, obroncy: { LM: `pl:${s.mojKlub}`, LE: "ENG-test" }, uczestnicy: { "ENG-test": { nazwa: "Klub testowy", sila: 72 } }, goscie: {} }; };
+  przygotuj(zs); przygotuj(ms);
+  const dzien = (s: typeof zs, d: string) => { ustawZiarno(3334); cisza(() => superpucharUefaDzien(s, new Date(`${d}T12:00:00`))); };
+  dzien(zs, "2026-08-01"); dzien(ms, "2026-08-01");
+  const a = superpucharUefa(zs), b = superpucharUefa(ms);
+  ok(!!a && JSON.stringify(a) === JSON.stringify(b) && a.data === "2026-08-12" && a.stadion === "Stadion Salzburg", `Superpuchar UEFA 2026: ta sama edycja w obu trybach (${a?.data}, ${a?.stadion})`);
+  dzien(zs, "2026-08-12"); dzien(ms, "2026-08-12");
+  ok(!superpucharUefa(zs)?.wynik && !superpucharUefa(ms)?.wynik, "w dniu meczu klub gracza czeka na mecz na żywo (oba tryby)");
+  dzien(zs, "2026-08-16"); dzien(ms, "2026-08-16");
+  const wa = superpucharUefa(zs), wb = superpucharUefa(ms);
+  ok(!!wa?.wynik && wa.wynik === wb?.wynik && wa.zwyciezca === wb?.zwyciezca, `po terminie bez meczu na żywo — ten sam wynik w obu trybach (${wa?.wynik})`);
+  const tr = (s: typeof zs) => JSON.stringify((s.trofeaKlubow?.[s.mojKlub] ?? []).map((x) => [x.kod, x.model3d]));
+  ok(tr(zs) === tr(ms), "te same trofea Superpucharu UEFA w obu trybach");
+  const zid = Object.keys(zs.zawodnicy).find((id) => zs.zawodnicy[id].klubId === zs.mojKlub)!;
+  ok(debiutantLM(zs, zid, "2026-09-16") === debiutantLM(ms, zid, "2026-09-16"), "debiut w LM: ta sama ocena w obu trybach");
+  const ta = dodajTrofeum(zs, zs.mojKlub, { sezon: zs.sezon, kod: "zpn-liga", nazwa: "Mistrzostwo — klasa A", rozgrywki: "Klasa A", model3d: "zpn", forma: "puchar", miejsce: 1, pewnosc: "brak-danych" });
+  const tb = dodajTrofeum(ms, ms.mojKlub, { sezon: ms.sezon, kod: "zpn-liga", nazwa: "Mistrzostwo — klasa A", rozgrywki: "Klasa A", model3d: "zpn", forma: "puchar", miejsce: 1, pewnosc: "brak-danych" });
+  ok(!!ta?.model3d?.startsWith("proj:") && ta.model3d === tb?.model3d, `trofeum ligi ZPN: ten sam własny projekt w obu trybach (${ta?.model3d})`);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1246,7 +1291,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

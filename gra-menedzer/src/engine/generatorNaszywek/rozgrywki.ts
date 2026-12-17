@@ -6,6 +6,7 @@ import type { StanGry } from "../types";
 import type { FazaUefa, MeczOpis, PucharUefa, Rozgrywki } from "./typy";
 import { kontekstReprezentacji, reprZNazwy } from "./reprezentacje";
 import { krajKlubuZagranicznego, LIGI_ZAGRANICZNE } from "./zagraniczne";
+import { rolaWSuperpucharzeUefa } from "../superpucharUefa/rola";
 
 /** Nazwa ligi klubu (wewnętrzna) w bieżącym sezonie: liga piramidy, w której klub gra. */
 export function ligaKlubuWSezonie(s: Pick<StanGry, "ligi" | "kluby">, klubId: string): { nazwa: string; poziom: number } {
@@ -19,6 +20,7 @@ const UEFA_RE: [RegExp, PucharUefa][] = [[/Liga Mistrz|Champions|\bLM\b|\bUCL\b/
 
 /** Faza pucharu UEFA z nazwy rundy (europa.ts: „2. runda eliminacji”, „Runda play-off eliminacji”, „Faza ligowa”, …). */
 export function fazaUefaZNazwy(t: string): FazaUefa {
+  if (/Superpuchar UEFA|UEFA Super Cup/i.test(t)) return "superpuchar";
   if (/play-?off.*elimin|elimin.*play-?off/i.test(t)) return "playoff";
   if (/elimin|kwalifik|qualif/i.test(t)) return "eliminacje";
   if (/faza ligowa|league phase/i.test(t)) return "ligowa";
@@ -55,6 +57,8 @@ export function rozgrywkiMeczu(s: Pick<StanGry, "ligi" | "kluby" | "sezon">, mec
   if (/sparing|towarzysk|szybki mecz/i.test(nazwaP)) return { ...baza, rodzaj: "sparing", nazwa: nazwaP, organizator: "klub" };
   for (const [re, u] of UEFA_RE) if (re.test(nazwaP)) return { ...baza, rodzaj: "uefa", uefa: u, fazaUefa: o.fazaUefa ?? fazaUefaZNazwy(nazwaP), nazwa: nazwaP, organizator: "UEFA" };
   if (/reprezentac|Liga Narodów|eliminacje (ME|MŚ|Mistrzostw)|Mistrzostwa (Europy|Świata)|\bEURO 20\d\d/i.test(nazwaP)) { const repr = reprZNazwy(nazwaP) ?? "towarzyski"; return { ...baza, rodzaj: "reprezentacja", repr, kraj: o.kraj, kat: o.kat, nazwa: nazwaP, organizator: /^(turniejMS|msU)/.test(repr) ? "FIFA" : "UEFA" }; }
+  // paczka P3: Superpuchar UEFA (przed krajowym — „Superpuchar” bez „UEFA” to STS Superpuchar Polski albo regionalny ZPN)
+  if (/Superpuchar UEFA|UEFA Super Cup/i.test(nazwaP)) return { ...baza, rodzaj: "uefa", uefa: rolaWSuperpucharzeUefa(s, klubId) ?? "LM", fazaUefa: "superpuchar", nazwa: "Superpuchar UEFA", organizator: "UEFA" };
   if (/Superpuchar/i.test(nazwaP)) return { ...baza, rodzaj: /Superpuchar Polski/i.test(nazwaP) ? "superpuchar" : "superpucharZPN", nazwa: nazwaP, organizator: /Superpuchar Polski/i.test(nazwaP) ? "PZPN" : "ZPN" };
   const cw = /ćwierćfina|1\/4|półfina|1\/2|fina[łl]/i.test(nazwaP);
   if (/STS Puchar|Puchar Polski/i.test(nazwaP) && !/\(ZPN\)|ZPN|wojewódzk|podokręg|okręgow/i.test(nazwaP)) return { ...baza, rodzaj: "pucharPolski", nazwa: nazwaP, cwiercfinalPlus: cw, organizator: "PZPN" };

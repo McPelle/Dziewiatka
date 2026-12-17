@@ -8,6 +8,7 @@ import { KalendarzMiesiac } from "./KalendarzMiesiac";
 import { MeczNaZywo } from "./MeczNaZywo";
 import { PrzyciskUefa } from "./PrzyciskUefa";
 import { PrzyciskSuperpucharu } from "./PrzyciskSuperpucharu";
+import { PrzyciskSuperpucharuUefa } from "./PrzyciskSuperpucharuUefa";
 import { dalejDzien, doMeczu, fmtData } from "../engine/dzien";
 import { dataOkresu, dniRazem, nazwaDnia, kandydatNaTesty, odrzucKandydata, odrzucWszystkichKandydatow, pozyskajKandydata, skrocUrlop, testySzczebel } from "../engine/okres";
 import type { StanGry } from "../engine/types";
@@ -113,6 +114,7 @@ export function PanelOkresu({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () 
       )}
       <PrzyciskUefa s={s} data={d} odswiez={odswiez} zawodnik={zawodnik} />
       <PrzyciskSuperpucharu s={s} data={d} odswiez={odswiez} zawodnikId={zawodnik?.zawodnikId} onMecz={zawodnik?.zapiszMecz} />
+      <PrzyciskSuperpucharuUefa s={s} data={d} odswiez={odswiez} zawodnikId={zawodnik?.zawodnikId} onMecz={zawodnik?.zapiszMecz} />
       <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => {
           if (zawodnik) { if (!zawodnik.pracuje) zawodnik.dalej(); return; } // dzień kariery zawodnika (ta sama kartka PrzejscieDnia)
           const urlop = (x: typeof o) => x.dzien < x.dniUrlopu;

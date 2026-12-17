@@ -29,6 +29,7 @@ import { logoOprawyReprezentacji, tozsamoscReprezentacji } from "./reprezentacje
 import { kontekstReprezentacji } from "../../generatorNaszywek/reprezentacje";
 import type { ElementyOprawy, OprawaRozgrywek, Realizacja, StylBelki, TozsamoscRozgrywek, ZasadyOprawy } from "./typy";
 export * from "./typy";
+export { tozsamoscSuperpucharuUefa } from "./tozsamosc";
 export { tozsamoscLigi, tozsamoscPucharuPolski, tozsamoscPucharuZpn, tozsamoscPucharuOkregowego, tozsamoscSuperpucharu, tozsamoscUefa, tozsamoscSparingu, plikEmblematu, zpnLigi, plikZnakuZpn, nazwaZnakuZpn, STYLE } from "./tozsamosc";
 export { kontrast, miesz, napisNa, rgba } from "./kolory";
 
@@ -41,6 +42,7 @@ export function rundaPPOprawy(nazwa: string): RundaPPOprawy {
 }
 /** Faza UEFA z nazwy meczu („Liga Mistrzów — 2. runda eliminacji”, „… — Faza ligowa”, „… — FINAŁ”). */
 export function fazaUefaOprawy(nazwa: string): FazaUefaOprawy {
+  if (/Superpuchar UEFA|UEFA Super Cup/i.test(nazwa)) return "superpuchar";
   const t = nazwa.replace(/^Liga (Mistrzów|Europy|Konferencji)( UEFA)? — /, "");
   if (/play-?off/i.test(t) && /elimin/i.test(t)) return "playoff";
   if (/elimin|kwalifik/i.test(t)) return "eliminacje";

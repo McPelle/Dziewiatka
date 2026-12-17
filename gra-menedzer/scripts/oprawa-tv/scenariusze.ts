@@ -36,6 +36,8 @@ export const SCENARIUSZE: Scen[] = [
   { id: "lm_elim", tytul: "Liga Mistrzów — 2. runda eliminacji", liga: 1, dom: "Lech Poznań", obcy: "Ferencvárosi TC", puchar: { nazwa: "Liga Mistrzów — 2. runda eliminacji", dogrywka: true, bilans: { d: 1, g: 2 } } },
   { id: "lm_liga", tytul: "Liga Mistrzów — faza ligowa", liga: 1, dom: "Lech Poznań", obcy: "Brann Bergen", puchar: { nazwa: "Liga Mistrzów — Faza ligowa", dogrywka: false } },
   { id: "le_puchar", tytul: "Liga Europy — 1/8 finału", liga: 1, dom: "Jagiellonia Białystok", obcy: "Ferencvárosi TC", puchar: { nazwa: "Liga Europy — 1/8 finału", dogrywka: true, bilans: { d: 0, g: 1 } } },
+  { id: "lm_final", tytul: "Liga Mistrzów — finał", liga: 1, dom: "Lech Poznań", obcy: "Brann Bergen", puchar: { nazwa: "Liga Mistrzów — Finał", dogrywka: true, obiekt: "Puskás Aréna, Budapeszt" } },
+  { id: "superpuchar_uefa", tytul: "Superpuchar UEFA", liga: 1, dom: "Lech Poznań", obcy: "Ferencvárosi TC", puchar: { nazwa: "Superpuchar UEFA", dogrywka: false, obiekt: "Stadion Salzburg, Salzburg" } },
   { id: "lk_po", tytul: "Liga Konferencji — runda play-off", liga: 1, dom: "Raków Częstochowa", obcy: "Brann Bergen", puchar: { nazwa: "Liga Konferencji — Runda play-off eliminacji", dogrywka: false, remis: true } },
   { id: "kadra_pl", tytul: "Eliminacje MŚ — Polska", kadra: { e: { id: "elms2030", def: "el", skrot: "el. MŚ 2030", konf: "UEFA", kat: "A", rok: 2030, nazwa: "Eliminacje MŚ 2030" }, f: "Grupa G — 5. kolejka", a: "POL", b: "NED" } },
   { id: "kadra_ms_final", tytul: "Mistrzostwa Świata — finał", kadra: { e: { id: "ms2030", def: "turniej", skrot: "MŚ 2030", konf: "FIFA", kat: "A", rok: 2030, nazwa: "Mistrzostwa Świata 2030", gosp: ["ESP", "POR", "MAR"] }, f: "Finał", a: "ESP", b: "ARG" } },

@@ -121,6 +121,28 @@ function odznakaJubileuszu(tekst: string, tlo: string, kolor: string): { uri: st
 }
 
 /** Data okolicznościowa („11.11”): tarcza biało-czerwona, 90×100. */
+/** P3 (pkt 52) — opis meczu finałowego UEFA na piersi nad herbem (UEFA Equipment Regulations 2026 art. 34.01–34.02: data, miasto,
+ *  oznaczenia obu drużyn; ≤50 cm², litery ≤2 cm). Haft metaliczny bez tła: u góry drużyny, pod linią z gwiazdką — miasto i data.
+ *  Wejście: „FINAŁ · MIASTO · DD.MM.RRRR · A – B” (generatorNaszywek, uefa:final). Ciemny kontur — czytelny na każdej koszulce. */
+function opisFinalu(tekst: string, kolor: string): { uri: string; prop: number } {
+  const cz = tekst.split(" · ").slice(1);
+  const druz = cz.find((x) => x.includes(" – ")) ?? "";
+  const reszta = cz.filter((x) => x !== druz).join(" · ");
+  const W = 240, H = druz ? 78 : 50, zl = kolor && kolor !== "transparent" ? kolor : ZLOTO;
+  const obrys = `stroke="#1a1408" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"`;
+  let s = svgOtw(W, H);
+  s += `<defs><linearGradient id="zf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dc8a"/><stop offset="0.55" stop-color="${zl}"/><stop offset="1" stop-color="${ZLOTO_C}"/></linearGradient></defs>`;
+  let y = 4;
+  if (druz) { const f = dopasuj(druz, W - 16, 26, 0.74); y += f; s += `<text x="${W / 2}" y="${y.toFixed(1)}" text-anchor="middle" ${FONT} font-size="${f.toFixed(1)}" letter-spacing="0.6" fill="url(#zf)" ${obrys}>${esc(druz)}</text>`; y += 7; }
+  // linia z gwiazdką (motyw finału) i napis FINAŁ
+  s += `<rect x="14" y="${(y + 4).toFixed(1)}" width="${W / 2 - 40}" height="2" fill="url(#zf)"/><rect x="${W / 2 + 26}" y="${(y + 4).toFixed(1)}" width="${W / 2 - 40}" height="2" fill="url(#zf)"/>`;
+  s += `<text x="${W / 2}" y="${(y + 9).toFixed(1)}" text-anchor="middle" ${FONT} font-size="11" letter-spacing="2" fill="url(#zf)" ${obrys}>FINAŁ</text>`;
+  y += 14;
+  if (reszta) { const f = dopasuj(reszta, W - 30, 19, 0.7); y += f; s += `<text x="${W / 2}" y="${y.toFixed(1)}" text-anchor="middle" ${FONT2} font-size="${f.toFixed(1)}" letter-spacing="1.2" fill="url(#zf)" ${obrys}>${esc(reszta)}</text>`; }
+  s += `</svg>`;
+  return { uri: uri(s), prop: W / H };
+}
+
 function odznakaDaty(tekst: string, tlo: string, kolor: string): { uri: string; prop: number } {
   const W = 90, H = 100;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
@@ -166,6 +188,7 @@ export function uriOdznakiTekstowej(tekst: string, tlo: string, kolor: string): 
   if (/^(EL\. ME|EL\. MŚ|LIGA NARODÓW|TURNIEJ)$/.test(t)) return odznakaReprezentacji(t, tlo, k);
   if (t === "RESPECT" || t === "FAIR PLAY" || t === "NO TO RACISM" || t === "#EQUALGAME" || t === "NO DISCRIMINATION") return odznakaKampanii(t, tlo, k);
   if (/^\d+ LAT$/.test(t)) return odznakaJubileuszu(t, tlo, k);
+  if (/^FINAŁ( ·|$)/.test(t)) return opisFinalu(t, kolor);
   if (/^\d{1,2}\.\d{1,2}$/.test(t)) return odznakaDaty(t, tlo, k);
   return odznakaLigi(t, tlo, k);
 }

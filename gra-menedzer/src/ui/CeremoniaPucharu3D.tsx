@@ -20,7 +20,8 @@ import { zwolnijWidok } from "./three/sprzatanie";
 export interface PropsCeremonii {
   s: StanGry; zwyciezca: string; finalista: string;
   /** "pp" — finał STS Pucharu Polski (PGE Narodowy, 40 medali dla obu drużyn); "superpuchar" — patera na stadionie mistrza */
-  rodzaj: "pp" | "superpuchar"; wynik?: string; onZamknij: () => void;
+  /** "superpucharUefa" (P3) — Superpuchar UEFA: replika trofeum, 50 złotych i 50 srebrnych medali (regulamin, art. 9), stadion neutralny */
+  rodzaj: "pp" | "superpuchar" | "superpucharUefa"; wynik?: string; onZamknij: () => void; obiektNazwa?: string;
 }
 
 const SLOT = 1.1; // sekundy na zawodnika przy medalach
@@ -55,7 +56,7 @@ function plansza(tekst: string, pod: string, w = 1024, h = 192): THREE.Mesh {
 
 interface Uczestnik { p: Postac; holder: THREE.Group; start: THREE.Vector3; meta: THREE.Vector3; t0: number; medal: "zloty" | "srebrny"; maMedal: boolean; druz: "Z" | "F" }
 
-export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZamknij }: PropsCeremonii) {
+export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZamknij, obiektNazwa }: PropsCeremonii) {
   const host = useRef<any>(null);
   const [napis, setNapis] = useState("Przygotowanie sceny…");
   const kz = s.kluby[zwyciezca], kf = s.kluby[finalista];
@@ -63,9 +64,11 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
     const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined" || !kz || !kf) return;
     let sprzataj: (() => void) | undefined; let anul = false;
     const lekka = lekkaGrafika();
-    const medale = rodzaj === "pp";
+    const uefaSP = rodzaj === "superpucharUefa";
+    const medale = rodzaj === "pp" || uefaSP; const ileMedali = uefaSP ? 50 : 40;
+    const model = uefaSP ? "proj:spuefa" : rodzaj;
     const sezonTxt = `${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`;
-    const nazwaTrofeum = rodzaj === "pp" ? "Puchar Polski" : "Superpuchar Polski";
+    const nazwaTrofeum = rodzaj === "pp" ? "Puchar Polski" : uefaSP ? "Superpuchar UEFA" : "Superpuchar Polski";
     ladujZasobyOtoczenia().catch(() => undefined).then(() => {
       if (anul) return;
       const renderer = new THREE.WebGLRenderer({ antialias: !lekka });
@@ -75,19 +78,19 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
       const scena = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.1, 900);
       swiatla(scena, false, false, lekka, true);
       // stadion: finał PP — PGE Narodowy (teren neutralny), Superpuchar — stadion gospodarza (mistrza)
-      const obiekt = (rodzaj === "pp" ? stadionNeutralny({ puchar: { obiekt: "PGE Narodowy" } }, kz) : undefined) ?? kz;
+      const obiekt = (rodzaj === "pp" ? stadionNeutralny({ puchar: { obiekt: "PGE Narodowy" } }, kz) : uefaSP && obiektNazwa ? stadionNeutralny({ puchar: { obiekt: obiektNazwa } }, kz) : undefined) ?? kz;
       const stad = zbudujStadion(s, obiekt, { noc: false, wieczor: true, snieg: false, deszcz: false, widzowie: Math.round(obiekt.pojemnosc * 0.85), lekka });
       scena.add(stad.grupa);
       // podest z planszą rozgrywek
       const podest = new THREE.Group();
       const blat = new THREE.Mesh(new THREE.BoxGeometry(9, H_PODEST, 3.2), new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.7 })); blat.position.y = H_PODEST / 2;
-      const pas = new THREE.Mesh(new THREE.BoxGeometry(9.02, 0.18, 3.22), new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.5 })); pas.position.y = H_PODEST - 0.1;
+      const pas = new THREE.Mesh(new THREE.BoxGeometry(9.02, 0.18, 3.22), new THREE.MeshStandardMaterial({ color: uefaSP ? 0xf14d04 : 0xc8102e, roughness: 0.5 })); pas.position.y = H_PODEST - 0.1;
       const schody = new THREE.Mesh(new THREE.BoxGeometry(1.6, H_PODEST / 2, 1.2), new THREE.MeshStandardMaterial({ color: 0x2a2d33 })); schody.position.set(-5.2, H_PODEST / 4, 0.6);
-      const tlo = plansza(rodzaj === "pp" ? "STS PUCHAR POLSKI" : "STS SUPERPUCHAR POLSKI", rodzaj === "pp" ? `FINAŁ ${sezonTxt} · PGE NARODOWY` : `SEZON ${sezonTxt}`); tlo.position.set(0, H_PODEST + 2.2, -1.65);
+      const tlo = plansza(rodzaj === "pp" ? "STS PUCHAR POLSKI" : uefaSP ? "SUPERPUCHAR UEFA" : "STS SUPERPUCHAR POLSKI", rodzaj === "pp" ? `FINAŁ ${sezonTxt} · PGE NARODOWY` : uefaSP ? `${s.sezon}${obiektNazwa ? ` · ${obiektNazwa.toUpperCase()}` : ""}` : `SEZON ${sezonTxt}`); tlo.position.set(0, H_PODEST + 2.2, -1.65);
       const stol = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 1.0, 20), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })); stol.position.set(0, H_PODEST + 0.5, -0.9);
       podest.add(blat, pas, schody, tlo, stol); podest.position.set(0, 0, -6); scena.add(podest);
       const naStole = new THREE.Group(); naStole.position.set(0, H_PODEST + 1.0, -6.9); scena.add(naStole);
-      let cup: THREE.Object3D | null = trofeum(rodzaj); if (cup) cup.scale.setScalar(1.6); naStole.add(cup ?? pucharZapasowy());
+      let cup: THREE.Object3D | null = trofeum(model); if (cup) cup.scale.setScalar(1.6); naStole.add(cup ?? pucharZapasowy());
       // przedstawiciel związku (bez nazwiska) przy stole
       const oficjel = stworzPostac({ cywil: true, koszulka: "#1b1f2a", spodenki: "#1b1f2a", getry: "#111111", nr: 0, seed: 7, rola: "prezes", dna: 77001, model: !lekka, lekka });
       const hO = new THREE.Group(); hO.add(oficjel.g); hO.position.set(1.2, H_PODEST, -6.4); scena.add(hO);
@@ -132,9 +135,9 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
         t += dt;
         // napisy i spiker
         if (t < 3) ustaw(`${nazwaTrofeum} ${sezonTxt} — ceremonia wręczenia${wynik ? ` (${wynik})` : ""}`);
-        else if (medale && t < uczestnicy.filter((u) => u.druz === "F").length * SLOT + 3) ustaw(`Finalista: ${kf.nazwa} — 40 medali pamiątkowych`);
-        else if (medale && t < tWzniesienie) ustaw(`Zdobywca: ${kz.nazwa} — 40 medali pamiątkowych`);
-        else ustaw(rodzaj === "pp" ? `🏆 ${kz.nazwa} zdobywa Puchar Polski — przechodni puchar i replika na własność!` : `🏆 ${kz.nazwa} z Superpucharem Polski!`);
+        else if (medale && t < uczestnicy.filter((u) => u.druz === "F").length * SLOT + 3) ustaw(`Finalista: ${kf.nazwa} — ${ileMedali} ${uefaSP ? "srebrnych medali" : "medali pamiątkowych"}`);
+        else if (medale && t < tWzniesienie) ustaw(`Zdobywca: ${kz.nazwa} — ${ileMedali} ${uefaSP ? "złotych medali" : "medali pamiątkowych"}`);
+        else ustaw(rodzaj === "pp" ? `🏆 ${kz.nazwa} zdobywa Puchar Polski — przechodni puchar i replika na własność!` : uefaSP ? `🏆 ${kz.nazwa} z Superpucharem UEFA — replika trofeum na własność!` : `🏆 ${kz.nazwa} z Superpucharem Polski!`);
         for (const u of uczestnicy) {
           const lok = medale ? (t - u.t0) / SLOT : t > 3 ? 2 : -1; // 0..1 — wejście na podest
           let cel: THREE.Vector3, v = 0;
@@ -143,7 +146,7 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
           else cel = u.meta;
           const d = cel.clone().sub(u.holder.position); u.holder.position.add(d.multiplyScalar(Math.min(1, dt * 6)));
           if (lok >= 0.55 && !u.maMedal && medale) {
-            u.maMedal = true; const md = medal(u.medal, "#c8102e");
+            u.maMedal = true; const md = medal(u.medal, uefaSP ? "#14204f" : "#c8102e");
             if (md) { md.scale.setScalar(1.1); md.position.set(0, 0.42, 0.16); u.p.tulow.add(md); }
             if (u.druz === "Z") reakcjaTrybun("gol", false);
           }
@@ -158,10 +161,10 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
         // wzniesienie trofeum
         if (!wzniesiony && t >= tWzniesienie && kapitan) {
           wzniesiony = true; konfetti.visible = true;
-          if (!cup) { cup = trofeum(rodzaj); if (cup) cup.scale.setScalar(1.6); }
+          if (!cup) { cup = trofeum(model); if (cup) cup.scale.setScalar(1.6); }
           naStole.clear(); const c = cup ?? pucharZapasowy(); c.position.set(0, 1.25, 0.1); kapitan.p.tulow.add(c);
           reakcjaTrybun("gol", true);
-          mow(rodzaj === "pp" ? `Puchar Polski dla drużyny ${kz.nazwa}!` : `Superpuchar Polski dla drużyny ${kz.nazwa}!`, "spiker", { kto: "spiker-pge", plec: "M" });
+          mow(rodzaj === "pp" ? `Puchar Polski dla drużyny ${kz.nazwa}!` : uefaSP ? `Superpuchar UEFA dla drużyny ${kz.nazwa}!` : `Superpuchar Polski dla drużyny ${kz.nazwa}!`, "spiker", { kto: "spiker-pge", plec: "M" });
         }
         if (wzniesiony && kapitan) { kapitan.p.ramiona[0].rotation.x = kapitan.p.ramiona[1].rotation.x = -3.0; }
         if (wzniesiony) {

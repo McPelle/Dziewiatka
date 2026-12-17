@@ -79,7 +79,8 @@ import { nadajZdarzenie3D, type RodzajKopniecia3D } from "./zdarzenia3d"; // ła
 import { podlaczDzwiek3D } from "../dzwiek/most3d";
 import { NapisyKomentarza } from "../komentarz3d/NapisyKomentarza";
 import { ustawStanStroju } from "./zasoby/tkaniny";
-import { strojMeczu } from "../naszywkiObraz";
+import { naszywkaProjektu, strojMeczu } from "../naszywkiObraz";
+import { DEBIUT_LM_OD, debiutantLM, fazaZDebiutem } from "../../engine/debiutLM";
 import { dataGry } from "../../engine/extranet";
 import { jestDerby } from "../../engine/derby";
 import { stadionNeutralny } from "../../engine/generatorPucharow/stadionFinalu";
@@ -417,19 +418,31 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const zaslonyU = (() => { try { return !zewn && zaslonyDotycza(smGosc.reklamy.rozgrywki.rodzaj, m.gosc.klubId, s.mojKlub) ? zaslonyUefa(s) : null; } catch { return null; } })();
     if (zaslonyU) sponsorzySd.gosc = zaslonNaKoszulce(sponsorzySd.gosc, smGosc.reklamy.ekspozycja, zaslonyU.sponsorzy);
     const naszywkiSd = { dom: zewn?.naszywki?.dom ?? smDom.projekt, gosc: zewn?.naszywki?.gosc ?? smGosc.projekt };
+    // P3 (pkt 52): naszywka „DEBUT” w LM 2026/27 — debiutant (pierwszy występ w LM w świecie gry, engine/debiutLM) nosi odznakę
+    // Starball z niebieskim elementem debiutu; reszta drużyny — zwykłą. Osobny wariant tekstury (jak „bez śliniaka”), klucz „|deb”.
+    const dataIso = dzienMeczu ? `${dzienMeczu.getFullYear()}-${String(dzienMeczu.getMonth() + 1).padStart(2, "0")}-${String(dzienMeczu.getDate()).padStart(2, "0")}` : "";
+    const naszywkiDebiutuSd: { dom?: NaszywkiProjektu; gosc?: NaszywkiProjektu } = {};
+    for (const sd of ["dom", "gosc"] as const) {
+      const r = smSd[sd].naszywki?.rozgrywki; if (zewn || !r || r.rodzaj !== "uefa" || r.uefa !== "LM" || !fazaZDebiutem(r.fazaUefa) || r.sezon < DEBIUT_LM_OD || !naszywkiSd[sd]) continue;
+      const lm = smSd[sd].naszywki.naszywki.find((n) => n.miejsce === "rekawPrawy" && n.emblemat.typ === "odznaka" && n.emblemat.wzor === "lm");
+      if (!lm || lm.emblemat.typ !== "odznaka") continue;
+      const p = naszywkaProjektu({ ...lm, id: `${lm.id}:debiut`, emblemat: { ...lm.emblemat, debiut: true } }); if (!p) continue;
+      naszywkiDebiutuSd[sd] = { ...naszywkiSd[sd]!, prawy: [p, ...naszywkiSd[sd]!.prawy.slice(1)] };
+    }
+    const debiut = (sd: "dom" | "gosc", id: string) => !!naszywkiDebiutuSd[sd] && !!dataIso && debiutantLM(s, id, dataIso);
     // kapitan: klub gracza — wybrany kapitan; rywal — najstarszy z wyjściowej jedenastki
     const kapitanSd = { dom: "", gosc: "" };
     for (const sd of ["dom", "gosc"] as const) { const zz = m[sd]; kapitanSd[sd] = (zz as { opaska?: string }).opaska ?? opaskaNaBoisku(s, zz.klubId, zz.start) ?? (zz.klubId === s.mojKlub && s.kapitan && zz.start.includes(s.kapitan) ? s.kapitan : [...zz.start].sort((a, b) => (s.zawodnicy[b]?.wiek ?? 0) - (s.zawodnicy[a]?.wiek ?? 0) || a.localeCompare(b))[0] ?? ""); }
     const projekty = new Map<string, ProjektTekstura>(); const rekawyTex = new Map<string, THREE.Texture>();
-    const projektDruzyny = (sd: "dom" | "gosc", br: boolean, kap = false, bezSliniaka = false): ProjektTekstura | undefined => {
+    const projektDruzyny = (sd: "dom" | "gosc", br: boolean, kap = false, bezSliniaka = false, deb = false): ProjektTekstura | undefined => {
       if (ust.lekka || typeof document === "undefined") return undefined;
-      const kl = `${sd}|${br}|${kap}${bezSliniaka ? "|bs" : ""}`; let pt = projekty.get(kl); if (pt) return pt;
+      const kl = `${sd}|${br}|${kap}${bezSliniaka ? "|bs" : ""}${deb ? "|deb" : ""}`; let pt = projekty.get(kl); if (pt) return pt;
       const k = br ? stroje[sd].br : stroje[sd].pole, c = document.createElement("canvas");
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       pt = { tex, gotowe: { value: 0 } }; projekty.set(kl, pt); const p0 = pt;
       // rękawy: osobna tekstura (naszywka rozgrywek, sponsor rękawa, opaska kapitana — wzorStroju.malujRekawy), wspólna dla drużyny
       const cR = document.createElement("canvas"), texR = new THREE.CanvasTexture(cR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 4; rekawyTex.set(kl, texR);
-      const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: bezSliniaka && naszywkiSd[sd] ? { ...naszywkiSd[sd], sliniak: undefined } : naszywkiSd[sd], edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: smSd[sd].opaski(kap) });
+      const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: (() => { const n = deb ? naszywkiDebiutuSd[sd] ?? naszywkiSd[sd] : naszywkiSd[sd]; return bezSliniaka && n ? { ...n, sliniak: undefined } : n; })(), edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: smSd[sd].opaski(kap) });
       void Promise.all([malujProjekt(pr, 256, c, { rekawy: "osobno" }), malujRekawy(pr, 256, cR)])
         .then(() => { tex.needsUpdate = true; texR.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined);
       return pt;
@@ -447,8 +460,8 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
         const z = s.zawodnicy[id];
         const br = z?.poz === "BR";
         const k = br ? stroje[sd].br : stroje[sd].pole;
-        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: numerySd[sd]?.get(id) ?? z?.numer ?? 0, nazwisko: z ? napisNaKoszulce(z, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), zawszeNapis: true }) : undefined, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd], !sliniakUZawodnika(rodzajSd[sd], z?.wiek)), ...ubiorPogodowy(id, br, k.baza, k.dodatek, sd) });
-        { const bs = !sliniakUZawodnika(rodzajSd[sd], z?.wiek), pt = projektDruzyny(sd, br, id === kapitanSd[sd], bs), tR = rekawyTex.get(`${sd}|${br}|${id === kapitanSd[sd]}${bs ? "|bs" : ""}`); if (pt && tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
+        p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: numerySd[sd]?.get(id) ?? z?.numer ?? 0, nazwisko: z ? napisNaKoszulce(z, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), zawszeNapis: true }) : undefined, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd], !sliniakUZawodnika(rodzajSd[sd], z?.wiek), debiut(sd, id)), ...ubiorPogodowy(id, br, k.baza, k.dodatek, sd) });
+        { const bs = !sliniakUZawodnika(rodzajSd[sd], z?.wiek), db = debiut(sd, id), pt = projektDruzyny(sd, br, id === kapitanSd[sd], bs, db), tR = rekawyTex.get(`${sd}|${br}|${id === kapitanSd[sd]}${bs ? "|bs" : ""}${db ? "|deb" : ""}`); if (pt && tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         { const ub = ubiory.get(id); if (ub) warstwyPoUtworzeniu(p.rig, ub); }
         { const kl = s.kluby[m[sd].klubId], org = warunkiUb().organizator; const kg = kamizelkaGps({ id, poziom: (kl?.poziom ?? 9) <= 2 || org === "UEFA" || meczKadry ? 3 : 0, scena: "mecz", bramkarz: br, szczebel: kl?.poziom, kadra: !!meczKadry, organizator: org }); if (kg.nosi) kamizelkaGps3d(p.rig, kg, ust.lekka); } // 1.19 C: GPS w meczu (wyższe ligi, UEFA, kadry)
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
@@ -466,7 +479,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // wskazuje zawodnika z najwyższym przywództwem — jego rękaw dostaje teksturę z opaską, rękaw poprzednika wraca do zwykłej
     const rekawKapitana = (sd: "dom" | "gosc", id: string, kap: boolean) => {
       const sr = postacie.get(id)?.rig?.stroj; if (!sr) return;
-      const br = s.zawodnicy[id]?.poz === "BR", bs = !sliniakUZawodnika(rodzajSd[sd], s.zawodnicy[id]?.wiek), pt = projektDruzyny(sd, br, kap, bs), tR = rekawyTex.get(`${sd}|${br}|${kap}${bs ? "|bs" : ""}`);
+      const br = s.zawodnicy[id]?.poz === "BR", bs = !sliniakUZawodnika(rodzajSd[sd], s.zawodnicy[id]?.wiek), db = debiut(sd, id), pt = projektDruzyny(sd, br, kap, bs, db), tR = rekawyTex.get(`${sd}|${br}|${kap}${bs ? "|bs" : ""}${db ? "|deb" : ""}`);
       if (pt && tR) wlaczRekawy(sr.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
     };
     const aktualizujOpaski = () => {
