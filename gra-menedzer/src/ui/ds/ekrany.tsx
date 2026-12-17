@@ -21,6 +21,7 @@ const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 export interface StatNaglowka { e: string; v: ReactNode; kolor?: string }
 export { etykietaLiczby } from "./etykietaLiczby";
 import { etykietaLiczby } from "./etykietaLiczby";
+import { stylTytuluBelki } from "./tekst";
 /** Długie wartości paska liczb („6,03 mln zł”) zmniejszamy, żeby mieściły się w kolumnie telefonu (adjustsFontSizeToFit nie działa na webie). */
 export const rozmiarLiczby = (t: string, duzy: boolean, ile: number) => {
   const miesci = (duzy ? 12 : 8) * (4 / Math.max(2, ile));
@@ -36,6 +37,8 @@ export const NaglowekZakladki = memo(function NaglowekZakladki({ nadtytul, tytul
 }) {
   const u = useUklad();
   const duzy = u.typ !== "telefon";
+  // P10: długi tytuł (imię i nazwisko zawodnika) — 2 linie i czcionka dobrana do kolumny zamiast „…”
+  const tt = stylTytuluBelki(tytul, Math.min(u.szer - u.szerMenu, u.maxTresc) - 24 - ODST.l - ODST.m - ((znak || ikona) ? (duzy ? 50 : 42) + ODST.m : 0) - (prawy ? 70 : 0));
   const tresc = (
     <>
       {/* pasek barw z lewej + ukośny połysk (ten sam motyw co BelkaEkranu i kurtyna przejść) */}
@@ -46,7 +49,7 @@ export const NaglowekZakladki = memo(function NaglowekZakladki({ nadtytul, tytul
         {znak ?? (ikona ? <KafelIkony znak={ikona} rozmiar={duzy ? 50 : 42} /> : null)}
         <View style={{ flex: 1, minWidth: 0 }}>
           {nadtytul ? <Text numberOfLines={1} style={[TYP.etykieta, { color: M.akcent, letterSpacing: 2, fontSize: duzy ? 11.5 : 10.5 }]}>{nadtytul}</Text> : null}
-          <Text numberOfLines={1} style={[duzy ? TYP.h1 : TYP.h2, { color: "#fff" }, web({ textShadow: "0 2px 8px rgba(0,0,0,0.6)" })]}>{tytul}</Text>
+          <Text numberOfLines={tt.linie} style={[duzy ? TYP.h1 : TYP.h2, { color: "#fff" }, tt.styl, web({ textShadow: "0 2px 8px rgba(0,0,0,0.6)" })]}>{tytul}</Text>
           {podtytul ? <Text numberOfLines={2} style={[TYP.maly, { color: KOL.tekst2, marginTop: 1 }]}>{podtytul}</Text> : null}
           {dodatek}
         </View>
