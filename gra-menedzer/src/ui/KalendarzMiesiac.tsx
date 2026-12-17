@@ -9,7 +9,7 @@ import { KartaDnia } from "./KartaDnia";
 import { KartaMeczu, kartaSparingu, type MeczKarty } from "./mecz/KartaMeczu";
 import { KATALOG, planNa } from "../engine/planDnia";
 import { poraRoku } from "../engine/generatorZywegoSwiata/pora";
-import { zdarzeniaKalendarza, kluczKalendarza, type WpisKalendarza } from "./kalendarzZdarzenia";
+import { zdarzeniaKalendarza, kluczKalendarza, przesunMiesiac, type WpisKalendarza } from "./kalendarzZdarzenia";
 import type { PerspektywaZawodnika } from "./perspektywaKalendarza";
 
 const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
@@ -33,7 +33,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez, zawodnik }: { 
   const pierwszy = (mies.getDay() + 6) % 7, dniW = new Date(mies.getFullYear(), mies.getMonth() + 1, 0).getDate();
   const komorki: (Date | null)[] = [...Array(pierwszy).fill(null), ...Array.from({ length: dniW }, (_, i) => new Date(mies.getFullYear(), mies.getMonth(), i + 1))];
   while (komorki.length % 7) komorki.push(null);
-  const zmien = (d: number) => setMies(new Date(mies.getFullYear(), mies.getMonth() + d, 1));
+  const zmien = (d: number) => setMies(przesunMiesiac(mies, d));
   const lista = wybrany ? zdarzenia.get(wybrany) ?? [] : [];
   const okno = (d: Date) => { // tło: okno transferowe (wg miesiąca i szczebla)
     const m = d.getMonth(), dz = d.getDate(), zaw = k.poziom <= 3;

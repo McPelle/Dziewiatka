@@ -65,3 +65,22 @@ for n in 5 6 7 8 9; do nice $B -b --factory-startup -P $L/render.py -- $K/ikona_
 python3 $L/komponuj.py ramki $K/herb_4.png $T <podgląd>/ikony_ramka.png   # arkusz + ikona_ramka_1..5.png
 python3 $L/komponuj.py wepnij-ramke <1..5> $K/herb_4.png $T                # wybrany wariant → icon.png, ikona9-*, Android
 ```
+
+## Ikona Androida z aluminiową ramką (łatka 1.19)
+
+Android przycina ikonę maską (koło, „squircle”, zaokrąglony kwadrat), więc ma osobną ikonę: okrągła tablica gry (środek
+`ikona9-1024.png`: herb „9” na boisku) w fazowanym pierścieniu ze szczotkowanego aluminium, na aluminiowej płycie — brzeg
+zawsze metalowy, niezależnie od maski. Ramka i płyta renderowane w Blenderze (Cycles, anizotropowe aluminium, rysy toczenia
+na pierścieniu), składanie w PIL:
+
+```bash
+L=scripts/studio-grafiki/generatory/logoGry; T=<katalog roboczy>
+nice $B -b --factory-startup -P $L/ramkaAndroid.py -- $T --probki 64 --px 1024     # ramka.png + tlo.png (ok. 1–3 min)
+python3 $L/ikonaAndroid.py $T <podgląd>/android_maski.png                          # assets/android-icon-* + ikona9-android-512.png
+python3 $L/ikonaAndroid.py --proceduralnie <podgląd>.png                           # awaryjnie bez Blendera (numpy)
+```
+
+Zapisuje `assets/android-icon-foreground.png` (pierścień ≈ 60% kadru — strefa bezpieczna 66/108 dp), `android-icon-background.png`
+(płyta), `android-icon-monochrome.png` (pierścień + „9”, ikony tematyczne Androida 13+) i `assets/ikona/ikona9-android-512.png`
+(ikona „maskable” manifestu PWA, pierścień ≈ 80% kadru). `app.json` → `android.adaptiveIcon` wskazuje te pliki.
+`wepnij-ramke` nie nadpisuje już ikon Androida.
