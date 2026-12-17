@@ -13,6 +13,7 @@
 // dane trenera gracza (kariera, gablota, zarząd, kurs) są na czas symulacji zabezpieczone i przywracane.
 import { dalejDzien } from "../dzien";
 import { barazDoRozegrania, nowySezon, przejmijKlub, symulujBarazGracza, wartoscKontraktuTrenera } from "../sezon";
+import { GODZINY_DOSZKALANIA, godzinyDoszkalania, oplataKonferencji, stanLicencji, zaliczDoszkalanie } from "../trenerProfil";
 import { KURSY, nastepnaLicencja, punktyDorobku, tydzienKursu, wymaganaLicencja, type Licencja } from "../licencje";
 import { tabelaLigi } from "../swiat";
 import { STACJE_TV } from "../generatorTransmisji/media";
@@ -31,9 +32,8 @@ export const AKTYWNOSCI: Record<AktywnoscBezPracy, { ikona: string; nazwa: strin
   staz: { ikona: "🧳", nazwa: "Staż w klubie", opis: "Tydzień–trzy przy pierwszym zespole klubu Ekstraklasy albo za granicą. Kosztuje, ale liczy się w dorobku do kursów UEFA." },
   tv: { ikona: "🎙", nazwa: "Ekspert w TV", opis: "Studio po kolejce: honorarium i widoczność. Ostre słowa o czyimś klubie potrafią zamknąć tam drzwi." },
   kadraWoj: { ikona: "🧢", nazwa: "Kadra wojewódzka ZPN", opis: "Konsultacje i turnieje kadr młodzieżowych województwa — skromne pieniądze, kontakt z boiskiem (min. UEFA B)." },
-  doszkalanie: { ikona: "📚", nazwa: "Doszkalanie", opis: "Konferencja szkoleniowa trenerów — przedłuża licencję o 3 lata (opłata z własnej kieszeni)." },
+  doszkalanie: { ikona: "📚", nazwa: "Doszkalanie", opis: "Konferencja szkoleniowa trenerów (3 pkt) — 15 pkt w cyklu licencji przedłuża ją o 3 lata (opłaty z własnej kieszeni)." },
 };
-const KOSZT_DOSZKALANIA: Record<Licencja, number> = { C: 300, B: 500, A: 900, PRO: 1800 };
 
 const r01 = Math.random;
 const pick = <T,>(t: readonly T[]) => t[Math.floor(r01() * t.length)];
@@ -82,7 +82,7 @@ function wpis(s: StanGry, bp: StanBezPracy, ikona: string, tekst: string) {
 
 // ——— symulacja świata bez klubu gracza ———
 const ZABEZP = ["zarzad", "zaufanieKibicow", "powodWolny", "propozycjaTrenera", "ofertyTrenera", "trenerKontraktDo", "trenerPensja", "kursLicencji",
-  "trenerLicencja", "trenerLicencjaOd", "historia", "trenerKariera", "trofeaTrenera", "nagrodyTrenera", "osiagniecia", "dziennik", "cel", "celDlugo", "wyzwanie"] as const;
+  "trenerLicencja", "trenerLicencjaOd", "trenerDoszkalanie", "historia", "trenerKariera", "trofeaTrenera", "nagrodyTrenera", "osiagniecia", "dziennik", "cel", "celDlugo", "wyzwanie"] as const;
 
 /** Jeden tydzień świata (7 dni pętlą dalejDzien). Klub, z którego trener odszedł, prowadzi AI; wiadomości o nim są pomijane. */
 export function tydzienSwiata(s: StanGry): string[] {
@@ -207,8 +207,10 @@ export function ustawPlan(s: StanGry, plan: AktywnoscBezPracy): string | null {
   if (bp.staz && plan !== "staz") return `Trwa staż w ${bp.staz.klub} — jeszcze ${bp.staz.tygodnie} tyg.`;
   if (plan === "kadraWoj" && RANGA_LIC[(s.trenerLicencja ?? "C") as Licencja] < RANGA_LIC.B) return "Konsultacje kadry wojewódzkiej ZPN wymagają licencji min. UEFA B.";
   if (plan === "doszkalanie") {
-    const od = s.trenerLicencjaOd ?? s.sezon; if (od + 3 - s.sezon > 1) return `Licencja ważna do ${od + 3} r. — doszkalanie ma sens w ostatnim roku ważności.`;
-    const koszt = KOSZT_DOSZKALANIA[(s.trenerLicencja ?? "C") as Licencja]; if (bp.portfel < koszt) return `Brakuje ${zl(koszt - bp.portfel)} na opłatę konferencji.`;
+    // ten sam rdzeń co w klubie (trenerProfil.zaliczDoszkalanie): 15 pkt w cyklu licencji, przedłużenie w ostatnim roku
+    const st = stanLicencji(s), h = godzinyDoszkalania(s);
+    if (h >= GODZINY_DOSZKALANIA && st.waznaDo - s.sezon > 1) return `Masz komplet ${h} pkt doszkalania — licencję (ważna do 31.12.${st.waznaDo} r.) przedłużysz w ostatnim roku ważności.`;
+    const koszt = oplataKonferencji((s.trenerLicencja ?? "C") as Licencja); if (bp.portfel < koszt) return `Brakuje ${zl(koszt - bp.portfel)} na opłatę konferencji.`;
   }
   bp.plan = plan; return null;
 }
@@ -266,8 +268,9 @@ export function czekajTydzien(s: StanGry): string[] {
     }
     case "kadraWoj": { const z = 250 + Math.floor(r01() * 350); bp.portfel += z; bp.tygodnieKadry++; K.renomaMod += 0.25; bp.swiezosc = Math.min(100, bp.swiezosc + 5);
       wpis(s, bp, "🧢", `Konsultacja kadry wojewódzkiej (rocznik U-${13 + Math.floor(r01() * 3)}) — ${zl(z)}, kilku chłopaków z talentem.`); break; }
-    case "doszkalanie": { const koszt = KOSZT_DOSZKALANIA[(s.trenerLicencja ?? "C") as Licencja];
-      if (bp.portfel >= koszt) { bp.portfel -= koszt; s.trenerLicencjaOd = s.sezon; wpis(s, bp, "📚", `Konferencja szkoleniowa zaliczona — licencja UEFA ${s.trenerLicencja ?? "C"} przedłużona do ${s.sezon + 3} r. (${zl(koszt)}).`); }
+    case "doszkalanie": { const w: { tekst?: string } = {};
+      const blad = zaliczDoszkalanie(s, "konferencja", { ile: () => bp.portfel, zaplac: (z) => { bp.portfel -= z; } }, w);
+      wpis(s, bp, "📚", blad ?? (w.tekst ?? "Konferencja szkoleniowa zaliczona.").replace(/^🎓\s*/, ""));
       bp.plan = "obserwacje"; break; }
   }
   // kurs licencyjny (z własnych pieniędzy) — tydzień zajęć

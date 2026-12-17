@@ -1553,6 +1553,42 @@ async function sekcjaP12Herby() {
   ok(wlasne.length === 0, `silnik i kariera zawodnika bez własnych kopii plików herbów${wlasne.length ? ": " + wlasne.map((f) => path.basename(f)).join(", ") : ""}`);
 }
 
+// ——— 42. paczka P13 (przepisy): doszkalanie i ważność licencji trenera wg Konwencji Trenerskiej PZPN 2025 — jeden silnik ———
+async function sekcjaP13() {
+  console.log("42. Paczka P13 — doszkalanie trenerów (15 pkt, formy szkoleń, opłaty, ważność do 31.12) — jeden rdzeń dla menedżera, trenera bez pracy i sztabu");
+  const D = await import("../../src/engine/trenerProfil");
+  const { licencjaWygasla } = await import("../../src/engine/licencje");
+  const m = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry, z = JSON.parse(JSON.stringify(swiatZawodnika())) as StanGry;
+  // menedżer (kasa klubu) i trener bez pracy (oszczędności) — ten sam rdzeń zaliczDoszkalanie: te same punkty, ten sam moment przedłużenia
+  const przebieg = (s: StanGry, portfel: boolean) => {
+    s.trenerLicencja = "B"; s.trenerLicencjaOd = s.sezon - 2; s.trenerDoszkalanie = []; s.wiadomosci = [];
+    if (!s.kluby[s.mojKlub]) s.mojKlub = Object.keys(s.kluby).sort()[0];
+    const kasa = { v: 1e6 }; s.kluby[s.mojKlub].kasa = 1e6;
+    const wyn: string[] = [];
+    for (const f of ["kursokonferencja", "konferencja", "warsztaty", "konferencjaOnline", "webinar", "kursokonferencja", "konferencja"] as const) {
+      const b = portfel ? D.zaliczDoszkalanie(s, f, { ile: () => kasa.v, zaplac: (x) => { kasa.v -= x; } }) : D.doszkalanie(s, f);
+      wyn.push(`${f}:${b ?? "ok"}:${D.godzinyDoszkalania(s)}:${s.trenerLicencjaOd}`); s.kolejka++;
+    }
+    return wyn.join("|");
+  };
+  const a = przebieg(m, false), b = przebieg(JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry, true);
+  ok(a === b, "doszkalanie: menedżer (kasa klubu) i trener bez pracy (oszczędności) — identyczny przebieg punktów i przedłużenia");
+  ok(/kursokonferencja:ok:5:/.test(a) && /webinar:ok:/.test(a) && /kursokonferencja:Kursokonferencja PZPN odbywa się raz w sezonie/.test(a) && m.trenerLicencjaOd === m.sezon,
+    `punktacja zał. 4 Konwencji (5/3/2/2/1 pkt), kursokonferencja raz w sezonie, 15 pkt w ostatnim roku → przedłużenie (${a.split("|").map((x) => x.split(":")[2]).join(",")})`);
+  // ważność licencji do 31.12 — ta sama funkcja dla świata menedżera i zawodnika (po przejściu zawodnika na trenera)
+  for (const s of [m, z]) s.trenerLicencjaOd = s.sezon - 4;
+  ok(licencjaWygasla(m) && licencjaWygasla(z), "licencja wygasła (ponad 3 lata) — ta sama funkcja w obu trybach");
+  for (const s of [m, z]) s.trenerLicencjaOd = s.sezon;
+  ok(!licencjaWygasla(m) && !licencjaWygasla(z) && D.trybPrzedluzenia(m) === "zwyczajny", "świeża licencja ważna, przedłużenie w trybie zwyczajnym");
+  // migracja zapisów: dawne konferencje (h = 5, bez formy) liczą się w pełni
+  m.trenerLicencjaOd = m.sezon - 2; m.trenerDoszkalanie = [{ sezon: m.sezon - 1, kolejka: 3, h: 5 }, { sezon: m.sezon, kolejka: 1, h: 5 }];
+  ok(D.godzinyDoszkalania(m) === 10, "zapisy sprzed P13: dawne konferencje 5 + 5 = 10 pkt (żadna godzina nie przepada)");
+  // brak kopii zasad: bezPracy, sztab, kariera zawodnika
+  ok(!/KOSZT_DOSZKALANIA/.test(czytaj("src/engine/karuzelaTrenerska/bezPracy.ts")) && /zaliczDoszkalanie\(/.test(czytaj("src/engine/karuzelaTrenerska/bezPracy.ts")), "trener bez pracy korzysta z rdzenia trenerProfil.zaliczDoszkalanie (bez własnego cennika)");
+  ok(/FORMY_DOSZKALANIA\[/.test(czytaj("src/engine/generatorSztabu/zycie.ts")) && !/\[4, 4, 5, 6, 8\]/.test(czytaj("src/engine/generatorSztabu/zycie.ts")), "sztab: punkty doszkalania z tej samej tabeli (zał. 4 Konwencji)");
+  ok(!KZ.some((f) => /GODZINY_DOSZKALANIA\s*=|FORMY_DOSZKALANIA\s*[:=]/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych zasad doszkalania");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1561,7 +1597,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

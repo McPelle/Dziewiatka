@@ -2,6 +2,7 @@
 // zakłady wewnętrzne („typer o pączki”), rytuały kitmana i „magiczna gąbka”, asystent kuszony przez inny klub,
 // spór lekarza z trenerem o powrót zawodnika, konflikty w sztabie, zadowolenie i odejścia, kontrola licencyjna (kryteria
 // personalne), „trener w protokole”. Deterministycznie z klucza (klub, dzień, kod) — żadnego Math.random().
+import { FORMY_DOSZKALANIA, type FormaDoszkalania } from "../trenerProfil";
 import { Los } from "../generatorSwiata/los";
 import { dzisiaj as dzisNr, etapUrazu, nadajUraz } from "../urazy";
 import type { StanGry, Zawodnik } from "../types";
@@ -277,11 +278,12 @@ function tydzien(s: StanGry, st: StanPersonelu, los: Los): void {
   // zadania: rozmowy z zawodnikami (morale niezadowolonych), porządek w szatni
   const rozm = st.osoby.find((o) => (o.rola === "asystent" || o.rola === "asystent2" || o.rola === "psycholog") && (o.zadanie === "rozmowy" || o.zadanie === "indywidualne"));
   if (rozm) for (const z of kadra) if (z.morale < 45) z.morale = Math.min(100, z.morale + 0.4 + jakosc(rozm) * 0.15);
-  // doszkalanie trenerów: konferencje szkoleniowe ZPN (ok. 3–4 w sezonie)
+  // doszkalanie trenerów: szkolenia uzupełniające ZPN/PZPN — punkty wg Konwencji Trenerskiej PZPN 2025 (zał. 4, ta sama tabela
+  // co u menedżera: trenerProfil.FORMY_DOSZKALANIA); 15 pkt w cyklu → przedłużenie licencji
   for (const c of st.osoby) if (DEF[c.rola].trener && c.licencjaOd != null && (c.kw ?? 0) > 0 /* łowca N18: bez uprawnień — nie ma czego przedłużać */ && new Los("doszk", c.id, s.sezon, s.licznikDni).szansa(0.08)) {
-    const h = new Los("doszk-h", c.id, s.licznikDni).z([4, 4, 5, 6, 8]);
+    const h = FORMY_DOSZKALANIA[new Los("doszk-h", c.id, s.licznikDni).z(["konferencja", "konferencja", "warsztaty", "konferencjaOnline", "webinar", "kursokonferencja"] as FormaDoszkalania[])].pkt;
     c.doszkalanie = (c.doszkalanie ?? 0) + h; k.kasa -= 150 + (6 - k.poziom) * 40;
-    if (c.doszkalanie >= 15 && s.sezon >= (c.licencjaOd ?? s.sezon) + 2) { c.licencjaOd = s.sezon; c.doszkalanie = 0; wpis(s, st, `🪪 ${kto(c)} zaliczył${c.plec === "K" ? "a" : ""} doszkalanie (konferencja szkoleniowa ZPN) — licencja ${nazwaKw(c.rola, c.kw)} przedłużona na 3 lata.`); }
+    if (c.doszkalanie >= 15 && s.sezon >= (c.licencjaOd ?? s.sezon) + 2) { c.licencjaOd = s.sezon; c.doszkalanie = 0; wpis(s, st, `🪪 ${kto(c)} zaliczył${c.plec === "K" ? "a" : ""} doszkalanie (15 pkt szkoleń uzupełniających) — licencja ${nazwaKw(c.rola, c.kw)} przedłużona na 3 lata.`); }
   }
   // asystent kuszony przez inny klub
   if (!st.decyzje.some((d) => d.kod === "kuszenie") && los.szansa(0.04)) {

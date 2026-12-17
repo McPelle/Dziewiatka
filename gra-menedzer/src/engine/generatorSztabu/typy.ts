@@ -62,7 +62,7 @@ export interface CzlonekSztabu {
   atr: Record<string, number>;
   kw: number;                // szczebel kwalifikacji/licencji w drabinie roli
   licencjaOd?: number;       // sezon wydania/przedłużenia licencji (trenerzy — ważna 3 lata)
-  doszkalanie?: number;      // godziny doszkalania w bieżącym cyklu licencji
+  doszkalanie?: number;      // punkty szkoleń uzupełniających w bieżącym cyklu licencji (15 pkt — Konwencja Trenerska PZPN 2025, art. 42)
   kurs?: KursPersonelu;
   pensja: number;            // zł / kolejkę (tydzień)
   forma: FormaUmowy;
