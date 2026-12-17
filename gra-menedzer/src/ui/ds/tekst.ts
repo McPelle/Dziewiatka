@@ -27,3 +27,7 @@ export const miesciSie = (t: string, szer: number, fs: number): boolean => szero
 
 /** Szerokość kolumny nazwy w wierszu kadry na telefonie: ekran − marginesy karty (2×12) − padding sekcji (2×14) − kółko (40) − twarz (50) − OVR (48). */
 export const szerNazwyKadry = (szerEkranu: number): number => szerEkranu - 24 - 28 - 40 - 50 - 48;
+
+/** Tytuł belki ekranu: do 20 znaków TYP.h2 w jednej linii; dłuższy — 17 px i do 2 linii (bez „…” na iPhonie 390 px). */
+export const stylTytuluBelki = (t: string): { linie: number; styl: { fontSize: number; lineHeight: number } | null } =>
+  (t.length <= 20 ? { linie: 1, styl: null } : { linie: 2, styl: { fontSize: 17, lineHeight: 21 } });

@@ -17,8 +17,8 @@ const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 
 export interface BarwyBelki { tlo: string; akcent: string; akcent2?: string }
 const GRA: BarwyBelki = { tlo: "#0d1a2b", akcent: "#ffce47", akcent2: "#f4f7fb" };
-/** Tytuł belki: do 20 znaków TYP.h2 w jednej linii; dłuższy — 17 px i do 2 linii (bez „…” na iPhonie 390 px). */
-export const stylTytuluBelki = (t: string): { linie: number; styl: object | null } => (t.length <= 20 ? { linie: 1, styl: null } : { linie: 2, styl: { fontSize: 17, lineHeight: 21 } });
+import { stylTytuluBelki } from "./tekst";
+export { stylTytuluBelki };
 
 /** Belka ekranu „pełnej strony” (poza karierą). `znak` domyślnie tarcza gry; `ikona` — emoji z mapy Ikona → ikona wektorowa. */
 export const BelkaEkranu = memo(function BelkaEkranu({ tytul, nadtytul = "Dziewiątka", podtytul, ikona, znak, prawy, onWstecz, barwy = GRA, wewnatrz, tlo }: {

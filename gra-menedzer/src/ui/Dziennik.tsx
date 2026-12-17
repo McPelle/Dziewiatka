@@ -1,5 +1,6 @@
 // Dziennik kariery trenera — oś czasu kluczowych momentów (dane: src/engine/dziennik.ts).
 import { ArkuszEkranu } from "./ds/arkusz";
+import { pozycjeOsi, type PozycjaOsi } from "./dziennikPozycje"; // P10: oś czasu jako płaska lista (lista wirtualna)
 import { ODST } from "./ds/tokeny";
 import { useEffect, useMemo, useState } from "react";
 import { odm } from "../engine/losuj";
@@ -57,18 +58,6 @@ function WierszMomentu({ m, ostatni, i = 0 }: { m: MomentKariery; ostatni: boole
   );
 }
 
-/** P10: oś czasu jako płaska lista (nagłówek sezonu + momenty) — ta sama dla OsCzasu i wirtualnej listy dziennika. */
-type PozycjaOsi = { t: "sezon"; sezon: number; ile: number } | { t: "moment"; m: MomentKariery; i: number; ostatni: boolean };
-export function pozycjeOsi(momenty: MomentKariery[]): PozycjaOsi[] {
-  const m = new Map<number, MomentKariery[]>();
-  for (const x of momenty) m.set(x.sezon, [...(m.get(x.sezon) ?? []), x]);
-  const wyn: PozycjaOsi[] = [];
-  for (const [sezon, lista] of [...m.entries()].sort((a, b) => b[0] - a[0])) { // najnowszy sezon na górze
-    wyn.push({ t: "sezon", sezon, ile: lista.length });
-    lista.forEach((x, i) => wyn.push({ t: "moment", m: x, i, ostatni: i === lista.length - 1 }));
-  }
-  return wyn;
-}
 const PozycjaOsiWiersz = ({ p }: { p: PozycjaOsi }) => p.t === "sezon"
   ? <TytulSekcji wKarcie tytul={`Sezon ${sezTxt(p.sezon)}`} licznik={odm(p.ile, "wpis", "wpisy", "wpisów")} styl={{ marginBottom: 10, marginTop: ODST.m }} />
   : <WierszMomentu m={p.m} i={p.i} ostatni={p.ostatni} />;
