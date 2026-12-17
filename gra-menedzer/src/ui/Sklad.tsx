@@ -26,7 +26,6 @@ import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 import { etapUrazu } from "../engine/urazy";
 import { TwarzZawodnika } from "./Twarz";
 import { CZCIONKA, K, KOLOR_POZ, st } from "./styl";
-import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
 import { kolorOceny, OcenaOVR, PlakietkaPoz, PustyStan, Sekcja, Zakladki } from "./komponenty";
 import { NaglowekZakladki } from "./ds/ekrany";
@@ -41,6 +40,7 @@ import { imieINazwisko } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
 import { TRYBY, zastosujTryb } from "../engine/generatorTaktyki"; // tryby asystenta AUTO
 import { TrybyAsystenta } from "./taktyka/TrybyAsystenta";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 
 export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
@@ -277,11 +277,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={odswiez} />
       <Akademia s={s} widoczny={akademia} onClose={() => setAkademia(false)} odswiez={odswiez} />
       <Trening s={s} widoczny={trening} onClose={() => setTrening(false)} odswiez={odswiez} otworzProfil={(id) => { setTrening(false); setProfil(id); }} />
-      <Modal visible={!!sfg} transparent animationType="slide" onRequestClose={() => setSfg(null)}>
-        <View style={st.zaslona}>
-          <View style={[st.arkusz, { maxHeight: "80%" }]}>
-            <ScrollView contentContainerStyle={{ padding: 18 }}>
-              <NaglowekArkusza ikona="🎯" nadtytul="Stałe fragmenty gry" tytul={`Wykonawca: ${sfg === "karne" ? "rzuty karne" : sfg === "wolne" ? "rzuty wolne" : "rzuty rożne"}`} onZamknij={() => setSfg(null)} />
+      <ArkuszEkranu widoczny={!!sfg} onZamknij={() => setSfg(null)} wys="80%" kolumny={false} ikona="🎯" nadtytul="Stałe fragmenty gry" tytul={`Wykonawca: ${sfg === "karne" ? "rzuty karne" : sfg === "wolne" ? "rzuty wolne" : "rzuty rożne"}`}>
               <Pressable style={[st.przyciskMaly, { alignItems: "center", marginVertical: 8, borderColor: M.akcent }]} onPress={() => { if (sfg) ustawWykonawca(s, sfg, null); setSfg(null); odswiez(); }}>
                 <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Auto (najlepszy dostępny)</Text>
               </Pressable>
@@ -302,10 +298,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
               <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12 }]} onPress={() => setSfg(null)}>
                 <Text style={st.przyciskTekst}>Zamknij</Text>
               </Pressable>
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+      </ArkuszEkranu>
     </ScrollView>
   );
 }

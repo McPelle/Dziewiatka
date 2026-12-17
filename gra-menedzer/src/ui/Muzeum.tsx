@@ -4,7 +4,7 @@ import { TekstZIkona } from "./Ikona";
 import { StrojSvg } from "./StrojSvg";
 import { useEffect, useState } from "react";
 import { odm } from "../engine/losuj";
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { aktualizujKronike } from "../engine/dziennik";
 import { legendyKlubu, mozeZastrzec, muzeumOdczyt, sezonyKlubu, trofeaKlubu, zastrzezNumer, type LegendaKlubu } from "../engine/muzeum";
 import { zdjeciaDruzyny } from "../engine/zdjeciaDruzyny";
@@ -27,6 +27,7 @@ import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { osobaWEpoce } from "../engine/generatorStarzenia";
 import type { RolaOsoby } from "../engine/dna";
 import { PrzyciskZamknij } from "./ds/zamknij";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
@@ -105,10 +106,9 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
   const rekordy = klub.id === s.mojKlub ? s.rekordy : undefined;
 
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} wys="94%" kolumny={false} nakladki={<>
+      <GaleriaZdjec s={s} widoczny={galeria} onClose={() => setGaleria(false)} odswiez={tik} klubId={klub.id} />
+    </>} ikona="🏛" nadtytul={klub.nazwa} tytul="Muzeum klubu">
             {/* nagłówek w barwach klubu */}
             <View style={{ borderRadius: 14, padding: 14, backgroundColor: kol1, borderWidth: 2, borderColor: kol2, flexDirection: "row", alignItems: "center", gap: 12 }}>
               <Herb klub={klub} rozmiar={58} />
@@ -250,10 +250,6 @@ export function Muzeum({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>
               <Text style={st.przyciskTekst}>Zamknij</Text>
             </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-      <GaleriaZdjec s={s} widoczny={galeria} onClose={() => setGaleria(false)} odswiez={tik} klubId={klub.id} />
-    </Modal>
+    </ArkuszEkranu>
   );
 }

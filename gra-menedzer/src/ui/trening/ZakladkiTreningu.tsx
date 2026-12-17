@@ -2,7 +2,7 @@
 // otwarty trening), monitoring obciążeń (ACWR, wellness, sen, wykresy), raporty asystenta, indywidualizacja (plany na
 // umiejętność, mentorzy) i podgląd zawodnika, metodyka szkolenia młodzieży PZPN.
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { StanGry, Zawodnik } from "../../engine/types";
 import { planTygodnia, fmtData, type Dzien } from "../../engine/dzien";
 import { rytmTygodnia, szczebelPoziomu } from "../../engine/generatorTreningu/plan";
@@ -23,6 +23,7 @@ import { PustyStan, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { Ikona } from "../Ikona";
 import { TwarzZawodnika } from "../Twarz";
 import { imieINazwisko } from "../../engine/odmiana";
+import { ArkuszEkranu } from "../ds/arkusz";
 
 const pl = (x: number, d = 1) => x.toFixed(d).replace(".", ",");
 const kolorStrefy = (x: number) => { const k = strefaAcwr(x).kod; return k === "ok" ? K.zielony : k === "nisko" ? K.niebieski : k === "uwaga" ? M.akcent : K.czerwony; };
@@ -362,10 +363,7 @@ export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s
   const akt = grupy.find((g) => g.k === grupa) ?? grupy[0];
   const ust = (k: CelTreningu | null) => { setKom(ustawPlanIndywidualny(s, z.id, k) ?? (k ? `Plan: ${nazwaCelu(k).toLowerCase()} — ${opisPlanu(k, z.poz === "BR")}.` : "Plan zakończony.")); odswiez(); };
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 28 }}>
+    <ArkuszEkranu widoczny={true} onZamknij={onClose} wys="92%" kolumny={false} ikona="🏋" nadtytul="Trening indywidualny" tytul={`${z.imie} ${z.nazwisko}`}>
             <View style={[st.wiersz, { gap: 10 }]}>
               <TwarzZawodnika s={s} z={z} rozmiar={52} />
               <View style={{ flex: 1 }}>
@@ -419,10 +417,7 @@ export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s
               {otworzProfil ? <Pressable style={[st.przyciskMaly, { flex: 1 }]} onPress={() => otworzProfil(z.id)}><Text style={st.przyciskMalyTekst}>Profil zawodnika</Text></Pressable> : null}
               <Pressable style={[st.przycisk, { flex: 1, marginHorizontal: 0 }]} onPress={onClose}><Text style={st.przyciskTekst}>Zamknij</Text></Pressable>
             </View>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }
 

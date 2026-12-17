@@ -28,8 +28,11 @@ export { DostawcaArkusza, useWArkuszu };
 export interface ListaArkusza { dane: readonly unknown[]; render: (w: never, i: number) => ReactElement | null; klucz: (w: never, i: number) => string }
 export interface ZakladkiArkusza<T extends string> { opcje: [T, string][]; wartosc: T; na: (v: T) => void; ikony?: Partial<Record<T, string>> }
 
-export function ArkuszEkranu<T extends string = string>({ widoczny, onZamknij, ikona, nadtytul, tytul, podtytul, prawy, liczby, tytulLiczb, zakladki, kolumny = true, stopka, nakladki, lista, children, wys = "92%" }: {
-  widoczny: boolean; onZamknij: () => void; ikona?: string; nadtytul?: string; tytul: string; podtytul?: ReactNode; prawy?: ReactNode;
+export function ArkuszEkranu<T extends string = string>({ widoczny, onZamknij, ikona, nadtytul, tytul, podtytul, prawy, liczby, tytulLiczb, zakladki, kolumny = true, stopka, nakladki, lista, children, wys = "92%", naglowek, podNaglowkiem, wejscie = "slide" }: {
+  widoczny: boolean; onZamknij: () => void; ikona?: string; nadtytul?: string; tytul?: string;
+  /** własny pasek z ds zamiast NaglowekArkusza (PasekArkusza w barwach klubu/pozycji — profil zawodnika, widok klubu) */ naglowek?: ReactNode;
+  /** stały wiersz pod nagłówkiem/zakładkami (filtry, przełącznik miesięcy) — nie przewija się z treścią */ podNaglowkiem?: ReactNode;
+  /** wejście arkusza: wjazd od dołu albo przenikanie (raporty po meczu) */ wejscie?: "slide" | "fade"; podtytul?: ReactNode; prawy?: ReactNode;
   /** pasek 2–4 liczb pod nagłówkiem (stan konta, poziom akademii…) */ liczby?: StatNaglowka[]; tytulLiczb?: string;
   /** zakładki widoków arkusza — jeden rząd nad treścią */ zakladki?: ZakladkiArkusza<T>;
   /** tablet/komputer: karty treści w dwóch kolumnach (false — zawsze jedna, np. formularz krok po kroku) */ kolumny?: boolean;
@@ -43,13 +46,15 @@ export function ArkuszEkranu<T extends string = string>({ widoczny, onZamknij, i
   const maks = szerokoscArkusza(u, n);
   return (
     // „ogranicz ruch” (systemowe): arkusz pojawia się bez wjazdu od dołu
-    <Modal visible={widoczny} transparent animationType={ograniczRuch() ? "none" : "slide"} onRequestClose={onZamknij}>
+    <Modal visible={widoczny} transparent animationType={ograniczRuch() ? "none" : wejscie} onRequestClose={onZamknij}>
       <View style={st.zaslona}>
         <View style={[st.arkusz, lista || zakladki ? { height: wys } : { maxHeight: wys }, WEB && maks ? ({ maxWidth: maks } as object) : null]}>
-          <View style={{ paddingHorizontal: ODST.l + 2, paddingTop: ODST.l + 2 }}>
-            <NaglowekArkusza ikona={ikona} nadtytul={nadtytul} tytul={tytul} podtytul={podtytul} prawy={prawy} onZamknij={onZamknij} />
+          {naglowek}
+          <View style={{ paddingHorizontal: ODST.l + 2, paddingTop: naglowek ? 0 : ODST.l + 2 }}>
+            {naglowek ? null : <NaglowekArkusza ikona={ikona} nadtytul={nadtytul} tytul={tytul ?? ""} podtytul={podtytul} prawy={prawy} onZamknij={onZamknij} />}
             {liczby?.length ? <PasekLiczb wKarcie tytul={tytulLiczb} styl={{ marginTop: 0 }} statystyki={liczby} /> : null}
             {zakladki ? <Zakladki opcje={zakladki.opcje} wartosc={zakladki.wartosc} na={zakladki.na} ikony={zakladki.ikony} styl={{ marginHorizontal: 0, marginTop: liczby?.length ? ODST.s : 0, marginBottom: ODST.xs }} /> : null}
+            {podNaglowkiem}
           </View>
           {lista ? (
             <DostawcaArkusza value>

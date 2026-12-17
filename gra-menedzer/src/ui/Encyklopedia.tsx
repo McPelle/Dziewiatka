@@ -2,12 +2,12 @@
 // kluby, legendy, stadiony, PZPN, ciekawostki. Zakładki + wyszukiwarka + zwijane sekcje. Źródła zostają w danych
 // (pola zrodlo/zrodla) — gracz ich nie widzi; teksty z danych przechodzą przez bezZrodel (bez przypisów i „wg …”).
 import { useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { ENCYKLOPEDIA } from "../data/encyklopedia";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
 import { bezZrodel } from "../engine/bezZrodel";
-import { NaglowekArkusza } from "./ds/naglowki";
+import { ArkuszEkranu } from "./ds/arkusz";
 import { ChipIkony } from "./ds/ekranyGry";
 import { DOTYK } from "./ds/tokeny";
 import { rozdzielEmoji } from "./Ikona";
@@ -109,16 +109,10 @@ export function Encyklopedia({ widoczny, onClose }: { widoczny: boolean; onClose
   const meta = ENCYKLOPEDIA.meta as { tytul: string; stanNa: string; opis: string };
   const trafienia = useMemo(() => (q.length >= 3 ? ZAKLADKI.filter(([k]) => pasuje(ENCYKLOPEDIA[k], q)).map(([k]) => k) : []), [q]);
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 16 }} stickyHeaderIndices={[1]}>
-            <View>
-              {/* nagłówek arkusza (ds/naglowki): wiodące emoji tytułu z danych → ikona wektorowa w kafelku, ✕ 44 px */}
-              <NaglowekArkusza ikona={rozdzielEmoji(meta.tytul)[0] ?? "📚"} nadtytul="Rozgrywki" tytul={rozdzielEmoji(meta.tytul)[1]} onZamknij={onClose}
-                podtytul={`Historia polskiej piłki w pigułce: mistrzowie, puchary, rekordy, reprezentacja, kluby i legendy. Stan na ${meta.stanNa}.`} />
-            </View>
-            <View style={{ backgroundColor: K.tlo ?? "#0d1117", paddingBottom: 6 }}>
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} kolumny={false} ikona={rozdzielEmoji(meta.tytul)[0] ?? "📚"} nadtytul="Rozgrywki" tytul={rozdzielEmoji(meta.tytul)[1]}
+      podtytul={`Historia polskiej piłki w pigułce: mistrzowie, puchary, rekordy, reprezentacja, kluby i legendy. Stan na ${meta.stanNa}.`}
+      podNaglowkiem={
+            <View style={{ paddingBottom: 6 }}>
               <TextInput value={q} onChangeText={setQ} placeholder="Szukaj: klub, piłkarz, sezon, stadion…" placeholderTextColor={K.szary}
                 style={[st.input, { paddingVertical: 10, marginBottom: 6 }]} />
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -132,6 +126,7 @@ export function Encyklopedia({ widoczny, onClose }: { widoczny: boolean; onClose
                 </View>
               </ScrollView>
             </View>
+      }>
             <View style={[st.karta, { marginHorizontal: 0, marginTop: 6 }]}>
               <Sekcja key={tab + q} nazwa={tab} v={ENCYKLOPEDIA[tab]} q={q.length >= 2 ? q : ""} gl={0} />
               {q.length >= 2 && !pasuje(ENCYKLOPEDIA[tab], q) && <Text style={st.maly}>W tej zakładce brak „{q}”.{trafienia.length ? ` Zobacz zakładki oznaczone •.` : ""}</Text>}
@@ -139,9 +134,6 @@ export function Encyklopedia({ widoczny, onClose }: { widoczny: boolean; onClose
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 10 }]} onPress={onClose}>
               <Text style={st.przyciskTekst}>Zamknij</Text>
             </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }

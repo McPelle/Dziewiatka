@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { dzisiaj } from "../engine/dzien";
 import { dataOkresu } from "../engine/okres";
 import type { StanGry } from "../engine/types";
@@ -11,6 +11,7 @@ import { KATALOG, planNa } from "../engine/planDnia";
 import { poraRoku } from "../engine/generatorZywegoSwiata/pora";
 import { zdarzeniaKalendarza, kluczKalendarza, przesunMiesiac, type WpisKalendarza } from "./kalendarzZdarzenia";
 import type { PerspektywaZawodnika } from "./perspektywaKalendarza";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const MIES = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 const klucz = kluczKalendarza;
@@ -40,10 +41,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez, zawodnik }: { 
     return m === 6 || m === 7 || (m === 8 && (!zaw || dz <= 8)) || m === 0 || m === 1 || (m === 2 && (!zaw || dz <= 15)) || (!zaw && m === 3 && dz <= 10);
   };
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 28 }}>
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} wys="92%" kolumny={false} ikona="📅" nadtytul="Kalendarz" tytul={widokRoku ? `Rok ${mies.getFullYear()}` : `${MIES[mies.getMonth()]} ${mies.getFullYear()}`}>
             <View style={[st.wiersz, { justifyContent: "space-between", marginBottom: 8, gap: 4 }]}>
               <Pressable onPress={() => zmien(-12)} style={[st.przyciskMaly, st.przyciskIkona]}><Text style={[st.przyciskMalyTekst, { fontSize: 18 }]}>«</Text></Pressable>
               {!widokRoku && <Pressable onPress={() => zmien(-1)} style={[st.przyciskMaly, st.przyciskIkona]}><Text style={[st.przyciskMalyTekst, { fontSize: 18 }]}>‹</Text></Pressable>}
@@ -105,10 +103,7 @@ export function KalendarzMiesiac({ s, widoczny, onClose, odswiez, zawodnik }: { 
               zablokowany={karta ? ((zdarzenia.get(klucz(karta)) ?? []).some((w) => w.ikona === "🏟" || w.ikona === "🚌") ? "Dzień meczu ligowego — zajęcia ustala sztab (rozruch i mecz)." : blokadaOkresu(s, karta, !!zawodnik)) : null}
               onClose={() => setKarta(null)} odswiez={() => { setW((x) => x + 1); odswiez?.(); }} zawodnik={zawodnik} />
             <KartaMeczu s={s} mecz={meczK} onClose={() => setMeczK(null)} />
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }
 

@@ -1,14 +1,14 @@
 // Hierarchia kapitanów klubu gracza (kapitan, wicekapitan, 3. kapitan) — wybór w ekranie składu (engine/kapitanowie).
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { hierarchiaKapitanow, NAZWA_ROLI, ocenaKapitanska, rankingKapitanski, ROLI_DOP, ustawKapitana, type RolaKapitana } from "../engine/kapitanowie";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
-import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
 import { imieINazwisko } from "../engine/odmiana";
 import { oznaczRecznyWyborKapitana, wyboryKapitana } from "../engine/szatnia"; // 2.0.1: głosowanie w szatni (to samo co u trenera AI w karierze zawodnika)
 import { komunikat } from "./okna";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [rola, setRola] = useState<RolaKapitana | null>(null);
@@ -38,11 +38,7 @@ export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => vo
         <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>🗳 Głosowanie w szatni</Text>
       </Pressable>
       <Text style={[st.maly, { marginTop: 2, fontSize: 11 }]}>Opaskę w meczu nosi najwyższy w hierarchii zawodnik na boisku — po zmianie lub czerwonej kartce przechodzi na następnego.</Text>
-      <Modal visible={rola !== null} transparent animationType="slide" onRequestClose={() => setRola(null)}>
-        <View style={st.zaslona}>
-          <View style={[st.arkusz, { maxHeight: "80%" }]}>
-            <ScrollView contentContainerStyle={{ padding: 18 }}>
-              <NaglowekArkusza ikona="👕" nadtytul="Opaska kapitana" tytul={`Wybierz ${rola !== null ? ROLI_DOP[rola] : ""}`} onZamknij={() => setRola(null)} />
+      <ArkuszEkranu widoczny={rola !== null} onZamknij={() => setRola(null)} wys="80%" kolumny={false} ikona="👕" nadtytul="Opaska kapitana" tytul={`Wybierz ${rola !== null ? ROLI_DOP[rola] : ""}`}>
               <Pressable style={[st.przyciskMaly, { alignItems: "center", marginVertical: 8, borderColor: M.akcent }]} onPress={() => { if (rola !== null) ustawKapitana(s, klub, rola, null); setRola(null); odswiez(); }}>
                 <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>Auto (wybór sztabu)</Text>
               </Pressable>
@@ -58,10 +54,7 @@ export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => vo
               <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12 }]} onPress={() => setRola(null)}>
                 <Text style={st.przyciskTekst}>Zamknij</Text>
               </Pressable>
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+      </ArkuszEkranu>
     </View>
   );
 }

@@ -1,14 +1,14 @@
 // Przewijanie kalendarza o wiele dni naraz (obok „Dalej” dzień po dniu): szybkie skoki, wybór dnia,
 // automatyczne mecze albo stop w dniu meczu, inteligentne zatrzymanie na ważnych wydarzeniach i podsumowanie przewiniętych dni.
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { dataBiezaca, dniDoMeczu, DOMYSLNE_PRZEWIJANIE, fmtData, przewin, type OpcjePrzewijania, type WynikPrzewijania } from "../engine/dzien";
 import { dniRazem } from "../engine/okres";
 import type { StanGry } from "../engine/types";
-import { CZCIONKA, K, st } from "./styl";
+import { K, st } from "./styl";
 import { M } from "./motyw";
-import { PrzyciskZamknij } from "./ds/zamknij";
 import { odm } from "../engine/losuj";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const SKOKI: [number, string][] = [[1, "1 dzień"], [2, "2 dni"], [3, "3 dni"], [5, "5 dni"], [7, "Tydzień"], [14, "2 tygodnie"], [30, "Miesiąc"]];
 const NAZWY_DNI = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];
@@ -52,14 +52,7 @@ function Przewijanie({ s, onClose, odswiez, onMecz }: { s: StanGry; onClose: () 
   );
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }}>
-            <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-              <Text style={{ color: M.akcent, fontWeight: "900", fontSize: 18, fontFamily: CZCIONKA }}>⏩ Przewiń kalendarz</Text>
-              <PrzyciskZamknij onPress={onClose} />
-            </View>
+    <ArkuszEkranu widoczny={true} onZamknij={onClose} wys="92%" kolumny={false} ikona="⏩" nadtytul="Kalendarz" tytul="Przewiń kalendarz">
             <Text style={[st.maly, { marginTop: 2 }]}>Dziś: {NAZWY_DNI[dzis.getDay()]} {fmtData(dzis)}. Każdy dzień wykonuje się normalnie (treningi z planu, regeneracja, negocjacje, budowy) — tylko szybciej.</Text>
 
             {wynik ? (
@@ -117,9 +110,6 @@ function Przewijanie({ s, onClose, odswiez, onMecz }: { s: StanGry; onClose: () 
                 <Text style={[st.maly, { marginTop: 6, textAlign: "center" }]}>„Dalej” na pulpicie nadal przesuwa dzień po dniu.</Text>
               </>
             )}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }

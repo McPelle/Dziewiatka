@@ -10,7 +10,7 @@ import { dorobekSpozaKlubu, statyKlubowe } from "../engine/statyKlubowe";
 import { AkcjeTransferowe } from "./rynekTransferowy/AkcjeTransferowe";
 import { latDoKonca } from "../engine/sezon";
 import { useState } from "react";
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { liczba, dec, zl, sezonTxt } from "./format";
 import { potwierdz } from "./okna";
 import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU } from "../engine/swiat";
@@ -58,6 +58,7 @@ import { HistoriaKariery, KarieraReprezentacyjna } from "./HistoriaKariery";
 import { zgrupowanieTeraz } from "../engine/reprezentacjeKlubu"; // paczka 3: bieżące powołanie (wszystkie federacje)
 import { BudowaInfo, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika, nadwaga } from "../engine/budowaGra";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 import { StatystykiZawodnika } from "./statystykiLigowe/StatystykiZawodnika"; // punkty 34–35: minuty, oceny, forma
 import { PlanRozwojuKarta } from "./statystykiLigowe/PlanRozwoju"; // punkt 42
@@ -271,15 +272,13 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
   const moraleKolor = !z ? K.tekst : z.morale > 65 ? K.zielony : z.morale > 35 ? K.akcent : K.czerwony;
 
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "88%" }]}>
-          {/* pasek arkusza (ds): uchwyt, klub i pozycja wersalikami, zamknięcie ✕ 44 px — zawsze widoczny nad przewijaną treścią */}
-          {z && (
-            <PasekArkusza nadtytul={`Profil${z.klubId && s.kluby[z.klubId] ? ` · ${s.kluby[z.klubId].nazwa}` : " zawodnika · bez klubu"}`} kolor={KOLOR_POZ[z.poz]} onZamknij={onClose} etykieta="Zamknij profil" />
-          )}
-          {z && (
-            <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 18 }}>
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} wys="88%" kolumny={false}
+      naglowek={z ? <PasekArkusza nadtytul={`Profil${z.klubId && s.kluby[z.klubId] ? ` · ${s.kluby[z.klubId].nazwa}` : " zawodnika · bez klubu"}`} kolor={KOLOR_POZ[z.poz]} onZamknij={onClose} etykieta="Zamknij profil" /> : undefined}
+      nakladki={<>
+        <EdytorZawodnika s={s} zawodnikId={edycja ? zawodnikId : null} onClose={() => setEdycja(false)} odswiez={odswiez} />
+        <Rozmowa s={s} z={z} widoczny={rozmowa} onClose={() => setRozmowa(false)} odswiez={odswiez} />
+      </>}>
+      {z && (<>
               {/* nagłówek profilu (studio graficzne): duży portret w obręczy w barwach klubu, nazwisko, pozycja i OVR obok,
                   szczegóły (urodzenie, język, cechy) na pełnej szerokości karty — bez ściśniętej kolumny tekstu */}
               <View style={[{ padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", overflow: "hidden" },
@@ -585,12 +584,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 14 }]} onPress={onClose}>
                 <Text style={st.przyciskTekst}>Zamknij</Text>
               </Pressable>
-            </ScrollView>
-          )}
-        </View>
-      </View>
-      <EdytorZawodnika s={s} zawodnikId={edycja ? zawodnikId : null} onClose={() => setEdycja(false)} odswiez={odswiez} />
-      <Rozmowa s={s} z={z} widoczny={rozmowa} onClose={() => setRozmowa(false)} odswiez={odswiez} />
-    </Modal>
+      </>)}
+    </ArkuszEkranu>
   );
 }

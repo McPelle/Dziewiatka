@@ -2,7 +2,7 @@ import { wiadomosc } from "../engine/sezon";
 import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
 import { dopKlubu, narzKlubu, zKlubem } from "../engine/odmiana";
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { Herb } from "./Herb";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
 import { fmtData } from "../engine/dzien";
@@ -10,13 +10,13 @@ import { rywaleSparingowi, zaplanujSparing } from "../engine/okres";
 import { FOKUSY, INTENSYWNOSCI, KATALOG, opisAkt, planNa, powielTygodniowo, propozycjaSparingu, zaplanuj, type Aktywnosc, type RodzajAkt } from "../engine/planDnia";
 import type { Intensywnosc, StanGry, Trening } from "../engine/types";
 import { K, st } from "./styl";
-import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
 import { zl } from "./format";
 import { ZaproszeniaSparingu } from "./ZaproszeniaSparingu";
 import { odlegloscDrogowa } from "../data/miasta";
 import type { PerspektywaZawodnika } from "./perspektywaKalendarza";
 import { pogodaDniaKlubu } from "../engine/pogoda/index";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 /** Karta dnia (jak w Football Managerze): co się dzieje danego dnia i planowanie zajęć drużyny. W karierze zawodnika
  *  (`zawodnik`) ta sama karta: plan drużyny tylko do wglądu (ustala trener), a pod nim zajęcia dodatkowe zawodnika. */
@@ -44,11 +44,7 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
     } const b = zaplanuj(s, data, a, dzis); setKom(b ?? (a ? `Zaplanowano: ${opisAkt(a)}` : "Plan usunięty — dzień wg domyślnego rozkładu.")); setRodzaj(null); odswiez(); };
   const DZ = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
   return (
-    <Modal visible={!!data} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "90%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }}>
-            <NaglowekArkusza ikona="📅" nadtytul={DZ[data.getDay()]} tytul={fmtData(data)} onZamknij={onClose} />
+    <ArkuszEkranu widoczny={!!data} onZamknij={onClose} wys="90%" kolumny={false} ikona="📅" nadtytul={DZ[data.getDay()]} tytul={fmtData(data)}>
             <View style={[st.karta, { marginHorizontal: 0, marginTop: 10 }]}>
               <Text style={st.naglowek}>W tym dniu</Text>
               {(() => { try { const p = pogodaDniaKlubu(s, s.mojKlub, data); return <Text style={[st.maly, { marginBottom: 2 }]}>{p.ikona} {p.tMin}…{p.tMax}°C, {p.nazwa}</Text>; } catch { return null; } })()}
@@ -136,9 +132,6 @@ export function KartaDnia({ s, data, wydarzenia, dzis, zablokowany, onClose, ods
             )}
             {kom && <Text style={[st.maly, { color: M.akcent, marginTop: 8 }]}>{kom}</Text>}
             <Pressable style={st.przycisk} onPress={() => { setKom(null); setRodzaj(null); onClose(); }}><Text style={st.przyciskTekst}>Zamknij</Text></Pressable>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }

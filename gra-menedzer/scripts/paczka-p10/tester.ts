@@ -29,14 +29,19 @@ async function main() {
   const ark = czytaj("src/ui/ds/arkusz.tsx");
   ok(/<NaglowekArkusza /.test(ark) && /<PasekLiczb /.test(ark) && /<Zakladki /.test(ark) && ark.indexOf("<Zakladki ") < ark.indexOf("<ScrollView"), "ArkuszEkranu: nagłówek, liczby i zakładki NAD przewijaną treścią (zawsze pod palcem)");
   ok(/<DostawcaArkusza value>/.test(ark) && /useWArkuszu\(\)/.test(czytaj("src/ui/komponenty.tsx")) && /wArkuszu && \{ marginHorizontal: 0 \}/.test(czytaj("src/ui/komponenty.tsx")), "karty sekcji w arkuszu bez własnych marginesów (koniec „karty w karcie”) — kontekst WArkuszu → Sekcja");
-  ok(/ograniczRuch\(\) \? "none" : "slide"/.test(ark) && /anim\("wejscie"/.test(ark), "arkusz: wejście treści przy zmianie zakładki; „ogranicz ruch” → bez wjazdu od dołu");
+  ok(/ograniczRuch\(\) \? "none" : wejscie/.test(ark) && /anim\("wejscie"/.test(ark), "arkusz: wejście treści przy zmianie zakładki; „ogranicz ruch” → bez wjazdu od dołu");
   const migr = ["Finanse", "Akademia", "Trening", "Sztab", "Dziennik"];
   for (const e of migr) {
     const k = czytaj(`src/ui/${e}.tsx`);
     ok(/<ArkuszEkranu /.test(k) && !/st\.zaslona|st\.arkusz|<NaglowekArkusza /.test(k), `${e}: wspólny ArkuszEkranu (bez własnego Modal/zasłony/nagłówka)`);
   }
-  const reczne = pliki(path.join(GRA, "src/ui")).filter((f) => /st\.arkusz\b/.test(fs.readFileSync(f, "utf8"))).length;
-  ok(reczne <= 30, `arkusze składane ręcznie: ${reczne} plików (przed P10: 34) — reszta do przeniesienia w kolejnych łatkach`);
+  // runda 2: wszystkie okna na ArkuszEkranu; wyjątki: sam ArkuszEkranu, konferencja i rozmowa (moduły głosu/mimiki — poza P10)
+  const WYJATKI = ["ds/arkusz.tsx", "Konferencja.tsx", "Rozmowa.tsx"];
+  const reczne = pliki(path.join(GRA, "src/ui")).filter((f) => /st\.arkusz\b/.test(fs.readFileSync(f, "utf8"))).map((f) => path.relative(path.join(GRA, "src/ui"), f));
+  const poza = reczne.filter((f) => !WYJATKI.includes(f));
+  ok(!poza.length, `arkusze składane ręcznie: ${poza.length} poza wyjątkami (przed P10: 34)${poza.length ? " — " + poza.join(", ") : ""}`);
+  const naArkuszu = pliki(path.join(GRA, "src/ui")).filter((f) => /<ArkuszEkranu\b/.test(fs.readFileSync(f, "utf8")) && !f.endsWith("ds/arkusz.tsx")).length;
+  ok(naArkuszu >= 32, `okna na wspólnym ArkuszEkranu: ${naArkuszu} plików`);
   const akad = czytaj("src/ui/Akademia.tsx");
   ok(!/flexWrap: "wrap", gap: 6, marginTop: 10 \}\]\}>\s*\{WIDOKI\.map/.test(akad) && /zakladki=\{\{ opcje: WIDOKI/.test(akad), "Akademia: 9 widoków w jednym rzędzie zakładek (było: 3 rzędy zawijanych chipów)");
   const { trybZakladek } = await import("../../src/ui/zakladkiUklad");

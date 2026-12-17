@@ -4,7 +4,7 @@
 // zasady. Logika: engine/sklepKibica.
 import { TekstZIkona } from "../Ikona";
 import { useMemo, useState } from "react";
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import {
   KAMPANIE, KOLEJNOSC_KATEGORII, NAZWY_KATEGORII, KOSZT_ONLINE_START, kosztLicencjiLigi, kosztMaskotki, kosztZnakuTowarowego, konkursNaSzalik, kupLicencjeLigi,
@@ -20,7 +20,7 @@ import { Miniatura } from "./Miniatura";
 import { SzalikPodglad } from "../Sklep";
 import { barwyKlubu } from "../barwy";
 import { imieINazwisko } from "../../engine/odmiana";
-import { PrzyciskZamknij } from "../ds/zamknij";
+import { ArkuszEkranu } from "../ds/arkusz";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 type Zakl = "przeglad" | "towar" | "akcje" | "kanaly" | "zasady";
@@ -87,14 +87,7 @@ function KartaProduktu({ s, w, onZamknij, odswiez }: { s: StanGry; w: WierszProd
   const koszulka = !!w.sz.koszulka || w.sz.id === "minikit";
   const marza = w.cena * (1 - w.przecena) - w.koszt;
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onZamknij}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 16 }}>
-            <View style={[st.wiersz, { justifyContent: "space-between" }]}>
-              <Text style={[st.tytul, { flex: 1, fontSize: 18 }]} numberOfLines={2}>{w.nazwa}</Text>
-              <PrzyciskZamknij onPress={onZamknij} etykieta="Zamknij sklep kibica" />
-            </View>
+    <ArkuszEkranu widoczny={true} onZamknij={onZamknij} wys="92%" kolumny={false} ikona="🛍" nadtytul="Sklep kibica" tytul={w.nazwa}>
             <View style={{ alignItems: "center", marginVertical: 10 }}>
               <Miniatura s={s} klub={klub} sz={w.sz} szer={koszulka ? 170 : 150} duza tyl={tyl} nazwisko={w.nazwisko?.split(" ").slice(-1)[0] ?? gw?.nazwisko} numer={gw?.numer} />
               {koszulka ? <View style={{ flexDirection: "row", marginTop: 6 }}><Chip tekst="Przód" akt={!tyl} onPress={() => setTyl(false)} /><Chip tekst={`Tył${gw ? ` — ${gw.nazwisko}` : ""}`} akt={tyl} onPress={() => setTyl(true)} /></View> : null}
@@ -135,10 +128,7 @@ function KartaProduktu({ s, w, onZamknij, odswiez }: { s: StanGry; w: WierszProd
             <View style={{ marginTop: 10 }}>
               <Przycisk drugi={w.aktywny} tekst={w.aktywny ? "Wycofaj z oferty" : "Wprowadź do oferty"} onPress={() => akcja(() => wlaczProdukt(s, w.id, !w.aktywny))} />
             </View>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }
 

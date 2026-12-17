@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Platform, Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { eksportujDoPliku, kopiujZapisDoSchowka, listaZapisow, type MetaZapisu, zapiszSlot } from "./zapis";
 import { CZCIONKA, K, st } from "./styl";
-import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const potwierdz = (t: string, ok: () => void) => {
@@ -37,11 +37,7 @@ export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolea
   const biezacy = lista.find((m) => m.id === s.slotId);
 
   return (
-    <Modal visible={otwarte} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "88%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 16 }}>
-            <NaglowekArkusza ikona="💾" nadtytul="Kariera" tytul="Zapisz grę" podtytul="Wybierz, gdzie zapisać bieżącą karierę." onZamknij={onClose} />
+    <ArkuszEkranu widoczny={otwarte} onZamknij={onClose} wys="88%" kolumny={false} ikona="💾" nadtytul="Kariera" tytul="Zapisz grę" podtytul="Wybierz, gdzie zapisać bieżącą karierę.">
 
             {biezacy && (
               <Pressable disabled={trwa} onPress={() => zapisz({ id: biezacy.id })} style={[st.karta, { marginTop: 12, borderColor: M.akcent, borderWidth: 1 }]}>
@@ -85,9 +81,6 @@ export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolea
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>
               <Text style={st.przyciskTekst}>Zamknij</Text>
             </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }

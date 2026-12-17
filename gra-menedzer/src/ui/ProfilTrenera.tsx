@@ -4,7 +4,7 @@ import { STROJE_LAWKI, STYLE_PRACY } from "../engine/kreatorMenedzera";
 import { wiekTreneraGracza, dnaTreneraGracza } from "./wiekOsoby";
 import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { doszkalanie, godzinyDoszkalania, GODZINY_DOSZKALANIA, GODZINY_KONFERENCJI, imieNazwisko, stanLicencji, uprawnieniaLicencji, zmienDaneTrenera } from "../engine/trenerProfil";
 import { KURSY, nastepnaLicencja, punktyDorobku, zapiszNaKurs } from "../engine/licencje";
@@ -15,6 +15,7 @@ import { zl } from "./format";
 import { BudowaInfo } from "./BudowaInfo";
 import { budowaTreneraGracza } from "../engine/budowaGra";
 import { SciezkaLicencji } from "./menu/SciezkaLicencji";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const Pole = ({ et, v, set, ph }: { et: string; v: string; set: (x: string) => void; ph?: string }) => (
   <View style={{ marginTop: 8 }}>
@@ -39,10 +40,9 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
     if (w >= 150 && w <= 215) s.trenerWzrost = Math.round(w); if (k >= 45 && k <= 160) s.trenerWaga = Math.round(k * 10) / 10;
     const b = zmienDaneTrenera(s, { imie, nazwisko, dataUr: dataUr || undefined, miasto, narodowosc: narod, pilkarz }); setInfo(b ?? "✔ Zapisano. Dane trenera zaktualizowane w klubie i w ewidencji związku."); odswiez(); };
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
+    <ArkuszEkranu widoczny={true} onZamknij={onClose} wys="92%" kolumny={false} nakladki={<>
+      {kreator ? <KreatorMenedzera s={s} onZamknij={() => setKreator(false)} onZapisano={() => { setImie(s.trener.split(" ")[0] ?? ""); setNazwisko(s.trener.split(" ").slice(1).join(" ")); setDataUr(s.trenerDataUr ?? ""); setInfo("✔ Menedżer zapisany — nowy wygląd na ławce, w szatni i na konferencjach."); odswiez(); }} /> : null}
+    </>} ikona="🧥" nadtytul="Menedżer" tytul="Profil trenera">
             {/* nagłówek jak karta menedżera: twarz, nazwisko, licencja, klub */}
             <View style={[st.karta, st.wiersz, { marginHorizontal: 0, marginTop: 0, gap: 12, borderColor: akcentA(0.45) }]}>
               <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} wiek={wiekTreneraGracza(s)} rozmiar={60} zdjecie={s.trenerZdjecie} rola="trener" dna={dnaTreneraGracza(s)} />
@@ -92,10 +92,6 @@ export function ProfilTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; w
               </View>
             </View>
             <Pressable style={[st.przyciskMaly, { marginTop: 14, alignSelf: "center" }]} onPress={onClose}><Text style={st.przyciskMalyTekst}>Zamknij</Text></Pressable>
-          </ScrollView>
-        </View>
-      </View>
-      {kreator ? <KreatorMenedzera s={s} onZamknij={() => setKreator(false)} onZapisano={() => { setImie(s.trener.split(" ")[0] ?? ""); setNazwisko(s.trener.split(" ").slice(1).join(" ")); setDataUr(s.trenerDataUr ?? ""); setInfo("✔ Menedżer zapisany — nowy wygląd na ławce, w szatni i na konferencjach."); odswiez(); }} /> : null}
-    </Modal>
+    </ArkuszEkranu>
   );
 }

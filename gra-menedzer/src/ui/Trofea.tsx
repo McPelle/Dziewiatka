@@ -2,7 +2,7 @@
 // (nagrody indywidualne świata gry) i katalog realnych nagród (data/nagrodyCentralne.ts, data/nagrodyZpn.ts). Źródła zostają
 // w danych (pola zrodla) — gracz ich nie widzi; opisy z danych idą przez bezZrodel (polecenie: żadnych źródeł w UI).
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { NAGRODY_IND_CENTRALNE, PREMIE_PP_CENTRALNY, TROFEA_CENTRALNE } from "../data/nagrodyCentralne";
 import { bezZrodel } from "../engine/bezZrodel";
 import { nagrodyZpnGracza, sezonNagrody } from "../engine/nagrody";
@@ -11,6 +11,7 @@ import { zl } from "./format";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { Medal3D, Trofeum3D } from "./obraz3d/Przedmiot3D";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const IKONA: Record<string, string> = { puchar: "🏆", statuetka: "🗿", patera: "🍽", medale: "🎖", tytul: "📜", voucher: "🎟" };
 const MEDAL: Record<string, string> = { zloty: "🥇", srebrny: "🥈", brazowy: "🥉" };
@@ -98,12 +99,8 @@ export function GaleriaSlaw({ s, widoczny, onClose }: { s: StanGry; widoczny: bo
     : zak === "klub" ? g.filter((w) => w.klub === s.kluby[s.mojKlub]?.nazwa || w.moj) : [];
   const nz = nagrodyZpnGracza(s);
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <Text style={[st.naglowek, { fontSize: 20 }]}>🌟 Galeria Sław</Text>
-            <Text style={st.maly}>Tylko nagrody przyznawane naprawdę: Gala Ekstraklasy, nagrody miesięczne lig centralnych, plebiscyt tygodnika „Piłka Nożna”, plebiscyty regionalne związków wojewódzkich, król strzelców.</Text>
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} wys="94%" kolumny={false} ikona="🌟" nadtytul="Nagrody" tytul="Galeria Sław"
+      podtytul="Tylko nagrody przyznawane naprawdę: Gala Ekstraklasy, nagrody miesięczne lig centralnych, plebiscyt tygodnika „Piłka Nożna”, plebiscyty regionalne związków wojewódzkich, król strzelców.">
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 10 }}>
               {([["gala", "Gala i sezon"], ["miesiac", "Miesięczne"], ["plebiscyty", "Plebiscyty"], ["klub", "Twój klub"], ["katalog", "Katalog nagród"]] as const).map(([k, t]) => (
                 <Pressable key={k} onPress={() => setZak(k)} style={[st.chip, zak === k && st.chipAktywny]}>
@@ -141,9 +138,6 @@ export function GaleriaSlaw({ s, widoczny, onClose }: { s: StanGry; widoczny: bo
               </View>
             )}
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}><Text style={st.przyciskTekst}>Zamknij</Text></Pressable>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }

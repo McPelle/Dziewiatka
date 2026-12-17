@@ -3,7 +3,7 @@
 // nagrody i archiwum zdobywców. Ładowany WYŁĄCZNIE leniwie (import() z PucharEkran) — razem z silnikiem kraju i encyklopedią.
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { odm } from "../engine/losuj";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
 import { sezonPucharow } from "../engine/generatorPucharow/kraj";
 import { iso, tekstWyniku } from "../engine/generatorPucharow/model";
@@ -20,10 +20,10 @@ import { LogoLigi } from "./LogoLigi";
 import { zl } from "./format";
 import { K, st } from "./styl";
 import { M } from "./motyw";
-import { NaglowekArkusza } from "./ds/naglowki";
 import { ChipIkony } from "./ds/ekranyGry";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { KartaMeczu, type MeczKarty, type WpisPrzebiegu } from "./mecz/KartaMeczu";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 type Zakladka = "droga" | "sts" | "zpn" | "super" | "terminy" | "archiwum";
 const ZAKLADKI: [Zakladka, string][] = [["droga", "Nasza droga"], ["sts", "STS Puchar Polski"], ["zpn", "PP ZPN (16)"], ["super", "Superpuchary"], ["terminy", "Terminarz"], ["archiwum", "Archiwum"]];
@@ -279,22 +279,18 @@ export function PucharyKraju({ s, widoczny, onClose }: { s: StanGry; widoczny: b
   if (!widoczny) return null;
   return (
     <PokazZawodnika.Provider value={pokaz}>
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 12 }} stickyHeaderIndices={[1]}>
-            <View style={{ paddingHorizontal: 6, paddingTop: 6 }}>
-              {/* nagłówek arkusza (ds/naglowki) z logo Pucharu Polski; ✕ 44 px */}
-              <NaglowekArkusza nadtytul="PZPN i 16 ZPN" tytul="Puchary w Polsce" onZamknij={onClose} prawy={<LogoLigi nazwa="Puchar Polski" rozmiar={34} plakietka />}
-                podtytul="Podokręgi → 16 × Puchar Polski ZPN → STS Puchar Polski → Superpuchar. Wyniki innych drużyn — symulacja z ziarna kariery; mecze Twojego klubu — z gry." />
-            </View>
-            <View style={{ backgroundColor: K.tlo, paddingVertical: 6 }}>
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} wys="94%" kolumny={false} nakladki={<ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />}
+      nadtytul="PZPN i 16 ZPN" tytul="Puchary w Polsce" prawy={<LogoLigi nazwa="Puchar Polski" rozmiar={34} plakietka />}
+      podtytul="Podokręgi → 16 × Puchar Polski ZPN → STS Puchar Polski → Superpuchar. Wyniki innych drużyn — symulacja z ziarna kariery; mecze Twojego klubu — z gry."
+      podNaglowkiem={
+            <View style={{ paddingVertical: 6 }}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View style={[st.wiersz, { gap: 6 }]}>
                   {ZAKLADKI.map(([k, t]) => <ChipIkony key={k} tekst={t} ikona={IK_ZAKL[k]} aktywny={tab === k} onPress={() => setTab(k)} styl={{ marginRight: 0, marginBottom: 0 }} />)}
                 </View>
               </ScrollView>
             </View>
+      }>
             {!sp && <Text style={st.maly}>Liczę drabinki…</Text>}
             {sp && tab === "droga" && <NaszaDroga sp={sp} s={s} moj={moj} />}
             {sp && tab === "sts" && <Drabinka roz={sp.sts} moj={moj} s={s} />}
@@ -329,11 +325,7 @@ export function PucharyKraju({ s, widoczny, onClose }: { s: StanGry; widoczny: b
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 10 }]} onPress={onClose}>
               <Text style={st.przyciskTekst}>Zamknij</Text>
             </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-      <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />
-    </Modal>
+    </ArkuszEkranu>
     </PokazZawodnika.Provider>
   );
 }

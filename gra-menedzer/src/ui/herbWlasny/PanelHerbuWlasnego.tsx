@@ -6,9 +6,8 @@
 // Podgląd przed/po, „Użyj” / „Spróbuj ponownie”, poprawki: tolerancja, pędzel „usuń/przywróć obszar”, obrót, wielkość.
 // Plik nigdy nie opuszcza urządzenia (zero sieci) — wynik (WebP/PNG ≤ 180 KB) zapisuje się z klubem (`herbWlasny`).
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
+import { ActivityIndicator, Image, Platform, Pressable, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
 import { K, st } from "../styl";
-import { NaglowekArkusza } from "../ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { Suwak } from "../kreator/Ramka";
 import type { PoleKreatora } from "../../engine/tworzenieKlubu";
 import {
@@ -17,6 +16,7 @@ import {
 } from "../../engine/herbWlasny/praca";
 import { wybierzZdjecie } from "../zdjecie";
 import { komunikat } from "../okna";
+import { ArkuszEkranu } from "../ds/arkusz";
 
 const TLO_UI = "#0f1a2e";
 const POLE_TOL: PoleKreatora = { id: "tolerancja", zak: "herb", sek: "", et: "Tolerancja tła", min: 0, max: 100, krok: 1, fmt: (v) => (v < 35 ? "ostrożnie" : v > 65 ? "mocno" : "normalnie") };
@@ -119,11 +119,7 @@ export function OknoHerbu({ plik, onZamknij, onUzyj, onInnyPlik }: { plik: File;
   const info = wynik ? [`Rozpoznano: ${wynik.w.opisMetody}`, m && m.wyostrzenie > 0.05 ? "wyostrzono" : null, m && m.zyskKontrastu > 1.05 ? `kontrast +${Math.round((m.zyskKontrastu - 1) * 100)}%` : null, m && m.szum > 3.5 ? "odszumiono" : null].filter(Boolean).join(" · ") : "";
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onZamknij}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 28 }} keyboardShouldPersistTaps="handled">
-            <NaglowekArkusza ikona="🛡" nadtytul="Herb klubu" tytul="Własny herb" podtytul={`${plik.name || "obraz"} · obróbka na Twoim urządzeniu`} onZamknij={onZamknij} />
+    <ArkuszEkranu widoczny={true} onZamknij={onZamknij} wys="94%" kolumny={false} ikona="🛡" nadtytul="Herb klubu" tytul="Własny herb" podtytul={`${plik.name || "obraz"} · obróbka na Twoim urządzeniu`}>
             {blad ? (
               <View style={[st.karta, { marginHorizontal: 0, borderColor: K.czerwony }]}>
                 <Text style={[st.tekst, { color: K.czerwony, fontWeight: "800" }]}>⚠ {blad}</Text>
@@ -233,10 +229,7 @@ export function OknoHerbu({ plik, onZamknij, onUzyj, onInnyPlik }: { plik: File;
                 <Text style={st.przyciskTekst}>✅ Użyj tego herbu</Text>
               </Pressable>
             ) : null}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }
 

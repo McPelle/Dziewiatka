@@ -4,7 +4,7 @@ import { Gablota3D } from "./three/Trofea3D";
 import { odm } from "../engine/losuj";
 import { grafika3D } from "./three/Stadion3DWidok";
 import { rekordyKlubu } from "../engine/zywySwiat";
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { dec, sezonTxt, zl } from "./format";
 import { latTrenera, przedluzKontraktTrenera } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
@@ -13,8 +13,6 @@ import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { PustyStan, SiatkaKafli } from "./komponenty";
 import { K, st } from "./styl";
 import { M } from "./motyw";
-import { NaglowekArkusza } from "./ds/naglowki";
-import { PasekLiczb } from "./ds/ekranyGry";
 import { TekstZIkona } from "./Ikona";
 import { DOTYK } from "./ds/tokeny";
 import { useEffect, useState } from "react";
@@ -27,6 +25,7 @@ import { GaleriaSlaw, ListaNagrod, ListaTrofeow } from "./Trofea";
 import { gablotaTrenera } from "../engine/nagrody";
 import { zMiejscowosci } from "../engine/audyt2026/miejsce";
 import { zKlubem } from "../engine/odmiana";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -58,17 +57,16 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
   const przedluz = () => { const b = przedluzKontraktTrenera(s); odswiez(); komunikat(b ?? "Kontrakt przedłużony."); };
 
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
-            {profil && <ProfilTrenera s={s} widoczny={profil} onClose={() => setProfil(false)} odswiez={odswiez} />}
-            {/* nagłówek arkusza + tablica liczb kariery (ds) — ten sam język co Finanse/Sztab/Akademia */}
-            <NaglowekArkusza ikona="📈" nadtytul={s.trener} tytul="Kariera trenera" onZamknij={onClose} />
-            <PasekLiczb wKarcie styl={{ marginTop: 0, marginBottom: 12 }} statystyki={[
-              { e: "Mecze", v: sum.mecze }, { e: "Zwycięstwa", v: sum.w, kolor: K.zielony },
-              { e: "Punkty", v: `${pktProc}%`, kolor: M.akcent }, { e: "Kluby", v: kariera.length },
-            ]} />
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} wys="92%" kolumny={false} nakladki={<>
+      <Dziennik s={s} widoczny={okno === "dziennik"} onClose={() => setOkno(null)} />
+      <Muzeum s={s} widoczny={okno === "muzeum"} onClose={() => setOkno(null)} odswiez={odswiez} />
+      <GaleriaZdjec s={s} widoczny={okno === "zdjecia"} onClose={() => setOkno(null)} odswiez={odswiez} />
+      <GaleriaSlaw s={s} widoczny={okno === "galeria"} onClose={() => setOkno(null)} />
+      {profil && <ProfilTrenera s={s} widoczny={profil} onClose={() => setProfil(false)} odswiez={odswiez} />}
+    </>} ikona="📈" nadtytul={s.trener} tytul="Kariera trenera" liczby={[
+      { e: "Mecze", v: sum.mecze }, { e: "Zwycięstwa", v: sum.w, kolor: K.zielony },
+      { e: "Punkty", v: `${pktProc}%`, kolor: M.akcent }, { e: "Kluby", v: kariera.length },
+    ]}>
             {Platform.OS === "web" && grafika3D() && <View style={{ marginBottom: 12 }}><Gablota3D historia={s.historia ?? []} trofea={gablota} woj={s.kluby[s.mojKlub] ? wojKlubu(s.kluby[s.mojKlub]) : undefined} /></View>}
             {(() => { const r = rekordyKlubu(s); return r.mecze > 0 ? (
               <View style={[st.karta, { marginHorizontal: 0, marginBottom: 10 }]}>
@@ -224,13 +222,6 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>
               <Text style={st.przyciskTekst}>Zamknij</Text>
             </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-      <Dziennik s={s} widoczny={okno === "dziennik"} onClose={() => setOkno(null)} />
-      <Muzeum s={s} widoczny={okno === "muzeum"} onClose={() => setOkno(null)} odswiez={odswiez} />
-      <GaleriaZdjec s={s} widoczny={okno === "zdjecia"} onClose={() => setOkno(null)} odswiez={odswiez} />
-      <GaleriaSlaw s={s} widoczny={okno === "galeria"} onClose={() => setOkno(null)} />
-    </Modal>
+    </ArkuszEkranu>
   );
 }

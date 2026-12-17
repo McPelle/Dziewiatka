@@ -1,4 +1,4 @@
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { jestDerby, jestPrzyjazn } from "../engine/derby";
 import { scoutRywala } from "../engine/sezon";
@@ -7,8 +7,8 @@ import { Herb } from "./Herb";
 import { KropkiFormy } from "./komponenty";
 import { K, KOLOR_POZ, st } from "./styl";
 import { M } from "./motyw";
-import { NaglowekArkusza } from "./ds/naglowki";
 import { PasekLiczb } from "./ds/ekranyGry";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 
 function Info({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: string }) {
@@ -27,13 +27,8 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
   const kolorOceny = d ? (d.ocena.includes("silniejszy") ? K.czerwony : d.ocena.includes("słabszy") ? K.zielony : K.akcent) : K.tekst;
 
   return (
-    <Modal visible={!!rywalId} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          {d && rywalId && (
-            <ScrollView contentContainerStyle={{ padding: 18 }}>
-              {/* nagłówek arkusza (ds/naglowki) + tablica liczb rywala (ds/ekranyGry) */}
-              <NaglowekArkusza ikona="🔍" nadtytul="Scouting rywala" tytul={d.nazwa} onZamknij={onClose} prawy={<Herb klub={s.kluby[rywalId]} rozmiar={44} />} />
+    <ArkuszEkranu widoczny={!!rywalId} onZamknij={onClose} wys="92%" kolumny={false} ikona="🔍" nadtytul="Scouting rywala" tytul={d?.nazwa ?? ""} prawy={rywalId ? <Herb klub={s.kluby[rywalId]} rozmiar={44} /> : undefined}>
+      {d && rywalId && (<>
               <PasekLiczb wKarcie styl={{ marginTop: 0 }} statystyki={[
                 { e: "Miejsce", v: `${d.pozycja}/${d.liczba}`, kolor: M.akcent }, { e: "Punkty", v: d.pkt }, { e: "Mecze", v: d.m },
               ]} />
@@ -81,10 +76,7 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
               <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 18 }]} onPress={onClose}>
                 <Text style={st.przyciskTekst}>Zamknij</Text>
               </Pressable>
-            </ScrollView>
-          )}
-        </View>
-      </View>
-    </Modal>
+      </>)}
+    </ArkuszEkranu>
   );
 }

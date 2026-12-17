@@ -2,7 +2,7 @@
 // i sztab po bokach, w tle trybuna w barwach klubu z herbem. Renderowanie jest w pełni deterministyczne
 // z minimalnych danych zdjęcia (sezon + osoby z numerami) — patrz src/engine/zdjeciaDruzyny.ts.
 import { useEffect, useMemo, useState } from "react";
-import { Dimensions, Image, Modal, PixelRatio, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Dimensions, Image, PixelRatio, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import type { Klub, StanGry, TwarzCechy } from "../engine/types";
 import { kadrZdjecia, zdjeciaDruzyny, zdjecieSezonu, zrobZdjecieDruzyny, type OsobaNaZdjeciu, type ZdjecieDruzyny as Zdjecie } from "../engine/zdjeciaDruzyny";
@@ -13,7 +13,6 @@ import { kity, type Kit } from "./strojeDane";
 import { StrojSvg } from "./StrojSvg";
 import { CZCIONKA, K, st, web } from "./styl";
 import { M } from "./motyw";
-import { NaglowekArkusza } from "./ds/naglowki";
 import { TekstZIkona } from "./Ikona";
 import { domyslneCechy, SKORY, Twarz, dnaOsoby } from "./Twarz";
 import { indeksSkoryOsoby } from "./karnacjaPortretu";
@@ -22,6 +21,7 @@ import { proporcjaZdjecia, wejscieZdjecia3D } from "./zdjecie/opis";
 import { przygotujZdjecie3D, sluchajPodgladu, zdjecie3D, zdjecie3DZPamieci } from "./zdjecie/zdjecie3d";
 import type { WejscieZdjecia3D } from "./zdjecie/typy";
 import { inicjalINazwisko, imieINazwisko } from "../engine/odmiana";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 
@@ -291,12 +291,7 @@ export function GaleriaZdjec({ s, widoczny, onClose, odswiez, klubId }: { s: Sta
   const odswiezWszystko = () => { setTik((t) => t + 1); odswiez?.(); };
 
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <NaglowekArkusza ikona="📸" nadtytul={(klubId ? s.kluby[klubId]?.nazwa : s.kluby[s.mojKlub]?.nazwa) ?? "Klub"} tytul="Zdjęcia drużyny" onZamknij={onClose}
-              podtytul="Pamiątkowe zdjęcie całej kadry na początek każdego sezonu." />
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} wys="94%" kolumny={false} ikona="📸" nadtytul={(klubId ? s.kluby[klubId]?.nazwa : s.kluby[s.mojKlub]?.nazwa) ?? "Klub"} tytul="Zdjęcia drużyny" podtytul="Pamiątkowe zdjęcie całej kadry na początek każdego sezonu.">
             {lista.length > 0 && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 10 }}>
                 {lista.map((z, i) => (
@@ -323,9 +318,6 @@ export function GaleriaZdjec({ s, widoczny, onClose, odswiez, klubId }: { s: Sta
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>
               <Text style={st.przyciskTekst}>Zamknij</Text>
             </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }

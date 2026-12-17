@@ -10,7 +10,7 @@ import { PanelRynku } from "./rynekTransferowy/PanelRynku";
 import { klauzuleOferty, kontrofertaRynku, odrzucOferteRynku, oferentOferty, przyjmijOferteRynku } from "../engine/generatorRynku";
 import { TwarzZawodnika } from "./Twarz";
 import { useState } from "react";
-import { Alert, FlatList, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, FlatList, Platform, Pressable, Text, View } from "react-native";
 import { zl } from "./format";
 import { POZYCJE } from "../engine/mecz";
 import { bilansKolejki, cenaKupna, cenaWywolawcza, ffpStan, kup, latDoKonca, negocjujTransfer, oknoInfo, oknoOtwarte, oplataWypozyczenia, pensjaPoTransferze, rynek, rynekWypozyczen, statusOkna, sugerowanaCenaSprzedazy, wypozyczDoSiebie, wystawNaSprzedaz, zadaniePlacowe, zakonczWypozyczenieTeraz, zdejmijZeSprzedazy } from "../engine/sezon";
@@ -30,6 +30,7 @@ import { dzwiekUI } from "./muzyka";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { PropozycjeZagr } from "./klubyUefa/PropozycjeZagr";
 import { NaglowekZakladki, kwotaSkrot } from "./ds/ekrany";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfer", t));
 
@@ -473,9 +474,9 @@ function WierszSprzedazy({ s, z, odswiez }: { s: StanGry; z: Zawodnik; odswiez: 
 
 export function NegocjacjeModal({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik | null; onClose: () => void; odswiez: () => void }) {
   return (
-    <Modal visible={!!z} transparent animationType="slide" onRequestClose={onClose}>
+    <ArkuszEkranu widoczny={!!z} onZamknij={onClose} kolumny={false} ikona="🤝" nadtytul="Negocjacje" tytul={z ? imieINazwisko(z) : ""}>
       {z ? <NegocjacjeTresc key={z.id} s={s} z={z} onClose={onClose} odswiez={odswiez} /> : null}
-    </Modal>
+    </ArkuszEkranu>
   );
 }
 
@@ -528,10 +529,7 @@ function NegocjacjeTresc({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik; 
   );
 
   return (
-    <View style={st.zaslona}>
-      <View style={[st.arkusz, { maxHeight: "92%" }]}>
-        <ScrollView contentContainerStyle={{ padding: 18 }}>
-          <Text style={[st.maly, { fontSize: 11, fontWeight: "900", letterSpacing: 1.2, textTransform: "uppercase" }]}>🤝 Negocjacje</Text>
+    <>
           <View style={[st.wiersz, { gap: 12, marginTop: 6, marginBottom: 10 }]}>
             <TwarzZawodnika s={s} z={z} rozmiar={56} />
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -594,8 +592,6 @@ function NegocjacjeTresc({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik; 
           <Pressable style={[st.przyciskMaly, { alignItems: "center", marginTop: 8 }]} onPress={onClose}>
             <Text style={st.przyciskMalyTekst}>Anuluj</Text>
           </Pressable>
-        </ScrollView>
-      </View>
-    </View>
+    </>
   );
 }

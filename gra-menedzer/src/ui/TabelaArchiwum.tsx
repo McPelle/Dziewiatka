@@ -1,22 +1,18 @@
 // Prawdziwa tabela końcowa z archiwum sezonów (src/data/archiwum, źródło: 90minut.pl) — tylko odczyt.
 // Wołana z historii klubu (KronikaKlubu); może ją użyć też Muzeum / Galeria (props: grupa + wyróżniona nazwa).
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { nazwaGrupyArchiwum, type GrupaArchiwum } from "../data/archiwum";
 import { K, st } from "./styl";
 import { M } from "./motyw";
-import { Ikona } from "./Ikona";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const ZNAK: Record<string, { z: string; k: string }> = { A: { z: "▲", k: K.zielony }, S: { z: "▼", k: K.czerwony } };
 
 export function TabelaArchiwum({ grupa, wyrozniona, onClose }: { grupa: GrupaArchiwum | null; wyrozniona?: string; onClose: () => void }) {
   return (
-    <Modal visible={!!grupa} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%" }]}>
-          {grupa ? (
-            <ScrollView contentContainerStyle={{ padding: 16 }}>
-              <View style={[st.wiersz, { gap: 6, marginBottom: 4 }]}><Ikona nazwa="slupki" rozmiar={20} /><Text style={[st.naglowek, { marginBottom: 0, flex: 1 }]}>{nazwaGrupyArchiwum(grupa)}</Text></View>
-              <Text style={[st.maly, { marginBottom: 8 }]}>Tabela końcowa sezonu. ▲/▼ — szczebel drużyny w następnym sezonie.</Text>
+    <ArkuszEkranu widoczny={!!grupa} onZamknij={onClose} wys="94%" kolumny={false} ikona="📊" nadtytul="Archiwum" tytul={grupa ? nazwaGrupyArchiwum(grupa) : ""}
+      podtytul="Tabela końcowa sezonu. ▲/▼ — szczebel drużyny w następnym sezonie.">
+      {grupa ? (<>
               <View style={[st.wiersz, { paddingVertical: 3 }]}>
                 <Text style={[st.maly, { width: 24 }]}>#</Text>
                 <Text style={[st.maly, { flex: 1 }]}>Drużyna</Text>
@@ -40,10 +36,7 @@ export function TabelaArchiwum({ grupa, wyrozniona, onClose }: { grupa: GrupaArc
                 );
               })}
               <Pressable onPress={onClose} style={[st.przyciskMaly, { alignSelf: "center", marginTop: 12 }]}><Text style={st.przyciskMalyTekst}>Zamknij</Text></Pressable>
-            </ScrollView>
-          ) : null}
-        </View>
-      </View>
-    </Modal>
+      </>) : null}
+    </ArkuszEkranu>
   );
 }

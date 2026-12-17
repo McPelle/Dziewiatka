@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Image, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Image, Pressable, Text, TextInput, View } from "react-native";
 import { PanelHerbuWlasnego } from "./herbWlasny/PanelHerbuWlasnego"; // ten sam panel co w kreatorze klubu
 import type { StanGry } from "../engine/types";
 import { Herb } from "./Herb";
 import { K, st } from "./styl";
-import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubId: string | null; onClose: () => void; odswiez: () => void }) {
   const klub = klubId ? s.kluby[klubId] : undefined;
@@ -47,12 +47,8 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
   const podglad = klub ? { ...klub, nazwa, skrot: skrot || "?", herb } : undefined;
 
   return (
-    <Modal visible={!!klub} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          {klub && (
-            <ScrollView contentContainerStyle={{ padding: 18 }}>
-              <NaglowekArkusza nadtytul="Edycja" tytul="Edytor klubu" onZamknij={onClose} prawy={podglad ? <Herb klub={podglad} rozmiar={44} /> : undefined} />
+    <ArkuszEkranu widoczny={!!klub} onZamknij={onClose} wys="92%" kolumny={false} nadtytul="Edycja" tytul="Edytor klubu" prawy={podglad ? <Herb klub={podglad} rozmiar={44} /> : undefined}>
+      {klub && (<>
 
               <Text style={[st.naglowek, { marginTop: 14 }]}>Nazwa klubu</Text>
               <TextInput style={st.input} value={nazwa} onChangeText={setNazwa} placeholderTextColor={K.szary} />
@@ -107,10 +103,7 @@ export function EdytorKlubu({ s, klubId, onClose, odswiez }: { s: StanGry; klubI
                 Wgranie własnego pliku herbu wymaga wersji aplikacji z dostępem do galerii (dev build) — na razie można użyć herbu
                 istniejącego klubu albo tarczy w barwach.
               </Text>
-            </ScrollView>
-          )}
-        </View>
-      </View>
-    </Modal>
+      </>)}
+    </ArkuszEkranu>
   );
 }

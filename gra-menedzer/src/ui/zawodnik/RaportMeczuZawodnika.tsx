@@ -1,16 +1,16 @@
 // Raport meczu z perspektywy zawodnika (2.0.0): tablica wyniku, nota 1–10 z opisem, minuty, gole, asysty, kartki, rola.
 // Dwa mecze jednego dnia (runda pucharu podokręgowego w ramach kolejki) — dwa bloki jeden pod drugim.
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import type { Klub, StanGry } from "../../engine/types";
 import { derbyMeczu, protokolMeczu, type MeczZawodnika, type RaportDnia } from "../../engine/karieraZawodnika";
 import { Relacja } from "../mecz/Relacja"; // ta sama relacja meczu co u menedżera: zdarzenia, oceny, sędziowie
 import { TablicaMeczu } from "../ds/ekranyGry";
-import { NaglowekArkusza } from "../ds/naglowki";
 import { Herb } from "../Herb";
 import { SiatkaKafli } from "../komponenty";
 import { CZCIONKA, K, st, web } from "../styl";
 import { ODST } from "../ds/tokeny";
 import { NAZWA_DECYZJI, type Decyzja } from "../../engine/silnikSymulacja/decyzje";
+import { ArkuszEkranu } from "../ds/arkusz";
 
 export const ROLA_MECZU: Record<MeczZawodnika["rola"], string> = {
   XI: "Pierwszy skład", zLawki: "Wejście z ławki", lawka: "Cały mecz na ławce", pozaKadra: "Poza kadrą meczową", niedostepny: "Niedostępny (uraz lub pauza)",
@@ -64,11 +64,7 @@ export function BlokMeczu({ s, m }: { s: StanGry; m: MeczZawodnika }) {
 export function RaportMeczuZawodnika({ s, mecze, raport, przewinieto, onZamknij }: { s: StanGry; mecze: MeczZawodnika[]; raport?: RaportDnia | null; przewinieto?: number; onZamknij: () => void }) {
   const dwa = mecze.length > 1;
   return (
-    <Modal transparent animationType="fade" visible onRequestClose={onZamknij}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%" }]}>
-          <NaglowekArkusza tytul={dwa ? "Dwa mecze jednego dnia" : "Raport meczu"} nadtytul="Kariera zawodnika" ikona="⚽" onZamknij={onZamknij} />
-          <ScrollView contentContainerStyle={{ paddingBottom: 12 }}>
+    <ArkuszEkranu widoczny onZamknij={onZamknij} wejscie="fade" wys="94%" kolumny={false} tytul={dwa ? "Dwa mecze jednego dnia" : "Raport meczu"} nadtytul="Kariera zawodnika" ikona="⚽">
             {przewinieto && przewinieto > 1 ? <Text style={[st.maly, { textAlign: "center", marginTop: 8 }]}>Przewinięto {przewinieto} dni do meczu.</Text> : null}
             {mecze.map((m, i) => (
               <View key={i} style={i ? { marginTop: ODST.l, borderTopWidth: 1, borderTopColor: K.linia, paddingTop: ODST.s } : undefined}>
@@ -78,27 +74,24 @@ export function RaportMeczuZawodnika({ s, mecze, raport, przewinieto, onZamknij 
             ))}
             {/* 2.0.3: mecz z oczu zawodnika — decyzje (rozliczone przez silnik meczu) i rozmowy po meczu (generator rozmów) */}
             {mecze.filter((x) => x.zOczu && x.zOczu.decyzje > 0).map((x, i) => (
-              <View key={`o${i}`} style={st.karta}>
+              <View key={`o${i}`} style={[st.karta, { marginHorizontal: 0 }]}>
                 <Text style={st.naglowek}>👁 Twoje decyzje: {x.zOczu!.udane}/{x.zOczu!.decyzje} udanych</Text>
                 {x.zOczu!.lista.map((d, j) => <Text key={j} style={[st.maly, { color: d.sukces ? K.zielony : K.czerwony, marginTop: 2 }]}>{d.min} · {NAZWA_DECYZJI[d.rodzaj as Decyzja] ?? d.rodzaj} ({Math.round(d.szansa * 100)}%) — {d.efekt}</Text>)}
               </View>
             ))}
             {([["🎙 Wywiad przy linii", raport?.wywiad], ["📰 Wywiad dla mediów", raport?.media], ["🩺 Gabinet fizjoterapii", raport?.fizjo]] as const).map(([tyt, linie]) => linie?.length ? (
-              <View key={tyt} style={st.karta}>
+              <View key={tyt} style={[st.karta, { marginHorizontal: 0 }]}>
                 <Text style={st.naglowek}>{tyt}</Text>
                 {linie.map((l, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 4 : 0 }]}><Text style={{ fontWeight: "800", color: l.kto === "zawodnik" ? K.zielony : K.tekst }}>{l.mowca}: </Text>{l.tekst}</Text>)}
               </View>
             ) : null)}
             {raport?.wpisy?.length ? (
-              <View style={st.karta}>
+              <View style={[st.karta, { marginHorizontal: 0 }]}>
                 <Text style={st.naglowek}>{raport.tytul}</Text>
                 {raport.wpisy.map((w, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: i ? 4 : 0 }]}>{w}</Text>)}
               </View>
             ) : null}
-            <Pressable onPress={onZamknij} accessibilityRole="button" style={st.przycisk}><Text style={st.przyciskTekst}>Dalej ›</Text></Pressable>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+            <Pressable onPress={onZamknij} accessibilityRole="button" style={[st.przycisk, { marginHorizontal: 0 }]}><Text style={st.przyciskTekst}>Dalej ›</Text></Pressable>
+    </ArkuszEkranu>
   );
 }

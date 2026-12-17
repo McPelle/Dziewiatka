@@ -13,7 +13,7 @@ import { ListaTrybun, ProjektTrybunyModal } from "./ProjektTrybuny";
 import { OPIS_STANDARDU, STANDARD_MN } from "../engine/projektTrybuny";
 import { HistoriaTransferow } from "./HistoriaTransferow";
 import { KronikaKlubu } from "./KronikaKlubu";
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { odm, odmSlowo } from "../engine/losuj";
 import { dzisiaj } from "../engine/dzien";
 import { dataOkresu } from "../engine/okres";
@@ -58,6 +58,7 @@ import { BudowaInfo } from "./BudowaInfo";
 import { budowaTreneraGracza, budowaTreneraKlubu } from "../engine/budowaGra";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { imieINazwisko } from "../engine/odmiana";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const STADIONY = STADIONY_JSON as Record<string, { stadion?: string; pojemnosc?: number; adres?: string; pelna?: string; rok?: number }>;
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
@@ -109,12 +110,10 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
   const akcja = (f: () => string | null) => { const b = f(); odswiez(); if (b) komunikat(b); };
 
   return (<>
-    <Modal visible={!!klub} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          {klub && <PasekArkusza nadtytul={moj ? "Mój klub" : "Klub"} kolor={barwyKlubu(klub.nazwa)[0]} onZamknij={onClose} etykieta="Zamknij widok klubu" />}
-          {klub && (
-            <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 18 }}>
+    <ArkuszEkranu widoczny={!!klub} onZamknij={onClose} kolumny={false}
+      naglowek={klub ? <PasekArkusza nadtytul={moj ? "Mój klub" : "Klub"} kolor={barwyKlubu(klub.nazwa)[0]} onZamknij={onClose} etykieta="Zamknij widok klubu" /> : undefined}
+      nakladki={<EdytorKlubu s={s} klubId={edycja ? klubId : null} onClose={() => setEdycja(false)} odswiez={odswiez} />}>
+      {klub && (<>
               {/* baner klubu w jego barwach (nie w motywie gracza — to może być rywal): herb, przydomek, liga, liczby obiektu */}
               {(() => { const [b1, b2] = barwyKlubu(klub.nazwa); return (
                 <View style={[{ borderRadius: 18, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", backgroundColor: "#101b2a" },
@@ -394,12 +393,8 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                   <Text style={st.przyciskTekst}>Zamknij</Text>
                 </Pressable>
               </View>
-            </ScrollView>
-          )}
-        </View>
-      </View>
-      <EdytorKlubu s={s} klubId={edycja ? klubId : null} onClose={() => setEdycja(false)} odswiez={odswiez} />
-    </Modal>
+      </>)}
+    </ArkuszEkranu>
     {!onZawodnik && <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={odsw} />}
   </>);
 }

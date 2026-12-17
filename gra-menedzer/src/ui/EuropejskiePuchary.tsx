@@ -20,11 +20,11 @@ import { dataGry } from "../engine/extranet";
 import { dataOkresu } from "../engine/okres";
 import { K, st } from "./styl";
 import { M } from "./motyw";
-import { NaglowekArkusza } from "./ds/naglowki";
 import { ChipIkony } from "./ds/ekranyGry";
 import { leniwy } from "./leniwe/leniwy";
 import type { LosowanieUefa3DProps, OdslonaLosowania } from "./three/LosowanieUefa3D";
 import { KartaMeczuEuro, type CelKartyEuro } from "./mecz/KartaMeczuEuro";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 /** Dotknięcie meczu / pary → karta meczu (relacja albo zapowiedź) — ui/mecz/KartaMeczuEuro.tsx. */
 const OtworzMecz = createContext<(c: CelKartyEuro) => void>(() => {});
@@ -51,18 +51,13 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
   useEffect(() => { if (sz?.mojKlub) { const st0 = sz.uczestnicy[sz.mojKlub]; const lp = ROZG.find((x) => sz.rozg[x].wejscia.LP?.includes(sz.mojKlub!)); setR(lp ?? st0?.start?.r ?? "LM"); } }, [sz?.rok]);
   if (!widoczny) return null;
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <OtworzMecz.Provider value={setKarta}>
-        <View style={[st.arkusz, { maxHeight: "94%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 12 }} stickyHeaderIndices={[1]}>
-            <View style={{ paddingHorizontal: 6, paddingTop: 6 }}>
-              {/* nagłówek arkusza (ds/naglowki) z emblematami trzech rozgrywek; ✕ 44 px */}
-              <NaglowekArkusza nadtytul={sz ? `Sezon ${sz.rok}/${String(sz.rok + 1).slice(2)}` : "UEFA"} tytul="Europejskie puchary" onZamknij={onClose}
-                podtytul="Liga Mistrzów · Liga Europy · Liga Konferencji — eliminacje, faza ligowa 36 drużyn, drabinka, premie UEFA i ranking federacji."
-                prawy={<View style={[st.wiersz, { gap: 4 }]}><EmblematRozgrywek rozgrywki="LM" rozmiar={30} /><EmblematRozgrywek rozgrywki="LE" rozmiar={26} /><EmblematRozgrywek rozgrywki="LK" rozmiar={24} /></View>} />
-            </View>
-            <View style={{ backgroundColor: K.tlo, paddingVertical: 6 }}>
+    <OtworzMecz.Provider value={setKarta}>
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} wys="94%" kolumny={false} nakladki={<KartaMeczuEuro s={s} cel={karta} onClose={() => setKarta(null)} />}
+      nadtytul={sz ? `Sezon ${sz.rok}/${String(sz.rok + 1).slice(2)}` : "UEFA"} tytul="Europejskie puchary"
+      podtytul="Liga Mistrzów · Liga Europy · Liga Konferencji — eliminacje, faza ligowa 36 drużyn, drabinka, premie UEFA i ranking federacji."
+      prawy={<View style={[st.wiersz, { gap: 4 }]}><EmblematRozgrywek rozgrywki="LM" rozmiar={30} /><EmblematRozgrywek rozgrywki="LE" rozmiar={26} /><EmblematRozgrywek rozgrywki="LK" rozmiar={24} /></View>}
+      podNaglowkiem={
+            <View style={{ paddingVertical: 6 }}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View style={[st.wiersz, { gap: 6 }]}>
                   {ZAKL.map(([k, t]) => <ChipIkony key={k} tekst={t} ikona={IK_ZAKL[k]} aktywny={tab === k} onPress={() => setTab(k)} styl={{ marginRight: 0, marginBottom: 0 }} />)}
@@ -78,16 +73,13 @@ export function EuropejskiePuchary({ s, widoczny, onClose }: { s: StanGry; widoc
                 </View>
               )}
             </View>
+      }>
             {!sz ? <Text style={[st.maly, { marginTop: 12 }]}>Sezon pucharów europejskich ruszy z pierwszym dniem kalendarza (losowanie I rundy eliminacji w czerwcu).</Text> :
               tab === "droga" ? <Droga s={s} sz={sz} /> : tab === "elim" ? <Eliminacje sz={sz} r={r} moj={sz.mojKlub} /> : tab === "liga" ? <FazaLigowa sz={sz} r={r} moj={sz.mojKlub} /> :
               tab === "drabinka" ? <Drabinka sz={sz} r={r} moj={sz.mojKlub} /> : tab === "strzelcy" ? <Strzelcy sz={sz} r={r} /> : tab === "losowania" ? <Losowania sz={sz} r={r} moj={sz.mojKlub} /> : tab === "premie" ? <Premie sz={sz} /> :
               tab === "ranking" ? <Ranking s={s} sz={sz} /> : <Historia s={s} />}
-          </ScrollView>
-          <KartaMeczuEuro s={s} cel={karta} onClose={() => setKarta(null)} />
-        </View>
-        </OtworzMecz.Provider>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
+    </OtworzMecz.Provider>
   );
 }
 

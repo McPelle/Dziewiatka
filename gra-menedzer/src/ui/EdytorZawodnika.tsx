@@ -4,7 +4,7 @@
 // OVERALL liczony na żywo z atrybutów (jak u wszystkich zawodników gry). Tryb realistyczny pilnuje poziomu ligi.
 import { TekstZIkona } from "./Ikona";
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { Atrybuty, AtrybutKlucz, Cecha, KontraktTyp, Noga, Pozycja, PozycjaSzczegolowa, StanGry, Zawodnik } from "../engine/types";
 import { Twarz } from "./Twarz";
 import { EdytorWygladuKreatora, useKreatorWygladu, WyborTwarzy } from "./zawodnik/KreatorWygladu";
@@ -19,7 +19,6 @@ import { NARODOWOSCI } from "../data/narodowosci";
 import { EdytorKadru, wybierzZdjecieDoKadru } from "./wizerunek/EdytorKadru";
 import { osobaZawodnika, TEKST_PRYWATNOSCI, ustawWizerunek } from "./wizerunek";
 import { K, KOLOR_POZ, st } from "./styl";
-import { NaglowekArkusza } from "./ds/naglowki"; // 1.16: nagłówek okna z systemu wizualnego
 import { M } from "./motyw";
 import { SuwakBudowy, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika } from "../engine/budowaGra";
@@ -27,6 +26,7 @@ import { imieINazwisko } from "../engine/odmiana";
 import { KartaRejestracji } from "./zawodnik/KartaRejestracji";
 import { opisRejestracji, przyjmijNowegoZawodnika, walidujNowegoZawodnika, type DaneRejestracji } from "../engine/rejestracjaZawodnika";
 import { zmienNapisKoszulki, type NapisKoszulki } from "../engine/napisKoszulki";
+import { ArkuszEkranu } from "./ds/arkusz";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 const NOGI: [Noga, string][] = [["prawa", "Prawa"], ["lewa", "Lewa"], ["obie", "Obie nogi"]];
@@ -200,12 +200,10 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   );
 
   return (
-    <Modal visible={!!z} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%" }]}>
-          {z && (
-            <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
-              <NaglowekArkusza ikona={nowy ? "➕" : "✏"} nadtytul={nowy ? "Nowy zawodnik" : "Edycja"} tytul={nowy ? "Kreator zawodnika" : "Edytor zawodnika"} onZamknij={onClose} />
+    <ArkuszEkranu widoczny={!!z} onZamknij={onClose} wys="94%" kolumny={false} nakladki={<>
+      {kadrZrodlo && <EdytorKadru zrodlo={kadrZrodlo} tytul="📷 Zdjęcie zawodnika — kadr na twarz" onAnuluj={() => setKadrZrodlo(null)} onGotowe={(k) => { setKadrZrodlo(null); setZdjecie(k); setTryb("zdjecie"); }} />}
+    </>} ikona={nowy ? "➕" : "✏"} nadtytul={nowy ? "Nowy zawodnik" : "Edycja"} tytul={nowy ? "Kreator zawodnika" : "Edytor zawodnika"}>
+      {z && (<>
               <Karta />
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 8 }}>
                 {ZAKLADKI.map(([k, n]) => <Chip key={k} akt={zak === k} t={n} onP={() => setZak(k)} />)}
@@ -346,11 +344,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                 <Text style={st.przyciskTekst}>{nowy ? "✍️ Podpisz zawodnika" : "💾 Zapisz zmiany"}</Text>
               </Pressable>
               <Pressable style={[st.przyciskMaly, { marginTop: 10, alignItems: "center" }]} onPress={onClose}><Text style={st.przyciskMalyTekst}>Anuluj</Text></Pressable>
-            </ScrollView>
-          )}
-        </View>
-      </View>
-      {kadrZrodlo && <EdytorKadru zrodlo={kadrZrodlo} tytul="📷 Zdjęcie zawodnika — kadr na twarz" onAnuluj={() => setKadrZrodlo(null)} onGotowe={(k) => { setKadrZrodlo(null); setZdjecie(k); setTryb("zdjecie"); }} />}
-    </Modal>
+      </>)}
+    </ArkuszEkranu>
   );
 }

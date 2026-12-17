@@ -1,6 +1,6 @@
 // Karta wychowanka akademii: nagłówek, ścieżka rozwoju, wiek biologiczny, testy motoryczne (centyle wobec rocznika
 // akademii), szkoła, rodzina, umowa / agent i składniki rozwoju. Wszystko liczone z silnika (engine/akademia).
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Platform, Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import {
   kartaWychowanka, maKontraktAkademii, podpiszPierwszyKontrakt, podpiszUmoweSzkoleniowa, rozmowaZRodzicami, skladnikiRozwoju, stanAkademii,
@@ -13,6 +13,7 @@ import { OcenaOVR, WierszDanych } from "../komponenty";
 import { Twarz, TwarzZawodnika } from "../Twarz";
 import { IkonaLubEmoji } from "../Ikona";
 import { odm } from "../../engine/losuj";
+import { ArkuszEkranu } from "../ds/arkusz";
 
 const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
 
@@ -39,10 +40,7 @@ export function KartaWychowankaModal({ s, id, onClose, odswiez, onProfil }: { s:
   const kolStanu = { zrobione: K.zielony, teraz: M.akcent, przed: K.szary, pominiete: K.szary } as const;
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "94%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
+    <ArkuszEkranu widoczny={true} onZamknij={onClose} wys="94%" kolumny={false} ikona="🎓" nadtytul="Karta wychowanka" tytul={`${z.imie} ${z.nazwisko}`}>
             <View style={[st.wiersz, { gap: 12 }]}>
               <TwarzZawodnika s={s} z={z} rozmiar={64} />
               <View style={{ flex: 1, minWidth: 0 }}>
@@ -160,9 +158,6 @@ export function KartaWychowankaModal({ s, id, onClose, odswiez, onProfil }: { s:
             <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 14 }]} onPress={onClose}>
               <Text style={st.przyciskTekst}>Zamknij</Text>
             </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }
