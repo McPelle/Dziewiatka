@@ -20,13 +20,22 @@ import type { StanGry, Wynik } from "../types";
 import { imieINazwisko } from "../odmiana";
 
 type Dane = typeof import("../../data/sedziowieUefa");
+type DaneZespolow = typeof import("../../data/sedziowieUefaZespoly");
 let D: Dane | null = null;
+/** P9/pkt 43: prawdziwe zespoły sędziowskie UEFA (obsady meczów LM/LE/LK) i pule osób w rolach wg federacji — moduł ocalony */
+let Z: DaneZespolow | null = null;
 let obietnica: Promise<void> | null = null;
-/** Wczytuje listy UEFA (raz; leniwie — osobny kawałek paczki). */
+/** Wczytuje listy UEFA (raz; leniwie — osobny kawałek paczki). Zespoły (P9) — drugi kawałek; brak = dotychczasowa obsada. */
 export function wczytajSedziowUefa(): Promise<void> {
   if (D) return Promise.resolve();
-  return (obietnica ??= import("../../data/sedziowieUefa").then((m) => { D = m; }, () => { obietnica = null; }));
+  return (obietnica ??= Promise.all([import("../../data/sedziowieUefa"), import("../../data/sedziowieUefaZespoly").catch(() => null)])
+    .then(([m, z]) => { D = m; Z = z; }, () => { obietnica = null; }));
 }
+/** P9: czy prawdziwe zespoły UEFA są wczytane (tester, parytet). */
+export const zespolyUefaWczytane = () => Z !== null;
+type RolaZespolu = "as" | "czwarty" | "var" | "avar";
+/** „Imię|Nazwisko|KOD[|K]” → osoba z danych zespołów UEFA. */
+const zWpisu = (w: string) => { const [imie, nazwisko, kod] = w.split("|"); return { imie, nazwisko, kod }; };
 export const sedziowieUefaWczytani = () => D !== null;
 void wczytajSedziowUefa();
 
@@ -64,7 +73,7 @@ export const varWMeczuUefa = (r: RozgrywkiUefa, f: FazaUefa) => r !== "LK" || f 
 
 const bezPl = (x: string) => x.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L").toLowerCase();
 /** Polski sędzia z listy UEFA → zapis z polskimi znakami (listy KS PZPN). */
-function poPolsku(o: SedziaUefa): { imie: string; nazwisko: string } {
+function poPolsku(o: Pick<SedziaUefa, "imie" | "nazwisko" | "kraj">): { imie: string; nazwisko: string } {
   if (o.kraj !== "POL") return o;
   for (const l of Object.values(KS_PZPN)) for (const r of Object.values(l)) { const x = r.find((y) => bezPl(y.nazwisko) === bezPl(o.nazwisko) && bezPl(y.imie) === bezPl(o.imie)); if (x) return x; }
   return o;
@@ -149,33 +158,47 @@ export function obsadaUefa(o: { rozgrywki: RozgrywkiUefa; etap: string; krajDom:
     return wez(generowany(kraj, `${o.klucz}:${rola}`));
   };
   const zNazwy = (n: string) => { const [i, ...r] = n.split(" "); return { imie: i, nazwisko: r.join(" ") }; };
+  // P9/pkt 43: PRAWDZIWY zespół sędziego z obsad UEFA (najczęstsi asystenci, 4. sędziowie, VAR, AVAR — malejąco), potem osoby
+  // wyznaczane przez UEFA w tej roli w federacji sędziego; dopiero gdy obu brak — dotychczasowe źródła i osoby generowane
+  const zesp = Z?.ZESPOLY_UEFA[`${g.imie}|${g.nazwisko}|${g.kraj}`], pulaF = Z?.PULE_UEFA[g.kraj];
+  const zZespolu = (rola: RolaZespolu, salt: number): OsobaUefa | undefined => {
+    // tylko osoby federacji sędziego (zespół z jednej federacji — zasada gry, neutralność wobec obu drużyn)
+    for (const w of zesp?.[rola] ?? []) { const x = zWpisu(w); if (x.kod !== g.kraj) continue; const pp = poPolsku({ ...x, kraj: x.kod }); if (wolny(pp) && wolny(x)) return wez(osoba(pp, krajKodu(x.kod))); }
+    const p = (pulaF?.[rola] ?? []).map(zWpisu).filter((x) => wolny(x) && wolny(poPolsku({ ...x, kraj: x.kod })));
+    if (!p.length) return undefined;
+    const x = p[(h >>> salt) % p.length]; return wez(osoba(poPolsku({ ...x, kraj: x.kod }), krajKodu(x.kod)));
+  };
   const rodacy = D.SEDZIOWIE_UEFA.filter((x) => x.kraj === g.kraj && x !== g);
   const zListy = (salt: number): OsobaUefa | undefined => { const w = rodacy.filter(wolny); if (!w.length) return undefined; const x = w[(h >>> salt) % w.length]; return wez(osoba(poPolsku(x), kraj, x.kat)); };
-  const czwarty = zListy(9) ?? gen("4");
+  const czwarty = zZespolu("czwarty", 9) ?? zListy(9) ?? gen("4");
   const jestVar = o.varMeczu ?? varWMeczuUefa(o.rozgrywki, faza);
   let varS: OsobaUefa | undefined, avarS: OsobaUefa | undefined;
-  if (jestVar) {
+  if (jestVar) { varS = zZespolu("var", 13); avarS = zZespolu("avar", 15); }
+  if (jestVar && !varS) {
     if (g.kraj === "POL") {
       const v = KS_PZPN.ekstraklasa.glowni.concat(KS_PZPN.ekstraklasa.var).filter((x) => x.fifa === "VAR FIFA");
       const u = [...new Map(v.map((x) => [`${x.imie} ${x.nazwisko}`, x])).values()].filter(wolny);
       if (u.length) varS = wez(osoba(u[(h >>> 13) % u.length], kraj));
-      const u2 = u.filter(wolny); if (u2.length) avarS = wez(osoba(u2[(h >>> 15) % u2.length], kraj));
+      const u2 = u.filter(wolny); if (u2.length && !avarS) avarS = wez(osoba(u2[(h >>> 15) % u2.length], kraj));
     } else {
       const msVar = D.VAR_UEFA_MS2026.filter((v) => v.kraj === g.kraj).map((v) => zNazwy(v.imieNazwisko)).filter(wolny);
       if (msVar.length) varS = wez(osoba(msVar[(h >>> 13) % msVar.length], kraj));
     }
+  }
+  if (jestVar) {
     varS ??= zListy(15) ?? gen("var");
     avarS ??= zListy(17) ?? gen("avar");
   }
   // asystenci na końcu: generowani nie dostają nazwisk osób już wybranych do zespołu
   const asystenci = ((): [OsobaUefa, OsobaUefa] => {
-    if (g.asystenci?.length) { const a = g.asystenci.map((n) => wez(osoba(zNazwy(n), kraj))); return [a[0], a[1] ?? gen("a2")]; }
+    if (g.asystenci?.length) { const a = g.asystenci.map((n) => wez(osoba(zNazwy(n), kraj))); return [a[0], a[1] ?? zZespolu("as", 7) ?? gen("a2")]; }
+    if (zesp?.as.length) { const a1 = zZespolu("as", 7); if (a1) return [a1, zZespolu("as", 11) ?? gen("a2")]; }
     if (g.kraj === "POL") {
       const fifa = KS_PZPN.ekstraklasa.asystenci.filter((x) => x.fifa === "asystent FIFA" && wolny(x));
       const a1 = fifa[(h >>> 7) % fifa.length], reszta = fifa.filter((x) => x !== a1), a2 = reszta[(h >>> 11) % reszta.length];
       return [wez(osoba(a1, kraj)), wez(osoba(a2, kraj))];
     }
-    return [gen("a1"), gen("a2")];
+    const p1 = zZespolu("as", 7); return [p1 ?? gen("a1"), (p1 && zZespolu("as", 11)) || gen("a2")];
   })();
   const nazwaR = o.nazwa ?? NAZWA[o.rozgrywki];
   const opis = `${nazwaR} — ${o.etap}: sędzia kategorii ${g.kat} UEFA (${kraj})`;

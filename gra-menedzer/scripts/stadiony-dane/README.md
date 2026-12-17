@@ -72,3 +72,9 @@ python3 -I scripts/stadiony-dane/scal.py $K/braki.json $K/m90/propozycje.json $K
   ogólnych, bez obiektów innych klubów, w miastach z kilkoma klubami nazwa musi zawierać słowo nazwy klubu; pojemność
   w granicach szczebla) → wynik do `scal.py` jak propozycje 90minut/Wikidanych.
 - `scal.py` dopisuje tylko to, czego nadal brakuje (nie nadpisuje, nie rusza wartości generowanych gdzie indziej).
+
+## Stadiony przybliżone (ocalone w P9)
+
+`python3 scripts/stadiony-dane/przyblizone.py [--sucho] [--kluby "…"]` — próba potwierdzenia w OSM obiektów oznaczonych
+`przyblizony` (adres → obiekt klubu → nazwa boiska → jedyne boisko we wsi). Ostatni przebieg: `przyblizone_raport.md`
+(63 → 54 przybliżonych). Sieć: `siec.py` pipeline'u (Nominatim ≤ 1 zapytanie/s, bez obchodzenia blokad).
