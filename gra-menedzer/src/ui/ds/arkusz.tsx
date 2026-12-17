@@ -45,7 +45,7 @@ export function ArkuszEkranu<T extends string = string>({ widoczny, onZamknij, i
     // „ogranicz ruch” (systemowe): arkusz pojawia się bez wjazdu od dołu
     <Modal visible={widoczny} transparent animationType={ograniczRuch() ? "none" : "slide"} onRequestClose={onZamknij}>
       <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: wys }, WEB && maks ? ({ maxWidth: maks } as object) : null]}>
+        <View style={[st.arkusz, lista || zakladki ? { height: wys } : { maxHeight: wys }, WEB && maks ? ({ maxWidth: maks } as object) : null]}>
           <View style={{ paddingHorizontal: ODST.l + 2, paddingTop: ODST.l + 2 }}>
             <NaglowekArkusza ikona={ikona} nadtytul={nadtytul} tytul={tytul} podtytul={podtytul} prawy={prawy} onZamknij={onZamknij} />
             {liczby?.length ? <PasekLiczb wKarcie tytul={tytulLiczb} styl={{ marginTop: 0 }} statystyki={liczby} /> : null}
@@ -57,7 +57,7 @@ export function ArkuszEkranu<T extends string = string>({ widoczny, onZamknij, i
                 styl={{ paddingHorizontal: ODST.l + 2, paddingBottom: ODST.xxl, paddingTop: ODST.xs }} naglowek={<View>{children}</View>} />
             </DostawcaArkusza>
           ) : (
-          <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: ODST.l + 2, paddingBottom: ODST.xxl, paddingTop: ODST.xs }} keyboardShouldPersistTaps="handled">
+          <ScrollView style={{ flexGrow: 1, flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: ODST.l + 2, paddingBottom: ODST.xxl, paddingTop: ODST.xs }} keyboardShouldPersistTaps="handled">
               <DostawcaArkusza value>
                 <View key={zakladki ? String(zakladki.wartosc) : "tresc"} style={anim("wejscie", { czas: RUCH.szybki })}>
                   {n > 1 ? <KolumnyUkladu maks={2} wymus={n} odstep={ODST.l} styl={{ marginHorizontal: -ODST.s, paddingHorizontal: 0 }}>{children}</KolumnyUkladu> : children}

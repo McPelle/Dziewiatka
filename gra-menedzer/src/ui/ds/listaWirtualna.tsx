@@ -28,7 +28,7 @@ export function ListaWirtualna<T>({ dane, render, klucz, naglowek, stopka, pusta
       getItemLayout={wysWiersza ? (_d, i) => ({ length: wysWiersza, offset: wysWiersza * i, index: i }) : undefined}
       contentContainerStyle={styl}
       keyboardShouldPersistTaps="handled"
-      style={{ flexShrink: 1 }}
+      style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}
     />
   );
 }

@@ -157,7 +157,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
           podtytul={`Wiek ${WIEK_STARTU[x.typ][0]}–${WIEK_STARTU[x.typ][1]} l. · ${x.opis}`} akcja={typ === x.typ && !wlasny ? "Wybrano" : "Wybierz"} onPress={() => wybierzTyp(x.typ)} />
       ))}
       <KartaWyboru ikona="🏗" tytul="Zacznij w swoim klubie" indeks={TYPY.length} zaznaczona={wlasny} linieTytulu={2}
-        podtytul={`Wiek ${WIEK_STARTU.amator[0]}–${WIEK_STARTU.amator[1]} l. · zakładasz klub (ten sam kreator co w karierze menedżera) i grasz w nim od najniższej klasy`}
+        podtytul={`Wiek ${WIEK_STARTU.amator[0]}–${WIEK_STARTU.amator[1]} l. · zakładasz własny klub i grasz w nim od najniższej klasy`}
         akcja={wlasny ? "Wybrano" : "Wybierz"} onPress={() => wybierzTyp("amator", true)} />
       {typ ? (<>
         <TytulSekcji tytul="Poziom trudności" />
