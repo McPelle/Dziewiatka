@@ -78,7 +78,7 @@ const WPISY: Wpis[] = [
   { key: "zycie", ikona: "👥", nazwa: "Życie klubu", opis: "Ludzie, sprawy dnia, zebrania i decyzje", grupa: "Klub", tryb: "inline" },
   { key: "zwiazek", ikona: "📜", nazwa: "Sprawy związkowe", opis: "Decyzje, młodzieżowiec, obywatelstwa, licencje akademii, przepisy", grupa: "Klub", tryb: "inline" },
   { key: "sponsorzy", ikona: "🤝", nazwa: "Sponsorzy", opis: "Umowy, patroni i naming", grupa: "Klub", tryb: "inline" },
-  { key: "murawa", ikona: "🌱", nazwa: "Murawa", opis: "Koszenie i wzory, pielęgnacja, podgrzewanie, greenkeeper, licencja boiska", grupa: "Klub", tryb: "inline" },
+  { key: "murawa", ikona: "🌱", nazwa: "Murawa", opis: "Koszenie i wzory, pielęgnacja, podgrzewanie, licencja boiska", grupa: "Klub", tryb: "inline" },
   { key: "sklep", ikona: "🛍", nazwa: "Sklep kibica", opis: "Koszulki, szaliki, gadżety, magazyn, akcje i sprzedaż", grupa: "Klub", tryb: "inline" },
   { key: "karty", ikona: "🃏", nazwa: "Album kart", opis: "Karty kadry i karty specjalne", grupa: "Zespół", tryb: "inline" },
   { key: "dziennik", ikona: "📖", nazwa: "Dziennik kariery", opis: "Najważniejsze chwile trenera", grupa: "Klub", tryb: "modal" },

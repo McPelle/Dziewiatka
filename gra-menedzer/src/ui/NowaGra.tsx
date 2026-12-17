@@ -367,7 +367,7 @@ export function NowaGra({ onStart, onKreatorKlubu, daneGotowe = true }: { onStar
         <Text style={st.naglowek}>Imię i nazwisko trenera</Text>
         <TextInput style={st.input} value={trener} onChangeText={setTrener} placeholder="np. Jan Kowalski" placeholderTextColor={K.szary} accessibilityLabel="Imię i nazwisko trenera" />
         <KartaWyboru ikona="osoba" wyrozniona={!menedzer} tytul={menedzer ? `Menedżer: ${menedzer.imie} ${menedzer.nazwisko}` : "Kreator menedżera — Ty na ławce"} linieTytulu={2} onPress={() => setKreatorM(true)} styl={{ marginTop: ODST.s }}
-          podtytul={menedzer ? `${NAZWA_LICENCJI[menedzer.licencja]} · ${STYLE_PRACY[menedzer.profil.styl]?.et ?? ""} · ${STROJE_LAWKI.find(([v]) => v === menedzer.profil.strojLawka.gora)?.[1] ?? ""} — dotknij, by zmienić` : "Twarz, wygląd 3D, strój na ławkę, licencja i styl pracy — potem wybierasz klub (możesz pominąć)"} />
+          podtytul={menedzer ? `${NAZWA_LICENCJI[menedzer.licencja]} · ${STYLE_PRACY[menedzer.profil.styl]?.et ?? ""} · ${STROJE_LAWKI.find(([v]) => v === menedzer.profil.strojLawka.gora)?.[1] ?? ""} — dotknij, by zmienić` : "Twarz, wygląd 3D, strój na ławkę, licencja i styl pracy (możesz pominąć)"} />
         <Text style={[st.naglowek, { marginTop: 12 }]}>Tryb gry</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 4 }}>
           {([["kariera", "stadion", "Kariera", "pełne sezony"], ["runda", "blyskawica", "Sezon jednej rundy", "każdy z każdym raz"], ["ratuj", "ostrzezenie", "Ratuj klub", "start z długiem"]] as [TrybGry, string, string, string][]).map(([t, ik, et]) => (

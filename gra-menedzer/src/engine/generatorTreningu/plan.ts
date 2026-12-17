@@ -1,6 +1,7 @@
 // Plan dnia treningowego: rytm tygodnia wg szczebla (Ekstraklasa — dwie sesje, siłownia, wideo; B klasa — dwa treningi
 // wieczorem po pracy), mikrocykl względem meczu (MD+2 … MD-1), pogoda i stan boiska (zalane → sztuczne / orlik / sala),
 // sztab (trener bramkarzy, przygotowania fizycznego, analityk), frekwencja i fokus tygodnia. Wszystko z ziarna dnia.
+import { PREFIKS_ZGLOSZENIA } from "../kadryLimity/zgloszenie"; // P7: zgłoszenie ≠ nieobecność na treningu
 import type { Dzien } from "../dzien";
 import { kluczDnia } from "../planDnia";
 import { treningiMoje } from "../sezon";
@@ -263,7 +264,8 @@ export function generujDzien(s: StanGry, d: Dzien, tydzien: Dzien[], o: OpcjeDni
   let sumaP = 0;
   const obecni: Zawodnik[] = [], nieobecni: Nieobecnosc[] = [], spoznieni: Spoznienie[] = [];
   for (const z of zdrowi) {
-    if (s.niedostepni?.[z.id]) { nieobecni.push({ id: z.id, powod: s.niedostepni[z.id] }); sumaP += 0.5; continue; }
+    // poza listą zgłoszeń (przepisy ligi) zawodnik nie gra w meczach, ale trenuje z drużyną (audyt P7)
+    if (s.niedostepni?.[z.id] && !s.niedostepni[z.id].startsWith(PREFIKS_ZGLOSZENIA)) { nieobecni.push({ id: z.id, powod: s.niedostepni[z.id] }); sumaP += 0.5; continue; }
     const w = obecnosc(s, z, d.data, klucz, sz, pog, wieczor);
     sumaP += w.p;
     if (w.jest) { obecni.push(z); if (w.spoznienie) spoznieni.push({ id: z.id, ...w.spoznienie }); }

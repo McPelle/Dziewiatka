@@ -104,7 +104,7 @@ for (const u of URZ) {
     const nakladki = async () => {
       for (let i = 0; i < 6; i++) {
         let zrobione = false;
-        for (const re of [/^Pomiń samouczek$/, /^Odmów dalszych odpowiedzi/, /^(Zamknij|Rozumiem|OK|Zaczynamy!|Dalej ›|Pomiń)$/]) {
+        for (const re of [/^Pomiń samouczek$/, /^Odmów dalszych odpowiedzi/, /^(Zamknij|Rozumiem|OK|Zaczynamy!|Pomiń)$/]) { // bez „Dalej ›” — to przycisk dnia gry
           const l = p.getByText(re).last(); if (await l.isVisible().catch(() => false)) { await l.click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(400); zrobione = true; break; }
         }
         if (!zrobione) return;
@@ -147,9 +147,13 @@ for (const u of URZ) {
     const w = p.getByText("Wybierz ›"); await w.first().waitFor({ timeout: 60000 });
     await ocen("wybor_klubu");
     await w.nth(Math.min(nr, (await w.count()) - 1)).click();
-    await p.getByText(/^Więcej$/).last().waitFor({ timeout: 90000 }); await p.waitForTimeout(1500); await nakladki();
+    await p.getByText(/^Więcej$/).last().waitFor({ timeout: 90000 });
+    await p.getByText("Pomiń samouczek").last().waitFor({ timeout: 8000 }).catch(() => {}); await nakladki();
   };
-  const zakladka = async ({ p, nakladki }, z) => { await nakladki(); const l = p.getByText(new RegExp(`^${z}$`)).last(); await l.waitFor({ state: "visible", timeout: 15000 }); await l.click().catch(() => {}); await p.waitForTimeout(900); };
+  const zakladka = async ({ p, nakladki }, z) => {
+    await nakladki(); const l = p.getByText(new RegExp(`^${z}$`)).last(); await l.waitFor({ state: "visible", timeout: 15000 });
+    await l.click({ timeout: 4000 }).catch(async () => { await nakladki(); await l.click({ timeout: 4000 }).catch(() => {}); }); await p.waitForTimeout(900);
+  };
   const podzakladki = async (c, prefiks, wzor) => {
     const { p, ocen } = c;
     const nazwy = await p.evaluate((wz) => { const re = new RegExp(wz); return [...new Set([...document.querySelectorAll("[role=tab], [role=button]")].map((e) => (e.textContent || "").trim()).filter((t) => re.test(t)))]; }, wzor.source).catch(() => []);
@@ -173,10 +177,11 @@ for (const u of URZ) {
     const pozycje = await p.evaluate(() => [...document.querySelectorAll("[role=button]")].map((e) => (e.textContent || "").trim()).filter((t) => t.length > 2 && t.length < 120)).catch(() => []);
     const WPISY = ["Trening", "Akademia", "Sztab", "Stroje", "Finanse", "Muzyka", "Głosy", "Historia transferów", "Życie klubu", "Sprawy związkowe", "Sponsorzy", "Murawa", "Sklep kibica", "Album kart", "Dziennik kariery", "Muzeum klubu", "Galeria Sław i okolica", "Zdjęcia drużyny", "Mój klub", "Kariera trenera", "Gra wieloosobowa", "Puchar", "Przepisy i regulaminy", "Reprezentacje", "Wszystkie ligi", "Encyklopedia", "Licencje i autorzy zdjęć"];
     for (const n of WPISY) {
-      if (!pozycje.some((t) => t.startsWith(n))) { console.log(`  · brak w Więcej: ${n}`); continue; }
+      if (!pozycje.some((t) => t.startsWith(n)) && !(await p.getByText(n, { exact: true }).count())) { console.log(`  · brak w Więcej: ${n}`); continue; }
       await zakladka(c, "Więcej"); await wroc(c); await zakladka(c, "Więcej");
       const l = p.getByText(n, { exact: true }).first();
-      if (n === "Sztab") await czasListy("sztab", async () => { await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click().catch(() => {}); }, async () => (await p.getByText(/licencj|Licencja|UEFA|asystent|Asystent/).count()) > 3);
+      // sztab: pierwszy ekran (karty ról z przyciskami) i całość (licencje pod listą personelu)
+      if (n === "Sztab") { const t0 = Date.now(); let pierwszy = null; await czasListy("sztab", async () => { await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click().catch(() => {}); }, async () => { if (pierwszy == null && (await p.getByText(/^(Zatrudnij|Zmień)$/).count()) >= 3) pierwszy = Date.now() - t0; return (await p.getByText(/licencj|Licencja|UEFA|asystent|Asystent/).count()) > 3; }); wynU.listy.sztab_pierwszy_ekran = { ms: pierwszy }; console.log(`  ⏱ [${u}] sztab — pierwszy ekran: ${pierwszy} ms`); }
       else { await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click().catch(() => {}); await p.waitForTimeout(1200); }
       await ocen(`wiecej_${n}`, { pauza: 900 });
       await wroc(c);
@@ -205,7 +210,7 @@ for (const u of URZ) {
     let rozegrany = false;
     for (let i = 0; i < 70 && !rozegrany; i++) {
       await nakladki();
-      const r = p.getByText(/^(⚽ Rozegraj mecz|🏆 Rozegraj mecz pucharowy|🤝 Sparing dziś|📺 Sparing na żywo)/).first();
+      const r = p.getByText(/^📺 Na żywo$|^📺 Sparing na żywo/).first(); // „⚽ Rozegraj mecz ›” symuluje — na żywo: „📺 Na żywo”
       if (await r.isVisible().catch(() => false)) {
         await r.click().catch(() => {}); await p.waitForTimeout(2500);
         if (await klik(/^▶ Rozpocznij mecz/, { limit: 20000, pauza: 4000 })) {

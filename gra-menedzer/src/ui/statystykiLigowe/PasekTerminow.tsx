@@ -17,8 +17,8 @@ function Pozycja({ t, onPress }: { t: Termin; onPress?: () => void }) {
       <View style={{ width: 4, alignSelf: "stretch", borderRadius: 2, backgroundColor: k }} />
       <Text style={{ fontSize: 18, width: 26, textAlign: "center" }}>{t.ikona}</Text>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={[TYP.maly, { color: KOL.tekst, fontWeight: "800" }]}>{t.tytul}</Text>
-        <Text numberOfLines={1} style={[TYP.mikro, { color: KOL.tekst3, fontWeight: "500" }]}>{t.opis}</Text>
+        <Text numberOfLines={2} style={[TYP.maly, { color: KOL.tekst, fontWeight: "800" }]}>{t.tytul}</Text>
+        <Text numberOfLines={3} style={[TYP.mikro, { color: KOL.tekst3, fontWeight: "500" }]}>{t.opis}</Text>
       </View>
       <View style={{ alignItems: "flex-end", minWidth: 64 }}>
         <Text style={[TYP.mikro, { color: k, fontSize: 12 }]}>{zaIle(t.dni)}</Text>

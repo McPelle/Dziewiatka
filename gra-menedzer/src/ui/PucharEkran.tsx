@@ -296,7 +296,7 @@ export function PucharEkran({ s, odswiez }: { s: StanGry; odswiez?: () => void }
       <Europa s={s} otworz={setKartaEuro} />
       <KartaMeczuEuro s={s} cel={kartaEuro} onClose={() => setKartaEuro(null)} />
       <KartaWyboru ikona="⭐" wyrozniona tytul={`Europejskie puchary${s.uefa ? ` ${s.uefa.rok}/${String(s.uefa.rok + 1).slice(2)}` : ""}`}
-        podtytul="Liga Mistrzów, Liga Europy, Liga Konferencji — eliminacje, faza ligowa, drabinka, losowania, premie, ranking federacji" onPress={() => setUefa(true)} />
+        podtytul="Liga Mistrzów, Europy i Konferencji — eliminacje, faza ligowa, drabinka, losowania, premie" onPress={() => setUefa(true)} />
       <EuropejskiePuchary s={s} widoczny={uefa} onClose={() => setUefa(false)} />
       <View style={st.karta}>
         <View style={[st.wiersz, { gap: 12 }]}>
