@@ -15,6 +15,7 @@ import { uproscMaterialy } from "./stadion3d";
 import { animuj, grajPoze, idzModel, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { koscRig, ladujModele, modeleGotowe, przyczep } from "./pilkarzModel";
 import { zwolnijWidok } from "./sprzatanie";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: Klub; z: Zawodnik; mowi: KtoMowi | null; akcja?: string }) {
   const host = useRef<any>(null);
@@ -27,6 +28,7 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     if (!model || !el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
+    podepnijDiagnostyke(renderer, "prezentacja");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });

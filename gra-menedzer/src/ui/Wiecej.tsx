@@ -1,5 +1,6 @@
 import { Odtwarzacz } from "./Odtwarzacz";
 import { UstawieniaDzwieku } from "./dzwiek/UstawieniaDzwieku";
+import { UstawieniaRenderera } from "./three/renderer/UstawieniaRenderera";
 import { postarzanieZdjec, ustawPostarzanieZdjec } from "../engine/generatorStarzenia"; // generator starzenia: opcja dla osób ze zdjęciem
 import { HistoriaTransferow } from "./HistoriaTransferow";
 import { useEffect, useRef, useState } from "react";
@@ -240,6 +241,8 @@ export function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
       <Prz t="Herb w tle (znak wodny)" opis="Duży, delikatny herb klubu w tle ekranów kariery." v={wm} on={() => { const n = !wm; ustawZnakWodny(n); setWm(n); zastosujMotyw(klub ?? null); }} />
       <Prz t="Postarzaj model 3D ze zdjęcia" opis="Osoby z Twoim zdjęciem: model 3D z czasem siwieje i łysieje jak inni, zaczynając od wyglądu ze zdjęcia. Samo zdjęcie się nie zmienia." v={postarz} on={() => { const n = !postarz; ustawPostarzanieZdjec(n); setPostarz(n); }} />
       <Prz t="Lekka grafika" opis={`Szybkie materiały, bez cieni i poświaty — grafika 3D startuje od razu i chodzi płynnie (na iPhonie domyślnie włączona).${ls?.getItem("dz_lekka_auto") === "1" ? " Włączona automatycznie — to urządzenie nie radziło sobie z pełną grafiką." : ""}`} v={lekka} on={() => { const n = !lekka; ls?.setItem("dz_lekka", n ? "1" : "0"); ls?.removeItem("dz_lekka_auto"); setLekka(n); }} />
+      {/* P6 (punkt 2): silnik grafiki 3D — WebGPU z przejściem na WebGL (fabryka three/renderer), licznik klatek */}
+      <UstawieniaRenderera />
       <Text style={[st.maly, { marginTop: 10, textAlign: "center", opacity: 0.75 }]}>{tekstWersji()}</Text>
       {wersjaGry().coNowego.length ? <Text style={[st.maly, { marginTop: 4, textAlign: "center", opacity: 0.6 }]}>Co nowego: {wersjaGry().coNowego.join(" · ")}</Text> : null}
     </View>

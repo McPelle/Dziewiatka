@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { materialMurawy, ustawMurawe, type WzorKoszenia } from "../three/zasoby/murawa";
 import { zwolnijWidok } from "../three/sprzatanie";
 import { lekkaGrafika } from "../leniwe/grafika";
+import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
 
 export interface PropsPodgladu {
   poziom: number; wzor: WzorKoszenia; pasy: number; wysokosc: number; logo: boolean;
@@ -24,6 +25,7 @@ export function PodgladMurawy3D(p: PropsPodgladu) {
     const el = host.current as HTMLElement | null; if (!el || typeof window === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "low-power" }); } catch { setBlad(true); return; }
+    podepnijDiagnostyke(renderer, "murawa");
     const lekka = lekkaGrafika();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1.5 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;

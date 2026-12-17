@@ -1,4 +1,4 @@
-// Scena 3D w pasku nagłówka kariery: JEDEN renderer WebGL na całą karierę (zostaje między zakładkami), scena zmieniana
+// Scena 3D w pasku nagłówka kariery: JEDEN renderer (WebGPU/WebGL z fabryki) na całą karierę (zostaje między zakładkami), scena zmieniana
 // z zakładką (scenyNaglowka.ts) z krótkim przenikaniem CSS. Wydajność:
 //  • 20 kl./s przez 3 s po zmianie sceny (najazd kamery), potem 8 kl./s (flaga, dryf kamery); tryb lekki: jedna klatka na zmianę,
 //  • pauza w tle, przy przewijaniu list (zdarzenie scroll) i gdy pasek jest poza ekranem,
@@ -14,6 +14,7 @@ import { tabelaLigi } from "../../engine/swiat";
 import type { StanGry } from "../../engine/types";
 import { lekkaGrafika } from "../leniwe/grafika";
 import { poraDnia } from "../menu/poraDnia";
+import { utworzRenderer } from "../three/renderer/utworzRenderer";
 import { zwolnijScene } from "../three/sprzatanie";
 import { zbudujScene, type DaneSceny, type IdSceny, type ScenaNaglowka as Scena } from "./scenyNaglowka";
 
@@ -34,52 +35,61 @@ export function ScenaNaglowka({ s, zakladka }: { s: StanGry; zakladka: string })
   const [awaria, setAwaria] = useState(false);
   const id: IdSceny = (["pulpit", "sklad", "tabela", "mecze", "transfery", "wiecej"] as const).includes(zakladka as IdSceny) ? (zakladka as IdSceny) : "pulpit";
   const sRef = useRef(s); sRef.current = s;
+  const idRef = useRef<IdSceny>("pulpit");
 
   useEffect(() => {
     const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
-    let r: THREE.WebGLRenderer;
-    try { r = new THREE.WebGLRenderer({ antialias: !lekka, powerPreference: "low-power", alpha: false }); } catch { setAwaria(true); return; }
-    const W = () => el.clientWidth || 390, H = () => el.clientHeight || 110;
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 1.5)); r.setSize(W(), H()); r.outputColorSpace = THREE.SRGBColorSpace;
-    Object.assign(r.domElement.style, { width: "100%", height: "100%", display: "block", opacity: "0", transition: "opacity 220ms ease-out" });
-    el.appendChild(r.domElement);
-    let zyje = true;
-    r.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); zyje = false; setAwaria(true); });
-    const cam = new THREE.PerspectiveCamera(34, W() / H(), 0.1, 200);
-    let scena: Scena | null = null, t = 0, ost = performance.now(), ostKl = 0, od = 0, raf = 0, przew = 0;
-    const klatka = () => { if (!scena || !zyje) return; scena.kamera(cam, t); scena.aktualizuj(t); r.render(scena.scena, cam); };
-    const ustaw = (nid: IdSceny) => {
-      r.domElement.style.opacity = "0";
-      setTimeout(() => {
-        if (!zyje) return;
-        const stara = scena; scena = null; if (stara) zwolnijScene(stara.scena);
-        try { scena = zbudujScene(nid, dane(sRef.current, nid)); } catch { scena = null; return; }
-        od = t; klatka(); r.domElement.style.opacity = "1";
-      }, scena ? 200 : 0);
-    };
-    silnik.current = { ustaw };
-    const scroll = () => { przew = performance.now(); };
-    document.addEventListener("scroll", scroll, { capture: true, passive: true });
-    const petla = (n: number) => {
+    // P6: wspólna fabryka renderera — WebGPU tam, gdzie jest sprzętowe, inaczej WebGL; na słabych telefonach (lekka grafika) od razu WebGL
+    let anul = false, sprzataj: (() => void) | null = null;
+    utworzRenderer({ nazwa: "naglowek", antialias: !lekka, powerPreference: "low-power", alpha: false, tylkoWebGL: lekka }).then((u) => {
+      if (anul) { u.zwolnij(); return; }
+      const r = u.renderer;
+      const W = () => el.clientWidth || 390, H = () => el.clientHeight || 110;
+      u.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 1.5)); u.setSize(W(), H()); r.outputColorSpace = THREE.SRGBColorSpace;
+      const plotno = () => u.domElement;
+      Object.assign(plotno().style, { width: "100%", height: "100%", display: "block", opacity: "0", transition: "opacity 220ms ease-out" });
+      el.appendChild(plotno());
+      let zyje = true;
+      plotno().addEventListener("webglcontextlost", (e) => { e.preventDefault(); zyje = false; setAwaria(true); });
+      const cam = new THREE.PerspectiveCamera(34, W() / H(), 0.1, 200);
+      let scena: Scena | null = null, t = 0, ost = performance.now(), ostKl = 0, od = 0, raf = 0, przew = 0;
+      const klatka = () => { if (!scena || !zyje) return; scena.kamera(cam, t); scena.aktualizuj(t); try { u.render(scena.scena, cam); } catch { zyje = false; setAwaria(true); } };
+      const ustaw = (nid: IdSceny) => {
+        plotno().style.opacity = "0";
+        setTimeout(() => {
+          if (!zyje) return;
+          const stara = scena; scena = null; if (stara) zwolnijScene(stara.scena);
+          try { scena = zbudujScene(nid, dane(sRef.current, nid)); } catch { scena = null; return; }
+          od = t; klatka(); plotno().style.opacity = "1";
+        }, scena ? 200 : 0);
+      };
+      silnik.current = { ustaw };
+      ustaw(idRef.current);
+      const scroll = () => { przew = performance.now(); };
+      document.addEventListener("scroll", scroll, { capture: true, passive: true });
+      const petla = (n: number) => {
+        raf = requestAnimationFrame(petla);
+        const dt = Math.min(0.1, (n - ost) / 1000); ost = n;
+        if (lekka || !scena || document.hidden || n - przew < 300) return;
+        t += dt;
+        const krok = t - od < 3 ? 1000 / 20 : 1000 / 8;
+        if (n - ostKl < krok) return; ostKl = n; klatka();
+      };
       raf = requestAnimationFrame(petla);
-      const dt = Math.min(0.1, (n - ost) / 1000); ost = n;
-      if (lekka || !scena || document.hidden || n - przew < 300) return;
-      t += dt;
-      const krok = t - od < 3 ? 1000 / 20 : 1000 / 8;
-      if (n - ostKl < krok) return; ostKl = n; klatka();
-    };
-    raf = requestAnimationFrame(petla);
-    const resize = () => { r.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); klatka(); };
-    window.addEventListener("resize", resize);
-    return () => {
-      zyje = false; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); document.removeEventListener("scroll", scroll, { capture: true });
-      if (scena) zwolnijScene(scena.scena); silnik.current = null;
-      try { r.renderLists.dispose(); r.dispose(); (r.getContext().getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); } catch { /* nic */ }
-      r.domElement.remove();
-    };
+      const resize = () => { u.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); klatka(); };
+      window.addEventListener("resize", resize);
+      sprzataj = () => {
+        zyje = false; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); document.removeEventListener("scroll", scroll, { capture: true });
+        const sc = scena?.scena; scena = null; silnik.current = null;
+        try { u.zwolnij(sc); } catch { /* nic */ }
+        try { plotno().remove(); } catch { /* nic */ }
+      };
+    }).catch(() => { if (!anul) setAwaria(true); });
+    return () => { anul = true; sprzataj?.(); };
   }, []);
   // zmiana zakładki albo dnia (np. tabela po kolejce) → nowa scena
+  idRef.current = id;
   useEffect(() => { silnik.current?.ustaw(id); }, [id, s.kolejka, s.dzien]);
   if (awaria) return null;
   return <View ref={host} pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any} />;

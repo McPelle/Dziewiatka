@@ -27,6 +27,7 @@ import { dzisiaj } from "../../engine/dzien";
 import type { Plener } from "./plenerMenu";
 import { planUjec, szczebelLigi, type DzienUjec, type IdUjecia, type KontekstUjec, type Ujecie } from "./rezyser";
 import { okazjeDnia, poraDnia, type Okazje, type PoraDnia } from "./poraDnia";
+import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
 
 const MIESIACE = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 const MIES_M = ["STYCZEŃ", "LUTY", "MARZEC", "KWIECIEŃ", "MAJ", "CZERWIEC", "LIPIEC", "SIERPIEŃ", "WRZESIEŃ", "PAŹDZIERNIK", "LISTOPAD", "GRUDZIEŃ"];
@@ -174,6 +175,7 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: !lekka, powerPreference: "low-power" }); } catch { setAwaria(true); return; }
+    podepnijDiagnostyke(renderer, "menu-biuro");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 300;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1.25 : 1.75)); renderer.setSize(W(), H());
     renderer.outputColorSpace = THREE.SRGBColorSpace;

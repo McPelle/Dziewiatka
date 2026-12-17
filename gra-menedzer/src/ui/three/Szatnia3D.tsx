@@ -26,6 +26,7 @@ import { zwolnijWidok } from "./sprzatanie";
 import { kamizelkaGps, skrzyniaGps } from "../../engine/generatorUbioru/gps";
 import { poziomMonitoringu } from "../../engine/generatorTreningu/obciazenia";
 import { kamizelkaGps3d } from "../ubior3d";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 // Rekwizyty szatni w przerwie — wspólne geometrie i materiały (tanio na telefonie)
 const G_BUT = new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), G_KOR = new THREE.CylinderGeometry(0.02, 0.02, 0.04, 6);
@@ -54,6 +55,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
+    podepnijDiagnostyke(renderer, "szatnia");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !lekka; renderer.toneMapping = THREE.ACESFilmicToneMapping;

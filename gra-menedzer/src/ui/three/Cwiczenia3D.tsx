@@ -10,6 +10,7 @@ import { DL, SZ, swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { gwizdek, kopniecie } from "./dzwiek";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 export { CWICZENIA, type Cwiczenie } from "../../engine/treningLive";
 import type { Cwiczenie } from "../../engine/treningLive";
@@ -35,6 +36,7 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { return; }
+    podepnijDiagnostyke(renderer, "cwiczenia");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1.25 : 2)); renderer.setSize(W(), H());
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

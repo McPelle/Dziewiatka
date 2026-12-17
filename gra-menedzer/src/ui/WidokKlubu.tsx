@@ -2,6 +2,7 @@ import { ProfilZawodnika } from "./ProfilZawodnika";
 import { wiekTreneraGracza } from "./wiekOsoby";
 import { grafika3D } from "./leniwe/grafika";
 import { Osrodek3D, Stadion3DWidok } from "./leniwe/trojwymiar";
+import { LegendaMiniMiasta } from "./miniMiasto/LegendaMiniMiasta";
 import { LegendaOsrodka } from "./osrodek/LegendaOsrodka"; // 3D ładowane przy pierwszym użyciu
 import { Extranet } from "./Extranet";
 import { Ikona, TekstZIkona } from "./Ikona";
@@ -273,6 +274,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     </View>
                   )}
                 {Platform.OS === "web" && grafika3D() && <Pressable onPress={() => setWidok3D(!widok3D)} style={{ marginTop: 6 }}><Text style={[st.maly, { color: M.akcent }]}>{widok3D ? "🗺 Pokaż plan 2D (z góry)" : "🏟 Pokaż stadion w 3D (obracaj palcem)"}</Text></Pressable>}
+                {moj && <LegendaMiniMiasta klub={klub} />}
               </View>
 
               <View style={{ marginTop: 18 }}>

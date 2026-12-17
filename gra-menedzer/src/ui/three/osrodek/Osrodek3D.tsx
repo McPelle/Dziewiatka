@@ -17,6 +17,7 @@ import { ziarnoPogody } from "../../../engine/generatorPogody";
 import { zbudujOsrodek } from "./scenaOsrodka";
 import { st } from "../../styl";
 import { LegendaOsrodka } from "../../osrodek/LegendaOsrodka";
+import { podepnijDiagnostyke } from "../renderer/utworzRenderer";
 
 type Ujecie = "calosc" | "boisko" | "budynek" | "gora";
 const UJECIA: [Ujecie, string][] = [["calosc", "Całość"], ["boisko", "Boisko"], ["budynek", "Budynek"], ["gora", "Z góry"]];
@@ -33,6 +34,7 @@ export function Osrodek3D({ s, klub, wysokosc }: { s: StanGry | null; klub: Klub
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { setAwaria(true); return; }
+    podepnijDiagnostyke(renderer, "osrodek");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 280;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 1.75)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;

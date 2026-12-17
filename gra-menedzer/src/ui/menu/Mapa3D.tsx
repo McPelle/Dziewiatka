@@ -25,6 +25,7 @@ import { wysokosci as wczytajWysokosci, zdjeciePolski, ZDJECIA_WOJ } from "./ter
 import { etykietyMiejsc, maskaSciezki, maskaWody, normalneFal, przygotujWysokosci, scianaKonturu, siatkaTerenu, teksturaSatelitarna, wczytajObraz, zabudowa, type Rama } from "./teren3d";
 import { AUTOSTRADY, RZEKI, WODY_D, WOJ_GEO } from "../zasoby/mapaPolski";
 import { RELIEF } from "../zasoby/mapaRelief";
+import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
 
 type Props = {
   woj: string;
@@ -82,6 +83,7 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: !lekka, powerPreference: "low-power" }); } catch { setBlad(true); onBlad?.(); return; }
+    podepnijDiagnostyke(renderer, "menu-mapa");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || wysokosc;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1.25 : 1.75)); renderer.setSize(W(), H());
     renderer.outputColorSpace = THREE.SRGBColorSpace;

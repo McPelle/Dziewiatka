@@ -20,6 +20,7 @@ import { krokZycia, zycie } from "./zywePostacie/zycie3d";
 import { naMowe } from "./zywePostacie/sygnalMowy";
 import { czasNaKlatke, krokAutoJakosci, nowaAutoJakosc, poziomJakosci, zastosujJakosc } from "./zywePostacie/autoJakosc"; // 1.15: auto-jakość na słabszych telefonach
 import { telefonTeraz } from "./realizm3d/profilLod";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { klub: Klub; z: Zawodnik; emocja: number; mowi: "trener" | "zawodnik" | null; trofea: number; trenerDna?: number; /** etykieta mimiki z generatora rozmów (twarzModelu.EMOCJE: radosc, krzyk, porazka, zdziwienie, skupienie…) */ mina?: string }) {
   const host = useRef<any>(null);
@@ -34,6 +35,7 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
+    podepnijDiagnostyke(renderer, "rozmowa");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
     // wydajność (scena „chodziła” wolno): rozdzielczość do 1,5×, jedno źródło cienia z mapą 1024 i filtrem PCF,
     // rysowanie bez łańcucha efektów (OutputPass robił to samo co renderer: tone mapping + sRGB), pauza poza ekranem

@@ -22,6 +22,7 @@ import { zwolnijScene } from "../three/sprzatanie";
 import { pokrycie, PROG_PUSTEGO } from "../obraz3d/pamiec";
 import type { Cel360, Cywil360Opcje, Getry360, Pogoda360, Rekaw360, Tryb360 } from "./typy";
 import type { Zawodnik } from "../../engine/types";
+import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
 
 // ————————————————————————————— wspólny renderer —————————————————————————————
 interface Wspolny { r: THREE.WebGLRenderer; env: THREE.Texture }
@@ -41,6 +42,7 @@ function renderer(): Wspolny | null {
   if (!webgl360()) return null;
   try {
     const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "default" });
+    podepnijDiagnostyke(r, "stroj-360");
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.setClearColor(0x000000, 0);

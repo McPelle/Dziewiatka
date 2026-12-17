@@ -17,6 +17,7 @@ import { koscRig, ladujModele, modeleGotowe, type ProjektTekstura } from "./pilk
 import { ladujRuchStudio } from "./ruchStudio";
 import { malujProjekt, projektZOpcji } from "./wzorStroju";
 import { zwolnijWidok } from "./sprzatanie";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 export type KolorMedalu = "złote" | "srebrne" | "brązowe";
 const KOLOR_MEDALU: Record<KolorMedalu, number> = { "złote": 0xd4af37, "srebrne": 0xc0c0c8, "brązowe": 0xb07040 };
@@ -62,6 +63,7 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
     if (!model || !el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
+    podepnijDiagnostyke(renderer, "ceremonia-mistrzostwa");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });

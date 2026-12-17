@@ -13,6 +13,7 @@ import { ladujModele, modeleGotowe } from "./pilkarzModel";
 import { ladujRuchStudio } from "./ruchStudio";
 import { zwolnijWidok } from "./sprzatanie";
 import { K, st } from "../styl";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 export interface OdslonaLosowania { koszyk: number; tekst: string; nasz?: boolean; pl?: boolean }
 export interface LosowanieUefa3DProps { rozg: "LM" | "LE" | "LK"; miejsce: "Monako" | "Nyon"; tytul: string; odslony: OdslonaLosowania[]; koszyki: number; rok: number }
@@ -61,6 +62,7 @@ export function LosowanieUefa3D(p: LosowanieUefa3DProps) {
     if (!model || !el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setBrak3D(true); return; }
+    podepnijDiagnostyke(renderer, "losowanie-uefa");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
