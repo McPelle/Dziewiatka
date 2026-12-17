@@ -88,6 +88,10 @@
 //     wyrównanie smaczków dla klubów AI (rownowaga/smaczkiAI), pula mediów wymyślona (mediaFikcyjne) — te same funkcje
 //     w karierze menedżera, karierze zawodnika i kadrach; ten sam świat → ten sam wynik.
 //
+// 32. Paczka P5 (świat): asystent AUTO A–Z (kapitan + wice, SFG z rożnymi L/P i wrzutem, rola każdego z XI), sztaby w czasie
+//     (rozwój i odejścia AI), nowe kluby, kadry U-15, sędziowie meczów kadr — te same moduły i ten sam wynik w obu trybach.
+//     (31 — zarezerwowana dla innej paczki.) Pełny tester: scripts/paczka-p5/tester.ts.
+//
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
 //   N pełne N sezonów); pozostałe sekcje nie symulują sezonów. --tylko: dowolne sekcje (numery jak w nagłówku).
@@ -1161,6 +1165,45 @@ async function sekcjaOcalone43() {
   ok(linijkaZaufania(zs) === linijkaZaufania(ms) && zlMies(zs, 1000) === zlMies(ms, 1000), `opis zaufania i pensja miesięczna te same w obu trybach („${zlMies(zs, 1000)}”)`);
 }
 
+// ——— 32. paczka P5 (świat): asystent AUTO A–Z (wice, SFG L/P, wrzut, role), sztaby w czasie, nowe kluby, U-15, sędziowie kadr ———
+// (sekcja 31 — zarezerwowana dla innej paczki)
+async function sekcjaP5Swiat() {
+  console.log("32. Paczka P5 — asystent AUTO A–Z, sztaby w czasie, nowe kluby, kadry U-15, sędziowie meczów kadr — jeden silnik");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const g = grafOsiagalnych();
+  const MOD = ["generatorTaktyki/druzynaAZ.ts", "generatorSztabu/rozwojSztabu.ts", "generatorSwiataReprezentacji/u15.ts", "generatorSedziow/reprezentacje.ts", "generatorReprezentacji/sedziowie.ts", "generatorNowychKlubow/index.ts"];
+  const brak = MOD.filter((m) => !g.has(path.join(GRA, "src/engine", m)));
+  ok(!brak.length, `moduły P5 osiągalne z kariery zawodnika i dalejDzien${brak.length ? ` (brak: ${brak.join(", ")})` : ""}`);
+  ok(!KZ.some((f) => /function\s+(druzynaZPlanu|ustawKadreAZ|rozwojSztabuKlubow|obsadaMeczuKadry|obsadzDzienKadr|oknoU15|zalozKlubZPuli)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych kopii reguł P5");
+  ok(/przyNowejGrze\(/.test(czytaj("src/engine/generatorSwiataReprezentacji/u15.ts")) && /przyNowejGrze\(/.test(czytaj("src/engine/generatorSedziow/obsada.ts")), "pamięć modułów P5 (U-15, obsada z zewnątrz) czyszczona przy nowej grze i wczytaniu");
+  const P5 = MOD.map((m) => czytaj(`src/engine/${m}`).replace(/\/\/.*$/gm, ""));
+  ok(!P5.some((t) => /\bdocument\.|\bwindow\.|HTMLElement|from "react/.test(t)), "silnik P5 bez DOM i Reacta (przenośny)");
+  // ten sam świat w obu trybach → ta sama drużyna A–Z (z wice, SFG, wrzutem i rolami), te same sztaby AI, te same obsady kadr
+  ustawZiarno(3232); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Piotr", nazwisko: "Piątkowy", dataUr: `03.03.${zs.sezon - 21}`, pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const rywal = zs.ligi[zs.kluby[zs.mojKlub].poziom - 1].kluby.find((x) => x !== zs.mojKlub)!;
+  const dz = cisza(() => ustawDruzyneAZ(zs, { rywalId: rywal })).druzyna, dm = cisza(() => ustawDruzyneAZ(ms, { rywalId: rywal })).druzyna;
+  ok(JSON.stringify({ ...dz, tryb: 0 }) === JSON.stringify({ ...dm, tryb: 0 }) && dz.role.wice.length === 2 && !!dz.role.wrzut && !!dz.role.rozne[1] && !!dz.role.wolneDosr && dz.xi.every((x) => x.rola && x.zadanie), "AUTO A–Z: kapitan + 2 wice, karne, wolne bezp./pośr., rożne L/P, wrzut i rola każdego z XI — identyczne w obu trybach");
+  ok(kontrolaDruzynyAZ(zs, dz).length === 0 && kontrolaDruzynyAZ(ms, dm).length === 0, "kontrola A–Z pusta w obu trybach");
+  const { rozwojSztabuKlubow } = await import("../../src/engine/generatorSztabu/rozwojSztabu");
+  const az = JSON.parse(JSON.stringify(zs)) as typeof zs, am = JSON.parse(JSON.stringify(ms)) as typeof ms;
+  cisza(() => { rozwojSztabuKlubow(az); rozwojSztabuKlubow(am); });
+  const sz = (s: typeof zs) => JSON.stringify(Object.values(s.kluby).filter((k) => k.id !== s.mojKlub).map((k) => k.sztab ?? null));
+  ok(sz(az) === sz(am), "rozwój i odejścia sztabów AI: ten sam wynik w obu trybach (klub zawodnika gracza prowadzi trener AI — jak AI)");
+  const { wczytajSedziowUefa } = await import("../../src/engine/generatorSedziow/uefa");
+  const { obsadyDniaR } = await import("../../src/engine/generatorReprezentacji/sedziowie");
+  const { stanReprezentacji, reprezentacjeDnia } = await import("../../src/engine/generatorReprezentacji/studio");
+  const { osobyZespolu } = await import("../../src/engine/generatorSedziow/reprezentacje");
+  await wczytajSedziowUefa();
+  cisza(() => { reprezentacjeDnia(zs); reprezentacjeDnia(ms); });
+  const stZ = stanReprezentacji(zs), stM = stanReprezentacji(ms);
+  const daty = [...new Set(Object.values(stZ.mecze).filter((x) => x.gd == null).map((x) => x.data))].sort().slice(0, 5);
+  const sig = (st: typeof stZ) => JSON.stringify(daty.map((d) => [...obsadyDniaR(st, d)].map(([id, o]) => [id, osobyZespolu(o), o.var])));
+  ok(daty.length > 0 && sig(stZ) === sig(stM), `sędziowie meczów kadr (zapowiedź i relacja): ta sama obsada dla selekcjonera i kadrowicza (${daty.length} dni meczowych)`);
+  ok(/obsadyDniaR\(st, m\.data\)/.test(czytaj("src/engine/generatorReprezentacji/naZywo.ts")) && /ustawObsadeZewnetrzna\(para\[0\], para\[1\]/.test(czytaj("src/engine/generatorReprezentacji/naZywo.ts")) && /m\.sedziowie/.test(czytaj("src/ui/reprezentacje/KartaMeczuR.tsx")), "mecz kadry na żywo (oba tryby) prowadzi ten sam zespół; karta meczu kadry pokazuje zespół w zapowiedzi i relacji");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1169,7 +1212,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [32, sekcjaP5Swiat]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

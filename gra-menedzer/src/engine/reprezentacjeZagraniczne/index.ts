@@ -80,6 +80,7 @@ function zawodnik(kraj: string, kat: KatZ, wpis: WpisKadry | WierszZ, dzis: stri
 /** Kadry kraju w sezonie daty `dzis` (roczniki.ts: nikt za stary, awanse przerośniętych, uzupełnienie generowanymi). */
 function kadryKraju(kraj: string, r: ReprezentacjaZ | undefined, kd: Record<string, Partial<Record<KatZ, WierszZ[]>>>, dzis: string) {
   const istn = r ? (Object.keys(r.kategorie) as KatZ[]) : (Object.keys(kd[kraj] ?? {}) as KatZ[]);
+  if (!istn.includes("U15")) istn.push("U15"); // P5 (punkt 55): kadra U-15 w każdej federacji (generowani właściwego rocznika, gdy brak danych)
   return kadrySezonu(kraj, r?.kod, kd[kraj] ?? {}, istn, sezonZDaty(dzis));
 }
 
@@ -89,6 +90,13 @@ export async function zawodnicyZ(kraj: string, kat: KatZ, dzis = "2026-12-03"): 
   return (kadryKraju(kraj, k[kraj], kd, dzis)[kat] ?? []).map((w) => zawodnik(kraj, kat, w, dzis));
 }
 
+/** P5 (punkt 55): kadra U-15 federacji bez danych U-15 w źródłach — sama kadra (generowani zawodnicy rocznika U-15, z puli
+ *  imion i nazwisk tej federacji); selekcjoner i sztab nieznani (pusto — nic nie wymyślamy), stroje jak kadra A, bez stadionu. */
+function kadraU15Generowana(r: ReprezentacjaZ): KadraZ {
+  void r;
+  return { sztab: [], stadiony: [], pole: [], turnieje: [], zawodnikow: 0, zrodla: [], powolanie: "Kadra U-15 — powołania federacji na turnieje rozwojowe i mecze towarzyskie." };
+}
+
 /** Pełna reprezentacja: dane + kadry wszystkich kategorii + ludzie (trener, sztab) z DNA. */
 export async function wczytajReprezentacjeZ(kraj: string, dzis = "2026-12-03"): Promise<ReprezentacjaPelnaZ | null> {
   const [k, kd] = await Promise.all([kraje(), kadry()]);
@@ -96,7 +104,7 @@ export async function wczytajReprezentacjeZ(kraj: string, dzis = "2026-12-03"): 
   const ks = kadryKraju(kraj, r, kd, dzis);
   const kategorie: Partial<Record<KatZ, KadraPelnaZ>> = {};
   for (const kat of KATEGORIE_Z) {
-    const x = r.kategorie[kat]; if (!x) continue;
+    const x = r.kategorie[kat] ?? (kat === "U15" ? kadraU15Generowana(r) : undefined); if (!x) continue;
     const ludzie: OsobaPelnaZ[] = [];
     for (const o of [...(x.trener ? [x.trener] : []), ...x.sztab]) {
       const id = idOsobyZ(kraj, kat, o); if (ludzie.some((l) => l.id === id)) continue;

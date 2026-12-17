@@ -48,6 +48,15 @@ const poz = (s: StanGry, klubId: string) => s.kluby[klubId]?.poziom ?? 9;
 /** Różnica poziomu specjalisty klubu względem standardu jego szczebla (ujemna = słabszy sztab niż u rywali). */
 export const ponadStandard = (s: StanGry, klubId: string, rola: RolaSztabu) => poziomSztabuKlubu(s, klubId, rola) - standardSztabu(s, poz(s, klubId), rola);
 
+/** P5 (punkt 25): sztab medyczny rywala AI — mnożnik ryzyka urazu w meczu WZGLĘDEM STANDARDU SZCZEBLA (fizjoterapeuta i trener
+ *  przygotowania). Klub ze standardowym sztabem = 1 (kalibracja urazów AI bez zmian), lepszy — mniej urazów, wakat — więcej.
+ *  Klub prowadzony w grze liczy się jak dotąd (sztab.ts: modKontuzja — decyzje gracza / klubu zawodnika). */
+export function mnoznikUrazowSztabuAI(s: StanGry, klubId: string): number {
+  const k = s.kluby[klubId]; if (!k?.sztab || !aktywny(k)) return 1; // drużyny meczowe kadr, zespoły spoza piramidy — bez wpływu
+  const p = poz(s, klubId);
+  const f = (fz: number, kd: number) => 1 - fz * 0.06 - kd * 0.02;
+  return Math.max(0.8, Math.min(1.25, f(poziomSztabuKlubu(s, klubId, "fizjo"), poziomSztabuKlubu(s, klubId, "kondycja")) / f(standardSztabu(s, p, "fizjo"), standardSztabu(s, p, "kondycja"))));
+}
 /** Analityk: skuteczność ataku (dawniej 1 + poziom × 1,2% tylko dla gracza). */
 export function mnoznikAnalityka(s: StanGry, klubId: string): number {
   const p = poz(s, klubId);

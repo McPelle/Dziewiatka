@@ -22,6 +22,7 @@ import type { Klub, StanGry, Wynik } from "../types";
 import { aktywni, daneZpnKadry, kadraSedziow, kolegium, podokregGracza, sredniaHist, trendSedziego } from "./kadra";
 import { bazaKarnych, bazaKartek, profilMeczowy, stylZDna } from "./styl";
 import { DOP_KLASY, type KlasaSedziego, type OsobaObsady, type ProfilMeczowy, type SedziaGen } from "./typy";
+import { przyNowejGrze } from "../resetModulow";
 import { rundaPP, skladObsady, type RundaPP, type SkladObsady } from "./zasady";
 
 export type WynikSedzia = NonNullable<Wynik["sedzia"]>;
@@ -104,7 +105,23 @@ export function dzienMeczuObsady(domId: string, poziom: number, kolejka: number)
 
 /** Obsada meczu — deterministyczna i zapamiętana (wołana wielokrotnie: zapowiedź, mecz na żywo, wynik, 3D).
  *  Mecz ligowy bieżącej kolejki → z przydziału całej kolejki (bez konfliktów); puchar → osobno (dzień pucharowy). */
+// P5/pkt 57: obsada z zewnątrz (mecz kadry na żywo — zespół UEFA/FIFA z generatorSedziow/reprezentacje.ts). Klucz „dom|gość”.
+const ZEWN = new Map<string, { wynik: WynikSedzia; glowny: { imie: string; nazwisko: string; dna: number; twarzZdjecieId?: string | null } }>();
+/** Ustawia (albo zdejmuje, gdy `w` puste) obsadę z zewnątrz dla pary drużyn meczowych — relacja i wynik pokażą ten zespół. */
+export function ustawObsadeZewnetrzna(domId: string, goscId: string, w?: { wynik: WynikSedzia; glowny: { imie: string; nazwisko: string; dna: number; twarzZdjecieId?: string | null } }) {
+  const k = `${domId}|${goscId}`; if (w) ZEWN.set(k, w); else ZEWN.delete(k);
+}
+przyNowejGrze(() => ZEWN.clear());
+
 export function obsadaNaMecz(s: StanGry, domId: string, goscId: string, opts: OpcjeObsady = {}): ObsadaMeczu {
+  const zw = ZEWN.get(`${domId}|${goscId}`);
+  if (zw) {
+    const o = obsadaNaMeczWew(s, domId, goscId, opts);
+    return { ...o, glowny: { ...o.glowny, imie: zw.glowny.imie, nazwisko: zw.glowny.nazwisko, dna: zw.glowny.dna, real: true, gen: undefined, twarzZdjecieId: zw.glowny.twarzZdjecieId ?? null }, wynik: { ...zw.wynik, styl: o.wynik.styl } };
+  }
+  return obsadaNaMeczWew(s, domId, goscId, opts);
+}
+function obsadaNaMeczWew(s: StanGry, domId: string, goscId: string, opts: OpcjeObsady = {}): ObsadaMeczu {
   if (!opts.puchar) {
     const z = przydzialKolejki(s).get(`${domId}|${goscId}`);
     if (z) return opts.derby ? zPresja(s, z, true) : z;

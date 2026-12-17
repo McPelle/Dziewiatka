@@ -31,7 +31,7 @@ function naturalnyW(z: Zawodnik, poz: Pozycja): boolean {
   return z.poz === poz || (z.pozycjeDodatkowe ?? []).some((p) => KAT_POZ[p] === poz) || dopasZaw(z, poz) >= 1;
 }
 import { modKontuzja, skrocenieKontuzji } from "./sztab";
-import { mnoznikAnalityka, mnoznikObronySztabu, mnoznikZmeczeniaSztabu } from "./rownowaga"; // sztab każdego klubu względem standardu szczebla
+import { mnoznikAnalityka, mnoznikObronySztabu, mnoznikUrazowSztabuAI, mnoznikZmeczeniaSztabu } from "./rownowaga"; // sztab każdego klubu względem standardu szczebla
 import { losujUraz, nadajUraz, ryzykoNawrotu } from "./urazy";
 import { karaZaNapomnieniePzpn, karaZespolowaZaKartki, PAUZA_ZA_NAPOMNIENIA, poDrugiejZoltej } from "./generatorDyscypliny/przepisy";
 import { lawkaZDodatkowymi, regulaZmian, rocznikDodatkowejLawki } from "./zmiany";
@@ -534,7 +534,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
         }
       }
     }
-    if (szansa(KALIBRACJA.urazy.meczBaza * kontuzjaMn * (d.klubId === s.mojKlub ? modKontuzja(s) : 1))) {
+    if (szansa(KALIBRACJA.urazy.meczBaza * kontuzjaMn * (d.klubId === s.mojKlub ? modKontuzja(s) : mnoznikUrazowSztabuAI(s, d.klubId)))) { // P5: sztab medyczny rywali AI
       // Wybór poszkodowanego ważony PODATNOŚCIĄ na urazy — „szklani" zawodnicy łapią kontuzje częściej.
       const kandydaci = d.sklad.map((id) => s.zawodnicy[id]).filter(Boolean);
       const z = kandydaci.length ? wybierzWazone(kandydaci, (p) => (p.podatnosc ?? 1) * (p.cechy?.includes("kontuzjogenny") ? 1.9 : 1) * (p.cechy?.includes("profesjonalista") ? 0.7 : 1) * ryzykoNawrotu(s, p) * (1.15 - U(p, "spraw") / 330) * ryzykoUrazuBudowy(p) * ryzykoUrazuSprzetu(s, p, dom.klubId)) : undefined; // budowa: wysokie BMI/nadwaga

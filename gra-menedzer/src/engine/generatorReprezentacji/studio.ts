@@ -2,6 +2,7 @@
 // rozstrzygnięcia → koniec zgrupowań), wiadomości z limitem tygodniowym, skutki dla klubu gracza (zmęczenie, morale,
 // urazy, prestiż, świadczenia FIFA/UEFA za turnieje), ranking FIFA (formuła SUM), archiwum i migracja starych zapisów.
 // Determinizm: wszystkie losowania z ziarna kariery + id meczu / zgrupowania (rozgrywki.ts: losStaly).
+import { DNI_OGLOSZENIA_OBSADY, obsadzDzienKadr } from "./sedziowie"; // P5/pkt 57: sędziowie meczów kadr
 import { dnaOsoby } from "../dna";
 import { nrDnia, dataGry } from "../extranet";
 import { stanRynku } from "../generatorRynku/stan";
@@ -130,6 +131,8 @@ function dzienR(s: StanGry, st: StanReprezentacji, d: number, cichy: boolean) {
   }
   // 2) powołania
   for (const zg of st.zgrupowania) if (!zg.powolani && !zg.zakonczone && zg.ogloszenie <= t) powolaj(s, st, zg, cichy);
+  // 2b) P5/pkt 57: obsada sędziowska ogłaszana na kilka dni przed meczem (dziś … dziś + DNI_OGLOSZENIA_OBSADY)
+  for (let k = 0; k <= DNI_OGLOSZENIA_OBSADY; k++) obsadzDzienKadr(st, isoZNr(d + k));
   // 3) mecze dnia
   const dzis = Object.values(st.mecze).filter((m) => (m.gd == null || (m.naZywo && !m.naZywo.rozliczony)) && m.data <= t && !czekaNaZawodnika(s, st, m, t)) /* łatka 1.13: mecz kadry obejrzany na żywo — wynik jest, rozliczenie (występy, tabela) tutaj */.sort((a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id));
   if (dzis.length) {

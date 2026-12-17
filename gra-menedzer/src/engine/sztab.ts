@@ -237,7 +237,7 @@ export function sztabNowySezon(s: StanGry): void {
       if (p.lata != null) p.lata++;
       const wygasl = p.kontraktTyp !== "amator" && p.kontraktDo != null && p.kontraktDo < s.sezon;
       const emerytura = (p.wiek ?? 0) >= 64;
-      if (klub.id === s.mojKlub) {
+      if (klub.id === s.mojKlub && !s.karieraZawodnika) { // P5: w karierze zawodnika o sztabie decyduje klub (jak każdy klub AI)
         // Klub gracza: wygasła umowa bez przedłużenia = specjalista odchodzi (wraca na rynek). Gracz zatrudnia nowego.
         if (wygasl || emerytura) {
           const powod = emerytura ? "zakończył karierę" : "wygasł kontrakt — bez przedłużenia odszedł";

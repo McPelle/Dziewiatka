@@ -83,6 +83,7 @@ export function KartaMeczuR({ s, st0, m, onClose, profil }: { s: StanGry; st0: S
               {(m.kartki ?? []).length > 0 && <Text style={[st.maly, { marginTop: 6 }]}>Kartki (Polska): {m.kartki!.map((k) => `${k.k === "C" ? "🟥" : "🟨"} ${nazwa(k.id)}`).join(", ")}</Text>}
               {m.mvp ? <Text style={[st.maly, { marginTop: 4 }]}>⭐ Zawodnik meczu: {os(m.mvp) ? nazwa(m.mvp) : m.mvp}</Text> : null}
               {m.sedzia ? <Text style={[st.maly, { marginTop: 4 }]}>🧑‍⚖️ Sędzia: {m.sedzia}</Text> : null}
+              {m.sedziowie ? <Text style={[st.maly, { marginTop: 2 }]}>Zespół sędziowski: {m.sedziowie}{m.sedziaVar ? "" : " · bez VAR"}</Text> : null}
               {m.miejsce ? <Text style={[st.maly, { marginTop: 4 }]}>🏟 {m.miejsce}{m.widzowie ? ` · ${m.widzowie.toLocaleString("pl-PL")} widzów` : ""}</Text> : null}
             </View>
             {(m.sklad ?? []).length > 0 && <View style={st.karta}>
@@ -121,6 +122,9 @@ export function KartaMeczuR({ s, st0, m, onClose, profil }: { s: StanGry; st0: S
               <WierszDanych pierwszy etyk="Stadion" wart={m.miejsce ?? "do ustalenia"} />
               {m.neutralny ? <WierszDanych etyk="Uwaga" wart="teren neutralny" /> : null}
               <WierszDanych etyk="Sędzia" wart={m.sedzia ?? "obsadę wyznacza federacja kilka dni przed meczem"} />
+              {m.sedziowie ? <WierszDanych etyk="Zespół" wart={m.sedziowie} /> : null}
+              {m.sedziaKlasa ? <WierszDanych etyk="Obsada" wart={m.sedziaKlasa} /> : null}
+              {m.sedziowie ? <WierszDanych etyk="VAR" wart={m.sedziaVar ? "tak" : "nie"} /> : null}
             </View>
           </>}
         </ScrollView>

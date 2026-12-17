@@ -3,6 +3,7 @@
 // gry przez inne federacje (rejestrujPowolania → generatorReprezentacji/powolaniaApi), smaczki (hymny, rekordy, frekwencja…).
 import "./powolania"; // rejestracja źródła powołań „swiat” (efekt uboczny importu)
 import "../gospodarzeTurniejow/hak"; // ogłoszenia wyborów gospodarzy turniejów (hak dnia)
+import "./u15"; // P5 (punkt 55): kadry U-15 całego świata (hak dnia)
 import { tabela, type Wiersz } from "./silnik";
 import { miejsca, tabelaRankingu } from "./ranking";
 import { stanSwiata } from "./stan";
@@ -16,6 +17,7 @@ export { oknoDnia, okna, isoZNr, zIso, plus, dataSlownie, dataKr, OKNA_REALNE, t
 export { ZRODLA_SWIATA, zrodlo } from "./zrodla";
 export { powolaniaSwiata, progPowolania, podrozKadry, SWIADCZENIA, wniosekOPrzelozenie, powolaniWInnychKlubach } from "./powolania";
 export * from "./smaczki";
+export { OKNA_U15, KADRA_U15, ZMIANY_U15, oknoU15, oknaSezonuU15, turniejeU15, sedziaU15, meczeU15Kraju, skladU15, strzelcyU15, statystykiU15, stanU15, silaU15, type MeczU15, type TurniejU15, type StatU15, type MiejsceU15, type PozU15 } from "./u15";
 export type { Edycja, MeczS, GrupaS, StanSwiata, KatS, Publikacja } from "./typy";
 export type { Wiersz };
 

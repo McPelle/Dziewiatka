@@ -52,7 +52,7 @@ export const HISTORYCZNE: Record<string, string> = { FRG: "RFN", URS: "ZSRR", YU
 /** Siła seniorskiej reprezentacji w skali OVR gry z punktów rankingu (ta sama skala co generatorReprezentacji). */
 export const silaZPunktow = (pkt: number) => 79 + (pkt - 1506.49) / 40;
 /** Kadry młodzieżowe i olimpijska: rozrzut mniejszy niż u seniorów (jak mlodziezowaSila w generatorReprezentacji). */
-const PRZES: Record<string, number> = { A: 0, U23: -8, U21: -10, U20: -12, U19: -14, U17: -17, K: -6 };
+const PRZES: Record<string, number> = { A: 0, U23: -8, U21: -10, U20: -12, U19: -14, U17: -17, U16: -18.5, U15: -20, K: -6 }; // U-16/U-15 jak generator PZPN (P5)
 export function silaKat(pktSeniorow: number, kat: string): number {
   const a = silaZPunktow(pktSeniorow); if (kat === "A") return a;
   return 78 + (a - 78) * 0.8 + (PRZES[kat] ?? -12);

@@ -362,7 +362,9 @@ export function zastosujPlan(s: StanGry, p: PlanAsystenta, zakres: ZakresAuto = 
     }
     t.plany = Object.keys(p.plany).length ? { prowadzimy: p.plany.prowadzimy, przegrywamy: p.plany.przegrywamy } : t.plany;
     t.graNaCzas = !!p.plany.prowadzimy?.graNaCzas;
-    s.wykonawcy = { karne: p.sfg.karne[0], wolne: p.sfg.wolneStrzal, rozne: p.sfg.rozneLewa ?? p.sfg.rozneP };
+    // P5 (punkt 22): komplet wykonawców — wolne bezpośrednie i pośrednie, rożne z obu stron, długie wrzuty z autu
+    s.wykonawcy = { karne: p.sfg.karne[0], wolne: p.sfg.wolneStrzal, rozne: p.sfg.rozneLewa ?? p.sfg.rozneP,
+      ...(p.sfg.wolneDosr ? { wolneDosr: p.sfg.wolneDosr } : {}), ...(p.sfg.rozneP ? { rozneP: p.sfg.rozneP } : {}), ...(p.sfg.wrzutAutu ? { wrzut: p.sfg.wrzutAutu } : {}) };
     st.zadania = Object.fromEntries(p.xi.map((m) => [m.id, m.zadanie]));
     // kapitan: AUTO ustawia drużynę od A do Z — gdy klub gracza nie ma kapitana (nowa kariera, kapitan odszedł),
     // utrwala hierarchię z planu (wybór gracza w profilu zawodnika zostaje nietknięty)
@@ -382,7 +384,12 @@ export function ustawDruzyneAZ(s: StanGry, o: { rywalId?: string; uSiebie?: bool
   const plan = o.rywalId ? planAsystenta(s, { rywalId: o.rywalId, uSiebie: o.uSiebie ?? true, puchar: rodzaj !== "liga", rodzaj }) : planAsystenta(s, o.rodzaj ? { rodzaj } : {});
   const zdolnych = dostepniNaMecz(s, s.mojKlub, s.powolaniKlubowi ?? []).length;
   if (o.zastosuj) zastosujPlan(s, plan, "wszystko");
-  return { druzyna: druzynaZPlanu(s, plan, o.tryb ?? (s.karieraZawodnika ? "zawodnik" : "menedzer"), plan.rodzaj ?? rodzaj, zdolnych), plan };
+  return { druzyna: druzynaZPlanu(s, plan, o.tryb ?? trybAZ(s), plan.rodzaj ?? rodzaj, zdolnych), plan };
+}
+
+/** Tryb gry, w którym AUTO ustawia drużynę klubu (P5): kariera zawodnika (trener AI), własny klub, kariera menedżera. */
+export function trybAZ(s: StanGry): TrybAZ {
+  return s.karieraZawodnika ? "zawodnik" : s.kluby[s.mojKlub]?.wlasny ? "wlasny" : "menedzer";
 }
 
 export function asystentTaktyki(s: StanGry): string[] | null {

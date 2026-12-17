@@ -1,0 +1,32 @@
+LUKI PACZKI P5 — dane, których nie ma w oficjalnych źródłach albo nie ma ich w grze, oraz założenia modelu gry
+
+Punkt 22 (asystent AUTO A–Z)
+- Brak luk w danych. Wybór ról, wykonawców stałych fragmentów i wicekapitanów to decyzje trenera — model gry (umiejętności szczegółowe, hierarchia klubu, doświadczenie).
+
+Punkt 23 (świat w sezonie)
+- Terminy okien transferowych i limity wypożyczeń — jak dotąd z przepisów PZPN/FIFA w module rynku (bez zmian w P5).
+- Częstotliwość i skala ruchów AI (kupno / sprzedaż / wypożyczenie) — model gry (brak oficjalnych danych o liczbie transferów na klub i szczebel).
+
+Punkt 24 (nowe fikcyjne kluby)
+- Pula miejscowości istnieje dla wszystkich 16 województw. W kilku podokręgach wolnych miejscowości nie ma (małopolskie: Limanowa/Podhale, Tarnów I; zachodniopomorskie: grupy II, VIII, X klasy B; śląskie: Rybnik I, Katowice, Sosnowiec, Tychy; mazowieckie: Warszawa III) — wtedy klub powstaje w sąsiednim podokręgu tego województwa.
+- Promień „sąsiedniego podokręgu” (45 km od środka podokręgu) — reguła gry, nie przepis ZPN.
+- Rozwiązanie klubu wycofanego z rozgrywek po kilku sezonach poza piramidą — reguła gry (statutowe terminy rozwiązania stowarzyszeń nie są publikowane przez ZPN).
+
+Punkt 25 (sztaby)
+- Tempo rozwoju kwalifikacji, prawdopodobieństwo podkupienia i wpływ sztabu AI na urazy — parametry gry (brak oficjalnych danych).
+- Terminy i koszty kursów trenerskich — jak w module szkoleń (bez zmian w P5).
+
+Punkt 55 (kadry U-15)
+- UEFA nie publikuje kalendarza ani składów turniejów rozwojowych U-15 na sezon 2026/27 — skład grup i gospodarze są losowani w grze (oznaczenie w regulaminie turnieju w grze).
+- Liczba zmian w meczach U-15 (5) — założenie gry (w turniejach rozwojowych zasady ustala organizator).
+- Poza UEFA brak oficjalnych turniejów U-15 dla wszystkich federacji — gra rozgrywa wyłącznie mecze towarzyskie (bez wymyślonych turniejów).
+
+Punkt 57 (sędziowie meczów reprezentacji)
+- Lista UEFA (kategorie Elite/First/Second) jest w grze. Asystenci sędziów UEFA są znani imiennie tylko dla zespołów z MŚ 2026 i dla polskich sędziów (listy KS PZPN). Pozostali asystenci, czwarci sędziowie i VAR bez osoby na liście — w obsadzie meczu kadry miejsce bez nazwiska („nazwisko nieopublikowane”), bez wymyślania.
+- Sędziowie spoza Europy: w grze jest oficjalna lista obsady MŚ 2026 (FIFA: 52 sędziów, 88 asystentów, 30 sędziów wideo). Pełna Lista Międzynarodowa FIFA 2026 (wszystkie federacje i funkcje) nie jest dostępna jako jeden oficjalny dokument do pobrania — brak sędziów federacji spoza tej listy (m.in. większość krajów CAF, AFC, CONCACAF i OFC poza obecnymi na MŚ 2026).
+- Dane osób: data / rok urodzenia i rok wpisu na listę FIFA — brak w listach UEFA i FIFA dostępnych w grze; pola mają wartość null (do uzupełnienia z Wikidata w kolejnej paczce). Kategoria UEFA — z okólnika UEFA; funkcja (sędzia / asystent / VAR) — z listy MŚ 2026.
+- Przydział kategorii UEFA do rangi meczu kadry (Elite — turnieje finałowe; Elite/First — mecze o punkty kadry A; First/Second — towarzyskie i dywizje C/D Ligi Narodów; Second — kadry młodzieżowe) — UEFA nie publikuje reguły, model gry.
+- VAR: mecze o punkty kadry A (Liga Narodów, eliminacje i baraże) i turnieje finałowe — zgodnie z UEFA. Brak VAR w meczach towarzyskich, VAR w finałach ME U-21 i MŚ U-20, brak VAR w pozostałych meczach młodzieżowych — model gry (zależy od organizatora).
+- Turnieje rozwojowe U-15 poza UEFA: obsadę wyznacza federacja gospodarza; brak list imiennych — gra nie pokazuje sędziego.
+- Twarze sędziów: pole twarzZdjecieId przygotowane (zdjęcia na wolnej licencji podłączy punkt 42); do tego czasu twarz generowana z DNA (parametr gry, nie dane osoby).
+- Surowość / styl sędziego w meczu kadry — parametr gry, nie dana o osobie.

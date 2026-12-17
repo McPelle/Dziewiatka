@@ -10,7 +10,7 @@ import { regulyZmianMeczu, rezerwowiWProtokole } from "./przepisy";
 
 type Poz = "BR" | "OBR" | "POM" | "NAP";
 export interface OsobaKadry { id: string; poz: Poz; umiej: number; forma: number; kondycja?: number; nazwisko: string }
-export interface SkladKadry { xi: string[]; lawka: string[]; formacja: string; zdania: string[]; /** łatka 1.13: role A–Z (kapitan, karne, wolne, rożne) */ role?: { kapitan: string | null; karne: string[]; wolne: string | null; rozne: [string | null, string | null] } }
+export interface SkladKadry { xi: string[]; lawka: string[]; formacja: string; zdania: string[]; /** łatka 1.13: role A–Z (kapitan, karne, wolne, rożne) */ role?: { kapitan: string | null; wice?: string[]; karne: string[]; wolne: string | null; wolneDosr?: string | null; rozne: [string | null, string | null]; wrzut?: string | null } }
 
 const FORMACJE_KADRY = ["4-4-2", "4-3-3", "4-2-3-1", "3-5-2", "4-1-4-1", "5-3-2"];
 /** Dopasowanie kategorii pozycji (zawodnik → miejsce w linii). Bramkarz tylko w bramce. */

@@ -3,7 +3,7 @@ export type { KlasaSedziego, StylSedziego, SedziaGen, KadraSedziow, ProfilMeczow
 export { NAZWA_KLASY, DOP_KLASY, KLASY } from "./typy";
 export { stylZDna, formaSedziego, profilMeczowy, opisStylu, etykietaStylu } from "./styl";
 export { kadraSedziow, aktywni, sedziaPoNazwie, kolegium } from "./kadra";
-export { obsadaNaMecz, osobaRealna, osobaGen, sedziaDoSymulacji, sedziaNaZywo, ustawGeneratorSedziow, generatorSedziowWlaczony, type ObsadaMeczu, type OpcjeObsady, type SedziaLive } from "./obsada";
+export { obsadaNaMecz, ustawObsadeZewnetrzna, osobaRealna, osobaGen, sedziaDoSymulacji, sedziaNaZywo, ustawGeneratorSedziow, generatorSedziowWlaczony, type ObsadaMeczu, type OpcjeObsady, type SedziaLive } from "./obsada";
 export { ocenaObserwatora, etykietaOceny, sredniaSezonu, osobaZWyniku, type OcenaObserwatora } from "./oceny";
 export { sedziowiePoKolejce, rozliczSezonSedziow, bilansZSedzia } from "./cykl";
 export { wygladSedziego, ruchSedziego, type WygladSedziego, type RuchSedziego } from "./wyglad";
@@ -18,3 +18,4 @@ export { ryczaltMeczu, kosztObsady, ktoPlaci, type Ryczalt } from "./ryczalty";
 export { karaKrytyki, karaZaKrytyke, przerwaPoOcenie, type KaraKrytyki, type Ostrosc } from "./kary";
 export { statystykiSedziow, opisStatystyk, type StatSedziego } from "./statystyki";
 export { ZRODLA_SEDZIOW, MODELE_SEDZIOW } from "./zrodla";
+export { obsadaMeczuKadry, opisZespoluKadry, rangaMeczuKadry, varWMeczuKadry, kategorieKadry, osobyZespolu, twarzSedziego, type RangaKadry, type MeczKadryDoObsady } from "./reprezentacje"; // P5/pkt 57: sędziowie meczów kadr
