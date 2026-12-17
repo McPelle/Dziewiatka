@@ -11,7 +11,7 @@
 // ZASADA: tylko PRAWDZIWE osoby z oficjalnych list — bez generowanych nazwisk. Gdy lista nie podaje imiennie asystenta / 4. sędziego
 // / VAR danej federacji, miejsce w zespole jest pokazane bez nazwiska („nazwisko nieopublikowane”). Dane osób, których brak
 // w listach (data urodzenia, rok wpisu na listę FIFA), mają wartość null — luka w docs/LUKI_P5.txt.
-// Twarze (pkt 42): osoba ma opcjonalne `twarzZdjecieId` (zdjęcie na wolnej licencji z katalogu twarzy); brak — twarz z DNA.
+// Twarze (pkt 42): osoba ma opcjonalne `twarzZdjecieId` (twarz z wzoru — parametry ze skanera zdjęcia na wolnej licencji, data/twarzeRealne; zdjęć w grze brak); brak — twarz z DNA.
 import { DANE_OSOB_FIFA, SEDZIOWIE_FIFA_MS2026 } from "../../data/sedziowieFifa";
 import { KRAJE_SWIATA, kodKraju } from "../generatorSwiataReprezentacji/kraje";
 import { dnaOsoby, haszDna } from "../dna";
@@ -116,5 +116,6 @@ export function opisZespoluKadry(o: ObsadaUefa): string {
 }
 /** Wszystkie osoby zespołu (konflikty: ta sama osoba nie sędziuje dwóch meczów tego samego dnia). */
 export const osobyZespolu = (o: ObsadaUefa) => [o.glowny, ...o.asystenci, o.czwarty, o.varSedzia, o.avarSedzia].filter((x): x is OsobaUefa => !!x && !x.anonim).map((x) => `${x.imie} ${x.nazwisko}`); // miejsca bez nazwiska nie blokują nikogo
-/** Twarz sędziego: zdjęcie z katalogu (gdy przypisane) albo generowana z DNA. */
-export const twarzSedziego = (o: { dna: number; twarzZdjecieId?: string | null }): { zdjecie: string } | { dna: number } => (o.twarzZdjecieId ? { zdjecie: o.twarzZdjecieId } : { dna: o.dna });
+/** Twarz sędziego (P8): w grze nie ma zdjęć — twarz zawsze z DNA; `wzor` = parametry twarzy wyliczone ze zdjęcia-wzoru
+ *  (data/twarzeRealne, klucz = to samo DNA), które parametryTwarzy nakłada sam — portret, karta i mecz 3D tak samo. */
+export const twarzSedziego = (o: { dna: number; twarzZdjecieId?: string | null }): { dna: number; wzor: boolean } => ({ dna: o.dna, wzor: !!o.twarzZdjecieId });

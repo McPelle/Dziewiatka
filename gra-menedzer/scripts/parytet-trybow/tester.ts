@@ -110,6 +110,10 @@
 //     długie nazwiska (ds/tekst) jednym kodem; skaner twarzy na kroku „Twarz” kreatora zawodnika (kariera zawodnika) i kreatora
 //     menedżera — ten sam SkanerKreatora → PrzyciskSkanera (ui/skaner), ten sam zapis parametrów. Pełny: scripts/paczka-p10/tester.ts.
 //     (37–38 — zarezerwowane dla innych paczek.)
+// 40. Paczka P11 (pkt 42c): twarze prawdziwych osób, runda 5 — kształt dopasowany do zdjęcia (render = proporcje zdjęcia),
+//     przegląd ręczny najważniejszych osób (kolor włosów, fryzura, zarost, łysienie, karnacja, okulary trenerów) w tych samych
+//     danych (data/twarzeRealne) i tym samym parametryTwarzy — kariera menedżera i zawodnika, portret, karta, konferencje, mecz 3D.
+//     Pełny tester: scripts/paczka-p11/tester.ts.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -1463,6 +1467,75 @@ async function sekcjaP10() {
   ok(JSON.stringify(ms.trenerWyglad) === JSON.stringify(zs.trenerWyglad) && Object.entries(skan).every(([k, x]) => Math.abs((tv[k] ?? 99) - x) < 0.08), "kreator menedżera: parametry ze skanu zapisane jako wygląd trenera — identycznie w obu trybach");
 }
 
+// ——— 37. paczka P8 (pkt 42): twarze prawdziwych osób na podobieństwo (parametry z wzoru) — jeden silnik ———
+async function sekcjaP8Twarze() {
+  console.log("37. Paczka P8 — twarze z wzoru (parametry skanera, bez zdjęć): te same w obu trybach i wszystkich miejscach");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const TR = await import("../../src/data/twarzeRealne");
+  const { twarzWzoru, kluczPortretu } = await import("../../src/ui/three/twarzParametry");
+  const { osobaRealna } = await import("../../src/engine/generatorSedziow/obsada");
+  const { dnaOsoby: dnaO } = await import("../../src/engine/dna");
+  const ile = TR.liczbaTwarzyWzoru();
+  ok(ile.osoby > 0, `dane: ${ile.osoby} osób i ${ile.sedziowie} sędziów z twarzą z wzoru (data/twarzeRealne)`);
+  ustawZiarno(3737); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Piotr", nazwisko: "Wzorowy", dataUr: `04.04.${zs.sezon - 22}`, pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const zWzorem = Object.values(ms.zawodnicy).filter((z) => z.realny && twarzWzoru({ seed: z.imie + z.nazwisko, realna: true }));
+  ok(zWzorem.length > 0, `świat gry: ${zWzorem.length} realnych zawodników z twarzą z wzoru`);
+  const os = (s: typeof zs, id: string) => { const z = s.zawodnicy[id]; return { dna: dnaO("zawodnik", z.id, z.dna), seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: (z.poz === "BR" ? "bramkarz" : "zawodnik") as "bramkarz" | "zawodnik", realna: !!z.realny }; };
+  const lista = zWzorem.slice(0, 40).map((z) => z.id);
+  ok(lista.every((id) => JSON.stringify(parametryTwarzy(os(zs, id))) === JSON.stringify(parametryTwarzy(os(ms, id)))), `kariera zawodnika i menedżera: te same parametry twarzy (${lista.length} osób z wzorem)`);
+  // portret 2D/karta (seed „Imię Nazwisko”) i model 3D w meczu (seed imię+nazwisko bez spacji) — ten sam wzór
+  ok(lista.every((id) => { const z = ms.zawodnicy[id]; return twarzWzoru({ seed: `${z.imie} ${z.nazwisko}`, realna: true }) === twarzWzoru({ seed: z.imie + z.nazwisko, realna: true }); }), "portret/karta (Imię Nazwisko) i model 3D meczu (ImięNazwisko): ten sam wzór");
+  const z0 = ms.zawodnicy[lista[0]]; const o0 = os(ms, lista[0]);
+  const wz = twarzWzoru(o0)!; const p0 = parametryTwarzy(o0);
+  ok(Object.entries(wz).filter(([k]) => k.startsWith("m_")).every(([k, v]) => Math.abs((p0.morfy[k.slice(2)] ?? 0) - Math.max(-1, Math.min(1.2, v))) < 0.6), `${z0.imie} ${z0.nazwisko}: kształt twarzy z wzoru trafia do morfów (przed starzeniem/mimiką)`);
+  // starzenie dalej działa (wzór = baza)
+  const mlody = parametryTwarzy({ ...o0, wiek: 22 }), stary = parametryTwarzy({ ...o0, wiek: 68 });
+  ok(stary.siwizna > mlody.siwizna || stary.zmarszczki > mlody.zmarszczki, "starzenie działa na twarzy z wzoru (siwizna/zmarszczki rosną z wiekiem)");
+  // generowany imiennik (bez flagi realny) — twarz z DNA
+  ok(!twarzWzoru({ seed: z0.imie + z0.nazwisko, realna: false }) && JSON.stringify(parametryTwarzy({ ...o0, realna: false })) !== JSON.stringify(p0), "imiennik bez flagi realny nie dostaje twarzy z wzoru");
+  ok(kluczPortretu(o0) !== kluczPortretu({ ...o0, realna: false }), "pamięć portretów: osobny klucz dla twarzy z wzoru");
+  // sędziowie PZPN: klucz DNA (obsada KS PZPN) — ten sam w portrecie i meczu 3D
+  const sk = TR.kluczeTwarzyWzoru().sedziowie[0];
+  if (sk) {
+    const dna = Number(sk); ok(!!twarzWzoru({ seed: "", dna }) && TR.idTwarzySedziego(dna) === `wzor:${dna}`, "sędzia PZPN: twarz z wzoru po DNA (portret i mecz 3D znają tylko DNA)");
+  }
+  const { KS_PZPN } = await import("../../src/data/sedziowieKs");
+  const ks = Object.values(KS_PZPN).flatMap((l) => Object.values(l).flat());
+  const zTwarza = ks.map((o) => osobaRealna(o)).filter((o) => o.twarzZdjecieId);
+  ok(zTwarza.every((o) => o.twarzZdjecieId === TR.idTwarzySedziego(dnaO("sedzia", `${o.imie} ${o.nazwisko}|centralny`))), `obsada KS PZPN: pole twarzZdjecieId = twarz z wzoru (${zTwarza.length} sędziów)`);
+  // jedno źródło prawdy: wzór czyta tylko twarzParametry (portret 2D/3D, karta, konferencje, sceny 3D, mecz liczą parametryTwarzy)
+  const uz: string[] = [];
+  (function chodz(d: string) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const q = path.join(d, e.name); if (e.isDirectory()) chodz(q); else if (/\.tsx?$/.test(e.name) && /twarzWzoru(Osoby|Sedziego)\(/.test(fs.readFileSync(q, "utf8"))) uz.push(path.relative(GRA, q)); } })(path.join(GRA, "src"));
+  ok(uz.length === 2 && uz.includes("src/ui/three/twarzParametry.ts") && uz.includes("src/data/twarzeRealne.ts"), `wzór czyta tylko twarzParametry (${uz.join(", ")})`);
+  ok(!KZ.some((f) => /twarzeRealne|twarzWzoru/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnej kopii twarzy z wzoru");
+}
+
+// ——— 40. paczka P11 (pkt 42c): twarze prawdziwych osób, runda 5 (kształt dopasowany do zdjęcia, przegląd ręczny) — jeden silnik ———
+async function sekcjaP11Twarze() {
+  console.log("40. Paczka P11 — twarze z wzoru, runda 5 (przegląd ręczny, łysienie, okulary): te same w obu trybach i wszystkich miejscach");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { twarzWzoru } = await import("../../src/ui/three/twarzParametry");
+  const { dnaOsoby: dnaO } = await import("../../src/engine/dna");
+  ustawZiarno(4040); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Piotr", nazwisko: "Przegladowy", dataUr: `04.04.${zs.sezon - 22}`, pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const pewni = Object.values(ms.zawodnicy).filter((z) => z.realny && twarzWzoru({ seed: z.imie + z.nazwisko, realna: true })?.pewny === 1);
+  ok(pewni.length >= 30, `świat gry: ${pewni.length} realnych zawodników z twarzą sprawdzoną ręcznie (przegląd P11)`);
+  const os = (s: typeof zs, id: string) => { const z = s.zawodnicy[id]; return { dna: dnaO("zawodnik", z.id, z.dna), seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: (z.poz === "BR" ? "bramkarz" : "zawodnik") as "bramkarz" | "zawodnik", realna: !!z.realny }; };
+  const lista = pewni.map((z) => z.id);
+  ok(lista.every((id) => JSON.stringify(parametryTwarzy(os(zs, id))) === JSON.stringify(parametryTwarzy(os(ms, id)))), `kariera zawodnika i menedżera: te same parametry twarzy (${lista.length} osób z przeglądu)`);
+  ok(lista.every((id) => { const z = ms.zawodnicy[id]; return twarzWzoru({ seed: `${z.imie} ${z.nazwisko}`, realna: true }) === twarzWzoru({ seed: z.imie + z.nazwisko, realna: true }); }), "portret/karta i model 3D meczu: ten sam wzór z przeglądu");
+  // zarost i fryzura z przeglądu: te same w portrecie i w meczu (mecz liczy parametryTwarzy z tym samym seedem)
+  ok(lista.every((id) => { const a = parametryTwarzy(os(ms, id)), z = ms.zawodnicy[id]; const b = parametryTwarzy({ ...os(ms, id), seed: `${z.imie} ${z.nazwisko}` }); return a.zarost === b.zarost && a.fryzura === b.fryzura && JSON.stringify(a.wlosy) === JSON.stringify(b.wlosy); }), "zarost, fryzura i kolor włosów z przeglądu: te same w portrecie i w meczu 3D");
+  // trenerzy klubów z przeglądem (okulary tylko poza boiskiem; ten sam wynik w obu trybach)
+  const tr = Object.values(ms.kluby).filter((k) => k.trenerReal && twarzWzoru({ seed: `${k.trenerImie ?? ""} ${k.trenerNazwisko}`, realna: true })?.pewny === 1);
+  ok(tr.length >= 5, `trenerzy klubów z twarzą z przeglądu: ${tr.length}`);
+  ok(tr.every((k) => { const o = { seed: `${k.trenerImie ?? ""} ${k.trenerNazwisko}`, realna: true, rola: "trener" as const, wiek: k.trenerWiek ?? 45, dna: 4040 }; const w = twarzWzoru(o)!; const p = parametryTwarzy(o); return w.okulary == null || (w.okulary === 1 ? p.okulary === 0 : p.okulary === w.okulary - 1); }), "okulary trenerów z przeglądu zdjęcia (bez okularów / oprawki) — w portrecie, konferencji i scenach 3D");
+  ok(!KZ.some((f) => /twarzeRealne|twarzWzoru|paczka-p11/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnej kopii twarzy z wzoru ani przeglądu");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1471,7 +1544,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [38, sekcjaP9], [39, sekcjaP10]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

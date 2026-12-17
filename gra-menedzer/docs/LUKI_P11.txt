@@ -1,0 +1,34 @@
+LUKI PACZKI P11 (pkt 42c — twarze prawdziwych osób), stan 17.12.2026
+
+1. Liczby (Ekstraklasa 2026/27: kadry 18 klubów + trenerzy pierwszych drużyn; kadra A Polski: zawodnicy + sztab):
+   Ekstraklasa: 532 osoby; 162 z legalnym zdjęciem (Commons, wolna licencja); 138 z parametrami twarzy w grze (90 z kształtem
+   en face, 48 tylko kolory/włosy/zarost — zdjęcie z boku); 370 bez legalnego zdjęcia: 241 jest w Wikidanych bez zdjęcia,
+   93 brak w Wikidanych, 20 plik na Commons za mały (< 330 px), 15 niepewna tożsamość, 1 nie pobrano (limit 429).
+   11 juniorów < 18 lat — twarz zawsze generowana (zasada).
+   Kadra A: 67 osób; 10 ze zdjęciem; 9 z parametrami; 57 bez zdjęcia — w tym 27, dla których plik na Commons JEST znaleziony,
+   ale pobranie zablokował limit Wikimedia (HTTP 429): Robert Lewandowski, Jakub Moder, Sebastian Szymański, Nicola Zalewski,
+   Przemysław Frankowski, Tomasz Kędziora, Michał Skóraś, Tymoteusz Puchacz, Kamil Grabara, Bartosz Slisz, Krzysztof Piątek,
+   Jan Urban (selekcjoner), Kacper Kozłowski, Jakub Piotrowski, Marcin Bułka, Bartosz Mrozek, Adrian Benedyczak, Łukasz Poręba,
+   Arkadiusz Pyrka, Mateusz Żukowski, Oskar Kubiak, Wiktor Nowak, Filip Rózga, Bartosz Mazurek, Kibu Vicuña, Józef Młynarczyk,
+   Adrian Mierzejewski. Dwie próby (19:45 i 20:09) — pierwsze zapytanie dostało 429, zgodnie z zasadą STOP bez obchodzenia.
+   Do dokończenia: python3 -I p11_narz/pobierz_kadra.py (z katalogu twarze42/narzedzia), potem punkty.ts → cechy.ts → ksztalt.ts
+   → twarze.ts --bez-detekcji (README paczki P11) i przegląd ręczny nowych osób.
+   Plik za mały (< 330 px): Piotr Zieliński, Jan Bednarek, Bartłomiej Drągowski, Mateusz Kochalski, Przemysław Wiśniewski.
+2. Kolaże: Lewandowski i Zieliński NIE mają porównania — brak pobranego legalnego zdjęcia (pkt 1).
+3. Zdjęcia odrzucone w przeglądzie ręcznym (twarz generowana): Damian Dąbrowski (na zdjęciu inna osoba — kobieta),
+   Dieudonné Gaucho Debohi (detektor wziął tło za twarz), Kacper Trelowski (tył głowy), Lasse Nordås (kibic w tle),
+   Thomas Santos (zniekształcony kadr). Błąd przypisania pliku po stronie katalogu P8 (zbieracz) — do poprawy w katalogu.
+4. Karnacja: nowe cechy (Lab po korekcie światła) nie poprawiły odczytu automatycznego (CV 1,06 vs 0,79 P8) — zostaje model P8;
+   karnacja 143 osób z przeglądu ręcznego.
+5. Fryzura: długości i stylu nie da się wiarygodnie odczytać automatycznie (klasyfikator 55–60% przy 60% najczęstszej klasy) —
+   reguła P8 + przegląd ręczny 143 osób. Pozostali: najczęstszy styl.
+6. Kształt: nos (szerokość, skrzydełka), kości policzkowe, policzki i skronie prawie nie zmieniają punktów twarzy en face
+   (wrażliwość < 0,3 odchylenia) — tych cech nie da się zmierzyć z jednego zdjęcia z przodu; zostają blisko odczytu P8.
+   Pozostały błąd proporcji 0,44 odchylenia (z 0,68) to granica modelu głowy gry (stylizowany awatar, nie fotorealizm).
+7. Kolor brody = kolor włosów (silnik twarzy) — rude brody przy blond włosach (np. Rafał Augustyniak) wychodzą złociste.
+   Platyna/rozjaśnione włosy na jasnej skórze gra celowo przyciemnia (reguła kontrastu: włosy nie mogą zlać się z czołem).
+8. Fryzura „kok” (indeks 11) w kodzie 2-znakowym zapisuje się jako 10,94 — gra zaokrągla do 11 (działa, ale granica formatu).
+9. Okulary — tylko 9 trenerów z przeglądu (wg zdjęcia); pozostali trenerzy jak dotąd (dane tekstowe / DNA).
+10. Dane gry (poza paczką): w kadrze A wpis „Kamil Grosicki <sup>RET</sup>” — znacznik HTML w nazwisku (ekstrakt kadr
+    reprezentacji) — przez to brak dopasowania do jego twarzy w kadrze; do poprawy w danych kadr (P13 / generator kadr).
+11. PRZY OKAZJI (punkty 29, 30, 31, 48, 51, 54): w tej paczce nie szukano — cały czas poszedł na twarze.
