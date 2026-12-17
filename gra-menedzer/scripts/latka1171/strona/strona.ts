@@ -6,6 +6,7 @@ import { daneGlowy, glowa3dWidok, ulozGlowe, ustawKamerePortretu } from "../../.
 import { parametryTwarzy, type OsobaTwarzy } from "../../../src/ui/three/twarzParametry";
 import { ustawWygladOsoby } from "../../../src/engine/wygladOsoby";
 import { przygotujDetektor, wykryjTwarz } from "../../../src/ui/skaner/detektor";
+import { ustawTwarzeWzoru } from "../../../src/data/twarzeRealne";
 
 const W = window as unknown as Record<string, unknown>;
 const TLO = "#7d8590";
@@ -59,4 +60,5 @@ function promienie(o: OsobaTwarzy, v: Record<string, number> | null, widok: { ob
 W.renderuj = renderuj; W.wykryj = wykryj; W.promienie = promienie;
 W.przygotuj = async () => { await przygotujDetektor(); return true; };
 W.daneBazy = () => { const d = daneGlowy(); return { base: Array.from(d.base), idx: Array.from(d.idx.slice(0, d.grupy[0][1] + d.grupy[1][1])) }; };
+W.twarzeWzoru = (w: boolean) => { ustawTwarzeWzoru(w); return true; }; // P8: porównanie z wzorem / bez wzoru (scripts/paczka-p8/porownaj.ts)
 W.gotowe = true;

@@ -33,7 +33,7 @@ void wczytajSedziowUefa();
 export type RozgrywkiUefa = "LM" | "LE" | "LK";
 export type FazaUefa = "kwal" | "playoff" | "liga" | "ko" | "final";
 export interface OsobaUefa { imie: string; nazwisko: string; kraj: string; dna: number; real: boolean; kat?: KategoriaUefa;
-  /** P5/pkt 42: id zdjęcia twarzy na wolnej licencji (katalog twarzy); brak / null — twarz generowana z `dna` */ twarzZdjecieId?: string | null;
+  /** pkt 42 (P5/P8): id twarzy z wzoru (parametry ze skanera zdjęcia na wolnej licencji — samego zdjęcia w grze nie ma; data/twarzeRealne); brak / null — twarz generowana z `dna` */ twarzZdjecieId?: string | null;
   /** P5/pkt 57: funkcja w zespole (dane o osobie — z listy: sędzia / asystent / VAR) */ funkcja?: "sędzia" | "asystent" | "VAR";
   /** P5/pkt 57: data / rok urodzenia i rok wpisu na listę FIFA — tylko ze źródła oficjalnego lub Wikidata; brak — null (LUKI_P5) */
   urodzony?: string | null; fifaOd?: number | null;
