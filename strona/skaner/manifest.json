@@ -1,0 +1,28 @@
+{
+ "wersja": 1,
+ "mediapipe": "@mediapipe/tasks-vision 1.4.0",
+ "model": "face_landmarker float16 v1",
+ "pliki": [
+  {
+   "nazwa": "vision_bundle.cjs",
+   "rozmiar": 156443,
+   "sha256": "59ba76d142524485de7157590c1727012e600fe2a5e65786ed3dfe7761d7ab0f"
+  },
+  {
+   "nazwa": "vision_wasm_internal.js",
+   "rozmiar": 336883,
+   "sha256": "6923fb81cd329cc178bf6431810b075a5318ed82d4727ed0c14b99b4657159bb"
+  },
+  {
+   "nazwa": "vision_wasm_internal.wasm.gz",
+   "rozmiar": 4174199,
+   "sha256": "379aab1a986fd024d940e0bd47a9f3f628c7993b98d66c072d71ee601f57f83f"
+  },
+  {
+   "nazwa": "face_landmarker.task",
+   "rozmiar": 3758596,
+   "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+  }
+ ],
+ "rozmiar": 8426121
+}
