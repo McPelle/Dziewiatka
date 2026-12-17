@@ -27,7 +27,8 @@ export type WzorOdznaki =
   | "uefaFundacja"      // kampania UEFA w pucharach klubowych: UEFA Foundation for Children (pod odznaką rozgrywek)
   | "zwyciezcaEuro"     // odznaka zwycięzcy EURO (UEFA Equipment Regulations 2026 art. 39.01)
   | "ligaZagraniczna";  // znak ligi krajowej klubu zagranicznego (podpis = kod federacji; obraz: ui/naszywkiZagraniczne.ts, tylko oryginał)
-export type FazaUefa = "eliminacje" | "playoff" | "ligowa" | "pucharowa" | "final";
+export type FazaUefa = "eliminacje" | "playoff" | "ligowa" | "pucharowa" | "final"
+  /** paczka P3: Superpuchar UEFA (obrońca LM – obrońca LE); `uefa` = tytuł, którego klub broni */ | "superpuchar";
 export type Organizator = "UEFA" | "FIFA" | "PZPN" | "Ekstraklasa S.A." | "ZPN" | "klub";
 /** Pewność zasady: V — zweryfikowane w tekście dokumentu; V2 — źródło wtórne / praktyka udokumentowana; NV — niezweryfikowane
  *  (brak publicznego dokumentu); gra — konwencja gry (świadoma decyzja projektowa, opisana w README). */
@@ -61,7 +62,8 @@ export type Emblemat =
   /** własna odznaka rozgrywek (oryginalny wzór gry): rok turnieju, liczba (gwiazdki / triumfy), wariant obrońcy / honorowy,
    *  podpis (skrót ZPN, skrót rozgrywek kontynentalnych), konf (kolory konfederacji) */
   | { typ: "odznaka"; wzor: WzorOdznaki; rok?: number; liczba?: number; wariant?: "obronca" | "honor"; podpis?: string; konf?: string;
-      /** reprezentacje: klucz katalogu, gospodarze i kategoria edycji (engine/naszywkiReprezentacji) */ klucz?: string; gosp?: string[]; kat?: string };
+      /** reprezentacje: klucz katalogu, gospodarze i kategoria edycji (engine/naszywkiReprezentacji) */ klucz?: string; gosp?: string[]; kat?: string;
+      /** paczka P3: niebieski element „debiut” w odznace LM (pierwszy występ zawodnika w LM, od fazy ligowej 2026/27) */ debiut?: boolean };
 
 /** Miejsce na koszulce (perspektywa zawodnika: prawy rękaw = prawa ręka zawodnika). */
 export type MiejsceNaszywki =

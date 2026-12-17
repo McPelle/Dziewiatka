@@ -29,6 +29,7 @@ import { wojLigi } from "../../regiony";
 import { ZPN, type DaneZpn } from "../../zpn";
 import { czytelna, miesz, paletaZBarw, rgba } from "./kolory";
 import type { PaletaOprawy, StylBelki, TozsamoscRozgrywek, ZrodloBarw } from "./typy";
+import { BARWY_SUPERPUCHARU_UEFA, uriEmblematuSuperpucharuUefa } from "../../superpucharUefa/emblemat";
 
 // ——— emblematy ————————————————————————————————————————————————————————————————————————————————————
 const WZORY = Object.entries(PLIK_LOGO_WZORU).map(([z, p]) => [new RegExp(z), p] as const);
@@ -241,11 +242,12 @@ export function tozsamoscPucharuOkregowego(z: DaneZpn, okreg: string, etap = "et
     motyw: `${etap}${ok ? ` (${ok})` : ""} — kluby klas niższych na start`, poziom: 7, zpn: z.kod,
   };
 }
-export type FazaUefaOprawy = "eliminacje" | "playoff" | "ligowa" | "pucharowa" | "final";
+export type FazaUefaOprawy = "eliminacje" | "playoff" | "ligowa" | "pucharowa" | "final" | "superpuchar";
 const UEFA_NAZWA = { LM: "Liga Mistrzów UEFA", LE: "Liga Europy UEFA", LK: "Liga Konferencji UEFA" } as const;
 const UEFA_LOGO = { LM: "Liga Mistrzów", LE: "Liga Europy", LK: "Liga Konferencji" } as const;
 /** LM / LE / LK — osobno eliminacje (rundy kwalifikacyjne), play-off, faza ligowa, faza pucharowa i finał. */
 export function tozsamoscUefa(u: "LM" | "LE" | "LK", faza: FazaUefaOprawy, etykieta?: string): TozsamoscRozgrywek {
+  if (faza === "superpuchar") return tozsamoscSuperpucharuUefa();
   const p0 = ID[u];
   const p = faza === "eliminacje" ? { ...p0, tlo: miesz(p0.tlo, "#1a1f2a", 0.35), wynikTlo: p0.tlo2, wynikTekst: "#ffffff" } : faza === "playoff" ? { ...p0, tlo2: miesz(p0.tlo2, p0.akcent, 0.18) } : p0;
   const znak = etykieta ? wers(etykieta) : { eliminacje: "ELIMINACJE", playoff: "RUNDA PLAY-OFF", ligowa: "FAZA LIGOWA", pucharowa: "FAZA PUCHAROWA", final: "FINAŁ" }[faza];
@@ -255,6 +257,21 @@ export function tozsamoscUefa(u: "LM" | "LE" | "LK", faza: FazaUefaOprawy, etyki
     paleta: { ...p, akcent: czytelna(p.akcent, p.tlo, 3) }, zrodloBarw: "identyfikacja", styl: faza === "eliminacje" ? STYLE.uefaElim : faza === "final" ? STYLE.uefaFinal : STYLE.uefa,
     uroczystosc: faza === "final" ? 3 : faza === "pucharowa" ? 2 : faza === "ligowa" ? 1 : 0,
     motyw: faza === "eliminacje" ? "rundy kwalifikacyjne — dwumecz" : faza === "playoff" ? "dwumecz o fazę ligową" : faza === "ligowa" ? "36 drużyn w jednej tabeli" : faza === "pucharowa" ? "dwumecz — kto dalej?" : "jeden mecz o trofeum", poziom: 1,
+  };
+}
+
+/** Paczka P3 — Superpuchar UEFA: jeden mecz zwycięzców LM i LE (sierpień, neutralny stadion). Oprawa organizatora (pakiet
+ *  UEFA), barwy z identyfikacji OBU rozgrywek, które się spotykają (granat i srebro LM, pomarańcz LE), oryginalny emblemat gry
+ *  (engine/superpucharUefa/emblemat — tarcza z pucharem, bez logotypu UEFA). Klucz „SUP:superpuchar” — bez dogrywki. */
+export function tozsamoscSuperpucharuUefa(rok?: number): TozsamoscRozgrywek {
+  const B = BARWY_SUPERPUCHARU_UEFA;
+  const p: PaletaOprawy = { tlo: B.granat, tlo2: B.granat2, akcent: B.pomarancz, akcent2: B.srebro, tekst: "#ffffff", wynikTlo: "#ffffff", wynikTekst: B.granat, zegarTlo: B.pomarancz, zegarTekst: "#ffffff", linia: rgba(B.srebro, 0.6) };
+  return {
+    barwyZrodla: [...BARWY_ID.LM.barwy, ...BARWY_ID.LE.barwy], zrodloDanych: "id:uefa-lm + id:uefa-le (spotkanie zwycięzców obu rozgrywek) + emblemat gry", nazwaStadion: "SUPERPUCHAR UEFA",
+    klucz: "SUP:superpuchar", rodzaj: "uefa", nazwa: "Superpuchar UEFA", krotka: "SUPERPUCHAR UEFA", znak: rok ? `SIERPIEŃ ${rok}` : "JEDEN MECZ O TROFEUM", organizator: "UEFA",
+    logo: null, logoObraz: uriEmblematuSuperpucharuUefa(rok),
+    paleta: { ...p, akcent: czytelna(p.akcent, p.tlo, 3) }, zrodloBarw: "identyfikacja", styl: STYLE.uefaFinal, uroczystosc: 3,
+    motyw: "zwycięzca Ligi Mistrzów kontra zwycięzca Ligi Europy — remis to od razu rzuty karne", poziom: 1,
   };
 }
 

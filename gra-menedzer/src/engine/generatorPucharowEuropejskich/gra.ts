@@ -43,6 +43,7 @@ import { kompaktZdarzen } from "../zdarzeniaKompakt";
 import { odmSlowo } from "../losuj";
 import { bezImiennika } from "../osobyGenerowane/realne";
 import { przytnijSkrzynke } from "../skrzynka";
+import { DEBIUT_LM_OD, wystapili, zapiszWystepyLM } from "../debiutLM";
 
 void wczytajSedziowUefa(); // listy sędziów UEFA (generatorSedziow) — też leniwie
 
@@ -391,6 +392,8 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   const o = sedziaUefa(sz, m); if (o) w = { ...w, sedzia: { ...o.wynik, var: varWMeczu(m.r, m.e) } };
   const sedziaTxt = o ? `${imieINazwisko(o.glowny)} (${o.kraj})` : undefined;
   // relacja, oceny, prasa, archiwum, konferencja
+  // paczka P3: pierwszy występ w Lidze Mistrzów od fazy ligowej (naszywka „debiut” — engine/debiutLM), także z ławki
+  if (m.r === "LM" && ligowa && sz.rok >= DEBIUT_LM_OD) zapiszWystepyLM(s, wystapili(mojSklad, w.zdarzenia, moj), m.data);
   s.ostatnieOceny = mojSklad.map((id) => ({ id, ocena: s.zawodnicy[id]?.ocenaMeczu ?? 0 })); w.oceny = s.ostatnieOceny.map((x) => ({ ...x, ocena: Math.round(x.ocena * 10) / 10 }));
   const etapTxt = m.e === "LP" ? `faza ligowa, ${m.md}. kolejka` : `${nazwaEtapu(m.r, m.e)}${m.n === 1 ? ", 1. mecz" : m.n === 2 ? ", rewanż" : ""}`;
   s.relacjaPuchar = { w, nazwa: `${NAZWA_R[m.r]} — ${etapTxt}`, licznik: s.licznikDni ?? 0, sezon: s.sezon };

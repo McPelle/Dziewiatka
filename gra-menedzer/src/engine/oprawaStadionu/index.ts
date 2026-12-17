@@ -106,6 +106,8 @@ export function nazwaNaStadion(t: Pick<TozsamoscRozgrywek, "krotka"> & Partial<P
 
 /** Hymn rozgrywek przy wyjściu drużyn (UEFA od play-off; turnieje i mecze o punkty kadr — hymn organizatora). */
 function hymnRozgrywek(t: WejscieOprawyStadionu["t"], uefaPelna: boolean): string | undefined {
+  // Superpuchar UEFA (P3): brak oficjalnego źródła o hymnie tego meczu — bez hymnu rozgrywek (luka: docs/LUKI_P3.txt)
+  if (t.rodzaj === "uefa" && t.klucz.startsWith("SUP")) return undefined;
   if (t.rodzaj === "uefa" && uefaPelna) return t.klucz.startsWith("LM") ? "hymn Ligi Mistrzów" : t.klucz.startsWith("LE") ? "hymn Ligi Europy" : "hymn Ligi Konferencji";
   if (t.rodzaj === "reprezentacja" && t.kadra && t.kadra.repr !== "towarzyski") return t.organizator === "FIFA" ? "hymn FIFA" : t.organizator === "UEFA" ? (t.kadra.repr.startsWith("ligaNarodow") ? "hymn Ligi Narodów" : "hymn UEFA") : undefined; // pozostałe konfederacje: brak źródła — bez hymnu
   return undefined;
@@ -128,7 +130,8 @@ export function planOprawyStadionu(w: WejscieOprawyStadionu): PlanOprawyStadionu
   const uefaPelna = uefa && fU !== "eliminacje"; // od play-off: koło, flaga rozgrywek, hymn rozgrywek
   const ppRunda = t.rodzaj === "pucharPolski" ? t.klucz.slice(3) : "";
   const finalPP = ppRunda === "final";
-  const finalUefa = uefa && fU === "final";
+  const supUefa = uefa && fU === "superpuchar"; // P3: Superpuchar UEFA — jeden mecz o trofeum, stadion czysty
+  const finalUefa = uefa && (fU === "final" || supUefa);
   const finalKadr = kadra && t.uroczystosc >= 3;
   const ligaCentr = sz === "1liga" || sz === "2liga" || sz === "3liga";
 
@@ -141,7 +144,7 @@ export function planOprawyStadionu(w: WejscieOprawyStadionu): PlanOprawyStadionu
   const postument = (sz === "ekstraklasa" || ligaCentr || (t.rodzaj === "pucharPolski" && tv) || t.rodzaj === "superpuchar" || uefa || kadra)
     ? { co: trofeum ? "trofeum" as const : "pilka" as const, plansza: pl(nazwa, t.znak) } : null;
   const kolo = sz === "ekstraklasa" || sz === "1liga" || (sz === "2liga" && tv) || (t.rodzaj === "pucharPolski" && r === "tv") || t.rodzaj === "superpuchar" || uefaPelna || kadra;
-  const wzor = uefa ? (t.klucz.startsWith("LM") ? "gwiazdy" as const : "fala" as const) : "logo" as const;
+  const wzor = supUefa ? "logo" as const : uefa ? (t.klucz.startsWith("LM") ? "gwiazdy" as const : "fala" as const) : "logo" as const;
   const flagi: PlanszaOprawy[] = [];
   if (uefa) { flagi.push({ tekst: "UEFA", tlo: "#0b1f4b", akcent: "#ffffff" }, { tekst: "RESPECT", tlo: "#ffffff", akcent: "#0b1f4b" }); if (uefaPelna) flagi.push(pl(nazwa, t.znak)); }
   else if (kadra) { const org = t.organizator || "UEFA"; flagi.push({ tekst: org.toUpperCase(), tlo: org === "FIFA" ? "#1d3f8f" : "#0b1f4b", akcent: "#ffffff" }, { tekst: org === "UEFA" ? "RESPECT" : "FAIR PLAY", tlo: "#ffffff", akcent: "#0b1f4b" }, pl(nazwa, t.znak)); }
@@ -167,7 +170,7 @@ export function planOprawyStadionu(w: WejscieOprawyStadionu): PlanOprawyStadionu
     flagi, owijki, kubiki, akredytacje,
     stolTrofeum: finalZpn,
     banerZwiazku: finalZpn ? pl(nazwa, t.organizator) : null,
-    hymn: kadra || finalPP ? "narodowe" : uefaPelna ? "rozgrywek" : "brak",
+    hymn: kadra || finalPP ? "narodowe" : uefaPelna && hR ? "rozgrywek" : "brak",
   };
 }
 

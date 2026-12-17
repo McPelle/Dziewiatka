@@ -6,10 +6,11 @@
 import { NAGRODY_IND_CENTRALNE, PREMIE_PP_CENTRALNY, TROFEA_CENTRALNE, type KodNagrodyInd, type TrofeumKatalog } from "../data/nagrodyCentralne";
 import { nagrodyZpnKod, type NagrodaLigiZpn, type NagrodyZpn, type SzczebelReg } from "../data/nagrodyZpn";
 import { dateKolejki, kalendarzSzczebla, rokJesieni } from "./kalendarz";
-import { podokregLigi } from "./regiony";
+import { podokregLigi, wojKlubu } from "./regiony";
+import { modelTrofeumP3 } from "./projektyTrofeow";
 import { jestMlodziezowcem, tabelaLigi } from "./swiat";
 import type { Historia, Liga, StanGry, WpisNagrody, WpisTrofeum, Zawodnik } from "./types";
-import { zpnGracza, zpnZnany, podokregSciezki } from "./zpn";
+import { ZPN, zpnGracza, zpnZnany, podokregSciezki } from "./zpn";
 import { odm } from "./losuj";
 
 /** Nazwa ligi w dopełniaczu na początku („Klasa A podlaska” → „klasy A podlaska”, „IV liga” → „IV ligi”, „Betclic 3. Liga” → „Betclic 3. Ligi”). */
@@ -77,6 +78,11 @@ export function trofeumMistrza(s: StanGry, nazwaLigi: string, poziom: number): {
 export function dodajTrofeum(s: StanGry, klubId: string, t: Omit<WpisTrofeum, "klub"> & { klub?: string }): WpisTrofeum | null {
   const k = s.kluby[klubId]; if (!k) return null;
   const wpis: WpisTrofeum = { ...t, klub: t.klub ?? k.nazwa };
+  // P3 (pkt 49): wspólny model „zpn” / brakujący „pp_<woj>” → własny projekt trofeum związku i rozgrywek (engine/projektyTrofeow)
+  if (wpis.model3d === "zpn" || wpis.model3d?.startsWith("pp_")) {
+    const w = wojKlubu(k); const z = (w ? Object.values(ZPN).find((x) => x.woj === w) : undefined) ?? zpnZnany(s.sciezka) ?? (klubId === s.mojKlub ? zpnGracza(s) : undefined);
+    wpis.model3d = modelTrofeumP3(wpis.model3d, wpis.kod, wpis.rozgrywki, z);
+  }
   s.trofeaKlubow ??= {};
   const lista = (s.trofeaKlubow[klubId] ??= []);
   if (lista.some((x) => x.sezon === wpis.sezon && x.kod === wpis.kod && x.rozgrywki === wpis.rozgrywki)) return null; // idempotentnie

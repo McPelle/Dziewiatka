@@ -171,6 +171,16 @@ export const ZRODLA = {
     url: "https://en.wikipedia.org/wiki/2025%E2%80%9326_Ekstraklasa",
     fragment: "praktyka: logo Ekstraklasy na prawym rękawie wszystkich klubów; złota wersja naszywki dla aktualnego mistrza",
   },
+  usc2026art30: {
+    tytul: "Regulations of the UEFA Super Cup 2026, Article 30 Badges (paczka P3)",
+    url: "https://documents.uefa.com/r/Regulations-of-the-UEFA-Super-Cup-2026/Article-30-Badges-Online",
+    fragment: "30.01 obrońca LM — odznaka obrońcy LM (albo wielokrotnego zwycięzcy), obrońca LE — odznaka obrońcy LE, na wolnej strefie prawego rękawa; 30.02 odznaka kampanii UEFA także na prawym rękawie",
+  },
+  uclDebiut2627: {
+    tytul: "uefa.com — UEFA Champions League debut patch to be introduced for 2026/27 season (paczka P3)",
+    url: "https://www.uefa.com/uefachampionsleague/news/02a9-217e9add282d-5915750f4f97-1000--uefa-champions-league-debut-patch-to-be-introduced-for-202627-season/",
+    fragment: "niebieski element „debiut” w odznace Starball na rękawie przy pierwszym występie zawodnika w LM (także z ławki), od 1. kolejki 2026/27; po meczu odpinany, zawodnik nie nosi go ponownie",
+  },
 } satisfies Record<string, Zrodlo>;
 
 export type KluczZrodla = keyof typeof ZRODLA;

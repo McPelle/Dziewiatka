@@ -1,6 +1,9 @@
 // Zasoby 3D z Blendera wspólne dla całej gry (mecz, rozgrzewka, baza treningowa, widok stadionu w menu, prezentacje):
 // domy (glb z wypalonymi teksturami) i drzewa (impostory z atlasu). Ładowane w tle zaraz po starcie gry.
 import * as THREE from "three";
+import { trofeumProceduralne } from "./trofeumProceduralne";
+import { modelTrofeumP3 } from "../../engine/projektyTrofeow";
+import { ZPN } from "../../engine/zpn";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DOMY_GLB, DRZEWA_ATLAS, DRZEWA_GATUNKI } from "./zasoby/otoczenie";
 import { OBIEKTY_GLB } from "./zasoby/obiekty";
@@ -86,18 +89,22 @@ export function medal(rodzaj: "zloty" | "srebrny" | "brazowy", wstazka = "#c8102
   k.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).name === "wstazka") m.material = new THREE.MeshStandardMaterial({ color: wstazka, roughness: 0.7, side: THREE.DoubleSide }); });
   return k;
 }
-export function trofeum(t: Trofeum): THREE.Object3D | null { const o = trofea[t]; return o ? o.clone() : null; }
+export function trofeum(t: Trofeum): THREE.Object3D | null {
+  if (t.startsWith("proj:")) return trofeumProceduralne(t); // P3: projekt trofeum ZPN / Superpucharu UEFA (engine/projektyTrofeow)
+  const o = trofea[t]; return o ? o.clone() : null;
+}
 /** Jakie trofeum za dany sukces (nazwa ligi z historii, rodzaj). */
 export function rodzajTrofeum(liga: string, typ: "mistrz" | "awans" | "glowny" | "region" | "superpuchar", woj?: string): Trofeum {
   if (typ === "glowny") return "pp"; if (typ === "superpuchar") return "superpuchar";
   const w = (woj ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").toLowerCase();
-  if (typ === "region") { if (/rybnik/i.test(liga)) return "wegiel"; return w && trofea["pp_" + w] ? "pp_" + w : "zpn"; }
+  const z = woj ? Object.values(ZPN).find((x) => x.woj === woj) : undefined; // P3: zamiast wspólnego „zpn” — projekt związku
+  if (typ === "region") { if (/rybnik/i.test(liga)) return "wegiel"; return w && trofea["pp_" + w] ? "pp_" + w : modelTrofeumP3("zpn", "pp-woj", liga, z) ?? "zpn"; }
   const l = liga.toLowerCase();
   if (/ekstraklasa/.test(l)) return "ekstraklasa";
   if (/(^|\s)1\.? ?liga|(^|\s)i liga/.test(l)) return typ === "awans" ? "liga1_awans" : "liga1";
   if (/(^|\s)2\.? ?liga|(^|\s)ii liga/.test(l)) return "liga2";
   if (/(^|\s)3\.? ?liga|(^|\s)iii liga/.test(l)) return "liga3";
-  return "zpn";
+  return modelTrofeumP3("zpn", typ === "awans" ? "zpn-awans" : "zpn-liga", liga, z) ?? "zpn";
 }
 /** Kopia obiektu z Blendera (maszt, lawka) albo null, gdy jeszcze niewczytany. */
 export function obiekt(n: "maszt" | "lawka"): THREE.Object3D | null { const o = obiekty[n]; if (!o) return null; const k = o.clone(); k.traverse((x) => { (x as THREE.Mesh).castShadow = true; }); return k; }

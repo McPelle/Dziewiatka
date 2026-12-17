@@ -32,6 +32,7 @@ import { dzienSprzetu } from "./generatorKorkow/smaczki"; // korki i sprzęt oso
 import { dzienMurawy } from "./murawa/gra"; // murawa: wzrost i stan trawy, zabiegi, podgrzewanie, zużycie po meczach, licencja (engine/murawa)
 import { pucharyKrajuDzien } from "./generatorPucharow/dzien"; // puchary kraju: wiadomości, zdobywcy PP ZPN / STS PP (generatorPucharow)
 import { meczUefaDnia, uefaDzien } from "./generatorPucharowEuropejskich/most"; // LM/LE/LK — silnik ładowany leniwie (most)
+import { superpucharUefaDzien } from "./superpucharUefa"; // paczka P3: Superpuchar UEFA
 import { KATALOG, kluczDnia, opisAkt, wykonajAktywnosc } from "./planDnia";
 import { godzinaMeczu } from "./zywySwiat";
 import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, poniedzialekTygodnia } from "./kalendarz";
@@ -250,6 +251,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   try { dzienSprzetu(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* generatorKorkow (#1156): wiadomości sprzętowe (kontrakty butowe, pęcherze, szczęśliwe buty) */ }
   try { pucharyKrajuDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary kraju — tylko wiadomości i archiwum */ }
   try { uefaDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* puchary europejskie: losowania, mecze (także klubu gracza), premie */ }
+  try { superpucharUefaDzien(s, s.okres ? dataOkresu(s) : dataGry(s)); } catch { /* paczka P3: Superpuchar UEFA (obrońca LM – obrońca LE, sierpień) */ }
   uzgodnij(s, "nagrody", "puchary-uefa-dzien");
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   uzgodnij(s, "inne", "rezyser");

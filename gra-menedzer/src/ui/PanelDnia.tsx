@@ -16,6 +16,7 @@ import { meczPucharuGracza } from "../engine/puchar";
 import { TreningNaZywo } from "./TreningNaZywo";
 import { PrzyciskUefa } from "./PrzyciskUefa";
 import { PrzyciskSuperpucharu } from "./PrzyciskSuperpucharu";
+import { PrzyciskSuperpucharuUefa } from "./PrzyciskSuperpucharuUefa";
 import { dzwiekUI } from "./muzyka";
 import { hotseatCzekaNaTure } from "../engine/hotseat/stan";
 import { TuraHotseat } from "./TuraHotseat";
@@ -91,6 +92,7 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
       )}
       <PrzyciskUefa s={s} data={d.data} odswiez={odswiez} pokazMecz={pokazMecz} zawodnik={zawodnik} />
       <PrzyciskSuperpucharu s={s} data={d.data} odswiez={odswiez} zawodnikId={zawodnik?.zawodnikId} onMecz={zawodnik?.zapiszMecz} />
+      <PrzyciskSuperpucharuUefa s={s} data={d.data} odswiez={odswiez} zawodnikId={zawodnik?.zawodnikId} onMecz={zawodnik?.zapiszMecz} />
       {/* główny przycisk na całą szerokość, poboczne akcje pod nim (zawijane) — na 375 px nic się nie ściska */}
       <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 12, marginBottom: 0 }]} onPress={() => { dzwiekUI(d.typ === "mecz" || d.typ === "europa" || meczPucharu ? "gwizdek" : "klik"); dalej(); }}>
         <Text style={st.przyciskTekst}>{d.typ === "mecz" ? "⚽ Rozegraj mecz ›" : d.typ === "europa" ? (s.meczLiveUefa ? "⭐ Zatwierdź wynik meczu UEFA ›" : "⭐ Rozegraj mecz europejski ›") : meczPucharu ? (s.meczLivePuchar ? "🏆 Zatwierdź wynik pucharu ›" : "🏆 Rozegraj mecz pucharowy ›") : d.typ === "puchar" ? "Dalej › (puchar bez naszego udziału)" : `Dalej › ${plan[d.idx + 1]?.nazwa ?? ""}`}</Text>

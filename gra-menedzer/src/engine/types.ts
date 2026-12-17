@@ -737,6 +737,9 @@ export interface StanGry {
   sedziowie?: Sedziowie; // kadra sędziowska świata: realna (szczebel centralny) + generowana regionalna (wg PZPN)
   superpuchar?: { sezon: number; zwyciezca: string; przegrany: string; wynik: string }; // ostatni Superpuchar Polski (mistrz vs zdobywca PP)
   superpucharMecz?: { sezon: number; dom: string; gosc: string; data: string }; // Superpuchar z udziałem klubu gracza — czeka na rozegranie na żywo (lipiec; engine/superpucharNaZywo.ts)
+  superpucharUefa?: import("./superpucharUefa").SuperpucharUefa; // paczka P3: Superpuchar UEFA sezonu (obrońca LM – obrońca LE, sierpień; engine/superpucharUefa)
+  superpucharUefaHist?: Record<number, import("./superpucharUefa").ArchiwumSuperpucharuUefa>; // archiwum Superpucharów UEFA świata gry
+  wystepyLM?: Record<string, string>; // paczka P3: zawodnik → data pierwszego występu w Lidze Mistrzów (naszywka „debiut”, engine/debiutLM.ts)
   wykonawcy?: { karne?: string; wolne?: string; rozne?: string; /** P5: wolne pośrednie (z boku) */ wolneDosr?: string; /** P5: rożne z prawej (rozne = z lewej) */ rozneP?: string; /** P5: długie wrzuty z autu */ wrzut?: string }; // wyznaczeni wykonawcy stałych fragmentów (id zawodników klubu gracza)
   trening: Trening; // ukierunkowanie treningu klubowego
   treningIntensywnosc?: Intensywnosc; // intensywność treningu (rozwój vs zmęczenie/kontuzje)

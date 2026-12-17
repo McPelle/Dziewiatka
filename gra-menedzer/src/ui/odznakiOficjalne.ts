@@ -51,11 +51,15 @@ const tabLiczby = (W: number, n: number, tlo: string, kolor: string, obw: string
   `<rect x="${W / 2 - 17}" y="1.5" width="34" height="21" rx="10.5" fill="${tlo}" stroke="${obw}" stroke-width="2.5"/>` + napis(W / 2, 17.6, String(n), n > 9 ? 14 : 15, kolor);
 
 /** Liga Mistrzów: biała odznaka z czarną krawędzią i starballem; z liczbą triumfów (obrońca / wielokrotny zwycięzca). */
-function odzLM(liczba?: number): Obraz {
-  return zPamieci(`lm:${liczba ?? ""}`, () => {
-    const W = 100, top = liczba ? 12 : 0, H = 100 + top;
+function odzLM(liczba?: number, debiut = false): Obraz {
+  return zPamieci(`lm:${liczba ?? ""}${debiut ? ":debiut" : ""}`, () => {
+    // P3 (pkt 52): debiut w LM od 2026/27 — niebieski element „DEBUT” wkomponowany w odznakę Starball (uefa.com; noszona tylko
+    // w pierwszym występie zawodnika w LM, potem zdejmowana) — tu: niebieska belka u dołu odznaki (oryginalne wykonanie gry)
+    const W = 100, top = liczba ? 12 : 0, dol = debiut ? 20 : 0, H = 100 + top + dol;
     const s = 74 / STARBALL.w, sb = `<path fill="${STARBALL.kolor}" transform="translate(${(W - STARBALL.w * s) / 2} ${top + 13}) scale(${s.toFixed(4)})" d="${STARBALL.d}"/>`;
-    const tresc = `<rect x="1.75" y="${top + 1.75}" width="96.5" height="96.5" rx="16" fill="#ffffff" stroke="#111111" stroke-width="3.5"/>` + sb + (liczba ? tabLiczby(W, liczba, STARBALL.kolor, "#ffffff", "#111111") : "");
+    const deb = debiut ? `<path d="M1.75 ${top + 90} H98.25 V${top + 100 + dol - 14} Q98.25 ${top + 100 + dol - 1.75} 84.25 ${top + 100 + dol - 1.75} H15.75 Q1.75 ${top + 100 + dol - 1.75} 1.75 ${top + 100 + dol - 14} Z" fill="#1554d1" stroke="#111111" stroke-width="3.5"/>`
+      + `<rect x="8" y="${top + 93}" width="84" height="1.6" fill="#7fb2ff"/>` + napis(W / 2, top + 112, "DEBUT", 17, "#ffffff", true, 2.2) : "";
+    const tresc = `<rect x="1.75" y="${top + 1.75}" width="96.5" height="${96.5 + dol}" rx="16" fill="#ffffff" stroke="#111111" stroke-width="3.5"/>` + sb + deb + (liczba ? tabLiczby(W, liczba, STARBALL.kolor, "#ffffff", "#111111") : "");
     return { uri: uri(svg(W, H, tresc)), prop: W / H };
   });
 }
@@ -133,7 +137,7 @@ function odzKadry(klucz: string, wiersze: string[], tlo: string, akcent: string,
 export function uriZnakuOficjalnego(e: Extract<Emblemat, { typ: "odznaka" }>): Obraz | null {
   const n = e.wariant ? e.liczba ?? 1 : undefined;
   switch (e.wzor) {
-    case "lm": return odzLM(n);
+    case "lm": return odzLM(n, !!e.debiut);
     case "le": return odzLE(n);
     case "lk": return odzLK(n);
     case "uefaFundacja": return logoPliku("fundacja") ?? odzFundacja();

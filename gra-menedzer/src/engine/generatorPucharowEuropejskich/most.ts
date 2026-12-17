@@ -76,3 +76,11 @@ export function meczeUefaPoSezonie(s: StanGry): MeczUefaGracza[] {
 export function rozegrajUefaPoSezonie(s: StanGry, data: string) {
   if (!mod) return; const [y, mm, d] = data.split("-").map(Number); mod.dzienUefa(s, new Date(y, mm - 1, d));
 }
+
+/** Paczka P3 — Superpuchar UEFA: klub-gość (prawdziwa kadra, stroje) dla rywala zagranicznego z klucza UEFA. Bez załadowanego
+ *  silnika — undefined (przycisk meczu pojawi się po załadowaniu). */
+export function goscSuperpucharuUefa(s: StanGry, k: string): string | undefined {
+  const sz = s.uefa; if (!sz || !sz.uczestnicy[k]) return undefined;
+  if (!mod) { zaladujUefa().catch(() => {}); return undefined; }
+  try { const id = mod.klubGoscia(s, sz, k); mod.zarejestrujStrojeGosci(s); return id; } catch { return undefined; }
+}
