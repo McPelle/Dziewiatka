@@ -1,4 +1,5 @@
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+
 import { jestDerby, jestPrzyjazn } from "../engine/derby";
 import { scoutRywala } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
@@ -49,6 +50,11 @@ export function Scouting({ s, rywalId, onClose }: { s: StanGry; rywalId: string 
                 <Info etyk="Bramki" wart={`${d.bz} : ${d.bs}`} />
                 <Info etyk="Typowa formacja" wart={d.formacja} />
               </View>
+
+              {d.trener?.length ? (<>{/* punkt 43: trener rywala — tożsamość taktyczna, tymczasowy, zmiana na ławce */}
+                <Text style={[st.naglowek, { marginTop: 16 }]}>Trener rywala</Text>
+                {d.trener.map((x) => <Info key={x.etyk} etyk={x.etyk} wart={x.wart} kolor={x.alarm ? K.czerwony : undefined} />)}
+              </>) : null}
 
               <Text style={[st.naglowek, { marginTop: 16 }]}>Forma (ostatnie mecze)</Text>
               <KropkiFormy forma={d.forma} ile={Math.max(5, d.forma.length)} rozmiar={26} />

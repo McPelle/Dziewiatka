@@ -1,4 +1,6 @@
 import { przelaczWypozyczenie } from "../engine/rynekGracza";
+import { WypozyczeniaPanel } from "./przepisyKadrowe/PanelePrzepisow"; // punkt 43 (ocalone)
+import { zlMies, naMiesiac, zMiesiecznej, krokMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import { dopKlubu, narzKlubu, narzOsoby, imieINazwisko } from "../engine/odmiana";
 import { przelaczObserwowanego, wypozyczZWykupem, zlozOferte, zlozPrzedluzenie } from "../engine/transfery";
@@ -145,6 +147,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
       <NegocjacjePanel s={s} odswiez={odswiez} />
       <GieldaPlotek s={s} />
       <PropozycjeZagr s={s} odswiez={odswiez} />
+      <WypozyczeniaPanel s={s} odswiez={odswiez} />{/* punkt 43: umowy wypożyczeń (gwarancja minut, raporty), oferty z zagranicy, limit */}
       {s.oferty.length > 0 && (
         <View style={st.karta}>
           <Text style={st.naglowek}>📨 Oferty za Twoich zawodników</Text>
@@ -195,7 +198,7 @@ export function Transfery({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {wypozyczeni.map((z) => (
             <View key={z.id} style={[st.wiersz, { paddingVertical: 5 }]}>
               <Text style={[st.maly, { flex: 1, color: K.tekst }]}>
-                {imieINazwisko(z)} ({Math.floor(z.umiej)}) → {z.klubId ? s.kluby[z.klubId].nazwa : "?"}{z.doplataMacierzystego ? ` · dopłacasz ${zl(z.doplataMacierzystego)}/kol.` : ""}
+                {imieINazwisko(z)} ({Math.floor(z.umiej)}) → {z.klubId ? s.kluby[z.klubId].nazwa : "?"}{z.doplataMacierzystego ? ` · dopłacasz ${zlMies(s, z.doplataMacierzystego)}` : ""}
               </Text>
               <Pressable style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => { const b = zakonczWypozyczenieTeraz(s, z.id); odswiez(); if (b) komunikat(b); }}>
                 <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>↩ Odwołaj</Text>
@@ -376,7 +379,7 @@ function WierszRynku({ s, z, wyp, cena, onKup, onNeg, onWykup, onProfil }: { s: 
             <Text style={[st.maly, { flex: 1, fontSize: 12.5 }]} numberOfLines={1}>{z.wiek} l.{z.wzrost ? ` · ${z.wzrost} cm` : ""}{z.waga ? `/${Math.round(z.waga)} kg` : ""} · {parent ? parent.nazwa : "wolny zawodnik"}</Text>
           </View>
           <Text style={[st.maly, { marginTop: 3 }]} numberOfLines={1}>
-            <Text style={{ color: cena ? M.akcent : K.zielony, fontWeight: "800" }}>{wyp ? `wypożyczenie ${cena ? zl(cena) : "za darmo"}` : (cena ? zl(cena) : "za darmo")}</Text> · pensja {zl(z.pensja)}/kol.
+            <Text style={{ color: cena ? M.akcent : K.zielony, fontWeight: "800" }}>{wyp ? `wypożyczenie ${cena ? zl(cena) : "za darmo"}` : (cena ? zl(cena) : "za darmo")}</Text> · pensja {zlMies(s, z.pensja, z.klubId ? s.kluby[z.klubId]?.poziom : undefined)}
           </Text>
           <Text style={[st.maly, { fontSize: 11.5 }]}>
             {wyp
@@ -568,7 +571,7 @@ function NegocjacjeTresc({ s, z, onClose, odswiez }: { s: StanGry; z: Zawodnik; 
           </Pressable>
           <View style={{ marginTop: 12 }}>
             <Text style={[st.naglowek, { fontSize: 14 }]}>Warunki dla zawodnika</Text>
-            <Stepper etyk={`Pensja (żąda ~${zl(zada)}/kol.)`} wart={pensja} set={setPensja} step={Math.max(100, Math.round(zada * 0.05))} />
+            <Stepper etyk={`Pensja zł/mies. (żąda ~${zlMies(s, zada)})`} wart={naMiesiac(s, pensja)} set={(x: number) => setPensja(zMiesiecznej(s, x))} step={krokMies(naMiesiac(s, zada))} />
             <Text style={[st.maly, { marginTop: 4 }]}>Długość kontraktu:</Text>
             <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 2 }]}>
               {[1, 2, 3, 4].map((n) => <Chip key={n} akt={lata === n} label={`${n} ${n === 1 ? "sezon" : "sezony"}`} onPress={() => setLata(n)} />)}

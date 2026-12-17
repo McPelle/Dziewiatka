@@ -1,4 +1,4 @@
-import { formacjaAIPodRywala } from "./rownowaga/formacjaAI";
+import { formacjaKlubuAI, nastawienieKlubuAI } from "./karuzelaTrenerska/formacja"; // N33 + punkt 43: formacja i nastawienie AI jak w lidze
 import { lambdy, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { silaKlubu } from "./swiat";
@@ -481,9 +481,8 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   const moj = { klubId: s.mojKlub, sklad: skladMoj, formacja: s.taktyka.formacja, nastawienie: s.taktyka.nastawienie };
   // audyt r7: rywal gra swoją formacją i nastawieniem jak w lidze (sezon.ts formacjaAI / nastawienieAI — bez importu sezonu, cykl),
   // a nie zawsze 4-4-2 „zrównoważone” (podgląd meczu pokazywał inną formację niż ta, którą rywal grał)
-  const fRyw = formacjaAIPodRywala(s, rywalId, s.mojKlub); // N33: formacja pod rywala jak w lidze (rownowaga/formacjaAI)
-  const dRen = (s.kluby[rywalId]?.renoma ?? 0) - (s.kluby[s.mojKlub]?.renoma ?? 0);
-  const ryw = { klubId: rywalId, sklad: autoSklad(s, rywalId, fRyw), formacja: fRyw, nastawienie: (dRen > 0.25 ? "ofensywne" : dRen < -0.25 ? "obronne" : "zrownowazone") as Nastawienie };
+  const fRyw = formacjaKlubuAI(s, rywalId, s.mojKlub); // N33 + punkt 43: formacja jak w lidze (tożsamość trenera, pod rywala)
+  const ryw = { klubId: rywalId, sklad: autoSklad(s, rywalId, fRyw), formacja: fRyw, nastawienie: nastawienieKlubuAI(s, rywalId, s.mojKlub) };
   // #155 Rotacja bramkarzy w pucharze: kluby Ekstraklasy i I ligi we wczesnych rundach często dają szansę drugiemu bramkarzowi
   if (p.faza === "glowny" && p.runda <= 2 && (s.kluby[rywalId]?.poziom ?? 9) <= 2 && szansa(0.55)) {
     const bramkarze = s.kluby[rywalId].zawodnicy.map((id) => s.zawodnicy[id]).filter((z) => z && z.poz === "BR" && z.kontuzja === 0 && z.zawieszenie === 0).sort((a, b) => b.umiej - a.umiej);

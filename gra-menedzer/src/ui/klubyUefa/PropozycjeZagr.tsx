@@ -1,5 +1,6 @@
 // Propozycje z zagranicy dla klubu gracza (engine/klubyUefa/propozycje.ts): prawdziwy zawodnik klubu LM/LE/LK do podpisania.
 // Wiersz: portret (studio portretów, DNA jak w podglądzie klubu), herb i nazwa klubu, dane zawodnika, warunki, Podpisz / Odrzuć.
+import { zlMies } from "../../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import { odrzucPropozycjeZagr, przyjmijPropozycjeZagr } from "../../engine/klubyUefa/propozycje";
@@ -35,7 +36,7 @@ export function PropozycjeZagr({ s, odswiez }: { s: StanGry; odswiez: () => void
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <HerbKlubuNazwa s={s} nazwa={`${p.klub} (${p.kraj})`} rozmiar={16} />
                 <Text style={[st.maly, { color: K.tekst, flex: 1 }]} numberOfLines={2}>
-                  {p.klub} — {p.kw ? `odstępne ${zl(p.kw)}` : "rozwiązanie umowy za porozumieniem"} · pensja {zl(p.pensja)}/kol. · {dni <= 0 ? "ostatni dzień" : `jeszcze ${dni} ${dni === 1 ? "dzień" : "dni"}`}
+                  {p.klub} — {p.kw ? `odstępne ${zl(p.kw)}` : "rozwiązanie umowy za porozumieniem"} · pensja {zlMies(s, p.pensja)} · {dni <= 0 ? "ostatni dzień" : `jeszcze ${dni} ${dni === 1 ? "dzień" : "dni"}`}
                 </Text>
               </View>
             </View>

@@ -1,4 +1,5 @@
 import { dlaczegoNieGra, wymogiPrzedMeczem } from "../engine/asystentPrzepisow";
+import { zlMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { czyUE, limitSpozaUE } from "../engine/mecz";
 import { EdytorZawodnika } from "./EdytorZawodnika";
 import { EkranRezerw, maZespolyRezerw } from "./rezerwy/EkranRezerw"; // Skład → Rezerwy (plan zejść, przesunięcia, sekcja rezerw)
@@ -165,7 +166,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                         <PlakietkaPoz poz={z.poz} etykieta={z.pozS ? SKROT_POZ[z.pozS] : z.poz} maly />
                         <MiniForma z={z} />
                         <Text style={{ flex: 1, color: brak ? K.czerwony : K.szary, fontSize: 12.5, lineHeight: 16, fontFamily: CZCIONKA }} numberOfLines={2}>
-                          {brak ? brak : `${z.wiek} l. · do ${rok} · ${zl(z.pensja)}/kol.${z.pozycjeDodatkowe?.length ? ` · też ${z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")}` : ""}`}
+                          {brak ? brak : `${z.wiek} l. · do ${rok} · ${zlMies(s, z.pensja)}${z.pozycjeDodatkowe?.length ? ` · też ${z.pozycjeDodatkowe.map((p) => SKROT_POZ[p]).join(", ")}` : ""}`}
                         </Text>
                       </View>
                     </Pressable>

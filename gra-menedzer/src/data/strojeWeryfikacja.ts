@@ -1,0 +1,100 @@
+// Weryfikacja prawdziwych strojów 2026/27 — Ekstraklasa, Betclic 1. Liga i Betclic 2. Liga (paczka 2 „Stroje”, 9.12.2026).
+// Rejestr mówi, ILE kompletów klub naprawdę ma w sezonie 2026/27 i skąd to wiadomo. Same kolory są w data/stroje.ts (pole)
+// i data/strojeBramkarzy.ts (bramkarze); brakujące role uzupełnia generator (ui/strojeDane.ts → kity), a tester
+// scripts/stroje-komplet/tester.ts sprawdza, że każdy brak jest tu OZNACZONY (nic nie udaje prawdziwego).
+// Tylko dane i komentarze — w UI nie pokazujemy źródeł (zasada gry).
+//
+// Źródła (dozwolone): oficjalne sklepy klubów (sklep.legia.com, sklep.rakow.com, sklep.slaskwroclaw.pl, sklep.piast-gliwice.eu,
+// sklep.gkskatowice.eu, sklep.lechpoznan.pl, sklep.korona-kielce.pl, wisla-plock.pl/fanshop, shop.wislakrakow.com),
+// footyheadlines.com (listy kompletów 2026-27 Ekstraklasy, I i II ligi), flashscore.pl (przegląd koszulek Ekstraklasy 2026/27),
+// echodnia.eu (Radomiak — 3 stroje bramkarzy), arkowcy.pl (Arka — koszulki 2026/27).
+// Niedostępne: footballkitarchive.com (Cloudflare + zakaz dla botów AI w robots.txt — nie obchodzimy), sklepy Widzewa, Motoru
+// i Górnika Zabrze (403), Wikipedia (429 — wycofanie), Facebook/Instagram (zakaz).
+
+/** Stan kompletu w rejestrze:
+ *  - "2026/27" — prawdziwy komplet tego sezonu potwierdzony w źródle;
+ *  - "2025/26" — prawdziwy komplet poprzedniego sezonu (nowego nie opublikowano — klub gra w starym lub nie ujawnił nowego);
+ *  - "real"    — prawdziwy komplet z danych bez potwierdzonego sezonu;
+ *  - "brak"    — klub w 2026/27 takiego kompletu NIE ma (np. tylko 2 komplety z pola) — gra dobiera komplet zapasowy z barw;
+ *  - "nieznany" — komplet zapewne istnieje, ale nie jest publicznie opisany — gra generuje (oznaczone). */
+export type StanKompletu = "2026/27" | "2025/26" | "real" | "brak" | "nieznany";
+
+export interface WeryfikacjaKlubu {
+  /** szczebel 2026/27: 1 Ekstraklasa, 2 Betclic 1. Liga, 3 Betclic 2. Liga */ poziom: 1 | 2 | 3;
+  /** domowy, wyjazdowy, trzeci */ pole: [StanKompletu, StanKompletu, StanKompletu];
+  /** bramkarski 1–3 */ br: [StanKompletu, StanKompletu, StanKompletu];
+  zrodla: string[];
+  uwaga?: string;
+}
+
+const FH_E = "https://www.footyheadlines.com/Ekstraklasa-kits/";
+const FH_1 = "https://www.footyheadlines.com/I%20liga%20polska-kits/";
+const FH_2 = "https://www.footyheadlines.com/II%20Liga-kits/";
+const FS = "https://www.flashscore.pl/wiadomosci/wszystkie-koszulki-klubow-ekstraklasy-sezon-2026-27/b1Vw1eZO/";
+const P3: [StanKompletu, StanKompletu, StanKompletu] = ["2026/27", "2026/27", "2026/27"];
+const P2: [StanKompletu, StanKompletu, StanKompletu] = ["2026/27", "2026/27", "brak"];
+const BR0: [StanKompletu, StanKompletu, StanKompletu] = ["nieznany", "nieznany", "nieznany"];
+const br = (...x: StanKompletu[]): [StanKompletu, StanKompletu, StanKompletu] => [x[0] ?? "nieznany", x[1] ?? "nieznany", x[2] ?? "nieznany"];
+
+export const WERYFIKACJA_STROJOW_2627: Record<string, WeryfikacjaKlubu> = {
+  // ——— PKO BP Ekstraklasa ———
+  "Cracovia": { poziom: 1, pole: P3, br: br("real", "real", "real"), zrodla: [FH_E, FS], uwaga: "trzeci — koszulka pamięci Jana Pawła II" },
+  "GKS Katowice": { poziom: 1, pole: P3, br: br("2026/27"), zrodla: [FH_E, FS, "https://sklep.gkskatowice.eu/produkt/macron/pilka-nozna-mezczyzn/koszulka-bramkarska-czerwona-sezon-2026-27"], uwaga: "bramkarska czerwona (Macron)" },
+  "Górnik Zabrze": { poziom: 1, pole: ["2026/27", "2026/27", "2026/27"], br: BR0, zrodla: [FH_E, FS, "https://www.footyheadlines.com/1583536015/gornik-zabrze-26-27-barborka-special-kit-released.html"], uwaga: "trzeci = specjalny „Barbórka” (czarny ze złotem); sklep klubu 403" },
+  "Jagiellonia Białystok": { poziom: 1, pole: P3, br: BR0, zrodla: [FH_E, FS], uwaga: "sklep klubu bez koszulek bramkarskich w wyszukiwarce" },
+  "Korona Kielce": { poziom: 1, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_E, FS, "https://sklep.korona-kielce.pl/?s=bramkarska&post_type=product"], uwaga: "bramkarskie niebieska i zielona" },
+  "Lech Poznań": { poziom: 1, pole: P3, br: br("2026/27"), zrodla: [FH_E, FS, "https://sklep.lechpoznan.pl/odziez/meska/bluza-bramkarska-macron-zielona"], uwaga: "bramkarska zielona (Macron)" },
+  "Legia Warszawa": { poziom: 1, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_E, FS, "https://sklep.legia.com/produkt/koszulka-bramkarska-junior-adidas-2026-27-kc5360/", "https://sklep.legia.com/produkt/koszulka-bramkarska-junior-adidas-trefoil-2026-27-jz2851/"], uwaga: "bramkarskie: Lime Burst i szara Trefoil (110-lecie)" },
+  "Motor Lublin": { poziom: 1, pole: P2, br: br("2025/26"), zrodla: [FH_E, FS], uwaga: "sklep klubu 403; bramkarski z sezonu 2025/26" },
+  "Piast Gliwice": { poziom: 1, pole: P3, br: br("2026/27", "2026/27", "2026/27"), zrodla: [FH_E, FS, "https://sklep.piast-gliwice.eu/?s=bramkarska&post_type=product"], uwaga: "bramkarskie 4F: czerwona, miętowa, zielona" },
+  "Pogoń Szczecin": { poziom: 1, pole: P3, br: BR0, zrodla: [FH_E, FS], uwaga: "jest też czwarty komplet" },
+  "Radomiak Radom": { poziom: 1, pole: P3, br: br("2026/27", "2026/27", "2026/27"), zrodla: [FH_E, FS, "https://echodnia.eu/radomskie/radomiak-radom-pokazal-stroje-bramkarzy-na-nowy-sezon-pko-bp-ekstraklasy-klub-przygotowal-trzy-rozne-komplety-zobacz-zdjecia/ar/c2p2-29187727"] },
+  "Raków Częstochowa": { poziom: 1, pole: P2, br: br("2026/27", "2026/27", "real"), zrodla: [FH_E, FS, "https://sklep.rakow.com/001542055k-koszulka-adidas-bramkarska-2026-2027-zielona.html", "https://sklep.rakow.com/001544356k-koszulka-adidas-bramkarska-2026-2027-czarna.html"] },
+  "Widzew Łódź": { poziom: 1, pole: P3, br: BR0, zrodla: [FH_E, FS], uwaga: "sklep klubu 403" },
+  "Wieczysta Kraków": { poziom: 1, pole: P3, br: BR0, zrodla: [FH_E, FS] },
+  "Wisła Kraków": { poziom: 1, pole: P3, br: br("2026/27"), zrodla: [FH_E, FS, "https://shop.wislakrakow.com/products/kappa-koszulka-bramkarska-26-27-rozowa"], uwaga: "bramkarska różowa (Kappa); jest też czwarty i jubileuszowy na 120-lecie" },
+  "Wisła Płock": { poziom: 1, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_E, FS, "https://wisla-plock.pl/fanshop/?s=bramkarska"], uwaga: "bramkarskie zielona i żółta" },
+  "Zagłębie Lubin": { poziom: 1, pole: P3, br: br("2025/26", "2025/26"), zrodla: [FH_E, FS] },
+  "Śląsk Wrocław": { poziom: 1, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_E, FS, "https://sklep.slaskwroclaw.pl/?s=bramkarska&post_type=product"], uwaga: "bramkarskie Macron: fioletowa i miętowa" },
+  // ——— Betclic 1. Liga ———
+  "Arka Gdynia": { poziom: 2, pole: P3, br: br("2026/27", "2026/27", "2026/27"), zrodla: [FH_1, "https://www.arkowcy.pl/artykul/14246/koszulki-meczowe-na-sezon-2026-2027.html"], uwaga: "bramkarskie: czarno-złota, błękitna z bielą, biała z czernią" },
+  "Bruk-Bet Termalica Nieciecza": { poziom: 2, pole: P3, br: BR0, zrodla: [FH_1] },
+  "Chrobry Głogów": { poziom: 2, pole: P2, br: br("2025/26"), zrodla: [FH_1] },
+  "Lechia Gdańsk": { poziom: 2, pole: P3, br: br("real", "real", "real"), zrodla: [FH_1] },
+  "Miedź Legnica": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "Odra Opole": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "Podbeskidzie Bielsko-Biała": { poziom: 2, pole: P3, br: BR0, zrodla: [FH_1] },
+  "Pogoń Grodzisk Mazowiecki": { poziom: 2, pole: P2, br: br("2025/26"), zrodla: [FH_1] },
+  "Pogoń Siedlce": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "Polonia Bytom": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "Polonia Warszawa": { poziom: 2, pole: P3, br: br("2025/26"), zrodla: [FH_1] },
+  "Puszcza Niepołomice": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "Ruch Chorzów": { poziom: 2, pole: P3, br: br("2025/26", "2025/26"), zrodla: [FH_1] },
+  "Stal Mielec": { poziom: 2, pole: P3, br: br("real", "real", "real"), zrodla: [FH_1] },
+  "Stal Rzeszów": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "Unia Skierniewice": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "Warta Poznań": { poziom: 2, pole: P2, br: BR0, zrodla: [FH_1] },
+  "ŁKS Łódź": { poziom: 2, pole: P2, br: br("2025/26"), zrodla: [FH_1], uwaga: "jest też koszulka pucharowa" },
+  // ——— Betclic 2. Liga ———
+  "Avia Świdnik": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Chojniczanka Chojnice": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "GKS Tychy": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Górnik Łęczna": { poziom: 3, pole: ["2026/27", "brak", "2026/27"], br: br("real"), zrodla: [FH_2], uwaga: "domowy i trzeci — wyjazdowego nie opublikowano" },
+  "Hutnik Kraków": { poziom: 3, pole: P3, br: br("real"), zrodla: [FH_2] },
+  "Lechia Zielona Góra": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Legia II Warszawa": { poziom: 3, pole: ["2026/27", "brak", "brak"], br: br("2026/27", "2026/27"), zrodla: [FH_2, "https://sklep.legia.com/?s=bramkarska&post_type=product"], uwaga: "rezerwy grają w domowym i bramkarskich pierwszej drużyny" },
+  "Olimpia Grudziądz": { poziom: 3, pole: P3, br: br("real"), zrodla: [FH_2], uwaga: "trzeci — specjalny" },
+  "Podhale Nowy Targ": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Rekord Bielsko-Biała": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Resovia": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Sandecja Nowy Sącz": { poziom: 3, pole: P2, br: br("real", "real", "real"), zrodla: [FH_2] },
+  "Sokół Kleczew": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Stal Stalowa Wola": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Zawisza Bydgoszcz": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Znicz Pruszków": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+  "Śląsk II Wrocław": { poziom: 3, pole: P2, br: br("2026/27", "2026/27"), zrodla: [FH_2, "https://sklep.slaskwroclaw.pl/?s=bramkarska&post_type=product"], uwaga: "bramkarskie jak pierwsza drużyna" },
+  "Świt Szczecin": { poziom: 3, pole: P2, br: br("real"), zrodla: [FH_2] },
+};
+
+/** Czy komplet (rola z pola 0–2 / bramkarski 0–2) jest prawdziwy według rejestru. */
+export const prawdziwyWRejestrze = (s: StanKompletu) => s === "2026/27" || s === "2025/26" || s === "real";

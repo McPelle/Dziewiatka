@@ -5,6 +5,7 @@
 // wypożyczenie — sezon.ts: wypozyczDoKlubu, badania — rynekTransferowy/przepisy: ryzykoMedyczne.
 // Rozmowy trwają dni: propozycja → odpowiedź klubu po 1–2 dniach (zgoda / kontra / zerwanie, najwyżej 3 rundy) → zgoda
 // obecnego klubu → badania → rejestracja w oknie szczebla nowego klubu (wolny zawodnik — w każdej chwili).
+import { zlMies } from "../przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { blokadaZmianyKlubu } from "../transfery";
 import type { Klub, Oferta, StanGry, Zawodnik } from "../types";
 import { chetniNaZawodnika, klubyDoWypozyczenia, budzetTransferowyAI } from "../rynekTransferowy/operacje";
@@ -49,16 +50,16 @@ export function ofertyZawodnika(s: StanGry, zid: string, zZakonczonymi = true): 
 const otwarte = (s: StanGry, zid: string) => ofertyZawodnika(s, zid, false);
 const wToku = (s: StanGry, zid: string) => otwarte(s, zid).find((o) => W_TOKU.has(o.etap));
 
-function opisWarunkow(w: WarunkiOferty, typ: TypKontraktu): string {
+function opisWarunkow(s: StanGry, w: WarunkiOferty, typ: TypKontraktu, poziom?: number): string {
   if (typ === "amator") return `status amatora (deklaracja gry na ${odm(w.lata, "sezon", "sezony", "sezonów")}, zwrot kosztów)`;
   const b = [w.bonusGol ? `${zl(w.bonusGol)} za gola` : "", w.bonusMecz ? `${zl(w.bonusMecz)} za mecz` : "", w.klauzula ? `odstępne ${zl(w.klauzula)}` : "", w.udzial ? `${w.udzial}% następnego transferu dla Ciebie` : ""].filter(Boolean);
-  return `${zl(w.pensja)}/kol., ${odm(w.lata, "sezon", "sezony", "sezonów")}, premia za podpis ${zl(w.premia)}${b.length ? `, ${b.join(", ")}` : ""}, rola: ${ROLA_NAZWA[w.rola]}`;
+  return `${zlMies(s, w.pensja, poziom)}, ${odm(w.lata, "sezon", "sezony", "sezonów")}, premia za podpis ${zl(w.premia)}${b.length ? `, ${b.join(", ")}` : ""}, rola: ${ROLA_NAZWA[w.rola]}`;
 }
-export const opisOfertyWarunkow = (o: OfertaZawodnika) => opisWarunkow(o.warunki, o.kontrakt);
+export const opisOfertyWarunkow = (s: StanGry, o: OfertaZawodnika) => opisWarunkow(s, o.warunki, o.kontrakt, s.kluby[o.klubId]?.poziom);
 
 // ——— rozmowy (generator rozmów 2.0.2: każda wypowiedź unikalna w zapisie gry, ta sama dla obu trybów) ———
 /** Fakty warunków do rozmowy (kwoty, lata, rodzaj umowy). */
-const faktyWarunkow = (w: WarunkiOferty, typ: TypKontraktu): DaneKontraktu => ({ pensja: typ === "amator" ? 0 : w.pensja, lata: w.lata, premia: typ === "amator" ? 0 : w.premia, klauzula: w.klauzula || undefined, typUmowy: NAZWA_TYPU[typ], warunki: opisWarunkow(w, typ) });
+const faktyWarunkow = (s: StanGry, w: WarunkiOferty, typ: TypKontraktu, poziom?: number): DaneKontraktu => ({ pensja: typ === "amator" ? 0 : w.pensja, lata: w.lata, premia: typ === "amator" ? 0 : w.premia, klauzula: w.klauzula || undefined, typUmowy: NAZWA_TYPU[typ], warunki: opisWarunkow(s, w, typ, poziom) });
 const faktyAgenta = (s: StanGry, z: Zawodnik): DaneKontraktu => { const m = mandatAgenta(s, z); return m ? { agent: m.agent, licencja: m.licencja, proc: m.proc } : {}; };
 /** Rozmowa sceny: tekst do dziennika oferty i do wiadomości zawodnika (ta sama wypowiedź). */
 function rozmowa(s: StanGry, o: OfertaZawodnika | null, z: Zawodnik, ikona: string, sc: ScenaKontraktu, d: DaneKontraktu = {}, wiesc = true): string {
@@ -87,7 +88,7 @@ export function zlozOferteZawodnikowi(s: StanGry, z: Zawodnik, klubId: string, t
   const o = dodajOferte(s, { zid: z.id, klubId, typ, kontrakt, kwota, ...(opcje.ods ? { ods: opcje.ods } : {}), ...(opcje.procPensji != null ? { procPensji: opcje.procPensji } : {}), warunki: start, max, etap: typ === "test" ? "nowa" : "nowa", wazna: dzienK(s) + (typ === "test" ? 5 : 7), zrodlo });
   const stary = z.klubId && z.klubId !== k.id ? s.kluby[z.klubId] : undefined;
   const sc: ScenaKontraktu = typ === "test" ? "testZaproszenie" : typ === "wypozyczenie" ? "ofertaWypozyczenia" : typ === "przedluzenie" ? "ofertaPrzedluzenia" : typ === "wolny" ? "ofertaDlaWolnego" : "ofertaKlubu";
-  rozmowa(s, o, z, typ === "test" ? "🧪" : typ === "wypozyczenie" ? "🔁" : typ === "przedluzenie" ? "✍️" : "📨", sc, { klub: k, stary, kwota, procPensji: opcje.procPensji ?? 100, ...faktyWarunkow(start, kontrakt) });
+  rozmowa(s, o, z, typ === "test" ? "🧪" : typ === "wypozyczenie" ? "🔁" : typ === "przedluzenie" ? "✍️" : "📨", sc, { klub: k, stary, kwota, procPensji: opcje.procPensji ?? 100, ...faktyWarunkow(s, start, kontrakt, k.poziom) });
   return o;
 }
 
@@ -231,7 +232,7 @@ export function negocjujOferte(s: StanGry, id: string, w: WarunkiOferty): string
   o.zadanie = { ...w }; o.etap = "negocjacje"; o.rundy++;
   const ag = z.agent ? profilAgenta(z.agent).os : null;
   o.odp = dzienK(s) + (ag === "przeciaga" ? 2 : ag === "szybki" ? 1 : losK(s, "odp", id).int(1, 2));
-  rozmowa(s, o, z, "📝", "zadania", { klub: s.kluby[o.klubId], ...faktyWarunkow(w, o.kontrakt), ...faktyAgenta(s, z), mowiAgent: !!z.agent }, false);
+  rozmowa(s, o, z, "📝", "zadania", { klub: s.kluby[o.klubId], ...faktyWarunkow(s, w, o.kontrakt, s.kluby[o.klubId]?.poziom), ...faktyAgenta(s, z), mowiAgent: !!z.agent }, false);
   return null;
 }
 
@@ -246,7 +247,7 @@ export function przyjmijOferte(s: StanGry, id: string): string | null {
   o.zadanie = { ...o.warunki };
   o.etap = o.typ === "przedluzenie" ? "medyczne" : "zgodaKlubu"; o.odp = dzienK(s) + 1;
   (o as OfertaZawodnika & { od?: string }).od = z.klubId ?? undefined;
-  rozmowa(s, o, z, "✅", "zgadzamSie", { klub: s.kluby[o.klubId], ...faktyWarunkow(o.warunki, o.kontrakt) }, false);
+  rozmowa(s, o, z, "✅", "zgadzamSie", { klub: s.kluby[o.klubId], ...faktyWarunkow(s, o.warunki, o.kontrakt, s.kluby[o.klubId]?.poziom) }, false);
   return null;
 }
 
@@ -284,12 +285,12 @@ function odpowiedzKlubu(s: StanGry, o: OfertaZawodnika, z: Zawodnik, k: Klub) {
   const d = o.zadanie!; const oc = ocenaZadanKlubu(o.max, d);
   if (oc >= 0.98) {
     o.warunki = { ...d }; o.etap = "nowa"; o.wazna = dzienK(s) + 5;
-    rozmowa(s, o, z, "✅", "klubAkceptuje", { klub: k, ...faktyWarunkow(o.warunki, o.kontrakt), ...faktyAgenta(s, z) });
+    rozmowa(s, o, z, "✅", "klubAkceptuje", { klub: k, ...faktyWarunkow(s, o.warunki, o.kontrakt, s.kluby[o.klubId]?.poziom), ...faktyAgenta(s, z) });
   } else if (oc >= 0.82 && o.rundy < 3) {
     const w = o.warunki, m = o.max;
     o.warunki = { ...d, pensja: Math.min(m.pensja, Math.round((w.pensja + d.pensja) / 20) * 10), premia: Math.min(m.premia, r100((w.premia + d.premia) / 2)), bonusGol: Math.min(Math.max(m.bonusGol, w.bonusGol), d.bonusGol), bonusMecz: Math.min(Math.max(m.bonusMecz, w.bonusMecz), d.bonusMecz), klauzula: m.klauzula ? Math.max(d.klauzula, r100(m.klauzula * 0.85)) : 0, udzial: Math.min(m.udzial ?? 0, d.udzial ?? 0), lata: Math.min(d.lata, m.lata + 1, maksLat(z.wiek)) };
     o.etap = "nowa"; o.wazna = dzienK(s) + 5;
-    rozmowa(s, o, z, "↩", "klubKontra", { klub: k, runda: o.rundy, rundyMax: 3, ...faktyWarunkow(o.warunki, o.kontrakt), ...faktyAgenta(s, z) });
+    rozmowa(s, o, z, "↩", "klubKontra", { klub: k, runda: o.rundy, rundyMax: 3, ...faktyWarunkow(s, o.warunki, o.kontrakt, s.kluby[o.klubId]?.poziom), ...faktyAgenta(s, z) });
   } else {
     zakoncz(o, "odrzucona", `${k.nazwa} zrywa rozmowy — żądania za wysokie`); rozmowa(s, o, z, "❌", "klubZrywa", { klub: k, ...faktyAgenta(s, z) });
   }
@@ -386,9 +387,9 @@ function wykonaj(s: StanGry, o: OfertaZawodnika, z: Zawodnik, k: Klub) {
     for (const x of otwarte(s, z.id)) if (x !== o) zakoncz(x, "odrzucona", "nieaktualna — zmieniłeś klub");
     stanKontraktow(s).prezentacje.push({ zid: z.id, klubId: k.id, dzien: dzienK(s), kwota: o.kwota, typ: o.typ });
     dodajPlotke(s, { z: z.id, t: rozmowaKontraktowa(s, "plotkaOficjalnie", { z, klub: k, stary, kwota: o.kwota, powod: o.typ === "wypozyczenie" ? "wypozyczenie" : undefined, sluchacz: "menedzer" }), zr: "komunikat klubu", p: true, st: "potw", moj: true, w: 5 });
-    rozmowa(s, o, z, o.typ === "wypozyczenie" ? "🔁" : "✍️", o.typ === "wypozyczenie" ? "wypozyczenieStart" : "transferZarejestrowany", { klub: k, stary, kwota: o.kwota, procPensji: o.procPensji ?? 100, ...faktyWarunkow(o.warunki, o.kontrakt) });
+    rozmowa(s, o, z, o.typ === "wypozyczenie" ? "🔁" : "✍️", o.typ === "wypozyczenie" ? "wypozyczenieStart" : "transferZarejestrowany", { klub: k, stary, kwota: o.kwota, procPensji: o.procPensji ?? 100, ...faktyWarunkow(s, o.warunki, o.kontrakt, s.kluby[o.klubId]?.poziom) });
     poZmianieKlubu(s, z, k.id, o.typ);
-  } else rozmowa(s, o, z, "✍️", "podpis", { klub: k, doRoku: z.kontraktDo + 1, ...faktyWarunkow(o.warunki, o.kontrakt) });
+  } else rozmowa(s, o, z, "✍️", "podpis", { klub: k, doRoku: z.kontraktDo + 1, ...faktyWarunkow(s, o.warunki, o.kontrakt, s.kluby[o.klubId]?.poziom) });
 }
 
 /** Wolny zawodnik podpisuje od razu (rejestracja wolnego także poza oknem): najlepsza otwarta oferta klubu, a bez ofert —

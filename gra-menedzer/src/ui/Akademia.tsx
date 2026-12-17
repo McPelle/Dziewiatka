@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PrzyjeciaAkademiiPanel, ZgodySeniorskiePanel } from "./przepisyKadrowe/PanelePrzepisow"; // punkt 43 (ocalone)
 import { NaglowekArkusza } from "./ds/naglowki";
 import { PasekLiczb } from "./ds/ekranyGry";
 import { kwotaSkrot } from "./ds/ekrany";
@@ -65,6 +66,8 @@ export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widocz
               <>
                 <AkademiaWidok s={s} poziom={poziom} nabor={nabor} kosztAk={kosztAkademii(s)} rozbuduj={rozbuduj} otworz={setKarta} />
                 {p && <PrzegladAkademii {...p} />}
+                <PrzyjeciaAkademiiPanel s={s} />{/* punkt 43: przyjęcia (zgoda rodziców, badania, karta) */}
+                <ZgodySeniorskiePanel s={s} odswiez={odswiez} />{/* punkt 43: 14/15-latkowie w seniorach */}
               </>
             ) : widok === "U19" || widok === "U17" ? (
               <KategoriaWidok s={s} kat={widok} odswiez={odswiez} otworz={setKarta} />

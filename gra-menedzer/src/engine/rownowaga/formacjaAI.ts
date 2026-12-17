@@ -38,8 +38,8 @@ export function kopiujPamiecFormacji(z: StanGry, kopia: StanGry): void {
 }
 
 /** Formacja klubu AI na mecz z rywalem (liczona raz na kolejkę dla pary klub–rywal). */
-export function formacjaAIPodRywala(s: StanGry, klubId: string, rywalId: string): string {
-  const baza = formacjaBazowaAI(klubId);
+export function formacjaAIPodRywala(s: StanGry, klubId: string, rywalId: string, bazaTrenera?: string): string {
+  const baza = bazaTrenera ?? formacjaBazowaAI(klubId); // punkt 43: ulubione ustawienie z tożsamości trenera (karuzelaTrenerska)
   const k = s.kluby[klubId], r = s.kluby[rywalId];
   if (!k || !r || klubId === s.mojKlub || !k.zawodnicy?.length || !r.zawodnicy?.length) return baza;
   const klucz = `${s.sezon}|${s.kolejka}`;

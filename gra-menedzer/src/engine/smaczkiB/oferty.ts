@@ -2,6 +2,7 @@
 // (engine/kontrakty: oferty zawodnika, okna transferowe szczebla, ekwiwalent za wyszkolenie) — bez własnych reguł
 // rynku. Tu: porównanie ofert wiersz po wierszu (szansa gry, szczebel, pensja, długość, powrót, ekwiwalent, okno),
 // procedura w Extranecie krok po kroku (karta zawodnika, zgody, uprawnienie), rada agenta / rodziny.
+import { zlMies } from "../przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import type { StanGry, Zawodnik } from "../types";
 import { ofertyZawodnika, oknoKlubu, ekwiwalentDla, NAZWA_OFERTY } from "../kontrakty";
 import type { OfertaZawodnika } from "../kontrakty/typy";
@@ -36,7 +37,7 @@ export function analizaOferty(s: StanGry, z: Zawodnik, of: OfertaZawodnika): Ana
   const plusy: string[] = [], minusy: string[] = [];
   if (szansa > obecna.szansa + 0.15) plusy.push(`więcej grania (${rola}, teraz: ${obecna.rola})`); else if (szansa < obecna.szansa - 0.15) minusy.push(`mniej grania (${rola})`);
   if (zmiana > 0) plusy.push(`wyższa liga (o ${odm(zmiana, "szczebel", "szczeble", "szczebli")})`); else if (zmiana < 0) minusy.push("niższa liga");
-  if (pensja > z.pensja * 1.1) plusy.push(`wyższa pensja (${zl(pensja)} za kolejkę)`); else if (pensja < z.pensja * 0.9) minusy.push(`niższa pensja (${zl(pensja)})`);
+  if (pensja > z.pensja * 1.1) plusy.push(`wyższa pensja (${zlMies(s, pensja)})`); else if (pensja < z.pensja * 0.9) minusy.push(`niższa pensja (${zl(pensja)})`);
   if (of.typ === "wypozyczenie") { plusy.push("powrót do klubu macierzystego — kontrakt zostaje"); minusy.push("po wypożyczeniu decyduje klub macierzysty"); }
   if (of.typ === "transfer") { plusy.push(`nowy kontrakt na ${odm(of.warunki.lata, "rok", "lata", "lat")}`); if (ekw > 0) minusy.push(`nowy klub płaci ekwiwalent ${zl(ekw)} — może to hamować rozmowy`); }
   const okno = oknoKlubu(s, of.klubId);

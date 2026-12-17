@@ -3,6 +3,7 @@
 //  - juniorzy szybko rozwijają się (gra U-21 + szkolenie), poziom akademii przyspiesza,
 //  - możesz promować juniora do pierwszego zespołu; absolwenci (>21 l.) awansują albo odchodzą.
 // Juniorzy mają klubId = Twój klub, ale NIE są w k.zawodnicy (dopóki ich nie promujesz) — stąd osobna lista k.juniorzy.
+import { blokadaPowolania, rozpocznijPrzyjecie } from "./przepisyKadrowe/przyjeciaAkademii"; // punkt 43 (#24)
 import { mozeGracWSeniorach } from "./mecz";
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { blokadaZgloszenia } from "./kadryLimity/zgloszenie";
@@ -96,6 +97,7 @@ export function naborUlicy(s: StanGry): void {
   if (!poNaborzeAkademii(s, z)) { delete s.zawodnicy[z.id]; return; } // efekt daty urodzenia: drobny, późno urodzony odpada na testach (chyba że akademia ocenia wg wieku biologicznego)
   k.juniorzy.push(z.id);
   wiadomosc(s, komunikatOdkrycia(s, z)); // kanał: turniej, polecenie trenera szkolnego, orlik, UKS…
+  try { rozpocznijPrzyjecie(s, z, "nabór"); } catch { /* punkt 43 (#24): zgoda rodziców, badania, karta w Extranecie */ }
 }
 
 /** Co tydzień: rozwój juniorów (przyspieszany akademią). 2.0.0: wcześniej 0,26/0,18 na tydzień — juniorzy rośli 12–17 OVR/rok
@@ -122,6 +124,7 @@ export function promujJuniora(s: StanGry, id: string): string | null {
   if (!czyJunior(s, id)) return "To nie jest junior z Twojej akademii.";
   const z = s.zawodnicy[id];
   { const bl = blokadaZgloszenia(s, k.id, z); if (bl) return `⛔ ${bl}`; } // kadryLimity
+  { const bl = blokadaPowolania(s, id); if (bl) return `⛔ ${bl}`; } // punkt 43 (#24): junior w trakcie przyjęcia do akademii
   k.juniorzy = (k.juniorzy ?? []).filter((x) => x !== id);
   k.zawodnicy.push(id); zapiszTransfer(s, z, undefined, k.nazwa, "akademia");
   z.kontraktTyp = kontraktTyp(k.poziom); // junior w pierwszym zespole — umowa wg szczebla

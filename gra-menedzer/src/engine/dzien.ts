@@ -25,6 +25,8 @@ import { koniecDniaKsiegi } from "./ksiegaFinansow/haki";
 import { postepBudow } from "./budowy";
 import { dzienSklepuKibica } from "./sklepKibica";
 import { trudnoscDzien } from "./trudnosc/dzien";
+import { kibiceDzien } from "./zaufanieKibicow"; // punkt 43 (ocalone)
+import { przepisyKadroweDnia } from "./przepisyKadrowe"; // punkt 43 (ocalone)
 import { dzienSponsorow } from "./generatorSponsorow/haki"; // generatorSponsorow: oferty, sprawy, satysfakcja, raporty, barter // sklep kibica (fanshop): sprzedaż dzień po dniu
 import { dzienSprzetu } from "./generatorKorkow/smaczki"; // korki i sprzęt osobisty (#1156)
 import { dzienMurawy } from "./murawa/gra"; // murawa: wzrost i stan trawy, zabiegi, podgrzewanie, zużycie po meczach, licencja (engine/murawa)
@@ -252,6 +254,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   rezyserDnia(s); // reżyser wydarzeń: afery, zarząd, finanse, sponsorzy, kibice, świat (generatorWydarzen/)
   uzgodnij(s, "inne", "rezyser");
   zycieKlubuDnia(s); // studio życia klubu: ludzie, sprawy dnia, zebrania, decyzje (generatorZyciaKlubu/)
+  try { kibiceDzien(s); } catch (e) { console.warn("zaufanieKibicow:", e); } // punkt 43: zaufanie kibiców — powrót do równowagi, ceny, transfery, pamięć (engine/zaufanieKibicow)
   try { trudnoscDzien(s); } catch (e) { console.warn("trudnosc:", e); } // poziom trudności (#1159): skala zmian zaufania zarządu, cel, media, pamięć kibiców, asystent (engine/trudnosc)
   uzgodnij(s, "inne", "zycie-klubu");
   try { dzienSztabu(s, s.okres ? dataOkresu(s) : dataGry(s), !s.okres && dzisiaj(s).typ === "mecz"); } catch (e) { zglosBladSztabu(e); /* sztab i personel (generatorSztabu/): urodziny, kursy, odprawa, typer, spory, kuszenie, kontrola licencyjna */ }
@@ -262,6 +265,7 @@ function dalejDzienRdzen(s: StanGry): boolean {
   uzgodnij(s, "inne", "reprezentacje");
   swiatReprezentacjiDnia(s); // świat reprezentacji (generatorSwiataReprezentacji/) — po kadrach PZPN (lustro wyników Polski)
   try { const pt = s.okres ? null : planTygodnia(s), d0 = Math.min(s.dzien ?? 0, 6); smaczkiBDnia(s); futsalPlazaDnia(s, { mecz11: pt?.[d0]?.typ === "mecz", mecz11Jutro: pt?.[d0 + 1]?.typ === "mecz" }); } catch (e) { if ((globalThis as { __smaczkiScisle?: boolean }).__smaczkiScisle) throw e; } // 2.0.6 B (engine/smaczkiB, engine/futsalPlaza)
+  try { przepisyKadroweDnia(s); } catch (e) { console.warn("przepisyKadrowe:", e); } // punkt 43: zgody 14/15-latków, przyjęcia do akademii, wypożyczenia (gwarancja minut, raporty), pensje miesięczne
   uzgodnij(s, "transfery", "przepisy-kadrowe");
   // Przerwa zimowa: po rundzie jesiennej, przed pierwszym tygodniem wiosny — okres zimowy (urlop + przygotowania).
   const pol = Math.ceil(ileKolejek(s) / 2);

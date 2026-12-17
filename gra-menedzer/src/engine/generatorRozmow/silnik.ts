@@ -2,6 +2,7 @@
 // dopytaniem i wątkiem pobocznym, odbiór odpowiedzi wg osobowości/zaufania/pamięci, skutki (morale, zaufanie,
 // sympatia, szatnia, zarząd, kasa, prasa), zamknięcie i zapis w pamięci. Każda rozmowa ma ziarno
 // (DNA osoby × data × licznik rozmów) i przechodzi przez strażnika unikalności.
+import { zlMies } from "../przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { tekstZnany } from "./unikat";
 import { linieRozmowy } from "./rejestr";
 import { haszDna, plecZImienia } from "../dna";
@@ -584,7 +585,7 @@ function zastosujAkcje(ses: Sesja, akcja: string | undefined, odbior: Odbior): v
       break;
     }
     case "obietnica_zarzad": zapamietaj(s, c.r.klucz, "obietnica", "cel"); u("Zarząd zapamięta tę deklarację."); break;
-    case "podwyzka15": if (z && ok) { z.pensja = Math.round(z.pensja * 1.15); u(`Pensja wzrosła do ${z.pensja} zł/kolejkę.`); zapamietaj(s, c.r.klucz, "podwyzka"); dodajEcho(s, { t: "podwyzka", z: c.r.klucz, im: `${z.imie} ${z.nazwisko}`, pr: czy(c.los, 0.3) ? 1 : 0 }); } break;
+    case "podwyzka15": if (z && ok) { z.pensja = Math.round(z.pensja * 1.15); u(`Pensja wzrosła do ${zlMies(s, z.pensja)}.`); zapamietaj(s, c.r.klucz, "podwyzka"); dodajEcho(s, { t: "podwyzka", z: c.r.klucz, im: `${z.imie} ${z.nazwisko}`, pr: czy(c.los, 0.3) ? 1 : 0 }); } break;
     case "nauka_pozycji": if (z && !z.naukaPozycji) u("Wybierz nową pozycję do nauki w Centrum treningu."); break;
     case "kapitan": if (z && ok) { s.kapitan = z.id; u(`${z.imie} ${z.nazwisko} jest teraz kapitanem.`); dodajEcho(s, { t: "kapitan", z: c.r.klucz, im: `${z.imie} ${z.nazwisko}`, pr: czy(c.los, 0.6) ? 1 : 0 }); } break;
     case "zostaje": if (z && odbior === "przyjal" && z.morale >= 45) { z.prosiOTransfer = false; u("Zostaje w klubie — wycofał prośbę o transfer."); } break;

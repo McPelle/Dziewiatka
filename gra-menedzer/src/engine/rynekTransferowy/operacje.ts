@@ -3,6 +3,7 @@
 // obowiązek wykupu — także warunkowy, klauzula gry) w obie strony, wymiana zawodników z dopłatą, rozwiązanie umowy
 // (jednostronne albo za porozumieniem stron), odkup i pierwokup. Kluby AI odpowiadają po 1–2 dniach (przyjęcie,
 // kontroferta, odmowa) wg potrzeb kadrowych, budżetu szczebla i realiów polskiej piłki (rynekRealia, generatorRynku).
+import { zlMies } from "../przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { ligaKlubuZawodnika } from "../sezon";
 import { KALIBRACJA, zSzczebla } from "../kalibracja";
 import { kwotaAI, sufitAmatorski } from "../generatorRynku/umowy";
@@ -275,7 +276,7 @@ function wykonajWypIn(s: StanGry, p: Propozycja, w: WarunkiWypozyczenia): string
   if (w.wykup) z.wykup = { kwota: w.wykup, obowiazek: !!w.obowiazek, klubId: wl.id };
   if (w.gra || (w.obowiazek && w.warunek)) stanRynkuTr(s).gra.push({ z: z.id, wl: wl.id, pl: m.id, proc: w.gra?.proc ?? 0, kara: w.gra?.kara ?? 0, s: s.sezon, ...(w.obowiazek && w.warunek ? { war: w.warunek } : {}) });
   p.st = "wykonana"; p.w = w;
-  p.tekst = `Wypożyczony ${zKlubu(wl.nazwa)}: płacisz ${w.proc}% pensji (${zl(z.pensja)}/kol.)${w.oplata ? `, opłata ${zl(w.oplata)}` : ""}${w.wykup ? `, ${w.obowiazek ? "obowiązek" : "opcja"} wykupu ${zl(w.wykup)}` : ""}${w.gra ? `, klauzula gry ${w.gra.proc}%` : ""}.`;
+  p.tekst = `Wypożyczony ${zKlubu(wl.nazwa)}: płacisz ${w.proc}% pensji (${zlMies(s, z.pensja, wl.poziom)})${w.oplata ? `, opłata ${zl(w.oplata)}` : ""}${w.wykup ? `, ${w.obowiazek ? "obowiązek" : "opcja"} wykupu ${zl(w.wykup)}` : ""}${w.gra ? `, klauzula gry ${w.gra.proc}%` : ""}.`;
   wiadomosc(s, `🔁 ${imieINazwisko(z)} — ${p.tekst}`);
   return null;
 }

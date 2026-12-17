@@ -3,6 +3,7 @@
 //    Rozwiąż (jednostronnie / za porozumieniem), Wymiana; wypożyczony: wykup, zakończ / odwołaj,
 //  • cudzy zawodnik: Złóż ofertę (negocjacje), Wypożycz (warunki), Wymiana, Obserwuj, klauzula odstępnego, odkup.
 // Logika: src/engine/rynekTransferowy (odpowiedzi klubów po 1–2 dniach; kontroferty w tej karcie i w zakładce Transfery).
+import { zlMies } from "../../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { useState, type ReactNode } from "react";
 import { Platform, Alert, Pressable, Text, View } from "react-native";
 import { KOL, ODST, PROM, TYP, DOTYK, Okno, Przycisk, Odznaka, akcentA } from "../ds";
@@ -257,7 +258,7 @@ function ArkuszWypozyczenia({ s, z, doSiebie, onZamknij, wynik }: { s: StanGry; 
       </>}
       <Etykieta t={doSiebie ? "Ile pensji płacisz Ty" : "Ile pensji płaci klub wypożyczający"} />
       <Chipy opcje={[[0, "0%"], [25, "25%"], [50, "50%"], [75, "75%"], [100, "100%"]]} wart={proc} set={setProc} />
-      <Text style={[TYP.mikro, { color: KOL.tekst3, marginTop: 4, fontWeight: "600" }]}>Pensja {zl(z.pensja)}/kol. — {doSiebie ? `Ty: ${zl(pensjaTy)}` : `Ty dopłacasz: ${zl(pensjaTy)}`}/kol.</Text>
+      <Text style={[TYP.mikro, { color: KOL.tekst3, marginTop: 4, fontWeight: "600" }]}>Pensja {zlMies(s, z.pensja)} — {doSiebie ? `Ty: ${zlMies(s, pensjaTy)}` : `Ty dopłacasz: ${zlMies(s, pensjaTy)}`}</Text>
       {!amator && <>
         <Stepper etyk={doSiebie ? "Opłata za wypożyczenie (płacisz)" : "Opłata za wypożyczenie (dostajesz)"} wart={oplata} set={setOplata} krok={krokDla(Math.max(oplata, wartosc(z) * 0.1))} />
         <Etykieta t="Wykup" />

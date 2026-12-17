@@ -1,4 +1,5 @@
 import type { StanGry, Zawodnik } from "./types";
+import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { dodajEcho, zapamietaj } from "./generatorRozmow/pamiec";
 import { losZ, wez } from "./generatorRozmow/los";
 import { rozmowaSzybka, type Scena } from "./generatorRozmow/sceny"; // łatka 2.0.1: rozmowa z generatora rozmów
@@ -157,7 +158,7 @@ export function zastosujRozmowe(s: StanGry, z: Zawodnik, o: OpcjaRozmowy, kwesti
   let uwaga: string | undefined = powtorka ? "Rozmawialiście już w tym tygodniu — słowa ważą mniej." : undefined;
   if (o.zostaje && dobrzePrzyjete && z.morale >= 45) z.prosiOTransfer = false;
   if (o.obietnica) z.obietnica = { typ: o.obietnica, doKolejki: teraz + (o.obietnica === "minuty" ? 4 : 10), mecze: z.mecze, kontraktDo: z.kontraktDo };
-  if (o.podwyzka) { z.pensja = Math.round(z.pensja * (1 + o.podwyzka)); uwaga = `Pensja wzrosła do ${z.pensja} zł/kolejkę.`; }
+  if (o.podwyzka) { z.pensja = Math.round(z.pensja * (1 + o.podwyzka)); uwaga = `Pensja wzrosła do ${zlMies(s, z.pensja)}.`; }
   if (o.naukaPozycji && !z.naukaPozycji) uwaga = "Wybierz nową pozycję do nauki w Centrum treningu (nauka pozycji).";
   if (o.kapitan) { s.kapitan = z.id; uwaga = `${z.imie} ${z.nazwisko} jest teraz kapitanem.`; }
   const baza = dobrzePrzyjete ? o.dobrze : (o.zle ?? o.dobrze);

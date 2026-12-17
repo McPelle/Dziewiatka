@@ -1,6 +1,7 @@
 // Zakładka „Kontrakt” kariery zawodnika (łatka 2.0.2): umowa, portfel, agent, oferty klubów (negocjacje: pensja, długość,
 // odstępne, premie za gole i mecze, udział w następnym transferze), spory przed izbą, zasady. Logika wyłącznie we wspólnym
 // engine/kontrakty (te same reguły co u menedżera); giełda plotek i prezentacja po transferze — te same komponenty co u menedżera.
+import { zlMies, naMiesiac, zMiesiecznej } from "../../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import type { StanGry } from "../../engine/types";
@@ -37,7 +38,7 @@ function Negocjacje({ s, o, z, odswiez }: { s: StanGry; o: OfertaZawodnika; z: R
       <Text style={[st.naglowek, { marginBottom: 6 }]}>Twoje żądania</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" }}>
         <Pole etyk={`Długość (lata, maks. ${maksLat(z.wiek)})`} wart={w.lata} na={ustaw("lata")} maks={maksLat(z.wiek)} />
-        {!amator ? <Pole etyk="Pensja za kolejkę (zł)" wart={w.pensja} na={ustaw("pensja")} /> : null}
+        {!amator ? <Pole etyk="Pensja (zł/mies.)" wart={naMiesiac(s, w.pensja, s.kluby[o.klubId]?.poziom)} na={(v) => setW((x) => ({ ...x, pensja: zMiesiecznej(s, v, s.kluby[o.klubId]?.poziom) }))} /> : null}
         {!amator ? <Pole etyk="Premia za podpis (zł)" wart={w.premia} na={ustaw("premia")} /> : null}
         {!amator ? <Pole etyk="Premia za gola (zł)" wart={w.bonusGol} na={ustaw("bonusGol")} /> : null}
         {!amator ? <Pole etyk="Premia za mecz (zł)" wart={w.bonusMecz} na={ustaw("bonusMecz")} /> : null}
@@ -59,7 +60,7 @@ function KartaOferty({ s, o, odswiez }: { s: StanGry; o: OfertaZawodnika; odswie
     <View style={[st.karta, { marginHorizontal: 0, borderColor: KOLOR_ETAPU[o.etap] ?? K.linia }]}>
       <Text style={[st.tekst, { fontWeight: "800" }]}>{k?.nazwa ?? "Klub"} · {NAZWA_OFERTY[o.typ]}</Text>
       <Text style={[st.maly, { color: KOLOR_ETAPU[o.etap] }]}>{NAZWA_ETAPU[o.etap]}{o.powod ? ` — ${o.powod}` : ""}</Text>
-      {o.typ !== "test" ? <Text style={[st.maly, { marginTop: 3, color: K.tekst }]}>{NAZWA_TYPU[o.kontrakt]}: {opisOfertyWarunkow(o)}</Text> : null}
+      {o.typ !== "test" ? <Text style={[st.maly, { marginTop: 3, color: K.tekst }]}>{NAZWA_TYPU[o.kontrakt]}: {opisOfertyWarunkow(s, o)}</Text> : null}
       {o.kwota > 0 && o.typ !== "przedluzenie" ? <Text style={st.maly}>Dla Twojego klubu: {zl(o.kwota)}{o.ods ? ` (+${o.ods}% od następnego transferu)` : ""}</Text> : null}
       {o.dziennik.slice(-3).map((d, i) => <Text key={i} style={[st.maly, { fontSize: 11.5, marginTop: 2 }]}>• {d}</Text>)}
       {czeka ? (
@@ -91,7 +92,7 @@ export function KontraktZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => v
       <Sekcja tytul="Umowa" ikona="📄">
         <WierszDanych pierwszy etyk="Status" wart={NAZWA_TYPU[typ]} />
         <WierszDanych etyk="Umowa" wart={kz.umowa.opis} />
-        {typ !== "amator" ? <WierszDanych etyk="Pensja" wart={`${zl(z.pensja)} za kolejkę`} /> : null}
+        {typ !== "amator" ? <WierszDanych etyk="Pensja" wart={zlMies(s, z.pensja)} /> : null}
         {z.bonusy && (z.bonusy.gol || z.bonusy.mecz) ? <WierszDanych etyk="Premie" wart={`gol ${zl(z.bonusy.gol)} · mecz ${zl(z.bonusy.mecz)}`} /> : null}
         {z.klauzula ? <WierszDanych etyk="Odstępne" wart={zl(z.klauzula)} /> : null}
         {z.udzialTransferu ? <WierszDanych etyk="Udział w transferze" wart={`${z.udzialTransferu}%`} /> : null}

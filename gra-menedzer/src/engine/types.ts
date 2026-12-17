@@ -537,6 +537,9 @@ export interface StanGry {
   poKarierze?: import("./koniecKariery/typy").StanPoKarierze; // łatka 2.0.5: życie po karierze postaci gracza (ścieżki, licencje, podsumowanie) — zostaje po przejściu w karierę menedżera (ta sama osoba)
   emerytury?: import("./koniecKariery/typy").EmeryturaSwiata[]; // łatka 2.0.5: archiwum zakończonych karier świata (ostatnie 400) — wspólne reguły engine/koniecKariery
   szatnia?: import("./szatnia/typy").StanSzatni; // łatka 2.0.1: szatnia i trener (relacje, wybory kapitana, ustalenia z trenerem) — wspólne dla obu trybów (engine/szatnia)
+  karuzela?: import("./karuzelaTrenerska/typy").StanKaruzeli; // punkt 43 (ocalone): karuzela trenerska — tymczasowi trenerzy AI, rozstanie z klubem, okres bez pracy (engine/karuzelaTrenerska, brak = domyślne)
+  przepisyKadrowe?: import("./przepisyKadrowe/stan").StanPK; // punkt 43 (ocalone): zgody na grę w seniorach, przyjęcia do akademii, umowy wypożyczeń, degradacje (engine/przepisyKadrowe)
+  kibiceZaufanie?: import("./zaufanieKibicow/typy").StanZaufania; // punkt 43 (ocalone): zaufanie kibiców — punkt równowagi, pamięć, sondaże (engine/zaufanieKibicow)
   zywySwiatAZ?: import("./kronikaSwiata/stan").StanKroniki; // łatka 1.13: kronika żywego świata (transfery AI, karuzela trenerska, urazy, końce karier) — oba tryby
   rozglos?: import("./rozglos/typy").StanRozglosu; // łatka 2.0.4: kadra, media (Kibicownik, Rynkoskop), kibice i sponsor zawodnika — wspólne dla obu trybów (engine/rozglos)
   smaczki?: import("./smaczki/typy").StanSmaczkow; // łatka 2.0.6: smaczki codzienności (szkoła, dieta, zdrowie, praca, dojazdy, portfel, media, życie lokalne, Galeria Sław) — wspólne dla obu trybów (engine/smaczki)

@@ -17,6 +17,9 @@ import { Samouczek } from "./Samouczek";
 import { PodsumowanieSezonu } from "./PodsumowanieSezonu";
 import { KartaWyzwania } from "./Wyzwania";
 import { KafelkiPulpitu } from "./KafelkiPulpitu";
+import { ZaufanieKibicowPasek } from "./kibice/GlosTrybun"; // punkt 43 (ocalone)
+import { BezPracyPanel } from "./karuzela/BezPracyPanel"; // punkt 43 (ocalone)
+import { RozstanieKarta } from "./karuzela/RozstanieKarta"; // punkt 43 (ocalone)
 import { FinalUefaPoSezonie } from "./FinalUefaPoSezonie"; // finały LM/LE/LK po zakończeniu ligi (na żywo)
 import { kalMojejLigi } from "../engine/sezon";
 import { dalejDzien } from "../engine/dzien";
@@ -121,6 +124,7 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
             ); })}
           </View>
         )}
+        <BezPracyPanel s={s} odswiez={odswiez} />{/* punkt 43: okres bez pracy — plan tygodnia, kurs, staże, oferty */}
         <Text style={[st.naglowek, { marginHorizontal: 14, marginTop: 14 }]}>Kluby bez trenera</Text>
         {oferty.map((id) => (
           <Pressable key={id} style={[st.karta, st.wiersz, { marginTop: 8 }]} onPress={() => { przejmijKlub(s, id); setKariera(false); odswiez(); }}>
@@ -417,16 +421,11 @@ export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => v
           <View style={{ width: `${s.zarzad}%`, height: 10, backgroundColor: s.zarzad > 50 ? K.zielony : s.zarzad > 25 ? M.akcent : K.czerwony }} />
         </View>
         <Text style={[st.maly, { marginTop: 6 }]}>Zaufanie zarządu: {Math.round(s.zarzad)}%</Text>
-        {s.zaufanieKibicow != null && (
-          <>
-            <View style={{ height: 8, backgroundColor: K.karta2, borderRadius: 4, overflow: "hidden", marginTop: 6, ...pasek3D }}>
-              <View style={{ width: `${s.zaufanieKibicow}%`, height: 8, backgroundColor: s.zaufanieKibicow > 55 ? K.zielony : s.zaufanieKibicow > 30 ? M.akcent : K.czerwony }} />
-            </View>
-            <Text style={[st.maly, { marginTop: 4 }]}>❤ Zaufanie kibiców: {Math.round(s.zaufanieKibicow)}% <Text style={{ color: K.szary }}>(wpływa na frekwencję)</Text></Text>
-          </>
-        )}
+        <ZaufanieKibicowPasek s={s} odswiez={odswiez} />{/* punkt 43: zaufanie kibiców z punktem równowagi, „dlaczego” i oknem „Głos trybun” (sondaże) */}
         <Text style={[st.maly, { marginTop: 2 }]}>🎯 Za zrealizowanie celu: premia <Text style={{ color: M.akcent, fontWeight: "700" }}>{zl(premiaZaCel(s))}</Text> i wzrost zaufania.</Text>
       </View>
+
+      <RozstanieKarta s={s} odswiez={odswiez} />{/* punkt 43: porozumienie stron, rezygnacja, zapowiedź odejścia */}
 
       {obozDostepny(s) && (
         <View style={st.karta}>
