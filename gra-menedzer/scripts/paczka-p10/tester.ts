@@ -125,6 +125,11 @@ async function main() {
   ok(fetche.every((a) => a === "url") && /const url = bazaSkanera\(\) \+ nazwa/.test(skanerUi) && !/method:\s*["']POST|XMLHttpRequest|sendBeacon|WebSocket|navigator\.share|FormData/i.test(skanerUi),
     "skaner: zdjęcie nie opuszcza urządzenia (jedyne pobieranie to pliki modelu z gry; brak wysyłki: POST/XHR/beacon/WebSocket/FormData)");
 
+  console.log("\n— Ustawienia → Grafika: oszczędzanie baterii —");
+  const wc = czytaj("src/ui/Wiecej.tsx");
+  ok(/<Prz t="Oszczędzanie baterii"/.test(wc) && /ls\?\.setItem\("dz_bateria", n \? "1" : "0"\)/.test(wc) && /getItem\("dz_bateria"\) === "1"/.test(wc) && !/renderer\/scenaZywa/.test(wc),
+    "przełącznik „Oszczędzanie baterii” zapisuje dz_bateria (\"1\"/\"0\") — sam klucz, bez importu kodu renderera");
+
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — paczka P10");
   process.exit(0);

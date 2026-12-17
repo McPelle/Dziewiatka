@@ -225,6 +225,8 @@ export function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
   const [wm, setWm] = useState(znakWodny());
   const [animDnia, setAnimDnia] = useState(ls?.getItem("dz_animDnia") !== "0");
   const [postarz, setPostarz] = useState(postarzanieZdjec());
+  // P10: oszczędzanie baterii — sam klucz localStorage „dz_bateria” ("1"/"0"); czyta go renderer scen 3D (tryb 20 kl./s)
+  const [bateria, setBateria] = useState(ls?.getItem("dz_bateria") === "1");
   const Prz = ({ t, opis, on, v }: { t: string; opis: string; on: () => void; v: boolean }) => (
     <Pressable onPress={on} style={[st.wiersz, { paddingVertical: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia }]}>
       <View style={{ flex: 1 }}><Text style={st.tekst}>{t}</Text><Text style={st.maly}>{opis}</Text></View>
@@ -241,6 +243,7 @@ export function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
       <Prz t="Herb w tle (znak wodny)" opis="Duży, delikatny herb klubu w tle ekranów kariery." v={wm} on={() => { const n = !wm; ustawZnakWodny(n); setWm(n); zastosujMotyw(klub ?? null); }} />
       <Prz t="Postarzaj model 3D ze zdjęcia" opis="Osoby z Twoim zdjęciem: model 3D z czasem siwieje i łysieje jak inni, zaczynając od wyglądu ze zdjęcia. Samo zdjęcie się nie zmienia." v={postarz} on={() => { const n = !postarz; ustawPostarzanieZdjec(n); setPostarz(n); }} />
       <Prz t="Lekka grafika" opis={`Szybkie materiały, bez cieni i poświaty — grafika 3D startuje od razu i chodzi płynnie (na iPhonie domyślnie włączona).${ls?.getItem("dz_lekka_auto") === "1" ? " Włączona automatycznie — to urządzenie nie radziło sobie z pełną grafiką." : ""}`} v={lekka} on={() => { const n = !lekka; ls?.setItem("dz_lekka", n ? "1" : "0"); ls?.removeItem("dz_lekka_auto"); setLekka(n); }} />
+      <Prz t="Oszczędzanie baterii" opis="Sceny 3D w menu i w tle odświeżają się rzadziej (ok. 20 klatek na sekundę) — telefon mniej się grzeje i dłużej działa na baterii." v={bateria} on={() => { const n = !bateria; ls?.setItem("dz_bateria", n ? "1" : "0"); setBateria(n); }} />
       {/* P6 (punkt 2): silnik grafiki 3D — WebGPU z przejściem na WebGL (fabryka three/renderer), licznik klatek */}
       <UstawieniaRenderera />
       <Text style={[st.maly, { marginTop: 10, textAlign: "center", opacity: 0.75 }]}>{tekstWersji()}</Text>
