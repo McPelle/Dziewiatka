@@ -127,6 +127,7 @@ Tester `scripts/parytet-trybow/tester.ts` sprawdza każdy wiersz (sekcje 5 i 15)
 |---|---|---|---|---|
 | Strój w portrecie (`strojOsoby.ts`, `strojZawodnikaTeraz`) | tak | działa | nic | — |
 | Komplety, kołnierze, ubiór wg pogody (`ui/Stroje.tsx`, `strojeDane.ts`, `generatorKolnierzy/`, `kompletMeczowy/`, `generatorUbioru/`) | tak | działa (`ui/zawodnik/SwiatZawodnika.tsx`: „Stroje”; koszulka z nazwiskiem i numerem 360° w `ui/HistoriaKariery.tsx`; ubiór wg pogody w meczu na żywo) | nic | A–Z |
+| Stroje i 3D łatki 1.19 C: rzep rękawic, zapasowa koszulka przy krwi, akredytacje, kamizelka GPS, wyjście z tunelu, czapka zimowa (`generatorUbioru/krew.ts`, `generatorUbioru/akredytacje.ts`, `generatorUbioru/gps.ts`, `generatorUbioru/wyjscie.ts`) | tak | działa (mecz na żywo — `meczNaZywo.ts`; szatnia i trening 3D wg poziomu monitoringu klubu) | nic | A–Z |
 | Naszywki rozgrywek (`generatorNaszywek/`, `ui/naszywki*`) | tak | działa (`ui/naszywkiObraz` w meczu na żywo `ui/MeczNaZywo.tsx`; „Świat” → „Stroje”) | nic | A–Z |
 | Reklamy na stroju (`generatorReklamStroju/`, `ui/sponsorzyStroju.ts`) | tak (nosi je) | działa (`ui/Stroje.tsx` w „Świat” → „Stroje”; koszulka w meczu 3D) | nic | A–Z |
 | Korki i sprzęt osobisty (`generatorKorkow/`, `ui/SprzetZawodnika.tsx`) | tak | działa (`ui/SprzetZawodnika.tsx` w profilu) | nic | A–Z |

@@ -74,7 +74,7 @@ export function ubiorPodgladu(k: { pogoda?: Pogoda360; zawodnik?: Zawodnik; osob
   const br = !!p.bramkarz, temp = POGODY_360.find((x) => x.id === k.pogoda)?.temp ?? 18;
   const st: StrojUbioru = { koszulka: p.baza, dodatek: p.dodatek, wzor: p.wzor, spodenki: p.spodenki, getry: p.getry, rekaw: kolorRekawaProjektu(p), producent: p.sponsorzy?.producent }; // 1.6.3: marka odzieży = producent stroju
   const z = k.zawodnik;
-  const ub = ubiorZawodnika({ id: z?.id ?? k.osoba ?? `manekin:${p.baza}${p.dodatek}`, wiek: z?.wiek, dna: z?.dna, kraj: z?.kraj, wzrost: z?.wzrost, imie: z?.imie, nazwisko: z?.nazwisko }, { temp, opad: null, organizator: "PZPN", poziom: k.poziom, slonceNisko: k.pogoda === "upal" }, st, br ? "bramkarz" : "pole");
+  const ub = ubiorZawodnika({ id: z?.id ?? k.osoba ?? `manekin:${p.baza}${p.dodatek}`, wiek: z?.wiek, dna: z?.dna, kraj: z?.kraj, wzrost: z?.wzrost, imie: z?.imie, nazwisko: z?.nazwisko, numer: z?.numer }, { temp, opad: null, organizator: "PZPN", poziom: k.poziom, slonceNisko: k.pogoda === "upal" }, st, br ? "bramkarz" : "pole");
   const kb = kolorBielizny(st);
   if (k.rekaw === "krotki") { ub.koszulka.rekaw = "krotki"; ub.termo = null; }
   else if (k.rekaw === "dlugi") { ub.koszulka.rekaw = "dlugi"; ub.termo = null; }
@@ -95,7 +95,7 @@ const lajkryWSkorze = bieliznaWSkorze;
 export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   if (!rig) return;
   if (ub.nogi) getryKompletu(rig, ub);
-  czapkaBramkarza(rig, ub.czapka?.kolor ?? null);
+  if (ub.czapka?.rodzaj === "zimowa") czapkaZimowa3d(rig, ub.czapka.kolor); else czapkaBramkarza(rig, ub.czapka?.kolor ?? null); // 1.19 C: czapka zimowa z nawyku
   const dl = ub.spodnieBramkarza ? "spodnie" : ub.lajkry?.dlugosc;
   if (!dl || dl === "krotkie" || dl === "udo") return; // 1.6.6: krótkie i do połowy uda kończą się równo z nogawką (cięcie z stworzModel)
   const kolor = (ub.spodnieBramkarza ?? ub.lajkry)!.kolor;
@@ -134,10 +134,12 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
     const zakryj = cz === "Koszulka" || (cz === "Przedramie" && w.rekaw === "dlugi") || (w.dlugi && (cz === "Spodenki" || cz === "Lajkry"));
     sm.material = zakryj ? (cz === "Przedramie" ? matRek : mat) : orig;
   });
+  const gps = rig.korzen.getObjectByName("modulGps"); if (gps) gps.visible = false; // 1.19 C: moduł GPS pod kurtką niewidoczny
 }
 /** Zdejmuje wierzch (wejście na boisko: rezerwowy zdejmuje kurtkę albo znacznik). */
 export function zdejmijWierzch(rig: Rig | undefined) {
   rig?.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (sm.isMesh && sm.userData.matOrig) { sm.material = sm.userData.matOrig as THREE.Material; delete sm.userData.matOrig; } });
+  const gps = rig?.korzen.getObjectByName("modulGps"); if (gps) gps.visible = true;
 }
 
 // ——— getry kompletu meczowego (kompletMeczowy/getry.ts): nad kolano, zrolowane z nagolennikiem, taśma ———
@@ -314,4 +316,50 @@ export function czapkaBramkarza(rig: Rig, kolor: string | null) {
   const qG = glowa.getWorldQuaternion(new THREE.Quaternion()); g.quaternion.copy(qG.invert().multiply(qK));
   const sG = glowa.getWorldScale(new THREE.Vector3()).y || 1; g.scale.setScalar(sK / sG);
   g.traverse((o) => { (o as THREE.Mesh).castShadow = true; });
+}
+
+// ——— 1.19 C: czapka zimowa zawodnika (dzianina, wywinięty otok) — mróz + nawyk z generatora ubioru; przypięta do kości głowy ———
+const geoCzZ = new Map<string, THREE.BufferGeometry>();
+function geometriaCzapkiZimowej(): { kopula: THREE.BufferGeometry; otok: THREE.BufferGeometry } {
+  let k = geoCzZ.get("k"), o = geoCzZ.get("o");
+  if (!k || !o) {
+    k = new THREE.SphereGeometry(0.106, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.56); k.scale(0.95, 0.92, 1.06); // nachodzi na czoło i uszy
+    o = new THREE.CylinderGeometry(0.103, 0.104, 0.034, 22, 1, true); o.scale(0.95, 1, 1.06); o.translate(0, -0.008, 0);
+    geoCzZ.set("k", k); geoCzZ.set("o", o);
+  }
+  return { kopula: k, otok: o };
+}
+/** Zakłada (kolor) albo zdejmuje (null) czapkę zimową zawodnika. Ta sama pozycja co czapka bramkarza, nasunięta niżej na czoło. */
+export function czapkaZimowa3d(rig: Rig, kolor: string | null) {
+  const glowa = rig.kosci.head; if (!glowa) return;
+  for (const n of ["czapkaZimowa", "czapkaBramkarza"]) { const st = glowa.getObjectByName(n); if (st) glowa.remove(st); }
+  if (!kolor) return;
+  const kk = `zim|${kolor}`; let m = matCzapki.get(kk); if (!m) { m = new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.95, metalness: 0, side: THREE.DoubleSide }); m.userData.wspolny = true; matCzapki.set(kk, m); }
+  const ko = `zimO|${kolor}`; let mo = matCzapki.get(ko); if (!mo) { mo = new THREE.MeshStandardMaterial({ color: new THREE.Color(kolor).multiplyScalar(0.8), roughness: 0.95, metalness: 0, side: THREE.DoubleSide }); mo.userData.wspolny = true; matCzapki.set(ko, mo); }
+  const { kopula, otok } = geometriaCzapkiZimowej();
+  const g = new THREE.Group(); g.name = "czapkaZimowa"; g.add(new THREE.Mesh(kopula, m)); g.add(new THREE.Mesh(otok, mo));
+  rig.korzen.updateMatrixWorld(true);
+  const pG = new THREE.Vector3().setFromMatrixPosition(glowa.matrixWorld), qK = rig.korzen.getWorldQuaternion(new THREE.Quaternion());
+  const sK = rig.korzen.getWorldScale(new THREE.Vector3()).y || 1;
+  const cel = pG.clone().add(new THREE.Vector3(0, 0.092 * sK, 0.0 * sK).applyQuaternion(qK));
+  glowa.add(g); g.position.copy(glowa.worldToLocal(cel));
+  const qG = glowa.getWorldQuaternion(new THREE.Quaternion()); g.quaternion.copy(qG.invert().multiply(qK));
+  const sG = glowa.getWorldScale(new THREE.Vector3()).y || 1; g.scale.setScalar(sK / sG);
+  g.traverse((o) => { (o as THREE.Mesh).castShadow = true; });
+}
+
+// ——— 1.19 C: kamizelka GPS (silnik: generatorUbioru/gps) — moduł między łopatkami pod koszulką (wybrzuszenie w materiale koszulki)
+// albo sama czarna kamizelka kompresyjna (szatnia, przebieranie). Przypięte do kręgosłupa, jedna geometria dla wszystkich.
+let geoModulu: THREE.BufferGeometry | null = null;
+export function kamizelkaGps3d(rig: Rig | undefined, k: import("../engine/generatorUbioru/gps").KamizelkaGps, lekka = false) {
+  if (!rig || !k.nosi || !k.widok) return;
+  const kosc = rig.korzen.getObjectByName("spine_03") ?? rig.korzen.getObjectByName("spine_02"); if (!kosc) return;
+  const st = kosc.getObjectByName("modulGps"); if (st) kosc.remove(st);
+  if (k.widok === "naWierzchu") nalozWierzch(rig, { rodzaj: "bezrekawnik", kolor: k.kolor, dodatek: k.kolor, herb: false, dlugi: false, rekaw: "brak" }, lekka);
+  geoModulu ??= (() => { const g = new THREE.SphereGeometry(0.05, 12, 8); g.scale(0.85, 1.05, 0.32); return g; })();
+  const mat = k.widok === "naWierzchu" ? materialWierzchu({ rodzaj: "bezrekawnik", kolor: k.kolor, dodatek: k.kolor, herb: false, dlugi: false, rekaw: "brak" }, lekka) : (rig.stroj?.kosz ?? null);
+  if (!mat) return;
+  const m = new THREE.Mesh(geoModulu, mat); m.name = "modulGps";
+  // w pozie bazowej (jak numer na plecach w pilkarzModel): plecy na wysokości łopatek, tuż za powierzchnią koszulki; attach — ten sam świat
+  const g0 = rig.korzen.parent ?? rig.korzen; m.position.set(0, 1.52, -0.128); g0.add(m); g0.updateMatrixWorld(true); kosc.attach(m);
 }

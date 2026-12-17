@@ -65,7 +65,7 @@ export function kompletMeczowy(s: StanKompletu, mecz: MeczOpis, klubId: string, 
     for (const [i, z] of o.zawodnicy.entries()) {
       const st = z.bramkarz ? o.strojBr ?? o.stroj : o.stroj;
       const rola = z.bramkarz ? (z.rezerwowy ? "rezerwowyBramkarz" : "bramkarz") : z.rezerwowy ? "rezerwowy" : "pole";
-      const ub = ubiorZawodnika({ id: z.id, wiek: z.wiek, dna: z.dna, nazwisko: z.nazwisko }, w, st, rola);
+      const ub = ubiorZawodnika({ id: z.id, wiek: z.wiek, dna: z.dna, nazwisko: z.nazwisko, numer: z.numer }, w, st, rola);
       const nogi = ub.nogi ?? nogiZawodnika(z, { temp: w.temp, opad: w.opad, nawierzchnia: w.nawierzchnia, poziom: w.poziom, organizator: w.organizator }, st.getry, !!z.bramkarz, st.getryDol);
       const numer = nadruki.numery === "stale" ? z.numer ?? null : i + 1; // ligi ZPN bez stałych numerów: numer z protokołu (kolejność)
       const naPlecach = nadruki.nazwiska && z.nazwisko ? z.nazwisko : null;

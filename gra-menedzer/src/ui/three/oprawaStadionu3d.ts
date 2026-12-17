@@ -16,6 +16,7 @@ import { elementyWgJakosci, type ElementyJakosci, type PlanOprawyStadionu, type 
 import { rysujPlanszeBandy } from "./zasoby/planszeBand";
 import type { PilkaMeczu } from "../../engine/pilkaRozgrywek";
 import { materialPilki } from "./pilkaTekstura";
+import type { Akredytacja } from "../../engine/generatorUbioru/akredytacje";
 import { DL, SZ } from "./trybuny3d";
 
 export interface ObrysOprawy { klucz: string; min: THREE.Vector3; max: THREE.Vector3 }
@@ -24,7 +25,7 @@ export interface OprawaStadionu3D {
   /** klatka: `wyjscie` — pozostały czas wyjścia drużyn [s] (0 = mecz trwa), `czas` — zegar sceny */
   aktualizuj: (czas: number, wyjscie: number, dt: number) => void;
   /** poziom auto-jakości (0–3) */ ustawJakosc: (j: number, lekka: boolean) => void;
-  /** smycz z akredytacją na postaci (grupa postaci, kość szyi) */ akredytacja: (postac: THREE.Object3D, szyja?: THREE.Object3D) => void;
+  /** smycz z akredytacją na postaci (grupa postaci, kość szyi; 1.19 C: karta imienna z silnika — generatorUbioru/akredytacje) */ akredytacja: (postac: THREE.Object3D, szyja?: THREE.Object3D, karta?: Akredytacja) => void;
   plan: PlanOprawyStadionu;
 }
 
@@ -238,7 +239,22 @@ export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: Obr
   // ——— akredytacje na smyczy ———
   const smycze: THREE.Object3D[] = [];
   let texKarty: THREE.CanvasTexture | null = null, geoAkr: THREE.BufferGeometry | null = null, matAkr: THREE.Material | null = null;
-  const akredytacja = (postac: THREE.Object3D, szyja?: THREE.Object3D) => {
+  // 1.19 C: karta imienna (własny projekt): pas rozgrywek z napisem, pas kategorii, miejsce na zdjęcie, nazwisko, funkcja,
+  // strefy dostępu i numer karty; smycz w barwie rozgrywek (paski czytają kolor z górnego pasa karty)
+  const matKart = new Map<string, THREE.Material>();
+  const materialKarty = (k: Akredytacja): THREE.Material => {
+    const kl = `${k.numer}|${k.nazwisko}|${k.etykieta}`; let m = matKart.get(kl); if (m) return m;
+    const c = document.createElement("canvas"); c.width = 128; c.height = 192; const x = c.getContext("2d")!;
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, 128, 192);
+    x.fillStyle = k.smycz; x.fillRect(0, 0, 128, 40); x.fillStyle = "#ffffff"; x.font = "900 20px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(k.napis, 64, 21, 118);
+    x.fillStyle = k.pas; x.fillRect(0, 40, 128, 14); x.fillStyle = "#ffffff"; x.font = "800 11px Arial"; x.fillText(k.etykieta, 64, 47.5, 120);
+    x.fillStyle = "#c7ccd3"; x.fillRect(10, 62, 40, 50); x.fillStyle = "#9aa3ad"; x.beginPath(); x.arc(30, 80, 10, 0, Math.PI * 2); x.fill(); x.fillRect(16, 94, 28, 18);
+    x.fillStyle = "#1b1f24"; x.textAlign = "left"; x.font = "800 12px Arial"; x.fillText(k.nazwisko.split(" ").slice(-1)[0] ?? "", 56, 72, 68); x.font = "600 10px Arial"; x.fillText(k.nazwisko.split(" ").slice(0, -1).join(" "), 56, 88, 68);
+    k.strefy.forEach((z, i) => { x.fillStyle = k.pas; x.fillRect(10 + i * 24, 124, 20, 22); x.fillStyle = "#ffffff"; x.font = "900 15px Arial"; x.textAlign = "center"; x.fillText(String(z), 20 + i * 24, 136); });
+    x.fillStyle = "#1b1f24"; x.font = "600 10px monospace"; x.textAlign = "center"; x.fillText(k.numer, 64, 166); for (let i = 0; i < 26; i++) if ((parseInt(k.numer[i % 6], 10) + i) % 3) x.fillRect(16 + i * 3.7, 174, 2, 10);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; m = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }); matKart.set(kl, m); return m;
+  };
+  const akredytacja = (postac: THREE.Object3D, szyja?: THREE.Object3D, karta?: Akredytacja) => {
     if (!plan.akredytacje) return;
     if (!texKarty) { const c = document.createElement("canvas"); c.width = 64; c.height = 96; const x = c.getContext("2d")!; x.fillStyle = "#ffffff"; x.fillRect(0, 0, 64, 96); x.fillStyle = plan.akredytacje.kolor; x.fillRect(0, 0, 64, 26); x.fillStyle = "#ffffff"; x.font = "900 16px Arial"; x.textAlign = "center"; x.fillText(plan.akredytacje.napis, 32, 19); x.fillStyle = "#9aa3ad"; x.fillRect(10, 36, 22, 28); x.fillStyle = "#1b1f24"; for (let i = 0; i < 3; i++) x.fillRect(36, 40 + i * 9, 20, 4); texKarty = new THREE.CanvasTexture(c); texKarty.colorSpace = THREE.SRGBColorSpace; }
     if (!geoAkr) { // karta + dwa paski smyczy w jednej geometrii (1 wywołanie na osobę); paski biorą barwę z górnego pasa karty
@@ -248,7 +264,7 @@ export function zbudujOpraweStadionu(plan: PlanOprawyStadionu, o: { obrysy?: Obr
       matAkr = new THREE.MeshLambertMaterial({ map: texKarty, side: THREE.DoubleSide });
     }
     if (!geoAkr || !matAkr) return;
-    const g = new THREE.Mesh(geoAkr, matAkr); g.name = "akredytacja"; g.visible = el.akredytacje;
+    const g = new THREE.Mesh(geoAkr, karta ? materialKarty(karta) : matAkr); g.name = "akredytacja"; g.visible = el.akredytacje;
     // w układzie postaci (przód = +z, stopy y = 0); kość szyi — tylko jako punkt zaczepienia wysokości
     postac.updateMatrixWorld(true);
     let y = 1.5; if (szyja) { const w = szyja.getWorldPosition(new THREE.Vector3()); y = postac.worldToLocal(w).y - 0.02; }

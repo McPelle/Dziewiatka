@@ -22,6 +22,8 @@ import { krokZadymy, moznaZadyma, startZadymy } from "./zadyma";
 import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
 import { ryzykoUrazuSprzetu } from "./generatorKorkow/wplyw";
 import { zgubionyBut } from "./generatorKorkow/smaczki";
+import { barwyKlubu } from "../data/barwy";
+import { czyKrwawiacaRana, zmianaKoszulki, tekstZejsciaKrew, tekstPowrotuKrew } from "./generatorUbioru/krew"; // 1.19 C
 import { u01 as u01Sprzetu, h32 as h32Sprzetu } from "./generatorKorkow/kolory"; // podeszwa niedopasowana do nawierzchni (#1156)
 import { okrzykMlyna } from "./flagi";
 import { improwizacja, przyspiewka } from "./przyspiewki";
@@ -142,7 +144,9 @@ export interface MeczLive {
   /** łatka 1.17: długość przerwy na schłodzenie / napój (min): 3 — FIFA/UEFA, 1 — PZPN/ZPN (na wniosek kierowników) */
   chlodzenieMin?: number;
   /** łatka 1.17 (Law 5.3): zawodnicy chwilowo poza boiskiem po opiece medycznej — wracają w minucie `wraca` */
-  pozaBoiskiem?: { sd: "dom" | "gosc"; id: string; wraca: number }[];
+  pozaBoiskiem?: { sd: "dom" | "gosc"; id: string; wraca: number; /** 1.19 C: krwawiąca rana — wraca w zapasowej koszulce */ krew?: boolean }[];
+  /** łatka 1.19 C (Przepis 5.3): zawodnicy, którzy po krwawiącej ranie wrócili w zapasowej koszulce (scena 3D: numer z taśmy, opatrunek) */
+  koszulkiZapasowe?: import("./generatorUbioru/krew").ZmianaKoszulki[];
   /** Zmiany AI po kontuzji — wykonywane minutę później (po opatrzeniu zawodnika na murawie). */
   zmianyAIPo?: { sd: "dom" | "gosc"; id: string; min: number }[];
   /** Liczba kibiców w sektorze gości (0/brak = brak klatki gości). */
@@ -999,7 +1003,8 @@ function przepisyIfab2026(s: StanGry, m: MeczLive, minTxt: string) {
       const z = x.sd === "dom" ? m.dom : m.gosc;
       if (!z.czerwoni.includes(x.id) && !m.zmianyLog.some((q) => q.schodzi === x.id) && !z.naBoisku.includes(x.id)) {
         z.naBoisku.push(x.id);
-        m.komentarz.unshift({ min: minTxt, typ: "info", strona: x.sd, tekst: `↩️ ${nz(s, x.id)} wraca na boisko po minucie przerwy na opatrzenie.` });
+        const zk = x.krew ? m.koszulkiZapasowe?.find((q) => q.id === x.id) : undefined;
+        m.komentarz.unshift({ min: minTxt, typ: "info", strona: x.sd, tekst: zk ? tekstPowrotuKrew(nz(s, x.id), zk) : `↩️ ${nz(s, x.id)} wraca na boisko po minucie przerwy na opatrzenie.` });
       }
     }
     m.pozaBoiskiem = m.pozaBoiskiem.filter((p) => m.min < p.wraca);
@@ -1021,6 +1026,21 @@ function przepisyIfab2026(s: StanGry, m: MeczLive, minTxt: string) {
         m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🩹 ${nz(s, id)} opatrywany na murawie — po opiece musi zejść i wróci dopiero minutę po wznowieniu gry (nowy przepis gry). ${s.kluby[z.klubId].nazwa} chwilę w osłabieniu.` });
       } else m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🩹 ${nz(s, id)} opatrywany na murawie — ${bramkarz ? "bramkarz" : "faulowany, rywal ukarany kartką"}, więc może zostać na boisku.` });
     }
+  }
+  // łatka 1.19 C (Law 5.3): krwawiąca rana — zawodnik schodzi, wraca dopiero w czystej (zapasowej) koszulce; numer ten sam
+  // (komplet z nazwiskiem, bez nazwiska albo numer z taśmy — wg szczebla). Hasz — strumień RNG meczu bez zmian. Wspólne dla trybów.
+  for (const sd of ["dom", "gosc"] as const) {
+    if (!czyKrwawiacaRana(`${kl}|${sd}`)) continue;
+    const z = sd === "dom" ? m.dom : m.gosc;
+    const pola = z.naBoisku.filter((x) => !(m.pozaBoiskiem ?? []).some((p) => p.id === x) && !(m.koszulkiZapasowe ?? []).some((q) => q.id === x));
+    if (pola.length < 9) continue;
+    const id = pola[h32Sprzetu(`krewZ|${kl}|${sd}`) % pola.length], zw = s.zawodnicy[id]; if (!zw) continue;
+    const org = zasadyZmianUefa(s) ? "UEFA" : m.poziom <= 4 ? "PZPN" : "ZPN";
+    const zk = zmianaKoszulki({ id, sd, min: m.min, numer: zw.numer ?? 0, poziom: m.poziom, organizator: org, koszulka: s.kluby[z.klubId]?.barwyWlasne?.[0] ?? barwyKlubu(s.kluby[z.klubId]?.nazwa ?? "")[0], klucz: kl, klubId: z.klubId });
+    z.naBoisku = z.naBoisku.filter((x) => x !== id);
+    (m.pozaBoiskiem ??= []).push({ sd, id, wraca: zk.wraca, krew: true }); (m.koszulkiZapasowe ??= []).push(zk);
+    dolicz(m, 0.5);
+    m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: tekstZejsciaKrew(nz(s, id), zk) });
   }
   // Law 15.2 / 16.2: odliczanie 5 sekund przy grze na czas
   const h5 = u01Sprzetu(`5s|${kl}`);

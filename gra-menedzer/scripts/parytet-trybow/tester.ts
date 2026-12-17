@@ -1062,6 +1062,35 @@ async function sekcjaLatka119() {
   ok(!/PRAWDZIWE_MEDIA = \//.test(czytaj("src/engine/generatorSpolecznosci/kanal.ts")) && prawdziweMedium("Przegląd Sportowy") && !KZ.some((f) => /Przegląd Sportowy|Przegląd Piłkarski/.test(fs.readFileSync(f, "utf8"))), "39: jeden strażnik mediów (mediaFikcyjne) — kariera zawodnika nie ma własnej listy redakcji z prawdziwymi tytułami");
 }
 
+/** 29. Łatka 1.19 C — stroje i 3D: decyzje w generatorUbioru, te same w karierze menedżera, karierze zawodnika i kadrach. */
+async function sekcjaStroje119c() {
+  console.log("29. Łatka 1.19 C — stroje i 3D (rzep, krew, akredytacje, GPS, tunel, pogoda): jeden silnik");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const U = await import("../../src/engine/generatorUbioru");
+  const W = await import("../../src/engine/generatorUbioru/wyjscie");
+  const { rozpocznijMeczNaZywo, dograjDoKonca } = await import("../../src/engine/meczNaZywo");
+  const { poziomMonitoringu } = await import("../../src/engine/generatorTreningu/obciazenia");
+  ustawZiarno(2919); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Gerard", nazwisko: "Rzepowy", dataUr: `04.04.${zs.sezon - 21}`, pozS: "BR", noga: "prawa", wzrost: 191, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const kz = zs.kluby[zs.mojKlub], km = ms.kluby[ms.mojKlub];
+  // 6/13: ubiór (rzep, czapka, rękawiczki, lajkry, termo) tej samej osoby — ten sam w obu trybach
+  const ub = (s: typeof zs, id: string) => { const z = s.zawodnicy[id]; return U.ubiorZawodnika({ id, dna: z.dna, wiek: z.wiek, imie: z.imie, nazwisko: z.nazwisko, numer: z.numer, kraj: z.kraj }, { temp: -5, organizator: "PZPN", poziom: s.kluby[s.mojKlub].poziom }, { koszulka: "#1d4ed8", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#1d4ed8" }, z.poz === "BR" ? "bramkarz" : "pole"); };
+  ok(kz.zawodnicy.every((id, i) => JSON.stringify(ub(zs, id)) === JSON.stringify(ub(ms, km.zawodnicy[i]))), `6/13: ubiór kadry ${kz.nazwa} w mrozie (rzep, czapka, rękawiczki, lajkry w kolorze spodenek, termo w kolorze koszulki) — identyczny w obu trybach`);
+  // 9: poziom monitoringu (GPS) z tego samego treningu
+  ok(poziomMonitoringu(zs) === poziomMonitoringu(ms) && kz.zawodnicy.every((id) => JSON.stringify(U.kamizelkaGps({ id, poziom: poziomMonitoringu(zs), scena: "szatnia" })) === JSON.stringify(U.kamizelkaGps({ id, poziom: poziomMonitoringu(ms), scena: "szatnia" }))), "9: kamizelka GPS w szatni i na treningu — ten sam poziom monitoringu i ta sama decyzja");
+  // 7: krwawiąca rana w meczu na żywo — te same mecze w obu trybach dają te same zmiany koszulek
+  const ai = zs.ligi[kz.poziom - 1].kluby.filter((x) => x !== zs.mojKlub);
+  const krew = (s: typeof zs) => { const out: unknown[] = []; ustawZiarno(29190); for (let i = 0; i + 1 < ai.length && i < 16; i += 2) { const m = cisza(() => rozpocznijMeczNaZywo(s, ai[i], ai[i + 1], { tlo: true })); cisza(() => dograjDoKonca(s, m)); out.push(m.koszulkiZapasowe ?? []); } return JSON.stringify(out); };
+  ok(krew(zs) === krew(ms), "7: zapasowe koszulki po krwawiącej ranie — te same mecze tła, te same decyzje w obu trybach (silnik meczu)");
+  // 8/10: akredytacje i wyjście z tunelu — czyste funkcje bez trybu
+  const roz = { napis: "UEFA", kolor: "#0b1f4b" };
+  ok(JSON.stringify(U.akredytacjaOsoby({ id: "trener-x", rola: "trener", nazwisko: "Test" }, roz)) === JSON.stringify(U.akredytacjaOsoby({ id: "trener-x", rola: "trener", nazwisko: "Test" }, roz)) && !U.nosiAkredytacje("zawodnik", { organizator: "UEFA" }), "8: akredytacje — ta sama karta, zawodnik (także gracz w karierze zawodnika) nie nosi smyczy");
+  ok(JSON.stringify(W.wyjscieDruzyny({ klubId: kz.id, klucz: "m", hymn: true, kadra: true }, { temp: 8, organizator: "UEFA" }, { koszulka: "#fff", dodatek: "#c00", spodenki: "#c00", getry: "#fff" })) === JSON.stringify(W.wyjscieDruzyny({ klubId: km.id, klucz: "m", hymn: true, kadra: true }, { temp: 8, organizator: "UEFA" }, { koszulka: "#fff", dodatek: "#c00", spodenki: "#c00", getry: "#fff" })), "10: wyjście z tunelu (bluzy hymnowe kadr) — ta sama decyzja");
+  const g = grafOsiagalnych();
+  ok(["krew", "akredytacje", "gps", "wyjscie"].every((f) => g.has(path.join(GRA, `src/engine/generatorUbioru/${f}.ts`))) && imp("src/ui/three/Szatnia3D.tsx", /generatorUbioru\/gps$/) && imp("src/ui/three/Cwiczenia3D.tsx", /generatorUbioru\/gps$/), "moduły 1.19 C osiągalne z kariery zawodnika; szatnia i trening 3D pytają silnik");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1070,7 +1099,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [29, sekcjaStroje119c]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

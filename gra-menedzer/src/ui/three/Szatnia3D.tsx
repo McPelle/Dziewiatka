@@ -23,6 +23,9 @@ import { uriObrazka } from "./Konferencja3D";
 import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import type { Mowa } from "../../engine/meczNaZywo";
 import { zwolnijWidok } from "./sprzatanie";
+import { kamizelkaGps, skrzyniaGps } from "../../engine/generatorUbioru/gps";
+import { poziomMonitoringu } from "../../engine/generatorTreningu/obciazenia";
+import { kamizelkaGps3d } from "../ubior3d";
 
 // Rekwizyty szatni w przerwie — wspólne geometrie i materiały (tanio na telefonie)
 const G_BUT = new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), G_KOR = new THREE.CylinderGeometry(0.02, 0.02, 0.04, 6);
@@ -130,6 +133,14 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       const ry = p.g.rotation.y; p.g.position.x = sd.x + Math.sin(ry) * 0.36 * u.wst; p.g.position.z = sd.z + Math.cos(ry) * 0.36 * u.wst;
       if (poza === "stoi") idzModel(p, 0, dt); else grajPoze(p, poza, dt, (i * 0.37) % 1);
     };
+    // 1.19 C: kamizelki GPS i skrzynia ładująca moduły (tylko klub z systemem GPS — poziom monitoringu z treningu, oba tryby)
+    const pmGps = (() => { try { return poziomMonitoringu(s); } catch { return 0 as const; } })();
+    { const sk = skrzyniaGps(pmGps, ids.length); if (sk.jest) {
+      const skr = new THREE.Group(); const ob = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.3, 0.42), new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.55 })); ob.position.y = 0.15; skr.add(ob);
+      const led = new THREE.MeshBasicMaterial({ color: 0x35e06a }), gL = new THREE.BoxGeometry(0.03, 0.012, 0.01);
+      for (let i = 0; i < Math.min(16, sk.gniazd); i++) { const l = new THREE.Mesh(gL, led); l.position.set(-0.26 + (i % 8) * 0.075, 0.2 - Math.floor(i / 8) * 0.05, 0.215); skr.add(l); }
+      skr.position.set(4.25, 0, -3.45); skr.rotation.y = -0.6; skr.name = "skrzyniaGps"; scena.add(skr);
+    } }
     ids.forEach((id, i) => {
       const z = s.zawodnicy[id]; const m = miejsca[i]; if (!z || !m) return;
       const k = z.poz === "BR" ? kitBr : kit;
@@ -148,9 +159,10 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
         q.g.position.set(m.x, -0.4 + 0.3, m.z + (m.ry === 0 ? 0.12 : 0)); q.g.rotation.y = m.ry; q.uda.forEach((u) => (u.rotation.x = -1.45)); q.lydki.forEach((l) => (l.rotation.x = 1.45)); scena.add(q.g); postacie.push(q);
       };
       posadz(p);
-      // przed meczem: dres treningowy (ciemny, z wykończeniem w barwach), przebranie po kolei
+      { const kg = kamizelkaGps({ id, poziom: pmGps, scena: "szatnia", bramkarz: z.poz === "BR" }); if (kg.nosi) kamizelkaGps3d(p.rig, { ...kg, widok: "pod" }); } // 1.19 C: moduł GPS pod koszulką: dres treningowy (ciemny, z wykończeniem w barwach), przebranie po kolei
       let dres: Postac | undefined;
       if (przed) { dres = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: "#262b33", dodatek: kit.baza, wzor: "rekaw", spodenki: "#262b33", getry: "#262b33", nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: !!p.rig, dlugiRekaw: true }); posadz(dres); p.g.visible = false; }
+      if (dres) { const kg = kamizelkaGps({ id, poziom: pmGps, scena: "szatnia", bramkarz: z.poz === "BR" }); if (kg.widok === "naWierzchu") kamizelkaGps3d(dres.rig, kg); } // przebiera się: sama kamizelka
       const wp = { p, dres, kiedy: 2 + i * 0.9 }; mapa.set(id, wp); wpis.set(p, wp); if (dres) wpis.set(dres, wp);
       if (przerwa) rekwizyty(p, i, m, k.baza);
     });

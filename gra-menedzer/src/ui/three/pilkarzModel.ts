@@ -539,6 +539,41 @@ function teksturaPlecow(nr: number, nazwisko: string | undefined, kolor: string)
   g.font = "bold 74px Arial"; g.textBaseline = "middle"; g.fillText(String(nr), 64, 78);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+/** 1.19 C: numer z taśmy na czystej zapasowej koszulce (krwawiąca rana) — cyfry sklejone z pasków taśmy (układ 7 odcinków,
+ *  lekko krzywe końce i półprzezroczysty połysk), bez nazwiska. Deterministyczne z numeru. */
+function teksturaNumeruZTasmy(nr: number, kolor: string): THREE.CanvasTexture {
+  const c = document.createElement("canvas"); c.width = 128; c.height = 128; const g = c.getContext("2d")!; g.clearRect(0, 0, 128, 128);
+  const SEG: Record<string, string> = { "0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc", "8": "abcdefg", "9": "abcfgd" };
+  const cyfry = String(nr).split(""), w = cyfry.length > 1 ? 34 : 44, h = 70, gr = 9, x0 = 64 - (cyfry.length * (w + 10) - 10) / 2, y0 = 30;
+  let ziarno = nr * 7 + 3; const r = () => { ziarno = (ziarno * 1103515245 + 12345) & 0x7fffffff; return ziarno / 0x7fffffff; };
+  const pasek = (x1: number, y1: number, x2: number, y2: number) => { g.save(); const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy); g.translate(x1, y1); g.rotate(Math.atan2(dy, dx) + (r() - 0.5) * 0.06);
+    g.fillStyle = kolor; g.globalAlpha = 0.93; g.fillRect(-2, -gr / 2, l + 4, gr); g.globalAlpha = 0.18; g.fillStyle = "#ffffff"; g.fillRect(-2, -gr / 2, l + 4, 2); g.globalAlpha = 1; g.restore(); };
+  cyfry.forEach((d, i) => { const x = x0 + i * (w + 10), y = y0, m = y + h / 2, b = y + h;
+    for (const sg of SEG[d] ?? "") { if (sg === "a") pasek(x, y, x + w, y); if (sg === "b") pasek(x + w, y, x + w, m); if (sg === "c") pasek(x + w, m, x + w, b); if (sg === "d") pasek(x, b, x + w, b); if (sg === "e") pasek(x, m, x, b); if (sg === "f") pasek(x, y, x, m); if (sg === "g") pasek(x, m, x + w, m); } });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+/** 1.19 C: zapasowa koszulka po krwawiącej ranie (engine/generatorUbioru/krew): „pelna” — bez zmian, „bezNazwiska” — sam numer,
+ *  „numerTasma” — numer z taśmy (kolor taśmy z silnika). Podmienia tylko teksturę pleców (te same materiały). */
+export function koszulkaZapasowa3d(r: Rig | undefined, z: { koszulka: "pelna" | "bezNazwiska" | "numerTasma"; numer: number; kolorTasmy: string | null }) {
+  const n = r?.stroj?.nr; if (!n || typeof document === "undefined" || z.koszulka === "pelna") return;
+  n.mat.map?.dispose();
+  n.mat.map = z.koszulka === "numerTasma" ? teksturaNumeruZTasmy(z.numer, z.kolorTasmy ?? n.kolor) : teksturaPlecow(z.numer, undefined, n.kolor);
+  n.mat.needsUpdate = true; n.nazwisko = undefined; n.nr = z.numer;
+}
+/** 1.19 C: opatrunek po krwawiącej ranie — biała opaska na głowie (rana głowy) albo plaster na łuku brwiowym. */
+export function opatrunek3d(r: Rig | undefined, rodzaj: "opaska" | "plaster" | "tampon" | null) {
+  const glowa = r?.kosci.head; if (!r || !glowa || !rodzaj || rodzaj === "tampon") return;
+  const st = glowa.getObjectByName("opatrunek"); if (st) glowa.remove(st);
+  const mat = new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: 0.95 });
+  const geo = rodzaj === "opaska" ? new THREE.CylinderGeometry(0.1, 0.1, 0.045, 22, 1, true).scale(0.95, 1, 1.07) : new THREE.PlaneGeometry(0.035, 0.012);
+  const mesh = new THREE.Mesh(geo, mat); mesh.name = "opatrunek";
+  r.korzen.updateMatrixWorld(true);
+  const pG = new THREE.Vector3().setFromMatrixPosition(glowa.matrixWorld), qK = r.korzen.getWorldQuaternion(new THREE.Quaternion()), sK = r.korzen.getWorldScale(new THREE.Vector3()).y || 1;
+  const off = rodzaj === "opaska" ? new THREE.Vector3(0, 0.085, 0.004) : new THREE.Vector3(0.03, 0.075, 0.098);
+  glowa.add(mesh); mesh.position.copy(glowa.worldToLocal(pG.clone().add(off.multiplyScalar(sK).applyQuaternion(qK))));
+  const qG = glowa.getWorldQuaternion(new THREE.Quaternion()); mesh.quaternion.copy(qG.invert().multiply(qK)); if (rodzaj === "plaster") mesh.rotateZ(-0.35);
+  const sG = glowa.getWorldScale(new THREE.Vector3()).y || 1; mesh.scale.multiplyScalar(sK / sG);
+}
 const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#111111" : "#ffffff"; };
 
 // korki w realnych kolorach kolekcji producentów: czarne, białe, neonowe, pomarańczowe, różowe, niebieskie, czerwone, złote, srebrne, turkusowe

@@ -54,6 +54,7 @@ export function SzybkiMecz({ onWstecz }: { onWstecz: () => void }) {
       g = nowyId;
     }
     rozpocznijKariere(w, dom); // „Twoja” drużyna = gospodarz (sterujesz nią w meczu)
+    w.samouczekZrobiony = true; // 1.19 C: szybki mecz to nie kariera — bez samouczka „Witaj, trenerze!” nad sceną
     w.okres = undefined;
     setGra(w); setWynik(null); setGram([dom, g]);
   };

@@ -20,7 +20,7 @@ import { decyzjaPilkiZimowej, pilkaDlaTozsamosci, pilkaRozgrywek, type PilkaMecz
 import { materialPilki } from "./pilkaTekstura";
 import { uriLogoOprawy } from "../logoOprawy";
 import { szczebelPoziomu, tylkoSedziaGlowny } from "../../engine/obsadaSedziowska";
-import { ladujModele, modeleGotowe, ustawBudoweTrenera, ustawDnaTrenera, ustawOszczednosc, statRigow, ustawZycie, zmienStroj } from "./pilkarzModel";
+import { ladujModele, modeleGotowe, ustawBudoweTrenera, ustawDnaTrenera, ustawOszczednosc, statRigow, ustawZycie, zmienStroj, koszulkaZapasowa3d, opatrunek3d } from "./pilkarzModel";
 import { oswietlenieTV, type OswietlenieTV } from "./tv/oswietlenieTV";
 import { obiektywTV, type ObiektywTV } from "./tv/obiektywTV";
 import { gestoscPary, paraZUst } from "./tv/paraZUst";
@@ -85,8 +85,11 @@ import { jestDerby } from "../../engine/derby";
 import { stadionNeutralny } from "../../engine/generatorPucharow/stadionFinalu";
 import { okazjeMeczu } from "../../engine/generatorKibicow/okazje";
 import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "./wzorStroju";
-import { ubiorZawodnika, wierzchRezerwowego, znacznikiMeczu, zasadaZnacznika, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
-import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d } from "../ubior3d";
+import { wyjscieDruzyny, wychodziWWierzchu, fazaZdjecia, type WyjscieDruzyny } from "../../engine/generatorUbioru/wyjscie";
+import { akredytacjaOsoby, nosiAkredytacje, type RolaAkredytacji } from "../../engine/generatorUbioru/akredytacje";
+import { kamizelkaGps } from "../../engine/generatorUbioru/gps";
+import { ubiorZawodnika, wierzchRezerwowego, znacznikiMeczu, zasadaZnacznika, kolorTasmyNumeru, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
+import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, kamizelkaGps3d } from "../ubior3d";
 import { pogodaUbioruMeczu } from "./pogodaSwiatlo";
 import type { ProjektTekstura } from "./pilkarzModel";
 import { ustawMurawe } from "./zasoby/murawa";
@@ -376,7 +379,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const warunkiUb = (): WarunkiUbioru => (warUb ??= warunkiUbioru(zewn?.temp != null ? { temp: zewn.temp } : pogUb ?? (osw ? { temp: osw.temp } : undefined), organizatorUbioru(smSd.dom.naszywki.rozgrywki), `${m.dom.klubId}-${m.gosc.klubId}`, { temp: zimno ? 2 : chlodno ? 8 : 16, opad: ust.pogoda === "deszcz" ? "deszcz" : ust.pogoda === "snieg" ? "snieg" : null }));
     const ubiorPogodowy = (id: string, br: boolean, baza: string, dodatek: string, sd: "dom" | "gosc" = "dom") => {
       const z = s.zawodnicy[id], k = br ? stroje[sd].br : stroje[sd].pole;
-      const ub = ubiorZawodnika({ id, wiek: z?.wiek, dna: z?.dna, wzrost: z?.wzrost, imie: z?.imie, nazwisko: z?.nazwisko }, warunkiUb(), strojUbioru({ baza, dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza }, prodKl[sd]), br ? "bramkarz" : "pole");
+      const ub = ubiorZawodnika({ id, wiek: z?.wiek, dna: z?.dna, wzrost: z?.wzrost, imie: z?.imie, nazwisko: z?.nazwisko, numer: z?.numer, kraj: z?.kraj }, warunkiUb(), strojUbioru({ baza, dodatek, wzor: k.wzor, spodenki: k.dodatek, getry: k.baza }, prodKl[sd]), br ? "bramkarz" : "pole");
       ubiory.set(id, ub); return opcjeModeluUbioru(ub);
     };
     // stan strojów (tkaniny PBR): brud rośnie z minutą, błoto przy deszczu (więcej w niższych ligach i na łysej murawie), przemoczenie w deszczu
@@ -447,6 +450,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
         p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: numerySd[sd]?.get(id) ?? z?.numer ?? 0, nazwisko: z ? napisNaKoszulce(z, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), zawszeNapis: true }) : undefined, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd], !sliniakUZawodnika(rodzajSd[sd], z?.wiek)), ...ubiorPogodowy(id, br, k.baza, k.dodatek, sd) });
         { const bs = !sliniakUZawodnika(rodzajSd[sd], z?.wiek), pt = projektDruzyny(sd, br, id === kapitanSd[sd], bs), tR = rekawyTex.get(`${sd}|${br}|${id === kapitanSd[sd]}${bs ? "|bs" : ""}`); if (pt && tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         { const ub = ubiory.get(id); if (ub) warstwyPoUtworzeniu(p.rig, ub); }
+        { const kl = s.kluby[m[sd].klubId], org = warunkiUb().organizator; const kg = kamizelkaGps({ id, poziom: (kl?.poziom ?? 9) <= 2 || org === "UEFA" || meczKadry ? 3 : 0, scena: "mecz", bramkarz: br, szczebel: kl?.poziom, kadra: !!meczKadry, organizator: org }); if (kg.nosi) kamizelkaGps3d(p.rig, kg, ust.lekka); } // 1.19 C: GPS w meczu (wyższe ligi, UEFA, kadry)
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
         if (ust.noc) p.g.traverse((o) => (o.castShadow = false)); // w nocy cienie od masztów (cienie4) zamiast cienia z góry
         if (p.rig) p.rig.stopyIK = true; // stopy bez ślizgania w staniu i wolnym ruchu
@@ -635,6 +639,9 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     let medAkt: (typeof medycy)[number] | undefined; // służba medyczna na boisku (drużyna kontuzjowanego)
     // wyjście z tunelu (tylko na początku meczu), mur przy rzucie wolnym
     let wyjscie = m.min === 0 && !m.koniec && !studio?.bezWyjscia ? 10 : 0;
+    // 1.19 C: dresy/kurtki przy wyjściu z tunelu (silnik: generatorUbioru/wyjscie) — zdejmowane po hymnie albo przy powitaniu
+    const wyjscieUb: Partial<Record<"dom" | "gosc", WyjscieDruzyny>> = {}; const wWierzchu = new Set<string>();
+    const wyjscieDr = (sd: "dom" | "gosc") => (wyjscieUb[sd] ??= (() => { const k = stroje[sd].pole; try { return wyjscieDruzyny({ klubId: m[sd].klubId, klucz: `${m.dom.klubId}-${m.gosc.klubId}-${s.sezon}-${s.kolejka}`, kadra: !!meczKadry || !!zewn?.opis, hymn: !!opSt && opSt.plan.hymn !== "brak" }, warunkiUb(), strojUbioru({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor }, prodKl[sd])); } catch { return { wierzch: null, kto: "wszyscy" as const, zdejmuja: "przyPowitaniu" as const }; } })());
     if (wyjscie > 0) planszaBand(12); // bandy LED w barwach rozgrywek na wyjście drużyn
     // ——— spiker zawodów (engine/spiker → głos roli „spiker”): powitanie, zmiany, doliczony czas, frekwencja, komunikat o pirotechnice,
     // przerwa, koniec, wykonawcy w serii karnych; tylko przy normalnym tempie (≤ 2×), gdy na obiekcie jest nagłośnienie (oprawa szczebla) ———
@@ -910,7 +917,15 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       if (p.rig) p.rig.maniera = true;
       p.g.position.set(sd === "dom" ? -13.6 + i * 0.9 : 12.6 + i * 0.9, 0, SZ / 2 + 2.0); p.g.rotation.y = Math.PI; p.g.userData.sd = sd; p.g.userData.rolaSztabu = i ? "asystent" : "kierownik"; scena.add(p.g); sztabLawki.push(p);
     }
-    if (opSt?.plan.akredytacje) for (const p of [...sztabLawki, ...trenerzy.map((x) => x.t)]) opSt.akredytacja(p.g, p.rig?.kosci.neck_01); // UEFA, kadry: akredytacje na smyczy
+    if (opSt?.plan.akredytacje) { // UEFA, kadry: imienne akredytacje na smyczy (kto i jaka karta — silnik: generatorUbioru/akredytacje)
+      const ak = opSt.plan.akredytacje, roz = { napis: ak.napis, kolor: ak.kolor, klucz: `${s.sezon}|${ak.napis}` };
+      const osobaKarty = (sd: "dom" | "gosc", rola: RolaAkredytacji) => { const kId = m[sd].klubId, kl = s.kluby[kId];
+        if (rola === "trener") return kId === s.mojKlub && !s.karieraZawodnika ? { id: "trener-moj", nazwisko: s.trener } : { id: `trener-${kId}`, imie: kl?.trenerImie, nazwisko: kl?.trenerNazwisko };
+        const o = osobaSztabuMeczu(s, kId, rola === "kierownik" ? "kierownik" : "asystent"); return { id: o?.id ?? `sztab-${kId}-${rola}`, imie: o?.imie, nazwisko: o?.nazwisko }; };
+      for (const p of sztabLawki) { const sd = p.g.userData.sd as "dom" | "gosc", rola: RolaAkredytacji = p.g.userData.rolaSztabu === "kierownik" ? "kierownik" : "asystent"; if (nosiAkredytacje(rola, { organizator: "UEFA" })) opSt.akredytacja(p.g, p.rig?.kosci.neck_01, akredytacjaOsoby({ ...osobaKarty(sd, rola), rola }, roz)); }
+      for (const md of medycy) for (const [o, rola] of [[md.fizjo, "fizjoterapeuta"], [md.lekarz, "lekarz"]] as const) { const kId = m[md.sd].klubId, os = osobaSztabuMeczu(s, kId, rola === "lekarz" ? "lekarz" : "fizjo"); opSt.akredytacja(o.p.g, o.p.rig?.kosci.neck_01, akredytacjaOsoby({ id: os?.id ?? `${rola}-${kId}`, imie: os?.imie, nazwisko: os?.nazwisko, rola }, roz)); }
+      for (const x of trenerzy) opSt.akredytacja(x.t.g, x.t.rig?.kosci.neck_01, akredytacjaOsoby({ ...osobaKarty(x.sd, "trener"), rola: "trener" }, roz));
+    }
     if (otoP.podajacy.stojaki || otoP.rozgrzewka.trener) scena.add(rekwizytyPrzyBoisku(otoP, DL, SZ, ust.pogoda === "snieg" ? "#ff7a1a" : "#f2f2f2")); // system wielu piłek, strefa rozgrzewki
     const tabR = tablicaReczna(); let tabRT = 0, tabRP: Postac | null = null; // ręczna tabliczka zmian (kierownik drużyny) — bez sędziego technicznego
     const pokazTabR = (sd: "dom" | "gosc", a: string, b: string) => { const kp = sztabLawki.find((x) => x.g.userData.sd === sd && x.g.userData.rolaSztabu === "kierownik"); if (!kp) return; kp.g.add(tabR.obj); tabR.obj.position.set(0, 2.05, 0.2); tabR.pokaz(a, b); tabRP = kp; tabRT = 5; };
@@ -1156,7 +1171,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
     nagrLista = ukladCache.map((u) => u.id);
 
     // ——— kolejki zdarzeń (kilka kartek/zmian w jednym kroku — np. tryb „Tylko akcje”): odtwarzane po kolei ———
-    let ostKartek = m.kartki.length, ostZmian = m.zmianyLog.length, ostUraz = m.urazy.length;
+    let ostKartek = m.kartki.length, ostZmian = m.zmianyLog.length, ostUraz = m.urazy.length; let ostKoszulek = m.koszulkiZapasowe?.length ?? 0; // 1.19 C
     const kolejkaTab: (() => void)[] = [], kolejkaKartek: typeof m.kartki = [];
     // ——— animacja: każda postać dostaje animuj() dokładnie raz na klatkę (reszta — oddech w miejscu, bez „biegu w miejscu”) ———
     const animowane = new Set<Postac>();
@@ -1392,7 +1407,9 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           const kap = kapLos[sdW], ids = kap && ids0.includes(kap) ? [kap, ...ids0.filter((x) => x !== kap)] : ids0; // kapitan na czele
           ids.forEach((id, i) => {
             const p = postac(id, sdW);
-            if (wyjscie > 9.9) p.g.position.set(str * 0.7, 0, SZ / 2 + 3 + i * 1.1);
+            if (wyjscie > 9.9) { p.g.position.set(str * 0.7, 0, SZ / 2 + 3 + i * 1.1);
+              const dW = wyjscieDr(sdW); if (dW.wierzch && p.rig && !wWierzchu.has(id) && wychodziWWierzchu(dW, { id, typ: ubiory.get(id)?.typ })) { nalozWierzch(p.rig, dW.wierzch, ust.lekka); wWierzchu.add(id); } }
+            else if (wWierzchu.has(id) && fazaZdjecia(wyjscieDr(sdW), wyjscie)) { zdejmijWierzch(p.rig); wWierzchu.delete(id); } // zdejmuje przy hymnie / powitaniu
             if (fazaW < 2) {
               const cel = fazaW === 0 ? tmp.set(str * 0.7, 0, SZ / 2 - 1 - (10 - wyjscie) * 3 + i * 1.1) : tmp.set(str * (1.6 + i * 0.95), 0, 5);
               const d = idzDo(p, cel, fazaW === 0 ? 3.4 : 3.0, dt, 0);
@@ -1413,7 +1430,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         if (fazaW < 2) idzDo(sedzia, tmp.set(0, 0, fazaW === 0 ? SZ / 2 - 2 - (10 - wyjscie) * 3 : 5), 3.4, dt, 0);
         else if (los) { scenaLosowania(sedzia, null, dt); pilka.position.set(-0.35, R_PILKI, -1.5); }
         else idzDo(sedzia, tmp.set(-7, 0, 6), 5, dt, Math.PI);
-        if (wyjscie <= 0) { if (los) { losT = LOS_CZAS; losCiecie = true; } else { rozstawienie(); reakcjaTrybun("gol", true); nadajZdarzenie3D({ typ: "gwizdek", rodzaj: "start" }); } }
+        if (wyjscie <= 0) { for (const id of wWierzchu) zdejmijWierzch(postacie.get(id)?.rig); wWierzchu.clear(); if (los) { losT = LOS_CZAS; losCiecie = true; } else { rozstawienie(); reakcjaTrybun("gol", true); nadajZdarzenie3D({ typ: "gwizdek", rodzaj: "start" }); } }
       } else if (losT > 0) {
         // ——— losowanie stron w kole środkowym (reszta drużyn dobiega na pozycje) ———
         losT -= dt; emD = Math.max(emD, 0.45); emG = Math.max(emG, 0.45);
@@ -1917,6 +1934,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
             a.x -= dx * push * wa; a.z -= dz * push * wa; b.x += dx * push * wb; b.z += dz * push * wb;
           } }
         // zawodnicy, którzy zeszli z boiska (zmiana, czerwona), schodzą do ławki; nowi rezerwowi z ławki wstają
+        // 1.19 C: krwawiąca rana — zapasowa koszulka (numer bez nazwiska / z taśmy) i opatrunek; decyzja w silniku (generatorUbioru/krew)
+        while (ostKoszulek < (m.koszulkiZapasowe?.length ?? 0)) { const zk = m.koszulkiZapasowe![ostKoszulek++]; const pk = postacie.get(zk.id); if (pk?.rig) { const kz = stroje[strona.get(zk.id) ?? "dom"]; koszulkaZapasowa3d(pk.rig, { ...zk, kolorTasmy: zk.kolorTasmy ? kolorTasmyNumeru(s.zawodnicy[zk.id]?.poz === "BR" ? kz.br.baza : kz.pole.baza) : null }); opatrunek3d(pk.rig, zk.opatrunek); } }
         while (ostZmian < m.zmianyLog.length) {
           const x = m.zmianyLog[ostZmian++]; const pw = postacie.get(x.wchodzi); if (pw) wstanZLawki(pw);
           { const nrZ = ostZmian; timery.push(setTimeout(() => mowSpiker(spikerZmiana(s, m, x.klubId, x.schodzi, x.wchodzi, nrZ)), 1500 + (nrZ % 3) * 6000)); }
@@ -2331,7 +2350,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       },
       losTest: (t = 0) => { // powtórka sceny losowania od chwili t (s); kapitanowie i sędzia od razu w kole środkowym
         if (!los) return null;
-        wyjscie = 0; losT = LOS_CZAS - t; losStart = null; losCiecie = true;
+        wyjscie = 0; for (const id of wWierzchu) zdejmijWierzch(postacie.get(id)?.rig); wWierzchu.clear(); losT = LOS_CZAS - t; losStart = null; losCiecie = true;
         sedzia.g.position.copy(S_REF); for (const sd of ["dom", "gosc"] as const) { const p = postacie.get(kapLos[sd]); if (p) p.g.position.copy(S_KAP[sd]); }
         return { czas: LOS_CZAS, kapitanowie: kapLos };
       },

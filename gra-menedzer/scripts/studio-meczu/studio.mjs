@@ -82,6 +82,14 @@ async function przebieg(b, sc, wariant, wynik) {
     }
     log("  ⚠ brak przycisku:", typeof t === "string" ? t : "lokator"); return false;
   };
+  // łatka 1.19 C (pkt 4): nakładki zasłaniające scenę — samouczek „Witaj, trenerze!” (Modal), okna „Rozumiem/OK” — zamykane
+  // przed każdym krokiem; przycisk startu to kafel „Graj mecz” (tytuł + strzałka ▶ jako osobny tekst), nie napis „▶ Graj mecz”
+  const zamknijNakladki = async () => { for (let i = 0; i < 6; i++) {
+    const sam = p.getByText("Pomiń samouczek").first(); if (await sam.isVisible().catch(() => false)) { await sam.click({ timeout: 3000 }).catch(() => {}); await czekaj(400); continue; }
+    const n = p.getByText(/^(Rozumiem|Zaczynamy!)$/).last(); if (!(await n.isVisible().catch(() => false))) return; await n.click({ timeout: 3000 }).catch(() => {}); await czekaj(400); } };
+  const klikGraj = async () => { await zamknijNakladki();
+    for (const t of [p.getByRole("button", { name: /Graj mecz/ }), p.getByText("Graj mecz", { exact: true }), p.getByText("▶ Graj mecz", { exact: true })]) if (await t.first().isVisible().catch(() => false)) { if (await klik(t, { limit: 4000 })) return true; }
+    return klik("Graj mecz"); };
   const plotno = () => p.evaluate(() => { const r = [...document.querySelectorAll("canvas")].map((c) => c.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * a.height)[0]; return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; });
   // zrzut płótna: klatka pobierana w pętli meczu zaraz po renderze (window.__studio.zrzut) — pod obciążeniem zrzut strony przez
   // Playwright potrafi czekać > 30 s na wątek główny; bez uchwytu (np. przed startem sceny) — zwykły zrzut strony
@@ -107,14 +115,14 @@ async function przebieg(b, sc, wariant, wynik) {
     const klikDo = async (t, oczek, opc = {}) => { for (let i = 0; i < 4; i++) { await klik(t, opc); try { await (oczek instanceof RegExp ? p.getByText(oczek) : p.getByText(oczek, { exact: !oczek.startsWith("PKO") })).first().waitFor({ state: "visible", timeout: 20000 }); return true; } catch { /* jeszcze raz */ } } return false; };
     // liga niższa: chip „Klasa B …” (nazwa z grupą/podokręgiem) — wzorzec od początku nazwy
     const ligaRe = sc.woj ? new RegExp("^" + sc.liga) : null;
-    await klikDo("Szybki mecz", sc.woj ?? sc.liga);
+    await zamknijNakladki(); await klikDo("Szybki mecz", sc.woj ?? sc.liga);
     if (sc.woj) await klikDo(sc.woj, ligaRe, { dokladnie: true });
     await klik(ligaRe ? p.getByText(ligaRe).first() : sc.liga, { dokladnie: !sc.liga.startsWith("PKO") }); await czekaj(1500);
     if (sc.dom) { await klik(sc.dom, { dokladnie: true }); await klik(sc.gosc, { dokladnie: true }); }
     else { const kl = p.locator('[role="button"], [tabindex="0"]').filter({ hasText: "›" }).filter({ hasText: ligaRe ? new RegExp(sc.liga) : sc.liga }); await klik(kl.nth(0)); await klik(kl.nth(1)); }
-    await klik("▶ Graj mecz", { dokladnie: true, ostatni: false }); await czekaj(8000);
+    await klikGraj(); await czekaj(8000); await zamknijNakladki();
     if (await klik("Zasymuluj przedmecz", { limit: 60000 })) await czekaj(5000);
-    await klik("Rozpocznij mecz", { limit: 90000 }); await czekaj(10000);
+    await zamknijNakladki(); await klik("Rozpocznij mecz", { limit: 90000 }); await czekaj(10000); await zamknijNakladki();
     st.zrzuty.start = await zrzut("00_start");
     const r = await plotno(); if (r) { await p.mouse.click(r.x + r.w / 2, r.y + r.h / 2); await czekaj(5000); }
     await p.waitForFunction(() => !!window.__studio, null, { timeout: 120000 }).catch(() => {});

@@ -14,6 +14,9 @@ import { gwizdek, kopniecie } from "./dzwiek";
 export { CWICZENIA, type Cwiczenie } from "../../engine/treningLive";
 import type { Cwiczenie } from "../../engine/treningLive";
 import { zwolnijWidok } from "./sprzatanie";
+import { kamizelkaGps } from "../../engine/generatorUbioru/gps";
+import { poziomMonitoringu } from "../../engine/generatorTreningu/obciazenia";
+import { kamizelkaGps3d } from "../ubior3d";
 import { CZAS_ROZGRZEWKI, gestRozgrzewkiIK, gestStudia, planRozgrzewki, stanRozgrzewki, zespolRozgrzewki } from "./sedziowie3d"; // rozgrzewka zespołu sędziowskiego
 
 export interface GrupaCw { ids: string[]; kit: Kit; kitBr: Kit; strona: -1 | 1; cwiczenie: Cwiczenie }
@@ -54,10 +57,12 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
     // zawodnicy w strojach treningowych (dres z wykończeniem w barwach) i znaczniki do gierki
     const zaw: Zaw[] = [];
     const mZn = new THREE.MeshLambertMaterial({ color: 0xff8c1a });
+    const pmGps = (() => { try { return poziomMonitoringu(s); } catch { return 0 as const; } })();
     grupy.forEach((gr, gi) => gr.ids.forEach((id, i) => {
       const z = s.zawodnicy[id]; if (!z) return;
       const br = z.poz === "BR", k = br ? gr.kitBr : gr.kit;
       const p = stworzPostac({ ...wyglad3D(z), koszulka: br ? k.baza : "#262b33", dodatek: k.baza, wzor: br ? k.wzor : "rekaw", spodenki: br ? k.dodatek : "#262b33", getry: br ? k.baza : k.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko, seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true });
+      { const kg = kamizelkaGps({ id, poziom: pmGps, scena: "trening", bramkarz: br }); if (kg.nosi) kamizelkaGps3d(p.rig, kg); } // 1.19 C: moduł GPS pod koszulką treningową
       const zn = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.52, 0.36), mZn); zn.position.y = 0.33; zn.visible = false; p.tulow.add(zn);
       p.g.position.set(gr.strona * (8 + i * 1.2), 0, SZ / 2 - 2); scena.add(p.g);
       zaw.push({ id, p, br, cel: new THREE.Vector3(), bieg: 6, znacznik: zn, grupa: gi, i, cien: p.g.children.find((c) => (c as THREE.Mesh).geometry instanceof THREE.CircleGeometry) as THREE.Mesh | undefined });
