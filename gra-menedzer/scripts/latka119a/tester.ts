@@ -164,12 +164,13 @@ function czescD() {
   console.log("\nD. (35) Start aplikacji — mniej pracy przed menu");
   const app = czytaj("App.tsx");
   const statyczne = [...app.matchAll(/^import \{[^}]*\} from "\.\/src\/ui\/(\w+)";/gm)].map((m) => m[1]);
-  for (const ekran of ["Pulpit", "Sklad", "Tabela", "Terminarz", "Transfery", "NowaGra", "WczytajGre", "Wyzwania"])
+  for (const ekran of ["NowaGra", "WczytajGre", "Wyzwania"]) ok(statyczne.includes(ekran), `okno menu ${ekran} w paczce startowej — przycisk menu reaguje od razu (bez pobierania kodu)`);
+  for (const ekran of ["Pulpit", "Sklad", "Tabela", "Terminarz", "Transfery"])
     ok(!statyczne.includes(ekran) && app.includes(`leniwy<PropsEkranu<typeof ${ekran}T>>(() => import("./src/ui/${ekran}")`), `ekran ${ekran} ładowany leniwie (nie w paczce startowej)`);
-  ok(/EKRANY_W_TLE/.test(app) && /e\.wczytaj\(\)/.test(app), "leniwe ekrany pobierane w tle po pokazaniu menu (pierwsze dotknięcie bez czekania)");
+  ok(/EKRANY_W_TLE/.test(app) && /e\.wczytaj\(\)/.test(app) && /if \(ekran !== "gra"\) return;\n\s+let stop = false;/.test(app), "zakładki kariery dociągane w tle dopiero po wejściu do gry (w menu wątek wolny dla dotyku)");
   const g = execFileSync("node", ["scripts/paczka/graf.mjs", "--top", "1"], { cwd: GRA, encoding: "utf8" }); const mb = +(g.match(/startowej: \d+ plików, ([\d.]+) MB/)?.[1] ?? 99);
   console.log(`  źródła w paczce startowej: ${mb} MB (przed 1.19: 26,44 MB)`);
-  ok(mb < 21, "paczka startowa mniejsza o ponad 5 MB źródeł");
+  ok(mb < 21, "paczka startowa mniejsza o ponad 5 MB źródeł (graf importów)");
   ok(/__dzStart/.test(app) || /__dzStart/.test(czytaj("scripts/build-strona.mjs")), "znaczniki czasu startu (window.__dzStart) do pomiaru");
 }
 

@@ -13,7 +13,7 @@ import { MenuGlowne } from "./src/ui/MenuGlowne";
 import { TerazGra } from "./src/ui/Odtwarzacz";
 import { startMuzyki } from "./src/ui/muzyka";
 import type { SzybkiMecz as SzybkiMeczT } from "./src/ui/SzybkiMecz";
-import type { Wyzwania as WyzwaniaT } from "./src/ui/Wyzwania";
+import { Wyzwania } from "./src/ui/Wyzwania";
 import { koloryMotywu, M, motywKlubu, paletaKlubu, zastosujMotyw } from "./src/ui/motyw";
 import { BelkaEkranu } from "./src/ui/ds/naglowki";
 import { KurtynaPrzejsc, MOTYW_GRY, przejdz, PrzejscieZakladki, type MotywPrzejscia } from "./src/ui/ds/przejscia";
@@ -31,14 +31,14 @@ import { czyKarieraZawodnika } from "./src/engine/karieraZawodnika/wspolne";
 import type { KarieraZawodnika as KarieraZawodnikaT } from "./src/ui/zawodnik/KarieraZawodnika";
 import type { KreatorZawodnika as KreatorZawodnikaT } from "./src/ui/zawodnik/KreatorZawodnika";
 import { PodtytulGry } from "./src/ui/menu/PodtytulGry";
-import type { NowaGra as NowaGraT } from "./src/ui/NowaGra";
+import { NowaGra } from "./src/ui/NowaGra";
 import type { Pulpit as PulpitT } from "./src/ui/Pulpit";
 import type { Sklad as SkladT } from "./src/ui/Sklad";
 import { web, CZCIONKA, cien, K, st } from "./src/ui/styl";
 import type { Tabela as TabelaT } from "./src/ui/Tabela";
 import type { Terminarz as TerminarzT } from "./src/ui/Terminarz";
 import type { Transfery as TransferyT } from "./src/ui/Transfery";
-import type { WczytajGre as WczytajGreT } from "./src/ui/WczytajGre";
+import { WczytajGre } from "./src/ui/WczytajGre";
 import type { Wiecej as WiecejT } from "./src/ui/Wiecej";
 import { usunZapis, wczytaj, wczytajDaneGry, zapisz } from "./src/ui/zapis";
 import { podlaczPomiar } from "./src/ui/pomiarWydajnosci";
@@ -73,18 +73,17 @@ const SzybkiMecz = leniwy<PropsEkranu<typeof SzybkiMeczT>>(() => import("./src/u
 // 2.0.0: kariera zawodnika (kreator i ekran kariery) — osobne części JS, pobierane dopiero po wyborze trybu
 const KreatorZawodnika = leniwy<PropsEkranu<typeof KreatorZawodnikaT>>(() => import("./src/ui/zawodnik/KreatorZawodnika").then((m) => m.KreatorZawodnika), { zastepczy: WczytywanieEkranu });
 const KarieraZawodnika = leniwy<PropsEkranu<typeof KarieraZawodnikaT>>(() => import("./src/ui/zawodnik/KarieraZawodnika").then((m) => m.KarieraZawodnika), { zastepczy: WczytywanieEkranu });
-// 1.19 (start na iPhonie): ekrany kariery i okna menu (nowa gra, wczytywanie, wyzwania) też osobno — menu główne nie czeka na
-// ich kod. Pobierają się w tle chwilę po pokazaniu menu (EKRANY_W_TLE), więc pierwsze dotknięcie przycisku jest natychmiastowe.
-const NowaGra = leniwy<PropsEkranu<typeof NowaGraT>>(() => import("./src/ui/NowaGra").then((m) => m.NowaGra), { zastepczy: WczytywanieEkranu });
-const WczytajGre = leniwy<PropsEkranu<typeof WczytajGreT>>(() => import("./src/ui/WczytajGre").then((m) => m.WczytajGre), { zastepczy: WczytywanieEkranu });
-const Wyzwania = leniwy<PropsEkranu<typeof WyzwaniaT>>(() => import("./src/ui/Wyzwania").then((m) => m.Wyzwania), { zastepczy: WczytywanieEkranu });
+// 1.19 (start na iPhonie): ekrany kariery (Pulpit, Skład, Tabela, Terminarz, Transfery) też osobno — menu główne nie czeka na
+// ich kod (ok. 2 MB JS mniej przed menu). Okna menu (nowa gra, wczytywanie, wyzwania) zostają w paczce startowej, żeby przyciski
+// menu reagowały od razu; kod kariery wczytuje się przy wejściu do gry, pozostałe zakładki chwilę później w tle (EKRANY_W_TLE).
 const Pulpit = leniwy<PropsEkranu<typeof PulpitT>>(() => import("./src/ui/Pulpit").then((m) => m.Pulpit), { zastepczy: WczytywanieEkranu });
 const Sklad = leniwy<PropsEkranu<typeof SkladT>>(() => import("./src/ui/Sklad").then((m) => m.Sklad), { zastepczy: WczytywanieEkranu });
 const Tabela = leniwy<PropsEkranu<typeof TabelaT>>(() => import("./src/ui/Tabela").then((m) => m.Tabela), { zastepczy: WczytywanieEkranu });
 const Terminarz = leniwy<PropsEkranu<typeof TerminarzT>>(() => import("./src/ui/Terminarz").then((m) => m.Terminarz), { zastepczy: WczytywanieEkranu });
 const Transfery = leniwy<PropsEkranu<typeof TransferyT>>(() => import("./src/ui/Transfery").then((m) => m.Transfery), { zastepczy: WczytywanieEkranu });
-/** Kolejność pobierania w tle po pokazaniu menu: najpierw to, co gracz dotyka najczęściej (Kontynuuj → Pulpit). */
-const EKRANY_W_TLE = [Pulpit, NowaGra, WczytajGre, Sklad, Tabela, Terminarz, Transfery, Wyzwania];
+/** Zakładki kariery dociągane w tle po wejściu do gry (Pulpit wczytuje się od razu — jest pierwszym ekranem). W menu nic się
+ *  nie doczytuje: praca w tle zajęłaby wątek akurat wtedy, gdy gracz dotyka „Kontynuuj” albo „Nowa kariera”. */
+const EKRANY_W_TLE = [Pulpit, Sklad, Tabela, Terminarz, Transfery];
 /** Wznowienie po ubiciu karty: kariera zawodnika zapamiętuje „zakładkę” z prefiksem kz: (src/ui/stabilnosc/wznowienie.ts). */
 const ZAKLADKA_KZ = "kz:zawodnik";
 
@@ -204,13 +203,14 @@ function AppGry() {
   // gdzie jest gracz — do wznowienia po ubiciu karty; wyjście do menu / nowa gra = świadome opuszczenie kariery
   useEffect(() => { if (Platform.OS === "web" && ekran === "gra" && stan) zapamietajKariere(zakladka); }, [ekran, zakladka, !!stan]);
   useEffect(() => { if (Platform.OS === "web" && ekran === "zawodnik" && stanKZ) zapamietajKariere(ZAKLADKA_KZ); }, [ekran, !!stanKZ]);
-  // 1.19: ekrany menu i kariery w tle, po jednym, gdy menu już stoi (najpierw klikalne menu, potem reszta kodu)
+  // 1.19: znacznik czasu startu (pomiar: scripts/latka119a/start.mjs) i zakładki kariery w tle po wejściu do gry
+  useEffect(() => { if (typeof window !== "undefined") { const w = window as unknown as { __dzStart?: Record<string, number> }; (w.__dzStart ??= {}).menu ??= typeof performance !== "undefined" ? Math.round(performance.now()) : 0; } }, []);
   useEffect(() => {
+    if (ekran !== "gra") return;
     let stop = false;
-    const t = setTimeout(async () => { for (const e of EKRANY_W_TLE) { if (stop) return; await e.wczytaj().catch(() => { /* offline: przy otwarciu */ }); await new Promise((ok) => setTimeout(ok, 60)); } }, 1200);
-    if (typeof window !== "undefined") { const w = window as unknown as { __dzStart?: Record<string, number> }; (w.__dzStart ??= {}).menu ??= typeof performance !== "undefined" ? Math.round(performance.now()) : 0; }
+    const t = setTimeout(async () => { for (const e of EKRANY_W_TLE) { if (stop) return; await e.wczytaj().catch(() => { /* offline: przy otwarciu */ }); await new Promise((ok) => setTimeout(ok, 120)); } }, 1500);
     return () => { stop = true; clearTimeout(t); };
-  }, []);
+  }, [ekran === "gra"]);
   // część „Więcej” w tle po wejściu do kariery (bez czekania przy pierwszym otwarciu zakładki)
   useEffect(() => { if (ekran !== "gra") return; const t = setTimeout(() => { Wiecej.wczytaj().catch(() => { /* offline: wczyta się przy otwarciu */ }); }, 6000); return () => clearTimeout(t); }, [ekran === "gra"]);
   // wyjście z kariery do menu: oczekujący autozapis od razu (menu pokazuje „Kontynuuj” z aktualnym stanem)
