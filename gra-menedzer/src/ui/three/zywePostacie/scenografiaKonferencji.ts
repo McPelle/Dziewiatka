@@ -11,6 +11,7 @@
 //    jarzeniówka; pyta jeden człowiek z lokalnego portalu, nagrywa telefonem, obok siedzi prezes.
 // Plan jest czysty i deterministyczny (szczebel + ziarno klubu); budowa THREE — `budujScenografie`.
 import * as THREE from "three";
+import { tynk } from "./teksturyWnetrz";
 
 export type RodzajSali = "salaPrasowa" | "salaKlubowa" | "swietlica" | "szatnia" | "barak";
 export interface PlanScenografii {
@@ -69,8 +70,11 @@ export function budujScenografie(scena: THREE.Scene, plan: PlanScenografii, o: {
   const kolSciany = plan.rodzaj === "salaPrasowa" ? 0x3a3f48 : plan.rodzaj === "salaKlubowa" ? 0x50565f : plan.rodzaj === "swietlica" ? 0xcfc6b4 : plan.rodzaj === "szatnia" ? 0xdfe3e6 : 0xa3825c;
   const boaz = plan.rodzaj === "barak" ? plotno(512, 256, (g) => { for (let x = 0; x < 512; x += 32) { g.fillStyle = x % 64 ? "#a17c52" : "#94704a"; g.fillRect(x, 0, 32, 256); g.fillStyle = "rgba(0,0,0,0.25)"; g.fillRect(x, 0, 2, 256); } }) : null;
   if (boaz) { boaz.wrapS = THREE.RepeatWrapping; boaz.repeat.set(6, 1); }
-  const sciana = new THREE.Mesh(new THREE.PlaneGeometry(30, 8), mat({ color: boaz ? 0xffffff : kolSciany, map: boaz ?? undefined, roughness: 1 })); sciana.position.set(0, 4 + podloga, -3.2); scena.add(sciana);
-  if (plan.rodzaj !== "salaPrasowa") for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), mat({ color: boaz ? 0xffffff : kolSciany, map: boaz ?? undefined, roughness: 1 })); b.position.set(s * (plan.rodzaj === "barak" ? 3.4 : 4.6), 4 + podloga, 1.5); b.rotation.y = -s * Math.PI / 2; scena.add(b); }
+  // P6: tynk z ziarnem, smugami i listwą zamiast płaskiego koloru (sale, świetlica, szatnia)
+  const tynkS = boaz ? null : tynk(kolSciany, false, 5); if (tynkS) tynkS.repeat.set(6, 1);
+  const tynkB = boaz ? null : tynk(kolSciany, true, 9);
+  const sciana = new THREE.Mesh(new THREE.PlaneGeometry(30, 8), mat({ color: boaz || tynkS ? 0xffffff : kolSciany, map: boaz ?? tynkS ?? undefined, roughness: 1 })); sciana.position.set(0, 4 + podloga, -3.2); scena.add(sciana);
+  if (plan.rodzaj !== "salaPrasowa") for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(10, 8), mat({ color: boaz || tynkB ? 0xffffff : kolSciany, map: boaz ?? tynkB ?? undefined, roughness: 1 })); b.position.set(s * (plan.rodzaj === "barak" ? 3.4 : 4.6), 4 + podloga, 1.5); b.rotation.y = -s * Math.PI / 2; scena.add(b); }
   // TŁO ZA TRENEREM
   if (plan.tlo === "scianka" && o.tekstScianki) { const sc = new THREE.Mesh(new THREE.PlaneGeometry(plan.bandaLed ? 7.2 : 6, 3.6), mat({ map: o.tekstScianki, roughness: 0.6 })); sc.position.set(0, 2.2, -3.0); scena.add(sc); }
   if (plan.tlo === "rollupy") for (const [x, i] of [[-1.9, 0], [1.9, 1]] as const) {

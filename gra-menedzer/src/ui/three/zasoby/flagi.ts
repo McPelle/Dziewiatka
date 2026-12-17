@@ -19,7 +19,8 @@ export interface Rekwizyty { obiekt: THREE.InstancedMesh; /** wołać co klatkę
  * @param obroty kąt Y (rad) każdej instancji; brak = przodem do środka boiska
  * @param rodzaj "drzewce" (1,6 × 1,6 m sprite, łopocze) albo "plot" (3 × 1,5 m, nieruchoma, lekko się kołysze)
  */
-export function rekwizytyKibicow(o: { pozycje: ArrayLike<number>; obroty?: ArrayLike<number>; kolory: [string, string]; rodzaj: "drzewce" | "plot"; ziarno?: number; skala?: number }): Rekwizyty {
+export function rekwizytyKibicow(o: { pozycje: ArrayLike<number>; obroty?: ArrayLike<number>; kolory: [string, string]; rodzaj: "drzewce" | "plot"; ziarno?: number; skala?: number;
+  /** P6: prawdziwa flaga państwa (flagaKraju3d) — kolor z flagi, cień i fałdy z atlasu masek; brak — dwie barwy `kolory` */ flaga?: THREE.Texture | null }): Rekwizyty {
   const n = Math.floor(o.pozycje.length / 3), r = los(o.ziarno ?? 1), plot = o.rodzaj === "plot";
   const s = o.skala ?? 1, sx = (plot ? 3 : 1.6) * s, sy = (plot ? 1.5 : 1.6) * s;
   const geo = new THREE.PlaneGeometry(sx, sy); geo.translate(plot ? 0 : sx * 0.38, sy / 2 - (plot ? 0.25 : 0), 0);
@@ -28,13 +29,14 @@ export function rekwizytyKibicow(o: { pozycje: ArrayLike<number>; obroty?: Array
   geo.setAttribute("aWar", new THREE.InstancedBufferAttribute(war, 1));
   geo.setAttribute("aFaza", new THREE.InstancedBufferAttribute(faza, 1));
   geo.setAttribute("aTempo", new THREE.InstancedBufferAttribute(tempo, 1));
-  const uCzas = { value: 0 }, uK1 = { value: new THREE.Color(o.kolory[0]) }, uK2 = { value: new THREE.Color(o.kolory[1]) };
+  const uCzas = { value: 0 }, uK1 = { value: new THREE.Color(o.kolory[0]) }, uK2 = { value: new THREE.Color(o.kolory[1]) }, flaga = o.flaga ?? null, uFlaga = { value: flaga };
   // Lambert: tani (telefony) i nie podlega uproscMaterialy (tryb lekki zamienia tylko MeshStandardMaterial)
   const m = new THREE.MeshLambertMaterial({ map: atlas(), side: THREE.DoubleSide, alphaTest: 0.45 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uCzas = uCzas; sh.uniforms.uK1 = uK1; sh.uniforms.uK2 = uK2;
+    sh.uniforms.uCzas = uCzas; sh.uniforms.uK1 = uK1; sh.uniforms.uK2 = uK2; if (flaga) sh.uniforms.uFlaga = uFlaga;
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute float aWar; attribute float aFaza; attribute float aTempo; uniform float uCzas;")
+      .replace("#include <common>", "#include <common>\nattribute float aWar; attribute float aFaza; attribute float aTempo; uniform float uCzas;" + (flaga ? " varying vec2 vFlUv;" : ""))
+      .replace("#include <uv_vertex>", flaga ? "#include <uv_vertex>\nvFlUv = uv;" : "#include <uv_vertex>")
       .replace("#include <uv_vertex>", plot
         // płot: 4 kolumny × 2 wiersze po 256×128 w dolnej połowie atlasu
         ? `#include <uv_vertex>\nvMapUv = vec2((vMapUv.x + mod(aWar, 4.0)) / 4.0, (vMapUv.y + 1.0 - floor(aWar / 4.0)) / 4.0);`
@@ -44,13 +46,16 @@ export function rekwizytyKibicow(o: { pozycje: ArrayLike<number>; obroty?: Array
         ? "#include <begin_vertex>\ntransformed.z += sin(uCzas * 1.3 * aTempo + aFaza * 2.0 + position.x * 1.7) * 0.04 * (1.0 - uv.y);"
         : "#include <begin_vertex>\ntransformed.x += sin(uCzas * 2.1 * aTempo + aFaza) * 0.12 * uv.y; transformed.z += cos(uCzas * 1.7 * aTempo + aFaza) * 0.06 * uv.y; // kibic macha drzewcem");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform vec3 uK1; uniform vec3 uK2;")
+      .replace("#include <common>", "#include <common>\nuniform vec3 uK1; uniform vec3 uK2;" + (flaga ? " uniform sampler2D uFlaga; varying vec2 vFlUv;" : ""))
       .replace("#include <map_fragment>", `vec4 fm = texture2D(map, vMapUv);
 float neutral = clamp(1.0 - fm.g - fm.b, 0.0, 1.0);
-diffuseColor.rgb = (uK1 * fm.g + uK2 * fm.b + vec3(0.45) * neutral) * fm.r * 1.25;
+${flaga
+    // flaga państwa: płat w klatce atlasu: u 0,13–0,79, v 0,375–0,92; kolor z tekstury flagi (sRGB → liniowo), cień tkaniny z atlasu
+    ? "vec3 fk = texture2D(uFlaga, vec2(clamp((vFlUv.x - 0.13) / 0.66, 0.0, 1.0), clamp((vFlUv.y - 0.375) / 0.545, 0.0, 1.0))).rgb; fk = pow(fk, vec3(2.2));\ndiffuseColor.rgb = (fk * (fm.g + fm.b) + vec3(0.45) * neutral) * fm.r * 1.25;"
+    : "diffuseColor.rgb = (uK1 * fm.g + uK2 * fm.b + vec3(0.45) * neutral) * fm.r * 1.25;"}
 diffuseColor.a *= fm.a;`);
   };
-  m.customProgramCacheKey = () => "flagi-" + o.rodzaj;
+  m.customProgramCacheKey = () => "flagi-" + o.rodzaj + (flaga ? "-kraj" : "");
   const im = new THREE.InstancedMesh(geo, m, n);
   const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), jed = new THREE.Vector3(1, 1, 1), osY = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < n; i++) {

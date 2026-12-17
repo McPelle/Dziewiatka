@@ -10,6 +10,7 @@ import type { StanGry, WpisNagrody, WpisTrofeum, Zawodnik } from "../engine/type
 import { zl } from "./format";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { Medal3D, Trofeum3D } from "./obraz3d/Przedmiot3D";
 
 const IKONA: Record<string, string> = { puchar: "🏆", statuetka: "🗿", patera: "🍽", medale: "🎖", tytul: "📜", voucher: "🎟" };
 const MEDAL: Record<string, string> = { zloty: "🥇", srebrny: "🥈", brazowy: "🥉" };
@@ -38,7 +39,7 @@ export function ListaTrofeow({ trofea, pusty = "Gablota czeka na pierwsze trofeu
           <Text style={[st.maly, { fontWeight: "800", color: M.akcent }]}>{sezonNagrody(sz)}</Text>
           {trofea.filter((t) => t.sezon === sz).map((t, i) => (
             <View key={i} style={{ flexDirection: "row", gap: 8, paddingVertical: 3 }}>
-              <Text style={{ fontSize: 18, width: 24 }}>{ikonaTrofeum(t)}</Text>
+              <Trofeum3D t={t} rozmiar={24} zapas={ikonaTrofeum(t)} />
               <View style={{ flex: 1 }}>
                 <Text style={[st.tekst, { fontSize: 13.5, fontWeight: "700" }]}>{t.nazwa}{t.juniorzy ? " (juniorzy)" : ""}</Text>
                 <Text style={[st.maly, { fontSize: 11 }]}>
@@ -60,7 +61,7 @@ export function ListaNagrod({ nagrody, pusty = "Brak wyróżnień.", pokazKto = 
     <View>
       {[...nagrody].reverse().map((n, i) => (
         <View key={i} style={{ flexDirection: "row", gap: 8, paddingVertical: 4, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }}>
-          <Text style={{ fontSize: 16, width: 22 }}>{n.kod.startsWith("medal-") ? MEDAL[n.kod.slice(6)] ?? "🎖" : n.miesiac ? "📅" : n.kod.startsWith("pn-") ? "🗞" : n.kod.includes("plebiscyt") ? "🗳" : n.kod.includes("krol") ? "👟" : "🏅"}</Text>
+          {n.kod.startsWith("medal-") && MEDAL[n.kod.slice(6)] ? <Medal3D medal={n.kod.slice(6) as "zloty" | "srebrny" | "brazowy"} rozmiar={22} zapas={MEDAL[n.kod.slice(6)]} /> : <Text style={{ fontSize: 16, width: 22 }}>{n.kod.startsWith("medal-") ? MEDAL[n.kod.slice(6)] ?? "🎖" : n.miesiac ? "📅" : n.kod.startsWith("pn-") ? "🗞" : n.kod.includes("plebiscyt") ? "🗳" : n.kod.includes("krol") ? "👟" : "🏅"}</Text>}
           <View style={{ flex: 1 }}>
             <Text style={[st.tekst, { fontSize: 13, fontWeight: "700" }]}>{n.nazwa}</Text>
             <Text style={[st.maly, { fontSize: 11 }]}>{n.miesiac ? `${n.miesiac} · ` : `${sezonNagrody(n.sezon)} · `}{pokazKto && n.kto ? `${n.kto} · ` : ""}{n.klub ?? ""}{n.opis ? ` · ${n.opis}` : ""}</Text>

@@ -8,6 +8,7 @@ import { HerbGenerowany } from "./HerbGen";
 import { kluczHerbu, nazwaPierwszejDruzyny } from "./herbKlucz";
 import type { Klub } from "../engine/types";
 import { uriZasobu } from "./uriZasobu";
+import { Herb3D, PROG_HERBU_3D } from "./obraz3d/Przedmiot3D";
 
 /** Obraz herbu klubu (uri) — do tekstur 3D (herb wtopiony w tkaninę stroju). */
 export function uriHerbu(klub: Pick<Klub, "nazwa" | "herb" | "herbWlasny">): string | null {
@@ -31,7 +32,10 @@ export function Herb({ klub, rozmiar = 28, bezPoswiaty }: { klub: Klub; rozmiar?
     return (
       // na webie box-shadow rysował jasny kwadrat wokół pola herbu — tam poświata idzie po kształcie (drop-shadow wg kanału alfa)
       <View style={[{ width: rozmiar, height: rozmiar, alignItems: "center", justifyContent: "center" }, bezPoswiaty ? null : Platform.OS === "web" ? ({ filter: "drop-shadow(0 0 1.5px rgba(255,255,255,0.45))" } as object) : { shadowColor: "#ffffff", shadowOpacity: 0.55, shadowRadius: 3, shadowOffset: { width: 0, height: 0 } }]}>
-        <HerbObraz key={klucz} zrodlo={zrodlo} rozmiar={rozmiar} />
+        {rozmiar >= PROG_HERBU_3D && uriZasobu(zrodlo)
+          // duże herby (nagłówki, karty meczu, klub) — emaliowana odznaka 3D (obraz z 3D raz, potem z pamięci); do tego czasu i bez 3D herb 2D
+          ? <Herb3D uri={uriZasobu(zrodlo)!} kolor={barwyKlubu(nazwaPierwszejDruzyny(klub.nazwa) ?? klub.nazwa)[0]} rozmiar={rozmiar}><HerbObraz key={klucz} zrodlo={zrodlo} rozmiar={rozmiar} /></Herb3D>
+          : <HerbObraz key={klucz} zrodlo={zrodlo} rozmiar={rozmiar} />}
       </View>
     );
   }

@@ -9,6 +9,7 @@ import type { SiatkaSpec } from "../../../engine/osrodek/siatki";
 import { lekkaGrafika } from "../Stadion3DWidok";
 import { zwolnijWidok } from "../sprzatanie";
 import { st } from "../../styl";
+import { podepnijDiagnostyke } from "../renderer/utworzRenderer";
 
 export function PodgladSiatki3D({ spec, wysokosc }: { spec: SiatkaSpec; wysokosc?: number }) {
   const host = useRef<any>(null); const [awaria, setAwaria] = useState(false);
@@ -17,6 +18,7 @@ export function PodgladSiatki3D({ spec, wysokosc }: { spec: SiatkaSpec; wysokosc
     const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined") return;
     const lekka = lekkaGrafika(); let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setAwaria(true); return; }
+    podepnijDiagnostyke(renderer, "siatka");
     const W = () => el.clientWidth || 340, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1.25 : 2)); renderer.setSize(W(), H()); renderer.toneMapping = THREE.ACESFilmicToneMapping;
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" }); el.appendChild(renderer.domElement);

@@ -16,6 +16,7 @@ import { wysokoscKameryOrbity, zbudujStadion } from "./stadion3d";
 import { planPogodySwiatla, swiatloMenu } from "./pogodaSwiatlo";
 import { dataGry } from "../../engine/extranet";
 import { ziarnoPogody } from "../../engine/generatorPogody";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 const lekkaGrafikaV2 = () => typeof window !== "undefined" && window.localStorage?.getItem("dz_lekka") === "1";
 const grafika3DV2 = () => typeof window !== "undefined" && !!window.WebGLRenderingContext && window.localStorage?.getItem("dz_3d") !== "0";
@@ -28,6 +29,7 @@ function Stadion3DV2({ s, klub, tlo, wysokosc, noc }: { s: StanGry | null; klub:
     const lekka = lekkaGrafikaV2();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { return; }
+    podepnijDiagnostyke(renderer, "menu-stadion");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 240;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : tlo ? 1.5 : 2)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = false; // tło menu: bez cieni — błyskawiczne przygotowanie grafiki na iPhonie renderer.toneMapping = THREE.ACESFilmicToneMapping;

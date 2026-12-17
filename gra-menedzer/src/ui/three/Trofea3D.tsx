@@ -18,6 +18,7 @@ import { reakcjaTrybun, startDzwieku } from "./dzwiek";
 import { mow } from "./glos";
 import { zwolnijWidok } from "./sprzatanie";
 import { kompilujWTle } from "../stabilnosc/kompilacja";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 /** Trofeum z Blendera przeskalowane do gabloty (puchary w gablocie ok. 0,6 m). */
 function zBlendera(t: Trofeum, skala: number): THREE.Object3D | null { const o = trofeum(t); if (!o) return null; o.scale.setScalar(skala); return o; }
@@ -65,6 +66,7 @@ const krotko = (t: WpisTrofeum) => `${t.kod === "pp-zdobywca" ? "Puchar Polski" 
 function uruchomScene(el: HTMLElement, buduj: (scena: THREE.Scene, cam: THREE.PerspectiveCamera) => (t: number, dt: number) => void, bloom: number) {
   const lekka = lekkaGrafika();
   const renderer = new THREE.WebGLRenderer({ antialias: !lekka });
+  podepnijDiagnostyke(renderer, "trofea");
   const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H()); renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = !lekka;

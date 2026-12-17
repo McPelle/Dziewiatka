@@ -15,22 +15,32 @@
     "niebieski": "#5aa9ff",
     "naZlocie": "#1d1405",
     "murawa": "#0c5230",
-    "murawaCien": "#083f24"
+    "murawaCien": "#083f24",
+    "zlotoLinia": "rgba(255,206,71,0.55)",
+    "medalion": "#0b1422"
   },
   "gradienty": {
     "tlo": "radial-gradient(120% 70% at 50% -10%, #17324d 0%, #0a1422 45%, #05080e 100%)",
     "karta": "linear-gradient(160deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 40%, rgba(10,16,26,0.35) 100%)",
     "zloto": "linear-gradient(180deg, #fff0a6 0%, #ffd54a 28%, #f2b322 62%, #d6930f 100%)",
     "szklo": "linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0.18) 100%)",
-    "ciemny": "linear-gradient(180deg, #1b2d44 0%, #111d2e 100%)"
+    "ciemny": "linear-gradient(180deg, #1b2d44 0%, #111d2e 100%)",
+    "naglowek": "linear-gradient(100deg, rgba(7,12,20,0.98) 0%, rgba(7,12,20,0.96) 52%, rgba(7,12,20,0.74) 74%, rgba(7,12,20,0.42) 100%), linear-gradient(0deg, rgba(5,8,14,0.6) 0%, rgba(5,8,14,0) 50%)",
+    "medalion": "radial-gradient(circle at 50% 35%, #22344d 0%, #0e1828 62%, #070c14 100%)"
   },
   "cienie": {
     "karta": "0 14px 28px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.35)",
     "przycisk": "0 5px 0 #9c6a07, 0 12px 20px rgba(0,0,0,0.45), inset 0 2px 0 rgba(255,255,255,0.75), inset 0 -2px 0 rgba(0,0,0,0.18)",
     "maly": "0 3px 0 rgba(0,0,0,0.45), 0 6px 12px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)",
-    "pasek": "inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06)"
+    "pasek": "inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.06)",
+    "medalion": "0 0 0 1.5px rgba(255,206,71,0.75), 0 0 0 3px rgba(7,12,20,0.9), 0 6px 14px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.18)",
+    "naglowek": "0 1px 0 rgba(255,206,71,0.55), 0 8px 18px rgba(0,0,0,0.45)"
   },
   "przyciskBrzeg": "#b47a08",
-  "zaokraglenia": { "karta": 16, "przycisk": 14, "maly": 12 },
+  "zaokraglenia": {
+    "karta": 16,
+    "przycisk": 14,
+    "maly": 12
+  },
   "czcionka": "\"SF Pro Display\", \"Segoe UI\", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif"
 }

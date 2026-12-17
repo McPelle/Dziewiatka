@@ -1,7 +1,8 @@
 import { ProfilZawodnika } from "./ProfilZawodnika";
-import { wiekTreneraGracza } from "./wiekOsoby";
+import { wiekTreneraGracza, dnaTreneraGracza } from "./wiekOsoby";
 import { grafika3D } from "./leniwe/grafika";
 import { Osrodek3D, Stadion3DWidok } from "./leniwe/trojwymiar";
+import { LegendaMiniMiasta } from "./miniMiasto/LegendaMiniMiasta";
 import { LegendaOsrodka } from "./osrodek/LegendaOsrodka"; // 3D ładowane przy pierwszym użyciu
 import { Extranet } from "./Extranet";
 import { Ikona, TekstZIkona } from "./Ikona";
@@ -159,7 +160,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
               <View style={{ marginTop: 14 }}>
                 <Text style={st.naglowek}>👔 Trener</Text>
                 <View style={[st.wiersz, { gap: 12, marginTop: 4 }]}>
-                  <TwarzSztabu s={s} klubId={klub.id} osobaId={moj ? "trener-moj" : `trener:${klub.id}`} seed={moj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} realna={!moj && !!klub.trenerReal} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} rola="trener" wiek={moj ? wiekTreneraGracza(s) : klub.trenerWiek} dna={moj ? (s.trenerDna ?? dnaOsoby("trener", s.trenerSeed ?? s.trener ?? "Trener")) : dnaTreneraKlubu(s, klub.id)} />
+                  <TwarzSztabu s={s} klubId={klub.id} osobaId={moj ? "trener-moj" : `trener:${klub.id}`} seed={moj ? (s.trenerSeed ?? s.trener ?? "Trener") : trenerKlubu(klub)} realna={!moj && !!klub.trenerReal} rozmiar={48} zdjecie={moj ? s.trenerZdjecie : undefined} rola="trener" wiek={moj ? wiekTreneraGracza(s) : klub.trenerWiek} dna={moj ? dnaTreneraGracza(s) : dnaTreneraKlubu(s, klub.id)} />
                   <View style={{ flex: 1 }}>
                     <Text style={[st.tekst, { fontSize: 15, fontWeight: "700" }]}>{moj ? `${s.trener} (Ty)` : trenerKlubu(klub)}</Text>
                     <Text style={st.maly}>
@@ -273,6 +274,7 @@ export function WidokKlubu({ s, klubId, onClose, odswiez, onZawodnik }: { s: Sta
                     </View>
                   )}
                 {Platform.OS === "web" && grafika3D() && <Pressable onPress={() => setWidok3D(!widok3D)} style={{ marginTop: 6 }}><Text style={[st.maly, { color: M.akcent }]}>{widok3D ? "🗺 Pokaż plan 2D (z góry)" : "🏟 Pokaż stadion w 3D (obracaj palcem)"}</Text></Pressable>}
+                {moj && <LegendaMiniMiasta klub={klub} />}
               </View>
 
               <View style={{ marginTop: 18 }}>

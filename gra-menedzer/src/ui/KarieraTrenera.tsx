@@ -1,5 +1,5 @@
 import { wojKlubu } from "../engine/regiony";
-import { wiekTreneraGracza } from "./wiekOsoby";
+import { wiekTreneraGracza, dnaTreneraGracza } from "./wiekOsoby";
 import { Gablota3D } from "./three/Trofea3D";
 import { odm } from "../engine/losuj";
 import { grafika3D } from "./three/Stadion3DWidok";
@@ -79,7 +79,7 @@ export function KarieraTrenera({ s, widoczny, onClose, odswiez }: { s: StanGry; 
                 {r.krol && <Text style={st.maly}>Najlepszy strzelec za Twojej kadencji: {r.krol[0]} — {odm(r.krol[1], "gol", "gole", "goli")}</Text>}
               </View>) : null; })()}
             <View style={[st.wiersz, { gap: 14 }]}>
-              <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} wiek={wiekTreneraGracza(s)} rozmiar={54} zdjecie={s.trenerZdjecie} rola="trener" dna={s.trenerDna} />
+              <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} wiek={wiekTreneraGracza(s)} rozmiar={54} zdjecie={s.trenerZdjecie} rola="trener" dna={dnaTreneraGracza(s)} />
               <View style={{ flex: 1 }}>
                 <Text style={st.tytul}>{s.trener}</Text>
                 <Text style={st.maly}>Trener · {kariera.length} {kariera.length === 1 ? "klub" : "kluby/klubów"} w karierze</Text>

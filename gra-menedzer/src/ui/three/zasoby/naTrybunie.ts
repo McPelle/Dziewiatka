@@ -28,6 +28,7 @@ export function ulozNaTrybunie(mesh: THREE.Mesh, o: Obrys, w: number, h: number,
 
 /** Tył płótna z teksturą: odwrócone U (napis czytelny z obu stron — jak flaga drukowana dwustronnie). */
 export function czytelnaZObuStron(m: THREE.Material): void {
+  if (m.userData.dwustronna) return; m.userData.dwustronna = true; // P6: strażnik podwójnego wstrzyknięcia GLSL w łańcuchu onBeforeCompile
   const poprz = m.onBeforeCompile.bind(m), klucz = m.customProgramCacheKey.bind(m);
   m.side = THREE.DoubleSide;
   m.onBeforeCompile = (sh, r) => {
@@ -35,6 +36,9 @@ export function czytelnaZObuStron(m: THREE.Material): void {
     sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>", `#ifdef USE_MAP
   vec4 sampledDiffuseColor = texture2D(map, gl_FrontFacing ? vMapUv : vec2(1.0 - vMapUv.x, vMapUv.y));
   diffuseColor *= sampledDiffuseColor;
+#endif`).replace("#include <emissivemap_fragment>", `#ifdef USE_EMISSIVEMAP
+  vec4 emissiveColor = texture2D(emissiveMap, gl_FrontFacing ? vEmissiveMapUv : vec2(1.0 - vEmissiveMapUv.x, vEmissiveMapUv.y));
+  totalEmissiveRadiance *= emissiveColor.rgb;
 #endif`);
   };
   m.customProgramCacheKey = () => klucz() + "|dwustronna";

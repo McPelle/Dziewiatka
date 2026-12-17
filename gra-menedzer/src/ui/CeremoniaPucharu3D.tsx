@@ -16,6 +16,7 @@ import { ladujZasobyOtoczenia, medal, trofeum } from "./three/zasobyBlender";
 import { reakcjaTrybun, startDzwieku } from "./three/dzwiek";
 import { mow } from "./three/glos";
 import { zwolnijWidok } from "./three/sprzatanie";
+import { podepnijDiagnostyke } from "./three/renderer/utworzRenderer";
 
 export interface PropsCeremonii {
   s: StanGry; zwyciezca: string; finalista: string;
@@ -72,6 +73,7 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
     ladujZasobyOtoczenia().catch(() => undefined).then(() => {
       if (anul) return;
       const renderer = new THREE.WebGLRenderer({ antialias: !lekka });
+      podepnijDiagnostyke(renderer, "ceremonia-pucharu");
       const W = () => el.clientWidth || 360, H = () => el.clientHeight || 420;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H()); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = !lekka;
       Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" }); el.appendChild(renderer.domElement);

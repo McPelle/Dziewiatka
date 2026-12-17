@@ -13,7 +13,7 @@ export interface DaneSceny {
   k1: string; k2: string; klub: string; skrot: string;
   niebo: [string, string]; noc: boolean;
   koszulki: { numer: number; nazwisko: string }[];
-  tabela: { poz: number; nazwa: string; pkt: number; moj: boolean }[]; liga: string;
+  tabela: { poz: number; nazwa: string; pkt: number; moj: boolean; /** P6: kolor strefy (awans, puchary, spadek) */ strefa?: string }[]; liga: string;
   finanse: number[]; // ostatnie salda (do wykresu w gabinecie prezesa); mniej niż 2 → sama kwota w kasie
   kasa: string;
 }
@@ -49,8 +49,11 @@ function tablicaLED(d: DaneSceny): THREE.Texture {
   d.tabela.slice(0, 6).forEach((w, i) => {
     const y = 52 + i * 33;
     if (w.moj) { g.fillStyle = d.k1; g.globalAlpha = 0.45; g.fillRect(6, y - 2, 500, 30); g.globalAlpha = 1; }
-    g.fillStyle = "#ffcf3f"; g.font = `800 20px ${FONT}`; g.fillText(`${w.poz}.`, 14, y + 14);
-    g.fillStyle = "#f2f5f8"; g.fillText(w.nazwa.slice(0, 26), 58, y + 14);
+    if (w.strefa) { g.fillStyle = w.strefa; g.fillRect(6, y, 5, 26); } // P6: strefa miejsca jak w tabeli
+    g.fillStyle = w.strefa ?? "#ffcf3f"; g.font = `800 20px ${FONT}`; g.fillText(`${w.poz}.`, 18, y + 14);
+    // P6: pełna nazwa — czcionka zwęża się, zamiast ucinać („Jagiellonia Białystok”, „Bruk-Bet Termalica Nieciecza”)
+    let px = 20; g.font = `800 ${px}px ${FONT}`; while (px > 12 && g.measureText(w.nazwa).width > 380) { px--; g.font = `800 ${px}px ${FONT}`; }
+    g.fillStyle = "#f2f5f8"; g.fillText(w.nazwa, 58, y + 14); g.font = `800 20px ${FONT}`;
     g.textAlign = "right"; g.fillStyle = "#7df59a"; g.fillText(String(w.pkt), 496, y + 14); g.textAlign = "left";
   });
   // siatka diod LED

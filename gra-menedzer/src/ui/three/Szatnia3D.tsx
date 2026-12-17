@@ -1,7 +1,7 @@
 // Szatnia w przerwie meczu (3D): szafki z koszulkami i numerami, ławki pod ścianami, zawodnicy w strojach meczowych
 // (z twarzami i mimiką), trener na środku gestykuluje; reakcja drużyny na mowę (radość / spokój / zwieszone głowy).
 import { zapamietajWiek } from "../../engine/generatorStarzenia";
-import { wiekTreneraGracza } from "../wiekOsoby";
+import { wiekTreneraGracza, dnaTreneraGracza } from "../wiekOsoby";
 import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -26,6 +26,7 @@ import { zwolnijWidok } from "./sprzatanie";
 import { kamizelkaGps, skrzyniaGps } from "../../engine/generatorUbioru/gps";
 import { poziomMonitoringu } from "../../engine/generatorTreningu/obciazenia";
 import { kamizelkaGps3d } from "../ubior3d";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 // Rekwizyty szatni w przerwie — wspólne geometrie i materiały (tanio na telefonie)
 const G_BUT = new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), G_KOR = new THREE.CylinderGeometry(0.02, 0.02, 0.04, 6);
@@ -54,6 +55,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
+    podepnijDiagnostyke(renderer, "szatnia");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !lekka; renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -170,8 +172,8 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     // ubiór trenera na dzień meczu z generatora ubioru (garnitur/płaszcz/dres wg szczebla i pogody) — ui/ubiorSztabu3d.ts
     const ubT = (() => { try { return ubiorSztabuKlubu(s, s.kluby[s.mojKlub], "trener", "trener-moj"); } catch { return null; } })();
     const strT = strojSztabu(s, s.mojKlub, "trener-moj", "trener").kit;
-    zapamietajWiek(s.trenerDna, wiekTreneraGracza(s)); // łatka 1.6.6: twarz trenera gracza starzeje się z sezonami (jak portret)
-    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...(ubT ? opcjePostaciSztabu(ubT, (() => { const kl = s.kluby[s.mojKlub]; return kl ? { marka: producentKlubu(s, kl), herb: kl.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(kl) ?? ""]), nazwa: kl.nazwa } : undefined; })()) /* 1.6.4: znak producenta, herb, nazwa — jak w Mecz3D */ : { koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536" }), nr: 0, seed: 21, model: true, cywil: true });
+    zapamietajWiek(dnaTreneraGracza(s), wiekTreneraGracza(s)); // łatka 1.6.6: twarz trenera gracza starzeje się z sezonami (jak portret)
+    const trener = stworzPostac({ dna: dnaTreneraGracza(s), budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...(ubT ? opcjePostaciSztabu(ubT, (() => { const kl = s.kluby[s.mojKlub]; return kl ? { marka: producentKlubu(s, kl), herb: kl.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(kl) ?? ""]), nazwa: kl.nazwa } : undefined; })()) /* 1.6.4: znak producenta, herb, nazwa — jak w Mecz3D */ : { koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536" }), nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(0, 0, 0.6); trener.g.rotation.y = Math.PI; scena.add(trener.g);
     if (ubT) { dodajAkcesoriaSztabu(trener, ubT); dodajCzapkeISzalik(trener, ubT); }
     // przerwa: tablica taktyczna na stojaku i bidon, który trener kopie przy ochrzanie

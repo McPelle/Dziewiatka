@@ -10,6 +10,7 @@ import { bramka, uproscMaterialy } from "./stadion3d";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { K, st } from "../styl";
 import { zwolnijWidok } from "./sprzatanie";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 /** Co stoi w bazie przy danym poziomie (opis do legendy i do sceny). */
 export function elementyBazy(klub: Klub) {
@@ -58,6 +59,7 @@ export function BazaTreningowa3D({ s, klub, wysokosc }: { s: StanGry | null; klu
     const lekka = lekkaGrafika();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { setAwaria(true); return; }
+    podepnijDiagnostyke(renderer, "baza-treningowa");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 260;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 1.75)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;

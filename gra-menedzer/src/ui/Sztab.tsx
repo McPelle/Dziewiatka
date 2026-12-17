@@ -7,6 +7,7 @@ import { TytulSekcji, kwotaSkrot } from "./ds/ekrany";
 import { useState } from "react";
 import { charakterOsoby } from "../engine/charakter";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { useStopniowo, wierszWirtualny } from "./ds/listaStopniowa"; // P6: wirtualizacja listy sztabu
 import { zl } from "./format";
 import { brakiLicencyjne, kosztSztabuNaKolejke, kwalifikacjaSztabu, NAZWA_ROLI, przedluzSztab, wymogiLicencyjne, ROLE_SZTABU, rynekSztabu, zatrudnijSztab, zwolnijSztab } from "../engine/sztab";
 import { sciagnijTalent, wiekMinimalny } from "../engine/skauting";
@@ -45,6 +46,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
   const klub = s.kluby[s.mojKlub];
   const sztab = klub?.sztab ?? {};
   const koszt = kosztSztabuNaKolejke(s);
+  const widoczne = useStopniowo(widoczny ? ROLE_SZTABU.length : 0, 6, 6);
 
   return (
     <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
@@ -75,11 +77,11 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
                 {w.map((x) => { const ob = klub.sztab?.[x.rola]?.poziom ?? 0; return <Text key={x.rola} style={[st.maly, { color: ob >= x.minPoziom ? K.zielony : K.czerwony }]}>{ob >= x.minPoziom ? "✅" : "❌"} {NAZWA_ROLI[x.rola]} — {x.opis}</Text>; })}
                 {br.length > 0 && <Text style={[st.maly, { marginTop: 4 }]}>Braki na starcie sezonu = kara finansowa Komisji ds. Licencji.</Text>}
               </View>); })()}
-            {ROLE_SZTABU.map((r) => {
+            {ROLE_SZTABU.slice(0, widoczne).map((r) => {
               const czlonek = sztab[r.rola];
               const otwarty = rynek?.rola === r.rola;
               return (
-                <View key={r.rola} style={[st.karta, { marginHorizontal: 0, marginBottom: 8 }]}>
+                <View key={r.rola} style={[st.karta, { marginHorizontal: 0, marginBottom: 8 }, wierszWirtualny(150)]}>
                   <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "flex-start" }]}>
                     <View style={{ flex: 1, marginRight: 8 }}>
                       <Text style={[st.tekst, { fontWeight: "800" }]}>{r.ikona} {r.nazwa}</Text>

@@ -25,6 +25,8 @@ const W = Platform.OS === "web";
 /** Styl tylko dla web (gradienty/cienie CSS) — na natywnych pomijany. */
 export const web = (o: Record<string, unknown>) => (W ? (o as object) : {});
 export const G = { ...MOTYW.gradienty };
+/** Cienie motywu (karta, przycisk, mały, pasek, medalion, nagłówek) — z motywGry.json. */
+export const CIENIE = { ...MOTYW.cienie };
 import { TLO_PION, TLO_POZIOM } from "./zasoby/tloMenu";
 /** Tło ekranów: render stadionu z Blendera pod przyciemniającym gradientem (web). Obraz zależny od orientacji wybiera
  *  media query w CSS (zmienna --dz-tlo) — po obróceniu telefonu tło zmienia się bez przeładowania. Bez background-attachment:

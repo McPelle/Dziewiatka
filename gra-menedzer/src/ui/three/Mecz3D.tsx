@@ -125,6 +125,8 @@ import { klipyStudia, ladujRuchStudio } from "./ruchStudio"; // studio sędziów
 import { gwizdek, gwizdyTrybun, kopniecie, napiecie, oklaski, reakcjaTrybun, ustawKamereDzwieku } from "../dzwiek/zgodnosc";
 import { planOtoczeniaMeczu, nowyRezyserTrybun, wierzchLawki, miejscePodajacego, celRozgrzewki } from "./otoczenieMeczu"; // otoczenie meczu wg szczebla: służby, media, podający, rozgrzewka, ławka, reakcje trybun
 import { aparatFoto, racaNaMurawie, rekwizytyPrzyBoisku, tablicaReczna } from "./otoczenieMeczu/sceneria3d";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { dnaTreneraGracza } from "../wiekOsoby";
 const uriHerbuKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]); // #1160: herb własny (fikcyjne nowe kluby, klub gracza) przed plikiem
 
 export type Kamera = "auto" | "tv" | "bramka" | "gora" | "blisko" | "zawodnik" | "zawodnikGora" | "obrot" | "trybuna"; // 2.0.3: „zawodnikGora” — z góry nad śledzonym zawodnikiem
@@ -180,7 +182,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
   // oba modele: piłkarz i cywil (trener, sztab, służby) — bez modelu cywila sztab powstawał jako postać zastępcza w stroju meczowym
   // (spodenki i getry zamiast spodni z ubioru sztabu); ladujModele czeka na cywila najwyżej 4 s
   const [model, setModel] = useState(modeleGotowe());
-  ustawDnaTrenera(s.trenerDna); try { ustawBudoweTrenera(budowaTreneraGracza(s)); } catch { /* bez budowy — z DNA */ }
+  ustawDnaTrenera(dnaTreneraGracza(s)); try { ustawBudoweTrenera(budowaTreneraGracza(s)); } catch { /* bez budowy — z DNA */ }
   useEffect(() => { void ladujRuchStudio().catch(() => false); }, []); // klipy studia ruchu: plik binarny pobierany przy wejściu w mecz 3D (raz, z pamięcią podręczną)
   useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 8000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
 
@@ -189,6 +191,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     if (!model || !el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); } catch { onBlad(); return; }
+    podepnijDiagnostyke(renderer, "mecz");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ust.lekka ? 1.25 : 2));
     renderer.setSize(W(), H());
@@ -251,7 +254,7 @@ export function Mecz3D({ s, m, wersja, predkosc, kamera, ust, stroje: strojeWej,
     ustawMeczReklam(zewn?.opis?.dom ?? (meczKadry ? { rodzaj: "reprezentacja", nazwa: meczKadry.faza, kat: meczKadry.kat } : m));
     const stad = zbudujStadion(s, kdS, { noc: ust.noc, wieczor, snieg: ust.pogoda === "snieg", deszcz: ust.pogoda === "deszcz", mroz: mrozDachu(pogPlan?.temp, m.realizm?.pogoda) /* dach rozsuwany zasunięty w mróz (plan pogody TV albo pogoda meczu) */, widzowie: ust.widzowie, lekka: ust.lekka, budowy: kdS === kd && m.dom.klubId === s.mojKlub ? s.budowy : undefined, tablica: kdS === kd ? op?.tablica : undefined,
       // duże stadiony: kibice gości w sektorze trybuny (osobne reakcje); małe boiska: „klatka” gości niżej
-      goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300) } : undefined });
+      goscie: !ust.pusto && kdS.pojemnosc >= 3000 && ((m.sektorGosci ?? 0) > 0 || ust.derby) ? { kolory: [stroje.gosc.pole.baza, stroje.gosc.pole.dodatek], ile: Math.min(900, m.sektorGosci ?? 300), kraj: meczKadry && kg && kg.nazwa !== "Polska" ? kg.nazwa : undefined } : undefined });
     ustawMeczReklam(null);
     const golTab = [m.gd, m.gg]; // tablica wyników stadionu: gol pojawia się na niej dopiero po animacji gola 3D
     if (ust.lekka) uproscMaterialy(stad.grupa);
@@ -1723,7 +1726,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         } else nosze.visible = false;
         for (const md of medycy) for (const [q, dx, dz] of [[md.fizjo, 0.7, 0.3], [md.lekarz, -0.7, 0.35]] as const) {
           const fz = q.p;
-          if (q.siedzi) { if (fz.g.visible) { fz.poza = "siedzi"; fz.pozaT = 1; anim(fz, 0, dt); } continue; }
+          if (q.siedzi) { if (fz.g.visible) { fz.poza = q === md.lekarz ? "siedziRekeSkrzyz" : "siedzi"; fz.pozaT = 1; anim(fz, 0, dt); } continue; } // P6: lekarz w długich spodniach siedzi z założonymi rękami — dłonie z klipu „siedzi” wchodziły w nogawki
           const naBoisku = md === medAkt && lezacy;
           const cel = naBoisku ? tmp.set(lezacy.g.position.x + dx, 0, lezacy.g.position.z + dz) : tmp.copy(q.baza);
           const d = fz.g.position.distanceTo(cel);

@@ -9,6 +9,7 @@ import { HERBY } from "../../data/herby";
 import type { Klub, StanGry } from "../../engine/types";
 import { kluczHerbu } from "../Herb";
 import { zwolnijWidok } from "./sprzatanie";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 // materiały PBR (szorstkość wg rodzaju powierzchni) i cienie — światło z okna i lampy daje głębię jak w scenach rozmów;
 // materiały współdzielone wg koloru (mniej programów i przełączeń stanu)
@@ -25,6 +26,7 @@ export function Biuro3D({ s, klub }: { s: StanGry; klub: Klub }) {
     if (!el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
+    podepnijDiagnostyke(renderer, "biuro");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 300;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;

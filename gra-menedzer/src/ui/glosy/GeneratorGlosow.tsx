@@ -10,6 +10,7 @@ import { odlegloscGlosow, profilGlosu, type Akcent, type Emocje, type ProfilGlos
 import { glosyAktywne, glosyObslugiwane, glosyPobrane, glosyWlaczone, manifestPobranych, silnikGlosow, subskrybujGlosy, ustawGlosyWlaczone, ustawWlasnyGlos, zarejestrujGlosyZeStanu } from "./stan";
 import { parametryWebSpeech } from "./generator";
 import { odm } from "../../engine/losuj";
+import { dnaTreneraGracza } from "../wiekOsoby";
 
 const AKCENTY: [Akcent, string][] = [["ogolnopolski", "ogólnopolski"], ["krakowsko-poznanski", "krakowsko-poznański"], ["slaski", "śląski"], ["podhalanski", "podhalański"], ["kresowy", "kresowy"], ["kaszubski", "kaszubski"], ["mazowiecki-gwarowy", "mazowiecki (gwara)"]];
 const NAZWA_ROLI: Record<RolaGlosu, string> = { zawodnik: "zawodnik", trener: "trener", komentator: "komentator", spiker: "spiker stadionowy", dziennikarz: "dziennikarz", prezes: "prezes klubu", sztab: "członek sztabu", kibic: "kibic", kibice: "kibice", sedzia: "sędzia", tlumacz: "tłumacz", narrator: "lektor", agent: "agent", inna: "osoba" };
@@ -72,8 +73,8 @@ export function GeneratorGlosow({ s, odswiez }: { s: StanGry; odswiez: () => voi
   useEffect(() => subskrybujGlosy(() => setT((x) => x + 1)), []);
   useEffect(() => { zarejestrujGlosyZeStanu(s as never); }, [s]);
   const losowa = useMemo(() => profilGlosu(rolaLos, { kto: `podglad-${ziarno}`, dna: ziarno >>> 0 }), [rolaLos, ziarno]);
-  const wlasny = useMemo(() => profilGlosu("trener", { kto: s.trener, dna: s.trenerDna, wlasny: w }), [w, s.trener, s.trenerDna]);
-  const zDna = useMemo(() => profilGlosu("trener", { kto: s.trener, dna: s.trenerDna }), [s.trener, s.trenerDna]);
+  const wlasny = useMemo(() => profilGlosu("trener", { kto: s.trener, dna: dnaTreneraGracza(s), wlasny: w }), [w, s.trener, s.trenerDna]);
+  const zDna = useMemo(() => profilGlosu("trener", { kto: s.trener, dna: dnaTreneraGracza(s) }), [s.trener, s.trenerDna]);
   if (Platform.OS !== "web") return null;
   const man = manifestPobranych();
   const obsl = glosyObslugiwane();

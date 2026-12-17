@@ -34,7 +34,7 @@ import { PodtytulGry } from "./src/ui/menu/PodtytulGry";
 import { NowaGra } from "./src/ui/NowaGra";
 import type { Pulpit as PulpitT } from "./src/ui/Pulpit";
 import type { Sklad as SkladT } from "./src/ui/Sklad";
-import { web, CZCIONKA, cien, K, st } from "./src/ui/styl";
+import { web, CZCIONKA, cien, CIENIE, G, K, st } from "./src/ui/styl";
 import type { Tabela as TabelaT } from "./src/ui/Tabela";
 import type { Terminarz as TerminarzT } from "./src/ui/Terminarz";
 import type { Transfery as TransferyT } from "./src/ui/Transfery";
@@ -369,24 +369,22 @@ function NaglowekKlubu({ s, zakladka, u, onMenu, onNowa }: { s: StanGry; zakladk
   const fs = (v: number) => Math.round(v * f * 10) / 10;
   const dl = klub.nazwa.length;
   return (
-    <View style={[{ paddingHorizontal: 12 * Math.min(f, 1.5), paddingTop: Platform.OS === "android" ? 32 : 9 * f, paddingBottom: 9 * f, backgroundColor: K.tlo, borderBottomWidth: 2, borderBottomColor: akc, overflow: "hidden", ...cien, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}f2 0%, ${mot.tlo}aa 30%, rgba(8,13,22,0.95) 62%, rgba(6,10,17,0.98) 100%)`, boxShadow: `0 6px 22px rgba(0,0,0,0.55), inset 0 -1px 0 ${mot.akcent}55` }) }]}>
+    <View style={[{ paddingHorizontal: 12 * Math.min(f, 1.5), paddingTop: Platform.OS === "android" ? 32 : 9 * f, paddingBottom: 9 * f, backgroundColor: K.tlo, borderBottomWidth: 1, borderBottomColor: K.zlotoLinia, overflow: "hidden", ...cien, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}66 0%, rgba(8,13,22,0.96) 38%, rgba(6,10,17,0.98) 100%)`, boxShadow: CIENIE.naglowek }) }]}>
       {/* scena 3D zakładki pod treścią paska + gradient czytelności (napisy zawsze na ciemnym tle po lewej) */}
       {Platform.OS === "web" && grafika3D() ? <>
         <ScenaNaglowka s={s} zakladka={zakladka} />
-        <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}f0 0%, ${mot.tlo}c8 28%, rgba(8,13,22,0.72) 55%, rgba(6,10,17,0.35) 100%), linear-gradient(0deg, rgba(5,8,14,0.55) 0%, rgba(5,8,14,0) 45%)` }) }} />
+        <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, ...web({ backgroundImage: `linear-gradient(100deg, ${mot.tlo}55 0%, ${mot.tlo}00 34%), ${G.naglowek}` }) }} />
       </> : null}
-      {/* barwy klubu jako cienkie paski u góry (jak szalik) */}
-      <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 3, flexDirection: "row" }}>
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <View key={i} style={{ flex: 1, backgroundColor: i % 2 ? mot.akcent : "rgba(255,255,255,0.85)", opacity: 0.75 }} />)}
-      </View>
+      {/* P6: bez pasków w barwach klubu u góry (czytały się jak niebieski pasek) — złota linia u dołu z motywu */}
       <View style={st.wiersz}>
       {u.boczneMenu ? null : <Pressable onPress={onMenu} style={({ pressed }) => [{ flexDirection: "row", alignItems: "center", minHeight: 44, minWidth: 44, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12, backgroundColor: "rgba(0,0,0,0.22)", borderWidth: 1, borderColor: "rgba(255,255,255,0.22)", marginRight: 8, opacity: pressed ? 0.8 : 1 }]}>
         <Text style={{ color: akc, fontSize: 16, fontWeight: "900", marginRight: 2 }}>‹</Text>
         <Text style={{ color: "#fff", fontSize: fs(11), fontWeight: "800", fontFamily: CZCIONKA }}>Menu</Text>
       </Pressable>}
       <View style={{ alignItems: "center" }}>
-        <View style={{ padding: 3, ...web({ filter: `drop-shadow(0 0 6px ${mot.akcent}77)` }) }}>{/* herb bez kafelka — poświata w barwie motywu po kształcie herbu */}
-          <Herb klub={klub} rozmiar={Math.round(36 * f)} />
+        {/* P6: herb na ciemnym medalionie ze złotym otokiem — nie zlewa się ze sceną 3D ani z barwami klubu w tle */}
+        <View style={{ width: Math.round(46 * f), height: Math.round(46 * f), borderRadius: Math.round(23 * f), alignItems: "center", justifyContent: "center", backgroundColor: K.medalion, borderWidth: Platform.OS === "web" ? 0 : 1.5, borderColor: K.zlotoLinia, ...web({ backgroundImage: G.medalion, boxShadow: CIENIE.medalion }) }}>
+          <Herb klub={klub} rozmiar={Math.round(34 * f)} bezPoswiaty />
         </View>
         {rok ? <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: fs(8.5), fontWeight: "800", letterSpacing: 0.6, marginTop: 2, fontFamily: CZCIONKA }}>EST. {rok}</Text> : null}
       </View>

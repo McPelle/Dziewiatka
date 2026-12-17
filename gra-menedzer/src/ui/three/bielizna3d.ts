@@ -64,16 +64,19 @@ export function ciecieWPunkcie(ciecie: number, x: number, z: number): number {
 const f6 = (v: number) => v.toFixed(6);
 const GLSL_NOGA = (n: { cx: number; cz: number; k: readonly number[] }) => `{ float t = atan(p.z - ${f6(n.cz)}, abs(p.x) - ${f6(n.cx)}); return ${f6(n.k[0])}`
   + [1, 2, 3, 4].map((h) => ` + ${f6(n.k[2 * h - 1])} * cos(${h}.0 * t) + ${f6(n.k[2 * h])} * sin(${h}.0 * t)`).join("") + "; }";
-const GLSL_BRZEG_NOG = `
+// P6: każdy pomocnik GLSL ze STRAŻNIKIEM (#ifndef) — łańcuchy onBeforeCompile (koszulka, skóra, dłonie, spodenki) mogą wstrzyknąć
+// ten sam pomocnik dwa razy do jednego programu (błąd kompilacji „redefinition” w wydaniu); strażnik czyni to nieszkodliwym.
+const strzez = (nazwa: string, kod: string) => `\n#ifndef ${nazwa}\n#define ${nazwa}\n${kod}\n#endif\n`;
+const GLSL_BRZEG_NOG = strzez("BZ_BRZEG_NOG", `
 float bzBrzegNog(vec3 p) { if (p.x > 0.0) ${GLSL_NOGA(BRZEG_NOGAWKI.lewa)} else ${GLSL_NOGA(BRZEG_NOGAWKI.prawa)} }
-float bzCiecie(float c, vec3 p) { return c > ${(BRZEG_SPODENEK - 0.001).toFixed(4)} ? bzBrzegNog(p) + ${BRZEG_NOGAWKI.zapas.toFixed(4)} : c; }`;
+float bzCiecie(float c, vec3 p) { return c > ${(BRZEG_SPODENEK - 0.001).toFixed(4)} ? bzBrzegNog(p) + ${BRZEG_NOGAWKI.zapas.toFixed(4)} : c; }`);
 /** Odstawanie dołu nogawki spodenek od uda/lajkr (m) — lajkry przylegają do skóry, spodenki na nich lekko odstają. */
 export const ODSTEP_NOGAWKI = 0.013; // 1.6.6: luźny dół nogawki (12–16 mm od uda na brzegu), wyżej zwęża się do kroju modelu
 /** Odstawanie brzegu krótkiego rękawa koszulki od ramienia/termo (m) — termo przylega, rękaw lekko odstaje. */
 export const ODSTEP_REKAWA = 0.003;
 
 /** Wspólny GLSL: współrzędne ramienia (t wzdłuż osi, r od osi, kąt a) i gładki brzeg rękawa. */
-const GLSL_RAMIE = /* glsl */ `
+const GLSL_RAMIE = strzez("BZ_RAMIE", /* glsl */ `
 float bzRamie(vec3 q, out float r, out float a) {
   vec3 d = vec3(abs(q.x), q.y, q.z) - vec3(0.417, 1.278, 0.088);
   float t = dot(d, vec3(0.587, -0.567, 0.578));
@@ -89,15 +92,17 @@ vec3 bzNadgarstek(vec3 p) {
   float rr, aa; float t = bzRamie(p, rr, aa);
   return (t > 0.193 && t < 0.2495 && rr < 0.06) ? p - vec3(sign(p.x) * 0.587, -0.567, 0.578) * (t - 0.193) : p;
 }
-`;
+`);
 /** Górna krawędź termo przy szyi: 1 — okrągły dekolt (tuż nad ściągaczem koszulki), 2 — golf. */
-const GLSL_SZYJA = /* glsl */ `
+const GLSL_SZYJA = strzez("BZ_SZYJA", /* glsl */ `
 float bzGoraTermo(vec3 q, float typ) {
   float tyl = smoothstep(0.075, -0.03, q.z);
   return typ > 1.5 ? mix(1.634, 1.668, tyl) : mix(1.599, 1.634, tyl);
 }
 float bzRSzyi(vec3 q) { return length(vec2(q.x, q.z - 0.025)); }
-`;
+`);
+/** P6 (tester): pomocniki GLSL modułu — każdy musi mieć strażnika, żeby podwójne wstrzyknięcie nie psuło programu. */
+export const GLSL_POMOCNIKI_BIELIZNY = { GLSL_RAMIE, GLSL_SZYJA, GLSL_BRZEG_NOG } as const;
 
 type U<T> = { value: T };
 const lancuch = (m: THREE.Material, klucz: string, f: (sh: THREE.WebGLProgramParametersWithUniforms) => void) => {
@@ -179,7 +184,9 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
   if ("roughness" in m) { m.roughness = br ? 0.62 : 0.9; m.metalness = 0; }
   const baza = new THREE.Color(r.kolor), jas = baza.r * 0.3 + baza.g * 0.59 + baza.b * 0.11;
   const akc = new THREE.Color(r.akcent ?? (jas > 0.5 ? "#1a1a1a" : "#f2f2f2"));
-  const dlon = new THREE.Color(r.dlon ?? (br ? "#e6e1d3" : r.kolor));
+  // P6 (punkt 11): rękawiczki zawodnika z pola DWUKOLOROWE — wnętrze dłoni z silikonowym chwytem w drugim kolorze (szary na
+  // czarnych, grafit na jasnych), ściągacz w akcencie; bramkarskie jak dotąd (lateks wnętrza z generatora)
+  const dlon = new THREE.Color(r.dlon ?? (br ? "#e6e1d3" : jas > 0.5 ? "#4a5059" : "#8b939e"));
   const ja = akc.r * 0.3 + akc.g * 0.59 + akc.b * 0.11;
   const U = { uRkA: { value: akc }, uRkD: { value: dlon }, uRkB: { value: br ? 1 : 0 }, uRkJ: { value: jas }, uRkT: { value: teksturaNapisu(br ? r.napis : undefined) }, uRkTK: { value: new THREE.Color(ja > 0.5 ? "#141414" : "#f4f4f4") }, uRkTN: { value: br && r.napis ? 1 : 0 },
     uRkL: { value: teksturaLogo(r.marka) }, uRkLK: { value: new THREE.Color(jas > 0.5 ? "#141414" : "#f4f4f4") }, uRkLN: { value: r.marka ? 1 : 0 } };
@@ -197,6 +204,10 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
 {
   float rr, aa; float tt = bzRamie(vBzP, rr, aa);
   // równa krawędź mankietu: szew nadgarstka domknięty w shaderze wierzchołków (bzNadgarstek, t = 0,193)
+  // P6 (zgłoszenie: „poszarpany dół rękawicy bramkarza”): zewnętrzne wierzchołki pasa szwu (r ≥ 6 cm od osi) nie są dociągane
+  // do pierścienia, więc brzeg schodził zębami. Cięcie na płaszczyźnie t = 0,1965 liczone PER PIKSEL (pozycja interpolowana
+  // liniowo) — krawędź prosta jak nożem, pod nią przedramię (skóra / termo do t = 0,249). Bez wpływu na resztę dłoni.
+  if (tt < 0.1965) discard;
   vec3 c = diffuseColor.rgb;
   float sx = vBzP.x > 0.0 ? 1.0 : -1.0;
   if (uRkB > 0.5) {
@@ -219,13 +230,17 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
     else if (uRkLN > 0.5) { float da = atan(sin(aa + 1.049), cos(aa + 1.049)); vec2 uvL = vec2(0.5 + sx * da * rr / 0.034, (tt - 0.202) / 0.034);
       c = mix(c, uRkTK, texture2D(uRkL, vec2(uvL.x, 1.0 - uvL.y)).a * step(0.0, uvL.x) * step(uvL.x, 1.0) * step(0.0, uvL.y) * step(uvL.y, 1.0) * pas); } // bez napisu: znak marki na rzepie
     c = mix(c, uRkJ > 0.5 ? vec3(0.08) : vec3(0.95), clamp(lam, 0.0, 1.0));
-    c *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.0025, tt - 0.193)); // grubość brzegu mankietu
+    c *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.0025, tt - 0.1965)); // grubość brzegu mankietu (P6: od równego cięcia)
   } else {
     // zimowe: dzianina (drobny splot) i prążkowany ściągacz 2,2 cm w kontrastowym tonie
     float spl = 0.93 + 0.07 * (0.5 + 0.5 * sin(aa * rr * 3600.0) * sin(tt * 2400.0));
     float sc = 1.0 - smoothstep(0.216, 0.218, tt);
-    c = mix(c * spl, mix(c, uRkA, 0.55) * (0.9 + 0.1 * (0.5 + 0.5 * sin(aa * rr * 2513.0))), sc);
-    c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.002, tt - 0.193));
+    c = mix(c * spl, mix(c, uRkA, 0.8) * (0.9 + 0.1 * (0.5 + 0.5 * sin(aa * rr * 2513.0))), sc);
+    // P6: chwyt silikonowy na wnętrzu dłoni (drugi kolor) — kropki w siatce ~4 mm na tle drugiego koloru
+    float wnZ = smoothstep(-0.05, -0.35, vBzN.x * sx) * smoothstep(0.222, 0.235, tt);
+    float kr = 1.0 - smoothstep(0.28, 0.36, length(fract(vec2(aa * rr, tt) * 250.0) - 0.5));
+    c = mix(c, uRkD * (0.85 + 0.25 * kr), wnZ);
+    c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.002, tt - 0.1965));
   }
   // znak marki na grzbiecie dłoni (zawsze; bramkarskie i zimowe) — kontrastowy do koloru rękawicy
   if (uRkLN > 0.5) { float da = atan(sin(aa + 1.049), cos(aa + 1.049)); vec2 uvG = vec2(0.5 + sx * da * rr / 0.042, (tt - 0.252) / 0.042);
@@ -234,7 +249,7 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
   diffuseColor.rgb = c;
 }`);
   };
-  m.customProgramCacheKey = () => `rekawice7${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `rekawice8${lekka ? "L" : ""}`;
   m.userData.rekawice = true;
   return m;
 }

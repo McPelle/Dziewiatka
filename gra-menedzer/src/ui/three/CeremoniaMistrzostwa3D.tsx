@@ -4,7 +4,7 @@
 // kapitan unosi puchar (poza „trzymaSzal” — puchar między dłońmi modelu), drużyna świętuje (klip „radosc” — osobiste cieszynki
 // ze Studia ruchu wg DNA zawodnika), konfetti w barwach klubu, sztuczne ognie i flesze. Bez WebGL — komponent nic nie rysuje.
 import { zapamietajWiek } from "../../engine/generatorStarzenia";
-import { wiekTreneraGracza } from "../wiekOsoby";
+import { wiekTreneraGracza, dnaTreneraGracza } from "../wiekOsoby";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
@@ -17,6 +17,7 @@ import { koscRig, ladujModele, modeleGotowe, type ProjektTekstura } from "./pilk
 import { ladujRuchStudio } from "./ruchStudio";
 import { malujProjekt, projektZOpcji } from "./wzorStroju";
 import { zwolnijWidok } from "./sprzatanie";
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 export type KolorMedalu = "złote" | "srebrne" | "brązowe";
 const KOLOR_MEDALU: Record<KolorMedalu, number> = { "złote": 0xd4af37, "srebrne": 0xc0c0c8, "brązowe": 0xb07040 };
@@ -62,6 +63,7 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
     if (!model || !el || typeof document === "undefined") return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
+    podepnijDiagnostyke(renderer, "ceremonia-mistrzostwa");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
@@ -103,8 +105,8 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
         seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, sponsor: sponsorzy.piers, sponsorzy, projekt });
       p.g.position.set(x, 0.3, -0.2 - Math.abs(x) * 0.08); p.g.rotation.y = -x * 0.05; scena.add(p.g); zaw.push({ p, id: z.id, x });
     });
-    zapamietajWiek(s.trenerDna, wiekTreneraGracza(s)); // łatka 1.6.6: twarz trenera gracza starzeje się z sezonami (jak portret)
-    const trener = stworzPostac({ dna: s.trenerDna, budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    zapamietajWiek(dnaTreneraGracza(s), wiekTreneraGracza(s)); // łatka 1.6.6: twarz trenera gracza starzeje się z sezonami (jak portret)
+    const trener = stworzPostac({ dna: dnaTreneraGracza(s), budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(3.9, 0.3, 0.3); trener.g.rotation.y = -0.5; scena.add(trener.g);
     // przedstawiciel związku (dekoruje medalami) — osoba z trwałym id, z którego wynika DNA
     const dzialacz = stworzPostac({ osoba: `dzialacz-zpn-${klub.id}`, rola: "prezes", twarz: true, koszulka: "#2a2d33", spodenki: "#2a2d33", getry: "#2a2d33", nr: 0, seed: 4242, model: true, cywil: true, siwy: true });

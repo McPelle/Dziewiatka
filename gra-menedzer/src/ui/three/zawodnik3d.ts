@@ -2,6 +2,8 @@
 // Stroje: koszulka/spodenki/getry w barwach klubu, numer na plecach, osobny strój bramkarza; kolor skóry i włosów z nasionka.
 import * as THREE from "three";
 import { nalozBieliznePostaci } from "./bielizna3d";
+import { akcesoria3D, nalozAkcesoriaPostaci, type Akcesoria3D } from "./akcesoria3d";
+import { akcesoriaZawodnika } from "../../engine/generatorKorkow/akcesoria";
 import { animujModel, klatkaRig, stworzModel, type Rig } from "./pilkarzModel";
 import { ujednolicSkore } from "./skoraJednolita";
 import { EMOCJE, ustawTwarz, type OsobaTwarzy, type TwarzModelu } from "./twarzModelu";
@@ -21,7 +23,7 @@ function teksturaNumeru(nr: number, kolor: string, tlo: string, nazwisko?: strin
 }
 const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.55 ? "#111111" : "#ffffff"; };
 
-export function stworzPostac(o: { budowa?: BudowaCiala; skocz?: number; sponsor?: string; projekt?: import("./pilkarzModel").ProjektTekstura; sponsorzy?: import("../sponsorzyStroju").SponsorzyStroju; twarzOs?: OsobaTwarzy; bezTwarzy?: boolean; dna?: number; rola?: import("../../engine/dna").RolaOsoby; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean; twarz?: boolean; koszulka: string; dodatek?: string; spodenki: string; getry: string; nr: number; nazwisko?: string; seed: number; sedzia?: boolean; /** 1.6.3: partner techniczny (znak na piersi sędziego) */ producent?: string; /** 1.6.3: odzież klubowa sztabu */ odziez?: import("./pilkarzModel").OdziezSztabu3d; wzor?: "pasy" | "rekaw" | "jednolity"; model?: boolean; lekka?: boolean; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; /** łatka 1.4: getry cięte + skarpety antypoślizgowe / klasyczne; taśma na skarpecie */ skarpetyStyl?: import("../../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma?: boolean; termo?: string; rekawiczki?: string; rekawiceBr?: { akcent?: string; dlon?: string; napis?: string }; rekawiceMarka?: string; cywil?: boolean; napis?: string; napisKolor?: string; /** kolor butów (np. sztab: buty treningowe) — brak = korki z ziarna */ buty?: string; /** korki3d: akcent cholewki, rodzaj kołków (null — bez kołków) */ butyAkcent?: string; korki?: import("./korki3d").RodzajKorkow | null }): Postac {
+export function stworzPostac(o: { akcesoria?: Akcesoria3D | null; budowa?: BudowaCiala; skocz?: number; sponsor?: string; projekt?: import("./pilkarzModel").ProjektTekstura; sponsorzy?: import("../sponsorzyStroju").SponsorzyStroju; twarzOs?: OsobaTwarzy; bezTwarzy?: boolean; dna?: number; rola?: import("../../engine/dna").RolaOsoby; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean; twarz?: boolean; koszulka: string; dodatek?: string; spodenki: string; getry: string; nr: number; nazwisko?: string; seed: number; sedzia?: boolean; /** 1.6.3: partner techniczny (znak na piersi sędziego) */ producent?: string; /** 1.6.3: odzież klubowa sztabu */ odziez?: import("./pilkarzModel").OdziezSztabu3d; wzor?: "pasy" | "rekaw" | "jednolity"; model?: boolean; lekka?: boolean; naszywka?: boolean; dlugiRekaw?: boolean; lajkry?: string; skarpety?: string; /** łatka 1.4: getry cięte + skarpety antypoślizgowe / klasyczne; taśma na skarpecie */ skarpetyStyl?: import("../../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma?: boolean; termo?: string; rekawiczki?: string; rekawiceBr?: { akcent?: string; dlon?: string; napis?: string }; rekawiceMarka?: string; cywil?: boolean; napis?: string; napisKolor?: string; /** kolor butów (np. sztab: buty treningowe) — brak = korki z ziarna */ buty?: string; /** korki3d: akcent cholewki, rodzaj kołków (null — bez kołków) */ butyAkcent?: string; korki?: import("./korki3d").RodzajKorkow | null }): Postac {
   if (o.model) {
     const md = stworzModel({ ...o, skora: o.skora, wlosy: o.siwy ? "#a7a7a2" : o.wlosy });
     if (md) {
@@ -40,6 +42,7 @@ export function stworzPostac(o: { budowa?: BudowaCiala; skocz?: number; sponsor?
       // ten sam mnożnik karnacji, ta sama funkcja ożywienia co twarz i uda, ta sama szorstkość (także bez twarzy z DNA)
       ujednolicSkore(md.g);
       nalozBieliznePostaci(md.g); // łatka 1.6.2: lajkry na udzie, termo/golf przy szyi (bielizna3d) — po twarzy, na jej materiale skóry
+      nalozAkcesoriaPostaci(md.g); // P6: opaska na nadgarstek i taśma kinezjologiczna (akcesoria3d) — też na materiale skóry po twarzy
       return { g: md.g, uda, lydki, ramiona, tulow: tul, faza: (o.seed % 100) / 15, poza: "stoi", pozaT: 0, rig: md.rig, twarzM };
     }
   }
@@ -198,7 +201,7 @@ import type { BudowaCiala } from "../../engine/budowa";
 import { budowaZawodnika } from "../../engine/budowaGra";
 import { um } from "../../engine/umiejetnosci";
 /** Kolor skóry i włosów 3D zgodny z portretem zawodnika w grze (karnacja wg kraju). */
-export function wyglad3D(z?: Zawodnik, ctx: { poziom?: number } = {}): { budowa?: BudowaCiala; skocz?: number;  twarzOs?: OsobaTwarzy; dna?: number; rola?: "zawodnik" | "bramkarz"; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean } {
+export function wyglad3D(z?: Zawodnik, ctx: { poziom?: number } = {}): { akcesoria?: Akcesoria3D | null; budowa?: BudowaCiala; skocz?: number;  twarzOs?: OsobaTwarzy; dna?: number; rola?: "zawodnik" | "bramkarz"; osoba?: string; skora?: string; wlosy?: string; lysy?: boolean; styl?: number; zarost?: boolean; siwy?: boolean } {
   if (!z) return {};
   // jedno źródło prawdy: parametry twarzy z DNA (twarzParametry.ts) — te same co portret 3D i twarz modelu (karnacja, włosy, łysienie, zarost)
   const twarzOs: OsobaTwarzy = { dna: dnaOsoby("zawodnik", z.id, z.dna), seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: z.poz === "BR" ? "bramkarz" : "zawodnik", cechy: z.twarz, ...(z.realny ? { realna: true } : {}) }; // cechy realnych tylko dla z.realny
@@ -209,7 +212,9 @@ export function wyglad3D(z?: Zawodnik, ctx: { poziom?: number } = {}): { budowa?
   try { budowa = budowaZawodnika(z, ctx.poziom); } catch { budowa = undefined; }
   try { skocz = um(z, "skocz"); } catch { skocz = undefined; }
   return { budowa, skocz, twarzOs, dna: twarzOs.dna, rola: twarzOs.rola as "zawodnik" | "bramkarz", osoba: z.id, skora: hex(kolorSkory3D(p)), wlosy: hex(kolorWlosow3D(p)), lysy: lysyModel(p),
-    styl: [0, 1, 2, 3, 4, 2, 2, 2][p.fryzura] ?? 0, zarost: p.zarost >= 2 && p.zarost <= 4, siwy: false /* siwizna już w kolorze włosów */ };
+    styl: [0, 1, 2, 3, 4, 2, 2, 2][p.fryzura] ?? 0, zarost: p.zarost >= 2 && p.zarost <= 4, siwy: false /* siwizna już w kolorze włosów */,
+    // P6 (punkty 11–12): osobiste akcesoria z DNA (te same co karta sprzętu 2D) — opaska, kinezjo, nacięte getry
+    akcesoria: (() => { try { return akcesoria3D(akcesoriaZawodnika({ id: z.id, dna: z.dna, wiek: z.wiek, poziom: ctx.poziom, bramkarz: z.poz === "BR" }, { sezon: 0 })); } catch { return null; } })() };
 }
 
 /** Sceny z modelem (szatnia, rozmowa, konferencja, prezentacja): zapętlony klip z Blendera jako poza postaci.

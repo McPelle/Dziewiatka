@@ -29,6 +29,7 @@ import { budujScenografie, planScenografii } from "./zywePostacie/scenografiaKon
 import { krokZycia, zycie, type ZyciePostaci } from "./zywePostacie/zycie3d";
 import { naMowe } from "./zywePostacie/sygnalMowy";
 import { czasNaKlatke, krokAutoJakosci, nowaAutoJakosc, poziomJakosci, zastosujJakosc } from "./zywePostacie/autoJakosc"; // 1.15: auto-jakość na słabszych telefonach
+import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
 
 export function uriObrazka(src: unknown): string | undefined {
   if (!src) return undefined;
@@ -92,6 +93,7 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     const telefon = telefonTeraz();
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { return; }
+    podepnijDiagnostyke(renderer, "konferencja");
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : telefon ? 1.5 : 2)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = plan.swiatlo === "jarzeniowka" ? 1.0 : 0.9;

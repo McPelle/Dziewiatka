@@ -100,6 +100,11 @@
 //     trybów (PrzyciskSuperpucharuUefa w PanelDnia i PanelOkresu); projekty trofeów ZPN (engine/projektyTrofeow) w dodajTrofeum —
 //     ten sam świat → ta sama edycja, ten sam wynik i te same trofea. Pełny tester: scripts/paczka-p3/tester.ts.
 //
+// 35. Paczka P6 (grafika): jedno DNA wyglądu i głosu trenera (dnaTreneraGracza) dla portretu, konferencji, rozmów i scen 3D,
+//     akcesoria 3D (opaski dwukolorowe, kinesio, cięte getry) z jednego generatora (akcesoriaZawodnika → akcesoria3D),
+//     emblemat Superpucharu UEFA z polem napisu — te same funkcje i ten sam wynik w karierze menedżera i zawodnika.
+//     (34 — zarezerwowana dla innej paczki.) Pełny tester: scripts/paczka-p6/tester.ts.
+//
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
 //   N pełne N sezonów); pozostałe sekcje nie symulują sezonów. --tylko: dowolne sekcje (numery jak w nagłówku).
@@ -1283,6 +1288,29 @@ async function sekcjaP3Oprawa() {
   ok(!!ta?.model3d?.startsWith("proj:") && ta.model3d === tb?.model3d, `trofeum ligi ZPN: ten sam własny projekt w obu trybach (${ta?.model3d})`);
 }
 
+// ——— 35. paczka P6 (grafika): DNA trenera, akcesoria 3D, emblemat Superpucharu — jeden kod dla obu trybów ———
+async function sekcjaP6Grafika() {
+  console.log("35. Paczka P6 — grafika: DNA trenera, akcesoria 3D, emblemat — jeden kod");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { dnaTreneraGracza, wiekTreneraGracza } = await import("../../src/ui/wiekOsoby");
+  const { akcesoria3D } = await import("../../src/ui/three/akcesoria3d");
+  const { akcesoriaZawodnika } = await import("../../src/engine/generatorKorkow/akcesoria");
+  const { svgEmblematuSuperpucharuUefa } = await import("../../src/engine/superpucharUefa/emblemat");
+  ustawZiarno(3535); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Paweł", nazwisko: "Trzeciak", dataUr: `04.04.${zs.sezon - 22}`, pozS: "SP", noga: "lewa", wzrost: 182, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  ok(dnaTreneraGracza(zs) === dnaTreneraGracza(ms) && wiekTreneraGracza(zs) === wiekTreneraGracza(ms), `DNA i wiek trenera: ten sam wynik w obu trybach (${dnaTreneraGracza(ms)})`);
+  ok(dnaTreneraGracza({ trener: "Jan Nowak" }) === dnaTreneraGracza({ trener: "Jan Nowak" }) && dnaTreneraGracza({ trenerDna: 123 }) === 123, "DNA trenera bez kreatora: trwałe z imienia, zapisane DNA ma pierwszeństwo");
+  const UZYCIA = ["src/ui/Pulpit.tsx", "src/ui/ProfilTrenera.tsx", "src/ui/KarieraTrenera.tsx", "src/ui/Konferencja.tsx", "src/ui/Rozmowa.tsx", "src/ui/WidokKlubu.tsx", "src/ui/three/Mecz3D.tsx", "src/ui/three/Szatnia3D.tsx", "src/ui/glosy/stan.ts"];
+  const zle = UZYCIA.filter((f) => /dna[=:]\s*\{?s\.trenerDna\b|trenerDna=\{s\.trenerDna\}|ustawDnaTrenera\(s\.trenerDna\)/.test(czytaj(f)) || !/dnaTreneraGracza\(s\)/.test(czytaj(f)));
+  ok(!zle.length, `portret, konferencja, rozmowa, sceny 3D i głos biorą DNA trenera z dnaTreneraGracza${zle.length ? ` (inaczej: ${zle.join(", ")})` : ""}`);
+  const zid = Object.keys(zs.zawodnicy).find((id) => zs.zawodnicy[id].klubId === zs.mojKlub)!;
+  const ak = (s: typeof zs) => { const z = s.zawodnicy[zid]; return JSON.stringify(akcesoria3D(akcesoriaZawodnika({ id: z.id, dna: z.dna, wiek: z.wiek, poziom: s.kluby[z.klubId!]?.poziom ?? 5, bramkarz: z.poz === "BR" }, { sezon: 0 }))); };
+  ok(ak(zs) === ak(ms), "akcesoria 3D zawodnika: ten sam wynik w obu trybach");
+  ok(!KZ.some((f) => /function\s+(akcesoria3D|dnaTreneraGracza|ulozWarstwyOprawy)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych kopii P6 (akcesoria 3D, DNA trenera, układ opraw)");
+  ok(svgEmblematuSuperpucharuUefa(2026) === svgEmblematuSuperpucharuUefa(2026), "emblemat Superpucharu UEFA: jeden, deterministyczny");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1291,7 +1319,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [35, sekcjaP6Grafika]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

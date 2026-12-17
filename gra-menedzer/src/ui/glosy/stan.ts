@@ -3,6 +3,7 @@
 // ładowany leniwie: silnikGlosow().
 import type { WlasnyGlos } from "./generator";
 import { imieINazwisko } from "../../engine/odmiana";
+import { dnaTreneraGracza } from "../wiekOsoby";
 
 export const CACHE_GLOSOW = "dziewiatka-glosy-v1";
 const LS = () => (typeof window !== "undefined" ? window.localStorage : undefined);
@@ -46,7 +47,7 @@ export function zarejestrujGlosyZeStanu(s: StanLuzny) {
   if (!s) return;
   const k = s.mojKlub ? s.kluby?.[s.mojKlub] : undefined;
   const region = k?.przynaleznosc?.woj ?? k?.miasto;
-  if (s.trener) { ustawWlasnyGlos(s.trener, s.glosTrenera as WlasnyGlos | undefined); OSOBY.set(s.trener, { dna: s.trenerDna, region: s.trenerMiasto ?? region }); }
+  if (s.trener) { ustawWlasnyGlos(s.trener, s.glosTrenera as WlasnyGlos | undefined); OSOBY.set(s.trener, { dna: dnaTreneraGracza(s), region: s.trenerMiasto ?? region }); }
   for (const id of k?.zawodnicy ?? []) {
     const z = s.zawodnicy?.[id]; if (!z?.imie || !z.nazwisko) continue;
     const o: OsobaGlosu = { dna: z.dna, wiek: z.wiek, region };
