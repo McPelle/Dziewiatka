@@ -129,6 +129,10 @@ import { zdarzeniaKalendarza } from "../../src/ui/kalendarzZdarzenia";
 import { kartaDnia } from "../../src/ui/perspektywaKalendarza";
 import { ustawDruzyneAZ, kontrolaDruzynyAZ } from "../../src/engine/generatorTaktyki"; // 22. łatka 1.13
 import { dalejDzien } from "../../src/engine/dzien"; // 23. łatka 1.14
+import { skanujTwarz, modelPunktow, punktyModelu, MORFY_SKANU } from "../../src/engine/skanerTwarzy"; // 28. łatka 1.17.1
+import { opcjeSkanu } from "../../src/ui/skaner/adapter";
+import { skanerDostepny } from "../../src/ui/skaner/dostepnosc";
+import { wartosciBazowe } from "../../src/ui/zawodnik/wygladSchemat";
 
 const GRA = path.resolve(__dirname, "../..");
 const argv = process.argv.slice(2);
@@ -1062,6 +1066,38 @@ async function sekcjaLatka119() {
   ok(!/PRAWDZIWE_MEDIA = \//.test(czytaj("src/engine/generatorSpolecznosci/kanal.ts")) && prawdziweMedium("Przegląd Sportowy") && !KZ.some((f) => /Przegląd Sportowy|Przegląd Piłkarski/.test(fs.readFileSync(f, "utf8"))), "39: jeden strażnik mediów (mediaFikcyjne) — kariera zawodnika nie ma własnej listy redakcji z prawdziwymi tytułami");
 }
 
+// ——— 28. łatka 1.17.1: skaner twarzy — jeden moduł we wszystkich 3 kreatorach ———
+function sekcjaSkaner() {
+  // ten sam edytor wyglądu (z przyciskiem skanera) w kreatorze zawodnika (kariera zawodnika), edytorze/kreatorze zawodnika
+  // kariery menedżera i kreatorze menedżera
+  ok(imp("src/ui/zawodnik/EdytorWygladu.tsx", /skaner\/PrzyciskSkanera$/) && /<PrzyciskSkanera /.test(czytaj("src/ui/zawodnik/EdytorWygladu.tsx")), "skaner w EdytorWygladu (wspólny edytor wyglądu)");
+  ok(imp("src/ui/zawodnik/KreatorZawodnika.tsx", /KreatorWygladu$/) && /<EdytorWygladuKreatora /.test(czytaj("src/ui/zawodnik/KreatorZawodnika.tsx")), "kariera zawodnika: kreator zawodnika → EdytorWygladuKreatora → EdytorWygladu (skaner)");
+  ok(imp("src/ui/EdytorZawodnika.tsx", /KreatorWygladu$/) && /<EdytorWygladuKreatora /.test(czytaj("src/ui/EdytorZawodnika.tsx")), "kariera menedżera: kreator/edytor zawodnika → EdytorWygladuKreatora → EdytorWygladu (skaner)");
+  ok(imp("src/ui/trener/KreatorMenedzera.tsx", /zawodnik\/EdytorWygladu$/) && /<EdytorWygladu /.test(czytaj("src/ui/trener/KreatorMenedzera.tsx")), "kreator menedżera → EdytorWygladu (skaner)");
+  ok(/<EdytorWygladu /.test(czytaj("src/ui/zawodnik/KreatorWygladu.tsx")), "EdytorWygladuKreatora renderuje ten sam EdytorWygladu");
+  // jeden moduł: silnik engine/skanerTwarzy używany tylko przez ui/skaner (i testery)
+  const uzycia: string[] = [];
+  (function chodz(d: string) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) chodz(p); else if (/\.tsx?$/.test(e.name) && importy(p).some((i) => /skanerTwarzy(\/|$)/.test(i))) uzycia.push(path.relative(GRA, p)); } })(path.join(GRA, "src"));
+  ok(uzycia.length > 0 && uzycia.every((f) => f.startsWith("src/ui/skaner/") || f.startsWith("src/engine/skanerTwarzy/")), `silnik skanera importują tylko ui/skaner i sam moduł (${uzycia.length} plików)`);
+  ok(!/document|window|HTMLCanvas/.test(fs.readdirSync(path.join(GRA, "src/engine/skanerTwarzy")).map((f) => czytaj("src/engine/skanerTwarzy/" + f).replace(/\/\/.*$/gm, "")).join("\n")), "silnik skanera bez DOM (przenośny pod aplikację natywną)");
+  ok(!skanerDostepny(), "bez przeglądarki (ścieżka natywna) przycisk skanera ukryty — kreator jak dotąd");
+  ok(/skanerDostepny\(\)\) return null/.test(czytaj("src/ui/skaner/PrzyciskSkanera.tsx")), "PrzyciskSkanera nie renderuje się, gdy skaner niedostępny");
+  // ta sama droga punkty → parametry dla zawodnika (junior/zawodnik) i menedżera (trener): ten sam wynik kształtu dla tych samych punktów
+  const M = modelPunktow();
+  if (!M.n) { ok(false, "model punktów skanera pusty (danePunktow.ts)"); return; }
+  const prawda: Record<string, number> = {}; MORFY_SKANU.forEach((m, i) => { prawda[m] = ((i * 37) % 11 - 5) / 18; });
+  const X = punktyModelu(M, prawda); const p = new Float64Array(478 * 3);
+  for (let i = 0; i < M.n; i++) { const id = M.ids[i]; p[id * 3] = 400 + X[i * 3] * 3000; p[id * 3 + 1] = 500 - X[i * 3 + 1] * 3000; p[id * 3 + 2] = -X[i * 3 + 2] * 3000; }
+  const wyn = (rola: "zawodnik" | "trener" | "junior", wiek: number) => { const dna = 4242; const baza = wartosciBazowe(dna, 180, wiek); return skanujTwarz({ punkty: p, szer: 800, wys: 1000, pole: 0.3 }, null, { ...opcjeSkanu({ dna, wiek, rola }, baza, baza), bezKolorow: true }); };
+  const a = wyn("junior", 17), b = wyn("zawodnik", 24), c = wyn("trener", 45);
+  ok(a.ok && b.ok && c.ok, "skan działa dla juniora, zawodnika i menedżera (te same punkty)");
+  const roz = (x: typeof a, y: typeof a) => Math.max(...MORFY_SKANU.map((m) => Math.abs((x.dopasowanie?.morfy[m] ?? 0) - (y.dopasowanie?.morfy[m] ?? 0))));
+  // średnia różnica suwaków (wiek i rola zmieniają przyrosty starzenia; kalibracja skanera wzmacnia odczyt, więc pojedynczy morf może odbiec bardziej)
+  const sred = (x: typeof a, y: typeof a) => MORFY_SKANU.reduce((s, m) => s + Math.abs((x.dopasowanie?.morfy[m] ?? 0) - (y.dopasowanie?.morfy[m] ?? 0)), 0) / MORFY_SKANU.length;
+  ok(sred(a, b) < 0.08 && sred(b, c) < 0.12 && roz(a, b) < 0.5 && roz(b, c) < 0.7, `ten sam silnik dopasowania w obu trybach (różnice tylko z wieku/roli: średnio ${sred(a, b).toFixed(3)}, ${sred(b, c).toFixed(3)}; najwięcej ${roz(a, b).toFixed(2)}, ${roz(b, c).toFixed(2)})`);
+  ok(Object.keys(b.wyglad.v).every((k) => k.startsWith("m_") || k === "ksztaltGlowy") && Object.values(b.wyglad.v).every((x) => typeof x === "number"), "wynik skanu = same liczby (klucze edytora), bez zdjęcia");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1070,7 +1106,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

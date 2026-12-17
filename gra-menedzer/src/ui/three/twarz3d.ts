@@ -717,7 +717,7 @@ function losowyZ(z: number) { let a = Math.floor(z * 1e6) >>> 0; return () => { 
 function srodek(pos: Float32Array, ids: number[]): THREE.Vector3 { const v = new THREE.Vector3(); for (const i of ids) v.add(new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])); return v.multiplyScalar(1 / Math.max(1, ids.length)); }
 
 /** Renderuje portret osoby i zwraca dataURL (JPEG). Synchronicznie — wołać z kolejki. */
-function renderuj(o: OsobaTwarzy, bezStrojuOk = false): string | null {
+function renderuj(o: OsobaTwarzy, bezStrojuOk = false, widok?: WidokGlowy): string | null {
   const s = zbuduj(); if (!s) return null;
   const gl = s.renderer.getContext(); if (gl.isContextLost()) return null;
   const p = parametryTwarzy(o);
@@ -765,21 +765,36 @@ function renderuj(o: OsobaTwarzy, bezStrojuOk = false): string | null {
     }
   }
   // kamera: lekko z boku, w górze kadru czubek głowy, na dole ramiona w koszulce z kołnierzem
-  const a = p.odchylenie, cel = new THREE.Vector3(0, bezTla ? -0.036 : -0.062, -0.04), odl = bezTla ? 1.04 : 1.2;
-  s.kamera.position.set(cel.x + Math.sin(a) * odl, cel.y + 0.035, cel.z + Math.cos(a) * odl); s.kamera.lookAt(cel); s.kamera.updateMatrixWorld();
+  ustawKamerePortretu(s.kamera, widok?.obrot ?? p.odchylenie, bezTla, widok?.pochylenie ?? 0);
   // tryb bez tła (zdjęcie drużyny): przezroczyste tło, obcięta szyja (bez gołych ramion), PNG/WebP z alfą
   const bez = bezTla;
   const tlo = s.scena.getObjectByName("tlo"); if (tlo) tlo.visible = !bez;
   const ob = bez ? -0.142 : -1; s.matSkora.uniforms.uObciecie.value = ob; s.matWlosy.uniforms.uObciecie.value = bez ? -0.16 : -1;
   s.renderer.setClearColor(0x000000, 0);
-  s.renderer.render(s.scena, s.kamera);
-  // kontrola: kontekst nie zginął w trakcie, a w obszarze głowy jest głowa (nie samo tło / czerń / przezroczystość)
-  if (gl.isContextLost() || !renderZGlowa(gl, bez)) return null;
+  const rozm = widok?.rozmiar ?? ROZMIAR_PORTRETU;
+  if (rozm !== ROZMIAR_PORTRETU) s.renderer.setSize(rozm, rozm, false);
   try {
+    s.renderer.render(s.scena, s.kamera);
+    // kontrola: kontekst nie zginął w trakcie, a w obszarze głowy jest głowa (nie samo tło / czerń / przezroczystość)
+    if (gl.isContextLost() || (rozm === ROZMIAR_PORTRETU && !renderZGlowa(gl, bez))) return null;
     const c = s.renderer.domElement;
-    const u = !bez ? c.toDataURL("image/jpeg", 0.86) : (() => { const w = c.toDataURL("image/webp", 0.86); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png"); })();
+    const u = widok?.png ? c.toDataURL("image/png") : !bez ? c.toDataURL("image/jpeg", 0.86) : (() => { const w = c.toDataURL("image/webp", 0.86); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png"); })();
     return /^data:image\/(jpeg|webp|png);base64,/.test(u) && u.length > 2000 ? u : null;
-  } catch { return null; }
+  } catch { return null; } finally { if (rozm !== ROZMIAR_PORTRETU) s.renderer.setSize(ROZMIAR_PORTRETU, ROZMIAR_PORTRETU, false); }
+}
+
+/** Łatka 1.17.1 (skaner twarzy): widok głowy — kąt obrotu (rad, + = w prawo kadru), pochylenie kamery (rad), rozmiar w px. */
+export interface WidokGlowy { obrot?: number; pochylenie?: number; rozmiar?: number; /** PNG bez strat (tester dopasowania) */ png?: boolean }
+/** Kamera portretu (ta sama dla portretów, podglądu obrotowego skanera i testera dopasowania — tester liczy z niej promienie). */
+export function ustawKamerePortretu(k: THREE.PerspectiveCamera, obrot: number, bezTla: boolean, pochylenie = 0) {
+  const cel = new THREE.Vector3(0, bezTla ? -0.036 : -0.062, -0.04), odl = bezTla ? 1.04 : 1.2;
+  const r = Math.cos(pochylenie) * odl;
+  k.position.set(cel.x + Math.sin(obrot) * r, cel.y + 0.035 + Math.sin(pochylenie) * odl, cel.z + Math.cos(obrot) * r); k.lookAt(cel); k.updateMatrixWorld();
+}
+/** Łatka 1.17.1: render głowy pod zadanym kątem (podgląd obrotowy skanera twarzy, tester dopasowania). Bez kolejki i pamięci. */
+export async function glowa3dWidok(o: OsobaTwarzy, widok: WidokGlowy): Promise<string | null> {
+  await laduj(); await ladujFryzury(); await przygotujStroj(o);
+  return renderuj(norm(o), true, widok);
 }
 
 /** Czy w obszarze głowy (środek kadru) wyrenderowała się głowa: utracony kontekst daje zera, brak siatki/tekstur — samo
