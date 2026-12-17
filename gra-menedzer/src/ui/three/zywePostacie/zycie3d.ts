@@ -15,10 +15,11 @@ export interface ZyciePostaci {
   /** temperament: siła gestów i ust (0,7 … 1,2) */ sila: number;
   /** licznik mikroskoków wzroku */ sakT: number; sakY: number; sakP: number;
   faza: number;
+  /** P9: ostatnio obsłużona granica frazy (mrugnięcie + oddech) i uniesienie brwi na akcencie */ frazy: number; oddech: number;
 }
 
 export function zycie(p: Postac, sila = 1): ZyciePostaci {
-  return { p, mowca: new Mowca(), yaw: 0, pitch: 0, cel: null, unik: 0, sila, sakT: 0.5 + (p.faza % 1), sakY: 0, sakP: 0, faza: p.faza };
+  return { p, mowca: new Mowca(), yaw: 0, pitch: 0, cel: null, unik: 0, sila, sakT: 0.5 + (p.faza % 1), sakY: 0, sakP: 0, faza: p.faza, frazy: 0, oddech: 0 };
 }
 
 const _v = new THREE.Vector3(), _g = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, "YXZ");
@@ -58,6 +59,9 @@ export function krokZycia(z: ZyciePostaci, dt: number, t: number, teraz: number)
   yawC += z.sakY; pitchC += z.sakP;
   // mowa: kiwanie głową na akcentach (sylaby otwarte), słuchający — potakuje od czasu do czasu
   const w = z.mowca.klatka(teraz);
+  // P9: granica frazy — mrugnięcie (ludzie mrugają na przecinku i kropce, nie w środku słowa) i krótki oddech (głowa lekko w górę)
+  if (z.mowca.frazy !== z.frazy) { z.frazy = z.mowca.frazy; try { p.twarzM?.mrugnij(); } catch { /* */ } z.oddech = 0.35; }
+  z.oddech = Math.max(0, z.oddech - dt); pitchC -= z.oddech * 0.12;
   if (z.mowca.mowi) pitchC += z.mowca.glosnosc * 0.06 * z.sila + Math.sin(t * 5.3 + z.faza) * 0.015;
   else pitchC += Math.max(0, Math.sin(t * 0.9 + z.faza * 3) - 0.92) * 1.2; // rzadkie potakiwanie
   yawC = Math.max(-1.1, Math.min(1.1, yawC)); pitchC = Math.max(-0.45, Math.min(0.5, pitchC));

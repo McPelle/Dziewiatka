@@ -14,6 +14,7 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
 import { swiatla, uproscMaterialy, wysokoscKameryOrbity, zbudujStadion } from "./stadion3d";
 import { zwolnijWidok } from "./sprzatanie";
+import { kluczKadruSceny, odczytajKadr, zapiszKadrSceny } from "../leniwe/kadrTla"; // P9: prerender stadionu (kadr do następnego wejścia)
 import { kompilujWTle } from "../stabilnosc/kompilacja";
 import { uruchomZwiedzanie, type ApiZwiedzania } from "./zwiedzanie";
 import { oznaczLampy } from "./zwiedzanie/pora";
@@ -94,6 +95,9 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     if (tlo) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });
     el.appendChild(renderer.domElement);
+    // P9: do pierwszej klatki w ramce widać ostatni kadr tego stadionu (prerender), zamiast pustego tła
+    const klKadru = kluczKadruSceny(tlo ? "stadion-tlo" : "stadion", klub.id), kadr = odczytajKadr(klKadru);
+    if (kadr) Object.assign(el.style, { backgroundImage: `url("${kadr}")`, backgroundSize: "cover", backgroundPosition: "center" });
     const stan = s ?? swiat ?? null;
     const war = warunkiWidokuStadionu(stan, klub, { noc }); // pora roku i aura z daty gry + generatora pogody (nie z zegara telefonu)
     const jestNoc = war.noc, jestWieczor = war.wieczor;
@@ -151,7 +155,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
         cam.lookAt(0, 2, 0);
       }
       stad.aktualizuj(t, tlo ? 0.15 : 0); du.aktualizuj(t);
-      try { if (zEfektami) composer.render(dt); else renderer.render(scena, cam); klatki++; info.current.klatki = klatki; info.current.w = renderer.domElement.width; info.current.h = renderer.domElement.height; if (klatki === 3) etap.current = "OK"; }
+      try { if (zEfektami) composer.render(dt); else renderer.render(scena, cam); klatki++; if (klatki === 90) zapiszKadrSceny(renderer.domElement, klKadru); info.current.klatki = klatki; info.current.w = renderer.domElement.width; info.current.h = renderer.domElement.height; if (klatki === 3) etap.current = "OK"; }
       catch (e) { info.current.blad = String((e as Error)?.message ?? e).slice(0, 50); if (zEfektami) zEfektami = false; else { cancelAnimationFrame(raf); setAwaria("rysowanie: " + String((e as Error)?.message ?? e).slice(0, 60)); } } // bez poświaty, a gdy i to nie działa — 2D
     };
     let anulowano = false;

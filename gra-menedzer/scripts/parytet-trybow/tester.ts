@@ -1374,6 +1374,36 @@ async function sekcjaP4Dane() {
   ok(!KZ.some((f) => /DANE_OSOB_(FIFA|UEFA)|daneOsobyUefa/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnej kopii danych osób sędziów");
 }
 
+// ——— 38. paczka P9 (3D wszędzie, żywe rozmowy, ocalone moduły): jedna scena rozmów i konferencji, jedna fabryka renderera,
+// prawdziwe zespoły sędziowskie UEFA — ten sam kod w karierze menedżera, karierze zawodnika i kadrach ———
+async function sekcjaP9() {
+  console.log("38. Paczka P9 — 3D wszędzie, żywe konferencje i rozmowy, zespoły UEFA — jeden kod we wszystkich trybach");
+  // konferencja (menedżer: Konferencja.tsx; zawodnik: rozglos/Wywiad3D) i rozmowa (menedżer: Rozmowa, prośba; zawodnik: szatnia) — te same sceny
+  ok(/from "\.\/three\/Konferencja3D"/.test(czytaj("src/ui/Konferencja.tsx")) && /Konferencja3DLeniwa/.test(czytaj("src/ui/rozglos/Wywiad3D.tsx")), "konferencja: jedna scena (Konferencja3D) dla menedżera i wywiadu zawodnika");
+  ok(/Rozmowa3DScena/.test(czytaj("src/ui/zawodnik/SzatniaZawodnika.tsx")) && /Rozmowa3DScena/.test(czytaj("src/ui/szatnia/ProsbaDoMenedzera.tsx")) && /Rozmowa3DLeniwa/.test(czytaj("src/ui/szatnia/Rozmowa3DScena.tsx")), "rozmowa z zawodnikiem/trenerem: jedna scena (Rozmowa3D) w obu karierach");
+  const ROZM = ["src/ui/three/Konferencja3D.tsx", "src/ui/three/Rozmowa3D.tsx", "src/ui/three/Prezentacja3D.tsx"];
+  const bezModulu = ROZM.filter((f) => !/from "\.\/zywePostacie\/rozmowaZywa"/.test(czytaj(f)) || /naMowe\(/.test(czytaj(f)));
+  ok(!bezModulu.length, `konferencja, rozmowa i prezentacja: głos→usta, mimika i życie z jednego modułu (rozmowaZywa)${bezModulu.length ? ` — inaczej: ${bezModulu.join(", ")}` : ""}`);
+  const SCENY = ["src/ui/three/Konferencja3D.tsx", "src/ui/three/Rozmowa3D.tsx", "src/ui/three/Szatnia3D.tsx", "src/ui/three/Prezentacja3D.tsx", "src/ui/menu/BiuroTrenera3D.tsx"];
+  const wlasne = SCENY.filter((f) => /new THREE\.WebGLRenderer\(/.test(czytaj(f)) || !/uruchomScene\(/.test(czytaj(f)));
+  ok(!wlasne.length, `hub, szatnia, konferencje, rozmowy, prezentacja: renderer z jednej fabryki (uruchomScene → WebGPU/WebGL)${wlasne.length ? ` — własny: ${wlasne.join(", ")}` : ""}`);
+  ok(!KZ.some((f) => /function\s+(emocjaRozmowy|podepnijMowcow|uruchomScene|zapiszKadrSceny)\b/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych kopii P9 (mimika rozmów, mówcy, scena, prerender)");
+  const { emocjaRozmowy } = await import("../../src/ui/three/zywePostacie/rozmowaZywa");
+  ok(emocjaRozmowy({ emo: 0.6 }) === "radosc" && emocjaRozmowy({ emo: -0.8 }) === "kartka" && emocjaRozmowy({ emo: -0.8, sluchacz: true }) === "zdziwienie" && emocjaRozmowy({ unik: true, emo: 0.9 }) === "skupienie" && emocjaRozmowy({ mina: "porazka", emo: 1 }) === "porazka", "jedna tabela mimiki rozmów (konferencja = rozmowa = prezentacja)");
+  // sędziowie UEFA (puchary menedżera, mecze zawodnika w pucharach, kadry): prawdziwy zespół z obsad UEFA — ten sam wynik dla tego samego meczu
+  const u = await import("../../src/engine/generatorSedziow/uefa");
+  await u.wczytajSedziowUefa();
+  ok(u.zespolyUefaWczytane(), "zespoły sędziowskie UEFA (ocalony moduł) wczytane razem z listami UEFA");
+  const o1 = u.obsadaUefa({ rozgrywki: "LM", etap: "Faza ligowa", krajDom: "Polska", krajGosc: "Hiszpania", klucz: "p9:1" })!, o2 = u.obsadaUefa({ rozgrywki: "LM", etap: "Faza ligowa", krajDom: "Polska", krajGosc: "Hiszpania", klucz: "p9:1" })!;
+  ok(JSON.stringify(o1.wynik) === JSON.stringify(o2.wynik), "obsada UEFA deterministyczna (ten sam mecz = ten sam zespół w każdym trybie)");
+  let osoby = 0, gen = 0, obce = 0;
+  for (let i = 0; i < 120; i++) {
+    const o = u.obsadaUefa({ rozgrywki: (["LM", "LE", "LK"] as const)[i % 3], etap: ["Faza ligowa", "1/8 finału", "2. runda eliminacji"][i % 3], krajDom: "Polska", krajGosc: "Niemcy", klucz: `p9:${i}` })!;
+    for (const x of [o.glowny, ...o.asystenci, o.czwarty, o.varSedzia, o.avarSedzia]) if (x) { osoby++; if (!x.real) gen++; if (x.kraj !== o.kraj) obce++; }
+  }
+  ok(gen / Math.max(1, osoby) < 0.05 && obce === 0, `zespoły UEFA: prawdziwe osoby z jednej federacji (${osoby - gen}/${osoby} prawdziwych, obcych federacji: ${obce})`);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1382,7 +1412,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [38, sekcjaP9]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

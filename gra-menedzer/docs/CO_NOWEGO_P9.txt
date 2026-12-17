@@ -1,0 +1,9 @@
+Konferencje prasowe, rozmowy z zawodnikami, szatnia, prezentacja nowego zawodnika i biuro trenera korzystają teraz z tej samej, nowocześniejszej grafiki 3D co nagłówek — na nowszych telefonach szybszej, na starszych jak dotąd.
+Po pierwszym wejściu każda z tych scen pokazuje się od razu: zanim grafika 3D się wczyta, widać jej ostatni obraz, który płynnie ożywa.
+Na urządzeniu, które nie obsługuje grafiki 3D, zamiast pustej ramki zobaczysz obraz sceny.
+Przy słabej baterii sceny 3D zwalniają, a gdy są poza ekranem albo gra jest w tle — zatrzymują się.
+Postacie na konferencjach i w rozmowach mrugają i biorą oddech na przecinkach i kropkach, jak żywi rozmówcy.
+Mimika po odpowiedzi jest taka sama w konferencji, rozmowie i prezentacji: przychylna odpowiedź — uśmiech, kontrowersyjna — złość lub zdziwienie sali.
+Na prezentacji nowego zawodnika prezes, trener i zawodnik poruszają ustami w rytm głosu i patrzą na tego, kto mówi.
+Ścianka sponsorów na konferencji i prezentacji pokazuje znaki sponsorów Twojego klubu obok herbu.
+W pucharach europejskich sędziów prowadzą ich prawdziwe zespoły — asystenci, sędzia techniczny i VAR, z którymi naprawdę jeżdżą na mecze.

@@ -24,12 +24,13 @@ import { emocja, gestZgiety, grajPoze, stworzPostac, wyglad3D, type Postac } fro
 import { ladujModele, modeleGotowe, przyczep, WYS_BLATU, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { telefonTeraz } from "./realizm3d/profilLod";
-import { zwolnijWidok } from "./sprzatanie";
 import { budujScenografie, planScenografii } from "./zywePostacie/scenografiaKonferencji";
 import { krokZycia, zycie, type ZyciePostaci } from "./zywePostacie/zycie3d";
-import { naMowe } from "./zywePostacie/sygnalMowy";
 import { czasNaKlatke, krokAutoJakosci, nowaAutoJakosc, poziomJakosci, zastosujJakosc } from "./zywePostacie/autoJakosc"; // 1.15: auto-jakość na słabszych telefonach
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { uruchomScene, type ScenaZywa } from "./renderer/scenaZywa"; // P9: fabryka WebGPU/WebGL + prerender (kadr sceny) + bateria
+import { emocjaRozmowy, nastrojZReakcji, podepnijMowcow, temperament } from "./zywePostacie/rozmowaZywa"; // P9: jeden moduł konferencji i rozmów
+import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
+import { uriLogo } from "../logoSponsora";
 
 export function uriObrazka(src: unknown): string | undefined {
   if (!src) return undefined;
@@ -38,25 +39,33 @@ export function uriObrazka(src: unknown): string | undefined {
   return o.uri ?? (typeof o.default === "string" ? o.default : undefined);
 }
 
-/** Ścianka sponsorska: kafelki z herbem klubu i nazwami sponsorów (jak na prawdziwych konferencjach). */
-function scianka(klub: Klub, sponsorzy: string[], gotowe: () => void): THREE.CanvasTexture {
+/** Ścianka sponsorska: kafelki z herbem klubu i ZNAKAMI sponsorów klubu (P9: logotypy naszych marek z generatora logo —
+ *  ui/logoSponsora; bez sponsorów — „Partner klubu” napisem), jak na prawdziwych konferencjach. Rysowana raz, gdy obrazy dojdą. */
+export function scianka(klub: Klub, sponsorzy: string[], gotowe: () => void = () => {}): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = 1024; c.height = 512; const g = c.getContext("2d")!;
   const [k1, k2] = barwyKlubu(klub.nazwa);
   g.fillStyle = "#f4f5f7"; g.fillRect(0, 0, 1024, 512);
-  const lista = [klub.nazwa, ...(sponsorzy.length ? sponsorzy : ["Partner klubu"])];
+  const marki = sponsorzy.slice(0, 6);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const herb = new Image(); const uri = (klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]));
-  const rysuj = (img?: HTMLImageElement) => {
+  const uri = (klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]));
+  const obrazy = new Map<string, HTMLImageElement>();
+  const rysuj = () => {
     let i = 0;
     for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) {
       const x = k * 171 + (r % 2) * 85, y = r * 128 + 14;
-      if ((r + k) % 2 === 0 && img) g.drawImage(img, x + 50, y + 8, 84, 84);
-      else { const t = lista[i++ % lista.length]; g.fillStyle = (r + k) % 3 === 0 ? k1 : "#22262c"; g.font = `bold ${t.length > 14 ? 20 : 26}px Arial`; g.textAlign = "center"; g.fillText(t.toUpperCase().slice(0, 18), x + 92, y + 58); }
+      const herb = obrazy.get("#herb");
+      if ((r + k) % 2 === 0 && herb) { g.drawImage(herb, x + 50, y + 8, 84, 84); continue; }
+      const m = marki.length ? marki[i++ % marki.length] : null, logo = m ? obrazy.get(m) : undefined;
+      if (logo) { const sk = Math.min(150 / logo.width, 70 / logo.height); const w = logo.width * sk, h = logo.height * sk; g.drawImage(logo, x + 92 - w / 2, y + 50 - h / 2, w, h); continue; }
+      const t = m ?? (i++ % 2 ? klub.nazwa : "Partner klubu"); g.fillStyle = (r + k) % 3 === 0 ? k1 : "#22262c"; g.font = `bold ${t.length > 14 ? 20 : 26}px Arial`; g.textAlign = "center"; g.fillText(t.toUpperCase().slice(0, 18), x + 92, y + 58);
     }
     g.fillStyle = k1; g.fillRect(0, 500, 1024, 12); g.fillStyle = k2; g.fillRect(0, 494, 1024, 6);
     tex.needsUpdate = true; gotowe();
   };
-  if (uri) { herb.crossOrigin = "anonymous"; herb.onload = () => rysuj(herb); herb.onerror = () => rysuj(); herb.src = uri; } else rysuj();
+  const zrodla: [string, string][] = [...(uri ? [["#herb", uri] as [string, string]] : []), ...marki.map((m) => { try { return [m, uriLogo(m)] as [string, string]; } catch { return null; } }).filter((x): x is [string, string] => !!x)];
+  let zostalo = zrodla.length; const dalej = () => { if (--zostalo <= 0) rysuj(); };
+  if (!zostalo) rysuj();
+  for (const [k, src] of zrodla) { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { obrazy.set(k, im); dalej(); }; im.onerror = dalej; im.src = src; }
   return tex;
 }
 
@@ -83,6 +92,9 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
   const [model, setModel] = useState(modeleGotowe() ? 2 : 0);
   // utrata kontekstu WebGL (iOS pod presją pamięci, strażnik kontekstów): scena przebudowuje się po odzyskaniu, zamiast czarnego płótna
   const [odbudowa, setOdbudowa] = useState(0);
+  // P9: urządzenie bez WebGL — statyczny kadr sceny (prerender z poprzedniego wejścia) zamiast pustej ramki
+  const [brak3D, setBrak3D] = useState(false);
+  const klKadru = kluczKadruSceny("konferencja", klub.id);
   useEffect(() => { if (model === 2) return; let ok = true; const t = setTimeout(() => ok && setModel((m) => Math.max(m, 1)), 5000); ladujModele().then((g) => { if (ok) setModel(g ? 2 : 1); }, () => { if (ok) setModel(1); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
@@ -91,14 +103,17 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     // telefon (iPhone / Android) bez lekkiej grafiki: bez post-processingu (bufor HalfFloat z MSAA + 5 poziomów bloom = kilkanaście
     // dodatkowych buforów GPU), piksele 1,5× i mniejsza mapa cieni — konferencja otwiera się zwykle tuż po meczu 3D, gdy pamięci jest najmniej
     const telefon = telefonTeraz();
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { return; }
-    podepnijDiagnostyke(renderer, "konferencja");
+    // P9: renderer ze wspólnej fabryki (WebGPU/WebGL); post-processing (EffectComposer, bloom) tylko na WebGL — wtedy bez próby WebGPU
+    const zComposerem = !(lekka || telefon);
+    let anul = false, sprzataj: (() => void) | null = null; const ramka: HTMLElement = el;
+    uruchomScene(el, { nazwa: "konferencja", kadr: klKadru, antialias: !lekka, tylkoWebGL: zComposerem || lekka })
+      .then((sz) => { if (anul) { sz.zwolnij(); return; } sprzataj = buduj(sz); }, () => { if (!anul) setBrak3D(true); });
+    return () => { anul = true; sprzataj?.(); };
+    function buduj(sz: ScenaZywa): () => void {
+    const el = ramka, renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : telefon ? 1.5 : 2)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = plan.swiatlo === "jarzeniowka" ? 1.0 : 0.9;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
-    el.appendChild(renderer.domElement);
     const scena = new THREE.Scene(); scena.background = new THREE.Color(plan.rodzaj === "salaPrasowa" ? 0x15171c : plan.rodzaj === "barak" ? 0x2a2218 : 0x23262b);
     const [k1, k2] = barwyKlubu(klub.nazwa);
     // światło: studio (ciepły klucz + wypełnienie + kontra), w szatni i baraku zimna jarzeniówka i mniej kontrastu
@@ -187,7 +202,7 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     const cam = new THREE.PerspectiveCamera(38, W() / H(), 0.1, 100);
     // komputer: MSAA w buforze post-processingu (sam composer nie wygładza krawędzi — postrzępione sylwetki) + bloom w sali prasowej;
     // telefon i lekka grafika: rysowanie wprost (antialias płótna), bez buforów post-processingu
-    const composer = lekka || telefon ? null : new EffectComposer(renderer, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: 4 }));
+    const composer = !zComposerem ? null : new EffectComposer(renderer, new THREE.WebGLRenderTarget(W(), H(), { type: THREE.HalfFloatType, samples: 4 }));
     if (composer) {
       composer.addPass(new RenderPass(scena, cam));
       if (studio) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), 0.5, 0.4, 0.92));
@@ -197,17 +212,12 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     // flesze: dwa wspólne światła punktowe przestawiane do błyskającego aparatu (zamiast światła na każdego dziennikarza)
     const lampy = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 6); scena.add(l); return l; }); let nrLampy = 0;
     // życie postaci: trener (temperament z DNA — siła gestów), prowadzący, sala
-    const zT = zycie(trener, 0.85 + ((trenerDna ?? 7) % 35) / 100), zR = zycie(rzecznik, 0.8);
+    const zT = zycie(trener, temperament(trenerDna)), zR = zycie(rzecznik, 0.8);
     // pytający: wg klucza z generatora (pula klubu), inaczej z hasza — stały dla tego samego dziennikarza
     const ktoPyta = (): number => { const k = zdarzenia.current.pytajacy; if (!k) return 0; const i = dzienn.findIndex((d) => d.klucz === k || k.includes(d.klucz)); return i >= 0 ? i : hasz(k) % dzienn.length; };
     let iPyt = ktoPyta();
     // sygnał mowy z głosu gry: dziennikarz → pytający, trener → trener
-    const wypisz = naMowe((e) => {
-      const z = e.rola === (zawodnik ? "zawodnik" : "trener") ? zT : e.rola === "dziennikarz" ? dzienn[iPyt]?.z : null; if (!z) return;
-      if (e.typ === "start") { z.mowca.start(e.tekst, e.tempo, e.t); if (e.rola === "dziennikarz") zT.mowca.przerwij(); else dzienn[iPyt]?.z.mowca.przerwij(); }
-      else if (e.typ === "slowo" && e.znak != null) z.mowca.slowo(e.znak, e.t);
-      else if (e.typ === "koniec") z.mowca.koniec(e.t);
-    });
+    const wypisz = podepnijMowcow((e) => (e.rola === (zawodnik ? "zawodnik" : "trener") ? zT : e.rola === "dziennikarz" ? dzienn[iPyt]?.z : null), () => [zT, dzienn[iPyt]?.z]);
     let ostP = -1, ostO = zdarzenia.current.odpowiedz, t = 0, gest = 0, flesze = 0, ujecie = 0, ostT = performance.now(), raf = 0, reakT = 0, reakZnak = 0, unikT = 0, reka = 0, odpT = 0;
     const smutek = typeof nastroj === "number" && nastroj < 0;
     let ostR = 0;
@@ -219,6 +229,7 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
       if (stracony) return;
       raf = requestAnimationFrame(petla);
       const teraz = performance.now();
+      if (!sz.czyRysowac(teraz)) { ostT = teraz; return; } // P9: pauza poza ekranem / w tle, limit klatek przy oszczędzaniu baterii
       if (!czasNaKlatke(aj, teraz - ostR)) return;
       // 1.15: pomiar klatek → poziom jakości (rozdzielczość, limit klatek, cienie, sala) — słabszy telefon nie klatkuje
       const nowyP = krokAutoJakosci(aj, teraz - ostR, teraz); ostR = teraz;
@@ -247,7 +258,7 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
         d.z.unik = 0;
         if (d.p.rig) {
           grajPoze(d.p, "sluchaSiedzi", dt, d.p.faza / 7);
-          emocja(d.p, reakT > 0 ? (reakZnak > 0 ? "radosc" : reakZnak < 0 ? "zdziwienie" : "skupienie") : "skupienie", 0.8);
+          emocja(d.p, reakT > 0 && reakZnak !== 0 ? emocjaRozmowy({ emo: nastrojZReakcji(reakZnak), sluchacz: true }) : "skupienie", 0.8);
           if (i === iPyt) { // pytający: podnosi rękę, potem trzyma dyktafon/telefon w stronę stołu
             if (reka > 0.4) gestZgiety(d.p, 0, [-0.15, 1, 0.25], [0, 1, 0.1], Math.min(1, reka * 2));
             else if (mowiD || reka > 0) gestZgiety(d.p, 0, [-0.1, -0.2, 1], [0, 0.35, 1], 0.8);
@@ -265,9 +276,9 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
         grajPoze(trener, gestyT ? "mowiPrzyStole" : "przyStole", dt); trener.g.position.y = 0.3 + dyStol(trener);
         if (mowiT) gestZgiety(trener, 0, [-0.2, -0.45, 0.9], [0.2 + Math.sin(t * 2.1) * 0.2, 0.2 + zT.mowca.glosnosc * 0.35 * zT.sila, 1], 0.55);
         // mimika (twarzModelu.ustawEmocje): po porażce smutek, przy odpowiedzi skupienie, po odpowiedzi — reakcja na skutek
-        emocja(trener, unikT > 0 ? "skupienie" : reakT > 0 && reakT < 4.2 ? (reakZnak > 0 ? "radosc" : reakZnak < 0 ? "kartka" : "neutralna") : smutek ? "porazka" : gestyT ? "skupienie" : "neutralna", 0.6);
+        emocja(trener, emocjaRozmowy({ unik: unikT > 0, emo: reakT > 0 && reakT < 4.2 ? nastrojZReakcji(reakZnak) : 0, porazka: smutek, mowi: gestyT }), 0.6);
         grajPoze(rzecznik, "przyStole", dt, 0.5); rzecznik.g.position.y = 0.3 + dyStol(rzecznik);
-        emocja(rzecznik, reakT > 0 && reakZnak < 0 ? "zdziwienie" : reakT > 0 && reakZnak > 0 ? "radosc" : "neutralna", 0.8);
+        emocja(rzecznik, emocjaRozmowy({ emo: reakT > 0 ? nastrojZReakcji(reakZnak) : 0, sluchacz: true }), 0.8);
       } else {
         const [r1, r2] = trener.ramiona;
         r1.rotation.x = -0.9 - (gestyT ? Math.abs(Math.sin(t * 4)) * 0.6 : 0); r2.rotation.x = -0.9 - (gestyT ? Math.abs(Math.sin(t * 3 + 1)) * 0.4 : 0);
@@ -286,7 +297,7 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
       const ciecie = cam.position.distanceTo(_pc) > 2.5 && (mowiD || gestyT);
       if (ciecie) cam.position.copy(_pc); else cam.position.lerp(_pc, 1 - Math.exp(-dt * 2));
       cam.lookAt(_lc);
-      if (composer) composer.render(dt); else renderer.render(scena, cam);
+      if (composer) { composer.render(dt); sz.poKlatce(); } else sz.klatka(scena, cam);
     };
     raf = requestAnimationFrame(petla);
     const resize = () => { if (stracony) return; renderer.setSize(W(), H()); composer?.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
@@ -298,9 +309,11 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     return () => {
       stracony = true; cancelAnimationFrame(raf); clearTimeout(tR); wypisz(); window.removeEventListener("resize", resize);
       cv.removeEventListener("webglcontextlost", utrata); cv.removeEventListener("webglcontextrestored", odzysk);
-      zwolnijWidok(renderer, scena, composer ?? undefined);
+      sz.zwolnij(scena, composer ?? undefined);
     };
+    }
   }, [klub.id, marka, typ, model, plan.rodzaj, kluczeDz, odbudowa]);
+  if (brak3D) return <KadrSceny klucz={klKadru} proporcja={16 / 9} statyczny />;
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 9, backgroundColor: "#15171c", borderRadius: 12, overflow: "hidden" }} />;
 }
 const _pLampy = new THREE.Vector3(0, 1.3, -0.4);

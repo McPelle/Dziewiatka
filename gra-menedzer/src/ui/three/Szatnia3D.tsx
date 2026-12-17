@@ -8,9 +8,6 @@ import { View } from "react-native";
 import { budowaTreneraGracza } from "../../engine/budowaGra";
 import * as THREE from "three";
 import { uproscMaterialy } from "./stadion3d";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
 import type { Kit } from "../strojeDane";
 import { HERBY } from "../../data/herby";
@@ -22,11 +19,11 @@ import { lekkaGrafika } from "./Stadion3DWidok";
 import { uriObrazka } from "./Konferencja3D";
 import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import type { Mowa } from "../../engine/meczNaZywo";
-import { zwolnijWidok } from "./sprzatanie";
 import { kamizelkaGps, skrzyniaGps } from "../../engine/generatorUbioru/gps";
 import { poziomMonitoringu } from "../../engine/generatorTreningu/obciazenia";
 import { kamizelkaGps3d } from "../ubior3d";
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { uruchomScene, type ScenaZywa } from "./renderer/scenaZywa"; // P9: fabryka WebGPU/WebGL + prerender + bateria
+import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
 
 // Rekwizyty szatni w przerwie — wspólne geometrie i materiały (tanio na telefonie)
 const G_BUT = new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), G_KOR = new THREE.CylinderGeometry(0.02, 0.02, 0.04, 6);
@@ -48,19 +45,22 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
   const stan = useRef({ nastroj, mowi, mowiId, mowa }); stan.current = { nastroj, mowi, mowiId, mowa };
   // postacie z Blendera (piłkarze + trener-cywil); gdy model się nie wczyta w kilka sekund — postacie proceduralne
   const [model, setModel] = useState(modeleGotowe());
+  const [brak3D, setBrak3D] = useState(false); // P9: bez WebGL — statyczny kadr szatni
+  const klKadru = kluczKadruSceny(przerwa ? "szatnia-przerwa" : "szatnia", klub.id);
   useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 5000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!model || !el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
-    podepnijDiagnostyke(renderer, "szatnia");
+    let anul = false, sprzataj: (() => void) | null = null; const ramka: HTMLElement = el;
+    uruchomScene(el, { nazwa: "szatnia", kadr: klKadru, antialias: true, tylkoWebGL: lekka })
+      .then((sz) => { if (anul) { sz.zwolnij(); return; } sprzataj = buduj(sz); }, () => { if (!anul) setBrak3D(true); });
+    return () => { anul = true; sprzataj?.(); };
+    function buduj(sz: ScenaZywa): () => void {
+    const el = ramka, renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !lekka; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
-    el.appendChild(renderer.domElement);
     const scena = new THREE.Scene(); scena.background = new THREE.Color(0x1b1f24);
     scena.add(new THREE.HemisphereLight(0xffffff, 0x404040, 0.7));
     for (const x of [-2.5, 2.5]) { const l = new THREE.PointLight(0xfff1dd, 4, 12); l.position.set(x, 3.2, 0); l.castShadow = !lekka; scena.add(l); }
@@ -195,12 +195,13 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       for (let j = 0; j < 4; j++) { const b = bidon(); b.position.set(-2.75 + (j % 2) * 0.3, 0.35, 0.42 + Math.floor(j / 2) * 0.16); scena.add(b); }
     }
     const cam = new THREE.PerspectiveCamera(48, W() / H(), 0.1, 60);
-    const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam)); composer.addPass(new OutputPass());
+    // P9: bez EffectComposer (RenderPass + OutputPass = to samo co renderer z tone mappingiem) — scena może iść przez WebGPU
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
     let t = 0, ost = performance.now(), raf = 0, emo = 0;
     const camPoz = new THREE.Vector3(0, 2.6, 4.2), camCel = new THREE.Vector3(0, 1, -1.2), tmpV = new THREE.Vector3();
     const petla = () => {
       raf = requestAnimationFrame(petla);
+      if (!sz.czyRysowac(performance.now())) { ost = performance.now(); return; } // P9: pauza poza ekranem, bateria
       const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt;
       const { nastroj: e, mowi: m, mowiId } = stan.current;
       // przebieranie: zawodnik wstaje, zmienia koszulkę i siada
@@ -245,7 +246,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       if (mowiacy && (mowiacy.p.g.visible ? mowiacy.p : mowiacy.dres ?? mowiacy.p)) { const g = (mowiacy.p.g.visible ? mowiacy.p : mowiacy.dres ?? mowiacy.p).g; camCel.lerp(tmpV.set(g.position.x, 1.0, g.position.z), Math.min(1, dt * 2)); camPoz.lerp(tmpV.set(g.position.x * 0.5, 2.0, g.position.z + 3.6), Math.min(1, dt * 1.5)); }
       else { camCel.lerp(tmpV.set(0, 1.0, -1.2), Math.min(1, dt * 2)); camPoz.lerp(tmpV.set(Math.sin(t * 0.12) * 1.2, 2.6, 4.2), Math.min(1, dt * 1.5)); }
       cam.position.copy(camPoz); cam.lookAt(camCel);
-      if (lekka) renderer.render(scena, cam); else composer.render(dt);
+      sz.klatka(scena, cam);
     };
     // ——— przerwa: zmęczenie, mowa trenera i reakcje drużyny ———
     let ostMowa: Mowa | null | undefined = null, t0 = 0, trX = 0, trRy = Math.PI;
@@ -360,12 +361,14 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       else if (mowa) { camCel.lerp(tmpV.set(0, 0.95, -2.4), Math.min(1, dt * 1.5)); camPoz.lerp(tmpV.set(-0.6 + Math.sin(t * 0.25) * 1.2, 2.0, 1.9), Math.min(1, dt * 1.2)); }
       else { camCel.lerp(tmpV.set(0, 0.9, -1.8), Math.min(1, dt * 2)); camPoz.lerp(tmpV.set(Math.sin(t * 0.12) * 1.4, 2.9, 4.1), Math.min(1, dt * 1.5)); }
       cam.position.copy(camPoz); cam.lookAt(camCel);
-      if (lekka) renderer.render(scena, cam); else composer.render(dt);
+      sz.klatka(scena, cam);
     };
     raf = requestAnimationFrame(petla);
-    const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
+    const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+    }
   }, [klub.id, model]);
+  if (brak3D) return <KadrSceny klucz={klKadru} proporcja={16 / 10} statyczny />;
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#1b1f24", borderRadius: 12, overflow: "hidden" }} />;
 }

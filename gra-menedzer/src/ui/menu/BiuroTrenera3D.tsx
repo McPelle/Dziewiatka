@@ -21,13 +21,14 @@ import type { Klub, StanGry } from "../../engine/types";
 import { uriHerbu } from "../Herb";
 import { lekkaGrafika } from "../leniwe/grafika";
 import { TloStadion } from "../TloStadion";
-import { zwolnijScene, zwolnijWidok } from "../three/sprzatanie";
+import { zwolnijScene } from "../three/sprzatanie";
 import { warunkiWidokuStadionu } from "../three/warunkiWidoku";
 import { dzisiaj } from "../../engine/dzien";
 import type { Plener } from "./plenerMenu";
 import { planUjec, szczebelLigi, type DzienUjec, type IdUjecia, type KontekstUjec, type Ujecie } from "./rezyser";
 import { okazjeDnia, poraDnia, type Okazje, type PoraDnia } from "./poraDnia";
-import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
+import { uruchomScene, type ScenaZywa } from "../three/renderer/scenaZywa"; // P9: fabryka WebGPU/WebGL + prerender + bateria
+import { kluczKadruSceny, TloMenuZKadru } from "../leniwe/kadrTla";
 
 const MIESIACE = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 const MIES_M = ["STYCZEŃ", "LUTY", "MARZEC", "KWIECIEŃ", "MAJ", "CZERWIEC", "LIPIEC", "SIERPIEŃ", "WRZESIEŃ", "PAŹDZIERNIK", "LISTOPAD", "GRUDZIEŃ"];
@@ -169,18 +170,20 @@ function rysujDeski(): HTMLCanvasElement {
 export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
   const host = useRef<any>(null);
   const [awaria, setAwaria] = useState(false);
+  const klKadru = kluczKadruSceny("menu-biuro", klub.id);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka, powerPreference: "low-power" }); } catch { setAwaria(true); return; }
-    podepnijDiagnostyke(renderer, "menu-biuro");
+    let anul = false, sprzataj: (() => void) | null = null; const ramka: HTMLElement = el;
+    uruchomScene(el, { nazwa: "menu-biuro", kadr: klKadru, antialias: !lekka, powerPreference: "low-power", tylkoWebGL: lekka })
+      .then((sz) => { if (anul) { sz.zwolnij(); return; } sprzataj = buduj(sz); }, () => { if (!anul) setAwaria(true); });
+    return () => { anul = true; sprzataj?.(); };
+    function buduj(sz: ScenaZywa): () => void {
+    const el = ramka, renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 300;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1.25 : 1.75)); renderer.setSize(W(), H());
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
-    el.appendChild(renderer.domElement);
     let zyje = true;
     renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); zyje = false; setAwaria(true); });
 
@@ -411,7 +414,7 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
     const KROK = 1000 / 30;
     const petla = (n: number) => {
       raf = requestAnimationFrame(petla);
-      if (!zyje || !widac || ukryte || n - ostKl < KROK) return;
+      if (!zyje || !widac || ukryte || n - ostKl < KROK || !sz.czyRysowac(n)) return;
       ostKl = n; const dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt; tU += dt;
       cx += (px - cx) * 0.05; cy += (py - cy) * 0.05;
       const uj = ujecie(), u = Math.min(1, tU / uj.czas);
@@ -424,7 +427,7 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
       if (akt.scena === "plener" && plener) {
         plener.kamera(akt.id, ua, t, camP); plener.aktualizuj(akt.id, ua, t, dt, camP);
         renderer.toneMapping = plener.ton.mapping; renderer.toneMappingExposure = plener.ton.ekspozycja;
-        renderer.render(plener.scena, camP); void u; return;
+        sz.klatka(plener.scena, camP); void u; return;
       }
       renderer.toneMapping = tonBiura.m; renderer.toneMappingExposure = tonBiura.e;
       kameraBiura(akt.id, ua, t, cx, cy);
@@ -436,7 +439,7 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
       swieczki.forEach((p, i) => { p.scale.y = 1 + Math.sin(t * 11 + i * 2) * 0.18; });
       balony.forEach((b, i) => { b.position.y += Math.sin(t * 1.2 + i) * 0.0008; });
       if (opad) { const a = opad.geometry.getAttribute("position") as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (ok.snieg ? 0.12 : 0.2); let x = a.getX(i) + Math.sin(t + i) * dt * 0.05; if (y < 1.22) { y = 2.68; x = 0.65 + ((i * 0.618) % 1) * 2.3; } a.setXY(i, x, y); } a.needsUpdate = true; }
-      renderer.render(sc, cam);
+      sz.klatka(sc, cam);
     };
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = camP.aspect = W() / H(); cam.updateProjectionMatrix(); camP.updateProjectionMatrix(); };
@@ -445,9 +448,10 @@ export function BiuroTrenera3D({ s, klub }: { s: StanGry; klub: Klub }) {
       zyje = false; cancelAnimationFrame(raf); clearTimeout(tr); if (tPlener) clearTimeout(tPlener); obs?.disconnect(); zaslona.remove();
       window.removeEventListener("resize", resize); window.removeEventListener("pointermove", ruch); document.removeEventListener("visibilitychange", widocznosc);
       const pl = plener as Plener | null; if (pl) { try { zwolnijScene(pl.scena); } catch { /* nic */ } }
-      zwolnijWidok(renderer, sc); BOX.dispose(); kropkaG.dispose();
+      sz.zwolnij(sc); BOX.dispose(); kropkaG.dispose();
     };
+    }
   }, [klub.id]);
-  if (awaria) return <TloStadion />;
+  if (awaria) return <TloMenuZKadru klucz={klKadru} />; // P9: bez WebGL — ostatni kadr biura (prerender), pierwszy raz rysunek 2D
   return <View ref={host} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any} />;
 }
