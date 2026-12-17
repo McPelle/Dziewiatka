@@ -106,3 +106,17 @@ python3 -I scripts/herby-obce/wytnij.py && python3 -I scripts/herby-obce/buduj.p
   obchodzenia limitu; pamięć podręczna zostaje, wystarczy uruchomić ponownie później.
 - `herbZNazwy.ts`: „Unknown”, „Free” (klub nieznany / wolny zawodnik) i „Youth academy” z kadr Wikipedii to brak klubu, a nie klub
   bez herbu (ikona „bez klubu” / „akademia”).
+
+## Paczka P12 (17.12): dopisywanie bez przebudowy — `scripts/paczka-p12/`
+
+Pamięć `.dane/` z P4 nie jest pełna (część rozstrzygnięć i wycięć z P4 nie przetrwała), więc **`buduj.py` uruchomiony teraz zgubiłby
+herby**. Nowe herby dopisuje `scripts/paczka-p12/dopisz_herby_obce.py`: istniejące wpisy `herbyObce.ts` zostają bez zmian
+(odczyt + zapis w tym samym formacie, sprawdzone: identyczny plik), nowe pliki `assets/herby/obce/p12-*.png` przez `wytnij.przetworz`
+(bez tła, bez dziur, test strażnika), źródło w `dane/zrodla.json` (pole `zrodlo_p12`), nazwa znika z `niedopasowane.json`.
+
+- **Tylko wolne licencje**: Commons (PD, PD-textlogo, CC), de.wikipedia „Logo” (brak progu twórczości). Pliki niewolne (fair use,
+  „marque déposée”, „Conteúdo restrito”) — pomijane (lista w LUKI_P12).
+- Kandydaci: (1) nazwy „plik odrzucony: nie pobrany” z wolnym plikiem w pamięci podręcznej; (2) **Wikidane** — jedno zapytanie
+  SPARQL: kluby piłkarskie z logo (P154) / herbem (P94) bez daty końca, dopasowanie nazwy z gry do etykiety/aliasu (`luzny`), zgodny kraj,
+  jednoznaczne, element nieużyty; odrzucone zdjęcia (stadiony, flagi, pasy barw) i błędne tożsamości po przeglądzie wzrokowym.
+- `pobierz_kandydatow.py` — imageinfo Commons (50 tytułów/zapytanie) + miniatury, odstęp 2 s, `HERBY_429=stop`.

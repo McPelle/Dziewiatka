@@ -8,7 +8,8 @@ Odrzucane: flagi, herby państw, godła i pieczęcie (nazwa pliku), obrazy bez p
 herb-tlo: BRAK_ALFY / PROSTOKAT / SZACHOWNICA) i prawie puste. Obróbka: scripts/reprezentacje-zagraniczne/herby.py: obrobka
 (wycięcie tła, kadr, 256 px) — ten sam proces co pozostałe herby federacji.
 
-  python3 -I scripts/paczka-p4/federacje_herby.py [--tylko KOD,KOD]
+  python3 -I scripts/paczka-p4/federacje_herby.py [--tylko KOD,KOD] [--wolne] [--bez-wiki]
+  --wolne (P12): tylko pliki z wolną licencją (Commons: PD, PD-textlogo, CC) — niewolne (fair use) pomijane z powodem.
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ from audyt import ocena  # noqa: E402
 import wytnij_tlo  # noqa: E402
 
 OUT = os.path.join(GRA, "assets", "herby", "reprezentacje")
+WOLNE = re.compile(r"(public domain|pd|cc0|cc[ -]by|logo|gemeinfrei)", re.I)
 WEJ = json.load(open(os.path.join(KAT, "dane", "federacje_wej.json"), encoding="utf-8"))
 META_P = os.path.join(KAT, "dane", "federacje_herby.json")
 ZLE = re.compile(r"(^|[ _/])(Flag|Flagge|Drapeau|Bandera|Bandeira|Flaga|Coat[ _]of[ _]arms|Emblem[ _]of|Seal[ _]of|Escudo[ _]de[ _](?!la[ _]F)|Wappen|Armoiries|Bras(ã|a)o)", re.I)
@@ -125,6 +127,8 @@ def main():
                 ok += 1; continue
             powod = "brak logo federacji w Wikidanych i w infoboksach en/fr/es/de/pt" if w.get("fedQ") else "brak elementu federacji w Wikidanych"
             for c in kandydaci(kod, w, wd):
+                if "--wolne" in sys.argv and (c["nonfree"] or not WOLNE.match(c["licencja"])):  # P12: tylko wolne licencje (Commons PD/CC, PD-textlogo)
+                    powod = f"tylko plik niewolny: {c['plik']} ({c['licencja'][:40]})"; continue
                 b = siec.pobierz(c["url"])
                 if not b:
                     powod = "plik niedostępny"; continue
