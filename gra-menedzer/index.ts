@@ -1,3 +1,4 @@
+import './src/ponowPobieranie'; // ponawianie pobierania leniwych części gry przy chwilowych błędach hostingu (2.1.7)
 import { registerRootComponent } from 'expo';
 
 import App from './App';
