@@ -1,5 +1,6 @@
-• Ponad 420 prawdziwych piłkarzy, trenerów i sędziów ma twarz na podobieństwo — Ekstraklasa, 1. i 2. Liga oraz kluby Ligi Mistrzów.
+• Ponad 460 prawdziwych piłkarzy, trenerów i sędziów ma twarz na podobieństwo — Ekstraklasa, 1. i 2. Liga oraz kluby Ligi Mistrzów.
 • Kształt twarzy, karnacja, kolor oczu i włosów, brwi i zarost policzone przez skaner twarzy gry ze zdjęć na wolnych licencjach — w grze nie ma żadnego zdjęcia, tylko parametry.
 • Ta sama twarz wszędzie: portret, karta, konferencje, sceny 3D i mecz — w karierze menedżera i zawodnika.
 • Twarz z wzoru starzeje się z wiekiem jak każda inna (siwizna, zmarszczki), a własny wygląd z edytora nadal ma pierwszeństwo.
 • Juniorzy i imiennicy zachowują twarze generowane.
+• Twarze prawdziwych piłkarzy mają teraz proporcje ze zdjęcia — szczupli sportowcy nie mają już okrągłej, pucołowatej głowy.

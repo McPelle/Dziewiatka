@@ -1,25 +1,28 @@
 LUKI — paczka P8 (pkt 42, łatka 2.1.6): twarze prawdziwych osób na podobieństwo
 (część ręczna; blok „luki dopasowania” niżej generuje scripts/paczka-p8/twarze.ts przy każdym uruchomieniu)
 
-Ograniczenia metody (stan na tę budowę):
-• Fryzura (typ uczesania) NIE jest brana ze zdjęcia — na zdjęciach z boiska skaner prawie każdemu przypisywał „kręcone”
-  (pot, ruch, tło); typ fryzury zostaje z DNA. Ze zdjęcia: kształt twarzy (morfy m_*, ściągnięte o 30% do średniej),
-  karnacja, odcień, kolor oczu, kolor i linia włosów, brwi, zarost.
-• Karnacja: korekta „runda 3” uczona na 161 ręcznie opisanych zdjęciach (walidacja krzyżowa MAE ≈ 0,8 stopnia skali 0–7,4;
-  sam skaner ≈ 1,4). Ciemna karnacja nadal bywa zaniżana o 1–2 stopnie (np. zawodnicy reprezentacji europejskich),
-  jasna czasem zawyżana (zbyt „opalona”). Zdjęcia pod światło / z mocnym kontrastem psują pomiar.
-• Zarost: trafność klasy ≈ 58% (bez zarostu / kilkudniowy / broda / bródka z wąsami) — najczęstszy błąd: kilkudniowy
-  zarost zamiast gładkiej twarzy lub odwrotnie.
-• Zdjęcia z mocno obróconą głową (> ~45°) nie dają kształtu; dla obrotu umiarkowanego brane są tylko kolory.
-• Zdjęcia dopasowane w katalogu tylko po imieniu i nazwisku (bez daty urodzenia) są przyjmowane wyłącznie dla
-  pierwszych trenerów (ryzyko innej osoby o tym samym nazwisku — wykryto m.in. pisarza i historyka o nazwiskach członków sztabów).
-• Sędziowie międzynarodowi (UEFA/FIFA, etapy 6–6.5 katalogu) nie mają jeszcze klucza w grze (ich twarz w meczach
-  pucharowych idzie z DNA w generatorSedziow/uefa.ts); podpięcie: twarzZdjecieId w obsadzie — do zrobienia, gdy
-  katalog obejmie tych sędziów.
-• Reprezentacje (etapy 7–7.6) — katalog jeszcze ich nie objął; po dociągnięciu zdjęć wystarczy ponowne uruchomienie narzędzia.
+Ograniczenia metody (runda 4, po uwagach gracza „twarze w ogóle nie są podobne”):
+• Proporcje: tusza (pełność twarzy) i rysy pochodzenia są teraz dopasowywane ze zdjęcia (dotąd losowa tusza z DNA dawała
+  wszystkim tę samą okrągłą głowę). Skala odczytu z kalibracji na 120 renderach naszej głowy o znanych parametrach
+  (scripts/paczka-p8/kalibruj-ksztalt.ts), bez ściągania o 30% ku średniej. Mierzalne z punktów twarzy: tusza (r ≈ 0,8),
+  długość brody, rozstaw oczu, długość nosa, szerokość ust i kąciki, szerokość/okrągłość głowy (r 0,45–0,75).
+  NIE mierzalne (r < 0,3 nawet na czystych renderach): kości policzkowe, zapadnięte policzki, wysokość czoła, kąt żuchwy,
+  szerokość brody, grubość górnej wargi, profil nosa — zostają przeciętne. Pociągła, kanciasta twarz (Gyökeres, Courtois,
+  Szczęsny) wychodzi szczuplejsza niż w r1, ale nadal mniej wyrazista niż w rzeczywistości.
+• Fryzura: długości/typu włosów nie da się wiarygodnie odczytać ze zdjęć z boiska — klasyfikator (cechy skanera + własny
+  pomiar pasa nad czołem i włosów obok twarzy) nie przebił w walidacji krzyżowej najczęstszej klasy (60%). Zamiast DNA:
+  najczęstszy styl (zawodnik: krótkie boki z grzywką do góry; ciemna karnacja: maszynka; trener/sędzia: krótkie).
+  Długie włosy (np. Grealish), loki, kok — tylko gdy podają je dane tekstowe (cechyRealnych). Kierunek grzywki — nie mierzony.
+• Kolor włosów: regresja MAE ≈ 0,6 na skali czarne/brąz/jasny brąz/blond — blond bywa brązowy, ciemny brąz bywa rudawy
+  (np. Szczęsny), jasny brąz bywa ciemny (Gyökeres). Siwienie z wiekiem nadal z DNA (Kane 33 l. wychodzi siwy).
+• Karnacja: wagi przedziałów w uczeniu (ciemne twarze ważą tyle co jasne); walidacja: MAE 0,79 (jasne 0,71, ciemne 0,95);
+  ciemna nadal bywa zaniżona o ok. 1 stopień (Rüdiger 4,2 zamiast ~6).
+• Zarost: trafność ≈ 58%. Zdjęcia z mocno obróconą głową: kształt neutralny (szczupły sportowiec), tylko kolory.
+• Kolejność w grze: dane tekstowe (ręcznie sprawdzone) > wzór ze zdjęcia > DNA.
+• Sędziowie międzynarodowi i reprezentacje — katalog ich jeszcze nie objął (ponowne uruchomienie narzędzia wystarczy).
 • Imiennicy, juniorzy (< 18 lat na 1.07.2026) i osoby, których nie ma w danych gry — pominięci (lista niżej).
 
-=== luki dopasowania (generowane: scripts/paczka-p8/twarze.ts, 175 pozycji) ===
+=== luki dopasowania (generowane: scripts/paczka-p8/twarze.ts, 194 pozycji) ===
 Damian Sylwestrzak (Dolnośląski ZPN) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Szymon Marciniak (Mazowiecki ZPN) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Tomasz Kwiatkowski (Mazowiecki ZPN) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
@@ -29,6 +32,7 @@ Aaron Danks (GER-bayern-munchen) — pominięto: dopasowanie zdjęcia tylko po i
 Adrian Siemieniec (Jagiellonia Białystok) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Aleksandar Kolarov (ITA-internazionale, ur. 1985-11-10) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Angelo Palombo (ITA-internazionale) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
+Bas Sibum (NED-psv-eindhoven) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Connor King (ENG-manchester-united, ur. 1999-04-27) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Erik Heijblok (POR-fc-porto) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Gabriel Heinze (ENG-arsenal, ur. 1978-04-19) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
@@ -36,6 +40,7 @@ Gianluca Spinelli (ITA-internazionale) — pominięto: dopasowanie zdjęcia tylk
 Iñaki Caña (ENG-arsenal, ur. 1975-09-19) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 James Baldwin (ENG-manchester-city) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 José María Sanz (ENG-aston-villa) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
+Kevin Begois (NED-psv-eindhoven) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Luís Neto (POR-sporting-cp-lisbon) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Marcos Álvarez (ENG-manchester-city) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Matthias Kleinsteiber (GER-borussia-dortmund) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
@@ -44,17 +49,20 @@ Niko Kovač (GER-borussia-dortmund, ur. 1971-10-15) — pominięto: imiennicy w 
 Pål Fjelde (ENG-aston-villa, ur. 1994-07-26) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Paolo Orlandoni (ITA-internazionale) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Richard Wright (ENG-manchester-city, ur. 1977-11-05) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
+Rob Maas (NED-psv-eindhoven) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Robert Kolendowicz (Korona Kielce) — zdjęcie nie nadaje się do skanu: twarz na zdjęciu za mała (17 px)
 Robert Kovač (GER-borussia-dortmund) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Roberto Vitiello (ENG-manchester-city, ur. 1983-05-08) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Sebastiano Pochettino (ENG-manchester-united, ur. 1995-01-01) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Terry Mason (ENG-arsenal) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
+Theo Lucius (NED-psv-eindhoven) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Tom Allen (ENG-arsenal) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód) — niepewne dla tej roli
 Tom Cooper (ENG-arsenal) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Tomasz Kafarski (Pogoń Grodzisk Mazowiecki) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Tomasz Tułacz (Puszcza Niepołomice) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Toni Jiménez (ENG-manchester-united, ur. 1970-10-12) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Willy Caballero (ENG-manchester-city) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
+Wouter Biebauw (BEL-club-brugge, ur. 1984-05-21) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Adam Zrelak (GKS Katowice, ur. 1994-05-05) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Adrien Rabiot (ITA-internazionale, ur. 1995-04-03) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Alan Czerwiński (GKS Katowice, ur. 1993-02-02) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
@@ -67,8 +75,10 @@ Alessandro Longoni (FRA-paris-saint-germain, ur. 2008-01-31) — zdjęcie nie na
 Alexis Saelemaekers (ITA-internazionale, ur. 1999-06-27) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Alisson Becker (ENG-liverpool, ur. 1992-10-02) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
  Allan (ENG-manchester-city, ur. 2004-04-19) — pominięto: imiennicy w danych gry (różne daty urodzenia: 2004-04-19, 2009-07-05)
+Álvaro Vallés (ESP-real-betis, ur. 1997-07-25) — zdjęcie nie nadaje się do skanu: twarz na zdjęciu za mała (14 px)
 Antoine Semenyo (ENG-manchester-city, ur. 2000-01-07) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Antoni Kozubal (Lech Poznań, ur. 2004-08-18) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy
+ Antony (ESP-real-betis, ur. 2000-02-24) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Ardon Jashari (ITA-internazionale, ur. 2002-07-30) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Attila Szalai (Pogoń Szczecin, ur. 1998-01-20) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Bartosz Bida (Unia Skierniewice, ur. 2001-02-21) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
@@ -77,13 +87,16 @@ Ben Lederman (Wieczysta Kraków, ur. 2000-05-08) — zdjęcie nie nadaje się do
 Ben White (ENG-arsenal, ur. 1997-10-08) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Bogdan Racovițan (Raków Częstochowa, ur. 2000-06-06) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Brayden Clarke (ENG-arsenal, ur. 2007-07-03) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy w kadrze
+Bryan Mbeumo (ENG-manchester-united, ur. 1999-08-07) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Calvin Ramsay (ENG-liverpool, ur. 2003-07-31) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
+Carlos Baleba (ENG-manchester-united, ur. 2004-01-03) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Cezary Polak (Jagiellonia Białystok, ur. 2003-05-31) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Christopher Simon (Motor Lublin, ur. 1999-12-06) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Christos Tzolis (ENG-arsenal, ur. 2002-01-30) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Claudio Echeverri (ENG-manchester-city, ur. 2006-01-02) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Cody Gakpo (ENG-liverpool, ur. 1999-05-07) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Cristhian Mosquera (ENG-arsenal, ur. 2004-06-27) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
+Dani Ceballos (ESP-real-betis, ur. 1996-08-07) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy w kadrze
 Diego Moreira (ITA-internazionale, ur. 2004-08-06) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Dimitrios Keramitsis (Pogoń Szczecin, ur. 2004-07-01) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Diogo Dalot (ENG-manchester-united, ur. 1999-03-18) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
@@ -101,6 +114,7 @@ Filip Marchwiński (Cracovia, ur. 2002-01-10) — zdjęcie nie nadaje się do sk
 Filip Szymczak (Zagłębie Lubin, ur. 2002-05-06) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Fran Tudor (Raków Częstochowa, ur. 1995-09-27) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy w kadrze
 Francisco Moura (POR-fc-porto, ur. 1999-08-16) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
+Freddie Potts (BEL-club-brugge, ur. 2003-09-12) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Gabriel Veron (POR-fc-porto, ur. 2002-09-03) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Gerónimo Rulli (ENG-manchester-city, ur. 1992-05-20) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Gianluca Mancini (ITA-as-roma, ur. 1996-04-17) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
@@ -110,6 +124,7 @@ Gonçalo Ramos (ITA-internazionale, ur. 2001-06-20) — pominięto: dopasowanie 
 Gustaf Norlin (Miedź Legnica, ur. 1997-01-09) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Harry Maguire (ENG-manchester-united, ur. 1993-03-05) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Ibrahima Camará (Radomiak Radom, ur. 1999-01-25) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
+Iker Losada (ESP-real-betis, ur. 2001-08-01) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Iliman Ndiaye (ENG-manchester-city, ur. 2000-03-06) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 İlkay Durmuş (Polonia Warszawa, ur. 1994-05-01) — zdjęcie nie nadaje się do skanu: twarz na zdjęciu za mała (16 px)
 Jakub Arak (Polonia Bytom, ur. 1995-04-02) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
@@ -145,6 +160,7 @@ Luis Suárez (POR-sporting-cp-lisbon, ur. 1997-12-02) — zdjęcie nie nadaje si
 Luka Modrić (ITA-internazionale, ur. 1985-09-09) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Lukas Sadilek (Górnik Zabrze, ur. 1996-05-23) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Lukas Willen (Pogoń Szczecin, ur. 2003-04-25) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
+Lutsharel Geertruida (NED-psv-eindhoven, ur. 2000-07-18) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy w kadrze
 Mahir Emreli (Raków Częstochowa, ur. 1997-07-01) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Makan Aïko (Motor Lublin, ur. 2001-01-07) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy w kadrze
 Marcel Sabitzer (GER-borussia-dortmund, ur. 1994-03-17) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
@@ -152,6 +168,8 @@ Marcin Cebula (Stal Mielec, ur. 1995-12-06) — zdjęcie nie nadaje się do skan
 Marek Bartos (Motor Lublin, ur. 1996-10-13) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy w kadrze
 Mario Hermoso (ITA-as-roma, ur. 1995-06-18) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy
  Marquinhos (FRA-paris-saint-germain, ur. 1994-05-14) — pominięto: imiennicy w danych gry (różne daty urodzenia: 1994-05-14, 1999-02-09, 1997-01-26)
+Mason Mount (ENG-manchester-united, ur. 1999-01-10) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
+Matěj Kovář (NED-psv-eindhoven, ur. 2000-05-17) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Mateusz Możdżeń (Legia II Warszawa, ur. 1991-03-14) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Matteo Gabbia (ITA-internazionale, ur. 1999-10-21) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Matthijs De Ligt (ENG-manchester-united, ur. 1999-08-12) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
@@ -160,10 +178,12 @@ Mikael Ishak (Lech Poznań, ur. 1993-03-31) — zdjęcie nie nadaje się do skan
 Mike Maignan (ITA-internazionale, ur. 1995-07-03) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Miłosz Mleczko (Odra Opole, ur. 1999-03-01) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Minjae Kim (GER-bayern-munchen, ur. 1996-11-15) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
+Nick Olij (NED-psv-eindhoven, ur. 1995-08-01) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Nuno Mendes (FRA-paris-saint-germain, ur. 2002-06-19) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Nuno Santos (POR-sporting-cp-lisbon, ur. 1995-02-13) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Oleksandr Azatskyi (Warta Poznań, ur. 1994-01-13) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Omar Marmoush (ENG-manchester-city, ur. 1999-02-07) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
+Pablo Fornals (ESP-real-betis, ur. 1996-02-22) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Patrick Dorgu (ENG-manchester-united, ur. 2004-10-26) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy
 Patryk Kun (Wisła Płock, ur. 1995-04-20) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Patryk Sokołowski (Śląsk Wrocław, ur. 1994-09-25) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód) — niepewne dla tej roli
@@ -179,6 +199,7 @@ Robin Le Normand (ESP-atletico-madrid, ur. 1996-11-11) — zdjęcie nie nadaje s
 Ronald Araújo (ENG-liverpool, ur. 1999-03-07) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Ruben Loftus-Cheek (ITA-internazionale, ur. 1996-01-23) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Rui Silva (POR-sporting-cp-lisbon, ur. 1994-02-07) — pominięto: imiennicy w danych gry (różne daty urodzenia: 1994-02-07, 2007-03-18)
+Ryan Flamingo (NED-psv-eindhoven, ur. 2002-12-31) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Said Hamulic (Wisła Płock, ur. 2000-11-12) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
  Samu (POR-fc-porto, ur. 2004-05-05) — pominięto: imiennicy w danych gry (różne daty urodzenia: 2004-05-05, 1996-04-21, 1999-05-12)
 Samuel Chukwueze (ITA-internazionale, ur. 1999-05-22) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
@@ -193,6 +214,7 @@ Tobias Christensen (Wieczysta Kraków, ur. 2000-05-11) — zdjęcie nie nadaje s
 Tom Heaton (ENG-manchester-united, ur. 1986-04-15) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Trey Nyoni (ENG-liverpool, ur. 2007-06-30) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy w kadrze
 Valentin Cojocaru (Pogoń Szczecin, ur. 1995-10-01) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
+Valentín Gómez (ESP-real-betis, ur. 2003-06-26) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Virgil van Dijk (ENG-liverpool, ur. 1991-07-08) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Volodymyr Kostevych (Sokół Kleczew, ur. 1992-10-23) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 === koniec luk dopasowania ===

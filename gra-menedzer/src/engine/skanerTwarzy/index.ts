@@ -48,6 +48,9 @@ export interface OpcjeSkanu {
   /** tylko kształt albo tylko kolory (np. baza osób z gotową karnacją) */ bezKolorow?: boolean; bezKsztaltu?: boolean;
   /** wagi stałe zależne od kolorów (w grze karnacja zmienia morf pochodzenia) — wołane po odczycie kolorów, przed kształtem */
   przedKsztaltem?: (koloryEdytora: Record<string, number>) => { stale?: Record<string, number>; przesuniecia?: Record<string, number> };
+  /** P8: dodatkowe morfy dopasowywane ze zdjęcia (np. tusza, chudy, waga, zapadnięte policzki — proporcje całej twarzy);
+   *  bez nich zostają stałe z DNA. Rozkład a priori: `srednia` / `sigma` (domyślnie 0 / 0,4). Kreatory gry ich nie używają. */
+  morfyDodatkowe?: string[]; srednia?: Record<string, number>; sigma?: Record<string, number>;
 }
 export interface WynikSkanu {
   /** false — zdjęcie nie nadaje się (uwagi „blad”); wtedy zostaje zwykły kreator */ ok: boolean;
@@ -100,7 +103,9 @@ export function skanujTwarz(przod: ZdjecieSkanu, bok: ZdjecieSkanu | null, o: Op
   const kk = kal.ksztalt; const sigma: Record<string, number> = {}, srednia: Record<string, number> = {};
   if (kk) for (const m of MORFY_SKANU) { if (kk[m]) { srednia[m] = kk[m][0]; sigma[m] = kk[m][1]; } }
   else if (!bokOk) for (const m of MORFY_PROFILU) sigma[m] = 0.25; // bez profilu: głębia tylko z sieci — ostrożniej
-  const dopasuj = (pole?: number) => dopasujKsztalt(pole ? widoki.map((w) => ({ ...w, pole: w.pole ?? pole })) : widoki, { morfy: MORFY_SKANU, stale: st.stale, przesuniecia: st.przesuniecia, zakresy: o.zakresy, sigma, srednia, szum: kk ? kal.szumKsztaltu : undefined, reszty: true });
+  const MS = [...MORFY_SKANU, ...(o.morfyDodatkowe ?? []).filter((m) => !MORFY_SKANU.includes(m))];
+  for (const m of o.morfyDodatkowe ?? []) { srednia[m] = o.srednia?.[m] ?? 0; sigma[m] = o.sigma?.[m] ?? 0.4; }
+  const dopasuj = (pole?: number) => dopasujKsztalt(pole ? widoki.map((w) => ({ ...w, pole: w.pole ?? pole })) : widoki, { morfy: MS, stale: st.stale, przesuniecia: st.przesuniecia, zakresy: o.zakresy, sigma, srednia, szum: kk ? kal.szumKsztaltu : undefined, reszty: true });
   // kąt widzenia aparatu nieznany (selfie, zwykłe zdjęcie, teleobiektyw) — perspektywa zmienia proporcje nosa i twarzy,
   // więc próbujemy kilku i bierzemy najlepiej pasujący
   const ks = o.bezKsztaltu ? null : przod.pole != null ? dopasuj() : POLA_APARATU.map(dopasuj).reduce((a, b) => (b.rmsMm < a.rmsMm ? b : a));

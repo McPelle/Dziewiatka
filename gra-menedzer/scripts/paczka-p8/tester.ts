@@ -50,6 +50,17 @@ const kody = [...dane.matchAll(/"([^"]+)": ?"([0-9a-z]+)"/g)].map((m) => m[2]);
 ok(kody.length === ile.osoby + ile.sedziowie && kody.every((k) => k.length === KLUCZE_WZORU.length * 2 && koduj(dekoduj(k)) === k), `kodowanie odwracalne (${kody.length} kodów × ${KLUCZE_WZORU.length} pól)`);
 ok(kody.every((k) => { const v = dekoduj(k); return Object.keys(v).every((x) => KLUCZE_WZORU.includes(x)) && (v.karnacja == null || (v.karnacja >= 0 && v.karnacja <= 7.4)) && (v.zarost == null || [0, 1, 2, 3, 4, 5, 6].includes(v.zarost)); }), "wartości w zakresach pól edytora (karnacja 0–7,4, zarost 0–6)");
 
+// 2b. runda 4 (uwagi gracza: „wszyscy mają tę samą pucołowatą głowę”): proporcje z wzoru, nie z DNA
+{
+  const V = kody.map((k) => dekoduj(k)); const sr = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+  const sd = (a: number[]) => { const m = sr(a); return Math.sqrt(sr(a.map((x) => (x - m) ** 2))); };
+  ok(V.every((v) => v.m_tusza != null && v.m_waga === 0 && v.m_chudy === 0), "runda 4: tusza z wzoru u każdego (waga/chudy neutralne — nie losowe z DNA)");
+  const tu = V.map((v) => v.m_tusza!), gs = V.map((v) => v.m_glowa_szer).filter((x) => x != null) as number[];
+  ok(sr(tu) < 0 && sd(tu) > 0.08, `runda 4: twarze szczupłe i zróżnicowane (tusza śr. ${sr(tu).toFixed(2)}, rozrzut ${sd(tu).toFixed(2)})`);
+  ok(sd(gs) > 0.08, `runda 4: szerokość głowy zróżnicowana (rozrzut ${sd(gs).toFixed(2)})`);
+  ok(V.every((v) => v.fryzura != null && v.dlugosc != null), "runda 4: fryzura z wzoru (najczęstszy styl), nie losowa z DNA");
+}
+
 // 3. bez juniorów, bez imienników
 const ix = indeksOsobGry();
 const juniorzy = osoby.filter((k) => (ix.get(k) ?? []).some((x) => x.ur && wiekNa(x.ur) < 18));

@@ -13,11 +13,11 @@ import path from "node:path";
 import { KALIBRACJA, koloryTwarzy, odchylenieZPunktow, skanujTwarz, wygladZeSkanu, type ObrazRGBA, type WynikSkanu } from "../../src/engine/skanerTwarzy";
 import { rozklad } from "../../src/engine/skanerTwarzy/cechy";
 import { RODZINY_FRYZUR } from "../../src/engine/skanerTwarzy/wyglad";
-import { opcjeSkanu } from "../../src/ui/skaner/adapter";
 import { wartosciBazowe } from "../../src/ui/zawodnik/wygladSchemat";
 import { dnaOsoby, haszDna, type RolaOsoby } from "../../src/engine/dna";
 import { KLUCZE_WZORU, koduj, normNazwy } from "../../src/data/twarzeRealne";
-import { korekta, priorKraju, type KalibracjaZdjec } from "./korekta";
+import { korekta, opcjeP8, priorKraju, type KalibracjaZdjec, type RefOdczytow } from "./korekta";
+import { AZJA } from "../../src/engine/karnacja";
 import { SCR, dopasuj, grupaEtapu, indeksOsobGry, iso, krajeOsobGry, sedziowiePzpn, wczytajKatalog, wiekNaZdjeciu, type Grupa, type WpisKatalogu } from "./osoby";
 
 const GRA = path.resolve(__dirname, "../..");
@@ -25,10 +25,10 @@ const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? p
 const KAT = arg("--katalog") ?? process.env.P8_KATALOG ?? path.join(SCR, "twarze42");
 const CACHE = path.join(SCR, "p8_cache"); const PLIK_CACHE = path.join(CACHE, "skany.json");
 /** Wersja potoku (zmiana = skan od nowa): kadrowanie, detektor, silnik skanera. */
-const WERSJA_POTOKU = 8;
+const WERSJA_POTOKU = 9; // 9: runda 4 — tusza i rysy pochodzenia dopasowywane ze zdjęcia (opcjeP8)
 
 /** Surowe odczyty skanera (liczby) — do korekty zdjęć prawdziwych (korekta.ts) bez ponownej detekcji. */
-export interface Surowe { pW: number[]; pZ: number[]; skora: number[] | null; wlosy: number[] | null; wlosyPas: number[] | null; brwi: number[] | null; pokrycie: number; objetosc: number; boki: number; linia: number; balans: boolean; ekspozycja: number; mimika: Record<string, number>; yaw: number; tylkoKolory: boolean; mnoz: number[]; cW: number[]; cZ: number[]; nasycenie: number; zar: number[]; policzki: number[]; bialka?: number[] }
+export interface Surowe { pW: number[]; pZ: number[]; skora: number[] | null; wlosy: number[] | null; wlosyPas: number[] | null; brwi: number[] | null; pokrycie: number; objetosc: number; boki: number; linia: number; balans: boolean; ekspozycja: number; mimika: Record<string, number>; yaw: number; tylkoKolory: boolean; mnoz: number[]; cW: number[]; cZ: number[]; nasycenie: number; zar: number[]; policzki: number[]; bialka?: number[]; wl8?: number[] }
 export interface Skan { bajty: number; wersja: number; ok: boolean; powod?: string; v?: Record<string, number>; sur?: Surowe; zgodnosc?: number; uwagi?: string[]; ro?: number; wiek?: number; rola?: string }
 
 type Det = { punkty: number[]; mimika: Record<string, number>; szer: number; wys: number; rgba: string; ile: number };
@@ -112,12 +112,49 @@ function bialka(o: ObrazRGBA, p: ArrayLike<number>): number[] {
   return [0, 1, 2].map((k) => Math.round((cz.reduce((a, q) => a + q[k], 0) / cz.length) * 1e4) / 1e4);
 }
 
-function skanuj(k: WpisKatalogu, det: Det): Skan & { wynik: WynikSkanu } {
+/** Runda 4 — własny pomiar włosów (skaner gry był strojony na renderach; na zdjęciach z boiska jego cechy włosów nie
+ *  odróżniały długości). Wszystko względem punktów twarzy: wys. twarzy fh (10→152), szer. fw (234→454).
+ *  [0] różnica kolor pasa nad czołem − skóra, [1] jasność pasa / skóra, [2] tekstura pasa (śr. |Laplasjan| / jasność),
+ *  [3] wysokość włosów nad czołem / fh, [4] włosy obok twarzy na wys. oczu–ust (udział), [5] poniżej ust (udział),
+ *  [6] rozrzut jasności pasa, [7] nasycenie pasa. */
+function wlosyP8(o: ObrazRGBA, p: ArrayLike<number>, skora: number[]): number[] {
+  const P = (i: number) => [p[i * 3], p[i * 3 + 1]];
+  const [x10, y10] = P(10), [, y152] = P(152), [xl] = P(234), [xr] = P(454), [, yo] = P(33), [, yu] = P(13);
+  const fh = Math.max(10, y152 - y10), fw = Math.max(10, Math.abs(xr - xl)); const xL = Math.min(xl, xr), xR = Math.max(xl, xr);
+  const px = (x: number, y: number) => { const xi = Math.round(x), yi = Math.round(y); if (xi < 0 || yi < 0 || xi >= o.szer || yi >= o.wys) return null; const j = (yi * o.szer + xi) * 4; return [o.dane[j] / 255, o.dane[j + 1] / 255, o.dane[j + 2] / 255]; };
+  const lum = (c: number[]) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+  const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  // pas nad czołem
+  const pas: number[][] = []; let lap = 0, nl = 0;
+  for (let y = y10 - fh * 0.2; y <= y10 - fh * 0.05; y += Math.max(1, fh / 60)) for (let x = x10 - fw * 0.22; x <= x10 + fw * 0.22; x += Math.max(1, fw / 50)) {
+    const c = px(x, y); if (!c) continue; pas.push(c);
+    const a = px(x - 1, y), b = px(x + 1, y), d = px(x, y - 1), e = px(x, y + 1);
+    if (a && b && d && e) { lap += Math.abs(4 * lum(c) - lum(a) - lum(b) - lum(d) - lum(e)); nl++; }
+  }
+  if (pas.length < 10) return [];
+  const sred = [0, 1, 2].map((k) => pas.map((c) => c[k]).sort((a, b) => a - b)[pas.length >> 1]);
+  const lp = pas.map(lum), ml = lp.reduce((a, b) => a + b, 0) / lp.length, sdl = Math.sqrt(lp.reduce((a, b) => a + (b - ml) ** 2, 0) / lp.length);
+  const nas = (Math.max(...sred) - Math.min(...sred)) / Math.max(0.05, Math.max(...sred));
+  const jakWlosy = (c: number[] | null) => !!c && dist(c, sred) < 0.12 + sdl * 0.8 && dist(c, skora) > 0.1;
+  // wysokość: w kolumnach środkowych idziemy w górę, dopóki piksele „jak włosy” (z tolerancją 3 kolejnych)
+  let wys = 0;
+  for (const dx of [-0.12, 0, 0.12]) {
+    let y = y10 - fh * 0.05, zle = 0, ost = y;
+    while (y > y10 - fh * 1.0) { if (jakWlosy(px(x10 + dx * fw, y))) { ost = y; zle = 0; } else if (++zle > 3) break; y -= Math.max(1, fh / 80); }
+    wys += (y10 - ost) / fh / 3;
+  }
+  // obok twarzy
+  const udzial = (y0: number, y1: number) => { let t = 0, n = 0; for (let y = y0; y <= y1; y += Math.max(1, fh / 40)) for (const strona of [-1, 1]) for (let d = 0.06; d <= 0.3; d += 0.04) { const x = strona < 0 ? xL - d * fw : xR + d * fw; const c = px(x, y); if (!c) continue; n++; if (jakWlosy(c)) t++; } return n ? t / n : 0; };
+  const r = (x: number) => Math.round(x * 1e4) / 1e4;
+  return [r(dist(sred, skora)), r(lum(sred) / Math.max(0.05, lum(skora))), r(nl ? lap / nl / Math.max(0.05, ml) : 0), r(wys), r(udzial(yo, yu)), r(udzial(yu, y152 + fh * 0.15)), r(sdl), r(nas)];
+}
+
+function skanuj(k: WpisKatalogu, det: Det, kraj: string): Skan & { wynik: WynikSkanu } {
   const rola = k.id.startsWith("s-") ? "sedzia" : k.id.startsWith("st-") ? "trener" : "zawodnik";
   const wiek = wiekNaZdjeciu(k);
   const dna = rola === "sedzia" ? dnaOsoby("sedzia", `${k.imie} ${k.nazwisko}|centralny`) : haszDna(`zawodnik:real:${k.imie}|${k.nazwisko}`);
   const baza = wartosciBazowe(dna, 182, wiek);
-  const opc = opcjeSkanu({ dna, wiek, rola: rola as RolaOsoby }, baza, baza);
+  const opc = opcjeP8({ dna, wiek, rola: rola as RolaOsoby }, baza, priorKraju(kraj), AZJA.test(kraj));
   const buf = Buffer.from(det.rgba, "base64");
   const obraz: ObrazRGBA = { szer: det.szer, wys: det.wys, dane: new Uint8Array(buf.buffer, buf.byteOffset, buf.length) };
   let w = skanujTwarz({ punkty: det.punkty, szer: det.szer, wys: det.wys, obraz, mimika: det.mimika, ileTwarzy: 1 }, null, opc);
@@ -138,7 +175,7 @@ function skanuj(k: WpisKatalogu, det: Det): Skan & { wynik: WynikSkanu } {
   const sur: Surowe | undefined = kk ? { pW: r3(KALIBRACJA.klasyWlosow && kk.cechyWlosow.length ? rozklad(kk.cechyWlosow, KALIBRACJA.klasyWlosow, RODZINY_FRYZUR.length) : [])!, pZ: r3(KALIBRACJA.klasyZarostu && kk.cechyZarostu.length ? rozklad(kk.cechyZarostu, KALIBRACJA.klasyZarostu, 7) : [])!,
     skora: r3(kk.skora), wlosy: r3(kk.wlosy), wlosyPas: r3(kk.wlosyPas), brwi: r3(kk.brwi), pokrycie: kk.pokrycieWlosow, objetosc: kk.objetosc, boki: kk.boki, linia: kk.liniaWlosow, balans: kk.balans.pewny, ekspozycja: kk.balans.ekspozycja, mimika: mim, yaw: Math.round(yaw * 100) / 100, tylkoKolory,
     mnoz: r3(kk.balans.mnoz)!, cW: r3(kk.cechyWlosow)!, cZ: r3(kk.cechyZarostu)!, nasycenie: nasycenie(obraz),
-    zar: [kk.zarost.warga, kk.zarost.broda, kk.zarost.zuchwa, kk.zarost.policzki].map((x) => Math.round(x * 1e4) / 1e4), policzki: policzki(obraz, det.punkty), bialka: bialka(obraz, det.punkty) } : undefined;
+    zar: [kk.zarost.warga, kk.zarost.broda, kk.zarost.zuchwa, kk.zarost.policzki].map((x) => Math.round(x * 1e4) / 1e4), policzki: policzki(obraz, det.punkty), bialka: bialka(obraz, det.punkty), wl8: wlosyP8(obraz, det.punkty, ((pc) => (pc.length ? pc : kk.skora ?? [0.6, 0.45, 0.35]))(policzki(obraz, det.punkty))) } : undefined;
   return { bajty: 0, wersja: WERSJA_POTOKU, ok: w.ok, sur, powod: w.ok ? undefined : w.uwagi.filter((x) => x.poziom === "blad").map((x) => x.tekst).join(" "), v: w.ok ? v : undefined, zgodnosc: Math.round(w.zgodnosc), uwagi: w.uwagi.map((x) => x.tekst), ro: Math.round(ro), wiek, rola, wynik: w };
 }
 
@@ -149,7 +186,7 @@ async function main() {
   const kat = wczytajKatalog(KAT);
   const tylko = arg("--tylko")?.split(",");
   const cache: Record<string, Skan> = process.argv.includes("--od-nowa") ? {} : (() => { try { return JSON.parse(fs.readFileSync(PLIK_CACHE, "utf8")); } catch { return {}; } })();
-  const ix = indeksOsobGry(), sedz = sedziowiePzpn();
+  const ix = indeksOsobGry(), sedz = sedziowiePzpn(); const kraje = krajeOsobGry();
   const dop = new Map(kat.map((k) => [k.id, dopasuj(k, ix, sedz)] as const));
   const doSkanu = kat.filter((k) => dop.get(k.id)!.rodzaj !== "pomin" && (!tylko || tylko.includes(k.id))).filter((k) => {
     const c = cache[k.id]; return !c || c.wersja !== WERSJA_POTOKU || c.bajty !== fs.statSync(path.join(KAT, k.plik_lokalny)).size || !!tylko;
@@ -167,7 +204,7 @@ async function main() {
         try {
           const { det, powod } = await detekcja(p as never, path.join(KAT, k.plik_lokalny));
           if (!det) s = { bajty, wersja: WERSJA_POTOKU, ok: false, powod };
-          else { const { wynik: _w, ...r } = skanuj(k, det); s = { ...r, bajty }; }
+          else { const { wynik: _w, ...r } = skanuj(k, det, kraje.get(normNazwy(`${k.imie} ${k.nazwisko}`)) ?? "Polska"); s = { ...r, bajty }; }
         } catch (e) { s = { bajty, wersja: WERSJA_POTOKU, ok: false, powod: "błąd odczytu zdjęcia: " + String((e as Error).message).slice(0, 80) }; }
         cache[k.id] = s;
         if (++n % 20 === 0) { fs.writeFileSync(PLIK_CACHE, JSON.stringify(cache)); console.log(`  ${n}/${doSkanu.length}`); }
@@ -177,15 +214,28 @@ async function main() {
   // ——— budowa danych gry ———
   const osoby: Record<string, string> = {}, sedziowie: Record<string, string> = {};
   const grupy: Record<string, number> = {}; const luki: string[] = []; const atryb: WpisKatalogu[] = [];
-  const wlasciciel = new Map<string, string>(); const kraje = krajeOsobGry();
+  const wlasciciel = new Map<string, string>();
   const KAL = JSON.parse(fs.readFileSync(path.join(__dirname, "kalibracja-zdjec.json"), "utf8")) as KalibracjaZdjec;
+  // środki odczytów morfów na wszystkich zdjęciach-wzorach (korekta: wspólne przesunięcie zdjęć z boiska to nie cecha osoby)
+  const ref: RefOdczytow = {};
+  {
+    const ok = kat.filter((k) => dop.get(k.id)!.rodzaj !== "pomin" && cache[k.id]?.ok && cache[k.id].v && cache[k.id].sur && !cache[k.id].sur!.tylkoKolory).map((k) => cache[k.id]);
+    const klucze = new Set(ok.flatMap((c) => Object.keys(c.v!).filter((x) => x.startsWith("m_"))));
+    for (const kl of klucze) {
+      const xs = ok.map((c) => c.v![kl]).filter((x) => Number.isFinite(x)); if (xs.length < 20) continue;
+      const mu = xs.reduce((a, b) => a + b, 0) / xs.length, sd = Math.sqrt(xs.reduce((a, b) => a + (b - mu) ** 2, 0) / xs.length);
+      const inni = ok.filter((c) => c.rola !== "zawodnik").map((c) => c.v![kl]).filter((x) => Number.isFinite(x));
+      ref[kl.slice(2)] = { mu: Math.round(mu * 1000) / 1000, sd: Math.round(sd * 1000) / 1000, ...(inni.length >= 10 ? { muInni: Math.round((inni.reduce((a, b) => a + b, 0) / inni.length) * 1000) / 1000 } : {}) };
+    }
+  }
   for (const k of kat) {
     const d = dop.get(k.id)!; const s = cache[k.id];
     const opis = `${k.imie} ${k.nazwisko} (${k.klub}${iso(k.dob) ? ", ur. " + iso(k.dob) : ""})`;
     if (d.rodzaj === "pomin") { luki.push(`${opis} — pominięto: ${d.powod}`); continue; }
     if (!s) { luki.push(`${opis} — jeszcze nie zeskanowano (uruchom narzędzie ponownie)`); continue; }
     if (!s.ok || !s.v || !s.sur) { luki.push(`${opis} — zdjęcie nie nadaje się do skanu: ${s.powod ?? "?"}`); continue; }
-    const kod = koduj(korekta(s.v, s.sur!, priorKraju(kraje.get(normNazwy(`${k.imie} ${k.nazwisko}`)) ?? "Polska"), KAL));
+    const kraj = kraje.get(normNazwy(`${k.imie} ${k.nazwisko}`)) ?? "Polska";
+    const kod = koduj(korekta(s.v, s.sur!, priorKraju(kraj), KAL, s.rola, ref, AZJA.test(kraj)));
     if (d.rodzaj === "sedzia") sedziowie[String(dnaOsoby("sedzia", `${d.imie} ${d.nazwisko}|centralny`))] = kod;
     else {
       const byl = wlasciciel.get(d.klucz);

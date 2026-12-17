@@ -11,7 +11,7 @@ liczby: `src/data/twarzeRealne.ts` (2 znaki na pole, ok. 94 znaki na osobę).
 cd gra-menedzer
 npx tsx scripts/paczka-p8/twarze.ts            # skanuje tylko nowe/zmienione zdjęcia, przebudowuje dane, atrybucje i luki
 npx tsx scripts/paczka-p8/tester.ts            # testy paczki
-npx tsx scripts/paczka-p8/porownaj.ts id1,id2  # kontrola wizualna: wzór | gra z wzoru | gra bez wzoru → scratchpad/p8_zrzuty
+npx tsx scripts/paczka-p8/porownaj.ts id1,id2 [--poprzednie stare.json] [--kolaz] [--wyjscie dir]  # wzór | gra | poprzednia → scratchpad
 ```
 
 Narzędzie czyta aktualny `katalog.json` i `stan/pobrane.json` (osoby już pobrane, których zbieracz nie dopisał do katalogu, są
@@ -37,10 +37,12 @@ fryzury i zarostu oraz balans bieli działały słabo (przegląd ręczny 161 zdj
 karnacja (regresja: kolor skóry przed/po korekcie światła, policzki bez odblasków, skóra względem białek oczu — biały punkt
 niezależny od ekspozycji, brwi/włosy + rozkład karnacji kraju z `engine/karnacja`; CV MAE ≈ 0,8 wobec 1,4 samego skanera),
 kolor włosów (regresja), zarost (sieć skanera `uczSiec` na ciemnieniu wargi/brody/żuchwy/policzków; trafność ≈ 58%),
-kształt (morfy skanera ściągnięte ku średniej populacji). **Fryzura nie jest brana ze zdjęcia** (cechy skanera nie odróżniają
-fryzur na zdjęciach z boiska lepiej niż zgadywanie) — zostaje z DNA i wieku. Głowa obrócona (ujęcie ¾, do ok. 60°): tylko kolory i zarost,
-kształt z DNA. Zdjęcia czarno-białe: bez kolorów.
+kształt (runda 4: morfy skanera + tusza i rysy pochodzenia dopasowywane ze zdjęcia, skala z kalibracji na renderach
+`kalibruj-ksztalt.ts`, środek = średni odczyt na wszystkich zdjęciach-wzorach, bez ściągania ku średniej). **Fryzura**: długości
+ze zdjęć z boiska nie odczytujemy wiarygodnie — najczęstszy styl (`fryzuraWzoru`), nie DNA. Głowa obrócona (ujęcie ¾, do ok. 60°): tylko kolory i zarost,
+kształt z DNA, tusza neutralna (szczupły sportowiec). Zdjęcia czarno-białe: bez kolorów.
 
+Kalibracja proporcji (bez zdjęć, rendery głowy gry): `npx tsx scripts/paczka-p8/kalibruj-ksztalt.ts 120`.
 Ponowne uczenie po rozszerzeniu przeglądu: `npx tsx scripts/paczka-p8/kalibruj.ts <etykiety.json>`, potem
 `npx tsx scripts/paczka-p8/twarze.ts --bez-detekcji`. Zmiana cech pomiaru w `twarze.ts` → podbij `WERSJA_POTOKU` (pełny skan).
 
@@ -48,4 +50,4 @@ Ponowne uczenie po rozszerzeniu przeglądu: `npx tsx scripts/paczka-p8/kalibruj.
 
 `ui/three/twarzParametry.parametryTwarzy` → `twarzWzoru(o)` (jedno źródło prawdy dla portretu 2D/3D, karty, konferencji, scen 3D
 i meczu). Wzór działa jak wartości z edytora wyglądu (baza), starzenie, stres i ślady kariery dalej z DNA i historii osoby.
-Kolejność: dane tekstowe (`data/cechyRealnych`, ręcznie sprawdzone: karnacja, kolor/długość włosów, fryzura, łysienie, zarost, oczy) > wzór ze zdjęcia > DNA — pole wzoru, które podają dane tekstowe, odpada; BMI, okulary i tatuaże zawsze z danych tekstowych.
+Kolejność: dane tekstowe (`data/cechyRealnych`, ręcznie sprawdzone: karnacja, kolor/długość włosów, fryzura, łysienie, zarost, oczy) > wzór ze zdjęcia > DNA — pole wzoru, które podają dane tekstowe, odpada; okulary i tatuaże zawsze z danych tekstowych; pełność twarzy (tusza) z wzoru, a waga i chudość — z BMI, gdy dane je podają.

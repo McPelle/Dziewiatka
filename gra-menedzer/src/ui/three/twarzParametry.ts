@@ -195,7 +195,7 @@ export function twarzWzoru(o: Pick<OsobaTwarzy, "seed" | "realna" | "dna">): Rea
 }
 
 /** P8: pola wzoru (edytora wyglądu) pokrywane przez dane tekstowe realnej osoby — te mają pierwszeństwo. */
-const POLA_TEKSTU: [keyof CechyRealne, string[]][] = [["skora", ["karnacja"]], ["wlosy", ["kolorWlosow"]], ["dlugosc", ["dlugosc", "fryzura"]], ["fryzura", ["fryzura"]], ["lysy", ["linia"]], ["zarost", ["zarost", "zarostGest"]], ["oczy", ["kolorOczu"]]];
+const POLA_TEKSTU: [keyof CechyRealne, string[]][] = [["skora", ["karnacja"]], ["wlosy", ["kolorWlosow"]], ["dlugosc", ["dlugosc", "fryzura"]], ["fryzura", ["fryzura"]], ["lysy", ["linia"]], ["zarost", ["zarost", "zarostGest"]], ["oczy", ["kolorOczu"]], ["bmi", ["m_waga", "m_chudy"]]]; // BMI z danych → waga/chudość ciała; pełność twarzy (tusza) ze zdjęcia
 function bezPolTekstu(wz: Record<string, number>, znane: CechyRealne): Record<string, number> {
   const w = { ...wz };
   for (const [pole, klucze] of POLA_TEKSTU) if (znane[pole] != null) for (const k of klucze) delete w[k];
