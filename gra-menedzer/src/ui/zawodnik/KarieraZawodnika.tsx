@@ -5,7 +5,7 @@ import { ZmianaNapisu } from "./KartaNapisu";
 import { napisZawodnika } from "../../engine/napisKoszulki";
 import { bezZrodel } from "../../engine/bezZrodel"; // teksty dla gracza bez źródeł i paragrafów
 import { HerbKlubuNazwa } from "../HerbKlubuNazwa"; // herb przy klubie z historii kariery (strażnik herb-nazwy)
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { StanGry } from "../../engine/types";
 import {
@@ -71,6 +71,7 @@ import { PanelDnia } from "../PanelDnia";
 import { PrzejscieDnia } from "../PrzejscieDnia";
 import { kartaDnia, type DzienKarty, type PerspektywaZawodnika } from "../perspektywaKalendarza";
 import { MeczNaZywo } from "../MeczNaZywo";
+import { PrzejscieZakladki } from "../ds/przejscia";
 import { DecyzjaOKoncu, PoKarierze } from "./PoKarierze"; // 2.0.5: koniec kariery i życie po niej
 import { PanelHaliPlazy } from "../futsalPlaza/PanelHaliPlazy"; // 2.0.6 B: futsal i piłka plażowa
 
@@ -100,6 +101,9 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
   // pozycja menu podświetlona dla działu (działy z huba „Więcej” podświetlają „Więcej” — jak podstrony u menedżera)
   const zakMenu: Zak = zakladki.some(([k]) => k === zak) ? zak : "wiecej";
   const pozycjeMenu = zakladki.map(([id, emoji, nazwa, ik], i) => ({ id, nazwa, emoji, ikona: ik ? IKONY_MENU[ik] : undefined, skrot: String(i + 1) }));
+  // P10: zmiana zakładki jak u menedżera (ds/przejscia: belka barw + wjazd treści z kierunku zakładki; „ogranicz ruch” — bez ruchu)
+  const kierZak = useRef<1 | -1>(1); const poprzZak = useRef(zak);
+  if (poprzZak.current !== zak) { const ia = zakladki.findIndex(([k]) => k === poprzZak.current), ib = zakladki.findIndex(([k]) => k === zak); kierZak.current = ia >= 0 && ib >= 0 && ib < ia ? -1 : 1; poprzZak.current = zak; }
   // skróty klawiszowe 1–9 (zakładki) — jak w karierze menedżera
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
@@ -194,6 +198,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
       {u.boczneMenu && Platform.OS === "web" && grafika3D() ? <View pointerEvents="none" style={{ height: 96, overflow: "hidden", borderBottomWidth: 1, borderBottomColor: KOL.linia }}><ScenaNaglowka s={s} zakladka={SCENA_ZAKLADKI[zak] ?? "pulpit"} /></View> : null}
       {/* telefon: dolny pasek jak u menedżera (chowa się przy przewijaniu w dół) — pasek dnia zostaje nad nim */}
       <ObszarZChowanymPaskiem klucz={zak} wlaczony={!u.boczneMenu} pasek={!u.boczneMenu ? <PasekDolny pozycje={pozycjeMenu} aktywna={zakMenu} na={setZak} akcent={pal.akcent} u={u} /> : null}>
+      <PrzejscieZakladki klucz={zak} kierunek={kierZak.current} akcent={pal.akcent} akcent2="#ffffff">
       <ScrollView key={zak} style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 20 }}>
         {zakMenu === "wiecej" && zak !== "wiecej" ? (
           <Pressable onPress={() => setZak("wiecej")} accessibilityRole="button" accessibilityLabel="Wróć do działów" style={({ pressed }) => [st.chip, { alignSelf: "flex-start", marginHorizontal: 12, marginTop: 10, opacity: pressed ? 0.8 : 1 }]}>
@@ -220,6 +225,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onKarieraTrenera }: { s: 
         {zak === "poKarierze" && <PoKarierze s={s} odswiez={odswiez} onKarieraTrenera={onKarieraTrenera} />}
         {zak === "dziennik" && !koniec ? <DecyzjaOKoncu s={s} odswiez={odswiez} /> : null}
       </ScrollView>
+      </PrzejscieZakladki>
       {/* pasek dnia: data, „Dalej” (jeden dzień) i „Do następnego meczu” (szybki mecz) — kciuk, bezpieczny obszar u dołu */}
       {koniec ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, padding: ODST.m, borderTopWidth: 1, borderTopColor: KOL.linia, backgroundColor: "rgba(6,10,17,0.97)", ...web({ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }) }}>

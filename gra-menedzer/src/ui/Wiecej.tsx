@@ -225,8 +225,10 @@ export function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
   const [wm, setWm] = useState(znakWodny());
   const [animDnia, setAnimDnia] = useState(ls?.getItem("dz_animDnia") !== "0");
   const [postarz, setPostarz] = useState(postarzanieZdjec());
-  // P10: oszczędzanie baterii — sam klucz localStorage „dz_bateria” ("1"/"0"); czyta go renderer scen 3D (tryb 20 kl./s)
-  const [bateria, setBateria] = useState(ls?.getItem("dz_bateria") === "1");
+  // P10: oszczędzanie baterii — sam klucz localStorage „dz_bateria”: "1" wł., "0" wył., brak klucza = auto (renderer scen 3D
+  // sam decyduje po stanie baterii urządzenia). Stan faktyczny: pokazujemy „Auto”, dopóki gracz nie wybierze inaczej.
+  const [bateria, setBateria] = useState<"auto" | "1" | "0">(() => { const v = ls?.getItem("dz_bateria"); return v === "1" || v === "0" ? v : "auto"; });
+  const ustawBaterie = (v: "auto" | "1" | "0") => { if (v === "auto") ls?.removeItem("dz_bateria"); else ls?.setItem("dz_bateria", v); setBateria(v); };
   const Prz = ({ t, opis, on, v }: { t: string; opis: string; on: () => void; v: boolean }) => (
     <Pressable onPress={on} style={[st.wiersz, { paddingVertical: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia }]}>
       <View style={{ flex: 1 }}><Text style={st.tekst}>{t}</Text><Text style={st.maly}>{opis}</Text></View>
@@ -243,7 +245,16 @@ export function UstawieniaGrafiki({ klub }: { klub?: Klub }) {
       <Prz t="Herb w tle (znak wodny)" opis="Duży, delikatny herb klubu w tle ekranów kariery." v={wm} on={() => { const n = !wm; ustawZnakWodny(n); setWm(n); zastosujMotyw(klub ?? null); }} />
       <Prz t="Postarzaj model 3D ze zdjęcia" opis="Osoby z Twoim zdjęciem: model 3D z czasem siwieje i łysieje jak inni, zaczynając od wyglądu ze zdjęcia. Samo zdjęcie się nie zmienia." v={postarz} on={() => { const n = !postarz; ustawPostarzanieZdjec(n); setPostarz(n); }} />
       <Prz t="Lekka grafika" opis={`Szybkie materiały, bez cieni i poświaty — grafika 3D startuje od razu i chodzi płynnie (na iPhonie domyślnie włączona).${ls?.getItem("dz_lekka_auto") === "1" ? " Włączona automatycznie — to urządzenie nie radziło sobie z pełną grafiką." : ""}`} v={lekka} on={() => { const n = !lekka; ls?.setItem("dz_lekka", n ? "1" : "0"); ls?.removeItem("dz_lekka_auto"); setLekka(n); }} />
-      <Prz t="Oszczędzanie baterii" opis="Sceny 3D w menu i w tle odświeżają się rzadziej (ok. 20 klatek na sekundę) — telefon mniej się grzeje i dłużej działa na baterii." v={bateria} on={() => { const n = !bateria; ls?.setItem("dz_bateria", n ? "1" : "0"); setBateria(n); }} />
+      <View style={[st.wiersz, { paddingVertical: 8, minHeight: 48, borderTopWidth: 1, borderTopColor: K.linia, gap: 8, flexWrap: "wrap" }]}>
+        <View style={{ flex: 1, minWidth: 180 }}><Text style={st.tekst}>Oszczędzanie baterii</Text><Text style={st.maly}>Sceny 3D w menu i w tle odświeżają się rzadziej (ok. 20 klatek na sekundę) — telefon mniej się grzeje. „Auto”: gra włącza je sama przy słabej baterii.</Text></View>
+        <View style={[st.wiersz, { gap: 6 }]} accessibilityRole="radiogroup" accessibilityLabel="Oszczędzanie baterii">
+          {([["auto", "Auto"], ["1", "Wł."], ["0", "Wył."]] as const).map(([v, t]) => (
+            <Pressable key={v} onPress={() => ustawBaterie(v)} accessibilityRole="radio" accessibilityState={{ checked: bateria === v }} style={[st.chip, { marginBottom: 0, marginRight: 0, minHeight: 36, justifyContent: "center" }, bateria === v && st.chipAktywny]}>
+              <Text style={{ color: bateria === v ? K.naZlocie : K.tekst, fontSize: 13, fontWeight: "800" }}>{t}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </View>
       {/* P6 (punkt 2): silnik grafiki 3D — WebGPU z przejściem na WebGL (fabryka three/renderer), licznik klatek */}
       <UstawieniaRenderera />
       <Text style={[st.maly, { marginTop: 10, textAlign: "center", opacity: 0.75 }]}>{tekstWersji()}</Text>

@@ -21,6 +21,7 @@ import { statyKlubowe } from "../engine/statyKlubowe";
 import { kwalifikacjaEuropejska } from "../engine/europa";
 import { KOLOR_STREFY, LegendaStref, NaglowekZakladki, type StrefaLegendy } from "./ds/ekrany";
 import { useUklad, uklad, wg } from "./ds/responsywnosc";
+import { wierszWirtualny } from "./ds/listaStopniowa"; // P10: wiersze tabel i strzelców poza ekranem nie są układane
 
 /** Szerokości kolumn tabeli — wspólne dla nagłówka i wierszy (herb 22 px + odstęp 6). */
 const KOL = { nr: 30, herb: 28, ovr: 30, liczba: 24, br: 42, pkt: 30, rb: 34, forma: 56 };
@@ -162,7 +163,7 @@ export function Tabela({ s }: { s: StanGry }) {
                 const moj = w.klubId === s.mojKlub;
                 const kolor = kolorStrefy(i);
                 return (
-                  <Pressable key={w.klubId} onPress={() => setPodglad(w.klubId)} accessibilityRole="button" accessibilityLabel={`${i + 1}. ${k.nazwa}, ${w.pkt} pkt`} style={[st.wiersz, { paddingVertical: wys, minHeight: 40, marginVertical: 1.5, borderRadius: 10, borderLeftWidth: 3, borderLeftColor: kolor, paddingLeft: 2, backgroundColor: moj ? akcentA(0.12) : i % 2 ? "rgba(255,255,255,0.025)" : "transparent" },
+                  <Pressable key={w.klubId} onPress={() => setPodglad(w.klubId)} accessibilityRole="button" accessibilityLabel={`${i + 1}. ${k.nazwa}, ${w.pkt} pkt`} style={[wierszWirtualny(44), st.wiersz, { paddingVertical: wys, minHeight: 40, marginVertical: 1.5, borderRadius: 10, borderLeftWidth: 3, borderLeftColor: kolor, paddingLeft: 2, backgroundColor: moj ? akcentA(0.12) : i % 2 ? "rgba(255,255,255,0.025)" : "transparent" },
                     web(moj ? { backgroundImage: ("linear-gradient(90deg, " + akcentA(0.28) + ", " + akcentA(0.06) + ")"), boxShadow: ("inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px " + akcentA(0.25)) } : { boxShadow: "inset 0 1px 0 rgba(255,255,255,0.03)" })]}>
                     <View style={[{ width: KOL.nr - 6, height: 24, borderRadius: 7, alignItems: "center", justifyContent: "center", marginRight: 6, backgroundColor: kolor === "transparent" ? "rgba(255,255,255,0.06)" : kolor },
                       web({ backgroundImage: kolor === "transparent" ? "linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.03))" : `linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0) 60%), linear-gradient(180deg, ${kolor}, ${kolor})`, boxShadow: "0 2px 0 rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35)" })]}>
@@ -219,7 +220,7 @@ export function Tabela({ s }: { s: StanGry }) {
               const lista = ranking(klucz as "gole" | "asysty" | "czysteKonta");
               if (!lista.length) return <PustyStan ikona={widok === "strzelcy" ? "⚽" : widok === "asysty" ? "🎯" : "🧤"} tytul="Brak danych" podpowiedz="Ranking pojawi się po pierwszych kolejkach." />;
               return lista.map((z, i) => (
-                <Pressable key={z.id} onPress={() => setProfil(z.id)} style={[st.wiersz, { paddingVertical: 6, minHeight: 44, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
+                <Pressable key={z.id} onPress={() => setProfil(z.id)} style={[wierszWirtualny(44), st.wiersz, { paddingVertical: 6, minHeight: 44, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }]}>
                   <Text style={[st.maly, { width: 24 }]}>{i + 1}.</Text>
                   <TwarzZawodnika s={s} z={z} rozmiar={34} />
                   <View style={{ flex: 1, marginLeft: 8, minWidth: 0 }}>

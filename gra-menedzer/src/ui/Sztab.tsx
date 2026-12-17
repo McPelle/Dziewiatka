@@ -6,7 +6,7 @@ import { TytulSekcji, kwotaSkrot } from "./ds/ekrany";
 import { useState } from "react";
 import { charakterOsoby } from "../engine/charakter";
 import { Pressable, Text, View } from "react-native";
-import { useStopniowo, wierszWirtualny } from "./ds/listaStopniowa"; // P6: wirtualizacja listy sztabu
+import { useOdroczone, useStopniowo, wierszWirtualny } from "./ds/listaStopniowa"; // P6: wirtualizacja listy sztabu
 import { zl } from "./format";
 import { brakiLicencyjne, kosztSztabuNaKolejke, kwalifikacjaSztabu, NAZWA_ROLI, przedluzSztab, wymogiLicencyjne, ROLE_SZTABU, rynekSztabu, zatrudnijSztab, zwolnijSztab } from "../engine/sztab";
 import { sciagnijTalent, wiekMinimalny } from "../engine/skauting";
@@ -45,6 +45,8 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
   const sztab = klub?.sztab ?? {};
   const koszt = kosztSztabuNaKolejke(s);
   const widoczne = useStopniowo(widoczny ? ROLE_SZTABU.length : 0, 6, 6);
+  // P10: personel, licencja, języki i skauting dochodzą po pierwszym obrazie okna (cel: sztab otwarty < 0,8 s na telefonie)
+  const reszta = useOdroczone(widoczny);
 
   return (
     <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} ikona="🧰" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Sztab szkoleniowy" kolumny={false}
@@ -161,6 +163,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
               );
             })}
 
+            {!reszta ? <Text style={[st.maly, { marginTop: 12 }]}>Wczytuję personel, licencję i języki…</Text> : (<>
             <Text style={[st.naglowek, { marginTop: 12 }]}>Cały sztab i personel klubu</Text>
             {widoczne >= ROLE_SZTABU.length ? <PersonelKlubu s={s} odswiez={odswiez} onRozmowa={setRozmowa} /> : <Text style={st.maly}>Wczytywanie personelu…</Text>}
 
@@ -255,6 +258,7 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
               </View>
             )}
 
+            </>)}
     </ArkuszEkranu>
   );
 }

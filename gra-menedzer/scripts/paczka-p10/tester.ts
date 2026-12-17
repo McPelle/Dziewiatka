@@ -132,8 +132,8 @@ async function main() {
 
   console.log("\n— Ustawienia → Grafika: oszczędzanie baterii —");
   const wc = czytaj("src/ui/Wiecej.tsx");
-  ok(/<Prz t="Oszczędzanie baterii"/.test(wc) && /ls\?\.setItem\("dz_bateria", n \? "1" : "0"\)/.test(wc) && /getItem\("dz_bateria"\) === "1"/.test(wc) && !/renderer\/scenaZywa/.test(wc),
-    "przełącznik „Oszczędzanie baterii” zapisuje dz_bateria (\"1\"/\"0\") — sam klucz, bez importu kodu renderera");
+  ok(/accessibilityLabel="Oszczędzanie baterii"/.test(wc) && /removeItem\("dz_bateria"\)/.test(wc) && /setItem\("dz_bateria", v\)/.test(wc) && /v === "1" \|\| v === "0" \? v : "auto"/.test(wc) && !/renderer\/scenaZywa/.test(wc),
+    "oszczędzanie baterii: Auto / Wł. / Wył. — stan faktyczny (brak dz_bateria = „Auto”), zapis \"1\"/\"0\", Auto usuwa klucz; bez importu kodu renderera");
 
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — paczka P10");

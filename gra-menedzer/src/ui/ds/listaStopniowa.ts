@@ -26,3 +26,18 @@ export function useStopniowo(ile: number, start = 14, krok = 16): number {
 /** Wiersz listy wirtualnej (web): nie układany i nie rysowany poza ekranem; `wys` — przewidywana wysokość wiersza [px]. */
 export const wierszWirtualny = (wys: number): object =>
   Platform.OS === "web" ? ({ contentVisibility: "auto", containIntrinsicSize: `auto ${Math.round(wys)}px` } as object) : {};
+
+/** P10: cięższa, dolna część ekranu (personel, języki, skauting) montowana dopiero po pierwszym obrazie — okno otwiera się od razu,
+ *  reszta dochodzi w najbliższej bezczynności przeglądarki. `aktywne=false` (okno zamknięte) — zeruje. */
+export function useOdroczone(aktywne: boolean): boolean {
+  const [gotowe, setGotowe] = useState(false);
+  useEffect(() => {
+    if (!aktywne) { setGotowe(false); return; }
+    if (gotowe) return;
+    let stop = () => {};
+    const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (f: () => void) => setTimeout(f, 16) as unknown as number;
+    raf(() => { stop = wBezczynnosci(() => setGotowe(true)); });
+    return () => stop();
+  }, [aktywne, gotowe]);
+  return aktywne && gotowe;
+}
