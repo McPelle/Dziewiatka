@@ -18,14 +18,14 @@ import { uriHerbu } from "../Herb";
 import { lekkaGrafika } from "../leniwe/grafika";
 import { KOLOR_KAT, RANGA_KAT, type PunktKlubu } from "../mapaKlubow";
 import { CZCIONKA, K } from "../styl";
-import { zwolnijWidok } from "../three/sprzatanie";
 import { konturySciezki } from "./sciezkaSvg";
 import { okazjeDnia, poraDnia } from "./poraDnia";
 import { wysokosci as wczytajWysokosci, zdjeciePolski, ZDJECIA_WOJ } from "./teren";
 import { etykietyMiejsc, maskaSciezki, maskaWody, normalneFal, przygotujWysokosci, scianaKonturu, siatkaTerenu, teksturaSatelitarna, wczytajObraz, zabudowa, type Rama } from "./teren3d";
 import { AUTOSTRADY, RZEKI, WODY_D, WOJ_GEO } from "../zasoby/mapaPolski";
 import { RELIEF } from "../zasoby/mapaRelief";
-import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
+import { startujScene } from "../three/renderer/scenaZywa";
+import { kluczKadruSceny } from "../leniwe/kadrTla";
 
 type Props = {
   woj: string;
@@ -73,6 +73,7 @@ function teksturaTerenu(baza: string, rozm: number): THREE.CanvasTexture {
 export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, barwa, akcent, onBlad, miasto, derby }: Props) {
   const host = useRef<any>(null);
   const [blad, setBlad] = useState(false);
+  const klKadru = kluczKadruSceny("mapa", woj);
   const [laduje, setLaduje] = useState(true);
   const wybRef = useRef(wyb); wybRef.current = wyb;
   const onWybRef = useRef(onWybierz); onWybRef.current = onWybierz;
@@ -81,15 +82,12 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
     const el = host.current as HTMLElement | null;
     if (!el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka, powerPreference: "low-power" }); } catch { setBlad(true); onBlad?.(); return; }
-    podepnijDiagnostyke(renderer, "menu-mapa");
+    return startujScene(el, { nazwa: "menu-mapa", kadr: klKadru, antialias: !lekka, powerPreference: "low-power", tylkoWebGL: lekka, styl: { touchAction: "none" } }, (sz) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
+    const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || wysokosc;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1.25 : 1.75)); renderer.setSize(W(), H());
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = !lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });
-    el.appendChild(renderer.domElement);
     let zyje = true;
     setLaduje(true);
     renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!zyje) return; /* własne zwolnienie przy zmianie widoku (forceContextLoss) — to nie błąd */ zyje = false; setBlad(true); onBlad?.(); });
@@ -228,7 +226,7 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
     // ——— sterowanie: przeciąganie, szczypanie, kółko, dotknięcie ———
     const wsk = new Map<number, { x: number; y: number }>();
     let start: { x: number; y: number; t: number } | null = null, odl0 = 0, dist0 = st.dist, przesun = 0;
-    const cv = renderer.domElement;
+    const cv = el; // P9: nasłuchy na ramce (płótno może się podmienić WebGPU → WebGL)
     const dol = (e: PointerEvent) => { cv.setPointerCapture?.(e.pointerId); wsk.set(e.pointerId, { x: e.clientX, y: e.clientY }); lot = null; if (wsk.size === 1) { start = { x: e.clientX, y: e.clientY, t: performance.now() }; przesun = 0; } if (wsk.size === 2) { const [a, c] = [...wsk.values()]; odl0 = Math.hypot(a.x - c.x, a.y - c.y); dist0 = st.dist; } };
     const ruch = (e: PointerEvent) => {
       const p = wsk.get(e.pointerId); if (!p) return;
@@ -370,7 +368,7 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
       if (fale) { fale.offset.x += dt * 0.012; fale.offset.y += dt * 0.007; }
       for (const p of poswiaty) (p.material as THREE.SpriteMaterial).opacity = 0.75 + Math.sin(t * 0.7 + p.position.x) * 0.08;
       if (opad) { const a = opad.geometry.getAttribute("position") as THREE.BufferAttribute; const top = rozp * 0.35; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * rozp * 0.02; if (y < H_INNY) y = top; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t + i) * dt * 0.3); } a.needsUpdate = true; }
-      renderer.render(sc, cam);
+      (sz.czyRysowac(performance.now()) && sz.klatka(sc, cam));
     };
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
@@ -379,8 +377,9 @@ export function Mapa3D({ woj, punkty, mojId, rywale, wyb, onWybierz, wysokosc, b
       zyje = false; cancelAnimationFrame(raf); clearTimeout(tr); obs?.disconnect();
       window.removeEventListener("resize", resize); document.removeEventListener("visibilitychange", vis);
       cv.removeEventListener("pointerdown", dol); cv.removeEventListener("pointermove", ruch); cv.removeEventListener("pointerup", gora); cv.removeEventListener("pointercancel", gora); cv.removeEventListener("wheel", kolko);
-      zwolnijWidok(renderer, sc);
+      sz.zwolnij(sc);
     };
+    }, () => { setBlad(true); onBlad?.(); });
   }, [woj, punkty, mojId, barwa]);
   if (blad) return <View style={{ height: wysokosc, alignItems: "center", justifyContent: "center", borderRadius: 14, backgroundColor: "#081426" }}><Text style={{ color: K.szary, fontFamily: CZCIONKA, fontSize: 12 }}>Mapa 3D niedostępna na tym urządzeniu — użyj mapy 2D.</Text></View>;
   return (

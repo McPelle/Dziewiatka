@@ -23,7 +23,7 @@ import type * as Muz from "../Muzeum";
 import type * as Kar from "../KarieraTrenera";
 import { TloStadion } from "../TloStadion";
 import { leniwy } from "./leniwy";
-import { TloMenuZKadru } from "./kadrTla";
+import { KadrSceny, kluczKadruSceny, TloMenuZKadru } from "./kadrTla";
 
 type Props<T> = T extends (p: infer P) => any ? P : never;
 
@@ -41,7 +41,7 @@ function Wczytywanie({ wysokosc = 220, napis = "Wczytywanie grafiki 3D…" }: { 
 // punkt 35: 3D dopiero po wczytaniu danych gry i w bezczynności (leniwe/spokoj.ts) — wcześniej ok. 2 s blokady dotyku zaraz po menu
 export const Stadion3DMenu = leniwy<Props<typeof Menu.Stadion3DMenu>>(() => import("../three/Stadion3DMenu").then((m) => m.Stadion3DMenu), { zastepczy: () => <TloMenuZKadru />, opoznij: 400, czekaj: () => poSpokoju(wczytajDaneGry) }); // 1.6.1: od razu ostatni kadr stadionu 3D
 // biuro trenera: nowa scena (pora dnia z zegara i słońca w mieście klubu, okazje sezonowe, pulpit na monitorze) — src/ui/menu/BiuroTrenera3D.tsx
-export const Biuro3D = leniwy<Props<typeof Biuro.BiuroTrenera3D>>(() => import("../menu/BiuroTrenera3D").then((m) => m.BiuroTrenera3D), { zastepczy: () => <TloStadion />, opoznij: 600, czekaj: () => poSpokoju(wczytajDaneGry) });
+export const Biuro3D = leniwy<Props<typeof Biuro.BiuroTrenera3D>>(() => import("../menu/BiuroTrenera3D").then((m) => m.BiuroTrenera3D), { zastepczy: (p) => <TloMenuZKadru klucz={kluczKadruSceny("menu-biuro", p.klub.id)} /> /* P9: prerender biura */, opoznij: 600, czekaj: () => poSpokoju(wczytajDaneGry) });
 
 // mapa województwa 3D (makieta terenu z klubami) — kawałek z three.js tylko po włączeniu „3D” na mapie
 export const Mapa3D = leniwy<Props<typeof MapaM.Mapa3D>>(() => import("../menu/Mapa3D").then((m) => m.Mapa3D), { zastepczy: (p) => <Wczytywanie wysokosc={p.wysokosc} napis="Wczytywanie mapy 3D…" />, naBlad: (p) => p.onBlad?.() });
@@ -53,7 +53,8 @@ export const Mecz3D = leniwy<Props<typeof Mecz.Mecz3D>>(() => Promise.all([impor
   zastepczy: () => <Wczytywanie wysokosc={260} napis="Wczytywanie stadionu 3D…" />,
   naBlad: (p) => p.onBlad?.(), // brak kawałka (offline bez pamięci) → mecz w 2D, jak przy awarii WebGL
 });
-export const Szatnia3D = leniwy<Props<typeof Szatnia.Szatnia3D>>(() => import("../three/Szatnia3D").then((m) => m.Szatnia3D), { zastepczy: () => <Wczytywanie napis="Wczytywanie szatni 3D…" /> });
+// P9: prerender — do czasu wczytania three.js i modeli widać ostatni kadr tej sceny (KadrSceny), pierwszy raz ramka wczytywania
+export const Szatnia3D = leniwy<Props<typeof Szatnia.Szatnia3D>>(() => import("../three/Szatnia3D").then((m) => m.Szatnia3D), { zastepczy: (p) => <KadrSceny klucz={kluczKadruSceny(p.przerwa ? "szatnia-przerwa" : "szatnia", p.klub.id)} proporcja={16 / 10} napis="Wczytywanie szatni 3D…" /> });
 export const Cwiczenia3D = leniwy<Props<typeof Cwiczenia.Cwiczenia3D>>(() => import("../three/Cwiczenia3D").then((m) => m.Cwiczenia3D), { zastepczy: (p) => <Wczytywanie wysokosc={p.wysokosc} /> });
 
 // ——— klub: stadion i baza treningowa ———
@@ -64,11 +65,11 @@ export const Osrodek3D = leniwy<Props<typeof Osr.Osrodek3D>>(() => import("../th
 
 // ——— trofea, prezentacja nowego zawodnika ———
 export const Feta3D = leniwy<Props<typeof Trofea.Feta3D>>(() => import("../three/Trofea3D").then((m) => m.Feta3D), { zastepczy: () => <Wczytywanie /> });
-export const Prezentacja3D = leniwy<Props<typeof Prez.Prezentacja3D>>(() => import("../three/Prezentacja3D").then((m) => m.Prezentacja3D), { zastepczy: () => <Wczytywanie /> });
+export const Prezentacja3D = leniwy<Props<typeof Prez.Prezentacja3D>>(() => import("../three/Prezentacja3D").then((m) => m.Prezentacja3D), { zastepczy: (p) => <KadrSceny klucz={kluczKadruSceny("prezentacja", p.klub.id)} proporcja={16 / 10} /> });
 
 // ——— 1.15: sceny rozmów 3D w panelach (wywiad zawodnika, rozmowa z trenerem w karierze zawodnika) ———
-export const Konferencja3DLeniwa = leniwy<Props<typeof Konf3.Konferencja3D>>(() => import("../three/Konferencja3D").then((m) => m.Konferencja3D), { zastepczy: () => <Wczytywanie /> });
-export const Rozmowa3DLeniwa = leniwy<Props<typeof Rozm3.Rozmowa3D>>(() => import("../three/Rozmowa3D").then((m) => m.Rozmowa3D), { zastepczy: () => <Wczytywanie /> });
+export const Konferencja3DLeniwa = leniwy<Props<typeof Konf3.Konferencja3D>>(() => import("../three/Konferencja3D").then((m) => m.Konferencja3D), { zastepczy: (p) => <KadrSceny klucz={kluczKadruSceny("konferencja", p.klub.id)} proporcja={16 / 9} /> });
+export const Rozmowa3DLeniwa = leniwy<Props<typeof Rozm3.Rozmowa3D>>(() => import("../three/Rozmowa3D").then((m) => m.Rozmowa3D), { zastepczy: (p) => <KadrSceny klucz={kluczKadruSceny("rozmowa", p.klub.id)} proporcja={16 / 10} /> });
 
 // ——— całe ekrany z 3D (okna): kawałek pobiera się, gdy okno pierwszy raz ma się otworzyć ———
 export const KonferencjaEkran = leniwy<Props<typeof Konf.KonferencjaEkran>>(() => import("../Konferencja").then((m) => m.KonferencjaEkran), { ladujGdy: (p) => !!p.s.konferencja });

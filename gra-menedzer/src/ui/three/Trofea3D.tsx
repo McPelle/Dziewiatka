@@ -1,7 +1,7 @@
 import { wojKlubu } from "../../engine/regiony";
 // Gablota trofeów (3D) — puchary za mistrzostwa, awanse i puchary, medale za wyróżnienia, tabliczki z sezonami;
 // Feta (3D) — po awansie / mistrzostwie / pucharze: drużyna na murawie, kapitan podnosi puchar, konfetti, fajerwerki, doping.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
 import { medal, rodzajTrofeum, trofeum, type Trofeum } from "./zasobyBlender";
@@ -16,9 +16,9 @@ import { swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
 import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { reakcjaTrybun, startDzwieku } from "./dzwiek";
 import { mow } from "./glos";
-import { zwolnijWidok } from "./sprzatanie";
 import { kompilujWTle } from "../stabilnosc/kompilacja";
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { startujScene } from "./renderer/scenaZywa";
+import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
 
 /** Trofeum z Blendera przeskalowane do gabloty (puchary w gablocie ok. 0,6 m). */
 function zBlendera(t: Trofeum, skala: number): THREE.Object3D | null { const o = trofeum(t); if (!o) return null; o.scale.setScalar(skala); return o; }
@@ -63,40 +63,47 @@ function obiektTrofeum(t: WpisTrofeum): THREE.Object3D {
 }
 const krotko = (t: WpisTrofeum) => `${t.kod === "pp-zdobywca" ? "Puchar Polski" : t.kod === "ekstraklasa-1" ? "Mistrz Polski" : t.kod === "superpuchar" ? "Superpuchar" : t.kod === "liga1-awans" || t.kod === "zpn-awans" || t.kod === "hist-awans" ? "Awans" : t.forma === "medale" && t.medal ? (t.medal === "srebrny" ? "Wicemistrz" : t.medal === "brazowy" ? "3. miejsce" : "Medal") : t.kod.startsWith("pp-") ? "Puchar ZPN" : "Mistrz"} ${t.sezon}/${String((t.sezon + 1) % 100).padStart(2, "0")}`;
 
-function uruchomScene(el: HTMLElement, buduj: (scena: THREE.Scene, cam: THREE.PerspectiveCamera) => (t: number, dt: number) => void, bloom: number) {
-  const lekka = lekkaGrafika();
-  const renderer = new THREE.WebGLRenderer({ antialias: !lekka });
-  podepnijDiagnostyke(renderer, "trofea");
-  const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H()); renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = !lekka;
-  Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" }); el.appendChild(renderer.domElement);
-  const scena = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(42, W() / H(), 0.1, 900);
-  const krok = buduj(scena, cam);
-  if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
-  const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam));
-  if (!lekka && bloom > 0) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), bloom, 0.5, 0.8));
-  composer.addPass(new OutputPass());
-  let raf = 0, t = 0, ost = performance.now(), stop = false;
-  const petla = () => { raf = requestAnimationFrame(petla); const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt; krok(t, dt); if (lekka) renderer.render(scena, cam); else composer.render(dt); };
-  const go = () => { if (!stop) raf = requestAnimationFrame(petla); };
-  let tKompilacji: ReturnType<typeof setTimeout> | undefined;
-  { let ruszyl = false; const raz = () => { if (!ruszyl && !stop) { ruszyl = true; clearTimeout(tKompilacji); go(); } };
-      tKompilacji = setTimeout(raz, 2000); // iPhone: gdy kompilacja w tle się nie kończy — startujemy i tak (jak dawniej)
-      kompilujWTle(renderer, scena, cam, () => stop).then(raz, raz); } // przerywana przy odmontowaniu (bez TypeError „isReady”)
-  const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
-  window.addEventListener("resize", resize); setTimeout(resize, 60);
-  return () => { stop = true; clearTimeout(tKompilacji); cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
+function startSceny(el: HTMLElement, nazwa: string, klucz: string, buduj: (scena: THREE.Scene, cam: THREE.PerspectiveCamera) => (t: number, dt: number) => void, bloom: number, naBrak: () => void): () => void {
+  const lekka = lekkaGrafika(), zBloomem = !lekka && bloom > 0;
+  // P9: renderer z fabryki (WebGPU/WebGL) + prerender kadru + bateria; bloom (EffectComposer) = scena tylko WebGL
+  return startujScene(el, { nazwa, kadr: klucz, antialias: !lekka, tylkoWebGL: zBloomem || lekka }, (sz) => {
+    const renderer = sz.renderer;
+    const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H()); renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = !lekka;
+    const scena = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(42, W() / H(), 0.1, 900);
+    const krok = buduj(scena, cam);
+    if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
+    const composer = zBloomem ? new EffectComposer(renderer) : null;
+    if (composer) { composer.addPass(new RenderPass(scena, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), bloom, 0.4, 0.92)); /* P9 r2: próg 0,92 — świecą reflektory i fajerwerki, nie białe stroje */ composer.addPass(new OutputPass()); }
+    let raf = 0, t = 0, ost = performance.now(), stop = false;
+    const petla = () => {
+      raf = requestAnimationFrame(petla); const n = performance.now();
+      if (!sz.czyRysowac(n)) { ost = n; return; }
+      const dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt; krok(t, dt);
+      if (composer) { composer.render(dt); sz.poKlatce(); } else sz.klatka(scena, cam);
+    };
+    const go = () => { if (!stop) raf = requestAnimationFrame(petla); };
+    let tKompilacji: ReturnType<typeof setTimeout> | undefined;
+    { let ruszyl = false; const raz = () => { if (!ruszyl && !stop) { ruszyl = true; clearTimeout(tKompilacji); go(); } };
+        tKompilacji = setTimeout(raz, 2000); // iPhone: gdy kompilacja w tle się nie kończy — startujemy i tak (jak dawniej)
+        if (sz.u.tryb === "webgl") kompilujWTle(renderer, scena, cam, () => stop).then(raz, raz); else raz(); } // WebGPU kompiluje przy pierwszej klatce
+    const resize = () => { renderer.setSize(W(), H()); composer?.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
+    window.addEventListener("resize", resize); setTimeout(resize, 60);
+    return () => { stop = true; clearTimeout(tKompilacji); cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(scena, composer ?? undefined); };
+  }, naBrak);
 }
 
 /** Gablota z trofeami kariery. */
 export function Gablota3D({ historia, woj, trofea: wpisy }: { historia: Historia[]; woj?: string; trofea?: WpisTrofeum[] }) {
   const wojG = woj;
   const host = useRef<any>(null);
+  const [brak3D, setBrak3D] = useState(false);
+  const klKadru = kluczKadruSceny("gablota", wpisy?.length ?? historia.length);
   useEffect(() => {
     const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined") return;
-    try {
-      return uruchomScene(el, (scena, cam) => {
+    {
+      return startSceny(el, "trofea", klKadru, (scena, cam) => {
         scena.background = new THREE.Color(0x1a120c);
         scena.add(new THREE.HemisphereLight(0xfff3e0, 0x2a1a10, 0.6));
         const sp = new THREE.SpotLight(0xfff1d6, 30, 12, 0.7, 0.5, 1.2); sp.position.set(0, 4, 3); sp.target.position.set(0, 1.2, 0); scena.add(sp, sp.target);
@@ -125,20 +132,23 @@ export function Gablota3D({ historia, woj, trofea: wpisy }: { historia: Historia
         });
         cam.position.set(0, 1.6, 4.4); cam.lookAt(0, 1.4, 0);
         return (t) => { cam.position.x = Math.sin(t * 0.25) * 0.8; cam.lookAt(0, 1.4, 0); sp.intensity = 28 + Math.sin(t * 2) * 2; };
-      }, 0.35);
-    } catch { return; }
+      }, 0.35, () => setBrak3D(true));
+    }
   }, [historia.length, wpisy?.length]);
+  if (brak3D) return <KadrSceny klucz={klKadru} proporcja={16 / 10} statyczny />;
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#1a120c", borderRadius: 12, overflow: "hidden" }} />;
 }
 
 /** Feta po sukcesie: drużyna na murawie, kapitan z pucharem, konfetti, fajerwerki, doping i spiker. */
 export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytul: string; model?: string | null }) {
   const host = useRef<any>(null);
+  const [brak3D, setBrak3D] = useState(false);
+  const klKadru = kluczKadruSceny("feta", klub.id);
   useEffect(() => {
     const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined") return;
     startDzwieku(1); setTimeout(() => reakcjaTrybun("gol", true), 400); setTimeout(() => mow(`${tytul}! ${klub.nazwa}!`, "spiker", { kto: `spiker-${klub.nazwa}`, plec: "M" }), 1200);
-    try {
-      return uruchomScene(el, (scena, cam) => {
+    {
+      return startSceny(el, "feta", klKadru, (scena, cam) => {
         const noc = true;
         swiatla(scena, noc, false, lekkaGrafika());
         const stad = zbudujStadion(s, klub, { noc, snieg: false, deszcz: false, widzowie: klub.pojemnosc, lekka: lekkaGrafika() });
@@ -188,8 +198,9 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
           stad.aktualizuj(t, 1);
           cam.position.set(Math.sin(t * 0.2) * 13, 4 + Math.sin(t * 0.3), Math.cos(t * 0.2) * 13); cam.lookAt(0, 1.6, 1.5);
         };
-      }, 0.9);
-    } catch { return; }
+      }, 0.45, () => setBrak3D(true)); // P9 r2: słabsza poświata — przy 0,9 biel strojów zlewała się w plamy (Android, pełna grafika)
+    }
   }, [klub.id]);
+  if (brak3D) return <KadrSceny klucz={klKadru} proporcja={9 / 12} statyczny />;
   return <View ref={host} style={{ width: "100%", aspectRatio: 9 / 12, backgroundColor: "#0b1226", borderRadius: 12, overflow: "hidden" }} />;
 }

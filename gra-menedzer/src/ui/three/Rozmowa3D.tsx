@@ -4,9 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
 import { uproscMaterialy } from "./stadion3d";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, Zawodnik } from "../../engine/types";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
@@ -15,13 +12,13 @@ import { emocja as ustawEmocje, gestZgiety, grajPoze, minka, stworzPostac, wygla
 import { ladujModele, modeleGotowe, WYS_BLATU, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { uriObrazka } from "./Konferencja3D";
-import { zwolnijWidok } from "./sprzatanie";
 import { krokZycia, zycie } from "./zywePostacie/zycie3d";
-import { naMowe } from "./zywePostacie/sygnalMowy";
 import { drewno as fakturaDrewna, parkiet, tynk, widokZOkna } from "./zywePostacie/teksturyWnetrz"; // P6: faktury wnętrza
 import { czasNaKlatke, krokAutoJakosci, nowaAutoJakosc, poziomJakosci, zastosujJakosc } from "./zywePostacie/autoJakosc"; // 1.15: auto-jakość na słabszych telefonach
 import { telefonTeraz } from "./realizm3d/profilLod";
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { uruchomScene, type ScenaZywa } from "./renderer/scenaZywa"; // P9: fabryka WebGPU/WebGL + prerender + bateria
+import { emocjaRozmowy, podepnijMowcow, temperament } from "./zywePostacie/rozmowaZywa"; // P9: jeden moduł konferencji i rozmów
+import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
 
 export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { klub: Klub; z: Zawodnik; emocja: number; mowi: "trener" | "zawodnik" | null; trofea: number; trenerDna?: number; /** etykieta mimiki z generatora rozmów (twarzModelu.EMOCJE: radosc, krzyk, porazka, zdziwienie, skupienie…) */ mina?: string }) {
   const host = useRef<any>(null);
@@ -29,21 +26,24 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
   // postacie z Blendera; gdy model się nie wczyta w kilka sekund — postacie proceduralne
   // 0 — czekamy, 1 — po 5 s postacie zastępcze, 2 — modele gotowe (scena przebudowuje się z postaciami z DNA, jak na portrecie)
   const [model, setModel] = useState(modeleGotowe() ? 2 : 0);
+  const [brak3D, setBrak3D] = useState(false); // P9: bez WebGL — statyczny kadr sceny
+  const klKadru = kluczKadruSceny("rozmowa", klub.id);
   useEffect(() => { if (model === 2) return; let ok = true; const t = setTimeout(() => ok && setModel((m) => Math.max(m, 1)), 5000); ladujModele().then((g) => { if (ok) setModel(g ? 2 : 1); }, () => { if (ok) setModel(1); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!model || !el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
-    podepnijDiagnostyke(renderer, "rozmowa");
+    let anul = false, sprzataj: (() => void) | null = null; const ramka: HTMLElement = el;
+    uruchomScene(el, { nazwa: "rozmowa", kadr: klKadru, antialias: true, tylkoWebGL: lekka })
+      .then((sz) => { if (anul) { sz.zwolnij(); return; } sprzataj = buduj(sz); }, () => { if (!anul) setBrak3D(true); });
+    return () => { anul = true; sprzataj?.(); };
+    function buduj(sz: ScenaZywa): () => void {
+    const el = ramka, renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
     // wydajność (scena „chodziła” wolno): rozdzielczość do 1,5×, jedno źródło cienia z mapą 1024 i filtrem PCF,
     // rysowanie bez łańcucha efektów (OutputPass robił to samo co renderer: tone mapping + sRGB), pauza poza ekranem
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 1.5)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
-    el.appendChild(renderer.domElement);
     const scena = new THREE.Scene(); scena.background = new THREE.Color(0x2a2520);
     const kity0 = kity(klub); const kit = z.poz === "BR" ? kity0.bramkarz[0] : kity0.pole[0];
     // światło neutralne (dzienne z okna + lampa o ciepłej, ale nie pomarańczowej barwie) — karnacja jak na portrecie, bez czerwonego zafarbu
@@ -109,30 +109,25 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     else { trener.g.position.set(0.45, -0.08, 0.95); trener.g.rotation.y = Math.PI; trener.uda.forEach((u) => (u.rotation.x = -1.45)); trener.lydki.forEach((l) => (l.rotation.x = 1.45)); }
     scena.add(trener.g);
     // życie postaci: usta zsynchronizowane z wypowiedzią (sygnał z głosu gry), kontakt wzrokowy, kiwanie, sakkady
-    const zZ = zycie(zaw, 0.8 + ([...z.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 40) / 100), zT = zycie(trener, 0.85 + ((trenerDna ?? 7) % 35) / 100);
-    const wypisz = naMowe((e) => {
-      const kto = e.rola === "trener" ? zT : e.rola === "zawodnik" ? zZ : null; if (!kto) return;
-      if (e.typ === "start") { kto.mowca.start(e.tekst, e.tempo, e.t); (kto === zT ? zZ : zT).mowca.przerwij(); }
-      else if (e.typ === "slowo" && e.znak != null) kto.mowca.slowo(e.znak, e.t); else if (e.typ === "koniec") kto.mowca.koniec(e.t);
-    });
+    const zZ = zycie(zaw, 0.8 + ([...z.id].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 40) / 100), zT = zycie(trener, temperament(trenerDna));
+    const wypisz = podepnijMowcow((e) => (e.rola === "trener" ? zT : e.rola === "zawodnik" ? zZ : null), () => [zT, zZ]);
     const _gZ = new THREE.Vector3(), _gT = new THREE.Vector3();
     const cam = new THREE.PerspectiveCamera(36, W() / H(), 0.05, 50);
-    const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam)); composer.addPass(new OutputPass()); // tylko do sprzątania (nieużywany przy rysowaniu)
-    let widac = true; const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { widac = w[0]?.isIntersecting ?? true; }) : null; obs?.observe(el);
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
     let t = 0, ost = performance.now(), raf = 0, emo = 0, ostR = 0;
     const aj = nowaAutoJakosc({ telefon: telefonTeraz(), lekka }, performance.now());
     if (!lekka) zastosujJakosc(poziomJakosci(aj), renderer, window.devicePixelRatio || 1);
     const petla = () => {
       raf = requestAnimationFrame(petla);
-      { const teraz = performance.now(); if (!czasNaKlatke(aj, teraz - ostR)) return; // 1.15: auto-jakość (słabszy telefon)
+      { const teraz = performance.now(); if (!sz.czyRysowac(teraz)) { ost = teraz; return; } // P9: pauza poza ekranem, bateria
+        if (!czasNaKlatke(aj, teraz - ostR)) return; // 1.15: auto-jakość (słabszy telefon)
         if (krokAutoJakosci(aj, teraz - ostR, teraz) != null) zastosujJakosc(poziomJakosci(aj), renderer, window.devicePixelRatio || 1); ostR = teraz; }
       const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt;
       const { emocja: e, mowi: m } = stan.current;
       emo += (e - emo) * Math.min(1, dt * 2);
       minka(zaw, emo, t, m === "zawodnik");
-      ustawEmocje(zaw, stan.current.mina ? stan.current.mina : emo > 0.35 ? "radosc" : emo < -0.45 ? "kartka" /* złość przy stole — nie krzyk (otwarta szczęka) */ : emo < -0.2 ? "porazka" : m === "zawodnik" ? "skupienie" : "neutralna", 0.6); // mimika modelu (twarz z DNA)
-      if (trener.rig) ustawEmocje(trener, m === "trener" || zT.mowca.mowi ? "skupienie" : emo < -0.45 ? "zdziwienie" : emo > 0.35 ? "radosc" : "neutralna", 0.5); // P6: mimika trenera (widać w zbliżeniach i odbiciu kamery)
+      ustawEmocje(zaw, emocjaRozmowy({ mina: stan.current.mina, emo, mowi: m === "zawodnik" }), 0.6); // P9: wspólna tabela mimiki (rozmowaZywa) // mimika modelu (twarz z DNA)
+      if (trener.rig) ustawEmocje(trener, emocjaRozmowy({ emo, mowi: m === "trener" || zT.mowca.mowi, sluchacz: true }), 0.5); // P6: mimika trenera (widać w zbliżeniach i odbiciu kamery)
       if (zaw.rig && (m === "zawodnik" || zZ.mowca.mowi)) gestZgiety(zaw, 0, [-0.25, -0.55, 0.8], [0.25 + Math.sin(t * 2.3) * 0.25, 0.15 + Math.abs(Math.sin(t * 3.1)) * 0.25, 1], 0.45); // gestykulacja dłonią w rytm mowy
       // mowa ciała: zadowolony — otwarte ręce i kiwanie; zły — skrzyżowane ręce, odchylony; neutralny — słucha
       const [r1, r2] = zaw.ramiona;
@@ -151,12 +146,14 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
       _gZ.set(zaw.g.position.x, zaw.g.position.y + 1.2 * (zaw.rig ? zaw.g.scale.y : 1), zaw.g.position.z); _gT.set(trener.g.position.x, trener.g.position.y + 1.25 * (trener.rig ? trener.g.scale.y : 1), trener.g.position.z);
       zZ.cel = _gT; zT.cel = _gZ; zZ.unik = emo < -0.45 ? 0.75 : emo < -0.2 && !zZ.mowca.mowi ? 0.35 : 0;
       if (zaw.rig) krokZycia(zZ, dt, t, n); if (trener.rig) krokZycia(zT, dt, t, n);
-      if (widac) renderer.render(scena, cam);
+      sz.klatka(scena, cam);
     };
     raf = requestAnimationFrame(petla);
-    const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
+    const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); wypisz(); obs?.disconnect(); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
+    return () => { cancelAnimationFrame(raf); wypisz(); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+    }
   }, [klub.id, z.id, model]);
+  if (brak3D) return <KadrSceny klucz={klKadru} proporcja={16 / 10} statyczny />;
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#2a2520", borderRadius: 12, overflow: "hidden" }} />;
 }

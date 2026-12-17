@@ -97,3 +97,10 @@ Hak `src/ui/pomiarWydajnosci.ts` działa tylko, gdy narzędzie ustawi `window.__
   zapisu, a App.tsx pokazuje „Wczytywanie danych gry…” poza menu, dopóki dane nie dojdą. W node (narzędzia, testy) dane
   wczytują się synchronicznie (`module.require`) przy pierwszym użyciu.
 * `relacjeKibicowSiec` (0,12 MB) zostaje w paczce startowej: przy imporcie modyfikuje bazowe dane derbów/relacji.
+
+## Bramka wydajności przed łatką (ocalone w P9)
+
+* **`bramka.mjs`** + **`przegladarka3.mjs`** + **`buduj.sh`** — cała gra na 3 profilach (komputer, iPhone, słaby Android) na buildzie
+  produkcyjnym: rozmiary paczek, start zimny/ciepły, FPS menu/stadionu/konferencji/meczu 3D, sterta, czas dnia i sezonu.
+  `node scripts/wydajnosc/bramka.mjs [--buduj] [--strona KATALOG] [--zapisz-baze]` (kod 3 = regresja > progu). Ciężkie — przez
+  kolejkę `flock $S/ciezkie.lock`, build sam staje w `build.lock`.

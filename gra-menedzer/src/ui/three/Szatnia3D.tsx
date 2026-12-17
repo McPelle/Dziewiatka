@@ -8,25 +8,25 @@ import { View } from "react-native";
 import { budowaTreneraGracza } from "../../engine/budowaGra";
 import * as THREE from "three";
 import { uproscMaterialy } from "./stadion3d";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
 import type { Kit } from "../strojeDane";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
 import { strojSztabu } from "../strojOsoby"; // strój sztabu bieżącego klubu (kurtka w barwach klubu)
-import { grajPoze, idzModel, minka, obrocDo, skretGlowy, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { emocja as ustawEmocje, grajPoze, idzModel, minka, obrocDo, skretGlowy, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
+import { krokZycia, zycie, type ZyciePostaci } from "./zywePostacie/zycie3d";
+import { nalozFakture } from "./zasoby/tkaninyCywilne";
+import { emocjaRozmowy, podepnijMowcow, temperament } from "./zywePostacie/rozmowaZywa"; // P9 r2: szatnia = ten sam moduł rozmów co konferencja
 import { ladujModele, modeleGotowe, przyczep, WYS_SIEDZISKA } from "./pilkarzModel";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { uriObrazka } from "./Konferencja3D";
 import { producentKlubu } from "../../engine/generatorReklamStroju/sponsorzyKlubu";
 import type { Mowa } from "../../engine/meczNaZywo";
-import { zwolnijWidok } from "./sprzatanie";
 import { kamizelkaGps, skrzyniaGps } from "../../engine/generatorUbioru/gps";
 import { poziomMonitoringu } from "../../engine/generatorTreningu/obciazenia";
 import { kamizelkaGps3d } from "../ubior3d";
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { uruchomScene, type ScenaZywa } from "./renderer/scenaZywa"; // P9: fabryka WebGPU/WebGL + prerender + bateria
+import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
 
 // Rekwizyty szatni w przerwie — wspólne geometrie i materiały (tanio na telefonie)
 const G_BUT = new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), G_KOR = new THREE.CylinderGeometry(0.02, 0.02, 0.04, 6);
@@ -48,19 +48,22 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
   const stan = useRef({ nastroj, mowi, mowiId, mowa }); stan.current = { nastroj, mowi, mowiId, mowa };
   // postacie z Blendera (piłkarze + trener-cywil); gdy model się nie wczyta w kilka sekund — postacie proceduralne
   const [model, setModel] = useState(modeleGotowe());
+  const [brak3D, setBrak3D] = useState(false); // P9: bez WebGL — statyczny kadr szatni
+  const klKadru = kluczKadruSceny(przerwa ? "szatnia-przerwa" : "szatnia", klub.id);
   useEffect(() => { if (model) return; let ok = true; const t = setTimeout(() => ok && setModel(true), 5000); ladujModele().finally(() => { if (ok) setModel(true); }); return () => { ok = false; clearTimeout(t); }; }, []);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!model || !el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
-    podepnijDiagnostyke(renderer, "szatnia");
+    let anul = false, sprzataj: (() => void) | null = null; const ramka: HTMLElement = el;
+    uruchomScene(el, { nazwa: "szatnia", kadr: klKadru, antialias: true, tylkoWebGL: lekka })
+      .then((sz) => { if (anul) { sz.zwolnij(); return; } sprzataj = buduj(sz); }, () => { if (!anul) setBrak3D(true); });
+    return () => { anul = true; sprzataj?.(); };
+    function buduj(sz: ScenaZywa): () => void {
+    const el = ramka, renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 200;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !lekka; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
-    el.appendChild(renderer.domElement);
     const scena = new THREE.Scene(); scena.background = new THREE.Color(0x1b1f24);
     scena.add(new THREE.HemisphereLight(0xffffff, 0x404040, 0.7));
     for (const x of [-2.5, 2.5]) { const l = new THREE.PointLight(0xfff1dd, 4, 12); l.position.set(x, 3.2, 0); l.castShadow = !lekka; scena.add(l); }
@@ -74,9 +77,11 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     const herb = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), herbMat); herb.rotation.x = -Math.PI / 2; herb.position.y = 0.02; herb.visible = false; scena.add(herb);
     // ściany z szafkami (koszulki z numerami) i ławki
     const sciana = new THREE.MeshStandardMaterial({ color: 0xd8dde2, roughness: 0.95 });
+    if (!lekka) nalozFakture(sciana, "tynk", 6); // P9 r2: faktura tynku i słoje ławek (proceduralne, bez zmian shadera)
     const tyl = new THREE.Mesh(new THREE.PlaneGeometry(14, 4), sciana); tyl.position.set(0, 2, -4); scena.add(tyl);
     for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(10, 4), sciana); b.position.set(sx * 5.5, 2, 0); b.rotation.y = -sx * Math.PI / 2; scena.add(b); }
     const drewno = new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.6 });
+    if (!lekka) nalozFakture(drewno, "drewno", 1);
     // przerwa: pot (błyszcząca skóra, krople, mokre plamy na koszulce), ręczniki i bidony
     const mKropla = new THREE.MeshStandardMaterial({ color: 0xe8f4ff, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.75 });
     const mBidon = [new THREE.MeshStandardMaterial({ color: kit.baza, roughness: 0.35 }), new THREE.MeshStandardMaterial({ color: 0x7fc4ff, roughness: 0.15, transparent: true, opacity: 0.8 })];
@@ -176,6 +181,34 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     const trener = stworzPostac({ dna: dnaTreneraGracza(s), budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...(ubT ? opcjePostaciSztabu(ubT, (() => { const kl = s.kluby[s.mojKlub]; return kl ? { marka: producentKlubu(s, kl), herb: kl.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(kl) ?? ""]), nazwa: kl.nazwa } : undefined; })()) /* 1.6.4: znak producenta, herb, nazwa — jak w Mecz3D */ : { koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536" }), nr: 0, seed: 21, model: true, cywil: true });
     trener.g.position.set(0, 0, 0.6); trener.g.rotation.y = Math.PI; scena.add(trener.g);
     if (ubT) { dodajAkcesoriaSztabu(trener, ubT); dodajCzapkeISzalik(trener, ubT); }
+    // P9 r2: ŻYWA SZATNIA — usta w rytm głosu (sygnał mowy: trener = rola „trener”, zawodnik = rola „zawodnik” + jego id),
+    // mrugnięcia i oddech na granicach fraz, wzrok mówiącego na trenera / drużynę, mimika z tej samej tabeli co konferencja
+    const zT = zycie(trener, temperament(dnaTreneraGracza(s)));
+    const zyciaZ = new Map<Postac, ZyciePostaci>();
+    const zycieZ = (p: Postac) => { let z = zyciaZ.get(p); if (!z) { z = zycie(p, temperament(p.faza * 997)); zyciaZ.set(p, z); } return z; };
+    const wypiszMowcow = podepnijMowcow((e) => {
+      if (e.rola === "trener") return trener.rig ? zT : null;
+      if (e.rola !== "zawodnik" || !e.kto) return null;
+      const w = mapa.get(e.kto); if (!w) return null;
+      const p = w.p.g.visible ? w.p : w.dres ?? w.p; return p.rig ? zycieZ(p) : null;
+    }, () => [zT, ...zyciaZ.values()]);
+    const _glT = new THREE.Vector3(), _glZ = new THREE.Vector3();
+    /** krok życia mówców (po pozach z klipów — nadpisuje tylko szyję/głowę i twarz) */
+    const zyjMowcy = (dt: number, t: number, emoTr: number, mowiTr: boolean) => {
+      const n = performance.now();
+      _glT.set(trener.g.position.x, 1.55, trener.g.position.z);
+      if (trener.rig) {
+        ustawEmocje(trener, emocjaRozmowy({ emo: emoTr, mowi: mowiTr || zT.mowca.mowi }), 0.5);
+        let cel: ZyciePostaci | null = null; for (const z of zyciaZ.values()) if (z.mowca.mowi) { cel = z; break; }
+        zT.cel = cel ? cel.p.g.getWorldPosition(_glZ).setY(1.1) : null; // słucha zawodnika — patrzy na niego; mówi — do drużyny
+        krokZycia(zT, dt, t, n);
+      }
+      for (const z of zyciaZ.values()) {
+        if (!z.p.g.visible) continue;
+        z.cel = _glT; ustawEmocje(z.p, emocjaRozmowy({ emo: emoTr * 0.5, mowi: z.mowca.mowi }), 0.5);
+        krokZycia(z, dt, t, n);
+      }
+    };
     // przerwa: tablica taktyczna na stojaku i bidon, który trener kopie przy ochrzanie
     let kopany: THREE.Group | null = null; const kopV = new THREE.Vector3(); let kopniety = false;
     if (przerwa) {
@@ -195,12 +228,13 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       for (let j = 0; j < 4; j++) { const b = bidon(); b.position.set(-2.75 + (j % 2) * 0.3, 0.35, 0.42 + Math.floor(j / 2) * 0.16); scena.add(b); }
     }
     const cam = new THREE.PerspectiveCamera(48, W() / H(), 0.1, 60);
-    const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scena, cam)); composer.addPass(new OutputPass());
+    // P9: bez EffectComposer (RenderPass + OutputPass = to samo co renderer z tone mappingiem) — scena może iść przez WebGPU
     if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
     let t = 0, ost = performance.now(), raf = 0, emo = 0;
     const camPoz = new THREE.Vector3(0, 2.6, 4.2), camCel = new THREE.Vector3(0, 1, -1.2), tmpV = new THREE.Vector3();
     const petla = () => {
       raf = requestAnimationFrame(petla);
+      if (!sz.czyRysowac(performance.now())) { ost = performance.now(); return; } // P9: pauza poza ekranem, bateria
       const n = performance.now(), dt = Math.min(0.05, (n - ost) / 1000); ost = n; t += dt;
       const { nastroj: e, mowi: m, mowiId } = stan.current;
       // przebieranie: zawodnik wstaje, zmienia koszulkę i siada
@@ -219,7 +253,9 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
           let poza: Postac["poza"] = emo < -0.2 ? "siedziSmutny" : emo > 0.5 ? "siedziRadosc" : "sluchaSiedzi", wstaje = false;
           if (mowiacy && (mowiacy.p === p || mowiacy.dres === p)) { poza = "mowi"; wstaje = true; } // mówiący wstaje
           else if (w?.dres && ((w.dres === p && t > w.kiedy) || (w.p === p && t < w.kiedy + 2.0))) { poza = "stoi"; wstaje = true; } // przebiera się
-          ustawModel(p, poza, wstaje, i, dt); return;
+          ustawModel(p, poza, wstaje, i, dt);
+          if (!zyciaZ.has(p)) ustawEmocje(p, emocjaRozmowy({ emo, mowi: poza === "mowi", sluchacz: poza !== "mowi" }), 0.6);
+          return;
         }
         if (mowiacy && (mowiacy.p === p || mowiacy.dres === p)) { minka(p, Math.max(0.2, emo), t + i, true); p.tulow.rotation.x = -0.05; p.ramiona[0].rotation.x = -1.0 - Math.abs(Math.sin(t * 4)) * 0.6; p.ramiona[1].rotation.x = -0.5; return; }
         if (p.g.visible && mapa.size && [...mapa.values()].some((v) => v.dres === p && t > v.kiedy)) return;
@@ -245,7 +281,8 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       if (mowiacy && (mowiacy.p.g.visible ? mowiacy.p : mowiacy.dres ?? mowiacy.p)) { const g = (mowiacy.p.g.visible ? mowiacy.p : mowiacy.dres ?? mowiacy.p).g; camCel.lerp(tmpV.set(g.position.x, 1.0, g.position.z), Math.min(1, dt * 2)); camPoz.lerp(tmpV.set(g.position.x * 0.5, 2.0, g.position.z + 3.6), Math.min(1, dt * 1.5)); }
       else { camCel.lerp(tmpV.set(0, 1.0, -1.2), Math.min(1, dt * 2)); camPoz.lerp(tmpV.set(Math.sin(t * 0.12) * 1.2, 2.6, 4.2), Math.min(1, dt * 1.5)); }
       cam.position.copy(camPoz); cam.lookAt(camCel);
-      if (lekka) renderer.render(scena, cam); else composer.render(dt);
+      zyjMowcy(dt, t, m ? (e >= 0 ? 0.3 : -0.6) : 0, m);
+      sz.klatka(scena, cam);
     };
     // ——— przerwa: zmęczenie, mowa trenera i reakcje drużyny ———
     let ostMowa: Mowa | null | undefined = null, t0 = 0, trX = 0, trRy = Math.PI;
@@ -268,6 +305,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
             else poza = "sluchaSiedzi";
           }
           ustawModel(p, poza, wstaje, i, dt);
+          ustawEmocje(p, emocjaRozmowy({ emo: poza === "siedziSmutny" ? (mowa === "ochrzan" ? -0.5 : -0.3) : poza === "siedziRadosc" || poza === "radosc" ? 0.6 : 0, sluchacz: true }), 0.6);
           // patrzą na trenera (skręt tułowia i głowy); po nieudanym ochrzanie część kręci głową
           const dx = trener.g.position.x - p.g.position.x, dz = trener.g.position.z - p.g.position.z; let k = Math.atan2(dx, dz) - p.g.rotation.y; k = Math.atan2(Math.sin(k), Math.cos(k));
           skretGlowy(p, mowa === "ochrzan" && !trafila && i % 4 === 1 && r > 0.5 ? Math.sin(t * 5 + i) * 0.35 : Math.max(-0.8, Math.min(0.8, k)) * patrz);
@@ -354,18 +392,21 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       if (mowa === "ochrzan" && kopany && tm > 0.8 && tm < 1.3) trener.uda[1].rotation.x = -1.1 * Math.sin(((tm - 0.8) / 0.5) * Math.PI); // kopnięcie
       }
       minka(trener, emoT, t, mowiTr);
+      zyjMowcy(dt, t, emoT, mowiTr);
       if (kopany && kopniety) { kopany.position.addScaledVector(kopV, dt); kopV.y -= 9.8 * dt; kopany.rotation.z += dt * 14; if (kopany.position.y < 0.05) { kopany.position.y = 0.05; kopV.multiplyScalar(0.45); kopV.y = Math.abs(kopV.y) > 0.4 ? -kopV.y : 0; } if (Math.abs(kopany.position.x) > 5) kopV.x = -kopV.x * 0.5; if (kopany.position.z < -3) kopV.z = Math.abs(kopV.z) * 0.4; }
       // —— kamera: w trakcie mowy na trenera (zza pleców zawodników), potem reakcje drużyny
       if (mowa && tm < CZAS_MOWY) { camCel.lerp(tmpV.set(trX, 1.35, 0.6), Math.min(1, dt * 2.5)); camPoz.lerp(tmpV.set(trX * 0.4 - 1.1, 1.75, -2.0), Math.min(1, dt * 1.8)); }
       else if (mowa) { camCel.lerp(tmpV.set(0, 0.95, -2.4), Math.min(1, dt * 1.5)); camPoz.lerp(tmpV.set(-0.6 + Math.sin(t * 0.25) * 1.2, 2.0, 1.9), Math.min(1, dt * 1.2)); }
       else { camCel.lerp(tmpV.set(0, 0.9, -1.8), Math.min(1, dt * 2)); camPoz.lerp(tmpV.set(Math.sin(t * 0.12) * 1.4, 2.9, 4.1), Math.min(1, dt * 1.5)); }
       cam.position.copy(camPoz); cam.lookAt(camCel);
-      if (lekka) renderer.render(scena, cam); else composer.render(dt);
+      sz.klatka(scena, cam);
     };
     raf = requestAnimationFrame(petla);
-    const resize = () => { renderer.setSize(W(), H()); composer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
+    const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena, composer); };
+    return () => { cancelAnimationFrame(raf); wypiszMowcow(); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+    }
   }, [klub.id, model]);
+  if (brak3D) return <KadrSceny klucz={klKadru} proporcja={16 / 10} statyczny />;
   return <View ref={host} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#1b1f24", borderRadius: 12, overflow: "hidden" }} />;
 }

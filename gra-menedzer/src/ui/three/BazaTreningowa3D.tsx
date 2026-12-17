@@ -9,8 +9,8 @@ import { barwyKlubu } from "../../data/barwy";
 import { bramka, uproscMaterialy } from "./stadion3d";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { K, st } from "../styl";
-import { zwolnijWidok } from "./sprzatanie";
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { startujScene } from "./renderer/scenaZywa";
+import { KadrSceny, kluczKadruSceny, odczytajKadr } from "../leniwe/kadrTla";
 
 /** Co stoi w bazie przy danym poziomie (opis do legendy i do sceny). */
 export function elementyBazy(klub: Klub) {
@@ -51,20 +51,18 @@ function teksturaBoiska(rodzaj: "trawa" | "sztuczna" | "wytarta", dl: number, sz
 export function BazaTreningowa3D({ s, klub, wysokosc }: { s: StanGry | null; klub: Klub; wysokosc?: number }) {
   const host = useRef<any>(null);
   const [awaria, setAwaria] = useState(false);
+  const klKadru = kluczKadruSceny("baza", klub.id);
   const e = elementyBazy(klub);
   const wBudowie = !!s && s.mojKlub === klub.id && (s.budowy ?? []).some((b) => b.cel.rodzaj === "obiekt" && b.cel.typ === "baza");
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { setAwaria(true); return; }
-    podepnijDiagnostyke(renderer, "baza-treningowa");
+    return startujScene(el, { nazwa: "baza-treningowa", kadr: klKadru, antialias: !lekka, tylkoWebGL: lekka, styl: { touchAction: "none" } }, (sz) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
+    const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 260;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 1.75)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });
-    el.appendChild(renderer.domElement);
     const scena = new THREE.Scene();
     const godz = new Date().getHours(), noc = godz >= 19 || godz < 6;
     scena.background = new THREE.Color(noc ? 0x0e1630 : 0x9cc6ee); scena.fog = new THREE.Fog(scena.background as THREE.Color, 260, 620);
@@ -188,8 +186,8 @@ export function BazaTreningowa3D({ s, klub, wysokosc }: { s: StanGry | null; klu
     const ruch = (ev: PointerEvent) => { if (!przeciaganie) return; kat -= (ev.clientX - px) * 0.008; wys = Math.max(0.25, Math.min(1.5, wys + (ev.clientY - py) * 0.005)); px = ev.clientX; py = ev.clientY; };
     const gora = () => { przeciaganie = false; };
     const kolko = (ev: WheelEvent) => { ev.preventDefault(); odl = Math.max(0.5, Math.min(1.4, odl * (ev.deltaY > 0 ? 1.08 : 0.93))); };
-    renderer.domElement.addEventListener("pointerdown", dol); window.addEventListener("pointermove", ruch); window.addEventListener("pointerup", gora);
-    renderer.domElement.addEventListener("wheel", kolko, { passive: false });
+    el.addEventListener("pointerdown", dol); window.addEventListener("pointermove", ruch); window.addEventListener("pointerup", gora);
+    el.addEventListener("wheel", kolko, { passive: false });
     // rysowanie tylko gdy widok jest widoczny (oszczędza baterię na telefonie)
     let widac = true;
     const obs = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver((w) => { widac = w[0]?.isIntersecting ?? true; }) : null; obs?.observe(el);
@@ -209,7 +207,7 @@ export function BazaTreningowa3D({ s, klub, wysokosc }: { s: StanGry | null; klu
         v.y += 1.0; mx.compose(v, q, sc); glowy.setMatrixAt(i, mx); }
       ciala.instanceMatrix.needsUpdate = true; glowy.instanceMatrix.needsUpdate = true;
       if (dzwig) dzwig.rotation.y = Math.sin(t * 0.3) * 0.8;
-      renderer.render(scena, cam);
+      (sz.czyRysowac(performance.now()) && sz.klatka(scena, cam));
     };
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
@@ -219,12 +217,13 @@ export function BazaTreningowa3D({ s, klub, wysokosc }: { s: StanGry | null; klu
       window.removeEventListener("pointermove", ruch); window.removeEventListener("pointerup", gora);
       grupa.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); });
       Object.values(tex).forEach((x) => x.dispose()); Object.values(M).forEach((x) => x.dispose());
-      zwolnijWidok(renderer, scena);
+      sz.zwolnij(scena);
     };
+    }, () => setAwaria(true));
   }, [klub.id, e.poziom, e.akademia, wBudowie]);
   return (
     <View>
-      {awaria ? <Text style={st.maly}>Grafika 3D niedostępna na tym urządzeniu.</Text>
+      {awaria ? (odczytajKadr(klKadru) ? <KadrSceny klucz={klKadru} wysokosc={wysokosc ?? 280} statyczny /> : <Text style={st.maly}>Grafika 3D niedostępna na tym urządzeniu.</Text>)
         : <View ref={host} style={{ width: "100%", height: wysokosc ?? 280, borderRadius: 10, overflow: "hidden", backgroundColor: "#9cc6ee" }} />}
       <LegendaBazy klub={klub} wBudowie={wBudowie} />
     </View>

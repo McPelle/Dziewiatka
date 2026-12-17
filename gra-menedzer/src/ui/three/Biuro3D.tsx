@@ -1,15 +1,16 @@
 // Biuro trenera 3D (#54) — tło menu głównego przy trwającej karierze: biurko z laptopem (herb klubu na ekranie),
 // tablica taktyczna, półka z pucharami (liczba wg tytułów i awansów), szalik w barwach klubu, kalendarz, kubek kawy,
 // okno z widokiem na stadion — za oknem pora dnia według zegara w telefonie. Kamera powoli „oddycha”.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { lekkaGrafika } from "../leniwe/grafika";
 import { View } from "react-native";
 import * as THREE from "three";
 import { barwyKlubu } from "../../data/barwy";
 import { HERBY } from "../../data/herby";
 import type { Klub, StanGry } from "../../engine/types";
 import { kluczHerbu } from "../Herb";
-import { zwolnijWidok } from "./sprzatanie";
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { startujScene } from "./renderer/scenaZywa";
+import { kluczKadruSceny } from "../leniwe/kadrTla";
 
 // materiały PBR (szorstkość wg rodzaju powierzchni) i cienie — światło z okna i lampy daje głębię jak w scenach rozmów;
 // materiały współdzielone wg koloru (mniej programów i przełączeń stanu)
@@ -21,18 +22,17 @@ const box = (w: number, h: number, d: number, kolor: number | string, x: number,
 
 export function Biuro3D({ s, klub }: { s: StanGry; klub: Klub }) {
   const host = useRef<any>(null);
+  const [brak3D, setBrak3D] = useState(false); // bez WebGL — tło 2D pod spodem (jak dawniej)
+  const klKadru = kluczKadruSceny("biuro", klub.id);
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!el || typeof document === "undefined") return;
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
-    podepnijDiagnostyke(renderer, "biuro");
+    return startujScene(el, { nazwa: "biuro", kadr: klKadru, antialias: true, tylkoWebGL: lekkaGrafika() }, (sz) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
+    const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 300;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     _mat.clear(); // materiały poprzedniej sceny zwolnił zwolnijWidok
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
-    el.appendChild(renderer.domElement);
     const godz = new Date().getHours(), noc = godz >= 19 || godz < 6, wieczor = godz >= 17 && godz < 19;
     const [k1, k2] = barwyKlubu(klub.nazwa);
     const sc = new THREE.Scene(); sc.background = new THREE.Color(0x1a1410);
@@ -90,11 +90,13 @@ export function Biuro3D({ s, klub }: { s: StanGry; klub: Klub }) {
     // tło menu: 30 kl./s wystarcza do powolnego ruchu kamery (połowa pracy GPU, chłodniejszy telefon)
     const petla = () => { raf = requestAnimationFrame(petla); const n = performance.now(); if (n - ost < 1000 / 30 - 4) return; t += Math.min(0.05, (n - ost) / 1000); ost = n;
       cam.position.set(0.9 + Math.sin(t * 0.15) * 0.5, 1.75 + Math.sin(t * 0.23) * 0.06, 2.9); cam.lookAt(-0.3 + Math.sin(t * 0.15) * 0.3, 1.35, -1.6);
-      pilka.rotation.y += 0.002; renderer.render(sc, cam); };
+      pilka.rotation.y += 0.002; (sz.czyRysowac(performance.now()) && sz.klatka(sc, cam)); };
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, sc); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(sc); };
+    }, () => setBrak3D(true));
   }, [klub.id]);
+  if (brak3D) return null;
   return <View ref={host} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any} />;
 }

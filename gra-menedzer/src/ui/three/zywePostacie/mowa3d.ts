@@ -78,6 +78,8 @@ export class Mowca {
   private os: OsCzasu | null = null; private t0 = 0; private skala = 1; private koniecT = 0;
   /** czy postać mówi w tej chwili */ mowi = false;
   /** „głośność” sylaby 0..1 — rytm gestów i kiwania głową */ glosnosc = 0;
+  /** P9: licznik granic fraz (przecinek, kropka) — scena mruga i bierze oddech na granicy, jak żywy mówca */ frazy = 0;
+  private wPauzie = false;
   start(tekst: string, tempo: number, teraz: number) { this.os = osCzasu(tekst, tempo); this.t0 = teraz; this.skala = 1; this.koniecT = 0; this.mowi = true; }
   /** granica słowa z prawdziwego głosu: przesuwa oś tak, by znak `znak` przypadał na `teraz` (bez skoków > 0,4 s) */
   slowo(znak: number, teraz: number) {
@@ -90,7 +92,10 @@ export class Mowca {
     if (!this.os) { this.mowi = false; this.glosnosc = 0; return CISZA; }
     const t = (teraz - this.t0) / 1000 * this.skala;
     if ((this.koniecT && teraz > this.koniecT + 120) || t > this.os.dlugosc + 0.2) { this.os = null; this.mowi = false; this.glosnosc = 0; return CISZA; }
-    const p = probka(this.os, t); this.mowi = p.aktywna; this.glosnosc = p.glosnosc; return p;
+    const p = probka(this.os, t); this.mowi = p.aktywna; this.glosnosc = p.glosnosc;
+    const pauzaFrazy = p.aktywna && p.glosnosc === 0 && p.szczeka === 0 && p.rozciag === 0 && p.zacisk === 0; // przecinek/kropka (CISZA)
+    if (pauzaFrazy && !this.wPauzie) this.frazy++; this.wPauzie = pauzaFrazy;
+    return p;
   }
   przerwij() { this.os = null; this.mowi = false; this.glosnosc = 0; }
 }

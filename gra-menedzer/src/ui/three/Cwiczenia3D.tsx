@@ -1,7 +1,7 @@
 // Boisko z ćwiczeniami w 3D — wspólne dla treningu w tygodniu i rozgrzewki przedmeczowej.
 // Ćwiczenia: rozruch, rozciąganie, dziadek (rondo), podania w parach, sprinty, strzały na bramkarza, gierka, taktyka, stałe fragmenty.
 // Sztab na boisku: trener (Ty), asystent z tabliczką, trener bramkarzy wybijający piłki, trener przygotowania fizycznego z gwizdkiem.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
 import type { Klub, StanGry } from "../../engine/types";
@@ -10,11 +10,11 @@ import { DL, SZ, swiatla, uproscMaterialy, zbudujStadion } from "./stadion3d";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { lekkaGrafika } from "./Stadion3DWidok";
 import { gwizdek, kopniecie } from "./dzwiek";
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { startujScene } from "./renderer/scenaZywa";
+import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
 
 export { CWICZENIA, type Cwiczenie } from "../../engine/treningLive";
 import type { Cwiczenie } from "../../engine/treningLive";
-import { zwolnijWidok } from "./sprzatanie";
 import { kamizelkaGps } from "../../engine/generatorUbioru/gps";
 import { poziomMonitoringu } from "../../engine/generatorTreningu/obciazenia";
 import { kamizelkaGps3d } from "../ubior3d";
@@ -29,19 +29,18 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
   wyroznij?: string | null; mowi?: boolean; wysokosc?: number; /** rozgrzewka przedmeczowa: mecz i stroje → zespół sędziowski z obsady (sedziowie3d.ts) */ sedziowieMeczu?: { m: Parameters<typeof zespolRozgrzewki>[1]; stroje: unknown };
 }) {
   const host = useRef<any>(null);
+  const [brak3D, setBrak3D] = useState(false);
+  const klKadru = kluczKadruSceny("cwiczenia", klub.id);
   const stan = useRef({ grupy, tempo, wyroznij, mowi }); stan.current = { grupy, tempo, wyroznij, mowi };
   useEffect(() => {
     const el = host.current as HTMLElement | null;
     if (!el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { return; }
-    podepnijDiagnostyke(renderer, "cwiczenia");
+    return startujScene(el, { nazwa: "cwiczenia", kadr: klKadru, antialias: !lekka, tylkoWebGL: lekka }, (sz) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
+    const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1.25 : 2)); renderer.setSize(W(), H());
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
-    el.appendChild(renderer.domElement);
     const scena = new THREE.Scene();
     swiatla(scena, !!noc, pogoda === "mgla", true);
     const stad = zbudujStadion(s, klub, { noc: !!noc, snieg: pogoda === "snieg", deszcz: pogoda === "deszcz", widzowie, lekka: true });
@@ -209,13 +208,15 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
       else if (ujecie === 1) { camPoz.set(cx0 + 6, 9, 20); camCel.set(cx0, 1, -2); }
       else { camPoz.set(cx0 - (g0?.strona ?? -1) * 14, 6, SZ / 2 - 2); camCel.set(cx0, 1, -4); }
       cam.position.lerp(camPoz, 1 - Math.exp(-dtR * 1.6)); cam.lookAt(camCel);
-      renderer.render(scena, cam);
+      (sz.czyRysowac(performance.now()) && sz.klatka(scena, cam));
     };
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+    }, () => setBrak3D(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [klub.id, grupy.map((g) => g.ids.join()).join("|")]);
+  if (brak3D) return <KadrSceny klucz={klKadru} wysokosc={wysokosc} proporcja={16 / 10} statyczny />;
   return <View ref={host} style={{ width: "100%", height: wysokosc, aspectRatio: wysokosc ? undefined : 16 / 10, backgroundColor: "#0b1226", borderRadius: 10, overflow: "hidden" }} />;
 }

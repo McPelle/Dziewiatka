@@ -108,7 +108,7 @@ function czescC() {
   ok(/dna: dnaTreneraGracza\(s\), wiek: wiekTreneraGracza\(s\), intonacja: o\.unik/.test(czytaj("src/ui/Konferencja.tsx")), "konferencja: głos trenera spójny z wyglądem, intonacja z charakteru odpowiedzi");
   ok(/dna: dnaTreneraGracza\(s\), wiek: wiekTreneraGracza\(s\)/.test(czytaj("src/ui/Rozmowa.tsx")), "rozmowa: głos trenera spójny z wyglądem");
   ok(/dnaTreneraGracza\(s\)/.test(czytaj("src/ui/glosy/stan.ts")) && /dnaTreneraGracza\(s\)/.test(czytaj("src/ui/glosy/GeneratorGlosow.tsx")), "generator głosów i rejestr osób: to samo DNA trenera (podgląd = gra)");
-  ok(/usta zsynchronizowane/.test(czytaj("src/ui/three/Konferencja3D.tsx")) && /naMowe\(/.test(rz), "usta w rytm wypowiedzi (sygnał głosu) w konferencji i rozmowie");
+  ok(/usta zsynchronizowane/.test(czytaj("src/ui/three/Konferencja3D.tsx")) && /naMowe\(|podepnijMowcow\(/.test(rz) /* P9: sygnał mowy przez wspólny moduł rozmowaZywa */, "usta w rytm wypowiedzi (sygnał głosu) w konferencji i rozmowie");
 }
 
 // ——— D. Akcesoria 3D ———

@@ -15,8 +15,8 @@ import { animuj, minka, stworzPostac, wyglad3D, type Postac } from "./three/zawo
 import { ladujZasobyOtoczenia, medal, trofeum } from "./three/zasobyBlender";
 import { reakcjaTrybun, startDzwieku } from "./three/dzwiek";
 import { mow } from "./three/glos";
-import { zwolnijWidok } from "./three/sprzatanie";
-import { podepnijDiagnostyke } from "./three/renderer/utworzRenderer";
+import { startujScene } from "./three/renderer/scenaZywa";
+import { kluczKadruSceny } from "./leniwe/kadrTla";
 
 export interface PropsCeremonii {
   s: StanGry; zwyciezca: string; finalista: string;
@@ -61,6 +61,7 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
   const host = useRef<any>(null);
   const [napis, setNapis] = useState("Przygotowanie sceny…");
   const kz = s.kluby[zwyciezca], kf = s.kluby[finalista];
+  const klKadru = kluczKadruSceny("ceremonia-pucharu", rodzaj);
   useEffect(() => {
     const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined" || !kz || !kf) return;
     let sprzataj: (() => void) | undefined; let anul = false;
@@ -72,11 +73,11 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
     const nazwaTrofeum = rodzaj === "pp" ? "Puchar Polski" : uefaSP ? "Superpuchar UEFA" : "Superpuchar Polski";
     ladujZasobyOtoczenia().catch(() => undefined).then(() => {
       if (anul) return;
-      const renderer = new THREE.WebGLRenderer({ antialias: !lekka });
-      podepnijDiagnostyke(renderer, "ceremonia-pucharu");
+      // P9: renderer z fabryki (WebGPU/WebGL) + prerender kadru + bateria
+      sprzataj = startujScene(el, { nazwa: "ceremonia-pucharu", kadr: klKadru, antialias: !lekka, tylkoWebGL: lekka }, (sz) => {
+      const renderer = sz.renderer;
       const W = () => el.clientWidth || 360, H = () => el.clientHeight || 420;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 2)); renderer.setSize(W(), H()); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = !lekka;
-      Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" }); el.appendChild(renderer.domElement);
       const scena = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.1, 900);
       swiatla(scena, false, false, lekka, true);
       // stadion: finał PP — PGE Narodowy (teren neutralny), Superpuchar — stadion gospodarza (mistrza)
@@ -186,11 +187,12 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
         else if (!wzniesiony) { cam.position.set(-2 + Math.sin(t * 0.15) * 2, 3.6, 7.5); cam.lookAt(0, H_PODEST + 1.1, -6.5); }
         else { const k = (t - tWzniesienie) * 0.25; cam.position.set(Math.sin(k) * 7, 3 + Math.sin(k * 0.7) * 0.6, -6 + Math.cos(k) * 7); cam.lookAt(0, H_PODEST + 1.6, -6.4); }
       };
-      const petla = () => { if (stop) return; raf = requestAnimationFrame(petla); const nn = performance.now(), dt = Math.min(0.05, (nn - ost) / 1000); ost = nn; krok(dt); renderer.render(scena, cam); };
+      const petla = () => { if (stop) return; raf = requestAnimationFrame(petla); const nn = performance.now(), dt = Math.min(0.05, (nn - ost) / 1000); ost = nn; krok(dt); if (sz.czyRysowac(nn)) sz.klatka(scena, cam); };
       raf = requestAnimationFrame(petla);
       const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
       window.addEventListener("resize", resize); setTimeout(resize, 60);
-      sprzataj = () => { stop = true; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena); renderer.domElement.remove(); };
+      return () => { stop = true; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+      }, () => setNapis("Grafika 3D niedostępna na tym urządzeniu"));
     });
     return () => { anul = true; sprzataj?.(); };
   }, [zwyciezca, finalista, rodzaj]);
