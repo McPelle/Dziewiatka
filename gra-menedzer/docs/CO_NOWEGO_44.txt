@@ -1,0 +1,4 @@
+Aktualizacja jednym zamachem: po otwarciu gry od razu pobiera się najnowsza wersja, nawet po kilku łatkach naraz — bez ciągłego „Uruchom ponownie”
+Ekran startowy pokazuje, do jakiej wersji się aktualizujesz i ile już pobrano (MB i procenty), a potem gra sama się uruchamia
+Łatka wydana w trakcie gry: pasek u góry pokazuje postęp, a „Uruchom ponownie” pojawia się raz, dopiero gdy wszystko jest gotowe
+Bez internetu albo przy bardzo słabym łączu gra startuje w obecnej wersji, a nowa dokończy się przy następnym uruchomieniu

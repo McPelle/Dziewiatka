@@ -201,6 +201,9 @@ function AppGry() {
   const u = useUklad();
   useEffect(() => { if (czekaNaZapis && !laduje) { setCzekaNaZapis(false); if (stan) wejdzDoGry(stan, wznow && ekran === "menu" ? zakladka : "pulpit"); } }, [czekaNaZapis, laduje, stan]);
   // gdzie jest gracz — do wznowienia po ubiciu karty; wyjście do menu / nowa gra = świadome opuszczenie kariery
+  // punkt 44 (scripts/paczka/aktualizacja.js): po powrocie do aplikacji w MENU nowa wersja instaluje się od razu (bez paska);
+  // w karierze — pasek na zwykłym ekranie. Tylko web (na natywnym nie ma window.__dzEkranGry).
+  useEffect(() => { if (Platform.OS === "web" && typeof window !== "undefined") (window as unknown as { __dzEkranGry?: string }).__dzEkranGry = ekran; }, [ekran]);
   useEffect(() => { if (Platform.OS === "web" && ekran === "gra" && stan) zapamietajKariere(zakladka); }, [ekran, zakladka, !!stan]);
   useEffect(() => { if (Platform.OS === "web" && ekran === "zawodnik" && stanKZ) zapamietajKariere(ZAKLADKA_KZ); }, [ekran, !!stanKZ]);
   // 1.19: znacznik czasu startu (pomiar: scripts/latka119a/start.mjs) i zakładki kariery w tle po wejściu do gry
