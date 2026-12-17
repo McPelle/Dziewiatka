@@ -1,7 +1,7 @@
 {
   "numer": "2.0.6",
-  "data": "16.12.2026",
-  "wydana": false,
+  "data": "17.12.2026",
+  "wydana": true,
   "coNowego": [
     "Nowa zakładka „Życie” w karierze zawodnika i w profilu zawodnika u menedżera: wszystko, co dzieje się poza boiskiem i wokół piłki",
     "Szkoła i matura 2027 obok treningów — oceny, sprawdziany, zwolnienia na mecze; potem studia, praca albo tylko piłka",
@@ -36,6 +36,65 @@
     "Sekcja kobieca: każde okno FIFA reprezentacji kobiet ma własną wiadomość zamiast pięciu identycznych."
   ],
   "historia": [
+    {
+      "numer": "2.0.6",
+      "data": "17.12.2026",
+      "coNowego": [
+        "Nowa zakładka „Życie” w karierze zawodnika i w profilu zawodnika u menedżera: wszystko, co dzieje się poza boiskiem i wokół piłki",
+        "Szkoła i matura 2027 obok treningów — oceny, sprawdziany, zwolnienia na mecze; potem studia, praca albo tylko piłka",
+        "Dieta, sen i suplementy wpływają na formę i świeżość; kontuzje leczysz z klubowym albo prywatnym fizjoterapeutą",
+        "Praca na etacie i urlop na mecze w niższych ligach, dojazdy na treningi i portfel z miesięcznym rozliczeniem",
+        "Rodzice, partnerka i agent mają swoje zdanie — a decyzje osobiste podejmujesz sam",
+        "Lokalna prasa, jedenastki kolejki i plebiscyt kibiców; Galeria Sław klubu z rekordami i jubileuszami",
+        "Życie miasta: festyny, Dni Miasta, turnieje Orlików i letnie kampy dla dzieci",
+        "Obozy przygotowawcze, testy beep i Yo-Yo oraz trener personalny poza klubem",
+        "Kursy trenerskie PZPN już w trakcie kariery — licencja czeka na Ciebie po zejściu z boiska",
+        "ZUS i PIT według zasad 2026 z paskiem wypłaty, lokalni sponsorzy i wyjazdy autokarem z noclegiem przed meczem",
+        "Powołania do kadr wojewódzkich, sprawy w szatni oraz przesądy i rytuały meczowe",
+        "Po 35. roku życia: oldboje, halówka, plażówka albo grupa dzieci w akademii — wybór przechodzi na życie po karierze",
+        "Futsal i piłka plażowa w nowej zakładce „Hala i plaża” — liga, turnieje i kadry, gdy klub wyrazi zgodę w Extranecie",
+        "Menu kariery zawodnika jak w karierze menedżera: dolny pasek z pełnymi nazwami, pozostałe działy w „Więcej”",
+        "Herby bez jasnych obwódek i poszarpanych krawędzi — ponad 3400 herbów wyciętych na nowo, czysto na ciemnym tle (m.in. KP Starogard)",
+        "🌍 Żywy świat: kluby AI same kupują i wypożyczają w oknach letnim i zimowym, zwalniają i zatrudniają trenerów, a zawodnicy łapią urazy i kończą kariery. Co tydzień przegląd w skrzynce i w dzienniku zawodnika, latem podsumowanie sezonu",
+        "🧑‍🏫 Trener to zawsze ta sama osoba: zwolniony szkoleniowiec zabiera swoją twarz do nowego klubu, a imiennicy na dwóch ławkach naraz zniknęli",
+        "🤖 Asystent AUTO od A do Z: skład, ławka, opaska, karne, rzuty wolne i rożne oraz zmiany według przepisów ligi — w karierze menedżera, zawodnika i w kadrze",
+        "🏆 Puchar juniorów U-17/U-19 zagrasz na żywo prosto z kalendarza",
+        "🇵🇱 Powołanie do kadry: w dniu meczu reprezentacji zagrasz go na żywo, a występ, gole i nota trafiają do Twojej kariery",
+        "⭐ Mecze w europejskich pucharach liczą się w statystykach zawodnika",
+        "Nowy sezon w karierze menedżera zaczyna się sam: po ostatniej kolejce wystarczy „Dalej”, „Do meczu” albo przewijanie.",
+        "Podsumowanie sezonu, cele zarządu i lista kończących się umów czekają w skrzynce i w raporcie dnia — nic nie blokuje kalendarza.",
+        "Przycisk „Dalej — nowy sezon” na pulpicie nadal działa jako skrót.",
+        "Feta za awans, mistrzostwo albo puchar pojawia się także wtedy, gdy sezon zmieni się z kalendarza.",
+        "Nowa gra po rozegranym sezonie jest taka sama jak gra rozpoczęta od zera — poprzednia rozgrywka nie zmienia już nowego świata.",
+        "Wczytanie zapisu nie przenosi „pamięci” poprzedniej gry (boiska, rozmowy, puchary, trenerzy rywali, nowe miejscowości).",
+        "Gra wieloosobowa: księga finansów, koszty wyjazdów kadry w pucharach i feta sezonu są osobne dla każdego menedżera.",
+        "Poprawki tekstów: „5 meczów bez punktu”, „Oferta za Krzysztofa … wygasła”, pensja z zagranicy pokazana „/kol.”.",
+        "Kariera zawodnika: data urodzenia w profilu nie jest już ucinana na wąskim ekranie.",
+        "Sekcja kobieca: każde okno FIFA reprezentacji kobiet ma własną wiadomość zamiast pięciu identycznych."
+      ]
+    },
+    {
+      "numer": "1.12.1",
+      "data": "16.12.2026",
+      "coNowego": [
+        "Kariera zawodnika ma teraz wszystko 1:1 z kariery menedżera: kontrakty, transfery, wypożyczenia, agent, negocjacje, sponsor osobisty, umowa butowa i poziom trudności w kreatorze zawodnika — 195 z 204 funkcji, reszta nie dotyczy zawodnika",
+        "Kalendarz w karierze zawodnika wygląda i działa tak samo jak u menedżera, a „Do meczu” zatrzymuje się w dniu meczu",
+        "Każdy mecz — liga, puchar, sparing, baraże, puchary UEFA i juniorzy U-17/U-19 — zagrasz na żywo w 3D oczami zawodnika; gdy jesteś poza kadrą, obejrzysz go z trybun",
+        "Ludzie wokół klubów żyją z sezonu na sezon: prezes, działacze, spiker, stewardzi, policjanci, gniazdowi, ultrasi i dziennikarze to stałe osoby, które się starzeją, odchodzą i mają następców",
+        "Zgody, układy i kosy kibiców pierwszych drużyn (stan 2026) wpływają na mecz: kategorię spotkania, frekwencję, wspólny doping i liczbę policji",
+        "Transfer do klubu, z którym kibice są na kosie, oznacza transparenty, gwizdy i większą presję",
+        "Oprawy na trybunach od klasy B po Ekstraklasę — każda inna, z neutralnymi hasłami; wędrująca oprawa „Do boju Polsko” krąży po zaprzyjaźnionych trybunach",
+        "Rozróby w meczach całego świata z karami według przepisów PZPN i UEFA (grzywny, zamknięte trybuny, zakazy wyjazdów)",
+        "Nowy widok bezpieczeństwa meczu: służby porządkowe, policja oraz rejestr zdarzeń i kar",
+        "Wszystko to działa tak samo w karierze menedżera i w karierze zawodnika",
+        "Herby: wróciły białe pola wewnątrz 535 herbów (m.in. Pogoń Lębork, Malta); jedna wspólna logika herbów sprawdzona na 5498 polskich klubach",
+        "Śnieg pokrywa całą płytę aż za bandy, a przy opadach niebo jest zachmurzone, bez ostrych cieni",
+        "Czapka zimowa trenera w barwach klubu: ciemniejszy otok i mały pompon w drugiej barwie, a w kreatorze także opcja bez pompona",
+        "Mecz z oczu zawodnika: kolor szansy według jej wartości (zielony, złoty, czerwony) — strzał i karny względem typowej skuteczności",
+        "Kariera zawodnika: przewijany pasek zakładek z pełnymi nazwami i ikonami",
+        "Herby same wczytują się ponownie po braku sieci i po powrocie do aplikacji"
+      ]
+    },
     {
       "numer": "2.0.5",
       "data": "16.12.2026",
