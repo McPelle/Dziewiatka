@@ -1,6 +1,7 @@
 // Portrety 3D ładowane leniwie: silnik twarzy (three.js + siatka głowy + fryzury, ok. 2 MB) pobiera się przy pierwszym portrecie,
 // a do tego czasu Twarz.tsx pokazuje portret z puli dobrany do DNA. Interfejs jak w src/ui/three/twarz3d.ts.
 import type * as T3 from "../three/twarz3d";
+import { webgl2Dostepny } from "../sondaWebgl";
 export type { OsobaTwarzy } from "../three/twarz3d";
 
 let modul: typeof T3 | null = null;
@@ -19,6 +20,6 @@ export function webglDostepny(): boolean {
   if (modul) return modul.webglDostepny();
   if (webgl != null) return webgl;
   if (typeof document === "undefined" || typeof window === "undefined") return (webgl = false);
-  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); webgl = !!g; (g?.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); } catch { webgl = false; }
+  webgl = webgl2Dostepny(); // wspólna próba (sondaWebgl.ts)
   return webgl;
 }

@@ -23,6 +23,7 @@ import { pokrycie, PROG_PUSTEGO } from "../obraz3d/pamiec";
 import type { Cel360, Cywil360Opcje, Getry360, Pogoda360, Rekaw360, Tryb360 } from "./typy";
 import type { Zawodnik } from "../../engine/types";
 import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
+import { webglJakikolwiek } from "../sondaWebgl";
 
 // ————————————————————————————— wspólny renderer —————————————————————————————
 interface Wspolny { r: THREE.WebGLRenderer; env: THREE.Texture }
@@ -33,7 +34,7 @@ export function webgl360(): boolean {
   if (brakWebgl) return false;
   if (wspolny) return true;
   if (typeof document === "undefined") return false;
-  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2") ?? c.getContext("webgl"); if (!g) { brakWebgl = true; return false; } (g.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); return true; } catch { brakWebgl = true; return false; }
+  if (!webglJakikolwiek()) { brakWebgl = true; return false; } return true; // wspólna próba (sondaWebgl.ts)
 }
 
 function renderer(): Wspolny | null {

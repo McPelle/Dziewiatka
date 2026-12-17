@@ -24,6 +24,7 @@ import { odciskProjektu } from "../obraz3d/odcisk";
 
 const WERSJA = 10; // 10: rękawice bramkarza zawsze w kolorze innym niż rękaw (łatka 1.4); 9: 9: kołnierze z generatora kołnierzy (#1155: 12 krojów, pasy, lamówka, taśma na karku); 8: układ przodu z ukladPiersi (śliniak nad linią herbu, sponsor ≤ limit rozgrywek, numer z przodu kadr), sponsor rękawa ≤ 8 cm; 7: kołnierz przy szyi (kolnierz3d.ts: wąski ściągacz, V/polo/guzik/stójka); 6: korki (korki3d — cholewka bez palców, podeszwa z kołkami), getry bramkarza podniesione jak u pola; 5: render w pikselach urządzenia (OpcjeStroju3D.piksele), SVG rasteryzowane w docelowym rozmiarze; 2: bramkarz z rękami wzdłuż tułowia; 3: rękawy z osobnej tekstury (naszywki, sponsor, opaska); 4: nowe wzory (prążki, gradient, ton w ton), mankiety, tekstury 768/512
 import type { OpcjeStroju3D } from "./wzorStroju";
+import { webgl2Dostepny } from "../sondaWebgl";
 export type { OpcjeStroju3D } from "./wzorStroju";
 
 export function kluczStroju(o: OpcjeStroju3D): string {
@@ -174,7 +175,7 @@ export function webglDostepny(): boolean {
   if (typeof document === "undefined" || typeof window === "undefined") return false;
   if (silnik) return true;
   if (sonda != null) return sonda;
-  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); sonda = !!g; (g?.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); } catch { sonda = false; }
+  sonda = webgl2Dostepny(); // wspólna próba (sondaWebgl.ts)
   if (!sonda) brak = true;
   return sonda;
 }

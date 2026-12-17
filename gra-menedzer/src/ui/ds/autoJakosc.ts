@@ -7,6 +7,7 @@
 // iPhone: lekka domyślnie (jak dotąd, leniwe/grafika.ts). Wybór gracza (dz_lekka bez znacznika dz_lekka_auto) jest nietykalny.
 // Diagnostyka: window.__dzAutoJakosc (powód decyzji). Na natywnych nic nie robi.
 import { Platform } from "react-native";
+import { sondaWebgl } from "../sondaWebgl";
 
 const WEB = Platform.OS === "web" && typeof window !== "undefined" && typeof document !== "undefined";
 const ls = () => { try { return window.localStorage; } catch { return null; } };
@@ -21,14 +22,7 @@ function ustawLekka(powod: string) {
 }
 const diag: { decyzja: string; powod: string; testCpuMs?: number; renderer?: string; rdzenie?: number; pamiecGB?: number; klatkaMs?: number } = { decyzja: "pelna", powod: "" };
 
-function rendererWebgl(): string {
-  try {
-    const c = document.createElement("canvas"); const g = (c.getContext("webgl") || c.getContext("experimental-webgl")) as WebGLRenderingContext | null; if (!g) return "brak";
-    const e = g.getExtension("WEBGL_debug_renderer_info"); const r = e ? String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)) : String(g.getParameter(g.RENDERER));
-    (g.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); // od razu oddajemy kontekst (limity iOS/Android)
-    return r;
-  } catch { return "brak"; }
-}
+function rendererWebgl(): string { return sondaWebgl().renderer; } // wspólna próba (sondaWebgl.ts)
 function testCpu(): number { // stała praca arytmetyczna + alokacje (jak silnik gry), mediana z 3 prób
   const proby: number[] = [];
   for (let p = 0; p < 3; p++) { const t0 = performance.now(); let x = 0; const a: number[] = []; for (let i = 0; i < 60000; i++) { x += Math.sqrt(i * 1.7) * Math.sin(i); if (i % 60 === 0) a.push(x); } if (a.length < 0) console.log(x); proby.push(performance.now() - t0); }

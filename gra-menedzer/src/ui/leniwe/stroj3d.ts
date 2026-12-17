@@ -1,6 +1,7 @@
 // Stroje 3D ładowane leniwie: silnik (three.js + siatka piłkarza + tkaniny) pobiera się przy pierwszym stroju, a do tego
 // czasu StrojSvg pokazuje grafikę wektorową. Interfejs jak w src/ui/three/stroj3d.ts.
 import type * as T3 from "../three/stroj3d";
+import { webgl2Dostepny } from "../sondaWebgl";
 export type { OpcjeStroju3D } from "../three/stroj3d";
 
 let modul: typeof T3 | null = null;
@@ -17,6 +18,6 @@ export function webglDostepny(): boolean {
   if (modul) return modul.webglDostepny();
   if (webgl != null) return webgl;
   if (typeof document === "undefined" || typeof window === "undefined") return (webgl = false);
-  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); webgl = !!g; (g?.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); } catch { webgl = false; }
+  webgl = webgl2Dostepny(); // wspólna próba (sondaWebgl.ts)
   return webgl;
 }

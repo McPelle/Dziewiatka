@@ -70,6 +70,7 @@ import { etykietaFormacji } from "../engine/generatorTaktyki/formacje";
 import { useUklad } from "./ds/responsywnosc";
 import { odm } from "../engine/losuj";
 import { ukaranyKlub } from "../engine/audyt2026/rodzaj";
+import { webglJakikolwiek } from "./sondaWebgl";
 
 type Zakl = "relacja" | "transmisja" | "staty" | "sklady" | "taktyka" | "zmiany" | "oczy";
 const KAMERY: [Kamera, string][] = [["auto", "🎬 Reżyser"], ["tv", "📺 TV"], ["bramka", "🥅 Zza bramki"], ["gora", "🛰 Z góry"], ["blisko", "🔍 Zbliżenie"], ["zawodnik", "👁 Kamera zawodnika"], ["zawodnikGora", "🛰 Nad zawodnikiem"], ["obrot", "🔄 Obrotowa (przeciągnij)"], ["trybuna", "🚩 Trybuna kibiców"]];
@@ -624,7 +625,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
 let _webgl: boolean | null = null;
 function webglDostepny(): boolean {
   if (_webgl != null) return _webgl;
-  try { const c = typeof document !== "undefined" ? document.createElement("canvas") : null; const gl = c ? (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null : null; _webgl = !!gl; gl?.getExtension("WEBGL_lose_context")?.loseContext(); } catch { _webgl = false; } // próbny kontekst od razu zwalniany (limit kontekstów w Safari)
+  _webgl = webglJakikolwiek(); // wspólna próba na całą grę (sondaWebgl.ts), kontekst od razu zwalniany
   return _webgl;
 }
 

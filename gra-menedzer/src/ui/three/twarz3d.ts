@@ -11,6 +11,7 @@ import { kluczPortretu, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy 
 import { TK_KOSZULKA_N } from "./zasoby/tkaninyDane";
 import { KOLNIERZ3D_GLSL, parametryKolnierza3d, UNIFORMY_KOLNIERZA_GLSL } from "./kolnierz3d";
 import { kolnierzStroju, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy } from "./wzorStroju";
+import { webgl2Dostepny } from "../sondaWebgl";
 
 export type { OsobaTwarzy } from "./twarzParametry";
 export const ROZMIAR_PORTRETU = 256;
@@ -488,7 +489,7 @@ export function webglDostepny(): boolean {
   if (typeof document === "undefined" || typeof window === "undefined") return false;
   if (silnik) return true;
   if (sonda != null) return sonda;
-  try { const c = document.createElement("canvas"); const g = c.getContext("webgl2"); sonda = !!g; (g?.getExtension("WEBGL_lose_context") as { loseContext?: () => void } | null)?.loseContext?.(); } catch { sonda = false; }
+  sonda = webgl2Dostepny(); // wspólna próba (sondaWebgl.ts)
   if (!sonda) brakWebGL = true;
   return sonda;
 }
