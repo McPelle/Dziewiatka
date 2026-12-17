@@ -28,6 +28,7 @@ import { budujScenografie, planScenografii } from "./zywePostacie/scenografiaKon
 import { krokZycia, zycie, type ZyciePostaci } from "./zywePostacie/zycie3d";
 import { czasNaKlatke, krokAutoJakosci, nowaAutoJakosc, poziomJakosci, zastosujJakosc } from "./zywePostacie/autoJakosc"; // 1.15: auto-jakość na słabszych telefonach
 import { uruchomScene, type ScenaZywa } from "./renderer/scenaZywa"; // P9: fabryka WebGPU/WebGL + prerender (kadr sceny) + bateria
+import { nalozFakture } from "./zasoby/tkaninyCywilne";
 import { emocjaRozmowy, nastrojZReakcji, podepnijMowcow, temperament } from "./zywePostacie/rozmowaZywa"; // P9: jeden moduł konferencji i rozmów
 import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
 import { uriLogo } from "../logoSponsora";
@@ -150,6 +151,7 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     const kolStolu = plan.obrus ? k1 : plan.rodzaj === "barak" ? "#d9d4c7" : "#7a5a3a";
     const stol = new THREE.Mesh(new THREE.BoxGeometry(plan.obrus ? 4.2 : 2.6, 0.85, 0.9), new THREE.MeshStandardMaterial({ color: kolStolu, roughness: 0.8 })); stol.position.set(0, 0.72 + dS / 2, -1.0); stol.scale.y = (0.85 + dS) / 0.85; stol.castShadow = true; stol.receiveShadow = true;
     if (!plan.obrus) { stol.scale.y = 0.06 / 0.85; stol.position.y = 1.17 + dS - 0.03; for (const [x, z] of [[-1.2, -1.38], [1.2, -1.38], [-1.2, -0.62], [1.2, -0.62]]) { const n = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.86 + dS, 0.05), new THREE.MeshStandardMaterial({ color: 0x3a3a3a, metalness: 0.5 })); n.position.set(x, 0.3 + (0.86 + dS) / 2, z); scena.add(n); } }
+    if (!lekka) nalozFakture(stol.material as THREE.Material, plan.obrus ? "welna" : "drewno", plan.obrus ? 10 : 1); // P9 r2: obrus (splot) albo słoje blatu
     scena.add(stol);
     if (plan.obrus) { const blat = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.05, 1.0), new THREE.MeshStandardMaterial({ color: 0xf2f2f2 })); blat.position.set(0, 1.17 + dS, -1.0); scena.add(blat); }
     // mikrofony + butelki (sala), dyktafony i telefony położone na stole (niższe ligi)
