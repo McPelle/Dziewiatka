@@ -10,6 +10,7 @@ import { strojZawodnikaTeraz } from "./strojOsoby";
 import { Herb } from "./Herb";
 import { Twarz, dnaOsoby, nastrojZawodnika, propsStroju } from "./Twarz";
 import { CZCIONKA } from "./styl";
+import { rozmiarNazwy } from "./ds/tekst"; // P10: długie nazwisko na karcie — mniejsza czcionka zamiast „…”
 
 const SKROT_KAT: Record<string, string> = { BR: "BR", OBR: "OBR", POM: "POM", NAP: "NAP" };
 
@@ -69,7 +70,7 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
 
       {/* nazwisko */}
       <View style={{ position: "absolute", left: 6 * f, right: 6 * f, top: H * 0.585, alignItems: "center" }}>
-        <Text numberOfLines={1} style={[tekst, { fontSize: 13.5 * f, fontWeight: "900", letterSpacing: 0.3, textTransform: "uppercase" }]}>{z.nazwisko}</Text>
+        <Text numberOfLines={1} style={[tekst, { fontSize: rozmiarNazwy(z.nazwisko.toUpperCase(), W - 14 * f, 13.5 * f, 7 * f).fontSize, fontWeight: "900", letterSpacing: 0.3, textTransform: "uppercase" }]}>{z.nazwisko}</Text>
         <View style={{ height: 1, alignSelf: "stretch", marginHorizontal: 12 * f, backgroundColor: kol.akcent, opacity: 0.45, marginTop: 2 * f }} />
       </View>
 

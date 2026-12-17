@@ -307,7 +307,7 @@ function MojZawodnik({ s }: { s: StanGry }) {
       <View style={[st.karta, { flexDirection: "row", gap: 14, alignItems: "center" }]}>
         <TwarzZawodnika s={s} z={z} rozmiar={96} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: K.tekst, ...rozmiarWLiniach(`${p.imie} ${p.nazwisko}${p.numer ? `  #${p.numer}` : ""}`, szerNazwyProfilu(uk), 20, 12), fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={2}>{p.imie} {p.nazwisko}{p.numer ? <Text style={{ color: K.akcent }}>  #{p.numer}</Text> : null}</Text>
+          <Text style={{ color: K.tekst, ...rozmiarWLiniach(`${p.imie} ${p.nazwisko}${p.numer ? `  #${p.numer}` : ""}`, szerNazwyProfilu(uk), 20, 12), fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={3}>{p.imie} {p.nazwisko}{p.numer ? <Text style={{ color: K.akcent }}>  #{p.numer}</Text> : null}</Text>
           <Text style={st.maly} numberOfLines={2}>{p.pozycja} · {p.wiek} l. · noga {p.noga}</Text>
           {/* łatka 1.14: na wąskim ekranie (390 px) data urodzenia przechodzi do drugiego wiersza w całości, nie jest ucinana */}
           <Text style={st.maly} numberOfLines={2}>{p.wzrost ?? "—"} cm{p.waga ? ` · ${p.waga} kg` : ""} · {`ur. ${p.dataUr}`}</Text>
