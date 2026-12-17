@@ -24,9 +24,11 @@ export interface OpcjeDopasowania {
   /** przyrosty dodawane w grze PO suwakach (generator starzenia) — wynik to wartość suwaka (suma − przyrost) */ przesuniecia?: Record<string, number>;
   /** zakresy wartości suwaków */ zakresy?: Record<string, [number, number]>;
   /** rozrzut a priori (domyślnie 0,4) */ sigma?: Record<string, number>;
+  /** wartość suwaka a priori (domyślnie 0; np. średnia populacji twarzy gry) */ srednia?: Record<string, number>;
   /** szum położenia punktów [m] (siła rozkładu a priori); domyślnie 0,0012 */ szum?: number;
   iteracje?: number;
   model?: ModelPunktow;
+  /** zwróć reszty punktów w układzie głowy (kalibracja modelu w testerze) */ reszty?: boolean;
 }
 
 export interface PozaWidoku { yaw: number; pitch: number; roll: number; /** piksele na metr */ skala: number; R: Mac3; t: [number, number, number] }
@@ -35,9 +37,10 @@ export interface WynikDopasowania {
   /** pewność 0..1 (ile zdjęcie powiedziało o parametrze; 0 = zostaje przeciętna) */ pewnosc: Record<string, number>;
   /** mimika oszacowana na każdym widoku */ mimika: Record<string, number>[];
   pozy: PozaWidoku[];
-  /** średni błąd położenia punktów po dopasowaniu [mm na twarzy] */ rmsMm: number;
+  /** średni błąd położenia punktów po dopasowaniu [mm na twarzy], zdjęcie z przodu */ rmsMm: number;
   /** wskaźnik dopasowania 0..100 */ zgodnosc: number;
   /** błąd każdego punktu [mm] (widok 0), do podglądu */ bledy: Float64Array;
+  /** (opcja `reszty`) dla każdego widoku: zdjęcie − model w układzie głowy [m], n×3 (tylko składowe widoczne na zdjęciu) */ reszty?: Float64Array[];
 }
 
 /** Mimika szacowana jako zakłócenie: morf → [klucze detektora (średnia)]. */
@@ -66,10 +69,10 @@ export function dopasujKsztalt(widoki: WidokTwarzy[], o: OpcjeDopasowania): Wyni
   const De = ex.map(([m]) => M.D.subarray(M.indeks.get(m)! * N3, (M.indeks.get(m)! + 1) * N3));
   const zakres = ks.map((m) => { const z = o.zakresy?.[m] ?? [-1, 1.2]; const p = o.przesuniecia?.[m] ?? 0; return [z[0] + p, z[1] + p] as [number, number]; }); // zakres sumy
   const sig = ks.map((m) => o.sigma?.[m] ?? 0.4);
-  const prior = ks.map((m) => o.przesuniecia?.[m] ?? 0); // a priori: suwak 0 (przeciętny)
+  const prior = ks.map((m) => (o.srednia?.[m] ?? 0) + (o.przesuniecia?.[m] ?? 0)); // a priori: suwak przeciętny
   // obserwacje w układzie „kamery”: x w prawo, y w górę, z do aparatu (piksele)
   const obs0 = widoki.map((w) => { const p = new Float64Array(N3); for (let i = 0; i < n; i++) { const id = M.ids[i]; p[i * 3] = w.punkty[id * 3]; p[i * 3 + 1] = -w.punkty[id * 3 + 1]; p[i * 3 + 2] = -w.punkty[id * 3 + 2]; } return p; });
-  const wBaz = new Float64Array(n); for (let i = 0; i < n; i++) wBaz[i] = wagaPunktu(M.ids[i]);
+  const wBaz = new Float64Array(n); for (let i = 0; i < n; i++) wBaz[i] = wagaPunktu(M.ids[i]) * M.wagi[i];
   // stan
   const ws = new Float64Array(K); for (let k = 0; k < K; k++) ws[k] = kl(prior[k], zakres[k][0], zakres[k][1]);
   const we = widoki.map((w) => Float64Array.from(ex.map(([, klucze, sk]) => kl(sk * klucze.reduce((a, c) => a + (w.mimika?.[c] ?? 0), 0) / klucze.length, 0, 1))));
@@ -182,13 +185,17 @@ export function dopasujKsztalt(widoki: WidokTwarzy[], o: OpcjeDopasowania): Wyni
     const { s, R, t } = pozy[v]; const Xs = ksztalt(v);
     for (let i = 0; i < n; i++) {
       let q = 0; for (let j = 0; j < 2; j++) { const p = s * (R[j * 3] * Xs[i * 3] + R[j * 3 + 1] * Xs[i * 3 + 1] + R[j * 3 + 2] * Xs[i * 3 + 2]) + t[j]; q += (ob[v][i * 3 + j] - p) ** 2; }
-      const e = Math.sqrt(q) / s * 1000; if (v === 0) bledy[i] = e;
-      const w = jestKonturem(M.ids[i]) ? 0.5 : wBaz[i]; suma += w * e * e; wsum += w;
+      const e = Math.sqrt(q) / s * 1000; if (v > 0) continue; // wskaźnik: zdjęcie z przodu (profil ma z natury większy błąd)
+      bledy[i] = e; const w = jestKonturem(M.ids[i]) ? 0.5 : wBaz[i]; suma += w * e * e; wsum += w;
     }
   }
   const rmsMm = Math.sqrt(suma / Math.max(1e-9, wsum));
+  const reszty = o.reszty ? pozy.map(({ s, R, t }, v) => { const Xs = ksztalt(v); const out = new Float64Array(N3);
+    for (let i = 0; i < n; i++) { const r = [0, 1].map((j) => (ob[v][i * 3 + j] - (s * (R[j * 3] * Xs[i * 3] + R[j * 3 + 1] * Xs[i * 3 + 1] + R[j * 3 + 2] * Xs[i * 3 + 2]) + t[j])) / s);
+      for (let j = 0; j < 3; j++) out[i * 3 + j] = R[j] * r[0] + R[3 + j] * r[1]; } // Rᵀ·(rx, ry, 0)
+    return out; }) : undefined;
   const pz = pozy.map((p) => { const k = katyZObrotu(p.R); return { ...k, skala: p.s, R: p.R, t: p.t }; });
-  return { morfy, pewnosc, mimika, pozy: pz, rmsMm, zgodnosc: zgodnoscZBledu(rmsMm), bledy };
+  return { morfy, pewnosc, mimika, pozy: pz, rmsMm, zgodnosc: zgodnoscZBledu(rmsMm), bledy, reszty };
 }
 
 /** Wskaźnik dopasowania 0..100 z błędu punktów [mm] (skalibrowany testerem scripts/latka1171: render naszej głowy ≈ 0,4–0,8 mm). */

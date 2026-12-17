@@ -26,7 +26,7 @@ export const MORFY_SKANU = [
   "nos_dl", "nos_szer", "nos_garb", "nos_czubek", "nos_wysun", "nos_skrzydla", "nos_luk", "nos_dol",
   "szczeka", "broda_wysun", "broda_dl", "broda_szer", "kosci_pol", "policzki",
   "oczy_rozstaw", "oczy_wiel", "oczy_kat", "oczy_powieka", "oczy_glab", "brwi_kat", "brwi_wys", "brwi_luk",
-  "czolo_wys", "czolo_poch", "skronie", "usta_szer", "usta_gorna", "usta_dolna", "usta_kaciki",
+  "czolo_poch", "skronie", "usta_szer", "usta_gorna", "usta_dolna", "usta_kaciki",
   "glowa_szer", "glowa_dl", "glowa_kwadr", "glowa_okr",
 ];
 /** Morfy, o których mówi dopiero zdjęcie z boku (głębia) — bez niego zostają bliżej przeciętnej. */
@@ -55,6 +55,18 @@ export interface WynikSkanu {
   /** wskaźnik dopasowania 0..100 */ zgodnosc: number;
 }
 
+/** Kalibracja kształtu (z testera): detektor „ściąga” twarze do swojej przeciętnej, więc odczyt mnożymy przez zmierzone
+ *  wzmocnienie; morfy, których punkty twarzy nie mierzą (wzmocnienie 0), zostają na średniej populacji. */
+function skalibrujKsztalt(ks: WynikDopasowania, kk: NonNullable<Kalibracja["ksztalt"]>, bok: boolean, zakresy?: Record<string, [number, number]>) {
+  for (const m of Object.keys(ks.morfy)) {
+    const k = kk[m]; if (!k) continue;
+    const [mu, , gP, cP, gB, cB, zysk] = k; const g = bok ? gB : gP, c = bok ? cB : cP;
+    const z = zakresy?.[m] ?? [-1, 1.2];
+    ks.morfy[m] = Math.round(Math.max(z[0], Math.min(z[1], mu + c + g * (ks.morfy[m] - mu))) * 1000) / 1000;
+    ks.pewnosc[m] = Math.max(0, Math.min(1, zysk));
+  }
+}
+
 /** Skan twarzy: zdjęcie z przodu (wymagane) + opcjonalnie z boku. */
 export function skanujTwarz(przod: ZdjecieSkanu, bok: ZdjecieSkanu | null, o: OpcjeSkanu = {}): WynikSkanu {
   const uwagi = ocenZdjecie(przod.obraz ?? null, przod.punkty, "przod", przod.mimika, przod.ileTwarzy);
@@ -63,13 +75,16 @@ export function skanujTwarz(przod: ZdjecieSkanu, bok: ZdjecieSkanu | null, o: Op
   uwagi.push(...uwagiBoku.map((u) => ({ poziom: "uwaga" as const, tekst: u.poziom === "blad" ? `${u.tekst} Pomijam drugie zdjęcie.` : u.tekst })));
   if (uwagi.some((u) => u.poziom === "blad")) return { ok: false, uwagi, dopasowanie: null, kolory: null, wyglad: { v: {}, opisy: [] }, zgodnosc: 0 };
   const widoki: WidokTwarzy[] = [przod, ...(bokOk ? [bok!] : [])].map((z) => ({ punkty: z.punkty, szer: z.szer, wys: z.wys, pole: z.pole, mimika: z.mimika }));
-  const sigma: Record<string, number> = {};
-  if (!bokOk) for (const m of MORFY_PROFILU) sigma[m] = 0.25; // bez profilu: głębia tylko z sieci — ostrożniej
   const kol = o.bezKolorow || !przod.obraz ? null : koloryTwarzy(przod.obraz, przod.punkty);
   if (kol && !kol.balans.pewny) uwagi.push({ poziom: "uwaga", tekst: "Słabo widać białka oczu — korekta światła jest przybliżona, sprawdź kolor skóry." });
   const kal = o.kalibracja ?? KALIBRACJA;
   const st = o.przedKsztaltem ? o.przedKsztaltem(wygladZeSkanu(null, kol, kal).v) : { stale: o.stale, przesuniecia: o.przesuniecia };
-  const ks = o.bezKsztaltu ? null : dopasujKsztalt(widoki, { morfy: MORFY_SKANU, stale: st.stale, przesuniecia: st.przesuniecia, zakresy: o.zakresy, sigma });
+  // rozkład a priori: populacja twarzy gry (gdy jest kalibracja kształtu), inaczej suwak 0
+  const kk = kal.ksztalt; const sigma: Record<string, number> = {}, srednia: Record<string, number> = {};
+  if (kk) for (const m of MORFY_SKANU) { if (kk[m]) { srednia[m] = kk[m][0]; sigma[m] = kk[m][1]; } }
+  else if (!bokOk) for (const m of MORFY_PROFILU) sigma[m] = 0.25; // bez profilu: głębia tylko z sieci — ostrożniej
+  const ks = o.bezKsztaltu ? null : dopasujKsztalt(widoki, { morfy: MORFY_SKANU, stale: st.stale, przesuniecia: st.przesuniecia, zakresy: o.zakresy, sigma, srednia, szum: kk ? kal.szumKsztaltu : undefined });
+  if (ks && kk) skalibrujKsztalt(ks, kk, !!bokOk, o.zakresy);
   const wyglad = wygladZeSkanu(ks, kol, kal);
   return { ok: true, uwagi, dopasowanie: ks, kolory: kol, wyglad, zgodnosc: ks?.zgodnosc ?? 0 };
 }

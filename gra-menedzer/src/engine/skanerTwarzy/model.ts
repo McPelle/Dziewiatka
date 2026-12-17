@@ -12,12 +12,14 @@ export interface DanePunktowSurowe {
   /** pozycje bazowe int16 (n×3), base64 */ baza: string;
   /** skala przesunięć dla każdego morfu (int16 → metry) */ skale: number[];
   /** przesunięcia int16 (morf × n × 3), base64 */ delty: string;
+  /** wiarygodność punktów (1 = przeciętna; z rozrzutu detektora na renderach o znanych parametrach) — opcjonalna */ wagi?: number[];
 }
 
 export interface ModelPunktow {
   n: number; ids: number[]; wiersz: Int16Array; // wiersz[id] = numer wiersza albo −1
   baza: Float64Array; morfy: string[]; indeks: Map<string, number>;
   /** przesunięcia: morf k → D[k*n*3 + i*3 + j] (metry) */ D: Float64Array;
+  /** wiarygodność punktów (mnożnik wagi w dopasowaniu) */ wagi: Float64Array;
 }
 
 const ALF = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -47,7 +49,7 @@ export function modelPunktow(dane?: DanePunktowSurowe): ModelPunktow {
   const baza = new Float64Array(n * 3); for (let i = 0; i < n * 3; i++) baza[i] = (b[i] / 32767) * d.R;
   const D = new Float64Array(K * n * 3); for (let k = 0; k < K; k++) for (let i = 0; i < n * 3; i++) D[k * n * 3 + i] = (dl[k * n * 3 + i] / 32767) * d.skale[k];
   const wiersz = new Int16Array(478).fill(-1); d.punkty.forEach((id, i) => { wiersz[id] = i; });
-  const m: ModelPunktow = { n, ids: d.punkty.slice(), wiersz, baza, morfy: d.morfy.slice(), indeks: new Map(d.morfy.map((x, i) => [x, i])), D };
+  const m: ModelPunktow = { n, ids: d.punkty.slice(), wiersz, baza, morfy: d.morfy.slice(), indeks: new Map(d.morfy.map((x, i) => [x, i])), D, wagi: Float64Array.from(d.wagi ?? new Array(n).fill(1)) };
   if (!dane) model = m;
   return m;
 }

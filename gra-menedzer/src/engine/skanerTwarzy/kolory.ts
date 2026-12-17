@@ -62,15 +62,21 @@ export interface Balans { mnoz: RGB; pewny: boolean; ekspozycja: number }
 export function bialkoOka(o: ObrazRGBA, p: ArrayLike<number>): { kolor: RGB | null; n: number } {
   const px: RGB[] = [];
   for (const [oko, tecz] of [[OKO_P, TECZOWKA_P], [OKO_L, TECZOWKA_L]] as const) {
-    const w = oko.map((i) => pkt(p, i)); const c = pkt(p, tecz[0]); const r = tecz.slice(1).reduce((s, i) => s + odl(pkt(p, i), c), 0) / 4;
+    const w = otwarteOko(p, oko, 0.94, 0.72); const c = pkt(p, tecz[0]); const r = promienTeczowki(p, tecz);
     const xs = w.map((q) => q[0]), ys = w.map((q) => q[1]);
-    px.push(...zbierz(o, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), (x, y) => wWielokacie(x, y, w) && Math.hypot(x - c[0], y - c[1]) > r * 1.25));
+    px.push(...zbierz(o, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), (x, y) => wWielokacie(x, y, w) && Math.hypot(x - c[0], y - c[1]) > r * 1.12));
   }
-  // twardówka: najjaśniejsze, mało nasycone piksele oka (bez rzęs, cieni powiek i tęczówki)
-  const kand = px.filter((c) => Math.max(...c) - Math.min(...c) < 0.6 * Math.max(...c) + 0.01).sort((a, b) => lum(b) - lum(a));
-  const gora = kand.slice(0, Math.max(1, Math.floor(kand.length * 0.35)));
+  // twardówka: najjaśniejsze, mało nasycone piksele oka (bez rzęs, skóry powiek, cieni i tęczówki)
+  const kand = px.filter((c) => Math.max(...c) - Math.min(...c) < 0.38 * Math.max(...c) + 0.004).sort((a, b) => lum(b) - lum(a));
+  const gora = kand.slice(0, Math.max(1, Math.floor(kand.length * 0.4)));
   return { kolor: gora.length >= 6 ? srednia(gora, 0.1, 0.9) : null, n: gora.length };
 }
+/** Kontur oka MediaPipe obejmuje brzeg powiek — zwężamy go do środka (sx, sy), żeby próbkować tylko otwartą szparę oka. */
+function otwarteOko(p: ArrayLike<number>, oko: readonly number[], sx: number, sy: number): Pkt[] {
+  const w = oko.map((i) => pkt(p, i)); const c = sr(w);
+  return w.map((q): Pkt => [c[0] + (q[0] - c[0]) * sx, c[1] + (q[1] - c[1]) * sy]);
+}
+const promienTeczowki = (p: ArrayLike<number>, t: readonly number[]) => { const c = pkt(p, t[0]); return t.slice(1).reduce((s, i) => s + odl(pkt(p, i), c), 0) / 4; };
 
 /** Balans bieli i ekspozycja z białek oczu; gdy oczy za małe/zamknięte — bez korekty (uwaga dla gracza). */
 export function balansBieli(o: ObrazRGBA, p: ArrayLike<number>): Balans {
@@ -111,13 +117,19 @@ export function koloryTwarzy(o: ObrazRGBA, p: ArrayLike<number>): KoloryTwarzy {
   const skLin = srednia(sk, 0.3, 0.8);
   const skora = skLin ? doSRGB(popraw(skLin, b)) : null;
   const skLab = skora ? lab(skora) : null;
-  // tęczówki: koło tęczówki bez źrenicy i odblasku, tylko w otwartej części oka
+  // tęczówki: koło tęczówki w otwartej szparze oka, bez skóry powiek (inny kolor niż skóra), twardówki, źrenicy i odblasku
   const tec: RGB[] = [];
+  const bialko = bialkoOka(o, p).kolor;
   for (const [oko, t] of [[OKO_P, TECZOWKA_P], [OKO_L, TECZOWKA_L]] as const) {
-    const w = oko.map((i) => pkt(p, i)); const c = pkt(p, t[0]); const r = t.slice(1).reduce((s, i) => s + odl(pkt(p, i), c), 0) / 4;
-    tec.push(...kolo(o, c, r * 0.9, (x, y) => wWielokacie(x, y, w) && Math.hypot(x - c[0], y - c[1]) > r * 0.4));
+    const w = otwarteOko(p, oko, 1, 0.85); const c = pkt(p, t[0]); const r = promienTeczowki(p, t);
+    tec.push(...kolo(o, c, r * 0.92, (x, y) => wWielokacie(x, y, w) && Math.hypot(x - c[0], y - c[1]) > r * 0.32));
   }
-  const tLin = srednia(tec, 0.2, 0.8); const oczy = tLin ? doSRGB(popraw(tLin, b)) : null;
+  const tecCzyste = tec.filter((q) => {
+    if (skLab && dE(lab(doSRGB(q)), lab(doSRGB(skLin!)), 0.7) < 16) return false; // skóra powieki
+    if (bialko && lum(q) > lum(bialko) * 0.8 && Math.max(...q) - Math.min(...q) < 0.38 * Math.max(...q)) return false; // twardówka
+    return true;
+  });
+  const tLin = srednia(tecCzyste.length >= 8 ? tecCzyste : tec, 0.25, 0.85); const oczy = tLin ? doSRGB(popraw(tLin, b)) : null;
   // brwi: obszar między górną i dolną krawędzią brwi (poszerzony); ciemne piksele względem skóry
   let brwiPx: RGB[] = [], gr = 0, gest = 0;
   for (const [g, d] of [[BREW_P_GORA, BREW_P_DOL], [BREW_L_GORA, BREW_L_DOL]] as const) {
@@ -142,7 +154,8 @@ export function koloryTwarzy(o: ObrazRGBA, p: ArrayLike<number>): KoloryTwarzy {
   if (skLab && pas.length) {
     const nieSkora = pas.filter((q) => dE(lab(doSRGB(popraw(q, b))), skLab, 0.6) > 14);
     pokrycie = nieSkora.length / pas.length;
-    const wl = srednia(nieSkora, 0.15, 0.7); if (wl && pokrycie > 0.25) wlosy = doSRGB(popraw(wl, b));
+    // jaśniejsza część próbki niesie barwę włosów (cienie między pasmami ściemniają każdy kolor)
+    const wl = srednia(nieSkora, 0.4, 0.92); if (wl && pokrycie > 0.25) wlosy = doSRGB(popraw(wl, b));
   }
   // linia włosów: pierwsze miejsce nad czołem, gdzie przeważają włosy
   let linia = 0.3;

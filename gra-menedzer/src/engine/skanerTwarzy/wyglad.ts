@@ -33,7 +33,8 @@ export function wygladZeSkanu(ks: WynikDopasowania | null, k: KoloryTwarzy | nul
   if (ks) {
     for (const [m, x] of Object.entries(ks.morfy)) v["m_" + m] = r2(x);
     v.ksztaltGlowy = 0; // kształt głowy wprost z morfów (bez gotowego przyrostu)
-    opisy.push(`Kształt twarzy: ${Object.keys(ks.morfy).length} parametrów z ${ks.pozy.length > 1 ? "dwóch zdjęć" : "zdjęcia"}.`);
+    const zmierzone = Object.values(ks.pewnosc).filter((p) => p >= 0.15).length;
+    opisy.push(`Kształt twarzy: ${zmierzone} proporcji zmierzonych ${ks.pozy.length > 1 ? "na dwóch zdjęciach" : "na zdjęciu"} (głowa, oczy, usta, broda). Drobne rysy nosa i profilu są przeciętne — popraw je suwakami.`);
   }
   if (k) {
     if (k.skora) {
@@ -49,8 +50,11 @@ export function wygladZeSkanu(ks: WynikDopasowania | null, k: KoloryTwarzy | nul
     if (k.wlosy && k.pokrycieWlosow > 0.25) {
       v.kolorWlosow = wybor(k.wlosy, kal.wlosy, 1.2).i;
       const obj = k.objetosc, boki = k.boki;
-      v.fryzura = k.pokrycieWlosow < 0.45 ? 1 : boki > 0.55 ? 6 : obj > 0.22 ? 5 : k.liniaWlosow < -0.02 ? 8 : obj > 0.08 ? 4 : 0;
-      v.dlugosc = r2(kl(0.6 + obj * 6 + boki * 1.6, 0, 3));
+      // fryzura ostrożnie: ze zdjęcia z przodu pewne są tylko „krótkie / maszynka / długie po bokach”; długie tylko, gdy włosy
+      // wyraźnie różnią się od skóry (inaczej ciemna skóra przy policzkach wygląda jak włosy) — resztę gracz wybiera sam
+      const odSkory = k.skora ? dE(lab(k.wlosy), lab(k.skora)) : 0;
+      v.fryzura = k.pokrycieWlosow < 0.45 ? 1 : boki > 0.8 && obj > 0.12 && odSkory > 25 ? 6 : 0;
+      v.dlugosc = r2(v.fryzura === 6 ? kl(1.4 + obj * 4, 1.4, 3) : kl(0.8 + obj * 3, 0.5, 1.4));
       v.linia = Math.round(kl((k.liniaWlosow - kal.linia0) / kal.liniaNaJedn, -0.03, 0.08) * 200) / 200;
       opisy.push("Kolor włosów, linia włosów i przybliżona fryzura (fryzurę najlepiej poprawić ręcznie).");
     } else if (k.skora) { v.fryzura = 2; v.dlugosc = 0; opisy.push("Głowa ogolona lub bardzo krótkie włosy."); }
