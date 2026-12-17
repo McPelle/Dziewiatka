@@ -16,8 +16,9 @@ import { animuj, grajPoze, idzModel, stworzPostac, wyglad3D, type Postac } from 
 import { koscRig, ladujModele, modeleGotowe, type ProjektTekstura } from "./pilkarzModel";
 import { ladujRuchStudio } from "./ruchStudio";
 import { malujProjekt, projektZOpcji } from "./wzorStroju";
-import { zwolnijWidok } from "./sprzatanie";
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { startujScene } from "./renderer/scenaZywa";
+import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
+import { lekkaGrafika } from "../leniwe/grafika";
 
 export type KolorMedalu = "złote" | "srebrne" | "brązowe";
 const KOLOR_MEDALU: Record<KolorMedalu, number> = { "złote": 0xd4af37, "srebrne": 0xc0c0c8, "brązowe": 0xb07040 };
@@ -51,6 +52,8 @@ export type PropsCeremoniiMistrza = { s: StanGry; klub: Klub; liga: string; kolo
 export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucharem = true }: PropsCeremoniiMistrza) {
   const host = useRef<HTMLElement | null>(null);
   const [model, setModel] = useState(modeleGotowe());
+  const [brak3D, setBrak3D] = useState(false);
+  const klKadru = kluczKadruSceny("ceremonia-mistrzostwa", klub.id);
   useEffect(() => {
     let ok = true; void ladujRuchStudio().catch(() => false); // cieszynki i gesty ze Studia ruchu (gdy paczka gotowa)
     if (model) return;
@@ -61,13 +64,10 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
   useEffect(() => {
     const el = host.current;
     if (!model || !el || typeof document === "undefined") return;
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { return; }
-    podepnijDiagnostyke(renderer, "ceremonia-mistrzostwa");
+    return startujScene(el, { nazwa: "ceremonia-mistrzostwa", kadr: klKadru, antialias: true, tylkoWebGL: lekkaGrafika() }, (sz) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
+    const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
-    el.appendChild(renderer.domElement);
     const scena = new THREE.Scene(); scena.background = new THREE.Color(0x0b1020); scena.fog = new THREE.Fog(0x0b1020, 14, 34);
     scena.add(new THREE.HemisphereLight(0xdde8ff, 0x203018, 0.9));
     const reflektor = new THREE.SpotLight(0xffffff, 60, 30, 0.5, 0.5); reflektor.position.set(0, 9, 6); reflektor.target.position.set(0, 0.5, 0); scena.add(reflektor, reflektor.target);
@@ -169,13 +169,15 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
       const dist = t > T_UNIES ? 5.2 : t > T_PUCHAR ? 4.6 : 7.5;
       const cx = t < T_PUCHAR && t > T_MEDALE ? dzialacz.g.position.x * 0.5 : 0;
       cam.position.set(cx + Math.sin(ob) * dist, 1.9 + (t > T_UNIES ? 0.6 : 0), Math.cos(ob) * dist); cam.lookAt(cx * 0.8, 1.5, 0);
-      renderer.render(scena, cam);
+      (sz.czyRysowac(performance.now()) && sz.klatka(scena, cam));
     };
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+    }, () => setBrak3D(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [klub.id, model, kolor]);
+  if (brak3D) return <KadrSceny klucz={klKadru} proporcja={16 / 10} statyczny />;
   return <View ref={host as never} style={{ width: "100%", aspectRatio: 16 / 10, backgroundColor: "#0b1020", borderRadius: 12, overflow: "hidden" }} />;
 }

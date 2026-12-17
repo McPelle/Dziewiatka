@@ -11,9 +11,10 @@ import * as THREE from "three";
 import { animuj, gest, grajPoze, idzModel, obrocDo, stworzPostac, wDloni, type Postac } from "./zawodnik3d";
 import { ladujModele, modeleGotowe } from "./pilkarzModel";
 import { ladujRuchStudio } from "./ruchStudio";
-import { zwolnijWidok } from "./sprzatanie";
 import { K, st } from "../styl";
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { startujScene } from "./renderer/scenaZywa";
+import { kluczKadruSceny } from "../leniwe/kadrTla";
+import { lekkaGrafika } from "../leniwe/grafika";
 
 export interface OdslonaLosowania { koszyk: number; tekst: string; nasz?: boolean; pl?: boolean }
 export interface LosowanieUefa3DProps { rozg: "LM" | "LE" | "LK"; miejsce: "Monako" | "Nyon"; tytul: string; odslony: OdslonaLosowania[]; koszyki: number; rok: number }
@@ -49,6 +50,7 @@ export function LosowanieUefa3D(p: LosowanieUefa3DProps) {
   const host = useRef<HTMLElement | null>(null);
   const [model, setModel] = useState(modeleGotowe());
   const [brak3D, setBrak3D] = useState(false);
+  const klKadru = kluczKadruSceny("losowanie-uefa", p.rozg);
   const [ile, setIle] = useState(0);
   useEffect(() => {
     let ok = true; void ladujRuchStudio().catch(() => false);
@@ -60,13 +62,10 @@ export function LosowanieUefa3D(p: LosowanieUefa3DProps) {
   useEffect(() => {
     const el = host.current;
     if (!model || !el || typeof document === "undefined") return;
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setBrak3D(true); return; }
-    podepnijDiagnostyke(renderer, "losowanie-uefa");
+    return startujScene(el, { nazwa: "losowanie-uefa", kadr: klKadru, antialias: true, tylkoWebGL: lekkaGrafika() }, (sz) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
+    const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); renderer.setSize(W(), H());
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block" });
-    el.appendChild(renderer.domElement);
     const b = BARWY[p.rozg];
     const scena = new THREE.Scene(); scena.background = new THREE.Color(0x05070d); scena.fog = new THREE.Fog(0x05070d, 12, 30);
     scena.add(new THREE.HemisphereLight(0xb8c4ff, 0x101018, 0.55));
@@ -140,13 +139,14 @@ export function LosowanieUefa3D(p: LosowanieUefa3DProps) {
       if (zblizenie) { ambasador.g.getWorldPosition(cel); cel.y = 1.35; cam.position.lerp(new THREE.Vector3(cel.x + 0.9, 1.7, cel.z + 2.2), Math.min(1, dt * 2.5)); }
       else { cel.set(0, 2.1, -1); cam.position.lerp(new THREE.Vector3(Math.sin(t * 0.08) * 1.2, 2.6, 8.6), Math.min(1, dt * 1.6)); }
       cam.lookAt(cel);
-      renderer.render(scena, cam);
+      (sz.czyRysowac(performance.now()) && sz.klatka(scena, cam));
     };
     cam.position.set(0, 2.6, 8.6);
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); zwolnijWidok(renderer, scena); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+    }, () => setBrak3D(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model]);
   if (brak3D) return (

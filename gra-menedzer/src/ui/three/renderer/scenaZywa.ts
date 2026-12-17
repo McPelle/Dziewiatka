@@ -122,3 +122,17 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
   };
   return sz;
 }
+
+/**
+ * Wygodna postać uruchomScene dla useEffect (P9, runda 2): zwraca sprzątanie OD RAZU (synchronicznie), buduje scenę, gdy fabryka
+ * odda renderer. `buduj` zwraca swoje sprzątanie (pętla, nasłuchy, sz.zwolnij); `naBrak` — nie da się utworzyć nawet WebGL
+ * (scena pokazuje wtedy statyczny kadr KadrSceny albo swój zapas 2D).
+ */
+export function startujScene(host: HTMLElement, o: OpcjeScenyZywej, buduj: (sz: ScenaZywa) => (() => void) | void, naBrak?: () => void): () => void {
+  let anul = false, sprzataj: (() => void) | void = undefined;
+  uruchomScene(host, o).then((sz) => {
+    if (anul) { sz.zwolnij(); return; }
+    try { sprzataj = buduj(sz); } catch (e) { sz.zwolnij(); console.warn("[3D] budowa sceny", o.nazwa, e); naBrak?.(); }
+  }, () => { if (!anul) naBrak?.(); });
+  return () => { anul = true; try { sprzataj?.(); } catch { /* */ } };
+}

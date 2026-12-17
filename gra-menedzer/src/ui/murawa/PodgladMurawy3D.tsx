@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import * as THREE from "three";
 import { materialMurawy, ustawMurawe, type WzorKoszenia } from "../three/zasoby/murawa";
-import { zwolnijWidok } from "../three/sprzatanie";
 import { lekkaGrafika } from "../leniwe/grafika";
-import { podepnijDiagnostyke } from "../three/renderer/utworzRenderer";
+import { startujScene } from "../three/renderer/scenaZywa";
+import { kluczKadruSceny } from "../leniwe/kadrTla";
 
 export interface PropsPodgladu {
   poziom: number; wzor: WzorKoszenia; pasy: number; wysokosc: number; logo: boolean;
@@ -19,18 +19,16 @@ export function PodgladMurawy3D(p: PropsPodgladu) {
   const host = useRef<any>(null);
   const mats = useRef<THREE.Material[]>([]);
   const [blad, setBlad] = useState(false);
+  const klKadru = kluczKadruSceny("murawa", `${p.wymiary[0]}x${p.wymiary[1]}`);
   const kat = useRef({ a: 0.0, reka: false, x0: 0, a0: 0 });
 
   useEffect(() => {
     const el = host.current as HTMLElement | null; if (!el || typeof window === "undefined") return;
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "low-power" }); } catch { setBlad(true); return; }
-    podepnijDiagnostyke(renderer, "murawa");
+    return startujScene(el, { nazwa: "murawa", kadr: klKadru, antialias: true, powerPreference: "low-power", tylkoWebGL: lekkaGrafika(), styl: { touchAction: "pan-y" } }, (zs) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
+    const renderer = zs.renderer;
     const lekka = lekkaGrafika();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1.5 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "pan-y" });
-    el.appendChild(renderer.domElement);
     const scena = new THREE.Scene(); scena.background = new THREE.Color("#9cc3e6");
     const cam = new THREE.PerspectiveCamera(36, 1, 0.5, 600);
     scena.add(new THREE.HemisphereLight(0xdfefff, 0x2a3a1a, 1.25));
@@ -61,22 +59,22 @@ export function PodgladMurawy3D(p: PropsPodgladu) {
       const k = kat.current; if (!k.reka) k.a = Math.sin((t - t0) / 7000) * 0.95; // kamera TV przesuwa się wzdłuż trybuny
       const r = 78, a = k.a;
       cam.position.set(Math.sin(a) * r, 30, Math.cos(a) * r); cam.lookAt(0, 0, 0);
-      renderer.render(scena, cam);
+      (zs.czyRysowac(performance.now()) && zs.klatka(scena, cam));
     };
     raf = requestAnimationFrame(petla);
     const dol = (e: PointerEvent) => { kat.current.reka = true; kat.current.x0 = e.clientX; kat.current.a0 = kat.current.a; };
     const ruch = (e: PointerEvent) => { if (!kat.current.reka || !(e.buttons & 1) && e.pointerType === "mouse") return; kat.current.a = Math.max(-1.4, Math.min(1.4, kat.current.a0 + (e.clientX - kat.current.x0) / 180)); };
     const gora = () => { kat.current.reka = false; t0 = performance.now() - Math.asin(Math.max(-1, Math.min(1, kat.current.a / 0.95))) * 7000; };
-    renderer.domElement.addEventListener("pointerdown", dol); window.addEventListener("pointermove", ruch); window.addEventListener("pointerup", gora);
+    el.addEventListener("pointerdown", dol); window.addEventListener("pointermove", ruch); window.addEventListener("pointerup", gora);
     const utrata = (e: Event) => { e.preventDefault(); setBlad(true); };
     renderer.domElement.addEventListener("webglcontextlost", utrata);
     return () => {
       zyje = false; cancelAnimationFrame(raf); ro?.disconnect();
       window.removeEventListener("pointermove", ruch); window.removeEventListener("pointerup", gora);
       mats.current = [];
-      zwolnijWidok(renderer, scena);
-      try { el.removeChild(renderer.domElement); } catch { /* */ }
+      zs.zwolnij(scena);
     };
+    }, () => setBlad(true));
   }, [p.wymiary[0], p.wymiary[1]]); // eslint-disable-line react-hooks/exhaustive-deps -- reszta parametrów zmienia się w locie (uniformy)
 
   useEffect(() => {

@@ -10,14 +10,14 @@ import { barwyKlubu } from "../../../data/barwy";
 import { planOsrodka } from "../../../engine/osrodek/plan";
 import { lekkaGrafika } from "../Stadion3DWidok";
 import { uproscMaterialy } from "../stadion3d";
-import { zwolnijWidok } from "../sprzatanie";
 import { planPogodySwiatla, swiatloMenu } from "../pogodaSwiatlo";
 import { dataGry } from "../../../engine/extranet";
 import { ziarnoPogody } from "../../../engine/generatorPogody";
 import { zbudujOsrodek } from "./scenaOsrodka";
 import { st } from "../../styl";
 import { LegendaOsrodka } from "../../osrodek/LegendaOsrodka";
-import { podepnijDiagnostyke } from "../renderer/utworzRenderer";
+import { startujScene } from "../renderer/scenaZywa";
+import { KadrSceny, kluczKadruSceny, odczytajKadr } from "../../leniwe/kadrTla";
 
 type Ujecie = "calosc" | "boisko" | "budynek" | "gora";
 const UJECIA: [Ujecie, string][] = [["calosc", "Całość"], ["boisko", "Boisko"], ["budynek", "Budynek"], ["gora", "Z góry"]];
@@ -25,6 +25,7 @@ const UJECIA: [Ujecie, string][] = [["calosc", "Całość"], ["boisko", "Boisko"
 export function Osrodek3D({ s, klub, wysokosc }: { s: StanGry | null; klub: Klub; wysokosc?: number }) {
   const host = useRef<any>(null);
   const [awaria, setAwaria] = useState(false);
+  const klKadru = kluczKadruSceny("osrodek", klub.id);
   const ujecieRef = useRef<(u: Ujecie) => void>(() => {});
   const barwy: [string, string] = klub.barwyWlasne ?? barwyKlubu(klub.nazwa);
   const plan = useMemo(() => planOsrodka(s, klub, barwy), [s, klub.id, klub.obiekty?.baza, klub.akademia, klub.poziom, s?.budowy?.length]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -32,14 +33,11 @@ export function Osrodek3D({ s, klub, wysokosc }: { s: StanGry | null; klub: Klub
     const el = host.current as HTMLElement | null;
     if (!el || typeof document === "undefined") return;
     const lekka = lekkaGrafika();
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka }); } catch { setAwaria(true); return; }
-    podepnijDiagnostyke(renderer, "osrodek");
+    return startujScene(el, { nazwa: "osrodek", kadr: klKadru, antialias: !lekka, tylkoWebGL: lekka, styl: { touchAction: "none" } }, (sz) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
+    const renderer = sz.renderer;
     const W = () => el.clientWidth || 360, H = () => el.clientHeight || 280;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1 : 1.75)); renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });
-    el.appendChild(renderer.domElement);
     const utrata = (e: Event) => { e.preventDefault(); setAwaria(true); }; renderer.domElement.addEventListener("webglcontextlost", utrata);
     const scena = new THREE.Scene();
     // światło i niebo: data gry + miasto klubu (studio pogody), godzina z zegara (jak tło menu)
@@ -71,8 +69,8 @@ export function Osrodek3D({ s, klub, wysokosc }: { s: StanGry | null; klub: Klub
       if (!przec) return; kat -= (ev.clientX - px) * 0.008; wysDocelowa = Math.max(0.12, Math.min(1.6, wysDocelowa + (ev.clientY - py) * 0.005)); px = ev.clientX; py = ev.clientY; };
     const gora = (ev: PointerEvent) => { dotyk.delete(ev.pointerId); if (!dotyk.size) przec = false; szczyp = 0; };
     const kolko = (ev: WheelEvent) => { ev.preventDefault(); odlDocelowa = Math.max(0.12, Math.min(1.5, odlDocelowa * (ev.deltaY > 0 ? 1.1 : 0.9))); };
-    renderer.domElement.addEventListener("pointerdown", dol); window.addEventListener("pointermove", ruch); window.addEventListener("pointerup", gora); window.addEventListener("pointercancel", gora);
-    renderer.domElement.addEventListener("wheel", kolko, { passive: false });
+    el.addEventListener("pointerdown", dol); window.addEventListener("pointermove", ruch); window.addEventListener("pointerup", gora); window.addEventListener("pointercancel", gora);
+    el.addEventListener("wheel", kolko, { passive: false });
     const ustawUjecie = (u: Ujecie) => {
       if (u === "calosc") { celDocelowy = sc.srodek.clone(); odlDocelowa = 1; wysDocelowa = 0.75; }
       if (u === "boisko") { celDocelowy = sc.glowne.clone(); odlDocelowa = 0.26; wysDocelowa = 0.42; }
@@ -92,7 +90,7 @@ export function Osrodek3D({ s, klub, wysokosc }: { s: StanGry | null; klub: Klub
       const a = 1 - Math.exp(-dt * 4); cel.lerp(celDocelowy, a); odl += (odlDocelowa - odl) * a; wys += (wysDocelowa - wys) * a;
       const r = sc.promien * odl; cam.position.set(cel.x + Math.cos(kat) * r, cel.y + 6 + wys * r * 0.55, cel.z + Math.sin(kat) * r); cam.lookAt(cel);
       sc.aktualizuj(t, dt, cam); swiatlo?.aktualizuj(t, cam);
-      renderer.render(scena, cam); klatki++;
+      (sz.czyRysowac(performance.now()) && sz.klatka(scena, cam)); klatki++;
     };
     raf = requestAnimationFrame(petla);
     (window as any).__dzOsrodek = { plan, ujecie: ustawUjecie, info: () => ({ klatki, wywolania: renderer.info.render.calls, trojkaty: renderer.info.render.triangles, sprzet: plan.sprzet.length }) };
@@ -102,12 +100,13 @@ export function Osrodek3D({ s, klub, wysokosc }: { s: StanGry | null; klub: Klub
       cancelAnimationFrame(raf); obs?.disconnect(); window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", ruch); window.removeEventListener("pointerup", gora); window.removeEventListener("pointercancel", gora);
       renderer.domElement.removeEventListener("webglcontextlost", utrata);
-      sc.zwolnij(); zwolnijWidok(renderer, scena);
+      sc.zwolnij(); sz.zwolnij(scena);
     };
+    }, () => setAwaria(true));
   }, [plan]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <View>
-      {awaria ? <Text style={st.maly}>Grafika 3D niedostępna na tym urządzeniu.</Text>
+      {awaria ? (odczytajKadr(klKadru) ? <KadrSceny klucz={klKadru} wysokosc={wysokosc ?? 300} statyczny /> : <Text style={st.maly}>Grafika 3D niedostępna na tym urządzeniu.</Text>)
         : <View>
           <View ref={host} style={{ width: "100%", height: wysokosc ?? 300, borderRadius: 10, overflow: "hidden", backgroundColor: "#9cc6ee" }} />
           <View style={{ flexDirection: "row", gap: 6, marginTop: 6, flexWrap: "wrap" }}>

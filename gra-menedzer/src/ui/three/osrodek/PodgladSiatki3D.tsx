@@ -7,21 +7,20 @@ import * as THREE from "three";
 import { siatkaNaBramke, zeSpecyfikacji } from "../siatkaBramki";
 import type { SiatkaSpec } from "../../../engine/osrodek/siatki";
 import { lekkaGrafika } from "../Stadion3DWidok";
-import { zwolnijWidok } from "../sprzatanie";
 import { st } from "../../styl";
-import { podepnijDiagnostyke } from "../renderer/utworzRenderer";
+import { startujScene } from "../renderer/scenaZywa";
+import { kluczKadruSceny } from "../../leniwe/kadrTla";
 
 export function PodgladSiatki3D({ spec, wysokosc }: { spec: SiatkaSpec; wysokosc?: number }) {
   const host = useRef<any>(null); const [awaria, setAwaria] = useState(false);
+  const klKadru = kluczKadruSceny("siatka"); // prerender: ostatni podgląd siatki (płynnie przechodzi w żywy)
   const klucz = `${spec.wzor}|${spec.kolor}|${spec.rgb}|${spec.rgb2}|${spec.napiecie}|${spec.lina}`;
   useEffect(() => {
     const el = host.current as HTMLElement | null; if (!el || typeof document === "undefined") return;
-    const lekka = lekkaGrafika(); let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch { setAwaria(true); return; }
-    podepnijDiagnostyke(renderer, "siatka");
+    const lekka = lekkaGrafika(); return startujScene(el, { nazwa: "siatka", kadr: klKadru, antialias: true, tylkoWebGL: lekka, styl: { touchAction: "none" } }, (sz) => { // P9: fabryka WebGPU/WebGL + prerender + bateria
+    const renderer = sz.renderer;
     const W = () => el.clientWidth || 340, H = () => el.clientHeight || 220;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lekka ? 1.25 : 2)); renderer.setSize(W(), H()); renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" }); el.appendChild(renderer.domElement);
     const scena = new THREE.Scene(); scena.background = new THREE.Color(0x9cc6ee); scena.fog = new THREE.Fog(0x9cc6ee, 30, 80);
     scena.add(new THREE.HemisphereLight(0xe6f2ff, 0x3a5a2a, 1.1)); const sl = new THREE.DirectionalLight(0xfff2dd, 2); sl.position.set(-8, 14, 6); scena.add(sl);
     // murawa w pasy + linie
@@ -39,7 +38,7 @@ export function PodgladSiatki3D({ spec, wysokosc }: { spec: SiatkaSpec; wysokosc
     const pilka = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })); scena.add(pilka);
     const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.1, 200); let kat = -2.55, prz = false, px = 0;
     const dol = (e: PointerEvent) => { prz = true; px = e.clientX; }, ruch = (e: PointerEvent) => { if (prz) { kat -= (e.clientX - px) * 0.01; px = e.clientX; } }, gora = () => { prz = false; };
-    renderer.domElement.addEventListener("pointerdown", dol); window.addEventListener("pointermove", ruch); window.addEventListener("pointerup", gora);
+    el.addEventListener("pointerdown", dol); window.addEventListener("pointermove", ruch); window.addEventListener("pointerup", gora);
     const mocWorka = spec.napiecie === "chmurka" ? 0.7 : spec.napiecie === "box" ? 0.12 : spec.napiecie === "szpilki" ? 0.45 : 0.35;
     let raf = 0, ost = performance.now(), t = 0;
     const petla = () => {
@@ -49,10 +48,11 @@ export function PodgladSiatki3D({ spec, wysokosc }: { spec: SiatkaSpec; wysokosc
       const lot = Math.min(1, f / 0.6); pilka.position.set(-11 + lot * (11 + spec.glebDol * 0.85), 0.3 + Math.sin(lot * Math.PI) * 1.4 + lot * 0.6, 1.4 - lot * 0.4);
       if (tyl && baza) { const P = tyl.geometry.attributes.position as THREE.BufferAttribute, uv = tyl.geometry.attributes.uv as THREE.BufferAttribute; const amp = f > 0.6 ? Math.exp(-(f - 0.6) * 2.2) * Math.cos((f - 0.6) * 9) * mocWorka : 0;
         for (let i = 0; i < P.count; i++) { const u = uv.getX(i), v = uv.getY(i); const d = Math.exp(-((u - 0.6) ** 2 + (v - 0.45) ** 2) * 9); P.setZ(i, baza[i * 3 + 2] + amp * d); } P.needsUpdate = true; }
-      renderer.render(scena, cam);
+      (sz.czyRysowac(performance.now()) && sz.klatka(scena, cam));
     };
     raf = requestAnimationFrame(petla);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", ruch); window.removeEventListener("pointerup", gora); tx.dispose(); zwolnijWidok(renderer, scena); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", ruch); window.removeEventListener("pointerup", gora); tx.dispose(); sz.zwolnij(scena); };
+    }, () => setAwaria(true));
   }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps
   return awaria ? <Text style={st.maly}>Podgląd 3D niedostępny na tym urządzeniu.</Text> : <View ref={host} style={{ width: "100%", height: wysokosc ?? 220, borderRadius: 10, overflow: "hidden", backgroundColor: "#9cc6ee" }} />;
 }
