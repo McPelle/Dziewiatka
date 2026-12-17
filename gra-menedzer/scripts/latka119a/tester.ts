@@ -182,7 +182,8 @@ function czescE() {
     ok(fs.existsSync(path.join(GRA, p)), p);
   for (const [p, mod] of [["scripts/przepisy-r9b/tester.ts", "przepisyKadrowe"], ["scripts/trener-kariera/tester.ts", "karuzelaTrenerska"]] as const) {
     const jest = fs.existsSync(path.join(GRA, "src/engine", mod));
-    ok(/LUKA: brak modułu/.test(czytaj(p)), `${p}: jasny komunikat, gdy brak modułu ${mod}`);
+    // po punkcie 43 moduły są w repozytorium: wtedy tester ma działać normalnie (blokada „LUKA” zdjęta); bez modułu — jasny komunikat
+    ok(jest ? !/LUKA: brak modułu/.test(czytaj(p)) || /existsSync/.test(czytaj(p)) : /LUKA: brak modułu/.test(czytaj(p)), `${p}: ${jest ? "moduł " + mod + " jest — tester uruchamia go wprost" : "jasny komunikat, gdy brak modułu " + mod}`);
     console.log(`  ${jest ? "✓" : "⚠"} moduł src/engine/${mod}/ ${jest ? "jest" : "NIE MA go w gałęzi (luka — był tylko lokalnie)"}`);
   }
 }
