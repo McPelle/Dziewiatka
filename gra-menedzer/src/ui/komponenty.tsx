@@ -8,6 +8,7 @@ import { MIN_ZAKLADKA, przewiniecieDoAktywnej, trybZakladek } from "./zakladkiUk
 import { animWejscie, CZCIONKA, K, KOLOR_POZ, plyta3D, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { Ikona, IkonaLubEmoji, IKONY } from "./Ikona";
+import { useWArkuszu } from "./ds/kontekstArkusza";
 // Audyt 2026: Sekcja/PustyStan dostają też nazwy ikon („umowa”, „slupki”) — wcześniej IkonaLubEmoji wypisywał je jako goły tekst
 const IkonaSekcji = ({ znak, rozmiar, kolor }: { znak: string; rozmiar: number; kolor?: string }) =>
   IKONY[znak] ? <Ikona nazwa={znak} rozmiar={rozmiar} kolor={kolor} /> : <IkonaLubEmoji znak={znak} rozmiar={rozmiar} kolor={kolor} />;
@@ -93,8 +94,9 @@ export function KropkiFormy({ forma, ile = 5, rozmiar = 22 }: { forma: string[];
 export function Sekcja({ tytul, ikona, prawy, children, styl, akcent = M.akcent2, bezOdstepu }: {
   tytul: string; ikona?: string; prawy?: ReactNode; children?: ReactNode; styl?: object; akcent?: string; bezOdstepu?: boolean;
 }) {
+  const wArkuszu = useWArkuszu(); // P10: w arkuszu ekranu (ds/arkusz) bez własnych marginesów bocznych — krawędzie kart w jednej linii
   return (
-    <View style={[st.karta, { padding: 0, overflow: "hidden" }, animWejscie, styl]}>
+    <View style={[st.karta, { padding: 0, overflow: "hidden" }, wArkuszu && { marginHorizontal: 0 }, animWejscie, styl]}>
       <View style={[st.wiersz, { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: K.linia, backgroundColor: "rgba(255,255,255,0.025)", gap: 8 }]}>
         <View style={{ width: 3, height: 16, borderRadius: 2, backgroundColor: akcent }} />
         {ikona ? <IkonaSekcji znak={ikona} rozmiar={17} kolor={akcent} /> : null}

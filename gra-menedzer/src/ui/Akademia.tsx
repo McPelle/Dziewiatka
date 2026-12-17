@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { PrzyjeciaAkademiiPanel, ZgodySeniorskiePanel } from "./przepisyKadrowe/PanelePrzepisow"; // punkt 43 (ocalone)
-import { NaglowekArkusza } from "./ds/naglowki";
-import { PasekLiczb } from "./ds/ekranyGry";
+import { ArkuszEkranu } from "./ds/arkusz"; // P10: jeden arkusz ekranu (zakładki w jednym rzędzie nad treścią)
 import { kwotaSkrot } from "./ds/ekrany";
-import { Alert, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Platform, Pressable, Text, View } from "react-native";
 import { dec, zl } from "./format";
 import { kosztAkademii, naborAkademii, poziomAkademii, rozbudujAkademie, wychowankowie } from "../engine/sezon";
 import { LIMIT_JUNIOROW, promujJuniora, skladJun, wypozyczJuniora, zwolnijJuniora } from "../engine/juniorzy";
@@ -41,27 +40,20 @@ export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widocz
   const p = sa ? { s, sa, odswiez, otworz: setKarta } : null;
 
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <NaglowekArkusza ikona="🎓" nadtytul={klub.nazwa} tytul="Akademia i juniorzy" podtytul={`Budżet klubu ${zl(klub.kasa)}`} onZamknij={onClose} />
-
-            {/* tablica akademii (ds/ekranyGry PasekLiczb): poziom, juniorzy U-19/U-17 względem limitu, budżet */}
-            <PasekLiczb wKarcie styl={{ marginTop: 0 }} statystyki={[
-              { e: "Poziom", v: `${poziom}/5`, kolor: M.akcent },
-              { e: "Juniorzy", v: `${(klub.juniorzy ?? []).length}/${LIMIT_JUNIOROW}` },
-              { e: "U-19 / U-17", v: `${skladJun(s, s.mojKlub, "U19").length}/${skladJun(s, s.mojKlub, "U17").length}` },
-              { e: "Budżet", v: kwotaSkrot(klub.kasa), kolor: klub.kasa < 0 ? K.czerwony : K.zielony },
-            ]} />
-            <View style={[st.wiersz, { flexWrap: "wrap", gap: 6, marginTop: 10 }]}>
-              {WIDOKI.map(([w, etk]) => (
-                <Pressable key={w} onPress={() => setWidok(w)} style={[st.chip, w === widok && st.chipAktywny]}>
-                  <Text style={{ color: w === widok ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 13 }}>{etk}</Text>
-                </Pressable>
-              ))}
-            </View>
-
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} ikona="🎓" nadtytul={klub.nazwa} tytul="Akademia i juniorzy" podtytul={`Budżet klubu ${zl(klub.kasa)}`}
+      // tablica akademii (ds/ekranyGry PasekLiczb): poziom, juniorzy U-19/U-17 względem limitu, budżet
+      liczby={[
+        { e: "Poziom", v: `${poziom}/5`, kolor: M.akcent },
+        { e: "Juniorzy", v: `${(klub.juniorzy ?? []).length}/${LIMIT_JUNIOROW}` },
+        { e: "U-19 / U-17", v: `${skladJun(s, s.mojKlub, "U19").length}/${skladJun(s, s.mojKlub, "U17").length}` },
+        { e: "Budżet", v: kwotaSkrot(klub.kasa), kolor: klub.kasa < 0 ? K.czerwony : K.zielony },
+      ]}
+      // P10: dziewięć widoków w JEDNYM rzędzie zakładek (przewijany, pełne nazwy) zamiast trzech rzędów zawijanych chipów
+      zakladki={{ opcje: WIDOKI, wartosc: widok, na: setWidok }} kolumny={false}
+      nakladki={<>
+      <KartaWychowankaModal s={s} id={karta} onClose={() => setKarta(null)} odswiez={odswiez} onProfil={(id) => { setKarta(null); setProfil(id); }} />
+      <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={odswiez} />
+      </>}>
             {widok === "akademia" ? (
               <>
                 <AkademiaWidok s={s} poziom={poziom} nabor={nabor} kosztAk={kosztAkademii(s)} rozbuduj={rozbuduj} otworz={setKarta} />
@@ -78,18 +70,10 @@ export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widocz
               : widok === "szkola" ? <SzkolaIRodzice {...p} />
               : widok === "finanse" ? <FinanseAkademiiWidok {...p} />
               : <KronikaAkademii {...p} />}
-
-            <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>
-              <Text style={st.przyciskTekst}>Zamknij</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-      <KartaWychowankaModal s={s} id={karta} onClose={() => setKarta(null)} odswiez={odswiez} onProfil={(id) => { setKarta(null); setProfil(id); }} />
-      <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={odswiez} />
-    </Modal>
+    </ArkuszEkranu>
   );
 }
+
 
 function AkademiaWidok({ s, poziom, nabor, kosztAk, rozbuduj, otworz }: any) {
   const mlodzi = wychowankowie(s);

@@ -1,17 +1,16 @@
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { NaglowekArkusza } from "./ds/naglowki";
-import { PasekLiczb } from "./ds/ekranyGry";
+import { Text, View } from "react-native";
+import { ArkuszEkranu } from "./ds/arkusz"; // P10: jeden arkusz ekranu (nagłówek, liczby, 2 kolumny na tablecie)
 import { kwotaSkrot } from "./ds/ekrany";
 import { zl } from "./format";
 import { aktywniSponsorzy, bilansKolejki, ileKolejek, nazwaSponsora } from "../engine/sezon";
 import { wplaconoUmowa, wplywySezonu } from "../engine/poprawkiGracza/sponsorzy";
 import { finanseSklepu } from "../engine/sklepKibica";
 import type { StanGry } from "../engine/types";
-import { K, st, web } from "./styl";
+import { K, st } from "./styl";
 import { BudzetZarzadu } from "./BudzetZarzadu";
 import { StrukturaBudzetu } from "./StrukturaBudzetu";
 import { RachunekSezonu } from "./RachunekSezonu";
-import { PustyStan, Sekcja, SiatkaKafli, WierszDanych } from "./komponenty";
+import { PustyStan, Sekcja, WierszDanych } from "./komponenty";
 
 /** Centrum finansów klubu (R1): kasa, przychody/koszty na kolejkę, sponsorzy, bilety/karnety, kara PZPN, prognoza sezonu. */
 export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolean; onClose: () => void }) {
@@ -27,21 +26,14 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
   const plus = (n: number) => `${n >= 0 ? "+" : ""}${zl(n)}`;
 
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "90%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <NaglowekArkusza ikona="💰" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Finanse" onZamknij={onClose} />
-
-            {/* tablica finansów (ds/ekranyGry PasekLiczb): stan konta, bilans kolejki i prognoza sezonu — pełne kwoty niżej w sekcjach */}
-            <PasekLiczb wKarcie tytul="Stan konta" styl={{ marginTop: 0, marginBottom: 10 }} statystyki={[
-              { e: "Kasa", v: kwotaSkrot(k.kasa), kolor: k.kasa < 0 ? K.czerwony : K.zielony },
-              { e: "Bilans / kol.", v: `${b.bilans >= 0 ? "+" : ""}${kwotaSkrot(Math.round(b.bilans))}`, kolor: b.bilans >= 0 ? K.zielony : K.czerwony },
-              { e: `Prognoza (${kolejek})`, v: `${prognozaSezon >= 0 ? "+" : ""}${kwotaSkrot(prognozaSezon)}`, kolor: prognozaSezon >= 0 ? K.zielony : K.czerwony },
-            ]} />
-            <Text style={[st.maly, { marginBottom: 8 }]}>Na koncie: <Text style={{ color: k.kasa < 0 ? K.czerwony : K.zielony, fontWeight: "900" }}>{zl(k.kasa)}</Text></Text>
-            {k.karaPunktowa ? <Text style={[st.maly, { color: K.czerwony, marginBottom: 8 }]}>Kara PZPN: −{k.karaPunktowa} pkt w tym sezonie (za zadłużenie). Ureguluj finanse, by ją cofnąć.</Text> : null}
-
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} ikona="💰" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Finanse" tytulLiczb="Stan konta"
+      // tablica finansów (ds/ekranyGry PasekLiczb): stan konta, bilans kolejki i prognoza sezonu — pełne kwoty niżej w sekcjach
+      liczby={[
+        { e: "Kasa", v: kwotaSkrot(k.kasa), kolor: k.kasa < 0 ? K.czerwony : K.zielony },
+        { e: "Bilans / kol.", v: `${b.bilans >= 0 ? "+" : ""}${kwotaSkrot(Math.round(b.bilans))}`, kolor: b.bilans >= 0 ? K.zielony : K.czerwony },
+        { e: `Prognoza (${kolejek})`, v: `${prognozaSezon >= 0 ? "+" : ""}${kwotaSkrot(prognozaSezon)}`, kolor: prognozaSezon >= 0 ? K.zielony : K.czerwony },
+      ]}
+      podtytul={<>Na koncie: <Text style={{ color: k.kasa < 0 ? K.czerwony : K.zielony, fontWeight: "900" }}>{zl(k.kasa)}</Text>{k.karaPunktowa ? <Text style={{ color: K.czerwony }}>{`\nKara PZPN: −${k.karaPunktowa} pkt w tym sezonie (za zadłużenie). Ureguluj finanse, by ją cofnąć.`}</Text> : null}</>}>
             <BudzetZarzadu s={s} />
             <StrukturaBudzetu s={s} />
             <RachunekSezonu s={s} />
@@ -83,9 +75,6 @@ export function Finanse({ s, widoczny, onClose }: { s: StanGry; widoczny: boolea
             {wiersz("Karnety", karnety ? `${Math.round(karnety * 100)}% pojemności` : "Brak")}
             <Text style={[st.maly, { marginTop: 6 }]}>Ceny biletów i karnety ustawiasz w: Więcej → Mój klub (albo dotknij herbu na pulpicie) → „Bilety i karnety”.</Text>
             </Sekcja>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+    </ArkuszEkranu>
   );
 }

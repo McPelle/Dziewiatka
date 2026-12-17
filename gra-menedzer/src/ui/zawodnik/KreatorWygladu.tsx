@@ -16,6 +16,8 @@ import { KOL, ODST, PROM } from "../ds/tokeny";
 import { EdytorWygladu } from "./EdytorWygladu";
 import { SiatkaPropozycji } from "../kreator/Ramka"; // wspólna rama kreatorów (twarze zawodnika / herby klubu)
 import { tylkoZmiany, wartosciBazowe, type ZakladkaWygladu } from "./wygladSchemat";
+import { PrzyciskSkanera } from "../skaner/PrzyciskSkanera";
+import type { RolaOsoby } from "../three/twarzParametry";
 
 export interface StanKreatoraWygladu {
   twarze: number[]; dna: number | null; setDna: (d: number | null) => void; dnaW: number | null;
@@ -51,6 +53,14 @@ export function WyborTwarzy({ k, wiek, jersey, obecna }: { k: StanKreatoraWyglad
     <SiatkaPropozycji elementy={lista} wybrany={k.dnaW} na={k.setDna} etykieta={(d, i) => (d === obecna ? "Obecna twarz" : `Twarz ${i + 1}`)}
       render={(d) => <Twarz seed={`kz${d}`} dna={d} rola={rola} wiek={wiek} rozmiar={92} jersey={jersey} />} podpis={(d) => (d === obecna ? "obecna" : null)} />
   );
+}
+
+/** P10 (42b): skaner twarzy już na kroku „Twarz” obu kreatorów (zawodnik w karierze zawodnika, menedżer) — ten sam przycisk i ten
+ *  sam moduł (ui/skaner) co w edytorze wyglądu; wynik to wyłącznie liczby suwaków zapisane w stanie kreatora (k.setV), zdjęcie nie
+ *  opuszcza urządzenia. Bez zdjęcia (albo w aplikacji natywnej — przycisk ukryty) kreator działa jak dotąd. */
+export function SkanerKreatora({ k, wiek, rola }: { k: StanKreatoraWygladu; wiek: number; rola: RolaOsoby }) {
+  if (k.dnaW == null) return null;
+  return <PrzyciskSkanera dna={k.dnaW} wiek={wiek} rola={rola} v={{ ...k.baza, ...k.v }} baza={k.baza} onZastosuj={k.setV} />;
 }
 
 /** Edytor od głowy do stóp na stanie kreatora (ten sam w obu trybach). */

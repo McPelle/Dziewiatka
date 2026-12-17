@@ -135,7 +135,8 @@ export function zbudujScene(id: IdSceny, d: DaneSceny): ScenaNaglowka {
     box(9.2, 4.8, 0.3, 0x111418, 0, 2.6, -0.3); // obudowa
     plaszcz(8.8, 4.4, tablicaLED(d), 0, 2.6, -0.12, true);
     for (const x of [-3, 3]) { const s = new THREE.SpotLight(0xfff2d6, 18, 14, 0.5, 0.6); s.position.set(x, 6, 4); s.target.position.set(x * 0.5, 2.5, 0); sc.add(s, s.target); }
-    kam = (c, t) => { c.position.set(Math.sin(t * 0.09) * 1.2, 2.7, 6.6 - Math.sin(t * 0.05) * 0.6); c.lookAt(0, 2.6, 0); };
+    // P10: kamera przesunięta w lewo — tablica stoi w PRAWEJ części paska (pod przyciskami), nie za nazwą klubu po lewej
+    kam = (c, t) => { const x = -3.6 + Math.sin(t * 0.09) * 0.8; c.position.set(x, 2.7, 6.6 - Math.sin(t * 0.05) * 0.6); c.lookAt(x, 2.6, 0); };
   } else if (id === "transfery") {
     sc.background = new THREE.Color(0x1a1714); wnetrze(0xfff0d8);
     box(14, 5, 0.1, 0xcfc6b5, 0, 2.5, -2.5); for (let i = 0; i < 9; i++) box(3.4, 0.05, 0.05, 0xe8e2d6, 3.6, 1.2 + i * 0.25, -2.42); // żaluzje

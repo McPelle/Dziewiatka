@@ -11,14 +11,16 @@ const web = (o: Record<string, unknown>) => (WEB ? (o as object) : {});
 
 /** Karty ułożone w kolumnach jak w gazecie (2 kolumny od ~880 px treści, 3 od ~1500 px); na telefonie zwykła kolumna.
  *  Karta nigdy nie jest cięta między kolumnami. `maks` ogranicza liczbę kolumn (np. 2 dla pulpitu). */
-export function KolumnyUkladu({ children, maks = 3, styl }: { children: ReactNode; maks?: 1 | 2 | 3; styl?: object }) {
+export function KolumnyUkladu({ children, maks = 3, styl, wymus, odstep }: { children: ReactNode; maks?: 1 | 2 | 3; styl?: object;
+  /** P10: liczba kolumn ustalona przez pojemnik (arkusz ekranu liczy ją z własnej szerokości, nie z treści obok bocznego menu) */ wymus?: 1 | 2 | 3;
+  /** P10: odstęp między kolumnami [px] dla kart bez własnych marginesów (karty w arkuszu) */ odstep?: number }) {
   const u = useUklad();
-  const n = Math.min(maks, u.kolumny);
+  const n = Math.min(maks, wymus ?? u.kolumny);
   if (!WEB || n <= 1) return <View style={styl}>{children}</View>;
   // każde dziecko w osobnym bloku (break-inside: avoid) — React Native Web renderuje fragmenty i null bez opakowania
   return (
     <View {...({ dataSet: { dzKolumny: String(n) } } as object)} style={[{ paddingHorizontal: 6 }, styl]}>
-      {Children.toArray(children).map((c, i) => <View key={(c as { key?: string }).key ?? i}>{c}</View>)/* klucze z pozycji w kodzie: karta pojawiająca się warunkowo nie przemontowuje następnych */}
+      {Children.toArray(children).map((c, i) => <View key={(c as { key?: string }).key ?? i} style={odstep ? { paddingHorizontal: odstep / 2 } : undefined}>{c}</View>)/* klucze z pozycji w kodzie: karta pojawiająca się warunkowo nie przemontowuje następnych */}
     </View>
   );
 }

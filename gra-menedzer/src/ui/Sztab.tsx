@@ -1,12 +1,11 @@
 import { wiekOsoby } from "./wiekOsoby";
 import { zlMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { TekstZIkona } from "./Ikona";
-import { NaglowekArkusza } from "./ds/naglowki";
-import { PasekLiczb } from "./ds/ekranyGry";
+import { ArkuszEkranu } from "./ds/arkusz"; // P10: jeden arkusz ekranu
 import { TytulSekcji, kwotaSkrot } from "./ds/ekrany";
 import { useState } from "react";
 import { charakterOsoby } from "../engine/charakter";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useStopniowo, wierszWirtualny } from "./ds/listaStopniowa"; // P6: wirtualizacja listy sztabu
 import { zl } from "./format";
 import { brakiLicencyjne, kosztSztabuNaKolejke, kwalifikacjaSztabu, NAZWA_ROLI, przedluzSztab, wymogiLicencyjne, ROLE_SZTABU, rynekSztabu, zatrudnijSztab, zwolnijSztab } from "../engine/sztab";
@@ -21,7 +20,6 @@ import { ProfilZawodnika } from "./ProfilZawodnika";
 import { Rozmowa } from "./leniwe/trojwymiar"; // rozmowa 3D ładowana przy pierwszym otwarciu
 import { rozmowcaKierownik, rozmowcaLekarz, rozmowcaPracownik, rozmowcaPrezes, type Rozmowca, type RolaRozmowcy } from "../engine/generatorRozmow";
 import { TwarzSztabu, dnaOsoby } from "./Twarz";
-import { SiatkaKafli } from "./komponenty";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 import { BudowaInfo } from "./BudowaInfo";
@@ -49,19 +47,18 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
   const widoczne = useStopniowo(widoczny ? ROLE_SZTABU.length : 0, 6, 6);
 
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "90%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <NaglowekArkusza ikona="🧰" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Sztab szkoleniowy" onZamknij={onClose}
-              podtytul={<>Specjaliści realnie wpływają na zespół. Łączny koszt: <Text style={{ color: M.akcent, fontWeight: "700" }}>{zl(koszt)}/kolejkę</Text>.</>} />
-
-            {/* tablica sztabu (ds/ekranyGry PasekLiczb) — ten sam język co Finanse i Trening */}
-            <PasekLiczb wKarcie styl={{ marginTop: 0, marginBottom: 6 }} statystyki={[
-              { e: "Obsadzone", v: `${ROLE_SZTABU.filter((r) => sztab[r.rola]).length}/${ROLE_SZTABU.length}`, kolor: K.zielony },
-              { e: "Koszt / kol.", v: kwotaSkrot(koszt), kolor: M.akcent },
-              { e: "Licencja UEFA", v: s.trenerLicencja === "PRO" ? "Pro" : (s.trenerLicencja ?? "C"), kolor: K.niebieski }, // Audyt 2026: „UEFA PRO” nie mieścił się na iPhonie (390 px)
-            ]} />
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} ikona="🧰" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Sztab szkoleniowy" kolumny={false}
+      podtytul={<>Specjaliści realnie wpływają na zespół. Łączny koszt: <Text style={{ color: M.akcent, fontWeight: "700" }}>{zl(koszt)}/kolejkę</Text>.</>}
+      // tablica sztabu (ds/ekranyGry PasekLiczb) — ten sam język co Finanse i Trening
+      liczby={[
+        { e: "Obsadzone", v: `${ROLE_SZTABU.filter((r) => sztab[r.rola]).length}/${ROLE_SZTABU.length}`, kolor: K.zielony },
+        { e: "Koszt / kol.", v: kwotaSkrot(koszt), kolor: M.akcent },
+        { e: "Licencja UEFA", v: s.trenerLicencja === "PRO" ? "Pro" : (s.trenerLicencja ?? "C"), kolor: K.niebieski }, // Audyt 2026: „UEFA PRO” nie mieścił się na iPhonie (390 px)
+      ]}
+      nakladki={<>
+      <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={odswiez} />
+      {rozmowa && <Rozmowa s={s} rozmowca={rozmowa} widoczny={!!rozmowa} onClose={() => setRozmowa(null)} odswiez={odswiez} />}
+      </>}>
             <TytulSekcji wKarcie tytul="Rozmowy w klubie" licznik={3} />
             <View style={[st.wiersz, { gap: 8, flexWrap: "wrap", marginBottom: 6 }]}>
               {([["🏛 Prezes", () => rozmowcaPrezes(s)], ["🩺 Lekarz klubowy", () => rozmowcaLekarz(s)], ["🧺 Kierownik drużyny", () => rozmowcaKierownik(s)]] as [string, () => Rozmowca][]).map(([et, f]) => (
@@ -258,14 +255,6 @@ export function Sztab({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny:
               </View>
             )}
 
-            <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 8 }]} onPress={onClose}>
-              <Text style={st.przyciskTekst}>Zamknij</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-      <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={odswiez} />
-      {rozmowa && <Rozmowa s={s} rozmowca={rozmowa} widoczny={!!rozmowa} onClose={() => setRozmowa(null)} odswiez={odswiez} />}
-    </Modal>
+    </ArkuszEkranu>
   );
 }

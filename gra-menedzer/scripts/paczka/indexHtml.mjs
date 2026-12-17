@@ -42,6 +42,7 @@ export function kodIndexHtml({ wIk, ikonaStartu, skrypty, hash, numer, wersjaSw,
      Wygląd ekranu startowego/aktualizacji i paska: scripts/paczka/ekranStartu.mjs; kolory/fonty/zaokrąglenia z motywu gry
      (src/ui/motywGry.json → zmienne --dzm-*) */
   ${zmienneMotywu()}
+  :root { --dz-logo-gry: url("./ikona-180.png?v=${wIk}"); } /* P10: herb gry (ta sama ikona co aplikacja) dla paska nowej wersji */
   ${cssEkranu()}
   /* ikona i napis pojawiają się RAZEM: ikona jest w samym HTML (data URI), a napis czeka na jej zdekodowanie (awaryjnie 1,5 s) */
   #start:not(.gotowy) .napis, #start:not(.gotowy) #startIkona { visibility: hidden; }

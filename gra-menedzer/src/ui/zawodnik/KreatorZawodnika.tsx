@@ -27,7 +27,7 @@ import type { PoziomTrudnosci } from "../../engine/trudnosc/poziomy";
 import { KreatorKlubu } from "../KreatorKlubu";
 import { stworzWlasnyKlub } from "../../engine/wlasnyKlub";
 import { ListaBledow, PasekKrokow } from "../kreator/Ramka"; // wspólna rama kreatorów (zawodnik i klub)
-import { EdytorWygladuKreatora, useKreatorWygladu, WyborTwarzy } from "./KreatorWygladu";
+import { EdytorWygladuKreatora, SkanerKreatora, useKreatorWygladu, WyborTwarzy } from "./KreatorWygladu";
 import type { ZakladkaWygladu } from "./wygladSchemat";
 import { KartaRejestracji } from "./KartaRejestracji";
 import type { DaneRejestracji } from "../../engine/rejestracjaZawodnika";
@@ -239,6 +239,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
       <TytulSekcji tytul="Twarz" prawy={<Pressable onPress={kw.inneTwarze} accessibilityRole="button" style={[st.przyciskMaly, { marginBottom: 0 }]}><Text style={[st.przyciskMalyTekst, { fontSize: 13 }]}>Pokaż inne</Text></Pressable>} />
       <Text style={[st.maly, { marginHorizontal: ODST.l, marginTop: 4 }]}>Każda propozycja to unikalna twarz — nikt inny w świecie gry jej nie ma. Z wiekiem będzie dojrzewać.</Text>
       <WyborTwarzy k={kw} wiek={wiek ?? 17} jersey={barwy?.akcent ?? "#1f7a43"} />
+      <SkanerKreatora k={kw} wiek={wiek ?? 17} rola={rolaTwarzy} />
     </>
   );
 

@@ -33,7 +33,9 @@ import { NaglowekZakladki } from "./ds/ekrany";
 import { KartkiDruzyny } from "./statystykiLigowe/KartkiDruzyny"; // punkt 39
 import { MiniForma } from "./statystykiLigowe/StatystykiZawodnika"; // punkt 35: forma 5 ostatnich ocen
 import { KolumnyUkladu } from "./ds/uklad";
-import { useStopniowo, wierszWirtualny } from "./ds/listaStopniowa"; // P6: wirtualizacja długiej listy kadry
+import { useUklad } from "./ds/responsywnosc";
+import { useStopniowo, wierszWirtualny } from "./ds/listaStopniowa";
+import { rozmiarNazwy, szerNazwyKadry } from "./ds/tekst"; // P6: wirtualizacja długiej listy kadry
 import { KafelIkony, TekstZIkona } from "./Ikona";
 import { imieINazwisko } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
@@ -58,6 +60,7 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const sila = silaSkladu(s, t.sklad, t.formacja, !!t.reczneSloty);
   const pozM = s.kluby[s.mojKlub].poziom; const wymM = wymogMlodziezowca(pozM, s.sciezka, s.ligi[pozM - 1]?.nazwa); const ileM = t.sklad.filter((id) => s.zawodnicy[id] && liczySieJakoMlodziezowiec(s.zawodnicy[id], pozM, s.sciezka)).length; const maMlodziezowca = ileM >= wymM;
   const f = FORMACJE[t.formacja];
+  const u = useUklad(); const szerNazwy = szerNazwyKadry(u.kolumny > 1 ? Math.min(u.maxTresc, u.szer - u.szerMenu) / 2 : Math.min(u.szer - u.szerMenu, u.maxTresc)); // P10: miejsce na nazwisko w wierszu
   const widoczne = useStopniowo(kadra.length); let przes = 0; // P6: wiersze kadry partiami (portrety 3D nie blokują wejścia)
   const niedostepnych = kadra.filter((z) => z.kontuzja > 0 || z.zawieszenie > 0 || s.niedostepni[z.id]).length;
   const wSkladzie = (poz: string) => t.sklad.filter((id) => s.zawodnicy[id]?.poz === poz).length;
@@ -162,7 +165,8 @@ export function Sklad({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
                       <TwarzZawodnika s={s} z={z} rozmiar={40} />
                     </Pressable>
                     <Pressable style={{ flex: 1, minWidth: 0 }} onPress={() => setProfil(z.id)} accessibilityLabel={`Profil ${imieINazwisko(z)}`}>
-                      <Text style={{ color: K.tekst, fontSize: 15, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={1}>
+                      {/* P10: długie nazwiska („44 Apostolos Konstantopoulos”) — mniejsza czcionka i 2. linia zamiast „…” (ds/tekst) */}
+                      <Text style={{ color: K.tekst, ...rozmiarNazwy(`${z.numer ?? ""} ${z.imie} ${z.nazwisko}${jestMlodziezowcem(z) || z.kartki > 0 || z.prosiOTransfer ? " 🟢🟨" : ""}`, szerNazwy), fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={2}>
                         <Text style={{ color: K.szary, fontWeight: "700" }}>{z.numer ? `${z.numer} ` : ""}</Text>{z.imie} {z.nazwisko}{jestMlodziezowcem(z) ? " 🟢" : ""}{z.kartki > 0 ? ` 🟨${z.kartki}` : ""}{z.prosiOTransfer ? " ✈" : ""}
                       </Text>
                       <View style={[st.wiersz, { gap: 6, marginTop: 3 }]}>

@@ -1,6 +1,6 @@
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { NaglowekArkusza } from "./ds/naglowki";
-import { PasekLiczb, Przelacznik } from "./ds/ekranyGry";
+import { Pressable, Text, View } from "react-native";
+import { ArkuszEkranu } from "./ds/arkusz"; // P10: jeden arkusz ekranu
+import { Przelacznik } from "./ds/ekranyGry";
 import { TytulSekcji } from "./ds/ekrany";
 import { treningiMoje, treningiWTygodniu, zakresTreningow } from "../engine/sezon";
 import {
@@ -16,7 +16,6 @@ import { M } from "./motyw";
 import { PustyStan } from "./komponenty";
 import { TwarzZawodnika } from "./Twarz";
 import { useState } from "react";
-import { Zakladki } from "./komponenty";
 import { FokusUmiejetnosci, MapaUmiejetnosci, PanelIndywidualny, PanelMetodyki, PanelObciazen, PanelPlanu, PanelRaportow, PodgladTreningowy } from "./trening/ZakladkiTreningu";
 
 type Zakl = "plan" | "obc" | "rap" | "kadra" | "fokus";
@@ -47,18 +46,15 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
   const [podglad, setPodglad] = useState<string | null>(null);
 
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <NaglowekArkusza ikona="🏋" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Centrum treningowe" onZamknij={onClose} podtytul="Plan tygodnia, obciążenia, raporty asystenta i praca indywidualna — każda umiejętność ma swoje ćwiczenia." />
-            {/* tablica tygodnia (ds/ekranyGry PasekLiczb): fokus, intensywność, treningi i praca indywidualna */}
-            <PasekLiczb wKarcie styl={{ marginTop: 0, marginBottom: 10 }} statystyki={[
-              { e: auto ? "Fokus (sztab)" : "Fokus", v: f.etykieta.length > 11 ? f.etykieta.slice(0, 10) + "…" : f.etykieta, kolor: M.akcent },
-              { e: "Intensywność", v: intens.etykieta, kolor: intens.klucz === "intensywny" ? K.czerwony : intens.klucz === "lekki" ? K.zielony : undefined },
-              { e: "Treningi / tydz.", v: `${ile}` },
-            ]} />
-            <Zakladki styl={{ marginHorizontal: 0, marginBottom: 10 }} opcje={[["plan", "Plan"], ["obc", "Obciąż."], ["rap", "Raporty"], ["kadra", "Kadra"], ["fokus", "Fokus"]]} wartosc={zakl} na={setZakl} />
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} ikona="🏋" nadtytul={s.kluby[s.mojKlub]?.nazwa} tytul="Centrum treningowe" podtytul="Plan tygodnia, obciążenia, raporty asystenta i praca indywidualna — każda umiejętność ma swoje ćwiczenia."
+      // tablica tygodnia (ds/ekranyGry PasekLiczb): fokus, intensywność, treningi — P10: pełna nazwa fokusu (pasek sam zmniejsza czcionkę) zamiast „…”
+      liczby={[
+        { e: auto ? "Fokus (sztab)" : "Fokus", v: f.etykieta, kolor: M.akcent },
+        { e: "Intensywność", v: intens.etykieta, kolor: intens.klucz === "intensywny" ? K.czerwony : intens.klucz === "lekki" ? K.zielony : undefined },
+        { e: "Treningi / tydz.", v: `${ile}` },
+      ]}
+      zakladki={{ opcje: [["plan", "Plan"], ["obc", "Obciążenia"], ["rap", "Raporty"], ["kadra", "Kadra"], ["fokus", "Fokus"]], wartosc: zakl, na: setZakl }} kolumny={false}
+      nakladki={podglad ? <PodgladTreningowy s={s} id={podglad} onClose={() => setPodglad(null)} odswiez={odswiez} otworzProfil={otworzProfil ? (id) => { setPodglad(null); otworzProfil(id); } : undefined} /> : null}>
             {zakl === "plan" && <PanelPlanu s={s} odswiez={odswiez} />}
             {zakl === "obc" && <PanelObciazen s={s} otworz={setPodglad} />}
             {zakl === "rap" && <PanelRaportow s={s} />}
@@ -171,13 +167,6 @@ export function Trening({ s, widoczny, onClose, odswiez, otworzProfil }: {
             ))}
 
             </>}
-            <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 14 }]} onPress={onClose}>
-              <Text style={st.przyciskTekst}>Zamknij</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-      {podglad ? <PodgladTreningowy s={s} id={podglad} onClose={() => setPodglad(null)} odswiez={odswiez} otworzProfil={otworzProfil ? (id) => { setPodglad(null); otworzProfil(id); } : undefined} /> : null}
-    </Modal>
+    </ArkuszEkranu>
   );
 }

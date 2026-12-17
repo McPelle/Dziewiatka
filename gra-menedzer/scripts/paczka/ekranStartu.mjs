@@ -134,7 +134,10 @@ export function cssEkranu() {
   #nowa-wersja.blokada { pointer-events: none; }
   #nowa-wersja.blokada button { opacity: .55; }
   #nowa-wersja .nw-glowa { display: flex; align-items: center; gap: 11px; }
-  #nowa-wersja .nw-ikona { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--dz-pilka) center / 26px no-repeat, radial-gradient(circle, ${A("akcent", 0.22)} 0%, transparent 70%); }
+  /* P10 („stary herb” u samej góry): w pasku nowej wersji obecny herb gry (ikona aplikacji z tarczą „9”, --dz-logo-gry z index.html),
+     a nie dawny emblemat z piłką w złotym kółku; piłka toczy się tylko w trakcie pobierania */
+  #nowa-wersja .nw-ikona { position: relative; flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--dz-logo-gry, var(--dz-pilka)) center / cover no-repeat; box-shadow: 0 2px 6px rgba(0,0,0,.45); }
+  #nowa-wersja.pobieranie .nw-ikona { border-radius: 50%; box-shadow: none; background: var(--dz-pilka) center / 26px no-repeat, radial-gradient(circle, ${A("akcent", 0.22)} 0%, transparent 70%); }
   #nowa-wersja:not(.pobieranie) .nw-ikona::after { content: "✓"; position: absolute; right: -2px; bottom: -2px; width: 16px; height: 16px; border-radius: 50%; background: var(--dzm-k-akcent2); color: #04150c; font: 900 11px/16px var(--dzm-font); text-align: center; box-shadow: 0 0 0 2px #111d2e; }
   #nowa-wersja.pobieranie .nw-ikona { animation: dz-toczenie 1.2s linear infinite; }
   #nowa-wersja .nw-teksty { flex: 1; min-width: 0; }

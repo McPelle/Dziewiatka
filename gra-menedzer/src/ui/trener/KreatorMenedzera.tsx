@@ -18,7 +18,7 @@ import { TytulSekcji } from "../ds/ekrany";
 import { ODST } from "../ds/tokeny";
 import { CZCIONKA, K, st } from "../styl";
 import { ListaBledow, PasekKrokow, stlSekcji } from "../kreator/Ramka";
-import { useKreatorWygladu, WyborTwarzy } from "../zawodnik/KreatorWygladu";
+import { SkanerKreatora, useKreatorWygladu, WyborTwarzy } from "../zawodnik/KreatorWygladu";
 import { EdytorWygladu } from "../zawodnik/EdytorWygladu";
 import { POGODY_360, type Cywil360Opcje, type Pogoda360 } from "../stroj360/typy";
 import { barwyKlubu } from "../barwy";
@@ -91,6 +91,7 @@ export function KreatorMenedzera({ s, onZamknij, onZapisano, onGotowe, poczatek 
       <TytulSekcji tytul="Twarz" prawy={<Pressable onPress={kw.inneTwarze} accessibilityRole="button" style={[st.przyciskMaly, { marginBottom: 0 }]}><Text style={[st.przyciskMalyTekst, { fontSize: 13 }]}>Pokaż inne</Text></Pressable>} />
       <Text style={[st.maly, { marginHorizontal: ODST.l, marginTop: 4 }]}>Unikalne DNA — nikt inny w świecie gry (piłkarze, trenerzy, sędziowie) nie ma tej twarzy. Będzie się starzeć z każdym sezonem.</Text>
       <WyborTwarzy k={kw} wiek={wiek} jersey={barwy[0]} obecna={s.trenerDna} />
+      <SkanerKreatora k={kw} wiek={wiek} rola="trener" />
     </>
   );
 

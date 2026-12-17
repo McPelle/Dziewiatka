@@ -1,8 +1,9 @@
 // Dziennik kariery trenera — oś czasu kluczowych momentów (dane: src/engine/dziennik.ts).
-import { NaglowekArkusza } from "./ds/naglowki";
+import { ArkuszEkranu } from "./ds/arkusz";
+import { ODST } from "./ds/tokeny";
 import { useEffect, useMemo, useState } from "react";
 import { odm } from "../engine/losuj";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { aktualizujKronike, momentyDziennika, type MomentKariery, type TypMomentu } from "../engine/dziennik";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
@@ -56,6 +57,23 @@ function WierszMomentu({ m, ostatni, i = 0 }: { m: MomentKariery; ostatni: boole
   );
 }
 
+/** P10: oś czasu jako płaska lista (nagłówek sezonu + momenty) — ta sama dla OsCzasu i wirtualnej listy dziennika. */
+type PozycjaOsi = { t: "sezon"; sezon: number; ile: number } | { t: "moment"; m: MomentKariery; i: number; ostatni: boolean };
+export function pozycjeOsi(momenty: MomentKariery[]): PozycjaOsi[] {
+  const m = new Map<number, MomentKariery[]>();
+  for (const x of momenty) m.set(x.sezon, [...(m.get(x.sezon) ?? []), x]);
+  const wyn: PozycjaOsi[] = [];
+  for (const [sezon, lista] of [...m.entries()].sort((a, b) => b[0] - a[0])) { // najnowszy sezon na górze
+    wyn.push({ t: "sezon", sezon, ile: lista.length });
+    lista.forEach((x, i) => wyn.push({ t: "moment", m: x, i, ostatni: i === lista.length - 1 }));
+  }
+  return wyn;
+}
+const PozycjaOsiWiersz = ({ p }: { p: PozycjaOsi }) => p.t === "sezon"
+  ? <TytulSekcji wKarcie tytul={`Sezon ${sezTxt(p.sezon)}`} licznik={odm(p.ile, "wpis", "wpisy", "wpisów")} styl={{ marginBottom: 10, marginTop: ODST.m }} />
+  : <WierszMomentu m={p.m} i={p.i} ostatni={p.ostatni} />;
+const PUSTY_DZIENNIK = "Dziennik jest jeszcze pusty — pierwsze wpisy pojawią się po rozegraniu meczu.";
+
 /** Oś czasu (bez okna) — do osadzania w innych widokach. */
 export function OsCzasu({ momenty }: { momenty: MomentKariery[] }) {
   const sezony = useMemo(() => {
@@ -106,13 +124,12 @@ export function Dziennik({ s, widoczny, onClose }: { s: StanGry; widoczny: boole
   const momenty = useMemo(() => momentyDziennika(s).filter((m) => (!f.typy || f.typy.includes(m.typ)) && (!f.waga || (m.waga ?? 1) >= f.waga)), [s, f, wersja]);
   const wszystkie = momentyDziennika(s);
   const ile = (t: TypMomentu[]) => wszystkie.filter((m) => t.includes(m.typ)).length;
+  const pozycje = useMemo(() => pozycjeOsi(momenty), [momenty]);
 
   return (
-    <Modal visible={widoczny} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={st.zaslona}>
-        <View style={[st.arkusz, { maxHeight: "92%" }]}>
-          <ScrollView contentContainerStyle={{ padding: 18 }}>
-            <NaglowekArkusza ikona="📖" nadtytul={s.trener} tytul="Dziennik kariery" podtytul="Najważniejsze chwile na ławce trenerskiej." onZamknij={onClose} />
+    // P10: wspólny arkusz (ds/arkusz) + lista wirtualna — po wielu sezonach setki wpisów, a montowane są tylko widoczne
+    <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} ikona="📖" nadtytul={s.trener} tytul="Dziennik kariery" podtytul="Najważniejsze chwile na ławce trenerskiej."
+      lista={{ dane: pozycje, render: (p: PozycjaOsi) => <PozycjaOsiWiersz p={p} />, klucz: (p: PozycjaOsi) => (p.t === "sezon" ? `s${p.sezon}` : p.m.klucz) }}>
             {/* pasek liczb kariery (jak tablica wyników): ikona wektorowa, liczba, etykieta wersalikami */}
             <View style={[{ flexDirection: "row", marginBottom: 12, borderRadius: 14, borderWidth: 1, borderColor: K.linia, backgroundColor: "rgba(0,0,0,0.22)", overflow: "hidden" }, web({ boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" })]}>
               {([["🏆", ile(["tytul", "puchar"]), "Trofea", K.akcent], ["📈", ile(["awans"]), "Awanse", K.zielony], ["🔥", ile(["derby"]), "Derby", K.czerwony], ["🤝", ile(["start", "nowyKlub"]), "Kluby", K.niebieski], ["🏅", ile(["osiagniecie"]), "Osiągn.", M.akcent]] as const).map(([ik, n, et, kol], i) => (
@@ -124,18 +141,12 @@ export function Dziennik({ s, widoczny, onClose }: { s: StanGry; widoczny: boole
               ))}
             </View>
             {/* filtry w jednym przewijanym rzędzie (zamiast trzech rzędów chipów) */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -18, marginBottom: 8 }} contentContainerStyle={{ paddingHorizontal: 18 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -(ODST.l + 2), marginBottom: 8 }} contentContainerStyle={{ paddingHorizontal: ODST.l + 2 }}>
               {FILTRY.map((x) => (
                 <ChipIkony key={x.id} tekst={x.nazwa} aktywny={filtr === x.id} onPress={() => setFiltr(x.id)} styl={{ marginBottom: 0 }} />
               ))}
             </ScrollView>
-            <OsCzasu momenty={momenty} />
-            <Pressable style={[st.przycisk, { marginHorizontal: 0, marginTop: 16 }]} onPress={onClose}>
-              <Text style={st.przyciskTekst}>Zamknij</Text>
-            </Pressable>
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
+            {!pozycje.length ? <Text style={st.maly}>{PUSTY_DZIENNIK}</Text> : null}
+    </ArkuszEkranu>
   );
 }

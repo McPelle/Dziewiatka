@@ -1,18 +1,18 @@
 // Panel budżetu sezonu uzgodnionego z zarządem: wybór wariantu, limit płac vs obecne płace, rozliczenia kwartalne.
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text } from "react-native";
 import { budzetSezonu, placeTygodnia, WARIANTY, wybierzWariant, type Wariant } from "../engine/budzetZarzadu";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { Sekcja } from "./komponenty";
 
 import { zl } from "./format";
 export function BudzetZarzadu({ s }: { s: StanGry }) {
   const [, setT] = useState(0);
   const b = budzetSezonu(s); const place = placeTygodnia(s);
   return (
-    <View style={[st.karta, { marginBottom: 10 }]}>
-      <Text style={st.naglowek}>🏛 Budżet sezonu z zarządem</Text>
+    <Sekcja tytul="Budżet sezonu z zarządem" ikona="🏛" styl={{ marginHorizontal: 0 }}>
       {!b.wariant && b.kwartaly.length === 0 ? (<>
         <Text style={[st.maly, { marginBottom: 6 }]}>Zarząd czeka na decyzję o budżecie (cel: {s.cel}). Do pierwszego rozliczenia kwartału możesz wybrać wariant:</Text>
         {(Object.keys(WARIANTY) as Wariant[]).map((w) => (
@@ -23,6 +23,6 @@ export function BudzetZarzadu({ s }: { s: StanGry }) {
       <Text style={[st.tekst, { marginTop: 4, color: place > b.limitPlac * 1.1 ? K.czerwony : place > b.limitPlac ? M.akcent : K.zielony }]}>Płace: {zl(place)} / limit {zl(b.limitPlac)} tygodniowo</Text>
       <Text style={st.maly}>Budżet transferowy: {zl(b.transfery)} · zaufanie zarządu {Math.round(s.zarzad)}%</Text>
       {b.kwartaly.map((q) => <Text key={q.nr} style={[st.maly, { marginTop: 3 }]}>Q{q.nr}: {q.miejsce}. miejsce · płace {zl(q.place)} · kasa {zl(q.kasa)} — zarząd {q.ocena} ({q.zmiana >= 0 ? "+" : ""}{q.zmiana})</Text>)}
-    </View>
+    </Sekcja>
   );
 }

@@ -3,17 +3,8 @@
 import { useState } from "react";
 import { Text, View, type TextStyle, type StyleProp } from "react-native";
 
-/** Przybliżona szerokość tekstu w em (pogrubiony krój interfejsu). */
-export function szerokoscEm(t: string): number {
-  let w = 0;
-  for (const ch of t) {
-    if (/[ilI.,:;'"!|()\[\]\s]/.test(ch)) w += 0.3;
-    else if (/[mwMW@]/.test(ch)) w += 0.86;
-    else if (/[A-ZĄĆĘŁŃÓŚŹŻ0-9]/.test(ch)) w += 0.66;
-    else w += 0.56;
-  }
-  return w;
-}
+import { szerokoscEm } from "./ds/tekst";
+export { szerokoscEm }; // P10: jedna funkcja szerokości tekstu (ds/tekst — też dla wierszy list bez ucinania)
 
 /** Rozmiar czcionki, by tekst zmieścił się w szerokości `szer` (px). */
 export function rozmiarDoSzerokosci(t: string, szer: number, max: number, min = 9): number {

@@ -24,18 +24,5 @@ export function HerbGry({ rozmiar = 96 }: { rozmiar?: number }) {
   return <View style={{ width: w, height: rozmiar, alignItems: "center", justifyContent: "center" }}><Image source={{ uri: LOGO_TARCZA }} style={{ width: w, height: rozmiar }} resizeMode="contain" /></View>;
 }
 
-// Emblemat gry — piłka w pierścieniu, z akcentem złota. Używany na ekranie startowym.
-export function Emblemat({ rozmiar = 54 }: { rozmiar?: number }) {
-  return (
-    <View style={{
-      width: rozmiar, height: rozmiar, borderRadius: rozmiar * 0.3,
-      backgroundColor: "rgba(0,0,0,0.28)", borderWidth: 2, borderColor: K.akcent,
-      alignItems: "center", justifyContent: "center",
-      shadowColor: K.akcent, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: { width: 0, height: 0 },
-    }}>
-      <View style={{ position: "absolute", width: rozmiar - 10, height: rozmiar - 10, borderRadius: (rozmiar - 10) / 2, borderWidth: 1, borderColor: "rgba(255,255,255,0.18)" }} />
-      <Text style={{ fontSize: rozmiar * 0.52 }}>⚽</Text>
-    </View>
-  );
-}
+// P10: dawny „Emblemat” gry (piłka ⚽ w złotym pierścieniu) usunięty — jedyny herb gry to tarcza z „9” (HerbGry / LOGO_TARCZA).
 
