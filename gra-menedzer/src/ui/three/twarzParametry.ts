@@ -202,6 +202,15 @@ function bezPolTekstu(wz: Record<string, number>, znane: CechyRealne): Record<st
   return w;
 }
 
+/** P11: wzór sprawdzony ręcznie (pewny) — pola danych tekstowych, które wzór podaje, odpadają (odwrotność bezPolTekstu). */
+function bezPolWzoru(znane: CechyRealne, wz: Readonly<Record<string, number>>): CechyRealne {
+  const z: CechyRealne = { ...znane };
+  for (const [pole, klucze] of POLA_TEKSTU) if (pole !== "bmi" && klucze.some((k) => wz[k] != null)) delete z[pole];
+  if (wz.lysy != null) delete z.lysy;
+  if (wz.okulary != null) delete z.okulary;
+  return z;
+}
+
 /** Pełne parametry twarzy osoby. Ta sama osoba (seed) → ta sama twarz; wiek zmienia tylko to, co zmienia się z wiekiem. */
 export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const dna = dnaTwarzy(o);
@@ -211,7 +220,10 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const seed = "dna:" + dna;
   const h = hash32(seed), R = losowe(h), R2 = losowe(hash32(seed + "#2")), R3 = losowe(hash32(seed + "#3"));
   const g = (r: () => number) => (r() + r() + r()) / 3; // ~normalny, 0..1
-  const znane = cechyRealne(o); // realna osoba: cechy z publicznych danych tekstowych mają pierwszeństwo przed DNA (reszta z DNA)
+  // realna osoba: cechy z publicznych danych tekstowych mają pierwszeństwo przed DNA (reszta z DNA). P11: wzór sprawdzony ręcznie
+  // na arkuszu porównawczym (pewny = 1) ma pierwszeństwo przed danymi tekstowymi dla pól, które podaje
+  const znane0 = cechyRealne(o);
+  const znane = wz0 && znane0 && wz0.pewny === 1 ? bezPolWzoru(znane0, wz0) : znane0;
   // z wzorem: kolejność dane tekstowe (ręcznie sprawdzone) > wzór ze zdjęcia > DNA — pola wzoru, które dane tekstowe podają, odpadają
   const wz = wz0 && znane ? bezPolTekstu(wz0, znane) : wz0;
   const kraj = o.kraj || "Polska";
@@ -333,7 +345,11 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     }
   }
   const startSiwizny = 38 + R2() * 22 - (R2() < 0.1 ? 8 : 0);
-  R2(); void startSiwizny; const siwizna = S.siwizna; // siwienie z genów (początek, tempo; kobiety zwykle farbują do ~60–75 lat)
+  R2(); void startSiwizny; let siwizna = S.siwizna; // siwienie z genów (początek, tempo; kobiety zwykle farbują do ~60–75 lat)
+  // P11: kolor włosów sprawdzony ręcznie na zdjęciu (pewny) — siwe (7, 8) to siwe, inny kolor: siwienie z genów słabsze (zdjęcie
+  // pokazało, ile siwizny jest teraz; z wiekiem dalej rośnie)
+  const siwP = wz?.pewny === 1 && wj("kolorWlosow") && !znane?.wlosy ? ([7, 8].includes(Math.round(W!.kolorWlosow)) ? (x: number) => Math.max(x, 0.6) : (x: number) => x * 0.3) : (x: number) => x; // włosy, broda, brwi
+  siwizna = siwP(siwizna);
   // genetyka łysienia (ok. połowa mężczyzn łysieje w jakimś stopniu do 50 r.ż.)
   const geny = D.lysienieGen;
   const startLys = 20 + geny * 45;
@@ -345,7 +361,8 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   { const wl = ((h >>> 13) % 1000) / 1000; zakola = S.zakola; lysina = S.lysina; linia = 0.035 * (wl - 0.4) + S.linia; } // Norwood z genów (część nigdy nie łysieje)
   if (wj("linia")) linia += W!.linia;
   if (K) { zakola = 0; lysina = 0; linia = 0.02 * (R2() - 0.5); }
-  if (znane?.lysy != null) { zakola = clamp(znane.lysy * 1.1, 0, 1); lysina = znane.lysy > 0.5 ? (znane.lysy - 0.4) * 1.4 : 0; linia = znane.lysy * 0.18; }
+  const lysyW = znane?.lysy ?? (wz && wj("lysy") && W!.lysy >= 0.1 ? clamp(W!.lysy, 0, 1) : null); // P11: łysienie ze zdjęcia-wzoru (jak dane tekstowe); < 0,1 — łysienie z wiekiem z DNA
+  if (lysyW != null) { zakola = clamp(lysyW * 1.1, 0, 1); lysina = lysyW > 0.5 ? (lysyW - 0.4) * 1.4 : 0; linia = lysyW * 0.18; }
   else if (znane?.dlugosc != null && znane.dlugosc >= 1.4) { zakola = Math.min(zakola, 0.35); lysina = 0; } // długie włosy z danych (#52): bez łysienia z DNA, które zdjęłoby fryzurę z kart
   // fryzura i zarost: etapy życia z DNA (generator starzenia, styl.ts) — zmiana stylu z wiekiem, łysiejący skracają/golą,
   // starsi panowie częściej z wąsami; „ulubiony” styl z profilu DNA wraca w kolejnych etapach
@@ -433,7 +450,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien, gladko,
     brwiGrub: bG, brwiLuk: bL, brwiKat: bK, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, kolorOpaski: KOL_OP[Math.floor(Ro() * 4)],
     odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28 /* kucyk/kok widoczny z boku */, mimika, ziarno: (h % 9973) / 9973,
-    starzenie: { siwZarostu: S.siwiznaZarostu, siwBrwi: S.siwiznaBrwi, czolo: S.zmarszczki.czolo, kurze: S.zmarszczki.kurze, bruzdy: S.zmarszczki.bruzdy, lwia: S.zmarszczki.lwia, usta: S.zmarszczki.usta, szyja: S.zmarszczki.szyja, norwood: S.norwood },
+    starzenie: { siwZarostu: siwP(S.siwiznaZarostu), siwBrwi: siwP(S.siwiznaBrwi), czolo: S.zmarszczki.czolo, kurze: S.zmarszczki.kurze, bruzdy: S.zmarszczki.bruzdy, lwia: S.zmarszczki.lwia, usta: S.zmarszczki.usta, szyja: S.zmarszczki.szyja, norwood: S.norwood },
   };
 }
 

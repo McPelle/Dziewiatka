@@ -16,8 +16,11 @@ import { RODZINY_FRYZUR } from "../../src/engine/skanerTwarzy/wyglad";
 import { wartosciBazowe } from "../../src/ui/zawodnik/wygladSchemat";
 import { dnaOsoby, haszDna, type RolaOsoby } from "../../src/engine/dna";
 import { KLUCZE_WZORU, koduj, normNazwy } from "../../src/data/twarzeRealne";
-import { korekta, opcjeP8, priorKraju, type KalibracjaZdjec, type RefOdczytow } from "./korekta";
+import { STALE_DODATKOWE, korekta, opcjeP8, priorKraju, type KalibracjaZdjec, type RefOdczytow } from "./korekta";
 import { AZJA } from "../../src/engine/karnacja";
+import { NADPISANIA, ODRZUCONE, polaNadpisania } from "../paczka-p11/nadpisania";
+import { korektaP11, type KalibracjaP11 } from "../paczka-p11/korekta";
+import type { CechyP11 } from "../paczka-p11/cechy";
 import { SCR, dopasuj, grupaEtapu, indeksOsobGry, iso, krajeOsobGry, sedziowiePzpn, wczytajKatalog, wiekNaZdjeciu, type Grupa, type WpisKatalogu } from "./osoby";
 
 const GRA = path.resolve(__dirname, "../..");
@@ -31,7 +34,7 @@ const WERSJA_POTOKU = 9; // 9: runda 4 — tusza i rysy pochodzenia dopasowywane
 export interface Surowe { pW: number[]; pZ: number[]; skora: number[] | null; wlosy: number[] | null; wlosyPas: number[] | null; brwi: number[] | null; pokrycie: number; objetosc: number; boki: number; linia: number; balans: boolean; ekspozycja: number; mimika: Record<string, number>; yaw: number; tylkoKolory: boolean; mnoz: number[]; cW: number[]; cZ: number[]; nasycenie: number; zar: number[]; policzki: number[]; bialka?: number[]; wl8?: number[] }
 export interface Skan { bajty: number; wersja: number; ok: boolean; powod?: string; v?: Record<string, number>; sur?: Surowe; zgodnosc?: number; uwagi?: string[]; ro?: number; wiek?: number; rola?: string }
 
-type Det = { punkty: number[]; mimika: Record<string, number>; szer: number; wys: number; rgba: string; ile: number };
+export type Det = { punkty: number[]; mimika: Record<string, number>; szer: number; wys: number; rgba: string; ile: number };
 
 /** Kadr wokół twarzy (jak selfie w kreatorze): kwadrat ~2,1× wysokości twarzy, głowa z włosami, 640 px, tło szare jak rendery kalibracji. */
 const KADRUJ = `async ([u, x0, y0, bok, roz]) => {
@@ -41,7 +44,15 @@ const KADRUJ = `async ([u, x0, y0, bok, roz]) => {
   g.drawImage(im, x0, y0, bok, bok, 0, 0, roz, roz); return c.toDataURL("image/png");
 }`;
 
-async function detekcja(p: { wywolaj<T>(f: string, ...a: unknown[]): Promise<T>; strona: { evaluate<T>(f: string, a?: unknown): Promise<T> } }, plik: string): Promise<{ det: Det | null; powod?: string }> {
+const STALE_DODATKOWE_P8 = () => Object.fromEntries(Object.entries(STALE_DODATKOWE).map(([m, x]) => ["m_" + m, x]));
+/** P11: wyniki rundy 5 (pamięć narzędzia: p11_cache — same liczby) i wagi modeli (repozytorium). Brak pamięci → tylko P8 + przegląd ręczny. */
+function wczytajP11(): { kal: KalibracjaP11 | null; cechy: Record<string, CechyP11>; ksztalt: Record<string, { m: Record<string, number> }> } {
+  const czytaj = <T>(p: string, d: T): T => { try { return JSON.parse(fs.readFileSync(p, "utf8")) as T; } catch { return d; } };
+  const c = path.join(SCR, "p11_cache");
+  return { kal: czytaj<KalibracjaP11 | null>(path.join(__dirname, "../paczka-p11/kalibracja-p11.json"), null), cechy: czytaj(path.join(c, "cechy.json"), {}), ksztalt: czytaj(path.join(c, "ksztalt.json"), {}) };
+}
+
+export async function detekcja(p: { wywolaj<T>(f: string, ...a: unknown[]): Promise<T>; strona: { evaluate<T>(f: string, a?: unknown): Promise<T> } }, plik: string): Promise<{ det: Det | null; powod?: string }> {
   const u = "data:image/jpeg;base64," + fs.readFileSync(plik).toString("base64");
   let d0 = await p.wywolaj<Det | null>("wykryj", u);
   if (!d0) {
@@ -216,6 +227,7 @@ async function main() {
   const grupy: Record<string, number> = {}; const luki: string[] = []; const atryb: WpisKatalogu[] = [];
   const wlasciciel = new Map<string, string>();
   const KAL = JSON.parse(fs.readFileSync(path.join(__dirname, "kalibracja-zdjec.json"), "utf8")) as KalibracjaZdjec;
+  const P11 = wczytajP11();
   // środki odczytów morfów na wszystkich zdjęciach-wzorach (korekta: wspólne przesunięcie zdjęć z boiska to nie cecha osoby)
   const ref: RefOdczytow = {};
   {
@@ -233,9 +245,24 @@ async function main() {
     const opis = `${k.imie} ${k.nazwisko} (${k.klub}${iso(k.dob) ? ", ur. " + iso(k.dob) : ""})`;
     if (d.rodzaj === "pomin") { luki.push(`${opis} — pominięto: ${d.powod}`); continue; }
     if (!s) { luki.push(`${opis} — jeszcze nie zeskanowano (uruchom narzędzie ponownie)`); continue; }
-    if (!s.ok || !s.v || !s.sur) { luki.push(`${opis} — zdjęcie nie nadaje się do skanu: ${s.powod ?? "?"}`); continue; }
+    const nadR = NADPISANIA[k.id];
+    if ((!s.ok || !s.v || !s.sur) && !(nadR && !ODRZUCONE[k.id])) { luki.push(`${opis} — zdjęcie nie nadaje się do skanu: ${s.powod ?? "?"}`); continue; }
+    if (!s.ok || !s.v || !s.sur) {
+      // P11: głowa zbyt obrócona do pomiaru, ale osoba sprawdzona ręcznie na zdjęciu — kolory, włosy, zarost i karnacja z przeglądu,
+      // kształt z DNA (proporcje neutralne jak P8: tusza sportowca, waga/chudość 0)
+      const kod = koduj({ ...STALE_DODATKOWE_P8(), m_tusza: s.rola === "zawodnik" || k.id.startsWith("z-") ? -0.25 : 0.1, ksztaltGlowy: 0, opaskaWlosy: 0, ...polaNadpisania(nadR!) });
+      if (d.rodzaj === "sedzia") sedziowie[String(dnaOsoby("sedzia", `${d.imie} ${d.nazwisko}|centralny`))] = kod;
+      else { if (wlasciciel.get(d.klucz)) continue; wlasciciel.set(d.klucz, k.id); osoby[d.klucz] = kod; }
+      const g = grupaEtapu(k.etap, k.rola); grupy[g] = (grupy[g] ?? 0) + 1; atryb.push(k); continue;
+    }
     const kraj = kraje.get(normNazwy(`${k.imie} ${k.nazwisko}`)) ?? "Polska";
-    const kod = koduj(korekta(s.v, s.sur!, priorKraju(kraj), KAL, s.rola, ref, AZJA.test(kraj)));
+    if (ODRZUCONE[k.id]) { luki.push(`${opis} — zdjęcie odrzucone w przeglądzie ręcznym (P11): ${ODRZUCONE[k.id]}`); continue; }
+    // P11 (pkt 42c): runda 5 — kształt dopasowany analizą przez syntezę, nowe modele koloru włosów i zarostu, przegląd ręczny
+    let wz = korekta(s.v, s.sur!, priorKraju(kraj), KAL, s.rola, ref, AZJA.test(kraj));
+    const nad = NADPISANIA[k.id];
+    if (P11.kal) wz = korektaP11(wz, s.sur!, P11.cechy[k.id], priorKraju(kraj), P11.kal, nad?.bezKsztaltu ? undefined : P11.ksztalt[k.id]?.m);
+    if (nad) wz = { ...wz, ...polaNadpisania(nad) };
+    const kod = koduj(wz);
     if (d.rodzaj === "sedzia") sedziowie[String(dnaOsoby("sedzia", `${d.imie} ${d.nazwisko}|centralny`))] = kod;
     else {
       const byl = wlasciciel.get(d.klucz);
@@ -274,4 +301,5 @@ async function main() {
   console.log(`twarze z wzoru: ${ile} (osoby ${Object.keys(osoby).length}, sędziowie ${Object.keys(sedziowie).length}); luki: ${luki.length}`);
   for (const [g, n] of Object.entries(grupy).sort((a, b) => b[1] - a[1])) console.log(`  ${NAZWY_GRUP[g as Grupa] ?? g}: ${n}`);
 }
-void main().then(() => process.exit(0), (e) => { console.error(e); process.exit(1); });
+// P11: moduł importowany przez scripts/paczka-p11 (detekcja) — main tylko przy uruchomieniu wprost
+if (require.main === module) void main().then(() => process.exit(0), (e) => { console.error(e); process.exit(1); });

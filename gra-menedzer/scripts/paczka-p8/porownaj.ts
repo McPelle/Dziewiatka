@@ -53,16 +53,17 @@ async function main() {
       await p.wywolaj("twarzeWzoru", false); // bez wzoru: ta sama osoba (DNA), dane wzoru wyłączone — także dla sędziów (klucz po DNA)
       // --poprzednie <json>: trzeci panel = poprzednia wersja parametrów wzoru (porównanie przed/po), inaczej twarz z DNA
       const pop = POPRZEDNIE ? POPRZEDNIE[sedzia ? `dna:${dna}` : normNazwy(`${k.imie} ${k.nazwisko}`)] ?? null : null;
-      const bez = await p.wywolaj<string | null>("renderuj", os, POPRZEDNIE ? pop : null, widok);
+      // poprzednie parametry jak wartości edytora (bez flagi realna — dane tekstowe nie przykrywają porównywanej wersji)
+      const bez = await p.wywolaj<string | null>("renderuj", POPRZEDNIE && pop ? { ...os, realna: false } : os, POPRZEDNIE ? pop : null, widok);
       await p.wywolaj("twarzeWzoru", true);
       const foto = "data:image/jpeg;base64," + fs.readFileSync(path.join(SCR, "twarze42", k.plik_lokalny)).toString("base64");
-      const u = await p.strona.evaluate<string>(`(${SKLADAJ})(${JSON.stringify([foto, zWzoru, bez, `${k.imie} ${k.nazwisko} — ${k.klub} (wiek na zdjęciu ${cache[id]?.wiek ?? "?"})`, POPRZEDNIE ? (pop ? "gra: POPRZEDNIA (2.1.6 r1)" : "gra: poprzednio bez wzoru") : "gra: bez wzoru (DNA)"])})`);
+      const u = await p.strona.evaluate<string>(`(${SKLADAJ})(${JSON.stringify([foto, zWzoru, bez, `${k.imie} ${k.nazwisko} — ${k.klub} (wiek na zdjęciu ${cache[id]?.wiek ?? "?"})`, POPRZEDNIE ? (pop ? `gra: POPRZEDNIA (${arg("--opis") ?? "2.1.6 r1"})` : "gra: poprzednio bez wzoru") : "gra: bez wzoru (DNA)"])})`);
       wiersze.push(u);
       const plik = path.join(WY, `${id}.jpg`); fs.writeFileSync(plik, Buffer.from(u.split(",")[1], "base64")); console.log(plik);
     }
     if (process.argv.includes("--kolaz") && wiersze.length) {
       const u = await p.strona.evaluate<string>(`(${KOLAZ})(${JSON.stringify(wiersze)})`);
-      fs.writeFileSync(path.join(WY, "kolaz.jpg"), Buffer.from(u.split(",")[1], "base64")); console.log(path.join(WY, "kolaz.jpg"));
+      fs.writeFileSync(path.join(WY, arg("--kolaz-nazwa") ?? "kolaz.jpg"), Buffer.from(u.split(",")[1], "base64")); console.log(path.join(WY, arg("--kolaz-nazwa") ?? "kolaz.jpg"));
     }
   } finally { await p.zamknij(); }
 }

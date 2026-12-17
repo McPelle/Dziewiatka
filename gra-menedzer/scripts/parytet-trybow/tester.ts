@@ -105,6 +105,11 @@
 //     emblemat Superpucharu UEFA z polem napisu — te same funkcje i ten sam wynik w karierze menedżera i zawodnika.
 //     (34 — zarezerwowana dla innej paczki.) Pełny tester: scripts/paczka-p6/tester.ts.
 //
+// 40. Paczka P11 (pkt 42c): twarze prawdziwych osób, runda 5 — kształt dopasowany do zdjęcia (render = proporcje zdjęcia),
+//     przegląd ręczny najważniejszych osób (kolor włosów, fryzura, zarost, łysienie, karnacja, okulary trenerów) w tych samych
+//     danych (data/twarzeRealne) i tym samym parametryTwarzy — kariera menedżera i zawodnika, portret, karta, konferencje, mecz 3D.
+//     Pełny tester: scripts/paczka-p11/tester.ts.
+//
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
 //   N pełne N sezonów); pozostałe sekcje nie symulują sezonów. --tylko: dowolne sekcje (numery jak w nagłówku).
@@ -1419,6 +1424,30 @@ async function sekcjaP8Twarze() {
   ok(!KZ.some((f) => /twarzeRealne|twarzWzoru/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnej kopii twarzy z wzoru");
 }
 
+// ——— 40. paczka P11 (pkt 42c): twarze prawdziwych osób, runda 5 (kształt dopasowany do zdjęcia, przegląd ręczny) — jeden silnik ———
+async function sekcjaP11Twarze() {
+  console.log("40. Paczka P11 — twarze z wzoru, runda 5 (przegląd ręczny, łysienie, okulary): te same w obu trybach i wszystkich miejscach");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const { twarzWzoru } = await import("../../src/ui/three/twarzParametry");
+  const { dnaOsoby: dnaO } = await import("../../src/engine/dna");
+  ustawZiarno(4040); let zs = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(zs, "amator")[0];
+  zs = cisza(() => stworzKariereZawodnika(zs, { imie: "Piotr", nazwisko: "Przegladowy", dataUr: `04.04.${zs.sezon - 22}`, pozS: "SP", noga: "prawa", wzrost: 181, start: "amator", klubId: kl.klubId }));
+  const ms = JSON.parse(JSON.stringify(zs)) as typeof zs; delete ms.karieraZawodnika;
+  const pewni = Object.values(ms.zawodnicy).filter((z) => z.realny && twarzWzoru({ seed: z.imie + z.nazwisko, realna: true })?.pewny === 1);
+  ok(pewni.length >= 30, `świat gry: ${pewni.length} realnych zawodników z twarzą sprawdzoną ręcznie (przegląd P11)`);
+  const os = (s: typeof zs, id: string) => { const z = s.zawodnicy[id]; return { dna: dnaO("zawodnik", z.id, z.dna), seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: (z.poz === "BR" ? "bramkarz" : "zawodnik") as "bramkarz" | "zawodnik", realna: !!z.realny }; };
+  const lista = pewni.map((z) => z.id);
+  ok(lista.every((id) => JSON.stringify(parametryTwarzy(os(zs, id))) === JSON.stringify(parametryTwarzy(os(ms, id)))), `kariera zawodnika i menedżera: te same parametry twarzy (${lista.length} osób z przeglądu)`);
+  ok(lista.every((id) => { const z = ms.zawodnicy[id]; return twarzWzoru({ seed: `${z.imie} ${z.nazwisko}`, realna: true }) === twarzWzoru({ seed: z.imie + z.nazwisko, realna: true }); }), "portret/karta i model 3D meczu: ten sam wzór z przeglądu");
+  // zarost i fryzura z przeglądu: te same w portrecie i w meczu (mecz liczy parametryTwarzy z tym samym seedem)
+  ok(lista.every((id) => { const a = parametryTwarzy(os(ms, id)), z = ms.zawodnicy[id]; const b = parametryTwarzy({ ...os(ms, id), seed: `${z.imie} ${z.nazwisko}` }); return a.zarost === b.zarost && a.fryzura === b.fryzura && JSON.stringify(a.wlosy) === JSON.stringify(b.wlosy); }), "zarost, fryzura i kolor włosów z przeglądu: te same w portrecie i w meczu 3D");
+  // trenerzy klubów z przeglądem (okulary tylko poza boiskiem; ten sam wynik w obu trybach)
+  const tr = Object.values(ms.kluby).filter((k) => k.trenerReal && twarzWzoru({ seed: `${k.trenerImie ?? ""} ${k.trenerNazwisko}`, realna: true })?.pewny === 1);
+  ok(tr.length >= 5, `trenerzy klubów z twarzą z przeglądu: ${tr.length}`);
+  ok(tr.every((k) => { const o = { seed: `${k.trenerImie ?? ""} ${k.trenerNazwisko}`, realna: true, rola: "trener" as const, wiek: k.trenerWiek ?? 45, dna: 4040 }; const w = twarzWzoru(o)!; const p = parametryTwarzy(o); return w.okulary == null || (w.okulary === 1 ? p.okulary === 0 : p.okulary === w.okulary - 1); }), "okulary trenerów z przeglądu zdjęcia (bez okularów / oprawki) — w portrecie, konferencji i scenach 3D");
+  ok(!KZ.some((f) => /twarzeRealne|twarzWzoru|paczka-p11/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnej kopii twarzy z wzoru ani przeglądu");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1427,7 +1456,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [40, sekcjaP11Twarze]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
