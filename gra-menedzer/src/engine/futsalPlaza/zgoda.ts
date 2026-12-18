@@ -3,6 +3,7 @@
 // zapis w umowie (dozwolone / za zgodą / zakaz), zmiana klubu macierzystego wygasza zgodę. Te same reguły w obu trybach.
 import type { StanGry, Zawodnik } from "../types";
 import { haszDna } from "../dna";
+import { aneksHalaPlaza, decyzjaAneksuAI, hpKlubuStart, prefHalaPlaza, zapisyZawodnika } from "../kontrakty/zapisy";
 import { czyKarieraZawodnika, dataB, decydujeGracz, dzienB, logB, maKontrakt, osobaB, pelne } from "../smaczkiB/stan";
 import { LACZENIE } from "./przepisy";
 import { losFP, osobaFP, stanFP } from "./stan";
@@ -14,13 +15,11 @@ export const NAZWA_KLAUZULI: Record<Klauzula, string> = { dozwolone: "gra dozwol
 /** Sezon rozgrywkowy z daty (1 lipca – 30 czerwca). */
 export const sezonDaty = (d: Date) => (d.getMonth() + 1 >= LACZENIE.sezonOd.m ? d.getFullYear() : d.getFullYear() - 1);
 
-/** Zapis w umowie z klubem macierzystym (stały dla pary zawodnik–klub; amator: brak ograniczeń). */
+/** Zapis w umowie z klubem macierzystym (amator: brak ograniczeń). 2.1.9: zapis z umowy (negocjacje w obu trybach,
+ *  aneks); umowy sprzed 2.1.9 bez zapisu — dotychczasowa wartość z haszu (hpKlubuStart, bez zmiany zachowania). */
 export function klauzula(s: StanGry, z: Zawodnik): Klauzula {
   if (!maKontrakt(z) || !z.klubId) return "dozwolone";
-  const p = s.kluby[z.klubId]?.poziom ?? 5; const h = haszDna(`klauzula|${z.id}|${z.klubId}`) % 100;
-  if (p <= 2) return h < 60 ? "zakaz" : "zaZgoda";
-  if (p === 3) return h < 35 ? "zakaz" : h < 95 ? "zaZgoda" : "dozwolone";
-  return h < 5 ? "zakaz" : h < 75 ? "zaZgoda" : "dozwolone";
+  return zapisyZawodnika(z)?.halaPlaza ?? hpKlubuStart(s, z, z.klubId);
 }
 /** Czy klub prowadzi w sezonie drużynę futsalu (model: część klubów od III ligi w dół). */
 export function sekcjaFutsalu(s: StanGry, klubId: string | null | undefined): boolean {
@@ -87,8 +86,32 @@ export function rozpatrzWniosek(s: StanGry, zid: string, dysc: Dyscyplina, zgoda
   if (!z || zg?.status !== "wniosek") return "Brak wniosku.";
   if (zgoda && klauzula(s, z) === "zakaz") return "Umowa zakazuje — najpierw aneks do umowy.";
   ustaw(s, z, dysc, { ...zg, status: zgoda ? "udzielona" : "odmowa", d: dzienB(s), powod: zgoda ? undefined : powod ?? "Decyzja trenera — pełne skupienie na lidze" });
-  if (!zgoda) z.morale = Math.max(0, z.morale - 3);
+  // 2.1.9: decyzja menedżera ma skutki wg tego, jak bardzo zawodnikowi zależy (prefHalaPlaza): morale i relacja z trenerem
+  const pref = prefHalaPlaza(s, z);
+  if (!zgoda) { z.morale = Math.max(0, z.morale - Math.round(3 + 5 * pref)); z.relacja = Math.max(0, (z.relacja ?? 60) - Math.round(1 + 4 * pref)); }
+  else { z.morale = Math.min(100, z.morale + Math.round(1 + 3 * pref)); z.relacja = Math.min(100, (z.relacja ?? 60) + Math.round(1 + 2 * pref)); }
   return zgoda ? "Zgoda wydana w Extranecie." : "Odmowa zapisana.";
+}
+/** 2.1.9: zawodnik z zapisem „zakaz” prosi o aneks (zakaz → gra za zgodą klubu). Raz na sezon. Klub menedżera — decyzja
+ *  menedżera (milczenie 7 dni → dyrektor sportowy, jak przy zgodach); inny klub — decyzja AI (szczebel, rola). */
+export function poprosOAneks(s: StanGry, zid: string): string {
+  const z = s.zawodnicy[zid]; if (!z?.klubId || !maKontrakt(z)) return "Aneks dotyczy zawodnika z umową.";
+  if (klauzula(s, z) !== "zakaz") return "Umowa nie zakazuje gry w hali i na plaży.";
+  const o = osobaFP(s, zid); const sez = sezonDaty(dataB(s));
+  if (o.aneks === sez) return "W tym sezonie prośba o aneks była już złożona.";
+  o.aneks = sez;
+  if (czyMenedzerDecyduje(s, z)) {
+    (stanFP(s).aneksy ??= []).push({ zid, d: dzienB(s) });
+    logB(s, osobaB(s, z.id), 31, "📨", `${pelne(z)} prosi o aneks do umowy: gra w hali i na plaży za zgodą klubu zamiast zakazu.`, 2);
+    return "Prośba o aneks czeka na decyzję trenera.";
+  }
+  return aneksHalaPlaza(s, zid, "zaZgoda", decyzjaAneksuAI(s, z));
+}
+/** Menedżer rozpatruje prośbę o aneks. */
+export function rozpatrzAneks(s: StanGry, zid: string, zgoda: boolean): string {
+  const st = stanFP(s); if (!(st.aneksy ?? []).some((a) => a.zid === zid)) return "Brak prośby o aneks.";
+  st.aneksy = (st.aneksy ?? []).filter((a) => a.zid !== zid);
+  return aneksHalaPlaza(s, zid, "zaZgoda", zgoda);
 }
 /** Klub cofa zgodę — zawodnik traci prawo gry po 7 dniach. */
 export function cofnijZgode(s: StanGry, zid: string, dysc: Dyscyplina, powod = "Za dużo meczów, za mało świeżości w lidze"): string {
@@ -100,6 +123,8 @@ export function cofnijZgode(s: StanGry, zid: string, dysc: Dyscyplina, powod = "
  *  wygaśnięcie zgód (nowy sezon 1 lipca, zmiana klubu macierzystego). */
 export function zgodyDnia(s: StanGry, z: Zawodnik): void {
   const o = osobaFP(s, z.id); const d = dzienB(s); const sez = sezonDaty(dataB(s));
+  { const st = stanFP(s); const a = (st.aneksy ?? []).find((x) => x.zid === z.id); // 2.1.9: menedżer milczy 7 dni albo zawodnik zmienił klub
+    if (a && (d - a.d >= 7 || !czyMenedzerDecyduje(s, z))) { st.aneksy = (st.aneksy ?? []).filter((x) => x.zid !== z.id); if (z.klubId && klauzula(s, z) === "zakaz") aneksHalaPlaza(s, z.id, "zaZgoda", decyzjaAneksuAI(s, z)); } }
   for (const dysc of ["futsal", "plaza"] as Dyscyplina[]) {
     const zg = o.zgody[dysc]; if (!zg) continue;
     if ((zg.status === "udzielona" || zg.status === "cofnieta") && (zg.klubId !== z.klubId || zg.sezon !== sez)) {

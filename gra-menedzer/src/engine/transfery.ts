@@ -1,4 +1,6 @@
 import { ligaKlubuZawodnika } from "./sezon";
+import type { ZapisyUmowy } from "./kontrakty/zapisy";
+import { opisZapisow, ustawZapisy, zapisyOczekiwane } from "./kontrakty/zapisy";
 import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { rozmowaKontraktowa, type DaneKontraktu, type ScenaKontraktu } from "./generatorRozmow/kontrakty";
 import { zakazTransferow } from "./wydzialGier";
@@ -31,7 +33,7 @@ import { cenaKlubuAI, progKontryAI, progZawodnika, rundyKlubuAI, rundyZawodnika,
 export type EtapNeg = "klub" | "zawodnik" | "medyczne" | "rejestracja" | "zakonczona" | "zerwana";
 export type Rola = "kluczowy" | "rotacja" | "rezerwowy" | "perspektywa";
 export const ROLA_NAZWA: Record<Rola, string> = { kluczowy: "kluczowy zawodnik", rotacja: "rotacja w składzie", rezerwowy: "zmiennik", perspektywa: "perspektywiczny młody" };
-export interface WarunkiKontraktu { pensja: number; lata: number; premia: number; bonusGol: number; bonusMecz: number; klauzula: number; rola: Rola;
+export interface WarunkiKontraktu extends ZapisyUmowy { pensja: number; lata: number; premia: number; bonusGol: number; bonusMecz: number; klauzula: number; rola: Rola;
   /** lista 2 #127: umowa „za mecz” (IV liga i niżej) — stawka za każdy rozegrany mecz zamiast pensji (pensja = 0) */ zaMecz?: number;
   /** poprawkiGracza: jednostronna opcja przedłużenia o rok dla klubu (przedłużenia umów zawodowych) */ opcja?: boolean }
 export interface Negocjacja {
@@ -52,7 +54,7 @@ function rozmowaNeg(s: StanGry, n: Negocjacja, ikona: string, sc: ScenaKontraktu
   const t = rozmowaKontraktowa(s, sc, { ...d, sluchacz: "menedzer" });
   n.dziennik.push(`${ikona} ${t}`); if (doSkrzynki) wiad(s, `${ikona} ${t}`);
 }
-const warunkiTxt = (s: StanGry, w: WarunkiKontraktu) => `${zlMies(s, w.pensja)}, ${odm(w.lata, "sezon", "sezony", "sezonów")}, premia za podpis ${zl(w.premia)}${w.bonusGol ? `, ${zl(w.bonusGol)} za gola` : ""}${w.bonusMecz ? `, ${zl(w.bonusMecz)} za mecz` : ""}${w.klauzula ? `, klauzula ${zl(w.klauzula)}` : ""}, rola: ${ROLA_NAZWA[w.rola]}`;
+const warunkiTxt = (s: StanGry, w: WarunkiKontraktu) => `${zlMies(s, w.pensja)}, ${odm(w.lata, "sezon", "sezony", "sezonów")}, premia za podpis ${zl(w.premia)}${w.bonusGol ? `, ${zl(w.bonusGol)} za gola` : ""}${w.bonusMecz ? `, ${zl(w.bonusMecz)} za mecz` : ""}${w.klauzula ? `, klauzula ${zl(w.klauzula)}` : ""}, rola: ${ROLA_NAZWA[w.rola]}${opisZapisow(w).length ? `; ${opisZapisow(w).join(", ")}` : ""}`;
 const faktyNeg = (s: StanGry, z: Zawodnik, w: WarunkiKontraktu): DaneKontraktu => ({ z, pensja: w.pensja, lata: w.lata, premia: w.premia, klauzula: w.klauzula || undefined, warunki: warunkiTxt(s, w), agent: z.agent, mowiAgent: !!z.agent });
 const wiad = (s: StanGry, t: string) => { s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t }); przytnijSkrzynke(s); };
 const nazwa = (s: StanGry, z: Zawodnik) => `${imieINazwisko(z)}`;
@@ -131,6 +133,7 @@ export function zadaniaKontraktowe(s: StanGry, z: Zawodnik, klubId: string = s.m
     bonusGol: moj.poziom <= 4 && (z.poz === "NAP" || z.poz === "POM") ? Math.round(pensja * 0.4 / 50) * 50 : 0,
     bonusMecz: moj.poziom <= 6 ? Math.round(pensja * 0.15 / 10) * 10 : 0,
     klauzula: z.umiej >= 60 && moj.poziom <= 2 ? klauzulaKwota(s, z, moj.poziom) : 0, rola, // rynekTransferowy/wycena
+    ...zapisyOczekiwane(s, z, klubId, pensja), // 2.1.9: zapisy umowy, na których zawodnikowi zależy (hala i plaża, świadczenia, szkoła)
   };
 }
 
@@ -293,6 +296,7 @@ export function przetworzNegocjacje(s: StanGry) {
           if (moj.kasa < p.premia + prow) { n.etap = "zerwana"; n.dziennik.push(`❌ Brak środków na premię za podpis${prow ? " i prowizję agenta" : ""} (${zl(p.premia + prow)}).`); continue; }
           moj.kasa -= p.premia + prow; z.pensja = p.pensja; z.kontraktDo = koniecUmowy(s, p.lata, z.wiek); z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
           ustawUmoweZaMecz(s, z, p.zaMecz); // #127
+          ustawZapisy(s, z, p, moj.id); // 2.1.9: zapisy umowy (hala i plaża, premie, spadek, świadczenia, szkoła)
           z.klauzula = moj.poziom <= 4 ? p.klauzula || undefined : undefined; // amatorzy (V liga i niżej) nie mają klauzul odstępnego
           poPrzedluzeniu(s, z, p); // poprawkiGracza: data umowy, opcja klubu, relacja
           z.morale = Math.min(100, z.morale + (z.wiek <= 23 ? 10 : 7)); z.prosiOTransfer = false; // SIL-006: wcześniej w komentarzu
@@ -328,6 +332,7 @@ export function przetworzNegocjacje(s: StanGry) {
       if (!r.ok) { n.etap = "zerwana"; n.dziennik.push(`❌ Nie udało się sfinalizować: ${r.powod}`); wiad(s, `❌ Transfer ${dopOsoby(z)} nie doszedł do skutku: ${r.powod}`); continue; }
       z.bonusy = { gol: p.bonusGol, mecz: p.bonusMecz };
       ustawUmoweZaMecz(s, z, p.zaMecz); // #127: umowa „za mecz” (albo wyczyszczenie po zwykłej umowie)
+      ustawZapisy(s, z, p, s.mojKlub); // 2.1.9: zapisy umowy
       // Lista 2 #19/#20: opłata za potwierdzenie/zmianę barw w Extranecie wg taryfikatora ZPN (szczebel centralny — PZPN)
       { const mk = s.kluby[s.mojKlub]; const opl = mk.poziom <= 3 ? 500 : mk.poziom <= 5 ? 150 : 50; mk.kasa -= opl; n.dziennik.push(`🖥 Potwierdzenie zawodnika w Extranecie — opłata ${opl} zł (${mk.poziom <= 3 ? "PZPN" : "taryfikator ZPN"}).`); }
       // #17 niepełnoletni: zgoda rodziców/opiekunów prawnych na zmianę klubu (podpis na wniosku w Extranecie)
@@ -370,7 +375,7 @@ export function realizujUmowyWstepne(s: StanGry) {
     z.klubId = null; s.wolni.push(z.id);
     (z as { _umowaWstepna?: boolean })._umowaWstepna = true;
     const r = negocjujTransfer(s, z.id, { kwota: 0, pensja: warunki.pensja, lata: warunki.lata, premia: warunki.premia, klauzula: warunki.klauzula || undefined });
-    if (r.ok) ustawUmoweZaMecz(s, z, warunki.zaMecz); // #127
+    if (r.ok) { ustawUmoweZaMecz(s, z, warunki.zaMecz); ustawZapisy(s, z, warunki, s.mojKlub); } // #127, 2.1.9: zapisy umowy
     wiad(s, r.ok ? `✈️ ${imieINazwisko(z)} dołącza na mocy umowy wstępnej (wolny transfer).` : `⚠ Umowa wstępna ${zZe(narzOsoby(z))} nie doszła do skutku: ${r.powod}`);
   }
 }

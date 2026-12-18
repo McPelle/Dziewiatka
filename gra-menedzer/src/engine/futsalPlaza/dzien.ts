@@ -7,7 +7,8 @@ import { odm } from "../losuj";
 import { losFP, odczytFP, osobaFP, stanFP, terminDzis } from "./stan";
 import { rozgrywki } from "./rozgrywki";
 import { ligaFP, symulujMecz, tabelaFP } from "./liga";
-import { NAZWA_DYSC, poprosOZgode, sekcjaFutsalu, sezonDaty, uprawnienie, zgodyDnia } from "./zgoda";
+import { NAZWA_DYSC, klauzula, poprosOAneks, poprosOZgode, sekcjaFutsalu, sezonDaty, uprawnienie, zgodyDnia } from "./zgoda";
+import { prefHalaPlaza } from "../kontrakty/zapisy";
 import { poMeczuRozwoj } from "./rozwoj";
 import { kadryFPDnia } from "./kadry";
 import { tekstFP } from "./rozmowy";
@@ -68,7 +69,11 @@ function ofertyDnia(s: StanGry, z: Zawodnik, o: OsobaFP) {
     const chce = r.szansa(z.wiek <= 24 ? 0.5 : z.wiek >= 33 ? 0.45 : 0.35);
     if (!chce) { o.oferty = o.oferty.filter((x) => x.id !== of.id); return; }
     const u = uprawnienie(s, z, t.dysc, of.druzyna);
-    if (!u.moze && u.potrzebnaZgoda) poprosOZgode(s, z.id, t.dysc);
+    if (!u.moze && u.potrzebnaZgoda) {
+      // 2.1.9: zakaz w umowie — zawodnik, któremu zależy na hali i plaży, prosi o aneks (raz na sezon)
+      if (klauzula(s, z) === "zakaz") { if (prefHalaPlaza(s, z) >= 0.55) poprosOAneks(s, z.id); }
+      else poprosOZgode(s, z.id, t.dysc);
+    }
   }
 }
 

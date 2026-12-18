@@ -12,7 +12,8 @@ menedżer jako klub macierzysty wydaje / odmawia / cofa zgodę).
 - amator — bez zgody; zawodnik z kontraktem — zgoda klubu macierzystego w Extranecie (nie przed 1 lipca); cofnięcie →
   utrata prawa po 7 dniach; brak kontraktu zawodowego w klubie drugiej dyscypliny (gra za zwrot kosztów);
 - zmiana klubu macierzystego wygasza zgodę; ekwiwalent tylko dla klubu macierzystego.
-- Zapis w umowie (dozwolone / za zgodą / zakaz) — model gry (`klauzula`).
+- Zapis w umowie (dozwolone / za zgodą / zakaz) — od 2.1.9 prawdziwy zapis umowy (`kontrakty/zapisy.ts`), ustalany w negocjacjach
+  obu karier i aneksem; umowy sprzed 2.1.9 — dawny zapis z haszu (model gry, `hpKlubuStart`).
 
 ## Piłka plażowa 2026 (uchwała Zarządu PZPN z 19.02.2026 — regulamin rozgrywek piłki plażowej 2026)
 Ekstraklasa (10 drużyn, każdy z każdym, ósemka do finału MP), 1 Liga (2 awansują), Puchar Polski, Mistrzostwa Polski,

@@ -1,4 +1,6 @@
 import { imieINazwisko } from "../engine/odmiana";
+import { EdytorZapisow } from "./umowa/ZapisyUmowy";
+import { opisZapisow } from "../engine/kontrakty/zapisy";
 import { zlMies, naMiesiac, zMiesiecznej, krokMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
@@ -61,7 +63,8 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
       )}
       {aktywna && n.etap === "zawodnik" && w && (czeka || !n.propozycja) && (
         <View style={{ marginTop: 6, backgroundColor: K.karta2, borderRadius: 8, padding: 8 }}>
-          <Text style={[st.maly, { fontWeight: "800" }]}>Oczekiwania: {zlMies(s, w0!.pensja)} · {w0!.lata} sez. · rola: {ROLA_NAZWA[w0!.rola]}</Text>
+          <Text style={[st.maly, { fontWeight: "800" }]}>Oczekiwania: {zlMies(s, w0!.pensja)} · {w0!.lata} sez. · rola: {ROLA_NAZWA[w0!.rola]}{opisZapisow(w0!).length ? ` · ${opisZapisow(w0!).join(" · ")}` : ""}</Text>
+          {n.przedluzenie && z.zapisy ? <Text style={[st.maly, { marginTop: 2 }]}>Obecne zapisy: {opisZapisow(z.zapisy).join(" · ") || "brak"}</Text> : null}
           {n.przedluzenie && <Text style={[st.maly, { marginTop: 2 }]}>Obecna umowa: {zlMies(s, z.pensja)} do {z.kontraktDo}{z.klauzula ? ` · klauzula ${zl(z.klauzula)}` : ""}{z.opcjaKlubu ? " · opcja klubu +1 rok" : ""}</Text>}
           {z.agent && <Text style={[st.maly, { marginTop: 2 }]}>🕴 Prowizja agenta przy tej propozycji: ok. {zl(prowizjaSzac(z, w))} (płaci klub przy podpisie)</Text>}
           {umowaZaMeczDostepna(s) && (
@@ -77,6 +80,7 @@ function Pozycja({ s, n, odswiez }: { s: StanGry; n: Negocjacja; odswiez: () => 
           <Step et="Premia za podpis" v={w.premia} set={(x) => setW({ ...w, premia: x })} krok={Math.max(100, krokP * 4)} />
           <Step et="Premia za gola" v={w.bonusGol} set={(x) => setW({ ...w, bonusGol: x })} krok={Math.max(50, krokP)} />
           <Step et="Premia za występ" v={w.bonusMecz} set={(x) => setW({ ...w, bonusMecz: x })} krok={Math.max(10, Math.round(krokP / 2))} />
+          <EdytorZapisow s={s} w={w} setW={setW} poziom={s.kluby[s.mojKlub]?.poziom ?? 5} wiek={z.wiek} oczek={w0} />
           {(s.kluby[s.mojKlub]?.poziom ?? 9) <= 4 && <Step et="Klauzula odstępnego (0 = brak)" v={w.klauzula} set={(x) => setW({ ...w, klauzula: x })} krok={Math.max(10000, Math.round((w0!.klauzula || 100000) * 0.1 / 10000) * 10000)} />}
           <View style={[st.wiersz, { flexWrap: "wrap", gap: 4, marginTop: 4 }]}>
             {[1, 2, 3, 4, 5].map((l) => <Pressable key={l} onPress={() => setW({ ...w, lata: l })} style={[st.chip, w.lata === l && st.chipAktywny]}><Text style={{ color: w.lata === l ? K.naZlocie : K.tekst, fontSize: 12 }}>{l} sez.</Text></Pressable>)}

@@ -13,7 +13,10 @@ import type { TypKontraktu, WarunkiOferty } from "./typy";
 import { maksLat, mlodziezowiecWKlubie } from "./przepisy";
 import { wplywAgenta } from "./agent";
 import { r10, r100 } from "./stan";
+import { ocenaZapisow, zapisyKlubu } from "./zapisy";
 
+/** Pola zapisów wyzerowane (start oferty nie dziedziczy limitu klubu). */
+const BEZ_ZAPISOW = { premiaAwans: undefined, premiaUtrzymanie: undefined, wystepyProg: undefined, wystepyKwota: undefined, premiaLojalnosc: undefined, obnizkaPoSpadku: undefined, odejsciePoSpadku: undefined, swiadczenia: undefined, szkola: undefined } as const;
 const ROLA_PKT = { kluczowy: 3, rotacja: 2, perspektywa: 2, rezerwowy: 0 } as const;
 
 /** Ocena propozycji `p` wobec oczekiwań `w`: pensja najważniejsza, potem rola, premia, bonusy, długość, odstępne, udział. */
@@ -23,7 +26,8 @@ export function ocenaWarunkow(p: WarunkiKontraktu & { udzial?: number }, w: Waru
   const pensjaEkw = p.zaMecz ? p.zaMecz * (UDZIAL_ROLI[p.rola] ?? 0.5) * 0.92 : p.pensja;
   const baza = Math.max(1, w.pensja);
   return pensjaEkw / baza + rolaPkt * 0.04 + (p.premia - w.premia) / Math.max(1, w.pensja * 20) + (p.bonusGol + p.bonusMecz * 2 - w.bonusGol - w.bonusMecz * 2) / Math.max(1, w.pensja * 4)
-    - Math.abs(p.lata - w.lata) * 0.03 + (p.klauzula > 0 && w.klauzula === 0 ? -0.03 : 0) + ((p.udzial ?? 0) - (w.udzial ?? 0)) * 0.006;
+    - Math.abs(p.lata - w.lata) * 0.03 + (p.klauzula > 0 && w.klauzula === 0 ? -0.03 : 0) + ((p.udzial ?? 0) - (w.udzial ?? 0)) * 0.006
+    + ocenaZapisow(p, w); // 2.1.9: zapisy umowy (hala i plaża, premie, spadek, świadczenia, szkoła) — kontrakty/zapisy.ts
 }
 
 /** Ocena żądań zawodnika `d` przez klub z limitem `max` (to samo równanie, strony zamienione: limit klubu = „propozycja”). */
@@ -36,8 +40,9 @@ export function warunkiKlubu(s: StanGry, z: Zawodnik, klubId: string, typ: TypKo
   const oczek = zadaniaKontraktowe(s, z, klubId);
   const lata = Math.max(1, Math.min(maksLat(z.wiek), oczek.lata));
   if (typ === "amator") {
-    const w: WarunkiOferty = { pensja: 0, lata: 1, premia: 0, bonusGol: 0, bonusMecz: 0, klauzula: 0, rola: oczek.rola };
-    return { start: w, max: { ...w, lata: Math.min(2, maksLat(z.wiek)) } };
+    const zp = zapisyKlubu(s, z, klubId, 0, true, oczek.rola === "kluczowy");
+    const w: WarunkiOferty = { pensja: 0, lata: 1, premia: 0, bonusGol: 0, bonusMecz: 0, klauzula: 0, rola: oczek.rola, ...zp.start };
+    return { start: w, max: { ...w, ...zp.max, lata: Math.min(2, maksLat(z.wiek)) } };
   }
   const ag = wplywAgenta(s, z);
   const mlodz = mlodziezowiecWKlubie(s, z, klubId).liczySie ? 1.08 : 1;
@@ -45,8 +50,10 @@ export function warunkiKlubu(s: StanGry, z: Zawodnik, klubId: string, typ: TypKo
   const pensjaMax = Math.max(typ === "kontraktowy" ? 50 : 300, r10(oczek.pensja * mnMax));
   const klauzula = typ === "zawodowy" && k.poziom <= 3 ? oczek.klauzula || (z.umiej >= 45 ? r100(Math.max(50_000, pensjaMax * 400)) : 0) : 0;
   const max: WarunkiOferty = { pensja: pensjaMax, lata, premia: r100(oczek.premia * mnMax), bonusGol: oczek.bonusGol, bonusMecz: oczek.bonusMecz, klauzula, rola: oczek.rola, udzial: typ === "zawodowy" && z.wiek <= 25 ? 10 : 0 };
+  const zp = zapisyKlubu(s, z, klubId, pensjaMax, false, oczek.rola === "kluczowy"); // 2.1.9: zapisy umowy (start i limit klubu)
+  Object.assign(max, zp.max);
   const f = 0.8 + r.f() * 0.12;
-  const start: WarunkiOferty = { ...max, pensja: r10(pensjaMax * f), premia: r100(max.premia * f), bonusGol: r10(max.bonusGol * 0.8), bonusMecz: r10(max.bonusMecz * 0.8), klauzula: klauzula ? r100(klauzula * 0.75) : 0, udzial: 0 };
+  const start: WarunkiOferty = { ...max, ...BEZ_ZAPISOW, ...zp.start, pensja: r10(pensjaMax * f), premia: r100(max.premia * f), bonusGol: r10(max.bonusGol * 0.8), bonusMecz: r10(max.bonusMecz * 0.8), klauzula: klauzula ? r100(klauzula * 0.75) : 0, udzial: 0 };
   return { start, max };
 }
 

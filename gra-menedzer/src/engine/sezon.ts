@@ -1,4 +1,5 @@
 import { wplywStylu } from "./kreatorMenedzera";
+import { kosztZapisowKolejki, migawkaZapisow, rozliczZapisySezonu } from "./kontrakty/zapisy";
 import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { kronikaSezonu } from "./kronikaSwiata";
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
@@ -1764,6 +1765,7 @@ function tydzien(s: StanGry) {
     uzgodnij(s, "inne", "tydzien-przed-gracz"); wplywyKolejkiGraczaKsiega(s, kolejek, k.poziom === 1 && tvE.has(k.id) ? tvE.get(k.id)! : (PRAWA_TV[k.poziom - 1] ?? 0)); // generatorFinansow (księga: dotacje / partnerzy / właściciel / TV): dotacja, stali partnerzy, dopłata właściciela + prawa TV
     // #127 Niższe ligi (okręgówka i niżej): amatorzy bez stałej pensji — „dieta” za występ w meczu, reszta tylko zwrot kosztów dojazdu
     const zaMecz = k.id === s.mojKlub && k.poziom >= 6;
+    k.kasa -= kosztZapisowKolejki(s, k); // 2.1.9: świadczenia z umów (mieszkanie, samochód, praca u sponsora) i umowy szkoleniowe — razem z pensjami
     k.kasa -= placeWyplacane(s, k); // łatka 1.6: ta sama funkcja, co u klubów AI (diety amatorów; w klasach A–C wspólne widełki szczebla)
     uzgodnij(s, "pensje"); // księga: pensje i diety kadry
     if (zaMecz && s.kolejka === 0 && !(s as { _dietaInfo?: boolean })._dietaInfo && ((s as { _dietaInfo?: boolean })._dietaInfo = true)) wiadomosc(s, "💵 W klubie amatorskim nie ma stałych pensji: zawodnicy dostają „dietę” za mecz, w którym zagrali, a pozostali — zwrot kosztów dojazdu na trening i mecz."); // SIL-070: raz, po 1. kolejce
@@ -2452,7 +2454,9 @@ function uzupelnijLige(s: StanGry, ost: number, ile: number): string[] {
 export function nowySezon(s: StanGry) {
   try { rozliczSezonSedziow(s); } catch { /* generator sędziów nie może zatrzymać zmiany sezonu */ } // kolegium: awanse/spadki sędziów
   try { zapewnijPrzynaleznosc(s); } catch { /* przynależność nie może zatrzymać zmiany sezonu */ } // kluby dodane w trakcie sezonu (klub gracza, rezerwy)
+  const mZap = (() => { try { return migawkaZapisow(s); } catch { return {}; } })(); // 2.1.9: zapisy umów — stan przed awansami i spadkami
   try { nowySezonWlasciwy(s); } finally { wprowadzoneTeraz = new Set(); /* lista jednego przełomu — nie przechodzi do następnego ani do innej gry */ for (const id of Object.keys(s.kluby)) { unikalneNazwiska(s, id); uzupelnijNumery(s, s.kluby[id]); } przytnijDoJednejRundy(s); }
+  try { rozliczZapisySezonu(s, mZap, (zid) => s.karieraZawodnika?.zawodnikId === zid); } catch (e) { console.warn("Zapisy umów po sezonie", e); } // premie za awans/utrzymanie/występy/lojalność, obniżka i klauzula po spadku
   try { realniOdchodzaPoSpadku(s, (z, kl) => zapiszTransfer(s, z, kl, undefined, "rozwiazanie")); } catch { /* łowca N24: prawdziwi zawodowcy nie zostają w IV lidze i niżej po spadku klubu */ }
   try { odrealnijImiennikow(s); } catch { /* siatka: generowani nie są imiennikami prawdziwych osób (osobyGenerowane/straz.ts) */ }
   try { straznikKarier(s); } catch { /* ścieżki klubowe po transferach i naborach lata (generatorKarier/sciezka.ts) */ }

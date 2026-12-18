@@ -5,7 +5,9 @@ import { odczytFP, osobaFPOdczyt } from "./stan";
 import { tabelaFP } from "./liga";
 import { ROZGRYWKI, INNE_ROZGRYWKI, KADRY_FP } from "./rozgrywki";
 import { ZASADY_FP, FUTSAL_MLODZIEZ } from "./przepisy";
-import { NAZWA_DYSC, NAZWA_KLAUZULI, klauzula, sekcjaFutsalu, uprawnienie } from "./zgoda";
+import { NAZWA_DYSC, NAZWA_KLAUZULI, klauzula, sekcjaFutsalu, sezonDaty, uprawnienie } from "./zgoda";
+import { prefHalaPlaza, zapisyZawodnika } from "../kontrakty/zapisy";
+import { dataB, maKontrakt } from "../smaczkiB/stan";
 import { ocenaDyscypliny } from "./dzien";
 import { NAWYKI, LIMIT_SEZON } from "./rozwoj";
 import type { Dyscyplina } from "./typy";
@@ -34,6 +36,9 @@ export function widokFP(s: StanGry, zid: string) {
     oferty: o?.oferty ?? [], historia: o?.historia ?? [], turnieje: o?.turnieje ?? [], kadry: o?.kadry ?? [],
     boost: o?.boost ?? {}, limitBoost: LIMIT_SEZON,
     wnioski: (st?.wnioski ?? []).filter((w) => w.zid === zid),
+    // 2.1.9: zapis pochodzi z umowy (negocjacje / aneks) albo — umowy sprzed 2.1.9 — z zasad klubu; prośba o aneks; jak bardzo zależy zawodnikowi
+    zapisZUmowy: !!zapisyZawodnika(z)?.halaPlaza, aneksCzeka: (st?.aneksy ?? []).some((a) => a.zid === zid), aneksWSezonie: o?.aneks === sezonDaty(dataB(s)),
+    zalezy: prefHalaPlaza(s, z) >= 0.6, maKontrakt: maKontrakt(z),
     katalog: { mlodziez: FUTSAL_MLODZIEZ, rozgrywki: ROZGRYWKI.map((r) => ({ nazwa: r.nazwa, dysc: NAZWA_DYSC[r.dysc], opis: r.opis })), inne: INNE_ROZGRYWKI, kadry: KADRY_FP },
     zasady: zasadyFPDoUI(),
   };

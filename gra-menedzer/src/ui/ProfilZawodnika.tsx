@@ -1,4 +1,5 @@
 import { NagrodyZawodnika } from "./Trofea";
+import { KartaZapisow } from "./umowa/ZapisyUmowy";
 import { bilansSezonu } from "../engine/sezonZawodnika";
 import { ZycieIHala } from "./smaczki/PanelZycia"; // 2.0.6: „Życie” (A+B) i „Hala i plaża” — te same panele co w karierze zawodnika
 import { RozglosZawodnika } from "./rozglos/PanelRozglosu"; // 2.0.4: kadra, media, sponsor — te same panele co w karierze zawodnika
@@ -479,6 +480,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   />
                 )}
                 {z.klauzula ? <Wiersz etyk="Klauzula wykupu" wart={zl(z.klauzula)} kolor={K.akcent} /> : null}
+                <KartaZapisow s={s} z={z} Wiersz={Wiersz} />
                 {z.macierzysty && (
                   <Wiersz
                     etyk="Wypożyczenie"

@@ -127,6 +127,12 @@
 //     iPhone ×2 i Android ×4 CPU): łączenie shaderów po jednym w osobnych zadaniach (stabilnosc/kompilacja), sceny żywe rysują
 //     pierwszą klatkę po kompilacji w tle, pasek nagłówka nie rysuje w trakcie pracy GPU portretów/herbów, stałe materiały
 //     herbów-odznak, portrety bez kompilacji całej sceny w tle; bramka scen liczy konteksty WebGL żywe naraz.
+// 53. Łatka 2.1.9 — błędy z iPhone'a i kontrakty („219Bledy”): jeden pomocnik wyboru pliku (ui/wyborPliku: input podpięty do
+//     dokumentu, change + cancel + powrót fokusu, sprzątanie) w skanerze twarzy, zdjęciach i własnym herbie; OVR wszędzie obcinany
+//     (ui/format: ovrTxt/ovrInt — jak karta OcenaOVR, bez Math.round(…umiej/ovr…) w src/ui); mecze juniorów w profilu
+//     (engine/sezonZawodnika — te same źródła co kalendarz kariery zawodnika); zapisy umowy (kontrakty/zapisy: hala i plaża,
+//     premie za awans/utrzymanie/występy/lojalność, spadek, świadczenia, szkoła) tą samą logiką w negocjacjach menedżera
+//     i zawodnika, w karcie umowy obu karier i w zgodach na halę i plażę; balans wyników dominatora IV ligi (bez seryjnych 10:0).
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -2006,6 +2012,71 @@ async function sekcja218Plynnosc() {
   ok(obejscia.length === 0, `kompilacja całej sceny nie w pętli klatek${obejscia.length ? ": " + obejscia.map((f) => path.basename(f)).join(", ") : ""}`);
 }
 
+// ——— 53. łatka 2.1.9: wybór pliku (iOS), OVR obcinany, mecze juniorów, zapisy umów w obu karierach, balans wyników ———
+async function sekcja219Bledy() {
+  console.log("\n53. Łatka 2.1.9 — wybór pliku (iPhone), OVR, mecze juniorów, zapisy umów (hala i plaża) w obu karierach, balans wyników");
+  // A) jeden pomocnik wyboru pliku, podpięty do dokumentu, w trzech miejscach
+  const wp = czytaj("src/ui/wyborPliku.ts");
+  ok(/document\.body\.appendChild\(i\)/.test(wp) && /addEventListener\("cancel"/.test(wp) && /addEventListener\("focus"/.test(wp) && /i\.remove\(\)/.test(wp) && !/display: "none"/.test(wp),
+    "ui/wyborPliku: input dołączony do document.body (ukryty, nie display:none), change + cancel + powrót fokusu, sprzątanie po wyborze");
+  const miejsca = ["src/ui/skaner/detektor.ts", "src/ui/zdjecie.ts", "src/ui/herbWlasny/PanelHerbuWlasnego.tsx"];
+  ok(miejsca.every((f) => /wybierzPlikWeb\(/.test(czytaj(f)) && !/createElement\("input"\)/.test(czytaj(f))), "skaner twarzy, zdjęcia i własny herb: ten sam pomocnik (bez własnych odłączonych inputów)");
+  ok(/capture: aparat \? "user"/.test(czytaj("src/ui/skaner/detektor.ts")), "selfie: capture=\"user\" (przedni aparat)");
+  ok(/const wybierz = async \(rodzaj: "przod" \| "bok", aparat: boolean\) => \{\s*const f = await wybierzPlik\(aparat\)/.test(czytaj("src/ui/skaner/SkanerTwarzy.tsx")), "skaner: wybór pliku wołany przed pierwszym await (gest użytkownika — iOS)");
+  // B) OVR obcinany w całym UI
+  const ovrRound = pliki(path.join(GRA, "src/ui")).filter((f) => /\.tsx?$/.test(f) && /Math\.round\(\s*[\w.?]*\b(umiej|ovr|potencjal)\b[\w.?]*\s*\)/.test(fs.readFileSync(f, "utf8")));
+  ok(!ovrRound.length, `OVR/umiejętności/potencjał w UI obcinane (ovrTxt/ovrInt), bez Math.round(…)${ovrRound.length ? ": " + ovrRound.map((f) => path.relative(GRA, f)).join(", ") : ""}`);
+  ok(/ovrTxt\(p\.ovr\)/.test(czytaj("src/ui/zawodnik/belkiZakladek.ts")) && /export function ovrInt[\s\S]{0,80}Math\.floor/.test(czytaj("src/ui/format.ts")), "belka kariery zawodnika i karta: ta sama zasada (obcinanie)");
+  // C) mecze juniorów w profilu
+  ok(/bilansSezonu\(s, z\)/.test(czytaj("src/ui/ProfilZawodnika.tsx")) && /juniorzyWSezonie/.test(czytaj("src/engine/sezonZawodnika.ts")), "profil: mecze/gole/asysty sezonu = seniorzy + liga juniorów (engine/sezonZawodnika)");
+  {
+    const { bilansSezonu } = await import("../../src/engine/sezonZawodnika");
+    ustawZiarno(2191); const s = nowaGra("Parytet 219", SCIEZKI.find((x) => x.id === "krakow-i")!);
+    const z = Object.values(s.zawodnicy).find((x) => x.klubId && x.wiek >= 20)!; z.mecze = 0; z.gole = 0; z.asysty = 0;
+    z.jun = { sezon: s.sezon, kat: "U-17" as never, m: 12, g: 3, a: 2, oc: 80, wyr: 0 };
+    const b = bilansSezonu(s, z); z.jun.sezon = s.sezon - 1; const b2 = bilansSezonu(s, z);
+    ok(b.mecze === 12 && b.gole === 3 && b2.mecze === 0, "12 meczów w lidze juniorów U-17 → profil pokazuje 12 (stary sezon juniorów się nie liczy)");
+  }
+  // E) zapisy umów — jedna logika w obu karierach
+  {
+    const zp = await import("../../src/engine/kontrakty/zapisy");
+    const { klauzula } = await import("../../src/engine/futsalPlaza/zgoda");
+    const { zastosujKontrakt, warunkiKlubu, ocenaWarunkow } = await import("../../src/engine/kontrakty");
+    const tr = await import("../../src/engine/transfery");
+    const { rng } = await import("../../src/engine/generatorWydarzen/los");
+    ok(/zapisyZawodnika\(z\)\?\.halaPlaza \?\? hpKlubuStart/.test(czytaj("src/engine/futsalPlaza/zgoda.ts")), "hala i plaża: zapis czytany z umowy; umowy sprzed 2.1.9 — dotychczasowa wartość domyślna");
+    ok(/ustawZapisy\(/.test(czytaj("src/engine/kontrakty/oferty.ts")) && (czytaj("src/engine/transfery.ts").match(/ustawZapisy\(/g) ?? []).length >= 3, "zapisy zapisywane przy podpisie w obu karierach (kontrakty/oferty: zastosujKontrakt; transfery: przedłużenie, rejestracja, umowa wstępna)");
+    ok(/ocenaZapisow\(p, w\)/.test(czytaj("src/engine/kontrakty/warunki.ts")) && /zapisyOczekiwane\(/.test(czytaj("src/engine/transfery.ts")) && /zapisyKlubu\(/.test(czytaj("src/engine/kontrakty/warunki.ts")), "ocena ofert z zapisami: ta sama funkcja (ocenaWarunkow + ocenaZapisow) u menedżera i zawodnika");
+    ok(/EdytorZapisow/.test(czytaj("src/ui/NegocjacjePanel.tsx")) && /EdytorZapisow/.test(czytaj("src/ui/zawodnik/KontraktZawodnika.tsx")) && /KartaZapisow/.test(czytaj("src/ui/ProfilZawodnika.tsx")) && /KartaZapisow/.test(czytaj("src/ui/zawodnik/KontraktZawodnika.tsx")), "negocjacje i karta umowy: ten sam komponent zapisów (ui/umowa/ZapisyUmowy) w obu karierach");
+    ok(/rozliczZapisySezonu\(/.test(czytaj("src/engine/sezon.ts")) && /kosztZapisowKolejki\(/.test(czytaj("src/engine/sezon.ts")), "premie i skutki spadku po sezonie oraz koszt świadczeń co kolejkę — w silniku świata (oba tryby)");
+    const swiat = () => { ustawZiarno(2192); const s = nowaGra("Parytet 219", SCIEZKI.find((x) => x.id === "krakow-i")!); const l = s.ligi[3]; const k = s.kluby[l.kluby[2]]; const z = k.zawodnicy.map((id) => s.zawodnicy[id]).find((x) => x.wiek >= 21 && x.wiek <= 28)!; return { s, k, z }; };
+    // stary zapis gry: brak z.zapisy → ta sama klauzula co przed 2.1.9 (hasz)
+    { const { s, z } = swiat(); z.kontraktTyp = "zawodowy"; delete z.zapisy; ok(klauzula(s, z) === zp.hpKlubuStart(s, z, z.klubId!), "migracja: umowa bez zapisu → klauzula jak dawniej (bez zmiany zachowania)"); }
+    // ta sama umowa przez ścieżkę zawodnika (zastosujKontrakt) i menedżera (przedłużenie) → identyczne zapisy i klauzula
+    const w = { pensja: 500, lata: 2, premia: 0, bonusGol: 0, bonusMecz: 0, klauzula: 0, rola: "rotacja" as const, halaPlaza: "dozwolone" as const, premiaAwans: 1500, obnizkaPoSpadku: 25, swiadczenia: ["mieszkanie" as const] };
+    const a = (() => { const { s, k, z } = swiat(); zastosujKontrakt(s, z, "zawodowy", { ...w }, k); return JSON.stringify([z.zapisy, klauzula(s, z)]); })();
+    const b = (() => { const { s, k, z } = swiat(); s.mojKlub = k.id; z.kontraktTyp = "zawodowy"; k.kasa = 1e7; const e = tr.zlozPrzedluzenie(s, z.id); const n = (s.negocjacje ?? []).find((x) => x.zawodnikId === z.id);
+      if (e || !n) return `błąd: ${e}`; n.etap = "zawodnik"; n.zadania = { ...w }; n.propozycja = undefined; tr.zaproponujKontrakt(s, n.id, { ...w, pensja: 5000 }); n.odpowiedz = 0; tr.przetworzNegocjacje(s); return JSON.stringify([z.zapisy, klauzula(s, z)]); })();
+    ok(a === b && /dozwolone/.test(a), `ta sama umowa w karierze zawodnika i menedżera → te same zapisy i zapis o hali i plaży (${a.slice(0, 90)}…)`);
+    // ocena: obniżenie zapisu o hali poniżej oczekiwań i brak oczekiwanego świadczenia obniżają ocenę oferty (oba tryby — jedna funkcja)
+    { const oczek = { ...w, swiadczenia: ["mieszkanie" as const], wagaHP: 0.06 }; const gorsza = { ...w, halaPlaza: "zakaz" as const, swiadczenia: undefined };
+      ok(ocenaWarunkow(gorsza, oczek) < ocenaWarunkow(w, oczek) - 0.2, "zakaz zamiast oczekiwanej gry i brak mieszkania obniżają ocenę oferty (żądanie / ustępstwo)"); }
+    { const { s, k, z } = swiat(); const r1 = warunkiKlubu(s, z, k.id, "zawodowy", rng("p219")); ok(!!r1.start.halaPlaza && !!r1.max.halaPlaza, "oferta klubu (kariera zawodnika) ma zapis o hali i plaży i limit ustępstw"); }
+    // po sezonie: spadek → obniżka pensji, awans → premia z kasy klubu
+    { const { s, k, z } = swiat(); zastosujKontrakt(s, z, "zawodowy", { ...w }, k); const m = zp.migawkaZapisow(s); const kasa = k.kasa, pensja = z.pensja;
+      k.poziom += 1; zp.rozliczZapisySezonu(s, m, () => false); ok(z.pensja < pensja && !!z.zapisy, `spadek: pensja niższa o ${w.obnizkaPoSpadku}% (zapis w umowie)`);
+      const m2 = zp.migawkaZapisow(s); k.poziom -= 1; const kasa2 = k.kasa; zp.rozliczZapisySezonu(s, m2, () => false); ok(k.kasa <= kasa2 - 1500 && kasa >= kasa2, "awans: premia z umowy wypłacona z kasy klubu");
+      ok(zp.kosztZapisowKolejki(s, k) > 0, "świadczenie (mieszkanie) to koszt klubu co kolejkę"); }
+  }
+  // D) balans wyników — dominator IV ligi (mecz tła, z raportem i na żywo)
+  {
+    const { spawnSync } = await import("node:child_process");
+    const r = spawnSync("npx", ["tsx", "scripts/latka219/wyniki-dominatora.ts", "--plus", "25", "--ziarna", "2026,7", "--prog"], { cwd: GRA, encoding: "utf8", timeout: 600000 });
+    const lin = (r.stdout ?? "").trim().split("\n").filter((x) => x.startsWith("+")); for (const x of lin) console.log("   " + x.slice(0, 160));
+    ok(r.status === 0 && lin.length === 3, "dominator IV ligi (+25 OVR): wygrywa zwykle 2–5 bramkami, 8+ rzadko, bez seryjnych dwucyfrowych wyników");
+  }
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -2014,7 +2085,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [53, sekcja219Bledy]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
