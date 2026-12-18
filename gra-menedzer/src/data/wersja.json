@@ -1,7 +1,7 @@
 {
   "numer": "2.1.9",
   "data": "18.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Kariera zawodnika wygląda teraz tak samo jak kariera menedżera: ten sam nagłówek z herbem klubu, rozgrywkami i kolejką, to samo dolne menu i ta sama lista meczów (z Twoją notą przy każdym meczu).",
     "Zapis w karierze zawodnika działa jak u menedżera: w „Więcej” są „Szybki zapis” i „Zapisz jako…” (slot, nowy zapis, plik), a po zapisie pojawia się zielony pasek.",
@@ -15,6 +15,22 @@
     "Premie z umów klub wypłaca po sezonie, a świadczenia są kosztem klubu co kolejkę — w obu karierach tak samo."
   ],
   "historia": [
+    {
+      "numer": "2.1.9",
+      "data": "18.12.2026",
+      "coNowego": [
+        "Kariera zawodnika wygląda teraz tak samo jak kariera menedżera: ten sam nagłówek z herbem klubu, rozgrywkami i kolejką, to samo dolne menu i ta sama lista meczów (z Twoją notą przy każdym meczu).",
+        "Zapis w karierze zawodnika działa jak u menedżera: w „Więcej” są „Szybki zapis” i „Zapisz jako…” (slot, nowy zapis, plik), a po zapisie pojawia się zielony pasek.",
+        "Komunikaty i pytania w całej grze wyświetlają się w oknie gry zamiast w systemowym okienku przeglądarki.",
+        "Skaner twarzy na iPhonie działa: po „Zrób selfie” albo „Wybierz zdjęcie” zdjęcie wraca do gry (także w aplikacji z ekranu głównego). To samo przy wgrywaniu herbu i zdjęć.",
+        "OVR wszędzie liczony tak samo jak na karcie zawodnika (24,7 to 24) — belka kariery i karta pokazują tę samą liczbę.",
+        "Profil zawodnika liczy też mecze, gole i asysty w lidze juniorów w tym sezonie (koniec z „Mecze 0” po 12 meczach w U-17).",
+        "Umowy mają zapis o hali i plaży (gra dozwolona, za zgodą klubu albo zakaz) — ustalasz go w negocjacjach jako menedżer i jako zawodnik; przy zakazie zawodnik może poprosić o aneks.",
+        "Każda zgoda albo odmowa na halę i plażę ma skutki: zawodnik, któremu na tym zależy, traci po odmowie morale i zaufanie do trenera.",
+        "Nowe zapisy w umowach: premia za awans, za utrzymanie, za liczbę występów, premia lojalnościowa, niższa pensja po spadku, odejście po spadku bez odstępnego, mieszkanie, samochód, praca u sponsora i umowa szkoleniowa dla juniorów.",
+        "Premie z umów klub wypłaca po sezonie, a świadczenia są kosztem klubu co kolejkę — w obu karierach tak samo."
+      ]
+    },
     {
       "numer": "2.1.8",
       "data": "18.12.2026",
