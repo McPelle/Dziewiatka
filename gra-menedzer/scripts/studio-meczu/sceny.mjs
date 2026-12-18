@@ -29,7 +29,7 @@ const PROFILE = {
 const LICZNIK = () => {
   window.__gl = { konteksty: 0, rys: 0, troj: 0, klatki: [] };
   const opakuj = (g) => {
-    if (!g || g.__dz) return g; g.__dz = true; window.__gl.konteksty++;
+    if (!g || g.__dz) return g; g.__dz = true; window.__gl.konteksty++; (window.__gl.lista ||= []).push(g);
     const tr = (mode, n, inst = 1) => (mode === 4 ? n / 3 : mode === 5 || mode === 6 ? Math.max(0, n - 2) : 0) * inst;
     const dA = g.drawArrays.bind(g), dE = g.drawElements.bind(g);
     g.drawArrays = (m, f, c) => { window.__gl.rys++; window.__gl.troj += tr(m, c); return dA(m, f, c); };
@@ -74,9 +74,9 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
     const pliki = []; for (let i = 0; i < 3; i++) { const f = `${prof}_${uj}_${godz}_${i}.png`; await p.screenshot({ path: path.join(WY, f) }); pliki.push(f); await p.waitForTimeout(2500); }
     const kl = await mierzKlatki(p);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); const kl4 = await mierzKlatki(p, 45); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
-    const gl = await p.evaluate(() => { const k = window.__gl.klatki.slice(-60); const sr = (i) => Math.round(k.reduce((a, x) => a + x[i], 0) / Math.max(1, k.length)); return { konteksty: window.__gl.konteksty, rysowan: sr(0), trojkatow: sr(1), pamiecMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, diag: document.querySelector("[data-ujecie]")?.dataset.diag }; });
+    const gl = await p.evaluate(() => { const k = window.__gl.klatki.slice(-60); const sr = (i) => Math.round(k.reduce((a, x) => a + x[i], 0) / Math.max(1, k.length)); return { konteksty: window.__gl.konteksty, zywe: (window.__gl.lista || []).filter((g) => { try { return !g.isContextLost(); } catch { return false; } }).length, rysowan: sr(0), trojkatow: sr(1), pamiecMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null, diag: document.querySelector("[data-ujecie]")?.dataset.diag }; });
     const s = { uj, godz, gotowe, pliki, klatki: kl, klatkiCPUx4: kl4, ...gl };
-    sceny.push(s); console.log(prof, uj, godz, JSON.stringify({ ...kl, cpu4: kl4, rys: gl.rysowan, troj: gl.trojkatow, ctx: gl.konteksty, mb: gl.pamiecMB }));
+    sceny.push(s); console.log(prof, uj, godz, JSON.stringify({ ...kl, cpu4: kl4, rys: gl.rysowan, troj: gl.trojkatow, ctx: gl.konteksty, zywe: gl.zywe, mb: gl.pamiecMB }));
     if (gl.rysowan > PROGI.rysowan) wynik.porazki.push(`${prof}/${uj}: ${gl.rysowan} wywołań rysowania na klatkę > ${PROGI.rysowan}`);
     if (gl.trojkatow > PROGI.trojkatow) wynik.porazki.push(`${prof}/${uj}: ${gl.trojkatow} trójkątów > ${PROGI.trojkatow}`);
     if (gl.pamiecMB && gl.pamiecMB > PROGI.pamiecMB) wynik.porazki.push(`${prof}/${uj}: pamięć JS ${gl.pamiecMB} MB > ${PROGI.pamiecMB}`);
@@ -87,8 +87,13 @@ for (const [prof, opcje] of Object.entries(PROFILE)) {
   const utrata = await p.evaluate(async () => { const c = document.querySelector("[data-ujecie] canvas"); const g = c?.getContext("webgl2") || c?.getContext("webgl"); const ext = g?.getExtension("WEBGL_lose_context"); if (!ext) return { test: "brak" }; ext.loseContext(); await new Promise((r) => setTimeout(r, 1500)); return { test: "ok", menu: /Kontynuuj|Nowa kariera/.test(document.body.innerText) }; });
   wynik.profile[prof].utrataKontekstu = { ...utrata, noweBledy: bledy.length - przed };
   if (utrata.test === "ok" && (!utrata.menu || bledy.length > przed)) wynik.porazki.push(`${prof}: po utracie kontekstu WebGL menu nie działa albo są błędy`);
+  // Liczy się to, ile kontekstów żyje NARAZ (limit iOS/Android): scena tła + portrety ≤ 3. Łącznie utworzonych dopuszczamy
+  // o jeden więcej — wspólny renderer obrazów 3D (herby-odznaki, trofea) rysuje i sam się zwalnia po 2,5 s (2.1.8: na iPhonie
+  // w menu powstaje go 1, żywy jest wtedy już tylko 1 kontekst). Próba WebGL (sondaWebgl) jest oddawana od razu.
   const maxCtx = Math.max(0, ...sceny.map((s) => s.konteksty));
-  if (maxCtx > PROGI.kontekstow + 1) wynik.porazki.push(`${prof}: utworzono ${maxCtx} kontekstów WebGL (scena tła + portrety ≤ ${PROGI.kontekstow + 1})`);
+  const maxZywe = Math.max(0, ...sceny.map((s) => s.zywe ?? s.konteksty));
+  if (maxZywe > PROGI.kontekstow + 1) wynik.porazki.push(`${prof}: naraz żyje ${maxZywe} kontekstów WebGL (scena tła + portrety ≤ ${PROGI.kontekstow + 1})`);
+  if (maxCtx > PROGI.kontekstow + 2) wynik.porazki.push(`${prof}: utworzono ${maxCtx} kontekstów WebGL (≤ ${PROGI.kontekstow + 2}: scena, portrety i samozwalniający się renderer obrazów)`);
   if (bledy.length) wynik.porazki.push(`${prof}: błędy strony: ${bledy[0]}`);
   await p.evaluate(() => { localStorage.removeItem("dz_ujecie"); localStorage.removeItem("dz_test_godz"); });
   await ctx.close();
