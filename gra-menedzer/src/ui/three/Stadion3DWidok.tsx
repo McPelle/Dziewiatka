@@ -13,14 +13,13 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import type { Klub, StanGry } from "../../engine/types";
 import { swiatla, uproscMaterialy, wysokoscKameryOrbity, zbudujStadion } from "./stadion3d";
-import { zwolnijWidok } from "./sprzatanie";
-import { kluczKadruSceny, odczytajKadr, zapiszKadrSceny } from "../leniwe/kadrTla"; // P9: prerender stadionu (kadr do następnego wejścia)
+import { kluczKadruSceny } from "../leniwe/kadrTla"; // P9: prerender stadionu (kadr do następnego wejścia) — od P16 przez fabrykę scen
 import { kompilujWTle } from "../stabilnosc/kompilacja";
 import { uruchomZwiedzanie, type ApiZwiedzania } from "./zwiedzanie";
 import { oznaczLampy } from "./zwiedzanie/pora";
 import { NakladkaZwiedzania, UjeciaZwiedzania } from "./zwiedzanie/PanelZwiedzania";
 import { stworzDucha, type DuchTrybuny } from "./duchTrybuny";
-import { podepnijDiagnostyke } from "./renderer/utworzRenderer";
+import { startujScene } from "./renderer/scenaZywa";
 
 /** Obrys trybuny ze sceny 3D (prostokąt osiowy) — do walidacji położenia nowej trybuny w projekcie. */
 export interface ObrysSceny { cx: number; cz: number; dl: number; gl: number; rot: number; nazwa: string }
@@ -76,13 +75,20 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     if (!el || typeof document === "undefined" || !start) return;
     etap.current = "tworzenie grafiki";
     const lekka = lekkaGrafika();
-    let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: !lekka || !tlo, failIfMajorPerformanceCaveat: false }); } catch (e) { setAwaria("brak WebGL: " + String((e as Error)?.message ?? e).slice(0, 60)); return; } // mały podgląd w zakładce klubu: wygładzanie krawędzi także na telefonie (tani przy ~360×260)
-    podepnijDiagnostyke(renderer, "stadion");
-    let klatki = 0, zEfektami = !lekka, naEkranie = true;
+    // P16 (pkt 3): renderer ze WSPÓLNEJ FABRYKI scen (scenaZywa: diagnostyka, prerender kadru, pauza poza ekranem, bateria).
+    // Poświata (EffectComposer + UnrealBloom) działa tylko na WebGL → tylkoWebGL przy bloomie; tryb lekki — WebGL jak tło menu.
+    // Nasłuchy zwiedzania i ducha trybuny siedzą na RAMCE (el), nie na płótnie — płótno może się podmienić (WebGPU → WebGL).
+    const zBloomem = !lekka;
+    const klKadru = kluczKadruSceny(tlo ? "stadion-tlo" : "stadion", klub.id);
+    let naNowePlotno: ((nowe: HTMLCanvasElement, stare: HTMLCanvasElement) => void) | null = null;
+    return startujScene(el, { nazwa: tlo ? "stadion-tlo" : "stadion", kadr: klKadru, antialias: !lekka || !tlo, failIfMajorPerformanceCaveat: false, tylkoWebGL: zBloomem || lekka,
+      styl: { touchAction: "none" }, naZmianePlotna: (n, st) => naNowePlotno?.(n, st) }, (sz) => {
+    const renderer = sz.renderer; // pośrednik: zawsze bieżący renderer fabryki
+    let klatki = 0, zEfektami = zBloomem, naEkranie = true;
     try { const gl = renderer.getContext(); const dbg = gl.getExtension("WEBGL_debug_renderer_info"); info.current.gpu = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).slice(0, 28) + (renderer.capabilities.isWebGL2 ? " ·GL2" : " ·GL1"); } catch { /* */ }
     const strata = (e: Event) => { e.preventDefault(); setTimeout(() => setProba((p) => p + 1), 800); }; // iPhone wyłączył grafikę → start od nowa
-    renderer.domElement.addEventListener("webglcontextlost", strata);
+    sz.plotno().addEventListener("webglcontextlost", strata);
+    naNowePlotno = (n, st) => { st.removeEventListener("webglcontextlost", strata); n.addEventListener("webglcontextlost", strata); };
     // strażnik startu liczy WYŁĄCZNIE czas, gdy podgląd jest na ekranie: w karcie klubu stadion leży nisko na liście, a pętla
     // nie rysuje poza ekranem — dawniej po 30 s przewijania gra uznawała 3D za zepsute i pokazywała rysunek tła menu (płaska
     // murawa, jedna postać, bez trybun) zamiast stadionu klubu
@@ -93,11 +99,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tlo ? (lekka ? 1 : 1.5) : lekka ? 1.5 : 2)); // lekka (iPhone, średni Android): 1,5× — ~45% mniej pikseli przy prawie tej samej ostrości // podgląd klubu: ostry obraz na ekranach Retina (dawniej 1× → poszarpane piksele) renderer.setSize(W(), H());
     renderer.shadowMap.enabled = !tlo && !lekka; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
     if (tlo) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-    Object.assign(renderer.domElement.style, { width: "100%", height: "100%", display: "block", touchAction: "none" });
-    el.appendChild(renderer.domElement);
-    // P9: do pierwszej klatki w ramce widać ostatni kadr tego stadionu (prerender), zamiast pustego tła
-    const klKadru = kluczKadruSceny(tlo ? "stadion-tlo" : "stadion", klub.id), kadr = odczytajKadr(klKadru);
-    if (kadr) Object.assign(el.style, { backgroundImage: `url("${kadr}")`, backgroundSize: "cover", backgroundPosition: "center" });
+    // P9: do pierwszej klatki w ramce widać ostatni kadr tego stadionu (prerender) — fabryka (opcja kadr): tło ramki, przenikanie, zapis
     const stan = s ?? swiat ?? null;
     const war = warunkiWidokuStadionu(stan, klub, { noc }); // pora roku i aura z daty gry + generatora pogody (nie z zegara telefonu)
     const jestNoc = war.noc, jestWieczor = war.wieczor;
@@ -105,7 +107,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     const swiatlaS = swiatla(scena, jestNoc, false, lekka, jestWieczor);
     etap.current = "budowa stadionu";
     let stad: ReturnType<typeof zbudujStadion>;
-    try { stad = zbudujStadion(stan, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: war.snieg, deszcz: war.deszcz, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka: lekka || !!tlo, budowy: s?.budowy, miniMiasto: !tlo && !lekka && !!s }); } catch (e) { clearInterval(straznik); renderer.dispose(); renderer.domElement.remove(); setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
+    try { stad = zbudujStadion(stan, klub, { noc: jestNoc, wieczor: jestWieczor, snieg: war.snieg, deszcz: war.deszcz, widzowie: tlo ? klub.pojemnosc * 0.5 : 0, lekka: lekka || !!tlo, budowy: s?.budowy, miniMiasto: !tlo && !lekka && !!s }); } catch (e) { clearInterval(straznik); sz.zwolnij(); setAwaria("budowa sceny: " + String((e as Error)?.message ?? e).slice(0, 60)); return; }
     if (!tlo) (window as any).__dzStadionInfo = { klub: klub.nazwa, poj: klub.pojemnosc, trybuny: stad.obrysy?.length ?? 0, maxWys: +(stad.obrysy ?? []).reduce((m, o) => Math.max(m, o.max.y), 0).toFixed(1) }; // studio grafiki (macierzStadionow.mjs): czy są trybuny
     oznaczLampy(stad.grupa); // przed uproszczeniem materiałów — przełączanie pory dnia w zwiedzaniu
     if (lekka) { uproscMaterialy(stad.grupa); renderer.shadowMap.enabled = false; }
@@ -121,11 +123,11 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     const rozmiar = Math.max(70 + Math.sqrt(klub.pojemnosc) * 0.9, d0 ? Math.max(Math.abs(d0.cz) + Math.max(d0.gl, d0.dl) / 2 + 8, (Math.max(Math.abs(d0.cx) + Math.max(d0.gl, d0.dl) / 2, 60) + 8) / 1.2) * 2.2 : 0); // ujęcie „z lotu ptaka” na wys. 1,25·r przy polu widzenia 40°
     let kat = 0.6, tiltX = 0, tiltY = 0; const wys = tlo ? 0.45 : 0.6;
     // podgląd (nie tło menu): zwiedzanie — gesty, przybliżanie, ujęcia, spacer, pora dnia (zwiedzanie/)
-    const zw = tlo ? null : uruchomZwiedzanie({ cam, el: renderer.domElement, scena, stad, swiatla: swiatlaS, klub, s: stan, lekka, cienie: renderer.shadowMap.enabled, rozmiar,
+    const zw = tlo ? null : uruchomZwiedzanie({ cam, el, scena, stad, swiatla: swiatlaS, klub, s: stan, lekka, cienie: renderer.shadowMap.enabled, rozmiar,
       pora: jestNoc ? "noc" : jestWieczor ? "wieczor" : "dzien", mokro: war.deszcz || war.snieg, snieg: war.snieg, bloom });
     if (zw) { setApi(zw.api); (window as any).__dzZwiedzanie = zw.api; }
     const ray = new THREE.Raycaster(), ziemia = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), pkt = new THREE.Vector3(); let ciagnie: { dx: number; dz: number; id: number } | null = null;
-    const naZiemi = (e: PointerEvent) => { const r = renderer.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam); return ray.ray.intersectPlane(ziemia, pkt) ? pkt : null; };
+    const naZiemi = (e: PointerEvent) => { const r = el.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), cam); return ray.ray.intersectPlane(ziemia, pkt) ? pkt : null; };
     const dDol = (e: PointerEvent) => { const d = duchRef.current; if (!d || !przesunRef.current) return; const q = naZiemi(e); if (!q || !du.trafienie(ray)) return;
       e.stopPropagation(); e.preventDefault(); ciagnie = { dx: d.cx - q.x, dz: d.cz - q.z, id: e.pointerId }; };
     const dRuch = (e: PointerEvent) => { if (!ciagnie || e.pointerId !== ciagnie.id) return; e.stopPropagation(); const q = naZiemi(e); if (q) przesunRef.current?.(q.x + ciagnie.dx, q.z + ciagnie.dz); };
@@ -140,12 +142,13 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     const orient = (e: DeviceOrientationEvent) => { tiltX = Math.max(-1, Math.min(1, (e.gamma ?? 0) / 30)); tiltY = Math.max(-1, Math.min(1, ((e.beta ?? 45) - 45) / 30)); };
     window.addEventListener("deviceorientation", orient);
     const zgoda = () => { const D = (window as any).DeviceOrientationEvent; if (D?.requestPermission) D.requestPermission().catch(() => {}); };
-    if (tlo) renderer.domElement.addEventListener("click", zgoda, { once: true }); // podgląd: bez pytania o czujniki przy pierwszym dotknięciu
+    if (tlo) el.addEventListener("click", zgoda, { once: true }); // podgląd: bez pytania o czujniki przy pierwszym dotknięciu
     let raf = 0, ost = performance.now(), t = 0;
     const petla = () => {
       raf = requestAnimationFrame(petla);
       const n = performance.now();
       if (zw) { if (document.hidden || !naEkranie) { ost = n; return; } if (n - ost < 1000 / (zw.wRuchu() ? fpsMax : 12) - 1.5) return; }
+      if (!sz.czyRysowac(n)) return; // fabryka: pauza w tle / poza ekranem, limit klatek przy oszczędzaniu baterii
       const dt = Math.min(zw ? 0.1 : 0.05, (n - ost) / 1000); ost = n; t += dt;
       if (zw) zw.aktualizuj(dt, t);
       else {
@@ -155,7 +158,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
         cam.lookAt(0, 2, 0);
       }
       stad.aktualizuj(t, tlo ? 0.15 : 0); du.aktualizuj(t);
-      try { if (zEfektami) composer.render(dt); else renderer.render(scena, cam); klatki++; if (klatki === 90) zapiszKadrSceny(renderer.domElement, klKadru); info.current.klatki = klatki; info.current.w = renderer.domElement.width; info.current.h = renderer.domElement.height; if (klatki === 3) etap.current = "OK"; }
+      try { if (zEfektami) { composer.render(dt); sz.poKlatce(); } else sz.klatka(scena, cam); klatki++; info.current.klatki = klatki; info.current.w = renderer.domElement.width; info.current.h = renderer.domElement.height; if (klatki === 3) etap.current = "OK"; }
       catch (e) { info.current.blad = String((e as Error)?.message ?? e).slice(0, 50); if (zEfektami) zEfektami = false; else { cancelAnimationFrame(raf); setAwaria("rysowanie: " + String((e as Error)?.message ?? e).slice(0, 60)); } } // bez poświaty, a gdy i to nie działa — 2D
     };
     let anulowano = false;
@@ -169,14 +172,16 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     window.addEventListener("resize", resize); setTimeout(resize, 60);
     const ro = typeof ResizeObserver !== "undefined" && zw ? new ResizeObserver(() => resize()) : null; ro?.observe(el); // pełny ekran zwiedzania
     return () => {
-      anulowano = true; clearTimeout(tKompilacji); clearInterval(straznik); renderer.domElement.removeEventListener("webglcontextlost", strata);
+      anulowano = true; clearTimeout(tKompilacji); clearInterval(straznik); sz.plotno().removeEventListener("webglcontextlost", strata); naNowePlotno = null;
       cancelAnimationFrame(raf); window.removeEventListener("resize", resize); window.removeEventListener("deviceorientation", orient);
       io?.disconnect(); ro?.disconnect();
       el.removeEventListener("pointerdown", dDol, true); window.removeEventListener("pointermove", dRuch, true); window.removeEventListener("pointerup", dGora, true); window.removeEventListener("pointercancel", dGora, true); du.zwolnij(); duch3d.current = null;
       if ((window as any).__dzScena3D?.scena === scena) (window as any).__dzScena3D = undefined;
       if (zw) { zw.zwolnij(); setApi(null); if ((window as any).__dzZwiedzanie === zw.api) (window as any).__dzZwiedzanie = undefined; }
-      zwolnijWidok(renderer, scena, composer);
+      if (tlo) el.removeEventListener("click", zgoda);
+      sz.zwolnij(scena, composer);
     };
+    }, () => setAwaria("brak WebGL"));
   }, [klub.id, klub.pojemnosc, s?.budowy?.length, noc, tlo, proba, awaria, start, !!(s ?? swiat)]);
   if (awaria) return tlo ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 } as any}><TloStadion /><Text style={{ position: "absolute", left: 6, bottom: 4, color: "rgba(255,255,255,0.55)", fontSize: 9 }}>3D: {awaria}</Text></View> : <View style={{ width: "100%", borderRadius: 10, overflow: "hidden" }}><WidokStadionu klub={klub} oswietlenie={klub.oswietlenie ?? klub.poziom <= 3} budowy={s?.budowy} /></View>; // zapas: plan 2D TEGO stadionu (nigdy obraz tła menu)
   if (tlo) return (
