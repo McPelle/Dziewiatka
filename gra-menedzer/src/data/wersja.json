@@ -1,7 +1,7 @@
 {
   "numer": "2.1.7",
   "data": "18.12.2026",
-  "wydana": false,
+  "wydana": true,
   "coNowego": [
     "Twarze prawdziwych piłkarzy i trenerów są bardziej podobne: kształt twarzy (szczęka, podbródek, długość twarzy, nos, usta, oczy) dopasowany do proporcji ze zdjęcia-wzoru.",
     "Ponad 140 najważniejszych osób — Ekstraklasa, kadra i gwiazdy — sprawdzonych ręcznie: kolor włosów, fryzura, broda, zakola i łysina, karnacja.",
@@ -16,6 +16,23 @@
     "Trener bez pracy i asystenci w sztabie zbierają punkty tak samo; godziny doszkalania z wcześniejszych zapisów zostają zaliczone."
   ],
   "historia": [
+    {
+      "numer": "2.1.7",
+      "data": "18.12.2026",
+      "coNowego": [
+        "Twarze prawdziwych piłkarzy i trenerów są bardziej podobne: kształt twarzy (szczęka, podbródek, długość twarzy, nos, usta, oczy) dopasowany do proporcji ze zdjęcia-wzoru.",
+        "Ponad 140 najważniejszych osób — Ekstraklasa, kadra i gwiazdy — sprawdzonych ręcznie: kolor włosów, fryzura, broda, zakola i łysina, karnacja.",
+        "Trenerzy noszą okulary tylko wtedy, gdy noszą je naprawdę (np. Marek Papszun); łysi trenerzy (np. Mariusz Jop, Niels Frederiksen) wyglądają jak w rzeczywistości.",
+        "Broda i kolor włosów odczytywane trafniej; sprawdzone osoby nie siwieją przedwcześnie.",
+        "130 kolejnych zagranicznych klubów ma prawdziwy herb zamiast zastępczego emblematu (m.in. Galatasaray, Sparta Praga, OGC Nice, Hajduk Split II, Borussia Dortmund II, Darmstadt 98, Fortuna Köln).",
+        "Nowe herby widać w historii kariery, przy transferach i wypożyczeniach, w kadrach reprezentacji i przy sparingach — w każdym trybie gry.",
+        "Nazwy klubów przy wypożyczeniach zawodników zagranicznych bez zbędnych znaków „[[”.",
+        "Licencja trenera jest ważna do 31 grudnia trzeciego roku, jak w Konwencji Trenerskiej PZPN.",
+        "Doszkalanie w punktach: 15 pkt w czasie ważności licencji; pięć form szkoleń — kursokonferencja (5 pkt), konferencja (3), warsztaty (2), konferencja online (2), bezpłatny webinar (1).",
+        "Przedłużenie licencji: UEFA Pro i A bez opłaty, UEFA B 300 zł, UEFA C 150 zł; spóźniony wniosek drożej (Pro 5000, A 2000, B 900, C 450 zł).",
+        "Trener bez pracy i asystenci w sztabie zbierają punkty tak samo; godziny doszkalania z wcześniejszych zapisów zostają zaliczone."
+      ]
+    },
     {
       "numer": "2.1.6",
       "data": "17.12.2026",
