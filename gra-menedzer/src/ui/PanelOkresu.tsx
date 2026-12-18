@@ -19,8 +19,9 @@ import { SekcjeOkresu } from "./SekcjeOkresu";
 import { odm } from "../engine/losuj";
 import { kartaDnia, type PerspektywaZawodnika } from "./perspektywaKalendarza";
 import type { MeczDniaZawodnika } from "../engine/karieraZawodnika/mecz";
+import { komunikat, potwierdz } from "./okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 
 /** Panel okresu przygotowawczego (lato / zima): dni, urlop (z możliwością skrócenia), obóz, sparingi, testy, kandydaci.
  *  W karierze zawodnika (`zawodnik`) ten sam panel bez decyzji menedżera (urlop, obóz, kandydaci ustala klub). */
@@ -57,8 +58,7 @@ export function PanelOkresu({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () 
         <View style={[st.wiersz, { gap: 6, marginTop: 8, flexWrap: "wrap" }]}>
           {[3, 7].map((n) => (
             <Pressable key={n} style={[st.przyciskMaly, { borderColor: M.akcent }]} onPress={() => {
-              const ok = Platform.OS !== "web" || window.confirm(`Skrócić urlop o ${odm(n, "dzień", "dni", "dni")}? Dłuższe przygotowania, ale zawodnicy będą niezadowoleni (morale ↓, zaufanie do trenera ↓).`);
-              if (ok) { const b = skrocUrlop(s, n); odswiez(); if (b) komunikat(b); }
+              potwierdz(`Skrócić urlop o ${odm(n, "dzień", "dni", "dni")}? Dłuższe przygotowania, ale zawodnicy będą niezadowoleni (morale ↓, zaufanie do trenera ↓).`, () => { const b = skrocUrlop(s, n); odswiez(); if (b) komunikat(b); }, "Skróć");
             }}>
               <TekstZIkona tekst={`✂ Skróć urlop o ${odm(n, "dzień", "dni", "dni")}`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
             </Pressable>

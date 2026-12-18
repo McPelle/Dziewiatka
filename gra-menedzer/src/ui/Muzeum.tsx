@@ -28,8 +28,9 @@ import { osobaWEpoce } from "../engine/generatorStarzenia";
 import type { RolaOsoby } from "../engine/dna";
 import { PrzyciskZamknij } from "./ds/zamknij";
 import { ArkuszEkranu } from "./ds/arkusz";
+import { komunikat } from "./okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 const WYNIK: Record<string, { t: string; k: string }> = {
   mistrz: { t: "Mistrz", k: K.akcent }, awans: { t: "Awans", k: K.zielony }, spadek: { t: "Spadek", k: K.czerwony }, utrzymanie: { t: "Utrzymanie", k: K.szary },

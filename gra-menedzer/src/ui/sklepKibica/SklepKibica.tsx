@@ -21,8 +21,9 @@ import { SzalikPodglad } from "../Sklep";
 import { barwyKlubu } from "../barwy";
 import { imieINazwisko } from "../../engine/odmiana";
 import { ArkuszEkranu } from "../ds/arkusz";
+import { komunikat } from "../okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 type Zakl = "przeglad" | "towar" | "akcje" | "kanaly" | "zasady";
 const NAZWY_KANALOW: Record<string, string> = { stoisko: "Dzień meczu", sklep: "Sklep stacjonarny", online: "Internet", muzeum: "Muzeum", punkty: "Punkty w mieście", biuro: "Biuro klubu" };
 const KOLORY_KANALOW: Record<string, string> = { stoisko: "#ffce47", sklep: "#1ee68f", online: "#5aa9ff", muzeum: "#c58bff", punkty: "#ff8a5c", biuro: "#9db0c6" };

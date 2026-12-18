@@ -20,8 +20,9 @@ import { IkonaLubEmoji } from "../Ikona";
 import { Pasek } from "./KartaWychowanka";
 import { WierszKadrowicza } from "../reprezentacje/WierszKadrowicza";
 import { odm } from "../../engine/losuj";
+import { komunikat } from "../okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 type P = { s: StanGry; sa: StanAkademii; odswiez: () => void; otworz: (id: string) => void };
 const juniorzy = (s: StanGry): Zawodnik[] => (s.kluby[s.mojKlub]?.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter(Boolean);
 const gwiazdki = (p: PoziomCertyfikatu) => (GWIAZDKI_CERT[p] ? "★".repeat(GWIAZDKI_CERT[p]) : p === "zielony" ? "●" : "—");

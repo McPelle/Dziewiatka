@@ -104,7 +104,8 @@ async function main() {
   // ——— 5. 3D i ruch ———
   console.log("60.5 Tła 3D na żywo i przejścia");
   const kz = czytaj("src/ui/zawodnik/KarieraZawodnika.tsx");
-  ok(/tlo=\{!u\.boczneMenu && Platform\.OS === "web" && grafika3D\(\) \? <ScenaNaglowka/.test(kz) && /\{tlo \? <>/.test(czytaj("src/ui/ds/naglowki.tsx")), "kariera zawodnika: żywa scena 3D zakładki pod belką także na telefonie (ten sam ScenaNaglowka co u menedżera)");
+  // 2.1.9: kariera zawodnika ma ten sam nagłówek kariery co menedżer (ds/naglowekKariery) — scena 3D zakładki w nim, także na telefonie
+  ok(/<NaglowekKariery s=\{s\} zakladka=\{SCENA_ZAKLADKI\[zak\]/.test(kz) && /grafika3D\(\) \? <>\s*<ScenaNaglowka/.test(czytaj("src/ui/ds/naglowekKariery.tsx")), "kariera zawodnika: żywa scena 3D zakładki w nagłówku także na telefonie (ten sam ScenaNaglowka i nagłówek co u menedżera)");
   ok(/ograniczRuch\(\) \? "none"/.test(czytaj("src/ui/ds/komponenty.tsx")), "okna (ds Okno): bez animacji wjazdu przy „ogranicz ruch”");
 
   // ——— 6. 42b: skaner twarzy w obu kreatorach ———

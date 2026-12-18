@@ -7,8 +7,9 @@ import { zl } from "./format";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
+import { komunikat } from "./okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const gwiazdki = (x: number) => { const n = Math.max(1, Math.min(5, Math.round((x - 0.45) / 0.11))); return "★".repeat(n) + "☆".repeat(5 - n); };
 
 /** Otwarty przetarg: oferty firm do wyboru. */

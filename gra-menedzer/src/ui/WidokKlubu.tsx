@@ -59,9 +59,10 @@ import { budowaTreneraGracza, budowaTreneraKlubu } from "../engine/budowaGra";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { imieINazwisko } from "../engine/odmiana";
 import { ArkuszEkranu } from "./ds/arkusz";
+import { komunikat } from "./okna";
 
 const STADIONY = STADIONY_JSON as Record<string, { stadion?: string; pojemnosc?: number; adres?: string; pelna?: string; rok?: number }>;
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 
 function Info({ etyk, wart }: { etyk: string; wart: string }) {
   return (

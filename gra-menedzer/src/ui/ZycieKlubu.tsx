@@ -13,9 +13,10 @@ import { akcentA, M } from "./motyw";
 import { CZCIONKA, K, st } from "./styl";
 import { Twarz, TwarzSztabu } from "./Twarz";
 import { imieINazwisko } from "../engine/odmiana";
+import { komunikat } from "./okna";
 
 type Zakl = "dzis" | "kronika" | "klub" | "ludzie" | "terminy";
-const info = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Decyzja podjęta", t));
+const info = (t: string) => komunikat(t, "Decyzja podjęta"); // okno w stylu gry (ui/okna)
 const GRUPY: [GrupaOsob, string, string][] = [
   ["zarzad", "Zarząd i władze", "teczka"], ["sztab", "Sztab", "ekierka"], ["obsluga", "Obsługa i biuro", "zebatka"],
   ["dzialacze", "Działacze", "osoby"], ["wolontariusze", "Wolontariusze", "serce"],

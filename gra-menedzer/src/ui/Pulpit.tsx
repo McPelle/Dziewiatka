@@ -58,9 +58,10 @@ import { K, pasek3D, st, web, CZCIONKA } from "./styl";
 import { M, akcentA } from "./motyw";
 import { ZnakWodny } from "./ZnakWodny";
 import { nazwaLigi } from "../data/nazwyLigOficjalne";
+import { komunikat } from "./okna";
 import { ListaWiadomosci } from "./ListaWiadomosci"; // wspólna z karierą zawodnika
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 
 export function Pulpit({ s, odswiez, pokazMecz }: { s: StanGry; odswiez: () => void; pokazMecz: () => void }) {
   const klimatDnia = (() => { try { return klimat(s); } catch { return { dzien: "zwykly" as const, podpis: "", pora: "dzien" as const, zima: false }; } })();

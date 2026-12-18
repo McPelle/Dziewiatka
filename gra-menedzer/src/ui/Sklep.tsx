@@ -11,9 +11,10 @@ import { barwyKlubu, odcien } from "./barwy";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 import { liczba, dec, zl } from "./format";
 import { statyKlubowe } from "../engine/statyKlubowe";
+import { komunikat } from "./okna";
 const PALETA = ["#ffffff", "#111111", "#d4001a", "#0a3d91", "#1b8a3a", "#f6c700", "#ff7a00", "#6a1b9a", "#7a0019", "#5aa9ff", "#8a8a8a", "#00a0a0"];
 const jasny = (hex: string) => {
   const n = hex.replace("#", "");

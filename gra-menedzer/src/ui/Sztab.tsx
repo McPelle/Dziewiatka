@@ -29,8 +29,9 @@ import { sezonTxt } from "./format";
 import { imieINazwisko } from "../engine/odmiana";
 import { PersonelKlubu } from "./sztab/PersonelKlubu";
 import { odm } from "../engine/losuj";
+import { komunikat } from "./okna";
 
-const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
+const info = (t: string) => komunikat(t); // okno w stylu gry (ui/okna)
 
 function gwiazdki(poziom: number) {
   return "★".repeat(poziom) + "☆".repeat(5 - poziom);

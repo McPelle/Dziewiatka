@@ -27,8 +27,9 @@ import {
 } from "../../engine/rynekTransferowy";
 import { zwolnijZawodnika } from "../../engine/sezon";
 import type { Klub, StanGry, Zawodnik } from "../../engine/types";
+import { komunikat as oknoGry } from "../okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfery", t));
+const komunikat = (t: string) => oknoGry(t, "Transfery"); // okno w stylu gry (ui/okna)
 const zaokr = (x: number) => (x >= 100_000 ? Math.round(x / 10_000) * 10_000 : x >= 10_000 ? Math.round(x / 1000) * 1000 : Math.round(x / 100) * 100);
 const krokDla = (x: number) => Math.max(100, zaokr(Math.max(x, 1000) * 0.1));
 

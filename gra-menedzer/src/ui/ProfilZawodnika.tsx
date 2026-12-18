@@ -59,10 +59,11 @@ import { zgrupowanieTeraz } from "../engine/reprezentacjeKlubu"; // paczka 3: bi
 import { BudowaInfo, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika, nadwaga } from "../engine/budowaGra";
 import { ArkuszEkranu } from "./ds/arkusz";
+import { komunikat } from "./okna";
 
 import { StatystykiZawodnika } from "./statystykiLigowe/StatystykiZawodnika"; // punkty 34–35: minuty, oceny, forma
 import { PlanRozwojuKarta } from "./statystykiLigowe/PlanRozwoju"; // punkt 42
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const NOGA_NAZWA: Record<string, string> = { prawa: "prawa", lewa: "lewa", obie: "obie (oburęczny)" };
 const CECHA_NAZWA: Record<Cecha, string> = {
   snajper: "⚽ Snajper", egzekutor: "🎯 Egzekutor karnych", lider: "🫅 Lider szatni",

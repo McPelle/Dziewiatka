@@ -32,8 +32,9 @@ import { PropozycjeZagr } from "./klubyUefa/PropozycjeZagr";
 import { NaglowekZakladki, kwotaSkrot } from "./ds/ekrany";
 import { ArkuszEkranu } from "./ds/arkusz";
 import { KolumnyUkladu } from "./ds/uklad";
+import { komunikat as oknoGry } from "./okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfer", t));
+const komunikat = (t: string) => oknoGry(t, "Transfer"); // okno w stylu gry (ui/okna)
 
 type Zrodlo = "wolni" | "kluby" | "wypozyczenia" | "sprzedaz";
 const ZRODLA: [Zrodlo, string][] = [["wolni", "Bez klubu"], ["kluby", "Z klubów"], ["wypozyczenia", "🔁 Wypożycz"], ["sprzedaz", "🏷 Sprzedaj"]];

@@ -6,8 +6,9 @@ import type { StanGry } from "../engine/types";
 import { Sekcja } from "./komponenty";
 import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
+import { komunikat } from "./okna";
 
-const info = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Decyzja podjęta", t));
+const info = (t: string) => komunikat(t, "Decyzja podjęta"); // okno w stylu gry (ui/okna)
 
 export function DecyzjeRezysera({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const lista = decyzjeRezysera(s);

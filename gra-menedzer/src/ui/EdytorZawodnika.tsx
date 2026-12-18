@@ -27,8 +27,9 @@ import { KartaRejestracji } from "./zawodnik/KartaRejestracji";
 import { opisRejestracji, przyjmijNowegoZawodnika, walidujNowegoZawodnika, type DaneRejestracji } from "../engine/rejestracjaZawodnika";
 import { zmienNapisKoszulki, type NapisKoszulki } from "../engine/napisKoszulki";
 import { ArkuszEkranu } from "./ds/arkusz";
+import { komunikat } from "./okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const NOGI: [Noga, string][] = [["prawa", "Prawa"], ["lewa", "Lewa"], ["obie", "Obie nogi"]];
 const KRAJE = ["Polska", ...NARODOWOSCI.map((n) => n.kraj).filter((k, i, a) => a.indexOf(k) === i).sort((a, b) => a.localeCompare(b, "pl"))];
 const POZ_SZ: PozycjaSzczegolowa[] = ["BR", "LO", "SO", "PO", "LWA", "PWA", "DP", "SP", "LP", "PP", "OP", "LS", "PS", "NAP", "DN"];

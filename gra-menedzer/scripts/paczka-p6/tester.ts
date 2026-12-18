@@ -42,7 +42,7 @@ function czescA() {
   ok(!!m.kolory.zlotoLinia && !!m.kolory.medalion && !!m.gradienty.naglowek && !!m.gradienty.medalion && !!m.cienie.medalion && !!m.cienie.naglowek, "motywGry.json: tokeny nagłówka i medalionu (jedno źródło motywu, bez motywu równoległego)");
   ok(/export const CIENIE = \{ \.\.\.MOTYW\.cienie \}/.test(czytaj("src/ui/styl.ts")), "styl.ts: cienie z motywu (CIENIE) — bez wartości na sztywno w ekranach");
   ok(/MOTYW|motywGry/.test(czytaj("scripts/paczka/ekranStartu.mjs")) && /for \(const \[k, v\] of Object\.entries\(m\.cienie\)\)/.test(czytaj("scripts/paczka/ekranStartu.mjs")), "ekran startu czyta te same tokeny (zmienne --dzm-*)");
-  const app = czytaj("App.tsx"), nag = app.slice(app.indexOf("function NaglowekKlubu"), app.indexOf("function NaglowekKlubu") + 9000);
+  const nk = czytaj("src/ui/ds/naglowekKariery.tsx"), nag = nk.slice(nk.indexOf("function NaglowekKariery"), nk.indexOf("function NaglowekKariery") + 9000); // 2.1.9: nagłówek wspólny obu karier
   ok(!/barwy klubu jako cienkie paski u góry/.test(nag) && !/borderBottomColor: akc/.test(nag), "nagłówek kariery: bez pasków w barwach klubu u góry i bez niebieskiej linii (złota linia z motywu)");
   ok(/K\.zlotoLinia/.test(nag) && /G\.naglowek/.test(nag) && !/K\.medalion/.test(nag), "nagłówek: złota linia i scrim sceny 3D z motywu, herb bez tła (bez medalionu — zasada herbów bez tła)");
   ok(!istnieje("src/fp.html"), "src/fp.html usunięty (nieużywana strona)");

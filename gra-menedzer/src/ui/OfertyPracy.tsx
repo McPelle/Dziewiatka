@@ -12,12 +12,10 @@ import { dopKlubu, narzKlubu, zKlubem, zKlubu } from "../engine/odmiana";
 import { licencjaPozwala, negocjujOferte, odrzucOferte, przyjmijOferte, rozmowaZZarzadem } from "../engine/ofertyPracy";
 import { wymaganaLicencja } from "../engine/licencje";
 import type { StanGry } from "../engine/types";
+import { komunikat, potwierdz as oknoPotwierdz } from "./okna";
 
-const info = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
-const potwierdz = (tytul: string, tekst: string, ok: () => void, przycisk = "Tak") => {
-  if (Platform.OS === "web") { if (window.confirm(`${tytul}\n\n${tekst}`)) ok(); }
-  else Alert.alert(tytul, tekst, [{ text: "Anuluj", style: "cancel" }, { text: przycisk, onPress: ok }]);
-};
+const info = (t: string) => komunikat(t); // okno w stylu gry (ui/okna)
+const potwierdz = (tytul: string, tekst: string, ok: () => void, przycisk = "Tak") => oknoPotwierdz(tekst, ok, przycisk, { tytul, zniszcz: false });
 
 export function OfertyPracyKarta({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const oferty = s.ofertyTrenera ?? [];

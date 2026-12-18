@@ -6,8 +6,9 @@ import { KOL, ODST, PROM, TYP, Przycisk, Odznaka, akcentA } from "../ds";
 import { imieINazwisko } from "../../engine/odmiana";
 import { listaZgloszen, maRezerwy, przelaczZgloszenie, przesunDoRezerw, stanKadryLim, zasadyKadry } from "../../engine/kadryLimity";
 import type { StanGry } from "../../engine/types";
+import { komunikat as oknoGry } from "../okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Zgłoszenie do rozgrywek", t));
+const komunikat = (t: string) => oknoGry(t, "Zgłoszenie do rozgrywek"); // okno w stylu gry (ui/okna)
 
 function ileNieMiesci(n: number): string {
   const d = n % 10, ns = n % 100;

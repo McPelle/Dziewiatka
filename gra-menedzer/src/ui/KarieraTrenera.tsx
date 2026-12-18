@@ -26,8 +26,9 @@ import { gablotaTrenera } from "../engine/nagrody";
 import { zMiejscowosci } from "../engine/audyt2026/miejsce";
 import { zKlubem } from "../engine/odmiana";
 import { ArkuszEkranu } from "./ds/arkusz";
+import { komunikat } from "./okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 
 function Info({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: string }) {
   return (

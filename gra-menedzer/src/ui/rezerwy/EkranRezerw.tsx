@@ -23,8 +23,9 @@ import { Herb } from "../Herb";
 import { nazwaLigi } from "../../data/nazwyLigOficjalne";
 import { zl } from "../format";
 import { odm } from "../../engine/losuj";
+import { komunikat } from "../okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const skrotNazwiska = (z: Zawodnik) => `${z.imie ? `${z.imie[0]}. ` : ""}${z.nazwisko}`;
 
 /** Czy pokazać zakładkę „Rezerwy” (klub ma więcej niż jeden zespół w grze). */

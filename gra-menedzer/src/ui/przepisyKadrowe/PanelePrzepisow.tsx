@@ -11,8 +11,9 @@ import { opisPrzyjecia, przyjeciaWToku } from "../../engine/przepisyKadrowe/przy
 import { licznikFIFA, odrzucOferteZagr, ofertyZagr, przyjmijOferteZagr, umowaZawodnika, wykupZZagr } from "../../engine/przepisyKadrowe/wypozyczenia";
 import { stanPKJesli } from "../../engine/przepisyKadrowe/stan";
 import { czyUE } from "../../engine/mecz";
+import { komunikat } from "../okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const Przycisk = ({ t, kolor, onPress }: { t: string; kolor: string; onPress: () => void }) => (
   <Pressable style={[st.przyciskMaly, { borderColor: kolor, minHeight: 40, justifyContent: "center" }]} onPress={onPress} accessibilityRole="button">
     <Text style={[st.przyciskMalyTekst, { color: kolor }]}>{t}</Text>

@@ -38,6 +38,8 @@ export interface PerspektywaZawodnika {
   wlasnyPlan: (data: Date) => boolean;
   /** silnik liczy dzień — przyciski czekają */
   pracuje?: boolean;
+  /** trening na żywo 3D dnia (seniorzy, dzień treningowy) — ten sam przycisk co u menedżera; zajęcia prowadzi trener AI */
+  trening?: () => void;
 }
 
 /** Kartka bieżącego dnia (okres przygotowawczy albo dzień tygodnia rozgrywek). */

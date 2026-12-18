@@ -29,12 +29,13 @@ import { Stadion3DWidok } from "../leniwe/trojwymiar";
 import { grafika3D } from "../leniwe/grafika";
 import { WyborSiatki } from "../osrodek/WyborSiatki"; // siatki bramkowe (engine/osrodek)
 import type { PropsPodgladu } from "./PodgladMurawy3D";
+import { komunikat } from "../okna";
 
 const PodgladMurawy3D = leniwy<PropsPodgladu>(() => import("./PodgladMurawy3D").then((m) => m.PodgladMurawy3D), {
   zastepczy: (p) => <View style={{ height: p.wysokoscWidoku ?? 220, borderRadius: 12, backgroundColor: "#0b1a12" }} />,
 });
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 type Zakl = "stan" | "koszenie" | "pielegnacja" | "zima" | "licencja" | "zaplecze" | "historia";
 const ZAKLADKI: [Zakl, string][] = [["stan", "Stan"], ["koszenie", "Koszenie"], ["pielegnacja", "Pielęgnacja"], ["zima", "Zima"], ["licencja", "Licencja"], ["zaplecze", "Zaplecze"], ["historia", "Historia"]];
 

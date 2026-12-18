@@ -26,8 +26,9 @@ import { K, st } from "./styl";
 import { M, akcentA } from "./motyw";
 import { inicjalINazwisko, dopKlubu } from "../engine/odmiana";
 import { odm } from "../engine/losuj";
+import { komunikat } from "./okna";
 
-const info = (t: string) => { if (typeof window !== "undefined" && window.alert) window.alert(t); };
+const info = (t: string) => komunikat(t); // okno w stylu gry (ui/okna)
 const KOLOR_OCENY = { A: "#2ecc71", B: "#3498db", C: "#f1c40f", D: "#95a5a6" } as const;
 const WIEK: [string, number, number][] = [["10–14", 10, 14], ["15–17", 15, 17], ["15–19", 15, 19], ["18–21", 18, 21], ["U-23", 17, 23], ["22–28", 22, 28], ["26–31", 26, 31], ["29+", 29, 38], ["Dowolny", 15, 38]];
 const OVR = [0, 30, 40, 50, 60, 70, 80];

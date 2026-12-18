@@ -23,12 +23,9 @@ import { PustyStan, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { odm } from "../../engine/losuj";
 import { ChipIkony, PasekLiczb } from "../ds/ekranyGry";
 import { TytulSekcji, kwotaSkrot } from "../ds/ekrany";
+import { komunikat, potwierdz } from "../okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
-const potwierdz = (t: string, ok: () => void) => {
-  if (Platform.OS === "web") { if (window.confirm(t)) ok(); }
-  else Alert.alert("Potwierdź", t, [{ text: "Anuluj", style: "cancel" }, { text: "Tak", onPress: ok }]);
-};
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 type Zakl = "umowy" | "oferty" | "sprawy" | "obsluga" | "raporty" | "przepisy" | "historia";
 const IKONA_ZAKL: Record<Zakl, string> = { umowy: "umowa", oferty: "lupa", sprawy: "teczka", obsluga: "osoby", raporty: "slupki", przepisy: "ksiazka", historia: "kalendarz" };
 const ZAKL: [Zakl, string][] = [["umowy", "Umowy"], ["oferty", "Oferty"], ["sprawy", "Sprawy"], ["obsluga", "Obsługa"], ["raporty", "Raporty"], ["przepisy", "Przepisy"], ["historia", "Historia"]];

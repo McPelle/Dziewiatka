@@ -14,8 +14,9 @@ import {
   type AktywnoscBezPracy,
 } from "../../engine/karuzelaTrenerska";
 import type { StanGry } from "../../engine/types";
+import { komunikat } from "../okna";
 
-const info = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+const info = (t: string) => komunikat(t); // okno w stylu gry (ui/okna)
 const POWOD: Record<string, string> = { zwolniony: "zwolnienie", wygasl: "koniec umowy", rezygnacja: "rezygnacja", porozumienie: "porozumienie stron" };
 
 function Pasek({ v, kolor }: { v: number; kolor: string }) {

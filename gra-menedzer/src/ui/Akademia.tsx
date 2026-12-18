@@ -22,8 +22,9 @@ import { stanAkademii } from "../engine/akademia";
 import { KartaWychowankaModal } from "./akademia/KartaWychowanka";
 import { KartaMeczu, type MeczKarty, type WpisPrzebiegu } from "./mecz/KartaMeczu";
 import { FinanseAkademiiWidok, KronikaAkademii, NaborAkademii, PrzegladAkademii, RocznikiAkademii, SzkolaIRodzice, WychowankowieAkademii } from "./akademia/Widoki";
+import { komunikat } from "./okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 type Widok = "akademia" | "roczniki" | "U19" | "U17" | "wychowankowie" | "nabor" | "szkola" | "finanse" | "kronika";
 
 export function Akademia({ s, widoczny, onClose, odswiez }: { s: StanGry; widoczny: boolean; onClose: () => void; odswiez: () => void }) {

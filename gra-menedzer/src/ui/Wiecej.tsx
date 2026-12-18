@@ -26,12 +26,11 @@ import { GraWieloosobowa } from "./GraWieloosobowa";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { ProfilZawodnika } from "./ProfilZawodnika";
 import type { Klub, StanGry } from "../engine/types";
-import { ZapiszGre } from "./ZapiszGre";
+import { PasekZapisu } from "./ds/zapisKariery";
 import { liczbaGlosow } from "./three/glos";
 import { lekkaGrafika } from "./leniwe/grafika";
 import { Reprezentacja } from "./Reprezentacja";
 import { PrasaKibice } from "./ZywySwiat";
-import { zapiszSlot } from "./zapis";
 import { Finanse } from "./Finanse";
 import { Sztab } from "./Sztab";
 import { Trening } from "./Trening";
@@ -102,11 +101,7 @@ const KOLOR_GRUPY: Record<string, string> = { "Zespół": "#1ee68f", "Klub": "#f
 export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [otw, setOtw] = useState<string | null>(null);
   useEffect(() => przygotujZdjecieDruzyny(s), [s.mojKlub, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- zdjęcie drużyny 3D gotowe w tle (okno otwiera się od razu)
-  const [oknoZapisu, setOknoZapisu] = useState(false);
   const [profil, setProfil] = useState<string | null>(null);
-  // baner informacji zwrotnej w motywie (zamiast blokującego window.alert)
-  const [info, setInfo] = useState<{ t: string; blad?: boolean } | null>(null);
-  const pokazInfo = (t: string, blad?: boolean) => { setInfo({ t, blad }); setTimeout(() => setInfo((x) => (x?.t === t ? null : x)), 3500); };
   const wrocil = useRef(false); // powrót z podstrony „inline” → kafle wjeżdżają z lewej (przy wejściu w zakładkę przeciera już przejście zakładek)
   const zamknij = () => { wrocil.current = !!(otw && WPISY.find((w) => w.key === otw)?.tryb === "inline"); setOtw(null); };
 
@@ -155,29 +150,8 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
             { e: "Kasa", v: kwotaSkrot(klub.kasa), kolor: klub.kasa < 0 ? K.czerwony : K.zielony },
             { e: "Sezon", v: `${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}` },
           ]} />
-        <View style={{ flexDirection: "row", gap: 8, marginHorizontal: 12, marginTop: 10 }}>
-          <Pressable
-            onPress={async () => {
-              try { const m = await zapiszSlot(s); pokazInfo(`✓ Zapisano: ${m.nazwa} · sezon ${m.sezon}`); }
-              catch (e) { pokazInfo(e instanceof Error ? e.message : "Nie udało się zapisać.", true); }
-            }}
-            style={({ pressed }) => [st.przyciskDrugi, { flex: 1, marginHorizontal: 0, marginTop: 0, marginBottom: 0, borderColor: akcentA(0.55), opacity: pressed ? 0.9 : 1 }]}
-          >
-            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}><Ikona nazwa="blyskawica" rozmiar={16} kolor={M.akcent} /><Text style={st.przyciskDrugiTekst}>Szybki zapis</Text></View>
-            <Text style={{ color: K.szary, fontSize: 11, textAlign: "center", fontFamily: CZCIONKA }}>{s.slotId ? "nadpisuje zapis tej kariery" : "tworzy zapis tej kariery"}</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setOknoZapisu(true)}
-            style={({ pressed }) => [{ flex: 1, backgroundColor: M.akcent, borderRadius: 14, paddingVertical: 14, alignItems: "center", justifyContent: "center", opacity: pressed ? 0.9 : 1, ...cien, ...web({ backgroundImage: G.zloto, boxShadow: "0 4px 0 #9c6a07, 0 10px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.7)", transform: pressed ? "translateY(3px)" : "none" }) }]}
-          >
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><Ikona nazwa="dyskietka" rozmiar={17} kolor={K.naZlocie} /><Text style={{ color: K.naZlocie, fontSize: 15, fontWeight: "900", fontFamily: CZCIONKA }}>Zapisz jako…</Text></View>
-            <Text style={{ color: K.naZlocie, fontSize: 10.5, fontFamily: CZCIONKA }}>wybierz slot / nowy / plik</Text>
-          </Pressable>
-        </View>
-        {info && <View style={{ marginHorizontal: 12, marginTop: 8, padding: 10, borderRadius: 12, borderWidth: 1, borderColor: info.blad ? K.czerwony : K.zielony, backgroundColor: info.blad ? "rgba(255,100,112,0.12)" : "rgba(63,212,127,0.12)" }}>
-          <Text style={[st.maly, { color: info.blad ? K.czerwony : K.zielony, fontWeight: "700" }]}>{info.t}</Text>
-        </View>}
-        <ZapiszGre s={s} otwarte={oknoZapisu} onClose={() => setOknoZapisu(false)} />
+        {/* zapis: „Szybki zapis” i „Zapisz jako…” z zielonym paskiem — ten sam klocek w „Więcej” kariery zawodnika (ds/zapisKariery) */}
+        <PasekZapisu s={s} />
         {/* kafle działów — wspólna siatka (ds/siatkaDzialow): ten sam komponent w hubie „Więcej” kariery zawodnika */}
         <SiatkaDzialow dzialy={WPISY} grupy={GRUPY} kolory={KOLOR_GRUPY} na={(w) => setOtw(w.key)} />
         {/* widżety klubu pod kafelkami działów — menu zaczyna się od razu pod zapisem */}

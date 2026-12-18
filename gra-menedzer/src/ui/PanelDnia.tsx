@@ -99,12 +99,12 @@ export function PanelDnia({ s, odswiez, pokazMecz, zawodnik }: { s: StanGry; ods
       </Pressable>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
         {paraLigi && (
-          <Pressable style={[boczny, { borderColor: M.akcent }]} onPress={() => (zawodnik ? zawodnik.zagraj() : setNaZywo(paraLigi))}>
+          <Pressable testID={zawodnik ? "zagraj-mecz" : undefined} style={[boczny, { borderColor: M.akcent }]} onPress={() => (zawodnik ? zawodnik.zagraj() : setNaZywo(paraLigi))}>
             <Text style={[st.przyciskMalyTekst, { color: M.akcent }]}>{zapisLigi ? `▶ Wznów (${zapisLigi.m.min}')` : "📺 Na żywo"}</Text>
           </Pressable>
         )}
-        {!zawodnik && (d.typ === "trening" && (!d.akt || d.akt.rodzaj === "trening")) && (
-          <Pressable style={[boczny, { borderColor: M.akcent }]} onPress={() => setTreningLive(true)}>
+        {(zawodnik ? !!zawodnik.trening : true) && (d.typ === "trening" && (!d.akt || d.akt.rodzaj === "trening")) && (
+          <Pressable style={[boczny, { borderColor: M.akcent }]} onPress={() => (zawodnik ? zawodnik.trening?.() : setTreningLive(true))}>
             <TekstZIkona tekst={`📺 Trening na żywo`} styl={[st.przyciskMalyTekst, { color: M.akcent }]} kolorIkony={M.akcent} />
           </Pressable>
         )}

@@ -17,8 +17,9 @@ import { K, st } from "./styl";
 import { M } from "./motyw";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
 import { KartaMeczu, kartaSparingu, type MeczKarty } from "./mecz/KartaMeczu";
+import { komunikat } from "./okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const krotko = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`;
 /** Rywale sparingowi z herbem klubu (polskie z gry, rezerwy, juniorzy, zagraniczni — oryginalny herb z ui/herbZNazwy.ts). */
 const HERB_SPARINGU = new Set(["klub", "zagraniczny", "rezerwy", "juniorzy"]);

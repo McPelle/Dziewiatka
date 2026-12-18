@@ -1,17 +1,15 @@
 // Rozstanie z klubem z własnej inicjatywy (engine/karuzelaTrenerska/rozstanie): porozumienie stron (odprawa),
 // rezygnacja (kara umowna), zapowiedź odejścia z końcem sezonu. Zwinięta karta na Pulpicie.
 import { useState } from "react";
-import { Alert, Platform, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { komunikat, potwierdz as oknoPotwierdz } from "../okna"; // okna w stylu gry
 import { TekstZIkona } from "../Ikona";
 import { K, st } from "../styl";
 import { zl } from "../format";
 import { opcjeRozstania, rozstanieZKlubem, stanKaruzeli, type TypRozstania } from "../../engine/karuzelaTrenerska";
 import type { StanGry } from "../../engine/types";
 
-const potwierdz = (tytul: string, tekst: string, ok: () => void) => {
-  if (Platform.OS === "web") { if (window.confirm(`${tytul}\n\n${tekst}`)) ok(); }
-  else Alert.alert(tytul, tekst, [{ text: "Anuluj", style: "cancel" }, { text: "Tak", style: "destructive", onPress: ok }]);
-};
+const potwierdz = (tytul: string, tekst: string, ok: () => void) => oknoPotwierdz(tekst, ok, "Tak", { tytul });
 const UMOWA = { zawodowy: "zawodowa", polprofesjonalny: "półzawodowa", amator: "amatorska" } as const;
 const ZARZAD = { zatrzymuje: "chce Cię zatrzymać", obojetny: "nie będzie robił problemów", chetnie: "chętnie się rozstanie" } as const;
 
@@ -20,7 +18,7 @@ export function RozstanieKarta({ s, odswiez }: { s: StanGry; odswiez: () => void
   const o = opcjeRozstania(s);
   if (!o) return null;
   const zap = stanKaruzeli(s).zapowiedz;
-  const zrob = (typ: TypRozstania, tytul: string, tekst: string) => potwierdz(tytul, tekst, () => { const b = rozstanieZKlubem(s, typ); if (b) (Platform.OS === "web" ? window.alert(b) : Alert.alert("", b)); setOtw(false); odswiez(); });
+  const zrob = (typ: TypRozstania, tytul: string, tekst: string) => potwierdz(tytul, tekst, () => { const b = rozstanieZKlubem(s, typ); if (b) komunikat(b); setOtw(false); odswiez(); });
   return (
     <View style={[st.karta, { borderColor: K.linia, borderWidth: 1 }]}>
       <Pressable style={[st.wiersz, { justifyContent: "space-between" }]} onPress={() => setOtw(!otw)}>

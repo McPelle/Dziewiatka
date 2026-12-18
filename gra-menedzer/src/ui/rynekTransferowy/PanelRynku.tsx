@@ -13,8 +13,9 @@ import {
 } from "../../engine/rynekTransferowy";
 import type { StanGry } from "../../engine/types";
 import { ZgloszenieKadry } from "../kadryLimity/ZgloszenieKadry";
+import { komunikat as oknoGry } from "../okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfery", t));
+const komunikat = (t: string) => oknoGry(t, "Transfery"); // okno w stylu gry (ui/okna)
 const TYP_PROP = { sprzedaz: "sprzedaż", wypOut: "wypożyczenie", wypIn: "wypożyczenie do Ciebie", wymiana: "wymiana", pierwokup: "pierwokup" } as const;
 
 function Licznik({ etyk, wart, max, ok, pod }: { etyk: string; wart: number | string; max?: number | string; ok: boolean; pod?: string }) {

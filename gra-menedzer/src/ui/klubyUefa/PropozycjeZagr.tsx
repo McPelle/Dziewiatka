@@ -12,8 +12,9 @@ import { TwarzZawodnika } from "../Twarz";
 import { K, KOLOR_POZ, st } from "../styl";
 import { zl } from "../format";
 import { dzwiekUI } from "../muzyka";
+import { komunikat as oknoGry } from "../okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("Transfer", t));
+const komunikat = (t: string) => oknoGry(t, "Transfer"); // okno w stylu gry (ui/okna)
 
 export function PropozycjeZagr({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const prop = (s as StanGry & { klubyUefa?: StanKlubowUefa }).klubyUefa?.prop ?? [];

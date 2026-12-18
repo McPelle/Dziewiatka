@@ -1,34 +1,34 @@
 import { useEffect, useState } from "react";
 import { Alert, Platform, Pressable, Text, View } from "react-native";
 import type { StanGry } from "../engine/types";
-import { eksportujDoPliku, kopiujZapisDoSchowka, listaZapisow, type MetaZapisu, zapiszSlot } from "./zapis";
+import { eksportujDoPliku, kopiujZapisDoSchowka, listaZapisow, listaZapisowZawodnika, type MetaZapisu, zapiszSlot } from "./zapis";
+import { czyKarieraZawodnika } from "../engine/karieraZawodnika/wspolne";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
 import { ArkuszEkranu } from "./ds/arkusz";
+import { komunikat, potwierdz } from "./okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
-const potwierdz = (t: string, ok: () => void) => {
-  if (Platform.OS === "web") { if (window.confirm(t)) ok(); }
-  else Alert.alert("Potwierdź", t, [{ text: "Anuluj", style: "cancel" }, { text: "Tak", onPress: ok }]);
-};
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 export function kiedyTekst(ms: number): string {
   const d = new Date(ms);
   const z = (n: number) => String(n).padStart(2, "0");
   return `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`;
 }
 
-/** Okno „Zapisz grę”: nadpisz bieżący zapis, wybierz dowolny slot do nadpisania, nowy zapis albo eksport do pliku. */
+/** Okno „Zapisz grę”: nadpisz bieżący zapis, wybierz dowolny slot do nadpisania, nowy zapis albo eksport do pliku.
+ *  To samo okno w karierze menedżera i zawodnika (sloty kariery zawodnika są osobne — ui/zapis). */
+const lista0 = (s: StanGry) => (czyKarieraZawodnika(s) ? listaZapisowZawodnika() : listaZapisow());
 export function ZapiszGre({ s, otwarte, onClose }: { s: StanGry; otwarte: boolean; onClose: () => void }) {
   const [lista, setLista] = useState<MetaZapisu[]>([]);
   const [trwa, setTrwa] = useState(false);
-  useEffect(() => { if (otwarte) listaZapisow().then(setLista); }, [otwarte]);
+  useEffect(() => { if (otwarte) lista0(s).then(setLista); }, [otwarte]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const zapisz = async (opcje: { nowy?: boolean; id?: string }) => {
     setTrwa(true);
     try {
       const m = await zapiszSlot(s, opcje);
-      setLista(await listaZapisow());
-      komunikat(`✅ Zapisano: ${m.nazwa} · sezon ${m.sezon} (${kiedyTekst(m.kiedy)}).\nZnajdziesz go w „Wczytaj grę” w menu głównym.`);
+      setLista(await lista0(s));
+      komunikat(`✅ Zapisano: ${m.nazwa} · sezon ${m.sezon} (${kiedyTekst(m.kiedy)}).\nZnajdziesz go w menu głównym (${czyKarieraZawodnika(s) ? "„Wczytaj” kariery zawodnika" : "„Wczytaj grę”"}).`);
       onClose();
     } catch (e) {
       komunikat(e instanceof Error ? e.message : "Nie udało się zapisać.");

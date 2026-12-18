@@ -127,6 +127,11 @@
 //     iPhone ×2 i Android ×4 CPU): łączenie shaderów po jednym w osobnych zadaniach (stabilnosc/kompilacja), sceny żywe rysują
 //     pierwszą klatkę po kompilacji w tle, pasek nagłówka nie rysuje w trakcie pracy GPU portretów/herbów, stałe materiały
 //     herbów-odznak, portrety bez kompilacji całej sceny w tle; bramka scen liczy konteksty WebGL żywe naraz.
+// 52. Wydanie 2.1.9 — „jeden organizm” („219Obudowa”): kariera zawodnika w obudowie kariery menedżera — ten sam nagłówek kariery
+//     (ds/naglowekKariery: herb z rokiem, klub, rozgrywki, kolejka i sezon, kafel z kwotą; u juniora liga juniorów), ten sam dolny
+//     i boczny pasek zakładek (odpowiedniki na tych samych miejscach), ta sama lista „Twoje mecze” (mecz/ListaTwoichMeczow), ten sam
+//     zapis w „Więcej” (ds/zapisKariery: Szybki zapis / Zapisz jako… / zielony pasek), dzień przesuwany w kalendarzu (PanelDnia),
+//     bez osobnego paska dnia; okna gry (ui/okna: OknaGry) zamiast systemowych alert/confirm w całym src/ui i App.tsx.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -260,7 +265,7 @@ function sekcjaImporty() {
   console.log("3. Importy kariery zawodnika");
   const wszystkieImp = new Set(KZ.flatMap(importy).map((i) => i.replace(/^(\.\.\/)+/, "")));
   for (const mod of ["dzien", "sezon", "swiat", "dna", "generatorStarzenia", "mecz", "atrybuty", "umiejetnosci", "statystykiLigowe/odczyt", "ligaJuniorow", "juniorzy", "wygladOsoby", "three/twarzParametry", "zapis", "szatnia", "szatnia/decyzja"])
-    ok([...wszystkieImp].some((i) => i === mod || i.endsWith("/" + mod) || i.endsWith(mod)), `kariera zawodnika importuje wspólny moduł „${mod}”`);
+    ok([...wszystkieImp].some((i) => i === mod || i.endsWith("/" + mod) || i.endsWith(mod) || (mod === "zapis" && i === "ds/zapisKariery")), `kariera zawodnika importuje wspólny moduł „${mod}”${mod === "zapis" ? " (2.1.9: przez wspólny pasek zapisu ds/zapisKariery)" : ""}`);
 
 }
 
@@ -351,7 +356,8 @@ function sekcjaSwiatZawodnika() {
   {
     const SW = "src/ui/zawodnik/SwiatZawodnika.tsx", src = czytaj(SW), wiecej = importy(path.join(GRA, "src/ui/Wiecej.tsx"));
     const ekrany = ["PrzegladLig", "PucharEkran", "Encyklopedia", "AutorzyZdjec", "Akademia", "WidokKlubu", "Stroje", "ZdjecieDruzyny", "AlbumKart", "SerwisKraj", "ZywySwiat", "SprawyZwiazkowe", "WydzialGier", "WydzialDyscypliny", "Reprezentacja", "ZapiszGre", "Odtwarzacz", "dzwiek/UstawieniaDzwieku"];
-    const brak = ekrany.filter((e) => !imp(SW, new RegExp(`^\\.\\./${e}$`)) || !wiecej.some((i) => i === `./${e}`));
+    // 2.1.9: „Więcej” menedżera dostaje okno ZapiszGre przez wspólny pasek zapisu (ds/zapisKariery)
+    const brak = ekrany.filter((e) => !imp(SW, new RegExp(`^\\.\\./${e}$`)) || !wiecej.some((i) => i === `./${e}` || (e === "ZapiszGre" && i === "./ds/zapisKariery" && imp("src/ui/ds/zapisKariery.tsx", /^\.\.\/ZapiszGre$/))));
     ok(!brak.length, `„Świat” importuje te same ekrany co hub „Więcej” menedżera (${ekrany.length})${brak.length ? `; brak: ${brak.join(", ")}` : ""}`);
     ok(/import\("\.\.\/reprezentacje\/EkranReprezentacji"\)/.test(src) && /import\("\.\.\/przepisy\/PrzepisyPzpn"\)/.test(src), "reprezentacje i przepisy: te same leniwe ekrany co w menedżerze");
     const naZywo = [...src.matchAll(/<(\w+)\s+s=\{s\}/g)].map((m) => m[1]).filter((n) => n !== "ZapiszGre");
@@ -1442,8 +1448,9 @@ async function sekcjaP10() {
   console.log("39. Paczka P10 — jeden system ekranów (arkusz, belka, scena 3D nagłówka) i skaner w obu kreatorach");
   // jeden arkusz / belka / scena — bez kopii w karierze zawodnika
   ok(!KZ.some((f) => /function (ArkuszEkranu|BelkaEkranu|ScenaNaglowka|rozmiarNazwy|SkanerKreatora|PrzyciskSkanera)\b/.test(fs.readFileSync(f, "utf8")) && !f.endsWith("KreatorWygladu.tsx")), "kariera zawodnika nie ma własnych kopii arkusza, belki, sceny nagłówka, długich nazw ani przycisku skanera");
-  ok(/import\("\.\.\/tlo3d\/ScenaNaglowka"\)/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /import\("\.\/src\/ui\/tlo3d\/ScenaNaglowka"\)/.test(czytaj("App.tsx")), "scena 3D nagłówka: ten sam moduł w pasku kariery menedżera (App) i pod belką kariery zawodnika");
-  ok(/ScenaNaglowka s=\{s\} zakladka=\{SCENA_ZAKLADKI\[zak\]/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /tlo=\{!u\.boczneMenu/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "kariera zawodnika: scena 3D także na telefonie (jak u menedżera), na komputerze — pasek nad treścią");
+  // 2.1.9: scena 3D w JEDNYM nagłówku kariery (ds/naglowekKariery) — App.tsx i kariera zawodnika go importują
+  ok(/import\("\.\.\/tlo3d\/ScenaNaglowka"\)/.test(czytaj("src/ui/ds/naglowekKariery.tsx")) && imp("App.tsx", /ds\/naglowekKariery$/) && imp("src/ui/zawodnik/KarieraZawodnika.tsx", /ds\/naglowekKariery$/), "scena 3D nagłówka: ten sam moduł i ten sam nagłówek kariery w karierze menedżera (App) i zawodnika");
+  ok(/<NaglowekKariery s=\{s\} zakladka=\{SCENA_ZAKLADKI\[zak\]/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "kariera zawodnika: scena 3D zakładki w nagłówku także na telefonie (jak u menedżera)");
   ok(imp("src/ui/zawodnik/KarieraZawodnika.tsx", /ds\/naglowki$/) && imp("src/ui/Wiecej.tsx", /ds\/naglowki$/), "belka ekranu (ds/naglowki) wspólna: „Więcej” menedżera i kariera zawodnika");
   // runda 2: te same okna i ten sam ruch w obu karierach
   ok(imp("src/ui/zawodnik/RaportMeczuZawodnika.tsx", /ds\/arkusz$/) && imp("src/ui/ProfilZawodnika.tsx", /ds\/arkusz$/) && imp("src/ui/Finanse.tsx", /ds\/arkusz$/),
@@ -1987,6 +1994,46 @@ async function sekcjaP21KreatorSprzet() {
 }
 
 // ——— 51. wydanie 2.1.8: płynność — jedna ścieżka kompilacji shaderów i pracy GPU dla wszystkich scen i trybów ———
+// ——— 52. wydanie 2.1.9: kariera zawodnika w obudowie kariery menedżera („jeden organizm”) ———
+function sekcja219Obudowa() {
+  console.log("\n52. Wydanie 2.1.9 — kariera zawodnika w tej samej obudowie co kariera menedżera (nagłówek, pasek, mecze, zapis, okna)");
+  const app = czytaj("App.tsx"), kzP = "src/ui/zawodnik/KarieraZawodnika.tsx", kz = czytaj(kzP), wie = czytaj("src/ui/Wiecej.tsx"), ter = czytaj("src/ui/Terminarz.tsx");
+  // nagłówek
+  ok(imp("App.tsx", /ds\/naglowekKariery$/) && imp(kzP, /ds\/naglowekKariery$/) && /<NaglowekKariery s=\{stan\}/.test(app) && /<NaglowekKariery s=\{s\}/.test(kz),
+    "nagłówek kariery: ten sam komponent NaglowekKariery w karierze menedżera i zawodnika");
+  ok(!/function\s+NaglowekKlubu\b/.test(app) && !/<BelkaEkranu nadtytul="Kariera zawodnika"/.test(kz) && !/accessibilityLabel="Zapisz grę"/.test(kz),
+    "bez starej żółtej belki „Kariera zawodnika” i przycisku „Zapisz” w nagłówku zawodnika; bez kopii nagłówka w App.tsx");
+  ok(/rozgrywki=\{rozgrywki\}/.test(kz) && /mojaLigaJun\(s, kz\.druzyna\)/.test(kz) && /etykieta: "Portfel"/.test(kz), "nagłówek zawodnika: rozgrywki juniora (liga U-17 / U-19) i kafel portfela w miejscu budżetu");
+  ok(/gora=\{<GoraPaska \/>\} dol=\{<DolPaska/.test(app) && /gora=\{<GoraPaska \/>\} dol=\{<DolPaska/.test(kz), "boczny pasek (komputer): ten sam znak gry u góry i „Menu główne / Nowa kariera” na dole w obu karierach");
+  // pasek zakładek
+  ok(imp("App.tsx", /ds\/pasekDolny$/) && imp(kzP, /ds\/pasekDolny$/) && /<PasekDolny pozycje=\{pozycjeMenu\}/.test(kz), "dolny pasek zakładek: ten sam PasekDolny");
+  const MK = require("../../src/ui/ds/menuKariery") as typeof import("../../src/ui/ds/menuKariery");
+  const men = MK.MENU_MENEDZERA.map((x) => x[0]), zaw = MK.MENU_ZAWODNIKA.map((x) => x[3]);
+  ok(MK.MENU_MENEDZERA.length === MK.MENU_ZAWODNIKA.length && men.every((id, i) => MK.KLUCZ_IKONY_MENEDZERA[id] === zaw[i]), `odpowiedniki zakładek na tych samych miejscach (${MK.MENU_ZAWODNIKA.map((x) => x[2]).join(", ")})`);
+  ok(MK.MENU_ZAWODNIKA[2][0] === "tabela" && MK.MENU_ZAWODNIKA[3][0] === "mecze" && MK.MENU_ZAWODNIKA[5][0] === "wiecej", "Tabela, Mecze i Więcej na tych samych pozycjach co u menedżera");
+  // mecze
+  ok(imp("src/ui/Terminarz.tsx", /mecz\/ListaTwoichMeczow$/) && imp(kzP, /mecz\/ListaTwoichMeczow$/) && /<ListaTwoichMeczow\b/.test(ter) && /<ListaTwoichMeczow\b/.test(kz),
+    "zakładka Mecze: ta sama lista „Twoje mecze” (miesiące, data, temperatura, D/W, herb, rywal, wynik w plakietce) w obu karierach");
+  ok(!/Najbliższe mecze/.test(kz) && !/function WierszMeczu\b/.test(kz) && /dodatek: <NotaWiersza/.test(kz), "kariera zawodnika: bez tekstowej listy z kółkami W/R/P — nota zawodnika jako dopisek w tym samym wierszu");
+  // zapis i „Więcej”
+  ok(imp("src/ui/Wiecej.tsx", /ds\/zapisKariery$/) && imp(kzP, /ds\/zapisKariery$/) && /<PasekZapisu s=\{s\} \/>/.test(wie) && /<PasekZapisu s=\{s\} \/>/.test(kz),
+    "zapis: ten sam klocek (Szybki zapis, Zapisz jako…, zielony pasek „Zapisano”) w „Więcej” obu karier");
+  ok(/listaZapisowZawodnika/.test(czytaj("src/ui/ZapiszGre.tsx")) && /czyKarieraZawodnika\(s\)/.test(czytaj("src/ui/ZapiszGre.tsx")), "okno „Zapisz jako…” w karierze zawodnika pokazuje jej własne sloty");
+  ok(imp("src/ui/Wiecej.tsx", /ds\/siatkaDzialow$/) && imp(kzP, /ds\/siatkaDzialow$/) && /<BelkaEkranu wewnatrz/.test(kz) && /<BelkaEkranu wewnatrz/.test(wie), "„Więcej”: ta sama siatka działów i ta sama belka podstrony działu w obu karierach");
+  // dzień
+  ok(!/accessibilityLabel="Do następnego meczu"/.test(kz) && imp(kzP, /^\.\.\/PanelDnia$/) && /trening\?: \(\) => void/.test(czytaj("src/ui/perspektywaKalendarza.ts")) && /zawodnik\.trening/.test(czytaj("src/ui/PanelDnia.tsx")),
+    "dzień: „Dalej / Do meczu / Na żywo / Trening na żywo” w panelu dnia (PanelDnia) jak na pulpicie menedżera — bez osobnego paska dnia");
+  // okna gry zamiast systemowych
+  const ui = [...pliki(path.join(GRA, "src/ui")), path.join(GRA, "App.tsx")].filter((f) => /\.tsx?$/.test(f));
+  const sys = ui.filter((f) => { const k = fs.readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, ""); return /\bwindow\.(alert|confirm)\s*\(|\bAlert\.alert\s*\(|(^|[^.\w])alert\s*\(/m.test(k); }).map((f) => path.relative(GRA, f));
+  // ekrany negocjacji umów są w pracy osobno — ich komunikaty i tak trafiają do okna gry (OknaGry przejmuje window.alert)
+  const wyjatki = ["src/ui/NegocjacjePanel.tsx", "src/ui/KontraktTrenera.tsx", "src/ui/ProfilZawodnika.tsx"];
+  const zle = sys.filter((f) => !wyjatki.includes(f));
+  ok(!zle.length, `brak systemowych okienek (alert / confirm / Alert.alert) w src/ui i App.tsx${zle.length ? `: ${zle.join(", ")}` : ""}`);
+  const ok2 = czytaj("src/ui/okna.tsx");
+  ok(/export function OknaGry/.test(ok2) && /window\.alert = /.test(ok2) && /<OknaGry \/>/.test(app) && !/window\.(alert|confirm)\(/.test(ok2.replace(/window\.alert = /, "")), "okna gry: komunikat i potwierdzenie w stylu gry (OknaGry w App.tsx), window.alert przekierowany do okna gry");
+}
+
 async function sekcja218Plynnosc() {
   console.log("\n51. Wydanie 2.1.8 — płynność: shadery łączone po jednym, sceny po kompilacji w tle, pasek bez klatek w trakcie pracy GPU obrazów");
   const kom = czytaj("src/ui/stabilnosc/kompilacja.ts"), zyw = czytaj("src/ui/three/renderer/scenaZywa.ts"), nag = czytaj("src/ui/tlo3d/ScenaNaglowka.tsx");
@@ -2014,7 +2061,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

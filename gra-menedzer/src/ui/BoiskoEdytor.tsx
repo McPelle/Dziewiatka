@@ -20,6 +20,7 @@ import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz, skalaPerspektywy } from "./Bo
 import { SIATKA, SLOT, nazwaUstawienia, opisUstawienia, siatkaAktualna, ustawSlot, usunFormacje, walidujSiatke, wczytajFormacje, zapiszFormacje } from "../engine/taktyka";
 import { PYTANIE_AWARYJNY } from "../engine/poprawkiGracza/bramkarz";
 import { uklad } from "./ds/responsywnosc";
+import { potwierdz } from "./okna"; // potwierdzenia w stylu gry
 
 type Cel = string | "lawka" | null; // id slotu siatki / ławka
 interface Drag { id: string; from: number | null }
@@ -75,9 +76,7 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
     po(zapiszFormacje(s, n));
   };
   const usun = (nazwa: string) => {
-    const ok = Platform.OS === "web" && typeof window !== "undefined" ? window.confirm(`Usunąć formację „${nazwa.replace(/^★ /, "")}”?`) : true;
-    if (!ok) return;
-    usunFormacje(s, nazwa); po(null);
+    potwierdz(`Usunąć formację „${nazwa.replace(/^★ /, "")}”?`, () => { usunFormacje(s, nazwa); po(null); }, "Usuń");
   };
 
   // ——— logika przenosin (wspólna dla przeciągania i dotknięć) ———
@@ -91,8 +90,7 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
     }
     const b = ustawSlot(s, d.id, c);
     if (b?.startsWith(PYTANIE_AWARYJNY)) { // zawodnik z pola w bramce — tylko świadomie (awaryjnie)
-      const tak = Platform.OS === "web" && typeof window !== "undefined" ? window.confirm(b.slice(PYTANIE_AWARYJNY.length).trim()) : false;
-      po(tak ? ustawSlot(s, d.id, c, true) : null); return;
+      potwierdz(b.slice(PYTANIE_AWARYJNY.length).trim(), () => po(ustawSlot(s, d.id, c, true)), "Tak", { nie: () => po(null), zniszcz: false }); return;
     }
     po(b);
   };

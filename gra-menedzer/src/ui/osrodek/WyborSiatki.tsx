@@ -13,9 +13,10 @@ import { zl } from "../format";
 import { leniwy } from "../leniwe/leniwy";
 import { grafika3D } from "../leniwe/grafika";
 import type * as P from "../three/osrodek/PodgladSiatki3D";
+import { komunikat } from "../okna";
 
 const Podglad = leniwy<Parameters<typeof P.PodgladSiatki3D>[0]>(() => import("../three/osrodek/PodgladSiatki3D").then((m) => m.PodgladSiatki3D), { zastepczy: () => <View style={{ height: 220, borderRadius: 10, backgroundColor: "#9cc6ee" }} /> });
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 
 function Chip({ tekst, akt, onPress }: { tekst: string; akt?: boolean; onPress: () => void }) {
   return <Pressable onPress={onPress} style={[st.chip, akt && st.chipAktywny, { paddingVertical: 5, minHeight: 34 }]}><Text style={{ color: akt ? K.naZlocie : K.tekst, fontSize: 12.5, fontWeight: "800" }}>{tekst}</Text></Pressable>;

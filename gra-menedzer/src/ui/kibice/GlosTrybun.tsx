@@ -7,8 +7,9 @@ import { IKONA_TEMATU, NAZWA_TEMATU, segmentyKibicow, sondazeKlubu, tematyDostep
 import { Okno } from "../ds/komponenty";
 import { K, pasek3D, st } from "../styl";
 import { M } from "../motyw";
+import { komunikat } from "../okna";
 
-const info = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+const info = (t: string) => komunikat(t); // okno w stylu gry (ui/okna)
 const znak = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v) >= 10 ? Math.round(Math.abs(v)) : Math.abs(v).toFixed(1).replace(".", ",").replace(",0", "")}`;
 const kolor = (z: number) => (z > 55 ? K.zielony : z > 30 ? M.akcent : K.czerwony);
 const STAN: Record<string, string> = { przekroczony: "cel przekroczony", spelniony: "cel zrealizowany", niespelniony: "cel niezrealizowany" };

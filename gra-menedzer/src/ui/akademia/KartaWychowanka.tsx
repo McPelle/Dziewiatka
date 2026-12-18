@@ -14,8 +14,9 @@ import { Twarz, TwarzZawodnika } from "../Twarz";
 import { IkonaLubEmoji } from "../Ikona";
 import { odm } from "../../engine/losuj";
 import { ArkuszEkranu } from "../ds/arkusz";
+import { komunikat } from "../okna";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+// komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 
 export function Pasek({ wartosc, kolor = M.akcent2, wys = 7 }: { wartosc: number; kolor?: string; wys?: number }) {
   return (
