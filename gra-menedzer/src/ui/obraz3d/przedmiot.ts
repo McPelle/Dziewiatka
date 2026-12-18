@@ -137,7 +137,7 @@ export async function renderujPrzedmiot(o: OpcjePrzedmiotu): Promise<{ blob: Blo
       try { if (r.compileAsync) await r.compileAsync(scena, kam); else r.compile(scena, kam); } catch { /* */ }
       await klatka();
       r.render(scena, kam);
-      return kopiaKlatki(r.domElement);
+      return await kopiaKlatki(r.domElement, r.getContext()); // odczyt po płocie GPU (P19)
     } finally {
       scena.environment = null;
       try { zwolnijScene(scena); } catch { /* */ }

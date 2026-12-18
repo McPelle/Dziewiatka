@@ -1705,6 +1705,39 @@ async function sekcjaP17Swiat() {
     "nowaGra i rozpocznijKariere to opakowania generatorów etapów (jeden kod, nie dwa)");
 }
 
+// ——— 48. paczka P19 (portrety): pierwsze portrety 3D po pierwszej klatce, odczyt klatki po płocie GPU — jedna ścieżka dla obu trybów ———
+async function sekcjaP19Portrety() {
+  console.log("\n48. Paczka P19 — portrety 3D na pulpicie kariery bez długiego zadania: sylwetka do czasu renderu, render i odczyt w osobnych zadaniach, zapis po pokazaniu pulpitu — ta sama ścieżka w karierze menedżera i zawodnika");
+  const { poGpu } = await import("../../src/ui/obraz3d/gpu");
+  // płot GPU: WebGL2 — czeka, aż płot zostanie zasygnalizowany (wątek oddawany między sprawdzeniami); WebGL1 — jedno oddanie wątku
+  let spr = 0; const usun: unknown[] = [];
+  const gl2 = { SYNC_GPU_COMMANDS_COMPLETE: 1, ALREADY_SIGNALED: 2, CONDITION_SATISFIED: 3, WAIT_FAILED: 4, TIMEOUT_EXPIRED: 5, isContextLost: () => false, flush: () => {},
+    fenceSync: () => ({ p: 1 }), clientWaitSync: () => (++spr >= 3 ? 2 : 5), deleteSync: (x: unknown) => { usun.push(x); } } as unknown as WebGL2RenderingContext;
+  await poGpu(gl2); ok(spr >= 3 && usun.length === 1, `poGpu (WebGL2): czeka na płot w kolejnych zadaniach (${spr} sprawdzenia), płot usunięty`);
+  const gl1 = { isContextLost: () => false, flush: () => {} } as unknown as WebGLRenderingContext; const t = Date.now(); await poGpu(gl1);
+  ok(Date.now() - t < 500, "poGpu (WebGL1, bez płotu): od razu w następnym zadaniu");
+  const lost = { ...gl2, isContextLost: () => true } as unknown as WebGL2RenderingContext; await poGpu(lost); ok(true, "poGpu: utracony kontekst nie wiesza kolejki");
+  // obrazy 3D (strój, postać, przedmiot): kopia klatki dopiero po płocie GPU
+  const pam = czytaj("src/ui/obraz3d/pamiec.ts");
+  ok(/export async function kopiaKlatki\([^)]*gl\?/.test(pam) && /if \(gl\) await poGpu\(gl\)/.test(pam), "kopiaKlatki: odczyt po płocie GPU (render i odczyt w osobnych zadaniach)");
+  for (const [p, re] of [["src/ui/three/stroj3d.ts", /kopiaKlatki\(s\.renderer\.domElement, s\.renderer\.getContext\(\)\)/], ["src/ui/obraz3d/przedmiot.ts", /kopiaKlatki\(r\.domElement, r\.getContext\(\)\)/], ["src/ui/obraz3d/postac.ts", /await poGpu\(r\.getContext\(\)\)[\s\S]{0,200}kopiaKlatki\(/]] as [string, RegExp][])
+    ok(re.test(czytaj(p)), `${p.split("/").pop()}: klatka czytana po płocie GPU`);
+  // portrety twarzy: kolejka asynchroniczna (render → płot → odczyt), silnik budowany w bezczynności po pierwszej klatce
+  const tw = czytaj("src/ui/three/twarz3d.ts");
+  ok(/async function renderujBezBlokady/.test(tw) && /await poGpu\(k\.gl\)/.test(tw) && /await renderujBezBlokady\(/.test(tw), "twarz3d: kolejka portretów — render w jednym zadaniu, odczyt w następnym (po płocie GPU)");
+  ok(/await chwilaBezczynnosci\(\d+\)[^\n]*zbuduj\(\)/.test(tw), "twarz3d: silnik portretów budowany w bezczynności (ekran zdążył się narysować)");
+  // UI: jeden komponent portretu (Twarz) dla obu trybów; do czasu renderu lekka sylwetka, nie obraz z puli
+  const twx = czytaj("src/ui/Twarz.tsx");
+  ok(/function SylwetkaPortretu/.test(twx) && /if \(czeka3d\) return <SylwetkaPortretu/.test(twx) && /usePulaGotowa\(obraz3d \|\| czeka3d \? null/.test(twx), "Twarz: sylwetka do czasu portretu 3D (bez pobierania puli), nieudany render → pula jak dawniej");
+  const uzycia = [...pliki(path.join(GRA, "src/ui"))].filter((f) => /leniwe\/twarz3d|three\/twarz3d/.test(fs.readFileSync(f, "utf8")) && /portret3d\(/.test(fs.readFileSync(f, "utf8")));
+  ok(uzycia.every((f) => /src\/ui\/(Twarz\.tsx|leniwe\/twarz3d\.ts)$/.test(f)), `portret3d wołany tylko przez Twarz (${uzycia.map((f) => path.basename(f)).join(", ")})`);
+  ok(/from "\.\.\/Twarz"/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && !KZ.some((f) => /portret3d\(|renderujBezBlokady|poGpu\(/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika: ten sam komponent Twarz, bez własnej ścieżki portretów");
+  // zapis nowej kariery po pokazaniu pulpitu (autozapis w wolnej chwili) — menedżer i zawodnik tak samo
+  const app = czytaj("App.tsx");
+  ok(/<NowaGra[^\n]*onStart=\{\(s\) => \{ setStan\(s\); planujAutozapis\(\(\) => zapisz\(s\)\); wejdzDoGry\(s\)/.test(app) && /<KreatorZawodnika[^\n]*onStart=\{\(s\) => \{ planujAutozapis\(\(\) => zapisz\(s\)\); wejdzDoKZ\(s\)/.test(app),
+    "start kariery (menedżer i zawodnik): zapis w osobnym zadaniu po pokazaniu pulpitu");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1713,7 +1746,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [48, sekcjaP19Portrety]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

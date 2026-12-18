@@ -59,21 +59,25 @@ const mix = (a: string, b: string, t: number) => {
 // Portret 3D (twarz3d.ts): na webie z WebGL — generowana głowa 3D unikalna dla DNA osoby; najpierw pokazujemy portret z puli,
 // po wyrenderowaniu (kolejka w tle, pamięć RAM + IndexedDB) podmieniamy go. Bez WebGL zostaje pula portretów z Blendera.
 const portrety3d = Platform.OS === "web";
-function usePortret3d(o: OsobaTwarzy | null): string | null {
+/** obraz — gotowy portret 3D; czeka — portret 3D w drodze (pierwsza próba trwa): UI pokazuje lekki zastępnik (sylwetka),
+ *  bez pobierania obrazu z puli, który za chwilę i tak zostałby podmieniony (P19: start kariery bez dekodowania puli). */
+function usePortret3d(o: OsobaTwarzy | null): { obraz: string | null; czeka: boolean } {
   const [obraz, setObraz] = useState<string | null>(() => (o ? portret3dZPamieci(o) : null));
+  const [czeka, setCzeka] = useState(true);
   const klucz = o ? `${kluczWygladu(o.dna)}${kluczHistorii(o.dna)}${o.przezroczyste ? "t" : ""}|${o.dna}|${o.seed}|${o.wiek}|${o.kraj}|${o.rola}|${o.nastroj}|${o.cechy?.skora}|${o.cechy?.wlosy}|${o.cechy?.stylWlosow}|${o.cechy?.zarost}|${o.stroj ? JSON.stringify(o.stroj).length + o.stroj.baza + o.stroj.dodatek + (o.stroj.wzor ?? "") + (o.stroj.sponsor ?? "") + (o.stroj.kolnierz ?? "") : ""}` : "";
   useEffect(() => {
     if (!o) { setObraz(null); return; }
     const z = portret3dZPamieci(o); setObraz(z);
     if (z) return;
+    setCzeka(true);
     // render nieudany (utracony kontekst WebGL na iOS, mecz 3D zajmuje GPU, niewczytane zasoby) — silnik sam ponawia kilka razy,
     // a tu ponawiamy jeszcze później; do tego czasu portret z puli (albo twarz wektorowa)
     let zyje = true, n = 0, t: ReturnType<typeof setTimeout> | null = null;
-    const proba = () => { portret3d(o).then((u) => { if (!zyje) return; if (u) setObraz(u); else if (n < PONOWIENIA_3D.length) t = setTimeout(proba, PONOWIENIA_3D[n++]); }).catch(() => undefined); };
+    const proba = () => { portret3d(o).then((u) => { if (!zyje) return; setCzeka(false); if (u) setObraz(u); else if (n < PONOWIENIA_3D.length) t = setTimeout(proba, PONOWIENIA_3D[n++]); }).catch(() => undefined); };
     proba();
     return () => { zyje = false; if (t) clearTimeout(t); };
   }, [klucz]); // eslint-disable-line react-hooks/exhaustive-deps
-  return obraz;
+  return { obraz, czeka };
 }
 const PONOWIENIA_3D = [15000, 45000, 120000, 300000];
 
@@ -137,7 +141,8 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   // rejestr: sceny 3D znające tylko DNA (trener na konferencji) biorą stąd imię, wiek i kraj — ta sama twarz co na portrecie
   if (foto?.cechy && dna != null) zapamietajOsobe({ ...osoba, dna: dna >>> 0, cechy: { ...(cechy ?? {}), ...foto.cechy }, nastroj: undefined, przezroczyste: undefined, stroj: undefined }); // model 3D: karnacja i włosy ze zdjęcia
   if (!zdjecie && !cechy?.wektor) zapamietajOsobe({ ...osoba, dna: dnaTwarzy(osoba), nastroj: undefined, przezroczyste: undefined });
-  const obraz3d = usePortret3d(uzyj3d ? osoba : null);
+  const p3d = usePortret3d(uzyj3d ? osoba : null), obraz3d = p3d.obraz;
+  const czeka3d = uzyj3d && !obraz3d && p3d.czeka; // pierwszy portret 3D w drodze — sylwetka zamiast puli (nieudany render → pula jak dawniej)
   const h = hashNazwy(seed || "?");
   const lata = wiek ?? 18 + (h % 20);
   // ——— portret z Blendera (realistyczna twarz tej samej osoby w kolejnych latach życia) ———
@@ -147,7 +152,7 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
     const id = idPortretuPuli(osoba, wiekP, h);
     return PORTRETY[`o${String(id).padStart(2, "0")}_${wiekP}`] ?? null;
   })();
-  const pulaOk = usePulaGotowa(obraz3d ? null : uriPuli);
+  const pulaOk = usePulaGotowa(obraz3d || czeka3d ? null : uriPuli);
   const R = rozmiar;
   const ramka = { width: R, height: R, borderRadius: R / 2, borderWidth: Math.max(1, R / 24), borderColor: "rgba(255,255,255,0.15)", overflow: "hidden" as const, backgroundColor: "#22384d" };
   // (prawdziwe zdjęcia z puli ZDJECIA wyłączone — wszystkie twarze są generowane; zostaje tylko zdjęcie wgrane przez gracza)
@@ -202,6 +207,7 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
       </G>
     );
   };
+  if (czeka3d) return <SylwetkaPortretu R={R} jersey={jersey} ramka={bezRamki ? null : ramka} />;
   if (obraz3d && !bezRamki) { // portret 3D z koszulką (kołnierz na szyi, barwy i wzór stroju) — bez nakładki SVG
     return (
       <View style={ramka}>
@@ -332,4 +338,18 @@ export function TwarzSztabu({ s, klubId, osobaId, rozmiar, rola = "sztab", ...re
   & Pick<Parameters<typeof Twarz>[0], "seed" | "zdjecie" | "dna" | "wiek" | "kraj" | "nastroj" | "plec" | "realna">) {
   const st = strojSztabu(s, klubId, osobaId, rola);
   return <Twarz key={st.klucz} rozmiar={rozmiar} rola={rola === "prezes" ? "prezes" : rola === "trener" ? "trener" : "sztab"} {...reszta} {...propsStroju(s, st)} />;
+}
+
+/** Lekki zastępnik portretu (P19, styl ds): sylwetka głowy i barków w barwie koszulki — do chwili, gdy portret 3D się
+ *  wyrenderuje (silnik twarzy rusza w bezczynności po pierwszej klatce ekranu). Bez obrazów i bez WebGL. */
+function SylwetkaPortretu({ R, jersey, ramka }: { R: number; jersey: string; ramka: object | null }) {
+  const glowa = "rgba(195,209,225,0.30)";
+  const rys = (
+    <Svg width={R} height={R} viewBox="0 0 100 100">
+      <Ellipse cx={50} cy={40} rx={16} ry={19} fill={glowa} />
+      <Path d="M18,100 C20,74 34,64 50,64 C66,64 80,74 82,100 Z" fill={jersey} opacity={0.55} />
+      <Path d="M42,64 L50,72 L58,64" stroke="rgba(255,255,255,0.35)" strokeWidth={2} fill="none" />
+    </Svg>
+  );
+  return ramka ? <View style={ramka} accessibilityLabel="portret">{rys}</View> : <View style={{ width: R, height: R }}>{rys}</View>;
 }

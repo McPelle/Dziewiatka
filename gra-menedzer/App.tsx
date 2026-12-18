@@ -282,12 +282,12 @@ function AppGry() {
       {ekran === "wyzwania" && <ObszarTresci maks={1100}><Wyzwania ukonczone={stan?.osiagnieciaFlagi} onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} /></ObszarTresci>}
       {ekran === "wczytaj" && <ObszarTresci maks={1100}><WczytajGre onWczytaj={wczytanoStan} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
       {ekran === "wczytajZawodnik" && <ObszarTresci maks={1100}><WczytajGre tryb="zawodnik" onWczytaj={wczytanoStan} onWstecz={() => doEkranu("menu", "Menu", -1)} /></ObszarTresci>}
-      {ekran === "nowyZawodnik" && <ObszarTresci maks={1100}><KreatorZawodnika onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { zapisz(s); wejdzDoKZ(s); }} /></ObszarTresci>}
+      {ekran === "nowyZawodnik" && <ObszarTresci maks={1100}><KreatorZawodnika onWstecz={() => doEkranu("menu", "Menu", -1)} onStart={(s) => { planujAutozapis(() => zapisz(s)); wejdzDoKZ(s); }} /></ObszarTresci>}
       {ekran === "zawodnik" && stanKZ && <ObszarTresci maks={1100}><GranicaBledu nazwa="kariera zawodnika" naBlad={() => zapisz(stanKZ)}><KarieraZawodnika s={stanKZ} odswiez={odswiezKZ} onMenu={zKZdoMenu} onKarieraTrenera={zKZdoTrenera} /></GranicaBledu></ObszarTresci>}
       {ekran === "nowa" && (
         <ObszarTresci maks={1100}>
           {kreatorKlubuNowej ? null : <HeroStart onWstecz={stan ? () => doEkranu("menu", "Menu", -1) : undefined} />}
-          <NowaGra daneGotowe={daneGotowe} onStart={(s) => { setStan(s); zapisz(s); wejdzDoGry(s); }} onKreatorKlubu={setKreatorKlubuNowej} />
+          <NowaGra daneGotowe={daneGotowe} onStart={(s) => { setStan(s); planujAutozapis(() => zapisz(s)); wejdzDoGry(s); }} onKreatorKlubu={setKreatorKlubuNowej} />
         </ObszarTresci>
       )}
       {ekran === "gra" && stan && (

@@ -2,6 +2,8 @@
 // bez kopii base64 w stercie JS, ~4× mniej niż dawne dataURL), ograniczenie bajtami (LRU). Dysk: IndexedDB (Blob, czas użycia;
 // najstarsze usuwane ponad limit). Klucz: skrót z wersji renderera + wszystkiego, co widać na obrazie (strój, naszywki, rozgrywki…).
 
+import { poGpu } from "./gpu";
+
 interface Wpis { u: string; b: number }
 const zywe = new Set<PamiecObrazow>();
 /** Diagnostyka (window.__dzObraz3d.pamiec): wpisy i bajty w RAM każdej pamięci. */
@@ -132,8 +134,10 @@ export function obrazWidoczny(u: string): Promise<boolean> {
 }
 
 /** Kopia klatki z płótna WebGL do płótna 2D (szybki odczyt) — kodowanie obrazu idzie już POZA pracą renderera (kontekst wolny
- *  dla następnych obrazów i zwalniany wcześniej). */
-export function kopiaKlatki(c: HTMLCanvasElement): HTMLCanvasElement {
+ *  dla następnych obrazów i zwalniany wcześniej). P19: render i odczyt w osobnych zadaniach — najpierw płot GPU (obraz3d/gpu.ts),
+ *  wątek gry wolny, gdy GPU rysuje; drawImage kopiuje już gotowe piksele (wcześniej czekał w nim synchronicznie 0,3–1,5 s). */
+export async function kopiaKlatki(c: HTMLCanvasElement, gl?: WebGLRenderingContext | WebGL2RenderingContext): Promise<HTMLCanvasElement> {
+  if (gl) await poGpu(gl);
   const k = document.createElement("canvas"); k.width = c.width; k.height = c.height;
   k.getContext("2d")!.drawImage(c, 0, 0); return k;
 }
