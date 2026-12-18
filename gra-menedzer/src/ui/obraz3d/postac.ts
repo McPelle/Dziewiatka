@@ -15,6 +15,7 @@ import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3
 import { rozluznijRece } from "../stroj360/poza360";
 import { poZwolnieniu, ustawRozmiar, zRendererem } from "./renderer";
 import { kopiaKlatki, plotnoDoBloba, pokrycie, PROG_PUSTEGO } from "./pamiec";
+import { poGpu } from "./gpu";
 import type { OpcjePostaci3D } from "./typy";
 
 const hasz = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -96,8 +97,9 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       if (r.getContext().isContextLost()) throw new Error("kontekst WebGL utracony");
       r.render(scena, kam);
       odc("render");
+      await poGpu(r.getContext()); odc("gpu"); // odczyt klatki dopiero, gdy GPU ją narysowało (P19: bez sekundowego zadania)
       if (r.getContext().isContextLost()) throw new Error("kontekst WebGL utracony");
-      return kopiaKlatki(r.domElement);
+      return await kopiaKlatki(r.domElement);
     } finally {
       scena.environment = null; // mapa otoczenia zostaje na kolejne obrazy tego kontekstu
       try { zwolnijScene(scena); } catch { /* */ }

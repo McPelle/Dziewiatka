@@ -16,6 +16,7 @@ import { nogiZawodnika } from "../../engine/kompletMeczowy";
 import { kolorNapisow, malujProjekt, malujRekawy, projektZOpcji, RZUT, ukladPiersi, wlaczRekawy } from "../three/wzorStroju";
 import { zwolnijScene } from "../three/sprzatanie";
 import { ustawRozmiar, zRendererem } from "../obraz3d/renderer";
+import { poGpu } from "../obraz3d/gpu";
 import { rysujTloStadionu } from "./tloStadionu";
 export { odciskProjektu } from "../obraz3d/odcisk";
 import { PILKA_TEX } from "../three/zasoby/pilka";
@@ -264,7 +265,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
     if (podglad?.chce()) {
       const pelny = [we.szer, we.wys] as const;
       const sk = 0.4, ws = Math.max(64, Math.round(we.szer * sk)), hs = Math.max(32, Math.round(we.wys * sk));
-      renderer.setSize(ws, hs, false); renderer.render(scena, cam);
+      renderer.setSize(ws, hs, false); renderer.render(scena, cam); await poGpu(renderer.getContext());
       const cp = document.createElement("canvas"); cp.width = ws; cp.height = hs; cp.getContext("2d")!.drawImage(renderer.domElement, 0, 0);
       const bp = await new Promise<Blob | null>((ok) => { try { cp.toBlob((b) => ok(b), "image/jpeg", 0.75); } catch { ok(null); } });
       if (bp) podglad.daj(URL.createObjectURL(bp));
@@ -274,6 +275,8 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
     }
     renderer.render(scena, cam);
     odc("render");
+    await poGpu(renderer.getContext(), 15000); // pełna klatka (cienie, ~25 postaci): wątek wolny, gdy GPU rysuje — odczyt już bez czekania
+    odc("gpu");
     // JPEG: kodowanie kilka razy szybsze od WebP (Safari i tak nie koduje WebP), zdjęcie bez przezroczystości
     // kopia klatki do płótna 2D (jeden odczyt z GPU), a kodowanie JPEG asynchronicznie poza wątkiem gry
     const c2 = document.createElement("canvas"); c2.width = we.szer; c2.height = we.wys; c2.getContext("2d")!.drawImage(renderer.domElement, 0, 0);

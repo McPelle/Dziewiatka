@@ -12,6 +12,8 @@ import { TK_KOSZULKA_N } from "./zasoby/tkaninyDane";
 import { KOLNIERZ3D_GLSL, parametryKolnierza3d, UNIFORMY_KOLNIERZA_GLSL } from "./kolnierz3d";
 import { kolnierzStroju, malujProjekt, malujRekawy, projektZOpcji, RZUT, wlaczRekawy } from "./wzorStroju";
 import { webgl2Dostepny } from "../sondaWebgl";
+import { poGpu } from "../obraz3d/gpu";
+import { bezczynnosc as chwilaBezczynnosci } from "../obraz3d/kolejka";
 
 export type { OsobaTwarzy } from "./twarzParametry";
 export const ROZMIAR_PORTRETU = 256;
@@ -717,8 +719,24 @@ function losowyZ(z: number) { let a = Math.floor(z * 1e6) >>> 0; return () => { 
 
 function srodek(pos: Float32Array, ids: number[]): THREE.Vector3 { const v = new THREE.Vector3(); for (const i of ids) v.add(new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])); return v.multiplyScalar(1 / Math.max(1, ids.length)); }
 
-/** Renderuje portret osoby i zwraca dataURL (JPEG). Synchronicznie — wołać z kolejki. */
+/** Renderuje portret osoby i zwraca dataURL (JPEG). Synchronicznie (render + odczyt w jednym zadaniu) — narzędzia i testy;
+ *  kolejka portretów idzie przez renderujBezBlokady (odczyt dopiero, gdy GPU skończy). */
 function renderuj(o: OsobaTwarzy, bezStrojuOk = false, widok?: WidokGlowy): string | null {
+  const k = kadr(o, bezStrojuOk, widok); return k ? odczyt(k) : null;
+}
+/** P19: render w jednym zadaniu, odczyt (readPixels + kodowanie) w następnym, po płocie GPU — pierwszy portret na pulpicie nie
+ *  zatrzymuje gry na czas rysowania przez GPU (programowy WebGL / słaby telefon: 1–2 s w jednym zadaniu). */
+async function renderujBezBlokady(o: OsobaTwarzy, bezStrojuOk: boolean, czas: { ms: number }): Promise<string | null> {
+  let t = performance.now();
+  const k = kadr(o, bezStrojuOk); czas.ms += performance.now() - t;
+  if (!k) return null;
+  await poGpu(k.gl);
+  t = performance.now();
+  try { return silnik === k.s ? odczyt(k) : null; } finally { czas.ms += performance.now() - t; } // silnik zwolniony w międzyczasie — bez obrazu
+}
+interface Kadr { s: Silnik; gl: WebGLRenderingContext | WebGL2RenderingContext; bez: boolean; rozm: number; png: boolean }
+/** Ustawia scenę pod osobę i wysyła render do GPU (bez odczytu). null — silnik/zasoby niegotowe albo render się nie udał. */
+function kadr(o: OsobaTwarzy, bezStrojuOk = false, widok?: WidokGlowy): Kadr | null {
   const s = zbuduj(); if (!s) return null;
   const gl = s.renderer.getContext(); if (gl.isContextLost()) return null;
   const p = parametryTwarzy(o);
@@ -774,12 +792,16 @@ function renderuj(o: OsobaTwarzy, bezStrojuOk = false, widok?: WidokGlowy): stri
   s.renderer.setClearColor(0x000000, 0);
   const rozm = widok?.rozmiar ?? ROZMIAR_PORTRETU;
   if (rozm !== ROZMIAR_PORTRETU) s.renderer.setSize(rozm, rozm, false);
+  try { s.renderer.render(s.scena, s.kamera); } catch { if (rozm !== ROZMIAR_PORTRETU) s.renderer.setSize(ROZMIAR_PORTRETU, ROZMIAR_PORTRETU, false); return null; }
+  return { s, gl, bez, rozm, png: !!widok?.png };
+}
+/** Odczyt wyrenderowanej klatki (bufor zachowany: preserveDrawingBuffer) — kontrola głowy i kodowanie do dataURL. */
+function odczyt({ s, gl, bez, rozm, png }: Kadr): string | null {
   try {
-    s.renderer.render(s.scena, s.kamera);
     // kontrola: kontekst nie zginął w trakcie, a w obszarze głowy jest głowa (nie samo tło / czerń / przezroczystość)
     if (gl.isContextLost() || (rozm === ROZMIAR_PORTRETU && !renderZGlowa(gl, bez))) return null;
     const c = s.renderer.domElement;
-    const u = widok?.png ? c.toDataURL("image/png") : !bez ? c.toDataURL("image/jpeg", 0.86) : (() => { const w = c.toDataURL("image/webp", 0.86); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png"); })();
+    const u = png ? c.toDataURL("image/png") : !bez ? c.toDataURL("image/jpeg", 0.86) : (() => { const w = c.toDataURL("image/webp", 0.86); return w.startsWith("data:image/webp") ? w : c.toDataURL("image/png"); })();
     return /^data:image\/(jpeg|webp|png);base64,/.test(u) && u.length > 2000 ? u : null;
   } catch { return null; } finally { if (rozm !== ROZMIAR_PORTRETU) s.renderer.setSize(ROZMIAR_PORTRETU, ROZMIAR_PORTRETU, false); }
 }
@@ -794,7 +816,7 @@ export function ustawKamerePortretu(k: THREE.PerspectiveCamera, obrot: number, b
 }
 /** Łatka 1.17.1: render głowy pod zadanym kątem (podgląd obrotowy skanera twarzy, tester dopasowania). Bez kolejki i pamięci. */
 export async function glowa3dWidok(o: OsobaTwarzy, widok: WidokGlowy): Promise<string | null> {
-  await laduj(); await ladujFryzury(); await przygotujStroj(o);
+  await laduj(); await ladujFryzury(); await przygotujStroj(o); await poKolejce();
   return renderuj(norm(o), true, widok);
 }
 
@@ -925,32 +947,55 @@ function wstrzymane(): boolean {
   }
   return scenaOtwarta;
 }
-function planuj() { if (zaplanowane || !kolejka.length) return; zaplanowane = true; (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame : (f: () => void) => setTimeout(f, 16))(petla); }
-function petla() {
+function planuj() { if (zaplanowane || pracuje || !kolejka.length) return; zaplanowane = true; (typeof requestAnimationFrame !== "undefined" ? requestAnimationFrame : (f: () => void) => setTimeout(f, 16))(() => { void petla(); }); }
+// P19: obieg kolejki jest asynchroniczny — render jednego portretu, oddanie wątku do czasu, aż GPU skończy (płot), dopiero odczyt.
+// W czasie odczytu nikt inny nie rysuje na silniku (pracuje / zajety): narzędzia (glowa3dWidok, portret3dTeraz) czekają.
+let pracuje = false, zajety: Promise<void> | null = null;
+const rozgrzane = new WeakSet<THREE.WebGLRenderer>();
+/** Nowy silnik (budowany w bezczynności — ekran zdążył się narysować, do tego czasu UI pokazuje portret z puli): shadery
+ *  kompilowane równolegle (compileAsync) zamiast w pierwszym renderze (getProgramInfoLog czekał tam na kompilację). */
+async function rozgrzej(s: Silnik): Promise<void> {
+  if (rozgrzane.has(s.renderer)) return;
+  rozgrzane.add(s.renderer);
+  const widoczne = new Map<THREE.Object3D, boolean>();
+  const pokaz = (o: THREE.Object3D) => { widoczne.set(o, o.visible); o.visible = true; };
+  s.okulary.forEach(pokaz); s.kolczyki.forEach(pokaz); pokaz(s.kok); pokaz(s.kosz.mesh);
+  const tlo = s.scena.getObjectByName("tlo"); if (tlo) pokaz(tlo);
+  const wl = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)), s.matWlosy); wl.frustumCulled = false; s.scena.add(wl);
+  try { if (s.renderer.compileAsync) await s.renderer.compileAsync(s.scena, s.kamera); } catch { /* skompiluje się przy renderze */ }
+  finally { s.scena.remove(wl); wl.geometry.dispose(); for (const [o, v] of widoczne) o.visible = v; }
+}
+async function petla() {
   zaplanowane = false;
   if (wstrzymanoRecznie) { setTimeout(planuj, 800); return; }
   // obok sceny 3D (rozmowa, konferencja, szatnia) portrety renderują się powoli, po jednym — zamiast czekać do zamknięcia sceny
   // (wcześniej przy rozmowie zostawał portret zastępczy z puli, niepodobny do postaci 3D)
   const wolno = wstrzymane();
-  const t0 = performance.now();
-  while (kolejka.length && performance.now() - t0 < (wolno ? 1 : 12)) {
-    const z = kolejka.shift()!;
-    let wynik: string | null = null; try { wynik = renderuj(z.o, (z.proby ?? 0) >= 2); } catch { wynik = null; }
-    if (wynik) { zapamietaj(z.k, wynik); void idbZapisz(z.k, wynik); z.ok(wynik); continue; }
-    // pusty/niepełny render (utracony kontekst, niegotowe zasoby, brak kontekstu) — NIE zapisujemy; ponowienie po przerwie
-    const proba = z.proby ?? 0;
-    if (brakWebGL || proba >= PRZERWY_PONOWIEN.length) { z.ok(null); continue; }
-    setTimeout(() => {
-      Promise.all([laduj(), ladujFryzury(), przygotujStroj(z.o)]).catch(() => undefined)
-        .then(() => { kolejka.push({ ...z, proby: proba + 1 }); planuj(); });
-    }, Math.max(PRZERWY_PONOWIEN[proba], budowaPo - teraz()));
-    if (!silnik) break; // bez kontekstu reszta kolejki i tak by się nie udała — czeka na następny obieg
-  }
+  pracuje = true; let zwolnij = () => {}; zajety = new Promise<void>((ok) => { zwolnij = ok; });
+  try {
+    const czas = { ms: 0 }; // tylko praca w wątku (render + odczyt), bez czekania na GPU
+    while (kolejka.length && czas.ms < (wolno ? 1 : 12)) {
+      if (!silnik && texA?.image && texB?.image) { await chwilaBezczynnosci(1500); const s0 = silnik ?? zbuduj(); if (!s0) break; if (!rozgrzane.has(s0.renderer)) await rozgrzej(s0); continue; }
+      const z = kolejka.shift()!;
+      let wynik: string | null = null; try { wynik = await renderujBezBlokady(z.o, (z.proby ?? 0) >= 2, czas); } catch { wynik = null; }
+      if (wynik) { zapamietaj(z.k, wynik); void idbZapisz(z.k, wynik); z.ok(wynik); continue; }
+      // pusty/niepełny render (utracony kontekst, niegotowe zasoby, brak kontekstu) — NIE zapisujemy; ponowienie po przerwie
+      const proba = z.proby ?? 0;
+      if (brakWebGL || proba >= PRZERWY_PONOWIEN.length) { z.ok(null); continue; }
+      setTimeout(() => {
+        Promise.all([laduj(), ladujFryzury(), przygotujStroj(z.o)]).catch(() => undefined)
+          .then(() => { kolejka.push({ ...z, proby: proba + 1 }); planuj(); });
+      }, Math.max(PRZERWY_PONOWIEN[proba], budowaPo - teraz()));
+      if (!silnik) break; // bez kontekstu reszta kolejki i tak by się nie udała — czeka na następny obieg
+    }
+  } finally { pracuje = false; zajety = null; zwolnij(); }
   if (!kolejka.length) planujZwolnienie();
   if (!silnik && kolejka.length) { setTimeout(planuj, Math.max(400, budowaPo - teraz())); return; }
   if (wolno) { if (kolejka.length) setTimeout(planuj, 350); return; }
   planuj();
 }
+/** Narzędzia rysujące poza kolejką czekają, aż kolejka odczyta swój portret (wspólny bufor klatki). */
+async function poKolejce(): Promise<void> { while (zajety) await zajety; }
 function zapamietaj(k: string, v: string) { if (pamiec.has(k)) pamiec.delete(k); pamiec.set(k, v); if (pamiec.size > PAMIEC_MAX) pamiec.delete(pamiec.keys().next().value as string); }
 
 let baza: Promise<IDBDatabase | null> | null = null;
@@ -1010,4 +1055,4 @@ export function portret3d(osoba: OsobaTwarzy): Promise<string | null> {
 }
 
 /** Do testów/arkuszy: render bez kolejki i pamięci. */
-export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); await ladujFryzury(); await przygotujStroj(o); return renderuj(norm(o)); }
+export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); await ladujFryzury(); await przygotujStroj(o); await poKolejce(); return renderuj(norm(o)); }

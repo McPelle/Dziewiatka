@@ -289,7 +289,7 @@ async function renderuj(o: OpcjeStroju3D, renderer: THREE.WebGLRenderer): Promis
   s.grupa.updateMatrixWorld(true);
   s.renderer.render(s.scena, s.kamera);
   przywroc();
-  return kopiaKlatki(s.renderer.domElement); // kodowanie poza pracą renderera (stroj3d → kolejka)
+  return kopiaKlatki(s.renderer.domElement, s.renderer.getContext()); // odczyt po płocie GPU (P19: bez długiego zadania na drawImage) // kodowanie poza pracą renderera (stroj3d → kolejka)
 }
 
 // ————————————————————————————— kolejka i pamięć —————————————————————————————
