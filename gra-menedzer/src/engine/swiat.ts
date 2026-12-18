@@ -671,10 +671,36 @@ export function terminarz(kluby: string[]): [string, string][][] {
 import { SCIEZKA_DOMYSLNA } from "../data/sciezkaDomyslna";
 import { wyczyscPamiecModulow } from "./resetModulow";
 import { dostrojSileLigi } from "./silaKlubow";
-import { rozstrzygnijKolnierzeSwiata } from "../ui/kolnierzeSwiata"; // unikalne kołnierze klubów spoza rejestru (wylosowanych) w świecie
+import { rozstrzygnijKolnierzeSwiataEtapami } from "../ui/kolnierzeSwiata"; // unikalne kołnierze klubów spoza rejestru (wylosowanych) w świecie
 export { SCIEZKA_DOMYSLNA };
 
+/** Etap budowy świata (paczka P17): `krok` z `razem` — postęp do paska „Tworzę świat…”; `opis` — co teraz powstaje. */
+export interface EtapSwiata { krok: number; razem: number; opis: string }
+/** Liczba klubów, które powstaną w świecie ścieżki (bez losowania — ten sam wzór co w nowaGraEtapami). */
+function ileKlubowSciezki(sciezka: Sciezka): number {
+  let n = 0;
+  for (let poziom = 1; poziom <= sciezka.ligi.length; poziom++) {
+    const dane = sciezka.ligi[poziom - 1]; const prawdziwe = dane?.kluby ?? [];
+    n += prawdziwe.length >= 6 ? prawdziwe.length : (dane?.rozmiar ?? ROZMIAR_LIGI[poziom - 1]);
+  }
+  return n;
+}
+/** Etapy porządkujące świat po lidze (uzupełnienie wolnych … kołnierze) — liczone do paska postępu. */
+const ETAPY_KONCOWE = 12;
+
+/** Nowy świat gry — wariant synchroniczny (testy, skrypty, szybki mecz): ten sam kod co nowaGraEtapami, wykonany od razu do końca. */
 export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): StanGry {
+  const g = nowaGraEtapami(trener, sciezka);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+
+/** JEDEN SILNIK świata (paczka P17): budowa etapami — generator oddaje sterowanie po każdym klubie, lidze i etapie porządkującym,
+ *  w tej samej kolejności losowań co zawsze (nowaGra = ten generator wykonany od razu). Ekrany startu wykonują go kawałkami
+ *  (engine/etapyAsync.ts → zbudujSwiatAsync), więc żadne pojedyncze zadanie wątku głównego nie trwa długo. */
+export function* nowaGraEtapami(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): Generator<EtapSwiata, StanGry, undefined> {
+  const razem = ileKlubowSciezki(sciezka) + sciezka.ligi.length + ETAPY_KONCOWE;
+  let krok = 0;
+  const etap = (opis: string): EtapSwiata => ({ krok: ++krok, razem, opis });
   wyczyscPamiecModulow(); // łatka 1.14: pamięć modułów z poprzedniej gry nie zmienia nowego świata (resetModulow.ts)
   wyczyscPamiecSesjiRozmow(); // nowy świat: bez fraz z poprzedniej gry w tym procesie (generatorRozmow)
   ustawZegarUrodzin(null); // nowy świat: wiek sezonowy aż do pierwszego dnia gry (engine/urodziny)
@@ -706,6 +732,7 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
     kapitan: null,
     sponsorzy: [],
   };
+  yield { krok, razem, opis: "Ligi" }; // pamięć modułów wyczyszczona — dalej kluby (pierwszy klub rozgrzewa dane gry)
   const zajete = new Set<string>();
   const realniJuz = new Set<string>(); // prawdziwa osoba (imię, nazwisko, data ur.) tylko w jednym klubie — kadry rezerw w źródłach dublują 1. zespół
   for (let poziom = 1; poziom <= sciezka.ligi.length; poziom++) {
@@ -840,23 +867,28 @@ export function nowaGra(trener: string, sciezka: Sciezka = SCIEZKA_DOMYSLNA): St
         for (const poz of KADRA) { dodajZaw(poz, roster[ri]?.[0], roster[ri]?.[1]); if (ri < roster.length) ri++; }
       }
       nadajNumery(s, klub);
+      yield etap(`Kadra: ${klub.nazwa}`);
     }
     const liga: Liga = { poziom, nazwa: dane?.nazwa ?? LIGI_NAZWY[poziom - 1], kluby: ids, terminarz: terminarz(ids), wyniki: [] };
     s.ligi.push(liga);
     dostrojSileLigi(s, liga, pensjaDla); // faworyci i outsiderzy wg prawdziwych wyników (scripts/sila, data/silaKlubow.ts)
+    yield etap(`Terminarz: ${liga.nazwa}`);
   }
-  uzupelnijWolnych(s);
-  polaczRezerwy(s);
-  odswiezRynekSztabu(s); // rynek wolnych specjalistów sztabu (bez klubu) na start
-  generujPuleSedziow(s); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
-  zasiejRejestr(s); // prawdziwe transfery z letniego okna sezonu startowego
-  odrealnijKluby(s, "start"); // III liga i niżej: wyłącznie osoby generowane — także bez przypadkowych imion i nazwisk prawdziwych osób (osobyGenerowane)
-  uporzadkujKariery(s); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig
-  zapewnijDna(s); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
-  zapewnijBudowe(s, { przelicz: true }); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
-  zapewnijUmiejetnosci(s); // umiejętności szczegółowe (FM) — z atrybutów, pozycji, wieku, wzrostu/wagi, cech i DNA
-  korygujSileRezerw(s); // rezerwy: weterani generowani do poziomu ligi (punkt 2 audytu — bez dominacji rezerw)
-  rozstrzygnijKolnierzeSwiata(s.kluby); // kołnierze: kluby spoza rejestru (wylosowane) bez kołnierza zajętego w tym świecie
+  uzupelnijWolnych(s); yield etap("Wolni zawodnicy");
+  polaczRezerwy(s); yield etap("Zespoły rezerw");
+  odswiezRynekSztabu(s); yield etap("Rynek sztabu"); // rynek wolnych specjalistów sztabu (bez klubu) na start
+  generujPuleSedziow(s); yield etap("Sędziowie"); // kadra sędziowska: realni centralni + generowani regionalni (wg PZPN)
+  zasiejRejestr(s); yield etap("Okno transferowe"); // prawdziwe transfery z letniego okna sezonu startowego
+  odrealnijKluby(s, "start"); yield etap("Niższe ligi"); // III liga i niżej: wyłącznie osoby generowane — także bez przypadkowych imion i nazwisk prawdziwych osób (osobyGenerowane)
+  uporzadkujKariery(s); yield etap("Kariery"); // reguły spójności karier (generatorKarier/sciezka.ts) — po odrealnieniu niższych lig
+  zapewnijDna(s); yield etap("Twarze"); // unikalne DNA od pierwszego dnia (losowe noweDna mogą się zderzyć; sztab, sędziowie, trenerzy AI)
+  zapewnijBudowe(s, { przelicz: true }); yield etap("Sylwetki"); // wzrost i waga każdej osoby (prawdziwe dane → DNA); umiejętności (główki, siła, zwinność) liczone ponownie z budową
+  { const wszyscy = Object.values(s.zawodnicy ?? {}); // ta sama kolejność co zapewnijUmiejetnosci(s), w porcjach po 400 osób
+    for (let i = 0; i < wszyscy.length; i += 400) { zapewnijUmiejetnosci(s, wszyscy.slice(i, i + 400)); if (i + 400 < wszyscy.length) yield { krok, razem, opis: "Umiejętności" }; } }
+  yield etap("Umiejętności"); // umiejętności szczegółowe (FM) — z atrybutów, pozycji, wieku, wzrostu/wagi, cech i DNA
+  korygujSileRezerw(s); yield etap("Siła rezerw"); // rezerwy: weterani generowani do poziomu ligi (punkt 2 audytu — bez dominacji rezerw)
+  for (const _ of rozstrzygnijKolnierzeSwiataEtapami(s.kluby)) yield { krok, razem, opis: "Stroje" }; // kołnierze: kluby spoza rejestru (wylosowane) bez kołnierza zajętego w tym świecie
+  yield etap("Stroje");
   return s;
 }
 

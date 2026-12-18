@@ -14,7 +14,7 @@ import { koncowkaOkna, oknoSzczebla } from "../generatorRynku/okna";
 import { warunkiAI, wykonajTransferAI } from "../generatorRynku/umowy";
 import { wiesc } from "../generatorRynku/stan";
 import { realnyTransfer, wolnyPodpisze } from "../rynekRealia";
-import { wolnoWypozyczycAI } from "../rynekTransferowy/przepisy";
+import { wolnoWypozyczycAI, wypozyczeniZawodowcy } from "../rynekTransferowy/przepisy";
 import { maPrawoGracza } from "../rynekTransferowy/operacje";
 import { losStalyTr } from "../rynekTransferowy/stan";
 import { bierOsoby, dopKlubu, imieINazwisko, zKlubu } from "../odmiana";
@@ -58,7 +58,8 @@ function cele(s: StanGry, k: Klub, z: Zawodnik, od: number, doP: number, zKlubem
 }
 
 function wypozycz(s: StanGry, z: Zawodnik, k: Klub, r: Rng): Klub | null {
-  const lista = cele(s, k, z, 1, k.poziom <= 2 ? 2 : 1, startKariery).filter((c) => wolnoWypozyczycAI(s, z, k, c));
+  const wyp = wypozyczeniZawodowcy(s); // stan nie zmienia się w trakcie filtrowania — jedna lista dla wszystkich klubów-kandydatów
+  const lista = cele(s, k, z, 1, k.poziom <= 2 ? 2 : 1, startKariery).filter((c) => wolnoWypozyczycAI(s, z, k, c, wyp));
   const c = r.wazone(lista, (x) => (x.poziom === k.poziom + 1 ? 2 : 1) * ((x.woj ?? "") === (k.woj ?? "") ? 2 : 1));
   if (!c) return null;
   if (c.id === s.mojKlub) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🔁 ${imieINazwisko(z)} (${z.wiek} l., ${z.poz}) dołącza do Was na wypożyczenie ${zKlubu(k.nazwa)} do końca sezonu — umowę dopiął jeszcze poprzedni sztab. Macierzysty klub chce, żeby grał.` });
@@ -134,6 +135,11 @@ function smaczek(s: StanGry, k: Klub, t: string, r: Rng) {
 
 /** Zmniejsz kadrę klubu AI do `cel` (i do listy zgłoszeń w Ekstraklasie). `okno` — czy klub może wypożyczać i sprzedawać. */
 export function porzadkujKadreAI(s: StanGry, k: Klub, cel: number, okno: boolean): Droga[] {
+  const g = porzadkujKadreAIEtapami(s, k, cel, okno);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+/** To samo zawodnik po zawodniku (paczka P17 — start kariery kawałkami); wynik identyczny. */
+function* porzadkujKadreAIEtapami(s: StanGry, k: Klub, cel: number, okno: boolean): Generator<void, Droga[], undefined> {
   // kariera zawodnika: klub gracza prowadzi trener AI — kadrę porządkuje jak każdy klub AI (świat 1:1)
   if (!k || (k.id === s.mojKlub && !s.karieraZawodnika)) return [];
   STAT_KADR.przeglady++;
@@ -184,6 +190,7 @@ export function porzadkujKadreAI(s: StanGry, k: Klub, cel: number, okno: boolean
       smaczek(s, k, `✂️ ${k.nazwa} i ${imieINazwisko(z)} ${odpr > 0 ? `rozwiązują umowę za porozumieniem stron (odprawa ${zl(odpr)})` : "rozstają się — zawodnik szuka klubu"}. ${poza.has(z.id) ? "Nie było dla niego miejsca na liście zgłoszeń." : "Kadra za szeroka."}`, r);
     }
     STAT_KADR[d]++; drogi.push(d);
+    yield;
   }
   return drogi;
 }
@@ -230,20 +237,35 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
 /** Codzienny przegląd kadr AI (hak: rynekTransferowy/sezonowe → dzienRynkuTr). Tani: liczy listy tylko w Ekstraklasie
  *  i tam, gdzie kadra przekracza limit / cel w oknie. `start` — porządki po utworzeniu świata (do celu szczebla). */
 export function przegladKadrAI(s: StanGry, start = false): void {
+  const g = przegladKadrAIEtapami(s, start);
+  while (!g.next().done) { /* od razu */ }
+}
+
+/** To samo klub po klubie (paczka P17 — start kariery kawałkami): oddaje sterowanie po każdym klubie; flaga startu kariery
+ *  ustawiona tylko na czas pracy nad klubem (między kawałkami reszta gry widzi stan zwykły). Wynik identyczny. */
+export function* przegladKadrAIEtapami(s: StanGry, start = false): Generator<void, void, undefined> {
   const dzis = s.licznikDni ?? 0;
   const ostatni = new Map<number, boolean>();
   const oknoP = (poziom: number) => { if (!ostatni.has(poziom)) ostatni.set(poziom, start || !!oknoSzczebla(s, poziom)); return ostatni.get(poziom)!; };
   const konc = new Map<number, boolean>();
   const koncP = (poziom: number) => { if (!konc.has(poziom)) konc.set(poziom, koncowkaOkna(s, poziom)); return konc.get(poziom)!; };
   const mojeZespoly = new Set(zespolyKlubu(s, s.mojKlub).map((x) => x.id));
-  startKariery = start;
-  try {
   for (const k of Object.values(s.kluby)) {
-    if (!aktywny(k) || ((k.id === s.mojKlub || mojeZespoly.has(k.id)) && !s.karieraZawodnika)) continue; // 2.0.0: w karierze zawodnika kadrę jego klubu prowadzi trener AI jak w każdym klubie AI (zawodnik gracza chroniony: chronieniZawodnicy)
+    const g = przegladKlubu(k);
+    for (;;) {
+      startKariery = start;
+      let r: IteratorResult<void, void>;
+      try { r = g.next(); } finally { startKariery = false; }
+      if (r.done) break;
+      yield;
+    }
+  }
+  function* przegladKlubu(k: Klub): Generator<void, void, undefined> {
+    if (!aktywny(k) || ((k.id === s.mojKlub || mojeZespoly.has(k.id)) && !s.karieraZawodnika)) return; // 2.0.0: w karierze zawodnika kadrę jego klubu prowadzi trener AI jak w każdym klubie AI (zawodnik gracza chroniony: chronieniZawodnicy)
     const p = przepisyKadry(s, k.poziom); const n = k.zawodnicy.length;
     // za wąska kadra w oknie: klub dobiera wolnego zawodnika (bez kwoty odstępnego) — Ekstraklasa ok. 26–30 nazwisk
-    if (!start && n < p.celAI - 2 && oknoP(k.poziom) && k.poziom <= 4 && (koncP(k.poziom) || losStalyTr(`kadryDobor|${k.id}|${dzis}`).szansa(0.08))) { dobierzWolnego(s, k); continue; }
-    if (n <= p.celAI && !p.listaA) continue;
+    if (!start && n < p.celAI - 2 && oknoP(k.poziom) && k.poziom <= 4 && (koncP(k.poziom) || losStalyTr(`kadryDobor|${k.id}|${dzis}`).szansa(0.08))) { dobierzWolnego(s, k); return; }
+    if (n <= p.celAI && !p.listaA) return;
     const okno = oknoP(k.poziom);
     let cel: number | null = null;
     if (n > p.limit) cel = p.limit;
@@ -253,7 +275,7 @@ export function przegladKadrAI(s: StanGry, start = false): void {
       const r = losStalyTr(`kadryDzien|${k.id}|${dzis}`);
       if (start || r.szansa(0.12) || koncP(k.poziom)) cel = Math.min(cel ?? n, p.celAI);
     }
-    if (cel != null && cel < n) porzadkujKadreAI(s, k, cel, okno);
+    if (cel != null && cel < n) yield* porzadkujKadreAIEtapami(s, k, cel, okno);
+    else yield;
   }
-  } finally { startKariery = false; }
 }

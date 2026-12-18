@@ -3,8 +3,8 @@
 // walidacja danych i start kariery w tym samym świecie co kariera menedżera.
 import { SCIEZKI } from "../../data/sciezki";
 import { KAT_POZ } from "../../data/pozycje";
-import { nowaGra, nowyZawodnik, zakresUmiej, nadajNumerNowemu, zmienNumer, wiekNaStartSezonu } from "../swiat";
-import { rozpocznijKariere } from "../sezon";
+import { nowaGra, nowaGraEtapami, type EtapSwiata, nowyZawodnik, zakresUmiej, nadajNumerNowemu, zmienNumer, wiekNaStartSezonu } from "../swiat";
+import { rozpocznijKariereEtapami } from "../sezon";
 import { generujAtrybuty, overall, SKILL, type SkillKey } from "../atrybuty";
 import { zapewnijDetale } from "../umiejetnosci";
 import { haszDna, losDna, noweDna, zajeteDna } from "../dna";
@@ -40,6 +40,13 @@ export function swiatDlaKreatora(sciezkaId: string): StanGry {
   const sc = SCIEZKI.find((x) => x.id === sciezkaId);
   if (!sc) throw new Error(`Nieznana ścieżka: ${sciezkaId}`);
   return nowaGra("Trener klubu", sc);
+}
+
+/** Świat dla kreatora etapami (ekran „Tworzę świat…”) — ten sam silnik co swiatDlaKreatora. */
+export function* swiatDlaKreatoraEtapami(sciezkaId: string): Generator<EtapSwiata, StanGry, undefined> {
+  const sc = SCIEZKI.find((x) => x.id === sciezkaId);
+  if (!sc) throw new Error(`Nieznana ścieżka: ${sciezkaId}`);
+  return yield* nowaGraEtapami("Trener klubu", sc);
 }
 
 export interface KlubStartowy { klubId: string; nazwa: string; miasto: string; poziom: number; liga: string; akademia: number; typy: TypStartu[] }
@@ -121,12 +128,17 @@ function poziomStartowy(s: StanGry, k: Klub, typ: TypStartu): number {
 
 /** Start kariery zawodnika w świecie `s` (mutuje i zwraca ten sam stan). Rzuca błąd, gdy dane są niepoprawne. */
 export function stworzKariereZawodnika(s: StanGry, d: DaneKreatora): StanGry {
+  const g = stworzKariereZawodnikaEtapami(s, d);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+/** To samo etapami (paczka P17): start kariery tym samym silnikiem co kariera menedżera (rozpocznijKariereEtapami). */
+export function* stworzKariereZawodnikaEtapami(s: StanGry, d: DaneKreatora): Generator<EtapSwiata, StanGry, undefined> {
   const bledy = walidujKreator(s, d);
   if (bledy.length) throw new Error(bledy.join(" "));
   const k0 = s.kluby[d.klubId];
   // trener AI klubu prowadzi drużynę (asystent AUTO); „menedżer” świata = trener klubu zawodnika
   s.trener = `${k0.trenerImie ?? "Jan"} ${k0.trenerNazwisko ?? "Nowak"}`.trim();
-  rozpocznijKariere(s, d.klubId);
+  yield* rozpocznijKariereEtapami(s, d.klubId);
   const k = s.kluby[s.mojKlub];
   const wiek = wiekZDaty(d.dataUr, s.sezon)!;
   const poz = KAT_POZ[d.pozS];

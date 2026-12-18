@@ -11,4 +11,4 @@
 // rynek AI (generatorRynku, rynekGracza) → wolneMiejsca/blokadaZgloszenia.
 export * from "./przepisy";
 export * from "./zgloszenie";
-export { porzadkujKadreAI, przegladKadrAI, STAT_KADR, PRZYKLADY_KADR, zerujStatKadr, type Droga } from "./ai";
+export { porzadkujKadreAI, przegladKadrAI, przegladKadrAIEtapami, STAT_KADR, PRZYKLADY_KADR, zerujStatKadr, type Droga } from "./ai";

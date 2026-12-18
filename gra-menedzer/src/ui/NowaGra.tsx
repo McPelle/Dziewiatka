@@ -6,8 +6,10 @@ import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, TextInput, Vi
 import { SCIEZKI } from "../data/sciezki";
 import { sortujGrupy } from "../engine/kolejnoscGrup";
 import { sciezkaDlaKlubu } from "../engine/regiony";
-import { nowaGra, silaKlubu } from "../engine/swiat";
-import { rozpocznijKariere } from "../engine/sezon";
+import { silaKlubu } from "../engine/swiat";
+import { rozpocznijKariereEtapami } from "../engine/sezon";
+import { wykonajWKolejce, zbudujSwiatAsync } from "../engine/etapyAsync";
+import { TworzeSwiat } from "./TworzeSwiat";
 import { ustawTryb, type TrybGry } from "../engine/tryby";
 import type { StanGry } from "../engine/types";
 import { OcenaOVR } from "./komponenty";
@@ -169,26 +171,54 @@ export function NowaGra({ onStart, onKreatorKlubu, daneGotowe = true }: { onStar
   useEffect(() => { onKreatorKlubu?.(wKreatorze); }, [wKreatorze]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => onKreatorKlubu?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
   const cache = useRef<Map<string, StanGry>>(new Map());
+  const wBudowie = useRef<Map<string, Promise<StanGry>>>(new Map());
   const [, setGotowe] = useState(0);
+  /** Start kariery w toku (paczka P17): nakładka „Tworzę świat…” nad ekranem, drugi klik nic nie robi. */
+  const [startuje, setStartuje] = useState<string | null>(null);
 
-  const budujSwiat = (sciezkaId: string) => {
-    const key = sciezkaId + ":" + ziarno;
-    if (!cache.current.has(key)) cache.current.set(key, nowaGra(trener || "Trener", SCIEZKI.find((x) => x.id === sciezkaId)!));
-    return cache.current.get(key)!;
+  // Świat ścieżki (paczka P17 — JEDEN SILNIK): budowany kawałkami (engine/etapyAsync → nowaGraEtapami, ten sam kod co nowaGra),
+  // więc wątek główny nie staje na 1–2 s. Gotowy świat trafia do pamięci podręcznej; ekrany pokazują do tego czasu „Tworzę świat…”.
+  const kluczSwiata = (sciezkaId: string) => sciezkaId + ":" + ziarno;
+  const gotowySwiat = (sciezkaId: string) => cache.current.get(kluczSwiata(sciezkaId));
+  const swiatAsync = (sciezkaId: string): Promise<StanGry> => {
+    const key = kluczSwiata(sciezkaId);
+    const jest = cache.current.get(key); if (jest) return Promise.resolve(jest);
+    let p = wBudowie.current.get(key);
+    if (!p) {
+      p = zbudujSwiatAsync(trener || "Trener", SCIEZKI.find((x) => x.id === sciezkaId)!).then((sw) => {
+        cache.current.set(key, sw); wBudowie.current.delete(key); setGotowe((x) => x + 1); return sw;
+      }, (e) => { wBudowie.current.delete(key); throw e; });
+      wBudowie.current.set(key, p);
+    }
+    return p;
+  };
+  /** Budowa świata po narysowaniu klatki (ekran z paskiem postępu jest już widoczny). */
+  const Buduj = ({ id }: { id: string }) => <PoKlatce zrob={() => { swiatAsync(id).catch((e) => console.warn("budowa świata", e)); }} />;
+  /** Start kariery kawałkami (rozpocznijKariereEtapami — ten sam kod co rozpocznijKariere), potem wspólne zakończenie. */
+  const startujKariere = async (przygotuj: () => Promise<{ sw: StanGry; klubId: string }>) => {
+    if (startuje) return;
+    setStartuje("Tworzę świat…");
+    try {
+      const { sw, klubId } = await przygotuj();
+      setStartuje("Przygotowuję start kariery…");
+      await wykonajWKolejce(() => rozpocznijKariereEtapami(sw, klubId), { etykieta: "Przygotowuję start kariery…" });
+      zakonczStart(sw);
+    } catch (e) { console.warn("start kariery", e); setStartuje(null); }
   };
   const otworzKluby = (sciezkaId: string, idx: number, tytul: string, powrot: Widok) => setWidok({ typ: "kluby", sciezkaId, idx, tytul, powrot });
-  const wybierz = (sciezkaId0: string, klubId0: string) => {
+  const wybierz = (sciezkaId0: string, klubId0: string) => startujKariere(async () => {
     // Ścieżka zawsze zgodna z województwem i podokręgiem wybranego klubu (spadki tylko do JEGO grup).
     let sciezkaId = sciezkaId0, klubId = klubId0;
-    const k0 = budujSwiat(sciezkaId0).kluby[klubId0];
+    const stary = await swiatAsync(sciezkaId0);
+    const k0 = stary.kluby[klubId0];
     const sc = k0 ? sciezkaDlaKlubu(k0, k0.poziom - 1) : null;
     if (k0 && sc && sc.id !== sciezkaId0) {
-      const nowy = budujSwiat(sc.id);
+      const nowy = await swiatAsync(sc.id);
       const id = Object.values(nowy.kluby).find((x) => x.nazwa === k0.nazwa)?.id;
       if (id) {
         sciezkaId = sc.id; klubId = id;
         // ta sama kadra, którą widziałeś na liście (bez ponownego losowania): kopiujemy zawodników ze świata podglądu
-        const stary = budujSwiat(sciezkaId0); const nk = nowy.kluby[id];
+        const nk = nowy.kluby[id];
         if (!nk.wlasny && !(nk as { _kadraZListy?: boolean })._kadraZListy) {
           for (const zid of nk.zawodnicy) delete nowy.zawodnicy[zid];
           nk.zawodnicy = k0.zawodnicy.filter((zid) => stary.zawodnicy[zid]).map((zid) => {
@@ -198,11 +228,10 @@ export function NowaGra({ onStart, onKreatorKlubu, daneGotowe = true }: { onStar
         }
       }
     }
-    const sw = budujSwiat(sciezkaId);
+    const sw = await swiatAsync(sciezkaId);
     sw.trener = trener.trim() || domyslnyTrener();
-    rozpocznijKariere(sw, klubId);
-    zakonczStart(sw);
-  };
+    return { sw, klubId };
+  });
 
   // pasek kroku kreatora (pod belką „Nowa kariera”): wstecz 44 px, tytuł kroku, podpis i kropki postępu Liga → Grupa → Klub
   const Pasek = ({ tytul, pod, onBack, krok }: { tytul: string; pod?: string; onBack: () => void; krok?: number }) => (
@@ -227,13 +256,20 @@ export function NowaGra({ onStart, onKreatorKlubu, daneGotowe = true }: { onStar
   // ——— Kreator własnego klubu ———
   if (widok.typ === "kreator" && !daneGotowe) return <CzekaNaDane onWstecz={() => setWidok(widok.powrot)} />;
   if (widok.typ === "kreator") {
-    const sw = budujSwiat(widok.sciezkaId);
-    return <KreatorKlubu sw={sw} idx={widok.idx} onWstecz={() => setWidok(widok.powrot)} onUtworz={(o) => {
-      sw.trener = trener.trim() || domyslnyTrener();
-      const id = stworzWlasnyKlub(sw, o);
-      rozpocznijKariere(sw, id);
-      zakonczStart(sw);
-    }} />;
+    const sw = gotowySwiat(widok.sciezkaId);
+    if (!sw) return (
+      <View style={st.ekran}>
+        <Pasek tytul="Własny klub" pod="Tworzę świat ligi…" onBack={() => setWidok(widok.powrot)} />
+        <TworzeSwiat /><Buduj id={widok.sciezkaId} />
+      </View>
+    );
+    return <>
+      <KreatorKlubu sw={sw} idx={widok.idx} onWstecz={() => setWidok(widok.powrot)} onUtworz={(o) => startujKariere(async () => {
+        sw.trener = trener.trim() || domyslnyTrener();
+        return { sw, klubId: stworzWlasnyKlub(sw, o) };
+      })} />
+      {startuje ? <TworzeSwiat nakladka tytul={startuje} /> : null}
+    </>;
   }
 
   // ——— Droga od zera: własny klub w najniższej klasie wybranego województwa → aż do Ekstraklasy ———
@@ -270,19 +306,19 @@ export function NowaGra({ onStart, onKreatorKlubu, daneGotowe = true }: { onStar
   if (widok.typ === "kluby") {
     // płynność: budowa świata ligi trwa na telefonie 1–3 s — najpierw pokazujemy ekran klubów ze szkieletem listy
     // (reakcja na dotknięcie w jednej klatce), a świat budujemy dopiero po narysowaniu klatki
-    if (!daneGotowe || !cache.current.has(widok.sciezkaId + ":" + ziarno)) {
+    if (!daneGotowe || !gotowySwiat(widok.sciezkaId)) {
       const id = widok.sciezkaId;
       return (
         <View style={st.ekran}>
           <Pasek tytul="Wybierz klub" pod={`${nazwaLigi(widok.tytul)} · ${daneGotowe ? "losowanie kadr…" : "wczytywanie danych gry…"}`} onBack={() => setWidok(widok.powrot)} krok={2} />
-          {daneGotowe ? <PoKlatce zrob={() => { budujSwiat(id); setGotowe((x) => x + 1); }} /> : null}
+          {daneGotowe ? <><TworzeSwiat /><Buduj id={id} /></> : null}
           <View style={{ paddingHorizontal: 12, paddingTop: 8, gap: 8 }}>
             {Array.from({ length: 7 }, (_, i) => <Szkielet key={i} wys={i ? 62 : 70} promien={14} />)}
           </View>
         </View>
       );
     }
-    const sw = budujSwiat(widok.sciezkaId);
+    const sw = gotowySwiat(widok.sciezkaId)!;
     const liga = sw.ligi[widok.idx];
     const kluby = [...liga.kluby].sort((a, b) => sw.kluby[a].nazwa.localeCompare(sw.kluby[b].nazwa, "pl"));
     return (
@@ -306,6 +342,7 @@ export function NowaGra({ onStart, onKreatorKlubu, daneGotowe = true }: { onStar
             );
           }}
         />
+        {startuje ? <TworzeSwiat nakladka tytul={startuje} /> : null}
       </View>
     );
   }
@@ -360,7 +397,8 @@ export function NowaGra({ onStart, onKreatorKlubu, daneGotowe = true }: { onStar
   return (
     <ScrollView style={st.ekran} contentContainerStyle={{ paddingBottom: 30 }}>
       {kreatorM && !daneGotowe ? <CzekaNaDane onWstecz={() => setKreatorM(false)} nakladka /> : null}
-      {kreatorM && daneGotowe ? <KreatorMenedzera s={budujSwiat(SCIEZKI[0].id)} poczatek={menedzer} onZamknij={() => setKreatorM(false)}
+      {kreatorM && daneGotowe && !gotowySwiat(SCIEZKI[0].id) ? <><TworzeSwiat nakladka /><Buduj id={SCIEZKI[0].id} /></> : null}
+      {kreatorM && daneGotowe && gotowySwiat(SCIEZKI[0].id) ? <KreatorMenedzera s={gotowySwiat(SCIEZKI[0].id)!} poczatek={menedzer} onZamknij={() => setKreatorM(false)}
         onGotowe={(d) => { setMenedzer(d); setTrener(`${d.imie} ${d.nazwisko}`); }} /> : null}
       <KrokiKreatora kroki={["Liga", "Grupa", "Klub"]} aktywny={0} />
       <View style={st.karta}>

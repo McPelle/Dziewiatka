@@ -26,35 +26,48 @@ function kompletyZGrupa(k: KlubK, sol?: SolKolnierza): { kod: string; grupa: str
 
 /** Rozstrzyga kolizje kołnierzy klubów spoza rejestru w świecie gry; zwraca liczbę klubów z nadanym numerem ≠ 0. */
 export function rozstrzygnijKolnierzeSwiata(kluby: Record<string, KlubK | undefined>): number {
-  return zRozstrzyganiem(() => {
-    const lista = Object.values(kluby).filter((k): k is KlubK => !!k?.nazwa);
-    const zajete = new Map<string, string>(); // kod → nazwa klubu
-    for (const k of lista) if (wRejestrze(k.nazwa)) for (const x of kompletyZGrupa(k)) if (!zajete.has(x.kod)) zajete.set(x.kod, k.nazwa);
-    const poza = lista.filter((k) => !wRejestrze(k.nazwa))
-      .sort((a, b) => Number(!!a.rezerwaDla) - Number(!!b.rezerwaDla) || nrId(a.id) - nrId(b.id) || a.nazwa.localeCompare(b.nazwa, "pl"));
-    const wynik = new Map<string, SolKolnierza>();
-    let zmian = 0;
-    for (const k of poza) {
-      if (wynik.has(k.nazwa)) continue; // ta sama nazwa drugi raz (nie powinno się zdarzyć) — jeden zestaw kompletów
-      const sol: Record<string, number> = {};
-      // rezerwy klubu spoza rejestru: wariant kroju pierwszej drużyny z JEJ numerami
-      const rodzic = /^(.*)\s+(II|III|IV)$/.exec(k.nazwa)?.[1];
-      const sr = rodzic ? wynik.get(rodzic) : undefined;
-      if (sr) for (const [g, v] of Object.entries(sr)) if (!g.startsWith("^") && v !== undefined) sol[`^${g}`] = v;
-      let kody = kompletyZGrupa(k, sol);
-      for (let iter = 0; iter < 200; iter++) {
-        const grupy = new Set(kody.filter((x) => { const w = zajete.get(x.kod); return w !== undefined && w !== k.nazwa; }).map((x) => x.grupa));
-        if (!grupy.size) break;
-        for (const g of grupy) sol[g] = (sol[g] ?? 0) + 1;
-        kody = kompletyZGrupa(k, sol);
-      }
-      for (const x of kody) if (!zajete.has(x.kod)) zajete.set(x.kod, k.nazwa);
-      if (Object.keys(sol).some((g) => !g.startsWith("^"))) zmian++;
-      wynik.set(k.nazwa, sol);
-      k.kolnierzSol = sol;
+  const g = rozstrzygnijKolnierzeSwiataEtapami(kluby);
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+
+/** To samo etapami (paczka P17 — budowa świata kawałkami): oddaje sterowanie co kilka klubów; każdy kawałek liczony
+ *  „w trakcie rozstrzygania” (zRozstrzyganiem), a między kawałkami reszta gry widzi poprzedni aktywny świat. Wynik identyczny. */
+export function* rozstrzygnijKolnierzeSwiataEtapami(kluby: Record<string, KlubK | undefined>, co = 3): Generator<void, number, undefined> {
+  const lista = Object.values(kluby).filter((k): k is KlubK => !!k?.nazwa);
+  const zajete = new Map<string, string>(); // kod → nazwa klubu
+  const rej = lista.filter((k) => wRejestrze(k.nazwa));
+  for (let i = 0; i < rej.length; i += co) {
+    zRozstrzyganiem(() => { for (const k of rej.slice(i, i + co)) for (const x of kompletyZGrupa(k)) if (!zajete.has(x.kod)) zajete.set(x.kod, k.nazwa); });
+    yield;
+  }
+  const poza = lista.filter((k) => !wRejestrze(k.nazwa))
+    .sort((a, b) => Number(!!a.rezerwaDla) - Number(!!b.rezerwaDla) || nrId(a.id) - nrId(b.id) || a.nazwa.localeCompare(b.nazwa, "pl"));
+  const wynik = new Map<string, SolKolnierza>();
+  let zmian = 0;
+  const jeden = (k: KlubK) => {
+    if (wynik.has(k.nazwa)) return; // ta sama nazwa drugi raz (nie powinno się zdarzyć) — jeden zestaw kompletów
+    const sol: Record<string, number> = {};
+    // rezerwy klubu spoza rejestru: wariant kroju pierwszej drużyny z JEJ numerami
+    const rodzic = /^(.*)\s+(II|III|IV)$/.exec(k.nazwa)?.[1];
+    const sr = rodzic ? wynik.get(rodzic) : undefined;
+    if (sr) for (const [g, v] of Object.entries(sr)) if (!g.startsWith("^") && v !== undefined) sol[`^${g}`] = v;
+    let kody = kompletyZGrupa(k, sol);
+    for (let iter = 0; iter < 200; iter++) {
+      const grupy = new Set(kody.filter((x) => { const w = zajete.get(x.kod); return w !== undefined && w !== k.nazwa; }).map((x) => x.grupa));
+      if (!grupy.size) break;
+      for (const g of grupy) sol[g] = (sol[g] ?? 0) + 1;
+      kody = kompletyZGrupa(k, sol);
     }
-    ustawAktywnySwiat(kluby, wynik);
-    return zmian;
-  });
+    for (const x of kody) if (!zajete.has(x.kod)) zajete.set(x.kod, k.nazwa);
+    if (Object.keys(sol).some((g) => !g.startsWith("^"))) zmian++;
+    wynik.set(k.nazwa, sol);
+    k.kolnierzSol = sol;
+  };
+  for (let i = 0; i < poza.length; i += co) {
+    zRozstrzyganiem(() => { for (const k of poza.slice(i, i + co)) jeden(k); });
+    yield;
+  }
+  ustawAktywnySwiat(kluby, wynik);
+  return zmian;
 }
 ustawRozstrzyganie((kluby) => { rozstrzygnijKolnierzeSwiata(kluby as Record<string, KlubK | undefined>); });

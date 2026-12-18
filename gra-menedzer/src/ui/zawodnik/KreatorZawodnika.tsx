@@ -4,10 +4,10 @@
 // podgląd 18–50 lat i sylwetka 3D, podsumowanie, walidacja silnika) → start kariery.
 // Silnik: src/engine/karieraZawodnika (README.md). Ekran ładowany leniwie (App.tsx), więc nie obciąża paczki startowej.
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { Klub, Noga, PozycjaSzczegolowa, StanGry } from "../../engine/types";
 import {
-  sciezkiStartowe, swiatDlaKreatora, klubyStartowe, propozycjeTwarzy, walidujKreator, stworzKariereZawodnika, wiekZDaty,
+  sciezkiStartowe, swiatDlaKreatoraEtapami, klubyStartowe, propozycjeTwarzy, walidujKreator, stworzKariereZawodnikaEtapami, wiekZDaty,
   WIEK_STARTU, OPIS_STARTU, WZROST_MIN, WZROST_MAX, type DaneKreatora, type TypStartu, type KlubStartowy,
 } from "../../engine/karieraZawodnika";
 import { ETYKIETA_POZ } from "../../data/pozycje";
@@ -25,6 +25,8 @@ import { ustawPoziomStart } from "../../engine/trudnosc/stan";
 import type { PoziomTrudnosci } from "../../engine/trudnosc/poziomy";
 // kreator klubu: TEN SAM komponent i silnik co „Własny klub” w karierze menedżera (ui/KreatorKlubu, engine/wlasnyKlub)
 import { KreatorKlubu } from "../KreatorKlubu";
+import { TworzeSwiat } from "../TworzeSwiat";
+import { wykonajWKolejce } from "../../engine/etapyAsync";
 import { stworzWlasnyKlub } from "../../engine/wlasnyKlub";
 import { ListaBledow, PasekKrokow } from "../kreator/Ramka"; // wspólna rama kreatorów (zawodnik i klub)
 import { EdytorWygladuKreatora, SkanerKreatora, useKreatorWygladu, WyborTwarzy } from "./KreatorWygladu";
@@ -121,14 +123,10 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
   const wybierzSciezke = (id: string) => {
     if (!typ) return;
     setSciezkaId(id); setBuduje(true); setKlubId(null); setSzukaj("");
-    // świat budujemy po pokazaniu kółka (ciężkie: generacja lig i klubów)
-    setTimeout(() => {
-      try {
-        const s = swiatDlaKreatora(id);
-        setSwiat(s); if (!dataUr) setDataUr(domyslnaData(typ, s.sezon)); setKrok(1);
-      } catch (e) { komunikat(`Nie udało się przygotować świata gry: ${e instanceof Error ? e.message : e}`); }
-      setBuduje(false);
-    }, 40);
+    // świat budujemy kawałkami (paczka P17 — ten sam silnik co kariera menedżera: nowaGraEtapami), z paskiem „Tworzę świat…”
+    wykonajWKolejce(() => swiatDlaKreatoraEtapami(id)).then((s) => {
+      setSwiat(s); if (!dataUr) setDataUr(domyslnaData(typ, s.sezon)); setKrok(1); setBuduje(false);
+    }, (e) => { komunikat(`Nie udało się przygotować świata gry: ${e instanceof Error ? e.message : e}`); setBuduje(false); });
   };
   const wybierzTyp = (t: TypStartu, wl = false) => {
     setTyp(t); setWlasny(wl);
@@ -140,10 +138,10 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
     const b = walidujKreator(swiat, dane);
     if (b.length) { komunikat(b.join("\n")); return; }
     setStartuje(true);
-    setTimeout(() => {
-      try { ustawPoziomStart(swiat, trudn); onStart(stworzKariereZawodnika(swiat, dane)); }
-      catch (e) { setStartuje(false); komunikat(e instanceof Error ? e.message : String(e)); }
-    }, 40);
+    // start kariery kawałkami (rozpocznijKariereEtapami — jak u menedżera); błąd danych → komunikat
+    ustawPoziomStart(swiat, trudn);
+    wykonajWKolejce(() => stworzKariereZawodnikaEtapami(swiat, dane), { etykieta: "Przygotowuję start kariery…" }).then(onStart,
+      (e) => { setStartuje(false); komunikat(e instanceof Error ? e.message : String(e)); });
   };
   const wstecz = () => (krok > 0 ? setKrok(krok - 1) : onWstecz());
   const barwy = klub ? paletaKlubu(klub.nazwa) : null;
@@ -284,9 +282,9 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
       <KrokiKreatora kroki={KROKI} aktywny={krok} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
         {krok === 0 ? krokStart : krok === 1 ? krokKlub : krok === 2 ? krokDane : krok === K_REJ ? krokRej : krok === K_TWARZ ? krokTwarz : krokWyglad}
-        {buduje ? <View style={{ alignItems: "center", padding: 20 }}><ActivityIndicator color={K.akcent} /><Text style={[st.maly, { marginTop: 8 }]}>Przygotowanie świata gry…</Text></View> : null}
       </ScrollView>
       {krok > 0 ? <PasekKrokow wstecz={wstecz} dalej={() => (krok < K_WYGLAD ? setKrok(krok + 1) : start())} mozeDalej={mozeDalej} pracuje={startuje} etDalej={krok < K_WYGLAD ? "Dalej ›" : "Rozpocznij karierę"} /> : null}
+      {buduje || startuje ? <TworzeSwiat nakladka tytul={startuje ? "Przygotowuję start kariery…" : undefined} /> : null}
     </View>
   );
 }
