@@ -191,12 +191,12 @@ export function WykresLinia({ punkty, wys = 70, kolor = "#5aa9ff", min, maks, od
 }
 
 // ——— Pasek postępu ———
-export function PasekPostepu({ v, maks = 100, kolor = KOL.akcent as string, wys = 8, etykieta }: { v: number; maks?: number; kolor?: string; wys?: number; etykieta?: string }) {
+export function PasekPostepu({ v, maks = 100, kolor = KOL.akcent as string, wys = 8, etykieta, plynny }: { v: number; maks?: number; kolor?: string; wys?: number; etykieta?: string; /** web: płynne przejście szerokości (pasek „Tworzę świat…”) */ plynny?: boolean }) {
   const p = Math.max(0, Math.min(1, v / (maks || 1)));
   return (
     <View accessibilityRole="progressbar" accessibilityLabel={etykieta} accessibilityValue={{ min: 0, max: maks, now: v }}>
       <View style={{ height: wys, borderRadius: wys / 2, backgroundColor: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-        <View style={{ width: `${p * 100}%`, height: "100%", borderRadius: wys / 2, backgroundColor: kolor, ...web({ backgroundImage: `linear-gradient(90deg, rgba(255,255,255,0.0), rgba(255,255,255,0.25))` }) }} />
+        <View style={{ width: `${p * 100}%`, height: "100%", borderRadius: wys / 2, backgroundColor: kolor, ...web({ backgroundImage: `linear-gradient(90deg, rgba(255,255,255,0.0), rgba(255,255,255,0.25))`, ...(plynny ? { transition: "width 220ms linear" } : {}) }) }} />
       </View>
     </View>
   );

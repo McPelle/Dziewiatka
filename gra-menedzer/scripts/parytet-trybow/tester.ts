@@ -1674,6 +1674,37 @@ async function sekcjaP16Sceny3d() {
     ok(!/trybGry|perspektywaZawodnika/.test(czytaj(p)), `${p.split("/").pop()}: brak gałęzi per tryb gry w scenie 3D`);
 }
 
+// ——— 46. paczka P17 (świat): tworzenie świata i start kariery kawałkami — ten sam silnik, świat identyczny ———
+async function sekcjaP17Swiat() {
+  console.log("\n46. Paczka P17 — tworzenie świata i start kariery etapami (bez długich zadań): ten sam kod co nowaGra/rozpocznijKariere, świat identyczny");
+  const { zbudujSwiatAsync, wykonajWKolejce } = await import("../../src/engine/etapyAsync");
+  const { nowaGraEtapami } = await import("../../src/engine/swiat");
+  const { rozpocznijKariere, rozpocznijKariereEtapami } = await import("../../src/engine/sezon");
+  const sc = SCIEZKI.find((x) => x.id === SCIEZKA)!;
+  const klubStartu = (s: StanGry) => s.ligi[Math.min(2, s.ligi.length - 1)].kluby[1];
+  // każdy wariant: świat → start kariery od razu po nim (pamięć modułów silnika należy do ostatnio zbudowanego świata — jak w grze)
+  ustawZiarno(1717); const a = nowaGra("Trener P17", sc); const ja = JSON.stringify(a);
+  ustawZiarno(1718); rozpocznijKariere(a, klubStartu(a)); const sa = JSON.stringify(a);
+  ustawZiarno(1717); const b = await zbudujSwiatAsync("Trener P17", sc); const jb = JSON.stringify(b);
+  ustawZiarno(1718); await wykonajWKolejce(() => rozpocznijKariereEtapami(b, klubStartu(b))); const sb = JSON.stringify(b);
+  ok(ja === jb, `świat synchronicznie (nowaGra) i kawałkami (zbudujSwiatAsync) — identyczny bajt w bajt (${ja.length} znaków)`);
+  ok(sa === sb, "start kariery synchronicznie i kawałkami (rozpocznijKariereEtapami) — identyczny stan gry");
+  // granulacja: wiele krótkich etapów (po klubie, lidze, porcji osób, kołnierzach) zamiast jednego zadania
+  ustawZiarno(1719); const g = nowaGraEtapami("T", sc); let n = 0, max = 0, ost = 0;
+  for (;;) { const t = performance.now(); const r = g.next(); max = Math.max(max, performance.now() - t); if (r.done) break; n++; ost = r.value.krok / r.value.razem; }
+  ok(n > 100 && ost > 0.95 && ost <= 1, `budowa świata w ${n} etapach, postęp dochodzi do ${Math.round(ost * 100)}% (najdłuższy etap ${Math.round(max)} ms)`);
+  // jedna ścieżka dla wszystkich trybów startu
+  const ng = czytaj("src/ui/NowaGra.tsx"), kz = czytaj("src/ui/zawodnik/KreatorZawodnika.tsx"), sw = czytaj("src/engine/swiat.ts"), sz = czytaj("src/engine/sezon.ts");
+  ok(!/\bnowaGra\(/.test(ng) && /zbudujSwiatAsync\(/.test(ng) && !/\brozpocznijKariere\(/.test(ng) && /rozpocznijKariereEtapami\(/.test(ng),
+    "kariera menedżera i własny klub (NowaGra): świat i start kariery tylko przez etapy (bez synchronicznego nowaGra/rozpocznijKariere)");
+  ok(/swiatDlaKreatoraEtapami\(/.test(kz) && /stworzKariereZawodnikaEtapami\(/.test(kz) && !/swiatDlaKreatora\(|stworzKariereZawodnika\(/.test(kz),
+    "kariera zawodnika (KreatorZawodnika): ten sam silnik etapami");
+  ok(/return yield\* nowaGraEtapami\(/.test(czytaj("src/engine/karieraZawodnika/kreator.ts")) && /yield\* rozpocznijKariereEtapami\(/.test(czytaj("src/engine/karieraZawodnika/kreator.ts")),
+    "świat i start kariery zawodnika = nowaGraEtapami / rozpocznijKariereEtapami (bez kopii)");
+  ok(/export function nowaGra\([^)]*\): StanGry \{\s*const g = nowaGraEtapami\(/.test(sw) && /export function rozpocznijKariere\([^)]*\) \{\s*const g = rozpocznijKariereEtapami\(/.test(sz),
+    "nowaGra i rozpocznijKariere to opakowania generatorów etapów (jeden kod, nie dwa)");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1682,7 +1713,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

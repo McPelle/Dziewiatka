@@ -25,7 +25,7 @@ import { oknoWDniu } from "./generatorRynku/okna";
 import { sezonKontraktow } from "./kontrakty";
 import { kadraTygodniaAI, oknoKlubu, oknoKtoregokolwiek, pozyskanyWTymSezonie, przelomKadrAI } from "./aktualizacjaSwiata"; // #78 żywy świat: okna wg szczebla klubu, kadry AI na przełomie sezonów
 import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena";
-import { blokadaZgloszenia, przegladKadrAI, przepisyKadry, wolneMiejsca } from "./kadryLimity"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
+import { blokadaZgloszenia, przegladKadrAI, przegladKadrAIEtapami, przepisyKadry, wolneMiejsca } from "./kadryLimity"; // cennik transferów polskich lig (kadryLimity / kalibracja cen)
 import { ostatniKlub, zapiszTransfer } from "./rejestrTransferow";
 import { ogloszenieReorganizacji, zastosujReorganizacje } from "./reorganizacja";
 import { ileNowychWGrupie, maPule as maPuleNowych, rozwiazStareWycofane, szansaWycofaniaNajnizszej, zalozKlubZPuli } from "./generatorNowychKlubow";
@@ -123,7 +123,7 @@ import { dateKolejki, dzienMeczuTygodnia, kalendarzSzczebla, okresyDlaPoziomu, o
 import { odlegloscDrogowa } from "../data/miasta";
 import { odswiezRynekTestow, rozwojTestow, sprzatnijRynekTestow } from "./testy";
 import { nagrodyIndywidualneSezonu, nagrodyMiesieczne, plebiscytPilkiNoznej, sezonNagrody, trofeaKoncaSezonu, trofeumPucharu } from "./nagrody";
-import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, progCeluMiejsca, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, straznikKarier, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu } from "./swiat";
+import { chronieniZawodnicy, koniecUmowy, CEL_PUCHARY, celCzolowki, progCeluMiejsca, KASA_START, generujStadion, uzupelnijNumery, unikalneNazwiska, BILET, noweId, celSezonu, dlugoscKontraktu, KADRA, kontraktTyp, ligaKlubu, losujAgenta, maAgenta, nadajNumery, NAZWA_KONTRAKTU, nowyZawodnik, pensjaDla, jestMlodziezowcem, naliczSezonDoKariery, przejscieDoKlubu, PREMIA_AWANS, polaczRezerwy, silaKlubu, SPONSOR_SEZON, tabelaLigi, terminarz, uzupelnijWolnych, wartosc, WIDZOWIE, wpisKarieryOtwarty, straznikKarier, wymogMlodziezowca, zakresUmiej, liczySieJakoMlodziezowiec , nadajNumerNowemu, type EtapSwiata } from "./swiat";
 
 /** Prowizja agenta przy podpisaniu/przedłużeniu (zł) — zależna od pensji i długości umowy. */
 export function prowizjaAgenta(pensjaKol: number, dlugosc: number): number {
@@ -451,8 +451,19 @@ export function ustalWlasciciela(s: StanGry, k: Klub): WlasnoscKlubu {
 let hakKalendarzaZmianyKlubu: ((s: StanGry, nrDniaPrzed: number) => void) | null = null;
 export function ustawHakKalendarzaZmianyKlubu(f: (s: StanGry, nrDniaPrzed: number) => void) { hakKalendarzaZmianyKlubu = f; }
 
+/** Start kariery w klubie (także zmiana klubu w trakcie gry) — wariant synchroniczny: ten sam kod co rozpocznijKariereEtapami. */
 export function rozpocznijKariere(s: StanGry, klubId: string) {
-  for (const id of Object.keys(s.kluby)) unikalneNazwiska(s, id);
+  const g = rozpocznijKariereEtapami(s, klubId);
+  while (!g.next().done) { /* etapy od razu */ }
+}
+
+/** JEDEN SILNIK startu kariery (paczka P17): etapy z oddaniem sterowania między nimi (ekran „Tworzę świat…” — engine/etapyAsync.ts),
+ *  ta sama kolejność obliczeń i losowań co zawsze. */
+export function* rozpocznijKariereEtapami(s: StanGry, klubId: string): Generator<EtapSwiata, void, undefined> {
+  let krok = 0; const razem = 14;
+  const etap = (opis: string): EtapSwiata => ({ krok: ++krok, razem, opis });
+  { const ids = Object.keys(s.kluby); for (let i = 0; i < ids.length; i++) { unikalneNazwiska(s, ids[i]); if (i % 40 === 39) yield { krok, razem, opis: "Nazwiska" }; } }
+  yield etap("Nazwiska");
   s.startPoziom ??= s.kluby[klubId]?.poziom;
   // Początek sezonu (nowa kariera) vs przejęcie klubu w trakcie / po sezonie — wtedy NIE restartujemy sezonu, pucharu i juniorów.
   // łowca N26: zmiana klubu przed 1. kolejką NOWEGO sezonu (okres przygotowawczy) to nie start kariery — wcześniej odtwarzało to
@@ -484,12 +495,15 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   }
   s.mojKlub = klubId;
   if (poczatek) try { pomiarSzczebli(s); } catch { /* rownowaga/szczeble: siła szczebli na starcie (kotwica naboru AI) */ }
-  if (poczatek) try { przegladKadrAI(s, true); } catch (e) { console.warn("kadryLimity — start", e); } // limity kadr: kluby AI z realnymi kadrami (do 37 nazwisk) porządkują się przed sezonem
+  yield etap("Siła szczebli");
+  if (poczatek) try { for (const _ of przegladKadrAIEtapami(s, true)) yield { krok, razem, opis: "Kadry rywali" }; } catch (e) { console.warn("kadryLimity — start", e); } // limity kadr: kluby AI z realnymi kadrami (do 37 nazwisk) porządkują się przed sezonem
+  yield etap("Kadry rywali");
   if (!s.trenerAgent) s.trenerAgent = losujAgenta(s.kluby[klubId]?.poziom);
   otworzKarieraTrenera(s, s.kluby[klubId].nazwa);
   podpiszKontraktTrenera(s, s.kluby[klubId]);
   ustawCelDlugo(s, klubId); // nowy klub (także po zwolnieniu) = nowy cel, liczony dla jego obecnej ligi
   s.cel = celSezonuZgodny(s, celSezonu(s, klubId));
+  yield etap("Cele zarządu");
   if (zmianaKlubu || poczatek) { s.zarzad = 60; s.zaufanieKibicow = 60; }
   // Licencja startowa wg szczebla: klub zatrudnia trenera z licencją wymaganą przez PZPN/ZPN (Ekstraklasa, I liga — UEFA Pro;
   // II–III liga — UEFA A; IV liga/okręgówka — UEFA B; klasy A–C — UEFA C). Kariera z niższej ligi zaczyna się od C.
@@ -498,17 +512,23 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   if (zmianaKlubu || poczatek) s.taktyka = { formacja: "4-4-2", nastawienie: "zrownowazone", sklad: [], auto: true, ...(s.taktyka?.wlasneFormacje ? { wlasneFormacje: s.taktyka.wlasneFormacje } : {}) }; // własne formacje trener zabiera ze sobą
   if (!poczatek) { przygotujKolejke(s); if (zmianaKlubu) { s.budzetSezonu = undefined; s.zakazTrybun = undefined; } } // reszta sezonu toczy się dalej
   if (poczatek) {
-  przygotujKolejke(s);
+  for (const _ of przygotujKolejkeEtapami(s)) yield { krok, razem, opis: "Pierwsza kolejka" };
+  yield etap("Pierwsza kolejka");
   s.puchar = nowyPuchar(s);
+  yield etap("Puchar Polski");
   s.trening = "ogolny";
+  yield etap("Okres przygotowawczy");
   rozpocznijOkres(s, "lato"); if (s.okres) { const st0 = new Date(s.okres.start); st0.setDate(st0.getDate() + s.okres.dniUrlopu); s.okres.start = st0.toISOString(); s.okres.dniUrlopu = 0; } // nowa kariera zaczyna się od okresu przygotowawczego
   // Start kariery w okresie przygotowawczym: zdarzenia „przed meczem" z przygotowania 1. kolejki nie dotyczą jeszcze tego dnia.
   if (s.okres) { s.konferencja = undefined; s.niedostepni = {}; s.extranet = undefined; aktualizujExtranet(s); /* Extranet od nowa z datą okresu (zastane karty są w porządku) */ }
   // Nieobecności z przygotowania 1. kolejki wyczyszczone — asystent układa skład od nowa (inaczej w XI zostaje dziura po bramkarzu).
   if (s.okres && s.taktyka.auto) { s.taktyka.sklad = autoSklad(s, s.mojKlub, s.taktyka.formacja); s.taktyka.reczneSloty = true; }
   }
+  yield etap("Skład");
   zasiejAkademie(s);          // startowy skład akademii U-19/U-17
+  yield etap("Akademia");
   if (poczatek || !s.juniorRozgrywki) inicjujRozgrywkiJun(s);     // ligi i puchary juniorów w regionie (w trakcie sezonu — bez restartu)
+  yield etap("Ligi juniorów");
   if (zmianaKlubu || poczatek) s.sponsorzy = sponsorzyStartowi(s); // umowy sponsorskie należą do klubu
   // Kapitan: największe przywództwo (prz) + cecha lider; pomocniczo doświadczenie i jakość.
   // Hierarchia (kapitan, wice, 3.) — prawdziwa w Ekstraklasie/1./2. Lidze, inaczej AI (engine/kapitanowie); stary wybór gracza z innego klubu nie przechodzi.
@@ -520,8 +540,11 @@ export function rozpocznijKariere(s: StanGry, klubId: string) {
   wiadomosc(s, `🏷 Właściciel klubu: ${opisWlasciciela(w)}${w === "inwestor" ? " — pieniądze są, ale inwestor patrzy na wyniki." : w === "stowarzyszenie" ? " — kasy mało, ale kibice stoją za Wami murem." : w === "samorzad" ? " — stabilna dotacja, bez wielkich ambicji." : " — profesjonalne zarządzanie i stabilne wpływy."}`);
   if (s.celDlugo) wiadomosc(s, `🎯 Długofalowy cel zarządu: ${s.celDlugo.opis} (do sezonu ${sezonCelu(s.celDlugo.doSezonu)}).`);
   // start kariery: osoby wygenerowane przy starcie (akademie, puchary, sztab) w III lidze i niżej — bez imion i nazwisk prawdziwych osób
+  yield etap("Kapitan i sponsorzy");
   if (poczatek && !(s.historia ?? []).length) odrealnijKluby(s, "start"); // tylko pierwszy start (nie zmiana klubu w trakcie kariery)
+  yield etap("Osoby");
   straznikKarier(s); // ścieżki klubowe kadr dołożonych przy starcie kariery (generatorKarier/sciezka.ts)
+  yield etap("Kariery");
   if (okresPrzed && s.okres === okresPrzed) { // N26: trwający okres przygotowawczy — ten sam dzień, koniec wg kalendarza ligi nowego klubu
     const o = okresPrzed; const nw = okresyDlaPoziomu(s, s.kluby[klubId].poziom, o.rodzaj);
     const razem = Math.max(o.dzien + 1, nrDnia(nw.start) + nw.urlop + nw.przygotowania - nrDnia(new Date(o.start)));
@@ -574,6 +597,11 @@ function rozliczPremieKontraktowe(s: StanGry) {
   }
 }
 export function przygotujKolejke(s: StanGry) {
+  const g = przygotujKolejkeEtapami(s);
+  while (!g.next().done) { /* od razu */ }
+}
+/** To samo w dwóch kawałkach (paczka P17 — start kariery bez długich zadań): wydarzenia tygodnia | skład asystenta. */
+function* przygotujKolejkeEtapami(s: StanGry): Generator<void, void, undefined> {
   { const mk = s.kluby[s.mojKlub]; if (mk) uzupelnijNumery(s, mk); }
   // Liczniki do zasad gry w rezerwach (PZPN IX/140 §4): mecze w rezerwach, stan meczów po rundzie jesiennej.
   if (s.kolejka === Math.ceil(ileKolejek(s) / 2) && s.jesienZapisana !== s.sezon) {
@@ -598,6 +626,7 @@ export function przygotujKolejke(s: StanGry) {
   naKadrzePrzedSkladem(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // Twoi zawodnicy na zgrupowaniu kadry — niedostępni
   wniosekOPrzelozenie(s, dateKolejki(s.sezon, ileKolejek(s), s.kolejka, kalMojejLigi(s))); // I–III liga: wniosek o przełożenie meczu w oknie FIFA (art. 18 regulaminów; generatorSwiataReprezentacji)
   straznikPlanu(s); // poprawkiGracza: odeszli z zapisanego składu → trwałe zastępstwo w planie gracza
+  yield;
   const zle = s.taktyka.sklad.filter((id) => !s.kluby[s.mojKlub].zawodnicy.includes(id) || !dostepny(s, s.zawodnicy[id]));
   if (s.taktyka.auto) {
     const przed = [...s.taktyka.sklad];

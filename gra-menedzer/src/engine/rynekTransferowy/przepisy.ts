@@ -98,14 +98,18 @@ export function zwolnionyZLimitu117(s: StanGry, z: Zawodnik, wlascicielId: strin
   const w = s.kluby[wlascicielId]; return z.wiek <= 21 && !!w && !!z.wychowanek && z.wychowanek === w.nazwa;
 }
 /** Sprawdzenie limitów wypożyczeń dla wypożyczenia `z` między klubami (kierunek z perspektywy klubu `mojId`). null = OK. */
-export function limitWypozyczenPro(s: StanGry, mojId: string, innyId: string, z: Zawodnik, kierunek: "do" | "z"): string | null {
+/** Wypożyczeni zawodowcy świata (jedyni, których liczą limity) — raz na serię sprawdzeń (paczka P17: przegląd kadr AI na starcie
+ *  kariery sprawdzał limity dla każdego klubu-kandydata, za każdym razem przeglądając wszystkich zawodników świata). */
+export const wypozyczeniZawodowcy = (s: StanGry): Zawodnik[] => Object.values(s.zawodnicy).filter((x) => !!x.macierzysty && !amatorska(x));
+/** `wypozyczeni` (opcjonalnie) — gotowa lista wypozyczeniZawodowcy(s) dla stanu bez zmian między sprawdzeniami; wynik ten sam. */
+export function limitWypozyczenPro(s: StanGry, mojId: string, innyId: string, z: Zawodnik, kierunek: "do" | "z", wypozyczeni?: Zawodnik[]): string | null {
   if (amatorska(z)) return null; // amatorzy: bez limitów liczbowych
   const wlasciciel = kierunek === "do" ? innyId : mojId;
   const mn = wypozyczenieMiedzynarodowe(s, mojId, innyId);
   const lim = mn ? limitFIFA(s.sezon) : LIMIT_KRAJOWY, limK = mn ? LIMIT_FIFA_JEDEN_KLUB : LIMIT_KRAJOWY_PARA;
   const zwolniony = zwolnionyZLimitu117(s, z, wlasciciel, mn);
   let doMnie = 0, odeMnie = 0, zTym = 0;
-  for (const x of Object.values(s.zawodnicy)) {
+  for (const x of wypozyczeni ?? Object.values(s.zawodnicy)) {
     if (!x.macierzysty || amatorska(x)) continue;
     const zTymKlubem = kierunek === "do" ? x.klubId === mojId && x.macierzysty === innyId : x.macierzysty === mojId && x.klubId === innyId;
     if (zTymKlubem) zTym++; // para klubów: niezależnie od wieku
@@ -120,8 +124,8 @@ export function limitWypozyczenPro(s: StanGry, mojId: string, innyId: string, z:
   return null;
 }
 /** Wersja dla klubów AI (ten sam przepis; true = wolno). */
-export const wolnoWypozyczycAI = (s: StanGry, z: Zawodnik, wlasciciel: Klub, wypozyczajacy: Klub) =>
-  !limitWypozyczenPro(s, wypozyczajacy.id, wlasciciel.id, z, "do") && !limitWypozyczenPro(s, wlasciciel.id, wypozyczajacy.id, z, "z");
+export const wolnoWypozyczycAI = (s: StanGry, z: Zawodnik, wlasciciel: Klub, wypozyczajacy: Klub, wypozyczeni?: Zawodnik[]) =>
+  !limitWypozyczenPro(s, wypozyczajacy.id, wlasciciel.id, z, "do", wypozyczeni) && !limitWypozyczenPro(s, wlasciciel.id, wypozyczajacy.id, z, "z", wypozyczeni);
 
 // ——— FIFA: rekompensata za wyszkolenie i wkład solidarnościowy ———
 const EURO = 4.3; // kurs przeliczeniowy gry (zł za euro)
