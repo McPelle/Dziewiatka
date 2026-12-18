@@ -1815,8 +1815,9 @@ async function sekcjaP20Opaski() {
   ok(zle.length === 0, `Przepis 4: opaski i taśma w kolorze części getra (${ids.length * 9} kompletów nóg)${zle.length ? ": " + zle.slice(0, 3).join("; ") : ""}`);
   const wszystkie = ids.flatMap((id) => { const n = nogi(m, id, KOMPLETY[2]); return [n.opaski.kostka, n.opaski.kolano].filter((o): o is NonNullable<typeof o> => !!o); });
   ok(wszystkie.every((o) => o.rodzaj === "opaska" ? !!o.marka && o.rzep === true : !o.marka && !o.rzep), "opaska: nadruk marki i zapięcie na rzep; taśma: gładka, bez nadruku i rzepu");
-  ok(wszystkie.filter((o) => o.rodzaj === "opaska").every((o) => o.szerCm >= 2.5 && o.szerCm <= 3.3) && wszystkie.filter((o) => o.rodzaj === "tasma").every((o) => o.zwoje >= 2 && o.zwoje <= 4),
-    "opaski 2,5–3,3 cm (logo czytelne), taśma 2–4 równe zwoje");
+  ok(wszystkie.filter((o) => o.rodzaj === "opaska").every((o) => o.szerCm === G.SZER_OPASKI_CM) && wszystkie.filter((o) => o.rodzaj === "tasma").every((o) => o.zwoje === 1 && o.szerCm === G.SZER_TASMY_CM),
+    "jedna szerokość opaski i jedna szerokość taśmy u wszystkich; taśma jednym pasem");
+  ok(ids.every((id) => KOMPLETY.every((k) => nogi(m, id, k).opaski.kolano === null)), "P20c: jeden pas na nogę — tylko na dole (opaska albo taśma), pod kolanem nic");
   ok(ids.every((id) => nogi(m, id, KOMPLETY[0]).markaOpasek === G.markaOpasek(id, m.zawodnicy[id].dna)), "marka opasek stała dla osoby (DNA) — ta sama w każdym meczu, scenie i trybie");
   // jedna logika: kolor opaski wybierany tylko w kolorOpaskiGetra; brak kopii w kodzie trybów
   const getry = czytaj("src/engine/kompletMeczowy/getry.ts");
@@ -1842,11 +1843,11 @@ async function sekcjaP20Opaski() {
     const n = nogi(m, id, k), z = G.zakresOchraniacza(n), poz = G.pozycjeOpasek(n), h = n.nagolenniki.wysokoscCm / 100;
     if (n.opaski.kostka.y !== poz.kostka || (n.opaski.kolano && n.opaski.kolano.y !== poz.kolano)) { zle2.push(`${id}: wysokość opaski nie z płytki`); continue; }
     const dol = n.nagolenniki.rodzaj === "zKostka" ? z.do - h : z.od, ks = n.opaski.kostka, kG = ks.y + ks.szerCm / 100;
-    if (!(ks.y >= 0.205 && (ks.y < dol + 0.02 || ks.y === 0.205) && kG > dol)) zle2.push(`${id}: pas nad kostką nie leży na dolnym brzegu płytki (${ks.y}, płytka od ${dol.toFixed(3)})`);
+    if (!(ks.y === 0.205 || (ks.y > 0.205 && ks.y < dol && Math.abs(kG - dol - G.PODPARCIE_OPASKI) < 0.002))) /* 0,205 — najniżej nad obrębem getra ciętego (bardzo długa płytka) */ zle2.push(`${id}: pas na dole nie podpiera płytki od spodu (${ks.y}–${kG.toFixed(3)}, płytka od ${dol.toFixed(3)})`);
     const ko = n.opaski.kolano; if (ko && n.getry.wariant !== "zrolowane") { const g = ko.y + ko.szerCm / 100; if (!(g <= z.do && g >= z.do - 0.03 && ko.y < z.do)) zle2.push(`${id}: pas pod kolanem nie leży na górnym brzegu płytki (${ko.y}–${g.toFixed(3)}, płytka do ${z.do})`); }
     if (ko && n.getry.wariant === "zrolowane" && !(ko.y + ko.szerCm / 100 <= n.getry.gora - 0.015 && ko.y + ko.szerCm / 100 > z.od)) zle2.push(`${id}: taśma/opaska zrolowanego getra nie pod wałkiem na płytce`);
   }
-  ok(zle2.length === 0, `opaski i taśma leżą na brzegu płytki ochraniacza — pozycja z ochraniacza, nie na sztywno (${ids.length * KOMPLETY.length} kompletów nóg)${zle2.length ? ": " + zle2.slice(0, 3).join("; ") : ""}`);
+  ok(zle2.length === 0, `pas na dole leży POD ochraniaczem i podpiera go — pozycja z ochraniacza, nie na sztywno (${ids.length * KOMPLETY.length} kompletów nóg)${zle2.length ? ": " + zle2.slice(0, 3).join("; ") : ""}`);
   // P20b: opaska ODSTAJE — osobna siatka-pierścień: promień zewnętrzny > promień getra, krawędzie idealnie poziome (stałe y)
   {
     const THREE = await import("three"); const O = await import("../../src/ui/three/opaski3d");

@@ -91,7 +91,7 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
   const P = (x: number) => x / n;
   ok(n > 19000 && brakK === 0 && zlyKolor === 0, `opaska/taśma nad kostką: ${n - brakK}/${n}, kolor ≠ getr: ${zlyKolor}`);
   ok(c.ko && c.kt && P(c.ko) >= 0.58 && P(c.ko) <= 0.72, `nad kostką: opaska ${(P(c.ko) * 100).toFixed(0)}%, taśma ${(P(c.kt) * 100).toFixed(0)}%`);
-  ok(P(c.no) >= 0.55 && P(c.no) <= 0.65 && P(c.nt) >= 0.15 && P(c.nt) <= 0.2, `pod kolanem: opaska ${(P(c.no) * 100).toFixed(0)}%, taśma ${(P(c.nt) * 100).toFixed(0)}%, nic ${(100 - P(c.no + c.nt) * 100).toFixed(0)}%`);
+  ok(c.no === 0 && c.nt === 0, `P20c: pod kolanem nic (jeden pas na dole): opaska ${c.no}, taśma ${c.nt}`);
 }
 // (8) sędziowie: komplet w każdych rozgrywkach, partner techniczny organu (wieloletnia umowa), zespół w jednym kolorze i z tą
 //     samą długością rękawa, getry ze stopą, lajkry tylko długie, kolor różny od obu drużyn i bramkarzy, buty ciemne i unikalne

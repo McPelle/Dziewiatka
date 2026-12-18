@@ -19,7 +19,7 @@ export interface NogiZawodnika {
   getry: { wariant: WariantGetrow; /** wysokość górnej krawędzi getra w metrach modelu 3D (kolano ≈ 0,50) */ gora: number };
   /** taśma na getrach pod kolanem (IFAB 4.2: kolor części getra, którą zakrywa) — zgodność wstecz: to samo co `opaski.kolano` rodzaju „tasma” */ tasma: { kolor: string; miejsce: "podKolanem" | "kostka" } | null;
   /** 1.6.3: opaski podtrzymujące ochraniacz (sock tie) albo owinięta taśma — zawsze w kolorze getra w tym miejscu (Przepis 4).
-   *  Nad kostką KAŻDY zawodnik (opaska ~65% / taśma ~35%, DNA); pod kolanem nawyk: opaska ~60%, taśma ~17%, reszta nic. */
+   *  P20c: JEDEN pas na nogę, tylko na dole (opaska na rzep ~65% / taśma ~35%, DNA); pod kolanem nic. */
   opaski: { kostka: OpaskaGetra; kolano: OpaskaGetra | null };
   /** P20: marka opasek na ochraniacze (i paska ochraniacza) — osobisty dostawca sprzętu z DNA, stała dla zawodnika (markaOpasek) */
   markaOpasek?: string;
@@ -46,6 +46,8 @@ export interface OpaskaGetra { rodzaj: "opaska" | "tasma"; kolor: string; y: num
 // czterej giganci, marki średnie i giganci „strojowi”), losowana z wagą udziału: kilka dużych marek dominuje, więc w meczu jest
 // zwykle kilka tekstur nadruku (jedna na markę, wspólna dla wszystkich postaci).
 const OPASKI_ZRODLO = MARKI.filter((m) => m.segment !== "budzet" && m.segment !== "dzieciecy" && m.udzial[0] >= 2);
+/** P20c: jedna szerokość opaski na rzep i jedna szerokość pasa taśmy — u każdego zawodnika ta sama. */
+export const SZER_OPASKI_CM = 4.5, SZER_TASMY_CM = 5;
 /** Marki, które robią opaski na ochraniacze (akcesoria piłkarskie) — wyłącznie fikcyjne marki gry. */
 export const MARKI_OPASEK: string[] = OPASKI_ZRODLO.map((m) => m.nazwa);
 const WAGI_OPASEK = OPASKI_ZRODLO.map((m) => m.udzial[0]), SUMA_OPASEK = WAGI_OPASEK.reduce((a, b) => a + b, 0);
@@ -88,6 +90,8 @@ export function zakresOchraniacza(n: Pick<NogiZawodnika, "getry" | "nagolenniki"
 }
 /** Wysokość brzegu płytki przykryta opaską od krawędzi (m): pas leży na brzegu płytki i dociska go do goleni. */
 export const ZAKLADKA_OPASKI = 0.012;
+/** P20c: pas na dole leży POD ochraniaczem (nad kostką) i podpiera go od dołu — górna krawędź pasa 3 mm nad dolnym brzegiem płytki. */
+export const PODPARCIE_OPASKI = 0.003;
 /** Dolne krawędzie opasek (m): pod kolanem — opaska/taśma na GÓRNYM brzegu płytki (górna krawędź pasa 12 mm pod krawędzią
  *  płytki — dociska płytkę do goleni, płytka nie zjeżdża), przy zrolowanym getrze tuż pod wałkiem; nad kostką — na DOLNYM
  *  brzegu płytki (osłona kostki: na dole płytki, nad stawem), nie niżej niż 1,5 cm nad obrębem getra ciętego.
@@ -97,7 +101,7 @@ export function pozycjeOpasek(n: Pick<NogiZawodnika, "getry" | "nagolenniki" | "
   const z = zakresOchraniacza(n, p), h = (n.nagolenniki.wysokoscCm ?? 16) / 100, r3 = (x: number) => Math.round(x * 1000) / 1000;
   const zr = n.getry.wariant === "zrolowane" && p < 1;
   const dolPlytki = n.nagolenniki.rodzaj === "zKostka" ? z.do - h : z.od;
-  const k = n.opaski.kostka, sk = k.szerCm / 100, kostka = r3(Math.max(0.205, dolPlytki + ZAKLADKA_OPASKI));
+  const k = n.opaski.kostka, sk = k.szerCm / 100, kostka = r3(Math.max(0.205, dolPlytki + PODPARCIE_OPASKI - sk)); // P20c: pas POD płytką — górna krawędź pasa podpiera dolny brzeg ochraniacza
   const o = n.opaski.kolano; if (!o) return { kolano: null, kostka };
   const s = o.szerCm / 100, gora = zr ? p - 0.016 : Math.min(n.getry.gora, 0.506) - 0.028; // pas kończy się pod wałkiem / 2,8 cm pod brzegiem getra
   const y = Math.min(gora - s, Math.max(kostka + sk + 0.02, z.do - ZAKLADKA_OPASKI - s));
@@ -183,9 +187,8 @@ export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzro
   const g = wariantGetrow(o.id, o.dna, w, bramkarz, o.wiek);
   const och = ochraniaczeZawodnika({ id: o.id, dna: o.dna, wiek: o.wiek, wzrost: o.wzrost, poziom: w.poziom, bramkarz });
   // taśma: część zawodników podtrzymuje getr pod kolanem (częściej przy getrze do kolana i płytce wsuwanej bez paska — taśma trzyma ochraniacz) albo przy kostce
-  const xt = u(o.id, o.dna, "tasma");
   // zrolowany getr: najczęściej owinięty taśmą tuż pod wałkiem (trzyma ochraniacz pod wałkiem — moda ostatnich sezonów)
-  // 1.6.3: nad kostką każdy (opaska ~65% / taśma ~35%), pod kolanem nawyk (opaska ~60%, taśma ~17%); przy zrolowanym getrze — pod wałkiem
+  // P20c: jeden pas na dole — opaska na rzep (~65%) albo taśma (~35%); pod kolanem nic
   const marka = markaOpasek(o.id, o.dna);
   // ochraniacze: KAŻDY zawodnik (nawyk: model, rozmiar wg wzrostu, kolor, nadruk, klasa sprzętu); przy zrolowanym getrze płytka
   // normalnej wielkości wystaje ponad wałek (3–7,5 cm) — widać ją z kolorem, obrysem i paskiem
@@ -195,13 +198,14 @@ export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzro
   // wysokość liczona z płytki (pozycjeOpasek), nie na sztywno
   const opaska = (rodzaj: "opaska" | "tasma", czesc: "gora" | "dol", kl: string): OpaskaGetra => ({ rodzaj, kolor: kolorOpaskiGetra(czesc, getry, getryDol), marka: rodzaj === "opaska" ? marka : null, rzep: rodzaj === "opaska",
     y: 0,
-    szerCm: Math.round((rodzaj === "opaska" ? 2.6 + u(o.id, o.dna, kl + "s") * 0.6 : 2.5 + u(o.id, o.dna, kl + "s") * 1.5) * 10) / 10,
-    zwoje: rodzaj === "tasma" ? 2 + Math.floor(u(o.id, o.dna, kl + "z") * 3) : 1, koniec: Math.round((u(o.id, o.dna, kl + "k") * 2 - 1) * 314) / 100 });
+    // P20c (zdjęcia gracza): JEDEN pas na nogę, tylko na dole — szeroka opaska na rzep (~4–5 cm) albo jeden szeroki pas taśmy (~5 cm)
+    szerCm: rodzaj === "opaska" ? SZER_OPASKI_CM : SZER_TASMY_CM, // jedna szerokość dla wszystkich (polecenie gracza)
+    zwoje: 1, koniec: Math.round((u(o.id, o.dna, kl + "k") * 2 - 1) * 314) / 100 });
   const xk = u(o.id, o.dna, "opaskaKostka");
   const kostka = opaska(xk < 0.65 ? "opaska" : "tasma", "dol", "ok"); // nad obrębem getra ciętego (0,19 m), na dolnej krawędzi płytki
-  const kolano0 = xt < 0.6 ? opaska("opaska", "gora", "on") : xt < 0.77 ? opaska("tasma", "gora", "on") : null;
-  const poz = pozycjeOpasek({ getry: g, nagolenniki: nag, opaski: { kostka, kolano: kolano0 } });
-  kostka.y = poz.kostka; const kolano = kolano0 && poz.kolano != null ? { ...kolano0, y: poz.kolano } : null;
+  // P20c: pod kolanem nic — ochraniacz trzyma jeden pas na dole (opaska albo taśma), jak na zdjęciach gracza
+  const kolano = null as OpaskaGetra | null;
+  kostka.y = pozycjeOpasek({ getry: g, nagolenniki: nag, opaski: { kostka, kolano } }).kostka;
   const tasma = kolano?.rodzaj === "tasma" ? { kolor: getry, miejsce: "podKolanem" as const } : null;
   // buty: generatorKorkow (#1156) — marka, model, kolorystyka unikalna w drużynie (rejestr), podeszwa wg nawierzchni i pogody
   const bk = butyKompletu({ id: o.id, dna: o.dna, wiek: o.wiek, bramkarz }, { nawierzchnia: w.nawierzchnia ?? (w.poziom != null && w.poziom >= 5 ? "sztuczna" : "naturalna"), opad: w.opad ?? null, temp: w.temp, twardo: w.temp < -1, poziom: w.poziom });

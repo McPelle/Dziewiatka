@@ -14,12 +14,12 @@ import { logaGotowe } from "../../../src/ui/three/teksturaLogo";
 
 type Kom = { opis: string; kit: StrojUbioru; pred: (n: NonNullable<ReturnType<typeof ubiorZawodnika>["nogi"]>) => boolean };
 const KOMPLETY: Kom[] = [
-  { opis: "czerwone getry — opaski pod kolanem i nad kostką", kit: { koszulka: "#c8102e", dodatek: "#ffffff", wzor: "rekaw", spodenki: "#ffffff", getry: "#c8102e" },
-    pred: (n) => n.getry.wariant === "doKolana" && n.opaski.kolano?.rodzaj === "opaska" && n.opaski.kostka.rodzaj === "opaska" },
-  { opis: "białe getry — opaska pod kolanem, taśma nad kostką", kit: { koszulka: "#ffffff", dodatek: "#0b1f4b", wzor: "jednolity", spodenki: "#0b1f4b", getry: "#f4f4f4" },
-    pred: (n) => n.getry.wariant === "doKolana" && n.opaski.kolano?.rodzaj === "opaska" && n.opaski.kostka.rodzaj === "tasma" },
-  { opis: "granatowe getry — taśma pod kolanem, opaska nad kostką", kit: { koszulka: "#ffd400", dodatek: "#0b1f4b", wzor: "jednolity", spodenki: "#0b1f4b", getry: "#0b1f4b" },
-    pred: (n) => n.getry.wariant === "doKolana" && n.opaski.kolano?.rodzaj === "tasma" && n.opaski.kostka.rodzaj === "opaska" },
+  { opis: "czerwone getry — opaska na dole", kit: { koszulka: "#c8102e", dodatek: "#ffffff", wzor: "rekaw", spodenki: "#ffffff", getry: "#c8102e" },
+    pred: (n) => n.getry.wariant === "doKolana" && n.opaski.kostka.rodzaj === "opaska" },
+  { opis: "białe getry — taśma na dole", kit: { koszulka: "#ffffff", dodatek: "#0b1f4b", wzor: "jednolity", spodenki: "#0b1f4b", getry: "#f4f4f4" },
+    pred: (n) => n.getry.wariant === "doKolana" && n.opaski.kostka.rodzaj === "tasma" },
+  { opis: "granatowe getry — opaska na dole", kit: { koszulka: "#ffd400", dodatek: "#0b1f4b", wzor: "jednolity", spodenki: "#0b1f4b", getry: "#0b1f4b" },
+    pred: (n) => n.getry.wariant === "doKolana" && n.opaski.kostka.rodzaj === "opaska" },
 ];
 
 function szukaj(kit: StrojUbioru, pred: Kom["pred"], pref: string) {
