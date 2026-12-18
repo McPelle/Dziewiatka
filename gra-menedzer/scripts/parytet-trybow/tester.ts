@@ -1589,6 +1589,24 @@ async function sekcjaP13() {
   ok(!KZ.some((f) => /GODZINY_DOSZKALANIA\s*=|FORMY_DOSZKALANIA\s*[:=]/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnych zasad doszkalania");
 }
 
+// ——— 43. paczka P14 (herby fair use): nowe herby obcych klubów w tym samym rejestrze — jeden silnik dla wszystkich trybów ———
+async function sekcjaP14Herby() {
+  console.log("\n43. Paczka P14 — kolejne herby obcych klubów: jedna mapa (HERBY_OBCE) i jedna funkcja (herbDlaNazwy) dla każdego trybu");
+  await import("../herby-brakujace/png"); // require(*.png) w Node — jak w testerach herbów
+  const { herbDlaNazwy } = await import("../../src/ui/herbZNazwy");
+  const { HERB_OBCE_NAZWY, HERBY_OBCE } = await import("../../src/data/herbyObce");
+  const m = swiatMenedzera(), z = swiatZawodnika();
+  const nowe = Object.entries(HERB_OBCE_NAZWY).filter(([, k]) => k.startsWith("obcy-p14-"));
+  const pliki14 = new Set(nowe.map(([, k]) => k));
+  ok(nowe.length > 0 && nowe.every(([, k]) => !!HERBY_OBCE[k]), `nowe herby P14 w jednej mapie HERBY_OBCE (${pliki14.size} herbów, ${nowe.length} nazw)`);
+  ok(Object.keys(HERBY_OBCE).filter((k) => k.startsWith("obcy-p14-")).every((k) => nowe.some(([, kk]) => kk === k)), "każdy herb P14 ma co najmniej jedną nazwę klubu z gry");
+  const sig = (s: StanGry) => JSON.stringify(nowe.map(([n]) => herbDlaNazwy(s, n)));
+  ok(sig(m) === sig(z), "menedżer i kariera zawodnika: te same herby dla nowych nazw P14 (herbDlaNazwy)");
+  ok(nowe.every(([n, k]) => { const h = herbDlaNazwy(m, n); return h.typ === "plik" && h.klucz === k; }), "każda nowa nazwa P14 trafia w swój herb (typ „plik”) w każdym trybie");
+  const wlasne = [...KZ, ...pliki(path.join(GRA, "src/engine"))].filter((f) => /obcy-p14-|assets\/herby\/obce\//.test(fs.readFileSync(f, "utf8")));
+  ok(wlasne.length === 0, `silnik i kariera zawodnika bez własnych kopii herbów P14${wlasne.length ? ": " + wlasne.map((f) => path.basename(f)).join(", ") : ""}`);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1597,7 +1615,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
