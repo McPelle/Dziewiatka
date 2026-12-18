@@ -9,7 +9,7 @@
 //
 // Nowe województwa / nowe generatory osób NIE muszą nic robić: wystarczy, że osoba ma id (albo podany klucz) —
 // wygląd powstaje automatycznie z tego modułu.
-import { posturaZWygladu, ruchZWygladu, wygladOsoby } from "./wygladOsoby"; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA
+import { posturaZWygladu, ruchZWygladu, wygladOsoby, wyborSprzetu } from "./wygladOsoby"; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA
 
 /** 32-bitowy hasz FNV-1a z mieszaniem (bez znaku — zawsze >= 0). */
 export function haszDna(klucz: string): number {
@@ -120,8 +120,8 @@ export function profilWygladu(dna: number, rola: RolaOsoby = "zawodnik", plec?: 
     if (j("blizna")) p.detale.blizna = [0, 0.1, 0.45, 0.8][Math.round(v.blizna)] ?? 0; if (j("nosLamany")) p.detale.nosLamany = v.nosLamany >= 0.5;
     if (j("bizuteria")) p.detale.kolczyk = v.bizuteria === 1 || v.bizuteria === 2; if (j("opaskaWlosy")) p.detale.opaska = v.opaskaWlosy >= 1;
     if (j("lysienie")) p.detale.lysienieGen = 1 - v.lysienie;
-    if (j("cieszynka")) p.zwyczaje.cieszynka = Math.round(v.cieszynka); if (j("getry")) p.zwyczaje.getry = v.getry === 1 ? 0 : v.getry === 2 ? 1 : p.zwyczaje.getry;
-    if (j("rekaw")) p.zwyczaje.rekawy = v.rekaw >= 2 ? 1 : 0;
+    if (j("cieszynka")) p.zwyczaje.cieszynka = Math.round(v.cieszynka); { const g = wyborSprzetu(dna).getry; if (g) p.zwyczaje.getry = g === "zrolowane" ? 1 : 0; } // P21: nad kolano / do kolana / opuszczone
+    if (j("rekaw")) p.zwyczaje.rekawy = Math.round(v.rekaw) === 2 ? 1 : 0; // P21: tylko „długi” (termo pod krótkim to krótki rękaw)
     if (j("noga")) p.ruch.lewonozny = v.noga === 1;
   }
   return p;

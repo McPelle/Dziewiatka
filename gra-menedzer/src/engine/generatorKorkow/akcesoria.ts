@@ -4,6 +4,7 @@
 // Pogoda (termo, lajkry, rękawiczki zawodników z pola, czapka bramkarza) i nawyk getrów zostają w generatorUbioru /
 // kompletMeczowy/getry.ts — tu tylko osobiste dodatki niezależne od pogody (uzgodnione z agentem strojów).
 import { profilWygladu } from "../dna";
+import { wyborSprzetu, wygladOsoby } from "../wygladOsoby"; // P21: wybory z kreatora (opaska na nadgarstek, opaska na włosy, tejpy)
 import { MARKI_REKAWIC, MARKA_REKAWIC, type MarkaRekawic } from "./marki";
 import { umowaBramkarza } from "./buty";
 import { h32, u01, wybierz, hsl, komorkaKoloru } from "./kolory";
@@ -61,10 +62,21 @@ export function akcesoriaZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu, barwy?
   const pw = o.dna != null ? profilWygladu(o.dna >>> 0, "zawodnik") : null;
   const x = u01(k + "|nad");
   const kolBarw = barwy?.[0] ?? "#111111";
-  const opaskaNadgarstek = x < 0.1 ? { rodzaj: "frotka" as const, kolor: u01(k + "|nk") < 0.5 ? "#f4f4f4" : "#111111", reka: wybierz(["lewa", "prawa", "obie"] as const, k + "|nr") } : x < 0.2 ? { rodzaj: "tasma" as const, kolor: u01(k + "|nk2") < 0.6 ? "#f4f4f4" : kolBarw, reka: wybierz(["lewa", "prawa", "obie"] as const, k + "|nr2") } : x < 0.24 ? { rodzaj: "silikon" as const, kolor: hsl(h32(k + "|sil") % 360, 0.8, 0.5), reka: "lewa" as const } : null;
-  const opaskaWlosy = pw?.detale.opaska ? { rodzaj: wybierz(["opaska", "przepaska", "gumka"] as const, k + "|ow"), kolor: u01(k + "|owk") < 0.6 ? "#111111" : "#f4f4f4" } : null;
+  let opaskaNadgarstek: Akcesoria["opaskaNadgarstek"] = x < 0.1 ? { rodzaj: "frotka" as const, kolor: u01(k + "|nk") < 0.5 ? "#f4f4f4" : "#111111", reka: wybierz(["lewa", "prawa", "obie"] as const, k + "|nr") } : x < 0.2 ? { rodzaj: "tasma" as const, kolor: u01(k + "|nk2") < 0.6 ? "#f4f4f4" : kolBarw, reka: wybierz(["lewa", "prawa", "obie"] as const, k + "|nr2") } : x < 0.24 ? { rodzaj: "silikon" as const, kolor: hsl(h32(k + "|sil") % 360, 0.8, 0.5), reka: "lewa" as const } : null;
+  // P21: wybory z kreatora (zakładka „Sprzęt”): opaska na nadgarstek (brak / jedna / obie; rodzaj z „Detale”: silikonowa / materiałowa)
+  const wyb = wyborSprzetu(o.dna), wDet = wygladOsoby(o.dna)?.v.opaskaNadgarstek;
+  if (wyb.opaskaReka === "brak") opaskaNadgarstek = null;
+  else if (wyb.opaskaReka) {
+    const rodzaj = wDet === 1 ? "silikon" as const : wDet === 2 ? "frotka" as const : opaskaNadgarstek?.rodzaj ?? "frotka";
+    const kolor = opaskaNadgarstek?.kolor ?? (u01(k + "|nk") < 0.5 ? "#f4f4f4" : "#111111");
+    opaskaNadgarstek = { rodzaj, kolor, reka: wyb.opaskaReka === "obie" ? "obie" : opaskaNadgarstek?.reka === "prawa" ? "prawa" : "lewa" };
+  }
+  // P21: tejpy na nadgarstkach — biała taśma na obu (pod nią opaski nie widać)
+  if (wyb.tejpy === "nadgarstki") opaskaNadgarstek = { rodzaj: "tasma", kolor: "#f1efe8", reka: "obie" };
+  const opaskaWlosy = wyb.opaskaWlosy ? { rodzaj: wyb.opaskaWlosy === "frotka" ? "gumka" as const : "opaska" as const, kolor: u01(k + "|owk") < 0.6 ? "#111111" : "#f4f4f4" } : pw?.detale.opaska ? { rodzaj: wybierz(["opaska", "przepaska", "gumka"] as const, k + "|ow"), kolor: u01(k + "|owk") < 0.6 ? "#111111" : "#f4f4f4" } : null;
   const t = u01(k + "|kin");
-  const tasmaKinezjo = t < (p <= 3 ? 0.16 : 0.08) ? { miejsce: wybierz(["lydka", "udo", "bark", "kolano"] as const, k + "|kinm"), kolor: wybierz(["#e8c9a8", "#111111", "#1e88e5", "#ff4f8b"], k + "|kink") } : null;
+  const kinKol = wybierz(["#e8c9a8", "#111111", "#1e88e5"], k + "|kink2"); // P21: tejp z kreatora — czarny / beżowy / niebieski z nawyku
+  const tasmaKinezjo = wyb.tejpy === "lydka" || wyb.tejpy === "udo" ? { miejsce: wyb.tejpy, kolor: kinKol } : t < (p <= 3 ? 0.16 : 0.08) ? { miejsce: wybierz(["lydka", "udo", "bark", "kolano"] as const, k + "|kinm"), kolor: wybierz(["#e8c9a8", "#111111", "#1e88e5", "#ff4f8b"], k + "|kink") } : null;
   const getryNaciete = u01(k + "|naciete") < (p <= 2 ? 0.14 : p <= 5 ? 0.07 : 0.03) && wiek < 34;
   const bizuteria: string[] = [];
   if (pw?.detale.kolczyk) bizuteria.push("kolczyk");
@@ -73,7 +85,7 @@ export function akcesoriaZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu, barwy?
   const nawyki = [wybierz(NAWYKI, k + "|naw1")];
   if (u01(k + "|naw2p") < 0.4) { const n2 = wybierz(NAWYKI, k + "|naw2"); if (n2 !== nawyki[0]) nawyki.push(n2); }
   if (getryNaciete && !nawyki.some((n) => n.includes("rozcina"))) nawyki.push("rozcina getry na łydkach, żeby nie uciskały");
-  return { opaskaNadgarstek, opaskaWlosy, tasmaKinezjo, tasmaPalce: !!o.bramkarz && u01(k + "|tp") < 0.5, getryNaciete, okularySportowe: u01(k + "|oku") < 0.003, bizuteria, nawyki };
+  return { opaskaNadgarstek, opaskaWlosy, tasmaKinezjo, tasmaPalce: wyb.tejpy === "palce" || (!!o.bramkarz && u01(k + "|tp") < 0.5), getryNaciete, okularySportowe: u01(k + "|oku") < 0.003, bizuteria, nawyki };
 }
 
 /** Rękawice bramkarzy drużyny — bez powtórek w zespole (wariant podbijany jak w rejestrze butów). */

@@ -7,7 +7,7 @@
 //    juniorzy w butach po starszym bracie, sklejanie taśmą; na sztucznych boiskach AG/TF;
 //  • przesądni: „szczęśliwe buty” noszone do rozpadu; spór kontraktowy: buty innej marki zamalowane na czarno.
 import { profilWygladu } from "../dna";
-import { wygladOsoby } from "../wygladOsoby"; // 2.0.0: ulubiona marka korków z edytora wyglądu
+import { wygladOsoby, wyborSprzetu } from "../wygladOsoby"; // 2.0.0: ulubiona marka korków z edytora wyglądu; P21: kolorystyka
 import { MARKI, MARKA, GIGANCI_REKAWIC, CENA_POZIOMU, type Marka, type Linia, type Poziom, type KategoriaLinii, type Kroj, type Material } from "./marki";
 import { pakiet, klasyczne, budzetowe, hsl, h32, u01, wybierz, komorkaKoloru, WZORY, jasnosc, type WzorCholewki } from "./kolory";
 import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, KontraktButowy, Zuzycie, Kolorystyka, Personalizacja, Podeszwa, NawierzchniaMeczu, Edycja, DetalButa } from "./typy";
@@ -175,6 +175,16 @@ function kolorystyka(o: OsobaSprzetu, ctx: KontekstSprzetu, m: Marka, poz: Pozio
   if (ed0 === "zamalowana") { // markerem po całości — spod farby prześwituje kolor podeszwy i faktura cholewki
     const ak = ["#111111", "#2a2a2a", "#3d3d3d", "#565656", "#1d2733", "#33231d"][w % 6], wzz = (["gladki", "plaster", "kropki", "dzianinaPrazki", "topografia", "szachownica"] as WzorCholewki[])[(h32(s + "|zw") + Math.floor(w / 6)) % 6];
     return { nazwa: "zamalowane na czarno (spór kontraktowy)", edycja: "zamalowana", styl: "personalny", baza: "#111111", akcent: ak, podeszwa: u01(s + "|zp") < 0.5 ? "#1a1a1a" : "#f0f0f0", kolnierz: "#111111", znak: "#111111", wzor: wzz, sila: 0.25 };
+  }
+  // P21: kolorystyka korków wybrana w kreatorze (marka zostaje z kontraktu); wariant `w` zmienia akcent/odcień — unikalność w drużynie
+  const wk = wyborSprzetu(o.dna).korkiKolor;
+  if (wk) {
+    const i = (h32(s + "|wkk") + w) >>> 0, AK = ["#f2f2f2", "#d4ff1e", "#c9a227", "#e53935", "#1e88e5", "#ff5a1f", "#14c8c0", "#ff3d8b"];
+    if (wk === "czarna") { const ak = AK[i % AK.length]; return { nazwa: "klasyczne czarne (wybór zawodnika)", edycja: "seryjna", styl: "personalny", baza: "#111111", akcent: ak, podeszwa: i % 3 === 0 ? "#f0f0f0" : "#161616", kolnierz: "#111111", znak: ak, wzor: wzor0, sila: sila * 0.6 }; }
+    if (wk === "biala") { const ak = ["#111111", "#1e88e5", "#e53935", "#c9a227", "#2e9d4b", "#6a2cd8", "#ff5a1f"][i % 7]; return { nazwa: "białe (wybór zawodnika)", edycja: "seryjna", styl: "personalny", baza: "#f2f2f2", akcent: ak, podeszwa: i % 3 === 0 ? ak : "#f0f0f0", kolnierz: "#f2f2f2", znak: ak, wzor: wzor0, sila: sila * 0.6 }; }
+    if (wk === "barwy" && ctx.barwyKlubu) { const [b1, b2] = ctx.barwyKlubu; const ak = Math.abs(jasnosc(b1) - jasnosc(b2)) > 0.15 ? b2 : jasnosc(b1) > 0.5 ? "#111111" : "#f2f2f2"; return { nazwa: "w barwach klubu (wybór zawodnika)", edycja: "seryjna", styl: "personalny", baza: b1, akcent: w ? AK[(i + 1) % AK.length] : ak, podeszwa: ak, kolnierz: b1, znak: ak, wzor: wzor0, sila }; }
+    const baza = hsl([60, 75, 15, 320, 190][i % 5] + ((i >>> 3) % 9) - 4, 1, 0.5), ak = ["#111111", "#f2f2f2", "#1b1b1b", "#1e88e5"][(i >>> 4) % 4];
+    return { nazwa: wk === "barwy" ? "jaskrawe (klub bez barw w rejestrze)" : "jaskrawe (wybór zawodnika)", edycja: "seryjna", styl: "personalny", baza, akcent: ak, podeszwa: ak, kolnierz: baza, znak: ak, wzor: wzor0, sila };
   }
   if (ed0 === "sygnowana") {
     const hh = (h32(`${klucz(o)}|syg|${ok.sezon}`) + w * 47) % 360, baza = u01(s + "|sb") < 0.3 ? "#f2f2f2" : hsl(hh, 0.75, 0.42 + u01(s + "|sl") * 0.15);

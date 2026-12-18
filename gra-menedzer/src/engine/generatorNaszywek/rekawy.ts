@@ -72,6 +72,7 @@ export interface WejscieRekawow {
   /** naszywki (już po deduplikacji generatora): prawy rękaw — główna, pod nią; lewy */ prawy: { klucz: string; prop: number; tlo?: string; obwodka?: string }[]; lewy: { klucz: string; prop: number; tlo?: string; obwodka?: string }[];
   sponsorRekawa?: string;
   kapitan?: OpaskaWejscie; zaloba?: boolean;
+  /** P21: własna opaska zawodnika na ramieniu (kreator): kolor — czarna albo w barwach klubu; żałoba drużyny ma pierwszeństwo */ opaskaWlasna?: string;
   mankiety?: string[];
 }
 
@@ -99,6 +100,7 @@ export function planRekawow(w: WejscieRekawow): PlanRekawow {
     lewy.push({ typ: "opaska", t0: o0, t1: o1, th0: -PI, th1: PI, kolor: op.kolor, obwodka: op.obwodka, napis: op.napis, kolorNapisu: op.kolorNapisu, wysNapisu: (o1 - o0) * 0.78 });
   }
   if (w.zaloba) (w.kapitan ? prawy : lewy).push({ typ: "zaloba", t0: o0, t1: o1, th0: -PI, th1: PI, kolor: "#111111" });
+  else if (w.opaskaWlasna) (w.kapitan ? prawy : lewy).push({ typ: "zaloba", t0: o0, t1: o1, th0: -PI, th1: PI, kolor: w.opaskaWlasna }); // P21: ta sama opaska na drugim ramieniu niż kapitańska
   // strefa znaków (nad opaską)
   const z0 = dlugi ? 0.03 : 0.018, z1 = dlugi ? 0.15 : 0.084;
   // prawy rękaw: dokładnie jedna naszywka rozgrywek; pod nią najwyżej jeden INNY znak

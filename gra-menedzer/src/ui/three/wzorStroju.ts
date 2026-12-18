@@ -29,7 +29,13 @@ export interface EdycjaProjektu {
   herbJubileuszowy?: { od: number; do: number; kolor: string }; piersCharytatywna?: string; kolorNapisow?: string;
 }
 /** Opaski na rękawach: kapitana (lewy rękaw) i czarna żałobna (lewy; u kapitana — prawy). */
-export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string }; zaloba?: boolean }
+export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string }; zaloba?: boolean;
+  /** P21: własna opaska zawodnika z kreatora (czarna albo w barwach klubu) — na ramieniu bez opaski kapitana */ wlasna?: "czarna" | "barwy" }
+/** P21: kolor własnej opaski na ramię: czarna albo barwa klubu odróżniająca się od rękawa. */
+export function kolorOpaskiWlasnej(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad" | "opaski">): string | undefined {
+  const w = p.opaski?.wlasna; if (!w) return undefined; if (w === "czarna") return "#111111";
+  const r = kolorRekawaProjektu(p); return [p.dodatek, p.baza, "#111111", "#f4f4f4"].find((k) => roznica(k, r) > 120) ?? "#111111";
+}
 export interface ProjektStroju {
   baza: string; dodatek: string; wzor: WzorProjektu; spodenki: string; getry: string;
   bramkarz?: boolean; /** krój kołnierza (kolnierz3d.ts): okrągły, V, polo z guzikami, okrągły z listwą i guzikiem, stójka (polo bez guzików) */ kolnierz: KrojKolnierza;
@@ -274,6 +280,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   if (rzutRekawow) for (const P of [przod, tyl]) {
     if (p.opaski?.kapitan) opaskaNa(P, 1, opR?.kolor ?? p.opaski.kapitan.kolor, p.opaski.kapitan.napis, opR?.obwodka ?? p.opaski.kapitan.obwodka);
     if (p.opaski?.zaloba) opaskaNa(P, p.opaski.kapitan ? -1 : 1, "#111111", "");
+    else if (p.opaski?.wlasna) opaskaNa(P, p.opaski.kapitan ? -1 : 1, kolorOpaskiWlasnej(p)!, ""); // P21
   }
   const sp = p.sponsorzy ?? {};
   const kolW = p.wyglad?.kolorNumerow, kolN = ed.kolorNapisow && roznica(ed.kolorNapisow, p.baza) > 200 ? ed.kolorNapisow : kolW && kontrastWcag(kolW, p.baza) >= 2.5 ? kolW : kolorNapisow(p); // numer kontrastowy (Podręcznik art. 6 ust. 12)
@@ -341,7 +348,7 @@ export function wejscieRekawow(p: ProjektStroju): WejscieRekawow {
   const nzw = p.naszywki ?? { prawy: p.naszywka ? [p.naszywka] : [], lewy: [], nadHerbem: [] };
   const n = (x: NaszywkaProjektu) => ({ klucz: x.uri, prop: x.prop, tlo: x.tlo, obwodka: x.obwodka });
   return { bramkarz: p.bramkarz, kolorRekawa: kolorRekawaProjektu(p), prawy: nzw.prawy.slice(0, 2).map(n), lewy: nzw.lewy.slice(0, 1).map(n), sponsorRekawa: p.sponsorzy?.rekaw,
-    kapitan: p.opaski?.kapitan, zaloba: !!p.opaski?.zaloba, mankiety: p.edycja?.mankiety };
+    kapitan: p.opaski?.kapitan, zaloba: !!p.opaski?.zaloba, opaskaWlasna: kolorOpaskiWlasnej(p), mankiety: p.edycja?.mankiety };
 }
 /** Plan rękawów projektu (do testów i podpowiedzi). */
 export function planRekawowProjektu(p: ProjektStroju): PlanRekawow { return planRekawow(wejscieRekawow(p)); }

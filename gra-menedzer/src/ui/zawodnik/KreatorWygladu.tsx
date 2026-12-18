@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { Klub, PozycjaSzczegolowa, StanGry } from "../../engine/types";
-import type { WygladOsoby } from "../../engine/wygladOsoby";
+import { migrujWyglad, type WygladOsoby } from "../../engine/wygladOsoby";
 import type { NapisKoszulki } from "../../engine/napisKoszulki";
 import { propozycjeTwarzy } from "../../engine/tworzenieZawodnika";
 import { Twarz } from "../Twarz";
@@ -34,7 +34,7 @@ export function useKreatorWygladu(o: { swiat: StanGry | null; ziarno: string; wz
   const dnaW = dna ?? twarze[0] ?? null;
   const baza = useMemo(() => (dnaW != null ? wartosciBazowe(dnaW, o.wzrost, 18) : {}), [dnaW, o.wzrost]);
   useEffect(() => {
-    setW((stare) => ({ ...baza, ...(dnaW === o.dnaStart ? o.wygladStart?.v ?? {} : {}), ...(stare.__dna === dnaW ? stare : {}), __dna: dnaW ?? 0 }));
+    setW((stare) => ({ ...baza, ...(dnaW === o.dnaStart && o.wygladStart ? migrujWyglad(o.wygladStart).v : {}), ...(stare.__dna === dnaW ? stare : {}), __dna: dnaW ?? 0 }));
   }, [dnaW]); // eslint-disable-line react-hooks/exhaustive-deps
   const v = useMemo(() => { const { __dna: _d, ...r } = w; return r; }, [w]);
   const zmiany = dnaW != null ? tylkoZmiany(v, baza) : null;

@@ -23,10 +23,11 @@ export { komorkaKoloru, NAZWA_WZORU, WZORY, type WzorCholewki } from "./kolory";
 
 /** Czas gry (sezon, data) dla scen bez stanu — ustawiany przez rejestr (kompletMeczowy, ekrany). */
 let CZAS: { sezon: number; data?: Date } = { sezon: 2025 };
+const BARWY = new Map<string, [string, string]>(); // P21: barwy klubu zawodnika (kolorystyka korków „w barwach klubu”)
 const INFO = new Map<string, OsobaSprzetu>(), WARIANT = new Map<string, number>(), DOM = new Map<string, NawierzchniaMeczu>();
 const ZNANE_DRUZYNY = new Map<string, string>(); // klucz drużyny → podpis składu (bez ponownego liczenia)
 /** Pamięć sprzętu (rejestry drużyn, warianty, rejestr globalny) — czyszczona przy nowej grze; tester parytetu woła ją wprost. */
-export function wyczyscPamiecSprzetu(): void { INFO.clear(); WARIANT.clear(); DOM.clear(); ZNANE_DRUZYNY.clear(); WARIANT_R.clear(); WARIANT_S.clear(); CZAS = { sezon: 2025 }; wyczyscRejestrGlobalny(); }
+export function wyczyscPamiecSprzetu(): void { BARWY.clear(); INFO.clear(); WARIANT.clear(); DOM.clear(); ZNANE_DRUZYNY.clear(); WARIANT_R.clear(); WARIANT_S.clear(); CZAS = { sezon: 2025 }; wyczyscRejestrGlobalny(); }
 przyNowejGrze(wyczyscPamiecSprzetu); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (buty zawodników wg id)
 export function ustawCzasSprzetu(sezon: number, data?: Date): void { if (sezon !== CZAS.sezon || (data && data.getTime() !== CZAS.data?.getTime())) { CZAS = { sezon, data }; ZNANE_DRUZYNY.clear(); } }
 export function czasSprzetu() { return CZAS; }
@@ -39,7 +40,7 @@ export function rejestrujDruzyneSprzetu(klucz: string, osoby: OsobaSprzetu[], ct
   const wynik = new Map<string, SprzetButow>();
   const zajete = new Set<string>();
   for (const o of [...osoby].sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    INFO.set(o.id, o); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa);
+    INFO.set(o.id, o); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa); if (c.barwy) BARWY.set(o.id, c.barwy);
     // wariant: sygnatura wolna w CAŁEJ grze (rejestr globalny) i odcisk wizualny wolny w drużynie
     const { w, x: b } = wolnyWariant("buty", o.id, 0, (w) => butyZawodnika(o, { ...c, wariant: w }), (b) => `${c.sezon}|${b.sygnatura}`, (b) => !zajete.has(b.odciskWizualny));
     zajete.add(b.odciskWizualny); zajmijSygnature("buty", o.id, `${c.sezon}|${b.sygnatura}`); WARIANT.set(o.id, w); wynik.set(o.id, b);
@@ -67,7 +68,7 @@ export function rejestrujKlubSprzetu(s: StanR, klubId: string, data?: Date): voi
 export function sprzetZRejestru(o: OsobaSprzetu, ctx: Partial<KontekstSprzetu> = {}): SprzetButow {
   const inf = INFO.get(o.id);
   const os: OsobaSprzetu = inf ? { ...o, ...inf, dna: o.dna ?? inf.dna, wiek: o.wiek ?? inf.wiek } : o;
-  const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data, nawierzchniaDomowa: ctx.nawierzchniaDomowa ?? DOM.get(o.id), barwy: ctx.barwy, derby: ctx.derby };
+  const c: KontekstSprzetu = { sezon: ctx.sezon ?? CZAS.sezon, data: ctx.data ?? CZAS.data, nawierzchniaDomowa: ctx.nawierzchniaDomowa ?? DOM.get(o.id), barwy: ctx.barwy, derby: ctx.derby, barwyKlubu: ctx.barwyKlubu ?? ctx.barwy ?? BARWY.get(o.id) };
   if (ctx.wariant != null || ctx.derby) return butyZawodnika(os, { ...c, wariant: ctx.wariant ?? WARIANT.get(o.id) ?? 0 }); // jawny wariant / edycja derbowa — bez zmian w rejestrze
   const { w, x } = wolnyWariant("buty", o.id, WARIANT.get(o.id) ?? 0, (w) => butyZawodnika(os, { ...c, wariant: w }), (b) => `${c.sezon}|${b.sygnatura}`);
   zajmijSygnature("buty", o.id, `${c.sezon}|${x.sygnatura}`); if (w !== (WARIANT.get(o.id) ?? 0)) WARIANT.set(o.id, w);

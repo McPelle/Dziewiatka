@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { ocenNapis, type NapisKoszulki } from "../../engine/napisKoszulki";
 import { KartaNapisu } from "./KartaNapisu";
-import type { Api360, Cywil360Opcje, Getry360, Rekaw360 } from "../stroj360/typy";
+import { GETRY_360, type Api360, type Cywil360Opcje, type Rekaw360 } from "../stroj360/typy";
 import { Sterowanie360, UkladPodgladu, useSzerokiKreator, wysokoscPodgladu } from "../kreator/PodgladNaZywo";
 import type { Klub, PozycjaSzczegolowa, Zawodnik } from "../../engine/types";
 import { kluczWygladu, ustawWygladOsoby, wplywWygladu } from "../../engine/wygladOsoby";
@@ -17,6 +17,7 @@ import { Zakladki } from "../komponenty";
 import { CZCIONKA, K, st } from "../styl";
 import { KOL, ODST, PROM } from "../ds/tokeny";
 import { KartaWplywu, PanelPodgladu, PasekGotowych, SekcjePol, Suwak, stlSekcji, useHistoria } from "../kreator/Ramka"; // wspólna rama kreatorów (zawodnik i klub)
+import { szablonyWygladu, zapiszSzablon, usunSzablon, wczytajSzablon, type SzablonWygladu } from "./szablonyWygladu";
 import { PrzyciskSkanera } from "../skaner/PrzyciskSkanera"; // łatka 1.17.1: skaner twarzy (wspólny dla 3 kreatorów)
 import { POLA_WYGLADU, ZAKLADKI_WYGLADU, gotoweUstawienie, tylkoZmiany, wartoscTekst, type GotoweUstawienie, type PoleWygladu, type ZakladkaWygladu } from "./wygladSchemat";
 
@@ -33,8 +34,9 @@ export interface PropsEdytora {
   /** łatka 1.12 — kreator menedżera (ta sama rama): postać w ubraniu cywilnym, własna oś wieku, zakładka zamiast „Sprzętu” */
   cywil?: Cywil360Opcje; wieki?: number[]; zakladkaDodatkowa?: { et: string; tresc: ReactNode }; rolaTwarzy?: "trener";
 }
-const GETRY_360: Getry360[] = ["auto", "wysoko", "opuszczone"];
 const REKAW_360: Rekaw360[] = ["auto", "krotki", "dlugi", "termo"];
+
+const POLA_BEZ_BRAMKARZA = POLA_WYGLADU.filter((x) => !x.tylkoBramkarz); // P21: rękawice bramkarskie tylko u bramkarza
 
 export function EdytorWygladu(p: PropsEdytora) {
   const [zak, setZak] = useState<ZakladkaWygladu | "ekstra">(p.zakladka ?? "glowa");
@@ -55,6 +57,7 @@ export function EdytorWygladu(p: PropsEdytora) {
     return () => { if (czas.current) clearTimeout(czas.current); };
   }, [v, p.dna, p.baza]);
   const hist = useHistoria(v, p.setV);
+  const [szablony, setSzablony] = useState<SzablonWygladu[]>(() => szablonyWygladu());
   const ustaw = (id: string, x: number) => hist.ustaw({ ...v, [id]: x });
   const preset = (r: GotoweUstawienie) => { const n = ziarno + 1; setZiarno(n); hist.ustaw(gotoweUstawienie(r, p.dna, v, n, p.wzrost)); };
   const bramkarz = p.pozS === "BR";
@@ -115,8 +118,18 @@ export function EdytorWygladu(p: PropsEdytora) {
       {/* ——— łatka 1.17.1: skaner twarzy z selfie (wynik = suwaki poniżej, do ręcznej korekty) ——— */}
       <PrzyciskSkanera dna={p.dna} wiek={p.wiekStart} rola={p.rolaTwarzy ?? (p.wiekStart < 19 ? "junior" : "zawodnik")} v={v} baza={p.baza} onZastosuj={(n) => hist.ustaw(n)} />
       {/* ——— gotowe ustawienia ——— */}
-      <PasekGotowych przyciski={[["losuj", "🎲 Losuj"], ["twarz", "🙂 Losuj twarz"], ["cialo", "💪 Losuj ciało"], ["rodzic", "👨‍👦 Podobny do rodzica"]] as const} na={preset}
+      <PasekGotowych przyciski={(p.zakladkaDodatkowa ? [["losuj", "🎲 Losuj"], ["twarz", "🙂 Losuj twarz"], ["cialo", "💪 Losuj ciało"], ["rodzic", "👨‍👦 Podobny do rodzica"]] : [["losuj", "🎲 Losuj"], ["twarz", "🙂 Losuj twarz"], ["cialo", "💪 Losuj ciało"], ["rodzic", "👨‍👦 Podobny do rodzica"], ["sprzet", "🎒 Losuj sprzęt"]]) as readonly (readonly [GotoweUstawienie, string])[]} na={preset}
         cofnij={hist.cofnij} mozeCofnac={hist.moze} reset={() => hist.ustaw({ ...p.baza })} resetEt="↺ Z DNA" resetA11y="Przywróć wygląd z DNA" />
+      {/* ——— P21: moje szablony wyglądu (zapis lokalny, do 5; wczytanie przez historię — cofnij działa) ——— */}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginHorizontal: ODST.m, marginTop: 6 }}>
+        <Pressable onPress={() => setSzablony(zapiszSzablon(v))} accessibilityRole="button" accessibilityLabel="Zapisz jako szablon" style={[st.przyciskMaly, { marginBottom: 0 }]}><Text style={[st.przyciskMalyTekst, { fontSize: 13 }]}>💾 Zapisz jako szablon</Text></Pressable>
+        {szablony.map((sz, i) => (
+          <View key={`${sz.kiedy}-${i}`} style={{ flexDirection: "row", gap: 2 }}>
+            <Pressable onPress={() => hist.ustaw(wczytajSzablon(v, sz))} accessibilityRole="button" accessibilityLabel={`Wczytaj szablon ${sz.nazwa}`} style={[st.przyciskMaly, { marginBottom: 0 }]}><Text style={[st.przyciskMalyTekst, { fontSize: 12 }]}>📂 Wczytaj: {sz.nazwa}</Text></Pressable>
+            <Pressable onPress={() => setSzablony(usunSzablon(i))} accessibilityRole="button" accessibilityLabel={`Usuń szablon ${sz.nazwa}`} style={[st.przyciskMaly, { marginBottom: 0, paddingHorizontal: 8 }]}><Text style={[st.przyciskMalyTekst, { fontSize: 12 }]}>✕</Text></Pressable>
+          </View>
+        ))}
+      </View>
       {/* ——— zakładki ——— */}
       <Zakladki opcje={zakladki} wartosc={zak} na={setZak} />
       {zak === "ekstra" ? p.zakladkaDodatkowa?.tresc : null}
@@ -130,7 +143,7 @@ export function EdytorWygladu(p: PropsEdytora) {
         </View>
       ) : null}
       {zak === "sprzet" && p.setNapis ? <KartaNapisu napis={p.napis} setNapis={p.setNapis} ocena={ocena} /> : null}
-      <SekcjePol pola={POLA_WYGLADU} zak={zak as ZakladkaWygladu} v={v} baza={p.baza} ustaw={ustaw} tekst={(pole, x) => wartoscTekst(pole as PoleWygladu, x)} />
+      <SekcjePol pola={bramkarz ? POLA_WYGLADU : POLA_BEZ_BRAMKARZA} zak={zak as ZakladkaWygladu} v={v} baza={p.baza} ustaw={ustaw} tekst={(pole, x) => wartoscTekst(pole as PoleWygladu, x)} />
       {zak === "cialo" ? (
         <KartaWplywu tytul="Wpływ budowy na grę (łagodny)" linie={wplyw.opisy}
           glowny={`Gra głową ${cz.powietrze >= 0.3 ? "lepsza" : cz.powietrze <= -0.3 ? "słabsza" : "przeciętna"} · starcia ${cz.starcia >= 0.3 ? "mocniejsze" : cz.starcia <= -0.3 ? "słabsze" : "przeciętne"} · zwrotność ${cz.zwrotnosc >= 0.3 ? "większa" : cz.zwrotnosc <= -0.3 ? "mniejsza" : "przeciętna"}${cz.wytrzymalosc <= -0.3 ? " · szybciej się męczysz" : ""}${bramkarz ? ` · zasięg ${cz.zasieg >= 0.3 ? "duży" : cz.zasieg <= -0.3 ? "mały" : "przeciętny"}` : ""}.`}

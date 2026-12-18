@@ -23,6 +23,7 @@ export interface KontekstSprzetu {
   /** sezon (rok jesieni) */ sezon: number; /** dzień kalendarza (pakiety kolorystyczne, zużycie) — brak: połowa jesieni */ data?: Date;
   /** nawierzchnia boiska domowego (jakie pary zawodnik ma w szafce) */ nawierzchniaDomowa?: NawierzchniaMeczu;
   /** barwy klubu (edycje na derby) */ barwy?: [string, string]; derby?: boolean;
+  /** P21: barwy klubu zawodnika (kolorystyka „w barwach klubu” z kreatora) — z rejestru drużyny */ barwyKlubu?: [string, string];
   /** wariant z rejestru drużyny (unikalność w zespole) — ustawia rejestr */ wariant?: number;
 }
 

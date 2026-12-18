@@ -25,6 +25,7 @@ export function wygladOsoby(dna: number | undefined): WygladOsoby | undefined { 
 /** Rejestruje wygląd osoby (albo usuwa — `w` puste) i jej geny starzenia (ten sam format co geny z DNA). */
 export function ustawWygladOsoby(dna: number | undefined, w: WygladOsoby | undefined | null): void {
   if (dna == null) return;
+  if (w) w = migrujWyglad(w); // P21: dawne zapisy (indeksy pól „Sprzęt” sprzed P21) — ten sam wybór w nowym schemacie
   const k = dna >>> 0, st = rejestr.get(k);
   const puste = !w || !Object.keys(w.v ?? {}).length;
   if (puste ? !st : st && JSON.stringify(st.v) === JSON.stringify(w!.v)) return;
@@ -44,10 +45,62 @@ export function kluczWygladu(dna: number | undefined): string {
 /** Wszystkie osoby świata z wyglądem z edytora (zawodnik kariery i ewentualni inni) → rejestr. Wołane przy wczytaniu gry/startu. */
 export function zarejestrujWygladySwiata(s: { zawodnicy?: Record<string, { dna?: number; wyglad?: WygladOsoby }>; poKarierze?: { zawodnik?: { dna?: number; wyglad?: WygladOsoby } } }): number {
   let n = 0;
-  for (const z of Object.values(s.zawodnicy ?? {})) if (z?.wyglad && z.dna != null) { ustawWygladOsoby(z.dna, z.wyglad); n++; }
+  for (const z of Object.values(s.zawodnicy ?? {})) if (z?.wyglad && z.dna != null) { z.wyglad = migrujWyglad(z.wyglad); ustawWygladOsoby(z.dna, z.wyglad); n++; }
   // 2.0.5: były zawodnik (koniec kariery / trener gracza) — ta sama twarz i starzenie z edytora
-  const b = s.poKarierze?.zawodnik; if (b?.wyglad && b.dna != null) { ustawWygladOsoby(b.dna, b.wyglad); n++; }
+  const b = s.poKarierze?.zawodnik; if (b?.wyglad && b.dna != null) { b.wyglad = migrujWyglad(b.wyglad); ustawWygladOsoby(b.dna, b.wyglad); n++; }
   return n;
+}
+
+// ——— P21: zakładka „Sprzęt” — schemat wyborów i migracja dawnych zapisów ———
+/** Klucz wersji schematu pól „Sprzęt” w `v` (brak = zapis sprzed P21). */
+export const KLUCZ_WERSJI_SPRZETU = "sprzetWer";
+export const WERSJA_SPRZETU = 2;
+/** Dawne zapisy → schemat P21 (stały wybór gracza, inne indeksy):
+ *  getry: 0 nawyk, 1 „wysoko (nad kolano)” → 1 nad kolano, 2 opuszczone → 3 opuszczone (nowe: 2 do kolana);
+ *  koszulka: 0 „w spodenkach” → 1, 1 „na wierzchu” → 2 (nowe: 0 z nawyku); ochraniacze: 0 „małe” → 1, 1 „duże” → 2 (0 z nawyku). */
+export function migrujWyglad(w: WygladOsoby): WygladOsoby {
+  const v = w?.v; if (!v || v[KLUCZ_WERSJI_SPRZETU] === WERSJA_SPRZETU) return w;
+  const n: Record<string, number> = { ...v };
+  if (typeof v.getry === "number" && Math.round(v.getry) === 2) n.getry = 3;
+  if (typeof v.koszulka === "number") n.koszulka = Math.round(v.koszulka) >= 1 ? 2 : 1;
+  if (typeof v.ochraniacze === "number") n.ochraniacze = Math.round(v.ochraniacze) >= 1 ? 2 : 1;
+  if (Object.keys(v).length) n[KLUCZ_WERSJI_SPRZETU] = WERSJA_SPRZETU;
+  return { wersja: 1, v: n };
+}
+export type WyborGetrow = "nadKolano" | "doKolana" | "zrolowane";
+export type WyborTejpow = "kostki" | "nadgarstki" | "palce" | "lydka" | "udo";
+/** Wybory gracza z zakładki „Sprzęt” (undefined = nawyk z DNA). JEDNO miejsce odczytu — czytają je generator ubioru
+ *  (rękaw, rękawiczki, koszulka, tejpy), kompletMeczowy (getry, ochraniacze, podtrzymanie), generatorKorkow (marka korków),
+ *  dna.profilWygladu (postawa, chód, cieszynka, opaska na włosy, getry modelu 3D) i ui/three/sprzet3d (koszulka, tejpy, opaska). */
+export interface WyborSprzetu {
+  korki?: number; getry?: WyborGetrow; rekaw?: "krotki" | "dlugi" | "termo"; rekawiczki?: "nigdy" | "jesien";
+  koszulka?: "wSpodenkach" | "naWierzchu"; tejpy?: WyborTejpow | null; ochraniacze?: "male" | "duze"; podtrzymanie?: "opaska" | "tasma";
+  opaskaWlosy?: "frotka" | "opaska" | null;
+  /** opaska na nadgarstek na mecz: brak / na jednym / na obu */ opaskaReka?: "brak" | "jedna" | "obie";
+  /** kolorystyka korków (marka zostaje z kontraktu) */ korkiKolor?: "czarna" | "biala" | "jaskrawa" | "barwy";
+  /** kolor rękawic bramkarskich */ rekawiceKolor?: "jaskrawe" | "czarne" | "biale" | "barwy";
+  /** opaska na ramię (rękaw koszulki): czarna (żałoba) albo w barwach klubu */ opaskaRamie?: "czarna" | "barwy";
+}
+export const GETRY_WYBORU: (WyborGetrow | undefined)[] = [undefined, "nadKolano", "doKolana", "zrolowane"];
+export function wyborSprzetu(dna: number | undefined): WyborSprzetu {
+  const w = wygladOsoby(dna); if (!w) return {};
+  const v = w.v, j = (k: string) => typeof v[k] === "number" && Number.isFinite(v[k]), r = (k: string) => Math.round(v[k]);
+  const o: WyborSprzetu = {};
+  if (j("korki") && r("korki") >= 1) o.korki = r("korki");
+  if (j("getry")) o.getry = GETRY_WYBORU[kl(r("getry"), 0, 3)];
+  if (j("rekaw")) o.rekaw = ([undefined, "krotki", "dlugi", "termo"] as const)[kl(r("rekaw"), 0, 3)];
+  if (j("rekawiczki")) o.rekawiczki = ([undefined, "nigdy", "jesien"] as const)[kl(r("rekawiczki"), 0, 2)];
+  if (j("koszulka")) o.koszulka = ([undefined, "wSpodenkach", "naWierzchu"] as const)[kl(r("koszulka"), 0, 2)];
+  if (j("tejpy")) o.tejpy = ([null, "kostki", "nadgarstki", "palce", "lydka", "udo"] as const)[kl(r("tejpy"), 0, 5)];
+  if (j("opaskaReka")) o.opaskaReka = ([undefined, "brak", "jedna", "obie"] as const)[kl(r("opaskaReka"), 0, 3)];
+  if (j("korkiKolor")) o.korkiKolor = ([undefined, "czarna", "biala", "jaskrawa", "barwy"] as const)[kl(r("korkiKolor"), 0, 4)];
+  if (j("rekawiceKolor")) o.rekawiceKolor = ([undefined, "jaskrawe", "czarne", "biale", "barwy"] as const)[kl(r("rekawiceKolor"), 0, 4)];
+  if (j("opaskaRamie")) o.opaskaRamie = ([undefined, "czarna", "barwy"] as const)[kl(r("opaskaRamie"), 0, 2)];
+  if (j("ochraniacze")) o.ochraniacze = ([undefined, "male", "duze"] as const)[kl(r("ochraniacze"), 0, 2)];
+  if (j("podtrzymanie")) o.podtrzymanie = ([undefined, "opaska", "tasma"] as const)[kl(r("podtrzymanie"), 0, 2)];
+  if (j("opaskaWlosy")) o.opaskaWlosy = ([null, "frotka", "opaska"] as const)[kl(r("opaskaWlosy"), 0, 2)];
+  for (const k of Object.keys(o) as (keyof WyborSprzetu)[]) if (o[k] === undefined) delete o[k];
+  return o;
 }
 
 const kl = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));

@@ -14,6 +14,7 @@
 // Realia: u dzieci i juniorów dominują ochraniacze z osłoną kostki i na rzep (zakładane bez pomocy, tanie komplety z marketu),
 // u seniorów — płytki wsuwane w rękaw kompresyjny albo z opaską, w Ekstraklasie karbon i personalizowane nadruki (numer, flaga),
 // w niższych ligach stare, porysowane modele „od lat te same”.
+import { wyborSprzetu } from "../wygladOsoby"; // P21: wybór gracza „Ochraniacze: małe / duże” (kreator — zakładka „Sprzęt”)
 const h32 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const u = (id: string, dna: number | undefined, cecha: string) => (h32(`${dna ?? ""}:${id}:${cecha}`) % 10000) / 10000;
 
@@ -65,8 +66,11 @@ export function ochraniaczeZawodnika(o: { id: string; dna?: number; wiek?: numbe
   const xr = U("rozm");
   if (!dziecko && !junior && xr < 0.3) ri = Math.max(1, ri - 1);
   else if (dziecko && xr < 0.25) ri = Math.min(ROZMIARY.length - 1, ri + 1);
+  // P21: wybór gracza — małe (mini-płytka, rozmiar XS/XXS) albo duże (pełna osłona goleni, rozmiar L/XL); bez wyboru — nawyk
+  const wyb = wyborSprzetu(o.dna).ochraniacze;
+  if (wyb === "male") ri = Math.min(ri, dziecko ? 0 : 1); else if (wyb === "duze") ri = Math.max(ri, dziecko ? 3 : 4);
   const rozmiar = ROZMIARY[ri], [a, b] = NORMA_ROZMIARU[rozmiar];
-  const wysokoscCm = Math.round((a + (b - a) * (0.15 + 0.7 * U("wys"))) * 10) / 10;
+  const wysokoscCm = Math.round((a + (b - a) * (wyb === "male" ? 0.1 + 0.2 * U("wys") : wyb === "duze" ? 0.7 + 0.25 * U("wys") : 0.15 + 0.7 * U("wys"))) * 10) / 10;
   // klasa sprzętu: Ekstraklasa/1. liga — zawodowe (karbon), niższe ligi i dzieci — tańsze i starsze
   const xk = U("klasa");
   const klasa: KlasaOchraniacza = dziecko ? (xk < 0.7 ? "tani" : xk < 0.9 ? "klubowy" : "stary")
@@ -87,6 +91,6 @@ export function ochraniaczeZawodnika(o: { id: string; dna?: number; wiek?: numbe
   const nk = NAZWA_KOLORU[kolor] ?? "kolorowe";
   const nadrukT = { gladki: "", pasy: ", w paski", pasSrodkowy: ", z pasem przez środek", numer: ", z nadrukiem numeru", flaga: ", z biało-czerwoną flagą", wzor: ", z kolorowym wzorem" }[nadruk];
   const klasaT = { zawodowy: karbon ? "karbonowe, zawodowe" : "zawodowe, lekkie", klubowy: "klubowe", tani: "tanie, z marketu", stary: `stare (${sezony}. sezon), porysowane` }[klasa];
-  const opis = `${NAZWA_MODELU_OCHRANIACZA[model]}, rozmiar ${rozmiar} (${wysokoscCm.toString().replace(".", ",")} cm), ${nk}${nadrukT} — ${klasaT}`;
+  const opis = `${wyb === "male" ? "małe (mini), " : wyb === "duze" ? "duże, " : ""}${NAZWA_MODELU_OCHRANIACZA[model]}, rozmiar ${rozmiar} (${wysokoscCm.toString().replace(".", ",")} cm), ${nk}${nadrukT} — ${klasaT}`;
   return { model, rozmiar, wysokoscCm, kolor, akcent, nadruk, pasek, klasa, karbon, sezony, wzrost, opis };
 }

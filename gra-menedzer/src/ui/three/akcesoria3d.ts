@@ -14,7 +14,7 @@ import { dodatekTSL } from "./renderer/zgodnosc"; // P16
 import type { Akcesoria } from "../../engine/generatorKorkow/akcesoria";
 
 /** Akcesoria 3D postaci (podzbiór Akcesoria z generatora) — zapisywane w korzen.userData.akcesoria3d. */
-export interface Akcesoria3D { opaska?: { kolor: string; kolor2: string; reka: "lewa" | "prawa" | "obie"; rodzaj: "frotka" | "tasma" | "silikon" } | null; kinezjo?: { miejsce: "lydka" | "udo" | "bark" | "kolano"; kolor: string } | null; getryNaciete?: boolean }
+export interface Akcesoria3D { opaska?: { kolor: string; kolor2: string; reka: "lewa" | "prawa" | "obie"; rodzaj: "frotka" | "tasma" | "silikon" } | null; kinezjo?: { miejsce: "lydka" | "udo" | "bark" | "kolano"; kolor: string } | null; getryNaciete?: boolean; /** P21: palce oklejone taśmą (dwa pasy przez paliczki, dłoń bez rękawic) */ palce?: boolean }
 
 /** Kontrastowy drugi kolor opaski (pasek środkowy). */
 export function drugiKolorOpaski(kolor: string): string {
@@ -22,16 +22,18 @@ export function drugiKolorOpaski(kolor: string): string {
   return j > 0.55 ? "#1b2a4a" : j < 0.12 ? "#e8e8e8" : "#f4f4f4";
 }
 /** Z akcesoriów generatora (engine) — wersja do modelu 3D. */
-export function akcesoria3D(a: Pick<Akcesoria, "opaskaNadgarstek" | "tasmaKinezjo" | "getryNaciete"> | null | undefined): Akcesoria3D | null {
-  if (!a || (!a.opaskaNadgarstek && !a.tasmaKinezjo && !a.getryNaciete)) return null;
+export function akcesoria3D(a: Pick<Akcesoria, "opaskaNadgarstek" | "tasmaKinezjo" | "getryNaciete"> & { tasmaPalce?: boolean } | null | undefined): Akcesoria3D | null {
+  if (!a || (!a.opaskaNadgarstek && !a.tasmaKinezjo && !a.getryNaciete && !a.tasmaPalce)) return null;
   return {
-    opaska: a.opaskaNadgarstek ? { ...a.opaskaNadgarstek, kolor2: drugiKolorOpaski(a.opaskaNadgarstek.kolor) } : null,
-    kinezjo: a.tasmaKinezjo ?? null, getryNaciete: !!a.getryNaciete,
+    opaska: a.opaskaNadgarstek ? { ...a.opaskaNadgarstek, kolor2: a.opaskaNadgarstek.kolor === KOLOR_TEJPU ? KOLOR_TEJPU : drugiKolorOpaski(a.opaskaNadgarstek.kolor) } : null, // P21: tejp jednolity
+    kinezjo: a.tasmaKinezjo ?? null, getryNaciete: !!a.getryNaciete, palce: !!a.tasmaPalce,
   };
 }
 
 type U<T> = { value: T };
-const KOD_MIEJSCA: Record<string, number> = { udo: 1, kolano: 2, bark: 3, lydka: 0 };
+/** P21: kolor białej taśmy (tejpy na nadgarstkach z kreatora — generatorKorkow/akcesoria) */
+const KOLOR_TEJPU = "#f1efe8";
+const KOD_MIEJSCA: Record<string, number> = { udo: 1, kolano: 2, bark: 3, lydka: 4 }; // P21: łydka rysowana (tył łydki — widać nad getrem / przy opuszczonym getrze)
 
 /** Łańcuch onBeforeCompile ze strażnikiem: hak tylko raz na materiał (userData[klucz]). */
 function hak(m: THREE.Material, klucz: string, f: (sh: THREE.WebGLProgramParametersWithUniforms) => void): boolean {
@@ -46,10 +48,10 @@ const { GLSL_RAMIE } = GLSL_POMOCNIKI_BIELIZNY;
 
 /** SKÓRA / TERMO (siatki „Skora”, „Przedramie”): opaska na nadgarstku i taśma kinezjologiczna. */
 export function akcesoriaNaSkorze(m: THREE.Material, a: Akcesoria3D) {
-  type UA = { uOpK: U<THREE.Color>; uOpK2: U<THREE.Color>; uOpR: U<number>; uOpT: U<number>; uKiK: U<THREE.Color>; uKiM: U<number> };
+  type UA = { uOpK: U<THREE.Color>; uOpK2: U<THREE.Color>; uOpR: U<number>; uOpT: U<number>; uKiK: U<THREE.Color>; uKiM: U<number>; uTpP: U<number> };
   let u = m.userData.akcesoriaU as UA | undefined;
   if (!u) {
-    u = { uOpK: { value: new THREE.Color() }, uOpK2: { value: new THREE.Color() }, uOpR: { value: 0 }, uOpT: { value: 0 }, uKiK: { value: new THREE.Color() }, uKiM: { value: 0 } };
+    u = { uOpK: { value: new THREE.Color() }, uOpK2: { value: new THREE.Color() }, uOpR: { value: 0 }, uOpT: { value: 0 }, uKiK: { value: new THREE.Color() }, uKiM: { value: 0 }, uTpP: { value: 0 } };
     m.userData.akcesoriaU = u; const uu = u;
     hak(m, "akcesoria3d1", (sh) => {
       Object.assign(sh.uniforms, uu);
@@ -60,7 +62,7 @@ if (uOpR > 0.5 && abs(position.x) > 0.2) { // opaska: 3–5 mm nad skórą/termo
   float sOp = position.x > 0.0 ? 1.0 : 2.0; float rr, aa; float tt = bzRamie(position, rr, aa);
   if ((uOpR > 2.5 || abs(uOpR - sOp) < 0.5) && tt > 0.142 && tt < 0.19 && rr < 0.07) transformed += objectNormal * (uOpT > 0.5 ? 0.0022 : 0.0045) * smoothstep(0.142, 0.146, tt) * (1.0 - smoothstep(0.186, 0.19, tt));
 }`);
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vAkP; uniform vec3 uOpK; uniform vec3 uOpK2; uniform float uOpR; uniform float uOpT; uniform vec3 uKiK; uniform float uKiM;\n${GLSL_RAMIE}`)
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vAkP; uniform vec3 uOpK; uniform vec3 uOpK2; uniform float uOpR; uniform float uOpT; uniform vec3 uKiK; uniform float uKiM; uniform float uTpP;\n${GLSL_RAMIE}`)
         .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 if (uOpR > 0.5 && abs(vAkP.x) > 0.2) {
   float sOp = vAkP.x > 0.0 ? 1.0 : 2.0; float rr, aa; float tt = bzRamie(vAkP, rr, aa);
@@ -72,6 +74,11 @@ if (uOpR > 0.5 && abs(vAkP.x) > 0.2) {
     diffuseColor.rgb = c;
   }
 }
+if (uTpP > 0.5 && abs(vAkP.x) > 0.2) { // P21: tejpy na palcach — dwa białe pasy przez paliczki (siatka „Dlonie”)
+  float rr, aa; float tt = bzRamie(vAkP, rr, aa);
+  float pp = max(step(0.335, tt) * (1.0 - step(0.352, tt)), step(0.368, tt) * (1.0 - step(0.385, tt)));
+  if (pp > 0.0) diffuseColor.rgb = vec3(0.88, 0.87, 0.83) * (0.94 + 0.06 * sin(aa * 40.0));
+}
 if (uKiM > 0.5) {
   vec3 p = vAkP; float pas = 0.0;
   if (uKiM < 1.5 && p.y > 0.56 && p.y < 0.745 && abs(p.x) > 0.04 && abs(p.x) < 0.22) { // udo: „Y” z dwóch pasków na przodzie mięśnia
@@ -82,7 +89,11 @@ if (uKiM > 0.5) {
     float k = atan(p.z - 0.02, abs(p.x) - 0.11), dy = p.y - 0.505;
     float luk = abs(length(vec2((k - 1.57) * 0.06, dy)) - 0.045);
     pas = (1.0 - smoothstep(0.009, 0.012, luk)) * step(0.0, p.z - 0.0);
-  } else if (uKiM > 2.5 && abs(p.x) > 0.2) { // bark: pasek na zewnętrznej stronie ramienia pod rękawem
+  } else if (uKiM > 3.5 && p.y > 0.3 && p.y < 0.6 && abs(p.x) > 0.03 && abs(p.x) < 0.2) { // P21: łydka — dwa pionowe pasy z tyłu łydki (kinesiotaping)
+    float k = atan(p.z - 0.01, abs(p.x) - 0.115);
+    float s2 = min(abs(k + 1.57 - 0.3), abs(k + 1.57 + 0.3));
+    pas = (1.0 - smoothstep(0.1, 0.13, s2)) * smoothstep(0.3, 0.31, p.y) * (1.0 - smoothstep(0.59, 0.6, p.y));
+  } else if (uKiM > 2.5 && uKiM < 3.5 && abs(p.x) > 0.2) { // bark: pasek na zewnętrznej stronie ramienia pod rękawem
     float rr, aa; float tt = bzRamie(p, rr, aa);
     pas = step(-0.2, tt) * (1.0 - step(-0.1, tt)) * (1.0 - smoothstep(0.55, 0.7, abs(atan(sin(aa - 1.4), cos(aa - 1.4)))));
   }
@@ -91,6 +102,7 @@ if (uKiM > 0.5) {
     });
   }
   if (a.opaska) { u.uOpK.value.set(a.opaska.kolor); u.uOpK2.value.set(a.opaska.kolor2); u.uOpR.value = a.opaska.reka === "lewa" ? 1 : a.opaska.reka === "prawa" ? 2 : 3; u.uOpT.value = a.opaska.rodzaj === "frotka" ? 0 : 1; }
+  u.uTpP.value = a.palce ? 1 : 0;
   if (a.kinezjo) { u.uKiK.value.set(a.kinezjo.kolor); u.uKiM.value = KOD_MIEJSCA[a.kinezjo.miejsce] ?? 0; }
 }
 
@@ -113,12 +125,12 @@ if (vNgP.y > 0.3 && vNgP.y < 0.42) {
 
 /** Po twarzy i bieliźnie (stworzPostac): opaska i taśma na materiałach skóry („Skora”, „Przedramie” w skórze albo termo). */
 export function nalozAkcesoriaPostaci(korzen: THREE.Object3D) {
-  const a = korzen.userData.akcesoria3d as Akcesoria3D | undefined; if (!a || (!a.opaska && !a.kinezjo)) return;
+  const a = korzen.userData.akcesoria3d as Akcesoria3D | undefined; if (!a || (!a.opaska && !a.kinezjo && !a.palce)) return;
   const zrobione = new Set<THREE.Material>();
   korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
     const cz = sm.userData.czesc, m = sm.material as THREE.Material;
     if (!m || Array.isArray(m) || zrobione.has(m) || m.userData.bzKosz) return; // długi rękaw koszulki — opaska pod rękawem niewidoczna
-    if (cz === "Skora" || cz === "Lajkry" || (cz === "Przedramie" && a.opaska)) { zrobione.add(m); akcesoriaNaSkorze(m, a); }
+    if (cz === "Skora" || cz === "Lajkry" || (cz === "Przedramie" && a.opaska) || (cz === "Dlonie" && a.palce && m.userData.skoraPostaci)) { zrobione.add(m); akcesoriaNaSkorze(m, a); }
   });
 }

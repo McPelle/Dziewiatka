@@ -15,7 +15,7 @@ import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
 import { bieliznaWSkorze, ciecieLajkr } from "./three/bielizna3d";
 import { GLSL_WYPUKLOSC, zageszczonyGetr, geometriaOpasek, type PasOpaski } from "./three/opaski3d";
-import { zakresOchraniacza, pozycjeOpasek } from "../engine/kompletMeczowy/getry";
+import { zakresOchraniacza, pozycjeOpasek, nogiZawodnika } from "../engine/kompletMeczowy/getry";
 import { oznaczTSL } from "./three/renderer/zgodnosc";
 import { teksturaNapisuMarki, PROMIEN_LYDKI_KOLANO, PROMIEN_LYDKI_KOSTKA, PROPORCJA_NAPISU_MARKI } from "./three/teksturaLogo";
 import { POGODY_360, type Getry360, type Pogoda360, type Rekaw360 } from "./stroj360/typy";
@@ -85,8 +85,9 @@ export function ubiorPodgladu(k: { pogoda?: Pogoda360; zawodnik?: Zawodnik; osob
   if (k.rekaw === "krotki") { ub.koszulka.rekaw = "krotki"; ub.termo = null; }
   else if (k.rekaw === "dlugi") { ub.koszulka.rekaw = "dlugi"; ub.termo = null; }
   else if (k.rekaw === "termo") { ub.koszulka.rekaw = "krotki"; ub.termo = { kolor: kb.termo, kroj: krojTermo({ id: z?.id ?? k.osoba ?? `manekin:${p.baza}${p.dodatek}`, dna: z?.dna }, temp, br) }; }
-  if (ub.nogi && k.getry === "wysoko") { ub.nogi = { ...ub.nogi, getry: { wariant: "doKolana", gora: 0.506 }, nagolenniki: { ...ub.nogi.nagolenniki, widoczne: false, wystajeCm: 0 }, tasma: ub.nogi.tasma && ub.nogi.getry.wariant === "zrolowane" ? null : ub.nogi.tasma }; }
-  else if (ub.nogi && k.getry === "opuszczone") { ub.nogi = { ...ub.nogi, getry: { wariant: "zrolowane", gora: ub.nogi.getry.wariant === "zrolowane" ? ub.nogi.getry.gora : 0.41 }, nagolenniki: { ...ub.nogi.nagolenniki, widoczne: true, wystajeCm: ub.nogi.nagolenniki.wystajeCm || 3 + (ub.nogi.nagolenniki.wysokoscCm % 1) * 4.5 }, tasma: { kolor: kb.tasma, miejsce: "podKolanem" } }; }
+  // P21: chip „Getry” — ten sam silnik co mecz (nogiZawodnika z wymuszonym wariantem: ochraniacz, opaska/taśma, wałek liczone od nowa)
+  const wym = k.getry === "nadKolano" ? "nadKolano" : k.getry === "doKolana" ? "doKolana" : k.getry === "opuszczone" ? "zrolowane" : undefined;
+  if (ub.nogi && wym) ub.nogi = nogiZawodnika({ id: z?.id ?? k.osoba ?? `manekin:${p.baza}${p.dodatek}`, dna: z?.dna, wiek: z?.wiek, wzrost: z?.wzrost }, { temp, organizator: "PZPN", poziom: k.poziom }, st.getry, br, st.getryDol, wym);
   if (ub.nogi) ub.getry.tasma = ub.nogi.tasma?.kolor ?? null;
   return ub;
 }

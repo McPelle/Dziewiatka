@@ -11,6 +11,7 @@ import { profilWygladu } from "../dna";
 import { butyKompletu } from "../generatorKorkow";
 import { MARKI } from "../generatorKorkow/marki";
 import { ochraniaczeZawodnika, type Ochraniacze } from "./ochraniacze";
+import { wyborSprzetu } from "../wygladOsoby"; // P21: wybory gracza z zakładki „Sprzęt” (getry, podtrzymanie ochraniaczy)
 export * from "./ochraniacze";
 
 export type WariantGetrow = "zrolowane" | "doKolana" | "nadKolano";
@@ -121,12 +122,24 @@ const BUTY_KOLEKCJE: [string, string, string][] = [
 
 /** Wariant getrów osoby: zrolowane — ten sam zwyczaj z DNA co w modelu 3D (dna.ts zwyczaje.getry, pilkarzModel), nad kolano —
  *  osobny zwyczaj (≈6% z pola, ≈18% bramkarzy, w mrozie częściej). Wysokość krawędzi spójna z siatką 3D. */
-export function wariantGetrow(id: string, dna: number | undefined, w: Pick<WarunkiNog, "temp">, bramkarz = false, wiek?: number): { wariant: WariantGetrow; gora: number } {
+export function wariantGetrow(id: string, dna: number | undefined, w: Pick<WarunkiNog, "temp">, bramkarz = false, wiek?: number, wymus?: WariantGetrow): { wariant: WariantGetrow; gora: number } {
+  if (wymus) return wymuszonyWariant(id, dna, wymus); // chip podglądu 360° („Getry: nad kolano / do kolana / opuszczone”)
   // dzieci (≤12): getry za duże „na wyrost” zsuwają się w trakcie meczu — częściej opuszczone (trener podciąga w przerwie)
+  // P21: wybór gracza (kreator — zakładka „Sprzęt”) nadpisuje nawyk; wysokość krawędzi z tej samej osi co nawyk
+  const wyb = wyborSprzetu(dna).getry;
+  if (wyb) return wymuszonyWariant(id, dna, wyb);
   const zw = (dna != null ? profilWygladu(dna >>> 0, "zawodnik").zwyczaje.getry : u(id, dna, "getryZw") < 0.25 ? 1 : 0) || (wiek != null && wiek <= 12 && u(id, dna, "getryZsuw") < 0.15 ? 1 : 0);
   if (zw) return { wariant: "zrolowane", gora: 0.36 + u(id, dna, "getryWys") * 0.11 };
   const pNad = (bramkarz ? 0.18 : 0.06) + (w.temp < 3 ? 0.08 : 0);
   if (u(id, dna, "nadKolano") < pNad) return { wariant: "nadKolano", gora: 0.565 + u(id, dna, "nadKolanoWys") * 0.025 };
+  return { wariant: "doKolana", gora: 0.506 };
+}
+
+/** Wariant getrów wymuszony (wybór gracza w kreatorze, chip podglądu 360°): nad kolano — aż pod spodenki, do kolana — 0,506 m,
+ *  opuszczone — wałek na wysokości łydki z DNA (jak nawyk). Jedno źródło wysokości dla silnika i podglądu. */
+export function wymuszonyWariant(id: string, dna: number | undefined, wariant: WariantGetrow): { wariant: WariantGetrow; gora: number } {
+  if (wariant === "nadKolano") return { wariant, gora: 0.69 + u(id, dna, "nadKolanoWys") * 0.025 }; // P21: „aż pod spodenki” (nogawka spodenek od ~0,774 m)
+  if (wariant === "zrolowane") return { wariant, gora: 0.36 + u(id, dna, "getryWys") * 0.11 };
   return { wariant: "doKolana", gora: 0.506 };
 }
 
@@ -183,8 +196,8 @@ export function skarpetyZawodnika(o: { id: string; dna?: number; wiek?: number }
 }
 
 /** Komplet „nóg” zawodnika na mecz. `getry` — kolor getrów kompletu (taśma w tym samym kolorze). */
-export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzrost?: number }, w: WarunkiNog, getry: string, bramkarz = false, getryDol?: string): NogiZawodnika {
-  const g = wariantGetrow(o.id, o.dna, w, bramkarz, o.wiek);
+export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzrost?: number }, w: WarunkiNog, getry: string, bramkarz = false, getryDol?: string, wymus?: WariantGetrow): NogiZawodnika {
+  const g = wariantGetrow(o.id, o.dna, w, bramkarz, o.wiek, wymus);
   const och = ochraniaczeZawodnika({ id: o.id, dna: o.dna, wiek: o.wiek, wzrost: o.wzrost, poziom: w.poziom, bramkarz });
   // taśma: część zawodników podtrzymuje getr pod kolanem (częściej przy getrze do kolana i płytce wsuwanej bez paska — taśma trzyma ochraniacz) albo przy kostce
   // zrolowany getr: najczęściej owinięty taśmą tuż pod wałkiem (trzyma ochraniacz pod wałkiem — moda ostatnich sezonów)
@@ -202,7 +215,9 @@ export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzro
     szerCm: rodzaj === "opaska" ? SZER_OPASKI_CM : SZER_TASMY_CM, // jedna szerokość dla wszystkich (polecenie gracza)
     zwoje: 1, koniec: Math.round((u(o.id, o.dna, kl + "k") * 2 - 1) * 314) / 100 });
   const xk = u(o.id, o.dna, "opaskaKostka");
-  const kostka = opaska(xk < 0.65 ? "opaska" : "tasma", "dol", "ok"); // nad obrębem getra ciętego (0,19 m), na dolnej krawędzi płytki
+  // P21: „Podtrzymanie ochraniaczy” z kreatora nadpisuje nawyk — zawsze DOKŁADNIE jeden pas na nodze (opaska albo taśma)
+  const podtrz = wyborSprzetu(o.dna).podtrzymanie;
+  const kostka = opaska(podtrz ?? (xk < 0.65 ? "opaska" : "tasma"), "dol", "ok"); // nad obrębem getra ciętego (0,19 m), na dolnej krawędzi płytki
   // P20c: pod kolanem nic — ochraniacz trzyma jeden pas na dole (opaska albo taśma), jak na zdjęciach gracza
   const kolano = null as OpaskaGetra | null;
   kostka.y = pozycjeOpasek({ getry: g, nagolenniki: nag, opaski: { kostka, kolano } }).kostka;

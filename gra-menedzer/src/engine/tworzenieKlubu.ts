@@ -22,6 +22,7 @@ export interface PoleKreatora<Z extends string = string> {
   /** format wartości */ fmt?: (v: number) => string;
   /** kolory do kafelków wyboru */ kolory?: string[];
   opis?: string;
+  /** P21: pole tylko dla bramkarza (edytor wyglądu: rękawice bramkarskie) */ tylkoBramkarz?: boolean;
 }
 
 export type ZakladkaKlubu = "herb" | "barwy" | "stroje" | "stadion" | "tozsamosc" | "zarzad";

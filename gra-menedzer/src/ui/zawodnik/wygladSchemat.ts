@@ -5,7 +5,7 @@ import type { PoleKreatora } from "../../engine/tworzenieKlubu";
 import { haszDna, losDna, profilWygladu } from "../../engine/dna";
 import { budowaOsoby } from "../../engine/budowa";
 import { genyStarzenia, FRYZURY_M } from "../../engine/generatorStarzenia";
-import { ustawWygladOsoby, wygladOsoby, type WygladOsoby } from "../../engine/wygladOsoby";
+import { KLUCZ_WERSJI_SPRZETU, WERSJA_SPRZETU, ustawWygladOsoby, wygladOsoby, type WygladOsoby } from "../../engine/wygladOsoby";
 import { MARKI } from "../../engine/generatorKorkow/marki";
 import { FRYZURY_EDYTORA, KOLORY_OCZU_EDYTOR, KOLORY_SKORY, KOLORY_WLOSOW_EDYTOR, KSZTALTY_GLOWY, parametryTwarzy, zakresMorfu } from "../three/twarzParametry";
 
@@ -116,13 +116,18 @@ export const POLA_WYGLADU: PoleWygladu[] = [
   { id: "znamie", zak: "detale", sek: "Znaki szczególne", et: "Znamię", opcje: ["brak", "policzek", "skroń", "szyja"] },
   // ——— SPRZĘT I STYL ———
   { id: "korki", zak: "sprzet", sek: "Korki", et: "Ulubiona marka korków", opcje: ["wg kontraktu i sklepu", ...MARKI.map((x) => x.nazwa)], opis: "Kontrakt butowy ma pierwszeństwo — bez kontraktu grasz w ulubionej marce." },
-  { id: "getry", zak: "sprzet", sek: "Strój", et: "Getry", opcje: ["z nawyku", "wysoko (nad kolano)", "opuszczone"] },
+  { id: "korkiKolor", zak: "sprzet", sek: "Korki", et: "Kolorystyka korków", opcje: ["z nawyku", "klasyczna czarna", "biała", "jaskrawa", "w barwach klubu"], opis: "Marka zostaje z kontraktu — zmieniasz tylko kolorystykę modelu." },
+  { id: "getry", zak: "sprzet", sek: "Strój", et: "Getry", opcje: ["z nawyku", "nad kolano (aż pod spodenki)", "do kolana (normalnie)", "opuszczone"], opis: "Opuszczone: ochraniacz wystaje nad getr — sędzia może zwrócić uwagę." },
   { id: "rekaw", zak: "sprzet", sek: "Strój", et: "Rękaw", opcje: ["z nawyku i pogody", "krótki zawsze", "długi", "termo pod krótkim"] },
-  { id: "rekawiczki", zak: "sprzet", sek: "Strój", et: "Rękawiczki", opcje: ["w chłodzie", "nigdy", "od jesieni"] },
-  { id: "koszulka", zak: "sprzet", sek: "Strój", et: "Koszulka", opcje: ["w spodenkach", "na wierzchu"] },
-  { id: "tejpy", zak: "sprzet", sek: "Ochrona", et: "Tejpy", opcje: ["brak", "kostki", "nadgarstki", "palce"] },
-  { id: "ochraniacze", zak: "sprzet", sek: "Ochrona", et: "Ochraniacze", opcje: ["małe", "duże"] },
+  { id: "rekawiczki", zak: "sprzet", sek: "Strój", et: "Rękawiczki", opcje: ["z nawyku (w chłodzie)", "nigdy", "od jesieni"] },
+  { id: "rekawiceKolor", zak: "sprzet", sek: "Strój", et: "Rękawice bramkarskie", opcje: ["z nawyku", "jaskrawe", "czarne", "białe", "w barwach klubu"], tylkoBramkarz: true, opis: "Kolor rękawic musi odróżniać się od rękawów koszulki — w razie kolizji dobierany jest najbliższy dozwolony." },
+  { id: "koszulka", zak: "sprzet", sek: "Strój", et: "Koszulka", opcje: ["z nawyku", "w spodenkach", "na wierzchu"] },
+  { id: "opaskaRamie", zak: "sprzet", sek: "Strój", et: "Opaska na ramię", opcje: ["brak", "czarna (żałoba)", "w barwach klubu"], opis: "Na drugim ramieniu niż opaska kapitana. W pucharach europejskich — tylko strój bez dodatków." },
+  { id: "tejpy", zak: "sprzet", sek: "Ochrona", et: "Tejpy", opcje: ["brak", "kostki", "nadgarstki", "palce", "łydka", "udo"] },
+  { id: "ochraniacze", zak: "sprzet", sek: "Ochrona", et: "Ochraniacze", opcje: ["z nawyku", "małe", "duże"] },
+  { id: "podtrzymanie", zak: "sprzet", sek: "Ochrona", et: "Podtrzymanie ochraniaczy", opcje: ["z nawyku", "opaska na rzep (z marką)", "taśma"], opis: "Zawsze jeden pas na każdej nodze, pod ochraniaczem — w kolorze getra." },
   { id: "opaskaWlosy", zak: "sprzet", sek: "Ochrona", et: "Opaska na włosy", opcje: ["brak", "frotka", "opaska"] },
+  { id: "opaskaReka", zak: "sprzet", sek: "Ochrona", et: "Opaska na nadgarstek", opcje: ["z nawyku", "brak", "na jednym", "na obu"] },
   { id: "postawa", zak: "sprzet", sek: "Styl", et: "Postawa", opcje: ["wyprostowana", "swobodna", "pochylona do przodu", "lekko zgarbiona"] },
   { id: "chod", zak: "sprzet", sek: "Styl", et: "Chód", opcje: ["z DNA", "sprężysty", "długi krok", "kołyszący", "drobny, szybki"] },
   { id: "cieszynka", zak: "sprzet", sek: "Styl", et: "Cieszynka po golu", opcje: ["radość z drużyną", "wyskok", "pięść w górę", "ręce w górę", "samolot", "ślizg na kolanach"] },
@@ -156,7 +161,7 @@ export function wartosciBazowe(dna: number, wzrost: number, wiek = 18): Record<s
       waga: b.waga, somatotyp: b.somatotyp === "ektomorfik" ? 0 : b.somatotyp === "endomorfik" ? 2 : 1, miesnie: 0.5, tycieGeny: g.tycie,
       barki: prof.postura.barki, tulow: 1, talia: 1, rece: 1, nogi: prof.postura.nogi, dlonie: 1, stopa: Math.max(38, Math.min(48, Math.round(((wzrost - 178) / 4.5 + 43) * 2) / 2)),
       tatuaze: 0, tatuazWzor: 0, tatuazWiek: 19, bizuteria: prof.detale.kolczyk ? 1 : 0, opaskaNadgarstek: 0, okulary: 0, blizna: 0, nosLamany: prof.detale.nosLamany ? 1 : 0, znamie: 0,
-      korki: 0, getry: 0, rekaw: 0, rekawiczki: 0, koszulka: 0, tejpy: 0, ochraniacze: 0, opaskaWlosy: prof.detale.opaska ? 1 : 0, postawa: 1, chod: 0, cieszynka: prof.zwyczaje.cieszynka % 6,
+      korki: 0, korkiKolor: 0, getry: 0, rekaw: 0, rekawiczki: 0, rekawiceKolor: 0, koszulka: 0, opaskaRamie: 0, tejpy: 0, ochraniacze: 0, podtrzymanie: 0, opaskaWlosy: prof.detale.opaska ? 1 : 0, opaskaReka: 0, postawa: 1, chod: 0, cieszynka: prof.zwyczaje.cieszynka % 6,
     });
     for (const k of Object.keys(v)) v[k] = Math.round(v[k] * 1000) / 1000;
     return v;
@@ -168,8 +173,8 @@ const losRng = (dna: number, ziarno: number) => losDna(haszDna(`wyglad:${dna}:${
 function losujPole(p: PoleWygladu, r: () => number): number {
   if (p.opcje) {
     const n = p.opcje.length;
-    if (["tatuaze", "bizuteria", "okulary", "blizna", "nosLamany", "znamie", "opaskaNadgarstek", "tejpy", "opaskaWlosy"].includes(p.id)) return r() < 0.75 ? 0 : 1 + Math.floor(r() * (n - 1));
-    if (["korki", "getry", "rekaw", "rekawiczki", "chod", "ksztaltGlowy"].includes(p.id)) return r() < 0.5 ? 0 : Math.floor(r() * n);
+    if (["tatuaze", "bizuteria", "okulary", "blizna", "nosLamany", "znamie", "opaskaNadgarstek", "tejpy", "opaskaWlosy", "opaskaRamie"].includes(p.id)) return r() < 0.75 ? 0 : 1 + Math.floor(r() * (n - 1));
+    if (["korki", "korkiKolor", "getry", "rekaw", "rekawiczki", "rekawiceKolor", "koszulka", "ochraniacze", "podtrzymanie", "opaskaReka", "chod", "ksztaltGlowy"].includes(p.id)) return r() < 0.5 ? 0 : Math.floor(r() * n);
     if (p.id === "kolorWlosow") return [0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 10][Math.floor(r() * 11)];
     if (p.id === "kolorOczu") return Math.floor(r() * n);
     return Math.floor(r() * n);
@@ -180,14 +185,15 @@ function losujPole(p: PoleWygladu, r: () => number): number {
   return Math.round(Math.round(v / k) * k * 1000) / 1000;
 }
 
-export type GotoweUstawienie = "losuj" | "twarz" | "cialo" | "rodzic";
+export type GotoweUstawienie = "losuj" | "twarz" | "cialo" | "rodzic" | "sprzet";
 /** Gotowe ustawienia: losuj wszystko, losuj tylko twarz (Głowa + Twarz), losuj ciało, podobny do rodzica (twarz i geny po „ojcu”). */
 export function gotoweUstawienie(rodzaj: GotoweUstawienie, dna: number, v: Record<string, number>, ziarno: number, wzrost: number): Record<string, number> {
   const r = losRng(dna, ziarno * 7 + rodzaj.length);
   const out = { ...v };
-  const zak = rodzaj === "losuj" ? null : rodzaj === "twarz" ? ["glowa", "twarz"] : rodzaj === "cialo" ? ["cialo"] : null;
+  const zak = rodzaj === "losuj" ? null : rodzaj === "twarz" ? ["glowa", "twarz"] : rodzaj === "cialo" ? ["cialo"] : rodzaj === "sprzet" ? ["sprzet"] : null; // P21: „Losuj sprzęt” — tylko zakładka „Sprzęt”
   if (rodzaj !== "rodzic") {
     for (const p of POLA_WYGLADU) if (!zak || zak.includes(p.zak)) out[p.id] = losujPole(p, r);
+    if (rodzaj === "sprzet") return out;
     if (rodzaj !== "cialo" && out.karnacja != null && (rodzaj === "losuj" || rodzaj === "twarz")) out.karnacja = Math.round((r() < 0.92 ? r() * 2.6 : 2.6 + r() * 3) * 10) / 10; // Polacy zwykle jaśni
     if (out.waga != null && (rodzaj === "losuj" || rodzaj === "cialo")) { const bmi = 20.5 + (r() + r() + r()) / 3 * 5; out.waga = Math.round(bmi * (wzrost / 100) ** 2 * 2) / 2; }
     return out;
@@ -206,6 +212,7 @@ export function gotoweUstawienie(rodzaj: GotoweUstawienie, dna: number, v: Recor
 export function tylkoZmiany(v: Record<string, number>, baza: Record<string, number>): WygladOsoby {
   const o: Record<string, number> = {};
   for (const [k, x] of Object.entries(v)) if (Number.isFinite(x) && Math.abs(x - (baza[k] ?? NaN)) > 1e-6 || (baza[k] == null && Number.isFinite(x))) o[k] = x;
+  if (Object.keys(o).length) o[KLUCZ_WERSJI_SPRZETU] = WERSJA_SPRZETU; // P21: zapis w schemacie pól „Sprzęt” P21 (bez ponownej migracji)
   return { wersja: 1, v: o };
 }
 
