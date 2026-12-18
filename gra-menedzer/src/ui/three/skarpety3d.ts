@@ -9,7 +9,7 @@
 // postaci, kilka instrukcji na fragment, tylko na pasie 7 cm nad butem):
 //   • skarpeta cięta: ściągacz u góry (poziome prążki), gumowe kropki antypoślizgowe na pięcie i bokach nad butem (podeszwa
 //     z kropkami siedzi w bucie), dzianina lekko jaśniejsza/ciemniejsza od getra;
-//   • taśma: skarpeta owinięta taśmą w kolorze getra (ukośne zakładki, połysk), bez kropek;
+//   • taśma: skarpeta owinięta taśmą w kolorze getra (P20: równe poziome zwoje, prosta krawędź zakładki, połysk), bez kropek;
 //   • obręb getra: dolna krawędź ciętego getra (cień pod krawędzią i jaśniejsza nitka obszycia) — uniform w materiale getrów;
 //   • klasyczne getry: część „Skarpety” dostaje materiał getrów (jednolity getr od kolana do buta, ta sama tkanina).
 import * as THREE from "three";
@@ -43,7 +43,7 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
   const m = new M({ color: o.kolor }) as THREE.MeshStandardMaterial;
   if ("roughness" in m) { m.roughness = o.tasma ? 0.42 : 0.95; m.metalness = 0; } // frotte: zupełnie matowa (getr 0,75)
   const uKrop = { value: kolorKropek(m.color) }, uTasma = { value: o.tasma ? 1 : 0 };
-  m.userData.skarpety = { uKrop, uTasma }; oznaczTSL(m, "skarpety"); // P16: port WebGPU (bez kropek)
+  m.userData.skarpety = { uKrop, uTasma }; oznaczTSL(m, "skarpety", { uTasma }); // P16: port WebGPU (bez kropek; P20: z równymi zwojami taśmy)
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uKrop = uKrop; sh.uniforms.uTasma = uTasma;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPSk = position;");
@@ -52,9 +52,11 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
 {
   float y = vPSk.y;
   if (uTasma > 0.5) {
-    // taśma owinięta spiralnie: ukośne zakładki co ~1,4 cm (ciemniejsza krawędź) i lekki połysk
-    float f = fract(y * 72.0 + vPSk.x * 22.0 + vPSk.z * 9.0);
-    diffuseColor.rgb *= 1.0 - 0.22 * smoothstep(0.88, 0.97, f) + 0.05 * smoothstep(0.2, 0.5, f) * (1.0 - smoothstep(0.5, 0.8, f));
+    // P20: taśma owinięta RÓWNO — poziome zwoje po 1,5 cm od kołnierza buta w górę (ta sama wysokość, prosta krawędź zakładki,
+    // światło na grzbiecie zakładki), bez ukośnych, nierównych pasów; antyaliasing krawędzi z fwidth
+    float hz = 0.015, s = (y - 0.113) / hz, dz = fract(s) * hz, e = max(fwidth(y), 0.00025);
+    float kr = (1.0 - smoothstep(0.0005, 0.0005 + e, dz)) * step(1.0, s);
+    diffuseColor.rgb *= (1.0 - 0.38 * kr) * (1.0 + 0.08 * smoothstep(0.0005, 0.0015, dz) * (1.0 - smoothstep(0.0015, 0.0035, dz))) * (0.96 + 0.05 * fract(s));
   } else {
     // inna dzianina niż getr (frotte, gęsty matowy splot): o ton ciemniejsza, ziarnista pętelka — przy skarpecie w kolorze getra
     // (także biel na bieli) linia cięcia nadal wyraźna (łatka 1.6.2)
@@ -74,7 +76,7 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
   diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(0.0, 0.012, ${LINIA_CIECIA.toFixed(4)} - y));
 }`);
   };
-  m.customProgramCacheKey = () => `skarpetyGrip${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `skarpetyGrip2${lekka ? "L" : ""}`;
   return m;
 }
 

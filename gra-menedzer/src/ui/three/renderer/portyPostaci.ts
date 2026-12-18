@@ -12,7 +12,7 @@ import {
   MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, MeshLambertNodeMaterial, MeshBasicNodeMaterial, MeshPhongNodeMaterial,
   Fn, If, select, uniform, uniformArray, varying, float, int, vec2, vec3, vec4, mix, add, sub, mul, div, smoothstep, abs, length, clamp, pow,
   max, min, exp, step, sin, cos, dot, fract, degrees, radians, atan2, sign, floor, asin, acos, normalize, texture, attribute, frontFacing,
-  positionGeometry, normalGeometry, materialColor, materialRoughness,
+  positionGeometry, normalGeometry, materialColor, materialRoughness, mod, fwidth,
 } from "three/webgpu";
 import { daneTSL } from "./zgodnosc";
 
@@ -476,24 +476,147 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
 }
 
 // ——— GETRY (pilkarzModel.materialGetrow: opuszczony getr — nad progiem skóra albo długie lajkry) ———
+// P20: getry kompletu meczowego (ubior3d.getryWMaterial, userData.getryU — te same obiekty uniformów): wałek zrolowanego getra,
+// ochraniacz nad wałkiem (płytka, nadruk, rękaw), pasek ochraniacza oraz OPASKI na ochraniacze (gumka z lamówką, nadruk marki
+// z tekstury teksturaNapisuMarki, patka na rzep z tyłu łydki) i TAŚMA (równe poziome zwoje) — ten sam rysunek co OPASKA_GLSL.
+// Bez wypychania siatki i bump-mapy z pochodnych (WebGPU: płaskie cieniowanie wypukłości; kolor, nadruk i rzep — 1:1).
+const PI_T = 3.14159265, TAU_T = 6.2831853;
+const wrapT = (a: W): W => mod(a.add(PI_T), TAU_T).sub(PI_T);
+const lum3 = (K: W): W => dot(K, vec3(0.299, 0.587, 0.114));
+/** opMaska z OPASKA_GLSL (P.z < 0,5 — brak opaski). */
+const opMaskaT = (P: W, y: W, e: W): W => select(P.z.lessThan(0.5), float(0), smoothstep(P.x.sub(e.mul(0.5)), P.x.add(e.mul(0.5)), y).mul(sub(1.0, smoothstep(P.y.sub(e.mul(0.5)), P.y.add(e.mul(0.5)), y))));
+/** opLogo z OPASKA_GLSL: logo powtarzane równo na łuku poza patką rzepu (nieparzysta liczba — jedno na środku przodu). */
+const opLogoT = (tex: W, a: W, v: W, r: W, hB: W, tabC: W, tabL: number): W => {
+  const lh: W = hB.mul(0.74), lw: W = lh.mul(4.0);
+  const L: W = r.mul(TAU_T).sub(tabL + 0.02);
+  const n: W = max(1.0, floor(L.div(lw.mul(1.25)).sub(1.0).mul(0.5)).mul(2.0).add(1.0)), sp: W = L.div(n);
+  const s: W = mod(a.sub(tabC), TAU_T).mul(r).sub(0.5 * tabL + 0.02);
+  const k: W = floor(s.div(sp)), du: W = s.sub(k.add(0.5).mul(sp)).div(lw).add(0.5), dv: W = v.sub(0.5).mul(hB).div(lh).add(0.5);
+  const w: W = step(0.0, s).mul(step(s, L)).mul(step(0.0001, du)).mul(step(du, 0.9999)).mul(step(0.0001, dv)).mul(step(dv, 0.9999));
+  return tex(clamp(vec2(du, dv), 0.001, 0.999)).a.mul(w);
+};
+/** opKolor z OPASKA_GLSL: opaska (P.z = 1: gumka, lamówka, nadruk, rzep i patka) albo taśma (P.z = 2: równe zwoje, cięcie końca). */
+const opKolorT = (tex: W, P: W, K: W, zw: W, y: W, a: W, base: W, logo: W, r: W, e: W): W => {
+  const cien: W = sub(1.0, smoothstep(0.0, 0.003, P.x.sub(y))).mul(step(y, P.x)).add(sub(1.0, smoothstep(0.0, 0.003, y.sub(P.y))).mul(step(P.y, y)));
+  const m: W = opMaskaT(P, y, e);
+  const b: W = base.mul(sub(1.0, cien.mul(0.4).mul(sub(1.0, m))));
+  const hB: W = max(P.y.sub(P.x), 0.001), v: W = clamp(y.sub(P.x).div(hB), 0.0, 1.0);
+  const lum: W = lum3(K), jasna: W = lum.greaterThan(0.6), drob: W = sub(1.0, smoothstep(0.0003, 0.0012, e));
+  const ciemna: W = select(lum.lessThan(0.15), vec3(0.025), vec3(0.0));
+  // ——— opaska ———
+  let c: W = K.mul(select(jasna, 0.9, 1.0));
+  c = c.mul(add(0.93, smoothstep(0.5, 0.0, abs(v.sub(0.5))).mul(0.1)));
+  c = c.mul(sub(1.0, drob.mul(0.05).mul(add(0.5, sin(y.sub(P.x).mul(4200.0)).mul(0.5)))));
+  const lam: W = sub(1.0, smoothstep(sub(0.0016, e), add(0.0016, e), min(y.sub(P.x), P.y.sub(y))));
+  c = mix(c, K.mul(select(jasna, 0.7, 0.78)).add(ciemna), lam);
+  const tabL = 0.04, tabC: W = P.w.mul(0.08).add(PI_T), d: W = wrapT(a.sub(tabC)).mul(r);
+  const druk: W = select(lum.greaterThan(0.55), vec3(0.07), vec3(0.96));
+  c = mix(c, druk, opLogoT(tex, a, v, r, hB, tabC, tabL).mul(sub(1.0, lam)).mul(step(0.5, logo)));
+  const rz: W = step(0.5 * tabL, d).mul(sub(1.0, step(0.5 * tabL + 0.02, d))).mul(step(0.14, v)).mul(sub(1.0, step(0.86, v)));
+  const fz: W = fract(sin(dot(floor(vec2(a.mul(r), y).mul(1600.0)), vec2(12.9898, 78.233))).mul(43758.5453));
+  const rzB: W = rz.mul(sub(1.0, smoothstep(0.0007, e.add(0.0007), min(min(d.sub(0.5 * tabL), sub(0.5 * tabL + 0.02, d)), min(v.sub(0.14), sub(0.86, v)).mul(hB)))));
+  c = mix(c, K.mul(select(jasna, 0.58, 0.62)).mul(add(0.8, fz.mul(0.35))).add(select(lum.lessThan(0.15), vec3(0.035), vec3(0.0))), rz);
+  c = c.mul(sub(1.0, rzB.mul(0.3)));
+  const q: W = vec2(d, v.sub(0.5).mul(hB)), hb: W = vec2(0.5 * tabL, hB.mul(0.5).sub(0.0008));
+  const qq: W = abs(q).sub(hb).add(0.004); const sdf: W = length(max(qq, 0.0)).add(min(max(qq.x, qq.y), 0.0)).sub(0.004);
+  const pk: W = sub(1.0, smoothstep(e.negate(), e, sdf));
+  const cienP: W = sub(1.0, smoothstep(0.0, 0.0028, sdf)).mul(step(0.0, sdf)).mul(step(0.0, d));
+  c = c.mul(sub(1.0, cienP.mul(0.6)));
+  let pc: W = K.mul(select(jasna, 0.86, 0.95)).mul(add(0.95, smoothstep(0.5, 0.0, abs(v.sub(0.5))).mul(0.07)));
+  const nic: W = sub(1.0, smoothstep(0.00025, e.add(0.00025), abs(sdf.add(0.0026)))).mul(step(0.5, fract(abs(q.x).add(abs(q.y)).mul(520.0))));
+  pc = mix(pc, select(lum.greaterThan(0.55), K.mul(0.45), min(K.mul(1.8).add(0.25), vec3(1.0))), nic);
+  pc = pc.mul(sub(1.0, sub(1.0, smoothstep(0.0, 0.0012, abs(sdf))).mul(0.4)));
+  const cOp: W = mix(c, pc, pk);
+  // ——— taśma ———
+  const hz: W = hB.div(max(zw, 1.0)), sT: W = y.sub(P.x).div(hz), f: W = fract(sT), dz: W = f.mul(hz);
+  let t: W = K.mul(select(lum.greaterThan(0.6), 0.88, 1.0)).mul(add(0.95, smoothstep(0.0, 1.0, f).mul(0.06)));
+  const kr: W = sub(1.0, smoothstep(0.0005, e.add(0.0005), dz)).mul(step(0.5, sT));
+  const pod: W = sub(1.0, smoothstep(0.0005, e.add(0.0005), hz.sub(dz))).mul(step(sT, zw.sub(0.5)));
+  t = t.mul(sub(1.0, max(kr, pod.mul(0.5)).mul(0.24)));
+  t = t.mul(add(1.0, smoothstep(0.0005, 0.0014, dz).mul(sub(1.0, smoothstep(0.0014, 0.003, dz))).mul(step(0.5, sT)).mul(0.06)));
+  const dE: W = wrapT(a.sub(P.w)).mul(r), ost: W = step(zw.sub(1.0), sT);
+  const kon: W = ost.mul(sub(1.0, smoothstep(0.00035, e.add(0.00035), abs(dE))));
+  t = t.mul(sub(1.0, kon.mul(0.45)).sub(ost.mul(step(0.0, dE)).mul(sub(1.0, smoothstep(0.0, 0.0025, dE))).mul(0.15)));
+  return select(P.z.lessThan(0.5), base, mix(b, select(P.z.lessThan(1.5), cOp, t), m));
+};
+const opBlaskT = (P: W, K: W, zw: W, y: W, e: W): W => {
+  const m: W = opMaskaT(P, y, e), ciem: W = sub(1.0, smoothstep(0.12, 0.55, lum3(K)));
+  const brzeg: W = sub(1.0, smoothstep(0.0, 0.0018, min(y.sub(P.x), P.y.sub(y))));
+  const hz: W = P.y.sub(P.x).div(max(zw, 1.0)), dz: W = fract(y.sub(P.x).div(hz)).mul(hz);
+  return m.mul(ciem).mul(select(P.z.lessThan(1.5), brzeg.mul(0.05), sub(1.0, smoothstep(0.0006, 0.002, dz)).mul(0.04).add(brzeg.mul(0.05)).add(0.012)));
+};
+
 function getry(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as U | undefined;
   if (!d?.uProg) return n;
   const uSk = zU(d.uSk), uProg = zU(d.uProg), uLajG = zU(d.uLajG, new THREE.Vector4(0, 0, 0, 9));
   const y: W = varying(positionGeometry.y);
+  const G = m.userData.getryU as U | undefined; // P20: komplet meczowy (opaski, taśma, wałek, ochraniacz)
+  const kit = G ? (() => {
+    const g = (k: string, z?: unknown): W => zU(G[k], z);
+    // nadruk marki: każda próbka to własny węzeł tekstury śledzący bieżącą teksturę marki (zmiana kompletu = nowa tekstura)
+    const tex = (uvN: W): W => texture(G.uOpLogo.value as never, uvN).onRenderUpdate(() => G.uOpLogo.value as never);
+    return { uWal: g("uWal"), uWalK: g("uWalK"), uNag: g("uNag"), uNagK: g("uNagK"), uOpN: g("uOpN"), uOpK: g("uOpK"), uOpNK: g("uOpNK"), uOpKK: g("uOpKK"), uOpZ: g("uOpZ"),
+      uOpM: g("uOpM"), uNagP: g("uNagP"), uNagA: g("uNagA"), uPasK: g("uPasK"), tex };
+  })() : null;
+  const nG: W = varying(normalGeometry);
   n.colorNode = FnL(() => {
     const c0: W = materialColor;
     const nad: W = select(y.greaterThan(uLajG.w), uLajG.rgb.mul(add(0.94, mul(0.06, smoothstep(uProg, uProg.add(0.012), y)))), uSk);
-    return vec4(select(y.greaterThan(uProg), nad, c0.rgb), c0.a);
+    let c: W = select(y.greaterThan(uProg), nad, c0.rgb);
+    if (kit) {
+      const K = kit; const nz: W = nG.z, nx: W = nG.x, opA: W = atan2(nx, nz), e: W = max(fwidth(y), 0.00025);
+      const hNag: W = smoothstep(K.uNag.x, K.uNag.x.add(0.014), y).mul(sub(1.0, smoothstep(K.uNag.y.sub(0.012), K.uNag.y, y))).mul(smoothstep(0.2, 0.62, nz));
+      c = c.mul(add(1.0, hNag.mul(0.05)).sub(hNag.mul(0.12).mul(sub(1.0, smoothstep(0.0, 0.25, hNag)))));
+      c = select(y.greaterThan(K.uWal.x).and(y.lessThan(K.uWal.y)), K.uWalK, c);
+      // ochraniacz nad zrolowanym getrem (płytka z przodu goleni, nadruk, rękaw kompresyjny, pasek z opaską)
+      const rekaw: W = K.uNagP.y.greaterThan(0.5);
+      const wOch: W = y.greaterThan(K.uNag.z).and(y.lessThan(K.uNag.w.add(select(rekaw, 0.012, 0.0))));
+      let cO: W = select(rekaw, K.uPasK.mul(add(0.92, sin(y.mul(1400.0)).mul(0.08))), c);
+      const oGora: W = K.uNag.w.sub(sub(1.0, smoothstep(0.35, 0.9, nz)).mul(0.016)), oPrzod: W = smoothstep(0.16, 0.26, nz);
+      const nad2: W = K.uNagP.z;
+      let oC: W = K.uNagK.mul(add(0.88, smoothstep(K.uNag.z, oGora, y).mul(0.18)));
+      oC = select(nad2.greaterThan(0.5).and(nad2.lessThan(1.5)).and(fract(y.mul(55.0)).lessThan(0.3)), K.uNagA, oC);
+      oC = select(nad2.greaterThan(1.5).and(nad2.lessThan(2.5)).and(abs(nx).lessThan(0.12)), K.uNagA, oC);
+      oC = select(nad2.greaterThan(2.5).and(nad2.lessThan(3.5)).and(abs(nx).lessThan(0.09)).and(y.greaterThan(oGora.sub(0.045))).and(y.lessThan(oGora.sub(0.014))), K.uNagA, oC);
+      oC = select(nad2.greaterThan(3.5).and(nad2.lessThan(4.5)).and(y.greaterThan(oGora.sub(0.04))).and(y.lessThan(oGora.sub(0.012))), select(y.greaterThan(oGora.sub(0.026)), vec3(0.92), vec3(0.72, 0.03, 0.09)), oC);
+      oC = select(nad2.greaterThan(4.5).and(step(0.55, fract(y.mul(70.0))).mul(step(0.5, fract(nx.mul(7.0)))).greaterThan(0.5)), K.uNagA, oC);
+      oC = select(rekaw, mix(K.uPasK.mul(1.12), oC, 0.25), oC);
+      const oObrys: W = max(step(oGora.sub(0.0028), y), sub(1.0, smoothstep(0.26, 0.34, nz)));
+      cO = select(y.lessThan(oGora).and(oPrzod.greaterThan(0.0)), mix(cO, oC.mul(sub(1.0, oObrys.mul(0.5))), oPrzod), cO);
+      const Pp: W = vec4(K.uNagP.x.sub(0.009), K.uNagP.x.add(0.009), select(K.uNagP.w.greaterThan(0.5), 1.0, 2.0), 0.0);
+      cO = select(K.uNagP.x.lessThan(1.0), opKolorT(K.tex, Pp, K.uPasK, float(1.0), y, opA, cO, K.uNagP.w, K.uOpM.z, e), cO);
+      c = select(wOch, cO, c);
+      // opaski / taśma na getrze (pod kolanem i nad kostką)
+      c = opKolorT(K.tex, K.uOpN, K.uOpNK, K.uOpZ.x, y, opA, opKolorT(K.tex, K.uOpK, K.uOpKK, K.uOpZ.y, y, opA, c, K.uOpM.y, K.uOpM.w, e), K.uOpM.x, K.uOpM.z, e);
+    }
+    return vec4(c, c0.a);
   })();
-  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => select(y.greaterThan(uProg), select(y.greaterThan(uLajG.w), 0.42, float(0.75)), materialRoughness))();
+  if (kit) n.emissiveNode = FnL(() => { const e: W = max(fwidth(y), 0.00025); return vec3(opBlaskT(kit.uOpN, kit.uOpNK, kit.uOpZ.x, y, e).add(opBlaskT(kit.uOpK, kit.uOpKK, kit.uOpZ.y, y, e))); })();
+  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => {
+    let r: W = select(y.greaterThan(uProg), select(y.greaterThan(uLajG.w), 0.42, float(0.75)), materialRoughness);
+    if (kit) { // P20: tkana gumka opaski półmatowa, taśma (winyl) z połyskiem
+      const e: W = max(fwidth(y), 0.00025), mN: W = opMaskaT(kit.uOpN, y, e), mK: W = opMaskaT(kit.uOpK, y, e);
+      const gum: W = select(kit.uOpN.z.lessThan(1.5), mN, 0.0).add(select(kit.uOpK.z.lessThan(1.5), mK, 0.0));
+      const tas: W = select(kit.uOpN.z.greaterThan(1.5), mN, 0.0).add(select(kit.uOpK.z.greaterThan(1.5), mK, 0.0));
+      r = mix(mix(r, 0.62, gum), 0.5, tas);
+    }
+    return r;
+  })();
   return n;
 }
 
-// ——— SKARPETY (skarpety3d: frotte o ton ciemniejsze; bez kropek antypoślizgowych) ———
-function skarpety(_d: unknown, m: THREE.Material): THREE.Material {
-  const n = wezlowy(m);
-  n.colorNode = FnL(() => { const c: W = materialColor; return vec4(c.rgb.mul(0.9), c.a); })();
+// ——— SKARPETY (skarpety3d: frotte o ton ciemniejsze; bez kropek antypoślizgowych; P20: taśma — równe poziome zwoje jak w GLSL) ———
+function skarpety(dane: unknown, m: THREE.Material): THREE.Material {
+  const n = wezlowy(m); const d = dane as U | undefined;
+  const uT = zU(d?.uTasma, 0); const y: W = varying(positionGeometry.y);
+  n.colorNode = FnL(() => {
+    const c: W = materialColor;
+    const s: W = y.sub(0.113).div(0.015), dz: W = fract(s).mul(0.015);
+    const kr: W = sub(1.0, smoothstep(0.0005, 0.0011, dz)).mul(step(1.0, s));
+    const t: W = sub(1.0, kr.mul(0.38)).mul(add(0.96, fract(s).mul(0.05)));
+    return vec4(c.rgb.mul(select(uT.greaterThan(0.5), t, float(0.9))), c.a);
+  })();
   return n;
 }
 

@@ -14,6 +14,7 @@ import { butySedziego } from "../engine/generatorKorkow";
 import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
 import { bieliznaWSkorze, ciecieLajkr } from "./three/bielizna3d";
+import { teksturaNapisuMarki, PROMIEN_LYDKI_KOLANO, PROMIEN_LYDKI_KOSTKA, PROPORCJA_NAPISU_MARKI } from "./three/teksturaLogo";
 import { POGODY_360, type Getry360, type Pogoda360, type Rekaw360 } from "./stroj360/typy";
 import { kolorRekawaProjektu, type ProjektStroju } from "./three/wzorStroju";
 import type { Zawodnik } from "../engine/types";
@@ -155,31 +156,86 @@ export function zdejmijWierzch(rig: Rig | undefined) {
 //     ciemnym obrysem i nadrukiem (paski, pas, numer, flaga, wzór), pasek/rzep dookoła łydki albo rękaw kompresyjny;
 // (4) taśma pod kolanem / przy kostce w kolorze getra (lekko ciemniejsza i błyszcząca — jak taśma na tkaninie).
 /** 1.6.3: opaska podtrzymująca ochraniacz (P.z = 1) albo owinięta taśma (P.z = 2): P.xy — dolna/górna krawędź (m), P.w — kąt końca taśmy.
- *  Kolor = getr (Przepis 4); czytelność z materiału (gumka z połyskiem i prążkami / matowe zwoje taśmy), cieni nad i pod, wypukłości
- *  i ściśnięcia getra wokół. */
-const OPASKA_GLSL = `
-float opMaska(vec4 P, float y, float a) { if (P.z < 0.5) return 0.0; float e = P.z > 1.5 ? 0.0011 * sin(a * 7.0 + P.w) + 0.0007 * sin(a * 19.0 + P.w * 3.0) : 0.0;
-  return smoothstep(P.x + e, P.x + e + 0.0008, y) * (1.0 - smoothstep(P.y + e - 0.0008, P.y + e, y)); }
-float opWyp(vec4 P, float y) { if (P.z < 0.5) return 0.0; float w = P.y - P.x, c = 0.5 * (P.x + P.y);
-  float pas = smoothstep(P.x - 0.0006, P.x + 0.0012, y) * (1.0 - smoothstep(P.y - 0.0012, P.y + 0.0006, y));
+ *  P20 (życzenie gracza: „opaski bardzo wyraźne, równe, z marką, z tyłu rzep”): kolor = część getra pod spodem (Przepis 4 —
+ *  generator: kompletMeczowy/getry.ts kolorOpaskiGetra), krawędzie proste i ostre (bez falowania), szerokość i odstępy stałe:
+ *  • opaska — tkana gumka z lamówką na obu brzegach, nadruk producenta (znak + nazwa, ok. 60% wysokości opaski, powtarzany równo
+ *    wokół łydki — tylko logo producenta, rozsądny rozmiar), z TYŁU zapięcie na rzep: zachodząca patka z zaokrąglonym końcem,
+ *    przeszyciem „w ramkę”, cieniem pod końcem i odsłoniętym pasem rzepu (matowa, włochata faktura) — widać przy obrocie;
+ *  • taśma — równe poziome zwoje (ta sama wysokość, zakładka co zwój), krawędź każdego zwoju prosta, koniec taśmy prostym cięciem.
+ *  Nadruk z jednej tekstury alfa na markę (teksturaNapisuMarki — płótno raz na markę), kolor nadruku liczy shader (biel na ciemnym,
+ *  grafit na jasnym). Antyaliasing krawędzi z fwidth — wyraźnie z bliska, bez migotania z daleka. */
+const OPASKA_GLSL_V = `
+float opWrapV(float a) { return mod(a + 3.14159265, 6.2831853) - 3.14159265; }
+float opWyp(vec4 P, float y, float a, float r) { if (P.z < 0.5) return 0.0; float w = P.y - P.x, c = 0.5 * (P.x + P.y);
+  float pas = smoothstep(P.x - 0.0006, P.x + 0.0008, y) * (1.0 - smoothstep(P.y - 0.0008, P.y + 0.0006, y));
   float scisk = (1.0 - smoothstep(0.5 * w, 0.5 * w + 0.009, abs(y - c))) * (1.0 - pas);
-  return pas * (P.z > 1.5 ? 0.0013 : 0.0010) - scisk * 0.0016; }
-vec3 opKolor(vec4 P, vec3 K, float zw, float y, float a, vec3 base) {
+  float patka = P.z < 1.5 ? (1.0 - smoothstep(0.019, 0.022, abs(opWrapV(a - 3.14159265 - P.w * 0.08) * r))) * pas : 0.0;
+  return pas * (P.z > 1.5 ? 0.0016 : 0.0019) + patka * 0.0011 - scisk * 0.0016; }
+`;
+const OPASKA_GLSL = `
+float opWrap(float a) { return mod(a + 3.14159265, 6.2831853) - 3.14159265; }
+float opAA(float y) { return max(fwidth(y), 0.00025); }
+float opMaska(vec4 P, float y, float a) { if (P.z < 0.5) return 0.0; float e = opAA(y);
+  return smoothstep(P.x - e * 0.5, P.x + e * 0.5, y) * (1.0 - smoothstep(P.y - e * 0.5, P.y + e * 0.5, y)); }
+float opHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// nadruk producenta: logo powtarzane równo na łuku poza patką rzepu (nieparzysta liczba — jedno zawsze na środku przodu)
+float opLogo(float a, float v, float r, float hB, float tabC, float tabL) {
+  float lh = hB * 0.74, lw = lh * ${PROPORCJA_NAPISU_MARKI.toFixed(1)};
+  float L = 6.2831853 * r - tabL - 0.02; // łuk bez patki i odsłoniętego rzepu
+  float n = max(1.0, 2.0 * floor((L / (lw * 1.25) - 1.0) * 0.5) + 1.0), sp = L / n;
+  float s = mod(a - tabC, 6.2831853) * r - (0.5 * tabL + 0.02);
+  if (s < 0.0 || s > L) return 0.0;
+  float k = floor(s / sp), du = (s - (k + 0.5) * sp) / lw + 0.5, dv = (v - 0.5) * hB / lh + 0.5;
+  if (du <= 0.0 || du >= 1.0 || dv <= 0.0 || dv >= 1.0) return 0.0;
+  return texture2D(uOpLogo, vec2(du, dv)).a;
+}
+vec3 opKolor(vec4 P, vec3 K, float zw, float y, float a, vec3 base, float logo, float r) {
   if (P.z < 0.5) return base;
-  float cien = (1.0 - smoothstep(0.0, 0.0035, P.x - y)) * step(y, P.x) + (1.0 - smoothstep(0.0, 0.0035, y - P.y)) * step(P.y, y);
-  vec3 b = base * (1.0 - 0.32 * cien * (1.0 - opMaska(P, y, a))); // cienkie cienie tuż nad i pod
-  float m = opMaska(P, y, a); if (m <= 0.0) return b;
-  float lum = dot(K, vec3(0.299, 0.587, 0.114)), ciem = 1.0 - smoothstep(0.12, 0.55, lum);
+  float e = opAA(y);
+  float cien = (1.0 - smoothstep(0.0, 0.003, P.x - y)) * step(y, P.x) + (1.0 - smoothstep(0.0, 0.003, y - P.y)) * step(P.y, y);
+  float m = opMaska(P, y, a);
+  vec3 b = base * (1.0 - 0.4 * cien * (1.0 - m)); // kontaktowy cień tuż nad i pod (opaska odstaje od dzianiny)
+  if (m <= 0.0) return b;
+  float hB = P.y - P.x, v = clamp((y - P.x) / hB, 0.0, 1.0);
+  float lum = dot(K, vec3(0.299, 0.587, 0.114));
+  float drob = 1.0 - smoothstep(0.0003, 0.0012, e); // drobne detale tylko z bliska (bez mory z daleka)
   vec3 c;
-  if (P.z < 1.5) { // gumka: prążki co ~2,4 mm, połysk; jasne getry — gumka o ton ciemniejsza, ciemne — jaśniejszy połysk
-    float rib = 0.5 + 0.5 * sin((y - P.x) * 2600.0);
-    c = mix(K * 0.72, K, ciem) * (0.88 + 0.16 * rib);
-    c *= 0.9 + 0.12 * smoothstep(0.3, 0.0, abs(y - 0.5 * (P.x + P.y)) / (P.y - P.x)); // wypukły grzbiet łapie światło
-  } else { // taśma: zwoje po skosie, ciemniejsza linia na krawędzi każdego zwoju, zakładka/koniec taśmy
-    float w = P.y - P.x, s = (y - P.x + a * 0.0019) / (w / zw);
-    c = mix(K * 0.66, K, ciem) * (0.8 + 0.2 * smoothstep(0.0, 0.12, fract(s)));
-    float dA = abs(mod(a - P.w + 3.14159, 6.28318) - 3.14159);
-    if (dA < 0.11 && dA > 0.06) c *= 0.62; else if (dA < 0.06) c *= 1.06; // koniec taśmy (zakładka)
+  if (P.z < 1.5) { // ——— opaska: gumka + lamówka + nadruk + rzep ———
+    c = K * (lum > 0.6 ? 0.9 : 1.0);
+    c *= 0.93 + 0.1 * smoothstep(0.5, 0.0, abs(v - 0.5)); // wypukły grzbiet gumki łapie światło
+    c *= 1.0 - drob * 0.05 * (0.5 + 0.5 * sin((y - P.x) * 4200.0)); // gęsty splot gumki
+    float lam = 1.0 - smoothstep(0.0016 - e, 0.0016 + e, min(y - P.x, P.y - y)); // lamówka 1,6 mm na obu brzegach
+    c = mix(c, K * (lum > 0.6 ? 0.7 : 0.78) + (lum < 0.15 ? vec3(0.025) : vec3(0.0)), lam);
+    float tabC = 3.14159265 + P.w * 0.08, tabL = 0.04, d = opWrap(a - tabC) * r; // patka rzepu 4 cm na środku tyłu
+    vec3 druk = lum > 0.55 ? vec3(0.07) : vec3(0.96);
+    if (logo > 0.5) { float l = opLogo(a, v, r, hB, tabC, tabL); c = mix(c, druk, l * (1.0 - lam)); }
+    // odsłonięty pas rzepu (2 cm za końcem patki): włochata, matowa faktura w kolorze opaski, wyraźnie ciemniejsza, z obwódką
+    float rz = step(0.5 * tabL, d) * (1.0 - step(0.5 * tabL + 0.02, d)) * step(0.14, v) * (1.0 - step(0.86, v));
+    float fuzz = opHash(floor(vec2(a * r, y) * 1600.0));
+    float rzB = rz * (1.0 - smoothstep(0.0007, 0.0007 + e, min(min(d - 0.5 * tabL, 0.5 * tabL + 0.02 - d), min(v - 0.14, 0.86 - v) * hB)));
+    c = mix(c, K * (lum > 0.6 ? 0.58 : 0.62) * (0.8 + 0.35 * fuzz) + (lum < 0.15 ? vec3(0.035) : vec3(0.0)), rz);
+    c *= 1.0 - 0.3 * rzB;
+    // patka: zaokrąglony koniec (SDF prostokąta z promieniem), przeszycie w ramkę, cień pod końcem patki
+    vec2 q = vec2(d, (v - 0.5) * hB), hb = vec2(0.5 * tabL, 0.5 * hB - 0.0008);
+    vec2 qq = abs(q) - hb + 0.004; float sdf = length(max(qq, 0.0)) + min(max(qq.x, qq.y), 0.0) - 0.004;
+    float pk = 1.0 - smoothstep(-e, e, sdf);
+    float cienPatki = (1.0 - smoothstep(0.0, 0.0028, sdf)) * step(0.0, sdf) * step(0.0, d);
+    c *= 1.0 - 0.6 * cienPatki;
+    vec3 pc = K * (lum > 0.6 ? 0.86 : 0.95) * (0.95 + 0.07 * smoothstep(0.5, 0.0, abs(v - 0.5)));
+    float sz = abs(sdf + 0.0026); float nic = (1.0 - smoothstep(0.00025, 0.00025 + e, sz)) * step(0.5, fract((abs(q.x) + abs(q.y)) * 520.0));
+    pc = mix(pc, lum > 0.55 ? K * 0.45 : min(K * 1.8 + 0.25, vec3(1.0)), nic); // przeszycie w ramkę
+    pc *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.0012, abs(sdf))); // brzeg patki
+    c = mix(c, pc, pk);
+  } else { // ——— taśma: równe poziome zwoje, prosta krawędź każdego zwoju, koniec prostym cięciem ———
+    float hz = hB / zw, s = (y - P.x) / hz, f = fract(s), dz = f * hz; // dz — odległość (m) od dolnej krawędzi zwoju
+    c = K * (lum > 0.6 ? 0.88 : 1.0) * (0.95 + 0.06 * smoothstep(0.0, 1.0, f));
+    float kr = (1.0 - smoothstep(0.0005, 0.0005 + e, dz)) * step(0.5, s); // krawędź zakładki (zwój leży na poprzednim)
+    float pod = (1.0 - smoothstep(0.0005, 0.0005 + e, hz - dz)) * step(s, zw - 0.5); // cień pod kolejnym zwojem
+    c *= 1.0 - 0.24 * max(kr, pod * 0.5);
+    c *= 1.0 + 0.06 * (smoothstep(0.0005, 0.0014, dz) * (1.0 - smoothstep(0.0014, 0.003, dz))) * step(0.5, s); // światło na grzbiecie zakładki
+    float dE = opWrap(a - P.w) * r;
+    float koniec = step(zw - 1.0, s) * (1.0 - smoothstep(0.00035, 0.00035 + e, abs(dE)));
+    c *= 1.0 - 0.45 * koniec - 0.15 * step(zw - 1.0, s) * step(0.0, dE) * (1.0 - smoothstep(0.0, 0.0025, dE)); // cięcie i cień końca
   }
   return mix(b, c, m);
 }
@@ -187,13 +243,14 @@ vec3 opKolor(vec4 P, vec3 K, float zw, float y, float a, vec3 base) {
 float opBlask(vec4 P, vec3 K, float zw, float y, float a) {
   float m = opMaska(P, y, a); if (m <= 0.0) return 0.0;
   float ciem = 1.0 - smoothstep(0.12, 0.55, dot(K, vec3(0.299, 0.587, 0.114)));
-  float brzeg = 1.0 - smoothstep(0.0, 0.0014, min(y - P.x, P.y - y));
-  if (P.z < 1.5) { float rib = 0.5 + 0.5 * sin((y - P.x) * 2600.0); return m * ciem * (0.16 * pow(rib, 3.0) + 0.1 * brzeg); }
-  float s = (y - P.x + a * 0.0019) / ((P.y - P.x) / zw); float kr = 1.0 - smoothstep(0.0, 0.1, abs(fract(s) - 0.06));
-  return m * ciem * (0.13 * kr + 0.09 * brzeg + 0.03);
+  float brzeg = 1.0 - smoothstep(0.0, 0.0018, min(y - P.x, P.y - y));
+  if (P.z < 1.5) return m * ciem * 0.05 * brzeg; // P20: bez stałego rozjaśnienia — opaska w kolorze getra (Przepis 4), nie szara
+  float hz = (P.y - P.x) / zw, dz = fract((y - P.x) / hz) * hz;
+  return m * ciem * (0.04 * (1.0 - smoothstep(0.0006, 0.002, dz)) + 0.05 * brzeg + 0.012);
 }
 `;
 type UniformyGetrow = { /** 1.6.3: grubość nagolennika pod getrem (m) */ uNagG: { value: number }; uWal: { value: THREE.Vector2 }; uWalK: { value: THREE.Color }; uNag: { value: THREE.Vector4 }; uNagK: { value: THREE.Color }; uOpN: { value: THREE.Vector4 }; uOpK: { value: THREE.Vector4 }; uOpNK: { value: THREE.Color }; uOpKK: { value: THREE.Color }; uOpZ: { value: THREE.Vector2 };
+  /** P20: nadruk marki na opaskach (tekstura alfa, teksturaNapisuMarki) i x: logo na opasce pod kolanem, y: nad kostką, z/w: promień łydki (m) w miejscu opaski */ uOpLogo: { value: THREE.Texture }; uOpM: { value: THREE.Vector4 };
   /** x: wysokość paska/rzepu (9 — brak), y: rękaw kompresyjny (0/1), z: nadruk (0 gładki, 1 paski, 2 pas, 3 numer, 4 flaga, 5 wzór) */ uNagP: { value: THREE.Vector4 }; uNagA: { value: THREE.Color }; uPasK: { value: THREE.Color } };
 const KOD_NADRUKU = { gladki: 0, pasy: 1, pasSrodkowy: 2, numer: 3, flaga: 4, wzor: 5 } as const;
 /** Wysokości nagolennika (m, model w pozie spoczynkowej; kostka ≈ 0,1, kolano ≈ 0,5) wg rodzaju i wariantu getra. */
@@ -207,21 +264,21 @@ export function zakresNagolennika(n: NonNullable<Ubior["nogi"]>, prog: number): 
 function getryWMaterial(mat: THREE.Material): UniformyGetrow {
   const ud = mat.userData as { getryU?: UniformyGetrow };
   if (ud.getryU) return ud.getryU;
-  const U: UniformyGetrow = { uNagG: { value: 0.006 }, uWal: { value: new THREE.Vector2(9, 9) }, uWalK: { value: new THREE.Color() }, uNag: { value: new THREE.Vector4(9, 9, 9, 9) }, uNagK: { value: new THREE.Color() }, uOpN: { value: new THREE.Vector4(9, 9, 0, 0) }, uOpK: { value: new THREE.Vector4(9, 9, 0, 0) }, uOpNK: { value: new THREE.Color() }, uOpKK: { value: new THREE.Color() }, uOpZ: { value: new THREE.Vector2(1, 1) }, uNagP: { value: new THREE.Vector4(9, 0, 0, 0) }, uNagA: { value: new THREE.Color() }, uPasK: { value: new THREE.Color() } };
+  const U: UniformyGetrow = { uNagG: { value: 0.006 }, uWal: { value: new THREE.Vector2(9, 9) }, uWalK: { value: new THREE.Color() }, uNag: { value: new THREE.Vector4(9, 9, 9, 9) }, uNagK: { value: new THREE.Color() }, uOpN: { value: new THREE.Vector4(9, 9, 0, 0) }, uOpK: { value: new THREE.Vector4(9, 9, 0, 0) }, uOpNK: { value: new THREE.Color() }, uOpKK: { value: new THREE.Color() }, uOpZ: { value: new THREE.Vector2(1, 1) }, uOpLogo: { value: teksturaNapisuMarki(null) }, uOpM: { value: new THREE.Vector4(0, 0, PROMIEN_LYDKI_KOLANO, PROMIEN_LYDKI_KOSTKA) }, uNagP: { value: new THREE.Vector4(9, 0, 0, 0) }, uNagA: { value: new THREE.Color() }, uPasK: { value: new THREE.Color() } };
   const lekka = (mat as THREE.Material).type === "MeshLambertMaterial";
   const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey;
   mat.onBeforeCompile = (sh, r) => {
     prev.call(mat, sh, r);
     Object.assign(sh.uniforms, U);
     // 1.6.3: nagolennik naprawdę wypycha getr (wypukłość przodu goleni, wyraźne górna i dolna krawędź) — nie tylko cieniowanie
-    sh.vertexShader = "varying float vYg; varying float vNz; varying float vNx; uniform vec4 uNag; uniform float uNagG; uniform vec4 uOpN; uniform vec4 uOpK;\n" + OPASKA_GLSL + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vYg = position.y; vNz = objectNormal.z; vNx = objectNormal.x;\n transformed += objectNormal * (opWyp(uOpN, position.y) + opWyp(uOpK, position.y));\n transformed += objectNormal * uNagG * smoothstep(uNag.x, uNag.x + 0.018, position.y) * (1.0 - smoothstep(uNag.y - 0.016, uNag.y, position.y)) * smoothstep(0.15, 0.7, objectNormal.z) * (0.75 + 0.25 * smoothstep(0.55, 0.95, objectNormal.z));");
+    sh.vertexShader = "varying float vYg; varying float vNz; varying float vNx; uniform vec4 uNag; uniform float uNagG; uniform vec4 uOpN; uniform vec4 uOpK; uniform vec4 uOpM;\n" + OPASKA_GLSL_V + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vYg = position.y; vNz = objectNormal.z; vNx = objectNormal.x;\n { float oA = atan(objectNormal.x, objectNormal.z); transformed += objectNormal * (opWyp(uOpN, position.y, oA, uOpM.z) + opWyp(uOpK, position.y, oA, uOpM.w)); }\n transformed += objectNormal * uNagG * smoothstep(uNag.x, uNag.x + 0.018, position.y) * (1.0 - smoothstep(uNag.y - 0.016, uNag.y, position.y)) * smoothstep(0.15, 0.7, objectNormal.z) * (0.75 + 0.25 * smoothstep(0.55, 0.95, objectNormal.z));");
     // wysokość „pod dzianiną” (m): nagolennik z przodu goleni + wałek zrolowanego getra + grzbiet taśmy
     const wys = `float hNag = smoothstep(uNag.x, uNag.x + 0.014, vYg) * (1.0 - smoothstep(uNag.y - 0.012, uNag.y, vYg)) * smoothstep(0.2, 0.62, vNz);
  float hWal = smoothstep(uWal.x, uWal.x + 0.005, vYg) * (1.0 - smoothstep(uWal.y - 0.006, uWal.y, vYg));
  float opA = atan(vNx, vNz);
  float mOpN = opMaska(uOpN, vYg, opA), mOpK = opMaska(uOpK, vYg, opA);
- float hG = hNag * 0.008 + hWal * 0.0035 + (mOpN + mOpK) * 0.0016;`;
-    sh.fragmentShader = "varying float vYg; varying float vNz; varying float vNx;\nuniform vec2 uWal; uniform vec3 uWalK; uniform vec4 uNag; uniform vec3 uNagK; uniform vec4 uOpN; uniform vec4 uOpK; uniform vec3 uOpNK; uniform vec3 uOpKK; uniform vec2 uOpZ;\n" + OPASKA_GLSL + " uniform vec4 uNagP; uniform vec3 uNagA; uniform vec3 uPasK;\n" + sh.fragmentShader
+ float hG = hNag * 0.008 + hWal * 0.0035; // P20: opaski bez bump z pochodnych (ostra krawędź maski dawała ząbki) — grubość z wypchnięcia siatki i cienia kontaktowego`;
+    sh.fragmentShader = "varying float vYg; varying float vNz; varying float vNx;\nuniform vec2 uWal; uniform vec3 uWalK; uniform vec4 uNag; uniform vec3 uNagK; uniform vec4 uOpN; uniform vec4 uOpK; uniform vec3 uOpNK; uniform vec3 uOpKK; uniform vec2 uOpZ; uniform sampler2D uOpLogo; uniform vec4 uOpM;\n" + OPASKA_GLSL + " uniform vec4 uNagP; uniform vec3 uNagA; uniform vec3 uPasK;\n" + sh.fragmentShader
       .replace("#include <normal_fragment_begin>", `${wys}\n#include <normal_fragment_begin>`)
       .replace("#include <emissivemap_fragment>", `diffuseColor.rgb *= 1.0 + 0.05 * hNag - 0.12 * hNag * (1.0 - smoothstep(0.0, 0.25, hNag)); // napięta dzianina na nagolenniku, cień przy krawędzi
  if (vYg > uWal.x && vYg < uWal.y) diffuseColor.rgb = uWalK;
@@ -241,15 +298,16 @@ function getryWMaterial(mat: THREE.Material): UniformyGetrow {
      float oObrys = max(step(oGora - 0.0028, vYg), 1.0 - smoothstep(0.26, 0.34, vNz));
      diffuseColor.rgb = mix(diffuseColor.rgb, oC * (1.0 - 0.5 * oObrys), oPrzod);
    }
-   if (abs(vYg - uNagP.x) < 0.009) diffuseColor.rgb = uPasK * (abs(vYg - uNagP.x) > 0.0062 ? 0.55 : 1.0); // pasek / rzep / taśma dookoła łydki
+   // pasek ochraniacza dookoła łydki (P20: opaska z rzepem i nadrukiem jak opaski na getrach; wsuwany — gładka taśma mocująca)
+   if (uNagP.x < 1.0) diffuseColor.rgb = opKolor(vec4(uNagP.x - 0.009, uNagP.x + 0.009, uNagP.w > 0.5 ? 1.0 : 2.0, 0.0), uPasK, 1.0, vYg, opA, diffuseColor.rgb, uNagP.w, uOpM.z);
  }
- diffuseColor.rgb = opKolor(uOpN, uOpNK, uOpZ.x, vYg, opA, opKolor(uOpK, uOpKK, uOpZ.y, vYg, opA, diffuseColor.rgb)); // 1.6.3: opaski / taśma na getrze
+ diffuseColor.rgb = opKolor(uOpN, uOpNK, uOpZ.x, vYg, opA, opKolor(uOpK, uOpKK, uOpZ.y, vYg, opA, diffuseColor.rgb, uOpM.y, uOpM.w), uOpM.x, uOpM.z); // 1.6.3: opaski / taśma na getrze
 #include <emissivemap_fragment>
  totalEmissiveRadiance += vec3(opBlask(uOpN, uOpNK, uOpZ.x, vYg, opA) + opBlask(uOpK, uOpKK, uOpZ.y, vYg, opA));`);
     if (!lekka) sh.fragmentShader = sh.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
  { float oA = atan(vNx, vNz); float g = (uOpN.z > 0.5 && uOpN.z < 1.5 ? opMaska(uOpN, vYg, oA) : 0.0) + (uOpK.z > 0.5 && uOpK.z < 1.5 ? opMaska(uOpK, vYg, oA) : 0.0);
    float t = (uOpN.z > 1.5 ? opMaska(uOpN, vYg, oA) : 0.0) + (uOpK.z > 1.5 ? opMaska(uOpK, vYg, oA) : 0.0);
-   roughnessFactor = mix(roughnessFactor, 0.32, g); roughnessFactor = mix(roughnessFactor, 0.97, t); } // gumka z połyskiem, taśma matowa`);
+   roughnessFactor = mix(roughnessFactor, 0.62, g); roughnessFactor = mix(roughnessFactor, 0.5, t); } // P20: tkana gumka półmatowa, taśma (winyl) z lekkim połyskiem`);
     if (!lekka) sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 { // zarys nagolennika i wałka: bump z pochodnych ekranowych (jak bumpMap three.js, bez tekstury); hG w metrach → nachylenie
  vec2 dH = vec2(dFdx(hG), dFdy(hG)) * 1.6;
@@ -259,7 +317,7 @@ function getryWMaterial(mat: THREE.Material): UniformyGetrow {
  normal = normalize(abs(fDet) * normal - sign(fDet) * (dH.x * R1 + dH.y * R2));
 }`);
   };
-  mat.customProgramCacheKey = () => `${prevKey.call(mat)}|getryKM5${lekka ? "L" : ""}`;
+  mat.customProgramCacheKey = () => `${prevKey.call(mat)}|getryKM8${lekka ? "L" : ""}`;
   mat.needsUpdate = true; ud.getryU = U; return U;
 }
 function getryKompletu(rig: Rig, ub: Ubior) {
@@ -279,12 +337,15 @@ function getryKompletu(rig: Rig, ub: Ubior) {
     // ochraniacz widoczny nad wałkiem: nadruk, akcent, rękaw/pasek (wsuwany — przezroczysta taśma mocująca u części zawodników)
     const och = n.nagolenniki, top = z.krawedz?.[1] ?? 9, wsuw = och.model === "wsuwany";
     const pasekY = !z.krawedz ? 9 : och.model === "zRekawem" ? 9 : wsuw ? ((och.wysokoscCm * 10) % 10 < 5 ? top - 0.018 : 9) : top - 0.022;
-    U.uNagP.value.set(pasekY > (z.krawedz?.[0] ?? 9) + 0.006 ? pasekY : 9, och.model === "zRekawem" && z.krawedz ? 1 : 0, KOD_NADRUKU[och.nadruk ?? "gladki"], 0);
+    U.uNagP.value.set(pasekY > (z.krawedz?.[0] ?? 9) + 0.006 ? pasekY : 9, och.model === "zRekawem" && z.krawedz ? 1 : 0, KOD_NADRUKU[och.nadruk ?? "gladki"], (och.model === "zOpaska" || och.model === "zRzepem") && n.markaOpasek ? 1 : 0);
     U.uNagA.value.set(och.akcent ?? "#ffffff"); U.uPasK.value.set(och.pasek ?? "#d9dde2");
     if (zr) { U.uWal.value.set(prog - 0.014, prog + 0.002); U.uWalK.value.copy(kolor).multiplyScalar(0.74); } else U.uWal.value.set(9, 9);
     // taśma: na zrolowanym getrze tuż pod wałkiem (trzyma nagolennik mini), inaczej pod kolanem albo przy kostce
     // 1.6.3: opaska (sock tie) / taśma — nad kostką zawsze, pod kolanem z nawyku; przy zrolowanym getrze tuż pod wałkiem
     const op = n.opaski, ust = (V: THREE.Vector4, K: THREE.Color, o: typeof op.kolano, y: number) => { if (!o) { V.set(9, 9, 0, 0); return 1; } V.set(y, y + o.szerCm / 100, o.rodzaj === "opaska" ? 1 : 2, o.koniec); K.set(o.kolor); return o.zwoje; };
+    // P20: nadruk marki (opaska — tak, taśma — gładka); tekstura z pamięci podręcznej na markę
+    U.uOpLogo.value = teksturaNapisuMarki(n.markaOpasek ?? op?.kolano?.marka ?? op?.kostka.marka ?? null);
+    U.uOpM.value.x = op?.kolano?.marka ? 1 : 0; U.uOpM.value.y = op?.kostka?.marka ? 1 : 0;
     U.uOpZ.value.set(ust(U.uOpN.value, U.uOpNK.value, op?.kolano ?? null, op?.kolano ? (zr ? Math.max(0.21, prog - 0.016 - op.kolano.szerCm / 100) : op.kolano.y) : 9), ust(U.uOpK.value, U.uOpKK.value, op?.kostka ?? null, op?.kostka.y ?? 9));
   });
 }

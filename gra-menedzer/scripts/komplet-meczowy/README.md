@@ -8,6 +8,9 @@ Jeden skrypt dla całej gry: co każdy zawodnik ma na sobie w każdym meczu (2D 
   nadruki, opaska kapitana, ubiór każdego zawodnika (generatorUbioru + nogi) i opis.
 * `getry.ts` — getry zrolowane / do kolana / nad kolano (zrolowane = zwyczaj z DNA, ten sam co model 3D), taśma w kolorze
   getra (IFAB 4.2), ochraniacze (`ochraniacze.ts`), buty w 12 kolorach, korki FG/SG/AG/TF wg murawy i pogody.
+* P20 — opaski na ochraniacze: `markaOpasek` (marka gry z rejestru `generatorKorkow/marki`, waga udziału, stała z DNA),
+  `kolorOpaskiGetra` (Przepis 4: kolor części getra pod opaską/taśmą — góra pod kolanem, dół nad kostką), `uchybieniaPrzepisu4`
+  (kontrola). Rysunek: `ui/ubior3d.ts` (GLSL) i port TSL `ui/three/renderer/portyPostaci.ts` — nadruk, rzep z tyłu, równe zwoje taśmy.
 * `ochraniacze.ts` — ochraniacze goleni każdego zawodnika w każdym wieku: model (wsuwany, z opaską, z rękawem
   kompresyjnym, z rzepem, z osłoną kostki), rozmiar XXS–XL wg wzrostu, wysokość płytki w normie rozmiaru, kolor/nadruk,
   klasa (zawodowy/klubowy/tani/stary — niższe ligi i dzieci starsze, tańsze). Nawyk deterministyczny z (id, DNA).

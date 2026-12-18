@@ -115,6 +115,11 @@
 //     danych (data/twarzeRealne) i tym samym parametryTwarzy — kariera menedżera i zawodnika, portret, karta, konferencje, mecz 3D.
 //     Pełny tester: scripts/paczka-p11/tester.ts.
 //
+// 49. Paczka P20 („P20Opaski”): opaski na ochraniacze z markami gry (rzep z tyłu łydki) i równa taśma na getrach — jedna logika
+//     (kompletMeczowy/getry: markaOpasek, kolorOpaskiGetra, uchybieniaPrzepisu4 — Przepis 4: kolor części getra) i jeden rysunek
+//     (ubior3d OPASKA_GLSL ↔ port TSL portyPostaci.getry, wspólna tekstura nadruku na markę) w karierze menedżera, zawodnika i kadrach.
+//     (48 — zarezerwowana dla innej paczki.)
+//
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
 //   N pełne N sezonów); pozostałe sekcje nie symulują sezonów. --tylko: dowolne sekcje (numery jak w nagłówku).
@@ -1783,6 +1788,54 @@ async function sekcjaP19Portrety() {
     "start kariery (menedżer i zawodnik): zapis w osobnym zadaniu po pokazaniu pulpitu");
 }
 
+// ——— 49. paczka P20: opaski na ochraniacze (marki gry, rzep) i taśma na getrach — jedna logika i jeden rysunek we wszystkich trybach ———
+async function sekcjaP20Opaski() {
+  console.log("\n49. Paczka P20 — opaski na ochraniacze z markami gry, rzep z tyłu, taśma na getrach (Przepis 4): ta sama logika w każdym trybie i renderze");
+  const G = await import("../../src/engine/kompletMeczowy/getry");
+  const { MARKI, PRAWDZIWE_MARKI } = await import("../../src/engine/generatorKorkow/marki");
+  const { ubiorZawodnika } = await import("../../src/engine/generatorUbioru");
+  // marki: wyłącznie wymyślone marki gry (rejestr generatorKorkow/marki), żadna nie przypomina prawdziwego producenta
+  const nazwyGry = new Set(MARKI.map((m) => m.nazwa));
+  const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+  ok(G.MARKI_OPASEK.length >= 3 && G.MARKI_OPASEK.every((n) => nazwyGry.has(n)), `marki opasek z rejestru marek gry (${G.MARKI_OPASEK.join(", ")})`);
+  ok(!G.MARKI_OPASEK.some((n) => PRAWDZIWE_MARKI.some((p) => norm(n).includes(p) || p.includes(norm(n)))), "żadna marka opasek nie jest prawdziwym producentem (lista PRAWDZIWE_MARKI)");
+  // ten sam świat w karierze menedżera i zawodnika → te same opaski, taśma, marka i rzep każdego zawodnika
+  const m = swiatMenedzera(), z = swiatZawodnika();
+  const ids = Object.keys(m.zawodnicy).filter((id) => z.zawodnicy[id]).sort().slice(0, 400);
+  const KOMPLETY = [{ koszulka: "#c8102e", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#c8102e" }, { koszulka: "#ffffff", dodatek: "#0b1f4b", spodenki: "#0b1f4b", getry: "#f4f4f4" },
+    { koszulka: "#0b1f4b", dodatek: "#ffd400", spodenki: "#0b1f4b", getry: "#0b1f4b", getryDol: "#f4f4f4" }];
+  const nogi = (s: StanGry, id: string, k: (typeof KOMPLETY)[number], w = { temp: 12, organizator: "PZPN" as const, poziom: 1 }) => { const x = s.zawodnicy[id]; return ubiorZawodnika({ id, dna: x.dna, wiek: x.wiek, wzrost: x.wzrost }, w, k, x.pozycja === "BR" ? "bramkarz" : "pole").nogi!; };
+  const sig = (s: StanGry) => JSON.stringify(ids.map((id) => KOMPLETY.map((k) => { const n = nogi(s, id, k); return [n.markaOpasek, n.opaski, n.tasma]; })));
+  ok(sig(m) === sig(z), `menedżer i kariera zawodnika: identyczne opaski, taśma i marka dla ${ids.length} zawodników × ${KOMPLETY.length} komplety`);
+  // Przepis 4 (IFAB/PZPN/UEFA): opaska i taśma w kolorze części getra, na której leżą — także getry dwukolorowe; kadry i UEFA tak samo
+  const zle: string[] = [];
+  for (const id of ids) for (const k of KOMPLETY) for (const w of [{ temp: 12, organizator: "PZPN" as const, poziom: 1 }, { temp: -3, organizator: "UEFA" as const, poziom: 1 }, { temp: 20, organizator: "ZPN" as const, poziom: 8 }]) {
+    const u = G.uchybieniaPrzepisu4(nogi(m, id, k, w), k.getry, (k as { getryDol?: string }).getryDol); if (u.length) zle.push(`${id}: ${u[0]}`);
+  }
+  ok(zle.length === 0, `Przepis 4: opaski i taśma w kolorze części getra (${ids.length * 9} kompletów nóg)${zle.length ? ": " + zle.slice(0, 3).join("; ") : ""}`);
+  const wszystkie = ids.flatMap((id) => { const n = nogi(m, id, KOMPLETY[2]); return [n.opaski.kostka, n.opaski.kolano].filter((o): o is NonNullable<typeof o> => !!o); });
+  ok(wszystkie.every((o) => o.rodzaj === "opaska" ? !!o.marka && o.rzep === true : !o.marka && !o.rzep), "opaska: nadruk marki i zapięcie na rzep; taśma: gładka, bez nadruku i rzepu");
+  ok(wszystkie.filter((o) => o.rodzaj === "opaska").every((o) => o.szerCm >= 2.5 && o.szerCm <= 3.3) && wszystkie.filter((o) => o.rodzaj === "tasma").every((o) => o.zwoje >= 2 && o.zwoje <= 4),
+    "opaski 2,5–3,3 cm (logo czytelne), taśma 2–4 równe zwoje");
+  ok(ids.every((id) => nogi(m, id, KOMPLETY[0]).markaOpasek === G.markaOpasek(id, m.zawodnicy[id].dna)), "marka opasek stała dla osoby (DNA) — ta sama w każdym meczu, scenie i trybie");
+  // jedna logika: kolor opaski wybierany tylko w kolorOpaskiGetra; brak kopii w kodzie trybów
+  const getry = czytaj("src/engine/kompletMeczowy/getry.ts");
+  ok(/kolor: kolorOpaskiGetra\(czesc, getry, getryDol\)/.test(getry) && (getry.match(/kolorOpaskiGetra\(/g) ?? []).length <= 4, "kolor opaski/taśmy wybierany w jednym miejscu (kolorOpaskiGetra)");
+  const kopie = [...KZ, ...pliki(path.join(GRA, "src/ui")), ...pliki(path.join(GRA, "src/engine"))].filter((f) => !/kompletMeczowy[\\/]getry\.ts$/.test(f) && /function (markaOpasek|kolorOpaskiGetra|uchybieniaPrzepisu4)\b|MARKI_OPASEK\s*=/.test(fs.readFileSync(f, "utf8")));
+  ok(kopie.length === 0, `brak kopii logiki opasek poza kompletMeczowy/getry.ts${kopie.length ? ": " + kopie.map((f) => path.basename(f)).join(", ") : ""}`);
+  // jeden rysunek: WebGL (GLSL, pełna i lekka jakość) i WebGPU (port TSL) czytają te same uniformy i tę samą teksturę nadruku
+  const ub = czytaj("src/ui/ubior3d.ts"), porty = czytaj("src/ui/three/renderer/portyPostaci.ts"), zg = czytaj("src/ui/three/renderer/zgodnosc.ts"), tl = czytaj("src/ui/three/teksturaLogo.ts");
+  ok(/teksturaNapisuMarki\(n\.markaOpasek/.test(ub) && /uOpLogo/.test(ub) && /uOpM/.test(ub), "ubior3d: nadruk marki z teksturaNapisuMarki(markaOpasek) w shaderze getrów (WebGL pełna i lekka)");
+  ok(/userData\.getryU/.test(porty) && /opKolorT\(/.test(porty) && /opLogoT\(/.test(porty) && /G\.uOpLogo\.value/.test(porty), "port TSL getrów (WebGPU): te same uniformy getryU — opaska, nadruk, rzep, taśma");
+  ok(!/BEZ_PORTU = \[[^\]]*"getryU"/.test(zg), "getry kompletu meczowego nie cofają sceny do WebGL (port TSL zarejestrowany)");
+  ok(/texNapis = new Map/.test(tl) && /c\.width = 512; c\.height = 128/.test(tl), "tekstura nadruku: jedna na markę (pamięć podręczna), 512×128 — bez dużych tekstur");
+  // stałe rysunku w GLSL i TSL zgodne (szerokość logo, patka 4 cm, pas rzepu 2 cm)
+  const st = (t: string) => [/0\.74/.test(t), /tabL = 0\.04/.test(t) || /tabL = 0\.04/.test(t), /0\.5 \* tabL \+ 0\.02/.test(t)];
+  ok(JSON.stringify(st(ub)) === JSON.stringify(st(porty)) && st(ub).every(Boolean), "GLSL i TSL: te same wymiary nadruku, patki i rzepu");
+  // ta sama ścieżka dla kariery zawodnika: sceny 3D biorą nogi z generatora ubioru (ubiorZawodnika → warstwyPoUtworzeniu)
+  ok(!KZ.some((f) => /opaski\s*:\s*\{|markaOpasek\s*[:=]/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie składa własnych opasek (bierze nogi z generatora ubioru)");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1791,7 +1844,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
