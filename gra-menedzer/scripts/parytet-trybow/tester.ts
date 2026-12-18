@@ -1832,6 +1832,46 @@ async function sekcjaP20Opaski() {
   // stałe rysunku w GLSL i TSL zgodne (szerokość logo, patka 4 cm, pas rzepu 2 cm)
   const st = (t: string) => [/0\.74/.test(t), /tabL = 0\.04/.test(t) || /tabL = 0\.04/.test(t), /0\.5 \* tabL \+ 0\.02/.test(t)];
   ok(JSON.stringify(st(ub)) === JSON.stringify(st(porty)) && st(ub).every(Boolean), "GLSL i TSL: te same wymiary nadruku, patki i rzepu");
+  // P20b: marka TYLKO na opasce — taśma (także pod kolanem, trzymająca ochraniacz) nigdy nie ma marki, nadruku ani rzepu
+  const tasmy = ids.flatMap((id) => KOMPLETY.flatMap((k) => { const n = nogi(m, id, k); return [n.opaski.kostka, n.opaski.kolano].filter((o): o is NonNullable<typeof o> => !!o && o.rodzaj === "tasma"); }));
+  ok(tasmy.length > 50 && tasmy.every((o) => o.marka == null && !o.rzep), `taśma zawsze gładka — bez marki i nadruku (${tasmy.length} taśm)`);
+  ok(/step\(opP\.z, 1\.5\)/.test(ub) && /\.mul\(step\(P\.z, 1\.5\)\)/.test(porty) && /rodzaj === "opaska" && op\.kolano\.marka/.test(ub), "rysunek: nadruk marki tylko na opasce (GLSL pełna/lekka i TSL) — taśma bez logo nawet przy błędnych danych");
+  // P20b: opaska/taśma PODTRZYMUJE ochraniacz — wysokość z płytki (pozycjeOpasek), pas leży na brzegu płytki
+  const zle2: string[] = [];
+  for (const id of ids) for (const k of KOMPLETY) {
+    const n = nogi(m, id, k), z = G.zakresOchraniacza(n), poz = G.pozycjeOpasek(n), h = n.nagolenniki.wysokoscCm / 100;
+    if (n.opaski.kostka.y !== poz.kostka || (n.opaski.kolano && n.opaski.kolano.y !== poz.kolano)) { zle2.push(`${id}: wysokość opaski nie z płytki`); continue; }
+    const dol = n.nagolenniki.rodzaj === "zKostka" ? z.do - h : z.od, ks = n.opaski.kostka, kG = ks.y + ks.szerCm / 100;
+    if (!(ks.y >= 0.205 && (ks.y < dol + 0.02 || ks.y === 0.205) && kG > dol)) zle2.push(`${id}: pas nad kostką nie leży na dolnym brzegu płytki (${ks.y}, płytka od ${dol.toFixed(3)})`);
+    const ko = n.opaski.kolano; if (ko && n.getry.wariant !== "zrolowane") { const g = ko.y + ko.szerCm / 100; if (!(g <= z.do && g >= z.do - 0.03 && ko.y < z.do)) zle2.push(`${id}: pas pod kolanem nie leży na górnym brzegu płytki (${ko.y}–${g.toFixed(3)}, płytka do ${z.do})`); }
+    if (ko && n.getry.wariant === "zrolowane" && !(ko.y + ko.szerCm / 100 <= n.getry.gora - 0.015 && ko.y + ko.szerCm / 100 > z.od)) zle2.push(`${id}: taśma/opaska zrolowanego getra nie pod wałkiem na płytce`);
+  }
+  ok(zle2.length === 0, `opaski i taśma leżą na brzegu płytki ochraniacza — pozycja z ochraniacza, nie na sztywno (${ids.length * KOMPLETY.length} kompletów nóg)${zle2.length ? ": " + zle2.slice(0, 3).join("; ") : ""}`);
+  // P20b: opaska ODSTAJE — osobna siatka-pierścień: promień zewnętrzny > promień getra, krawędzie idealnie poziome (stałe y)
+  {
+    const THREE = await import("three"); const O = await import("../../src/ui/three/opaski3d");
+    const cyl = new THREE.CylinderGeometry(0.05, 0.04, 0.34, 24, 24, true); cyl.translate(0.18, 0.35, 0); const c2 = new THREE.CylinderGeometry(0.05, 0.04, 0.34, 24, 24, true); c2.translate(-0.18, 0.35, 0);
+    const pos = [...cyl.getAttribute("position").array, ...c2.getAttribute("position").array], nor = [...cyl.getAttribute("normal").array, ...c2.getAttribute("normal").array];
+    const nV = cyl.getAttribute("position").count, ind = [...(cyl.index!.array as ArrayLike<number>)].concat([...(c2.index!.array as ArrayLike<number>)].map((i) => i + nV));
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(new Array(nV * 2 * 4).fill(0), 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(Array.from({ length: nV * 2 * 4 }, (_, i) => (i % 4 ? 0 : 1)), 4)); g.setIndex(ind);
+    const gz = O.zageszczonyGetr(g, 3);
+    const pasy = [{ y0: 0.41, y1: 0.437, rodzaj: 1 as const, zw: 1, i: 0 as const }, { y0: 0.27, y1: 0.3, rodzaj: 2 as const, zw: 3, i: 1 as const }];
+    const pl = { od: 0.26, do: 0.445, g: 0.009 };
+    const r = O.geometriaOpasek(gz, pasy, pl)!, P = r.getAttribute("position");
+    const promGetra = (y: number) => 0.04 + ((y - 0.18) / 0.34) * 0.01;
+    let maxR = 0, maxG = 0, poziome = true, wTasmie = new Set<number>();
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (x < 0) continue; const rr = Math.hypot(x - 0.18, z);
+      if (y > 0.4) { maxR = Math.max(maxR, rr); maxG = Math.max(maxG, promGetra(y) + O.wypukloscPlytki(y, z / rr, pl)); }
+      if (!pasy.some((p) => y >= p.y0 - 1e-6 && y <= p.y1 + 1e-6)) poziome = false;
+      if (y < 0.35) wTasmie.add(Math.round(y * 1e5)); }
+    const krawedzie = [0.41, 0.437, 0.27, 0.3].every((yk) => { let n = 0; for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - yk) < 1e-6) n++; return n >= 48; });
+    ok(maxR > maxG + O.GRUBOSC_OPASKI * 0.9, `opaska odstaje: promień opaski ${(maxR * 1000).toFixed(1)} mm > promień getra z płytką ${(maxG * 1000).toFixed(1)} mm (+${((maxR - maxG) * 1000).toFixed(1)} mm)`);
+    ok(poziome && krawedzie, "krawędzie pasa idealnie poziome: wszystkie wierzchołki w pasie, pełne pierścienie wierzchołków dokładnie na y0 i y1 (bez ząbków)");
+    ok(wTasmie.size >= 3 * 4, `taśma: ${3} zwoje schodkami (każdy zwój odstaje o ${(O.PRZYROST_ZWOJU * 1000).toFixed(1)} mm)`);
+    ok(O.geometriaOpasek(gz, pasy, pl) === r && O.zageszczonyGetr(g, 3) === gz, "geometria opasek i zagęszczony getr współdzielone (pamięć podręczna — jedna na rozmiar)");
+    ok(/new THREE\.SkinnedMesh\(geo/.test(ub) && /r\.bind\(sm\.skeleton, sm\.bindMatrix\)/.test(ub) && /PORTY\.set\("opaska"/.test(porty) && /"opaska"\]/.test(zg), "pierścień opasek skinnowany szkieletem getra (idzie za łydką) — WebGL pełna/lekka i port TSL „opaska” (WebGPU)");
+  }
   // ta sama ścieżka dla kariery zawodnika: sceny 3D biorą nogi z generatora ubioru (ubiorZawodnika → warstwyPoUtworzeniu)
   ok(!KZ.some((f) => /opaski\s*:\s*\{|markaOpasek\s*[:=]/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie składa własnych opasek (bierze nogi z generatora ubioru)");
 }

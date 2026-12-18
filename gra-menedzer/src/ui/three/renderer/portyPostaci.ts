@@ -12,7 +12,7 @@ import {
   MeshStandardNodeMaterial, MeshPhysicalNodeMaterial, MeshLambertNodeMaterial, MeshBasicNodeMaterial, MeshPhongNodeMaterial,
   Fn, If, select, uniform, uniformArray, varying, float, int, vec2, vec3, vec4, mix, add, sub, mul, div, smoothstep, abs, length, clamp, pow,
   max, min, exp, step, sin, cos, dot, fract, degrees, radians, atan2, sign, floor, asin, acos, normalize, texture, attribute, frontFacing,
-  positionGeometry, normalGeometry, materialColor, materialRoughness, mod, fwidth,
+  positionGeometry, normalGeometry, positionLocal, normalLocal, materialColor, materialRoughness, mod, fwidth,
 } from "three/webgpu";
 import { daneTSL } from "./zgodnosc";
 
@@ -480,7 +480,7 @@ function stroj(dane: unknown, m: THREE.Material): THREE.Material {
 // ochraniacz nad wałkiem (płytka, nadruk, rękaw), pasek ochraniacza oraz OPASKI na ochraniacze (gumka z lamówką, nadruk marki
 // z tekstury teksturaNapisuMarki, patka na rzep z tyłu łydki) i TAŚMA (równe poziome zwoje) — ten sam rysunek co OPASKA_GLSL.
 // Bez wypychania siatki i bump-mapy z pochodnych (WebGPU: płaskie cieniowanie wypukłości; kolor, nadruk i rzep — 1:1).
-const PI_T = 3.14159265, TAU_T = 6.2831853;
+const PI_T = 3.14159265, TAU_T = 6.2831853, PRZEJSCIE_T = 0.015; // PRZEJSCIE_T = opaski3d.PRZEJSCIE_PLYTKI
 const wrapT = (a: W): W => mod(a.add(PI_T), TAU_T).sub(PI_T);
 const lum3 = (K: W): W => dot(K, vec3(0.299, 0.587, 0.114));
 /** opMaska z OPASKA_GLSL (P.z < 0,5 — brak opaski). */
@@ -497,9 +497,9 @@ const opLogoT = (tex: W, a: W, v: W, r: W, hB: W, tabC: W, tabL: number): W => {
 };
 /** opKolor z OPASKA_GLSL: opaska (P.z = 1: gumka, lamówka, nadruk, rzep i patka) albo taśma (P.z = 2: równe zwoje, cięcie końca). */
 const opKolorT = (tex: W, P: W, K: W, zw: W, y: W, a: W, base: W, logo: W, r: W, e: W): W => {
-  const cien: W = sub(1.0, smoothstep(0.0, 0.003, P.x.sub(y))).mul(step(y, P.x)).add(sub(1.0, smoothstep(0.0, 0.003, y.sub(P.y))).mul(step(P.y, y)));
+  const cien: W = sub(1.0, smoothstep(0.0, 0.006, P.x.sub(y))).mul(step(y, P.x)).add(sub(1.0, smoothstep(0.0, 0.004, y.sub(P.y))).mul(step(P.y, y)).mul(0.6));
   const m: W = opMaskaT(P, y, e);
-  const b: W = base.mul(sub(1.0, cien.mul(0.4).mul(sub(1.0, m))));
+  const b: W = base.mul(sub(1.0, cien.mul(cien).mul(0.45).mul(sub(1.0, m)))); // P20b: cień pod odstającą opaską
   const hB: W = max(P.y.sub(P.x), 0.001), v: W = clamp(y.sub(P.x).div(hB), 0.0, 1.0);
   const lum: W = lum3(K), jasna: W = lum.greaterThan(0.6), drob: W = sub(1.0, smoothstep(0.0003, 0.0012, e));
   const ciemna: W = select(lum.lessThan(0.15), vec3(0.025), vec3(0.0));
@@ -511,7 +511,7 @@ const opKolorT = (tex: W, P: W, K: W, zw: W, y: W, a: W, base: W, logo: W, r: W,
   c = mix(c, K.mul(select(jasna, 0.7, 0.78)).add(ciemna), lam);
   const tabL = 0.04, tabC: W = P.w.mul(0.08).add(PI_T), d: W = wrapT(a.sub(tabC)).mul(r);
   const druk: W = select(lum.greaterThan(0.55), vec3(0.07), vec3(0.96));
-  c = mix(c, druk, opLogoT(tex, a, v, r, hB, tabC, tabL).mul(sub(1.0, lam)).mul(step(0.5, logo)));
+  c = mix(c, druk, opLogoT(tex, a, v, r, hB, tabC, tabL).mul(sub(1.0, lam)).mul(step(0.5, logo)).mul(step(P.z, 1.5))); // marka tylko na opasce
   const rz: W = step(0.5 * tabL, d).mul(sub(1.0, step(0.5 * tabL + 0.02, d))).mul(step(0.14, v)).mul(sub(1.0, step(0.86, v)));
   const fz: W = fract(sin(dot(floor(vec2(a.mul(r), y).mul(1600.0)), vec2(12.9898, 78.233))).mul(43758.5453));
   const rzB: W = rz.mul(sub(1.0, smoothstep(0.0007, e.add(0.0007), min(min(d.sub(0.5 * tabL), sub(0.5 * tabL + 0.02, d)), min(v.sub(0.14), sub(0.86, v)).mul(hB)))));
@@ -592,6 +592,17 @@ function getry(dane: unknown, m: THREE.Material): THREE.Material {
     }
     return vec4(c, c0.a);
   })();
+  if (kit && G) { // P20b: wypukłość płytki ochraniacza (gładka siatka PN) i ściśnięcie getra pod pierścieniem opaski — jak GLSL_WYPUKLOSC
+    const uNagG = zU(G.uNagG, 0), Gk = kit;
+    n.positionNode = FnL(() => {
+      const yG: W = positionGeometry.y, nz: W = normalGeometry.z;
+      const A: W = smoothstep(Gk.uNag.x, Gk.uNag.x.add(PRZEJSCIE_T), yG).mul(sub(1.0, smoothstep(Gk.uNag.y.sub(PRZEJSCIE_T), Gk.uNag.y, yG)));
+      const F: W = smoothstep(0.08, 0.72, nz).mul(add(0.7, smoothstep(0.5, 0.95, nz).mul(0.3)));
+      const sc = (P: W): W => select(P.z.lessThan(0.5), float(0), smoothstep(P.x.sub(0.002), P.x.add(0.001), yG).mul(sub(1.0, smoothstep(P.y.sub(0.001), P.y.add(0.002), yG))).mul(-0.0012));
+      const d: W = uNagG.mul(A).mul(F).add(sc(Gk.uOpN)).add(sc(Gk.uOpK));
+      return positionLocal.add(normalLocal.mul(d));
+    })();
+  }
   if (kit) n.emissiveNode = FnL(() => { const e: W = max(fwidth(y), 0.00025); return vec3(opBlaskT(kit.uOpN, kit.uOpNK, kit.uOpZ.x, y, e).add(opBlaskT(kit.uOpK, kit.uOpKK, kit.uOpZ.y, y, e))); })();
   if (maSzorstkosc(n)) n.roughnessNode = FnL(() => {
     let r: W = select(y.greaterThan(uProg), select(y.greaterThan(uLajG.w), 0.42, float(0.75)), materialRoughness);
@@ -603,6 +614,24 @@ function getry(dane: unknown, m: THREE.Material): THREE.Material {
     }
     return r;
   })();
+  return n;
+}
+
+// ——— P20b: OPASKA / TAŚMA jako pierścień (ubior3d.materialOpasek, opaski3d.geometriaOpasek): atrybut aOp = (y w pasie, kąt,
+// pas 0/1 + promień, okluzja); kolor, nadruk marki (tylko opaska), rzep i zwoje — ten sam opKolorT co na getrze ———
+function opaska(dane: unknown, m: THREE.Material): THREE.Material {
+  const n = wezlowy(m); const G = dane as U | undefined;
+  if (!G?.uOpN) return n;
+  const g = (k: string, z?: unknown): W => zU(G[k], z);
+  const uOpN = g("uOpN"), uOpK = g("uOpK"), uOpNK = g("uOpNK"), uOpKK = g("uOpKK"), uOpZ = g("uOpZ"), uOpM = g("uOpM");
+  const tex = (uvN: W): W => texture(G.uOpLogo.value as never, uvN).onRenderUpdate(() => G.uOpLogo.value as never);
+  const a4: W = varying(attribute("aOp", "vec4"));
+  const pas = (): W[] => { const kol: W = a4.z.lessThan(1.0); const P: W = select(kol, uOpN, uOpK);
+    return [P, select(kol, uOpNK, uOpKK), select(kol, uOpZ.x, uOpZ.y), select(kol, uOpM.x, uOpM.y).mul(step(P.z, 1.5)), clamp(a4.x, P.x.add(0.0003), P.y.sub(0.0003))]; };
+  n.colorNode = FnL(() => { const [P, K, zw, logo, y] = pas(); const e: W = max(fwidth(y), 0.00025);
+    return vec4(opKolorT(tex, P, K, zw, y, a4.y, K, logo, fract(a4.z), e).mul(a4.w), 1.0); })();
+  n.emissiveNode = FnL(() => { const [P, K, zw, , y] = pas(); return vec3(opBlaskT(P, K, zw, y, max(fwidth(y), 0.00025))); })();
+  if (maSzorstkosc(n)) n.roughnessNode = FnL(() => { const [P] = pas(); return select(P.z.lessThan(1.5), float(0.62), float(0.5)); })();
   return n;
 }
 
@@ -639,6 +668,6 @@ function buty(dane: unknown, m: THREE.Material): THREE.Material {
 export function zarejestrujPortyPostaci(PORTY: Map<string, FabrykaPortu>) {
   const z = (f: FabrykaPortu): FabrykaPortu => (_d, m) => f(daneTSL(m), m);
   PORTY.set("twarz", z(twarz)); PORTY.set("skora", z(skora)); PORTY.set("mankiet", z(mankiet)); PORTY.set("stroj", z(stroj));
-  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty));
+  PORTY.set("getry", z(getry)); PORTY.set("skarpety", z(skarpety)); PORTY.set("buty", z(buty)); PORTY.set("opaska", z(opaska));
   PORTY.set("tkanina", (_d, m) => wezlowy(m)); // fałdy, szwy, nadruki tkaniny, bielizna, akcesoria — w WebGPU bez tych dodatków
 }
