@@ -9,6 +9,7 @@
 // czerń…); w niższych ligach częściej czarne/klasyczne.
 import { profilWygladu } from "../dna";
 import { butyKompletu } from "../generatorKorkow";
+import { MARKI } from "../generatorKorkow/marki";
 import { ochraniaczeZawodnika, type Ochraniacze } from "./ochraniacze";
 export * from "./ochraniacze";
 
@@ -20,6 +21,8 @@ export interface NogiZawodnika {
   /** 1.6.3: opaski podtrzymujące ochraniacz (sock tie) albo owinięta taśma — zawsze w kolorze getra w tym miejscu (Przepis 4).
    *  Nad kostką KAŻDY zawodnik (opaska ~65% / taśma ~35%, DNA); pod kolanem nawyk: opaska ~60%, taśma ~17%, reszta nic. */
   opaski: { kostka: OpaskaGetra; kolano: OpaskaGetra | null };
+  /** P20: marka opasek na ochraniacze (i paska ochraniacza) — osobisty dostawca sprzętu z DNA, stała dla zawodnika (markaOpasek) */
+  markaOpasek?: string;
   /** ochraniacze (obowiązkowe — IFAB 4.2, PZPN unifikacja od Skrzata do Juniora): nawyk z ochraniacze.ts + jak wystają spod
    *  zrolowanego getra (wystajeCm > 0 — przepis każe je zakryć; sędzia zwraca uwagę) */
   nagolenniki: Ochraniacze & { rodzaj: "standard" | "zKostka"; /** widoczne nad zrolowanym getrem */ widoczne: boolean; wystajeCm: number };
@@ -29,7 +32,48 @@ export interface NogiZawodnika {
     marka?: string; model?: string; podeszwa?: import("../generatorKorkow").Podeszwa; wzor?: import("../generatorKorkow").WzorButa3d; dopasowanie?: import("../generatorKorkow").Dopasowanie; drugaPara?: import("../generatorKorkow").Podeszwa | null };
 }
 /** Opaska/taśma na getrze: `y` — dolna krawędź (m modelu 3D, jak `getry.gora`), szerokość w cm, `zwoje` taśmy, `koniec` — kąt zakładki (rad). */
-export interface OpaskaGetra { rodzaj: "opaska" | "tasma"; kolor: string; y: number; szerCm: number; zwoje: number; koniec: number }
+export interface OpaskaGetra { rodzaj: "opaska" | "tasma"; kolor: string; y: number; szerCm: number; zwoje: number; koniec: number;
+  /** P20: logo producenta na opasce (tylko rodzaj „opaska”; taśma — gładka, bez napisów) */ marka?: string | null;
+  /** P20: opaska zapinana na rzep (zakładka z tyłu łydki) */ rzep?: boolean }
+
+// ——— P20: opaski na ochraniacze (sock stays) i taśma — marka i reguła koloru ———
+// Przepis 4 Przepisów Gry (IFAB; PZPN — tłumaczenie, UEFA — przepisy sprzętowe): taśma lub inny materiał nałożony na zewnątrz
+// getrów musi mieć KOLOR TEJ CZĘŚCI GETRA, na którą jest nałożony (albo być przezroczysty). Dlatego opaska i taśma pod kolanem
+// biorą kolor góry getra, a nad kostką — kolor dołu getra (getry dwukolorowe); generator nie zna innego koloru opaski.
+// Oznaczenia: na sprzęcie dopuszczalne jest wyłącznie logo producenta w rozsądnym rozmiarze — opaska ma tylko znak i nazwę
+// marki (nadruk ok. 1–1,5 cm wysokości), taśma jest gładka. Marka: osobisty dostawca sprzętu zawodnika (DNA), wybierana spośród
+// NASZYCH wymyślonych marek, które robią akcesoria piłkarskie (generatorKorkow/marki: marki o realnym udziale w zawodowej piłce —
+// czterej giganci, marki średnie i giganci „strojowi”), losowana z wagą udziału: kilka dużych marek dominuje, więc w meczu jest
+// zwykle kilka tekstur nadruku (jedna na markę, wspólna dla wszystkich postaci).
+const OPASKI_ZRODLO = MARKI.filter((m) => m.segment !== "budzet" && m.segment !== "dzieciecy" && m.udzial[0] >= 2);
+/** Marki, które robią opaski na ochraniacze (akcesoria piłkarskie) — wyłącznie fikcyjne marki gry. */
+export const MARKI_OPASEK: string[] = OPASKI_ZRODLO.map((m) => m.nazwa);
+const WAGI_OPASEK = OPASKI_ZRODLO.map((m) => m.udzial[0]), SUMA_OPASEK = WAGI_OPASEK.reduce((a, b) => a + b, 0);
+/** Marka opasek zawodnika: stała z DNA/klucza osoby (ten sam wynik w każdym trybie, scenie i meczu), z wagą udziału marki. */
+export function markaOpasek(id: string, dna?: number): string {
+  let x = ((h32(`${dna ?? ""}:${id}:markaOpasek`) % 100000) / 100000) * SUMA_OPASEK;
+  for (let i = 0; i < WAGI_OPASEK.length; i++) { x -= WAGI_OPASEK[i]; if (x < 0) return MARKI_OPASEK[i]; }
+  return MARKI_OPASEK[MARKI_OPASEK.length - 1];
+}
+/** Kolor opaski/taśmy na getrze wg Przepisu 4: zawsze kolor części getra, na której leży (nad kostką — dół getra, pod kolanem
+ *  i pod wałkiem zrolowanego getra — góra/korpus getra). Jedyne miejsce, w którym generator wybiera ten kolor. */
+export function kolorOpaskiGetra(czesc: "gora" | "dol", getry: string, getryDol?: string): string { return czesc === "dol" ? getryDol ?? getry : getry; }
+/** Kontrola Przepisu 4 dla nóg zawodnika (sędzia przy kontroli sprzętu, testery): opaski i taśma w kolorze części getra, na której
+ *  leżą, taśma na skarpecie w kolorze dołu getra; nadruk na opasce tylko z marki gry (MARKI_OPASEK), taśma gładka. Lista uchybień
+ *  (pusta = zgodnie z przepisem). */
+export function uchybieniaPrzepisu4(n: NogiZawodnika, getry: string, getryDol?: string): string[] {
+  const r: string[] = [], rowne = (a: string | null | undefined, b: string) => (a ?? "").toLowerCase() === b.toLowerCase();
+  const sprawdz = (o: OpaskaGetra | null, czesc: "gora" | "dol", gdzie: string) => {
+    if (!o) return;
+    if (!rowne(o.kolor, kolorOpaskiGetra(czesc, getry, getryDol))) r.push(`${o.rodzaj === "opaska" ? "opaska" : "taśma"} ${gdzie} w innym kolorze niż getr (${o.kolor})`);
+    if (o.rodzaj === "tasma" && o.marka) r.push(`taśma ${gdzie} z nadrukiem`);
+    if (o.marka && !MARKI_OPASEK.includes(o.marka)) r.push(`opaska ${gdzie}: marka spoza gry (${o.marka})`);
+  };
+  sprawdz(n.opaski.kolano, "gora", "pod kolanem"); sprawdz(n.opaski.kostka, "dol", "nad kostką");
+  if (n.tasma && !rowne(n.tasma.kolor, getry)) r.push(`taśma pod kolanem w innym kolorze niż getr (${n.tasma.kolor})`);
+  if (n.skarpety.tasma && !rowne(n.skarpety.kolor, getryDol ?? getry)) r.push(`taśma na skarpecie w innym kolorze niż dół getra (${n.skarpety.kolor})`);
+  return r;
+}
 export interface WarunkiNog { /** organizator rozgrywek (zasady koloru skarpet) — generatorUbioru.Organizator */ organizator?: string; temp: number; opad?: "deszcz" | "snieg" | null; /** nawierzchnia boiska meczu */ nawierzchnia?: "naturalna" | "sztuczna"; /** szczebel (1 = Ekstraklasa … 10 = klasa C) */ poziom?: number }
 
 const h32 = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -113,13 +157,14 @@ export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzro
   const xt = u(o.id, o.dna, "tasma");
   // zrolowany getr: najczęściej owinięty taśmą tuż pod wałkiem (trzyma ochraniacz pod wałkiem — moda ostatnich sezonów)
   // 1.6.3: nad kostką każdy (opaska ~65% / taśma ~35%), pod kolanem nawyk (opaska ~60%, taśma ~17%); przy zrolowanym getrze — pod wałkiem
-  const opaska = (rodzaj: "opaska" | "tasma", kolor: string, y0: number, kl: string): OpaskaGetra => ({ rodzaj, kolor,
+  const marka = markaOpasek(o.id, o.dna);
+  const opaska = (rodzaj: "opaska" | "tasma", czesc: "gora" | "dol", y0: number, kl: string): OpaskaGetra => ({ rodzaj, kolor: kolorOpaskiGetra(czesc, getry, getryDol), marka: rodzaj === "opaska" ? marka : null, rzep: rodzaj === "opaska",
     y: Math.round((y0 + u(o.id, o.dna, kl + "y") * 0.02) * 1000) / 1000,
-    szerCm: Math.round((rodzaj === "opaska" ? 1.5 + u(o.id, o.dna, kl + "s") * 1.0 : 2.5 + u(o.id, o.dna, kl + "s") * 1.5) * 10) / 10,
+    szerCm: Math.round((rodzaj === "opaska" ? 2.6 + u(o.id, o.dna, kl + "s") * 0.6 : 2.5 + u(o.id, o.dna, kl + "s") * 1.5) * 10) / 10,
     zwoje: rodzaj === "tasma" ? 2 + Math.floor(u(o.id, o.dna, kl + "z") * 3) : 1, koniec: Math.round((u(o.id, o.dna, kl + "k") * 2 - 1) * 314) / 100 });
   const xk = u(o.id, o.dna, "opaskaKostka");
-  const kostka = opaska(xk < 0.65 ? "opaska" : "tasma", getryDol ?? getry, 0.222, "ok"); // nad obrębem getra ciętego (0,19 m)
-  const kolano = xt < 0.6 ? opaska("opaska", getry, g.wariant === "zrolowane" ? Math.max(0.24, g.gora - 0.05) : 0.44, "on") : xt < 0.77 ? opaska("tasma", getry, g.wariant === "zrolowane" ? Math.max(0.24, g.gora - 0.055) : 0.435, "on") : null;
+  const kostka = opaska(xk < 0.65 ? "opaska" : "tasma", "dol", 0.222, "ok"); // nad obrębem getra ciętego (0,19 m)
+  const kolano = xt < 0.6 ? opaska("opaska", "gora", g.wariant === "zrolowane" ? Math.max(0.24, g.gora - 0.05) : 0.44, "on") : xt < 0.77 ? opaska("tasma", "gora", g.wariant === "zrolowane" ? Math.max(0.24, g.gora - 0.055) : 0.435, "on") : null;
   const tasma = kolano?.rodzaj === "tasma" ? { kolor: getry, miejsce: "podKolanem" as const } : null;
   // ochraniacze: KAŻDY zawodnik (nawyk: model, rozmiar wg wzrostu, kolor, nadruk, klasa sprzętu); przy zrolowanym getrze płytka
   // normalnej wielkości wystaje ponad wałek (3–7,5 cm) — widać ją z kolorem, obrysem i paskiem
@@ -127,7 +172,7 @@ export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzro
   const nag: NogiZawodnika["nagolenniki"] = { ...och, rodzaj: och.model === "zKostka" ? "zKostka" : "standard", widoczne: zr, wystajeCm: zr ? Math.round((3 + u(o.id, o.dna, "wystaje") * 4.5) * 10) / 10 : 0 };
   // buty: generatorKorkow (#1156) — marka, model, kolorystyka unikalna w drużynie (rejestr), podeszwa wg nawierzchni i pogody
   const bk = butyKompletu({ id: o.id, dna: o.dna, wiek: o.wiek, bramkarz }, { nawierzchnia: w.nawierzchnia ?? (w.poziom != null && w.poziom >= 5 ? "sztuczna" : "naturalna"), opad: w.opad ?? null, temp: w.temp, twardo: w.temp < -1, poziom: w.poziom });
-  return { getry: g, tasma, opaski: { kostka, kolano }, nagolenniki: nag, buty: bk, skarpety: skarpetyZawodnika(o, w, getryDol ?? getry, bramkarz) };
+  return { getry: g, tasma, opaski: { kostka, kolano }, markaOpasek: marka, nagolenniki: nag, buty: bk, skarpety: skarpetyZawodnika(o, w, getryDol ?? getry, bramkarz) };
 }
 
 export const NAZWA_WARIANTU_GETROW: Record<WariantGetrow, string> = { zrolowane: "getry zrolowane w dół", doKolana: "getry do kolana", nadKolano: "getry naciągnięte nad kolano" };

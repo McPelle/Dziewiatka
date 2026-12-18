@@ -81,7 +81,7 @@ export function sondaWebGPU(): Promise<SondaWebGPU> {
 const KLUCZ_SCEN = "dz_webgpu_sceny";
 function scenyNiezgodne(): Record<string, string> { try { return JSON.parse(localStorage.getItem(KLUCZ_SCEN) || "{}") as Record<string, string>; } catch { return {}; } }
 // P16: wpis ważny tylko dla bieżącego zestawu portów TSL — po dodaniu portów (postacie: rozmowa, konferencja, szatnia) auto znów próbuje WebGPU
-const WERSJA_PORTOW = "r170-p16";
+const WERSJA_PORTOW = "r170-p20"; // P20: port getrów kompletu meczowego (opaski, taśma)
 function zapamietajNiezgodna(nazwa: string, powod: string) { try { const m = scenyNiezgodne(); m[nazwa] = `${WERSJA_PORTOW}|${powod.slice(0, 80)}`; localStorage.setItem(KLUCZ_SCEN, JSON.stringify(m)); } catch { /* */ } }
 function zapomnijNiezgodna(nazwa: string) { try { const m = scenyNiezgodne(); if (m[nazwa]) { delete m[nazwa]; localStorage.setItem(KLUCZ_SCEN, JSON.stringify(m)); } } catch { /* */ } }
 

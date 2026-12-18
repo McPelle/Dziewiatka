@@ -31,9 +31,10 @@ export function oznaczTSL<M extends THREE.Material>(m: M, rodzaj: string, dane?:
   m.userData.tsl = rodzaj; if (dane !== undefined) DANE_TSL.set(m, dane); return m;
 }
 export const daneTSL = (m: THREE.Material): unknown => DANE_TSL.get(m);
-/** Dodatki GLSL bez portu doklejane łańcuchem do materiałów z portem (zdjęcie twarzy, naszywki na rękawach, nagolenniki) —
- *  materiał zostaje przy WebGL (scena przechodzi na WebGL), żeby nie zgubić ich w obrazie. */
-const BEZ_PORTU = ["foto", "rekawy", "getryU"];
+/** Dodatki GLSL bez portu doklejane łańcuchem do materiałów z portem (zdjęcie twarzy, naszywki na rękawach) —
+ *  materiał zostaje przy WebGL (scena przechodzi na WebGL), żeby nie zgubić ich w obrazie.
+ *  P20: getry kompletu meczowego (userData.getryU: opaski z marką i rzepem, taśma, wałek, ochraniacz) mają port w portyPostaci.getry. */
+const BEZ_PORTU = ["foto", "rekawy"];
 /** Port postaci jest ważny: ma dane (klon z cudzym shaderem — np. tatuaże — ich nie ma) i nie ma dodatku bez portu. */
 export const portTSLWazny = (m: THREE.Material): boolean =>
   (m.userData.tsl === "tkanina" || m.userData.tsl === "skarpety" || DANE_TSL.has(m)) && !BEZ_PORTU.some((k) => m.userData[k]);
