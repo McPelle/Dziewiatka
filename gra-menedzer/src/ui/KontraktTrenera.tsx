@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { TekstZIkona } from "./Ikona";
-import { Alert, Platform, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { zl, sezonTxt } from "./format";
 import { latTrenera, negocjujKontraktTrenera, odrzucPropozycjeTrenera, przyjmijPropozycjeTrenera } from "../engine/sezon";
 import type { StanGry } from "../engine/types";
 import { K, st } from "./styl";
 import { M } from "./motyw";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+import { komunikat } from "./okna";
 
 /** Karta na pulpicie: kończący się kontrakt trenera, propozycja zarządu i negocjacje przez agenta. */
 export function KontraktTrenera({ s, odswiez }: { s: StanGry; odswiez: () => void }) {

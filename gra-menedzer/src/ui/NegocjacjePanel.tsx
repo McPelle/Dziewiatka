@@ -4,7 +4,7 @@ import { opisZapisow } from "../engine/kontrakty/zapisy";
 import { zlMies, naMiesiac, zMiesiecznej, krokMies } from "../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { TekstZIkona } from "./Ikona";
 import { useState } from "react";
-import { Alert, Platform, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { zl } from "./format";
 import { czekaNaCiebie, decyzjaMedyczna, dzienGry, podbijOferte, ROLA_NAZWA, zaproponujKontrakt, zerwijNegocjacje, type Negocjacja, type Rola, type WarunkiKontraktu } from "../engine/transfery";
 import type { StanGry } from "../engine/types";
@@ -13,7 +13,7 @@ import { M } from "./motyw";
 import { UDZIAL_ROLI, umowaZaMeczDostepna } from "../engine/lista2Reszta/zaMecz";
 import { opcjaDozwolona, prowizjaSzac } from "../engine/poprawkiGracza/przedluzenie";
 
-const komunikat = (t: string) => (Platform.OS === "web" ? window.alert(t) : Alert.alert("", t));
+import { komunikat } from "./okna";
 const KROK = { width: 44, paddingHorizontal: 0, alignItems: "center" as const, marginBottom: 0 };
 const ETAP: Record<Negocjacja["etap"], string> = { klub: "🏢 Rozmowy z klubem", zawodnik: "🤝 Kontrakt z zawodnikiem", medyczne: "🩺 Badania medyczne", rejestracja: "📝 Rejestracja w Extranecie", zakonczona: "✅ Zakończone", zerwana: "❌ Zerwane" };
 

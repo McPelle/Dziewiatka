@@ -12,7 +12,7 @@ import { dorobekSpozaKlubu, statyKlubowe } from "../engine/statyKlubowe";
 import { AkcjeTransferowe } from "./rynekTransferowy/AkcjeTransferowe";
 import { latDoKonca } from "../engine/sezon";
 import { useState } from "react";
-import { Alert, Platform, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { liczba, dec, zl, sezonTxt } from "./format";
 import { potwierdz } from "./okna";
 import { dataKontraktu, dataUrodzenia, NAZWA_KONTRAKTU } from "../engine/swiat";
@@ -365,9 +365,10 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 const klub = s.kluby[z.klubId!];
                 const siatka = siatkaNumerow(s, z); const okno = oknoZmianyNumerow(s, klub);
                 const wybierzNr = (n: number) => {
-                  let r = zmienNumerGracza(s, z.id, n, { zamien: true });
-                  if (!r.ok && r.potrzebaDokupienia) { if (Platform.OS === "web" ? window.confirm(`${r.tekst}\n\nDokupić koszulkę?`) : true) r = zmienNumerGracza(s, z.id, n, { zamien: true, dokup: true }); else return; }
-                  komunikat(r.tekst); if (r.ok) { setNumerOkno(false); odswiez(); }
+                  const r = zmienNumerGracza(s, z.id, n, { zamien: true });
+                  const wynik = (w: typeof r) => { komunikat(w.tekst); if (w.ok) { setNumerOkno(false); odswiez(); } };
+                  if (!r.ok && r.potrzebaDokupienia) { potwierdz(`${r.tekst}\n\nDokupić koszulkę?`, () => wynik(zmienNumerGracza(s, z.id, n, { zamien: true, dokup: true })), "Dokup", { tytul: "Numer na koszulce", zniszcz: false }); return; }
+                  wynik(r);
                 };
                 return (
                   <View style={[st.karta, { marginHorizontal: 0, marginTop: 10, borderColor: M.akcent }]}>

@@ -21,7 +21,7 @@ import { BoiskoGrafika, BOISKO_PROPORCJA, naObraz, skalaPerspektywy } from "./Bo
 import { SIATKA, SLOT, nazwaUstawienia, opisUstawienia, siatkaAktualna, ustawSlot, usunFormacje, walidujSiatke, wczytajFormacje, zapiszFormacje } from "../engine/taktyka";
 import { PYTANIE_AWARYJNY } from "../engine/poprawkiGracza/bramkarz";
 import { uklad } from "./ds/responsywnosc";
-import { potwierdz } from "./okna"; // potwierdzenia w stylu gry
+import { potwierdz, zapytaj } from "./okna"; // potwierdzenia w stylu gry
 
 type Cel = string | "lawka" | null; // id slotu siatki / ławka
 interface Drag { id: string; from: number | null }
@@ -72,9 +72,7 @@ function Edytor({ s, onClose, odswiez }: { s: StanGry; onClose: () => void; odsw
   const wybierzFormacje = (nazwa: string) => { setWybrany(null); po(wczytajFormacje(s, nazwa)); };
   const zapiszPodNazwa = () => {
     const dom = `Moja ${ksztalt}`;
-    const n = Platform.OS === "web" && typeof window !== "undefined" ? window.prompt("Nazwa formacji (zapis w karierze):", dom) : dom;
-    if (!n || !n.trim()) return;
-    po(zapiszFormacje(s, n));
+    zapytaj("Nazwa formacji (zapis w karierze):", dom, (n) => { if (n.trim()) po(zapiszFormacje(s, n.trim())); }, "Zapisz", "Własna formacja");
   };
   const usun = (nazwa: string) => {
     potwierdz(`Usunąć formację „${nazwa.replace(/^★ /, "")}”?`, () => { usunFormacje(s, nazwa); po(null); }, "Usuń");

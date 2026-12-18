@@ -2031,13 +2031,11 @@ function sekcja219Obudowa() {
     "dzień: „Dalej / Do meczu / Na żywo / Trening na żywo” w panelu dnia (PanelDnia) jak na pulpicie menedżera — bez osobnego paska dnia");
   // okna gry zamiast systemowych
   const ui = [...pliki(path.join(GRA, "src/ui")), path.join(GRA, "App.tsx")].filter((f) => /\.tsx?$/.test(f));
-  const sys = ui.filter((f) => { const k = fs.readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, ""); return /\bwindow\.(alert|confirm)\s*\(|\bAlert\.alert\s*\(|(^|[^.\w])alert\s*\(/m.test(k); }).map((f) => path.relative(GRA, f));
-  // ekrany negocjacji umów są w pracy osobno — ich komunikaty i tak trafiają do okna gry (OknaGry przejmuje window.alert)
-  const wyjatki = ["src/ui/NegocjacjePanel.tsx", "src/ui/KontraktTrenera.tsx", "src/ui/ProfilZawodnika.tsx"];
-  const zle = sys.filter((f) => !wyjatki.includes(f));
-  ok(!zle.length, `brak systemowych okienek (alert / confirm / Alert.alert) w src/ui i App.tsx${zle.length ? `: ${zle.join(", ")}` : ""}`);
+  const sys = ui.filter((f) => { const k = fs.readFileSync(f, "utf8").replace(/^\s*\/\/.*$/gm, ""); return /\bwindow\.(alert|confirm|prompt)\s*\(|\bAlert\.alert\s*\(|(^|[^.\w])alert\s*\(/m.test(k); }).map((f) => path.relative(GRA, f));
+  const zle = sys; // bez wyjątków — także negocjacje umów, kontrakt trenera, numer na koszulce i nazwa formacji (okno z polem: zapytaj)
+  ok(!zle.length, `brak systemowych okienek (alert / confirm / prompt / Alert.alert) w src/ui i App.tsx${zle.length ? `: ${zle.join(", ")}` : ""}`);
   const ok2 = czytaj("src/ui/okna.tsx");
-  ok(/export function OknaGry/.test(ok2) && /window\.alert = /.test(ok2) && /<OknaGry \/>/.test(app) && !/window\.(alert|confirm)\(/.test(ok2.replace(/window\.alert = /, "")), "okna gry: komunikat i potwierdzenie w stylu gry (OknaGry w App.tsx), window.alert przekierowany do okna gry");
+  ok(/export function OknaGry/.test(ok2) && /window\.alert = /.test(ok2) && /<OknaGry \/>/.test(app) && /export const zapytaj/.test(ok2) && !/window\.(alert|confirm)\(/.test(ok2.replace(/window\.alert = /, "")), "okna gry: komunikat i potwierdzenie w stylu gry (OknaGry w App.tsx), window.alert przekierowany do okna gry");
 }
 
 async function sekcja218Plynnosc() {
