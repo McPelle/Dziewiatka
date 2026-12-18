@@ -37,6 +37,7 @@ import { tekstZainteresowania, tekstLicytacji, tekstPrzecieku, tekstWyjazdu } fr
 import { scenariuszPrezentacji, wiadomoscPrezentacji } from "../../src/engine/prezentacja";
 import { rng } from "../../src/engine/generatorWydarzen/los";
 import { zl } from "../../src/engine/losuj";
+import { zlMies } from "../../src/engine/przepisyKadrowe/pensje";
 
 const argv = process.argv.slice(2);
 const arg = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
@@ -348,7 +349,7 @@ function rozmowyKontraktowe(tryb: "menedżer" | "zawodnik", sezony: number) {
       const d: DaneKontraktu = { z, klub: k, stary: st, kwota, prog: kwota + r.int(1, 50) * 1000, pensja, lata, premia: r.int(0, 30) * 100, klauzula: r.szansa(0.3) ? kwota * 3 : undefined, runda: r.int(1, 3), rundyMax: 3, typUmowy: r.wybierz(["kontrakt zawodowy", "zawodnik kontraktowy"]), warunki: `${zl(pensja)}/kol., ${lata} sez.`, doRoku: sezon + lata, procPensji: r.wybierz([50, 75, 100]), ods: r.szansa(0.3) ? 15 : undefined, konkurent: r.wybierz(kluby).nazwa, powod: r.wybierz(["porozumienie klubów", "ekwiwalent zapłacony", "zawodnik bez umowy"]), agent, mowiAgent: !!agent, proc: r.int(2, 5), licencja: r.szansa(0.7), dni: r.int(3, 28), kolejki: r.int(2, 10), raport: `Ocena sztabu: ${r.int(30, 70)}.`, wynik: `nakaz zapłaty ${zl(kwota)}`, sygn: `sygn. IRS ${r.int(100, 999)}/${sezon % 100}`, oplata: r.wybierz([100, 200, 500]) };
       if (i < NA_SEZON.neg) {
         const sc = SCENY_NEG[i % SCENY_NEG.length];
-        const fakt: Partial<Record<ScenaKontraktu, string>> = { klubKontraKwota: zl(d.prog!), klubOdrzucaKwote: zl(d.prog!), klubSprzedaje: zl(kwota), klubDoplaca: zl(d.prog!), klubySieDogadaly: zl(kwota), zawodnikKontra: zl(pensja) };
+        const fakt: Partial<Record<ScenaKontraktu, string>> = { klubKontraKwota: zl(d.prog!), klubOdrzucaKwote: zl(d.prog!), klubSprzedaje: zl(kwota), klubDoplaca: zl(d.prog!), klubySieDogadaly: zl(kwota), zawodnikKontra: zlMies(s, pensja, k.poziom) }; // punkt 43 (#19): pensje w rozmowach w zł/mies.
         dodaj(systemSceny(sc, !!d.mowiAgent && ["zadania", "zawodnikAkceptuje", "zawodnikKontra", "zawodnikZrywa", "odrzucam", "zgadzamSie"].includes(sc)), rozmowaKontraktowa(s, sc, d), fakt[sc] ? [fakt[sc]!] : []);
       }
       if (i < NA_SEZON.agent && kz) { const sc = SCENY_AGENT[i % SCENY_AGENT.length]; dodaj("agent", rozmowaKontraktowa(s, sc, { ...d, agent: agent ?? "Jan Kowal" })); }

@@ -202,13 +202,24 @@ naglowek("#161 licencje trenerów akademii");
   sprawdz(!!ak && ak.trenerzy.length === 6, "Ekstraklasa: koordynator + 5 trenerów");
   sprawdz(ak.trenerzy.every((t) => typeof t.dna === "number" && t.imie && t.nazwisko), "każdy trener ma DNA, imię i nazwisko");
   sprawdz(new Set(ak.trenerzy.map((t) => t.dna)).size === ak.trenerzy.length, "DNA trenerów unikalne");
+  // stan wyjściowy niezależny od losowania świata: wszyscy z wymaganą licencją, tylko trener U-19 bez uprawnień
+  const WYM = { koordynator: "UEFA Elite Youth A", U19: "UEFA Elite Youth A", U17: "UEFA Elite Youth A", U15: "UEFA A", U13: "UEFA C", U10: "UEFA C" } as const;
+  for (const t of ak.trenerzy) { t.licencja = WYM[t.rola]; t.kurs = undefined; t.zwloka = 0; }
   ak.trenerzy.find((t) => t.rola === "U19")!.licencja = "UEFA B";
   const n = s.ligi[0].terminarz.length;
   const moj = s.kluby[s.mojKlub]; const kasa0 = moj.kasa;
   const teksty: string[] = [];
-  for (let r = 1; r < Math.min(n, 20); r++) teksty.push(...tydzienL2R(s, r, n));
+  const koord = ak.trenerzy.find((t) => t.rola === "koordynator")!, u19 = ak.trenerzy.find((t) => t.rola === "U19")!;
+  teksty.push(...tydzienL2R(s, 1, n));
+  sprawdz(stanL2R(s).decyzje.some((x) => x.kod === "licencjaAkademii" && String(x.dane.tid) === u19.id), "decyzja: trener bez wymaganej licencji");
+  // łatka 1.19 (N14): koordynator z licencją wpisany do protokołu = brak kary — do sprawdzenia kar koordynator bez uprawnień
+  const licKoord = koord.licencja; koord.licencja = "UEFA B";
+  for (let r = 2; r < Math.min(n, 20); r++) teksty.push(...tydzienL2R(s, r, n));
+  koord.licencja = licKoord;
+  // świeża decyzja o trenerze U-19 (poprzednia minęła, a dyrektor zapisał go na kurs — łowca N30)
+  stanL2R(s).decyzje = []; u19.kurs = undefined; u19.zwloka = 0;
+  tydzienL2R(s, 1, n);
   const d = stanL2R(s).decyzje.find((x) => x.kod === "licencjaAkademii");
-  sprawdz(!!d, "decyzja: trener bez wymaganej licencji");
   sprawdz(ak.naruszenia >= 1 && moj.kasa < kasa0, `kary za mecze CLJ bez licencjonowanego trenera (naruszeń: ${ak.naruszenia})`);
   sprawdz(!(ak.naruszenia >= 3) || teksty.some((t) => /walkower/.test(t)), "od trzeciego naruszenia — walkower");
   for (const t of teksty) bezZrodel(t, "akademia");
