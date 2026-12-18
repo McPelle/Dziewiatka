@@ -8,7 +8,7 @@
 //  2. Po odmontowaniu sceny (zwolnijWidok → renderer.dispose) pętla dalej biegła, a `currentProgram` był już pusty —
 //     „TypeError: Cannot read properties of undefined (reading 'isReady')” z setTimeout (Stadion3DWidok, Trofea3D, Mecz3D).
 //
-// Tu: bez rozszerzenia kończymy od razu (shadery skompilują się przy pierwszym rysowaniu, jak bez compileAsync), z rozszerzeniem
+// Tu: bez rozszerzenia łączymy programy po jednym w osobnych zadaniach (2.1.8; wcześniej kończyliśmy od razu i całe łączenie szło w pierwszym rysowaniu), z rozszerzeniem
 // sprawdzamy co klatkę z limitem czasu, przerywamy po anulowaniu, utracie kontekstu i zwolnieniu renderera; brak programu
 // = gotowe (materiał zwolniony). Żadna ścieżka nie rzuca wyjątku.
 //
@@ -35,9 +35,20 @@ export function kompilujWTle(renderer: THREE.WebGLRenderer, scena: THREE.Object3
   try { gl = renderer.getContext(); rownolegle = renderer.extensions.has("KHR_parallel_shader_compile"); } catch { /* jak bez rozszerzenia */ }
   return new Promise<boolean>((gotowe) => {
     if (!rownolegle || !gl) {
-      // bez rozszerzenia nie da się zapytać o stan bez blokowania — oddajemy klatkę i startujemy (łączenie przy pierwszym rysowaniu)
+      // bez rozszerzenia nie da się zapytać o stan bez blokowania. 2.1.8: łączymy programy PO JEDNYM, każdy w osobnym zadaniu
+      // (getUniforms wymusza sprawdzenie łączenia) — wcześniej wszystkie łączyły się przy pierwszym rysowaniu w JEDNYM zadaniu
+      // (postać 3D: ~14 ciężkich shaderów = 4 s zacięcia na programowym WebGL / słabym telefonie); teraz najdłuższy krok = jeden shader
       diag.bezRozszerzenia++;
-      setTimeout(() => gotowe(!anul()), 16);
+      const kolejka = [...materialy];
+      const krok = () => {
+        if (anul()) { diag.anulowane++; gotowe(false); return; }
+        try { if (gl?.isContextLost()) { gotowe(false); return; } } catch { gotowe(false); return; }
+        const m = kolejka.shift();
+        if (!m) { gotowe(!anul()); return; }
+        try { (renderer.properties.get(m) as { currentProgram?: { getUniforms?: () => unknown } } | undefined)?.currentProgram?.getUniforms?.(); } catch { /* błąd shadera pokaże render */ }
+        setTimeout(krok, 0);
+      };
+      setTimeout(krok, 0);
       return;
     }
     const t0 = Date.now(); diag.wToku++;

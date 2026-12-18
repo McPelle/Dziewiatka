@@ -35,3 +35,10 @@ function plot(gl: WebGLRenderingContext | WebGL2RenderingContext, limitMs: numbe
     setTimeout(sprawdz, 0); // stan płotu odświeża się dopiero po oddaniu wątku (WebGL2)
   });
 }
+
+/** 2.1.8: czy GPU wykonuje teraz pracę obrazów (portret, herb, zdjęcie drużyny — od wysłania renderu do płotu). Sceny na ekranie
+ *  (pasek nagłówka) nie wysyłają wtedy nowych klatek: kompozytor czekałby na odczyt ich płótna za całą pracą portretu (zacięcie
+ *  przy wejściu w Skład/Klub, programowy WebGL i słabe telefony). */
+export const gpuObrazowZajete = (): boolean => wToku.size > 0;
+/** Spełnia się, gdy GPU skończy bieżącą pracę obrazów (od razu, gdy wolne). */
+export async function poPracyObrazow(): Promise<void> { while (wToku.size) await Promise.all([...wToku]); }

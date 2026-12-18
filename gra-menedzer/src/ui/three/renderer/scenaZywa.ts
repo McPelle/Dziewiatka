@@ -13,6 +13,7 @@
 import type * as THREE from "three";
 import { utworzRenderer, type OpcjeRenderera, type UchwytRenderera } from "./utworzRenderer";
 import { odczytajKadr, zapiszKadrSceny } from "../../leniwe/kadrTla";
+import { kompilujWTle } from "../../stabilnosc/kompilacja";
 
 export interface OpcjeScenyZywej extends Omit<OpcjeRenderera, "naZmianePlotna"> {
   /** klucz kadru (kluczKadruSceny) — prerender sceny; brak = bez prerenderu */
@@ -94,6 +95,7 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
   let klatki = 0, zapisany = !o.kadr, ostRys = 0, t1 = 0, proby = 0, ostProba = 0;
   const progKadru = o.czasKadru ?? 2500;
   const renderer = zywyRenderer(u);
+  const gotoweSceny = new WeakSet<object>(), wToku = new WeakSet<object>();
   const sz: ScenaZywa = {
     u, renderer, plotno: () => u.domElement, bateria: oszczedzanieBaterii, widoczna,
     czyRysowac(teraz: number) {
@@ -103,6 +105,17 @@ export async function uruchomScene(host: HTMLElement, o: OpcjeScenyZywej): Promi
     },
     klatka(scena, kamera) {
       if (zwolniona) return;
+      // 2.1.8: pierwsza klatka sceny WebGL dopiero po łączeniu shaderów rozłożonym na krótkie zadania (kompilujWTle) — wcześniej
+      // wszystkie programy sceny łączyły się w pierwszym renderze w JEDNYM zadaniu (menu: ~1,6 s zacięcia na słabym telefonie);
+      // do tego czasu w ramce widać prerender (kadr) albo tło ramki
+      if (u.tryb === "webgl" && !gotoweSceny.has(scena)) {
+        if (!wToku.has(scena)) {
+          wToku.add(scena);
+          const koniec = () => { wToku.delete(scena); gotoweSceny.add(scena); };
+          kompilujWTle(u.renderer as THREE.WebGLRenderer, scena, kamera, () => zwolniona).then(koniec, koniec);
+        }
+        return;
+      }
       u.render(scena, kamera); sz.poKlatce();
     },
     poKlatce() {

@@ -123,6 +123,10 @@
 //     generatorów (ubiór, nogi, korki, akcesoria, postura); getry 3 rodzaje + migracja starych zapisów; podtrzymanie ochraniaczy
 //     zawsze jednym pasem na nogę; „🎒 Losuj sprzęt” zmienia tylko pola „Sprzęt”; szablony wyglądu; ten sam wybór w karierze
 //     menedżera, zawodnika i w meczu (jeden rejestr wyglądu, jeden odczyt — wygladOsoby.wyborSprzetu).
+// 51. Wydanie 2.1.8 — płynność („218Plynnosc”): bez sekundowych zacięć przy wejściu w ekrany (bramka ekranów: zadania ≤ 1,5 s,
+//     iPhone ×2 i Android ×4 CPU): łączenie shaderów po jednym w osobnych zadaniach (stabilnosc/kompilacja), sceny żywe rysują
+//     pierwszą klatkę po kompilacji w tle, pasek nagłówka nie rysuje w trakcie pracy GPU portretów/herbów, stałe materiały
+//     herbów-odznak, portrety bez kompilacji całej sceny w tle; bramka scen liczy konteksty WebGL żywe naraz.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -1982,6 +1986,26 @@ async function sekcjaP21KreatorSprzet() {
   ok(kopie.length === 0, `wybór sprzętu czytany w jednym miejscu (wygladOsoby.wyborSprzetu)${kopie.length ? ": " + kopie.map((f) => path.basename(f)).join(", ") : ""}`);
 }
 
+// ——— 51. wydanie 2.1.8: płynność — jedna ścieżka kompilacji shaderów i pracy GPU dla wszystkich scen i trybów ———
+async function sekcja218Plynnosc() {
+  console.log("\n51. Wydanie 2.1.8 — płynność: shadery łączone po jednym, sceny po kompilacji w tle, pasek bez klatek w trakcie pracy GPU obrazów");
+  const kom = czytaj("src/ui/stabilnosc/kompilacja.ts"), zyw = czytaj("src/ui/three/renderer/scenaZywa.ts"), nag = czytaj("src/ui/tlo3d/ScenaNaglowka.tsx");
+  const gpu = czytaj("src/ui/obraz3d/gpu.ts"), prz = czytaj("src/ui/obraz3d/przedmiot.ts"), tw = czytaj("src/ui/three/twarz3d.ts"), sc = czytaj("scripts/studio-meczu/sceny.mjs");
+  ok(/currentProgram\?\.getUniforms\?\.\(\)/.test(kom) && /setTimeout\(krok, 0\)/.test(kom) && !/setTimeout\(\(\) => gotowe\(!anul\(\)\), 16\)/.test(kom),
+    "kompilacja w tle bez KHR_parallel_shader_compile: programy łączone po jednym, każdy w osobnym zadaniu (nie wszystkie w pierwszym renderze)");
+  ok(/kompilujWTle\(u\.renderer/.test(zyw) && /gotoweSceny\.has\(scena\)/.test(zyw) && /u\.tryb === "webgl"/.test(zyw),
+    "sceny żywe (menu, biuro, stadion, szatnia, konferencje…): pierwsza klatka WebGL dopiero po kompilacji w tle — jedna ścieżka dla wszystkich scen");
+  ok(/export const gpuObrazowZajete/.test(gpu) && /export async function poPracyObrazow/.test(gpu) && /poPracyObrazow\(\)\.then/.test(nag) && /gpuObrazowZajete\(\)\) return/.test(nag),
+    "pasek nagłówka kariery: nowa scena i kolejne klatki dopiero po pracy GPU portretów/herbów (bez czekania kompozytora za portretem)");
+  ok(/matyHerbu/.test(prz) && /zlozHerb\(daneHerbu\)/.test(prz) && /scena\.remove\(herb\)/.test(prz),
+    "herby-odznaki 3D: stałe materiały na kontekst (shader kompilowany raz, nie przy każdym herbie)");
+  ok(!/function rozgrzej\(/.test(tw) && /await chwilaBezczynnosci\(\d+\)[^\n]*zbuduj\(\)/.test(tw), "portrety 3D: bez kompilacji całej sceny twarzy w tle (shadery tylko potrzebne, przy pierwszym portrecie)");
+  ok(/maxZywe/.test(sc) && /zywe/.test(sc), "bramka scen: limit kontekstów WebGL żywych naraz i utworzonych");
+  // bez obejść: żadna scena nie woła dawnego compileAsync z pominięciem zabezpieczenia ani renderer.compile całej sceny w pętli klatki
+  const obejscia = pliki(path.join(GRA, "src/ui")).filter((f) => /\.tsx?$/.test(f) && /requestAnimationFrame[\s\S]{0,400}\.compile\(scena/.test(fs.readFileSync(f, "utf8")));
+  ok(obejscia.length === 0, `kompilacja całej sceny nie w pętli klatek${obejscia.length ? ": " + obejscia.map((f) => path.basename(f)).join(", ") : ""}`);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1990,7 +2014,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

@@ -1,7 +1,7 @@
 // Scena 3D w pasku nagłówka kariery: JEDEN renderer (WebGPU/WebGL z fabryki) na całą karierę (zostaje między zakładkami), scena zmieniana
 // z zakładką (scenyNaglowka.ts) z krótkim przenikaniem CSS. Wydajność:
 //  • 20 kl./s przez 3 s po zmianie sceny (najazd kamery), potem 8 kl./s (flaga, dryf kamery); tryb lekki: jedna klatka na zmianę,
-//  • pauza w tle, przy przewijaniu list (zdarzenie scroll) i gdy pasek jest poza ekranem,
+//  • pauza w tle, przy przewijaniu list (zdarzenie scroll), gdy pasek jest poza ekranem i w trakcie pracy GPU portretów/herbów (2.1.8),
 //  • stara scena zwalniana od razu (geometrie, materiały, tekstury), utrata kontekstu → pasek bez sceny (gradient jak dawniej).
 // Ładowane leniwie (three.js w osobnym kawałku) — w App przez leniwy().
 import { useEffect, useRef, useState } from "react";
@@ -14,6 +14,7 @@ import { KOLOR_STREFY, strefaMiejsca } from "../WierszTabeli";
 import { tabelaLigi } from "../../engine/swiat";
 import type { StanGry } from "../../engine/types";
 import { lekkaGrafika } from "../leniwe/grafika";
+import { gpuObrazowZajete, poPracyObrazow } from "../obraz3d/gpu";
 import { poraDnia } from "../menu/poraDnia";
 import { utworzRenderer } from "../three/renderer/utworzRenderer";
 import { zwolnijScene } from "../three/sprzatanie";
@@ -62,7 +63,10 @@ export function ScenaNaglowka({ s, zakladka }: { s: StanGry; zakladka: string })
           if (!zyje) return;
           const stara = scena; scena = null; if (stara) zwolnijScene(stara.scena);
           try { scena = zbudujScene(nid, dane(sRef.current, nid)); } catch { scena = null; return; }
-          od = t; klatka(); plotno().style.opacity = "1";
+          // 2.1.8: pierwsza klatka nowej sceny dopiero po pracy GPU portretów/herbów (inaczej odczyt płótna przez kompozytor czeka
+          // za nią — sekundowe zacięcie przy wejściu w Skład/Klub); do tego czasu pasek pokazuje gradient (płótno przezroczyste)
+          const sc = scena;
+          poPracyObrazow().then(() => { if (!zyje || scena !== sc) return; od = t; klatka(); plotno().style.opacity = "1"; });
         }, scena ? 200 : 0);
       };
       silnik.current = { ustaw };
@@ -72,7 +76,7 @@ export function ScenaNaglowka({ s, zakladka }: { s: StanGry; zakladka: string })
       const petla = (n: number) => {
         raf = requestAnimationFrame(petla);
         const dt = Math.min(0.1, (n - ost) / 1000); ost = n;
-        if (lekka || !scena || document.hidden || n - przew < 300) return;
+        if (lekka || !scena || document.hidden || n - przew < 300 || gpuObrazowZajete()) return; // 2.1.8: bez klatek w trakcie pracy GPU obrazów
         t += dt;
         const krok = t - od < 3 ? 1000 / 20 : 1000 / 8;
         if (n - ostKl < krok) return; ostKl = n; klatka();
