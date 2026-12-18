@@ -229,7 +229,7 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
     }
     const cam = new THREE.PerspectiveCamera(48, W() / H(), 0.1, 60);
     // P9: bez EffectComposer (RenderPass + OutputPass = to samo co renderer z tone mappingiem) — scena może iść przez WebGPU
-    if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
+    if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena, { twarze: true }); } // P16: twarze z mimiką także w trybie lekkim
     let t = 0, ost = performance.now(), raf = 0, emo = 0;
     const camPoz = new THREE.Vector3(0, 2.6, 4.2), camCel = new THREE.Vector3(0, 1, -1.2), tmpV = new THREE.Vector3();
     const petla = () => {

@@ -17,10 +17,33 @@ import * as THREE from "three";
 
 export type PolitykaWebGPU = "port" | "ukryj" | "uprosc";
 
-/** Rodzaje z portem TSL w portyTSL.ts (do oceny zgodności bez ładowania three/webgpu — trzymać w zgodzie z rejestrem PORTY). */
-export const PORTY_ZNANE = new Set<string>(["niebo"]);
+const PUSTY_OBC = THREE.Material.prototype.onBeforeCompile;
+const maWlasnyShader = (m: THREE.Material) => typeof m.onBeforeCompile === "function" && m.onBeforeCompile !== PUSTY_OBC;
 
-export interface PozycjaZgodnosci { obiekt: string; material: string; powod: "glsl" | "onBeforeCompile"; polityka?: PolitykaWebGPU }
+/** Rodzaje z portem TSL w portyTSL.ts (do oceny zgodności bez ładowania three/webgpu — trzymać w zgodzie z rejestrem PORTY). */
+export const PORTY_ZNANE = new Set<string>(["niebo", "twarz", "skora", "mankiet", "stroj", "getry", "skarpety", "buty", "tkanina"]);
+
+// ——— P16: porty postaci (portyPostaci.ts). Materiał postaci niesie rodzaj portu w `userData.tsl` (napis — przeżywa clone()),
+// a dane (te same obiekty uniformów co w GLSL) w słabej mapie obok materiału. Klon bez danych dostaje sam materiał węzłowy.
+const DANE_TSL = new WeakMap<THREE.Material, unknown>();
+/** Oznacza materiał postaci portem TSL (jedna linia w module postaci). */
+export function oznaczTSL<M extends THREE.Material>(m: M, rodzaj: string, dane?: unknown): M {
+  m.userData.tsl = rodzaj; if (dane !== undefined) DANE_TSL.set(m, dane); return m;
+}
+export const daneTSL = (m: THREE.Material): unknown => DANE_TSL.get(m);
+/** Dodatki GLSL bez portu doklejane łańcuchem do materiałów z portem (zdjęcie twarzy, naszywki na rękawach, nagolenniki) —
+ *  materiał zostaje przy WebGL (scena przechodzi na WebGL), żeby nie zgubić ich w obrazie. */
+const BEZ_PORTU = ["foto", "rekawy", "getryU"];
+/** Port postaci jest ważny: ma dane (klon z cudzym shaderem — np. tatuaże — ich nie ma) i nie ma dodatku bez portu. */
+export const portTSLWazny = (m: THREE.Material): boolean =>
+  (m.userData.tsl === "tkanina" || m.userData.tsl === "skarpety" || DANE_TSL.has(m)) && !BEZ_PORTU.some((k) => m.userData[k]);
+/** Dodatek dokładany łańcuchem onBeforeCompile (fałdy tkaniny, bielizna, akcesoria): materiał bez własnego shadera dostaje port
+ *  „tkanina” (WebGPU bez dodatku). Wołać PRZED doklejeniem. Materiał z shaderem bez portu zostaje bez zmian (scena → WebGL). */
+export function dodatekTSL(m: THREE.Material): void { if (!m.userData.tsl && !maWlasnyShader(m)) m.userData.tsl = "tkanina"; }
+/** Istotny shader dokładany łańcuchem do materiału bez jego portu (np. rękawy wzoru, warstwy ubioru): zdejmuje port „tkanina”. */
+export function zdejmijDodatekTSL(m: THREE.Material): void { if (m.userData.tsl === "tkanina") delete m.userData.tsl; }
+
+export interface PozycjaZgodnosci { obiekt: string; material: string; powod: "glsl" | "onBeforeCompile"; polityka?: PolitykaWebGPU; /** diagnostyka: nazwa materiału, klucze userData i część modelu */ opis?: string }
 export interface RaportZgodnosci {
   /** materiały zgodne bez zmian (zwykłe + węzłowe) */
   zgodne: number;
@@ -31,8 +54,6 @@ export interface RaportZgodnosci {
   zgodna: boolean;
 }
 
-const PUSTY_OBC = THREE.Material.prototype.onBeforeCompile;
-const maWlasnyShader = (m: THREE.Material) => typeof m.onBeforeCompile === "function" && m.onBeforeCompile !== PUSTY_OBC;
 
 /** Polityka materiału (deklaracja autora modułu). */
 export const politykaMaterialu = (m: THREE.Material): PolitykaWebGPU | undefined => {
@@ -56,11 +77,13 @@ export function ocenZgodnosc(scena: THREE.Object3D, maPort: (rodzaj: string) => 
       if ((m as unknown as { isNodeMaterial?: boolean }).isNodeMaterial) { r.zgodne++; continue; }
       const glsl = !!(m as THREE.ShaderMaterial).isShaderMaterial, obc = maWlasnyShader(m);
       if (!glsl && !obc) { r.zgodne++; continue; }
+      const tsl = m.userData?.tsl; // P16: port postaci
+      if (typeof tsl === "string" && !glsl && maPort(tsl) && portTSLWazny(m)) { r.porty++; continue; }
       const pol = politykaMaterialu(m);
       if (pol === "port" && maPort(String(m.userData?.portTSL?.rodzaj ?? ""))) { r.porty++; continue; }
       if (pol === "ukryj") { r.ukryte++; continue; }
       if (pol === "uprosc" && !glsl) { r.uproszczone++; continue; }
-      r.blokujace.push({ obiekt: o.name || o.type, material: m.type, powod: glsl ? "glsl" : "onBeforeCompile", polityka: pol });
+      r.blokujace.push({ obiekt: o.name || o.type, material: m.type, powod: glsl ? "glsl" : "onBeforeCompile", polityka: pol, opis: `${m.name}|${o.userData?.czesc ?? ""}|${Object.keys(m.userData ?? {}).join(",")}` });
     }
   });
   r.zgodna = r.blokujace.length === 0;

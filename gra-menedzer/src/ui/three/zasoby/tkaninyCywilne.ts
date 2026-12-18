@@ -99,6 +99,10 @@ export function nalozTkanineCywilna(m: THREE.Material | undefined | null, r: Tka
 
 /** Faktura powierzchni (tkanina, drewno, tynk) — `powt` powtórzeń kafla na ściance bryły (UV 0..1). Tylko MeshStandardMaterial. */
 export function nalozFakture(m: THREE.Material | undefined | null, r: Faktura, powt?: number): void {
+  if (m instanceof THREE.MeshLambertMaterial && !(m.userData as { tkaninaC?: string }).tkaninaC) { // P16: tryb lekki — tylko mapa normalnych (połowa siły)
+    const t = tekstury(r, powt); if (!t) return;
+    m.normalMap = t.n; m.normalScale = new THREE.Vector2(SILA[r] * 0.5, SILA[r] * 0.5); (m.userData as { tkaninaC?: string }).tkaninaC = r; m.needsUpdate = true; return;
+  }
   if (!(m instanceof THREE.MeshStandardMaterial) || (m.userData as { tkaninaC?: string }).tkaninaC) return;
   const t = tekstury(r, powt); if (!t) return;
   m.normalMap = t.n; m.normalScale = new THREE.Vector2(SILA[r], SILA[r]);

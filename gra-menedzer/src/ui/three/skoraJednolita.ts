@@ -10,6 +10,7 @@
 //    łydka lśniła inaczej niż udo).
 // Wywołanie: ujednolicSkore(korzeń postaci) — po nałożeniu twarzy (twarzModelu.ustawTwarz) i w zawodnik3d (także bez twarzy).
 import * as THREE from "three";
+import { daneTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16
 
 /** Szorstkość skóry (materiał „Skora”, przedramiona, dłonie, łydka nad getrem). */
 export const SZORSTKOSC_SKORY = 0.75;
@@ -47,6 +48,8 @@ const doklejone = new WeakSet<THREE.Material>();
 export function doklejSkore(m: THREE.Material, st: StanSkory): void {
   if (doklejone.has(m) || (m as THREE.MeshStandardMaterial).userData?.twarz) return; // materiał twarzy ma funkcję w swoim shaderze
   doklejone.add(m);
+  { const t = m.userData.tsl, d = daneTSL(m) as { jas?: unknown } | undefined; // P16: port WebGPU
+    if (t === "mankiet" && d) d.jas = st.jas; else if (!t || t === "tkanina" || t === "skora") oznaczTSL(m, "skora", { jas: st.jas }); }
   const poprz = m.onBeforeCompile.bind(m), klucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     poprz(sh, r);

@@ -307,7 +307,7 @@ function MojZawodnik({ s }: { s: StanGry }) {
       <View style={[st.karta, { flexDirection: "row", gap: 14, alignItems: "center" }]}>
         <TwarzZawodnika s={s} z={z} rozmiar={96} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={{ color: K.tekst, ...rozmiarWLiniach(`${p.imie} ${p.nazwisko}${p.numer ? `  #${p.numer}` : ""}`, szerNazwyProfilu(uk), 20, 12), fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={3}>{p.imie} {p.nazwisko}{p.numer ? <Text style={{ color: K.akcent }}>  #{p.numer}</Text> : null}</Text>
+          <Text style={{ color: K.tekst, ...rozmiarWLiniach(`${p.imie} ${p.nazwisko}${p.numer ? `  #${p.numer}` : ""}`, szerNazwyProfilu(uk), 20, 12), fontWeight: "900", fontFamily: CZCIONKA }} numberOfLines={2} ellipsizeMode="tail">{p.imie} {p.nazwisko}{p.numer ? <Text style={{ color: K.akcent }}>  #{p.numer}</Text> : null}</Text>
           <Text style={st.maly} numberOfLines={2}>{p.pozycja} · {p.wiek} l. · noga {p.noga}</Text>
           {/* łatka 1.14: na wąskim ekranie (390 px) data urodzenia przechodzi do drugiego wiersza w całości, nie jest ucinana */}
           <Text style={st.maly} numberOfLines={2}>{p.wzrost ?? "—"} cm{p.waga ? ` · ${p.waga} kg` : ""} · {`ur. ${p.dataUr}`}</Text>
@@ -509,7 +509,8 @@ function WierszMeczu({ s, m, onPress }: { s: StanGry; m: MeczZawodnika; onPress?
 // z perspektywy zawodnika; pod nim domyślne zajęcia dodatkowe ———
 function KalendarzZawodnika({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () => void; zawodnik: PerspektywaZawodnika }) {
   return (
-    <>
+    // P16: na tablecie / komputerze dwie kolumny (dzień i baraże | okres i zajęcia), na telefonie jedna
+    <KolumnyUkladu maks={2}>
       {s.koniecSezonu ? (
         <View style={st.karta}>
           <Text style={[st.tekst, { fontWeight: "900" }]}>🏁 Koniec sezonu {s.sezon}/{String((s.sezon + 1) % 100).padStart(2, "0")}</Text>
@@ -522,7 +523,7 @@ function KalendarzZawodnika({ s, odswiez, zawodnik }: { s: StanGry; odswiez: () 
       <Sekcja tytul="Zajęcia dodatkowe (domyślne)" ikona="🏋">
         <PlanZajec s={s} odswiez={odswiez} iso={null} />
       </Sekcja>
-    </>
+    </KolumnyUkladu>
   );
 }
 

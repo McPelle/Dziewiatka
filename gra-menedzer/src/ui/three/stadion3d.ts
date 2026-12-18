@@ -886,7 +886,7 @@ export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: 
 }
 
 /** Zamiana ciężkich materiałów (PBR) na lekkie (Lambert) — błyskawiczne przygotowanie grafiki na telefonach. */
-export function uproscMaterialy(obj: THREE.Object3D) {
+export function uproscMaterialy(obj: THREE.Object3D, opcje: { twarze?: boolean } = {}) {
   const cache = new Map<THREE.Material, THREE.Material>();
   obj.traverse((o) => {
     const mesh = o as THREE.Mesh; const m = mesh.material as THREE.Material | THREE.Material[] | undefined;
@@ -895,7 +895,8 @@ export function uproscMaterialy(obj: THREE.Object3D) {
     if (!n) {
       n = new THREE.MeshLambertMaterial({ color: m.color, vertexColors: m.vertexColors, map: m.map, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, side: m.side, emissive: m.emissive, emissiveIntensity: m.emissiveIntensity, emissiveMap: m.emissiveMap, depthWrite: m.depthWrite });
       // trybuny: rzędy krzesełek / beton / blacha nakładane w shaderze działają i w Lambercie — bez tego na telefonie trybuna była gładkim szarym klockiem
-      if (m.userData.shaderDlaLamberta) { n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = () => m.customProgramCacheKey() + "-lambert"; }
+      // P16: sceny rozmów (opcje.twarze) — twarz z DNA zostaje w Lambercie (oczy, brwi, mruganie, wnętrze ust; mimika z morfów) — uproszczona mimika trybu lekkiego
+      if (m.userData.shaderDlaLamberta || (opcje.twarze && m.userData.twarz && !m.userData.foto)) { n.onBeforeCompile = m.onBeforeCompile; n.customProgramCacheKey = () => m.customProgramCacheKey() + "-lambert"; }
       cache.set(m, n);
     }
     mesh.material = n;
