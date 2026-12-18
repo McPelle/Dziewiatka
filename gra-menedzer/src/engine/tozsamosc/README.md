@@ -13,7 +13,7 @@ profesjonalista → cichy — wtedy mnożniki cech nie są dublowane).
 
 | system | lider | cichy | porywczy | showman |
 |---|---|---|---|---|
-| kartki (silnik meczu `mecz.ts`, mnożnik szansy) | ×0,97 | ×0,85 | ×1,30 | ×1,02 |
+| kartki (silnik meczu `mecz.ts`, mnożnik szansy) | ×1 | ×0,88 | ×1,25 | ×1 |
 | osobowość rozmówcy (ton rozmów, konferencji, wywiadów) | ego +, gadatliwość +, profesjonalizm + | temperament −, gadatliwość − | temperament +0,25 | ego +, gadatliwość +, humor + |
 | ocena kapitańska (`kapitanowie`) | +10 | +2 | −6 | −1 |
 | relacje w szatni (para) | +3 | cichy+cichy +3 | porywczy+porywczy −5 | showman+cichy −3 |

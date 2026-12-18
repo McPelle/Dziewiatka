@@ -61,7 +61,7 @@ export function tozsamoscPelna(z: ZTozs): Required<Pick<TozsamoscZawodnika, "cha
 // ——— wpływ na systemy gry (model; opis i widełki: README.md) ———
 
 /** Mnożnik szansy na kartkę w silniku meczu (średnio ≈ 1 w populacji z DNA). */
-export const KARTKI_CHARAKTERU: Record<CharakterZawodnika, number> = { lider: 0.97, cichy: 0.85, porywczy: 1.3, showman: 1.02 };
+export const KARTKI_CHARAKTERU: Record<CharakterZawodnika, number> = { lider: 1, cichy: 0.88, porywczy: 1.25, showman: 1 };
 /** Przesunięcia osobowości rozmówcy (generatorRozmow/osobowosc): temperament, ego, gadatliwość, profesjonalizm, humor. */
 export const OSOBOWOSC_CHARAKTERU: Record<CharakterZawodnika, { temperament: number; ego: number; gadatliwosc: number; profesjonalizm: number; humor: number }> = {
   lider: { temperament: 0, ego: 0.08, gadatliwosc: 0.12, profesjonalizm: 0.1, humor: 0.03 },
