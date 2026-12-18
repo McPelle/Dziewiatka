@@ -19,6 +19,7 @@ import { malujProjekt, projektZOpcji } from "./wzorStroju";
 import { startujScene } from "./renderer/scenaZywa";
 import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
 import { lekkaGrafika } from "../leniwe/grafika";
+import { utworzHerb3D } from "./herb3d";
 
 export type KolorMedalu = "złote" | "srebrne" | "brązowe";
 const KOLOR_MEDALU: Record<KolorMedalu, number> = { "złote": 0xd4af37, "srebrne": 0xc0c0c8, "brązowe": 0xb07040 };
@@ -88,6 +89,9 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
     bg.font = "bold 46px Arial"; bg.fillText(`${liga} · ${s.sezon}/${String((s.sezon + 1) % 100).padStart(2, "0")}`.slice(0, 48), 512, 222);
     const bt = new THREE.CanvasTexture(bc); bt.colorSpace = THREE.SRGBColorSpace;
     const baner = new THREE.Mesh(new THREE.PlaneGeometry(8, 2), new THREE.MeshLambertMaterial({ map: bt })); baner.position.set(0, 2.9, -2.2); scena.add(baner);
+    // P18: herb mistrza jako metalowa bryła 3D po obu stronach banera (herb3d.ts — ten sam herb co w UI; jedna bryła w pamięci)
+    const metalHerbu = kolor === "złote" ? "zloty" : "srebrny";
+    const herby3d = [-1, 1].map((sx) => { const h = utworzHerb3D(scena, { klub }, { rozmiar: 1.5, wariant: metalHerbu, obrot: 0.5 * sx }); h.grupa.position.set(sx * 4.75, 2.9, -2.1); return h; });
     // projekt kompletu (Studio strojów 3D) + sponsorzy klubu
     const sponsorzy = sponsorzyStroju(s, klub);
     let projekt: ProjektTekstura | undefined;
@@ -162,6 +166,7 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
         ogienT -= dt; if (ogienT <= 0) { ogienT = 0.6 + Math.random() * 1.4; ogien.intensity = 90; ogien.color.setHSL(Math.random(), 0.8, 0.6); ogien.position.set((Math.random() - 0.5) * 16, 7 + Math.random() * 4, -10); }
       }
       ogien.intensity *= 0.9;
+      for (const h of herby3d) h.klatka(dt);
       fleszT -= dt; if (fleszT <= 0) { fleszT = 0.15 + Math.random() * (t > T_PUCHAR ? 0.35 : 1.2); flesz.intensity = 16; flesz.position.set((Math.random() - 0.5) * 7, 1.4 + Math.random(), 4 + Math.random() * 2); }
       flesz.intensity *= 0.8;
       // kamera: najazd na szereg w czasie dekoracji, potem zbliżenie na kapitana i powolny objazd
@@ -174,7 +179,7 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); for (const h of herby3d) h.zwolnij(); sz.zwolnij(scena); };
     }, () => setBrak3D(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [klub.id, model, kolor]);

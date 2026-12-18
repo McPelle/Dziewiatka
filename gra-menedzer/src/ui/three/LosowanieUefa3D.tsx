@@ -15,8 +15,9 @@ import { K, st } from "../styl";
 import { startujScene } from "./renderer/scenaZywa";
 import { kluczKadruSceny } from "../leniwe/kadrTla";
 import { lekkaGrafika } from "../leniwe/grafika";
+import { podgrzejHerby3D, utworzHerb3D, type Herb3D } from "./herb3d";
 
-export interface OdslonaLosowania { koszyk: number; tekst: string; nasz?: boolean; pl?: boolean }
+export interface OdslonaLosowania { koszyk: number; tekst: string; nasz?: boolean; pl?: boolean; /** P18: wylosowane kluby — herby 3D przy ekranie */ herby?: { nazwa: string; kraj?: string }[] }
 export interface LosowanieUefa3DProps { rozg: "LM" | "LE" | "LK"; miejsce: "Monako" | "Nyon"; tytul: string; odslony: OdslonaLosowania[]; koszyki: number; rok: number }
 
 const BARWY: Record<LosowanieUefa3DProps["rozg"], { tlo: string; akcent: string; swiatlo: number }> = {
@@ -80,6 +81,15 @@ export function LosowanieUefa3D(p: LosowanieUefa3DProps) {
     rysujEkran(eg, p, 0); const et = new THREE.CanvasTexture(ec); et.colorSpace = THREE.SRGBColorSpace;
     const ekran = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.5), new THREE.MeshBasicMaterial({ map: et })); ekran.position.set(0, 3.1, -2.7); scena.add(ekran);
     const poswiata = new THREE.PointLight(b.swiatlo, 8, 12); poswiata.position.set(0, 3, -1.8); scena.add(poswiata);
+    // P18: herby wylosowanych klubów jako srebrne bryły 3D przed ekranem (herb3d.ts — ten sam herb co w UI, kluby polskie i obce);
+    // bryły przygotowane zawczasu (podgrzejHerby3D), na ekranie zawsze ostatnia odsłona
+    void podgrzejHerby3D(p.odslony.flatMap((o) => o.herby ?? []).slice(0, 16).map((h) => ({ nazwa: h.nazwa, kraj: h.kraj })));
+    let herby3d: Herb3D[] = [];
+    const pokazHerby = (o?: OdslonaLosowania) => {
+      for (const h of herby3d) h.zwolnij();
+      const lista = (o?.herby ?? []).slice(0, 2);
+      herby3d = lista.map((x, k) => { const h = utworzHerb3D(scena, { nazwa: x.nazwa, kraj: x.kraj }, { rozmiar: lista.length > 1 ? 1.05 : 1.35, wariant: "srebrny", obrot: 0.7 }); h.grupa.position.set(lista.length > 1 ? 2.45 + k * 1.3 : 3.05, 3.0, -2.35); return h; });
+    };
     // misy z kulami (po jednej na koszyk) na postumentach
     const nMis = Math.max(1, Math.min(6, p.koszyki));
     const szklo = new THREE.MeshStandardMaterial({ color: 0xe8f0ff, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
@@ -127,7 +137,8 @@ export function LosowanieUefa3D(p: LosowanieUefa3DProps) {
       else if (trwa && f > 0.42) gest(ambasador, 0, [0.2, 0.1, 1]);
       const otw = trwa ? Math.max(0, Math.min(1, (f - 0.68) / 0.12)) : 0;
       gora.position.y = otw * 0.05; dol.position.y = -otw * 0.05; kartka.visible = otw > 0.6; kartka.position.y = 0;
-      if (trwa && f > 0.82 && pokazane < i + 1) { pokazane = i + 1; rysujEkran(eg, p, pokazane); et.needsUpdate = true; setIle(pokazane); poswiata.intensity = o?.nasz ? 40 : 22; }
+      if (trwa && f > 0.82 && pokazane < i + 1) { pokazane = i + 1; rysujEkran(eg, p, pokazane); et.needsUpdate = true; setIle(pokazane); poswiata.intensity = o?.nasz ? 40 : 22; pokazHerby(o); }
+      for (const h of herby3d) h.klatka(dt);
       if (!trwa && t > 0 && pokazane < p.odslony.length) { pokazane = p.odslony.length; rysujEkran(eg, p, pokazane); et.needsUpdate = true; setIle(pokazane); }
       poswiata.intensity += (8 - poswiata.intensity) * dt * 1.5;
       // prowadząca mówi przy każdej odsłonie, dyrektor czyta z tabletu
@@ -145,7 +156,7 @@ export function LosowanieUefa3D(p: LosowanieUefa3DProps) {
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); for (const h of herby3d) h.zwolnij(); sz.zwolnij(scena); };
     }, () => setBrak3D(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model]);

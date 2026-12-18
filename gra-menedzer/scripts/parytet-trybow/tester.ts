@@ -1705,6 +1705,41 @@ async function sekcjaP17Swiat() {
     "nowaGra i rozpocznijKariere to opakowania generatorów etapów (jeden kod, nie dwa)");
 }
 
+// ——— 47. paczka P18: herb 3D — jedna bryła herbu z tej samej funkcji co herb UI, dla klubów i kadr, w obu trybach ———
+async function sekcjaP18Herb3d() {
+  console.log("47. Paczka P18 — herb 3D (three/herb3d.ts): obraz z tej samej funkcji co herb UI (kluczHerbu / herbDlaNazwy / herbFederacji), kluby i kadry, menedżer = kariera zawodnika");
+  await import("../herby-brakujace/png");
+  const { zrodloHerbu3D } = await import("../../src/ui/three/herb3dObraz");
+  const { kluczHerbu } = await import("../../src/ui/herbKlucz");
+  const { herbDlaNazwy } = await import("../../src/ui/herbZNazwy");
+  const { wczytajHerbyFederacji, herbFederacji } = await import("../../src/ui/reprezentacje/herbFederacji");
+  const m = swiatMenedzera(), z = swiatZawodnika();
+  // kluby świata gry: plik herbu dokładnie tam, gdzie <Herb> (kluczHerbu), w pozostałych — emblemat gry
+  const kluby = Object.values(m.kluby);
+  const zle = kluby.filter((k) => { const r = zrodloHerbu3D({ klub: k }); const kl = kluczHerbu(k); return k.herbWlasny ? r.typ !== "zasob" : kl ? r.klucz !== `plik:${kl}` : r.typ !== "emblemat"; });
+  ok(zle.length === 0, `herb 3D klubu = herb UI (kluczHerbu) dla ${kluby.length} klubów świata${zle.length ? ": " + zle.slice(0, 5).map((k) => k.nazwa).join(", ") : ""}`);
+  // klub po nazwie (transfery, puchary, kadry rywali): ten sam wybór co <HerbKlubuNazwa> (herbDlaNazwy)
+  const nazwy = ["Lech Poznań", "Jagiellonia Białystok", "Legia Warszawa", "Real Madryt", "FC Barcelona", "Bayern Monachium", "Juventus", "KS Zorza Wólka Mała"];
+  const zgodne = nazwy.every((n) => { const h = herbDlaNazwy(m, n), r = zrodloHerbu3D({ nazwa: n, s: m }); return h.typ === "plik" ? r.klucz === `plik:${h.klucz}` || r.typ === "zasob" : h.typ === "klub" ? r.typ === "zasob" || r.typ === "emblemat" : h.typ === "bez" ? r.typ === "brak" : r.typ === "emblemat"; });
+  ok(zgodne, "herb 3D po nazwie = <HerbKlubuNazwa> (herbDlaNazwy): pliki, kluby świata, emblematy, brak klubu");
+  ok(zrodloHerbu3D({ nazwa: "Real Madryt", kraj: "ESP" }).typ === "zasob" && zrodloHerbu3D({ nazwa: "Lech Poznań" }).typ === "zasob", "Real Madryt i Lech Poznań — oryginalne herby (plik), nie emblemat");
+  const sig = (s: StanGry) => JSON.stringify([...nazwy.map((n) => zrodloHerbu3D({ nazwa: n, s }).klucz), ...Object.values(s.kluby).filter((k) => m.kluby[k.id]).slice(0, 80).map((k) => zrodloHerbu3D({ klub: k }).klucz)]);
+  ok(sig(m) === sig(z), "kariera menedżera i kariera zawodnika: te same herby 3D (te same klucze źródeł)");
+  // reprezentacje: prawdziwy herb federacji (jak <EmblematFederacji>), bez pliku — rysunek gry (SVG)
+  await wczytajHerbyFederacji();
+  const pol = zrodloHerbu3D({ federacja: "POL" }), brak = zrodloHerbu3D({ federacja: "XXQ", barwy: ["#123456", "#ffffff"] });
+  ok(!!herbFederacji("POL") && pol.typ === "zasob" && pol.klucz === "fed:POL" && brak.typ === "svg", "kadry: herb federacji z herbFederacji (Polska — oryginał), federacja bez pliku — emblemat SVG gry");
+  // jeden projekt emblematu zastępczego (UI i 3D), jeden silnik bryły, zgodność WebGPU, bez nowego renderera i bez medalionu
+  const h3 = czytaj("src/ui/three/herb3d.ts"), ob = czytaj("src/ui/three/herb3dObraz.ts"), gen = czytaj("src/ui/HerbGen.tsx");
+  ok(/projektHerbuGen\(/.test(gen) && /projektHerbuGen\(/.test(ob) && !/function hasz|function monogram/.test(gen), "emblemat zastępczy: jeden projekt (herbGenProjekt.ts) dla <HerbGenerowany> i herbu 3D");
+  ok(!/onBeforeCompile|ShaderMaterial|new THREE\.WebGLRenderer|WebGPURenderer|getContext\("webgl/.test((h3 + ob).replace(/\/\/.*$/gm, "")), "herb 3D: materiały standardowe (WebGL i WebGPU), bez własnego renderera i kontekstu");
+  ok(!/CylinderGeometry|CircleGeometry|RingGeometry|BoxGeometry/.test(h3.replace(/\/\/.*$/gm, "")) && /ExtrudeGeometry/.test(h3), "herb 3D to bryła samego herbu z konturu alfy (ExtrudeGeometry) — bez medalionu/tarczy pod herbem (herb-tlo)");
+  const sceny = ["src/ui/three/Prezentacja3D.tsx", "src/ui/three/CeremoniaMistrzostwa3D.tsx", "src/ui/three/LosowanieUefa3D.tsx"];
+  ok(sceny.every((f) => { const t = czytaj(f); return /utworzHerb3D\(/.test(t) && /\.zwolnij\(\)/.test(t); }), "sceny prezentacji, ceremonii mistrzostwa i losowania UEFA: herb 3D z jednego modułu (z zwolnieniem)");
+  const kopie = [...pliki(path.join(GRA, "src/ui")), ...pliki(path.join(GRA, "src/engine"))].filter((f) => !/herb3d(Obraz)?\.ts$/.test(f) && /ExtrudeGeometry/.test(fs.readFileSync(f, "utf8")) && /herb/i.test(path.basename(f)));
+  ok(kopie.length === 0, `brak drugiego silnika bryły herbu${kopie.length ? ": " + kopie.map((f) => path.basename(f)).join(", ") : ""}`);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1713,7 +1748,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

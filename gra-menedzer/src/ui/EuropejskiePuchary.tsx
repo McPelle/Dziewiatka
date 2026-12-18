@@ -211,18 +211,19 @@ function Strzelcy({ sz, r }: { sz: SezonUefa; r: Rozg }) {
 /** Kolejne odsłony losowania do sceny 3D: faza ligowa — nasza kula i rywale z koszyków (dobiera ich program UEFA), pary — polskie najpierw. */
 function odslony(sz: SezonUefa, r: Rozg, e: Etap, moj?: string): { lista: OdslonaLosowania[]; koszyki: number } {
   const st0 = sz.rozg[r]; const n = (k: string) => sz.uczestnicy[k]?.nazwa ?? k; const pl = (k: string) => k.startsWith("pl:");
+  const hb = (...ks: string[]) => ks.map((k) => ({ nazwa: n(k), ...(sz.uczestnicy[k]?.kraj ? { kraj: sz.uczestnicy[k].kraj } : {}) })); // P18: herby 3D w studiu losowania
   if (e === "LP" && st0.koszyki?.length) {
     const kosz = (k: string) => (st0.koszyki!.findIndex((x) => x.includes(k)) + 1) || 1;
     const nasi = moj && st0.wejscia.LP?.includes(moj) ? moj : st0.koszyki.flat().find(pl);
-    const lista: OdslonaLosowania[] = st0.koszyki[0].filter((k) => k !== nasi).slice(0, 3).map((k) => ({ koszyk: 1, tekst: `${n(k)} (${sz.uczestnicy[k]?.kraj ?? ""})`, pl: pl(k) }));
+    const lista: OdslonaLosowania[] = st0.koszyki[0].filter((k) => k !== nasi).slice(0, 3).map((k) => ({ koszyk: 1, tekst: `${n(k)} (${sz.uczestnicy[k]?.kraj ?? ""})`, pl: pl(k), herby: hb(k) }));
     if (nasi) {
-      lista.push({ koszyk: kosz(nasi), tekst: `${n(nasi)} — kula wylosowana, program dobiera rywali`, nasz: nasi === moj, pl: true });
-      for (const k of rywaleLP(sz, r, nasi).sort((a, b) => kosz(a) - kosz(b))) lista.push({ koszyk: kosz(k), tekst: `${n(nasi)} ⟷ ${n(k)} (${sz.uczestnicy[k]?.kraj ?? ""})`, nasz: nasi === moj, pl: true });
+      lista.push({ koszyk: kosz(nasi), tekst: `${n(nasi)} — kula wylosowana, program dobiera rywali`, nasz: nasi === moj, pl: true, herby: hb(nasi) });
+      for (const k of rywaleLP(sz, r, nasi).sort((a, b) => kosz(a) - kosz(b))) lista.push({ koszyk: kosz(k), tekst: `${n(nasi)} ⟷ ${n(k)} (${sz.uczestnicy[k]?.kraj ?? ""})`, nasz: nasi === moj, pl: true, herby: hb(nasi, k) });
     }
     return { lista, koszyki: st0.koszyki.length };
   }
   const pary = [...(st0.pary[e] ?? [])].sort((a, b) => Number(pl(b.a) || pl(b.b)) - Number(pl(a.a) || pl(a.b))).slice(0, 12);
-  return { lista: pary.map((p) => ({ koszyk: 1, tekst: `${n(p.a)} — ${n(p.b)}`, nasz: !!moj && (p.a === moj || p.b === moj), pl: pl(p.a) || pl(p.b) })), koszyki: 1 };
+  return { lista: pary.map((p) => ({ koszyk: 1, tekst: `${n(p.a)} — ${n(p.b)}`, nasz: !!moj && (p.a === moj || p.b === moj), pl: pl(p.a) || pl(p.b), herby: hb(p.a, p.b) })), koszyki: 1 };
 }
 function Losowania({ sz, r, moj }: { sz: SezonUefa; r: Rozg; moj?: string }) {
   const st0 = sz.rozg[r];
