@@ -951,20 +951,6 @@ function planuj() { if (zaplanowane || pracuje || !kolejka.length) return; zapla
 // P19: obieg kolejki jest asynchroniczny — render jednego portretu, oddanie wątku do czasu, aż GPU skończy (płot), dopiero odczyt.
 // W czasie odczytu nikt inny nie rysuje na silniku (pracuje / zajety): narzędzia (glowa3dWidok, portret3dTeraz) czekają.
 let pracuje = false, zajety: Promise<void> | null = null;
-const rozgrzane = new WeakSet<THREE.WebGLRenderer>();
-/** Nowy silnik (budowany w bezczynności — ekran zdążył się narysować, do tego czasu UI pokazuje portret z puli): shadery
- *  kompilowane równolegle (compileAsync) zamiast w pierwszym renderze (getProgramInfoLog czekał tam na kompilację). */
-async function rozgrzej(s: Silnik): Promise<void> {
-  if (rozgrzane.has(s.renderer)) return;
-  rozgrzane.add(s.renderer);
-  const widoczne = new Map<THREE.Object3D, boolean>();
-  const pokaz = (o: THREE.Object3D) => { widoczne.set(o, o.visible); o.visible = true; };
-  s.okulary.forEach(pokaz); s.kolczyki.forEach(pokaz); pokaz(s.kok); pokaz(s.kosz.mesh);
-  const tlo = s.scena.getObjectByName("tlo"); if (tlo) pokaz(tlo);
-  const wl = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)), s.matWlosy); wl.frustumCulled = false; s.scena.add(wl);
-  try { if (s.renderer.compileAsync) await s.renderer.compileAsync(s.scena, s.kamera); } catch { /* skompiluje się przy renderze */ }
-  finally { s.scena.remove(wl); wl.geometry.dispose(); for (const [o, v] of widoczne) o.visible = v; }
-}
 async function petla() {
   zaplanowane = false;
   if (wstrzymanoRecznie) { setTimeout(planuj, 800); return; }
@@ -975,7 +961,7 @@ async function petla() {
   try {
     const czas = { ms: 0 }; // tylko praca w wątku (render + odczyt), bez czekania na GPU
     while (kolejka.length && czas.ms < (wolno ? 1 : 12)) {
-      if (!silnik && texA?.image && texB?.image) { await chwilaBezczynnosci(1500); const s0 = silnik ?? zbuduj(); if (!s0) break; if (!rozgrzane.has(s0.renderer)) await rozgrzej(s0); continue; }
+      if (!silnik && texA?.image && texB?.image) { await chwilaBezczynnosci(1500); const s0 = silnik ?? zbuduj(); if (!s0) break; continue; } // 2.1.8: bez rozgrzej() — kompilacja całej sceny w tle (sekundy GPU) trafiała na wejście w Skład/Klub; shadery kompilują się przy pierwszym portrecie, tylko potrzebne (jak 2.1.7)
       const z = kolejka.shift()!;
       let wynik: string | null = null; try { wynik = await renderujBezBlokady(z.o, (z.proby ?? 0) >= 2, czas); } catch { wynik = null; }
       if (wynik) { zapamietaj(z.k, wynik); void idbZapisz(z.k, wynik); z.ok(wynik); continue; }
