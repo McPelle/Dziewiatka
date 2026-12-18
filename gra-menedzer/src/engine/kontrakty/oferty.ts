@@ -28,6 +28,7 @@ import { NAZWA_TYPU, ekwiwalentDla, kontraktTypSilnika, maksLat, moznaZarejestro
 import { ocenaZadanKlubu, warunkiKlubu, koniecKontraktu } from "./warunki";
 import { wplywAgenta, mandatAgenta } from "./agent";
 import { wplywDoPortfela } from "./portfel";
+import { opisZapisow, ustawZapisy } from "./zapisy";
 import { poZmianieKlubu } from "./haki";
 import { rozmowaKontraktowa, type DaneKontraktu, type ScenaKontraktu } from "../generatorRozmow/kontrakty";
 import { tekstRozmowy } from "../generatorRozmow/rejestr";
@@ -51,9 +52,10 @@ const otwarte = (s: StanGry, zid: string) => ofertyZawodnika(s, zid, false);
 const wToku = (s: StanGry, zid: string) => otwarte(s, zid).find((o) => W_TOKU.has(o.etap));
 
 function opisWarunkow(s: StanGry, w: WarunkiOferty, typ: TypKontraktu, poziom?: number): string {
-  if (typ === "amator") return `status amatora (deklaracja gry na ${odm(w.lata, "sezon", "sezony", "sezonów")}, zwrot kosztów)`;
+  const zp = opisZapisow(w); const zps = zp.length ? `; ${zp.join(", ")}` : ""; // 2.1.9: zapisy umowy
+  if (typ === "amator") return `status amatora (deklaracja gry na ${odm(w.lata, "sezon", "sezony", "sezonów")}, zwrot kosztów)${zps}`;
   const b = [w.bonusGol ? `${zl(w.bonusGol)} za gola` : "", w.bonusMecz ? `${zl(w.bonusMecz)} za mecz` : "", w.klauzula ? `odstępne ${zl(w.klauzula)}` : "", w.udzial ? `${w.udzial}% następnego transferu dla Ciebie` : ""].filter(Boolean);
-  return `${zlMies(s, w.pensja, poziom)}, ${odm(w.lata, "sezon", "sezony", "sezonów")}, premia za podpis ${zl(w.premia)}${b.length ? `, ${b.join(", ")}` : ""}, rola: ${ROLA_NAZWA[w.rola]}`;
+  return `${zlMies(s, w.pensja, poziom)}, ${odm(w.lata, "sezon", "sezony", "sezonów")}, premia za podpis ${zl(w.premia)}${b.length ? `, ${b.join(", ")}` : ""}, rola: ${ROLA_NAZWA[w.rola]}${zps}`;
 }
 export const opisOfertyWarunkow = (s: StanGry, o: OfertaZawodnika) => opisWarunkow(s, o.warunki, o.kontrakt, s.kluby[o.klubId]?.poziom);
 
@@ -352,6 +354,7 @@ export function zastosujKontrakt(s: StanGry, z: Zawodnik, typ: TypKontraktu, w: 
   z.bonusy = typ === "amator" ? undefined : { gol: w.bonusGol, mecz: w.bonusMecz };
   if (typ === "zawodowy" && w.klauzula > 0) z.klauzula = w.klauzula; else delete z.klauzula;
   if (typ !== "amator" && (w.udzial ?? 0) > 0) z.udzialTransferu = w.udzial; else delete z.udzialTransferu;
+  ustawZapisy(s, z, w, klub.id); // 2.1.9: zapisy umowy (hala i plaża, premie, spadek, świadczenia, szkoła) — ta sama funkcja co u menedżera
   if (w.premia > 0) { klub.kasa -= w.premia; wplywDoPortfela(s, z.id, w.premia, "Premia za podpis"); }
   const m = mandatAgenta(s, z);
   if (m && typ !== "amator") { const p = prowizjaAgentaDla(m.agent, z.pensja, w.lata, z); if (p > 0) { klub.kasa -= p; out.push(`prowizja agenta ${zl(p)} (płaci klub)`); } }

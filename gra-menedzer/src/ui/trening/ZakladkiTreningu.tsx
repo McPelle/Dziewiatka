@@ -1,6 +1,7 @@
 // Centrum treningowe — rozbudowa: plan tygodnia (jednostki dni, szablony, auto-plan, mezocykl, prewencja, psycholog,
 // otwarty trening), monitoring obciążeń (ACWR, wellness, sen, wykresy), raporty asystenta, indywidualizacja (plany na
 // umiejętność, mentorzy) i podgląd zawodnika, metodyka szkolenia młodzieży PZPN.
+import { ovrTxt } from "../format";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry, Zawodnik } from "../../engine/types";
@@ -368,7 +369,7 @@ export function PodgladTreningowy({ s, id, onClose, odswiez, otworzProfil }: { s
               <TwarzZawodnika s={s} z={z} rozmiar={52} />
               <View style={{ flex: 1 }}>
                 <Text style={st.tytul} numberOfLines={1}>{z.imie} {z.nazwisko}</Text>
-                <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR {Math.round(z.umiej)} / pot. {Math.round(z.potencjal)}{e ? ` · ${e.kat.toLowerCase()}` : ""}</Text>
+                <Text style={st.maly}>{z.poz} · {z.wiek} l. · OVR {ovrTxt(z.umiej)} / pot. {ovrTxt(z.potencjal)}{e ? ` · ${e.kat.toLowerCase()}` : ""}</Text>
               </View>
             </View>
             {r ? (

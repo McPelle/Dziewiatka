@@ -3,6 +3,7 @@
 // najbliższego slotu siatki FM, zamiana miejscami, WŁASNE FORMACJE (dowolny slot siatki, nazwa wynikowego ustawienia,
 // zapis pod nazwą) i oznaczenie gry poza nominalną pozycją (kolor, ikonka i spadek OVR).
 // Dotknięcia też działają: dotknij zawodnika → dotknij miejsca (slot, wolne pole siatki albo kartę na ławce).
+import { ovrInt } from "./format";
 import { useMemo, useRef, useState } from "react";
 import { Animated, Modal, PanResponder, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import type { GestureResponderEvent, PanResponderGestureState } from "react-native";
@@ -325,7 +326,7 @@ export function KartaBoisko({ s, z, slot, etykieta, w, podswietl, wybrany, onPre
       </View>
       {poza ? (
         <View style={{ marginTop: 1, backgroundColor: "rgba(0,0,0,0.72)", borderRadius: 5, paddingHorizontal: 3, minWidth: w * 0.9, alignItems: "center" }}>
-          <Text numberOfLines={1} style={{ color: d < 0.8 ? "#ff6470" : "#ff9f43", fontSize: 8.5, fontWeight: "900", fontFamily: CZCIONKA }}>⚠{etykieta} −{Math.round(z.umiej - ovr)}</Text>
+          <Text numberOfLines={1} style={{ color: d < 0.8 ? "#ff6470" : "#ff9f43", fontSize: 8.5, fontWeight: "900", fontFamily: CZCIONKA }}>⚠{etykieta} −{ovrInt(z.umiej) - ovrInt(ovr)}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -337,7 +338,7 @@ const KOLOR_OCENY_MECZU = (o: number) => (o >= 8.5 ? "#2fe0c8" : o >= 7.5 ? "#3f
 function KartaLawka({ s, z, wybrany, onPress }: { s: StanGry; z: Zawodnik; wybrany: boolean; onPress?: () => void }) {
   const niedost = z.kontuzja > 0 || z.zawieszenie > 0;
   const poz = z.pozS ? SKROT_POZ[z.pozS] : z.poz;
-  const ovr = Math.round(z.umiej);
+  const ovr = ovrInt(z.umiej);
   return (
     <Pressable onPress={onPress} accessibilityLabel={`${z.nazwisko} (ławka)`} style={{ width: 64, borderRadius: 10, borderWidth: wybrany ? 2 : 1, borderColor: wybrany ? M.akcent : "rgba(255,255,255,0.16)", overflow: "hidden", backgroundColor: "#101b2a", opacity: niedost ? 0.55 : 1, ...web({ backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 50%, rgba(0,0,0,0.2) 100%)" }) }}>
       <View style={{ height: 40, alignItems: "center", justifyContent: "flex-end", overflow: "hidden" }}>

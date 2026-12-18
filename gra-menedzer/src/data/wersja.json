@@ -28,7 +28,14 @@
     "Przycisk „🎒 Losuj sprzęt” losuje tylko sprzęt, a „💾 Zapisz jako szablon” zapamiętuje do 5 Twoich wyglądów — w karierze zawodnika i menedżera ten sam wybór daje ten sam wygląd w meczu.",
     "Zgodnie z przepisami opaski i taśma mają zawsze kolor tej części getra, na której leżą.",
     "Płynniej na słabszych telefonach: wejście w Skład i Klub bez kilkusekundowego zacięcia, a menu i sceny 3D przygotowują grafikę po kawałku, zamiast zatrzymywać grę.",
-    "Herby 3D na odznakach ładują się szybciej, a pasek u góry kariery nie przycina, gdy w tle powstają portrety."
+    "Herby 3D na odznakach ładują się szybciej, a pasek u góry kariery nie przycina, gdy w tle powstają portrety.",
+    "Skaner twarzy na iPhonie działa: po „Zrób selfie” albo „Wybierz zdjęcie” zdjęcie wraca do gry (także w aplikacji z ekranu głównego). To samo przy wgrywaniu herbu i zdjęć.",
+    "OVR wszędzie liczony tak samo jak na karcie zawodnika (24,7 to 24) — belka kariery i karta pokazują tę samą liczbę.",
+    "Profil zawodnika liczy też mecze, gole i asysty w lidze juniorów w tym sezonie (koniec z „Mecze 0” po 12 meczach w U-17).",
+    "Umowy mają zapis o hali i plaży (gra dozwolona, za zgodą klubu albo zakaz) — ustalasz go w negocjacjach jako menedżer i jako zawodnik; przy zakazie zawodnik może poprosić o aneks.",
+    "Każda zgoda albo odmowa na halę i plażę ma skutki: zawodnik, któremu na tym zależy, traci po odmowie morale i zaufanie do trenera.",
+    "Nowe zapisy w umowach: premia za awans, za utrzymanie, za liczbę występów, premia lojalnościowa, niższa pensja po spadku, odejście po spadku bez odstępnego, mieszkanie, samochód, praca u sponsora i umowa szkoleniowa dla juniorów.",
+    "Premie z umów klub wypłaca po sezonie, a świadczenia są kosztem klubu co kolejkę — w obu karierach tak samo."
   ],
   "historia": [
     {

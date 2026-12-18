@@ -68,6 +68,7 @@ export function SkanerTwarzy(p: PropsSkanera) {
       setEtap({ t: "blad", tekst: `Skaner nie zadziałał na tym urządzeniu (${String((e as Error)?.message ?? e).slice(0, 80)}). Wygląd ustawisz suwakami jak dotąd.` });
     }
   };
+  // wybierzPlik MUSI być wołany przed pierwszym await (gest użytkownika — iOS Safari inaczej nie otworzy aparatu/galerii)
   const wybierz = async (rodzaj: "przod" | "bok", aparat: boolean) => {
     const f = await wybierzPlik(aparat); if (!f) return;
     try {

@@ -26,7 +26,8 @@ export interface OsobaFP {
   kadry: PowolanieFP[];
   rating: Record<Dyscyplina, number>;     // ocena „halowa/plażowa” (0–100) — podstawa powołań
   turnieje: { d: number; nazwa: string; miejsce: number; dysc: Dyscyplina }[];
-  zrobione?: string[];                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
+  zrobione?: string[];
+  aneks?: number;                         // 2.1.9: sezon ostatniej prośby o aneks (hala i plaża) — raz na sezon                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
 }
 export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[] }
 export interface LigaFP {
@@ -37,4 +38,4 @@ export interface LigaFP {
   wyniki: (MeczFP[] | null)[];
   final?: { opis: string; miejsca: string[] };
 }
-export interface StanFP { v: 1; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[] }
+export interface StanFP { v: 1; ostatniDzien?: string; osoby: Record<string, OsobaFP>; ligi: Record<string, LigaFP>; wnioski: { zid: string; dysc: Dyscyplina; d: number }[]; /** 2.1.9: prośby o aneks (zakaz → za zgodą) do decyzji menedżera */ aneksy?: { zid: string; d: number }[] }

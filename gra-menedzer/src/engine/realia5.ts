@@ -556,7 +556,7 @@ export function tydzienListy2j(s: StanGry, r: number, n: number): string[] {
     if (ost.wynik === "spadek" && !s.sponsoring) { const kw = Math.round((k.poziom <= 3 ? 150000 : k.poziom <= 5 ? 15000 : 2500) / 100) * 100; k.kasa -= kw; out.push(`📉 Klauzula ligowa w umowie sponsorskiej: po spadku sponsor główny obniża kwotę na sezon o ${zl(kw)}.`); }
     // #126 Premie za awans zapisane w kontraktach — wypłata po sezonie (zawodowcy i półprofesjonaliści).
     if (ost.wynik === "awans" || ost.wynik === "mistrz") {
-      const upr = kadra.filter((x) => x.kontraktTyp !== "amator");
+      const upr = kadra.filter((x) => x.kontraktTyp !== "amator" && !x.zapisy); // 2.1.9: umowy z zapisami — premia za awans wg zapisu (kontrakty/zapisy.ts)
       const kw = upr.reduce((a, x) => a + Math.round(x.pensja * 3), 0);
       if (kw > 0) { k.kasa -= kw; for (const x of upr) x.morale = Math.min(100, x.morale + 4); out.push(`💰 Premie za awans zapisane w kontraktach (${upr.length} zawodników, równowartość 3 pensji): ${zl(kw)}.`); }
       else if (kadra.length) { const kw2 = Math.min(kadra.length, 20) * 150; k.kasa -= kw2; out.push(`🍺 Amatorzy nie mają premii w umowach — zarząd ufundował wyjazd integracyjny za awans (${zl(kw2)}).`); }

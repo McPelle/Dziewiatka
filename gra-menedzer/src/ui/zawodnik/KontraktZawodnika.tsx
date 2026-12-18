@@ -1,6 +1,7 @@
 // Zakładka „Kontrakt” kariery zawodnika (łatka 2.0.2): umowa, portfel, agent, oferty klubów (negocjacje: pensja, długość,
 // odstępne, premie za gole i mecze, udział w następnym transferze), spory przed izbą, zasady. Logika wyłącznie we wspólnym
 // engine/kontrakty (te same reguły co u menedżera); giełda plotek i prezentacja po transferze — te same komponenty co u menedżera.
+import { EdytorZapisow, KartaZapisow } from "../umowa/ZapisyUmowy";
 import { zlMies, naMiesiac, zMiesiecznej } from "../../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
@@ -20,6 +21,8 @@ import { K, st, CZCIONKA } from "../styl";
 import { KolumnyUkladu } from "../ds/uklad";
 
 const KOLOR_ETAPU: Record<string, string> = { nowa: "#ffce47", negocjacje: "#9db0c6", test: "#9db0c6", zgodaKlubu: "#9db0c6", medyczne: "#9db0c6", czekaNaOkno: "#9db0c6", zrealizowana: "#3fd47f", odrzucona: "#ff6470", wygasla: "#ff9f43" };
+
+const WierszZapisu = ({ etyk, wart, kolor }: { etyk: string; wart: string; kolor?: string }) => <WierszDanych etyk={etyk} wart={wart} kolor={kolor} />;
 
 function Pole({ etyk, wart, na, maks }: { etyk: string; wart: number; na: (v: number) => void; maks?: number }) {
   return (
@@ -45,6 +48,7 @@ function Negocjacje({ s, o, z, odswiez }: { s: StanGry; o: OfertaZawodnika; z: R
         {!amator ? <Pole etyk="Premia za mecz (zł)" wart={w.bonusMecz} na={ustaw("bonusMecz")} /> : null}
         {o.kontrakt === "zawodowy" ? <Pole etyk="Odstępne (zł, 0 = bez)" wart={w.klauzula} na={ustaw("klauzula")} /> : null}
         {!amator ? <Pole etyk="Udział w następnym transferze (%)" wart={w.udzial ?? 0} na={ustaw("udzial")} maks={20} /> : null}
+        <EdytorZapisow s={s} w={w} setW={setW} poziom={s.kluby[o.klubId]?.poziom ?? 5} wiek={z.wiek} amator={amator} />
       </View>
       <Pressable onPress={() => { const b = negocjujOferte(s, o.id, w); komunikat(b ?? "Żądania wysłane — odpowiedź klubu w ciągu 1–2 dni."); odswiez(); }} accessibilityRole="button" style={[st.przyciskMaly, { alignItems: "center" }]}>
         <Text style={st.przyciskMalyTekst}>Wyślij żądania</Text>
@@ -97,6 +101,7 @@ export function KontraktZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => v
         {z.bonusy && (z.bonusy.gol || z.bonusy.mecz) ? <WierszDanych etyk="Premie" wart={`gol ${zl(z.bonusy.gol)} · mecz ${zl(z.bonusy.mecz)}`} /> : null}
         {z.klauzula ? <WierszDanych etyk="Odstępne" wart={zl(z.klauzula)} /> : null}
         {z.udzialTransferu ? <WierszDanych etyk="Udział w transferze" wart={`${z.udzialTransferu}%`} /> : null}
+        <KartaZapisow s={s} z={z} gracz odswiez={odswiez} Wiersz={WierszZapisu} />
         {z.macierzysty ? <WierszDanych etyk="Wypożyczenie" wart={`z klubu ${s.kluby[z.macierzysty]?.nazwa ?? ""} do końca sezonu`} /> : null}
         {z.prosiOTransfer ? <Text style={[st.maly, { marginTop: 4 }]}>Klub zgodził się na Twoje odejście — czekasz na oferty.</Text> : null}
         <Text style={[st.maly, { marginTop: 6 }]}>O nowy kontrakt albo zgodę na transfer poprosisz trenera i zarząd w zakładce Szatnia.</Text>

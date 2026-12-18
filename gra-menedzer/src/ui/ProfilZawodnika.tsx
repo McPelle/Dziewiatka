@@ -1,4 +1,6 @@
 import { NagrodyZawodnika } from "./Trofea";
+import { KartaZapisow } from "./umowa/ZapisyUmowy";
+import { bilansSezonu } from "../engine/sezonZawodnika";
 import { ZycieIHala } from "./smaczki/PanelZycia"; // 2.0.6: „Życie” (A+B) i „Hala i plaża” — te same panele co w karierze zawodnika
 import { RozglosZawodnika } from "./rozglos/PanelRozglosu"; // 2.0.4: kadra, media, sponsor — te same panele co w karierze zawodnika
 import { ZmianaNapisu } from "./zawodnik/KartaNapisu";
@@ -413,16 +415,18 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 );
               })()}
 
+              {(() => { const b = bilansSezonu(s, z); return (
               <View style={{ marginTop: 14 }}>
                 <SiatkaKafli kolumny={3} kafle={[
-                  { etykieta: "Mecze", wartosc: z.mecze },
-                  z.poz === "BR" ? { etykieta: "Czyste konta", wartosc: z.czysteKonta, kolor: K.niebieski } : { etykieta: "Gole", wartosc: z.gole, kolor: K.zielony },
-                  { etykieta: "Asysty", wartosc: z.asysty, kolor: K.niebieski },
+                  { etykieta: "Mecze", wartosc: b.mecze },
+                  z.poz === "BR" ? { etykieta: "Czyste konta", wartosc: z.czysteKonta, kolor: K.niebieski } : { etykieta: "Gole", wartosc: b.gole, kolor: K.zielony },
+                  { etykieta: "Asysty", wartosc: b.asysty, kolor: K.niebieski },
                   { etykieta: "Forma", wartosc: `${z.forma > 0 ? "+" : ""}${dec(z.forma, 1)}`, kolor: z.forma >= 1 ? K.zielony : z.forma <= -1 ? K.czerwony : K.tekst },
                   { etykieta: "Kondycja", wartosc: `${Math.round(z.kondycja)}%`, kolor: z.kondycja >= 80 ? K.zielony : z.kondycja >= 60 ? K.akcent : K.czerwony },
                   { etykieta: "Morale", wartosc: `${Math.round(z.morale)}%`, kolor: moraleKolor },
                 ]} />
               </View>
+              ); })()}
               <RadarProfilu s={s} z={z} />
               <StatystykiZawodnika s={s} z={z} />
               <PlanRozwojuKarta s={s} z={z} odswiez={odswiez} />
@@ -459,7 +463,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 {z.reprezentant && <Wiersz etyk="Reprezentacja" wart={`🏟 ${z.reprezentant}${z.kadraStat?.mecze ? ` · ${z.kadraStat.mecze} m., ${z.kadraStat.gole} g.` : ""}`} kolor={K.akcent} />}
                 {z.kadraStat?.debiut && <Wiersz etyk="Debiut w kadrze" wart={z.kadraStat.debiut} />}
                 {(() => { const zg = zgrupowanieTeraz(s, z); return zg ? <Wiersz etyk="Na zgrupowaniu" wart={`🛫 ${zg}`} kolor={K.akcent} /> : null; })()}
-                {z.jun && z.jun.m > 0 && <Wiersz etyk={`Liga juniorów ${z.jun.kat} (sezon)`} wart={`${z.jun.m} m. · ${z.jun.g} g. · ${z.jun.a} as. · śr. ${dec(z.jun.oc / z.jun.m, 1)}${z.jun.wyr ? ` · ⭐×${z.jun.wyr}` : ""}`} kolor={K.zielony} />}
+                {z.jun && z.jun.sezon === s.sezon && z.jun.m > 0 && <Wiersz etyk={`Liga juniorów ${z.jun.kat} (sezon)`} wart={`${z.jun.m} m. · ${z.jun.g} g. · ${z.jun.a} as. · śr. ${dec(z.jun.oc / z.jun.m, 1)}${z.jun.wyr ? ` · ⭐×${z.jun.wyr}` : ""}`} kolor={K.zielony} />}
                 {(z.junKariera ?? []).map((j, i) => <Wiersz key={i} etyk={`Juniorzy ${j.kat} ${sezonTxt(j.sezon)}`} wart={`${j.m} m. · ${j.g} g. · ${j.a} as. · śr. ${j.sr}`} />)}
                 <Wiersz etyk="Morale" wart={`${Math.round(z.morale)}%${z.prosiOTransfer ? " — chce odejść" : ""}`} kolor={moraleKolor} />
                 <Wiersz etyk="Kondycja" wart={`${Math.round(z.kondycja)}%`} />
@@ -477,6 +481,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   />
                 )}
                 {z.klauzula ? <Wiersz etyk="Klauzula wykupu" wart={zl(z.klauzula)} kolor={K.akcent} /> : null}
+                <KartaZapisow s={s} z={z} Wiersz={Wiersz} />
                 {z.macierzysty && (
                   <Wiersz
                     etyk="Wypożyczenie"
@@ -487,7 +492,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                   />
                 )}
                 {z.doplataMacierzystego ? <Wiersz etyk="Dopłata macierzystego" wart={`${zl(z.doplataMacierzystego)}/kolejkę`} /> : null}
-                <Wiersz etyk="W sezonie" wart={`${z.mecze} mecz. · ${z.gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
+                <Wiersz etyk="W sezonie" wart={`${bilansSezonu(s, z).mecze} mecz. · ${bilansSezonu(s, z).gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
                 {(() => { const d = dorobekSpozaKlubu(z); if (!d) return null; const k = statyKlubowe(s, z); return <Wiersz etyk="W obecnym klubie" wart={`${k.mecze} mecz. · ${k.gole} gol. (wcześniej w innym klubie: ${d.mecze} mecz. · ${d.gole} gol.)`} />; })()}
                 {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={z.uraz ? opisPowrotu(s, z) : `${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}
                 {z.uraz && (() => { const e = etapUrazu(s, z); if (!e) return null; const u = z.uraz!; const caly = Math.max(1, u.do - u.od), uplyw = Math.min(caly, caly - e.dni);

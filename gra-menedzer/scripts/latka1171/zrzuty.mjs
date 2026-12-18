@@ -48,8 +48,12 @@ try {
   await zrzut(p, "l1171_okno_skanera.png");
   // 3) zdjęcie → wynik
   const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.getByText("🖼️ Wybierz zdjęcie").click()]);
+  // łatka 2.1.9: input wyboru pliku podpięty do dokumentu (iOS Safari gubi change na odłączonym), po wyborze sprzątnięty
+  const podpiety = await (await fc.element()).evaluate((e) => e.isConnected && e.type === "file");
+  if (!podpiety) bledy.push("input wyboru pliku nie jest podpięty do dokumentu");
   await fc.setFiles(FOTO);
   await p.getByText(/Dopasowanie kształtu/).waitFor({ timeout: 180000 }); await p.waitForTimeout(6000);
+  if (await p.evaluate(() => document.querySelectorAll("input[data-wybor-pliku]").length)) bledy.push("input wyboru pliku nie został usunięty po wyborze");
   await zrzut(p, "l1171_wynik_skanu.png");
   await p.getByText("Dopasowanie kształtu").scrollIntoViewIfNeeded(); await zrzut(p, "l1171_wynik_skanu_dol.png");
   // 4) zastosuj → edytor (PO)

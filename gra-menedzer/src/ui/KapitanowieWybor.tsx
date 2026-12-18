@@ -1,4 +1,5 @@
 // Hierarchia kapitanów klubu gracza (kapitan, wicekapitan, 3. kapitan) — wybór w ekranie składu (engine/kapitanowie).
+import { ovrTxt } from "./format";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { hierarchiaKapitanow, NAZWA_ROLI, ocenaKapitanska, rankingKapitanski, ROLI_DOP, ustawKapitana, type RolaKapitana } from "../engine/kapitanowie";
@@ -47,7 +48,7 @@ export function KapitanowieWybor({ s, odswiez }: { s: StanGry; odswiez: () => vo
                 return (
                   <Pressable key={id} onPress={() => { ustawKapitana(s, klub, rola, id); oznaczRecznyWyborKapitana(s, klub); setRola(null); odswiez(); }} style={{ paddingVertical: 8, minHeight: 44, borderTopWidth: 1, borderTopColor: K.linia }}>
                     <Text style={[st.tekst, { fontSize: 14, color: r === rola ? M.akcent : K.tekst }]} numberOfLines={1}>{z.poz} {z.imie} {z.nazwisko}{r >= 0 ? ` · ${NAZWA_ROLI[r].toLowerCase()}` : ""}{r === rola ? " ✓" : ""}</Text>
-                    <Text style={[st.maly, { marginTop: 2 }]} numberOfLines={2}>{z.wiek} l. · przywództwo {Math.round(z.atrybuty?.prz ?? 0)} · OVR {Math.round(z.umiej)}{oc.powody.length ? ` · ${oc.powody.join(", ")}` : ""}</Text>
+                    <Text style={[st.maly, { marginTop: 2 }]} numberOfLines={2}>{z.wiek} l. · przywództwo {Math.round(z.atrybuty?.prz ?? 0)} · OVR {ovrTxt(z.umiej)}{oc.powody.length ? ` · ${oc.powody.join(", ")}` : ""}</Text>
                   </Pressable>
                 );
               })}

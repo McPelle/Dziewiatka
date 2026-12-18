@@ -2,6 +2,7 @@
 // Wygląd: WSPÓLNY kreator wyglądu z kariery zawodnika (ui/zawodnik/KreatorWygladu + engine/tworzenieZawodnika — twarz z
 // unikalnego DNA, edytor od głowy do stóp, podgląd 18–50 lat, sylwetka 3D, strażnik unikalności, wpływ budowy) albo własne zdjęcie. Atrybuty: archetyp (styl gry) + ręczne strojenie,
 // OVERALL liczony na żywo z atrybutów (jak u wszystkich zawodników gry). Tryb realistyczny pilnuje poziomu ligi.
+import { ovrInt, ovrTxt } from "./format";
 import { TekstZIkona } from "./Ikona";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -111,14 +112,14 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     if (!z) return;
     setImie(nowy ? "" : z.imie); setNazwisko(nowy ? "" : z.nazwisko); setPozS(z.pozS ?? (z.poz === "BR" ? "BR" : z.poz === "OBR" ? "SO" : z.poz === "NAP" ? "NAP" : "SP"));
     setDodatkowe(z.pozycjeDodatkowe ?? []); setNoga(z.noga); setWiek(String(z.wiek)); { const b = budowaZawodnika(z); setWzrost(String(z.wzrost ?? b.wzrost)); setWaga(Math.round(z.wagaMeczowa ?? z.waga ?? b.waga)); }
-    setNumer(String(z.numer || "")); setAtr(z.atrybuty ?? generujAtrybuty(z.poz, z.umiej, z.wiek)); setPotencjal(String(Math.round(z.potencjal)));
+    setNumer(String(z.numer || "")); setAtr(z.atrybuty ?? generujAtrybuty(z.poz, z.umiej, z.wiek)); setPotencjal(ovrTxt(z.potencjal));
     setCechyZ(z.cechy ?? []); setKontraktDo(String(z.kontraktDo)); setKontraktTyp(z.kontraktTyp); setPensja(String(z.pensja ?? 0));
     setWychowanek(!!z.wychowanek); setZdjecie(z.zdjecie);
     setTryb(z.zdjecie ? "zdjecie" : "kreator"); setKraj(z.kraj ?? "Polska"); setNapis(z.napisKoszulki ?? { typ: "nazwisko" });
   }, [zawodnikId, szkic]);
 
   const poz: Pozycja = KAT_POZ[pozS];
-  const ovr = Math.round(overall(poz, atr));
+  const ovr = ovrInt(overall(poz, atr));
   const [lo, hi] = zakresUmiej(mojPoziom);
   const limitOvr = Math.round(hi + 6); // realizm: najwyżej wyróżniający się zawodnik tej ligi
   const zaMocny = realizm && ovr > limitOvr;
@@ -159,7 +160,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     if (waga >= 45 && waga <= 140) { const d = (z.waga ?? waga) - (z.wagaMeczowa ?? waga); z.wagaMeczowa = waga; z.waga = Math.round((waga + Math.max(0, d)) * 10) / 10; } // kreator: waga meczowa (nadwaga z urlopu zostaje)
     { const nr = liczba(numer, 1, 99, z.numer || 0); if (!nowy && z.klubId && nr !== z.numer) { const e = zmienNumer(s, z.id, nr, true); if (e) komunikat(e); } else z.numer = nr; } // zajęty → zamiana z kolegą
     z.atrybuty = { ...atr }; z.umiej = overall(poz, atr);
-    z.potencjal = Math.max(z.umiej, liczba(potencjal, 1, 99, Math.round(z.potencjal)));
+    z.potencjal = Math.max(z.umiej, liczba(potencjal, 1, 99, ovrInt(z.potencjal)));
     z.cechy = cechy.length ? cechy : undefined;
     z.kontraktDo = liczba(kontraktDo, s.sezon, s.sezon + (z.wiek < 18 ? 3 : 5), z.kontraktDo);
     z.kontraktTyp = kontraktTyp; z.pensja = liczba(pensja, 0, 2_000_000, z.pensja ?? 0);
@@ -171,7 +172,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     if (nowy) {
       const k = s.kluby[s.mojKlub]; z.klubId = k.id; s.zawodnicy[z.id] = z; k.zawodnicy.push(z.id);
       if (!z.numer || k.zawodnicy.some((id) => id !== z.id && s.zawodnicy[id]?.numer === z.numer)) { for (let n = 2; n < 100; n++) if (!k.zawodnicy.some((id) => s.zawodnicy[id]?.numer === n)) { z.numer = n; break; } }
-      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `✍️ ${imieINazwisko(z)} (${ETYKIETA_POZ[pozS]}, ${z.wiek} l., OVR ${Math.round(z.umiej)}) dołącza do kadry — zawodnik stworzony przez Ciebie.` });
+      s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `✍️ ${imieINazwisko(z)} (${ETYKIETA_POZ[pozS]}, ${z.wiek} l., OVR ${ovrTxt(z.umiej)}) dołącza do kadry — zawodnik stworzony przez Ciebie.` });
       const r = przyjmijNowegoZawodnika(s, z, { rejestracja: rej, napis }); // Extranet + napis (ten sam moduł co kreator kariery zawodnika)
       if (r) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: r });
     } else if ((z.napisKoszulki?.typ ?? "nazwisko") !== napis.typ || (z.napisKoszulki?.tekst ?? "") !== (napis.tekst ?? "")) {

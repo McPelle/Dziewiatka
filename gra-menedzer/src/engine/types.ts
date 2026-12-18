@@ -124,6 +124,7 @@ export interface Zawodnik {
   rejestracja?: import("./rejestracjaZawodnika").RejestracjaZawodnika; // łatka 1.12: rejestracja w Extranecie PZPN przy tworzeniu (karta, klub macierzysty, smaczki)
   slady?: import("./generatorStarzenia/historia").SladyKariery; // 2.0.0: trwałe ślady kariery (złamany nos, blizna) po urazach
   agent?: string; // agent piłkarski (profesjonaliści) — negocjuje kontrakt
+  zapisy?: import("./kontrakty/zapisy").ZapisyZawodnika; // 2.1.9: zapisy umowy (hala i plaża, premie za awans/utrzymanie/występy/lojalność, spadek, świadczenia, szkoła) — engine/kontrakty/zapisy
   mandat?: import("./kontrakty/typy").Mandat; // 2.0.2: umowa o reprezentację z agentem (licencja FIFA, prowizja, jakość, termin) — engine/kontrakty
   udzialTransferu?: number; // 2.0.2: % kwoty następnego transferu dla zawodnika (klauzula w jego kontrakcie)
   klauzula?: number; // klauzula wykupu (zł) — zapłacenie jej wymusza negocjacje z zawodnikiem, klub nie może zablokować

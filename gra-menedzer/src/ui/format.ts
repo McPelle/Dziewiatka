@@ -26,3 +26,8 @@ export const zl = (n: number) => `${liczba(Math.round(n))}\u00a0zł`;
 
 /** Sezon w zapisie „2026/27”. */
 export const sezonTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
+
+/** OVR/umiejętność/potencjał do wyświetlenia — zasada gry: OBCINANIE (24,7 → 24), jak karta OcenaOVR.
+ *  Jedno miejsce dla całego UI (łatka 2.1.9: belka kariery pokazywała 25, karta 24). */
+export function ovrInt(v: number): number { return Math.floor(Number.isFinite(v) ? v : 0); }
+export function ovrTxt(v: number): string { return String(ovrInt(v)); }

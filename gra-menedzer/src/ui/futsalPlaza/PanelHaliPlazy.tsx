@@ -4,7 +4,8 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { widokFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { widokFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { aneksHalaPlaza, NAZWA_HP } from "../../engine/kontrakty/zapisy";
 import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
 import { PustyStan, Sekcja, SiatkaKafli, WierszDanych, Zakladki } from "../komponenty";
@@ -28,7 +29,8 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
     <>
       <Sekcja tytul={d === "futsal" ? "Futsal — prawo gry" : "Piłka plażowa — prawo gry"} ikona={d === "futsal" ? "🏟" : "🏖"} styl={styl}>
         <Text style={[st.tekst, { color: x.uprawnienie.moze ? "#3fd47f" : "#ff9f43" }]}>{x.uprawnienie.moze ? "Możesz grać" : "Nie możesz grać"}: {x.uprawnienie.powod}</Text>
-        <WierszDanych pierwszy etyk="Zapis w umowie z klubem" wart={w.klauzula} />
+        <WierszDanych pierwszy etyk="Zapis w umowie z klubem" wart={`${w.klauzula}${w.maKontrakt && !w.zapisZUmowy ? " (zasady klubu — umowa bez osobnego zapisu)" : ""}`} />
+        {w.menedzerDecyduje && w.maKontrakt && w.zalezy ? <Text style={[st.maly, { marginTop: 4 }]}>Zawodnikowi zależy na grze w hali i na plaży — odmowa obniży morale i zaufanie do trenera.</Text> : null}
         {d === "futsal" && w.sekcjaFutsalu ? <WierszDanych etyk="Klub macierzysty" wart="ma sekcję futsalu" /> : null}
         {x.zgoda ? <WierszDanych etyk="Zgoda klubu (Extranet)" wart={`${STATUS[x.zgoda.status]}${x.zgoda.powod ? ` — ${x.zgoda.powod}` : ""}`} /> : null}
         <SiatkaKafli kolumny={2} styl={{ marginTop: 6 }} kafle={[{ etykieta: d === "futsal" ? "Ocena halowa" : "Ocena plażowa", wartosc: x.ocena }, { etykieta: "Forma w drużynie", wartosc: x.rating || "—" }]} />
@@ -37,6 +39,24 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           <View style={{ flexDirection: "row", gap: 8 }}>
             <Przycisk t="Wyraź zgodę" kolor="#3fd47f" na={() => akcja(rozpatrzWniosek(s, zid, d, true))} />
             <Przycisk t="Odmów" kolor="#ff6470" na={() => akcja(rozpatrzWniosek(s, zid, d, false))} />
+          </View>
+        ) : null}
+        {gracz && w.maKontrakt && w.kodKlauzuli === "zakaz" ? (w.aneksWSezonie ? <Text style={[st.maly, { marginTop: 6 }]}>W tym sezonie prośba o aneks była już złożona.</Text> : <Przycisk t="Poproś klub o aneks (za zgodą zamiast zakazu)" na={() => akcja(poprosOAneks(s, zid))} />) : null}
+        {w.menedzerDecyduje && w.aneksCzeka ? (
+          <View style={{ marginTop: 6 }}>
+            <Text style={st.maly}>Zawodnik prosi o aneks: gra w hali i na plaży za zgodą klubu zamiast zakazu.</Text>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Przycisk t="Podpisz aneks" kolor="#3fd47f" na={() => akcja(rozpatrzAneks(s, zid, true))} />
+              <Przycisk t="Odmów" kolor="#ff6470" na={() => akcja(rozpatrzAneks(s, zid, false))} />
+            </View>
+          </View>
+        ) : null}
+        {w.menedzerDecyduje && w.maKontrakt && !w.aneksCzeka ? (
+          <View style={{ marginTop: 6 }}>
+            <Text style={[st.maly, { fontWeight: "800", color: K.tekst }]}>Aneks do umowy (zapis o hali i plaży)</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+              {(["zakaz", "zaZgoda", "dozwolone"] as const).filter((h) => h !== w.kodKlauzuli).map((h) => <Przycisk key={h} t={`Zmień na: ${NAZWA_HP[h]}`} na={() => potwierdz(`Zaproponować aneks: hala i plaża — ${NAZWA_HP[h]}? Zaostrzenie zapisu wymaga zgody zawodnika.`, () => akcja(aneksHalaPlaza(s, zid, h)), "Proponuję")} />)}
+            </View>
           </View>
         ) : null}
         {w.menedzerDecyduje && x.zgoda?.status === "udzielona" ? <Przycisk t="Cofnij zgodę (utrata prawa gry po 7 dniach)" kolor="#ff9f43" na={() => potwierdz("Cofnąć zgodę? Zawodnik straci prawo gry po 7 dniach i spadnie mu morale.", () => akcja(cofnijZgode(s, zid, d)), "Cofnij")} /> : null}

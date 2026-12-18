@@ -2,6 +2,7 @@
 // ds/ekrany NaglowekZakladki (barwy klubu, kafel ikony, nadtytuł wersalikami, tytuł, pasek 2–4 liczb). Tu TYLKO dane
 // (czysta funkcja bez react-native — sprawdza ją tester parytetu, sekcja 25); rysuje KarieraZawodnika.tsx.
 // Liczby wyłącznie z silnika wspólnego dla obu trybów (karieraZawodnika/selektory, kontrakty, rozglos) — bez własnych reguł.
+import { ovrTxt } from "../format";
 import { naMiesiac } from "../../engine/przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import type { StanGry } from "../../engine/types";
 import { profilZawodnika, decyzjaTrenera, statystykiSezonu, statystykiKariery, dziennikZawodnika } from "../../engine/karieraZawodnika/selektory";
@@ -58,7 +59,7 @@ export function belkaZakladkiZawodnika(s: StanGry, zak: ZakZawodnika): BelkaZakl
     case "zawodnik": {
       const p = profilZawodnika(s);
       return { ...baza, nadtytul: p.pozycja, tytul: "Mój zawodnik", podtytul: `${p.status} · ${p.liga}`,
-        statystyki: [{ e: "OVR", v: String(Math.round(p.ovr)), kolor: ZOLTY }, { e: "Forma", v: formaTxt(p.forma), kolor: p.forma > 0.3 ? ZIELONY : p.forma < -0.3 ? CZERWONY : undefined },
+        statystyki: [{ e: "OVR", v: ovrTxt(p.ovr), kolor: ZOLTY }, { e: "Forma", v: formaTxt(p.forma), kolor: p.forma > 0.3 ? ZIELONY : p.forma < -0.3 ? CZERWONY : undefined },
           { e: "Kondycja", v: `${p.kondycja}%`, kolor: p.kondycja >= 85 ? ZIELONY : p.kondycja >= 65 ? ZOLTY : CZERWONY }, { e: "Wartość", v: kwotaSkrot(p.wartoscRynkowa.zl) }] };
     }
     case "szatnia": {
