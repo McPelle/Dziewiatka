@@ -7,7 +7,11 @@
     "Nowe herby widać w historii kariery, przy transferach, w kadrach reprezentacji i przy sparingach — w każdym trybie gry.",
     "Kolejni kadrowicze (m.in. Puchacz, Skóraś, Poręba, Kubiak, Rózga, Pyrka) mają twarze na podobieństwo prawdziwych.",
     "Sędziowie Ekstraklasy z twarzą na podobieństwo: Marciniak, Stefański, Sylwestrzak, Kwiatkowski, Musiał, Myć.",
-    "Polski sędzia w Lidze Mistrzów, Lidze Europy i Lidze Konferencji wygląda tak samo jak w Ekstraklasie."
+    "Polski sędzia w Lidze Mistrzów, Lidze Europy i Lidze Konferencji wygląda tak samo jak w Ekstraklasie.",
+    "Rozmowy, konferencje i szatnia 3D mogą działać na nowszej grafice WebGPU (twarze, stroje, buty) — płynniej na mocnych urządzeniach; gdy WebGPU brak, gra sama wraca do dotychczasowej grafiki.",
+    "Postacie bez prawdziwej twarzy ruszają ustami w rytm głosu podczas rozmów i konferencji.",
+    "Na iPhonie (tryb lekki) twarze mają oczy, brwi i usta z mimiką, a ubrania cywilne fakturę tkaniny.",
+    "Kalendarz zawodnika na tablecie w dwóch kolumnach; długie nazwisko w karcie profilu mieści się w 2 liniach."
   ],
   "historia": [
     {
