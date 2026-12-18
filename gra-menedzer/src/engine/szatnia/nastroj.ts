@@ -5,6 +5,7 @@ import type { StanGry, Zawodnik } from "../types";
 import { um } from "../umiejetnosci";
 import { formaOcen } from "../statystykiLigowe/odczyt";
 import { rolaKapitana } from "../kapitanowie";
+import { charakterZawodnika } from "../tozsamosc/rdzen"; // 2.1.10: charakter
 import { meczeDruzyny, minutyZawodnika } from "./decyzja";
 import type { NastrojZawodnika } from "./typy";
 import { dzienGry, ogranicz } from "./stan";
@@ -79,6 +80,7 @@ export function poziomMorale(s: StanGry, z: Zawodnik, wXI: boolean, md: number):
   if (wXI) cel += 2;
   if (z.kontuzja > 0) cel -= 4;
   if (z.prosiOTransfer) cel -= 5;
+  { const ch = charakterZawodnika(z); if (ch === "lider") cel += 1.5; else if (ch === "showman" && wXI) cel += 1.5; else if (ch === "porywczy" && !wXI && md >= 3) cel -= 1.5; } // 2.1.10: charakter
   return ogranicz(cel, 25, 90);
 }
 export const MORALE_SRODEK = 64;

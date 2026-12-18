@@ -153,6 +153,7 @@ export interface Zawodnik {
   zgranie?: number; // chemia/zgranie z drużyną 0–100 (nowy transfer startuje nisko, rośnie z meczami); brak = zgrany skład (C3)
   pochodzenie?: string; // miasto pochodzenia (wychowankowie akademii — miasto z województwa klubu) (B2)
   bio?: import("./generatorKarier/typy").KotwicaBio; // kotwica biografii + wydarzenia z życia (engine/generatorKarier)
+  tozsamosc?: import("./tozsamosc/typy").TozsamoscZawodnika; // łatka 2.1.10: charakter, cieszynki, pochodzenie, ścieżka, agent, rodzina, cel kariery (brak pola = z DNA)
   tal?: import("./generatorTalentow/typy").KotwicaTalentu; // talent z akademii: profil rozwoju, pochodzenie, szkółka, perełka, wydarzenia (engine/generatorTalentow)
   koszulka?: import("./koszulkaTransferu").KoszulkaZawodnika; // numery noszone w klubach + ostatni wybór numeru po transferze (engine/koszulkaTransferu)
   stL?: import("./statystykiLigowe/typy").StatySezonuZaw; // statystyki ligowe: minuty, oceny, forma, kartki wg rozgrywek (sezon; tylko liga gracza)

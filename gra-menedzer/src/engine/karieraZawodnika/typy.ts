@@ -40,6 +40,10 @@ export interface DaneKreatora {
   napis?: import("../napisKoszulki").NapisKoszulki;
   /** łatka 1.12: rejestracja w Extranecie PZPN (badania, zgoda rodzica) + smaczki (pochodzenie, pierwszy klub, ulubiony numer, idol) */
   rejestracja?: import("../rejestracjaZawodnika").DaneRejestracji;
+  /** 2.1.10: osobowość i pochodzenie (charakter, cieszynki, województwo, klub młodzieżowy, ścieżka, agent, rodzina, cel, rytuał, styl) */
+  tozsamosc?: import("../tozsamosc/typy").TozsamoscZawodnika;
+  /** 2.1.10: miasto pochodzenia (z danych gry) → Zawodnik.pochodzenie */
+  miasto?: string;
 }
 
 /** Jeden mecz z perspektywy zawodnika (szybki mecz: nota 1–10, gole, asysty, minuty). */

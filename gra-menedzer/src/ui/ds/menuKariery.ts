@@ -16,7 +16,7 @@ export const MENU_MENEDZERA: [ZakMenedzera, string, string][] = [
 ];
 export const KLUCZ_IKONY_MENEDZERA: Record<ZakMenedzera, string> = { pulpit: "klub", sklad: "sklad", tabela: "tabela", mecze: "mecze", transfery: "transfery", wiecej: "wiecej" };
 
-export type ZakZawodnika = "zawodnik" | "szatnia" | "zycie" | "halaPlaza" | "kontrakt" | "kadra" | "media" | "sponsor" | "kalendarz" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze" | "wiecej";
+export type ZakZawodnika = "zawodnik" | "szatnia" | "zycie" | "halaPlaza" | "kontrakt" | "kadra" | "media" | "sponsor" | "kalendarz" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze" | "cel" | "wiecej";
 /** Nawigacja kariery zawodnika = nawigacja kariery menedżera (App.tsx: Klub, Skład, Tabela, Mecze, Transfery, Więcej):
  *  te same komponenty — dolny pasek na telefonie (ds/pasekDolny, chowany przy przewijaniu), boczny pasek na komputerze
  *  (ds/uklad: BocznyPasek), pozostałe działy w hubie „Więcej” (ds/siatkaDzialow). Pozycja: [id, emoji, nazwa, ikona 3D]. */
@@ -34,6 +34,7 @@ export const DZIALY_ZAWODNIKA: Dzial<ZakZawodnika>[] = [
   { key: "halaPlaza", ikona: "🏖", nazwa: "Hala i plaża", opis: "Futsal i piłka plażowa", grupa: "Poza boiskiem" },
   { key: "media", ikona: "🎤", nazwa: "Media", opis: "Kibicownik, wywiady i plotki", grupa: "Rozgłos" },
   { key: "sponsor", ikona: "🤝", nazwa: "Sponsor", opis: "Umowa sponsorska i sprzęt", grupa: "Rozgłos" },
+  { key: "cel", ikona: "🎯", nazwa: "Cel kariery", opis: "Osobowość, etapy i nagrody", grupa: "Kariera" },
   { key: "dziennik", ikona: "📓", nazwa: "Dziennik", opis: "Kronika kariery i decyzje", grupa: "Kariera" },
   { key: "swiat", ikona: "🌍", nazwa: "Świat", opis: "Ligi, puchary i kluby — podgląd", grupa: "Kariera" },
 ];

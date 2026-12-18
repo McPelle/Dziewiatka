@@ -18,6 +18,7 @@ import type { Klub, Liga, StanGry, Wynik, Zawodnik } from "../types";
 import { korektaKibicow } from "../trudnosc/haki";
 import { przyNowejGrze } from "../resetModulow";
 import type { KatZmiany, PamiecZaufania, SezonZaufania, Skladnik, StanZaufania } from "./typy";
+import { swojDlaKlubu } from "../tozsamosc/pochodzenie"; // 2.1.10
 
 type Z = StanGry & { kibiceZaufanie?: StanZaufania };
 
@@ -142,7 +143,7 @@ function wychowankowieWXI(s: StanGry, k: Klub): number {
   const xi = (s.taktyka?.sklad ?? []).filter((id) => k.zawodnicy.includes(id));
   const lista = (xi.length >= 7 ? xi : k.zawodnicy).map((id) => s.zawodnicy[id]).filter(Boolean) as Zawodnik[];
   if (!lista.length) return 0;
-  return lista.filter((z) => z.wychowanek === k.nazwa).length / lista.length;
+  return lista.filter((z) => z.wychowanek === k.nazwa || swojDlaKlubu(z, k)).length / lista.length; // 2.1.10: także „swoi” z miasta / klubu młodzieżowego
 }
 
 /** Przelicza punkt równowagi i jego składniki. `tabela` — także człony tabeli i formy (po kolejce / przy starcie). */

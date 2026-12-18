@@ -8,6 +8,7 @@ import { bezImiennika } from "../osobyGenerowane/bariera";
 import type { Pracownik, StanGry, Zawodnik } from "../types";
 import { osobaSwiata } from "../ludzieSwiata/odczyt"; // łatka 1.6.7: trwały prezes klubu
 import type { Gwara, Osobowosc, Rejestr, RolaRozmowcy, Rozmowca } from "./typy";
+import { charakterZawodnika, OSOBOWOSC_CHARAKTERU } from "../tozsamosc/rdzen"; // 2.1.10: charakter z kreatora / DNA — ton rozmów i konferencji
 
 const cl = (v: number) => Math.max(0, Math.min(1, v));
 const PODHALE = /^(Nowy Targ|Zakopane|Rabka|Czarny Dunajec|Szaflary|Jabłonka|Bukowina|Poronin|Biały Dunajec|Szczawnica|Toporzysko|Maniowy|Ludźmierz|Raba Wyżna)/;
@@ -80,6 +81,8 @@ export function osobowoscZawodnika(s: StanGry, z: Zawodnik): Osobowosc {
     gadatliwosc: cl(b.gadatliwosc + (c.includes("lider") ? 0.1 : 0)),
     rejestr: "potoczny", gwara: null, gwaraSila: 0, polski: polskiZawodnika(z), wtracenia: [], zwrot: "trenerze",
   };
+  { const d = OSOBOWOSC_CHARAKTERU[charakterZawodnika(z)];
+    os.temperament = cl(os.temperament + d.temperament); os.ego = cl(os.ego + d.ego); os.gadatliwosc = cl(os.gadatliwosc + d.gadatliwosc); os.profesjonalizm = cl(os.profesjonalizm + d.profesjonalizm); os.humor = cl(os.humor + d.humor); }
   const obcy = !!z.kraj && z.kraj !== "Polska";
   os.rejestr = obcy ? "prosty" : rejestrZ(b.r, poz, z.wiek, os.profesjonalizm * 0.15 - 0.07);
   os.gwara = obcy ? null : (z.wychowanek || b.r() < 0.55) ? gwaraRegionu(s, k?.miasto) : null;

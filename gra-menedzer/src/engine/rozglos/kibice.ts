@@ -9,6 +9,7 @@ import { plecOsoby } from "../generatorRozmow/meczZawodnika";
 import { cl, dataTxt, losR, logR, popBazowa, poziomMediow } from "./stan";
 import { faktyOsoby, nowyWpis } from "./media";
 import type { OsobaR } from "./typy";
+import { sympatiaRegionu } from "../tozsamosc/pochodzenie"; // 2.1.10: „powrót do domu”
 
 export const PROG_FANKLUBU = 58;
 
@@ -57,6 +58,13 @@ export function transferKibice(s: StanGry, z: Zawodnik, o: OsobaR, staryId: stri
   nowyWpis(s, z, o, "transfer", wpisTransferu(s, f, rywal), { ziarno: `tr|${nowy.id}`, plus: !rywal, klub: stary });
   o.pop = cl(Math.round(o.pop * (rywal ? 0.55 : 0.8)), 0, 100);
   if (o.fanklub) { o.fanklub.czlonkowie = Math.max(5, Math.round(o.fanklub.czlonkowie * (rywal ? 0.35 : 0.7))); }
+  // 2.1.10: powrót do domu — klub młodzieżowy albo klub z miasta pochodzenia (z innego regionu niż poprzedni klub)
+  const sy = sympatiaRegionu(s, z, nowy), sy0 = sympatiaRegionu(s, z, stary);
+  if (sy.pkt >= 5 && sy0.pkt < sy.pkt && z.tozsamosc?.powrotKlub !== nowy.id) {
+    (z.tozsamosc ??= {}).powrotKlub = nowy.id;
+    o.pop = cl(o.pop + sy.pkt + 4, 0, 100); z.morale = Math.min(100, (z.morale ?? 65) + 5);
+    logR(s, o, "🏠", `Powrót do domu: ${z.imie} ${z.nazwisko} w ${nowy.nazwa} — ${sy.powod}. Kibice witają swojego (popularność +${sy.pkt + 4}, morale +5).`, 3);
+  }
   logR(s, o, rywal ? "💔" : "👋", rywal ? `Kibice ${stary.nazwa} źle przyjęli przejście do rywala (${nowy.nazwa}) — popularność wyraźnie spadła${o.fanklub ? ", fan-klub stracił wielu członków" : ""}.` : `Kibice ${stary.nazwa} żegnają ${z.nazwisko} z podziękowaniami — w ${nowy.nazwa} popularność trzeba budować od nowa.`, rywal ? 3 : 2);
   void losR;
 }

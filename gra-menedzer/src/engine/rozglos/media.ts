@@ -15,6 +15,7 @@ import { plecOsoby } from "../generatorRozmow/meczZawodnika";
 import { wartosc } from "../swiat";
 import { cl, dataTxt, decydujeGracz, dzienR, losR, logR, nowyIdR, obserwujacy, osobaR, popBazowa, poziomMediow, stanRozglosu } from "./stan";
 import type { OsobaR, TypWpisuR, WpisR, WywiadR } from "./typy";
+import { charakterZawodnika } from "../tozsamosc/rdzen"; // 2.1.10: charakter — ton wywiadów
 
 export const SERWIS = "Kibicownik";
 export const SERWIS_WYCEN = "Rynkoskop";
@@ -70,7 +71,8 @@ const znak = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 /** Ton, który wybiera AI zawodnika (kariera menedżera; w karierze zawodnika — gdy gracz nie odpowie w 3 dni). */
 export function tonAI(s: StanGry, z: Zawodnik, w: Pick<WywiadR, "id" | "rez" | "nota">): TonWywiadu {
   const r = losR(s, "tonAI", z.id, w.id);
-  const wagi: Record<TonWywiadu, number> = { skromnie: 3 + (z.wiek < 21 ? 2 : 0), pewnie: 1 + ((w.nota ?? 6) >= 7.5 ? 2 : 0) + (z.umiej >= 70 ? 1 : 0), krytycznie: w.rez === "P" ? 1.2 : 0.15, dyplomatycznie: 2.2 };
+  const ch = charakterZawodnika(z);
+  const wagi: Record<TonWywiadu, number> = { skromnie: 3 + (z.wiek < 21 ? 2 : 0) + (ch === "cichy" ? 2.5 : 0), pewnie: 1 + ((w.nota ?? 6) >= 7.5 ? 2 : 0) + (z.umiej >= 70 ? 1 : 0) + (ch === "showman" ? 2.5 : 0), krytycznie: (w.rez === "P" ? 1.2 : 0.15) * (ch === "porywczy" ? 2.5 : 1), dyplomatycznie: 2.2 + (ch === "lider" ? 1.5 : 0) };
   return r.wazone(Object.keys(wagi) as TonWywiadu[], (t) => wagi[t]) ?? "dyplomatycznie";
 }
 

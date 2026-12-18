@@ -409,6 +409,7 @@ const liderNaBoisku = (s: StanGry, linia: string[]) => linia.some((id) => s.zawo
  *  oraz minuty zawodników klubów wielozespołowych (engine/rezerwyKlubu/minuty.ts: 450 min w półroczu, zasada 48 h). */
 import { sluchaczeMeczu, type ObserwatorMeczu } from "./rezerwyKlubu/sluchacze"; // liść: bez cyklu importów
 import { PREMIA_ZA_GOLA } from "./generatorFinansow/stawki"; // łatka 1.6: premia za gola wg szczebla (III liga 500 zł)
+import { charakterZawodnika, KARTKI_CHARAKTERU } from "./tozsamosc/rdzen"; // łatka 2.1.10: charakter (porywczy — dyskusje z sędzią i kartki)
 export { sluchaczeMeczu, type ObserwatorMeczu };
 export const obserwatorzyMeczu: ObserwatorMeczu[] = [];
 /** Występ zawodnika w meczu zespołu `klubId`: we własnym zespole → z.mecze; w innym zespole klubu (powołanie I↔II↔III,
@@ -496,6 +497,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       z.zgranie = Math.min(100, (z.zgranie ?? 80) + 2.5); // chemia rośnie z każdym meczem w drużynie (C3)
       // Cechy behawioralne: nerwowy łapie więcej kartek, profesjonalista mniej.
       const kartkaMn = (z.cechy?.includes("nerwowy") ? 1.55 : 1) * (z.cechy?.includes("profesjonalista") ? 0.8 : 1)
+        * (z.cechy?.includes("nerwowy") || z.cechy?.includes("profesjonalista") ? 1 : KARTKI_CHARAKTERU[charakterZawodnika(z)]) // 2.1.10: charakter (z cech — bez podwójnego liczenia)
         * (0.75 + U(z, "agr") / 200) * (1.29 - U(z, "temper") / 200) * (1.168 - U(z, "sport") / 333) * efekt(d.klubId).kartki // agresja, temperament, sportowa postawa, taktyka (pressing, krycie)
         * (d.klubId === s.mojKlub && s.kapitan && d.sklad.includes(s.kapitan) && s.kapitan !== z.id ? 0.92 : 1) * (sedziaStr[d.klubId] ?? 1); // presja na sędziego (generatorSedziow); kapitan (jedyny uprawniony do rozmowy z sędzią) tonuje dyskusje
       if (d.klubId === s.mojKlub && (z.meczeKariera ?? 0) % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${imieINazwisko(z)} rozegrał ${z.meczeKariera}. mecz w karierze!` });
