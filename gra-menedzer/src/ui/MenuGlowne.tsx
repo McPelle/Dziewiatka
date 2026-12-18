@@ -141,7 +141,7 @@ export function MenuGlowne({ stan, meta, czeka, naKontynuuj, naNowa, naWczytaj, 
           {new Set(SCIEZKI.map((s) => s.nazwa.split(" — ")[0].trim()).filter((p) => !/losow/i.test(p))).size} województw · od klasy C po Ekstraklasę{Platform.OS === "web" && !grafika3D() ? " · 3D wyłączone w Więcej → Grafika" : ""}
         </Text>
         <Text style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginTop: 6, marginBottom: 8, opacity: 0.55, fontFamily: CZCIONKA }}>
-          © {new Date().getFullYear()} McPelle. All rights reserved. · A McPelle project
+          © {new Date().getFullYear()} McPelle. All rights reserved.
         </Text>
         {/* numer wersji — gracz widzi, czy łatka się wczytała (ten sam __WERSJA co pasek aktualizacji; w trybie dev „dev”) */}
         <Text accessibilityLabel={`Wersja gry ${tekstWersji()}`} style={{ color: K.szary, fontSize: 10.5, textAlign: "center", marginBottom: 8, opacity: 0.55, fontFamily: CZCIONKA, letterSpacing: 0.4 }}>{tekstWersji()}</Text>
