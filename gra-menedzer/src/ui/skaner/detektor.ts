@@ -4,6 +4,7 @@
 // po pierwszym użyciu zostają w pamięci podręcznej przeglądarki (działa bez internetu).
 // PRYWATNOŚĆ: zdjęcie jest tylko w pamięci (płótno), nie trafia do sieci, zapisu gry ani localStorage.
 import type { ObrazRGBA } from "../../engine/skanerTwarzy";
+import { wybierzPlikWeb } from "../wyborPliku";
 
 export const CACHE_SKANERA = "dziewiatka-skaner-v1";
 const PLIKI = { kod: "vision_bundle.cjs", ladowarka: "vision_wasm_internal.js", wasm: "vision_wasm_internal.wasm.gz", model: "face_landmarker.task" };
@@ -118,14 +119,8 @@ export function podgladZPunktami(z: ZdjecieWPamieci, punkty: ArrayLike<number> |
   return c.toDataURL("image/jpeg", 0.85);
 }
 
-/** Wybór zdjęcia: aparat (selfie — przedni aparat na telefonie) albo plik z galerii. null — anulowano. */
+/** Wybór zdjęcia: aparat (selfie — przedni aparat na telefonie) albo plik z galerii. null — anulowano.
+ *  Wspólny pomocnik ui/wyborPliku (input podpięty do dokumentu — iOS Safari). Wołać synchronicznie w geście. */
 export function wybierzPlik(aparat: boolean): Promise<File | null> {
-  return new Promise((ok) => {
-    const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
-    if (aparat) i.setAttribute("capture", "user");
-    let zrobione = false; const koniec = (f: File | null) => { if (zrobione) return; zrobione = true; ok(f); };
-    i.onchange = () => koniec(i.files?.[0] ?? null);
-    i.addEventListener("cancel", () => koniec(null));
-    i.click();
-  });
+  return wybierzPlikWeb({ accept: "image/*", capture: aparat ? "user" : undefined });
 }

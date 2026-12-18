@@ -1,6 +1,7 @@
 // Karta kolekcjonerska zawodnika (styl „Ultimate Team”): ranga wg overall (brąz/srebro/złoto) lub karta specjalna,
 // twarz, numer, pozycja, overall, 6 skrótów atrybutów, herb klubu i flaga narodowości.
 // Użycie: <KartaKolekcjonerska zawodnik={z} s={s} />  albo z kartą specjalną: <KartaKolekcjonerska zawodnik={z} s={s} specjalna={k} />
+import { ovrInt } from "./format";
 import { Pressable, Text, View } from "react-native";
 import { INFO_SPECJALNEJ, koloryKarty, NAZWA_RANGI, rangaKarty, rzadkaKarta, szescAtrybutow, type KartaSpecjalna } from "../engine/karty";
 import type { StanGry, Zawodnik } from "../engine/types";
@@ -24,7 +25,7 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
   const W = szerokosc;
   const H = Math.round(W * 1.42);
   const f = W / 150; // skala czcionek/odstępów
-  const umiej = Math.round(specjalna?.umiej ?? z.umiej);
+  const umiej = ovrInt(specjalna?.umiej ?? z.umiej);
   const typ = specjalna?.typ;
   const kol = koloryKarty(umiej, typ);
   const klubId = specjalna?.klubId ?? z.klubId ?? s.mojKlub;

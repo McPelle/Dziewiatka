@@ -1,4 +1,5 @@
 import { Platform } from "react-native";
+import { wybierzPlikWeb } from "./wyborPliku";
 
 /** Zwraca data URI wybranego zdjęcia (pomniejszonego), null gdy anulowano, "BRAK_PICKERA" gdy natywny picker niedostępny. */
 export async function wybierzZdjecie(opcje: { max?: number; png?: boolean } = {}): Promise<string | null | "BRAK_PICKERA"> {
@@ -26,34 +27,24 @@ export async function wybierzZdjecie(opcje: { max?: number; png?: boolean } = {}
 
 /** Web: ukryty input pliku + pomniejszenie przez canvas do ~160 px (mały data URI). */
 function wybierzWeb(opcje: { max?: number; png?: boolean } = {}): Promise<string | null> {
-  return new Promise((resolve) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/*";
-    input.onchange = () => {
-      const f = input.files && input.files[0];
-      if (!f) return resolve(null);
-      const r = new FileReader();
-      r.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const max = opcje.max ?? 160;
-          const sk = Math.min(max / img.width, max / img.height, 1);
-          const w = Math.max(1, Math.round(img.width * sk));
-          const h = Math.max(1, Math.round(img.height * sk));
-          const c = document.createElement("canvas");
-          c.width = w; c.height = h;
-          const ctx = c.getContext("2d");
-          if (!ctx) return resolve(null);
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(opcje.png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.7)); // herb: PNG (przezroczystość)
-        };
-        img.onerror = () => resolve(null);
-        img.src = r.result as string;
-      };
-      r.onerror = () => resolve(null);
-      r.readAsDataURL(f);
+  return wybierzPlikWeb({ accept: "image/*" }).then((f) => new Promise<string | null>((resolve) => {
+    if (!f) return resolve(null);
+    const u = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(u);
+      const max = opcje.max ?? 160;
+      const sk = Math.min(max / img.width, max / img.height, 1);
+      const w = Math.max(1, Math.round(img.width * sk));
+      const h = Math.max(1, Math.round(img.height * sk));
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      if (!ctx) return resolve(null);
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(opcje.png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.7)); // herb: PNG (przezroczystość)
     };
-    input.click();
-  });
+    img.onerror = () => { URL.revokeObjectURL(u); resolve(null); };
+    img.src = u;
+  }));
 }

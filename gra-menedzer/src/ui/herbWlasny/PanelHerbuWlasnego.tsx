@@ -15,6 +15,7 @@ import {
   type ObrobkaHerbu, type OpcjeHerbu, type PociagniecieHerbu, type WynikHerbu,
 } from "../../engine/herbWlasny/praca";
 import { wybierzZdjecie } from "../zdjecie";
+import { wybierzPlikWeb } from "../wyborPliku";
 import { komunikat } from "../okna";
 import { ArkuszEkranu } from "../ds/arkusz";
 
@@ -24,15 +25,8 @@ const POLE_SKALA: PoleKreatora = { id: "skala", zak: "herb", sek: "", et: "Wielk
 const POLE_OBROT: PoleKreatora = { id: "obrot", zak: "herb", sek: "", et: "Obrót", min: -20, max: 20, krok: 1, fmt: (v) => `${v}°` };
 const PEDZLE = [["S", 0.015], ["M", 0.03], ["L", 0.06]] as const;
 
-/** Otwiera systemowy wybór pliku (web). */
-function wybierzPlik(): Promise<File | null> {
-  return new Promise((ok) => {
-    const i = document.createElement("input");
-    i.type = "file"; i.accept = AKCEPTOWANE;
-    i.onchange = () => ok(i.files?.[0] ?? null);
-    i.click();
-  });
-}
+/** Otwiera systemowy wybór pliku (web) — wspólny pomocnik ui/wyborPliku. */
+function wybierzPlik(): Promise<File | null> { return wybierzPlikWeb({ accept: AKCEPTOWANE }); }
 
 /** Karta „Wgraj własny herb” — miniatura, wgranie, usunięcie. Okno obróbki otwiera się po wyborze pliku. */
 export function PanelHerbuWlasnego({ herb, onHerb, opis = true }: { herb?: string; onHerb: (uri: string | undefined) => void; opis?: boolean }) {

@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry, WpisKariery, Zawodnik } from "../engine/types";
+import { juniorzyWSezonie } from "../engine/sezonZawodnika";
 import { sumyKariery, tenSamKlub } from "../engine/generatorKarier/sciezka";
 import { klubyJuniorskie, sezonyEtapu } from "../engine/generatorKarier/realne";
 import { HerbKlubuNazwa } from "./HerbKlubuNazwa";
@@ -43,7 +44,7 @@ function Miniatura({ s, z, klub, i }: { s: StanGry; z: Zawodnik; klub: string; i
   );
 }
 
-function Sezony({ z, w, obecny }: { z: Zawodnik; w: WpisKariery; obecny: boolean }) {
+function Sezony({ z, w, obecny, sezonGry }: { z: Zawodnik; w: WpisKariery; obecny: boolean; sezonGry?: number }) {
   const br = z.poz === "BR";
   const real = sezonyEtapu(z, w) ?? [];
   const gra = w.sez ?? [];
@@ -52,6 +53,8 @@ function Sezony({ z, w, obecny }: { z: Zawodnik; w: WpisKariery; obecny: boolean
     ...gra.filter((x) => !real.some((y) => y[0] === x[0])).map(([r, m, g, ck]) => ({ r, opis: "", m, g, ck })),
   ].sort((a, b) => a.r - b.r);
   if (obecny && (z.mecze || z.gole)) wiersze.push({ r: -1, opis: "bieżący sezon", m: z.mecze, g: z.gole, ck: br ? z.czysteKonta : undefined });
+  // liga juniorów bieżącego sezonu osobnym wierszem (jak w kalendarzu kariery zawodnika)
+  if (obecny && sezonGry != null) { const j = juniorzyWSezonie(z, sezonGry); if (j.mecze) wiersze.push({ r: -1, opis: `bieżący sezon · liga juniorów ${j.kat ?? ""}`.trim(), m: j.mecze, g: j.gole }); }
   if (!wiersze.length) return <Text style={[st.maly, { marginLeft: 52, marginBottom: 4 }]}>Brak rozbicia na sezony.</Text>;
   return (
     <View style={{ marginLeft: 52, marginBottom: 4 }}>
@@ -86,7 +89,7 @@ function WierszEtapu({ s, z, w, i, wcieta, obecny }: { s: StanGry; z: Zawodnik; 
         </View>
         <Statystyki m={m} g={g} ck={ck} br={br} nieznane={w.bezStat && !obecny} czesc={w.czesciowe} mocno={obecny} />
       </Pressable>
-      {otw ? <Sezony z={z} w={w} obecny={obecny} /> : null}
+      {otw ? <Sezony z={z} w={w} obecny={obecny} sezonGry={s.sezon} /> : null}
     </View>
   );
 }
