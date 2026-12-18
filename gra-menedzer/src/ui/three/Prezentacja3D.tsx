@@ -19,6 +19,7 @@ import { podepnijMowcow, temperament } from "./zywePostacie/rozmowaZywa"; // P9:
 import { krokZycia, zycie } from "./zywePostacie/zycie3d";
 import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
 import { dnaTreneraGracza } from "../wiekOsoby";
+import { utworzHerb3D } from "./herb3d";
 
 export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: Klub; z: Zawodnik; mowi: KtoMowi | null; akcja?: string }) {
   const host = useRef<any>(null);
@@ -75,6 +76,8 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     const vL = new THREE.Vector3(), vP = new THREE.Vector3(), osX = new THREE.Vector3(1, 0, 0);
     let zonglT = 0;
     uproscMaterialy(scena);
+    // P18: herb klubu jako złota bryła 3D na stoliku obok kontraktu (herb3d.ts — ten sam herb co w UI; dochodzi leniwie, PBR)
+    const herb3d = utworzHerb3D(scena, { klub }, { rozmiar: 0.5, wariant: "zloty", obrot: 0.55 }); herb3d.grupa.position.set(0.6, stol.position.y + 0.04 + 0.28, 0.85);
     const cam = new THREE.PerspectiveCamera(40, W() / H(), 0.1, 60);
     let t = 0, ost = performance.now(), raf = 0, fleszT = 0;
     const petla = () => {
@@ -108,6 +111,7 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
       if (a === "zonglerka" && zaw.rig) pilka.position.set(-0.16, 0.25 + Math.abs(Math.sin(t * 5)) * 0.9, 0.38);
       else if (a === "zonglerka") { pilka.position.set(0.15, 0.25 + Math.abs(Math.sin(t * 5)) * 0.9, 0.35); zaw.uda[1].rotation.x = -Math.max(0, Math.sin(t * 5)) * 0.8; }
       if (a === "podpis") { zaw.ramiona[1].rotation.x = -0.9; zaw.tulow.rotation.x = 0.35; }
+      herb3d.klatka(dt);
       // flesze fotoreporterów
       fleszT -= dt; if (fleszT <= 0) { fleszT = 0.25 + Math.random() * (a === "flesz" || a === "szalik" || a === "herb" ? 0.4 : 1.6); flesz.intensity = 14; flesz.position.set((Math.random() - 0.5) * 6, 1.5 + Math.random(), 4 + Math.random() * 2); }
       flesz.intensity *= 0.82;
@@ -122,7 +126,7 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     raf = requestAnimationFrame(petla);
     const resize = () => { renderer.setSize(W(), H()); cam.aspect = W() / H(); cam.updateProjectionMatrix(); };
     window.addEventListener("resize", resize); setTimeout(resize, 60);
-    return () => { cancelAnimationFrame(raf); wypisz(); window.removeEventListener("resize", resize); sz.zwolnij(scena); };
+    return () => { cancelAnimationFrame(raf); wypisz(); window.removeEventListener("resize", resize); herb3d.zwolnij(); sz.zwolnij(scena); };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [z.id, model]);
