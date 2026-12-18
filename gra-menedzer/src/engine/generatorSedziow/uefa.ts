@@ -16,6 +16,7 @@ import { KS_PZPN } from "../../data/sedziowieKs";
 import { narodowoscKraju } from "../../data/narodowosci";
 import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP } from "../../data/europa-kluby";
 import { dnaOsoby, haszDna } from "../dna";
+import { idTwarzySedziego } from "../../data/twarzeRealne";
 import type { StanGry, Wynik } from "../types";
 import { imieINazwisko } from "../odmiana";
 
@@ -92,8 +93,19 @@ export function daneOsobyUefa(imie: string, nazwisko: string, kraj: string): { u
   const kod = D.KRAJE_UEFA[kraj] ? kraj : Object.keys(D.KRAJE_UEFA).find((k) => D!.KRAJE_UEFA[k] === kraj) ?? kraj;
   return INDEKS_OSOB.get(kl(kod, `${imie} ${nazwisko}`)) ?? { urodzony: null, fifaOd: null };
 }
-const osoba = (o: { imie: string; nazwisko: string }, kraj: string, kat?: KategoriaUefa): OsobaUefa =>
-  ({ imie: o.imie, nazwisko: o.nazwisko, kraj, kat, real: true, dna: dnaOsoby("sedzia", `${o.imie} ${o.nazwisko}|uefa:${kraj}`), ...daneOsobyUefa(o.imie, o.nazwisko, kraj) });
+/** P15 (pkt 42): polski sędzia z list KS PZPN to TA SAMA osoba w Ekstraklasie i w pucharach — to samo DNA co w obsadzie
+ *  krajowej (`obsada.osobaRealna`: „imię nazwisko|centralny”), więc i ta sama twarz z wzoru (data/twarzeRealne, jeden silnik). */
+let KS_OSOBY: Set<string> | null = null;
+const zKsPzpn = (o: { imie: string; nazwisko: string }) => {
+  if (!KS_OSOBY) { KS_OSOBY = new Set(); for (const l of Object.values(KS_PZPN)) for (const r of Object.values(l)) for (const x of r) KS_OSOBY.add(`${x.imie} ${x.nazwisko}`); }
+  return KS_OSOBY.has(`${o.imie} ${o.nazwisko}`);
+};
+const osoba = (o: { imie: string; nazwisko: string }, kraj: string, kat?: KategoriaUefa): OsobaUefa => {
+  const pl = kraj === "Polska" && zKsPzpn(o);
+  const dna = dnaOsoby("sedzia", pl ? `${o.imie} ${o.nazwisko}|centralny` : `${o.imie} ${o.nazwisko}|uefa:${kraj}`);
+  const twarz = pl ? idTwarzySedziego(dna) : null;
+  return { imie: o.imie, nazwisko: o.nazwisko, kraj, kat, real: true, dna, ...(twarz ? { twarzZdjecieId: twarz } : {}), ...daneOsobyUefa(o.imie, o.nazwisko, kraj) };
+};
 const PODOBNY: Record<string, string> = { Szkocja: "Anglia", Irlandia: "Anglia", "Irlandia Północna": "Anglia", Walia: "Anglia", Gibraltar: "Anglia", Malta: "Włochy", Andora: "Hiszpania", "San Marino": "Włochy", Luksemburg: "Niemcy", Liechtenstein: "Niemcy", "Wyspy Owcze": "Dania", Kazachstan: "Ukraina", Izrael: "Turcja", Cypr: "Grecja", Mołdawia: "Rumunia" };
 /** Asystent bez publicznej listy — osoba GENEROWANA (DNA), oznaczona „gen.”: imię i nazwisko złożone z imion i nazwisk
  *  RÓŻNYCH sędziów tej federacji z listy UEFA (typowe dla kraju; nigdy pełne imię i nazwisko prawdziwej osoby);

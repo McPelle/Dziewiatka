@@ -8,7 +8,8 @@
 //   okulary — tylko trenerzy i sztab (zawodnik gra bez okularów): 0 bez okularów na zdjęciu, 1 cienkie, 2 grube oprawki, 3 prostokątne;
 //   bezKsztaltu — głowa pochylona/z profilu: kształt zostaje z odczytu automatycznego (P8/P11), nadpisane tylko kolory i fryzura.
 // Juniorzy (< 18 lat) — nigdy (zasada): narzędzie i tak ich pomija.
-export interface Nadpisanie { kolorWlosow?: number; fryzura?: number; zarost?: number; lysy?: number; karnacja?: number; bezKsztaltu?: boolean; okulary?: number }
+export interface Nadpisanie { kolorWlosow?: number; fryzura?: number; zarost?: number; lysy?: number; karnacja?: number; bezKsztaltu?: boolean; okulary?: number;
+  /** P15: pełność twarzy (m_tusza, −1 szczupła … 1 pełna) — gdy odczyt automatyczny wyraźnie myli się na zdjęciu (np. broda poszerza żuchwę) */ tusza?: number }
 
 export const NADPISANIA: Record<string, Nadpisanie> = {
   "st-adrian-siemieniec": { kolorWlosow: 2, fryzura: 0, zarost: 0, lysy: 0.1, karnacja: 1.5, okulary: 0 },
@@ -154,6 +155,20 @@ export const NADPISANIA: Record<string, Nadpisanie> = {
   "z-jude-bellingham-20030629": { kolorWlosow: 0, fryzura: 5, zarost: 0, lysy: 0.0, karnacja: 4.5 },
   "z-lamine-yamal-20070713": { kolorWlosow: 1, fryzura: 5, zarost: 0, lysy: 0.0, karnacja: 4.5 },
   "z-viktor-gyokeres-19980604": { kolorWlosow: 3, fryzura: 3, zarost: 0, lysy: 0.0, karnacja: 1.0 },
+  // P15 (pkt 42): kadra A — zdjęcia dociągnięte po limicie Commons z P11
+  "z-oskar-kubiak-20060925": { kolorWlosow: 6, fryzura: 4, zarost: 0, lysy: 0.0, karnacja: 1.0 },
+  "z-michal-skoras-20000215": { kolorWlosow: 5, fryzura: 4, zarost: 0, lysy: 0.0, karnacja: 1.0, bezKsztaltu: true },
+  "z-tymoteusz-puchacz-19990123": { kolorWlosow: 5, fryzura: 6, zarost: 2, lysy: 0.0, karnacja: 1.0 },
+  "z-filip-rozga-20060807": { kolorWlosow: 3, fryzura: 8, zarost: 0, lysy: 0.0, karnacja: 1.5 },
+  "z-arkadiusz-pyrka-20020920": { kolorWlosow: 3, fryzura: 6, zarost: 0, lysy: 0.0, karnacja: 1.0, bezKsztaltu: true },
+  "z-lukasz-poreba-20000313": { kolorWlosow: 4, fryzura: 4, zarost: 3, lysy: 0.0, karnacja: 1.0, tusza: -0.3 },
+  // P15 (pkt 42): sędziowie szczebla centralnego PZPN (klucz twarzy w grze = DNA sędziego; ta sama osoba w pucharach UEFA)
+  "s-szymon-marciniak": { kolorWlosow: 3, fryzura: 2, zarost: 0, lysy: 1.0, karnacja: 1.0, bezKsztaltu: true },
+  "s-daniel-stefanski": { kolorWlosow: 1, fryzura: 0, zarost: 1, lysy: 0.1, karnacja: 1.5, bezKsztaltu: true },
+  "s-damian-sylwestrzak": { kolorWlosow: 2, fryzura: 4, zarost: 0, lysy: 0.0, karnacja: 1.0, bezKsztaltu: true },
+  "s-tomasz-kwiatkowski": { kolorWlosow: 3, fryzura: 0, zarost: 0, lysy: 0.15, karnacja: 1.0, bezKsztaltu: true },
+  "s-tomasz-musial": { kolorWlosow: 3, fryzura: 4, zarost: 0, lysy: 0.0, karnacja: 1.0, bezKsztaltu: true },
+  "s-wojciech-myc": { kolorWlosow: 4, fryzura: 0, zarost: 0, lysy: 0.1, karnacja: 1.0, bezKsztaltu: true },
 };
 
 /** Zdjęcia odrzucone w przeglądzie ręcznym (inna osoba na zdjęciu albo detektor wziął za twarz tło / tył głowy) — twarz z DNA. */
@@ -163,6 +178,7 @@ export const ODRZUCONE: Record<string, string> = {
   "z-kacper-trelowski-20030819": "w kadrze tył głowy — brak twarzy",
   "z-lasse-nordas-20020210": "w kadrze inna osoba (kibic w tle)",
   "z-thomas-santos-19981010": "kadr nieczytelny (zniekształcony) — brak twarzy",
+  "s-tomasz-listkiewicz": "zdjęcie grupowe (trzech sędziów) — nie da się pewnie wskazać twarzy tej osoby",
 };
 
 /** Nadpisanie → pola wzoru (twarzeRealne). `pewny` = 1: wzór ma pierwszeństwo przed danymi tekstowymi dla nadpisanych pól. */
@@ -174,6 +190,7 @@ export function polaNadpisania(n: Nadpisanie): Record<string, number> {
   if (n.zarost != null) { o.zarost = n.zarost; o.zarostGest = n.zarost === 0 ? 0 : n.zarost === 1 || n.zarost === 5 ? 0.4 : 0.8; }
   if (n.lysy != null) o.lysy = n.lysy;
   if (n.karnacja != null) o.karnacja = n.karnacja;
+  if (n.tusza != null) o.m_tusza = n.tusza;
   if (n.okulary != null) o.okulary = n.okulary === 0 ? 1 : n.okulary + 1; // pole edytora: 1 = soczewki/bez, 2–4 = oprawki
   return o;
 }

@@ -1607,6 +1607,47 @@ async function sekcjaP14Herby() {
   ok(wlasne.length === 0, `silnik i kariera zawodnika bez własnych kopii herbów P14${wlasne.length ? ": " + wlasne.map((f) => path.basename(f)).join(", ") : ""}`);
 }
 
+// ——— 44. paczka P15 (pkt 42): twarze kadry A i sędziów (ten sam silnik co zawodnicy; polski sędzia UEFA = ta sama osoba co w KS PZPN) ———
+async function sekcjaP15Twarze() {
+  console.log("44. Paczka P15 — twarze z wzoru: kadra A i sędziowie (KS PZPN, Polacy w pucharach UEFA) — te same w każdym trybie");
+  const TR = await import("../../src/data/twarzeRealne");
+  const { twarzWzoru } = await import("../../src/ui/three/twarzParametry");
+  const { osobaRealna } = await import("../../src/engine/generatorSedziow/obsada");
+  const U = await import("../../src/engine/generatorSedziow/uefa");
+  const { KS_PZPN } = await import("../../src/data/sedziowieKs");
+  const m = swiatMenedzera(), z = swiatZawodnika();
+  // kadra A: realni zawodnicy z twarzą z wzoru — identyczne parametry w świecie menedżera i kariery zawodnika
+  const kadra = ["Oskar Kubiak", "Michał Skóraś", "Tymoteusz Puchacz", "Filip Rózga", "Arkadiusz Pyrka", "Łukasz Poręba"]; // P15: dociągnięte po limicie Commons z P11
+  const zW = kadra.filter((n) => twarzWzoru({ seed: n, realna: true }));
+  ok(zW.length >= 4, `kadra A: ${zW.length}/${kadra.length} sprawdzanych kadrowiczów ma twarz z wzoru`);
+  // kadrowicze spoza ligi gry (zagranica) — pula reprezentacji (generatorReprezentacji/pula.zasiejKadrowiczow), wspólna dla obu trybów
+  const { zasiejKadrowiczow } = await import("../../src/engine/generatorReprezentacji/pula");
+  const pula = (s: StanGry) => { const st = { poza: {} } as unknown as Parameters<typeof zasiejKadrowiczow>[1]; zasiejKadrowiczow(JSON.parse(JSON.stringify(s)) as StanGry, st, s.sezon); return st.poza as Record<string, { imie: string; nazwisko: string; dna: number; realny?: boolean }>; };
+  const pm = pula(m), pz = pula(z);
+  const par = (p: typeof pm, n: string) => { const x = Object.values(p).find((q) => q.realny && `${q.imie} ${q.nazwisko}` === n); return x ? JSON.stringify(parametryTwarzy({ seed: x.imie + x.nazwisko, realna: true, wiek: 26, kraj: "Polska", rola: "zawodnik", dna: x.dna })) : "brak"; };
+  const wSwiecie = zW.filter((n) => par(pm, n) !== "brak");
+  ok(wSwiecie.length >= 4 && wSwiecie.every((n) => par(pm, n) === par(pz, n) && !!twarzWzoru({ seed: n.replace(" ", ""), realna: true })), `kadra A (pula reprezentacji): menedżer i kariera zawodnika — te same parametry twarzy z wzoru (${wSwiecie.length} kadrowiczów)`);
+  // sędziowie: twarz po DNA — obsada krajowa (KS PZPN) i puchary UEFA dają to samo DNA i ten sam wzór
+  const ks = [...new Map(Object.values(KS_PZPN).flatMap((l) => Object.values(l).flat()).map((o) => [`${o.imie} ${o.nazwisko}`, o])).values()];
+  const zTw = ks.map((o) => osobaRealna(o)).filter((o) => o.twarzZdjecieId);
+  ok(zTw.length >= 5, `sędziowie KS PZPN z twarzą z wzoru: ${zTw.length} (${zTw.map((o) => o.nazwisko).join(", ")})`);
+  ok(zTw.every((o) => !!twarzWzoru({ seed: "", dna: o.dna })), "sędzia: wzór po DNA (portret, karta, mecz 3D)");
+  if (U.sedziowieUefaWczytani()) {
+    const pl: { imie: string; nazwisko: string; dna: number; twarzZdjecieId?: string | null }[] = [];
+    for (let i = 0; i < 4000 && pl.length < 40; i++) {
+      const o = U.obsadaUefa({ rozgrywki: "LM", etap: "faza ligowa", krajDom: "Hiszpania", krajGosc: "Niemcy", klucz: `p15-${i}` });
+      if (o) for (const x of [o.glowny, ...o.asystenci, o.czwarty, o.varSedzia, o.avarSedzia]) if (x && x.real && x.kraj === "Polska") pl.push(x);
+    }
+    ok(pl.length > 0, `puchary UEFA: polscy sędziowie w obsadach (${new Set(pl.map((x) => x.nazwisko)).size} osób)`);
+    const zgodne = pl.filter((x) => ks.some((k) => k.imie === x.imie && k.nazwisko === x.nazwisko));
+    ok(zgodne.every((x) => { const r = osobaRealna(x); return r.dna === x.dna && (r.twarzZdjecieId ?? null) === (x.twarzZdjecieId ?? null); }), `polski sędzia w pucharach = ta sama osoba co w KS PZPN: to samo DNA i ta sama twarz (${zgodne.length} wystąpień)`);
+    ok(zgodne.some((x) => !!x.twarzZdjecieId && !!twarzWzoru({ seed: "", dna: x.dna })), "puchary UEFA: polski sędzia z twarzą z wzoru (np. Marciniak) ma ją także w meczu pucharowym");
+  } else ok(false, "listy sędziów UEFA niewczytane");
+  // jeden silnik: wzór czyta tylko twarzParametry; kariera zawodnika bez kopii
+  ok(!KZ.some((f) => /twarzeRealne|twarzWzoru|idTwarzySedziego/.test(fs.readFileSync(f, "utf8"))), "kariera zawodnika nie ma własnej kopii twarzy kadry ani sędziów");
+  void TR;
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -1615,7 +1656,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
