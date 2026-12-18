@@ -24,6 +24,31 @@ function otoczenie(r: THREE.WebGLRenderer): THREE.Texture {
   env = { r, t }; return t;
 }
 
+// Materiały i siatka odznaki herbu — STAŁE na czas życia kontekstu (2.1.8). Wcześniej każdy herb dostawał nowe materiały,
+// sprzątane po renderze, a z nimi three.js zwalniał skompilowany program: każdy z ~20 herbów na ekranie kompilował shader od
+// nowa (sekundy pracy GPU, na które czekały inne sceny — bramka: zacięcia przy Klub/Skład). Teraz program powstaje raz.
+let matyHerbu: { przod: THREE.MeshStandardMaterial; brzeg: THREE.MeshStandardMaterial; geo: THREE.PlaneGeometry } | null = null;
+poZwolnieniu(() => { try { matyHerbu?.przod.dispose(); matyHerbu?.brzeg.dispose(); matyHerbu?.geo.dispose(); } catch { /* */ } matyHerbu = null; });
+const materialyHerbu = () => (matyHerbu ??= {
+  przod: new THREE.MeshStandardMaterial({ normalScale: new THREE.Vector2(0.9, 0.9), alphaTest: 0.5, transparent: false, metalness: 0.18, roughness: 0.32, envMapIntensity: 0.9 }),
+  brzeg: new THREE.MeshStandardMaterial({ alphaTest: 0.5, metalness: 0.85, roughness: 0.35 }),
+  geo: new THREE.PlaneGeometry(1, 1),
+});
+interface DaneHerbu { map: THREE.Texture; nmap: THREE.Texture; tsil: THREE.Texture; brzeg: THREE.Color }
+/** Odznaka z danych herbu na stałych materiałach — wołać w pracy renderera (materiały są wspólne). */
+function zlozHerb(d: DaneHerbu): THREE.Group {
+  const M = materialyHerbu();
+  M.przod.map = d.map; M.przod.normalMap = d.nmap; M.brzeg.color.copy(d.brzeg); M.brzeg.alphaMap = d.tsil;
+  const grupa = new THREE.Group();
+  grupa.add(new THREE.Mesh(M.geo, M.przod));
+  // krawędź (grubość odznaki): warstwy sylwetki herbu za przodem — metal w ciemniejszym odcieniu barwy klubu
+  const N = 8, gr = 0.075;
+  for (let i = 1; i <= N; i++) { const m = new THREE.Mesh(M.geo, M.brzeg); m.position.z = -(gr * i) / N; m.scale.setScalar(1 + 0.006 * Math.sin((i / N) * Math.PI)); grupa.add(m); }
+  const tyl = new THREE.Mesh(M.geo, M.brzeg); tyl.position.z = -gr - 0.002; tyl.rotation.y = Math.PI; grupa.add(tyl); // tył zamknięty
+  grupa.rotation.set(-0.12, -0.4, 0);
+  return grupa;
+}
+
 /** Modele trofeów wczytują się w tle (GLTFLoader.parse jest asynchroniczny) — czekamy do ~5 s. */
 async function czekajNaModele(): Promise<boolean> {
   await ladujZasobyOtoczenia();
@@ -70,7 +95,7 @@ function mapaNormalnych(c: HTMLCanvasElement): HTMLCanvasElement {
   }
   g.putImageData(d, 0, 0); return out;
 }
-async function obiektHerbu(o: Extract<OpcjePrzedmiotu, { rodzaj: "herb" }>, tekstury: THREE.Texture[], plotna: HTMLCanvasElement[]): Promise<THREE.Object3D | null> {
+async function obiektHerbu(o: Extract<OpcjePrzedmiotu, { rodzaj: "herb" }>, tekstury: THREE.Texture[], plotna: HTMLCanvasElement[]): Promise<DaneHerbu | null> {
   const im = await wczytajObraz(o.uri); if (!im || !im.naturalWidth) return null;
   const R = o.szer > 200 ? 512 : 256;
   const c = document.createElement("canvas"); c.width = c.height = R; plotna.push(c);
@@ -79,26 +104,15 @@ async function obiektHerbu(o: Extract<OpcjePrzedmiotu, { rodzaj: "herb" }>, teks
   let n: HTMLCanvasElement; try { n = mapaNormalnych(c); plotna.push(n); } catch { return null; } // obraz z innej domeny bez CORS — zostaje 2D
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
   const nmap = new THREE.CanvasTexture(n); tekstury.push(map, nmap);
-  const grupa = new THREE.Group();
-  const geo = new THREE.PlaneGeometry(1, 1);
-  const przod = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, normalMap: nmap, normalScale: new THREE.Vector2(0.9, 0.9), alphaTest: 0.5, transparent: false, metalness: 0.18, roughness: 0.32, envMapIntensity: 0.9 }));
-  grupa.add(przod);
-  // krawędź (grubość odznaki): warstwy sylwetki herbu za przodem — metal w ciemniejszym odcieniu barwy klubu
   const brzeg = new THREE.Color(o.kolor ?? "#8a7440").lerp(new THREE.Color(0xb8a060), 0.45).multiplyScalar(0.55);
-  const matB = new THREE.MeshStandardMaterial({ color: brzeg, alphaTest: 0.5, metalness: 0.85, roughness: 0.35 });
   // alphaMap czyta kanał zielony — osobne płótno sylwetki (biała na czarnym)
   const sil = document.createElement("canvas"); sil.width = sil.height = R; plotna.push(sil);
   const gs = sil.getContext("2d")!; gs.fillStyle = "#000"; gs.fillRect(0, 0, R, R);
   const kopia = document.createElement("canvas"); kopia.width = kopia.height = R; plotna.push(kopia);
   const gk = kopia.getContext("2d")!; gk.drawImage(c, 0, 0); gk.globalCompositeOperation = "source-in"; gk.fillStyle = "#fff"; gk.fillRect(0, 0, R, R);
   gs.drawImage(kopia, 0, 0);
-  const tsil = new THREE.CanvasTexture(sil); tekstury.push(tsil); matB.alphaMap = tsil;
-  const N = 8, gr = 0.075;
-  for (let i = 1; i <= N; i++) { const m = new THREE.Mesh(geo, matB); m.position.z = -(gr * i) / N; m.scale.setScalar(1 + 0.006 * Math.sin((i / N) * Math.PI)); grupa.add(m); }
-  // tył zamknięty
-  const tyl = new THREE.Mesh(geo, matB); tyl.position.z = -gr - 0.002; tyl.rotation.y = Math.PI; grupa.add(tyl);
-  grupa.rotation.set(-0.12, -0.4, 0);
-  return grupa;
+  const tsil = new THREE.CanvasTexture(sil); tekstury.push(tsil);
+  return { map, nmap, tsil, brzeg };
 }
 
 /** Renderuje przedmiot → Blob (WebP, w Safari PNG) z przezroczystym tłem. null — brak WebGL / modelu / obrazu. */
@@ -106,10 +120,11 @@ export async function renderujPrzedmiot(o: OpcjePrzedmiotu): Promise<{ blob: Blo
   const t0 = performance.now();
   if (o.rodzaj !== "herb" && !(await czekajNaModele())) return null;
   const tekstury: THREE.Texture[] = [], plotna: HTMLCanvasElement[] = [];
-  const herb = o.rodzaj === "herb" ? await obiektHerbu(o, tekstury, plotna) : null; // obraz herbu i mapy — przed zajęciem renderera
-  if (o.rodzaj === "herb" && !herb) return null;
+  const daneHerbu = o.rodzaj === "herb" ? await obiektHerbu(o, tekstury, plotna) : null; // obraz herbu i mapy — przed zajęciem renderera
+  if (o.rodzaj === "herb" && !daneHerbu) return null;
   const klatkaObrazu = await zRendererem("przedmiot", async (r) => {
     const scena = new THREE.Scene();
+    const herb = daneHerbu ? zlozHerb(daneHerbu) : null;
     try {
       const obj = herb ?? obiektTrofeum(o as Extract<OpcjePrzedmiotu, { rodzaj: "trofeum" | "medal" }>);
       if (!obj) return null;
@@ -140,6 +155,7 @@ export async function renderujPrzedmiot(o: OpcjePrzedmiotu): Promise<{ blob: Blo
       return await kopiaKlatki(r.domElement, r.getContext()); // odczyt po płocie GPU (P19)
     } finally {
       scena.environment = null;
+      if (herb) scena.remove(herb); // stałe materiały i siatka herbu zostają (program shadera w pamięci kontekstu)
       try { zwolnijScene(scena); } catch { /* */ }
       for (const t of tekstury) t.dispose();
       for (const c of plotna) c.width = c.height = 1;
