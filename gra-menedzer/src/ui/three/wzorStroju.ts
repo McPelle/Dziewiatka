@@ -4,6 +4,8 @@
 // tył — lustrzanie (widz patrzy na plecy). Wzór (pasy, obręcze, szarfa, połówki, szachownica, rękawy), herb, logo producenta,
 // sponsorzy (wersja jednokolorowa z logoSponsora — nadruk w kontrze do materiału), naszywka ligi, nazwisko i numer.
 // Shader rzutuje panel na tkaninę: nadruk dostaje fałdy, splot i światło materiału (wtopiony, nie naklejony).
+import { tekstKrojem } from "./krojNapisu"; // 2.1.10
+import type { KrojNapisu } from "../../engine/wygladDodatki";
 import { kolorRekawa } from "../../engine/generatorUbioru";
 import { jestKodemKolnierza, krojBazowyZKodu } from "../../engine/generatorKolnierzy/kod";
 import { ukladPiersi } from "./ukladPiersi";
@@ -41,6 +43,7 @@ export interface ProjektStroju {
   bramkarz?: boolean; /** krój kołnierza (kolnierz3d.ts): okrągły, V, polo z guzikami, okrągły z listwą i guzikiem, stójka (polo bez guzików) */ kolnierz: KrojKolnierza;
   /** pełny kołnierz z generatora kołnierzy (#1155, kod „K1.…”; `kolnierz` = krój bazowy dla układu przodu) — kolnierz3d.ts */ kolnierzKod?: string;
   numer?: string; nazwisko?: string; herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju;
+  /** 2.1.10: krój nazwiska i numeru na plecach (krojNapisu.ts; brak — blokowy) */ krojNapisu?: KrojNapisu;
   /** pełny układ naszywek meczu (zastępuje `naszywka`) */ naszywki?: NaszywkiProjektu;
   edycja?: EdycjaProjektu; opaski?: OpaskiProjektu;
   /** wygląd z danych kompletu (reprezentacje U-15→A, kluby europejskie) */ wyglad?: WygladKompletu;
@@ -56,6 +59,7 @@ export interface WygladKompletu {
 export interface OpcjeStroju3D {
   baza: string; dodatek: string; wzor: string; spodenki?: string; getry?: string;
   bramkarz?: boolean; /** bramkarz w pozie A siatki (dawny wygląd) — domyślnie ręce wzdłuż tułowia */ rozlozoneRece?: boolean; tylkoKoszulka?: boolean; tyl?: boolean; numer?: number | string; nazwisko?: string;
+  /** 2.1.10: krój napisu na plecach (engine/wygladDodatki.krojNaKoszulce) */ krojNapisu?: KrojNapisu;
   herb?: string | null; naszywka?: NaszywkaProjektu | null; sponsorzy?: SponsorzyStroju; naszywki?: NaszywkiProjektu;
   /** kolor skóry — postać z rękami i nogami (zdjęcie drużyny) */ skora?: string;
   edycja?: EdycjaProjektu; opaski?: OpaskiProjektu;
@@ -88,6 +92,7 @@ export function projektZOpcji(o: OpcjeStroju3D): ProjektStroju {
     bramkarz: o.bramkarz, kolnierz: o.edycja?.kolnierz && !o.bramkarz ? o.edycja.kolnierz : normalizujKolnierz(o.kolnierz) ?? kolnierzStroju(baza, dodatek, o.bramkarz),
     ...(jestKodemKolnierza(o.kolnierz) && !(o.edycja?.kolnierz && !o.bramkarz) ? { kolnierzKod: o.kolnierz } : {}), numer: o.numer != null && o.numer !== "" ? String(o.numer) : undefined,
     nazwisko: o.nazwisko, herb: o.herb ?? null, naszywka: o.naszywka ?? null, sponsorzy: o.sponsorzy, naszywki: o.naszywki, edycja: o.edycja, opaski: o.opaski, wyglad: o.wyglad,
+    ...(o.krojNapisu ? { krojNapisu: o.krojNapisu } : {}),
   };
 }
 
@@ -204,8 +209,9 @@ async function nadruk(P: Panel, nazwa: string | undefined, tlo: string, cx: numb
   P.g.drawImage(im, x, y, dw, dh);
 }
 
-function napis(P: Panel, t: string, cx: number, cy: number, wys: number, maxW: number, kol: string, obw: string | null, grubObw = 0.12) {
+function napis(P: Panel, t: string, cx: number, cy: number, wys: number, maxW: number, kol: string, obw: string | null, grubObw = 0.12, kroj?: KrojNapisu) {
   const { g } = P; const H = m2p(P, wys);
+  if (kroj && kroj !== "blokowy") { tekstKrojem(g, t, px(P, cx), py(P, cy) + H * 0.04, H, kroj, kol, { obw, grubObw, maxW: m2p(P, maxW) }); return; } // 2.1.10: krój napisu (krojNapisu.ts)
   g.save(); g.font = `900 ${H}px 'Arial Black', 'Helvetica Neue', Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
   const w = g.measureText(t).width, max = m2p(P, maxW); const sk = w > max ? max / w : 1;
   g.translate(px(P, cx), py(P, cy)); g.scale(sk, 1);
@@ -303,7 +309,7 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
   if (rzutRekawow) for (const n of nzw.lewy.slice(0, 1)) await naszywkaNa(przod, n, 0.275, 1.482, 0.062, kolorRekawaProjektu(p));
   // śliniak: przód pod kołnierzykiem, centralnie (sponsor tytularny Betclic 1./2./3. Ligi; logo STS w Pucharze i Superpucharze Polski)
   // śliniak i znaki nad herbem — ukladPiersi (Podręcznik PZPN art. 6 ust. 22: pod kołnierzykiem, centralnie; bez kolizji z herbem i producentem)
-  if (uk.numer && p.numer) napis(przod, p.numer, uk.numer.cx, uk.numer.cy, uk.numer.h, uk.numer.w, kolN, obwNapisu, 0.13); // numer z przodu (reprezentacje)
+  if (uk.numer && p.numer) napis(przod, p.numer, uk.numer.cx, uk.numer.cy, uk.numer.h, uk.numer.w, kolN, obwNapisu, 0.13, p.krojNapisu); // numer z przodu (reprezentacje)
   if (nzw.sliniak && uk.sliniak) await naszywkaNa(przod, nzw.sliniak, uk.sliniak.cx, uk.sliniak.cy, uk.sliniak.h, p.baza);
   for (const [i, n] of nzw.nadHerbem.slice(0, 2).entries()) { const r = uk.nadHerbem[i]; await naszywkaNa(przod, { ...n, prop: r.w / r.h }, r.cx, r.cy, r.h, p.baza); }
   const kolRekawa = p.wzor === "rekaw" || p.wzor === "polowki" ? p.dodatek : p.baza;
@@ -314,10 +320,10 @@ export async function malujProjekt(p: ProjektStroju, R = 1024, plotno?: HTMLCanv
     if (ed.flagaKark) { g.fillStyle = "#ffffff"; g.fillRect(px(tyl, fx + 0.016), py(tyl, 1.6), m2p(tyl, 0.032), m2p(tyl, 0.01)); g.fillStyle = "#d4213d"; g.fillRect(px(tyl, fx + 0.016), py(tyl, 1.59), m2p(tyl, 0.032), m2p(tyl, 0.01)); }
     if (ed.napisKark) napis(tyl, ed.napisKark, ed.flagaKark ? 0.02 : 0, 1.59, 0.017, ed.flagaKark ? 0.12 : 0.15, ed.kolorKolnierza && roznica(ed.kolorKolnierza, p.baza) > 160 ? ed.kolorKolnierza : kolN, null);
   } else await nadruk(tyl, sp.kark, p.baza, 0, 1.592, 0.08, 0.022, "napis", wzorzysty);
-  if (p.nazwisko) napis(tyl, p.nazwisko.toLocaleUpperCase("pl-PL"), 0, 1.5, 0.05, 0.3, kolN, wzorzysty ? obwNapisu : null, 0.16);
+  if (p.nazwisko) napis(tyl, p.nazwisko.toLocaleUpperCase("pl-PL"), 0, 1.5, 0.05, 0.3, kolN, wzorzysty ? obwNapisu : null, 0.16, p.krojNapisu);
   await nadruk(tyl, sp.plecyGora, p.baza, 0, p.nazwisko ? 1.552 : 1.53, 0.17, 0.034, "napis", wzorzysty);
   if (nzw.plecy) await naszywkaNa(tyl, nzw.plecy, 0, p.nazwisko ? 1.552 : 1.53, 0.032, p.baza); // 1. Liga: sponsor rozgrywek nad nazwiskiem
-  if (p.numer) napis(tyl, p.numer, 0, 1.335, 0.2, 0.3, kolN, obwNapisu, 0.13);
+  if (p.numer) napis(tyl, p.numer, 0, 1.335, 0.2, 0.3, kolN, obwNapisu, 0.13, p.krojNapisu);
   await nadruk(tyl, sp.plecyDol, p.baza, 0, 1.175, 0.2, 0.05, "napis", wzorzysty);
   // ——— spodenki: lampas i pas, numer na prawej nogawce, sponsor na lewej ———
   const sPrz: Panel = { g, R, ox: 0, oy: R, x0: S.x0, y1: S.y1, s: S.s, tyl: false };

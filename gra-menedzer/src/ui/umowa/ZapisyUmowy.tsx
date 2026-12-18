@@ -5,6 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import type { StanGry, Zawodnik } from "../../engine/types";
 import type { WarunkiKontraktu } from "../../engine/transfery";
 import { MODEL_ZAPISOW, NAZWA_HP, NAZWA_SWIADCZENIA, klauzulaOdejsciaCzynna, opisZapisow, skorzystajZKlauzuliOdejscia, zapisyZawodnika, type Swiadczenie } from "../../engine/kontrakty/zapisy";
+import { klauzula } from "../../engine/futsalPlaza/zgoda";
 import { kolejekLigi } from "../../engine/przepisyKadrowe/pensje";
 import { zl } from "../format";
 import { K, st } from "../styl";
@@ -60,8 +61,11 @@ export function EdytorZapisow<T extends WarunkiKontraktu>({ s, w, setW, poziom, 
 /** Wiersze zapisów w karcie umowy (oba tryby) + klauzula odejścia po spadku (gracz w karierze zawodnika). */
 export function KartaZapisow({ s, z, gracz, odswiez, Wiersz }: { s: StanGry; z: Zawodnik; gracz?: boolean; odswiez?: () => void; Wiersz: (p: { etyk: string; wart: string; kolor?: string }) => ReactElement | null }) {
   const x = zapisyZawodnika(z);
-  if (!x) return z.klubId && z.kontraktTyp !== "amator" ? <Wiersz etyk="Zapisy umowy" wart="bez dodatkowych zapisów (umowa sprzed zmian)" /> : null;
-  const op = opisZapisow(x);
+  // 2.1.10: umowa amatorska / szkoleniowa (junior) — zapis „hala i plaża” też widoczny (ta sama wartość co w panelu „Hala i plaża”)
+  const hp = z.klubId ? `hala i plaża: ${NAZWA_HP[klauzula(s, z)]}${z.kontraktTyp === "amator" ? " (umowa amatorska — bez ograniczeń)" : ""}` : null;
+  const szk = z.wiek < 19 ? " · szkoła: nauka łączona z treningami (umowa szkoleniowa)" : "";
+  if (!x) return hp ? <Wiersz etyk="Zapisy umowy" wart={z.kontraktTyp === "amator" ? hp + szk : `${hp}${szk} · pozostałe bez dodatkowych zapisów (umowa sprzed zmian)`} /> : null;
+  const op = opisZapisow(x); if (hp && !x.halaPlaza) op.unshift(hp);
   return (
     <>
       <Wiersz etyk="Zapisy umowy" wart={op.length ? op.join(" · ") : "brak"} />

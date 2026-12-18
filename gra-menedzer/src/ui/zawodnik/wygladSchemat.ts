@@ -7,6 +7,7 @@ import { budowaOsoby } from "../../engine/budowa";
 import { genyStarzenia, FRYZURY_M } from "../../engine/generatorStarzenia";
 import { KLUCZ_WERSJI_SPRZETU, WERSJA_SPRZETU, ustawWygladOsoby, wygladOsoby, type WygladOsoby } from "../../engine/wygladOsoby";
 import { MARKI } from "../../engine/generatorKorkow/marki";
+import { indeksyZDna } from "../../engine/wygladDodatki";
 import { FRYZURY_EDYTORA, KOLORY_OCZU_EDYTOR, KOLORY_SKORY, KOLORY_WLOSOW_EDYTOR, KSZTALTY_GLOWY, parametryTwarzy, zakresMorfu } from "../three/twarzParametry";
 
 export type ZakladkaWygladu = "glowa" | "twarz" | "wlosy" | "cialo" | "detale" | "sprzet";
@@ -92,6 +93,7 @@ export const POLA_WYGLADU: PoleWygladu[] = [
   { id: "zarost", zak: "wlosy", sek: "Zarost", et: "Zarost", opcje: ["gładko", "kilkudniowy", "krótka broda", "pełna broda", "kozia bródka", "wąsy + zarost", "wąsy"], opis: "Pojawi się z dojrzewaniem (zwykle 16–21 l.)." },
   { id: "zarostGest", zak: "wlosy", sek: "Zarost", et: "Gęstość zarostu", min: 0, max: 1, krok: 0.05, lewa: "rzadki", prawa: "gęsty" },
   { id: "brodaWczesniej", zak: "wlosy", sek: "Zarost", et: "Broda siwieje wcześniej o", min: 0, max: 10, krok: 0.5, fmt: (v) => `${pl(v, 1)} l.` },
+  { id: "fryzuraMecz", zak: "wlosy", sek: "Na mecz", et: "Fryzura meczowa", opcje: ["jak na co dzień", "opaska", "gumka (kucyk)", "kok", "warkoczyki"], opis: "Na krótkich włosach gumka, kok i warkoczyki się nie trzymają — wtedy grasz jak na co dzień." },
   // ——— CIAŁO ———
   { id: "waga", zak: "cialo", sek: "Budowa", et: "Waga", min: 50, max: 110, krok: 0.5, fmt: (v) => `${pl(v, 1)} kg` },
   { id: "somatotyp", zak: "cialo", sek: "Budowa", et: "Somatotyp", opcje: ["ektomorfik (smukły)", "mezomorfik (atletyczny)", "endomorfik (masywny)"] },
@@ -106,26 +108,36 @@ export const POLA_WYGLADU: PoleWygladu[] = [
   { id: "stopa", zak: "cialo", sek: "Dłonie i stopy", et: "Rozmiar buta", min: 38, max: 48, krok: 0.5, fmt: (v) => `${pl(v, v % 1 ? 1 : 0)} EU` },
   // ——— DETALE ———
   { id: "tatuaze", zak: "detale", sek: "Tatuaże", et: "Tatuaże", opcje: ["brak", "lewe przedramię", "prawe przedramię", "oba przedramiona"], opis: "Własne, abstrakcyjne wzory — bez symboli politycznych i obraźliwych. Z wiekiem lekko blakną." },
-  { id: "tatuazWzor", zak: "detale", sek: "Tatuaże", et: "Wzór", opcje: ["wzór A", "wzór B", "wzór C", "wzór D", "wzór E", "wzór F"] },
+  { id: "tatuazMiejsce", zak: "detale", sek: "Tatuaże", et: "Tatuaż w innym miejscu", opcje: ["brak", "lewe ramię", "prawe ramię", "łydka", "szyja"], opis: "Widać go tylko na odsłoniętej skórze — długi rękaw, rękaw termo i getry go zakrywają." },
+  { id: "tatuazWielkosc", zak: "detale", sek: "Tatuaże", et: "Wielkość", opcje: ["mały", "średni", "duży"] },
+  { id: "tatuazMotyw", zak: "detale", sek: "Tatuaże", et: "Motyw", opcje: ["mieszany (własny wzór)", "geometryczny", "napis", "gwiazda", "róża"] },
+  { id: "tatuazWzor", zak: "detale", sek: "Tatuaże", et: "Wariant wzoru", opcje: ["wzór A", "wzór B", "wzór C", "wzór D", "wzór E", "wzór F"] },
   { id: "tatuazWiek", zak: "detale", sek: "Tatuaże", et: "Zrobiony w wieku", min: 14, max: 30, krok: 1, fmt: (v) => `${pl(v)} l.` },
   { id: "bizuteria", zak: "detale", sek: "Biżuteria (zdejmowana na mecz)", et: "Biżuteria", opcje: ["brak", "kolczyk w lewym uchu", "kolczyki w obu uszach", "łańcuszek"] },
   { id: "opaskaNadgarstek", zak: "detale", sek: "Biżuteria (zdejmowana na mecz)", et: "Opaska na nadgarstek", opcje: ["brak", "silikonowa", "materiałowa"] },
   { id: "okulary", zak: "detale", sek: "Wzrok", et: "Okulary poza boiskiem", opcje: ["z genów (zwykle od ok. 45 l.)", "soczewki", "cienkie metalowe", "grube oprawki", "prostokątne"] },
   { id: "blizna", zak: "detale", sek: "Znaki szczególne", et: "Blizna", opcje: ["brak", "łuk brwiowy", "policzek", "broda"] },
   { id: "nosLamany", zak: "detale", sek: "Znaki szczególne", et: "Złamany nos", opcje: ["nie", "tak"] },
+  { id: "kartaPoza", zak: "detale", sek: "Karta zawodnika", et: "Poza na portrecie", opcje: ["spokojna", "z uśmiechem", "zadziorna", "skupiona"] },
+  { id: "kartaTlo", zak: "detale", sek: "Karta zawodnika", et: "Tło portretu", opcje: ["barwy klubu", "stadion", "murawa", "ciemne studio"] },
   { id: "znamie", zak: "detale", sek: "Znaki szczególne", et: "Znamię", opcje: ["brak", "policzek", "skroń", "szyja"] },
   // ——— SPRZĘT I STYL ———
   { id: "korki", zak: "sprzet", sek: "Korki", et: "Ulubiona marka korków", opcje: ["wg kontraktu i sklepu", ...MARKI.map((x) => x.nazwa)], opis: "Kontrakt butowy ma pierwszeństwo — bez kontraktu grasz w ulubionej marce." },
+  { id: "podeszwa", zak: "sprzet", sek: "Korki", et: "Podeszwa", opcje: ["wg nawierzchni i pogody", "lanki (FG)", "wkręty (SG)", "turfy (TF)"], opis: "Wkręty tylko na naturalnej trawie; gdy wybór nie pasuje do boiska (np. turfy w błocie), zakładasz parę dobraną do warunków." },
+  { id: "cholewka", zak: "sprzet", sek: "Korki", et: "Cholewka", opcje: ["z modelu", "z kołnierzem (skarpetą)", "bez kołnierza"] },
   { id: "korkiKolor", zak: "sprzet", sek: "Korki", et: "Kolorystyka korków", opcje: ["z nawyku", "klasyczna czarna", "biała", "jaskrawa", "w barwach klubu"], opis: "Marka zostaje z kontraktu — zmieniasz tylko kolorystykę modelu." },
   { id: "getry", zak: "sprzet", sek: "Strój", et: "Getry", opcje: ["z nawyku", "nad kolano (aż pod spodenki)", "do kolana (normalnie)", "opuszczone"], opis: "Opuszczone: ochraniacz wystaje nad getr — sędzia może zwrócić uwagę." },
   { id: "rekaw", zak: "sprzet", sek: "Strój", et: "Rękaw", opcje: ["z nawyku i pogody", "krótki zawsze", "długi", "termo pod krótkim"] },
   { id: "rekawiczki", zak: "sprzet", sek: "Strój", et: "Rękawiczki", opcje: ["z nawyku (w chłodzie)", "nigdy", "od jesieni"] },
   { id: "rekawiceKolor", zak: "sprzet", sek: "Strój", et: "Rękawice bramkarskie", opcje: ["z nawyku", "jaskrawe", "czarne", "białe", "w barwach klubu"], tylkoBramkarz: true, opis: "Kolor rękawic musi odróżniać się od rękawów koszulki — w razie kolizji dobierany jest najbliższy dozwolony." },
+  { id: "rekawiceKroj", zak: "sprzet", sek: "Strój", et: "Krój rękawic", opcje: ["z modelu", "płaski", "negatyw", "roll finger"], tylkoBramkarz: true },
+  { id: "krojNapisu", zak: "sprzet", sek: "Strój", et: "Krój napisu na plecach", opcje: ["blokowy", "zaokrąglony", "wąski", "szeryfowy klasyczny"], opis: "Od Ekstraklasy do 3. Ligi i w pucharach cała drużyna ma jeden krój nadruku — Twój wybór działa w ligach ZPN i u juniorów." },
   { id: "koszulka", zak: "sprzet", sek: "Strój", et: "Koszulka", opcje: ["z nawyku", "w spodenkach", "na wierzchu"] },
   { id: "opaskaRamie", zak: "sprzet", sek: "Strój", et: "Opaska na ramię", opcje: ["brak", "czarna (żałoba)", "w barwach klubu"], opis: "Na drugim ramieniu niż opaska kapitana. W pucharach europejskich — tylko strój bez dodatków." },
   { id: "tejpy", zak: "sprzet", sek: "Ochrona", et: "Tejpy", opcje: ["brak", "kostki", "nadgarstki", "palce", "łydka", "udo"] },
   { id: "ochraniacze", zak: "sprzet", sek: "Ochrona", et: "Ochraniacze", opcje: ["z nawyku", "małe", "duże"] },
   { id: "podtrzymanie", zak: "sprzet", sek: "Ochrona", et: "Podtrzymanie ochraniaczy", opcje: ["z nawyku", "opaska na rzep (z marką)", "taśma"], opis: "Zawsze jeden pas na każdej nodze, pod ochraniaczem — w kolorze getra." },
+  { id: "plasterNos", zak: "sprzet", sek: "Ochrona", et: "Plaster na nosie", opcje: ["brak", "beżowy", "czarny", "przezroczysty"] },
   { id: "opaskaWlosy", zak: "sprzet", sek: "Ochrona", et: "Opaska na włosy", opcje: ["brak", "frotka", "opaska"] },
   { id: "opaskaReka", zak: "sprzet", sek: "Ochrona", et: "Opaska na nadgarstek", opcje: ["z nawyku", "brak", "na jednym", "na obu"] },
   { id: "postawa", zak: "sprzet", sek: "Styl", et: "Postawa", opcje: ["wyprostowana", "swobodna", "pochylona do przodu", "lekko zgarbiona"] },
@@ -161,6 +173,7 @@ export function wartosciBazowe(dna: number, wzrost: number, wiek = 18): Record<s
       waga: b.waga, somatotyp: b.somatotyp === "ektomorfik" ? 0 : b.somatotyp === "endomorfik" ? 2 : 1, miesnie: 0.5, tycieGeny: g.tycie,
       barki: prof.postura.barki, tulow: 1, talia: 1, rece: 1, nogi: prof.postura.nogi, dlonie: 1, stopa: Math.max(38, Math.min(48, Math.round(((wzrost - 178) / 4.5 + 43) * 2) / 2)),
       tatuaze: 0, tatuazWzor: 0, tatuazWiek: 19, bizuteria: prof.detale.kolczyk ? 1 : 0, opaskaNadgarstek: 0, okulary: 0, blizna: 0, nosLamany: prof.detale.nosLamany ? 1 : 0, znamie: 0,
+      ...indeksyZDna(dna), // 2.1.10: krój napisu, podeszwa, cholewka, rękawice, plaster, tatuaże, fryzura meczowa, karta — z DNA
       korki: 0, korkiKolor: 0, getry: 0, rekaw: 0, rekawiczki: 0, rekawiceKolor: 0, koszulka: 0, opaskaRamie: 0, tejpy: 0, ochraniacze: 0, podtrzymanie: 0, opaskaWlosy: prof.detale.opaska ? 1 : 0, opaskaReka: 0, postawa: 1, chod: 0, cieszynka: prof.zwyczaje.cieszynka % 6,
     });
     for (const k of Object.keys(v)) v[k] = Math.round(v[k] * 1000) / 1000;
@@ -173,8 +186,8 @@ const losRng = (dna: number, ziarno: number) => losDna(haszDna(`wyglad:${dna}:${
 function losujPole(p: PoleWygladu, r: () => number): number {
   if (p.opcje) {
     const n = p.opcje.length;
-    if (["tatuaze", "bizuteria", "okulary", "blizna", "nosLamany", "znamie", "opaskaNadgarstek", "tejpy", "opaskaWlosy", "opaskaRamie"].includes(p.id)) return r() < 0.75 ? 0 : 1 + Math.floor(r() * (n - 1));
-    if (["korki", "korkiKolor", "getry", "rekaw", "rekawiczki", "rekawiceKolor", "koszulka", "ochraniacze", "podtrzymanie", "opaskaReka", "chod", "ksztaltGlowy"].includes(p.id)) return r() < 0.5 ? 0 : Math.floor(r() * n);
+    if (["tatuaze", "bizuteria", "okulary", "blizna", "nosLamany", "znamie", "opaskaNadgarstek", "tejpy", "opaskaWlosy", "opaskaRamie", "plasterNos", "tatuazMiejsce", "fryzuraMecz"].includes(p.id)) return r() < 0.75 ? 0 : 1 + Math.floor(r() * (n - 1));
+    if (["korki", "korkiKolor", "getry", "rekaw", "rekawiczki", "rekawiceKolor", "koszulka", "ochraniacze", "podtrzymanie", "opaskaReka", "chod", "ksztaltGlowy", "podeszwa", "cholewka", "rekawiceKroj", "tatuazMotyw"].includes(p.id)) return r() < 0.5 ? 0 : Math.floor(r() * n);
     if (p.id === "kolorWlosow") return [0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 10][Math.floor(r() * 11)];
     if (p.id === "kolorOczu") return Math.floor(r() * n);
     return Math.floor(r() * n);

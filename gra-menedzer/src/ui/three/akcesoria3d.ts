@@ -102,7 +102,7 @@ if (uKiM > 0.5) {
     });
   }
   if (a.opaska) { u.uOpK.value.set(a.opaska.kolor); u.uOpK2.value.set(a.opaska.kolor2); u.uOpR.value = a.opaska.reka === "lewa" ? 1 : a.opaska.reka === "prawa" ? 2 : 3; u.uOpT.value = a.opaska.rodzaj === "frotka" ? 0 : 1; }
-  u.uTpP.value = a.palce ? 1 : 0;
+  u.uTpP.value = 0; // 2.1.10: tejp palców to geometria (wyglad3d2110.tejpPalcow — dwa palce razem; dawniej dwa pasy przez całą dłoń)
   if (a.kinezjo) { u.uKiK.value.set(a.kinezjo.kolor); u.uKiM.value = KOD_MIEJSCA[a.kinezjo.miejsce] ?? 0; }
 }
 

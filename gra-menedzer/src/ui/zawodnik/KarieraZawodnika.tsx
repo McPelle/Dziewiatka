@@ -667,5 +667,6 @@ function DziennikZawodnika({ s }: { s: StanGry }) {
  * a w karierze zawodnika są tylko podglądem (PARYTET_TRYBOW.md, ryzyko 13). */
 function TabelaOdczyt({ s }: { s: StanGry }) {
   const kopia = useMemo(() => kopiaDoOdczytu(s), [s, s.licznikDni, s.kolejka, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps -- nowa kopia po każdym dniu
-  return <Tabela s={kopia} />;
+  const kz = kzStan(s); // 2.1.10: junior — tabela otwiera się na jego lidze juniorów (U-17/U-19), drużyna wyróżniona
+  return <Tabela s={kopia} juniorzy={kz.druzyna !== "seniorzy" ? kz.druzyna : undefined} zawodnik={kz.zawodnikId} />;
 }

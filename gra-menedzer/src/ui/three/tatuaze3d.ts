@@ -99,10 +99,46 @@ function linia(x: Ctx, cx: number, y0: number, y1: number, r: R) {
   for (let y = y0 + krok; y < y1 - 4; y += krok) { x.beginPath(); if (r() < 0.5) x.arc(cx, y, 2.6, 0, Math.PI * 2); else { x.moveTo(cx - 6, y); x.lineTo(cx + 6, y); } r() < 0.5 ? x.fill() : x.stroke(); }
 }
 
+// ——— 2.1.10: motywy wybierane w kreatorze (własne, proste wzory — żadnych kopii cudzych tatuaży) ———
+export type MotywTat = "geometryczny" | "napis" | "gwiazda" | "roza";
+const SLOWA = ["Rodzina", "Wiara", "Do końca", "Mama", "Siła", "Honor", "Zawsze razem", "Pokora"];
+function gwiazda(x: Ctx, cx: number, cy: number, s: number, r: R) {
+  const gw = (px: number, py: number, R0: number, wyp: boolean) => { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, d = i % 2 ? R0 * 0.42 : R0; const qx = px + Math.cos(a) * d, qy = py + Math.sin(a) * d; if (i) x.lineTo(qx, qy); else x.moveTo(qx, qy); } x.closePath(); if (wyp) x.fill(); else x.stroke(); };
+  gw(cx, cy, s, false); gw(cx, cy, s * 0.55, r() < 0.5);
+  for (let i = 0; i < 3; i++) gw(cx + (r() - 0.5) * s * 1.6, cy - s * (1.05 + r() * 0.35), s * (0.14 + r() * 0.08), true);
+}
+function roza(x: Ctx, cx: number, cy: number, s: number, r: R) {
+  // kwiat: spirala płatków + łodyga z dwoma liśćmi
+  x.beginPath(); for (let a = 0; a < Math.PI * 5.2; a += 0.12) { const d = s * 0.08 + (a / (Math.PI * 5.2)) * s * 0.52; const px = cx + Math.cos(a) * d, py = cy - s * 0.25 + Math.sin(a) * d * 0.85; if (a) x.lineTo(px, py); else x.moveTo(px, py); } x.stroke();
+  for (const st of [-1, 1]) { x.beginPath(); x.ellipse(cx + st * s * 0.42, cy - s * 0.2, s * 0.22, s * 0.42, st * 0.35, 0, Math.PI * 2); x.stroke(); }
+  x.beginPath(); x.moveTo(cx, cy + s * 0.3); x.quadraticCurveTo(cx + s * 0.15 * (r() - 0.5), cy + s * 0.75, cx, cy + s * 1.15); x.stroke();
+  for (const st of [-1, 1]) { x.save(); x.translate(cx, cy + s * (st < 0 ? 0.62 : 0.85)); x.rotate(st * 0.8); x.beginPath(); x.ellipse(st * s * 0.18, 0, s * 0.2, s * 0.08, 0, 0, Math.PI * 2); x.fill(); x.restore(); }
+}
+function geometryczny(x: Ctx, cx: number, cy: number, s: number, r: R) {
+  figury(x, cx, cy, s * 0.75, r);
+  x.beginPath(); x.moveTo(cx - s, cy + s * 0.95); x.lineTo(cx + s, cy + s * 0.95); x.moveTo(cx - s, cy - s * 0.95); x.lineTo(cx + s, cy - s * 0.95); x.stroke();
+  for (let i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(cx + i * s * 0.28, cy + s * 0.95); x.lineTo(cx + i * s * 0.28 + s * 0.14, cy + s * 1.15); x.lineTo(cx + i * s * 0.28 + s * 0.28, cy + s * 0.95); x.stroke(); }
+}
+function napis(x: Ctx, cx: number, cy: number, s: number, r: R, pion: boolean) {
+  const t = SLOWA[Math.floor(r() * SLOWA.length)];
+  x.save(); x.translate(cx, cy); if (pion) x.rotate(Math.PI / 2);
+  let fs = s * 0.7; x.font = `italic 600 ${fs}px Georgia, "Times New Roman", serif`; const sz = x.measureText(t).width, max = pion ? s * 3.6 : s * 1.9; if (sz > max) { fs *= max / sz; x.font = `italic 600 ${fs}px Georgia, "Times New Roman", serif`; }
+  x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(t, 0, 0);
+  x.beginPath(); x.moveTo(-Math.min(sz, max) * 0.45, fs * 0.62); x.lineTo(Math.min(sz, max) * 0.45, fs * 0.62); x.lineWidth = Math.max(1.4, fs * 0.05); x.stroke(); x.restore();
+}
+/** Jeden motyw w polu (cx, cy, s — promień); `pion` — napis wzdłuż kończyny. */
+export function rysujMotyw(x: Ctx, m: MotywTat, cx: number, cy: number, s: number, r: R, pion = false) {
+  if (m === "napis") napis(x, cx, cy, s, r, pion); else if (m === "gwiazda") gwiazda(x, cx, cy, s, r); else if (m === "roza") roza(x, cx, cy, s, r); else geometryczny(x, cx, cy, s, r);
+}
+
 /** Kompozycja na jednej ręce: 1–3 motywy ułożone wzdłuż przedramienia (część przy łokciu zostaje pusta — pod rękawem). */
-function rysujReke(x: Ctx, x0: number, r: R, gesto: boolean) {
+function rysujReke(x: Ctx, x0: number, r: R, gesto: boolean, motyw?: MotywTat | null, wielkosc = 1) {
   const cx = x0 + POL / 2;
   const y0 = H * 0.34, y1 = H * 0.9; // v=0 łokieć, v=1 nadgarstek
+  if (motyw) { // 2.1.10: motyw z kreatora — jeden wzór, wielkość 0–2
+    const sk = [0.55, 0.78, 1][wielkosc] ?? 0.78, ys = (y0 + y1) / 2, s = POL * 0.36 * sk; x.lineWidth = 2.6 + wielkosc * 0.6;
+    rysujMotyw(x, motyw, cx, ys, s, r, true); return;
+  }
   const ile = gesto ? 2 + Math.floor(r() * 2) : 1 + Math.floor(r() * 2);
   const h = (y1 - y0) / ile;
   const motywy = [galazka, rozaWiatrow, fale, gory, figury, linia];
@@ -116,15 +152,15 @@ function rysujReke(x: Ctx, x0: number, r: R, gesto: boolean) {
 }
 
 const tekstury = new Map<string, THREE.CanvasTexture>();
-function teksturaTatuazy(dna: number, strony: [boolean, boolean]): THREE.CanvasTexture | null {
-  const k = `${dna}|${+strony[0]}${+strony[1]}`;
+function teksturaTatuazy(dna: number, strony: [boolean, boolean], motyw?: MotywTat | null, wielkosc = 1): THREE.CanvasTexture | null {
+  const k = `${dna}|${+strony[0]}${+strony[1]}|${motyw ?? ""}|${wielkosc}`;
   const jest = tekstury.get(k); if (jest) return jest;
   if (typeof document === "undefined") return null;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d"); if (!x) return null;
   x.clearRect(0, 0, W, H); x.strokeStyle = "#000"; x.fillStyle = "#000"; x.lineCap = "round"; x.lineJoin = "round";
   const gesto = strony[0] && strony[1]; // dwie ręce w danych = zwykle więcej tuszu
-  for (const i of [0, 1]) if (strony[i]) rysujReke(x, i * POL, losDna((dna ^ (0x9e3779b9 * (i + 1))) >>> 0), gesto);
+  for (const i of [0, 1]) if (strony[i]) rysujReke(x, i * POL, losDna((dna ^ (0x9e3779b9 * (i + 1))) >>> 0), gesto, motyw, wielkosc);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
   tekstury.set(k, t); if (tekstury.size > 24) { const s = tekstury.keys().next().value as string; tekstury.get(s)?.dispose(); tekstury.delete(s); }
   return t;
@@ -143,11 +179,11 @@ export function stronyTatuazy(tatuaze: number, dna: number): [boolean, boolean] 
  * Materiał skóry przedramion z tatuażami (klon `baza` — mapa i karnacja te same). null = brak tatuaży / brak geometrii.
  * Zwrócony materiał trzeba zwolnić razem z twarzą modelu (twarzModelu: lista „nowe”).
  */
-export function materialZTatuazami(baza: THREE.Material, geo: THREE.BufferGeometry, tatuaze: number, dna: number, blakniecie = 0): THREE.Material | null {
+export function materialZTatuazami(baza: THREE.Material, geo: THREE.BufferGeometry, tatuaze: number, dna: number, blakniecie = 0, motyw?: MotywTat | null, wielkosc = 1): THREE.Material | null {
   const strony = stronyTatuazy(tatuaze, dna);
   if (!strony[0] && !strony[1]) return null;
   const osie = osieRąk(geo);
-  const mapa = teksturaTatuazy(dna, strony); if (!mapa) return null;
+  const mapa = teksturaTatuazy(dna, strony, motyw, wielkosc); if (!mapa) return null;
   const nm = baza.clone();
   const zrob = (o: OsRęki | null, wl: boolean) => {
     const os = o ?? { c: new THREE.Vector3(), a: new THREE.Vector3(0, -1, 0), u: new THREE.Vector3(1, 0, 0), v: new THREE.Vector3(0, 0, 1), dl: 1, r: 0.04 };
@@ -183,4 +219,18 @@ uniform vec3 uTatC1; uniform vec3 uTatA1; uniform vec3 uTatU1; uniform vec3 uTat
   nm.customProgramCacheKey = () => "tatuaze3d|" + (baza.type);
   nm.userData = { ...baza.userData, tatuaze: tatuaze };
   return nm;
+}
+
+/** 2.1.10: tekstura naklejki tatuażu (ramię, łydka, szyja) — jeden motyw w kolorze tuszu na przezroczystym tle (256×256). */
+const naklejki = new Map<string, THREE.CanvasTexture>();
+export function teksturaNaklejki(motyw: MotywTat | null, dna: number, wielkosc: number, pion: boolean): THREE.CanvasTexture | null {
+  const r = losDna((dna ^ 0x51ed2110) >>> 0), m: MotywTat = motyw ?? (["geometryczny", "gwiazda", "roza", "napis"] as const)[Math.floor(r() * 4)];
+  const k = `${m}|${dna}|${wielkosc}|${+pion}`; const jest = naklejki.get(k); if (jest) return jest;
+  if (typeof document === "undefined") return null;
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 256; const x = cv.getContext("2d"); if (!x) return null;
+  x.clearRect(0, 0, 256, 256); x.strokeStyle = "#333c48"; x.fillStyle = "#333c48"; x.lineCap = "round"; x.lineJoin = "round"; x.lineWidth = 5;
+  rysujMotyw(x, m, 128, 128, 74, r, pion);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  naklejki.set(k, t); if (naklejki.size > 24) { const s = naklejki.keys().next().value as string; naklejki.get(s)?.dispose(); naklejki.delete(s); }
+  return t;
 }

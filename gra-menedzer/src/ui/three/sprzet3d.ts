@@ -13,10 +13,13 @@
 //   • getry nad kolano — kolor getra na skórze uda do wysokości z silnika (shader bielizny; WebGPU: patrz LUKI_P21).
 import * as THREE from "three";
 import type { Rig } from "./pilkarzModel";
-import { wyborSprzetu } from "../../engine/wygladOsoby";
+import { wygladOsoby, wyborSprzetu } from "../../engine/wygladOsoby";
 import { koszulkaWpuszczona } from "../../engine/generatorUbioru";
 import { wariantGetrow } from "../../engine/kompletMeczowy/getry";
 import { bieliznaWSkorze } from "./bielizna3d";
+import { cechyWygladu } from "../../engine/wygladDodatki";
+import { fryzuraMeczowa, getryNadKolanem, opaskaDopasowana, opaskaNaRamieGeo, pierscienNadgarstka, plasterNaNosie, tatuazNaklejka, tejpPalcow } from "./wyglad3d2110";
+import { teksturaNaklejki } from "./tatuaze3d"; // 2.1.10
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Krawędź koszulki i pasa spodenek w modelu (m, poza spoczynkowa) — siatki „Koszulka” 1,009–1,629, „Spodenki” 0,774–1,009. */
@@ -153,11 +156,11 @@ export function pasWokolKostki(geo: THREE.BufferGeometry, y0: number, y1: number
 const matTejpu = new Map<string, THREE.Material>();
 function materialTejpu(kolor: string, lekka: boolean): THREE.Material {
   const k = `${kolor}|${lekka ? 1 : 0}`; let m = matTejpu.get(k);
-  if (!m) { m = lekka ? new THREE.MeshLambertMaterial({ color: kolor, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.3, metalness: 0, side: THREE.DoubleSide }); m.name = "tejp"; m.userData.wspolny = true; matTejpu.set(k, m); } // połysk taśmy (czytelna także w kolorze skarpety)
+  if (!m) { m = lekka ? new THREE.MeshLambertMaterial({ color: kolor, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: kolor, roughness: 0.16, metalness: 0.08, side: THREE.DoubleSide }); m.name = "tejp"; m.userData.wspolny = true; matTejpu.set(k, m); } // połysk taśmy (czytelna także w kolorze skarpety)
   return m;
 }
 /** Pasy tejpu (m / oś ramienia): kostka — dwa pasy na skarpecie nad butem; nadgarstek — szeroki pas; palce — pas przez paliczki. */
-export const PASY_TEJPOW = { kostki: [[0.118, 0.142], [0.15, 0.175]], nadgarstki: [[0.14, 0.188]], palce: [[0.335, 0.352], [0.368, 0.385]] } as const;
+export const PASY_TEJPOW = { kostki: [[0.112, 0.134], [0.141, 0.163], [0.17, 0.19]], nadgarstki: [[0.14, 0.188]], palce: [[0.335, 0.352], [0.368, 0.385]] } as const;
 function zalozTejpy(rig: Rig, rodzaj: "kostki" | "nadgarstki" | "palce", kolorSkarpet: string, lekka: boolean) {
   const cel = rodzaj === "kostki" ? "Skarpety" : rodzaj === "nadgarstki" ? "Przedramie" : "Dlonie";
   rig.korzen.traverse((o) => {
@@ -165,7 +168,7 @@ function zalozTejpy(rig: Rig, rodzaj: "kostki" | "nadgarstki" | "palce", kolorSk
     for (const st of sm.children.filter((c) => c.name === "tejpP21")) sm.remove(st);
     const pasy = PASY_TEJPOW[rodzaj] as readonly (readonly [number, number])[];
     let geo: THREE.BufferGeometry | null;
-    { const czesci = pasy.map(([a, b]) => rodzaj === "kostki" ? pasWokolKostki(sm.geometry, a, b, 0.0028) : pasWokolRamienia(sm.geometry, a, b, rodzaj === "palce" ? 0.002 : 0.0025)).filter((x): x is THREE.BufferGeometry => !!x); geo = czesci.length === 1 ? czesci[0] : czesci.length ? scal(czesci) : null; }
+    { const czesci = pasy.map(([a, b]) => rodzaj === "kostki" ? pasWokolKostki(sm.geometry, a, b, 0.003) : pasWokolRamienia(sm.geometry, a, b, rodzaj === "palce" ? 0.002 : 0.0025)).filter((x): x is THREE.BufferGeometry => !!x); geo = czesci.length === 1 ? czesci[0] : czesci.length ? scal(czesci) : null; }
     if (!geo) return;
     const r = new THREE.SkinnedMesh(geo, materialTejpu(rodzaj === "kostki" ? kolorSkarpet : "#f1efe8", lekka)); r.name = "tejpP21";
     r.bind(sm.skeleton, sm.bindMatrix); r.bindMode = sm.bindMode; r.frustumCulled = sm.frustumCulled; r.boundingSphere = sm.boundingSphere?.clone() ?? null;
@@ -198,17 +201,31 @@ function opaskaNaWlosy(rig: Rig, rodzaj: "frotka" | "opaska", kolor: string, lek
   const sG = glowa.getWorldScale(new THREE.Vector3()).y || 1; m.scale.multiplyScalar(sK / sG);
 }
 
-export interface OsobaSprzetu3d { dna?: number; osoba?: string; seed?: number; rola?: string; getry: string; skarpety?: string; dlugiRekaw?: boolean; rekawiczki?: string; lekka?: boolean; cywil?: boolean; sedzia?: boolean; wiek?: number }
+export interface OsobaSprzetu3d { /** 2.1.10: kolor włosów, łysy, tekstura projektu (opaska na ramię w teksturze), koszulka/dodatek, akcesoria z generatora */ wlosy?: string; lysy?: boolean; projekt?: unknown; koszulka?: string; dodatek?: string; akcesoria?: import("./akcesoria3d").Akcesoria3D | null; dna?: number; osoba?: string; seed?: number; rola?: string; getry: string; skarpety?: string; dlugiRekaw?: boolean; rekawiczki?: string; lekka?: boolean; cywil?: boolean; sedzia?: boolean; wiek?: number }
 /** Sprzęt z kreatora i nawyku na modelu (raz przy tworzeniu postaci). Kolejność niezależna od warstwyPoUtworzeniu (te same dane silnika). */
-export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpuszczona: boolean; tejpy: string | null; opaska: string | null } | null {
+export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpuszczona: boolean; tejpy: string | null; opaska: string | null; fryzura?: string | null; plaster?: string | null; tatuaz?: string | null } | null {
   if (!rig || o.cywil || o.sedzia || o.dna == null || (o.rola && o.rola !== "zawodnik" && o.rola !== "bramkarz" && o.rola !== "junior")) return null;
   const id = o.osoba ?? `seed:${o.seed ?? 0}`, w = wyborSprzetu(o.dna), lekka = !!o.lekka;
   const wp = koszulkaWpuszczona({ id, dna: o.dna }); ustawKoszulke(rig, wp);
   const tj = w.tejpy === "kostki" || (w.tejpy === "nadgarstki" && !o.dlugiRekaw) || (w.tejpy === "palce" && !o.rekawiczki) ? w.tejpy : null;
-  if (tj === "kostki") zalozTejpy(rig, tj, o.skarpety ?? o.getry, lekka); // nadgarstki i palce: shader skóry (akcesoria3d — idzie za skórą ręki)
-  const op = w.opaskaWlosy ?? null; if (op) opaskaNaWlosy(rig, op, (o.dna >>> 3) % 5 < 3 ? "#111111" : "#f4f4f4", lekka);
+  if (tj === "kostki") zalozTejpy(rig, tj, o.skarpety ?? o.getry, lekka);
+  // 2.1.10: nadgarstki i palce — geometria (wyglad3d2110: pierścienie; palce — dwa środkowe palce razem), widać też w WebGPU
+  if (tj === "nadgarstki") pierscienNadgarstka(rig, [1, -1], "#f1efe8", null, false, lekka, "tejpNadgarstka2110");
+  if (tj === "palce") tejpPalcow(rig, lekka);
+  const ak = o.akcesoria?.opaska; // opaska na nadgarstek z generatora akcesoriów (kolor + pasek) — pierścień zamiast farby na skórze
+  if (ak && !o.dlugiRekaw) pierscienNadgarstka(rig, ak.reka === "obie" ? [1, -1] : ak.reka === "lewa" ? [1] : [-1], ak.kolor, ak.kolor2, ak.rodzaj === "frotka", lekka, "opaskaNadgarstka2110");
+  const c = cechyWygladu(o.dna);
+  const dl = wygladOsoby(o.dna)?.v?.dlugosc; // krótkie włosy: gumka, kok i warkoczyki się nie trzymają (opis w kreatorze)
+  const fm = c.fryzuraMecz && !o.lysy && !(c.fryzuraMecz !== "opaska" && dl != null && dl < 1.2) ? c.fryzuraMecz : null;
+  const op = fm === "opaska" ? null : w.opaskaWlosy ?? null;
+  if (op && !opaskaDopasowana(rig, (o.dna >>> 3) % 5 < 3 ? "#111111" : "#f4f4f4", op, lekka)) opaskaNaWlosy(rig, op, (o.dna >>> 3) % 5 < 3 ? "#111111" : "#f4f4f4", lekka);
+  if (fm) fryzuraMeczowa(rig, fm, o.wlosy ?? "#2b1d12", lekka);
+  if (c.plasterNos) plasterNaNosie(rig, c.plasterNos, lekka);
+  if (w.opaskaRamie && !o.projekt && o.rola !== "bramkarz") opaskaNaRamieGeo(rig, w.opaskaRamie === "czarna" ? "#141414" : (o.dodatek && o.koszulka && o.dodatek.toLowerCase() !== o.koszulka.toLowerCase() ? o.dodatek : "#f4f4f4"), lekka);
   // getry nad kolano z wyboru (sceny bez pełnego ubioru meczowego; z ubiorem robi to warstwyPoUtworzeniu tym samym silnikiem)
   const g = wariantGetrow(id, o.dna, { temp: 15 }, o.rola === "bramkarz", o.wiek);
-  if (g.wariant === "nadKolano") rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = 0.49; U.uGetDo.value = g.gora; } });
-  return { wpuszczona: wp, tejpy: tj, opaska: op };
+  if (g.wariant === "nadKolano") { rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = 0.49; U.uGetDo.value = g.gora; } }); getryNadKolanem(rig, o.getry, g.gora, lekka); }
+  // tatuaż w miejscu z kreatora (ramię / łydka / szyja) — naklejka na siatce; łydka tylko przy zrolowanym getrze (odsłonięta skóra)
+  if (c.tatuazMiejsce) tatuazNaklejka(rig, c.tatuazMiejsce, teksturaNaklejki(c.tatuazMotyw, o.dna, c.tatuazWielkosc, c.tatuazMiejsce !== "szyja"), c.tatuazWielkosc, lekka, g.wariant === "zrolowane" ? g.gora : null);
+  return { wpuszczona: wp, tejpy: tj, opaska: op, fryzura: fm, plaster: c.plasterNos, tatuaz: c.tatuazMiejsce } as ReturnType<typeof nalozSprzetOsoby>;
 }

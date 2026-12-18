@@ -12,6 +12,7 @@ import { MARKI, MARKA, GIGANCI_REKAWIC, CENA_POZIOMU, type Marka, type Linia, ty
 import { pakiet, klasyczne, budzetowe, hsl, h32, u01, wybierz, komorkaKoloru, WZORY, jasnosc, type WzorCholewki } from "./kolory";
 import type { OsobaSprzetu, KontekstSprzetu, SprzetButow, KontraktButowy, Zuzycie, Kolorystyka, Personalizacja, Podeszwa, NawierzchniaMeczu, Edycja, DetalButa } from "./typy";
 import { przyNowejGrze } from "../resetModulow";
+import { cechyWygladu } from "../wygladDodatki";
 
 const ROK_DNI = 365;
 /** Dzień sezonu (0 = 1 lipca) — pakiety kolorystyczne i zużycie. Brak daty: połowa października (typowy mecz jesieni). */
@@ -183,8 +184,12 @@ function kolorystyka(o: OsobaSprzetu, ctx: KontekstSprzetu, m: Marka, poz: Pozio
     if (wk === "czarna") { const ak = AK[i % AK.length]; return { nazwa: "klasyczne czarne (wybór zawodnika)", edycja: "seryjna", styl: "personalny", baza: "#111111", akcent: ak, podeszwa: i % 3 === 0 ? "#f0f0f0" : "#161616", kolnierz: "#111111", znak: ak, wzor: wzor0, sila: sila * 0.6 }; }
     if (wk === "biala") { const ak = ["#111111", "#1e88e5", "#e53935", "#c9a227", "#2e9d4b", "#6a2cd8", "#ff5a1f"][i % 7]; return { nazwa: "białe (wybór zawodnika)", edycja: "seryjna", styl: "personalny", baza: "#f2f2f2", akcent: ak, podeszwa: i % 3 === 0 ? ak : "#f0f0f0", kolnierz: "#f2f2f2", znak: ak, wzor: wzor0, sila: sila * 0.6 }; }
     if (wk === "barwy" && ctx.barwyKlubu) { const [b1, b2] = ctx.barwyKlubu; const ak = Math.abs(jasnosc(b1) - jasnosc(b2)) > 0.15 ? b2 : jasnosc(b1) > 0.5 ? "#111111" : "#f2f2f2"; return { nazwa: "w barwach klubu (wybór zawodnika)", edycja: "seryjna", styl: "personalny", baza: b1, akcent: w ? AK[(i + 1) % AK.length] : ak, podeszwa: ak, kolnierz: b1, znak: ak, wzor: wzor0, sila }; }
+    if (wk === "barwy") { // 2.1.10: klub bez barw w rejestrze — stonowane (grafit / granat / butelkowa zieleń), nie jaskrawe
+      const baza = ["#22262d", "#1c2638", "#1f2f27", "#2e2a26"][i % 4], ak = ["#d9dde3", "#b9bec4", "#e8e2d4"][(i >>> 3) % 3];
+      return { nazwa: "stonowane (klub bez barw w rejestrze)", edycja: "seryjna", styl: "personalny", baza, akcent: ak, podeszwa: (i >>> 5) % 2 ? "#1a1a1a" : ak, kolnierz: baza, znak: ak, wzor: wzor0, sila: sila * 0.5 };
+    }
     const baza = hsl([60, 75, 15, 320, 190][i % 5] + ((i >>> 3) % 9) - 4, 1, 0.5), ak = ["#111111", "#f2f2f2", "#1b1b1b", "#1e88e5"][(i >>> 4) % 4];
-    return { nazwa: wk === "barwy" ? "jaskrawe (klub bez barw w rejestrze)" : "jaskrawe (wybór zawodnika)", edycja: "seryjna", styl: "personalny", baza, akcent: ak, podeszwa: ak, kolnierz: baza, znak: ak, wzor: wzor0, sila };
+    return { nazwa: "jaskrawe (wybór zawodnika)", edycja: "seryjna", styl: "personalny", baza, akcent: ak, podeszwa: ak, kolnierz: baza, znak: ak, wzor: wzor0, sila };
   }
   if (ed0 === "sygnowana") {
     const hh = (h32(`${klucz(o)}|syg|${ok.sezon}`) + w * 47) % 360, baza = u01(s + "|sb") < 0.3 ? "#f2f2f2" : hsl(hh, 0.75, 0.42 + u01(s + "|sl") * 0.15);
@@ -262,7 +267,8 @@ export function butyZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu): SprzetButo
   const gen = Math.max(1, 1 + Math.floor((sezZak - linia.start) / linia.cykl));
   const sufiks = { elita: "Elita", pro: "Pro", akademia: "Akademia", klub: "Klub", market: "" }[poz];
   const model = `${m.nazwa} ${linia.nazwa} ${gen}${sufiks && linia.kategoria !== "budzet" && linia.kategoria !== "dziecieca" ? " " + sufiks : ""}`;
-  const kroj: Kroj = wybierz(linia.kroje, `${klucz(o)}|kroj|${linia.nazwa}`) ;
+  const ch = cechyWygladu(o.dna).cholewka; // 2.1.10: cholewka z kreatora (z kołnierzem-skarpetą / bez) — reszta modelu bez zmian
+  const kroj: Kroj = ch === "kolnierz" ? "skarpeta" : ch === "bez" ? (linia.kroje.find((k) => k !== "skarpeta") ?? "niski") : wybierz(linia.kroje, `${klucz(o)}|kroj|${linia.nazwa}`) ;
   const material: Material = poz === "elita" ? linia.material[0] : wybierz(linia.material, `${klucz(o)}|mat|${sezZak}`);
   // edycja
   let ed: Edycja | null = null;

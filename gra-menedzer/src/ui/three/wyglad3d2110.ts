@@ -1,0 +1,295 @@
+// Łatka 2.1.10 — wygląd i sprzęt z kreatora na modelu 3D (woła sprzet3d.nalozSprzetOsoby — mecz, szatnia, rozmowy, prezentacja,
+// zdjęcie drużyny, ceremonie, podgląd 360° kreatora). Wszystko GEOMETRIA na kościach / ze skórowaniem siatki (działa tak samo
+// w WebGL, trybie lekkim i w WebGPU — luki 2.1.8: getry nad kolano, tejpy i opaski na skórze, opaska na ramię poza meczem):
+//   • plaster na nosie — wygięty pasek na grzbiecie nosa (czubek nosa z siatki skóry), przypięty do kości głowy;
+//   • opaska na włosy — pas DOPASOWANY do obrysu głowy (promień w 36 kątach z siatki skóry + grubość włosów): bez „ząbków”
+//     skóry czoła przebijających opaskę (dawny walec był za mały z przodu);
+//   • fryzura meczowa — gumka (kucyk), kok, warkoczyki — w kolorze włosów, z gumką;
+//   • getry nad kolano — rękaw getra na udzie (przekroje co 2 cm z obrysu skóry), wyraźnie wyżej niż „do kolana”, ściągacz na górze;
+//   • opaska na ramię (czarna / w barwach) — pas na rękawie koszulki, gdy scena nie ma tekstury projektu (szatnia, zdjęcie drużyny);
+//   • tejp palców — taśma wokół DWÓCH palców razem (środkowy + serdeczny, „buddy taping”) w dwóch miejscach, nie wokół całej dłoni;
+//   • tejp nadgarstków i opaska na nadgarstku — pierścienie zamiast farby na skórze (widać też w WebGPU);
+//   • tatuaże na łydce i szyi — naklejka cylindryczna na skórze (ten sam generator wzorów co przedramiona: tatuaze3d).
+import * as THREE from "three";
+import type { Rig } from "./pilkarzModel";
+import type { FryzuraMeczowa, PlasterNosa } from "../../engine/wygladDodatki";
+
+type V3 = THREE.Vector3;
+const czesciSiatki = (rig: Rig, nazwy: string[]) => { const o: THREE.SkinnedMesh[] = []; rig.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isMesh && nazwy.includes(m.userData.czesc)) o.push(m); }); return o; };
+
+// ——— głowa: obrys z siatki skóry (poza spoczynkowa, układ korzenia) ———
+interface Glowa { top: number; cx: number; cz: number; przod: number; tyl: number; nos: V3 | null; profil: (y: number, nach: number) => number[] }
+const pamGlowy = new WeakMap<THREE.BufferGeometry, Glowa>();
+/** Obrys głowy z siatki skóry (twarz, nos) + włosów (tył i boki czaszki — skóra modelu jest pod włosami otwarta). */
+function glowaZSiatki(geo: THREE.BufferGeometry, wlosy?: THREE.BufferGeometry): Glowa | null {
+  const z0 = pamGlowy.get(geo); if (z0 && !wlosy) return z0;
+  const P = geo.getAttribute("position"); if (!P) return null;
+  const zrodla = [P, wlosy?.getAttribute("position")].filter((x): x is THREE.BufferAttribute => !!x) as THREE.BufferAttribute[];
+  let top = -9; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); if (Math.abs(x) < 0.12 && y > top) top = y; }
+  if (top < 1.2) return null;
+  // środek czaszki: połowa rozpiętości (skóra + włosy) w pasie nad oczami
+  let x0 = 9, x1 = -9, przod = -9, tyl = 9;
+  for (const Q of zrodla) for (let i = 0; i < Q.count; i++) { const y = Q.getY(i), x = Q.getX(i), z = Q.getZ(i); if (y < top - 0.085 || y > top - 0.04 || Math.abs(x) > 0.13) continue; x0 = Math.min(x0, x); x1 = Math.max(x1, x); przod = Math.max(przod, z); tyl = Math.min(tyl, z); }
+  if (x0 > x1) return null;
+  const cx = (x0 + x1) / 2, cz = (przod + tyl) / 2;
+  // nos: najdalej wysunięty punkt twarzy blisko osi (poniżej oczu)
+  let nos: V3 | null = null; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (y < top - 0.2 || y > top - 0.1 || Math.abs(x - cx) > 0.012) continue; if (!nos || z > nos.z) nos = new THREE.Vector3(x, y, z); }
+  const NK = 36;
+  const profil = (yc: number, nach: number) => { const R = new Array<number>(NK).fill(0);
+    for (const Q of zrodla) for (let i = 0; i < Q.count; i++) { const x = Q.getX(i), y = Q.getY(i), z = Q.getZ(i); if (Math.abs(x) > 0.14 || Math.abs(y - (yc + nach * (z - cz))) > 0.014) continue; const a = Math.atan2(z - cz, x - cx), k = ((Math.round((a / (2 * Math.PI)) * NK) % NK) + NK) % NK; R[k] = Math.max(R[k], Math.hypot(x - cx, z - cz)); }
+    for (let k = 0; k < NK; k++) if (!R[k]) { let a = k, b = k, n = 0; while (!R[a] && n++ < NK) a = (a + NK - 1) % NK; n = 0; while (!R[b] && n++ < NK) b = (b + 1) % NK; R[k] = (R[a] + R[b]) / 2 || 0.09; }
+    return R.map((_, k) => (R[(k + NK - 1) % NK] + 2 * R[k] + R[(k + 1) % NK]) / 4); };
+  const g: Glowa = { top, cx, cz, przod, tyl, nos, profil }; if (!wlosy) pamGlowy.set(geo, g); return g;
+}
+function glowaRig(rig: Rig): Glowa | null { const s = czesciSiatki(rig, ["Skora"])[0], w = czesciSiatki(rig, ["Wlosy"])[0]; return s ? glowaZSiatki(s.geometry, w?.geometry) : null; }
+
+/** Obiekt zbudowany w układzie korzenia (poza spoczynkowa) → przypięty do kości (idzie za głową / ręką). */
+function przypnij(rig: Rig, kosc: THREE.Object3D | undefined, m: THREE.Object3D, nazwa: string) {
+  if (!kosc) return; const st = kosc.getObjectByName(nazwa); if (st) kosc.remove(st);
+  m.name = nazwa;
+  // współrzędne spoczynkowe siatki → lokalne kości przez macierze wiązania (model bywa już w pozie — tak jak skórowanie)
+  const sm = czesciSiatki(rig, ["Skora"])[0];
+  const i = sm?.isSkinnedMesh && sm.skeleton ? sm.skeleton.bones.indexOf(kosc as THREE.Bone) : -1;
+  if (sm && i >= 0) { m.updateMatrix(); const M = sm.skeleton.boneInverses[i].clone().multiply(sm.bindMatrix).multiply(m.matrix); M.decompose(m.position, m.quaternion, m.scale); kosc.add(m); return; }
+  rig.korzen.add(m); rig.korzen.updateWorldMatrix(true, true); kosc.attach(m);
+}
+const matCache = new Map<string, THREE.Material>();
+function mat(kolor: string, lekka: boolean, o: { szorstkosc?: number; przezr?: number } = {}): THREE.Material {
+  const k = `${kolor}|${lekka ? 1 : 0}|${o.szorstkosc ?? 0.6}|${o.przezr ?? 1}`; let m = matCache.get(k);
+  if (!m) { m = lekka ? new THREE.MeshLambertMaterial({ color: kolor, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: kolor, roughness: o.szorstkosc ?? 0.6, metalness: 0, side: THREE.DoubleSide });
+    if ((o.przezr ?? 1) < 1) { m.transparent = true; m.opacity = o.przezr!; m.depthWrite = false; }
+    m.userData.wspolny = true; m.name = "dodatek2110"; matCache.set(k, m); }
+  return m;
+}
+
+// ——— plaster na nosie ———
+const KOLOR_PLASTRA: Record<PlasterNosa, [string, number]> = { bezowy: ["#d9b48f", 1], czarny: ["#1b1b1d", 1], przezroczysty: ["#e8e2d8", 0.45] };
+export function plasterNaNosie(rig: Rig, rodzaj: PlasterNosa, lekka: boolean) {
+  const g = glowaRig(rig); if (!g?.nos) return;
+  // pasek „psia kość” 4,6 × 1,2 cm wygięty na grzbiecie nosa, ~1,8 cm nad czubkiem
+  const geo = new THREE.PlaneGeometry(0.046, 0.012, 12, 2); const p = geo.getAttribute("position");
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); const w = Math.abs(x) / 0.023; p.setY(i, y * (0.75 + 0.45 * w * w)); p.setZ(i, -(x * x) * 26); }
+  geo.computeVertexNormals();
+  const [k, a] = KOLOR_PLASTRA[rodzaj];
+  const m = new THREE.Mesh(geo, mat(k, lekka, { szorstkosc: rodzaj === "przezroczysty" ? 0.25 : 0.8, przezr: a }));
+  // grzbiet nosa ~2,6 cm nad czubkiem: z = najbardziej wysunięta skóra na tej wysokości przy osi twarzy
+  const sk = czesciSiatki(rig, ["Skora"])[0], P = sk.geometry.getAttribute("position"), y = g.nos.y + 0.026; let zg = g.nos.z - 0.02;
+  for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - y) < 0.006 && Math.abs(P.getX(i) - g.nos.x) < 0.008) zg = Math.max(zg, P.getZ(i));
+  m.position.set(g.nos.x, y, zg + 0.0022); m.rotation.x = -0.42; m.scale.setScalar(0.85); m.renderOrder = 2;
+  przypnij(rig, rig.kosci.head, m, "plasterNosa2110");
+}
+
+// ——— opaska na włosy dopasowana do głowy ———
+function pasGlowy(g: Glowa, yc: number, nach: number, szer: number, odstep: number): THREE.BufferGeometry {
+  const NK = 36, R = g.profil(yc, nach), pos: number[] = [], idx: number[] = [], rzedy = [-szer / 2, -szer / 4, 0, szer / 4, szer / 2];
+  for (const dy of rzedy) for (let k = 0; k < NK; k++) { const a = (k / NK) * 2 * Math.PI, r = R[k] * 0.955 + odstep + (0.0015 * (1 - (2 * dy / szer) ** 2)); const x = g.cx + Math.cos(a) * r, z = g.cz + Math.sin(a) * r; pos.push(x, yc + dy + nach * (z - g.cz), z); }
+  for (let w = 0; w < rzedy.length - 1; w++) for (let k = 0; k < NK; k++) { const a = w * NK + k, b = w * NK + (k + 1) % NK; idx.push(a, b, a + NK, b, b + NK, a + NK); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); return geo;
+}
+export function opaskaDopasowana(rig: Rig, kolor: string, rodzaj: "frotka" | "opaska", lekka: boolean) {
+  const g = glowaRig(rig); if (!g) return false;
+  const st = rig.kosci.head?.getObjectByName("opaskaWlosowP21"); if (st) rig.kosci.head!.remove(st); // dawny walec (P21)
+  const m = new THREE.Mesh(pasGlowy(g, g.top - 0.04, 0.22, rodzaj === "frotka" ? 0.04 : 0.02, rodzaj === "frotka" ? 0.007 : 0.004), mat(kolor, lekka, { szorstkosc: rodzaj === "frotka" ? 0.95 : 0.45 }));
+  przypnij(rig, rig.kosci.head, m, "opaskaWlosow2110"); return true;
+}
+
+// ——— fryzura meczowa ———
+export function fryzuraMeczowa(rig: Rig, rodzaj: FryzuraMeczowa, kolorWlosow: string, lekka: boolean) {
+  const g = glowaRig(rig); if (!g) return;
+  if (rodzaj === "opaska") { opaskaDopasowana(rig, "#141414", "opaska", lekka); return; }
+  const gr = new THREE.Group(), mw = mat(kolorWlosow, lekka, { szorstkosc: 0.85 }), gumka = mat("#1a1a1a", lekka, { szorstkosc: 0.4 });
+  const tylY = (y: number) => { const R = g.profil(y, 0); return g.cz - R[27]; }; // kąt −90° (tył głowy) = indeks 27 z 36
+  if (rodzaj === "kok") {
+    const y = g.top - 0.035, z = tylY(y) + 0.012;
+    const kok = new THREE.Mesh(new THREE.SphereGeometry(0.036, 18, 12), mw); kok.scale.set(1.05, 0.9, 0.85); kok.position.set(g.cx, y + 0.012, z - 0.022); gr.add(kok);
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0045, 8, 20), gumka); t.position.set(g.cx, y + 0.004, z - 0.006); t.rotation.x = -0.9; gr.add(t);
+  } else if (rodzaj === "gumka") {
+    const y = g.top - 0.07, z = tylY(y);
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0045, 8, 18), gumka); t.position.set(g.cx, y, z - 0.008); t.rotation.x = 0.35; gr.add(t);
+    const k = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.007, 0.11, 12, 4), mw); k.position.set(g.cx, y - 0.05, z - 0.02); k.rotation.x = 0.22; gr.add(k);
+    const w = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), mw); w.position.set(g.cx, y + 0.002, z - 0.012); gr.add(w);
+  } else { // warkoczyki: dwa warkocze z tyłu głowy (ogniwa splotu) z gumkami na końcach
+    for (const s of [-1, 1]) {
+      const y0 = g.top - 0.09, x0 = g.cx + s * 0.035, z0 = tylY(y0) + 0.004;
+      for (let i = 0; i < 9; i++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.0105 - i * 0.0004, 10, 8), mw); o.scale.set(1, 1.35, 1); o.position.set(x0 + s * 0.003 * i + (i % 2 ? 0.003 : -0.003), y0 - i * 0.016, z0 - 0.01 + i * 0.0035); o.rotation.z = (i % 2 ? 0.5 : -0.5); gr.add(o); }
+      const t = new THREE.Mesh(new THREE.TorusGeometry(0.007, 0.003, 6, 12), gumka); t.position.set(x0 + s * 0.027, y0 - 0.15, z0 + 0.021); t.rotation.x = Math.PI / 2; gr.add(t);
+    }
+  }
+  przypnij(rig, rig.kosci.head, gr, "fryzuraMeczowa2110");
+}
+
+// ——— rękaw getra nad kolanem / pierścienie wokół nogi (oś pionowa) ———
+const rekawy = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeometry | null>>();
+/** Rękaw wokół obu nóg od y0 do y1 (przekroje co ~2 cm z obrysu siatki, + odstęp); wagi skóry z najbliższego wierzchołka. */
+export function rekawNaNogach(geo: THREE.BufferGeometry, y0: number, y1: number, odstep: number, krok = 0.02): THREE.BufferGeometry | null {
+  const klucz = `${y0.toFixed(3)}|${y1.toFixed(3)}|${odstep}|${krok}`;
+  let mm = rekawy.get(geo); if (!mm) { mm = new Map(); rekawy.set(geo, mm); } if (mm.has(klucz)) return mm.get(klucz)!;
+  const P = geo.getAttribute("position"), SI = geo.getAttribute("skinIndex"), SW = geo.getAttribute("skinWeight");
+  if (!P || !SI || !SW) { mm.set(klucz, null); return null; }
+  const NK = 32, pos: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [];
+  const n = Math.max(2, Math.round((y1 - y0) / krok) + 1), rzedy = Array.from({ length: n }, (_, i) => y0 + ((y1 - y0) * i) / (n - 1));
+  for (const zn of [1, -1]) {
+    const lista: number[] = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); if (x * zn > 0.015 && Math.abs(x) < 0.25 && y > y0 - 0.02 && y < y1 + 0.02) lista.push(i); }
+    if (lista.length < 20) continue;
+    const baza = pos.length / 3;
+    for (const y of rzedy) {
+      let cx = 0, cz = 0, c = 0; for (const i of lista) if (Math.abs(P.getY(i) - y) < 0.013) { cx += P.getX(i); cz += P.getZ(i); c++; }
+      if (!c) { cx = zn * 0.1; cz = 0.01; } else { cx /= c; cz /= c; }
+      const R = new Array<number>(NK).fill(0);
+      for (const i of lista) { const yy = P.getY(i); if (Math.abs(yy - y) > 0.013) continue; const x = P.getX(i), z = P.getZ(i), a = Math.atan2(z - cz, x - cx), k = ((Math.round((a / (2 * Math.PI)) * NK) % NK) + NK) % NK; R[k] = Math.max(R[k], Math.hypot(x - cx, z - cz)); }
+      for (let k = 0; k < NK; k++) if (!R[k]) { let a = k, b = k, q = 0; while (!R[a] && q++ < NK) a = (a + NK - 1) % NK; q = 0; while (!R[b] && q++ < NK) b = (b + 1) % NK; R[k] = (R[a] + R[b]) / 2 || 0.06; }
+      for (let k = 0; k < NK; k++) {
+        const r = (R[(k + NK - 1) % NK] + 2 * R[k] + R[(k + 1) % NK]) / 4 + odstep, a = (k / NK) * 2 * Math.PI, qx = cx + Math.cos(a) * r, qz = cz + Math.sin(a) * r; pos.push(qx, y, qz);
+        let best = lista[0], bd = 1e9; for (const i of lista) { const d = (P.getX(i) - qx) ** 2 + (P.getY(i) - y) ** 2 + (P.getZ(i) - qz) ** 2; if (d < bd) { bd = d; best = i; } }
+        for (let q = 0; q < 4; q++) { si.push(SI.getComponent(best, q)); sw.push(SW.getComponent(best, q)); }
+      }
+    }
+    for (let w = 0; w < rzedy.length - 1; w++) for (let k = 0; k < NK; k++) { const a = baza + w * NK + k, b = baza + w * NK + (k + 1) % NK; idx.push(a, b, a + NK, b, b + NK, a + NK); }
+  }
+  if (!pos.length) { mm.set(klucz, null); return null; }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+  mm.set(klucz, g); return g;
+}
+function skorowany(rig: Rig, czesc: string, geo: THREE.BufferGeometry | null, m: THREE.Material, nazwa: string) {
+  if (!geo) return;
+  for (const sm of czesciSiatki(rig, [czesc])) {
+    if (!sm.isSkinnedMesh || !sm.skeleton) continue;
+    for (const st of sm.children.filter((c) => c.name === nazwa)) sm.remove(st);
+    const r = new THREE.SkinnedMesh(geo, m); r.name = nazwa; r.bind(sm.skeleton, sm.bindMatrix); r.bindMode = sm.bindMode; r.frustumCulled = sm.frustumCulled; r.boundingSphere = sm.boundingSphere?.clone() ?? null;
+    r.castShadow = false; r.userData.czesc = "Dodatek2110"; sm.add(r); return;
+  }
+}
+/** Getry nad kolano: rękaw getra od kolana do `gora` + ściągacz (ciemniejszy pas) — geometria (też WebGPU). */
+export function getryNadKolanem(rig: Rig, kolor: string, gora: number, lekka: boolean) {
+  const skora = czesciSiatki(rig, ["Skora"])[0]; if (!skora) return;
+  const geo = rekawNaNogach(skora.geometry, 0.495, gora, 0.0042);
+  skorowany(rig, "Skora", geo, mat(kolor, lekka, { szorstkosc: 0.85 }), "getrNadKolano2110");
+  const c = new THREE.Color(kolor); c.multiplyScalar(0.78);
+  const sc = rekawNaNogach(skora.geometry, gora - 0.03, gora, 0.0058, 0.015);
+  if (sc) { const r = new THREE.SkinnedMesh(sc, mat("#" + c.getHexString(), lekka, { szorstkosc: 0.9 })); r.name = "sciagaczGetra2110"; const sm = skora as THREE.SkinnedMesh; if (sm.isSkinnedMesh) { for (const st of sm.children.filter((x) => x.name === r.name)) sm.remove(st); r.bind(sm.skeleton, sm.bindMatrix); r.bindMode = sm.bindMode; r.frustumCulled = sm.frustumCulled; r.boundingSphere = sm.boundingSphere?.clone() ?? null; r.castShadow = false; sm.add(r); } }
+}
+
+// ——— pasy wokół ramienia (oś ramienia jak sprzet3d.osRamienia) — jedna strona albo obie ———
+const O = new THREE.Vector3(0.417, 1.278, 0.088), A = new THREE.Vector3(0.587, -0.567, 0.578), X1 = new THREE.Vector3(0.404, 0.824, 0.398), X2 = new THREE.Vector3(-0.702, 0, 0.713);
+const pasyRamion = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeometry | null>>();
+/** Pas wokół ramienia/dłoni (t0–t1 wzdłuż osi) po wybranych stronach; `filtr` — tylko wierzchołki przekroju (np. dwa palce). */
+export function pasRamienia(geo: THREE.BufferGeometry, t0: number, t1: number, odstep: number, strony: (1 | -1)[], klucz2 = "", filtr?: (x1: number, x2: number, zn: number, lista: { x1: number; x2: number }[]) => boolean): THREE.BufferGeometry | null {
+  const klucz = `${t0}|${t1}|${odstep}|${strony.join(",")}|${klucz2}`;
+  let mm = pasyRamion.get(geo); if (!mm) { mm = new Map(); pasyRamion.set(geo, mm); } if (mm.has(klucz)) return mm.get(klucz)!;
+  const P = geo.getAttribute("position"), SI = geo.getAttribute("skinIndex"), SW = geo.getAttribute("skinWeight");
+  if (!P || !SI || !SW) { mm.set(klucz, null); return null; }
+  const NK = 28, pos: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [], d = new THREE.Vector3();
+  for (const zn of strony) {
+    const wszystkie: { i: number; x1: number; x2: number }[] = [];
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i); if (x * zn < 0.2) continue; d.set(Math.abs(x), P.getY(i), P.getZ(i)).sub(O); const t = d.dot(A); if (t < t0 - 0.008 || t > t1 + 0.008) continue; wszystkie.push({ i, x1: d.dot(X1), x2: d.dot(X2) }); }
+    const lista = filtr ? wszystkie.filter((p) => filtr(p.x1, p.x2, zn, wszystkie)) : wszystkie;
+    if (lista.length < 6) continue;
+    let c1 = 0, c2 = 0; for (const p of lista) { c1 += p.x1; c2 += p.x2; } c1 /= lista.length; c2 /= lista.length;
+    const R = new Array<number>(NK).fill(0);
+    for (const p of lista) { const a = Math.atan2(p.x2 - c2, p.x1 - c1), k = ((Math.round((a / (2 * Math.PI)) * NK) % NK) + NK) % NK; R[k] = Math.max(R[k], Math.hypot(p.x1 - c1, p.x2 - c2)); }
+    for (let k = 0; k < NK; k++) if (!R[k]) { let a = k, b = k, q = 0; while (!R[a] && q++ < NK) a = (a + NK - 1) % NK; q = 0; while (!R[b] && q++ < NK) b = (b + 1) % NK; R[k] = (R[a] + R[b]) / 2 || 0.01; }
+    const baza = pos.length / 3, rzedy = [t0, (t0 + t1) / 2, t1];
+    for (const t of rzedy) for (let k = 0; k < NK; k++) {
+      const a = (k / NK) * 2 * Math.PI, r = (R[(k + NK - 1) % NK] + 2 * R[k] + R[(k + 1) % NK]) / 4 + odstep;
+      const q = O.clone().addScaledVector(A, t).addScaledVector(X1, c1 + Math.cos(a) * r).addScaledVector(X2, c2 + Math.sin(a) * r); q.x *= zn; pos.push(q.x, q.y, q.z);
+      let best = lista[0].i, bd = 1e9; for (const p of lista) { const i = p.i, dd = (P.getX(i) - q.x) ** 2 + (P.getY(i) - q.y) ** 2 + (P.getZ(i) - q.z) ** 2; if (dd < bd) { bd = dd; best = i; } }
+      for (let c = 0; c < 4; c++) { si.push(SI.getComponent(best, c)); sw.push(SW.getComponent(best, c)); }
+    }
+    for (let w = 0; w < 2; w++) for (let k = 0; k < NK; k++) { const a = baza + w * NK + k, b = baza + w * NK + (k + 1) % NK; idx.push(a, b, a + NK, b, b + NK, a + NK); }
+  }
+  if (!pos.length) { mm.set(klucz, null); return null; }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+  mm.set(klucz, g); return g;
+}
+/** Dwa środkowe palce w przekroju (gęstość wierzchołków wzdłuż szerokości dłoni → skupiska = palce). */
+const filtrDwochPalcow = (x1: number, x2: number, _zn: number, lista: { x1: number; x2: number }[]) => {
+  // oś szerokości dłoni: kierunek największej wariancji przekroju (PCA 2D) — liczona raz na listę
+  const l = lista as { x1: number; x2: number; _s?: number }[] & { _z?: [number, number] };
+  if (!l._z) {
+    let m1 = 0, m2 = 0; for (const p of l) { m1 += p.x1; m2 += p.x2; } m1 /= l.length; m2 /= l.length;
+    let a = 0, b = 0, c = 0; for (const p of l) { const u = p.x1 - m1, v = p.x2 - m2; a += u * u; b += u * v; c += v * v; }
+    const kat = 0.5 * Math.atan2(2 * b, a - c), e1 = Math.cos(kat), e2 = Math.sin(kat);
+    const s = l.map((p) => (p.x1 - m1) * e1 + (p.x2 - m2) * e2), lo = Math.min(...s), hi = Math.max(...s);
+    // skupiska co 1,5 mm (przerwy między palcami) → cztery największe = palce; wybór dwóch środkowych
+    const N = Math.max(4, Math.ceil((hi - lo) / 0.0015)), hist = new Array<number>(N).fill(0); for (const v of s) hist[Math.min(N - 1, Math.floor(((v - lo) / (hi - lo + 1e-9)) * N))]++;
+    const grupy: [number, number, number][] = []; let st = -1;
+    for (let k = 0; k <= N; k++) { if (k < N && hist[k] > 0) { if (st < 0) st = k; } else if (st >= 0) { grupy.push([st, k - 1, hist.slice(st, k).reduce((x, y) => x + y, 0)]); st = -1; } }
+    const duze = [...grupy].sort((x, y) => y[2] - x[2]).slice(0, 4).sort((x, y) => x[0] - y[0]);
+    const wyb = duze.length >= 4 ? [duze[1], duze[2]] : duze.length >= 2 ? [duze[Math.floor(duze.length / 2) - 1], duze[Math.floor(duze.length / 2)]] : duze;
+    const zakres: [number, number] = wyb.length ? [lo + (wyb[0][0] / N) * (hi - lo) - 0.0008, lo + ((wyb[wyb.length - 1][1] + 1) / N) * (hi - lo) + 0.0008] : [lo + (hi - lo) * 0.3, lo + (hi - lo) * 0.7];
+    l._z = zakres; l.forEach((p, i) => { p._s = s[i]; }); (l as unknown as { _m: number[] })._m = [m1, m2, e1, e2];
+  }
+  const [m1, m2, e1, e2] = (l as unknown as { _m: number[] })._m, sv = (x1 - m1) * e1 + (x2 - m2) * e2;
+  return sv >= l._z[0] && sv <= l._z[1];
+};
+/** Tejp palców: dwa pasy wokół dwóch środkowych palców razem (obie dłonie). */
+export function tejpPalcow(rig: Rig, lekka: boolean) {
+  const sm = czesciSiatki(rig, ["Dlonie"])[0]; if (!sm) return;
+  const czesci = [[0.338, 0.35], [0.37, 0.382]].map(([a, b]) => pasRamienia(sm.geometry, a, b, 0.0016, [1, -1], `palce${a}`, filtrDwochPalcow)).filter((x): x is THREE.BufferGeometry => !!x);
+  for (const [i, g] of czesci.entries()) skorowany(rig, "Dlonie", g, mat("#f1efe8", lekka, { szorstkosc: 0.35 }), `tejpPalcow2110_${i}`);
+}
+/** Pierścienie na nadgarstku (tejp — biały, opaska — dwa kolory z paskiem środkowym). */
+export function pierscienNadgarstka(rig: Rig, strony: (1 | -1)[], kolor: string, kolor2: string | null, gruba: boolean, lekka: boolean, nazwa: string) {
+  const sm = czesciSiatki(rig, ["Przedramie"])[0]; if (!sm) return;
+  const o = gruba ? 0.0045 : 0.0028, t0 = 0.144, t1 = 0.188, L = t1 - t0;
+  const pasy: [number, number, string][] = kolor2 && kolor2 !== kolor ? [[t0, t0 + L * 0.36, kolor], [t0 + L * 0.36, t0 + L * 0.64, kolor2], [t0 + L * 0.64, t1, kolor]] : [[t0, t1, kolor]];
+  pasy.forEach(([a, b, k], i) => skorowany(rig, "Przedramie", pasRamienia(sm.geometry, +a.toFixed(4), +b.toFixed(4), o, strony), mat(k, lekka, { szorstkosc: gruba ? 0.95 : 0.4 }), `${nazwa}_${i}`));
+}
+/** Opaska na ramię (na rękawie koszulki, prawe ramię — drugie niż opaska kapitana), gdy scena nie ma tekstury projektu. */
+export function opaskaNaRamieGeo(rig: Rig, kolor: string, lekka: boolean) {
+  const sm = czesciSiatki(rig, ["Koszulka"])[0]; if (!sm) return;
+  skorowany(rig, "Koszulka", pasRamienia(sm.geometry, -0.215, -0.17, 0.004, [-1], "opaskaRamie"), mat(kolor, lekka, { szorstkosc: 0.8 }), "opaskaRamie2110");
+}
+
+// ——— tatuaż poza przedramieniem: naklejka na siatce (ramię, łydka, szyja) ———
+/** Kawałek siatki `geo` (trójkąty w polu naklejki) z UV z rzutu walcowego: oś `os` przez `c`, kierunek patrzenia `u`. */
+function naklejka(geo: THREE.BufferGeometry, c: V3, os: V3, u: V3, wys: number, szer: number, odstep: number, filtr: (p: V3) => boolean): THREE.BufferGeometry | null {
+  const P = geo.getAttribute("position"), N = geo.getAttribute("normal"), SI = geo.getAttribute("skinIndex"), SW = geo.getAttribute("skinWeight"), I = geo.getIndex();
+  if (!P || !N || !SI || !SW || !I) return null;
+  const v = new THREE.Vector3().crossVectors(os, u).normalize(), p = new THREE.Vector3(), d = new THREE.Vector3();
+  const uv = new Map<number, [number, number] | null>();
+  const uvW = (i: number) => { if (uv.has(i)) return uv.get(i)!; p.fromBufferAttribute(P, i); let w: [number, number] | null = null;
+    if (filtr(p)) { d.copy(p).sub(c); const t = d.dot(os); d.addScaledVector(os, -t); const r = d.length(); if (r > 1e-4 && d.dot(u) / r > -0.1) { const a = Math.atan2(d.dot(v), d.dot(u)); w = [(a * r) / szer + 0.5, t / wys + 0.5]; } }
+    uv.set(i, w); return w; };
+  const pos: number[] = [], uvs: number[] = [], si: number[] = [], sw: number[] = [], idx: number[] = [], mapa = new Map<number, number>();
+  for (let k = 0; k < I.count; k += 3) {
+    const tri = [I.getX(k), I.getX(k + 1), I.getX(k + 2)], w = tri.map(uvW);
+    if (w.some((x) => !x)) continue;
+    if (!w.some((x) => x![0] > -0.02 && x![0] < 1.02 && x![1] > -0.02 && x![1] < 1.02)) continue;
+    for (const [j, i] of tri.entries()) {
+      let n = mapa.get(i);
+      if (n == null) { n = pos.length / 3; mapa.set(i, n); p.fromBufferAttribute(P, i); d.fromBufferAttribute(N, i).normalize(); p.addScaledVector(d, odstep); pos.push(p.x, p.y, p.z); uvs.push(w[j]![0], w[j]![1]); for (let q = 0; q < 4; q++) { si.push(SI.getComponent(i, q)); sw.push(SW.getComponent(i, q)); } }
+      idx.push(n);
+    }
+  }
+  if (!idx.length) return null;
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  g.setAttribute("skinIndex", new THREE.Float32BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere(); return g;
+}
+const geoNaklejek = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeometry | null>>();
+/** Tatuaż w miejscu z kreatora: ramię (pod rękawem koszulki — część poniżej krawędzi), łydka (widać przy zrolowanych getrach), szyja.
+ *  Termo / długi rękaw: ramię bez naklejki (materiał przedramienia bez mapy skóry). */
+export function tatuazNaklejka(rig: Rig, miejsce: "ramieL" | "ramieP" | "lydka" | "szyja", tekstura: THREE.Texture | null, wielkosc: number, lekka: boolean, skoraLydkiOd: number | null) {
+  if (!tekstura) return;
+  const sk = [0.7, 0.85, 1][wielkosc] ?? 0.85;
+  let czesc = "Skora", c: V3, os: V3, u: V3, wys: number, szer: number, filtr: (p: V3) => boolean, odstep = 0.0012;
+  if (miejsce === "ramieL" || miejsce === "ramieP") {
+    czesc = "Przedramie"; const zn = miejsce === "ramieL" ? 1 : -1;
+    const sm = czesciSiatki(rig, ["Przedramie"])[0]; const mm = sm?.material as THREE.MeshStandardMaterial | undefined; if (!sm || !mm?.map) return; // termo / długi rękaw
+    const t = -0.085; c = O.clone().addScaledVector(A, t); c.x *= zn; os = A.clone(); os.x *= zn; os.negate();
+    u = new THREE.Vector3(zn * 0.9, 0.2, 0.45); u.addScaledVector(os, -u.dot(os)).normalize(); wys = 0.085 * sk; szer = 0.07 * sk;
+    filtr = (p) => p.x * zn > 0.2;
+  } else if (miejsce === "lydka") {
+    if (skoraLydkiOd == null || skoraLydkiOd > 0.475) return; const od = skoraLydkiOd; czesc = "Getry"; c = new THREE.Vector3(-0.105, od + 0.04 * sk + 0.004, 0.0); os = new THREE.Vector3(0, 1, 0); u = new THREE.Vector3(-0.35, 0, -1).normalize(); wys = 0.08 * sk; szer = 0.06 * sk; odstep = 0.0016;
+    filtr = (p) => p.x < -0.02 && p.y > od + 0.002;
+  } else { c = new THREE.Vector3(0, 1.618, 0.03); os = new THREE.Vector3(0, 1, 0); u = new THREE.Vector3(1, 0, 0.25).normalize(); wys = 0.045 * sk; szer = 0.05 * sk; filtr = (p) => p.y > 1.585 && p.y < 1.665 && Math.abs(p.x) < 0.1; }
+  const sm = czesciSiatki(rig, [czesc])[0]; if (!sm) return;
+  const klucz = `${miejsce}|${sk}`; let mm = geoNaklejek.get(sm.geometry); if (!mm) { mm = new Map(); geoNaklejek.set(sm.geometry, mm); }
+  if (!mm.has(klucz)) mm.set(klucz, naklejka(sm.geometry, c, os, u, wys, szer, odstep, filtr));
+  const geo = mm.get(klucz); if (!geo) return;
+  const m = lekka ? new THREE.MeshLambertMaterial({ map: tekstura, transparent: true, depthWrite: false }) : new THREE.MeshStandardMaterial({ map: tekstura, transparent: true, depthWrite: false, roughness: 0.7 });
+  m.opacity = 0.82; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; m.name = "tatuaz2110";
+  skorowany(rig, czesc, geo, m, "tatuaz2110");
+}

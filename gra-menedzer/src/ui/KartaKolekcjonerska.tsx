@@ -10,7 +10,8 @@ import { SKROT_POZ } from "../data/pozycje";
 import { strojZawodnikaTeraz } from "./strojOsoby";
 import { Herb } from "./Herb";
 import { Twarz, dnaOsoby, nastrojZawodnika, propsStroju } from "./Twarz";
-import { CZCIONKA } from "./styl";
+import { CZCIONKA, web } from "./styl";
+import { tloPortretu, wyborKarty } from "../engine/wygladDodatki"; // 2.1.10: poza i tło portretu z kreatora
 import { rozmiarNazwy } from "./ds/tekst"; // P10: długie nazwisko na karcie — mniejsza czcionka zamiast „…”
 
 const SKROT_KAT: Record<string, string> = { BR: "BR", OBR: "OBR", POM: "POM", NAP: "NAP" };
@@ -65,8 +66,10 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
       </View>
 
       {/* twarz */}
+      {(() => { const wk = wyborKarty(z.dna ?? dnaOsoby("zawodnik", z.id)); if (!wk.tlo) return null; const t = tloPortretu(wk.tlo, kol.akcent);
+        return <View style={[{ position: "absolute", left: (W - 80 * f) / 2 + 6 * f, top: 12 * f, width: 80 * f, height: 80 * f, borderRadius: 14 * f, backgroundColor: t.kolor, overflow: "hidden" }, web({ backgroundImage: t.gradient })]} />; })()}
       <View style={{ position: "absolute", left: (W - 72 * f) / 2 + 6 * f, top: 16 * f }}>
-        <Twarz key={stroj.klucz} seed={z.imie + z.nazwisko} rozmiar={72 * f} zdjecie={z.zdjecie} cechy={z.twarz} {...propsStroju(s, stroj)} kraj={z.kraj} wiek={z.wiek} dna={z.dna ?? dnaOsoby("zawodnik", z.id)} rola={z.poz === "BR" ? "bramkarz" : z.wiek < 19 ? "junior" : "zawodnik"} nastroj={nastrojZawodnika(z)} realna={!!z.realny} />
+        <Twarz key={stroj.klucz} seed={z.imie + z.nazwisko} rozmiar={72 * f} zdjecie={z.zdjecie} cechy={z.twarz} {...propsStroju(s, stroj)} kraj={z.kraj} wiek={z.wiek} dna={z.dna ?? dnaOsoby("zawodnik", z.id)} rola={z.poz === "BR" ? "bramkarz" : z.wiek < 19 ? "junior" : "zawodnik"} nastroj={wyborKarty(z.dna ?? dnaOsoby("zawodnik", z.id)).nastroj ?? nastrojZawodnika(z)} realna={!!z.realny} />
       </View>
 
       {/* nazwisko */}

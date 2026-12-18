@@ -65,4 +65,4 @@ export interface ButyNaMecz {
   podeszwa: Podeszwa; korki3d: Korki3d; dopasowanie: Dopasowanie; uwaga: string;
   /** druga para na przerwę (deszcz: FG → SG) */ drugaPara: Podeszwa | null;
 }
-export interface WarunkiMeczuSprzetu { nawierzchnia: NawierzchniaMeczu; mokro?: boolean; twardo?: boolean; temp?: number; opad?: "deszcz" | "snieg" | null; kodBoiska?: string }
+export interface WarunkiMeczuSprzetu { /** 2.1.10: podeszwa wybrana w kreatorze (stosowana, gdy pasuje do boiska) */ preferowana?: "FG" | "SG" | "TF"; nawierzchnia: NawierzchniaMeczu; mokro?: boolean; twardo?: boolean; temp?: number; opad?: "deszcz" | "snieg" | null; kodBoiska?: string }

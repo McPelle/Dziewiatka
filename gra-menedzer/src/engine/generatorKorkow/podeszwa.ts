@@ -7,6 +7,7 @@
 //  • FG na sztucznej — większe ryzyko „zablokowania” stopy (kolano); TF na mokrej trawie — poślizgnięcia.
 import { KORKI_3D, NAZWA_PODESZWY, type ButyNaMecz, type Dopasowanie, type Podeszwa, type SprzetButow, type WarunkiMeczuSprzetu } from "./typy";
 import { u01 } from "./kolory";
+import { podeszwaDozwolona } from "../wygladDodatki";
 
 const MOKRE = new Set(["miekka", "ciezka", "blotnista", "kaluze", "zalana", "rozmarzajaca", "mokra"]);
 const TWARDE = new Set(["twarda", "zmrozona", "oblodzona"]);
@@ -31,6 +32,8 @@ export function butyNaMecz(b: SprzetButow, w: WarunkiMeczuSprzetu): ButyNaMecz {
   for (const p of b.szafka) { const o = RANGA[ocenaPodeszwy(p, w)]; if (o > r || (o === r && p === "FG")) { r = o; najl = p; } }
   const trawa = w.nawierzchnia !== "sztuczna" && w.nawierzchnia !== "hala";
   if (b.zawszeWkrety && trawa && b.szafka.includes("SG") && ocenaPodeszwy("SG", w) !== "zle") najl = "SG";
+  // 2.1.10: podeszwa wybrana w kreatorze (lanki / wkręty / turfy) — gdy ma sens na tę nawierzchnię i pogodę (wygladDodatki.podeszwaDozwolona)
+  if (w.preferowana && podeszwaDozwolona(w.preferowana, trawa, ocenaPodeszwy(w.preferowana, w))) najl = w.preferowana;
   let pozyczone = false;
   if ((!trawa && najl === "SG") || ocenaPodeszwy(najl, w) === "zle") { najl = w.nawierzchnia === "hala" ? "TF" : "MG"; pozyczone = true; } // wkręty na sztucznej/hali nie wolno, turfy w błocie to łyżwy — pożycza parę od kolegi
   const d = ocenaPodeszwy(najl, w);

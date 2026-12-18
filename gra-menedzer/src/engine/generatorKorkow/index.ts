@@ -8,6 +8,7 @@
 // wizualny (znak marki + komórka koloru cholewki + komórka akcentu + wzór) będzie niepowtarzalny. Paczka P2 (punkt 46): do tego
 // GLOBALNY rejestr (rejestrGlobalny.ts) — sygnatura pary korków, rękawic bramkarza i butów sędziego jest jedna na całą grę. Stabilność: para zmienia się
 // tylko przy nowym pakiecie producenta (kontrakt), zakupie (co 1–3 sezony), zmianie kontraktu lub rozpadzie „szczęśliwych”.
+import { cechyWygladu } from "../wygladDodatki";
 import { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, type UmowaSprzetowa } from "./buty";
 import { butyNaMecz, ocenaPodeszwy } from "./podeszwa";
 import { nawierzchniaDomyslna } from "../generatorPogody/boisko";
@@ -113,7 +114,7 @@ export function wzorButa3d(b: SprzetButow): WzorButa3d {
 /** Buty na mecz w formie kompletu meczowego (kompletMeczowy/getry.ts → NogiZawodnika.buty). */
 export function butyKompletu(o: OsobaSprzetu, w: WarunkiMeczuSprzetu & { poziom?: number }): { kolor: string; akcent: string; korki: ButyNaMecz["korki3d"]; opis: string; podeszwa: ButyNaMecz["podeszwa"]; marka: string; model: string; wzor: WzorButa3d; dopasowanie: ButyNaMecz["dopasowanie"]; drugaPara: ButyNaMecz["drugaPara"] } {
   const b = sprzetZRejestru({ ...o, poziom: o.poziom ?? INFO.get(o.id)?.poziom ?? w.poziom });
-  const m = butyNaMecz(b, w);
+  const m = butyNaMecz(b, { ...w, preferowana: w.preferowana ?? cechyWygladu(o.dna).podeszwa ?? undefined }); // 2.1.10: podeszwa z kreatora
   return { kolor: b.kolorystyka.baza, akcent: b.kolorystyka.akcent, korki: m.korki3d, podeszwa: m.podeszwa, marka: b.marka.nazwa, model: b.model, wzor: wzorButa3d(b), dopasowanie: m.dopasowanie, drugaPara: m.drugaPara,
     opis: `${b.model} (${b.kolorystyka.nazwa}), ${m.uwaga}` };
 }

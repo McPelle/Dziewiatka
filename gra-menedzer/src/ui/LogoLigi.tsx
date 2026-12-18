@@ -4,6 +4,8 @@ import { CZCIONKA, web } from "./styl";
 import { plikLogo, useKontrastLogo } from "./kontrastLogo";
 import { kluczLogoLigi, kluczZnakuZpn } from "./logoKlucz";
 import { LOGA_LIG_GEN, LOGA_LIG_WZORY } from "./logaLigGen";
+import { TarczaJuniorow } from "./TarczaJuniorow";
+import { czyLigaJuniorow } from "./tarczaJuniorowDane"; // 2.1.10: ligi juniorów — własna tarcza U-17/U-19
 export { kluczLogoLigi };
 
 // Oryginalne logo rozgrywek szczebla centralnego (PKO BP Ekstraklasa, Betclic 1./2./3. Liga) — z Transfermarktu (użytek prywatny).
@@ -96,6 +98,7 @@ const stylHalo = (halo?: string, hs = 1) => (halo ? web({ filter: Array.from({ l
 export function LogoLigi({ nazwa, poziom, rozmiar = 28, znak, maxSzer, plakietka, cien }: { nazwa: string; poziom?: number; rozmiar?: number; znak?: boolean; maxSzer?: number; plakietka?: RodzajPlakietki; cien?: boolean }) {
   // oficjalny emblemat grupy (np. mazowieckie ligi MZPN) albo całego szczebla województwa (wzór nazwy) — przed znakiem związku
   // `?? []`: plik logaLigGen.ts jest generowany (scripts/herby-logotypy) — build ze starszą wersją bez wzorów nie wywraca ekranu
+  if (czyLigaJuniorow(nazwa)) return <TarczaJuniorow nazwa={nazwa} rozmiar={rozmiar} cien={cien} />; // przed wzorami lig wojewódzkich — bez cudzych emblematów
   const dokl = LOGA_LIG_GEN?.[nazwa];
   const wz = dokl ? undefined : (LOGA_LIG_WZORY ?? []).find(([w]) => w.test(nazwa));
   const g = dokl ?? wz?.[1];

@@ -21,7 +21,7 @@ const kl = klubyStartowe(s, "amator")[0];
 const dna = propozycjeTwarzy(s, 1, "wyglad")[0];
 const baza = wartosciBazowe(dna, 183);
 const v = gotoweUstawienie("losuj", dna, baza, 3, 183);
-Object.assign(v, { fryzura: 5, kolorWlosow: 10, zarost: 3, siwienieOd: 29, lysienie: 0.85, lysienieOd: 24, wzorSiwienia: 1, tatuaze: 3, okulary: 3, waga: 82, somatotyp: 2, nogi: 1.04, rece: 1.05, korki: 2, rekaw: 3, getry: 2, cieszynka: 4 });
+Object.assign(v, { fryzura: 5, kolorWlosow: 10, zarost: 3, siwienieOd: 29, lysienie: 0.85, lysienieOd: 24, wzorSiwienia: 1, tatuaze: 3, okulary: 3, waga: 82, somatotyp: 2, nogi: 1.04, rece: 1.05, korki: 2, rekaw: 3, getry: 3 /* P21: opuszczone */, cieszynka: 4 });
 const wyg = tylkoZmiany(v, baza);
 ok(Object.keys(wyg.v).length > 40, `edytor: ${Object.keys(wyg.v).length} pól różnych od DNA (z ${POLA_WYGLADU.length})`);
 stworzKariereZawodnika(s, { imie: "Wiktor", nazwisko: "Wyglądowy", dataUr: "01.03.2005", pozS: "NAP", noga: "lewa", wzrost: 183, start: "amator", klubId: kl.klubId, dna, wyglad: wyg });

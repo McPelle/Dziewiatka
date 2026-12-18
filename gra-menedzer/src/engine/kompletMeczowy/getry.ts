@@ -138,7 +138,7 @@ export function wariantGetrow(id: string, dna: number | undefined, w: Pick<Warun
 /** Wariant getrów wymuszony (wybór gracza w kreatorze, chip podglądu 360°): nad kolano — aż pod spodenki, do kolana — 0,506 m,
  *  opuszczone — wałek na wysokości łydki z DNA (jak nawyk). Jedno źródło wysokości dla silnika i podglądu. */
 export function wymuszonyWariant(id: string, dna: number | undefined, wariant: WariantGetrow): { wariant: WariantGetrow; gora: number } {
-  if (wariant === "nadKolano") return { wariant, gora: 0.69 + u(id, dna, "nadKolanoWys") * 0.025 }; // P21: „aż pod spodenki” (nogawka spodenek od ~0,774 m)
+  if (wariant === "nadKolano") return { wariant, gora: 0.725 + u(id, dna, "nadKolanoWys") * 0.02 }; // 2.1.10: wyraźnie wyżej niż „do kolana” (ściągacz tuż pod nogawką) // P21: „aż pod spodenki” (nogawka spodenek od ~0,774 m)
   if (wariant === "zrolowane") return { wariant, gora: 0.36 + u(id, dna, "getryWys") * 0.11 };
   return { wariant: "doKolana", gora: 0.506 };
 }

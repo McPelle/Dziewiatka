@@ -167,7 +167,7 @@ const TERMO_KONIEC = "0.193";
  *  bramkarskie — wyraźnie grubsze od dłoni, lateksowe wnętrze w innym kolorze, grzbiet z panelami, szeroki mankiet z paskiem
  *  na rzep i kontrastową lamówką, równa krawędź na nadgarstku (rękawica NA mankiecie termo). Ten sam shader w meczu 3D,
  *  podglądzie 360, studiu i zdjęciach (pilkarzModel), Lambert i Standard. */
-export interface RekawiceModelu { kolor: string; bramkarskie?: boolean; akcent?: string; dlon?: string; /** napis na rzepie (1.6.3) */ napis?: string; /** marka — znak bez tła na grzbiecie (i na rzepie bez napisu) */ marka?: string }
+export interface RekawiceModelu { /** 2.1.10: krój bramkarskich — 1 płaski, 2 negatyw, 3 roll finger, 4 hybryda */ kroj?: number; kolor: string; bramkarskie?: boolean; akcent?: string; dlon?: string; /** napis na rzepie (1.6.3) */ napis?: string; /** marka — znak bez tła na grzbiecie (i na rzepie bez napisu) */ marka?: string }
 /** Napis na rzepie: tekstura alfa 256×64 (biały tekst, bez tła) — kolor kontrastowy nadaje shader. */
 const texNapisu = new Map<string, THREE.Texture>();
 function teksturaNapisu(t?: string): THREE.Texture {
@@ -190,7 +190,7 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
   // czarnych, grafit na jasnych), ściągacz w akcencie; bramkarskie jak dotąd (lateks wnętrza z generatora)
   const dlon = new THREE.Color(r.dlon ?? (br ? "#e6e1d3" : jas > 0.5 ? "#4a5059" : "#8b939e"));
   const ja = akc.r * 0.3 + akc.g * 0.59 + akc.b * 0.11;
-  const U = { uRkA: { value: akc }, uRkD: { value: dlon }, uRkB: { value: br ? 1 : 0 }, uRkJ: { value: jas }, uRkT: { value: teksturaNapisu(br ? r.napis : undefined) }, uRkTK: { value: new THREE.Color(ja > 0.5 ? "#141414" : "#f4f4f4") }, uRkTN: { value: br && r.napis ? 1 : 0 },
+  const U = { uRkK: { value: r.kroj ?? 0 }, uRkA: { value: akc }, uRkD: { value: dlon }, uRkB: { value: br ? 1 : 0 }, uRkJ: { value: jas }, uRkT: { value: teksturaNapisu(br ? r.napis : undefined) }, uRkTK: { value: new THREE.Color(ja > 0.5 ? "#141414" : "#f4f4f4") }, uRkTN: { value: br && r.napis ? 1 : 0 },
     uRkL: { value: teksturaLogo(r.marka) }, uRkLK: { value: new THREE.Color(jas > 0.5 ? "#141414" : "#f4f4f4") }, uRkLN: { value: r.marka ? 1 : 0 } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
@@ -199,9 +199,13 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
 { float rr, aa; float tt = bzRamie(transformed, rr, aa);
   // mankiet przylega do nadgarstka: 3,2 → 2,6 mm nad skórą (termo ma 1,5 mm), lekko zwężony ku dłoni; dalej grubsza dłoń bramkarska
   float mank = mix(0.0032, 0.0026, smoothstep(0.193, 0.24, tt));
-  transformed += objectNormal * (uRkB > 0.5 ? mix(mank, 0.0045, smoothstep(0.24, 0.27, tt)) : mix(mank, 0.0018, smoothstep(0.22, 0.24, tt))); }`);
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzN; uniform float uRkB;\n${GLSL_RAMIE}`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying vec3 vBzN; uniform vec3 uRkA; uniform vec3 uRkD; uniform float uRkB; uniform float uRkJ; uniform sampler2D uRkT; uniform vec3 uRkTK; uniform float uRkTN; uniform sampler2D uRkL; uniform vec3 uRkLK; uniform float uRkLN;\n${GLSL_RAMIE}`)
+  transformed += objectNormal * (uRkB > 0.5 ? mix(mank, 0.0045, smoothstep(0.24, 0.27, tt)) : mix(mank, 0.0018, smoothstep(0.22, 0.24, tt)));
+  // 2.1.10: krój — roll finger: grubsze, okrągłe palce (lateks owinięty wokół palca); płaski: płaskie, szersze palce z klinami
+  if (uRkB > 0.5 && tt > 0.3) { float pf = smoothstep(0.3, 0.33, tt);
+    if (uRkK > 2.5 && uRkK < 3.5) transformed += objectNormal * 0.0026 * pf;
+    else if (uRkK > 0.5 && uRkK < 1.5) transformed += objectNormal * 0.0012 * pf; } }`);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzN; uniform float uRkB; uniform float uRkK;\n${GLSL_RAMIE}`);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying vec3 vBzN; uniform float uRkK; uniform vec3 uRkA; uniform vec3 uRkD; uniform float uRkB; uniform float uRkJ; uniform sampler2D uRkT; uniform vec3 uRkTK; uniform float uRkTN; uniform sampler2D uRkL; uniform vec3 uRkLK; uniform float uRkLN;\n${GLSL_RAMIE}`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 {
   float rr, aa; float tt = bzRamie(vBzP, rr, aa);
@@ -216,7 +220,14 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
     // wnętrze dłoni (strona przyśrodkowa w pozie spoczynkowej) — lateks w kolorze wnętrza, drobna faktura
     float wn = smoothstep(-0.05, -0.35, vBzN.x * sx) * smoothstep(0.24, 0.255, tt);
     float faktura = 0.94 + 0.06 * fract(sin(dot(floor(vBzP.xz * 900.0), vec2(12.9898, 78.233))) * 43758.5453);
+    // 2.1.10: krój na palcach (t > 0,3): roll finger — lateks wnętrza owinięty na boki palców; negatyw — szew do środka (ciemna
+    // linia na granicy wnętrza i grzbietu); płaski — boczne kliny w kolorze akcentu; hybryda — negatyw z owiniętymi czubkami
+    float pal = smoothstep(0.3, 0.32, tt), bokP = smoothstep(-0.55, -0.05, vBzN.x * sx) * (1.0 - smoothstep(0.05, 0.55, vBzN.x * sx));
+    if (uRkK > 2.5 && uRkK < 3.5) wn = max(wn, pal * smoothstep(0.45, -0.05, vBzN.x * sx));
+    else if (uRkK > 3.5) wn = max(wn, smoothstep(0.38, 0.4, tt) * smoothstep(0.45, -0.05, vBzN.x * sx));
     c = mix(c, uRkD * faktura, wn);
+    if (uRkK > 0.5 && uRkK < 1.5) c = mix(c, uRkA * 0.9, pal * bokP * 0.85);
+    if (uRkK > 1.5 && uRkK < 2.5 || uRkK > 3.5) c *= 1.0 - 0.55 * pal * (1.0 - smoothstep(0.03, 0.09, abs(vBzN.x * sx + 0.2)));
     // grzbiet: panele (przeszycia co ~1,6 cm wzdłuż dłoni)
     float pan = (1.0 - wn) * step(0.25, tt) * (1.0 - smoothstep(0.0006, 0.0014, abs(fract(tt * 62.0) - 0.5) / 62.0));
     c *= 1.0 - 0.22 * pan;

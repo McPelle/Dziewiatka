@@ -3,6 +3,7 @@
 // meczem, podglądy kadr i klubów europejskich, prezentacja, sklep, zdjęcie drużyny, kreator klubu) — po dotknięciu w oknie 360°.
 // Ta część NIE importuje three.js: scena 3D (Widok360 → scena360) to osobny kawałek ładowany przy pierwszym otwarciu podglądu
 // (sprawdza: node scripts/paczka/graf.mjs). Do wczytania sceny i bez WebGL działa obrót 2D (przód/tył kompletu ze Studia strojów).
+import { krojNaKoszulce } from "../../engine/wygladDodatki";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Modal, PanResponder, Platform, Pressable, ScrollView, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { leniwy } from "../leniwe/leniwy";
@@ -28,6 +29,7 @@ export function opcjeKompletu(o: Opcje360, k: Komplet360): OpcjeStroju3D {
   return {
     baza: kit.baza, dodatek: kit.dodatek, wzor: kit.wzorSvg ?? kit.wzor, spodenki: kit.spodenki, getry: kit.getry, kolnierz: kit.kolnierz, wyglad: kit.wyglad, bramkarz: k.bramkarz,
     numer: k.numer ?? o.numer ?? (k.bramkarz ? 1 : undefined), nazwisko: k.nazwisko ?? o.nazwisko, herb: o.herb ?? null, sponsorzy: o.sponsorzy,
+    ...(o.zawodnik?.dna != null ? { krojNapisu: krojNaKoszulce(o.zawodnik.dna, { poziom: o.poziom, klub: o.zawodnik.klubId ?? undefined }) } : {}), // 2.1.10: krój napisu (kreator: wybór zawodnika)
     naszywka: nsz, naszywki: o.naszywki, edycja: k.bramkarz ? undefined : k.edycja ?? o.edycja, opaski: (() => { const op = k.opaski ?? o.opaski, wl = wyborSprzetu(o.zawodnik?.dna).opaskaRamie; return wl && !k.bramkarz ? { ...op, wlasna: wl } : op; })(), // P21: własna opaska na ramię z kreatora
   };
 }

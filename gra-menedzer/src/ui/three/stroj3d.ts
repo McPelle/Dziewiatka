@@ -28,7 +28,7 @@ import { webgl2Dostepny } from "../sondaWebgl";
 export type { OpcjeStroju3D } from "./wzorStroju";
 
 export function kluczStroju(o: OpcjeStroju3D): string {
-  return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? (o.rozlozoneRece ? 2 : 1) : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.widok ?? "", o.numer ?? "", o.nazwisko ?? "",
+  return [`s${WERSJA}`, o.baza, o.dodatek, o.wzor, o.spodenki ?? "", o.getry ?? "", o.bramkarz ? (o.rozlozoneRece ? 2 : 1) : 0, o.tylkoKoszulka ? 1 : 0, o.tyl ? 1 : 0, o.widok ?? "", o.numer ?? "", o.nazwisko ?? "", o.krojNapisu ?? "",
     (o.herb ?? "").slice(-48) + ":" + (o.herb ?? "").length, (o.naszywka ? `${o.naszywka.id ?? o.naszywka.uri.slice(-32)}:${o.naszywka.uri.length}` : ""), kluczSponsorow(o.sponsorzy), o.skora ?? "", kluczNaszywek(o.naszywki), o.edycja ? JSON.stringify(o.edycja) : "", o.opaski ? JSON.stringify(o.opaski) : "", o.kolnierz ?? "", o.wyglad ? JSON.stringify(o.wyglad) : "", o.teksturaR || o.rekawyR ? `t${o.teksturaR ?? ""}r${o.rekawyR ?? ""}` : "", `w${szerRenderu(o)}`].join("|");
 }
 /** Szerokość renderu: docelowe piksele urządzenia (szerokość CSS × DPR) zaokrąglone w górę do progu — obraz nigdy nie jest

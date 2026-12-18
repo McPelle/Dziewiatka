@@ -11,6 +11,7 @@ import { zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { geometriaWlosow, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
+import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wielkość tatuażu z kreatora
 import { materialZTatuazami } from "./tatuaze3d"; // tatuaże na przedramionach (generowane wzory)
 import { GLSL_SKORA_JEDNOLITA, jasnoscKarnacji, PAS_NOGI, skoraJednolitaCPU, sredniaTekstury, stanSkory, ujednolicSkore } from "./skoraJednolita"; // łatka 1.6: jedna skóra na całym ciele
 import { dnaTwarzy, morfyMimiki, parametryTwarzy, uzupelnijOsobe, type EmocjaTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
@@ -333,7 +334,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   if ((p.tatuaze ?? 0) > 0) root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh || czesc(m) !== "Przedramie") return;
     const mm = m.material as THREE.MeshStandardMaterial; if (!mm.map || mm.userData?.tatuaze) return; // długi rękaw / termo — bez skóry
-    const nm = materialZTatuazami(mm, m.geometry, p.tatuaze ?? 0, p.tatuazZiarno ?? dnaTwarzy(osoba), p.tatuazBlakniecie ?? 0); if (nm) { nowe.push(nm); m.material = nm; }
+    const cw = cechyWygladu(osoba.dna); const nm = materialZTatuazami(mm, m.geometry, p.tatuaze ?? 0, p.tatuazZiarno ?? dnaTwarzy(osoba), p.tatuazBlakniecie ?? 0, cw.tatuazMotyw, cw.tatuazWielkosc); if (nm) { nowe.push(nm); m.material = nm; }
   });
   // „czapka” włosów modelu: ta sama farba co na skórze (linia włosów, zakola, łysina, siwienie) — bez poszarpanej krawędzi siatki.
   // Krótkie fryzury i łysi: czapka przy czaszce, włosy malowane wg linii włosów; dłuższe (objętość): czapka cała we włosach.

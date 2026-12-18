@@ -13,6 +13,7 @@ import { PustyStan, Sekcja, WierszDanych, Zakladki } from "../komponenty";
 import { komunikat } from "../okna";
 import { CZCIONKA, K, st } from "../styl";
 import { PanelZycia as PanelZyciaPilkarza } from "../smaczkiB/PanelZycia"; // 2.0.6 B: obozy, kursy, podatki, kadra ZPN, rytuały, szatnia…
+import { ZmianaFryzury } from "../zawodnik/ZmianaFryzury"; // 2.1.10: „Zmień fryzurę” (kariera zawodnika)
 import { PanelHaliPlazy } from "../futsalPlaza/PanelHaliPlazy"; // 2.0.6 B: futsal i piłka plażowa
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
@@ -152,6 +153,7 @@ export function ZycieZawodnika({ s, zid, odswiez, styl }: Props) {
   return (
     <View style={{ marginTop: 14 }}>
       <Zakladki opcje={ZAK_ZYCIA} wartosc={zak} na={setZak} />
+      {zak === "poza" && (s as StanGry & { karieraZawodnika?: { zawodnikId?: string } }).karieraZawodnika?.zawodnikId === zid ? <ZmianaFryzury s={s} zid={zid} odswiez={odswiez} /> : null}
       {zak === "poza" ? <ZyciePozaBoiskiem s={s} zid={zid} odswiez={odswiez} styl={styl} /> : <PanelZyciaPilkarza s={s} zid={zid} odswiez={odswiez} styl={styl} />}
     </View>
   );

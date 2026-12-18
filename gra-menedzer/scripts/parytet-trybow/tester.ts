@@ -138,6 +138,12 @@
 //     (engine/sezonZawodnika — te same źródła co kalendarz kariery zawodnika); zapisy umowy (kontrakty/zapisy: hala i plaża,
 //     premie za awans/utrzymanie/występy/lojalność, spadek, świadczenia, szkoła) tą samą logiką w negocjacjach menedżera
 //     i zawodnika, w karcie umowy obu karier i w zgodach na halę i plażę; balans wyników dominatora IV ligi (bez seryjnych 10:0).
+// 54. Łatka 2.1.10 część A („2110Wyglad”): kariera juniora — tabela otwiera się na jego lidze juniorów (drużyna wyróżniona),
+//     własna tarcza U-17/U-19 lig juniorów (ten sam komponent w tabeli i nagłówku kariery, przed wzorami lig wojewódzkich),
+//     zapis „hala i plaża” (i szkoła) także w umowie amatorskiej/szkoleniowej; wspólny kreator wyglądu (obie kariery + kreator
+//     menedżera): krój napisu (zasada jednolitego kroju drużyny), podeszwa i cholewka korków, krój rękawic, plaster na nosie,
+//     tatuaże (miejsce, wielkość, motyw), fryzura meczowa + „Zmień fryzurę”, porównanie przed/po, poza i tło karty; cechy z DNA
+//     (generowani i „Losuj sprzęt”), stare zapisy bez pól — wartości domyślne; luki 2.1.8 jako geometria (WebGL i WebGPU).
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -1969,6 +1975,13 @@ async function sekcjaP21KreatorSprzet() {
     const post = [0, 1, 2, 3].map((i) => JSON.stringify(W.posturaZWygladu({ wersja: 1, v: { postawa: i } }))), chod = [1, 2, 3, 4].map((i) => JSON.stringify(W.ruchZWygladu({ wersja: 1, v: { chod: i } })));
     sprawdzone.add("postawa"); sprawdzone.add("chod"); ok(new Set(post).size === 4 && new Set(chod).size === 4, "„Postawa” i „Chód”: każda opcja inna postura / ruch postaci");
     pole("cieszynka", "Cieszynka po golu", [0, 1, 2, 3, 4, 5].map((i) => [S.POLE.cieszynka.opcje![i], ile([ids[0]], "cieszynka", i, () => profilWygladu(d, "zawodnik").zwyczaje.cieszynka === i)])); }
+  // 2.1.10: krój napisu, podeszwa, cholewka, krój rękawic, plaster — wybór z kreatora czytany przez cechyWygladu (silnik i 3D; szczegóły: sekcja 54)
+  { const WD = await import("../../src/engine/wygladDodatki"); const d = m.zawodnicy[ids[0]].dna!;
+    for (const k of ["krojNapisu", "podeszwa", "cholewka", "rekawiceKroj", "plasterNos"] as const) {
+      const opc = WD.OPCJE_2110[k] as readonly unknown[];
+      const dobrze = opc.every((x, i) => { zW(d, { [k]: i }); const c = WD.cechyWygladu(d) as unknown as Record<string, unknown>; return x == null ? true : c[k] === x; });
+      zW(d, null); sprawdzone.add(k); ok(dobrze, `„${S.POLE[k].et}”: każda opcja trafia do silnika (cechyWygladu)`);
+    } }
   // pokrycie: każde pole zakładki „Sprzęt” ma test
   const wszystkiePola = S.POLA_WYGLADU.filter((p) => p.zak === "sprzet").map((p) => p.id);
   const brak = wszystkiePola.filter((p) => !sprawdzone.has(p));
@@ -2057,6 +2070,51 @@ async function sekcja218Plynnosc() {
   ok(obejscia.length === 0, `kompilacja całej sceny nie w pętli klatek${obejscia.length ? ": " + obejscia.map((f) => path.basename(f)).join(", ") : ""}`);
 }
 
+// ——— 54. łatka 2.1.10 (część A): tabela i tarcza juniorów, zapisy amatorów, wspólny kreator wyglądu ———
+async function sekcja2110Wyglad() {
+  console.log("\n54. Łatka 2.1.10 — tabela juniora, tarcza U-17/U-19, hala i plaża w umowie amatorskiej, kreator wyglądu (krój, korki, rękawice, plaster, tatuaże, fryzura, karta)");
+  // I.1 tabela juniora
+  ok(/juniorzy=\{kz\.druzyna !== "seniorzy" \? kz\.druzyna : undefined\}/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /useState\(ligaJun \? 0 : s\.kluby\[s\.mojKlub\]\.poziom\)/.test(czytaj("src/ui/Tabela.tsx")) && /TabelaJuniorow/.test(czytaj("src/ui/Tabela.tsx")),
+    "kariera juniora: tabela otwiera się na lidze juniorów zawodnika (mojaLigaJun), senior — na lidze klubu");
+  ok(/moj \? akcentA/.test(czytaj("src/ui/TabelaJuniorow.tsx")) && /· Ty/.test(czytaj("src/ui/TabelaJuniorow.tsx")), "tabela juniorów: drużyna zawodnika wyróżniona („Ty”)");
+  // I.2 tarcza
+  const lg = czytaj("src/ui/LogoLigi.tsx"), tj = czytaj("src/ui/TarczaJuniorow.tsx") + czytaj("src/ui/tarczaJuniorowDane.ts");
+  ok(lg.indexOf("czyLigaJuniorow(nazwa)") > 0 && lg.indexOf("czyLigaJuniorow(nazwa)") < lg.indexOf("const dokl = LOGA_LIG_GEN"), "LogoLigi: ligi juniorów → własna tarcza, przed emblematami lig wojewódzkich (bez cudzych logotypów)");
+  ok(!/<Image|require\(/.test(tj), "tarcza juniorów rysowana (SVG), bez plików graficznych");
+  { const T = await import("../../src/ui/tarczaJuniorowDane");
+    const n = ["Centralna Liga Juniorów U-19", "Makroregionalna Liga Juniorów U-17", "Pomorska Liga Juniorów Starszych A1", "Pomorska I Liga Okręgowa Juniorów Młodszych B1"];
+    ok(n.map((x) => T.szczebelJun(x)).join() === "centralna,makro,wojewodzka,okregowa" && n.map((x) => T.kategoriaJun(x)).join() === "U-19,U-17,U-19,U-17", "tarcza: kolor wg szczebla (CLJ / makroregion / województwo / okręg), napis U-17 / U-19");
+    ok(!T.czyLigaJuniorow("Puchar Pomorskiego ZPN Juniorów U-19") && T.czyLigaJuniorow(n[0]), "puchary juniorów zostają przy pucharze (🏆)"); }
+  ok(/LogoLigi nazwa=\{liga\.nazwa\}/.test(czytaj("src/ui/ds/naglowekKariery.tsx")), "nagłówek kariery: ten sam LogoLigi (tarcza juniorów w nagłówku i w tabeli)");
+  // I.3 hala i plaża dla amatora / szkoleniowej
+  ok(/klauzula\(s, z\)/.test(czytaj("src/ui/umowa/ZapisyUmowy.tsx")) && /umowa szkoleniowa/.test(czytaj("src/ui/umowa/ZapisyUmowy.tsx")), "karta umowy: hala i plaża (i szkoła u juniora) także w umowie amatorskiej/szkoleniowej — wartość z futsalPlaza/zgoda (jak panel „Hala i plaża”)");
+  // II wspólny kreator
+  const W = await import("../../src/engine/wygladDodatki"), WO = await import("../../src/engine/wygladOsoby"), SCH = await import("../../src/ui/zawodnik/wygladSchemat");
+  const pola = ["krojNapisu", "podeszwa", "cholewka", "rekawiceKroj", "plasterNos", "tatuazMiejsce", "tatuazWielkosc", "tatuazMotyw", "fryzuraMecz", "kartaPoza", "kartaTlo"];
+  ok(pola.every((id) => SCH.POLE[id]), "schemat wyglądu (jeden dla kariery zawodnika, zawodnika menedżera i kreatora menedżera): wszystkie nowe pola");
+  ok(/POLA_WYGLADU/.test(czytaj("src/ui/zawodnik/EdytorWygladu.tsx")) && /EdytorWygladu/.test(czytaj("src/ui/trener/KreatorMenedzera.tsx")) && /EdytorWygladu/.test(czytaj("src/ui/zawodnik/KreatorWygladu.tsx") + czytaj("src/ui/EdytorZawodnika.tsx")), "kreatory korzystają z tego samego edytora wyglądu");
+  { const dna = 0x2110abc; const b = SCH.wartosciBazowe(dna, 182, 20); const c = W.cechyZDna(dna);
+    ok(pola.every((id) => typeof b[id] === "number") && W.OPCJE_2110.krojNapisu[b.krojNapisu] === c.krojNapisu, "wartości bazowe z DNA (generowani zawodnicy mają cechy z DNA)");
+    WO.ustawWygladOsoby(dna, null); const przed = JSON.stringify(W.cechyWygladu(dna));
+    WO.ustawWygladOsoby(dna, { wersja: 1, v: { [WO.KLUCZ_WERSJI_SPRZETU]: WO.WERSJA_SPRZETU, krojNapisu: 3, podeszwa: 2, plasterNos: 2, fryzuraMecz: 3, tatuazMiejsce: 4, tatuazMotyw: 4 } });
+    const po = W.cechyWygladu(dna); WO.ustawWygladOsoby(dna, null);
+    ok(po.krojNapisu === "szeryfowy" && po.podeszwa === "SG" && po.plasterNos === "czarny" && po.fryzuraMecz === "kok" && po.tatuazMiejsce === "szyja" && po.tatuazMotyw === "roza", "wybór z kreatora nadpisuje DNA (jeden odczyt: cechyWygladu)");
+    ok(JSON.stringify(W.cechyWygladu(dna)) === przed, "stary zapis bez nowych pól → wartości z DNA (zgodność zapisów)");
+    const r = Array.from({ length: 400 }, (_, i) => W.cechyZDna(i * 7919 + 13)); const kroje = new Set(r.map((x) => x.krojNapisu));
+    ok(kroje.size === 4 && r.some((x) => x.plasterNos) && r.some((x) => x.tatuazMiejsce) && r.some((x) => x.fryzuraMecz), "różnorodność z DNA: 4 kroje, rzadkie plastry, tatuaże i fryzury meczowe"); }
+  ok(W.jednolityKrojDruzyny(1) && W.jednolityKrojDruzyny(6, { uefa: true }) && !W.jednolityKrojDruzyny(5) && W.krojNaKoszulce(1, { poziom: 1, klub: "x" }) === W.krojDruzyny("x"), "zasada kroju: jednolity w UEFA i ligach centralnych, w ligach ZPN — własny");
+  ok(W.podeszwaDozwolona("SG", true, "dobre") && !W.podeszwaDozwolona("SG", false, "dobre") && !W.podeszwaDozwolona("SG", true, "zle"), "wkręty tylko na trawie i nie przy złej ocenie (sens nawierzchni/pogody)");
+  ok(/preferowana/.test(czytaj("src/engine/generatorKorkow/podeszwa.ts")) && /cechyWygladu\(o\.dna\)\.podeszwa/.test(czytaj("src/engine/generatorKorkow/index.ts")), "generator korków: podeszwa z kreatora, gdy pasuje do warunków");
+  ok(/krojNaKoszulce\(/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /krojNaKoszulce\(/.test(czytaj("src/ui/stroj360/Stroj360.tsx")) && /tekstKrojem/.test(czytaj("src/ui/three/wzorStroju.ts")) && /tekstKrojem/.test(czytaj("src/ui/three/pilkarzModel.ts")), "krój napisu: mecz 3D, podgląd 360° i tekstury koszulek (ten sam rysownik)");
+  const w3 = czytaj("src/ui/three/sprzet3d.ts");
+  ok(["plasterNaNosie(", "fryzuraMeczowa(", "opaskaDopasowana(", "getryNadKolanem(", "tejpPalcow(", "pierscienNadgarstka(", "opaskaNaRamieGeo(", "tatuazNaklejka("].every((f) => w3.includes(f)), "3D: plaster, fryzura meczowa, opaska dopasowana, getry nad kolano, tejpy, opaska na ramię, tatuaże — geometria w nalozSprzetOsoby (WebGL i WebGPU, wszystkie sceny)");
+  ok(/kroj/.test(czytaj("src/ui/three/bielizna3d.ts")) && /krojRekawicOsoby/.test(czytaj("src/ui/three/pilkarzModel.ts")), "rękawice: krój (płaski / negatyw / roll finger) z kreatora na modelu");
+  ok(/stonowane/.test(czytaj("src/engine/generatorKorkow/buty.ts")), "korki „w barwach klubu” bez barw w rejestrze — stonowane, nie jaskrawe");
+  ok(/cw\.tatuazMotyw, cw\.tatuazWielkosc/.test(czytaj("src/ui/three/twarzModelu.ts")), "tatuaże przedramion: motyw i wielkość z kreatora");
+  ok(/ZmianaFryzury/.test(czytaj("src/ui/smaczki/PanelZycia.tsx")) && /POLA_FRYZURY/.test(czytaj("src/ui/zawodnik/ZmianaFryzury.tsx")) && /KLUCZ_WERSJI_SPRZETU/.test(czytaj("src/ui/zawodnik/ZmianaFryzury.tsx")), "„Zmień fryzurę” w życiu zawodnika (kariera) — pola kreatora, zapis w danych zawodnika");
+  ok(/PRZED ZMIANAMI/.test(czytaj("src/ui/zawodnik/EdytorWygladu.tsx")) && /wyborKarty\(/.test(czytaj("src/ui/KartaKolekcjonerska.tsx")), "kreator: porównanie przed/po; karta zawodnika: poza i tło portretu z kreatora");
+}
+
 // ——— 53. łatka 2.1.9: wybór pliku (iOS), OVR obcinany, mecze juniorów, zapisy umów w obu karierach, balans wyników ———
 async function sekcja219Bledy() {
   console.log("\n53. Łatka 2.1.9 — wybór pliku (iPhone), OVR, mecze juniorów, zapisy umów (hala i plaża) w obu karierach, balans wyników");
@@ -2130,7 +2188,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

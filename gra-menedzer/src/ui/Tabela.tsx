@@ -21,15 +21,20 @@ import { statyKlubowe } from "../engine/statyKlubowe";
 import { kwalifikacjaEuropejska } from "../engine/europa";
 import { KOLOR_STREFY, LegendaStref, NaglowekZakladki, type StrefaLegendy } from "./ds/ekrany";
 import { useUklad, uklad, wg } from "./ds/responsywnosc";
-import { wierszWirtualny } from "./ds/listaStopniowa"; // P10: wiersze tabel i strzelców poza ekranem nie są układane
+import { wierszWirtualny } from "./ds/listaStopniowa";
+import type { KatJun } from "../engine/types";
+import { mojaLigaJun } from "../engine/ligaJuniorow";
+import { TabelaJuniorow } from "./TabelaJuniorow"; // 2.1.10: kariera juniora — tabela jego ligi juniorów // P10: wiersze tabel i strzelców poza ekranem nie są układane
 
 /** Szerokości kolumn tabeli — wspólne dla nagłówka i wierszy (herb 22 px + odstęp 6). */
 const KOL = { nr: 30, herb: 28, ovr: 30, liczba: 24, br: 42, pkt: 30, rb: 34, forma: 56 };
 type Widok = "tabela" | "strzelcy" | "asysty" | "konta" | "xi" | "fairplay" | "liczby";
 const WIDOKI: [Widok, string][] = [["tabela", "Tabela"], ["strzelcy", "Strzelcy"], ["asysty", "Asysty"], ["konta", "Czyste konta"], ["xi", "⭐ XI kolejki"], ["fairplay", "Fair play"], ["liczby", "Liczby"]];
 
-export function Tabela({ s }: { s: StanGry }) {
-  const [poziom, setPoziom] = useState(s.kluby[s.mojKlub].poziom);
+/** `juniorzy` (kariera zawodnika w U-17/U-19): pasek lig zaczyna się od ligi juniorów zawodnika i na niej otwiera (poziom 0). */
+export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJun; zawodnik?: string }) {
+  const ligaJun = juniorzy ? (() => { try { return mojaLigaJun(s, juniorzy); } catch { return undefined; } })() : undefined;
+  const [poziom, setPoziom] = useState(ligaJun ? 0 : s.kluby[s.mojKlub].poziom);
   const [widok, setWidok] = useState<Widok>("tabela");
   const [podglad, setPodglad] = useState<string | null>(null);
   const [profil, setProfil] = useState<string | null>(null);
@@ -41,7 +46,7 @@ export function Tabela({ s }: { s: StanGry }) {
   // pasek lig: od razu przewinięty do ligi wybranej (np. własnej IV ligi), żeby nie trzeba było jej szukać za Ekstraklasą
   const pasekLig = useRef<{ scrollTo: (o: { x: number; animated?: boolean }) => void } | null>(null), pozycjeLig = useRef<Record<number, number>>({}), przewinieto = useRef(false);
   useEffect(() => { const x = pozycjeLig.current[poziom]; if (x != null) pasekLig.current?.scrollTo({ x: Math.max(0, x - 12), animated: true }); }, [poziom]);
-  const liga = s.ligi[poziom - 1];
+  const liga = s.ligi[Math.max(0, poziom - 1)];
   const tabela = tabelaLigi(s, liga);
   const strefy = strefyTabeli(s, poziom, tabela.length);
   const wStrefie = (i: number, z: [number, number] | null) => !!z && i + 1 >= z[0] && i + 1 <= z[1];
@@ -72,6 +77,12 @@ export function Tabela({ s }: { s: StanGry }) {
       {/* wybór ligi — osobny pasek z logo ligi */}
       <View style={{ flexShrink: 0, backgroundColor: "rgba(0,0,0,0.25)", borderBottomWidth: 1, borderBottomColor: K.linia }}>
         <ScrollView ref={pasekLig as never} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, height: 58, minHeight: 58 }} contentContainerStyle={{ paddingHorizontal: 12, height: 58, gap: 8, alignItems: "center" }}>
+          {ligaJun ? (
+            <Pressable key="jun" onPress={() => setPoziom(0)} accessibilityRole="tab" accessibilityState={{ selected: poziom === 0 }} onLayout={(e) => { pozycjeLig.current[0] = e.nativeEvent.layout.x; }}
+              style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: poziom === 0 ? M.akcent : K.linia, backgroundColor: poziom === 0 ? "rgba(255,196,0,0.16)" : "rgba(255,255,255,0.04)" }}>
+              <LogoLigi nazwa={ligaJun.nazwa} rozmiar={18} plakietka />
+              <Text style={{ color: poziom === 0 ? M.akcent : K.tekst, fontWeight: poziom === 0 ? "900" : "700", fontSize: 13 }}>{ligaJun.nazwa}</Text>
+            </Pressable>) : null}
           {s.ligi.map((l) => {
             const ak = l.poziom === poziom;
             return (
@@ -84,6 +95,7 @@ export function Tabela({ s }: { s: StanGry }) {
           })}
         </ScrollView>
       </View>
+      {poziom === 0 && ligaJun ? <ScrollView contentContainerStyle={{ paddingBottom: 30 }}><TabelaJuniorow s={s} liga={ligaJun} zawodnik={zawodnik} /></ScrollView> : <>
       {/* widoki — zakładki z podkreśleniem (inny wygląd niż wybór ligi, nic się nie zlewa) */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, height: 48, minHeight: 48, borderBottomWidth: 1, borderBottomColor: K.linia }} contentContainerStyle={{ paddingHorizontal: 8, alignItems: "stretch", height: 48 }}>
         {WIDOKI.map(([id, n]) => {
@@ -240,6 +252,7 @@ export function Tabela({ s }: { s: StanGry }) {
           </View>
         )}
       </ScrollView>
+      </>}
       <WidokKlubu s={s} klubId={podglad} onClose={() => setPodglad(null)} odswiez={() => setT((x) => x + 1)} />
       <ProfilZawodnika s={s} zawodnikId={profil} onClose={() => setProfil(null)} odswiez={() => setT((x) => x + 1)} />
     </View>

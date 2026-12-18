@@ -7,6 +7,7 @@ import { profilWygladu } from "../dna";
 import { wyborSprzetu, wygladOsoby } from "../wygladOsoby"; // P21: wybory z kreatora (opaska na nadgarstek, opaska na włosy, tejpy)
 import { MARKI_REKAWIC, MARKA_REKAWIC, type MarkaRekawic } from "./marki";
 import { umowaBramkarza } from "./buty";
+import { cechyWygladu } from "../wygladDodatki";
 import { h32, u01, wybierz, hsl, komorkaKoloru } from "./kolory";
 import type { OsobaSprzetu, KontekstSprzetu } from "./typy";
 import { wolnaSygnatura, zajmijSygnature } from "./rejestrGlobalny";
@@ -22,6 +23,10 @@ const wazonyR = <T>(t: [T, number][], x: number): T => { const s = t.reduce((a, 
 const NAZWY_MODELI_R = ["Pazur", "Pewny Chwyt", "Mur", "Sejf", "Kleszcze", "Klamra", "Twierdza", "Żelazna Ręka", "Magnes", "Ostatnia Linia", "Bastion", "Przyczepność"];
 const NAWYKI_R = ["przed meczem zwilża lateks wodą z bidonu", "chucha i klaszcze w rękawice przed każdym rzutem karnym", "zakłada najpierw lewą rękawicę — zawsze", "zmienia rękawice w przerwie, gdy pada", "nosi nowe rękawice tylko na mecz, na trening stare", "okleja palce taśmą pod rękawicami", "rękawice meczowe trzyma w osobnym pokrowcu", "pierwsze 10 minut rozgrzewki w starych rękawicach"];
 
+/** 2.1.10: krój rękawic osoby do modelu 3D (kreator albo DNA — to samo losowanie co rekawiceBramkarskie bez wariantu). */
+export function krojRekawicOsoby(o: { id: string; dna?: number }): KrojRekawic {
+  return cechyWygladu(o.dna).rekawiceKroj ?? wybierz<KrojRekawic>(["negatyw", "negatyw", "hybryda", "rolowany", "plaski"], `${o.dna ?? ""}:${o.id}|rkroj`);
+}
 /** Rękawice bramkarskie (marka, krój, kolory) — unikalne z DNA; poziom wpływa na markę i lateks. */
 export function rekawiceBramkarskie(o: OsobaSprzetu, ctx: KontekstSprzetu): Rekawice {
   const k = `${o.dna ?? ""}:${o.id}${ctx.wariant ? `#${ctx.wariant}` : ""}`, p = o.poziom ?? 4, sez = ctx.sezon;
@@ -29,7 +34,7 @@ export function rekawiceBramkarskie(o: OsobaSprzetu, ctx: KontekstSprzetu): Reka
   // specjalista; polscy bramkarze częściej polskie marki. Nigdy z producenta strojów klubu.
   const gk = umowaBramkarza({ ...o, bramkarz: true }, sez), idx = p <= 1 ? 0 : p <= 3 ? 1 : 2, pl = !o.kraj || o.kraj === "POL";
   const marka: MarkaRekawic = gk ? MARKA_REKAWIC[gk] : wazonyR(MARKI_REKAWIC.map((m) => [m, (m.udzial[idx] + 0.03) * (m.specjalista ? 2.2 : 1) * (pl && m.pochodzenie === "PL" ? 3 : 1)] as [MarkaRekawic, number]), u01(`${k}|rmarka|${Math.floor(sez / 2)}`));
-  const kroj = wybierz<KrojRekawic>(["negatyw", "negatyw", "hybryda", "rolowany", "plaski"], k + "|rkroj");
+  const kroj = cechyWygladu(o.dna).rekawiceKroj ?? wybierz<KrojRekawic>(["negatyw", "negatyw", "hybryda", "rolowany", "plaski"], k + "|rkroj"); // 2.1.10: krój z kreatora
   const hh = h32(`${k}|rkol|${sez}`) % 360, x = u01(`${k}|rkx|${sez}`);
   const kolor = x < 0.18 ? "#f2f2f2" : x < 0.32 ? "#111111" : x < 0.5 ? hsl([60, 75, 15, 320, 190][h32(k + "|rn") % 5] + (hh % 13) - 6, 1, 0.5 + (hh % 7) * 0.016) : hsl(hh, 0.8, 0.45);
   const akcent = x < 0.32 ? hsl((hh + 30) % 360, 0.9, 0.5) : x < 0.5 ? hsl(hh, 0.6, 0.16) : hsl((hh + 180) % 360, 0.25, 0.93); // 1.6.3: odcień z DNA (unikalne pary)

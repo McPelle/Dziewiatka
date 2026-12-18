@@ -14,7 +14,8 @@ import { Twarz } from "../Twarz";
 import { Stroj360 } from "../stroj360/Stroj360";
 import { kity } from "../strojeDane";
 import { Zakladki } from "../komponenty";
-import { CZCIONKA, K, st } from "../styl";
+import { CZCIONKA, K, st, web } from "../styl";
+import { OPCJE_2110, tloPortretu, wyborKarty } from "../../engine/wygladDodatki"; // 2.1.10: tło i poza portretu karty
 import { KOL, ODST, PROM } from "../ds/tokeny";
 import { KartaWplywu, PanelPodgladu, PasekGotowych, SekcjePol, Suwak, stlSekcji, useHistoria } from "../kreator/Ramka"; // wspólna rama kreatorów (zawodnik i klub)
 import { szablonyWygladu, zapiszSzablon, usunSzablon, wczytajSzablon, type SzablonWygladu } from "./szablonyWygladu";
@@ -50,13 +51,18 @@ export function EdytorWygladu(p: PropsEdytora) {
   const [wer, setWer] = useState(0);
   const czas = useRef<ReturnType<typeof setTimeout> | null>(null);
   const v = p.v;
+  // 2.1.10: porównanie przed/po — wygląd z chwili otwarcia kreatora (przełącznik nad podglądem)
+  const start = useRef(p.v); const [przed, setPrzed] = useState(false);
+  const zmieniony = JSON.stringify(tylkoZmiany(v, p.baza).v) !== JSON.stringify(tylkoZmiany(start.current, p.baza).v);
   // podgląd na żywo: rejestr wyglądu (wspólny moduł) po krótkiej przerwie w przesuwaniu suwaka
   useEffect(() => {
     if (czas.current) clearTimeout(czas.current);
-    czas.current = setTimeout(() => { ustawWygladOsoby(p.dna, tylkoZmiany(v, p.baza)); setWer((x) => x + 1); }, 60); // krótka przerwa: suwak nie buduje postaci co klatkę, a zmiana jest widoczna od razu
+    czas.current = setTimeout(() => { ustawWygladOsoby(p.dna, tylkoZmiany(przed ? start.current : v, p.baza)); setWer((x) => x + 1); }, 60); // krótka przerwa: suwak nie buduje postaci co klatkę, a zmiana jest widoczna od razu
     return () => { if (czas.current) clearTimeout(czas.current); };
-  }, [v, p.dna, p.baza]);
-  const hist = useHistoria(v, p.setV);
+  }, [v, p.dna, p.baza, przed]);
+  useEffect(() => () => { if (przed) ustawWygladOsoby(p.dna, tylkoZmiany(v, p.baza)); }, [przed]); // eslint-disable-line react-hooks/exhaustive-deps -- wyjście z „przed” zawsze wraca do bieżącego wyglądu
+  const ustawP = (x: Record<string, number>) => { setPrzed(false); p.setV(x); };
+  const hist = useHistoria(v, ustawP);
   const [szablony, setSzablony] = useState<SzablonWygladu[]>(() => szablonyWygladu());
   const ustaw = (id: string, x: number) => hist.ustaw({ ...v, [id]: x });
   const preset = (r: GotoweUstawienie) => { const n = ziarno + 1; setZiarno(n); hist.ustaw(gotoweUstawienie(r, p.dna, v, n, p.wzrost)); };
@@ -92,7 +98,12 @@ export function EdytorWygladu(p: PropsEdytora) {
             <Text style={{ color: widok === w ? K.akcent : K.szary, fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>{t}</Text>
           </Pressable>
         ))}
+        <Pressable onPress={() => setPrzed((x) => !x)} disabled={!zmieniony && !przed} accessibilityRole="switch" accessibilityState={{ checked: przed, disabled: !zmieniony && !przed }} accessibilityLabel="Porównaj wygląd przed zmianami i po"
+          style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1, borderColor: przed ? "#5aa9ff" : K.linia, backgroundColor: przed ? "rgba(90,169,255,0.18)" : "transparent", opacity: !zmieniony && !przed ? 0.45 : 1 }}>
+          <Text style={{ color: przed ? "#9ccaff" : K.szary, fontSize: 12, fontWeight: "800", fontFamily: CZCIONKA }}>{przed ? "◀ Przed · pokaż po" : "⇆ Przed / po"}</Text>
+        </Pressable>
       </View>
+      {przed ? <Text style={{ color: "#9ccaff", fontSize: 11.5, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA, marginBottom: 2 }}>PRZED ZMIANAMI</Text> : null}
       {widok === "sylwetka" ? (
         <View style={{ width: "100%", alignItems: "center" }}>
           {/* jedna scena przez cały kreator: zmiana wyglądu = nowy klucz `odswiez`, bez ponownego montowania */}
@@ -101,8 +112,8 @@ export function EdytorWygladu(p: PropsEdytora) {
           <Sterowanie360 api={api} />
         </View>
       ) : (
-        <View style={{ height: wys3d, justifyContent: "center" }}>
-          <Twarz key={`${kw}|${wiekP}|${widok}`} seed={`kz${p.dna}`} dna={p.dna} rola={rola} wiek={wiekP} rozmiar={widok === "zblizenie" ? Math.min(230, wys3d - 10) : Math.min(150, wys3d - 10)} jersey={p.jersey} dodatek={p.dodatek} bezRamki={widok === "zblizenie"} />
+        <View style={[{ height: wys3d, justifyContent: "center", alignItems: "center" }, widok === "twarz" && v.kartaTlo != null ? { borderRadius: 18, paddingHorizontal: 18, backgroundColor: tloPortretu(OPCJE_2110.kartaTlo[Math.round(v.kartaTlo)] ?? "barwy", p.jersey).kolor } : null, widok === "twarz" && v.kartaTlo != null ? web({ backgroundImage: tloPortretu(OPCJE_2110.kartaTlo[Math.round(v.kartaTlo)] ?? "barwy", p.jersey).gradient }) : null]}>
+          <Twarz key={`${kw}|${wiekP}|${widok}`} nastroj={widok === "twarz" ? wyborKarty(p.dna).nastroj ?? undefined : undefined} seed={`kz${p.dna}`} dna={p.dna} rola={rola} wiek={wiekP} rozmiar={widok === "zblizenie" ? Math.min(230, wys3d - 10) : Math.min(150, wys3d - 10)} jersey={p.jersey} dodatek={p.dodatek} bezRamki={widok === "zblizenie"} />
         </View>
       )}
     </View>
