@@ -9,6 +9,7 @@ import {
   WebGPURenderer, MeshBasicNodeMaterial, PointLightNode, DirectionalLightNode, SpotLightNode, AmbientLightNode, HemisphereLightNode, RectAreaLightNode, LightProbeNode,
 } from "three/webgpu";
 import { maPort, materialPortu } from "./portyTSL";
+import { portTSLWazny } from "./zgodnosc";
 
 export { maPort };
 
@@ -35,14 +36,26 @@ function podkladki(r: WebGPURenderer) {
   if (!x.forceContextLoss) x.forceContextLoss = () => undefined;
   if (!x.renderLists) x.renderLists = { dispose: () => undefined };
   if (!x.getContext) x.getContext = () => null;
+  // P16: licznik klatek jak w WebGLRenderer (info.render.frame) — postacie animują rig i twarz w onBeforeRender raz na klatkę
+  // (pilkarzModel, twarzModelu: `if (rend.info.render.frame !== klatka)`); w WebGPURenderer r170 tego pola nie ma → postać stała
+  // w pozie spoczynkowej, bez mrugania i mimiki
+  const info = (r as unknown as { info: { render: Record<string, unknown> } }).info;
+  if (info?.render && !("frame" in info.render)) {
+    let ramka = 0; const render = r.render.bind(r);
+    (r as unknown as { render: (...a: unknown[]) => unknown }).render = (...a: unknown[]) => { ramka++; return (render as (...b: unknown[]) => unknown)(...a); };
+    Object.defineProperty(info.render, "frame", { get: () => ramka, configurable: true });
+  }
 }
 
 /** Tworzy i inicjuje WebGPURenderer z backendem WebGPU. Rzuca, gdy WebGPU niedostępne (wtedy fabryka bierze klasyczny WebGL). */
 export async function utworzWebGPU(o: OpcjeWebGPU): Promise<WynikWebGPU> {
-  const r = new WebGPURenderer({ canvas: o.canvas, antialias: o.antialias, alpha: o.alpha, powerPreference: o.powerPreference ?? "high-performance" } as never);
+  // studio (P16): dz_webgpu_backend=webgl2 — te same materiały węzłowe (porty TSL) przez backend WebGL2 three/webgpu; tylko do zrzutów
+  // headless, gdzie płótna WebGPU nie da się odczytać. Gracz nigdy tego nie ustawia (brak przełącznika w grze).
+  let testGL = false; try { testGL = localStorage.getItem("dz_webgpu_backend") === "webgl2"; } catch { /* */ }
+  const r = new WebGPURenderer({ canvas: o.canvas, antialias: o.antialias, alpha: o.alpha, powerPreference: o.powerPreference ?? "high-performance", forceWebGL: testGL } as never);
   await r.init();
   const backend = r.backend as unknown as { isWebGPUBackend?: boolean; device?: EventTarget; adapter?: unknown };
-  if (!backend.isWebGPUBackend) { try { r.dispose(); } catch { /* */ } throw new Error("WebGPURenderer przeszedł na własny WebGL2 — bierzemy klasyczny WebGLRenderer (pełna zgodność GLSL)"); }
+  if (!backend.isWebGPUBackend && !testGL) { try { r.dispose(); } catch { /* */ } throw new Error("WebGPURenderer przeszedł na własny WebGL2 — bierzemy klasyczny WebGLRenderer (pełna zgodność GLSL)"); }
   zarejestrujSwiatla(r);
   podkladki(r);
   // awarie w trakcie: utrata urządzenia (sterownik, pamięć, tło na iOS), błędy walidacji/shaderów WGSL
@@ -69,9 +82,17 @@ const niewidoczny = () => (_niew ??= Object.assign(new MeshBasicNodeMaterial({ v
 export function zastosujWebGPU(scena: THREE.Object3D) {
   scena.traverse((o) => {
     const mesh = o as THREE.Mesh; const m = mesh.material as THREE.Material | THREE.Material[] | undefined;
-    if (!m || Array.isArray(m) || mesh.userData.__webgpuGotowe) return;
+    if (!m || Array.isArray(m)) return;
+    if (mesh.userData.__webgpuGotowe) {
+      // P16: scena podmieniła materiał po konwersji (zmiana stroju, twarz nałożona później) — przelicz port od nowa
+      if (m === mesh.userData.__matTSL || !mesh.userData.__matTSL) return;
+      delete mesh.userData.__webgpuGotowe; delete mesh.userData.__matTSL; delete mesh.userData.__matWebGL;
+    }
     const pol = m.userData?.webgpu;
-    if (pol === "port") {
+    if (typeof m.userData?.tsl === "string" && !(m as unknown as { isNodeMaterial?: boolean }).isNodeMaterial && portTSLWazny(m)) { // P16: porty postaci
+      const n = materialPortu(m); if (!n) return;
+      mesh.userData.__matWebGL = m; mesh.material = n; mesh.userData.__webgpuGotowe = true; mesh.userData.__matTSL = n;
+    } else if (pol === "port") {
       const n = materialPortu(m); if (!n) return;
       mesh.userData.__matWebGL = m; mesh.material = n; mesh.userData.__webgpuGotowe = true;
     } else if (pol === "ukryj") {

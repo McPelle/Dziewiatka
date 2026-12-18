@@ -176,7 +176,8 @@ async function czescE() {
   ok(m.normalMap === null && !m.onBeforeCompile.toString().includes("tk"), "bez przeglądarki: nic nie robi (bez płótna) i nigdy nie wstrzykuje shadera");
   const src = czytaj("src/ui/three/zasoby/tkaninyCywilne.ts");
   ok(!/onBeforeCompile/.test(src.split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n")) && /m\.normalMap = t\.n/.test(src), "tkaniny cywilne: tylko standardowe mapy materiału — działają w WebGPU bez przejścia na WebGL");
-  ok(/else if \(!lekka && o\.cywil\) \{ const tk = tkaninaDlaRoli\(o\.rola, !!o\.odziez\)/.test(czytaj("src/ui/three/pilkarzModel.ts")), "postacie cywilne (pełna grafika): kurtka/marynarka/sweter i spodnie z fakturą; tryb lekki — bez zmian (60 kl./s)");
+  // P16: faktura także w trybie lekkim — na Lambercie tylko normalMap o połowie siły (tania, bez shadera)
+  ok(/else if \(o\.cywil\) \{ const tk = tkaninaDlaRoli\(o\.rola, !!o\.odziez\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /MeshLambertMaterial/.test(src), "postacie cywilne: kurtka/marynarka/sweter i spodnie z fakturą; tryb lekki (P16) — tylko tani normalMap na Lambercie");
   ok(/nalozFakture\(sciana, "tynk"/.test(st) && /nalozFakture\(drewno, "drewno"/.test(st) && /nalozFakture\(stol\.material/.test(czytaj("src/ui/three/Konferencja3D.tsx")), "szatnia (tynk, ławki) i sala konferencyjna (obrus / blat): bogatsze materiały, tylko w pełnej grafice");
 }
 

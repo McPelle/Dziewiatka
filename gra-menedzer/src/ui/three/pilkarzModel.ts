@@ -3,6 +3,7 @@
 // materiały (barwy stroju, wzór pasy/rękawy, karnacja, włosy) i numer z nazwiskiem na plecach.
 // Działa na telefonach: ~12 tys. trójkątów na postać, jedna tekstura 1024 px, cienie tylko w pełnej grafice.
 import { nacieciaGetrow } from "./akcesoria3d";
+import { dodatekTSL, oznaczTSL } from "./renderer/zgodnosc"; // P16: porty TSL postaci (WebGPU)
 import { KOLNIERZ3D_GLSL, UNIFORMY_KOLNIERZA_GLSL, parametryKolnierza3d } from "./kolnierz3d";
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -264,6 +265,7 @@ function ruchWtorny(r: Rig, dt: number, wSt: number) {
 
 /** Falowanie koszulki w shaderze (po skinningu, wzdłuż normalnej): dół koszulki i rękawy luźniej, tułów mniej. */
 function dodajFalowanie(m: THREE.Material, u: { value: THREE.Vector2 }) {
+  dodatekTSL(m); // P16: w WebGPU bez falowania
   const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     poprz(sh, r); sh.uniforms.uFal = u;
@@ -500,6 +502,7 @@ if (!gl_FrontFacing) diffuseColor.rgb = (vPozM.y > 1.45 ? uKolC : diffuseColor.r
   m.side = THREE.DoubleSide; // szpara między kołnierzem a szyją: widać wnętrze koszulki, nie tło (tylne ściany zasłonięte — tani test głębi)
   if (projekt) m.userData.uProj = projekt.gotowe;
   m.customProgramCacheKey = () => projekt ? "stroj|proj|kol4" : "stroj|kol4";
+  oznaczTSL(m, "stroj", { uSk, uDod: { value: kd }, uWzor, uKol, uKolC, uKolP, uKolQ, uKolC3, projekt, rzut: [RZUT_K.x0, RZUT_K.y1, RZUT_K.s] }); // P16: port WebGPU
   return m;
 }
 
@@ -525,6 +528,7 @@ function materialGetrow(kolor: string, prog: number, skora: THREE.Color, lekka: 
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP\nif (vYM > uProg) normal = nonPerturbedNormal;\n#endif"); // bez splotu dzianiny na skórze (tkanina dokleja swój kod PRZED tym)
   };
   m.customProgramCacheKey = () => "getry-opuszczone";
+  oznaczTSL(m, "getry", { uSk, uProg, uLajG }); // P16: port WebGPU
   return m;
 }
 /** Zmiana wysokości getra na żywo (okno 360°: chip „Getry wysoko / opuszczone”): próg w metrach modelu (≥ 1 — getry do kolana). */
@@ -626,6 +630,7 @@ function mankietCywila(korzen: THREE.Object3D, kolor: string, skora: THREE.MeshS
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vRekaw; uniform vec3 uMankiet;").replace("#include <alphamap_fragment>", "#include <alphamap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uMankiet, smoothstep(0.35, 0.65, vRekaw));");
   };
   m.customProgramCacheKey = () => "mankietCywila1";
+  oznaczTSL(m, "mankiet", { uK }); // P16: port WebGPU
   dl.material = m;
 }
 export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null {
@@ -794,7 +799,8 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
   // tkaniny PBR (dzianina, splot, ściągacz, fałdy, szwy, nadruk sponsora; brud/błoto/deszcz przez ustawStanStroju) — pełna grafika, stroje meczowe
   if (!lekka && !o.cywil) { nalozTkanine(matKosz, "koszulka", { sponsor: o.projekt ? undefined : o.sponsor }); if (matSpod) nalozTkanine(matSpod, "spodenki"); if (matGetry) nalozTkanine(matGetry, "getry"); } // z projektem sponsorzy są w jego teksturze
   // P9 r2: ubrania cywilne — wełna garnituru, dzianina swetra, dres sztabu (proceduralne mapy, bez zmian shadera; tylko pełna grafika)
-  else if (!lekka && o.cywil) { const tk = tkaninaDlaRoli(o.rola, !!o.odziez); nalozTkanineCywilna(matKosz, tk); nalozTkanineCywilna(matSpod, tk === "dres" ? "dres" : "welna"); }
+  // P16: także w trybie lekkim (Lambert: sama mapa normalnych — jedna tekstura, bez zmiany shadera)
+  else if (o.cywil) { const tk = tkaninaDlaRoli(o.rola, !!o.odziez); nalozTkanineCywilna(matKosz, tk); nalozTkanineCywilna(matSpod, tk === "dres" ? "dres" : "welna"); }
   const falowanie = !lekka ? { value: new THREE.Vector2() } : undefined; if (falowanie) dodajFalowanie(matKosz, falowanie);
   // łatka 1.6.2 (bielizna3d): brzeg krótkiego rękawa i nogawki (lamówka, nitka, grubość, odstawanie), termo w dekolcie; skórę
   // (lajkry na udzie, termo/golf przy szyi) nakłada stworzPostac po twarzy — nalozBieliznePostaci(g.userData.bielizna)

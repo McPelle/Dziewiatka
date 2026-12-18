@@ -13,6 +13,7 @@
 //   • obręb getra: dolna krawędź ciętego getra (cień pod krawędzią i jaśniejsza nitka obszycia) — uniform w materiale getrów;
 //   • klasyczne getry: część „Skarpety” dostaje materiał getrów (jednolity getr od kolana do buta, ta sama tkanina).
 import * as THREE from "three";
+import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { nawykSkarpet, SKARPETA_BIALA, SKARPETA_CZARNA, type StylSkarpet } from "../../engine/kompletMeczowy/getry";
 
 /** Górna krawędź części „Skarpety” = dolna krawędź getra ciętego (m, model w pozie spoczynkowej). */
@@ -42,7 +43,7 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
   const m = new M({ color: o.kolor }) as THREE.MeshStandardMaterial;
   if ("roughness" in m) { m.roughness = o.tasma ? 0.42 : 0.95; m.metalness = 0; } // frotte: zupełnie matowa (getr 0,75)
   const uKrop = { value: kolorKropek(m.color) }, uTasma = { value: o.tasma ? 1 : 0 };
-  m.userData.skarpety = { uKrop, uTasma };
+  m.userData.skarpety = { uKrop, uTasma }; oznaczTSL(m, "skarpety"); // P16: port WebGPU (bez kropek)
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uKrop = uKrop; sh.uniforms.uTasma = uTasma;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPSk = position;");

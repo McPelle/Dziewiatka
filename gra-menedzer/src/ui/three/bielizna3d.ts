@@ -23,6 +23,7 @@
 // Pomiar i test: scripts/stroje3d/termo360.mjs (README), kolory: generatorUbioru.kolorBielizny (Przepis 4 IFAB).
 import * as THREE from "three";
 import { teksturaLogo } from "./teksturaLogo";
+import { dodatekTSL } from "./renderer/zgodnosc"; // P16
 
 /** Dolna krawędź nogawki spodenek (m). */
 export const BRZEG_SPODENEK = 0.774;
@@ -106,6 +107,7 @@ export const GLSL_POMOCNIKI_BIELIZNY = { GLSL_RAMIE, GLSL_SZYJA, GLSL_BRZEG_NOG 
 
 type U<T> = { value: T };
 const lancuch = (m: THREE.Material, klucz: string, f: (sh: THREE.WebGLProgramParametersWithUniforms) => void) => {
+  dodatekTSL(m); // P16: w WebGPU bez bielizny pod strojem
   const prev = m.onBeforeCompile.bind(m), prevKey = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => { prev(sh, r); f(sh); };
   m.customProgramCacheKey = () => `${prevKey()}|${klucz}`;

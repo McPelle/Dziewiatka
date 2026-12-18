@@ -11,6 +11,7 @@
 // Układ modelu: Y w górę, palce w +Z, stopa lewa x > 0 (kości foot_l, ball_l). Kolory: kompletMeczowy (kolekcje bez marek).
 import * as THREE from "three";
 import { teksturaLogo } from "./teksturaLogo";
+import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 
 export type RodzajKorkow = "FG" | "SG" | "AG" | "TF";
 export const RODZAJE_KORKOW: RodzajKorkow[] = ["FG", "SG", "AG", "TF"];
@@ -250,6 +251,7 @@ export function materialButa(k: KolorButow, lekka: boolean): THREE.Material {
     uP: { value: new THREE.Vector4(w ? w.znak : -1, w?.pelny ? 1 : 0, w ? w.wzor : 0, w ? w.kroj : 0) }, uP2: { value: new THREE.Vector4(w?.sila ?? 0, w?.zuzycie ?? 0, w ? 1 : 0, w?.logo ? 1 : 0) },
     uLogo: { value: teksturaLogo(w?.logo) }, uSzn: { value: new THREE.Color(w?.sznurowki ?? k.gorna) }, uSznJ: { value: w?.sznurowki ? 1 : 0 },
   };
+  oznaczTSL(mat, "buty", U); // P16: port WebGPU (cholewka, pięta, podeszwa)
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aBut; varying vec3 vBut;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvBut = aBut;");

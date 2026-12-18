@@ -73,5 +73,8 @@ export function krokZycia(z: ZyciePostaci, dt: number, t: number, teraz: number)
   else { p.tulow.rotation.y = z.yaw * 0.4; }
   // usta
   if (p.twarzM?.ustawMowe) p.twarzM.ustawMowe(z.mowca.mowi ? morfyMowy(w, z.sila) : null);
+  else if (p.twarz) { // P16: postać proceduralna (zapas, gdy model się nie wczyta) — usta w rytm głosu w minka()
+    p.mowaW = z.mowca.mowi ? { szczeka: w.szczeka * Math.min(1.2, z.sila), rozciag: w.rozciag, zacisk: w.zacisk, t: teraz } : null;
+  }
   return w;
 }

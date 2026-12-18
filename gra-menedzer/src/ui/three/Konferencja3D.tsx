@@ -210,7 +210,7 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
       if (studio) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), 0.5, 0.4, 0.92));
       composer.addPass(new OutputPass());
     }
-    if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
+    if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena, { twarze: true }); } // P16: twarze z mimiką także w trybie lekkim
     // flesze: dwa wspólne światła punktowe przestawiane do błyskającego aparatu (zamiast światła na każdego dziennikarza)
     const lampy = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 6); scena.add(l); return l; }); let nrLampy = 0;
     // życie postaci: trener (temperament z DNA — siła gestów), prowadzący, sala

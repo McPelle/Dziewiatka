@@ -5,6 +5,7 @@
 // Działa jako dodatek do istniejącego onBeforeCompile materiału (wzory pasy/rękawy i dekolt z pilkarzModel.ts zostają).
 // Tylko MeshStandardMaterial (pełna grafika) — w trybie „lekkim” (Lambert) funkcja nic nie robi.
 import * as THREE from "three";
+import { dodatekTSL } from "../renderer/zgodnosc"; // P16
 import { TK_BRUD, TK_FALDY_N, TK_GETRY_N, TK_GETRY_ORM, TK_KOSZULKA_N, TK_KOSZULKA_ORM, TK_SPODENKI_N, TK_SPODENKI_ORM } from "./tkaninyDane";
 
 export type RodzajTkaniny = "koszulka" | "spodenki" | "getry";
@@ -64,6 +65,7 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   const brudTex = tekstura("brud", TK_BRUD, 1);
   const sila = { value: (o.faldy ?? 1) * (rodzaj === "getry" ? 0.35 : 1) };
   const kosz = rodzaj === "koszulka" ? 1 : 0, spod = rodzaj === "spodenki" ? 1 : 0;
+  dodatekTSL(m); // P16: w WebGPU bez fałd, szwów i nadruku tkaniny
   const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => {
     poprz(sh, r);

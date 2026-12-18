@@ -10,6 +10,7 @@
 // program na rodzaj materiału. KAŻDE wstrzyknięcie GLSL ze strażnikiem: userData (raz na materiał) + #ifndef dla pomocników.
 import * as THREE from "three";
 import { GLSL_POMOCNIKI_BIELIZNY } from "./bielizna3d";
+import { dodatekTSL } from "./renderer/zgodnosc"; // P16
 import type { Akcesoria } from "../../engine/generatorKorkow/akcesoria";
 
 /** Akcesoria 3D postaci (podzbiór Akcesoria z generatora) — zapisywane w korzen.userData.akcesoria3d. */
@@ -35,6 +36,7 @@ const KOD_MIEJSCA: Record<string, number> = { udo: 1, kolano: 2, bark: 3, lydka:
 /** Łańcuch onBeforeCompile ze strażnikiem: hak tylko raz na materiał (userData[klucz]). */
 function hak(m: THREE.Material, klucz: string, f: (sh: THREE.WebGLProgramParametersWithUniforms) => void): boolean {
   if (m.userData[klucz]) return false; m.userData[klucz] = true;
+  dodatekTSL(m); // P16: w WebGPU bez akcesoriów na skórze/stroju
   const prev = m.onBeforeCompile.bind(m), prevKey = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => { prev(sh, r); f(sh); };
   m.customProgramCacheKey = () => `${prevKey()}|${klucz}`;

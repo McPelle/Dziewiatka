@@ -9,7 +9,7 @@ import { ujednolicSkore } from "./skoraJednolita";
 import { EMOCJE, ustawTwarz, type OsobaTwarzy, type TwarzModelu } from "./twarzModelu";
 
 export interface Twarz3D { usta: THREE.Mesh; brwi: [THREE.Mesh, THREE.Mesh]; oczy: [THREE.Mesh, THREE.Mesh]; glowa: THREE.Object3D }
-export interface Postac { twarz?: Twarz3D; g: THREE.Group; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D]; ramiona: [THREE.Object3D, THREE.Object3D]; tulow: THREE.Object3D; faza: number; poza: "bieg" | "strzal" | "przyjecieKlatka" | "przyjecieUdo" | "przyjeciePodeszwa" | "zwod" | "zwrot" | "wybicie" | "radosc" | "rzut" | "stoi" | "lezy" | "podanie" | "glowka" | "wslizg" | "aut" | "siedzi" | "klaszcze" | "mowi" | "sluchaSiedzi" | "siedziSmutny" | "siedziRadosc" | "rekeSkrzyz" | "przyStole" | "mowiPrzyStole" | "podpis" | "trzymaSzal" | "siedziRekeSkrzyz"; pozaT: number; vS?: number; ostPoza?: string; przejT?: number; snap?: number[]; rig?: Rig; kierParady?: number; /** twarz modelu (morfy, mimika) */ twarzM?: TwarzModelu | null; emocjaT?: string }
+export interface Postac { /** P16: wizem mowy z życia postaci (krokZycia) — usta postaci proceduralnej w rytm głosu */ mowaW?: { szczeka: number; rozciag: number; zacisk: number; t: number } | null; twarz?: Twarz3D; g: THREE.Group; uda: [THREE.Object3D, THREE.Object3D]; lydki: [THREE.Object3D, THREE.Object3D]; ramiona: [THREE.Object3D, THREE.Object3D]; tulow: THREE.Object3D; faza: number; poza: "bieg" | "strzal" | "przyjecieKlatka" | "przyjecieUdo" | "przyjeciePodeszwa" | "zwod" | "zwrot" | "wybicie" | "radosc" | "rzut" | "stoi" | "lezy" | "podanie" | "glowka" | "wslizg" | "aut" | "siedzi" | "klaszcze" | "mowi" | "sluchaSiedzi" | "siedziSmutny" | "siedziRadosc" | "rekeSkrzyz" | "przyStole" | "mowiPrzyStole" | "podpis" | "trzymaSzal" | "siedziRekeSkrzyz"; pozaT: number; vS?: number; ostPoza?: string; przejT?: number; snap?: number[]; rig?: Rig; kierParady?: number; /** twarz modelu (morfy, mimika) */ twarzM?: TwarzModelu | null; emocjaT?: string }
 const SKORA = [0xf1c9a5, 0xe8b48c, 0xd29b74, 0xb07a52, 0x7a4e30, 0x4e3220];
 const WLOSY = [0x2b1d12, 0x4a3020, 0x8a6a3a, 0xc9a35a, 0x111111, 0x6b4a2a];
 
@@ -186,7 +186,10 @@ export function minka(p: Postac, emocja: number, t: number, mowi = false) {
   // usta: łuk w górę (uśmiech) albo w dół (smutek/złość), skala przy mówieniu
   tw.usta.rotation.z = e >= 0 ? Math.PI : 0;
   tw.usta.position.y = e >= 0 ? 0.84 : 0.825;
-  tw.usta.scale.set(0.8 + Math.abs(e) * 0.5, (0.3 + Math.abs(e) * 0.9) * (mowi ? 0.7 + Math.abs(Math.sin(t * 14)) * 0.8 : 1), 1);
+  // P16: usta w rytm głosu (sylaby z mowa3d przez krokZycia, ostatnie ~0,25 s), bez sygnału — dawne „kłapanie” z flagi mówi
+  const w = p.mowaW && performance.now() - p.mowaW.t < 250 ? p.mowaW : null;
+  if (w) tw.usta.scale.set((0.8 + Math.abs(e) * 0.3) * (0.85 + w.rozciag * 0.45 - w.zacisk * 0.3), (0.3 + Math.abs(e) * 0.5) * (0.55 + w.szczeka * 2.2), 1);
+  else tw.usta.scale.set(0.8 + Math.abs(e) * 0.5, (0.3 + Math.abs(e) * 0.9) * (mowi ? 0.7 + Math.abs(Math.sin(t * 14)) * 0.8 : 1), 1);
   // brwi: zmarszczone przy złości, uniesione przy radości
   tw.brwi[0].rotation.z = e < 0 ? -0.35 * -e : 0.1 * e; tw.brwi[1].rotation.z = -tw.brwi[0].rotation.z;
   tw.brwi[0].position.y = tw.brwi[1].position.y = 0.945 + e * 0.008;

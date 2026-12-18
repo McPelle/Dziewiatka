@@ -113,7 +113,7 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     const wypisz = podepnijMowcow((e) => (e.rola === "trener" ? zT : e.rola === "zawodnik" ? zZ : null), () => [zT, zZ]);
     const _gZ = new THREE.Vector3(), _gT = new THREE.Vector3();
     const cam = new THREE.PerspectiveCamera(36, W() / H(), 0.05, 50);
-    if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena); }
+    if (lekka) { renderer.shadowMap.enabled = false; uproscMaterialy(scena, { twarze: true }); } // P16: twarze z mimiką także w trybie lekkim
     let t = 0, ost = performance.now(), raf = 0, emo = 0, ostR = 0;
     const aj = nowaAutoJakosc({ telefon: telefonTeraz(), lekka }, performance.now());
     if (!lekka) zastosujJakosc(poziomJakosci(aj), renderer, window.devicePixelRatio || 1);
@@ -145,7 +145,7 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
       // kontakt wzrokowy: patrzą sobie w oczy; zły zawodnik odwraca wzrok (unik), po dobrej wiadomości patrzy pewnie
       _gZ.set(zaw.g.position.x, zaw.g.position.y + 1.2 * (zaw.rig ? zaw.g.scale.y : 1), zaw.g.position.z); _gT.set(trener.g.position.x, trener.g.position.y + 1.25 * (trener.rig ? trener.g.scale.y : 1), trener.g.position.z);
       zZ.cel = _gT; zT.cel = _gZ; zZ.unik = emo < -0.45 ? 0.75 : emo < -0.2 && !zZ.mowca.mowi ? 0.35 : 0;
-      if (zaw.rig) krokZycia(zZ, dt, t, n); if (trener.rig) krokZycia(zT, dt, t, n);
+      krokZycia(zZ, dt, t, n); krokZycia(zT, dt, t, n); // P16: także postacie proceduralne (zapas) — usta w rytm głosu
       sz.klatka(scena, cam);
     };
     raf = requestAnimationFrame(petla);

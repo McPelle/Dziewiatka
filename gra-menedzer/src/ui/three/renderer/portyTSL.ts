@@ -4,6 +4,7 @@
 // Rejestr: rodzaj (material.userData.portTSL.rodzaj) → fabryka materiału węzłowego z danych (material.userData.portTSL.dane).
 // Inwentaryzacja shaderów i stan portów: $S/webgpu/api.md (sekcja „Inwentaryzacja”).
 import * as THREE from "three";
+import { zarejestrujPortyPostaci } from "./portyPostaci";
 import {
   MeshBasicNodeMaterial, Fn, uniform, vec2, vec3, vec4, float, mix, pow, max, dot, normalize, positionLocal, smoothstep, floor, fract, sin,
   step, clamp, length, cameraPosition, cameraProjectionMatrix, cameraViewMatrix,
@@ -16,10 +17,13 @@ type Fabryka = (dane: unknown, oryginal: THREE.Material) => THREE.Material;
 const PORTY = new Map<string, Fabryka>();
 export const maPort = (rodzaj: string) => PORTY.has(rodzaj);
 export function materialPortu(m: THREE.Material): THREE.Material | null {
-  const p = m.userData?.portTSL as { rodzaj?: string; dane?: unknown } | undefined; const f = p?.rodzaj ? PORTY.get(p.rodzaj) : undefined;
+  const tsl = m.userData?.tsl; // P16: porty postaci (rodzaj w userData.tsl, dane w zgodnosc.daneTSL)
+  const p = (typeof tsl === "string" ? { rodzaj: tsl } : m.userData?.portTSL) as { rodzaj?: string; dane?: unknown } | undefined; const f = p?.rodzaj ? PORTY.get(p.rodzaj) : undefined;
   if (!f) return null;
   try { return f(p!.dane, m); } catch (e) { console.warn("[webgpu] port", p?.rodzaj, e); return null; }
 }
+
+zarejestrujPortyPostaci(PORTY);
 
 // ——— szum (ten sam co SZUM w pogodaSwiatlo/niebo.ts) ———
 const h2 = (p: W): W => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453));

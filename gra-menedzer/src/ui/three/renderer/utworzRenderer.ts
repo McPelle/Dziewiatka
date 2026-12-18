@@ -80,7 +80,9 @@ export function sondaWebGPU(): Promise<SondaWebGPU> {
 // ——— pamięć scen niezgodnych (żeby auto nie ładowało WebGPU tylko po to, by po pierwszej klatce przejść na WebGL) ———
 const KLUCZ_SCEN = "dz_webgpu_sceny";
 function scenyNiezgodne(): Record<string, string> { try { return JSON.parse(localStorage.getItem(KLUCZ_SCEN) || "{}") as Record<string, string>; } catch { return {}; } }
-function zapamietajNiezgodna(nazwa: string, powod: string) { try { const m = scenyNiezgodne(); m[nazwa] = `r170|${powod.slice(0, 80)}`; localStorage.setItem(KLUCZ_SCEN, JSON.stringify(m)); } catch { /* */ } }
+// P16: wpis ważny tylko dla bieżącego zestawu portów TSL — po dodaniu portów (postacie: rozmowa, konferencja, szatnia) auto znów próbuje WebGPU
+const WERSJA_PORTOW = "r170-p16";
+function zapamietajNiezgodna(nazwa: string, powod: string) { try { const m = scenyNiezgodne(); m[nazwa] = `${WERSJA_PORTOW}|${powod.slice(0, 80)}`; localStorage.setItem(KLUCZ_SCEN, JSON.stringify(m)); } catch { /* */ } }
 function zapomnijNiezgodna(nazwa: string) { try { const m = scenyNiezgodne(); if (m[nazwa]) { delete m[nazwa]; localStorage.setItem(KLUCZ_SCEN, JSON.stringify(m)); } } catch { /* */ } }
 
 /** Wybór trybu dla sceny (bez tworzenia renderera). */
@@ -90,7 +92,7 @@ export async function wybierzTryb(o: Pick<OpcjeRenderera, "nazwa" | "tylkoWebGL"
   const ust = ustawienieRenderera();
   if (ust === "webgl") return { tryb: "webgl", powod: "wybór w ustawieniach: WebGL" };
   if (ust === "auto" && webgpuZablokowanePoAwarii()) return { tryb: "webgl", powod: "niedawna awaria WebGPU na tym urządzeniu" };
-  if (ust === "auto" && scenyNiezgodne()[o.nazwa]) return { tryb: "webgl", powod: "scena z shaderami GLSL bez portu WebGPU" };
+  if (ust === "auto" && scenyNiezgodne()[o.nazwa]?.startsWith(`${WERSJA_PORTOW}|`)) return { tryb: "webgl", powod: "scena z shaderami GLSL bez portu WebGPU" };
   const s = await sondaWebGPU();
   if (!s.dostepne) return { tryb: "webgl", powod: s.powod };
   if (ust === "auto" && s.programowy) return { tryb: "webgl", powod: "WebGPU tylko programowe — WebGL szybszy" };
@@ -98,8 +100,15 @@ export async function wybierzTryb(o: Pick<OpcjeRenderera, "nazwa" | "tylkoWebGL"
 }
 
 // ——— diagnostyka (window.__dzRenderer, pomiary studia) ———
-interface WpisDiag { nazwa: string; tryb: TrybRenderera; powod: string; startMs: number; pierwszaKlatkaMs: number | null; klatki: number; zgodnosc: string; zywy: boolean; przelaczenia: string[] }
-const diag: { wpisy: WpisDiag[]; sonda: () => Promise<SondaWebGPU> } = { wpisy: [], sonda: sondaWebGPU };
+interface WpisDiag { nazwa: string; tryb: TrybRenderera; powod: string; startMs: number; pierwszaKlatkaMs: number | null; klatki: number; zgodnosc: string; zywy: boolean; przelaczenia: string[]; /** P16: materiały blokujące WebGPU (do 40, opis do diagnostyki) */ blokujace?: string[] }
+const diag: { wpisy: WpisDiag[]; sonda: () => Promise<SondaWebGPU>; /** studio: kadr ostatniej sceny z WebGPU (zrzut ekranu headless nie widzi płótna WebGPU) */ kadr?: () => Promise<string | null> } = { wpisy: [], sonda: sondaWebGPU };
+// studio (zrzuty headless): kopia płótna zaraz po narysowaniu klatki, w tym samym zadaniu (płótno WebGPU po prezentacji jest puste)
+let _prosbaKadru: ((u: string | null) => void) | null = null;
+diag.kadr = () => new Promise<string | null>((ok) => { _prosbaKadru = ok; setTimeout(() => { if (_prosbaKadru === ok) { _prosbaKadru = null; ok(null); } }, 4000); });
+function oddajKadr(c: HTMLCanvasElement) {
+  const ok = _prosbaKadru; if (!ok) return; _prosbaKadru = null;
+  try { const k = document.createElement("canvas"); k.width = c.width; k.height = c.height; k.getContext("2d")!.drawImage(c, 0, 0); ok(k.toDataURL("image/png")); } catch { ok(null); }
+}
 if (typeof window !== "undefined") (window as unknown as { __dzRenderer?: unknown }).__dzRenderer = diag;
 
 function nowyWebGL(o: OpcjeRenderera, canvas?: HTMLCanvasElement): THREE.WebGLRenderer {
@@ -126,7 +135,7 @@ export function przywrocWebGL(scena: THREE.Object3D) {
       if (port !== ud.__matWebGL && !port.userData?.wspolny) { try { port.dispose(); } catch { /* */ } }
       mesh.material = ud.__matWebGL as THREE.Material;
     }
-    delete ud.__matWebGL; delete ud.__webgpuGotowe;
+    delete ud.__matWebGL; delete ud.__webgpuGotowe; delete ud.__matTSL;
   });
 }
 
@@ -192,6 +201,7 @@ class Uchwyt implements UchwytRenderera {
         if (ost === undefined || t - ost > 1000) { // sceny dokładają obiekty później (liście, opady, kibice po wczytaniu modeli)
           this.ostPrzeglad.set(scena, t); this.sceny.add(scena);
           const z = ocenZgodnosc(scena, this.modul!.maPort); this.zgodnosc = z; this.wpis.zgodnosc = opisZgodnosci(z);
+          if (!z.zgodna) this.wpis.blokujace = z.blokujace.slice(0, 40).map((b) => `${b.obiekt}: ${b.opis ?? b.material}`);
           if (!z.zgodna) { zapamietajNiezgodna(this.nazwa, this.wpis.zgodnosc); this.przelaczNaWebGL(this.wpis.zgodnosc, false); }
           else this.modul!.zastosujWebGPU(scena);
         }
@@ -204,8 +214,9 @@ class Uchwyt implements UchwytRenderera {
       this.przelaczNaWebGL(`wyjątek renderowania WebGPU: ${String((e as Error)?.message ?? e).slice(0, 140)}`, true);
       this.renderer.render(scena as THREE.Scene, kamera);
     }
+    if (_prosbaKadru) oddajKadr(this.renderer.domElement);
     this.klatki++; this.wpis.klatki = this.klatki;
-    if (this.pierwszaKlatkaMs === null && this.tryb === "webgl" && !this.wpis.zgodnosc) { try { this.wpis.zgodnosc = "WebGPU: " + opisZgodnosci(ocenZgodnosc(scena, (r) => PORTY_ZNANE.has(r))); } catch { /* */ } }
+    if (this.pierwszaKlatkaMs === null && this.tryb === "webgl" && !this.wpis.zgodnosc) { try { const z = ocenZgodnosc(scena, (r) => PORTY_ZNANE.has(r)); this.wpis.zgodnosc = "WebGPU: " + opisZgodnosci(z); if (!z.zgodna) this.wpis.blokujace = z.blokujace.slice(0, 40).map((b) => `${b.obiekt}: ${b.opis ?? b.material}`); } catch { /* */ } }
     if (this.pierwszaKlatkaMs === null) { this.pierwszaKlatkaMs = Math.round(performance.now() - this.t0); this.wpis.pierwszaKlatkaMs = this.pierwszaKlatkaMs; if (this.tryb === "webgpu" && this.zgodnosc?.zgodna) zapomnijNiezgodna(this.nazwa); }
     zglosKlatke(this.nazwa, this.tryb);
   }

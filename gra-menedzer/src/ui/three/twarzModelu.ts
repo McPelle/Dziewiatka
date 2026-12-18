@@ -8,6 +8,7 @@
 // Aktualizacja (mruganie, płynne przejścia) dzieje się sama w onBeforeRender głowy — nie trzeba nic wołać co klatkę.
 import * as THREE from "three";
 import { zbudujOkulary } from "./twarz3d";
+import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { geometriaWlosow, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { materialZTatuazami } from "./tatuaze3d"; // tatuaże na przedramionach (generowane wzory)
@@ -82,7 +83,7 @@ function zalepOczodoly(geo: THREE.BufferGeometry) {
   pos.needsUpdate = true; nor.needsUpdate = true;
 }
 
-const GLSL_TWARZ = /* glsl */ `
+export const GLSL_TWARZ = /* glsl */ `
 uniform vec3 uWlosyT; uniform float uSiwT;
 uniform vec4 uZarT;  // styl, gęstość, cień po goleniu, -
 uniform vec4 uBrwiT; // grubość, łuk, kąt, przerwa
@@ -266,6 +267,7 @@ function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1
   };
   mat.customProgramCacheKey = () => "twarzModelu9";
   mat.userData.twarz = uni;
+  oznaczTSL(mat, "twarz", uni); // P16: port WebGPU (portyPostaci.ts — ta sama funkcja twarzy w TSL)
   return mat;
 }
 
