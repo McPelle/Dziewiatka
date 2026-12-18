@@ -71,7 +71,7 @@ async function czescB() {
   ok(!/postprocessing\/EffectComposer/.test(czytaj("src/ui/three/Szatnia3D.tsx")) && !/postprocessing\/EffectComposer/.test(czytaj("src/ui/three/Rozmowa3D.tsx")), "szatnia i rozmowa: bez zbędnego EffectComposer (WebGPU możliwe)");
   const tw = czytaj("src/ui/leniwe/trojwymiar.tsx");
   for (const k of ["szatnia", "prezentacja", "konferencja", "rozmowa", "menu-biuro"]) ok(new RegExp(`kluczKadruSceny\\((p\\.przerwa \\? "szatnia-przerwa" : )?"${k}"`).test(tw), `leniwa scena „${k}”: do wczytania three.js widać kadr sceny`);
-  ok(/zapiszKadrSceny\(renderer\.domElement, klKadru\)/.test(czytaj("src/ui/three/Stadion3DWidok.tsx")), "stadion klubu: kadr zapisywany i pokazywany przed pierwszą klatką");
+  ok(/kadr: klKadru/.test(czytaj("src/ui/three/Stadion3DWidok.tsx")) && /zapiszKadrSceny\(u\.domElement/.test(czytaj("src/ui/three/renderer/scenaZywa.ts")), "stadion klubu: kadr zapisywany i pokazywany przed pierwszą klatką (od P16 przez fabrykę scen)");
   const kt = czytaj("src/ui/leniwe/kadrTla.tsx");
   ok(/MAKS_KADROW = 12/.test(kt) && /idx\.shift\(\)/.test(kt) && /export function KadrSceny/.test(kt) && !/from "three"/.test(kt), "kadry scen: localStorage z limitem (najstarsze usuwane), komponent bez three.js (paczka startowa)");
   // bateria: wybór gracza (dz_bateria=1) albo Battery Status API (≤ 20% bez ładowania); moduł z three/react-native — sprawdzenie źródła
@@ -126,9 +126,9 @@ export const SCENY_R2: [string, string][] = [
   ["src/ui/three/osrodek/PodgladSiatki3D.tsx", "siatka"], ["src/ui/three/BazaTreningowa3D.tsx", "baza-treningowa"], ["src/ui/three/Cwiczenia3D.tsx", "cwiczenia"],
   ["src/ui/three/Biuro3D.tsx", "biuro"], ["src/ui/three/Stadion3DMenu.tsx", "menu-stadion"], ["src/ui/menu/Mapa3D.tsx", "menu-mapa"], ["src/ui/murawa/PodgladMurawy3D.tsx", "murawa"],
 ];
-/** Świadomie zostają przy własnym rendererze (opis w LUKI_P9): mecz (przebudowa po 22.12), stadion klubu (zwiedzanie, ponowienia, bloom),
+/** Świadomie zostają przy własnym rendererze (opis w LUKI_P9): mecz (przebudowa po 22.12) — stadion klubu przeszedł na fabrykę w P16,
  *  wspólny renderer podglądów 360°, renderery obrazków i portretów (preserveDrawingBuffer, poza ekranem — to nie sceny na żywo). */
-export const WLASNY_RENDERER = ["src/ui/three/Mecz3D.tsx", "src/ui/three/Stadion3DWidok.tsx", "src/ui/stroj360/scena360.ts", "src/ui/obraz3d/renderer.ts", "src/ui/three/twarz3d.ts", "src/ui/three/renderer/utworzRenderer.ts"];
+export const WLASNY_RENDERER = ["src/ui/three/Mecz3D.tsx", "src/ui/stroj360/scena360.ts", "src/ui/obraz3d/renderer.ts", "src/ui/three/twarz3d.ts", "src/ui/three/renderer/utworzRenderer.ts"];
 function pliki(kat: string): string[] {
   const out: string[] = [];
   for (const w of fs.readdirSync(path.join(GRA, kat), { withFileTypes: true })) {
@@ -150,7 +150,7 @@ async function czescE() {
   }
   const zostaly = pliki("src").filter((f) => /new THREE\.WebGLRenderer\(/.test(czytaj(f))).map((f) => f.replace(/\\/g, "/"));
   const obce = zostaly.filter((f) => !WLASNY_RENDERER.includes(f));
-  ok(obce.length === 0, `własny WebGLRenderer tylko tam, gdzie świadomie (mecz, stadion klubu, 360°, obrazki i portrety)${obce.length ? ": " + obce.join(", ") : ""}`);
+  ok(obce.length === 0, `własny WebGLRenderer tylko tam, gdzie świadomie (mecz, 360°, obrazki i portrety)${obce.length ? ": " + obce.join(", ") : ""}`);
   ok(!/postprocessing\/EffectComposer/.test(czytaj("src/ui/three/Stadion3DMenu.tsx")), "tło menu (stadion): bez zbędnego EffectComposer — może iść przez WebGPU");
   ok(/tylkoWebGL: zBloomem \|\| lekka/.test(czytaj("src/ui/three/Trofea3D.tsx")), "gablota i feta: poświata (bloom) tylko na WebGL, bez niej — WebGPU");
   // żywa szatnia

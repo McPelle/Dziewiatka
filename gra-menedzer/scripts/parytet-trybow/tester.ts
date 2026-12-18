@@ -1613,6 +1613,16 @@ async function sekcjaP16Sceny3d() {
   // jeden kod scen dla obu trybów: ekrany rozmów nie rozróżniają menedżera i zawodnika przy wyborze renderera
   for (const p of ["src/ui/three/Rozmowa3D.tsx", "src/ui/three/Konferencja3D.tsx", "src/ui/three/Szatnia3D.tsx"])
     ok(!/trybGry|perspektywaZawodnika/.test(czytaj(p)), `${p.split("/").pop()}: brak gałęzi per tryb gry w scenie 3D`);
+  // pkt 3: Stadion 3D „Mój klub” (menedżer i zawodnik — ta sama karta klubu) na wspólnej fabryce scen
+  const st = czytaj("src/ui/three/Stadion3DWidok.tsx");
+  ok(/startujScene\(el, \{ nazwa: tlo \? "stadion-tlo" : "stadion", kadr: klKadru/.test(st) && !/new THREE\.WebGLRenderer\(/.test(st) && !/podepnijDiagnostyke\(/.test(st),
+    "stadion klubu: renderer z fabryki scen (diagnostyka, prerender kadru), bez własnego WebGLRenderer");
+  ok(/tylkoWebGL: zBloomem \|\| lekka/.test(st) && /composer\.render\(dt\); sz\.poKlatce\(\)/.test(st) && /sz\.klatka\(scena, cam\)/.test(st) && /sz\.czyRysowac\(/.test(st),
+    "stadion klubu: poświata (EffectComposer) tylko na WebGL; rysowanie przez fabrykę, pauza poza ekranem i bateria");
+  ok(/uruchomZwiedzanie\(\{ cam, el,/.test(st) && !/renderer\.domElement\.addEventListener\(/.test(st) && /naNowePlotno = \(n, st\)/.test(st),
+    "stadion klubu: nasłuchy zwiedzania na ramce, strata kontekstu przepinana przy podmianie płótna");
+  ok(/setProba\(\(p\) => p \+ 1\)/.test(st) && /grafika nie ruszyła w 30 s/.test(st) && /\(\) => setAwaria\("brak WebGL"\)/.test(st),
+    "stadion klubu: strażnik startu i ponowienie po utracie kontekstu zachowane, brak WebGL → plan 2D");
 }
 
 async function main() {
