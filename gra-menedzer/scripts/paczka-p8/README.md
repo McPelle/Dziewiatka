@@ -26,6 +26,7 @@ Opcje: `--katalog <dir>`, `--od-nowa`, `--tylko id1,id2`, `--bez-detekcji`, `--s
 - zdjęcia przypisane w katalogu tylko po etykiecie (bez daty urodzenia) — tylko trenerzy pierwszych drużyn; asystenci/sztab → pominięci;
 - sędziowie PZPN: klucz = DNA sędziego szczebla centralnego (`dnaOsoby("sedzia", "Imię Nazwisko|centralny")`), pole `twarzZdjecieId`
   w obsadzie (`generatorSedziow/obsada.osobaRealna`) = `wzor:<dna>`.
+- P15: polski sędzia z list KS PZPN w pucharach UEFA (`generatorSedziow/uefa.ts`) ma to samo DNA co w obsadzie krajowej — ta sama twarz z wzoru.
 - Pominięci → `docs/LUKI_P8.txt` (sekcja generowana).
 
 ## Runda 3 skanera: korekta zdjęć prawdziwych

@@ -22,12 +22,8 @@ Ograniczenia metody (runda 4, po uwagach gracza „twarze w ogóle nie są podob
 • Sędziowie międzynarodowi i reprezentacje — katalog ich jeszcze nie objął (ponowne uruchomienie narzędzia wystarczy).
 • Imiennicy, juniorzy (< 18 lat na 1.07.2026) i osoby, których nie ma w danych gry — pominięci (lista niżej).
 
-=== luki dopasowania (generowane: scripts/paczka-p8/twarze.ts, 174 pozycji) ===
-Damian Sylwestrzak (Dolnośląski ZPN) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
-Szymon Marciniak (Mazowiecki ZPN) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
-Tomasz Kwiatkowski (Mazowiecki ZPN) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
-Tomasz Musiał (Małopolski ZPN) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
-Wojciech Myć (Lubelski ZPN) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
+=== luki dopasowania (generowane: scripts/paczka-p8/twarze.ts, 172 pozycji) ===
+Tomasz Listkiewicz (Mazowiecki ZPN) — zdjęcie odrzucone w przeglądzie ręcznym (P11): zdjęcie grupowe (trzech sędziów) — nie da się pewnie wskazać twarzy tej osoby
 Aaron Danks (GER-bayern-munchen) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód) — niepewne dla tej roli
 Aleksandar Kolarov (ITA-internazionale, ur. 1985-11-10) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
 Angelo Palombo (ITA-internazionale) — pominięto: dopasowanie zdjęcia tylko po imieniu i nazwisku (etykieta + zawód + obywatelstwo) — niepewne dla tej roli
@@ -80,6 +76,7 @@ Ardon Jashari (ITA-internazionale, ur. 2002-07-30) — pominięto: dopasowanie z
 Bart Nieuwkoop (NED-feyenoord, ur. 1996-03-07) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy w kadrze
 Bartosz Bida (Unia Skierniewice, ur. 2001-02-21) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Bartosz Kapustka (Legia Warszawa, ur. 1996-12-23) — zdjęcie nie nadaje się do skanu: twarz na zdjęciu za mała (25 px)
+Bartosz Mazurek (AUT-fc-salzburg, ur. 2007-01-03) — pominięto: imiennicy w danych gry (różne daty urodzenia: 2007-02-18, 2007-01-03)
 Ben Lederman (Wieczysta Kraków, ur. 2000-05-08) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy
 Ben White (ENG-arsenal, ur. 1997-10-08) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Brayden Clarke (ENG-arsenal, ur. 2007-07-03) — zdjęcie nie nadaje się do skanu: detektor nie znalazł twarzy w kadrze
@@ -197,4 +194,5 @@ Trey Nyoni (ENG-liverpool, ur. 2007-06-30) — zdjęcie nie nadaje się do skanu
 Valentín Gómez (ESP-real-betis, ur. 2003-06-26) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Virgil van Dijk (ENG-liverpool, ur. 1991-07-08) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
 Volodymyr Kostevych (Sokół Kleczew, ur. 1992-10-23) — zdjęcie nie nadaje się do skanu: Głowa jest mocno obrócona. Na pierwszym zdjęciu patrz prosto w obiektyw.
+Wiktor Nowak (CZE-slavia-praha, ur. 2004-09-20) — pominięto: imiennicy w danych gry (różne daty urodzenia: 2006-08-19, 2004-09-20)
 === koniec luk dopasowania ===
