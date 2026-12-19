@@ -1879,7 +1879,7 @@ async function sekcjaP20Opaski() {
   for (const id of ids) for (const k of KOMPLETY) {
     const n = nogi(m, id, k), z = G.zakresOchraniacza(n), poz = G.pozycjeOpasek(n), h = n.nagolenniki.wysokoscCm / 100;
     if (n.opaski.kostka.y !== poz.kostka || (n.opaski.kolano && n.opaski.kolano.y !== poz.kolano)) { zle2.push(`${id}: wysokość opaski nie z płytki`); continue; }
-    const dol = n.nagolenniki.rodzaj === "zKostka" ? z.do - h : z.od, ks = n.opaski.kostka, kG = ks.y + ks.szerCm / 100;
+    const dol = n.nagolenniki.rodzaj === "zKostka" && n.getry.wariant !== "zrolowane" ? z.do - h : z.od, ks = n.opaski.kostka, kG = ks.y + ks.szerCm / 100;
     if (!(ks.y === 0.205 || (ks.y > 0.205 && ks.y < dol && Math.abs(kG - dol - G.PODPARCIE_OPASKI) < 0.002))) /* 0,205 — najniżej nad obrębem getra ciętego (bardzo długa płytka) */ zle2.push(`${id}: pas na dole nie podpiera płytki od spodu (${ks.y}–${kG.toFixed(3)}, płytka od ${dol.toFixed(3)})`);
     const ko = n.opaski.kolano; if (ko && n.getry.wariant !== "zrolowane") { const g = ko.y + ko.szerCm / 100; if (!(g <= z.do && g >= z.do - 0.03 && ko.y < z.do)) zle2.push(`${id}: pas pod kolanem nie leży na górnym brzegu płytki (${ko.y}–${g.toFixed(3)}, płytka do ${z.do})`); }
     if (ko && n.getry.wariant === "zrolowane" && !(ko.y + ko.szerCm / 100 <= n.getry.gora - 0.015 && ko.y + ko.szerCm / 100 > z.od)) zle2.push(`${id}: taśma/opaska zrolowanego getra nie pod wałkiem na płytce`);
@@ -1944,9 +1944,9 @@ async function sekcjaP21KreatorSprzet() {
     const marka0 = new Map(ids.map((id) => [id, butyZawodnika(os(id), { sezon: 2025 }).marka.nazwa]));
     pole("korkiKolor", "Kolorystyka korków", [["czarna", kk(1, (k) => k.baza === "#111111")], ["biała", kk(2, (k) => k.baza === "#f2f2f2")], ["jaskrawa", kk(3, (k) => /jaskrawe/.test(k.nazwa))],
       ["w barwach klubu", kk(4, (k) => k.baza === "#0b1f4b", { barwyKlubu: ["#0b1f4b", "#ffd400"] })], ["marka bez zmian", ile(ids, "korkiKolor", 2, (id) => butyZawodnika(os(id), { sezon: 2025 }).marka.nazwa === marka0.get(id))]]); }
-  // getry — 3 rodzaje (nad kolano aż pod spodenki / do kolana / opuszczone) + migracja starych zapisów
+  // getry — 3 rodzaje (nad kolano — nad rzepką, kilka cm pod spodenkami / do kolana / opuszczone) + migracja starych zapisów
   const nogi = (id: string, temp = 12) => ub(m, id, temp).nogi!;
-  pole("getry", "Getry", [["nad kolano", ile(ids, "getry", 1, (id) => nogi(id).getry.wariant === "nadKolano" && nogi(id).getry.gora > 0.68)], ["do kolana", ile(ids, "getry", 2, (id) => nogi(id).getry.wariant === "doKolana")],
+  pole("getry", "Getry", [["nad kolano", ile(ids, "getry", 1, (id) => nogi(id).getry.wariant === "nadKolano" && nogi(id).getry.gora >= 0.6 && nogi(id).getry.gora <= 0.675)], ["do kolana", ile(ids, "getry", 2, (id) => nogi(id).getry.wariant === "doKolana")],
     ["opuszczone", ile(ids, "getry", 3, (id) => nogi(id).getry.wariant === "zrolowane" && nogi(id).getry.gora < 0.48)], ["mróz −8°C (wybór ważniejszy od pogody)", ile(ids, "getry", 3, (id) => nogi(id, -8).getry.wariant === "zrolowane")]]);
   { const st1 = W.migrujWyglad({ wersja: 1, v: { getry: 2, koszulka: 0, ochraniacze: 1 } }), st2 = W.migrujWyglad({ wersja: 1, v: { getry: 1 } });
     ok(st1.v.getry === 3 && st1.v.koszulka === 1 && st1.v.ochraniacze === 2 && st1.v[W.KLUCZ_WERSJI_SPRZETU] === W.WERSJA_SPRZETU && st2.v.getry === 1 && W.migrujWyglad(st1) === st1,
@@ -2329,6 +2329,58 @@ async function sekcja2111Rytualy() {
       "poziom trudności: ten sam komponent WyborTrudnosci (kafle, gwiazdki, opis, licznik) w nowej karierze menedżera i kariery zawodnika");
     ok(imp(ng, "KartaWojewodztwa", "kreator/Wojewodztwa") && imp(kz, "KartaWojewodztwa", "kreator/Wojewodztwa") && !/crestWoj|const WOJ_LABEL/.test(ng),
       "wybór województwa: ta sama karta z herbem ZPN (kreator/Wojewodztwa) w obu kreatorach, bez kopii w NowaGra");
+  }
+  // A3) strój meczowy 2.1.11 — jeden pas podtrzymujący POD ochraniaczem, ochraniacz zawsze zakryty, trzy wysokości getrów,
+  // współczesna długość spodenek z jednego miejsca (krojStroju) dla każdej sceny, juniorów, seniorów i kadr (ten sam nogiZawodnika)
+  {
+    const G = await import("../../src/engine/kompletMeczowy/getry");
+    const KR = await import("../../src/ui/three/krojStroju");
+    const BZ = await import("../../src/ui/three/bielizna3d");
+    const zle: string[] = []; let n = 0; const wys: Record<string, number[]> = { zrolowane: [], doKolana: [], nadKolano: [] };
+    for (let i = 0; i < 900; i++) for (const wym of [undefined, "zrolowane", "doKolana", "nadKolano"] as const) {
+      const br = i % 9 === 0, wiek = [9, 12, 15, 17, 19, 24, 31, 36][i % 8];
+      const nz = G.nogiZawodnika({ id: `R${i}`, dna: i * 7919 + 3, wiek, wzrost: 130 + (i % 60) }, { temp: [-8, 3, 12, 25][i % 4], poziom: 1 + (i % 10) }, "#1e5bff", br, i % 3 ? "#ffffff" : undefined, wym); n++;
+      const z = G.zakresOchraniacza(nz), poz = G.pozycjeOpasek(nz), ks = nz.opaski.kostka, gK = ks.y + ks.szerCm / 100;
+      const zr = nz.getry.wariant === "zrolowane", dol = nz.nagolenniki.rodzaj === "zKostka" && !zr ? z.do - nz.nagolenniki.wysokoscCm / 100 : z.od;
+      wys[nz.getry.wariant].push(nz.getry.gora);
+      if (nz.opaski.kolano || poz.kolano != null || nz.tasma) zle.push(`R${i}: drugi pas nad/na ochraniaczu`);
+      if (gK > dol + G.PODPARCIE_OPASKI + 0.001 || ks.y >= dol) zle.push(`R${i}: pas nie pod ochraniaczem (${ks.y}–${gK.toFixed(3)}, płytka od ${dol.toFixed(3)})`);
+      if (nz.nagolenniki.wystajeCm !== 0 || nz.nagolenniki.widoczne || z.krawedz) zle.push(`R${i}: ochraniacz wystaje spod getra (${nz.getry.wariant})`);
+      if (zr && z.do > nz.getry.gora - 0.01) zle.push(`R${i}: płytka sięga wałka zrolowanego getra`);
+      if (G.uchybieniaPrzepisu4(nz, "#1e5bff", i % 3 ? "#ffffff" : undefined).length) zle.push(`R${i}: Przepis 4 (kolor pasa)`);
+    }
+    ok(!zle.length, `ochraniacze: dokładnie jeden pas na nogę (opaska albo taśma) i tylko POD płytką, płytka cała pod getrem także przy zrolowanym, kolor pasa wg Przepisu 4 — ${n} kompletów (dzieci, juniorzy, seniorzy, bramkarze, wszystkie warianty)${zle.length ? ": " + zle.slice(0, 3).join("; ") : ""}`);
+    const mx = (a: number[]) => Math.max(...a), mn = (a: number[]) => Math.min(...a);
+    ok(mx(wys.zrolowane) < 0.48 && mn(wys.doKolana) >= 0.52 && mx(wys.doKolana) <= 0.545 && mn(wys.nadKolano) >= 0.6 && mx(wys.nadKolano) <= BZ.BRZEG_SPODENEK - 0.03,
+      `getry: trzy różne wysokości — zrolowane ${mn(wys.zrolowane).toFixed(3)}–${mx(wys.zrolowane).toFixed(3)}, do kolana (tuż pod rzepką) ${mn(wys.doKolana).toFixed(3)}, nad kolano ${mn(wys.nadKolano).toFixed(3)}–${mx(wys.nadKolano).toFixed(3)} m (≥ 3 cm pod spodenkami ${BZ.BRZEG_SPODENEK})`);
+    ok(!/nogi\.nagolennik \?\? "#111111"/.test(czytaj("src/ui/StrojSvg.tsx")), "grafika 2D stroju: zrolowany getr bez wystającego ochraniacza i paska");
+    // spodenki: współczesny krój, prosty brzeg, jedno źródło geometrii w obu ładowaniach modelu
+    ok(KR.ZAKRYCIE_UDA >= 0.6 && KR.ZAKRYCIE_UDA <= 0.72 && BZ.BRZEG_SPODENEK === KR.KROJ_SPODENEK.brzeg && BZ.CIECIE_LAJKR.udo === BZ.BRZEG_SPODENEK,
+      `spodenki: zakrywają ${Math.round(KR.ZAKRYCIE_UDA * 100)}% uda (współczesny krój 60–72%), dół ${KR.KROJ_SPODENEK.brzeg} m — ta sama stała w bieliźnie i lajkrach`);
+    const glb = (await import("../../src/ui/three/modelPilkarza")).PILKARZ_GLB;
+    const b = Buffer.from(glb, "base64"), L = b.readUInt32LE(12), js = JSON.parse(b.subarray(20, 20 + L).toString("utf8")), bin = b.subarray(20 + L + 8);
+    const czesc: Record<string, [number, number, number][]> = {};
+    for (const pr of js.meshes[0].primitives) { const a = js.accessors[pr.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), nm = js.materials[pr.material].name;
+      const l = (czesc[nm] ??= []); for (let i = 0; i < a.count; i++) { const v = { x: bin.readFloatLE(off + i * st), y: bin.readFloatLE(off + i * st + 4), z: bin.readFloatLE(off + i * st + 8) }; if (nm === "Spodenki") KR.krojSpodenekPunkt(v); l.push([v.x, v.y, v.z]); } }
+    const sp = czesc.Spodenki, dolY = Math.min(...sp.map((v) => v[1])), hem = sp.filter((v) => v[1] < dolY + 0.012).map((v) => v[1]);
+    // ciało pod spodenkami (skóra uda + pas „Lajkry”) w 24 kierunkach wokół osi uda — nigdzie nie przebija nogawki
+    let najm = 1;
+    for (let y0 = KR.KROJ_SPODENEK.brzeg + 0.005; y0 < 0.9; y0 += 0.01) for (const zn of [1, -1]) {
+      const t = (KR.BIODRO.y - y0) / KR.DLUGOSC_UDA, cx = zn * (KR.BIODRO.x + (KR.KOLANO.x - KR.BIODRO.x) * t), cz = KR.BIODRO.z + (KR.KOLANO.z - KR.BIODRO.z) * t;
+      const kosz = (P: [number, number, number][], f: (a: number, b: number) => number) => { const R: number[] = Array(24).fill(NaN); for (const v of P) { if (v[0] * zn < 0.02 || Math.abs(v[1] - y0) > 0.006) continue; const k = Math.floor(((Math.atan2(v[2] - cz, v[0] - cx) + Math.PI) / (2 * Math.PI)) * 24) % 24, r = Math.hypot(v[0] - cx, v[2] - cz); R[k] = Number.isNaN(R[k]) ? r : f(R[k], r); } return R; };
+      const rs = kosz(sp, Math.min), rb = kosz([...czesc.Skora, ...czesc.Lajkry], Math.max);
+      for (let k = 0; k < 24; k++) if (!Number.isNaN(rs[k]) && !Number.isNaN(rb[k])) najm = Math.min(najm, rs[k] - rb[k]);
+    }
+    ok(Math.abs(dolY - KR.KROJ_SPODENEK.brzeg) < 0.0015 && Math.max(...hem) - Math.min(...hem) < 0.013 && najm >= 0.002,
+      `siatka spodenek po kroju: dół ${dolY.toFixed(3)} m, brzeg prosty, udo i lajkry pod nogawką z zapasem ≥ ${(najm * 1000).toFixed(1)} mm (bez przebić)`);
+    const pm = czytaj("src/ui/three/pilkarzModel.ts"), s3 = czytaj("src/ui/three/stroj3d.ts");
+    const wczytania = [pm, s3].filter((t) => /atob\(PILKARZ_GLB\)/.test(t) && /dopasujKrojStroju\(g\.scene\)/.test(t)).length;
+    ok(wczytania === 2 && !/BRZEG_SPODENEK = 0\.774/.test(czytaj("src/ui/three/bielizna3d.ts")) && /\$\{spod\}\.0 > 0\.5\) roughnessFactor = max\(roughnessFactor, 0\.72\)/.test(czytaj("src/ui/three/zasoby/tkaniny.ts")),
+      "jeden krój spodenek w obu wczytaniach modelu (mecz 3D, okno 360°, szatnia, kreator, sceny, zdjęcie drużyny — pilkarzModel; miniatury — stroj3d), matowa tkanina; juniorzy i kadry — te same siatki i kości");
+    // koszulka wpuszczona: dół koszulki wysoko nad nogawką (nie wystaje spod spodenek), pas spodenek nachodzi na zwężoną koszulkę
+    const SP = await import("../../src/ui/three/sprzet3d");
+    ok(Math.min(...czesc.Koszulka.map((v) => v[1])) > BZ.BRZEG_SPODENEK + 0.25 && SP.POSZERZENIE_PASA < 0.08 && SP.PAS_SPODENEK === 1.009,
+      "koszulka w spodenkach: dół koszulki 30 cm nad brzegiem nogawki, schowany pod pasem (pas +3% na koszulce zwężonej o 8%) — żaden inny kolor spod spodenek");
   }
   // B) generowani zawodnicy / stary zapis — z DNA, deterministycznie, styl pasuje do pozycji
   ustawZiarno(2111); const s = nowaGra("Parytet 2111", SCIEZKI.find((x) => x.id === SCIEZKA)!);

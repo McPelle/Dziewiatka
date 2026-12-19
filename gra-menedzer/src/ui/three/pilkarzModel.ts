@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PILKARZ_GLB } from "./modelPilkarza";
+import { dopasujKrojStroju } from "./krojStroju";
 import { CYWIL_GLB } from "./zasoby/cywil";
 import { nalozTkanineCywilna, tkaninaDlaRoli } from "./zasoby/tkaninyCywilne";
 import { nalozTkanine } from "./zasoby/tkaniny";
@@ -84,7 +85,7 @@ export function ladujModelPilkarza(): Promise<boolean> {
       const bin = atob(PILKARZ_GLB); const buf = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
       new GLTFLoader().parse(buf.buffer, "", (g) => {
-        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } gltf = g; ok(true);
+        przytnijKlipy(g); ustawSzkieletWzorcowy(g.scene); try { przebudujButy(g.scene); } catch { /* dawne buty modelu */ } dopasujKrojStroju(g.scene); gltf = g; ok(true); // 2.1.11: współczesna długość spodenek (krojStroju)
         try { const b2 = atob(CYWIL_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i); new GLTFLoader().parse(u2.buffer, "", (c) => { przytnijKlipy(c); zastapRuchCywila(c, g); gltfCywil = c; }, () => undefined); } catch { /* bez cywila — postacie w strojach */ }
       }, () => ok(false));
     } catch { ok(false); }

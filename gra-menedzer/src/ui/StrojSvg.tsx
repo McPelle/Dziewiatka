@@ -274,9 +274,9 @@ export function StrojSvgPlaski({ kit, szer = 60, bramkarz, tylkoKoszulka, numer,
           <Path d={SPODENKI} fill={`url(#${cien}t)`} />
           <Path d="M50 97 L50 86" stroke="rgba(0,0,0,0.18)" strokeWidth={0.7} />
           {/* getry */}
-          {/* nogi z kompletu meczowego: getry zrolowane (skóra + ochraniacz normalnej wielkości wystający nad wałek, z obrysem i paskiem) / nad kolano (getr pod spodenki) */}
+          {/* nogi z kompletu meczowego: getry zrolowane (skóra nad wałkiem; ochraniacz cały pod getrem — Przepis 4, 2.1.11) / nad kolano (getr pod spodenki) */}
           {nogi && nogi.wariant !== "doKolana" ? [30, 56].map((x) => nogi.wariant === "zrolowane"
-            ? <G key={`n${x}`}><Path d={`M${x + 0.4} 112.5 L${x + 13.6} 112.5 L${x + 13.4} 124 L${x + 0.6} 124 Z`} fill={nogi.skora ?? "#d7a989"} /><Rect x={x + 2.8} y={115.2} width={8.4} height={8.6} rx={2.2} fill={nogi.nagolennik ?? "#111111"} stroke="rgba(0,0,0,0.55)" strokeWidth={0.5} /><Rect x={x + 0.5} y={117} width={13} height={1.3} fill="#1a1a1a" opacity={0.85} /></G>
+            ? <G key={`n${x}`}><Path d={`M${x + 0.4} 112.5 L${x + 13.6} 112.5 L${x + 13.4} 124 L${x + 0.6} 124 Z`} fill={nogi.skora ?? "#d7a989"} /></G>
             : <Path key={`n${x}`} d={`M${x + 0.2} 111 L${x + 13.8} 111 L${x + 14} 116 L${x} 116 Z`} fill={getry} stroke={kontur} strokeWidth={0.8} />) : null}
           {[30, 56].map((x, _i, _a, gT = nogi?.wariant === "zrolowane" ? 124 : 116 /* górna krawędź getra: zrolowany — od wałka */) => (
             <G key={x}>

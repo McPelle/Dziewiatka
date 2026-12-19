@@ -2,8 +2,8 @@
 // z DNA osoby (ten sam zwyczaj w każdej scenie i w każdym meczu) + warunki meczu (mróz, deszcz, nawierzchnia).
 //
 // Realia (źródła w zrodla.ts): nagolenniki OBOWIĄZKOWE i zakryte getrem (IFAB 4.2); taśma na getrze w kolorze getra albo
-// przezroczysta (IFAB 4.2, UEFA 42.01d); getry bez stopy + skarpeta antypoślizgowa (generatorUbioru); zawodnik z getrem
-// zrolowanym ma ochraniacz wystający nad wałek (kompletMeczowy/ochraniacze.ts — sędzia zwraca uwagę); getry naciągnięte nad kolano
+// przezroczysta (IFAB 4.2, UEFA 42.01d); getry bez stopy + skarpeta antypoślizgowa (generatorUbioru); 2.1.11: także przy getrze
+// zrolowanym ochraniacz jest cały pod dzianiną (nic nie wystaje, jeden pas podtrzymujący na dole); getry naciągnięte nad kolano
 // to zwyczaj części zawodników (i wielu bramkarzy). Korki: FG na suchej trawie, SG (wkręty) w deszczu i na błocie, AG/TF na
 // sztucznej murawie (orliki, boiska ze sztuczną trawą w niższych ligach). Kolory butów z kolekcji producentów (neon, biel,
 // czerń…); w niższych ligach częściej czarne/klasyczne.
@@ -15,6 +15,9 @@ import { wyborSprzetu } from "../wygladOsoby"; // P21: wybory gracza z zakładki
 export * from "./ochraniacze";
 
 export type WariantGetrow = "zrolowane" | "doKolana" | "nadKolano";
+/** 2.1.11: wysokości górnej krawędzi getra (m modelu 3D; kolano — staw 0,544, rzepka ≈ 0,52–0,60, dół spodenek 0,705): siatka getra
+ *  kończy się na 0,506 — wyżej kolor getra rysuje skóra (bielizna3d) / rękaw getra (wyglad3d2110). nadKolano: od tej wysokości +0–2 cm. */
+export const WYSOKOSC_GETRA = { siatka: 0.506, doKolana: 0.53, nadKolano: 0.64, zrolowaneOd: 0.36, zrolowaneDo: 0.47 } as const;
 export type Korki = "FG" | "SG" | "AG" | "TF";
 export interface NogiZawodnika {
   getry: { wariant: WariantGetrow; /** wysokość górnej krawędzi getra w metrach modelu 3D (kolano ≈ 0,50) */ gora: number };
@@ -84,11 +87,18 @@ export function uchybieniaPrzepisu4(n: NogiZawodnika, getry: string, getryDol?: 
 export function zakresOchraniacza(n: Pick<NogiZawodnika, "getry" | "nagolenniki">, prog?: number): { od: number; do: number; krawedz: [number, number] | null } {
   const p = prog ?? (n.getry.wariant === "zrolowane" ? n.getry.gora : 9);
   const h = (n.nagolenniki.wysokoscCm ?? 16) / 100; // płytka wg rozmiaru (model ≈ 1:1 w metrach)
-  // zrolowany getr: płytka normalnej wielkości wystaje nad wałek o wystajeCm (cała reszta pod zrolowaną dzianiną)
-  if (n.getry.wariant === "zrolowane" && p < 1) { const top = Math.min(0.488, p + Math.max(0.025, (n.nagolenniki.wystajeCm || 4) / 100)); return { od: top - h, do: top, krawedz: [p - 0.002, top] }; }
-  if (n.nagolenniki.rodzaj === "zKostka") return { od: 0.085, do: Math.max(0.36, 0.13 + h + 0.05), krawedz: null }; // osłona kostki + płytka
-  return { od: 0.445 - h, do: 0.445, krawedz: null }; // płytka kończy się ~6 cm pod kolanem
+  // 2.1.11 (zgłoszenie gracza + Przepis 4: ochraniacze ZAKRYTE getrem): przy zrolowanym getrze płytka jest CAŁA pod dzianiną —
+  // górna krawędź 1,2 cm pod wałkiem, dół nie niżej niż DOL_PLYTKI_ZROLOWANEJ (nad jedynym pasem podtrzymującym); nic nie wystaje
+  // nad wałek (dawniej płytka z paskiem/rękawem i nadrukiem wystawała 3–7,5 cm — wyglądała jak druga opaska pod kolanem)
+  if (n.getry.wariant === "zrolowane" && p < 1) { const top = p - ODSTEP_POD_WALKIEM; return { od: Math.min(top - 0.06, Math.max(top - h, DOL_PLYTKI_ZROLOWANEJ)), do: top, krawedz: null }; }
+  if (n.nagolenniki.rodzaj === "zKostka") return { od: 0.085, do: Math.max(0.36, 0.13 + h + 0.05, DOL_PLYTKI_ZROLOWANEJ + h), krawedz: null }; // 2.1.11: płytka nad pasem // osłona kostki + płytka
+  // płytka kończy się ~6 cm pod kolanem; 2.1.11: bardzo długa płytka (≥ 19 cm) sięga wyżej (do 0,457), żeby jej dół leżał NAD jedynym
+  // pasem podtrzymującym (pas nigdy nie wchodzi na płytkę)
+  { const top = Math.max(0.445, DOL_PLYTKI_ZROLOWANEJ + h); return { od: top - h, do: top, krawedz: null }; }
 }
+/** 2.1.11: górna krawędź płytki pod wałkiem zrolowanego getra (m) i najniższy dół płytki przy zrolowanym getrze (nad pasem na dole:
+ *  0,205 m — najniższy pas nad obrębem getra ciętego + najszerszy pas 5 cm − podparcie 3 mm). */
+export const ODSTEP_POD_WALKIEM = 0.012, DOL_PLYTKI_ZROLOWANEJ = 0.252;
 /** Wysokość brzegu płytki przykryta opaską od krawędzi (m): pas leży na brzegu płytki i dociska go do goleni. */
 export const ZAKLADKA_OPASKI = 0.012;
 /** P20c: pas na dole leży POD ochraniaczem (nad kostką) i podpiera go od dołu — górna krawędź pasa 3 mm nad dolnym brzegiem płytki. */
@@ -101,10 +111,10 @@ export function pozycjeOpasek(n: Pick<NogiZawodnika, "getry" | "nagolenniki" | "
   const p = prog ?? (n.getry.wariant === "zrolowane" ? n.getry.gora : 9);
   const z = zakresOchraniacza(n, p), h = (n.nagolenniki.wysokoscCm ?? 16) / 100, r3 = (x: number) => Math.round(x * 1000) / 1000;
   const zr = n.getry.wariant === "zrolowane" && p < 1;
-  const dolPlytki = n.nagolenniki.rodzaj === "zKostka" ? z.do - h : z.od;
+  const dolPlytki = n.nagolenniki.rodzaj === "zKostka" && !zr ? z.do - h : z.od; // 2.1.11: pod zrolowanym getrem — dół płytki z zakresu (przycięty nad pasem)
   const k = n.opaski.kostka, sk = k.szerCm / 100, kostka = r3(Math.max(0.205, dolPlytki + PODPARCIE_OPASKI - sk)); // P20c: pas POD płytką — górna krawędź pasa podpiera dolny brzeg ochraniacza
   const o = n.opaski.kolano; if (!o) return { kolano: null, kostka };
-  const s = o.szerCm / 100, gora = zr ? p - 0.016 : Math.min(n.getry.gora, 0.506) - 0.028; // pas kończy się pod wałkiem / 2,8 cm pod brzegiem getra
+  const s = o.szerCm / 100, gora = zr ? p - 0.016 : Math.min(n.getry.gora, WYSOKOSC_GETRA.siatka) - 0.028; // pas kończy się pod wałkiem / 2,8 cm pod brzegiem getra
   const y = Math.min(gora - s, Math.max(kostka + sk + 0.02, z.do - ZAKLADKA_OPASKI - s));
   return { kolano: y >= kostka + sk + 0.008 ? r3(y) : null, kostka }; // bardzo nisko zrolowany getr: płytkę trzyma jeden pas
 }
@@ -129,18 +139,20 @@ export function wariantGetrow(id: string, dna: number | undefined, w: Pick<Warun
   const wyb = wyborSprzetu(dna).getry;
   if (wyb) return wymuszonyWariant(id, dna, wyb);
   const zw = (dna != null ? profilWygladu(dna >>> 0, "zawodnik").zwyczaje.getry : u(id, dna, "getryZw") < 0.25 ? 1 : 0) || (wiek != null && wiek <= 12 && u(id, dna, "getryZsuw") < 0.15 ? 1 : 0);
-  if (zw) return { wariant: "zrolowane", gora: 0.36 + u(id, dna, "getryWys") * 0.11 };
+  if (zw) return wymuszonyWariant(id, dna, "zrolowane");
   const pNad = (bramkarz ? 0.18 : 0.06) + (w.temp < 3 ? 0.08 : 0);
-  if (u(id, dna, "nadKolano") < pNad) return { wariant: "nadKolano", gora: 0.565 + u(id, dna, "nadKolanoWys") * 0.025 };
-  return { wariant: "doKolana", gora: 0.506 };
+  if (u(id, dna, "nadKolano") < pNad) return wymuszonyWariant(id, dna, "nadKolano");
+  return wymuszonyWariant(id, dna, "doKolana");
 }
 
-/** Wariant getrów wymuszony (wybór gracza w kreatorze, chip podglądu 360°): nad kolano — aż pod spodenki, do kolana — 0,506 m,
+/** Wariant getrów wymuszony (wybór gracza w kreatorze, chip podglądu 360°): nad kolano — nad rzepką, do kolana — tuż pod rzepką,
  *  opuszczone — wałek na wysokości łydki z DNA (jak nawyk). Jedno źródło wysokości dla silnika i podglądu. */
 export function wymuszonyWariant(id: string, dna: number | undefined, wariant: WariantGetrow): { wariant: WariantGetrow; gora: number } {
-  if (wariant === "nadKolano") return { wariant, gora: 0.725 + u(id, dna, "nadKolanoWys") * 0.02 }; // 2.1.10: wyraźnie wyżej niż „do kolana” (ściągacz tuż pod nogawką) // P21: „aż pod spodenki” (nogawka spodenek od ~0,774 m)
-  if (wariant === "zrolowane") return { wariant, gora: 0.36 + u(id, dna, "getryWys") * 0.11 };
-  return { wariant: "doKolana", gora: 0.506 };
+  // 2.1.11 (zgłoszenie gracza): trzy wyraźnie różne wysokości z jednego źródła (WYSOKOSC_GETRA) — nad kolano: nad rzepką, kilka cm
+  // pod nogawką spodenek (współczesny krój, dół 0,705 m); do kolana: tuż pod rzepką; zrolowane: wałek na łydce
+  if (wariant === "nadKolano") return { wariant, gora: WYSOKOSC_GETRA.nadKolano + u(id, dna, "nadKolanoWys") * 0.02 };
+  if (wariant === "zrolowane") return { wariant, gora: WYSOKOSC_GETRA.zrolowaneOd + u(id, dna, "getryWys") * (WYSOKOSC_GETRA.zrolowaneDo - WYSOKOSC_GETRA.zrolowaneOd) };
+  return { wariant: "doKolana", gora: WYSOKOSC_GETRA.doKolana };
 }
 
 // ——— skarpety antypoślizgowe (grip socks) pod getrem ciętym nad kostką (łatka 1.4) ———
@@ -203,10 +215,9 @@ export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzro
   // zrolowany getr: najczęściej owinięty taśmą tuż pod wałkiem (trzyma ochraniacz pod wałkiem — moda ostatnich sezonów)
   // P20c: jeden pas na dole — opaska na rzep (~65%) albo taśma (~35%); pod kolanem nic
   const marka = markaOpasek(o.id, o.dna);
-  // ochraniacze: KAŻDY zawodnik (nawyk: model, rozmiar wg wzrostu, kolor, nadruk, klasa sprzętu); przy zrolowanym getrze płytka
-  // normalnej wielkości wystaje ponad wałek (3–7,5 cm) — widać ją z kolorem, obrysem i paskiem
-  const zr = g.wariant === "zrolowane";
-  const nag: NogiZawodnika["nagolenniki"] = { ...och, rodzaj: och.model === "zKostka" ? "zKostka" : "standard", widoczne: zr, wystajeCm: zr ? Math.round((3 + u(o.id, o.dna, "wystaje") * 4.5) * 10) / 10 : 0 };
+  // ochraniacze: KAŻDY zawodnik (nawyk: model, rozmiar wg wzrostu, kolor, nadruk, klasa sprzętu); 2.1.11: zawsze CAŁE pod getrem
+  // (Przepis 4) — także przy zrolowanym getrze (płytka pod wałkiem, zakresOchraniacza), nic nie wystaje
+  const nag: NogiZawodnika["nagolenniki"] = { ...och, rodzaj: och.model === "zKostka" ? "zKostka" : "standard", widoczne: false, wystajeCm: 0 };
   // P20b: opaska/taśma PODTRZYMUJE ochraniacz — leży na jego krawędzi (pod kolanem: górna krawędź płytki, nad kostką: dolna),
   // wysokość liczona z płytki (pozycjeOpasek), nie na sztywno
   const opaska = (rodzaj: "opaska" | "tasma", czesc: "gora" | "dol", kl: string): OpaskaGetra => ({ rodzaj, kolor: kolorOpaskiGetra(czesc, getry, getryDol), marka: rodzaj === "opaska" ? marka : null, rzep: rodzaj === "opaska",

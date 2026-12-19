@@ -23,8 +23,8 @@ export const POGODY_360: { id: Pogoda360; etykieta: string; temp: number }[] = [
 ];
 /** Ręczny wybór warstwy na ręce (auto = nawyk zawodnika z DNA i pogoda). */
 export type Rekaw360 = "auto" | "krotki" | "dlugi" | "termo";
-/** Getry: auto (zwyczaj z DNA) / wysoko (do kolana, nagolennik pod getrem) / opuszczone (zrolowane, ochraniacz wystaje spod wałka, taśma). */
-/** P21: „nadKolano” — aż pod spodenki, „doKolana” — normalnie, „opuszczone” — zrolowane (silnik: kompletMeczowy/getry wymuszonyWariant) */
+/** Getry: auto (zwyczaj z DNA) / wysoko (do kolana, nagolennik pod getrem) / opuszczone (zrolowane, ochraniacz cały pod wałkiem, jeden pas pod ochraniaczem). */
+/** P21: „nadKolano” — nad rzepką (kilka cm pod spodenkami), „doKolana” — tuż pod rzepką, „opuszczone” — zrolowane (silnik: kompletMeczowy/getry wymuszonyWariant) */
 export type Getry360 = "auto" | "nadKolano" | "doKolana" | "opuszczone";
 /** Indeks pola „Getry” edytora wyglądu (0 nawyk, 1 nad kolano, 2 do kolana, 3 opuszczone) → chip podglądu. */
 export const GETRY_360: Getry360[] = ["auto", "nadKolano", "doKolana", "opuszczone"];

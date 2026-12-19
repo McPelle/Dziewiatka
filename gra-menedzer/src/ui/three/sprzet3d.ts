@@ -15,14 +15,14 @@ import * as THREE from "three";
 import type { Rig } from "./pilkarzModel";
 import { wygladOsoby, wyborSprzetu } from "../../engine/wygladOsoby";
 import { koszulkaWpuszczona } from "../../engine/generatorUbioru";
-import { wariantGetrow } from "../../engine/kompletMeczowy/getry";
+import { wariantGetrow, WYSOKOSC_GETRA } from "../../engine/kompletMeczowy/getry";
 import { bieliznaWSkorze } from "./bielizna3d";
 import { cechyWygladu } from "../../engine/wygladDodatki";
 import { fryzuraMeczowa, getryNadKolanem, opaskaDopasowana, opaskaNaRamieGeo, pierscienNadgarstka, plasterNaNosie, tatuazNaklejka, tejpPalcow } from "./wyglad3d2110";
 import { teksturaNaklejki } from "./tatuaze3d"; // 2.1.10
 
 const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-/** Krawędź koszulki i pasa spodenek w modelu (m, poza spoczynkowa) — siatki „Koszulka” 1,009–1,629, „Spodenki” 0,774–1,009. */
+/** Krawędź koszulki i pasa spodenek w modelu (m, poza spoczynkowa) — siatki „Koszulka” 1,009–1,629, „Spodenki” 0,705–1,009 (2.1.11, krojStroju). */
 export const PAS_SPODENEK = 1.009;
 /** Wymiary efektów (m): opadnięcie koszulki na wierzchu, podniesienie pasa spodenek przy koszulce wpuszczonej. */
 export const OPAD_KOSZULKI = 0.075, PAS_W_GORE = 0.03;
@@ -44,8 +44,9 @@ export function koszulkaWpuszczonaGeo(p: THREE.Vector3) {
   const b = Math.max(0, 1 - Math.abs(p.y - 1.065) / 0.03), t = ss(1.05, PAS_SPODENEK, p.y), s = (1 + 0.03 * b) * (1 - 0.08 * t);
   if (s === 1) return; p.x *= s; p.z = 0.03 + (p.z - 0.03) * s;
 }
-/** Spodenki przy koszulce wpuszczonej: pas podniesiony o PAS_W_GORE i poszerzony o 6% — nachodzi na koszulkę. */
-export function pasSpodenekWyzej(p: THREE.Vector3) { const t = ss(0.97, PAS_SPODENEK, p.y); if (t <= 0) return; p.y += PAS_W_GORE * t; const s = 1 + 0.06 * t; p.x *= s; p.z = 0.017 + (p.z - 0.017) * s; }
+/** Spodenki przy koszulce wpuszczonej: pas podniesiony o PAS_W_GORE i poszerzony o POSZERZENIE_PASA — nachodzi na koszulkę (zwężoną o 8%). */
+export const POSZERZENIE_PASA = 0.03; // 2.1.11: 3% (było 6% — „bufiaste” biodra)
+export function pasSpodenekWyzej(p: THREE.Vector3) { const t = ss(0.97, PAS_SPODENEK, p.y); if (t <= 0) return; p.y += PAS_W_GORE * t; const s = 1 + POSZERZENIE_PASA * t; p.x *= s; p.z = 0.017 + (p.z - 0.017) * s; }
 /** Spodenki pod koszulką na wierzchu: pas zwężony o 9% i obniżony o 1 cm — chowa się pod opadającą koszulką (bez prześwitów). */
 export function pasSpodenekPodKoszulka(p: THREE.Vector3) { const t = ss(0.93, PAS_SPODENEK, p.y); if (t <= 0) return; p.y -= 0.01 * t; const s = 1 - 0.09 * t; p.x *= s; p.z = 0.017 + (p.z - 0.017) * s; }
 
@@ -224,7 +225,9 @@ export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpu
   if (w.opaskaRamie && !o.projekt && o.rola !== "bramkarz") opaskaNaRamieGeo(rig, w.opaskaRamie === "czarna" ? "#141414" : (o.dodatek && o.koszulka && o.dodatek.toLowerCase() !== o.koszulka.toLowerCase() ? o.dodatek : "#f4f4f4"), lekka);
   // getry nad kolano z wyboru (sceny bez pełnego ubioru meczowego; z ubiorem robi to warstwyPoUtworzeniu tym samym silnikiem)
   const g = wariantGetrow(id, o.dna, { temp: 15 }, o.rola === "bramkarz", o.wiek);
-  if (g.wariant === "nadKolano") { rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = 0.49; U.uGetDo.value = g.gora; } }); getryNadKolanem(rig, o.getry, g.gora, lekka); }
+  // 2.1.11: do kolana — kolor getra na skórze tuż pod rzepkę (nad siatką getra 0,506 m); nad kolano — także rękaw getra (geometria, WebGPU)
+  if (g.wariant !== "zrolowane" && g.gora > WYSOKOSC_GETRA.siatka + 0.001) rig.korzen.traverse((x) => { const sm = x as THREE.Mesh; if (sm.isMesh && sm.userData.czesc === "Skora") { const U = bieliznaWSkorze(sm.material as THREE.Material); U.uGetK.value.set(o.getry); U.uGetOd.value = 0.49; U.uGetDo.value = g.gora; } });
+  if (g.wariant === "nadKolano") getryNadKolanem(rig, o.getry, g.gora, lekka);
   // tatuaż w miejscu z kreatora (ramię / łydka / szyja) — naklejka na siatce; łydka tylko przy zrolowanym getrze (odsłonięta skóra)
   if (c.tatuazMiejsce) tatuazNaklejka(rig, c.tatuazMiejsce, teksturaNaklejki(c.tatuazMotyw, o.dna, c.tatuazWielkosc, c.tatuazMiejsce !== "szyja"), c.tatuazWielkosc, lekka, g.wariant === "zrolowane" ? g.gora : null);
   return { wpuszczona: wp, tejpy: tj, opaska: op, fryzura: fm, plaster: c.plasterNos, tatuaz: c.tatuazMiejsce } as ReturnType<typeof nalozSprzetOsoby>;

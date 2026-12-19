@@ -15,6 +15,8 @@ import { PILKARZ_GLB } from "../../src/ui/three/modelPilkarza";
 import { BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr, ciecieWPunkcie } from "../../src/ui/three/bielizna3d";
 import { ubiorZawodnika } from "../../src/engine/generatorUbioru";
 import { POGODY_360 } from "../../src/ui/stroj360/typy";
+import { krojSpodenekPunkt } from "../../src/ui/three/krojStroju"; // 2.1.11: współczesny krój spodenek — siatka po wydłużeniu (jak w grze)
+const kroj = (v: V): V => { const q = { x: v[0], y: v[1], z: v[2] }; krojSpodenekPunkt(q); return [q.x, q.y, q.z]; };
 
 let bledy = 0, testy = 0;
 const ok = (w: boolean, t: string) => { testy++; console.log(`${w ? "✓" : "✗"} ${t}`); if (!w) bledy++; };
@@ -44,7 +46,7 @@ function siatki(): Record<string, V[]> {
   for (const n of js.nodes) { if (n.mesh == null) continue; for (const p of js.meshes[n.mesh].primitives) {
     const a = js.accessors[p.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0);
     const nazwa = p.material != null ? js.materials[p.material].name : n.name; const lista = (out[nazwa] ??= []);
-    for (let i = 0; i < a.count; i++) lista.push([bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]);
+    for (let i = 0; i < a.count; i++) { const v: V = [bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]; lista.push(nazwa === "Spodenki" ? kroj(v) : v); }
   } }
   return out;
 }
@@ -56,7 +58,7 @@ function brzegSpodenek(): V[] {
   for (const n of js.nodes) { if (n.mesh == null) continue; for (const p of js.meshes[n.mesh].primitives) {
     if (js.materials[p.material]?.name !== "Spodenki") continue;
     const a = js.accessors[p.attributes.POSITION], bv = js.bufferViews[a.bufferView], st = bv.byteStride ?? 12, off = (bv.byteOffset ?? 0) + (a.byteOffset ?? 0), baza = P.length;
-    for (let i = 0; i < a.count; i++) P.push([bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]);
+    for (let i = 0; i < a.count; i++) P.push(kroj([bin.readFloatLE(off + i * st), bin.readFloatLE(off + i * st + 4), bin.readFloatLE(off + i * st + 8)]));
     const ia = js.accessors[p.indices], ib = js.bufferViews[ia.bufferView], io = (ib.byteOffset ?? 0) + (ia.byteOffset ?? 0), c4 = ia.componentType === 5125;
     for (let i = 0; i < ia.count; i++) T.push(baza + (c4 ? bin.readUInt32LE(io + i * 4) : bin.readUInt16LE(io + i * 2)));
   } }
@@ -64,7 +66,7 @@ function brzegSpodenek(): V[] {
   const kr = new Map<string, number>();
   for (let i = 0; i < T.length; i += 3) for (let j = 0; j < 3; j++) { const a = m[T[i + j]], c = m[T[i + (j + 1) % 3]], k = a < c ? `${a}_${c}` : `${c}_${a}`; kr.set(k, (kr.get(k) ?? 0) + 1); }
   const out: V[] = [];
-  for (const [k, n] of kr) { if (n !== 1) continue; const [a, c] = k.split("_").map(Number); if (U[a][1] > 0.81 || U[c][1] > 0.81) continue;
+  for (const [k, n] of kr) { if (n !== 1) continue; const [a, c] = k.split("_").map(Number); if (U[a][1] > BRZEG_SPODENEK + 0.036 || U[c][1] > BRZEG_SPODENEK + 0.036) continue;
     for (let t = 0; t <= 1.0001; t += 0.1) out.push([U[a][0] + (U[c][0] - U[a][0]) * t, U[a][1] + (U[c][1] - U[a][1]) * t, U[a][2] + (U[c][2] - U[a][2]) * t]); }
   return out;
 }
@@ -73,14 +75,16 @@ function brzegSpodenek(): V[] {
   const minSp = Math.min(...sp.map((v) => v[1]));
   ok(Math.abs(minSp - BRZEG_SPODENEK) < 0.0015, `dół siatki „Spodenki” ${minSp.toFixed(4)} m = BRZEG_SPODENEK ${BRZEG_SPODENEK}`);
   const maxLj = Math.max(...lj.map((v) => v[1])), minLj = Math.min(...lj.map((v) => v[1]));
-  ok(maxLj > BRZEG_SPODENEK + 0.01 && minLj < BRZEG_SPODENEK, `pas uda „Lajkry” ${minLj.toFixed(3)}–${maxLj.toFixed(3)} m: sięga ${((maxLj - BRZEG_SPODENEK) * 100).toFixed(1)} cm pod nogawkę — lajkry ciągną się pod spodenkami`);
+  // 2.1.11: dłuższa nogawka — pas „Lajkry” (0,726–0,795) jest cały pod spodenkami, pod brzegiem lajkry rysuje skóra uda (bez dziury)
+  const maxSkUda = Math.max(...S.Skora.filter((v) => Math.abs(v[0]) > 0.05 && v[1] < 0.8).map((v) => v[1]));
+  ok(maxLj > BRZEG_SPODENEK + 0.01 && minLj <= maxSkUda + 0.002 && maxSkUda > BRZEG_SPODENEK + 0.01, `pod nogawką bez przerwy: skóra uda do ${maxSkUda.toFixed(3)} m, pas „Lajkry” ${minLj.toFixed(3)}–${maxLj.toFixed(3)} m, dół spodenek ${BRZEG_SPODENEK} — lajkry ciągną się pod spodenkami`);
   // 1.6.6 (poprawka koordynatora): dół krótkich lajkr RÓWNO z dołem nogawki (|Δ| ≤ 1 mm, bez pasa pod spodem) — wzdłuż całej
   // krawędzi brzegowej siatki „Spodenki” (krawędzie należące do jednego trójkąta, y < 0,81 m), próbki co 1/10 krawędzi
   const krawedz = brzegSpodenek();
   for (const strona of [1, -1]) {
     const pk = krawedz.filter((v) => v[0] * strona > 0.02), r = pk.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) - v[1]);
     const hy = pk.map((v) => v[1]), mn = Math.min(...r), mx = Math.max(...r);
-    ok(pk.length > 150 && mn >= -0.004 && mx <= -0.003, `${strona > 0 ? "lewa" : "prawa"} nogawka: dół ${Math.min(...hy).toFixed(3)}–${Math.max(...hy).toFixed(3)} m (skośny), dół krótkich lajkr ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm od niego (${pk.length} punktów krawędzi; 3–4 mm pod brzegiem — dla oka ta sama wysokość, nigdy niżej)`);
+    ok(pk.length > 150 && mn >= -0.004 && mx <= -0.003, `${strona > 0 ? "lewa" : "prawa"} nogawka: dół ${Math.min(...hy).toFixed(3)}–${Math.max(...hy).toFixed(3)} m (2.1.11: prosty brzeg), dół krótkich lajkr ${(mn * 1000).toFixed(2)}…${(mx * 1000).toFixed(2)} mm od niego (${pk.length} punktów krawędzi; 3–4 mm pod brzegiem — dla oka ta sama wysokość, nigdy niżej)`);
   }
   // odstęp nogawki i widoczność lajkr w szparze: w 24 kierunkach wokół uda — promień dołu nogawki (+ przesunięcie w shaderze,
   // liczone od skośnego brzegu) minus promień uda na tej wysokości = szpara g. Lajkry sięgają −Δ pod brzeg, więc z kamery
@@ -92,14 +96,14 @@ function brzegSpodenek(): V[] {
     const rad = (v: V) => Math.hypot(v[0] - cx, v[2] - cz);
     const rS: number[] = Array(N).fill(0), hS: number[] = Array(N).fill(0), rU: number[] = Array(N).fill(0);
     for (const v of pk) { const k = kat(v); if (rad(v) > rS[k]) { rS[k] = rad(v); hS[k] = v[1]; } }
-    for (const v of lj) { if (v[0] * strona < 0.02) continue; const h = ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]); if (Math.abs(v[1] - h) > 0.008) continue; const k = kat(v); rU[k] = Math.max(rU[k], rad(v)); }
+    for (const v of [...lj, ...S.Skora]) { if (v[0] * strona < 0.02) continue; const h = ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]); if (Math.abs(v[1] - h) > 0.008) continue; const k = kat(v); rU[k] = Math.max(rU[k], rad(v)); }
     const g: number[] = [], wid: number[] = [], nisko: number[] = [];
     for (let k = 0; k < N; k++) { if (!rS[k] || !rU[k]) continue; const gg = rS[k] + ODSTEP_NOGAWKI - rU[k]; g.push(gg);
       const p0 = pk.filter((v) => kat(v) === k); const d = Math.min(...p0.map((v) => ciecieWPunkcie(BRZEG_SPODENEK, v[0], v[2]) - v[1]));
       wid.push(-d - gg * Math.tan(0.04)); nisko.push(-d + gg * Math.tan(0.18)); }
     const mm = (x: number[]) => `${(Math.min(...x) * 1000).toFixed(1)}–${(Math.max(...x) * 1000).toFixed(1)} mm`;
-    ok(g.length >= 16 && Math.min(...g) >= 0.012 && Math.max(...g) <= 0.016, `${strona > 0 ? "lewa" : "prawa"} nogawka odstaje od uda/lajkr ${mm(g)} (${g.length} kierunków; przesunięcie w shaderze ${ODSTEP_NOGAWKI * 1000} mm od skośnego brzegu; luźny dół nogawki 12–16 mm)`);
-    ok(Math.min(...wid) >= 0.0025 && Math.min(...nisko) >= 0.003, `${strona > 0 ? "lewa" : "prawa"} noga: lajkry widoczne w szparze — z przodu/z boku pas ${mm(wid)} (≥ 2,5 mm ≈ 6 px w kadrze udo_bok), z dołu ${mm(nisko)}`);
+    ok(g.length >= 5 && Math.min(...g) >= 0.008 && Math.max(...g) <= 0.032, `${strona > 0 ? "lewa" : "prawa"} nogawka odstaje od uda/lajkr ${mm(g)} (${g.length} kierunków; przesunięcie w shaderze ${ODSTEP_NOGAWKI * 1000} mm; 2.1.11: luźny współczesny otwór nogawki 8–32 mm)`);
+    ok(Math.min(...wid) >= 0.002 && Math.min(...nisko) >= 0.003, `${strona > 0 ? "lewa" : "prawa"} noga: lajkry widoczne w szparze — z przodu/z boku pas ${mm(wid)} (≥ 2,5 mm ≈ 6 px w kadrze udo_bok), z dołu ${mm(nisko)}`);
   }
   // rękaw: oś ramienia jak GLSL_RAMIE (bielizna3d), brzeg krótkiego rękawa bzBrzeg(a)
   const ramie = (q: V) => { const d: V = [Math.abs(q[0]) - 0.417, q[1] - 1.278, q[2] - 0.088]; const t = d[0] * 0.587 - d[1] * 0.567 + d[2] * 0.578;

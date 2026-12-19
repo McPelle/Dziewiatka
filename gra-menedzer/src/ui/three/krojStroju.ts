@@ -1,0 +1,68 @@
+// Krój stroju meczowego na modelu piłkarza (łatka 2.1.11, zgłoszenie gracza: „spodenki za krótkie — jak z lat 80.”).
+// JEDNO miejsce, w którym siatka spodenek z modelu (PILKARZ_GLB) dostaje współczesną długość: wołane zaraz po wczytaniu modelu
+// w obu ładowaniach (pilkarzModel.ladujModelPilkarza — mecz 3D, okno 360°, szatnia, kreator, sceny, zdjęcie drużyny — oraz
+// stroj3d — miniatury strojów), więc każda scena, WebGL i WebGPU, pełna i lekka jakość, rysuje TĘ SAMĄ geometrię. Budowa ciała
+// (junior, szczupły, masywny, bramkarz) skaluje kości — spodenki są skinowane do tych samych kości, więc proporcja zostaje.
+//
+// Współczesne spodenki meczowe (UEFA/FIFA, Ekstraklasa — komplety producentów 2020+): dół nogawki ok. dłoń nad kolanem (~1/3 uda
+// nad rzepką, zakryte ok. 2/3 uda), prosty brzeg, nieco luźniejszy otwór nogawki. Siatka z Blendera miała dół 0,774–0,794 m
+// (skośny, połowa uda — krój z lat 80.). Tu: nogawka wydłużona wzdłuż osi uda (biodro → kolano), brzeg PROSTY na wysokości
+// KROJ_SPODENEK.brzeg, otwór poszerzony o kilka mm; pas, krok i nadruki na górze nogawki (numer, logo) bez zmian (UV zostają —
+// rozciąga się tylko gładki pas tkaniny między 0,80 a 0,92 m).
+// IFAB Przepis 4: spodenki obowiązkowe; spodenki termoaktywne/lajkry w kolorze spodenek (albo ich dołu) — bielizna3d (krótkie
+// lajkry kończą się z brzegiem nogawki, długie — legginsy do kostki pod skarpetą).
+import type * as THREE from "three";
+
+/** Dół nogawki w siatce z modelu (przed 2.1.11): szereg Fouriera (4 harmoniczne) po kącie wokół osi uda — skośny 0,774–0,794 m. */
+export const BRZEG_NOGAWKI_SIATKI = {
+  lewa: { cx: 0.12534, cz: 0.02963, k: [0.784069, 0.00765, 0.006626, -0.000608, 0.000172, -0.000063, 0.000099, 0.000011, -0.000052] },
+  prawa: { cx: 0.12685, cz: 0.02687, k: [0.78397, 0.007615, 0.006549, -0.0007, 0.000177, -0.000144, 0.000183, -0.000024, -0.000205] },
+} as const;
+/** Wysokość dołu nogawki siatki z modelu nad punktem (x, z) — przed wydłużeniem. */
+export function brzegNogawkiSiatki(x: number, z: number): number {
+  const n = x > 0 ? BRZEG_NOGAWKI_SIATKI.lewa : BRZEG_NOGAWKI_SIATKI.prawa, t = Math.atan2(z - n.cz, Math.abs(x) - n.cx);
+  let y = n.k[0]; for (let h = 1; h <= 4; h++) y += n.k[2 * h - 1] * Math.cos(h * t) + n.k[2 * h] * Math.sin(h * t);
+  return y;
+}
+
+/** Szkielet modelu w pozie spoczynkowej (m): staw biodrowy i kolanowy lewej nogi (prawa — lustro x). */
+export const BIODRO = { x: 0.115, y: 1.023, z: -0.007 }, KOLANO = { x: 0.157, y: 0.544, z: 0.029 };
+/** Długość uda (biodro → kolano) w modelu (m). */
+export const DLUGOSC_UDA = BIODRO.y - KOLANO.y;
+/** Krój spodenek: prosty brzeg nogawki (m), górna granica wydłużenia (pas/krok bez zmian), poszerzenie otworu nogawki (m). */
+export const KROJ_SPODENEK = { brzeg: 0.705, pas: 0.92, poszerzenie: 0.003 } as const;
+/** Zakrycie uda przez spodenki (0..1, od stawu biodrowego) — współczesny krój ≈ 2/3 (parytet: 0,6–0,72). */
+export const ZAKRYCIE_UDA = (BIODRO.y - KROJ_SPODENEK.brzeg) / DLUGOSC_UDA;
+
+const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// kierunek osi uda na 1 m spadku (lewa noga; prawa — lustro x)
+const OS_X = (KOLANO.x - BIODRO.x) / DLUGOSC_UDA, OS_Z = (KOLANO.z - BIODRO.z) / DLUGOSC_UDA;
+
+/** Wierzchołek siatki „Spodenki” (poza spoczynkowa, m) po wydłużeniu nogawki — czysta funkcja (ta sama w grze i w testach). */
+export function krojSpodenekPunkt(p: { x: number; y: number; z: number }): void {
+  if (p.y >= KROJ_SPODENEK.pas) return;
+  const b = brzegNogawkiSiatki(p.x, p.z), y0 = p.y;
+  const dy = (b - KROJ_SPODENEK.brzeg) * (1 - ss(b + 0.015, KROJ_SPODENEK.pas, y0)); // pełne zejście przy brzegu, zero przy kroku
+  const s = Math.max(-1, Math.min(1, p.x / 0.03)); // krok (x ≈ 0): bez rozrywania szwu między nogawkami
+  p.x += s * dy * OS_X; p.z += dy * OS_Z; p.y -= dy; // wzdłuż osi uda — nogawka idzie za udem, nie pionowo
+  const wr = 1 - ss(b, b + 0.08, y0);
+  if (wr > 0 && Math.abs(p.x) > 0.02) {
+    const zn = p.x > 0 ? 1 : -1, t = (BIODRO.y - p.y) / DLUGOSC_UDA, cx = zn * (BIODRO.x + (KOLANO.x - BIODRO.x) * t), cz = BIODRO.z + (KOLANO.z - BIODRO.z) * t;
+    const dx = p.x - cx, dz = p.z - cz, r = Math.hypot(dx, dz);
+    if (r > 1e-4) { const k = (r + KROJ_SPODENEK.poszerzenie * wr) / r; p.x = cx + dx * k; p.z = cz + dz * k; }
+  }
+}
+
+/** Nakłada krój na wczytany model (raz na geometrię — klony postaci współdzielą siatkę). Wołać zaraz po GLTFLoader.parse. */
+export function dopasujKrojStroju(scena: THREE.Object3D): void {
+  scena.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    if (mats[0]?.name !== "Spodenki" || m.geometry.userData.kroj2111) return;
+    const pa = m.geometry.getAttribute("position") as THREE.BufferAttribute, v = { x: 0, y: 0, z: 0 };
+    for (let i = 0; i < pa.count; i++) { v.x = pa.getX(i); v.y = pa.getY(i); v.z = pa.getZ(i); krojSpodenekPunkt(v); pa.setXYZ(i, v.x, v.y, v.z); }
+    pa.needsUpdate = true; m.geometry.computeBoundingBox(); // normalne z modelu (przesunięcie prawie sztywne — bez szwów UV)
+     m.geometry.computeBoundingSphere();
+    m.geometry.userData.kroj2111 = true;
+  });
+}

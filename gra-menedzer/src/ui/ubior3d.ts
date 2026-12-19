@@ -15,7 +15,7 @@ import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
 import { bieliznaWSkorze, ciecieLajkr } from "./three/bielizna3d";
 import { GLSL_WYPUKLOSC, zageszczonyGetr, geometriaOpasek, type PasOpaski } from "./three/opaski3d";
-import { zakresOchraniacza, pozycjeOpasek, nogiZawodnika } from "../engine/kompletMeczowy/getry";
+import { zakresOchraniacza, pozycjeOpasek, nogiZawodnika, WYSOKOSC_GETRA } from "../engine/kompletMeczowy/getry";
 import { oznaczTSL } from "./three/renderer/zgodnosc";
 import { teksturaNapisuMarki, PROMIEN_LYDKI_KOLANO, PROMIEN_LYDKI_KOSTKA, PROPORCJA_NAPISU_MARKI } from "./three/teksturaLogo";
 import { POGODY_360, type Getry360, type Pogoda360, type Rekaw360 } from "./stroj360/typy";
@@ -75,7 +75,7 @@ export interface OpcjeSedziego { dlugiRekaw: boolean; termo?: string; termoGolf?
 
 /** Ubiór do podglądu: generator ubioru (nawyk zawodnika z DNA + temperatura wybranej pogody) i ręczne nadpisania z chipów.
  *  Twarde zasady (IFAB 4, UEFA 42): termo w kolorze rękawa i NIGDY pod długim rękawem, lajkry w kolorze spodenek, taśma i skarpeta
- *  w kolorze getra, ochraniacze pod getrem (zrolowany getr: płytka wystaje nad wałek — kolor, obrys, pasek/rękaw). */
+ *  w kolorze getra, ochraniacze pod getrem (2.1.11: także przy zrolowanym getrze — płytka cała pod wałkiem). */
 export function ubiorPodgladu(k: { pogoda?: Pogoda360; zawodnik?: Zawodnik; osoba?: string; poziom?: number; rekaw?: Rekaw360; getry?: Getry360 }, p: ProjektStroju): Ubior {
   const br = !!p.bramkarz, temp = POGODY_360.find((x) => x.id === k.pogoda)?.temp ?? 18;
   const st: StrojUbioru = { koszulka: p.baza, dodatek: p.dodatek, wzor: p.wzor, spodenki: p.spodenki, getry: p.getry, rekaw: kolorRekawaProjektu(p), producent: p.sponsorzy?.producent }; // 1.6.3: marka odzieży = producent stroju
@@ -155,7 +155,8 @@ export function zdejmijWierzch(rig: Rig | undefined) {
 // (1) nad kolano — pas skóry 0,50…góra w kolorze getra (shader skóry, ten sam program co lajkry);
 // (2) zarys nagolennika POD getrem: wybrzuszenie z przodu goleni (bump z pochodnych ekranowych — zero tekstur, kilka instrukcji;
 //     na słabej jakości — materiał Lambert — tylko jaśniejsza, napięta dzianina i cień krawędzi, bez liczenia normalnych);
-// (3) zrolowane — wałek zrolowanego getra, pod nim pasek taśmy w kolorze getra, a nad wałkiem wystaje ochraniacz normalnej
+// (3) zrolowane — wałek zrolowanego getra w kolorze getra; 2.1.11: płytka CAŁA pod wałkiem (krawedz = null — gałąź „ochraniacz nad
+//     wałkiem” poniżej zostaje tylko dla zgodności shaderów, silnik już jej nie włącza). Dawniej: nad wałkiem wystawał ochraniacz normalnej
 //     wielkości (łatka 1.4, kompletMeczowy/ochraniacze.ts): płytka z przodu goleni w swoim kolorze, z zaokrąglonymi narożnikami,
 //     ciemnym obrysem i nadrukiem (paski, pas, numer, flaga, wzór), pasek/rzep dookoła łydki albo rękaw kompresyjny;
 // (4) taśma pod kolanem / przy kostce w kolorze getra (lekko ciemniejsza i błyszcząca — jak taśma na tkaninie).
@@ -330,7 +331,7 @@ function getryKompletu(rig: Rig, ub: Ubior) {
   rig.korzen.traverse((o) => {
     const sm = o as THREE.Mesh; if (!sm.isMesh) return;
     const cz = sm.userData.czesc as string | undefined;
-    if (cz === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); if (n.getry.wariant === "nadKolano") { U.uGetK.value.copy(kolor); U.uGetOd.value = 0.49; U.uGetDo.value = n.getry.gora; } else { U.uGetOd.value = 9; U.uGetDo.value = 9; } }
+    if (cz === "Skora") { const U = lajkryWSkorze(sm.material as THREE.Material); if (n.getry.wariant !== "zrolowane" && n.getry.gora > WYSOKOSC_GETRA.siatka + 0.001) { U.uGetK.value.copy(kolor); U.uGetOd.value = 0.49; U.uGetDo.value = n.getry.gora; } /* 2.1.11: do kolana (tuż pod rzepką) i nad kolano — nad siatką getra */ else { U.uGetOd.value = 9; U.uGetDo.value = 9; } }
     if (cz !== "Getry") return;
     const U = getryWMaterial(sm.material as THREE.Material);
     const prog = (rig as { styl?: { getry?: number } }).styl?.getry ?? 9; // próg getra opuszczonego w modelu (DNA) — ten sam co w pilkarzModel

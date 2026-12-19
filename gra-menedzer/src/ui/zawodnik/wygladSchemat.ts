@@ -126,7 +126,7 @@ export const POLA_WYGLADU: PoleWygladu[] = [
   { id: "podeszwa", zak: "sprzet", sek: "Korki", et: "Podeszwa", opcje: ["wg nawierzchni i pogody", "lanki (FG)", "wkręty (SG)", "turfy (TF)"], opis: "Wkręty tylko na naturalnej trawie; gdy wybór nie pasuje do boiska (np. turfy w błocie), zakładasz parę dobraną do warunków." },
   { id: "cholewka", zak: "sprzet", sek: "Korki", et: "Cholewka", opcje: ["z modelu", "z kołnierzem (skarpetą)", "bez kołnierza"] },
   { id: "korkiKolor", zak: "sprzet", sek: "Korki", et: "Kolorystyka korków", opcje: ["z nawyku", "klasyczna czarna", "biała", "jaskrawa", "w barwach klubu"], opis: "Marka zostaje z kontraktu — zmieniasz tylko kolorystykę modelu." },
-  { id: "getry", zak: "sprzet", sek: "Strój", et: "Getry", opcje: ["z nawyku", "nad kolano (aż pod spodenki)", "do kolana (normalnie)", "opuszczone"], opis: "Opuszczone: ochraniacz wystaje nad getr — sędzia może zwrócić uwagę." },
+  { id: "getry", zak: "sprzet", sek: "Strój", et: "Getry", opcje: ["z nawyku", "nad kolano (nad rzepką)", "do kolana (tuż pod rzepką)", "opuszczone"], opis: "Opuszczone: mały ochraniacz cały pod zrolowanym getrem — przepisy każą go zakryć." },
   { id: "rekaw", zak: "sprzet", sek: "Strój", et: "Rękaw", opcje: ["z nawyku i pogody", "krótki zawsze", "długi", "termo pod krótkim"] },
   { id: "rekawiczki", zak: "sprzet", sek: "Strój", et: "Rękawiczki", opcje: ["z nawyku (w chłodzie)", "nigdy", "od jesieni"] },
   { id: "rekawiceKolor", zak: "sprzet", sek: "Strój", et: "Rękawice bramkarskie", opcje: ["z nawyku", "jaskrawe", "czarne", "białe", "w barwach klubu"], tylkoBramkarz: true, opis: "Kolor rękawic musi odróżniać się od rękawów koszulki — w razie kolizji dobierany jest najbliższy dozwolony." },

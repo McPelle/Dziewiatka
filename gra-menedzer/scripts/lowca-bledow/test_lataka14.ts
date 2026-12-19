@@ -100,7 +100,7 @@ if (Math.min(...udz) !== 1 || zleKol || !kolWolne) bledy++; void rozrzut; void p
       if (!och || !och.model) bl.push("brak ochraniaczy");
       if (och.wysokoscCm < a || och.wysokoscCm > b || och.wysokoscCm < 8.5 || och.wysokoscCm > 20.5) bl.push(`wysokość ${och.wysokoscCm} cm poza normą ${och.rozmiar}`);
       if (Math.abs(R.indexOf(och.rozmiar) - R.indexOf(rozmiarDlaWzrostu(och.wzrost))) > 1) bl.push(`rozmiar ${och.rozmiar} przy wzroście ${och.wzrost}`);
-      if ((och.wystajeCm > 0) !== (nogi.getry.wariant === "zrolowane") || och.wystajeCm > 7.5) bl.push(`wystaje ${och.wystajeCm} przy ${nogi.getry.wariant}`);
+      if (och.wystajeCm !== 0 || och.widoczne) bl.push(`ochraniacz wystaje ${och.wystajeCm} cm przy ${nogi.getry.wariant} (2.1.11: zawsze cały pod getrem)`);
       if (JSON.stringify(nogi.nagolenniki) !== JSON.stringify(nogi2.nagolenniki)) bl.push("niedeterministyczne");
       if (ZRODLO.test(och.opis)) bl.push("źródło w opisie");
       if (bl.length) { zle++; if (przyklad.length < 5) przyklad.push(`${o.id}: ${bl.join("; ")}`); }

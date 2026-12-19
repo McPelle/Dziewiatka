@@ -14,13 +14,13 @@ export function kontrolaOchraniaczy(druzyna: { id: string; nazwisko?: string; dn
   const dzieci = lista.length > 0 && lista.filter((z) => (z.wiek ?? 25) <= 12).length > lista.length / 2;
   const x = (c: string) => h32(`${o.klucz}|och|${c}`);
   if (dzieci) out.push({ kto: "sedzia", kod: "dzieci", tekst: "Przed meczem sędzia (u najmłodszych często trener prowadzący) sprawdza każdemu dziecku ochraniacze i zawiązane sznurówki — bez ochraniaczy nikt nie wejdzie na boisko." });
-  // ochraniacz wystaje spod opuszczonej getry — uwaga, zawodnik podciąga getrę (bez kary)
-  const wyst = lista.filter((z) => z.nogi.nagolenniki.wystajeCm > 0);
+  // zrolowany getr — sędzia sprawdza, czy ochraniacz jest zakryty (2.1.11: zawsze jest — płytka pod wałkiem, nic nie wystaje)
+  const wyst = lista.filter((z) => z.nogi.getry.wariant === "zrolowane");
   if (wyst.length && x("wyst") % 3 === 0) {
     const z = wyst[x("wystKto") % wyst.length];
     out.push({ kto: "sedzia", kod: "wystaje", zawodnikId: z.id, tekst: dzieci
       ? `${nz(z)} ma getry zsunięte do kostek — sędzia prosi, żeby je podciągnąć na ochraniacze. Trener poprawia jeszcze w przerwie.`
-      : `Sędzia przy kontroli zwraca uwagę: ${nz(z)} ma ochraniacz wystający ${z.nogi.nagolenniki.wystajeCm.toString().replace(".", ",")} cm spod opuszczonej getry — przepisy każą go zakryć. Podciąga getrę, sędzia przepuszcza bez konsekwencji.` });
+      : `Sędzia przy kontroli zagląda pod zrolowany getr: ${nz(z)} ma mały ochraniacz cały pod dzianiną — przepisy każą go zakryć, więc przepuszcza bez uwag.` });
   }
   // brak ochraniaczy (zapomniał) — częściej w niższych ligach i u dzieci; zapasowa para z torby kierownika
   if (lista.length && x("brak") % (dzieci ? 8 : p >= 6 ? 14 : p >= 3 ? 30 : 60) === 0) {

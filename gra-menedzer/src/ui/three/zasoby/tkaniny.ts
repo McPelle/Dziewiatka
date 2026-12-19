@@ -63,7 +63,7 @@ export function nalozTkanine(m: THREE.Material, rodzaj: RodzajTkaniny, o: OpcjeT
   const stan: StanTkaniny = { napis, napisOn, brud: { value: 0 }, bloto: { value: 0 }, mokro: { value: 0 } };
   ud.tkanina = stan;
   const brudTex = tekstura("brud", TK_BRUD, 1);
-  const sila = { value: (o.faldy ?? 1) * (rodzaj === "getry" ? 0.35 : 1) };
+  const sila = { value: (o.faldy ?? 1) * (rodzaj === "getry" ? 0.35 : rodzaj === "spodenki" ? 0.55 : 1) }; // 2.1.11: spodenki gładsze (nie „pomięta satyna”)
   const kosz = rodzaj === "koszulka" ? 1 : 0, spod = rodzaj === "spodenki" ? 1 : 0;
   dodatekTSL(m); // P16: w WebGPU bez fałd, szwów i nadruku tkaniny
   const poprz = m.onBeforeCompile.bind(m), poprzKlucz = m.customProgramCacheKey.bind(m);
@@ -112,6 +112,7 @@ float tkBl = 0.0;
 roughnessFactor = mix(roughnessFactor, 0.38 + 0.4 * (1.0 - texture2D(roughnessMap, vRoughnessMapUv).b), tkNadr);
 #endif
 roughnessFactor = min(1.0, roughnessFactor + tkSzew * 0.08);
+if (${spod}.0 > 0.5) roughnessFactor = max(roughnessFactor, 0.72); // 2.1.11: matowy poliester meczowy spodenek (bez satynowego połysku)
 roughnessFactor *= mix(1.0, 0.58, uTkMokro); // mokry poliester lśni
 roughnessFactor = mix(roughnessFactor, mix(0.9, 0.35, uTkMokro), tkBl); // błoto: matowe suche, lśniące mokre`)
       // normalne: nadruk przykrywa splot; fałdy rzutowane z przodu/boku modelu (ciągłe UV — bez szwu rzutu)
