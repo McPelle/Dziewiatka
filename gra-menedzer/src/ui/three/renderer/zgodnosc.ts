@@ -21,7 +21,7 @@ const PUSTY_OBC = THREE.Material.prototype.onBeforeCompile;
 const maWlasnyShader = (m: THREE.Material) => typeof m.onBeforeCompile === "function" && m.onBeforeCompile !== PUSTY_OBC;
 
 /** Rodzaje z portem TSL w portyTSL.ts (do oceny zgodności bez ładowania three/webgpu — trzymać w zgodzie z rejestrem PORTY). */
-export const PORTY_ZNANE = new Set<string>(["niebo", "twarz", "skora", "mankiet", "stroj", "getry", "skarpety", "buty", "tkanina", "opaska"]);
+export const PORTY_ZNANE = new Set<string>(["niebo", "twarz", "skora", "mankiet", "stroj", "getry", "skarpety", "buty", "tkanina", "opaskaGlowy", "opaska"]);
 
 // ——— P16: porty postaci (portyPostaci.ts). Materiał postaci niesie rodzaj portu w `userData.tsl` (napis — przeżywa clone()),
 // a dane (te same obiekty uniformów co w GLSL) w słabej mapie obok materiału. Klon bez danych dostaje sam materiał węzłowy.

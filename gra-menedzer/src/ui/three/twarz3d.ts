@@ -7,6 +7,8 @@ import * as THREE from "three";
 import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
 import { jestStylemKart, kartyWlosow, siatkaOpaskiGlowy, type KartyWlosow } from "./wlosy/karty"; // fryzury: karty włosów generowane na skórze głowy (v14)
 import { atlasWlosow } from "./wlosy/tekstura";
+import { teksturaNapisuMarki, logaGotowe, PROPORCJA_NAPISU_MARKI } from "./teksturaLogo";
+import { oznaczTSL } from "./renderer/zgodnosc"; // 2.1.14: logo marki butów na opasce na włosy
 import { kluczPortretu, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { TK_KOSZULKA_N } from "./zasoby/tkaninyDane";
 import { KOLNIERZ3D_GLSL, parametryKolnierza3d, UNIFORMY_KOLNIERZA_GLSL } from "./kolnierz3d";
@@ -769,6 +771,7 @@ function kadr(o: OsobaTwarzy, bezStrojuOk = false, widok?: WidokGlowy): Kadr | n
     for (let i = 0; i < op.nV; i++) { const k = op.sk[i] * 3; for (let j = 0; j < 3; j++) op.pos[i * 3 + j] = P[k + j] + (op.base[i * 3 + j] - B[k + j]); }
     (op.mesh.geometry.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true; op.mesh.geometry.computeVertexNormals();
     (op.mesh.material as THREE.MeshStandardMaterial).color.setRGB(p.kolorOpaski[0], p.kolorOpaski[1], p.kolorOpaski[2], THREE.SRGBColorSpace); op.mesh.visible = true;
+    ustawLogoOpaskiGlowy(op.mesh.material as THREE.Material, p.markaOpaski); // 2.1.14: logo marki butów z umowy osobistej
   }
   // fryzura 3D (karty włosów z alfą) — podąża za morfami głowy przez najbliższy wierzchołek skóry
   for (const f of s.fryzury.values()) f.mesh.visible = false;
@@ -832,7 +835,7 @@ export function ustawKamerePortretu(k: THREE.PerspectiveCamera, obrot: number, b
 }
 /** Łatka 1.17.1: render głowy pod zadanym kątem (podgląd obrotowy skanera twarzy, tester dopasowania). Bez kolejki i pamięci. */
 export async function glowa3dWidok(o: OsobaTwarzy, widok: WidokGlowy): Promise<string | null> {
-  await laduj(); await ladujFryzury(); await przygotujStroj(o); await poKolejce();
+  await laduj(); await ladujFryzury(); await przygotujStroj(o); await przygotujLogoOpaski(o); await poKolejce();
   return renderuj(norm(o), true, widok);
 }
 
@@ -896,11 +899,41 @@ export function teksturaOpaskiGlowy(): THREE.CanvasTexture | null {
   const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return (texFrotki = t);
 }
-/** Materiał opaski na włosy (kolor ustawiany na osobę). */
+/** Materiał opaski na włosy (kolor ustawiany na osobę). 2.1.14: logo marki butów z osobistej umowy na środku czoła (UV siatki
+ *  wlosy/karty.siatkaOpaskiGlowy: u = 0,5 — przód, v — w poprzek pasa) — ta sama tekstura napisu marki co na opaskach ochraniaczy
+ *  i frotkach (teksturaNapisuMarki), nadruk biały na ciemnej opasce, grafitowy na jasnej, ostre krawędzie (próg alfy + fwidth). */
 export function materialOpaskiGlowy(rodzaj: "frotka" | "opaska", lekka = false): THREE.MeshStandardMaterial | THREE.MeshLambertMaterial {
   const map = teksturaOpaskiGlowy() ?? undefined;
   const m = lekka ? new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ map, roughness: rodzaj === "frotka" ? 0.95 : 0.6, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  // szerokość logo w u: wysokość nadruku 62% pasa (frotka 2·0,07 rad, opaska 70% tego) × proporcja napisu / obwód (na wys. opaski)
+  const U = { uLogoG: { value: teksturaNapisuMarki(null) }, uLogoGOn: { value: 0 }, uLogoGW: { value: (0.62 * 0.14 * (rodzaj === "frotka" ? 1 : 0.7) * PROPORCJA_NAPISU_MARKI) / (2 * Math.PI * 0.93) } };
+  m.userData.logoOpaski = U;
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vUvOpG;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvUvOpG = uv;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vUvOpG; uniform sampler2D uLogoG; uniform float uLogoGOn; uniform float uLogoGW;")
+      .replace("#include <map_fragment>", `#include <map_fragment>
+if (uLogoGOn > 0.5) {
+  vec2 lu = vec2((vUvOpG.x - 0.5) / uLogoGW + 0.5, (vUvOpG.y - 0.5) / 0.62 + 0.5);
+  if (lu.x > 0.0 && lu.x < 1.0 && lu.y > 0.0 && lu.y < 1.0) {
+    float al = texture2D(uLogoG, lu).a, e = max(fwidth(al), 0.02);
+    float jas = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    diffuseColor.rgb = mix(diffuseColor.rgb, jas > 0.45 ? vec3(0.07) : vec3(0.96), smoothstep(0.5 - e, 0.5 + e, al));
+  }
+}`);
+  };
+  m.customProgramCacheKey = () => `opaskaGlowy2114${lekka ? "L" : ""}`;
+  oznaczTSL(m, "opaskaGlowy", U); // port WebGPU: portyPostaci.opaskaGlowy (te same uniformy)
   m.name = "OpaskaGlowy"; return m;
+}
+/** 2.1.14: logo marki butów (umowa osobista) na opasce na włosy — null: bez nadruku. */
+export function ustawLogoOpaskiGlowy(m: THREE.Material, marka: string | null): void {
+  const U = m.userData.logoOpaski as { uLogoG: { value: THREE.Texture }; uLogoGOn: { value: number } } | undefined; if (!U) return;
+  U.uLogoG.value = teksturaNapisuMarki(marka); U.uLogoGOn.value = marka ? 1 : 0;
+}
+/** 2.1.14: przed renderem portretu — tekstura logo marki opaski wczytana (portret zapisuje się raz, z logo). */
+async function przygotujLogoOpaski(o: OsobaTwarzy): Promise<void> {
+  try { const p = parametryTwarzy(o); if (p.opaska > 0 && p.markaOpaski) { teksturaNapisuMarki(p.markaOpaski); await logaGotowe(); } } catch { /* bez logo */ }
 }
 let texAtlasu: THREE.Texture | null = null;
 /** Tekstura atlasu pasm (wspólna dla portretów). */
@@ -1070,11 +1103,11 @@ export function portret3d(osoba: OsobaTwarzy): Promise<string | null> {
   if (!webglDostepny()) return Promise.resolve(null);
   const pr = idbCzytaj(k).then((z) => {
     if (z) { zapamietaj(k, z); return z; }
-    return laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
+    return laduj().then(ladujFryzury).then(() => przygotujStroj(o).catch(() => undefined)).then(() => przygotujLogoOpaski(o)).then(() => new Promise<string | null>((ok) => { kolejka.push({ k, o, ok }); planuj(); }));
   }).catch(() => null).finally(() => oczekujace.delete(k));
   oczekujace.set(k, pr);
   return pr;
 }
 
 /** Do testów/arkuszy: render bez kolejki i pamięci. */
-export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); await ladujFryzury(); await przygotujStroj(o); await poKolejce(); return renderuj(norm(o)); }
+export async function portret3dTeraz(o: OsobaTwarzy): Promise<string | null> { await laduj(); await ladujFryzury(); await przygotujStroj(o); await przygotujLogoOpaski(o); await poKolejce(); return renderuj(norm(o)); }

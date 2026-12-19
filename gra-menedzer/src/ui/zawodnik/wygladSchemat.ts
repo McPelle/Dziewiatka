@@ -135,12 +135,16 @@ export const POLA_WYGLADU: PoleWygladu[] = [
   { id: "koszulka", zak: "sprzet", sek: "Strój", et: "Koszulka", opcje: ["z nawyku", "w spodenkach", "na wierzchu"] },
   { id: "opaskaRamie", zak: "sprzet", sek: "Strój", et: "Opaska na ramię", opcje: ["brak", "czarna (żałoba)", "w barwach klubu"], opis: "Na drugim ramieniu niż opaska kapitana. W pucharach europejskich — tylko strój bez dodatków." },
   { id: "tejpy", zak: "sprzet", sek: "Ochrona", et: "Tejpy", opcje: ["brak", "kostki", "nadgarstki", "palce", "łydka", "udo"] },
+  { id: "bandaz", zak: "sprzet", sek: "Ochrona", et: "Bandaż na rękach", opcje: ["z nawyku", "brak", "nadgarstek", "nadgarstek i dłoń", "do połowy przedramienia"], opis: "Taśma elastyczna bez marki, w kolorze koszulki termo (kolor główny koszulki). Bramkarz nosi go pod rękawicą — spod mankietu widać pas na nadgarstku; długi rękaw zakrywa część na przedramieniu." },
+  { id: "bandazStrona", zak: "sprzet", sek: "Ochrona", et: "Bandaż — która ręka", opcje: ["z nawyku", "obie ręce", "lewa ręka", "prawa ręka"] },
   { id: "ochraniacze", zak: "sprzet", sek: "Ochrona", et: "Ochraniacze", opcje: ["z nawyku", "małe", "duże"] },
   { id: "podtrzymanie", zak: "sprzet", sek: "Ochrona", et: "Podtrzymanie ochraniaczy", opcje: ["z nawyku", "opaska na rzep (z marką)", "taśma"], opis: "Zawsze jeden pas na każdej nodze, pod ochraniaczem — w kolorze getra." },
   { id: "plasterNos", zak: "sprzet", sek: "Ochrona", et: "Plaster na nosie", opcje: ["brak", "beżowy", "czarny", "przezroczysty"] },
-  { id: "opaskaWlosy", zak: "sprzet", sek: "Ochrona", et: "Opaska na włosy", opcje: ["brak", "frotka", "opaska"], opis: "Materiał opina głowę, włosy wychodzą spod opaski — ta sama opaska na portrecie, w zbliżeniu i w meczu." },
-  { id: "opaskaWlosyKolor", zak: "sprzet", sek: "Ochrona", et: "Kolor opaski na włosy", opcje: ["z nawyku", ...KOLORY_OPASKI_WLOSOW.map((k) => k.nazwa)] },
-  { id: "opaskaReka", zak: "sprzet", sek: "Ochrona", et: "Opaska na nadgarstek", opcje: ["z nawyku", "brak", "na jednym", "na obu"] },
+  { id: "opaskaWlosy", zak: "sprzet", sek: "Umowa na buty", et: "Opaska na włosy", opcje: ["brak", "frotka", "opaska"], opis: "Materiał opina głowę, włosy wychodzą spod opaski — ta sama opaska na portrecie, w zbliżeniu i w meczu. Logo: marka Twoich butów (osobista umowa)." },
+  { id: "opaskaWlosyKolor", zak: "sprzet", sek: "Umowa na buty", et: "Kolor opaski na włosy", opcje: ["z nawyku", ...KOLORY_OPASKI_WLOSOW.map((k) => k.nazwa)] },
+  { id: "opaskaReka", zak: "sprzet", sek: "Umowa na buty", et: "Frotka na nadgarstek", opcje: ["z nawyku", "brak", "lewy nadgarstek", "oba nadgarstki", "prawy nadgarstek"], opis: "Frotka nosi markę Twoich butów (osobista umowa) — zmiana butów zmienia też markę frotek. Pod długim rękawem jej nie widać." },
+  { id: "opaskaRekaKolor", zak: "sprzet", sek: "Umowa na buty", et: "Kolor frotek", opcje: ["z nawyku", ...KOLORY_OPASKI_WLOSOW.map((k) => k.nazwa)] },
+  { id: "skarpetyKolor", zak: "sprzet", sek: "Umowa na buty", et: "Skarpety antypoślizgowe (zawsze)", opcje: ["z nawyku", "w kolorze getrów", "białe", "czarne"], opis: "Nosi je każdy zawodnik — wybierasz tylko kolor; marka z umowy na buty. Przepis 4: widoczna skarpeta w kolorze dołu getra — białe lub czarne kierownik owija w meczu taśmą w kolorze getrów." },
   { id: "postawa", zak: "sprzet", sek: "Styl", et: "Postawa", opcje: ["wyprostowana", "swobodna", "pochylona do przodu", "lekko zgarbiona"] },
   { id: "chod", zak: "sprzet", sek: "Styl", et: "Chód", opcje: ["z DNA", "sprężysty", "długi krok", "kołyszący", "drobny, szybki"] },
   { id: "cieszynka", zak: "sprzet", sek: "Styl", et: "Cieszynka po golu", opcje: ["radość z drużyną", "wyskok", "pięść w górę", "ręce w górę", "samolot", "ślizg na kolanach"] },
@@ -178,7 +182,7 @@ export function wartosciBazowe(dna: number, wzrost: number, wiek = 18): Record<s
       barki: prof.postura.barki, tulow: 1, talia: 1, rece: 1, nogi: prof.postura.nogi, dlonie: 1, stopa: Math.max(38, Math.min(48, Math.round(((wzrost - 178) / 4.5 + 43) * 2) / 2)),
       tatuaze: 0, tatuazWzor: 0, tatuazWiek: domyslnyWiekTatuazu(wiek), bizuteria: prof.detale.kolczyk ? 1 : 0, opaskaNadgarstek: 0, okulary: 0, blizna: 0, nosLamany: prof.detale.nosLamany ? 1 : 0, znamie: 0,
       ...indeksyZDna(dna), // 2.1.10: krój napisu, podeszwa, cholewka, rękawice, plaster, tatuaże, fryzura meczowa, karta — z DNA
-      korki: 0, korkiKolor: 0, getry: 0, rekaw: 0, rekawiczki: 0, rekawiceKolor: 0, koszulka: 0, opaskaRamie: 0, tejpy: 0, ochraniacze: 0, podtrzymanie: 0, opaskaWlosy: prof.detale.opaska ? 1 : 0, opaskaWlosyKolor: 0, opaskaReka: 0, postawa: 1, chod: 0, cieszynka: prof.zwyczaje.cieszynka % 6,
+      korki: 0, korkiKolor: 0, getry: 0, rekaw: 0, rekawiczki: 0, rekawiceKolor: 0, koszulka: 0, opaskaRamie: 0, tejpy: 0, ochraniacze: 0, podtrzymanie: 0, opaskaWlosy: prof.detale.opaska ? 1 : 0, opaskaWlosyKolor: 0, opaskaReka: 0, opaskaRekaKolor: 0, skarpetyKolor: 0, bandaz: 0, bandazStrona: 0, postawa: 1, chod: 0, cieszynka: prof.zwyczaje.cieszynka % 6,
     });
     for (const k of Object.keys(v)) v[k] = Math.round(v[k] * 1000) / 1000;
     return v;
@@ -190,8 +194,8 @@ const losRng = (dna: number, ziarno: number) => losDna(haszDna(`wyglad:${dna}:${
 function losujPole(p: PoleWygladu, r: () => number): number {
   if (p.opcje) {
     const n = p.opcje.length;
-    if (["tatuaze", "bizuteria", "okulary", "blizna", "nosLamany", "znamie", "opaskaNadgarstek", "tejpy", "opaskaWlosy", "opaskaRamie", "plasterNos", "tatuazMiejsce", "fryzuraMecz"].includes(p.id)) return r() < 0.75 ? 0 : 1 + Math.floor(r() * (n - 1));
-    if (["korki", "korkiKolor", "getry", "rekaw", "rekawiczki", "rekawiceKolor", "koszulka", "ochraniacze", "podtrzymanie", "opaskaReka", "opaskaWlosyKolor", "chod", "ksztaltGlowy", "podeszwa", "cholewka", "rekawiceKroj", "tatuazMotyw"].includes(p.id)) return r() < 0.5 ? 0 : Math.floor(r() * n);
+    if (["tatuaze", "bizuteria", "okulary", "blizna", "nosLamany", "znamie", "opaskaNadgarstek", "tejpy", "opaskaWlosy", "opaskaRamie", "bandaz", "plasterNos", "tatuazMiejsce", "fryzuraMecz"].includes(p.id)) return r() < 0.75 ? 0 : 1 + Math.floor(r() * (n - 1));
+    if (["korki", "korkiKolor", "getry", "rekaw", "rekawiczki", "rekawiceKolor", "koszulka", "ochraniacze", "podtrzymanie", "opaskaReka", "opaskaRekaKolor", "skarpetyKolor", "bandazStrona", "opaskaWlosyKolor", "chod", "ksztaltGlowy", "podeszwa", "cholewka", "rekawiceKroj", "tatuazMotyw"].includes(p.id)) return r() < 0.5 ? 0 : Math.floor(r() * n);
     if (p.id === "kolorWlosow") return [0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 10][Math.floor(r() * 11)];
     if (p.id === "kolorOczu") return Math.floor(r() * n);
     return Math.floor(r() * n);

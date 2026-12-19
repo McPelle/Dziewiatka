@@ -28,17 +28,18 @@ export function ubiorSedziego(o: OsobaUbioru, w: WarunkiUbioru, st: StrojUbioru,
   ub.lajkry = ub.lajkry && ub.lajkry.dlugosc !== "krotkie" ? { ...ub.lajkry, dlugosc: "lydka", marka: P ?? ub.lajkry.marka } : null;
   // rękawiczki zimowe: czarne (przy czarnym rękawie — białe), marka partnera kolegium
   if (ub.rekawiczki) ub.rekawiczki = { kolor: kolorKontrastowy([], [ub.koszulka.kolorRekawa, ub.termo?.kolor ?? ""]), bramkarskie: false, marka: P ?? ub.rekawiczki.marka };
-  ub.czapka = null; ub.opaskaRamie = null; ub.tejpy = null; ub.tejpyWidoczne = false; ub.wierzch = null; ub.akcesoria = [];
+  ub.czapka = null; ub.opaskaRamie = null; ub.bandaz = null; ub.tejpy = null; ub.tejpyWidoczne = false; ub.wierzch = null; ub.akcesoria = [];
   // nogi: ten sam silnik co zawodnik; sędzia nie roluje getra (zrolowany → do kolana)
   const g = wariantGetrow(o.id, o.dna, { temp: w.temp }, false, o.wiek);
   const nogi = nogiZawodnika(o, { temp: w.temp, opad: w.opad, nawierzchnia: w.nawierzchnia, poziom: w.poziom, organizator: w.organizator }, st.getry, false, st.getryDol, g.wariant === "zrolowane" ? "doKolana" : g.wariant);
   const dol = st.getryDol ?? st.getry;
-  nogi.skarpety = { styl: "klasyczne", kolor: dol, wlasny: dol, tasma: false, przepisKoloru: true, opis: "klasyczne getry sędziowskie ze stopą" };
   const b = butySedziego({ id: o.dna != null ? `sedzia-dna-${o.dna}` : o.id, dna: o.dna });
+  // 2.1.14: skarpety (i frotki/opaska) sędziego idą za marką JEGO butów (osobista umowa), nie partnera kolegium
+  nogi.skarpety = { styl: "klasyczne", kolor: dol, wlasny: dol, tasma: false, przepisKoloru: true, opis: "klasyczne getry sędziowskie ze stopą", marka: b.marka };
   nogi.buty = { ...nogi.buty, kolor: b.kolor, akcent: b.akcent, wzor: b.wzor, marka: b.marka, model: b.model, opis: `${b.marka} ${b.model}` };
   ub.nogi = nogi;
   ub.getry = { kolor: st.getry, bezStopy: false, tasma: null };
-  ub.skarpety = { ...ub.skarpety, kolor: dol, widoczne: false, styl: "klasyczne", wlasny: dol, tasma: false };
+  ub.skarpety = { ...ub.skarpety, kolor: dol, widoczne: false, styl: "klasyczne", wlasny: dol, tasma: false, marka: b.marka };
   ub.uwagi = [...ub.uwagi.filter((x) => !/czapka|bramkarz/.test(x)), "strój sędziego wg Postanowień PZPN (pkt 37)"];
   return ub;
 }

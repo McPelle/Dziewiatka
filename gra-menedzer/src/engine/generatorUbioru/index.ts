@@ -22,6 +22,7 @@ import { kolorRekawiczekPola, kolorRekawicBramkarza, widocznePrzyDloni } from ".
 import { kontrolaOchraniaczy } from "../kompletMeczowy/kontrolaOchraniaczy";
 import { nogiZawodnika, przepisKoloruSkarpet, type NogiZawodnika, type StylSkarpet } from "../kompletMeczowy/getry";
 import { rekawiceZRejestru, czasSprzetu, MARKI } from "../generatorKorkow";
+import { bandazOsoby, zakresBandaza, type BandazRak } from "../generatorKorkow/akcesoria";
 import { nadrukiZawodnika, type NadrukiDruzyny } from "../kompletMeczowy/nadruki";
 export { ZRODLA_UBIORU, zrodloUbioru } from "./zrodla";
 export * from "./lawka";
@@ -73,8 +74,12 @@ export interface Ubior {
   /** bezStopy — getr cięty nad kostką (nawyk z DNA, kompletMeczowy/getry.ts: skarpetyZawodnika) */ getry: { kolor: string; bezStopy: boolean; tasma: string | null };
   /** skarpeta antypoślizgowa: widoczna pod getrem ciętym (styl „ciete”), przy klasycznych getrach ukryta w bucie; `kolor` — widoczny
    *  (skarpeta albo taśma na niej), `wlasny` — kolor samej skarpety, `tasma` — owinięta taśmą w kolorze getra (przepis ligi) */
-  skarpety: { kolor: string; antyposlizgowe: true; widoczne: boolean; zasada: string; styl: StylSkarpet; wlasny: string; tasma: boolean };
+  skarpety: { kolor: string; antyposlizgowe: true; widoczne: boolean; zasada: string; styl: StylSkarpet; wlasny: string; tasma: boolean;
+    /** 2.1.14: marka skarpety = marka butów z osobistej umowy (nogi.buty.marka), nie producent strojów klubu */ marka?: string };
   komin: false;
+  /** 2.1.14: bandaż na rękach (nawyk/wybór — generatorKorkow.bandazOsoby): BEZ marki (`marka: null`), kolor warstwy termo
+   *  (kolorBielizny: kolor główny koszulki); `widoczny` — akcesoria.zakresBandaza: długi rękaw / rękawice nie zakrywają go w całości */
+  bandaz: (BandazRak & { kolor: string; marka: null; widoczny: boolean }) | null;
   /** komin dozwolony TYLKO poza grą (ławka, rozgrzewka w mrozie) — na boisku zakaz (IFAB 2011) */ kominNaLawce?: boolean;
   /** getry (wariant), taśma, nagolenniki, buty — kompletMeczowy/getry.ts */ nogi?: NogiZawodnika;
   /** numery/nazwiska drużyny wg szczebla (kompletMeczowy/nadruki.ts) — gdy znane z budowy stroju meczu */ nadruki?: NadrukiDruzyny;
@@ -327,7 +332,8 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
     rola, koszulka: { kolor: st.koszulka, rekaw, kolorRekawa: kr, wpuszczona: koszulkaWpuszczona(osoba) },
     opaskaRamie: w.organizator === "UEFA" ? null : wyb.opaskaRamie ?? null,
     tejpy: wyb.tejpy ?? null, tejpyWidoczne: wyb.tejpy === "kostki" ? true : wyb.tejpy === "nadgarstki" ? rekaw !== "dlugi" : wyb.tejpy === "palce" ? !rekawiczki : wyb.tejpy === "udo" ? !lajkry || lajkry.dlugosc === "krotkie" : wyb.tejpy === "lydka", termo: termo && { ...termo, marka: producentOdziezy(st) }, lajkry: lajkry && { ...lajkry, marka: producentOdziezy(st) }, spodnieBramkarza: spodnieBramkarza && { ...spodnieBramkarza, marka: producentOdziezy(st) }, rekawiczki, czapka,
-    getry: { kolor: st.getry, bezStopy: sz.styl === "ciete", tasma }, skarpety: { kolor: sz.kolor, antyposlizgowe: true, widoczne: sz.styl === "ciete", zasada: sk.zasada, styl: sz.styl, wlasny: sz.wlasny, tasma: sz.tasma },
+    getry: { kolor: st.getry, bezStopy: sz.styl === "ciete", tasma }, skarpety: { kolor: sz.kolor, antyposlizgowe: true, widoczne: sz.styl === "ciete", zasada: sk.zasada, styl: sz.styl, wlasny: sz.wlasny, tasma: sz.tasma, marka: nogi.buty.marka },
+    bandaz: (() => { const b = bandazOsoby({ id: osoba.id, dna: osoba.dna, bramkarz: br }); return b ? { ...b, kolor: kolorBielizny(st).termo, marka: null, widoczny: !!zakresBandaza(b, { dlugiRekaw: rekaw === "dlugi", rekawiczki: !!rekawiczki }) } : null; })(),
     komin: false, kominNaLawce: (rola === "rezerwowy" || rola === "rezerwowyBramkarz") && T < 3 && u(osoba, "komin") < 0.45, wierzch, akcesoria, typ, nawyk, nawykiZimowe: nz, uwagi,
     nogi, nadruki: nadrukiZawodnika(osoba.id),
   };

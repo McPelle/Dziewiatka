@@ -8,10 +8,10 @@
 // sztucznej murawie (orliki, boiska ze sztuczną trawą w niższych ligach). Kolory butów z kolekcji producentów (neon, biel,
 // czerń…); w niższych ligach częściej czarne/klasyczne.
 import { profilWygladu } from "../dna";
-import { butyKompletu } from "../generatorKorkow";
+import { butyKompletu, akcesoriaZawodnika, markaUmowyButow } from "../generatorKorkow";
 import { MARKI } from "../generatorKorkow/marki";
 import { ochraniaczeZawodnika, type Ochraniacze } from "./ochraniacze";
-import { wyborSprzetu } from "../wygladOsoby"; // P21: wybory gracza z zakładki „Sprzęt” (getry, podtrzymanie ochraniaczy)
+import { wyborSprzetu, KOLORY_OPASKI_WLOSOW } from "../wygladOsoby"; // P21: wybory gracza z zakładki „Sprzęt” (getry, podtrzymanie ochraniaczy)
 export * from "./ochraniacze";
 
 export type WariantGetrow = "zrolowane" | "doKolana" | "nadKolano";
@@ -171,6 +171,7 @@ export interface SkarpetyZawodnika {
   /** skarpeta owinięta taśmą w kolorze getra (przepis ligi, a zawodnik gra w swoich białych/czarnych) */ tasma: boolean;
   /** w tych rozgrywkach obowiązuje zgodność koloru z getrem */ przepisKoloru: boolean;
   opis: string;
+  /** 2.1.14: marka skarpety antypoślizgowej — ZAWSZE marka butów z osobistej umowy zawodnika (nie producent strojów klubu) */ marka?: string;
 }
 export const SKARPETA_BIALA = "#f4f4f4", SKARPETA_CZARNA = "#141414";
 /** Najniższy szczebel z kontrolą koloru skarpet jak w UEFA (1 Ekstraklasa … 4 III liga — rozgrywki centralne PZPN). */
@@ -188,6 +189,9 @@ export function nawykSkarpet(o: { id: string; dna?: number; wiek?: number }, bra
   // łatka 1.6.2 (polecenie gracza): KAŻDY zawodnik gra w getrach bez stopy (rękaw getra, „cut socks”) + krótkie skarpety
   // antypoślizgowe — tak dziś gra prawie cała zawodowa piłka; dawny podział cięte/klasyczne (udzialCietychGetrow) został w API
   void bramkarz; const styl: StylSkarpet = "ciete";
+  // 2.1.14: skarpety antypoślizgowe nosi ZAWSZE każdy zawodnik — kreator wybiera tylko kolor (bez wyboru: nawyk z DNA)
+  const wyb = wyborSprzetu(o.dna).skarpetyKolor;
+  if (wyb) return { styl, ulubiony: wyb === "biale" ? "biale" : wyb === "czarne" ? "czarne" : "wKolorGetra" };
   const x = u(o.id, o.dna, "kolorGrip");
   return { styl, ulubiony: x < 0.5 ? "biale" : x < 0.72 ? "czarne" : "wKolorGetra" };
 }
@@ -203,7 +207,7 @@ export function skarpetyZawodnika(o: { id: string; dna?: number; wiek?: number }
   void przepis;
   if (wlasny.toLowerCase() === getryDol.toLowerCase()) return { styl: "ciete", kolor: wlasny, wlasny, tasma: false, przepisKoloru: true, opis: `getry cięte nad kostką, skarpety antypoślizgowe ${nazwa}` };
   // przepis: klub daje skarpety antypoślizgowe w kolorze getrów (częściej) albo zawodnik zostaje przy swoich i kierownik owija je taśmą
-  if (u(o.id, o.dna, "gripTasma") < 0.3) return { styl: "ciete", kolor: getryDol, wlasny, tasma: true, przepisKoloru: true, opis: `getry cięte nad kostką, ${nazwa} skarpety antypoślizgowe owinięte taśmą w kolorze getrów` };
+  if (u(o.id, o.dna, "gripTasma") < 0.3 || wyborSprzetu(o.dna).skarpetyKolor) return { styl: "ciete", kolor: getryDol, wlasny, tasma: true, przepisKoloru: true, opis: `getry cięte nad kostką, ${nazwa} skarpety antypoślizgowe owinięte taśmą w kolorze getrów` };
   return { styl: "ciete", kolor: getryDol, wlasny: getryDol, tasma: false, przepisKoloru: true, opis: "getry cięte nad kostką, klubowe skarpety antypoślizgowe w kolorze getrów" };
 }
 
@@ -235,7 +239,8 @@ export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzro
   const tasma = kolano?.rodzaj === "tasma" ? { kolor: getry, miejsce: "podKolanem" as const } : null;
   // buty: generatorKorkow (#1156) — marka, model, kolorystyka unikalna w drużynie (rejestr), podeszwa wg nawierzchni i pogody
   const bk = butyKompletu({ id: o.id, dna: o.dna, wiek: o.wiek, bramkarz }, { nawierzchnia: w.nawierzchnia ?? (w.poziom != null && w.poziom >= 5 ? "sztuczna" : "naturalna"), opad: w.opad ?? null, temp: w.temp, twardo: w.temp < -1, poziom: w.poziom });
-  return { getry: g, tasma, opaski: { kostka, kolano }, markaOpasek: marka, nagolenniki: nag, buty: bk, skarpety: skarpetyZawodnika(o, w, getryDol ?? getry, bramkarz) };
+  // 2.1.14: jedna osobista umowa na buty — skarpety antypoślizgowe w marce butów (zmiana butów = zmiana marki skarpet)
+  return { getry: g, tasma, opaski: { kostka, kolano }, markaOpasek: marka, nagolenniki: nag, buty: bk, skarpety: { ...skarpetyZawodnika(o, w, getryDol ?? getry, bramkarz), marka: bk.marka } };
 }
 
 export const NAZWA_WARIANTU_GETROW: Record<WariantGetrow, string> = { zrolowane: "getry zrolowane w dół", doKolana: "getry do kolana", nadKolano: "getry naciągnięte nad kolano" };
@@ -249,4 +254,20 @@ export function opisGetrowISkarpet(o: { id: string; dna?: number; wiek?: number;
   const wys = `${NAZWA_WARIANTU_GETROW[g.wariant]}${wybor ? " (Twój wybór)" : ""}`;
   return ns.styl === "klasyczne" ? `${wys}, klasyczne ze stopą`
     : `${wys}, przycięte nad kostką, pod nimi skarpety antypoślizgowe ${ns.ulubiony === "biale" ? "białe" : ns.ulubiony === "czarne" ? "czarne" : "w kolorze getrów"}${scisle && ns.ulubiony !== "wKolorGetra" ? " (w lidze: w kolorze getrów albo pod taśmą)" : ""}`;
+}
+
+/** 2.1.14: JEDNA osobista umowa na buty — opis dla karty sprzętu (Profil → Sprzęt), edytora wyglądu i kreatora (to samo źródło co
+ *  mecz 3D i widok 360°: markaUmowyButow, nawykSkarpet, akcesoriaZawodnika). Buty, skarpety antypoślizgowe (zawsze), frotki
+ *  i opaska na włosy — jedna marka. */
+export interface UmowaButowOsoby { marka: string; skarpety: string; frotki: string | null; opaska: string | null; linie: string[] }
+const nazwaKoloru = (k: string): string => KOLORY_OPASKI_WLOSOW.find((x) => x.kolor.toLowerCase() === k.toLowerCase())?.nazwa ?? (k.toLowerCase() === SKARPETA_BIALA ? "biała" : "w kolorze własnym");
+export function umowaButowOsoby(o: { id: string; dna?: number; wiek?: number; bramkarz?: boolean; poziom?: number }): UmowaButowOsoby {
+  const marka = markaUmowyButow(o);
+  const ns = nawykSkarpet(o, !!o.bramkarz);
+  const skarpety = `zawsze — ${ns.ulubiony === "biale" ? "białe" : ns.ulubiony === "czarne" ? "czarne" : "w kolorze getrów"}, logo ${marka}`;
+  const ak = akcesoriaZawodnika({ id: o.id, dna: o.dna, wiek: o.wiek, bramkarz: o.bramkarz, poziom: o.poziom }, { sezon: 0 });
+  const fr = ak.opaskaNadgarstek && ak.opaskaNadgarstek.rodzaj !== "tasma" ? ak.opaskaNadgarstek : null;
+  const frotki = fr ? `${fr.reka === "obie" ? "oba nadgarstki" : fr.reka === "lewa" ? "lewy nadgarstek" : "prawy nadgarstek"}, ${nazwaKoloru(fr.kolor)}, logo ${fr.marka ?? marka}` : null;
+  const opaska = ak.opaskaWlosy ? `${ak.opaskaWlosy.rodzaj === "gumka" ? "frotka" : "opaska"} ${nazwaKoloru(ak.opaskaWlosy.kolor)}, logo ${ak.opaskaWlosy.marka ?? marka}` : null;
+  return { marka, skarpety, frotki, opaska, linie: [`Marka umowy: ${marka} — buty, skarpety antypoślizgowe, frotki i opaska na włosy`, `Skarpety antypoślizgowe: ${skarpety}`, `Frotki: ${frotki ?? "brak"}`, `Opaska na włosy: ${opaska ?? "brak"}`] };
 }

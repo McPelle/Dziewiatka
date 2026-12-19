@@ -12,7 +12,8 @@ import { Sekcja } from "./komponenty";
 import { Ikona } from "./Ikona";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
-import { opisGetrowISkarpet, ochraniaczeZawodnika } from "../engine/kompletMeczowy/getry";
+import { opisGetrowISkarpet, ochraniaczeZawodnika, umowaButowOsoby } from "../engine/kompletMeczowy/getry";
+import { opisBandaza } from "../engine/generatorKorkow/akcesoria"; // 2.1.14: bandaż na rękach (bez marki, kolor termo)
 
 const Pr = ({ e, w }: { e: string; w: string }) => (
   <View style={{ flexDirection: "row", paddingVertical: 3, gap: 8 }}>
@@ -35,14 +36,14 @@ export function SprzetZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
       const naw = ((k?.murawa as NawierzchniaMeczu | undefined) ?? nawierzchniaDomyslna(k?.poziom ?? 8)) as NawierzchniaMeczu;
       const skarpety = opisGetrowISkarpet({ id: z.id, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: k?.poziom ?? 8 }); // 2.1.12: wysokość getra z wyboru gracza
       const ochraniacze = ochraniaczeZawodnika({ id: z.id, dna: z.dna, wiek: z.wiek, wzrost: z.wzrost, poziom: k?.poziom ?? 8, bramkarz: z.poz === "BR" }).opis;
-      return { skarpety, ochraniacze, b, op: opisSprzetu(b), mecz: butyNaMecz(b, { nawierzchnia: naw }), naw, r: z.poz === "BR" ? rekawiceZRejestru(os, { sezon: s.sezon }) : null, ak: akcesoriaZawodnika(os, { sezon: s.sezon }, k?.barwyWlasne) };
+      const umowa = umowaButowOsoby({ id: z.id, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: k?.poziom ?? 8 }); // 2.1.14
+      return { umowa, skarpety, ochraniacze, b, op: opisSprzetu(b), mecz: butyNaMecz(b, { nawierzchnia: naw }), naw, r: z.poz === "BR" ? rekawiceZRejestru(os, { sezon: s.sezon }) : null, ak: akcesoriaZawodnika(os, { sezon: s.sezon }, k?.barwyWlasne) };
     } catch { return null; }
   }, [s, z]);
   if (!dane) return null;
-  const { b, op, mecz, r, ak, skarpety, ochraniacze } = dane, k = b.kolorystyka;
+  const { b, op, mecz, r, ak, skarpety, ochraniacze, umowa } = dane, k = b.kolorystyka;
   const akc: string[] = [];
-  if (ak.opaskaNadgarstek) akc.push(`${ak.opaskaNadgarstek.rodzaj === "frotka" ? "frotka" : ak.opaskaNadgarstek.rodzaj === "tasma" ? "taśma" : "silikonowa opaska"} na ${ak.opaskaNadgarstek.reka === "obie" ? "obu nadgarstkach" : `${ak.opaskaNadgarstek.reka === "lewa" ? "lewym" : "prawym"} nadgarstku`}`);
-  if (ak.opaskaWlosy) akc.push(ak.opaskaWlosy.rodzaj === "gumka" ? "gumka do włosów" : "opaska na włosy");
+  if (ak.opaskaNadgarstek?.rodzaj === "tasma") akc.push(`taśma na ${ak.opaskaNadgarstek.reka === "obie" ? "obu nadgarstkach" : `${ak.opaskaNadgarstek.reka === "lewa" ? "lewym" : "prawym"} nadgarstku`}`); // frotki — wiersz „Frotki” (umowa na buty)
   if (ak.tasmaKinezjo) akc.push(`taśma kinezjologiczna (${{ lydka: "łydka", udo: "udo", bark: "bark", kolano: "kolano" }[ak.tasmaKinezjo.miejsce]})`);
   if (ak.getryNaciete) akc.push("nacięte getry na łydkach");
   if (ak.tasmaPalce) akc.push("palce oklejone taśmą");
@@ -57,7 +58,12 @@ export function SprzetZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
       <Pr e="Na swoje boisko" w={`${NAZWA_PODESZWY[mecz.podeszwa]} — ${mecz.uwaga.split(" — ").slice(1).join(" — ") || "dobrane"}`} />
       {r ? <Pr e="Rękawice" w={`${r.model}, ${NAZWA_KROJU_REKAWIC[r.kroj]}, lateks ${r.lateks === "twardy" ? "twardy (sztuczna)" : "meczowy"}${r.usztywniacze ? ", usztywniacze palców" : ""}; ${r.parNaSezon} ${r.parNaSezon === 1 ? "para" : r.parNaSezon < 5 ? "pary" : "par"} na sezon`} /> : null}
       {r ? <Pr e="Rytuał" w={r.nawyk} /> : null}
+      <Pr e="Umowa na buty" w={`${umowa.marka} — buty, skarpety antypoślizgowe, frotki i opaska na włosy w jednej marce`} />
       <Pr e="Skarpety" w={skarpety} />
+      <Pr e="Antypoślizgowe" w={umowa.skarpety} />
+      <Pr e="Frotki" w={umowa.frotki ?? "brak"} />
+      <Pr e="Opaska na włosy" w={umowa.opaska ?? "brak"} />
+      <Pr e="Bandaż" w={opisBandaza(ak.bandaz)} />
       <Pr e="Ochraniacze" w={ochraniacze} />
       {akc.length ? <Pr e="Dodatki" w={akc.join(", ")} /> : null}
       <Pr e="Nawyki" w={ak.nawyki.join("; ")} />

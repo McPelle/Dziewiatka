@@ -727,3 +727,6 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 13 | Kariera zawodnika: na pulpicie kafelki z formą, najbliższym meczem, ligą i tabelą, także w drużynie junio… | `parytet-trybow (62)` [łańcuch] |
 | 14 | Kariera zawodnika: nowa zakładka „Skład” z wyjściową jedenastką i ustawieniem na najbliższy i ostatni mec… | `parytet-trybow (62)` [łańcuch] |
 | 15 | Kariera zawodnika: dziennik z meczami i ocenami, transferami, powołaniami, kontuzjami i rytuałami przedme… | `parytet-trybow (62)` [łańcuch] |
+| 16 | Jedna osobista umowa na buty: skarpety antypoślizgowe, frotki na nadgarstki i opaska na włosy noszą logo … | `parytet-trybow (63)` [łańcuch]; `parytet-trybow (57: A4.1 przegląd strojów, S10)` [łańcuch] |
+| 17 | Skarpety antypoślizgowe nosi każdy zawodnik, a w kreatorze wybierasz tylko ich kolor. Frotki zakładasz na… | `parytet-trybow (63)` [łańcuch]; `parytet-trybow (50)` [łańcuch] |
+| 18 | Bandaż na rękach: na nadgarstku, na nadgarstku i dłoni albo do połowy przedramienia, na lewej, prawej lub… | `parytet-trybow (63)` [łańcuch]; `parytet-trybow (50)` [łańcuch] |

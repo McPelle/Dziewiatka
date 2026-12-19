@@ -14,7 +14,7 @@ import { dodatekTSL } from "./renderer/zgodnosc"; // P16
 import type { Akcesoria } from "../../engine/generatorKorkow/akcesoria";
 
 /** Akcesoria 3D postaci (podzbiór Akcesoria z generatora) — zapisywane w korzen.userData.akcesoria3d. */
-export interface Akcesoria3D { opaska?: { kolor: string; kolor2: string; reka: "lewa" | "prawa" | "obie"; rodzaj: "frotka" | "tasma" | "silikon" } | null; kinezjo?: { miejsce: "lydka" | "udo" | "bark" | "kolano"; kolor: string } | null; getryNaciete?: boolean; /** P21: palce oklejone taśmą (dwa pasy przez paliczki, dłoń bez rękawic) */ palce?: boolean }
+export interface Akcesoria3D { /** 2.1.14: `marka` — marka butów z umowy osobistej (logo na frotce); taśma bez marki */ opaska?: { kolor: string; kolor2: string; reka: "lewa" | "prawa" | "obie"; rodzaj: "frotka" | "tasma" | "silikon"; marka?: string | null } | null; kinezjo?: { miejsce: "lydka" | "udo" | "bark" | "kolano"; kolor: string } | null; getryNaciete?: boolean; /** P21: palce oklejone taśmą (dwa pasy przez paliczki, dłoń bez rękawic) */ palce?: boolean }
 
 /** Kontrastowy drugi kolor opaski (pasek środkowy). */
 export function drugiKolorOpaski(kolor: string): string {
@@ -101,7 +101,9 @@ if (uKiM > 0.5) {
 }`);
     });
   }
-  if (a.opaska) { u.uOpK.value.set(a.opaska.kolor); u.uOpK2.value.set(a.opaska.kolor2); u.uOpR.value = a.opaska.reka === "lewa" ? 1 : a.opaska.reka === "prawa" ? 2 : 3; u.uOpT.value = a.opaska.rodzaj === "frotka" ? 0 : 1; }
+  // 2.1.14: opaskę na nadgarstku rysuje WYŁĄCZNIE pierścień (wyglad3d2110.pierscienNadgarstka — rysunek opasek na ochraniaczach,
+  // logo marki butów); farba na skórze wyłączona, żeby pas nie dublował się i nie przebijał przez pierścień
+  u.uOpR.value = 0;
   u.uTpP.value = 0; // 2.1.10: tejp palców to geometria (wyglad3d2110.tejpPalcow — dwa palce razem; dawniej dwa pasy przez całą dłoń)
   if (a.kinezjo) { u.uKiK.value.set(a.kinezjo.kolor); u.uKiM.value = KOD_MIEJSCA[a.kinezjo.miejsce] ?? 0; }
 }

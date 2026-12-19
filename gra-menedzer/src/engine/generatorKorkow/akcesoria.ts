@@ -11,6 +11,7 @@ import { cechyWygladu } from "../wygladDodatki";
 import { h32, u01, wybierz, hsl, komorkaKoloru } from "./kolory";
 import type { OsobaSprzetu, KontekstSprzetu } from "./typy";
 import { wolnaSygnatura, zajmijSygnature } from "./rejestrGlobalny";
+import { markaUmowyButow, markaUmowyButowDna } from "./index"; // 2.1.14: jedna osobista umowa na buty (wywołanie tylko w funkcjach — cykl modułów bezpieczny)
 
 export type KrojRekawic = "negatyw" | "plaski" | "rolowany" | "hybryda";
 export const NAZWA_KROJU_REKAWIC: Record<KrojRekawic, string> = { negatyw: "krój negatywowy (szwy do środka)", plaski: "krój płaski (klasyczny)", rolowany: "palce rolowane", hybryda: "hybryda: negatyw + rolowany kciuk" };
@@ -51,10 +52,41 @@ export function rekawiceBramkarskie(o: OsobaSprzetu, ctx: KontekstSprzetu): Reka
   };
 }
 
+/** 2.1.14: bandaż na rękach — wariant (nadgarstek / nadgarstek z dłonią / do połowy przedramienia) i strona. */
+export interface BandazRak { wariant: "nadgarstek" | "dlon" | "przedramie"; strona: "lewa" | "prawa" | "obie" }
+/** 2.1.14: bandaż osoby — wybór z kreatora (zakładka „Sprzęt”) ma pierwszeństwo, bez wyboru nawyk z DNA (stały: ten sam w każdej
+ *  scenie i każdym meczu, ~10% zawodników). Jedno źródło dla meczu, 360°, karty i kreatora. */
+export function bandazOsoby(o: { id: string; dna?: number; bramkarz?: boolean }): BandazRak | null {
+  // klucz nawyku: samo DNA (osoba ma to samo DNA w meczu, 360°, kreatorze i na karcie — id sceny bywa różne); bez DNA — id
+  const w = wyborSprzetu(o.dna), k = o.dna != null ? `dna:${o.dna >>> 0}` : `id:${o.id}`;
+  const strona = (x: BandazRak["strona"] | undefined): BandazRak["strona"] => x ?? wybierz(["obie", "obie", "lewa", "prawa"] as const, k + "|bdS");
+  if ("bandaz" in w && w.bandaz === null) return null;
+  if (w.bandaz) return { wariant: w.bandaz, strona: strona(w.bandazStrona) };
+  // nawyk zależy TYLKO od osoby (id + DNA), nie od roli w danej scenie — ten sam zawodnik w bramce, w polu, w kadrze i w 360° ma to samo
+  if (u01(k + "|bd") >= 0.1) return null;
+  return { wariant: wybierz(["nadgarstek", "nadgarstek", "dlon", "przedramie"] as const, k + "|bdW"), strona: strona(w.bandazStrona) };
+}
+/** 2.1.14: opis bandaża na kartę (Profil → Sprzęt) i do kreatora — to samo źródło co model 3D. */
+export function opisBandaza(b: BandazRak | null | undefined): string {
+  if (!b) return "brak";
+  return `${b.wariant === "nadgarstek" ? "nadgarstek" : b.wariant === "dlon" ? "nadgarstek i dłoń" : "do połowy przedramienia"}, ${b.strona === "obie" ? "obie ręce" : b.strona === "lewa" ? "lewa ręka" : "prawa ręka"} — bez marki, w kolorze koszulki termo`;
+}
+/** 2.1.14: co z bandaża WIDAĆ — jedna reguła dla ubioru meczowego (Ubior.bandaz.widoczny), modelu 3D i karty:
+ *  długi rękaw zakrywa część na nadgarstku/przedramieniu, rękawice (bramkarskie i zimowe) zakrywają dłoń — bandaż jest POD nimi,
+ *  więc rękawica bramkarza zachodzi na niego, a spod mankietu widać tylko pas na nadgarstku. */
+export function zakresBandaza(b: BandazRak | null | undefined, o: { dlugiRekaw?: boolean; rekawiczki?: boolean }): { reka: "nadgarstek" | "polowa" | null; dlon: boolean } | null {
+  if (!b) return null;
+  const reka = o.dlugiRekaw ? null : b.wariant === "przedramie" ? "polowa" as const : "nadgarstek" as const, dlon = b.wariant === "dlon" && !o.rekawiczki;
+  return reka || dlon ? { reka, dlon } : null;
+}
 export interface Akcesoria {
-  opaskaNadgarstek: { rodzaj: "frotka" | "tasma" | "silikon"; kolor: string; reka: "lewa" | "prawa" | "obie" } | null;
-  opaskaWlosy: { rodzaj: "opaska" | "gumka" | "przepaska"; kolor: string } | null;
+  /** 2.1.14: `marka` — marka butów z osobistej umowy (frotka/silikon); taśma (tejp) bez marki */
+  opaskaNadgarstek: { rodzaj: "frotka" | "tasma" | "silikon"; kolor: string; reka: "lewa" | "prawa" | "obie"; marka: string | null } | null;
+  /** 2.1.14: `marka` — marka butów z osobistej umowy (logo na opasce) */
+  opaskaWlosy: { rodzaj: "opaska" | "gumka" | "przepaska"; kolor: string; marka: string | null } | null;
   tasmaKinezjo: { miejsce: "lydka" | "udo" | "bark" | "kolano"; kolor: string } | null;
+  /** 2.1.14: bandaż (taśma elastyczna) na rękach — nawyk z DNA albo wybór z kreatora; BEZ marki, kolor nadaje ubiór meczowy
+   *  (kolor warstwy termo = kolor główny koszulki, generatorUbioru.kolorBielizny) */ bandaz: BandazRak | null;
   tasmaPalce: boolean; getryNaciete: boolean; okularySportowe: boolean;
   /** biżuteria, którą sędzia każe zdjąć (IFAB 4.1) — kolczyk z twarzy DNA, obrączka, łańcuszek */ bizuteria: string[];
   nawyki: string[];
@@ -63,12 +95,14 @@ const NAWYKI = ["zawiązuje sznurówki dwa razy, zawsze od lewego buta", "wkład
 
 /** 2.1.13: opaska na włosy osoby — JEDNO źródło dla portretu 3D (twarzParametry), modeli w scenach (sprzet3d) i karty sprzętu:
  *  wybór z kreatora (rodzaj, kolor) ma pierwszeństwo, bez wyboru — nawyk z DNA (profil wyglądu). null — bez opaski. */
-export function opaskaWlosowOsoby(dna: number | undefined): { rodzaj: "frotka" | "opaska"; kolor: string } | null {
+export function opaskaWlosowOsoby(dna: number | undefined, osoba?: Pick<OsobaSprzetu, "id" | "dna" | "wiek" | "bramkarz" | "poziom">): { rodzaj: "frotka" | "opaska"; kolor: string; /** 2.1.14: marka butów z osobistej umowy (logo na opasce) */ marka: string | null } | null {
   if (dna == null) return null;
   const w = wyborSprzetu(dna), k = `${dna >>> 0}|opw`;
+  // 2.1.14: jedna osobista umowa na buty — logo na opasce = marka butów (osoba znana scenie albo rejestr DNA dla portretu)
+  const marka = () => { try { return osoba ? markaUmowyButow(osoba) : markaUmowyButowDna(dna); } catch { return null; } };
   const rodzaj = "opaskaWlosy" in w ? w.opaskaWlosy ?? null : profilWygladu(dna >>> 0, "zawodnik").detale.opaska ? (u01(k + "r") < 0.5 ? "opaska" as const : "frotka" as const) : null;
-  if (!rodzaj) return !("opaskaWlosy" in w) && cechyWygladu(dna).fryzuraMecz === "opaska" ? { rodzaj: "opaska", kolor: w.opaskaWlosyKolor ?? "#141414" } : null; // fryzura meczowa „opaska”
-  return { rodzaj, kolor: w.opaskaWlosyKolor ?? (u01(k + "k") < 0.6 ? "#111111" : "#f4f4f4") };
+  if (!rodzaj) return !("opaskaWlosy" in w) && cechyWygladu(dna).fryzuraMecz === "opaska" ? { rodzaj: "opaska", kolor: w.opaskaWlosyKolor ?? "#141414", marka: marka() } : null; // fryzura meczowa „opaska”
+  return { rodzaj, kolor: w.opaskaWlosyKolor ?? (u01(k + "k") < 0.6 ? "#111111" : "#f4f4f4"), marka: marka() };
 }
 
 /** Osobiste akcesoria zawodnika — z DNA (stałe), bez pogody. */
@@ -77,19 +111,22 @@ export function akcesoriaZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu, barwy?
   const pw = o.dna != null ? profilWygladu(o.dna >>> 0, "zawodnik") : null;
   const x = u01(k + "|nad");
   const kolBarw = barwy?.[0] ?? "#111111";
-  let opaskaNadgarstek: Akcesoria["opaskaNadgarstek"] = x < 0.1 ? { rodzaj: "frotka" as const, kolor: u01(k + "|nk") < 0.5 ? "#f4f4f4" : "#111111", reka: wybierz(["lewa", "prawa", "obie"] as const, k + "|nr") } : x < 0.2 ? { rodzaj: "tasma" as const, kolor: u01(k + "|nk2") < 0.6 ? "#f4f4f4" : kolBarw, reka: wybierz(["lewa", "prawa", "obie"] as const, k + "|nr2") } : x < 0.24 ? { rodzaj: "silikon" as const, kolor: hsl(h32(k + "|sil") % 360, 0.8, 0.5), reka: "lewa" as const } : null;
-  // P21: wybory z kreatora (zakładka „Sprzęt”): opaska na nadgarstek (brak / jedna / obie; rodzaj z „Detale”: silikonowa / materiałowa)
+  // 2.1.14: jedna osobista umowa na buty — frotki i opaska na włosy noszą markę BUTÓW zawodnika (nie producenta strojów klubu)
+  const mb = markaUmowyButow({ id: o.id, dna: o.dna, wiek: o.wiek, bramkarz: o.bramkarz, poziom: o.poziom });
+  let opaskaNadgarstek: Akcesoria["opaskaNadgarstek"] = x < 0.1 ? { rodzaj: "frotka" as const, kolor: u01(k + "|nk") < 0.5 ? "#f4f4f4" : "#111111", reka: wybierz(["lewa", "prawa", "obie"] as const, k + "|nr"), marka: mb } : x < 0.2 ? { rodzaj: "tasma" as const, kolor: u01(k + "|nk2") < 0.6 ? "#f4f4f4" : kolBarw, reka: wybierz(["lewa", "prawa", "obie"] as const, k + "|nr2"), marka: null } : x < 0.24 ? { rodzaj: "silikon" as const, kolor: hsl(h32(k + "|sil") % 360, 0.8, 0.5), reka: "lewa" as const, marka: mb } : null;
+  // P21 / 2.1.14: wybory z kreatora (zakładka „Sprzęt”): frotka na nadgarstek (brak / lewy / prawy / oba) i jej kolor; rodzaj
+  // z „Detale” (silikonowa / materiałowa); marka zawsze z umowy na buty
   const wyb = wyborSprzetu(o.dna), wDet = wygladOsoby(o.dna)?.v.opaskaNadgarstek;
   if (wyb.opaskaReka === "brak") opaskaNadgarstek = null;
   else if (wyb.opaskaReka) {
-    const rodzaj = wDet === 1 ? "silikon" as const : wDet === 2 ? "frotka" as const : opaskaNadgarstek?.rodzaj ?? "frotka";
-    const kolor = opaskaNadgarstek?.kolor ?? (u01(k + "|nk") < 0.5 ? "#f4f4f4" : "#111111");
-    opaskaNadgarstek = { rodzaj, kolor, reka: wyb.opaskaReka === "obie" ? "obie" : opaskaNadgarstek?.reka === "prawa" ? "prawa" : "lewa" };
-  }
-  // P21: tejpy na nadgarstkach — biała taśma na obu (pod nią opaski nie widać)
-  if (wyb.tejpy === "nadgarstki") opaskaNadgarstek = { rodzaj: "tasma", kolor: "#f1efe8", reka: "obie" };
-  const ow = opaskaWlosowOsoby(o.dna); // 2.1.13: jedno źródło (kreator → nawyk z DNA) — portret, model 3D, karta sprzętu
-  const opaskaWlosy = ow ? { rodzaj: ow.rodzaj === "frotka" ? "gumka" as const : "opaska" as const, kolor: ow.kolor } : null;
+    const rodzaj = wDet === 1 ? "silikon" as const : wDet === 2 ? "frotka" as const : opaskaNadgarstek?.rodzaj === "silikon" ? "silikon" as const : "frotka" as const;
+    const kolor = wyb.opaskaRekaKolor ?? (opaskaNadgarstek && opaskaNadgarstek.rodzaj !== "tasma" ? opaskaNadgarstek.kolor : u01(k + "|nk") < 0.5 ? "#f4f4f4" : "#111111");
+    opaskaNadgarstek = { rodzaj, kolor, reka: wyb.opaskaReka, marka: mb };
+  } else if (opaskaNadgarstek && opaskaNadgarstek.rodzaj !== "tasma" && wyb.opaskaRekaKolor) opaskaNadgarstek = { ...opaskaNadgarstek, kolor: wyb.opaskaRekaKolor };
+  // P21: tejpy na nadgarstkach — biała taśma na obu (pod nią opaski nie widać); taśma bez marki
+  if (wyb.tejpy === "nadgarstki") opaskaNadgarstek = { rodzaj: "tasma", kolor: "#f1efe8", reka: "obie", marka: null };
+  const ow = opaskaWlosowOsoby(o.dna, o); // 2.1.13: jedno źródło (kreator → nawyk z DNA) — portret, model 3D, karta sprzętu
+  const opaskaWlosy = ow ? { rodzaj: ow.rodzaj === "frotka" ? "gumka" as const : "opaska" as const, kolor: ow.kolor, marka: ow.marka } : null;
   const t = u01(k + "|kin");
   const kinKol = wybierz(["#e8c9a8", "#111111", "#1e88e5"], k + "|kink2"); // P21: tejp z kreatora — czarny / beżowy / niebieski z nawyku
   const tasmaKinezjo = wyb.tejpy === "lydka" || wyb.tejpy === "udo" ? { miejsce: wyb.tejpy, kolor: kinKol } : t < (p <= 3 ? 0.16 : 0.08) ? { miejsce: wybierz(["lydka", "udo", "bark", "kolano"] as const, k + "|kinm"), kolor: wybierz(["#e8c9a8", "#111111", "#1e88e5", "#ff4f8b"], k + "|kink") } : null;
@@ -101,7 +138,7 @@ export function akcesoriaZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu, barwy?
   const nawyki = [wybierz(NAWYKI, k + "|naw1")];
   if (u01(k + "|naw2p") < 0.4) { const n2 = wybierz(NAWYKI, k + "|naw2"); if (n2 !== nawyki[0]) nawyki.push(n2); }
   if (getryNaciete && !nawyki.some((n) => n.includes("rozcina"))) nawyki.push("rozcina getry na łydkach, żeby nie uciskały");
-  return { opaskaNadgarstek, opaskaWlosy, tasmaKinezjo, tasmaPalce: wyb.tejpy === "palce" || (!!o.bramkarz && u01(k + "|tp") < 0.5), getryNaciete, okularySportowe: u01(k + "|oku") < 0.003, bizuteria, nawyki };
+  return { opaskaNadgarstek, opaskaWlosy, tasmaKinezjo, bandaz: bandazOsoby({ id: o.id, dna: o.dna, bramkarz: o.bramkarz }), tasmaPalce: wyb.tejpy === "palce" || (!!o.bramkarz && u01(k + "|tp") < 0.5), getryNaciete, okularySportowe: u01(k + "|oku") < 0.003, bizuteria, nawyki };
 }
 
 /** Rękawice bramkarzy drużyny — bez powtórek w zespole (wariant podbijany jak w rejestrze butów). */

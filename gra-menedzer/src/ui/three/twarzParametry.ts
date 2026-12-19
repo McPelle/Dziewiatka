@@ -148,6 +148,7 @@ export interface ParametryTwarzy {
   /** 2.0.0: ziarno wzoru tatuażu (edytor) i wyblaknięcie tuszu z wiekiem 0..0.55 (generator starzenia) */ tatuazZiarno?: number; tatuazBlakniecie?: number;
   /** 2.0.0: wzór siwienia (geny): 0 skronie, 1 pasmo, 2 sól i pieprz */ wzorSiwienia?: number;
   kolorOpaski: [number, number, number];
+  /** 2.1.14: marka butów z osobistej umowy — logo na opasce (null — osoba nieznana rejestrom albo bez opaski) */ markaOpaski: string | null;
   /** 2.1.13: frotka (szersza, grubsza) albo opaska (węższa) — siatka wlosy/karty.siatkaOpaskiGlowy */ rodzajOpaski?: "frotka" | "opaska";
   odchylenie: number; // obrót głowy na portrecie (rad)
   mimika: StylMimiki;
@@ -457,7 +458,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     tatuaze: znane?.tatuaze ? clamp(Math.round(znane.tatuaze), 0, 2) : tatW, ...(tatW ? { tatuazZiarno: wj("tatuazWzor") ? (dna ^ Math.imul(Math.round(W!.tatuazWzor) + 1, 0x2f6b9a1d)) >>> 0 : dna, tatuazBlakniecie: wyblakniecieTatuazu(wiek, wj("tatuazWiek") ? W!.tatuazWiek : 19) } : {}),
     wzorSiwienia: S.wzorSiwienia,
     wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien, gladko,
-    brwiGrub: bG, brwiLuk: bL, brwiKat: bK, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, rodzajOpaski, kolorOpaski,
+    brwiGrub: bG, brwiLuk: bL, brwiKat: bK, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, rodzajOpaski, kolorOpaski, markaOpaski: opW?.marka ?? null,
     odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28 /* kucyk/kok widoczny z boku */, mimika, ziarno: (h % 9973) / 9973,
     starzenie: { siwZarostu: siwP(S.siwiznaZarostu), siwBrwi: siwP(S.siwiznaBrwi), czolo: S.zmarszczki.czolo, kurze: S.zmarszczki.kurze, bruzdy: S.zmarszczki.bruzdy, lwia: S.zmarszczki.lwia, usta: S.zmarszczki.usta, szyja: S.zmarszczki.szyja, norwood: S.norwood },
   };
@@ -512,5 +513,6 @@ export function kluczPortretu(o: OsobaTwarzy): string {
   const zn = cechyRealne(o), wz = twarzWzoru({ seed: o.seed, realna: o.realna, dna: dnaTwarzy(o) });
   const rz = (zn ? `|r${hash32(JSON.stringify(zn)).toString(36)}` : "") + (wz ? `|p${hash32(JSON.stringify(wz)).toString(36)}` : ""); // cechy realnej osoby i (P8) twarz z wzoru — zmiana danych = nowy portret tylko tej osoby
   const wh = `${kluczWygladu(o.dna != null ? o.dna : undefined)}${kluczHistorii(o.dna)}`; // 2.0.0: edytor wyglądu, stres i ślady kariery
-  return `v${WERSJA}${pz}${rz}${wh}|${st}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
+  const mo = (() => { const r = o.rola ?? "zawodnik"; if (r !== "zawodnik" && r !== "junior" && r !== "bramkarz") return ""; try { const w = opaskaWlosowOsoby(dnaTwarzy(o)); return w?.marka ? `|mo${w.marka}` : ""; } catch { return ""; } })(); // 2.1.14: logo marki butów na opasce
+  return `v${WERSJA}${pz}${rz}${wh}${mo}|${st}|${o.przezroczyste ? "t" : ""}|${dnaTwarzy(o)}|${o.plec ?? ""}|${o.seed}|${Math.round(o.wiek ?? -1)}|${o.kraj ?? ""}|${o.rola ?? ""}|${nb}|${c}`;
 }

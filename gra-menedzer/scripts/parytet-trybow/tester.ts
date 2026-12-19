@@ -1869,11 +1869,13 @@ async function sekcjaP20Opaski() {
   ok(/texNapis = new Map/.test(tl) && /c\.width = 512; c\.height = 128/.test(tl), "tekstura nadruku: jedna na markę (pamięć podręczna), 512×128 — bez dużych tekstur");
   // stałe rysunku w GLSL i TSL zgodne (szerokość logo, patka 4 cm, pas rzepu 2 cm)
   const st = (t: string) => [/0\.74/.test(t), /tabL = 0\.04/.test(t) || /tabL = 0\.04/.test(t), /0\.5 \* tabL \+ 0\.02/.test(t)];
-  ok(JSON.stringify(st(ub)) === JSON.stringify(st(porty)) && st(ub).every(Boolean), "GLSL i TSL: te same wymiary nadruku, patki i rzepu");
+  // 2.1.14: rysunek opaski (OPASKA_GLSL) przeniesiony do opaski3d.ts — jedno źródło dla getrów, frotek i bandaży na rękach
+  const opG = czytaj("src/ui/three/opaski3d.ts"), ubG = ub + "\n" + opG;
+  ok(JSON.stringify(st(ubG)) === JSON.stringify(st(porty)) && st(ubG).every(Boolean) && /OPASKA_GLSL/.test(ub) && /export const OPASKA_GLSL/.test(opG), "GLSL i TSL: te same wymiary nadruku, patki i rzepu (OPASKA_GLSL w opaski3d — getry, frotki, bandaże)");
   // P20b: marka TYLKO na opasce — taśma (także pod kolanem, trzymająca ochraniacz) nigdy nie ma marki, nadruku ani rzepu
   const tasmy = ids.flatMap((id) => KOMPLETY.flatMap((k) => { const n = nogi(m, id, k); return [n.opaski.kostka, n.opaski.kolano].filter((o): o is NonNullable<typeof o> => !!o && o.rodzaj === "tasma"); }));
   ok(tasmy.length > 50 && tasmy.every((o) => o.marka == null && !o.rzep), `taśma zawsze gładka — bez marki i nadruku (${tasmy.length} taśm)`);
-  ok(/step\(opP\.z, 1\.5\)/.test(ub) && /\.mul\(step\(P\.z, 1\.5\)\)/.test(porty) && /rodzaj === "opaska" && op\.kolano\.marka/.test(ub), "rysunek: nadruk marki tylko na opasce (GLSL pełna/lekka i TSL) — taśma bez logo nawet przy błędnych danych");
+  ok(/1\.0 - step\(1\.5, opP\.z\) \* step\(opP\.z, 2\.5\)/.test(opG) && /\.mul\(sub\(1\.0, step\(1\.5, P\.z\)\.mul\(step\(P\.z, 2\.5\)\)\)\)/.test(porty) && /rodzaj === "opaska" && op\.kolano\.marka/.test(ub), "rysunek: nadruk marki tylko na opasce (GLSL pełna/lekka i TSL) — taśma bez logo nawet przy błędnych danych");
   // P20b: opaska/taśma PODTRZYMUJE ochraniacz — wysokość z płytki (pozycjeOpasek), pas leży na brzegu płytki
   const zle2: string[] = [];
   for (const id of ids) for (const k of KOMPLETY) {
@@ -1982,7 +1984,17 @@ async function sekcjaP21KreatorSprzet() {
   // 2.1.13: kolor opaski na włosy z kreatora — akcesoria (karta sprzętu), portret i model 3D z jednego źródła (opaskaWlosowOsoby)
   pole("opaskaWlosyKolor", "Kolor opaski na włosy", W.KOLORY_OPASKI_WLOSOW.map((k, i) => [k.nazwa, ids.reduce((n, id) => { const d = m.zawodnicy[id].dna!; let x = 0;
     for (const rodz of [1, 2]) { zW(d, { opaskaWlosy: rodz, opaskaWlosyKolor: i + 1 }); try { if (ak(id).opaskaWlosy?.kolor === k.kolor) x++; } finally { zW(d, null); } } return n + x / 2; }, 0) / Math.max(1, ids.length)] as [string, number]));
-  pole("opaskaReka", "Opaska na nadgarstek", [["brak", ile(ids, "opaskaReka", 1, (id) => ak(id).opaskaNadgarstek === null)], ["na jednym", ile(ids, "opaskaReka", 2, (id) => ["lewa", "prawa"].includes(ak(id).opaskaNadgarstek?.reka ?? ""))], ["na obu", ile(ids, "opaskaReka", 3, (id) => ak(id).opaskaNadgarstek?.reka === "obie")]]);
+  pole("opaskaReka", "Opaska na nadgarstek", [["brak", ile(ids, "opaskaReka", 1, (id) => ak(id).opaskaNadgarstek === null)], ["lewy (dawne „na jednym”)", ile(ids, "opaskaReka", 2, (id) => ak(id).opaskaNadgarstek?.reka === "lewa")], ["na obu", ile(ids, "opaskaReka", 3, (id) => ak(id).opaskaNadgarstek?.reka === "obie")], ["prawy", ile(ids, "opaskaReka", 4, (id) => ak(id).opaskaNadgarstek?.reka === "prawa")]]);
+  // 2.1.14: frotki — kolor z kreatora, marka butów; skarpety antypoślizgowe — zawsze, wybór tylko koloru; bandaż — wariant i strona
+  pole("opaskaRekaKolor", "Kolor frotek", W.KOLORY_OPASKI_WLOSOW.map((k, i) => [k.nazwa, ids.reduce((n, id) => { const d = m.zawodnicy[id].dna!; zW(d, { opaskaReka: 3, opaskaRekaKolor: i + 1 }); try { const o = ak(id).opaskaNadgarstek; return n + (o?.kolor === k.kolor && o.rodzaj !== "tasma" && !!o.marka ? 1 : 0); } finally { zW(d, null); } }, 0) / Math.max(1, ids.length)] as [string, number]));
+  pole("skarpetyKolor", "Skarpety antypoślizgowe (zawsze)", [["w kolorze getrów", ile(ids, "skarpetyKolor", 1, (id) => { const u = ub(m, id); return u.skarpety.styl === "ciete" && u.skarpety.wlasny.toLowerCase() === ST.getry && !u.skarpety.tasma; })],
+    ["białe (pod taśmą)", ile(ids, "skarpetyKolor", 2, (id) => { const u = ub(m, id); return u.skarpety.styl === "ciete" && u.skarpety.wlasny === G.SKARPETA_BIALA && u.skarpety.tasma && u.skarpety.kolor.toLowerCase() === ST.getry; })],
+    ["czarne (pod taśmą)", ile(ids, "skarpetyKolor", 3, (id) => { const u = ub(m, id); return u.skarpety.styl === "ciete" && u.skarpety.wlasny === G.SKARPETA_CZARNA && u.skarpety.tasma; })],
+    ["z nawyku — też zawsze", ile(ids, "skarpetyKolor", 0, (id) => ub(m, id).skarpety.styl === "ciete" && !!ub(m, id).skarpety.marka)]]);
+  pole("bandaz", "Bandaż na rękach", [["brak", ile(ids, "bandaz", 1, (id) => ak(id).bandaz === null && ub(m, id).bandaz === null)], ["nadgarstek", ile(ids, "bandaz", 2, (id) => ak(id).bandaz?.wariant === "nadgarstek" && ub(m, id).bandaz?.kolor === ST.koszulka)],
+    ["nadgarstek i dłoń", ile(ids, "bandaz", 3, (id) => ak(id).bandaz?.wariant === "dlon" && ub(m, id).bandaz?.marka === null)], ["do połowy przedramienia", ile(ids, "bandaz", 4, (id) => ak(id).bandaz?.wariant === "przedramie" && ub(m, id).bandaz?.wariant === "przedramie")]]);
+  pole("bandazStrona", "Bandaż — która ręka", [["obie", ile(ids, "bandazStrona", 1, (id) => { zW(m.zawodnicy[id].dna!, { bandaz: 2, bandazStrona: 1 }); return ak(id).bandaz?.strona === "obie"; })],
+    ["lewa", ile(ids, "bandazStrona", 2, (id) => { zW(m.zawodnicy[id].dna!, { bandaz: 2, bandazStrona: 2 }); return ak(id).bandaz?.strona === "lewa"; })], ["prawa", ile(ids, "bandazStrona", 3, (id) => { zW(m.zawodnicy[id].dna!, { bandaz: 2, bandazStrona: 3 }); return ak(id).bandaz?.strona === "prawa"; })]]);
   // styl: postawa, chód, cieszynka (profil wyglądu — sceny 3D)
   { const d = m.zawodnicy[ids[0]].dna!;
     const post = [0, 1, 2, 3].map((i) => JSON.stringify(W.posturaZWygladu({ wersja: 1, v: { postawa: i } }))), chod = [1, 2, 3, 4].map((i) => JSON.stringify(W.ruchZWygladu({ wersja: 1, v: { chod: i } })));
@@ -2720,7 +2732,7 @@ async function sekcja2113Latka() {
   ok(owK?.rodzaj === "frotka" && owK.kolor === WO.KOLORY_OPASKI_WLOSOW[2].kolor && pK.opaska === 1 && pK.rodzajOpaski === "frotka" && Math.abs(pK.kolorOpaski[0] - 0xc8 / 255) < 0.01,
     `A1: wybór z kreatora (frotka, ${WO.KOLORY_OPASKI_WLOSOW[2].nazwa}) → portret 3D i model (${owK?.rodzaj} ${owK?.kolor})`);
   WO.ustawWygladOsoby(dnaK, null);
-  ok(/opaskaWlosowOsoby\(o\.dna\)/.test(czytaj("src/ui/three/sprzet3d.ts")) && /siatkaOpaskiModelu\(/.test(czytaj("src/ui/three/wyglad3d2110.ts")) && /siatkaOpaskiGlowy\(/.test(czytaj("src/ui/three/twarz3d.ts")) && /siatkaOpaskiGlowy\(/.test(czytaj("src/ui/three/wlosy/wlosyModelu.ts"))
+  ok(/opaskaWlosowOsoby\(o\.dna[,)]/.test(czytaj("src/ui/three/sprzet3d.ts")) && /siatkaOpaskiModelu\(/.test(czytaj("src/ui/three/wyglad3d2110.ts")) && /siatkaOpaskiGlowy\(/.test(czytaj("src/ui/three/twarz3d.ts")) && /siatkaOpaskiGlowy\(/.test(czytaj("src/ui/three/wlosy/wlosyModelu.ts"))
     && /opaska: p\.opaska > 0/.test(czytaj("src/ui/three/twarz3d.ts")) && /id: "opaskaWlosyKolor"/.test(czytaj("src/ui/zawodnik/wygladSchemat.ts")),
     "A1: jedna siatka opaski (portret, „Twarz z bliska”, 360°, mecz) i kolor z kreatora — wspólny kreator obu karier");
   // ——— A2–A4 ———
@@ -2755,6 +2767,108 @@ async function sekcja2113Latka() {
     "B6–B8: te same komponenty w karierze menedżera i zawodnika (symulacja i gra na żywo — ten sam stan), tylko do odczytu, w nawigacji zawodnika");
 }
 
+async function sekcja2114UmowaButow() {
+  console.log("\n63. Łatka 2.1.14 — jedna osobista umowa na buty (skarpety antypoślizgowe, frotki, opaska na włosy w marce butów) i bandaże na rękach (bez marki, kolor termo)");
+  const GK = await import("../../src/engine/generatorKorkow"); const AK = await import("../../src/engine/generatorKorkow/akcesoria"); const WO = await import("../../src/engine/wygladOsoby");
+  const GU = await import("../../src/engine/generatorUbioru"); const SE = await import("../../src/engine/generatorUbioru/sedzia"); const GT = await import("../../src/engine/kompletMeczowy/getry");
+  const RJ = await import("../../src/engine/generatorKolnierzy/rejestr"); const U3 = await import("../../src/ui/ubior3d"); const SK = await import("../../src/engine/generatorReklamStroju/sponsorzyKlubu");
+  const RZ = await import("../../src/engine/reprezentacjeZagraniczne"); const TP = await import("../../src/ui/three/twarzParametry");
+  const zW = (dna: number, v: Record<string, number> | null) => WO.ustawWygladOsoby(dna, v ? { wersja: 1, v: { ...v, [WO.KLUCZ_WERSJI_SPRZETU]: WO.WERSJA_SPRZETU } } : null);
+  type Os = { id: string; dna: number; wiek: number; bramkarz: boolean; poziom: number };
+  // ——— próbka ze WSZYSTKICH grup: seniorzy (szczebel centralny i ZPN), rezerwy, juniorzy U-19/U-17/U-15, bramkarze, kluby UEFA,
+  //     reprezentacje, kluby fikcyjne (wylosowane przy nowej grze) i własny klub gracza (kadra + akademia) ———
+  const m = swiatMenedzera(), moj = m.kluby[m.mojKlub] ?? Object.values(m.kluby).find((k) => (k.zawodnicy ?? []).length > 15)!; // menedżer bez klubu — klub, który obejmie
+  const grupy: Record<string, { os: Os; st: import("../../src/engine/generatorUbioru").StrojUbioru }[]> = {};
+  const dodaj = (g: string, os: Os, st: import("../../src/engine/generatorUbioru").StrojUbioru) => (grupy[g] ??= []).push({ os, st });
+  const stKlubu = (nazwa: string, poziom: number, kat?: string, br = false) => { const kt = kity({ nazwa } as never, kat as never); const k = (br ? kt.bramkarz : kt.pole)[0]; return { ...U3.strojUbioru(k), producent: SK.producentKlubu(null, { id: nazwa, nazwa, poziom } as never) }; };
+  const kan = RJ.klubyKanonicznie(); const typ = (k: (typeof kan)[number]) => k.euro ? "kluby UEFA" : k.kategoria ? `juniorzy ${k.kategoria}` : /\s(II|III|IV)(\s|$)/.test(k.nazwa) ? "rezerwy" : k.poziom <= 4 ? "seniorzy (szczebel centralny)" : "seniorzy (ZPN)";
+  const wziete: Record<string, number> = {};
+  kan.forEach((k, i) => { const g = typ(k); if ((wziete[g] = (wziete[g] ?? 0) + 1) > 6) return; const wiek = k.kategoria === "U15" ? 14 : k.kategoria === "U17" ? 16 : k.kategoria === "U19" ? 18 : 22 + (i % 12);
+    for (let j = 0; j < 4; j++) { const br = j === 3; dodaj(br ? "bramkarze" : g, { id: `p63:${i}:${j}`, dna: (i * 7919 + j * 104729 + 63) >>> 0, wiek, bramkarz: br, poziom: k.euro ? 1 : k.poziom }, stKlubu(k.nazwa, k.poziom, k.kategoria, br)); } });
+  for (const kraj of (await RZ.krajeZ()).slice(0, 6)) { const r = await RZ.reprezentacjaZ(kraj); const pole = r ? RZ.kompletyZ(r, "A" as never) : []; if (!pole.length) continue;
+    const st = { ...U3.strojUbioru({ ...pole[0], wzor: "jednolity" } as never), producent: undefined };
+    for (let j = 0; j < 4; j++) dodaj("reprezentacje", { id: `kadra63:${kraj}:${j}`, dna: (kraj.length * 2654435761 + j * 40503) >>> 0, wiek: 21 + j * 3, bramkarz: j === 3, poziom: 0 }, st); }
+  for (const zid of (moj.zawodnicy ?? []).slice(0, 18)) { const z = m.zawodnicy[zid]; if (z) dodaj(z.poz === "BR" ? "bramkarze" : "własny klub", { id: z.id, dna: z.dna!, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: moj.poziom }, stKlubu(moj.nazwa, moj.poziom, undefined, z.poz === "BR")); }
+  for (const zid of (moj.juniorzy ?? []).slice(0, 10)) { const z = m.zawodnicy[zid]; if (z) dodaj("własny klub (akademia)", { id: z.id, dna: z.dna!, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: moj.poziom }, stKlubu(moj.nazwa, moj.poziom)); }
+  const znane = new Set(kan.map((k) => k.nazwa));
+  { // klub fikcyjny — założony przez gracza (stworzWlasnyKlub: nazwa, herb, stroje i kadra wygenerowane, spoza rejestru)
+    ustawZiarno(6363); const a = nowaGra("Trener Umowy", SCIEZKI.find((x) => x.id === SCIEZKA)!); const L = a.ligi[a.ligi.length - 1];
+    const o: OpcjeKlubu = { nazwa: "KS Umowa Butów", skrot: "UMB", miasto: "Wieliczka", rokZalozenia: 2026, barwy: ["#1d428a", "#ffffff"], stadion: "", pojemnosc: 300, wlasciciel: "stowarzyszenie", budzet: "sredni",
+      zastepujeId: L.kluby[0], dolacz: trybDolaczenia(a, a.ligi.indexOf(L)) === "dopisanie", herbProjekt: { kolo: true, wzor: "pas", mono: "U" }, tozsamosc: { przydomek: "Umowni" }, akademia: 2, murawa: "naturalna", oswietlenie: true };
+    ustawZiarno(6364); const kid = stworzWlasnyKlub(a, o), kf = a.kluby[kid]; const stF = (br: boolean) => { const kt = kity(kf); return { ...U3.strojUbioru((br ? kt.bramkarz : kt.pole)[0]), producent: SK.producentKlubu(a, kf) }; };
+    for (const zid of [...(kf.zawodnicy ?? []), ...(kf.juniorzy ?? [])]) { const z = a.zawodnicy[zid]; if (z) dodaj(z.wiek <= 19 ? "klub fikcyjny gracza (juniorzy)" : "klub fikcyjny gracza", { id: z.id, dna: z.dna!, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: kf.poziom }, stF(z.poz === "BR")); }
+  }
+  for (const k of Object.values(m.kluby).filter((k) => k.id !== moj.id && !znane.has(k.nazwa)).slice(0, 6)) for (const zid of (k.zawodnicy ?? []).slice(0, 4)) { const z = m.zawodnicy[zid]; if (z) dodaj("kluby fikcyjne", { id: z.id, dna: z.dna!, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: k.poziom }, stKlubu(k.nazwa, k.poziom, undefined, z.poz === "BR")); }
+  for (const k of Object.values(m.kluby).filter((k) => k.id !== moj.id && znane.has(k.nazwa)).slice(0, 4)) for (const zid of (k.zawodnicy ?? []).slice(0, 4)) { const z = m.zawodnicy[zid]; if (z) dodaj("seniorzy (świat gry)", { id: z.id, dna: z.dna!, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: k.poziom }, stKlubu(k.nazwa, k.poziom, undefined, z.poz === "BR")); }
+  // ——— A9: marka skarpet / frotek / opaski = marka butów (z umowy osobistej, nie marki klubu); skarpety zawsze; jedno źródło ———
+  let razem = 0, innaNizKlub = 0; const zle: string[] = [];
+  for (const [g, lista] of Object.entries(grupy)) {
+    let zleG = 0;
+    for (const [n, { os, st }] of lista.entries()) {
+      zW(os.dna, { opaskaReka: [2, 3, 4][n % 3], opaskaRekaKolor: 1 + (n % 5), opaskaWlosy: 1 + (n % 2), skarpetyKolor: n % 4 });
+      try {
+        for (const temp of [22, 3]) {
+          const w = { temp, organizator: os.poziom <= 1 ? "UEFA" : "PZPN", poziom: os.poziom } as never;
+          const ub = GU.ubiorZawodnika(os, w, st, os.bramkarz ? "bramkarz" : "pole"); razem++;
+          const mb = ub.nogi?.buty.marka, mu = GK.markaUmowyButow(os, os.poziom), ak = AK.akcesoriaZawodnika(os, { sezon: 0 } as never), um = GT.umowaButowOsoby(os);
+          const fr = ak.opaskaNadgarstek, ow = ak.opaskaWlosy, op3 = U3.opcjeModeluUbioru(ub);
+          const blad = !mb ? "brak butów" : ub.skarpety.marka !== mb ? `skarpety ${ub.skarpety.marka} ≠ buty ${mb}` : mu !== mb ? `umowa ${mu} ≠ buty ${mb}` : um.marka !== mb ? `karta ${um.marka} ≠ buty ${mb}`
+            : !fr || fr.rodzaj === "tasma" || fr.marka !== mb ? `frotka ${fr?.marka ?? "—"} ≠ buty ${mb}` : !ow || ow.marka !== mb ? `opaska ${ow?.marka ?? "—"} ≠ buty ${mb}`
+            : ub.skarpety.styl !== "ciete" ? "brak skarpet antypoślizgowych" : op3.skarpetyMarka !== mb ? `model 3D: skarpety ${op3.skarpetyMarka}` : "";
+          if (blad) { zleG++; if (zle.length < 12) zle.push(`${g} ${os.id}: ${blad}`); }
+          if (mb && st.producent && mb !== st.producent) innaNizKlub++;
+        }
+      } finally { zW(os.dna, null); }
+    }
+    ok(zleG === 0 && lista.length > 0, `A9 ${g}: ${lista.length} osób × 2 pogody — skarpety antypoślizgowe (zawsze), frotki i opaska na włosy w marce butów z umowy osobistej; karta i model 3D — ta sama marka`);
+  }
+  ok(zle.length === 0 && Object.keys(grupy).length >= 13, `A9: wszystkie grupy (${Object.keys(grupy).join(", ")}) — ${razem} ubiorów bez rozbieżności${zle.length ? ": " + zle.join("; ") : ""}`);
+  ok(innaNizKlub > 0, `A9: marka butów nie musi być marką producenta strojów klubu (${innaNizKlub} ubiorów w innej marce niż klub — tam marka klubu zostaje na koszulce, spodenkach, getrach, termo, lajkrach, dresach)`);
+  // zmiana butów = zmiana marki wszystkich elementów umowy (kreator: „Ulubiona marka korków”)
+  { const os = grupy["seniorzy (ZPN)"][0].os; let zgodne = 0; const marki = new Set<string>();
+    for (const k of [1, 2, 3, 7]) { zW(os.dna, { korki: k, opaskaReka: 3, opaskaWlosy: 2 }); try { const mb = GK.butyKompletu(os, { sezon: 0 } as never, os.poziom).marka, ak = AK.akcesoriaZawodnika(os, { sezon: 0 } as never), ub = GU.ubiorZawodnika(os, { temp: 15, organizator: "PZPN", poziom: os.poziom } as never, grupy["seniorzy (ZPN)"][0].st, "pole");
+      marki.add(mb); if (ak.opaskaNadgarstek?.marka === mb && ak.opaskaWlosy?.marka === mb && ub.skarpety.marka === mb && GT.umowaButowOsoby(os).marka === mb) zgodne++; } finally { zW(os.dna, null); } }
+    ok(zgodne === 4 && marki.size === 4, `A9: zmiana butów w kreatorze zmienia markę skarpet, frotek, opaski i karty (${[...marki].join(" → ")}; zgodnych ${zgodne}/4)`); }
+  // skarpety: w kreatorze tylko kolor (bez „tak/nie”), frotki brak/lewa/prawa/obie + kolor, opaska — kolor
+  const S = await import("../../src/ui/zawodnik/wygladSchemat");
+  ok(S.POLE.skarpetyKolor?.opcje?.join("|") === "z nawyku|w kolorze getrów|białe|czarne" && !S.POLA_WYGLADU.some((p) => /skarpet/i.test(p.id) && p.opcje?.some((o) => /^(brak|nie|bez)/i.test(o)))
+    && S.POLE.opaskaReka?.opcje?.join("|") === "z nawyku|brak|lewy nadgarstek|oba nadgarstki|prawy nadgarstek" && !!S.POLE.opaskaRekaKolor && !!S.POLE.opaskaWlosyKolor
+    && ["opaskaReka", "opaskaRekaKolor", "skarpetyKolor", "opaskaWlosy", "opaskaWlosyKolor"].every((k) => S.POLE[k]?.sek === "Umowa na buty"), "A9: kreator — skarpety: tylko kolor (zawsze noszone); frotki: brak/lewa/prawa/obie + kolor; opaska: kolor — sekcja „Umowa na buty”");
+  // portret (zna tylko DNA) — logo opaski tej samej marki co model i karta
+  { GK.zarejestrujOsobySprzetu(m as never); let n = 0, zg = 0;
+    for (const zid of (moj.zawodnicy ?? []).slice(0, 12)) { const z = m.zawodnicy[zid]; if (!z?.dna) continue; zW(z.dna, { opaskaWlosy: 2 }); try { n++; const p = TP.parametryTwarzy({ dna: z.dna, seed: z.id, rola: "zawodnik" } as never) as { markaOpaski?: string | null };
+      if (p.markaOpaski && p.markaOpaski === GT.umowaButowOsoby({ id: z.id, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: moj.poziom }).marka) zg++; } finally { zW(z.dna, null); } }
+    ok(n > 0 && zg === n, `A9: portret 3D (opaska na włosy) — logo marki butów jak na karcie i w meczu (${zg}/${n})`); }
+  // sędziowie: skarpety w marce własnych butów, bez bandaży i frotek z umowy zawodnika
+  { let n = 0, zg = 0; const st = { koszulka: "#111111", dodatek: "#f4f4f4", spodenki: "#111111", getry: "#111111", producent: "Kolegium" } as never;
+    for (let j = 0; j < 24; j++) { const o = { id: `sedz63:${j}`, dna: (j * 2654435761 + 7) >>> 0, wiek: 28 + (j % 15) }; const ub = SE.ubiorSedziego(o, { temp: [22, 3][j % 2], organizator: "PZPN", poziom: 1 + (j % 9) } as never, st, o); n++;
+      if (ub.nogi && ub.skarpety.marka === ub.nogi.buty.marka && ub.bandaz === null) zg++; }
+    ok(zg === n, `A9: sędziowie — skarpety w marce ICH butów (ubiorSedziego), bez bandaży (${zg}/${n})`); }
+  // ——— A10: bandaże — bez marki, kolor termo (kolor główny koszulki), warianty i strony, bramkarz pod rękawicą ———
+  { let n = 0, zlb = 0; const war = new Set<string>();
+    for (const [g, lista] of Object.entries(grupy)) for (const [i, { os, st }] of lista.slice(0, 6).entries()) {
+      zW(os.dna, { bandaz: 2 + (i % 3), bandazStrona: 1 + (i % 3), rekaw: 1 });
+      try { const ub = GU.ubiorZawodnika(os, { temp: 18, organizator: "PZPN", poziom: os.poziom } as never, st, os.bramkarz ? "bramkarz" : "pole"); n++; const b = ub.bandaz, a = AK.bandazOsoby(os);
+        if (!b || b.marka !== null || b.kolor.toLowerCase() !== GU.kolorBielizny(st).termo.toLowerCase() || b.kolor.toLowerCase() !== st.koszulka.toLowerCase() || !a || a.wariant !== b.wariant || a.strona !== b.strona) { zlb++; if (zlb < 4) console.log(`   ${g} ${os.id}: ${JSON.stringify(b)}`); }
+        else war.add(`${b.wariant}/${b.strona}`);
+      } finally { zW(os.dna, null); } }
+    ok(zlb === 0 && war.size >= 3, `A10: bandaż w każdej grupie — bez marki, kolor termo = kolor główny koszulki (${n} ubiorów; warianty/strony: ${[...war].sort().join(", ")})`); }
+  { const z1 = AK.zakresBandaza({ wariant: "dlon", strona: "obie" }, { rekawiczki: true }), z2 = AK.zakresBandaza({ wariant: "dlon", strona: "obie" }, { dlugiRekaw: true }), z3 = AK.zakresBandaza({ wariant: "przedramie", strona: "lewa" }, {}), z4 = AK.zakresBandaza({ wariant: "nadgarstek", strona: "lewa" }, { dlugiRekaw: true, rekawiczki: true });
+    ok(z1?.reka === "nadgarstek" && !z1.dlon && z2?.reka === null && z2.dlon && z3?.reka === "polowa" && z4 === null, "A10: bramkarz — rękawica zachodzi na bandaż (widać pas na nadgarstku, dłoń pod rękawicą); długi rękaw zakrywa część na przedramieniu"); }
+  { let n = 0, ile = 0; const roz = new Set<string>(); for (let i = 0; i < 4000; i++) { const dna = (i * 2654435761 + 11) >>> 0, a = AK.bandazOsoby({ id: "x" + i, dna }), b = AK.bandazOsoby({ id: "inna-scena-" + i, dna }); n++; if (JSON.stringify(a) !== JSON.stringify(b)) ile++; if (a) roz.add(a.wariant); }
+    const zN = [...Array(4000).keys()].filter((i) => AK.bandazOsoby({ id: "x" + i, dna: (i * 2654435761 + 11) >>> 0 })).length;
+    ok(ile === 0 && roz.size === 3 && zN > 200 && zN < 800, `A10: nawyk z DNA — deterministyczny, ten sam w każdej scenie (id sceny bez znaczenia; ${n} osób, z bandażem ${zN}, warianty ${[...roz].join("/")})`); }
+  ok(S.POLE.bandaz?.opcje?.join("|") === "z nawyku|brak|nadgarstek|nadgarstek i dłoń|do połowy przedramienia" && S.POLE.bandazStrona?.opcje?.join("|") === "z nawyku|obie ręce|lewa ręka|prawa ręka", "A10: kreator / EdytorWygladu — bandaż (wariant + strona) we wspólnym schemacie obu karier");
+  // ——— jedno źródło (kod): mecz, 360°, karta, Profil → Sprzęt, EdytorWygladu, wspólny kreator ———
+  const s3 = czytaj("src/ui/three/sprzet3d.ts"), w3 = czytaj("src/ui/three/wyglad3d2110.ts"), ew = czytaj("src/ui/zawodnik/EdytorWygladu.tsx"), sz = czytaj("src/ui/SprzetZawodnika.tsx"), gu = czytaj("src/engine/generatorUbioru/index.ts");
+  ok(/bandazOsoby\(/.test(s3) && /zakresBandaza\(/.test(s3) && /bandazNaRekach\(/.test(s3) && /bandazOsoby\(/.test(gu) && /zakresBandaza\(/.test(gu) && /bandazOsoby\(/.test(ew) && /opisBandaza\(/.test(ew) && /opisBandaza\(ak\.bandaz\)/.test(sz)
+    && /pasNaRece\(rig, "Przedramie", strony, a, b, 2, kolor, null/.test(w3) && /pasNaRece\(rig, "Dlonie", strony, a, b, 2, kolor, null/.test(w3) && /bandazKolor: ub\.bandaz\?\.kolor/.test(czytaj("src/ui/ubior3d.ts")),
+    "jedno źródło bandaża: silnik (bandazOsoby/zakresBandaza) → ubiór meczowy, model 3D (mecz, 360°, zdjęcie, szatnia), karta i EdytorWygladu; rysunek taśmy z ochraniaczy (pasNaRece, rodzaj 2, bez marki)");
+  ok(/umowaButowOsoby\(/.test(ew) && /umowaButowOsoby\(/.test(sz) && /markaUmowyButow\(/.test(czytaj("src/ui/three/skarpety3d.ts")) && /skarpetyMarka: ub\.skarpety\.marka/.test(czytaj("src/ui/ubior3d.ts"))
+    && /pierscienNadgarstka\(rig, .*ak\.marka/.test(s3) && /pasNaRece\(rig, "Przedramie", strony, t0, t1, rodzaj === "tasma" \? 2 : 3/.test(w3) && /ustawLogoOpaskiGlowy\(/.test(czytaj("src/ui/three/wlosy/wlosyModelu.ts")) && /markaOpaski/.test(czytaj("src/ui/three/twarzParametry.ts")),
+    "jedno źródło umowy na buty: markaUmowyButow → skarpety (mecz/360°), frotki (pierścień z logo — rysunek opasek z ochraniaczy), opaska na włosy (portret i model), karta, Profil → Sprzęt i EdytorWygladu");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -2763,7 +2877,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

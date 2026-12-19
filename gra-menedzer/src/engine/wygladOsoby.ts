@@ -69,6 +69,8 @@ export function migrujWyglad(w: WygladOsoby): WygladOsoby {
 }
 export type WyborGetrow = "nadKolano" | "doKolana" | "zrolowane";
 export type WyborTejpow = "kostki" | "nadgarstki" | "palce" | "lydka" | "udo";
+/** 2.1.14: bandaż na rękach — sam nadgarstek, nadgarstek z dłonią (owinięta śródręcze, kciuk wolny), do połowy przedramienia. */
+export type WyborBandaza = "nadgarstek" | "dlon" | "przedramie";
 /** Wybory gracza z zakładki „Sprzęt” (undefined = nawyk z DNA). JEDNO miejsce odczytu — czytają je generator ubioru
  *  (rękaw, rękawiczki, koszulka, tejpy), kompletMeczowy (getry, ochraniacze, podtrzymanie), generatorKorkow (marka korków),
  *  dna.profilWygladu (postawa, chód, cieszynka, opaska na włosy, getry modelu 3D) i ui/three/sprzet3d (koszulka, tejpy, opaska). */
@@ -77,7 +79,10 @@ export interface WyborSprzetu {
   koszulka?: "wSpodenkach" | "naWierzchu"; tejpy?: WyborTejpow | null; ochraniacze?: "male" | "duze"; podtrzymanie?: "opaska" | "tasma";
   opaskaWlosy?: "frotka" | "opaska" | null;
   /** 2.1.13: kolor opaski na włosy (hex z KOLORY_OPASKI_WLOSOW) */ opaskaWlosyKolor?: string;
-  /** opaska na nadgarstek na mecz: brak / na jednym / na obu */ opaskaReka?: "brak" | "jedna" | "obie";
+  /** opaska (frotka) na nadgarstek na mecz: brak / lewy / prawy / oba (2.1.14 — dawne „na jednym” = lewy) */ opaskaReka?: "brak" | "lewa" | "prawa" | "obie";
+  /** 2.1.14: kolor frotek na nadgarstki (hex z KOLORY_OPASKI_WLOSOW) — marka zawsze z osobistej umowy na buty */ opaskaRekaKolor?: string;
+  /** 2.1.14: kolor skarpet antypoślizgowych (noszone ZAWSZE — wybór tylko koloru): w kolorze getrów / białe / czarne */ skarpetyKolor?: "getry" | "biale" | "czarne";
+  /** 2.1.14: bandaż (taśma elastyczna) na rękach — wariant i strona; bez marki, w kolorze warstwy termo */ bandaz?: WyborBandaza | null; bandazStrona?: "lewa" | "prawa" | "obie";
   /** kolorystyka korków (marka zostaje z kontraktu) */ korkiKolor?: "czarna" | "biala" | "jaskrawa" | "barwy";
   /** kolor rękawic bramkarskich */ rekawiceKolor?: "jaskrawe" | "czarne" | "biale" | "barwy";
   /** opaska na ramię (rękaw koszulki): czarna (żałoba) albo w barwach klubu */ opaskaRamie?: "czarna" | "barwy";
@@ -98,7 +103,11 @@ export function wyborSprzetu(dna: number | undefined): WyborSprzetu {
   if (j("rekawiczki")) o.rekawiczki = ([undefined, "nigdy", "jesien"] as const)[kl(r("rekawiczki"), 0, 2)];
   if (j("koszulka")) o.koszulka = ([undefined, "wSpodenkach", "naWierzchu"] as const)[kl(r("koszulka"), 0, 2)];
   if (j("tejpy")) o.tejpy = ([null, "kostki", "nadgarstki", "palce", "lydka", "udo"] as const)[kl(r("tejpy"), 0, 5)];
-  if (j("opaskaReka")) o.opaskaReka = ([undefined, "brak", "jedna", "obie"] as const)[kl(r("opaskaReka"), 0, 3)];
+  if (j("opaskaReka")) o.opaskaReka = ([undefined, "brak", "lewa", "obie", "prawa"] as const)[kl(r("opaskaReka"), 0, 4)];
+  if (j("opaskaRekaKolor") && r("opaskaRekaKolor") >= 1) o.opaskaRekaKolor = KOLORY_OPASKI_WLOSOW[kl(r("opaskaRekaKolor"), 1, KOLORY_OPASKI_WLOSOW.length) - 1].kolor;
+  if (j("skarpetyKolor")) o.skarpetyKolor = ([undefined, "getry", "biale", "czarne"] as const)[kl(r("skarpetyKolor"), 0, 3)];
+  if (j("bandaz")) o.bandaz = ([undefined, null, "nadgarstek", "dlon", "przedramie"] as const)[kl(r("bandaz"), 0, 4)];
+  if (j("bandazStrona")) o.bandazStrona = ([undefined, "obie", "lewa", "prawa"] as const)[kl(r("bandazStrona"), 0, 3)];
   if (j("korkiKolor")) o.korkiKolor = ([undefined, "czarna", "biala", "jaskrawa", "barwy"] as const)[kl(r("korkiKolor"), 0, 4)];
   if (j("rekawiceKolor")) o.rekawiceKolor = ([undefined, "jaskrawe", "czarne", "biale", "barwy"] as const)[kl(r("rekawiceKolor"), 0, 4)];
   if (j("opaskaRamie")) o.opaskaRamie = ([undefined, "czarna", "barwy"] as const)[kl(r("opaskaRamie"), 0, 2)];

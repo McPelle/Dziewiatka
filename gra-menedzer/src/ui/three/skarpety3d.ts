@@ -15,20 +15,27 @@
 import * as THREE from "three";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
 import { nawykSkarpet, SKARPETA_BIALA, SKARPETA_CZARNA, type StylSkarpet } from "../../engine/kompletMeczowy/getry";
+import { markaUmowyButow } from "../../engine/generatorKorkow"; // 2.1.14: jedna osobista umowa na buty — logo na skarpecie
+import { teksturaNapisuMarki, PROPORCJA_NAPISU_MARKI } from "./teksturaLogo";
 
 /** Górna krawędź części „Skarpety” = dolna krawędź getra ciętego (m, model w pozie spoczynkowej). */
 export const LINIA_CIECIA = 0.1883;
 
-export interface OpcjeSkarpet3d { styl: StylSkarpet; kolor: string; tasma: boolean }
+/** 2.1.14: `marka` — marka butów z osobistej umowy (logo na skarpecie antypoślizgowej, po obu bokach kostki); null — bez nadruku */
+export interface OpcjeSkarpet3d { styl: StylSkarpet; kolor: string; tasma: boolean; marka?: string | null }
 
 /** Styl i kolor skarpet postaci, gdy scena nie podała ubioru (trening, szatnia, sceny bez generatora ubioru): nawyk z DNA/klucza
  *  osoby — ten sam co w meczu; kolor wg ulubionego (bez przepisu ligi — treningi i sceny poza meczem). */
-export function skarpetyDomyslne(o: { osoba?: string; seed: number; dna?: number; getry: string; skarpety?: string; skarpetyStyl?: StylSkarpet; skarpetyTasma?: boolean; rola?: string }): OpcjeSkarpet3d {
+export function skarpetyDomyslne(o: { osoba?: string; seed: number; dna?: number; wiek?: number; getry: string; skarpety?: string; skarpetyStyl?: StylSkarpet; skarpetyTasma?: boolean; skarpetyMarka?: string; rola?: string }): OpcjeSkarpet3d {
   const n = nawykSkarpet({ id: o.osoba ?? `seed:${o.seed}`, dna: o.dna }, o.rola === "bramkarz");
   const styl = o.skarpetyStyl ?? n.styl;
   // łatka 1.6.2 — IFAB Przepis 4 także poza meczem ligowym: widoczna skarpeta w kolorze getra (własne białe/czarne tylko pod taśmą)
   const kolor = o.skarpety ?? o.getry; void n; void SKARPETA_BIALA; void SKARPETA_CZARNA;
-  return { styl, kolor, tasma: !!o.skarpetyTasma };
+  // 2.1.14: marka skarpety = marka butów z umowy — z ubioru meczowego (nogi.buty.marka), a w scenach bez ubioru z tej samej umowy
+  // osoby (zawodnik/bramkarz/junior ze znanym id); sędzia — marka jego butów (ubiorSedziego → skarpety.marka)
+  let marka: string | null = o.skarpetyMarka ?? null;
+  if (!marka && o.osoba && !o.osoba.startsWith("seed:") && (o.rola === "zawodnik" || o.rola === "bramkarz" || o.rola === "junior")) { try { marka = markaUmowyButow({ id: o.osoba, dna: o.dna, wiek: o.wiek, bramkarz: o.rola === "bramkarz" }); } catch { marka = null; } }
+  return { styl, kolor, tasma: !!o.skarpetyTasma, marka };
 }
 
 /** Kolor gumowych kropek: na jasnej skarpecie szare, na ciemnej jasnoszare (silikon). */
@@ -43,11 +50,13 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
   const m = new M({ color: o.kolor }) as THREE.MeshStandardMaterial;
   if ("roughness" in m) { m.roughness = o.tasma ? 0.42 : 0.95; m.metalness = 0; } // frotte: zupełnie matowa (getr 0,75)
   const uKrop = { value: kolorKropek(m.color) }, uTasma = { value: o.tasma ? 1 : 0 };
-  m.userData.skarpety = { uKrop, uTasma }; oznaczTSL(m, "skarpety", { uTasma }); // P16: port WebGPU (bez kropek; P20: z równymi zwojami taśmy)
+  // 2.1.14: logo marki butów (umowa osobista) — ta sama tekstura napisu co na opaskach ochraniaczy (teksturaNapisuMarki)
+  const uSkLogo = { value: teksturaNapisuMarki(o.marka ?? null) }, uSkLogoOn = { value: o.marka && !o.tasma ? 1 : 0 };
+  m.userData.skarpety = { uKrop, uTasma, uSkLogo, uSkLogoOn }; m.userData.markaSkarpet = o.marka ?? null; oznaczTSL(m, "skarpety", { uTasma, uSkLogo, uSkLogoOn }); // P16: port WebGPU (bez kropek; P20: z równymi zwojami taśmy)
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uKrop = uKrop; sh.uniforms.uTasma = uTasma;
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPSk = position;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; uniform vec3 uKrop; uniform float uTasma;")
+    sh.uniforms.uKrop = uKrop; sh.uniforms.uTasma = uTasma; sh.uniforms.uSkLogo = uSkLogo; sh.uniforms.uSkLogoOn = uSkLogoOn;
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPSk = position; vNSk = normal;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPSk; varying vec3 vNSk; uniform vec3 uKrop; uniform float uTasma; uniform sampler2D uSkLogo; uniform float uSkLogoOn;")
       .replace("#include <color_fragment>", `#include <color_fragment>
 {
   float y = vPSk.y;
@@ -72,11 +81,24 @@ export function materialSkarpety(o: OpcjeSkarpet3d, lekka: boolean): THREE.Mater
   }
   // ciemne skarpety: pętelka frotte rozprasza światło — wyraźnie szarawa wobec gładkiego getra (czerń na czerni nadal czytelna)
   float jasS = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); if (jasS < 0.2) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26), 0.45 * (1.0 - jasS / 0.2));
+  // 2.1.14: logo marki butów (umowa osobista) po obu bokach kostki nad kołnierzem buta — wysokość 1,5 cm, proporcja napisu marki,
+  // nadruk biały na ciemnej skarpecie i grafitowy na jasnej; ostre krawędzie (antyaliasing z fwidth, bez rozmycia z mipmap)
+  if (uSkLogoOn > 0.5) {
+    vec3 nn = normalize(vNSk); float bok = nn.x * sign(vPSk.x); // >0 — zewnętrzny bok kostki, <0 — wewnętrzny
+    float aL = atan(nn.z, abs(bok)); // 0 — środek boku, ± ku przodowi/tyłowi
+    float hL = 0.015, wL = hL * ${PROPORCJA_NAPISU_MARKI.toFixed(1)}, yC = 0.163;
+    vec2 uvL = vec2(-aL * 0.042 * sign(bok) * sign(vPSk.x) / wL + 0.5, (y - yC) / hL + 0.5);
+    if (abs(bok) > 0.35 && uvL.x > 0.0 && uvL.x < 1.0 && uvL.y > 0.0 && uvL.y < 1.0) {
+      float al = texture2D(uSkLogo, uvL).a; float jasL = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+      float ostr = smoothstep(0.35, 0.65, al);
+      diffuseColor.rgb = mix(diffuseColor.rgb, jasL > 0.5 ? vec3(0.08) : vec3(0.96), ostr * smoothstep(0.35, 0.5, abs(bok)));
+    }
+  }
   // cień kontaktowy pod odstającym brzegiem getra (łatka 1.6.2): 1,2 cm pod linią cięcia, najciemniej tuż pod brzegiem
   diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(0.0, 0.012, ${LINIA_CIECIA.toFixed(4)} - y));
 }`);
   };
-  m.customProgramCacheKey = () => `skarpetyGrip2${lekka ? "L" : ""}`;
+  m.customProgramCacheKey = () => `skarpetyGrip3${lekka ? "L" : ""}`;
   return m;
 }
 

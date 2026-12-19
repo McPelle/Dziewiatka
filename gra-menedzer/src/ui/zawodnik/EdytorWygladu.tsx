@@ -12,6 +12,9 @@ import { GETRY_360, type Api360, type Cywil360Opcje, type Rekaw360 } from "../st
 import { Sterowanie360, UkladPodgladu, useSzerokiKreator, wysokoscPodgladu } from "../kreator/PodgladNaZywo";
 import type { Klub, PozycjaSzczegolowa, Zawodnik } from "../../engine/types";
 import { kluczWygladu, ustawWygladOsoby, wplywWygladu } from "../../engine/wygladOsoby";
+import { umowaButowOsoby } from "../../engine/kompletMeczowy/getry";
+import { bandazOsoby, opisBandaza } from "../../engine/generatorKorkow/akcesoria"; // 2.1.14: bandaż — to samo źródło co mecz i karta // 2.1.14: jedna osobista umowa na buty (to samo źródło co mecz i karta)
+import { osobaSprzetuDna } from "../../engine/generatorKorkow";
 import { czynnikiFizyczne } from "../../engine/budowa";
 import { Twarz } from "../Twarz";
 import { Stroj360 } from "../stroj360/Stroj360";
@@ -80,9 +83,11 @@ export function EdytorWygladu(p: PropsEdytora) {
   const kw = kluczWygladu(p.dna) + "|" + wer;
   const rola = p.rolaTwarzy ?? (wiekP < 19 ? "junior" : "zawodnik");
   const zawodnik3d = useMemo(() => ({
-    id: `kz-podglad-${p.dna}`, imie: p.imie || "Jan", nazwisko: p.nazwisko || "Nowak", dna: p.dna, wiek: wiekP, wzrost: p.wzrost, waga, wagaMeczowa: waga,
+    id: osobaSprzetuDna(p.dna)?.id ?? `kz-podglad-${p.dna}`, imie: p.imie || "Jan", nazwisko: p.nazwisko || "Nowak", dna: p.dna, wiek: wiekP, wzrost: p.wzrost, waga, wagaMeczowa: waga,
     poz: bramkarz ? "BR" : POZ_KAT[p.pozS] ?? "POM", pozS: p.pozS, numer: p.numer || 9, umiej: 30, potencjal: 50, atrybuty: {}, kariera: [], kontuzja: 0, forma: 0, kondycja: 100, morale: 70, klubId: p.klub?.id ?? null, wyglad: tylkoZmiany(v, p.baza),
   }) as unknown as Zawodnik, [p.dna, p.imie, p.nazwisko, wiekP, p.wzrost, waga, bramkarz, p.pozS, p.klub, kw, p.numer]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 2.1.14: umowa na buty postaci z podglądu (ten sam id co sylwetka 3D) — marka butów = marka skarpet, frotek i opaski
+  const umowa = useMemo(() => { try { return umowaButowOsoby({ id: zawodnik3d.id, dna: p.dna, wiek: wiekP, bramkarz, poziom: p.poziom }); } catch { return null; } }, [zawodnik3d, p.dna, wiekP, bramkarz, p.poziom]);
   const ocena = useMemo(() => ocenNapis({ imie: p.imie || "Jan", nazwisko: p.nazwisko || "Nowak" }, p.napis, p.poziom ?? 6), [p.imie, p.nazwisko, p.napis, p.poziom]);
   const napisPlecy = ocena.dozwolony ? ocena.naKoszulce : (p.nazwisko || "NOWAK").toLocaleUpperCase("pl");
   // po zmianie napisu scena pokazuje plecy (napis nad numerem)
@@ -166,6 +171,8 @@ export function EdytorWygladu(p: PropsEdytora) {
         </View>
       ) : null}
       {zak === "sprzet" && p.setNapis ? <KartaNapisu napis={p.napis} setNapis={p.setNapis} ocena={ocena} /> : null}
+      {zak === "sprzet" ? <KartaWplywu tytul="Bandaż na rękach" linie={[(() => { try { return opisBandaza(bandazOsoby({ id: zawodnik3d.id, dna: p.dna, bramkarz })); } catch { return "brak"; } })()]} stopka="Taśma elastyczna bez marki, w kolorze koszulki termo. Bramkarz — pod rękawicą." /> : null}
+      {zak === "sprzet" ? <KartaWplywu tytul="Umowa na buty" linie={umowa?.linie ?? []} stopka="Jedna osobista umowa: buty, skarpety antypoślizgowe, frotki i opaska na włosy noszą tę samą markę — nie markę producenta strojów klubu. Zmiana butów zmienia markę wszystkich." /> : null}
       <SekcjePol pola={bramkarz ? POLA_WYGLADU : POLA_BEZ_BRAMKARZA} zak={zak as ZakladkaWygladu} v={v} baza={p.baza} ustaw={ustaw} tekst={(pole, x) => wartoscTekst(pole as PoleWygladu, x)} />
       {zak === "cialo" ? (
         <KartaWplywu tytul="Wpływ budowy na grę (łagodny)" linie={wplyw.opisy}

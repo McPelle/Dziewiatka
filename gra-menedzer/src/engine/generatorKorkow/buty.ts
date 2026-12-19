@@ -40,8 +40,11 @@ const wazony = <T>(t: [T, number][], x: number): T => { const s = t.reduce((a, [
 export type UmowaSprzetowa = KontraktButowy & { sygnowana?: boolean };
 const UMOWY_SPRZETOWE = new Map<string, UmowaSprzetowa>();
 przyNowejGrze(() => UMOWY_SPRZETOWE.clear()); // łatka 1.19 (pkt 21): bez pamięci poprzedniej gry (umowy sprzętowe — odtwarzane ze stanu (synchronizujSprzet))
-export function ustawUmoweSprzetowa(id: string, k: UmowaSprzetowa | null): void { if (k) UMOWY_SPRZETOWE.set(id, k); else UMOWY_SPRZETOWE.delete(id); }
-export function wyczyscUmowySprzetowe(): void { UMOWY_SPRZETOWE.clear(); }
+let WERSJA_UMOW = 0;
+/** 2.1.14: licznik zmian umów sprzętowych (pamięć marki umowy na buty po DNA — portret, opaska na włosy). */
+export function wersjaUmowSprzetowych(): number { return WERSJA_UMOW; }
+export function ustawUmoweSprzetowa(id: string, k: UmowaSprzetowa | null): void { WERSJA_UMOW++; if (k) UMOWY_SPRZETOWE.set(id, k); else UMOWY_SPRZETOWE.delete(id); }
+export function wyczyscUmowySprzetowe(): void { WERSJA_UMOW++; UMOWY_SPRZETOWE.clear(); }
 
 /** Kontrakt butowy wg szczebla, umiejętności i wieku. Ciągłość: kontrakty 2–4 sezony, 60% odnowień u tej samej marki. */
 export function kontraktButowy(o: OsobaSprzetu, ctx: KontekstSprzetu): KontraktButowy {

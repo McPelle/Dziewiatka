@@ -3,7 +3,7 @@
 // (bez sortowania przezroczystości — tanio na iPhonie). Krótkie fryzury zostają malowane na „czapce” modelu.
 // Siatka w układzie głowy portretowej, przyczepiona do kości głowy (jak okulary w twarzModelu.ts).
 import * as THREE from "three";
-import { daneGlowy, kartyOsoby, kluczKart, materialOpaskiGlowy, teksturaWlosow } from "../twarz3d";
+import { daneGlowy, kartyOsoby, kluczKart, materialOpaskiGlowy, teksturaWlosow, ustawLogoOpaskiGlowy } from "../twarz3d";
 import { siatkaOpaskiGlowy, stylObjetosciowy } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
 
@@ -13,7 +13,7 @@ export const DOPAS_S = 0.8568, DOPAS_T = new THREE.Vector3(0.0005, 1.7764, 0.133
 const geoOpaski = new Map<string, THREE.BufferGeometry>();
 /** 2.1.13: opaska na włosy modelu — TA SAMA siatka co na portrecie (wlosy/karty.siatkaOpaskiGlowy, ten sam pas co docisk kart włosów),
  *  ten sam materiał (faktura frotte), przyczepiana do kości głowy przez przyczepDoGlowy. */
-export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, lekka = false): THREE.Mesh {
+export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, lekka = false, marka: string | null = null): THREE.Mesh {
   let geo = geoOpaski.get(rodzaj);
   if (!geo) {
     const d = daneGlowy(), so = siatkaOpaskiGlowy({ base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, rodzaj, 1);
@@ -21,6 +21,7 @@ export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, l
     geo.setIndex(new THREE.BufferAttribute(so.idx, 1)); geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.userData.wspolna = true; geoOpaski.set(rodzaj, geo);
   }
   const m = new THREE.Mesh(geo, materialOpaskiGlowy(rodzaj, lekka)); (m.material as THREE.MeshStandardMaterial).color.set(kolor);
+  ustawLogoOpaskiGlowy(m.material as THREE.Material, marka); // 2.1.14: logo marki butów (umowa osobista) — jak na portrecie
   m.name = "opaskaGlowy"; m.userData.czesc = "OpaskaGlowy"; m.renderOrder = 2; m.castShadow = false; return m;
 }
 const geometrie = new Map<string, THREE.BufferGeometry>();

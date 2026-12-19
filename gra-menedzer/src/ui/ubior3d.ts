@@ -13,7 +13,7 @@ import { ubiorSedziego } from "../engine/generatorUbioru/sedzia";
 import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
 import { bieliznaWSkorze, ciecieLajkr } from "./three/bielizna3d";
-import { GLSL_WYPUKLOSC, zageszczonyGetr, geometriaOpasek, type PasOpaski } from "./three/opaski3d";
+import { GLSL_WYPUKLOSC, OPASKA_GLSL, materialPierscienia, zageszczonyGetr, geometriaOpasek, type PasOpaski } from "./three/opaski3d";
 import { zakresOchraniacza, pozycjeOpasek, nogiZawodnika, WYSOKOSC_GETRA } from "../engine/kompletMeczowy/getry";
 import { oznaczTSL } from "./three/renderer/zgodnosc";
 import { koszulkaPodWierzchem } from "./three/sprzet3d";
@@ -47,8 +47,8 @@ export function strojUbioru(k: { baza: string; dodatek: string; wzor?: string; s
 
 /** Opcje modelu (stworzPostac / stworzModel) z opisu ubioru. Buty z kompletu meczowego (kolor z DNA, korki wg murawy); w ligach ZPN
  *  bez nazwisk (kompletMeczowy/nadruki) klucz `nazwisko: undefined` nadpisuje nazwisko w opcjach postaci (rozwinięcie po nazwisku). */
-export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; /** 2.1.11: marka termo i lajkr (producent strojów klubu) — małe logo w 3D */ termoMarka?: string; lajkry?: string; lajkryMarka?: string; skarpety: string; skarpetyStyl: import("../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma: boolean; rekawiczki?: string; rekawiceBr?: { akcent?: string; dlon?: string; napis?: string }; rekawiceMarka?: string; buty?: string; butyAkcent?: string; korki?: import("./three/korki3d").RodzajKorkow; butyWzor?: import("./three/korki3d").WzorButa3d; nazwisko?: undefined } {
-  const o: ReturnType<typeof opcjeModeluUbioru> = { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, termoGolf: ub.termo ? ub.termo.kroj === "golf" : undefined, lajkry: (ub.spodnieBramkarza ?? ub.lajkry)?.kolor, termoMarka: ub.termo?.marka, lajkryMarka: (ub.spodnieBramkarza ?? ub.lajkry)?.marka, skarpety: ub.skarpety.kolor, skarpetyStyl: ub.skarpety.styl, skarpetyTasma: ub.skarpety.tasma, rekawiczki: ub.rekawiczki?.kolor, rekawiceBr: ub.rekawiczki?.bramkarskie ? { akcent: ub.rekawiczki.akcent, dlon: ub.rekawiczki.dlon, napis: ub.rekawiczki.napis ?? undefined } : undefined, rekawiceMarka: ub.rekawiczki?.marka }; // łatka 1.4: getry cięte + skarpety antypoślizgowe
+export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; /** 2.1.11: marka termo i lajkr (producent strojów klubu) — małe logo w 3D */ termoMarka?: string; lajkry?: string; lajkryMarka?: string; skarpety: string; skarpetyStyl: import("../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma: boolean; /** 2.1.14: marka butów z osobistej umowy — logo na skarpecie antypoślizgowej */ skarpetyMarka?: string; /** 2.1.14: kolor bandaża (warstwa termo) */ bandazKolor?: string; rekawiczki?: string; rekawiceBr?: { akcent?: string; dlon?: string; napis?: string }; rekawiceMarka?: string; buty?: string; butyAkcent?: string; korki?: import("./three/korki3d").RodzajKorkow; butyWzor?: import("./three/korki3d").WzorButa3d; nazwisko?: undefined } {
+  const o: ReturnType<typeof opcjeModeluUbioru> = { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, termoGolf: ub.termo ? ub.termo.kroj === "golf" : undefined, lajkry: (ub.spodnieBramkarza ?? ub.lajkry)?.kolor, termoMarka: ub.termo?.marka, lajkryMarka: (ub.spodnieBramkarza ?? ub.lajkry)?.marka, skarpety: ub.skarpety.kolor, skarpetyStyl: ub.skarpety.styl, skarpetyTasma: ub.skarpety.tasma, skarpetyMarka: ub.skarpety.marka, bandazKolor: ub.bandaz?.kolor, rekawiczki: ub.rekawiczki?.kolor, rekawiceBr: ub.rekawiczki?.bramkarskie ? { akcent: ub.rekawiczki.akcent, dlon: ub.rekawiczki.dlon, napis: ub.rekawiczki.napis ?? undefined } : undefined, rekawiceMarka: ub.rekawiczki?.marka }; // łatka 1.4: getry cięte + skarpety antypoślizgowe
   if (ub.nogi) { o.buty = ub.nogi.buty.kolor; o.butyAkcent = ub.nogi.buty.akcent; o.korki = ub.nogi.buty.korki; o.butyWzor = ub.nogi.buty.wzor; } // korki3d: akcent cholewki i kołki wg murawy
   if (ub.nadruki && !ub.nadruki.nazwiska) o.nazwisko = undefined;
   return o;
@@ -235,83 +235,6 @@ const OPASKA_GLSL_V = `
 float opScisk(vec4 P, float y) { if (P.z < 0.5) return 0.0;
   return -0.0012 * smoothstep(P.x - 0.002, P.x + 0.001, y) * (1.0 - smoothstep(P.y - 0.001, P.y + 0.002, y)); }
 `;
-const OPASKA_GLSL = `
-float opWrap(float a) { return mod(a + 3.14159265, 6.2831853) - 3.14159265; }
-float opAA(float y) { return max(fwidth(y), 0.00025); }
-float opMaska(vec4 P, float y, float a) { if (P.z < 0.5) return 0.0; float e = opAA(y);
-  return smoothstep(P.x - e * 0.5, P.x + e * 0.5, y) * (1.0 - smoothstep(P.y - e * 0.5, P.y + e * 0.5, y)); }
-float opHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-// nadruk producenta: logo powtarzane równo na łuku poza patką rzepu (nieparzysta liczba — jedno zawsze na środku przodu)
-float opLogo(float a, float v, float r, float hB, float tabC, float tabL) {
-  float lh = hB * 0.74, lw = lh * ${PROPORCJA_NAPISU_MARKI.toFixed(1)};
-  float L = 6.2831853 * r - tabL - 0.02; // łuk bez patki i odsłoniętego rzepu
-  float n = max(1.0, 2.0 * floor((L / (lw * 1.25) - 1.0) * 0.5) + 1.0), sp = L / n;
-  float s = mod(a - tabC, 6.2831853) * r - (0.5 * tabL + 0.02);
-  if (s < 0.0 || s > L) return 0.0;
-  float k = floor(s / sp), du = (s - (k + 0.5) * sp) / lw + 0.5, dv = (v - 0.5) * hB / lh + 0.5;
-  if (du <= 0.0 || du >= 1.0 || dv <= 0.0 || dv >= 1.0) return 0.0;
-  return texture2D(uOpLogo, vec2(du, dv)).a;
-}
-vec3 opKolor(vec4 P, vec3 K, float zw, float y, float a, vec3 base, float logo, float r) {
-  if (P.z < 0.5) return base;
-  float e = opAA(y);
-  float cien = (1.0 - smoothstep(0.0, 0.006, P.x - y)) * step(y, P.x) + 0.6 * (1.0 - smoothstep(0.0, 0.004, y - P.y)) * step(P.y, y);
-  float m = opMaska(P, y, a);
-  vec3 b = base * (1.0 - 0.45 * cien * cien * (1.0 - m)); // P20b: cień pod odstającą opaską (pod spodem szerszy, nad — wąski)
-  if (m <= 0.0) return b;
-  float hB = P.y - P.x, v = clamp((y - P.x) / hB, 0.0, 1.0);
-  float lum = dot(K, vec3(0.299, 0.587, 0.114));
-  float drob = 1.0 - smoothstep(0.0003, 0.0012, e); // drobne detale tylko z bliska (bez mory z daleka)
-  vec3 c;
-  if (P.z < 1.5) { // ——— opaska: gumka + lamówka + nadruk + rzep ———
-    c = K * (lum > 0.6 ? 0.9 : 1.0);
-    c *= 0.93 + 0.1 * smoothstep(0.5, 0.0, abs(v - 0.5)); // wypukły grzbiet gumki łapie światło
-    c *= 1.0 - drob * 0.05 * (0.5 + 0.5 * sin((y - P.x) * 4200.0)); // gęsty splot gumki
-    float lam = 1.0 - smoothstep(0.0016 - e, 0.0016 + e, min(y - P.x, P.y - y)); // lamówka 1,6 mm na obu brzegach
-    c = mix(c, K * (lum > 0.6 ? 0.7 : 0.78) + (lum < 0.15 ? vec3(0.025) : vec3(0.0)), lam);
-    float tabC = 3.14159265 + P.w * 0.08, tabL = 0.04, d = opWrap(a - tabC) * r; // patka rzepu 4 cm na środku tyłu
-    vec3 druk = lum > 0.55 ? vec3(0.07) : vec3(0.96);
-    if (logo > 0.5) { float l = opLogo(a, v, r, hB, tabC, tabL); c = mix(c, druk, l * (1.0 - lam)); }
-    // odsłonięty pas rzepu (2 cm za końcem patki): włochata, matowa faktura w kolorze opaski, wyraźnie ciemniejsza, z obwódką
-    float rz = step(0.5 * tabL, d) * (1.0 - step(0.5 * tabL + 0.02, d)) * step(0.14, v) * (1.0 - step(0.86, v));
-    float fuzz = opHash(floor(vec2(a * r, y) * 1600.0));
-    float rzB = rz * (1.0 - smoothstep(0.0007, 0.0007 + e, min(min(d - 0.5 * tabL, 0.5 * tabL + 0.02 - d), min(v - 0.14, 0.86 - v) * hB)));
-    c = mix(c, K * (lum > 0.6 ? 0.58 : 0.62) * (0.8 + 0.35 * fuzz) + (lum < 0.15 ? vec3(0.035) : vec3(0.0)), rz);
-    c *= 1.0 - 0.3 * rzB;
-    // patka: zaokrąglony koniec (SDF prostokąta z promieniem), przeszycie w ramkę, cień pod końcem patki
-    vec2 q = vec2(d, (v - 0.5) * hB), hb = vec2(0.5 * tabL, 0.5 * hB - 0.0008);
-    vec2 qq = abs(q) - hb + 0.004; float sdf = length(max(qq, 0.0)) + min(max(qq.x, qq.y), 0.0) - 0.004;
-    float pk = 1.0 - smoothstep(-e, e, sdf);
-    float cienPatki = (1.0 - smoothstep(0.0, 0.0028, sdf)) * step(0.0, sdf) * step(0.0, d);
-    c *= 1.0 - 0.6 * cienPatki;
-    vec3 pc = K * (lum > 0.6 ? 0.86 : 0.95) * (0.95 + 0.07 * smoothstep(0.5, 0.0, abs(v - 0.5)));
-    float sz = abs(sdf + 0.0026); float nic = (1.0 - smoothstep(0.00025, 0.00025 + e, sz)) * step(0.5, fract((abs(q.x) + abs(q.y)) * 520.0));
-    pc = mix(pc, lum > 0.55 ? K * 0.45 : min(K * 1.8 + 0.25, vec3(1.0)), nic); // przeszycie w ramkę
-    pc *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.0012, abs(sdf))); // brzeg patki
-    c = mix(c, pc, pk);
-  } else { // ——— taśma: równe poziome zwoje, prosta krawędź każdego zwoju, koniec prostym cięciem ———
-    float hz = hB / zw, s = (y - P.x) / hz, f = fract(s), dz = f * hz; // dz — odległość (m) od dolnej krawędzi zwoju
-    c = K * (lum > 0.6 ? 0.88 : 1.0) * (0.95 + 0.06 * smoothstep(0.0, 1.0, f));
-    float kr = (1.0 - smoothstep(0.0005, 0.0005 + e, dz)) * step(0.5, s); // krawędź zakładki (zwój leży na poprzednim)
-    float pod = (1.0 - smoothstep(0.0005, 0.0005 + e, hz - dz)) * step(s, zw - 0.5); // cień pod kolejnym zwojem
-    c *= 1.0 - 0.24 * max(kr, pod * 0.5);
-    c *= 1.0 + 0.06 * (smoothstep(0.0005, 0.0014, dz) * (1.0 - smoothstep(0.0014, 0.003, dz))) * step(0.5, s); // światło na grzbiecie zakładki
-    float dE = opWrap(a - P.w) * r;
-    float koniec = step(zw - 1.0, s) * (1.0 - smoothstep(0.00035, 0.00035 + e, abs(dE)));
-    c *= 1.0 - 0.45 * koniec - 0.15 * step(zw - 1.0, s) * step(0.0, dE) * (1.0 - smoothstep(0.0, 0.0025, dE)); // cięcie i cień końca
-  }
-  return mix(b, c, m);
-}
-// połysk (światło, nie albedo): ciemne getry — kolor bazowy zostaje, czytelność z refleksów gumki/krawędzi zwojów taśmy
-float opBlask(vec4 P, vec3 K, float zw, float y, float a) {
-  float m = opMaska(P, y, a); if (m <= 0.0) return 0.0;
-  float ciem = 1.0 - smoothstep(0.12, 0.55, dot(K, vec3(0.299, 0.587, 0.114)));
-  float brzeg = 1.0 - smoothstep(0.0, 0.0018, min(y - P.x, P.y - y));
-  if (P.z < 1.5) return m * ciem * 0.05 * brzeg; // P20: bez stałego rozjaśnienia — opaska w kolorze getra (Przepis 4), nie szara
-  float hz = (P.y - P.x) / zw, dz = fract((y - P.x) / hz) * hz;
-  return m * ciem * (0.04 * (1.0 - smoothstep(0.0006, 0.002, dz)) + 0.05 * brzeg + 0.012);
-}
-`;
 type UniformyGetrow = { /** 1.6.3: grubość nagolennika pod getrem (m) */ uNagG: { value: number }; uWal: { value: THREE.Vector2 }; uWalK: { value: THREE.Color }; uNag: { value: THREE.Vector4 }; uNagK: { value: THREE.Color }; uOpN: { value: THREE.Vector4 }; uOpK: { value: THREE.Vector4 }; uOpNK: { value: THREE.Color }; uOpKK: { value: THREE.Color }; uOpZ: { value: THREE.Vector2 };
   /** P20: nadruk marki na opaskach (tekstura alfa, teksturaNapisuMarki) i x: logo na opasce pod kolanem, y: nad kostką, z/w: promień łydki (m) w miejscu opaski */ uOpLogo: { value: THREE.Texture }; uOpM: { value: THREE.Vector4 };
   /** x: wysokość paska/rzepu (9 — brak), y: rękaw kompresyjny (0/1), z: nadruk (0 gładki, 1 paski, 2 pas, 3 numer, 4 flaga, 5 wzór) */ uNagP: { value: THREE.Vector4 }; uNagA: { value: THREE.Color }; uPasK: { value: THREE.Color } };
@@ -422,30 +345,9 @@ function getryKompletu(rig: Rig, ub: Ubior) {
 }
 
 // ——— P20b: opaska/taśma jako odstająca siatka-pierścień (opaski3d.ts) — materiał rysuje ten sam OPASKA_GLSL z tych samych uniformów ———
-const matOpasek = new WeakMap<UniformyGetrow, Map<string, THREE.Material>>();
-/** Materiał pierścienia opasek postaci (uniformy wspólne z getrem — kolor, marka, rzep, zwoje). Jeden na postać i jakość. */
-function materialOpasek(U: UniformyGetrow, lekka: boolean): THREE.Material {
-  let m0 = matOpasek.get(U); if (!m0) { m0 = new Map(); matOpasek.set(U, m0); }
-  const k = lekka ? "L" : "S"; const z = m0.get(k); if (z) return z;
-  const m = lekka ? new THREE.MeshLambertMaterial({ color: 0xffffff }) : new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0 });
-  m.name = "OpaskiP20b";
-  m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U);
-    sh.vertexShader = "attribute vec4 aOp; varying vec4 vOp;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vOp = aOp;");
-    sh.fragmentShader = "varying vec4 vOp;\nuniform vec4 uOpN; uniform vec4 uOpK; uniform vec3 uOpNK; uniform vec3 uOpKK; uniform vec2 uOpZ; uniform sampler2D uOpLogo; uniform vec4 uOpM;\n" + OPASKA_GLSL + sh.fragmentShader
-      .replace("#include <color_fragment>", `#include <color_fragment>
- bool opKol = vOp.z < 1.0; vec4 opP = opKol ? uOpN : uOpK; vec3 opC = opKol ? uOpNK : uOpKK; float opZw = opKol ? uOpZ.x : uOpZ.y;
- float opL = (opKol ? uOpM.x : uOpM.y) * step(opP.z, 1.5); // nadruk marki tylko na opasce — taśma gładka
- float opY = clamp(vOp.x, opP.x + 0.0003, opP.y - 0.0003);
- diffuseColor.rgb = opKolor(opP, opC, opZw, opY, vOp.y, opC, opL, fract(vOp.z)) * vOp.w;`)
-      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
- totalEmissiveRadiance += vec3(opBlask(opP, opC, opZw, opY, vOp.y));`);
-    if (!lekka) sh.fragmentShader = sh.fragmentShader.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = opP.z < 1.5 ? 0.62 : 0.5;");
-  };
-  m.customProgramCacheKey = () => `opaskiP20b${k}`;
-  oznaczTSL(m, "opaska", U); // port WebGPU: portyPostaci.opaska (te same uniformy)
-  m0.set(k, m); return m;
-}
+/** Materiał pierścienia opasek postaci (uniformy wspólne z getrem — kolor, marka, rzep, zwoje) — opaski3d.materialPierscienia
+ *  (2.1.14: ta sama funkcja rysuje frotki na nadgarstkach i opaski bandaży). */
+function materialOpasek(U: UniformyGetrow, lekka: boolean): THREE.Material { return materialPierscienia(U, lekka); }
 /** Zagęszcza siatkę getra (gładka wypukłość płytki) i zakłada pierścienie opasek/taśmy — SkinnedMesh na szkielecie getra
  *  (dziecko siatki getra: ta sama widoczność i lustro). Wołane przy każdym warstwyPoUtworzeniu — stare pierścienie są zdejmowane. */
 function zalozOpaski(sm: THREE.SkinnedMesh, U: UniformyGetrow, n: NonNullable<Ubior["nogi"]>, poz: { kolano: number | null; kostka: number }, z: { od: number; do: number }, lekka: boolean) {

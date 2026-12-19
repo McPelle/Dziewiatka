@@ -9,7 +9,7 @@
 // GLOBALNY rejestr (rejestrGlobalny.ts) — sygnatura pary korków, rękawic bramkarza i butów sędziego jest jedna na całą grę. Stabilność: para zmienia się
 // tylko przy nowym pakiecie producenta (kontrakt), zakupie (co 1–3 sezony), zmianie kontraktu lub rozpadzie „szczęśliwych”.
 import { cechyWygladu } from "../wygladDodatki";
-import { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, type UmowaSprzetowa } from "./buty";
+import { butyZawodnika, dzienSezonu, kontraktButowy, sklepLokalny, ustawUmoweSprzetowa, wyczyscUmowySprzetowe, wersjaUmowSprzetowych, type UmowaSprzetowa } from "./buty";
 import { butyNaMecz, ocenaPodeszwy } from "./podeszwa";
 import { nawierzchniaDomyslna } from "../generatorPogody/boisko";
 import { rekawiceBramkarskie, rekawiceDruzyny, akcesoriaZawodnika } from "./akcesoria";
@@ -41,7 +41,7 @@ export function rejestrujDruzyneSprzetu(klucz: string, osoby: OsobaSprzetu[], ct
   const wynik = new Map<string, SprzetButow>();
   const zajete = new Set<string>();
   for (const o of [...osoby].sort((a, b) => (a.id < b.id ? -1 : 1))) {
-    INFO.set(o.id, o); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa); if (c.barwy) BARWY.set(o.id, c.barwy);
+    INFO.set(o.id, o); if (o.dna != null) OSOBY_DNA.set(o.dna >>> 0, { id: o.id, dna: o.dna, wiek: o.wiek, bramkarz: o.bramkarz, poziom: o.poziom }); if (c.nawierzchniaDomowa) DOM.set(o.id, c.nawierzchniaDomowa); if (c.barwy) BARWY.set(o.id, c.barwy);
     // wariant: sygnatura wolna w CAŁEJ grze (rejestr globalny) i odcisk wizualny wolny w drużynie
     const { w, x: b } = wolnyWariant("buty", o.id, 0, (w) => butyZawodnika(o, { ...c, wariant: w }), (b) => `${c.sezon}|${b.sygnatura}`, (b) => !zajete.has(b.odciskWizualny));
     zajete.add(b.odciskWizualny); zajmijSygnature("buty", o.id, `${c.sezon}|${b.sygnatura}`); WARIANT.set(o.id, w); wynik.set(o.id, b);
@@ -113,10 +113,42 @@ export function wzorButa3d(b: SprzetButow): WzorButa3d {
 
 /** Buty na mecz w formie kompletu meczowego (kompletMeczowy/getry.ts → NogiZawodnika.buty). */
 export function butyKompletu(o: OsobaSprzetu, w: WarunkiMeczuSprzetu & { poziom?: number }): { kolor: string; akcent: string; korki: ButyNaMecz["korki3d"]; opis: string; podeszwa: ButyNaMecz["podeszwa"]; marka: string; model: string; wzor: WzorButa3d; dopasowanie: ButyNaMecz["dopasowanie"]; drugaPara: ButyNaMecz["drugaPara"] } {
-  const b = sprzetZRejestru({ ...o, poziom: o.poziom ?? INFO.get(o.id)?.poziom ?? w.poziom });
+  const b = sprzetZRejestru(osobaButow(o, w.poziom));
   const m = butyNaMecz(b, { ...w, preferowana: w.preferowana ?? cechyWygladu(o.dna).podeszwa ?? undefined }); // 2.1.10: podeszwa z kreatora
   return { kolor: b.kolorystyka.baza, akcent: b.kolorystyka.akcent, korki: m.korki3d, podeszwa: m.podeszwa, marka: b.marka.nazwa, model: b.model, wzor: wzorButa3d(b), dopasowanie: m.dopasowanie, drugaPara: m.drugaPara,
     opis: `${b.model} (${b.kolorystyka.nazwa}), ${m.uwaga}` };
+}
+
+/** 2.1.14: osoba do rejestru butów — JEDNA normalizacja dla kompletu meczowego (nogi.buty) i umowy na buty (markaUmowyButow):
+ *  te same pola (id, DNA, wiek, bramkarz) i szczebel (podany → z rejestru drużyny → z meczu), więc marka jest ta sama. */
+export function osobaButow(o: Pick<OsobaSprzetu, "id" | "dna" | "wiek" | "bramkarz" | "poziom">, poziomMeczu?: number): OsobaSprzetu {
+  return { id: o.id, dna: o.dna, wiek: o.wiek, bramkarz: o.bramkarz, poziom: o.poziom ?? INFO.get(o.id)?.poziom ?? poziomMeczu };
+}
+/** 2.1.14: JEDNA osobista umowa na buty zawodnika — marka butów, którą noszą też jego skarpety antypoślizgowe, frotki na
+ *  nadgarstki i opaska na włosy (zmiana butów = zmiana marki tych elementów). Marka nie zależy od wariantu kolorystyki
+ *  (rejestr podbija tylko kolory), więc karta, model 3D, mecz i kreator dostają tę samą nazwę. Sędzia — marka jego butów
+ *  (butySedziego, rejestr „sedzia”). */
+export function markaUmowyButow(o: Pick<OsobaSprzetu, "id" | "dna" | "wiek" | "bramkarz" | "poziom">, poziomMeczu?: number): string {
+  const os = osobaButow(o, poziomMeczu); if (o.dna != null && !OSOBY_DNA.has(o.dna >>> 0)) OSOBY_DNA.set(o.dna >>> 0, os);
+  return sprzetZRejestru(os).marka.nazwa;
+}
+/** 2.1.14: osoby wg DNA (portret 3D zna tylko DNA): ze stanu gry (zarejestrujOsobySprzetu — wczytanie gry), z rejestrów drużyn
+ *  i z każdego wyliczenia umowy. Portret bierze z niej markę opaski na włosy — tę samą co model w meczu i karta sprzętu. */
+const OSOBY_DNA = new Map<number, OsobaSprzetu>(), MARKA_DNA = new Map<string, string>();
+przyNowejGrze(() => { OSOBY_DNA.clear(); MARKA_DNA.clear(); });
+export function zarejestrujOsobySprzetu(s: { kluby?: Record<string, { poziom?: number } | undefined>; zawodnicy?: Record<string, { id: string; dna?: number; wiek?: number; poz?: string; klubId?: string | null } | undefined> }): number {
+  let n = 0;
+  for (const z of Object.values(s.zawodnicy ?? {})) { if (!z || z.dna == null) continue; const k = z.klubId ? s.kluby?.[z.klubId] : undefined;
+    OSOBY_DNA.set(z.dna >>> 0, { id: z.id, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: k?.poziom }); n++; }
+  return n;
+}
+/** 2.1.14: osoba znana rejestrom po DNA (edytor wyglądu: podgląd 3D z prawdziwym id zawodnika — te same buty co w meczu). */
+export function osobaSprzetuDna(dna: number | undefined): OsobaSprzetu | null { return dna == null ? null : OSOBY_DNA.get(dna >>> 0) ?? null; }
+/** 2.1.14: marka umowy na buty osoby o danym DNA (portret: logo na opasce na włosy); null — osoba nieznana rejestrom. */
+export function markaUmowyButowDna(dna: number | undefined): string | null {
+  if (dna == null) return null; const o = OSOBY_DNA.get(dna >>> 0); if (!o) return null;
+  const k = `${dna >>> 0}|${CZAS.sezon}|${CZAS.data?.toISOString().slice(0, 10) ?? ""}|${o.id}|${INFO.get(o.id)?.poziom ?? o.poziom ?? ""}|${wersjaUmowSprzetowych()}`, z = MARKA_DNA.get(k); if (z) return z; // pamięć: klucz portretu pyta często
+  try { const m = markaUmowyButow(o); if (MARKA_DNA.size > 20000) MARKA_DNA.clear(); MARKA_DNA.set(k, m); return m; } catch { return null; }
 }
 
 /** 1.6.3: buty sędziego — ciemne (Przepisy: strój sędziego bez jaskrawych butów), marka i model z prywatnego wyboru (50 marek),
