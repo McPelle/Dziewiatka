@@ -703,7 +703,7 @@ export function ustawMaterialSkory(m: THREE.ShaderMaterial, p: ParametryTwarzy) 
     (u.uStarz.value as THREE.Vector4).set(a?.siwZarostu ?? Math.min(1, p.siwizna * 1.25), a?.siwBrwi ?? p.siwizna * 0.55, a?.czolo ?? z * 0.7, a?.kurze ?? z * 0.6);
     (u.uStarz2.value as THREE.Vector4).set(a?.bruzdy ?? z * 0.7, a?.lwia ?? z * 0.4, a?.usta ?? z * 0.2, a?.szyja ?? z * 0.4); }
   (u.uFr.value as THREE.Vector4).set(p.fryzura, p.dlugosc, p.gestosc, p.boki);
-  (u.uLin.value as THREE.Vector4).set(p.linia, p.zakola, p.lysina, p.opaska);
+  (u.uLin.value as THREE.Vector4).set(p.linia, p.zakola, p.lysina, 0); // 2.1.13: opaska — siatka materiału (siatkaOpaskiGlowy), nie farba na skórze (dawny biały pas przez czoło)
   (u.uZar.value as THREE.Vector4).set(p.zarost, p.zarostDl, p.zarostCien, p.gladko ? 1 : 0);
   (u.uBrwi.value as THREE.Vector4).set(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiGest); u.uBrwiPrz.value = p.brwiPrzerwa;
   const R = losowyZ(p.ziarno);
