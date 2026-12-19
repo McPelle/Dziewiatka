@@ -2321,6 +2321,15 @@ async function sekcja2111Rytualy() {
     ["src/ui/zawodnik/EdytorTozsamosci.tsx", [/etyk="Styl gry"/, /etyk="Rytuał przedmeczowy"/]]];
   const brak = HAKI.filter(([f, re]) => !re.every((r) => r.test(czytaj(f)))).map(([f]) => f);
   ok(!brak.length, `rytuał i styl podpięte: mecz w tle i z raportem (mecz.ts), na żywo (meczNaZywo.ts), raport dnia, relacja, wyjście z tunelu 3D, profil${brak.length ? ": brak w " + brak.join(", ") : ""}`);
+  // A2) start kariery: ten sam wybór poziomu trudności (kafle, gwiazdki, opis) i ta sama karta województwa w obu kreatorach
+  {
+    const ng = czytaj("src/ui/NowaGra.tsx"), kz = czytaj("src/ui/zawodnik/KreatorZawodnika.tsx");
+    const imp = (src: string, co: string, skad: string) => new RegExp(`import \\{[^}]*\\b${co}\\b[^}]*\\} from "[./]*${skad}"`).test(src);
+    ok(imp(ng, "WyborTrudnosci", "trudnosc/WyborTrudnosci") && imp(kz, "WyborTrudnosci", "trudnosc/WyborTrudnosci") && /<WyborTrudnosci kariera="zawodnik"/.test(kz) && !/ChipyTrudnosci/.test(kz),
+      "poziom trudności: ten sam komponent WyborTrudnosci (kafle, gwiazdki, opis, licznik) w nowej karierze menedżera i kariery zawodnika");
+    ok(imp(ng, "KartaWojewodztwa", "kreator/Wojewodztwa") && imp(kz, "KartaWojewodztwa", "kreator/Wojewodztwa") && !/crestWoj|const WOJ_LABEL/.test(ng),
+      "wybór województwa: ta sama karta z herbem ZPN (kreator/Wojewodztwa) w obu kreatorach, bez kopii w NowaGra");
+  }
   // B) generowani zawodnicy / stary zapis — z DNA, deterministycznie, styl pasuje do pozycji
   ustawZiarno(2111); const s = nowaGra("Parytet 2111", SCIEZKI.find((x) => x.id === SCIEZKA)!);
   const wsz = Object.values(s.zawodnicy);

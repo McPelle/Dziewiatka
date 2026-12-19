@@ -20,7 +20,8 @@ import { paletaKlubu } from "../motyw";
 import { CZCIONKA, K, st, web } from "../styl";
 import { KOL, ODST, PROM } from "../ds/tokeny";
 import { komunikat } from "../okna";
-import { ChipyTrudnosci } from "../trudnosc/WyborTrudnosci"; // ten sam wybór poziomu co w nowej grze menedżera
+import { odm } from "../../engine/losuj";
+import { WyborTrudnosci } from "../trudnosc/WyborTrudnosci"; // TEN SAM wybór poziomu (kafle, gwiazdki, opis) co w nowej karierze menedżera (NowaGra)
 import { ustawPoziomStart } from "../../engine/trudnosc/stan";
 import type { PoziomTrudnosci } from "../../engine/trudnosc/poziomy";
 // kreator klubu: TEN SAM komponent i silnik co „Własny klub” w karierze menedżera (ui/KreatorKlubu, engine/wlasnyKlub)
@@ -37,6 +38,7 @@ import type { NapisKoszulki } from "../../engine/napisKoszulki";
 import { EdytorTozsamosci, tozsamoscZEdytora } from "./EdytorTozsamosci"; // 2.1.10: osobowość i pochodzenie (wspólne z kreatorem menedżera)
 import type { TozsamoscZawodnika } from "../../engine/tozsamosc";
 import { wojKlubu } from "../../engine/regiony";
+import { KartaWojewodztwa, WOJ_LABEL, najnizszaKlasa } from "../kreator/Wojewodztwa"; // ta sama karta województwa (herb ZPN) co w nowej karierze menedżera
 
 const KROKI = ["Start", "Klub", "Zawodnik", "Osobowość", "Rejestracja", "Twarz", "Wygląd"];
 // numery kroków (łatka 1.12: krok „Rejestracja” — Extranet PZPN, zgoda rodzica, badania, smaczki)
@@ -104,7 +106,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
   const wojewodztwa = useMemo(() => {
     const m = new Map<string, { id: string; nazwa: string }[]>();
     for (const sc of sciezkiStartowe()) { if (/losow/i.test(sc.nazwa)) continue; const w = PREF_WOJ(sc.nazwa); if (!m.has(w)) m.set(w, []); m.get(w)!.push({ id: sc.id, nazwa: sc.nazwa }); }
-    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], "pl"));
+    return [...m.entries()].sort((a, b) => (WOJ_LABEL[a[0]] ?? a[0]).localeCompare(WOJ_LABEL[b[0]] ?? b[0], "pl")); // kolejność jak w nowej karierze menedżera
   }, []);
   const sciezkiWoj = woj ? wojewodztwa.find(([w]) => w === woj)?.[1] ?? [] : [];
 
@@ -154,7 +156,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
   // ——— krok 0: start ———
   const krokStart = (
     <>
-      <TytulSekcji tytul="Ścieżka startu" />
+      <TytulSekcji tytul="Ścieżka startu" licznik={TYPY.length + 1} />
       {TYPY.map((x, i) => (
         <KartaWyboru key={x.typ} ikona={x.ikona} tytul={x.tytul} indeks={i} zaznaczona={typ === x.typ && !wlasny} linieTytulu={2}
           podtytul={`Wiek ${WIEK_STARTU[x.typ][0]}–${WIEK_STARTU[x.typ][1]} l. · ${x.opis}`} akcja={typ === x.typ && !wlasny ? "Wybrano" : "Wybierz"} onPress={() => wybierzTyp(x.typ)} />
@@ -163,12 +165,14 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
         podtytul={`Wiek ${WIEK_STARTU.amator[0]}–${WIEK_STARTU.amator[1]} l. · zakładasz własny klub i grasz w nim od najniższej klasy`}
         akcja={wlasny ? "Wybrano" : "Wybierz"} onPress={() => wybierzTyp("amator", true)} />
       {typ ? (<>
-        <TytulSekcji tytul="Poziom trudności" />
-        <View style={{ paddingHorizontal: ODST.m, paddingTop: ODST.s }}><ChipyTrudnosci wybrany={trudn} onWybierz={setTrudn} /></View>
-        <TytulSekcji tytul="Województwo" />
-        <View style={{ flexDirection: "row", flexWrap: "wrap", paddingHorizontal: ODST.m, paddingTop: ODST.s }}>
-          {wojewodztwa.map(([w]) => <Chip key={w} t={w === "Małopolska" ? "Małopolskie" : w} akt={woj === w} on={() => { setWoj(w); const sc = wojewodztwa.find(([x]) => x === w)?.[1] ?? []; if (sc.length === 1) wybierzSciezke(sc[0].id); }} />)}
-        </View>
+        <WyborTrudnosci kariera="zawodnik" wybrany={trudn} onWybierz={setTrudn} />
+        <TytulSekcji tytul="Województwo" licznik={wojewodztwa.length} styl={{ marginTop: ODST.xl }} />
+        {wojewodztwa.map(([w, sc], i) => {
+          const et = WOJ_LABEL[w] ?? w;
+          return <KartaWojewodztwa key={w} label={et} indeks={i} zaznaczona={woj === w} akcja={woj === w ? "Wybrano" : undefined}
+            pod={typ === "amator" ? `${najnizszaKlasa(et) === "klasa A" ? "klasa A" : `klasa A → ${najnizszaKlasa(et)}`} · ${odm(sc.length, "podokręg", "podokręgi", "podokręgów")}` : `akademie klubów województwa · ${odm(sc.length, "podokręg", "podokręgi", "podokręgów")}`}
+            onPress={() => { setWoj(w); if (sc.length === 1) wybierzSciezke(sc[0].id); }} />;
+        })}
       </>) : null}
       {typ && woj && sciezkiWoj.length > 1 ? (<>
         <TytulSekcji tytul={typ === "amator" ? "Podokręg i klasa" : "Podokręg"} licznik={sciezkiWoj.length} />

@@ -35,6 +35,7 @@ import { TytulSekcji } from "./ds/ekrany";
 import { KOL, ODST, TYP, WEB } from "./ds/tokeny";
 
 import { WOJ_GEN } from "../data/wojewodztwaGen";
+import { KartaWojewodztwa, WOJ_LABEL, najnizszaKlasa, prefiksWoj } from "./kreator/Wojewodztwa";
 // Barwy oryginalnych herbów lig (wg szczebla) i województw (wg regionu) — własne, nie kopie logo.
 const BARWY_LIGI: [string, string, string][] = [
   ["Ekstraklasa", "#123a22", "#ffce47"], // złoto-zielony premium
@@ -57,18 +58,10 @@ const crestLigi = (idx: number, r = 38) => idx === 0
   ? <View style={{ width: r * 3.4, height: r, justifyContent: "center" }}><LogoLigi nazwa={NAZWY_LOGO[0]} poziom={1} rozmiar={r * 0.5} plakietka /></View> // pełne logo PKO BP Ekstraklasy
   : <View style={{ width: r * 1.25, height: r, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={NAZWY_LOGO[Math.min(idx, 3)]} poziom={idx + 1} rozmiar={r * 0.7} maxSzer={r * 0.95} plakietka /></View>;
 const KLUCZ_WOJ: Record<string, string> = { ...Object.fromEntries(WOJ_GEN.map((w) => [w.etykieta, w.woj])), "Małopolskie": "małopolskie", "Pomorskie": "pomorskie", "Zachodniopomorskie": "zachodniopomorskie", "Kujawsko-pomorskie": "kujawsko-pomorskie", "Warmińsko-mazurskie": "warmińsko-mazurskie", "Podlaskie": "podlaskie" };
-// województwo = herb jego wojewódzkiego ZPN (oryginalne logo związku, bez tła)
-const crestWoj = (label: string, r = 38) => <View style={{ width: r * 1.15, height: r * 1.15, alignItems: "center", justifyContent: "center" }}><LogoLigi nazwa={`${label} ZPN`} rozmiar={r * 0.8} maxSzer={r * 0.85} plakietka /></View>;
-
-/** Najniższa klasa rozgrywkowa województwa (podlaskie kończy się na klasie A — brak klasy B). */
-const najnizsza = (label: string) => WOJ_GEN.find((w) => w.etykieta === label)?.najnizsza ?? (label === "Podlaskie" ? "klasa A" : label === "Śląskie" ? "klasa B / C" : "klasa B");
+// województwo (herb ZPN, etykieta, najniższa klasa) — wspólny klocek z kreatorem kariery zawodnika (ui/kreator/Wojewodztwa)
+const najnizsza = najnizszaKlasa;
+const PREF = prefiksWoj;
 // ——— Struktura wyboru: ligi krajowe + województwa (IV liga → najniższa klasa) ———
-const PREF = (n: string) => n.split(" — ")[0].trim();
-const WOJ_LABEL: Record<string, string> = {
-  ...Object.fromEntries(WOJ_GEN.map((w) => [w.prefiks, w.etykieta])), // Województwa z generatora (scripts/wojewodztwa) — wojewodztwaGen
-  "Małopolska": "Małopolskie", "Pomorskie": "Pomorskie", "Zachodniopomorskie": "Zachodniopomorskie", "Kujawsko-Pomorskie": "Kujawsko-pomorskie",
-  "Warmińsko-Mazurskie": "Warmińsko-mazurskie", "Podlaskie": "Podlaskie", "Lubuskie": "Lubuskie", "Opolskie": "Opolskie", "Dolnośląskie": "Dolnośląskie", "Śląskie": "Śląskie",
-};
 // Województwa (alfabetycznie) → ich ścieżki.
 const WOJEWODZTWA = (() => {
   const m: Record<string, { label: string; sciezki: typeof SCIEZKI }> = {};
@@ -282,7 +275,7 @@ export function NowaGra({ onStart, onKreatorKlubu, daneGotowe = true }: { onStar
         </View>
         <TytulSekcji tytul="Wybierz województwo" licznik={WOJEWODZTWA.length} />
         {WOJEWODZTWA.map((w, i) => (
-          <Pozycja key={w.label} herb={crestWoj(w.label)} tytul={w.label} pod={`start: ${najnizsza(w.label)} · ${grupyTxt(new Set(w.sciezki.map((s) => s.ligi[s.ligi.length - 1].nazwa)).size)}`} onPress={() => setWidok({ typ: "budowaWoj", wi: i })} />
+          <KartaWojewodztwa key={w.label} label={w.label} indeks={nr++} pod={`start: ${najnizsza(w.label)} · ${grupyTxt(new Set(w.sciezki.map((s) => s.ligi[s.ligi.length - 1].nazwa)).size)}`} onPress={() => setWidok({ typ: "budowaWoj", wi: i })} />
         ))}
       </ScrollView>
     );
@@ -432,7 +425,7 @@ export function NowaGra({ onStart, onKreatorKlubu, daneGotowe = true }: { onStar
 
       <TytulSekcji tytul="Województwa — IV liga i niżej" licznik={WOJEWODZTWA.length} styl={{ marginTop: ODST.xl }} />
       {WOJEWODZTWA.map((w, i) => (
-        <Pozycja key={w.label} herb={crestWoj(w.label)} tytul={w.label} pod={`IV liga → ${najnizsza(w.label)}`} onPress={() => setWidok({ typ: "woj", wi: i })} />
+        <KartaWojewodztwa key={w.label} label={w.label} indeks={nr++} pod={`IV liga → ${najnizsza(w.label)}`} onPress={() => setWidok({ typ: "woj", wi: i })} />
       ))}
       <View style={{ height: 8 }} />
     </ScrollView>
