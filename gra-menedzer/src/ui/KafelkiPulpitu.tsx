@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { bilansKolejki, strefyTabeli } from "../engine/sezon";
-import { tabelaLigi } from "../engine/swiat";
-import type { StanGry } from "../engine/types";
+import type { KatJun, StanGry } from "../engine/types";
+import { danePulpitu } from "./danePulpitu";
+import { Herb } from "./Herb";
 import { CZCIONKA, K, plyta3D, st } from "./styl";
 import { M } from "./motyw";
 import { KropkiFormy } from "./komponenty";
@@ -24,18 +25,20 @@ export function AnimLiczba({ wartosc, format = (n: number) => `${Math.round(n)}`
   return <Text style={style}>{format(v)}</Text>;
 }
 
-export function KafelkiPulpitu({ s }: { s: StanGry }) {
-  const k = s.kluby[s.mojKlub]; const liga = s.ligi[k.poziom - 1]; if (!liga) return null;
-  const t = tabelaLigi(s, liga); const i = t.findIndex((w) => w.klubId === s.mojKlub); const w = t[i];
-  const okno = t.slice(Math.max(0, Math.min(i - 2, t.length - 5)), Math.max(0, Math.min(i - 2, t.length - 5)) + 5);
-  const b = bilansKolejki(s); const strefy = strefyTabeli(s, k.poziom, t.length);
+/** Kafle pulpitu — 2.1.13: JEDEN komponent dla kariery menedżera (Klub) i zawodnika (Kalendarz, także juniorzy): forma drużyny,
+ *  najbliższy mecz, liga, tabela wokół Ciebie (ui/danePulpitu). `finanse` — kasa klubu (decyzje klubu: tylko menedżer). */
+export function KafelkiPulpitu({ s, juniorzy, finanse = true }: { s: StanGry; juniorzy?: KatJun; finanse?: boolean }) {
+  const d = danePulpitu(s, juniorzy); if (!d) return null;
+  const k = s.kluby[s.mojKlub]; const { tabela: t, i, wiersz: w, okno } = d;
+  const b = finanse ? bilansKolejki(s) : null;
+  const strefy = juniorzy ? null : strefyTabeli(s, k.poziom, t.length);
   // P6: w Ekstraklasie także miejsca pucharowe (jak legenda pełnej tabeli: LM 1–2, LK 3–4), gdy miejsce nie ma innej strefy
-  const strefaKafla = (j: number): Strefa | null => strefaMiejsca(j, t.length, strefy) ?? (k.poziom === 1 && j >= 0 && j < 4 ? (j < 2 ? "lm" : "lk") : null);
-  const kol = (r: string) => (r === "Z" || r === "W" ? K.zielony : r === "P" ? K.czerwony : K.szary);
+  const strefaKafla = (j: number): Strefa | null => !strefy ? null : strefaMiejsca(j, t.length, strefy) ?? (k.poziom === 1 && j >= 0 && j < 4 ? (j < 2 ? "lm" : "lk") : null);
   const Kafel = ({ tytul, children }: { tytul: string; children: React.ReactNode }) => (
     <View style={{ flexBasis: "48%", flexGrow: 1, backgroundColor: K.karta, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: K.linia, ...plyta3D }}>
       <Text style={[st.naglowek, { marginBottom: 6 }]}>{tytul}</Text>{children}
     </View>);
+  const n = d.najblizszy;
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginHorizontal: 12, marginTop: 12 }}>
       <Kafel tytul="Forma">
@@ -43,10 +46,25 @@ export function KafelkiPulpitu({ s }: { s: StanGry }) {
         {!(w?.forma ?? []).length && <Text style={[st.maly, { fontSize: 11.5, marginTop: 4 }]}>Brak meczów w sezonie</Text>}
         <Text style={[st.maly, { marginTop: 6, fontSize: 12 }]}>Miejsce <Text style={{ color: K.tekst, fontWeight: "900" }}>{i + 1}.</Text> · <AnimLiczba wartosc={w?.pkt ?? 0} style={{ color: M.akcent, fontWeight: "900" }} /> pkt</Text>
       </Kafel>
-      <Kafel tytul="Finanse">
-        <AnimLiczba wartosc={k.kasa} format={zl} style={{ color: k.kasa < 0 ? K.czerwony : K.zielony, fontSize: 18, fontWeight: "900", fontFamily: CZCIONKA }} />
-        <Text style={[st.maly, { fontSize: 12, marginTop: 4 }]}>Bilans kolejki: <Text style={{ color: b.bilans >= 0 ? K.zielony : K.czerwony, fontWeight: "800" }}>{b.bilans >= 0 ? "+" : ""}{zl(b.bilans)}</Text></Text>
+      <Kafel tytul="Najbliższy mecz">
+        {n ? (<>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            {s.kluby[n.rywalId] ? <Herb klub={s.kluby[n.rywalId]} rozmiar={22} /> : null}
+            <Text style={[st.tekst, { flex: 1, fontWeight: "800", fontSize: 14 }]} numberOfLines={2}>{n.dom ? "" : "@ "}{n.rywal}</Text>
+          </View>
+          <Text style={[st.maly, { fontSize: 12, marginTop: 4 }]}>{n.kolejka}. kolejka · {n.dom ? "u siebie" : "na wyjeździe"}</Text>
+        </>) : <Text style={[st.maly, { fontSize: 12 }]}>Koniec terminarza ligi</Text>}
       </Kafel>
+      <Kafel tytul="Liga">
+        <Text style={[st.tekst, { fontWeight: "800", fontSize: 14 }]} numberOfLines={2}>{d.liga.nazwa}</Text>
+        <Text style={[st.maly, { fontSize: 12, marginTop: 4 }]}>Kolejka {d.liga.kolejka} z {d.liga.kolejek} · {d.liga.druzyn} drużyn</Text>
+      </Kafel>
+      {finanse && b ? (
+        <Kafel tytul="Finanse">
+          <AnimLiczba wartosc={k.kasa} format={zl} style={{ color: k.kasa < 0 ? K.czerwony : K.zielony, fontSize: 18, fontWeight: "900", fontFamily: CZCIONKA }} />
+          <Text style={[st.maly, { fontSize: 12, marginTop: 4 }]}>Bilans kolejki: <Text style={{ color: b.bilans >= 0 ? K.zielony : K.czerwony, fontWeight: "800" }}>{b.bilans >= 0 ? "+" : ""}{zl(b.bilans)}</Text></Text>
+        </Kafel>
+      ) : null}
       <View style={{ flexBasis: "100%", backgroundColor: K.karta, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: K.linia, ...plyta3D }}>
         <Text style={[st.naglowek, { marginBottom: 6 }]}>Tabela wokół Ciebie</Text>
         {okno.map((x) => <WierszTabeli key={x.klubId} klub={s.kluby[x.klubId]} w={x} nr={t.indexOf(x) + 1} ja={x.klubId === s.mojKlub} strefa={strefaKafla(t.indexOf(x))} />)}

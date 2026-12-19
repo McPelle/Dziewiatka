@@ -7,7 +7,7 @@ import { bezZrodel } from "../../engine/bezZrodel"; // teksty dla gracza bez źr
 import { HerbKlubuNazwa } from "../HerbKlubuNazwa"; // herb przy klubie z historii kariery (strażnik herb-nazwy)
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import type { StanGry } from "../../engine/types";
+import type { KatJun, StanGry } from "../../engine/types";
 import {
   profilZawodnika, decyzjaTrenera, statystykiSezonu, statystykiKariery, ostatnieMecze, najblizszeMecze, postepCelow,
   porownanieZRowiesnikami, dziennikZawodnika, przepisyKariery, mojZawodnik, kzStan, ustawAktywnosc, ustawAktywnoscDnia, wolneNumery, wybierzNumer,
@@ -24,7 +24,8 @@ import { Herb } from "../Herb";
 import { Twarz, TwarzZawodnika } from "../Twarz";
 import { OcenaOVR, PasekAtrybutu, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { Tabela } from "../Tabela";
-import { PanelDziennika } from "../Dziennik"; // 2.1.13: wspólny Dziennik kariery (jak u menedżera)
+import { PanelDziennika } from "../Dziennik";
+import { KafelkiPulpitu } from "../KafelkiPulpitu"; // 2.1.13: wspólne kafle pulpitu // 2.1.13: wspólny Dziennik kariery (jak u menedżera)
 import { M, motywKlubu, paletaKlubu } from "../motyw";
 import { CZCIONKA, K, st, web } from "../styl";
 import { odm, zl } from "../../engine/losuj";
@@ -500,6 +501,9 @@ function KalendarzZawodnika({ s, odswiez, zawodnik, dalejSezon }: { s: StanGry; 
           {dalejSezon}
         </View>
       ) : <PanelDnia s={s} odswiez={odswiez} pokazMecz={() => {}} zawodnik={zawodnik} />}
+      {/* 2.1.13: kafle pulpitu jak u menedżera (forma, najbliższy mecz, liga, tabela wokół Ciebie) — drużyna zawodnika, także juniorzy;
+          bez finansów klubu (decyzje klubu) */}
+      <KafelkiPulpitu s={s} juniorzy={kzStan(s).druzyna !== "seniorzy" ? (kzStan(s).druzyna as KatJun) : undefined} finanse={false} />
       {/* baraże — ten sam panel co na pulpicie menedżera; mecz w dzienniku meczów zawodnika */}
       <PanelBarazy s={s} odswiez={odswiez} zawodnikId={zawodnik.zawodnikId} onMecz={zawodnik.zapiszMecz} />
       {s.okres ? <SekcjeOkresuOdczyt s={s} /> : null}
