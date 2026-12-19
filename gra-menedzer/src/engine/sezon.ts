@@ -2134,13 +2134,32 @@ function awanseZRodzenstwa(s: StanGry, i: number, n: number, extra = 0, juzDodan
   const nazwaG = s.ligi[i].nazwa, nazwaD = s.ligi[i + 1].nazwa;
   const out: string[] = [];
   const wGrze = new Set([...s.ligi.flatMap((l) => l.kluby), ...juzDodani].map((id) => s.kluby[id]?.nazwa)); // także kluby dodane w tym przebiegu (bez duplikatów)
-  for (const grupa of rodzenstwo(nazwaG, nazwaD)) {
-    const dane = klubyLigiZDanych(grupa).filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa) && !wycofanyKlub(s, d.nazwa));
+  const wolni = (lista: ReturnType<typeof klubyLigiZDanych>) => lista.filter((d) => !wGrze.has(d.nazwa) && !/\s(II|III|IV)(\s|$)/.test(d.nazwa) && !wycofanyKlub(s, d.nazwa));
+  const grupy = rodzenstwo(nazwaG, nazwaD);
+  let brak = 0; // awanse, których grupa nie obsadziła — wszystkie jej kluby z danych grają już w symulowanej piramidzie
+  for (const grupa of grupy) {
+    const wszystkie = klubyLigiZDanych(grupa);
+    const dane = wolni(wszystkie);
     const ile = Math.max(1, Math.min(n, 3)) + (extra > 0 ? 1 : 0); if (extra > 0) extra--; // awanse wg regulaminu + zwycięzcy baraży z innych grup
-    for (const d of tasuj(dane).slice(0, ile)) {
+    const wybrani = tasuj(dane).slice(0, ile);
+    for (const d of wybrani) {
       const id = wprowadzKlub(s, d, i + 2);
       out.push(id); wGrze.add(d.nazwa);
     }
+    if (wszystkie.length && wybrani.length < ile) brak += ile - wybrani.length; // grupa bez danych (ogólna nazwa ligi) nie liczy się do bilansu
+  }
+  // Po wielu sezonach kluby z danych grupy-rodzeństwa bywają wyczerpane (awansowały wcześniej i grają wyżej). Miejsce awansu nie
+  // przepada — inaczej liga traciła drużynę (paczka P5, punkt 24: 30 sezonów): bierze je klub z innej grupy-rodzeństwa, a gdy i tam
+  // brak — klub grający na tym szczeblu poza symulacją (wcześniej wypadł z piramidy), z regionu ligi.
+  if (brak > 0) {
+    for (const d of tasuj(wolni(grupy.flatMap((g) => klubyLigiZDanych(g)))).slice(0, brak)) {
+      if (wGrze.has(d.nazwa)) continue;
+      out.push(wprowadzKlub(s, d, i + 2)); wGrze.add(d.nazwa); brak--;
+    }
+    const wojG = wojLigi(nazwaG);
+    const poza = Object.values(s.kluby).filter((k) => k.pozaPiramida && !k.wycofany && !k.rozwiazany && !k.rezerwaDla && k.poziom === i + 2
+      && !/\s(II|III|IV)(\s|$)/.test(k.nazwa) && !wGrze.has(k.nazwa) && (!wojG || ((w) => !!w && wojG.includes(w))(wojKlubu(k)))).sort((a, b) => b.renoma - a.renoma);
+    for (const k of poza.slice(0, brak)) { out.push(wprowadzKlub(s, k, i + 2)); wGrze.add(k.nazwa); brak--; }
   }
   return out;
 }

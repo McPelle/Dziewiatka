@@ -8,7 +8,7 @@
 //    rundy, często pod warunkiem zapisu na kurs); bez uprawnień — kary finansowe za każdy mecz (taryfikator związku);
 //  • po okresie: zarząd zatrudnia następcę z rynku albo — gdy wyniki się poprawiły — „z tymczasowego na stałe”.
 // Hak: sezon.ts → trenerzyWTrakcie (zwolnienie AI i tydzień tymczasowych). Osoby: wygenerowane (DNA z trwałego id — dna.ts).
-import { obsadzWakat, uwolnijTrenera } from "../../data/trenerzy";
+import { obsadzWakat, osobaTreneraZajeta, uwolnijTrenera } from "../../data/trenerzy";
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
 import { bezImiennika } from "../osobyGenerowane/bariera";
 import { wymaganaLicencja, type Licencja } from "../licencje";
@@ -57,7 +57,7 @@ const KARA_MECZ = [25000, 12000, 5000, 2500, 1200, 600, 400, 250, 150];
 function noweNazwisko(s: StanGry): { imie: string; nazwisko: string } {
   for (let p = 0; p < 30; p++) {
     const o = bezImiennika(wybierz(IMIONA), wybierz(NAZWISKA), () => wybierz(IMIONA), () => wybierz(NAZWISKA));
-    if (!Object.values(s.kluby).some((k) => k.trenerImie === o.imie && k.trenerNazwisko === o.nazwisko)) return o;
+    if (!osobaTreneraZajeta(s, o.imie, o.nazwisko)) return o; // także nie imiennik trenera z rynku (zatrudniony później = dwa kluby)
   }
   return { imie: wybierz(IMIONA), nazwisko: wybierz(NAZWISKA) };
 }

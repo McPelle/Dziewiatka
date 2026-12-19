@@ -110,6 +110,11 @@ function sekcjaB() {
   const zleOkno: string[] = []; const wyj: string[] = [];
   for (let sez = 0; sez < SEZONY_GRY; sez++) {
     const sezon = s.sezon; let typy: Record<string, number> = {};
+    // Gra kolejka po kolejce (zagrajKolejke) omija dni okresu przygotowawczego — bez tego „dziś” (dataGry) stało przez cały
+    // sezon na pierwszym dniu okresu, a o otwarciu okien decydował jego termin (zależny od kalendarza ligi gracza i od
+    // wczytanych danych gry — sekcja F): przed otwarciem okna kluby AI nie kupowały przez cały sezon. Okres kończymy jak
+    // silnik, gdy okres już minął (dzien.ts) — data idzie za terminarzem, okna otwierają się i zamykają jak w grze.
+    if (s.okres) { s.okres = undefined; s.dzien = 0; }
     let g = 0;
     while (!s.koniecSezonu && g++ < 80) {
       s.zarzad = 100; s.zwolniony = false;
