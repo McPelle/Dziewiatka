@@ -730,3 +730,4 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 16 | Jedna osobista umowa na buty: skarpety antypoślizgowe, frotki na nadgarstki i opaska na włosy noszą logo … | `parytet-trybow (63)` [łańcuch]; `parytet-trybow (57: A4.1 przegląd strojów, S10)` [łańcuch] |
 | 17 | Skarpety antypoślizgowe nosi każdy zawodnik, a w kreatorze wybierasz tylko ich kolor. Frotki zakładasz na… | `parytet-trybow (63)` [łańcuch]; `parytet-trybow (50)` [łańcuch] |
 | 18 | Bandaż na rękach: owinięty dookoła i dociśnięty do ręki, zawsze do samych kostek dłoni, z owiniętym kciukiem… | `parytet-trybow (63)` [łańcuch]; `parytet-trybow (50)` [łańcuch] |
+| 19 | Kariera zawodnika: klub, w którym grasz, uzupełnia kadrę jak każdy inny klub — po transferze drużyna nie zost… | `parytet-trybow (65)` [łańcuch]; `kariera-zawodnika/test_starzenie` [łańcuch] |

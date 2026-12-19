@@ -1761,7 +1761,7 @@ function tydzien(s: StanGry) {
   for (const k of Object.values(s.kluby)) {
     if ((k.pozaPiramida || k.pozaLiga || k.wycofany) && k.id !== s.mojKlub) continue; // poza symulowanymi ligami: bez wpływów i kosztów (nie rośnie im kasa w nieskończoność)
     const kolejek = Math.max(1, s.ligi[k.poziom - 1]?.terminarz.length ?? 30);
-    if (k.id !== s.mojKlub) kadraTygodniaAI(s, k, uzupelnijKadreAI); // Audyt 2026: minimum kadry AI w sezonie; #78: 2 bramkarzy i młodzieżowcy z akademii (także gdy liga klubu ma mniej kolejek)
+    if (k.id !== s.mojKlub || s.karieraZawodnika) kadraTygodniaAI(s, k, uzupelnijKadreAI); // 2.1.12: kariera zawodnika — klub zawodnika jak klub AI // Audyt 2026: minimum kadry AI w sezonie; #78: 2 bramkarzy i młodzieżowcy z akademii (także gdy liga klubu ma mniej kolejek)
     if (k.id !== s.mojKlub && s.kolejka >= kolejek) continue; // SIL-003: liga klubu skończyła już sezon — roczne kwoty dzielone na JEGO liczbę kolejek
     finanseKolejkiAI(s, k, kolejek, tvE);
     if (k.id !== s.mojKlub) continue;
