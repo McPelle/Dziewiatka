@@ -15,7 +15,7 @@ const element = (tag: string): any => { const c: any = { tagName: tag, width: 1,
   if (/img/i.test(tag)) Object.defineProperty(c, "src", { set(v) { c._src = v; setTimeout(() => c._load?.(), 0); }, get() { return c._src; } });
   return c; };
 const g: any = globalThis;
-g.document ??= { createElement: element, createElementNS: (_n: string, t: string) => element(t), body: { appendChild() {} } };
+g.document ??= { createElement: element, createElementNS: (_n: string, t: string) => element(t), body: { appendChild() {} }, addEventListener() {}, removeEventListener() {}, visibilityState: "visible" };
 g.window ??= g; g.self ??= g;
 // obrazy (loga, tekstury modeli): 1×1 px, „wczytane” od razu
 g.Image ??= class { width = 1; height = 1; onload?: () => void; onerror?: () => void; private _s = ""; private _l: (() => void)[] = [];
