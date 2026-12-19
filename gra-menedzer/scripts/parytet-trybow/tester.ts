@@ -1979,6 +1979,9 @@ async function sekcjaP21KreatorSprzet() {
     ok(wszystkie(1, "opaska") && wszystkie(2, "tasma"), "podtrzymanie: zawsze dokładnie jeden pas na nogę (na dole) — przy każdych getrach i ochraniaczach, kolor wg Przepisu 4, marka tylko na opasce"); }
   // opaska na włosy, opaska na nadgarstek
   pole("opaskaWlosy", "Opaska na włosy", [["frotka", ile(ids, "opaskaWlosy", 1, (id) => ak(id).opaskaWlosy?.rodzaj === "gumka")], ["opaska", ile(ids, "opaskaWlosy", 2, (id) => ak(id).opaskaWlosy?.rodzaj === "opaska")]]);
+  // 2.1.13: kolor opaski na włosy z kreatora — akcesoria (karta sprzętu), portret i model 3D z jednego źródła (opaskaWlosowOsoby)
+  pole("opaskaWlosyKolor", "Kolor opaski na włosy", W.KOLORY_OPASKI_WLOSOW.map((k, i) => [k.nazwa, ids.reduce((n, id) => { const d = m.zawodnicy[id].dna!; let x = 0;
+    for (const rodz of [1, 2]) { zW(d, { opaskaWlosy: rodz, opaskaWlosyKolor: i + 1 }); try { if (ak(id).opaskaWlosy?.kolor === k.kolor) x++; } finally { zW(d, null); } } return n + x / 2; }, 0) / Math.max(1, ids.length)] as [string, number]));
   pole("opaskaReka", "Opaska na nadgarstek", [["brak", ile(ids, "opaskaReka", 1, (id) => ak(id).opaskaNadgarstek === null)], ["na jednym", ile(ids, "opaskaReka", 2, (id) => ["lewa", "prawa"].includes(ak(id).opaskaNadgarstek?.reka ?? ""))], ["na obu", ile(ids, "opaskaReka", 3, (id) => ak(id).opaskaNadgarstek?.reka === "obie")]]);
   // styl: postawa, chód, cieszynka (profil wyglądu — sceny 3D)
   { const d = m.zawodnicy[ids[0]].dna!;
