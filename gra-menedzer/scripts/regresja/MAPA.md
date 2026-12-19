@@ -718,6 +718,6 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 4 | Zawodnik nie decyduje za klub: obóz, obciążenia i sparingi są tylko do podglądu; opisy poziomu trudności i o… | `parytet-trybow (60)` [łańcuch] |
 | 5 | Stroje: juniorzy z naszywką swojej ligi, w Sprzęcie getry, które wybrałeś, okno strojów w pełni kryjące, a d… | `parytet-trybow (60)` [łańcuch]; `parytet-trybow (56)` [łańcuch]; wizualne — bramka zrzutów |
 | 6 | Sędziowie ubrani tak starannie jak zawodnicy i sztab: termo i lajkry w kolorach stroju i w marce partnera ko… | `parytet-trybow (60)` [łańcuch]; `parytet-trybow (56)` [łańcuch] |
-| 7 | Każda osoba na stadionie i wokół meczu kompletnie ubrana według roli i pogody… | `osoby-stadion` [regresja] (B, C, F); `parytet-trybow (61)` [łańcuch] |
-| 8 | Dziennikarze, goście losowania, oficjele, robotnicy, greenkeeper i kibice w menu jako pełne postacie… | `osoby-stadion` [regresja] (A); `parytet-trybow (61)` [łańcuch] |
-| 9 | Portrety agentów, dziennikarzy, rodziny i prezesów w stroju swojej roli… | `osoby-stadion` [regresja] (E) |
+| 7 | Każda osoba na stadionie i wokół meczu kompletnie ubrana według roli i pogody… | `osoby-stadion` [łańcuch] (B, C, F); `parytet-trybow (61)` [łańcuch] |
+| 8 | Dziennikarze, goście losowania, oficjele, robotnicy, greenkeeper i kibice w menu jako pełne postacie… | `osoby-stadion` [łańcuch] (A); `parytet-trybow (61)` [łańcuch] |
+| 9 | Portrety agentów, dziennikarzy, rodziny i prezesów w stroju swojej roli… | `osoby-stadion` [łańcuch] (E) |
