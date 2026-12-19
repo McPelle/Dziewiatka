@@ -673,3 +673,17 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 10 | Ścieżka startowa: wychowanek akademii, późny talent (niżej na start, większy zapas rozwoju) albo powrót z z… | `parytet-trybow (55)` [łańcuch] |
 | 11 | Typ agenta ma znaczenie: chciwy żąda więcej i bierze wyższą prowizję, lojalny bierze mniej, a agent z konta… | `parytet-trybow (55)` [łańcuch] |
 | 12 | Cel kariery z etapami i nagrodami (morale, popularność, lepsze oferty sponsorów) — w „Więcej” → „Cel karier… | `parytet-trybow (55)` [łańcuch] |
+
+## 2.1.11 (19.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Rytuał przedmeczowy ma znaczenie: dziewięć rytuałów do wyboru (m.in. dotknięcie murawy, spojrzenie w niebo, … | `parytet-trybow (56)` [łańcuch] |
+| 2 | Styl gry działa w każdym meczu — w tle, z raportem i na żywo: drybler częściej idzie na obrońcę i wymusza fa… | `parytet-trybow (56)` [łańcuch] |
+| 3 | Styl gry musi pasować do pozycji (bramkarz nie zostanie lisem pola karnego); profil zawodnika pokazuje rytua… | `parytet-trybow (56)` [łańcuch] |
+| 4 | W kreatorze kariery zawodnika poziom trudności wybierasz z tych samych kafli co w karierze menedżera (gwiazd… | `parytet-trybow (56)` [łańcuch] |
+| 5 | Strój w 3D jak współczesny komplet meczowy: dłuższe spodenki (ok. dłoń nad kolanem, prosty brzeg, matowa tka… | `parytet-trybow (56)` [łańcuch]; wizualne — bramka zrzutów |
+| 6 | Drużyna wycofana lub skreślona z rozgrywek ma w tabeli dopisek „wycofana” i zajmuje ostatnie miejsce — zamia… | `parytet-trybow (58)` [łańcuch]; `przeglad-pol` [łańcuch] |
+| 7 | Grafika 3D: automatyczny przegląd stadionów, murawy i postaci + poprawki — linie i bramki zgodne z przepisam… | `parytet-trybow (57)` [łańcuch]; `audyt3d` [łańcuch]; wizualne — bramka zrzutów |
+| 8 | Przegląd strojów wszystkich drużyn w grze — od Ekstraklasy po klasę C, rezerwy, juniorzy, kluby europejskie … | `parytet-trybow (56)` [łańcuch]; `stroje-komplet` [łańcuch] |
+| 9 | Kariera zawodnika na tych samych ekranach co kariera menedżera: w Meczach terminarz i wyniki całej kolejki l… | `parytet-trybow (59)` [łańcuch] |
