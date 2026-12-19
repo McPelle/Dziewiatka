@@ -44,7 +44,7 @@ export function rynekPoDniu(s: StanGry, wpisy?: string[]): void {
     przejdzDoKlubu(s, z.klubId, "seniorzy", { zachowajUmowe: true });
     wpisDziennika(s, "🔁", `Koniec wypożyczenia — wracasz do klubu ${s.kluby[s.mojKlub]?.nazwa ?? "klub"}.`, undefined, "nowyKlub", 2);
   } else if (leg === "wolny") {
-    wpisDziennika(s, "📄", `Jesteś wolnym zawodnikiem — umowa z klubem ${s.kluby[stary]?.nazwa ?? "klub"} wygasła albo została rozwiązana.`);
+    wpisDziennika(s, "📄", `Jesteś wolnym zawodnikiem — umowa z klubem ${s.kluby[stary]?.nazwa ?? "klub"} wygasła albo została rozwiązana.`, undefined, "odejscie", 2);
     const k = podpiszJakoWolny(s, z.id, stary) ?? podpiszJakoWolny(s, z.id);
     if (!k) {
       // nikt nie chce — zawodnik zostaje w dotychczasowym klubie na deklaracji amatora (bez pensji)
@@ -77,6 +77,6 @@ export function rynekPrzedNowymSezonem(s: StanGry): void {
   const kz = kzStan(s); const z = s.zawodnicy[kz.zawodnikId]; if (!z) return;
   zamknijSezonPortfela(s, z.id, s.sezon);
   if (typKontraktu(z) !== "amator" && z.kontraktDo <= s.sezon && !z.macierzysty)
-    wpisDziennika(s, "📄", `Twoja umowa z klubem ${s.kluby[s.mojKlub]?.nazwa ?? "klub"} wygasa 30 czerwca — bez nowej umowy odchodzisz jako wolny zawodnik.`);
+    wpisDziennika(s, "📄", `Twoja umowa z klubem ${s.kluby[s.mojKlub]?.nazwa ?? "klub"} wygasa 30 czerwca — bez nowej umowy odchodzisz jako wolny zawodnik.`, undefined, "kontrakt", 1);
   if (!klubPlaci(s, s.mojKlub) && typKontraktu(z) !== "amator") wpisDziennika(s, "💸", "Klub zalega z pensjami — możesz złożyć wniosek do izby (zakładka Kontrakt).");
 }

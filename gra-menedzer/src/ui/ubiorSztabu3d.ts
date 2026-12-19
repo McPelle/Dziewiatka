@@ -20,6 +20,7 @@ import { barwyKlubu } from "./barwy";
 import { kity } from "./strojeDane";
 import type { Postac } from "./three/zawodnik3d";
 import type { OdziezSztabu3d } from "./three/pilkarzModel";
+import { producentKlubu } from "../engine/generatorReklamStroju/sponsorzyKlubu"; // 1.6.3: marka odzieży = producent z umowy klubu
 
 const SZCZEBLE = ["ekstraklasa", "1liga", "2liga", "3liga"];
 
@@ -60,6 +61,14 @@ export function opcjePostaciSztabu(ub: UbiorSztabu, odziez?: OdziezSztabu3d): { 
 export function opcjeSztabuSceny(s: StanGry | null | undefined, klub: Klub, rola: RolaSztabuLawki, osobaId: string, o: { wnetrze?: boolean; odziez?: OdziezSztabu3d } = {}): ReturnType<typeof opcjePostaciSztabu> {
   try { return opcjePostaciSztabu(ubiorSztabuKlubu(s, klub, rola, osobaId, o.wnetrze ? { temp: 20 } : {}), o.odziez); }
   catch { return { koszulka: "#1d2536", dodatek: "#2a3550", wzor: "rekaw", spodenki: "#1d2536", getry: "#1d2536", buty: "#16181c", dlugiRekaw: true }; }
+}
+/** 2.1.13: dres zawodnika przed meczem (szatnia: przychodzą w dresach i po kolei przebierają się w stroje) — odzież klubu z TEGO
+ *  SAMEGO źródła co ławka, sztab i rozgrywka: kolor odzieży klubu (kolorSztabu — z barw i kompletu dnia), marka producenta z umowy
+ *  sprzętowej (producentKlubu), herb na piersi i nazwa klubu na plecach (opcjePostaciSztabu). Zmiana kontraktu → nowy dres wszędzie. */
+export function dresZawodnikaKlubu(s: StanGry | null | undefined, klub: Klub, osobaId: string, o: { herb?: string; kit?: { baza: string; dodatek: string } } = {}): ReturnType<typeof opcjePostaciSztabu> {
+  const marka = producentKlubu(s, klub);
+  const ub = ubiorSztabuKlubu(s, klub, "sprzetowy", osobaId, { temp: 20, ...(o.kit ? { mecz: { stroj: o.kit, zawodnicy: [], sedziowie: ["#111111"] } } : {}) });
+  return opcjePostaciSztabu({ ...ub, gora: "dres", spodnie: ub.kolor, herb: true, czapka: "brak", szalik: false, rekawiczki: false, akcesoria: [] }, { marka, herb: o.herb, nazwa: klub.nazwa });
 }
 function opcjeBez(ub: UbiorSztabu): ReturnType<typeof opcjePostaciSztabu> {
   const ciemneButy = "#16181c";

@@ -18,20 +18,28 @@ import { web } from "./styl";
 const sezTxt = (r: number) => `${r}/${String((r + 1) % 100).padStart(2, "0")}`;
 const kiedy = (m: MomentKariery) => (m.kolejka <= 0 ? "przed sezonem" : m.kolejka >= 98 ? "koniec sezonu" : `${m.kolejka}. kolejka`);
 
-const FILTRY: { id: string; nazwa: string; typy?: TypMomentu[]; waga?: number }[] = [
+/** Filtry osi czasu — JEDNA lista dla kariery menedżera i zawodnika (2.1.13); filtr bez wpisów się nie pokazuje (oba tryby). */
+export const FILTRY_DZIENNIKA: { id: string; nazwa: string; typy?: TypMomentu[]; waga?: number }[] = [
   { id: "wszystko", nazwa: "Wszystko" },
   { id: "milowe", nazwa: "⭐ Kamienie milowe", waga: 3 },
-  { id: "mecze", nazwa: "⚽ Mecze", typy: ["debiut", "pierwszaWygrana", "pierwszyMecz", "derby", "pogrom", "jubileusz"] },
+  { id: "mecze", nazwa: "⚽ Mecze i oceny", typy: ["mecz", "debiut", "pierwszaWygrana", "pierwszyMecz", "derby", "pogrom", "jubileusz"] },
   { id: "trofea", nazwa: "🏆 Trofea", typy: ["tytul", "puchar", "awans", "spadek", "europa"] },
   { id: "kariera", nazwa: "💼 Kariera", typy: ["start", "nowyKlub", "odejscie", "zwolnienie", "kontrakt", "licencja"] },
-  { id: "transfery", nazwa: "💰 Transfery", typy: ["kupno", "sprzedaz", "legenda"] },
+  { id: "transfery", nazwa: "💰 Transfery", typy: ["kupno", "sprzedaz", "legenda", "nowyKlub"] },
+  { id: "powolania", nazwa: "🇵🇱 Powołania", typy: ["powolanie"] },
+  { id: "kontuzje", nazwa: "🩹 Kontuzje", typy: ["kontuzja"] },
+  { id: "rytualy", nazwa: "🕯 Rytuały", typy: ["rytual"] },
   { id: "osiag", nazwa: "🏅 Osiągnięcia", typy: ["osiagniecie"] },
 ];
+const FILTRY = FILTRY_DZIENNIKA;
+const pasujeDoFiltra = (f: (typeof FILTRY_DZIENNIKA)[number], m: MomentKariery) => (!f.typy || f.typy.includes(m.typ)) && (!f.waga || (m.waga ?? 1) >= f.waga);
 
 function kolorTypu(t: TypMomentu): string {
   if (t === "tytul" || t === "puchar" || t === "europa") return K.akcent;
   if (t === "awans" || t === "pierwszaWygrana" || t === "derby" || t === "pogrom") return K.zielony;
-  if (t === "spadek" || t === "zwolnienie") return K.czerwony;
+  if (t === "spadek" || t === "zwolnienie" || t === "kontuzja") return K.czerwony;
+  if (t === "powolanie" || t === "mecz") return K.zielony;
+  if (t === "rytual") return M.akcent;
   if (t === "kupno" || t === "sprzedaz" || t === "kontrakt" || t === "licencja") return K.niebieski;
   return K.szary;
 }
@@ -52,7 +60,7 @@ function WierszMomentu({ m, ostatni, i = 0 }: { m: MomentKariery; ostatni: boole
       <View style={{ flex: 1, paddingBottom: 12 }}>
         <Text style={[st.tekst, { fontSize: mocny ? 15 : 13.5, fontWeight: mocny ? "800" : "700", color: mocny ? K.tekst : K.tekst }]}>{m.tytul}</Text>
         {m.opis ? <Text style={[st.maly, { fontSize: 12.5 }]}>{m.opis}</Text> : null}
-        <Text style={[st.maly, { fontSize: 11, color: kol, marginTop: 1 }]}>{kiedy(m)}{m.klub ? ` · ${m.klub}` : ""}</Text>
+        <Text style={[st.maly, { fontSize: 11, color: kol, marginTop: 1 }]}>{m.data ?? kiedy(m)}{m.klub ? ` · ${m.klub}` : ""}</Text>
       </View>
     </View>
   );
@@ -105,37 +113,74 @@ export function DziennikSkrot({ s, ile = 4, onWiecej }: { s: StanGry; ile?: numb
   );
 }
 
-export function Dziennik({ s, widoczny, onClose }: { s: StanGry; widoczny: boolean; onClose: () => void }) {
+/** 2.1.13: wspólny stan Dziennika (filtr, odświeżenie kroniki, momenty) — arkusz menedżera i zakładka zawodnika. */
+function useDziennik(s: StanGry, widoczny: boolean) {
   const [filtr, setFiltr] = useState("wszystko");
   const [wersja, setWersja] = useState(0);
   useEffect(() => { if (widoczny) { aktualizujKronike(s); setWersja((v) => v + 1); } }, [widoczny, s]);
   const f = FILTRY.find((x) => x.id === filtr) ?? FILTRY[0];
-  const momenty = useMemo(() => momentyDziennika(s).filter((m) => (!f.typy || f.typy.includes(m.typ)) && (!f.waga || (m.waga ?? 1) >= f.waga)), [s, f, wersja]);
   const wszystkie = momentyDziennika(s);
-  const ile = (t: TypMomentu[]) => wszystkie.filter((m) => t.includes(m.typ)).length;
+  const momenty = useMemo(() => momentyDziennika(s).filter((m) => pasujeDoFiltra(f, m)), [s, f, wersja, wszystkie.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const pozycje = useMemo(() => pozycjeOsi(momenty), [momenty]);
+  return { filtr, setFiltr, wszystkie, pozycje };
+}
 
+/** Pasek liczb kariery i filtry — wspólne dla obu karier (te same liczby, te same filtry; puste filtry ukryte). */
+export function NaglowekDziennika({ wszystkie, filtr, setFiltr }: { wszystkie: MomentKariery[]; filtr: string; setFiltr: (f: string) => void }) {
+  const ile = (t: TypMomentu[]) => wszystkie.filter((m) => t.includes(m.typ)).length;
+  const typyMeczow = FILTRY.find((x) => x.id === "mecze")!.typy!;
+  const widoczne = FILTRY.filter((x) => x.id === "wszystko" || x.id === filtr || wszystkie.some((m) => pasujeDoFiltra(x, m)));
+  return (
+    <>
+      {/* pasek liczb kariery (jak tablica wyników): ikona wektorowa, liczba, etykieta wersalikami */}
+      <View style={[{ flexDirection: "row", marginBottom: 12, borderRadius: 14, borderWidth: 1, borderColor: K.linia, backgroundColor: "rgba(0,0,0,0.22)", overflow: "hidden" }, web({ boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" })]}>
+        {([["🏆", ile(["tytul", "puchar"]), "Trofea", K.akcent], ["📈", ile(["awans"]), "Awanse", K.zielony], ["⚽", ile(typyMeczow), "Mecze", K.czerwony], ["🤝", ile(["start", "nowyKlub"]), "Kluby", K.niebieski], ["🏅", ile(["osiagniecie"]), "Osiągn.", M.akcent]] as const).map(([ik, n, et, kol], i) => (
+          <View key={et} style={[{ alignItems: "center", flex: 1, paddingVertical: 10, borderLeftWidth: i ? 1 : 0, borderLeftColor: K.linia }, kaskada(i, 45)]}>
+            <IkonaLubEmoji znak={ik} rozmiar={17} kolor={n ? kol : K.szary} />
+            <Text style={{ color: n ? K.tekst : K.szary, fontSize: 19, fontWeight: "900", marginTop: 2 }}>{n}</Text>
+            <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase" }} numberOfLines={1}>{et}</Text>
+          </View>
+        ))}
+      </View>
+      {/* filtry w jednym przewijanym rzędzie (zamiast trzech rzędów chipów) */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -(ODST.l + 2), marginBottom: 8 }} contentContainerStyle={{ paddingHorizontal: ODST.l + 2 }}>
+        {widoczne.map((x) => (
+          <ChipIkony key={x.id} tekst={x.nazwa} aktywny={filtr === x.id} onPress={() => setFiltr(x.id)} styl={{ marginBottom: 0 }} />
+        ))}
+      </ScrollView>
+    </>
+  );
+}
+
+export function Dziennik({ s, widoczny, onClose }: { s: StanGry; widoczny: boolean; onClose: () => void }) {
+  const { filtr, setFiltr, wszystkie, pozycje } = useDziennik(s, widoczny);
   return (
     // P10: wspólny arkusz (ds/arkusz) + lista wirtualna — po wielu sezonach setki wpisów, a montowane są tylko widoczne
     <ArkuszEkranu widoczny={widoczny} onZamknij={onClose} ikona="📖" nadtytul={s.trener} tytul="Dziennik kariery" podtytul="Najważniejsze chwile na ławce trenerskiej."
       lista={{ dane: pozycje, render: (p: PozycjaOsi) => <PozycjaOsiWiersz p={p} />, klucz: (p: PozycjaOsi) => (p.t === "sezon" ? `s${p.sezon}` : p.m.klucz) }}>
-            {/* pasek liczb kariery (jak tablica wyników): ikona wektorowa, liczba, etykieta wersalikami */}
-            <View style={[{ flexDirection: "row", marginBottom: 12, borderRadius: 14, borderWidth: 1, borderColor: K.linia, backgroundColor: "rgba(0,0,0,0.22)", overflow: "hidden" }, web({ boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)" })]}>
-              {([["🏆", ile(["tytul", "puchar"]), "Trofea", K.akcent], ["📈", ile(["awans"]), "Awanse", K.zielony], ["🔥", ile(["derby"]), "Derby", K.czerwony], ["🤝", ile(["start", "nowyKlub"]), "Kluby", K.niebieski], ["🏅", ile(["osiagniecie"]), "Osiągn.", M.akcent]] as const).map(([ik, n, et, kol], i) => (
-                <View key={et} style={[{ alignItems: "center", flex: 1, paddingVertical: 10, borderLeftWidth: i ? 1 : 0, borderLeftColor: K.linia }, kaskada(i, 45)]}>
-                  <IkonaLubEmoji znak={ik} rozmiar={17} kolor={n ? kol : K.szary} />
-                  <Text style={{ color: n ? K.tekst : K.szary, fontSize: 19, fontWeight: "900", marginTop: 2 }}>{n}</Text>
-                  <Text style={{ color: K.szary, fontSize: 9.5, fontWeight: "900", letterSpacing: 1, textTransform: "uppercase" }} numberOfLines={1}>{et}</Text>
-                </View>
-              ))}
-            </View>
-            {/* filtry w jednym przewijanym rzędzie (zamiast trzech rzędów chipów) */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, marginHorizontal: -(ODST.l + 2), marginBottom: 8 }} contentContainerStyle={{ paddingHorizontal: ODST.l + 2 }}>
-              {FILTRY.map((x) => (
-                <ChipIkony key={x.id} tekst={x.nazwa} aktywny={filtr === x.id} onPress={() => setFiltr(x.id)} styl={{ marginBottom: 0 }} />
-              ))}
-            </ScrollView>
+            <NaglowekDziennika wszystkie={wszystkie} filtr={filtr} setFiltr={setFiltr} />
             {!pozycje.length ? <Text style={st.maly}>{PUSTY_DZIENNIK}</Text> : null}
     </ArkuszEkranu>
+  );
+}
+
+/** 2.1.13 („jeden organizm”): Dziennik kariery w zakładce kariery zawodnika — TEN SAM pasek liczb, filtry i wiersze osi czasu co
+ *  arkusz menedżera (dane: wspólny dziennik engine/dziennik.ts — wpisy zawodnika „kz|…”: mecze z notą, transfery, powołania, urazy,
+ *  rytuały). Osadzony w przewijanym ekranie zakładki: wiersze porcjami (najnowsze najpierw), „Pokaż starsze”. */
+export function PanelDziennika({ s, porcja = 60 }: { s: StanGry; porcja?: number }) {
+  const { filtr, setFiltr, wszystkie, pozycje } = useDziennik(s, true);
+  const [ile, setIle] = useState(porcja);
+  useEffect(() => setIle(porcja), [filtr, porcja]);
+  const widoczne = pozycje.slice(0, ile);
+  return (
+    <View>
+      <NaglowekDziennika wszystkie={wszystkie} filtr={filtr} setFiltr={setFiltr} />
+      {!pozycje.length ? <Text style={st.maly}>{PUSTY_DZIENNIK}</Text> : widoczne.map((p) => <PozycjaOsiWiersz key={p.t === "sezon" ? `s${p.sezon}` : p.m.klucz} p={p} />)}
+      {pozycje.length > ile ? (
+        <Pressable onPress={() => setIle((x) => x + porcja)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center", alignSelf: "flex-start", paddingRight: 12 }}>
+          <Text style={[st.maly, { color: K.niebieski }]}>Pokaż starsze wpisy ({odm(pozycje.length - ile, "pozycja", "pozycje", "pozycji")}) →</Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }

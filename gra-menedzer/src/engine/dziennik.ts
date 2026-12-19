@@ -18,7 +18,10 @@ export type TypMomentu =
   | "awans" | "spadek" | "tytul" | "puchar" | "europa"
   | "zwolnienie" | "odejscie" | "nowyKlub"
   | "kupno" | "sprzedaz" | "osiagniecie" | "derby" | "pogrom"
-  | "kontrakt" | "licencja" | "legenda" | "inne";
+  | "kontrakt" | "licencja" | "legenda"
+  /** 2.1.13: wpisy kariery zawodnika (ten sam dziennik i ten sam ekran co u menedżera): mecz z notą, powołanie, uraz, rytuał */
+  | "mecz" | "powolanie" | "kontuzja" | "rytual"
+  | "inne";
 
 export interface MomentKariery {
   klucz: string; // unikalny klucz (deduplikacja)

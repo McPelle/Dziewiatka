@@ -145,6 +145,8 @@ export interface StanKarieryZawodnika {
   /** @deprecated do 2.0.0-rc: własny dziennik; teraz wpisy w s.dziennik (engine/dziennik.ts, klucz „kz|n”) — migracja przenosi. */
   dziennik?: WpisDziennika[];
   nrWpisu?: number;            // licznik wpisów dziennika (klucz momentu „kz|n”)
+  /** 2.1.13: ostatni uraz wpisany do dziennika (dzień urazu) i czy wpisano już powrót */
+  urazWDzienniku?: { od: number; powrot?: boolean };
   cele?: CelSezonu[];
   celeHist?: { sezon: number; wyniki: RozliczenieCelu[] }[];
   ovrStartSezonu?: number;

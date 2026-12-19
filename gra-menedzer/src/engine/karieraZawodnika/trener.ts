@@ -83,6 +83,6 @@ export function powolanieZAkademii(s: StanGry, wymus = false): boolean {
   Object.assign(z, umowa0); // 2.0.2: zawodnik kariery dostaje ofertę umowy i sam decyduje (engine/kontrakty)
   // 2.0.2: awans do kadry — klub proponuje umowę właściwą dla szczebla (engine/kontrakty: kontraktowy / zawodowy od 16 lat)
   if (ofertaWlasnegoKlubu(s, z, losK(s, "powolanie", z.id))) kz.hakKontraktu = { sezon: s.sezon, klubId: k.id, powod: "Klub przedstawił propozycję umowy (zakładka Kontrakt)." };
-  wpisDziennika(s, "⬆", `${nazwaTrenera(s)} powołuje Cię z akademii do pierwszego zespołu klubu ${k.nazwa}${wymus ? " (koniec wieku juniora)" : ""}. Numer ${z.numer || "—"}.`);
+  wpisDziennika(s, "⬆", `${nazwaTrenera(s)} powołuje Cię z akademii do pierwszego zespołu klubu ${k.nazwa}${wymus ? " (koniec wieku juniora)" : ""}. Numer ${z.numer || "—"}.`, undefined, "powolanie", 3);
   return true;
 }

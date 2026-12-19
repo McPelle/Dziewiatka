@@ -2,7 +2,7 @@
 // (z twarzami i mimiką), trener na środku gestykuluje; reakcja drużyny na mowę (radość / spokój / zwieszone głowy).
 import { zapamietajWiek } from "../../engine/generatorStarzenia";
 import { wiekTreneraGracza, dnaTreneraGracza } from "../wiekOsoby";
-import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
+import { dodajAkcesoriaSztabu, dodajCzapkeISzalik, dresZawodnikaKlubu, opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { budowaTreneraGracza } from "../../engine/budowaGra";
@@ -148,6 +148,10 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
       for (let i = 0; i < Math.min(16, sk.gniazd); i++) { const l = new THREE.Mesh(gL, led); l.position.set(-0.26 + (i % 8) * 0.075, 0.2 - Math.floor(i / 8) * 0.05, 0.215); skr.add(l); }
       skr.position.set(4.25, 0, -3.45); skr.rotation.y = -0.6; skr.name = "skrzyniaGps"; scena.add(skr);
     } }
+    // 2.1.13: dres przed meczem z jednego źródła odzieży klubu (ubiorSztabu3d.dresZawodnikaKlubu: kolor odzieży klubu, producent
+    // z umowy sprzętowej, herb i nazwa) — dawniej grafit wpisany na sztywno
+    const herbDresu = klub.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(klub) ?? ""]);
+    const dresKlubu = (id: string) => dresZawodnikaKlubu(s, klub, id, { herb: herbDresu }); // kolor jak odzież sztabu klubu (trener w tej samej scenie)
     ids.forEach((id, i) => {
       const z = s.zawodnicy[id]; const m = miejsca[i]; if (!z || !m) return;
       const k = z.poz === "BR" ? kitBr : kit;
@@ -166,9 +170,9 @@ export function Szatnia3D({ s, klub, zawodnicy, kit, kitBr, nastroj, mowi, przed
         q.g.position.set(m.x, -0.4 + 0.3, m.z + (m.ry === 0 ? 0.12 : 0)); q.g.rotation.y = m.ry; q.uda.forEach((u) => (u.rotation.x = -1.45)); q.lydki.forEach((l) => (l.rotation.x = 1.45)); scena.add(q.g); postacie.push(q);
       };
       posadz(p);
-      { const kg = kamizelkaGps({ id, poziom: pmGps, scena: "szatnia", bramkarz: z.poz === "BR" }); if (kg.nosi) kamizelkaGps3d(p.rig, { ...kg, widok: "pod" }); } // 1.19 C: moduł GPS pod koszulką: dres treningowy (ciemny, z wykończeniem w barwach), przebranie po kolei
+      { const kg = kamizelkaGps({ id, poziom: pmGps, scena: "szatnia", bramkarz: z.poz === "BR" }); if (kg.nosi) kamizelkaGps3d(p.rig, { ...kg, widok: "pod" }); } // 1.19 C: moduł GPS pod koszulką; przed meczem dres klubu (2.1.13: dresZawodnikaKlubu), przebranie po kolei
       let dres: Postac | undefined;
-      if (przed) { dres = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: "#262b33", dodatek: kit.baza, wzor: "rekaw", spodenki: "#262b33", getry: "#262b33", nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: !!p.rig, dlugiRekaw: true }); posadz(dres); p.g.visible = false; }
+      if (przed) { dres = stworzPostac({ ...wyglad3D(z), twarz: true, ...dresKlubu(id), nr: 0, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: !!p.rig }); posadz(dres); p.g.visible = false; } // 2.1.13: dres klubu (kolor, marka z umowy, herb) — jak odzież ławki i rozgrzewki
       if (dres) { const kg = kamizelkaGps({ id, poziom: pmGps, scena: "szatnia", bramkarz: z.poz === "BR" }); if (kg.widok === "naWierzchu") kamizelkaGps3d(dres.rig, kg); } // przebiera się: sama kamizelka
       const wp = { p, dres, kiedy: 2 + i * 0.9 }; mapa.set(id, wp); wpis.set(p, wp); if (dres) wpis.set(dres, wp);
       if (przerwa) rekwizyty(p, i, m, k.baza);

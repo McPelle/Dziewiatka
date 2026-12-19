@@ -33,10 +33,10 @@ export const dataWpisu = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.$
 export const isoData = kluczDnia;
 
 /** Wpis w dzienniku kariery — wspólny dziennik (engine/dziennik.ts: zapiszMoment), klucz „kz|n” = moment zawodnika. */
-export function wpisDziennika(s: StanGry, ikona: string, tekst: string, data?: Date, typ: TypMomentu = "inne", waga: 1 | 2 | 3 = 1) {
+export function wpisDziennika(s: StanGry, ikona: string, tekst: string, data?: Date, typ: TypMomentu = "inne", waga: 1 | 2 | 3 = 1, opis?: string) {
   const kz = kzStan(s);
   const n = (kz.nrWpisu = (kz.nrWpisu ?? 0) + 1);
-  zapiszMoment(s, { klucz: `kz|${n}`, typ, ikona, tytul: tekst, data: dataWpisu(data ?? dzisData(s)), waga });
+  zapiszMoment(s, { klucz: `kz|${n}`, typ, ikona, tytul: tekst, data: dataWpisu(data ?? dzisData(s)), waga, ...(opis ? { opis } : {}) });
 }
 /** Wpisy dziennika zawodnika (najnowszy pierwszy). */
 export function wpisyDziennika(s: StanGry, ile = 80): WpisDziennika[] {

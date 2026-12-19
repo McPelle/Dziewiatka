@@ -24,6 +24,7 @@ import { Herb } from "../Herb";
 import { Twarz, TwarzZawodnika } from "../Twarz";
 import { OcenaOVR, PasekAtrybutu, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { Tabela } from "../Tabela";
+import { PanelDziennika } from "../Dziennik"; // 2.1.13: wspólny Dziennik kariery (jak u menedżera)
 import { M, motywKlubu, paletaKlubu } from "../motyw";
 import { CZCIONKA, K, st, web } from "../styl";
 import { odm, zl } from "../../engine/losuj";
@@ -641,20 +642,12 @@ function Mecze({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => void }) 
 }
 
 function DziennikZawodnika({ s }: { s: StanGry }) {
-  const wpisy = dziennikZawodnika(s, 60);
   const prz = przepisyKariery();
   return (
     <>
+      {/* 2.1.13: ten sam Dziennik kariery co u menedżera (ui/Dziennik: pasek liczb, filtry, oś czasu) — wpisy zawodnika */}
       <Sekcja tytul="Dziennik kariery" ikona="📖">
-        {wpisy.length ? wpisy.map((w, i) => (
-          <View key={i} style={{ flexDirection: "row", gap: 8, paddingVertical: 6, borderTopWidth: i ? 1 : 0, borderTopColor: K.linia }}>
-            <Text style={{ fontSize: 16, width: 22 }}>{w.ikona}</Text>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[st.maly, { fontSize: 11 }]}>{w.data}</Text>
-              <Text style={[st.tekst, { fontSize: 14 }]}>{w.tekst}</Text>
-            </View>
-          </View>
-        )) : <Text style={st.maly}>Pusto — dziennik zapełni się z każdym dniem.</Text>}
+        <PanelDziennika s={s} />
       </Sekcja>
       <Sekcja tytul="Wiadomości z klubu" ikona="💬">
         <ListaWiadomosci s={s} lista={wiadomosciZawodnika(s, mojZawodnik(s).id)} przypiete={false} />
