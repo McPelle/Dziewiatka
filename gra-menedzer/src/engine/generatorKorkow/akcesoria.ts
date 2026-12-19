@@ -61,6 +61,16 @@ export interface Akcesoria {
 }
 const NAWYKI = ["zawiązuje sznurówki dwa razy, zawsze od lewego buta", "wkłada wkładki z własnym profilem od fizjoterapeuty", "przed wyjściem stuka korkami o próg szatni", "nosi pod getrami dwie pary skarpet antypoślizgowych", "przycina getry tuż nad kostką", "rozcina getry na łydkach, żeby nie uciskały", "czyści korki sam, nie daje kierownikowi", "na rozgrzewce w starych butach, na mecz zmienia", "sznurówki tylko płaskie, zawsze białe", "zakleja sznurówki taśmą, żeby się nie rozwiązały", "smaruje buty wazeliną przed deszczowym meczem", "trzyma buty w gazetach, żeby szybciej wyschły"];
 
+/** 2.1.13: opaska na włosy osoby — JEDNO źródło dla portretu 3D (twarzParametry), modeli w scenach (sprzet3d) i karty sprzętu:
+ *  wybór z kreatora (rodzaj, kolor) ma pierwszeństwo, bez wyboru — nawyk z DNA (profil wyglądu). null — bez opaski. */
+export function opaskaWlosowOsoby(dna: number | undefined): { rodzaj: "frotka" | "opaska"; kolor: string } | null {
+  if (dna == null) return null;
+  const w = wyborSprzetu(dna), k = `${dna >>> 0}|opw`;
+  const rodzaj = "opaskaWlosy" in w ? w.opaskaWlosy ?? null : profilWygladu(dna >>> 0, "zawodnik").detale.opaska ? (u01(k + "r") < 0.5 ? "opaska" as const : "frotka" as const) : null;
+  if (!rodzaj) return !("opaskaWlosy" in w) && cechyWygladu(dna).fryzuraMecz === "opaska" ? { rodzaj: "opaska", kolor: w.opaskaWlosyKolor ?? "#141414" } : null; // fryzura meczowa „opaska”
+  return { rodzaj, kolor: w.opaskaWlosyKolor ?? (u01(k + "k") < 0.6 ? "#111111" : "#f4f4f4") };
+}
+
 /** Osobiste akcesoria zawodnika — z DNA (stałe), bez pogody. */
 export function akcesoriaZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu, barwy?: [string, string]): Akcesoria {
   const k = `${o.dna ?? ""}:${o.id}`, p = o.poziom ?? 4, wiek = o.wiek ?? 24;
@@ -78,7 +88,8 @@ export function akcesoriaZawodnika(o: OsobaSprzetu, ctx: KontekstSprzetu, barwy?
   }
   // P21: tejpy na nadgarstkach — biała taśma na obu (pod nią opaski nie widać)
   if (wyb.tejpy === "nadgarstki") opaskaNadgarstek = { rodzaj: "tasma", kolor: "#f1efe8", reka: "obie" };
-  const opaskaWlosy = wyb.opaskaWlosy ? { rodzaj: wyb.opaskaWlosy === "frotka" ? "gumka" as const : "opaska" as const, kolor: u01(k + "|owk") < 0.6 ? "#111111" : "#f4f4f4" } : pw?.detale.opaska ? { rodzaj: wybierz(["opaska", "przepaska", "gumka"] as const, k + "|ow"), kolor: u01(k + "|owk") < 0.6 ? "#111111" : "#f4f4f4" } : null;
+  const ow = opaskaWlosowOsoby(o.dna); // 2.1.13: jedno źródło (kreator → nawyk z DNA) — portret, model 3D, karta sprzętu
+  const opaskaWlosy = ow ? { rodzaj: ow.rodzaj === "frotka" ? "gumka" as const : "opaska" as const, kolor: ow.kolor } : null;
   const t = u01(k + "|kin");
   const kinKol = wybierz(["#e8c9a8", "#111111", "#1e88e5"], k + "|kink2"); // P21: tejp z kreatora — czarny / beżowy / niebieski z nawyku
   const tasmaKinezjo = wyb.tejpy === "lydka" || wyb.tejpy === "udo" ? { miejsce: wyb.tejpy, kolor: kinKol } : t < (p <= 3 ? 0.16 : 0.08) ? { miejsce: wybierz(["lydka", "udo", "bark", "kolano"] as const, k + "|kinm"), kolor: wybierz(["#e8c9a8", "#111111", "#1e88e5", "#ff4f8b"], k + "|kink") } : null;

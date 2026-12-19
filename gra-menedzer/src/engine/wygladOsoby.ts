@@ -76,11 +76,17 @@ export interface WyborSprzetu {
   korki?: number; getry?: WyborGetrow; rekaw?: "krotki" | "dlugi" | "termo"; rekawiczki?: "nigdy" | "jesien";
   koszulka?: "wSpodenkach" | "naWierzchu"; tejpy?: WyborTejpow | null; ochraniacze?: "male" | "duze"; podtrzymanie?: "opaska" | "tasma";
   opaskaWlosy?: "frotka" | "opaska" | null;
+  /** 2.1.13: kolor opaski na włosy (hex z KOLORY_OPASKI_WLOSOW) */ opaskaWlosyKolor?: string;
   /** opaska na nadgarstek na mecz: brak / na jednym / na obu */ opaskaReka?: "brak" | "jedna" | "obie";
   /** kolorystyka korków (marka zostaje z kontraktu) */ korkiKolor?: "czarna" | "biala" | "jaskrawa" | "barwy";
   /** kolor rękawic bramkarskich */ rekawiceKolor?: "jaskrawe" | "czarne" | "biale" | "barwy";
   /** opaska na ramię (rękaw koszulki): czarna (żałoba) albo w barwach klubu */ opaskaRamie?: "czarna" | "barwy";
 }
+/** 2.1.13: kolory opaski na włosy do wyboru w kreatorze (indeks pola „opaskaWlosyKolor” − 1). */
+export const KOLORY_OPASKI_WLOSOW = [
+  { nazwa: "czarna", kolor: "#111111" }, { nazwa: "biała", kolor: "#f4f4f4" }, { nazwa: "czerwona", kolor: "#c8102e" },
+  { nazwa: "granatowa", kolor: "#1a2f6b" }, { nazwa: "szara", kolor: "#8a8d91" }, { nazwa: "zielona", kolor: "#1f7a3a" }, { nazwa: "żółta", kolor: "#f2c400" },
+] as const;
 export const GETRY_WYBORU: (WyborGetrow | undefined)[] = [undefined, "nadKolano", "doKolana", "zrolowane"];
 export function wyborSprzetu(dna: number | undefined): WyborSprzetu {
   const w = wygladOsoby(dna); if (!w) return {};
@@ -99,6 +105,7 @@ export function wyborSprzetu(dna: number | undefined): WyborSprzetu {
   if (j("ochraniacze")) o.ochraniacze = ([undefined, "male", "duze"] as const)[kl(r("ochraniacze"), 0, 2)];
   if (j("podtrzymanie")) o.podtrzymanie = ([undefined, "opaska", "tasma"] as const)[kl(r("podtrzymanie"), 0, 2)];
   if (j("opaskaWlosy")) o.opaskaWlosy = ([null, "frotka", "opaska"] as const)[kl(r("opaskaWlosy"), 0, 2)];
+  if (j("opaskaWlosyKolor") && r("opaskaWlosyKolor") >= 1) o.opaskaWlosyKolor = KOLORY_OPASKI_WLOSOW[kl(r("opaskaWlosyKolor"), 1, KOLORY_OPASKI_WLOSOW.length) - 1].kolor;
   for (const k of Object.keys(o) as (keyof WyborSprzetu)[]) if (o[k] === undefined) delete o[k];
   return o;
 }

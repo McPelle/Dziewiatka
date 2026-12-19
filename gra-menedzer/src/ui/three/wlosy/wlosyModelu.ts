@@ -3,11 +3,26 @@
 // (bez sortowania przezroczystości — tanio na iPhonie). Krótkie fryzury zostają malowane na „czapce” modelu.
 // Siatka w układzie głowy portretowej, przyczepiona do kości głowy (jak okulary w twarzModelu.ts).
 import * as THREE from "three";
-import { kartyOsoby, kluczKart, teksturaWlosow } from "../twarz3d";
-import { stylObjetosciowy } from "./karty";
+import { daneGlowy, kartyOsoby, kluczKart, materialOpaskiGlowy, teksturaWlosow } from "../twarz3d";
+import { siatkaOpaskiGlowy, stylObjetosciowy } from "./karty";
 import type { ParametryTwarzy } from "../twarzParametry";
 
 export const LOD_SCENY = 0.35;
+/** Dopasowanie układu głowy portretowej do kości głowy modelu: x_model = x_portret / S + T (twarzModelu, karty włosów, opaska). */
+export const DOPAS_S = 0.8568, DOPAS_T = new THREE.Vector3(0.0005, 1.7764, 0.1336);
+const geoOpaski = new Map<string, THREE.BufferGeometry>();
+/** 2.1.13: opaska na włosy modelu — TA SAMA siatka co na portrecie (wlosy/karty.siatkaOpaskiGlowy, ten sam pas co docisk kart włosów),
+ *  ten sam materiał (faktura frotte), przyczepiana do kości głowy przez przyczepDoGlowy. */
+export function siatkaOpaskiModelu(rodzaj: "frotka" | "opaska", kolor: string, lekka = false): THREE.Mesh {
+  let geo = geoOpaski.get(rodzaj);
+  if (!geo) {
+    const d = daneGlowy(), so = siatkaOpaskiGlowy({ base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, rodzaj, 1);
+    geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(so.base, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(so.uv, 2));
+    geo.setIndex(new THREE.BufferAttribute(so.idx, 1)); geo.computeVertexNormals(); geo.computeBoundingSphere(); geo.userData.wspolna = true; geoOpaski.set(rodzaj, geo);
+  }
+  const m = new THREE.Mesh(geo, materialOpaskiGlowy(rodzaj, lekka)); (m.material as THREE.MeshStandardMaterial).color.set(kolor);
+  m.name = "opaskaGlowy"; m.userData.czesc = "OpaskaGlowy"; m.renderOrder = 2; m.castShadow = false; return m;
+}
 const geometrie = new Map<string, THREE.BufferGeometry>();
 
 /** Czy model dostanie karty włosów (wtedy „czapka” modelu ma zostać przy czaszce). */

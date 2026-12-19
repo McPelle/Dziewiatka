@@ -2678,6 +2678,80 @@ async function sekcja2112Osoby() {
     "mecz, konferencja, losowanie UEFA, budowa stadionu i menu — osoby z jednego modułu (three/osoby3d → ui/ubiorOsob), ten sam w obu trybach");
 }
 
+async function sekcja2113Latka() {
+  console.log("\n62. Łatka 2.1.13 — opaska na włosy (materiał na głowie, włosy spod opaski), napisy na kamizelkach, portrety ról, dres w szatni, pulpit, skład i dziennik w karierze zawodnika");
+  const cisza = <W>(f: () => W): W => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  // ——— A1: opaska na włosy ———
+  const KA = await import("../../src/ui/three/wlosy/karty"); const T3 = await import("../../src/ui/three/twarz3d");
+  const AK = await import("../../src/engine/generatorKorkow/akcesoria"); const WO = await import("../../src/engine/wygladOsoby"); const TP = await import("../../src/ui/three/twarzParametry");
+  const d = T3.daneGlowy(), g = { base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, C = [0, 0.012, -0.072];
+  const geom = (x: number, y: number, z: number) => { const q = [x - C[0], y - C[1], z - C[2]], r = Math.hypot(q[0], q[1], q[2]); return { r, el: Math.asin(q[1] / r), az: Math.atan2(q[0], q[2]) }; };
+  const O = KA.OPASKA_GLOWY;
+  for (const rodzaj of ["opaska", "frotka"] as const) {
+    const so = KA.siatkaOpaskiGlowy(g, rodzaj, 1); let pod = 0, skok = 0; const nady: number[] = [];
+    for (let i = 0; i < so.nV; i++) { const { r } = geom(so.base[i * 3], so.base[i * 3 + 1], so.base[i * 3 + 2]); const nad = r - so.skora[i]; nady.push(nad); if (nad < O.docisk - 1e-6) pod++; }
+    nady.sort((a, b) => a - b); const p90 = nady[Math.floor(nady.length * 0.9)], mx = nady[nady.length - 1], odstaje = p90 > 0.011 || mx > 0.015 ? 1 : 0;
+    const W = (so.uv.length / 2) / 7; // rzędy po obwodzie: sąsiednie wierzchołki bez skoków (bez „kolca”)
+    for (let i = 0; i < so.nV - 1; i++) if ((i + 1) % W) { const a = geom(so.base[i * 3], so.base[i * 3 + 1], so.base[i * 3 + 2]).r, b = geom(so.base[i * 3 + 3], so.base[i * 3 + 4], so.base[i * 3 + 5]).r; if (Math.abs(a - b) > 0.006) skok++; }
+    ok(so.nV > 400 && pod === 0 && odstaje === 0 && skok === 0, `A1 ${rodzaj}: pas materiału opina czaszkę (${so.nV} wierzch.; pod skórą ${pod}; nad skórą p90 ${(p90 * 1000).toFixed(1)} mm, maks. ${(mx * 1000).toFixed(1)} mm; skoki ${skok})`);
+  }
+  let zle = 0, razem = 0, wPasie = 0;
+  for (const styl of ["dlugie", "kucyk", "afro", "zaczes", "dredy", "boki", "fale", "kreconeM"] as const) {
+    const w = KA.kartyWlosow(g, styl, { maska: () => 1, ziarno: 0.37, lod: 1, opaska: true }), so = KA.siatkaOpaskiGlowy(g, "opaska", 1);
+    let rIn = Infinity; for (let i = 0; i < so.nV; i++) rIn = Math.min(rIn, geom(so.base[i * 3], so.base[i * 3 + 1], so.base[i * 3 + 2]).r - so.skora[i]);
+    for (let i = 0; i < w.nV; i++) { const p = geom(w.base[i * 3], w.base[i * 3 + 1], w.base[i * 3 + 2]); razem++;
+      if (Math.abs(p.el - KA.srodekOpaski(p.az)) > O.pol * 0.7 || w.base[i * 3 + 1] < -0.12) continue; wPasie++;
+      const pk = KA.dociskOpaski(g, [w.base[i * 3], w.base[i * 3 + 1], w.base[i * 3 + 2]]); if (Math.hypot(pk[0] - w.base[i * 3], pk[1] - w.base[i * 3 + 1], pk[2] - w.base[i * 3 + 2]) > 1e-6) zle++; }
+    if (!(rIn >= O.docisk - 1e-6)) zle++;
+  }
+  ok(wPasie > 0 && zle === 0, `A1: żadna karta włosów nie przebija opaski (8 fryzur, ${razem} wierzch., w pasie ${wPasie} — wszystkie pod materiałem)`);
+  const bez = KA.kartyWlosow(g, "dlugie", { maska: () => 1, ziarno: 0.37, lod: 1 }), z = KA.kartyWlosow(g, "dlugie", { maska: () => 1, ziarno: 0.37, lod: 1, opaska: true });
+  ok(bez.nV === z.nV && bez.nV > 0, `A1: opaska nie zabiera włosów — wychodzą spod niej (te same karty: ${z.nV} wierzch.)`);
+  // jedno źródło opaski: kreator (rodzaj + kolor) → portret, model w meczu, karta sprzętu
+  let rozne = 0, zOpaska = 0;
+  for (let i = 0; i < 1500; i++) { const dna = (i * 2654435761) >>> 0, ow = AK.opaskaWlosowOsoby(dna), p = TP.parametryTwarzy({ dna, seed: "o" + i, rola: "zawodnik" } as never), ak = AK.akcesoriaZawodnika({ id: "o" + i, dna }, { sezon: 0 } as never);
+    if (ow) zOpaska++; if ((p.opaska > 0) !== !!ow || !!ak.opaskaWlosy !== !!ow || (ow && ak.opaskaWlosy!.kolor !== ow.kolor)) rozne++; }
+  ok(rozne === 0 && zOpaska > 0, `A1: portret, akcesoria i model — ta sama opaska (1500 zawodników, z opaską ${zOpaska}, rozbieżności ${rozne})`);
+  const dnaK = 0x2113abcd; WO.ustawWygladOsoby(dnaK, { wersja: 1, v: { opaskaWlosy: 1, opaskaWlosyKolor: 3, [WO.KLUCZ_WERSJI_SPRZETU]: WO.WERSJA_SPRZETU } });
+  const owK = AK.opaskaWlosowOsoby(dnaK), pK = TP.parametryTwarzy({ dna: dnaK, seed: "kreator", rola: "zawodnik" } as never);
+  ok(owK?.rodzaj === "frotka" && owK.kolor === WO.KOLORY_OPASKI_WLOSOW[2].kolor && pK.opaska === 1 && pK.rodzajOpaski === "frotka" && Math.abs(pK.kolorOpaski[0] - 0xc8 / 255) < 0.01,
+    `A1: wybór z kreatora (frotka, ${WO.KOLORY_OPASKI_WLOSOW[2].nazwa}) → portret 3D i model (${owK?.rodzaj} ${owK?.kolor})`);
+  WO.ustawWygladOsoby(dnaK, null);
+  ok(/opaskaWlosowOsoby\(o\.dna\)/.test(czytaj("src/ui/three/sprzet3d.ts")) && /siatkaOpaskiModelu\(/.test(czytaj("src/ui/three/wyglad3d2110.ts")) && /siatkaOpaskiGlowy\(/.test(czytaj("src/ui/three/twarz3d.ts")) && /siatkaOpaskiGlowy\(/.test(czytaj("src/ui/three/wlosy/wlosyModelu.ts"))
+    && /opaska: p\.opaska > 0/.test(czytaj("src/ui/three/twarz3d.ts")) && /id: "opaskaWlosyKolor"/.test(czytaj("src/ui/zawodnik/wygladSchemat.ts")),
+    "A1: jedna siatka opaski (portret, „Twarz z bliska”, 360°, mecz) i kolor z kreatora — wspólny kreator obu karier");
+  // ——— A2–A4 ———
+  ok(/napisRoliPrzod/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /napisRoliPrzod/.test(czytaj("scripts/osoby-stadion/tester.ts")), "A2: mniejszy napis z przodu kamizelek (pilkarzModel, test osoby-stadion F)");
+  const UO = await import("../../src/ui/ubiorOsob");
+  ok(UO.portretOsoby(UO.PORTRET_ROZMOWCY.agent.twarz, "agent1", UO.PORTRET_ROZMOWCY.agent.ubior as never).garnitur === true && UO.portretOsoby(UO.PORTRET_ROZMOWCY.skaut.twarz, "s1", UO.PORTRET_ROZMOWCY.skaut.ubior as never).garnitur !== true
+    && /PORTRET_ROZMOWCY\[r\.rola\]/.test(czytaj("src/ui/Rozmowa.tsx")), "A3: portret rozmówcy wg roli (agent w garniturze, skaut nie) — jedna mapa PORTRET_ROZMOWCY");
+  const US = await import("../../src/ui/ubiorSztabu3d"); const SK = await import("../../src/engine/generatorReklamStroju/sponsorzyKlubu");
+  const sM0 = swiatMenedzera(), kM = sM0.kluby[sM0.mojKlub] ?? Object.values(sM0.kluby)[0];
+  const umowa = (nazwa: string) => ({ ...sM0, mojKlub: kM.id, sponsorzy: [...(sM0.sponsorzy ?? []).filter((x) => x.typ !== "producent"), { nazwa, typ: "producent", sezonDo: sM0.sezon + 2, wartosc: 0 } as never] });
+  const sA = umowa("Puma"), sB = umowa("Adidas"), um = true;
+  const dr1 = US.dresZawodnikaKlubu(sA, kM, "z1"), m1 = SK.producentKlubu(sA, kM), dr2 = US.dresZawodnikaKlubu(sB, kM, "z1"), m2 = SK.producentKlubu(sB, kM);
+  ok(!!um && dr1.odziez?.marka === m1 && dr2.odziez?.marka === m2 && m1 !== m2 && /dresZawodnikaKlubu\(/.test(czytaj("src/ui/three/Szatnia3D.tsx")),
+    `A4: dres w szatni z kontraktu sprzętowego (${m1} → ${m2} po zmianie umowy) — jak ławka i rozgrzewka`);
+  // ——— B6–B8: kariera zawodnika (senior i junior), wspólne komponenty z menedżerem ———
+  const DP = await import("../../src/ui/danePulpitu"); const KZW = await import("../../src/engine/karieraZawodnika/wspolne"); const DZ = await import("../../src/engine/dziennik");
+  for (const start of ["akademiaU17", "amator"] as const) {
+    ustawZiarno(2113); let s = swiatDlaKreatora(SCIEZKA); const kl = klubyStartowe(s, start as never)[0];
+    s = stworzKariereZawodnika(s, { imie: "Jan", nazwisko: "Testowy", dataUr: start === "amator" ? "05.05.2006" : "05.05.2011", pozS: "NAP", noga: "prawa", wzrost: 180, start: start as never, klubId: kl.klubId, numer: 9 });
+    cisza(() => { for (let i = 0; i < 60 && !s.karieraZawodnika!.mecze.length; i++) dalejDzienZawodnika(s); for (let i = 0; i < 10; i++) dalejDzienZawodnika(s); });
+    const dr = KZW.kzStan(s).druzyna, jun = dr !== "seniorzy" ? dr : undefined;
+    const pu = DP.danePulpitu(s, jun as never), zid = mojZawodnik(s).id;
+    ok(!!pu?.liga?.nazwa && pu.tabela.length > 0 && !!pu.najblizszy, `B6 ${start}: kafelki pulpitu (forma, najbliższy mecz, liga ${pu.liga?.nazwa}, tabela ${pu.tabela.length} drużyn)`);
+    const ps = DP.podgladSkladu(s, "najblizszy", zid, jun as never), po = DP.podgladSkladu(s, "ostatni", zid, jun as never);
+    ok(!!ps && ps.gracze.length > 0 && ps.gracze.length <= 11 && !!ps.formacja && (!po || po.gracze.length <= 11), `B7 ${start}: podgląd XI (${ps?.formacja}, ${ps?.gracze.length} graczy, ostatni: ${po?.gracze.length ?? "—"})`);
+    const mo = DZ.momentyDziennika(s); const typy = new Set(mo.map((m: { typ: string }) => m.typ));
+    ok(typy.has("mecz") && mo.length > 0, `B8 ${start}: dziennik zawodnika z meczami (${mo.length} wpisów; typy: ${[...typy].join(", ")})`);
+  }
+  const KZ = czytaj("src/ui/zawodnik/KarieraZawodnika.tsx");
+  ok(/<KafelkiPulpitu s=\{s\}/.test(KZ) && /<KafelkiPulpitu s=\{s\} \/>/.test(czytaj("src/ui/Pulpit.tsx")) && /<PodgladSkladu /.test(KZ) && /<PanelDziennika s=\{s\}/.test(KZ) && /PanelDziennika|NaglowekDziennika/.test(czytaj("src/ui/Dziennik.tsx"))
+    && /key: "sklad"/.test(czytaj("src/ui/ds/menuKariery.ts")),
+    "B6–B8: te same komponenty w karierze menedżera i zawodnika (symulacja i gra na żywo — ten sam stan), tylko do odczytu, w nawigacji zawodnika");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -2686,7 +2760,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

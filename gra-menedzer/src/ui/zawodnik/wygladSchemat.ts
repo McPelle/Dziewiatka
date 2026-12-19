@@ -5,7 +5,7 @@ import type { PoleKreatora } from "../../engine/tworzenieKlubu";
 import { haszDna, losDna, profilWygladu } from "../../engine/dna";
 import { budowaOsoby } from "../../engine/budowa";
 import { genyStarzenia, FRYZURY_M } from "../../engine/generatorStarzenia";
-import { KLUCZ_WERSJI_SPRZETU, WERSJA_SPRZETU, ustawWygladOsoby, wygladOsoby, type WygladOsoby } from "../../engine/wygladOsoby";
+import { KLUCZ_WERSJI_SPRZETU, KOLORY_OPASKI_WLOSOW, WERSJA_SPRZETU, ustawWygladOsoby, wygladOsoby, type WygladOsoby } from "../../engine/wygladOsoby";
 import { MARKI } from "../../engine/generatorKorkow/marki";
 import { indeksyZDna } from "../../engine/wygladDodatki";
 import { FRYZURY_EDYTORA, KOLORY_OCZU_EDYTOR, KOLORY_SKORY, KOLORY_WLOSOW_EDYTOR, KSZTALTY_GLOWY, parametryTwarzy, zakresMorfu } from "../three/twarzParametry";
@@ -138,7 +138,8 @@ export const POLA_WYGLADU: PoleWygladu[] = [
   { id: "ochraniacze", zak: "sprzet", sek: "Ochrona", et: "Ochraniacze", opcje: ["z nawyku", "małe", "duże"] },
   { id: "podtrzymanie", zak: "sprzet", sek: "Ochrona", et: "Podtrzymanie ochraniaczy", opcje: ["z nawyku", "opaska na rzep (z marką)", "taśma"], opis: "Zawsze jeden pas na każdej nodze, pod ochraniaczem — w kolorze getra." },
   { id: "plasterNos", zak: "sprzet", sek: "Ochrona", et: "Plaster na nosie", opcje: ["brak", "beżowy", "czarny", "przezroczysty"] },
-  { id: "opaskaWlosy", zak: "sprzet", sek: "Ochrona", et: "Opaska na włosy", opcje: ["brak", "frotka", "opaska"] },
+  { id: "opaskaWlosy", zak: "sprzet", sek: "Ochrona", et: "Opaska na włosy", opcje: ["brak", "frotka", "opaska"], opis: "Materiał opina głowę, włosy wychodzą spod opaski — ta sama opaska na portrecie, w zbliżeniu i w meczu." },
+  { id: "opaskaWlosyKolor", zak: "sprzet", sek: "Ochrona", et: "Kolor opaski na włosy", opcje: ["z nawyku", ...KOLORY_OPASKI_WLOSOW.map((k) => k.nazwa)] },
   { id: "opaskaReka", zak: "sprzet", sek: "Ochrona", et: "Opaska na nadgarstek", opcje: ["z nawyku", "brak", "na jednym", "na obu"] },
   { id: "postawa", zak: "sprzet", sek: "Styl", et: "Postawa", opcje: ["wyprostowana", "swobodna", "pochylona do przodu", "lekko zgarbiona"] },
   { id: "chod", zak: "sprzet", sek: "Styl", et: "Chód", opcje: ["z DNA", "sprężysty", "długi krok", "kołyszący", "drobny, szybki"] },
@@ -177,7 +178,7 @@ export function wartosciBazowe(dna: number, wzrost: number, wiek = 18): Record<s
       barki: prof.postura.barki, tulow: 1, talia: 1, rece: 1, nogi: prof.postura.nogi, dlonie: 1, stopa: Math.max(38, Math.min(48, Math.round(((wzrost - 178) / 4.5 + 43) * 2) / 2)),
       tatuaze: 0, tatuazWzor: 0, tatuazWiek: domyslnyWiekTatuazu(wiek), bizuteria: prof.detale.kolczyk ? 1 : 0, opaskaNadgarstek: 0, okulary: 0, blizna: 0, nosLamany: prof.detale.nosLamany ? 1 : 0, znamie: 0,
       ...indeksyZDna(dna), // 2.1.10: krój napisu, podeszwa, cholewka, rękawice, plaster, tatuaże, fryzura meczowa, karta — z DNA
-      korki: 0, korkiKolor: 0, getry: 0, rekaw: 0, rekawiczki: 0, rekawiceKolor: 0, koszulka: 0, opaskaRamie: 0, tejpy: 0, ochraniacze: 0, podtrzymanie: 0, opaskaWlosy: prof.detale.opaska ? 1 : 0, opaskaReka: 0, postawa: 1, chod: 0, cieszynka: prof.zwyczaje.cieszynka % 6,
+      korki: 0, korkiKolor: 0, getry: 0, rekaw: 0, rekawiczki: 0, rekawiceKolor: 0, koszulka: 0, opaskaRamie: 0, tejpy: 0, ochraniacze: 0, podtrzymanie: 0, opaskaWlosy: prof.detale.opaska ? 1 : 0, opaskaWlosyKolor: 0, opaskaReka: 0, postawa: 1, chod: 0, cieszynka: prof.zwyczaje.cieszynka % 6,
     });
     for (const k of Object.keys(v)) v[k] = Math.round(v[k] * 1000) / 1000;
     return v;
@@ -190,7 +191,7 @@ function losujPole(p: PoleWygladu, r: () => number): number {
   if (p.opcje) {
     const n = p.opcje.length;
     if (["tatuaze", "bizuteria", "okulary", "blizna", "nosLamany", "znamie", "opaskaNadgarstek", "tejpy", "opaskaWlosy", "opaskaRamie", "plasterNos", "tatuazMiejsce", "fryzuraMecz"].includes(p.id)) return r() < 0.75 ? 0 : 1 + Math.floor(r() * (n - 1));
-    if (["korki", "korkiKolor", "getry", "rekaw", "rekawiczki", "rekawiceKolor", "koszulka", "ochraniacze", "podtrzymanie", "opaskaReka", "chod", "ksztaltGlowy", "podeszwa", "cholewka", "rekawiceKroj", "tatuazMotyw"].includes(p.id)) return r() < 0.5 ? 0 : Math.floor(r() * n);
+    if (["korki", "korkiKolor", "getry", "rekaw", "rekawiczki", "rekawiceKolor", "koszulka", "ochraniacze", "podtrzymanie", "opaskaReka", "opaskaWlosyKolor", "chod", "ksztaltGlowy", "podeszwa", "cholewka", "rekawiceKroj", "tatuazMotyw"].includes(p.id)) return r() < 0.5 ? 0 : Math.floor(r() * n);
     if (p.id === "kolorWlosow") return [0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 10][Math.floor(r() * 11)];
     if (p.id === "kolorOczu") return Math.floor(r() * n);
     return Math.floor(r() * n);

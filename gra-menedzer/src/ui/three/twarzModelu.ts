@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { zbudujOkulary } from "./twarz3d";
 import { oznaczTSL } from "./renderer/zgodnosc"; // P16
-import { geometriaWlosow, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
+import { DOPAS_S, DOPAS_T, geometriaWlosow, LOD_SCENY, przyczepDoGlowy, siatkaWlosowModelu } from "./wlosy/wlosyModelu"; // karty włosów jak na portrecie
 import { nalozWizerunekNaModel } from "../wizerunek/wizerunek3d"; // generator wizerunku: zdjęcie gracza na głowie modelu (trener gracza, własni zawodnicy)
 import { cechyWygladu } from "../../engine/wygladDodatki"; // 2.1.10: motyw i wielkość tatuażu z kreatora
 import { materialZTatuazami } from "./tatuaze3d"; // tatuaże na przedramionach (generowane wzory)
@@ -26,7 +26,6 @@ const MIMIKA_MODELU = ["e_usmL", "e_usmP", "e_szczeka", "e_brwiDL", "e_brwiDP", 
 /** + składowe portretu, których model nie ma w morfach — rzutowane przez twarzZywa (mrużenie, nos, policzki, wargi, brwi zewn.). */
 const MIMIKA_PELNA = [...MIMIKA_MODELU, "e_mruzL", "e_mruzP", "e_nosZmarszcz", "e_policzkiUn", "e_wargaGora", "e_brodaUn", "e_warDolDol", "e_brwiZewL", "e_brwiZewP"];
 /** Dopasowanie głowy modelu do układu głowy portretowej: x_portret = (x_model − T) · S (z dodaj_morfy.py). */
-const DOPAS_S = 0.8568, DOPAS_T = new THREE.Vector3(0.0005, 1.7764, 0.1336);
 
 export interface TwarzModelu {
   parametry: ParametryTwarzy;

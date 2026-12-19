@@ -7,7 +7,8 @@ import { normNazwy, twarzWzoruOsoby, twarzWzoruSedziego } from "../../data/twarz
 import { AZJA, POLUDNIE, probkaKarnacji } from "../../engine/karnacja";
 import { haszDna, plecZImienia, profilWygladu, type ProfilWygladu, type RolaOsoby } from "../../engine/dna";
 import { historiaOsoby, kluczHistorii, wyblakniecieTatuazu } from "../../engine/generatorStarzenia"; // 2.0.0: stres i ślady kariery (wspólny moduł)
-import { kluczWygladu, wygladOsoby } from "../../engine/wygladOsoby"; // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA
+import { kluczWygladu, wygladOsoby } from "../../engine/wygladOsoby";
+import { opaskaWlosowOsoby } from "../../engine/generatorKorkow/akcesoria"; // 2.1.13: opaska na włosy — jedno źródło // 2.0.0: wygląd z edytora (kreator zawodnika) — nadpisania na DNA
 import { plecTla, postarzanieZdjec, punktZero, starzenieOdWygladu, starzenieTwarzy, stylWCzasie, wiekDomyslny, wiekZRejestru, zapamietajWiek, type StarzenieTwarzy } from "../../engine/generatorStarzenia"; // generator starzenia: siwienie, Norwood, zmarszczki, dojrzewanie
 export type { RolaOsoby } from "../../engine/dna";
 
@@ -147,6 +148,7 @@ export interface ParametryTwarzy {
   /** 2.0.0: ziarno wzoru tatuażu (edytor) i wyblaknięcie tuszu z wiekiem 0..0.55 (generator starzenia) */ tatuazZiarno?: number; tatuazBlakniecie?: number;
   /** 2.0.0: wzór siwienia (geny): 0 skronie, 1 pasmo, 2 sól i pieprz */ wzorSiwienia?: number;
   kolorOpaski: [number, number, number];
+  /** 2.1.13: frotka (szersza, grubsza) albo opaska (węższa) — siatka wlosy/karty.siatkaOpaskiGlowy */ rodzajOpaski?: "frotka" | "opaska";
   odchylenie: number; // obrót głowy na portrecie (rad)
   mimika: StylMimiki;
   ziarno: number; // dla szumów w shaderze (pieprzyki, piegi)
@@ -181,7 +183,7 @@ export function morfyMimiki(st: StylMimiki, e: EmocjaTwarzy, mrug = 0): Record<s
   return w;
 }
 
-const WERSJA = 16; // 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
+const WERSJA = 17; // 17 (2.1.13): opaska na włosy jako pas materiału (włosy spod opaski), kolor z kreatora; 16 (2.0.0): edytor wyglądu (nadpisania na DNA), stres i ślady kariery, okulary z genu wzroku, wzór siwienia; 15: 15: karnacja wg narodowości/pochodzenia (engine/karnacja.ts — Polacy bez ciemnej karnacji); 14: fryzury z kart włosów generowanych na skórze głowy (wlosy/karty.ts) — undercut, warkocz, kok, loki…; 13: 13: styl w czasie (fryzura i zarost etapami życia), tusza z wiekiem, siwa broda bez „kropek”, oczy; 12: 12: rękawy koszulki portretu jak w meczu (malujRekawy + wlaczRekawy); 11: generator starzenia (engine/generatorStarzenia); 10: 10: wyraźniejszy zarost kilkudniowy i wąsy; 9: koszulka 3D z kołnierzem (szyja w kołnierzu), wybory z kreatora (kolor włosów, zarost); 8: studio graficzne
 
 /** Cechy realnej osoby (Ekstraklasa – 2. Liga, trenerzy, kadry) z publicznych danych tekstowych — bez zdjęć; brak = undefined. */
 export function cechyRealne(o: Pick<OsobaTwarzy, "seed" | "realna">): CechyRealne | undefined {
@@ -433,8 +435,10 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const kolOk: [number, number, number] = okulary === 1 ? [0.55, 0.52, 0.48] : Ro() < 0.5 ? [0.06, 0.05, 0.05] : [0.25, 0.14, 0.08];
   let kolczyk = K ? (Ro() < 0.65 ? 2 : 0) : gracz && wiek < 34 && D.kolczyk ? (Ro() < 0.6 ? 1 : 2) : 0;
   if (wj("bizuteria")) kolczyk = W!.bizuteria === 1 ? 1 : W!.bizuteria === 2 ? 2 : 0;
-  const opaska = wj("opaskaWlosy") ? (gracz && W!.opaskaWlosy >= 1 ? 1 : 0) : gracz && wiek < 34 && (D.opaska || ((fryzura === 5 || fryzura === 6 || fryzura === 7 || fryzura === 4) && Ro() < 0.3)) ? 1 : 0;
-  const KOL_OP: [number, number, number][] = [[0.92, 0.92, 0.92], [0.06, 0.06, 0.07], [0.75, 0.08, 0.1], [0.1, 0.2, 0.6]];
+  // 2.1.13: opaska na włosy z jednego źródła (kreator → nawyk z DNA) — ta sama co na modelu w meczu i na karcie sprzętu
+  const opW = gracz ? opaskaWlosowOsoby(dna) : null;
+  const opaska = opW ? 1 : 0, rodzajOpaski = opW?.rodzaj ?? "opaska";
+  const kolorOpaski = ((h: string): [number, number, number] => { const n = parseInt(h.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; })(opW?.kolor ?? "#111111");
   // ——— mimika ———
   const Rm = losowe(hash32(seed + "#m")); const Pm = prof.mimika;
   const mimika: StylMimiki = {
@@ -453,7 +457,7 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
     tatuaze: znane?.tatuaze ? clamp(Math.round(znane.tatuaze), 0, 2) : tatW, ...(tatW ? { tatuazZiarno: wj("tatuazWzor") ? (dna ^ Math.imul(Math.round(W!.tatuazWzor) + 1, 0x2f6b9a1d)) >>> 0 : dna, tatuazBlakniecie: wyblakniecieTatuazu(wiek, wj("tatuazWiek") ? W!.tatuazWiek : 19) } : {}),
     wzorSiwienia: S.wzorSiwienia,
     wlosy: wl, siwizna, fryzura, dlugosc, linia, zakola, lysina, boki, gestosc, zarost, zarostDl, zarostCien, gladko,
-    brwiGrub: bG, brwiLuk: bL, brwiKat: bK, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, kolorOpaski: KOL_OP[Math.floor(Ro() * 4)],
+    brwiGrub: bG, brwiLuk: bL, brwiKat: bK, brwiGest, brwiPrzerwa, okulary, kolorOkularow: kolOk, kolczyk, opaska, rodzajOpaski, kolorOpaski,
     odchylenie: fryzura === 11 || fryzura === 15 || fryzura === 6 ? ((h & 1) ? 0.26 : -0.26) : ((h >>> 9) % 1000 / 1000 - 0.35) * 0.28 /* kucyk/kok widoczny z boku */, mimika, ziarno: (h % 9973) / 9973,
     starzenie: { siwZarostu: siwP(S.siwiznaZarostu), siwBrwi: siwP(S.siwiznaBrwi), czolo: S.zmarszczki.czolo, kurze: S.zmarszczki.kurze, bruzdy: S.zmarszczki.bruzdy, lwia: S.zmarszczki.lwia, usta: S.zmarszczki.usta, szyja: S.zmarszczki.szyja, norwood: S.norwood },
   };

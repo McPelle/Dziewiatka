@@ -11,6 +11,7 @@
 //   • tejp nadgarstków i opaska na nadgarstku — pierścienie zamiast farby na skórze (widać też w WebGPU);
 //   • tatuaże na łydce i szyi — naklejka cylindryczna na skórze (ten sam generator wzorów co przedramiona: tatuaze3d).
 import * as THREE from "three";
+import { DOPAS_S, DOPAS_T, przyczepDoGlowy, siatkaOpaskiModelu } from "./wlosy/wlosyModelu"; // 2.1.13: opaska na włosy jak na portrecie
 import type { Rig } from "./pilkarzModel";
 import { KOLUMNY } from "./wlosy/karty";
 import type { FryzuraMeczowa, PlasterNosa } from "../../engine/wygladDodatki";
@@ -120,10 +121,15 @@ function pasGlowy(g: Glowa, yc: number, nach: number, szer: number, odstep: numb
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); return geo;
 }
 export function opaskaDopasowana(rig: Rig, kolor: string, rodzaj: "frotka" | "opaska", lekka: boolean) {
+  // 2.1.13: ta sama siatka opaski co na portrecie (wlosy/karty.siatkaOpaskiGlowy) — w tym samym pasie, w którym karty włosów
+  // są dociśnięte pod materiał (bez „kolca” włosów przez opaskę); dawny pas z przekroju głowy (pasGlowy) tylko bez kości głowy
+  const glowa = rig.kosci.head; if (!glowa) return false;
+  for (const n of ["opaskaWlosowP21", "opaskaWlosow2110", "opaskaGlowy"]) { const st = glowa.getObjectByName(n); if (st) st.removeFromParent(); }
+  const m = siatkaOpaskiModelu(rodzaj, kolor, lekka); m.name = "opaskaWlosow2110";
+  if (przyczepDoGlowy(rig.korzen, czesciSiatki(rig, ["Skora"])[0], m, DOPAS_S, DOPAS_T)) return true;
   const g = glowaRig(rig); if (!g) return false;
-  const st = rig.kosci.head?.getObjectByName("opaskaWlosowP21"); if (st) rig.kosci.head!.remove(st); // dawny walec (P21)
-  const m = new THREE.Mesh(pasGlowy(g, g.top - 0.045, 0.32, rodzaj === "frotka" ? 0.04 : 0.022, rodzaj === "frotka" ? 0.0035 : 0.0018), mat(kolor, lekka, { szorstkosc: rodzaj === "frotka" ? 0.95 : 0.45 }));
-  przypnij(rig, rig.kosci.head, m, "opaskaWlosow2110"); return true;
+  const m2 = new THREE.Mesh(pasGlowy(g, g.top - 0.045, 0.32, rodzaj === "frotka" ? 0.04 : 0.022, rodzaj === "frotka" ? 0.0035 : 0.0018), mat(kolor, lekka, { szorstkosc: rodzaj === "frotka" ? 0.95 : 0.45 }));
+  przypnij(rig, glowa, m2, "opaskaWlosow2110"); return true;
 }
 
 // ——— fryzura meczowa ———
@@ -164,9 +170,9 @@ function kartyPasm(lista: { pts: V3[]; nrm: (i: number) => V3; szer: (t: number)
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ind); g.computeVertexNormals(); return g;
 }
-export function fryzuraMeczowa(rig: Rig, rodzaj: FryzuraMeczowa, kolorWlosow: string, lekka: boolean) {
+export function fryzuraMeczowa(rig: Rig, rodzaj: FryzuraMeczowa, kolorWlosow: string, lekka: boolean, kolorOpaski?: string) {
   const g = glowaRig(rig); if (!g) return;
-  if (rodzaj === "opaska") { opaskaDopasowana(rig, "#141414", "opaska", lekka); return; }
+  if (rodzaj === "opaska") { opaskaDopasowana(rig, kolorOpaski ?? "#141414", "opaska", lekka); return; }
   // JEDEN system z fryzurą: ten sam materiał kart pasm (atlas, kolor, połysk, alfa) co włosy na głowie; rdzeń matowy w kolorze włosów
   const kartyM = (rig.kosci.head?.getObjectByName("wlosyKarty") as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined;
   if (kartyM?.color) kolorWlosow = "#" + kartyM.color.getHexString();

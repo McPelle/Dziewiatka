@@ -25,6 +25,7 @@ export interface OpcjeKart {
   /** gęstość włosów 0.4..1 (przerzedzenie z wiekiem) */ gestosc?: number;
   /** mnożnik długości (np. dłuższa/krótsza wersja tej samej fryzury) */ dlugosc?: number;
   /** poziom szczegółu: 1 portret, ~0.35 modele w scenach (mniej i szersze karty) */ lod?: number;
+  /** 2.1.13: opaska na włosy — włosy w pasie opaski dociśnięte pod materiał, wychodzą spod niej (bez „kolca” przez opaskę) */ opaska?: boolean;
 }
 export interface KartyWlosow {
   nV: number; base: Float32Array; uv: Float32Array; idx: Uint16Array | Uint32Array;
@@ -265,6 +266,10 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       pasmoKarty(pts, 0.012 * szerL, KOL.pasma, skT, 0, osA);
     }
   }
+  if (o.opaska) for (let i = 0; i < pos.length; i += 3) { // 2.1.13: pod opaską — włosy dociśnięte, wychodzą spod materiału
+    const q: V = [pos[i] - C[0], pos[i + 1] - C[1], pos[i + 2] - C[2]], rr = len(q), lim = limitPodOpaska(R, q);
+    if (rr > lim) { pos[i] = C[0] + q[0] * lim / rr; pos[i + 1] = C[1] + q[1] * lim / rr; pos[i + 2] = C[2] + q[2] * lim / rr; }
+  }
   const nV = pos.length / 3;
   return { nV, base: Float32Array.from(pos), uv: Float32Array.from(uv), idx: nV > 65535 ? Uint32Array.from(ind) : Uint16Array.from(ind), sk: Uint16Array.from(sk), dist: Float32Array.from(dist), tan: Float32Array.from(tan) };
 }
@@ -280,6 +285,58 @@ function najblizszy(g: GlowaKart, p: V): number {
   return b;
 }
 function hashStylu(s: string): number { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; }
+
+// ——— 2.1.13: opaska na włosy — JEDEN pas w układzie głowy portretu (farba w shaderze skóry twarz3d, siatka materiału na portrecie
+// i w scenach przez wlosyModelu.przyczepDoGlowy, docisk kart włosów). Przód nad czołem (elewacja 0,52 rad), z tyłu niżej (0,12 rad). ———
+export const OPASKA_GLOWY = { przod: 0.52, tyl: 0.12, pol: 0.07, docisk: 0.0016, grub: 0.0032, rampa: 0.06 } as const;
+/** Środek pasa opaski (elewacja, rad) dla azymutu (0 — przód). Ta sama krzywa co `mix(0.52, 0.12, smoothstep(0, π, az))` w shaderze. */
+export function srodekOpaski(az: number): number { return OPASKA_GLOWY.przod + (OPASKA_GLOWY.tyl - OPASKA_GLOWY.przod) * ss(0, Math.PI, Math.abs(az)); }
+// gładka powierzchnia pod opaską: mapa promieni poszerzona maksimum 3×3 i interpolowana dwuliniowo — ciągła (bez schodków
+// koszy) i nigdy niżej niż skóra w danym koszu; ta sama dla docisku włosów i siatki opaski
+let mapaOp: Float32Array | null = null, mapaOpZ: Float32Array | null = null;
+function promienOpaski(R: Float32Array, q: V): number {
+  if (mapaOpZ !== R) { const D = new Float32Array(NE * NA);
+    for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) { let m = 0; for (let de = -1; de <= 1; de++) for (let da = -1; da <= 1; da++) { const ee = e + de; if (ee < 0 || ee >= NE) continue; m = Math.max(m, R[ee * NA + (a + da + NA) % NA]); } D[e * NA + a] = m; }
+    mapaOp = D; mapaOpZ = R; }
+  const D = mapaOp!, r = len(q) || 1, el = Math.asin(Math.max(-1, Math.min(1, q[1] / r))), az = Math.atan2(q[0], q[2]);
+  const fe = Math.max(0, Math.min(NE - 1.001, (el + Math.PI / 2) / Math.PI * NE - 0.5)), fa = (az + Math.PI) / (2 * Math.PI) * NA - 0.5;
+  const e0 = Math.floor(fe), te = fe - e0, a0 = Math.floor(fa), ta = fa - a0, A0 = (a0 + NA) % NA, A1 = (a0 + 1 + NA) % NA, e1 = Math.min(NE - 1, e0 + 1);
+  return (D[e0 * NA + A0] * (1 - ta) + D[e0 * NA + A1] * ta) * (1 - te) + (D[e1 * NA + A0] * (1 - ta) + D[e1 * NA + A1] * ta) * te;
+}
+/** Maks. promień włosów (od środka czaszki) w kierunku q przy założonej opasce; Infinity — poza pasem i rampą wyjścia spod opaski. */
+function limitPodOpaska(R: Float32Array, q: V): number {
+  const r = len(q) || 1, e = Math.asin(Math.max(-1, Math.min(1, q[1] / r))), az = Math.atan2(q[0], q[2]);
+  const d = Math.abs(e - srodekOpaski(az)) - OPASKA_GLOWY.pol; if (d > OPASKA_GLOWY.rampa) return Infinity;
+  return promienOpaski(R, q) + OPASKA_GLOWY.docisk + Math.max(0, d) / OPASKA_GLOWY.rampa * 0.03; // poza pasem włosy stopniowo odzyskują objętość
+}
+/** Docisk jednego punktu (współrzędne portretu) pod opaskę. */
+export function dociskOpaski(g: GlowaKart, p: [number, number, number]): [number, number, number] {
+  const R = mapaPromieni(g), q = sub(p, C), r = len(q), lim = limitPodOpaska(R, q);
+  return r > lim ? add(C, mul(q, lim / r)) : p;
+}
+export interface SiatkaOpaskiGlowy { nV: number; base: Float32Array; uv: Float32Array; idx: Uint16Array; sk: Uint16Array; /** promień skóry pod wierzchołkiem (test) */ skora: Float32Array }
+const pamOpaski = new Map<string, SiatkaOpaskiGlowy>();
+/** Siatka opaski na włosy: pas materiału opinający czaszkę (promień z mapy skóry + docisk włosów + grubość materiału), brzegi
+ *  zaokrąglone. Wierzchołki z najbliższym wierzchołkiem skóry (podąża za morfami jak karty włosów). Rodzaj: frotka szersza i grubsza. */
+export function siatkaOpaskiGlowy(g: GlowaKart, rodzaj: "frotka" | "opaska" = "opaska", lod = 1): SiatkaOpaskiGlowy {
+  const k = `${rodzaj}|${lod}`, z = pamOpaski.get(k); if (z && mapaZ === g.base) return z;
+  const R = mapaPromieni(g), NAZ = lod < 0.6 ? 48 : 96, rzedy = [-1, -0.8, -0.4, 0, 0.4, 0.8, 1];
+  const pol = OPASKA_GLOWY.pol * (rodzaj === "frotka" ? 1 : 0.7), grub = OPASKA_GLOWY.grub * (rodzaj === "frotka" ? 1.3 : 0.8);
+  const pos: number[] = [], uv: number[] = [], sk: number[] = [], skora: number[] = [], ind: number[] = [];
+  for (const [w, t] of rzedy.entries()) {
+    const kier = Array.from({ length: NAZ + 1 }, (_, a) => { const az = -Math.PI + (a / NAZ) * 2 * Math.PI, e = srodekOpaski(az) + t * pol; return [Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)] as V; });
+    const raw = kier.map((k) => promien(R, k)), gl = kier.map((k) => promienOpaski(R, k));
+    for (let a = 0; a <= NAZ; a++) {
+      const rs = raw[a], r = gl[a] + OPASKA_GLOWY.docisk + grub * Math.sqrt(Math.max(0, 1 - t * t * 0.85)); // brzeg dociśnięty, środek wypukły
+      const p = add(C, kier[a], r); pos.push(p[0], p[1], p[2]); uv.push(a / NAZ, w / (rzedy.length - 1)); skora.push(rs);
+      sk.push(najblizszy(g, p));
+    }
+  }
+  const W = NAZ + 1;
+  for (let w = 0; w < rzedy.length - 1; w++) for (let a = 0; a < NAZ; a++) { const i = w * W + a; ind.push(i, i + W, i + 1, i + 1, i + W, i + W + 1); }
+  const s: SiatkaOpaskiGlowy = { nV: pos.length / 3, base: Float32Array.from(pos), uv: Float32Array.from(uv), idx: Uint16Array.from(ind), sk: Uint16Array.from(sk), skora: Float32Array.from(skora) };
+  pamOpaski.set(k, s); return s;
+}
 
 /** Czy styl ma długie elementy (w scenach 3D z daleka krótkie fryzury wystarczą malowane). */
 export function stylObjetosciowy(s: string | null | undefined): s is StylKart { return !!s && s in STYLE_KART && s !== "krotkie"; }

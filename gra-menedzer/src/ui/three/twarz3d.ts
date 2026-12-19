@@ -5,7 +5,7 @@
 // pamięć podręczna w RAM + IndexedDB (z limitem). Bez WebGL — portret3d() zwraca null i UI zostaje przy puli portretów.
 import * as THREE from "three";
 import { GLOWA_BIN, GLOWA_META, GLOWA_TEX_A, GLOWA_TEX_B } from "./zasoby/glowa3d";
-import { jestStylemKart, kartyWlosow, type KartyWlosow } from "./wlosy/karty"; // fryzury: karty włosów generowane na skórze głowy (v14)
+import { jestStylemKart, kartyWlosow, siatkaOpaskiGlowy, type KartyWlosow } from "./wlosy/karty"; // fryzury: karty włosów generowane na skórze głowy (v14)
 import { atlasWlosow } from "./wlosy/tekstura";
 import { kluczPortretu, parametryTwarzy, type OsobaTwarzy, type ParametryTwarzy } from "./twarzParametry";
 import { TK_KOSZULKA_N } from "./zasoby/tkaninyDane";
@@ -474,7 +474,7 @@ void main(){ vec2 q = vP * 0.5 + 0.5;
 // ————————————————————————————— scena —————————————————————————————
 interface Silnik {
   renderer: THREE.WebGLRenderer; scena: THREE.Scene; kamera: THREE.PerspectiveCamera; geo: THREE.BufferGeometry; pos: Float32Array; nor: Float32Array;
-  matSkora: THREE.ShaderMaterial; matOko: THREE.ShaderMaterial; okulary: THREE.Group[]; kolczyki: THREE.Mesh[]; kok: THREE.Mesh; glowa: THREE.Mesh; fryzury: Map<string, FryzuraSiatka>; matWlosy: THREE.ShaderMaterial;
+  matSkora: THREE.ShaderMaterial; matOko: THREE.ShaderMaterial; okulary: THREE.Group[]; kolczyki: THREE.Mesh[]; kok: THREE.Mesh; glowa: THREE.Mesh; opaski: Map<string, { mesh: THREE.Mesh; pos: Float32Array; base: Float32Array; sk: Uint16Array; nV: number }>; fryzury: Map<string, FryzuraSiatka>; matWlosy: THREE.ShaderMaterial;
   kosz: KoszulkaSiatka;
 }
 let silnik: Silnik | null = null;
@@ -581,7 +581,7 @@ function zbuduj(): Silnik | null {
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
       uniforms: { tW: { value: null }, uKol: { value: new THREE.Color() }, uSiw: { value: 0 }, uZiarno: { value: 0 }, uObciecie: { value: -1 }, ...uniSwiatla() } });
     const kosz = zbudujKoszulke(d); scena.add(kosz.mesh);
-    silnik = { renderer, scena, kamera, geo, pos, nor, matSkora, matOko, okulary, kolczyki, kok, glowa, fryzury: new Map(), matWlosy, kosz };
+    silnik = { renderer, scena, kamera, geo, pos, nor, matSkora, matOko, okulary, kolczyki, kok, glowa, opaski: new Map(), fryzury: new Map(), matWlosy, kosz };
     bledyBudowy = 0;
     return silnik;
   } catch {
@@ -754,6 +754,22 @@ function kadr(o: OsobaTwarzy, bezStrojuOk = false, widok?: WidokGlowy): Kadr | n
   });
   s.kolczyki.forEach((k, i) => { k.visible = p.kolczyk > i; if (!k.visible) return; const v = d.plat[i]; k.position.set(s.pos[v * 3] + (i ? -0.002 : 0.002), s.pos[v * 3 + 1] - 0.003, s.pos[v * 3 + 2] + 0.002); });
   s.kok.visible = p.fryzura === 6 && !p.fryzura3d;
+  // 2.1.13: opaska na włosy — pas materiału na czaszce (wlosy/karty.siatkaOpaskiGlowy, ta sama siatka co w scenach), podąża za morfami
+  for (const o of s.opaski.values()) o.mesh.visible = false;
+  if (p.opaska > 0) {
+    const ro = p.rodzajOpaski ?? "opaska"; let op = s.opaski.get(ro);
+    if (!op) {
+      const so = siatkaOpaskiGlowy({ base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, ro, 1);
+      const geo = new THREE.BufferGeometry(), pos = new Float32Array(so.base);
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute("uv", new THREE.BufferAttribute(so.uv, 2)); geo.setIndex(new THREE.BufferAttribute(so.idx, 1));
+      const mesh = new THREE.Mesh(geo, materialOpaskiGlowy(ro)); mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.name = "opaskaGlowy"; s.scena.add(mesh);
+      op = { mesh, pos, base: so.base, sk: so.sk, nV: so.nV }; s.opaski.set(ro, op);
+    }
+    const B = d.base, P = s.pos;
+    for (let i = 0; i < op.nV; i++) { const k = op.sk[i] * 3; for (let j = 0; j < 3; j++) op.pos[i * 3 + j] = P[k + j] + (op.base[i * 3 + j] - B[k + j]); }
+    (op.mesh.geometry.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true; op.mesh.geometry.computeVertexNormals();
+    (op.mesh.material as THREE.MeshStandardMaterial).color.setRGB(p.kolorOpaski[0], p.kolorOpaski[1], p.kolorOpaski[2], THREE.SRGBColorSpace); op.mesh.visible = true;
+  }
   // fryzura 3D (karty włosów z alfą) — podąża za morfami głowy przez najbliższy wierzchołek skóry
   for (const f of s.fryzury.values()) f.mesh.visible = false;
   if (p.fryzura3d) {
@@ -853,7 +869,7 @@ interface FryzuraSiatka { nV: number; base: Float32Array; pos: Float32Array; sk:
 const pamiecKart = new Map<string, KartyWlosow>();
 /** Klucz siatki kart: styl + to, co zmienia korzenie (linia włosów, zakola, łysina, gęstość, długość) + ziarno osoby. */
 export function kluczKart(p: ParametryTwarzy, lod = 1): string {
-  return `${p.fryzura3d}|${p.linia.toFixed(3)}|${p.zakola.toFixed(2)}|${p.lysina.toFixed(2)}|${p.gestosc.toFixed(2)}|${p.dlugosc.toFixed(2)}|${p.ziarno.toFixed(4)}|${lod}`;
+  return `${p.fryzura3d}|${p.linia.toFixed(3)}|${p.zakola.toFixed(2)}|${p.lysina.toFixed(2)}|${p.gestosc.toFixed(2)}|${p.dlugosc.toFixed(2)}|${p.ziarno.toFixed(4)}|${lod}|${p.opaska > 0 ? "op" : ""}`;
 }
 /** Karty fryzury osoby (pamięć podręczna) — portret i modele w scenach 3D (wlosyModelu.ts). null — fryzura malowana. */
 export function kartyOsoby(p: ParametryTwarzy, lod = 1): KartyWlosow | null {
@@ -862,9 +878,29 @@ export function kartyOsoby(p: ParametryTwarzy, lod = 1): KartyWlosow | null {
   const d = daneGlowy();
   const dlug = p.fryzura >= 10 ? 1 : p.fryzura === 7 || p.fryzura === 2 ? 0.75 + p.dlugosc * 0.15 : 1;
   const w = kartyWlosow({ base: d.base, nBaza: d.nBaza, idx: d.idx, nSk: d.grupy[0][1] }, p.fryzura3d,
-    { maska: (x, y, z) => maskaWlosow(x, y, z, p), ziarno: p.ziarno, gestosc: p.gestosc, dlugosc: dlug, lod });
+    { maska: (x, y, z) => maskaWlosow(x, y, z, p), ziarno: p.ziarno, gestosc: p.gestosc, dlugosc: dlug, lod, opaska: p.opaska > 0 });
   pamiecKart.set(k, w); if (pamiecKart.size > 48) pamiecKart.delete(pamiecKart.keys().next().value as string);
   return w;
+}
+let texFrotki: THREE.CanvasTexture | null | undefined;
+/** 2.1.13: faktura frotki/opaski na włosy (prążki materiału + drobne pętelki) — wspólna dla portretu i modeli w scenach. */
+export function teksturaOpaskiGlowy(): THREE.CanvasTexture | null {
+  if (texFrotki !== undefined) return texFrotki;
+  if (typeof document === "undefined") return (texFrotki = null);
+  const cv = document.createElement("canvas"); cv.width = 512; cv.height = 64; const x = cv.getContext("2d"); if (!x) return (texFrotki = null);
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, 512, 64);
+  for (let i = 0; i < 512; i += 4) { x.fillStyle = `rgba(0,0,0,${i % 8 ? 0.1 : 0.2})`; x.fillRect(i, 0, 2, 64); } // prążki wzdłuż obwodu
+  let z = 2113; const r = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  for (let i = 0; i < 2600; i++) { x.fillStyle = r() < 0.5 ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.25)"; x.beginPath(); x.arc(r() * 512, r() * 64, 0.6 + r() * 0.9, 0, 6.283); x.fill(); } // pętelki frotte
+  x.fillStyle = "rgba(0,0,0,0.18)"; x.fillRect(0, 0, 512, 3); x.fillRect(0, 61, 512, 3); // obszyte brzegi
+  const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.repeat.set(6, 1); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (texFrotki = t);
+}
+/** Materiał opaski na włosy (kolor ustawiany na osobę). */
+export function materialOpaskiGlowy(rodzaj: "frotka" | "opaska", lekka = false): THREE.MeshStandardMaterial | THREE.MeshLambertMaterial {
+  const map = teksturaOpaskiGlowy() ?? undefined;
+  const m = lekka ? new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ map, roughness: rodzaj === "frotka" ? 0.95 : 0.6, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  m.name = "OpaskaGlowy"; return m;
 }
 let texAtlasu: THREE.Texture | null = null;
 /** Tekstura atlasu pasm (wspólna dla portretów). */

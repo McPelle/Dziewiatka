@@ -18,6 +18,7 @@ import { koszulkaWpuszczona } from "../../engine/generatorUbioru";
 import { wariantGetrow, WYSOKOSC_GETRA } from "../../engine/kompletMeczowy/getry";
 import { bieliznaWSkorze } from "./bielizna3d";
 import { cechyWygladu } from "../../engine/wygladDodatki";
+import { opaskaWlosowOsoby } from "../../engine/generatorKorkow/akcesoria";
 import { fryzuraMeczowa, getryNadKolanem, opaskaDopasowana, opaskaNaRamieGeo, pierscienNadgarstka, plasterNaNosie, tatuazNaklejka, tejpPalcow } from "./wyglad3d2110";
 import { teksturaNaklejki } from "./tatuaze3d"; // 2.1.10
 
@@ -230,9 +231,10 @@ export function nalozSprzetOsoby(rig: Rig | undefined, o: OsobaSprzetu3d): { wpu
   const c = cechyWygladu(o.dna);
   const dl = wygladOsoby(o.dna)?.v?.dlugosc; // krótkie włosy: gumka, kok i warkoczyki się nie trzymają (opis w kreatorze)
   const fm = c.fryzuraMecz && !o.lysy && !(c.fryzuraMecz !== "opaska" && dl != null && dl < 1.2) ? c.fryzuraMecz : null;
-  const op = fm === "opaska" ? null : w.opaskaWlosy ?? null;
-  if (op && !opaskaDopasowana(rig, (o.dna >>> 3) % 5 < 3 ? "#111111" : "#f4f4f4", op, lekka)) opaskaNaWlosy(rig, op, (o.dna >>> 3) % 5 < 3 ? "#111111" : "#f4f4f4", lekka);
-  if (fm) fryzuraMeczowa(rig, fm, o.wlosy ?? "#2b1d12", lekka);
+  // 2.1.13: opaska na włosy z jednego źródła (kreator → nawyk) — ta sama co na portrecie (rodzaj, kolor, siatka)
+  const ow = opaskaWlosowOsoby(o.dna), op = fm === "opaska" ? null : ow?.rodzaj ?? null;
+  if (op && !opaskaDopasowana(rig, ow!.kolor, op, lekka)) opaskaNaWlosy(rig, op, ow!.kolor, lekka);
+  if (fm) fryzuraMeczowa(rig, fm, o.wlosy ?? "#2b1d12", lekka, ow?.kolor);
   if (c.plasterNos) plasterNaNosie(rig, c.plasterNos, lekka);
   if (w.opaskaRamie && !o.projekt && o.rola !== "bramkarz") opaskaNaRamieGeo(rig, w.opaskaRamie === "czarna" ? "#141414" : (o.dodatek && o.koszulka && o.dodatek.toLowerCase() !== o.koszulka.toLowerCase() ? o.dodatek : "#f4f4f4"), lekka);
   // getry nad kolano z wyboru (sceny bez pełnego ubioru meczowego; z ubiorem robi to warstwyPoUtworzeniu tym samym silnikiem)
