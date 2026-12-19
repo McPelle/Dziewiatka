@@ -11,6 +11,8 @@ import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, uniformyBarw } from "./ubiorKibic
 type V3 = [number, number, number];
 interface Czesc { cz: number; geo: () => THREE.BufferGeometry; pozy: [V3, V3, V3]; obr?: [V3, V3, V3] }
 const SK = 0.84, PODLOGA = -0.56; // skala do wysokości ~1,5 m (zgodnie z sylwetkami atlasu) i poziom stóp względem punktu miejsca
+/** Poziom stóp bryły względem punktu instancji (m) — sceny stawiające kibica na ziemi (menu) podnoszą instancję o −PODLOGA_KIBICA. */
+export const PODLOGA_KIBICA = PODLOGA;
 
 const box = (w: number, h: number, d: number) => () => new THREE.BoxGeometry(w, h, d);
 const L = (x: number, s: number): number => x * s;

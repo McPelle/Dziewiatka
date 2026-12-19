@@ -5,6 +5,11 @@
 // • jupitery zapalające się po kolei o zmierzchu (lampy metalohalogenkowe rozgrzewają się kilka sekund — najpierw blade),
 // • boisko wiejskie (klasa A/B/C): drewniana wiata dla kibiców, kontener-szatnia, płot z desek i drzewa.
 // Kamera każdego ujęcia to funkcja postępu u ∈ [0,1] — bez fizyki, bez cieni, materiały lekkie (Lambert), jak w tle menu.
+import { postacOsoby } from "../three/osoby3d";
+import { ustawPozeZdjecia } from "../three/zawodnik3d";
+import { WYS_SIEDZISKA } from "../three/pilkarzModel";
+import { geometriaKibica3D, materialKibica3D, PODLOGA_KIBICA } from "../three/zasoby/kibic3d";
+import { ubiorKibica, uniformyBarw } from "../three/zasoby/ubiorKibicow";
 import * as THREE from "three";
 import { barwyKlubu } from "../../data/barwy";
 import { dataGry } from "../../engine/extranet";
@@ -101,50 +106,58 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
   const pas = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.6), new THREE.MeshBasicMaterial({ color: 0xd9ffc4, transparent: true, opacity: 0.16, depthWrite: false }));
   pas.rotation.x = -Math.PI / 2; pas.position.y = 0.04; pas.visible = false; scena.add(pas);
   {
-    const zielony = L(0x2f7d32), czarny = L(0x1b1b1b), kamizelka = L(0xd8f23a), skora = L(0xe2b48c);
+    const zielony = L(0x2f7d32), czarny = L(0x1b1b1b);
     const b = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); e.position.set(x, y, z); kosiarka.add(e); return e; };
     b(1.5, 0.55, 0.95, zielony, 0, 0.6, 0); b(0.6, 0.45, 0.9, zielony, 0.55, 0.95, 0); // nadwozie i maska
     b(1.25, 0.14, 1.45, czarny, -0.05, 0.22, 0); // agregat koszący
     b(0.45, 0.1, 0.5, czarny, -0.35, 0.95, 0); b(0.08, 0.5, 0.5, czarny, -0.58, 1.18, 0); // siedzisko
     const kolo = new THREE.CylinderGeometry(0.28, 0.28, 0.18, 14); kolo.rotateX(Math.PI / 2);
     for (const [x, z, r] of [[0.5, 0.5, 0.8], [0.5, -0.5, 0.8], [-0.5, 0.55, 1.1], [-0.5, -0.55, 1.1]]) { const w = new THREE.Mesh(kolo, czarny); w.scale.set(r, r, 1); w.position.set(x, 0.28 * r, z); kosiarka.add(w); }
-    const tulow = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.62, 10), kamizelka); tulow.position.set(-0.32, 1.32, 0); kosiarka.add(tulow);
-    const glowa = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), skora); glowa.position.set(-0.3, 1.76, 0); kosiarka.add(glowa);
-    const czapka = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.07, 12), L(0x1d3d7a)); czapka.position.set(-0.3, 1.86, 0); kosiarka.add(czapka);
+    // 2.1.12: greenkeeper — pełna postać z ubiorem roli (kamizelka OBIEKT, spodnie robocze, buty, czapka) z jednego źródła (ui/ubiorOsob)
+    const gk = postacOsoby("greenkeeper", `greenkeeper-${klub.id}`, {}, { seed: 61, lekka }, false);
+    ustawPozeZdjecia(gk, "siedzi"); gk.g.scale.multiplyScalar(1 / 1.25); gk.g.position.set(-0.35, 1.0 - (WYS_SIEDZISKA * gk.g.scale.y) / 1, 0); gk.g.rotation.y = Math.PI / 2; kosiarka.add(gk.g);
     b(0.04, 0.35, 0.04, czarny, 0.15, 1.15, 0).rotation.z = 0.5; // kierownica
     kosiarka.scale.setScalar(1.25);
   }
   const zPasa = HZ * 0.3;
 
   // ——— kibice schodzący się do bram (dzień meczowy) ———
+  // 2.1.12: ta sama bryła kibica co na trybunach (zasoby/kibic3d: buty, nogi, ręce, tułów, szyja, głowa; ubiór z DNA, kurtki
+  // i czapki wg pory roku — U_UBIOR, szalik w barwach), stojąca na ziemi; wcześniej walec z kulą zawieszony nad chodnikiem
   const N = k.dzien === "meczowy" ? (lekka ? 60 : 150) : 0;
-  let kibice: { tul: THREE.InstancedMesh; gl: THREE.InstancedMesh; dane: Float32Array } | null = null;
+  let kibice: { tl: THREE.InstancedMesh; dane: Float32Array; czas: { value: number } } | null = null;
   if (N) {
-    const [b1, b2] = barwyKlubu(klub.nazwa); const k1 = new THREE.Color(b1), k2 = new THREE.Color(b2);
-    const tul = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.24, 1.15, 8), new THREE.MeshLambertMaterial(), N);
-    const gl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshLambertMaterial({ color: 0xd9a77e }), N);
-    const ciemne = [0x22252b, 0x2d3440, 0x3b3328, 0x1c2a3a].map((c) => new THREE.Color(c));
+    const [b1, b2] = barwyKlubu(klub.nazwa);
+    const czas = { value: 0 };
+    const U = { uCzas: czas, uEmocje: { value: 0.3 }, uEmocjeG: { value: 0.3 }, uDoping: { value: 0 }, uDopingG: { value: 0 }, uTakt: { value: 0 }, uOch: { value: 0 }, uGwizdy: { value: 0 }, uFala: { value: 0 }, uLatarki: { value: 0 } };
+    const geo = geometriaKibica3D().clone();
+    const pg = new Float32Array(N * 2), dna = new Float32Array(N * 4), kurt = new Float32Array(N * 3);
+    const { mat } = materialKibica3D(U, uniformyBarw(b1, b2));
+    const tl = new THREE.InstancedMesh(geo, mat, N); tl.frustumCulled = false;
     const dane = new Float32Array(N * 6); // x0, z0, x1, z1, faza, predkosc
     let los = 12345; const r = () => ((los = (los * 16807) % 2147483647) / 2147483647);
+    const c = new THREE.Color();
     for (let i = 0; i < N; i++) {
       const x0 = (r() - 0.5) * 50, z0 = zMax + 30 + r() * 85, x1 = (r() - 0.5) * 24, z1 = zMax + 4;
       dane.set([x0, z0, x1, z1, r(), 1.1 + r() * 0.6], i * 6);
-      const q = r(); tul.setColorAt(i, q < 0.55 ? k1 : q < 0.75 ? k2 : ciemne[i % ciemne.length]);
+      const d = Math.floor(r() * 4294967295) >>> 0, ub = ubiorKibica(d, b1, b2);
+      tl.setColorAt(i, c.set(ub.koszulka)); c.set(ub.kurtka).toArray(kurt, i * 3);
+      pg.set([0, 0], i * 2); dna.set([r(), 0.6 + r() * 0.4, r() * 0.4, r()], i * 4);
     }
-    scena.add(tul); scena.add(gl); kibice = { tul, gl, dane };
+    geo.setAttribute("aPG", new THREE.InstancedBufferAttribute(pg, 2)); geo.setAttribute("aDna", new THREE.InstancedBufferAttribute(dna, 4)); geo.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(kurt, 3));
+    scena.add(tl); kibice = { tl, dane, czas };
   }
-  const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
+  const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1.17, 1.17, 1.17); // bryła 1,5 m → dorosły ~1,75 m
   const krokKibicow = (t: number) => {
-    if (!kibice) return; const { tul, gl, dane } = kibice;
+    if (!kibice) return; const { tl, dane } = kibice; kibice.czas.value = t;
     for (let i = 0; i < N; i++) {
       const [x0, z0, x1, z1, faza, v] = dane.subarray(i * 6, i * 6 + 6);
       const dl = Math.hypot(x1 - x0, z1 - z0), f = ((t * v) / dl + faza) % 1;
-      const x = lerp(x0, x1, f), z = lerp(z0, z1, f), y = Math.abs(Math.sin(t * v * 4.5 + faza * 20)) * 0.06;
+      const x = lerp(x0, x1, f), z = lerp(z0, z1, f);
       _q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(x1 - x0, z1 - z0));
-      _p.set(x, 0.58 + y, z); _m.compose(_p, _q, _s); tul.setMatrixAt(i, _m);
-      _p.set(x, 1.3 + y, z); _m.compose(_p, _q, _s); gl.setMatrixAt(i, _m);
+      _p.set(x, PODLOGA_KIBICA * -1.17, z); _m.compose(_p, _q, _s); tl.setMatrixAt(i, _m); // stopy na ziemi
     }
-    tul.instanceMatrix.needsUpdate = true; gl.instanceMatrix.needsUpdate = true;
+    tl.instanceMatrix.needsUpdate = true;
   };
   krokKibicow(0);
 
@@ -209,7 +222,7 @@ export function zbudujPlener(o: { s: StanGry; klub: Klub; renderer: THREE.WebGLR
       const mx = lerp(-HX + 6, HX - 6, u); kosiarka.position.set(mx, 0, zPasa); kosiarka.position.y = Math.sin(t * 9) * 0.015;
       const start = -HX + 4; pas.scale.x = Math.max(0.01, mx - start); pas.position.set((start + mx) / 2 - 0.6, 0.04, zPasa);
     }
-    if (kibice) { const w = id === "kibice"; kibice.tul.visible = kibice.gl.visible = w; if (w) krokKibicow(t); }
+    if (kibice) { const w = id === "kibice"; kibice.tl.visible = w; if (w) krokKibicow(t); }
     if (lampy.length || poswiaty.length) {
       if (id === "jupitery") {
         const n = Math.max(lampy.length, poswiaty.length, 1);

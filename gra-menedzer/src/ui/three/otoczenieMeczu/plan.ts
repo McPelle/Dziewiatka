@@ -37,6 +37,8 @@ export interface PlanOtoczenia {
   grupa: "centralna" | "regionalna" | "amatorska";
   sluzby: { ile: number; rodzaj: RodzajSluzb; napis: string; napisKolor: string; kolory: [string, string]; /** pary rozmawiające przy płocie */ pary: boolean; /** gospodarz zawodów (osoba w garniturze / kurtce z identyfikatorem) */ gospodarz: boolean };
   policja: { ile: number; tarcze: boolean; radiowozy: number };
+  /** 2.1.12: zabezpieczenie medyczne imprezy masowej — ratownicy w czerwonych kurtkach z napisem przy narożnikach boiska */
+  ratownicy: number;
   foto: { naBramke: number; amator: boolean; napis: string };
   podajacy: { ile: number; kto: KtoPodaje; /** stojaki z zapasowymi piłkami (system wielu piłek) */ stojaki: number; skala: number };
   rozgrzewka: { ile: number; odMin: number; miejsce: MiejsceRozgrzewki; /** trener przygotowania prowadzi rozgrzewkę */ trener: boolean };
@@ -87,6 +89,7 @@ export function planOtoczeniaMeczu(w: WejscieOtoczenia): PlanOtoczenia {
     else ileP = clamp(Math.round((w.plan?.policja ?? (w.derby ? 60 : widz > 1500 && (w.sektorGosci ?? 0) > 0 ? 8 : 0)) / 5), 0, lekka ? 8 : 18);
   }
   const policja = { ile: ileP, tarcze: !!w.derby && grupa !== "amatorska", radiowozy: ileP ? clamp(Math.round(ileP / 4), 1, 4) : 0 };
+  const ratownicy = widz > 0 && masowa ? (lekka ? 2 : grupa === "centralna" ? 4 : 2) : 0;
 
   // ——— fotoreporterzy (łącznie za obiema bramkami z oprawy szczebla) ———
   const nFoto = widz <= 0 ? 0 : w.op ? w.op.fotoreporterzy : grupa === "centralna" ? 8 : grupa === "regionalna" ? 2 : h % 3 === 0 ? 1 : 0;
@@ -117,7 +120,7 @@ export function planOtoczeniaMeczu(w: WejscieOtoczenia): PlanOtoczenia {
   const barierka = widz <= 0 ? 0 : rodzajT === "brak" || rodzajT === "lawki" ? clamp(Math.round(widz * (rodzajT === "brak" ? 0.8 : 0.35)), 6, 60) : 0;
   const sila = clamp(0.25 + Math.log10(Math.max(10, widz)) / 5, 0.35, 1);
 
-  return { szczebel: sz, grupa, sluzby, policja, foto, podajacy, rozgrzewka, tablicaZmian, lawka, trybuny: { fala, latarki, wychodzenie, barierka, sila } };
+  return { szczebel: sz, grupa, sluzby, policja, ratownicy, foto, podajacy, rozgrzewka, tablicaZmian, lawka, trybuny: { fala, latarki, wychodzenie, barierka, sila } };
 }
 
 /** Miejsce podającego piłki nr i (boisko dl × szer, środek w 0,0; x wzdłuż). Zwraca [x, z, ry]. */

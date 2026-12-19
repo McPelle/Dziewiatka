@@ -2666,6 +2666,18 @@ async function sekcja2112Bledy() {
   }
 }
 
+// ——— 61. łatka 2.1.12: każda osoba spoza drużyn w komplecie (służby, policja, ratownicy, media, podający, oficjele, kibice, portrety) ———
+async function sekcja2112Osoby() {
+  console.log("\n61. Łatka 2.1.12 — osoby na stadionie i w całej grze (skrót: scripts/osoby-stadion/tester.ts --szybko): ubiór z jednego źródła, komplet od stóp do głów, pogoda, napisy ról, LOD, tłum wszystkich klubów");
+  const { spawnSync } = await import("node:child_process");
+  const wyn = spawnSync("npx", ["tsx", "scripts/osoby-stadion/tester.ts", "--szybko"], { cwd: path.join(__dirname, "../.."), encoding: "utf8", timeout: 600000, maxBuffer: 1 << 24 });
+  const out = `${wyn.stdout ?? ""}`, pods = out.split("\n").find((l) => l.startsWith("OSOBY")) ?? "brak podsumowania";
+  const wykr = out.split("\n").filter((l) => /^ {2}✗/.test(l)).slice(0, 8);
+  ok(wyn.status === 0, `osoby spoza drużyn bez braków — ${pods}${wyn.status === 0 ? "" : ":\n    " + (wykr.join("\n    ") || String(wyn.stderr ?? "").slice(-600))}`);
+  ok(/postacOsoby\(/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /postacOsoby\(/.test(czytaj("src/ui/three/Konferencja3D.tsx")) && /postacOsoby\(/.test(czytaj("src/ui/three/LosowanieUefa3D.tsx")) && /postacOsoby\(/.test(czytaj("src/ui/three/stadion3d.ts")) && /postacOsoby\(/.test(czytaj("src/ui/menu/plenerMenu.ts")),
+    "mecz, konferencja, losowanie UEFA, budowa stadionu i menu — osoby z jednego modułu (three/osoby3d → ui/ubiorOsob), ten sam w obu trybach");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -2674,7 +2686,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

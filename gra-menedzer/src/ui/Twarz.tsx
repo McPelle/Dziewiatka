@@ -1,4 +1,5 @@
 import { kluczWygladu } from "../engine/wygladOsoby"; // 2.0.0: edytor wyglądu w kluczu pamięci
+import { portretOsoby } from "./ubiorOsob";
 import { kluczHistorii } from "../engine/generatorStarzenia";
 import { useEffect, useState } from "react";
 import { Image, Platform, View } from "react-native";
@@ -119,7 +120,7 @@ function useWizerunekPortretu(zdjecie: string | undefined, dna: number | undefin
   return obrazPortretu(zdjecie, dna, R);
 }
 
-export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb, kolnierz, plec, wektor, realna }: {
+export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey, kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb, kolnierz, plec, wektor, realna }: {
   seed: string;
   /** prawdziwa osoba z danych gry (z.realny, trenerReal) — tylko wtedy cechy wyglądu z data/cechyRealnych (nie po samym imieniu) */ realna?: boolean; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: string;
   /** portret 3D: sponsor na piersi koszulki i herb klubu (uri) */ sponsor?: string; herb?: string | null;
@@ -130,7 +131,9 @@ export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey = "#1f7a43", 
   /** sama postać (głowa z szyją) na przezroczystym tle — bez medalionu i koszulki (np. zdjęcie drużyny) */ bezRamki?: boolean;
   /** wymuś twarz wektorową 2D (zapas bez WebGL) — studio grafiki i testy spójności 2D ↔ 3D */ wektor?: boolean;
 }) {
-  if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) jersey = "#1f7a43";
+  // 2.1.12: osoba spoza drużyny bez podanego stroju (agent, dziennikarz, rodzina, prezes, kibic…) — ubiór roli z jednego źródła
+  // (ui/ubiorOsob), nie zielona koszulka piłkarska; zawodnik bez stroju — jak dotąd domyślny komplet
+  if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) { const po = portretOsoby(rola, seed); jersey = po?.jersey ?? "#1f7a43"; if (po && !dodatek) { dodatek = po.dodatek; wzor = wzor ?? po.wzor; } }
   // portret 3D także dla twarzy z kreatora (cechy.wektor): kreator przekazuje karnację, kolor włosów, fryzurę i zarost
   const foto = useWizerunekPortretu(zdjecie, dna, rozmiar);
   zdjecie = foto?.uri;

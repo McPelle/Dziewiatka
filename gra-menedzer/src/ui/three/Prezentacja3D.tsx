@@ -1,5 +1,7 @@
 // Prezentacja nowego zawodnika w 3D: ścianka z herbem klubu, stolik z kontraktem, prezes, trener i zawodnik w koszulce
 // z numerem; flesze fotoreporterów; kto mówi — gestykuluje; akcje: podpis, szalik w górę, całowanie herbu, żonglerka.
+import { opcjeSztabuSceny } from "../ubiorSztabu3d";
+import { postacOsoby } from "./osoby3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { budowaTreneraGracza } from "../../engine/budowaGra";
@@ -8,7 +10,7 @@ import type { Klub, StanGry, Zawodnik } from "../../engine/types";
 import type { KtoMowi } from "../../engine/prezentacja";
 import { HERBY } from "../../data/herby";
 import { kluczHerbu } from "../Herb";
-import { strojSztabu } from "../strojOsoby"; // strój sztabu bieżącego klubu (kurtka w barwach klubu)
+import { barwyKlubu } from "../barwy";
 import { kity } from "../strojeDane";
 import { scianka as sciankaSponsorow } from "./Konferencja3D";
 import { uproscMaterialy } from "./stadion3d";
@@ -53,8 +55,8 @@ export function Prezentacja3D({ s, klub, z, mowi, akcja }: { s: StanGry; klub: K
     const obrus = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 0.04), new THREE.MeshLambertMaterial({ color: new THREE.Color(kit.baza) })); obrus.position.set(0, 0.42, 1.05); scena.add(obrus);
     const kontrakt = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.01, 0.4), new THREE.MeshLambertMaterial({ color: 0xf5f5f5 })); kontrakt.position.set(0, 0.83, 0.6); scena.add(kontrakt);
     // postacie
-    const prezes = stworzPostac({ rola: "prezes", twarz: true, koszulka: "#3b3f46", spodenki: "#2a2d33", getry: "#2a2d33", nr: 0, seed: 777, lysy: true, model: true, cywil: true } as any);
-    const trener = stworzPostac({ dna: dnaTreneraGracza(s), budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: strojSztabu(s, s.mojKlub, "trener-moj", "trener").kit.baza, dodatek: strojSztabu(s, s.mojKlub, "trener-moj", "trener").kit.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    const prezes = postacOsoby("prezes", `prezes-${klub.id}`, { wnetrze: true, barwy: barwyKlubu(klub.nazwa) as [string, string] }, { twarz: true, seed: 777, lysy: true }, false); // 2.1.12: garnitur z jednego źródła (ui/ubiorOsob)
+    const trener = stworzPostac({ dna: dnaTreneraGracza(s), budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...opcjeSztabuSceny(s, klub, "trener", "trener-moj", { wnetrze: true }), nr: 0, seed: 21, model: true, cywil: true });
     const zaw = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko, seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
     if (zaw.rig) { const k = zaw.g.scale.y; stol.position.y *= k; kontrakt.position.y *= k; obrus.scale.y = k; obrus.position.y *= k; } // prawdziwy wzrost (sylwetka3d): stół do podpisu na wysokość zawodnika
     const ustaw = (p: Postac, x: number) => { p.g.position.set(x, 0, 0); scena.add(p.g); };
