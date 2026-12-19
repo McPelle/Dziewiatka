@@ -7,6 +7,8 @@ import "../stabilnosc/kompilacja"; // bezpieczne compileAsync we wszystkich scen
 
 function zwolnijMaterial(m: THREE.Material, tex: Set<THREE.Texture>) {
   for (const v of Object.values(m as unknown as Record<string, unknown>)) if (v && (v as THREE.Texture).isTexture) tex.add(v as THREE.Texture);
+  // tekstury podpięte tylko w shaderze (onBeforeCompile) — materiał trzyma je w userData (np. trybuny: krzesełka, beton, blacha)
+  for (const v of Object.values(m.userData ?? {})) for (const x of Array.isArray(v) ? v : [v]) if (x && (x as THREE.Texture).isTexture) tex.add(x as THREE.Texture);
   const u = (m as THREE.ShaderMaterial).uniforms;
   if (u) for (const x of Object.values(u)) { const v = x?.value as THREE.Texture | undefined; if (v && v.isTexture) tex.add(v); }
   m.dispose();

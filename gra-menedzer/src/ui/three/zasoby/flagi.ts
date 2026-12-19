@@ -6,7 +6,7 @@ import { FLAGI_ATLAS } from "./flagiDane";
 
 let _tex: THREE.Texture | null = null;
 const atlas = () => {
-  if (!_tex) { _tex = new THREE.TextureLoader().load(FLAGI_ATLAS); _tex.colorSpace = THREE.NoColorSpace; _tex.anisotropy = 4; }
+  if (!_tex) { _tex = new THREE.TextureLoader().load(FLAGI_ATLAS); _tex.colorSpace = THREE.NoColorSpace; _tex.userData.maska = true; /* atlas masek (cień, fałdy) barwiony w shaderze — dane */ _tex.anisotropy = 4; }
   return _tex;
 };
 const los = (z: number) => () => { z = (Math.imul(z ^ (z >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((z >>> 0) % 100000) / 100000; };

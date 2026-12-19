@@ -21,6 +21,8 @@ import { materialMurawy, ustawMurawe, wariantKoszenia } from "./zasoby/murawa";
 import { ODSTEP_BAND, prostokatPokrywy, swiatloOpadu, type Opad } from "./pokrywaSniegu";
 import { rysujReklame, zaladujReklamy } from "./zasoby/reklamy";
 import { siatkaDlaStadionu, siatkaNaBramke, type SiatkaBramki } from "./siatkaBramki";
+import { IFAB, planLinii, szerLiniiPx, zZaLawkami, type StrefaLawek } from "./liniiBoiska";
+import { PAS_ZA_BRAMKA } from "../../engine/ukladTrybun";
 import { dodajMiniMiasto } from "./miniMiasto/scena3d";
 import { dodajSponsorowStadionu, ledBand, planBand, sponsorzyBand } from "./sponsorzyStadionu3d";
 import { atlasBand, geometriaBand, type SegmentBandy } from "./bandyScalone";
@@ -38,6 +40,8 @@ export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
  *  każda inna bryła (trybuny, budynki, kontenery, tablice, maszty, otoczenie OSM) musi stać poza boiskiem z pasem 6 m / 7,5 m. */
 export function oznaczWyposazenie<T extends THREE.Object3D>(o: T, rodzaj: string): T { o.userData.wyposazenie = rodzaj; return o; }
 
+/** Warstwa podłoża pod inną płaszczyzną (odstęp kilku cm): polygonOffset odsuwa ją w buforze głębi — bez migotania z daleka. */
+export function podklad<M extends THREE.Material>(m: M, poziom: number): M { m.polygonOffset = true; m.polygonOffsetFactor = poziom; m.polygonOffsetUnits = poziom; return m; }
 function rng(seed: string) {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
@@ -108,23 +112,19 @@ function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka =
   // linie boiska (ostre, z delikatną poświatą); w niższych ligach malowane wapnem — krzywe, szersze, z przerwami
   const cl = w.krzywe > 0 ? canvas(W, H) : null, gL = g; const gli = cl ? cl.getContext("2d")! : g;
   { const g = gli;
-  const sx = W / DL, sy = H / SZ, L = (x: number) => x * sx, T = (y: number) => y * sy;
-  g.strokeStyle = snieg ? "#ff5a1f" : "rgba(255,255,255,0.95)"; g.lineWidth = (3.4 + w.krzywe * 1.2) * S; g.lineCap = "round";
+  // linie z planu Przepisu 1 (liniiBoiska.ts — ten sam co shader murawy PBR): środek linii 6 cm od granicy pola gry, 12 cm
+  // szerokości (min. 2 px); wcześniej ramka 0,5 m w głąb boiska (bramka za linią bramkową), linie ~35 cm i pola karne za szerokie
+  const sx = W / DL, sy = H / SZ, X = (x: number) => (x + DL / 2) * sx, Y = (z: number) => (z + SZ / 2) * sy;
+  g.strokeStyle = snieg ? "#ff5a1f" : "rgba(255,255,255,0.95)"; g.lineWidth = szerLiniiPx(W, DL) + w.krzywe * 1.2 * S; g.lineCap = "round";
   g.shadowColor = snieg ? "rgba(255,90,31,0.4)" : "rgba(255,255,255,0.35)"; g.shadowBlur = 2 * S;
-  g.strokeRect(L(0.5), T(0.5), L(DL - 1), T(SZ - 1));
-  g.beginPath(); g.moveTo(L(DL / 2), T(0.5)); g.lineTo(L(DL / 2), T(SZ - 0.5)); g.stroke();
-  g.beginPath(); g.ellipse(L(DL / 2), T(SZ / 2), L(9.15), T(9.15), 0, 0, Math.PI * 2); g.stroke();
   g.fillStyle = g.strokeStyle as string;
-  for (const sxx of [0, 1]) {
-    const x0 = sxx ? DL - 0.5 : 0.5, k = sxx ? -1 : 1;
-    g.strokeRect(L(Math.min(x0, x0 + k * 16.5)), T(SZ / 2 - 20.16), L(16.5), T(40.32));
-    g.strokeRect(L(Math.min(x0, x0 + k * 5.5)), T(SZ / 2 - 9.16), L(5.5), T(18.32));
-    g.beginPath(); g.arc(L(x0 + k * 11), T(SZ / 2), 3 * S, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(L(x0 + k * 11), T(SZ / 2), L(9.15), T(9.15), 0, sxx ? Math.PI - 0.93 : -0.93, sxx ? Math.PI + 0.93 : 0.93); g.stroke();
-    // łuki rożne (r = 1 m)
-    for (const yy of [0.5, SZ - 0.5]) { g.beginPath(); g.ellipse(L(x0), T(yy), L(1), T(1), 0, 0, Math.PI * 2); g.stroke(); }
+  for (const e of planLinii(DL, SZ)) {
+    g.beginPath();
+    if (e.rodzaj === "ramka") { g.strokeRect(X(e.cx - e.hx), Y(e.cz - e.hz), 2 * e.hx * sx, 2 * e.hz * sy); continue; }
+    if (e.rodzaj === "odcinek") { g.moveTo(X(e.x0), Y(e.z0)); g.lineTo(X(e.x1), Y(e.z1)); g.stroke(); continue; }
+    if (e.rodzaj === "luk") { g.ellipse(X(e.cx), Y(e.cz), e.r * sx, e.r * sy, 0, e.a0, e.a1); g.stroke(); continue; }
+    g.ellipse(X(e.cx), Y(e.cz), Math.max(e.r * sx, 1.5 * S), Math.max(e.r * sy, 1.5 * S), 0, 0, Math.PI * 2); g.fill();
   }
-  g.beginPath(); g.arc(L(DL / 2), T(SZ / 2), 3 * S, 0, Math.PI * 2); g.fill();
   g.shadowBlur = 0; }
   if (cl) { // przesunięcie pasami (falujące linie) + wytarcia farby
     const tmp = canvas(W, H), gt = tmp.getContext("2d")!, n = 14, amp = w.krzywe * 1.6 * S;
@@ -159,10 +159,13 @@ function teksturaOtoczeniaBoiska(snieg: boolean): THREE.CanvasTexture {
 export function bramka(strona: -1 | 1, siatka: boolean, kolorSiatki = "255,255,255", wzorS?: SiatkaBramki): THREE.Group {
   const g = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.2 });
-  const r = 0.06, W = 7.32, H = 2.44;
+  // Przepis 1: 7,32 m między WEWNĘTRZNYMI krawędziami słupków, 2,44 m od murawy do SPODU poprzeczki, słupki (12 cm) na linii
+  // bramkowej — tylna krawędź słupka = zewnętrzna krawędź linii (x = ±DL/2); siatka zaczyna się za słupkami (x = 0 grupy)
+  const r = IFAB.bramka.slupek / 2, W = IFAB.bramka.szer, H = IFAB.bramka.wys, x0 = -strona * r;
   const cyl = (len: number) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mat);
-  const s1 = cyl(H); s1.position.set(0, H / 2, -W / 2); const s2 = cyl(H); s2.position.set(0, H / 2, W / 2);
-  const p = cyl(W); p.rotation.x = Math.PI / 2; p.position.set(0, H, 0);
+  const s1 = cyl(H + 2 * r); s1.position.set(x0, (H + 2 * r) / 2, -W / 2 - r); const s2 = cyl(H + 2 * r); s2.position.set(x0, (H + 2 * r) / 2, W / 2 + r);
+  const p = cyl(W + 4 * r); p.rotation.x = Math.PI / 2; p.position.set(x0, H + r, 0);
+  s1.name = s2.name = "slupek"; p.name = "poprzeczka";
   for (const m of [s1, s2, p]) { m.castShadow = true; g.add(m); }
   if (siatka) {
     siatkaNaBramke(g, wzorS ?? { wzor: "kwadrat", kolor: kolorSiatki, grubosc: 2 }, strona); // wzór, kolor i napięcie siatki: siatkaBramki.ts (engine/osrodek)
@@ -175,7 +178,7 @@ export function bramka(strona: -1 | 1, siatka: boolean, kolorSiatki = "255,255,2
 export interface Ledy { aktualizuj: (dt: number) => void; gol: (kolor: string, akcent: string, napis?: string) => void;
   /** plansza rozgrywek (oprawaRozgrywek: paleta + nazwa na belkę) — stała, bez migania, na `czas` s (wyjście drużyn, 2. połowa) */ plansza: (tlo: string, akcent: string, napis: string, czas?: number) => void }
 
-function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"]): { g: THREE.Group; ledy?: Ledy } {
+function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", "#1e3d8f", "#c8102e", "#f2c230"], strefa: StrefaLawek[] = []): { g: THREE.Group; ledy?: Ledy } {
   const g = new THREE.Group();
   const lista = (sponsorzy.length ? sponsorzy : ["Twoja reklama tutaj"]).slice(0, led ? 8 : 16); // LED: pas ≤ 8 × 512 px (limit tekstur telefonu 4096)
   // LED: jeden długi pas ze wszystkimi reklamami (siatka pikseli), przewijany w zsynchronizowanym rytmie na wszystkich bandach
@@ -195,12 +198,12 @@ function bandy(sponsorzy: string[], led: boolean, odl = 4, paleta = ["#f4f4f0", 
   let i = 0; const segs: SegmentBandy[] = [];
   const segment = (x: number, z: number, rot: number, w: number) => { segs.push({ x, z, rot, w, i: i++ % lista.length }); };
   const W = 10;
-  for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); segment(x, SZ / 2 + odl, Math.PI, W - 0.2); }
+  for (let x = -DL / 2 + 5; x <= DL / 2 - 5; x += W) { segment(x, -SZ / 2 - odl, 0, W - 0.2); segment(x, zZaLawkami(strefa, x, SZ / 2 + odl, (W - 0.2) / 2), Math.PI, W - 0.2); }
   for (const sx of [-1, 1]) for (const z of [-24, -14, 14, 24]) segment(sx * (DL / 2 + 4.5), z, sx * Math.PI / 2, W - 0.2);
   if (typeof document !== "undefined") {
     const at = led ? null : atlasBand(lista);
     const mat = led ? new THREE.MeshStandardMaterial({ map: pas, emissive: new THREE.Color(0xffffff), emissiveMap: pas, emissiveIntensity: 0.55, roughness: 0.5 }) : new THREE.MeshStandardMaterial({ map: at!.tex, roughness: 0.6 });
-    if (led) matyLed.push(mat);
+    if (led) { matyLed.push(mat); mat.userData.tekstury = [pas, golTex]; } // plansza „GOOOL!” podmieniana w locie — zwalniana z materiałem
     const m = new THREE.Mesh(geometriaBand(segs, at?.uv), mat); m.name = "bandy"; m.castShadow = true; g.add(m);
   }
   if (!led || !pas || !golTex || !golCanvas) return { g };
@@ -386,19 +389,22 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   const ks = ksztaltZDachami(ksReal ?? ksztaltOgolny(klub, kol1, kol2), klub);
   const matBeton = new THREE.MeshStandardMaterial({ color: 0x8d8f8a, roughness: 0.95 });
   // teren
-  const teren = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: o.snieg ? 0xe8eef2 : 0x3d6b35, roughness: 1 }));
+  // podłoże warstwami (teren −2 cm, trawa wokół 0, boisko +1 cm): z orbity menu (~300 m) odstęp 1 cm jest poniżej rozdzielczości
+  // bufora głębi — niższe warstwy odsunięte polygonOffset (audyt 3D: z-fighting murawy z daleka)
+  const teren = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), podklad(new THREE.MeshStandardMaterial({ color: o.snieg ? 0xe8eef2 : 0x3d6b35, roughness: 1 }), 2));
   teren.rotation.x = -Math.PI / 2; teren.position.y = -0.02; teren.receiveShadow = true; grupa.add(teren);
   // murawa
   const zuzycie = s ? zuzycieMurawy(s, klub, nisko, o.deszcz || o.snieg) : 0.2;
   // murawa wokół boiska (pas do band i za nie — pokrywaSniegu: śnieg na całej płycie i wokół niej, każdy wymiar boiska)
   const pokr = prostokatPokrywy(DL, SZ, !!ks.bieznia);
-  const murawa = new THREE.Mesh(new THREE.PlaneGeometry(pokr.dl, pokr.sz), new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }));
+  const murawa = new THREE.Mesh(new THREE.PlaneGeometry(pokr.dl, pokr.sz));
   murawa.rotation.x = -Math.PI / 2; murawa.receiveShadow = true; grupa.add(murawa);
   // pełna grafika: murawa PBR (zasoby/murawa.ts) — darń z map źdźbeł, pasy koszenia z połyskiem zależnym od kąta kamery,
   // jakość wg ligi, zużycie, błoto, kałuże, szron, śnieg; tryb lekki: dotychczasowa tekstura z canvasu
   const opMur = o.lekka ? null : { poziom: klub.poziom, ...wariantKoszenia(klub.nazwa, klub.poziom), zuzycie, mokro: o.deszcz ? 1 : 0, kaluze: wariantMurawy(klub, o.deszcz).kaluze,
     snieg: o.snieg, szron: !o.snieg && (o.noc || o.wieczor) && [11, 12, 1, 2].includes(miesiacGry(s)) ? 0.55 : 0, sztuczna: klub.murawa === "sztuczna", ziarno: dnaStadionu("murawa-pbr:" + klub.nazwa)() * 1000 };
-  if (opMur) murawa.material = materialMurawy({ ...opMur, linie: false });
+  murawa.material = opMur ? materialMurawy({ ...opMur, linie: false }) : new THREE.MeshStandardMaterial({ map: teksturaOtoczeniaBoiska(o.snieg), roughness: 0.95 }); // canvas tylko w trybie lekkim (pełny: PBR)
+  podklad(murawa.material as THREE.Material, 1);
   const pole = new THREE.Mesh(new THREE.PlaneGeometry(DL, SZ), opMur ? materialMurawy({ ...opMur, linie: true, wymiary: [DL, SZ] }) : new THREE.MeshStandardMaterial({ map: teksturaMurawy(klub.murawa === "sztuczna", zuzycie, o.snieg, !!o.lekka, wariantMurawy(klub, o.deszcz)), ...(o.lekka ? {} : { bumpMap: teksturaFaktury(), bumpScale: 0.6 }), roughness: o.deszcz ? 0.55 : 0.92 }));
   pole.rotation.x = -Math.PI / 2; pole.position.y = 0.01; pole.receiveShadow = true; grupa.add(pole);
   const siatki: THREE.Mesh[] = [];
@@ -416,27 +422,41 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
     const fl = new THREE.Mesh(gFl, new THREE.MeshStandardMaterial({ color: kolChor, side: THREE.DoubleSide })); fl.position.set(x, 1.35, z); oznaczWyposazenie(fl, "choragiewka"); grupa.add(fl); choragiewkiRozne.push(fl);
   }
   // ławki rezerwowych + strefa techniczna
+  const lawki: THREE.Object3D[] = [];
   for (const sx of [-1, 1]) {
     const wiata = klub.poziom >= 6 ? czesciDetalu("wiata") : null; // niższe ligi: rama z rur, poliwęglan, drewniana ławka
-    if (wiata) { const w = new THREE.Group(); for (const c of wiata) { const m = new THREE.Mesh(c.geo, c.mat); m.castShadow = !o.lekka; w.add(m); } w.position.set(sx * 9, 0, SZ / 2 + 2.6); w.rotation.y = Math.PI; oznaczWyposazenie(w, "lawka"); grupa.add(w); continue; }
+    if (wiata) { // model ma początek w narożniku — wyśrodkowany na ±9 m (rezerwowi Mecz3D siedzą wokół ±9 m), przód jak dotąd
+      const w = new THREE.Group(), bw = new THREE.Box3(); for (const c of wiata) { c.geo.computeBoundingBox(); bw.union(c.geo.boundingBox!); }
+      for (const c of wiata) { const m = new THREE.Mesh(c.geo, c.mat); m.castShadow = !o.lekka; m.position.set(-(bw.min.x + bw.max.x) / 2, 0, -(bw.min.z + bw.max.z) / 2); w.add(m); }
+      w.position.set(sx * 9, 0, SZ / 2 + 2.6 - (bw.min.z + bw.max.z) / 2); w.rotation.y = Math.PI; oznaczWyposazenie(w, "lawka"); grupa.add(w); lawki.push(w); continue; }
     const lb = obiekt("lawka"); // ławka z Blendera: wiata z pleksi i krzesełka kubełkowe
-    if (lb) { lb.position.set(sx * 9, 0, SZ / 2 + 2.3); lb.rotation.y = Math.PI; lb.scale.set(1.3, 1, 1); oznaczWyposazenie(lb, "lawka"); grupa.add(lb); continue; }
+    if (lb) { lb.position.set(sx * 9, 0, SZ / 2 + 2.3); lb.rotation.y = Math.PI; lb.scale.set(1.3, 1, 1); oznaczWyposazenie(lb, "lawka"); grupa.add(lb); lawki.push(lb); continue; }
     const lawka = new THREE.Mesh(new THREE.BoxGeometry(8, 1.6, 1.6), new THREE.MeshStandardMaterial({ color: 0x2a3340, transparent: true, opacity: 0.85, roughness: 0.3 }));
-    lawka.position.set(sx * 9, 0.8, SZ / 2 + 2.3); lawka.castShadow = true; oznaczWyposazenie(lawka, "lawka"); grupa.add(lawka);
+    lawka.position.set(sx * 9, 0.8, SZ / 2 + 2.3); lawka.castShadow = true; oznaczWyposazenie(lawka, "lawka"); grupa.add(lawka); lawki.push(lawka);
   }
+  // strefa ławek (obrys brył): bandy, barierka i banery na niej obchodzą ławki od tyłu (audyt 3D: barierka/banda przez wiatę)
+  const strefa: StrefaLawek[] = lawki.map((l) => { l.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(l); return { x0: b.min.x, x1: b.max.x, zTyl: b.max.z }; });
+  grupa.userData.strefaLawek = strefa;
   // bandy (sponsorzy) — IV/V liga i wyżej; okręgówka i niżej barierka z banerami (rodzaj wg SZCZEBLA z bandyTV, nie numeru
   // poziomu — w części województw poziomy się przesuwają; banery na barierce rysuje dodajSponsorowStadionu)
   const lokalne = lokalneFirmy(klub.nazwa, klub.miasto ?? "", 8);
   const sponsorzy = sponsorzyBand(s, klub, lokalne); // sponsorzyStadionu3d: umowy z nośnikiem „bandy” (aktywne), czysty stadion w pucharach
   const barierka = (() => { try { return planBand(s, klub).rodzaj === "banery"; } catch { return nisko; } })();
   let ledy: Ledy | undefined;
-  if (!barierka) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? ODSTEP_BAND.bieznia : ODSTEP_BAND.boki, paletaBand(klub.nazwa, kol1, kol2)); oznaczWyposazenie(b.g, "bandy"); grupa.add(b.g); ledy = b.ledy; }
+  if (!barierka) { const b = bandy(sponsorzy, ledBand(s, klub), ks.bieznia ? ODSTEP_BAND.bieznia : ODSTEP_BAND.boki, paletaBand(klub.nazwa, kol1, kol2), strefa); oznaczWyposazenie(b.g, "bandy"); grupa.add(b.g); ledy = b.ledy; }
   else {
     // barierki z rur (jedna scalona siatka zamiast ~80 osobnych)
     const g = new Geo(), rura = kolor(0x9aa0a6);
-    for (const z of [-SZ / 2 - 3, SZ / 2 + 3]) {
-      g.box(0, 1.05, z, DL + 6, 0.06, 0.06, rura);
-      for (let x = -DL / 2 - 3; x <= DL / 2 + 3; x += 3) g.box(x, 0.52, z, 0.05, 1.05, 0.05, rura);
+    for (const z0 of [-SZ / 2 - ODSTEP_BAND.barierka, SZ / 2 + ODSTEP_BAND.barierka]) {
+      // przęsła co 3 m; przy ławkach rezerwowych barierka odchodzi za ich tył (łącznik w poprzek)
+      let zPop: number | null = null; const nP = Math.round((DL + 6) / 3), kP = (DL + 6) / nP;
+      for (let i = 0; i < nP; i++) {
+        const x = -DL / 2 - 3 + i * kP, z = zZaLawkami(strefa, x + kP / 2, z0, kP / 2);
+        g.box(x + kP / 2, 1.05, z, kP, 0.06, 0.06, rura); g.box(x, 0.52, z, 0.05, 1.05, 0.05, rura);
+        if (zPop != null && zPop !== z) { g.box(x, 1.05, (z + zPop) / 2, 0.06, 0.06, Math.abs(z - zPop), rura); g.box(x, 0.52, zPop, 0.05, 1.05, 0.05, rura); }
+        zPop = z;
+      }
+      g.box(DL / 2 + 3, 0.52, zPop ?? z0, 0.05, 1.05, 0.05, rura);
     }
     grupa.add(oznaczWyposazenie(new THREE.Mesh(g.zbuduj(), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.6, roughness: 0.4 })), "barierka"));
   }
@@ -446,6 +466,7 @@ export function zbudujStadion(s: StanGry | null, klub: Klub, o: OpcjeStadionu): 
   { const tk = new THREE.TextureLoader().load(KRZESLA_TEX); tk.wrapS = tk.wrapT = THREE.RepeatWrapping; tk.anisotropy = 4;
     const tb = new THREE.TextureLoader().load(BETON_TEX); tb.wrapS = tb.wrapT = THREE.RepeatWrapping;
     const tm = new THREE.TextureLoader().load(BLACHA_TEX); tm.wrapS = tm.wrapT = THREE.RepeatWrapping;
+    matTryb.userData.tekstury = [tk, tb, tm]; // tekstury z shadera (onBeforeCompile) — zwolnijScene zwalnia je razem z materiałem
     matTryb.onBeforeCompile = (sh) => {
       sh.uniforms.uKrz = { value: tk }; sh.uniforms.uBet = { value: tb }; sh.uniforms.uBla = { value: tm };
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vPosW; varying vec3 vNorW;")
@@ -668,7 +689,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
         let yMin = Infinity; for (let i = 0; i < n; i++) yMin = Math.min(yMin, baza[i * 3 + 1]);
         const rzad = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3 + 1] < yMin + 0.3).sort((a, b) => Math.abs(baza[a * 3 + 2]) - Math.abs(baza[b * 3 + 2])); // od środka trybuny
         const pp: number[] = [], ob: number[] = [], zajete: number[] = [];
-        for (const i of rzad) { const zz = baza[i * 3 + 2]; if (zajete.some((q) => Math.abs(q - zz) < 3.4) || ob.length >= 6) continue; zajete.push(zz); const kier = Math.sign(-baza[i * 3]) || 1; pp.push(baza[i * 3] + kier * 0.85, baza[i * 3 + 1] - 0.55, zz); ob.push(kier * Math.PI / 2); }
+        for (const i of rzad) { const zz = baza[i * 3 + 2]; if (zajete.some((q) => Math.abs(q - zz) < 3.4) || ob.length >= 6) continue; zajete.push(zz); const kier = Math.sign(-baza[i * 3]) || 1; pp.push(-kier * Math.max(Math.abs(baza[i * 3] + kier * 0.85), DL / 2 + PAS_ZA_BRAMKA + 0.05), baza[i * 3 + 1] - 0.55, zz); ob.push(kier * Math.PI / 2); }
         for (const rk of [rekwizytyKibicow({ pozycje: pf, kolory: [kol1, kol2], rodzaj: "drzewce", ziarno: Math.floor(r() * 1e6) }), ...(ob.length ? [rekwizytyKibicow({ pozycje: pp, obroty: ob, kolory: [kol1, kol2], rodzaj: "plot", ziarno: Math.floor(r() * 1e6) })] : [])]) {
           const im2 = rk.obiekt, nn = im2.count;
           if (ukryj) im2.onBeforeRender = (_r, _s, cam) => { im2.count = ukryj(cam) === 0 ? nn : 0; }; // trybuna przy kamerze schowana
@@ -778,7 +799,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     const m = new THREE.Mesh(g.zbuduj(), matTryb); m.castShadow = !o.lekka; grupa.add(m);
     const cv = canvas(32, 32), x = cv.getContext("2d")!; x.strokeStyle = "rgba(70,95,75,0.9)"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(0, 16); x.lineTo(16, 0); x.lineTo(32, 16); x.lineTo(16, 32); x.closePath(); x.stroke();
-    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
     const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(siatkaPos, 3)); sg.setAttribute("uv", new THREE.Float32BufferAttribute(siatkaUv, 2)); sg.computeVertexNormals();
     grupa.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, depthWrite: false })));
   }
@@ -859,6 +880,17 @@ export function teksturaNieba(pora: "dzien" | "wieczor" | "noc", mgla: boolean):
 /** Światło sceny: dzień (słońce z cieniem), wieczór (niskie złote słońce, długie cienie + reflektory) albo noc pod reflektorami. */
 export interface SwiatlaSceny { slonce: THREE.DirectionalLight; hemi: THREE.HemisphereLight; kontra?: THREE.DirectionalLight; spoty: THREE.SpotLight[]; gwiazdy?: THREE.Points }
 /** `opad`: przy śniegu/deszczu niebo zaciągnięte — słońce przygaszone, cień słaby i rozmyty (pokrywaSniegu.swiatloOpadu). */
+/** Kamera cienia słońca obejmuje całe boisko z pasem 6 m i postaciami do 3 m — liczone w układzie światła (nocą „słońce”
+ *  stoi prawie pionowo i obrócony prostokąt ±75 × ±55 m ucinał cień w narożnikach; audyt 3D). Tylko poszerza. */
+export function objmijCieniemBoisko(sl: THREE.DirectionalLight, zapas = 6): void {
+  const c = sl.shadow.camera as THREE.OrthographicCamera, k = new THREE.OrthographicCamera(), v = new THREE.Vector3();
+  k.position.copy(sl.position); k.lookAt(sl.target.position); k.updateMatrixWorld(true); const odw = k.matrixWorld.clone().invert();
+  for (const x of [-DL / 2 - zapas, DL / 2 + zapas]) for (const z of [-SZ / 2 - zapas, SZ / 2 + zapas]) for (const y of [0, 3]) {
+    v.set(x, y, z).applyMatrix4(odw); c.left = Math.min(c.left, v.x - 1); c.right = Math.max(c.right, v.x + 1); c.bottom = Math.min(c.bottom, v.y - 1); c.top = Math.max(c.top, v.y + 1);
+    c.near = Math.max(0.5, Math.min(c.near, -v.z - 20)); c.far = Math.max(c.far, -v.z + 20);
+  }
+  c.updateProjectionMatrix();
+}
 export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: boolean, wieczor = false, opad?: Opad): SwiatlaSceny {
   const so = swiatloOpadu(opad);
   const pora = noc ? "noc" : wieczor ? "wieczor" : "dzien";
@@ -871,6 +903,7 @@ export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: 
   hemi.intensity *= so.hemi; if (!noc) slonce.intensity *= so.slonce; if (opad === "snieg") hemi.groundColor.set(0x9aa0a8); slonce.shadow.intensity = so.cienMaks; slonce.shadow.radius = so.promienCienia;
   slonce.castShadow = true; slonce.shadow.mapSize.set(lekka ? 1024 : 2048, lekka ? 1024 : 2048);
   const c = slonce.shadow.camera as THREE.OrthographicCamera; c.left = -75; c.right = 75; c.top = 55; c.bottom = -55; c.near = 10; c.far = 260; slonce.shadow.bias = -0.0004;
+  objmijCieniemBoisko(slonce);
   scena.add(slonce);
   let kontra: THREE.DirectionalLight | undefined; const spoty: THREE.SpotLight[] = []; let gwiazdy: THREE.Points | undefined;
   if (wieczor) { kontra = new THREE.DirectionalLight(0x7f8cff, 0.35); kontra.position.set(-60, 40, -50); scena.add(kontra); }

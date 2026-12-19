@@ -13,6 +13,7 @@
 // rozgrywek i fair play. Kontekst meczu ustawia scena meczu: `ustawMeczReklam(mecz)` (domyślnie: mecz ligowy / zwykły dzień).
 // Wydajność: banery, tunel i ławki — wspólny atlas logo (1 tekstura) i jedna scalona siatka trójkątów (1 wywołanie rysowania).
 // Logo: logoSponsora (znak + krój z DNA nazwy, przezroczyste tło) — to samo, co na koszulkach, bandach i ekranie sponsorów.
+import { zZaLawkami, type StrefaLawek } from "./liniiBoiska";
 import * as THREE from "three";
 import type { Klub, StanGry } from "../../engine/types";
 import type { MeczOpis } from "../../engine/generatorNaszywek/typy";
@@ -173,8 +174,8 @@ export function dodajSponsorowStadionu(grupa: THREE.Group, s: StanGry | null, kl
     const lista = pb.lista.slice(0, pb.maxBanerow || 8), tla = ["#ffffff", "#f3e7c9", "#1e3d8f", "#2f6b35", "#c8102e"];
     const idx = lista.map((nz, j) => kom(nz, tla[(j * 3 + nz.length) % tla.length]));
     // mało banerów (klasa B/C) — tylko na barierce naprzeciw kamery głównej, po jednym; więcej — obie strony, co trzecie pole wolne
-    const ile = idx.length <= 3 ? idx.length : idx.length * 2;
-    zad.push((uv, q) => { let j = 0, n = 0; for (const z of [-SZ / 2 - 2.96, SZ / 2 + 2.96]) for (let x = -DL / 2 + 8 + (idx.length <= 3 ? 18 : 0); x <= DL / 2 - 8 && n < ile; x += idx.length <= 3 ? 21 : 13, j++) { if (idx.length > 3 && j % 3 === 2) continue; q.dodaj(new THREE.Vector3(x, 0.62, z), 3, 0.85, z > 0 ? Math.PI : 0, uv(idx[n % idx.length]), (j % 2 ? 0.03 : -0.02)); n++; } }); // twarzą do boiska
+    const ile = idx.length <= 3 ? idx.length : idx.length * 2, lawki = (grupa.userData.strefaLawek ?? []) as StrefaLawek[]; // barierka obchodzi ławki rezerwowych od tyłu
+    zad.push((uv, q) => { let j = 0, n = 0; for (const z of [-SZ / 2 - 2.96, SZ / 2 + 2.96]) for (let x = -DL / 2 + 8 + (idx.length <= 3 ? 18 : 0); x <= DL / 2 - 8 && n < ile; x += idx.length <= 3 ? 21 : 13, j++) { if (idx.length > 3 && j % 3 === 2) continue; q.dodaj(new THREE.Vector3(x, 0.62, z > 0 ? zZaLawkami(lawki, x, z + 0.04, 1.5) - 0.04 : z), 3, 0.85, z > 0 ? Math.PI : 0, uv(idx[n % idx.length]), (j % 2 ? 0.03 : -0.02)); n++; } }); // twarzą do boiska
   }
   if (komorki.length && zad.length) { const at = atlasLogo(komorki), q = new Kwadraty(); for (const f of zad) f(at.uv, q); const m = q.mesh(at.tex); if (m) { m.name = "reklamyAtlas"; g.add(m); } }
   if (!o.lekka) g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = true; });

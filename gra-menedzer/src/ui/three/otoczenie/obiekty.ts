@@ -86,7 +86,7 @@ function geoSlupa(sn: boolean): THREE.BufferGeometry {
 function swiatlo(): THREE.CanvasTexture {
   const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!; const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, "rgba(255,255,255,0.85)"); gr.addColorStop(0.45, "rgba(255,255,255,0.3)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c);
+  const t = new THREE.CanvasTexture(c); t.userData.maska = true; return t; // biel + alfa: maska jasności (dane), nie kolor
 }
 export function zbudujLampy(lampy: Lampa[], slupy: Slup[], przewody: Przewod[], ciemno: number, u: UniformyOtoczenia, lekka: boolean): THREE.Object3D[] {
   const wyn: THREE.Object3D[] = [], mat = materialBryl(u), m = new THREE.Matrix4(), q = new THREE.Quaternion(), osY = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), s1 = new THREE.Vector3(1, 1, 1);

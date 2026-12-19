@@ -17,9 +17,13 @@ export class Bryly {
   tri(a: V3, b: V3, d: V3, nrm: V3, k: THREE.Color, f: Wzor = BEZ, ua?: [number, number], ub?: [number, number], ud?: [number, number]) {
     const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2], e2x = d[0] - a[0], e2y = d[1] - a[1], e2z = d[2] - a[2];
     const cx = e1y * e2z - e1z * e2y, cy = e1z * e2x - e1x * e2z, cz = e1x * e2y - e1y * e2x;
+    // trójkąt o zerowym polu (zbiegające się wierzchołki dachów, płotów) pomijamy; normalna zawsze jednostkowa (audyt 3D:
+    // wywołania z normalną nieznormalizowaną dawały za jasne/za ciemne ściany w oświetleniu)
+    const pole2 = cx * cx + cy * cy + cz * cz; if (pole2 < 1e-12) return;
     if (cx * nrm[0] + cy * nrm[1] + cz * nrm[2] < 0) { [b, d] = [d, b]; [ub, ud] = [ud, ub]; }
+    const ln = Math.hypot(nrm[0], nrm[1], nrm[2]), nx = ln > 0 ? nrm[0] / ln : cx / Math.sqrt(pole2), ny = ln > 0 ? nrm[1] / ln : cy / Math.sqrt(pole2), nz = ln > 0 ? nrm[2] / ln : cz / Math.sqrt(pole2);
     this.p.push(...a, ...b, ...d);
-    for (let i = 0; i < 3; i++) { this.n.push(nrm[0], nrm[1], nrm[2]); this.c.push(k.r, k.g, k.b); this.f.push(f[0], f[1], f[2], f[3]); }
+    for (let i = 0; i < 3; i++) { this.n.push(nx, ny, nz); this.c.push(k.r, k.g, k.b); this.f.push(f[0], f[1], f[2], f[3]); }
     const z: [number, number] = [0, 0]; const A = ua ?? z, B = ub ?? z, D = ud ?? z; this.u.push(A[0], A[1], B[0], B[1], D[0], D[1]);
   }
   quad(a: V3, b: V3, c: V3, d: V3, k: THREE.Color, f: Wzor = BEZ, nrm?: V3, uv?: [number, number][]) {

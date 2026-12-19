@@ -1,0 +1,1 @@
+npx tsx scripts/audyt3d/tester.ts
