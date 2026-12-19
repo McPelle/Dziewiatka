@@ -44,9 +44,9 @@ const KOLORY_OCZU = ["#4b3424", "#5e4630", "#3c5f7d", "#5a7a5a", "#6d8aa8", "#2f
 /** 2.0.0 — edytor wyglądu: kolory tęczówki do wyboru (nazwy w ui/zawodnik/wygladSchemat.ts). */
 export const KOLORY_OCZU_EDYTOR = ["#4b3424", "#2f2a26", "#5e4630", "#6b5a2e", "#5a7a5a", "#7a8a6a", "#7b8790", "#3c5f7d", "#6d8aa8", "#8a6a2a"];
 /** 2.0.0 — edytor: kolory włosów (paleta gry + rude). */
-/** 2.1.12: „kasztanowe” (indeks 4) w edytorze to prawdziwy kasztan — ciemny brąz z rudym odcieniem; jasny brąz palety generatora
+/** 2.1.12: „kasztanowe” (indeks 4) w edytorze to prawdziwy kasztan — średni brąz z rudym odcieniem (#874a2a; ciemniejszy #5e301c zlewał się w skanerze twarzy z czarnymi/brązowymi i rudymi); jasny brąz palety generatora
  *  (#7c5a35) w podglądzie 3D wyglądał jak blond. Paleta generatora (KOLORY_WLOSOW) bez zmian — losowani zawodnicy wyglądają jak dotąd. */
-export const KOLOR_KASZTANOWY = "#5e301c";
+export const KOLOR_KASZTANOWY = "#874a2a";
 export const KOLORY_WLOSOW_EDYTOR = [...KOLORY_WLOSOW.slice(0, 4), KOLOR_KASZTANOWY, ...KOLORY_WLOSOW.slice(5), "#8c4020"];
 /** 2.0.0 — edytor: fryzury (kod malowany + karty włosów 3D). */
 export const FRYZURY_EDYTORA: { et: string; f: number; k: string | null; dl: number }[] = [
