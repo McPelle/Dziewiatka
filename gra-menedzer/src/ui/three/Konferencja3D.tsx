@@ -6,7 +6,7 @@
 // kamera tnie jak realizator: pytający zza ramienia trenera → zbliżenie trenera przy odpowiedzi → plan ogólny.
 // Reakcja sali na odpowiedź (morale/kibice/zarząd): uśmiech i potakiwanie albo szmer — dziennikarze odwracają się do siebie.
 import { postacOsoby } from "./osoby3d";
-import { opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
+import { opcjePostaciSztabu, opcjeSztabuSceny, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
@@ -135,11 +135,10 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     // trener na konferencji w ubiorze z ławki (garnitur/płaszcz/kurtka sztabu — generator ubioru, ui/ubiorSztabu3d.ts)
     const odz = { marka, herb: uriH, nazwa: klub.nazwa }; // 1.6.4: jak w Mecz3D — znak producenta, herb, nazwa klubu (garnitur/płaszcz bez oznaczeń)
     const ubT = (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "trener", "trener-moj"), odz); } catch { return null; } })();
-    const strT = strojSztabu({ kluby: { [klub.id]: klub }, sezon: 0 }, klub.id, "trener-moj", "trener").kit;
     const kitZ = zawodnik ? (zawodnik.poz === "BR" ? kity(klub).bramkarz[0] : kity(klub).pole[0]) : null;
     const trener = zawodnik && kitZ
       ? stworzPostac({ ...wyglad3D(zawodnik), twarz: true, koszulka: kitZ.baza, dodatek: kitZ.dodatek, wzor: kitZ.wzor === "pasy" ? "jednolity" : kitZ.wzor, spodenki: kitZ.dodatek, getry: kitZ.baza, nr: 0, seed: [...zawodnik.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true })
-      : stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", ...(ubT ? { koszulka: ubT.koszulka, dodatek: ubT.dodatek, spodenki: ubT.spodenki, getry: ubT.getry, buty: ubT.buty, dlugiRekaw: ubT.dlugiRekaw, odziez: ubT.odziez } : {}), model: true, cywil: true });
+      : stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", ...(ubT ?? opcjeSztabuSceny(null, klub, "trener", "trener-moj", { wnetrze: true, odziez: odz })), nr: 0, seed: 21, model: true, cywil: true }); // 2.1.12: zawsze ubiór sztabu (z butami)
     // obok trenera: rzecznik prasowy (koszula w barwach), kierownik drużyny (kurtka klubowa) albo prezes (szary garnitur)
     const ubK = plan.prowadzacy === "kierownik" ? (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "kierownik", "kierownik-moj"), odz); } catch { return null; } })() : null;
     const rzecznik = ubK ? stworzPostac({ rola: "sztab", osoba: `${plan.prowadzacy}:${klub.id}`, ...ubK, nr: 0, seed: 34, model: true, cywil: true })

@@ -140,7 +140,7 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
       cywilnaKurtka(); if (!u.kurtka && !u.dlugiRekaw) u.koszulka = wyb(SWETRY, id, "foto");
       u.spodnie = wyb(["#22252b", "#2d3b55", "#3b3e44", "#4a3f35"], id, "spF"); u.buty = wyb(["#16181c", "#3a2a1e", "#2b2f36"], id, "butyF");
       if (!w.amator && grupa !== "amatorska" && grupa !== "junior") { u.napis = napisFoto(grupa); u.napisKolor = "#ffd400"; u.wzor = "rekaw"; u.dodatek = u.koszulka; u.koszulka = "#2b2f36"; } // kamizelka MEDIA/PHOTO na ubraniu
-      u.akcesoria.push(w.amator || grupa === "amatorska" ? "telefon" : "aparat"); break;
+      u.akcesoria.push(w.amator || grupa === "amatorska" || grupa === "junior" ? "telefon" : "aparat"); break;
     case "dziennikarz": case "prowadzacy": case "rzecznik":
       if (rola === "prowadzacy" || h32(id + ":styl") % 3 === 0) garnitur();
       else { u.koszulka = wyb(SWETRY, id, "marynarka"); u.dodatek = wyb(KOSZULE, id, "koszula"); u.dlugiRekaw = true; u.wzor = "jednolity"; if (u.kurtka) u.koszulka = kurtkaCywila; }

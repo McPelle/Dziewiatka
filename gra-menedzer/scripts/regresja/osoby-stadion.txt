@@ -1,0 +1,1 @@
+npx tsx scripts/osoby-stadion/tester.ts
