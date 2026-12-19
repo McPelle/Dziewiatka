@@ -17,6 +17,8 @@ import { bieliznaWSkorze, ciecieLajkr } from "./three/bielizna3d";
 import { GLSL_WYPUKLOSC, zageszczonyGetr, geometriaOpasek, type PasOpaski } from "./three/opaski3d";
 import { zakresOchraniacza, pozycjeOpasek, nogiZawodnika, WYSOKOSC_GETRA } from "../engine/kompletMeczowy/getry";
 import { oznaczTSL } from "./three/renderer/zgodnosc";
+import { koszulkaPodWierzchem } from "./three/sprzet3d";
+import { uriLogo } from "./logoSponsora";
 import { teksturaNapisuMarki, PROMIEN_LYDKI_KOLANO, PROMIEN_LYDKI_KOSTKA, PROPORCJA_NAPISU_MARKI } from "./three/teksturaLogo";
 import { POGODY_360, type Getry360, type Pogoda360, type Rekaw360 } from "./stroj360/typy";
 import { kolorRekawaProjektu, type ProjektStroju } from "./three/wzorStroju";
@@ -46,8 +48,8 @@ export function strojUbioru(k: { baza: string; dodatek: string; wzor?: string; s
 
 /** Opcje modelu (stworzPostac / stworzModel) z opisu ubioru. Buty z kompletu meczowego (kolor z DNA, korki wg murawy); w ligach ZPN
  *  bez nazwisk (kompletMeczowy/nadruki) klucz `nazwisko: undefined` nadpisuje nazwisko w opcjach postaci (rozwinięcie po nazwisku). */
-export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; skarpety: string; skarpetyStyl: import("../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma: boolean; rekawiczki?: string; rekawiceBr?: { akcent?: string; dlon?: string; napis?: string }; rekawiceMarka?: string; buty?: string; butyAkcent?: string; korki?: import("./three/korki3d").RodzajKorkow; butyWzor?: import("./three/korki3d").WzorButa3d; nazwisko?: undefined } {
-  const o: ReturnType<typeof opcjeModeluUbioru> = { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, termoGolf: ub.termo ? ub.termo.kroj === "golf" : undefined, lajkry: (ub.spodnieBramkarza ?? ub.lajkry)?.kolor, skarpety: ub.skarpety.kolor, skarpetyStyl: ub.skarpety.styl, skarpetyTasma: ub.skarpety.tasma, rekawiczki: ub.rekawiczki?.kolor, rekawiceBr: ub.rekawiczki?.bramkarskie ? { akcent: ub.rekawiczki.akcent, dlon: ub.rekawiczki.dlon, napis: ub.rekawiczki.napis ?? undefined } : undefined, rekawiceMarka: ub.rekawiczki?.marka }; // łatka 1.4: getry cięte + skarpety antypoślizgowe
+export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; /** 2.1.11: marka termo i lajkr (producent strojów klubu) — małe logo w 3D */ termoMarka?: string; lajkry?: string; lajkryMarka?: string; skarpety: string; skarpetyStyl: import("../engine/kompletMeczowy/getry").StylSkarpet; skarpetyTasma: boolean; rekawiczki?: string; rekawiceBr?: { akcent?: string; dlon?: string; napis?: string }; rekawiceMarka?: string; buty?: string; butyAkcent?: string; korki?: import("./three/korki3d").RodzajKorkow; butyWzor?: import("./three/korki3d").WzorButa3d; nazwisko?: undefined } {
+  const o: ReturnType<typeof opcjeModeluUbioru> = { dlugiRekaw: ub.koszulka.rekaw === "dlugi", termo: ub.termo?.kolor, termoGolf: ub.termo ? ub.termo.kroj === "golf" : undefined, lajkry: (ub.spodnieBramkarza ?? ub.lajkry)?.kolor, termoMarka: ub.termo?.marka, lajkryMarka: (ub.spodnieBramkarza ?? ub.lajkry)?.marka, skarpety: ub.skarpety.kolor, skarpetyStyl: ub.skarpety.styl, skarpetyTasma: ub.skarpety.tasma, rekawiczki: ub.rekawiczki?.kolor, rekawiceBr: ub.rekawiczki?.bramkarskie ? { akcent: ub.rekawiczki.akcent, dlon: ub.rekawiczki.dlon, napis: ub.rekawiczki.napis ?? undefined } : undefined, rekawiceMarka: ub.rekawiczki?.marka }; // łatka 1.4: getry cięte + skarpety antypoślizgowe
   if (ub.nogi) { o.buty = ub.nogi.buty.kolor; o.butyAkcent = ub.nogi.buty.akcent; o.korki = ub.nogi.buty.korki; o.butyWzor = ub.nogi.buty.wzor; } // korki3d: akcent cholewki i kołki wg murawy
   if (ub.nadruki && !ub.nadruki.nazwiska) o.nazwisko = undefined;
   return o;
@@ -66,12 +68,12 @@ export function opcjeSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbior
     // P2: para przypisana do OSOBY sędziego (trwałe DNA z kolegium), nie do meczu — ten sam sędzia zawsze w tych samych butach,
     // a dwóch sędziów nigdy w identycznych (rejestr globalny „sedzia”)
     const b = butySedziego({ id: o.dna != null ? `sedzia-dna-${o.dna}` : o.id, dna: o.dna });
-    return { dlugiRekaw: dlugi, termo: dlugi ? undefined : ub.termo?.kolor, termoGolf: !dlugi && ub.termo?.kroj === "golf", lajkry: ub.lajkry?.kolor, lajkryDlugie: !!ub.lajkry, skarpetyStyl: "klasyczne", skarpetyTasma: false,
+    return { dlugiRekaw: dlugi, termo: dlugi ? undefined : ub.termo?.kolor, termoGolf: !dlugi && ub.termo?.kroj === "golf", lajkry: ub.lajkry?.kolor, lajkryDlugie: !!ub.lajkry, termoMarka: !dlugi && ub.termo ? kit.producent ?? ub.termo.marka : undefined, lajkryMarka: ub.lajkry ? kit.producent ?? ub.lajkry.marka : undefined, /* 2.1.11: marka partnera technicznego kolegium */ skarpetyStyl: "klasyczne", skarpetyTasma: false,
       rekawiczki: ub.rekawiczki ? kolorKontrastowy([], [ub.koszulka.kolorRekawa, ub.termo?.kolor ?? ""]) : undefined, rekawiceMarka: ub.rekawiczki ? kit.producent ?? ub.rekawiczki.marka : undefined, // czarne, a przy czarnym rękawie — białe
       buty: b.kolor, butyAkcent: b.akcent, butyWzor: b.wzor };
   } catch { return { dlugiRekaw: !!kit.dlugiRekaw, skarpetyStyl: "klasyczne", skarpetyTasma: false }; }
 }
-export interface OpcjeSedziego { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; lajkryDlugie?: boolean; skarpetyStyl: "klasyczne"; skarpetyTasma: false; rekawiczki?: string; rekawiceMarka?: string; buty?: string; butyAkcent?: string; butyWzor?: import("../engine/generatorKorkow").WzorButa3d }
+export interface OpcjeSedziego { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; lajkryDlugie?: boolean; termoMarka?: string; lajkryMarka?: string; skarpetyStyl: "klasyczne"; skarpetyTasma: false; rekawiczki?: string; rekawiceMarka?: string; buty?: string; butyAkcent?: string; butyWzor?: import("../engine/generatorKorkow").WzorButa3d }
 
 /** Ubiór do podglądu: generator ubioru (nawyk zawodnika z DNA + temperatura wybranej pogody) i ręczne nadpisania z chipów.
  *  Twarde zasady (IFAB 4, UEFA 42): termo w kolorze rękawa i NIGDY pod długim rękawem, lajkry w kolorze spodenek, taśma i skarpeta
@@ -129,9 +131,10 @@ function materialWierzchu(w: Wierzch, lekka: boolean): THREE.Material {
 }
 const CZESCI_WIERZCHU = new Set(["Koszulka", "Przedramie", "Spodenki", "Lajkry"]);
 /** Zakłada wierzch (ławka: kurtka/parka/bluza/bezrękawnik; rozgrzewka: znacznik). null = bez wierzchu (zdejmuje). */
-export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = false) {
+export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = false, herb?: string) {
   if (!rig) return;
   if (!w) { zdejmijWierzch(rig); return; }
+  usunZnakiWierzchu(rig);
   const mat = materialWierzchu(w, lekka);
   // 1.6.3: znacznik na bluzie/kurtce (chłód) — tułów w kolorze znacznika, rękawy w kolorze warstwy pod spodem
   const matRek = w.pod ? materialWierzchu({ ...w, rodzaj: w.pod.rodzaj, kolor: w.pod.kolor, pod: null }, lekka) : mat;
@@ -142,11 +145,48 @@ export function nalozWierzch(rig: Rig | undefined, w: Wierzch | null, lekka = fa
     sm.material = zakryj ? (cz === "Przedramie" ? matRek : mat) : orig;
   });
   const gps = rig.korzen.getObjectByName("modulGps"); if (gps) gps.visible = false; // 1.19 C: moduł GPS pod kurtką niewidoczny
+  koszulkaPodWierzchem(rig, true); // 2.1.11: kurtka / znacznik na spodenkach, nie wpuszczone w spodenki jak koszulka meczowa
+  znakiWierzchu(rig, w, herb);
+}
+/** 2.11.1: miejsca znaków na wierzchu (pierś, siatka „Koszulka”, metry) — wspólne z odzieżą sztabu (pilkarzModel: logo −0,09, herb 0,09). */
+export const ZNAKI_WIERZCHU = { logo: { x: -0.09, y: 1.44, rozmiar: 0.05 }, herb: { x: 0.09, y: 1.44, rozmiar: 0.065 } } as const;
+/** Które znaki nosi wierzch (czyste — test sekcji 56): znak producenta ZAWSZE (kurtka, parka, bluza, bezrękawnik, znacznik), herb
+ *  na odzieży klubowej (w.herb), na znaczniku — tylko logo (znacznik rozgrzewkowy bez herbu, jak w rzeczywistości). */
+export function planZnakowWierzchu(w: Wierzch, herb?: string): { logo: string | null; herb: string | null } {
+  return { logo: w.marka ?? null, herb: w.rodzaj !== "znacznik" && w.herb && herb ? herb : null };
+}
+function usunZnakiWierzchu(rig: Rig) {
+  const zn: THREE.Object3D[] = []; rig.korzen.traverse((o) => { if (o.userData?.znakWierzchu) zn.push(o); });
+  for (const o of zn) { o.removeFromParent(); const m = o as THREE.Mesh; m.geometry?.dispose(); const mt = m.material as THREE.MeshBasicMaterial; mt?.map?.dispose(); mt?.dispose(); }
+}
+/** 2.11.1: znak producenta i herb klubu na wierzchu rezerwowego (ta sama technika co odzież sztabu: płaska naszywka bez tła, kolor
+ *  kontrastowy do tkaniny). Pozycja liczona w układzie kości z macierzy wiązania (boneInverses) — działa też na siedzącym modelu. */
+function znakiWierzchu(rig: Rig, w: Wierzch, herb?: string) {
+  if (typeof document === "undefined" || typeof Image === "undefined") return;
+  const plan = planZnakowWierzchu(w, herb); if (!plan.logo && !plan.herb) return;
+  let kosz: THREE.SkinnedMesh | undefined; rig.korzen.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!kosz && m.isSkinnedMesh && m.userData?.czesc === "Koszulka") kosz = m; });
+  if (!kosz) return;
+  const sk = kosz.skeleton, bi = sk.bones.findIndex((b) => b.name === "spine_03") >= 0 ? sk.bones.findIndex((b) => b.name === "spine_03") : sk.bones.findIndex((b) => b.name === "spine_02");
+  if (bi < 0) return;
+  const kosc = sk.bones[bi], pos = ((kosz.geometry.userData?.zrodloP21 as THREE.BufferGeometry | undefined) ?? kosz.geometry).getAttribute("position");
+  const zPiersi = (x: number, y: number, r: number) => { let z = -1; for (let i = 0; i < pos.count; i++) { if (Math.abs(pos.getX(i) - x) <= r / 2 + 0.01 && Math.abs(pos.getY(i) - y) <= r / 2 + 0.01) z = Math.max(z, pos.getZ(i)); } return z > 0.05 && z < 0.3 ? z + 0.004 : 0.15; };
+  const jasna = (() => { const h = w.kolor.replace("#", ""); const v = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16); return (0.299 * (v >> 16 & 255) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) / 255 > 0.55; })();
+  const znak = (uri: string, m: { x: number; y: number; rozmiar: number }) => {
+    const c = document.createElement("canvas"); c.width = c.height = 128; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const im = new Image(); im.onload = () => { const k = Math.min(120 / (im.width || 120), 120 / (im.height || 120)), a = (im.width || 120) * k, b = (im.height || 120) * k; c.getContext("2d")!.drawImage(im, 64 - a / 2, 64 - b / 2, a, b); t.needsUpdate = true; }; im.src = uri;
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(m.rozmiar, m.rozmiar), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+    const M = new THREE.Matrix4().makeTranslation(m.x, m.y, zPiersi(m.x, m.y, m.rozmiar)).premultiply(kosz!.bindMatrix).premultiply(sk.boneInverses[bi]);
+    M.decompose(pl.position, pl.quaternion, pl.scale); pl.userData.znakWierzchu = true; pl.name = "znakWierzchu"; pl.frustumCulled = false; kosc.add(pl);
+  };
+  if (plan.logo) znak(uriLogo(plan.logo, { uklad: "znak", mono: jasna ? "#111111" : "#ffffff", sprzet: true }), ZNAKI_WIERZCHU.logo);
+  if (plan.herb) znak(plan.herb, ZNAKI_WIERZCHU.herb);
 }
 /** Zdejmuje wierzch (wejście na boisko: rezerwowy zdejmuje kurtkę albo znacznik). */
 export function zdejmijWierzch(rig: Rig | undefined) {
+  if (rig) usunZnakiWierzchu(rig);
   rig?.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (sm.isMesh && sm.userData.matOrig) { sm.material = sm.userData.matOrig as THREE.Material; delete sm.userData.matOrig; } });
   const gps = rig?.korzen.getObjectByName("modulGps"); if (gps) gps.visible = true;
+  if (rig) koszulkaPodWierzchem(rig, false);
 }
 
 // ——— getry kompletu meczowego (kompletMeczowy/getry.ts): nad kolano, zrolowane z nagolennikiem, taśma ———

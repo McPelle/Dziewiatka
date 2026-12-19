@@ -107,7 +107,7 @@ export function planOtoczeniaMeczu(w: WejscieOtoczenia): PlanOtoczenia {
     : { ile: 1, odMin: 58 + (h % 10), miejsce: "przyLawce", trener: false };
 
   const tablicaZmian = w.op?.tablicaZmian ?? (w.op?.techniczny ? "elektroniczna" : grupa === "amatorska" ? "brak" : "reczna");
-  const lawka = { kurtkiWlasne: grupa === "amatorska", progKurtki: grupa === "amatorska" ? 16 : grupa === "regionalna" ? 12 : 10 };
+  const lawka = { kurtkiWlasne: false /* 2.11.1: zasada 1:1 — zawsze odzież klubowa */, progKurtki: grupa === "amatorska" ? 16 : grupa === "regionalna" ? 12 : 10 };
 
   // ——— trybuny ———
   const rodzajT = w.op?.trybuny.rodzaj ?? (w.pojemnosc >= 8000 ? "stadion" : w.pojemnosc >= 1000 ? "trybuna_glowna" : w.pojemnosc >= 200 ? "lawki" : "brak");

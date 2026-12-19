@@ -80,6 +80,16 @@ export const ODSTEP_NOGAWKI = 0.004; // 2.1.11: dłuższa nogawka sięga węższ
 /** Odstawanie brzegu krótkiego rękawa koszulki od ramienia/termo (m) — termo przylega, rękaw lekko odstaje. */
 export const ODSTEP_REKAWA = 0.003;
 
+/** 2.1.11 (przegląd strojów — „lamówka w kawałkach” na rękawie): brzeg krótkiego rękawa (t na osi ramienia, m) w funkcji kąta a
+ *  wokół osi — szereg Fouriera (6 harmonicznych) dopasowany do PRAWDZIWEGO brzegu siatki „Koszulka” (krawędzie brzegowe,
+ *  błąd ≤ 1 mm), przesunięty 1–2,7 mm ZA koniec siatki. Dawny wzór −0,203 + 0,045·cos(a − 0,785) mijał się z siatką o −19…+24 mm:
+ *  tam, gdzie siatka kończyła się wcześniej, 8,5-mm lamówka nie miała na czym się narysować (mankiet w kawałkach), a tam, gdzie
+ *  sięgała dalej, shader ucinał rękaw przed jego końcem. Teraz nic nie jest ucinane (cięcie poza siatką), a lamówka 6–7,5 mm
+ *  i nitka obszycia idą równo dookoła rękawa, przy samym brzegu siatki (styk z przedramieniem bez szpary). */
+export const BRZEG_REKAWA = [-0.197226, 0.019526, 0.023752, -0.002331, 0.014675, -0.002325, 0.002426, 0.000038, 0.000647, -0.000074, -0.000247, 0.000596, -0.000362] as const;
+/** Brzeg krótkiego rękawa (t, m) dla kąta a — bliźniak GLSL `bzBrzeg`. */
+export function brzegRekawa(a: number): number { let t = BRZEG_REKAWA[0]; for (let h = 1; h <= 6; h++) t += BRZEG_REKAWA[2 * h - 1] * Math.cos(h * a) + BRZEG_REKAWA[2 * h] * Math.sin(h * a); return t; }
+const GLSL_BRZEG_REKAWA = `float bzBrzeg(float a) { return ${BRZEG_REKAWA[0].toFixed(6)}${[1, 2, 3, 4, 5, 6].map((h) => ` + ${BRZEG_REKAWA[2 * h - 1].toFixed(6)} * cos(${h}.0 * a) + ${BRZEG_REKAWA[2 * h].toFixed(6)} * sin(${h}.0 * a)`).join("")}; }`;
 /** Wspólny GLSL: współrzędne ramienia (t wzdłuż osi, r od osi, kąt a) i gładki brzeg rękawa. */
 const GLSL_RAMIE = strzez("BZ_RAMIE", /* glsl */ `
 float bzRamie(vec3 q, out float r, out float a) {
@@ -88,7 +98,7 @@ float bzRamie(vec3 q, out float r, out float a) {
   float x1 = dot(d, vec3(0.404, 0.824, 0.398)), x2 = dot(d, vec3(-0.702, 0.0, 0.713));
   r = length(vec2(x1, x2)); a = atan(x2, x1); return t;
 }
-float bzBrzeg(float a) { return -0.203 + 0.045 * cos(a - 0.785); }
+${GLSL_BRZEG_REKAWA}
 // 1.6.3: domknięcie nadgarstka. Siatki „Przedramie” i „Dlonie” stykają się postrzępionym szwem (t od 0,193 do 0,249 — te same
 // wierzchołki po obu stronach). Wierzchołki pasa szwu (blisko osi) zsunięte wzdłuż osi ramienia na płaszczyznę t = 0,193:
 // szew staje się równym pierścieniem — termo, rękawica i dłoń kończą/zaczynają się w tym samym miejscu, bez „zębów”.
@@ -272,17 +282,26 @@ export function materialRekawic(r: RekawiceModelu, lekka: boolean): THREE.Materi
 }
 
 /** TERMO na przedramieniu: matowa dzianina, cień pod brzegiem rękawa, szew, prążkowany mankiet. */
-export function materialTermo(kolor: string, lekka: boolean): THREE.Material {
+/** 2.1.11: małe logo marki (producent strojów klubu) bez tła, w kolorze kontrastowym do dzianiny — jak znak na rękawicach (teksturaLogo).
+ *  Termo: na grzbiecie przedramienia tuż nad ściągaczem mankietu (t 0,135–0,159 na osi ramienia; ściągacz od 0,17, tejp nadgarstka
+ *  przy 0,19 — bez kolizji; naszywki ligi są na rękawie koszulki, t < −0,15). Lajkry: na zewnętrznej stronie lewego uda, 1–3,2 cm pod
+ *  brzegiem nogawki spodenek — tylko długie lajkry i spodnie bramkarza (krótkie kończą się z brzegiem, więc logo byłoby pod spodenkami). */
+export const LOGO_BIELIZNY = { termo: { od: 0.135, rozmiar: 0.024 }, lajkry: { podBrzegiem: 0.01, rozmiar: 0.022 } } as const;
+const kontrastLogo = (kolor: string) => { const c = new THREE.Color(kolor); return new THREE.Color(c.r * 0.3 + c.g * 0.59 + c.b * 0.11 > 0.5 ? "#141414" : "#f4f4f4"); };
+export function materialTermo(kolor: string, lekka: boolean, marka?: string): THREE.Material {
   const M = lekka ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial;
   const m = new M({ color: kolor }) as THREE.MeshStandardMaterial;
   if ("roughness" in m) { m.roughness = 0.94; m.metalness = 0; }
   m.userData.termo = true;
+  const uTmL = { value: teksturaLogo(marka) }, uTmLK = { value: kontrastLogo(kolor) }, uTmLN = { value: marka ? 1 : 0 };
+  m.userData.termoMarka = marka;
   m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uTmL, uTmLK, uTmLN });
     // 1.6.3: mankiet termo kończy się równo (TERMO_KONIEC); wcześniej z-fighting z postrzępionym brzegiem siatki dłoni = „zęby”;
     // od t 0,17 termo 1,5 mm grubsze — przykrywa początek dłoni bez migotania
     vert(sh, "vBzP", `\nif (abs(position.x) > 0.2) { transformed = bzNadgarstek(transformed); vBzP = transformed; float rr, aa; float tt = bzRamie(position, rr, aa); transformed += objectNormal * 0.0015 * smoothstep(0.15, 0.17, tt); }`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\n${GLSL_RAMIE}`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP;\n${GLSL_RAMIE}`)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; uniform sampler2D uTmL; uniform vec3 uTmLK; uniform float uTmLN;\n${GLSL_RAMIE}`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 {
   float rr, aa; float tt = bzRamie(vBzP, rr, aa); float d = tt - bzBrzeg(aa);
@@ -294,6 +313,10 @@ export function materialTermo(kolor: string, lekka: boolean): THREE.Material {
   float mk = smoothstep(0.17, 0.173, tt); // mankiet ściągaczowy przy nadgarstku (2,4 cm): prążki co 2,5 mm, szew na górze, zawinięty brzeg
   diffuseColor.rgb *= 1.0 - mk * (0.05 + 0.07 * (0.5 + 0.5 * sin(aa * rr * 2513.0))) - 0.18 * smoothstep(0.167, 0.17, tt) * (1.0 - mk);
   diffuseColor.rgb *= mix(1.0, 0.8, smoothstep(${TERMO_KONIEC} - 0.0015, ${TERMO_KONIEC}, tt));
+  if (uTmLN > 0.5) { // 2.1.11: logo producenta na grzbiecie przedramienia nad mankietem
+    float da = atan(sin(aa + 1.049), cos(aa + 1.049)); vec2 uvT = vec2(0.5 + sign(vBzP.x) * da * rr / ${LOGO_BIELIZNY.termo.rozmiar}, (tt - ${LOGO_BIELIZNY.termo.od}) / ${LOGO_BIELIZNY.termo.rozmiar});
+    diffuseColor.rgb = mix(diffuseColor.rgb, uTmLK, texture2D(uTmL, vec2(uvT.x, 1.0 - uvT.y)).a * step(0.0, uvT.x) * step(uvT.x, 1.0) * step(0.0, uvT.y) * step(uvT.y, 1.0));
+  }
 }`);
   };
   m.customProgramCacheKey = () => `termoRamie5${lekka ? "L" : ""}`;
@@ -333,23 +356,29 @@ const GLSL_LAJKRY = (y: string, x: string, z: string) => `
 `;
 
 /** Uniformy bielizny w materiale skóry (siatka „Skora”: uda, szyja). Te same nazwy co dawne lajkryWSkorze (ubior3d). */
-export type UniformyBielizny = { uLajk: U<THREE.Color>; uCut: U<number>; uGetK: U<THREE.Color>; uGetOd: U<number>; uGetDo: U<number>; uTermo: U<THREE.Color>; uTermoTyp: U<number> };
+export type UniformyBielizny = { uLajk: U<THREE.Color>; uCut: U<number>; /** 2.1.11: logo marki lajkr */ uLjL: U<THREE.Texture>; uLjLK: U<THREE.Color>; uLjLN: U<number>; uGetK: U<THREE.Color>; uGetOd: U<number>; uGetDo: U<number>; uTermo: U<THREE.Color>; uTermoTyp: U<number> };
 /** Shader bielizny na skórze: lajkry (od nogawki do cięcia), getry nad kolano, termo przy szyi (okrągły dekolt / golf). Łańcuch
  *  onBeforeCompile (skóra jednolita, twarz zostają), jeden program dla wszystkich postaci. */
 export function bieliznaWSkorze(mat: THREE.Material): UniformyBielizny {
   const ud = mat.userData as { lajkryU?: UniformyBielizny };
   if (ud.lajkryU) return ud.lajkryU;
-  const U: UniformyBielizny = { uLajk: { value: new THREE.Color() }, uCut: { value: -1 }, uGetK: { value: new THREE.Color() }, uGetOd: { value: 9 }, uGetDo: { value: 9 }, uTermo: { value: new THREE.Color() }, uTermoTyp: { value: 0 } };
+  const U: UniformyBielizny = { uLajk: { value: new THREE.Color() }, uCut: { value: -1 }, uLjL: { value: teksturaLogo(undefined) }, uLjLK: { value: new THREE.Color() }, uLjLN: { value: 0 }, uGetK: { value: new THREE.Color() }, uGetOd: { value: 9 }, uGetDo: { value: 9 }, uTermo: { value: new THREE.Color() }, uTermoTyp: { value: 0 } };
   lancuch(mat, "bielizna2", (sh) => {
     Object.assign(sh.uniforms, U);
     // golf: kołnierz odsunięty od szyi o 3 mm (grubość dzianiny), przy górnym brzegu wraca do skóry — bez przenikania przez brodę
     vert(sh, "vBzK", `\nif (uTermoTyp > 1.5 && position.y > 1.57 && abs(position.x) < 0.12 && bzRSzyi(position) < 0.075) { float gt = bzGoraTermo(position, uTermoTyp); transformed += objectNormal * 0.003 * smoothstep(1.57, 1.6, position.y) * (1.0 - smoothstep(gt - 0.008, gt, position.y)); }`);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uTermoTyp;\n${GLSL_SZYJA}`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzK;\nuniform vec3 uLajk; uniform float uCut; uniform vec3 uGetK; uniform float uGetOd; uniform float uGetDo; uniform vec3 uTermo; uniform float uTermoTyp;\n${GLSL_SZYJA}${GLSL_BRZEG_NOG}`)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzK;\nuniform vec3 uLajk; uniform float uCut; uniform sampler2D uLjL; uniform vec3 uLjLK; uniform float uLjLN; uniform vec3 uGetK; uniform float uGetOd; uniform float uGetDo; uniform vec3 uTermo; uniform float uTermoTyp;\n${GLSL_SZYJA}${GLSL_BRZEG_NOG}`)
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 float bzR = -1.0;
 float bzC = bzCiecie(uCut, vBzK);
-if (uCut > -0.5 && vBzK.y < 0.8 && vBzK.y > bzC) {${GLSL_LAJKRY("vBzK.y", "vBzK.x", "vBzK.z")}}
+if (uCut > -0.5 && vBzK.y < 0.8 && vBzK.y > bzC) {${GLSL_LAJKRY("vBzK.y", "vBzK.x", "vBzK.z")}
+  if (uLjLN > 0.5 && vBzK.x > 0.0 && bzC < 0.5) { // 2.1.11: logo producenta na lewym udzie, pod brzegiem nogawki (tylko długie lajkry)
+    float hB = bzBrzegNog(vBzK) - ${LOGO_BIELIZNY.lajkry.podBrzegiem}; float katL = atan(vBzK.z - 0.035, vBzK.x - 0.135);
+    vec2 uvL = vec2(0.5 + katL * 0.075 / ${LOGO_BIELIZNY.lajkry.rozmiar}, (vBzK.y - (hB - ${LOGO_BIELIZNY.lajkry.rozmiar})) / ${LOGO_BIELIZNY.lajkry.rozmiar});
+    diffuseColor.rgb = mix(diffuseColor.rgb, uLjLK, texture2D(uLjL, vec2(uvL.x, 1.0 - uvL.y)).a * step(0.0, uvL.x) * step(uvL.x, 1.0) * step(0.0, uvL.y) * step(uvL.y, 1.0));
+  }
+}
 if (vBzK.y > uGetOd && vBzK.y < uGetDo) diffuseColor.rgb = uGetK * (1.0 - 0.16 * smoothstep(uGetDo - 0.017, uGetDo - 0.015, vBzK.y)); // 2.1.11: ściągacz getra (1,5 cm) przy górnej krawędzi
 if (uTermoTyp > 0.5 && abs(vBzK.x) < 0.2 && vBzK.y > 1.3) {
   float gt = bzGoraTermo(vBzK, uTermoTyp);
@@ -372,7 +401,7 @@ if (uTermoTyp > 0.5 && abs(vBzK.x) < 0.2 && vBzK.y > 1.3) {
 }
 
 /** Ustawienia bielizny postaci zapisane przez stworzModel (g.userData.bielizna) — nakładane na skórę po twarzy (stworzPostac). */
-export interface BieliznaPostaci { lajkry?: string; ciecie: number; termo?: string; termoTyp: number; /** 1.19 C: rękawiczki/rękawice bez termo — szew nadgarstka też domknięty (skóra przedramienia nie wchodzi „zębami” w mankiet) */ rekawice?: boolean }
+export interface BieliznaPostaci { lajkry?: string; /** 2.1.11: marka lajkr (logo na udzie) */ lajkryMarka?: string; ciecie: number; termo?: string; termoTyp: number; /** 1.19 C: rękawiczki/rękawice bez termo — szew nadgarstka też domknięty (skóra przedramienia nie wchodzi „zębami” w mankiet) */ rekawice?: boolean }
 /** 1.6.3: domknięcie szwu nadgarstka na skórze (siatki „Dlonie”/„Przedramie” w kolorze skóry) — przy termo i rękawicach. */
 export function domknijNadgarstek(mat: THREE.Material) {
   if (mat.userData.nadgarstek || mat.userData.termo || mat.userData.rekawice) return; mat.userData.nadgarstek = true;
@@ -396,7 +425,7 @@ export function nalozBieliznePostaci(korzen: THREE.Object3D) {
     if (!sm.isMesh || sm.userData.czesc !== "Skora") return;
     if (!b.lajkry && !b.termo) return;
     const U = bieliznaWSkorze(sm.material as THREE.Material);
-    if (b.lajkry) { U.uLajk.value.set(b.lajkry); U.uCut.value = b.ciecie; }
+    if (b.lajkry) { U.uLajk.value.set(b.lajkry); U.uCut.value = b.ciecie; U.uLjLN.value = b.lajkryMarka ? 1 : 0; if (b.lajkryMarka) { U.uLjL.value = teksturaLogo(b.lajkryMarka); U.uLjLK.value.copy(kontrastLogo(b.lajkry)); } }
     if (b.termo) { U.uTermo.value.set(b.termo); U.uTermoTyp.value = b.termoTyp; }
   });
 }

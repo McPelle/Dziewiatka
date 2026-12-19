@@ -53,7 +53,7 @@ export interface StrojUbioru {
 export interface OsobaUbioru { id: string; wiek?: number; dna?: number; nazwisko?: string; /** 1.6.3: imię i numer — personalizacja rzepu rękawic bramkarskich */ imie?: string; numer?: number; /** wzrost (cm) — rozmiar ochraniaczy; brak = typowy dla wieku z DNA */ wzrost?: number; /** kraj pochodzenia (kod jak w danych gry: POL, ESP, BRA…) — przyzwyczajenie do klimatu */ kraj?: string }
 
 export type RodzajWierzchu = "parka" | "kurtka" | "przeciwdeszczowa" | "bluza" | "bezrekawnik" | "znacznik";
-export interface Wierzch { /** 1.6.3: warstwa pod znacznikiem (znacznik zawsze na wierzchu — w chłodzie na bluzie/kurtce, nie zamiast nich) */ pod?: { rodzaj: "bluza" | "kurtka" | "przeciwdeszczowa"; kolor: string } | null; /** 1.6.3: marka odzieży (producent z umowy klubu; niższe ligi — część z dawnych kolekcji) */ marka?: string; /** starsza kolekcja (poprzedni producent) */ starsza?: boolean; rodzaj: RodzajWierzchu; kolor: string; /** kolor wykończenia (zamek, lamówka, kaptur) */ dodatek: string; herb: boolean; /** długość: do pół uda (parka do kolan) */ dlugi: boolean; rekaw: "dlugi" | "brak" }
+export interface Wierzch { /** 1.6.3: warstwa pod znacznikiem (znacznik zawsze na wierzchu — w chłodzie na bluzie/kurtce, nie zamiast nich) */ pod?: { rodzaj: "bluza" | "kurtka" | "przeciwdeszczowa"; kolor: string } | null; /** 1.6.3 / 2.11.1: marka odzieży — zawsze aktualny producent z umowy klubu */ marka?: string; rodzaj: RodzajWierzchu; kolor: string; /** kolor wykończenia (zamek, lamówka, kaptur) */ dodatek: string; herb: boolean; /** długość: do pół uda (parka do kolan) */ dlugi: boolean; rekaw: "dlugi" | "brak" }
 export type DlugoscLajkr = "krotkie" | "udo" | "kolano" | "lydka"; // „kolano” i „łydka” (zapisy) = pełne legginsy do kostki pod skarpetą (1.6.3)
 export interface Ubior {
   rola: RolaUbioru;
@@ -64,7 +64,7 @@ export interface Ubior {
   /** P21: własna opaska na ramię (kreator): czarna albo w barwach klubu; w rozgrywkach UEFA — brak (czysty strój) */ opaskaRamie: "czarna" | "barwy" | null;
   /** kroj: okrągły dekolt (wystaje kilka mm nad kołnierzem) albo golf (wysoki kołnierz pod szyją) — łatka 1.6.2 */ termo: { kolor: string; kroj?: KrojTermo; /** 1.6.3: producent z umowy klubu */ marka?: string } | null;
   lajkry: { kolor: string; dlugosc: DlugoscLajkr; /** 1.6.3: producent z umowy klubu */ marka?: string } | null;
-  spodnieBramkarza: { kolor: string } | null;
+  spodnieBramkarza: { kolor: string; /** 2.1.11: producent z umowy klubu (jak termo i lajkry) */ marka?: string } | null;
   rekawiczki: { kolor: string; bramkarskie: boolean; /** 1.6.3: pasek mankietu */ akcent?: string; /** lateks wnętrza dłoni */ dlon?: string; /** napis na rzepie (personalizacja z DNA; null — tylko logo marki) */ napis?: string | null; /** 1.6.3: marka (znak zawsze na rękawicy) */ marka?: string;
     /** 1.6.3: model z linii marki, wzór silikonowego chwytu (0–7), kolor chwytu, odcisk pary */ model?: string; chwyt?: number; kolorChwytu?: string; odcisk?: string } | null;
   /** czapka z daszkiem bramkarza w razącym słońcu (IFAB Prawo 4.4: bramkarz może nosić czapkę; miękka, bez twardych elementów);
@@ -195,15 +195,13 @@ export function kolorZnacznika(st: StrojUbioru, w: Pick<WarunkiUbioru, "organiza
  *  rozgrzewkowe — bez znaczników). Znacznik nie jest „letni”: obowiązuje cały rok, a w chłodzie zakłada się go NA bluzę/kurtkę.
  *  • UEFA/FIFA (Equipment Regulations art. 47) i rozgrywki PZPN szczebla centralnego (Ekstraklasa–III liga, regulaminy rozgrywek):
  *    zawsze — kolor inny niż obu drużyn, bramkarzy i sędziów (znacznikMeczu);
- *  • ZPN (IV liga i niżej): regulaminy zwykle wymagają „znaczników odróżniających”, ale w praktyce część klubów ich nie ma —
- *    wtedy rozgrzewka w bluzie/kurtce treningowej; udział maleje ze szczeblem (stały dla klubu: ma komplet albo nie);
- *  • sparing: zwykle tak (sędzia prosi), część klubów rozgrzewa się w bluzach. */
+ *  • ZPN (IV liga i niżej) i sparingi: regulaminy wymagają „znaczników odróżniających” — 2.11.1: każdy klub ma komplet (zasada 1:1). */
 export interface ZasadaZnacznika { znacznik: boolean; pod: Wierzch["pod"]; powod: string }
 export function zasadaZnacznika(w: Pick<WarunkiUbioru, "temp" | "opad" | "organizator" | "poziom">, kluczKlubu: string, kolorPod = "#2b2f36"): ZasadaZnacznika {
   const org = w.organizator, poz = w.poziom ?? (org === "ZPN" ? 6 : 1);
   const centralne = org === "UEFA" || org === "FIFA" || (org === "PZPN" && poz <= 4);
-  const udzial = centralne ? 1 : org === "towarzyski" ? 0.75 : poz <= 5 ? 0.92 : poz === 6 ? 0.8 : poz === 7 ? 0.65 : 0.5;
-  const ma = udzial >= 1 || (h32(`znaczniki|${kluczKlubu}`) % 10000) / 10000 < udzial;
+  // 2.11.1 (zasada 1:1): KAŻDY klub (Ekstraklasa…klasa C, sparing) ma komplet znaczników w marce producenta — bez wyjątków
+  void kluczKlubu; const ma = true;
   const T = w.temp;
   const pod: Wierzch["pod"] = w.opad === "deszcz" || w.opad === "snieg" ? { rodzaj: "przeciwdeszczowa", kolor: kolorPod } : T < 10 ? { rodzaj: "kurtka", kolor: kolorPod } : T < 18 ? { rodzaj: "bluza", kolor: kolorPod } : null;
   const powod = centralne ? `obowiązkowe znaczniki (${org === "PZPN" ? "regulamin rozgrywek PZPN" : `przepisy ${org}`})` : ma ? (org === "towarzyski" ? "sparing — znaczniki na prośbę sędziego" : "regulamin ZPN — znaczniki odróżniające") : "klub bez kompletu znaczników — rozgrzewka w bluzie treningowej";
@@ -221,12 +219,10 @@ export function producentOdziezy(st: StrojUbioru): string {
   const s = MARKI.filter((m) => (m as { strojowa?: boolean }).strojowa), g = s.length ? s : MARKI.filter((m) => m.segment === "premium");
   return g[h32(`prod|${st.koszulka}|${st.dodatek}`) % g.length].nazwa;
 }
-/** 1.6.3: marka odzieży treningowej/ławkowej osoby: producent z umowy; IV liga i niżej (poziom ≥ 5) — część odzieży z dawnych
- *  kolekcji innego producenta (~35%: mieszanka po zmianie umowy). Mecz — zawsze strój bieżącego producenta. */
-export function markaOdziezyKlubu(osoba: OsobaUbioru, w: Pick<WarunkiUbioru, "poziom">, st: StrojUbioru): { marka: string; starsza?: boolean } {
-  const m = producentOdziezy(st);
-  if ((w.poziom ?? 1) >= 5 && u(osoba, "odzStara") < 0.35) { const s2 = MARKI.filter((x) => (x as { strojowa?: boolean }).strojowa && x.nazwa !== m); if (s2.length) return { marka: s2[h32(`stara|${osoba.id}|${m}`) % s2.length].nazwa, starsza: true }; }
-  return { marka: m };
+/** 1.6.3 / 2.11.1: marka odzieży treningowej/ławkowej osoby — ZAWSZE aktualny producent z umowy sprzętowej klubu
+ *  (każda liga, rezerwy, juniorzy, kadry, UEFA; mecz, trening, ławka, sztab, menedżer). Bez wyjątku „starszej kolekcji”. */
+export function markaOdziezyKlubu(_osoba: OsobaUbioru, _w: Pick<WarunkiUbioru, "poziom">, st: StrojUbioru): { marka: string } {
+  return { marka: producentOdziezy(st) };
 }
 /** 1.19 C: rodzaj personalizacji rzepu — nazwisko, imię, inicjały („J.K.”) albo inicjały z numerem („JK 1”); stały z DNA. */
 export type RodzajRzepu = "nazwisko" | "imie" | "inicjaly" | "inicjalyNumer";
@@ -330,7 +326,7 @@ export function ubiorZawodnika(osoba: OsobaUbioru, w: WarunkiUbioru, st: StrojUb
   return {
     rola, koszulka: { kolor: st.koszulka, rekaw, kolorRekawa: kr, wpuszczona: koszulkaWpuszczona(osoba) },
     opaskaRamie: w.organizator === "UEFA" ? null : wyb.opaskaRamie ?? null,
-    tejpy: wyb.tejpy ?? null, tejpyWidoczne: wyb.tejpy === "kostki" ? true : wyb.tejpy === "nadgarstki" ? rekaw !== "dlugi" : wyb.tejpy === "palce" ? !rekawiczki : wyb.tejpy === "udo" ? !lajkry || lajkry.dlugosc === "krotkie" : wyb.tejpy === "lydka", termo: termo && { ...termo, marka: producentOdziezy(st) }, lajkry: lajkry && { ...lajkry, marka: producentOdziezy(st) }, spodnieBramkarza, rekawiczki, czapka,
+    tejpy: wyb.tejpy ?? null, tejpyWidoczne: wyb.tejpy === "kostki" ? true : wyb.tejpy === "nadgarstki" ? rekaw !== "dlugi" : wyb.tejpy === "palce" ? !rekawiczki : wyb.tejpy === "udo" ? !lajkry || lajkry.dlugosc === "krotkie" : wyb.tejpy === "lydka", termo: termo && { ...termo, marka: producentOdziezy(st) }, lajkry: lajkry && { ...lajkry, marka: producentOdziezy(st) }, spodnieBramkarza: spodnieBramkarza && { ...spodnieBramkarza, marka: producentOdziezy(st) }, rekawiczki, czapka,
     getry: { kolor: st.getry, bezStopy: sz.styl === "ciete", tasma }, skarpety: { kolor: sz.kolor, antyposlizgowe: true, widoczne: sz.styl === "ciete", zasada: sk.zasada, styl: sz.styl, wlasny: sz.wlasny, tasma: sz.tasma },
     komin: false, kominNaLawce: (rola === "rezerwowy" || rola === "rezerwowyBramkarz") && T < 3 && u(osoba, "komin") < 0.45, wierzch, akcesoria, typ, nawyk, nawykiZimowe: nz, uwagi,
     nogi, nadruki: nadrukiZawodnika(osoba.id),

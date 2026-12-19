@@ -105,10 +105,10 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
     const l = kompletyRozgrywek({ ...c, sezon });
     if (!l.length || l.some((k) => !k.producent || !MARKI_SEDZIOWSKIE.includes(k.producent))) { brak++; continue; }
     for (const k of l) { const p = partnerSedziow(k.organ!, k.sezonKompletu!); if (p.marka !== k.producent || p.do - p.od < 2) zlyPartner++; }
-    if (c.typ === "pzpn" && ["A", "B", "C"].includes(c.szczebel) && !c.puchar) { nisko++; if (l[0].sezonKompletu! < sezon) starsze++; }
+    if (c.typ === "pzpn" && ["A", "B", "C"].includes(c.szczebel) && !c.puchar) { nisko++; if (l[0].sezonKompletu! !== sezon) starsze++; }
   }
   ok(brak === 0, `komplet sędziów w każdych rozgrywkach (Ekstraklasa–klasa C, PP, Superpuchar, puchary ZPN, UEFA, FIFA): ${ctxs.length * 3 - brak}/${ctxs.length * 3}`);
-  ok(zlyPartner === 0 && starsze === nisko, `marka kompletu = partner organu (umowy 3–4 sezony), błędów ${zlyPartner}; niższe ligi w starszych kompletach ${starsze}/${nisko}`);
+  ok(zlyPartner === 0 && starsze === 0 && nisko > 0, `marka kompletu = AKTUALNY partner organu (umowy 3–4 sezony), błędów ${zlyPartner}; klasa A–C w starszych kompletach ${starsze}/${nisko} (1:1 — bez wyjątków)`);
   const kontekstyNazw = [["Ekstraklasa", 1, undefined], ["Klasa B", 9, undefined], ["", 1, "STS Puchar Polski"], ["", 1, "Superpuchar Polski"], ["", 6, "Puchar Polski — Mazowiecki ZPN"], ["", 1, "Liga Narodów"], ["", 1, "Eliminacje Mistrzostw Świata"]] as const;
   const typy = kontekstyNazw.map(([n, p, pu]) => kontekstMeczu(n, p, pu).typ);
   ok(typy.includes("reprezentacje") && typy.filter((t) => t === "reprezentacje").length === 2, `mecze reprezentacji rozpoznane (UEFA/FIFA): ${typy.join(", ")}`);
@@ -137,18 +137,21 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
   const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const nowe = [...PRODUCENCI.slice(46, 50), PRODUCENCI[41]], blisko = nowe.filter((n) => PRAWDZIWE_MARKI.some((p) => norm(p) === norm(n) || (norm(p).length >= 4 && norm(n).includes(norm(p)))));
   ok(PRODUCENCI.length === 100 /* paczka P2: +50 */ && DAWNE.every((n, i) => PRODUCENCI[i] === n) && new Set(PRODUCENCI).size === 100 && !blisko.length, `PRODUCENCI: ${PRODUCENCI.length} (dawne 46 bez zmian i w tej samej kolejności; nowe: ${nowe.join(", ")})`);
-  let zle = 0, n = 0, stare = 0, nN = 0;
+  let zle = 0, n = 0, nN = 0, brakMarki = 0;
   for (let i = 0; i < 4000; i++) {
     const P = PRODUCENCI[i % 50], st = { ...ST[i % ST.length], producent: P }, poz = 1 + (i % 9), os = { id: `oz${i}`, dna: i * 2246822519 >>> 0 };
     const w = { temp: -6 + (i % 20), poziom: poz };
     const a = ubiorZawodnika(os, w, st, "pole"), r = ubiorZawodnika(os, w, st, "rezerwowy"), z = ubiorZawodnika(os, w, st, "rozgrzewka");
     const marki = [a.termo?.marka, a.lajkry?.marka, a.rekawiczki?.marka, z.wierzch?.marka].filter((x) => x !== undefined); n++;
+    const b = ubiorZawodnika(os, w, st, "bramkarz");
+    for (const x of [a.termo, a.lajkry, b.termo, b.lajkry, b.spodnieBramkarza, a.rekawiczki, r.wierzch, z.wierzch]) if (x && !(x as { marka?: string }).marka) brakMarki++;
+    for (const x of [b.termo?.marka, b.lajkry?.marka, b.spodnieBramkarza?.marka]) if (x !== undefined && x !== P) zle++;
     if (marki.some((m) => m !== P)) zle++;
-    if (r.wierzch) { if (poz < 5 && r.wierzch.marka !== P) zle++; if (poz >= 5) { nN++; if (r.wierzch.starsza) stare++; else if (r.wierzch.marka !== P) zle++; } }
+    if (r.wierzch) { if (poz >= 5) nN++; if (r.wierzch.marka !== P) zle++; }
     const l = lawkaDruzyny({ klubId: `k${i}`, barwy: [st.koszulka, st.dodatek], stroj: st, rywal: ST[(i + 1) % ST.length], sedziowie: ["#141414"], warunki: w, szczebel: "ekstraklasa" } as never);
     if (l.marka !== P) zle++;
   }
-  ok(zle === 0 && nN > 0 && stare / nN > 0.25 && stare / nN < 0.45, `odzież klubowa w marce producenta z umowy (termo, lajkry, rękawiczki, znaczniki, kurtki ławki, sztab): błędów ${zle}/${n}; niższe ligi — starsze kolekcje ${(stare / Math.max(1, nN) * 100).toFixed(0)}%`);
+  ok(zle === 0 && brakMarki === 0 && nN > 0, `odzież klubowa ZAWSZE w marce aktualnego producenta z umowy (termo, lajkry, spodnie bramkarza, rękawiczki, znaczniki, kurtki ławki, sztab; także IV liga i niżej: ${nN}): błędów ${zle}/${n}, bez marki ${brakMarki}`);
   // znaczniki: różne od obu drużyn i sędziów
   let zz = 0; const SED = ["#141414", "#e6f52a", "#16b6b0", "#ff7a1a"];
   for (let i = 0; i < ST.length; i++) for (let j = 0; j < ST.length; j++) { if (i === j) continue; const sd = SED[(i + j) % 4]; const zn = znacznikiMeczu(ST[i], ST[j], [sd], undefined);
@@ -163,18 +166,18 @@ const IM = ["Łukasz", "Bartłomiej", "Kacper", "Ørjan", "José", "Mateusz"], N
   void umowyKlubu;
 }
 // (10) znaczniki rozgrzewki: cały rok (nie tylko latem) — w chłodzie NA bluzie/kurtce; UEFA/FIFA i PZPN 1–4 zawsze,
-//      ZPN — część klubów bez kompletu (udział maleje ze szczeblem), stały dla klubu
+//      ZPN — 2.11.1: każdy klub ma komplet (zasada 1:1)
 {
-  let cent = 0, nC = 0, chlod = 0, nCh = 0, upal = 0; const zpn: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  let cent = 0, nC = 0, chlod = 0, nCh = 0, upal = 0; const zpn: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zpnN: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   for (let i = 0; i < 3000; i++) {
     const poz = 1 + (i % 9), temp = -8 + (i % 38), org = i % 7 === 0 ? "UEFA" as const : poz <= 4 ? "PZPN" as const : "ZPN" as const;
     const z = zasadaZnacznika({ temp, opad: null, organizator: org, poziom: poz }, `klub${i}`);
-    if (org !== "ZPN") { nC++; if (z.znacznik) cent++; } else if (z.znacznik) zpn[poz]++;
+    if (org !== "ZPN") { nC++; if (z.znacznik) cent++; } else { zpnN[poz]++; if (z.znacznik) zpn[poz]++; }
     if (z.znacznik && temp < 10) { nCh++; if (z.pod && z.pod.rodzaj !== "bluza") chlod++; }
     if (temp >= 20 && z.pod) upal++;
     if (zasadaZnacznika({ temp: 30 - temp, organizator: org, poziom: poz }, `klub${i}`).znacznik !== z.znacznik) upal++; // stałe dla klubu, niezależne od pogody
   }
-  ok(cent === nC && nCh > 0 && chlod === nCh && upal === 0 && zpn[5] > zpn[9], `znaczniki: UEFA/PZPN ${cent}/${nC}, w chłodzie na kurtce ${chlod}/${nCh}, ZPN IV liga ${zpn[5]} > klasa B ${zpn[9]} (z ${3000 / 9 | 0})`);
+  ok(cent === nC && nCh > 0 && chlod === nCh && upal === 0 && zpn.slice(5, 10).every((x, i) => x === zpnN[5 + i]) && zpn[5] > 0, `znaczniki (1:1 — każdy klub): UEFA/PZPN ${cent}/${nC}, w chłodzie na kurtce ${chlod}/${nCh}, ZPN IV liga…klasa B: ${zpn.slice(5, 10).map((x, i) => `${x}/${zpnN[5 + i]}`).join(", ")}`);
   const os = { id: "rz1", dna: 77 }, st0 = { ...ST[0], producent: "Kolos" };
   const zima = ubiorZawodnika(os, { temp: -3, organizator: "PZPN", poziom: 2 }, st0, "rozgrzewka").wierzch, lato = ubiorZawodnika(os, { temp: 26, organizator: "PZPN", poziom: 2 }, st0, "rozgrzewka").wierzch;
   ok(zima?.rodzaj === "znacznik" && zima.pod?.rodzaj === "kurtka" && zima.rekaw === "dlugi" && lato?.rodzaj === "znacznik" && !lato.pod && lato.rekaw === "brak", `ubiór rozgrzewki: zima ${zima?.rodzaj}+${zima?.pod?.rodzaj}, lato ${lato?.rodzaj}`);

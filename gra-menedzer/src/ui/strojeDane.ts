@@ -63,7 +63,13 @@ function strojeBramkarza(nazwa: string, pole: Kit[]): Kit[] {
       }
     }
   }
-  for (const [b, d] of RODZINY_BR.flat()) { if (wynik.length >= 3) break; if (!wynik.some((w) => roznicaKolorow(w.baza, b) < 100)) wynik.push(kit([b, d], wynik.length)); }
+  // dopełnienie: najpierw kolory odróżniające się od WSZYSTKICH kompletów z pola (PZPN IX/140 § 13 ust. 3), dopiero potem dowolne
+  for (const zPolem of [true, false]) for (const [b, d] of RODZINY_BR.flat()) {
+    if (wynik.length >= 3) break;
+    const k = kit([b, d], wynik.length);
+    if (zPolem && pole.some((p) => !kontrastBr(k, p))) continue;
+    if (!wynik.some((w) => roznicaKolorow(w.baza, b) < 100)) wynik.push(k);
+  }
   // pierwszy wybór: komplet niekolidujący z domowym i wyjazdowym (kolejność danych zostaje, jeśli pierwszy jest dobry)
   const [dom, wyj] = pole;
   const ok = (k: Kit) => !zlewaSieBr(k, dom) && !zlewaSieBr(k, wyj);
@@ -72,6 +78,12 @@ function strojeBramkarza(nazwa: string, pole: Kit[]): Kit[] {
   return wynik.slice(0, 3).map((k, i) => ({ ...k, nazwa: PODPIS_BR(i) }));
 }
 
+/** Bramkarski wyraźnie inny niż komplet z pola (ten sam próg co stały test scripts/stroje-komplet K02). */
+function kontrastBr(br: Pick<Kit, "baza" | "dodatek" | "wzor" | "wzorSvg">, p: Pick<Kit, "baza" | "dodatek" | "wzor" | "wzorSvg">): boolean {
+  return roznicaKolorow(br.baza, p.baza) >= 60 || podobienstwo(br, p) < 0.6;
+}
+/** Generowany komplet z pola nie może zlewać się z prawdziwym strojem bramkarskim klubu (bramkarz kontrastuje z polem). */
+const kolidujeZBr = (k: Kit, br: Kit[]) => br.some((b) => zlewaSieBr(b, k));
 const jasn = (hex: string) => { const [r, g, b] = rgb(hex); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
 const BIALY = "#f4f4f2", GRANAT = "#16213a", CZARNY = "#151515", ANTRACYT = "#3b3f45";
 
@@ -92,7 +104,7 @@ function domowyZBarw(nazwa: string, p: string, d: string): Kit {
   return { baza: p, dodatek: d, wzor: wzorPole, nazwa: PODPIS_ROLI.dom, rola: "dom", ...(wzorSvg ? { wzorSvg } : {}), ...(spodenki ? { spodenki } : {}) };
 }
 /** Wyjazdowy: wyraźny kontrast z domowym, z akcentem barw klubu (biały / odwrócone barwy / granat / czerń). */
-function wyjazdowyDo(nazwa: string, dom: Kit, p: string, d: string): Kit {
+function wyjazdowyDo(nazwa: string, dom: Kit, p: string, d: string, br: Kit[] = []): Kit {
   const h = hashNazwy(nazwa) >>> 9;
   const jasnyDom = jasn(dom.baza) > 0.6;
   const kand: [string, string][] = jasnyDom ? [[GRANAT, p], [d, p], [CZARNY, p], [odcien(p, -0.5), d]] : [[BIALY, p], [d, p], [GRANAT, p], [CZARNY, p]];
@@ -102,17 +114,19 @@ function wyjazdowyDo(nazwa: string, dom: Kit, p: string, d: string): Kit {
   // gdy barwy klubu nie dają kontrastu (np. domowy w biało-czarne pasy) — klasyczne kolory wyjazdowe spoza barw
   const zapas: [string, string][] = [["#c8102e", BIALY], ["#0b5fa5", BIALY], ["#1b7a3a", BIALY], ["#f2c500", CZARNY], ["#5b2a86", BIALY], ["#e06a1b", CZARNY], ["#8fb8de", GRANAT]];
   const lista = [...kand, ...zapas].map(zrob);
-  const ok = lista.find((k) => podobienstwo(k, dom) < 0.2 && roznicaKolorow(k.baza, dom.baza) >= 200 && roznicaKolorow(k.baza, dom.dodatek) >= 120);
-  return ok ?? lista.sort((a, b) => podobienstwo(a, dom) - podobienstwo(b, dom))[0];
+  const ok = lista.find((k) => podobienstwo(k, dom) < 0.2 && roznicaKolorow(k.baza, dom.baza) >= 200 && roznicaKolorow(k.baza, dom.dodatek) >= 120 && !kolidujeZBr(k, br));
+  const kara = (k: Kit) => podobienstwo(k, dom) + (br.some((b) => !kontrastBr(b, k)) ? 2 : 0);
+  return ok ?? lista.sort((a, b) => kara(a) - kara(b))[0];
 }
 /** Trzeci komplet: w niższych ligach zwykle kolor uzupełniający barw klubu (drugi kolor herbu) albo czerń/antracyt/granat. */
-function trzeciDo(nazwa: string, dom: Kit, wyj: Kit, p: string, d: string): Kit {
+function trzeciDo(nazwa: string, dom: Kit, wyj: Kit, p: string, d: string, br: Kit[] = []): Kit {
   const h = hashNazwy(nazwa) >>> 13;
   const kand: [string, string][] = [[d, p], [CZARNY, p], [ANTRACYT, p], [odcien(p, -0.35), d], [GRANAT, d], [BIALY, p], ["#7a1f2b", BIALY], ["#c9a227", CZARNY], ["#0b5fa5", BIALY], ["#c8102e", BIALY], ["#1b7a3a", BIALY], ["#e06a1b", CZARNY], ["#8fb8de", GRANAT]];
   const zrob = ([b, a]: [string, string], i: number): Kit => ({ baza: b, dodatek: roznicaKolorow(a, b) < 120 ? (jasn(b) > 0.6 ? CZARNY : BIALY) : a, wzor: (h + i) % 2 ? "rekaw" : "jednolity", nazwa: PODPIS_ROLI.trzeci, rola: "trzeci" });
   const lista = kand.map(zrob);
-  const dobry = (k: Kit) => podobienstwo(k, dom) < 0.3 && podobienstwo(k, wyj) < 0.3 && roznicaKolorow(k.baza, dom.baza) >= 150 && roznicaKolorow(k.baza, wyj.baza) >= 150;
-  return lista.find(dobry) ?? lista.sort((a, b) => Math.max(podobienstwo(a, dom), podobienstwo(a, wyj)) - Math.max(podobienstwo(b, dom), podobienstwo(b, wyj)))[0];
+  const dobry = (k: Kit) => podobienstwo(k, dom) < 0.3 && podobienstwo(k, wyj) < 0.3 && roznicaKolorow(k.baza, dom.baza) >= 150 && roznicaKolorow(k.baza, wyj.baza) >= 150 && !kolidujeZBr(k, br);
+  const kara = (k: Kit) => Math.max(podobienstwo(k, dom), podobienstwo(k, wyj)) + (br.some((b) => !kontrastBr(b, k)) ? 2 : 0);
+  return lista.find(dobry) ?? lista.sort((a, b) => kara(a) - kara(b))[0];
 }
 
 /** Czyści pamięć kompletów (budowa rejestru kołnierzy — scripts/kolnierze/buduj.ts). */
@@ -165,8 +179,10 @@ export function kity(klub: Pick<Klub, "nazwa"> & { kolnierzSol?: SolKolnierza },
     const kara = (k: Kit) => Math.max(0, ...inne.map((x) => podobienstwo(k, x)));
     sloty.dom = warianty.find((k) => kara(k) < 0.3) ?? [...warianty].sort((a, b) => kara(a) - kara(b))[0];
   }
-  if (!sloty.wyj) sloty.wyj = wyjazdowyDo(klub.nazwa, sloty.dom, p, d);
-  if (!sloty.trzeci) sloty.trzeci = trzeciDo(klub.nazwa, sloty.dom, sloty.wyj, p, d);
+  // prawdziwe stroje bramkarskie — generowany wyjazdowy/trzeci dobiera się tak, żeby bramkarz kontrastował z polem
+  const brUnikaj: Kit[] = (brReal ?? []).slice(0, 3).map((r) => ({ baza: r.baza, dodatek: r.dodatek, wzor: r.wzor, nazwa: "" }));
+  if (!sloty.wyj) sloty.wyj = wyjazdowyDo(klub.nazwa, sloty.dom, p, d, brUnikaj);
+  if (!sloty.trzeci) sloty.trzeci = trzeciDo(klub.nazwa, sloty.dom, sloty.wyj, p, d, brUnikaj);
   const pole = (["dom", "wyj", "trzeci"] as const).map((r) => ({ ...sloty[r]!, rola: r, nazwa: PODPIS_ROLI[r] }));
   const br = strojeBramkarza(klub.nazwa, pole);
   const wynik = { pole: kolnierzeKitow(klub.nazwa, pole, undefined, undefined, sol), bramkarz: kolnierzeKitow(klub.nazwa, br, undefined, pole, sol) };
@@ -267,6 +283,19 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
   if (d1 < 0) d1 = najlepszy(kd.bramkarz, pola);
   let g1 = mojaStrona === "gosc" && moj && brOk(kg.bramkarz[moj[1]]) && !zlewaSieBr(kg.bramkarz[moj[1]], kd.bramkarz[d1]) ? moj[1] : wolnyBr(kg.bramkarz, [...pola, kd.bramkarz[d1]]);
   if (g1 < 0) g1 = najlepszy(kg.bramkarz, [...pola, kd.bramkarz[d1]]);
+  // 2.1.11 (przegląd strojów): wybór obu bramkarzy RAZEM — gdy para wybrana po kolei nie zostawia sędziom żadnego z 4 kolorów PZPN
+  // (np. czarno-złote pasy, ciemnobrązowi goście, turkusowy i pomarańczowy bramkarz), szukamy pary, która zostawia (bramkarz gracza,
+  // jeśli wybrał dozwolony komplet, zostaje)
+  const sedziaWolny = (a: Kit, b: Kit) => SEDZIA.some((sd) => ![...pola, a, b].some((w) => zlewaSie(sd, w)));
+  if (!sedziaWolny(kd.bramkarz[d1], kg.bramkarz[g1])) {
+    const stalyD = mojaStrona === "dom" && moj && d1 === moj[1], stalyG = mojaStrona === "gosc" && moj && g1 === moj[1];
+    para: for (let i = 0; i < kd.bramkarz.length; i++) for (let j = 0; j < kg.bramkarz.length; j++) {
+      if ((stalyD && i !== d1) || (stalyG && j !== g1)) continue;
+      const a = kd.bramkarz[i], b = kg.bramkarz[j];
+      if (!brOk(a) || !brOk(b) || zlewaSieBr(b, a) || !sedziaWolny(a, b)) continue;
+      d1 = i; g1 = j; break para;
+    }
+  }
   if (mojaStrona === "gosc" && moj && g1 !== moj[1]) uwagi.push("🧤 Koszulka Twojego bramkarza nie kontrastowała z drużynami — bramkarz zmienił ją na polecenie sędziego.");
   // Łatka 1.3: żaden z 3 kompletów bramkarskich nie kontrastuje (np. Raków: grafitowy bramkarz przy czarnym domowym, dwa
   // niebieskie u obu bramkarzy) — bramkarz zakłada zapasową koszulkę w kolorze odmiennym od obu drużyn i drugiego bramkarza

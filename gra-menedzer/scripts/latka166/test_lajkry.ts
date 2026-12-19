@@ -12,7 +12,7 @@
 // lajkry_masywny,lajkry_br (README).
 //   npx tsx scripts/latka166/test_lajkry.ts
 import { PILKARZ_GLB } from "../../src/ui/three/modelPilkarza";
-import { BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr, ciecieWPunkcie } from "../../src/ui/three/bielizna3d";
+import { BRZEG_SPODENEK, CIECIE_LAJKR, ODSTEP_NOGAWKI, ODSTEP_REKAWA, ciecieLajkr, ciecieWPunkcie, brzegRekawa } from "../../src/ui/three/bielizna3d";
 import { ubiorZawodnika } from "../../src/engine/generatorUbioru";
 import { POGODY_360 } from "../../src/ui/stroj360/typy";
 import { krojSpodenekPunkt } from "../../src/ui/three/krojStroju"; // 2.1.11: współczesny krój spodenek — siatka po wydłużeniu (jak w grze)
@@ -108,7 +108,7 @@ function brzegSpodenek(): V[] {
   // rękaw: oś ramienia jak GLSL_RAMIE (bielizna3d), brzeg krótkiego rękawa bzBrzeg(a)
   const ramie = (q: V) => { const d: V = [Math.abs(q[0]) - 0.417, q[1] - 1.278, q[2] - 0.088]; const t = d[0] * 0.587 - d[1] * 0.567 + d[2] * 0.578;
     const x1 = d[0] * 0.404 + d[1] * 0.824 + d[2] * 0.398, x2 = -d[0] * 0.702 + d[2] * 0.713; return { t, r: Math.hypot(x1, x2), a: Math.atan2(x2, x1) }; };
-  const brzeg = (a: number) => -0.203 + 0.045 * Math.cos(a - 0.785);
+  const brzeg = brzegRekawa; // 2.1.11: brzeg dopasowany do siatki (bielizna3d.BRZEG_REKAWA)
   for (const strona of [1, -1]) {
     const rK: number[] = Array(12).fill(0), rP: number[] = Array(12).fill(0);
     const sek = (a: number) => Math.round(((a + Math.PI) / (2 * Math.PI)) * 12) % 12;

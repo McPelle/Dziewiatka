@@ -61,6 +61,18 @@ function ustawKoszulke(rig: Rig, wpuszczona: boolean) {
   rig.korzen.userData.koszulkaWpuszczona = wpuszczona;
 }
 
+/** 2.1.11: wierzch (kurtka, bluza, parka, znacznik) na ławce i rozgrzewce — zakładany NA spodenki, nigdy wpuszczony w nie: tułów
+ *  dostaje siatkę „na wierzchu” (dół opada na biodra), pas spodenek chowa się pod nim. `false` — zdjęcie wierzchu: koszulka wraca
+ *  do wyboru zawodnika (wpuszczona / na wierzchu) albo do siatki źródłowej, gdy wybór nie był nakładany. */
+export function koszulkaPodWierzchem(rig: Rig, wierzch: boolean) {
+  const wyb = rig.korzen.userData.koszulkaWpuszczona as boolean | undefined;
+  if (wierzch) { const w0 = wyb; ustawKoszulke(rig, false); rig.korzen.userData.koszulkaWpuszczona = w0; rig.korzen.userData.wierzchNaKoszulce = true; return; }
+  if (!rig.korzen.userData.wierzchNaKoszulce) return;
+  delete rig.korzen.userData.wierzchNaKoszulce;
+  if (wyb !== undefined) { ustawKoszulke(rig, wyb); return; }
+  rig.korzen.traverse((o) => { const sm = o as THREE.Mesh; if (!sm.isMesh || (sm.userData.czesc !== "Koszulka" && sm.userData.czesc !== "Spodenki")) return; const zr = sm.geometry.userData.zrodloP21 as THREE.BufferGeometry | undefined; if (zr) sm.geometry = zr; });
+}
+
 // ——— pierścienie z siatki ciała (tejpy) ———
 const pierscienie = new WeakMap<THREE.BufferGeometry, Map<string, THREE.BufferGeometry | null>>();
 /** Trójkąty siatki, których wszystkie wierzchołki spełniają warunek, odsunięte wzdłuż normalnej o `odstep` (m) — te same wagi skóry. */

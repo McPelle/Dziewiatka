@@ -4,6 +4,7 @@
 // sponsorzy, naszywki ligi, opaska kapitana), bramkarze w prawdziwych strojach bramkarskich klubu, sztab w strojach klubowych
 // (każda funkcja inaczej), pozy z klipów modelu: górny rząd na podeście z rękami za plecami, środkowy stoi, pierwszy siedzi na ławce.
 // Wynik: jeden obraz WebP/JPEG (Blob) — UI trzyma go w pamięci i IndexedDB (zdjecie3d.ts), kolejne otwarcia są natychmiastowe.
+import { producentOdziezy } from "../../engine/generatorUbioru";
 import { kolorKontrastowy } from "../../engine/generatorUbioru/rekawiczki"; // rękawice bramkarza zawsze inne niż rękaw (łatka 1.4)
 import { ubiorZawodnika } from "../../engine/generatorUbioru";
 import { warstwyPoUtworzeniu } from "../ubior3d";
@@ -202,8 +203,10 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
         const kosz = p.rig?.stroj?.kosz;
         if (km.rekawy && kosz) wlaczRekawy(kosz, km.rekawy, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
       } else {
+        // 2.11.1: odzież sztabu na zdjęciu jak na meczu — znak AKTUALNEGO producenta z umowy, herb i nazwa klubu (zasada 1:1)
+        const odzSztabu = { marka: we.sponsorzy?.producent ?? producentOdziezy({ koszulka: we.pole.baza, dodatek: we.pole.dodatek ?? we.pole.baza, spodenki: we.pole.dodatek ?? we.pole.baza, getry: we.pole.baza }), herb: we.herb ?? undefined, nazwa: we.klubNazwa };
         // trener: ubiór z generatora ubioru (garnitur / polo / dres klubowy wg szczebla; sesja zdjęciowa latem) — ui/ubiorSztabu3d.ts
-        const s = m.p, ub = s.funkcja === "trener" ? (() => { try { const o = opcjePostaciSztabu(ubiorSztabuZBarw(we.poziom ?? 5, we.kolory, we.pole, "trener", s.klucz, 21)); return { koszulka: o.koszulka, dodatek: o.dodatek, wzor: o.wzor, spodenki: o.spodenki, getry: o.getry }; } catch { return strojSztabu(s.funkcja, we); } })() : strojSztabu(s.funkcja, we);
+        const s = m.p, ub = s.funkcja === "trener" ? (() => { try { const o = opcjePostaciSztabu(ubiorSztabuZBarw(we.poziom ?? 5, we.kolory, we.pole, "trener", s.klucz, 21), odzSztabu); return { koszulka: o.koszulka, dodatek: o.dodatek, wzor: o.wzor, spodenki: o.spodenki, getry: o.getry, odziez: o.odziez }; } catch { return { ...strojSztabu(s.funkcja, we), odziez: odzSztabu }; } })() : { ...strojSztabu(s.funkcja, we), odziez: odzSztabu };
         p = stworzPostac({ ...ub, buty: BUTY_SZTABU[hasz(s.klucz + "|buty") % BUTY_SZTABU.length], dna: s.dna, budowa: s.budowa, rola: s.funkcja === "trener" ? "trener" : "sztab", osoba: s.klucz, nr: 0, seed: hasz(s.klucz) % 997, model: true, cywil: true, dlugiRekaw: true,
           twarzOs: { dna: s.dna, seed: `${imieINazwisko(s)}`.trim(), wiek: s.wiek, kraj: s.kraj, rola: s.funkcja === "trener" ? "trener" : "sztab" } });
       }

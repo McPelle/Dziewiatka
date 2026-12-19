@@ -8,7 +8,7 @@
 //  • ligi krajowe: bez hymnu; w mrozie część zawodników wychodzi w kurtkach i oddaje je przy linii, przy powitaniu.
 // Zawodnik gra zawsze bez wierzchu (Przepis 4) — wierzch znika najpóźniej przed losowaniem stron.
 import { h32 } from "./wspolne";
-import { kolorWierzchu, temperaturaOdczuwalna, type StrojUbioru, type WarunkiUbioru, type Wierzch } from "./index";
+import { kolorWierzchu, producentOdziezy, temperaturaOdczuwalna, type StrojUbioru, type WarunkiUbioru, type Wierzch } from "./index";
 
 export type MomentZdjecia = "poHymnie" | "przyPowitaniu";
 export interface WyjscieDruzyny {
@@ -21,7 +21,7 @@ const u = (k: string) => (h32(k) % 10000) / 10000;
 /** Decyzja dla drużyny. `hymn` — czy w ceremonii jest hymn (rozgrywek albo narodowe: plan oprawy stadionu). */
 export function wyjscieDruzyny(o: { klubId: string; klucz: string; kadra?: boolean; hymn: boolean }, w: WarunkiUbioru, st: StrojUbioru): WyjscieDruzyny {
   const T = temperaturaOdczuwalna(w), k = kolorWierzchu(st);
-  const bluza = (rodzaj: Wierzch["rodzaj"]): Wierzch => ({ rodzaj, kolor: k.kolor, dodatek: k.dodatek, herb: true, dlugi: false, rekaw: "dlugi" });
+  const bluza = (rodzaj: Wierzch["rodzaj"]): Wierzch => ({ rodzaj, kolor: k.kolor, dodatek: k.dodatek, herb: true, dlugi: false, rekaw: "dlugi", marka: producentOdziezy(st) }); // 2.11.1: marka aktualnego producenta z umowy
   const x = u(`wyjscie|${o.klubId}|${o.klucz}`);
   if (o.kadra && w.temp < 30) return { wierzch: bluza("bluza"), kto: x < 0.85 ? "wszyscy" : "czesc", zdejmuja: o.hymn ? "poHymnie" : "przyPowitaniu" };
   if (o.hymn && w.organizator === "UEFA" && T < 10 && x < 0.6) return { wierzch: bluza(T < 3 ? "kurtka" : "bluza"), kto: "wszyscy", zdejmuja: "poHymnie" };

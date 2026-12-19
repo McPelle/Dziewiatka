@@ -602,7 +602,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       if (!p.rig) { p.uda.forEach((u) => (u.rotation.x = -1.45)); p.lydki.forEach((l) => (l.rotation.x = 1.45)); } else { p.poza = "siedzi"; p.pozaT = 1; }
       lawkowiSet.add(p);
       // ławka: parka / kurtka / bluza / bezrękawnik w barwach klubu wg pogody (generator ubioru); w upale sama koszulka meczowa
-      { const id = [...postacie].find(([, x]) => x === p)?.[0]; const k = stroje[sd].pole; if (id && p.rig) nalozWierzch(p.rig, wierzchLawki(wierzchRezerwowego({ id, wiek: s.zawodnicy[id]?.wiek }, warunkiUb(), strojUbioru({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor }, prodKl[sd])), otoP, id, warunkiUb().temp, [k.baza, k.dodatek ?? k.baza]), ust.lekka); }
+      { const id = [...postacie].find(([, x]) => x === p)?.[0]; const k = stroje[sd].pole; if (id && p.rig) nalozWierzch(p.rig, wierzchLawki(wierzchRezerwowego({ id, wiek: s.zawodnicy[id]?.wiek }, warunkiUb(), strojUbioru({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor }, prodKl[sd])), otoP, id, warunkiUb().temp, [k.baza, k.dodatek ?? k.baza]), ust.lekka, (() => { const kl = s.kluby[m[sd].klubId]; return kl ? uriHerbuKlubu(kl) : undefined; })() /* 2.11.1: herb i znak producenta na kurtce rezerwowego */); }
     };
     const rozgrzewka = new Set<Postac>(); let rozgrzewkaStart = false, rozgWymus = false; // rezerwowi rozgrzewający się przy linii (2. połowa)
     const wstanZLawki = (p: Postac) => { // rezerwowy wchodzi: wstaje, prostuje nogi, zostaje zwykłym zawodnikiem
@@ -615,7 +615,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     // ubiór sztabu (generator ubioru → ubiorSztabu3d): barwy klubu, pogoda i data meczu, regulamin ławki rozgrywek (UEFA, reprezentacja)
     const opUbSztabu = { data: dataMeczu, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), reprezentacja: !!(meczKadry || zewn), ...(tempM != null ? { temp: tempM } : {}) };
     const odzSd = (sd: "dom" | "gosc") => { const kl = s.kluby[m[sd].klubId]; return kl ? { marka: prodKl[sd], herb: uriHerbuKlubu(kl), nazwa: kl.nazwa } : undefined; }; // 1.6.3: odzież sztabu w marce producenta, z herbem i nazwą
-    const ubiorSztabuSd = (sd: "dom" | "gosc", rola: RolaSztabuLawki, osobaId: string) => { const kl = s.kluby[m[sd].klubId]; try { return kl ? ubiorSztabuKlubu(s, kl, rola, osobaId, opUbSztabu) : undefined; } catch { return undefined; } };
+    const ubiorSztabuSd = (sd: "dom" | "gosc", rola: RolaSztabuLawki, osobaId: string) => { const kl = s.kluby[m[sd].klubId]; try { return kl ? ubiorSztabuKlubu(s, kl, rola, osobaId, { ...opUbSztabu, mecz: { stroj: stroje[sd].pole, zawodnicy: [stroje.dom.pole.baza, stroje.gosc.pole.baza, stroje.dom.br.baza, stroje.gosc.br.baza], sedziowie: [stroje.sedzia.baza] } }) : undefined; } catch { return undefined; } }; // 2.1.11: sztab ≠ koszulki obu drużyn, bramkarzy i sędziów
     const trenerzy = (["dom", "gosc"] as const).map((sd) => {
       const kTr = sd === "dom" ? m.dom.klubId : m.gosc.klubId;
       const ubT = ubiorSztabuSd(sd, "trener", kTr === s.mojKlub ? "trener-moj" : `trener-${kTr}`);
@@ -1429,7 +1429,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
           ids.forEach((id, i) => {
             const p = postac(id, sdW);
             if (wyjscie > 9.9) { p.g.position.set(str * 0.7, 0, SZ / 2 + 3 + i * 1.1);
-              const dW = wyjscieDr(sdW); if (dW.wierzch && p.rig && !wWierzchu.has(id) && wychodziWWierzchu(dW, { id, typ: ubiory.get(id)?.typ })) { nalozWierzch(p.rig, dW.wierzch, ust.lekka); wWierzchu.add(id); } }
+              const dW = wyjscieDr(sdW); if (dW.wierzch && p.rig && !wWierzchu.has(id) && wychodziWWierzchu(dW, { id, typ: ubiory.get(id)?.typ })) { nalozWierzch(p.rig, dW.wierzch, ust.lekka, odzSd(sdW)?.herb); wWierzchu.add(id); } }
             else if (wWierzchu.has(id) && fazaZdjecia(wyjscieDr(sdW), wyjscie)) { zdejmijWierzch(p.rig); wWierzchu.delete(id); } // zdejmuje przy hymnie / powitaniu
             if (fazaW < 2) {
               const cel = fazaW === 0 ? tmp.set(str * 0.7, 0, SZ / 2 - 1 - (10 - wyjscie) * 3 + i * 1.1) : tmp.set(str * (1.6 + i * 0.95), 0, 5);
@@ -2144,7 +2144,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
       // rozgrzewka: od 55. minuty po dwóch rezerwowych z każdej drużyny truchta przy linii, przy chorągiewce rożnej
       if (!rozgrzewkaStart && ((m.polowa === 2 && m.min >= otoP.rozgrzewka.odMin) || rozgWymus) && !m.koniec) {
         rozgrzewkaStart = true;
-        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < otoP.rozgrzewka.ile && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const zn = znacznikiMeczu(strojUbioru(stroje.dom.pole, prodKl.dom), strojUbioru(stroje.gosc.pole, prodKl.gosc), [stroje.dom.br.baza, stroje.gosc.br.baza], warunkiUb().organizator); const kd = stroje[sd].pole, zz = zasadaZnacznika({ ...warunkiUb(), poziom: s.kluby[m[sd].klubId]?.poziom }, m[sd].klubId, kd.dodatek ?? kd.baza); /* 1.6.3: znacznik cały rok (w chłodzie na bluzie/kurtce); część klubów ZPN bez znaczników — bluza w barwach */ nalozWierzch(p.rig, zz.znacznik ? { rodzaj: "znacznik", kolor: zn[sd], dodatek: "#ffffff", herb: false, dlugi: false, rekaw: zz.pod ? "dlugi" : "brak", pod: zz.pod } : { rodzaj: zz.pod?.rodzaj ?? "bluza", kolor: kd.dodatek ?? kd.baza, dodatek: kd.baza, herb: true, dlugi: false, rekaw: "dlugi" }, ust.lekka); } }
+        for (const sd of ["dom", "gosc"] as const) { let n = 0; for (const [id, p] of postacie) if (n < otoP.rozgrzewka.ile && lawkowiSet.has(p) && strona.get(id) === sd && p.rig) { lawkowiSet.delete(p); rozgrzewka.add(p); p.g.userData.sd = sd; n++; const zn = znacznikiMeczu(strojUbioru(stroje.dom.pole, prodKl.dom), strojUbioru(stroje.gosc.pole, prodKl.gosc), [stroje.dom.br.baza, stroje.gosc.br.baza, stroje.sedzia.baza], warunkiUb().organizator) /* 2.1.11: znacznik ≠ obie drużyny, bramkarze i sędziowie */; const kd = stroje[sd].pole, zz = zasadaZnacznika({ ...warunkiUb(), poziom: s.kluby[m[sd].klubId]?.poziom }, m[sd].klubId, kd.dodatek ?? kd.baza); /* 1.6.3: znacznik cały rok (w chłodzie na bluzie/kurtce); część klubów ZPN bez znaczników — bluza w barwach */ nalozWierzch(p.rig, zz.znacznik ? { rodzaj: "znacznik", kolor: zn[sd], dodatek: "#ffffff", herb: false, dlugi: false, rekaw: zz.pod ? "dlugi" : "brak", pod: zz.pod, marka: prodKl[sd] } : { rodzaj: zz.pod?.rodzaj ?? "bluza", kolor: kd.dodatek ?? kd.baza, dodatek: kd.baza, herb: true, dlugi: false, rekaw: "dlugi", marka: prodKl[sd] }, ust.lekka, odzSd(sd)?.herb); } }
       }
       { let j = 0; for (const p of rozgrzewka) { j++;
         const [rx, rz] = celRozgrzewki(otoP, p.g.userData.sd === "dom" ? "dom" : "gosc", j, czas, DL, SZ), cel = tmp.set(rx, 0, rz); // strefa rozgrzewki wg szczebla

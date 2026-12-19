@@ -56,11 +56,16 @@ export function regulaminLawki(r: RozgrywkiLawki): RegulaminLawki {
  *  W UEFA bez fluorescencyjnej żółci i pomarańczu (art. 47.04). */
 export function znacznikiMeczu(dom: StrojUbioru, gosc: StrojUbioru, unikaj: string[], org: Organizator | undefined): { dom: string; gosc: string } {
   const uefa = org === "UEFA";
-  const kand = uefa ? ["#1e88e5", "#2e7d32", "#6a1b9a", "#c62828", "#37474f", "#00838f", "#ad1457", "#90caf9", "#f48fb1", "#9e9e9e"] : ["#d4ff1e", "#ff6d00", "#1e88e5", "#ff3d8b", "#2e7d32", "#6a1b9a", "#00b8d4"];
+  // 2.1.11 (przegląd strojów): szersza paleta (dawniej 7/10 kolorów — przy dwóch kolorowych drużynach drugi znacznik bywał o krok
+  // od koszulki rywala) i wybór znacznika gości z pełną oceną (odległość od wszystkich strojów na boisku ORAZ od znacznika gospodarzy)
+  const kand = uefa ? ["#1e88e5", "#2e7d32", "#6a1b9a", "#c62828", "#37474f", "#00838f", "#ad1457", "#90caf9", "#f48fb1", "#9e9e9e", "#ffffff", "#212121", "#4e342e", "#283593", "#00695c"]
+    : ["#d4ff1e", "#ff6d00", "#1e88e5", "#ff3d8b", "#2e7d32", "#6a1b9a", "#00b8d4", "#ffd600", "#ff1744", "#00e676", "#ffffff", "#212121", "#7b1fa2", "#8d6e63"];
   const wszystkie = [dom.koszulka, dom.dodatek, gosc.koszulka, gosc.dodatek, ...unikaj];
   const ocena = (k: string) => Math.min(...wszystkie.map((x) => roznica(k, x)));
   const ranking = [...kand].sort((a, b) => ocena(b) - ocena(a) || kand.indexOf(a) - kand.indexOf(b));
-  const d = ranking[0]; const g = ranking.find((k) => k !== d && roznica(k, d) > 200 && ocena(k) >= 90) ?? ranking.find((k) => k !== d && roznica(k, d) > 120 && ocena(k) >= 90) ?? ranking[1];
+  const d = ranking[0];
+  const ocenaG = (k: string) => Math.min(ocena(k), roznica(k, d) - 60); // znacznik gości wyraźnie inny niż gospodarzy (≥ ~150)
+  const g = [...kand].filter((k) => k !== d).sort((a, b) => ocenaG(b) - ocenaG(a) || kand.indexOf(a) - kand.indexOf(b))[0];
   return { dom: d, gosc: g };
 }
 export { kolorZnacznika };
@@ -107,7 +112,9 @@ export interface UbiorSztabu {
  *  podają koloru stroju sztabu wprost; przyjęto kontrast ≥ 160 w sumie RGB, inaczej klubowy granat/grafit/czerń). */
 export function kolorSztabu(barwy: [string, string], zawodnicy: string[], sedziowie: string[]): { kolor: string; dodatek: string; barwy: [string, string] } {
   const ciemny = (h: string) => { const x = h.replace("#", ""); const n = parseInt(x.slice(0, 6), 16) || 0; const f = (v: number) => Math.round(v * 0.45).toString(16).padStart(2, "0"); return `#${f((n >> 16) & 255)}${f((n >> 8) & 255)}${f(n & 255)}`; };
-  const kand = [ciemny(barwy[0]), ciemny(barwy[1]), "#1b2233", "#2a2d33", "#111317", barwy[0], barwy[1]];
+  // 2.1.11 (przegląd strojów): gdy barwy klubu i klasyczny granat/grafit/czerń są zajęte przez zawodników lub sędziów (np. czarny
+  // sędzia, granatowi goście, grafitowy bramkarz) — neutralne kolory odzieży sztabu (biel, szarość, butelkowa zieleń, bordo, śliwka)
+  const kand = [ciemny(barwy[0]), ciemny(barwy[1]), "#1b2233", "#2a2d33", "#111317", barwy[0], barwy[1], "#f2f2f2", "#8a9099", "#1f4d3a", "#5c1f2e", "#3d2b56", "#1e4f7a", "#6b4f2a", "#c77800", "#ad1457", "#4a148c"];
   const unikaj = [...zawodnicy, ...sedziowie];
   const ok = kand.find((k) => unikaj.every((x) => roznica(k, x) >= 160)) ?? kand.reduce((a, b) => (Math.min(...unikaj.map((x) => roznica(b, x))) > Math.min(...unikaj.map((x) => roznica(a, x))) ? b : a));
   const dod = [barwy[0], barwy[1], "#f2f2f2"].find((k) => roznica(k, ok) > 150) ?? "#f2f2f2";

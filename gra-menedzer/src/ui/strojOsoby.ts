@@ -18,7 +18,7 @@ import type { Klub, StanGry, Zawodnik } from "../engine/types";
 import { kity, type Kit, type Wzor } from "./strojeDane";
 import { barwyKlubu, odcien } from "./barwy";
 import { sponsorzyStroju } from "./sponsorzyStroju";
-import { kompletyBramkarzy, kompletyPola, strojeRywala } from "../engine/generatorReprezentacji/stroje";
+import { kompletyBramkarzy, kompletyPola, strojeRywala, rozniceBarw } from "../engine/generatorReprezentacji/stroje";
 import type { Kat } from "../engine/generatorReprezentacji/typy";
 
 /** Wersja reguł doboru stroju na portrecie — podbicie unieważnia klucze (pamięć obrazów i tekstur). */
@@ -73,7 +73,9 @@ export function strojKadry(kraj: string, kat: string, bramkarz: boolean): { kit:
   const d = r.dom;
   if (bramkarz) { // bramkarz rywala: kontrast z polem (paleta bramkarska jak w strojeReprezentacji.bramkarzeZ)
     const pal: [string, string][] = [["#1f1f24", "#9ad13a"], ["#f2d21b", "#16161a"], ["#2db84c", "#0c3b1c"], ["#ff6a13", "#1a1a1a"], ["#6a2bb8", "#f2f2f2"]];
-    const [b, a] = pal.find(([x]) => x.toLowerCase() !== d.baza.toLowerCase() && x.toLowerCase() !== (r.wyj?.baza ?? "").toLowerCase()) ?? pal[0];
+    // 2.1.11 (przegląd strojów): wyraźny kontrast z KAŻDYM kompletem z pola (Przepis 4), nie tylko inny zapis koloru (#1f1f24 przy czarnym wyjazdowym)
+    const pole = [d, r.wyj, r.trzeci].filter(Boolean).map((x) => x!.baza);
+    const [b, a] = pal.find(([x]) => pole.every((p) => rozniceBarw(x, p) >= 150)) ?? [...pal].sort((p1, p2) => Math.min(...pole.map((p) => rozniceBarw(p2[0], p))) - Math.min(...pole.map((p) => rozniceBarw(p1[0], p))))[0];
     return { kit: { baza: b, dodatek: a, wzor: "jednolity", nazwa: "Bramkarski" }, herbPolski: false };
   }
   const wz: Wzor = d.wzor === "pasy" || d.wzor === "rekaw" ? d.wzor : "jednolity";
