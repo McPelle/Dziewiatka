@@ -35,7 +35,7 @@ export function ladujZasobyOtoczenia(): Promise<void> {
         domy = wynik; ok();
         try { // obiekty stadionowe
           const b2 = atob(OBIEKTY_GLB); const u2 = new Uint8Array(b2.length); for (let i = 0; i < b2.length; i++) u2[i] = b2.charCodeAt(i);
-          new GLTFLoader().parse(u2.buffer, "", (o2) => { o2.scene.updateMatrixWorld(true); for (const ch of [...o2.scene.children]) { ch.position.set(0, 0, 0); obiekty[ch.name.toLowerCase()] = ch; } }, () => undefined);
+          new GLTFLoader().parse(u2.buffer, "", (o2) => { o2.scene.updateMatrixWorld(true); for (const ch of [...o2.scene.children]) { const n = ch.name.toLowerCase(); const g = new THREE.Group(); g.name = n; g.add(naZiemi(ch)); obiekty[n] = g; } }, () => undefined);
         } catch { /* zostają proste bryły */ }
         try { // trofea
           const b3 = atob(TROFEA_GLB); const u3 = new Uint8Array(b3.length); for (let i = 0; i < b3.length; i++) u3[i] = b3.charCodeAt(i);
@@ -43,7 +43,7 @@ export function ladujZasobyOtoczenia(): Promise<void> {
         } catch { /* zostają proste puchary */ }
         try { // detale stadionów i otoczenia (kontener, wiata, budka spikera, bufet, tablice, zegar, wieże, auto, latarnia…)
           const b5 = atob(DETALE_GLB); const u5 = new Uint8Array(b5.length); for (let i = 0; i < b5.length; i++) u5[i] = b5.charCodeAt(i);
-          new GLTFLoader().parse(u5.buffer, "", (o5) => { o5.scene.updateMatrixWorld(true); for (const ch of [...o5.scene.children]) { ch.position.set(0, 0, 0); ch.updateMatrixWorld(true); detale[ch.name.toLowerCase()] = ch; } }, () => undefined);
+          new GLTFLoader().parse(u5.buffer, "", (o5) => { o5.scene.updateMatrixWorld(true); for (const ch of [...o5.scene.children]) { detale[ch.name.toLowerCase()] = naZiemi(ch); } }, () => undefined);
         } catch { /* bez detali */ }
         try { // medale
           const b4 = atob(MEDALE_GLB); const u4 = new Uint8Array(b4.length); for (let i = 0; i < b4.length; i++) u4[i] = b4.charCodeAt(i);
@@ -62,6 +62,14 @@ const trofea: Record<string, THREE.Object3D> = {};
 const detale: Record<string, THREE.Object3D> = {};
 export type Detal = "kontener" | "wiata" | "budka" | "bufet" | "grill" | "tablica_reczna" | "tablica_led" | "zegar" | "wieza_kosciola" | "wieza_remizy" | "auto" | "latarnia" | "kapliczka" | "wieza_cisnien" | "lawka_park";
 /** Części detalu z Blendera (geometria + materiał na każdą część) — do instancjonowania; null, gdy jeszcze niewczytany. */
+/** Obiekt z Blendera w środku układu, podstawą NA ziemi (y = 0). Węzły z pliku mają początek w środku bryły (Blender), a ich
+ *  przesunięcie zerujemy — bez podniesienia o −min.y maszt stał w połowie pod ziemią (naświetlacze na pół wysokości), zegar,
+ *  latarnia i wieża ciśnień w ziemi, wiata ławki rezerwowych (niższe ligi) zakopana na 1 m (audyt 3D, łatka 2.1.11). */
+function naZiemi(ch: THREE.Object3D): THREE.Object3D {
+  ch.position.set(0, 0, 0); ch.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(ch); if (!b.isEmpty()) ch.position.y = -b.min.y;
+  ch.updateMatrixWorld(true); return ch;
+}
 export function czesciDetalu(n: Detal): { geo: THREE.BufferGeometry; mat: THREE.Material }[] | null {
   const o = detale[n]; if (!o) return null;
   const wynik: { geo: THREE.BufferGeometry; mat: THREE.Material }[] = [];

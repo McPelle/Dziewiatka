@@ -37,6 +37,9 @@ const ciemniej = (c: THREE.Color): THREE.Color => { let d = CIEMNE.get(c); if (!
 export class Geo {
   p: number[] = []; c: number[] = [];
   tri(a: V3, b: V3, d: V3, k: THREE.Color) {
+    // trójkąt o zerowym polu (zbiegające się krawędzie schodów/dachów) daje normalną 0 — czarna plama w świetle (audyt 3D)
+    const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2], e2x = d[0] - a[0], e2y = d[1] - a[1], e2z = d[2] - a[2];
+    if ((e1y * e2z - e1z * e2y) ** 2 + (e1z * e2x - e1x * e2z) ** 2 + (e1x * e2y - e1y * e2x) ** 2 < 1e-14) return;
     this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], d[0], d[1], d[2]);
     for (let i = 0; i < 3; i++) this.c.push(k.r, k.g, k.b);
   }

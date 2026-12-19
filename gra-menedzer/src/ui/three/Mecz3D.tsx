@@ -343,7 +343,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     }
     // piłka meczowa (zimą wersja zimowa) + cień — wzór paneli, barwy i znak marki z katalogu piłek 2026/27 (ui/three/pilkaTekstura)
     const matPilki = materialPilki(pm, { zima: zimaP, jakosc: jakoscP, lekka: !!ust.lekka });
-    const pilka = new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 22), matPilki);
+    const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_FIZ, 32, 22), matPilki);
     pilka.castShadow = true; scena.add(pilka); ustawCelWzroku(scena, pilka);
     const cienP = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35, depthWrite: false }));
     cienP.rotation.x = -Math.PI / 2; scena.add(cienP);

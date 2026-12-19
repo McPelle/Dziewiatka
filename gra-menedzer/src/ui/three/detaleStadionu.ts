@@ -82,7 +82,7 @@ function texSiatki(): THREE.CanvasTexture {
   if (_texSiatki) return _texSiatki;
   const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d")!; x.strokeStyle = "rgba(30,40,35,0.75)"; x.lineWidth = 1.5;
   for (let i = 0; i <= 32; i += 8) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 32); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(32, i); x.stroke(); }
-  _texSiatki = new THREE.CanvasTexture(c); _texSiatki.wrapS = _texSiatki.wrapT = THREE.RepeatWrapping; return _texSiatki;
+  _texSiatki = new THREE.CanvasTexture(c); _texSiatki.wrapS = _texSiatki.wrapT = THREE.RepeatWrapping; _texSiatki.colorSpace = THREE.SRGBColorSpace; return _texSiatki;
 }
 
 /** Tekstura tablicy wyników: LED (nazwy, wynik, minuta) albo ręczna (białe blaszane cyfry na zielonym/czarnym tle). */

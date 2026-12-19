@@ -10,6 +10,7 @@
 import * as THREE from "three";
 import { MUR_MAPA, MUR_MAPA_ZASIEG, MUR_TRAWA_A, MUR_TRAWA_N, MUR_ZIEMIA_A, MUR_ZIEMIA_N } from "./murawaDane";
 import { widokMurawyNazwy } from "../../../engine/murawa/hak";
+import { GLSL_POL_LINII, glslLinii } from "../liniiBoiska";
 
 export type WzorKoszenia = "pasy" | "kratka" | "kola" | "ukos" | "brak" | "szachownica" | "romby" | "pasyWzdluz";
 export interface OpcjeMurawy {
@@ -79,20 +80,8 @@ float mSzum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
   return mix(mix(mHash(i), mHash(i + vec2(1, 0)), f.x), mix(mHash(i + vec2(0, 1)), mHash(i + vec2(1, 1)), f.x), f.y); }
 float mFbm(vec2 p) { return mSzum(p) * 0.55 + mSzum(p * 2.03 + 7.1) * 0.3 + mSzum(p * 4.1 + 3.7) * 0.15; }
 float sdRamka(vec2 p, vec2 c, vec2 h) { vec2 q = abs(p - c) - h; return abs(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0)); }
-// odległość do najbliższej linii boiska (m); p: środek boiska = 0, oś X wzdłuż
-float sdLinie(vec2 p) {
-  vec2 a = vec2(abs(p.x), abs(p.y));
-  float d = sdRamka(p, vec2(0.0), uPol - 0.06); // uPol: połowa długości i szerokości boiska (Przepis 1: wymiary wg szczebla)
-  d = min(d, abs(p.x));
-  d = min(d, abs(length(p) - 9.15));
-  d = min(d, max(length(p) - 0.15, 0.0));
-  d = min(d, sdRamka(vec2(a.x, p.y), vec2(uPol.x - 8.25, 0.0), vec2(8.25 - 0.06, 20.16)));
-  d = min(d, sdRamka(vec2(a.x, p.y), vec2(uPol.x - 2.75, 0.0), vec2(2.75 - 0.06, 9.16)));
-  d = min(d, max(length(vec2(a.x - (uPol.x - 11.0), p.y)) - 0.12, 0.0));
-  float luk = abs(length(vec2(a.x - (uPol.x - 11.0), p.y)) - 9.15); d = min(d, a.x < uPol.x - 16.5 ? luk : 1e3);
-  vec2 rog = vec2(a.x - (uPol.x - 0.06), a.y - (uPol.y - 0.06)); d = min(d, (rog.x < 0.0 && rog.y < 0.0) ? abs(length(rog) - 1.0) : 1e3);
-  return d;
-}
+// odległość do najbliższej linii boiska (m); p: środek boiska = 0, oś X wzdłuż — liczby z Przepisu 1 (liniiBoiska.ts)
+${glslLinii()}
 // wzór koszenia: x = znak pasa (-1..1, miękko), yz = kierunek pochylenia źdźbeł; dla kratki drugi kierunek w w
 vec4 mKoszenie(vec2 p, out vec2 d2, out float s2) {
   float w = 105.0 / max(2.0, uPasy); s2 = 0.0; d2 = vec2(0.0);
@@ -204,7 +193,7 @@ kol = mix(kol, kol * 0.35 + vec3(0.02, 0.025, 0.03), woda);
 float farba = 0.0;
 if (uLinie > 0.5) {
   vec2 pl = pp + uKrzywe * 0.18 * vec2(mSzum(pp.yx * 0.09) - 0.5, mSzum(pp * 0.09 + 5.0) - 0.5);
-  float dL = sdLinie(pl), hw = 0.06 + uKrzywe * 0.03, aa = max(fwidth(dL), 1e-4);
+  float dL = sdLinie(pl), hw = ${GLSL_POL_LINII} + uKrzywe * 0.03, aa = max(fwidth(dL), 1e-4);
   farba = 1.0 - smoothstep(hw - aa, hw + aa, dL);
   if (uFarba > 0.0 && farba > 0.0) farba *= 1.0 - uFarba * smoothstep(0.35, 0.75, mFbm(pp * 2.7) + (0.5 - tA.b) * 0.5);
   farba *= mix(0.75 + 0.25 * tA.b, 1.0, 1.0 - lysa); // na glebie farba słabiej trzyma
