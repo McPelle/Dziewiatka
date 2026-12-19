@@ -57,6 +57,11 @@ klubu (dojazd ~15% dawnego, morale +3, stres −4).
 Pięć celów po 4 etapy (`katalog.ts: CELE`), rozliczane codziennie w rytmie rozgłosu (`rozglos/dzien.ts`) — oba tryby.
 Nagrody za etap 1–4: morale +3/+4/+5/+8, popularność +2/+3/+4/+6, premia do ofert sponsorskich +2/+3/+4/+6% (łącznie ≤ 15%).
 Zawodnik bez zapisanych etapów (stary zapis, generowany) dostaje etapy już osiągnięte bez nagród.
+Cel „Kariera międzynarodowa” (dawniej „Transfer za granicę”): agent → gra na szczeblu centralnym → oferta klubu z zagranicy
+(rynek: wyjazdy z lig centralnych, agent „z kontaktami za granicą” ×1,8) → mecz klubu zawodnika w pucharach UEFA w sezonie,
+w którym zawodnik gra. Samego wyjazdu nie ma wśród etapów: świat gry symuluje tylko piramidę polską, więc w karierze
+zawodnika oferta z zagranicy kończy się odmową klubu (przyjęcie oznaczałoby karierę poza symulowanym światem) — każdy
+etap jest osiągalny w obu karierach.
 
 ## Rytuał i styl gry
 Tylko dane (`rytual`, `styl`) i wybór w kreatorze — pod przyszłe sceny meczu 3D.

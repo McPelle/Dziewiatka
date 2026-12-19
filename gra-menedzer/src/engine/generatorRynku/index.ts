@@ -88,7 +88,7 @@ function zagranicaDnia(s: StanGry): void {
       if (z.klubId === s.mojKlub) {
         if (!s.oferty.some((o) => o.zawodnikId === z.id) && kw > 0) {
           s.oferty.push({ zawodnikId: z.id, klubId: "", zagr: etykietaZagr(k), kwota: kw, waznaDo: s.kolejka + 2, odDnia: s.licznikDni });
-          (z.tozsamosc ??= {}).zainteresowanieZagr = true; // etap celu kariery „Transfer za granicę”
+          (z.tozsamosc ??= {}).zainteresowanieZagr = true; // etap celu kariery „Kariera międzynarodowa”
           wiesc(s, "g", `🌍 Oferta z zagranicy: ${etykietaZagr(k)} chce ${bierOsoby(z)} — ${zl(kw)}. Decyzja w zakładce Transfery.${notaMaloletniego(z, mozeWyjechac(z, k.kraj))}`, true);
         }
       } else {

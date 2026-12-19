@@ -62,6 +62,11 @@ export function tozsamoscPelna(z: ZTozs): Required<Pick<TozsamoscZawodnika, "cha
 
 /** Mnożnik szansy na kartkę w silniku meczu (średnio ≈ 1 w populacji z DNA). */
 export const KARTKI_CHARAKTERU: Record<CharakterZawodnika, number> = { lider: 1, cichy: 0.88, porywczy: 1.25, showman: 1 };
+/** Mnożnik kartek charakteru dla zawodnika — JEDNA funkcja dla meczu w tle, z raportem i na żywo (cechy nerwowy/profesjonalista
+ *  mają własne mnożniki w silnikach, więc wtedy charakter ich nie dubluje). */
+export function mnoznikKartekCharakteru(z: ZTozs): number {
+  return z.cechy?.includes("nerwowy") || z.cechy?.includes("profesjonalista") ? 1 : KARTKI_CHARAKTERU[charakterZawodnika(z)];
+}
 /** Przesunięcia osobowości rozmówcy (generatorRozmow/osobowosc): temperament, ego, gadatliwość, profesjonalizm, humor. */
 export const OSOBOWOSC_CHARAKTERU: Record<CharakterZawodnika, { temperament: number; ego: number; gadatliwosc: number; profesjonalizm: number; humor: number }> = {
   lider: { temperament: 0, ego: 0.08, gadatliwosc: 0.12, profesjonalizm: 0.1, humor: 0.03 },

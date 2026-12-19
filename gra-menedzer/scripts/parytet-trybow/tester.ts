@@ -2142,7 +2142,7 @@ async function sekcja2110Tozsamosc() {
   // A) jeden edytor, jeden moduł
   ok(imp("src/ui/zawodnik/KreatorZawodnika.tsx", /^\.\/EdytorTozsamosci$/) && imp("src/ui/EdytorZawodnika.tsx", /^\.\/zawodnik\/EdytorTozsamosci$/), "edytor osobowości: ten sam komponent w kreatorze kariery zawodnika i w kreatorze menedżera");
   ok(imp("src/engine/karieraZawodnika/kreator.ts", /tozsamosc\/start$/) && /zapiszTozsamosc\(s, z, tozs/.test(czytaj("src/ui/EdytorZawodnika.tsx")), "zapis tożsamości: ten sam moduł silnika (engine/tozsamosc/start) w obu trybach");
-  const HAKI: [string, RegExp][] = [["src/engine/mecz.ts", /KARTKI_CHARAKTERU\[charakterZawodnika\(z\)\]/], ["src/engine/generatorRozmow/osobowosc.ts", /OSOBOWOSC_CHARAKTERU/], ["src/engine/kapitanowie/index.ts", /KAPITAN_CHARAKTERU/],
+  const HAKI: [string, RegExp][] = [["src/engine/mecz.ts", /mnoznikKartekCharakteru\(z\)/], ["src/engine/meczNaZywo.ts", /mnoznikKartekCharakteru\(p\)/], ["src/engine/generatorRozmow/osobowosc.ts", /OSOBOWOSC_CHARAKTERU/], ["src/engine/kapitanowie/index.ts", /KAPITAN_CHARAKTERU/],
     ["src/engine/szatnia/relacje.ts", /charakterZawodnika\(a\)/], ["src/engine/rozglos/stan.ts", /POP_CHARAKTERU/], ["src/engine/rozglos/sponsor.ts", /bonusSponsor/], ["src/engine/kontrakty/agent.ts", /WPLYW_AGENTA/],
     ["src/engine/generatorRynku/index.ts", /WPLYW_AGENTA\[typAgenta\(x\)\]\.zagranica/], ["src/engine/smaczki/bliscy.ts", /WPLYW_RODZINY/], ["src/engine/rozglos/dzien.ts", /rozliczCelKariery/], ["src/engine/karieraZawodnika/dzien.ts", /tekstCieszynki/]];
   const brak = HAKI.filter(([f, re]) => !re.test(czytaj(f))).map(([f]) => f);
@@ -2176,6 +2176,21 @@ async function sekcja2110Tozsamosc() {
     };
     const zp2 = zolte("porywczy"), zc2 = zolte("cichy");
     ok(zp2 > zc2 * 1.2, `silnik meczu: porywczy łapie wyraźnie więcej żółtych niż cichy (160 meczów: ${zp2} vs ${zc2})`);
+    // mecz na żywo (minuta po minucie, dograny do końca) — ten sam mnożnik charakteru (tozsamosc/rdzen: mnoznikKartekCharakteru)
+    const zolteLive = (ch: "porywczy" | "cichy") => {
+      ustawZiarno(56); let n = 0; const moj0 = s.mojKlub, tak0 = s.taktyka;
+      s.mojKlub = d; s.taktyka = { ...s.taktyka, formacja: "4-4-2", sklad: autoSklad(s, d, "4-4-2"), nastawienie: "zrownowazone" };
+      for (const id of [...s.kluby[d].zawodnicy, ...s.kluby[g].zawodnicy]) { const z = s.zawodnicy[id]; z.tozsamosc = { charakter: ch }; }
+      for (let i = 0; i < 80; i++) {
+        for (const id of [...s.kluby[d].zawodnicy, ...s.kluby[g].zawodnicy]) { const z = s.zawodnicy[id]; z.kartki = 0; z.zawieszenie = 0; z.kontuzja = 0; z.kondycja = 100; delete z.uraz; }
+        const m = cisza(() => rozpocznijMeczNaZywo(s, d, g, { tlo: true })); cisza(() => dograjDoKonca(s, m));
+        n += m.dom.zolte.length + m.gosc.zolte.length;
+      }
+      s.mojKlub = moj0; s.taktyka = tak0;
+      return n;
+    };
+    const lp = zolteLive("porywczy"), lc = zolteLive("cichy");
+    ok(lp > lc * 1.15 && /mnoznikKartekCharakteru\(p\)/.test(czytaj("src/engine/meczNaZywo.ts")) && /mnoznikKartekCharakteru\(z\)/.test(czytaj("src/engine/mecz.ts")), `mecz na żywo: ta sama funkcja mnożnika kartek; porywczy > cichy w żółtych (80 meczów dograne do końca: ${lp} vs ${lc})`);
   }
   // D) agent: prowizja i twardość żądań
   {
@@ -2210,6 +2225,13 @@ async function sekcja2110Tozsamosc() {
     // cel kariery: nagrody za nowe etapy (bez nagród za stare)
     const m0 = za.morale; za.goleKariera = 11; const n1 = T.rozliczCelKariery(a.b, za, () => {});
     ok(n1.length === 1 && za.morale === Math.min(100, m0 + 3) && za.tozsamosc!.bonusSponsor === 2 && T.postepCeluKariery(a.b, za).ukonczone === 1, "cel „100 goli”: etap 10 goli → morale +3, premia sponsorska +2%");
+    { // cel „Kariera międzynarodowa”: każdy etap osiągalny (oferta z zagranicy z rynku, mecz klubu w pucharach UEFA)
+      const { CELE } = T; const c = CELE.find((x) => x.id === "zagranica")!;
+      ok(c.etapy.map((e) => e.id).join(",") === "agent,centr,zainteresowanie,europa" && /case "zagranica:europa"/.test(czytaj("src/engine/tozsamosc/cele.ts")) && /zainteresowanieZagr = true/.test(czytaj("src/engine/kontrakty/oferty.ts")) && /zainteresowanieZagr = true/.test(czytaj("src/engine/generatorRynku/index.ts")), "cel „Kariera międzynarodowa”: etapy osiągalne w obu karierach (oferta z zagranicy z rynku, mecz w pucharach UEFA)");
+      const zu = JSON.parse(JSON.stringify(za)); zu.tozsamosc = { cel: "zagranica", celEtapy: [] }; zu.mecze = 3;
+      const kid = zu.klubId; const sU = { ...a.b, uefa: { uczestnicy: { "pl:x": { k: "pl:x", idGry: kid } }, mecze: { m1: { d: "pl:x", g: "ger", gd: 1, gg: 0 } } } } as never;
+      ok(T.etapOsiagniety(sU, zu, "europa") && !T.etapOsiagniety(a.b, zu, "europa"), "etap „Mecz w europejskich pucharach”: liczony z meczów UEFA klubu zawodnika (generatorPucharowEuropejskich)");
+    }
     const zg = s.zawodnicy[z0.id]; zg.goleKariera = 60; delete zg.tozsamosc;
     ok(T.rozliczCelKariery(s, zg, () => {}).length === 0 && T.rozliczCelKariery(s, zg, () => {}).length === 0, "generowany zawodnik / stary zapis: etapy już osiągnięte bez nagród (nagroda tylko za postęp)");
     // powrót do domu

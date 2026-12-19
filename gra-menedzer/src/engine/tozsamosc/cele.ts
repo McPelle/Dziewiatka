@@ -9,7 +9,12 @@ import { celKariery } from "./rdzen";
 
 const poziom = (s: StanGry, z: Zawodnik) => (z.klubId ? s.kluby[z.klubId]?.poziom : undefined) ?? 99;
 const gra = (z: Zawodnik) => (z.mecze ?? 0) > 0;
-const zagrKlub = (s: StanGry, z: Zawodnik) => (!!z.klubId && !s.kluby[z.klubId] && /\(.+\)$/.test(z.kariera?.[z.kariera.length - 1]?.klub ?? "")) || /\(.+\)$/.test((z.kariera ?? []).find((k) => k.do === null)?.klub ?? "");
+/** Klub zawodnika rozegrał w tym sezonie mecz w pucharach UEFA (generatorPucharowEuropejskich), a zawodnik gra w sezonie. */
+function meczUefa(s: StanGry, z: Zawodnik): boolean {
+  const u = s.uefa; if (!u || !z.klubId || !gra(z)) return false;
+  const klucze = new Set(Object.values(u.uczestnicy ?? {}).filter((x) => x.idGry === z.klubId).map((x) => x.k));
+  return klucze.size > 0 && Object.values(u.mecze ?? {}).some((m) => (klucze.has(m.d) || klucze.has(m.g)) && m.gd != null);
+}
 
 /** Czy etap celu jest osiągnięty (czysta funkcja stanu gry). */
 export function etapOsiagniety(s: StanGry, z: Zawodnik, etap: string): boolean {
@@ -29,7 +34,7 @@ export function etapOsiagniety(s: StanGry, z: Zawodnik, etap: string): boolean {
     case "gole100:g100": return (z.goleKariera ?? 0) >= 100;
     case "zagranica:agent": return !!(z.mandat || z.agent);
     case "zagranica:zainteresowanie": return !!z.tozsamosc?.zainteresowanieZagr;
-    case "zagranica:wyjazd": return zagrKlub(s, z);
+    case "zagranica:europa": return meczUefa(s, z);
     case "wierny:s3": return stazWKlubie(s, z) >= 3;
     case "wierny:s5": return stazWKlubie(s, z) >= 5;
     case "wierny:s8": return stazWKlubie(s, z) >= 8;

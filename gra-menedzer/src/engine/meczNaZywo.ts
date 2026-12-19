@@ -53,6 +53,7 @@ import { czyKarny, nowyStanOczu, notaNaZywo, ryzykoFaulu, strefaZawodnika, szans
 // realizm: pogoda w symulacji, ławka, sędziowie, heatmapy
 import { losowanieKapitanow, losowanieKarnych, opaskaNaBoisku, przekazanieOpaski, rozmowcaZSedzia, type Losowanie } from "./kapitanowie";
 import { wMiejscowosci } from "./audyt2026/miejsce";
+import { mnoznikKartekCharakteru } from "./tozsamosc/rdzen"; // 2.1.10: charakter — ten sam mnożnik kartek co mecz w tle i z raportem
 import {
   aktorzyZDruzyny, budujAkcje, charakterTrenera, czasBronic, czasGonic, formy, golNieuznany, golUznanySporny, karnyPodyktowany, komentarzBledu, Los,
   minutyZmian, odpowiedzNaTaktyke, opisBleduBramkarza, przedstawTrenera, stylAkcjiTrenera, sytuacjaSporna, szansaBleduBramkarza, tekstGolaZRoznego,
@@ -731,15 +732,17 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (!z.naBoisku.length) continue;
     const czasMn = !moje && okr === "czas" ? 1 : moje && okr === "czas" ? 1.4 : 1;
     const temp = temperaturaMeczu(`${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`); // rozrzut kartek między meczami (sędzia, stawka)
-    if (szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * temp * mn * czasMn * sL.kartki(z.klubId))) {
-      const id = wybierzZ(s, z.naBoisku, (p) => (z.zolte.includes(p.id) ? KAL.kartkiNaZywo.ostroznoscPoZoltej : 1) * (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1)
+    // 2.1.10: charakter — średni mnożnik zawodników na boisku (jak suma szans indywidualnych w meczu w tle) i waga wyboru ukaranego
+    const chMn = z.naBoisku.reduce((a, id) => a + (s.zawodnicy[id] ? mnoznikKartekCharakteru(s.zawodnicy[id]) : 1), 0) / z.naBoisku.length;
+    if (szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * temp * mn * czasMn * sL.kartki(z.klubId) * chMn)) {
+      const id = wybierzZ(s, z.naBoisku, (p) => (z.zolte.includes(p.id) ? KAL.kartkiNaZywo.ostroznoscPoZoltej : 1) * (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * mnoznikKartekCharakteru(p) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1)
         * (0.75 + u(p, "agr") / 200) * (1.29 - u(p, "temper") / 200) * (1.168 - u(p, "sport") / 333))!.id;
       const powodK = moje && okr === "czas" && szansa(0.4) ? "gra na czas" : wybierz(["faul taktyczny", "ostre wejście", "dyskusje z sędzią", "faul od tyłu"]);
       if (/faul|wejście/.test(powodK)) faulPrzedKartka(s, m, z);
       dajKartke(s, m, z, id, minZap, minTxt, "zolta", powodK);
-    } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * temp * mn * sL.kartki(z.klubId))) {
+    } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * temp * mn * sL.kartki(z.klubId) * chMn)) {
       faulPrzedKartka(s, m, z);
-      const czerw = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.5 : 1) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))?.id ?? wybierz(z.naBoisku);
+      const czerw = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.5 : 1) * mnoznikKartekCharakteru(p) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))?.id ?? wybierz(z.naBoisku);
       dajKartke(s, m, z, czerw, minZap, minTxt, "czerwona", wybierz(["brutalny faul", "przerwanie realnej szansy na bramkę", "uderzenie rywala"]));
     }
     // zgubiony but (IFAB 4: gra do najbliższej przerwy w grze) — hasz zamiast losowania, by nie przesuwać strumienia RNG meczu

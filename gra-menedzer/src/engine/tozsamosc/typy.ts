@@ -38,7 +38,7 @@ export interface TozsamoscZawodnika {
   bonusSponsor?: number;
   /** przeprowadzka rodziny już się odbyła (dzień gry) */
   przeprowadzkaDzien?: number;
-  /** agent przyniósł zainteresowanie klubu z zagranicy (etap celu „Transfer za granicę”) */
+  /** agent przyniósł zainteresowanie klubu z zagranicy (etap celu „Kariera międzynarodowa”) */
   zainteresowanieZagr?: boolean;
   /** ostatni klub, w którym „powrót do domu” był ogłoszony (bez dubli) */
   powrotKlub?: string;

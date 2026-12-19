@@ -48,8 +48,8 @@ export const CELE: { id: IdCelu; nazwa: string; ikona: string; opis: string; eta
     { id: "ovr50", tekst: "OVR co najmniej 50" }, { id: "liga3", tekst: "Gra na szczeblu II ligi lub wyżej" }, { id: "powolanie", tekst: "Pierwsze powołanie (dowolna kadra)" }, { id: "kadraA", tekst: "Powołanie do reprezentacji Polski" }] },
   { id: "gole100", nazwa: "100 goli w karierze", ikona: "⚽", opis: "snajperski dorobek", etapy: [
     { id: "g10", tekst: "10 goli" }, { id: "g25", tekst: "25 goli" }, { id: "g50", tekst: "50 goli" }, { id: "g100", tekst: "100 goli" }] },
-  { id: "zagranica", nazwa: "Transfer za granicę", ikona: "✈️", opis: "gra w lidze zagranicznej", etapy: [
-    { id: "agent", tekst: "Umowa z agentem" }, { id: "centr", tekst: "Gra na szczeblu centralnym (I–II liga)" }, { id: "zainteresowanie", tekst: "Zainteresowanie klubu z zagranicy" }, { id: "wyjazd", tekst: "Transfer do klubu zagranicznego" }] },
+  { id: "zagranica", nazwa: "Kariera międzynarodowa", ikona: "✈️", opis: "na radarze Europy", etapy: [
+    { id: "agent", tekst: "Umowa z agentem" }, { id: "centr", tekst: "Gra na szczeblu centralnym (I–II liga)" }, { id: "zainteresowanie", tekst: "Oferta klubu z zagranicy" }, { id: "europa", tekst: "Mecz w europejskich pucharach" }] },
   { id: "wierny", nazwa: "Wierny jednemu klubowi", ikona: "🛡", opis: "legenda jednego herbu", etapy: [
     { id: "s3", tekst: "3 sezony w jednym klubie" }, { id: "s5", tekst: "5 sezonów w jednym klubie" }, { id: "s8", tekst: "8 sezonów w jednym klubie" }, { id: "s10", tekst: "10 sezonów i opaska kapitana" }] },
 ];
