@@ -1,5 +1,6 @@
 // Rozmowa z zawodnikiem w gabinecie trenera (3D): biurko, okno z widokiem na boisko, tablica taktyczna, gablota z pucharami,
 // herb klubu na ścianie. Zawodnik siedzi naprzeciwko w stroju treningowym klubu i reaguje mimiką i gestami.
+import { opcjeSztabuSceny } from "../ubiorSztabu3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import * as THREE from "three";
@@ -89,7 +90,7 @@ export function Rozmowa3D({ klub, z, emocja, mowi, trofea, trenerDna, mina }: { 
     for (let i = 0; i < Math.min(8, trofea); i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.03, 0.22, 10), zloto); p.position.set(2.5, 0.55 + Math.floor(i / 3) * 0.45, -1.7 + (i % 3) * 0.45); scena.add(p); } }
     // zawodnik (strój treningowy klubu) — siedzi naprzeciw kamery; trener (od tyłu, przy kamerze)
     const zaw: Postac = stworzPostac({ ...wyglad3D(z), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor === "pasy" ? "jednolity" : kit.wzor, spodenki: kit.dodatek, getry: kit.baza, nr: z.numer, nazwisko: z.nazwisko, seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true });
-    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    const trener = stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", ...opcjeSztabuSceny(null, klub, "trener", "trener-moj", { wnetrze: true }), nr: 0, seed: 21, model: true, cywil: true }); // 2.1.12: ubiór sztabu z jednego źródła
     const mdl = !!zaw.rig; // model z Blendera: biurko i krzesła na wysokość klipów (postacie przy stole w skali 1)
     // prawdziwy wzrost (sylwetka3d): biurko na wysokość trenera, krzesła na wysokość siedzących
     const kZ = zaw.rig ? zaw.g.scale.y : 1, kT = trener.rig ? trener.g.scale.y : 1;

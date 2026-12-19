@@ -3,6 +3,8 @@
 // trener i prezes. Przebieg: dekoracja medalami (przedstawiciel związku zawiesza medale po kolei), wręczenie pucharu kapitanowi,
 // kapitan unosi puchar (poza „trzymaSzal” — puchar między dłońmi modelu), drużyna świętuje (klip „radosc” — osobiste cieszynki
 // ze Studia ruchu wg DNA zawodnika), konfetti w barwach klubu, sztuczne ognie i flesze. Bez WebGL — komponent nic nie rysuje.
+import { opcjeSztabuSceny } from "../ubiorSztabu3d";
+import { postacOsoby } from "./osoby3d";
 import { zapamietajWiek } from "../../engine/generatorStarzenia";
 import { wiekTreneraGracza, dnaTreneraGracza } from "../wiekOsoby";
 import { useEffect, useRef, useState } from "react";
@@ -110,10 +112,10 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
       p.g.position.set(x, 0.3, -0.2 - Math.abs(x) * 0.08); p.g.rotation.y = -x * 0.05; scena.add(p.g); zaw.push({ p, id: z.id, x });
     });
     zapamietajWiek(dnaTreneraGracza(s), wiekTreneraGracza(s)); // łatka 1.6.6: twarz trenera gracza starzeje się z sezonami (jak portret)
-    const trener = stworzPostac({ dna: dnaTreneraGracza(s), budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, koszulka: "#1d2536", spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, model: true, cywil: true });
+    const trener = stworzPostac({ dna: dnaTreneraGracza(s), budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...opcjeSztabuSceny(s, klub, "trener", "trener-moj"), nr: 0, seed: 21, model: true, cywil: true }); // 2.1.12: ubiór sztabu z jednego źródła
     trener.g.position.set(3.9, 0.3, 0.3); trener.g.rotation.y = -0.5; scena.add(trener.g);
     // przedstawiciel związku (dekoruje medalami) — osoba z trwałym id, z którego wynika DNA
-    const dzialacz = stworzPostac({ osoba: `dzialacz-zpn-${klub.id}`, rola: "prezes", twarz: true, koszulka: "#2a2d33", spodenki: "#2a2d33", getry: "#2a2d33", nr: 0, seed: 4242, model: true, cywil: true, siwy: true });
+    const dzialacz = postacOsoby("prezes", `dzialacz-zpn-${klub.id}`, {}, { twarz: true, seed: 4242, siwy: true }, false); // 2.1.12: ubiór osoby z jednego źródła
     dzialacz.g.position.set(-4.2, 0.3, 0.6); scena.add(dzialacz.g);
     // medale (pojawiają się po kolei) i puchar
     const medale = zaw.map(() => { const m = medal(kolor, kit.dodatek ?? "#ffffff"); m.visible = false; scena.add(m); return m; });

@@ -55,6 +55,12 @@ export function opcjePostaciSztabu(ub: UbiorSztabu, odziez?: OdziezSztabu3d): { 
   if (odziez && ub.gora !== "garnitur" && ub.gora !== "plaszcz") o.odziez = { marka: odziez.marka, herb: ub.herb || ub.gora === "dres" ? odziez.herb : undefined, nazwa: odziez.nazwa };
   return o;
 }
+/** 2.1.12: opcje postaci członka sztabu klubu dla scen (rozmowa, prezentacja, ceremonie, trening) — jedno źródło jak na ławce:
+ *  generator ubioru z pogody dnia (we wnętrzu 20°C: bez płaszcza i czapki). Bez wyjątku — zawsze komplet z butami. */
+export function opcjeSztabuSceny(s: StanGry | null | undefined, klub: Klub, rola: RolaSztabuLawki, osobaId: string, o: { wnetrze?: boolean; odziez?: OdziezSztabu3d } = {}): ReturnType<typeof opcjePostaciSztabu> {
+  try { return opcjePostaciSztabu(ubiorSztabuKlubu(s, klub, rola, osobaId, o.wnetrze ? { temp: 20 } : {}), o.odziez); }
+  catch { return { koszulka: "#1d2536", dodatek: "#2a3550", wzor: "rekaw", spodenki: "#1d2536", getry: "#1d2536", buty: "#16181c", dlugiRekaw: true }; }
+}
 function opcjeBez(ub: UbiorSztabu): ReturnType<typeof opcjePostaciSztabu> {
   const ciemneButy = "#16181c";
   switch (ub.gora) {

@@ -1,6 +1,7 @@
 // Stadion 3D budowany z danych klubu (Three.js): murawa z pasami koszenia, linie, bramki z siatkami, trybuny wg pojemności
 // (klasa B — ławeczka i barierki, Ekstraklasa — 4 trybuny + narożniki + drugi poziom), dach, maszty oświetleniowe,
 // bandy reklamowe z nazwami sponsorów, tablica wyników, kibice (instancje), otoczenie miasto/wieś, place budowy.
+import { postacOsoby } from "./osoby3d";
 import * as THREE from "three";
 import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
 import { obiekt } from "./zasobyBlender";
@@ -824,7 +825,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     const wieza = new THREE.Mesh(new THREE.BoxGeometry(1.4, 34, 1.4), zolty); wieza.position.set(6, 17, 0); bud.add(wieza);
     const wys = new THREE.Mesh(new THREE.BoxGeometry(34, 1, 1), zolty); wys.position.set(-4, 34, 0); wys.name = "wysiegnik"; bud.add(wys);
     const lina = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 20), new THREE.MeshStandardMaterial({ color: 0x222222 })); lina.position.set(-14, 24, 0); bud.add(lina);
-    for (let i = 0; i < 6; i++) { const w = robotnik(); w.position.set(-14 + r() * 28, 0, -7 + r() * 14); w.rotation.y = r() * 6; w.name = "robotnik"; bud.add(w); }
+    for (let i = 0; i < 6; i++) { const w = robotnik(`${klub.id}-${b.cel.rodzaj}-${i}`, o); w.position.set(-14 + r() * 28, 0, -7 + r() * 14); w.rotation.y = r() * 6; w.userData.ry0 = w.rotation.y; w.name = "robotnik"; bud.add(w); }
     const kop = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 2.4), zolty); kop.position.set(-8, 1.2, 4); bud.add(kop);
     const pozP = b.cel.rodzaj === "stadion" ? b.cel.projekt?.poz : undefined; // miejsce wybrane w projekcie trybuny (plan 2D / duch 3D)
     if (pozP) { bud.position.set(pozP.x, 0, pozP.z); bud.rotation.y = (pozP.rot * Math.PI) / 180; } else bud.position.set(pos[0], 0, pos[1]); grupa.add(bud);
@@ -840,7 +841,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
     U_KIB.uCzas.value = t; U_KIB.uEmocje.value = emocje;
     for (const g of grupyKibicow) if (g.szal) g.szal.visible = g.mlyn || emocje > 0.35 || (rk?.doping ?? 0) > 0.4; // szaliki w górę przy dopingu
     for (const x of dzwigi) x.rotation.y = Math.sin(t * 0.15) * 0.6;
-    for (const x of robotnicy) x.position.y = Math.abs(Math.sin(t * 3 + x.id)) * 0.08;
+    for (const x of robotnicy) x.rotation.y = (x.userData.ry0 ?? 0) + Math.sin(t * 0.7 + x.id) * 0.5; // 2.1.12: praca w miejscu, stopy na ziemi (wcześniej podskoki nad placem)
     for (const f of choragiewkiRozne) f.rotation.y = Math.sin(t * 2.2 + f.position.z) * 0.25; // chorągiewki rożne na wietrze
     detale.aktualizuj(t); // flagi, dym z grilla
     const dtR = Math.min(0.1, Math.max(0, t - tRekw)); tRekw = t; for (const x of rekwizyty) x.aktualizuj(dtR, Math.max(rk?.doping ?? 0, emocje * 0.8)); // flagi łopoczą szybciej przy dopingu
@@ -855,14 +856,12 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   return { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag, otoczenie: otoczenieGr };
 }
 
-/** Prosty robotnik budowlany (kask, kamizelka). */
-function robotnik(): THREE.Group {
-  const g = new THREE.Group();
-  const kam = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.3), new THREE.MeshStandardMaterial({ color: 0xff6a00 })); kam.position.y = 1.2;
-  const nogi = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.85, 0.28), new THREE.MeshStandardMaterial({ color: 0x2d3a55 })); nogi.position.y = 0.45;
-  const glowa = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshStandardMaterial({ color: 0xe0b28c })); glowa.position.y = 1.75;
-  const kask = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffe14d })); kask.position.y = 1.8;
-  g.add(kam, nogi, glowa, kask); return g;
+/** Robotnik budowlany (2.1.12): pełna postać z ubiorem roli (kamizelka z napisem, spodnie robocze, buty, kask) z jednego źródła
+ *  (ui/ubiorOsob → three/osoby3d) — wcześniej bryła z pudełek bez rąk i nóg. Pogoda jak na stadionie (śnieg: kurtka pod kamizelką). */
+function robotnik(id: string, o: OpcjeStadionu): THREE.Group {
+  const p = postacOsoby("robotnik", `budowa-${id}`, { opad: o.snieg ? "snieg" : o.deszcz ? "deszcz" : null, temp: o.snieg || o.mroz ? -2 : undefined }, { seed: 900, lekka: !!o.lekka }, false);
+  p.g.traverse((x) => (x.castShadow = false));
+  return p.g;
 }
 
 /** Niebo jako gradient (dzień / wieczór / noc z gwiazdami) — tło sceny. */

@@ -5,6 +5,7 @@
 // sakkady i odwracanie wzroku przy unikach. Pytający dziennikarz (DNA z puli klubu) podnosi rękę i trzyma dyktafon,
 // kamera tnie jak realizator: pytający zza ramienia trenera → zbliżenie trenera przy odpowiedzi → plan ogólny.
 // Reakcja sali na odpowiedź (morale/kibice/zarząd): uśmiech i potakiwanie albo szmer — dziennikarze odwracają się do siebie.
+import { postacOsoby } from "./osoby3d";
 import { opcjePostaciSztabu, ubiorSztabuKlubu } from "../ubiorSztabu3d";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -141,7 +142,8 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
       : stworzPostac({ dna: trenerDna, rola: "trener", osoba: "trener-moj", koszulka: strT.baza, dodatek: strT.dodatek, spodenki: "#1d2536", getry: "#1d2536", nr: 0, seed: 21, wzor: "jednolity", ...(ubT ? { koszulka: ubT.koszulka, dodatek: ubT.dodatek, spodenki: ubT.spodenki, getry: ubT.getry, buty: ubT.buty, dlugiRekaw: ubT.dlugiRekaw, odziez: ubT.odziez } : {}), model: true, cywil: true });
     // obok trenera: rzecznik prasowy (koszula w barwach), kierownik drużyny (kurtka klubowa) albo prezes (szary garnitur)
     const ubK = plan.prowadzacy === "kierownik" ? (() => { try { return opcjePostaciSztabu(ubiorSztabuKlubu(null, klub, "kierownik", "kierownik-moj"), odz); } catch { return null; } })() : null;
-    const rzecznik = stworzPostac({ rola: plan.prowadzacy === "prezes" ? "prezes" : plan.prowadzacy === "kierownik" ? "sztab" : "dziennikarz", osoba: `${plan.prowadzacy}:${klub.id}`, koszulka: plan.prowadzacy === "prezes" ? "#5b6068" : k1, dodatek: plan.prowadzacy === "prezes" ? "#e9ecef" : k1, spodenki: "#222", getry: "#222", nr: 0, seed: 34, wzor: "jednolity", ...(ubK ? { koszulka: ubK.koszulka, dodatek: ubK.dodatek, spodenki: ubK.spodenki, getry: ubK.getry, buty: ubK.buty, dlugiRekaw: ubK.dlugiRekaw, odziez: ubK.odziez } : {}), model: true, cywil: true });
+    const rzecznik = ubK ? stworzPostac({ rola: "sztab", osoba: `${plan.prowadzacy}:${klub.id}`, ...ubK, nr: 0, seed: 34, model: true, cywil: true })
+      : postacOsoby(plan.prowadzacy === "prezes" ? "prezes" : "rzecznik", `${plan.prowadzacy}:${klub.id}`, { wnetrze: true, barwy: [k1, k2] }, { seed: 34 }, false); // 2.1.12: ubiór osoby z jednego źródła (ui/ubiorOsob)
     const mdl = !!trener.rig && !!rzecznik.rig;
     // prawdziwy wzrost (sylwetka3d): krzesło dopasowane do osoby — przedramiona na blacie, nogi schowane za obrusem
     const dyStol = (q: Postac) => (q.rig ? (1 - q.g.scale.y) * WYS_BLATU : 0);
@@ -182,7 +184,6 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
       rzecznik.g.position.set(0.75, 0.3, -1.65); scena.add(rzecznik.g); siedz(rzecznik);
     }
     // sala: dziennikarze z puli klubu (DNA), dalej fotoreporterzy i kamerzyści — tyle, ilu przychodzi na tym szczeblu
-    const ubrania = ["#3b4a63", "#5a4636", "#2f2f2f", "#6b7a8a", "#7a2a2a", "#44553a", "#8a7a5a"];
     const ilu = Math.max(1, lekka ? Math.min(8, plan.sluchaczeTelefon) : telefon ? plan.sluchaczeTelefon : plan.sluchacze);
     const pula = (dziennikarze ?? []).slice(0, ilu);
     const dzienn: { p: Postac; aparat: THREE.Mesh; z: ZyciePostaci; klucz: string; notuje: boolean }[] = [];
@@ -191,7 +192,7 @@ export function Konferencja3D({ klub, marka, sponsorzy, typ, nastroj, nrPytania,
     for (let i = 0; i < ilu; i++) {
       const rz = Math.floor(i / naRzad), kol = i % naRzad, dz = pula[i];
       const klucz = dz ? dz.klucz ?? `${dz.imie} ${dz.nazwisko}` : `sala:${klub.id}:${i}`;
-      const p = stworzPostac({ rola: "dziennikarz", dna: dz?.dna, osoba: klucz, koszulka: ubrania[(hasz(klucz) + i) % ubrania.length], dodatek: ubrania[(i + 3) % ubrania.length], spodenki: "#25282e", getry: "#25282e", nr: 0, seed: 50 + i * 13, wzor: "jednolity", model: mdl, cywil: true });
+      const p = postacOsoby("dziennikarz", klucz, { wnetrze: true }, { dna: dz?.dna, seed: 50 + i * 13, model: mdl }, false);
       p.g.position.set(-((naRzad - 1) * odst) / 2 + kol * odst + (rz % 2) * 0.4, PODL, 1.6 + rz * 1.3); p.g.rotation.y = Math.PI + (kol - (naRzad - 1) / 2) * 0.08; if (p.rig) { p.poza = "sluchaSiedzi"; p.pozaT = 1; } else siedz(p); scena.add(p.g);
       if (plan.krzesla !== "lawki" || kol === 0) { const krzeslo = new THREE.Mesh(new THREE.BoxGeometry(plan.krzesla === "lawki" ? naRzad * odst : 0.5, 0.06, 0.5), mKrzD); krzeslo.position.set(plan.krzesla === "lawki" ? 0 : p.g.position.x, PODL + (p.rig ? WYS_SIEDZISKA * p.g.scale.y - 0.03 : 0.48), p.g.position.z + 0.05); scena.add(krzeslo); }
       // aparat (fotoreporter, sala) albo dyktafon/telefon (niższe ligi) w prawej dłoni

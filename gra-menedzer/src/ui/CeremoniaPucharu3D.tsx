@@ -3,6 +3,7 @@
 // Przebieg: scena (podest) na murawie → finaliści po kolei po medale → zdobywcy po medale → kapitan wznosi puchar, konfetti,
 // fajerwerki, finaliści biją brawo. Pozy postaci po nazwach (radosc, klaszcze, stoi, bieg) — klipy studia ruchu podmieniają je same.
 // Ładowane leniwie (src/ui/leniwe/ceremonia.tsx) — three.js tylko przy pierwszym otwarciu.
+import { postacOsoby } from "./three/osoby3d";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import * as THREE from "three";
@@ -95,7 +96,7 @@ export function CeremoniaPucharu3D({ s, zwyciezca, finalista, rodzaj, wynik, onZ
       const naStole = new THREE.Group(); naStole.position.set(0, H_PODEST + 1.0, -6.9); scena.add(naStole);
       let cup: THREE.Object3D | null = trofeum(model); if (cup) cup.scale.setScalar(1.6); naStole.add(cup ?? pucharZapasowy());
       // przedstawiciel związku (bez nazwiska) przy stole
-      const oficjel = stworzPostac({ cywil: true, koszulka: "#1b1f2a", spodenki: "#1b1f2a", getry: "#111111", nr: 0, seed: 7, rola: "prezes", dna: 77001, model: !lekka, lekka });
+      const oficjel = postacOsoby("dyrektor", "oficjel-zwiazku-puchar", {}, { dna: 77001, seed: 7, model: !lekka, lekka }, false); // 2.1.12: ubiór osoby z jednego źródła
       const hO = new THREE.Group(); hO.add(oficjel.g); hO.position.set(1.2, H_PODEST, -6.4); scena.add(hO);
       // drużyny
       const ile = lekka ? 11 : 16;
