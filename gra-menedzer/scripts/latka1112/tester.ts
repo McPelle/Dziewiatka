@@ -26,6 +26,18 @@ import { pilkaDlaMeczu } from "../../src/engine/pilki";
 import { MARKA } from "../../src/engine/generatorKorkow/marki";
 import type { ReprRodzaj } from "../../src/engine/generatorNaszywek/typy";
 import { ustawTryb } from "../../src/engine/tryby";
+import { umowyKlubu } from "../../src/engine/generatorReklamStroju/sponsorzyKlubu";
+import type { StanGry } from "../../src/engine/types";
+import type { MeczLive } from "../../src/engine/meczNaZywo";
+// Parytet trybów: piłka gospodarza („gospodarz:<marka>”) bierze markę z umowy producenta strojów gospodarza — dla klubu gracza
+// prawdziwa umowa (s.sponsorzy, 1.6.3), dla AI przetarg okresowy (P2, 17.12). Przełączenie s.mojKlub zmienia więc ŹRÓDŁO marki
+// (zamierzone); odcisk parytetu liczy piłkę gospodarza zawsze z jednego źródła (umowa jak dla klubu AI w bieżącym sezonie).
+const pilkaParytet = (s: StanGry, m: MeczLive): PilkaMeczu => {
+  const kd = s.kluby[m.dom.klubId];
+  const producent = kd ? umowyKlubu({ mojKlub: "", sezon: s.sezon }, kd).find((x) => x.typ === "producent")?.nazwa : undefined;
+  return pilkaRozgrywek(tozsamoscMeczu(s, m), { nazwa: kd?.nazwa, producent });
+};
+
 
 ustawZiarno(1112);
 const SZYBKO = process.argv.includes("--szybko");
@@ -232,7 +244,7 @@ async function mecze() {
     cisza(); let d; try { d = await przygotujScen(sc); } catch (e) { glos(); spr(false, `${sc.id}: scenariusz (${(e as Error).message})`); continue; } glos();
     const { s, m } = d;
     const t = tozsamoscMeczu(s, m), b = pilkaDlaMeczu(s, m);
-    const odcisk = () => { const tt = tozsamoscMeczu(s, m); const pp = planOprawyStadionu({ t: { ...tt, realizacja: realizacjaTypowa(tt) }, czysty: false, led: true }); return JSON.stringify([tt.nazwaStadion, tt.paleta, tt.plikLogo ?? tt.logoObraz?.uri.slice(0, 40), pp, pilkaDlaMeczu(s, m)]); };
+    const odcisk = () => { const tt = tozsamoscMeczu(s, m); const pp = planOprawyStadionu({ t: { ...tt, realizacja: realizacjaTypowa(tt) }, czysty: false, led: true }); return JSON.stringify([tt.nazwaStadion, tt.paleta, tt.plikLogo ?? tt.logoObraz?.uri.slice(0, 40), pp, pilkaParytet(s, m)]); };
     const o0 = odcisk();
     spr(odcisk() === o0, `${sc.id}: determinizm (dwa wywołania — ten sam wynik)`);
     // tryb gry i klub gracza: menedżer gospodarza → gościa → kariera zawodnika (flaga) → sezon jednej rundy

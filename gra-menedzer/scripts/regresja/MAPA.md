@@ -1,0 +1,675 @@
+# Regresja wszystkich wydanych wersji — mapa pokrycia
+
+Każda linia listy nowości (`src/data/wersja.json` → `historia`, od 1.0 do 2.1.10) ma tu stałą kontrolę automatyczną albo
+jest oznaczona jako **wizualne — bramka zrzutów** (`scripts/studio-grafiki/bramka.sh`: czysty wygląd, którego nie da się
+sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
+
+* **łańcuch** — testery, które już uruchamia łańcuch wydania (paczki P2–P13, parytet trybów, łatki 1.13–1.19, …);
+* **wszystkie.sh** — testery spoza łańcucha, potrzebne do pełnego pokrycia: `bash scripts/regresja/wszystkie.sh` (każdy z `timeout 1500`,
+  wiersz `== <tester> EXIT <kod> (<s>s)`, kod wyjścia ≠ 0, gdy którykolwiek jest czerwony);
+* **nowe: regresja/tester.ts** — małe kontrole pozycji bez własnego testera (sekcje „== <wersja> …”), też w `wszystkie.sh`.
+
+Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
+z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
+
+## Podsumowanie
+
+| | przed: uruchamiane w łańcuchu wydania | przed: jakikolwiek tester istniał (także nieuruchamiany) | po: łańcuch + wszystkie.sh + regresja |
+|---|---|---|---|
+| linie z kontrolą (bez czysto wizualnych: 420) | 287 | 415 | **420** |
+| wersje w pełni pokryte (z 36) | 13 | — | **36** |
+
+Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
+
+### Naprawy przy pierwszym pełnym przebiegu `wszystkie.sh`
+
+* `awanse-spadki` — **błąd silnika**: klub wycofany z rozgrywek reaktywował się od najniższej klasy, choć jego rezerwy nadal grały
+  szczebel wyżej (rezerwy wyżej niż I zespół, wbrew PZPN IX/140). Poprawka w `src/engine/sezon.ts` (reaktywacje): klub z grającymi
+  rezerwami nie reaktywuje się.
+* `kariera-zawodnika/test_starzenie` — **błąd silnika**: na przełomie sezonu umowa postaci gracza wygasała, a w tym samym kroku
+  uzupełnianie kadr AI (`uzupelnijKadreAI` → `indeksWolnegoAI`, `src/engine/rownowaga/szczeble.ts`) brało ją z puli wolnych,
+  zanim gracz mógł wybrać klub (cofał to dopiero strażnik). Pula wolnych dla AI pomija teraz postać gracza; kontrola w
+  `regresja/tester.ts` (sekcja 2.0.0).
+* `latka110` — **błąd silnika**: `minimumUstawowe` (trybunyKibicow/sluzby.ts) liczył jeszcze starym wzorem sprzed 1.17; teraz
+  korzysta z tej samej reguły co plan zabezpieczenia (`minimumSluzbUBIM`). Opis sekcji testera poprawiony.
+* `statystyki-r9` (S5) — tester nieaktualny od 1.17: po czerwonej za dwie żółte obie żółte wliczają się do rejestru (RD art. 63 § 4),
+  więc `z.kartki = żółte + druga żółta`, a nie `−`.
+* `latka204` — licznik systemów rozmów zeruje się przy każdej nowej grze (1.19 pkt 21); tester sumuje go teraz przed każdą kolejną grą.
+* `latka201` — mediana morale 79 przy tych samych ziarnach (2.1.10: lider trzyma szatnię) — próg 78 → 80; zawieszenie na 100 łapie osobna kontrola.
+* `latka116` (sekcja C) — od 2.1.6 okna używają `<ArkuszEkranu onZamknij>` (nagłówek z ✕ rysuje ds/arkusz); audyt to uwzględnia.
+* `oprawa-tv` — **błąd danych**: 6 sędziów UEFA (`src/data/sedziowieUefaZespoly.ts`) miało pełne imię i nazwisko w polu nazwiska
+  (pusta plansza „imię” w transmisji meczu kadry) — rozdzielone.
+* `asystent-auto` — od P7 (pkt 37) bramkarz awaryjnie w polu dostaje role linii slotu (tester sprawdzał tylko role pozycji);
+  kontrola „zastosowany skład” nie liczy zawodnika zawieszonego PO ustaleniu składu tego samego dnia (kontrola antydopingowa po meczu).
+* `latka111` — scenariusze `lm_final` i `superpuchar_uefa` (P3) to UEFA od fazy ligowej wzwyż: oczekiwany stadion „czysty”.
+* `latka1112`, `latka1113` — piłka gospodarza bierze markę z umowy producenta strojów (klub gracza: prawdziwa umowa, AI: przetarg P2),
+  więc odcisk parytetu trybów liczy piłkę gospodarza z jednego źródła.
+* `herb-wlasny` — los zestawu trafił (po rozbudowie puli herbów 18.12) na 96-pikselowy herb jako przypadek „bez tła”; taki przypadek
+  dla źródeł < 200 px jest pomijany (`zestaw.py`), silnik bez zmian.
+* `nowy-sezon/tester-nowe-kluby` wymaga pliku puli z sieci (`--pula`) — w zestawie offline zastąpiony `tester-sezony-nowe-kluby`.
+
+### Otwarte (do zrobienia poza testerami)
+
+* Okno skanera twarzy (`src/ui/skaner/SkanerTwarzy.tsx`) ma własny wiersz tytułu z ✕ zamiast `NaglowekArkusza` — jedyny wyjątek
+  dopisany do listy audytu `scripts/latka116/tester.ts` (sekcja C); po poprawce w UI usunąć go z listy.
+* Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
+  testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
+
+## 1.0 (09.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Drużyna rezerw jako sekcja klubu: nowy ekran Skład → Rezerwy, przepisy o grze zawodników z pierwszej drużyn… | `lowca-bledow/test_lataka10 (1)` [wszystkie.sh]; `rezerwy` [wszystkie.sh] |
+| 2 | Statystyki ligowe: liga w liczbach, zestawienie kartek, plany rozwoju zawodników i raport dyrektora sportowego | `lowca-bledow/test_lataka10 (2)` [wszystkie.sh]; `statystyki-r9` [wszystkie.sh] |
+| 3 | Nowe przepisy (Młodzieżowiec 2.0, delegat meczowy, agenci z licencją FIFA), urodziny zawodników, fair play… | `lowca-bledow/test_lataka10 (3)` [wszystkie.sh]; `przepisy-r9 (#5, #6/#13)` [wszystkie.sh]; `pozostale-r9 (fair play, hot-seat)` [wszystkie.sh] |
+
+## 1.1 (09.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Każdy klub ma własny kołnierz koszulki: różne kroje i wykończenia, także w strojach reprezentacji | `lowca-bledow/test_lataka11 (1)` [wszystkie.sh]; `kolnierze` [wszystkie.sh] |
+| 2 | Korki i sprzęt: buty różnych marek, nowy ekran sprzętu w profilu zawodnika, a stan butów ma wpływ na ryzyko… | `lowca-bledow/test_lataka11 (2)` [wszystkie.sh]; `korki` [wszystkie.sh] |
+| 3 | Stroje meczowe bliżej realiów: reklama na piersi według przepisów, ubiór na pogodę (termo, czapki, ochrania… | `lowca-bledow/test_lataka11 (3)` [wszystkie.sh]; `ubior` [wszystkie.sh]; `komplet-meczowy (A, D)` [łańcuch] |
+| 4 | Nowa ekonomia: rachunek wyników sezonu w Finansach i te same zasady pieniędzy dla Ciebie i klubów AI | `lowca-bledow/test_lataka11 (4)` [wszystkie.sh] |
+| 5 | Asystent trenera w trybie AUTO dobiera taktykę i zmiany, a przed meczem przygotowuje odprawę | `lowca-bledow/test_lataka11 (5)` [wszystkie.sh]; `asystent-auto` [wszystkie.sh] |
+| 6 | Poprawki: okna transferowe w przerwie zimowej, cele zarządu, siła rezerw i teksty wiadomości | `lowca-bledow/test_lataka11 (6)` [wszystkie.sh]; `cele-zarzadu` [wszystkie.sh]; `rezerwy` [wszystkie.sh] |
+
+## 1.2 (09.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Pięć poziomów trudności przy nowej grze, od Łatwego do Legendarnego z jednym zapisem; poziom można później… | `lowca-bledow/test_lataka12 (1)` [wszystkie.sh] |
+| 2 | Rozbudowany sztab: etaty, wpływ ludzi na drużynę i zlecenia dla skautów (kraj, status zawodnika, dopasowani… | `lowca-bledow/test_lataka12 (2)` [wszystkie.sh]; `sztab-rozbudowa` [wszystkie.sh]; `skauting-zlecenia` [wszystkie.sh] |
+| 3 | Wygodniejszy interfejs: dolny pasek chowa się przy przewijaniu, jeden przycisk zamykania okien i poprawne n… | `lowca-bledow/test_lataka12 (3)` [wszystkie.sh]; `interfejs (307)` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 4 | Nowe naszywki oficjalne: STS Puchar Polski, Superpuchar, PZPN i kampania UEFA | `lowca-bledow/test_lataka12 (4)` [wszystkie.sh]; `naszywki-rozgrywek` [wszystkie.sh] |
+| 5 | Reprezentacje: wiek kadr młodzieżowych według konfederacji, debiuty w historii zawodnika i zgrupowania wido… | `lowca-bledow/test_lataka12 (5)` [wszystkie.sh]; `reprezentacje-paczka3 (2, 3)` [wszystkie.sh]; `reprezentacje-zagraniczne/tester_wieku` [wszystkie.sh] |
+
+## 1.3 (09.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Reprezentacje zgodne z regulaminami UEFA, FIFA i konfederacji: kryteria tabel, karne i dogrywki, baraże, lo… | `reprezentacje` [wszystkie.sh]; `swiat-reprezentacji` [wszystkie.sh] |
+| 2 | Prawdziwi trenerzy i zawodnicy młodzieżówek: 513 kategorii z trenerem (wszystkie federacje UEFA w U-21 i U-… | `reprezentacje-zagraniczne` [wszystkie.sh] |
+| 3 | Naszywki zgodne z przepisami: towarzyskie i eliminacje młodzieżowe bez odznaki, oficjalne naszywki rozgrywe… | `naszywki-rozgrywek` [wszystkie.sh]; `naszywki/tester_konfederacje` [wszystkie.sh]; `naszywki-reprezentacji (1)` [wszystkie.sh] |
+| 4 | Ekonomia niższych lig: diety amatorów, realna frekwencja derbów, tańsza ochrona małych meczów; nowy klub ni… | `regresja (1.3)` [nowe: regresja/tester.ts]; `lowca-bledow/test_lataka13 (2)` [wszystkie.sh] |
+| 5 | Bramkarz nie zlewa się już z rywalem, asystent pokazuje zmiany w składzie, krótki cel zarządu w rozmowach | `lowca-bledow/test_lataka13 (1)` [wszystkie.sh]; `asystent-auto` [wszystkie.sh]; `regresja (1.3)` [nowe: regresja/tester.ts] |
+
+## 1.3.1 (09.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Naprawa: po aktualizacji gry ekrany (np. Więcej) i twarze nie kręcą się już bez końca — gra sama pobiera no… | `regresja (1.3.1)` [nowe: regresja/tester.ts]; `latka-aktualizacja` [łańcuch] |
+
+## 1.4 (09.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Ochraniacze dla każdego zawodnika w każdym wieku — prawdziwe, nie mini, rozmiar wg wzrostu, widoczne przy o… | `lowca-bledow/test_lataka14 (3)` [wszystkie.sh]; `komplet-meczowy (D)` [łańcuch] |
+| 2 | Skarpety antypoślizgowe i obcinane getry (tak samo od Ekstraklasy po klasę B i C) oraz poprawiony kolor skó… | `lowca-bledow/test_lataka14 (2)` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 3 | Rękawiczki zawsze w innym kolorze niż długi rękaw, koszulka termoaktywna czy bluza — w całej grze | `lowca-bledow/test_lataka14 (1)` [wszystkie.sh] |
+| 4 | Asystent AUTO: każdy tryb ustawia drużynę od A do Z — kapitan, role pasujące do pozycji, młodzieżowiec, ław… | `asystent-auto` [wszystkie.sh]; `paczka-p5 (A)` [łańcuch]; `latka113 (B)` [łańcuch] |
+| 5 | Ekonomia: poprawione koszty klasy A, B i okręgówki (bez podwójnych kosztów wyjazdów), naszywka STS Pucharu… | `regresja (1.4)` [nowe: regresja/tester.ts]; `lowca-bledow/test_lataka12 (4)` [wszystkie.sh] |
+
+## 1.4.1 (09.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Reprezentacje: każdy turniej świata ma kolejne edycje bez końca, każda z własnymi eliminacjami wg UEFA/FIFA… | `horyzont-reprezentacji` [wszystkie.sh]; `gospodarze-turniejow` [wszystkie.sh]; `naszywki-reprezentacji/tester_edycje` [wszystkie.sh]; `swiat-reprezentacji` [wszystkie.sh] |
+| 2 | Banery w transmisji meczu jak na prawdziwych stadionach: w wyższych ligach ekrany LED z reklamami Twoich sp… | `banery-tv` [wszystkie.sh]; `latka111 (2)` [wszystkie.sh] |
+| 3 | Naprawa: pusty podgląd stroju (np. wyjazdowego) na iPhonie — gdy grafika 3D nie zdąży się narysować, gra ry… | wizualne — bramka zrzutów |
+
+## 1.4.2 (09.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Każdy klub w Twojej karierze ma własny, niepowtarzalny kołnierz — także kluby wylosowane w świecie „Losowy… | `kolnierze` [wszystkie.sh] |
+| 2 | Finanse czytelniejsze: premie za gole, kary za oprawy, ulgi biletowe, bufet, delegat, obozy, karnety z prez… | `lowca-bledow/test_lataka11 (4)` [wszystkie.sh] |
+| 3 | Jeden, wyraźny przycisk zamykania także w Muzeum, Rozmowie, Sklepie kibica i oknie stroju 360° | `lowca-bledow/test_lataka12 (3)` [wszystkie.sh]; wizualne — bramka zrzutów |
+
+## 1.5 (10.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Co sezon w najniższej klasie 11 województw powstają nowe kluby w prawdziwych miejscowościach — z prawdziwym… | `nowy-sezon/tester-sezony-nowe-kluby` [wszystkie.sh]; `paczka-p5 (24)` [łańcuch] |
+| 2 | Klasa okręgowa jak w rzeczywistości: zamiast pełnego pierścienia band kilka banerów lokalnych firm na barie… | `banery-tv` [wszystkie.sh] |
+| 3 | Finanse klas A i B pod kontrolą: gminny klub prowadzony rozsądnie kończy sezon blisko zera; poprawiony kosz… | `regresja (1.5)` [nowe: regresja/tester.ts]; `lowca-bledow/test_lataka13 (2)` [wszystkie.sh] |
+| 4 | Turnieje reprezentacji sprawdzone na 20 lat gry naprzód — zapis gry przestaje rosnąć | `horyzont-reprezentacji` [wszystkie.sh] |
+
+## 1.6 (10.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowy herb gry: biało-czerwona tarcza z polerowanego chromu z lakierowaną granatową „9” — w menu i na ekrani… | wizualne — bramka zrzutów |
+| 2 | Skóra zawodników jednolita na całym ciele: uda, łydki nad getrami, ręce, dłonie, dekolt i twarz w tym samym… | wizualne — bramka zrzutów |
+| 3 | Nowe kluby co sezon już we wszystkich 16 województwach (doszły lubuskie, zachodniopomorskie, warmińsko-mazu… | `lowca-bledow/test_lataka12` [wszystkie.sh]; `nowy-sezon/tester-odnowa-puli` [wszystkie.sh] |
+| 4 | Ekonomia niższych lig: kluby z klas A–C płacą te same diety i premie za zwycięstwo co Twój klub, w III lidz… | `regresja (1.6)` [nowe: regresja/tester.ts] |
+| 5 | STS Puchar Polski i Superpuchar: na przodzie koszulki, jak w rzeczywistości, logo rozgrywek zamiast samego… | `lowca-bledow/test_lataka12 (4)` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 6 | Piłkarz Miesiąca za samotną końcówkę rundy przyznawany łącznie (listopad–grudzień, lipiec–sierpień, styczeń… | `regresja (1.6)` [nowe: regresja/tester.ts] |
+| 7 | Sztab: trenerzy grup młodzieżowych od pierwszego dnia kariery i ich wpływ na rozwój juniorów, kursy UEFA z… | `sztab-rozbudowa` [wszystkie.sh]; `latka115 (1)` [wszystkie.sh] |
+| 8 | Wielkie stadiony w 3D: Bernabéu, Allianz Arena, Signal Iduna Park, San Siro i ok. 60 innych aren z prawdziw… | `latka116 (D)` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 9 | Żywy świat: kluby AI kupują, sprzedają i wypożyczają tylko w oknie transferowym swojego szczebla, nie odspr… | `paczka-p5 (B)` [łańcuch]; `latka113 (A)` [łańcuch] |
+| 10 | Naszywki lig zagranicznych na rękawach: Premier League, Bundesliga, Eredivisie i inne — kluby zagraniczne b… | `naszywki/tester_zagraniczne` [wszystkie.sh] |
+| 11 | Oprawa TV meczów UEFA, reprezentacji i turniejów (27 rodzin grafik): spójny, neutralny sędzia przez cały me… | `oprawa-tv` [wszystkie.sh]; `oprawa-kadr` [wszystkie.sh] |
+| 12 | 134 nowe oryginalne herby klubów zagranicznych — komplet herbów wszystkich 433 rywali z pucharów europejskich | `herby-obce` [łańcuch]; `paczka-p4` [łańcuch] |
+| 13 | Równowaga: kluby AI mają ten sam kalendarz morale i formy co Twój klub (obozy, sparingi, atmosfera w szatni… | `regresja (1.4)` [nowe: regresja/tester.ts]; `latka119 (18)` [łańcuch] |
+
+## 1.6.1 (10.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Menu od razu ze stadionem: zamiast rysunku na start gra pokazuje ostatni kadr Twojego stadionu 3D i płynnie… | wizualne — bramka zrzutów |
+
+## 1.6.2 (10.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Termo pod krótkim rękawem: wyraźny brzeg rękawa z lamówką, cień i matowa dzianina – rękaw koszulki już nie… | `lowca-bledow/test_lataka162 (3)` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 2 | Termo przy szyi: okrągły dekolt albo golf (częściej w mrozie i u bramkarzy), w kolorze rękawa zgodnie z Prz… | `lowca-bledow/test_lataka162 (1, 2)` [wszystkie.sh] |
+| 3 | Lajkry wystają spod spodenek: połysk lycry, ściągacz i cień, kolor spodenek; zawodnicy bez lajkr mają gołe uda | `lowca-bledow/test_lataka162 (4)` [wszystkie.sh]; `latka166/test_lajkry` [wszystkie.sh] |
+| 4 | Getry bez stopy i skarpety antypoślizgowe u każdego zawodnika, w kolorze getrów – granica getr/skarpeta wid… | `lowca-bledow/test_lataka14 (2)` [wszystkie.sh]; `lowca-bledow/test_lataka162 (1)` [wszystkie.sh] |
+
+## 1.6.3 (10.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Korki: 50 fikcyjnych marek (giganci i specjaliści), znak marki bez tła na cholewce, każda para w grze inna… | `korki (A)` [wszystkie.sh] |
+| 2 | Rękawice bramkarskie: 50 marek, w tym 36 wyłącznie rękawicowych (także polskie), szeroki rzep w kontrastowy… | `lowca-bledow/test_lataka163 (0, 6)` [wszystkie.sh]; `latka119c (6)` [łańcuch] |
+| 3 | Rękawiczki zimowe w marce producenta stroju, mankiety przylegają do nadgarstka; ochraniacz wypycha getr, op… | `lowca-bledow/test_lataka163` [wszystkie.sh]; `parytet-trybow (49 — opaska/taśma od 2.1.8: jeden pas)` [łańcuch] |
+| 4 | Sędziowie: komplety we wszystkich rozgrywkach (od Ekstraklasy po klasę C, puchary, UEFA, mecze reprezentacj… | `lowca-bledow/test_lataka163` [wszystkie.sh] |
+| 5 | Odzież klubowa – termo, lajkry, kurtki ławki, znaczniki, dresy sztabu – w marce producenta z aktualnej umow… | `lowca-bledow/test_lataka163` [wszystkie.sh] |
+| 6 | Znaczniki rozgrzewki przez cały rok: w UEFA i rozgrywkach PZPN zawsze, w ligach ZPN tylko w klubach, które… | `lowca-bledow/test_lataka163` [wszystkie.sh] |
+| 7 | Sędziowie w 3D: znak partnera technicznego na piersi koszulki, bez tła | wizualne — bramka zrzutów |
+| 8 | Sztab przy ławce w 3D: znak producenta i herb na piersi, nazwa klubu na plecach kurtki i dresu | wizualne — bramka zrzutów |
+| 9 | Producent strojów „Pumax” nazywa się teraz „Wichura” (zapisy przechodzą automatycznie) | `lowca-bledow/test_lataka163` [wszystkie.sh] |
+
+## 1.6.4 (15.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Aktualizacja na wolnym internecie: gra startuje na dotychczasowej wersji, dopóki nowa nie pobierze się w ca… | `latka-aktualizacja` [łańcuch] |
+| 2 | „Napraw i uruchom ponownie” ponawia tylko brakujące pobieranie zamiast kasować całą grę; pobrane głosy w gr… | `latka-aktualizacja` [łańcuch]; `latka119a (A)` [łańcuch] |
+| 3 | Sędziowie w 3D: znak partnera technicznego i tarcza Kolegium Sędziów widoczne w całości (wcześniej częściow… | wizualne — bramka zrzutów |
+| 4 | Szatnia i konferencja prasowa: dres, kurtka i polo trenera oraz sztabu ze znakiem producenta, herbem i nazw… | wizualne — bramka zrzutów |
+
+## 1.6.5 (15.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Awanse i spadki 2026/27 sprawdzone z regulaminami 15 ZPN i lig centralnych: IV liga pomorska spuszcza bazow… | `awanse-spadki` [wszystkie.sh] |
+| 2 | Przed pierwszą kolejką tabele pokazują bazową liczbę spadków z regulaminu zamiast prognozy z pustych tabel | `awanse-spadki` [wszystkie.sh] |
+| 3 | IV liga podkarpacka: spadają miejsca 14–18; IV liga lubelska: 13–16; Małopolska Zachodnia: jeden wicemistrz… | `awanse-spadki` [wszystkie.sh] |
+| 4 | Rezerwy: drużyny II i III jednego klubu nie grają w jednej lidze i nigdy nie są wyżej niż pierwszy zespół | `awanse-spadki` [wszystkie.sh]; `rezerwy` [wszystkie.sh] |
+| 5 | STS Puchar Polski: od 1/16 wchodzą dokładnie kluby grające w pucharach UEFA, a runda wstępna dopasowuje się… | `puchary` [wszystkie.sh]; `puchary/tester_miejsc` [wszystkie.sh] |
+| 6 | Superpuchar Polski: rywalem mistrza jest zdobywca Pucharu Polski, a przy dublecie jego finalista | `puchary` [wszystkie.sh]; `puchary/tester_miejsc` [wszystkie.sh] |
+
+## 1.7 (16.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Koniec „kartoniady”: piłkarze w meczu 3D płynnie przyspieszają, hamują i skręcają, zamiast obracać się w mi… | `silnik-ruchu` [wszystkie.sh] |
+| 2 | Lewonożni zawodnicy podają i strzelają lewą nogą | `silnik-ruchu` [wszystkie.sh] |
+| 3 | Wślizg ma rozpęd, a po upadku zawodnik naturalnie wstaje | `silnik-ruchu` [wszystkie.sh] |
+| 4 | Cieszynka po golu w biegu, z kamerą na strzelcu | `dodatkowy-realizm (cieszynki)` [wszystkie.sh] |
+| 5 | Kamera TV prowadzi akcję spokojniej, bez szarpnięć | `mecz-aaa` [wszystkie.sh] |
+| 6 | Płynniejszy mecz na telefonach: mniej zacięć na Androidzie i iPhonie | wizualne — bramka zrzutów |
+
+## 1.6.6 (16.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Kreator własnego klubu: projektant trzech strojów bramkarskich, a podgląd 360° pokazuje edytowany komplet | `latka166/test_bramkarze` [wszystkie.sh] |
+| 2 | Naszywka PKO Bank Polski Ekstraklasy na rękawie w meczach ligowych — wyraźniejszy, grubszy haft | `latka166/test_naszywka_ekstraklasy` [wszystkie.sh] |
+| 3 | Sprawdzone naszywki wszystkich rozgrywek na sezon 2026/27 (ligi od Ekstraklasy w dół, STS Puchar Polski, Su… | `naszywki-rozgrywek` [wszystkie.sh]; `paczka-p3 (F)` [łańcuch]; `komplet-meczowy (A, B)` [łańcuch] |
+| 4 | Podgląd stroju 360°: zawodnik stoi naturalnie — ręce lekko odsunięte od tułowia, dłonie obok ud, a nie w sp… | wizualne — bramka zrzutów |
+| 5 | Twarz trenera gracza, sztabu i innych trenerów starzeje się z upływem lat tak jak twarze zawodników | `latka166/test_starzenie` [wszystkie.sh]; `latka167 (3)` [wszystkie.sh] |
+| 6 | Każda osoba w grze ma unikalną twarz — także trenerzy i sędziowie | `latka166/test_unikalnosc` [wszystkie.sh]; `latka166/test_unikalnosc_swiata` [wszystkie.sh] |
+| 7 | Spodenki są luźniejsze na dole nogawki, a pod nimi widać obcisłą krawędź lajkr — równo z nogawką, bez pasa… | `latka166/test_lajkry` [wszystkie.sh] |
+| 8 | W sezonie 2026/27 na rękawie klubów Ekstraklasy jest jubileuszowe złote logo „100”, od 2027/28 wraca zwykła… | `latka166/test_naszywka_ekstraklasy` [wszystkie.sh] |
+
+## 2.0.0 (16.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowa nazwa: Dziewiątka: Piłkarski Świat — w menu wybierasz Karierę menedżera albo nowy tryb Kariera zawodnika | `kariera-zawodnika` [łańcuch]; `parytet-trybow (1–5)` [łańcuch] |
+| 2 | Kariera zawodnika: tworzysz piłkarza i grasz nim od juniora — trening, mecze, rozwój i decyzje trenera, w t… | `kariera-zawodnika` [łańcuch] |
+| 3 | Kreator zawodnika i kreator klubu działają tak samo w obu karierach, także przy tworzeniu i edycji piłkarzy… | `parytet-trybow (6, 8)` [łańcuch]; `kariera-zawodnika/test_wyglad` [wszystkie.sh] |
+| 4 | Zacznij w swoim klubie: własny klub także w karierze zawodnika | `kariera-zawodnika` [łańcuch]; `parytet-trybow (8)` [łańcuch] |
+| 5 | Wgraj własny herb: gra sama wycina tło, wygładza krawędzie, wyostrza i poprawia kontrast — wszystko na Twoi… | `herb-wlasny` [wszystkie.sh] |
+| 6 | Realny rozwój juniorów akademii i stopniowy, naturalny spadek formy z wiekiem — jedna reguła dla wszystkich… | `kariera-zawodnika/test_rozwoj_juniorow` [wszystkie.sh]; `kariera-zawodnika/test_starzenie` [wszystkie.sh] |
+
+## 2.0.1 (16.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Zakładka Szatnia: morale, pewność siebie i presja, relacje z kolegami i głosowanie na kapitana | `latka201 (A)` [wszystkie.sh] |
+| 2 | Rozmowy z trenerem jako pełne scenki — trener pamięta, co mówiłeś, zna wyniki, tabelę, pogodę i Twoje liczb… | `latka201/test_systemy` [wszystkie.sh]; `latka201 (A)` [wszystkie.sh] |
+| 3 | Każda rozmowa w grze jest inna: szatnia, konferencje prasowe, zarząd, sponsorzy i szybkie rozmowy w obu kar… | `latka201/test_rozmowy` [wszystkie.sh]; `latka201/test_systemy` [wszystkie.sh] |
+| 4 | Mowy trenera przed meczem, w przerwie i po meczu — w karierze zawodnika słyszysz odprawę trenera | `latka201/test_systemy` [wszystkie.sh] |
+| 5 | Prośby do trenera (pozycja, rzuty wolne, więcej minut) — rozpatruje je trener, a u menedżera Ty | `latka201 (A, B)` [wszystkie.sh] |
+| 6 | Kartki według przepisów PZPN 2026/27, cieszynki i kamizelka GPS z danymi z treningu | `latka201 (A)` [wszystkie.sh]; `latka119c (9)` [łańcuch] |
+
+## 1.8 (16.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Stadion brzmi jak trzeba: kameralna klasa C, pełna Ekstraklasa, europejskie noce i derby — słychać kopnięci… | `komentarz3d (atmosfera)` [wszystkie.sh]; `dzwiek/tester.przestrzen (część Node)` [wszystkie.sh] |
+| 2 | Dźwięk podąża za piłką i kamerą: im bliżej akcji, tym głośniej | `dzwiek/tester.przestrzen (część Node)` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 3 | Nowy komentarz zgrany z akcją na boisku — komentator się nie powtarza, odmienia nazwiska i pamięta dublety | `komentarz3d` [wszystkie.sh] |
+| 4 | W ustawieniach wybierasz komentarz: napisy, głos, oba albo wyłączony, do tego tempo głosu i przycisk „Posłu… | `regresja (1.8)` [nowe: regresja/tester.ts] |
+| 5 | Grafika meczu sama dobiera jakość do telefonu lub komputera i zapamiętuje ją na kolejne mecze | `latka111 (4)` [wszystkie.sh] |
+| 6 | Lajkry, krótkie i długie, zawsze w kolorze spodenek, a koszulka termoaktywna zawsze w kolorze koszulki | `ubior/test_kolory_bielizny` [wszystkie.sh]; `ubior (kolory)` [wszystkie.sh] |
+
+## 1.11.2 (16.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Oprawa stadionu według rozgrywek: łuk, tablica, flagi i bandy z pełną oficjalną nazwą sezonu 2026/27 (PKO B… | `latka1112 (1, 2)` [wszystkie.sh] |
+| 2 | Oryginalne piłki meczowe każdej rozgrywki 2026/27 pod naszymi markami — wierne wzory paneli i barwy, także… | `latka1112 (3)` [wszystkie.sh] |
+| 3 | Ceremonia przedmeczowa: wyjście drużyn, hymn rozgrywek, hymny narodowe, powitanie i wspólne zdjęcie | `latka111` [wszystkie.sh]; `oprawa-kadr (hymny)` [wszystkie.sh] |
+| 4 | Mecz 3D gra tak jak symulacja: ustawienie bez piłki, pressing i linia obrony według Twojej taktyki, wyjścia… | `latka1111 (a, b)` [wszystkie.sh] |
+| 5 | Prawdziwsza fizyka piłki: podkręcenie, odbicia, rykoszety, wiatr i deszcz, a siatka reaguje na gola | `latka1111 (c)` [wszystkie.sh] |
+| 6 | Kreator klubu: każdy archetyp ma teraz swoją ikonę (kłosy, miasto, rakieta, młot, szalik, DNA) | `regresja (1.11.2)` [nowe: regresja/tester.ts] |
+
+## 2.0.4 (16.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Kontrakty jak w prawdziwej piłce: amatorski, kontraktowy i zawodowy, od 16 lat, maksymalnie na 5 lat (do 18… | `latka202 (A)` [łańcuch] |
+| 2 | Agent piłkarski: z licencją FIFA albo bez, z prowizją, jakością i umową na najwyżej 2 lata | `latka202 (A)` [łańcuch] |
+| 3 | Oferty klubów, testy i negocjacje: pensja, długość umowy, odstępne, premie i procent od kolejnej sprzedaży | `latka202 (B)` [łańcuch] |
+| 4 | Transfery i wypożyczenia tylko w oknach — wypożyczeni wracają do macierzystego klubu | `latka202 (B, C)` [łańcuch] |
+| 5 | Ekwiwalent PZPN, rekompensata FIFA za szkolenie i 5% solidarności dla klubów, które wychowały zawodnika | `latka202 (A)` [łańcuch] |
+| 6 | Spory kontraktowe w Izbie PZPN, giełda plotek i prezentacja nowego klubu po transferze | `latka202 (B)` [łańcuch] |
+| 7 | Rozmowy z trenerem i zarządem o nowym kontrakcie albo zgodzie na transfer — w karierze zawodnika i menedżera | `latka202 (B)` [łańcuch] |
+| 8 | Nowa zakładka „Kontrakt” w karierze zawodnika: umowa, agent, oferty i rozliczenia | `latka202` [łańcuch]; `parytet-trybow (9)` [łańcuch] |
+| 9 | Mecz z oczu zawodnika: kamera podąża za Twoim piłkarzem, a Ty podejmujesz decyzje i widzisz notę na żywo | `latka203` [wszystkie.sh] |
+| 10 | Kondycja na żywo: zmęczenie po treningu odrabia się przed meczem, karta decyzji bez powtórzeń | `latka203 (A)` [wszystkie.sh] |
+| 11 | Rozgłos zawodnika: powołania do kadry, media, kibice i sponsor osobisty — jeden silnik w karierze zawodnika… | `latka204 (A, C)` [wszystkie.sh]; `parytet-trybow (11)` [łańcuch] |
+| 12 | Konsultacje kadr także poza oknem FIFA | `latka204 (B)` [wszystkie.sh] |
+| 13 | Kreator klubu: każdy archetyp ma swoją ikonę | `regresja (1.11.2)` [nowe: regresja/tester.ts] |
+
+## 2.0.5 (16.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Koniec kariery z prawdziwą decyzją: wiek, kontuzje, forma, oferty i rodzina, a w klasach A–C można grać i p… | `latka205 (A, B)` [wszystkie.sh] |
+| 2 | Zarząd może zaproponować zakończenie kariery, ale decyzja należy do Ciebie | `latka205 (C)` [wszystkie.sh] |
+| 3 | Pożegnanie z klubem: szpaler, mecz pożegnalny, zastrzeżony numer legendy i trybuna imienia | `latka205 (C)` [wszystkie.sh] |
+| 4 | Podsumowanie kariery ze statystykami, trofeami, rekordami, osią czasu, galerią i miejscem w historii klubu | `latka205` [wszystkie.sh]; `parytet-trybow (12)` [łańcuch] |
+| 5 | Dziewięć dróg po karierze: trener, dyrektor, skaut, ekspert TV, agent, działacz, sędzia, oldboje albo życie… | `latka205` [wszystkie.sh]; `latka206b (C)` [łańcuch] |
+| 6 | Kursy trenerskie od UEFA C do UEFA Pro, a po licencji możesz objąć klub tą samą postacią w karierze menedżera | `latka205` [wszystkie.sh]; `paczka-p13` [łańcuch] |
+| 7 | W karierze menedżera Twoi zawodnicy też kończą kariery według tych samych reguł i mogą wrócić do sztabu | `latka205 (C)` [wszystkie.sh] |
+| 8 | Piłka zimowa tylko na zaśnieżonym boisku — decyduje sędzia; gdy śnieg pada na zieloną, podgrzewaną murawę,… | `latka1113 (3)` [wszystkie.sh]; `parytet-trybow (13)` [łańcuch] |
+| 9 | Prawdziwe zimowe piłki 2026/27: w Lidze Mistrzów cytrynowo-zielona z fioletowymi gwiazdami, w Lidze Konfere… | `latka1113 (2)` [wszystkie.sh] |
+| 10 | Kreator zawodnika i menedżera z podglądem 3D na żywo — obracasz, przybliżasz, a każdą zmianę widać od razu | wizualne — bramka zrzutów; `parytet-trybow (14)` [łańcuch] |
+| 11 | Nowy kreator menedżera: twarz, wygląd, strój na ławkę (garnitur, dres, kurtka, czapka, szalik), licencja, s… | `latka112` [wszystkie.sh] |
+| 12 | Wybierz napis na koszulce: nazwisko, imię, pseudonim albo własny — według przepisów Twojej ligi, widoczny t… | `latka112` [wszystkie.sh]; `latka115 (4)` [wszystkie.sh] |
+| 13 | Napis zmienisz w trakcie kariery: sam jako zawodnik albo jako menedżer swoim piłkarzom | `latka112` [wszystkie.sh] |
+| 14 | Zakładanie klubu jak w PZPN: forma prawna, zgłoszenie do ZPN, boisko, kadra i sztab; w klasie B/C dopisujes… | `latka112` [wszystkie.sh] |
+| 15 | Rejestracja zawodnika w Extranecie: badania, zgoda rodzica, kategoria wiekowa i smaczki (pochodzenie, idol,… | `latka112` [wszystkie.sh] |
+| 16 | Zimowa czapka trenera na ławce wyraźna z daleka — w barwach klubu, z pomponem | `poprawki-zrzutow (2)` [wszystkie.sh] |
+
+## 1.12.1 (16.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Kariera zawodnika ma teraz wszystko 1:1 z kariery menedżera: kontrakty, transfery, wypożyczenia, agent, neg… | `parytet-trybow (15, 16)` [łańcuch] |
+| 2 | Kalendarz w karierze zawodnika wygląda i działa tak samo jak u menedżera, a „Do meczu” zatrzymuje się w dni… | `kalendarz-zawodnika (A, B)` [wszystkie.sh]; `parytet-trybow (20)` [łańcuch] |
+| 3 | Każdy mecz — liga, puchar, sparing, baraże, puchary UEFA i juniorzy U-17/U-19 — zagrasz na żywo w 3D oczami… | `kalendarz-zawodnika (C)` [wszystkie.sh] |
+| 4 | Ludzie wokół klubów żyją z sezonu na sezon: prezes, działacze, spiker, stewardzi, policjanci, gniazdowi, ul… | `latka167` [wszystkie.sh] |
+| 5 | Zgody, układy i kosy kibiców pierwszych drużyn (stan 2026) wpływają na mecz: kategorię spotkania, frekwencj… | `latka19 (2)` [wszystkie.sh]; `parytet-trybow (18)` [łańcuch] |
+| 6 | Transfer do klubu, z którym kibice są na kosie, oznacza transparenty, gwizdy i większą presję | `latka19 (4)` [wszystkie.sh] |
+| 7 | Oprawy na trybunach od klasy B po Ekstraklasę — każda inna, z neutralnymi hasłami; wędrująca oprawa „Do boj… | `latka110 (2)` [wszystkie.sh]; `paczka-p2` [łańcuch] |
+| 8 | Rozróby w meczach całego świata z karami według przepisów PZPN i UEFA (grzywny, zamknięte trybuny, zakazy w… | `latka110 (1, 5)` [wszystkie.sh] |
+| 9 | Nowy widok bezpieczeństwa meczu: służby porządkowe, policja oraz rejestr zdarzeń i kar | `latka110 (3)` [wszystkie.sh] |
+| 10 | Wszystko to działa tak samo w karierze menedżera i w karierze zawodnika | `parytet-trybow (17–19)` [łańcuch]; `latka19 (3)` [wszystkie.sh]; `latka110 (6)` [wszystkie.sh] |
+| 11 | Herby: wróciły białe pola wewnątrz 535 herbów (m.in. Pogoń Lębork, Malta); jedna wspólna logika herbów spra… | `herby-dziury` [łańcuch] |
+| 12 | Śnieg pokrywa całą płytę aż za bandy, a przy opadach niebo jest zachmurzone, bez ostrych cieni | `poprawki-zrzutow (1)` [wszystkie.sh] |
+| 13 | Czapka zimowa trenera w barwach klubu: ciemniejszy otok i mały pompon w drugiej barwie, a w kreatorze także… | `poprawki-zrzutow (2)` [wszystkie.sh] |
+| 14 | Mecz z oczu zawodnika: kolor szansy według jej wartości (zielony, złoty, czerwony) — strzał i karny względe… | `poprawki-zrzutow (3b)` [wszystkie.sh] |
+| 15 | Kariera zawodnika: przewijany pasek zakładek z pełnymi nazwami i ikonami | wizualne — bramka zrzutów; `parytet-trybow (21 — menu kariery)` [łańcuch] |
+| 16 | Herby same wczytują się ponownie po braku sieci i po powrocie do aplikacji | `poprawki-zrzutow (herbPonawianie)` [wszystkie.sh] |
+
+## 2.0.6 (17.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowa zakładka „Życie” w karierze zawodnika i w profilu zawodnika u menedżera: wszystko, co dzieje się poza… | `latka206 (A)` [wszystkie.sh]; `parytet-trybow (21)` [łańcuch] |
+| 2 | Szkoła i matura 2027 obok treningów — oceny, sprawdziany, zwolnienia na mecze; potem studia, praca albo tyl… | `latka206 (B, C)` [wszystkie.sh] |
+| 3 | Dieta, sen i suplementy wpływają na formę i świeżość; kontuzje leczysz z klubowym albo prywatnym fizjoterap… | `latka206 (C)` [wszystkie.sh] |
+| 4 | Praca na etacie i urlop na mecze w niższych ligach, dojazdy na treningi i portfel z miesięcznym rozliczeniem | `latka206 (B, C)` [wszystkie.sh] |
+| 5 | Rodzice, partnerka i agent mają swoje zdanie — a decyzje osobiste podejmujesz sam | `latka206 (C)` [wszystkie.sh] |
+| 6 | Lokalna prasa, jedenastki kolejki i plebiscyt kibiców; Galeria Sław klubu z rekordami i jubileuszami | `latka206 (C)` [wszystkie.sh] |
+| 7 | Życie miasta: festyny, Dni Miasta, turnieje Orlików i letnie kampy dla dzieci | `latka206 (C)` [wszystkie.sh] |
+| 8 | Obozy przygotowawcze, testy beep i Yo-Yo oraz trener personalny poza klubem | `latka206b (A, C)` [łańcuch] |
+| 9 | Kursy trenerskie PZPN już w trakcie kariery — licencja czeka na Ciebie po zejściu z boiska | `latka206b (C)` [łańcuch] |
+| 10 | ZUS i PIT według zasad 2026 z paskiem wypłaty, lokalni sponsorzy i wyjazdy autokarem z noclegiem przed meczem | `latka206b (A)` [łańcuch] |
+| 11 | Powołania do kadr wojewódzkich, sprawy w szatni oraz przesądy i rytuały meczowe | `latka206b (B)` [łańcuch] |
+| 12 | Po 35. roku życia: oldboje, halówka, plażówka albo grupa dzieci w akademii — wybór przechodzi na życie po k… | `latka206b (C)` [łańcuch] |
+| 13 | Futsal i piłka plażowa w nowej zakładce „Hala i plaża” — liga, turnieje i kadry, gdy klub wyrazi zgodę w Ex… | `latka206b (A, C)` [łańcuch] |
+| 14 | Menu kariery zawodnika jak w karierze menedżera: dolny pasek z pełnymi nazwami, pozostałe działy w „Więcej” | `parytet-trybow (21)` [łańcuch] |
+| 15 | Herby bez jasnych obwódek i poszarpanych krawędzi — ponad 3400 herbów wyciętych na nowo, czysto na ciemnym… | `herby-krawedzie` [łańcuch] |
+| 16 | 🌍 Żywy świat: kluby AI same kupują i wypożyczają w oknach letnim i zimowym, zwalniają i zatrudniają treneró… | `latka113 (A)` [łańcuch]; `paczka-p5 (B)` [łańcuch] |
+| 17 | 🧑‍🏫 Trener to zawsze ta sama osoba: zwolniony szkoleniowiec zabiera swoją twarz do nowego klubu, a imiennic… | `latka113 (A)` [łańcuch] |
+| 18 | 🤖 Asystent AUTO od A do Z: skład, ławka, opaska, karne, rzuty wolne i rożne oraz zmiany według przepisów li… | `latka113 (B)` [łańcuch]; `paczka-p5 (A)` [łańcuch] |
+| 19 | 🏆 Puchar juniorów U-17/U-19 zagrasz na żywo prosto z kalendarza | `latka113 (C)` [łańcuch] |
+| 20 | 🇵🇱 Powołanie do kadry: w dniu meczu reprezentacji zagrasz go na żywo, a występ, gole i nota trafiają do Two… | `latka113 (C)` [łańcuch] |
+| 21 | ⭐ Mecze w europejskich pucharach liczą się w statystykach zawodnika | `latka113 (C)` [łańcuch] |
+| 22 | Nowy sezon w karierze menedżera zaczyna się sam: po ostatniej kolejce wystarczy „Dalej”, „Do meczu” albo pr… | `latka114 (A)` [łańcuch]; `parytet-trybow (23)` [łańcuch] |
+| 23 | Podsumowanie sezonu, cele zarządu i lista kończących się umów czekają w skrzynce i w raporcie dnia — nic ni… | `latka114 (A)` [łańcuch] |
+| 24 | Przycisk „Dalej — nowy sezon” na pulpicie nadal działa jako skrót. | `latka114 (A)` [łańcuch] |
+| 25 | Feta za awans, mistrzostwo albo puchar pojawia się także wtedy, gdy sezon zmieni się z kalendarza. | `latka114 (A)` [łańcuch] |
+| 26 | Nowa gra po rozegranym sezonie jest taka sama jak gra rozpoczęta od zera — poprzednia rozgrywka nie zmienia… | `latka114 (B)` [łańcuch] |
+| 27 | Wczytanie zapisu nie przenosi „pamięci” poprzedniej gry (boiska, rozmowy, puchary, trenerzy rywali, nowe mi… | `latka114 (B)` [łańcuch]; `latka119 (21)` [łańcuch] |
+| 28 | Gra wieloosobowa: księga finansów, koszty wyjazdów kadry w pucharach i feta sezonu są osobne dla każdego me… | `latka114 (C)` [łańcuch] |
+| 29 | Poprawki tekstów: „5 meczów bez punktu”, „Oferta za Krzysztofa … wygasła”, pensja z zagranicy pokazana „/ko… | `latka114 (C)` [łańcuch] |
+| 30 | Kariera zawodnika: data urodzenia w profilu nie jest już ucinana na wąskim ekranie. | wizualne — bramka zrzutów |
+| 31 | Sekcja kobieca: każde okno FIFA reprezentacji kobiet ma własną wiadomość zamiast pięciu identycznych. | `latka114 (C)` [łańcuch] |
+
+## 2.1 (17.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Sztab szkoleniowy na karcie: każdy pracownik osobno — rola, licencja trenerska, gwiazdki i to, co naprawdę… | `latka115 (1)` [wszystkie.sh]; `parytet-trybow (24)` [łańcuch] |
+| 2 | Juniorzy w akademii widzą trenera swojej grupy, jego licencję i to, jak kadra grupy wpływa na rozwój. | `latka115 (1)` [wszystkie.sh] |
+| 3 | Kalendarz pokazuje sprawy sztabu: egzaminy na kursach trenerskich, powroty ze staży, końce umów, terminy de… | `latka115 (2)` [wszystkie.sh] |
+| 4 | Na ławce w meczu 3D siedzą prawdziwi ludzie ze sztabu — asystent, kierownik drużyny, fizjoterapeuta i lekar… | `latka115 (1)` [wszystkie.sh] |
+| 5 | Wywiad po meczu w 3D: w karierze zawodnika siadasz przy stole konferencyjnym w stroju klubu, reporter pyta,… | `latka115 (5)` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 6 | Rozmowa z trenerem w 3D: prośba o minuty, pozycję czy rolę toczy się w gabinecie trenera (w niższych ligach… | `latka115 (5)` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 7 | Konferencje i rozmowy 3D same obniżają jakość obrazu na słabszych telefonach (rozdzielczość, płynność, cien… | `latka115 (3)` [wszystkie.sh] |
+| 8 | Numery na koszulkach w meczu 3D: w ligach, w których klub nie ma stałych numerów, zawodnicy grają w komplet… | `latka115 (4)` [wszystkie.sh] |
+| 9 | Niepełnoletni zawodnicy w Pucharze Polski i Superpucharze grają bez logo rozgrywek na przodzie koszulki — w… | `latka115 (4)` [wszystkie.sh] |
+| 10 | Podgląd stroju: numer z przodu koszulki tylko tam, gdzie się go nosi (reprezentacje). | `latka115 (4)` [wszystkie.sh]; wizualne — bramka zrzutów |
+| 11 | W aplikacji na Androida i iPhone'a bez grafiki 3D wywiady i rozmowy działają jak dotąd — tekstem. | `latka115 (5)` [wszystkie.sh] |
+| 12 | Kariera zawodnika wygląda jak kariera menedżera: każda zakładka ma belkę w barwach klubu z najważniejszymi… | `latka116 (B)` [wszystkie.sh]; `parytet-trybow (25)` [łańcuch] |
+| 13 | Profil, Kontrakt, Szatnia, Mecze, Dziennik i Media pokazują na górze formę, kondycję, portfel, oferty, hier… | `latka116 (B)` [wszystkie.sh] |
+| 14 | Dolny pasek mieści pełne nazwy także na wąskich telefonach (360 px) — „Transfery” i „Kalendarz” bez ucinania | `latka116 (A)` [wszystkie.sh] |
+| 15 | Okna edytora zawodnika i klubu, zapisu gry, wyboru kapitana i własnego herbu mają jednolity nagłówek z przy… | `latka116 (C)` [wszystkie.sh] |
+| 16 | Stadiony 3D: żadna trybuna, dach ani budynek nie wchodzi na murawę ani w pas przy boisku — także przy deszc… | `latka116 (D)` [wszystkie.sh] |
+| 17 | Okno dnia w kalendarzu, kadrowanie zdjęcia i wybór wykonawcy stałych fragmentów mają ten sam nagłówek z ✕ c… | `latka116 (C)` [wszystkie.sh] |
+| 18 | Mecz 3D na małych stadionach: dach trybuny pod kamerą telewizyjną nie zasłania już dołu obrazu i bliższej l… | `latka116 (D — kamera TV)` [wszystkie.sh] |
+| 19 | Mecz 3D: drzewa, domy i latarnie za trybuną pod kamerą telewizyjną nie wchodzą już w dół obrazu — widać cał… | `latka116 (D — kamera TV)` [wszystkie.sh] |
+| 20 | Dach rozsuwany na wielkich arenach zasuwa się w mroźne dni także przy zwykłym obrazie meczu | `latka116 (D)` [wszystkie.sh] |
+| 21 | Gra wieloosobowa na jednym urządzeniu: panel tury z belką klubu, liczbą gotowych menedżerów i tym, kto gra… | `latka116 (C — hot-seat)` [wszystkie.sh] |
+| 22 | Trening na żywo ma nagłówek jak inne okna gry, z przyciskiem zamknięcia; sekcje treningu są czytelnie podpi… | `latka116 (C — trening)` [wszystkie.sh] |
+| 23 | Przegląd lig: ligi i kluby jako wygodne karty do dotknięcia, a podgląd klubu pokazuje stadion, średnią ocen… | `latka116 (C — przegląd lig)` [wszystkie.sh] |
+| 24 | Licencja trenera: przedłużenie wymaga 15 godzin doszkalania w ciągu trzech lat — każda konferencja szkoleni… | zastąpione w 2.1.7 (punkty doszkalania zamiast godzin); `paczka-p13` [łańcuch]; `parytet-trybow (26)` [łańcuch] |
+| 25 | Mecz: zawodnik, któremu udzielono pomocy na boisku, schodzi na minutę i wraca po wznowieniu (nie dotyczy br… | `latka117 (1)` [łańcuch]; `parytet-trybow (26)` [łańcuch] |
+| 26 | Mecz: sędzia odlicza 5 sekund przy wrzucie i rzucie od bramki — kto się spóźni, oddaje wrzut rywalowi, a z… | `latka117 (1)` [łańcuch] |
+| 27 | Mecz: VAR może cofnąć czerwoną kartkę po niesłusznej drugiej żółtej i poprawić pomyłkę co do ukaranego zawo… | `latka117 (1)` [łańcuch] |
+| 28 | Upał: w meczach ligowych krótka przerwa na napój na wniosek sędziego (około 30. i 75. minuty), w meczach eu… | `latka117 (1)` [łańcuch] |
+| 29 | Ekstraklasa: na ławce do 12 rezerwowych, ale miejsca 10–12 tylko dla młodzieżowców. | `latka117 (1)` [łańcuch]; `parytet-trybow (26)` [łańcuch] |
+| 30 | Puchar Polski: w dogrywce szósta zmiana bez dodatkowej przerwy; w barażach i pucharach europejskich dodatko… | `latka117 (1)` [łańcuch] |
+| 31 | Towarzyskie mecze kadry: 8 zmian (11, gdy obie drużyny się zgodzą) i do 15 rezerwowych. | `latka117 (1)` [łańcuch] |
+| 32 | Kartki: czerwona za dwie żółte — obie żółte liczą się do serii; opłaty za 3., 6. i 9. żółtą w 1.–3. Lidze i… | `latka117 (2)` [łańcuch] |
+| 33 | Trener: osobne kary za czerwoną po dwóch żółtych, samoistną, ciężkie przewinienie i zachowanie wobec sędzie… | `latka117 (2)` [łańcuch] |
+| 34 | Kibice: treści dyskryminujące to osobne przewinienie z wysoką karą; wojewoda może zamknąć sektory albo cały… | `latka117 (2)` [łańcuch]; `latka110 (3)` [wszystkie.sh] |
+| 35 | Dawne kary zacierają się po 3 latach (poza korupcją). | `latka117 (2)` [łańcuch] |
+| 36 | Transfery: wolny zawodnik może dołączyć poza oknem tylko do końca marca; bramkarza można dobrać w razie kon… | `latka117 (3)` [łańcuch] |
+| 37 | Wypożyczenia: między dwoma klubami najwyżej 4, w kraju 8 zawodowców; skrócenie wypożyczenia tylko w oknie i… | `latka117 (3)` [łańcuch] |
+| 38 | Ekwiwalent za wychowanka liczy się także według ligi klubu, który oddaje zawodnika. | `latka117 (3)` [łańcuch] |
+| 39 | Zawodnicy z Ukrainy nie liczą się do limitu spoza UE; w składzie musi być co najmniej 8 Polaków. | `latka117 (3)` [łańcuch] |
+| 40 | Młodzi w seniorach: od 16 lat, wcześniej tylko za zgodą rodziców, lekarza i (dla 14-latków) związku. | `latka117 (3)` [łańcuch] |
+| 41 | 3. Liga: Pro Junior System — punkty za minuty młodzieżowców i nagrody pieniężne po sezonie. | `latka117 (4)` [łańcuch] |
+| 42 | Licencje: wymagane oświetlenie, monitoring, sektor gości w Ekstraklasie, liczba drużyn młodzieżowych i kont… | `latka117 (6)` [łańcuch] |
+| 43 | Tabela Ekstraklasy: przy równej liczbie punktów kilku drużyn liczą się też bramki zdobyte w meczach między… | `latka117 (5)` [łańcuch] |
+| 44 | Kadra: jesienią 2026 Polska gra w Lidze Narodów; po urazie w kadrze klub dostaje odszkodowanie. | `latka117 (8)` [łańcuch] |
+| 45 | Telebim i bandy LED kosztują tyle, ile sprzęt: w klasie C to już nie kilkaset złotych. | `latka119 (17)` [łańcuch]; `parytet-trybow (27)` [łańcuch] |
+| 46 | Selekcjoner reprezentacji A pracuje tylko dla PZPN. Trener klubu nie dostanie oferty na kadrę A. | `latka119 (19)` [łańcuch] |
+| 47 | Stary zapis, w którym prowadziłeś klub i kadrę A naraz: PZPN kończy łączenie funkcji, zostajesz w klubie. | `latka119 (19)` [łańcuch] |
+| 48 | Kadry młodzieżowe można nadal prowadzić razem z klubem. | `latka119 (19)` [łańcuch] |
+| 49 | Nowy selekcjoner wybrany przez PZPN nie jest jednocześnie trenerem żadnego klubu. | `latka119 (19)` [łańcuch] |
+| 50 | CLJ: dopóki decydujesz o trenerze bez licencji, mecz juniorów nie kończy się karą. | `latka119 (20)` [łańcuch] |
+| 51 | CLJ: koordynator szkolenia z właściwą licencją może być wpisany do protokołu meczu. | `latka119 (20)` [łańcuch] |
+| 52 | CLJ: walkower 0:3 trafia naprawdę do tabeli juniorów, a nie tylko do wiadomości. | `latka119 (20)` [łańcuch] |
+| 53 | Nowa gra i wczytanie zapisu nie pamiętają już poprzedniej gry (agenci, delegaci, wygląd osób, buty, przyśpi… | `latka119 (21)` [łańcuch]; `latka114 (B)` [łańcuch] |
+| 54 | Kluby rywali przeżywają ten sam „codzienny” rytm co Twoja drużyna — bot bez Twojej taktyki rzadziej zgarnia… | `latka119 (18)` [łańcuch]; `regresja (1.4)` [nowe: regresja/tester.ts] |
+| 55 | Media w grze mają wyłącznie wymyślone nazwy; zniknął tytuł łudząco podobny do prawdziwej gazety. | `latka119 (39)` [łańcuch]; `bez-zrodel` [łańcuch] |
+
+## 2.1.1 (17.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Skaner twarzy w kreatorach: zrób selfie albo wybierz zdjęcie z telefonu, a gra dopasuje do niego głowę 3D T… | `latka1171` [łańcuch] |
+| 2 | Działa w kreatorze zawodnika, w kreatorze menedżera i przy tworzeniu zawodnika w karierze menedżera — to te… | `latka1171` [łańcuch] |
+| 3 | Skaner mierzy proporcje twarzy: szerokość i długość głowy, rozstaw i wielkość oczu, szerokość ust, wargi, d… | `latka1171` [łańcuch] |
+| 4 | Drobnych rysów nosa i profilu z selfie nie da się pewnie zmierzyć — dostają przeciętny kształt, do poprawki… | `latka1171` [łańcuch] |
+| 5 | Odczytuje też karnację, kolor oczu, kolor włosów, linię włosów, grubość brwi i zarost, z korektą światła na… | `latka1171` [łańcuch] |
+| 6 | Możesz dodać drugie zdjęcie z głową obróconą w bok | `latka1171` [łańcuch] |
+| 7 | Fryzurę skaner tylko podpowiada (krótkie, maszynka, długie, ogolona) — dokładny styl wybierasz sam | `latka1171` [łańcuch] |
+| 8 | Podgląd: Twoje zdjęcie obok obracanej głowy 3D, przełącznik przed/po i wskaźnik dopasowania | `latka1171` [łańcuch]; wizualne — bramka zrzutów |
+| 9 | Po skanie wszystkie suwaki zostają do ręcznej poprawki, a „Cofnij” przywraca poprzedni wygląd | `latka1171` [łańcuch] |
+| 10 | Słabe zdjęcie albo brak twarzy? Dostaniesz jasną wskazówkę, co poprawić, a kreator działa jak dotąd | `latka1171` [łańcuch] |
+| 11 | Prywatność: zdjęcie nie opuszcza urządzenia i nie trafia do zapisu gry — zapisujemy tylko parametry twarzy | `latka1171` [łańcuch] |
+| 12 | W grze zawsze jest nasza twarz 3D — zdjęcie nie jest naklejane na model | `latka1171` [łańcuch] |
+| 13 | Skaner pobiera się przy pierwszym użyciu (ok. 8 MB) i potem działa bez internetu | `latka1171` [łańcuch] |
+| 14 | Po aktualizacji gry przyciski działają od razu — nowa wersja nie blokuje już ekranu przez kilka sekund | `latka119a (A)` [łańcuch] |
+| 15 | Porządki w pamięci gry po aktualizacji robią się w tle, gdy już grasz | `latka119a (A)` [łańcuch] |
+| 16 | Szybszy start na telefonie: menu główne pokazuje się wcześniej, reszta gry wczytuje się w tle | `latka119a` [łańcuch]; `paczka-p7 (35)` [łańcuch] |
+| 17 | Kalendarz: strzałki « » przewijają o cały rok — widać planowe kolejki trzech kolejnych sezonów i święta | `latka119a (B)` [łańcuch] |
+| 18 | Nowa ikona na Androidzie: tablica z „9” w aluminiowej ramie, dobrze wygląda w kółku, kwadracie i ikonach te… | wizualne — bramka zrzutów |
+
+## 2.1.2 (17.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Aktualizacja jednym zamachem: po otwarciu gry od razu pobiera się najnowsza wersja, nawet po kilku łatkach… | `latka-aktualizacja` [łańcuch] |
+| 2 | Ekran startowy pokazuje, do jakiej wersji się aktualizujesz i ile już pobrano (MB i procenty), a potem gra… | `latka-aktualizacja` [łańcuch]; wizualne — bramka zrzutów |
+| 3 | Łatka wydana w trakcie gry: pasek u góry pokazuje postęp, a „Uruchom ponownie” pojawia się raz, dopiero gdy… | `latka-aktualizacja` [łańcuch] |
+| 4 | Bez internetu albo przy bardzo słabym łączu gra startuje w obecnej wersji, a nowa dokończy się przy następn… | `latka-aktualizacja (3)` [łańcuch] |
+| 5 | Karuzela trenerska: zwolniony trener AI zostawia klub trenerowi tymczasowemu, a każdy trener ma swój styl i… | `trener-kariera` [łańcuch] |
+| 6 | Raport skauta mówi teraz także o trenerze rywala — jak lubi grać i czego się spodziewać | `trener-kariera` [łańcuch] |
+| 7 | Na wyższych poziomach trudności rywal dobiera taktykę pod Twoją drużynę | `parytet-trybow (30 — kontra rywala)` [łańcuch] |
+| 8 | Rozstanie za porozumieniem i czas bez pracy: oferty klubów przychodzą do Ciebie, a wypoczęty trener w nowym… | `trener-kariera` [łańcuch] |
+| 9 | Zaufanie kibiców wraca do równowagi zamiast przyklejać się do 0 albo 100 — pasek na pulpicie wyjaśnia, skąd… | `kibice-zaufanie` [łańcuch] |
+| 10 | Sondaże wśród kibiców przed ważnymi decyzjami klubu | `kibice-zaufanie` [łańcuch] |
+| 11 | Pensje pokazujemy i negocjujemy miesięcznie (zł/mies.) — stare zapisy przeliczają się same | `latka202` [łańcuch]; `lista2-reszta` [łańcuch]; `latka114 (C)` [łańcuch] |
+| 12 | Akademia: przyjęcia nowych chłopaków i zgody na grę 14- i 15-latków w seniorach (rodzice, lekarz) | `przepisy-r9b` [łańcuch] |
+| 13 | Wypożyczenia z gwarancją minut i raportami; przerwanie wypożyczenia ma swoje warunki | `przepisy-r9b` [łańcuch] |
+| 14 | Limit zawodników spoza UE egzekwowany zależnie od szczebla; wycofanie drużyny oznacza karę i degradację | `przepisy-r9b` [łańcuch] |
+| 15 | Bramkarze mają na rzepie rękawic nazwisko, imię albo inicjały (czasem z numerem). | `latka119c (6)` [łańcuch] |
+| 16 | Krwawiąca rana: zawodnik schodzi, wraca w zapasowej koszulce z tym samym numerem. | `latka119c (7)` [łańcuch] |
+| 17 | W niższych ligach zapasowa koszulka jest czysta — numer nakleja się z taśmy. | `latka119c (7)` [łańcuch] |
+| 18 | Po ranie głowy wraca z opaską, po rozciętym łuku — z plastrem. | `latka119c (7)` [łańcuch] |
+| 19 | Puchary europejskie i kadry: sztab nosi imienne akredytacje na smyczy (funkcja, strefy, numer). | `latka119c (8)` [łańcuch] |
+| 20 | Lekarz i fizjoterapeuta też mają akredytację — w kolorze służby medycznej. | `latka119c (8)` [łańcuch] |
+| 21 | Kamizelka GPS pod koszulką: widać moduł na plecach na treningu, w szatni i w meczach wyższych lig. | `latka119c (9)` [łańcuch] |
+| 22 | W szatni stoi skrzynia ładująca moduły GPS (tylko w klubach z systemem GPS). | `latka119c (9)` [łańcuch] |
+| 23 | Wyjście z tunelu: kadry w bluzach hymnowych, w chłodzie także drużyny w pucharach. | `latka119c (10)` [łańcuch] |
+| 24 | Bluzy i kurtki zdejmują po hymnie, a gdy hymnu nie ma — przy powitaniu. | `latka119c (10)` [łańcuch] |
+| 25 | W mrozie część zawodników gra w czarnej czapce zimowej — zależnie od nawyku. | `latka119c (13)` [łańcuch] |
+| 26 | Zmarzluchy zakładają rękawiczki już w chłodzie, twardziele grają w krótkim rękawie. | `latka119c (13)` [łańcuch] |
+| 27 | Lajkry zawsze w kolorze spodenek, koszulka termiczna zawsze w kolorze koszulki. | `latka119c (13)` [łańcuch]; `ubior/test_kolory_bielizny` [wszystkie.sh] |
+| 28 | Szybki mecz nie pokazuje już samouczka kariery nad boiskiem. | `latka119c (3/4)` [łańcuch] |
+| 29 | Dłonie: rękaw marynarki i kurtki sztabu domyka się równo na nadgarstku — ręka nie wygląda na uciętą. | wizualne — bramka zrzutów |
+| 30 | Rękawice (bramkarskie i zimowe) bez termo: skóra przedramienia nie wchodzi już zębami w mankiet. | wizualne — bramka zrzutów |
+| 31 | Akredytacja wisi na mostku przed marynarką, a nie w niej. | wizualne — bramka zrzutów |
+
+## 2.1.3 (17.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowy ekran aktualizacji w stylu gry: noc meczowa z jupiterami i murawą, duży numer wersji, złoty pasek z to… | wizualne — bramka zrzutów; `latka-aktualizacja` [łańcuch] |
+| 2 | Pasek nowej wersji w trakcie gry wygląda jak menu gry — piłka, procent i złoty przycisk „Uruchom ponownie” | wizualne — bramka zrzutów; `latka-aktualizacja` [łańcuch] |
+| 3 | Skaner twarzy, runda 2: koniec z fałszywymi wąsami, fryzura rozpoznana w 89%, zarost w 89% | `latka1171` [łańcuch] |
+| 4 | Asystent AUTO ustawia całą drużynę od A do Z: jedenastka, ławka, rola i zadanie każdego zawodnika, kapitan… | `paczka-p5 (A)` [łańcuch]; `parytet-trybow (32)` [łańcuch] |
+| 5 | Tak samo działa w karierze menedżera, w karierze zawodnika (trener AI; gdy jesteś kapitanem, opaska jest Tw… | `paczka-p5 (A)` [łańcuch] |
+| 6 | Kluby AI kupują, sprzedają i wypożyczają zawodników w trakcie sezonu — tylko w otwartym oknie transferowym… | `paczka-p5 (B)` [łańcuch] |
+| 7 | Nowy sezon 2027/28 i kolejne: awanse i spadki, kadry, numery, kontrakty — świat gra dalej bez błędów przez… | `paczka-p5 (B)` [łańcuch] |
+| 8 | Nowe kluby w najniższych klasach: gdy w podokręgu zabraknie wolnych miejscowości, klub może powstać w sąsie… | `paczka-p5 (24)` [łańcuch] |
+| 9 | Sztaby z czasem się zmieniają: trenerzy i specjaliści klubów AI podnoszą kwalifikacje, a najlepszych podkup… | `paczka-p5 (25)` [łańcuch] |
+| 10 | Kariera zawodnika: gdy ktoś ze sztabu Twojego klubu odchodzi, klub zatrudnia następcę; trener AI wysyła lud… | `paczka-p5 (25)` [łańcuch] |
+| 11 | Lepszy fizjoterapeuta i trener przygotowania fizycznego w klubach AI to mniej urazów. | `paczka-p5 (25)` [łańcuch] |
+| 12 | Kadry U-15 na całym świecie: w Europie turnieje rozwojowe w czterech drużynach, na innych kontynentach mecz… | `paczka-p5 (55)` [łańcuch] |
+| 13 | Powołania do kadry U-15 dla zawodników z rocznika U-15. | `paczka-p5 (55)` [łańcuch] |
+| 14 | Sędziowie meczów reprezentacji: prawdziwi sędziowie międzynarodowi z kraju neutralnego, cały zespół z jedne… | `paczka-p5 (57)` [łańcuch] |
+| 15 | Obsada sędziowska jest znana kilka dni przed meczem — w zapowiedzi i w relacji meczu kadry, tak samo dla se… | `paczka-p5 (57)` [łańcuch] |
+| 16 | Puchary europejskie: obsady sędziowskie tylko z prawdziwych sędziów UEFA — bez wymyślonych nazwisk | `paczka-p9 (A)` [łańcuch]; `paczka-p4` [łańcuch] |
+| 17 | Po skanie 2–3 warianty fryzury i zarostu do wyboru jednym dotknięciem — ten sam edytor we wszystkich 3 krea… | `latka1171` [łańcuch] |
+| 18 | Skaner mierzy 24 proporcje twarzy zamiast 12 (nos, żuchwa, kości policzkowe, broda); zdjęcie z boku poprawi… | `latka1171` [łańcuch] |
+| 19 | Przy wolnym łączu widać szacowany czas pobierania, a gra może wystartować w obecnej wersji | `latka-aktualizacja` [łańcuch] |
+| 20 | Prywatność bez zmian: zdjęcie nie opuszcza telefonu, do gry trafiają tylko liczby parametrów twarzy | `latka1171` [łańcuch] |
+| 21 | Kibice reprezentacji Polski rozwijają oprawę „Do boju Polsko” — biało-czerwona sektorówka z hasłem przez ob… | `paczka-p2 (40)` [łańcuch]; `parytet-trybow (31)` [łańcuch] |
+| 22 | Kibice rywali kadry machają flagami w barwach swojego kraju | `paczka-p2 (40)` [łańcuch] |
+| 23 | Wędrująca oprawa „Do boju Polsko” ma nowy wygląd: dwa pola jak flaga, hasło, flagi na kijach i rząd szalikó… | `paczka-p2 (40)` [łańcuch] |
+| 24 | Na flagach i pasach opraw wiszą prawdziwe nazwy grup i fanklubów | `paczka-p2 (40)` [łańcuch] |
+| 25 | Przyśpiewki i hasła bez wulgaryzmów, przemocy, narkotyków, alkoholu, polityki i religii — także tych „zamas… | `paczka-p2 (50)` [łańcuch] |
+| 26 | Własne hasła w sklepie kibica przechodzą ten sam filtr | `paczka-p2 (50)` [łańcuch] |
+| 27 | Bandy w stylu branż: marki sprzętu ze strzałką, bukmacherzy z oznaczeniem 18+, banki w granacie i złocie, n… | `paczka-p2` [łańcuch] |
+| 28 | 100 marek strojów, 100 marek butów i 100 marek rękawic — wszystkie wymyślone, każda z własnym logo | `paczka-p2` [łańcuch]; `korki` [wszystkie.sh] |
+| 29 | Każdy zawodnik ma inne korki, każdy bramkarz inne rękawice, każdy sędzia inne buty — w całej grze, także po… | `paczka-p2` [łańcuch]; `parytet-trybow (31)` [łańcuch] |
+| 30 | Ten sam sędzia zawsze gra w swoich butach | `paczka-p2` [łańcuch] |
+| 31 | Numer 1 w kadrach rywali nosi już tylko bramkarz | `paczka-p2 (numery kadr)` [łańcuch] |
+| 32 | Superpuchar UEFA: w sierpniu zwycięzca Ligi Mistrzów gra ze zwycięzcą Ligi Europy na neutralnym stadionie —… | `paczka-p3 (A)` [łańcuch]; `parytet-trybow (33)` [łańcuch] |
+| 33 | Edycja 2026 zgodna z rzeczywistością: 12 sierpnia, 21:00, Stadion Salzburg; remis to od razu rzuty karne. | `paczka-p3 (A)` [łańcuch] |
+| 34 | Na rękawie w Superpucharze odznaka obrońcy trofeum i odznaka kampanii UEFA, a zwycięzca dostaje replikę tro… | `paczka-p3 (A, B)` [łańcuch] |
+| 35 | Nowa oprawa TV i stadionu Superpucharu UEFA: własny emblemat, stadion „czysty”, trofeum na postumencie i ce… | `paczka-p3 (C)` [łańcuch] |
+| 36 | Naszywka DEBUT w Lidze Mistrzów 2026/27: zawodnik w pierwszym meczu LM ma niebieski element na odznace — ty… | `paczka-p3 (B, D)` [łańcuch] |
+| 37 | Finał LM, LE i LK: na piersi haftowany opis meczu — drużyny, miasto i data. | `paczka-p3 (B)` [łańcuch] |
+| 38 | Każda liga ZPN (IV liga → klasa C) i każdy wojewódzki Puchar Polski ma własny puchar w barwach swojego zwią… | `paczka-p3 (E)` [łańcuch] |
+| 39 | Mapa oznaczeń strojów A–E: Polska, ZPN, puchary europejskie, reprezentacje i ligi świata — naszywki i zasad… | `paczka-p3 (F)` [łańcuch] |
+
+## 2.1.4 (17.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowy nagłówek kariery: złota linia zamiast niebieskiego paska u góry, herb klubu wyraźny na ciemnym tle — h… | `paczka-p6 (A)` [łańcuch]; wizualne — bramka zrzutów |
+| 2 | Grafika 3D: nowy renderer WebGPU na urządzeniach, które go obsługują, z automatycznym powrotem do WebGL; na… | `paczka-p6 (B)` [łańcuch] |
+| 3 | Opaski na nadgarstek są dwukolorowe, rękawice też — z kontrastowym chwytem dłoni; w 3D widać taśmy kinesio… | `paczka-p6` [łańcuch]; `parytet-trybow (35)` [łańcuch] |
+| 4 | Scena 3D w nagłówku nie prześwituje pod napisami; tablica z tabelą pokazuje strefy (awans, puchary, spadek)… | `paczka-p6 (A)` [łańcuch]; wizualne — bramka zrzutów |
+| 5 | „Tabela wokół Ciebie” na pulpicie: strefy miejsc z legendą (w Ekstraklasie także miejsca w eliminacjach eur… | `paczka-p6 (A)` [łańcuch] |
+| 6 | Wspólny motyw gry rozszerzony o nowe kolory, gradienty i cienie nagłówka — menu, ekran startu i ekrany kari… | `paczka-p6 (A)` [łańcuch] |
+| 7 | Długie listy kadry i sztabu ładują się partiami, a wiersze poza ekranem nie obciążają telefonu — ekrany otw… | `paczka-p6 (A)` [łańcuch] |
+| 8 | Twój trener wygląda wszędzie tak samo: pulpit, profil, konferencja, rozmowy i sceny 3D (koniec z raz łysym,… | `paczka-p6 (A)` [łańcuch]; `parytet-trybow (35)` [łańcuch] |
+| 9 | Plansza przerwy i końca meczu: nazwiska strzelców nie są ucinane. | `paczka-p6 (A)` [łańcuch] |
+| 10 | Ustawienia → Grafika: wybór renderera (automatycznie, WebGPU, WebGL) i licznik klatek. | `paczka-p6 (B)` [łańcuch] |
+| 11 | Duże herby klubów oraz puchary i medale w gablotach wyglądają jak prawdziwe przedmioty 3D. | `paczka-p6 (B)` [łańcuch] |
+| 12 | Wokół Twojego stadionu powstało mini-miasto dnia meczowego: bramy, kasy, parkingi, budki z jedzeniem, sklep… | `paczka-p6 (B)` [łańcuch] |
+| 13 | Konferencje i rozmowy: parkiet, tynk, drewniane meble i prawdziwy widok z okna na boisko; trener reaguje mi… | `paczka-p6 (C)` [łańcuch] |
+| 14 | Dolna krawędź rękawicy bramkarza jest gładka (bez ząbków). | wizualne — bramka zrzutów |
+| 15 | Lekarz na ławce siedzi z założonymi rękami — palce nie przenikają już przez spodnie. | wizualne — bramka zrzutów |
+| 16 | Kibice rywali w meczach reprezentacji machają prawdziwymi flagami swoich państw (np. Austria: czerwono-biał… | `paczka-p2` [łańcuch]; wizualne — bramka zrzutów |
+| 17 | Oprawa „Do boju Polsko” wygląda jak materiał: faktura tkaniny, fałdy i światło. | wizualne — bramka zrzutów |
+| 18 | Motyw oprawy (np. koło na oprawie Widzewa) nie zasłania już hasła — napis zawsze ma wolne miejsce i jest na… | wizualne — bramka zrzutów |
+| 19 | Emblemat Superpucharu UEFA: napis „SUPERPUCHAR” nie dotyka krawędzi tarczy. | `paczka-p6` [łańcuch]; `parytet-trybow (35)` [łańcuch] |
+| 20 | Herby klubów zagranicznych: 2805 → 4389 (bez przezroczystego tła), klubów bez herbu 4463 → 2453. | `paczka-p4` [łańcuch] |
+| 21 | Znaki federacji reprezentacji: 135 → 142 z 211 (dodane: Bangladesz, Boliwia, Republika Zielonego Przylądka,… | `paczka-p4` [łańcuch] |
+| 22 | Sędziowie UEFA i FIFA z datą urodzenia: 0 → 299 z 440, z rokiem wejścia na listę FIFA: 0 → 40 (pozostali: b… | `paczka-p4` [łańcuch] |
+| 23 | Kluby europejskie z herbem: 427/433 → 433/433, sparingi 107/315 → 268/315, transfery 42/170 → 149/171. | `paczka-p4` [łańcuch]; `herby-obce` [łańcuch] |
+| 24 | Kadry z herbami klubów: 427/2821 → 2547/2821, wypożyczenia 692/6021 → 4814/6021, kariery 163/1469 → 824/1470. | `paczka-p4` [łańcuch]; `herby-obce` [łańcuch] |
+| 25 | Opis obsady meczu pucharowego pokazuje datę urodzenia i staż FIFA głównego sędziego: 0 → 1 pole. | `paczka-p4` [łańcuch] |
+| 26 | Kluby bez nazwy stadionu: 169 → 168 (Naprzód Jędrzejów). | `paczka-p4` [łańcuch] |
+
+## 2.1.5 (17.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Szybszy start na telefonie — menu gotowe wcześniej (ok. 1,3 s szybciej na iPhonie), tło stadionu nie blokuj… | `paczka-p7 (35)` [łańcuch] |
+| 2 | Ekran „Nowa kariera” otwiera się od razu, dane gry dochodzą w tle; mniej danych do pobrania przy pierwszym… | `paczka-p7 (35)` [łańcuch] |
+| 3 | Ustawienia → Grafika: czytelny opis silnika 3D (np. „WebGPU: dostępne na tym urządzeniu”, „Ostatnia scena 3… | `paczka-p7` [łańcuch] |
+| 4 | Lista sztabu i personelu oraz kadra otwierają się płynnie także w Ekstraklasie. | `paczka-p7` [łańcuch] |
+| 5 | Bramkarz grający awaryjnie w polu dostaje rolę pomocnika lub obrońcy. | `paczka-p7 (37)` [łańcuch] |
+| 6 | Napisy kibiców: „Zarząd do dymisji” i nazwy miejscowości już przechodzą przez filtr. | `paczka-p7 (37)` [łańcuch] |
+| 7 | „Co dziś ważne”: niedostępni z tym samym powodem w jednym zdaniu; zgłoszeni spoza listy nie liczą się jako… | `paczka-p7 (37)` [łańcuch] |
+| 8 | Telefony: bez ucinania etykiet liczb, opisów poziomu trudności, wpisów dziennika, historii transferów i ter… | `paczka-p7 (37)` [łańcuch]; wizualne — bramka zrzutów |
+| 9 | Profil zawodnika: podpisy strojów i nagłówek mieszczą się na ekranie; tytuły okien mieszczą się w dwóch lin… | `paczka-p7 (37)` [łańcuch]; wizualne — bramka zrzutów |
+
+## 2.1.6 (17.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Konferencje, rozmowy, szatnia, prezentacja, biuro trenera, a także ceremonie, gablota trofeów, losowanie pu… | `paczka-p9 (B)` [łańcuch] |
+| 2 | Po pierwszym wejściu scena pokazuje się od razu: zanim grafika 3D się wczyta, widać jej ostatni obraz, któr… | `paczka-p9 (B)` [łańcuch] |
+| 3 | Na urządzeniu, które nie obsługuje grafiki 3D, zamiast pustej ramki zobaczysz obraz sceny. | `paczka-p9 (B)` [łańcuch] |
+| 4 | Przy słabej baterii sceny 3D zwalniają, a gdy są poza ekranem albo gra jest w tle — zatrzymują się. | `paczka-p9 (B)` [łańcuch] |
+| 5 | W szatni trener i zawodnicy poruszają ustami w rytm głosu, patrzą na mówiącego, mrugają, a ich miny zmienia… | `paczka-p9 (B)` [łańcuch] |
+| 6 | Postacie na konferencjach i w rozmowach mrugają i biorą oddech na przecinkach i kropkach; mimika po odpowie… | `paczka-p9 (C)` [łańcuch] |
+| 7 | Garnitury, swetry i dresy mają fakturę materiału, a w szatni i sali konferencyjnej widać tynk ścian, słoje… | `paczka-p9 (C)` [łańcuch]; wizualne — bramka zrzutów |
+| 8 | Ścianka sponsorów na konferencji i prezentacji pokazuje znaki sponsorów Twojego klubu obok herbu. | `paczka-p9 (C)` [łańcuch] |
+| 9 | W pucharach europejskich sędziów prowadzą ich prawdziwe zespoły — asystenci, sędzia techniczny i VAR. | `paczka-p9 (A)` [łańcuch] |
+| 10 | Wszystkie okna w grze — od finansów i akademii po profil zawodnika, puchary, encyklopedię i negocjacje — wy… | `paczka-p10` [łańcuch]; `parytet-trybow (39)` [łańcuch] |
+| 11 | Na tablecie ekrany i okna układają się w dwie kolumny (także w karierze zawodnika: profil, kontrakt, szatni… | `paczka-p10` [łańcuch] |
+| 12 | Długie imiona i nazwiska, nawet z łącznikiem, mieszczą się w nagłówkach, kadrze i na karcie zawodnika — mni… | `paczka-p10` [łańcuch] |
+| 13 | Okno sztabu otwiera się od razu, a twarze i dalsze sekcje dochodzą chwilę później. | `paczka-p10` [łańcuch] |
+| 14 | Długie listy i tabele przewijają się płynniej, bo telefon rysuje tylko to, co widać. | `paczka-p10` [łańcuch] |
+| 15 | W karierze zawodnika zmiana zakładki ma to samo płynne przejście co u menedżera (przy „ograniczaniu ruchu”… | `paczka-p10` [łańcuch] |
+| 16 | Tablica świetlna w tle paska u góry nie prześwituje już za nazwą klubu, a pasek nowej wersji pokazuje aktua… | `paczka-p10` [łańcuch]; wizualne — bramka zrzutów |
+| 17 | Skaner twarzy jest na kroku „Twarz” w kreatorze menedżera i zawodnika — zdjęcie zostaje w telefonie, gra za… | `paczka-p10` [łańcuch]; `parytet-trybow (39)` [łańcuch] |
+| 18 | W karierze zawodnika pod nagłówkiem na telefonie też porusza się żywa scena 3D. | `paczka-p10` [łańcuch]; `parytet-trybow (39)` [łańcuch] |
+| 19 | Ustawienia → Grafika: „Oszczędzanie baterii” — Auto, Wł. albo Wył. | `paczka-p10` [łańcuch]; `paczka-p9 (B)` [łańcuch] |
+
+## 2.1.7 (18.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Twarze prawdziwych piłkarzy i trenerów są bardziej podobne: kształt twarzy (szczęka, podbródek, długość twa… | `paczka-p11` [łańcuch]; `parytet-trybow (40)` [łańcuch] |
+| 2 | Ponad 140 najważniejszych osób — Ekstraklasa, kadra i gwiazdy — sprawdzonych ręcznie: kolor włosów, fryzura… | `paczka-p11` [łańcuch] |
+| 3 | Trenerzy noszą okulary tylko wtedy, gdy noszą je naprawdę (np. Marek Papszun); łysi trenerzy (np. Mariusz J… | `paczka-p11` [łańcuch] |
+| 4 | Broda i kolor włosów odczytywane trafniej; sprawdzone osoby nie siwieją przedwcześnie. | `paczka-p11` [łańcuch] |
+| 5 | 130 kolejnych zagranicznych klubów ma prawdziwy herb zamiast zastępczego emblematu (m.in. Galatasaray, Spar… | `paczka-p12` [łańcuch]; `herby-obce` [łańcuch] |
+| 6 | Nowe herby widać w historii kariery, przy transferach i wypożyczeniach, w kadrach reprezentacji i przy spar… | `paczka-p12` [łańcuch]; `herby-obce` [łańcuch] |
+| 7 | Nazwy klubów przy wypożyczeniach zawodników zagranicznych bez zbędnych znaków „[[”. | `paczka-p12` [łańcuch] |
+| 8 | Licencja trenera jest ważna do 31 grudnia trzeciego roku, jak w Konwencji Trenerskiej PZPN. | `paczka-p13` [łańcuch] |
+| 9 | Doszkalanie w punktach: 15 pkt w czasie ważności licencji; pięć form szkoleń — kursokonferencja (5 pkt), ko… | `paczka-p13` [łańcuch] |
+| 10 | Przedłużenie licencji: UEFA Pro i A bez opłaty, UEFA B 300 zł, UEFA C 150 zł; spóźniony wniosek drożej (Pro… | `paczka-p13` [łańcuch] |
+| 11 | Trener bez pracy i asystenci w sztabie zbierają punkty tak samo; godziny doszkalania z wcześniejszych zapis… | `paczka-p13` [łańcuch] |
+
+## 2.1.8 (18.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | 244 kolejne kluby mają prawdziwy herb zamiast zastępczego emblematu (m.in. Bury, Kidderminster Harriers, Ma… | `parytet-trybow (P14)` [łańcuch]; `herby-obce` [łańcuch] |
+| 2 | Nowe herby widać w historii kariery, przy transferach, w kadrach reprezentacji i przy sparingach — w każdym… | `parytet-trybow (P14)` [łańcuch]; `herby-obce` [łańcuch] |
+| 3 | Kolejni kadrowicze (m.in. Puchacz, Skóraś, Poręba, Kubiak, Rózga, Pyrka) mają twarze na podobieństwo prawdz… | `parytet-trybow (P15)` [łańcuch] |
+| 4 | Sędziowie Ekstraklasy z twarzą na podobieństwo: Marciniak, Stefański, Sylwestrzak, Kwiatkowski, Musiał, Myć. | `parytet-trybow (P15)` [łańcuch] |
+| 5 | Polski sędzia w Lidze Mistrzów, Lidze Europy i Lidze Konferencji wygląda tak samo jak w Ekstraklasie. | `parytet-trybow (P15)` [łańcuch] |
+| 6 | Rozmowy, konferencje i szatnia 3D mogą działać na nowszej grafice WebGPU (twarze, stroje, buty) — płynniej… | `parytet-trybow (P16)` [łańcuch] |
+| 7 | Postacie bez prawdziwej twarzy ruszają ustami w rytm głosu podczas rozmów i konferencji. | `parytet-trybow (P16)` [łańcuch] |
+| 8 | Na iPhonie (tryb lekki) twarze mają oczy, brwi i usta z mimiką, a ubrania cywilne fakturę tkaniny. | `parytet-trybow (P16)` [łańcuch]; wizualne — bramka zrzutów |
+| 9 | Kalendarz zawodnika na tablecie w dwóch kolumnach; długie nazwisko w karcie profilu mieści się w 2 liniach. | `parytet-trybow (P16)` [łańcuch]; wizualne — bramka zrzutów |
+| 10 | Start kariery bez zacięć: po wybraniu ligi i klubu gra pokazuje pasek „Tworzę świat…” zamiast zamrażać ekra… | `parytet-trybow (P17)` [łańcuch] |
+| 11 | Start kariery jest też szybszy — porządkowanie kadr rywali trwa kilka razy krócej, a wylosowany świat jest… | `parytet-trybow (P17)` [łańcuch] |
+| 12 | Herby 3D: herb Twojego klubu stoi jako złota, obracająca się bryła na stoliku przy prezentacji nowego zawod… | `parytet-trybow (P18)` [łańcuch] |
+| 13 | Ten sam herb co w całej grze — dla klubów polskich, zagranicznych, reprezentacji i klubów z emblematem gry. | `parytet-trybow (P18)` [łańcuch] |
+| 14 | Stadion „Mój klub” w 3D uruchamia się szybciej z zapamiętanego kadru i oszczędza baterię, gdy jest poza ekr… | `parytet-trybow (P16b)` [łańcuch] |
+| 15 | Start kariery bez zacięcia: portrety na pulpicie pojawiają się chwilę po ekranie (do tego czasu lekka sylwe… | `parytet-trybow (P19)` [łańcuch] |
+| 16 | Ochraniacz trzyma jeden pas na każdej nodze, na dole, tuż pod ochraniaczem: albo opaska na rzep z wyraźnym… | `parytet-trybow (49)` [łańcuch]; `lowca-bledow/test_lataka163` [wszystkie.sh] |
+| 17 | Opaska i taśma mają u wszystkich tę samą szerokość i równe, proste krawędzie; zgodnie z przepisami zawsze w… | `parytet-trybow (49)` [łańcuch] |
+| 18 | Kreator zawodnika: zakładka „Sprzęt” naprawdę działa w grze — getry nad kolano (aż pod spodenki), do kolana… | `parytet-trybow (50)` [łańcuch] |
+| 19 | Nowe opcje sprzętu: kolorystyka korków, kolor rękawic bramkarskich, opaska na ramię, opaska na nadgarstek,… | `parytet-trybow (50)` [łańcuch] |
+| 20 | Przycisk „🎒 Losuj sprzęt” losuje tylko sprzęt, a „💾 Zapisz jako szablon” zapamiętuje do 5 Twoich wyglądów —… | `parytet-trybow (50)` [łańcuch] |
+| 21 | Zgodnie z przepisami opaski i taśma mają zawsze kolor tej części getra, na której leżą. | `parytet-trybow (49)` [łańcuch] |
+| 22 | Płynniej na słabszych telefonach: wejście w Skład i Klub bez kilkusekundowego zacięcia, a menu i sceny 3D p… | `parytet-trybow (51)` [łańcuch] |
+| 23 | Herby 3D na odznakach ładują się szybciej, a pasek u góry kariery nie przycina, gdy w tle powstają portrety. | `parytet-trybow (51)` [łańcuch] |
+
+## 2.1.9 (18.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Kariera zawodnika wygląda teraz tak samo jak kariera menedżera: ten sam nagłówek z herbem klubu, rozgrywkam… | `parytet-trybow (52)` [łańcuch] |
+| 2 | Zapis w karierze zawodnika działa jak u menedżera: w „Więcej” są „Szybki zapis” i „Zapisz jako…” (slot, now… | `parytet-trybow (52)` [łańcuch] |
+| 3 | Komunikaty i pytania w całej grze wyświetlają się w oknie gry zamiast w systemowym okienku przeglądarki. | `parytet-trybow (52)` [łańcuch] |
+| 4 | Skaner twarzy na iPhonie działa: po „Zrób selfie” albo „Wybierz zdjęcie” zdjęcie wraca do gry (także w apli… | `parytet-trybow (53)` [łańcuch] |
+| 5 | OVR wszędzie liczony tak samo jak na karcie zawodnika (24,7 to 24) — belka kariery i karta pokazują tę samą… | `parytet-trybow (53)` [łańcuch] |
+| 6 | Profil zawodnika liczy też mecze, gole i asysty w lidze juniorów w tym sezonie (koniec z „Mecze 0” po 12 me… | `parytet-trybow (53)` [łańcuch] |
+| 7 | Umowy mają zapis o hali i plaży (gra dozwolona, za zgodą klubu albo zakaz) — ustalasz go w negocjacjach jak… | `parytet-trybow (53)` [łańcuch]; `latka206b` [łańcuch] |
+| 8 | Każda zgoda albo odmowa na halę i plażę ma skutki: zawodnik, któremu na tym zależy, traci po odmowie morale… | `parytet-trybow (53)` [łańcuch] |
+| 9 | Nowe zapisy w umowach: premia za awans, za utrzymanie, za liczbę występów, premia lojalnościowa, niższa pen… | `parytet-trybow (53)` [łańcuch] |
+| 10 | Premie z umów klub wypłaca po sezonie, a świadczenia są kosztem klubu co kolejkę — w obu karierach tak samo. | `parytet-trybow (53)` [łańcuch] |
+
+## 2.1.10 (19.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | W karierze juniora tabela otwiera się na Twojej lidze juniorów, a Twoja drużyna jest wyróżniona; ligi junio… | `parytet-trybow (54)` [łańcuch] |
+| 2 | Umowa amatorska i szkoleniowa juniora pokazuje zapis o hali i plaży (i szkołę) — tak samo jak panel „Hala i… | `parytet-trybow (54)` [łańcuch] |
+| 3 | Kreator wyglądu: krój napisu na plecach, podeszwa i cholewka korków, krój rękawic bramkarskich, plaster na… | `parytet-trybow (54)` [łańcuch] |
+| 4 | W kreatorze możesz porównać wygląd przed zmianami i po, a w karierze zawodnika („Życie”) zmienić fryzurę w… | `parytet-trybow (54)` [łańcuch] |
+| 5 | Na modelu 3D lepiej widać getry nad kolanem, tejpy (kostki, nadgarstki, dwa palce razem), opaskę na włosy i… | `parytet-trybow (54)` [łańcuch]; wizualne — bramka zrzutów |
+| 6 | Kreator zawodnika ma nowy krok „Osobowość”: charakter (lider, cichy profesjonalista, porywczy, showman), ci… | `parytet-trybow (55)` [łańcuch] |
+| 7 | Charakter działa w grze: porywczy częściej dyskutuje z sędzią i łapie kartki, lider ma większe szanse na op… | `parytet-trybow (55)` [łańcuch] |
+| 8 | Po Twoim golu relacja opisuje cieszynkę — na ważne gole tę ulubioną. | `parytet-trybow (55)` [łańcuch] |
+| 9 | Kibice z Twoich stron lubią „swojego”: wyższa popularność w klubie z regionu, a transfer do klubu młodzieżo… | `parytet-trybow (55)` [łańcuch] |
+| 10 | Ścieżka startowa: wychowanek akademii, późny talent (niżej na start, większy zapas rozwoju) albo powrót z z… | `parytet-trybow (55)` [łańcuch] |
+| 11 | Typ agenta ma znaczenie: chciwy żąda więcej i bierze wyższą prowizję, lojalny bierze mniej, a agent z konta… | `parytet-trybow (55)` [łańcuch] |
+| 12 | Cel kariery z etapami i nagrodami (morale, popularność, lepsze oferty sponsorów) — w „Więcej” → „Cel karier… | `parytet-trybow (55)` [łańcuch] |

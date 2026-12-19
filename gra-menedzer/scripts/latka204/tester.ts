@@ -279,11 +279,16 @@ if (argv.includes("--odcisk")) { // proces potomny testu determinizmu: 1 sezon i
 }
 console.log(`Tester łatki 2.0.4 — ścieżka ${SCIEZKA}, ziarno ${ZIARNO}, sezony ${SEZONY}`);
 const klasaA = (kl: ReturnType<typeof klubyStartowe>) => kl.find((k) => /klasa a/i.test(k.liga)) ?? kl[kl.length - 1];
+// Licznik systemów rozmów zeruje się przy każdej nowej grze (łatka 1.19, pkt 21: bez pamięci poprzedniej gry) — sumujemy go
+// przed każdą kolejną grą, inaczej kontrola „systemy w użyciu” widziała tylko ostatni przebieg (30 dni parytetu).
+const SUMA_SYSTEMOW: Record<string, number> = {};
+const zbierzSystemy = () => { for (const [k, v] of Object.entries(licznikSystemow() as Record<string, number>)) SUMA_SYSTEMOW[k] = (SUMA_SYSTEMOW[k] ?? 0) + v; };
 const a1 = karieraZawodnika(`kariera zawodnika — akademia U-17 (najlepsza akademia), ${SEZONY} sez.`, "akademiaU17", "14.04.2010", { ziarno: ZIARNO, sezony: SEZONY, wybor: akademia });
-karieraZawodnika(`kariera zawodnika — amator z klasy A, ${SEZONY} sez.`, "amator", "20.09.2005", { ziarno: ZIARNO + 1, sezony: SEZONY, wybor: klasaA });
-karieraMenedzera(0);
-karieraMenedzera(6);
-parytet();
+zbierzSystemy(); karieraZawodnika(`kariera zawodnika — amator z klasy A, ${SEZONY} sez.`, "amator", "20.09.2005", { ziarno: ZIARNO + 1, sezony: SEZONY, wybor: klasaA });
+zbierzSystemy(); karieraMenedzera(0);
+zbierzSystemy(); karieraMenedzera(6);
+zbierzSystemy(); parytet();
+zbierzSystemy();
 {
   const R = nowyRaport("determinizm: dwa osobne procesy kariery zawodnika (1 sezon, to samo ziarno) → ten sam stan rozgłosu i portfela");
   const odcisk = () => /ODCISK:(\w+)/.exec(execFileSync(process.execPath, [...process.execArgv, __filename, "--odcisk", "--ziarno", String(ZIARNO), "--sciezka", SCIEZKA], { encoding: "utf8", maxBuffer: 64 << 20 }))?.[1] ?? "brak";
@@ -294,7 +299,7 @@ parytet();
 }
 {
   const R = nowyRaport("rejestr rozmów: systemy 2.0.4 w użyciu");
-  const l = licznikSystemow() as Record<string, number>;
+  const l = SUMA_SYSTEMOW;
   for (const k of ["kibice", "media", "kadra", "sponsor"]) if (!(l[k] > 0)) R.dodaj(`system „${k}” bez ani jednego tekstu`);
   R.info.push(Object.entries(l).filter(([k]) => ["kibice", "media", "kadra", "sponsor"].includes(k)).map(([k, v]) => `${k} ${v}`).join(", "));
   R.koniec();

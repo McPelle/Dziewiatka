@@ -2864,7 +2864,10 @@ function nowySezonWlasciwy(s: StanGry) {
       const sufit = LICZEBNOSC_STALA ? liczebnoscRegulaminowa(typowa) : ograniczWzrostGrupy(s.ligi[ost].nazwa, Math.min(typowa + 2, tabele[ost].length + 2), Math.max(typowa, tabele[ost].length));
       // Reaktywacje: kluby wycofane z rozgrywek wracają pod tą samą nazwą (herb, barwy, stadion, historia) — od najniższej klasy.
       for (const n of rozwiazStareWycofane(s).slice(0, 3)) wiadomosc(s, `🗂 ${n}: po latach bez powrotu do rozgrywek klub został rozwiązany — boisko czeka na nową drużynę.`); // P5 (punkt 24)
-      const doReaktywacji = Object.values(s.kluby).filter((k) => k.pozaPiramida && k.wycofany && !k.rozwiazany && k.wycofany.powrot <= s.sezon + 1 && trafiaDo(k, s.ligi[ost - 1]?.nazwa ?? s.ligi[ost].nazwa, s.ligi[ost].nazwa));
+      // PZPN IX/140 (rezerwy zawsze niżej niż I zespół): klub, którego rezerwy nadal grają w piramidzie, nie reaktywuje się
+      // od najniższej klasy — rezerwy byłyby wtedy wyżej niż pierwszy zespół (regresja wychwycona przez awanse-spadki).
+      const rezerwyGraja = (k: Klub) => { const r = k.rezerwaId ? s.kluby[k.rezerwaId] : undefined; return !!r && !r.pozaPiramida && !r.wycofany; };
+      const doReaktywacji = Object.values(s.kluby).filter((k) => k.pozaPiramida && k.wycofany && !k.rozwiazany && k.wycofany.powrot <= s.sezon + 1 && !rezerwyGraja(k) && trafiaDo(k, s.ligi[ost - 1]?.nazwa ?? s.ligi[ost].nazwa, s.ligi[ost].nazwa));
       for (const k of doReaktywacji.slice(0, 2)) {
         if (nowe[ost].length >= sufit) break;
         const przerwa = s.sezon + 1 - k.wycofany!.sezon;

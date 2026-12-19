@@ -107,7 +107,9 @@ export function indeksWolnegoAI(s: StanGry, k: Klub, pasuje: (z: Zawodnik) => bo
   let best = -1, bestV = Infinity;
   for (let i = 0; i < s.wolni.length; i++) {
     const z = s.zawodnicy[s.wolni[i]];
-    if (!z || !pasuje(z)) continue;
+    // postać gracza w karierze zawodnika (wolny po wygaśnięciu umowy na przełomie sezonu) wybiera klub sama —
+    // karieraZawodnika/rynek.ts; klub AI nie podpisuje jej z puli wolnych (dotąd cofał to dopiero strażnik)
+    if (!z || z.id === s.karieraZawodnika?.zawodnikId || !pasuje(z)) continue;
     const v = Math.abs(z.umiej - cel) + los() * 4;
     if (v < bestV) { bestV = v; best = i; }
   }

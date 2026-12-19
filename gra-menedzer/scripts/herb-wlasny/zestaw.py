@@ -106,6 +106,11 @@ def main():
         for (pid, rodzaj, bok, sig, kon, jpg, grupa) in PRZYPADKI:
             if pid in ("duzy_2000", "maly_120", "szachownica") and hi % 3:  # rzadsze przypadki — co trzeci herb
                 continue
+            # „bez tła — nietknięty” ma sens tylko dla źródła o realnej rozdzielczości: malutki herb z obce/ (np. 96 px)
+            # powiększony ~6× ma rozmytą alfę i porównanie z wejściem mierzy interpolację, nie silnik (pula herbów
+            # urosła 18.12 i los trafił na taki herb — przypadek pomijany, reszta zestawu bez zmian)
+            if pid == "bez_tla" and max(org.size) < 200:
+                continue
             r2 = random.Random(f"{ziarno}|{hi}|{pid}")
             W = H = bok
             s = (bok * r2.uniform(0.55, 0.75)) / max(org.size)
