@@ -17,7 +17,8 @@ import { sponsorzyStroju } from "../sponsorzyStroju";
 import { animuj, grajPoze, idzModel, stworzPostac, wyglad3D, type Postac } from "./zawodnik3d";
 import { koscRig, ladujModele, modeleGotowe, type ProjektTekstura } from "./pilkarzModel";
 import { ladujRuchStudio } from "./ruchStudio";
-import { malujProjekt, projektZOpcji } from "./wzorStroju";
+import { kolorRekawaProjektu, malujProjekt, projektZOpcji } from "./wzorStroju";
+import { opaskaKapitana3D, opaskaKlubowa } from "./wyglad3d2110";
 import { startujScene } from "./renderer/scenaZywa";
 import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
 import { lekkaGrafika } from "../leniwe/grafika";
@@ -110,6 +111,7 @@ export function CeremoniaMistrzostwa3D({ s, klub, liga, kolor = "złote", zPucha
       const p = stworzPostac({ ...wyglad3D(z, { poziom: klub.poziom }), twarz: true, koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.dodatek ?? kit.baza, getry: kit.baza, nr: z.numer ?? 0, nazwisko: z.nazwisko,
         seed: [...z.id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, sponsor: sponsorzy.piers, sponsorzy, projekt });
       p.g.position.set(x, 0.3, -0.2 - Math.abs(x) * 0.08); p.g.rotation.y = -x * 0.05; scena.add(p.g); zaw.push({ p, id: z.id, x });
+      if (z.id === kapId && p.rig) try { opaskaKapitana3D(p.rig, opaskaKlubowa(kit), false, kolorRekawaProjektu({ wzor: kit.wzor ?? "jednolity", baza: kit.baza, dodatek: kit.dodatek ?? kit.baza })); } catch { /* model bez rig */ } // 2.1.15: opaska kapitana 3D
     });
     zapamietajWiek(dnaTreneraGracza(s), wiekTreneraGracza(s)); // łatka 1.6.6: twarz trenera gracza starzeje się z sezonami (jak portret)
     const trener = stworzPostac({ dna: dnaTreneraGracza(s), budowa: budowaTreneraGracza(s), rola: "trener", osoba: "trener-moj", twarz: true, ...opcjeSztabuSceny(s, klub, "trener", "trener-moj"), nr: 0, seed: 21, model: true, cywil: true }); // 2.1.12: ubiór sztabu z jednego źródła

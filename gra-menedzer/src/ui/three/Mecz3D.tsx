@@ -87,7 +87,8 @@ import { dataGry } from "../../engine/extranet";
 import { jestDerby } from "../../engine/derby";
 import { stadionNeutralny } from "../../engine/generatorPucharow/stadionFinalu";
 import { okazjeMeczu } from "../../engine/generatorKibicow/okazje";
-import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "./wzorStroju";
+import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "./wzorStroju";
+import { opaskaKapitana3D } from "./wyglad3d2110";
 import { wyjscieDruzyny, wychodziWWierzchu, fazaZdjecia, type WyjscieDruzyny } from "../../engine/generatorUbioru/wyjscie";
 import { akredytacjaOsoby, nosiAkredytacje, type RolaAkredytacji } from "../../engine/generatorUbioru/akredytacje";
 import { kamizelkaGps } from "../../engine/generatorUbioru/gps";
@@ -450,7 +451,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       // rękawy: osobna tekstura (naszywka rozgrywek, sponsor rękawa, opaska kapitana — wzorStroju.malujRekawy), wspólna dla drużyny
       const cR = document.createElement("canvas"), texR = new THREE.CanvasTexture(cR); texR.colorSpace = THREE.SRGBColorSpace; texR.anisotropy = 4; rekawyTex.set(kl, texR);
       const pr = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzor ?? "jednolity", spodenki: k.dodatek, getry: k.baza, kolnierz: (k as { kolnierz?: string }).kolnierz, bramkarz: br, sponsorzy: sponsorzySd[sd], naszywki: (() => { const n = deb ? naszywkiDebiutuSd[sd] ?? naszywkiSd[sd] : naszywkiSd[sd]; return bezSliniaka && n ? { ...n, sliniak: undefined } : n; })(), edycja: br ? undefined : smSd[sd].edycjaProjektu, opaski: wlasna ? { ...smSd[sd].opaski(kap), wlasna } : smSd[sd].opaski(kap) });
-      void Promise.all([malujProjekt(pr, 256, c, { rekawy: "osobno" }), malujRekawy(pr, 256, cR)])
+      void Promise.all([malujProjekt(pr, 256, c, { rekawy: "osobno" }), malujRekawy(pr, 256, cR, { opaska3d: true })])
         .then(() => { tex.needsUpdate = true; texR.needsUpdate = true; p0.gotowe.value = 1; }).catch(() => undefined);
       return pt;
     };
@@ -471,6 +472,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
         p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: k.baza, dodatek: k.dodatek, wzor: k.wzor, spodenki: k.wzor === "jednolity" ? k.dodatek : k.dodatek, getry: k.baza, nr: numerySd[sd]?.get(id) ?? z?.numer ?? 0, nazwisko: z ? napisNaKoszulce(z, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), zawszeNapis: true }) : undefined, krojNapisu: krojNaKoszulce(z?.dna, { poziom: m.poziom, uefa: /Liga (Mistrzów|Europy|Konferencji)/.test(m.puchar?.nazwa ?? ""), klub: (sd === "dom" ? m.dom : m.gosc).klubId }), seed: [...id].reduce((a, c) => a + c.charCodeAt(0) * 7, 0), model: true, lekka: ust.lekka, sponsor: sponsorzySd[sd].piers, sponsorzy: sponsorzySd[sd], projekt: projektDruzyny(sd, br, id === kapitanSd[sd], !sliniakUZawodnika(rodzajSd[sd], z?.wiek), debiut(sd, id), ubiory.get(id)?.opaskaRamie ?? null), ...opUb });
         { const bs = !sliniakUZawodnika(rodzajSd[sd], z?.wiek), db = debiut(sd, id), pt = projektDruzyny(sd, br, id === kapitanSd[sd], bs, db), tR = rekawyTex.get(`${sd}|${br}|${id === kapitanSd[sd]}${bs ? "|bs" : ""}${db ? "|deb" : ""}`); if (pt && tR && p.rig?.stroj) wlaczRekawy(p.rig.stroj.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" }); }
         { const ub = ubiory.get(id); if (ub) warstwyPoUtworzeniu(p.rig, ub); }
+        if (id === kapitanSd[sd]) opaskaKap3d(sd, id, true, p); // 2.1.15: opaska kapitana 3D (nie nadruk)
         { const kl = s.kluby[m[sd].klubId], org = warunkiUb().organizator; const kg = kamizelkaGps({ id, poziom: (kl?.poziom ?? 9) <= 2 || org === "UEFA" || meczKadry ? 3 : 0, scena: "mecz", bramkarz: br, szczebel: kl?.poziom, kadra: !!meczKadry, organizator: org }); if (kg.nosi) kamizelkaGps3d(p.rig, kg, ust.lekka); } // 1.19 C: GPS w meczu (wyższe ligi, UEFA, kadry)
         if (ust.lekka && !p.rig) uproscMaterialy(p.g);
         if (ust.noc) p.g.traverse((o) => (o.castShadow = false)); // w nocy cienie od masztów (cienie4) zamiast cienia z góry
@@ -485,7 +487,14 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     };
     // opaska kapitana w trakcie meczu: przy zmianie, czerwonej kartce albo urazie kapitana silnik (engine/kapitanowie.przekazanieOpaski)
     // wskazuje zawodnika z najwyższym przywództwem — jego rękaw dostaje teksturę z opaską, rękaw poprzednika wraca do zwykłej
+    // 2.1.15: opaska kapitana jako bryła 3D na lewym ramieniu (wyglad3d2110.opaskaKapitana3D) — przy przekazaniu przechodzi na nowego kapitana
+    const opaskaKap3d = (sd: "dom" | "gosc", id: string, kap: boolean, pp?: Postac) => {
+      const rig = (pp ?? postacie.get(id))?.rig; if (!rig) return;
+      const br = s.zawodnicy[id]?.poz === "BR", k = br ? stroje[sd].br : stroje[sd].pole;
+      try { opaskaKapitana3D(rig, kap ? smSd[sd].opaski(true)?.kapitan ?? null : null, !!ust.lekka, kolorRekawaProjektu({ wzor: k.wzor ?? "jednolity", baza: k.baza, dodatek: k.dodatek })); } catch { /* model bez rig */ }
+    };
     const rekawKapitana = (sd: "dom" | "gosc", id: string, kap: boolean) => {
+      opaskaKap3d(sd, id, kap);
       const sr = postacie.get(id)?.rig?.stroj; if (!sr) return;
       const br = s.zawodnicy[id]?.poz === "BR", bs = !sliniakUZawodnika(rodzajSd[sd], s.zawodnicy[id]?.wiek), db = debiut(sd, id), pt = projektDruzyny(sd, br, kap, bs, db), tR = rekawyTex.get(`${sd}|${br}|${kap}${bs ? "|bs" : ""}${db ? "|deb" : ""}`);
       if (pt && tR) wlaczRekawy(sr.kosz, tR, pt.gotowe, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });

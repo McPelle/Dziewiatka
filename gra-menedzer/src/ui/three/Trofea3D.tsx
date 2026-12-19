@@ -19,6 +19,8 @@ import { mow } from "./glos";
 import { kompilujWTle } from "../stabilnosc/kompilacja";
 import { startujScene } from "./renderer/scenaZywa";
 import { KadrSceny, kluczKadruSceny } from "../leniwe/kadrTla";
+import { kolorRekawaProjektu } from "./wzorStroju";
+import { opaskaKapitana3D, opaskaKlubowa } from "./wyglad3d2110";
 
 /** Trofeum z Blendera przeskalowane do gabloty (puchary w gablocie ok. 0,6 m). */
 function zBlendera(t: Trofeum, skala: number): THREE.Object3D | null { const o = trofeum(t); if (!o) return null; o.scale.setScalar(skala); return o; }
@@ -162,6 +164,7 @@ export function Feta3D({ s, klub, tytul, model }: { s: StanGry; klub: Klub; tytu
           const kat = (i / kadra.length) * Math.PI * 2; p.g.position.set(Math.cos(kat) * 3.2, 0, Math.sin(kat) * 2.4 + 2); scena.add(p.g); gracze.push(p);
         });
         const kapitan = gracze[0];
+        if (kapitan?.rig) try { opaskaKapitana3D(kapitan.rig, opaskaKlubowa(kit), lekkaGrafika(), kolorRekawaProjektu({ wzor: kit.wzor ?? "jednolity", baza: kit.baza, dodatek: kit.dodatek ?? kit.baza })); } catch { /* model bez rig */ } // 2.1.15: opaska kapitana 3D
         const lg = s.ligi?.find?.((l: any) => l.kluby?.includes?.(klub.id))?.nazwa ?? "";
         const rodz = /polski/i.test(tytul) ? rodzajTrofeum(lg, "glowny") : /^puchar/i.test(tytul) ? rodzajTrofeum(lg, "region", wojKlubu(klub)) : rodzajTrofeum(lg, /awans/i.test(tytul) ? "awans" : "mistrz", wojKlubu(klub));
         const cup = (model ? zBlendera(model, 1.6) : null) ?? zBlendera(rodz, 1.6) ?? puchar(0xd4af37, 2.2);

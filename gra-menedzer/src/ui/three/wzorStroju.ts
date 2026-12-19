@@ -359,7 +359,7 @@ export function wejscieRekawow(p: ProjektStroju): WejscieRekawow {
 /** Plan rękawów projektu (do testów i podpowiedzi). */
 export function planRekawowProjektu(p: ProjektStroju): PlanRekawow { return planRekawow(wejscieRekawow(p)); }
 
-export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvasElement, o: { staly?: boolean } = {}): Promise<HTMLCanvasElement> {
+export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvasElement, o: { staly?: boolean; /** 2.1.15: opaska kapitana jako bryła 3D (wyglad3d2110.opaskaKapitana3D) — bez nadruku */ opaska3d?: boolean } = {}): Promise<HTMLCanvasElement> {
   R = bokPaneluStroju(R, "rekawy", o.staly);
   const c = plotno ?? document.createElement("canvas"); c.width = 2 * R; c.height = R;
   const g = c.getContext("2d")!; g.clearRect(0, 0, 2 * R, R); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
@@ -373,7 +373,7 @@ export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvas
     const X = (th: number) => ox + (0.5 + f * th / (2 * Math.PI)) * R, Y = (t: number) => t * ky;
     g.save(); g.beginPath(); g.rect(ox, 0, R, R); g.clip();
     tloRekawa(g, p, ox, R, ky, strona);
-    for (const e of L) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p) });
+    for (const e of L) if (!(o.opaska3d && e.typ === "opaska")) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p) });
     g.restore();
   }
   return c;

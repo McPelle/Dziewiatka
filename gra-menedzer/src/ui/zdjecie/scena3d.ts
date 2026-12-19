@@ -14,7 +14,8 @@ import { ladujModele, WYS_SIEDZISKA, type ProjektTekstura } from "../three/pilka
 import { polSzerokosci, UKLAD } from "./opis";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { nogiZawodnika } from "../../engine/kompletMeczowy";
-import { kolorNapisow, malujProjekt, malujRekawy, projektZOpcji, RZUT, ukladPiersi, wlaczRekawy } from "../three/wzorStroju";
+import { opaskaKapitana3D } from "../three/wyglad3d2110";
+import { kolorNapisow, kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, RZUT, ukladPiersi, wlaczRekawy } from "../three/wzorStroju";
 import { zwolnijScene } from "../three/sprzatanie";
 import { ustawRozmiar, zRendererem } from "../obraz3d/renderer";
 import { poGpu } from "../obraz3d/gpu";
@@ -53,7 +54,7 @@ function tabliczkaNa(g: CanvasRenderingContext2D, cyfr: number, x: number, y: nu
   g.lineTo(x0 + rr, y0 + h); g.quadraticCurveTo(x0, y0 + h, x0, y0 + h - rr); g.lineTo(x0, y0 + rr); g.quadraticCurveTo(x0, y0, x0 + rr, y0); g.closePath(); g.fill(); g.restore();
 }
 
-interface Komplet { k: Kit; baza: string; dodatek: string; spodenki: string; getry: string; plotno: HTMLCanvasElement; wzorzysty: boolean; rekawy: THREE.Texture | null; /** środek numeru na piersi (ukladPiersi: pod sponsorem, bez kolizji) */ numerY: number }
+interface Komplet { /** 2.1.15: kolor rękawa — opaska kapitana 3D kontrastowa do niego */ kolorRekawa: string; k: Kit; baza: string; dodatek: string; spodenki: string; getry: string; plotno: HTMLCanvasElement; wzorzysty: boolean; rekawy: THREE.Texture | null; /** środek numeru na piersi (ukladPiersi: pod sponsorem, bez kolizji) */ numerY: number }
 async function komplet(we: WejscieZdjecia3D, br: boolean, kap: boolean): Promise<Komplet> {
   const k = br ? we.bramkarz : we.pole;
   const p = projektZOpcji({ baza: k.baza, dodatek: k.dodatek, wzor: k.wzorSvg ?? k.wzor ?? "jednolity", spodenki: k.spodenki, getry: k.getry, kolnierz: k.kolnierz, bramkarz: br,
@@ -63,14 +64,14 @@ async function komplet(we: WejscieZdjecia3D, br: boolean, kap: boolean): Promise
   let rekawy: THREE.Texture | null = null;
   try {
     const cR = document.createElement("canvas");
-    await Promise.all([malujProjekt(p, R, plotno, { rekawy: "osobno", staly: true }), malujRekawy(p, R, cR, { staly: true })]); // stały rozmiar: kopia płótna na zawodnika
+    await Promise.all([malujProjekt(p, R, plotno, { rekawy: "osobno", staly: true }), malujRekawy(p, R, cR, { staly: true, opaska3d: true })]); // stały rozmiar: kopia płótna na zawodnika
     rekawy = new THREE.CanvasTexture(cR); rekawy.colorSpace = THREE.SRGBColorSpace; rekawy.anisotropy = 4;
   } catch {
     rekawy = null;
     try { await malujProjekt(p, R, plotno, { staly: true }); } catch { plotno.width = plotno.height = 2 * R; } // zapas: rękawy w rzucie projektu
   }
   const numerY = ukladPiersi(p, { numerPrzod: 0.095 }).numer?.cy ?? 1.205; // płótno drużyny bez numeru (p.numer puste) — numer dokłada projektZawodnika
-  return { k, baza: p.baza, dodatek: p.dodatek, spodenki: p.spodenki, getry: p.getry, plotno, wzorzysty: p.wzor !== "jednolity" && p.wzor !== "rekaw", rekawy, numerY };
+  return { k, baza: p.baza, dodatek: p.dodatek, spodenki: p.spodenki, getry: p.getry, plotno, wzorzysty: p.wzor !== "jednolity" && p.wzor !== "rekaw", rekawy, numerY, kolorRekawa: kolorRekawaProjektu(p) };
 }
 /** Projekt konkretnego zawodnika: kopia płótna drużyny + numer na piersi (pod sponsorem) i na prawej nogawce spodenek. */
 function projektZawodnika(km: Komplet, numer: number): ProjektTekstura {
@@ -202,6 +203,7 @@ export async function renderujZdjecie3D(we: WejscieZdjecia3D, podglad?: PodgladZ
         if (ub) try { warstwyPoUtworzeniu(p.rig, ub); } catch { /* model bez rig */ }
         const kosz = p.rig?.stroj?.kosz;
         if (km.rekawy && kosz) wlaczRekawy(kosz, km.rekawy, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
+        if (o.kapitan && p.rig && we.opaskaKapitana?.kapitan) try { opaskaKapitana3D(p.rig, we.opaskaKapitana.kapitan, false, km.kolorRekawa); } catch { /* model bez rig */ } // 2.1.15: opaska kapitana 3D
       } else {
         // 2.11.1: odzież sztabu na zdjęciu jak na meczu — znak AKTUALNEGO producenta z umowy, herb i nazwa klubu (zasada 1:1)
         const odzSztabu = { marka: we.sponsorzy?.producent ?? producentOdziezy({ koszulka: we.pole.baza, dodatek: we.pole.dodatek ?? we.pole.baza, spodenki: we.pole.dodatek ?? we.pole.baza, getry: we.pole.baza }), herb: we.herb ?? undefined, nazwa: we.klubNazwa };

@@ -2767,6 +2767,43 @@ async function sekcja2113Latka() {
     "B6–B8: te same komponenty w karierze menedżera i zawodnika (symulacja i gra na żywo — ten sam stan), tylko do odczytu, w nawigacji zawodnika");
 }
 
+async function sekcja2115OpaskaKapitana() {
+  console.log("\n64. Łatka 2.1.15 — opaska kapitana 3D (bryła z grubością na lewym ramieniu, nie nadruk) we wszystkich scenach, kolor zawsze kontrastowy do rękawu");
+  const RK = await import("../../src/engine/generatorNaszywek/rekawy"); const GU = await import("../../src/engine/generatorUbioru"); const ED = await import("../../src/engine/generatorBrandinguLig/edycje");
+  const RJ = await import("../../src/engine/generatorKolnierzy/rejestr");
+  // ——— kolor: WSZYSTKIE drużyny (seniorzy centralni i ZPN, rezerwy, juniorzy, kluby UEFA), stroje pola i bramkarza, każdy rodzaj opaski ———
+  const rozg = [{ rodzaj: "uefa", fazaUefa: "liga", poziom: 0 }, { rodzaj: "uefa", fazaUefa: "eliminacje", poziom: 0 }, { rodzaj: "liga", poziom: 1 }, { rodzaj: "liga", poziom: 5 }, { rodzaj: "pucharPolski", poziom: 3 }];
+  const typ = (k: { euro?: boolean; kategoria?: string; nazwa: string; poziom: number }) => k.euro ? "kluby UEFA" : k.kategoria ? `juniorzy ${k.kategoria}` : /\s(II|III|IV)(\s|$)/.test(k.nazwa) ? "rezerwy" : k.poziom <= 4 ? "seniorzy (szczebel centralny)" : "seniorzy (ZPN)";
+  const grupy = new Map<string, { n: number; zle: string[] }>();
+  for (const k of RJ.klubyKanonicznie()) {
+    const kt = kity({ nazwa: k.nazwa } as never, k.kategoria as never), g = grupy.get(typ(k)) ?? { n: 0, zle: [] }; grupy.set(typ(k), g);
+    for (const kit of [...kt.pole, ...kt.bramkarz]) for (const r of rozg) {
+      const rek = GU.kolorRekawa({ koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor, spodenki: kit.baza, getry: kit.baza, rekaw: (kit as { wyglad?: { rekawy?: { kolor?: string } } }).wyglad?.rekawy?.kolor });
+      const op = RK.opaskaNaRekaw(ED.opaskaKapitana(r as never, { barwy: [kit.baza, kit.dodatek] }), rek); g.n++;
+      if (op.kontrast < 3 || op.kolor.toLowerCase() === rek.toLowerCase()) g.zle.push(`${k.nazwa} ${kit.baza}/${kit.dodatek} → ${op.kolor} (${op.kontrast.toFixed(2)})`);
+    }
+  }
+  // reprezentacje (wszystkie kraje z danych, każda kategoria wiekowa z kompletami) — opaska reprezentacji i kampanii UEFA
+  const RZ = await import("../../src/engine/reprezentacjeZagraniczne"); const gR = { n: 0, zle: [] as string[] }; grupy.set("reprezentacje", gR);
+  for (const kraj of await RZ.krajeZ()) { const r = await RZ.reprezentacjaZ(kraj); if (!r) continue;
+    for (const kat of Object.keys(r.kategorie)) for (const kit of RZ.kompletyZ(r, kat as never)) for (const rr of [{ rodzaj: "reprezentacja", poziom: 0 }, ...rozg.slice(0, 2)]) {
+      const kk = kit as unknown as { baza: string; dodatek: string; wzor?: string }; const rek = GU.kolorRekawa({ koszulka: kk.baza, dodatek: kk.dodatek, wzor: kk.wzor ?? "jednolity", spodenki: kk.baza, getry: kk.baza });
+      const op = RK.opaskaNaRekaw(ED.opaskaKapitana(rr as never, { barwy: [kk.baza, kk.dodatek] }), rek); gR.n++;
+      if (op.kontrast < 3 || op.kolor.toLowerCase() === rek.toLowerCase()) gR.zle.push(`${kraj} ${kat} ${kk.baza}/${kk.dodatek} → ${op.kolor}`);
+    } }
+  for (const [g, x] of [...grupy].sort()) ok(x.n > 0 && !x.zle.length, `opaska kapitana ≠ rękaw (kontrast ≥ 3:1) — ${g}: ${x.n} kombinacji (stroje pola i bramkarza × rodzaj opaski)${x.zle.length ? ` — ZŁE: ${x.zle.slice(0, 4).join("; ")}` : ""}`);
+  { const op = RK.opaskaNaRekaw({ kolor: "#ffffff", napis: "C" }, "#ffffff"); ok(op.kolor !== "#ffffff" && op.kontrast >= 3, `biały strój i biała opaska z rozgrywek → ${op.kolor} (kontrast ${op.kontrast.toFixed(1)})`); }
+  // ——— jedno źródło bryły: wyglad3d2110.opaskaKapitana3D (powłoka na rękawie z osi ramienia, ścianki brzegów, generator kontrastu) ———
+  const W = czytaj("src/ui/three/wyglad3d2110.ts");
+  ok(/export function opaskaKapitana3D\(/.test(W) && /opaskaNaRekaw\(o0, kolorRekawa\)/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[1\], GRUBOSC_OPASKI_KAPITANA, 0, os\)/.test(W) && /osRamieniaGornego\(sm\.skeleton\)/.test(W),
+    "opaskaKapitana3D: lewe ramię, powłoka dociśnięta do rękawa (oś ramienia — prostopadle), kolor z generatora kontrastu");
+  ok(/GRUBOSC_OPASKI_KAPITANA = 0\.00[2-4]/.test(W) && /ścianki brzegów/.test(W), "opaska ma grubość (2–4 mm) i widoczne brzegi (ścianki)");
+  // ——— każda scena z postacią: bryła 3D, nadruk opaski wyłączony (malujRekawy opaska3d) ———
+  const sceny: [string, boolean][] = [["src/ui/three/Mecz3D.tsx", true], ["src/ui/stroj360/scena360.ts", true], ["src/ui/obraz3d/postac.ts", true], ["src/ui/zdjecie/scena3d.ts", true], ["src/ui/three/CeremoniaMistrzostwa3D.tsx", false], ["src/ui/three/Trofea3D.tsx", false]];
+  for (const [f, rek] of sceny) { const t = czytaj(f); ok(/opaskaKapitana3D\(/.test(t) && (!rek || (/malujRekawy\([^)]*opaska3d: true/.test(t) && !/malujRekawy\((?![^)]*opaska3d)[^)]*\)/.test(t))), `${f}: opaska kapitana 3D${rek ? " (bez nadruku na rękawie)" : ""}`); }
+  const M = czytaj("src/ui/three/Mecz3D.tsx");
+  ok(/const rekawKapitana = [^\n]*\n\s*opaskaKap3d\(sd, id, kap\);/.test(M) && /if \(id === kapitanSd\[sd\]\) opaskaKap3d\(sd, id, true, p\)/.test(M), "mecz: przekazanie opaski (zmiana, czerwona kartka, uraz) — bryła przechodzi z ramienia schodzącego na nowego kapitana");
+}
 async function sekcja2114UmowaButow() {
   console.log("\n63. Łatka 2.1.14 — jedna osobista umowa na buty (skarpety antypoślizgowe, frotki, opaska na włosy w marce butów) i bandaże na rękach (bez marki, kolor termo)");
   const GK = await import("../../src/engine/generatorKorkow"); const AK = await import("../../src/engine/generatorKorkow/akcesoria"); const WO = await import("../../src/engine/wygladOsoby");
@@ -2877,7 +2914,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

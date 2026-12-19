@@ -9,7 +9,8 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ladujModelPilkarza } from "../three/pilkarzModel";
 import { stworzPostac, ustawPozeZdjecia, wyglad3D } from "../three/zawodnik3d";
-import { malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
+import { kolorRekawaProjektu, malujProjekt, malujRekawy, projektZOpcji, wlaczRekawy } from "../three/wzorStroju";
+import { opaskaKapitana3D } from "../three/wyglad3d2110";
 import { zwolnijScene } from "../three/sprzatanie";
 import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3d";
 import { rozluznijRece } from "../stroj360/poza360";
@@ -39,7 +40,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
   // tekstura projektu: obraz ≥ 500 px szerokości (okno, profil na DPR 3) — atlas 2×1024, mniejsze 2×768 (pamięć GPU telefonu)
   const R = o.szer >= 500 ? 1024 : 768;
   const plotno = document.createElement("canvas"), plotnoR = document.createElement("canvas");
-  try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR); } catch { /* projekt z kolorów */ }
+  try { await malujProjekt(p, R, plotno, { rekawy: "osobno" }); await malujRekawy(p, R / 2, plotnoR, { opaska3d: true }); } catch { /* projekt z kolorów */ }
   odc("projekt");
   const klatkaObrazu = await zRendererem("postac", async (r) => {
     const scena = new THREE.Scene();
@@ -69,6 +70,7 @@ export async function renderujPostac(o: OpcjePostaci3D): Promise<{ blob: Blob; c
       const kosz = post.rig?.stroj?.kosz;
       if (kosz) wlaczRekawy(kosz, texR, { value: 1 }, { poz: "vPozM", kotwica: "diffuseColor.rgb = mix(cT, cP, przod);" });
       try { warstwyPoUtworzeniu(post.rig, ub); } catch { /* model bez rig */ }
+      try { if (post.rig) opaskaKapitana3D(post.rig, p.opaski?.kapitan ?? null, false, kolorRekawaProjektu(p)); } catch { /* model bez rig */ } // 2.1.15: opaska kapitana 3D
       try { ustawPozeZdjecia(post, "stoi", (seed % 100) / 100); rozluznijRece(post, seed); } catch { /* postać proceduralna */ }
       post.g.traverse((x) => {
         const m = x as THREE.Mesh; if (!m.isMesh) return;
