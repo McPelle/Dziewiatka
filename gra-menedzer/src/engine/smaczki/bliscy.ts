@@ -12,6 +12,7 @@ import { um } from "../umiejetnosci";
 import { stanRodziny } from "../generatorKarier/zycie";
 import { osobaR } from "../rozglos/stan";
 import { zakresUmiej } from "../zakresUmiej";
+import { typRodziny, WPLYW_RODZINY } from "../tozsamosc/rdzen"; // 2.1.10: rodzina z kreatora / DNA (wsparcie, presja, przeprowadzka)
 
 export const maAgenta = (z: Zawodnik) => !!(z.mandat || z.agent);
 export function rodzinaOsoby(z: Zawodnik): { zw: number; dzieci: number } {
@@ -20,9 +21,9 @@ export function rodzinaOsoby(z: Zawodnik): { zw: number; dzieci: number } {
 }
 
 function initBliscy(s: StanGry, z: Zawodnik, o: OsobaS) {
-  const r = losS(s, "bliscy-init", z.id); const rd = rodzinaOsoby(z);
+  const r = losS(s, "bliscy-init", z.id); const rd = rodzinaOsoby(z); const wr = WPLYW_RODZINY[typRodziny(z)];
   o.bliscy = {
-    rodzice: Math.round(45 + r.f() * 40), presja: Math.round(10 + r.f() * 45 + (z.wiek < 20 ? 10 : 0)),
+    rodzice: cl(Math.round(45 + r.f() * 40 + wr.rodzice), 0, 100), presja: cl(Math.round(10 + r.f() * 45 + (z.wiek < 20 ? 10 : 0) + wr.presja), 0, 100),
     partner: rd.zw > 0 ? Math.round(55 + r.f() * 30) : -1, agent: maAgenta(z) ? Math.round(45 + r.f() * 30) : -1, meczeRodzicow: 0,
   };
 }
@@ -45,7 +46,15 @@ function dzienBliskich(s: StanGry, z: Zawodnik, o: OsobaS, c: KontekstDnia, k: K
     b.rodzice = cl(b.rodzice + (60 - b.rodzice) * 0.01, 0, 100);
   }
   // presja rodziny — rozmowa (co ok. 2 miesiące, młodsi i ci bez minut częściej)
-  if (c.dow === 0 && b.presja > 35 && !niedawno(s, o, "presja", 55, false) && r.f() < 0.12 + (z.wiek < 22 ? 0.08 : 0)) {
+  // 2.1.10: przeprowadzka rodziny bliżej klubu (typ rodziny z kreatora) — raz, po kilku tygodniach kariery w klubie oddalonym od domu
+  if (typRodziny(z) === "przeprowadzka" && !z.tozsamosc?.przeprowadzkaDzien && o.dojazd.km > 15 && c.dow === 6 && r.f() < 0.08) {
+    (z.tozsamosc ??= {}).przeprowadzkaDzien = c.d;
+    const km0 = o.dojazd.km; o.dojazd.km = Math.max(3, Math.round(km0 * 0.15)); o.dojazd.minuty = Math.max(8, Math.round(o.dojazd.minuty * 0.25));
+    b.rodzice = cl(b.rodzice + 8, 0, 100);
+    zastosujSkutki(s, z, o, { morale: 3, stres: -4, relRodzina: 3 }, c.iso, "bliscy");
+    logS(s, o, "bliscy", "📦", `Rodzina przeprowadziła się bliżej klubu — dojazd skrócił się z ${km0} do ${o.dojazd.km} km, rodzice częściej na trybunach.`, 2);
+  }
+  if (c.dow === 0 && b.presja > 35 && !niedawno(s, o, "presja", 55, false) && r.f() < Math.max(0.02, 0.12 + (z.wiek < 22 ? 0.08 : 0) + WPLYW_RODZINY[typRodziny(z)].rozmowa)) {
     o.ost.presja = c.d;
     nowaDecyzja(s, z, o, { kod: "bliscy", rodzaj: "presja", tytul: "Rozmowa z rodzicami", opis: tekstS(s, "bliscy_presja", `${z.id}|${c.d}`, slotyOsoby(z)), dni: 2, opcje: [
       { kod: "szczerze", tekst: "Szczera rozmowa o planach", skutki: { relRodzina: 6, stres: -5, morale: 1 } },

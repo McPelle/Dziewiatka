@@ -8,16 +8,13 @@
     "Kreator wyglądu: krój napisu na plecach, podeszwa i cholewka korków, krój rękawic bramkarskich, plaster na nosie, tatuaże (miejsce, wielkość, motyw), fryzura meczowa oraz poza i tło portretu na karcie zawodnika.",
     "W kreatorze możesz porównać wygląd przed zmianami i po, a w karierze zawodnika („Życie”) zmienić fryzurę w dowolnej chwili.",
     "Na modelu 3D lepiej widać getry nad kolanem, tejpy (kostki, nadgarstki, dwa palce razem), opaskę na włosy i opaskę na ramieniu — także w szatni i na zdjęciu drużyny.",
-    "Kariera zawodnika wygląda teraz tak samo jak kariera menedżera: ten sam nagłówek z herbem klubu, rozgrywkami i kolejką, to samo dolne menu i ta sama lista meczów (z Twoją notą przy każdym meczu).",
-    "Zapis w karierze zawodnika działa jak u menedżera: w „Więcej” są „Szybki zapis” i „Zapisz jako…” (slot, nowy zapis, plik), a po zapisie pojawia się zielony pasek.",
-    "Komunikaty i pytania w całej grze wyświetlają się w oknie gry zamiast w systemowym okienku przeglądarki.",
-    "Skaner twarzy na iPhonie działa: po „Zrób selfie” albo „Wybierz zdjęcie” zdjęcie wraca do gry (także w aplikacji z ekranu głównego). To samo przy wgrywaniu herbu i zdjęć.",
-    "OVR wszędzie liczony tak samo jak na karcie zawodnika (24,7 to 24) — belka kariery i karta pokazują tę samą liczbę.",
-    "Profil zawodnika liczy też mecze, gole i asysty w lidze juniorów w tym sezonie (koniec z „Mecze 0” po 12 meczach w U-17).",
-    "Umowy mają zapis o hali i plaży (gra dozwolona, za zgodą klubu albo zakaz) — ustalasz go w negocjacjach jako menedżer i jako zawodnik; przy zakazie zawodnik może poprosić o aneks.",
-    "Każda zgoda albo odmowa na halę i plażę ma skutki: zawodnik, któremu na tym zależy, traci po odmowie morale i zaufanie do trenera.",
-    "Nowe zapisy w umowach: premia za awans, za utrzymanie, za liczbę występów, premia lojalnościowa, niższa pensja po spadku, odejście po spadku bez odstępnego, mieszkanie, samochód, praca u sponsora i umowa szkoleniowa dla juniorów.",
-    "Premie z umów klub wypłaca po sezonie, a świadczenia są kosztem klubu co kolejkę — w obu karierach tak samo."
+    "Kreator zawodnika ma nowy krok „Osobowość”: charakter (lider, cichy profesjonalista, porywczy, showman), cieszynki z ulubioną na ważne gole, pochodzenie (województwo, miasto i klub młodzieżowy), agent, rodzina, cel kariery, rytuał i styl gry. Ten sam wybór jest w „Stwórz zawodnika” u menedżera (zakładka „Osobowość”).",
+    "Charakter działa w grze: porywczy częściej dyskutuje z sędzią i łapie kartki, lider ma większe szanse na opaskę i trzyma szatnię razem, showman przyciąga kibiców i sponsorów, a ton wywiadów i rozmów zależy od charakteru.",
+    "Po Twoim golu relacja opisuje cieszynkę — na ważne gole tę ulubioną.",
+    "Kibice z Twoich stron lubią „swojego”: wyższa popularność w klubie z regionu, a transfer do klubu młodzieżowego albo z rodzinnego miasta to „powrót do domu”.",
+    "Ścieżka startowa: wychowanek akademii, późny talent (niżej na start, większy zapas rozwoju) albo powrót z zagranicy (lepiej wyszkolony, mniejszy zapas) — z wpisami w historii kariery.",
+    "Typ agenta ma znaczenie: chciwy żąda więcej i bierze wyższą prowizję, lojalny bierze mniej, a agent z kontaktami za granicą częściej przynosi oferty z zagranicy. Rodzina wspiera, naciska albo przeprowadza się bliżej klubu.",
+    "Cel kariery z etapami i nagrodami (morale, popularność, lepsze oferty sponsorów) — w „Więcej” → „Cel kariery” i w profilu zawodnika."
   ],
   "historia": [
     {

@@ -81,6 +81,7 @@ import { GranicaBledu } from "../stabilnosc/GranicaBledu";
 import { mojaLiga } from "../../engine/sezon";
 import { mojaLigaJun } from "../../engine/ligaJuniorow";
 import { portfelZawodnika } from "../../engine/kontrakty/portfel";
+import { KartaCeluKariery, KartaOsobowosci } from "./EdytorTozsamosci"; // 2.1.10: cel kariery i osobowość
 
 type Zak = ZakZawodnika;
 const DNI_TYG = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
@@ -246,6 +247,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onNowa, onKarieraTrenera 
         {zak === "mecze" && <Mecze s={s} pokaz={(m) => setOkno({ mecze: [m] })} />}
         {zak === "tabela" && <TabelaOdczyt s={s} />}
         {zak === "dziennik" && <DziennikZawodnika s={s} />}
+        {zak === "cel" && (<><KartaCeluKariery s={s} z={z} styl={{ marginTop: 10 }} /><KartaOsobowosci s={s} z={z} styl={{ marginTop: 14 }} /></>)}
         {zak === "swiat" && <SwiatZawodnika s={s} zawodnik={perspektywa} />}
         {zak === "poKarierze" && <PoKarierze s={s} odswiez={odswiez} onKarieraTrenera={onKarieraTrenera} />}
         {zak === "dziennik" && !koniec ? <DecyzjaOKoncu s={s} odswiez={odswiez} /> : null}

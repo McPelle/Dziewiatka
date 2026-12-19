@@ -208,6 +208,7 @@ export function ofertaZRynku(s: StanGry, o: Oferta): void {
   const z = s.zawodnicy[o.zawodnikId]; if (!z) return;
   const r = losK(s, "rynek", z.id, o.klubId || o.zagr || "");
   if (o.zagr) {
+    (z.tozsamosc ??= {}).zainteresowanieZagr = true; // 2.1.10: etap celu „Kariera międzynarodowa”
     const kraj = o.zagr.match(/\(([^)]+)\)$/)?.[1] ?? "Niemcy";
     const a = transferZagranicznyMozliwy(z, kraj);
     dodajPlotke(s, { z: z.id, t: rozmowaKontraktowa(s, "plotkaZagranica", { z, klub: o.zagr, kwota: o.kwota }), zr: "z otoczenia klubu", p: true, moj: true, w: 3 });

@@ -5,6 +5,7 @@ import type { StanGry, Zawodnik } from "../types";
 import { scenkaGestu } from "../generatorRozmow/szatnia";
 import { haszDna } from "../dna";
 import { stazWKlubie } from "../kapitanowie";
+import { charakterZawodnika } from "../tozsamosc/rdzen"; // 2.1.10: charakter — chemia w szatni
 import { imieINazwisko, narzOsoby, zZe } from "../odmiana";
 import { dzienGry, kadraKlubu, kluczPary, los, ogranicz, stanSzatni } from "./stan";
 
@@ -27,6 +28,11 @@ export function relacjaBazowa(s: StanGry, a: Zawodnik, b: Zawodnik): { w: number
   if (a.poz === "BR" && b.poz === "BR") kand.push([-4, "rywalizacja o bramkę"]);
   if (a.cechy?.includes("lider") || b.cechy?.includes("lider")) kand.push([4, "lider dba o atmosferę"]);
   if (a.cechy?.includes("nerwowy") && b.cechy?.includes("nerwowy")) kand.push([-6, "dwa wybuchowe charaktery"]);
+  { const ca = charakterZawodnika(a), cb = charakterZawodnika(b);
+    if (ca === "lider" || cb === "lider") kand.push([3, "lider trzyma szatnię razem"]);
+    if (ca === "porywczy" && cb === "porywczy") kand.push([-5, "dwa gorące temperamenty"]);
+    else if ((ca === "showman" && cb === "cichy") || (ca === "cichy" && cb === "showman")) kand.push([-3, "showman i cichy profesjonalista — inne światy"]);
+    else if (ca === "cichy" && cb === "cichy") kand.push([3, "dwóch cichych pracusiów"]); }
   for (const [d] of kand) w += d;
   const gl = kand.sort((x, y) => Math.abs(y[0]) - Math.abs(x[0]))[0];
   if (gl && Math.abs(gl[0]) >= 5) powod = gl[1];

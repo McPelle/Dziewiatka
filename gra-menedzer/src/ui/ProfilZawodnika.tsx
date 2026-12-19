@@ -65,6 +65,7 @@ import { komunikat } from "./okna";
 
 import { StatystykiZawodnika } from "./statystykiLigowe/StatystykiZawodnika"; // punkty 34–35: minuty, oceny, forma
 import { PlanRozwojuKarta } from "./statystykiLigowe/PlanRozwoju"; // punkt 42
+import { KartaCeluKariery, KartaOsobowosci } from "./zawodnik/EdytorTozsamosci"; // 2.1.10: osobowość, pochodzenie i cel kariery (oba tryby)
 // komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const NOGA_NAZWA: Record<string, string> = { prawa: "prawa", lewa: "lewa", obie: "obie (oburęczny)" };
 const CECHA_NAZWA: Record<Cecha, string> = {
@@ -458,6 +459,8 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               {z.klubId === s.mojKlub ? <RozglosZawodnika s={s} zid={z.id} odswiez={odswiez} styl={{ marginHorizontal: 0, marginTop: 14 }} /> : null}
               {z.klubId === s.mojKlub ? <ZycieIHala s={s} zid={z.id} odswiez={odswiez} styl={{ marginHorizontal: 0, marginTop: 14 }} /> : null}
               <SprzetZawodnika s={s} z={z} />
+              <KartaOsobowosci s={s} z={z} />
+              <KartaCeluKariery s={s} z={z} />
               <Sekcja tytul="Dane i kontrakt" ikona="📄" styl={{ marginHorizontal: 0, marginTop: 14 }}>
                 {z.wychowanek && <Wiersz etyk="Wychowanek" wart={`🎓 ${z.wychowanek}${z.pochodzenie ? ` · ${z.pochodzenie}` : ""}`} kolor={K.zielony} />}
                 {!z.wychowanek && z.pochodzenie && <Wiersz etyk="Pochodzenie" wart={z.pochodzenie} />}

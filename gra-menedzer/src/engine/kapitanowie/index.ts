@@ -19,6 +19,7 @@
 import { KAPITANOWIE_REALNI } from "../../data/kapitanowieRealni";
 import type { StanGry, Zawodnik } from "../types";
 import { formy } from "../generatorAkcji/osoby";
+import { charakterZawodnika, KAPITAN_CHARAKTERU } from "../tozsamosc/rdzen"; // 2.1.10: charakter (lider / cichy / porywczy / showman)
 
 export const NAZWA_ROLI = ["Kapitan", "Wicekapitan", "3. kapitan"] as const;
 export const ROLI_DOP = ["kapitana", "wicekapitana", "trzeciego kapitana"] as const;
@@ -55,6 +56,7 @@ export function ocenaKapitanska(s: StanGry, z: Zawodnik, klubId: string): { wyni
   if (z.cechy?.includes("weteran")) w += 4;
   if (z.cechy?.includes("profesjonalista")) { w += 3; powody.push("profesjonalista"); }
   if (z.cechy?.includes("nerwowy")) { w -= 6; powody.push("bywa nerwowy"); }
+  if (!z.cechy?.includes("lider") && !z.cechy?.includes("nerwowy")) { const ch = charakterZawodnika(z); w += KAPITAN_CHARAKTERU[ch]; if (ch === "lider") powody.push("charakter lidera"); else if (ch === "porywczy") powody.push("porywczy charakter"); }
   if (z.kraj && z.kraj !== "Polska" && (z.polski ?? 0) < 40) { w -= 7; powody.push("słabo mówi po polsku"); }
   if (z.macierzysty) { w -= 12; powody.push("tylko wypożyczony"); }
   if (z.prosiOTransfer) { w -= 9; powody.push("chce odejść"); }

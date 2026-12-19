@@ -8,6 +8,7 @@ import type { Mandat } from "./typy";
 import { MAKS_LAT_MANDATU, WIEK_KONTRAKTU } from "./przepisy";
 import { wiescK } from "./stan";
 import { rozmowaKontraktowa } from "../generatorRozmow/kontrakty";
+import { typAgenta, WPLYW_AGENTA } from "../tozsamosc/rdzen"; // 2.1.10: typ agenta (chciwy / lojalny / z kontaktami za granicą)
 
 /** Jakość agenta 1–5 (zasięg, kontakty, skuteczność) — stała dla nazwiska, z profilu agenta. */
 export function jakoscAgenta(nazwa: string, licencja = true): number {
@@ -37,7 +38,8 @@ export function kandydaciNaAgenta(s: StanGry, z: Zawodnik, ile = 4): KandydatAge
     const agent = nowyAgent(licencja ? poziom : 9, k?.woj, r.f);
     if (byli.has(agent) || agent === z.agent) continue; byli.add(agent);
     const p = profilAgenta(agent);
-    const proc = licencja ? Math.max(2, Math.min(5, p.prowizja)) : Math.max(1, Math.min(3, p.prowizja - 3));
+    const dp = WPLYW_AGENTA[typAgenta(z)].proc; // chciwy +1 pkt proc., lojalny −1
+    const proc = licencja ? Math.max(1, Math.min(6, Math.max(2, Math.min(5, p.prowizja)) + dp)) : Math.max(1, Math.min(4, Math.max(1, Math.min(3, p.prowizja - 3)) + dp));
     out.push({ agent, agencja: licencja ? p.agencja : "bez licencji — znajomy menedżer z okolicy", opis: p.opis, licencja, proc, jakosc: jakoscAgenta(agent, licencja) });
   }
   return out;
@@ -81,5 +83,6 @@ export function wygasanieMandatow(s: StanGry, zids: string[], sezonNowy = s.sezo
 export function wplywAgenta(s: StanGry, z: Zawodnik): { oferty: number; pensja: number; zasieg: number; proc: number; licencja: boolean } {
   const m = mandatAgenta(s, z);
   if (!m) return { oferty: 1, pensja: 1, zasieg: 1, proc: 0, licencja: false };
-  return { oferty: 1 + m.jakosc * 0.15, pensja: m.licencja ? profilAgenta(m.agent).chciwosc : 1, zasieg: m.licencja ? (m.jakosc >= 4 ? 3 : 2) : 1, proc: m.proc, licencja: m.licencja };
+  const t = WPLYW_AGENTA[typAgenta(z)]; // 2.1.10: twardość żądań i częstość ofert wg typu agenta
+  return { oferty: (1 + m.jakosc * 0.15) * t.oferty, pensja: (m.licencja ? profilAgenta(m.agent).chciwosc : 1) * t.pensja, zasieg: m.licencja ? (m.jakosc >= 4 ? 3 : 2) : 1, proc: m.proc, licencja: m.licencja };
 }

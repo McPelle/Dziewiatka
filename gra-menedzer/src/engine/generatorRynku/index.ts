@@ -18,6 +18,7 @@ import { dopKlubu, zKlubu, imieINazwisko, bierOsoby, dopOsoby } from "../odmiana
 import { zl } from "../losuj";
 import { losRynku, type Rng } from "./los";
 import { migrujRynek, stanRynku, wiesc } from "./stan";
+import { typAgenta, WPLYW_AGENTA } from "../tozsamosc/rdzen"; // 2.1.10
 import { noweLicytacjeDnia, postepLicytacji } from "./licytacje";
 import { dementujStare, dodajPlotke, tekstPrzecieku, tekstZainteresowania, tekstWyjazdu, zrodloPlotki } from "./plotki";
 import { doKierunku, emigracja, etykietaZagr, kandydaciWyjazdu, kierunekWyjazdu, kwotaZagraniczna, powrotZEmigracji, przyjazdZZagranicy, wyjazdZaGranice } from "./zagranica";
@@ -80,13 +81,14 @@ function zagranicaDnia(s: StanGry): void {
   // 1) wyjazdy z Ekstraklasy / I ligi (~12–15 na sezon)
   if ((oknoSzczebla(s, 1) || oknoSzczebla(s, 2)) && r.szansa(0.13 + (koncowkaOkna(s, 1) ? 0.15 : 0))) {
     const kand = kandydaciWyjazdu(s).filter((z) => !!oknoSzczebla(s, s.kluby[z.klubId!]!.poziom));
-    const z = r.wazone(kand, (x) => Math.max(0.2, x.umiej - 70) * (x.wiek <= 24 ? 1.6 : 1) * (x.prosiOTransfer ? 1.5 : 1));
+    const z = r.wazone(kand, (x) => Math.max(0.2, x.umiej - 70) * (x.wiek <= 24 ? 1.6 : 1) * (x.prosiOTransfer ? 1.5 : 1) * (x.agent || x.mandat ? WPLYW_AGENTA[typAgenta(x)].zagranica : 1)); // 2.1.10: agent z kontaktami za granicą
     if (z) {
       const k = kierunekWyjazdu(z, r);
       const kw = kwotaZagraniczna(s, z, k, r);
       if (z.klubId === s.mojKlub) {
         if (!s.oferty.some((o) => o.zawodnikId === z.id) && kw > 0) {
           s.oferty.push({ zawodnikId: z.id, klubId: "", zagr: etykietaZagr(k), kwota: kw, waznaDo: s.kolejka + 2, odDnia: s.licznikDni });
+          (z.tozsamosc ??= {}).zainteresowanieZagr = true; // etap celu kariery „Kariera międzynarodowa”
           wiesc(s, "g", `🌍 Oferta z zagranicy: ${etykietaZagr(k)} chce ${bierOsoby(z)} — ${zl(kw)}. Decyzja w zakładce Transfery.${notaMaloletniego(z, mozeWyjechac(z, k.kraj))}`, true);
         }
       } else {

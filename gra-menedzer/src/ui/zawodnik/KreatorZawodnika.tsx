@@ -34,10 +34,13 @@ import type { ZakladkaWygladu } from "./wygladSchemat";
 import { KartaRejestracji } from "./KartaRejestracji";
 import type { DaneRejestracji } from "../../engine/rejestracjaZawodnika";
 import type { NapisKoszulki } from "../../engine/napisKoszulki";
+import { EdytorTozsamosci, tozsamoscZEdytora } from "./EdytorTozsamosci"; // 2.1.10: osobowość i pochodzenie (wspólne z kreatorem menedżera)
+import type { TozsamoscZawodnika } from "../../engine/tozsamosc";
+import { wojKlubu } from "../../engine/regiony";
 
-const KROKI = ["Start", "Klub", "Zawodnik", "Rejestracja", "Twarz", "Wygląd"];
+const KROKI = ["Start", "Klub", "Zawodnik", "Osobowość", "Rejestracja", "Twarz", "Wygląd"];
 // numery kroków (łatka 1.12: krok „Rejestracja” — Extranet PZPN, zgoda rodzica, badania, smaczki)
-const K_REJ = 3, K_TWARZ = 4, K_WYGLAD = 5;
+const K_OS = 3, K_REJ = 4, K_TWARZ = 5, K_WYGLAD = 6; // 2.1.10: krok „Osobowość”
 const TYPY: { typ: TypStartu; tytul: string; opis: string; ikona: string }[] = [
   { typ: "akademiaU17", tytul: "Akademia — juniorzy młodsi U-17", opis: "liga juniorów, od 16 l. szansa w seniorach", ikona: "🎓" },
   { typ: "akademiaU19", tytul: "Akademia — juniorzy starsi U-19", opis: "ostatni krok przed seniorami", ikona: "📖" },
@@ -95,6 +98,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
   const [wlasny, setWlasny] = useState(false); // ścieżka „Zacznij w swoim klubie”
   const [rej, setRej] = useState<DaneRejestracji>({ badania: true });
   const [napis, setNapis] = useState<NapisKoszulki>({ typ: "nazwisko" });
+  const [tozs, setTozs] = useState<TozsamoscZawodnika>({}); const [miastoP, setMiastoP] = useState("");
 
   // województwa (bez „Losowy region”) → ich ścieżki (podokręgi / grupy najniższych klas)
   const wojewodztwa = useMemo(() => {
@@ -117,6 +121,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
     ...(dnaW != null ? { dna: dnaW } : {}), start: typ, klubId, ...(numer.trim() ? { numer: Number(numer) } : {}),
     ...(zmianyWygladu ? { wyglad: zmianyWygladu } : {}),
     rejestracja: rej, ...(napis.typ !== "nazwisko" ? { napis } : {}),
+    tozsamosc: tozsamoscZEdytora(tozs, `${imie}|${nazwisko}|${dataUr}`, klub ? wojKlubu(klub) : undefined), ...(miastoP || klub?.miasto ? { miasto: miastoP || klub?.miasto } : {}),
   } : null;
   const bledy = swiat && dane ? walidujKreator(swiat, dane) : [];
 
@@ -221,7 +226,15 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
     </View>
   );
 
-  // ——— krok 3: rejestracja w Extranecie PZPN (ten sam komponent co u menedżera tworzącego piłkarza) ———
+  // ——— krok 3: osobowość i pochodzenie (2.1.10 — ten sam edytor co u menedżera tworzącego piłkarza) ———
+  const krokOs = swiat && klub && typ ? (
+    <>
+      <EdytorTozsamosci s={swiat} t={tozs} setT={setTozs} miasto={miastoP || klub.miasto} setMiasto={setMiastoP} wiek={wiek ?? 17} start={typ} wojDomyslne={wojKlubu(klub)} ziarno={`${imie}|${nazwisko}|${dataUr}`} />
+      <ListaBledow bledy={bledy.filter((b) => /Późny|Powrót|Klub młodzieżowy|Miasto pochodzenia|Cieszynk|Ulubiona/.test(b))} />
+    </>
+  ) : null;
+
+  // ——— krok 4: rejestracja w Extranecie PZPN (ten sam komponent co u menedżera tworzącego piłkarza) ———
   const krokRej = swiat && klub ? (
     <>
       <TytulSekcji tytul="Rejestracja w związku" />
@@ -274,14 +287,14 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
   }
 
   const mozeDalej = krok === 0 ? false : krok === 1 ? !!klubId : krok === 2 ? !!imie.trim() && !!nazwisko.trim() && wiek != null
-    : krok === K_REJ ? (wiek ?? 18) >= 18 || !!rej.zgodaRodzica : krok === K_TWARZ ? dnaW != null : !bledy.length;
+    : krok === K_OS ? !bledy.some((b) => /Późny|Powrót|Klub młodzieżowy|Miasto pochodzenia|Cieszynk|Ulubiona/.test(b)) : krok === K_REJ ? (wiek ?? 18) >= 18 || !!rej.zgodaRodzica : krok === K_TWARZ ? dnaW != null : !bledy.length;
   return (
     <View style={st.ekran}>
       <BelkaEkranu tytul="Nowy zawodnik" ikona="👕" nadtytul="Kariera zawodnika" podtytul={krok === 0 ? "Akademia albo piłka amatorska — zacznij od dołu" : klub ? `${klub.nazwa}${typ ? ` · ${OPIS_STARTU[typ]}` : ""}` : undefined}
         onWstecz={wstecz} {...(barwy && krok > 0 ? { barwy: { tlo: barwy.tlo, akcent: barwy.akcent, akcent2: barwy.akcent2 } } : {})} />
       <KrokiKreatora kroki={KROKI} aktywny={krok} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-        {krok === 0 ? krokStart : krok === 1 ? krokKlub : krok === 2 ? krokDane : krok === K_REJ ? krokRej : krok === K_TWARZ ? krokTwarz : krokWyglad}
+        {krok === 0 ? krokStart : krok === 1 ? krokKlub : krok === 2 ? krokDane : krok === K_OS ? krokOs : krok === K_REJ ? krokRej : krok === K_TWARZ ? krokTwarz : krokWyglad}
       </ScrollView>
       {krok > 0 ? <PasekKrokow wstecz={wstecz} dalej={() => (krok < K_WYGLAD ? setKrok(krok + 1) : start())} mozeDalej={mozeDalej} pracuje={startuje} etDalej={krok < K_WYGLAD ? "Dalej ›" : "Rozpocznij karierę"} /> : null}
       {buduje || startuje ? <TworzeSwiat nakladka tytul={startuje ? "Przygotowuję start kariery…" : undefined} /> : null}

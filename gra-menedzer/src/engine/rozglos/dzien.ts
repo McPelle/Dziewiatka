@@ -4,12 +4,14 @@
 import type { StanGry, Wynik, Zawodnik } from "../types";
 import { naKadrze } from "../generatorReprezentacji/powolaniaApi";
 import { dodajWiadomosc } from "../skrzynka";
-import { cl, dzienR, dzisIso, osobaR, osobyRozglosu, stanRozglosu } from "./stan";
+import { cl, dzienR, dzisIso, logR, osobaR, osobyRozglosu, stanRozglosu } from "./stan";
 import { kadraDnia } from "./kadra";
 import { plotkiDnia, poMeczuMedia, przeterminowaneWywiady, wycenaMiesiaca, type MeczDlaMediow } from "./media";
 import { poGoluKibice, transferKibice, tydzienKibicow } from "./kibice";
 import { ofertyDnia, premiaZaGole, sponsorDnia, synchronizujSprzet } from "./sponsor";
 import type { OsobaR } from "./typy";
+import { rozliczCelKariery } from "../tozsamosc/cele"; // 2.1.10: cel kariery (etapy i nagrody)
+import { golWazny, tekstCieszynki } from "../tozsamosc/cieszynki"; // 2.1.10: cieszynki po golu
 
 /** Ostatni mecz drużyny seniorów klubu (dzień meczu): relacja pucharu z dziś albo bieżąca kolejka ligi. */
 function meczSeniorow(s: StanGry, klubId: string): Wynik | null {
@@ -71,7 +73,7 @@ export function rozglosDnia(s: StanGry) {
     const m = meczDnia(s, z, o);
     if (m && !nowy) {
       poMeczuMedia(s, z, o, m, { limitWpisow: limit });
-      if (m.gole) { premiaZaGole(s, z, o, m.gole); poGoluKibice(s, z, o, m.klucz); }
+      if (m.gole) { premiaZaGole(s, z, o, m.gole); poGoluKibice(s, z, o, m.klucz); if (!kz) logR(s, o, "🎉", tekstCieszynki(z, { wazny: golWazny(m), klucz: m.klucz }).replace(/^🎉 /, ""), 1); }
     }
     przeterminowaneWywiady(s, z, o);
     plotkiDnia(s, z, o);
@@ -80,9 +82,10 @@ export function rozglosDnia(s: StanGry) {
     ofertyDnia(s, z, o);
     if (tydzien) tydzienKibicow(s, z, o);
     wycenaMiesiaca(s, z, o, mies);
+    for (const t of rozliczCelKariery(s, z, (d) => { o.pop = cl(o.pop + d, 0, 100); })) logR(s, o, "🎯", t, 3);
     o.pop = cl(o.pop, 0, 100);
     // kariera menedżera: najważniejsze sprawy osobiste zawodników klubu trafiają do skrzynki (sponsor, fan-klub, transfer)
-    if (!kz) for (const w of o.log.slice(0, o.nowe)) if (w.waga >= 3 && /^(✍️|✂️|🎉|💔)$/.test(w.ikona)) dodajWiadomosc(s, `${w.ikona} ${z.imie} ${z.nazwisko}: ${w.tekst}`);
+    if (!kz) for (const w of o.log.slice(0, o.nowe)) if (w.waga >= 3 && /^(✍️|✂️|🎉|💔|🎯|🏠)$/.test(w.ikona)) dodajWiadomosc(s, `${w.ikona} ${z.imie} ${z.nazwisko}: ${w.tekst}`);
     if (!kz) o.nowe = 0;
   }
 }

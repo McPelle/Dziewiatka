@@ -25,6 +25,9 @@ import { SuwakBudowy, opisSylwetkiDlugi } from "./BudowaInfo";
 import { budowaZawodnika } from "../engine/budowaGra";
 import { imieINazwisko } from "../engine/odmiana";
 import { KartaRejestracji } from "./zawodnik/KartaRejestracji";
+import { EdytorTozsamosci } from "./zawodnik/EdytorTozsamosci"; // 2.1.10: osobowość i pochodzenie — ten sam edytor co w kreatorze kariery zawodnika
+import { tozsamoscPelna, walidujTozsamosc, zapiszTozsamosc, type TozsamoscZawodnika } from "../engine/tozsamosc";
+import { wojKlubu } from "../engine/regiony";
 import { opisRejestracji, przyjmijNowegoZawodnika, walidujNowegoZawodnika, type DaneRejestracji } from "../engine/rejestracjaZawodnika";
 import { zmienNapisKoszulki, type NapisKoszulki } from "../engine/napisKoszulki";
 import { ArkuszEkranu } from "./ds/arkusz";
@@ -71,8 +74,8 @@ const Chip = ({ akt, t, onP, kolor }: { akt: boolean; t: string; onP: () => void
     <Text style={{ color: akt ? K.naZlocie : K.tekst, fontWeight: "700", fontSize: 12 }}>{t}</Text>
   </Pressable>
 );
-type Zakladka = "dane" | "wyglad" | "pozycja" | "atrybuty" | "cechy" | "kontrakt" | "rejestracja";
-const ZAKLADKI: [Zakladka, string][] = [["dane", "👤 Dane"], ["wyglad", "🎨 Wygląd"], ["pozycja", "📍 Pozycja"], ["atrybuty", "📊 Atrybuty"], ["cechy", "⭐ Cechy"], ["kontrakt", "📝 Kontrakt"], ["rejestracja", "📋 Rejestracja"]];
+type Zakladka = "dane" | "wyglad" | "pozycja" | "atrybuty" | "cechy" | "kontrakt" | "rejestracja" | "osobowosc";
+const ZAKLADKI: [Zakladka, string][] = [["dane", "👤 Dane"], ["wyglad", "🎨 Wygląd"], ["pozycja", "📍 Pozycja"], ["atrybuty", "📊 Atrybuty"], ["cechy", "⭐ Cechy"], ["kontrakt", "📝 Kontrakt"], ["rejestracja", "📋 Rejestracja"], ["osobowosc", "🧭 Osobowość"]];
 
 /** Edytor zawodnika — edycja istniejącego albo tworzenie nowego (`nowy`). */
 export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: StanGry; zawodnikId: string | null; onClose: () => void; odswiez: () => void; nowy?: boolean }) {
@@ -105,6 +108,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
   // łatka 1.12: rejestracja w Extranecie (nowy zawodnik) i napis na koszulce — te same moduły co w kreatorze kariery zawodnika
   const [rej, setRej] = useState<DaneRejestracji>({ badania: true });
   const [napis, setNapis] = useState<NapisKoszulki>({ typ: "nazwisko" });
+  const [tozs, setTozs] = useState<TozsamoscZawodnika>({}); const [miastoP, setMiastoP] = useState("");
   // wygląd: ten sam kreator co w karierze zawodnika (stan, propozycje twarzy, edytor od głowy do stóp)
   const kw = useKreatorWygladu({ swiat: s, ziarno: `edytor|${z?.id ?? "nowy"}`, wzrost: Number(wzrost) || 180, aktywny: !!z, dnaStart: nowy ? undefined : z?.dna, wygladStart: nowy ? undefined : z?.wyglad });
 
@@ -116,6 +120,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     setCechyZ(z.cechy ?? []); setKontraktDo(String(z.kontraktDo)); setKontraktTyp(z.kontraktTyp); setPensja(String(z.pensja ?? 0));
     setWychowanek(!!z.wychowanek); setZdjecie(z.zdjecie);
     setTryb(z.zdjecie ? "zdjecie" : "kreator"); setKraj(z.kraj ?? "Polska"); setNapis(z.napisKoszulki ?? { typ: "nazwisko" });
+    { const { cieszynki, ...p } = tozsamoscPelna(z); setTozs({ ...p, cieszynki, woj: wojKlubu(s.kluby[s.mojKlub] ?? { nazwa: "", miasto: "" }), ...(z.tozsamosc ?? {}) }); setMiastoP(z.pochodzenie ?? ""); }
   }, [zawodnikId, szkic]);
 
   const poz: Pozycja = KAT_POZ[pozS];
@@ -152,6 +157,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     if (bW.length) { komunikat(bW.join(" ")); setZak("wyglad"); return; }
     { const bR = walidujNowegoZawodnika({ wiek: liczba(wiek, 15, 45, z.wiek), imie: imie.trim(), nazwisko: nazwisko.trim() }, nowy ? rej : undefined, napis, mojPoziom);
       if (bR.length) { komunikat(bR.join("\n")); setZak(nowy && bR.some((x) => !x.startsWith("Napis")) ? "rejestracja" : "wyglad"); return; } }
+    { const bT = walidujTozsamosc(s, tozs, { wiek: liczba(wiek, 15, 45, z.wiek), miasto: miastoP || undefined }); if (bT.length) { komunikat(bT.join("\n")); setZak("osobowosc"); return; } }
     if (zaMocny) { komunikat(`Tryb realistyczny: overall ${ovr} przekracza poziom ligi (maks. ${limitOvr}). Obniż atrybuty albo wyłącz tryb realistyczny.`); setZak("atrybuty"); return; }
     z.imie = imie.trim(); z.nazwisko = nazwisko.trim();
     z.pozS = pozS; z.poz = poz; z.pozycjeDodatkowe = dodatkowe.filter((p) => p !== pozS);
@@ -169,6 +175,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     if (tryb === "kreator" && kw.dnaW != null) nadajWyglad(s, z, { dna: kw.dnaW, wyglad: kw.zmiany ?? undefined, noga, bramkarz: pozS === "BR" });
     z.kraj = kraj === "Polska" ? undefined : kraj;
     if (wychowanek) z.wychowanek = s.kluby[s.mojKlub]?.nazwa; else if (nowy) z.wychowanek = undefined;
+    zapiszTozsamosc(s, z, tozs, miastoP || undefined); // 2.1.10: charakter, cieszynki, pochodzenie, agent, rodzina, cel (engine/tozsamosc)
     if (nowy) {
       const k = s.kluby[s.mojKlub]; z.klubId = k.id; s.zawodnicy[z.id] = z; k.zawodnicy.push(z.id);
       if (!z.numer || k.zawodnicy.some((id) => id !== z.id && s.zawodnicy[id]?.numer === z.numer)) { for (let n = 2; n < 100; n++) if (!k.zawodnicy.some((id) => s.zawodnicy[id]?.numer === n)) { z.numer = n; break; } }
@@ -269,6 +276,10 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
                 <EdytorWygladuKreatora k={kw} imie={imie} nazwisko={nazwisko} pozS={pozS} wiek={liczba(wiek, 15, 45, 22)} wzrost={Number(wzrost) || 180} setWzrost={(x) => setWzrost(String(x))}
                   wzrostMin={150} wzrostMax={205} klub={klubP ?? null} jersey={kitP.baza} napis={napis} setNapis={setNapis} />
               </>)}
+
+              {zak === "osobowosc" && (<View style={{ marginHorizontal: -12 }}>
+                <EdytorTozsamosci s={s} t={tozs} setT={setTozs} miasto={miastoP} setMiasto={setMiastoP} wiek={liczba(wiek, 15, 45, 22)} ziarno={`edytor|${z.id}`} />
+              </View>)}
 
               {zak === "rejestracja" && (nowy ? (
                 <View style={{ marginHorizontal: -12 }}>

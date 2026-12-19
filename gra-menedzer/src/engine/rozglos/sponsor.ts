@@ -13,6 +13,7 @@ import { zl } from "../losuj";
 import { cl, dataTxt, decydujeGracz, dzienR, dzisIso, losR, logR, nowyIdR, osobaR, poziomMediow, stanRozglosu } from "./stan";
 import { faktyOsoby, opublikujWpis } from "./media";
 import type { OfertaSponsoraR, OsobaR, UmowaSponsoraR } from "./typy";
+import { charakterZawodnika, SPONSOR_CHARAKTERU } from "../tozsamosc/rdzen"; // 2.1.10: showman i nagrody celu kariery
 
 /** Roczna kwota umowy wg szczebla mediów zawodnika (1 = Ekstraklasa … 9+ = klasa B/C), przy popularności 50. */
 const BAZA_KWOTY = [360000, 120000, 42000, 16000, 7000, 3600, 1800, 1100, 700, 450];
@@ -42,7 +43,7 @@ export function nowaOferta(s: StanGry, z: Zawodnik, o: OsobaR, klucz: string): O
   let marka: Marka | null = null;
   if (!lokalny) marka = r.wazone(MARKI.filter((m) => m.segment !== "dzieciecy" && m.linie.length), (m) => m.udzial[idx] + 0.2) ?? MARKI[0];
   const nazwa = lokalny ? sklepLokalny(z.klubId ?? z.id).replace(/^„(.*)”$/, "Sklep „$1”") : marka!.nazwa;
-  const kw = zaok(BAZA_KWOTY[Math.min(9, p - 1)] * (0.5 + o.pop / 100) * (0.85 + r.f() * 0.3) * (z.reprezentant ? 1.4 : 1) * (lokalny ? 0.35 : 1) * (akademia(s, z) ? 0.35 : 1));
+  const kw = zaok(BAZA_KWOTY[Math.min(9, p - 1)] * (0.5 + o.pop / 100) * (0.85 + r.f() * 0.3) * (z.reprezentant ? 1.4 : 1) * (lokalny ? 0.35 : 1) * (akademia(s, z) ? 0.35 : 1) * SPONSOR_CHARAKTERU[charakterZawodnika(z)] * (1 + (z.tozsamosc?.bonusSponsor ?? 0) / 100));
   const sygnowana = !lokalny && ((o.pop >= 65 && p <= 3) || kadraA);
   const sezony = r.int(1, z.wiek < 18 ? 2 : 3);
   return {

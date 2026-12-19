@@ -6,6 +6,8 @@ import { stanSwiata } from "../generatorSwiata/stan";
 import { dataGry } from "../extranet";
 import { obserwujacyZawodnika } from "../generatorSpolecznosci/kanal";
 import type { OsobaR, StanRozglosu, WpisLogR } from "./typy";
+import { charakterZawodnika, POP_CHARAKTERU } from "../tozsamosc/rdzen"; // 2.1.10: charakter (showman — rozgłos)
+import { sympatiaRegionu } from "../tozsamosc/pochodzenie"; // 2.1.10: sympatia kibiców regionu (zawodnik „stąd”)
 
 export function stanRozglosu(s: StanGry): StanRozglosu {
   const x = s as StanGry & { rozglos?: StanRozglosu };
@@ -44,7 +46,8 @@ export function poziomMediow(s: StanGry, z: Zawodnik): number {
 /** Popularność bazowa (do niej wraca bez wydarzeń): szczebel, umiejętności, wiek, reprezentacja. */
 export function popBazowa(s: StanGry, z: Zawodnik): number {
   const p = poziomMediow(s, z);
-  return cl(Math.round(8 + (10 - Math.min(10, p)) * 3 + (z.umiej - 50) * 0.45 + (z.reprezentant ? 8 : 0) - (z.wiek < 17 ? 4 : 0)), 2, 70);
+  const swoj = sympatiaRegionu(s, z, z.klubId ? s.kluby[z.klubId] : undefined).pkt;
+  return cl(Math.round(8 + (10 - Math.min(10, p)) * 3 + (z.umiej - 50) * 0.45 + (z.reprezentant ? 8 : 0) - (z.wiek < 17 ? 4 : 0) + POP_CHARAKTERU[charakterZawodnika(z)] + swoj), 2, 75);
 }
 /** Obserwujący w serwisie Kibicownik: baza profilu (generatorSpolecznosci) × popularność. */
 export const obserwujacy = (s: StanGry, z: Zawodnik, pop: number) => Math.max(3, Math.round(obserwujacyZawodnika(z, poziomMediow(s, z)) * (0.55 + pop / 55)));

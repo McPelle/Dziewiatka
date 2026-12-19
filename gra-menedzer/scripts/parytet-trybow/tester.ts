@@ -144,6 +144,12 @@
 //     menedżera): krój napisu (zasada jednolitego kroju drużyny), podeszwa i cholewka korków, krój rękawic, plaster na nosie,
 //     tatuaże (miejsce, wielkość, motyw), fryzura meczowa + „Zmień fryzurę”, porównanie przed/po, poza i tło karty; cechy z DNA
 //     (generowani i „Losuj sprzęt”), stare zapisy bez pól — wartości domyślne; luki 2.1.8 jako geometria (WebGL i WebGPU).
+// 55. Łatka 2.1.10 — osobowość i pochodzenie („2110Tozsamosc”): jeden moduł engine/tozsamosc w kreatorze kariery zawodnika
+//     (krok „Osobowość”) i w „Stwórz zawodnika” menedżera (zakładka „Osobowość”, ten sam ui/zawodnik/EdytorTozsamosci);
+//     generowani zawodnicy — z DNA (deterministycznie, stare zapisy bez pola); charakter działa w silniku meczu (kartki),
+//     rozmowach (osobowość), szatni (kapitan, relacje, morale) i rozgłosie; cieszynki w relacji po golu; pochodzenie z danych
+//     świata (klub młodzieżowy III liga i niżej), sympatia regionu i „powrót do domu”; ścieżka startowa (OVR/potencjał w widełkach
+//     modelu, historia kariery); typ agenta w kontraktach (prowizja, żądania); rodzina w „Życiu”; cel kariery z etapami i nagrodami.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -2180,6 +2186,119 @@ async function sekcja219Bledy() {
   }
 }
 
+async function sekcja2110Tozsamosc() {
+  console.log("\n55. Łatka 2.1.10 — osobowość i pochodzenie zawodnika (jeden moduł w obu karierach)");
+  const T = await import("../../src/engine/tozsamosc");
+  const { osobowoscZawodnika } = await import("../../src/engine/generatorRozmow/osobowosc");
+  const { ocenaKapitanska } = await import("../../src/engine/kapitanowie");
+  const { wplywAgenta, kandydaciNaAgenta } = await import("../../src/engine/kontrakty/agent");
+  const { popBazowa, osobaR } = await import("../../src/engine/rozglos/stan");
+  const { transferKibice } = await import("../../src/engine/rozglos/kibice");
+  const { zagrajMecz, autoSklad } = await import("../../src/engine/mecz");
+  const R = await import("../../src/engine/regiony");
+  const cisza = <W>(f: () => W): W => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  // A) jeden edytor, jeden moduł
+  ok(imp("src/ui/zawodnik/KreatorZawodnika.tsx", /^\.\/EdytorTozsamosci$/) && imp("src/ui/EdytorZawodnika.tsx", /^\.\/zawodnik\/EdytorTozsamosci$/), "edytor osobowości: ten sam komponent w kreatorze kariery zawodnika i w kreatorze menedżera");
+  ok(imp("src/engine/karieraZawodnika/kreator.ts", /tozsamosc\/start$/) && /zapiszTozsamosc\(s, z, tozs/.test(czytaj("src/ui/EdytorZawodnika.tsx")), "zapis tożsamości: ten sam moduł silnika (engine/tozsamosc/start) w obu trybach");
+  const HAKI: [string, RegExp][] = [["src/engine/mecz.ts", /mnoznikKartekCharakteru\(z\)/], ["src/engine/meczNaZywo.ts", /mnoznikKartekCharakteru\(p\)/], ["src/engine/generatorRozmow/osobowosc.ts", /OSOBOWOSC_CHARAKTERU/], ["src/engine/kapitanowie/index.ts", /KAPITAN_CHARAKTERU/],
+    ["src/engine/szatnia/relacje.ts", /charakterZawodnika\(a\)/], ["src/engine/rozglos/stan.ts", /POP_CHARAKTERU/], ["src/engine/rozglos/sponsor.ts", /bonusSponsor/], ["src/engine/kontrakty/agent.ts", /WPLYW_AGENTA/],
+    ["src/engine/generatorRynku/index.ts", /WPLYW_AGENTA\[typAgenta\(x\)\]\.zagranica/], ["src/engine/smaczki/bliscy.ts", /WPLYW_RODZINY/], ["src/engine/rozglos/dzien.ts", /rozliczCelKariery/], ["src/engine/karieraZawodnika/dzien.ts", /tekstCieszynki/]];
+  const brak = HAKI.filter(([f, re]) => !re.test(czytaj(f))).map(([f]) => f);
+  ok(!brak.length, `tożsamość podpięta w systemach gry (mecz, rozmowy, szatnia, rozgłos, sponsor, agent, rynek, rodzina, cel, relacja)${brak.length ? ": brak w " + brak.join(", ") : ""}`);
+  ok(!/Math\.random/.test(pliki(path.join(GRA, "src/engine/tozsamosc")).map((f) => fs.readFileSync(f, "utf8")).join("\n")), "engine/tozsamosc bez Math.random (z DNA, deterministycznie)");
+  // B) generowani zawodnicy — z DNA, stabilnie; rozkład charakterów
+  ustawZiarno(2110); const s = nowaGra("Parytet 2110", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  const wsz = Object.values(s.zawodnicy);
+  const z0 = wsz.find((x) => x.klubId && !x.tozsamosc)!;
+  const t1 = JSON.stringify(T.tozsamoscPelna(z0)), t2 = JSON.stringify(T.tozsamoscPelna(JSON.parse(JSON.stringify(z0))));
+  ok(t1 === t2 && !z0.tozsamosc, "stary zapis / generowany zawodnik: tożsamość z DNA, ta sama po zapisie i wczytaniu, bez pola w zapisie");
+  const roz: Record<string, number> = {}; for (const z of wsz) { const c = T.charakterZawodnika(z); roz[c] = (roz[c] ?? 0) + 1; }
+  ok(["lider", "cichy", "porywczy", "showman"].every((c) => (roz[c] ?? 0) / wsz.length >= 0.05), `charaktery generowanych zawodników zróżnicowane: ${Object.entries(roz).map(([k, v]) => `${k} ${Math.round(v / wsz.length * 100)}%`).join(", ")}`);
+  // C) charakter działa: rozmowy, kapitan, rozgłos, kartki w silniku meczu
+  const kl = (z: typeof z0, ch: "lider" | "cichy" | "porywczy" | "showman") => ({ ...JSON.parse(JSON.stringify(z)), cechy: [], tozsamosc: { charakter: ch } });
+  const zp = kl(z0, "porywczy"), zc = kl(z0, "cichy"), zl = kl(z0, "lider"), zs = kl(z0, "showman");
+  ok(osobowoscZawodnika(s, zp).temperament > osobowoscZawodnika(s, zc).temperament && osobowoscZawodnika(s, zs).gadatliwosc > osobowoscZawodnika(s, zc).gadatliwosc, "osobowość w rozmowach: porywczy gorętszy od cichego, showman gadatliwszy");
+  ok(ocenaKapitanska(s, zl, z0.klubId!).wynik - ocenaKapitanska(s, zp, z0.klubId!).wynik === 16, "ocena kapitańska: lider +10, porywczy −6");
+  ok(popBazowa(s, zs) > popBazowa(s, zc), "rozgłos: showman ma wyższą popularność bazową niż cichy profesjonalista");
+  {
+    const l = s.ligi[s.ligi.length - 1]; const [d, g] = l.kluby;
+    const zolte = (ch: "porywczy" | "cichy") => {
+      ustawZiarno(55); let n = 0;
+      for (const id of [...s.kluby[d].zawodnicy, ...s.kluby[g].zawodnicy]) { const z = s.zawodnicy[id]; z.tozsamosc = { charakter: ch }; z.cechy = (z.cechy ?? []).filter((c) => c !== "nerwowy" && c !== "profesjonalista"); }
+      for (let i = 0; i < 160; i++) {
+        for (const id of [...s.kluby[d].zawodnicy, ...s.kluby[g].zawodnicy]) { const z = s.zawodnicy[id]; z.kartki = 0; z.zawieszenie = 0; z.kontuzja = 0; z.kondycja = 100; delete z.uraz; }
+        const w = cisza(() => zagrajMecz(s, { klubId: d, sklad: autoSklad(s, d, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true));
+        n += (w.zdarzenia ?? []).filter((e) => e.typ === "zolta").length;
+      }
+      return n;
+    };
+    const zp2 = zolte("porywczy"), zc2 = zolte("cichy");
+    ok(zp2 > zc2 * 1.2, `silnik meczu: porywczy łapie wyraźnie więcej żółtych niż cichy (160 meczów: ${zp2} vs ${zc2})`);
+    // mecz na żywo (minuta po minucie, dograny do końca) — ten sam mnożnik charakteru (tozsamosc/rdzen: mnoznikKartekCharakteru)
+    const zolteLive = (ch: "porywczy" | "cichy") => {
+      ustawZiarno(56); let n = 0; const moj0 = s.mojKlub, tak0 = s.taktyka;
+      s.mojKlub = d; s.taktyka = { ...s.taktyka, formacja: "4-4-2", sklad: autoSklad(s, d, "4-4-2"), nastawienie: "zrownowazone" };
+      for (const id of [...s.kluby[d].zawodnicy, ...s.kluby[g].zawodnicy]) { const z = s.zawodnicy[id]; z.tozsamosc = { charakter: ch }; }
+      for (let i = 0; i < 80; i++) {
+        for (const id of [...s.kluby[d].zawodnicy, ...s.kluby[g].zawodnicy]) { const z = s.zawodnicy[id]; z.kartki = 0; z.zawieszenie = 0; z.kontuzja = 0; z.kondycja = 100; delete z.uraz; }
+        const m = cisza(() => rozpocznijMeczNaZywo(s, d, g, { tlo: true })); cisza(() => dograjDoKonca(s, m));
+        n += m.dom.zolte.length + m.gosc.zolte.length;
+      }
+      s.mojKlub = moj0; s.taktyka = tak0;
+      return n;
+    };
+    const lp = zolteLive("porywczy"), lc = zolteLive("cichy");
+    ok(lp > lc * 1.15 && /mnoznikKartekCharakteru\(p\)/.test(czytaj("src/engine/meczNaZywo.ts")) && /mnoznikKartekCharakteru\(z\)/.test(czytaj("src/engine/mecz.ts")), `mecz na żywo: ta sama funkcja mnożnika kartek; porywczy > cichy w żółtych (80 meczów dograne do końca: ${lp} vs ${lc})`);
+  }
+  // D) agent: prowizja i twardość żądań
+  {
+    const z = s.zawodnicy[z0.id]; z.agent = kandydaciNaAgenta(s, z, 3)[1]?.agent ?? "Jan Agentowy"; delete z.mandat;
+    z.tozsamosc = { agent: "chciwy" }; const ch = wplywAgenta(s, z); const pc = kandydaciNaAgenta(s, z, 4).filter((k) => k.licencja).map((k) => k.proc);
+    z.tozsamosc = { agent: "lojalny" }; const lo = wplywAgenta(s, z); const pl = kandydaciNaAgenta(s, z, 4).filter((k) => k.licencja).map((k) => k.proc);
+    ok(ch.pensja > lo.pensja && ch.oferty > lo.oferty && pc.reduce((a, b) => a + b, 0) > pl.reduce((a, b) => a + b, 0), `typ agenta: chciwy żąda więcej (×${ch.pensja.toFixed(2)} vs ×${lo.pensja.toFixed(2)}) i bierze wyższą prowizję (${pc.join("/")}% vs ${pl.join("/")}%)`);
+  }
+  // E) kariera zawodnika: ścieżka startowa, pochodzenie, historia; to samo zapisane u zawodnika menedżera
+  {
+    const start = (sciezka: "akademia" | "poznyTalent", km?: string) => {
+      ustawZiarno(2111); const b = swiatDlaKreatora(SCIEZKA); const kA = klubyStartowe(b, "amator")[0];
+      const { wojKlubu } = R; const woj = wojKlubu(b.kluby[kA.klubId])!; const mlodz = T.klubyMlodziezowe(b, woj);
+      const tozs = { charakter: "porywczy" as const, sciezka, cieszynki: ["samolot", "salut"] as ("samolot" | "salut")[], ulubiona: "salut" as const, agent: "zagraniczny" as const, rodzina: "przeprowadzka" as const, cel: "gole100" as const, rytual: "murawa" as const, styl: "lis" as const, woj, klubMlodziezowyId: km === "zly" ? b.ligi[0].kluby[0] : mlodz.find((k) => k.klubId !== kA.klubId)?.klubId };
+      const d = { imie: "Tomasz", nazwisko: "Tożsamy", dataUr: `04.04.${b.sezon - 20}`, pozS: "NAP" as const, noga: "prawa" as const, wzrost: 181, start: "amator" as const, klubId: kA.klubId, dna: propozycjeTwarzy(b, 1, "tz")[0], tozsamosc: tozs, miasto: b.kluby[kA.klubId].miasto };
+      return { b, d };
+    };
+    const { walidujKreator } = await import("../../src/engine/karieraZawodnika");
+    const zly = start("akademia", "zly"); ok(walidujKreator(zly.b, zly.d).some((x) => /Klub młodzieżowy/.test(x)), "walidacja: klub młodzieżowy tylko z niższych lig (Ekstraklasa odrzucona)");
+    const a = start("akademia"), p = start("poznyTalent");
+    ok(!walidujKreator(p.b, { ...p.d, start: "akademiaU19", dataUr: `04.04.${p.b.sezon - 18}` }).every((x) => !/Późny talent/.test(x)), "walidacja: późny talent tylko jako amator od 19 lat");
+    cisza(() => stworzKariereZawodnika(a.b, a.d)); cisza(() => stworzKariereZawodnika(p.b, p.d));
+    const za = mojZawodnik(a.b), zpz = mojZawodnik(p.b);
+    const dOvr = zpz.umiej - za.umiej, dPot = zpz.potencjal - za.potencjal;
+    ok(dOvr < -0.5 && dOvr > -4 && dPot >= 2 && dPot <= 10, `ścieżka „późny talent”: OVR ${dOvr.toFixed(1)} (widełki −4…−0,5), potencjał +${dPot} względem akademii (model)`);
+    ok(za.tozsamosc?.charakter === "porywczy" && za.tozsamosc.ulubiona === "salut" && za.pochodzenie === a.d.miasto && !!za.tozsamosc.klubMlodziezowy && za.kariera.some((k) => k.klub === za.tozsamosc!.klubMlodziezowy && k.do != null), "zapis: charakter, cieszynki, pochodzenie i klub młodzieżowy w danych zawodnika i w historii kariery");
+    const zm = nowyZawodnik(a.b, 8, "NAP", { wiek: 20 }); T.zapiszTozsamosc(a.b, zm, a.d.tozsamosc, a.d.miasto);
+    ok(JSON.stringify(T.tozsamoscPelna(zm)) === JSON.stringify(T.tozsamoscPelna(za)) && JSON.stringify(T.pochodzenieZawodnika(a.b, zm).woj) === JSON.stringify(T.pochodzenieZawodnika(a.b, za).woj), "zawodnik menedżera z tymi samymi wyborami = ta sama tożsamość (jedna logika)");
+    // cieszynki w relacji
+    const tw = T.tekstCieszynki(za, { wazny: true, klucz: "x" }); const tn = [0, 1, 2, 3, 4, 5].map((i) => T.cieszynkaGolu(za, { wazny: false, klucz: `k${i}` }).id);
+    ok(/Salut do trybun/.test(tw) && tn.every((c) => c === "samolot" || c === "salut") && new Set(tn).size === 2 && T.cieszynkaGolu(za, { wazny: true, klucz: "y" }).id3d === 5, "cieszynki: ulubiona na ważny gol, rotacja wybranych, kod radości 3D gotowy");
+    // cel kariery: nagrody za nowe etapy (bez nagród za stare)
+    const m0 = za.morale; za.goleKariera = 11; const n1 = T.rozliczCelKariery(a.b, za, () => {});
+    ok(n1.length === 1 && za.morale === Math.min(100, m0 + 3) && za.tozsamosc!.bonusSponsor === 2 && T.postepCeluKariery(a.b, za).ukonczone === 1, "cel „100 goli”: etap 10 goli → morale +3, premia sponsorska +2%");
+    { // cel „Kariera międzynarodowa”: każdy etap osiągalny (oferta z zagranicy z rynku, mecz klubu w pucharach UEFA)
+      const { CELE } = T; const c = CELE.find((x) => x.id === "zagranica")!;
+      ok(c.etapy.map((e) => e.id).join(",") === "agent,centr,zainteresowanie,europa" && /case "zagranica:europa"/.test(czytaj("src/engine/tozsamosc/cele.ts")) && /zainteresowanieZagr = true/.test(czytaj("src/engine/kontrakty/oferty.ts")) && /zainteresowanieZagr = true/.test(czytaj("src/engine/generatorRynku/index.ts")), "cel „Kariera międzynarodowa”: etapy osiągalne w obu karierach (oferta z zagranicy z rynku, mecz w pucharach UEFA)");
+      const zu = JSON.parse(JSON.stringify(za)); zu.tozsamosc = { cel: "zagranica", celEtapy: [] }; zu.mecze = 3;
+      const kid = zu.klubId; const sU = { ...a.b, uefa: { uczestnicy: { "pl:x": { k: "pl:x", idGry: kid } }, mecze: { m1: { d: "pl:x", g: "ger", gd: 1, gg: 0 } } } } as never;
+      ok(T.etapOsiagniety(sU, zu, "europa") && !T.etapOsiagniety(a.b, zu, "europa"), "etap „Mecz w europejskich pucharach”: liczony z meczów UEFA klubu zawodnika (generatorPucharowEuropejskich)");
+    }
+    const zg = s.zawodnicy[z0.id]; zg.goleKariera = 60; delete zg.tozsamosc;
+    ok(T.rozliczCelKariery(s, zg, () => {}).length === 0 && T.rozliczCelKariery(s, zg, () => {}).length === 0, "generowany zawodnik / stary zapis: etapy już osiągnięte bez nagród (nagroda tylko za postęp)");
+    // powrót do domu
+    const km = a.b.kluby[za.tozsamosc!.klubMlodziezowyId!]; const o = osobaR(a.b, za); const pop0 = o.pop; const stary = za.klubId!;
+    za.klubId = km.id; transferKibice(a.b, za, o, stary);
+    ok(o.log.some((w) => w.ikona === "🏠") && T.sympatiaRegionu(a.b, za, km).pkt === 7 && o.pop > pop0 * 0.8, `transfer do klubu młodzieżowego: „powrót do domu” (sympatia +7, popularność ${pop0}→${o.pop})`);
+  }
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -2188,7 +2307,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

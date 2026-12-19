@@ -17,7 +17,8 @@ import { nadajNumerNowemu } from "../swiat";
 import type { DecyzjaTrenera, Druzyna, MeczZawodnika, RaportDnia } from "./typy";
 import { dzisData, dataWpisu, isoData, kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
 import { decyzjaTrenera, kategoriaGry, powolanieZAkademii } from "./trener";
-import { cieszynkaMeczu, NAZWA_CIESZYNKI, wpisGpsDnia } from "../szatnia";
+import { wpisGpsDnia } from "../szatnia";
+import { charakterZawodnika, golWazny, tekstCieszynki } from "../tozsamosc";
 import { przemowaTrenera, type TypPrzemowy } from "../generatorRozmow/przemowy"; // 2.0.1: te same przemowy co u menedżera (mówi trener AI)
 import { haszDna } from "../dna";
 import { przygotujTrening, stanPrzedTreningiem, zajeciaDodatkowe } from "./trening";
@@ -290,7 +291,9 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
     wpisy.push(mecz.minuty > 0
       ? `⚽ ${mecz.rozgrywki}: ${mecz.dom ? "" : "@ "}${mecz.rywal} ${mecz.wynik}${mecz.karne ? ` (${mecz.karne})` : ""} — ${mecz.rola === "XI" ? "w pierwszym składzie" : "wszedłeś z ławki"}, ${mecz.minuty} min${mecz.gole ? `, gole: ${mecz.gole}` : ""}${mecz.asysty ? `, asysty: ${mecz.asysty}` : ""}, nota ${String(mecz.nota ?? "—").replace(".", ",")} (${mecz.opisNoty ?? ""}).`
       : `🪑 ${mecz.rozgrywki}: ${mecz.rywal} ${mecz.wynik}${mecz.karne ? ` (${mecz.karne})` : ""} — ${mecz.rola === "lawka" ? "cały mecz na ławce" : mecz.rola === "niedostepny" ? "nie mogłeś zagrać" : "poza kadrą meczową"}.`);
-    if (mecz.minuty > 0 && mecz.gole > 0) { const c = cieszynkaMeczu(s, z); if (c != null) wpisy.push(`🎉 Cieszynka po golu: ${NAZWA_CIESZYNKI[c] ?? "firmowa"}.`); }
+    // 2.1.10: cieszynka z kreatora (ulubiona na ważne gole: puchar/kadra, dublet, gol na wagę punktów) — engine/tozsamosc
+    if (mecz.minuty > 0 && mecz.gole > 0) wpisy.push(tekstCieszynki(z, { wazny: !/^Liga/.test(mecz.rozgrywki) || golWazny({ wynik: mecz.wynik, rez: mecz.rezultat, gole: mecz.gole }), klucz: `${mecz.data}|${mecz.rozgrywki}` }));
+    if (mecz.minuty > 0 && mecz.kartki > 0 && charakterZawodnika(z) === "porywczy") wpisy.push("🗯 Dyskusja z sędzią — porywczy charakter znów dał o sobie znać. Trener prosi o więcej spokoju.");
     if (mecz.minuty > 0 && (mecz.gole || (mecz.nota ?? 0) >= 8)) wpisDziennika(s, mecz.gole ? "⚽" : "⭐", `${mecz.rozgrywki}: ${mecz.wynik} z ${mecz.rywal}${mecz.gole ? ` — ${mecz.gole === 1 ? "gol" : odm(mecz.gole, "gol", "gole", "goli")}` : ""}, nota ${String(mecz.nota).replace(".", ",")}.`, data);
   }
   if (slowaPo) wpisy.push(slowaPo);

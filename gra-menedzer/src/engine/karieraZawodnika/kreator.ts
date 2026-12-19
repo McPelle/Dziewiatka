@@ -22,6 +22,8 @@ import { wplywWygladu } from "../wygladOsoby";
 // tworzenie zawodnika i wygląd — wspólny moduł z kreatorem zawodnika menedżera (ui/EdytorZawodnika)
 import { przyjmijNowegoZawodnika, walidujNowegoZawodnika } from "../rejestracjaZawodnika";
 import { nadajWyglad, propozycjeTwarzy, walidujWyglad, wolneDna, wygladDoNadania } from "../tworzenieZawodnika";
+// 2.1.10: osobowość i pochodzenie — wspólny moduł z kreatorem zawodnika menedżera (engine/tozsamosc)
+import { korektaSciezki, walidujTozsamosc, zapiszTozsamosc, zastosujTozsamoscStartu } from "../tozsamosc/start";
 export { propozycjeTwarzy };
 
 /** Pula punktów cech startowych (suma rozkładu ≤ PULA_CECH; każda grupa −10…+10). */
@@ -107,6 +109,7 @@ export function walidujKreator(s: StanGry, d: DaneKreatora): string[] {
   const kl = klubyStartowe(s, d.start).find((x) => x.klubId === d.klubId);
   if (!kl) b.push(`Ten klub nie jest dostępny dla startu „${OPIS_STARTU[d.start]}”.`);
   b.push(...walidujWyglad(s, d.dna, d.wyglad));
+  if (wiek != null) b.push(...walidujTozsamosc(s, d.tozsamosc, { wiek, start: d.start, miasto: d.miasto }));
   if (wiek != null && kl) b.push(...walidujNowegoZawodnika({ wiek, imie: d.imie ?? "", nazwisko: d.nazwisko ?? "" }, d.rejestracja, d.napis, s.kluby[d.klubId]?.poziom ?? 9));
   return b;
 }
@@ -142,7 +145,8 @@ export function* stworzKariereZawodnikaEtapami(s: StanGry, d: DaneKreatora): Gen
   const k = s.kluby[s.mojKlub];
   const wiek = wiekZDaty(d.dataUr, s.sezon)!;
   const poz = KAT_POZ[d.pozS];
-  const L = Math.max(8, poziomStartowy(s, k, d.start));
+  const kor = korektaSciezki(d.tozsamosc); // 2.1.10: ścieżka startowa (akademia / późny talent / powrót z zagranicy) — widełki modelu
+  const L = Math.max(8, poziomStartowy(s, k, d.start) + kor.ovr);
   const z: Zawodnik = nowyZawodnik(s, k.poziom, poz, { wiek, mlody: true });
   const dna = d.dna != null ? d.dna >>> 0 : wolneDna(s);
   const atr = generujAtrybuty(poz, L, wiek);
@@ -160,9 +164,11 @@ export function* stworzKariereZawodnikaEtapami(s: StanGry, d: DaneKreatora): Gen
   delete z.kraj; delete z.agent; delete z.klauzula; delete z.at; delete z.waga; delete z.wagaMeczowa;
   nadajWyglad(s, z, we, { atrybuty: false }); // wpływ budowy już w atrybutach startowych
   z.umiej = overall(poz, atr);
-  z.potencjal = Math.min(94, Math.round(z.umiej + 24 + r() * 24 + (wiek <= 16 ? 4 : 0))); // ukryty; gracz widzi przedział
+  z.potencjal = Math.min(94, Math.round(z.umiej + 24 + r() * 24 + (wiek <= 16 ? 4 : 0) + kor.potencjal)); // ukryty; gracz widzi przedział
   zapewnijDetale(z); // umiejętności szczegółowe z atrybutów (OVR na pozycji szczegółowej)
   z.klubId = k.id;
+  zapiszTozsamosc(s, z, d.tozsamosc, d.miasto);
+  const wpisyTozs = zastosujTozsamoscStartu(s, z, k.nazwa);
   const akademia = d.start !== "amator";
   if (akademia) {
     z.numer = 0; z.wychowanek = k.nazwa; (k.juniorzy ??= []).push(z.id);
@@ -192,6 +198,7 @@ export function* stworzKariereZawodnikaEtapami(s: StanGry, d: DaneKreatora): Gen
   wpisDziennika(s, "✍️", akademia
     ? `${z.imie} ${z.nazwisko} (${wiek} l.) dołącza do akademii klubu ${k.nazwa} — drużyna ${kz.druzyna === "U17" ? "U-17" : "U-19"}. ${kz.umowa.opis}.`
     : `${z.imie} ${z.nazwisko} (${wiek} l.) podpisuje deklarację gry amatora w klubie ${k.nazwa} (${s.ligi[k.poziom - 1]?.nazwa ?? "liga"}). Numer ${z.numer || "—"}.`);
+  for (const w of wpisyTozs) { const i = w.indexOf(" "); wpisDziennika(s, w.slice(0, i), w.slice(i + 1)); }
   // rejestracja w Extranecie i napis na koszulce — ten sam moduł co „Stwórz zawodnika” menedżera (engine/rejestracjaZawodnika)
   const rej = przyjmijNowegoZawodnika(s, z, { rejestracja: d.rejestracja, napis: d.napis });
   if (rej) wpisDziennika(s, "📋", rej.replace(/^📋\s*/, ""));
