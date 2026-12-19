@@ -1184,8 +1184,13 @@ export function zagrajKolejke(s: StanGry) {
           : taktykaCzlowieka(s, id, () => autoSkladAI(s, id, rywal)) // engine/hotseat: klub czekającego menedżera gra jego ustawieniem
             ?? { klubId: id, sklad: autoSkladAI(s, id, rywal), formacja: formacjaAI(id, s, rywal), nastawienie: nastawienieAI(s, id, rywal) };
       const moj = dom === s.mojKlub || gosc === s.mojKlub;
+      // Skład, który faktycznie wyszedł na boisko: przy meczu oglądanym na żywo — jedenastka z transmisji.
+      const live = moj && s.meczLive?.koniec && s.meczLive.dom.klubId === dom && s.meczLive.gosc.klubId === gosc ? s.meczLive : undefined;
       // Niższe ligi (V liga → B klasa): czasem walkower za nieuprawnionego zawodnika (zawieszony / bez karty / błąd w składzie).
-      if (moj && s.kluby[s.mojKlub].poziom >= 6 && szansa(0.012)) {
+      // Losowanie zostaje (ten sam strumień), ale nie dotyczy meczu już rozegranego na żywo: skład z transmisji jest znany
+      // i sprawdzony przy wyjściu na boisko (zawieszeni/niezgłoszeni nie wchodzą) — wcześniej walkower kasował rozegrany mecz,
+      // a z nim minuty, notę, gole i kartki zawodnika (scripts/latka203 B1, ujawnione przesunięciem losowań w 2.1.11).
+      if (moj && s.kluby[s.mojKlub].poziom >= 6 && szansa(0.012) && !live) {
         const uSiebie = dom === s.mojKlub;
         const naszaWina = szansa(0.55);
         const powod = wybierz(["zagrał zawieszony zawodnik (przekroczone kartki)", "zawodnik bez ważnej karty zgłoszeniowej", "błąd w protokole / zgłoszeniu składu", "na boisku nieuprawniony zawodnik"]);
@@ -1199,8 +1204,6 @@ export function zagrajKolejke(s: StanGry) {
           : `Walkower 3:0 dla Was — rywal wystawił nieuprawnionego zawodnika (${powod}).`);
         return w;
       }
-      // Skład, który faktycznie wyszedł na boisko: przy meczu oglądanym na żywo — jedenastka z transmisji.
-      const live = moj && s.meczLive?.koniec && s.meczLive.dom.klubId === dom && s.meczLive.gosc.klubId === gosc ? s.meczLive : undefined;
       const skladMoj = live ? (live.dom.klubId === s.mojKlub ? live.dom.start : live.gosc.start) : s.taktyka.sklad;
       // Przepis PZPN: za mało młodzieżowców w jedenastce = walkower 0:3 (I liga 1, II/III liga 2, IV+ 1).
       const pM = s.kluby[s.mojKlub].poziom; const wymogM = moj ? wymogMlodziezowca(pM, s.sciezka, s.ligi[pM - 1]?.nazwa) : 0;

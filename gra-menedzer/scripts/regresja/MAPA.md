@@ -48,6 +48,26 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
   dla źródeł < 200 px jest pomijany (`zestaw.py`), silnik bez zmian.
 * `nowy-sezon/tester-nowe-kluby` wymaga pliku puli z sieci (`--pula`) — w zestawie offline zastąpiony `tester-sezony-nowe-kluby`.
 
+### Naprawy po scaleniu 2.1.11 (pierwszy przebieg `wszystkie.sh` na 2.1.11)
+
+* `kolnierze` (16 × „DUPLIKAT K1…”) — **nieprzebudowany rejestr**: 2.1.11 zmieniła dobór kompletów (trzeci Górnika Zabrze,
+  prawdziwe bramkarskie Piasta/Lecha/GKS-u, bramkarskie kontrastujące ze WSZYSTKIMI kompletami z pola, wyjazdowy/trzeci omijający
+  bramkarskie), a spakowany rejestr rozwiązań kolizji `src/engine/generatorKolnierzy/rozwiazania.ts` (WYGENEROWANY) został z 2.1.10.
+  Przebudowa `npx tsx scripts/kolnierze/buduj.ts` (137 396 unikalnych kodów, 0 duplikatów); zasady 2.1.11 bez zmian.
+* `latka203` B1 — **błąd silnika** (ujawniony przesunięciem losowań): losowy walkower „nieuprawniony zawodnik” (V liga↓, 1,2%)
+  trafiał w mecz już rozegrany na żywo i kasował go (wynik 0:3, minuty/nota/gole zawodnika przepadały, w lidze brak wyniku 2:0).
+  `src/engine/sezon.ts` (`zagrajKolejke`): losowanie zostaje, ale nie dotyczy meczu z transmisji (skład z boiska jest znany).
+* `latka203` G — **świadoma zmiana 2.1.11**: styl gry skaluje zmęczenie (`tozsamosc/rdzen` `WPLYW_STYLU.zmeczenie`, lis pola karnego
+  ×0,9), więc świeży zawodnik z +50 wytrzymałości kończy 90′ z 85,3%. Górna granica 85% liczona teraz z tego mnożnika
+  (95 − 10 × min(1, zmęczenie stylu): 85% dla stylów bez ulgi, 86% dla lisa); dolna 55% bez zmian.
+* `latka201` (mediana morale 81 w karierze „druga próba” i u menedżera, mediana − p10 = 5 w bilansie) — **świadoma zmiana 2.1.11**:
+  styl gry i rytuał działają w silnikach meczu. Pomiar (kariera zawodnika, te same ziarna): po wyłączeniu trzech funkcji
+  (`wplywStylu`, `mnoznikFauliRywala`, `bonusOpanowaniaRytualu`) przebieg jest identyczny z 2.1.10 (mediana 74,2, p10 62,4), a z każdą
+  z nich osobno ten sam start daje medianę 73,5–77,3 i p10 57,8–70,6 — chaos przebiegu jednego ziarna, bez trendu (menedżer bez próśb:
+  mediana 79,1 → 79,2; 76,9 → 77,0; 76,0 → 74,5). Progi: mediana pojedynczej kariery i kadry menedżera ≤ 82 (było 80), rozrzut
+  bilansu mediana − p10 ≥ 5 (było 6; pojedyncza kariera ma 4). Mediana wszystkich karier zostaje ≤ 80, a przyklejanie do 100
+  łapie osobna kontrola (dni ≥ 98).
+
 ### Otwarte (do zrobienia poza testerami)
 
 * Okno skanera twarzy (`src/ui/skaner/SkanerTwarzy.tsx`) ma własny wiersz tytułu z ✕ zamiast `NaglowekArkusza` — jedyny wyjątek

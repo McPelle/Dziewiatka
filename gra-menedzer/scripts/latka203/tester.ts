@@ -28,6 +28,7 @@ import { dalejDzien, dzisiaj } from "../../src/engine/dzien";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { przygotujZTekstu } from "../../src/ui/zapis";
 import { sprawdzTekst } from "../lowca-bledow/korektor";
+import { wplywStylu } from "../../src/engine/tozsamosc/rdzen";
 
 const argv = process.argv.slice(2);
 const arg = (n: string, d: string) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
@@ -437,6 +438,9 @@ function kondycjaNaZywoTest() {
   if (sr(starty) < sr(xi) - 15) R.dodaj(`świeżość zawodnika śr. ${sr(starty).toFixed(1)}% o ponad 15 pp niższa niż kolegów z XI (${sr(xi).toFixed(1)}%)`);
   // G2: 90. minuta — świeży zawodnik (≥ 90%), cały mecz na boisku; wytrzymałość: bazowa vs +50 (ten sam mecz, ziarno)
   const koniec: Record<string, number[]> = { slaba: [], mocna: [] };
+  // górna granica 90′: 85% przy stylu bez wpływu na zmęczenie; 2.1.11 (świadoma decyzja — tozsamosc/rdzen WPLYW_STYLU.zmeczenie):
+  // styl gry skaluje spadek kondycji (lis pola karnego ×0,9 → granica 86%) — granica liczona z tego samego mnożnika (style męczące się szybciej: 85%)
+  const gora90: number[] = [];
   for (const [wersja, delta] of [["slaba", 0], ["mocna", 50]] as const) {
     for (let i = 0; i < (SZYBKO ? 6 : 10); i++) {
       const s2 = swiatKZ(ZIARNO + 200 + i); if (!doDniaMeczu(s2, 60)) continue;
@@ -446,11 +450,11 @@ function kondycjaNaZywoTest() {
       const m = startMeczuZawodnika(s2); if (!m) continue;
       m.oczy = undefined; // czysty silnik kondycji: bez decyzji (pressing gracza zależy od wytrzymałości i dokłada własny koszt)
       const w = przebiegKondycji(R, s2, m, z.id, `90′ ${wersja} ${i + 1}`);
-      if (w.k90 != null && minutyNaZywo(m, z.id) >= 90) koniec[wersja].push(w.k90);
+      if (w.k90 != null && minutyNaZywo(m, z.id) >= 90) { koniec[wersja].push(w.k90); gora90.push(95 - 10 * Math.min(1, wplywStylu(c).zmeczenie)); }
     }
   }
   R.info.push(`90′ (start 95%): wytrzymałość bazowa ${koniec.slaba.map((x) => Math.round(x)).join("/")}% (śr. ${sr(koniec.slaba).toFixed(1)}), +50 ${koniec.mocna.map((x) => Math.round(x)).join("/")}% (śr. ${sr(koniec.mocna).toFixed(1)})`);
-  for (const x of [...koniec.slaba, ...koniec.mocna]) if (x < 55 || x > 85) R.dodaj(`90′: kondycja ${x.toFixed(1)}% poza realistycznym zakresem 55–85%`);
+  [...koniec.slaba, ...koniec.mocna].forEach((x, i) => { const g = gora90[i] ?? 85; if (x < 55 || x > g) R.dodaj(`90′: kondycja ${x.toFixed(1)}% poza realistycznym zakresem 55–${g.toFixed(1)}%`); });
   if (koniec.slaba.length && koniec.mocna.length && sr(koniec.mocna) <= sr(koniec.slaba)) R.dodaj(`wytrzymałość nie chroni kondycji: +50 śr. ${sr(koniec.mocna).toFixed(1)} ≤ bazowa ${sr(koniec.slaba).toFixed(1)}`);
   if (koniec.slaba.length < 2 || koniec.mocna.length < 2) R.dodaj(`za mało pełnych 90′ do porównania (${koniec.slaba.length}/${koniec.mocna.length})`);
   // G3: menedżer „śledź zawodnika” — ta sama funkcja HUD i ten sam silnik kondycji

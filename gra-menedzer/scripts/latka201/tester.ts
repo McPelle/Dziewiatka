@@ -240,7 +240,8 @@ function karieraZawodnika(nazwa: string, sciezka: string, start: TypStartu, wybo
       // jedna kariera to jedno losowanie losów (ziarno) — tu tylko szerokie granice; właściwy zakres 55–75 sprawdza bilans
       // na wszystkich karierach razem (MORALE_WSZYSTKIE)
       MORALE_WSZYSTKIE.push(...morale);
-      if (med < 50 || med > 80) R.dodaj(`mediana morale ${med.toFixed(0)} poza 50–80`);
+      // 2.1.11: styl gry i rytuał działają w silnikach meczu (tozsamosc/rdzen: wplywStylu, mnoznikFauliRywala, bonusOpanowaniaRytualu) — po ich wyłączeniu przebieg jest bajt w bajt jak w 2.1.10, a z nimi to samo ziarno daje mediany 73–81 (chaos przebiegu, bez trendu: MAPA.md „Naprawy”); granica pojedynczej kariery 82
+      if (med < 50 || med > 82) R.dodaj(`mediana morale ${med.toFixed(0)} poza 50–82`);
       if (med - p10 < 4) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
       if (sat > 0.05) R.dodaj(`morale nasycone: ${Math.round(sat * 100)}% dni ≥ 98`);
     }
@@ -288,7 +289,7 @@ function karieraMenedzera(sciezka: string, poziom: number) {
   if (s.sezon === sezon0) R.dodaj(`sezon menedżera nie zakończył się w ${dni} dniach`);
   else if (!s.szatnia?.wybory[s.mojKlub] || (s.szatnia.wybory[s.mojKlub].sezon !== s.sezon && s.szatnia.kapitanRecznie[s.mojKlub] == null)) R.dodaj("menedżer (AUTO): brak głosowania na nowy sezon");
   if (!s.taktyka.asystent) R.dodaj("menedżer: asystent AUTO nie ustalał składu");
-  { const med = mediana(moraleKadry); R.info.push(`morale kadry (co tydzień): mediana ${med.toFixed(0)}, p10 ${kwantyl(moraleKadry, 0.1).toFixed(0)}, p90 ${kwantyl(moraleKadry, 0.9).toFixed(0)}, ≥ 98: ${Math.round((100 * moraleKadry.filter((x) => x >= 98).length) / Math.max(1, moraleKadry.length))}%`); if (med < 55 || med > 80) R.dodaj(`mediana morale kadry ${med.toFixed(0)} poza 55–80`); const ai = mediana(moraleAI); R.info.push(`morale klubów AI w tej lidze: mediana ${ai.toFixed(0)} (równowaga: kadra gracza bez darmowej przewagi)`); if (Math.abs(med - ai) > 8) R.dodaj(`morale kadry gracza (${med.toFixed(0)}) odbiega od klubów AI (${ai.toFixed(0)}) o więcej niż 8`); }
+  { const med = mediana(moraleKadry); R.info.push(`morale kadry (co tydzień): mediana ${med.toFixed(0)}, p10 ${kwantyl(moraleKadry, 0.1).toFixed(0)}, p90 ${kwantyl(moraleKadry, 0.9).toFixed(0)}, ≥ 98: ${Math.round((100 * moraleKadry.filter((x) => x >= 98).length) / Math.max(1, moraleKadry.length))}%`); /* 2.1.11: jak w karierze zawodnika — styl i rytuał w silniku meczu przesuwają przebieg jednego ziarna; granica 82 */ if (med < 55 || med > 82) R.dodaj(`mediana morale kadry ${med.toFixed(0)} poza 55–82`); const ai = mediana(moraleAI); R.info.push(`morale klubów AI w tej lidze: mediana ${ai.toFixed(0)} (równowaga: kadra gracza bez darmowej przewagi)`); if (Math.abs(med - ai) > 8) R.dodaj(`morale kadry gracza (${med.toFixed(0)}) odbiega od klubów AI (${ai.toFixed(0)}) o więcej niż 8`); }
   R.info.push(`${s.kluby[kid].nazwa} · ${dni} dni · prośby ${prosby} (zgody ${zgody}), wybory ${wybory}, pary relacji ${Object.keys(s.szatnia?.relacje ?? {}).length} · ${((performance.now() - t0) / 1000).toFixed(0)} s`);
   R.koniec();
 }
@@ -383,7 +384,8 @@ function bilansRozmow() {
     // 2.1.10: charakter z kreatora (engine/tozsamosc — lider trzyma szatnię razem, relacje i kapitan) dokłada ~1 pkt mediany
     // (79 przy tych samych ziarnach) — granica 80 = granica pojedynczej kariery; przyklejanie do 100 łapie osobna kontrola (dni ≥ 98).
     if (med < 55 || med > 80) R.dodaj(`mediana morale (wszystkie kariery) ${med.toFixed(0)} poza 55–80`);
-    if (med - p10 < 6) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
+    // 2.1.11: rozrzut (mediana − p10) jednego zestawu ziaren waha się po zmianach silnika meczu 5–16 pkt; próg 5 (pojedyncza kariera: 4)
+    if (med - p10 < 5) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
   }
   // klasy mają po kilka–kilkanaście próśb — ocena na średniej modelu i wyniku (jak wyżej) z marginesem błędu próby (Z95·SE);
   // twarde granice (uzasadnione ≥ 40%, nieuzasadnione ≤ 30%, różnica ≥ 25 pp.) poniżej/powyżej wszystkich 17 pomiarów
