@@ -721,3 +721,14 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 7 | Każda osoba na stadionie i wokół meczu kompletnie ubrana według roli i pogody… | `osoby-stadion` [łańcuch] (B, C, F); `parytet-trybow (61)` [łańcuch] |
 | 8 | Dziennikarze, goście losowania, oficjele, robotnicy, greenkeeper i kibice w menu jako pełne postacie… | `osoby-stadion` [łańcuch] (A); `parytet-trybow (61)` [łańcuch] |
 | 9 | Portrety agentów, dziennikarzy, rodziny i prezesów w stroju swojej roli… | `osoby-stadion` [łańcuch] (E) |
+
+## 2.1.13 (19.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Opaska na włosy to prawdziwy pas materiału opinający głowę, a włosy wychodzą spod niej. Kolor wybierasz w… | `parytet-trybow (62)` [łańcuch] |
+| 2 | Stewardzi, ochrona i fotoreporterzy mają mniejszy napis z przodu kamizelki, a agent w rozmowie występuje… | `osoby-stadion` [łańcuch] (E, F); `parytet-trybow (62)` [łańcuch] |
+| 3 | Dres zawodników w szatni przed meczem ma kolory i markę z kontraktu sprzętowego klubu, tak jak odzież na… | `parytet-trybow (62)` [łańcuch] |
+| 4 | Kariera zawodnika: na pulpicie kafelki z formą, najbliższym meczem, ligą i tabelą, także w drużynie junio… | `parytet-trybow (62)` [łańcuch] |
+| 5 | Kariera zawodnika: nowa zakładka „Skład” z wyjściową jedenastką i ustawieniem na najbliższy i ostatni mec… | `parytet-trybow (62)` [łańcuch] |
+| 6 | Kariera zawodnika: dziennik z meczami i ocenami, transferami, powołaniami, kontuzjami i rytuałami przedme… | `parytet-trybow (62)` [łańcuch] |
