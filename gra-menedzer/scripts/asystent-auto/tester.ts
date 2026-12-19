@@ -13,6 +13,7 @@
 //     różnica w parach ± błąd standardowy, diagnoza modelem silnika) sprawdza scripts/asystent-auto/porownanie.ts.
 import { ustawZiarno } from "../testy-gry/srodowisko";
 import { performance } from "node:perf_hooks";
+import { dostepny } from "../../src/engine/mecz";
 import { SCIEZKI } from "../../src/data/sciezki";
 import { nowaGra, tabelaLigi } from "../../src/engine/swiat";
 import { rozpocznijKariere } from "../../src/engine/sezon";
@@ -53,7 +54,10 @@ function sprawdzPlan(s: StanGry, p: PlanAsystenta, et: string, rodzaj?: string) 
   ok(bledySkladu(s, s.mojKlub, xi, p.lawka, rodzaj).length === 0, `${et}: przepisy: ${bledySkladu(s, s.mojKlub, xi, p.lawka, rodzaj).join("; ")}`);
   ok(!!FORMACJE_SLOTY[p.formacja], `${et}: nieznana formacja ${p.formacja}`);
   ok(p.lawka.length > 0 || dost <= 11, `${et}: pusta ławka`);
-  p.xi.forEach((m) => { const z = s.zawodnicy[m.id]; ok(!!m.rola && !!ROLE_POZYCJI[z.poz].find((r) => r.kod === m.rola), `${et}: brak/zła rola ${m.rola}`); ok(["obrona", "wsparcie", "atak"].includes(m.zadanie), `${et}: brak zadania`); });
+  // P7 (pkt 37): bramkarz awaryjnie w polu dostaje role LINII slotu, zawodnik z pola w bramce — role bramkarza (jak kandydaciRol)
+  const LINIA: Record<string, "OBR" | "POM" | "NAP"> = { LO: "OBR", SO: "OBR", PO: "OBR", LWA: "OBR", PWA: "OBR", DP: "POM", SP: "POM", LP: "POM", PP: "POM", OP: "POM", LS: "NAP", PS: "NAP", NAP: "NAP", DN: "NAP" };
+  const rolePola = (poz: keyof typeof ROLE_POZYCJI, slot: string) => ROLE_POZYCJI[slot === "BR" ? "BR" : poz === "BR" ? LINIA[slot] ?? poz : poz] ?? [];
+  p.xi.forEach((m) => { const z = s.zawodnicy[m.id]; ok(!!m.rola && !!rolePola(z.poz, m.slot).find((r) => r.kod === m.rola), `${et}: brak/zła rola ${m.rola} (${z.poz} na ${m.slot})`); ok(["obrona", "wsparcie", "atak"].includes(m.zadanie), `${et}: brak zadania`); });
   for (const [kl, w] of Object.entries(p.instrukcje)) ok(w !== undefined && w !== null, `${et}: instrukcja ${kl} pusta`);
   if (xi.length >= 11) {
     ok(p.sfg.karne.length >= Math.min(3, xi.length - 1), `${et}: za mało wykonawców karnych`);
@@ -108,13 +112,19 @@ function sezon(nazwa: string, sciezkaId: string | undefined, poziom: (s: StanGry
   for (let sz = 0; sz < SEZONY; sz++) {
     let dni = 0;
     while (!s.koniecSezonu && dni++ < 520) {
+      // zawodnicy dostępni PRZED dniem: kto stał się niedostępny w trakcie dnia (np. kontrola antydopingowa po meczu — smaczki/badania,
+      // czerwona w rozegranym meczu), nie obciąża składu ustalonego wcześniej; przed następnym meczem asystent układa skład od nowa
+      const dostPrzed = new Set(s.kluby[s.mojKlub].zawodnicy.filter((id) => s.zawodnicy[id] && dostepny(s, s.zawodnicy[id])));
       try { dalejDzien(s); } catch (e) { bledy.push(`${nazwa} (${tryb}): wyjątek ${(e as Error).message}\n${(e as Error).stack?.split("\n").slice(1, 4).join("\n")}`); break; }
       if (tryb === "stary") { if (s.kolejka !== kolOst) { kolOst = s.kolejka; s.taktyka.sklad = []; s.taktyka.plan = undefined; s.taktyka.auto = false; } continue; }
       const kl = s.taktyka.asystent?.klucz;
       if (!kl || kl === ostatni) continue;
       ostatni = kl; mecze++; staty.mecze++;
       // stan po zastosowaniu planu „auto” przed meczem: kontrola przepisów zastosowanej taktyki
-      ok(bledySkladu(s, s.mojKlub, s.taktyka.sklad, s.taktyka.lawka ?? []).length === 0, `${nazwa} kol. ${s.kolejka}: zastosowany skład łamie przepisy`);
+      { const NIED = "w protokole zawodnik niedostępny (uraz, pauza, brak zgłoszenia)";
+        const nied = [...s.taktyka.sklad, ...(s.taktyka.lawka ?? [])].filter((id) => s.zawodnicy[id] && !dostepny(s, s.zawodnicy[id]));
+        const bs = bledySkladu(s, s.mojKlub, s.taktyka.sklad, s.taktyka.lawka ?? []).filter((b) => b !== NIED || !nied.every((id) => dostPrzed.has(id)));
+        ok(bs.length === 0, `${nazwa} kol. ${s.kolejka}: zastosowany skład łamie przepisy: ${bs.join("; ")} [klucz ${kl}]`); }
       const plany = new Map<TrybAsystenta, PlanAsystenta>();
       for (const tr of TRYBY_LISTA) {
         let p: PlanAsystenta; try { p = planAsystenta(s, { tryb: tr }); } catch (e) { bledy.push(`${nazwa} ${tr}: wyjątek ${(e as Error).message}`); continue; }

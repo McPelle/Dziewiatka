@@ -1,16 +1,18 @@
 // Łatka 1.10 — ochrona meczu: służba porządkowa i informacyjna wg ustawy o bezpieczeństwie imprez masowych (liczebność wg
 // frekwencji i kategorii meczu), kierownik ds. bezpieczeństwa, koszty klubu (firma ochrony), policja (z urzędu, bez opłat):
 // pododdziały prewencji na meczach podwyższonego ryzyka, konwoje kibiców gości. Jeden silnik: wylicza z planZabezpieczenia
-// (engine/bezpieczenstwo.ts — minimum ustawowe 10 osób na 300 widzów, podwyższone ryzyko 15 na 300), tu tylko podział i policja.
+// (engine/bezpieczenstwo.ts — minimum ustawowe wg rozporządzenia: 10 osób na pierwsze 300 widzów + 1 na każde kolejne 100, podwyższone ryzyko 15 na pierwsze 200 + 2 na kolejne 100), tu tylko podział i policja.
 // Uproszczenia gry (do weryfikacji z tekstem ustawy i rozporządzeń — README łatki): udział służby informacyjnej 25% obsady,
 // pluton prewencji ≈ 30 funkcjonariuszy, konwój od 50 kibiców gości na meczu podwyższonego ryzyka (1 radiowóz na 150 osób).
-import { planZabezpieczenia } from "../bezpieczenstwo";
+import { minimumSluzbUBIM, planZabezpieczenia } from "../bezpieczenstwo";
 import { odm } from "../losuj";
 import type { Klub, StanGry } from "../types";
 import type { PlanSluzb } from "./typy";
 
-/** Minimum ustawowe członków służby porządkowej i informacyjnej (impreza masowa). */
-export const minimumUstawowe = (widzowie: number, podwyzszoneRyzyko: boolean) => (widzowie > 0 ? Math.ceil(widzowie / 300) * (podwyzszoneRyzyko ? 15 : 10) : 0);
+/** Minimum ustawowe członków służby porządkowej i informacyjnej (impreza masowa) — ta sama reguła co plan zabezpieczenia
+ *  (łatka 1.17, bezpieczenstwo.ts minimumSluzbUBIM: 10 na pierwsze 300 osób + 1 na każde kolejne 100; podwyższone ryzyko
+ *  15 na pierwsze 200 + 2 na każde kolejne 100). Wcześniej osobny, starszy wzór (⌈widzowie/300⌉ × 10/15) — rozjechany z planem. */
+export const minimumUstawowe = (widzowie: number, podwyzszoneRyzyko: boolean) => minimumSluzbUBIM(widzowie, podwyzszoneRyzyko).razem;
 export const UDZIAL_INFORMACYJNEJ = 0.25;
 export const PLUTON = 30;
 

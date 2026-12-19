@@ -25,6 +25,19 @@ import { pogodaWDniuMeczu, zarejestrujGeneratorPogody, type Pogoda } from "../..
 import { pilkaDlaMeczu } from "../../src/engine/pilki";
 import { pilkaZimowaMeczu, realizmMinuty } from "../../src/engine/realizmMeczu";
 import type { ReprRodzaj } from "../../src/engine/generatorNaszywek/typy";
+import { umowyKlubu } from "../../src/engine/generatorReklamStroju/sponsorzyKlubu";
+import type { StanGry } from "../../src/engine/types";
+import type { MeczLive } from "../../src/engine/meczNaZywo";
+import { tozsamoscMeczu } from "../../src/engine/realizmMeczu/oprawaRozgrywek";
+// Parytet trybów: piłka gospodarza („gospodarz:<marka>”) bierze markę z umowy producenta strojów gospodarza — dla klubu gracza
+// prawdziwa umowa (s.sponsorzy, 1.6.3), dla AI przetarg okresowy (P2, 17.12). Przełączenie s.mojKlub zmienia więc ŹRÓDŁO marki
+// (zamierzone); odcisk parytetu liczy piłkę gospodarza zawsze z jednego źródła (umowa jak dla klubu AI w bieżącym sezonie).
+const pilkaParytet = (s: StanGry, m: MeczLive): PilkaMeczu => {
+  const kd = s.kluby[m.dom.klubId];
+  const producent = kd ? umowyKlubu({ mojKlub: "", sezon: s.sezon }, kd).find((x) => x.typ === "producent")?.nazwa : undefined;
+  return pilkaRozgrywek(tozsamoscMeczu(s, m), { nazwa: kd?.nazwa, producent });
+};
+
 
 ustawZiarno(1113);
 const SZYBKO = process.argv.includes("--szybko");
@@ -166,7 +179,7 @@ async function mecze() {
       const kol0 = s.kolejka; s.kolejka = k; const realizm0 = m.realizm; m.realizm = undefined;
       const p = pogodaWDniuMeczu(s, kd.miasto, k, n);
       const ocz = decyzjaPilkiZimowej(p);
-      const odcisk = () => { const r = m.realizm; m.realizm = undefined; const z = pilkaZimowaMeczu(s, m); const pw = m.realizm?.pogoda; m.realizm = r; return JSON.stringify([z, pw?.zimowa, pw?.zimowaPowod, pw?.pilkaZimowa ?? null, pilkaDlaMeczu(s, m).id]); };
+      const odcisk = () => { const r = m.realizm; m.realizm = undefined; const z = pilkaZimowaMeczu(s, m); const pw = m.realizm?.pogoda; m.realizm = r; return JSON.stringify([z, pw?.zimowa, pw?.zimowaPowod, pw?.pilkaZimowa ?? null, pilkaParytet(s, m).id]); };
       const zim = pilkaZimowaMeczu(s, m); const pw = m.realizm?.pogoda;
       spr(zim === ocz.zimowa && pw?.zimowaPowod === ocz.powod, `${sc.id} k${k}: silnik meczu = decyzja z warunków dnia (${ocz.powod})`);
       spr(!!pw?.pilkaZimowa === ocz.zimowa, `${sc.id} k${k}: nazwa piłki zimowej w relacji tylko przy decyzji`);

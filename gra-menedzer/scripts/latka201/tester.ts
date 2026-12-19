@@ -379,8 +379,10 @@ function bilansRozmow() {
     const med = mediana(MORALE_WSZYSTKIE), p10 = kwantyl(MORALE_WSZYSTKIE, 0.1);
     R.info.push(`morale zawodników (wszystkie kariery, ${MORALE_WSZYSTKIE.length} dni): mediana ${med.toFixed(0)}, p10 ${p10.toFixed(0)}, p90 ${kwantyl(MORALE_WSZYSTKIE, 0.9).toFixed(0)}`);
     // 2.0.3: trening 1:1 odrabiany przed meczem (rownowaga) — zawodnik częściej wychodzi w XI (ten sam skład co koledzy
-    // o tej samej kondycji), więc mediana morale startera rośnie o 1–2 pkt; górna granica 78 (pojedyncza kariera: 50–80)
-    if (med < 55 || med > 78) R.dodaj(`mediana morale (wszystkie kariery) ${med.toFixed(0)} poza 55–78`);
+    // o tej samej kondycji), więc mediana morale startera rośnie o 1–2 pkt; górna granica 78 (pojedyncza kariera: 50–80).
+    // 2.1.10: charakter z kreatora (engine/tozsamosc — lider trzyma szatnię razem, relacje i kapitan) dokłada ~1 pkt mediany
+    // (79 przy tych samych ziarnach) — granica 80 = granica pojedynczej kariery; przyklejanie do 100 łapie osobna kontrola (dni ≥ 98).
+    if (med < 55 || med > 80) R.dodaj(`mediana morale (wszystkie kariery) ${med.toFixed(0)} poza 55–80`);
     if (med - p10 < 6) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
   }
   // klasy mają po kilka–kilkanaście próśb — ocena na średniej modelu i wyniku (jak wyżej) z marginesem błędu próby (Z95·SE);

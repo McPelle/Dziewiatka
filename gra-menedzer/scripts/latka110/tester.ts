@@ -4,7 +4,7 @@
 //     po zgodzie / układzie / sojuszu albo powrót na trasę), pokazy niepowtarzalne;
 //  2. oprawy w Ekstraklasie, III lidze i klasie B przez 3 sezony: 0 powtórzonych projektów (hasz), skala wg szczebla,
 //     hasła bez zakazanych słów, pirotechnika = kara (zdarzenie + kara);
-//  3. służby: minimum ustawowe 10 (podwyższone ryzyko 15) na 300 widzów, impreza masowa od 1000 miejsc, prewencja i konwoje
+//  3. służby: minimum ustawowe wg rozporządzenia (od 1.17: 10 na pierwsze 300 + 1 na 100; ryzyko 15 na 200 + 2 na 100), impreza masowa od 1000 miejsc, prewencja i konwoje
 //     tylko przy podwyższonym ryzyku;
 //  4. mecze zgodowe: wsparcie zgody gości, wspólny doping, układy trójstronne;
 //  5. UEFA: grzywny w euro, zamknięta trybuna i zakaz wyjazdu (tylko za zdarzenia, bez treści przewinień);
@@ -176,7 +176,7 @@ function sekcjaSluzby(s: StanGry) {
     if (!ryzyko && p.konwoj) konwojBezRyzyka++;
     if (p.konwoj) konwoje++; if (p.plutonyPrewencji) plutony++;
   }
-  ok(zle === 0, `minimum ustawowe = ⌈widzowie/300⌉ × 10 (podwyższone ryzyko × 15) w ${n} planach`);
+  ok(zle === 0, `minimum ustawowe wg rozporządzenia (10 na pierwsze 300 + 1/100; podwyższone ryzyko 15 na 200 + 2/100 — łatka 1.17) w ${n} planach`);
   ok(ponizej === 0, "obsada służby porządkowej i informacyjnej nie mniejsza niż minimum (domyślne ustawienia ochrony)");
   ok(masoweMale === 0, "stadion poniżej 1000 miejsc — mecz nie jest imprezą masową");
   ok(prewencjaBezRyzyka === 0 && konwojBezRyzyka === 0 && plutony > 0 && konwoje > 0, `prewencja (${plutony}) i konwoje kibiców gości (${konwoje}) tylko przy podwyższonym ryzyku`);

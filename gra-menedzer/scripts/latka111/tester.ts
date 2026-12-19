@@ -213,7 +213,8 @@ async function mecze() {
 if (!SZYBKO) {
   log("\n══ 2. MECZE NA ŻYWO: czysty stadion i oprawa (scenariusze oprawy TV) ══");
   const { SCENARIUSZE, przygotujScen } = await import("../oprawa-tv/scenariusze");
-  const CZYSTE = new Set(["lm_liga", "le_puchar", "pp_final", "superpuchar", "kadra_pl", "kadra_ms_final", "kadra_pna", "kadra_euro", "kadra_tow"]);
+  // P3 (17.12) dodała scenariusze lm_final i superpuchar_uefa — UEFA od fazy ligowej wzwyż, więc też stadion „czysty”
+  const CZYSTE = new Set(["lm_liga", "le_puchar", "lm_final", "superpuchar_uefa", "pp_final", "superpuchar", "kadra_pl", "kadra_ms_final", "kadra_pna", "kadra_euro", "kadra_tow"]);
   for (const sc of SCENARIUSZE) {
     cisza(); let d; try { d = await przygotujScen(sc); } catch (e) { glos(); spr(false, `${sc.id}: ${(e as Error).message}`); continue; } glos();
     const { s, m, o } = d; const kd = s.kluby[m.dom.klubId];

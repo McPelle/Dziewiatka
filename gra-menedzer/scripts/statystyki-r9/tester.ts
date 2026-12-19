@@ -9,7 +9,8 @@
 //   M5 n-ta żółta (n = 4, 8, 12…) w lidze bez pauzy, gdy przepisy szczebla ją przewidują.
 //   Na koniec każdego sezonu (przed zerowaniem) dla zawodników klubu gracza (cały sezon w klubie):
 //   S1 agregat minut/meczów/goli ≠ suma z przebiegu (słuchacz), S2 z.mecze ≠ mecze bez REZ, S3 z.meczeRezerwy ≠ REZ,
-//   S4 z.gole ≠ gole bez REZ, S5 z.kartki ≠ żółte − „druga żółta” (liga + rezerwy, puchary mają osobną ewidencję),
+//   S4 z.gole ≠ gole bez REZ, S5 z.kartki ≠ żółte + „druga żółta” (liga + rezerwy, puchary mają osobną ewidencję; od łatki 1.17 — RD PZPN art. 63 § 4 —
+//   po czerwonej za dwie żółte OBIE żółte wliczają się do rejestru, a w zdarzeniach meczu druga żółta to „czerwona”, nie „zolta”),
 //   S6 minuty zawodnika > mecze × długość; S7 minuty drużyny w lidze > 11 × 90 × mecze.
 //   Do tego dymny test odczytów UI: zestawienieKartek (żółte = z.kartki), ligaWLiczbach (król strzelców = max goli L),
 //   terminy, raportDyrektora, propozycjeCelow/ustalPlan + rozliczenie na koniec sezonu, migracja starego zapisu.
@@ -171,7 +172,8 @@ function kariera(poziomZadany: number, ziarno: number) {
         if ((z.meczeRezerwy ?? 0) !== (wg.REZ?.[LZ.mecze] ?? 0)) zgl("S3", `${z.nazwisko}: meczeRezerwy ${z.meczeRezerwy ?? 0} ≠ REZ ${wg.REZ?.[LZ.mecze] ?? 0}`);
         if (z.gole !== bezRez[LZ.gole]) zgl("S4", `${z.nazwisko}: z.gole ${z.gole} ≠ agregat ${bezRez[LZ.gole]}`);
         const ligaK = sumuj(wg.L, wg.REZ);
-        if (z.kartki !== ligaK[LZ.zolte] - ligaK[LZ.zoltoCzerwone]) zgl("S5", `${z.nazwisko}: z.kartki ${z.kartki} ≠ żółte ${ligaK[LZ.zolte]} − druga żółta ${ligaK[LZ.zoltoCzerwone]}`);
+        // łatka 1.17 (poDrugiejZoltej: przedK + 2): rejestr = żółte z protokołu + po jednej za każdą „drugą żółtą”
+        if (z.kartki !== ligaK[LZ.zolte] + ligaK[LZ.zoltoCzerwone]) zgl("S5", `${z.nazwisko}: z.kartki ${z.kartki} ≠ żółte ${ligaK[LZ.zolte]} + druga żółta ${ligaK[LZ.zoltoCzerwone]}`);
       }
       if (licz.minDruz > licz.mojeL * 11 * 90 + licz.mojeL * 3) zgl("S7", `minuty drużyny w lidze ${licz.minDruz} > ${licz.mojeL} × 990`);
       // liga w liczbach — król strzelców zgodny z agregatami ligowymi
