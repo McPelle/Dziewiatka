@@ -11,7 +11,7 @@ import { akcesoria3D } from "../../../src/ui/three/akcesoria3d";
 import { opcjeModeluUbioru, warstwyPoUtworzeniu } from "../../../src/ui/ubior3d";
 import { logaGotowe } from "../../../src/ui/three/teksturaLogo";
 
-type Kadr = "nogi" | "kolano" | "kostka" | "dlon" | "glowa" | "twarz" | "ramie" | "rece" | "buty" | "podeszwa" | "plecy" | "przedramie" | "lydkaTyl" | "szyja" | "glowaTyl" | "ramieP" | "palce";
+type Kadr = "nogi" | "kolano" | "kostka" | "dlon" | "glowa" | "twarz" | "ramie" | "rece" | "buty" | "podeszwa" | "plecy" | "przedramie" | "lydkaTyl" | "szyja" | "glowaTyl" | "ramieP" | "palce" | "glowaPrzod" | "glowaBok" | "glowaTylP";
 interface Kafel { opis: string; v: Record<string, number>; kadr: Kadr; temp?: number; br?: boolean; kit?: Partial<StrojUbioru>; nazwisko?: string; id?: string }
 const KIT: StrojUbioru = { koszulka: "#c8102e", dodatek: "#ffffff", wzor: "jednolity", spodenki: "#ffffff", getry: "#c8102e" };
 const BR = { koszulka: "#2e9d4b", dodatek: "#111111", spodenki: "#111111", getry: "#2e9d4b" };
@@ -46,6 +46,23 @@ const WSZYSTKIE: Kafel[] = [
   { opis: "Tejpy: palce", v: { tejpy: 3, rekaw: 1, rekawiczki: 1, opaskaReka: 1 }, kadr: "palce" },
   { opis: "Tejpy: nadgarstki", v: { tejpy: 2, rekaw: 1, opaskaReka: 1 }, kadr: "rece" },
   { opis: "Opaska na ramię: w barwach", v: { opaskaRamie: 2, rekaw: 1 }, kadr: "ramieP" },
+  { opis: "Popr opaska (krótkie) przód", v: { opaskaWlosy: 2, fryzura: 0, dlugosc: 0.8 }, kadr: "glowaPrzod", id: "pop-0" },
+  { opis: "Popr opaska (krótkie) bok", v: { opaskaWlosy: 2, fryzura: 0, dlugosc: 0.8 }, kadr: "glowaBok", id: "pop-0" },
+  { opis: "Popr opaska (krótkie) tył", v: { opaskaWlosy: 2, fryzura: 0, dlugosc: 0.8 }, kadr: "glowaTyl", id: "pop-0" },
+  { opis: "Popr opaska (kręcone) przód", v: { opaskaWlosy: 2, fryzura: 5, dlugosc: 1.6 }, kadr: "glowaPrzod", id: "pop-5" },
+  { opis: "Popr opaska (kręcone) bok", v: { opaskaWlosy: 2, fryzura: 5, dlugosc: 1.6 }, kadr: "glowaBok", id: "pop-5" },
+  { opis: "Popr opaska (kręcone) tył", v: { opaskaWlosy: 2, fryzura: 5, dlugosc: 1.6 }, kadr: "glowaTyl", id: "pop-5" },
+  { opis: "Popr opaska (przedziałek długie) przód", v: { opaskaWlosy: 2, fryzura: 7, dlugosc: 2.6 }, kadr: "glowaPrzod", id: "pop-7" },
+  { opis: "Popr opaska (przedziałek długie) bok", v: { opaskaWlosy: 2, fryzura: 7, dlugosc: 2.6 }, kadr: "glowaBok", id: "pop-7" },
+  { opis: "Popr opaska (przedziałek długie) tył", v: { opaskaWlosy: 2, fryzura: 7, dlugosc: 2.6 }, kadr: "glowaTyl", id: "pop-7" },
+  { opis: "Popr mecz: opaska przód", v: { fryzuraMecz: 1, fryzura: 5, dlugosc: 1.6 }, kadr: "glowaPrzod", id: "pop-5" },
+  { opis: "Popr mecz: opaska tył", v: { fryzuraMecz: 1, fryzura: 5, dlugosc: 1.6 }, kadr: "glowaTyl", id: "pop-5" },
+  { opis: "Popr kucyk (kręcone) bok", v: { fryzuraMecz: 2, fryzura: 5, dlugosc: 1.6 }, kadr: "glowaBok", id: "pop-5" },
+  { opis: "Popr kucyk (kręcone) tył", v: { fryzuraMecz: 2, fryzura: 5, dlugosc: 1.6 }, kadr: "glowaTylP", id: "pop-5" },
+  { opis: "Popr kucyk (przedziałek długie) bok", v: { fryzuraMecz: 2, fryzura: 7, dlugosc: 2.6 }, kadr: "glowaBok", id: "pop-7" },
+  { opis: "Popr kucyk (przedziałek długie) tył", v: { fryzuraMecz: 2, fryzura: 7, dlugosc: 2.6 }, kadr: "glowaTylP", id: "pop-7" },
+  { opis: "Popr kok bok", v: { fryzuraMecz: 3, fryzura: 7, dlugosc: 2.6 }, kadr: "glowaBok", id: "pop-7" },
+  { opis: "Popr kok tył", v: { fryzuraMecz: 3, fryzura: 7, dlugosc: 2.6 }, kadr: "glowaTylP", id: "pop-7" },
   { opis: "Korki: w barwach (klub bez barw)", v: { korkiKolor: 4 }, kadr: "buty" },
 ];
 
@@ -86,6 +103,9 @@ export async function start() {
     else if (k.kadr === "kostka") { cel = kos(p, "foot_r"); cel.y = 0.14; off.set(0.12, 0.04, 0.35); }
     else if (k.kadr === "dlon") { cel = kos(p, "hand_r"); cel.y -= 0.07; off.set(-0.05, 0.02, 0.34); }
     else if (k.kadr === "glowa") { cel = kos(p, "head"); cel.y += 0.08; off.set(0.25, 0.02, 0.6); }
+    else if (k.kadr === "glowaPrzod") { cel = kos(p, "head"); cel.y += 0.07; off.set(0, 0.03, 0.62); }
+    else if (k.kadr === "glowaBok") { cel = kos(p, "head"); cel.y += 0.03; cel.z -= 0.05; off.set(0.7, 0.03, -0.12); }
+    else if (k.kadr === "glowaTylP") { cel = kos(p, "head"); cel.y += 0.02; off.set(0.1, 0.04, -0.66); }
     else if (k.kadr === "glowaTyl") { cel = kos(p, "head"); cel.y += 0.06; off.set(0.35, 0.05, -0.55); }
     else if (k.kadr === "twarz") { cel = kos(p, "head"); cel.y += 0.06; off.set(0.12, 0.02, 0.42); }
     else if (k.kadr === "szyja") { cel = kos(p, "neck_01"); off.set(0.32, 0.0, 0.45); }

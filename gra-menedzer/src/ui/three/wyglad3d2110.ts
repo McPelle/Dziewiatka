@@ -18,13 +18,21 @@ type V3 = THREE.Vector3;
 const czesciSiatki = (rig: Rig, nazwy: string[]) => { const o: THREE.SkinnedMesh[] = []; rig.korzen.traverse((x) => { const m = x as THREE.SkinnedMesh; if (m.isMesh && nazwy.includes(m.userData.czesc)) o.push(m); }); return o; };
 
 // ——— głowa: obrys z siatki skóry (poza spoczynkowa, układ korzenia) ———
-interface Glowa { top: number; cx: number; cz: number; przod: number; tyl: number; nos: V3 | null; profil: (y: number, nach: number) => number[] }
-const pamGlowy = new WeakMap<THREE.BufferGeometry, Glowa>();
+interface Glowa { top: number; cx: number; cz: number; przod: number; tyl: number; nos: V3 | null; profil: (y: number, nach: number, maks?: boolean) => number[] }
+/** Pozycje siatki z morfami twarzy tej osoby (kształt głowy z kreatora / DNA) — tak, jak siatka jest rysowana. */
+function pozycjeZMorfami(m: THREE.Mesh): THREE.BufferAttribute {
+  const P = m.geometry.getAttribute("position") as THREE.BufferAttribute, M = m.geometry.morphAttributes.position, w = m.morphTargetInfluences;
+  if (!M?.length || !w?.some((x) => x)) return P;
+  const out = new Float32Array(P.array.length); out.set(P.array as Float32Array);
+  const wzgl = m.geometry.morphTargetsRelative;
+  M.forEach((a, j) => { const k = w[j]; if (!k) return; const arr = a.array as Float32Array; for (let i = 0; i < out.length; i++) out[i] += k * (wzgl ? arr[i] : arr[i] - (P.array as Float32Array)[i]); });
+  return new THREE.BufferAttribute(out, 3);
+}
 /** Obrys głowy z siatki skóry (twarz, nos) + włosów (tył i boki czaszki — skóra modelu jest pod włosami otwarta). */
-function glowaZSiatki(geo: THREE.BufferGeometry, wlosy?: THREE.BufferGeometry): Glowa | null {
-  const z0 = pamGlowy.get(geo); if (z0 && !wlosy) return z0;
-  const P = geo.getAttribute("position"); if (!P) return null;
-  const zrodla = [P, wlosy?.getAttribute("position")].filter((x): x is THREE.BufferAttribute => !!x) as THREE.BufferAttribute[];
+/** `dodatkowe` — czapka włosów (twarda powierzchnia), `karty` — pasma fryzury: opaska je dociska (40. percentyl promienia, nie skrajne pasma). */
+function glowaZSiatki(P: THREE.BufferAttribute, dodatkowe: THREE.BufferAttribute[] = [], karty: THREE.BufferAttribute | null = null): Glowa | null {
+  if (!P) return null;
+  const zrodla = [P, ...dodatkowe];
   let top = -9; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); if (Math.abs(x) < 0.12 && y > top) top = y; }
   if (top < 1.2) return null;
   // środek czaszki: połowa rozpiętości (skóra + włosy) w pasie nad oczami
@@ -35,13 +43,33 @@ function glowaZSiatki(geo: THREE.BufferGeometry, wlosy?: THREE.BufferGeometry): 
   // nos: najdalej wysunięty punkt twarzy blisko osi (poniżej oczu)
   let nos: V3 | null = null; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (y < top - 0.2 || y > top - 0.1 || Math.abs(x - cx) > 0.012) continue; if (!nos || z > nos.z) nos = new THREE.Vector3(x, y, z); }
   const NK = 36;
-  const profil = (yc: number, nach: number) => { const R = new Array<number>(NK).fill(0);
+  const profil = (yc: number, nach: number, maks = false) => { const R = new Array<number>(NK).fill(0);
     for (const Q of zrodla) for (let i = 0; i < Q.count; i++) { const x = Q.getX(i), y = Q.getY(i), z = Q.getZ(i); if (Math.abs(x) > 0.14 || Math.abs(y - (yc + nach * (z - cz))) > 0.014) continue; const a = Math.atan2(z - cz, x - cx), k = ((Math.round((a / (2 * Math.PI)) * NK) % NK) + NK) % NK; R[k] = Math.max(R[k], Math.hypot(x - cx, z - cz)); }
+    if (karty) { const L: number[][] = Array.from({ length: NK }, () => []);
+      for (let i = 0; i < karty.count; i++) { const x = karty.getX(i), y = karty.getY(i), z = karty.getZ(i); if (Math.abs(x) > 0.16 || Math.abs(y - (yc + nach * (z - cz))) > 0.012) continue; const a = Math.atan2(z - cz, x - cx), k = ((Math.round((a / (2 * Math.PI)) * NK) % NK) + NK) % NK; L[k].push(Math.hypot(x - cx, z - cz)); }
+      let S = L.map((l) => { if (l.length < 4) return 0; l.sort((p, q) => p - q); return l[maks ? l.length - 1 : Math.floor(l.length * 0.65)]; });
+      for (let k = 0; k < NK; k++) if (!S[k]) { let a = k, b = k, n = 0; while (!S[a] && n++ < NK) a = (a + NK - 1) % NK; n = 0; while (!S[b] && n++ < NK) b = (b + 1) % NK; S[k] = (S[a] + S[b]) / 2; }
+      for (let it = 0; it < 3; it++) S = S.map((_, k) => (S[(k + NK - 2) % NK] + 2 * S[(k + NK - 1) % NK] + 3 * S[k] + 2 * S[(k + 1) % NK] + S[(k + 2) % NK]) / 9); // gładki docisk, bez „ząbków” pasm
+      for (let k = 0; k < NK; k++) R[k] = Math.max(R[k], S[k]); }
     for (let k = 0; k < NK; k++) if (!R[k]) { let a = k, b = k, n = 0; while (!R[a] && n++ < NK) a = (a + NK - 1) % NK; n = 0; while (!R[b] && n++ < NK) b = (b + 1) % NK; R[k] = (R[a] + R[b]) / 2 || 0.09; }
-    return R.map((_, k) => (R[(k + NK - 1) % NK] + 2 * R[k] + R[(k + 1) % NK]) / 4); };
-  const g: Glowa = { top, cx, cz, przod, tyl, nos, profil }; if (!wlosy) pamGlowy.set(geo, g); return g;
+    return R.map((_, k) => Math.max(R[k], (R[(k + NK - 1) % NK] + 2 * R[k] + R[(k + 1) % NK]) / 4)); }; // wygładzenie bez wchodzenia w włosy
+  return { top, cx, cz, przod, tyl, nos, profil };
 }
-function glowaRig(rig: Rig): Glowa | null { const s = czesciSiatki(rig, ["Skora"])[0], w = czesciSiatki(rig, ["Wlosy"])[0]; return s ? glowaZSiatki(s.geometry, w?.geometry) : null; }
+/** Fryzura z kart włosów („wlosyKarty” przy kości głowy — prawdziwy obrys włosów) w układzie spoczynkowym siatki. */
+function kartyWlosowSpoczynek(rig: Rig, sk: THREE.SkinnedMesh): THREE.BufferAttribute | null {
+  const glowa = rig.kosci.head, karty = glowa?.getObjectByName("wlosyKarty") as THREE.Mesh | undefined;
+  if (!glowa || !karty?.isMesh || karty.parent !== glowa || !sk.isSkinnedMesh) return null;
+  const ik = sk.skeleton.bones.indexOf(glowa as THREE.Bone); if (ik < 0) return null;
+  karty.updateMatrix(); const M = sk.skeleton.boneInverses[ik].clone().multiply(sk.bindMatrix).invert().multiply(karty.matrix);
+  const P = karty.geometry.getAttribute("position"); if (!P) return null;
+  const out = new Float32Array(P.count * 3), v = new THREE.Vector3();
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); out[3 * i] = v.x; out[3 * i + 1] = v.y; out[3 * i + 2] = v.z; }
+  return new THREE.BufferAttribute(out, 3);
+}
+function glowaRig(rig: Rig): Glowa | null {
+  const s = czesciSiatki(rig, ["Skora"])[0], w = czesciSiatki(rig, ["Wlosy"])[0]; if (!s) return null;
+  return glowaZSiatki(pozycjeZMorfami(s), w ? [pozycjeZMorfami(w)] : [], kartyWlosowSpoczynek(rig, s));
+}
 
 /** Obiekt zbudowany w układzie korzenia (poza spoczynkowa) → przypięty do kości (idzie za głową / ręką). */
 function przypnij(rig: Rig, kosc: THREE.Object3D | undefined, m: THREE.Object3D, nazwa: string) {
@@ -73,7 +101,7 @@ export function plasterNaNosie(rig: Rig, rodzaj: PlasterNosa, lekka: boolean) {
   const [k, a] = KOLOR_PLASTRA[rodzaj];
   const m = new THREE.Mesh(geo, mat(k, lekka, { szorstkosc: rodzaj === "przezroczysty" ? 0.25 : 0.8, przezr: a }));
   // grzbiet nosa ~2,6 cm nad czubkiem: z = najbardziej wysunięta skóra na tej wysokości przy osi twarzy
-  const sk = czesciSiatki(rig, ["Skora"])[0], P = sk.geometry.getAttribute("position"), y = g.nos.y + 0.026; let zg = g.nos.z - 0.02;
+  const sk = czesciSiatki(rig, ["Skora"])[0], P = pozycjeZMorfami(sk), y = g.nos.y + 0.026; let zg = g.nos.z - 0.02;
   for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - y) < 0.006 && Math.abs(P.getX(i) - g.nos.x) < 0.008) zg = Math.max(zg, P.getZ(i));
   m.position.set(g.nos.x, y, zg + 0.0022); m.rotation.x = -0.42; m.scale.setScalar(0.85); m.renderOrder = 2;
   przypnij(rig, rig.kosci.head, m, "plasterNosa2110");
@@ -81,33 +109,63 @@ export function plasterNaNosie(rig: Rig, rodzaj: PlasterNosa, lekka: boolean) {
 
 // ——— opaska na włosy dopasowana do głowy ———
 function pasGlowy(g: Glowa, yc: number, nach: number, szer: number, odstep: number): THREE.BufferGeometry {
-  const NK = 36, R = g.profil(yc, nach), pos: number[] = [], idx: number[] = [], rzedy = [-szer / 2, -szer / 4, 0, szer / 4, szer / 2];
-  for (const dy of rzedy) for (let k = 0; k < NK; k++) { const a = (k / NK) * 2 * Math.PI, r = R[k] * 0.955 + odstep + (0.0015 * (1 - (2 * dy / szer) ** 2)); const x = g.cx + Math.cos(a) * r, z = g.cz + Math.sin(a) * r; pos.push(x, yc + dy + nach * (z - g.cz), z); }
+  // każdy rząd pasa z własnego przekroju głowy z włosami (kopuła zwęża się ku górze) — opaska przylega całą szerokością, bez szczelin
+  const NK = 36, pos: number[] = [], idx: number[] = [], rzedy = [-szer / 2, -szer / 4, 0, szer / 4, szer / 2];
+  const R0 = rzedy.map((dy) => g.profil(yc + dy, nach));
+  for (const [w, dy] of rzedy.entries()) for (let k = 0; k < NK; k++) {
+    const brzeg = Math.abs(2 * dy / szer), r = Math.max(R0[w][k], R0[2][k] - 0.004) + odstep + 0.0012 * (1 - brzeg * brzeg); // brzegi lekko dociśnięte
+    const a = (k / NK) * 2 * Math.PI, x = g.cx + Math.cos(a) * r, z = g.cz + Math.sin(a) * r; pos.push(x, yc + dy + nach * (z - g.cz), z); }
   for (let w = 0; w < rzedy.length - 1; w++) for (let k = 0; k < NK; k++) { const a = w * NK + k, b = w * NK + (k + 1) % NK; idx.push(a, b, a + NK, b, b + NK, a + NK); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); return geo;
 }
 export function opaskaDopasowana(rig: Rig, kolor: string, rodzaj: "frotka" | "opaska", lekka: boolean) {
   const g = glowaRig(rig); if (!g) return false;
   const st = rig.kosci.head?.getObjectByName("opaskaWlosowP21"); if (st) rig.kosci.head!.remove(st); // dawny walec (P21)
-  const m = new THREE.Mesh(pasGlowy(g, g.top - 0.04, 0.22, rodzaj === "frotka" ? 0.04 : 0.02, rodzaj === "frotka" ? 0.007 : 0.004), mat(kolor, lekka, { szorstkosc: rodzaj === "frotka" ? 0.95 : 0.45 }));
+  const m = new THREE.Mesh(pasGlowy(g, g.top - 0.045, 0.32, rodzaj === "frotka" ? 0.04 : 0.022, rodzaj === "frotka" ? 0.0035 : 0.0018), mat(kolor, lekka, { szorstkosc: rodzaj === "frotka" ? 0.95 : 0.45 }));
   przypnij(rig, rig.kosci.head, m, "opaskaWlosow2110"); return true;
 }
 
 // ——— fryzura meczowa ———
+let teksturaPasm: THREE.CanvasTexture | null | undefined;
+/** Faktura pasm włosów (jasne i ciemne pasemka wzdłuż U; mnożona przez kolor włosów). */
+function pasma(): THREE.CanvasTexture | null {
+  if (teksturaPasm !== undefined) return teksturaPasm;
+  if (typeof document === "undefined") return (teksturaPasm = null);
+  const cv = document.createElement("canvas"); cv.width = 256; cv.height = 64; const x = cv.getContext("2d"); if (!x) return (teksturaPasm = null);
+  x.fillStyle = "#b4b4b4"; x.fillRect(0, 0, 256, 64);
+  let z = 2110; const r = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  for (let i = 0; i < 420; i++) { const yy = r() * 64, l = 40 + r() * 200, x0 = r() * 256; x.strokeStyle = r() < 0.5 ? `rgba(255,255,255,${0.3 + r() * 0.45})` : `rgba(0,0,0,${0.35 + r() * 0.4})`; x.lineWidth = 0.6 + r() * 1.4; x.beginPath(); x.moveTo(x0, yy); x.quadraticCurveTo(x0 + l / 2, yy + (r() - 0.5) * 4, x0 + l, yy + (r() - 0.5) * 3); x.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 3); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return (teksturaPasm = t);
+}
+function matWlosow(kolor: string, lekka: boolean): THREE.Material {
+  const k = `pasma|${kolor}|${lekka ? 1 : 0}`; let m = matCache.get(k);
+  if (!m) { const map = pasma() ?? undefined, c = new THREE.Color(kolor).multiplyScalar(1.7); m = lekka ? new THREE.MeshLambertMaterial({ color: c, map }) : new THREE.MeshStandardMaterial({ color: c, map, roughness: 0.42, metalness: 0.05 }); m.userData.wspolny = true; m.name = "wlosy2110"; matCache.set(k, m); }
+  return m;
+}
 export function fryzuraMeczowa(rig: Rig, rodzaj: FryzuraMeczowa, kolorWlosow: string, lekka: boolean) {
   const g = glowaRig(rig); if (!g) return;
   if (rodzaj === "opaska") { opaskaDopasowana(rig, "#141414", "opaska", lekka); return; }
-  const gr = new THREE.Group(), mw = mat(kolorWlosow, lekka, { szorstkosc: 0.85 }), gumka = mat("#1a1a1a", lekka, { szorstkosc: 0.4 });
-  const tylY = (y: number) => { const R = g.profil(y, 0); return g.cz - R[27]; }; // kąt −90° (tył głowy) = indeks 27 z 36
+  // kolor jak włosy na głowie: z materiału kart fryzury (gdy są), inaczej kolor włosów osoby
+  const kartyM = (rig.kosci.head?.getObjectByName("wlosyKarty") as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined;
+  if (kartyM?.color) kolorWlosow = "#" + kartyM.color.getHexString();
+  const gr = new THREE.Group(), mw = matWlosow(kolorWlosow, lekka), gumka = mat("#3b3d42", lekka, { szorstkosc: 0.35 });
+  const tylY = (y: number) => { const R = g.profil(y, 0, true); return g.cz - Math.max(R[26], R[27], R[28]); }; // zewnętrzny obrys włosów z tyłu // kąt −90° (tył głowy) = indeks 27 z 36
   if (rodzaj === "kok") {
-    const y = g.top - 0.035, z = tylY(y) + 0.012;
-    const kok = new THREE.Mesh(new THREE.SphereGeometry(0.036, 18, 12), mw); kok.scale.set(1.05, 0.9, 0.85); kok.position.set(g.cx, y + 0.012, z - 0.022); gr.add(kok);
+    const y = g.top - 0.03, z = tylY(y) + 0.03;
+    const kok = new THREE.Mesh(new THREE.SphereGeometry(0.034, 24, 16), matWlosow(kolorWlosow, lekka)); kok.scale.set(1.08, 0.88, 0.78); kok.position.set(g.cx, y + 0.012, z - 0.016); kok.rotation.set(0.4, 0, 0.9); gr.add(kok); // przylega do głowy, splot w fakturze
     const t = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0045, 8, 20), gumka); t.position.set(g.cx, y + 0.004, z - 0.006); t.rotation.x = -0.9; gr.add(t);
   } else if (rodzaj === "gumka") {
+    // kucyk: gumka przy potylicy, pasmo zwężające się ku dołowi, lekko wygięte od karku, z fakturą włosów
     const y = g.top - 0.07, z = tylY(y);
-    const t = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0045, 8, 18), gumka); t.position.set(g.cx, y, z - 0.008); t.rotation.x = 0.35; gr.add(t);
-    const k = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.007, 0.11, 12, 4), mw); k.position.set(g.cx, y - 0.05, z - 0.02); k.rotation.x = 0.22; gr.add(k);
-    const w = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), mw); w.position.set(g.cx, y + 0.002, z - 0.012); gr.add(w);
+    const krz = new THREE.CatmullRomCurve3([new THREE.Vector3(g.cx, y + 0.006, z + 0.014), new THREE.Vector3(g.cx, y - 0.006, z - 0.008), new THREE.Vector3(g.cx + 0.003, y - 0.05, z - 0.03), new THREE.Vector3(g.cx + 0.008, y - 0.11, z - 0.034), new THREE.Vector3(g.cx + 0.014, y - 0.17, z - 0.022)]);
+    const N = 32, RS = 14, geo = new THREE.TubeGeometry(krz, N, 1, RS, false), P = geo.getAttribute("position"), c = new THREE.Vector3(), v = new THREE.Vector3();
+    for (let i = 0; i <= N; i++) { const t = i / N, r = t < 0.12 ? 0.012 + 0.006 * Math.sin((t / 0.12) * Math.PI / 2) : 0.018 * Math.pow(1 - (t - 0.12) / 0.88, 0.75) + 0.0025; krz.getPointAt(t, c);
+      for (let j = 0; j <= RS; j++) { const q = i * (RS + 1) + j; v.fromBufferAttribute(P, q).sub(c); v.x *= 1.18 * r; v.y *= r; v.z *= 0.82 * r; v.add(c); P.setXYZ(q, v.x, v.y, v.z); } }
+    geo.computeVertexNormals();
+    gr.add(new THREE.Mesh(geo, matWlosow(kolorWlosow, lekka)));
+    const t0 = krz.getPointAt(0.1), tg = krz.getTangentAt(0.1);
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.0135, 0.0035, 8, 20), gumka); t.position.copy(t0); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); gr.add(t);
   } else { // warkoczyki: dwa warkocze z tyłu głowy (ogniwa splotu) z gumkami na końcach
     for (const s of [-1, 1]) {
       const y0 = g.top - 0.09, x0 = g.cx + s * 0.035, z0 = tylY(y0) + 0.004;
