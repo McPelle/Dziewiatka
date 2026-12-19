@@ -593,6 +593,17 @@ const kontrast = (hex: string) => { const c = new THREE.Color(hex); return c.r *
 const KORKI = ["#111111", "#f4f4f4", "#d4ff1e", "#ff5a1f", "#ff3d8b", "#1e88e5", "#d81e2a", "#c9a227", "#b9bec4", "#14c8c0", "#111111", "#f4f4f4", "#6a2cd8", "#ffe600"];
 /** 1.6.3: oznaczenia odzieży klubowej sztabu (ubiorSztabu3d.opcjePostaciSztabu). */
 export interface OdziezSztabu3d { marka?: string; herb?: string; nazwa?: string }
+/** 2.1.13: wymiary napisu roli (kamizelki służb, mundur policji, ratownik, media): plecy — duży, przód — mniejszy, na piersi. */
+export const NAPIS_ROLI = { plecy: { w: 0.36, h: 0.09, y: 1.38 }, przod: { w: 0.2, h: 0.05, y: 1.43, yPodZnakami: 1.37 } } as const;
+const texNapisRoli = new Map<string, THREE.CanvasTexture>();
+/** Tekstura napisu roli (jedna na napis i kolor; dłuższe napisy — mniejsza czcionka, bez wychodzenia poza kamizelkę). */
+function teksturaNapisuRoli(napis: string, kolor: string): THREE.CanvasTexture {
+  const k = `${napis}|${kolor}`; let t = texNapisRoli.get(k); if (t) return t;
+  const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d")!; x.fillStyle = kolor; let f = 40; x.font = `bold ${f}px Arial`;
+  while (f > 18 && typeof x.measureText === "function" && (x.measureText(napis)?.width ?? 0) > 240) { f -= 2; x.font = `bold ${f}px Arial`; }
+  x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(napis, 128, 34);
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; texNapisRoli.set(k, t); return t;
+}
 export interface OpcjeModelu { /** 2.1.10: krój napisu na plecach (brak — wybór osoby z kreatora / DNA) */ krojNapisu?: KrojNapisu; /** P6: opaska na nadgarstek, taśma kinezjologiczna, nacięte getry (akcesoria3d) */ akcesoria?: import("./akcesoria3d").Akcesoria3D | null; /** 1.6.3: lajkry do kostki (sędziowie — tylko długie) */ lajkryDlugie?: boolean; /** getry cięte nad kostką + skarpeta antypoślizgowa / klasyczne (generatorUbioru: skarpety.styl); brak — nawyk z DNA */ skarpetyStyl?: import("../../engine/kompletMeczowy/getry").StylSkarpet; /** skarpeta owinięta taśmą w kolorze getra */ skarpetyTasma?: boolean; /** wiek osoby (generator starzenia: postawa, chód); brak — z twarzy, rejestru wieku albo typowy dla roli */ wiek?: number; /** budowa ciała (engine/budowa.ts: budowaOsoby) — brak = z DNA i roli */ budowa?: BudowaCiala; /** skoczność 1–100 (wyskok do główki) */ skocz?: number; /** sponsor na piersi koszulki (tkaniny PBR) */ sponsor?: string; /** projekt kompletu z ekranu Stroje (tekstura drużyny) */ projekt?: ProjektTekstura; /** sponsorzy na miejscach stroju (sponsorzyStroju) — hak dla naszywki/decalu rękawa */ sponsorzy?: SponsorzyStroju; /** DNA osoby (engine/dna.ts) — źródło postury, ruchu i zwyczajów */ dna?: number; rola?: RolaOsoby; /** 1.6.3: marka partnera technicznego (sędziowie: znak na prawej piersi, bez tła) */ producent?: string; /** 1.6.3: odzież klubowa sztabu: znak producenta (prawa pierś), herb (lewa), nazwa klubu na plecach */ odziez?: OdziezSztabu3d; /** klucz osoby (id zawodnika, „trener-moj”…) — hasz postury i ruchu, stały we wszystkich scenach */ osoba?: string; naszywka?: boolean; dlugiRekaw?: boolean; /** termo z golfem (wysoki kołnierz pod szyją) zamiast okrągłego dekoltu — generatorUbioru: termo.kroj */ termoGolf?: boolean; lajkry?: string; skarpety?: string; termo?: string; /** 2.1.11: marka termo / lajkr (producent strojów klubu, sędziowie — partner kolegium) */ termoMarka?: string; lajkryMarka?: string; rekawiczki?: string; /** 1.6.3: rękawice bramkarskie (grube, lateks wnętrza, pasek na rzep) */ rekawiceBr?: { akcent?: string; dlon?: string; napis?: string }; rekawiceMarka?: string; cywil?: boolean; napis?: string; napisKolor?: string; koszulka: string; dodatek?: string; wzor?: "pasy" | "rekaw" | "jednolity"; spodenki: string; getry: string; skora?: string; wlosy?: string; lysy?: boolean; nr: number; nazwisko?: string; seed: number; lekka?: boolean; buty?: string; /** akcent butów (kompletMeczowy: nogi.buty.akcent) */ butyAkcent?: string; /** wygląd butów z generatora korków (znak marki, wzór, krój, zużycie) — korki3d.WzorButa3d */ butyWzor?: import("./korki3d").WzorButa3d; /** kołki (kompletMeczowy: nogi.buty.korki); null — buty bez kołków; brak — wg roli */ korki?: RodzajKorkow | null }
 
 /** Tworzy postać z modelu (zwraca null, gdy model nie jest jeszcze wczytany). */
@@ -749,14 +760,17 @@ export function stworzModel(o: OpcjeModelu): { g: THREE.Group; rig: Rig } | null
       }
     }
   }
-  if (o.napis) { // napis na plecach: POLICJA, OCHRONA, MEDIA…
+  if (o.napis) { // napis roli (POLICJA, STEWARD, OCHRONA, MEDIA…): duży na plecach i mniejszy na piersi — jak na prawdziwych kamizelkach
     korzen.updateMatrixWorld(true);
     const kosc = korzen.getObjectByName("spine_03") ?? korzen.getObjectByName("spine_02");
     if (kosc) {
-      const c = document.createElement("canvas"); c.width = 256; c.height = 64; const x = c.getContext("2d")!; x.fillStyle = o.napisKolor ?? "#ffffff"; x.font = "bold 40px Arial"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(o.napis, 128, 34);
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.09), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
-      pl.position.set(0, 1.38, -0.16); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+      const t = teksturaNapisuRoli(o.napis, o.napisKolor ?? "#ffffff");
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(NAPIS_ROLI.plecy.w, NAPIS_ROLI.plecy.h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+      pl.name = "napisRoliPlecy"; pl.position.set(0, NAPIS_ROLI.plecy.y, -0.16); pl.rotation.y = Math.PI; g.add(pl); g.updateMatrixWorld(true); kosc.attach(pl);
+      // 2.1.13: przód — mniejszy napis na piersi (nad mostkiem; pod znakami odzieży sztabu, gdy są), płaszczyzna na wypukłej klatce (zPiersi)
+      const yP = o.odziez ? NAPIS_ROLI.przod.yPodZnakami : NAPIS_ROLI.przod.y, wP = NAPIS_ROLI.przod.w, hP = NAPIS_ROLI.przod.h;
+      const pp = new THREE.Mesh(new THREE.PlaneGeometry(wP, hP), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+      pp.name = "napisRoliPrzod"; pp.position.set(0, yP, zPiersi(0, yP, wP, hP, o.cywil ? 0.165 : 0.145)); g.add(pp); g.updateMatrixWorld(true); kosc.attach(pp);
     }
   }
   if (o.nr > 0) {

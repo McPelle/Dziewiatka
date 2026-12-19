@@ -96,7 +96,7 @@ export function KartaWychowankaModal({ s, id, onClose, odswiez, onProfil }: { s:
             <View style={[st.wiersz, { gap: 14, marginBottom: 6 }]}>
               {[k.rodzina.ojciec, k.rodzina.matka].map((r, i) => (
                 <View key={i} style={[st.wiersz, { gap: 8, flex: 1 }]}>
-                  <Twarz seed={`${r.imie} ${r.nazwisko}`} dna={r.dna} rola="inna" wiek={z.wiek + 27 + i} rozmiar={40} />
+                  <Twarz seed={`${r.imie} ${r.nazwisko}`} dna={r.dna} rola="inna" ubior="rodzina" wiek={z.wiek + 27 + i} rozmiar={40} />
                   <View style={{ flex: 1 }}>
                     <Text style={[st.tekst, { fontSize: 13 }]} numberOfLines={1}>{r.imie} {r.nazwisko}</Text>
                     <Text style={[st.maly, { fontSize: 11.5 }]} numberOfLines={2}>{i ? "mama" : "tata"} · {r.zawod}</Text>

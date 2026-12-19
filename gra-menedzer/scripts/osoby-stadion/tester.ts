@@ -61,7 +61,7 @@ async function main() {
   ok(/ubiorOsoby\(dzial \? "dzialacz" : "podajacy"/.test(mecz), "Mecz3D: podający piłki / działacz z jednego źródła");
   ok(/sylwetkaOsoby\(/.test(mecz) && /ratownicy\.forEach\(\(p\) => sylwetkaOsoby/.test(mecz), "LOD (sylwetka z daleka) w kolorach ubioru osoby — ten sam dla wszystkich ról");
   const tw = readFileSync(path.join(KORZEN, "src/ui/Twarz.tsx"), "utf8");
-  ok(/portretOsoby\(rola, seed\)/.test(tw), "portret osoby bez stroju klubu — ubiór roli (nie zielona koszulka piłkarska)");
+  ok(/portretOsoby\(rola, seed, ubior\)/.test(tw), "portret osoby bez stroju klubu — ubiór roli (nie zielona koszulka piłkarska)");
   console.log(`   ${wywolan} wywołań modelu postaci; role z jednego źródła: ${[...role.keys()].map((r) => r.replace(/"/g, "")).join(", ")}`);
 
   // ——— B. ubiór: każda rola × każda grupa rozgrywek × pogoda ———
@@ -156,6 +156,30 @@ async function main() {
     const po = portretOsoby(r, `test-${r}`); ok(!!po && HEX.test(po.jersey) && po.jersey !== "#1f7a43", `portret „${r}” bez stroju klubu — ${po ? po.jersey : "brak ubioru"} (zielona koszulka piłkarska?)`);
   }
   ok(portretOsoby("zawodnik", "x") === null && portretOsoby("junior", "x") === null, "zawodnik i junior na portrecie — strój drużyny (nie ubiór osoby)");
+  // 2.1.13: rozmowy — każda rola rozmówcy ma swój portret i swój ubiór (jedno mapowanie PORTRET_ROZMOWCY; Rozmowa.tsx bez własnej mapy)
+  {
+    const { PORTRET_ROZMOWCY } = UO; const roz = readFileSync(path.join(KORZEN, "src/ui/Rozmowa.tsx"), "utf8");
+    ok(/PORTRET_ROZMOWCY\[r\.rola\]/.test(roz) && !/ROLA_TWARZY/.test(roz) && /<PortretRozmowcy s=\{s\} r=\{r\} rozmiar=\{32\}/.test(roz) && /<PortretRozmowcy s=\{s\} r=\{r\} rozmiar=\{44\}/.test(roz), "Rozmowa: portret rozmówcy (dymek i nagłówek) z jednego mapowania ról — bez własnej mapy w ekranie");
+    const ocz: Record<string, (po: NonNullable<ReturnType<typeof portretOsoby>>) => boolean> = {
+      agent: (po) => po.rola === "agent" && po.garnitur, skaut: (po) => po.rola === "skaut" && !po.garnitur, dziennikarz: (po) => po.rola === "dziennikarz",
+      kibic: (po) => po.rola === "kibic", sedzia: (po) => po.garnitur, rywalTrener: (po) => po.rola === "dzialacz",
+    };
+    for (const [rola, p] of Object.entries(PORTRET_ROZMOWCY)) {
+      if (p.ubior === "druzyna") { ok(rola === "zawodnik", `rozmówca ${rola}: strój drużyny zamiast ubioru roli`); continue; }
+      if (p.ubior === "sztabKlubu" || p.ubior === "prezesKlubu") { ok(["asystent", "bramkarzy", "fizjo", "kondycja", "analityk", "lekarz", "kierownik", "prezes"].includes(rola), `rozmówca ${rola}: odzież klubu, choć nie pracuje w klubie`); continue; }
+      for (let i = 0; i < 12; i++) {
+        const po = portretOsoby(p.twarz, `rozmowa-${rola}-${i}`, p.ubior);
+        ok(!!po && po.rola === p.ubior && HEX.test(po.jersey) && (ocz[rola]?.(po) ?? true), `rozmówca ${rola}: portret w ubiorze ${po?.rola ?? "brak"}${po?.garnitur ? " (garnitur)" : ""} — oczekiwany ${p.ubior}`);
+      }
+    }
+    // agent: garnitur zawsze (każda osoba, wnętrze) — dawny sweter z roli „inna” (rodzina) nie wraca
+    ok(Array.from({ length: 40 }, (_, i) => portretOsoby("inna", `ag${i}`, "agent")).every((po) => !!po?.garnitur), "agent na portrecie zawsze w garniturze (40 osób)");
+    ok(Array.from({ length: 40 }, (_, i) => portretOsoby("inna", `rd${i}`)).every((po) => po?.rola === "rodzina"), "rodzina (rola „inna”) — ubiór cywilny rodziny");
+    const prez = (await import("../../src/ui/strojOsoby")).strojSztabu;
+    const sw = { kluby: { k1: { id: "k1", nazwa: "Testowy KS", poziom: 3, zawodnicy: [] } }, sezon: 2026 } as unknown as Parameters<typeof prez>[0];
+    let pz: ReturnType<typeof prez> | null = null; try { pz = prez(sw, "k1", "prezes-1", "prezes"); } catch { pz = null; }
+    ok(!!pz && pz.kit.baza === "#22283a" && !pz.herbKlubu, `prezes klubu w rozmowie — garnitur klubowy (strojSztabu), ${pz ? pz.kit.baza : "?"}`);
+  }
 
   // ——— F. model 3D każdej roli ———
   console.log("\nF. Model 3D każdej roli (części ciała i ubioru, stopy na ziemi, skala, nakrycie głowy, napis, sRGB)");
@@ -183,6 +207,19 @@ async function main() {
     const brak = ["Buty", "Skora", "Dlonie", "Koszulka"].filter((c) => !czesci.has(c));
     ok(!brak.length, `${tag}: brak części postaci: ${brak.join(", ")}`);
     if (u.napis) ok(napis, `${tag}: brak napisu ${u.napis} na plecach`);
+    // 2.1.13: napis roli także z przodu — mniejszy, na piersi (jak na prawdziwych kamizelkach i mundurach), ta sama tekstura co na plecach
+    if (u.napis) {
+      const pl = p.g.getObjectByName("napisRoliPlecy") as THREE.Mesh | undefined, pr = p.g.getObjectByName("napisRoliPrzod") as THREE.Mesh | undefined;
+      if (ok(!!pl && !!pr, `${tag}: napis ${u.napis} — brak ${!pl ? "na plecach" : "na piersi (z przodu)"}`)) {
+        const gp = pl!.geometry as THREE.PlaneGeometry, gq = pr!.geometry as THREE.PlaneGeometry, wp = new THREE.Vector3(), wq = new THREE.Vector3(), nq = new THREE.Vector3(0, 0, 1);
+        pl!.getWorldPosition(wp); pr!.getWorldPosition(wq); nq.applyQuaternion(pr!.getWorldQuaternion(new THREE.Quaternion()));
+        const sk = p.g.getWorldScale(new THREE.Vector3()).y;
+        ok(gq.parameters.width < gp.parameters.width * 0.7 && gq.parameters.height < gp.parameters.height * 0.7, `${tag}: napis na piersi nie jest mniejszy od napisu na plecach (${gq.parameters.width}×${gq.parameters.height} vs ${gp.parameters.width}×${gp.parameters.height})`);
+        ok(wq.z - wp.z > 0.2 * sk && nq.z > 0.9, `${tag}: napis „przód” nie leży z przodu tułowia, przodem do patrzącego (z przód ${wq.z.toFixed(3)}, plecy ${wp.z.toFixed(3)}, normalna ${nq.z.toFixed(2)})`);
+        ok(Math.abs(wq.y - wp.y) < 0.15 * sk && wq.y > wp.y - 0.02 * sk, `${tag}: napis na piersi poza klatką piersiową (y ${wq.y.toFixed(3)} vs plecy ${wp.y.toFixed(3)})`);
+        ok((pr!.material as THREE.MeshBasicMaterial).map === (pl!.material as THREE.MeshBasicMaterial).map, `${tag}: napis z przodu z innej tekstury niż na plecach (inny tekst/kolor)`);
+      }
+    } else ok(!p.g.getObjectByName("napisRoliPrzod") && !p.g.getObjectByName("napisRoliPlecy"), `${tag}: napis roli na ubiorze bez napisu`);
     ok(!zlyKolor.length, `${tag}: tekstura koloru nie w sRGB (${zlyKolor.join(",")})`);
     const nakr = ["czapkaZimowa", "czapkaBramkarza", `nakrycie-${u.czapka}`]; let maNakrycie = false, maSzalik = false;
     p.g.traverse((o) => { if (nakr.includes(o.name) && (o.children.length || (o as THREE.Mesh).isMesh)) maNakrycie = true; if (o.name === "szalikSztabu") maSzalik = true; });
@@ -199,6 +236,9 @@ async function main() {
     }
     sc.clear();
   }
+  // 2.1.13: koszulki zawodników bez zmian — numer i nazwisko na plecach, żadnego napisu roli (napis tylko z ubioru osoby)
+  { const Z = await import("../../src/ui/three/zawodnik3d"); const z = await cisza(() => Z.stworzPostac({ koszulka: "#c8102e", dodatek: "#ffffff", spodenki: "#ffffff", getry: "#c8102e", nr: 9, nazwisko: "TEST", seed: 3, model: true, rola: "zawodnik" } as Parameters<typeof Z.stworzPostac>[0]));
+    ok(!!z.rig && !z.g.getObjectByName("napisRoliPrzod") && !z.g.getObjectByName("napisRoliPlecy"), "zawodnik: koszulka meczowa bez napisu roli (z przodu i z tyłu) — wygląd koszulek zawodników bez zmian"); }
   console.log(`   ${postaci} postaci 3D`);
   koniec();
 }

@@ -10,6 +10,7 @@
 // u zawodników i sztabu: ≤ 14°C długi rękaw, ≤ 7°C albo opad — kurtka (kamizelka służb na kurtce), ≤ 2°C albo śnieg — czapka.
 // Moduł czysty (bez three.js i react-native) — działa w testerze CLI (scripts/osoby-stadion/tester.ts). Model 3D: three/osoby3d.ts.
 import type { RolaOsoby } from "../engine/dna";
+import type { RolaRozmowcy } from "../engine/generatorRozmow/typy"; // 2.1.13: każda rola rozmówcy ma swój portret (typ wymusza komplet)
 
 export type RolaOsobyTla =
   | "steward" | "ochrona" | "porzadkowy" | "gospodarz" | "policjant" | "ratownik"
@@ -48,6 +49,7 @@ export interface UbiorOsoby {
   spodnie: string; buty: string; skarpety: string;
   dlugiRekaw: boolean; kurtka: boolean;
   napis?: string; napisKolor?: string;
+  /** 2.1.13: garnitur (marynarka, koszula, spodnie w kolorze marynarki) — agent, prezes, VIP, część mediów */ garnitur?: boolean;
   czapka: NakrycieGlowy; kolorCzapki: string; szalik: boolean;
   /** barwy na czapce i szaliku (kibic, podający) */ barwyKlubu?: [string, string];
   /** skala postaci (podający-dzieci 0,78–0,88), 1 — dorosły */ skala: number;
@@ -114,7 +116,7 @@ export function ubiorOsoby(rola: RolaOsobyTla, osobaId: string, w: WarunkiOsoby 
   // cywil w chłodzie: kurtka na wierzchu (rękawy w kolorze kurtki)
   const cywilnaKurtka = () => { if (u.kurtka) { u.koszulka = kurtkaCywila; u.dodatek = kurtkaCywila; } else if (u.dlugiRekaw) { u.koszulka = wyb(SWETRY, id, "sweter"); u.dodatek = u.koszulka; } };
   const garnitur = (kolor = wyb(GARNITURY, id, "garnitur")) => {
-    u.koszulka = kolor; u.dodatek = wyb(KOSZULE, id, "koszula"); u.spodnie = kolor; u.buty = wyb(BUTY_ELEG, id, "butyE"); u.skarpety = "#16181c"; u.dlugiRekaw = true;
+    u.garnitur = true; u.koszulka = kolor; u.dodatek = wyb(KOSZULE, id, "koszula"); u.spodnie = kolor; u.buty = wyb(BUTY_ELEG, id, "butyE"); u.skarpety = "#16181c"; u.dlugiRekaw = true;
     if (u.kurtka) u.koszulka = u.dodatek = wyb(["#1b1f2a", "#2a2d33", "#3a2f28", "#22283a"], id, "plaszcz"); // płaszcz na garniturze
   };
   const kamizelkaSluzb = (r: "steward" | "ochrona" | "porzadkowy") => {
@@ -193,10 +195,22 @@ export function grupaRozgrywek(poziom: number | undefined, o: { uefa?: boolean; 
 }
 
 /** Rola na portrecie (Twarz: RolaOsoby) → rola ubioru; zawodnik / bramkarz / junior — strój drużyny (null). */
-const ROLA_PORTRETU: Partial<Record<RolaOsoby, RolaOsobyTla>> = { prezes: "prezes", dziennikarz: "dziennikarz", kibic: "kibic", steward: "steward", policjant: "policjant", inna: "rodzina", sztab: "dzialacz", trener: "dzialacz" };
-/** Portret osoby spoza drużyny bez stroju klubu: kolor góry (koszula, marynarka, kamizelka, mundur) i kołnierza wg roli. */
-export function portretOsoby(rola: RolaOsoby | undefined, seed: string): { jersey: string; dodatek: string; wzor: "jednolity" | "rekaw" } | null {
-  const r = rola ? ROLA_PORTRETU[rola] : undefined; if (!r) return null;
+const ROLA_PORTRETU: Partial<Record<RolaOsoby, RolaOsobyTla>> = { prezes: "prezes", dziennikarz: "dziennikarz", kibic: "kibic", steward: "steward", policjant: "policjant", inna: "rodzina", sztab: "dzialacz", trener: "dzialacz", sedzia: "dyrektor" };
+/** Portret osoby spoza drużyny bez stroju klubu: kolor góry (koszula, marynarka, kamizelka, mundur) i kołnierza wg roli.
+ *  `ubior` (2.1.13) — rola ubioru podana wprost (agent: garnitur, skaut: kurtka z notesem, rodzina…), gdy rola twarzy jej nie wyznacza. */
+export function portretOsoby(rola: RolaOsoby | undefined, seed: string, ubior?: RolaOsobyTla): { jersey: string; dodatek: string; wzor: "jednolity" | "rekaw"; rola: RolaOsobyTla; garnitur: boolean } | null {
+  const r = ubior ?? (rola ? ROLA_PORTRETU[rola] : undefined); if (!r) return null;
   const u = ubiorOsoby(r, seed, { wnetrze: true });
-  return { jersey: u.koszulka, dodatek: u.dodatek, wzor: u.wzor };
+  return { jersey: u.koszulka, dodatek: u.dodatek, wzor: u.wzor, rola: r, garnitur: !!u.garnitur };
 }
+
+/** 2.1.13: JEDNO mapowanie roli rozmówcy na portret — twarz (rola DNA) i ubiór roli. „sztabKlubu” / „prezesKlubu” — odzież sztabu
+ *  i garnitur prezesa klubu (strojSztabu, ten sam co na ławce i w gabinecie), „druzyna” — strój drużyny (zawodnik), pozostałe —
+ *  ubiór osoby z tego modułu (agent w garniturze, skaut w kurtce z notesem, dziennikarz z mikrofonem, kibic w barwach…). */
+export const PORTRET_ROZMOWCY: Record<RolaRozmowcy, { twarz: RolaOsoby; ubior: RolaOsobyTla | "sztabKlubu" | "prezesKlubu" | "druzyna" }> = {
+  zawodnik: { twarz: "zawodnik", ubior: "druzyna" },
+  asystent: { twarz: "sztab", ubior: "sztabKlubu" }, bramkarzy: { twarz: "sztab", ubior: "sztabKlubu" }, fizjo: { twarz: "sztab", ubior: "sztabKlubu" },
+  kondycja: { twarz: "sztab", ubior: "sztabKlubu" }, analityk: { twarz: "sztab", ubior: "sztabKlubu" }, lekarz: { twarz: "sztab", ubior: "sztabKlubu" }, kierownik: { twarz: "sztab", ubior: "sztabKlubu" },
+  skaut: { twarz: "inna", ubior: "skaut" }, prezes: { twarz: "prezes", ubior: "prezesKlubu" }, agent: { twarz: "inna", ubior: "agent" },
+  dziennikarz: { twarz: "dziennikarz", ubior: "dziennikarz" }, kibic: { twarz: "kibic", ubior: "kibic" }, sedzia: { twarz: "sedzia", ubior: "dyrektor" }, rywalTrener: { twarz: "trener", ubior: "dzialacz" },
+};

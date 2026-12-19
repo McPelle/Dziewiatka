@@ -1,5 +1,5 @@
 import { kluczWygladu } from "../engine/wygladOsoby"; // 2.0.0: edytor wyglądu w kluczu pamięci
-import { portretOsoby } from "./ubiorOsob";
+import { portretOsoby, type RolaOsobyTla } from "./ubiorOsob";
 import { kluczHistorii } from "../engine/generatorStarzenia";
 import { useEffect, useState } from "react";
 import { Image, Platform, View } from "react-native";
@@ -120,20 +120,21 @@ function useWizerunekPortretu(zdjecie: string | undefined, dna: number | undefin
   return obrazPortretu(zdjecie, dna, R);
 }
 
-export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey, kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb, kolnierz, plec, wektor, realna }: {
+export function Twarz({ seed, rozmiar = 48, zdjecie, cechy, jersey, kraj, wiek, dodatek, wzor, dna, rola, nastroj, bezRamki, sponsor, herb, kolnierz, plec, wektor, realna, ubior }: {
   seed: string;
   /** prawdziwa osoba z danych gry (z.realny, trenerReal) — tylko wtedy cechy wyglądu z data/cechyRealnych (nie po samym imieniu) */ realna?: boolean; rozmiar?: number; zdjecie?: string; cechy?: TwarzCechy; jersey?: string; kraj?: string; wiek?: number; dodatek?: string; wzor?: string;
   /** portret 3D: sponsor na piersi koszulki i herb klubu (uri) */ sponsor?: string; herb?: string | null;
   /** portret 3D: kołnierz kompletu (Kit.kolnierz — kod generatora kołnierzy #1155) */ kolnierz?: string;
   /** DNA wyglądu (engine/dna.ts) — klucz unikalności twarzy; brak → z napisu seed */
   dna?: number; rola?: RolaOsoby; /** −1..1 — mina na portrecie */ nastroj?: number;
+  /** 2.1.13: rola ubioru na portrecie (ui/ubiorOsob — agent: garnitur, skaut, rodzina…), gdy rola twarzy jej nie wyznacza */ ubior?: RolaOsobyTla;
   /** płeć z danych osoby (np. sztab: c.plec) — brak = z imienia w seed (gdy seed to techniczne id, kobieta dostałaby męską twarz) */ plec?: "M" | "K";
   /** sama postać (głowa z szyją) na przezroczystym tle — bez medalionu i koszulki (np. zdjęcie drużyny) */ bezRamki?: boolean;
   /** wymuś twarz wektorową 2D (zapas bez WebGL) — studio grafiki i testy spójności 2D ↔ 3D */ wektor?: boolean;
 }) {
   // 2.1.12: osoba spoza drużyny bez podanego stroju (agent, dziennikarz, rodzina, prezes, kibic…) — ubiór roli z jednego źródła
   // (ui/ubiorOsob), nie zielona koszulka piłkarska; zawodnik bez stroju — jak dotąd domyślny komplet
-  if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) { const po = portretOsoby(rola, seed); jersey = po?.jersey ?? "#1f7a43"; if (po && !dodatek) { dodatek = po.dodatek; wzor = wzor ?? po.wzor; } }
+  if (typeof jersey !== "string" || !/^#[0-9a-fA-F]{6}$/.test(jersey)) { const po = portretOsoby(rola, seed, ubior); jersey = po?.jersey ?? "#1f7a43"; if (po && !dodatek) { dodatek = po.dodatek; wzor = wzor ?? po.wzor; } }
   // portret 3D także dla twarzy z kreatora (cechy.wektor): kreator przekazuje karnację, kolor włosów, fryzurę i zarost
   const foto = useWizerunekPortretu(zdjecie, dna, rozmiar);
   zdjecie = foto?.uri;

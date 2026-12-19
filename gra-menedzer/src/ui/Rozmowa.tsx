@@ -13,13 +13,20 @@ import type { StanGry, Zawodnik } from "../engine/types";
 import { jezykiTrenera, jezykZawodnika, NAZWA_JEZYKA, NAZWA_POZIOMU, PO_JEZYKU, polski, poziom, tlumaczDla } from "../engine/jezyki";
 import { infoEmocji, kartaRozmowcy, odpowiedzWRozmowie, przerwijRozmowe, rozmowcaAgent, rozmowcaZawodnik, rozpocznijRozmowe, tematyDostepne, type Kwestia, type Rozmowca, type Sesja } from "../engine/generatorRozmow";
 import { Twarz, TwarzSztabu, TwarzZawodnika } from "./Twarz";
+import { PORTRET_ROZMOWCY } from "./ubiorOsob"; // 2.1.13: portret rozmówcy w stroju swojej roli
 import { K, st, web } from "./styl";
 import { M, akcentA } from "./motyw";
 import { TekstZIkona } from "./Ikona";
 import { DOTYK, TYP } from "./ds/tokeny";
 import { PrzyciskZamknij } from "./ds/zamknij";
 
-const ROLA_TWARZY: Record<string, "zawodnik" | "sztab" | "prezes" | "dziennikarz" | "inna"> = { zawodnik: "zawodnik", prezes: "prezes", dziennikarz: "dziennikarz", agent: "inna" };
+/** 2.1.13: portret rozmówcy — twarz i ubiór roli z jednego mapowania (ui/ubiorOsob: PORTRET_ROZMOWCY): agent w garniturze, sztab
+ *  i prezes w odzieży klubu (TwarzSztabu — ta sama co w gabinecie i na ławce), skaut, dziennikarz, kibic, sędzia — w stroju swojej roli. */
+function PortretRozmowcy({ s, r, rozmiar, nastroj }: { s: StanGry; r: Rozmowca; rozmiar: number; nastroj?: number }) {
+  const p = PORTRET_ROZMOWCY[r.rola] ?? PORTRET_ROZMOWCY.asystent;
+  if (p.ubior === "sztabKlubu" || p.ubior === "prezesKlubu") return <TwarzSztabu s={s} klubId={s.mojKlub} osobaId={r.klucz} seed={r.klucz} rozmiar={rozmiar} dna={r.dna} rola={p.ubior === "prezesKlubu" ? "prezes" : "sztab"} nastroj={nastroj} />;
+  return <Twarz seed={r.klucz} rozmiar={rozmiar} dna={r.dna} rola={p.twarz} ubior={p.ubior === "druzyna" ? undefined : p.ubior} nastroj={nastroj} />;
+}
 const NAZWA_ROLI: Record<string, string> = { zawodnik: "zawodnik", asystent: "asystent trenera", bramkarzy: "trener bramkarzy", fizjo: "fizjoterapeuta", kondycja: "trener przygotowania", skaut: "skaut", analityk: "analityk", lekarz: "lekarz klubowy", kierownik: "kierownik drużyny", prezes: "prezes", agent: "agent", dziennikarz: "dziennikarz" };
 
 export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s: StanGry; z?: Zawodnik; rozmowca?: Rozmowca; cel?: Record<string, string>; widoczny: boolean; onClose: () => void; odswiez: () => void }) {
@@ -88,7 +95,7 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
     return (
       <View style={[st.wiersz, { gap: 8, marginTop: 8, flexDirection: trenera ? "row-reverse" : "row" }]}>
         {trenera ? <TwarzSztabu s={s} klubId={s.mojKlub} osobaId="trener-moj" seed={s.trenerSeed ?? s.trener} wiek={wiekTreneraGracza(s)} rozmiar={32} zdjecie={s.trenerZdjecie} rola="trener" dna={dnaTreneraGracza(s)} />
-          : zz ? <TwarzZawodnika s={s} z={zz} rozmiar={32} /> : <Twarz seed={r.klucz} rozmiar={32} dna={r.dna} rola={ROLA_TWARZY[r.rola] ?? "sztab"} nastroj={e.walencja} />}
+          : zz ? <TwarzZawodnika s={s} z={zz} rozmiar={32} /> : <PortretRozmowcy s={s} r={r} rozmiar={32} nastroj={e.walencja} />}
         <View style={{ flex: 1, backgroundColor: trenera ? K.karta2 : "rgba(90,169,255,0.14)", borderRadius: 14, padding: 10, maxWidth: "85%", borderWidth: 1, borderColor: trenera ? akcentA(0.25) : "rgba(90,169,255,0.35)", ...(trenera ? { borderTopRightRadius: 4 } : { borderTopLeftRadius: 4 }), ...web({ backgroundImage: trenera ? "linear-gradient(180deg, #23344c 0%, #17263a 100%)" : "linear-gradient(180deg, rgba(90,169,255,0.28) 0%, rgba(40,80,140,0.22) 100%)", boxShadow: "0 3px 0 rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)" }) }}>
           {k.gest ? <Text style={[st.maly, { fontStyle: "italic", marginBottom: 3 }]}>({k.gest})</Text> : null}
           <Text style={st.tekst}>{k.tekst}</Text>
@@ -107,7 +114,7 @@ export function Rozmowa({ s, z, rozmowca, cel, widoczny, onClose, odswiez }: { s
           <ScrollView contentContainerStyle={{ padding: 18 }}>
             {trzyD && zz && <View style={{ marginBottom: 12 }}><Rozmowa3D trenerDna={dnaTreneraGracza(s)} klub={(zz.klubId ? s.kluby[zz.klubId] : undefined) ?? s.kluby[s.mojKlub]} z={zz} emocja={emocja} mowi={mowi} trofea={0} mina={ost ? infoOst.mina : undefined} /></View>}
             <View style={[st.wiersz, { gap: 12 }]}>
-              {zz ? <TwarzZawodnika s={s} z={zz} rozmiar={44} /> : <Twarz seed={r.klucz} rozmiar={44} dna={r.dna} rola={ROLA_TWARZY[r.rola] ?? "sztab"} nastroj={emocja} />}
+              {zz ? <TwarzZawodnika s={s} z={zz} rozmiar={44} /> : <PortretRozmowcy s={s} r={r} rozmiar={44} nastroj={emocja} />}
               <View style={{ flex: 1 }}>
                 {/* nagłówek jak NaglowekArkusza (ds): nadtytuł wersalikami w akcencie, nazwisko TYP.h2 */}
                 <Text numberOfLines={1} style={[TYP.etykieta, { color: M.akcent, letterSpacing: 2 }]}>Rozmowa</Text>
