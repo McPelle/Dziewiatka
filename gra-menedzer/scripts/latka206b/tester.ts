@@ -168,6 +168,7 @@ let sz: StanGry;
   for (let d = 0; d < DNI; d++) {
     try {
       const r = cisza(() => dalejDzienZawodnika(s)) as unknown as { wpisy?: string[] } | undefined;
+      { const zz = mojZawodnik(s); if (zz.uraz || zz.kontuzja) { delete zz.uraz; zz.kontuzja = 0; } } // sekcja sprawdza grę w hali, nie urazy — losowe zerwanie więzadeł (8 mies.) nie może wyłączyć całego sezonu
       const fo = odczytFP(s)?.osoby[z.id];
       if (fo?.oferty.length && !Object.keys(fo.udzial).length) { const t = przyjmijOferteFP(s, z.id, fo.oferty[0].id); if (/Dołączasz/.test(t)) przyjete++; }
       const wp = (r?.wpisy ?? (s.raportyDni?.[0]?.wpisy ?? [])) as string[]; void wp;
