@@ -581,6 +581,9 @@ function teksturaOpaskiKapitana(o: OpaskaKapitana3D): THREE.Texture | null {
   for (const [y0, y1] of [[0, 14], [128, 114]] as const) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "rgba(0,0,0,0.28)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, Math.min(y0, y1), 1024, 14); }
   // zakładka z rzepem z tyłu ramienia (ten sam kolor): cień pod krawędzią zakładki
   { const x0 = 560, gr = g.createLinearGradient(x0, 0, x0 + 18, 0); gr.addColorStop(0, "rgba(0,0,0,0.35)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x0, 0, 18, 128); }
+  // rzep (jak w pierwszej wersji, życzenie gracza): ciemniejsza łata na zakładce z przeszyciem dookoła
+  const ciemna = jas(o.kolor) < 0.25; // na ciemnej opasce rzep jaśniejszy (włochata faktura łapie światło)
+  g.fillStyle = ciemna ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.22)"; g.fillRect(476, 8, 84, 112); g.strokeStyle = ciemna ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.42)"; g.lineWidth = 2; g.setLineDash([6, 5]); g.strokeRect(482, 14, 72, 100); g.setLineDash([]);
   // „C” — zewnątrz ramienia (u = 0) i z przodu (u ≈ 0,16), bez lustra
   if (o.napis) { g.fillStyle = o.kolorNapisu ?? (jas(o.kolor) > 0.6 ? "#111111" : "#ffffff"); g.font = "900 86px 'Arial Black', Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     for (const u of [0.17, 1.17]) { g.save(); g.translate(u * 1024, 64); g.scale(1, -1); g.fillText(o.napis, 0, 0); g.restore(); } }
