@@ -5,7 +5,7 @@ import { Pressable, Text, View } from "react-native";
 import { KartaWyboru, Przelacznik, TytulSekcji, KOL, ODST, PROM, TYP, WEB, CIEN, GRAD } from "../ds";
 import { Ikona } from "../Ikona";
 import { useUklad } from "../ds/responsywnosc";
-import { OPISY, PARAMETRY, POZIOMY, nazwaPoziomu, poziomTrudnosci, rangaPoziomu, tabelaRoznic, type PoziomTrudnosci } from "../../engine/trudnosc/poziomy";
+import { OPISY, opisPoziomu, PARAMETRY, POZIOMY, nazwaPoziomu, poziomTrudnosci, rangaPoziomu, tabelaRoznic, type PoziomTrudnosci } from "../../engine/trudnosc/poziomy";
 import { nizszePoziomy, obnizPoziom, stanTrudnosci, jedenZapisAktywny } from "../../engine/trudnosc/stan";
 import type { StanGry } from "../../engine/types";
 import { potwierdz } from "../okna";
@@ -67,13 +67,13 @@ export function TabelaRoznic({ wybrany }: { wybrany?: PoziomTrudnosci }) {
 export function WyborTrudnosci({ wybrany, onWybierz, jedenZapis = false, onJedenZapis, kariera = "menedzer" }: { wybrany: PoziomTrudnosci; onWybierz: (p: PoziomTrudnosci) => void; jedenZapis?: boolean; onJedenZapis?: (v: boolean) => void; kariera?: "menedzer" | "zawodnik" }) {
   const [tabela, setTabela] = useState(false);
   const u = useUklad();
-  const o = OPISY[wybrany];
+  const o = opisPoziomu(wybrany, kariera); // 2.1.12: opis dla kariery (zawodnik — bez „zarządu z klasy B”)
   return (
     <View>
       <TytulSekcji tytul="Poziom trudności" licznik={POZIOMY.length} styl={{ marginTop: ODST.xl }} />
       {POZIOMY.map((p, i) => (
-        <KartaWyboru key={p} ikona={OPISY[p].ikona} tytul={OPISY[p].nazwa} podtytul={OPISY[p].krotko} zaznaczona={p === wybrany} indeks={i} onPress={() => onWybierz(p)}
-          etykieta={`Poziom ${OPISY[p].nazwa}: ${OPISY[p].krotko}`} akcja={p === wybrany ? "Wybrany" : undefined}
+        <KartaWyboru key={p} ikona={OPISY[p].ikona} tytul={OPISY[p].nazwa} podtytul={opisPoziomu(p, kariera).krotko} zaznaczona={p === wybrany} indeks={i} onPress={() => onWybierz(p)}
+          etykieta={`Poziom ${OPISY[p].nazwa}: ${opisPoziomu(p, kariera).krotko}`} akcja={p === wybrany ? "Wybrany" : undefined}
           dodatekPodTekstem dodatek={<View style={u.typ === "telefon" ? { flexDirection: "row", alignItems: "center", gap: 8 } : { alignItems: "flex-end", gap: 2 }}><Gwiazdki ile={OPISY[p].gwiazdki} kolor={OPISY[p].kolor} /><Text style={[TYP.mikro, { fontSize: 10, color: KOL.tekst3 }]}>{OPISY[p].dla}</Text></View>} />
       ))}
       <View style={{ marginHorizontal: ODST.m, marginTop: ODST.s, padding: ODST.m, borderRadius: PROM.l, borderWidth: 1, borderColor: o.kolor, backgroundColor: KOL.pow1, ...web({ backgroundImage: GRAD.karta }) }}>
@@ -108,7 +108,7 @@ export function WyborTrudnosci({ wybrany, onWybierz, jedenZapis = false, onJeden
 /** Panel w Więcej: obecny poziom, obniżenie (tylko w dół), historia zmian. */
 export function PanelTrudnosci({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
   const [tabela, setTabela] = useState(false);
-  const p = poziomTrudnosci(s), o = OPISY[p];
+  const p = poziomTrudnosci(s), o = opisPoziomu(p, s.karieraZawodnika ? "zawodnik" : "menedzer");
   const st = stanTrudnosci(s);
   const nizsze = nizszePoziomy(s);
   const obniz = (na: PoziomTrudnosci) => potwierdz(`Obniżyć poziom z „${o.nazwa}” na „${OPISY[na].nazwa}”? Powrót na trudniejszy poziom nie będzie możliwy, a zmiana trafi do historii kariery${jedenZapisAktywny(s) ? " (tryb „jeden zapis” zostanie wyłączony)" : ""}.`, () => { obnizPoziom(s, na); odswiez(); }, "Obniż");

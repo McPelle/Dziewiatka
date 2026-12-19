@@ -24,8 +24,16 @@ function nazwaLigi(s: StanGry, kat: KatJun, poziom: number): string {
   const reg = zpnGracza(s).przymiotnik;
   const katNaz = kat === "U19" ? "Juniorów Starszych A1" : "Juniorów Młodszych B1";
   if (poziom <= 5) return `${reg} Liga ${katNaz}`;        // liga wojewódzka
-  const szczebel = poziom <= 6 ? "I" : poziom <= 7 ? "II" : "III";
+  // 2.1.12: każdy szczebel ma własną nazwę (wcześniej poziomy 8 i 9 były obie „III Liga Okręgowa” — dwa takie same chipy w Meczach)
+  const szczebel = ["I", "II", "III", "IV", "V", "VI", "VII"][Math.min(6, Math.max(0, poziom - 6))];
   return `${reg} ${szczebel} Liga Okręgowa ${katNaz}`;    // niższe szczeble (klasa okręgowa/A/B)
+}
+/** 2.1.12: kto prowadzi rozgrywki ligi juniorów (podpis tabeli zgodny z nagłówkiem): CLJ — PZPN, liga makroregionalna — wojewódzkie
+ *  ZPN makroregionu z upoważnienia PZPN, ligi wojewódzkie i okręgowe — wojewódzki ZPN gracza. */
+export function organizatorLigiJun(s: StanGry, liga: { nazwa: string; poziom: number }): string {
+  if (/^Centralna Liga Juniorów/.test(liga.nazwa) || liga.poziom <= 2) return "Centralną Ligę Juniorów prowadzi PZPN";
+  if (/^Makroregionalna/.test(liga.nazwa) || liga.poziom <= 4) return "Ligę makroregionalną prowadzą wojewódzkie ZPN-y makroregionu (z upoważnienia PZPN)";
+  return `Rozgrywki prowadzi ${zpnGracza(s).mian}`;
 }
 function nazwaPucharu(s: StanGry, kat: KatJun): string {
   return `Puchar ${zpnGracza(s).dop} Juniorów ${kat === "U19" ? "U-19" : "U-17"}`;
@@ -243,6 +251,13 @@ function rundaPucharuJun(s: StanGry, puchar: PucharJun, live?: StanGry["meczLive
 }
 
 // —— Pomoce dla UI ——
+/** 2.1.12: liga drużyny gracza — seniorzy klubu albo (kariera zawodnika w akademii) jego liga juniorów. Jedno źródło dla mapy
+ *  („Twoja liga”), tabel i filtrów w obu karierach. */
+export function ligaDruzynyGracza(s: StanGry): { nazwa: string; kluby: string[] } | undefined {
+  const d = s.karieraZawodnika?.druzyna;
+  if (d === "U17" || d === "U19") { const lj = mojaLigaJun(s, d); if (lj) return lj; }
+  return s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
+}
 export function mojaLigaJun(s: StanGry, kat: KatJun): LigaJun | undefined {
   const p = s.kluby[s.mojKlub]?.juniorPoziom ?? s.kluby[s.mojKlub]?.poziom;
   return s.juniorRozgrywki?.ligi.find((l) => l.kat === kat && l.kluby.includes(s.mojKlub)) ?? s.juniorRozgrywki?.ligi.find((l) => l.kat === kat && l.poziom === p);

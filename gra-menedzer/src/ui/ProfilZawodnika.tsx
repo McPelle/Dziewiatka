@@ -1,4 +1,5 @@
 import { NagrodyZawodnika } from "./Trofea";
+import { numerNaKoszulce } from "../engine/karieraZawodnika/wspolne"; // 2.1.12: numer juniora kariery
 import { KartaZapisow } from "./umowa/ZapisyUmowy";
 import { bilansSezonu } from "../engine/sezonZawodnika";
 import { ZycieIHala } from "./smaczki/PanelZycia"; // 2.0.6: „Życie” (A+B) i „Hala i plaża” — te same panele co w karierze zawodnika
@@ -288,7 +289,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
               <View style={[{ padding: 12, borderRadius: 18, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", overflow: "hidden" },
                 web({ backgroundImage: `linear-gradient(135deg, ${(z.klubId && s.kluby[z.klubId] ? barwyKlubu(s.kluby[z.klubId].nazwa)[0] : "#1f7a43")}88 0%, rgba(0,0,0,0) 55%), ${G.karta}`, boxShadow: "0 14px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.15)" })]}>
                 {/* numer na koszulce jako znak wodny karty i pasek koloru pozycji (jak karta zawodnika w grafice TV) */}
-                {z.numer ? <View pointerEvents="none" style={{ position: "absolute", right: 10, bottom: -18 }}><Text style={{ fontSize: 120, fontWeight: "900", fontStyle: "italic", color: "rgba(255,255,255,0.05)", fontFamily: CZCIONKA }}>{z.numer}</Text></View> : null}
+                {numerNaKoszulce(s, z) ? <View pointerEvents="none" style={{ position: "absolute", right: 10, bottom: -18 }}><Text style={{ fontSize: 120, fontWeight: "900", fontStyle: "italic", color: "rgba(255,255,255,0.05)", fontFamily: CZCIONKA }}>{numerNaKoszulce(s, z)}</Text></View> : null}
                 <View pointerEvents="none" style={{ position: "absolute", left: 18, right: 18, top: 0, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, backgroundColor: KOLOR_POZ[z.poz] ?? M.akcent, opacity: 0.9 }} />
                 <View style={[st.wiersz, { justifyContent: "space-between", alignItems: "flex-start", gap: 10 }]}>
                 <View style={{ alignItems: "center" }}>
@@ -315,7 +316,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 </View>
                 <View style={{ marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: K.linia }}>
                   <Text style={[st.maly, { marginTop: 0 }]}>
-                    {z.numer ? <Text style={{ color: K.tekst, fontWeight: "900" }}>#{z.numer} · </Text> : null}ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}) · noga {NOGA_NAZWA[z.noga]}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
+                    {numerNaKoszulce(s, z) ? <Text style={{ color: K.tekst, fontWeight: "900" }}>#{numerNaKoszulce(s, z)} · </Text> : null}ur. <Text style={{ fontWeight: "700", color: K.tekst }}>{dataUrodzenia(z, s.sezon)}</Text> ({odm(z.wiek, "rok", "lata", "lat")}) · noga {NOGA_NAZWA[z.noga]}{z.realny && z.wartoscReal ? ` · realna wycena (start gry): ${z.wartoscReal >= 1e6 ? liczba(z.wartoscReal / 1e6, 3) + " mln €" : Math.round(z.wartoscReal / 1e3) + " tys. €"}` : ""}
                   </Text>
                   {(() => { // budowa ciała (engine/budowa.ts): wzrost, waga, BMI, typ sylwetki — prawdziwe dane albo DNA
                     const b = budowaZawodnika(z, z.klubId ? s.kluby[z.klubId]?.poziom : undefined);

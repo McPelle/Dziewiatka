@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { Artykul } from "../engine/zywySwiat";
+import { druzynaPrasy, prasaDruzyny, socialDruzyny, type Artykul } from "../engine/zywySwiat";
 import type { StanGry } from "../engine/types";
 import { felietonTygodnia, zapowiedzMeczu } from "../engine/generatorZywegoSwiata/prasa";
 import { coDzisWaznePodsumowanie } from "../engine/generatorZywegoSwiata/dzisiaj";
@@ -30,9 +30,11 @@ function ArtykulWiersz({ a, pierwszy }: { a: Artykul; pierwszy: boolean }) {
 
 /** Lokalna prasa (zapowiedź, felieton, relacje) i media społecznościowe kibiców. */
 export function PrasaKibice({ s }: { s: StanGry }) {
-  const prasa = s.prasa ?? [], social = s.social ?? [];
+  // 2.1.12: prasa i kibice o drużynie gracza — kariera zawodnika w akademii widzi swoją drużynę juniorów, nie seniorów
+  const prasa = prasaDruzyny(s), social = socialDruzyny(s), junior = !!druzynaPrasy(s);
   const biezace = useMemo(() => {
     const out: Artykul[] = [];
+    if (junior) return out; // zapowiedź i felieton dotyczą seniorów klubu
     try {
       const k = s.kluby[s.mojKlub]; const lg = s.ligi[(k?.poziom ?? 1) - 1];
       const para = lg?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
@@ -42,7 +44,7 @@ export function PrasaKibice({ s }: { s: StanGry }) {
       const f = felietonTygodnia(s); if (f) out.push(f);
     } catch { /* prasa milczy */ }
     return out;
-  }, [s, s.sezon, s.kolejka, s.dzien]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s, s.sezon, s.kolejka, s.dzien, junior]); // eslint-disable-line react-hooks/exhaustive-deps
   const lista = [...biezace, ...prasa.slice(0, 6)];
   return (
     <View style={[st.karta, { marginTop: 10 }]}>

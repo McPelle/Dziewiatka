@@ -22,7 +22,8 @@ export function TerminarzLigi({ s, otworz, juniorzy }: { s: StanGry; otworz: (m:
     ...(juniorzy ? (s.juniorRozgrywki?.ligi ?? []).filter((l) => l.kat === juniorzy).sort((a, b) => Number(b.kluby.includes(s.mojKlub)) - Number(a.kluby.includes(s.mojKlub)) || a.poziom - b.poziom)
       .map((l) => ({ nazwa: l.nazwa, poziom: l.poziom, kluby: l.kluby, terminarz: l.terminarz, wyniki: l.wyniki, jun: true })) : []),
     ...s.ligi.map((l, i) => ({ nazwa: l.nazwa, poziom: l.poziom ?? i + 1, kluby: l.kluby, terminarz: l.terminarz, wyniki: l.wyniki, liga: l })),
-  ];
+  ].filter((l, i, a) => a.findIndex((x) => x.terminarz === l.terminarz) === i) // 2.1.12: ta sama liga tylko raz
+    .map((l, i, a) => a.some((x, j) => j < i && x.nazwa === l.nazwa) ? { ...l, nazwa: `${l.nazwa} (szczebel ${l.poziom})` } : l); // zapisy sprzed 2.1.12: dwie ligi o tej samej nazwie — rozróżnione
   const biez = (l: LigaPaska) => l.jun ? l.wyniki.filter((k) => k && k.length).length : s.kolejka;
   const [li, setLi] = useState(() => Math.max(0, juniorzy && lista[0]?.jun ? 0 : lista.findIndex((l) => l.liga === moja)));
   const liga = lista[li] ?? lista[0];

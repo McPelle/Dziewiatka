@@ -104,7 +104,7 @@ export function KontraktZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => v
         <KartaZapisow s={s} z={z} gracz odswiez={odswiez} Wiersz={WierszZapisu} />
         {z.macierzysty ? <WierszDanych etyk="Wypożyczenie" wart={`z klubu ${s.kluby[z.macierzysty]?.nazwa ?? ""} do końca sezonu`} /> : null}
         {z.prosiOTransfer ? <Text style={[st.maly, { marginTop: 4 }]}>Klub zgodził się na Twoje odejście — czekasz na oferty.</Text> : null}
-        <Text style={[st.maly, { marginTop: 6 }]}>O nowy kontrakt albo zgodę na transfer poprosisz trenera i zarząd w zakładce Szatnia.</Text>
+        <Text style={[st.maly, { marginTop: 6 }]}>O nowy kontrakt albo zgodę na transfer poprosisz trenera i zarząd w dziale Szatnia (Więcej → Szatnia).</Text>
       </Sekcja>
       <Sekcja tytul="Portfel" ikona="💰">
         <WierszDanych pierwszy etyk="Saldo" wart={zl(p.saldo)} />

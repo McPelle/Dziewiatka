@@ -115,7 +115,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
   const klub: Klub | null = swiat && klubId ? swiat.kluby[klubId] ?? null : null;
   const wiek = swiat ? wiekZDaty(dataUr, swiat.sezon) : null;
   // wygląd: wspólny kreator wyglądu (ui/zawodnik/KreatorWygladu — ten sam co w kreatorze zawodnika menedżera)
-  const kw = useKreatorWygladu({ swiat, ziarno: `${imie}|${nazwisko}|${dataUr}`, wzrost, aktywny: krok >= K_TWARZ });
+  const kw = useKreatorWygladu({ swiat, ziarno: `${imie}|${nazwisko}|${dataUr}`, wzrost, wiek: wiek ?? 17, aktywny: krok >= K_TWARZ });
   const dnaW = kw.dnaW, dna = kw.dna;
   const zmianyWygladu = kw.zmiany;
   const dane: DaneKreatora | null = typ && klubId ? {
@@ -264,7 +264,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
       <TytulSekcji tytul="Wygląd od głowy do stóp" />
       <Text style={[st.maly, { marginHorizontal: ODST.l, marginTop: 4 }]}>Twarz z DNA to punkt startowy — zmień, co chcesz. Wygląd zapisze się z zawodnikiem i będzie się starzał z każdym sezonem.</Text>
       <EdytorWygladuKreatora k={kw} imie={imie} nazwisko={nazwisko} pozS={pozS} wiek={wiek ?? 17} wzrost={wzrost} setWzrost={setWzrost} wzrostMin={WZROST_MIN} wzrostMax={WZROST_MAX}
-        klub={klub} jersey={barwy?.akcent ?? "#1f7a43"} zakladka={zakladkaWygladu} napis={napis} setNapis={setNapis} />
+        klub={klub} jersey={barwy?.akcent ?? "#1f7a43"} zakladka={zakladkaWygladu} napis={napis} setNapis={setNapis} swiat={swiat} numer={Number(numer) || undefined} />
       <TytulSekcji tytul="Podsumowanie" />
       <View style={st.karta}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>

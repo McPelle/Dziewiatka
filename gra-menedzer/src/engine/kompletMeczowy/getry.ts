@@ -239,3 +239,14 @@ export function nogiZawodnika(o: { id: string; dna?: number; wiek?: number; wzro
 }
 
 export const NAZWA_WARIANTU_GETROW: Record<WariantGetrow, string> = { zrolowane: "getry zrolowane w dół", doKolana: "getry do kolana", nadKolano: "getry naciągnięte nad kolano" };
+
+/** 2.1.12: opis getrów i skarpet w profilu (Sprzęt) — najpierw wysokość getra z wyboru gracza (kreator, zakładka „Sprzęt”) albo
+ *  z nawyku, potem styl skarpet. Wcześniej opis znał tylko styl („getry cięte nad kostką…”) i pomijał wybór „nad kolano”. */
+export function opisGetrowISkarpet(o: { id: string; dna?: number; wiek?: number; bramkarz?: boolean; poziom?: number }): string {
+  const g = wariantGetrow(o.id, o.dna, { temp: 15 }, !!o.bramkarz, o.wiek);
+  const wybor = !!wyborSprzetu(o.dna).getry;
+  const ns = nawykSkarpet({ id: o.id, dna: o.dna, wiek: o.wiek }, !!o.bramkarz), scisle = przepisKoloruSkarpet({ poziom: o.poziom ?? 8 });
+  const wys = `${NAZWA_WARIANTU_GETROW[g.wariant]}${wybor ? " (Twój wybór)" : ""}`;
+  return ns.styl === "klasyczne" ? `${wys}, klasyczne ze stopą`
+    : `${wys}, przycięte nad kostką, pod nimi skarpety antypoślizgowe ${ns.ulubiony === "biale" ? "białe" : ns.ulubiony === "czarne" ? "czarne" : "w kolorze getrów"}${scisle && ns.ulubiony !== "wKolorGetra" ? " (w lidze: w kolorze getrów albo pod taśmą)" : ""}`;
+}

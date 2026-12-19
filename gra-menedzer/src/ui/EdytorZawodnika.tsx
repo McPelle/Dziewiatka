@@ -274,7 +274,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
               {zak === "wyglad" && tryb === "kreator" && (<>
                 <WyborTwarzy k={kw} wiek={liczba(wiek, 15, 45, 22)} jersey={kitP.baza} obecna={nowy ? undefined : z?.dna} />
                 <EdytorWygladuKreatora k={kw} imie={imie} nazwisko={nazwisko} pozS={pozS} wiek={liczba(wiek, 15, 45, 22)} wzrost={Number(wzrost) || 180} setWzrost={(x) => setWzrost(String(x))}
-                  wzrostMin={150} wzrostMax={205} klub={klubP ?? null} jersey={kitP.baza} napis={napis} setNapis={setNapis} />
+                  wzrostMin={150} wzrostMax={205} klub={klubP ?? null} jersey={kitP.baza} napis={napis} setNapis={setNapis} swiat={s} numer={z?.numer || undefined} />
               </>)}
 
               {zak === "osobowosc" && (<View style={{ marginHorizontal: -12 }}>

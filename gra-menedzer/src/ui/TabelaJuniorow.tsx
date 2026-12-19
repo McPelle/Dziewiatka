@@ -2,7 +2,7 @@
 // jego drużyna wyróżniona (jak własny klub w tabeli seniorów) z dopiskiem „Ty”.
 import { Text, View } from "react-native";
 import type { LigaJun, StanGry } from "../engine/types";
-import { tabelaJun } from "../engine/ligaJuniorow";
+import { organizatorLigiJun, tabelaJun } from "../engine/ligaJuniorow";
 import { Herb } from "./Herb";
 import { TarczaJuniorow } from "./TarczaJuniorow";
 import { K, st, web } from "./styl";
@@ -13,7 +13,7 @@ export function TabelaJuniorow({ s, liga, zawodnik }: { s: StanGry; liga: LigaJu
   const moje = t.findIndex((w) => w.klubId === s.mojKlub);
   return (
     <View>
-      <View style={[st.karta, { flexDirection: "row", alignItems: "center", gap: 12 }]}>
+      <View style={[st.karta, { flexDirection: "row", alignItems: "center", gap: 12, overflow: "hidden", backgroundColor: K.karta }]}>
         <TarczaJuniorow nazwa={liga.nazwa} rozmiar={44} />
         <View style={{ flex: 1 }}>
           <Text style={st.maly}>Tabela · {t.length} drużyn · kolejka {rozegrane}/{liga.terminarz.length}</Text>
@@ -44,7 +44,7 @@ export function TabelaJuniorow({ s, liga, zawodnik }: { s: StanGry; liga: LigaJu
           );
         })}
       </View>
-      <Text style={[st.maly, { marginHorizontal: 12, marginTop: 6, fontSize: 12 }]}>Rozgrywki juniorów prowadzi wojewódzki związek; obok w pasku — ligi seniorów Twojego klubu i całej piramidy.</Text>
+      <Text style={[st.maly, { marginHorizontal: 12, marginTop: 6, fontSize: 12 }]}>{organizatorLigiJun(s, liga)}; obok w pasku — ligi seniorów Twojego klubu i całej piramidy.</Text>
     </View>
   );
 }

@@ -558,7 +558,7 @@ function PlanZajec({ s, odswiez, iso, etykieta }: { s: StanGry; odswiez: () => v
 /** Okres przygotowawczy: plan obozu, testów i sparingów drużyny — wspólne `SekcjeOkresu` na kopii stanu (decyduje trener i klub). */
 function SekcjeOkresuOdczyt({ s }: { s: StanGry }) {
   const kopia = useMemo(() => kopiaDoOdczytu(s), [s, s.licznikDni]); // eslint-disable-line react-hooks/exhaustive-deps -- nowa kopia po każdym dniu
-  return <SekcjeOkresu s={kopia} odswiez={() => {}} />;
+  return <SekcjeOkresu s={kopia} odswiez={() => {}} odczyt />; // 2.1.12: decyzje klubowe tylko do odczytu
 }
 
 // ——— „Mecze”: „Twoje mecze” jak w zakładce Mecze menedżera (ta sama lista, ten sam wiersz) + nota zawodnika; pod spodem

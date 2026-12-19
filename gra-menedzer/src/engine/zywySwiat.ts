@@ -10,8 +10,45 @@ import type { StanGry, Wynik } from "./types";
 import { zKlubem } from "./odmiana";
 import { czTer } from "./audyt2026/rodzaj";
 
-export interface Artykul { sezon: number; kolejka: number; gazeta: string; tytul: string; lead: string; ocena: number; gwiazda?: string; /** generator żywego świata: rodzaj, autor (dziennikarz z DNA), akapity */ rodzaj?: "relacja" | "zapowiedz" | "felieton"; autor?: string; tresc?: string[] }
-export interface Wpis { sezon: number; kolejka: number; autor: string; tekst: string; serca: number }
+export interface Artykul { sezon: number; kolejka: number; gazeta: string; tytul: string; lead: string; ocena: number; gwiazda?: string; /** generator żywego świata: rodzaj, autor (dziennikarz z DNA), akapity */ rodzaj?: "relacja" | "zapowiedz" | "felieton"; autor?: string; tresc?: string[];
+  /** 2.1.12: drużyna, której dotyczy tekst (brak = seniorzy klubu). Juniorzy ≠ seniorzy: kariera zawodnika w akademii widzi swoje. */
+  druzyna?: "U17" | "U19" }
+export interface Wpis { sezon: number; kolejka: number; autor: string; tekst: string; serca: number; druzyna?: "U17" | "U19" }
+
+/** 2.1.12: drużyna „moja” w prasie — seniorzy klubu albo (kariera zawodnika w akademii) jego drużyna juniorów. Jedno źródło
+ *  dla PrasaKibice w obu karierach. */
+export function druzynaPrasy(s: StanGry): "U17" | "U19" | undefined {
+  const d = s.karieraZawodnika?.druzyna; return d === "U17" || d === "U19" ? d : undefined;
+}
+/** Artykuły i wpisy kibiców o drużynie gracza (seniorzy albo juniorzy zawodnika — bez mieszania). */
+export function prasaDruzyny(s: StanGry): Artykul[] { const d = druzynaPrasy(s); return (s.prasa ?? []).filter((a) => a.druzyna === d); }
+export function socialDruzyny(s: StanGry): Wpis[] { const d = druzynaPrasy(s); return (s.social ?? []).filter((w) => w.druzyna === d); }
+
+/** 2.1.12: relacja i wpisy kibiców po meczu drużyny juniorów (liga/puchar juniorów) — spójne z wynikiem tego meczu. */
+export function poMeczuJuniorow(s: StanGry, m: { druzyna: "U17" | "U19"; kolejka: number; rozgrywki: string; rywal: string; dom: boolean; wynik: string; gole?: number; zawodnik?: string }) {
+  const moj = s.kluby[s.mojKlub]; if (!moj) return;
+  const [my, oni] = m.wynik.split(":").map(Number); if (!Number.isFinite(my) || !Number.isFinite(oni)) return;
+  const kat = m.druzyna === "U17" ? "U-17" : "U-19";
+  const druz = `${moj.nazwa} ${kat}`;
+  const para = m.dom ? `${druz} – ${m.rywal} ${my}:${oni}` : `${m.rywal} – ${druz} ${oni}:${my}`;
+  const roz = my - oni;
+  const tytul = roz >= 3 ? `Pewna wygrana juniorów ${moj.nazwa}: ${my}:${oni} ${zKlubem(m.rywal)}`
+    : roz > 0 ? `Juniorzy ${moj.nazwa} wygrywają ${zKlubem(m.rywal)} ${my}:${oni}`
+    : roz === 0 ? `Remis juniorów ${moj.nazwa} ${zKlubem(m.rywal)} ${my}:${oni}`
+    : roz <= -3 ? `Wysoka porażka juniorów ${moj.nazwa}: ${my}:${oni} ${zKlubem(m.rywal)}`
+    : `Juniorzy ${moj.nazwa} przegrywają ${zKlubem(m.rywal)} ${my}:${oni}`;
+  const gol = m.gole && m.zawodnik ? ` Gola${m.gole > 1 ? "e" : ""} dla ${moj.nazwa} ${m.gole > 1 ? "strzelał" : "strzelił"} m.in. ${m.zawodnik}.` : "";
+  const art: Artykul = { sezon: s.sezon, kolejka: m.kolejka - 1, gazeta: "serwis młodzieżowy", rodzaj: "relacja", druzyna: m.druzyna, tytul,
+    lead: `${m.rozgrywki}, ${m.kolejka}. kolejka: ${para}.${gol}`, ocena: Math.max(1, Math.min(10, 6 + roz)) };
+  s.prasa = [art, ...(s.prasa ?? [])].slice(0, 40);
+  const h = hasz(`jun:${s.sezon}:${m.kolejka}:${m.druzyna}`);
+  const AUT = ["rodzic_z_trybun", "akademia_fan", "trener_naborow", "kibic_od_juniora", "mlodziez_gora"];
+  const txt = roz > 0 ? ["Brawo chłopaki, tak trzymać! 👏", `${my}:${oni} — rośnie nam pokolenie.`, "Fajnie było popatrzeć, dobra gra w środku pola."]
+    : roz === 0 ? ["Remis, ale walczyli do końca.", `${my}:${oni} — trochę zabrakło pod bramką.`, "Punkt zawsze się liczy."]
+    : ["Głowy do góry, to dopiero początek sezonu.", `${my}:${oni}… trzeba wyciągnąć wnioski.`, "Szkoda, ale widać, że jest potencjał."];
+  const wpisy: Wpis[] = [0, 1].map((i) => ({ sezon: s.sezon, kolejka: m.kolejka - 1, autor: AUT[(h + i * 3) % AUT.length], tekst: txt[(h + i) % txt.length], serca: 3 + ((h >> (i + 2)) % 40), druzyna: m.druzyna }));
+  s.social = [...wpisy, ...(s.social ?? [])].slice(0, 60);
+}
 
 
 /** Godzina rozpoczęcia meczu wg szczebla, dnia, miesiąca (godzina urzędowa ZPN) i oświetlenia — generatorZywegoSwiata/godziny. */

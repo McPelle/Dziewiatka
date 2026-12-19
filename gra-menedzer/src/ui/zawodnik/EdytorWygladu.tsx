@@ -1,6 +1,9 @@
 // Edytor wyglądu zawodnika (2.0.0) — krok „Wygląd” kreatora: podgląd na żywo (portret 3D w wieku 18/25/32/38/44/50,
 // zbliżenie twarzy, sylwetka 3D w stroju klubu z obrotem), gotowe ustawienia (losuj, losuj twarz, losuj ciało, podobny do rodzica),
 // zakładki Głowa / Twarz / Włosy / Ciało / Detale / Sprzęt i opis wpływu budowy na grę. Wartości: wygladSchemat.ts → engine/wygladOsoby.
+import { KartaKolekcjonerska } from "../KartaKolekcjonerska"; // 2.1.12: Portret w kreatorze = karta z profilu
+import type { StanGry } from "../../engine/types";
+import { KAT_POZ as POZ_KAT } from "../../data/pozycje";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Pressable, Text, View, useWindowDimensions } from "react-native";
 import { ocenNapis, type NapisKoszulki } from "../../engine/napisKoszulki";
@@ -23,6 +26,8 @@ import { PrzyciskSkanera } from "../skaner/PrzyciskSkanera"; // łatka 1.17.1: s
 import { POLA_WYGLADU, ZAKLADKI_WYGLADU, gotoweUstawienie, tylkoZmiany, wartoscTekst, type GotoweUstawienie, type PoleWygladu, type ZakladkaWygladu } from "./wygladSchemat";
 
 export const WIEKI_PODGLADU = [18, 25, 32, 38, 44, 50];
+/** 2.1.12: oś podglądu wieku zaczyna się od obecnego wieku postaci (15-latek: „15 l.”, nie „18 l.”). */
+export const wiekiPodgladu = (wiekStart: number): number[] => [Math.round(wiekStart), ...WIEKI_PODGLADU.filter((w) => w > Math.round(wiekStart))];
 
 export interface PropsEdytora {
   dna: number; imie: string; nazwisko: string; pozS: PozycjaSzczegolowa; wiekStart: number;
@@ -32,6 +37,8 @@ export interface PropsEdytora {
   /** zakładka startowa (testy/zrzuty) */ zakladka?: ZakladkaWygladu;
   /** łatka 1.12: napis na koszulce (karta w zakładce „Sprzęt”) i poziom ligi klubu (przepisy szczebla) */
   napis?: NapisKoszulki; setNapis?: (n: NapisKoszulki) => void; poziom?: number;
+  /** 2.1.12: świat gry i numer — tryb „Portret” pokazuje wspólną kartę zawodnika (KartaKolekcjonerska, jak na profilu) */
+  swiat?: StanGry | null; numer?: number;
   /** łatka 1.12 — kreator menedżera (ta sama rama): postać w ubraniu cywilnym, własna oś wieku, zakładka zamiast „Sprzętu” */
   cywil?: Cywil360Opcje; wieki?: number[]; zakladkaDodatkowa?: { et: string; tresc: ReactNode }; rolaTwarzy?: "trener";
 }
@@ -41,7 +48,7 @@ const POLA_BEZ_BRAMKARZA = POLA_WYGLADU.filter((x) => !x.tylkoBramkarz); // P21:
 
 export function EdytorWygladu(p: PropsEdytora) {
   const [zak, setZak] = useState<ZakladkaWygladu | "ekstra">(p.zakladka ?? "glowa");
-  const wieki = p.wieki ?? WIEKI_PODGLADU;
+  const wieki = p.wieki ?? wiekiPodgladu(p.wiekStart);
   const [wiekP, setWiekP] = useState(wieki[0]);
   const zakladki: [ZakladkaWygladu | "ekstra", string][] = p.zakladkaDodatkowa ? [...ZAKLADKI_WYGLADU.filter(([z]) => z !== "sprzet"), ["ekstra", p.zakladkaDodatkowa.et]] : ZAKLADKI_WYGLADU;
   const [widok, setWidok] = useState<"twarz" | "zblizenie" | "sylwetka">("sylwetka");
@@ -74,8 +81,8 @@ export function EdytorWygladu(p: PropsEdytora) {
   const rola = p.rolaTwarzy ?? (wiekP < 19 ? "junior" : "zawodnik");
   const zawodnik3d = useMemo(() => ({
     id: `kz-podglad-${p.dna}`, imie: p.imie || "Jan", nazwisko: p.nazwisko || "Nowak", dna: p.dna, wiek: wiekP, wzrost: p.wzrost, waga, wagaMeczowa: waga,
-    poz: bramkarz ? "BR" : "POM", pozS: p.pozS, numer: 9, umiej: 30, potencjal: 50, atrybuty: {}, kariera: [], kontuzja: 0, forma: 0, kondycja: 100, morale: 70, klubId: p.klub?.id ?? null, wyglad: tylkoZmiany(v, p.baza),
-  }) as unknown as Zawodnik, [p.dna, p.imie, p.nazwisko, wiekP, p.wzrost, waga, bramkarz, p.pozS, p.klub, kw]); // eslint-disable-line react-hooks/exhaustive-deps
+    poz: bramkarz ? "BR" : POZ_KAT[p.pozS] ?? "POM", pozS: p.pozS, numer: p.numer || 9, umiej: 30, potencjal: 50, atrybuty: {}, kariera: [], kontuzja: 0, forma: 0, kondycja: 100, morale: 70, klubId: p.klub?.id ?? null, wyglad: tylkoZmiany(v, p.baza),
+  }) as unknown as Zawodnik, [p.dna, p.imie, p.nazwisko, wiekP, p.wzrost, waga, bramkarz, p.pozS, p.klub, kw, p.numer]); // eslint-disable-line react-hooks/exhaustive-deps
   const ocena = useMemo(() => ocenNapis({ imie: p.imie || "Jan", nazwisko: p.nazwisko || "Nowak" }, p.napis, p.poziom ?? 6), [p.imie, p.nazwisko, p.napis, p.poziom]);
   const napisPlecy = ocena.dozwolony ? ocena.naKoszulce : (p.nazwisko || "NOWAK").toLocaleUpperCase("pl");
   // po zmianie napisu scena pokazuje plecy (napis nad numerem)
@@ -110,6 +117,11 @@ export function EdytorWygladu(p: PropsEdytora) {
           <Stroj360 komplety={komplety} zawodnik={zawodnik3d} numer={9} nazwisko={napisPlecy} szer={szer3d} wys={wys3d} tryb="postac" podglad cywil={p.cywil}
             odswiez={`${kw}|${wiekP}|${p.wzrost}`} getry={GETRY_360[v.getry ?? 0] ?? "auto"} rekaw={REKAW_360[v.rekaw ?? 0] ?? "auto"} onApi={setApi} />
           <Sterowanie360 api={api} />
+        </View>
+      ) : widok === "twarz" && p.swiat ? (
+        // 2.1.12: portret = ta sama karta zawodnika co na profilu (twarz, nazwisko, numer, pozycja, statystyki) — bez pustego prostokąta
+        <View style={{ height: wys3d, justifyContent: "center", alignItems: "center" }}>
+          <KartaKolekcjonerska key={`${kw}|${wiekP}`} zawodnik={zawodnik3d} s={p.swiat} szerokosc={Math.max(120, Math.min(200, Math.round((wys3d - 12) / 1.42)))} />
         </View>
       ) : (
         <View style={[{ height: wys3d, justifyContent: "center", alignItems: "center" }, widok === "twarz" && v.kartaTlo != null ? { borderRadius: 18, paddingHorizontal: 18, backgroundColor: tloPortretu(OPCJE_2110.kartaTlo[Math.round(v.kartaTlo)] ?? "barwy", p.jersey).kolor } : null, widok === "twarz" && v.kartaTlo != null ? web({ backgroundImage: tloPortretu(OPCJE_2110.kartaTlo[Math.round(v.kartaTlo)] ?? "barwy", p.jersey).gradient }) : null]}>

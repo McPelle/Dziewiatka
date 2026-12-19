@@ -231,13 +231,22 @@ export function okresyDlaPoziomu(s: StanGry, poziom: number, rodzaj: "lato" | "z
 /** Dzień meczu ligowego Twojej drużyny w tygodniu kolejki (5 = sobota, 6 = niedziela): wyższe ligi — sobota/niedziela
  *  wg kolejki, niższe — wg gospodarza (kluby mają swoje stałe terminy). Wspólne dla planu tygodnia (dzien.ts) i daty
  *  gry (extranet.ts) — wcześniej data gry zakładała zawsze sobotę i przy meczach niedzielnych była przesunięta o dzień. */
-export function dzienMeczuTygodnia(s: StanGry): number {
+export function dzienMeczuTygodnia(s: StanGry, kolejka: number = s.kolejka): number {
   const liga = s.ligi[(s.kluby[s.mojKlub]?.poziom ?? 1) - 1];
-  const para = liga?.terminarz[s.kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
+  const para = liga?.terminarz[kolejka]?.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
   if (!para) return 5;
   let h = 0; for (const c of para[0]) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const baza = (h + (liga.poziom <= 3 ? s.kolejka : 0)) % 2 === 0 ? 5 : 6;
+  const baza = (h + (liga.poziom <= 3 ? kolejka : 0)) % 2 === 0 ? 5 : 6;
+  if (kolejka !== s.kolejka) return s.uefa?.przelozenia?.[`${s.sezon}:${kolejka}`] ?? baza; // inna kolejka: zapisana decyzja albo termin bazowy
   return przelozenieZPowoduPucharow(s, liga, baza);
+}
+/** 2.1.12: data meczu kolejki `kolejka` drużyny gracza — ta sama, w której mecz się rozgrywa (poniedziałek tygodnia kolejki
+ *  + dzienMeczuTygodnia: sobota albo niedziela). Terminarz (ListaTwoichMeczow) i raport meczu muszą pokazywać jedną datę;
+ *  wcześniej terminarz brał sobotę z dateKolejki, a mecz niedzielny rozgrywano dzień później. Liga juniorów gra w dniu kolejki seniorów. */
+export function dataMeczuKolejki(s: StanGry, liczbaKolejek: number, kolejka: number, kal?: KalSzczebla): Date {
+  const pon = poniedzialekTygodnia(dateKolejki(s.sezon, liczbaKolejek, kolejka, kal));
+  pon.setDate(pon.getDate() + dzienMeczuTygodnia(s, kolejka));
+  return pon;
 }
 /** Poniedziałek tygodnia, w którym wypada data (tydzień kolejki: pon–niedz). */
 export function poniedzialekTygodnia(d: Date): Date { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }

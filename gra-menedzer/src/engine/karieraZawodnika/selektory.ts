@@ -13,7 +13,7 @@ import { starzenieOsoby } from "../generatorStarzenia";
 import { opisFormy } from "../statystykiLigowe/odczyt";
 import { najblizszeMeczeJun } from "../ligaJuniorow";
 import type { AktywnoscDnia, MeczZawodnika, StatySezonu, WpisDziennika } from "./typy";
-import { isoData, kzStan, mojZawodnik, wpisyDziennika } from "./wspolne";
+import { isoData, kzStan, mojZawodnik, numerNaKoszulce, wpisyDziennika } from "./wspolne";
 import { suma, wierszeKarieryZawodnika, wierszeSezonu, type Suma } from "./statystyki";
 import { postepCelow } from "./cele";
 import { decyzjaTrenera } from "./trener";
@@ -42,7 +42,7 @@ export function profilZawodnika(s: StanGry): ProfilZawodnika {
   return {
     id: z.id, imie: z.imie, nazwisko: z.nazwisko, wiek: z.wiek, dataUr: z.dataUr ?? "",
     pozycja: ETYKIETA_POZ[z.pozS ?? "SP"], pozS: z.pozS ?? "", kategoria: z.poz, noga: z.noga, wzrost: z.wzrost ?? null, waga: z.waga ?? null,
-    numer: kz.druzyna === "seniorzy" ? (z.numer || null) : (kz.numerAkademii ?? null),
+    numer: numerNaKoszulce(s, z),
     klubId: k.id, klub: k.nazwa, liga: kz.druzyna === "seniorzy" ? (mojaLiga(s)?.nazwa ?? "") : `Akademia — ${kz.druzyna === "U17" ? "U-17" : "U-19"}`,
     druzyna: kz.druzyna === "seniorzy" ? "Seniorzy" : kz.druzyna === "U17" ? "Juniorzy młodsi U-17" : "Juniorzy starsi U-19",
     ovr: Math.round(z.umiej * 10) / 10,

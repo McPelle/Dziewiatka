@@ -80,6 +80,25 @@ export const OPISY: Record<PoziomTrudnosci, OpisPoziomu> = {
     opis: "Każdy punkt trzeba wyszarpać poza boiskiem: najmniejszy budżet, cel zawsze o stopień wyżej (w najniższej klasie — awans w pierwszym sezonie), ultimatum po trzech porażkach, kibice pamiętają klęski latami, media nie odpuszczają. Rywale prawie zawsze grają pod Ciebie, rynek jest bezlitosny, skauci często się mylą, asystent milczy. Opcjonalnie: tryb „jeden zapis” — bez wczytywania wcześniejszych zapisów." },
 };
 
+/** 2.1.12: opis poziomu dla kariery zawodnika — te same kafle, ale bez „zarządu z klasy B” (zawodnik nie odpowiada za cel klubu).
+ *  Trudność w karierze zawodnika: trener (cierpliwość do formy), urazy, media i kibice, rozmowy kontraktowe i oferty. */
+export const OPISY_ZAWODNIKA: Record<PoziomTrudnosci, Pick<OpisPoziomu, "krotko" | "opis">> = {
+  latwy: { krotko: "Cierpliwy trener, krótkie urazy, życzliwe media.",
+    opis: "Trener daje szansę mimo słabszych meczów, urazy goją się szybciej, media i kibice piszą łagodnie, a kluby chętniej rozmawiają o kontrakcie." },
+  sredni: { krotko: "Realia polskiej piłki: o miejsce w składzie walczysz formą.",
+    opis: "Tak, jak jest naprawdę: trener stawia na formę, urazy trwają tyle, ile powinny, media rozliczają słabsze mecze, a kontrakt trzeba wywalczyć." },
+  trudny: { krotko: "Wymagający trener, ostrzejsza konkurencja, twardsze negocjacje.",
+    opis: "Trener szybciej sadza na ławce po słabym meczu, urazy są dłuższe, media i kibice surowsi, kluby dają skromniejsze oferty." },
+  bardzoTrudny: { krotko: "Krótka smycz trenera, długie urazy, twardy rynek.",
+    opis: "O każdą minutę trzeba walczyć: trener nie wybacza serii słabych meczów, urazy wyłączają na dłużej, agenci i kluby targują się do końca." },
+  legendarny: { krotko: "Wszystko pod górkę — każda minuta i każdy kontrakt wywalczony.",
+    opis: "Najsurowszy trener, najdłuższe urazy, media wypominają każdą wpadkę, a kluby proponują najmniej. Kariera od juniora do reprezentacji tylko dla najwytrwalszych." },
+};
+/** Opis poziomu dla danej kariery (menedżer — OPISY, zawodnik — OPISY_ZAWODNIKA). Jedno źródło dla kafli wyboru i panelu. */
+export function opisPoziomu(p: PoziomTrudnosci, kariera: "menedzer" | "zawodnik" = "menedzer"): OpisPoziomu {
+  return kariera === "zawodnik" ? { ...OPISY[p], ...OPISY_ZAWODNIKA[p] } : OPISY[p];
+}
+
 export const PARAMETRY: Record<PoziomTrudnosci, ParametryTrudnosci> = {
   latwy: {
     budzetStart: 1.35, wplywy: 1.12, zarzadKary: 0.6, zarzadNagrody: 1.25, oczekiwania: 8, progZwolnienia: 3, odKolejki: 0.65, progZwolnieniaKoniec: 2, celZarzadu: -1, ultimatumPoSerii: 7,

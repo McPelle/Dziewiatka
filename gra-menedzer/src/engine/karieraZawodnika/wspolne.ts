@@ -18,6 +18,13 @@ export function mojZawodnik(s: StanGry): Zawodnik {
   if (!z) throw new Error("Brak zawodnika kariery w świecie gry.");
   return z;
 }
+/** 2.1.12: numer na koszulce (karta kolekcjonerska, profil, strój) — jedno źródło dla obu karier. Zawodnik kariery w akademii
+ *  gra z numerem drużyny juniorów (kz.numerAkademii; silnik nie numeruje akademii, z.numer = 0), pozostali — z.numer. */
+export function numerNaKoszulce(s: StanGry, z: Zawodnik): number | null {
+  const kz = s.karieraZawodnika;
+  if (kz && kz.zawodnikId === z.id && kz.druzyna !== "seniorzy") return kz.numerAkademii ?? null;
+  return z.numer || null;
+}
 /** Dzień gry — wspólne źródło daty „dziś” (engine/dzien.ts: dataBiezaca), jak w karierze menedżera. */
 export const dzisData = dataBiezaca;
 /** Data wpisu w formacie dd.mm.rrrr (raporty i dziennik zawodnika; dzien.ts: dataWpisu to format słowny). */

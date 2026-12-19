@@ -43,7 +43,10 @@ const KOLORY_OCZU = ["#4b3424", "#5e4630", "#3c5f7d", "#5a7a5a", "#6d8aa8", "#2f
 /** 2.0.0 — edytor wyglądu: kolory tęczówki do wyboru (nazwy w ui/zawodnik/wygladSchemat.ts). */
 export const KOLORY_OCZU_EDYTOR = ["#4b3424", "#2f2a26", "#5e4630", "#6b5a2e", "#5a7a5a", "#7a8a6a", "#7b8790", "#3c5f7d", "#6d8aa8", "#8a6a2a"];
 /** 2.0.0 — edytor: kolory włosów (paleta gry + rude). */
-export const KOLORY_WLOSOW_EDYTOR = [...KOLORY_WLOSOW, "#8c4020"];
+/** 2.1.12: „kasztanowe” (indeks 4) w edytorze to prawdziwy kasztan — ciemny brąz z rudym odcieniem; jasny brąz palety generatora
+ *  (#7c5a35) w podglądzie 3D wyglądał jak blond. Paleta generatora (KOLORY_WLOSOW) bez zmian — losowani zawodnicy wyglądają jak dotąd. */
+export const KOLOR_KASZTANOWY = "#5e301c";
+export const KOLORY_WLOSOW_EDYTOR = [...KOLORY_WLOSOW.slice(0, 4), KOLOR_KASZTANOWY, ...KOLORY_WLOSOW.slice(5), "#8c4020"];
 /** 2.0.0 — edytor: fryzury (kod malowany + karty włosów 3D). */
 export const FRYZURY_EDYTORA: { et: string; f: number; k: string | null; dl: number }[] = [
   { et: "Krótkie", f: 0, k: "krotkie", dl: 1 }, { et: "Maszynka", f: 1, k: null, dl: 0.5 }, { et: "Ogolona", f: 3, k: null, dl: 0 },
@@ -407,11 +410,13 @@ export function parametryTwarzy(o: OsobaTwarzy): ParametryTwarzy {
   const zarostDanych = znane?.zarost != null && S.zarost >= 0.12 && !K; // broda/wąsy z publicznych danych — bez korekt losowych
   if (!wybrany && !zarostDanych && azjata && zarost >= 2 && R3() < 0.6) zarost = 1;
   if (!wybrany && !zarostDanych && S.zarost < 0.6 && zarost >= 2) zarost = 1;
+  if (S.zarost < 0.35 && zarost >= 2 && !zarostDanych) zarost = 1; // 2.1.12: nastolatek (dojrzewanie) nie zapuści brody, także z wyboru w kreatorze
   if ((rola === "sedzia" || rola === "policjant") && !wz) zarost = zarost >= 3 ? 1 : zarost; // sędzia z wzoru — zarost jak na wzorze
   // wybór z kreatora („Broda”, „Wąsy”) ma być wyraźnie widoczny także u 18–19-latka
   R3(); const zarostDl = wj("zarostGest") && zarost > 0 ? clamp(W!.zarostGest, 0, 1) * (0.4 + 0.6 * S.zarost) : Math.max(clamp(sty.dlugoscZarostu, 0, 1) * S.zarost, wybrany && zarost >= 2 ? 0.75 : 0, zarostDanych && zarost >= 2 ? (zarost === 3 ? 0.7 : 0.5) : 0);
   const gladko = wybrany && zarost === 0;
-  const zarostCien = gladko ? 0 : jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15;
+  // 2.1.12: sinienie po goleniu rośnie z dojrzewaniem (S.zarost) — 15-latek nie ma ciemnego cienia zarostu
+  const zarostCien = (gladko ? 0 : jasna > 0.5 ? 0.25 + R3() * 0.5 : 0.15) * (S.zarost < 0.12 ? 0 : Math.min(1, S.zarost / 0.6));
   // ——— brwi ———
   const brwiGrub = clamp(0.35 + g(R3) * 0.8 + ciemna * 0.1 + (K ? 0 : ss(50, 78, wiek) * 0.22), 0.25, 1.35) * (K ? 0.55 : 1) /* u starszych panów brwi gęstnieją */, brwiLuk = (R3() - 0.4) * 0.8 + (K ? 0.35 : 0), brwiKat = (R3() - 0.5) * 0.6;
   let brwiGest = clamp(0.55 + R3() * 0.45 - ss(55, 80, wiek) * (K ? 0.2 : 0.05), 0.4, 1); const brwiPrzerwa = 0.006 + R3() * 0.01;

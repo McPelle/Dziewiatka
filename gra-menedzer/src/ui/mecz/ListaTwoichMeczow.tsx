@@ -5,7 +5,10 @@
 import React, { type ReactNode } from "react";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import type { Klub, StanGry } from "../../engine/types";
-import { dataKolejki, dateKolejki, kalendarzSzczebla } from "../../engine/kalendarz";
+import { dataMeczuKolejki, dateKolejki, kalendarzSzczebla } from "../../engine/kalendarz";
+const MIES = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
+/** „26 lip” — krótka data wiersza terminarza. */
+export const krotkaData = (d: Date) => `${d.getDate()} ${MIES[d.getMonth()]}`;
 import { oknoFifa } from "../../engine/realia5";
 import { pogodaKolejki, type PogodaKolejki } from "../../engine/pogoda/index";
 import { Herb } from "../Herb";
@@ -49,8 +52,9 @@ export function pozycjeTerminarza(s: StanGry, o: { terminarz: [string, string][]
   return o.terminarz.map((pary, r) => {
     const para = pary.find(([a, b]) => a === s.mojKlub || b === s.mojKlub);
     const wDacie = r < ile;
-    const dt = wDacie ? dataKolejki(s.sezon, ile, r, kal).tekst : undefined;
-    const base = { klucz: `k${r}`, r, nr: `${r + 1}.`, data: dt?.replace(/\s*\d{4}$/, "").replace(/^(\d+ \S{3})\S*/, "$1"), miesiac: wDacie ? dateKolejki(s.sezon, ile, r, kal).getMonth() : undefined,
+    // 2.1.12: data dnia, w którym mecz się rozgrywa (sobota albo niedziela — kalendarz.ts: dataMeczuKolejki), nie zawsze sobota
+    const dM = wDacie ? (para ? dataMeczuKolejki(s, ile, r, kal) : dateKolejki(s.sezon, ile, r, kal)) : undefined;
+    const base = { klucz: `k${r}`, r, nr: `${r + 1}.`, data: dM ? krotkaData(dM) : undefined, miesiac: dM?.getMonth(),
       okno: o.fifa && poz <= 2 ? oknoFifa(r, ile) : null, biezacy: r === o.biezaca };
     if (!para) return { ...base, pauza: true, wynik: "", rodzaj: null, rozegrany: false };
     const w = wyniki[r]?.find((x) => x && (x.dom === s.mojKlub || x.gosc === s.mojKlub));

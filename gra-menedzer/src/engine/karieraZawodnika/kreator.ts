@@ -1,6 +1,7 @@
 // Kreator zawodnika (2.0.0): świat dla wybranej ścieżki (województwo/podokręg), lista klubów startowych (akademia U-17/U-19
 // albo amatorzy klasy A–C), propozycje twarzy (unikalne DNA — strażnik engine/dna.ts, starzenie generatorStarzenia),
 // walidacja danych i start kariery w tym samym świecie co kariera menedżera.
+import { kotwicaZKreatora } from "../generatorKarier/biografia";
 import { SCIEZKI } from "../../data/sciezki";
 import { KAT_POZ } from "../../data/pozycje";
 import { nowaGra, nowaGraEtapami, type EtapSwiata, nowyZawodnik, zakresUmiej, nadajNumerNowemu, zmienNumer, wiekNaStartSezonu } from "../swiat";
@@ -202,6 +203,7 @@ export function* stworzKariereZawodnikaEtapami(s: StanGry, d: DaneKreatora): Gen
   // rejestracja w Extranecie i napis na koszulce — ten sam moduł co „Stwórz zawodnika” menedżera (engine/rejestracjaZawodnika)
   const rej = przyjmijNowegoZawodnika(s, z, { rejestracja: d.rejestracja, napis: d.napis });
   if (rej) wpisDziennika(s, "📋", rej.replace(/^📋\s*/, ""));
+  z.bio = kotwicaZKreatora(s, z, kz.start); // 2.1.12: biografia z kreatora od pierwszej chwili (bez obcej akademii ze strażnika)
   kz.kopia = JSON.parse(JSON.stringify(z));
   return s;
 }

@@ -122,7 +122,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
           {inlineOtwarte === "sklep" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>{graczTrenerRezerw(s) ? <InfoSekcjiRezerw s={s} rodzaj="sklep" /> : <SklepKibica s={s} odswiez={odswiez} />}</ScrollView>}
           {inlineOtwarte === "karty" && <View style={{ flex: 1 }}><AlbumKart s={s} /></View>}
           {inlineOtwarte === "galeriaSlaw" && <GaleriaKlubu s={s} />}
-          {inlineOtwarte === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
+          {inlineOtwarte === "stroje" && <ScrollView key="stroje" style={{ flex: 1, ...web({ overflowAnchor: "none" }) }} /* 2.1.12: przeglądarka nie przesuwa treści pod nagłówek, gdy obraz 3D zmienia wysokość */ contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={s} klub={s.kluby[s.mojKlub]} /></ScrollView>}
           {inlineOtwarte === "puchar" && <PucharEkran s={s} odswiez={odswiez} />}
           {inlineOtwarte === "zycie" && <ZycieKlubu s={s} odswiez={odswiez} />}
           {inlineOtwarte === "zwiazek" && <SprawyZwiazkowe s={s} odswiez={odswiez} />}

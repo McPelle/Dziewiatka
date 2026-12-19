@@ -12,6 +12,7 @@ import { Herb } from "./Herb";
 import { Twarz, dnaOsoby, nastrojZawodnika, propsStroju } from "./Twarz";
 import { CZCIONKA, web } from "./styl";
 import { tloPortretu, wyborKarty } from "../engine/wygladDodatki"; // 2.1.10: poza i tło portretu z kreatora
+import { numerNaKoszulce } from "../engine/karieraZawodnika/wspolne"; // 2.1.12: numer juniora kariery (akademia) — nie „NR 0”
 import { rozmiarNazwy } from "./ds/tekst"; // P10: długie nazwisko na karcie — mniejsza czcionka zamiast „…”
 
 const SKROT_KAT: Record<string, string> = { BR: "BR", OBR: "OBR", POM: "POM", NAP: "NAP" };
@@ -61,7 +62,7 @@ export function KartaKolekcjonerska({ zawodnik: z, s, specjalna, szerokosc = 150
       {/* numer na koszulce (prawy górny róg) */}
       <View style={{ position: "absolute", right: 10 * f, top: 14 * f, alignItems: "center" }}>
         <Text style={[tekst, { fontSize: 9 * f, fontWeight: "700", opacity: 0.75 }]}>NR</Text>
-        <Text style={[tekst, { fontSize: 16 * f, fontWeight: "900" }]}>{z.numer}</Text>
+        <Text style={[tekst, { fontSize: 16 * f, fontWeight: "900" }]}>{numerNaKoszulce(s, z) ?? "—"}</Text>
         {typ && <Text style={{ fontSize: 14 * f, marginTop: 2 * f }}>{INFO_SPECJALNEJ[typ].ikona}</Text>}
       </View>
 

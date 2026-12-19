@@ -44,7 +44,16 @@ export function skrotZpnKlubu(s: Pick<StanGry, "kluby">, klubId: string): string
 
 export interface RozgrywkiKlubu { klucz: string; etykieta: string; mecz: MeczOpis }
 /** Rozgrywki, w których klub może zagrać w sezonie (chipy podglądu strojów). Szczebel z żywego stanu. */
-export function rozgrywkiKlubu(s: Pick<StanGry, "kluby">, klubId: string): RozgrywkiKlubu[] {
+export function rozgrywkiKlubu(s: Pick<StanGry, "kluby"> & Partial<Pick<StanGry, "karieraZawodnika" | "mojKlub" | "juniorRozgrywki">>, klubId: string): RozgrywkiKlubu[] {
+  // 2.1.12: kariera zawodnika w akademii — stroje drużyny juniorów: rozgrywki juniorów (liga i puchar juniorów, sparing), bez
+  // naszywek ligi seniorów (Ekstraklasa, I liga…) — ligi juniorów nie mają naszywki rękawa ani reklamy ligowej
+  const d = s.karieraZawodnika?.druzyna;
+  if ((d === "U17" || d === "U19") && klubId === s.mojKlub) {
+    const lj = (s.juniorRozgrywki?.ligi ?? []).find((l) => l.kat === d && l.kluby.includes(klubId));
+    const u = d === "U17" ? "U-17" : "U-19";
+    return [{ klucz: "liga", etykieta: lj?.nazwa ?? `Liga juniorów ${u}`, mecz: { rodzaj: "sparing", nazwa: lj?.nazwa ?? `Liga juniorów ${u}` } },
+      { klucz: "sparing", etykieta: "Sparing", mecz: { rodzaj: "sparing", nazwa: "Sparing" } }];
+  }
   const p = s.kluby[klubId]?.poziom ?? 9;
   const out: RozgrywkiKlubu[] = [{ klucz: "liga", etykieta: "Liga", mecz: null }];
   if (p <= 4) out.push({ klucz: "pp", etykieta: "Puchar Polski", mecz: { rodzaj: "pucharPolski", nazwa: "STS Puchar Polski — 1/16 finału" } });

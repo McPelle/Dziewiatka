@@ -2510,6 +2510,88 @@ async function sekcja2111JedenOrganizm() {
   ok(!wyj && !!wcz.karieraZawodnika && TP.poziomTrudnosci(wcz) === "latwy" && TS.stanTrudnosci(wcz).zmiany.length === 1 && TS.stanTrudnosci(wcz).start === "legendarny", `po obniżeniu kariera toczy się dalej, zapis i wczytanie zachowują poziom i historię${wyj ? ": " + wyj.slice(0, 200) : ""}`);
 }
 
+async function sekcja2112Bledy() {
+  console.log("\n60. Łatka 2.1.12 — błędy ze zrzutów kariery zawodnika (U-17, GKS Katowice) i ekranu Stroje: jedno źródło w obu karierach");
+  const cisza = <W>(f: () => W): W => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const W = await import("../../src/engine/karieraZawodnika/wspolne"); const SEL = await import("../../src/engine/karieraZawodnika/selektory");
+  const KAL = await import("../../src/engine/kalendarz"); const ZS = await import("../../src/engine/zywySwiat"); const LJ = await import("../../src/engine/ligaJuniorow");
+  const TP = await import("../../src/engine/trudnosc/poziomy"); const GT = await import("../../src/engine/kompletMeczowy/getry"); const WO = await import("../../src/engine/wygladOsoby");
+  const NK = await import("../../src/engine/generatorNaszywek/kluby"); const TW = await import("../../src/ui/three/twarzParametry"); const WS = await import("../../src/ui/zawodnik/wygladSchemat");
+  const KR = await import("../../src/ui/three/krojStroju");
+  // świat Śląskie — Katowice, akademia U-17 GKS Katowice z numerem 9 (jak na zrzutach); tryb „grający” = ten sam silnik dnia
+  ustawZiarno(2112); let s = swiatDlaKreatora("slaskie-b-katowice");
+  const kl = klubyStartowe(s, "akademiaU17").find((k) => /^GKS Katowice$/.test(k.nazwa)) ?? klubyStartowe(s, "akademiaU17")[0];
+  s = stworzKariereZawodnika(s, { imie: "Jan", nazwisko: "Juniorski", dataUr: "05.05.2011", pozS: "NAP", noga: "prawa", wzrost: 172, start: "akademiaU17", klubId: kl.klubId, numer: 9 });
+  const z = mojZawodnik(s);
+  // 1. numer na karcie = numer z kreatora (akademia: kz.numerAkademii; z.numer = 0)
+  ok(W.numerNaKoszulce(s, z) === 9 && SEL.profilZawodnika(s).numer === 9, `1. numer juniora kariery: karta/profil #${W.numerNaKoszulce(s, z)} (nie „NR 0”)`);
+  ok(/numerNaKoszulce\(s, z\)/.test(czytaj("src/ui/KartaKolekcjonerska.tsx")) && /numerNaKoszulce\(s, z\)/.test(czytaj("src/ui/ProfilZawodnika.tsx")), "1. KartaKolekcjonerska i ProfilZawodnika czytają wspólne numerNaKoszulce (obie kariery)");
+  // 10. biografia z kreatora od startu — bez obcej akademii
+  ok(z.bio?.j === kl.nazwa && z.bio?.a == null, `10. biografia: pierwszy klub ${z.bio?.j}, bez obcej akademii (${z.bio?.a ?? "brak"})`);
+  // 3. + 2. pierwsze mecze juniorów: prasa o drużynie U-17, data w terminarzu = data rozegrania
+  cisza(() => { for (let i = 0; i < 70 && !s.karieraZawodnika!.mecze.some((m) => /^Liga juniorów/.test(m.rozgrywki)); i++) dalejDzienZawodnika(s); });
+  const mj = s.karieraZawodnika!.mecze.find((m) => /^Liga juniorów/.test(m.rozgrywki));
+  ok(!!mj, `rozegrany mecz ligi juniorów (${mj?.data} ${mj?.rywal} ${mj?.wynik})`);
+  if (mj) {
+    const lg = s.ligi[s.kluby[s.mojKlub].poziom - 1]; const d = KAL.dataMeczuKolejki(s, lg.terminarz.length, mj.kolejka - 1, KAL.kalendarzSzczebla(lg.nazwa, lg.poziom));
+    const dd = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+    ok(dd === mj.data, `2. terminarz (dataMeczuKolejki ${dd}) = data rozegrania (${mj.data})`);
+    const pr = ZS.prasaDruzyny(s), so = ZS.socialDruzyny(s);
+    ok(pr.length > 0 && pr.every((a) => a.druzyna === "U17") && pr.some((a) => a.lead.includes(mj.rywal) && a.lead.includes(mj.dom ? mj.wynik : mj.wynik.split(":").reverse().join(":"))) && so.length > 0 && so.every((w) => w.druzyna === "U17"),
+      `3. prasa i kibice juniora: tylko drużyna U-17, relacja zgodna z wynikiem (${pr[0]?.tytul})`);
+    const sen = { ...s, karieraZawodnika: undefined } as StanGry;
+    ok(ZS.prasaDruzyny(sen).every((a) => !a.druzyna), "3. kariera menedżera: prasa seniorów bez relacji juniorów");
+  }
+  ok(/dataMeczuKolejki\(s, ile, r, kal\)/.test(czytaj("src/ui/mecz/ListaTwoichMeczow.tsx")) && /prasaDruzyny\(s\)/.test(czytaj("src/ui/ZywySwiat.tsx")), "2./3. ListaTwoichMeczow i PrasaKibice (wspólne w 4 trybach) używają dataMeczuKolejki i prasaDruzyny");
+  // 4. ligi juniorów — unikalne nazwy
+  for (const kat of ["U17", "U19"]) { const n = (s.juniorRozgrywki?.ligi ?? []).filter((l) => l.kat === kat).map((l) => l.nazwa); ok(new Set(n).size === n.length, `4. ${kat}: ${n.length} lig juniorów, nazwy bez powtórzeń`); }
+  ok(/findIndex\(\(x\) => x\.terminarz === l\.terminarz\) === i/.test(czytaj("src/ui/mecz/TerminarzLigi.tsx")), "4. TerminarzLigi: lista lig bez duplikatów");
+  // 5. organizator
+  const ljm = LJ.mojaLigaJun(s, "U17")!;
+  ok(LJ.organizatorLigiJun(s, { nazwa: "Centralna Liga Juniorów U-17", poziom: 2 }).includes("PZPN") && /ZPN/.test(LJ.organizatorLigiJun(s, { nazwa: "Śląska Liga Juniorów Młodszych B1", poziom: 5 })) && /organizatorLigiJun\(s, liga\)/.test(czytaj("src/ui/TabelaJuniorow.tsx")),
+    `5. podpis tabeli zgodny z organizatorem (${ljm.nazwa}: ${LJ.organizatorLigiJun(s, ljm)})`);
+  ok(/backgroundColor: K\.tlo, borderBottomWidth: 1, borderBottomColor: K\.linia, zIndex: 2/.test(czytaj("src/ui/Tabela.tsx")), "5. pasek lig tabeli nieprzezroczysty (bez prześwitu)");
+  // 6. mapa: liga zawodnika
+  ok(LJ.ligaDruzynyGracza(s)?.kluby.length === ljm.kluby.length && /ligaDruzynyGracza\(s\)/.test(czytaj("src/ui/MapaWojewodztwa.tsx")), `6. „Twoja liga” na mapie = liga juniora (${ljm.kluby.length}), menedżer — liga seniorów`);
+  ok(/for \(const m of MIASTA_MAPY\) \{\s*if \(m\.t > 1\) continue;/.test(czytaj("src/ui/MapaWojewodztwa.tsx")), "6. herby ustępują podpisom miast wojewódzkich");
+  // 7. kreator: wiek, tatuaż, zarost, kasztan
+  ok(/wiekiPodgladu\(p\.wiekStart\)/.test(czytaj("src/ui/zawodnik/EdytorWygladu.tsx")) && /wiek: wiek \?\? 17/.test(czytaj("src/ui/zawodnik/KreatorZawodnika.tsx")), "7. podgląd wieku startuje od wieku zawodnika");
+  const dna = 123456789; const b15 = WS.wartosciBazowe(dna, 175, 15), b25 = WS.wartosciBazowe(dna, 180, 25);
+  ok(b15.tatuazWiek === 18 && b25.tatuazWiek === 19 && WS.domyslnyWiekTatuazu(18) === 18, `7. domyślny wiek tatuażu: 15 l. → ${b15.tatuazWiek} (od 18), 25 l. → ${b25.tatuazWiek}`);
+  let brody = 0, cien = 0;
+  for (let i = 0; i < 40; i++) { const d = (i * 2654435761) >>> 0; const p = TW.parametryTwarzy({ dna: d, seed: `t${d}`, wiek: 15, rola: "junior" }); if (p.zarost >= 2) brody++; if (p.zarostCien > 0.3) cien++; }
+  ok(brody === 0 && cien === 0, `7. 15-latki (40 twarzy): bez brody (${brody}) i bez ciemnego cienia zarostu (${cien})`);
+  const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [r4, g4, b4] = rgb(TW.KOLORY_WLOSOW_EDYTOR[4]), [r5, g5, b5] = rgb(TW.KOLORY_WLOSOW_EDYTOR[5]);
+  ok(TW.KOLORY_WLOSOW_EDYTOR.length === 11 && r4 > g4 && g4 > b4 && r4 + g4 + b4 < (r5 + g5 + b5) * 0.65, `7. „kasztanowe” (${TW.KOLORY_WLOSOW_EDYTOR[4]}) wyraźnie ciemniejsze i rudawe od „ciemnego blondu”`);
+  // 8. portret = karta
+  ok(/<KartaKolekcjonerska key=\{`\$\{kw\}\|\$\{wiekP\}`\} zawodnik=\{zawodnik3d\} s=\{p\.swiat\}/.test(czytaj("src/ui/zawodnik/EdytorWygladu.tsx")) && /swiat=\{swiat\} numer=/.test(czytaj("src/ui/zawodnik/KreatorZawodnika.tsx")), "8. tryb „Portret” w kreatorze: wspólna karta zawodnika (nazwisko, numer, statystyki)");
+  // 9. obóz tylko do odczytu w karierze zawodnika
+  const so9 = czytaj("src/ui/SekcjeOkresu.tsx");
+  ok(/<SekcjeOkresu s=\{kopia\} odswiez=\{\(\) => \{\}\} odczyt \/>/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /odczyt \? <Text style=\{st\.maly\}>Obóz wybiera klub/.test(so9) && /\{dec && \(Object\.keys\(OBCIAZENIA\)/.test(so9), "9. kariera zawodnika: obóz, obciążenia, sparingi — decyzje klubu tylko do odczytu");
+  // 11. getry z wyboru gracza
+  const dn = 987654321; WO.ustawWygladOsoby(dn, { v: { getry: 1 } } as never);
+  ok(/nad kolano \(Twój wybór\)/.test(GT.opisGetrowISkarpet({ id: "t", dna: dn, wiek: 15, poziom: 5 })) && /opisGetrowISkarpet\(/.test(czytaj("src/ui/SprzetZawodnika.tsx")), `11. Sprzęt: ${GT.opisGetrowISkarpet({ id: "t", dna: dn, wiek: 15, poziom: 5 }).slice(0, 60)}…`);
+  WO.ustawWygladOsoby(dn, null);
+  // 12. opisy poziomów, odsyłacz do Szatni, toast
+  ok(!/klasy B/.test(TP.opisPoziomu("legendarny", "zawodnik").krotko + TP.opisPoziomu("legendarny", "zawodnik").opis) && /klasy B/.test(TP.opisPoziomu("legendarny").krotko), "12. Legendarny: opis zawodnika bez „zarządu z klasy B” (menedżer bez zmian)");
+  ok(/opisPoziomu\(wybrany, kariera\)/.test(czytaj("src/ui/trudnosc/WyborTrudnosci.tsx")) && /Więcej → Szatnia/.test(czytaj("src/ui/zawodnik/KontraktZawodnika.tsx")) && /position: "absolute", top: 6, right: 8, maxWidth: 240/.test(czytaj("src/ui/Odtwarzacz.tsx")), "12. kafle/panel poziomu, odsyłacz Kontrakt → Więcej → Szatnia, toast „Teraz gra” w rogu");
+  // 13. naszywki juniorów
+  const rk = NK.rozgrywkiKlubu(s, s.mojKlub);
+  ok(rk.every((r) => r.mecz?.rodzaj === "sparing") && rk[0].etykieta === ljm.nazwa && NK.rozgrywkiKlubu({ ...s, karieraZawodnika: undefined } as StanGry, s.mojKlub).some((r) => r.klucz === "pp"), `13. Stroje juniora: rozgrywki juniorów (${rk.map((r) => r.etykieta).join(", ")}) — bez naszywki ligi seniorów; menedżer bez zmian`);
+  // 14. okno strojów kryjące, 15. ekran Stroje bez przesuwania pod nagłówek
+  ok(/backgroundColor: TLO_OKNA_PELNEGO/.test(czytaj("src/ui/stroj360/Stroj360.tsx")) && /TLO_OKNA_PELNEGO = "#03060a"/.test(czytaj("src/ui/styl.ts")), "14. okno strojów 360°: w pełni kryjące tło (wspólna stała TLO_OKNA_PELNEGO)");
+  ok(/inlineOtwarte === "stroje" && <ScrollView key="stroje" style=\{\{ flex: 1, \.\.\.web\(\{ overflowAnchor: "none" \}\)/.test(czytaj("src/ui/Wiecej.tsx")), "15. ekran Stroje: treść nie przesuwa się pod nagłówek");
+  // 16. jeden krój spodenek i jedna wysokość getra w każdym widoku 3D (zawodnicy, bramkarze, sędziowie)
+  const v = { x: 0.15, y: KR.brzegNogawkiSiatki(0.15, 0.03), z: 0.03 }; KR.krojSpodenekPunkt(v);
+  ok(Math.abs(v.y - KR.KROJ_SPODENEK.brzeg) < 0.01, `16. krój spodenek: brzeg nogawki na ${v.y.toFixed(3)} m (KROJ_SPODENEK ${KR.KROJ_SPODENEK.brzeg})`);
+  const lad = [["src/ui/three/pilkarzModel.ts", /dopasujKrojStroju\(g\.scene\)/], ["src/ui/three/stroj3d.ts", /dopasujKrojStroju\(g\.scene\)/]] as const;
+  for (const [f, re] of lad) ok(re.test(czytaj(f)), `16. ${path.basename(f)}: model po wczytaniu dostaje krojStroju`);
+  for (const f of ["src/ui/stroj360/scena360.ts", "src/ui/obraz3d/postac.ts"]) ok(/ladujModelPilkarza/.test(czytaj(f)) && /warstwyPoUtworzeniu\(post\.rig, ub\)/.test(czytaj(f)), `16. ${f}: ten sam model i warstwy (getry, ochraniacze) co mecz`);
+  ok(/if \(ub\.nogi\) \{ synchronizujProgGetrow\(rig, ub\.nogi\.getry\); getryKompletu\(rig, ub\); \}/.test(czytaj("src/ui/ubior3d.ts")) && !/ustawProgGetrow\(post\.rig/.test(czytaj("src/ui/stroj360/scena360.ts")), "16. wysokość getra wg wariantu — jedna funkcja dla okna 360°, obrazu na ekranie Stroje, kreatora, karty i zdjęć");
+  ok(/sedziowie3d/.test("sedziowie3d") && /type stworzPostac/.test(czytaj("src/ui/three/sedziowie3d.ts")) && /rola: o\.rola \?\? \(o\.sedzia \? "sedzia"/.test(czytaj("src/ui/three/zawodnik3d.ts")), "16. sędziowie (główny, asystenci, techniczny) z tej samej stworzPostac → ten sam krój i getry");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -2518,7 +2600,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

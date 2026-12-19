@@ -26,13 +26,13 @@ export interface StanKreatoraWygladu {
 }
 
 /** Stan kreatora wyglądu. `dnaStart`/`wygladStart` — edycja istniejącego zawodnika (jego twarz i dotychczasowe zmiany). */
-export function useKreatorWygladu(o: { swiat: StanGry | null; ziarno: string; wzrost: number; aktywny?: boolean; dnaStart?: number; wygladStart?: WygladOsoby }): StanKreatoraWygladu {
+export function useKreatorWygladu(o: { swiat: StanGry | null; ziarno: string; wzrost: number; /** 2.1.12: wiek postaci (baza wyglądu: zarost, tatuaż) */ wiek?: number; aktywny?: boolean; dnaStart?: number; wygladStart?: WygladOsoby }): StanKreatoraWygladu {
   const [los, setLos] = useState(1);
   const [dna, setDna] = useState<number | null>(o.dnaStart ?? null);
   const [w, setW] = useState<Record<string, number>>({});
   const twarze = useMemo(() => (o.swiat && o.aktywny !== false ? propozycjeTwarzy(o.swiat, 6, `${o.ziarno}|${los}`) : []), [o.swiat, los, o.aktywny !== false]); // eslint-disable-line react-hooks/exhaustive-deps
   const dnaW = dna ?? twarze[0] ?? null;
-  const baza = useMemo(() => (dnaW != null ? wartosciBazowe(dnaW, o.wzrost, 18) : {}), [dnaW, o.wzrost]);
+  const baza = useMemo(() => (dnaW != null ? wartosciBazowe(dnaW, o.wzrost, o.wiek ?? 18) : {}), [dnaW, o.wzrost, o.wiek]);
   useEffect(() => {
     setW((stare) => ({ ...baza, ...(dnaW === o.dnaStart && o.wygladStart ? migrujWyglad(o.wygladStart).v : {}), ...(stare.__dna === dnaW ? stare : {}), __dna: dnaW ?? 0 }));
   }, [dnaW]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -64,14 +64,15 @@ export function SkanerKreatora({ k, wiek, rola }: { k: StanKreatoraWygladu; wiek
 }
 
 /** Edytor od głowy do stóp na stanie kreatora (ten sam w obu trybach). */
-export function EdytorWygladuKreatora({ k, imie, nazwisko, pozS, wiek, wzrost, setWzrost, wzrostMin, wzrostMax, klub, jersey, zakladka, napis, setNapis }: {
+export function EdytorWygladuKreatora({ k, imie, nazwisko, pozS, wiek, wzrost, setWzrost, wzrostMin, wzrostMax, klub, jersey, zakladka, napis, setNapis, swiat, numer }: {
   k: StanKreatoraWygladu; imie: string; nazwisko: string; pozS: PozycjaSzczegolowa; wiek: number;
   wzrost: number; setWzrost: (w: number) => void; wzrostMin: number; wzrostMax: number; klub: Klub | null; jersey: string; zakladka?: ZakladkaWygladu;
   /** łatka 1.12: napis na koszulce (oba tryby — ta sama karta w zakładce „Sprzęt”) */ napis?: NapisKoszulki; setNapis?: (n: NapisKoszulki) => void;
+  /** 2.1.12: świat i numer — karta zawodnika w trybie „Portret” */ swiat?: StanGry | null; numer?: number;
 }) {
   if (k.dnaW == null) return null;
   return (
     <EdytorWygladu dna={k.dnaW} imie={imie} nazwisko={nazwisko} pozS={pozS} wiekStart={wiek} wzrost={wzrost} setWzrost={setWzrost} wzrostMin={wzrostMin} wzrostMax={wzrostMax}
-      klub={klub} jersey={jersey} v={{ ...k.baza, ...k.v }} setV={k.setV} baza={k.baza} zakladka={zakladka} napis={napis} setNapis={setNapis} poziom={klub?.poziom} />
+      klub={klub} jersey={jersey} v={{ ...k.baza, ...k.v }} setV={k.setV} baza={k.baza} zakladka={zakladka} napis={napis} setNapis={setNapis} poziom={klub?.poziom} swiat={swiat} numer={numer} />
   );
 }

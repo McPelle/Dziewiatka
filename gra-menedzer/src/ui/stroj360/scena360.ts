@@ -9,7 +9,7 @@
 // zwalniany kilkanaście sekund po zamknięciu ostatniego podglądu (iOS ma twardy limit kontekstów i pamięci).
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { ladujModelPilkarza, ustawProgGetrow } from "../three/pilkarzModel";
+import { ladujModelPilkarza } from "../three/pilkarzModel";
 import { opisUbioru } from "../../engine/generatorUbioru";
 import { opcjeModeluUbioru, ubiorPodgladu, warstwyPoUtworzeniu } from "../ubior3d";
 import { dodajCzapkeISzalik, opcjePostaciSztabu, ubiorSztabuZBarw } from "../ubiorSztabu3d";
@@ -250,7 +250,7 @@ export class Widok360 {
       return this.podmienPostac(post, k, tex, texR, kT, zPamieci, proba, t0);
     }
     // getry: wysokość wg zwyczaju z DNA albo chipu (próg skóry w shaderze getra), potem warstwy (nagolennik pod getrem, taśma, lajkry)
-    if (!k.cywil && ub.nogi && post.rig) { const prog = post.rig.styl?.getry ?? 9; if (ub.nogi.getry.wariant === "zrolowane" && prog >= 1) ustawProgGetrow(post.rig, ub.nogi.getry.gora); else if (ub.nogi.getry.wariant !== "zrolowane" && prog < 1) ustawProgGetrow(post.rig, 9); }
+    // (próg getra wg wariantu kompletu — wspólny ubior3d.synchronizujProgGetrow w warstwyPoUtworzeniu, 2.1.12)
     try { warstwyPoUtworzeniu(post.rig, ub); } catch { /* postać proceduralna */ }
     staty.ubior = opisUbioru(ub); this.onUbior?.(staty.ubior);
     // rękawy z osobnej tekstury: naszywki ligi/UEFA, sponsor rękawa, opaski — ostre przy zbliżeniu

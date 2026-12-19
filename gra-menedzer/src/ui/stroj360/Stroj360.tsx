@@ -10,7 +10,7 @@ import { leniwy } from "../leniwe/leniwy";
 import { webglDostepny } from "../leniwe/stroj3d";
 import { StrojSvg } from "../StrojSvg";
 import { uriZasobu } from "../uriZasobu";
-import { CZCIONKA, K, web } from "../styl";
+import { CZCIONKA, K, TLO_OKNA_PELNEGO, web } from "../styl";
 import type { OpcjeStroju3D } from "../three/wzorStroju";
 import type { PropsWidoku360 } from "./Widok360";
 import { wyborSprzetu } from "../../engine/wygladOsoby";
@@ -169,7 +169,7 @@ export function Okno360({ widoczny, onZamknij, opcje }: { widoczny: boolean; onZ
   if (!widoczny) return null;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onZamknij}>
-      <View style={{ flex: 1, backgroundColor: "rgba(3,6,10,0.94)", paddingTop: 10, paddingHorizontal: 10, ...web({ paddingTop: "max(10px, env(safe-area-inset-top))" }) }}>
+      <View style={{ flex: 1, backgroundColor: TLO_OKNA_PELNEGO, paddingTop: 10, paddingHorizontal: 10, ...web({ paddingTop: "max(10px, env(safe-area-inset-top))" }) }}>
         <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 8, maxWidth: 720, width: "100%", alignSelf: "center" }}>
           <Text style={{ flex: 1, color: K.tekst, fontSize: 16, fontWeight: "800", fontFamily: CZCIONKA }} numberOfLines={1}>{opcje.tytul ?? "Strój 360°"}</Text>
           <PrzyciskZamknij onPress={onZamknij} etykieta="Zamknij podgląd stroju" />

@@ -112,7 +112,7 @@ export const POLA_WYGLADU: PoleWygladu[] = [
   { id: "tatuazWielkosc", zak: "detale", sek: "Tatuaże", et: "Wielkość", opcje: ["mały", "średni", "duży"] },
   { id: "tatuazMotyw", zak: "detale", sek: "Tatuaże", et: "Motyw", opcje: ["mieszany (własny wzór)", "geometryczny", "napis", "gwiazda", "róża"] },
   { id: "tatuazWzor", zak: "detale", sek: "Tatuaże", et: "Wariant wzoru", opcje: ["wzór A", "wzór B", "wzór C", "wzór D", "wzór E", "wzór F"] },
-  { id: "tatuazWiek", zak: "detale", sek: "Tatuaże", et: "Zrobiony w wieku", min: 14, max: 30, krok: 1, fmt: (v) => `${pl(v)} l.` },
+  { id: "tatuazWiek", zak: "detale", sek: "Tatuaże", et: "Zrobiony w wieku", min: 18, max: 30, krok: 1, fmt: (v) => `${pl(v)} l.` },
   { id: "bizuteria", zak: "detale", sek: "Biżuteria (zdejmowana na mecz)", et: "Biżuteria", opcje: ["brak", "kolczyk w lewym uchu", "kolczyki w obu uszach", "łańcuszek"] },
   { id: "opaskaNadgarstek", zak: "detale", sek: "Biżuteria (zdejmowana na mecz)", et: "Opaska na nadgarstek", opcje: ["brak", "silikonowa", "materiałowa"] },
   { id: "okulary", zak: "detale", sek: "Wzrok", et: "Okulary poza boiskiem", opcje: ["z genów (zwykle od ok. 45 l.)", "soczewki", "cienkie metalowe", "grube oprawki", "prostokątne"] },
@@ -152,6 +152,9 @@ const najblizszy = (kol: number[], lista: string[]) => {
   return b;
 };
 
+/** 2.1.12: domyślny wiek zrobienia tatuażu — nie później niż obecny wiek dorosłego (19 l. tylko gdy ma ≥ 19), a junior (< 18)
+ *  tatuażu jeszcze nie ma: pojawi się najwcześniej w 18. urodziny (pole od 18 l.). */
+export const domyslnyWiekTatuazu = (wiek: number): number => Math.max(18, Math.min(19, Math.round(wiek)));
 /** Wartości z samego DNA (bez nadpisań) — punkt startowy suwaków. Liczy wspólnymi funkcjami (twarz, geny, budowa). */
 export function wartosciBazowe(dna: number, wzrost: number, wiek = 18): Record<string, number> {
   const stare = wygladOsoby(dna);
@@ -172,7 +175,7 @@ export function wartosciBazowe(dna: number, wzrost: number, wiek = 18): Record<s
       gestoscWlosow: 1 - g.przerzedzenie / 0.6, siwienieOd: g.startSiwienia, tempoSiwienia: g.czasSiwienia, wzorSiwienia: g.wzorSiwienia, zarost: p.zarost, zarostGest: p.zarostDl || 0.6, brodaWczesniej: g.brodaWczesniej,
       waga: b.waga, somatotyp: b.somatotyp === "ektomorfik" ? 0 : b.somatotyp === "endomorfik" ? 2 : 1, miesnie: 0.5, tycieGeny: g.tycie,
       barki: prof.postura.barki, tulow: 1, talia: 1, rece: 1, nogi: prof.postura.nogi, dlonie: 1, stopa: Math.max(38, Math.min(48, Math.round(((wzrost - 178) / 4.5 + 43) * 2) / 2)),
-      tatuaze: 0, tatuazWzor: 0, tatuazWiek: 19, bizuteria: prof.detale.kolczyk ? 1 : 0, opaskaNadgarstek: 0, okulary: 0, blizna: 0, nosLamany: prof.detale.nosLamany ? 1 : 0, znamie: 0,
+      tatuaze: 0, tatuazWzor: 0, tatuazWiek: domyslnyWiekTatuazu(wiek), bizuteria: prof.detale.kolczyk ? 1 : 0, opaskaNadgarstek: 0, okulary: 0, blizna: 0, nosLamany: prof.detale.nosLamany ? 1 : 0, znamie: 0,
       ...indeksyZDna(dna), // 2.1.10: krój napisu, podeszwa, cholewka, rękawice, plaster, tatuaże, fryzura meczowa, karta — z DNA
       korki: 0, korkiKolor: 0, getry: 0, rekaw: 0, rekawiczki: 0, rekawiceKolor: 0, koszulka: 0, opaskaRamie: 0, tejpy: 0, ochraniacze: 0, podtrzymanie: 0, opaskaWlosy: prof.detale.opaska ? 1 : 0, opaskaReka: 0, postawa: 1, chod: 0, cieszynka: prof.zwyczaje.cieszynka % 6,
     });

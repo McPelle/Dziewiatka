@@ -75,7 +75,7 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
   return (
     <View style={st.ekran}>
       {/* wybór ligi — osobny pasek z logo ligi */}
-      <View style={{ flexShrink: 0, backgroundColor: "rgba(0,0,0,0.25)", borderBottomWidth: 1, borderBottomColor: K.linia }}>
+      <View style={{ flexShrink: 0, backgroundColor: K.tlo, borderBottomWidth: 1, borderBottomColor: K.linia, zIndex: 2, ...web({ backgroundImage: "linear-gradient(rgba(0,0,0,0.25), rgba(0,0,0,0.25))" }) }}>{/* 2.1.12: pasek nieprzezroczysty — bez prześwitu innej tabeli za nagłówkiem */}
         <ScrollView ref={pasekLig as never} horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0, height: 58, minHeight: 58 }} contentContainerStyle={{ paddingHorizontal: 12, height: 58, gap: 8, alignItems: "center" }}>
           {ligaJun ? (
             <Pressable key="jun" onPress={() => setPoziom(0)} accessibilityRole="tab" accessibilityState={{ selected: poziom === 0 }} onLayout={(e) => { pozycjeLig.current[0] = e.nativeEvent.layout.x; }}

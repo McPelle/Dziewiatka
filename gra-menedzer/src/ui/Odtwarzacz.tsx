@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { aktualny, gra, glosnosc, grajUtwor, losowo, muzykaWlaczona, NAZWA_GATUNKU, nastepny, poprzedni, subskrybuj, ustawGlosnosc, ustawLosowo, ustawMuzyke, UTWORY } from "./muzyka";
-import { CZCIONKA, K, st } from "./styl";
+import { CZCIONKA, K, st, web } from "./styl";
 import { Ikona, ikonaDla, TekstZIkona } from "./Ikona";
 
 function useMuzyka() {
@@ -79,13 +79,13 @@ export function TerazGra() {
     return subskrybuj(() => {
       if (!gra()) return; const a = aktualny(); if (a.i === ost) return; ost = a.i;
       setPokaz(`${a.u.tytul} — ${a.u.wykonawca}`);
-      setTimeout(() => setPokaz(null), 5000);
+      setTimeout(() => setPokaz(null), 3000); // 2.1.12: krócej i w rogu — nie zasłania treści
     });
   }, []);
   if (!pokaz || Platform.OS !== "web") return null;
   return (
-    <View pointerEvents="none" style={{ position: "absolute", bottom: 96, left: 12, right: 12, alignItems: "center", zIndex: 999 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "rgba(11,20,32,0.92)", borderColor: K.akcent, borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 }}>
+    <View pointerEvents="none" style={{ position: "absolute", top: 6, right: 8, maxWidth: 240, alignItems: "flex-end", zIndex: 999, ...web({ top: "max(6px, env(safe-area-inset-top))" }) }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(11,20,32,0.92)", borderColor: K.akcent, borderWidth: 1, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4, opacity: 0.94 }}>
         <Text style={{ fontSize: 16 }}>🎵</Text>
         <View>
           <Text style={{ color: K.akcent, fontSize: 10, fontWeight: "900", letterSpacing: 1, fontFamily: CZCIONKA }}>TERAZ GRA</Text>

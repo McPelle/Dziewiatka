@@ -101,9 +101,21 @@ const lajkryWSkorze = bieliznaWSkorze;
 
 /** Warstwy wymagające modelu (po stworzModel/stworzPostac): długie lajkry albo spodnie bramkarskie, getry (nad kolano / zrolowane
  *  z widocznym nagolennikiem, taśma). Raz przy tworzeniu. */
+/** 2.1.12 (jeden organizm): próg getra w shaderze modelu zgodny z wariantem kompletu (zrolowane → krawędź `gora`, do kolana / nad
+ *  kolano → pełny getr). Dotąd robiło to tylko okno 360° (scena360) — obraz postaci na ekranie Stroje, kreator, karta i zdjęcia
+ *  zostawiały próg z DNA modelu, więc ten sam strój miał w różnych widokach inną wysokość getra. Teraz każda ścieżka 3D
+ *  (stworzPostac → warstwyPoUtworzeniu): zawodnicy, bramkarze i sędziowie. Ten sam efekt co pilkarzModel.ustawProgGetrow. */
+export function synchronizujProgGetrow(rig: Rig, g: { wariant: string; gora: number }) {
+  const r = rig as Rig & { styl?: { getry?: number }; stroj?: { getry?: { userData?: { uProg?: { value: number } } } } };
+  const prog = r.styl?.getry ?? 9;
+  const nowy = g.wariant === "zrolowane" ? (prog >= 1 ? g.gora : prog) : (prog < 1 ? 9 : prog);
+  if (nowy === prog) return;
+  const u = r.stroj?.getry?.userData?.uProg; if (u) u.value = nowy;
+  if (r.styl) r.styl.getry = nowy;
+}
 export function warstwyPoUtworzeniu(rig: Rig | undefined, ub: Ubior) {
   if (!rig) return;
-  if (ub.nogi) getryKompletu(rig, ub);
+  if (ub.nogi) { synchronizujProgGetrow(rig, ub.nogi.getry); getryKompletu(rig, ub); }
   if (ub.czapka?.rodzaj === "zimowa") czapkaZimowa3d(rig, ub.czapka.kolor); else czapkaBramkarza(rig, ub.czapka?.kolor ?? null); // 1.19 C: czapka zimowa z nawyku
   const dl = ub.spodnieBramkarza ? "spodnie" : ub.lajkry?.dlugosc;
   if (!dl || dl === "krotkie" || dl === "udo") return; // 1.6.6: krótkie i do połowy uda kończą się równo z nogawką (cięcie z stworzModel)

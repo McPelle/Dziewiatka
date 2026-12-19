@@ -7,6 +7,9 @@ import MOTYW from "./motywGry.json";
 // JEDNO ŹRÓDŁO MOTYWU: src/ui/motywGry.json — te same wartości czyta scripts/paczka/indexHtml.mjs (zmienne CSS --dzm-* dla ekranu
 // startowego/aktualizacji i paska nowej wersji, które działają zanim wczyta się JS gry). Zmiana motywu tutaj = zmiana także tam.
 export const K = { ...MOTYW.kolory };
+/** 2.1.12: tło okna pełnoekranowego (treść leży wprost na nim, bez karty — np. okno strojów 360°): w pełni kryjące, żeby ekran
+ *  pod spodem (chipy, podpisy) nie prześwitywał. Przyciemnienie pod dialogiem z kartą może zostać półprzezroczyste. */
+export const TLO_OKNA_PELNEGO = "#03060a";
 
 // Jednolita, czytelna czcionka (na web stos systemowych sans-serif; na natywnych — systemowa).
 export const CZCIONKA = Platform.OS === "web" ? MOTYW.czcionka : undefined;

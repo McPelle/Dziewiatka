@@ -1,6 +1,7 @@
 // Dzień po dniu w karierze zawodnika: ten sam kalendarz i silnik co kariera menedżera (dzien.ts: dalejDzien — świat, ligi,
 // puchary, mecze klubu zawodnika symulowane silnikiem meczu), plus warstwa zawodnika: zajęcia 1:1, decyzja trenera, rejestr
 // meczu (nota 1–10, gole, asysty, minuty), strażnik zawodnika, przełom sezonu (nowySezon) bez decyzji menedżerskich.
+import { poMeczuJuniorow } from "../zywySwiat";
 import { PREFIKS_KRONIKI } from "../kronikaSwiata";
 import { meczeKadryZawodnika, usunKadreNaZywo } from "../generatorReprezentacji/naZywo"; // łatka 1.13: mecze kadry w dzienniku meczów
 import type { StanGry, Wiadomosc, Zawodnik, Zdarzenie } from "../types";
@@ -233,7 +234,8 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   if (s.koniecSezonu) return przelomSezonu(s);
   let z = mojZawodnik(s);
   // biografia z danych kreatora (wspólny generatorKarier) — bez zmyślonej przeszłości sprzed kariery
-  if (z.bio?.j !== kz.start.klub || z.bio?.r !== kz.start.sezon) z.bio = kotwicaZKreatora(s, z, kz.start);
+  // 2.1.12: także gdy strażnik biografii trafił w ten sam pierwszy klub (wychowanek), ale dopisał obcą akademię (`a` — kreator jej nie ma)
+  if (z.bio?.j !== kz.start.klub || z.bio?.r !== kz.start.sezon || z.bio?.a != null) z.bio = kotwicaZKreatora(s, z, kz.start);
   const data = dzisData(s);
   const dz = s.okres ? null : dzisiaj(s);
   const typDnia = s.okres ? "okres" : dz!.typ;
@@ -274,6 +276,8 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   const mecze: MeczZawodnika[] = !meczowy ? meczSparingu(s, z, data, kolejka0) : kz.druzyna === "seniorzy" ? meczeSeniorow(s, z, m0, typDnia, kolejka0, xi0, lawka0, data, decyzja) : (typDnia === "mecz" ? meczeJuniorow(s, z, m0, data, kolejka0, decyzja) : []);
   // raport.mecz = mecz drużyny z największym udziałem zawodnika (dwa mecze jednego dnia: liga + runda pucharu w ramach kolejki)
   if (mecze.length) { raport.mecz = [...mecze].sort((a, b) => b.minuty - a.minuty)[0]; raport.typ = "mecz"; if (mecze.length > 1) raport.mecze = mecze; }
+  // 2.1.12: prasa i kibice o meczu drużyny juniorów zawodnika (zywySwiat: poMeczuJuniorow) — nie relacje seniorów
+  for (const m of mecze) if (m.druzyna === "U17" || m.druzyna === "U19") { try { poMeczuJuniorow(s, { ...m, druzyna: m.druzyna, zawodnik: m.gole ? `${z.imie} ${z.nazwisko}` : undefined }); } catch { /* prasa milczy */ } }
   // łatka 2.0.1: odprawa w szatni przed meczem i słowa po meczu — ten sam generator przemów co u menedżera (mówi trener AI)
   const glowny = raport.mecz; let slowaPo = "";
   if (glowny && kz.druzyna === "seniorzy") {

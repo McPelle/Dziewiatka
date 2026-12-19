@@ -12,7 +12,7 @@ import { Sekcja } from "./komponenty";
 import { Ikona } from "./Ikona";
 import { CZCIONKA, K, st } from "./styl";
 import { M } from "./motyw";
-import { nawykSkarpet, przepisKoloruSkarpet, ochraniaczeZawodnika } from "../engine/kompletMeczowy/getry";
+import { opisGetrowISkarpet, ochraniaczeZawodnika } from "../engine/kompletMeczowy/getry";
 
 const Pr = ({ e, w }: { e: string; w: string }) => (
   <View style={{ flexDirection: "row", paddingVertical: 3, gap: 8 }}>
@@ -33,9 +33,7 @@ export function SprzetZawodnika({ s, z }: { s: StanGry; z: Zawodnik }) {
       const os = { id: z.id, dna: z.dna, wiek: z.wiek, imie: z.imie, nazwisko: z.nazwisko, umiej: z.umiej, kraj: z.kraj, poz: z.poz, bramkarz: z.poz === "BR", poziom: k?.poziom ?? 8, klubId: z.klubId };
       const b = sprzetZRejestru(os, { sezon: s.sezon, data });
       const naw = ((k?.murawa as NawierzchniaMeczu | undefined) ?? nawierzchniaDomyslna(k?.poziom ?? 8)) as NawierzchniaMeczu;
-      const ns = nawykSkarpet({ id: z.id, dna: z.dna, wiek: z.wiek }, z.poz === "BR"), scisle = przepisKoloruSkarpet({ poziom: k?.poziom ?? 8 });
-      const skarpety = ns.styl === "klasyczne" ? "klasyczne getry ze stopą"
-        : `getry cięte nad kostką, skarpety antypoślizgowe ${ns.ulubiony === "biale" ? "białe" : ns.ulubiony === "czarne" ? "czarne" : "w kolorze getrów"}${scisle && ns.ulubiony !== "wKolorGetra" ? " (w lidze: w kolorze getrów albo pod taśmą)" : ""}`;
+      const skarpety = opisGetrowISkarpet({ id: z.id, dna: z.dna, wiek: z.wiek, bramkarz: z.poz === "BR", poziom: k?.poziom ?? 8 }); // 2.1.12: wysokość getra z wyboru gracza
       const ochraniacze = ochraniaczeZawodnika({ id: z.id, dna: z.dna, wiek: z.wiek, wzrost: z.wzrost, poziom: k?.poziom ?? 8, bramkarz: z.poz === "BR" }).opis;
       return { skarpety, ochraniacze, b, op: opisSprzetu(b), mecz: butyNaMecz(b, { nawierzchnia: naw }), naw, r: z.poz === "BR" ? rekawiceZRejestru(os, { sezon: s.sezon }) : null, ak: akcesoriaZawodnika(os, { sezon: s.sezon }, k?.barwyWlasne) };
     } catch { return null; }

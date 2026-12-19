@@ -33,7 +33,10 @@ function Przycisk({ t, onPress, kolor, aktywny }: { t: string; onPress: () => vo
   );
 }
 
-export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
+/** `odczyt` (2.1.12, kariera zawodnika): ten sam widok bez decyzji klubowych — obóz, obciążenia, sparingi, kadra i media ustala
+ *  klub (zawodnik U-17 z portfelem 0 zł nie wybiera obozu za 200 tys. zł). Jedna sekcja, dwie role. */
+export function SekcjeOkresu({ s, odswiez, odczyt }: { s: StanGry; odswiez: () => void; odczyt?: boolean }) {
+  const dec = !odczyt;
   const o = s.okres!; const g = genOkresu(s); const k = s.kluby[s.mojKlub];
   const [sklad, setSklad] = useState(false);
   const [kartaM, setKartaM] = useState<MeczKarty | null>(null); // karta sparingu (relacja / zapowiedź)
@@ -60,16 +63,16 @@ export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }
 
       <Text style={[st.naglowek, { marginTop: 12 }]}>📈 Plan obciążeń</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-        {(Object.keys(OBCIAZENIA) as Obciazenie[]).map((x) => <Przycisk key={x} t={OBCIAZENIA[x].nazwa} aktywny={g.obciazenie === x} kolor={g.obciazenie === x ? K.niebieski : undefined} onPress={() => { ustawObciazenie(s, x); odswiez(); }} />)}
+        {dec && (Object.keys(OBCIAZENIA) as Obciazenie[]).map((x) => <Przycisk key={x} t={OBCIAZENIA[x].nazwa} aktywny={g.obciazenie === x} kolor={g.obciazenie === x ? K.niebieski : undefined} onPress={() => { ustawObciazenie(s, x); odswiez(); }} />)}
       </View>
-      <Text style={[st.maly, { marginTop: 4 }]}>{OBCIAZENIA[g.obciazenie].opis}{g.zmeczenie > 0 ? ` Zmęczenie drużyny: ${g.zmeczenie.toFixed(1).replace(".", ",")}${g.zmeczenie > 8.5 ? " — wysoko!" : ""}.` : ""}</Text>
+      <Text style={[st.maly, { marginTop: 4 }]}>{odczyt ? `${OBCIAZENIA[g.obciazenie].nazwa} (ustala trener). ` : ""}{OBCIAZENIA[g.obciazenie].opis}{g.zmeczenie > 0 ? ` Zmęczenie drużyny: ${g.zmeczenie.toFixed(1).replace(".", ",")}${g.zmeczenie > 8.5 ? " — wysoko!" : ""}.` : ""}</Text>
 
       <Text style={[st.naglowek, { marginTop: 12 }]}>⛺ Obóz / zgrupowanie</Text>
       {o.oboz || g.oboz ? (
         <View>
           <Text style={st.tekst}>{g.oboz?.nazwa ?? OBOZY_PRZYG.find((x) => x.id === o.oboz?.id)?.nazwa}</Text>
           {g.oboz?.dni ? <Text style={st.maly}>{fmtData(dataDniaOkresu(o, g.oboz.od))} – {fmtData(dataDniaOkresu(o, g.oboz.od + g.oboz.dni - 1))} · {g.oboz.baza} · {g.oboz.transport} · koszt klubu {zl(g.oboz.kosztKlubu)}</Text> : null}
-          {g.oboz?.dni ? (<>
+          {g.oboz?.dni && dec ? (<>
             <Pressable onPress={() => setSklad(!sklad)} style={{ marginTop: 6 }}><Text style={[st.maly, { color: K.niebieski, fontWeight: "800" }]}>🧳 Skład na obóz: {skladObozu.size} {sklad ? "▲" : "▼"}</Text></Pressable>
             {sklad && [...k.zawodnicy, ...(k.testowani ?? []), ...g.juniorzy].filter((id, i, a) => a.indexOf(id) === i && s.zawodnicy[id]).map((id) => { const z = s.zawodnicy[id]; const jedzie = skladObozu.has(id);
               return (<Pressable key={id} onPress={() => { const b = przelaczNaObozie(s, id); odswiez(); if (b) komunikat(b); }} style={[st.wiersz, { paddingVertical: 3 }]}>
@@ -78,7 +81,7 @@ export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }
               </Pressable>); })}
           </>) : null}
         </View>
-      ) : g.oferty.map((of) => (
+      ) : odczyt ? <Text style={st.maly}>Obóz wybiera klub (zarząd i trener) — decyzja jeszcze nie zapadła.</Text> : g.oferty.map((of) => (
         <View key={of.id} style={[st.wiersz, { paddingVertical: 6, borderTopWidth: 1, borderTopColor: K.linia, gap: 8, alignItems: "flex-start" }]}>
           <View style={{ flex: 1 }}>
             <Text style={[st.tekst, { fontSize: 13.5 }]}>{of.zagr ? "✈️ " : of.dni ? "🚌 " : "🏠 "}{of.nazwa} {of.dni ? <Text style={st.maly}>({of.dni} dni od {krotko(dataDniaOkresu(o, Math.max(of.od, o.dzien + 1)))})</Text> : null}</Text>
@@ -95,12 +98,12 @@ export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }
         <Pressable key={i} onPress={() => setKartaM(kartaSparingu(s, sp, krotko(dataOkresu(s, sp.dzien))))} style={({ pressed }) => [st.wiersz, { paddingVertical: 3, gap: 6, minHeight: 30, opacity: pressed ? 0.6 : 1 }]}>
           {HERB_SPARINGU.has(sp.typ) ? <HerbKlubuNazwa s={s} nazwa={sp.rywal} rozmiar={16} brak="zagranica" /> : null}
           <Text style={[st.maly, { flex: 1, textDecorationLine: sp.odwolany ? "line-through" : "none" }]}>{IK[sp.typ] ?? "⚽"} {nazwaDnia(dataOkresu(s, sp.dzien)).slice(0, 3)} {krotko(dataOkresu(s, sp.dzien))}: {sp.rywal}{sp.wynik ? ` — ${sp.wynik}` : ""}{sp.format ? ` · ${sp.format}` : ""}{sp.miejsce ? ` · ${sp.miejsce}` : ""}{sp.transmisja ? " · 📹" : ""}{sp.odwolany ? ` (${sp.odwolany})` : ""}</Text>
-          {!sp.wynik && !sp.odwolany && sp.dzien > o.dzien && <Pressable onPress={() => { const b = odwolajSparing(s, sp.dzien); odswiez(); if (b) komunikat(b); }}><Text style={[st.maly, { color: K.czerwony }]}>✕</Text></Pressable>}
+          {dec && !sp.wynik && !sp.odwolany && sp.dzien > o.dzien && <Pressable onPress={() => { const b = odwolajSparing(s, sp.dzien); odswiez(); if (b) komunikat(b); }}><Text style={[st.maly, { color: K.czerwony }]}>✕</Text></Pressable>}
         </Pressable>
       ))}
       <KartaMeczu s={s} mecz={kartaM} onClose={() => setKartaM(null)} />
-      {g.propozycje.length > 0 && <Text style={[st.maly, { marginTop: 6, fontWeight: "800", color: K.tekst }]}>Propozycje terminów:</Text>}
-      {g.propozycje.slice(0, 8).map((p) => (
+      {dec && g.propozycje.length > 0 && <Text style={[st.maly, { marginTop: 6, fontWeight: "800", color: K.tekst }]}>Propozycje terminów:</Text>}
+      {(dec ? g.propozycje.slice(0, 8) : []).map((p) => (
         <View key={p.id} style={{ paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             {HERB_SPARINGU.has(p.typ) ? <HerbKlubuNazwa s={s} nazwa={p.rywal} rozmiar={20} brak="zagranica" /> : null}
@@ -113,7 +116,7 @@ export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }
           </View>
         </View>
       ))}
-      {extraRywale.length > 0 && (<>
+      {dec && extraRywale.length > 0 && (<>
         <Pressable onPress={() => setEkstra(!ekstra)} style={{ marginTop: 6 }}><Text style={[st.maly, { color: K.niebieski, fontWeight: "800" }]}>＋ Mecz z ekipą spoza lig / mecz testowy {ekstra ? "▲" : "▼"}</Text></Pressable>
         {ekstra && extraRywale.map((r, i) => (
           <Pressable key={i} style={[st.wiersz, { paddingVertical: 5, borderTopWidth: 1, borderTopColor: K.linia }]} onPress={() => { const d = wolnyDzien(o.dzien + 1); if (d < 0) { komunikat("Brak wolnego terminu."); return; } const b = zaplanujSparing(s, r.nazwa, r.typ, d, { uSiebie: true }); odswiez(); komunikat(b ?? `Umówione na ${fmtData(dataOkresu(s, d))}.`); }}>
@@ -129,8 +132,8 @@ export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }
       {g.juniorzy.filter((id) => s.zawodnicy[id]).map((id) => { const z = s.zawodnicy[id]; const wKadrze = k.zawodnicy.includes(id);
         return (<View key={id} style={[st.wiersz, { paddingVertical: 3, gap: 6 }]}>
           <Text style={[st.maly, { flex: 1 }]}>🌱 {z.imie} {z.nazwisko} ({z.wiek} l., {z.poz}, OVR {Math.floor(z.umiej)}) — {wKadrze ? "w pierwszym zespole" : "trenuje z pierwszym zespołem"}</Text>
-          {!wKadrze && <Przycisk t="⬆ Do kadry" kolor={K.zielony} onPress={() => { const b = promujJuniora(s, id); odswiez(); if (b) komunikat(b); }} />}
-          {!wKadrze && <Przycisk t="✕" onPress={() => { zaprosJuniora(s, id); odswiez(); }} />}
+          {dec && !wKadrze && <Przycisk t="⬆ Do kadry" kolor={K.zielony} onPress={() => { const b = promujJuniora(s, id); odswiez(); if (b) komunikat(b); }} />}
+          {dec && !wKadrze && <Przycisk t="✕" onPress={() => { zaprosJuniora(s, id); odswiez(); }} />}
         </View>); })}
 
       {testy.length > 0 && (<>
@@ -143,8 +146,8 @@ export function SekcjeOkresu({ s, odswiez }: { s: StanGry; odswiez: () => void }
       <Text style={[st.naglowek, { marginTop: 12 }]}>📸 Media i kibice</Text>
       <Text style={st.maly}>Dzień medialny: {g.dzienMedialny != null ? fmtData(dataDniaOkresu(o, g.dzienMedialny)) : "nie zaplanowano"} · Prezentacja drużyny: {g.prezentacja != null ? fmtData(dataDniaOkresu(o, g.prezentacja)) : "nie zaplanowano"}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
-        {(g.dzienMedialny == null || g.dzienMedialny > o.dzien) && <Przycisk t="📸 Dzień medialny — najbliższy termin" onPress={() => { const b = zaplanujDzienMedialny(s, Math.max(o.dzien + 1, o.dniUrlopu)); odswiez(); if (b) komunikat(b); }} />}
-        {(g.prezentacja == null || g.prezentacja > o.dzien) && <Przycisk t="🎽 Prezentacja — tydzień przed startem" onPress={() => { const b = zaplanujPrezentacje(s, Math.max(o.dzien + 1, o.dniUrlopu, razem - 7)); odswiez(); if (b) komunikat(b); }} />}
+        {dec && (g.dzienMedialny == null || g.dzienMedialny > o.dzien) && <Przycisk t="📸 Dzień medialny — najbliższy termin" onPress={() => { const b = zaplanujDzienMedialny(s, Math.max(o.dzien + 1, o.dniUrlopu)); odswiez(); if (b) komunikat(b); }} />}
+        {dec && (g.prezentacja == null || g.prezentacja > o.dzien) && <Przycisk t="🎽 Prezentacja — tydzień przed startem" onPress={() => { const b = zaplanujPrezentacje(s, Math.max(o.dzien + 1, o.dniUrlopu, razem - 7)); odswiez(); if (b) komunikat(b); }} />}
       </View>
 
       {plan.length > 0 && (<>

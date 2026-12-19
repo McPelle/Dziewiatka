@@ -2,6 +2,7 @@
 // rzeki i jeziora (Natural Earth), autostrady (OSM), miasta, szczyty i krainy. Kluby jako herby na boiskach z OSM:
 // skalowanie przy oddalaniu, klastry z liczbą, Twój klub pulsuje w barwach klubu, rywale z Twojej ligi podświetleni,
 // derby i rezerwy połączone liniami, filtr lig, karta klubu z odległością i podglądem. Szczypanie / przesuwanie palcem.
+import { ligaDruzynyGracza } from "../engine/ligaJuniorow";
 import { PrzyciskZamknij } from "./ds/zamknij";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Animated, Easing, PanResponder, Platform, Pressable, ScrollView, Text, View } from "react-native";
@@ -166,7 +167,7 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
   const { punkty, bezPolozenia } = useMemo(() => klubyMapy(s, woj), [s, woj, moj.poziom]);
   const ja = punkty.find((p) => p.id === s.mojKlub);
   const mojLl = useMemo(() => ja?.ll ?? polozenie(moj.nazwa, moj.miasto, wojMapy(s, moj))?.ll, [ja, moj.nazwa]);
-  const ligaGracza = s.ligi[moj.poziom - 1];
+  const ligaGracza = ligaDruzynyGracza(s); // 2.1.12: junior kariery — jego liga juniorów (nie liga seniorów klubu)
   const rywale = useMemo(() => new Set((ligaGracza?.kluby ?? []).filter((id) => id !== s.mojKlub)), [ligaGracza]);
   const derby = useMemo(() => new Set(punkty.filter((p) => p.id !== s.mojKlub && p.rodzic !== moj.nazwa && nazwaPierwszejDruzyny(moj.nazwa) !== p.k.nazwa
     && (p.k.miasto === moj.miasto || (p.wSwiecie && !!mojLl && km(mojLl, p.ll) <= 25 && !!jestDerby(s, s.mojKlub, p.id)))).map((p) => p.id)), [punkty, mojLl]);
@@ -339,6 +340,19 @@ export function MapaWojewodztwa({ s, odswiez }: { s: StanGry; odswiez?: () => vo
         A.sx -= (dx / d) * push * wA; A.sy -= (dy / d) * push * wA; B.sx += (dx / d) * push * wB; B.sy += (dy / d) * push * wB; ruszone = true;
       }
       if (!ruszone) break;
+    }
+    // 2.1.12: herby ustępują podpisom miast wojewódzkich (Szczecin, Toruń, Białystok… nie są zasłonięte) — znacznik nachodzący na
+    // kropkę z podpisem przesuwa się pod albo nad niego (Twój klub stoi w miejscu; to samo miejsce na mapie Polski i województwa)
+    for (const m of MIASTA_MAPY) {
+      if (m.t > 1) continue;
+      const [cx, cy] = doEkranu(m.x, m.y); const w2 = (m.n.length * 6.6 + 8) / 2;
+      const b = [cx - w2, cy - 20, cx + w2, cy + 6];
+      for (const A of out) {
+        if (A.p?.id === s.mojKlub) continue;
+        const nx = Math.max(b[0], Math.min(A.sx, b[2])), ny = Math.max(b[1], Math.min(A.sy, b[3]));
+        if (Math.hypot(A.sx - nx, A.sy - ny) >= A.r) continue;
+        A.sy = A.sy >= cy - 7 ? b[3] + A.r + 1 : b[1] - A.r - 1;
+      }
     }
     const waga = (z: Zn) => (z.p?.id === wyb ? 3 : z.p?.id === s.mojKlub ? 2 : z.p && rywale.has(z.p.id) ? 1 : 0);
     return out.sort((a, b) => waga(a) - waga(b));
