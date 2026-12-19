@@ -12,6 +12,7 @@
 //   • tatuaże na łydce i szyi — naklejka cylindryczna na skórze (ten sam generator wzorów co przedramiona: tatuaze3d).
 import * as THREE from "three";
 import type { Rig } from "./pilkarzModel";
+import { KOLUMNY } from "./wlosy/karty";
 import type { FryzuraMeczowa, PlasterNosa } from "../../engine/wygladDodatki";
 
 type V3 = THREE.Vector3;
@@ -143,35 +144,79 @@ function matWlosow(kolor: string, lekka: boolean): THREE.Material {
   if (!m) { const map = pasma() ?? undefined, c = new THREE.Color(kolor).multiplyScalar(1.7); m = lekka ? new THREE.MeshLambertMaterial({ color: c, map }) : new THREE.MeshStandardMaterial({ color: c, map, roughness: 0.42, metalness: 0.05 }); m.userData.wspolny = true; m.name = "wlosy2110"; matCache.set(k, m); }
   return m;
 }
+/** Pasma-karty jak we fryzurze (atlas wlosy/tekstura: kolumna `kol`, v od nasady do końcówki) wzdłuż łamanej `pts`;
+ *  `nrm(i)` — kierunek „od środka” (karta leży stycznie do bryły), `szer(t)` — szerokość pasma. Zwraca pozycje/uv/indeksy. */
+function kartyPasm(lista: { pts: V3[]; nrm: (i: number) => V3; szer: (t: number) => number; kol: number; krzyz?: boolean }[], los: () => number): THREE.BufferGeometry {
+  const pos: number[] = [], uv: number[] = [], ind: number[] = [], d = new THREE.Vector3(), sv = new THREE.Vector3();
+  for (const p of lista) {
+    const n = p.pts.length; if (n < 2) continue;
+    const u0 = (p.kol + 0.08 + los() * 0.42) / KOLUMNY, u1 = u0 + 0.42 / KOLUMNY;
+    for (const obrot of p.krzyz ? [0, 1] : [0]) {
+      const st = pos.length / 3;
+      for (let i = 0; i < n; i++) {
+        d.copy(p.pts[Math.min(n - 1, i + 1)]).sub(p.pts[Math.max(0, i - 1)]).normalize();
+        sv.crossVectors(d, p.nrm(i)).normalize(); if (obrot) sv.crossVectors(d, sv).normalize();
+        const t = i / (n - 1), w = p.szer(t) * 0.5;
+        for (const k of [-1, 1]) { const q = p.pts[i].clone().addScaledVector(sv, k * w); pos.push(q.x, q.y, q.z); uv.push(k < 0 ? u0 : u1, 1 - t); }
+      }
+      for (let i = 0; i < n - 1; i++) { const a = st + i * 2; ind.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ind); g.computeVertexNormals(); return g;
+}
 export function fryzuraMeczowa(rig: Rig, rodzaj: FryzuraMeczowa, kolorWlosow: string, lekka: boolean) {
   const g = glowaRig(rig); if (!g) return;
   if (rodzaj === "opaska") { opaskaDopasowana(rig, "#141414", "opaska", lekka); return; }
-  // kolor jak włosy na głowie: z materiału kart fryzury (gdy są), inaczej kolor włosów osoby
+  // JEDEN system z fryzurą: ten sam materiał kart pasm (atlas, kolor, połysk, alfa) co włosy na głowie; rdzeń matowy w kolorze włosów
   const kartyM = (rig.kosci.head?.getObjectByName("wlosyKarty") as THREE.Mesh | undefined)?.material as THREE.MeshStandardMaterial | undefined;
   if (kartyM?.color) kolorWlosow = "#" + kartyM.color.getHexString();
-  const gr = new THREE.Group(), mw = matWlosow(kolorWlosow, lekka), gumka = mat("#3b3d42", lekka, { szorstkosc: 0.35 });
-  const tylY = (y: number) => { const R = g.profil(y, 0, true); return g.cz - Math.max(R[26], R[27], R[28]); }; // zewnętrzny obrys włosów z tyłu // kąt −90° (tył głowy) = indeks 27 z 36
+  const mPasm: THREE.Material = kartyM ?? matWlosow(kolorWlosow, lekka);
+  const cR = new THREE.Color(kolorWlosow).multiplyScalar(0.8), mRdzen = mat("#" + cR.getHexString(), lekka, { szorstkosc: kartyM?.roughness ?? 0.6 });
+  const gr = new THREE.Group(), gumka = mat("#3b3d42", lekka, { szorstkosc: 0.35 });
+  let z0 = 2110; const los = () => ((z0 = (z0 * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const tylY = (y: number) => { const R = g.profil(y, 0, true); return g.cz - Math.max(R[26], R[27], R[28]); }; // zewnętrzny obrys włosów z tyłu
   if (rodzaj === "kok") {
-    const y = g.top - 0.03, z = tylY(y) + 0.03;
-    const kok = new THREE.Mesh(new THREE.SphereGeometry(0.034, 24, 16), matWlosow(kolorWlosow, lekka)); kok.scale.set(1.08, 0.88, 0.78); kok.position.set(g.cx, y + 0.012, z - 0.016); kok.rotation.set(0.4, 0, 0.9); gr.add(kok); // przylega do głowy, splot w fakturze
-    const t = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0045, 8, 20), gumka); t.position.set(g.cx, y + 0.004, z - 0.006); t.rotation.x = -0.9; gr.add(t);
+    // kok: pasma owinięte wokół rdzenia (pętle w różnych płaszczyznach), końcówki wsunięte; przylega do głowy
+    const y = g.top - 0.03, c = new THREE.Vector3(g.cx, y + 0.012, tylY(y) + 0.014), R = 0.03;
+    const rdz = new THREE.Mesh(new THREE.SphereGeometry(R * 0.86, 18, 12), mRdzen); rdz.scale.set(1.08, 0.88, 0.8); rdz.position.copy(c); gr.add(rdz);
+    const pasma = Array.from({ length: 16 }, (_, k) => { const os = new THREE.Vector3(los() - 0.5, los() - 0.5, (los() - 0.5) * 0.6).normalize(), u = new THREE.Vector3(1, 0, 0).cross(os).normalize(), v = os.clone().cross(u);
+      const a0 = los() * Math.PI * 2, dl = Math.PI * (1.2 + los() * 0.6), r = R * (0.95 + 0.08 * (k % 3));
+      const pts = Array.from({ length: 14 }, (_, i) => { const a = a0 + (i / 13) * dl; return c.clone().addScaledVector(u, Math.cos(a) * r * 1.08).addScaledVector(v, Math.sin(a) * r * 0.8); });
+      return { pts, nrm: (i: number) => pts[i].clone().sub(c).normalize(), szer: (t: number) => 0.022 * (1 - 0.4 * t), kol: 1 }; });
+    gr.add(new THREE.Mesh(kartyPasm(pasma, los), mPasm));
+    const t = new THREE.Mesh(new THREE.TorusGeometry(R * 0.7, 0.0035, 8, 20), gumka); t.position.copy(c).add(new THREE.Vector3(0, -0.006, 0.014)); t.rotation.x = -0.9; gr.add(t);
   } else if (rodzaj === "gumka") {
-    // kucyk: gumka przy potylicy, pasmo zwężające się ku dołowi, lekko wygięte od karku, z fakturą włosów
+    // kucyk: gumka przy potylicy, z niej kilkanaście pasm o różnej długości (poszarpane końcówki), zwężający się, lekko wygięty
     const y = g.top - 0.07, z = tylY(y);
     const krz = new THREE.CatmullRomCurve3([new THREE.Vector3(g.cx, y + 0.006, z + 0.014), new THREE.Vector3(g.cx, y - 0.006, z - 0.008), new THREE.Vector3(g.cx + 0.003, y - 0.05, z - 0.03), new THREE.Vector3(g.cx + 0.008, y - 0.11, z - 0.034), new THREE.Vector3(g.cx + 0.014, y - 0.17, z - 0.022)]);
-    const N = 32, RS = 14, geo = new THREE.TubeGeometry(krz, N, 1, RS, false), P = geo.getAttribute("position"), c = new THREE.Vector3(), v = new THREE.Vector3();
-    for (let i = 0; i <= N; i++) { const t = i / N, r = t < 0.12 ? 0.012 + 0.006 * Math.sin((t / 0.12) * Math.PI / 2) : 0.018 * Math.pow(1 - (t - 0.12) / 0.88, 0.75) + 0.0025; krz.getPointAt(t, c);
-      for (let j = 0; j <= RS; j++) { const q = i * (RS + 1) + j; v.fromBufferAttribute(P, q).sub(c); v.x *= 1.18 * r; v.y *= r; v.z *= 0.82 * r; v.add(c); P.setXYZ(q, v.x, v.y, v.z); } }
-    geo.computeVertexNormals();
-    gr.add(new THREE.Mesh(geo, matWlosow(kolorWlosow, lekka)));
+    const promien = (t: number) => t < 0.12 ? 0.011 + 0.005 * Math.sin((t / 0.12) * Math.PI / 2) : 0.016 * Math.pow(1 - (t - 0.12) / 0.88, 0.75) + 0.002;
+    const N = 24, F = krz.computeFrenetFrames(N, false);
+    // rdzeń (matowy, węższy) — bez prześwitów między pasmami
+    const rdz = new THREE.TubeGeometry(krz, N, 1, 10, false), P = rdz.getAttribute("position"), c = new THREE.Vector3(), v = new THREE.Vector3();
+    for (let i = 0; i <= N; i++) { const t = i / N, r = promien(t) * 0.62; krz.getPointAt(t, c); for (let j = 0; j <= 10; j++) { const q = i * 11 + j; v.fromBufferAttribute(P, q).sub(c).multiplyScalar(r).add(c); P.setXYZ(q, v.x, v.y, v.z); } }
+    rdz.computeVertexNormals(); gr.add(new THREE.Mesh(rdz, mRdzen));
+    const pasma = Array.from({ length: 18 }, (_, k) => {
+      const kat = (k / 18) * Math.PI * 2 + los() * 0.3, koniec = 0.78 + los() * 0.22, sk = 0.85 + los() * 0.3, n = Math.max(4, Math.round(N * koniec));
+      const pts = Array.from({ length: n + 1 }, (_, i) => { const t = (i / N), r = promien(t) * sk, j = Math.min(N, i);
+        return krz.getPointAt(Math.min(1, t)).addScaledVector(F.normals[j], Math.cos(kat) * r).addScaledVector(F.binormals[j], Math.sin(kat) * r); });
+      return { pts, nrm: (i: number) => { const j = Math.min(N, i); return F.normals[j].clone().multiplyScalar(Math.cos(kat)).addScaledVector(F.binormals[j], Math.sin(kat)).normalize(); }, szer: (t: number) => 0.016 * (1 - 0.5 * t), kol: 1, krzyz: k % 3 === 0 }; });
+    gr.add(new THREE.Mesh(kartyPasm(pasma, los), mPasm));
     const t0 = krz.getPointAt(0.1), tg = krz.getTangentAt(0.1);
     const t = new THREE.Mesh(new THREE.TorusGeometry(0.0135, 0.0035, 8, 20), gumka); t.position.copy(t0); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg); gr.add(t);
-  } else { // warkoczyki: dwa warkocze z tyłu głowy (ogniwa splotu) z gumkami na końcach
+  } else { // warkoczyki: dwa warkocze z karty „warkocz” atlasu fryzur (krzyżowe pasma) z gumkami na końcach
+    const pasma: Parameters<typeof kartyPasm>[0] = [];
     for (const s of [-1, 1]) {
-      const y0 = g.top - 0.09, x0 = g.cx + s * 0.035, z0 = tylY(y0) + 0.004;
-      for (let i = 0; i < 9; i++) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.0105 - i * 0.0004, 10, 8), mw); o.scale.set(1, 1.35, 1); o.position.set(x0 + s * 0.003 * i + (i % 2 ? 0.003 : -0.003), y0 - i * 0.016, z0 - 0.01 + i * 0.0035); o.rotation.z = (i % 2 ? 0.5 : -0.5); gr.add(o); }
-      const t = new THREE.Mesh(new THREE.TorusGeometry(0.007, 0.003, 6, 12), gumka); t.position.set(x0 + s * 0.027, y0 - 0.15, z0 + 0.021); t.rotation.x = Math.PI / 2; gr.add(t);
+      const y0 = g.top - 0.09, x0 = g.cx + s * 0.035, zt = tylY(y0) + 0.004;
+      const pts = Array.from({ length: 10 }, (_, i) => new THREE.Vector3(x0 + s * 0.003 * i, y0 - i * 0.016, zt - 0.01 + i * 0.0035));
+      // splot: trzy pasma owinięte spiralnie wokół osi warkocza (te same karty pasm co fryzura)
+      const os = pts[9].clone().sub(pts[0]), dl = os.length(); os.normalize(); const e1 = new THREE.Vector3(0, 0, 1).cross(os).normalize(), e2 = os.clone().cross(e1);
+      for (let f = 0; f < 3; f++) { const sp = Array.from({ length: 28 }, (_, i) => { const t = i / 27, a = f * 2.094 + t * dl / 0.026 * Math.PI * 2, r = 0.0062 * (1 - 0.3 * t);
+          return pts[0].clone().addScaledVector(os, t * dl).addScaledVector(e1, Math.cos(a) * r).addScaledVector(e2, Math.sin(a) * r); });
+        pasma.push({ pts: sp, nrm: (i) => { const t = i / 27, a = f * 2.094 + t * dl / 0.026 * Math.PI * 2; return e1.clone().multiplyScalar(Math.cos(a)).addScaledVector(e2, Math.sin(a)); }, szer: (t) => 0.013 * (1 - 0.3 * t), kol: 1 }); }
+      const rdz = new THREE.Mesh(new THREE.CylinderGeometry(0.0065, 0.0045, 0.14, 8), mRdzen); rdz.position.copy(pts[0].clone().lerp(pts[9], 0.5)); rdz.rotation.z = s * 0.19; rdz.rotation.x = 0.22; gr.add(rdz);
+      const t = new THREE.Mesh(new THREE.TorusGeometry(0.007, 0.003, 6, 12), gumka); t.position.copy(pts[9]).add(new THREE.Vector3(0, -0.004, 0)); t.rotation.x = Math.PI / 2; gr.add(t);
     }
+    gr.add(new THREE.Mesh(kartyPasm(pasma, los), mPasm));
   }
   przypnij(rig, rig.kosci.head, gr, "fryzuraMeczowa2110");
 }
