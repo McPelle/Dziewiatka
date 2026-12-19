@@ -25,7 +25,8 @@ import { Twarz, TwarzZawodnika } from "../Twarz";
 import { OcenaOVR, PasekAtrybutu, Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { Tabela } from "../Tabela";
 import { PanelDziennika } from "../Dziennik";
-import { KafelkiPulpitu } from "../KafelkiPulpitu"; // 2.1.13: wspólne kafle pulpitu // 2.1.13: wspólny Dziennik kariery (jak u menedżera)
+import { KafelkiPulpitu } from "../KafelkiPulpitu";
+import { PodgladSkladu } from "../PodgladSkladu"; // 2.1.13: XI na boisku (podgląd) // 2.1.13: wspólne kafle pulpitu // 2.1.13: wspólny Dziennik kariery (jak u menedżera)
 import { M, motywKlubu, paletaKlubu } from "../motyw";
 import { CZCIONKA, K, st, web } from "../styl";
 import { odm, zl } from "../../engine/losuj";
@@ -103,7 +104,7 @@ const kz0 = (s: StanGry) => kzStan(s).druzyna;
 const nazwaDruzyny = (d: string) => (d === "seniorzy" ? "Seniorzy" : d === "U17" ? "U-17" : d === "U19" ? "U-19" : d);
 
 // scena 3D nagłówka kariery (ds/naglowekKariery → tlo3d/ScenaNaglowka) — ta sama co u menedżera; zakładka KZ → scena
-const SCENA_ZAKLADKI: Partial<Record<Zak, string>> = { wiecej: "wiecej", zawodnik: "sklad", szatnia: "sklad", kontrakt: "transfery", kalendarz: "pulpit", mecze: "mecze", tabela: "tabela", dziennik: "pulpit", swiat: "wiecej" };
+const SCENA_ZAKLADKI: Partial<Record<Zak, string>> = { wiecej: "wiecej", zawodnik: "sklad", szatnia: "sklad", kontrakt: "transfery", kalendarz: "pulpit", mecze: "mecze", tabela: "tabela", dziennik: "pulpit", swiat: "wiecej", sklad: "sklad" };
 
 export function KarieraZawodnika({ s, odswiez, onMenu, onNowa, onKarieraTrenera }: { s: StanGry; odswiez: () => void; onMenu: () => void; onNowa?: () => void; onKarieraTrenera?: (s: StanGry) => void }) {
   const koniec = czyKoniecKariery(s);
@@ -245,6 +246,8 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onNowa, onKarieraTrenera 
         ) : null}
         {zak === "zawodnik" && <MojZawodnik s={s} pokaz={(m) => setOkno({ mecze: [m] })} />}
         {zak === "szatnia" && <SzatniaZawodnika s={s} odswiez={odswiez} />}
+        {/* 2.1.13: podgląd składu — to samo boisko i te same karty co edytor składu menedżera, tylko do odczytu; Ty wyróżniony */}
+        {zak === "sklad" && <Sekcja tytul="Skład drużyny" ikona="👕"><PodgladSkladu s={s} zawodnik={z.id} juniorzy={kz.druzyna !== "seniorzy" ? (kz.druzyna as KatJun) : undefined} /></Sekcja>}
         {zak === "kontrakt" && <KontraktZawodnika s={s} odswiez={odswiez} />}
         {zak === "zycie" && <ZycieZawodnika s={s} zid={z.id} odswiez={odswiez} />}
         {zak === "halaPlaza" && <PanelHaliPlazy s={s} zid={z.id} odswiez={odswiez} />}

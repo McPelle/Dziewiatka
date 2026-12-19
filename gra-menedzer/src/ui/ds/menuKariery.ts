@@ -16,7 +16,7 @@ export const MENU_MENEDZERA: [ZakMenedzera, string, string][] = [
 ];
 export const KLUCZ_IKONY_MENEDZERA: Record<ZakMenedzera, string> = { pulpit: "klub", sklad: "sklad", tabela: "tabela", mecze: "mecze", transfery: "transfery", wiecej: "wiecej" };
 
-export type ZakZawodnika = "zawodnik" | "szatnia" | "zycie" | "halaPlaza" | "kontrakt" | "kadra" | "media" | "sponsor" | "kalendarz" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze" | "cel" | "wiecej";
+export type ZakZawodnika = "zawodnik" | "szatnia" | "zycie" | "halaPlaza" | "kontrakt" | "kadra" | "media" | "sponsor" | "kalendarz" | "mecze" | "tabela" | "dziennik" | "swiat" | "poKarierze" | "cel" | "sklad" | "wiecej";
 /** Nawigacja kariery zawodnika = nawigacja kariery menedżera (App.tsx: Klub, Skład, Tabela, Mecze, Transfery, Więcej):
  *  te same komponenty — dolny pasek na telefonie (ds/pasekDolny, chowany przy przewijaniu), boczny pasek na komputerze
  *  (ds/uklad: BocznyPasek), pozostałe działy w hubie „Więcej” (ds/siatkaDzialow). Pozycja: [id, emoji, nazwa, ikona 3D]. */
@@ -29,6 +29,7 @@ export const MENU_PO_KARIERZE: [ZakZawodnika, string, string, string][] = [["poK
 /** Hub „Więcej” kariery zawodnika — ta sama siatka działów co „Więcej” menedżera. */
 export const DZIALY_ZAWODNIKA: Dzial<ZakZawodnika>[] = [
   { key: "szatnia", ikona: "🚪", nazwa: "Szatnia", opis: "Trener, koledzy i nastroje", grupa: "Drużyna" },
+  { key: "sklad", ikona: "👕", nazwa: "Skład", opis: "XI i ustawienie — podgląd (decyduje trener)", grupa: "Drużyna" },
   { key: "kadra", ikona: "🇵🇱", nazwa: "Kadra", opis: "Powołania i zgrupowania", grupa: "Drużyna" },
   { key: "zycie", ikona: "🌱", nazwa: "Życie", opis: "Szkoła, praca, dieta, rodzina i portfel", grupa: "Poza boiskiem" },
   { key: "halaPlaza", ikona: "🏖", nazwa: "Hala i plaża", opis: "Futsal i piłka plażowa", grupa: "Poza boiskiem" },
