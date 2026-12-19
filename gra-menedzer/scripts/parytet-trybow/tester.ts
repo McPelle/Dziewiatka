@@ -2474,6 +2474,42 @@ async function sekcja2111Audyt3D() {
   ok(/naZiemi\(ch\)/.test(czytaj("src/ui/three/zasobyBlender.ts")), "obiekty i detale z Blendera ustawiane podstawą na ziemi (maszty, wiaty, zegary, latarnie)");
 }
 
+// ——— 59. łatka 2.1.11: „jeden organizm” — kariera zawodnika na tych samych ekranach co menedżer (Mecze, Świat, osiągnięcia, trudność) ———
+async function sekcja2111JedenOrganizm() {
+  console.log("\n59. Łatka 2.1.11 — jeden organizm: Terminarz/TerminarzLigi/KartaMeczu, Osiagniecia, PanelTrudnosci, widżety „Więcej” w karierze zawodnika");
+  const KZP = "src/ui/zawodnik/KarieraZawodnika.tsx", SWP = "src/ui/zawodnik/SwiatZawodnika.tsx";
+  const kzT = czytaj(KZP), swT = czytaj(SWP), tmT = czytaj("src/ui/Terminarz.tsx");
+  // A) te same komponenty (import + render), nie kopie
+  const WSP: [string, string, RegExp, RegExp][] = [
+    [KZP, "TerminarzLigi", /^\.\.\/mecz\/TerminarzLigi$/, /<TerminarzLigi s=\{kopia\}/], [KZP, "KartaMeczu", /^\.\.\/mecz\/KartaMeczu$/, /<KartaMeczu s=\{kopia\}/],
+    [KZP, "ListaTwoichMeczow", /^\.\.\/mecz\/ListaTwoichMeczow$/, /<ListaTwoichMeczow /], [KZP, "Osiagniecia", /^\.\.\/Osiagniecia$/, /<Osiagniecia s=\{s\}.*baza=\{OSIAGNIECIA_ZAWODNIKA\}/],
+    [KZP, "PanelTrudnosci", /^\.\.\/trudnosc\/WyborTrudnosci$/, /<PanelTrudnosci s=\{s\} odswiez=\{odswiez\}/],
+    [SWP, "MapaWojewodztwa", /^\.\.\/MapaWojewodztwa$/, /<MapaWojewodztwa s=\{o\}/], [SWP, "DniKlubu", /^\.\.\/DniKlubu$/, /<DniKlubu s=\{o\}/],
+    [SWP, "PrasaKibice", /^\.\.\/ZywySwiat$/, /<PrasaKibice s=\{o\}/], [SWP, "WydzialDyscypliny", /^\.\.\/WydzialDyscypliny$/, /<WydzialDyscypliny s=\{o\}/],
+  ];
+  for (const [f, k, re, ren] of WSP) ok(imp(f, re) && ren.test(f === KZP ? kzT : swT), `${k}: kariera zawodnika importuje i renderuje ten sam komponent co menedżer (${path.basename(f)})`);
+  ok(/<TerminarzLigi s=\{s\}/.test(tmT) && /<KartaMeczu s=\{s\}/.test(tmT) && /<ListaTwoichMeczow /.test(tmT), "Terminarz menedżera: te same trzy klocki (ListaTwoichMeczow + TerminarzLigi + KartaMeczu)");
+  ok(/juniorzy=\{kz\.druzyna !== "seniorzy"/.test(kzT) && /juniorRozgrywki\?\.ligi/.test(czytaj("src/ui/mecz/TerminarzLigi.tsx")), "TerminarzLigi: junior widzi całą kolejkę swojej ligi juniorów (U-17/U-19), senior — ligi seniorów");
+  ok(!/OSIAGNIECIA_ZAWODNIKA\.map\(/.test(kzT), "osiągnięcia zawodnika bez własnej listy (tylko wspólny Osiagniecia.tsx)");
+  ok(!/poziom wybierasz raz/.test(czytaj("src/ui/trudnosc/WyborTrudnosci.tsx")), "WyborTrudnosci: bez nieaktualnej uwagi „w karierze zawodnika poziom wybierasz raz”");
+  // B) silnik: obniżenie poziomu w trakcie kariery zawodnika (ten sam engine/trudnosc/stan co u menedżera)
+  const TS = await import("../../src/engine/trudnosc/stan"); const TP = await import("../../src/engine/trudnosc/poziomy"); const H = await import("../../src/engine/trudnosc/haki");
+  const cisza = <W>(f: () => W): W => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  ustawZiarno(2111); let zs = swiatDlaKreatora(SCIEZKA); TS.ustawPoziomStart(zs, "legendarny");
+  const kl0 = klubyStartowe(zs, "amator")[0];
+  zs = stworzKariereZawodnika(zs, { imie: "Adam", nazwisko: "Trudnościowy", dataUr: "05.05.2005", pozS: "SP", noga: "prawa", wzrost: 180, start: "amator", klubId: kl0.klubId });
+  cisza(() => { for (let i = 0; i < 10; i++) dalejDzienZawodnika(zs); });
+  const urazPrzed = H.dniUrazu(zs, 10);
+  ok(TP.poziomTrudnosci(zs) === "legendarny" && TS.nizszePoziomy(zs).length === 4, "kariera zawodnika startuje na wybranym poziomie (Legendarny), panel ma 4 niższe poziomy");
+  const blad = TS.obnizPoziom(zs, "latwy"); const odrzut = TS.obnizPoziom(zs, "trudny");
+  ok(blad === null && TP.poziomTrudnosci(zs) === "latwy" && TS.stanTrudnosci(zs).zmiany.length === 1 && TS.stanTrudnosci(zs).zmiany[0].na === "latwy" && !!odrzut, "obniżenie w trakcie kariery zawodnika: Legendarny → Łatwy, adnotacja w historii, podwyższenie odrzucone");
+  ok(H.dniUrazu(zs, 10) < urazPrzed, `silnik czyta nowy poziom od razu (np. długość urazu ${urazPrzed.toFixed(1)} → ${H.dniUrazu(zs, 10).toFixed(1)} dni)`);
+  ok(wiadomosciZawodnika(zs, mojZawodnik(zs).id).some((w) => /Poziom trudności obniżony/.test(w.tekst)), "wiadomość o zmianie poziomu trafia do skrzynki zawodnika");
+  let wyj = ""; cisza(() => { try { for (let i = 0; i < 20; i++) dalejDzienZawodnika(zs); } catch (e) { wyj = String(e); } });
+  const wcz = przygotujZTekstu(JSON.stringify(zs));
+  ok(!wyj && !!wcz.karieraZawodnika && TP.poziomTrudnosci(wcz) === "latwy" && TS.stanTrudnosci(wcz).zmiany.length === 1 && TS.stanTrudnosci(wcz).start === "legendarny", `po obniżeniu kariera toczy się dalej, zapis i wczytanie zachowują poziom i historię${wyj ? ": " + wyj.slice(0, 200) : ""}`);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -2482,7 +2518,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

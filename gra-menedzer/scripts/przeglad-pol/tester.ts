@@ -19,7 +19,7 @@ import { INWARIANTY, migawka, zlePola, type Moment } from "../testy-gry/inwarian
 import type { Scenariusz } from "../testy-gry/scenariusze";
 import { dalejDzien } from "../../src/engine/dzien";
 import {
-  nowySezon, kup, rynek, przedluzKontrakt, ofertySponsorow, podpiszSponsora, SPONSOR_GRUPY, rozbudujAkademie, rozbudujStadion,
+  nowySezon, kup, rynek, przedluzKontrakt, ofertySponsorow, podpiszSponsora, SPONSOR_GRUPY, rozbudujAkademie, kosztAkademii, poziomAkademii, rozbudujStadion,
   generujKonferencje, odpowiedzKonferencja, bilansKolejki, oknoOtwarte, cenaKupna,
 } from "../../src/engine/sezon";
 import { autoSklad, dostepny, FORMACJE } from "../../src/engine/mecz";
@@ -234,6 +234,14 @@ function akcjeMenedzera(B: Zbior, s: StanGry, licz: Record<string, number>, dni:
   if (zk) akcja(B, licz, "kontrakt (przedłuż)", () => przedluzKontrakt(s, zk.id), () => [zk.kontraktDo, zk.pensja, zk.morale, k.kasa, (s.negocjacje ?? []).length]);
   // akademia, stadion
   akcja(B, licz, "akademia (rozbudowa)", () => rozbudujAkademie(s), () => [k.akademia, k.kasa]);
+  // udana ścieżka (zwykły klub zwykle odmawia z braku pieniędzy): bogaty klub na KOPII stanu — poziom +1, koszt pobrany co do złotówki, wiadomość
+  try {
+    const c = structuredClone(s); const kc = c.kluby[c.mojKlub]; if (poziomAkademii(kc) >= 5) kc.akademia = 3;
+    const pp = poziomAkademii(kc), koszt = kosztAkademii(c); kc.kasa = Math.max(kc.kasa, 0) + koszt * 3; const kasa0 = kc.kasa;
+    const r = rozbudujAkademie(c); licz["akademia (rozbudowa, bogaty klub)"] = (licz["akademia (rozbudowa, bogaty klub)"] ?? 0) + 1;
+    if (r !== null) B.dodaj("akcja-bez-efektu", `akademia (bogaty klub, kasa ${kasa0}, koszt ${koszt}): odmowa „${r}”`);
+    else if (poziomAkademii(kc) !== pp + 1 || kc.kasa !== kasa0 - koszt || !/Rozbudowano akademię/.test(c.wiadomosci[0]?.tekst ?? "") || !(koszt > 0)) B.dodaj("niespojnosc", `akademia (bogaty klub): poziom ${pp}→${poziomAkademii(kc)}, kasa ${kasa0}→${kc.kasa} (koszt ${koszt}), wiadomość „${(c.wiadomosci[0]?.tekst ?? "").slice(0, 60)}”`);
+  } catch (e) { B.dodaj("wyjatek", `akademia (bogaty klub): ${(e as Error).message}`); }
   akcja(B, licz, "stadion (rozbudowa)", () => rozbudujStadion(s, 1), () => [k.pojemnosc, k.kasa]);
   // sponsor
   const typ = SPONSOR_GRUPY[(dni / 30 | 0) % SPONSOR_GRUPY.length].typy[0];
@@ -332,7 +340,7 @@ async function main() {
   console.log(`\nAkcje gracza (z kontrolą efektu): ${akcjeGracza.map(([k, v]) => `${k} ${v}`).join(", ")}`);
   console.log(`Akcje bota: ${Object.entries(akcjeRazem).filter(([k]) => k.startsWith("bot:")).reduce((a, [, v]) => a + v, 0)}; dni gry razem: ${dniRazem}; gier: ${wyniki.length}; czas ${((performance.now() - t0) / 1000).toFixed(0)} s`);
   if (!SZYBKO) {
-    const wymagane = ["skład (auto)", "taktyka (nastawienie)", "trening (fokus)", "transfer (kup)", "kontrakt (przedłuż)", "akademia (rozbudowa)", "stadion (rozbudowa)", "sponsor (podpisz)", "konferencja (odpowiedz)", "zapis+wczytanie", "sekcja kobiet", "zawodnik: trening indywidualny"];
+    const wymagane = ["skład (auto)", "taktyka (nastawienie)", "trening (fokus)", "transfer (kup)", "kontrakt (przedłuż)", "akademia (rozbudowa)", "akademia (rozbudowa, bogaty klub)", "stadion (rozbudowa)", "sponsor (podpisz)", "konferencja (odpowiedz)", "zapis+wczytanie", "sekcja kobiet", "zawodnik: trening indywidualny"];
     for (const n of wymagane) if (!akcjeRazem[n]) { bledow++; console.log(`✗ akcja „${n}” ani razu nie wywołana`); }
   }
   if (bledow) { console.log(`\nPRZEGLĄD PÓL: ${bledow} błędów`); process.exit(1); }

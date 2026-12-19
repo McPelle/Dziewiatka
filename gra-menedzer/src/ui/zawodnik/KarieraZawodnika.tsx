@@ -76,6 +76,10 @@ import { PanelHaliPlazy } from "../futsalPlaza/PanelHaliPlazy"; // 2.0.6 B: futs
 import { NaglowekKariery, GoraPaska, DolPaska } from "../ds/naglowekKariery";
 import { PasekZapisu } from "../ds/zapisKariery";
 import { ListaTwoichMeczow, pozycjeTerminarza, type PozycjaMeczu } from "../mecz/ListaTwoichMeczow";
+import { TerminarzLigi } from "../mecz/TerminarzLigi"; // 2.1.11: cała kolejka ligi — ten sam komponent co Terminarz menedżera
+import { KartaMeczu, type MeczKarty } from "../mecz/KartaMeczu"; // karta meczu (relacja / zapowiedź) — wspólna z menedżerem
+import { Osiagniecia } from "../Osiagniecia"; // 2.1.11: ta sama lista osiągnięć co w Centrum klubu menedżera
+import { PanelTrudnosci } from "../trudnosc/WyborTrudnosci"; // 2.1.11: zmiana poziomu w trakcie kariery — ten sam panel co w „Więcej” menedżera
 import type { RodzajWyniku } from "../ds/ekrany";
 import { GranicaBledu } from "../stabilnosc/GranicaBledu";
 import { mojaLiga } from "../../engine/sezon";
@@ -228,6 +232,8 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onNowa, onKarieraTrenera 
         {/* „Więcej”: zapis jak u menedżera (Szybki zapis / Zapisz jako… / zielony pasek), potem kafle działów */}
         {zak === "wiecej" && <PasekZapisu s={s} />}
         {zak === "wiecej" && <SiatkaDzialow dzialy={DZIALY_ZAWODNIKA} grupy={GRUPY_DZIALOW} kolory={KOLOR_DZIALOW} na={(d) => setZak(d.key)} />}
+        {/* 2.1.11: poziom trudności w trakcie kariery (tylko w dół) — ten sam panel co w „Więcej” menedżera; silnik czyta s.trudnosc na bieżąco */}
+        {zak === "wiecej" && <View style={{ marginTop: 16 }}><PanelTrudnosci s={s} odswiez={odswiez} /></View>}
         {ostatni && !okno && zak !== "kalendarz" ? <KartaDnia r={ostatni} onZamknij={() => setOstatni(null)} /> : null}
         {zak === "poKarierze" && koniec ? (
           <View style={st.karta}>
@@ -448,13 +454,8 @@ function Gablota({ s }: { s: StanGry }) {
         : <Text style={st.maly}>Jeszcze bez nagród — gala po sezonie, plebiscyty miesiąca i jedenastki kolejki czekają.</Text>}
       {kad.length ? kad.map((k, i) => <Text key={`k${i}`} style={[st.maly, { color: K.tekst, marginTop: 6 }]}>🇵🇱 {k.druzyna}: {k.mecze} {k.mecze === 1 ? "mecz" : "meczów"}, {k.gole} goli{k.debiut ? ` · debiut ${k.debiut}` : ""}</Text>)
         : <Text style={[st.maly, { marginTop: 6 }]}>Powołanie do reprezentacji przyjdzie za formę — selekcjonerzy patrzą na wszystkie ligi.</Text>}
-      <Text style={[st.naglowek, { marginTop: 10, marginBottom: 4 }]}>Osiągnięcia</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-        {OSIAGNIECIA_ZAWODNIKA.map((o) => { const ma = s.osiagniecia?.[o.id]; return (
-          <View key={o.id} accessibilityLabel={`${o.nazwa}: ${o.opis}${ma ? "" : " (zablokowane)"}`} style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, borderWidth: 1, borderColor: ma ? K.akcent : K.linia, opacity: ma ? 1 : 0.45 }}>
-            <Text style={[st.maly, { color: ma ? K.tekst : K.szary }]}>{o.ikona} {o.nazwa}</Text>
-          </View>); })}
-      </View>
+      {/* 2.1.11: osiągnięcia — ten sam komponent co w Centrum klubu menedżera (src/ui/Osiagniecia.tsx), baza zawodnika */}
+      <Osiagniecia s={s} odswiez={() => {}} baza={OSIAGNIECIA_ZAWODNIKA} ustawienia={false} />
     </Sekcja>
   );
 }
@@ -612,11 +613,16 @@ function Mecze({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => void }) 
     } catch { return []; }
   }, [s, s.sezon, s.kolejka, s.licznikDni, kz.druzyna]); // eslint-disable-line react-hooks/exhaustive-deps
   const inne = wszystkie.filter((m) => !zLigi(m));
+  // 2.1.11 „jeden organizm”: terminarz całej ligi i karta meczu — te same komponenty co Terminarz menedżera, na kopii stanu (podgląd)
+  const kopia = useMemo(() => kopiaDoOdczytu(s), [s, s.licznikDni, s.kolejka, s.sezon]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [karta, setKarta] = useState<MeczKarty | null>(null);
   return (
     <>
       <ListaTwoichMeczow podpis="Dotknij rozegranego meczu: Twoja nota, minuty i relacja."
         pozycje={pozycje.map((p) => { const m = ligowe.get(p.r + 1); return m ? { ...p, dodatek: <NotaWiersza m={m} />, onPress: () => pokaz(m) } : p; })} />
       {inne.length ? <ListaTwoichMeczow tytul="Puchary, sparingi i inne mecze" pozycje={inne.slice().reverse().map((m, i) => pozycjaZMeczu(s, m, `i${i}`, () => pokaz(m)))} /> : null}
+      <TerminarzLigi s={kopia} otworz={setKarta} juniorzy={kz.druzyna !== "seniorzy" ? kz.druzyna : undefined} />
+      <KartaMeczu s={kopia} mecz={karta} onClose={() => setKarta(null)} />
       <Sekcja tytul="Statystyki sezonu" ikona="📈">
         <SiatkaKafli kolumny={4} kafle={[
           { etykieta: "Mecze", wartosc: sez.suma.mecze }, { etykieta: "Minuty", wartosc: sez.suma.minuty }, { etykieta: "Gole", wartosc: sez.suma.gole }, { etykieta: "Asysty", wartosc: sez.suma.asysty },

@@ -63,7 +63,7 @@ export function TabelaRoznic({ wybrany }: { wybrany?: PoziomTrudnosci }) {
 }
 
 /** Wybór poziomu przy nowej karierze — TEN SAM komponent w karierze menedżera (NowaGra) i zawodnika (KreatorZawodnika, krok „Start”).
- *  `kariera="zawodnik"`: bez trybu „jeden zapis” (zapisy kariery zawodnika go nie obsługują) i z uwagą, że poziomu nie zmienia się w trakcie. */
+ *  `kariera="zawodnik"`: bez trybu „jeden zapis” (zapisy kariery zawodnika go nie obsługują); poziom w trakcie kariery można tylko obniżyć — jak u menedżera (2.1.11). */
 export function WyborTrudnosci({ wybrany, onWybierz, jedenZapis = false, onJedenZapis, kariera = "menedzer" }: { wybrany: PoziomTrudnosci; onWybierz: (p: PoziomTrudnosci) => void; jedenZapis?: boolean; onJedenZapis?: (v: boolean) => void; kariera?: "menedzer" | "zawodnik" }) {
   const [tabela, setTabela] = useState(false);
   const u = useUklad();
@@ -93,7 +93,7 @@ export function WyborTrudnosci({ wybrany, onWybierz, jedenZapis = false, onJeden
             <Przelacznik wl={jedenZapis} onPress={() => onJedenZapis(!jedenZapis)} etykieta="Tryb jeden zapis" />
           </View>
         ) : null}
-        <Text style={[TYP.maly, { color: KOL.tekst3, fontSize: 11.5, marginTop: ODST.s }]}>{kariera === "zawodnik" ? "W karierze zawodnika poziom wybierasz raz — zostaje do końca kariery." : "Poziom można później tylko obniżyć (Więcej → Poziom trudności), z adnotacją w historii kariery."}</Text>
+        <Text style={[TYP.maly, { color: KOL.tekst3, fontSize: 11.5, marginTop: ODST.s }]}>Poziom można później tylko obniżyć (Więcej → Poziom trudności), z adnotacją w historii kariery — tak samo w karierze menedżera i zawodnika.</Text>
       </View>
       <Pressable onPress={() => setTabela(!tabela)} accessibilityRole="button" accessibilityState={{ expanded: tabela }}
         style={{ minHeight: 44, justifyContent: "center", marginHorizontal: ODST.l, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" }}>

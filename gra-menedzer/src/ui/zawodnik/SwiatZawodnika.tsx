@@ -1,6 +1,6 @@
 // Zakładka „Świat” kariery zawodnika (łatka 2.0.0, PARYTET_TRYBOW.md: hub „Więcej” dla KZ) — te same ekrany co w karierze
 // menedżera (ligi, puchary, reprezentacje, przepisy, kalendarz, klub, akademia, stroje, zdjęcia, karty, serwis, prasa,
-// encyklopedia, licencje), bez własnych kopii. Ekrany klubu i rozgrywek dostają KOPIĘ stanu gry (tylko do odczytu): zawodnik
+// encyklopedia, licencje; od 2.1.11 też mapa województwa, dni klubu, prasa i kibice, wydział dyscypliny), bez własnych kopii. Ekrany klubu i rozgrywek dostają KOPIĘ stanu gry (tylko do odczytu): zawodnik
 // nie podejmuje decyzji menedżera, a przyciski w tych ekranach nie zmieniają zapisu. Ustawienia urządzenia (muzyka, dźwięk,
 // grafika) i zapis do pliku działają naprawdę.
 import { useState } from "react";
@@ -28,6 +28,8 @@ import { GaleriaKlubu } from "../smaczki/GaleriaKlubu"; // 2.0.6: ten sam ekran 
 import { AlbumKart } from "../AlbumKart";
 import { SerwisKraj } from "../SerwisKraj";
 import { PrasaKibice } from "../ZywySwiat";
+import { MapaWojewodztwa } from "../MapaWojewodztwa"; // 2.1.11: widżety „Klub i otoczenie” z „Więcej” menedżera — ten sam komponent
+import { DniKlubu } from "../DniKlubu";
 import { Reprezentacja } from "../Reprezentacja";
 import { Encyklopedia } from "../Encyklopedia";
 import { AutorzyZdjec } from "../AutorzyZdjec";
@@ -66,6 +68,8 @@ export const WPISY_SWIATA: Wpis[] = [
   { key: "zwiazek", ikona: "📜", nazwa: "Sprawy związkowe", opis: "Decyzje związku, uprawnienia, licencje", grupa: "Rozgrywki", tryb: "inline" },
   { key: "wydzial", ikona: "🟨", nazwa: "Wydział gier", opis: "Kartki, pauzy, kary i sprawy dyscyplinarne", grupa: "Rozgrywki", tryb: "inline" },
   { key: "pucharyKraju", ikona: "🥇", nazwa: "Puchary kraju", opis: "Puchar Polski i puchary ZPN", grupa: "Rozgrywki", tryb: "modal" },
+  { key: "mapa", ikona: "🗺", nazwa: "Mapa województwa", opis: "Kluby regionu, derby i odległości", grupa: "Rozgrywki", tryb: "inline" },
+  { key: "dyscyplina", ikona: "⚖", nazwa: "Wydział dyscypliny", opis: "Kary, zawieszenia i sprawy przed komisją", grupa: "Rozgrywki", tryb: "inline" },
   { key: "extranet", ikona: "🪪", nazwa: "Extranet", opis: "Karta zawodnika, badania, uprawnienia", grupa: "Rozgrywki", tryb: "inline" },
   { key: "klub", ikona: "🏟", nazwa: "Mój klub", opis: "Stadion, kadra, historia klubu", grupa: "Klub", tryb: "modal" },
   { key: "stadion", ikona: "🏟", nazwa: "Stadion 3D", opis: "Obiekt, trybuny, oświetlenie", grupa: "Klub", tryb: "inline" },
@@ -79,11 +83,13 @@ export const WPISY_SWIATA: Wpis[] = [
   { key: "muzeum", ikona: "🏛", nazwa: "Muzeum klubu", opis: "Legendy, trofea, numery", grupa: "Klub", tryb: "modal" },
   { key: "rezyser", ikona: "🎬", nazwa: "Wokół klubu", opis: "Sprawy i afery, o których się mówi", grupa: "Klub", tryb: "inline" },
   { key: "akademia", ikona: "🎓", nazwa: "Akademia", opis: "Rocznik U-17 i U-19, wychowankowie", grupa: "Klub", tryb: "modal" },
+  { key: "dniKlubu", ikona: "🎉", nazwa: "Dni klubu", opis: "Święta klubu, rocznice i wydarzenia", grupa: "Klub", tryb: "inline" },
   { key: "stroje", ikona: "🎽", nazwa: "Stroje", opis: "Komplety meczowe drużyny", grupa: "Klub", tryb: "inline" },
   { key: "zdjecia", ikona: "📸", nazwa: "Zdjęcia drużyny", opis: "Galeria — jedno na sezon", grupa: "Klub", tryb: "modal" },
   { key: "karty", ikona: "🃏", nazwa: "Album kart", opis: "Karty kadry i karty specjalne", grupa: "Klub", tryb: "inline" },
   { key: "galeriaSlaw", ikona: "🌟", nazwa: "Galeria Sław i okolica", opis: "Galeria Sław, rekordy, plebiscyty, media i wydarzenia w mieście", grupa: "Klub", tryb: "inline" },
   { key: "serwis", ikona: "📰", nazwa: "Wiadomości z kraju", opis: "Serwis, prasa lokalna i kibice", grupa: "Media", tryb: "inline" },
+  { key: "prasa", ikona: "🗞", nazwa: "Prasa i kibice", opis: "Nagłówki gazet i nastroje trybun", grupa: "Media", tryb: "inline" },
   { key: "kibicownik", ikona: "📱", nazwa: "Kibicownik", opis: "Media społecznościowe kibiców", grupa: "Media", tryb: "inline" },
   { key: "plotki", ikona: "🗞", nazwa: "Giełda plotek", opis: "Plotki transferowe", grupa: "Media", tryb: "inline" },
   { key: "konferencja", ikona: "🎤", nazwa: "Konferencja prasowa", opis: "Co trener powiedział mediom", grupa: "Media", tryb: "inline" },
@@ -147,6 +153,10 @@ export function SwiatZawodnika({ s, zawodnik }: { s: StanGry; zawodnik?: Perspek
               {o && otw === "przepisy" && <PrzepisyPzpn s={o} odswiez={nic} />}
               {o && otw === "zwiazek" && <SprawyZwiazkowe s={o} odswiez={nic} />}
               {o && otw === "wydzial" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><WydzialGier s={o} odswiez={nic} /><WydzialDyscypliny s={o} odswiez={nic} /></ScrollView>}
+              {o && otw === "mapa" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><MapaWojewodztwa s={o} odswiez={nic} /></ScrollView>}
+              {o && otw === "dyscyplina" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><WydzialDyscypliny s={o} odswiez={nic} /></ScrollView>}
+              {o && otw === "dniKlubu" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><DniKlubu s={o} odswiez={nic} /></ScrollView>}
+              {o && otw === "prasa" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}><PrasaKibice s={o} /></ScrollView>}
               {o && otw === "stroje" && <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 40 }}><Stroje s={o} klub={o.kluby[o.mojKlub]} /></ScrollView>}
               {o && otw === "karty" && <View style={{ flex: 1 }}><AlbumKart s={o} /></View>}
               {o && otw === "galeriaSlaw" && <GaleriaKlubu s={o} />}
