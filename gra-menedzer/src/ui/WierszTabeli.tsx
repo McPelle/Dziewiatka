@@ -42,7 +42,7 @@ export function WierszTabeli({ klub, w, nr, ja, strefa, onPress, kolumny }: {
       <Text style={{ color: kolor ?? K.szary, width: 28, fontWeight: "800" }} numberOfLines={1}>{nr}.</Text>
       <Herb klub={klub} rozmiar={20} />
       <Text style={[st.tekst, { flex: 1, minWidth: 0, fontSize: klub?.nazwa && klub.nazwa.length > 22 ? 12 : 13, lineHeight: 16, fontWeight: ja ? "900" : "500" }]} numberOfLines={2}>
-        {klub?.nazwa}{klub?.karaPunktowa ? ` (−${klub.karaPunktowa} pkt)` : ""}
+        {klub?.nazwa}{klub?.karaPunktowa ? ` (−${klub.karaPunktowa} pkt)` : ""}{klub?.wycofanaZRozgrywek != null ? " (wycofana)" : ""}
       </Text>
       {kolumny ?? <Text style={[st.maly, { fontSize: 12 }]}>{w.m} m · {w.bz}:{w.bs}</Text>}
       <Text style={{ color: ja ? M.akcent : K.tekst, fontWeight: "900", width: 30, textAlign: "right" }}>{w.pkt}</Text>

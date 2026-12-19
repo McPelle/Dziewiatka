@@ -309,6 +309,7 @@ function przygotuj(s: StanGry): StanGry {
   };
   krok("kariera", () => migrujKariere(s));
   krok("trener", () => migrujTrenera(s));
+  krok("wycofane drużyny", () => { for (const k of Object.values(s.kluby ?? {})) if ((k.karaPunktowa ?? 0) >= 999) { k.karaPunktowa! -= 999; if (!k.karaPunktowa) delete k.karaPunktowa; k.wycofanaZRozgrywek = s.sezon; } }); // 2.1.11: dawne +999 pkt za wycofanie → znacznik
   krok("nazwy lig", () => { for (const l of s.ligi ?? []) l.nazwa = l.nazwa.replace(/^Betclic ([12]) Liga$/, "Betclic $1. Liga"); }); // jednolite nazwy lig centralnych (drzewo awansów PZPN)
   krok("rejestr", () => zasiejRejestr(s)); // historia transferów (stary zapis — ruchy z okna startowego)
   krok("kariery realne", () => odswiezKarieryRealne(s)); // prawdziwe historie zawodników (Ekstraklasa → II liga) także w starych zapisach

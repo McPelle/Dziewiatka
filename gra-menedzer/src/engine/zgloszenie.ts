@@ -115,7 +115,7 @@ export function wycofajDruzyne(s: StanGry, klubId: string, powod: string): strin
     for (const [dom, gosc] of pary) if ((dom === klubId || gosc === klubId) && !anulowane) z.walkowery.push({ poziom: liga.poziom, runda: i, dom, gosc, wycofany: klubId });
     liga.terminarz[i] = pary.filter(([a, b]) => a !== klubId && b !== klubId);
   }
-  k.karaPunktowa = (k.karaPunktowa ?? 0) + 999; // ostatnie miejsce → spadek (model gry)
+  k.wycofanaZRozgrywek = s.sezon; // ostatnie miejsce w tabeli → spadek (tabelaLigi); dawniej +999 pkt kary pokazywane na ekranach
   // punkt 43 (#25): kara i degradacja wg szczebla i ZPN (przepisyKadrowe/wycofanie), wykonywana przy układaniu lig nowego sezonu
   const sk = skutkiWycofania(s, liga.poziom, klubId);
   const kara = Math.max(sk.kara, OPLATA_WPISOWA[szczebelPoziomu(s, liga.poziom)] * 2);

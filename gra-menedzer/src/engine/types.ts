@@ -251,6 +251,7 @@ export interface Klub {
   kolnierzSol?: Record<string, number>;
   znajomoscFormacji?: Record<string, number>; // zgranie z ustawieniem: ile meczów rozegrano w danej formacji (rośnie znajomość)
   karaPunktowa?: number; // ujemne punkty nałożone przez PZPN w TYM sezonie (zadłużenie/licencja) — odejmowane w tabeli
+  wycofanaZRozgrywek?: number; // 2.1.11: sezon wycofania / skreślenia drużyny — w tabeli na ostatnim miejscu (spadek), bez sztucznych −999 pkt na ekranach
   stadion: string; // nazwa stadionu
   murawa?: "podgrzewana" | "naturalna" | "sztuczna"; // rodzaj boiska: podgrzewana (Ekstraklasa/I liga), naturalna (środek), sztuczna (niższe ligi — gra zimą)
   pojemnosc: number; // pojemność stadionu

@@ -2051,6 +2051,7 @@ function karyFinansowe(s: StanGry) {
     const poprz = k.karaPunktowa ?? 0;
     const kara = karaZaDlug(s, k); // generatorFinansow: próg względem rocznego budżetu klubu (−20% / −40% / −70%)
     k.karaPunktowa = kara;
+    delete k.wycofanaZRozgrywek; // wycofanie dotyczy minionego sezonu (spadek już rozliczony)
     if (k.id === s.mojKlub) {
       if (kara && kara !== poprz) wiadomosc(s, `⚖️ PZPN: za zadłużenie klubu nałożono ${kara} pkt ujemnych na nowy sezon. Ureguluj finanse, by uniknąć kolejnych sankcji.`);
       else if (!kara && poprz) wiadomosc(s, `✅ PZPN: finanse uregulowane — kara punktowa cofnięta.`);

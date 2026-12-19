@@ -1110,7 +1110,9 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
   // Ekstraklasa: po zwycięstwach na wyjeździe — mniej punktów karnych za kartki (engine/fairPlay; liczone tylko przy remisie wszystkich wcześniejszych kryteriów)
   let fp: Record<string, number> | null = null;
   const pktFp = (id: string) => { if (!fp) fp = fairPlayWTabeli(liga) ? punktyFairPlay(s, liga) : {}; return fp[id] ?? 0; };
+  const wyc = (id: string) => (s.kluby[id]?.wycofanaZRozgrywek != null ? 1 : 0); // drużyna wycofana / skreślona — zawsze ostatnia
   return Object.values(t).sort((a, b) => {
+    if (wyc(a.klubId) !== wyc(b.klubId)) return wyc(a.klubId) - wyc(b.klubId);
     if (b.pkt !== a.pkt) return b.pkt - a.pkt;
     const ma = mala[a.klubId] ?? m0, mb = mala[b.klubId] ?? m0;
     return mb.pkt - ma.pkt || mb.bil - ma.bil

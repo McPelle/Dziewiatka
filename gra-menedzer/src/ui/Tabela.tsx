@@ -182,7 +182,7 @@ export function Tabela({ s, juniorzy, zawodnik }: { s: StanGry; juniorzy?: KatJu
                       <Text style={{ color: kolor === "transparent" ? K.tekst : "#08130c", fontWeight: "900", fontSize: 12 }}>{i + 1}</Text>
                     </View>
                     <Herb klub={k} rozmiar={herbW} />
-                    <Text numberOfLines={2} style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: Math.max(6, KOL.herb - 22), fontWeight: moj ? "800" : "500", fontSize: k.nazwa.length > 20 ? 12.5 : k.nazwa.length > 15 ? 13.5 : 14, lineHeight: k.nazwa.length > 15 ? 16 : undefined }]}>{k.nazwa}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}</Text>
+                    <Text numberOfLines={2} style={[st.tekst, { flex: 1, minWidth: 0, marginLeft: Math.max(6, KOL.herb - 22), fontWeight: moj ? "800" : "500", fontSize: k.nazwa.length > 20 ? 12.5 : k.nazwa.length > 15 ? 13.5 : 14, lineHeight: k.nazwa.length > 15 ? 16 : undefined }]}>{k.nazwa}{k.karaPunktowa ? ` (−${k.karaPunktowa} pkt)` : ""}{k.wycofanaZRozgrywek != null ? " (wycofana)" : ""}</Text>
                     {pelna ? <>
                       <Text style={{ width: KOL.ovr, textAlign: "center", color: M.akcent, fontWeight: "800", fontSize: 12.5 }}>{silaKlubu(s, w.klubId).toFixed(0)}</Text>
                       {[w.m, w.w, w.r, w.p].map((x, j) => (
