@@ -24,7 +24,9 @@ import type { OdziezSztabu3d } from "./three/pilkarzModel";
 const SZCZEBLE = ["ekstraklasa", "1liga", "2liga", "3liga"];
 
 /** Ubiór członka sztabu klubu na dziś (pogoda z planu pogody dnia; bez stanu gry — typowa jesień, 12°C). */
-export function ubiorSztabuKlubu(s: StanGry | null | undefined, klub: Klub, rola: RolaSztabuLawki, osobaId: string, o: { data?: Date; uefa?: boolean; reprezentacja?: boolean; temp?: number } = {}): UbiorSztabu {
+/** `o.mecz` (2.1.11): komplety meczu — strój, w którym drużyna gra dziś, koszulki obu drużyn i bramkarzy oraz sędziów: kolor sztabu
+ *  wyraźnie inny od każdej z nich (rozróżnialność osób funkcyjnych, IFAB 4 / UEFA 9.01); bez meczu — domowy komplet klubu. */
+export function ubiorSztabuKlubu(s: StanGry | null | undefined, klub: Klub, rola: RolaSztabuLawki, osobaId: string, o: { data?: Date; uefa?: boolean; reprezentacja?: boolean; temp?: number; mecz?: { stroj: { baza: string; dodatek: string }; zawodnicy: string[]; sedziowie: string[] } } = {}): UbiorSztabu {
   const szczebel = s ? String(szczebelPoziomu(s, klub.poziom)) : SZCZEBLE[klub.poziom - 1] ?? "zpn";
   const reg = regulaminLawki(rozgrywkiLawki(szczebel, { uefa: o.uefa, reprezentacja: o.reprezentacja }));
   const org: Organizator = o.uefa ? "UEFA" : klub.poziom >= 5 ? "ZPN" : "PZPN";
@@ -33,8 +35,8 @@ export function ubiorSztabuKlubu(s: StanGry | null | undefined, klub: Klub, rola
   const w = warunkiUbioru(pog, org, `${klub.id}|${osobaId}`, { temp: o.temp ?? 12 });
   const barwy = barwyKlubu(klub.nazwa) as [string, string];
   let kit: { baza: string; dodatek: string } = { baza: barwy[0], dodatek: barwy[1] };
-  try { kit = kity(klub).pole[0] ?? kit; } catch { /* barwy */ }
-  const ks = kolorSztabu(barwy, [kit.baza, kit.dodatek], ["#111111"]);
+  try { kit = o.mecz?.stroj ?? kity(klub).pole[0] ?? kit; } catch { /* barwy */ }
+  const ks = kolorSztabu(barwy, [kit.baza, kit.dodatek, ...(o.mecz?.zawodnicy ?? [])], o.mecz?.sedziowie ?? ["#111111"]);
   return ubiorSztabu({ id: osobaId }, rola, w, reg, ks);
 }
 

@@ -1,7 +1,7 @@
 // TESTER OTOCZENIA MECZU 3D (src/ui/three/otoczenieMeczu): plan służb, mediów, podających, rozgrzewki i ławki wg szczebla oraz
 // reżyser reakcji trybun na prawdziwych meczach na żywo (silnik meczNaZywo) — Ekstraklasa, III liga, klasa B, kilka sezonów
 // (różne pary z terminarza, daty z kalendarza szczebla → temperatura ławki). Sprawdza realia i spójność:
-//  • klasa B: porządkowi z klubu (2–3), bez policji, bez fali i latarek, piłki podaje działacz, zmiany bez tablicy, kurtki własne;
+//  • klasa B: porządkowi z klubu (2–3), bez policji, bez fali i latarek, piłki podaje działacz, zmiany bez tablicy, odzież klubowa na ławce jak w Ekstraklasie (2.11.1);
 //  • Ekstraklasa: stewardzi przodem do trybun (≥ 14 przy boisku), policja przy sektorze gości, fotoreporterzy za bramkami,
 //    system wielu piłek ze stojakami, rozgrzewka w strefie za bramką, tablica elektroniczna, fala na dużych stadionach;
 //  • reakcje: każda kartka gospodarzy → gwizdy, karny dla gości → gwizdy, wychodzenie tylko przy wysokiej porażce gospodarzy;

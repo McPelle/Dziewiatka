@@ -201,7 +201,9 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
       let np = add(p, d, krok);
       if (ps.skret > 0) { const a = faza + t * ps.czest * 6.283; np = add(add(np, os1, Math.cos(a) * ps.skret * (0.4 + t)), os2, Math.sin(a) * ps.skret * (0.4 + t)); }
       np = wypchnij(R, np, (P.odstep ?? 0.002) * (0.6 + t * 1.6));
-      if (cel && len(sub(np, cel)) < 0.012) { pts.push(cel); break; }
+      // 2.1.11: związanie (kucyk, kok) — odległość celu od CAŁEGO odcinka p→np, nie tylko od końca: w planie sceny (LOD 0,35,
+      // mniej segmentów, dłuższy krok) pasmo przeskakiwało punkt związania i leciało dalej w bok — „kolce” nad głową
+      if (cel && odlOdOdcinka(cel, p, np) < 0.012) { pts.push(cel); break; }
       pts.push(np); p = np;
     }
     return pts;
@@ -267,6 +269,11 @@ export function kartyWlosow(g: GlowaKart, styl: StylKart, o: OpcjeKart): KartyWl
   return { nV, base: Float32Array.from(pos), uv: Float32Array.from(uv), idx: nV > 65535 ? Uint32Array.from(ind) : Uint16Array.from(ind), sk: Uint16Array.from(sk), dist: Float32Array.from(dist), tan: Float32Array.from(tan) };
 }
 
+/** Odległość punktu od odcinka a→b (m). */
+function odlOdOdcinka(c: V, a: V, b: V): number {
+  const ab = sub(b, a), l2 = dot(ab, ab); const t = l2 > 0 ? Math.max(0, Math.min(1, dot(sub(c, a), ab) / l2)) : 0;
+  return len(sub(c, add(a, ab, t)));
+}
 function najblizszy(g: GlowaKart, p: V): number {
   const B = g.base; let b = 0, bd = 1e9;
   for (let t = 0; t < g.nSk; t++) { const v = g.idx[t]; const d = (B[v * 3] - p[0]) ** 2 + (B[v * 3 + 1] - p[1]) ** 2 + (B[v * 3 + 2] - p[2]) ** 2; if (d < bd) { bd = d; b = v; } }

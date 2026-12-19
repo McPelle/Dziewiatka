@@ -30,7 +30,7 @@ export interface KompletSedziego {
   potwierdzony: boolean; zrodlo: string;
   /** 1.6.3: partner techniczny organu (fikcyjna marka z logo bez tła) — wieloletnia umowa; z niego termo, lajkry, rękawiczki */
   producent?: string; organ?: string; umowa?: { od: number; do: number };
-  /** sezon uszycia kompletu — niższe ligi grają w starszych kompletach (z poprzedniej umowy) */ sezonKompletu?: number;
+  /** sezon kompletu — 2.11.1: zawsze bieżący (aktualna umowa kolegium, każda liga) */ sezonKompletu?: number;
 }
 
 export type KontekstStroju = (
@@ -127,11 +127,9 @@ export function kompletyRozgrywek(k: KontekstStroju): KompletSedziego[] {
     : k.puchar === "superpuchar" ? "emblemat Superpucharu: złota gwiazda na biało-czerwonym tle (własny wzór gry)"
     : k.puchar === "woj" || k.puchar === "superpuchar-woj" || k.puchar === "podokreg" ? "emblemat kolegium ZPN (własny wzór gry)"
     : k.szczebel === "ekstraklasa" ? "emblemat ligi: korona z piłką (własny wzór gry)" : "emblemat kolegium (własny wzór gry)";
-  // niższe ligi (okręgówka i niżej, puchary podokręgów) — komplety starsze o 1–3 sezony (z poprzedniej umowy kolegium)
+  // 2.11.1: każde rozgrywki (Ekstraklasa…klasa C, puchary podokręgów) — komplet z AKTUALNEJ umowy kolegium (bez starszych kolekcji)
   const organ = centralny ? "PZPN" : k.zpn && KOLEGIA_ZPN.includes(k.zpn) ? k.zpn : KOLEGIA_ZPN[0];
-  const nisko = !centralny && (["okregowa", "A", "B", "C"].includes(k.szczebel) || k.puchar === "podokreg");
-  const starszy = nisko ? 1 + (hS(`${organ}|${k.szczebel}|${sezon}`) % 3) : 0;
-  return zPartnerem((centralny ? KOMPLETY_PZPN : KOMPLETY_ZPN).map((x) => ({ ...x, naszywka: em + odznaka })), organ, starszy);
+  return zPartnerem((centralny ? KOMPLETY_PZPN : KOMPLETY_ZPN).map((x) => ({ ...x, naszywka: em + odznaka })), organ);
 }
 
 /**

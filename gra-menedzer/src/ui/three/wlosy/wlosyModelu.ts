@@ -13,10 +13,19 @@ const geometrie = new Map<string, THREE.BufferGeometry>();
 /** Czy model dostanie karty włosów (wtedy „czapka” modelu ma zostać przy czaszce). */
 export function maKartyWScenie(p: ParametryTwarzy): boolean { return stylObjetosciowy(p.fryzura3d); }
 
+let texModelu: THREE.Texture | null = null;
+/** 2.11.1: atlas pasm dla MeshStandardMaterial modeli w scenach — w przestrzeni sRGB (płótno jest sRGB). Wspólny atlas portretu
+ *  (twarz3d.teksturaWlosow, NoColorSpace — dane dla własnego shadera portretu) dawał w scenach wyblakły, rozjaśniony kolor włosów. */
+export function teksturaWlosowModelu(): THREE.Texture | null {
+  if (texModelu) return texModelu;
+  const z = teksturaWlosow(); if (!z) return null;
+  const t = new THREE.CanvasTexture(z.image as HTMLCanvasElement); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  texModelu = t; return t;
+}
 /** Siatka kart włosów dla modelu (null — fryzura malowana). Geometria współdzielona (pamięć), materiał własny — do zwolnienia. */
 export function siatkaWlosowModelu(p: ParametryTwarzy, kolor: THREE.Color): THREE.Mesh | null {
   if (!maKartyWScenie(p)) return null;
-  const tex = teksturaWlosow(); if (!tex) return null;
+  const tex = teksturaWlosowModelu(); if (!tex) return null;
   const geo = geometriaWlosow(p, LOD_SCENY); if (!geo) return null;
   const mat = new THREE.MeshStandardMaterial({ color: kolor, map: tex, alphaTest: 0.3, alphaToCoverage: true /* MSAA: miękkie końcówki zamiast zębów */, side: THREE.DoubleSide, roughness: 0.6, metalness: 0 });
   mat.name = "WlosyKarty";

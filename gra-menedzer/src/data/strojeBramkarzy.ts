@@ -3,6 +3,9 @@
 // Kluby bez potwierdzonych danych dostają w grze generowane, różne komplety (strojeDane.ts).
 export type StrojBR = { baza: string; dodatek: string; wzor: "jednolity" | "pasy" | "rekaw"; nazwa: string; zrodlo?: string };
 export const STROJE_BRAMKARZY: Record<string, StrojBR[]> = {
+  "Piast Gliwice": [{"nazwa": "BR 1 2026/27", "baza": "#d7262e", "dodatek": "#ffffff", "wzor": "jednolity"}, {"nazwa": "BR 2 2026/27", "baza": "#8fe3c8", "dodatek": "#1a1a1a", "wzor": "jednolity"}, {"nazwa": "BR 3 2026/27", "baza": "#2e9a4a", "dodatek": "#ffffff", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (sklep klubu 2026/27)
+  "Lech Poznań": [{"nazwa": "BR 1 2026/27", "baza": "#1f9e4a", "dodatek": "#111111", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (sklep klubu 2026/27)
+  "GKS Katowice": [{"nazwa": "BR 1 2026/27", "baza": "#c8102e", "dodatek": "#111111", "wzor": "jednolity"}], // rejestr strojeWeryfikacja.ts (sklep klubu 2026/27)
   "Alkas Aleksandria": [{"nazwa": "BR 1", "baza": "#5a5a5a", "dodatek": "#141414", "wzor": "jednolity"}],
   "Arka Gdynia": [{"nazwa": "BR 1", "baza": "#0d0c10", "dodatek": "#d8bf75", "wzor": "jednolity"}, {"nazwa": "BR 2", "baza": "#f2f2f6", "dodatek": "#1a1a1a", "wzor": "jednolity"}, {"nazwa": "BR 3", "baza": "#69a5da", "dodatek": "#ffffff", "wzor": "jednolity"}],
   "Avia Świdnik": [{"nazwa": "BR", "baza": "#e6273a", "dodatek": "#ffffff", "wzor": "jednolity"}],

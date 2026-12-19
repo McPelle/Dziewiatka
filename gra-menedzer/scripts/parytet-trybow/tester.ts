@@ -2444,6 +2444,9 @@ async function sekcja2111Rytualy() {
     ok(m.komentarz.some((k) => k.min === "0'" && /przybija piątki z kibicami/.test(k.tekst) && k.tekst.includes(X.nazwisko)), "relacja na żywo: rytuał wybrany w kreatorze w komentarzu z tunelu (0')");
     ok(/Rytuał: Przed rozgrzewką przybiłeś piątki/.test(T.tekstRytualuDnia(X)) && T.rytualyPrzedMeczem([s.zawodnicy[xi[0]], X], "k")[0] === X && T.gestRytualu3d(X) === 3, "raport dnia kariery zawodnika i relacja z raportem: ten sam tekst rytuału; gest 3D przy wyjściu z tunelu");
   }
+  // A4) 2.1.11: przegląd strojów WSZYSTKICH drużyn (S01–S08), włosy, lamówka rękawa, ławka i sztab, marka producenta od A do Z,
+  //     zmiana umowy i klubu menedżera, jakość 1:1 (scripts/parytet-trybow/blokA4Stroje.ts)
+  await (await import("./blokA4Stroje")).blokA4Stroje(ok, czytaj);
   delete X.tozsamosc;
 }
 
