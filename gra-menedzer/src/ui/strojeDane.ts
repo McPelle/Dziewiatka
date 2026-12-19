@@ -312,7 +312,8 @@ export function dobierzStroje(dom: Klub, gosc: Klub, mojaStrona: "dom" | "gosc",
 /** Zapasowa koszulka bramkarza (łatka 1.3): pierwszy kolor z palety bramkarskiej (kolejność z nazwy klubu — każdy klub wozi
  *  inne zapasowe), który wyraźnie odróżnia się od `inne` (obie drużyny i drugi bramkarz) i zostawia sędziom kolor PZPN;
  *  gdy żaden — najbardziej odległy. Krój i kołnierz zostają z wybranego kompletu (zmienia się tylko koszulka). */
-function zapasowyBr(baza: Kit, inne: Kit[], nazwa: string): Kit {
+/** Zapasowa koszulka bramkarza — także przy wyborze kompletu sędziów (2.1.12: ui/three/strojSedziego3d.sedziowieMeczu). */
+export function zapasowyBr(baza: Kit, inne: Kit[], nazwa: string): Kit {
   const paleta: [string, string][] = [...RODZINY_BR.flat(), ["#e6f52a", "#141414"], ["#ff1744", "#ffffff"], ["#00e5ff", "#111111"], ["#ec407a", "#111111"], ["#76ff03", "#111111"], ["#9e9e9e", "#111111"]];
   const h = hashNazwy(nazwa.replace(/\s+(II|III|IV)(?=\s|$)/, ""));
   const kand: Kit[] = paleta.map((_, i) => paleta[(i + h) % paleta.length]).map(([b, d]) => ({ ...baza, baza: b, dodatek: d, wzor: "rekaw" as Wzor, wzorSvg: undefined, nazwa: "Bramkarski zapasowy", prawdziwy: false }));

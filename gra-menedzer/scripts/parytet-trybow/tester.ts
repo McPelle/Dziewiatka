@@ -2590,6 +2590,80 @@ async function sekcja2112Bledy() {
   for (const f of ["src/ui/stroj360/scena360.ts", "src/ui/obraz3d/postac.ts"]) ok(/ladujModelPilkarza/.test(czytaj(f)) && /warstwyPoUtworzeniu\(post\.rig, ub\)/.test(czytaj(f)), `16. ${f}: ten sam model i warstwy (getry, ochraniacze) co mecz`);
   ok(/if \(ub\.nogi\) \{ synchronizujProgGetrow\(rig, ub\.nogi\.getry\); getryKompletu\(rig, ub\); \}/.test(czytaj("src/ui/ubior3d.ts")) && !/ustawProgGetrow\(post\.rig/.test(czytaj("src/ui/stroj360/scena360.ts")), "16. wysokość getra wg wariantu — jedna funkcja dla okna 360°, obrazu na ekranie Stroje, kreatora, karty i zdjęć");
   ok(/sedziowie3d/.test("sedziowie3d") && /type stworzPostac/.test(czytaj("src/ui/three/sedziowie3d.ts")) && /rola: o\.rola \?\? \(o\.sedzia \? "sedzia"/.test(czytaj("src/ui/three/zawodnik3d.ts")), "16. sędziowie (główny, asystenci, techniczny) z tej samej stworzPostac → ten sam krój i getry");
+  // 17. + „jeden tok”: zawodnicy, sztab i sędziowie dociśnięci TĄ SAMĄ listą (komplet wg przepisów, termo/lajkry w kolorach koszulki
+  // i spodenek, ochraniacz pod getrem z jednym pasem pod nim, krój getra z WYSOKOSC_GETRA, marka z umowy, kontrast z obiema drużynami
+  // i bramkarzami) — w każdych rozgrywkach i pogodzie. Każda grupa liczona OSOBNO; grupa bez kontroli albo z błędem = czerwone.
+  {
+    const GU = await import("../../src/engine/generatorUbioru"); const GSd = await import("../../src/engine/generatorUbioru/sedzia");
+    const SS = await import("../../src/ui/three/strojSedziego3d"); const SGS = await import("../../src/engine/generatorSedziow/stroje");
+    const SD = await import("../../src/ui/strojeDane"); const U3 = await import("../../src/ui/ubior3d"); const { roznica } = await import("../../src/engine/generatorUbioru/wspolne");
+    type Gr = "zawodnicy" | "sztab" | "sedziowie"; const G: Record<Gr, { n: number; bl: string[] }> = { zawodnicy: { n: 0, bl: [] }, sztab: { n: 0, bl: [] }, sedziowie: { n: 0, bl: [] } };
+    const lc = (x?: string | null) => (x ?? "").toLowerCase(), W0 = GT.WYSOKOSC_GETRA;
+    const nogiOk = (ub: import("../../src/engine/generatorUbioru").Ubior, st: import("../../src/engine/generatorUbioru").StrojUbioru): string | null => {
+      const n = ub.nogi; if (!n) return "brak getrów/ochraniaczy";
+      const z = GT.zakresOchraniacza(n), k = n.opaski.kostka, g = n.getry;
+      if (n.opaski.kolano || n.tasma) return "drugi pas na getrze";
+      // ta sama reguła co przegląd strojów (S04): płytka z kostką — dolna krawędź części goleniowej, pas leży pod nią (podparcie)
+      const dol = n.nagolenniki.rodzaj === "zKostka" && g.wariant !== "zrolowane" ? z.do - n.nagolenniki.wysokoscCm / 100 : z.od;
+      if (k.y + k.szerCm / 100 > dol + GT.PODPARCIE_OPASKI + 0.001 || k.y >= dol || n.nagolenniki.wystajeCm !== 0 || z.krawedz) return "pas nie pod ochraniaczem / ochraniacz wystaje";
+      const okKroj = g.wariant === "doKolana" ? Math.abs(g.gora - W0.doKolana) < 1e-6 : g.wariant === "nadKolano" ? g.gora >= W0.nadKolano - 1e-6 && g.gora <= W0.nadKolano + 0.02 + 1e-6 : g.gora >= W0.zrolowaneOd - 1e-6 && g.gora <= W0.zrolowaneDo + 1e-6;
+      if (!okKroj) return `krój getra ${g.wariant} ${g.gora.toFixed(3)} poza WYSOKOSC_GETRA`;
+      const p4 = GT.uchybieniaPrzepisu4(n, st.getry, st.getryDol); return p4.length ? `Przepis 4: ${p4[0]}` : null;
+    };
+    const warstwy = (gr: Gr, kto: string, ub: import("../../src/engine/generatorUbioru").Ubior, st: import("../../src/engine/generatorUbioru").StrojUbioru, marka: string | undefined) => {
+      G[gr].n++; const e: string[] = [];
+      if (ub.termo && lc(ub.termo.kolor) !== lc(GU.kolorBielizny(st).termo)) e.push(`termo ${ub.termo.kolor} ≠ koszulka`);
+      if (ub.lajkry && lc(ub.lajkry.kolor) !== lc(st.spodenki)) e.push(`lajkry ${ub.lajkry.kolor} ≠ spodenki`);
+      if (ub.termo && ub.koszulka.rekaw === "dlugi") e.push("termo pod długim rękawem");
+      for (const [n, x] of [["termo", ub.termo], ["lajkry", ub.lajkry], ["rękawiczki", ub.rekawiczki?.bramkarskie ? null : ub.rekawiczki]] as const) if (x && x.marka !== marka) e.push(`${n} w marce ${x.marka} ≠ ${marka}`);
+      const nz = nogiOk(ub, st); if (nz) e.push(nz);
+      for (const t of e) G[gr].bl.push(`${kto}: ${t}`);
+    };
+    const KTX: [string, import("../../src/engine/generatorSedziow/stroje").KontekstStroju][] = [["Ekstraklasa", SGS.kontekstMeczu("Ekstraklasa", 1, undefined, false, undefined, 2026)], ["klasa B (Śląski ZPN)", SGS.kontekstMeczu("Klasa B", 9, undefined, false, "Śląski", 2026)], ["Puchar Polski", SGS.kontekstMeczu("", 3, "Puchar Polski", false, undefined, 2026)], ["Liga Mistrzów", { typ: "uefa", rozgrywki: "LM" }], ["eliminacje MŚ", { typ: "reprezentacje", organizator: "FIFA" }]];
+    const POG: [string, import("../../src/engine/generatorUbioru").WarunkiUbioru][] = [["lato", { temp: 22, organizator: "PZPN" }], ["mróz", { temp: -5, opad: "snieg", organizator: "PZPN" }], ["upał", { temp: 31, organizator: "UEFA" }], ["deszcz", { temp: 7, opad: "deszcz", organizator: "ZPN" }]];
+    const kl = Object.values(s.kluby).filter((k) => !k.kategoria).slice(0, 10);
+    KTX.forEach(([nk, ktx], ki) => {
+      const a = kl[ki % kl.length], b = kl[(ki + 3) % kl.length];
+      const w0 = SS.sedziowieMeczu(SD.dobierzStroje(a, b, "dom"), ktx), st = w0.stroje, kS = SS.kitSedziego(w0.komplet), P = w0.komplet.producent;
+      const mecz = `${nk}: ${a.nazwa} – ${b.nazwa}`;
+      for (const x of [st.dom.pole, st.gosc.pole, st.dom.br, st.gosc.br]) if (SD.zlewaSie(kS, x)) G.sedziowie.bl.push(`${mecz}: komplet sędziów ${kS.baza} zlewa się z ${x.baza}`);
+      const stD = { ...U3.strojUbioru(st.dom.pole), producent: `Marka-${a.nazwa}` }, stG = { ...U3.strojUbioru(st.gosc.pole), producent: `Marka-${b.nazwa}` };
+      const stS = { ...U3.strojUbioru(kS), producent: P };
+      for (const [pn, w] of POG) {
+        const wm = { ...w, klucz: `${mecz}|${pn}` };
+        // zawodnicy (z pola i bramkarz) — obie drużyny
+        for (const [stZ, sd] of [[stD, "dom"], [stG, "gosc"]] as const) for (let j = 0; j < 4; j++) {
+          const br = j === 3, stB = br ? { ...U3.strojUbioru(st[sd].br), producent: stZ.producent } : stZ;
+          warstwy("zawodnicy", `${mecz} · ${pn} · ${sd} ${br ? "bramkarz" : `zawodnik ${j + 1}`}`, GU.ubiorZawodnika({ id: `z60:${ki}:${sd}:${j}`, dna: (ki * 7919 + j * 104729) >>> 0, wiek: 17 + j * 5 }, wm, stB, br ? "bramkarz" : "pole"), stB, stB.producent);
+        }
+        // sztab obu ławek: marka z umowy klubu, kolor ≠ zawodnicy, bramkarze i sędziowie, czapka/rękawiczki tylko w chłodzie
+        for (const [stZ, stR, k0] of [[stD, stG, a], [stG, stD, b]] as const) {
+          const lw = GU.lawkaDruzyny({ klubId: k0.id, barwy: [stZ.koszulka, stZ.dodatek], stroj: stZ, rywal: stR, sedziowie: [kS.baza], bramkarze: [st.dom.br.baza, st.gosc.br.baza], warunki: wm, szczebel: ki === 0 ? "ekstraklasa" : "B", uefa: ki === 3 });
+          G.sztab.n += lw.sztab.length;
+          if (lw.marka !== stZ.producent) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: odzież sztabu w marce ${lw.marka}`);
+          const r = Math.min(...[stD.koszulka, stG.koszulka, st.dom.br.baza, st.gosc.br.baza, kS.baza].map((x) => roznica(lw.kolorSztabu.kolor, x)));
+          if (r < 120) G.sztab.bl.push(`${mecz} · ${pn} · ${k0.nazwa}: sztab ${lw.kolorSztabu.kolor} za bliski strojom na boisku (${r})`);
+          for (const o of lw.sztab) if (w.temp >= 20 && (o.ubior.czapka === "zimowa" || o.ubior.rekawiczki || o.ubior.szalik)) G.sztab.bl.push(`${mecz} · ${pn}: ${o.rola} w odzieży zimowej w ${w.temp}°C`);
+        }
+        // sędziowie: główny, dwaj asystenci, techniczny — ubiór z jednego generatora (engine/generatorUbioru/sedzia)
+        const os = [0, 1, 2, 3].map((j) => ({ id: `s60:${ki}:${j}`, dna: (ki * 31337 + j * 7) >>> 0, wiek: 30 + j * 4 }));
+        const ubS = os.map((o) => GSd.ubiorSedziego(o, wm, stS, os[0]));
+        ubS.forEach((ub, j) => {
+          const kto = `${mecz} · ${pn} · ${["główny", "asystent 1", "asystent 2", "techniczny"][j]}`;
+          warstwy("sedziowie", kto, ub, stS, P);
+          if (ub.koszulka.rekaw !== ubS[0].koszulka.rekaw) G.sedziowie.bl.push(`${kto}: inna długość rękawa niż główny`);
+          if (ub.skarpety.styl !== "klasyczne" || ub.nogi?.getry.wariant === "zrolowane") G.sedziowie.bl.push(`${kto}: getry nie klasyczne / zrolowane`);
+          if (ub.lajkry && ub.lajkry.dlugosc === "krotkie") G.sedziowie.bl.push(`${kto}: krótkie lajkry (sędzia — wyłącznie długie)`);
+        });
+      }
+    });
+    for (const gr of ["zawodnicy", "sztab", "sedziowie"] as Gr[]) ok(G[gr].n > 0 && G[gr].bl.length === 0, `17. jeden tok — ${gr}: ${G[gr].n} kontroli w ${KTX.length} rozgrywkach × ${POG.length} pogodach, błędów ${G[gr].bl.length}${G[gr].bl.length ? ` (${G[gr].bl.slice(0, 3).join("; ")})` : ""}`);
+    // te same warstwy modelu 3D dla każdej grupy: zawodnicy (Mecz3D), sędziowie w meczu (główny, asystenci, techniczny) i na rozgrzewce
+    const m3 = czytaj("src/ui/three/Mecz3D.tsx");
+    ok(/warstwyPoUtworzeniu\(p\.rig, ub\)/.test(m3) && /warstwySedziego\(p\.rig, os, warunkiUb\(\), kS, glS\)/.test(m3) && /const sedzia = postacSedziego\(glS/.test(m3) && /\[postacSedziego\(\{ id: `as1-/.test(m3) && /const techniczny = postacSedziego\(/.test(m3) && /sedziowie\?\.warstwy\[i\]\?\.\(p\.rig\)/.test(czytaj("src/ui/three/Cwiczenia3D.tsx")),
+      "17. 3D: sędzia główny, asystenci, techniczny i rozgrzewka sędziów — warstwy modelu z tej samej ścieżki co zawodnicy (getry, ochraniacz, pas, lajkry)");
+    ok(/ubiorSedziego\(o, w, strojSedziego\(kit\), zespol\)/.test(czytaj("src/ui/ubior3d.ts")) && /sedziowieMeczu\(st, kontekstMeczu/.test(czytaj("src/ui/three/strojSedziego3d.ts")), "17. jedno źródło: opcje 3D sędziego z ubiorSedziego, komplet meczu z sedziowieMeczu (Mecz3D, MeczNaZywo, przegląd strojów)");
+  }
 }
 
 async function main() {

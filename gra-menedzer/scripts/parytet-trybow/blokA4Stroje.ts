@@ -1,5 +1,7 @@
 // Sekcja 56, blok A4 (łatka 2.1.11): przegląd strojów WSZYSTKICH drużyn gry + jakość 1:1 + marka producenta od A do Z.
-//  A4.1 przegląd rejestru (przegladStrojow.ts, S01–S08) — seniorzy Ekstraklasa…klasa C, rezerwy, juniorzy, UEFA, kadry wszystkich kategorii;
+//  A4.1 przegląd rejestru (przegladStrojow.ts, S01–S09) — seniorzy Ekstraklasa…klasa C, rezerwy, juniorzy, UEFA, kadry wszystkich kategorii;
+//       2.1.12: także zespoły sędziowskie wszystkich meczów rejestru (główny, asystenci, techniczny; ligi, puchary, LM/LE/LK, kadry;
+//       kolegia PZPN, 16 ZPN, UEFA, FIFA) — ta sama lista co zawodnicy + S09 zasady sędziów;
 //  A4.2 włosy: każdy styl kart w LOD sceny (0,35) i portretu (1) — bez NaN, zdegenerowanych trójkątów i „kolców”; kolor w sRGB; wzrost modelu;
 //  A4.3 lamówka rękawa: cięcie BRZEG_REKAWA tuż za brzegiem siatki rękawa (z krawędzi brzegowych GLB) — lamówka ciągła;
 //  A4.4 ławka: wierzch na spodenkach, znak producenta i herb na kurtkach/bluzach/znacznikach, znaczniki ≠ sędzia;
@@ -18,6 +20,12 @@ export async function blokA4Stroje(ok: Ok, czytaj: (p: string) => string): Promi
     const suma = Object.values(w.druzyn).reduce((a, b) => a + b, 0);
     ok(!brak.length, `przegląd strojów: ${suma} drużyn każdego typu (${Object.entries(w.druzyn).map(([t, n]) => `${t} ${n}`).join(", ")})${brak.length ? ` — brak: ${brak.join(", ")}` : ""}; ${w.kompletow} kompletów, ${w.ubiorow} ubiorów, ${w.meczow} meczów`);
     const OPIS: Record<string, string> = { S01: "lajkry = spodenki, termo = koszulka", S02: "taśma i skarpeta w kolorze getra", S03: "komin/czapki/rękawice zgodnie z przepisami", S04: "jeden pas pod ochraniaczem, ochraniacz zakryty", S05: "rezerwowi: kurtka w chłodzie, znacznik na rozgrzewce", S06: "3+3 komplety, bramkarz ≠ pole", S07: "mecz: drużyny/bramkarze/sędzia/znaczniki/sztab bez kolizji", S08: "marka = aktualny producent z umowy" };
+    OPIS.S09 = "sędziowie: rękaw całego zespołu, getry klasyczne ze stopą, lajkry tylko długie, bez czapki/rękawic bramkarskich, buty";
+    { // 2.1.12: sędziowie — wszystkie rozgrywki i kolegia muszą być w przeglądzie (brak grupy = czerwone)
+      const sd = w.sedziowie, chce = ["PZPN", "UEFA", "FIFA"], brakO = chce.filter((x) => !sd.organy.has(x)), zpn = [...sd.organy].filter((x) => / ZPN$/.test(x)).length;
+      const roz = ["ekstraklasa", "1liga", "2liga", "3liga", "4liga", "5liga", "okregowa", "A", "B", "LM", "LE", "LK", "repr UEFA", "repr FIFA", "ekstraklasa/polski"].filter((x) => !sd.rozgrywki.has(x));
+      ok(sd.meczow > 0 && sd.ubiorow >= sd.meczow * 4 && !brakO.length && zpn >= 16 && !roz.length, `przegląd sędziów: ${sd.meczow} meczów, ${sd.ubiorow} ubiorów (główny, 2 asystentów, techniczny × pogody), kolegia ${sd.organy.size} (ZPN: ${zpn})${brakO.length ? ` — brak organu: ${brakO.join(", ")}` : ""}${roz.length ? ` — brak rozgrywek: ${roz.join(", ")}` : ""}`);
+    }
     for (const [k, o] of Object.entries(OPIS)) { const l = w.bledy[k] ?? []; ok(l.length === 0, `${k} ${o}: błędów ${l.length}${l.length ? ` (${l.slice(0, 3).join("; ")})` : ""}`); }
   }
   // ——— A4.2 włosy (zgłoszenie: ciemne kolce na głowie zawodnika) i wzrost modelu ———

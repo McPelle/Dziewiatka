@@ -13,6 +13,8 @@ import { sedziaNaZywo } from "../../engine/generatorSedziow/obsada";
 import { budowaSedziego } from "../../engine/budowaGra";
 import { klipyStudia, ruchStudioGotowy } from "./ruchStudio";
 import { parametrySedziego3d } from "./strojSedziego3d";
+import { opcjeSedziego3d, warstwySedziego } from "../ubior3d";
+import type { WarunkiUbioru } from "../../engine/generatorUbioru";
 import { gest, type Postac, type stworzPostac } from "./zawodnik3d";
 
 let zbior: Set<string> | null = null;
@@ -62,15 +64,18 @@ export function gestRozgrzewkiIK(p: Postac, rodzaj: RodzajRozgrzewki, czas: numb
 }
 
 export type OpcjePostaci = Parameters<typeof stworzPostac>[0];
-export interface ZespolRozgrzewki { opcje: OpcjePostaci[]; dna: number }
+export interface ZespolRozgrzewki { opcje: OpcjePostaci[]; dna: number; /** 2.1.12: warstwy modelu po stworzPostac (getry z krojem, ochraniacz pod getrem, pas) — jak w meczu */ warstwy: ((rig: Postac["rig"]) => void)[] }
 
 /** Zespół sędziowski meczu do sceny rozgrzewki (PrzedMeczem → Cwiczenia3D): obsada z generatora sędziów, stroje rozgrywek
  *  (długi rękaw), budowa ciała z DNA. Asystenci klubowi nie rozgrzewają się z sędzią. null — brak obsady. */
-export function zespolRozgrzewki(s: StanGry, m: Parameters<typeof sedziaNaZywo>[1], stroje: unknown): ZespolRozgrzewki | null {
+export function zespolRozgrzewki(s: StanGry, m: Parameters<typeof sedziaNaZywo>[1], stroje: unknown, pogoda?: "slonce" | "deszcz" | "snieg" | "mgla"): ZespolRozgrzewki | null {
   let ob: ReturnType<typeof sedziaNaZywo>["obsada"];
   try { ob = sedziaNaZywo(s, m).obsada; } catch { return null; }
   const komplet = (stroje as { kompletSedziow?: KompletSedziego } | undefined)?.kompletSedziow;
   const kS = komplet ? parametrySedziego3d(komplet, true) : { koszulka: "#111111", spodenki: "#111111", getry: "#111111", dlugiRekaw: true };
   const osoby = [ob.glowny, ...(ob.spoleczni ? [] : ob.asystenci), ...(ob.techniczny ? [ob.techniczny] : [])];
-  return { dna: ob.glowny.dna, opcje: osoby.map((o, i) => ({ ...kS, dna: o.dna, budowa: budowaSedziego(o, s.sezon), rola: "sedzia" as const, osoba: `rozgrzewka-sedzia-${o.klucz}`, nr: 0, seed: 5 + i * 6, sedzia: i === 0, model: true, lekka: true })) };
+  // 2.1.12 (jeden organizm): ten sam ubiór sędziego co w meczu (engine/generatorUbioru/sedzia) — buty, termo/lajkry, getry z krojem
+  const w: WarunkiUbioru = { temp: pogoda === "snieg" ? -2 : pogoda === "deszcz" ? 8 : 15, opad: pogoda === "snieg" ? "snieg" : pogoda === "deszcz" ? "deszcz" : null, organizator: "PZPN", klucz: `rozgrzewka-${m.dom.klubId}-${m.gosc.klubId}` };
+  const os = osoby.map((o) => ({ id: `rozgrzewka-sedzia-${o.klucz}`, dna: o.dna })), gl = os[0];
+  return { dna: ob.glowny.dna, warstwy: os.map((o) => (rig: Postac["rig"]) => warstwySedziego(rig, o, w, kS, gl)), opcje: osoby.map((o, i) => ({ ...kS, ...opcjeSedziego3d(os[i], w, kS, gl), dna: o.dna, budowa: budowaSedziego(o, s.sezon), rola: "sedzia" as const, osoba: `rozgrzewka-sedzia-${o.klucz}`, nr: 0, seed: 5 + i * 6, sedzia: i === 0, model: true, lekka: true })) };
 }

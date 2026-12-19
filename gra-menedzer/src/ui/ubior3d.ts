@@ -9,8 +9,7 @@
 //
 // Wydajność: materiały wierzchu i warstw w pamięci podręcznej wg koloru (współdzielone przez wszystkich), shader lajkr ma jeden
 // klucz programu (jedna kompilacja), wszystko liczone RAZ przy tworzeniu postaci — zero alokacji na klatkę.
-import { kolorKontrastowy } from "../engine/generatorUbioru/rekawiczki";
-import { butySedziego } from "../engine/generatorKorkow";
+import { ubiorSedziego } from "../engine/generatorUbioru/sedzia";
 import * as THREE from "three";
 import type { Rig } from "./three/pilkarzModel";
 import { bieliznaWSkorze, ciecieLajkr } from "./three/bielizna3d";
@@ -55,23 +54,32 @@ export function opcjeModeluUbioru(ub: Ubior): { dlugiRekaw: boolean; termo?: str
   return o;
 }
 
-/** Ubiór sędziego (główny, asystenci) z TEGO SAMEGO generatora co zawodnicy: nawyk z DNA + pogoda meczu (długi rękaw albo termo
- *  w kolorze rękawa, lajkry w kolorze spodenek, czarne rękawiczki w mrozie). `kit` — parametry stroju sędziego (parametrySedziego3d). */
-export function opcjeSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbioru, kit: { koszulka: string; dodatek?: string; wzor?: string; spodenki: string; getry: string; dlugiRekaw?: boolean; producent?: string }, zespol?: { id: string; dna?: number }): OpcjeSedziego {
-  try {
-    const st = strojUbioru({ baza: kit.koszulka, dodatek: kit.dodatek ?? kit.koszulka, wzor: kit.wzor, spodenki: kit.spodenki, getry: kit.getry });
-    const ub = ubiorZawodnika(o, w, { ...st, producent: kit.producent }, "pole");
-    // 1.6.3 (Postanowienia PZPN pkt 37): cały zespół — ta sama długość rękawa (decyduje sędzia główny); termo w kolorze rękawa,
-    // tylko pod krótkim; lajkry wyłącznie długie (do kostki); getry klasyczne ze stopą (bez cięcia i skarpet antypoślizgowych);
-    // rękawiczki zimowe w marce partnera kolegium; ciemne buty z rejestru 50 marek (para unikalna, widoczny znak)
-    const dlugi = (zespol && zespol.id !== o.id ? ubiorZawodnika(zespol, w, st, "pole") : ub).koszulka.rekaw === "dlugi";
-    // P2: para przypisana do OSOBY sędziego (trwałe DNA z kolegium), nie do meczu — ten sam sędzia zawsze w tych samych butach,
-    // a dwóch sędziów nigdy w identycznych (rejestr globalny „sedzia”)
-    const b = butySedziego({ id: o.dna != null ? `sedzia-dna-${o.dna}` : o.id, dna: o.dna });
-    return { dlugiRekaw: dlugi, termo: dlugi ? undefined : ub.termo?.kolor, termoGolf: !dlugi && ub.termo?.kroj === "golf", lajkry: ub.lajkry?.kolor, lajkryDlugie: !!ub.lajkry, termoMarka: !dlugi && ub.termo ? kit.producent ?? ub.termo.marka : undefined, lajkryMarka: ub.lajkry ? kit.producent ?? ub.lajkry.marka : undefined, /* 2.1.11: marka partnera technicznego kolegium */ skarpetyStyl: "klasyczne", skarpetyTasma: false,
-      rekawiczki: ub.rekawiczki ? kolorKontrastowy([], [ub.koszulka.kolorRekawa, ub.termo?.kolor ?? ""]) : undefined, rekawiceMarka: ub.rekawiczki ? kit.producent ?? ub.rekawiczki.marka : undefined, // czarne, a przy czarnym rękawie — białe
-      buty: b.kolor, butyAkcent: b.akcent, butyWzor: b.wzor };
-  } catch { return { dlugiRekaw: !!kit.dlugiRekaw, skarpetyStyl: "klasyczne", skarpetyTasma: false }; }
+/** Kit sędziego (parametrySedziego3d) → StrojUbioru z marką partnera kolegium. */
+function strojSedziego(kit: KitSedziego3d): StrojUbioru {
+  return { ...strojUbioru({ baza: kit.koszulka, dodatek: kit.dodatek ?? kit.koszulka, wzor: kit.wzor, spodenki: kit.spodenki, getry: kit.getry }), producent: kit.producent };
+}
+export type KitSedziego3d = { koszulka: string; dodatek?: string; wzor?: string; spodenki: string; getry: string; dlugiRekaw?: boolean; producent?: string };
+/** 2.1.12: pełny ubiór sędziego (engine/generatorUbioru/sedzia.ubiorSedziego) — do `warstwyPoUtworzeniu` (getry z krojem, ochraniacz
+ *  pod getrem, pas pod ochraniaczem, długie lajkry), dokładnie jak zawodnicy i sztab. */
+export function ubiorSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbioru, kit: KitSedziego3d, zespol?: { id: string; dna?: number }): Ubior | null {
+  try { return ubiorSedziego(o, w, strojSedziego(kit), zespol); } catch { return null; }
+}
+
+/** Ubiór sędziego (główny, asystenci, techniczny) z TEGO SAMEGO generatora co zawodnicy (engine/generatorUbioru/sedzia): nawyk z DNA
+ *  + pogoda meczu (długi rękaw albo termo w kolorze rękawa, lajkry w kolorze spodenek, rękawiczki w mrozie), marka partnera kolegium.
+ *  `kit` — parametry stroju sędziego (parametrySedziego3d). Warstwy wymagające modelu: `warstwyPoUtworzeniu(rig, ubiorSedziego3d(...))`. */
+export function opcjeSedziego3d(o: { id: string; dna?: number }, w: WarunkiUbioru, kit: KitSedziego3d, zespol?: { id: string; dna?: number }): OpcjeSedziego {
+  const ub = ubiorSedziego3d(o, w, kit, zespol);
+  if (!ub) return { dlugiRekaw: !!kit.dlugiRekaw, skarpetyStyl: "klasyczne", skarpetyTasma: false };
+  const dlugi = ub.koszulka.rekaw === "dlugi", b = ub.nogi?.buty;
+  // lajkry: kolor spodenek, u sędziego wyłącznie długie (do kostki) — model i warstwyPoUtworzeniu
+  return { dlugiRekaw: dlugi, termo: ub.termo?.kolor, termoGolf: ub.termo ? ub.termo.kroj === "golf" : undefined, lajkry: ub.lajkry?.kolor, lajkryDlugie: !!ub.lajkry, termoMarka: ub.termo?.marka, lajkryMarka: ub.lajkry?.marka, skarpetyStyl: "klasyczne", skarpetyTasma: false,
+    rekawiczki: ub.rekawiczki?.kolor, rekawiceMarka: ub.rekawiczki?.marka, buty: b?.kolor, butyAkcent: b?.akcent, butyWzor: b?.wzor };
+}
+/** 2.1.12: warstwy modelu sędziego po stworzPostac — ta sama ścieżka co zawodnicy (warstwyPoUtworzeniu): próg getra z kroju,
+ *  ochraniacz pod getrem i pas pod nim, długie lajkry. Mecz 3D (główny, asystenci, techniczny) i rozgrzewka sędziów. */
+export function warstwySedziego(rig: Rig | undefined, o: { id: string; dna?: number }, w: WarunkiUbioru, kit: KitSedziego3d, zespol?: { id: string; dna?: number }) {
+  const ub = ubiorSedziego3d(o, w, kit, zespol); if (ub) warstwyPoUtworzeniu(rig, ub);
 }
 export interface OpcjeSedziego { dlugiRekaw: boolean; termo?: string; termoGolf?: boolean; lajkry?: string; lajkryDlugie?: boolean; termoMarka?: string; lajkryMarka?: string; skarpetyStyl: "klasyczne"; skarpetyTasma: false; rekawiczki?: string; rekawiceMarka?: string; buty?: string; butyAkcent?: string; butyWzor?: import("../engine/generatorKorkow").WzorButa3d }
 

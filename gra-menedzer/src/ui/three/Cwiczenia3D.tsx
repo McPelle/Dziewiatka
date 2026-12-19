@@ -73,8 +73,8 @@ export function Cwiczenia3D({ s, klub, grupy, tempo, widzowie, noc, pogoda, wyro
     const sztab = grupy.map((gr) => ({ trener: dres(21 + gr.strona, "#1d2536"), asystent: dres(55 + gr.strona, "#33415c"), tbr: dres(70 + gr.strona, "#2a4a3a"), kond: dres(90 + gr.strona, "#4a2a2a") }));
     sztab.forEach((sz) => { const tab = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.4, 0.02), new THREE.MeshLambertMaterial({ color: 0xf4f4f4 })); tab.position.set(0, -0.45, 0.12); tab.rotation.x = -0.6; sz.asystent.ramiona[0].add(tab); });
     // zespół sędziowski: rozgrzewa się razem przy dalszej linii bocznej, w okolicy linii środkowej (trucht, bokiem, ćwiczenia, przyspieszenia)
-    const sedziowie = sedziowieMeczu ? zespolRozgrzewki(s, sedziowieMeczu.m, sedziowieMeczu.stroje) : null;
-    const sedz = (sedziowie?.opcje ?? []).map((o) => { const p = stworzPostac(o); p.g.position.set(-6, 0, -SZ / 2 + 8); scena.add(p.g); return p; });
+    const sedziowie = sedziowieMeczu ? zespolRozgrzewki(s, sedziowieMeczu.m, sedziowieMeczu.stroje, pogoda) : null;
+    const sedz = (sedziowie?.opcje ?? []).map((o, i) => { const p = stworzPostac(o); sedziowie?.warstwy[i]?.(p.rig); p.g.position.set(-6, 0, -SZ / 2 + 8); scena.add(p.g); return p; });
     const planS = planRozgrzewki(sedziowie?.dna ?? 1);
     uproscMaterialy(scena);
     const piłkaGrupy = grupy.map(() => [nowaPilka(), nowaPilka()]);

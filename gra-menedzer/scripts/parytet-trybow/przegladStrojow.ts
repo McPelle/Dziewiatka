@@ -16,6 +16,12 @@
 //       bramkarzy i sędziów; sztab (lawkaDruzyny/kolorSztabu) ≠ zawodnicy i sędziowie; czapka/rękawiczki sztabu tylko w chłodzie;
 //   S08 marka (2.11.1, zasada 1:1): termo, lajkry, spodnie bramkarza, rękawiczki zimowe, kurtki/bluzy/znaczniki ławki i rozgrzewki,
 //       odzież sztabu — ZAWSZE aktualny producent z umowy klubu (producentKlubu → producentOdziezy), każdy szczebel, juniorzy, kadry, UEFA.
+//   2.1.12 (jeden organizm — sędziowie jak zawodnicy i sztab): w KAŻDYM meczu rejestru (seniorzy z rywalami ligowymi i w pucharach,
+//   juniorzy, kluby UEFA w LM/LE/LK, kadry w meczach UEFA/FIFA; kolegia wszystkich ZPN) zespół sędziowski — główny, dwaj asystenci
+//   związkowi, techniczny — w komplecie rozgrywek (kompletDlaStrojow, jak Mecz3D) i w każdej pogodzie, z ubioru TEGO SAMEGO
+//   generatora (engine/generatorUbioru/sedzia.ubiorSedziego): S01–S04 jak u zawodnika, S08 marka termo/lajkr/rękawiczek = partner
+//   kolegium (komplet.producent), S07 komplet ≠ obie drużyny i obaj bramkarze; do tego zasady sędziów: ta sama długość rękawa w
+//   zespole, getry klasyczne ze stopą (nigdy zrolowane), bez czapki i rękawic bramkarskich (kod S09).
 import { klubyKanonicznie } from "../../src/engine/generatorKolnierzy/rejestr";
 import { kity, dobierzStroje, podobienstwo, roznicaKolorow, zlewaSie, zlewaSieBr, type Kit } from "../../src/ui/strojeDane";
 import { strojUbioru } from "../../src/ui/ubior3d";
@@ -24,16 +30,20 @@ import { roznica } from "../../src/engine/generatorUbioru/wspolne";
 import { zakresOchraniacza, pozycjeOpasek, uchybieniaPrzepisu4, PODPARCIE_OPASKI } from "../../src/engine/kompletMeczowy/getry";
 import type { Klub } from "../../src/engine/types";
 import { producentKlubu } from "../../src/engine/generatorReklamStroju/sponsorzyKlubu";
+import { ubiorSedziego } from "../../src/engine/generatorUbioru/sedzia";
+import type { Ubior } from "../../src/engine/generatorUbioru";
+import { sedziowieMeczu, kitSedziego } from "../../src/ui/three/strojSedziego3d";
+import { kontekstMeczu, KOLEGIA_ZPN, type KontekstStroju } from "../../src/engine/generatorSedziow/stroje";
 
-export interface WynikPrzegladu { druzyn: Record<string, number>; kompletow: number; ubiorow: number; meczow: number; bledy: Record<string, string[]>; zKolizja: Set<string> }
+export interface WynikPrzegladu { druzyn: Record<string, number>; kompletow: number; ubiorow: number; meczow: number; /** 2.1.12: mecze z kontrolą zespołu sędziowskiego, ubiory sędziów, organy (kolegia) i rozgrywki */ sedziowie: { meczow: number; ubiorow: number; organy: Set<string>; rozgrywki: Set<string> }; bledy: Record<string, string[]>; zKolizja: Set<string> }
 
 const POGODY: [string, WarunkiUbioru][] = [["lato", { temp: 22, organizator: "PZPN", poziom: 3 }], ["zima", { temp: -5, opad: "snieg", organizator: "PZPN", poziom: 3 }], ["upal", { temp: 31, organizator: "UEFA", poziom: 1, slonceNisko: true }], ["chlod", { temp: 6, opad: "deszcz", organizator: "ZPN", poziom: 7 }]];
 const ROLE_POLE: RolaUbioru[] = ["pole", "rezerwowy", "rozgrzewka"], ROLE_BR: RolaUbioru[] = ["bramkarz", "rezerwowyBramkarz"];
 const lc = (x: string | null | undefined) => (x ?? "").toLowerCase();
 
 /** Sprawdza ubiór jednej osoby w danym komplecie i warunkach; błędy → `bl`. */
-function sprawdzUbior(bl: (kod: string, t: string) => void, kto: string, st: StrojUbioru, w: WarunkiUbioru, rola: RolaUbioru, osoba: { id: string; dna: number; wiek: number }): void {
-  const ub = ubiorZawodnika(osoba, w, st, rola);
+function sprawdzUbior(bl: (kod: string, t: string) => void, kto: string, st: StrojUbioru, w: WarunkiUbioru, rola: RolaUbioru, osoba: { id: string; dna: number; wiek: number }, gotowy?: Ubior): void {
+  const ub = gotowy ?? ubiorZawodnika(osoba, w, st, rola);
   const br = rola === "bramkarz" || rola === "rezerwowyBramkarz", lawka = rola === "rezerwowy" || rola === "rezerwowyBramkarz";
   if (ub.lajkry && lc(ub.lajkry.kolor) !== lc(st.spodenki)) bl("S01", `${kto}: lajkry ${ub.lajkry.kolor} ≠ spodenki ${st.spodenki}`);
   if (ub.spodnieBramkarza && lc(ub.spodnieBramkarza.kolor) !== lc(st.spodenki)) bl("S01", `${kto}: spodnie bramkarza ${ub.spodnieBramkarza.kolor} ≠ spodenki ${st.spodenki}`);
@@ -68,6 +78,37 @@ function sprawdzUbior(bl: (kod: string, t: string) => void, kto: string, st: Str
     if (x && (x as { marka?: string }).marka !== P) bl("S08", `${kto}: ${n} w marce ${(x as { marka?: string }).marka ?? "—"} ≠ producent ${P}`);
 }
 
+type StrojeDoSedziego = { dom: { pole: Kit; br: Kit }; gosc: { pole: Kit; br: Kit } };
+const ROLE_SEDZIOW = ["główny", "asystent 1", "asystent 2", "techniczny"] as const;
+/** 2.1.12: zespół sędziowski meczu — komplet z rozgrywek (jak Mecz3D: kompletDlaStrojow) i ubiór każdego sędziego z jednego generatora
+ *  (ubiorSedziego) sprawdzony TĄ SAMĄ listą co zawodnik (sprawdzUbior: S01–S04, S08) + zasady sędziów (S09) i kontrast (S07). */
+function sprawdzSedziow(bl: (kod: string, t: string) => void, m: string, st0: StrojeDoSedziego, kontekst: KontekstStroju, seed: number, licz: WynikPrzegladu["sedziowie"], pogody: [string, WarunkiUbioru][]): void {
+  const wyb = sedziowieMeczu(st0, kontekst), st = wyb.stroje, k = wyb.komplet, kit = kitSedziego(k);
+  // bramkarz, który zmienił koszulkę dla sędziów: nadal odmienny od obu drużyn i drugiego bramkarza
+  for (const sd of wyb.zmienilBramkarz) { const b = st[sd].br; for (const x of [st.dom.pole, st.gosc.pole, st[sd === "dom" ? "gosc" : "dom"].br]) if (zlewaSieBr(b, x)) bl("S07", `${m}: zapasowa koszulka bramkarza ${b.baza} (zmiana dla sędziów) zlewa się z ${x.baza}`); }
+  licz.meczow++; licz.organy.add(k.organ ?? "—"); licz.rozgrywki.add(kontekst.typ === "pzpn" ? `${kontekst.szczebel}${kontekst.puchar ? `/${kontekst.puchar}` : ""}` : kontekst.typ === "uefa" ? kontekst.rozgrywki : `repr ${kontekst.organizator}`);
+  if (!k.producent) bl("S08", `${m}: komplet sędziów ${k.nazwa} bez partnera technicznego kolegium`);
+  for (const [n, x] of [["gosp.", st.dom.pole], ["gości", st.gosc.pole], ["BR gosp.", st.dom.br], ["BR gości", st.gosc.br]] as const)
+    if (zlewaSie(kit, x)) bl("S07", `${m}: komplet sędziów ${k.nazwa} (${k.baza}) zlewa się z ${n} ${x.baza}`);
+  const su: StrojUbioru = { ...strojUbioru(kit), producent: k.producent };
+  const osoby = ROLE_SEDZIOW.map((r, j) => ({ id: `sedz:${seed}:${j}`, dna: (seed * 2654435761 + j * 40503) >>> 0, wiek: 26 + ((seed + j * 7) % 22) }));
+  for (const [pn, w0] of pogody) {
+    const w = { ...w0, organizator: kontekst.typ === "pzpn" ? w0.organizator : "UEFA", klucz: `${m}|${pn}` } as WarunkiUbioru;
+    const ubiory = osoby.map((o) => ubiorSedziego(o, w, su, osoby[0]));
+    ubiory.forEach((ub, j) => {
+      const kto = `${m} · sędzia ${ROLE_SEDZIOW[j]} (${k.nazwa}) · ${pn}`; licz.ubiorow++;
+      sprawdzUbior(bl, kto, su, w, "pole", osoby[j], ub);
+      if (ub.rekawiczki && ub.rekawiczki.marka !== k.producent) bl("S08", `${kto}: rękawiczki w marce ${ub.rekawiczki.marka} ≠ partner ${k.producent}`);
+      if (ub.koszulka.rekaw !== ubiory[0].koszulka.rekaw) bl("S09", `${kto}: inna długość rękawa niż sędzia główny`);
+      if (ub.skarpety.styl !== "klasyczne" || ub.getry.bezStopy || ub.skarpety.widoczne) bl("S09", `${kto}: getry sędziego nie są klasyczne ze stopą`);
+      if (ub.nogi?.getry.wariant === "zrolowane") bl("S09", `${kto}: getry zrolowane`);
+      if (ub.lajkry && ub.lajkry.dlugosc === "krotkie") bl("S09", `${kto}: krótkie lajkry (sędzia — wyłącznie długie)`);
+      if (ub.czapka || ub.rekawiczki?.bramkarskie || ub.wierzch) bl("S09", `${kto}: czapka / rękawice bramkarskie / wierzch na boisku`);
+      if (!ub.nogi?.buty.kolor) bl("S09", `${kto}: brak butów sędziego`);
+    });
+  }
+}
+
 /** Bramkarski wyraźnie inny niż komplet z pola (ten sam próg co stroje-komplet K02). */
 const kontrastBr = (b: Kit, p: Kit) => roznicaKolorow(b.baza, p.baza) >= 60 || podobienstwo(b, p) < 0.6;
 
@@ -78,6 +119,7 @@ export async function przegladStrojow(o: { krok?: number; rywali?: number; pelny
   const widz = new Set<string>();
   const bl = (kod: string, t: string) => { if (widz.has(t)) return; widz.add(t); const l = (bledy[kod] ??= []); if (l.length < 4000) l.push(t); };
   const druzyn: Record<string, number> = {}; let kompletow = 0, ubiorow = 0, meczow = 0;
+  const sedziowie: WynikPrzegladu["sedziowie"] = { meczow: 0, ubiorow: 0, organy: new Set(), rozgrywki: new Set() };
   // ——— rejestr drużyn: kluby (seniorzy, rezerwy, juniorzy, UEFA) + reprezentacje ———
   type D = { nazwa: string; typ: string; kategoria?: string; poziom: number; liga?: string };
   const lista: D[] = klubyKanonicznie().map((k) => ({ nazwa: k.nazwa, kategoria: k.kategoria, poziom: k.poziom, typ: k.euro ? "UEFA" : k.kategoria ? `junior ${k.kategoria}` : /\s(II|III|IV)(\s|$)/.test(k.nazwa) ? "rezerwy" : k.poziom <= 4 ? "seniorzy szczebel centralny" : "seniorzy ZPN (IV liga – klasa C)" }));
@@ -125,6 +167,15 @@ export async function przegladStrojow(o: { krok?: number; rywali?: number; pelny
         sprawdzUbior(bl, `${kto0} · ${k.nazwa} · ${pn} · ${rola}`, st, { ...w, klucz: `${d.nazwa}|${pn}` }, rola, osoba); ubiorow++;
       }
     });
+    // ——— 2.1.12: sędziowie w meczach juniorów, klubów UEFA i kadr (komplet domowy vs wyjazdowy + bramkarze; rozgrywki drużyny) ———
+    const pogS = o.pelnyUbior === false ? [POGODY[i % POGODY.length]] : POGODY;
+    if (d.kategoria || d.kadra || d.typ === "UEFA") {
+      // komplet domowy przeciw wyjazdowemu, bramkarze dobrani jak w dobierzStroje (koszulka odmienna od obu drużyn i drugiego bramkarza)
+      const pD = kt.pole[0], pG = kt.pole[1] ?? kt.pole[0], wolny = (inne: Kit[]) => kt.bramkarz.find((b) => !inne.some((x) => zlewaSieBr(b, x))) ?? kt.bramkarz[0];
+      const bD = wolny([pD, pG]), stS: StrojeDoSedziego = { dom: { pole: pD, br: bD }, gosc: { pole: pG, br: wolny([pD, pG, bD]) } };
+      const ktx: KontekstStroju = d.kadra ? { typ: "reprezentacje", organizator: i % 2 ? "FIFA" : "UEFA" } : d.typ === "UEFA" ? { typ: "uefa", rozgrywki: (["LM", "LE", "LK"] as const)[i % 3] } : kontekstMeczu("", d.poziom, undefined, false, KOLEGIA_ZPN[i % KOLEGIA_ZPN.length], 2026);
+      sprawdzSedziow(bl, `${kto0} (mecz ${ktx.typ === "pzpn" ? "ligi juniorów" : ktx.typ === "uefa" ? ktx.rozgrywki : "reprezentacji"})`, stS, ktx, i, sedziowie, pogS);
+    }
     // ——— mecze z rywalami z tej samej ligi (kluby polskie, seniorzy i rezerwy; kadry — z kolejnymi krajami) ———
     if (d.kategoria || rywali <= 0) continue;
     const pula = d.kadra ? null : poLidze.get(d.poziom) ?? [];
@@ -139,6 +190,8 @@ export async function przegladStrojow(o: { krok?: number; rywali?: number; pelny
       for (const [n, b] of [["BR gosp.", st.dom.br], ["BR gości", st.gosc.br]] as const) for (const p of [st.dom.pole, st.gosc.pole]) if (zlewaSieBr(b, p)) bl("S07", `${m}: ${n} ${b.baza} zlewa się z ${p.baza}`);
       if (zlewaSieBr(st.gosc.br, st.dom.br)) bl("S07", `${m}: bramkarze ${st.dom.br.baza} / ${st.gosc.br.baza}`);
       for (const x of [st.dom.pole, st.gosc.pole, st.dom.br, st.gosc.br]) if (zlewaSie(st.sedzia, x)) bl("S07", `${m}: sędzia ${st.sedzia.baza} zlewa się z ${x.baza}`);
+      // 2.1.12: zespół sędziowski — liga (kolegium ZPN wg drużyny), co drugi mecz puchar (Puchar Polski / puchar ZPN)
+      sprawdzSedziow(bl, m, st, kontekstMeczu("", d.poziom, r % 2 ? undefined : d.poziom <= 4 ? "Puchar Polski" : "Puchar Wojewódzki ZPN", false, KOLEGIA_ZPN[(i + r) % KOLEGIA_ZPN.length], 2026), i * 31 + r, sedziowie, pogS);
       // ławka: znaczniki i sztab obu drużyn (ta sama funkcja co mecz 3D — lawkaDruzyny)
       const sd = { ...strojUbioru(st.dom.pole), producent: producentKlubu(null, { id: d.nazwa, nazwa: d.nazwa, poziom: d.poziom }) }, sg = { ...strojUbioru(st.gosc.pole), producent: producentKlubu(null, { id: gosc, nazwa: gosc, poziom: d.poziom }) };
       for (const [strona, kl, mojS, rywS] of [["dom", d.nazwa, sd, sg], ["gosc", gosc, sg, sd]] as const) {
@@ -165,7 +218,7 @@ export async function przegladStrojow(o: { krok?: number; rywali?: number; pelny
   for (const [n, v] of kopiaKl) { if (v === undefined) delete STROJE_KLUBOW[n]; else STROJE_KLUBOW[n] = v as never; }
   for (const [n, v] of kopiaBr) { if (v === undefined) delete STROJE_BRAMKARZY[n]; else STROJE_BRAMKARZY[n] = v as never; }
   wyczyscPamiecKitow();
-  return { druzyn, kompletow, ubiorow, meczow, bledy, zKolizja };
+  return { druzyn, kompletow, ubiorow, meczow, sedziowie, bledy, zKolizja };
 }
 
 // uruchomienie samodzielne: npx tsx scripts/parytet-trybow/przegladStrojow.ts [--krok N] [--rywali N]
@@ -176,6 +229,7 @@ if (process.argv[1]?.endsWith("przegladStrojow.ts")) {
     const w = await przegladStrojow({ krok: arg("--krok", 1), rywali: arg("--rywali", 2) });
     console.log(`drużyn: ${Object.values(w.druzyn).reduce((x, y) => x + y, 0)}`); for (const [t, n] of Object.entries(w.druzyn)) console.log(`  ${t}: ${n}`);
     console.log(`kompletów: ${w.kompletow}, ubiorów: ${w.ubiorow}, meczów: ${w.meczow} (kolizje rozstrzygnięte przez sędziego: ${w.zKolizja.size}), ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    console.log(`sędziowie: ${w.sedziowie.meczow} meczów, ${w.sedziowie.ubiorow} ubiorów, kolegia ${w.sedziowie.organy.size} (${[...w.sedziowie.organy].join(", ")}), rozgrywki ${[...w.sedziowie.rozgrywki].sort().join(", ")}`);
     let n = 0; for (const [k, l] of Object.entries(w.bledy)) { n += l.length; console.log(`✗ ${k}: ${l.length}`); for (const t of l.slice(0, 12)) console.log(`    ${t}`); }
     console.log(n ? `✗ błędów: ${n}` : "✓ bez błędów"); process.exit(n ? 1 : 0);
   })();

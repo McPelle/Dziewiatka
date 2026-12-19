@@ -92,7 +92,7 @@ import { wyjscieDruzyny, wychodziWWierzchu, fazaZdjecia, type WyjscieDruzyny } f
 import { akredytacjaOsoby, nosiAkredytacje, type RolaAkredytacji } from "../../engine/generatorUbioru/akredytacje";
 import { kamizelkaGps } from "../../engine/generatorUbioru/gps";
 import { ubiorZawodnika, wierzchRezerwowego, znacznikiMeczu, zasadaZnacznika, kolorTasmyNumeru, type Ubior, type WarunkiUbioru } from "../../engine/generatorUbioru";
-import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, kamizelkaGps3d } from "../ubior3d";
+import { organizatorUbioru, warunkiUbioru, strojUbioru, opcjeModeluUbioru, warstwyPoUtworzeniu, nalozWierzch, zdejmijWierzch, opcjeSedziego3d, warstwySedziego, kamizelkaGps3d } from "../ubior3d";
 import { pogodaUbioruMeczu } from "./pogodaSwiatlo";
 import type { ProjektTekstura } from "./pilkarzModel";
 import { ustawMurawe } from "./zasoby/murawa";
@@ -525,11 +525,14 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
     const dlugiSedz = zimno;
     const kompletS = (stroje as { kompletSedziow?: KompletSedziego }).kompletSedziow;
     const kS = kompletS ? { ...parametrySedziego3d(kompletS, dlugiSedz) } : { koszulka: stroje.sedzia.baza, dodatek: stroje.sedzia.dodatek, wzor: stroje.sedzia.wzor, spodenki: "#111111", getry: "#111111", skarpety: "#111111", dlugiRekaw: dlugiSedz, naszywka: true };
-    const sedzia = stworzPostac({ ...kS, ...opcjeSedziego3d({ id: `sedzia-${idM}`, dna: obsSedz?.glowny.dna }, warunkiUb(), kS), dna: obsSedz?.glowny.dna ?? dnaOsoby("sedzia", idM), budowa: obsSedz ? budowaSedziego(obsSedz.glowny, s.sezon) : undefined, rola: "sedzia", osoba: `sedzia-${idM}`, nr: 0, seed: 5, sedzia: true, model: true, lekka: ust.lekka }); scena.add(sedzia.g);
+    // 2.1.12 (jeden organizm): każdy sędzia — opcje i warstwy modelu z jednego ubioru (engine/generatorUbioru/sedzia), jak zawodnicy
+    const glS = { id: `sedzia-${idM}`, dna: obsSedz?.glowny.dna };
+    const postacSedziego = (os: { id: string; dna?: number }, op: Omit<Parameters<typeof stworzPostac>[0], "koszulka" | "spodenki" | "getry">) => { const p = stworzPostac({ ...kS, ...opcjeSedziego3d(os, warunkiUb(), kS, glS), ...op }); warstwySedziego(p.rig, os, warunkiUb(), kS, glS); return p; };
+    const sedzia = postacSedziego(glS, { dna: obsSedz?.glowny.dna ?? dnaOsoby("sedzia", idM), budowa: obsSedz ? budowaSedziego(obsSedz.glowny, s.sezon) : undefined, rola: "sedzia", osoba: `sedzia-${idM}`, nr: 0, seed: 5, sedzia: true, model: true, lekka: ust.lekka }); scena.add(sedzia.g);
     const kDom = barwyKlubu(kd.nazwa), kGosc = barwyKlubu(kg.nazwa);
     const asystenci = spoleczni
       ? [stworzPostac({ dna: dnaTla("inna", m.dom.klubId, 11), rola: "inna", osoba: `asyst-${m.dom.klubId}`, ...parametryKlubowegoAsystenta3d(kDom[0]), nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ dna: dnaTla("inna", m.gosc.klubId, 11), rola: "inna", osoba: `asyst-${m.gosc.klubId}`, ...parametryKlubowegoAsystenta3d(kGosc[0]), nr: 0, seed: 17, model: true, lekka: ust.lekka })] // asystenci klubowi w dresach klubów (art. 6 pkt 10 Postanowień PZPN)
-      : [stworzPostac({ ...kS, ...opcjeSedziego3d({ id: `as1-${idM}`, dna: obsSedz?.asystenci[0]?.dna }, warunkiUb(), kS, { id: `sedzia-${idM}`, dna: obsSedz?.glowny.dna }), dna: obsSedz?.asystenci[0]?.dna ?? dnaOsoby("sedzia", idM + ":as1"), budowa: obsSedz?.asystenci[0] ? budowaSedziego(obsSedz.asystenci[0], s.sezon) : undefined, rola: "sedzia", osoba: `as1-${idM}`, nr: 0, seed: 11, model: true, lekka: ust.lekka }), stworzPostac({ ...kS, ...opcjeSedziego3d({ id: `as2-${idM}`, dna: obsSedz?.asystenci[1]?.dna }, warunkiUb(), kS, { id: `sedzia-${idM}`, dna: obsSedz?.glowny.dna }), dna: obsSedz?.asystenci[1]?.dna ?? dnaOsoby("sedzia", idM + ":as2"), budowa: obsSedz?.asystenci[1] ? budowaSedziego(obsSedz.asystenci[1], s.sezon) : undefined, rola: "sedzia", osoba: `as2-${idM}`, nr: 0, seed: 17, model: true, lekka: ust.lekka })];
+      : [postacSedziego({ id: `as1-${idM}`, dna: obsSedz?.asystenci[0]?.dna }, { dna: obsSedz?.asystenci[0]?.dna ?? dnaOsoby("sedzia", idM + ":as1"), budowa: obsSedz?.asystenci[0] ? budowaSedziego(obsSedz.asystenci[0], s.sezon) : undefined, rola: "sedzia", osoba: `as1-${idM}`, nr: 0, seed: 11, model: true, lekka: ust.lekka }), postacSedziego({ id: `as2-${idM}`, dna: obsSedz?.asystenci[1]?.dna }, { dna: obsSedz?.asystenci[1]?.dna ?? dnaOsoby("sedzia", idM + ":as2"), budowa: obsSedz?.asystenci[1] ? budowaSedziego(obsSedz.asystenci[1], s.sezon) : undefined, rola: "sedzia", osoba: `as2-${idM}`, nr: 0, seed: 17, model: true, lekka: ust.lekka })];
     asystenci.forEach((a, i) => { a.g.position.set(i ? 25 : -25, 0, i ? -SZ / 2 - 1 : SZ / 2 + 1); scena.add(a.g); });
     for (const q of [sedzia, ...asystenci]) if (q.rig) q.rig.stopyIK = true;
     // chorągiewki asystentów (podnoszone przy spalonym)
@@ -624,7 +627,7 @@ transformed.x += ${snieg ? `sin(uCzas + aLos * 40.0) * 0.6${wiatrJest ? ` + ${(w
       t.g.position.set(sd === "dom" ? -9 : 9, 0, SZ / 2 + 1.2); t.g.rotation.y = Math.PI; if (t.rig) t.rig.maniera = true; scena.add(t.g); return { t, sd };
     });
     // sędzia techniczny przy linii środkowej z elektroniczną tablicą (doliczony czas, numery przy zmianach)
-    const techniczny = stworzPostac({ ...kS, dna: obsSedz?.techniczny?.dna ?? dnaOsoby("sedzia", idM + ":tech"), budowa: obsSedz?.techniczny ? budowaSedziego(obsSedz.techniczny, s.sezon) : undefined, rola: "sedzia", osoba: `techniczny-${idM}`, nr: 0, seed: 29, model: true, lekka: ust.lekka, dlugiRekaw: true });
+    const techniczny = postacSedziego({ id: `techniczny-${idM}`, dna: obsSedz?.techniczny?.dna }, { dna: obsSedz?.techniczny?.dna ?? dnaOsoby("sedzia", idM + ":tech"), budowa: obsSedz?.techniczny ? budowaSedziego(obsSedz.techniczny, s.sezon) : undefined, rola: "sedzia", osoba: `techniczny-${idM}`, nr: 0, seed: 29, model: true, lekka: ust.lekka });
     techniczny.g.position.set(0, 0, SZ / 2 + 1.7); techniczny.g.rotation.y = Math.PI; scena.add(techniczny.g);
     techniczny.g.visible = obsSedz ? !!obsSedz.techniczny : szczebel === "ekstraklasa" || szczebel === "1liga" || szczebel === "2liga"; // techniczny tylko, gdy jest w obsadzie (III liga — bez technicznego; PP od 1/32 — z technicznym)
     const tabC = document.createElement("canvas"); tabC.width = 256; tabC.height = 128;

@@ -707,3 +707,14 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 7 | Grafika 3D: automatyczny przegląd stadionów, murawy i postaci + poprawki — linie i bramki zgodne z przepisam… | `parytet-trybow (57)` [łańcuch]; `audyt3d` [łańcuch]; wizualne — bramka zrzutów |
 | 8 | Przegląd strojów wszystkich drużyn w grze — od Ekstraklasy po klasę C, rezerwy, juniorzy, kluby europejskie … | `parytet-trybow (56)` [łańcuch]; `stroje-komplet` [łańcuch] |
 | 9 | Kariera zawodnika na tych samych ekranach co kariera menedżera: w Meczach terminarz i wyniki całej kolejki l… | `parytet-trybow (59)` [łańcuch] |
+
+## 2.1.12 (19.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Kariera zawodnika w akademii: na karcie i w profilu numer wybrany w kreatorze, data meczu w terminarzu zgodn… | `parytet-trybow (60)` [łańcuch] |
+| 2 | Ligi juniorów bez powtórzonych nazw, tabela z właściwym organizatorem i bez prześwitującego tła, a mapa woje… | `parytet-trybow (60)` [łańcuch] |
+| 3 | Kreator zawodnika: podgląd wieku od wieku zawodnika, tatuaże od 18 lat, 15-latek bez zarostu, kasztanowe wło… | `parytet-trybow (60)` [łańcuch] |
+| 4 | Zawodnik nie decyduje za klub: obóz, obciążenia i sparingi są tylko do podglądu; opisy poziomu trudności i o… | `parytet-trybow (60)` [łańcuch] |
+| 5 | Stroje: juniorzy z naszywką swojej ligi, w Sprzęcie getry, które wybrałeś, okno strojów w pełni kryjące, a d… | `parytet-trybow (60)` [łańcuch]; `parytet-trybow (56)` [łańcuch]; wizualne — bramka zrzutów |
+| 6 | Sędziowie ubrani tak starannie jak zawodnicy i sztab: termo i lajkry w kolorach stroju i w marce partnera ko… | `parytet-trybow (60)` [łańcuch]; `parytet-trybow (56)` [łańcuch] |
