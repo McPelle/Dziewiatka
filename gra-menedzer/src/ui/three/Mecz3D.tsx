@@ -66,6 +66,7 @@ import { zbudujOpraweStadionu, type OprawaStadionu3D } from "./oprawaStadionu3d"
 import { krokSiatek, trafienieSiatki } from "./siatkaReakcja"; // łatka 1.11: siatka reaguje lokalnie na gol
 import { rozgrywkiMeczu } from "../../engine/generatorNaszywek/rozgrywki";
 import { tozsamoscReprezentacji } from "../../engine/realizmMeczu/oprawaRozgrywek/reprezentacje";
+import { gestRytualu3d, wychodziOstatni } from "../../engine/tozsamosc/przedmecz"; // 2.1.11: rytuał przedmeczowy przy wyjściu z tunelu
 import { blokTeraz, glebokoscZBloku, linieSpalonego, rotacjaZagrania, szerokoscZBloku } from "./silnikSymulacja3d";
 import { charakterBramkarza, postawaStylu, stylGry, type StylGry3D } from "./realizm3d/stylGry";
 import { schowajKrzeslaWiaty, siedziskaLawki, wyposazenieLawkiMeczu } from "./realizm3d/lawkaMeczu3d";
@@ -1423,7 +1424,8 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
         const fazaW = wyjscie > 6 ? 0 : wyjscie > 2.4 ? 1 : 2;
         const druz = [[m.dom.naBoisku, -1, "dom"], [m.gosc.naBoisku, 1, "gosc"]] as const;
         for (const [ids0, str, sdW] of druz) {
-          const kap = kapLos[sdW], ids = kap && ids0.includes(kap) ? [kap, ...ids0.filter((x) => x !== kap)] : ids0; // kapitan na czele
+          const kap = kapLos[sdW], ids1 = kap && ids0.includes(kap) ? [kap, ...ids0.filter((x) => x !== kap)] : ids0; // kapitan na czele
+          const ids = [...ids1.filter((x) => x === kap || !wychodziOstatni(s.zawodnicy[x])), ...ids1.filter((x) => x !== kap && wychodziOstatni(s.zawodnicy[x]))]; // 2.1.11: rytuał „ostatni z tunelu” — na końcu pary
           ids.forEach((id, i) => {
             const p = postac(id, sdW);
             if (wyjscie > 9.9) { p.g.position.set(str * 0.7, 0, SZ / 2 + 3 + i * 1.1);
@@ -1434,7 +1436,7 @@ float fw = (position.x / ${w.toFixed(2)} + 0.5); transformed.z += sin(uCzasF * 3
               const d = idzDo(p, cel, fazaW === 0 ? 3.4 : 3.0, dt, 0);
               if (eskorta && i < 11) { const ei = (sdW === "dom" ? 0 : 11) + i; if (fazaW === 0) eskorta.ustaw(ei, p.g.position.x, p.g.position.z, p.g.rotation.y, str); else eskorta.ustaw(ei, p.g.position.x, p.g.position.z + 0.55, 0, 0); } // dziecko za rękę, potem przed zawodnikiem
               if (fazaW === 1 && d < 0.6) { // rytuały przy linii: przeżegnanie, klaśnięcie, poprawianie getrów, machanie do kibiców
-                const stP = stylPostaci(p), rt = stP ? stP.rytual % 4 : i % 4, okno = Math.sin(czas * (0.9 + (stP?.gesty ?? 0.2)) + (stP?.faza ?? i)) > 0.3;
+                const stP = stylPostaci(p), zR = s.zawodnicy[id], rt = zR ? gestRytualu3d(zR) : stP ? stP.rytual % 4 : i % 4, /* 2.1.11: gest z rytuału przedmeczowego (engine/tozsamosc) */ okno = Math.sin(czas * (0.9 + (stP?.gesty ?? 0.2)) + (stP?.faza ?? i)) > 0.3;
                 if (okno && wyjscie < 5.5) {
                   if (rt === 0) gestZgiety(p, 0, [-0.1, -0.35, 1], [0.12, 1, 0.3]);
                   else if (rt === 1) { p.poza = "klaszcze"; p.pozaT = 0.2; }

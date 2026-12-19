@@ -3,6 +3,7 @@
 import { Text, View } from "react-native";
 import { mojaLiga } from "../../engine/sezon";
 import type { StanGry, Wynik } from "../../engine/types";
+import { rytualyPrzedMeczem, tekstRytualuTunel } from "../../engine/tozsamosc/przedmecz";
 import { Herb } from "../Herb";
 import { daneKs } from "../../data/sedziowie";
 import { kartaObserwatora } from "../../engine/generatorSedziow/smaczki";
@@ -52,6 +53,11 @@ export function Relacja({ s, w, tytul }: { s: StanGry; w: Wynik; tytul?: string 
             <ZnakWyniku tekst={r === "W" ? "WYGRANA" : r === "P" ? "PORAŻKA" : "REMIS"} rodzaj={r} szer={92} />
             {w.staty?.xg ? <Text style={[st.maly, { color: KOL.tekst3 }]}>xG {dec(w.staty.xg[0], 1)}:{dec(w.staty.xg[1], 1)}</Text> : null}
           </View>); })() : null} />
+      {(() => { // 2.1.11: rytuał przedmeczowy (engine/tozsamosc/przedmecz) — zawodnik kariery albo jeden z Twoich, z hasza meczu
+        const ids = (w.oceny ?? []).map((o) => o.id); if (!ids.length) return null;
+        const p = rytualyPrzedMeczem(ids.map((id) => s.zawodnicy[id]), `${w.dom}|${w.gosc}|${w.gd}:${w.gg}`, { priorytet: s.karieraZawodnika?.zawodnikId })[0];
+        return p ? <Text style={[st.maly, { marginTop: 6, textAlign: "center" }]}>{tekstRytualuTunel(p, `${p.imie ? `${p.imie[0]}. ` : ""}${p.nazwisko}`)}</Text> : null;
+      })()}
       <View style={{ marginTop: 6 }}>
         <TytulSekcji wKarcie tytul="Przebieg meczu" />
         {(() => {

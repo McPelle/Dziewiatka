@@ -1,17 +1,18 @@
 // Tożsamość zawodnika — zapis z kreatora (kariera zawodnika i „Stwórz zawodnika” menedżera) i wpływ ścieżki startowej
 // na start kariery (poziom, potencjał, historia kariery). Widełki modelu: rdzen.ts WPLYW_SCIEZKI, README.md.
-import type { StanGry, Zawodnik } from "../types";
+import type { Pozycja, StanGry, Zawodnik } from "../types";
 import { haszDna } from "../dna";
 import { wojKlubu } from "../regiony";
-import { CELE, CHARAKTERY, CIESZYNKI, RYTUALY, STYLE, AGENCI, RODZINY, SCIEZKI_KARIERY } from "./katalog";
+import { CELE, CHARAKTERY, CIESZYNKI, RYTUALY, STYLE, AGENCI, RODZINY, SCIEZKI_KARIERY, stylDozwolony } from "./katalog";
 import { WPLYW_SCIEZKI } from "./rdzen";
 import { POZIOM_MLODZIEZOWY_MIN } from "./pochodzenie";
 import type { TozsamoscZawodnika } from "./typy";
 
 const jest = <T extends string>(lista: { id: T }[], v: unknown) => v == null || lista.some((x) => x.id === v);
 
-/** Walidacja danych tożsamości — błędy po polsku. `start` — typ startu kariery zawodnika (brak = zawodnik menedżera). */
-export function walidujTozsamosc(s: StanGry, t: TozsamoscZawodnika | undefined, o: { wiek: number; start?: string; miasto?: string }): string[] {
+/** Walidacja danych tożsamości — błędy po polsku. `start` — typ startu kariery zawodnika (brak = zawodnik menedżera),
+ *  `poz` — pozycja (styl gry musi do niej pasować, np. bramkarz nie jest lisem pola karnego). */
+export function walidujTozsamosc(s: StanGry, t: TozsamoscZawodnika | undefined, o: { wiek: number; start?: string; miasto?: string; poz?: Pozycja }): string[] {
   if (!t) return [];
   const b: string[] = [];
   if (!jest(CHARAKTERY, t.charakter)) b.push("Nieznany charakter.");
@@ -21,6 +22,10 @@ export function walidujTozsamosc(s: StanGry, t: TozsamoscZawodnika | undefined, 
   if (!jest(CELE, t.cel)) b.push("Nieznany cel kariery.");
   if (!jest(RYTUALY, t.rytual)) b.push("Nieznany rytuał.");
   if (!jest(STYLE, t.styl)) b.push("Nieznany styl gry.");
+  else if (t.styl && o.poz && !stylDozwolony(t.styl, o.poz)) {
+    const st = STYLE.find((x) => x.id === t.styl)!; const POZ: Record<Pozycja, string> = { BR: "bramkarz", OBR: "obrońca", POM: "pomocnik", NAP: "napastnik" };
+    b.push(`Styl gry „${st.nazwa}” nie pasuje do pozycji (${POZ[o.poz]}). Dozwolone pozycje: ${st.poz.map((p) => POZ[p]).join(", ")}.`);
+  }
   const cz = t.cieszynki ?? [];
   if (cz.length > 4) b.push("Cieszynki: wybierz najwyżej 4.");
   if (cz.some((c) => !jest(CIESZYNKI, c))) b.push("Nieznana cieszynka.");

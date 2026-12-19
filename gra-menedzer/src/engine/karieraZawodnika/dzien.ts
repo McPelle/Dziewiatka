@@ -18,7 +18,7 @@ import type { DecyzjaTrenera, Druzyna, MeczZawodnika, RaportDnia } from "./typy"
 import { dzisData, dataWpisu, isoData, kzStan, mojZawodnik, wpisDziennika } from "./wspolne";
 import { decyzjaTrenera, kategoriaGry, powolanieZAkademii } from "./trener";
 import { wpisGpsDnia } from "../szatnia";
-import { charakterZawodnika, golWazny, tekstCieszynki } from "../tozsamosc";
+import { charakterZawodnika, golWazny, tekstCieszynki, tekstRytualuDnia, tekstStyluMeczu } from "../tozsamosc";
 import { przemowaTrenera, type TypPrzemowy } from "../generatorRozmow/przemowy"; // 2.0.1: te same przemowy co u menedżera (mówi trener AI)
 import { haszDna } from "../dna";
 import { przygotujTrening, stanPrzedTreningiem, zajeciaDodatkowe } from "./trening";
@@ -286,6 +286,8 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
       if (Number.isFinite(mo) && Number.isFinite(mi)) slowaPo = (`🗣 Po meczu — ${s.trener}: „${przemowaTrenera(s, { rodzaj: "po", typ: glowny.rezultat === "W" ? "wygrana" : glowny.rezultat === "R" ? "remis" : "porazka", klubId: glowny.klubId, rywalId, moje: mo, ich: mi })}”`);
     } catch { /* bez przemów */ }
   }
+  // 2.1.11: rytuał przedmeczowy z kreatora (engine/tozsamosc/przedmecz) — raz w dniu meczowym, gdy zawodnik jest w kadrze meczowej
+  if (mecze.some((x) => x.rola === "XI" || x.rola === "zLawki" || x.rola === "lawka")) wpisy.push(tekstRytualuDnia(z));
   for (const mecz of mecze) {
     zapiszMecz(s, mecz); poMeczu(s, z, mecz);
     wpisy.push(mecz.minuty > 0
@@ -293,6 +295,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
       : `🪑 ${mecz.rozgrywki}: ${mecz.rywal} ${mecz.wynik}${mecz.karne ? ` (${mecz.karne})` : ""} — ${mecz.rola === "lawka" ? "cały mecz na ławce" : mecz.rola === "niedostepny" ? "nie mogłeś zagrać" : "poza kadrą meczową"}.`);
     // 2.1.10: cieszynka z kreatora (ulubiona na ważne gole: puchar/kadra, dublet, gol na wagę punktów) — engine/tozsamosc
     if (mecz.minuty > 0 && mecz.gole > 0) wpisy.push(tekstCieszynki(z, { wazny: !/^Liga/.test(mecz.rozgrywki) || golWazny({ wynik: mecz.wynik, rez: mecz.rezultat, gole: mecz.gole }), klucz: `${mecz.data}|${mecz.rozgrywki}` }));
+    { const ts = tekstStyluMeczu(z, { minuty: mecz.minuty, gole: mecz.gole, asysty: mecz.asysty, klucz: `${mecz.data}|${mecz.rozgrywki}` }); if (ts) wpisy.push(ts); } // 2.1.11: styl gry widoczny w meczu
     if (mecz.minuty > 0 && mecz.kartki > 0 && charakterZawodnika(z) === "porywczy") wpisy.push("🗯 Dyskusja z sędzią — porywczy charakter znów dał o sobie znać. Trener prosi o więcej spokoju.");
     if (mecz.minuty > 0 && (mecz.gole || (mecz.nota ?? 0) >= 8)) wpisDziennika(s, mecz.gole ? "⚽" : "⭐", `${mecz.rozgrywki}: ${mecz.wynik} z ${mecz.rywal}${mecz.gole ? ` — ${mecz.gole === 1 ? "gol" : odm(mecz.gole, "gol", "gole", "goli")}` : ""}, nota ${String(mecz.nota).replace(".", ",")}.`, data);
   }

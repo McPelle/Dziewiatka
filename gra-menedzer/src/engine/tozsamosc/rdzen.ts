@@ -1,7 +1,8 @@
 // Tożsamość zawodnika — rdzeń: odczyt z zapisu albo z DNA (deterministycznie, tani hasz — wołane także w silniku meczu)
 // i mnożniki wpływu na inne systemy. Bez ciężkich importów (moduły meczu, szatni, rozmów i kontraktów importują ten plik).
 import { haszDna, losDna } from "../dna";
-import type { Zawodnik } from "../types";
+import type { Pozycja, Zawodnik } from "../types";
+import { RYTUALY, STYLE } from "./katalog";
 import type { CharakterZawodnika, IdCelu, IdCieszynki, IdRytualu, IdStylu, SciezkaKariery, TozsamoscZawodnika, TypAgenta, TypRodziny } from "./typy";
 
 type ZTozs = Pick<Zawodnik, "id"> & Partial<Pick<Zawodnik, "dna" | "cechy" | "kraj" | "wychowanek" | "poz" | "tozsamosc">>;
@@ -43,13 +44,29 @@ export function cieszynkiTozs(z: ZTozs): { lista: IdCieszynki[]; ulubiona: IdCie
   for (let i = 0; lista.length < ile && i < 20; i++) { const c = ID_CIESZ[Math.floor(r() * ID_CIESZ.length)]; if (!lista.includes(c)) lista.push(c); }
   return { lista, ulubiona: lista[0] };
 }
-const ID_RYT: IdRytualu[] = ["prawaNoga", "sluchawki", "murawa", "posilek", "skarpety", "ostatni"];
-const ID_STYL: IdStylu[] = ["drybler", "rozgrywajacy", "boxToBox", "lis", "odbiorca", "staleFragmenty"];
-export function rytualTozs(z: ZTozs): IdRytualu { return z.tozsamosc?.rytual ?? ID_RYT[Math.floor(strumien(z, "ry")() * ID_RYT.length)]; }
+const ID_RYT: IdRytualu[] = ["prawaNoga", "sluchawki", "murawa", "posilek", "skarpety", "ostatni", "niebo", "skok", "kibice"];
+/** Domyślny styl z DNA — wagi wg pozycji (model; „klasyczny” najczęstszy, żeby świat nie był samymi specjalistami). */
+const STYL_DNA: Record<Pozycja, [IdStylu, number][]> = {
+  BR: [["klasyczny", 0.8], ["rozgrywajacy", 0.2]],
+  OBR: [["klasyczny", 0.45], ["odbiorca", 0.25], ["rozgrywajacy", 0.1], ["boxToBox", 0.08], ["staleFragmenty", 0.06], ["drybler", 0.06]],
+  POM: [["klasyczny", 0.3], ["rozgrywajacy", 0.18], ["boxToBox", 0.18], ["drybler", 0.14], ["odbiorca", 0.1], ["staleFragmenty", 0.06], ["lis", 0.04]],
+  NAP: [["klasyczny", 0.3], ["lis", 0.34], ["drybler", 0.24], ["staleFragmenty", 0.06], ["rozgrywajacy", 0.06]],
+};
+// Pamięć domyślnych wartości z DNA (silniki meczu pytają o styl/rytuał w każdej akcji): zawodnik → { dna, poz, wartość }.
+// Zapisane pola (`tozsamosc.rytual/styl`) czytane zawsze wprost — pamięć dotyczy tylko wartości z DNA (stałych dla osoby).
+const pamStyl = new WeakMap<object, { d: number | undefined; p: string | undefined; v: IdStylu }>();
+const pamRyt = new WeakMap<object, { d: number | undefined; v: IdRytualu }>();
+export function rytualTozs(z: ZTozs): IdRytualu {
+  const t = z.tozsamosc?.rytual; if (t) return t;
+  const c = pamRyt.get(z); if (c && c.d === z.dna) return c.v;
+  const v = ID_RYT[Math.floor(strumien(z, "ry")() * ID_RYT.length)]; pamRyt.set(z, { d: z.dna, v }); return v;
+}
+/** Styl zapisany albo z DNA (wg pozycji). Zapisany styl niepasujący do obecnej pozycji (np. po przekwalifikowaniu na
+ *  bramkarza) działa w meczu jak „klasyczny” — to samo w każdym silniku (wplywStylu). */
 export function stylTozs(z: ZTozs): IdStylu {
-  if (z.tozsamosc?.styl) return z.tozsamosc.styl;
-  const pula: IdStylu[] = z.poz === "NAP" ? ["lis", "drybler", "staleFragmenty"] : z.poz === "OBR" ? ["odbiorca", "rozgrywajacy", "staleFragmenty"] : z.poz === "BR" ? ["rozgrywajacy", "odbiorca"] : ID_STYL;
-  return pula[Math.floor(strumien(z, "st")() * pula.length)];
+  const t = z.tozsamosc?.styl; if (t) return t;
+  const c = pamStyl.get(z); if (c && c.d === z.dna && c.p === z.poz) return c.v;
+  const v = z.poz ? wybor(strumien(z, "st"), STYL_DNA[z.poz]) : "klasyczny"; pamStyl.set(z, { d: z.dna, p: z.poz, v }); return v;
 }
 
 /** Pełna tożsamość (zapis + domyślne z DNA) — do UI i tekstów. Pochodzenie: pochodzenie.ts (potrzebuje świata). */
@@ -99,3 +116,37 @@ export const WPLYW_SCIEZKI: Record<SciezkaKariery, { ovr: number; potencjal: num
   poznyTalent: { ovr: -2.5, potencjal: 6, wiekMin: 19 },
   powrotZZagranicy: { ovr: 2, potencjal: -3, wiekMin: 17 },
 };
+
+// ——— łatka 2.1.11: styl gry i rytuał w silnikach meczu (mecz w tle / z raportem: mecz.ts, na żywo: meczNaZywo.ts) ———
+
+/** Wpływ stylu gry — model gry (małe przesunięcia, opis: README.md). Wagi wyboru zawodnika do zdarzeń w obrębie drużyny
+ *  (`pole` — strzał z pola karnego / sam na sam, `glowa`, `dystans`, `asysta`, `odbior`), `drybling` — szansa na pójście
+ *  jeden na jeden (mecz na żywo), `faulowany` — jak często rywal musi faulować (waga ofiary faulu i kartki rywala),
+ *  `kartki` — mnożnik własnych kartek, `zmeczenie` — mnożnik spadku kondycji w meczu, `sfg` — punkty do oceny wykonawcy
+ *  stałych fragmentów. Średnio w populacji z DNA ≈ 1 (świat gry nie zmienia liczby goli ani kartek). */
+export const WPLYW_STYLU: Record<IdStylu, { pole: number; glowa: number; dystans: number; asysta: number; odbior: number; drybling: number; faulowany: number; kartki: number; zmeczenie: number; sfg: number }> = {
+  klasyczny: { pole: 1, glowa: 1, dystans: 1, asysta: 1, odbior: 1, drybling: 1, faulowany: 1, kartki: 1, zmeczenie: 1, sfg: 0 },
+  drybler: { pole: 1.1, glowa: 0.9, dystans: 1, asysta: 1.05, odbior: 0.9, drybling: 1.6, faulowany: 1.5, kartki: 1, zmeczenie: 1.03, sfg: 0 },
+  rozgrywajacy: { pole: 0.88, glowa: 0.9, dystans: 1.1, asysta: 1.3, odbior: 1, drybling: 0.9, faulowany: 1, kartki: 0.95, zmeczenie: 1, sfg: 2 },
+  boxToBox: { pole: 1, glowa: 1, dystans: 1.15, asysta: 1.05, odbior: 1.25, drybling: 1, faulowany: 1, kartki: 1.05, zmeczenie: 1.12, sfg: 0 },
+  lis: { pole: 1.3, glowa: 1.15, dystans: 0.75, asysta: 0.75, odbior: 0.7, drybling: 0.85, faulowany: 1.1, kartki: 0.95, zmeczenie: 0.9, sfg: 0 },
+  odbiorca: { pole: 0.9, glowa: 1.05, dystans: 0.95, asysta: 0.95, odbior: 1.35, drybling: 0.85, faulowany: 1, kartki: 1.1, zmeczenie: 1.03, sfg: 0 },
+  staleFragmenty: { pole: 1, glowa: 1, dystans: 1.1, asysta: 1, odbior: 1, drybling: 1, faulowany: 1, kartki: 1, zmeczenie: 1, sfg: 8 },
+};
+/** Wpływ stylu zawodnika w meczu — JEDNA funkcja dla meczu w tle, z raportem i na żywo (styl niepasujący do pozycji = klasyczny). */
+const POZ_STYLU = new Map<IdStylu, Set<string>>(STYLE.map((x) => [x.id, new Set<string>(x.poz)]));
+export function wplywStylu(z: ZTozs) {
+  const st = stylTozs(z); const dozw = POZ_STYLU.get(st);
+  return (!z.poz || !dozw || dozw.has(z.poz) ? WPLYW_STYLU[st] : undefined) ?? WPLYW_STYLU.klasyczny;
+}
+/** Średnia „faulowany” w typowej XI z DNA (normalizacja: przeciętny rywal = ×1, drużyna dryblerów > 1). Model. */
+export const SR_FAULOWANY = 1.07;
+/** Mnożnik kartek (i fauli) drużyny od fauli wymuszanych przez rywali: średnia „faulowany” zawodników z pola rywala. */
+export function mnoznikFauliRywala(rywale: ZTozs[]): number {
+  let n = 0, suma = 0; for (const z of rywale) if (z && z.poz !== "BR") { n++; suma += wplywStylu(z).faulowany; }
+  return n ? suma / n / SR_FAULOWANY : 1;
+}
+/** Bonus opanowania z rytuału przedmeczowego (punkty umiejętności „opanowanie”, 0–100) — w każdym silniku meczu. */
+export function bonusOpanowaniaRytualu(z: ZTozs): number {
+  const r = rytualTozs(z); return RYTUALY.find((x) => x.id === r)?.opan ?? 0;
+}

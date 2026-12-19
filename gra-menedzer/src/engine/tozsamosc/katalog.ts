@@ -1,4 +1,5 @@
 // Tożsamość zawodnika — katalogi (opisy własne gry, bez danych udających prawdziwe). Wpływy liczbowe: rdzen.ts / README.md.
+import type { Pozycja } from "../types";
 import type { CharakterZawodnika, IdCelu, IdCieszynki, IdRytualu, IdStylu, SciezkaKariery, TypAgenta, TypRodziny } from "./typy";
 
 export const CHARAKTERY: { id: CharakterZawodnika; nazwa: string; ikona: string; opis: string; wplyw: string }[] = [
@@ -58,15 +59,31 @@ export const NAGRODY_ETAPU: { morale: number; pop: number; sponsor: number }[] =
   { morale: 3, pop: 2, sponsor: 2 }, { morale: 4, pop: 3, sponsor: 3 }, { morale: 5, pop: 4, sponsor: 4 }, { morale: 8, pop: 6, sponsor: 6 },
 ];
 
-export const RYTUALY: { id: IdRytualu; nazwa: string }[] = [
-  { id: "prawaNoga", nazwa: "Na murawę zawsze prawą nogą" }, { id: "sluchawki", nazwa: "Słuchawki do ostatniej chwili w szatni" },
-  { id: "murawa", nazwa: "Dotknięcie murawy i znak na piersi" }, { id: "posilek", nazwa: "Ten sam posiłek przed każdym meczem" },
-  { id: "skarpety", nazwa: "Najpierw lewy getr, potem prawy" }, { id: "ostatni", nazwa: "Wychodzi z tunelu jako ostatni" },
+/** Rytuały przedmeczowe (łatka 2.1.11) — opisy własne gry. `tunel` — relacja przed meczem (3. osoba, po nazwisku),
+ *  `dzien` — raport dnia kariery zawodnika (2. osoba), `gest3d` — gest przy linii w scenie wyjścia z tunelu
+ *  (0 dłoń na piersi, 1 klaśnięcie, 2 pochylenie do murawy, 3 machnięcie do trybun), `opan` — bonus opanowania (rdzen.ts). */
+export const RYTUALY: { id: IdRytualu; nazwa: string; ikona: string; tunel: string; dzien: string; gest3d: 0 | 1 | 2 | 3; opan: number }[] = [
+  { id: "prawaNoga", nazwa: "Na murawę zawsze prawą nogą", ikona: "👟", tunel: "przy linii zatrzymuje się na pół kroku — na murawę wchodzi prawą nogą, jak zawsze", dzien: "Na murawę wszedłeś prawą nogą — jak przed każdym meczem.", gest3d: 0, opan: 1 },
+  { id: "sluchawki", nazwa: "Słuchawki do ostatniej chwili w szatni", ikona: "🎧", tunel: "zdejmuje słuchawki dopiero przy drzwiach szatni — do końca we własnym świecie", dzien: "Słuchawki w szatni do ostatniej chwili — muzyka wycisza głowę przed meczem.", gest3d: 1, opan: 2 },
+  { id: "murawa", nazwa: "Dotknięcie murawy i znak na piersi", ikona: "🌱", tunel: "pochyla się, dotyka murawy i kładzie dłoń na piersi", dzien: "Przed pierwszym gwizdkiem dotknąłeś murawy i położyłeś dłoń na piersi.", gest3d: 2, opan: 1 },
+  { id: "posilek", nazwa: "Ten sam posiłek przed każdym meczem", ikona: "🍝", tunel: "po tym samym przedmeczowym posiłku co zawsze wygląda na spokojnego", dzien: "Przedmeczowy posiłek — ten sam co zawsze. Żołądek i głowa wiedzą, co je czeka.", gest3d: 0, opan: 1 },
+  { id: "skarpety", nazwa: "Najpierw lewy getr, potem prawy", ikona: "🧦", tunel: "jeszcze w tunelu poprawia getry — najpierw lewy, potem prawy", dzien: "Getry zakładane w tej samej kolejności: najpierw lewy, potem prawy.", gest3d: 2, opan: 1 },
+  { id: "ostatni", nazwa: "Wychodzi z tunelu jako ostatni", ikona: "🚪", tunel: "czeka, aż wyjdą wszyscy — z tunelu wychodzi jako ostatni", dzien: "Z tunelu wyszedłeś jako ostatni — koledzy już się do tego przyzwyczaili.", gest3d: 3, opan: 1 },
+  { id: "niebo", nazwa: "Spojrzenie w niebo i przeżegnanie się", ikona: "🙏", tunel: "przy linii spogląda w niebo i się żegna", dzien: "Przy linii spojrzałeś w niebo i przeżegnałeś się — chwila ciszy przed gwizdkiem.", gest3d: 0, opan: 2 },
+  { id: "skok", nazwa: "Skok w tunelu", ikona: "⬆️", tunel: "w tunelu podskakuje kilka razy, jakby wyskakiwał do główki", dzien: "W tunelu kilka wyskoków do główki — nogi gotowe, głowa też.", gest3d: 1, opan: 1 },
+  { id: "kibice", nazwa: "Przybicie piątek z kibicami", ikona: "🙌", tunel: "biegnie wzdłuż barierek i przybija piątki z kibicami", dzien: "Przed rozgrzewką przybiłeś piątki z kibicami przy barierkach.", gest3d: 3, opan: 1 },
 ];
-export const STYLE: { id: IdStylu; nazwa: string }[] = [
-  { id: "drybler", nazwa: "Drybler — jeden na jeden" }, { id: "rozgrywajacy", nazwa: "Rozgrywający — podanie otwierające" },
-  { id: "boxToBox", nazwa: "Od pola karnego do pola karnego" }, { id: "lis", nazwa: "Lis pola karnego" },
-  { id: "odbiorca", nazwa: "Twardy w odbiorze" }, { id: "staleFragmenty", nazwa: "Specjalista od stałych fragmentów" },
+/** Style gry (łatka 2.1.11) — opisy własne gry; liczby wpływu: rdzen.ts WPLYW_STYLU, README.md. `poz` — dozwolone pozycje. */
+export const STYLE: { id: IdStylu; nazwa: string; ikona: string; opis: string; wplyw: string; poz: Pozycja[] }[] = [
+  { id: "klasyczny", nazwa: "Klasyczny", ikona: "⚖️", opis: "gra według pozycji, bez specjalizacji", wplyw: "bez przesunięć w meczu", poz: ["BR", "OBR", "POM", "NAP"] },
+  { id: "drybler", nazwa: "Drybler — jeden na jeden", ikona: "🕺", opis: "szuka pojedynków z piłką przy nodze", wplyw: "częściej drybluje i wymusza faule, trochę więcej strzałów z pola karnego", poz: ["OBR", "POM", "NAP"] },
+  { id: "rozgrywajacy", nazwa: "Rozgrywający — podanie otwierające", ikona: "🎯", opis: "widzi podanie, którego nie widzą inni", wplyw: "więcej asyst i kluczowych podań, rzadziej sam kończy akcję", poz: ["BR", "OBR", "POM", "NAP"] },
+  { id: "boxToBox", nazwa: "Od pola karnego do pola karnego", ikona: "🔋", opis: "biega za trzech — w obronie i w ataku", wplyw: "więcej odbiorów i strzałów z dystansu, szybciej traci siły", poz: ["OBR", "POM"] },
+  { id: "lis", nazwa: "Lis pola karnego", ikona: "🦊", opis: "żyje w polu karnym, mało udziela się w rozegraniu", wplyw: "więcej strzałów z pola karnego i główek, mniej asyst i biegania", poz: ["POM", "NAP"] },
+  { id: "odbiorca", nazwa: "Twardy w odbiorze", ikona: "🛡", opis: "wygrywa pojedynki i nie odpuszcza", wplyw: "więcej odbiorów, trochę więcej kartek", poz: ["OBR", "POM"] },
+  { id: "staleFragmenty", nazwa: "Specjalista od stałych fragmentów", ikona: "🚩", opis: "rzuty wolne, rożne i karne to jego specjalność", wplyw: "pierwszy do stałych fragmentów (premia do wyboru wykonawcy)", poz: ["OBR", "POM", "NAP"] },
 ];
+/** Czy styl pasuje do pozycji (np. bramkarz nie może być lisem pola karnego). */
+export const stylDozwolony = (styl: IdStylu, poz: Pozycja | undefined) => !poz || (STYLE.find((x) => x.id === styl)?.poz.includes(poz) ?? false);
 
 export const nazwaZ = <T extends string>(lista: { id: T; nazwa: string }[], id: T | undefined) => lista.find((x) => x.id === id)?.nazwa ?? "—";

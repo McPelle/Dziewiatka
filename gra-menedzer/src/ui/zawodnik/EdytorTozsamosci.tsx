@@ -3,10 +3,10 @@
 // Dane i wpływy: engine/tozsamosc (README.md). Każda opcja działa w grze — opisy pod wyborem mówią, na co wpływa.
 import { useMemo, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import type { StanGry, Zawodnik } from "../../engine/types";
+import type { Pozycja, StanGry, Zawodnik } from "../../engine/types";
 import {
   AGENCI, CELE, CHARAKTERY, CIESZYNKI, RODZINY, RYTUALY, SCIEZKI_KARIERY, STYLE, WPLYW_SCIEZKI, NAGRODY_ETAPU,
-  klubyMlodziezowe, miastaWojewodztwa, wojewodztwaSwiata, pochodzenieZawodnika, postepCeluKariery, tozsamoscPelna, nazwaZ,
+  klubyMlodziezowe, miastaWojewodztwa, wojewodztwaSwiata, pochodzenieZawodnika, postepCeluKariery, tozsamoscPelna, nazwaZ, stylDozwolony, WPLYW_STYLU,
   type IdCieszynki, type TozsamoscZawodnika,
 } from "../../engine/tozsamosc";
 import { Sekcja, WierszDanych } from "../komponenty";
@@ -31,12 +31,13 @@ function Pole({ etykieta, children, opis }: { etykieta: string; children: React.
   );
 }
 
-/** Edytor osobowości i pochodzenia. `start` — typ startu kariery zawodnika (ścieżka startowa); brak = zawodnik menedżera. */
-export function EdytorTozsamosci({ s, t, setT, miasto, setMiasto, wiek, start, wojDomyslne, ziarno }: {
+/** Edytor osobowości i pochodzenia. `start` — typ startu kariery zawodnika (ścieżka startowa); brak = zawodnik menedżera.
+ *  `poz` — pozycja (2.1.11: styl gry dopasowany do pozycji; domyślny styl z DNA wg pozycji). */
+export function EdytorTozsamosci({ s, t, setT, miasto, setMiasto, wiek, start, wojDomyslne, ziarno, poz }: {
   s: StanGry; t: TozsamoscZawodnika; setT: (t: TozsamoscZawodnika) => void; miasto: string; setMiasto: (m: string) => void;
-  wiek: number; start?: string; wojDomyslne?: string; ziarno: string;
+  wiek: number; start?: string; wojDomyslne?: string; ziarno: string; poz?: Pozycja;
 }) {
-  const pelna = tozsamoscPelna({ id: `kreator|${ziarno}`, tozsamosc: t });
+  const pelna = tozsamoscPelna({ id: `kreator|${ziarno}`, tozsamosc: t, poz });
   const u = (p: Partial<TozsamoscZawodnika>) => setT({ ...t, ...p });
   const woj = t.woj ?? wojDomyslne ?? "";
   const woje = useMemo(() => wojewodztwaSwiata(s), [s]);
@@ -95,12 +96,15 @@ export function EdytorTozsamosci({ s, t, setT, miasto, setMiasto, wiek, start, w
       <Pole etykieta="Cel kariery" opis={`${cel.opis}: ${cel.etapy.map((e) => e.tekst).join(" → ")}. Za każdy etap: morale, popularność i lepsze oferty sponsorów.`}>
         {CELE.map((x) => <Chip key={x.id} t={`${x.ikona} ${x.nazwa}`} akt={pelna.cel === x.id} on={() => u({ cel: x.id })} />)}
       </Pole>
-      <Pole etykieta="Rytuał przedmeczowy" opis="Zobaczysz w meczu 3D.">
-        {RYTUALY.map((x) => <Chip key={x.id} t={x.nazwa} akt={pelna.rytual === x.id} on={() => u({ rytual: x.id })} />)}
+      <Pole etykieta="Rytuał przedmeczowy" opis={`${RYTUALY.find((x) => x.id === pelna.rytual)!.dzien} W grze: relacja z tunelu przed meczem, raport dnia meczowego, gest przy wyjściu na murawę w meczu 3D i odrobina spokoju w ważnych momentach (opanowanie +${RYTUALY.find((x) => x.id === pelna.rytual)!.opan}).`}>
+        {RYTUALY.map((x) => <Chip key={x.id} t={`${x.ikona} ${x.nazwa}`} akt={pelna.rytual === x.id} on={() => u({ rytual: x.id })} />)}
       </Pole>
-      <Pole etykieta="Styl gry" opis="Zobaczysz w meczu 3D.">
-        {STYLE.map((x) => <Chip key={x.id} t={x.nazwa} akt={pelna.styl === x.id} on={() => u({ styl: x.id })} />)}
-      </Pole>
+      {(() => { const sx = STYLE.find((x) => x.id === pelna.styl)!; const zly = !stylDozwolony(sx.id, poz); const w = WPLYW_STYLU[sx.id];
+        return (
+          <Pole etykieta="Styl gry" opis={zly ? `„${sx.nazwa}” nie pasuje do tej pozycji — wybierz inny styl.` : `${sx.opis}. W meczu: ${sx.wplyw}${sx.id !== "klasyczny" && w.zmeczenie !== 1 ? ` (zmęczenie ×${String(w.zmeczenie).replace(".", ",")})` : ""}.`}>
+            {STYLE.map((x) => <Chip key={x.id} t={`${x.ikona} ${x.nazwa}`} akt={pelna.styl === x.id} on={() => u({ styl: x.id })} wyl={!stylDozwolony(x.id, poz) && pelna.styl !== x.id} />)}
+          </Pole>
+        ); })()}
     </View>
   );
 }
@@ -118,7 +122,12 @@ export function KartaOsobowosci({ s, z, styl }: { s: StanGry; z: Zawodnik; styl?
       <WierszDanych etyk="Typ agenta" wart={nazwaZ(AGENCI, p.agent)} />
       <WierszDanych etyk="Rodzina" wart={nazwaZ(RODZINY, p.rodzina)} />
       <WierszDanych etyk="Cieszynki" wart={p.cieszynki.map((c) => `${c === p.ulubiona ? "★ " : ""}${nazwaZ(CIESZYNKI, c)}`).join(" · ")} />
-      <WierszDanych etyk="Rytuał · styl" wart={`${nazwaZ(RYTUALY, p.rytual)} · ${nazwaZ(STYLE, p.styl)}`} />
+      <WierszDanych etyk="Rytuał przedmeczowy" wart={`${RYTUALY.find((x) => x.id === p.rytual)?.ikona ?? ""} ${nazwaZ(RYTUALY, p.rytual)}`} />
+      {(() => { const sx = STYLE.find((x) => x.id === p.styl); const ok = !!sx && stylDozwolony(sx.id, z.poz);
+        return (<>
+          <WierszDanych etyk="Styl gry" wart={sx ? `${sx.ikona} ${sx.nazwa}${ok ? "" : " (poza pozycją — gra klasycznie)"}` : "—"} />
+          {sx && ok && sx.id !== "klasyczny" ? <Text style={[st.maly, { marginTop: 2 }]}>W meczu: {sx.wplyw}.</Text> : null}
+        </>); })()}
     </Sekcja>
   );
 }
@@ -147,7 +156,7 @@ export function KartaCeluKariery({ s, z, styl }: { s: StanGry; z: Zawodnik; styl
 }
 
 /** Dane do zapisu: wybory gracza + to, co edytor pokazał jako domyślne (z DNA kreatora) — zapisany zawodnik ma dokładnie to, co widział gracz. */
-export function tozsamoscZEdytora(t: TozsamoscZawodnika, ziarno: string, wojDomyslne?: string): TozsamoscZawodnika {
-  const p = tozsamoscPelna({ id: `kreator|${ziarno}`, tozsamosc: t });
+export function tozsamoscZEdytora(t: TozsamoscZawodnika, ziarno: string, wojDomyslne?: string, poz?: Pozycja): TozsamoscZawodnika {
+  const p = tozsamoscPelna({ id: `kreator|${ziarno}`, tozsamosc: t, poz });
   return { ...p, sciezka: t.sciezka ?? "akademia", ...t, cieszynki: p.cieszynki, ulubiona: p.ulubiona, ...((t.woj ?? wojDomyslne) ? { woj: t.woj ?? wojDomyslne } : {}) };
 }

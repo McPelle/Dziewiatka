@@ -63,5 +63,44 @@ w którym zawodnik gra. Samego wyjazdu nie ma wśród etapów: świat gry symulu
 zawodnika oferta z zagranicy kończy się odmową klubu (przyjęcie oznaczałoby karierę poza symulowanym światem) — każdy
 etap jest osiągalny w obu karierach.
 
-## Rytuał i styl gry
-Tylko dane (`rytual`, `styl`) i wybór w kreatorze — pod przyszłe sceny meczu 3D.
+## Rytuał przedmeczowy (łatka 2.1.11)
+Dziewięć własnych rytuałów (`katalog.ts: RYTUALY`), wybór w tym samym edytorze w obu kreatorach; generowani zawodnicy — z DNA
+(równe szanse, `rdzen.ts: rytualTozs`). Wpływ:
+- **opanowanie** w silnikach meczu: +1 albo +2 punkty umiejętności „opanowanie” (słuchawki, spojrzenie w niebo +2; reszta +1)
+  — `bonusOpanowaniaRytualu`, dodawane w getterze umiejętności meczu w tle / z raportem (`mecz.ts: U`) i na żywo
+  (`meczNaZywo.ts: u`); działa wszędzie, gdzie silnik czyta opanowanie (wybór strzelca, sam na sam, karne, wykonawca SFG).
+  To model gry — mały bodziec „spokoju przed meczem”, bez wpływu na morale i bez kumulacji między meczami.
+- **relacja przed meczem na żywo** (komentarz „0'”, tunel): zawodnik kariery zawsze, poza tym zawodnicy z rytuałem wybranym
+  w kreatorze, inaczej jeden na drużynę z hasza meczu (`przedmecz.ts: rytualyPrzedMeczem`, bez losowania z globalnego
+  strumienia — przebieg meczu się nie zmienia). Relacja meczu z raportem (`ui/mecz/Relacja.tsx`) — ten sam tekst nad przebiegiem.
+- **raport dnia kariery zawodnika**: wpis „Rytuał: …” w dniu meczu, gdy zawodnik jest w kadrze meczowej.
+- **mecz 3D**: gest przy linii w scenie wyjścia z tunelu (`gest3d`: dłoń na piersi, klaśnięcie, pochylenie do murawy, machnięcie
+  do trybun) zamiast gestu z DNA wyglądu, a rytuał „ostatni z tunelu” ustawia zawodnika na końcu szeregu.
+Niezależny od przesądów z 2.0.6 (`smaczkiB/rytualy.ts`, wiara w rytuał i impuls nastroju) — tamte zostają bez zmian.
+
+## Styl gry (łatka 2.1.11)
+Siedem stylów (`katalog.ts: STYLE`) z dozwolonymi pozycjami (walidacja `walidujTozsamosc` z `poz`: np. bramkarz tylko klasyczny
+albo rozgrywający, lis pola karnego tylko pomocnik/napastnik). Z DNA — wagi wg pozycji (`STYL_DNA`, „klasyczny” najczęstszy).
+Zapisany styl niepasujący do obecnej pozycji (przekwalifikowanie) działa jak „klasyczny”. Jedna funkcja `wplywStylu(z)`
+w meczu w tle i z raportem (`mecz.ts: zagrajMecz`) i na żywo (`meczNaZywo.ts`, także mecze tła modelem na żywo):
+
+| styl | strzał z pola karnego | główka | dystans | asysta | odbiór | drybling (na żywo) | faulowany | kartki | zmęczenie | SFG (pkt) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| klasyczny | ×1 | ×1 | ×1 | ×1 | ×1 | ×1 | ×1 | ×1 | ×1 | 0 |
+| drybler | ×1,1 | ×0,9 | ×1 | ×1,05 | ×0,9 | ×1,6 | ×1,5 | ×1 | ×1,03 | 0 |
+| rozgrywający | ×0,88 | ×0,9 | ×1,1 | ×1,3 | ×1 | ×0,9 | ×1 | ×0,95 | ×1 | +2 |
+| box-to-box | ×1 | ×1 | ×1,15 | ×1,05 | ×1,25 | ×1 | ×1 | ×1,05 | ×1,12 | 0 |
+| lis pola karnego | ×1,3 | ×1,15 | ×0,75 | ×0,75 | ×0,7 | ×0,85 | ×1,1 | ×0,95 | ×0,9 | 0 |
+| twardy w odbiorze | ×0,9 | ×1,05 | ×0,95 | ×0,95 | ×1,35 | ×0,85 | ×1 | ×1,1 | ×1,03 | 0 |
+| stałe fragmenty | ×1 | ×1 | ×1,1 | ×1 | ×1 | ×1 | ×1 | ×1 | ×1 | +8 |
+
+Znaczenie (wszystko to model gry, widełki dobrane do balansu — nie dane z rzeczywistości):
+- strzał / główka / dystans / asysta / odbiór — mnożnik **wagi wyboru** zawodnika w obrębie drużyny (kto strzela, kto asystuje,
+  kto odbiera piłkę w pressingu). Liczba goli drużyny się nie zmienia — zmienia się, kto je zdobywa.
+- drybling — mnożnik szansy, że zawodnik przy piłce pójdzie na obrońcę (mecz na żywo; mecz w tle nie ma pojedynczych dryblingów).
+- faulowany — waga ofiary faulu przed kartką (na żywo) i średnia drużyny rywala jako mnożnik fauli/kartek przeciwnika
+  (`mnoznikFauliRywala`, w obu silnikach; normalizacja `SR_FAULOWANY` = 1,07 — przeciętna XI z DNA daje ×1).
+- kartki — mnożnik własnych kartek (razem z charakterem i cechami); zmęczenie — mnożnik spadku kondycji w meczu;
+  SFG — punkty do oceny wykonawcy rzutów karnych, wolnych i rożnych (gdy trener nie wyznaczył go ręcznie).
+Profil zawodnika (karta „Osobowość i pochodzenie”) pokazuje styl i jego działanie; raport dnia kariery zawodnika dopowiada
+styl, gdy go było widać (gol lisa, asysta rozgrywającego, pełny mecz box-to-box…).

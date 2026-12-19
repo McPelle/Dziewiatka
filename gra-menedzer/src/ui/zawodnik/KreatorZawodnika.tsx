@@ -10,7 +10,7 @@ import {
   sciezkiStartowe, swiatDlaKreatoraEtapami, klubyStartowe, propozycjeTwarzy, walidujKreator, stworzKariereZawodnikaEtapami, wiekZDaty,
   WIEK_STARTU, OPIS_STARTU, WZROST_MIN, WZROST_MAX, type DaneKreatora, type TypStartu, type KlubStartowy,
 } from "../../engine/karieraZawodnika";
-import { ETYKIETA_POZ } from "../../data/pozycje";
+import { ETYKIETA_POZ, KAT_POZ } from "../../data/pozycje";
 import { BelkaEkranu } from "../ds/naglowki";
 import { KartaWyboru, KrokiKreatora } from "../ds/ekranyGry";
 import { TytulSekcji } from "../ds/ekrany";
@@ -121,7 +121,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
     ...(dnaW != null ? { dna: dnaW } : {}), start: typ, klubId, ...(numer.trim() ? { numer: Number(numer) } : {}),
     ...(zmianyWygladu ? { wyglad: zmianyWygladu } : {}),
     rejestracja: rej, ...(napis.typ !== "nazwisko" ? { napis } : {}),
-    tozsamosc: tozsamoscZEdytora(tozs, `${imie}|${nazwisko}|${dataUr}`, klub ? wojKlubu(klub) : undefined), ...(miastoP || klub?.miasto ? { miasto: miastoP || klub?.miasto } : {}),
+    tozsamosc: tozsamoscZEdytora(tozs, `${imie}|${nazwisko}|${dataUr}`, klub ? wojKlubu(klub) : undefined, KAT_POZ[pozS]), ...(miastoP || klub?.miasto ? { miasto: miastoP || klub?.miasto } : {}),
   } : null;
   const bledy = swiat && dane ? walidujKreator(swiat, dane) : [];
 
@@ -229,7 +229,7 @@ export function KreatorZawodnika({ onStart, onWstecz, zakladkaWygladu }: { onSta
   // ——— krok 3: osobowość i pochodzenie (2.1.10 — ten sam edytor co u menedżera tworzącego piłkarza) ———
   const krokOs = swiat && klub && typ ? (
     <>
-      <EdytorTozsamosci s={swiat} t={tozs} setT={setTozs} miasto={miastoP || klub.miasto} setMiasto={setMiastoP} wiek={wiek ?? 17} start={typ} wojDomyslne={wojKlubu(klub)} ziarno={`${imie}|${nazwisko}|${dataUr}`} />
+      <EdytorTozsamosci s={swiat} t={tozs} setT={setTozs} miasto={miastoP || klub.miasto} setMiasto={setMiastoP} wiek={wiek ?? 17} start={typ} wojDomyslne={wojKlubu(klub)} ziarno={`${imie}|${nazwisko}|${dataUr}`} poz={KAT_POZ[pozS]} />
       <ListaBledow bledy={bledy.filter((b) => /Późny|Powrót|Klub młodzieżowy|Miasto pochodzenia|Cieszynk|Ulubiona/.test(b))} />
     </>
   ) : null;

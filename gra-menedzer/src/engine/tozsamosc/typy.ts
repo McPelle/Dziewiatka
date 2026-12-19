@@ -12,8 +12,10 @@ export type TypAgenta = "chciwy" | "lojalny" | "zagraniczny";
 export type TypRodziny = "wsparcie" | "presja" | "przeprowadzka";
 export type IdCieszynki = "samolot" | "wslizg" | "salut" | "serce" | "zKolega" | "herb" | "uciszenie" | "dlaRodziny" | "doLawki" | "przewrot";
 export type IdCelu = "ekstraklasa" | "kadra" | "gole100" | "zagranica" | "wierny";
-export type IdRytualu = "prawaNoga" | "sluchawki" | "murawa" | "posilek" | "skarpety" | "ostatni";
-export type IdStylu = "drybler" | "rozgrywajacy" | "boxToBox" | "lis" | "odbiorca" | "staleFragmenty";
+/** Rytuał przedmeczowy (łatka 2.1.11): tekst w tunelu / raporcie dnia, mały bonus opanowania w silnikach meczu (rdzen.ts). */
+export type IdRytualu = "prawaNoga" | "sluchawki" | "murawa" | "posilek" | "skarpety" | "ostatni" | "niebo" | "skok" | "kibice";
+/** Styl gry (łatka 2.1.11): wagi zdarzeń w silnikach meczu (rdzen.ts WPLYW_STYLU); „klasyczny” — bez przesunięć. */
+export type IdStylu = "klasyczny" | "drybler" | "rozgrywajacy" | "boxToBox" | "lis" | "odbiorca" | "staleFragmenty";
 
 export interface TozsamoscZawodnika {
   charakter?: CharakterZawodnika;
@@ -31,7 +33,7 @@ export interface TozsamoscZawodnika {
   cel?: IdCelu;
   /** ukończone etapy celu kariery (id etapów) */
   celEtapy?: string[];
-  /** rytuał przedmeczowy i styl gry — dane pod mecz 3D (bez logiki meczu w tej łatce) */
+  /** rytuał przedmeczowy i styl gry (łatka 2.1.11: działają w silnikach meczu, relacjach i raporcie dnia) */
   rytual?: IdRytualu;
   styl?: IdStylu;
   /** nagrody celu kariery: premia do ofert sponsorskich (proc., łącznie najwyżej 15) */

@@ -6,3 +6,4 @@ export { pochodzenieZawodnika, wojewodztwaSwiata, miastaWojewodztwa, klubyMlodzi
 export { cieszynkaGolu, tekstCieszynki, golWazny, type CieszynkaGolu } from "./cieszynki";
 export { postepCeluKariery, rozliczCelKariery, etapOsiagniety, type PostepCelu } from "./cele";
 export { walidujTozsamosc, zastosujTozsamoscStartu, zapiszTozsamosc } from "./start";
+export { tekstRytualuTunel, tekstRytualuDnia, gestRytualu3d, wychodziOstatni, rytualyPrzedMeczem, tekstStyluMeczu } from "./przedmecz";

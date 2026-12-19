@@ -109,7 +109,7 @@ export function walidujKreator(s: StanGry, d: DaneKreatora): string[] {
   const kl = klubyStartowe(s, d.start).find((x) => x.klubId === d.klubId);
   if (!kl) b.push(`Ten klub nie jest dostępny dla startu „${OPIS_STARTU[d.start]}”.`);
   b.push(...walidujWyglad(s, d.dna, d.wyglad));
-  if (wiek != null) b.push(...walidujTozsamosc(s, d.tozsamosc, { wiek, start: d.start, miasto: d.miasto }));
+  if (wiek != null) b.push(...walidujTozsamosc(s, d.tozsamosc, { wiek, start: d.start, miasto: d.miasto, poz: KAT_POZ[d.pozS] }));
   if (wiek != null && kl) b.push(...walidujNowegoZawodnika({ wiek, imie: d.imie ?? "", nazwisko: d.nazwisko ?? "" }, d.rejestracja, d.napis, s.kluby[d.klubId]?.poziom ?? 9));
   return b;
 }

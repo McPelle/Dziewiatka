@@ -150,6 +150,10 @@
 //     rozmowach (osobowość), szatni (kapitan, relacje, morale) i rozgłosie; cieszynki w relacji po golu; pochodzenie z danych
 //     świata (klub młodzieżowy III liga i niżej), sympatia regionu i „powrót do domu”; ścieżka startowa (OVR/potencjał w widełkach
 //     modelu, historia kariery); typ agenta w kontraktach (prowizja, żądania); rodzina w „Życiu”; cel kariery z etapami i nagrodami.
+// 56. Łatka 2.1.11 — rytuał przedmeczowy i styl gry („2111Rytualy”): ten sam edytor i walidator w obu kreatorach (styl wg
+//     pozycji — bramkarz nie jest lisem pola karnego); generowani zawodnicy — z DNA (stare zapisy bez pola); jedna funkcja
+//     wpływu stylu w meczu w tle / z raportem i na żywo (lis — gole, rozgrywający — asysty, box-to-box — zmęczenie, drybler —
+//     faule rywala); rytuał: opanowanie w obu silnikach, komentarz z tunelu, raport dnia kariery, gest przy wyjściu z tunelu 3D.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -2299,6 +2303,89 @@ async function sekcja2110Tozsamosc() {
   }
 }
 
+async function sekcja2111Rytualy() {
+  console.log("\n56. Łatka 2.1.11 — rytuał przedmeczowy i styl gry (jeden moduł, oba silniki meczu)");
+  const T = await import("../../src/engine/tozsamosc");
+  const { zagrajMecz, autoSklad } = await import("../../src/engine/mecz");
+  const { walidujKreator } = await import("../../src/engine/karieraZawodnika");
+  const cisza = <W>(f: () => W): W => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  // A) jeden edytor i jeden moduł w obu kreatorach; te same funkcje w obu silnikach meczu
+  const ed = czytaj("src/ui/zawodnik/EdytorTozsamosci.tsx");
+  ok(/RYTUALY\.map/.test(ed) && /STYLE\.map/.test(ed) && /stylDozwolony/.test(ed) && /poz=\{KAT_POZ\[pozS\]\}/.test(czytaj("src/ui/zawodnik/KreatorZawodnika.tsx")) && /ziarno=\{`edytor\|\$\{z\.id\}`\} poz=\{poz\}/.test(czytaj("src/ui/EdytorZawodnika.tsx")),
+    "edytor rytuału i stylu: ten sam komponent (EdytorTozsamosci) w kreatorze kariery zawodnika i „Stwórz zawodnika” menedżera, styl wg pozycji");
+  ok(/walidujTozsamosc\(s, d\.tozsamosc, \{[^}]*poz: KAT_POZ\[d\.pozS\]/.test(czytaj("src/engine/karieraZawodnika/kreator.ts")) && /walidujTozsamosc\(s, tozs, \{[^}]*poz \}/.test(czytaj("src/ui/EdytorZawodnika.tsx")), "walidacja stylu względem pozycji: ten sam walidator (engine/tozsamosc/start) w obu kreatorach");
+  const HAKI: [string, RegExp[]][] = [
+    ["src/engine/mecz.ts", [/wplywStylu\(z\)\.pole/, /wplywStylu\(z\)\.asysta/, /wplywStylu\(z\)\.zmeczenie/, /wplywStylu\(z\)\.sfg/, /mnoznikFauliRywala\(/, /bonusOpanowaniaRytualu\(z\)/]],
+    ["src/engine/meczNaZywo.ts", [/wplywStylu\(z\)\.pole/, /wplywStylu\(z\)\.asysta/, /wplywStylu\(p\)\.zmeczenie/, /wplywStylu\(p\)\.sfg/, /mnoznikFauliRywala\(/, /bonusOpanowaniaRytualu\(z\)/, /wplywStylu\(st\)\.drybling/, /tekstRytualuTunel\(/]],
+    ["src/engine/karieraZawodnika/dzien.ts", [/tekstRytualuDnia\(z\)/, /tekstStyluMeczu\(z/]], ["src/ui/mecz/Relacja.tsx", [/rytualyPrzedMeczem\(/]], ["src/ui/three/Mecz3D.tsx", [/gestRytualu3d\(zR\)/, /wychodziOstatni\(/]],
+    ["src/ui/zawodnik/EdytorTozsamosci.tsx", [/etyk="Styl gry"/, /etyk="Rytuał przedmeczowy"/]]];
+  const brak = HAKI.filter(([f, re]) => !re.every((r) => r.test(czytaj(f)))).map(([f]) => f);
+  ok(!brak.length, `rytuał i styl podpięte: mecz w tle i z raportem (mecz.ts), na żywo (meczNaZywo.ts), raport dnia, relacja, wyjście z tunelu 3D, profil${brak.length ? ": brak w " + brak.join(", ") : ""}`);
+  // B) generowani zawodnicy / stary zapis — z DNA, deterministycznie, styl pasuje do pozycji
+  ustawZiarno(2111); const s = nowaGra("Parytet 2111", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  const wsz = Object.values(s.zawodnicy);
+  const z0 = wsz.find((x) => x.klubId && !x.tozsamosc && x.poz === "NAP")!;
+  const kopia = JSON.parse(JSON.stringify(z0));
+  ok(!z0.tozsamosc && T.rytualTozs(z0) === T.rytualTozs(kopia) && T.stylTozs(z0) === T.stylTozs(kopia) && JSON.stringify(T.wplywStylu(z0)) === JSON.stringify(T.wplywStylu(kopia)), "stary zapis / generowany zawodnik: rytuał i styl z DNA, te same po zapisie i wczytaniu, bez pola w zapisie");
+  const zle = wsz.filter((z) => !T.stylDozwolony(T.stylTozs(z), z.poz)).length;
+  const roz: Record<string, number> = {}; for (const z of wsz) { const st = T.stylTozs(z); roz[st] = (roz[st] ?? 0) + 1; }
+  const rozR: Record<string, number> = {}; for (const z of wsz) { const r = T.rytualTozs(z); rozR[r] = (rozR[r] ?? 0) + 1; }
+  ok(zle === 0 && (roz.klasyczny ?? 0) / wsz.length > 0.25 && Object.keys(roz).length === 7 && Object.keys(rozR).length === 9, `style z DNA pasują do pozycji (bramkarz nie jest lisem), rozkład: ${Object.entries(roz).map(([k, v]) => `${k} ${Math.round(v / wsz.length * 100)}%`).join(", ")}; rytuałów: ${Object.keys(rozR).length}`);
+  // C) walidator: styl względem pozycji (wspólny)
+  ok(T.walidujTozsamosc(s, { styl: "lis" }, { wiek: 20, poz: "BR" }).some((b) => /nie pasuje do pozycji/.test(b)) && !T.walidujTozsamosc(s, { styl: "lis" }, { wiek: 20, poz: "NAP" }).length && !T.walidujTozsamosc(s, { styl: "rozgrywajacy", rytual: "kibice" }, { wiek: 20, poz: "BR" }).length && T.walidujTozsamosc(s, { rytual: "x" as never }, { wiek: 20 }).length === 1,
+    "walidacja: bramkarz nie może być lisem pola karnego (napastnik może), nieznany rytuał odrzucony");
+  {
+    ustawZiarno(2112); const b = swiatDlaKreatora(SCIEZKA); const kA = klubyStartowe(b, "amator")[0];
+    const d = { imie: "Rafał", nazwisko: "Rytualny", dataUr: `04.04.${b.sezon - 20}`, pozS: "BR" as const, noga: "prawa" as const, wzrost: 188, start: "amator" as const, klubId: kA.klubId, dna: propozycjeTwarzy(b, 1, "ry")[0], tozsamosc: { styl: "lis" as const, rytual: "niebo" as const } };
+    ok(walidujKreator(b, d).some((x) => /nie pasuje do pozycji/.test(x)) && !walidujKreator(b, { ...d, pozS: "NAP" }).some((x) => /nie pasuje do pozycji/.test(x)), "kreator kariery zawodnika: ten sam walidator stylu (BR + lis odrzucony, NAP + lis OK)");
+  }
+  // D) silniki meczu: ten sam zawodnik jako lis vs rozgrywający — gole vs asysty (mecz w tle / z raportem i na żywo)
+  const l = s.ligi[s.ligi.length - 1]; const [d, g] = l.kluby;
+  const zespol = [...s.kluby[d].zawodnicy, ...s.kluby[g].zawodnicy];
+  const reset = () => { for (const id of zespol) { const z = s.zawodnicy[id]; z.kartki = 0; z.zawieszenie = 0; z.kontuzja = 0; z.kondycja = 100; delete z.uraz; } };
+  reset(); const xi = autoSklad(s, d, "4-4-2"); const X = s.zawodnicy[xi.find((id) => s.zawodnicy[id].poz === "NAP")!];
+  const tlo = (styl: "lis" | "rozgrywajacy" | "boxToBox", n: number) => {
+    ustawZiarno(5611); X.tozsamosc = { styl }; let gole = 0, asy = 0, kond = 0;
+    for (let i = 0; i < n; i++) {
+      reset(); const g0 = X.gole, a0 = X.asysty;
+      cisza(() => zagrajMecz(s, { klubId: d, sklad: xi, formacja: "4-4-2", nastawienie: "zrownowazone" }, { klubId: g, sklad: autoSklad(s, g, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" }, true));
+      gole += X.gole - g0; asy += X.asysty - a0; kond += 100 - X.kondycja;
+    }
+    return { gole, asy, kond: kond / n };
+  };
+  const tL = tlo("lis", 200), tR = tlo("rozgrywajacy", 200), tB = tlo("boxToBox", 200);
+  ok(tL.gole > tR.gole && tR.asy > tL.asy && tB.kond > tL.kond, `mecz w tle / z raportem: lis ${tL.gole} goli / ${tL.asy} asyst, rozgrywający ${tR.gole} / ${tR.asy}; zmęczenie box-to-box ${tB.kond.toFixed(1)} > lis ${tL.kond.toFixed(1)} (200 meczów)`);
+  const live = (styl: "lis" | "rozgrywajacy", n: number, druzyna?: "drybler" | "klasyczny") => {
+    ustawZiarno(5612); let gole = 0, asy = 0, fauleRyw = 0; const moj0 = s.mojKlub, tak0 = s.taktyka;
+    s.mojKlub = d; s.taktyka = { ...s.taktyka, formacja: "4-4-2", sklad: xi, nastawienie: "zrownowazone" };
+    for (const id of s.kluby[d].zawodnicy) { const z = s.zawodnicy[id]; if (druzyna && z.poz !== "BR") z.tozsamosc = { styl: druzyna }; }
+    X.tozsamosc = { styl: druzyna ?? styl };
+    for (let i = 0; i < n; i++) {
+      reset(); const m = cisza(() => rozpocznijMeczNaZywo(s, d, g, { tlo: true })); cisza(() => dograjDoKonca(s, m));
+      gole += m.gole.filter((x) => x.strzelec === X.id).length; asy += m.gole.filter((x) => x.asysta === X.id).length; fauleRyw += m.staty.faule[1];
+    }
+    for (const id of s.kluby[d].zawodnicy) delete s.zawodnicy[id].tozsamosc;
+    s.mojKlub = moj0; s.taktyka = tak0;
+    return { gole, asy, fauleRyw };
+  };
+  const lL = live("lis", 80), lR = live("rozgrywajacy", 80);
+  ok(lL.gole > lR.gole && lR.asy > lL.asy, `mecz na żywo (ta sama funkcja wplywStylu): lis ${lL.gole} goli / ${lL.asy} asyst, rozgrywający ${lR.gole} / ${lR.asy} (80 meczów)`);
+  const fD = live("lis", 60, "drybler"), fK = live("lis", 60, "klasyczny");
+  ok(fD.fauleRyw > fK.fauleRyw, `drybler wymusza faule: rywal fauluje drużynę dryblerów ${fD.fauleRyw}× vs klasyczną ${fK.fauleRyw}× (60 meczów na żywo)`);
+  // E) rytuał: opanowanie w obu silnikach, relacja z tunelu, raport dnia
+  X.tozsamosc = { rytual: "kibice" }; const bK = T.bonusOpanowaniaRytualu(X); X.tozsamosc = { rytual: "sluchawki" }; const bS = T.bonusOpanowaniaRytualu(X);
+  ok(bK === 1 && bS === 2, "rytuał: bonus opanowania +1/+2 (model) — jedna funkcja w meczu w tle i na żywo");
+  {
+    const moj0 = s.mojKlub, tak0 = s.taktyka; s.mojKlub = d; s.taktyka = { ...s.taktyka, formacja: "4-4-2", sklad: xi, nastawienie: "zrownowazone" };
+    X.tozsamosc = { rytual: "kibice" }; reset();
+    const m = cisza(() => rozpocznijMeczNaZywo(s, d, g));
+    s.mojKlub = moj0; s.taktyka = tak0;
+    ok(m.komentarz.some((k) => k.min === "0'" && /przybija piątki z kibicami/.test(k.tekst) && k.tekst.includes(X.nazwisko)), "relacja na żywo: rytuał wybrany w kreatorze w komentarzu z tunelu (0')");
+    ok(/Rytuał: Przed rozgrzewką przybiłeś piątki/.test(T.tekstRytualuDnia(X)) && T.rytualyPrzedMeczem([s.zawodnicy[xi[0]], X], "k")[0] === X && T.gestRytualu3d(X) === 3, "raport dnia kariery zawodnika i relacja z raportem: ten sam tekst rytuału; gest 3D przy wyjściu z tunelu");
+  }
+  delete X.tozsamosc;
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -2307,7 +2394,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

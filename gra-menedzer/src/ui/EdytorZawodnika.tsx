@@ -157,7 +157,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
     if (bW.length) { komunikat(bW.join(" ")); setZak("wyglad"); return; }
     { const bR = walidujNowegoZawodnika({ wiek: liczba(wiek, 15, 45, z.wiek), imie: imie.trim(), nazwisko: nazwisko.trim() }, nowy ? rej : undefined, napis, mojPoziom);
       if (bR.length) { komunikat(bR.join("\n")); setZak(nowy && bR.some((x) => !x.startsWith("Napis")) ? "rejestracja" : "wyglad"); return; } }
-    { const bT = walidujTozsamosc(s, tozs, { wiek: liczba(wiek, 15, 45, z.wiek), miasto: miastoP || undefined }); if (bT.length) { komunikat(bT.join("\n")); setZak("osobowosc"); return; } }
+    { const bT = walidujTozsamosc(s, tozs, { wiek: liczba(wiek, 15, 45, z.wiek), miasto: miastoP || undefined, poz }); if (bT.length) { komunikat(bT.join("\n")); setZak("osobowosc"); return; } }
     if (zaMocny) { komunikat(`Tryb realistyczny: overall ${ovr} przekracza poziom ligi (maks. ${limitOvr}). Obniż atrybuty albo wyłącz tryb realistyczny.`); setZak("atrybuty"); return; }
     z.imie = imie.trim(); z.nazwisko = nazwisko.trim();
     z.pozS = pozS; z.poz = poz; z.pozycjeDodatkowe = dodatkowe.filter((p) => p !== pozS);
@@ -278,7 +278,7 @@ export function EdytorZawodnika({ s, zawodnikId, onClose, odswiez, nowy }: { s: 
               </>)}
 
               {zak === "osobowosc" && (<View style={{ marginHorizontal: -12 }}>
-                <EdytorTozsamosci s={s} t={tozs} setT={setTozs} miasto={miastoP} setMiasto={setMiastoP} wiek={liczba(wiek, 15, 45, 22)} ziarno={`edytor|${z.id}`} />
+                <EdytorTozsamosci s={s} t={tozs} setT={setTozs} miasto={miastoP} setMiasto={setMiastoP} wiek={liczba(wiek, 15, 45, 22)} ziarno={`edytor|${z.id}`} poz={poz} />
               </View>)}
 
               {zak === "rejestracja" && (nowy ? (

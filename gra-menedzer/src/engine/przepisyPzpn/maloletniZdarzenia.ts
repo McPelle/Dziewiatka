@@ -31,7 +31,10 @@ export function maloletniPoKolejce(s: StanGry, r: number, n: number): string[] {
   if ((r === pol - 1 || r === n - 2) && m.rodzice !== s.sezon) {
     const los = new Los("maloletni-rodzice", s.sezon, r, k.id);
     const p = k.poziom <= 2 ? 0.14 : k.poziom <= 5 ? 0.18 : 0.22;
-    const jun = (k.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && z.wiek >= 9 && z.wiek <= 17);
+    // kariera zawodnika: o wyjeździe zawodnika gracza decyduje tylko gracz (jak chronieniZawodnicy w swiat.ts) — wcześniej
+    // losowanie mogło wskazać jego samego, usuwało go ze świata, a strażnik kariery odtwarzał go z kopii
+    const kzId = s.karieraZawodnika?.zawodnikId;
+    const jun = (k.juniorzy ?? []).map((id) => s.zawodnicy[id]).filter((z) => z && z.id !== kzId && z.wiek >= 9 && z.wiek <= 17);
     if (jun.length && los.szansa(p)) {
       m.rodzice = s.sezon;
       const z = los.z(jun); const [kraj, gdzie, praca] = los.z(KRAJE_EMIGRACJI);

@@ -18,7 +18,7 @@ import { detale, IDX, type KluczUm } from "./umiejetnosci";
 import { ryzykoUrazuBudowy, wagaGlowkiBudowy } from "./budowaGra";
 import { ryzykoUrazuSprzetu } from "./generatorKorkow/wplyw"; // podeszwa niedopasowana do nawierzchni (#1156)
 /** Umiejętność szczegółowa zawodnika (1–99). */
-const U = (z: Zawodnik, k: KluczUm) => detale(z)[IDX[k]];
+const U = (z: Zawodnik, k: KluczUm) => detale(z)[IDX[k]] + (k === "opan" ? bonusOpanowaniaRytualu(z) : 0); // 2.1.11: rytuał przedmeczowy — opanowanie (tozsamosc/rdzen, jak w meczu na żywo)
 
 /** Najlepsze dopasowanie zawodnika do linii, uwzględniając pozycję podstawową i wyuczone (0..1; 1 = naturalna). */
 function dopasZaw(z: Zawodnik, poz: Pozycja): number {
@@ -409,7 +409,7 @@ const liderNaBoisku = (s: StanGry, linia: string[]) => linia.some((id) => s.zawo
  *  oraz minuty zawodników klubów wielozespołowych (engine/rezerwyKlubu/minuty.ts: 450 min w półroczu, zasada 48 h). */
 import { sluchaczeMeczu, type ObserwatorMeczu } from "./rezerwyKlubu/sluchacze"; // liść: bez cyklu importów
 import { PREMIA_ZA_GOLA } from "./generatorFinansow/stawki"; // łatka 1.6: premia za gola wg szczebla (III liga 500 zł)
-import { mnoznikKartekCharakteru } from "./tozsamosc/rdzen"; // łatka 2.1.10: charakter (porywczy — dyskusje z sędzią i kartki)
+import { bonusOpanowaniaRytualu, mnoznikFauliRywala, mnoznikKartekCharakteru, wplywStylu } from "./tozsamosc/rdzen"; // łatka 2.1.10: charakter (porywczy — dyskusje z sędzią i kartki); 2.1.11: styl gry i rytuał (te same funkcje co mecz na żywo)
 export { sluchaczeMeczu, type ObserwatorMeczu };
 export const obserwatorzyMeczu: ObserwatorMeczu[] = [];
 /** Występ zawodnika w meczu zespołu `klubId`: we własnym zespole → z.mecze; w innym zespole klubu (powołanie I↔II↔III,
@@ -487,6 +487,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     const poziomD = s.kluby[d.klubId].poziom;
     const linia = [...d.sklad];
     const naBoisku = new Set<string>(linia); // wszyscy, którzy zagrali (XI + wchodzący)
+    const fauleRywala = mnoznikFauliRywala(xiZ((d.klubId === dom.klubId ? gosc : dom).sklad)); // 2.1.11: dryblerzy rywala wymuszają faule (i kartki)
     const kontuzjowani: string[] = [];
     const czerwoni: string[] = [];
     // kondycja/mecze + kartki + kontuzje dla wyjściowej XI
@@ -498,11 +499,12 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       // Cechy behawioralne: nerwowy łapie więcej kartek, profesjonalista mniej.
       const kartkaMn = (z.cechy?.includes("nerwowy") ? 1.55 : 1) * (z.cechy?.includes("profesjonalista") ? 0.8 : 1)
         * mnoznikKartekCharakteru(z) // 2.1.10: charakter (wspólna funkcja z meczem na żywo)
+        * wplywStylu(z).kartki * fauleRywala // 2.1.11: styl gry (twardy w odbiorze, box-to-box) i faule wymuszane przez dryblerów rywala
         * (0.75 + U(z, "agr") / 200) * (1.29 - U(z, "temper") / 200) * (1.168 - U(z, "sport") / 333) * efekt(d.klubId).kartki // agresja, temperament, sportowa postawa, taktyka (pressing, krycie)
         * (d.klubId === s.mojKlub && s.kapitan && d.sklad.includes(s.kapitan) && s.kapitan !== z.id ? 0.92 : 1) * (sedziaStr[d.klubId] ?? 1); // presja na sędziego (generatorSedziow); kapitan (jedyny uprawniony do rozmowy z sędzią) tonuje dyskusje
       if (d.klubId === s.mojKlub && (z.meczeKariera ?? 0) % 100 === 0) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: `🎖 Jubileusz: ${imieINazwisko(z)} rozegrał ${z.meczeKariera}. mecz w karierze!` });
       { const intens = d.klubId === s.mojKlub ? efekt(d.klubId).zmeczenie : 1; // pressing/tempo (taktyka) — i wytrzymałość zawodnika
-        z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * (1.1 - U(z, "wytrz") / 500) * (domMurawa === "sztuczna" ? 1.05 : 1) * mnoznikZmeczeniaSztabu(s, d.klubId)); } // R161: sztuczna murawa bardziej obciąża stawy i mięśnie
+        z.kondycja = Math.max(30, z.kondycja - los(12, 22) * intens * wplywStylu(z).zmeczenie * (1.1 - U(z, "wytrz") / 500) * (domMurawa === "sztuczna" ? 1.05 : 1) * mnoznikZmeczeniaSztabu(s, d.klubId)); } // R161: sztuczna murawa bardziej obciąża stawy i mięśnie
       if (szansa(KK.czerwonaBezposrednia * czerwMn * emo * sedziaMn * kartkaMn)) {
         const razacy = szansa(0.3); // rażący faul / brutalność — sprawą zajmie się komisja
         z.zawieszenie = Math.max(z.zawieszenie, razacy ? losInt(3, 5) : szansa(0.35) ? 1 : 2); // PZPN: bezpośrednia czerwona — 2 mecze (1 za pozbawienie szansy na gola), brutalność min. 3
@@ -698,7 +700,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
   const kD = starcieKsztaltow(dom.formacja, gosc.formacja), kG = starcieKsztaltow(gosc.formacja, dom.formacja);
   const xiDz = xiZ(pD.linia), xiGz = xiZ(pG.linia);
   // Wykonawcy stałych fragmentów: klub gracza — wyznaczeni (jeśli na boisku), inaczej najlepszy wg umiejętności.
-  const ocSFG = (z: Zawodnik, r: "karne" | "wolne" | "rozne") => r === "karne" ? U(z, "karne") * 0.7 + U(z, "opan") * 0.3 + (z.cechy?.includes("egzekutor") ? 6 : 0) : r === "wolne" ? U(z, "wolne") * 0.8 + U(z, "dyst") * 0.2 : U(z, "rozne") * 0.8 + U(z, "dosr") * 0.2;
+  const ocSFG = (z: Zawodnik, r: "karne" | "wolne" | "rozne") => wplywStylu(z).sfg + (r === "karne" ? U(z, "karne") * 0.7 + U(z, "opan") * 0.3 + (z.cechy?.includes("egzekutor") ? 6 : 0) : r === "wolne" ? U(z, "wolne") * 0.8 + U(z, "dyst") * 0.2 : U(z, "rozne") * 0.8 + U(z, "dosr") * 0.2); // 2.1.11: specjalista od SFG
   const wykSFG = (klubId: string, xi: Zawodnik[], r: "karne" | "wolne" | "rozne"): Zawodnik | undefined => {
     const w = klubId === s.mojKlub ? s.wykonawcy?.[r] : undefined;
     const wz = w ? xi.find((z) => z.id === w) : undefined;
@@ -792,9 +794,9 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       let strzelec: Zawodnik;
       if (karny) strzelec = wyk("karne");
       else if (wolny) strzelec = wyk("wolne");
-      else if (rodz === "glowa") strzelec = wybierzWazone(zs, (z) => ({ OBR: rozny ? 3 : 1.2, NAP: rozny ? 3.2 : 4, POM: rozny ? 1 : 1.4, BR: 0 })[z.poz] * Math.max(5, U(z, "glow") * 0.6 + U(z, "skocz") * 0.4) * wagaGlowkiBudowy(z, rozny) * mn(z, "glowki")); // wzrost: „wieże” i wysocy stoperzy w polu karnym
-      else if (rodz === "dystans") strzelec = wybierzWazone(zs, (z) => ({ NAP: 2.2, POM: 3, OBR: 0.7, BR: 0.01 })[z.poz] * Math.max(5, U(z, "dyst")) * mn(z, "strzaly"));
-      else strzelec = wybierzWazone(zs, (z) => ({ NAP: 5, POM: 2.2, OBR: 0.6, BR: 0.02 })[z.poz] * (z.cechy?.includes("snajper") ? 1.6 : 1) * Math.max(5, U(z, "wyk") * 0.55 + U(z, "bezP") * 0.25 + U(z, "opan") * 0.2) * mn(z, "strzaly"));
+      else if (rodz === "glowa") strzelec = wybierzWazone(zs, (z) => ({ OBR: rozny ? 3 : 1.2, NAP: rozny ? 3.2 : 4, POM: rozny ? 1 : 1.4, BR: 0 })[z.poz] * Math.max(5, U(z, "glow") * 0.6 + U(z, "skocz") * 0.4) * wagaGlowkiBudowy(z, rozny) * mn(z, "glowki") * wplywStylu(z).glowa); // wzrost: „wieże” i wysocy stoperzy w polu karnym
+      else if (rodz === "dystans") strzelec = wybierzWazone(zs, (z) => ({ NAP: 2.2, POM: 3, OBR: 0.7, BR: 0.01 })[z.poz] * Math.max(5, U(z, "dyst")) * mn(z, "strzaly") * wplywStylu(z).dystans);
+      else strzelec = wybierzWazone(zs, (z) => ({ NAP: 5, POM: 2.2, OBR: 0.6, BR: 0.02 })[z.poz] * (z.cechy?.includes("snajper") ? 1.6 : 1) * Math.max(5, U(z, "wyk") * 0.55 + U(z, "bezP") * 0.25 + U(z, "opan") * 0.2) * mn(z, "strzaly") * wplywStylu(z).pole); // 2.1.11: styl gry (lis pola karnego, drybler…) — te same wagi co mecz na żywo
       // Asysta z rożnego dla wykonawcy dośrodkowań.
       let asystaZRoznego = false;
       if (rozny) { const as = wyk("rozne"); if (as && as.id !== strzelec.id) { if (!wInnymZespole(as, d.klubId)) as.asysty++; asyM.set(as.id, (asyM.get(as.id) ?? 0) + 1); asystaZRoznego = true; } }
@@ -813,7 +815,7 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
       if (!karny && !wolny && !asystaZRoznego && szansa(rodz === "glowa" ? 0.85 : 0.65)) {
         const kandydaci = zs.filter((z) => z.id !== strzelec.id);
         if (kandydaci.length) {
-          const a = wybierzWazone(kandydaci, (z) => ({ NAP: 3, POM: 4, OBR: rodz === "glowa" ? 2.2 : 1.2, BR: 0.05 })[z.poz] * mn(z, "asysty")
+          const a = wybierzWazone(kandydaci, (z) => ({ NAP: 3, POM: 4, OBR: rodz === "glowa" ? 2.2 : 1.2, BR: 0.05 })[z.poz] * mn(z, "asysty") * wplywStylu(z).asysta
             * Math.max(5, rodz === "glowa" ? U(z, "dosr") * 0.8 + U(z, "podK") * 0.2 : U(z, "podK") * 0.25 + U(z, "wizja") * 0.35 + U(z, "kreat") * 0.15 + U(z, "dosr") * 0.25));
           if (!wInnymZespole(a, d.klubId)) a.asysty++; asyM.set(a.id, (asyM.get(a.id) ?? 0) + 1); asystaGola = a;
         }
