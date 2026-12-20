@@ -633,7 +633,10 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
   }
   const uzupelnij = (T: number[]) => { const zn = T.map((v, i) => (v > 0 ? i : -1)).filter((i) => i >= 0); if (!zn.length) return;
     for (let k = 0; k < NA; k++) if (T[k] <= 0) { let a = k, b = k, da = 0, db = 0; while (T[a] <= 0) { a = (a - 1 + NA) % NA; da++; } while (T[b] <= 0) { b = (b + 1) % NA; db++; } T[k] = (T[a] * db + T[b] * da) / (da + db); }
-    const kop = T.slice(); for (let k = 0; k < NA; k++) { let s = 0; for (let j = -3; j <= 3; j++) s = Math.max(s, kop[(k + j + NA) % NA]); T[k] = (T[k] + s) / 2; } }; // wygładzenie z zapasem w górę
+    // wygładzenie: średnia po obwodzie (6 przejść, okno ±4) — gładki obrys bez schodków; potem zapas w górę = największy
+    // niedobór względem pomiaru (opaska nigdy nie wchodzi w koszulkę), ograniczony do 2 mm
+    const pom = T.slice(); for (let it = 0; it < 6; it++) { const kop = T.slice(); for (let k = 0; k < NA; k++) { let s = 0; for (let j = -4; j <= 4; j++) s += kop[(k + j + NA) % NA]; T[k] = s / 9; } }
+    let nd = 0; for (let k = 0; k < NA; k++) nd = Math.max(nd, pom[k] - T[k]); nd = Math.min(nd, 0.002); for (let k = 0; k < NA; k++) T[k] += nd; };
   if (R[0].every((v) => v <= 0)) R[0] = R[1].slice(); if (R[1].every((v) => v <= 0)) R[1] = R[0].slice(); uzupelnij(R[0]); uzupelnij(R[1]);
   for (let k = 0; k < NA; k++) if (wz[k] < 0) { let j = 1; while (wz[(k + j) % NA] < 0 && wz[(k - j + NA) % NA] < 0 && j < NA) j++; wz[k] = wz[(k + j) % NA] >= 0 ? wz[(k + j) % NA] : wz[(k - j + NA) % NA]; }
   const pos: number[] = [], nor: number[] = [], si: number[] = [], sw: number[] = [], uv: number[] = [];
@@ -705,6 +708,8 @@ export function opaskaKapitana3D(rig: Rig, o0: OpaskaKapitana3D | null, lekka: b
   const m = lekka ? new THREE.MeshLambertMaterial({ color: tex ? "#ffffff" : o.kolor, map: tex, side: THREE.DoubleSide }) : new THREE.MeshPhysicalMaterial({ color: tex ? "#ffffff" : o.kolor, map: tex, roughness: 0.78, metalness: 0, side: THREE.DoubleSide,
     bumpMap: bump, bumpScale: 1.6, sheen: 0.85, sheenRoughness: 0.45, sheenColor: new THREE.Color(o.kolor).lerp(new THREE.Color("#ffffff"), 0.4) }); // „ultra”: dzianina (wypukłości oczek, haft, rzep) i żywy połysk włókna
   m.name = "opaskaKapitana2115";
+  // styk ramienia z tułowiem (poza spoczynkowa): opaska rysowana o włos przed koszulką — brzeg bez postrzępionej linii przecięcia
+  m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -6;
   skorowany(rig, "Koszulka", g, m, "opaskaKapitana2115");
 }
 
