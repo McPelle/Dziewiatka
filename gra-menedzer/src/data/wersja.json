@@ -1,11 +1,18 @@
 {
-  "numer": "2.1.12",
+  "numer": "2.1.13",
   "data": "20.12.2026",
   "wydana": true,
   "coNowego": [
     "Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, z widoczną grubością i zaokrąglonymi brzegami, w jednym kolorze z haftowanym „C” i rzepem z tyłu. Kolor zawsze odcina się od koszulki (biały strój — nigdy biała opaska). Gdy kapitan schodzi z boiska, opaskę przejmuje następny kapitan — w meczu, w podglądzie stroju 360°, na karcie zawodnika i na zdjęciu drużyny."
   ],
   "historia": [
+    {
+      "numer": "2.1.13",
+      "data": "20.12.2026",
+      "coNowego": [
+        "Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, z widoczną grubością i zaokrąglonymi brzegami, w jednym kolorze z haftowanym „C” i rzepem z tyłu. Kolor zawsze odcina się od koszulki (biały strój — nigdy biała opaska). Gdy kapitan schodzi z boiska, opaskę przejmuje następny kapitan — w meczu, w podglądzie stroju 360°, na karcie zawodnika i na zdjęciu drużyny."
+      ]
+    },
     {
       "numer": "2.1.12",
       "data": "20.12.2026",
