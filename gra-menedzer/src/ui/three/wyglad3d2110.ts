@@ -567,27 +567,48 @@ export function brzegRekawa(geo: THREE.BufferGeometry, zn: 1 | -1, os: OsRamieni
 export const OPASKA_KAPITANA = { szer: 0.05, odBrzegu: 0.036 } as const;
 export interface OpaskaKapitana3D { kolor: string; napis: string; obwodka?: string; kolorNapisu?: string }
 const texKapitana = new Map<string, THREE.CanvasTexture>();
-/** Rysunek opaski: JEDEN kolor na całej opasce (bez lamówki i pasków na brzegach — życzenie gracza), delikatny splot tkaniny
- *  w tym samym kolorze i „C” na zewnątrz ramienia. */
+/** Szerokość płótna tekstur opaski (obwód) i wysokość (szerokość taśmy) — „ultra”: 2048×256 (splot widać z bliska). */
+const OPW = 2048, OPH = 256;
+/** Rysunek opaski: JEDEN kolor na całej opasce (bez lamówki i pasków na brzegach — życzenie gracza). „Ultra” (od 22.12 — opaska
+ *  jako część stroju): dzianina elastycznej taśmy ton w ton (prążek oczek + włókna), przeszycia brzegów ton w ton, „C” haftowane
+ *  (nici z połyskiem, cień haftu), zakładka z rzepem z tyłu. Kolory: z rozgrywek, z kontrastem do rękawu (opaskaNaRekaw). */
 function teksturaOpaskiKapitana(o: OpaskaKapitana3D): THREE.Texture | null {
   if (typeof document === "undefined") return null;
   const k = `${o.kolor}|${o.napis}|${o.kolorNapisu ?? ""}`; let t = texKapitana.get(k); if (t) return t;
-  const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const g = c.getContext("2d")!;
+  const c = document.createElement("canvas"); c.width = OPW; c.height = OPH; const g = c.getContext("2d")!;
   const jas = (h: string) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255; };
-  g.fillStyle = o.kolor; g.fillRect(0, 0, 1024, 128);
-  // tkanina: delikatne prążki splotu (ten sam kolor, ledwo widoczne)
-  g.globalAlpha = 0.05; g.fillStyle = jas(o.kolor) > 0.5 ? "#000" : "#fff"; for (let x = 0; x < 1024; x += 4) g.fillRect(x, 0, 1, 128); g.globalAlpha = 1;
-  // brzegi zaokrąglone (ten sam kolor, lekki cień na zawinięciu) — opaska wygląda na tkaninę, nie na pasek farby
-  for (const [y0, y1] of [[0, 14], [128, 114]] as const) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "rgba(0,0,0,0.28)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, Math.min(y0, y1), 1024, 14); }
-  // zakładka z rzepem z tyłu ramienia (ten sam kolor): cień pod krawędzią zakładki
-  { const x0 = 560, gr = g.createLinearGradient(x0, 0, x0 + 18, 0); gr.addColorStop(0, "rgba(0,0,0,0.35)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x0, 0, 18, 128); }
-  // rzep (jak w pierwszej wersji, życzenie gracza): ciemniejsza łata na zakładce z przeszyciem dookoła
-  const ciemna = jas(o.kolor) < 0.25; // na ciemnej opasce rzep jaśniejszy (włochata faktura łapie światło)
-  g.fillStyle = ciemna ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.22)"; g.fillRect(476, 8, 84, 112); g.strokeStyle = ciemna ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.42)"; g.lineWidth = 2; g.setLineDash([6, 5]); g.strokeRect(482, 14, 72, 100); g.setLineDash([]);
-  // „C” — zewnątrz ramienia (u = 0) i z przodu (u ≈ 0,16), bez lustra
-  if (o.napis) { g.fillStyle = o.kolorNapisu ?? (jas(o.kolor) > 0.6 ? "#111111" : "#ffffff"); g.font = "900 86px 'Arial Black', Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-    for (const u of [0.17, 1.17]) { g.save(); g.translate(u * 1024, 64); g.scale(1, -1); g.fillText(o.napis, 0, 0); g.restore(); } }
-  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; texKapitana.set(k, t); return t;
+  const J = jas(o.kolor), cien = J > 0.5 ? "0,0,0" : "0,0,0", swiatlo = "255,255,255";
+  g.fillStyle = o.kolor; g.fillRect(0, 0, OPW, OPH);
+  // dzianina: rzędy oczek (prążek poprzeczny ton w ton) + pojedyncze włókna — ziarno stałe, ten sam wzór na każdej opasce
+  let z = 1234567; const los = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  for (let y = 0; y < OPH; y += 4) for (let x = (y / 4) % 2 ? 0 : 3; x < OPW; x += 6) { g.fillStyle = `rgba(${swiatlo},${0.035 + los() * 0.03})`; g.fillRect(x, y, 4, 2); g.fillStyle = `rgba(${cien},${0.05 + los() * 0.03})`; g.fillRect(x, y + 2, 4, 1); }
+  for (let i = 0; i < 2600; i++) { const x = los() * OPW, y = los() * OPH; g.fillStyle = `rgba(${los() > 0.5 ? swiatlo : cien},${0.04 + los() * 0.05})`; g.fillRect(x, y, 1 + los() * 5, 1); }
+  // brzegi zawinięte (ten sam kolor, miękki cień w zagięciu — tkanina, nie pasek farby)
+  for (const [y0, y1] of [[0, 26], [OPH, OPH - 26]] as const) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "rgba(0,0,0,0.30)"); gr.addColorStop(0.45, "rgba(0,0,0,0.08)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, Math.min(y0, y1), OPW, 26); }
+  // przeszycia brzegów ton w ton (ściegi z cieniem — bez kontrastowej lamówki)
+  for (const y of [17, OPH - 18]) for (let x = 0; x < OPW; x += 14) { g.fillStyle = `rgba(${cien},0.22)`; g.fillRect(x, y + 1, 9, 2); g.fillStyle = `rgba(${swiatlo},0.10)`; g.fillRect(x, y, 9, 1); }
+  // zakładka z rzepem z tyłu ramienia: cień pod krawędzią zakładki
+  { const x0 = 1120, gr = g.createLinearGradient(x0, 0, x0 + 36, 0); gr.addColorStop(0, "rgba(0,0,0,0.38)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x0, 0, 36, OPH); }
+  // rzep (życzenie gracza): łata na zakładce z przeszyciem dookoła; włochata faktura (pętelki) — na ciemnej opasce jaśniejsza
+  const ciemna = J < 0.25;
+  g.fillStyle = ciemna ? "rgba(255,255,255,0.13)" : "rgba(0,0,0,0.20)"; g.fillRect(952, 16, 168, 224);
+  for (let i = 0; i < 1400; i++) { g.fillStyle = ciemna ? `rgba(255,255,255,${0.05 + los() * 0.1})` : `rgba(0,0,0,${0.05 + los() * 0.12})`; g.fillRect(952 + los() * 166, 16 + los() * 222, 2, 2); }
+  g.strokeStyle = ciemna ? "rgba(255,255,255,0.42)" : "rgba(0,0,0,0.45)"; g.lineWidth = 3; g.setLineDash([11, 8]); g.strokeRect(964, 28, 144, 200); g.setLineDash([]);
+  // „C” haftowane — zewnątrz ramienia (u = 0) i z przodu (u ≈ 0,17), bez lustra: cień haftu, nici ukośne z połyskiem
+  if (o.napis) {
+    const kn = o.kolorNapisu ?? (J > 0.6 ? "#111111" : "#ffffff");
+    g.font = "900 172px 'Arial Black', Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    for (const u of [0.17, 1.17]) {
+      g.save(); g.translate(u * OPW, OPH / 2); g.scale(1, -1);
+      g.fillStyle = "rgba(0,0,0,0.30)"; g.fillText(o.napis, 3, 4); // cień haftu na taśmie
+      g.fillStyle = kn; g.fillText(o.napis, 0, 0);
+      g.globalCompositeOperation = "source-atop"; // nici: ukośne prążki z połyskiem tylko na literze
+      for (let d = -220; d < 220; d += 5) { g.fillStyle = `rgba(${jas(kn) > 0.5 ? "0,0,0,0.10" : "255,255,255,0.12"})`; g.fillRect(d, -110, 2, 220); }
+      g.restore();
+      g.save(); g.translate(u * OPW, OPH / 2); g.scale(1, -1); g.lineWidth = 2.5; g.strokeStyle = "rgba(0,0,0,0.22)"; g.strokeText(o.napis, 0, 0); g.restore(); // obrys haftu (ściegi brzegowe)
+    }
+  }
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; texKapitana.set(k, t); return t;
 }
 /** Grubość opaski kapitana nad rękawem (m) — cieńsza niż opaski na ochraniaczach, ale z widocznym brzegiem. */
 export const GRUBOSC_OPASKI_KAPITANA = 0.0025; // dociśnięta do rękawa (elastyczna taśma ściska koszulkę)
@@ -608,10 +629,17 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
       const a = ids[e], b = ids[(e + 1) % 3], na = tt(a), nb = tt(b);
       const naBrzegu = (x: number) => Math.abs(x - t0) < 1e-5 ? -1 : Math.abs(x - t1) < 1e-5 ? 1 : 0, ba = naBrzegu(na);
       if (!ba || ba !== naBrzegu(nb)) continue;
-      const nw = osA.clone().multiplyScalar(ba), pa = v3(P, a), pb = v3(P, b), ia = pa.clone().addScaledVector(v3(N, a), -(GRUBOSC_OPASKI_KAPITANA + 0.0015)), ib = pb.clone().addScaledVector(v3(N, b), -(GRUBOSC_OPASKI_KAPITANA + 0.0015));
-      const vb = ba > 0 ? 1 : 0;
-      push(a, pa, nw, us[e], vb); push(b, pb, nw, us[(e + 1) % 3], vb); push(b, ib, nw, us[(e + 1) % 3], vb);
-      push(a, pa, nw, us[e], vb); push(b, ib, nw, us[(e + 1) % 3], vb); push(a, ia, nw, us[e], vb);
+      // „ultra”: brzeg zaokrąglony (zawinięta taśma) — dwa pasy: wierzch → wybrzuszenie w połowie grubości → w głąb rękawa;
+      // normalne przechodzą płynnie od wierzchu do osi ramienia (miękkie światło na brzegu zamiast ostrej krawędzi)
+      const pa = v3(P, a), pb = v3(P, b), na2 = v3(N, a), nb2 = v3(N, b), G = GRUBOSC_OPASKI_KAPITANA, osB = osA.clone().multiplyScalar(ba);
+      const ma = pa.clone().addScaledVector(na2, -G * 0.5).addScaledVector(osB, G * 0.35), mb = pb.clone().addScaledVector(nb2, -G * 0.5).addScaledVector(osB, G * 0.35);
+      const ia = pa.clone().addScaledVector(na2, -(G + 0.0015)), ib = pb.clone().addScaledVector(nb2, -(G + 0.0015));
+      const nPa = na2.clone().lerp(osB, 0.5).normalize(), nPb = nb2.clone().lerp(osB, 0.5).normalize(), nMa = na2.clone().lerp(osB, 0.85).normalize(), nMb = nb2.clone().lerp(osB, 0.85).normalize();
+      const vb = ba > 0 ? 1 : 0, ue = us[e], uf = us[(e + 1) % 3];
+      push(a, pa, nPa, ue, vb); push(b, pb, nPb, uf, vb); push(b, mb, nMb, uf, vb);
+      push(a, pa, nPa, ue, vb); push(b, mb, nMb, uf, vb); push(a, ma, nMa, ue, vb);
+      push(a, ma, nMa, ue, vb); push(b, mb, nMb, uf, vb); push(b, ib, osB, uf, vb);
+      push(a, ma, nMa, ue, vb); push(b, ib, osB, uf, vb); push(a, ia, osB, ue, vb);
     }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
@@ -623,15 +651,21 @@ export function opaskaKlubowa(kit: { baza: string; dodatek?: string }): OpaskaKa
   const d = kit.dodatek?.toLowerCase(); return { kolor: d && d !== "#ffffff" ? kit.dodatek! : "#ffd200", napis: "C" };
 }
 let bumpOpaski: THREE.CanvasTexture | null = null;
-/** Wypukłości tkaniny opaski (wspólne): ukośny splot elastycznej taśmy, zaokrąglone brzegi, schodek zakładki z rzepem. */
+/** Wypukłości tkaniny opaski (wspólne, „ultra” 2048×256): oczka dzianiny, zawinięte brzegi, ściegi przeszyć, wypukły haft „C”,
+ *  pętelki rzepu i schodek zakładki. */
 function wypuklosciOpaski(): THREE.Texture | null {
   if (bumpOpaski || typeof document === "undefined") return bumpOpaski;
-  const c = document.createElement("canvas"); c.width = 1024; c.height = 128; const g = c.getContext("2d")!;
-  g.fillStyle = "#808080"; g.fillRect(0, 0, 1024, 128);
-  for (let y = 0; y < 128; y += 3) for (let x = (y / 3) % 2 ? 0 : 3; x < 1024; x += 6) { g.fillStyle = "#9a9a9a"; g.fillRect(x, y, 3, 2); } // splot
-  for (const [y0, y1] of [[0, 12], [128, 116]] as const) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "#303030"); gr.addColorStop(1, "rgba(128,128,128,0)"); g.fillStyle = gr; g.fillRect(0, Math.min(y0, y1), 1024, 12); }
-  g.fillStyle = "#b0b0b0"; g.fillRect(480, 0, 80, 128); g.fillStyle = "#404040"; g.fillRect(558, 0, 4, 128); // zakładka z rzepem (wyżej) i jej krawędź
-  bumpOpaski = new THREE.CanvasTexture(c); bumpOpaski.wrapS = THREE.RepeatWrapping; bumpOpaski.anisotropy = 8; return bumpOpaski;
+  const c = document.createElement("canvas"); c.width = OPW; c.height = OPH; const g = c.getContext("2d")!;
+  g.fillStyle = "#808080"; g.fillRect(0, 0, OPW, OPH);
+  for (let y = 0; y < OPH; y += 4) for (let x = (y / 4) % 2 ? 0 : 3; x < OPW; x += 6) { g.fillStyle = "#a2a2a2"; g.fillRect(x, y, 4, 2); g.fillStyle = "#6a6a6a"; g.fillRect(x, y + 2, 4, 1); } // oczka
+  for (const [y0, y1] of [[0, 24], [OPH, OPH - 24]] as const) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, "#2a2a2a"); gr.addColorStop(1, "rgba(128,128,128,0)"); g.fillStyle = gr; g.fillRect(0, Math.min(y0, y1), OPW, 24); } // zawinięcie
+  for (const y of [17, OPH - 18]) for (let x = 0; x < OPW; x += 14) { g.fillStyle = "#505050"; g.fillRect(x, y, 9, 3); } // ściegi wciągają taśmę
+  g.fillStyle = "#b4b4b4"; g.fillRect(952, 0, 168, OPH); g.fillStyle = "#383838"; g.fillRect(1116, 0, 8, OPH); // zakładka (wyżej) i jej krawędź
+  let z = 7654321; const los = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  for (let i = 0; i < 1600; i++) { g.fillStyle = los() > 0.5 ? "#d0d0d0" : "#909090"; g.fillRect(952 + los() * 166, 16 + los() * 222, 2, 2); } // pętelki rzepu
+  g.font = "900 172px 'Arial Black', Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  for (const u of [0.17, 1.17]) { g.save(); g.translate(u * OPW, OPH / 2); g.scale(1, -1); g.fillStyle = "#3a3a3a"; g.fillText("C", 2, 2); g.fillStyle = "#dcdcdc"; g.fillText("C", 0, 0); g.restore(); } // haft wypukły
+  bumpOpaski = new THREE.CanvasTexture(c); bumpOpaski.wrapS = THREE.RepeatWrapping; bumpOpaski.anisotropy = 16; return bumpOpaski;
 }
 const geoKapitana = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 /** Opaska kapitana 3D na LEWYM ramieniu (+x): pierścień na rękawie koszulki (grubość, zaokrąglone brzegi), skórowany jak koszulka. */
@@ -651,8 +685,8 @@ export function opaskaKapitana3D(rig: Rig, o0: OpaskaKapitana3D | null, lekka: b
   let g = geoKapitana.get(zr);
   if (!g) g = geometriaOpaskiKapitana(zr, t0, t1, os), geoKapitana.set(zr, g);
   const tex = teksturaOpaskiKapitana(o), bump = lekka ? null : wypuklosciOpaski();
-  const m = lekka ? new THREE.MeshLambertMaterial({ color: tex ? "#ffffff" : o.kolor, map: tex, side: THREE.DoubleSide }) : new THREE.MeshPhysicalMaterial({ color: tex ? "#ffffff" : o.kolor, map: tex, roughness: 0.82, metalness: 0, side: THREE.DoubleSide,
-    bumpMap: bump, bumpScale: 1.2, sheen: 0.7, sheenRoughness: 0.55, sheenColor: new THREE.Color(o.kolor).lerp(new THREE.Color("#ffffff"), 0.35) }); // tkanina: splot (wypukłości) i miękki połysk włókna
+  const m = lekka ? new THREE.MeshLambertMaterial({ color: tex ? "#ffffff" : o.kolor, map: tex, side: THREE.DoubleSide }) : new THREE.MeshPhysicalMaterial({ color: tex ? "#ffffff" : o.kolor, map: tex, roughness: 0.78, metalness: 0, side: THREE.DoubleSide,
+    bumpMap: bump, bumpScale: 1.6, sheen: 0.85, sheenRoughness: 0.45, sheenColor: new THREE.Color(o.kolor).lerp(new THREE.Color("#ffffff"), 0.4) }); // „ultra”: dzianina (wypukłości oczek, haft, rzep) i żywy połysk włókna
   m.name = "opaskaKapitana2115";
   skorowany(rig, "Koszulka", g, m, "opaskaKapitana2115");
 }
