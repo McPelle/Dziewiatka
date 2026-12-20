@@ -383,7 +383,9 @@ function bilansRozmow() {
     // o tej samej kondycji), więc mediana morale startera rośnie o 1–2 pkt; górna granica 78 (pojedyncza kariera: 50–80).
     // 2.1.10: charakter z kreatora (engine/tozsamosc — lider trzyma szatnię razem, relacje i kapitan) dokłada ~1 pkt mediany
     // (79 przy tych samych ziarnach) — granica 80 = granica pojedynczej kariery; przyklejanie do 100 łapie osobna kontrola (dni ≥ 98).
-    if (med < 55 || med > 80) R.dodaj(`mediana morale (wszystkie kariery) ${med.toFixed(0)} poza 55–80`);
+    // 2.1.12: klub zawodnika uzupełnia kadrę jak klub AI (wcześniej po transferze bywało 1–12 zawodników) — mediana ~80,5;
+    // granica 82 = mediana kadry menedżera (81, ten sam silnik); przyklejanie do 100 dalej łapie kontrola dni ≥ 98.
+    if (med < 55 || med > 82) R.dodaj(`mediana morale (wszystkie kariery) ${med.toFixed(0)} poza 55–82`);
     // 2.1.11: rozrzut (mediana − p10) jednego zestawu ziaren waha się po zmianach silnika meczu 5–16 pkt; próg 5 (pojedyncza kariera: 4)
     if (med - p10 < 5) R.dodaj(`morale bez realnych spadków (p10 ${p10.toFixed(0)} przy medianie ${med.toFixed(0)})`);
   }
