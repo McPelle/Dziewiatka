@@ -100,7 +100,8 @@ export function dobierzZUe(s: StanGry, k: Klub): number {
 
 /** Tygodniowa kontrola kadry klubu AI (hak: sezon.ts → tydzien): minimum, bramkarze, młodzieżowcy. */
 export function kadraTygodniaAI(s: StanGry, k: Klub, uzupelnij: (s: StanGry, k: Klub) => void): void {
-  if (k.id === s.mojKlub || (k.rezerwaDla && k.rezerwaDla === s.mojKlub)) return; // zespoły gracza — decyzje gracza
+  // zespoły gracza — decyzje gracza; 2.1.12: w karierze zawodnika klub zawodnika prowadzi trener AI — kadra jak w każdym klubie AI
+  if (!s.karieraZawodnika && (k.id === s.mojKlub || (k.rezerwaDla && k.rezerwaDla === s.mojKlub))) return;
   // Ekstraklasa: lista A bywa pełna — wolny bramkarz spoza listy byłby od razu skreślany (porządki kadr) i znów podpisywany;
   // brakującego bramkarza daje więc akademia (młodzieżowiec z polskim obywatelstwem idzie na listę B)
   if (!k.rezerwaDla && przepisyKadry(s, k.poziom).listaA && bramkarze(s, k) < 2) wychowanekDoKadry(s, k);

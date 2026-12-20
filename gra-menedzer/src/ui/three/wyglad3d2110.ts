@@ -649,10 +649,10 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
   // (płynnie: obwiednia materiału wygładzona po obwodzie — bez wybrzuszeń na fałdkach; dół opaski bierze też wyższy poziom)
   for (const poz of [0, 1]) { let E = Rk[poz].map((v, k) => Math.max(v, poz ? 0 : Rk[1][k])); const ma = E.some((v) => v > 0); if (!ma) continue; uzupelnij(E);
     for (let it = 0; it < 4; it++) { const kop = E.slice(); for (let k = 0; k < NA; k++) { let s = 0; for (let j = -6; j <= 6; j++) s += kop[(k + j + NA) % NA]; E[k] = s / 13; } }
-    for (let k = 0; k < NA; k++) R[poz][k] = Math.max(R[poz][k], E[k] + 0.0008); }
+    for (let k = 0; k < NA; k++) R[poz][k] = Math.max(R[poz][k], E[k] - G + 0.0014); } // E zawiera grubość: spód opaski na materiale (dotyka), wierzch = grubość taśmy
   for (let k = 0; k < NA; k++) if (wz[k] < 0) { let j = 1; while (wz[(k + j) % NA] < 0 && wz[(k - j + NA) % NA] < 0 && j < NA) j++; wz[k] = wz[(k + j) % NA] >= 0 ? wz[(k + j) % NA] : wz[(k - j + NA) % NA]; }
   const pos: number[] = [], nor: number[] = [], si: number[] = [], sw: number[] = [], uv: number[] = [];
-  const punkt = (k: number, tt: number, dr: number, dA: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI, f = (tt - t0) / (t1 - t0), r = R[0][k % NA] * (1 - f) + R[1][k % NA] * f - 0.0012 + dr; // elastyczna taśma ściska koszulkę: wierzch tuż nad materiałem (−1,2 mm względem powłoki z grubością)
+  const punkt = (k: number, tt: number, dr: number, dA: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI, f = (tt - t0) / (t1 - t0), r = R[0][k % NA] * (1 - f) + R[1][k % NA] * f - 0.0011 + dr; // elastyczna taśma ściska koszulkę: wierzch tuż nad materiałem (−1,2 mm względem powłoki z grubością)
     return os.O.clone().addScaledVector(os.A, tt + dA).addScaledVector(os.X1, c1 + r * Math.cos(a)).addScaledVector(os.X2, c2 + r * Math.sin(a)); };
   const promien = (k: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI; return os.X1.clone().multiplyScalar(Math.cos(a)).addScaledVector(os.X2, Math.sin(a)).normalize(); };
   // wagi kości: JEDNE dla całej opaski (średnia z powłoki) — taśma porusza się z ramieniem jak całość, brzegi zostają proste
@@ -665,7 +665,7 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
     // wierzch: regularna siatka NL rzędów (proste brzegi na t0 i t1)
     for (let l = 0; l < NL; l++) { const ta = t0 + ((t1 - t0) * l) / NL, tb = t0 + ((t1 - t0) * (l + 1)) / NL, va = l / NL, vb = (l + 1) / NL;
       quad([k, punkt(k, ta, 0, 0), n1, va], [k2, punkt(k2, ta, 0, 0), n2, va], [k2, punkt(k2, tb, 0, 0), n2, vb], [k, punkt(k, tb, 0, 0), n1, vb]); }
-    // brzegi zaokrąglone: wierzch → wybrzuszenie (pół grubości, lekko na zewnątrz osi) → w głąb rękawa
+    // ścianki brzegów, zaokrąglone: wierzch → wybrzuszenie (pół grubości, lekko na zewnątrz osi) → w głąb rękawa
     for (const [tt, zn, v] of [[t0, -1, 0], [t1, 1, 1]] as const) {
       const osB = os.A.clone().multiplyScalar(zn), m1 = n1.clone().lerp(osB, 0.85).normalize(), m2 = n2.clone().lerp(osB, 0.85).normalize(), p1 = n1.clone().lerp(osB, 0.5).normalize(), p2 = n2.clone().lerp(osB, 0.5).normalize();
       const A0 = punkt(k, tt, 0, 0), B0 = punkt(k2, tt, 0, 0), A1 = punkt(k, tt, -G * 0.5, zn * G * 0.35), B1 = punkt(k2, tt, -G * 0.5, zn * G * 0.35), A2 = punkt(k, tt, -(G + 0.0015), 0), B2 = punkt(k2, tt, -(G + 0.0015), 0);
