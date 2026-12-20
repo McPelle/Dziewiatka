@@ -647,8 +647,11 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
   if (R[0].every((v) => v <= 0)) R[0] = R[1].slice(); if (R[1].every((v) => v <= 0)) R[1] = R[0].slice(); uzupelnij(R[0]); uzupelnij(R[1]);
   // nigdy pod materiałem: w każdym kierunku wierzch opaski ≥ najwyższy punkt koszulki pod nią (+1,2 mm odejmowane w punkt() wraca)
   // (płynnie: obwiednia materiału wygładzona po obwodzie — bez wybrzuszeń na fałdkach; dół opaski bierze też wyższy poziom)
-  for (const poz of [0, 1]) { let E = Rk[poz].map((v, k) => Math.max(v, poz ? 0 : Rk[1][k])); const ma = E.some((v) => v > 0); if (!ma) continue; uzupelnij(E);
+  for (const poz of [0, 1]) { let E = Rk[poz].map((v, k) => Math.max(v, poz ? 0 : Rk[1][k])); const ma = E.some((v) => v > 0); if (!ma) continue; const surowe = E.slice(); uzupelnij(E); for (let k = 0; k < NA; k++) if (surowe[k] <= 0) surowe[k] = E[k];
     for (let it = 0; it < 4; it++) { const kop = E.slice(); for (let k = 0; k < NA; k++) { let s = 0; for (let j = -6; j <= 6; j++) s += kop[(k + j + NA) % NA]; E[k] = s / 13; } }
+    // wąskie wypukłości (szew rękawa) wygładzanie ścina — lokalne, płynne podniesienie (dzwon ±10 kierunków), żeby szew nie przebijał taśmy
+    const pod = new Array<number>(NA).fill(0); for (let k = 0; k < NA; k++) { const nd = surowe[k] - E[k]; if (nd <= 0) continue; for (let j = -10; j <= 10; j++) { const w = 0.5 + 0.5 * Math.cos((Math.PI * j) / 11); const q = (k + j + NA) % NA; pod[q] = Math.max(pod[q], nd * w); } }
+    for (let k = 0; k < NA; k++) E[k] += pod[k] * 1.4 + (poz ? 0 : 0.0005); // zapas na ugięcie skórowanej koszulki (dolny brzeg)
     for (let k = 0; k < NA; k++) R[poz][k] = Math.max(R[poz][k], E[k] - G + 0.0014); } // E zawiera grubość: spód opaski na materiale (dotyka), wierzch = grubość taśmy
   for (let k = 0; k < NA; k++) if (wz[k] < 0) { let j = 1; while (wz[(k + j) % NA] < 0 && wz[(k - j + NA) % NA] < 0 && j < NA) j++; wz[k] = wz[(k + j) % NA] >= 0 ? wz[(k + j) % NA] : wz[(k - j + NA) % NA]; }
   const pos: number[] = [], nor: number[] = [], si: number[] = [], sw: number[] = [], uv: number[] = [];
@@ -721,7 +724,7 @@ export function opaskaKapitana3D(rig: Rig, o0: OpaskaKapitana3D | null, lekka: b
     bumpMap: bump, bumpScale: 1.6, sheen: 0.85, sheenRoughness: 0.45, sheenColor: new THREE.Color(o.kolor).lerp(new THREE.Color("#ffffff"), 0.4) }); // „ultra”: dzianina (wypukłości oczek, haft, rzep) i żywy połysk włókna
   m.name = "opaskaKapitana2115";
   // styk ramienia z tułowiem (poza spoczynkowa): opaska rysowana o włos przed koszulką — brzeg bez postrzępionej linii przecięcia
-  m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -6;
+  m.polygonOffset = true; m.polygonOffsetFactor = -6; m.polygonOffsetUnits = -28;
   skorowany(rig, "Koszulka", g, m, "opaskaKapitana2115");
 }
 
