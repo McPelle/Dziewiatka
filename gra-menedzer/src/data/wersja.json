@@ -1,11 +1,18 @@
 {
-  "numer": "2.1.15",
+  "numer": "2.1.16",
   "data": "20.12.2026",
   "wydana": true,
   "coNowego": [
     "Hala i plaża: czerwona kartka ma teraz wpływ na wynik — drużyna gra 2 minuty w osłabieniu (przepisy FIFA): w futsalu do 2 minut albo do straconego gola, na plaży zastępca wchodzi po 2 minutach. Tak samo w karierze menedżera i zawodnika."
   ],
   "historia": [
+    {
+      "numer": "2.1.16",
+      "data": "20.12.2026",
+      "coNowego": [
+        "Hala i plaża: czerwona kartka ma teraz wpływ na wynik — drużyna gra 2 minuty w osłabieniu (przepisy FIFA): w futsalu do 2 minut albo do straconego gola, na plaży zastępca wchodzi po 2 minutach. Tak samo w karierze menedżera i zawodnika."
+      ]
+    },
     {
       "numer": "2.1.15",
       "data": "20.12.2026",
