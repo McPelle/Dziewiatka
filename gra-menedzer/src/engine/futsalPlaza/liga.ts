@@ -46,6 +46,9 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
 /** Czerwona kartka drużyny w meczu (2.1.16, model): szansa na mecz, minuty osłabienia z przepisów FIFA, długość meczu (futsal 2×20, plaża 3×12), mnożnik tempa goli w przewadze. */
 export const CZERWONA_FP = { szansa: 0.06, minuty: 2, dlugosc: { futsal: 40, plaza: 36 } as Record<string, number>, przewaga: 2.5 };
 
+/** Futsal (2.1.17, model): faule drużyny na połowę, limit bez kary (5 — od 6. rzut z 10 m, przepisy FIFA), skuteczność rzutu z 10 m, przekroczenia 4 sekund na mecz i szansa gola z rzutu pośredniego. */
+export const FAULE_FP = { srednioNaPolowe: 3.2, limitBezKary: 5, skutecznosc10m: 0.5, czterySekundy: 0.3, golZPosredniego: 0.08 };
+
 /** Symulacja meczu: gole ~ Poisson; futsal ok. 6 goli na mecz, plaża ok. 8 (model). */
 export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: number, bonusA = 0, bonusB = 0): MeczFP {
   const r = losFP(s, "mecz", L.key, kol, a, b);
@@ -61,7 +64,20 @@ export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: nu
     let ex = poisson(lamPP); if (L.dysc === "futsal") ex = Math.min(1, ex); // futsal: stracony gol kończy osłabienie
     if (i === 0) gb += ex; else ga += ex;
   }
-  const cz = czerw[0] || czerw[1] ? { czerw } : {};
+  // 2.1.17 (futsal, przepisy FIFA): faule akumulowane — od 6. faulu drużyny w połowie rywal wykonuje rzut z drugiego punktu karnego (10 m);
+  // przekroczenie 4 sekund przy wznowieniu = rzut wolny pośredni dla rywala. Osobny los, podstawowe wyniki bez zmian (model).
+  const akum: [number, number] = [0, 0];
+  if (L.dysc === "futsal") {
+    const rf = losFP(s, "faule", L.key, kol, a, b);
+    for (const [i, sil, ps] of [[0, sa, sb], [1, sb, sa]] as const) {
+      let szanse = 0;
+      for (let pol = 0; pol < 2; pol++) szanse += Math.max(0, poisson(FAULE_FP.srednioNaPolowe * Math.exp((ps - sil) / 90)) - FAULE_FP.limitBezKary);
+      let ex = 0; for (let k = 0; k < szanse; k++) if (rf.szansa(FAULE_FP.skutecznosc10m)) ex++;
+      const cztery = poisson(FAULE_FP.czterySekundy); for (let k = 0; k < cztery; k++) if (rf.szansa(FAULE_FP.golZPosredniego)) ex++;
+      akum[i] = szanse; if (i === 0) gb += ex; else ga += ex;
+    }
+  }
+  const cz = { ...(czerw[0] || czerw[1] ? { czerw } : {}), ...(akum[0] || akum[1] ? { z10m: akum } : {}) };
   // plaża: remis rozstrzyga dogrywka i rzuty karne — tu: gol w dogrywce/karnych dla lepszej drużyny
   if (L.dysc === "plaza" && ga === gb) return { a, b, ga: sa >= sb ? ga + 1 : ga, gb: sa >= sb ? gb : gb + 1, data: L.terminy[kol], ...cz };
   return { a, b, ga, gb, data: L.terminy[kol], ...cz };
