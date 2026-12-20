@@ -31,6 +31,10 @@ const G: Gramatyka = {
   powolanie: ["[Telefon od selekcjonera|Mail z federacji|Powołanie!] — {imie} [w kadrze: {kadra}|dostaje powołanie: {kadra}]. [Zgrupowanie i mecz z rywalem: {rywal}|Rywal: {rywal}]. [Klub gratuluje|W szatni klubu 11-osobowego niedowierzanie i brawa]."],
   kadra_mecz: ["{kadra} — {rywal} {wynik}. {imie}: [{gole_t}|zagrał {minuty} min, {gole_t}]."],
   koniec: ["[Koniec rozgrywek|Sezon zamknięty]: {druzyna} — {miejsce}. miejsce ({liga}). {imie}: {mecze_t}, {gole_t}[| — i masa nowych sztuczek w nogach]."],
+  nagroda: [
+    "[Gala na koniec sezonu|Wyróżnienie po sezonie|Podsumowanie rozgrywek] — {imie}: {nagroda} ({liga}, {wart}). [Statuetka trafia na półkę obok medali|Klub macierzysty gratuluje w mediach społecznościowych|W szatni klubu 11-osobowego oklaski].",
+    "{nagroda} dla {imie}! [{liga} — {wart}.|{wart} w rozgrywkach: {liga}.] [„Hala nauczyła mnie więcej, niż myślałem” — mówi po odebraniu nagrody|Trener drużyny mówi krótko: „zasłużył”|Lokalna gazeta daje to na pierwszą stronę działu sportowego].",
+  ],
   dolacza: ["{imie} [dołącza do drużyny {druzyna}|podpisuje deklarację gry w drużynie {druzyna}] ({liga}) — [pierwszy trening w {miasto}|zbiórka w hali w {miasto}|zgrupowanie w {miasto}]."],
 };
 function sl(x: Record<string, WartoscSlotu>): Record<string, WartoscSlotu> { return x; }

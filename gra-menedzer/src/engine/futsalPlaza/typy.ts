@@ -27,6 +27,7 @@ export interface OsobaFP {
   rating: Record<Dyscyplina, number>;     // ocena „halowa/plażowa” (0–100) — podstawa powołań
   turnieje: { d: number; nazwa: string; miejsce: number; dysc: Dyscyplina }[];
   zrobione?: string[];
+  nagrody?: { d: number; nazwa: string; dysc: Dyscyplina; sezon: string; liga: string; wart?: string }[]; // 2.1.15: nagrody indywidualne po sezonie
   aneks?: number;                         // 2.1.9: sezon ostatniej prośby o aneks (hala i plaża) — raz na sezon                    // terminy już obsłużone (oferty, okna kadr) — dni gry potrafią przeskakiwać
 }
 export interface MeczFP { a: number; b: number; ga: number; gb: number; data: string; d?: number; strzelcy?: string[] }

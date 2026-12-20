@@ -31,6 +31,11 @@ w szkoleniu piłkarzy). Plaża: równowaga, skoczność, siła, wytrzymałość,
 w piasku). Limit przyrostu w sezonie, nawyki po 10–40 meczach, zmęczenie (Impellizzeri 2008), ryzyko urazu wyższe
 przy meczu 11-osobowym dzień później.
 
+## Nagrody indywidualne (2.1.15, model gry)
+Po zakończonych rozgrywkach (≥ 50% meczów): król strzelców, najlepszy zawodnik rozgrywek (śr. ocena ≥ 8,0 i ≥ 3 razy zawodnik
+meczu), drużyna sezonu (≥ 7,3) albo najlepszy zawodnik drużyny (≥ 7,0). Statystyki rywali nie są śledzone — najlepszy strzelec
+reszty ligi = gole ligi / drużyny × 35–55% (model). Gablota w zakładce „Historia”, wpis w raporcie dnia.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

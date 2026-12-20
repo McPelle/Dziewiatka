@@ -12,6 +12,7 @@ import { prefHalaPlaza } from "../kontrakty/zapisy";
 import { poMeczuRozwoj } from "./rozwoj";
 import { kadryFPDnia } from "./kadry";
 import { tekstFP } from "./rozmowy";
+import { nagrodySezonuFP } from "./nagrody";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
 export interface FlagiDniaFP { mecz11?: boolean; mecz11Jutro?: boolean }
@@ -162,8 +163,15 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
         const miejsce = tab.findIndex((w) => w.i === g.idx) + 1;
         L.final ??= { opis: L.dysc === "plaza" && L.kod === "pEkstra" ? "najlepsza ósemka gra w finale mistrzostw Polski" : "koniec rozgrywek", miejsca: tab.slice(0, 3).map((w) => w.nazwa) };
         logB(s, osobaB(s, g.z.id), 31, miejsce === 1 ? "🏆" : "📊", tekstFP(s, "koniec", `kon|${g.z.id}|${L.key}`, { imie: pelne(g.z), druzyna: g.u.druzyna, miejsce, liga: L.nazwa, mecze_t: odm(g.u.mecze, "mecz", "mecze", "meczów"), gole_t: odm(g.u.gole, "gol", "gole", "goli") }), miejsce <= 3 ? 3 : 2);
-        g.o.turnieje.unshift({ d: dzienB(s), nazwa: `${L.nazwa} ${L.dysc === "futsal" && rozgrywki(L.kod).format === "liga" ? `${L.sezon}/${String(L.sezon + 1).slice(2)}` : L.sezon}`, miejsce, dysc: L.dysc });
+        const sezonTxt = `${L.dysc === "futsal" && rozgrywki(L.kod).format === "liga" ? `${L.sezon}/${String(L.sezon + 1).slice(2)}` : L.sezon}`;
+        g.o.turnieje.unshift({ d: dzienB(s), nazwa: `${L.nazwa} ${sezonTxt}`, miejsce, dysc: L.dysc });
         if (g.o.turnieje.length > 20) g.o.turnieje.length = 20;
+        // 2.1.15: nagrody indywidualne po sezonie (te same w obu trybach)
+        const nag = nagrodySezonuFP(L, g.u, dzienB(s), sezonTxt, 0.35 + losFP(s, "krol", L.key).f() * 0.2);
+        if (nag.length) {
+          g.o.nagrody = [...nag, ...(g.o.nagrody ?? [])].slice(0, 30);
+          for (const x of nag) logB(s, osobaB(s, g.z.id), 31, "🏅", tekstFP(s, "nagroda", `nag|${g.z.id}|${L.key}|${x.nazwa}`, { imie: pelne(g.z), nagroda: x.nazwa, liga: `${L.nazwa} ${sezonTxt}`, wart: x.wart ?? "" }), 3);
+        }
         zakonczUdzial(s, g.z.id, L.dysc, miejsce);
       }
     }

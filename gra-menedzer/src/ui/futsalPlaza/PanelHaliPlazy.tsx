@@ -144,12 +144,16 @@ function Historia({ w, styl }: { w: WidokFP; styl?: object }) {
         { etykieta: "Asysty", wartosc: b.asysty }, { etykieta: "Zawodnik meczu", wartosc: b.mvp }, { etykieta: "Śr. ocena", wartosc: b.mecze ? PL(b.srOcena) : "—" }]} />
       <WierszDanych pierwszy etyk="Drużyny" wart={String(b.druzyny)} />
       <WierszDanych etyk="Kartki" wart={String(b.kartki)} />
+      <WierszDanych etyk="Nagrody" wart={b.nagrody ? String(b.nagrody) : "—"} />
       <WierszDanych etyk="Reprezentacja" wart={b.powolania ? `${b.powolania} powołań · ${b.wKadrze} meczów · ${b.goleKadra} goli` : "bez powołań"} />
     </Sekcja>) : null; };
   return (
     <>
       <Sekcja tytul={`Gablota${h.tytuly ? ` · tytuły: ${h.tytuly}` : ""}`} ikona="🏆" styl={styl}>
         {h.gablota.length ? h.gablota.map((g, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${g.znak} ${g.nazwa}`} wart={`${g.miejsce}. miejsce`} />) : <Text style={st.maly}>Jeszcze bez medali — miejsca 1–3 w lidze lub turnieju trafiają tutaj.</Text>}
+      </Sekcja>
+      <Sekcja tytul={`Nagrody indywidualne${h.nagrody.length ? ` · ${h.nagrody.length}` : ""}`} ikona="🏅" styl={styl}>
+        {h.nagrody.length ? h.nagrody.map((n, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${n.znak} ${n.nazwa}`} wart={`${n.opis}${n.wart ? ` · ${n.wart}` : ""}`} />) : <Text style={st.maly}>Król strzelców, najlepszy zawodnik rozgrywek i drużyna sezonu — przyznawane po zakończonych rozgrywkach (trzeba zagrać co najmniej połowę meczów).</Text>}
       </Sekcja>
       {liczby("futsal")}{liczby("plaza")}
       {!h.futsal.sezony && !h.plaza.sezony && !h.futsal.powolania && !h.plaza.powolania ? <PustyStan maly ikona="🏟" tytul="Jeszcze bez gry w hali i na plaży" podpowiedz="Oferty z drużyn futsalu i piłki plażowej znajdziesz w zakładkach Futsal i Plaża." /> : null}

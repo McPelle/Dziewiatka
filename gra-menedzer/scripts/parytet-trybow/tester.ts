@@ -2829,6 +2829,27 @@ async function sekcja2116HistoriaHaliPlazy() {
   ok(/PanelHaliPlazy/.test(czytaj("src/ui/smaczki/PanelZycia.tsx")) && /PanelHaliPlazy/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "ten sam panel w obu trybach kariery (1:1)");
 }
 
+async function sekcja2117NagrodyHaliPlazy() {
+  console.log("\n67. Łatka 2.1.15 — hala i plaża (tylko dodatek): nagrody indywidualne po sezonie — król strzelców, najlepszy zawodnik rozgrywek, drużyna sezonu");
+  const FP = await import("../../src/engine/futsalPlaza");
+  const mecze = (n: number, gole: number) => Array.from({ length: n }, () => [{ a: 0, b: 1, ga: gole, gb: 0, data: "x" }]);
+  const L: any = { key: "k", kod: "fEkstra", dysc: "futsal", nazwa: "Futsal Ekstraklasa", poziom: 1, sezon: 2026, druzyny: Array.from({ length: 10 }, (_, i) => ({ nazwa: `D${i}`, miasto: "M", sila: 50 })), terminy: [], terminarz: Array.from({ length: 18 }, () => [[0, 1]]), wyniki: mecze(18, 5) };
+  const u = (m: number, g: number, sr: number, mvp: number) => ({ dysc: "futsal", druzyna: "D9", ligaKey: "k", ligaNazwa: "Futsal Ekstraklasa", sezon: 2026, od: 0, mecze: m, gole: g, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: m * sr, opuszczone: 0, zwrot: 0, zarobek: 0, mvp }) as any;
+  const krol = FP.krolRywaliFP(L, 0.4); // 90 goli / 10 drużyn × 0,4 = 4 (model)
+  ok(krol === 4, `najlepszy strzelec reszty ligi (model): gole ligi / drużyny × udział lidera = ${krol}`);
+  ok(FP.nagrodySezonuFP(L, u(8, 30, 9, 8), 1, "2026/27", 0.4).length === 0, "mniej niż połowa meczów (8 z 18) — bez nagród");
+  const n1 = FP.nagrodySezonuFP(L, u(12, 6, 8.2, 4), 1, "2026/27", 0.4).map((x) => x.nazwa);
+  ok(n1.includes("Król strzelców") && n1.includes("Najlepszy zawodnik rozgrywek") && n1.includes("Drużyna sezonu"), `komplet nagród przy wybitnym sezonie: ${n1.join(", ")}`);
+  const n2 = FP.nagrodySezonuFP(L, u(12, 2, 7.1, 1), 1, "2026/27", 0.4).map((x) => x.nazwa);
+  ok(n2.length === 1 && /^Najlepszy zawodnik drużyny D9$/.test(n2[0]), `dobry sezon bez korony: ${n2.join(", ")}`);
+  ok(FP.nagrodySezonuFP(L, u(12, 1, 6.4, 0), 1, "2026/27", 0.4).length === 0, "przeciętny sezon — bez nagród");
+  const h = FP.historiaFP({ historia: [], turnieje: [], kadry: [], futsal: { udzial: undefined }, plaza: { udzial: undefined }, nagrody: [{ d: 1, nazwa: "Król strzelców", dysc: "futsal", sezon: "2026/27", liga: "Futsal Ekstraklasa", wart: "6 goli" }] } as any);
+  ok(h.nagrody.length === 1 && h.futsal.nagrody === 1 && h.plaza.nagrody === 0, "nagrody w gablocie Historii, liczone osobno dla futsalu i plaży");
+  const D = czytaj("src/engine/futsalPlaza/dzien.ts"), P = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx");
+  ok(/nagrodySezonuFP\(L, g\.u/.test(D) && /"nagroda"/.test(D), "nagrody przyznawane w jednym silniku dnia (oba tryby) + wpis w raporcie dnia");
+  ok(/Nagrody indywidualne/.test(P) && /PanelHaliPlazy/.test(czytaj("src/ui/smaczki/PanelZycia.tsx")) && /PanelHaliPlazy/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "sekcja Nagrody w tym samym panelu w obu trybach kariery (1:1)");
+}
+
 async function sekcja2114UmowaButow() {
   console.log("\n63. Łatka 2.1.14 — jedna osobista umowa na buty (skarpety antypoślizgowe, frotki, opaska na włosy w marce butów) i bandaże na rękach (bez marki, kolor termo)");
   const GK = await import("../../src/engine/generatorKorkow"); const AK = await import("../../src/engine/generatorKorkow/akcesoria"); const WO = await import("../../src/engine/wygladOsoby");
@@ -2939,7 +2960,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

@@ -738,6 +738,12 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.15 (20.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Hala i plaża: nagrody indywidualne po sezonie (król strzelców, najlepszy zawodnik rozgrywek, drużyna sezonu / najlepszy w drużynie); gablota Historii i raport dnia; oba tryby… | `parytet-trybow (67)` [łańcuch] |
+
 ## 2.1.14 (20.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

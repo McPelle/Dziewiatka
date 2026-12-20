@@ -1,0 +1,25 @@
+// Futsal i piłka plażowa — nagrody indywidualne po sezonie (2.1.15, tylko dodatek): król strzelców, najlepszy zawodnik
+// rozgrywek, drużyna sezonu, najlepszy zawodnik drużyny. Śledzimy tylko statystyki osób gry — rywale w wyścigu o koronę
+// to model (opisany w README): najlepszy strzelec reszty ligi = średnia goli drużyny × udział lidera (35–55%).
+import type { Dyscyplina, LigaFP, UdzialFP } from "./typy";
+
+export interface NagrodaFP { d: number; nazwa: string; dysc: Dyscyplina; sezon: string; liga: string; wart?: string }
+export const NAGRODY_PROGI = { udzialMeczow: 0.5, mvpLigi: { ocena: 8.0, mvp: 3 }, druzynaSezonu: 7.3, najlepszyWDruzynie: 7.0 };
+
+/** Najlepszy strzelec reszty ligi (model): gole ligi / liczba drużyn × udział lidera klasyfikacji. */
+export function krolRywaliFP(L: LigaFP, udzialLidera: number): number {
+  const gole = L.wyniki.reduce((a, k) => a + (k ?? []).reduce((b, m) => b + m.ga + m.gb, 0), 0);
+  return Math.max(1, Math.round(gole / Math.max(1, L.druzyny.length) * udzialLidera));
+}
+/** Nagrody osoby po zakończonych rozgrywkach (czysta funkcja — test parytetu). */
+export function nagrodySezonuFP(L: LigaFP, u: UdzialFP, d: number, sezon: string, udzialLidera: number): NagrodaFP[] {
+  const kolejek = L.terminarz.length; if (!kolejek || u.mecze < Math.ceil(kolejek * NAGRODY_PROGI.udzialMeczow)) return [];
+  const sr = u.oceny / Math.max(1, u.mecze); const out: NagrodaFP[] = [];
+  const n = (nazwa: string, wart?: string) => out.push({ d, nazwa, dysc: L.dysc, sezon, liga: L.nazwa, wart });
+  const krol = krolRywaliFP(L, udzialLidera);
+  if (u.gole >= krol && u.gole > 0) n("Król strzelców", `${u.gole} goli`);
+  if (sr >= NAGRODY_PROGI.mvpLigi.ocena && u.mvp >= NAGRODY_PROGI.mvpLigi.mvp) n("Najlepszy zawodnik rozgrywek", `śr. ocena ${sr.toFixed(2).replace(".", ",")}`);
+  if (sr >= NAGRODY_PROGI.druzynaSezonu) n("Drużyna sezonu", `śr. ocena ${sr.toFixed(2).replace(".", ",")}`);
+  else if (sr >= NAGRODY_PROGI.najlepszyWDruzynie) n(`Najlepszy zawodnik drużyny ${u.druzyna}`, `śr. ocena ${sr.toFixed(2).replace(".", ",")}`);
+  return out;
+}
