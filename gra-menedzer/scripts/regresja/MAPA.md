@@ -738,6 +738,12 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.16 (20.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Hala i plaża: czerwona kartka = 2 minuty gry w osłabieniu wpływa na wynik (futsal: do 2 min albo straconego gola; plaża: zastępca po 2 min); oba tryby… | `parytet-trybow (68)` [łańcuch] |
+
 ## 2.1.15 (20.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

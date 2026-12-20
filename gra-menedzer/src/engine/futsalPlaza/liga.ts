@@ -43,15 +43,28 @@ export function ligaFP(s: StanGry, kod: string, rok: number, woj: string | undef
   st.ligi[key] = L; return L;
 }
 
+/** Czerwona kartka drużyny w meczu (2.1.16, model): szansa na mecz, minuty osłabienia z przepisów FIFA, długość meczu (futsal 2×20, plaża 3×12), mnożnik tempa goli w przewadze. */
+export const CZERWONA_FP = { szansa: 0.06, minuty: 2, dlugosc: { futsal: 40, plaza: 36 } as Record<string, number>, przewaga: 2.5 };
+
 /** Symulacja meczu: gole ~ Poisson; futsal ok. 6 goli na mecz, plaża ok. 8 (model). */
 export function symulujMecz(s: StanGry, L: LigaFP, kol: number, a: number, b: number, bonusA = 0, bonusB = 0): MeczFP {
   const r = losFP(s, "mecz", L.key, kol, a, b);
   const sr = L.dysc === "futsal" ? 3 : 4; const sa = L.druzyny[a].sila + bonusA + 3, sb = L.druzyny[b].sila + bonusB;
   const poisson = (lam: number) => { let k = 0, p = 1; const e = Math.exp(-lam); do { k++; p *= r.f(); } while (p > e); return k - 1; };
-  const ga = poisson(sr * Math.exp((sa - sb) / 45)), gb = poisson(sr * Math.exp((sb - sa) / 45));
+  let ga = poisson(sr * Math.exp((sa - sb) / 45)), gb = poisson(sr * Math.exp((sb - sa) / 45));
+  // 2.1.16: czerwona kartka = 2 minuty gry w osłabieniu (przepisy FIFA: futsal — do 2 min albo do straconego gola; plaża — zastępca po 2 min).
+  // Osobny los, żeby podstawowe wyniki zostały takie same; skutek: szansa rywala na dodatkowego gola w przewadze (model).
+  const rc = losFP(s, "czerwona", L.key, kol, a, b); const czerw: [number, number] = [0, 0];
+  for (const [i, sil, ps] of [[0, sb, sa], [1, sa, sb]] as const) {
+    if (!rc.szansa(CZERWONA_FP.szansa)) continue; czerw[i]++;
+    const lamPP = sr * CZERWONA_FP.minuty / CZERWONA_FP.dlugosc[L.dysc] * CZERWONA_FP.przewaga * Math.exp((sil - ps) / 45);
+    let ex = poisson(lamPP); if (L.dysc === "futsal") ex = Math.min(1, ex); // futsal: stracony gol kończy osłabienie
+    if (i === 0) gb += ex; else ga += ex;
+  }
+  const cz = czerw[0] || czerw[1] ? { czerw } : {};
   // plaża: remis rozstrzyga dogrywka i rzuty karne — tu: gol w dogrywce/karnych dla lepszej drużyny
-  if (L.dysc === "plaza" && ga === gb) return { a, b, ga: sa >= sb ? ga + 1 : ga, gb: sa >= sb ? gb : gb + 1, data: L.terminy[kol] };
-  return { a, b, ga, gb, data: L.terminy[kol] };
+  if (L.dysc === "plaza" && ga === gb) return { a, b, ga: sa >= sb ? ga + 1 : ga, gb: sa >= sb ? gb : gb + 1, data: L.terminy[kol], ...cz };
+  return { a, b, ga, gb, data: L.terminy[kol], ...cz };
 }
 
 export interface WierszFP { i: number; nazwa: string; m: number; w: number; r: number; p: number; bz: number; bs: number; pkt: number }

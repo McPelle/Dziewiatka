@@ -2,7 +2,7 @@
 export { futsalPlazaDnia, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, ocenaDyscypliny, type FlagiDniaFP } from "./dzien";
 export { poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, uprawnienie, klauzula, sekcjaFutsalu, decyzjaKlubuAI, NAZWA_DYSC } from "./zgoda";
 export { widokFP, zasadyFPDoUI, historiaFP, type WidokFP } from "./widok";
-export { ligaFP, symulujMecz, tabelaFP } from "./liga";
+export { ligaFP, symulujMecz, tabelaFP, CZERWONA_FP } from "./liga";
 export { ROZGRYWKI, KADRY_FP, INNE_ROZGRYWKI, terminy } from "./rozgrywki";
 export { ZASADY_FP, LACZENIE, PLAZA_2026 } from "./przepisy";
 export { BOOST, NAWYKI, LIMIT_SEZON } from "./rozwoj";
