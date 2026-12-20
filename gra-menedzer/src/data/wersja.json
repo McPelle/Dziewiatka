@@ -1,6 +1,6 @@
 {
-  "numer": "2.1.11",
-  "data": "19.12.2026",
+  "numer": "2.1.12",
+  "data": "20.12.2026",
   "wydana": true,
   "coNowego": [
     "Kariera zawodnika w akademii: na karcie i w profilu numer wybrany w kreatorze, data meczu w terminarzu zgodna z dniem rozegrania, prasa i kibice piszą o Twojej drużynie juniorów, a biografia zaczyna się od Twojego klubu.",
@@ -24,6 +24,31 @@
     "Kariera zawodnika: klub, w którym grasz, uzupełnia kadrę jak każdy inny klub — po transferze do nowego klubu drużyna nie zostaje z kilkoma zawodnikami."
   ],
   "historia": [
+    {
+      "numer": "2.1.12",
+      "data": "20.12.2026",
+      "coNowego": [
+        "Kariera zawodnika w akademii: na karcie i w profilu numer wybrany w kreatorze, data meczu w terminarzu zgodna z dniem rozegrania, prasa i kibice piszą o Twojej drużynie juniorów, a biografia zaczyna się od Twojego klubu.",
+        "Ligi juniorów bez powtórzonych nazw, tabela z właściwym organizatorem i bez prześwitującego tła, a mapa województwa pokazuje Twoją ligę i nie zasłania herbami nazw miast.",
+        "Kreator zawodnika: podgląd wieku od wieku zawodnika, tatuaże od 18 lat, 15-latek bez zarostu, kasztanowe włosy naprawdę kasztanowe, a tryb „Portret” pokazuje kartę zawodnika.",
+        "Zawodnik nie decyduje za klub: obóz, obciążenia i sparingi są tylko do podglądu; opisy poziomu trudności i odsyłacz do Szatni pasują do kariery zawodnika, a komunikat „Teraz gra” nie zasłania ekranu.",
+        "Stroje: juniorzy z naszywką swojej ligi, w Sprzęcie getry, które wybrałeś, okno strojów w pełni kryjące, a długość spodenek i wysokość getra takie same w każdym widoku 3D.",
+        "Sędziowie ubrani tak starannie jak zawodnicy i sztab: termo i lajkry w kolorach stroju i w marce partnera kolegium, ochraniacze pod getrami z jednym pasem, komplet zawsze odróżnia się od obu drużyn i bramkarzy — w każdych rozgrywkach.",
+        "Każda osoba na stadionie i wokół meczu kompletnie ubrana według roli i pogody: stewardzi i ochrona w kamizelkach z napisem, policja w mundurach, ratownicy na imprezach masowych, fotoreporterzy w kamizelkach, podający piłki w dresach klubu, a zimą kurtki i czapki.",
+        "Dziennikarze na konferencji, goście losowania UEFA, oficjele na ceremoniach, robotnicy na budowie, greenkeeper i kibice w menu to pełne postacie z jednego źródła — koniec z bryłami, neonowymi butami i ludźmi w powietrzu.",
+        "Portrety agentów, dziennikarzy, rodziny i prezesów w stroju swojej roli zamiast koszulki piłkarskiej.",
+        "Opaska na włosy to prawdziwy pas materiału opinający głowę, a włosy wychodzą spod niej. Kolor wybierasz w kreatorze i jest taki sam na portrecie, w zbliżeniu twarzy, w widoku 360° i w meczu.",
+        "Stewardzi, ochrona i fotoreporterzy mają mniejszy napis z przodu kamizelki, a agent w rozmowie występuje w garniturze. Każda rola ma swój strój na portrecie.",
+        "Dres zawodników w szatni przed meczem ma kolory i markę z kontraktu sprzętowego klubu, tak jak odzież na ławce i na rozgrzewce.",
+        "Kariera zawodnika: na pulpicie kafelki z formą, najbliższym meczem, ligą i tabelą, także w drużynie juniorów.",
+        "Kariera zawodnika: nowa zakładka „Skład” z wyjściową jedenastką i ustawieniem na najbliższy i ostatni mecz. Twój zawodnik jest wyróżniony, a o składzie decyduje trener.",
+        "Kariera zawodnika: dziennik z meczami i ocenami, transferami, powołaniami, kontuzjami i rytuałami przedmeczowymi, z filtrami jak w karierze menedżera.",
+        "Jedna osobista umowa na buty: skarpety antypoślizgowe, frotki na nadgarstki i opaska na włosy noszą logo marki Twoich butów, a nie producenta strojów klubu. Zmiana butów zmienia markę ich wszystkich, a sędziowie noszą skarpety w marce własnych butów.",
+        "Skarpety antypoślizgowe nosi każdy zawodnik, a w kreatorze wybierasz tylko ich kolor. Frotki zakładasz na lewy, prawy albo oba nadgarstki i wybierasz kolor. Logo marki butów na frotkach, skarpetach i opasce na włosy widać w meczu, w oknie 360° i na portrecie.",
+        "Bandaż na rękach: owinięty dookoła i dociśnięty do ręki, zawsze do samych kostek dłoni, z owiniętym kciukiem — od nadgarstka albo od połowy przedramienia, na lewej, prawej lub obu rękach. Nie ma marki i ma kolor koszulki termo, a bramkarz nosi go pod rękawicą. Wybierasz go w kreatorze i w edytorze wyglądu, a widać go w meczu, w oknie 360° i w Profilu → Sprzęt.",
+        "Kariera zawodnika: klub, w którym grasz, uzupełnia kadrę jak każdy inny klub — po transferze do nowego klubu drużyna nie zostaje z kilkoma zawodnikami."
+      ]
+    },
     {
       "numer": "2.1.11",
       "data": "19.12.2026",
