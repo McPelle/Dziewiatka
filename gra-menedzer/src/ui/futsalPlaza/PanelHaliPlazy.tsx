@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { widokFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
 import { aneksHalaPlaza, NAZWA_HP } from "../../engine/kontrakty/zapisy";
 import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
@@ -13,8 +13,8 @@ import { komunikat, potwierdz } from "../okna";
 import { K, st } from "../styl";
 
 type Props = { s: StanGry; zid: string; odswiez?: () => void; styl?: object };
-type Zak = "futsal" | "plaza" | "kadry" | "zasady";
-const ZAK: [Zak, string][] = [["futsal", "Futsal"], ["plaza", "Plaża"], ["kadry", "Kadry"], ["zasady", "Zasady"]];
+type Zak = "futsal" | "plaza" | "kadry" | "historia" | "zasady";
+const ZAK: [Zak, string][] = [["futsal", "Futsal"], ["plaza", "Plaża"], ["kadry", "Kadry"], ["historia", "Historia"], ["zasady", "Zasady"]];
 const STATUS: Record<string, string> = { niepotrzebna: "niepotrzebna", wniosek: "wniosek czeka", udzielona: "zgoda wydana", odmowa: "odmowa", cofnieta: "zgoda cofnięta", wygasla: "wygasła" };
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 
@@ -118,6 +118,7 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
           </Sekcja>
         </>
       ) : null}
+      {zak === "historia" ? <Historia w={w} styl={styl} /> : null}
       {zak === "zasady" ? (
         <>
           <Sekcja tytul="Łączenie z piłką 11-osobową" ikona="📘" styl={styl}>
@@ -131,5 +132,30 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
         </>
       ) : null}
     </View>
+  );
+}
+
+/** 2.1.14: historia i trofea w hali i na plaży — gablota (miejsca 1–3), kariera w liczbach osobno dla obu dyscyplin, sezony. */
+function Historia({ w, styl }: { w: WidokFP; styl?: object }) {
+  const h = historiaFP(w);
+  const liczby = (d: Dyscyplina) => { const b = h[d]; return b.sezony || b.powolania ? (
+    <Sekcja key={d} tytul={d === "futsal" ? "Futsal w liczbach" : "Piłka plażowa w liczbach"} ikona={d === "futsal" ? "🏟" : "🏖"} styl={styl}>
+      <SiatkaKafli kolumny={3} kafle={[{ etykieta: "Sezony", wartosc: b.sezony }, { etykieta: "Mecze", wartosc: b.mecze }, { etykieta: "Gole", wartosc: b.gole },
+        { etykieta: "Asysty", wartosc: b.asysty }, { etykieta: "Zawodnik meczu", wartosc: b.mvp }, { etykieta: "Śr. ocena", wartosc: b.mecze ? PL(b.srOcena) : "—" }]} />
+      <WierszDanych pierwszy etyk="Drużyny" wart={String(b.druzyny)} />
+      <WierszDanych etyk="Kartki" wart={String(b.kartki)} />
+      <WierszDanych etyk="Reprezentacja" wart={b.powolania ? `${b.powolania} powołań · ${b.wKadrze} meczów · ${b.goleKadra} goli` : "bez powołań"} />
+    </Sekcja>) : null; };
+  return (
+    <>
+      <Sekcja tytul={`Gablota${h.tytuly ? ` · tytuły: ${h.tytuly}` : ""}`} ikona="🏆" styl={styl}>
+        {h.gablota.length ? h.gablota.map((g, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${g.znak} ${g.nazwa}`} wart={`${g.miejsce}. miejsce`} />) : <Text style={st.maly}>Jeszcze bez medali — miejsca 1–3 w lidze lub turnieju trafiają tutaj.</Text>}
+      </Sekcja>
+      {liczby("futsal")}{liczby("plaza")}
+      {!h.futsal.sezony && !h.plaza.sezony && !h.futsal.powolania && !h.plaza.powolania ? <PustyStan maly ikona="🏟" tytul="Jeszcze bez gry w hali i na plaży" podpowiedz="Oferty z drużyn futsalu i piłki plażowej znajdziesz w zakładkach Futsal i Plaża." /> : null}
+      <Sekcja tytul="Sezony" ikona="📜" styl={styl}>
+        {h.sezony.length ? h.sezony.map((x, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${x.dysc === "futsal" ? "Futsal" : "Plaża"} · ${x.tekst}`} wart={x.wart} />) : <Text style={st.maly}>Zakończone sezony pojawią się tutaj.</Text>}
+      </Sekcja>
+    </>
   );
 }

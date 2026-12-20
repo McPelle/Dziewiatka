@@ -44,3 +44,22 @@ export function widokFP(s: StanGry, zid: string) {
   };
 }
 export type WidokFP = NonNullable<ReturnType<typeof widokFP>>;
+
+/** 2.1.14: historia i trofea w hali i na plaży (tylko dodatek — z danych, które gra już zbiera: sezony w drużynach,
+ *  turnieje/miejsca, powołania). Kariera w liczbach osobno dla futsalu i piłki plażowej; gablota = miejsca 1–3. */
+export function historiaFP(w: Pick<WidokFP, "historia" | "turnieje" | "kadry" | "futsal" | "plaza">) {
+  const bilans = (d: Dyscyplina) => {
+    const sez = [...w.historia.filter((h) => h.dysc === d), ...(w[d].udzial ? [w[d].udzial!] : [])];
+    const sum = (k: "mecze" | "gole" | "asysty" | "mvp" | "zolte" | "czerwone" | "oceny") => sez.reduce((a, h) => a + (h[k] ?? 0), 0);
+    const mecze = sum("mecze"); const kad = w.kadry.filter((k) => k.dysc === d);
+    return {
+      sezony: sez.length, druzyny: new Set(sez.map((h) => h.druzyna)).size, mecze, gole: sum("gole"), asysty: sum("asysty"), mvp: sum("mvp"),
+      kartki: sum("zolte") + sum("czerwone"), srOcena: mecze ? sum("oceny") / mecze : 0,
+      powolania: kad.length, wKadrze: kad.filter((k) => k.zagral).length, goleKadra: kad.reduce((a, k) => a + (k.gole || 0), 0),
+    };
+  };
+  const MED = ["🥇", "🥈", "🥉"];
+  const gablota = w.turnieje.filter((t) => t.miejsce >= 1 && t.miejsce <= 3).map((t) => ({ znak: MED[t.miejsce - 1], nazwa: t.nazwa, miejsce: t.miejsce, dysc: t.dysc }));
+  const sezony = w.historia.map((h) => ({ dysc: h.dysc, tekst: `${h.druzyna} · ${h.ligaNazwa}`, wart: `${h.miejsce ? `${h.miejsce}. miejsce · ` : ""}${h.mecze} m., ${h.gole} g., ${h.asysty} as.${h.mvp ? ` · MVP ×${h.mvp}` : ""}` }));
+  return { futsal: bilans("futsal"), plaza: bilans("plaza"), gablota, sezony, tytuly: gablota.filter((g) => g.miejsce === 1).length };
+}

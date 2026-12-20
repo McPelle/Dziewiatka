@@ -2812,6 +2812,23 @@ async function sekcja2112KadraKlubuZawodnika() {
   ok(/kadra klubu zawodnika prowadzona jak w klubie AI/.test(czytaj("scripts/kariera-zawodnika/test_starzenie.ts")), "test 20 sezonów (kariera-zawodnika/test_starzenie) pilnuje min. 16 zawodników w każdym sezonie [łańcuch]");
 }
 
+async function sekcja2116HistoriaHaliPlazy() {
+  console.log("\n66. Łatka 2.1.14 — hala i plaża (tylko dodatek): historia i trofea — gablota, kariera w liczbach osobno dla futsalu i plaży, sezony");
+  const FP = await import("../../src/engine/futsalPlaza");
+  const u = (dysc: "futsal" | "plaza", druzyna: string, mecze: number, gole: number, miejsce?: number) => ({ dysc, druzyna, ligaKey: "x", ligaNazwa: "Liga", sezon: 2026, od: 0, mecze, gole, asysty: 2, zolte: 1, czerwone: 0, minuty: 0, oceny: mecze * 7, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 1, miejsce });
+  const w: any = { historia: [u("futsal", "A", 10, 5, 1), u("plaza", "B", 6, 3, 4)], turnieje: [{ d: 1, nazwa: "Liga futsalu 2026/27", miejsce: 1, dysc: "futsal" }, { d: 2, nazwa: "Turniej plażowy 2026", miejsce: 3, dysc: "plaza" }, { d: 3, nazwa: "Inny", miejsce: 5, dysc: "plaza" }],
+    kadry: [{ d: 1, data: "x", kadra: "Polska futsal", dysc: "futsal", rywal: "R", gole: 2, zagral: true }], futsal: { udzial: u("futsal", "C", 4, 1) }, plaza: { udzial: undefined } };
+  const h = FP.historiaFP(w);
+  ok(h.futsal.sezony === 2 && h.futsal.mecze === 14 && h.futsal.gole === 6 && h.futsal.druzyny === 2, "futsal w liczbach: zakończone sezony + trwający (2 sezony, 14 meczów, 6 goli, 2 drużyny)");
+  ok(h.plaza.sezony === 1 && h.plaza.mecze === 6 && h.plaza.powolania === 0, "plaża liczona osobno (bez mieszania z futsalem)");
+  ok(h.futsal.powolania === 1 && h.futsal.goleKadra === 2 && Math.abs(h.futsal.srOcena - 7) < 1e-9, "reprezentacja i średnia ocena z danych meczów");
+  ok(h.gablota.length === 2 && h.tytuly === 1 && h.gablota[0].znak === "🥇" && h.gablota[1].znak === "🥉", "gablota: tylko miejsca 1–3 (medale), tytuły = miejsca 1");
+  ok(h.sezony.length === 2 && /1\. miejsce/.test(h.sezony[0].wart), "sezony z miejscem końcowym");
+  const P = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx");
+  ok(/\["historia", "Historia"\]/.test(P) && /historiaFP\(w\)/.test(P), "zakładka Historia w panelu Hala i plaża (jeden panel — kariera menedżera i zawodnika)");
+  ok(/PanelHaliPlazy/.test(czytaj("src/ui/smaczki/PanelZycia.tsx")) && /PanelHaliPlazy/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "ten sam panel w obu trybach kariery (1:1)");
+}
+
 async function sekcja2114UmowaButow() {
   console.log("\n63. Łatka 2.1.14 — jedna osobista umowa na buty (skarpety antypoślizgowe, frotki, opaska na włosy w marce butów) i bandaże na rękach (bez marki, kolor termo)");
   const GK = await import("../../src/engine/generatorKorkow"); const AK = await import("../../src/engine/generatorKorkow/akcesoria"); const WO = await import("../../src/engine/wygladOsoby");
@@ -2922,7 +2939,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
