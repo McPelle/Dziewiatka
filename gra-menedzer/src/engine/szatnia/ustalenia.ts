@@ -11,6 +11,7 @@ import { przytnijRelacje, relacjePoKolejce } from "./relacje";
 import { kapitanNaSezon } from "./kapitan";
 
 import { korektaZaufania } from "./relacjaTrenera";
+import { poMeczuKryzys } from "./kryzys"; // P66
 export function przedKolejkaSzatni(s: StanGry): string[] {
   const wpisy: string[] = [];
   const k = s.kluby[s.mojKlub]; if (!k || !s.taktyka.auto) return wpisy;
@@ -52,6 +53,7 @@ export function przedKolejkaSzatni(s: StanGry): string[] {
 export function poKolejceSzatni(s: StanGry, w: { dom: string; gosc: string; gd: number; gg: number }) {
   const dom = w.dom === s.mojKlub; const my = dom ? w.gd : w.gg, oni = dom ? w.gg : w.gd;
   relacjePoKolejce(s, my > oni ? "W" : my < oni ? "P" : "R");
+  for (const w2 of poMeczuKryzys(s, [...s.taktyka.sklad])) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: w2 }); // P66: kryzys mentalny po nieudanym meczu
 }
 
 export function nowySezonSzatni(s: StanGry) {

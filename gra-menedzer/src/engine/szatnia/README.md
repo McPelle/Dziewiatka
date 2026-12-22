@@ -48,3 +48,12 @@ KROK 0 — źródła: brak przepisu (skład ustala trener); to MODEL GRY. Liczby
   UI: `ui/szatnia/PanelSzatni` (Szatnia kariery zawodnika i profil zawodnika u menedżera).
 * Bez zmian (już były): prośby i rozmowy (`prosby.ts`, ultimatum −10 zaufania), obietnica minut (`ustalenia.ts`), rozliczenie
   obietnicy (`rozmowy.ts`: dotrzymana +6, złamana −15). Parytet 97.
+
+## P66 (2.1.20) — kryzys mentalny i psycholog (`kryzys.ts`)
+
+KROK 0 — źródła: brak przepisu; MODEL GRY bez nowych liczb — progi i wielkości wzięte z istniejących zdarzeń: wyzwalacz
+nota < 5 („nieudany występ”, `opisNoty`; od tej noty mecz trafia do mediów i kibiców — `rozglos/media: poMeczuMedia`),
+impuls pewności −6 / presji +5 na 21 dni (odmowa po ultimatum — `prosby.ts`), forma −0,5 (przeciążenie 1:1 —
+`karieraZawodnika/trening.ts`), pomoc psychologa +6 pewności (zgoda trenera), koniec po nocie ≥ 7 („dobry mecz”) albo 21 dniach.
+Hak: `ustalenia.ts: poKolejceSzatni` (po meczu ligowym klubu gracza — obie kariery, mecz symulowany i na żywo). Psycholog:
+rola w sztabie albo współpraca w planie treningu. UI: `ui/szatnia/BlokKryzysu.tsx`. Parytet 128.

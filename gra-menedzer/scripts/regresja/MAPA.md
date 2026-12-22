@@ -750,6 +750,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 6 | Mentoring: w szatni widać parę mentor–podopieczny i ich cechy; porywczy młody, który dorówna mentorowi w opanowaniu, uspokaja się; w karierze zawodnika można poprosić o mentora albo nim zostać | `parytet-trybow (125)` [łańcuch] |
 | 7 | Potencjał jako przedział zamiast liczby: ocena sztabu albo raport skauta (pewność rośnie z obserwacjami), obcy bez raportu — „?”; w karierze zawodnika opinia trenera i agenta | `parytet-trybow (126)` [łańcuch] |
 | 8 | Dieta, sen i regeneracja: sen z planu zawodnika trafia do ankiety wellness (ryzyko urazu), w szatni widać regenerację między meczami (dieta, sen, dług snu, kondycja dziennie) | `parytet-trybow (127)` [łańcuch] |
+| 9 | Kryzys po nieudanym meczu: krytyka obniża pewność siebie i formę, seria pogłębia kryzys; pomaga rozmowa z psychologiem sportu albo dobry mecz | `parytet-trybow (128)` [łańcuch] |
 
 ## 2.1.18 (sesja 2 — w przygotowaniu)
 

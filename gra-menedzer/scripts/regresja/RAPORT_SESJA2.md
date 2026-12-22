@@ -227,3 +227,13 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Parytet:** sekcja 127.
 * **Ryzyka:** dla zawodników z planem diety ankieta wellness zmienia wynik losowania (ten sam ziarno, inna kolejność) — przebieg
   ich wellness różni się od poprzednich wersji.
+
+## P66 — spadek formy i kryzys mentalny, pomoc psychologa
+
+* **Co:** `szatnia/kryzys.ts` — pętla: nieudany mecz (nota < 5) → impuls pewności/presji + forma −0,5; drugi z rzędu pogłębia;
+  wyjście: psycholog (sztab / plan treningu), dobry mecz albo 21 dni. Hak w `szatnia/ustalenia.ts: poKolejceSzatni`;
+  `ui/szatnia/BlokKryzysu.tsx` (decyzja menedżera dla własnego zawodnika albo zawodnika-gracza dla siebie).
+* **Źródła (KROK 0):** model gry; wielkości przejęte z istniejących zdarzeń (bez nowych liczb).
+* **Parytet:** sekcja 128.
+* **Ryzyka:** forma zawodników klubu gracza po bardzo słabych meczach spada o 0,5 — lekko zmienia przebiegi; „błąd prowadzący do
+  gola” z meczu na żywo nie jest osobnym wyzwalaczem (protokół `Wynik` go nie zapisuje — patrz README P46).

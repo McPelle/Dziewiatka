@@ -142,6 +142,7 @@ export interface Zawodnik {
   ostatniaRozmowa?: number; // sezon*100+kolejka ostatniej rozmowy (druga rozmowa w tygodniu waży mniej)
   obietnica?: { typ: "minuty" | "kontrakt"; doKolejki: number; mecze: number; kontraktDo: number }; // obietnica trenera do rozliczenia
   cieszynka?: number; // łatka 2.0.1: wybrana cieszynka (0–5, engine/szatnia/cieszynki.ts); brak = firmowa z DNA
+  kryzys?: { od: number; powod: string; mecze: number; pomoc?: number }; // P66 (2.1.20): kryzys mentalny po nieudanym meczu (od = dzień gry; pomoc = dzień rozmowy z psychologiem)
   nastroj?: { p: number; pr: number; do: number }; // łatka 2.0.1: chwilowy impuls pewności siebie (p) i presji (pr) do dnia `do` (licznikDni) — engine/szatnia/nastroj.ts
   ocenaMeczu?: number; // ocena z ostatniego rozegranego meczu (1–10)
   postepNauki?: { k: string; poz?: number; slabN: number }[]; // P57 (2.1.20): co tydzień — postęp nauki pozycji (%) i słabsza noga (1–5, ułamki), max 12
