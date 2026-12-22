@@ -46,3 +46,4 @@ export { ustawStroj, dozwolony as strojDozwolony, strojOsoby, STROJ_FP, KOLORY_F
 export { walkowerPlaza, ZGLOSZENIA_PLAZY, terminZgloszeniaPlazy, KADRA_PLAZY, kadraPlazyOk, czerwonePlaza, uzupelnienie, kolejnoscKarnych, KARY_SEKCJI, karaSekcji, ROZSTRZYGNIECIE, czasDogrywki, UBEZPIECZENIE, dopuszczenieNaPlaze, IMPREZA_MASOWA, imprezaMasowa, FAIR_PLAY, punktyFairPlay, PROTESTY, rozpatrzProtest, WIEK_SENIORA, juniorMozeGracSeniorow, EXTRANET, wniosekWTerminie, badaniaWazne, LIMITY_PROTOKOLU, mlodziezowiec, brakMlodziezowcow, polacyNaBoisku, walkowerFutsal, wycofanieFutsal, WALKOWER, PRZEPISY_MECZU, PROTOKOL, sprawdzProtokol, zmianaDozwolona, WARUNKI_PROTOKOLU, type ZawodnikProtokolu } from "./przepisyMeczu";
 export { profilFP } from "./profil";
 export { pogodaPlazy, POGODA_PLAZY, type PogodaPlazy } from "./nawierzchnia";
+export { graWOkresiePrzygotowawczym, wyborOboz, zakazOboz, okresPrzygotowawczy, OKRES_PRZYGOTOWAWCZY, obozDoUI } from "./oboz";

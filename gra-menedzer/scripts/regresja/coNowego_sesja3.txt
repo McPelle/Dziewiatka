@@ -52,3 +52,4 @@ Plaża: w protokole meczu jest od 3 do 12 zawodników, zmiany są bez limitu, a 
 Plaża: drużyny zgłaszają się wiosną, a zawodnik musi być na liście tydzień przed pierwszym zjazdem — inaczej zagra dopiero od następnego.
 Plaża: w statystykach widać, ile goli strzeliłeś przewrotką albo nożycami.
 Plaża: drużyna, która nie przyjedzie na mecz, przegrywa walkowerem 0:5 i płaci 1000 zł kary.
+Hala i plaża: w okresie przygotowawczym klubu sam decydujesz, czy grasz w hali i na plaży, czy jedziesz na obóz — a klub może Cię nie puścić.

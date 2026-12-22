@@ -35,6 +35,7 @@ import { planszaTabeliTV, tablicaTV } from "./grafikaTV";
 import { STROJ_FP, KOLORY_FP, strojOsoby } from "./stroje";
 import { PRZEPISY_MECZU, imprezaMasowa } from "./przepisyMeczu";
 import { profilFP } from "./profil";
+import { obozDoUI } from "./oboz";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
 
@@ -68,6 +69,7 @@ export function widokFP(s: StanGry, zid: string) {
     statKadry: statystykiKadry(o), // H39
     przeniesienie: przeniesienieNa11(z, o), // H42
     prasa: prasaDoUI(o), // H45
+    oboz: obozDoUI(o), // P144
     profil: { futsal: profilFP(o, "futsal"), plaza: profilFP(o, "plaza") }, // P130
     urazy: (o as { urazyFP?: { d: number; typ: string; dni: number; dysc: Dyscyplina }[] } | undefined)?.urazyFP ?? [], uraz: z.uraz ? { typ: z.uraz.typ, doDnia: z.uraz.do } : undefined, // P132
     stroj: { wybrany: strojOsoby(o), opcje: STROJ_FP, kolory: KOLORY_FP }, // H49

@@ -3819,6 +3819,12 @@ async function sekcja100HalaSesja3() {
       ok(FP.profilFP(o, "plaza").przewrotki === 3 && /losFP\(s, "golePlazaFP"/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && FP.PRZEPISY_MECZU.some((p: any) => p.kod === "P142"), "P142 — plaża: gole z przewrotki i nożyc jako osobny typ gola w statystykach (osobny los), przepis 12 w Zasadach"); }
     { const w = FP.walkowerPlaza(1, "niestawienie"), w2 = FP.walkowerPlaza(0, "druga-druzyna");
       ok(w.ga === 5 && w.gb === 0 && w.kara === 1000 && w.punktyZwyciezcy === 3 && w2.ga === 0 && w2.gb === 5 && w2.kara === 0, "P143 — plaża: walkower 0:5 (niestawienie + 1000 zł, druga drużyna w sezonie, brak 3 Polaków, trzecia czerwona), zwycięzca 3 pkt"); }
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const am: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.klubId !== s.mojKlub && !x.kontrakt); const wl: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && s.kluby[x.klubId] && x.id !== am?.id); s.mojKlub = wl.klubId;
+      const oA = FS.osobaFP(s, am?.id ?? wl.id), oW = FS.osobaFP(s, wl.id);
+      const pozaOkresem = FP.graWOkresiePrzygotowawczym(s, wl, oW, "2026-10-10").moze; const wlas1 = FP.graWOkresiePrzygotowawczym(s, wl, oW, "2026-07-10").moze;
+      FP.zakazOboz(s, wl.id, true); const wlas2 = FP.graWOkresiePrzygotowawczym(s, wl, oW, "2026-07-10");
+      ok(pozaOkresem && wlas1 && !wlas2.moze && /menedżer/.test(wlas2.powod!) && (!am || FP.graWOkresiePrzygotowawczym(s, am, oA, "2026-07-10").moze) && !!FP.okresPrzygotowawczy("2027-02-01") && !FP.okresPrzygotowawczy("2027-04-01"), "P144 — okres przygotowawczy (lato 25.06–31.07, zima 10.01–28.02): menedżer może nie puścić zawodnika na mecze hali i plaży, amator gra; poza okresem — bez ograniczeń"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

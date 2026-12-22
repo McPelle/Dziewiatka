@@ -399,6 +399,11 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P143 — walkower na plaży**: Regulamin Rozgrywek Piłki Plażowej 2026 (PZPN II/29) art. 7 (walkower 0:5 wg IX/140), art. 12 ust. 1 (nieusprawiedliwione niestawienie — 0:5 i 1000 zł), ust. 1a–1b (wycofanie — wykluczenie, 2000 / 5000 zł), jedna drużyna w sezonie (gra w drugiej — 0:5), art. 10 ust. 6 (trzecia jednoczesna czerwona — 0:5), art. 6 ust. 7 (mniej niż 3 Polaków — jak nieuprawniony), art. 8 ust. 1 (3 pkt za zwycięstwo w czasie regulaminowym). Gra: `walkowerPlaza`. MODEL zapisu: walkower jako 5:0 bez dogrywki (3 pkt).
 
+## Okres przygotowawczy w klubie 11-osobowym (2.1.19 — P144)
+Moduł `oboz.ts` (los `obozFP`, nowe pole opcjonalne `oboz`); wpływ na grę: mecz drugiej dyscypliny w okresie przygotowawczym klubu macierzystego opuszczony, gdy zawodnik wybrał obóz albo klub go nie puszcza (wpis w raporcie dnia).
+- Źródło: uchwała Zarządu PZPN nr VII/104 z 30.07.2024 — prawo gry w drugiej dyscyplinie zależy od klubu macierzystego (art. 5: zawodnik z kontraktem — zgoda klubu w Extranecie, cofnięcie → utrata prawa po 7 dniach); zapis w umowie o hali i plaży (kontrakty/zapisy.ts, 2.1.9).
+- MODEL GRY: terminy okresów przygotowawczych (lato 25.06–31.07, zima 10.01–28.02), wybór gracza (grać w drużynie / jechać na obóz), decyzja menedżera dla zawodników własnego klubu (puszcza / nie puszcza), klub AI zatrzymuje zawodnika z kontraktem z szansą 65% (Ekstraklasa) malejącą o 10 p.p. na szczebel (min. 10%), amatora nie zatrzymuje.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

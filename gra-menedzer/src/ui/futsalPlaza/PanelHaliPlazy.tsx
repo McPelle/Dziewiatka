@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { punktyFairPlay, ustawStroj, odpowiedzFP, wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { wyborOboz, zakazOboz, punktyFairPlay, ustawStroj, odpowiedzFP, wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
 import { aneksHalaPlaza, NAZWA_HP } from "../../engine/kontrakty/zapisy";
 import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
@@ -34,6 +34,9 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
         <WierszDanych pierwszy etyk="Zapis w umowie z klubem" wart={`${w.klauzula}${w.maKontrakt && !w.zapisZUmowy ? " (zasady klubu — umowa bez osobnego zapisu)" : ""}`} />
         {w.menedzerDecyduje && w.maKontrakt && w.zalezy ? <Text style={[st.maly, { marginTop: 4 }]}>Zawodnikowi zależy na grze w hali i na plaży — odmowa obniży morale i zaufanie do trenera.</Text> : null}
         {d === "futsal" && w.sekcjaFutsalu ? <WierszDanych etyk="Klub macierzysty" wart="ma sekcję futsalu" /> : null}
+        <WierszDanych etyk="Okres przygotowawczy w klubie" wart={`${w.oboz.okresy.map((o) => `${o.od}–${o.do}`).join(", ")}${w.oboz.wybor === "oboz" ? " · jedziesz na obóz" : ""}${w.oboz.zakaz ? " · klub nie puszcza" : ""}`} />
+        {gracz ? <Przycisk t={w.oboz.wybor === "oboz" ? "W okresie przygotowawczym: graj w drużynie" : "W okresie przygotowawczym: jedź na obóz z klubem"} na={() => akcja(wyborOboz(s, zid, w.oboz.wybor === "oboz" ? "druzyna" : "oboz"))} /> : null}
+        {w.menedzerDecyduje ? <Przycisk t={w.oboz.zakaz ? "Pozwól grać w okresie przygotowawczym" : "Nie puszczaj w okresie przygotowawczym"} na={() => akcja(zakazOboz(s, zid, !w.oboz.zakaz))} /> : null}
         {w.glowna === d ? <WierszDanych etyk="Dyscyplina główna" wart={`${d === "futsal" ? "futsal" : "piłka plażowa"} — klub tej dyscypliny jest klubem macierzystym`} kolor="#3fd47f" /> : null}
         {gracz && w.bezKlubu && w.glowna !== d ? <Przycisk t={`Przejdź na stałe: ${d === "futsal" ? "futsal" : "piłka plażowa"} jako dyscyplina główna`} na={() => potwierdz("Wybrać tę dyscyplinę jako główną? Wrócisz do piłki 11-osobowej, podpisując umowę z klubem.", () => akcja(przejdzDoDyscypliny(s, zid, d)), "Przechodzę")} /> : null}
         {x.zgoda ? <WierszDanych etyk="Zgoda klubu (Extranet)" wart={`${STATUS[x.zgoda.status]}${x.zgoda.powod ? ` — ${x.zgoda.powod}` : ""}`} /> : null}

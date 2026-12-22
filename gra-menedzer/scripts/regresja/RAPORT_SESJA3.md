@@ -399,3 +399,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** niestawienie drużyn nie jest symulowane — reguła gotowa.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P144 — kolizja z okresem przygotowawczym 11-osobowym
+- **Zrobione:** oboz.ts, sprawdzenie w rozegrajLigi (dzien.ts), przyciski gracza i menedżera w zakładce; testy: sekcja 100, 66–69/77/82, latka206b.
+- **Źródło:** PZPN VII/104 z 30.07.2024 art. 5; zapisy umów (2.1.9).
+- **Model gry:** terminy okresów, decyzje AI, wybór gracza.
+- **Ryzyka:** zmiana zachowania: zawodnicy z kontraktem częściej opuszczają lipcowe mecze plażowe i zimowe futsalu — balans do obserwacji.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
