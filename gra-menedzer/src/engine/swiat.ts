@@ -671,6 +671,7 @@ export function terminarz(kluby: string[]): [string, string][][] {
 import { SCIEZKA_DOMYSLNA } from "../data/sciezkaDomyslna";
 import { wyczyscPamiecModulow } from "./resetModulow";
 import { dostrojSileLigi } from "./silaKlubow";
+import { losTabeli, zapiszLosowania } from "./tabelaLosowanie";
 import { rozstrzygnijKolnierzeSwiataEtapami } from "../ui/kolnierzeSwiata"; // unikalne kołnierze klubów spoza rejestru (wylosowanych) w świecie
 export { SCIEZKA_DOMYSLNA };
 
@@ -1081,7 +1082,7 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
   // Regulaminy PZPN/ZPN 2026/27 (np. Regulamin 1./2./3. Ligi — uchwała VI/78, Podlaski ZPN, K-PZPN): przy równej liczbie punktów
   // decydują kolejno: punkty w meczach między zainteresowanymi drużynami, różnica bramek w tych meczach (przy więcej niż dwóch
   // drużynach — „mała tabela” tylko między nimi), dalej różnica bramek z całego sezonu, więcej bramek zdobytych, więcej zwycięstw,
-  // więcej zwycięstw na wyjeździe; na końcu losowanie (tu: kolejność alfabetyczna). W regulaminach 2026/27 ZPN z gry nie znaleziono
+  // więcej zwycięstw na wyjeździe; na końcu losowanie (P93: engine/tabelaLosowanie — los organu, przed 1. kolejką alfabetycznie). W regulaminach 2026/27 ZPN z gry nie znaleziono
   // dodatkowego meczu przy równej liczbie punktów (taki zapis ma np. ŁZPN — spoza gry).
   const grupy = new Map<number, string[]>();
   for (const w of Object.values(t)) grupy.set(w.pkt, [...(grupy.get(w.pkt) ?? []), w.klubId]);
@@ -1111,14 +1112,20 @@ export function tabelaLigi(s: StanGry, liga: Liga): WierszTabeli[] {
   let fp: Record<string, number> | null = null;
   const pktFp = (id: string) => { if (!fp) fp = fairPlayWTabeli(liga) ? punktyFairPlay(s, liga) : {}; return fp[id] ?? 0; };
   const wyc = (id: string) => (s.kluby[id]?.wycofanaZRozgrywek != null ? 1 : 0); // drużyna wycofana / skreślona — zawsze ostatnia
-  return Object.values(t).sort((a, b) => {
+  const los = (id: string) => losTabeli(s.sezon, liga.nazwa, s.kluby[id]?.nazwa ?? id); // P93: ostatnie kryterium — losowanie organu
+  const kryteria = (a: WierszTabeli, b: WierszTabeli) => {
     if (wyc(a.klubId) !== wyc(b.klubId)) return wyc(a.klubId) - wyc(b.klubId);
     if (b.pkt !== a.pkt) return b.pkt - a.pkt;
     const ma = mala[a.klubId] ?? m0, mb = mala[b.klubId] ?? m0;
     return mb.pkt - ma.pkt || mb.bil - ma.bil
       || (bramkiH2HWKryteriach(liga.poziom, ma.n) ? mb.bz - ma.bz : 0) // RESA art. 10: przy > 2 drużynach — bramki zdobyte w meczach bezpośrednich
       || b.bz - b.bs - (a.bz - a.bs) || b.bz - a.bz || b.w - a.w || (wWyj[b.klubId] ?? 0) - (wWyj[a.klubId] ?? 0)
-      || pktFp(a.klubId) - pktFp(b.klubId)
-      || s.kluby[a.klubId].nazwa.localeCompare(s.kluby[b.klubId].nazwa);
-  });
+      || pktFp(a.klubId) - pktFp(b.klubId);
+  };
+  const wynik = Object.values(t).sort((a, b) => kryteria(a, b) || (a.m && b.m ? los(a.klubId) - los(b.klubId) : 0) || s.kluby[a.klubId].nazwa.localeCompare(s.kluby[b.klubId].nazwa));
+  // sąsiedzi w tabeli, których kolejność rozstrzygnęło dopiero losowanie (do wiadomości po sezonie — tabelaLosowanie)
+  const pary: [string, string][] = [];
+  for (let i = 1; i < wynik.length; i++) if (wynik[i - 1].m > 0 && kryteria(wynik[i - 1], wynik[i]) === 0) pary.push([wynik[i - 1].klubId, wynik[i].klubId]);
+  zapiszLosowania(wynik, pary);
+  return wynik;
 }

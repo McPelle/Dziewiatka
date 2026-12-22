@@ -3017,6 +3017,40 @@ async function sekcja71StrojeUltra() {
   ok(/bramkarzMeczuZ\(listaR/.test(KM) && !/kompletyBramkarzy\(m\.kat\)/.test(KM), "mecz kadry: bramkarz rywala w swoich kompletach bramkarskich (nie w zapasowym komplecie Polski), kontrast z obiema drużynami");
 }
 
+async function sekcja75TabeleKryteria() {
+  console.log("\n75. P93/P94 — tabele: ostatnie kryterium = losowanie organu (PZPN IX/140 § 16), faza ligowa UEFA — punkty dyscyplinarne (art. 18) przed współczynnikiem");
+  const SW = await import("../../src/engine/swiat"); const TL = await import("../../src/engine/tabelaLosowanie");
+  const UE = await import("../../src/engine/generatorPucharowEuropejskich/symulacja");
+  // wszystkie mecze 0:0 — każda drużyna równa we wszystkich kryteriach; kolejność wyłącznie z losowania organu
+  const remisy = (st: ReturnType<typeof swiatMenedzera>) => { const s = JSON.parse(JSON.stringify(st)) as typeof st; const l = s.ligi[0];
+    l.wyniki = (l.terminarz ?? []).map((k) => (k ?? []).map(([d, g]) => ({ dom: d, gosc: g, gd: 0, gg: 0 }) as never)); return { s, l }; };
+  const M = remisy(swiatMenedzera()), Z = remisy(swiatZawodnika());
+  const tM = SW.tabelaLigi(M.s, M.l), tZ = SW.tabelaLigi(Z.s, Z.l), nz = (s: typeof M.s, t: { klubId: string }[]) => t.map((w) => s.kluby[w.klubId].nazwa);
+  const oczek = [...M.l.kluby].map((id) => M.s.kluby[id].nazwa).sort((a, b) => TL.losTabeli(M.s.sezon, M.l.nazwa, a) - TL.losTabeli(M.s.sezon, M.l.nazwa, b));
+  ok(JSON.stringify(nz(M.s, tM)) === JSON.stringify(oczek), `pełna równość kryteriów — kolejność z losowania organu, nie alfabetyczna (${M.l.nazwa}: ${nz(M.s, tM).slice(0, 3).join(", ")}…)`);
+  ok(JSON.stringify(nz(M.s, tM)) !== JSON.stringify([...oczek].sort((a, b) => a.localeCompare(b))), "kolejność losowania różni się od alfabetu");
+  ok(JSON.stringify(nz(M.s, tM)) === JSON.stringify(nz(Z.s, tZ)) && JSON.stringify(nz(M.s, tM)) === JSON.stringify(nz(M.s, SW.tabelaLigi(M.s, M.l))), "ta sama tabela w karierze menedżera i zawodnika i przy każdym przeliczeniu (los deterministyczny)");
+  ok(TL.losowaniaTabeli(tM).length === tM.length - 1, `rozstrzygnięcia losowaniem zapisane (${TL.losowaniaTabeli(tM).length} par sąsiadów)`);
+  const t0 = SW.tabelaLigi(swiatMenedzera(), swiatMenedzera().ligi[0]);
+  ok(t0.every((w, i) => !i || swiatMenedzera().kluby[t0[i - 1].klubId].nazwa.localeCompare(swiatMenedzera().kluby[w.klubId].nazwa) <= 0) && !TL.losowaniaTabeli(t0).length, "przed 1. kolejką tabela alfabetyczna, bez losowania");
+  // wiadomość po sezonie (raz) — liga gracza
+  M.s.mojKlub = M.l.kluby[0]; M.s.koniecSezonu = true;
+  const w1 = TL.ogloszenieLosowania(M.s, SW.tabelaLigi), w2 = TL.ogloszenieLosowania(M.s, SW.tabelaLigi);
+  ok(!!w1 && /losowanie przeprowadzone przez organ/.test(w1) && w2 === null, "wiadomość o losowaniu po ostatniej kolejce — raz na sezon");
+  ok(/ogloszenieLosowania\(s, tabelaLigi\)/.test(czytaj("src/engine/sezon.ts")) && /ogloszenieLosowania\(s, tabelaLigi\)/.test(czytaj("src/engine/dodatkiDnia.ts")), "wiadomość w jednym silniku dnia i sezonu (oba tryby kariery, mecz grany i symulowany)");
+  // UEFA: dwie drużyny równe we wszystkim poza kartkami
+  const sz: any = { rok: 2026, uczestnicy: { A: { nazwa: "Zeta", wsp: 10 }, B: { nazwa: "Alfa", wsp: 10 } }, mecze: { m1: { id: "m1", r: "LM", e: "LP", n: 0, md: 1, data: "2026-09-16", godz: "21:00", d: "A", g: "B", gd: 0, gg: 0, zolte: [3, 1], czerwone: [0, 0] } },
+    rozg: { LM: { wejscia: { LP: ["A", "B"] }, lpMecze: ["m1"], pary: {} } } };
+  ok(UE.tabelaLP(sz, "LM")[0].k === "B" && UE.tabelaLP(sz, "LM")[0].dys === 1 && UE.tabelaLP(sz, "LM")[1].dys === 3, "faza ligowa UEFA: mniej punktów dyscyplinarnych (żółta 1, czerwona 3) — wyżej, przed współczynnikiem");
+  sz.mecze.m1.zolte = [1, 1]; sz.mecze.m1.czerwone = [1, 0];
+  ok(UE.tabelaLP(sz, "LM")[0].k === "B", "czerwona kartka = 3 punkty dyscyplinarne");
+  sz.mecze.m1.czerwone = [0, 0]; sz.uczestnicy.A.wsp = 20;
+  ok(UE.tabelaLP(sz, "LM")[0].k === "A", "przy równych punktach dyscyplinarnych decyduje współczynnik klubowy");
+  sz.uczestnicy.A.wsp = 10;
+  ok(UE.tabelaLP(sz, "LM")[0].k === "B", "pełna równość — kolejność alfabetyczna nazw (UEFA), nie klucza danych");
+  ok(/m\.e === "LP"\) \{ w\.zolte/.test(czytaj("src/engine/generatorPucharowEuropejskich/symulacja.ts")), "kartki losowane we wszystkich meczach fazy ligowej (nie tylko polskich klubów) — po wyniku, wynik meczu bez zmian");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3025,7 +3059,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [75, sekcja75TabeleKryteria]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

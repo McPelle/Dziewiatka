@@ -303,7 +303,9 @@ function symuluj(sz: SezonUefa, m: MeczU, k: Kontekst, s: Silnik): WynikU {
       }
     }
   }
-  if (polski(m.d) || polski(m.g)) { w.zolte = [poisson(1.9, R), poisson(2.1, R)]; w.czerwone = [R() < 0.05 ? 1 : 0, R() < 0.06 ? 1 : 0]; }
+  // kartki: mecze polskich klubów i (P94) cała faza ligowa — punkty dyscyplinarne są kryterium tabeli (art. 18.01 j); losowane
+  // na końcu, więc wyniki meczów się nie zmieniają
+  if (polski(m.d) || polski(m.g) || m.e === "LP") { w.zolte = [poisson(1.9, R), poisson(2.1, R)]; w.czerwone = [R() < 0.05 ? 1 : 0, R() < 0.06 ? 1 : 0]; }
   return w;
 }
 
@@ -391,7 +393,8 @@ function osiagnieto(sz: SezonUefa, r: Rozg, k: string, e: Etap, d: string) {
 }
 
 /** Tabela fazy ligowej z kryteriami UEFA (art. 18): punkty, różnica bramek, bramki, bramki na wyjeździe, zwycięstwa, zwycięstwa
- *  na wyjeździe, punkty rywali, różnica bramek rywali, bramki rywali, (fair play — pominięte), współczynnik klubowy. */
+ *  na wyjeździe, punkty rywali, różnica bramek rywali, bramki rywali, punkty dyscyplinarne (P94: żółta 1, czerwona 3 — mniej wyżej),
+ *  współczynnik klubowy; przy pełnej równości — kolejność alfabetyczna nazw (UEFA: ta sama pozycja, alfabetycznie). Źródła: README. */
 export function tabelaLP(sz: SezonUefa, r: Rozg): WierszLP[] {
   const st = sz.rozg[r]; const t: Record<string, WierszLP> = {};
   const w = (k: string) => (t[k] ??= { k, m: 0, z: 0, r: 0, p: 0, bz: 0, bs: 0, bw: 0, zw: 0, pkt: 0 });
@@ -400,13 +403,17 @@ export function tabelaLP(sz: SezonUefa, r: Rozg): WierszLP[] {
     const m = sz.mecze[id]; if (!m || m.gd == null) continue;
     const D = w(m.d), G = w(m.g); D.m++; G.m++; D.bz += m.gd; D.bs += m.gg!; G.bz += m.gg!; G.bs += m.gd; G.bw += m.gg!;
     if (m.gd > m.gg!) { D.z++; D.pkt += 3; G.p++; } else if (m.gd < m.gg!) { G.z++; G.zw++; G.pkt += 3; D.p++; } else { D.r++; G.r++; D.pkt++; G.pkt++; }
+    D.dys = (D.dys ?? 0) + punktyDyscyplinarneUefa(m, 0); G.dys = (G.dys ?? 0) + punktyDyscyplinarneUefa(m, 1);
   }
   const ryw = (k: string) => rywaleLP(sz, r, k).map((x) => t[x]).filter(Boolean);
   const sum = (k: string, f: (x: WierszLP) => number) => ryw(k).reduce((a, x) => a + f(x), 0);
   return Object.values(t).sort((a, b) => b.pkt - a.pkt || (b.bz - b.bs) - (a.bz - a.bs) || b.bz - a.bz || b.bw - a.bw || b.z - a.z || b.zw - a.zw
     || sum(b.k, (x) => x.pkt) - sum(a.k, (x) => x.pkt) || sum(b.k, (x) => x.bz - x.bs) - sum(a.k, (x) => x.bz - x.bs) || sum(b.k, (x) => x.bz) - sum(a.k, (x) => x.bz)
-    || (sz.uczestnicy[b.k]?.wsp ?? 0) - (sz.uczestnicy[a.k]?.wsp ?? 0) || a.k.localeCompare(b.k));
+    || (a.dys ?? 0) - (b.dys ?? 0)
+    || (sz.uczestnicy[b.k]?.wsp ?? 0) - (sz.uczestnicy[a.k]?.wsp ?? 0) || (sz.uczestnicy[a.k]?.nazwa ?? a.k).localeCompare(sz.uczestnicy[b.k]?.nazwa ?? b.k, "pl") || a.k.localeCompare(b.k));
 }
+/** P94 — punkty dyscyplinarne UEFA (art. 18.01 j regulaminów LM/LE/LK): żółta 1, czerwona 3 (strona 0 gospodarz, 1 gość). */
+export function punktyDyscyplinarneUefa(m: Pick<MeczU, "zolte" | "czerwone">, strona: 0 | 1): number { return (m.zolte?.[strona] ?? 0) + 3 * (m.czerwone?.[strona] ?? 0); }
 function zamknijFazeLigowa(sz: SezonUefa, r: Rozg, d: string) {
   const st = sz.rozg[r]; if (st.ranking || !st.lpMecze?.length) return;
   if (st.lpMecze.some((id) => sz.mecze[id]?.gd == null)) return;

@@ -163,6 +163,7 @@ import { czKlubu, ukaranyKlub, czTer, rodzajNazwyKlubu } from "./audyt2026/rodza
 import { przytnijSkrzynke } from "./skrzynka";
 import { rozliczM20 } from "./mlodziezowiec20";
 import { ogloszenieFairPlay } from "./fairPlay";
+import { ogloszenieLosowania } from "./tabelaLosowanie";
 import { przyNowejGrze } from "./resetModulow";
 
 /** Najlepsza jedenastka kolejki w danej lidze (1 BR, 4 OBR, 4 POM, 2 NAP) wg ocen meczu. */
@@ -1589,6 +1590,7 @@ export function zagrajKolejke(s: StanGry) {
     s.koniecSezonu = true;
     try { dograjDluzszeLigi(s, true); } catch (e) { console.warn("dograjDluzszeLigi", e); } // N23: tabele innych lig końcowe już teraz
     wiadomosc(s, "Koniec sezonu w Twojej lidze! Zobacz tabelę i przejdź do nowego sezonu.");
+    { const t = ogloszenieLosowania(s, tabelaLigi); if (t) wiadomosc(s, t); } // P93: losowanie organu jako ostatnie kryterium tabeli
     { const t = ogloszenieFairPlay(s); if (t) wiadomosc(s, t); } // engine/fairPlay: klasyfikacja ligi zaraz po ostatniej kolejce (dzień gry już się nie toczy)
     { const l = mojaLiga(s); const t = tabelaLigi(s, l); const m = t.findIndex((w) => w.klubId === s.mojKlub) + 1; const pz = s.kluby[s.mojKlub].poziom; const w = rozliczWyzwanie(s, m > t.length - strefyTabeli(s, pz, t.length).spadek && pz < s.ligi.length); /* SIL-040: faktyczna strefa spadku wg regulaminu */ if (w) wiadomosc(s, w); }
     przygotujBarazeGracza(s); // Twoje baraże (jeśli jesteś w strefie) — do rozegrania przed zakończeniem sezonu
