@@ -177,6 +177,8 @@
 //     filtry skautingu w zapisie gry; ten sam ekran w obu karierach.
 // 95. P118 (2.1.18) — dostępność („95Dostepnosc”): tryb dla daltonistów (symulacja Machado 2009, paleta Okabe–Ito, znaki
 //     stref tabeli), czytnik ekranu dla komentarza tekstowego, rozmiar tekstu; ustawienie urządzenia — 4 kariery.
+// 96. P120 (2.1.18) — centrum przepisów sezonu („96CentrumPrzepisow”): zmiany IFAB/PZPN/ZPN 2026/27 ze źródłem (w kodzie),
+//     miejscem w silniku i treścią zgodną z jego liczbami; ten sam ekran w obu karierach.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -3542,6 +3544,31 @@ async function sekcja95Dostepnosc() {
   ok(!/StanGry/.test(czytaj("src/ui/dostepnosc/index.ts")) && /<PanelDostepnosci \/>/.test(czytaj("src/ui/Wiecej.tsx")) && /<PanelDostepnosci \/>/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "ustawienie urządzenia (nie zapisu) — ten sam panel w „Więcej” menedżera i zawodnika, mecz symulowany i grany");
 }
 
+// ——— 96. P120 (2.1.18): centrum przepisów sezonu — zmiany IFAB/PZPN/ZPN i skutki w grze, zgodne z silnikiem ———
+async function sekcja96CentrumPrzepisow() {
+  console.log("\n96. P120 — centrum przepisów sezonu: każda zmiana ma źródło (tylko w kodzie), miejsce w silniku i ten sam ekran w obu karierach");
+  const C = await import("../../src/engine/centrumPrzepisow");
+  const PG = await import("../../src/engine/przepisyGry2026");
+  const MZ = await import("../../src/engine/mlodziezowiec20");
+  const PK = await import("../../src/engine/przepisyPzpn/reformaPkr");
+  const brak = C.ZMIANY_SEZONU.flatMap((z) => z.gdzie.filter((g) => !fs.existsSync(path.join(GRA, g.plik)) || !czytaj(g.plik).includes(g.znak)).map((g) => `${z.id}: ${g.plik} (${g.znak})`));
+  ok(C.ZMIANY_SEZONU.length >= 8 && !brak.length, `${C.ZMIANY_SEZONU.length} zmian — każda działa w silniku (plik + funkcja)${brak.length ? " — BRAK: " + brak.join("; ") : ""}`);
+  ok(C.ZMIANY_SEZONU.every((z) => z.zrodlo.length > 20 && /IFAB|PZPN|ZPN|uchwał|Regulamin|Podręcznik/i.test(z.zrodlo)), "każda zmiana ma organ i źródło (w kodzie)");
+  const ui = C.zmianySezonuDlaGracza(swiatMenedzera());
+  ok(ui.every((x) => !("zrodlo" in x) && !("gdzie" in x)) && !/zrodlo|uchwał|theifab|pzpn\.pl/i.test(czytaj("src/ui/przepisy/PrzepisyPzpn.tsx").split("\n").filter((l) => !l.trim().startsWith("//") && !l.includes("import ")).join("\n")) && ui.every((x) => !/uchwał|theifab|art\.\s*\d/i.test(x.co + x.wGrze)), "UI bez źródeł i numerów uchwał (zasada gry)");
+  // treść zgodna z liczbami silnika
+  ok(PG.minutaPozaBoiskiem({ bramkarz: false, faulZKartka: false }) && !PG.minutaPozaBoiskiem({ bramkarz: true, faulZKartka: false }) && !PG.minutaPozaBoiskiem({ bramkarz: false, faulZKartka: true }) && PG.MINUTA_POZA_BOISKIEM === 1, "Law 5.3: minuta poza boiskiem, wyjątki bramkarz i faul z kartką — jak w opisie");
+  ok(PG.SEKUNDY_ODLICZANIA === 5 && PG.skutekOdliczania("wrzut").wznowienie === "wrzut" && PG.skutekOdliczania("rzutOdBramki").wznowienie === "rozny", "Law 15.2/16.2: 5 sekund; wrzut → wrzut rywala, rzut od bramki → rożny — jak w opisie");
+  ok(PG.varMozePrzejrzec("druga_zolta") && PG.varMozePrzejrzec("pomylka_osoby") && !PG.varMozePrzejrzec("zolta"), "VAR: druga żółta i pomyłka co do osoby — tak; pojedyncza żółta — nie");
+  ok(PG.tylkoKapitanObowiazuje("PZPN", "2026-08-01") && !PG.tylkoKapitanObowiazuje("UEFA", "2027-06-30") && PG.tylkoKapitanObowiazuje("UEFA", "2027-07-01"), "„tylko kapitan”: PZPN już, UEFA/FIFA od 1.07.2027 — jak w opisie");
+  ok(MZ.rocznikPJS(2026) === 2008 && /rocznik 2008/.test(C.ZMIANY_SEZONU.find((z) => z.id === "pjs")!.co), "Pro Junior System: rocznik 2008 i młodsi = rocznikPJS(2026)");
+  ok(PK.SEZON_REFORMY_PKR === 2027 && /2027\/28/.test(C.ZMIANY_SEZONU.find((z) => z.id === "pkr")!.tytul), "Podkarpacie: V liga od 2027/28 = SEZON_REFORMY_PKR");
+  ok(!C.ZMIANY_SEZONU.some((z) => /podwójne dotknięcie/i.test(z.tytul)), "zmiany wcześniejszych sezonów (podwójne dotknięcie przy karnym — 2025/26) nie są pokazywane jako nowe");
+  // obie kariery: ten sam ekran (PrzepisyPzpn), na kopii stanu w karierze zawodnika; ten sam wynik dla tego samego świata
+  const Z = JSON.parse(JSON.stringify(swiatMenedzera())) as StanGry; (Z as { karieraZawodnika?: unknown }).karieraZawodnika = { zawodnikId: "x" } as never;
+  ok(r6(C.zmianySezonuDlaGracza(Z)) === r6(ui) && /"przepisy" && <PrzepisyPzpn s=\{s\}/.test(czytaj("src/ui/Wiecej.tsx")) && /"przepisy" && <PrzepisyPzpn s=\{o\}/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")) && /zmianySezonuDlaGracza/.test(czytaj("src/ui/przepisy/PrzepisyPzpn.tsx")), "ten sam ekran „Przepisy i regulaminy” w obu karierach (zawodnik — kopia do odczytu)");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3550,7 +3577,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [90, sekcja90MojTydzien], [91, sekcja91ZapisOdporny], [92, sekcja92RozbicieNoty], [93, sekcja93Porownanie], [94, sekcja94Wyszukiwarka], [95, sekcja95Dostepnosc], [96, sekcja96CentrumPrzepisow]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

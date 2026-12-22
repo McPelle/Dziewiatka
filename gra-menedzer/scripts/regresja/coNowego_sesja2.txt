@@ -4,3 +4,4 @@ Nota meczu z rozbiciem: zobaczysz, co dało plus, a co minus — gole, asysty, c
 Porównanie zawodników: dodaj 2–3 piłkarzy przyciskiem „⚖ Porównaj” (profil, skauting) i zobacz obok siebie atrybuty, statystyki na 90 minut, kontrakt i wycenę.
 Wyszukiwarka „🔎 Szukaj” (Więcej / Świat): znajdziesz zawodnika, klub, sędziego albo ligę, z filtrami; w skautingu możesz zapisać ulubione filtry misji.
 Dostępność (Więcej): większy tekst, tryb dla daltonistów (tabela ze znakami ▲ ▼, rozróżnialne barwy drużyn) i czytanie komentarza meczu przez czytnik ekranu.
+„Przepisy i regulaminy”: na górze nowe przepisy sezonu 2026/27 — co się zmieniło (IFAB, PZPN, ZPN) i jak to działa w grze.

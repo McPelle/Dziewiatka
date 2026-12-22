@@ -85,3 +85,14 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Ryzyka:** powiększenie na webie to CSS `zoom` całego dokumentu (tekst i układ razem) — przy 150% na wąskim telefonie
   więcej przewijania. Napisy i grafika meczu 3D (`komentarz3d/`, `Mecz3D.tsx` — inne sesje) nie mają trybu daltonisty;
   boisko 2D to widok awaryjny (mecz domyślnie w 3D).
+
+## P120 — centrum przepisów sezonu
+
+* **Co:** `src/engine/centrumPrzepisow.ts` — 8 zmian sezonu 2026/27 (IFAB: minuta poza boiskiem, odliczanie 5 s, VAR; PZPN:
+  tylko kapitan, Pro Junior System, podręczniki licencyjne, delegaci lig centralnych; Podkarpacki ZPN: V liga od 2027/28)
+  z opisem „co się zmieniło” i „w grze”; sekcja na górze `ui/przepisy/PrzepisyPzpn.tsx` (rozwijane pozycje, licznik zdarzeń
+  przepisów w meczach drużyny).
+* **Źródła (KROK 0):** w `src/engine/centrumPrzepisow.README.md` i polu `zrodlo` — przejęte z modułów, które już je sprawdziły.
+  Usunięte z listy: podwójne dotknięcie przy karnym (zmiana z 2025/26, nie „nowa”).
+* **Parytet:** sekcja 96 — pozycje mają plik + funkcję w silniku, opisy = liczby silnika, UI bez źródeł, ten sam ekran w obu karierach.
+* **Ryzyka:** lista jest ręczna — nowa zmiana przepisów w silniku nie pojawi się tu sama (trzeba dopisać pozycję).
