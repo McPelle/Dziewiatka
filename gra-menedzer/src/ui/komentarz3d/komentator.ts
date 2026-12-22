@@ -18,6 +18,7 @@ import { FRAZY_DUETU, type KategoriaDuetu } from "./frazyDuetu";
 import { duetMeczu, type DuetKomentatorow, type OsobaKomentatora, type RolaKomentatora } from "./duet";
 import type { FaktMeczu } from "./duet/kontekst";
 import { tekstDoWymowy } from "./wymowa";
+import { emocjaZTrybunami, reakcjaTrybun, type Trybuny } from "./trybuny";
 
 /** Kategoria zdania: zdania sprawozdawcy (frazy.ts), kwestie duetu (frazyDuetu.ts) i własne powiedzonka osoby. */
 export type KategoriaKomentarza = KategoriaFrazy | KategoriaDuetu | "powiedzonko" | "porownanie";
@@ -106,6 +107,8 @@ export class Komentator {
   private typ?: "1" | "X" | "2"; private zakonczony = false; private licznikPowiedziany = false;
   /** K7: fakty już powiedziane; K8: przepisy już wyjaśnione (raz w meczu); żółte kartki zawodników w tym meczu */
   private obcy = new Map<string, string>();
+  /** K13: ostatnia reakcja trybun (ten sam scenariusz co dźwięk meczu) i jej chwila */
+  private trybuny?: Trybuny & { t: number };
   /** K10: statystyki z policzonych zdarzeń silnika (strzały, celne, rożne, kartki) i gole (minuta, strona, strzelec) — studio */
   private staty = { dom: { s: 0, c: 0, r: 0, k: 0 }, gosc: { s: 0, c: 0, r: 0, k: 0 } }; private goleMeczu: { strona: Strona; min: number; kto?: string }[] = [];
   private faktyUzyte = new Set<number>(); private przepisy = new Set<string>(); private zolte = new Map<string, number>();
@@ -150,6 +153,7 @@ export class Komentator {
     this.ostT = t; this.ostPrio = prio; if (prio >= 7) this.ostWazneT = t;
     this.statystyka[kat] = (this.statystyka[kat] ?? 0) + 1;
     // temperament: wybuchowy sprawozdawca mówi przy emocjach szybciej i wyżej, spokojny ekspert — łagodniej
+    if (this.trybuny && t - this.trybuny.t < 4000) emocja = emocjaZTrybunami(emocja, this.trybuny.emocja); // K13: w rytm trybun
     const tem = osoba.cechy.temperament / 20, em = Math.max(0, Math.min(1, pr.styl.emocja * (mowca === "sprawozdawca" ? emocja * (0.85 + tem * 0.3) : emocja * (0.6 + tem * 0.3))));
     const wymowa = this.obcy.size ? tekstDoWymowy(tekst, [...this.obcy].map(([nazwisko, kraj]) => ({ nazwisko, kraj }))) : tekst;
     this.wyjscie({ tekst, kat, prio, emocja: em, t, wazna: o.wazna ?? (prio >= 9 ? 7000 : prio >= 6 ? 3500 : 2200), mowca, osoba, ...(wymowa !== tekst ? { wymowa } : {}) });
@@ -192,6 +196,7 @@ export class Komentator {
   /** Zdarzenie z silnika 3D. */
   przyjmij(z: Zdarzenie3D, t: number) {
     this.tik(t);
+    this.reakcjaTrybun(z, t); // K13
     switch (z.typ) {
       case "minuta": {
         const nowaPolowa = z.polowa !== this.polowa; const stara = this.polowa;
@@ -365,6 +370,17 @@ export class Komentator {
     const wyg: Strona | undefined = pp.gd > pp.gg ? "dom" : pp.gg > pp.gd ? "gosc" : undefined;
     const wp = wyg ? `${Math.max(pp.gd, pp.gg)}:${Math.min(pp.gd, pp.gg)}` : `${pp.gd}:${pp.gg}`;
     this.ekspert(t, 2600, [wyg ? "ePamiec" : "ePamiecRemis"], { ...this.druzynaPola(wyg), wp }, 1, 0.35);
+  }
+  /** K13: reakcja trybun na to samo zdarzenie (scenariusz dźwięku meczu) — emocja zdań i zdania o trybunach tylko,
+   *  gdy w dźwięku jest wybuch gospodarzy, pomruk zawodu po golu gości albo gwizdy na przerwę. */
+  private reakcjaTrybun(z: Zdarzenie3D, t: number) {
+    const wynik = z.typ === "gol" || z.typ === "minuta" ? z.gd - z.gg : this.gd - this.gg, min = z.typ === "minuta" || z.typ === "gol" ? z.min : this.min;
+    const r = reakcjaTrybun(z, { widzow: this.k.widzow, wynik, min, derby: this.k.derby }); if (!r) return;
+    this.trybuny = { ...r, t };
+    if (this.duet.profil.oprawa.streszczony) return;
+    if (z.typ === "gol" && r.wybuch && this.los.szansa(0.5)) this.pozniej(t, 5200, () => { this.powiedz(this.k.derby ? "tWybuchDerby" : "tWybuch", 6, 0.8, t + 5200, this.druzynaPola("dom"), true, { wazna: 4000 }); });
+    else if (z.typ === "gol" && r.zawod && this.los.szansa(0.6)) this.pozniej(t, 5200, () => { this.powiedz("tZawod", 6, 0.4, t + 5200, this.druzynaPola("gosc"), true, { wazna: 4000 }); });
+    else if (z.typ === "minuta" && r.gwizdy) this.pozniej(t, 1800, () => { this.powiedz("tGwizdy", 6, 0.4, t + 1800, this.druzynaPola("dom"), true, { wazna: 5000 }); });
   }
   /** K10: pola statystyk (strzały, celne, rożne) z policzonych zdarzeń silnika. */
   private polaStatystyk(): Pola {

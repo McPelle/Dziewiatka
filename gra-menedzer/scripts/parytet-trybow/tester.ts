@@ -2983,6 +2983,7 @@ async function sekcjaK1DuetKomentatorow() {
   ok(/studioPoMeczu\(/.test(czytaj("src/ui/komentarz3d/komentator.ts")) && /oprawa\.studio/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K10: studio z policzonych zdarzeń meczu — ten sam komentator w 4 karierach");
   ok(/glosDlaOsoby\(/.test(czytaj("src/ui/komentarz3d/glosKomentatora.ts")) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/wyborGlosu.ts")), "K11: głos osoby z urządzenia i profilu osoby — bez zależności od trybu kariery");
   ok(!/karieraZawodnika|mojKlub|tryb\.|zawodnik/.test(czytaj("src/ui/komentarz3d/etapGlosuB.ts")), "K12: tryb głosu B zależy tylko od urządzenia — identyczny w 4 karierach");
+  ok(/reakcjaNaAkcje/.test(czytaj("src/ui/komentarz3d/trybuny.ts")) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/trybuny.ts")), "K13: trybuny w komentarzu z tego samego scenariusza co dźwięk (szyna zdarzeń 3D wspólna dla 4 karier)");
 }
 
 async function sekcja2114UmowaButow() {

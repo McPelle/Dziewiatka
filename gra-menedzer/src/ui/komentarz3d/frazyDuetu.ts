@@ -111,6 +111,11 @@ export const FRAZY_DUETU = {
   eBohater: ["Bohater meczu? Dla mnie {k} — bramki: {n}.", "Zawodnik meczu: {k}, gole: {n}."],
   eBohaterJedyny: ["Bohater meczu: {k}, autor jedynej bramki.", "Jedna bramka, jeden bohater — {k}."],
   eKluczowyMoment: ["Kluczowy moment: gol w {m}. minucie — od niego prowadzenie {dD} do końca.", "Mecz ustawił gol z {m}. minuty — od tej chwili prowadzenie {dD}."],
+  // ——— K13: trybuny (tylko gdy scenariusz dźwięku trybun ma tę reakcję) ———
+  tWybuch: ["Stadion eksploduje!", "Co się dzieje na trybunach! Kibice {dD} oszaleli.", "Trybuny wstały z miejsc!"],
+  tWybuchDerby: ["W derbach taki gol smakuje podwójnie — trybuny szaleją!", "Derby i taki wybuch radości na trybunach!"],
+  tZawod: ["Pomruk zawodu na trybunach gospodarzy.", "Gol {dD} i niezadowolenie na trybunach gospodarzy.", "Kibice gospodarzy nie kryją zawodu."],
+  tGwizdy: ["Gwizdy z trybun na przerwę — kibice {dD} oczekują więcej.", "Gospodarze schodzą przy gwizdach własnych kibiców."],
   // ——— K8: przepisy (IFAB Przepisy Gry, protokół VAR; źródła w zrodla.ts) — ekspert wyjaśnia po zdarzeniu, raz w meczu ———
   ePrzepisSpalony: ["Spalony: przy podaniu był bliżej bramki niż piłka i przedostatni rywal.", "Za spalonego jest rzut wolny pośredni.",
     "Na własnej połowie nie ma spalonego — tu był już na połowie rywala."],

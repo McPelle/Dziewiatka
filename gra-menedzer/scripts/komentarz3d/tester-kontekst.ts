@@ -12,6 +12,7 @@ import { ZDANIA_DUETU } from "../../src/ui/komentarz3d/frazyOdmiana";
 import { ZRODLA_ZDAN, TWIERDZENIE_O_PRZEPISIE } from "../../src/ui/komentarz3d/zrodla";
 import { wymowaNazwiska, tekstDoWymowy } from "../../src/ui/komentarz3d/wymowa";
 import { skladObsady, rundaPP } from "../../src/engine/generatorSedziow/zasady";
+import { reakcjaTrybun, emocjaZTrybunami } from "../../src/ui/komentarz3d/trybuny";
 import { trybGlosuB, neuronowoWTrybie } from "../../src/ui/komentarz3d/etapGlosuB";
 import { readFileSync } from "node:fs";
 import { glosDlaOsoby, parametryWypowiedzi, SPOKOJNE } from "../../src/ui/komentarz3d/wyborGlosu";
@@ -23,11 +24,11 @@ let testy = 0, bledy = 0;
 const ok = (w: boolean, opis: string) => { testy++; if (!w) { bledy++; console.log("  ✗", opis); } else if (process.env.GADAJ) console.log("  ✓", opis); };
 
 /** Mecz syntetyczny: 90 minut, zdarzenia z listy (minuta → zdarzenie), tik zegara jak w widoku. */
-function mecz(o: { poziom?: number; fakty?: FaktMeczu[]; puchar?: ConstructorParameters<typeof Komentator>[0]["puchar"]; var?: boolean; kraje?: Record<string, string>; przerwa?: boolean; zd?: Record<number, Zdarzenie3D[]>; ziarno?: number; rozgrywki?: "liga" | "uefa"; osoby?: Record<string, "dom" | "gosc"> }) {
+function mecz(o: { poziom?: number; fakty?: FaktMeczu[]; puchar?: ConstructorParameters<typeof Komentator>[0]["puchar"]; var?: boolean; kraje?: Record<string, string>; przerwa?: boolean; widzow?: number; derby?: boolean; zd?: Record<number, Zdarzenie3D[]>; ziarno?: number; rozgrywki?: "liga" | "uefa"; osoby?: Record<string, "dom" | "gosc"> }) {
   const duet = duetMeczu({ dom: "Lech Poznań", gosc: "Pogoń Szczecin", poziom: o.poziom ?? 1, rozgrywki: o.rozgrywki ?? "liga" });
   const wyp: Wypowiedz[] = [];
   const kom = new Komentator({ osoba: (id) => (o.osoby?.[id] ? { imie: "Jan", nazwisko: id === "z1" ? "Nowak" : id === "z3" ? "Schweinsteiger" : "Kowal", kraj: o.kraje?.[id], strona: o.osoby[id] } : undefined), bramkarz: () => undefined,
-    druzyny: { dom: "Lech Poznań", gosc: "Pogoń Szczecin" }, poziom: o.poziom ?? 1, widzow: 5000, pojemnosc: 10000, ziarno: o.ziarno ?? 7, duet, fakty: o.fakty, liniowi: true, puchar: o.puchar, var: o.var }, (w) => wyp.push(w));
+    druzyny: { dom: "Lech Poznań", gosc: "Pogoń Szczecin" }, poziom: o.poziom ?? 1, widzow: o.widzow ?? 5000, derby: o.derby, pojemnosc: 10000, ziarno: o.ziarno ?? 7, duet, fakty: o.fakty, liniowi: true, puchar: o.puchar, var: o.var }, (w) => wyp.push(w));
   let t = 0, gd = 0, gg = 0;
   kom.przyjmij({ typ: "gwizdek", rodzaj: "start" }, t);
   for (let min = 1; min <= 90; min++) {
@@ -205,6 +206,26 @@ console.log("• K12: głos etap B — pobrane głosy gry (licencja, offline), t
   ok(/MIT/.test(lic) && /CC BY 4\.0/.test(lic) && /int8/.test(lic), "licencje modeli (MIT, CC BY 4.0) i kompresja int8 opisane na ekranie licencji");
   const gk = readFileSync(new URL("../../src/ui/komentarz3d/glosKomentatora.ts", import.meta.url), "utf8");
   ok(/neuronowoWTrybie\(this\.trybB, w\.prio\)/.test(gk) && /rozgrzej\(\)/.test(gk), "komentarz: tryb B w kolejce głosu i rozgrzanie modeli przed meczem");
+}
+
+console.log("• K13: emocje w rytm trybun — ten sam scenariusz reakcji co dźwięk meczu");
+{
+  const golD: Zdarzenie3D = { typ: "gol", strona: "dom", kto: "z1", karny: false, glowka: false, dystans: 9, gd: 1, gg: 0, min: 30 };
+  const golG: Zdarzenie3D = { typ: "gol", strona: "gosc", kto: "z2", karny: false, glowka: false, dystans: 9, gd: 0, gg: 1, min: 30 };
+  const rd = reakcjaTrybun(golD, { widzow: 15000, wynik: 1, min: 30 })!, rg = reakcjaTrybun(golG, { widzow: 15000, wynik: -1, min: 30 })!;
+  ok(rd.wybuch && !rd.zawod && rg.zawod && !rg.wybuch && rd.emocja > rg.emocja, "gol gospodarzy: wybuch trybun; gol gości: pomruk zawodu (scenariusz dźwięku)");
+  ok(!reakcjaTrybun(golD, { widzow: 300, wynik: 1, min: 30 })!.wybuch, "garstka widzów — bez zdań o wybuchu stadionu");
+  const przerwaPrzegr = reakcjaTrybun({ typ: "minuta", min: 45, polowa: 1, gd: 0, gg: 2, dom: "", gosc: "", wazne: "przerwa" }, { widzow: 15000, wynik: -2, min: 45 })!;
+  const przerwaProw = reakcjaTrybun({ typ: "minuta", min: 45, polowa: 1, gd: 2, gg: 0, dom: "", gosc: "", wazne: "przerwa" }, { widzow: 15000, wynik: 2, min: 45 })!;
+  ok(przerwaPrzegr.gwizdy && !przerwaProw.gwizdy, "gwizdy na przerwę tylko, gdy gospodarze przegrywają (jak w dźwięku)");
+  ok(emocjaZTrybunami(0.6, 1) > 0.6 && emocjaZTrybunami(0.6, 0.3) < 0.6, "emocja zdań: głośne trybuny — żywiej, zawód — spokojniej");
+  let wyb = 0, zaw = 0, falsz = 0;
+  for (let z = 1; z <= 20; z++) {
+    const a = mecz({ widzow: 15000, ziarno: z, zd: { 30: [golD] }, osoby: { z1: "dom" } }), b = mecz({ widzow: 15000, ziarno: z, zd: { 30: [golG] }, osoby: { z2: "gosc" } });
+    if (a.some((x) => x.kat === "tWybuch")) wyb++; if (b.some((x) => x.kat === "tZawod")) zaw++;
+    if (a.some((x) => x.kat === "tZawod") || b.some((x) => x.kat === "tWybuch") || mecz({ widzow: 200, ziarno: z, zd: { 30: [golD] }, osoby: { z1: "dom" } }).some((x) => /^t[A-Z]/.test(x.kat))) falsz++;
+  }
+  ok(wyb >= 4 && zaw >= 4 && falsz === 0, `zdania o trybunach zgodne z dźwiękiem (wybuch ${wyb}/20, zawód ${zaw}/20, sprzeczne ${falsz})`);
 }
 
 console.log(`\n${testy - bledy}/${testy} ${bledy ? "BŁĘDY" : "OK"}`);
