@@ -18,7 +18,7 @@ export interface DefEtapu {
   wchodza?: number[];                 // indeksy drużyn, które dołączają w tym etapie (rozstawione)
   bezAwansu?: number[];               // etap równoległy: drużyny z wcześniejszego etapu, które tu NIE grają (np. Path A / Path B)
   zEtapu?: string[];                  // skąd awansują uczestnicy (domyślnie poprzedni etap)
-  wycinek?: Record<string, [number, number]>; // tylko część awansu etapu źródłowego (np. zwycięzcy grup i najlepszy z drugich)
+  wycinek?: Partial<Record<string, [number, number]>>; // tylko część awansu etapu źródłowego (np. zwycięzcy grup i najlepszy z drugich)
   neutralny?: boolean; pierwszyUSlabszego?: boolean; bezDogrywki?: boolean; dni?: number[];
   grupyStale?: number[][]; grupaStala?: number[]; // grupy z regulaminu / jedna znana grupa (reszta losowana)            // grupy z regulaminu (regiony, miejsca z tabeli) zamiast losowania
   losuj?: boolean; gospodarzSlabszy?: boolean; // losowanie par (bez rozstawienia) i gospodarz — słabsza drużyna (niższa klasa)
