@@ -738,6 +738,13 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.18 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Spiker każdego klubu: wymyślona osoba stała dla stadionu (DNA, charakter, styl, własne zwroty, pamięć), filtr prawdziwych nazwisk; nagłośnienie wg szczebla (telebim w Ekstraklasie, megafon w klasie C) | `parytet-trybow (78)` [łańcuch] |
+| 2 | Spiker prowadzi mecz: powitanie, składy z odzewem trybun, sędziowie, wyjście drużyn, gol (imię → trybuny nazwisko), zmiany, doliczony czas, frekwencja, zawodnik meczu, pożegnanie; głos z pogłosem stadionu i napisy z osobnym przełącznikiem | `parytet-trybow (78)` [łańcuch] |
+
 ## 2.1.17 (20.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

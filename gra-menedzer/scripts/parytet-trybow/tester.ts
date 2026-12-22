@@ -160,6 +160,9 @@
 // 77. Łatka 2.1.17 — hala i plaża, wersja streszczona („2121PucharyHaliPlazy”): Puchar Polski w futsalu (puchary ZPN → I runda →
 //     1/32 … finał, losowania makroregiony / północ-południe / wolne, gospodarz niższej klasy, dwumecze 1/2 i finału 1 i 3 maja)
 //     i w piłce plażowej (model: 4 grupy, ćwierćfinały, finał); osobny los "pucharFP", raport dnia, zakładka, gablota — 1:1.
+// 78. Łatka 2.1.18 — spikerzy stadionowi S1–S2 („2122Spikerzy”): spiker każdego klubu (ludzie świata, filtr prawdziwych nazwisk,
+//     DNA → cechy, styl, zwroty, głos; nagłośnienie wg szczebla, klasa C — megafon), przebieg meczu z odzewem trybun; głos roli
+//     „spiker” i napisy z osobnym przełącznikiem (ui/spiker) — te same komponenty meczu w 4 karierach.
 //
 //   npx tsx scripts/parytet-trybow/tester.ts [--sciezka krakow-i] [--sezony 5] [--tylko 17 | 1,17 | 9-27]
 //   --sezony: liczba sezonów sekcji wielosezonowych (17 — przebiegi i krok w krok, min. 5; 19 — krok w krok: 63 dni, a z --sezony
@@ -2878,6 +2881,56 @@ async function sekcja2120ZniknieteHerby() {
   ok(fs.existsSync(path.join(GRA, "scripts/inwentarz/wzorzec.json")) && fs.existsSync(path.join(GRA, "scripts/herby-audyt/tester.ts")), "strażnicy: inwentarz gry (spadek = czerwono) i audyt herbów A–Z istnieją");
 }
 
+async function sekcja2122Spikerzy() {
+  console.log("\n78. Łatka 2.1.18 — spikerzy stadionowi S1–S2: spiker każdego klubu (wymyślona osoba z DNA, charakterem, stylem i pamięcią, nagłośnienie wg szczebla) i przebieg meczu (powitanie, składy z odzewem trybun, sędziowie, gol imię → nazwisko, zmiany, doliczony czas, frekwencja, zawodnik meczu, pożegnanie) — 4 kariery 1:1");
+  const SP = await import("../../src/engine/spiker");
+  const g = globalThis as unknown as { localStorage?: Storage }; if (!g.localStorage) { const mp = new Map<string, string>(); g.localStorage = { getItem: (k: string) => mp.get(k) ?? null, setItem: (k: string, v: string) => { mp.set(k, v); }, removeItem: (k: string) => { mp.delete(k); }, clear: () => mp.clear(), key: () => null, length: 0 } as Storage; }
+  const UST = await import("../../src/ui/spiker/ustawienia");
+  const podpisy: string[] = [];
+  for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    const s = sw as any; const ids = Object.keys(s.kluby);
+    const sp = ids.map((id) => SP.spikerKlubu(s, id));
+    ok(sp.every((x) => x.imie && x.nazwisko && x.kto.startsWith("spiker:")), `${tryb}: każdy klub (${ids.length}) ma spikera — wymyśloną osobę`);
+    ok(sp.every((x) => !SP.nazwiskoPrawdziwe(s, x.imie, x.nazwisko)) && SP.prawdziweOsoby(s).size > 100, `${tryb}: filtr prawdziwych nazwisk — żaden spiker nie nosi imienia i nazwiska prawdziwej osoby z danych gry (${SP.prawdziweOsoby(s).size} osób)`);
+    const sig = new Set(sp.map((x) => JSON.stringify([x.dna, x.cechy, x.zwroty, x.styl, x.glos])));
+    ok(sig.size === sp.length && new Set(sp.map((x) => x.dna)).size === sp.length, `${tryb}: każdy spiker unikalny (DNA, cechy, styl, zwroty, głos): ${sig.size}/${sp.length}`);
+    ok(JSON.stringify(SP.spikerKlubu(JSON.parse(JSON.stringify(s)), ids[0])) === JSON.stringify(sp[0]), `${tryb}: spiker stały dla stadionu (ten sam po wczytaniu zapisu)`);
+    const war = Array.from({ length: s.ligi.length }, (_, i) => SP.warunkiNaglosnienia(s, i + 1));
+    ok(war[0].naglosnienie === "pelne" && war[0].telebim && war.some((w) => w.naglosnienie === "skromne") && (war.some((w) => w.naglosnienie === "megafon") || !s.ligi.some((l: any) => /klasa C/i.test(l.nazwa))), `${tryb}: nagłośnienie wg szczebla: ${[...new Set(war.map((w) => w.opis))].join(" / ")}`);
+    // mecz dwóch klubów AI rozegrany do końca
+    const st = JSON.parse(JSON.stringify(s)); const l = st.ligi[2]; st.mojKlub = l.kluby[l.kluby.length - 1];
+    let m: any = null, proby = 0;
+    for (; proby < 6; proby++) { m = rozpocznijMeczNaZywo(st, l.kluby[proby * 2], l.kluby[proby * 2 + 1]); while (!m.koniec) krokMinuty(st, m); if (m.gole.some((x: any) => x.klubId === m.dom.klubId && x.typ !== "samoboj") && m.zmianyLog.length) break; }
+    const spm = SP.spikerMeczu(st, m), kd = st.kluby[m.dom.klubId];
+    const przed = SP.kwestiePrzedmeczowe(st, m);
+    ok(spm.klubId === m.dom.klubId && przed[0].tekst.includes(spm.nazwisko), `${tryb}: spiker gospodarza się przedstawia: „${przed[0].tekst.slice(0, 90)}…”`);
+    const xi = m.dom.start.length ? m.dom.start : m.dom.naBoisku;
+    ok(xi.every((id: string) => przed.some((k, i) => k.kto === "kibice" && k.tekst === `${st.zawodnicy[id].nazwisko}!` && przed[i - 1]?.kto === "spiker" && przed[i - 1].tekst.includes(st.zawodnicy[id].imie))), `${tryb}: skład gospodarzy — spiker numer i imię, trybuny nazwisko (${xi.length} zawodników)`);
+    ok(przed.some((k) => /Sędzią głównym/.test(k.tekst)) && przed.some((k) => /wychodzą|Powitajmy|murawę/.test(k.tekst)) && przed.some((k) => /Skład drużyny gości/.test(k.tekst)), `${tryb}: sędziowie, skład gości i wyjście drużyn`);
+    const gol = m.gole.find((x: any) => x.klubId === m.dom.klubId && x.typ !== "samoboj"); const zg = gol && st.zawodnicy[gol.strzelec];
+    const kg = gol ? SP.kwestieGola(st, m, gol) : [];
+    const iI = kg.findIndex((k) => k.tekst === `${zg?.imie}…`);
+    ok(!!gol && iI > 0 && kg[iI + 1]?.kto === "kibice" && kg[iI + 1].tekst === `${zg.nazwisko}!` && /Stan meczu/.test(kg[kg.length - 1].tekst), `${tryb}: gol gospodarzy — imię → trybuny nazwisko, stan meczu (${kg.length} kwestii)`);
+    const zm = m.zmianyLog[0];
+    ok(!!zm && SP.kwestieZmiany(st, m, zm.klubId, zm.schodzi, zm.wchodzi, 0).length > 0 && SP.kwestieDoliczonego(st, m, 3, 2)[0].tekst.includes("3 minuty") && SP.kwestieFrekwencji(st, m, 4321)[0].tekst.includes("4 321"), `${tryb}: zmiany, doliczony czas i frekwencja (liczby z silnika)`);
+    const koniec = SP.kwestiePozegnania(st, m, { sektorGosci: true }); const zmz = SP.zawodnikMeczu(st, m);
+    ok(!!zmz && koniec.some((k) => k.tekst.includes(`Zawodnikiem meczu został ${zmz.imie}`)) && koniec.some((k) => /sektor/i.test(k.tekst)) && koniec[koniec.length - 1].tekst.includes(spm.zwroty.pozegnanie), `${tryb}: pożegnanie — wynik, zawodnik meczu (najwyższa ocena), komunikat dla sektora gości (UEFA art. 46), własne pożegnanie spikera`);
+    ok(JSON.stringify(SP.kwestiePrzedmeczowe(st, m)) === JSON.stringify(przed) && JSON.stringify(SP.kwestieGola(st, m, gol)) === JSON.stringify(kg), `${tryb}: kwestie deterministyczne (te same przy powtórce)`);
+    podpisy.push(JSON.stringify(ids.filter((id) => st.kluby[id]).sort().slice(0, 40).map((id) => { const x = SP.spikerKlubu(s, id); return [id, x.imie, x.nazwisko, x.styl, x.cechy]; })));
+  }
+  // spiker zależy tylko od danych świata (rejestr ludzi świata), nie od trybu: ten sam rejestr → ci sami spikerzy w obu trybach
+  const zm2 = JSON.parse(JSON.stringify(swiatZawodnika())); zm2.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata));
+  const wsp = Object.keys(zm2.kluby).filter((id) => (swiatMenedzera() as any).kluby[id]).sort().slice(0, 60);
+  const rozne = wsp.filter((id) => { const a = SP.spikerKlubu(swiatMenedzera() as any, id), b = SP.spikerKlubu(zm2, id); return JSON.stringify([a.imie, a.nazwisko, a.dna, a.cechy, a.styl, a.zwroty]) !== JSON.stringify([b.imie, b.nazwisko, b.dna, b.cechy, b.styl, b.zwroty]); });
+  ok(podpisy.length === 2 && rozne.length === 0, `ten sam rejestr ludzi świata → ci sami spikerzy w świecie menedżera i zawodnika (1:1, ${wsp.length} klubów)`);
+  UST.ustawNapisySpikera(false); const wyl = !UST.napisySpikera(); UST.ustawNapisySpikera(true);
+  ok(wyl && UST.napisySpikera() && !/komentarz3d/.test(czytaj("src/ui/spiker/ustawienia.ts")), "przełącznik napisów spikera działa i jest niezależny od komentarza");
+  const M3 = czytaj("src/ui/three/Mecz3D.tsx"), MN = czytaj("src/ui/MeczNaZywo.tsx"), GS = czytaj("src/ui/spiker/glosSpikera.ts"), UD = czytaj("src/ui/dzwiek/UstawieniaDzwieku.tsx");
+  ok(/kwestiePrzedmeczowe\(s, m/.test(M3) && /kwestiePozegnania\(s, m/.test(M3) && /<NapisySpikera/.test(M3) && /kwestieGola\(s, m, g\)/.test(MN), "hak: Mecz3D (przed meczem, zmiany, doliczony, frekwencja, koniec, napisy) i MeczNaZywo (gol) — te same komponenty w karierze menedżera i zawodnika");
+  ok(/MeczNaZywo/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")) && /MeczNaZywo/.test(czytaj("src/ui/PanelDnia.tsx")), "mecz na żywo z tym samym spikerem w obu trybach");
+  ok(/mow\(k\.tekst, "spiker"/.test(GS) && !/komentarz3d/.test(GS) && /ustawNapisySpikera/.test(UD), "głos roli „spiker” (pogłos stadionu, inny niż studio komentatora) przez istniejące API mowy; przełącznik w Ustawieniach dźwięku");
+}
+
 async function sekcja2121PucharyHaliPlazy() {
   console.log("\n77. Łatka 2.1.17 — hala i plaża (wersja streszczona): Puchar Polski w futsalu (od pucharów ZPN do finału) i w piłce plażowej — losowania, wyniki, drabinka w tle, 4 kariery 1:1");
   const FP = await import("../../src/engine/futsalPlaza"); const SB = await import("../../src/engine/smaczkiB/stan"); const FS = await import("../../src/engine/futsalPlaza/stan");
@@ -3088,7 +3141,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [72, sekcja2120ZniknieteHerby], [77, sekcja2121PucharyHaliPlazy]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [72, sekcja2120ZniknieteHerby], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
