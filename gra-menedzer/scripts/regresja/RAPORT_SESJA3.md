@@ -197,3 +197,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** temperatury, próg upału, mnożnik zmęczenia, lista opisów urazów.
 - **Ryzyka:** opis urazu zmieniony po losowaniu typu — długość z typu ogólnego (świadomie: los urazów bez zmian).
 - **Commit:** commit z kodem punktu w tytule
+
+## H45 — prasa i wywiady
+- **Zrobione:** prasa.ts (artykuły, wywiady, odpowiedzi), wpięcie w koniec ligi (dzien.ts) i rozgrywki w tle (swiat.ts), sekcja Prasa w Historii; test w sekcji 100.
+- **Źródło:** brak — model.
+- **Model gry:** całość (zdarzenia, odpowiedzi, skutki).
+- **Ryzyka:** brak połączenia z ogólnym modułem rozgłosu 11-osobowego (poza obszarem sesji).
+- **Commit:** commit z kodem punktu w tytule

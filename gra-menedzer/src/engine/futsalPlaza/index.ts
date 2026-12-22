@@ -39,3 +39,4 @@ export { statystykiKadry } from "./kadry";
 export { treningDnia, wybierzProgram, programDoUI, PROGRAMY, DNI_TRENINGU } from "./trening";
 export { przeniesienieNa11 } from "./przeniesienie";
 export { urazNawierzchni, temperaturaPlazy, upal, URAZY_NAWIERZCHNI, UPAL } from "./nawierzchnia";
+export { artykulFP, odpowiedzFP, prasaDoUI, MEDIA_FP, ODPOWIEDZI } from "./prasa";

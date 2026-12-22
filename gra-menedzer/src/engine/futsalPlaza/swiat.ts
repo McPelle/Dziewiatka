@@ -8,6 +8,7 @@ import { odm } from "../losuj";
 import { losFP } from "./stan";
 import { tekstFP } from "./rozmowy";
 import { aktualizujRanking } from "./ranking";
+import { artykulFP } from "./prasa";
 import { dodajDni, odczytSwiata, postepT, rozgrywkiSwiata, wygranyT, wynikT, type DefEtapu, type DruzynaT, type EdycjaT, type EtapT } from "./turniej";
 import type { Dyscyplina, OsobaFP } from "./typy";
 
@@ -46,6 +47,7 @@ function wpisy(s: StanGry, K: KatalogT, E: EdycjaT, nowe: EtapT[], osoby: OsobyT
           let gole = 0; if (zagral) for (let i = 0; i < nasze; i++) if (r.szansa(K.dysc === "plaza" ? 0.22 : 0.16)) gole++;
           o.kadry.unshift({ d: dzienB(s), data: m.data, kadra: K.kadra, dysc: K.dysc, rywal, wynik: wynikT(m, my), gole, zagral, turniej: E.nazwa } as OsobaFP["kadry"][number]);
           if (o.kadry.length > 30) o.kadry.length = 30;
+          if (gole >= 2) artykulFP(s, z, o, `swk|${E.key}|${m.data}`, `${pelne(z)} z dubletem dla Polski`, `${E.nazwa}, ${m.etap}: Polska — ${rywal} ${wynikT(m, my)}.`); // H45
           logB(s, osobaB(s, z.id), 31, "🇵🇱", tekstFP(s, "kadra_turniej", `swk|${z.id}|${E.key}|${m.data}|${m.a}|${m.b}`, { imie: pelne(z), rozgrywki: E.nazwa, etap: m.etap, rywal, wynik: wynikT(m, my), gole_t: !zagral ? "na ławce" : gole ? odm(gole, "gol", "gole", "goli") : "bez gola" }), 2);
         } else logB(s, osobaB(s, z.id), 31, K.ikona, tekstFP(s, "swiat_mecz", `swm|${z.id}|${E.key}|${m.data}|${m.a}|${m.b}`, { imie: pelne(z), rozgrywki: E.nazwa, etap: m.etap, druzyna, rywal, wynik: wynikT(m, my) }), 1);
       }
@@ -57,6 +59,7 @@ function wpisy(s: StanGry, K: KatalogT, E: EdycjaT, nowe: EtapT[], osoby: OsobyT
       const miejsce = E.klasyfikacja.indexOf(my) + 1;
       o.turnieje.unshift({ d: dzienB(s), nazwa: E.nazwa, miejsce, dysc: K.dysc }); if (o.turnieje.length > 20) o.turnieje.length = 20;
       logB(s, osobaB(s, z.id), 31, miejsce === 1 ? "🏆" : miejsce <= 3 ? "🏅" : "📊", tekstFP(s, miejsce === 1 ? "swiat_tytul" : "swiat_koniec", `swt|${z.id}|${E.key}`, { imie: pelne(z), rozgrywki: E.nazwa, druzyna, miejsce }), miejsce <= 3 ? 3 : 2);
+      if (miejsce <= 3) artykulFP(s, z, o, `swt|${E.key}`, miejsce === 1 ? `${druzyna} najlepsza: ${E.nazwa}` : `Medal dla drużyny ${druzyna}`, `${E.nazwa} — ${miejsce}. miejsce.`); // H45
     }
   }
 }

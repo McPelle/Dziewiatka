@@ -3715,6 +3715,12 @@ async function sekcja100HalaSesja3() {
       ok([...op].some((x) => /stóp|stopy/.test(x)) && FP.urazNawierzchni(s, z, "futsal", "zerwanie ścięgna Achillesa", 1) === "zerwanie ścięgna Achillesa" && t.every((x: number) => x >= 20 && x <= 36) && FP.upal(31) && !FP.upal(29), `H43 — urazy wg nawierzchni (plaża: ${[...op].slice(0, 3).join(" / ")}), ciężkie urazy bez zmian; temperatury lata ${t.join(", ")} °C, upał od 30 °C`);
       const Rz = czytaj("src/engine/futsalPlaza/rozwoj.ts"), Dz2 = czytaj("src/engine/futsalPlaza/dzien.ts");
       ok(/losujUraz\(s, z, \{ lekki: true \}\); const typ = urazNawierzchni/.test(Rz) && /zagrali\.has\(kz\)/.test(Dz2), "H43 — decyzja i długość urazu bez zmian (ten sam los), jeden mecz drugiej dyscypliny dziennie (kolizja futsal / plaża)"); }
+    // H45: prasa i wywiady (redakcje fikcyjne)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); const o: any = FS.osobaFP(s, z.id); const m0 = z.morale;
+      for (let i = 0; i < 6; i++) FP.artykulFP(s, z, o, `t${i}`, "Tytuł", "Treść.");
+      const P = FP.prasaDoUI(o); const wyw = P.wywiad; const odp = wyw ? FP.odpowiedzFP(s, z.id, "pewnie") : "";
+      ok(P.artykuly === 6 && P.rozglos >= 6 && (!wyw || (/Wywiad/.test(odp) && !FP.prasaDoUI(o).wywiad && z.morale >= m0)) && FP.MEDIA_FP.every((m: string) => !/Przegląd Sportowy|Sport\.pl|TVP|Polsat|Canal/.test(m)), `H45 — 6 artykułów, rozpoznawalność ${P.rozglos}, wywiad${wyw ? ` (${wyw.media}) z odpowiedzią` : " — brak w tej serii"}; redakcje — własne marki gry`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

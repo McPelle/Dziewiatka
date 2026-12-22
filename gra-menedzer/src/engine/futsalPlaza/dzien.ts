@@ -23,6 +23,7 @@ import { glowna, glownaDnia } from "./glowna";
 import { trenerDnia } from "./trener";
 import { treningDnia } from "./trening";
 import { temperaturaPlazy, upal } from "./nawierzchnia";
+import { artykulFP } from "./prasa";
 import { czyKarieraZawodnika } from "../smaczkiB/stan";
 import type { Dyscyplina, LigaFP, OfertaFP, OsobaFP, UdzialFP } from "./typy";
 
@@ -196,6 +197,7 @@ function rozegrajLigi(s: StanGry, osoby: { z: Zawodnik; o: OsobaFP }[], flagi: F
           g.o.nagrody = [...nag, ...(g.o.nagrody ?? [])].slice(0, 30);
           for (const x of nag) logB(s, osobaB(s, g.z.id), 31, "🏅", tekstFP(s, "nagroda", `nag|${g.z.id}|${L.key}|${x.nazwa}`, { imie: pelne(g.z), nagroda: x.nazwa, liga: `${L.nazwa} ${sezonTxt}`, wart: x.wart ?? "" }), 3);
         }
+        if (miejsce <= 3 || nag.length) artykulFP(s, g.z, g.o, `kon|${L.key}`, miejsce === 1 ? `${g.u.druzyna} wygrywa ${L.nazwa}` : nag.length ? `${pelne(g.z)}: ${nag[0].nazwa}` : `${g.u.druzyna} na podium`, `${L.nazwa} ${sezonTxt}: ${miejsce}. miejsce, ${g.u.gole} goli ${pelne(g.z)}.`); // 2.1.19 (H45)
         zakonczUdzial(s, g.z.id, L.dysc, miejsce);
       }
     }

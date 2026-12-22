@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { odpowiedzFP, wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
 import { aneksHalaPlaza, NAZWA_HP } from "../../engine/kontrakty/zapisy";
 import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
@@ -224,7 +224,7 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
         </>
       ) : null}
       {zak === "swiat" ? <Swiat w={w} styl={styl} /> : null}
-      {zak === "historia" ? <Historia w={w} styl={styl} /> : null}
+      {zak === "historia" ? <Historia w={w} styl={styl} s={s} zid={zid} akcja={akcja} /> : null}
       {zak === "zasady" ? (
         <>
           <Sekcja tytul="Łączenie z piłką 11-osobową" ikona="📘" styl={styl}>
@@ -277,7 +277,7 @@ function Swiat({ w, styl }: { w: WidokFP; styl?: object }) {
 }
 
 /** 2.1.14: historia i trofea w hali i na plaży — gablota (miejsca 1–3), kariera w liczbach osobno dla obu dyscyplin, sezony. */
-function Historia({ w, styl }: { w: WidokFP; styl?: object }) {
+function Historia({ w, styl, s, zid, akcja }: { w: WidokFP; styl?: object; s: StanGry; zid: string; akcja: (t: string) => void }) {
   const h = historiaFP(w);
   const liczby = (d: Dyscyplina) => { const b = h[d]; return b.sezony || b.powolania ? (
     <Sekcja key={d} tytul={d === "futsal" ? "Futsal w liczbach" : "Piłka plażowa w liczbach"} ikona={d === "futsal" ? "🏟" : "🏖"} styl={styl}>
@@ -295,6 +295,13 @@ function Historia({ w, styl }: { w: WidokFP; styl?: object }) {
       </Sekcja>
       <Sekcja tytul={`Nagrody indywidualne${h.nagrody.length ? ` · ${h.nagrody.length}` : ""}`} ikona="🏅" styl={styl}>
         {h.nagrody.length ? h.nagrody.map((n, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${n.znak} ${n.nazwa}`} wart={`${n.opis}${n.wart ? ` · ${n.wart}` : ""}`} />) : <Text style={st.maly}>Król strzelców, najlepszy zawodnik rozgrywek i drużyna sezonu — przyznawane po zakończonych rozgrywkach (trzeba zagrać co najmniej połowę meczów).</Text>}
+      </Sekcja>
+      <Sekcja tytul={`Prasa${w.prasa.artykuly ? ` · ${w.prasa.artykuly} artykułów` : ""}`} ikona="📰" styl={styl}>
+        <WierszDanych pierwszy etyk="Rozpoznawalność w środowisku" wart={String(w.prasa.rozglos)} />
+        {w.prasa.wywiad ? <View style={{ marginTop: 4 }}>
+          <Text style={st.maly}>{w.prasa.wywiad.media} pyta: „{w.prasa.wywiad.pytanie}”</Text>
+          {w.prasa.odpowiedzi.map((a) => <Przycisk key={a.kod} t={a.tekst} na={() => akcja(odpowiedzFP(s, zid, a.kod))} />)}
+        </View> : <Text style={[st.maly, { marginTop: 4 }]}>Artykuły i wywiady pojawiają się po medalach, nagrodach i meczach kadry.</Text>}
       </Sekcja>
       {w.przeniesienie.cechy.length ? (
         <Sekcja tytul={`Na boisko 11-osobowe · pozycja ${w.przeniesienie.pozycja} (OVR ${w.przeniesienie.ovr})`} ikona="➡️" styl={styl}>

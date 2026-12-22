@@ -66,6 +66,9 @@ const G: Gramatyka = {
   swiat_koniec: ["{rozgrywki} zakończone — {druzyna} na {miejsce}. miejscu. {imie} [wraca do domu z doświadczeniem|zapisuje to w pamięci|ma o czym opowiadać w szatni]."],
   swiat_tytul: ["[Złoto!|Puchar jest nasz!|Zwycięstwo!] {druzyna} wygrywa: {rozgrywki}. {imie} [unosi trofeum|świętuje z kolegami|nie kryje łez radości]."],
   kadra_turniej: ["{rozgrywki} — {etap}: Polska — {rywal} {wynik}. {imie} [w kadrze meczowej|na boisku|gra dla reprezentacji]: {gole_t}."],
+  // 2.1.19 (H45): prasa i wywiady (redakcje fikcyjne — własne marki gry)
+  prasa: ["{media}: „{tytul}” — [{imie} w centrum uwagi|o {imie} mówi się w całym środowisku|krótka rozmowa z {imie} po meczu]. {tresc}", "{media} pisze: „{tytul}”. {tresc} [Komentarze pod tekstem — same pochwały.|W szatni czytają to na głos.]"],
+  wywiad_pytanie: ["{media} prosi {imie} o rozmowę: „{pytanie}”"],
   zostan: ["[Telefon od trenera drużyny {druzyna}|Wiadomość od kierownika drużyny {druzyna}] — [chcą {imie} na kolejny sezon|zapraszają {imie} z powrotem] ({liga}, {ruch}). [„Liczymy na ciebie”|„Miejsce w składzie czeka”]."],
   dolacza: ["{imie} [dołącza do drużyny {druzyna}|podpisuje deklarację gry w drużynie {druzyna}] ({liga}) — [pierwszy trening w {miasto}|zbiórka w hali w {miasto}|zgrupowanie w {miasto}]."],
 };

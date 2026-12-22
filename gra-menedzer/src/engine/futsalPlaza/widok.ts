@@ -29,6 +29,7 @@ import { widokTrenera } from "./trener";
 import { statystykiKadry } from "./kadry";
 import { programDoUI } from "./trening";
 import { przeniesienieNa11 } from "./przeniesienie";
+import { prasaDoUI } from "./prasa";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
 
@@ -59,6 +60,7 @@ export function widokFP(s: StanGry, zid: string) {
     trener: widokTrenera(s, czyKarieraZawodnika(s) ? zid : "menedzer"), kluczTrenera: czyKarieraZawodnika(s) ? zid : "menedzer", // H38
     statKadry: statystykiKadry(o), // H39
     przeniesienie: przeniesienieNa11(z, o), // H42
+    prasa: prasaDoUI(o), // H45
     glowna: glowna(o), bezKlubu: !z.klubId || !s.kluby[z.klubId], kariera11: { mecze: z.meczeKariera ?? z.mecze ?? 0, gole: z.goleKariera ?? z.gole ?? 0 },
     klauzula: NAZWA_KLAUZULI[klauzula(s, z)], kodKlauzuli: klauzula(s, z), sekcjaFutsalu: sekcjaFutsalu(s, z.klubId),
     futsal: dysc("futsal"), plaza: dysc("plaza"),

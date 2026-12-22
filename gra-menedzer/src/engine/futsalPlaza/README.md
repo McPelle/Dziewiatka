@@ -320,6 +320,10 @@ Moduł `nawierzchnia.ts` (los `nawierzchniaFP` — tylko opis urazu, `pogodaFP` 
 - Gra: decyzja o urazie i jego długość bez zmian (ten sam los z 2.0.6 — rozwoj.ts / urazy.ts), opis dopasowany do nawierzchni (parkiet: skręcenie przy zmianie kierunku, stłuczenia o parkiet, przeciążenie łydek; piasek: oparzenie i otarcia stóp, skręcenie w miękkim piasku, skurcze z odwodnienia) — uraz trafia do wspólnej historii zdrowia zawodnika; upał na plaży (≥ 30 °C) — +40% zmęczenia i wpis w raporcie dnia; kalendarz bez kolizji: jeden mecz drugiej dyscypliny dziennie (futsal i plaża tego samego dnia — drugi mecz opuszczony, wpis o kolizji; kolizja z meczem 11-osobowym — bez zmian od 2.0.6).
 - MODEL GRY: temperatury (czerwiec 20–30 °C, lipiec–sierpień 24–36 °C), próg upału, mnożnik zmęczenia, odsetek urazów opisanych jako „nawierzchniowe” (70%).
 
+## Prasa i wywiady (2.1.19 — H45) — MODEL GRY
+Moduł `prasa.ts` (los `prasaFP`, nowe pole opcjonalne `prasa`). Brak regulacji. Redakcje — własne, fikcyjne marki gry (Tygodnik Hala i Plaża, Serwis Parkiet, Radio Bryza, Portal Piąty Zawodnik, Magazyn Piasek) — bez prawdziwych tytułów i logo.
+- Artykuł w raporcie dnia po ważnym wydarzeniu: podium lub nagroda indywidualna w lidze, medal w rozgrywkach w tle (turnieje, puchary europejskie, reprezentacje), dublet w meczu reprezentacji. Co drugi artykuł — prośba o wywiad: trzy odpowiedzi (skromnie / pewnie / „najważniejsza piłka 11-osobowa”), skutek: morale +1…+4, rozpoznawalność; AI odpowiada losowo. Zakładka Historia → Prasa.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
