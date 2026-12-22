@@ -120,3 +120,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** spełnienie kryteriów losowo, sankcje, odwołanie.
 - **Ryzyka:** przepisy 2021 mogą być zastąpione; kara punktowa nie odejmowana w tabeli (świadomie — bez zmiany tabel istniejących lig).
 - **Commit:** commit z kodem punktu w tytule
+
+## H30 — hale: wymiary, pojemność, wynajem
+- **Zrobione:** obiekty.ts (hale i areny), zgodnyZPrzepisem1, obiekt w zakładce; test w sekcji 100.
+- **Źródło:** FIFA Futsal LotG 2025/26 Przepis 1; PZPN V/85 (I.03, I.04); Regulamin FE art. 23.
+- **Model gry:** pojemności, dokładne wymiary w przedziałach, koszty wynajmu.
+- **Ryzyka:** koszty i pojemności nie pochodzą ze źródeł (model) — wyraźnie opisane w README.
+- **Commit:** commit z kodem punktu w tytule

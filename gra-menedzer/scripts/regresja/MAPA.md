@@ -759,6 +759,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 15 | Hala i plaża: ranking reprezentacji (Elo jak ranking FIFA; wygrana/porażka po karnych 0,75/0,5) zmienia się po meczach kadr; rozstawienie do koszyków i siła w losowaniach z rankingu; czołówka i Polska w zakładce Kadry (H24) | `parytet-trybow (100)` [łańcuch] |
 | 16 | Hala i plaża: sędziowie — klasy PZPN (Ekstraklasa, TopAmator A/B/C, plaża), limit wieku 48, lista FIFA po 15 meczach Ekstraklasy; obsada każdego meczu (2 sędziów, w Ekstraklasie trzeci i mierzący czas), awanse i spadki po sezonie (H27) | `parytet-trybow (100)` [łańcuch] |
 | 17 | Hala: licencja klubowa drużyny osoby (Futsal Ekstraklasa, I liga) — 6 kryteriów V/85 (S.01, S.02, I.03, I.04, P.04, F.01), decyzja do 25.06 / 30.06, sankcje 100–5000 zł albo 1–5 pkt (H29) | `parytet-trybow (100)` [łańcuch] |
+| 18 | Hala: obiekt drużyny osoby — wymiary boiska z Przepisu 1 (25–42 × 16–25 m; Ekstraklasa ≥ 38 × 18 wg licencji), pojemność, sektor gości ≥ 5% (min. 15), wynajem za mecz (model) (H30) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

@@ -3632,6 +3632,14 @@ async function sekcja100HalaSesja3() {
         ok(ok1 && kary && FP.licencjaDruzyny(s, "X", "fI", 2026).data === "2026-06-30", "H29 — licencja: 6 kryteriów (S.01, S.02, I.03, I.04, P.04, F.01), decyzje do 25.06 (Ekstraklasa) / 30.06 (I liga), sankcje 100–5000 zł albo 1–5 pkt");
         sg.push(lic.map((x: any) => x.decyzja[0]).join("").length + ""); }
       ok(sg[0] === sg[1], "H29: te same postępowania w obu światach (1:1)"); }
+    // H30: hale futsalu — Przepis 1 (25–42 × 16–25 m, międzynarodowe 38–42 × 20–25), licencja I.04 (≥ 38 × 18), sektor gości I.03
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const L = FP.ligaFP(s, "fEkstra", 2026, undefined); const H = L.druzyny.map((d: any) => FP.obiektDruzyny(s, d.nazwa, d.miasto, "futsal", 1));
+      const Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie").druzyny.map((d: any) => FP.obiektDruzyny(s, d.nazwa, d.miasto, "futsal", 4));
+      ok(H.every((h: any) => h.licencjaOK && FP.zgodnyZPrzepisem1(h) && h.sektorGosci >= Math.max(15, h.pojemnosc * 0.05)) && Z.every((h: any) => FP.zgodnyZPrzepisem1(h)) && JSON.stringify(FP.obiektDruzyny(s, L.druzyny[0].nazwa, L.druzyny[0].miasto, "futsal", 1)) === JSON.stringify(H[0]), "H30 — hale: wymiary z Przepisu 1, Ekstraklasa ≥ 38 × 18 (I.04), sektor gości ≥ 5% (min. 15); ten sam obiekt przy każdym odczycie");
+      // H31: sezonowa arena plażowa — Przepis 1 plaży (35–37 × 26–28 m, piasek ≥ 40 cm), rozstawiona czerwiec–sierpień
+      const B = FP.ligaFP(s, "pEkstra", 2027, undefined).druzyny.map((d: any) => FP.obiektDruzyny(s, d.nazwa, d.miasto, "plaza", 1));
+      ok(B.every((a: any) => FP.zgodnyZPrzepisem1(a) && a.sezonowy && FP.arenaStoi(a, "2027-07-15") && !FP.arenaStoi(a, "2027-10-01")), "H31 — arena plażowa: boisko 35–37 × 26–28 m, piasek ≥ 40 cm, obiekt sezonowy (czerwiec–sierpień)"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

@@ -265,6 +265,10 @@ Moduł `licencja.ts`, los `licencjaFP`.
 - Gra: postępowanie licencyjne drużyny osoby w Futsal Ekstraklasie i I lidze na sezon (kryteria spełnione / niespełnione, decyzja, sankcja) — zakładka Futsal.
 - MODEL GRY: spełnienie kryteriów (los zależny od ligi), wysokość sankcji, wynik odwołania; brak wycofań z powodu licencji; sankcja punktowa pokazywana, ale nie odejmowana w tabeli (tabela ligi bez zmian — zgodność zapisów).
 
+## Obiekty: hale futsalu i areny plażowe (2.1.19 — H30, H31)
+Moduł `obiekty.ts` (deterministycznie z nazwy drużyny, los `obiektyFP`); zakładka: obiekt drużyny osoby.
+- **Hala (H30)** — Przepisy Gry w Futsal FIFA 2025/26, Przepis 1: boisko w meczach międzynarodowych 38–42 × 20–25 m, w pozostałych 25–42 × 16–25 m, linie 8 cm, bramka 3 × 2 m; Przepisy Licencyjne dla klubów futsalu (PZPN V/85 z 25.05.2021) I.04 — boisko co najmniej 38 × 18 m, I.03 — sektor gości ≥ 5% miejsc, min. 15; Regulamin Futsal Ekstraklasy art. 23 — protokół weryfikacji hali. MODEL GRY: wymiary w dozwolonych przedziałach wg szczebla (Ekstraklasa / I liga ≥ 38 × 20), pojemność (np. Ekstraklasa 500–3000), koszt wynajmu hali za mecz (zł) — brak źródeł z cenami, wartości modelowe.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

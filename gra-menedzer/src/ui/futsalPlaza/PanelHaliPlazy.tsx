@@ -67,6 +67,7 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           <SiatkaKafli kolumny={4} kafle={[{ etykieta: "Mecze", wartosc: u.mecze }, { etykieta: "Gole", wartosc: u.gole }, { etykieta: "Asysty", wartosc: u.asysty }, { etykieta: "Śr. ocena", wartosc: u.mecze ? PL(u.oceny / u.mecze) : "—" }]} />
           <WierszDanych pierwszy etyk="Kartki" wart={`${u.zolte} ż. · ${u.czerwone} cz.${u.pauza ? ` · pauza ${u.pauza}` : ""}`} />
           <WierszDanych etyk="Opuszczone mecze" wart={u.opuszczone} />
+          {x.obiekt ? <WierszDanych etyk={x.obiekt.nazwa} wart={`${x.obiekt.dl} × ${x.obiekt.szer} m · ${x.obiekt.pojemnosc} miejsc${x.obiekt.sektorGosci ? ` (goście ${x.obiekt.sektorGosci})` : ""}${x.obiekt.piasekCm ? ` · piasek ${x.obiekt.piasekCm} cm` : ""}${x.obiekt.sezonowy ? (x.obiekt.stoi ? " · arena rozstawiona" : " · arena rozebrana (poza sezonem)") : ""} · ${x.obiekt.kosztOpis}: ${zl(x.obiekt.koszt)}`} /> : null}
           <WierszDanych etyk="Zwrot kosztów" wart={`${zl(u.zwrot)} / mecz · razem ${zl(u.zarobek)}`} />
           {x.liga?.nastepny ? <WierszDanych etyk="Następny mecz" wart={`${x.liga.nastepny.data} · ${x.liga.nastepny.rywal}`} /> : null}
           {x.liga?.nastepny?.sedziowie ? <WierszDanych etyk="Sędziowie (obsada)" wart={`${x.liga.nastepny.sedziowie.sedzia}, ${x.liga.nastepny.sedziowie.drugi}${x.liga.nastepny.sedziowie.trzeci ? ` · trzeci: ${x.liga.nastepny.sedziowie.trzeci}` : ""}${x.liga.nastepny.sedziowie.czas ? ` · czas: ${x.liga.nastepny.sedziowie.czas}` : ""}`} /> : null}
