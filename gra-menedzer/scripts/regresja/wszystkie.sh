@@ -17,6 +17,8 @@ TMPR=$(mktemp -d "${TMPDIR:-/tmp}/regresja.XXXXXX"); trap 'rm -rf "$TMPR" /tmp/d
 LISTA=$(cat <<'L'
 kariera-zawodnika/test_starzenie.ts
 latka204/tester.ts
+mecz3d/laboratorium.ts --mecze 40
+mecz3d/kontrole.ts
 latka166/test_unikalnosc_swiata.ts
 kariera-zawodnika/test_rozwoj_juniorow.ts
 latka201/tester.ts

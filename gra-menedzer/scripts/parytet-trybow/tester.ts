@@ -3295,6 +3295,30 @@ async function sekcja75TabeleKryteria() {
   ok(NL.zwyklaNazwaLigi("IV liga śląska") === "IV liga" && NL.zwyklaNazwaLigi("II Liga Śląska, gr. 1") === "V liga" && NL.zwyklaNazwaLigi("III Liga Śląska I (Bytom-Zabrze)") === "klasa okręgowa", "śląskie: I Liga Śląska = IV liga, II Liga Śląska = V liga, III Liga Śląska = klasa okręgowa");
 }
 
+async function sekcja140Mecz3DParytet() {
+  console.log("\n140. Sesja 4 — nowy mecz 3D: rdzeń (fizyka, AI, odgrywacz minuty) rozgrywa wynik silnika 1:1 w karierze menedżera i zawodnika");
+  const K = await import("../mecz3d/kontrole");
+  for (const [w, o] of K.kontrolaParytetu([["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]])) ok(w, o);
+  ok(/odgrywaczMeczu/.test(czytaj("src/ui/mecz3d/most.ts")) && /krokMinuty/.test(czytaj("src/ui/mecz3d/most.ts")), "jeden silnik: most 3D woła krokMinuty (engine/meczNaZywo) — wynik zawsze z silnika");
+}
+async function sekcja141Mecz3DDeterminizm() {
+  console.log("\n141. Sesja 4 — mecz 3D: determinizm z ziarna meczu (bez Math.random w rdzeniu)");
+  const K = await import("../mecz3d/kontrole");
+  for (const [w, o] of K.kontrolaDeterminizmu(swiatMenedzera(), ustawZiarno)) ok(w, o);
+  const rdzen = fs.readdirSync(path.join(GRA, "src/ui/mecz3d/rdzen")).map((f) => czytaj("src/ui/mecz3d/rdzen/" + f)).join("\n");
+  ok(!/Math\.random\(/.test(rdzen), "rdzeń meczu 3D nie woła Math.random (losowość z ziarna: rdzen/los.ts)");
+}
+async function sekcja142Mecz3DFizyka() {
+  console.log("\n142. Sesja 4 — mecz 3D: fizyka piłki (normy FIFA nawierzchni, Magnus, celowanie)");
+  const K = await import("../mecz3d/kontrole");
+  for (const [w, o] of K.kontrolaFizyki()) ok(w, o);
+}
+async function sekcja143Mecz3DWydajnosc() {
+  console.log("\n143. Sesja 4 — mecz 3D: profile urządzeń (iPhone 17 Pro Max 4K / słaby telefon) i płynny regulator jakości");
+  const K = await import("../mecz3d/kontrole");
+  for (const [w, o] of K.kontrolaWydajnosci()) ok(w, o);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3303,7 +3327,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [140, sekcja140Mecz3DParytet], [141, sekcja141Mecz3DDeterminizm], [142, sekcja142Mecz3DFizyka], [143, sekcja143Mecz3DWydajnosc]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

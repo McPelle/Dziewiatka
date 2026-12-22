@@ -1,0 +1,35 @@
+// Stałe fizyczne meczu 3D. KROK 0: każda liczba z przepisów albo z literatury — źródła w docs/ARCHITEKTURA_MECZ3D.md
+// (sekcja „Źródła stałych”). Wartości oznaczone MODEL to parametry modelu gry (opisane w README laboratorium), nie fakty.
+
+/** IFAB Przepis 1 — boisko meczów międzynarodowych 100–110 × 64–75 m; gra przyjmuje 105 × 68 (wymiary UEFA dla stadionów kat. 4). */
+export const BOISKO = { dl: 105, sz: 68 } as const;
+/** IFAB Przepis 1 — bramka: 7,32 m między słupkami, 2,44 m do spodu poprzeczki, słupki i poprzeczka do 12 cm szerokości. */
+export const BRAMKA = { szer: 7.32, wys: 2.44, slupek: 0.12, glebokosc: 2.0 /* MODEL: głębokość siatki */ } as const;
+/** IFAB Przepis 1 — pole karne 16,5 m, pole bramkowe 5,5 m, punkt karny 11 m, koło 9,15 m. */
+export const LINIE = { karne: 16.5, bramkowe: 5.5, punktKarny: 11, kolo: 9.15 } as const;
+/** IFAB Przepis 2 — piłka rozmiaru 5: obwód 68–70 cm, masa 410–450 g. Gra: środek przedziałów. */
+export const PILKA = { obwod: 0.69, masa: 0.43, get r() { return this.obwod / (2 * Math.PI); } } as const;
+/** Gęstość powietrza (ISA, 15 °C, poziom morza) i grawitacja standardowa. */
+export const POWIETRZE = { rho: 1.225 } as const;
+export const G = 9.80665;
+
+/** Aerodynamika piłki (Goff i Carré 2009, Am. J. Phys. 77; Asai i in. 2007, Sports Eng. 10): współczynnik oporu
+ *  ~0,25–0,30 powyżej kryzysu oporu, ~0,45–0,5 poniżej (piłka wolna, Re < ~2·10^5 → v < ~10 m/s).
+ *  Siła nośna Magnusa: C_L rośnie z parametrem rotacji S = rω/v (C_L ≈ 0,2–0,3 przy S ≈ 0,2–0,3). */
+export const AERO = { cdSzybka: 0.27, cdWolna: 0.47, vKryzys: 11 /* m/s, środek przejścia */, szerKryzys: 2.5, clNachylenie: 1.05, clMax: 0.35 } as const;
+
+/** Kontakt piłki z murawą — wymagania FIFA Quality Programme for Football Turf (odbicie piłki puszczonej z 2 m: 0,60–1,00 m,
+ *  toczenie z rampy: 4–10 m). Współczynnik restytucji e = √(h_odbicia / h_zrzutu) → 0,55–0,71. Trawa naturalna i pogoda: MODEL
+ *  w tym przedziale (mokra — niżej, szybciej toczy się; zmarznięta — wyżej; śnieg — mocno hamuje). */
+export interface Nawierzchnia { e: number; /** tarcie przy kozłowaniu (zmiana prędkości stycznej) */ mu: number; /** opór toczenia × g */ crr: number }
+export function nawierzchnia(w: { sztuczna?: boolean; mokro?: boolean; snieg?: boolean; mroz?: boolean; zuzycie?: number }): Nawierzchnia {
+  let e = w.sztuczna ? 0.66 : 0.62, mu = 0.45, crr = w.sztuczna ? 0.068 : 0.078;
+  if (w.mokro) { e -= 0.05; mu = 0.3; crr *= 0.72; }
+  if (w.snieg) { e -= 0.1; mu = 0.6; crr *= 2.2; } else if (w.mroz) { e += 0.06; mu = 0.35; crr *= 0.85; }
+  const z = Math.max(0, Math.min(1, w.zuzycie ?? 0)); e -= 0.04 * z; crr *= 1 + 0.35 * z;
+  return { e: Math.max(0.5, Math.min(0.72, e)), mu, crr };
+}
+
+/** Ruch zawodników (dane meczowe z systemów śledzenia: prędkość maksymalna zawodowców ~30–36 km/h, przyspieszenie maks.
+ *  ~4–6 m/s²). Mapowanie atrybutów gry 1–99 na te przedziały: MODEL. */
+export const RUCH = { vMin: 7.2, vMax: 9.7, aMin: 3.4, aMax: 5.6, hamMax: 7.5, trucht: 2.2, bieg: 4.2, promien: 0.38 } as const;

@@ -1,0 +1,212 @@
+// Nowy mecz 3D z grą (sesja 4, etap B planu: kroki 9–14) — scena na nowym fundamencie:
+//  • wynik każdej minuty z silnika (engine/meczNaZywo przez ui/mecz3d/most), rozgrywany fizyką i AI rdzenia (ui/mecz3d/rdzen),
+//  • kamera TV z reżysera (rdzen/rezyser): wysoko z boku z wyprzedzeniem, pod polem karnym ujęcie z bramką na dole kadru,
+//  • HUD (hud/Hud.tsx): tabelka wyniku z napisami, joystick + 3 przyciski kontekstowe, znacznik sterowanego, mini-mapa,
+//  • stadion, murawa (koszenie), bandy LED i postacie — istniejące moduły sceny (stadion3d, zawodnik3d / pilkarzModel —
+//    model i tekstury postaci należą do agenta 4K, tu używane przez jego API),
+//  • fabryka renderera WebGPU → WebGL2 i regulator jakości (ui/mecz3d/wydajnosc) z dopiskiem w liczniku klatek.
+// Przycisk = decyzja silnika („mecz z oczu zawodnika”: wybierzDecyzje) — rozstrzygnięcie zostaje w silniku (jeden organizm).
+import { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
+import * as THREE from "three";
+import type { MeczLive } from "../../engine/meczNaZywo";
+import { wybierzDecyzje } from "../../engine/meczNaZywo";
+import type { Decyzja } from "../../engine/silnikSymulacja/decyzje";
+import { stanBelki } from "../../engine/realizmMeczu/oprawaRozgrywek";
+import type { StanGry } from "../../engine/types";
+import { barwyKlubu } from "../../data/barwy";
+import { HERBY } from "../../data/herby";
+import { kluczHerbu } from "../Herb";
+import { uriObrazka } from "../three/Konferencja3D";
+import { utworzRenderer, type UchwytRenderera } from "../three/renderer/utworzRenderer";
+import { odswiezLicznikFps, ustawDopisekFps } from "../three/renderer/licznikFps";
+import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
+import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
+import { ladujModele } from "../three/pilkarzModel";
+import { stylGry } from "../three/realizm3d/stylGry";
+import { nastepnaMinuta, odgrywaczMeczu, znani } from "./most";
+import { Rezyser, napisZdarzenia, type RodzajUjecia } from "./rdzen/rezyser";
+import { R as R_PILKI } from "./rdzen/pilka";
+import type { Odgrywacz } from "./rdzen/odgrywacz";
+import { PROFILE, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc";
+import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud/Hud";
+import { Galka, PrzyciskiMeczu, tempoZGalki, type Akcja } from "./hud/Sterowanie";
+
+export interface OpcjeMeczuGranego {
+  s: StanGry; m: MeczLive;
+  /** sterowany zawodnik (kariera zawodnika: postać gracza; menedżer: zawodnik najbliżej piłki — zmiana przyciskiem) */ sterowany?: string;
+  noc?: boolean; pogoda?: "slonce" | "deszcz" | "snieg" | "mgla"; widzowie?: number;
+  /** wymuszony profil (test, ustawienia) */ profil?: NazwaProfilu;
+  /** tempo gry (1 = czas rzeczywisty w trybie skrótu) */ tempo?: number;
+  /** stop na minucie (narzędzia, zrzuty) — symulacja zatrzymuje się po rozegraniu tej minuty */ stopMinuta?: number;
+  onKoniec?: () => void;
+  /** narzędzia (zrzuty na wolnym renderowaniu programowym): stały czas gry na wyrenderowaną klatkę [s] zamiast zegara ściennego */ czasNaKlatke?: number | (() => number);
+  /** narzędzia: dostęp do rdzenia (zrzuty, testy w przeglądarce) */ onGotowe?: (u: { o: Odgrywacz; rezyser: Rezyser; kamera: THREE.PerspectiveCamera }) => void;
+}
+
+/** Przycisk → decyzja silnika (rozstrzygnięcie w silniku: „mecz z oczu zawodnika”). ZMIANA i WYJŚCIE BR. — tylko sterowanie w 3D. */
+const DEC: Partial<Record<Akcja, Decyzja>> = { podanieZiemia: "podanie", prostopadle: "podanie", podanieGora: "dosrodkowanie", strzal: "strzal", zwod: "drybling", oslona: "drybling", pressing: "pressing", podwojenie: "pressing", wslizg: "odbior", odbior: "odbior" };
+const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
+
+export function MeczGrany3D(o: OpcjeMeczuGranego) {
+  const host = useRef<HTMLDivElement | null>(null);
+  const { s, m } = o;
+  const kD = s.kluby[m.dom.klubId], kG = s.kluby[m.gosc.klubId];
+  const barwy: [string, string] = [barwyKlubu(kD.nazwa)[0], (() => { const [a, b] = barwyKlubu(kG.nazwa); return a.toLowerCase() === barwyKlubu(kD.nazwa)[0].toLowerCase() ? b : a; })()];
+  const [tab, setTab] = useState<StanTabelki>({ skroty: [skrotKlubu(kD.nazwa), skrotKlubu(kG.nazwa)], herby: [herbKlubu(kD), herbKlubu(kG)], barwy, wynik: [0, 0], zegar: "0'" });
+  const [mapa, setMapa] = useState<{ kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number] }>({ kropki: [], pilka: [0, 0] });
+  const [tryb, setTryb] = useState<"atak" | "obrona">("atak");
+  const [ster, setSter] = useState<string | undefined>(o.sterowany);
+  const znacznik = useRef<unknown>(null);
+  const odRef = useRef<Odgrywacz | null>(null);
+  const sterRef = useRef<{ joy: [number, number]; sprint: boolean; akcja: Akcja | null; id?: string }>({ joy: [0, 0], sprint: false, akcja: null, id: o.sterowany });
+  sterRef.current.id = ster;
+
+  useEffect(() => {
+    const el = host.current; if (!el) return;
+    let anul = false, raf = 0, u: UchwytRenderera | null = null;
+    const scena = new THREE.Scene();
+    (async () => {
+      await Promise.race([ladujModele().catch(() => false), new Promise((r) => setTimeout(r, 6000))]);
+      if (anul) return;
+      const prof = PROFILE[o.profil ?? wykryjProfil({ ua: navigator.userAgent, szer: innerWidth, wys: innerHeight, dpr: devicePixelRatio, rdzenie: navigator.hardwareConcurrency, pamiecGB: (navigator as { deviceMemory?: number }).deviceMemory })];
+      const reg = new RegulatorJakosci(prof);
+      u = await utworzRenderer({ nazwa: "mecz-grany", antialias: reg.jakosc.cienie > 0 });
+      if (anul) { u.zwolnij(); return; }
+      const W = () => el.clientWidth || 390, H = () => el.clientHeight || 700;
+      const dopasuj = () => { const r = reg.rozmiar(W(), H(), devicePixelRatio); u!.setPixelRatio(r.ratio); u!.setSize(W(), H()); };
+      dopasuj(); el.appendChild(u.domElement); u.domElement.style.display = "block";
+      u.renderer.shadowMap.enabled = reg.jakosc.cienie > 0;
+      odswiezLicznikFps(); ustawDopisekFps(reg.opis());
+      // —— stadion, światło ——
+      ustawWymiaryBoiska(105, 68);
+      const lekka = reg.jakosc.tlum < 9000;
+      const sw = swiatla(scena, !!o.noc, o.pogoda === "mgla", lekka, false, o.pogoda === "snieg" || o.pogoda === "deszcz" ? o.pogoda : null);
+      if (sw.slonce) { sw.slonce.castShadow = reg.jakosc.cienie > 0; sw.slonce.shadow.mapSize.set(reg.jakosc.cienie > 1 ? 2048 : 1024, reg.jakosc.cienie > 1 ? 2048 : 1024); }
+      const stad = zbudujStadion(s, kD, { noc: !!o.noc, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? 8000, lekka });
+      scena.add(stad.grupa);
+      // —— rdzeń meczu ——
+      const od = odgrywaczMeczu(s, m, { tryb: "skrot", pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" } });
+      if (ster) od.sterowany = ster;
+      const rez = new Rezyser(1); // kamera główna po stronie +z: gospodarze (1. połowa) atakują w prawo ekranu
+      odRef.current = od;
+      const kamera = new THREE.PerspectiveCamera(31, W() / H(), 0.5, 1500);
+      // —— postacie ——
+      const postacie = new Map<string, Postac>();
+      const dodajPostac = (id: string) => {
+        if (postacie.has(id)) return;
+        const c = od.ciala.get(id); if (!c) return;
+        const z = s.zawodnicy[id], br = c.bramkarz, kol = c.sd === 0 ? barwyKlubu(kD.nazwa) : barwyKlubu(kG.nazwa);
+        const kos = br ? (c.sd === 0 ? "#f2c418" : "#16a34a") : c.sd === 0 ? barwy[0] : barwy[1];
+        const p = stworzPostac({ ...wyglad3D(z, { poziom: m.poziom }), koszulka: kos, dodatek: br ? "#111111" : kol[1], spodenki: br ? "#111111" : kol[1], getry: kos, nr: z?.numer ?? 0, nazwisko: z?.nazwisko, seed: [...id].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0), model: true, lekka });
+        p.g.traverse((x) => { if ((x as THREE.Mesh).isMesh) (x as THREE.Mesh).castShadow = reg.jakosc.cienie > 1; });
+        scena.add(p.g); postacie.set(id, p);
+      };
+      for (const id of od.ciala.keys()) dodajPostac(id);
+      const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_PILKI * 1.6, 24, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }));
+      pilka.castShadow = reg.jakosc.cienie > 0; scena.add(pilka);
+      // —— pętla ——
+      const flip = () => (m.polowa === 2 || m.polowa === 4 ? -1 : 1); // zmiana stron w 2. połowie (układ wyświetlania)
+      let wynik: [number, number] = [m.gd, m.gg], napis: string | null = null, napisT = 0, hudT = 0, ost = performance.now(), acc = 0, ostZd = od.zdarzenia.length, koniec = false;
+      let minutaGotowa = true;
+      const petla = () => {
+        raf = requestAnimationFrame(petla);
+        const teraz = performance.now(), msK = teraz - ost; ost = teraz;
+        const ck = typeof o.czasNaKlatke === "function" ? o.czasNaKlatke() : o.czasNaKlatke;
+        const dt = (ck ?? Math.min(0.05, msK / 1000)) * (o.tempo ?? 1);
+        if (reg.klatka(msK)) { dopasuj(); ustawDopisekFps(reg.opis()); }
+        // silnik: nowa minuta, gdy odgrywacz skończył poprzednią
+        if (minutaGotowa && od.gotowa && !koniec) {
+          if (m.koniec || (o.stopMinuta !== undefined && m.min >= o.stopMinuta)) { koniec = m.koniec; if (m.koniec) { napis = "KONIEC MECZU"; napisT = 99; o.onKoniec?.(); } }
+          else { const { wejscie } = nastepnaMinuta(s, m, znani(od)); od.minuta(wejscie); for (const id of od.ciala.keys()) dodajPostac(id); }
+        }
+        minutaGotowa = true;
+        // sterowanie
+        const st = sterRef.current;
+        od.sterowany = st.id ?? null; od.joy = [st.joy[0] * flip(), st.joy[1] * flip()]; od.sprint = st.sprint;
+        acc += dt; let n = 0; const nMax = ck ? 600 : 5; while (acc >= 1 / 60 && n < nMax) { od.krok(1 / 60); acc -= 1 / 60; n++; } if (n === nMax) acc = 0;
+        // zdarzenia → wynik, napisy, ujęcia, pozy
+        for (; ostZd < od.zdarzenia.length; ostZd++) {
+          const z = od.zdarzenia[ostZd];
+          if (z.typ === "gol" && z.sd !== undefined) { wynik = z.sd === 0 ? [wynik[0] + 1, wynik[1]] : [wynik[0], wynik[1] + 1]; stad.ledy?.gol(z.sd === 0 ? barwy[0] : barwy[1], "#ffffff", `GOL! ${s.zawodnicy[z.kto ?? ""]?.nazwisko?.toUpperCase() ?? ""}`); rez.wymus("zblizenie", 3.2); }
+          const t = napisZdarzenia(z.typ); if (t && z.typ !== "gol") { napis = t; napisT = 2.6; }
+          const uj: Partial<Record<string, RodzajUjecia>> = { rozny: "rozny", wolny: "wolny", karny: "karny" }; if (uj[z.typ]) rez.wymus(uj[z.typ]!, 2.2);
+          const p = z.kto ? postacie.get(z.kto) : undefined;
+          if (p && (z.typ === "strzal" || z.typ === "podanie")) { p.poza = z.typ === "strzal" ? "strzal" : "podanie"; p.pozaT = 0.45; }
+          if (p && z.typ === "obrona") { p.poza = "rzut"; p.pozaT = 0.7; p.kierParady = z.z > 0 ? 1 : -1; }
+        }
+        if (napisT > 0) { napisT -= dt; if (napisT <= 0) napis = null; }
+        // postacie i piłka (układ wyświetlania)
+        const f = flip();
+        for (const [id, p] of postacie) {
+          const c = od.ciala.get(id);
+          if (!c) { p.g.visible = false; continue; }
+          p.g.visible = true; p.g.position.set(c.p[0] * f, c.y, c.p[1] * f);
+          p.g.rotation.y = Math.atan2(c.h[0] * f, c.h[1] * f);
+          animuj(p, Math.hypot(c.v[0], c.v[1]), dt);
+        }
+        const bp = od.pilka.p; pilka.position.set(bp[0] * f, bp[1] + R_PILKI * 0.6, bp[2] * f);
+        // kamera
+        const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
+        const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
+        const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater }, dt);
+        kamera.position.set(...uj.poz); kamera.lookAt(...uj.cel); if (Math.abs(kamera.fov - uj.fov) > 0.01) { kamera.fov = uj.fov; kamera.updateProjectionMatrix(); }
+        if (Math.abs(kamera.aspect - W() / H()) > 0.001) { kamera.aspect = W() / H(); kamera.updateProjectionMatrix(); }
+        stad.aktualizuj(teraz / 1000, 0.3);
+        stad.ledy?.aktualizuj(dt);
+        // znacznik sterowanego
+        const sc = st.id ? od.ciala.get(st.id) : undefined;
+        const zn = znacznik.current as unknown as HTMLElement | null;
+        if (zn && sc) { const v = new THREE.Vector3(sc.p[0] * f, 2.35, sc.p[1] * f).project(kamera); zn.style.transform = `translate(${((v.x + 1) / 2) * W() - 40}px, ${((1 - v.y) / 2) * H() - 30}px)`; zn.style.opacity = v.z < 1 ? "1" : "0"; }
+        u!.render(scena, kamera);
+        // HUD ~6 razy na sekundę
+        hudT -= dt;
+        if (hudT <= 0) {
+          hudT = 0.16;
+          const b = stanBelki(m, wynik);
+          setTab((t) => ({ ...t, wynik: [...wynik] as [number, number], zegar: b.zegar, dolicz: b.dolicz, napis }));
+          setMapa({ kropki: [...od.ciala.values()].map((c) => ({ x: c.p[0] * f, z: c.p[1] * f, sd: c.sd, ja: c.id === st.id })), pilka: [bp[0] * f, bp[2] * f] });
+          const mojSd = st.id ? od.sd(st.id) : m.moja === "dom" ? 0 : 1;
+          setTryb(od.ostSd === mojSd ? "atak" : "obrona");
+        }
+      };
+      raf = requestAnimationFrame(petla);
+      o.onGotowe?.({ o: od, rezyser: rez, kamera });
+      (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij = () => { cancelAnimationFrame(raf); ustawDopisekFps(null); u?.zwolnij(scena); };
+    })().catch((e) => { console.error("MeczGrany3D", e); });
+    return () => { anul = true; cancelAnimationFrame(raf); const z = (el as HTMLDivElement & { __zwolnij?: () => void }).__zwolnij; if (z) z(); else u?.zwolnij(scena); };
+  }, []);
+
+  const akcja = (a: Akcja, sila: number) => {
+    const od = odRef.current;
+    if (a === "zmiana" && od) { // przejmij zawodnika własnej drużyny najbliżej piłki (tylko sterowanie ciałem w 3D)
+      const sd = m.moja === "dom" ? 0 : 1; let naj: string | undefined, nd = 1e9;
+      for (const c of od.ciala.values()) { if (c.sd !== sd || c.bramkarz) continue; const d = Math.hypot(c.p[0] - od.pilka.p[0], c.p[1] - od.pilka.p[2]); if (d < nd) { nd = d; naj = c.id; } }
+      if (naj) setSter(naj); return;
+    }
+    const d = DEC[a]; if (d && m.oczy?.moment) wybierzDecyzje(m, d);
+    if (od) od.akcjaGracza(a, sila);
+    sterRef.current.akcja = a;
+  };
+  const mojeSd = m.moja === "dom" ? 0 : 1;
+  const sterZ = ster ? s.zawodnicy[ster] : undefined;
+  return (
+    <View style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0, backgroundColor: "#0b1622", overflow: "hidden" }}>
+      <div ref={host} style={{ position: "absolute", inset: 0 }} />
+      <Tabelka t={tab} />
+      <MiniMapa kropki={mapa.kropki} pilka={mapa.pilka} barwy={barwy} styl={stylOpis(s, m)} />
+      {sterZ ? <Znacznik nazwisko={sterZ.nazwisko} kolor={barwy[mojeSd]} refEl={(e) => { znacznik.current = e; }} /> : null}
+      {/* ekran: w prawo = +x boiska, w dół = +z (do kamery); sprint = wychylenie gałki w strefę zewnętrznego pierścienia */}
+      <Galka onZmiana={(x, y, sp) => { sterRef.current.joy = [x, y]; sterRef.current.sprint = sp; }} />
+      <PrzyciskiMeczu tryb={tryb} onAkcja={akcja} />
+    </View>
+  );
+}
+
+/** Podpis stylu gry pod mini-mapą (z istniejącego modułu realizm3d/stylGry — ten sam w każdym trybie). */
+function stylOpis(s: StanGry, m: MeczLive): string {
+  const n = m.moja === "dom" ? m.dom.nastawienie : m.gosc.nastawienie;
+  const nazwa: Record<string, string> = { autobus: "Głęboka obrona", obronne: "Obronny", zrownowazone: "Zrównoważony", ofensywne: "Ofensywny" };
+  void stylGry; void s;
+  return `${(m.moja === "dom" ? m.dom : m.gosc).formacja} · ${nazwa[n] ?? "Zrównoważony"}`;
+}

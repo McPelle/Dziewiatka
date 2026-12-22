@@ -1,0 +1,8 @@
+Nowy mecz 3D — etap 0 i 1 (sesja 4):
+- Nowy rdzeń meczu 3D: wynik zawsze liczy ten sam silnik co w symulacji, a w 3D piłka i zawodnicy poruszają się według fizyki. Gole i strzały są dokładnie te same w meczu granym i symulowanym, w obu karierach.
+- Piłka zachowuje się jak prawdziwa: hamuje w powietrzu, podkręcona skręca, odbija się i toczy inaczej na trawie, na sztucznej murawie, w deszczu i na mrozie (zgodnie z normami FIFA).
+- Zawodnicy mają masę i bezwładność: szybcy szybciej przyspieszają, ciężcy wygrywają starcia bark w bark, przy pełnej prędkości trudniej skręcić.
+- Drużyny bez piłki trzymają ustawienie, przesuwają linię obrony, doskakują do rywala z piłką i wbiegają za linię obrony bez spalonego.
+- Mecz jest powtarzalny: ten sam mecz wygląda zawsze tak samo.
+- Laboratorium meczu: gra rozgrywa tysiące meczów i porównuje je z oficjalnymi statystykami Ekstraklasy, mistrzostw świata FIFA i Ligi Mistrzów UEFA (dystans, sprinty, prędkość, podania).
+- Licznik klatek pokazuje profil telefonu: iPhone 17 Pro Max w jakości 4K i 60 klatkach, a słabsze telefony same płynnie obniżają jakość, najpierw rozdzielczość, potem detale.

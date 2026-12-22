@@ -1,0 +1,83 @@
+// Wydajność nowego meczu 3D: profile urządzeń i regulator jakości (czysty TS — test w scripts/mecz3d, użycie w scenie).
+// Profil „iPhone 17 Pro Max · 4K” celuje w 60 kl./s przy pełnej jakości; słabe telefony same schodzą w dół — PŁYNNIE:
+// najpierw rozdzielczość renderowania (krok 5%, bez skoku obrazu), dopiero potem szczeble jakości (cienie, tłum, trawa, efekty),
+// z histerezą (w dół po 1 s przekroczenia budżetu, w górę po 4 s zapasu), żeby obraz nie „pompował”.
+// Pamięć Safari: każdy szczebel ma limit tekstur (MB) — sceny KTX2/Basis ładują warianty zgodnie z nim.
+
+export type NazwaProfilu = "iphone17promax" | "iphone" | "android" | "slaby" | "komputer";
+export interface SzczebelJakosci {
+  nazwa: string;
+  /** cienie: 0 brak, 1 tylko słońce 1024, 2 słońce 2048 + kontakt pod zawodnikami */ cienie: 0 | 1 | 2;
+  /** liczba kibiców (instancje) */ tlum: number;
+  /** gęstość trawy 3D (0 = sama tekstura) */ trawa: number;
+  /** efekty: blask reflektorów, głębia ostrości w zbliżeniach */ bloom: boolean; dof: boolean;
+  /** maks. rozmiar tekstur postaci (px) i limit pamięci tekstur (MB) */ tekstury: 1024 | 2048 | 4096; pamiecMB: number;
+}
+export const SZCZEBLE: SzczebelJakosci[] = [
+  { nazwa: "minimalna", cienie: 0, tlum: 1500, trawa: 0, bloom: false, dof: false, tekstury: 1024, pamiecMB: 180 },
+  { nazwa: "niska", cienie: 1, tlum: 4000, trawa: 0, bloom: false, dof: false, tekstury: 1024, pamiecMB: 260 },
+  { nazwa: "średnia", cienie: 1, tlum: 9000, trawa: 0.4, bloom: true, dof: false, tekstury: 2048, pamiecMB: 380 },
+  { nazwa: "wysoka", cienie: 2, tlum: 16000, trawa: 0.7, bloom: true, dof: true, tekstury: 2048, pamiecMB: 520 },
+  { nazwa: "4K", cienie: 2, tlum: 26000, trawa: 1, bloom: true, dof: true, tekstury: 4096, pamiecMB: 760 },
+];
+export interface ProfilUrzadzenia { nazwa: NazwaProfilu; opis: string; celKl: number; szczebelStartowy: number; skalaMax: number; skalaMin: number; /** maks. piksele renderowania (szer × wys) */ pikseleMax: number }
+export const PROFILE: Record<NazwaProfilu, ProfilUrzadzenia> = {
+  iphone17promax: { nazwa: "iphone17promax", opis: "iPhone 17 Pro Max · 4K · 60 kl./s", celKl: 60, szczebelStartowy: 4, skalaMax: 1, skalaMin: 0.6, pikseleMax: 3840 * 2160 },
+  iphone: { nazwa: "iphone", opis: "iPhone · 60 kl./s", celKl: 60, szczebelStartowy: 3, skalaMax: 1, skalaMin: 0.55, pikseleMax: 2556 * 1179 },
+  android: { nazwa: "android", opis: "Android · 60 kl./s", celKl: 60, szczebelStartowy: 2, skalaMax: 1, skalaMin: 0.5, pikseleMax: 2400 * 1080 },
+  slaby: { nazwa: "slaby", opis: "słaby telefon · 30 kl./s", celKl: 30, szczebelStartowy: 1, skalaMax: 0.8, skalaMin: 0.45, pikseleMax: 1600 * 720 },
+  komputer: { nazwa: "komputer", opis: "komputer · 60 kl./s", celKl: 60, szczebelStartowy: 3, skalaMax: 1, skalaMin: 0.6, pikseleMax: 3840 * 2160 },
+};
+
+/** Rozpoznanie profilu z danych przeglądarki (UA, ekran, rdzenie, pamięć). iPhone 17 Pro Max: ekran 440×956 pt × 3. */
+export function wykryjProfil(o: { ua: string; szer: number; wys: number; dpr: number; rdzenie?: number; pamiecGB?: number }): NazwaProfilu {
+  const ios = /iPhone|iPad/.test(o.ua), andr = /Android/.test(o.ua);
+  const krotszy = Math.min(o.szer, o.wys), dluzszy = Math.max(o.szer, o.wys);
+  if (ios) return krotszy >= 440 && dluzszy >= 956 && o.dpr >= 3 ? "iphone17promax" : "iphone";
+  if (andr) return (o.rdzenie ?? 4) <= 4 || (o.pamiecGB ?? 4) <= 3 ? "slaby" : "android";
+  return (o.rdzenie ?? 8) <= 2 ? "slaby" : "komputer";
+}
+
+export interface StanRegulatora { szczebel: number; skala: number; srMs: number; p95: number; kl: number; zmiany: number; historia: number[] }
+/** Regulator: wołać co klatkę z czasem klatki [ms]. Zwraca true, gdy zmienił szczebel albo skalę (scena przelicza). */
+export class RegulatorJakosci {
+  readonly st: StanRegulatora;
+  private nad = 0; private pod = 0; private okno: number[] = [];
+  constructor(readonly profil: ProfilUrzadzenia) {
+    this.st = { szczebel: profil.szczebelStartowy, skala: profil.skalaMax, srMs: 1000 / profil.celKl, p95: 1000 / profil.celKl, kl: profil.celKl, zmiany: 0, historia: [] };
+  }
+  get budzet() { return 1000 / this.profil.celKl; }
+  get jakosc(): SzczebelJakosci { return SZCZEBLE[this.st.szczebel]; }
+  klatka(ms: number): boolean {
+    const s = this.st; this.okno.push(ms); if (this.okno.length > 90) this.okno.shift();
+    s.srMs += (ms - s.srMs) * 0.08; s.kl = 1000 / s.srMs;
+    if (this.okno.length >= 30) { const v = [...this.okno].sort((a, b) => a - b); s.p95 = v[Math.floor(v.length * 0.95)]; }
+    const b = this.budzet;
+    // budżet z zapasem na vsync (iOS: klatka 16,7 ms; > 18 ms = zgubiona)
+    if (s.srMs > b * 1.08 || s.p95 > b * 1.6) { this.nad += ms; this.pod = 0; } else if (s.srMs < b * 0.78 && s.p95 < b * 1.1) { this.pod += ms; this.nad = 0; } else { this.nad = Math.max(0, this.nad - ms); this.pod = Math.max(0, this.pod - ms); }
+    if (this.nad > 1000) { this.nad = 0; return this.zmien(-1); }
+    if (this.pod > 4000) { this.pod = 0; return this.zmien(1); }
+    return false;
+  }
+  private zmien(k: -1 | 1): boolean {
+    const s = this.st, p = this.profil;
+    if (k < 0) {
+      if (s.skala > p.skalaMin + 0.001) s.skala = Math.max(p.skalaMin, +(s.skala - 0.05).toFixed(2)); // najpierw rozdzielczość
+      else if (s.szczebel > 0) { s.szczebel--; s.skala = Math.min(p.skalaMax, s.skala + 0.15); } // szczebel niżej, część rozdzielczości wraca
+      else return false;
+    } else {
+      if (s.skala < p.skalaMax - 0.001) s.skala = Math.min(p.skalaMax, +(s.skala + 0.05).toFixed(2));
+      else if (s.szczebel < p.szczebelStartowy) { s.szczebel++; s.skala = Math.max(p.skalaMin, s.skala - 0.1); }
+      else return false;
+    }
+    s.zmiany++; s.historia.push(s.szczebel * 100 + Math.round(s.skala * 100)); if (s.historia.length > 50) s.historia.shift();
+    return true;
+  }
+  /** Rozmiar bufora renderowania dla płótna [px CSS] przy danym DPR — z limitem pikseli profilu. */
+  rozmiar(szer: number, wys: number, dpr: number): { w: number; h: number; ratio: number } {
+    let ratio = dpr * this.st.skala;
+    const px = szer * wys * ratio * ratio; if (px > this.profil.pikseleMax) ratio *= Math.sqrt(this.profil.pikseleMax / px);
+    return { w: Math.round(szer * ratio), h: Math.round(wys * ratio), ratio };
+  }
+  opis(): string { return `${this.profil.opis} · jakość ${this.jakosc.nazwa} · ${Math.round(this.st.skala * 100)}%`; }
+}

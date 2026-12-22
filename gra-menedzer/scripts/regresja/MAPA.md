@@ -75,6 +75,16 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.20 (sesja 4 — nowy mecz 3D: etapy 0–1)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowy rdzeń meczu 3D: wynik meczu zawsze z silnika, a 3D rozgrywa go fizyką piłki i zawodników oraz AI bez piłki (gole i strzały 1:1, obie kariery) | `parytet-trybow (140)` [łańcuch]; `mecz3d/kontrole` [wszystkie.sh] |
+| 2 | Mecz 3D jest powtarzalny: ten sam mecz z tego samego ziarna wygląda identycznie (bez losowania poza ziarnem) | `parytet-trybow (141)` [łańcuch] |
+| 3 | Fizyka piłki: opór powietrza, podkręcenie (efekt Magnusa), kozioł i toczenie wg norm FIFA dla murawy naturalnej i sztucznej, pogoda | `parytet-trybow (142)` [łańcuch] |
+| 4 | Profile telefonów: iPhone 17 Pro Max w jakości 4K i 60 klatkach, słabsze telefony płynnie obniżają jakość (najpierw rozdzielczość) | `parytet-trybow (143)` [łańcuch] |
+| 5 | Laboratorium meczu 3D: tysiące meczów porównanych z oficjalnymi statystykami Ekstraklasy, FIFA i UEFA | `mecz3d/laboratorium` [wszystkie.sh] |
+
 ## 1.0 (09.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

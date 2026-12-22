@@ -1,0 +1,119 @@
+# Raport sesji 4: nowy mecz 3D
+
+Gałąź: `claude/sesja4-mecz`. Architektura: `docs/ARCHITEKTURA_MECZ3D.md`. Laboratorium: `scripts/mecz3d/README.md`.
+Zrzuty etapów: `scripts/regresja/zrzuty_sesja4/`.
+
+## Etap 0: KROK 0 (licencje ruchu) i plan architektury
+
+**Zrobione**
+- Sprawdzone licencje 15 bibliotek mocap i ich konwersji. Tabela z cytatami jest w `docs/ARCHITEKTURA_MECZ3D.md` (sekcja 5).
+- Do użycia: CMU (z konwersją BVH Hahne/cgspeed), ACCAD (CC BY 3.0), 100STYLE (CC BY 4.0), Quaternius (CC0).
+- Odrzucone: Bandai Namco i CMU-FBX z 4TU (CC BY-NC), LAFAN1 (CC BY-NC-ND), AMASS, SFU, Motorica, KIT, Mixamo. HDM05 odpada
+  z powodu ryzyka ShareAlike, Truebones i Rokoko z powodu niepełnego tekstu licencji.
+- Pomiar Rapiera i decyzja o własnym rdzeniu fizyki. Liczby: Rapier 0,09–0,13 ms na krok, 29–41 s na mecz, 1,66 MB gzip.
+  Własny rdzeń: ok. 0,013 ms na krok (z AI), 2–4 s na mecz.
+- Plan architektury: jeden organizm (wynik z silnika, 3D go rozgrywa), tryby czasu, WebGPU z powrotem do WebGL2, regulator
+  jakości, potok ruchu (retarget, motion matching, IK stóp).
+
+**Źródła**
+- Strony licencji: CMU (cytat FAQ za 4TU i README konwersji), accad.osu.edu, ianxmason.com/100style, quaternius.com,
+  GitHub Bandai Namco i Ubisoft, amass.is.tue.mpg.de, mocap.cs.sfu.ca.
+- Wymiary boiska i piłki: IFAB, Przepisy 1 i 2.
+
+**Co jest modelem**
+- Wybór biblioteki. Klipy CMU, które pasują do piłki nożnej, wskazano na podstawie indeksu konwersji.
+
+**Ryzyka**
+- Strona CMU (mocap.cs.cmu.edu) w czasie sesji nie odpowiadała (503). Cytat FAQ pochodzi z kopii 4TU, więc trzeba go
+  potwierdzić, gdy strona wróci.
+- HDM05 zwracało 403.
+
+## Etap 1: rdzeń 3D, laboratorium i licznik klatek
+
+**Zrobione**
+- `src/ui/mecz3d/rdzen/`:
+  - `pilka.ts`: fizyka piłki (opór z kryzysem oporu, Magnus, kozioł z tarciem i rotacją, toczenie, słupki, poprzeczka,
+    siatka, wiatr) i celowanie metodą strzałów;
+  - `ciala.ts`: masa, przyspieszenie, skręt, zderzenia bark w bark, zmęczenie, sprinty;
+  - `ai.ts`: kształt drużyny z bloku silnika, linia obrony, pressing z asekuracją linii podania, wolne pole, wbieganie bez
+    spalonego, bramkarz;
+  - `odgrywacz.ts`: minuta silnika rozgrywana w czasie rzeczywistym. Plan zagrań pochodzi ze wspólnego `mechanika/plan.ts`.
+    Do tego podania obiegowe wg posiadania z silnika, przechwyty, stałe fragmenty, zmiany i czerwone kartki, gwarancja gola
+    z silnika;
+  - `los.ts`: losowanie z ziarna meczu, bez `Math.random`.
+- `src/ui/mecz3d/most.ts`: silnik ↔ 3D, ten sam w scenie i w laboratorium.
+- `src/ui/mecz3d/wydajnosc.ts`: profile (iPhone 17 Pro Max 4K 60 kl./s, iPhone, Android, słaby telefon, komputer)
+  i płynny regulator jakości (najpierw rozdzielczość krokiem 5%, potem szczeble, z histerezą).
+- Licznik klatek (`renderer/licznikFps.ts`, minimalny hak `ustawDopisekFps`) pokazuje profil, szczebel i skalę.
+- `scripts/mecz3d/laboratorium.ts` (N meczów, wzorce, parytet, testy nawierzchni FIFA), `scripts/mecz3d/kontrole.ts`,
+  sekcje 140–143 parytetu trybów, wpisy w `regresja/wszystkie.sh` i `MAPA.md` (2.1.20).
+
+**Wynik laboratorium: 200 meczów Ekstraklasy, tryb pełny, ziarno 42**
+
+| metryka | gra | wzorzec | status | źródło |
+|---|---|---|---|---|
+| dystans zawodnika z pola [km] | 10,64 | 10,43 ± 1 | OK | FIFA MŚ 2022 |
+| dystans > 20 km/h [m] | 874 | 900 ± 300 | OK | FIFA MŚ 2022 |
+| sprinty > 25 km/h | 42,7 | 48 ± 16 | OK | FIFA MŚ 2022 |
+| prędkość maks. (średnia) [km/h] | 31,4 | 31,3 ± 2 | OK | FIFA MŚ 2022 |
+| najwyższa prędkość [km/h] | 36,3 | ≤ 37,6 | OK | UEFA LM 2023/24 |
+| podania / mecz | 932 | 814 ± 160 | OK | Ekstraklasa 2024/25 |
+| celność podań [%] | 81,1 | 80,3 ± 5 | OK | Ekstraklasa 2024/25 |
+| strzał p95 [km/h] | 111,5 | ≤ 112,2 | OK | testy (Sporis 2007, Rađa 2019) |
+| odbicie z 2 m (naturalna / sztuczna) [m] | 0,71 / 0,81 | 0,60–1,00 | OK | FIFA Quality Turf |
+| toczenie z rampy 1 m [m] | 6,5 / 7,3 | 4–10 | OK | FIFA Quality Turf |
+| gole / strzały / rożne / spalone / karne | 2,85 / 27,7 / 11,1 / 3,3 / 0,33 | 2,75 / 27,7 / 10 / 3 / 0,31 | OK | Ekstraklasa 2024/25 |
+| **parytet 3D z silnikiem** | gole i strzały zgodne w każdej minucie po poprawce (wcześniej 2 minuty na ok. 19 000), posiadanie ±2 pkt, 0 zawieszeń | — | OK | — |
+
+**Odchylenia, które należą do silnika meczu.** Rdzeń 3D pokazuje je 1:1. Nie zmieniałem ich, bo kalibracja silnika jest wspólna.
+Zgłaszam do koordynatora.
+
+| metryka | silnik na żywo | Ekstraklasa 2024/25 |
+|---|---|---|
+| strzały celne / mecz | 11,1 | 8,78 |
+| żółte kartki / mecz | 5,03 | 3,84 |
+| czerwone kartki / mecz | 0,34 | 0,17 |
+| mecze z posiadaniem > 60% | 24,5% | 56% (MŚ FIFA, bez czasu „w walce”). Ekstraklasa podaje tylko średnie drużyn 40–59%, więc wzorzec jest umowny |
+
+**Co jest modelem**
+- Opór toczenia i restytucja murawy (w normach FIFA).
+- C_d i C_L (kształt z literatury).
+- Mapowanie atrybutów na prędkość i przyspieszenie.
+- Progi tempa AI.
+- Skala prędkości strzału (34 m/s z silnika ↦ 112 km/h).
+- Udział piłki w grze 60% i czasy przerw.
+- Zasięg przyjęcia.
+
+Wszystkie są opisane w `scripts/mecz3d/README.md`.
+
+**Ryzyka**
+- Brak oficjalnych pomiarów prędkości strzałów w meczach. Granica opiera się na testach.
+- Determinizm międzyplatformowy kroku jest zapewniony (bez funkcji przestępnych). Silnik meczu losuje jednak przez
+  `Math.random` z ziarnem P43. Za to odpowiada silnik.
+
+## Etap B planu: kamera TV, sterowanie, tabelka, napisy (w toku)
+
+**Zrobione**
+- `src/ui/mecz3d/MeczGrany3D.tsx`: nowa scena na nowym fundamencie. Wynik z silnika, rozegranie w rdzeniu, stadion, bandy
+  LED, kibice i postacie z istniejących modułów (postacie przez API agenta 4K), fabryka renderera WebGPU/WebGL2, regulator.
+- `rdzen/rezyser.ts`:
+  - kamera TV wysoko z boku z wyprzedzeniem, strefą martwą 3 m i sprężyną krytycznie tłumioną;
+  - ujęcie zza bramki przy akcji pod polem karnym, z przytrzymaniem 1,5 s;
+  - ujęcia wymuszone: zbliżenie, rzut wolny, rożny, karny.
+- `hud/Hud.tsx`: tabelka (herby, skróty, wynik z błyskiem przy golu, zegar, czerwone „+N”), napisy pod tabelką (SPALONY,
+  RZUT WOLNY, AUT, RZUT OD BRAMKI, RZUT ROŻNY, RZUT KARNY, KONIEC MECZU), mini-mapa ze stylem gry, znacznik sterowanego.
+- `hud/Sterowanie.tsx`, przebudowane na prośbę gracza (22.12):
+  - gałka pływająca: wychylenie do 85% to bieg z płynnym tempem, zewnętrzny pierścień to **sprint** (pierścień się zapala).
+    Bez osobnego przycisku sprintu;
+  - profesjonalne przyciski z ikonami na łuku pod kciukiem: główna akcja największa, przytrzymanie ładuje siłę (pierścień),
+    lekkie wciśnięcie przy dotyku, płynne przejście atak/obrona;
+  - atak: STRZAŁ, PODANIE, GÓRĄ, PROSTOPADŁE, ZWÓD, OSŁONA;
+  - obrona: ODBIÓR, PRESSING, WŚLIZG, ZMIANA, PODWOJENIE, WYJŚCIE BR.;
+  - przycisk wybiera decyzję silnika („mecz z oczu zawodnika”), a w 3D uruchamia ruch ciała: wślizg, zwód, osłona, doskok,
+    podwojenie, wyjście bramkarza.
+- Zrzuty 1600×1600 i arkusz sekwencji klatek (harness `scripts/mecz3d/harness.tsx`, `zrzuty.mjs`).
+
+**Ryzyka**
+- W kontenerze renderowanie jest programowe (SwiftShader), ok. 1–2 kl./s. Liczby klatek z kontenera nie mówią nic o iPhonie.
+  Prawdziwy pomiar: licznik klatek na telefonie (Ustawienia → Grafika → „Licznik klatek”).
+- Animacje postaci to na razie istniejące proceduralne `animuj` (bieg, strzał, parada). Motion matching i IK stóp to etap 4.
