@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Platform, Text, View, type GestureResponderEvent } from "react-native";
 import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
+import { useUkladPoziomy } from "../PowlokaPozioma";
 
 export type Akcja = "strzal" | "podanieZiemia" | "podanieGora" | "prostopadle" | "zwod" | "oslona" | "odbior" | "pressing" | "wslizg" | "zmiana" | "podwojenie" | "wyjscieBr";
 interface DefPrzycisku { akcja: Akcja; podpis: string; kolor: string; ikona: string; /** przytrzymanie ładuje siłę */ sila?: boolean }
@@ -53,19 +54,23 @@ export function Galka({ onZmiana, R = 64 }: { onZmiana: (x: number, y: number, s
   const [srodek, setSrodek] = useState<[number, number] | null>(null);
   const [p, setP] = useState<[number, number]>([0, 0]);
   const pocz = useRef<[number, number]>([0, 0]);
+  // współrzędne z pageX/pageY przeliczane do układu poziomego (obrót 90° na iPhonie w pionie) — locationX przeglądarki
+  // jest liczone w układzie ekranu i pod obrotem byłoby błędne
+  const uk = useUkladPoziomy();
+  const lok = (e: GestureResponderEvent): [number, number] => { const ne = e.nativeEvent as unknown as { pageX: number; pageY: number }; const [x, y] = uk.mapuj(ne.pageX, ne.pageY); return [x - uk.strefy.l, y - (uk.H - uk.strefy.b) * 0.45]; };
   const sprint = Math.hypot(p[0], p[1]) / R >= PROG_SPRINTU;
   const ruch = (e: GestureResponderEvent) => {
-    const { locationX, locationY } = e.nativeEvent; let dx = locationX - pocz.current[0], dy = locationY - pocz.current[1];
+    const [locationX, locationY] = uk.W ? lok(e) : [e.nativeEvent.locationX, e.nativeEvent.locationY]; let dx = locationX - pocz.current[0], dy = locationY - pocz.current[1];
     const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; }
     setP([dx, dy]); const w = Math.min(1, d / R); onZmiana((dx / R), (dy / R), w >= PROG_SPRINTU);
   };
-  const start = (e: GestureResponderEvent) => { const { locationX, locationY } = e.nativeEvent; pocz.current = [locationX, locationY]; setSrodek([locationX, locationY]); setP([0, 0]); };
+  const start = (e: GestureResponderEvent) => { const [locationX, locationY] = uk.W ? lok(e) : [e.nativeEvent.locationX, e.nativeEvent.locationY]; pocz.current = [locationX, locationY]; setSrodek([locationX, locationY]); setP([0, 0]); };
   const koniec = () => { setSrodek(null); setP([0, 0]); onZmiana(0, 0, false); };
   const [cx, cy] = srodek ?? [96, 0];
   const S = (R + 14) * 2, C = R + 14, w = Math.min(1, Math.hypot(p[0], p[1]) / R);
   return (
     <View testID="galka" onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderGrant={start} onResponderMove={ruch} onResponderRelease={koniec} onResponderTerminate={koniec}
-      style={{ position: "absolute", left: 0, bottom: 0, width: "45%", height: "55%" }}>
+      style={{ position: "absolute", left: uk.strefy.l, bottom: uk.strefy.b, width: "42%", height: "55%" }}>
       <View pointerEvents="none" style={srodek ? { position: "absolute", left: cx - C, top: cy - C } : { position: "absolute", left: 30, bottom: 30, opacity: 0.75 }}>
         <Svg width={S} height={S}>
           <Defs>
@@ -127,13 +132,14 @@ function Przycisk({ d, uklad, onAkcja, akcent }: { d: DefPrzycisku; uklad: [numb
 
 /** Przyciski kontekstowe na łuku: płynne przejście między zestawem ataku i obrony. */
 export function PrzyciskiMeczu({ tryb, onAkcja }: { tryb: "atak" | "obrona"; onAkcja: (a: Akcja, sila: number) => void }) {
+  const uk = useUkladPoziomy();
   const zanik = useRef(new Animated.Value(1)).current; const [widoczny, setWidoczny] = useState(tryb);
   useEffect(() => {
     if (tryb === widoczny) return;
     Animated.timing(zanik, { toValue: 0, duration: 110, useNativeDriver: Platform.OS !== "web" }).start(() => { setWidoczny(tryb); Animated.timing(zanik, { toValue: 1, duration: 160, useNativeDriver: Platform.OS !== "web" }).start(); });
   }, [tryb]);
   return (
-    <Animated.View pointerEvents="box-none" testID={`przyciski-${widoczny}`} style={{ position: "absolute", right: 0, bottom: 0, width: 290, height: 300, opacity: zanik }}>
+    <Animated.View pointerEvents="box-none" testID={`przyciski-${widoczny}`} style={{ position: "absolute", right: uk.strefy.r, bottom: uk.strefy.b, width: 290, height: 300, opacity: zanik }}>
       {ZESTAWY[widoczny].map((d, i) => <Przycisk key={d.akcja} d={d} uklad={UKLAD[i]} onAkcja={onAkcja} akcent={AKCENT[widoczny]} />)}
     </Animated.View>
   );

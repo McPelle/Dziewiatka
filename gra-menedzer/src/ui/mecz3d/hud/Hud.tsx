@@ -6,6 +6,7 @@
 // Znacznik nad sterowanym zawodnikiem rysuje scena (pozycja z projekcji kamery), tu jest tylko jego wygląd.
 import { useEffect, useRef, useState } from "react";
 import { Image, Platform, Text, View } from "react-native";
+import { useUkladPoziomy } from "../PowlokaPozioma";
 
 export interface StanTabelki {
   skroty: [string, string]; herby: [string | undefined, string | undefined]; barwy: [string, string];
@@ -21,13 +22,14 @@ export function skrotKlubu(nazwa: string): string {
 }
 
 export function Tabelka({ t }: { t: StanTabelki }) {
+  const uk = useUkladPoziomy();
   const [blysk, setBlysk] = useState(0); const ost = useRef(t.wynik.join(":"));
   useEffect(() => { const k = t.wynik.join(":"); if (k !== ost.current) { ost.current = k; setBlysk(1); const id = setTimeout(() => setBlysk(0), 1400); return () => clearTimeout(id); } }, [t.wynik[0], t.wynik[1]]);
   const herb = (i: 0 | 1) => t.herby[i]
     ? <Image source={{ uri: t.herby[i] }} style={{ width: 20, height: 20, marginHorizontal: 4 }} resizeMode="contain" />
     : <View style={{ width: 10, height: 20, backgroundColor: t.barwy[i], marginHorizontal: 4, borderRadius: 2 }} />;
   return (
-    <View pointerEvents="none" style={{ position: "absolute", top: 10, alignSelf: "center", alignItems: "center" }} testID="tabelka-wyniku">
+    <View pointerEvents="none" style={{ position: "absolute", top: uk.strefy.t + 8, alignSelf: "center", alignItems: "center" }} testID="tabelka-wyniku">
       <View style={{ flexDirection: "row", alignItems: "stretch", borderRadius: 6, overflow: "hidden", backgroundColor: "rgba(10,20,34,0.88)" }}>
         <View style={{ width: 4, backgroundColor: t.barwy[0] }} />
         <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4 }}>
@@ -56,9 +58,11 @@ export function Tabelka({ t }: { t: StanTabelki }) {
 
 /** Mini-mapa: kropki zawodników obu drużyn (układ ekranu: x boiska w prawo), piłka, podpis stylu gry. */
 export function MiniMapa({ kropki, pilka, barwy, styl }: { kropki: { x: number; z: number; sd: 0 | 1; ja?: boolean }[]; pilka: [number, number]; barwy: [string, string]; styl: string }) {
-  const W = 132, H = 86, px = (x: number) => ((x + 52.5) / 105) * W, pz = (z: number) => ((z + 34) / 68) * H;
+  // rozmiar jak w nowszych filmach: ≈ 12% szerokości × 13% wysokości kadru (FILMY_ANALIZA §7.5), mapa pozioma
+  const uk = useUkladPoziomy();
+  const W = Math.round(Math.max(110, (uk.W || 900) * 0.12)), H = Math.round(W * 68 / 105), px = (x: number) => ((x + 52.5) / 105) * W, pz = (z: number) => ((z + 34) / 68) * H;
   return (
-    <View pointerEvents="none" style={{ position: "absolute", bottom: 14, alignSelf: "center", alignItems: "center" }} testID="minimapa">
+    <View pointerEvents="none" style={{ position: "absolute", bottom: uk.strefy.b + 6, alignSelf: "center", alignItems: "center" }} testID="minimapa">
       <View style={{ width: W, height: H, backgroundColor: "rgba(16,70,38,0.72)", borderWidth: 1, borderColor: "rgba(255,255,255,0.6)", borderRadius: 3 }}>
         <View style={{ position: "absolute", left: W / 2, top: 0, bottom: 0, width: 1, backgroundColor: "rgba(255,255,255,0.5)" }} />
         {kropki.map((k, i) => <View key={i} style={{ position: "absolute", left: px(k.x) - 2.5, top: pz(k.z) - 2.5, width: k.ja ? 7 : 5, height: k.ja ? 7 : 5, borderRadius: 4, backgroundColor: barwy[k.sd], borderWidth: k.ja ? 1 : 0, borderColor: "#fff" }} />)}

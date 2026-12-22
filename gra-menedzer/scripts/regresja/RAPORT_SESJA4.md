@@ -1,4 +1,28 @@
-# Raport sesji 4: nowy mecz 3D
+# Raport sesji 4 — nowy mecz 3D
+
+## Status D1–D16 (WSPOLNE_ZASADY §8) i zgodność z WSPOLNE_ZASADY — stan na 22.12, po poprawkach
+| D | dotyczy | stan |
+|---|---|---|
+| D1 4K | tak | profil 4K (bufor do 3840×2160, cienie 4096, anizotropia ×16, IBL, bloom), HUD wektorowy; **do poprawy u właścicieli**: tekstury stadionu/trybun |
+| D2 postać | nie (sesja 5) | scena używa dziś stworzPostac/pilkarzModel; przejście na API sesji 5, gdy będzie |
+| D3 Gra B | tak | **poprawione**: kamera główna wg FILMY_ANALIZA §1.1 (ok. 40 m, ok. 95 m za linią, poziomy FOV 15,5°, τ 0,35 s, stop przy polu karnym); własny wygląd |
+| D4 TOP | tak | fundament i plan warstwy TOP w ARCHITEKTURA §4a; częściowo zrobione (rdzeń, IBL, bloom, cienie kontaktowe) |
+| D5 kanciastość | tak | **poprawione**: czarna płyta na siatce bramki (GTAO wyłączone); **do poprawy u właścicieli**: schodkowe trybuny (stadion3d/trybuny3d) — zgłoszone |
+| D6 | tak | zgodne |
+| D7 narzędzia | tak | CMU BVH pobrane i użyte; Rapier zmierzony → **do poprawy**: Rapier w scenie do aktywnego ragdolla (ARCHITEKTURA §4) — następny krok |
+| D8, D9 | nie | stroje i wygląd tylko przez API (agent 4K, DNA) |
+| D10 poziomo | tak | **poprawione**: PowlokaPozioma (obrót 90° w pionie, blokada na Androidzie, marginesy bezpieczne, dotyk gałki w obróconym układzie); kontrola kadru OK w 3 układach |
+| D11 powtórki 4K | tak | zaprojektowane (ARCHITEKTURA §4b: pierścień klatek + deterministyczne przewijanie do minuty); realizacja w etapie D |
+| D12 | tak | zgodne; wymiary bramki/linii ze wspólnej stałej IFAB (`ui/three/liniiBoiska.ts`) — przepisyIfab nie wystawia wymiarów (zgłoszone) |
+| D13 | tak | zgodne (parytet 140–143 w obu karierach) |
+| D14 | tak | w toku (plan 44 kroków) |
+| D15/D16 | tak | zrzuty sprawdzone przed wysłaniem; porównanie z liczbami W1/W2 z FILMY_ANALIZA (nagrania są lokalnie u sesji głównej — porównanie obok siebie poprosiłem) |
+
+Zgodność z WSPOLNE_ZASADY: OK / odstępstwa: Rapier jeszcze nie w scenie (D7); porównanie obok siebie z nagraniami W1–W20 robi sesja główna (nie mam nagrań); trybuny stadionu kanciaste (moduł spoza sesji 4).
+
+**Znalezione u innych:** silnik na żywo względem Ekstraklasy 2024/25 — strzały celne 11,1 vs 8,78, żółte 5,03 vs 3,84, czerwone 0,34 vs 0,17 na mecz;
+trybuny `stadion3d`/`trybuny3d` schodkowo-kanciaste w kadrze TV (D5); `przepisyIfab` bez wymiarów boiska/bramki/piłki (D12).
+
 
 Gałąź: `claude/sesja4-mecz`. Architektura: `docs/ARCHITEKTURA_MECZ3D.md`. Laboratorium: `scripts/mecz3d/README.md`.
 Zrzuty etapów: `scripts/regresja/zrzuty_sesja4/`.

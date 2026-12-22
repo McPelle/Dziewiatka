@@ -38,7 +38,9 @@ import { R as R_PILKI } from "./rdzen/pilka";
 import type { Odgrywacz } from "./rdzen/odgrywacz";
 import { PROFILE, RegulatorJakosci, wykryjProfil, type NazwaProfilu } from "./wydajnosc";
 import { MiniMapa, Tabelka, Znacznik, skrotKlubu, type StanTabelki } from "./hud/Hud";
-import { Galka, PrzyciskiMeczu, tempoZGalki, type Akcja } from "./hud/Sterowanie";
+import { Galka, PrzyciskiMeczu, type Akcja } from "./hud/Sterowanie";
+import { PowlokaPozioma } from "./PowlokaPozioma";
+import { klinKameryTV } from "../three/klinKameryTV";
 
 export interface OpcjeMeczuGranego {
   s: StanGry; m: MeczLive;
@@ -56,7 +58,10 @@ export interface OpcjeMeczuGranego {
 const DEC: Partial<Record<Akcja, Decyzja>> = { podanieZiemia: "podanie", prostopadle: "podanie", podanieGora: "dosrodkowanie", strzal: "strzal", zwod: "drybling", oslona: "drybling", pressing: "pressing", podwojenie: "pressing", wslizg: "odbior", odbior: "odbior" };
 const herbKlubu = (k: { herbWlasny?: string; nazwa: string; herb?: string }) => k.herbWlasny ?? uriObrazka(HERBY[kluczHerbu(k) ?? ""]);
 
-export function MeczGrany3D(o: OpcjeMeczuGranego) {
+/** Mecz z grą — zawsze w układzie poziomym (PowlokaPozioma: obrót 90° na iPhonie w pionie, blokada poziomu na Androidzie). */
+export function MeczGrany3D(o: OpcjeMeczuGranego) { return <PowlokaPozioma><ScenaMeczu {...o} /></PowlokaPozioma>; }
+
+function ScenaMeczu(o: OpcjeMeczuGranego) {
   const host = useRef<HTMLDivElement | null>(null);
   const { s, m } = o;
   const kD = s.kluby[m.dom.klubId], kG = s.kluby[m.gosc.klubId];
@@ -105,6 +110,8 @@ export function MeczGrany3D(o: OpcjeMeczuGranego) {
       if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = o.noc ? 0.25 : 0.4; pm.dispose(); } catch { /* bez mapy otoczenia */ } }
       // cień słońca: ciasne pudło wokół akcji (przesuwane za kamerą) → ostre cienie zawodników przy tej samej mapie
       const slonce = sw.slonce; if (slonce) { Object.assign(slonce.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 400 }); slonce.shadow.camera.updateProjectionMatrix(); slonce.shadow.bias = -0.00025; slonce.shadow.normalBias = 0.03; }
+      // klin kamery TV: otoczenie (drzewa, domy, lampy) między kamerą główną a linią boczną nie wchodzi w dół kadru
+      const klinTV = stad.otoczenie ? klinKameryTV(stad.otoczenie, stad.grupa, 34) : null; if (klinTV) u.renderer.localClippingEnabled = true;
       const offSlonca = slonce ? slonce.position.clone().sub(slonce.target.position) : null;
       if (slonce && !slonce.target.parent) scena.add(slonce.target);
       // —— rdzeń meczu ——
@@ -137,8 +144,8 @@ export function MeczGrany3D(o: OpcjeMeczuGranego) {
         composer = new EffectComposer(u.renderer); composer.addPass(new RenderPass(scena, kamera));
         composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), o.noc ? 0.42 : 0.14, 0.55, o.noc ? 0.78 : 0.9));
         composer.addPass(new OutputPass());
-        // szczebel 4K: okluzja otoczenia (GTAO) — kontakt butów z murawą, fałdy strojów, cień pod daszkiem trybun
-        if (reg.jakosc.nazwa === "4K") { try { ulepszObraz({ renderer: u.renderer, scena, kamera, composer }, { ssao: true }); } catch { /* bez GTAO */ } }
+        // GTAO (okluzja otoczenia) WYŁĄCZONE: przebieg normalnych three.js rysuje przezroczyste siatki bramek jako pełne płyty
+        // (czarny „dach” bramki — kanciasty kształt, D5). Wróci jako SSGI/AO z pominięciem materiałów przezroczystych (warstwa TOP).
       }
       const rysuj = () => { if (composer) { composer.setPixelRatio(u!.renderer.getPixelRatio()); composer.setSize(W(), H()); composer.render(); } else u!.render(scena, kamera); };
       // —— pętla ——
@@ -186,6 +193,7 @@ export function MeczGrany3D(o: OpcjeMeczuGranego) {
         const atak = od.ostSd === null ? 0 : ((od.ostSd === 0 ? 1 : -1) * f) as 1 | -1;
         const bohater = od.zdarzenia.length ? (() => { const z = [...od.zdarzenia].reverse().find((x) => x.typ === "gol" || x.typ === "strzal"); const c = z?.kto ? od.ciala.get(z.kto) : undefined; return c ? [c.p[0] * f, c.p[1] * f] as [number, number] : undefined; })() : undefined;
         const uj = rez.krok({ pilka: [bp[0] * f, bp[1], bp[2] * f], vPilki: [od.pilka.v[0] * f, od.pilka.v[1], od.pilka.v[2] * f], atak, bohater }, dt);
+        rez.aspekt = W() / H(); klinTV?.ustaw(uj.rodzaj === "tv" ? kamera.position : null);
         kamera.position.set(...uj.poz); kamera.lookAt(...uj.cel); if (Math.abs(kamera.fov - uj.fov) > 0.01) { kamera.fov = uj.fov; kamera.updateProjectionMatrix(); }
         if (Math.abs(kamera.aspect - W() / H()) > 0.001) { kamera.aspect = W() / H(); kamera.updateProjectionMatrix(); }
         stad.aktualizuj(teraz / 1000, 0.3);

@@ -3,10 +3,13 @@
 
 /** IFAB Przepis 1 — boisko meczów międzynarodowych 100–110 × 64–75 m; gra przyjmuje 105 × 68 (wymiary UEFA dla stadionów kat. 4). */
 export const BOISKO = { dl: 105, sz: 68 } as const;
+import { IFAB } from "../../three/liniiBoiska";
+// WSPOLNE_ZASADY §3: liczby przepisowe w JEDNYM miejscu — bramka i linie z IFAB (ui/three/liniiBoiska.ts, to samo źródło
+// co bramka 3D stadionu i murawa). Gdy przepisyIfab (sesja 1) wystawi wymiary, przełączyć import tutaj (jedna linia).
 /** IFAB Przepis 1 — bramka: 7,32 m między słupkami, 2,44 m do spodu poprzeczki, słupki i poprzeczka do 12 cm szerokości. */
-export const BRAMKA = { szer: 7.32, wys: 2.44, slupek: 0.12, glebokosc: 2.0 /* MODEL: głębokość siatki */ } as const;
+export const BRAMKA = { szer: IFAB.bramka.szer, wys: IFAB.bramka.wys, slupek: IFAB.bramka.slupek, glebokosc: 2.0 /* MODEL: głębokość siatki (siatkaBramki: glebGora/glebDol domyślnie 2 m) */ } as const;
 /** IFAB Przepis 1 — pole karne 16,5 m, pole bramkowe 5,5 m, punkt karny 11 m, koło 9,15 m. */
-export const LINIE = { karne: 16.5, bramkowe: 5.5, punktKarny: 11, kolo: 9.15 } as const;
+export const LINIE = { karne: IFAB.poleKarne.glebokosc, bramkowe: IFAB.poleBramkowe.glebokosc, punktKarny: IFAB.punktKarny, kolo: IFAB.kolo } as const;
 /** IFAB Przepis 2 — piłka rozmiaru 5: obwód 68–70 cm, masa 410–450 g. Gra: środek przedziałów. */
 export const PILKA = { obwod: 0.69, masa: 0.43, get r() { return this.obwod / (2 * Math.PI); } } as const;
 /** Gęstość powietrza (ISA, 15 °C, poziom morza) i grawitacja standardowa. */

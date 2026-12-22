@@ -72,7 +72,12 @@ Pomiar w tym kontenerze (Node 22): 22 kapsuły zawodników + piłka z CCD, krok 
 | `@dimforge/rapier3d-deterministic-compat` 0,21 | 0,107–0,127 ms | 35–41 s | j.w. |
 | własny rdzeń (`rdzen/pilka.ts` + `rdzen/ciala.ts` + AI) | ok. 0,013 ms (z AI i odgrywaczem) | 1,9–3,4 s | ok. 25 kB |
 
-**Decyzja: własny, deterministyczny rdzeń.** Uzasadnienie:
+**Decyzja (pierwotna, pomiar): własny, deterministyczny rdzeń.** **Zmieniona przez D7 (WSPOLNE_ZASADY §8):** Rapier ma być
+pobrany i faktycznie użyty — podział: rdzeń wyniku (piłka z aerodynamiką, ciała na płaszczyźnie, AI, laboratorium) zostaje
+własny i deterministyczny; **Rapier (`@dimforge/rapier3d-deterministic-compat`, Apache-2.0) w scenie** do fizyki ciała przy
+kontakcie: aktywny ragdoll mieszany z animacją (wślizg, upadek, bark w bark, walka w powietrzu), kolizje kończyn z piłką
+w zbliżeniach, chorągiewki i siatka. Rapier nie zmienia przebiegu (pozycje ciał i piłki z rdzenia są celem ragdolla), więc
+parytet z silnikiem i laboratorium zostają nietknięte. Uzasadnienie pierwotnego podziału:
 
 * Laboratorium ma rozgrywać tysiące meczów. Z Rapierem 1000 meczów to ok. 10 godzin, z własnym rdzeniem kilkadziesiąt minut.
 * Aerodynamikę piłki (opór, Magnus) i tak trzeba liczyć ręcznie: Rapier nie ma sił aerodynamicznych.
@@ -107,6 +112,40 @@ Model rdzenia:
   * napastnicy wbiegają za linię obrony z zapasem 0,6 m na spalonego;
   * bramkarz na łuku między piłką a bramką;
   * drobne korekty ustawienia między akcjami.
+
+## 4a. Warstwa TOP (D4) — fundament od razu pod najwyższy poziom (profil iPhone 17 Pro Max; słabsze telefony automatycznie niżej)
+
+| element | jak | stan |
+|---|---|---|
+| tłum na GPU (tysiące animowanych kibiców) | WebGPU compute: pozycje/fazy w buforze, animacja wierzchołków w shaderze, reakcje (gol, och, doping) jako parametry bufora; WebGL2: instancje z teksturą animacji | plan (moduły kibiców — właściciel sesja 5 LOD tłumu; scena przekazuje reakcje) |
+| trawa źdźbłami przy kamerze | WebGPU compute: źdźbła w kafelkach przy kamerze (LOD odległości), zgniatanie przez stopy/piłkę z rdzenia | plan |
+| tkanina koszulek, siatka bramki | siatka: sprężyny (Verlet) na GPU, uderzenie piłki z rdzenia (wybrzuszenie 0,3–0,6 m, drganie 0,5–1 s — FILMY_ANALIZA §4); tkanina: we współpracy z agentem 4K (jego stroje) | plan |
+| cząstki piłki (woda, śnieg, trawa) | emiter na zdarzeniach rdzenia (kozioł, kopnięcie) | plan |
+| animacja fizyczna | aktywny ragdoll w Rapierze mieszany z motion matchingiem + IK stóp | potok ruchu w toku (§5) |
+| obraz | dwa profile postprocessingu (FILMY_ANALIZA §5): kadr główny jasny bez DoF; zbliżenia „kino” (DoF, bloom, głęboka czerń); TAA + skalowanie rozdzielczości (regulator) dla 60 kl./s; IBL; światło objętościowe jupiterów nocą; SSGI/AO z pominięciem materiałów przezroczystych (GTAO three.js wyłączone — siatki bramek jako pełne płyty) | częściowo: tonemapping PBR Neutral, IBL (PMREM), cienie PCF 4096, bloom, cienie kontaktowe |
+| AI | decyzje w kontekście (wolne pole, pressing, blok) z taktyki silnika (sesja 6) — bez własnej kopii taktyki | rdzeń AI czyta blok z silnika |
+| reżyser | ujęcia i montaż wg FILMY_ANALIZA §1 (Gra B), powtórki z kilku kamer | kamera główna Gry B zrobiona; montaż gola/powtórki w etapie D |
+
+## 4b. Powtórki w 4K (D11) — w meczu i „Zobacz w 3D” po meczu
+
+* **W meczu:** pierścień klatek rdzenia (pozycje i kierunki 22 ciał, piłka z rotacją, pozy z motion matchingu) co 1/30 s
+  za ostatnie 25 s — powtórka renderuje te klatki pełną sceną 4K z kamer reżysera (z boku wysoko, nisko przy słupku / za bramką,
+  szeroki stadion), zwolnienie 0,5–0,6× przez interpolację klatek (rytm wg FILMY_ANALIZA §1.5: 3,6 s + 1,8 s).
+* **Po meczu (przewijanie do dowolnej minuty):** rdzeń jest deterministyczny z ziarna minuty (rdzen/los.ts), a wejście minuty
+  to zapis silnika (sekwencja, przyrost statystyk, kartki, blok). Z `powtorkaMeczu(idMeczu) → {ziarno, zdarzenia, tory}`
+  (agent statystyk) odgrywacz odtwarza mecz bez grafiki do minuty M (tryb skrótu ≈ 2 s na cały mecz), a potem scena renderuje
+  minutę M w 4K z kamerami TV. Migawka stanu odgrywacza na początku każdej minuty (ciała, piłka: ok. 1 kB/min) skraca
+  przewijanie do jednej minuty. Tory z silnika (per-minute) są celem kontrolnym — rozjazd > 1 m zgłaszany jako błąd determinizmu.
+
+## 4c. Powłoka meczu — zawsze poziomo (D10, WSPOLNE_ZASADY §7)
+
+`ui/mecz3d/PowlokaPozioma.tsx`:
+* ekran poziomy → zwykły układ poziomy;
+* ekran pionowy → scena i HUD w układzie poziomym obróconym o 90° (iPhone: Safari/PWA nie blokuje orientacji);
+  dotyk gałki przeliczany do obróconego układu, przyciski trafiane przez przeglądarkę;
+* Android: pełny ekran + `screen.orientation.lock("landscape")` przy pierwszym dotknięciu, odblokowanie po meczu;
+* bezpieczne marginesy (Dynamic Island, pasek home) przekazywane HUD-owi; podpowiedź „Obróć telefon” tylko przy pierwszym meczu;
+* test: zrzuty iPhone 17 Pro Max poziomo i pionowo-obrócone + automatyczna kontrola, że żaden element HUD nie wychodzi poza kadr.
 
 ## 5. Ruch postaci: biblioteki mocap (KROK 0 — licencje)
 
@@ -153,9 +192,11 @@ Potok ruchu (etap 4):
 
 ## 6. Realizacja TV i interfejs meczu
 
-* **Reżyser:**
-  * kamera TV wysoko z boku z wyprzedzeniem, strefą martwą i tłumieniem krytycznym (`realizm3d/operatorTV` — przenosimy);
-  * ujęcie z bramką na dole ekranu przy akcjach pod polem karnym;
+* **Reżyser (wg pomiarów Gry B, `docs/FILMY_ANALIZA.md` §1, gałąź claude/wspolne-zasady):**
+  * kamera główna z boku: ok. 40 m nad murawą, ok. 95 m za linią boczną, długi obiektyw (poziomy FOV 15,5°, pionowy 7–8°
+    w kadrze 2,18:1), stały zoom, panorama za piłką z wygładzaniem τ = 0,35 s;
+  * przy polu karnym kamera przestaje gonić piłkę: bramka zostaje w ok. 75% szerokości kadru; w otwartej grze bez cięć;
+  * ujęcie zza bramki (3–4 m nad ziemią, 6–10 m za linią) tylko wymuszone (rzut od bramki, powtórki);
   * zbliżenia po zdarzeniach;
   * powtórka z bufora klatek rdzenia (pozycje ciał i piłki co 1/30 s) z 3–4 ujęć: z boku, szeroko, zza bramki, piłka
     w siatce;
