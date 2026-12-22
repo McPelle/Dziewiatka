@@ -1,6 +1,6 @@
 # PLAN — nowa postać 4K (twarz, ciało, ruch) — od twarzy do stóp
 
-Status: **PLAN** (2.1.18). W tej łatce nie wdrażamy go, tylko zapisujemy. Wymóg gracza: „cały model ciała i twarzy budujemy od nowa, w 4K”. Obecna grafika postaci jest „do wywalenia całkowicie”, a postać ma się „naturalnie poruszać”.
+Status: **W REALIZACJI** — sesja 5 (gałąź `claude/sesja5-postac`), etap E1 wdrożony w 2.1.20 (sekcja 10). Plan zapisany w 2.1.18. Wymóg gracza: „cały model ciała i twarzy budujemy od nowa, w 4K”. Obecna grafika postaci jest „do wywalenia całkowicie”, a postać ma się „naturalnie poruszać”.
 
 ## Decyzja gracza (22.12) — ramy techniczne
 
@@ -134,3 +134,48 @@ Kolejność E2 przed E4 jest celowa: zbliżenia twarzy (W1) gracz zauważa najpi
 - **Słabe telefony**: twarde progi profilu; nowa postać nie może obniżyć kl./s względem obecnej w profilu słabym.
 - **Licencje**: każdy asset z zewnątrz trafia do pliku atrybucji przed commitem. Bez wpisu nie ma go w grze.
 - **Przeniesienie strojów** na nowe UV: wszystkie warstwy (kołnierz, rękawy, opaska 3D, naszywki, numery) trzeba przetestować na nowej siatce. Tester parytetu i audyt strojów muszą przejść przed wydaniem E1.
+
+
+## 10. Wdrożenie (sesja 5) — szkielet, API i kontrakt modelu (STABILNE — sesja meczu buduje na tym animacje)
+
+**Zasada nadrzędna (wymóg gracza 22.12):** zanim cokolwiek wymodelujemy (strój, korki, opaska, twarz, włosy, dłonie, sędzia,
+kibic…), oglądamy ogólnodostępne zdjęcia/opisy tego, jak to wygląda naprawdę, i odwzorowujemy proporcje i budowę. Zdjęcia są
+wyłącznie wzorem do oglądania — do gry nie trafiają ich piksele, logo ani wzory marek (znaki producentów są chronione; marki
+w grze dają generatory). Źródła wzorów zapisujemy w raporcie etapu.
+
+### Potok (odtwarzalny z repozytorium)
+`scripts/postac4k/buduj.sh` = `pobierz.sh` (MakeHuman/MPFB CC0, kontrola licencji) → `tekstury.py` (oko 2048) → `generuj.py`
+(GLB) → `osadz.mjs` (`src/ui/three/modelPilkarza.ts`, base64 — offline/PWA). Ten sam wynik bajt w bajt (szablon szkieletu i klipów
+= bieżący model gry). Podgląd bez gry: `node scripts/postac4k/podglad.mjs <glb> <katalog> <ujecia.json>`.
+
+### Szkielet (bez zmian względem 2.1.19 — kontrakt dla Mecz3D, motion matching, IK)
+53 kości „game_engine” (MPFB), węzeł `Human.rig` → `Root` (obrót −90° X, eksport Blendera) → `pelvis` (1,029 m nad podeszwą) →
+`spine_01..03`, `neck_01`, `head`; `clavicle_l/r` → `upperarm` → `lowerarm` → `hand` → `thumb/index/middle/ring/pinky_01..03`;
+`thigh_l/r` → `calf` → `foot` → `ball`. **Orientacje kości w pozie spoczynkowej identyczne jak w dawnym modelu** (klipy są
+obrotami lokalnymi — każdy klip gry i studia ruchu działa bez retargetu); przesunięcia kości = stawy nowej siatki (różnica
+do dawnych ≤ 5 mm: głowa 1,7276 m, szyja 1,6235 m, biodro 1,0225 m, kolano 0,558 m, kostka 0,078 m). Animowane przesunięcia
+tylko `Root` i `pelvis`. Lewa = +x (strona postaci), przód = +z, metry.
+
+### Części (materiały GLB → `userData.czesc`)
+Kontrakt strojów bez zmian: `Skora, Koszulka, Spodenki, Getry, Buty, Wlosy, Lajkry, Skarpety, Przedramie, Dlonie`.
+Nowe: `Oczy` (gałki, tekstura: tęczówka w kanale A), `Rogowka` (przezroczysta), `KolnierzButa` (korek „ze skarpetą”).
+Stroje to **powłoki na ciele** (koszulka 10,5 mm + luz, spodenki 8,5 mm, getr 6 mm, skarpeta 4,5 mm) — skóra pod koszulką
+i spodenkami usunięta (zakładka 3,5 cm przy brzegach w części sąsiedniej skóry), **pod getrem zostaje** (opuszczony getr
+odsłania tę samą skórę — `Getry.userData.skoraPod`). Brzegi: cięcie dokładnie po linii (bez zębów), obrąbek podwinięty.
+Nogawka: prosty brzeg 0,705 m (`krojStroju`, `userData.kroj2111`), dekolt = dawna linia (kołnierz 3D). Korek: siatka z projektu
+(`but_loft`: otwarty z tyłu, skarpeta wchodzi do buta), `userData.postac4k` → `korki3d` nie przebudowuje noska.
+
+### Morfy (80; `mesh.extras.targetNames`)
+* tożsamość (portret `twarzParametry.MORFY_TOZSAMOSCI`, wszystkie 40): `nos_*, szczeka, broda_*, kosci_pol, policzki, pol_zapad,
+  oczy_*, brwi_*, czolo_*, skronie, uszy_*, usta_*, glowa_*, tusza, szyja` — cele MakeHuman (±1 ≈ cel incr/decr);
+* wiek/płeć/pochodzenie: `stary, mlody, kobieta, afryka, azja`;
+* ciało (sylwetka3d z BMI i somatotypu): `c_waga, c_chudy, c_miesnie, c_wiotki, c_brzuch, c_barki, c_klatka, c_vshape`;
+* mimika (FACS MakeHuman): `e_usmL/P, e_szczeka, e_brwiDL/DP, e_brwiWew, e_smutek, e_mrugL/P, e_szerOczy, e_rozciag, e_zacisk,
+  e_mruzL/P, e_nosZmarszcz, e_policzkiUn, e_wargaGora, e_brodaUn, e_warDolDol, e_brwiZewL/P, e_ustaDziob, e_ustaSciag,
+  e_nozdrza, e_szyjaNap`; czapka włosów: `lysy` (0 = objętość 1,6 cm, 1 = przy czaszce), `grzywka` (zero).
+API: `ustawTwarz(model, osoba)` (twarzModelu.ts) ustawia tożsamość i mimikę; `nalozSylwetke` ustawia morfy ciała
+(`wagiMorfowCiala(budowa, tłuszcz, somatotyp)` — czysta funkcja) i odwodzenie ramion (`postawaSylwetki`).
+
+### Ujęcie głowy (portret ↔ model)
+`wlosy/wlosyModelu.ts`: `DOPAS_S = 0,9`, `DOPAS_T = (0; 1,7736; 0,1379)` — oczy nowej głowy w miejscu oczu portretu (karty
+włosów, brwi, zarost i linia włosów z shadera twarzy). `KORONA_MODELU = 1,886`, `GLOWA_NAD_KOSCIA = 0,159` (sylwetka3d).

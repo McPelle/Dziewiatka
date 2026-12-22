@@ -108,7 +108,7 @@ const skoraJednolita = FnL( ( [ alb_immutable, jas_immutable ]: W[] ) => {
 function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const U = dane as U | undefined;
   if (!U?.uTwS) return n; // klon bez danych (np. czapka bez tekstury) — sam materiał
-  const uWlosyT = zU(U.uWlosyT), uSiwT = zU(U.uSiwT), uZarT = zU(U.uZarT), uBrwiT = zU(U.uBrwiT), uOkoT = zU(U.uOkoT), uFrT = zU(U.uFrT);
+  const uWlosyT = zU(U.uWlosyT), uSiwT = zU(U.uSiwT), uZarT = zU(U.uZarT), uBrwiT = zU(U.uBrwiT), uOkoT = zU(U.uOkoT), uFrT = zU(U.uFrT), uOczy3d = zU(U.uOczy3d, 0); // 2.1.20: prawdziwe oczy postaci 4K
   const uSkoraP = zU(U.uSkoraP), uLinT = zU(U.uLinT), uTwS = zU(U.uTwS), uTwT = zU(U.uTwT);
   const uZOko = zU(U.uZOko, new THREE.Vector4(1, 1, 0, 0)), uZMim = zU(U.uZMim, new THREE.Vector4()), uZSkora = zU(U.uZSkora, new THREE.Vector4()), uZStarz = zU(U.uZStarz, new THREE.Vector4());
   const uZDet = zU(U.uZDet, new THREE.Vector4()), uZPiep0 = zU(U.uZPiep0, new THREE.Vector4()), uZPiep1 = zU(U.uZPiep1, new THREE.Vector4()), uZPiep2 = zU(U.uZPiep2, new THREE.Vector4()), uZPiep3 = zU(U.uZPiep3, new THREE.Vector4());
@@ -374,7 +374,7 @@ function twarz(dane: unknown, m: THREE.Material): THREE.Material {
   	const rzesy = float( brzeg.mul( smoothstep( - 0.0015, 0.001, qo.y ) ).mul( step( 0.0, p.z.add( 0.01 ) ) ) ).toVar();
   	const dolna = float( brzeg.mul( smoothstep( 0.001, - 0.0015, qo.y ) ).mul( step( 0.0, p.z.add( 0.01 ) ) ) ).toVar();
   	alb.mulAssign( sub( 1.0, rzesy.mul( 0.55 ) ).sub( dolna.mul( 0.15 ) ) );
-  	alb.assign( mix( alb, oko, bial ) );
+  	alb.assign( mix( alb, oko, bial.mul( sub( 1.0, uOczy3d ) ) ) );
   	const zs = float( uZarT.x ).toVar();
   	const gora = float( float( - 0.058 ).add( mul( 0.038, smoothstep( 0.03, 0.068, ax ) ).sub( p.y ) ) ).toVar();
   	const region = float( smoothstep( - 0.003, 0.012, min( min( gora, p.y.add( 0.135 ) ), p.z.add( 0.068 ) ) ) ).toVar();
@@ -550,7 +550,7 @@ const opBlaskT = (P: W, K: W, zw: W, y: W, e: W): W => {
 function getry(dane: unknown, m: THREE.Material): THREE.Material {
   const n = wezlowy(m); const d = dane as U | undefined;
   if (!d?.uProg) return n;
-  const uSk = zU(d.uSk), uProg = zU(d.uProg), uLajG = zU(d.uLajG, new THREE.Vector4(0, 0, 0, 9));
+  const uSk = zU(d.uSk), uProg = zU(d.uProg), uLajG = zU(d.uLajG, new THREE.Vector4(0, 0, 0, 9)), uPod = zU(d.uPod, 0);
   const y: W = varying(positionGeometry.y);
   const G = m.userData.getryU as U | undefined; // P20: komplet meczowy (opaski, taśma, wałek, ochraniacz)
   const kit = G ? (() => {
@@ -563,7 +563,7 @@ function getry(dane: unknown, m: THREE.Material): THREE.Material {
   const nG: W = varying(normalGeometry);
   n.colorNode = FnL(() => {
     const c0: W = materialColor;
-    const nad: W = select(y.greaterThan(uLajG.w), uLajG.rgb.mul(add(0.94, mul(0.06, smoothstep(uProg, uProg.add(0.012), y)))), uSk);
+    const nad: W = select(y.greaterThan(uLajG.w), uLajG.rgb.mul(add(0.94, mul(0.06, smoothstep(uProg, uProg.add(0.012), y)))), select(uPod.greaterThan(0.5), vec3(-1.0), uSk)); // 2.1.20: −1 = skóra spod getra (postać 4K)
     let c: W = select(y.greaterThan(uProg), nad, c0.rgb);
     if (kit) {
       const K = kit; const nz: W = nG.z, nx: W = nG.x, opA: W = atan2(nx, nz), e: W = max(fwidth(y), 0.00025);
@@ -591,8 +591,9 @@ function getry(dane: unknown, m: THREE.Material): THREE.Material {
       // opaski / taśma na getrze (pod kolanem i nad kostką)
       c = opKolorT(K.tex, K.uOpN, K.uOpNK, K.uOpZ.x, y, opA, opKolorT(K.tex, K.uOpK, K.uOpKK, K.uOpZ.y, y, opA, c, K.uOpM.y, K.uOpM.w, e), K.uOpM.x, K.uOpM.z, e);
     }
-    return vec4(c, c0.a);
+    return vec4(c, select(uPod.greaterThan(0.5).and(c.x.lessThan(-0.5)), 0.0, c0.a));
   })();
+  if (d.uPod) n.alphaTest = 0.5; // 2.1.20: odsłonięta skóra pod opuszczonym getrem (postać 4K) — fragmenty getra odrzucane
   if (kit && G) { // P20b: wypukłość płytki ochraniacza (gładka siatka PN) i ściśnięcie getra pod pierścieniem opaski — jak GLSL_WYPUKLOSC
     const uNagG = zU(G.uNagG, 0), Gk = kit;
     n.positionNode = FnL(() => {

@@ -57,6 +57,7 @@ const oczyszczone = new WeakSet<THREE.BufferGeometry>();
 const zalepione = new WeakSet<THREE.BufferGeometry>();
 function zalepOczodoly(geo: THREE.BufferGeometry) {
   if (zalepione.has(geo)) return; zalepione.add(geo);
+  if (geo.userData.postac4k) return; // 2.1.20: postać 4K ma prawdziwe oczy i powieki — oczodoły zostają otwarte
   const pos = geo.getAttribute("position") as THREE.BufferAttribute | undefined, nor = geo.getAttribute("normal") as THREE.BufferAttribute | undefined;
   if (!pos || !nor) return;
   const n = new THREE.Vector3();
@@ -87,7 +88,7 @@ export const GLSL_TWARZ = /* glsl */ `
 uniform vec3 uWlosyT; uniform float uSiwT;
 uniform vec4 uZarT;  // styl, gęstość, cień po goleniu, -
 uniform vec4 uBrwiT; // grubość, łuk, kąt, przerwa
-uniform vec3 uOkoT;
+uniform vec3 uOkoT; uniform float uOczy3d; // 2.1.20: 1 = prawdziwe gałki oczne (postać 4K) — oko nie jest malowane na skórze
 uniform vec4 uFrT;  // fryzura, długość, gęstość, boki (jak portret)
 uniform vec2 uKrajT[9]; // krawędź „czapki” włosów: min/max elewacji co 22,5° azymutu (styk siatek skóry i czapki)
 uniform vec3 uSkoraP;   // płaska karnacja (jak czapka bez tekstury) — skóra przy styku dostaje ten sam kolor, styk znika
@@ -194,7 +195,7 @@ vec3 twarzKolor(vec3 alb){
   float rzesy = brzeg * smoothstep(-0.0015, 0.001, qo.y) * step(0.0, p.z + 0.01);
   float dolna = brzeg * smoothstep(0.001, -0.0015, qo.y) * step(0.0, p.z + 0.01);
   alb *= 1.0 - rzesy * 0.55 - dolna * 0.15;
-  alb = mix(alb, oko, bial);
+  alb = mix(alb, oko, bial * (1.0 - uOczy3d));
   // zarost
   float zs = uZarT.x;
   float gora = -0.058 + 0.038 * smoothstep(0.03, 0.068, ax) - p.y;
@@ -251,14 +252,14 @@ function krajCzapki(geo: THREE.BufferGeometry): THREE.Vector2[] {
   krajeCzapek.set(geo, wynik); return wynik;
 }
 
-function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1, kraj?: THREE.Vector2[], skoraP?: THREE.Color, zu: UniformyZywe = uniformyZywe(p)): THREE.Material {
+function przygotujMaterial(m: THREE.Material, p: ParametryTwarzy, trybWlosow = 1, kraj?: THREE.Vector2[], skoraP?: THREE.Color, zu: UniformyZywe = uniformyZywe(p), oczy3d = false): THREE.Material {
   const mat = m.clone() as THREE.MeshStandardMaterial;
   const uni = {
     uKrajT: { value: kraj ?? Array.from({ length: 9 }, () => new THREE.Vector2(9, 9)) }, uSkoraP: { value: skoraP ?? new THREE.Color(0, 0, 0) },
     uFrT: { value: new THREE.Vector4(p.fryzura, p.dlugosc, p.gestosc, p.boki) }, uLinT: { value: new THREE.Vector4(p.linia, p.zakola, p.lysina, trybWlosow) },
     uWlosyT: { value: new THREE.Color(p.wlosy[0], p.wlosy[1], p.wlosy[2]) }, uSiwT: { value: p.siwizna },
     uZarT: { value: new THREE.Vector4(p.zarost, p.zarostDl, p.zarostCien, 0) }, uBrwiT: { value: new THREE.Vector4(p.brwiGrub, p.brwiLuk, p.brwiKat, p.brwiPrzerwa) },
-    uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uTwT: { value: DOPAS_T.clone() }, ...zu,
+    uTwS: { value: DOPAS_S }, uOkoT: { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) }, uOczy3d: { value: oczy3d ? 1 : 0 }, uTwT: { value: DOPAS_T.clone() }, ...zu,
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uni);
@@ -324,7 +325,7 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   if (skoraM) {
     zalepOczodoly(skoraM.geometry);
     const mm = skoraM.material as THREE.MeshStandardMaterial;
-    if (!mm.userData.twarz) { if ("color" in mm) mm.color.copy(skoraKol); /* dłonie/przedramiona tej postaci */ const nm = przygotujMaterial(mm, p, objetosc ? 1.25 : 1, krajC, skoraPlaska, zu) as THREE.MeshStandardMaterial; nm.color.copy(skoraKol); nowe.push(nm); skoraM.material = nm; matSkory = nm; }
+    if (!mm.userData.twarz) { if ("color" in mm) mm.color.copy(skoraKol); /* dłonie/przedramiona tej postaci */ const nm = przygotujMaterial(mm, p, objetosc ? 1.25 : 1, krajC, skoraPlaska, zu, !!skoraM.geometry.userData.postac4k) as THREE.MeshStandardMaterial; nm.color.copy(skoraKol); nowe.push(nm); skoraM.material = nm; matSkory = nm; }
     else { mm.color.copy(skoraKol); matSkory = mm; }
   }
   // pozostałe części w materiale skóry (dłonie, przedramiona, nogi przy opuszczonych getrach) — ta sama karnacja
@@ -369,6 +370,10 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
   // morfy tożsamości
   const baza: Record<string, number> = {};
   for (const n of MORFY_MODELU) baza[n] = p.morfy[n] ?? 0;
+  // 2.1.20: postać 4K — wszystkie morfy tożsamości portretu (nos, oczy, brwi, czoło, uszy, usta, szyja, wiek, płeć…), jedna twarz z DNA
+  const slownik = glowy[0].morphTargetDictionary ?? {};
+  if (slownik.oczy_wiel != null) for (const n of Object.keys(slownik)) if (!/^(e_|c_)/.test(n) && n !== "lysy" && n !== "grzywka") baza[n] = p.morfy[n] ?? 0;
+  oczyPostaci4k(root, p, nowe);
   const ustaw = (w: Record<string, number>) => {
     for (const m of glowy) { const d = m.morphTargetDictionary!, inf = m.morphTargetInfluences!; for (const [k, v] of Object.entries(w)) { const i = d[k]; if (i != null) inf[i] = v; } }
   };
@@ -411,6 +416,28 @@ export function ustawTwarz(obiekt: THREE.Object3D | { g: THREE.Object3D } | { ko
     ustawMowe(w) { mowa = w; },
     zwolnij() { glowna.onBeforeRender = stary; kartyW?.removeFromParent(); for (const m of nowe) m.dispose(); },
   };
+}
+
+/** 2.1.20: oczy postaci 4K — gałka (tekstura: białko, rąbek, tęczówka w skali szarości w kanale A) barwiona kolorem oczu z DNA,
+ *  rogówka przezroczysta i lśniąca (odblask światła, wilgoć). */
+function oczyPostaci4k(root: THREE.Object3D, p: ParametryTwarzy, nowe: THREE.Material[]) {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    const c = (m.userData.czesc as string | undefined) ?? (m.material as THREE.Material).name;
+    if (c === "Oczy") {
+      const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
+      const mat = new THREE.MeshStandardMaterial({ map: zr.map, roughness: 0.35, metalness: 0 });
+      const uT = { value: new THREE.Color(p.oczy[0], p.oczy[1], p.oczy[2]) };
+      mat.onBeforeCompile = (sh) => { sh.uniforms.uTecz = uT;
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uTecz;")
+          .replace("#include <map_fragment>", "#ifdef USE_MAP\nvec4 tO = texture2D(map, vMapUv);\ndiffuseColor.rgb *= mix(tO.rgb, tO.rgb * uTecz * 1.9, tO.a);\n#endif"); };
+      mat.customProgramCacheKey = () => "oczy4k"; mat.userData.oczy4k = true; nowe.push(mat); m.material = mat;
+    } else if (c === "Rogowka") {
+      const zr = m.material as THREE.MeshStandardMaterial; if (zr.userData.oczy4k) return;
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.03, metalness: 0, depthWrite: false, envMapIntensity: 1.6 });
+      mat.userData.oczy4k = true; nowe.push(mat); m.material = mat; m.renderOrder = 2; m.castShadow = false;
+    }
+  });
 }
 
 /** Średni kolor twarzy na teksturze skóry modeli (policzki/czoło MakeHuman) — do przeliczenia karnacji na mnożnik tekstury. */

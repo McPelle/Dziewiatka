@@ -9,7 +9,7 @@ import type { ParametryTwarzy } from "../twarzParametry";
 
 export const LOD_SCENY = 0.35;
 /** Dopasowanie układu głowy portretowej do kości głowy modelu: x_model = x_portret / S + T (twarzModelu, karty włosów, opaska). */
-export const DOPAS_S = 0.8568, DOPAS_T = new THREE.Vector3(0.0005, 1.7764, 0.1336);
+export const DOPAS_S = 0.9, DOPAS_T = new THREE.Vector3(0, 1.7736, 0.1379); // 2.1.20: głowa postaci 4K (oczy, nasada nosa); dawniej 0,8568 / (0,0005; 1,7764; 0,1336)
 const geoOpaski = new Map<string, THREE.BufferGeometry>();
 /** 2.1.13: opaska na włosy modelu — TA SAMA siatka co na portrecie (wlosy/karty.siatkaOpaskiGlowy, ten sam pas co docisk kart włosów),
  *  ten sam materiał (faktura frotte), przyczepiana do kości głowy przez przyczepDoGlowy. */

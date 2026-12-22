@@ -3086,6 +3086,62 @@ async function sekcja2118Zrodlo4K() {
   ok(/Elementy ze źródłem 4K: \d+\/\d+/.test(czytaj("src/ui/jakosc4k/INWENTARZ_4K.md")) && /KROK 0 — wymogi strojów/.test(czytaj("src/ui/jakosc4k/README.md")), "INWENTARZ_4K.md i README (KROK 0: numery, nazwiska, wymiary wg PZPN/UEFA)");
 }
 
+// ——— sesja 5 (postać 4K, łatka 2.1.20): sekcje 160–162 ———
+/** JSON modelu postaci z paczki gry (GLB w base64: src/ui/three/modelPilkarza.ts). */
+function jsonModeluPostaci(): { meshes: { extras?: { targetNames?: string[]; postac4k?: number }; primitives: { material: number; extras?: Record<string, unknown> }[] }[]; materials: { name: string }[]; skins: { joints: number[] }[]; nodes: { name?: string }[]; animations: { name: string }[] } {
+  const b64 = /"([A-Za-z0-9+/=]{1000,})"/.exec(czytaj("src/ui/three/modelPilkarza.ts"))![1];
+  const buf = Buffer.from(b64, "base64"); const jl = buf.readUInt32LE(12);
+  return JSON.parse(buf.subarray(20, 20 + jl).toString("utf8"));
+}
+async function sekcja2120WygladUnikalny() {
+  console.log("\n160. Łatka 2.1.20 (postać 4K) — każda osoba niepowtarzalna: DNA → morfy twarzy i ciała nowej siatki (80 morfów), różne dla różnych osób");
+  const J = jsonModeluPostaci(); const nazwy = new Set(J.meshes[0].extras?.targetNames ?? []);
+  const { MORFY_TOZSAMOSCI_NAZWY } = await import("../../src/ui/three/twarzParametry").then((m) => ({ MORFY_TOZSAMOSCI_NAZWY: Object.keys(m.parametryTwarzy({ dna: 1, seed: "x", wiek: 25, kraj: "Polska", rola: "zawodnik" }).morfy) }));
+  const tozsamosc = MORFY_TOZSAMOSCI_NAZWY.filter((n) => !/^(waga|chudy|m_|e_)/.test(n));
+  const brak = tozsamosc.filter((n) => !nazwy.has(n));
+  ok(J.meshes[0].extras?.postac4k === 1 && nazwy.size >= 70 && brak.length === 0, `model postaci 4K: ${nazwy.size} morfów; morfy tożsamości portretu w modelu: ${tozsamosc.length - brak.length}/${tozsamosc.length}${brak.length ? ` (bez: ${brak.join(", ")})` : ""}`);
+  ustawZiarno(16016); const sw = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!);
+  const ludzie = Object.values(sw.zawodnicy).slice(0, 2000);
+  const { wagiMorfowCiala } = await import("../../src/ui/three/sylwetka3d"); const { budowaOsoby } = await import("../../src/engine/budowa");
+  const odcisk = new Map<string, string>(); let kolizje = 0;
+  for (const z of ludzie) {
+    const p = parametryTwarzy({ dna: z.dna, seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: z.poz === "BR" ? "bramkarz" : "zawodnik" });
+    const b = budowaOsoby({ dna: z.dna, id: z.id }, z.poz === "BR" ? "bramkarz" : "zawodnik");
+    const tl = Math.max(0, Math.min(1.3, (b.bmi - 24.5) / 7)) * (b.somatotyp === "endomorfik" ? 1 : 0.55);
+    const w = wagiMorfowCiala(b, tl, { endo: +(b.somatotyp === "endomorfik"), ekto: +(b.somatotyp === "ektomorfik"), mezo: +(b.somatotyp === "mezomorfik") });
+    const kl = [...[...nazwy].filter((n) => p.morfy[n] != null).map((n) => p.morfy[n].toFixed(3)), ...Object.values(w).map((v) => v.toFixed(3)), b.wzrost].join("|");
+    if (odcisk.has(kl)) kolizje++; else odcisk.set(kl, z.id);
+  }
+  ok(kolizje === 0, `${ludzie.length} zawodników świata: ${odcisk.size} różnych zestawów morfów (twarz + ciało + wzrost), powtórzeń: ${kolizje}`);
+  const czesci = new Set(J.materials.map((m) => m.name));
+  ok(["Skora", "Koszulka", "Spodenki", "Getry", "Buty", "Wlosy", "Lajkry", "Skarpety", "Przedramie", "Dlonie", "Oczy", "Rogowka", "KolnierzButa"].every((n) => czesci.has(n)), "części modelu: kontrakt strojów (10) + oczy, rogówka, kołnierz korka");
+}
+async function sekcja2120Determinizm() {
+  console.log("\n161. Łatka 2.1.20 (postać 4K) — determinizm: ta sama osoba = ten sam wygląd (dzień po dniu, po zapisie i wczytaniu); szkielet i klipy bez zmian (animacje sesji meczu)");
+  ustawZiarno(16116); const sw = nowaGra("Trener Parytetu", SCIEZKI.find((x) => x.id === SCIEZKA)!); const sw2 = JSON.parse(JSON.stringify(sw)) as typeof sw; // „zapis i wczytanie”
+  const { korekZeSkarpeta } = await import("../../src/ui/three/postac4k/buty4k"); const { haszDna } = await import("../../src/engine/dna");
+  const ids = Object.keys(sw.zawodnicy).slice(0, 300);
+  const wyg = (s: typeof sw, id: string) => { const z = s.zawodnicy[id]; return JSON.stringify([parametryTwarzy({ dna: z.dna, seed: z.imie + z.nazwisko, wiek: z.wiek, kraj: z.kraj, rola: "zawodnik" }).morfy, korekZeSkarpeta(z.dna >>> 0)]); };
+  ok(ids.every((id) => wyg(sw, id) === wyg(sw2, id) && wyg(sw, id) === wyg(sw, id)), `${ids.length} osób: identyczne morfy i rodzaj korków przed i po zapisie/wczytaniu`);
+  const ile = ids.filter((id) => korekZeSkarpeta(sw.zawodnicy[id].dna >>> 0)).length / ids.length;
+  ok(ile > 0.2 && ile < 0.5, `korki „ze skarpetą” (dzianinowy kołnierz) u ${(100 * ile).toFixed(0)}% zawodników, reszta niskie — z DNA`);
+  void haszDna;
+  const J = jsonModeluPostaci(); const kosci = J.skins[0].joints.map((i) => J.nodes[i].name);
+  const WZOR = ["Root", "pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "thigh_l", "calf_l", "foot_l", "ball_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r", "thigh_r", "calf_r", "foot_r", "ball_r"];
+  ok(kosci.length === 53 && WZOR.every((k) => kosci.includes(k)), "szkielet: 53 kości game_engine (te same nazwy — kontrakt animacji / Mecz3D)");
+  const klipy = new Set(J.animations.map((a) => a.name));
+  ok(["stoi", "trucht", "sprint", "strzal", "podanie", "glowka", "wslizg", "radosc", "parada", "chod"].every((k) => klipy.has(k)) && klipy.size >= 50, `klipy animacji przeniesione bez zmian (${klipy.size})`);
+  const gen = czytaj("scripts/postac4k/generuj.py");
+  ok(/orientacje ze starego modelu/.test(gen) && /rig_game_engine/.test(gen) && /wagi_game_engine/.test(gen), "generator: orientacje kości z dotychczasowego szkieletu, położenia stawów z nowej siatki, wagi game_engine (MPFB CC0)");
+}
+async function sekcja2120CzteryKariery() {
+  console.log("\n162. Łatka 2.1.20 (postać 4K) — ten sam wygląd w 4 karierach: jedna ścieżka kodu (model, twarz, sylwetka, korki) bez trybu gry");
+  const pliki = ["src/ui/three/postac4k/buty4k.ts", "src/ui/three/sylwetka3d.ts", "src/ui/three/twarzModelu.ts", "src/ui/three/modelPilkarza.ts"];
+  ok(pliki.every((f) => !/kariera|tryb(Gry)?\b|karieraZawodnika/i.test(czytaj(f).split("\n").filter((l) => l.startsWith("import")).join("\n"))), "moduły postaci nie importują trybu ani kariery (menedżer / zawodnik / hala / plaża — ta sama postać)");
+  ok(/korekZeSkarpeta\(h0\)/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /morfyCiala\(korzen, b, tluszcz/.test(czytaj("src/ui/three/sylwetka3d.ts")) && /oczyPostaci4k\(root, p, nowe\)/.test(czytaj("src/ui/three/twarzModelu.ts")), "stworzModel → korki z DNA, nalozSylwetke → morfy ciała z budowy, ustawTwarz → oczy 4K — wspólne dla wszystkich scen");
+  ok(/uPod > 0\.5 && diffuseColor\.r < -0\.5/.test(czytaj("src/ui/three/pilkarzModel.ts")) && /uPod\.greaterThan\(0\.5\)/.test(czytaj("src/ui/three/renderer/portyPostaci.ts")), "opuszczony getr odsłania prawdziwą skórę (jedna karnacja) — WebGL i WebGPU");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3094,7 +3150,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [76, sekcja2118Fundament4K], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [76, sekcja2118Fundament4K], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K], [160, sekcja2120WygladUnikalny], [161, sekcja2120Determinizm], [162, sekcja2120CzteryKariery]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

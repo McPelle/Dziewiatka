@@ -75,6 +75,18 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.20
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Nowa postać piłkarza: pełne ciało z palcami, uszami i prawdziwymi oczami (tęczówka w kolorze oczu, błysk na… | `parytet-trybow (160, 161)` [łańcuch]; wizualne — bramka zrzutów |
+| 2 | Każdy zawodnik ma inną twarz i budowę ciała z DNA — nos, oczy, brwi, uszy, usta, broda, tusza, mięśnie; ten sam… | `parytet-trybow (160, 161, 162)` [łańcuch] |
+| 3 | Stroje leżą na ciele jak tkanina: równe brzegi rękawów i nogawek, podwinięty obrąbek, koszulka opada z ramion… | wizualne — bramka zrzutów; `parytet-trybow (83)` [łańcuch] |
+| 4 | Spodenki we współczesnej długości (ok. dłoń nad kolanem), lajkry kończą się równo z nogawką. | `parytet-trybow (162)` [łańcuch]; wizualne — bramka zrzutów |
+| 5 | Opuszczone getry odsłaniają tę samą skórę co ręce i twarz — jeden odcień skóry na całym ciele. | `parytet-trybow (162)` [łańcuch] |
+| 6 | Masywni zawodnicy trzymają ręce przy boku, nie wchodzą nimi w koszulkę. | `parytet-trybow (162)` [łańcuch]; wizualne — bramka zrzutów |
+| 7 | Korki niskie albo z dzianinowym kołnierzem na kostce (z DNA zawodnika), skarpeta antypoślizgowa wchodzi do buta. | `parytet-trybow (161)` [łańcuch]; wizualne — bramka zrzutów |
+
 ## 1.0 (09.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

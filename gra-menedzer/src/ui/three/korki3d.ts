@@ -68,7 +68,8 @@ function cholewka(g: THREE.BufferGeometry): Record<1 | -1, ProfilStopy> {
   const sas: Set<number>[] = Array.from({ length: nU }, () => new Set<number>());
   const ind = g.index ? (g.index.array as ArrayLike<number>) : null, nt = ind ? ind.length / 3 : n / 3;
   for (let t = 0; t < nt; t++) { const v = [0, 1, 2].map((k) => u[ind ? ind[t * 3 + k] : t * 3 + k]); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if (a !== b) sas[v[a]].add(v[b]); }
-  for (const s of [1, -1] as const) {
+  const kopyto4k = !!g.userData.postac4k; // 2.1.20: postać 4K — kopyto korka gotowe z generatora (płaskie, niskie); bez przebudowy noska
+  if (!kopyto4k) for (const s of [1, -1] as const) {
     const pr = prof[s], L = pr.zMax - pr.zMin, zN = pr.zMin + L * 0.56; // nosek: od ~56% długości (palce zaczynają się ~65%)
     const C = new THREE.Vector3(pr.cx(pr.zMin + L * 0.62), pr.yMin + 0.042, pr.zMin + L * 0.5);
     const R = strony[s].filter((j) => U[j * 3 + 2] > zN);
@@ -90,11 +91,12 @@ function cholewka(g: THREE.BufferGeometry): Record<1 | -1, ProfilStopy> {
     }
   }
   // nosek smuklejszy: wysokość cholewki maleje ku czubkowi (kopyto buta, nie stopa), lekki „toe spring” spodu
-  for (const s of [1, -1] as const) { const pr = prof[s], L = pr.zMax - pr.zMin;
+  if (!kopyto4k) for (const s of [1, -1] as const) { const pr = prof[s], L = pr.zMax - pr.zMin;
     for (const j of strony[s]) { const z = U[j * 3 + 2], f = sst(pr.zMin + L * 0.66, pr.zMax, z); if (f <= 0) continue; const y = U[j * 3 + 1];
       U[j * 3 + 1] = pr.yMin + (y - pr.yMin) * (1 - 0.24 * f) + 0.004 * f * f; } }
   // kołnierz buta pod getrem: górne ~1,5 cm cholewki lekko zwężone i obniżone (krawędź getra leży na bucie, bez przebić)
-  for (const s of [1, -1] as const) { const pr = prof[s]; let cx = 0, cz = 0, m = 0;
+  // (postać 4K: kołnierz już obejmuje skarpetę z zewnątrz — skarpeta wchodzi do buta; bez zwężania)
+  if (!kopyto4k) for (const s of [1, -1] as const) { const pr = prof[s]; let cx = 0, cz = 0, m = 0;
     for (const j of strony[s]) if (U[j * 3 + 1] > pr.yMax - 0.006) { cx += U[j * 3]; cz += U[j * 3 + 2]; m++; }
     cx /= Math.max(1, m); cz /= Math.max(1, m);
     for (const j of strony[s]) { const f = sst(pr.yMax - 0.016, pr.yMax, U[j * 3 + 1]); if (f <= 0) continue; const k = 1 - 0.07 * f;

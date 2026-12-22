@@ -187,3 +187,18 @@ rękawice, kołnierze, bielizna, maska zabrudzeń.
    `ladujTeksture({ ktx2, zapas })` tylko na profilu wysoki/4K; pamięć GPU ~4×21 MB (UASTC→ASTC) zamiast ~4×85 MB.
 2. Pomiar na prawdziwym iPhonie 17 Pro Max (Safari 26): fps meczu na 4K i szczyt pamięci (`__dz4k.stan()`).
 3. Pozostałe sceny 3D (szatnia, konferencje, ośrodek, biuro) — DPR i mapy cieni przez `dprSceny` / `mapaCieni`.
+
+## Postać 4K (sesja 5, łatka 2.1.20) — KROK 0: licencje zasobów postaci
+
+| Zasób | Źródło | Licencja (sprawdzona przy pobraniu) | Użycie w grze |
+|---|---|---|---|
+| Siatka bazowa człowieka `base.obj` (13 380 wierzchołków ciała, palce z paznokciami, uszy, powieki) | MakeHuman / MPFB2 (`github.com/makehumancommunity/mpfb2`, `src/mpfb/data/3dobjs`) | **CC0 1.0** (`LICENSE.ASSETS.md`; nagłówek pliku: „explicitly released as CC0 in september 2020”) | ciało każdej postaci (`scripts/postac4k/generuj.py`) |
+| Cele kształtu `.target.gz` (makro: płeć, wiek, mięśnie, waga, pochodzenie, proporcje; twarz: nos, broda, policzki, oczy, brwi, czoło, uszy, usta, głowa, szyja; mimika FACS „expression/units”) | MPFB2 `src/mpfb/data/targets` | **CC0 1.0** | morfy DNA (tożsamość, wiek, budowa) i mimika |
+| Rig „game_engine” (53 kości) i jego wagi | MPFB2 `src/mpfb/data/rigs/standard/{rig,weights}.game_engine.json` | **CC0 1.0** | wagi skóry nowej siatki; szkielet = dotychczasowy szkielet gry (te same nazwy i orientacje) |
+| Gałki oczne „high-poly eyes” (`.obj` + `.mhclo`) | MakeHuman 1.x (`github.com/makehumancommunity/makehuman`, `makehuman/data/eyes/high-poly`) | **CC0 1.0** | oczy i rogówka |
+| Tekstura oka (białko, rąbek, tęczówka), stroje, buty (kopyto) | **własne**: generatory proceduralne `scripts/postac4k/tekstury.py`, `generuj.py` | nasze | bez zdjęć i cudzych tekstur |
+
+Zakazy (jak w PLAN_POSTAC_4K.md): bez Mixamo, bez skanów prawdziwych osób, bez tekstur ze zdjęć. Zasoby są pobierane do
+katalogu roboczego (`scripts/postac4k/pobierz.sh`, kontrola licencji CC0 przed użyciem) — w repozytorium jest tylko wynik
+(GLB w `src/ui/three/modelPilkarza.ts`) i skrypty, z których powstaje (odtwarzalny bajt w bajt). Atrybucja (dobrowolna przy CC0):
+`docs/ATRYBUCJE_POSTAC4K.md`.
