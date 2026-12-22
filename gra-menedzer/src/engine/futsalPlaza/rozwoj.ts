@@ -8,6 +8,7 @@ import { logB, osobaB, pelne } from "../smaczkiB/stan";
 import { tekstFP } from "./rozmowy";
 import { losFP } from "./stan";
 import type { Dyscyplina, OsobaFP } from "./typy";
+import { upal, urazNawierzchni, UPAL } from "./nawierzchnia";
 
 export const BOOST: Record<Dyscyplina, { pole: KluczUm[]; bramkarz: KluczUm[] }> = {
   futsal: { pole: ["przyj", "dryb", "tech", "dec", "zwin", "podK", "opan", "wyk", "przysp"], bramkarz: ["ref", "jeden", "nogi", "wyrz", "przyj"] },
@@ -27,7 +28,7 @@ export const NAWYKI: Record<Dyscyplina, { prog: number; nazwa: string; opis: str
   ],
 };
 
-export function poMeczuRozwoj(s: StanGry, z: Zawodnik, o: OsobaFP, dysc: Dyscyplina, minuty: number, sezon: number, mecz11Jutro: boolean): void {
+export function poMeczuRozwoj(s: StanGry, z: Zawodnik, o: OsobaFP, dysc: Dyscyplina, minuty: number, sezon: number, mecz11Jutro: boolean, temp?: number): void {
   const r = losFP(s, "rozwoj", z.id, dysc, o.licz[dysc]);
   if (o.boostSezon !== sezon) { o.boostSezon = sezon; o.boost = {}; }
   const suma = Object.values(o.boost).reduce((a, b) => a + b, 0);
@@ -44,12 +45,12 @@ export function poMeczuRozwoj(s: StanGry, z: Zawodnik, o: OsobaFP, dysc: Dyscypl
     logB(s, osobaB(s, z.id), 31, "✨", tekstFP(s, "nawyk", `nw|${z.id}|${n.nazwa}`, { imie: pelne(z), nawyk: `${n.nazwa.toLowerCase()} (${n.opis})` }), 2);
   }
   // zmęczenie i uraz
-  const koszt = (dysc === "futsal" ? 7 : 9) * (minuty / 40) + (mecz11Jutro ? 5 : 0);
+  const koszt = ((dysc === "futsal" ? 7 : 9) * (minuty / 40) + (mecz11Jutro ? 5 : 0)) * (dysc === "plaza" && temp !== undefined && upal(temp) ? UPAL.mnoznikZmeczenia : 1); // 2.1.19 (H43): upał na plaży
   z.kondycja = Math.max(0, (z.kondycja ?? 100) - koszt);
   if (mecz11Jutro && r.szansa(0.35)) logB(s, osobaB(s, z.id), 31, "🥵", tekstFP(s, "zmeczenie", `zm|${z.id}|${o.licz[dysc]}`, { imie: pelne(z) }), 1);
   const p = (dysc === "futsal" ? 0.007 : 0.006) * (z.podatnosc ?? 1) * (mecz11Jutro ? 2 : 1) * ((z.kondycja ?? 100) < 50 ? 1.6 : 1);
   if (!z.uraz && r.szansa(p)) {
-    const u = losujUraz(s, z, { lekki: true }); nadajUraz(s, z, u.typ, Math.min(u.dni, 21));
-    logB(s, osobaB(s, z.id), 31, "🚑", tekstFP(s, "uraz", `ur|${z.id}|${o.licz[dysc]}`, { imie: pelne(z) }) + ` (${u.typ}, ok. ${Math.min(u.dni, 21)} dni)`, 3);
+    const u = losujUraz(s, z, { lekki: true }); const typ = urazNawierzchni(s, z, dysc, u.typ, o.licz[dysc]); nadajUraz(s, z, typ, Math.min(u.dni, 21)); // 2.1.19 (H43): opis wg nawierzchni
+    logB(s, osobaB(s, z.id), 31, "🚑", tekstFP(s, "uraz", `ur|${z.id}|${o.licz[dysc]}`, { imie: pelne(z) }) + ` (${typ}, ok. ${Math.min(u.dni, 21)} dni)`, 3);
   }
 }

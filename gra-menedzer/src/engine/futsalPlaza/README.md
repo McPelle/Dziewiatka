@@ -314,6 +314,12 @@ Moduł `trening.ts`, los `treningFP`. Brak regulacji — model oparty na tej sam
 ## Przeniesienie umiejętności z hali i plaży na boisko 11-osobowe (2.1.19 — H42)
 Moduł `przeniesienie.ts`. Hala i plaża zmieniają te same umiejętności zawodnika, z których korzysta mecz 11-osobowy (`rozwinUmiejetnosc` → detale → OVR pozycji) — przeniesienie jest bezpośrednie i działa tak samo w 4 karierach. Moduł liczy, ile z przyrostu sezonu „pracuje” na pozycji zawodnika: wkład cechy = przyrost × waga cechy w OVR jego pozycji szczegółowej (`WAGI_POZ` silnika). Historia → „Na boisko 11-osobowe”: cechy, wartości, wkład w OVR. Model wpływu — literatura jak w README 2.0.6 (Travassos i in. 2018; Lejeune i in. 1998); liczby wyłącznie z silnika.
 
+## Parkiet i piasek: urazy, upał, kalendarz bez kolizji (2.1.19 — H43)
+Moduł `nawierzchnia.ts` (los `nawierzchniaFP` — tylko opis urazu, `pogodaFP` — temperatura).
+- Źródła: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 4.4 — obuwie niedozwolone (gra boso, dozwolone elastyczne opaski na stopy), Przepis 7.5 — przerwy na napój / schłodzenie (do 1 min) wg regulaminu rozgrywek; Przepisy Gry w Futsal FIFA 2025/26, Przepis 1 — nawierzchnia drewniana lub syntetyczna; literatura (README 2.0.6) — Lejeune i in. 1998, koszt biegu w piasku.
+- Gra: decyzja o urazie i jego długość bez zmian (ten sam los z 2.0.6 — rozwoj.ts / urazy.ts), opis dopasowany do nawierzchni (parkiet: skręcenie przy zmianie kierunku, stłuczenia o parkiet, przeciążenie łydek; piasek: oparzenie i otarcia stóp, skręcenie w miękkim piasku, skurcze z odwodnienia) — uraz trafia do wspólnej historii zdrowia zawodnika; upał na plaży (≥ 30 °C) — +40% zmęczenia i wpis w raporcie dnia; kalendarz bez kolizji: jeden mecz drugiej dyscypliny dziennie (futsal i plaża tego samego dnia — drugi mecz opuszczony, wpis o kolizji; kolizja z meczem 11-osobowym — bez zmian od 2.0.6).
+- MODEL GRY: temperatury (czerwiec 20–30 °C, lipiec–sierpień 24–36 °C), próg upału, mnożnik zmęczenia, odsetek urazów opisanych jako „nawierzchniowe” (70%).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

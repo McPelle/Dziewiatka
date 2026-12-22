@@ -190,3 +190,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** wielkość przyrostu (z 2.0.6), brak — wkład liczony wagami silnika.
 - **Ryzyka:** wkład w OVR po zaokrągleniu bywa niewidoczny (ułamki punktu).
 - **Commit:** commit z kodem punktu w tytule
+
+## H43 — parkiet i piasek: urazy, upał, kalendarz bez kolizji
+- **Zrobione:** nawierzchnia.ts, rozwoj.ts (opis urazu, upał w zmęczeniu), dzien.ts (temperatura, kolizja w jednym dniu); testy: sekcja 100, 66–69/77/82, latka206b.
+- **Źródło:** FIFA Beach Soccer LotG 2024/25 Przepisy 4.4 i 7.5; FIFA Futsal LotG 2025/26 Przepis 1; literatura z README 2.0.6.
+- **Model gry:** temperatury, próg upału, mnożnik zmęczenia, lista opisów urazów.
+- **Ryzyka:** opis urazu zmieniony po losowaniu typu — długość z typu ogólnego (świadomie: los urazów bez zmian).
+- **Commit:** commit z kodem punktu w tytule

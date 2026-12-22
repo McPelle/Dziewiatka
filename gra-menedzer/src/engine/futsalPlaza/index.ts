@@ -38,3 +38,4 @@ export { zapiszNaKurs, warunkiKursu, trenerDnia, trenerFP, widokTrenera, KURSY_F
 export { statystykiKadry } from "./kadry";
 export { treningDnia, wybierzProgram, programDoUI, PROGRAMY, DNI_TRENINGU } from "./trening";
 export { przeniesienieNa11 } from "./przeniesienie";
+export { urazNawierzchni, temperaturaPlazy, upal, URAZY_NAWIERZCHNI, UPAL } from "./nawierzchnia";

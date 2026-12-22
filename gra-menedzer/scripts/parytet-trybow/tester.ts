@@ -3708,6 +3708,13 @@ async function sekcja100HalaSesja3() {
       const { rozwinUmiejetnosc } = await import("../../src/engine/umiejetnosci"); rozwinUmiejetnosc(z, "przyj", 3); rozwinUmiejetnosc(z, "dec", 3);
       o.boost = { przyj: 3, dec: 3 }; const P = FP.przeniesienieNa11(z, o);
       ok(P.cechy.length === 2 && P.cechy.every((c: any) => c.waga > 0 && c.wklad > 0) && P.ovr >= p0 && P.wkladOVR > 0, `H42 — przyrost z hali (przyjęcie, decyzje) podnosi OVR zawodnika (${P.pozycja}) w meczu 11-osobowym: ${p0} → ${P.ovr} (wkład ≈ +${P.wkladOVR})`); }
+    // H43: parkiet i piasek — opis urazów wg nawierzchni (gra boso — Przepis 4.4 plaży), upał, kalendarz bez kolizji
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const z: any = Object.values(s.zawodnicy)[3]; const op = new Set<string>(); for (let i = 0; i < 40; i++) op.add(FP.urazNawierzchni(s, z, "plaza", "stłuczenie", i));
+      const t = ["2027-07-10", "2027-07-17", "2027-08-07", "2027-06-12"].map((d) => FP.temperaturaPlazy(s, d));
+      ok([...op].some((x) => /stóp|stopy/.test(x)) && FP.urazNawierzchni(s, z, "futsal", "zerwanie ścięgna Achillesa", 1) === "zerwanie ścięgna Achillesa" && t.every((x: number) => x >= 20 && x <= 36) && FP.upal(31) && !FP.upal(29), `H43 — urazy wg nawierzchni (plaża: ${[...op].slice(0, 3).join(" / ")}), ciężkie urazy bez zmian; temperatury lata ${t.join(", ")} °C, upał od 30 °C`);
+      const Rz = czytaj("src/engine/futsalPlaza/rozwoj.ts"), Dz2 = czytaj("src/engine/futsalPlaza/dzien.ts");
+      ok(/losujUraz\(s, z, \{ lekki: true \}\); const typ = urazNawierzchni/.test(Rz) && /zagrali\.has\(kz\)/.test(Dz2), "H43 — decyzja i długość urazu bez zmian (ten sam los), jeden mecz drugiej dyscypliny dziennie (kolizja futsal / plaża)"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
