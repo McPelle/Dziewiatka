@@ -32,6 +32,7 @@ import { przeniesienieNa11 } from "./przeniesienie";
 import { prasaDoUI } from "./prasa";
 import { relacjaMeczu } from "./relacja";
 import { planszaTabeliTV, tablicaTV } from "./grafikaTV";
+import { STROJ_FP, KOLORY_FP, strojOsoby } from "./stroje";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
 
@@ -65,6 +66,7 @@ export function widokFP(s: StanGry, zid: string) {
     statKadry: statystykiKadry(o), // H39
     przeniesienie: przeniesienieNa11(z, o), // H42
     prasa: prasaDoUI(o), // H45
+    stroj: { wybrany: strojOsoby(o), opcje: STROJ_FP, kolory: KOLORY_FP }, // H49
     glowna: glowna(o), bezKlubu: !z.klubId || !s.kluby[z.klubId], kariera11: { mecze: z.meczeKariera ?? z.mecze ?? 0, gole: z.goleKariera ?? z.gole ?? 0 },
     klauzula: NAZWA_KLAUZULI[klauzula(s, z)], kodKlauzuli: klauzula(s, z), sekcjaFutsalu: sekcjaFutsalu(s, z.klubId),
     futsal: dysc("futsal"), plaza: dysc("plaza"),

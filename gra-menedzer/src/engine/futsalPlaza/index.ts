@@ -42,3 +42,4 @@ export { urazNawierzchni, temperaturaPlazy, upal, URAZY_NAWIERZCHNI, UPAL } from
 export { artykulFP, odpowiedzFP, prasaDoUI, MEDIA_FP, ODPOWIEDZI } from "./prasa";
 export { relacjaMeczu, type WpisRelacji } from "./relacja";
 export { tablicaTV, planszaTabeliTV, skrotTV, type TablicaTV } from "./grafikaTV";
+export { ustawStroj, dozwolony as strojDozwolony, strojOsoby, STROJ_FP, KOLORY_FP } from "./stroje";

@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { StanGry } from "../../engine/types";
-import { odpowiedzFP, wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
+import { ustawStroj, odpowiedzFP, wybierzProgram, zapiszNaKurs, przejdzDoDyscypliny, widokFP, historiaFP, przyjmijOferteFP, odrzucOferteFP, zakonczUdzial, poprosOZgode, poprosOAneks, rozpatrzAneks, rozpatrzWniosek, cofnijZgode, type Dyscyplina, type WidokFP } from "../../engine/futsalPlaza";
 import { aneksHalaPlaza, NAZWA_HP } from "../../engine/kontrakty/zapisy";
 import { decydujeGracz } from "../../engine/smaczkiB/stan";
 import { zl } from "../../engine/losuj";
@@ -177,6 +177,14 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           {gracz ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>{x.trening.programy.filter((p) => p.kod !== x.trening.wybrany).map((p) => <Przycisk key={p.kod} t={`Wybierz: ${p.nazwa}`} na={() => akcja(wybierzProgram(s, zid, d, p.kod))} />)}</View> : null}
         </Sekcja>
       ) : null}
+      <Sekcja tytul={d === "futsal" ? "Strój do futsalu" : "Strój na plażę"} ikona={d === "futsal" ? "👟" : "🦶"} styl={styl}>
+        <WierszDanych pierwszy etyk="Obuwie" wart={`${w.stroj.opcje[d].obuwie.find((o) => o.kod === w.stroj.wybrany[d].obuwie)?.nazwa ?? ""} · ${w.stroj.wybrany[d].kolor}`} />
+        <Text style={st.maly}>{d === "futsal" ? `Obowiązkowo: ${w.stroj.opcje.futsal.obowiazkowe.join(", ")}.` : `Niedozwolone: ${w.stroj.opcje.plaza.niedozwolone.join(", ")}. Dozwolone: ${w.stroj.opcje.plaza.dodatki.join(", ")}.`}</Text>
+        {gracz ? <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+          {w.stroj.opcje[d].obuwie.map((o) => <Przycisk key={o.kod} t={o.nazwa} na={() => akcja(ustawStroj(s, zid, d, o.kod, w.stroj.wybrany[d].kolor))} />)}
+          {w.stroj.kolory.map((k) => <Przycisk key={k} t={k} na={() => akcja(ustawStroj(s, zid, d, w.stroj.wybrany[d].obuwie, k))} />)}
+        </View> : null}
+      </Sekcja>
       <Sekcja tytul="Nawyki z gry" ikona="✨" styl={styl}>
         {x.nawyki.map((n) => <WierszDanych key={n.nazwa} etyk={n.nazwa} wart={n.ma ? "nabyty" : `${Math.min(n.licz, n.prog)}/${n.prog} meczów`} kolor={n.ma ? "#3fd47f" : undefined} />)}
         {Object.keys(w.boost).length ? <Text style={[st.maly, { marginTop: 6 }]}>Przyrost umiejętności w sezonie: {Object.entries(w.boost).map(([k, v]) => `${k} +${PL(v, 2)}`).join(", ")} (limit {PL(w.limitBoost)})</Text> : null}

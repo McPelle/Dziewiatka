@@ -3740,6 +3740,11 @@ async function sekcja100HalaSesja3() {
     // H48: hala i boisko plażowe w 3D — wspólny renderer (startujScene), wymiary i linie z Przepisu 1
     { const O = czytaj("src/ui/futsalPlaza/Obiekt3DFP.tsx");
       ok(/startujScene\(/.test(O) && /from "\.\.\/three\/renderer\/scenaZywa"/.test(O) && !/jakosc4k|Mecz3D/.test(O.replace(/systemie 4K/g, "")) && /<Obiekt3DFP/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")) && /bramka\(3, 2,/.test(O) && /bramka\(5\.5, 2\.2,/.test(O) && /\[6, 10\]/.test(O), "H48 — obiekt 3D na wspólnym rendererze (startujScene; system jakości bez zmian), bramki 3 × 2 i 5,5 × 2,2 m, punkty 6 i 10 m, pole karne plaży 9 m"); }
+    // H49: stroje — plaża boso / opaski (Przepis 4.4 — obuwie niedozwolone), futsal — obuwie obowiązkowe (Przepis 4)
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const z: any = Object.values(s.zawodnicy)[0];
+      const a = FP.ustawStroj(s, z.id, "plaza", "obuwie", "biały"), b = FP.ustawStroj(s, z.id, "plaza", "opaski", "czarny"), c = FP.ustawStroj(s, z.id, "futsal", "boso", "biały"), d = FP.ustawStroj(s, z.id, "futsal", "halowki", "czerwony");
+      const W = FP.strojOsoby(FS.osobaFP(s, z.id));
+      ok(/Niedozwolone/.test(a) && /zapisany/.test(b) && /Niedozwolone/.test(c) && /zapisany/.test(d) && W.plaza.obuwie === "opaski" && W.futsal.kolor === "czerwony", "H49 — plaża: obuwie niedozwolone, opaski dozwolone; futsal: boso niedozwolone, obuwie halowe zapisane w stroju osoby"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

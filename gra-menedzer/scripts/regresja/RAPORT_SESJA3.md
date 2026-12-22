@@ -225,3 +225,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** trybuny, kolory, otoczenie, kamera.
 - **Ryzyka:** nie sprawdzone wizualnie w przeglądarce w tej sesji (brak bramki zrzutów dla tego widoku) — warto dodać do bramki zrzutów; bez zawodników na boisku (wersja streszczona).
 - **Commit:** commit z kodem punktu w tytule
+
+## H49 — stroje do futsalu i na plażę
+- **Zrobione:** stroje.ts (warianty, walidacja Przepisu 4), sekcja Strój w zakładce; test w sekcji 100.
+- **Źródło:** FIFA Beach Soccer LotG 2024/25 Przepis 4.4; FIFA Futsal LotG 2025/26 Przepis 4.
+- **Model gry:** warianty i kolory, korki/podeszwa — zasady hal.
+- **Ryzyka:** wybór nie zmienia jeszcze modelu 3D postaci (kreator 3D strojów — poza zakresem streszczonym); zapisany w osobie, gotowy do podpięcia.
+- **Commit:** commit z kodem punktu w tytule

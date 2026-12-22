@@ -340,6 +340,12 @@ Komponent `ui/futsalPlaza/Obiekt3DFP.tsx` na wspólnym silniku renderowania (`re
 - Wymiary i linie z silnika (obiekty.ts) i z Przepisu 1: futsal (Przepisy Gry w Futsal FIFA 2025/26) — boisko dł. × szer., linia środkowa, koło środkowe r = 3 m, pola karne (ćwierćokręgi r = 6 m), punkt karny 6 m i drugi punkt karny 10 m, bramki 3 × 2 m, linie 8 cm; plaża (Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25) — boisko 35–37 × 26–28 m, linie z taśmy 10 cm, linia pola karnego 9 m, bramki 5,5 × 2,2 m, chorągiewki narożne.
 - MODEL GRY: trybuny (liczba rzędów z pojemności), kolory parkietu i piasku, sufit hali, morze w tle areny, kamera krążąca. Własna grafika — bez logo.
 
+## Stroje do futsalu i na plażę (2.1.19 — H49)
+Moduł `stroje.ts` (nowe pole opcjonalne `stroj`); wybór w zakładce Futsal / Plaża (kreator stroju drugiej dyscypliny), ten sam kod w 4 karierach.
+- Źródła: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 4.4 — obuwie niedozwolone; dozwolone elastyczne opaski na stopy, jeśli nie zakrywają całkowicie pięt ani palców; dozwolone miękkie ochraniacze, czapka bramkarza, okulary sportowe. Przepisy Gry w Futsal FIFA 2025/26, Przepis 4 — obowiązkowo: koszulka, spodenki, getry, ochraniacze, obuwie.
+- Gra: plaża — boso albo opaski (skarpety zakrywające całą stopę i obuwie — odrzucane z powodem), futsal — obuwie halowe (gra boso — odrzucana); kolory.
+- MODEL GRY: warianty obuwia halowego (płaska podeszwa „niebrudząca” — wymóg zarządców hal, nie Przepisów; z bieżnikiem), zakaz korków na parkiecie (zasady hali), paleta kolorów; AI — warianty domyślne.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
