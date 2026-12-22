@@ -195,8 +195,12 @@ kol = mix(kol, kol * 0.35 + vec3(0.02, 0.025, 0.03), woda);
 float farba = 0.0;
 if (uLinie > 0.5) {
   vec2 pl = pp + uKrzywe * 0.18 * vec2(mSzum(pp.yx * 0.09) - 0.5, mSzum(pp * 0.09 + 5.0) - 0.5);
-  float dL = sdLinie(pl), hw = ${GLSL_POL_LINII} + uKrzywe * 0.03, aa = max(fwidth(dL), 1e-4);
-  farba = 1.0 - smoothstep(hw - aa, hw + aa, dL);
+  float dL = sdLinie(pl), hw = ${GLSL_POL_LINII} + uKrzywe * 0.03, aa = max(max(fwidth(dL), 0.5 * length(fwidth(pl))), 1e-4);
+  // 2.1.18: daleka linia była „przerywana”: fwidth(dL) zanika, gdy czwórka pikseli leży po obu stronach środka linii (załamanie
+  // abs() w SDF) — szerokość wygładzenia także ze śladu piksela na murawie (fwidth(pl)); linia węższa niż piksel poszerzona
+  // do ~1,5 px, a jasność zmniejszona wg pokrycia (sqrt — czytelna jak w transmisji).
+  float hwE = max(hw, aa * 0.75), pokr = sqrt(hw / hwE);
+  farba = (1.0 - smoothstep(hwE - aa, hwE + aa, dL)) * pokr;
   if (uFarba > 0.0 && farba > 0.0) farba *= 1.0 - uFarba * smoothstep(0.35, 0.75, mFbm(pp * 2.7) + (0.5 - tA.b) * 0.5);
   farba *= mix(0.75 + 0.25 * tA.b, 1.0, 1.0 - lysa); // na glebie farba słabiej trzyma
   farba *= 1.0 - woda * 0.7;
