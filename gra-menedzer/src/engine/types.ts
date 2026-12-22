@@ -735,6 +735,7 @@ export interface StanGry {
   personel?: import("./generatorSztabu/typy").StanPersonelu; // pełny sztab i personel klubu gracza (generatorSztabu): każda osoba z atrybutami, licencją, umową i smaczkami
   trenerzyWolni?: { imie: string; nazwisko: string; licencja: "C" | "B" | "A" | "PRO"; wiek?: number; historia: { klub: string; od: number; do: number | null }[]; kraj?: string; polski?: number; real?: boolean; dna?: number }[]; // rynek wolnych trenerów (zwolnieni/odeszli) — kluby biorą stąd następców
   ludzieSwiata?: import("./ludzieSwiata/typy").StanLudziSwiata; // łatka 1.6.7: trwali ludzie wokół klubów i miast (kibice, ultrasi, stewardzi, policja, dziennikarze, prezesi) — starzeją się jak piłkarze
+  komentatorzy?: import("../ui/komentarz3d/duet/pula").StanKomentatorow; // łatka 2.1.18 (K3–K6): pula ~400 komentatorów świata (osoby, kariery, pamięć meczów, typy) — tworzona leniwie, stare zapisy bez pola działają
   trybunyKibicow?: import("./trybunyKibicow/typy").StanTrybun; // łatka 1.10: hasze projektów opraw (unikalność w całej grze), rejestr zdarzeń i kar, sankcje UEFA, ostatnie oprawy
   kibiceRelacje?: import("./kibiceRelacje/typy").StanKibiceRelacji; // łatka 1.9: relacje kibiców pierwszych drużyn — recydywa kar w sezonie, transfery do klubów z kosą, liczniki meczów
   sedziowie?: Sedziowie; // kadra sędziowska świata: realna (szczebel centralny) + generowana regionalna (wg PZPN)

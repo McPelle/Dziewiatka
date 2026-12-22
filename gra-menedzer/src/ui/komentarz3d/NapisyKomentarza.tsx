@@ -13,7 +13,8 @@ import { glosMeczu } from "./glosKomentatora";
 import { Komentator, type Wypowiedz } from "./komentator";
 import { hasz } from "./bezPowtorzen";
 import { komentarzGlos, komentarzNapisy, subskrybujKomentarz, trybKomentarza } from "./ustawienia";
-import { duetMeczu, duetMeczuSwiata, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
+import { duetMeczu, duetMeczuSwiata, hitMeczu, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
+import { tabelaLigi } from "../../engine/swiat";
 import { wojKlubu } from "../../engine/regiony";
 
 /** Kolor oznaczenia mówiącego: sprawozdawca złoty, ekspert błękitny (napis i lewa krawędź). */
@@ -34,9 +35,12 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
     const kD = s.kluby[m.dom.klubId];
     // K2: rodzaj meczu z danych meczu (kadra, UEFA, puchar centralny/wojewódzki, młodzież, sparing) i szczebel z nazwy ligi gospodarza
     const rodzaj = rodzajZMeczu({ dom: m.dom.klubId, gosc: m.gosc.klubId, puchar: m.puchar?.nazwa, uefa: o.uefa, nazwyDruzyn: [kD?.nazwa ?? "", s.kluby[m.gosc.klubId]?.nazwa ?? ""] });
+    const ligaD = s.ligi.find((l) => l.kluby.includes(m.dom.klubId));
+    // K5: hit kolejki z tabeli silnika (mecz ligowy dwóch drużyn tej samej ligi), derby z danych meczu (jak oprawa 3D)
+    const hit = (() => { try { return !m.puchar && !o.uefa && !!ligaD && ligaD.kluby.includes(m.gosc.klubId) && hitMeczu(tabelaLigi(s, ligaD), m.dom.klubId, m.gosc.klubId); } catch { return false; } })();
     const mp = {
-      dom: m.dom.klubId, gosc: m.gosc.klubId, poziom: m.poziom ?? 5, ...rodzaj,
-      liga: s.ligi.find((l) => l.kluby.includes(m.dom.klubId))?.nazwa, rezerwy: !!kD?.rezerwaDla, woj: kD ? wojKlubu(kD) : undefined,
+      dom: m.dom.klubId, gosc: m.gosc.klubId, poziom: m.poziom ?? 5, ...rodzaj, derby: !!o.derby, hit,
+      liga: ligaD?.nazwa, rezerwy: !!kD?.rezerwaDla, woj: kD ? wojKlubu(kD) : undefined,
     };
     // K3/K4: duet z puli świata zapisanej w stanie gry (s.komentatorzy); awaryjnie (uszkodzony stan) — osoby z klucza meczu
     let duet; try { duet = duetMeczuSwiata(s, mp); } catch { duet = duetMeczu(mp); }

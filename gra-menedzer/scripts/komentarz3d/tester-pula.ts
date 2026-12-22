@@ -15,9 +15,10 @@ import { SCIEZKI } from "../../src/data/sciezki";
 import { wojKlubu } from "../../src/engine/regiony";
 import {
   chemiaDuetu, czyPrawdziwaOsobaMediow, DUETY, duetMeczuSwiata, kluczMowy, kluczSlownika, osobaZZapisu, pamiecDuetu, przelomSezonuKomentatorow, ROZMIAR_PULI,
-  stanKomentatorow, WOJEWODZTWA, wszystkieSloty, zapamietajMecz, type DuetKomentatorow, type StanKomentatorow,
+  stanKomentatorow, WOJEWODZTWA, wszystkieSloty, zapamietajMecz, type DuetKomentatorow, type StanKomentatorow, type ZapisKomentatora,
 } from "../../src/ui/komentarz3d/duet";
-import { polskiBylyZawodnik } from "../../src/ui/komentarz3d/duet/pula";
+import { osobySwiata, polskiBylyZawodnik, rankingDuetow, zarejestrujOsobySwiata } from "../../src/ui/komentarz3d/duet/pula";
+import { czolowka, hitMeczu } from "../../src/ui/komentarz3d/duet/wazne";
 import { Komentator, type Wypowiedz } from "../../src/ui/komentarz3d/komentator";
 import { IMIONA_K_MLODE, IMIONA_K_STARE, IMIONA_M_MLODE, IMIONA_M_SREDNIE, IMIONA_M_STARE } from "../../src/engine/generatorSwiata/slowniki";
 import { losZ } from "../../src/ui/komentarz3d/bezPowtorzen";
@@ -53,10 +54,13 @@ function emerytury(s: ReturnType<typeof swiat>, sezon: number) {
 function sprawdzPule(st: StanKomentatorow, sezon: number, opis: string, wojK: (id: string) => string | undefined = (id) => KLUBY[id]?.woj) {
   const sl = wszystkieSloty(), osoby = sl.map((x) => st.osoby[st.sloty[x.klucz]]);
   ok(osoby.every(Boolean) && osoby.length === ROZMIAR_PULI && new Set(osoby.map((o) => o.id)).size === ROZMIAR_PULI, `${opis}: każde miejsce obsadzone, ${ROZMIAR_PULI} różnych osób`);
-  ok(new Set(osoby.map((o) => o.dna)).size === osoby.length, `${opis}: dwie osoby nie mają tego samego DNA`);
-  ok(new Set(osoby.map((o) => `${o.imie} ${o.nazwisko}`)).size === osoby.length, `${opis}: różne imię i nazwisko`);
-  ok(new Set(osoby.map(kluczSlownika)).size === osoby.length, `${opis}: różny słownik (powiedzonka + porównanie)`);
-  ok(new Set(osoby.map((o) => kluczMowy(osobaZZapisu(o, sezon).mowa))).size === osoby.length, `${opis}: różne brzmienie głosu (tempo, ton)`);
+  const N = osoby.length, u = (f: (o: (typeof osoby)[number]) => unknown) => new Set(osoby.map(f)).size;
+  ok(u((o) => o.dna) === N, `${opis}: unikalne DNA ${u((o) => o.dna)}/${N}`);
+  ok(u((o) => `${o.imie} ${o.nazwisko}`) === N, `${opis}: unikalne imię i nazwisko ${u((o) => `${o.imie} ${o.nazwisko}`)}/${N}`);
+  ok(u(kluczSlownika) === N, `${opis}: unikalny słownik (powiedzonka + porównanie) ${u(kluczSlownika)}/${N}`);
+  ok(u((o) => kluczMowy(osobaZZapisu(o, sezon).mowa)) === N, `${opis}: unikalne brzmienie głosu ${u((o) => kluczMowy(osobaZZapisu(o, sezon).mowa))}/${N}`);
+  const ch = (o: (typeof osoby)[number]) => JSON.stringify(osobaZZapisu(o, sezon).cechy);
+  ok(u(ch) === N, `${opis}: unikalny charakter (8 cech) ${u(ch)}/${N}`);
   const zle = osoby.filter((o) => !IMIONA.has(o.imie) || czyPrawdziwaOsobaMediow(o.imie, o.nazwisko) || !/^[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+[a-ząćęłńóśźż]$/.test(o.nazwisko));
   ok(!zle.length, `${opis}: wymyśleni Polacy (imię z puli gry, polskie nazwisko, nikt prawdziwy)${zle.length ? " — " + zle.slice(0, 3).map((o) => `${o.imie} ${o.nazwisko}`).join(", ") : ""}`);
   for (let i = 0; i < sl.length; i++) {
@@ -119,11 +123,13 @@ console.log("• zapis: DNA stałe między dniami, stary zapis, uszkodzony stan,
   const p2 = pamiecDuetu(w, duetMeczuSwiata(w, m), "k5-9", "k5-8");
   ok(p2.poprzedni?.d === "k5-8", "pamięć działa także w rewanżu (drużyny zamienione)");
   for (let i = 0; i < 30; i++) zapamietajMecz(s, d1, { s: 2026, d: "k5-8", g: "k5-1", w: "1:0" });
-  ok(st.pamiec[`${d1.sprawozdawca.id}|${d1.ekspert.id}`].length === 12, "pamięć duetu ograniczona do 12 ostatnich meczów (mały zapis)");
+  ok(stanKomentatorow(s).pamiec[`${d1.sprawozdawca.id}|${d1.ekspert.id}`].length === 12, "pamięć duetu ograniczona do 12 ostatnich meczów (mały zapis)");
+  const przed = stanKomentatorow(s); zapamietajMecz(s, d1, { s: 2026, d: "k5-8", g: "k5-2", w: "4:4" });
+  ok(stanKomentatorow(s) !== przed && przed.pamiec[`${d1.sprawozdawca.id}|${d1.ekspert.id}`].every((x) => x.w !== "4:4"), "zapis pamięci przez nowy obiekt stanu (copy-on-write), stary obiekt bez zmian");
   const ch0 = chemiaDuetu(stanKomentatorow(swiat()), st.osoby[d1.sprawozdawca.id], st.osoby[d1.ekspert.id], 2026);
-  const ch1 = chemiaDuetu(st, st.osoby[d1.sprawozdawca.id], st.osoby[d1.ekspert.id], 2026);
+  const ch1 = chemiaDuetu(stanKomentatorow(s), st.osoby[d1.sprawozdawca.id], st.osoby[d1.ekspert.id], 2026);
   ok(ch1 > ch0, `chemia rośnie ze wspólnymi meczami (${ch0.toFixed(2)} → ${ch1.toFixed(2)})`);
-  ok(chemiaDuetu(st, st.osoby[d1.sprawozdawca.id], st.osoby[d1.ekspert.id], 2029) > ch1, "chemia rośnie ze wspólnymi sezonami");
+  ok(chemiaDuetu(stanKomentatorow(s), st.osoby[d1.sprawozdawca.id], st.osoby[d1.ekspert.id], 2029) > ch1, "chemia rośnie ze wspólnymi sezonami");
 }
 
 console.log("• duet z województwa klubu (sekcja 7: lokalny klub nie dostaje obcego duetu)");
@@ -236,6 +242,41 @@ console.log("• w meczu: trafność typów zależy od wiedzy, pamięć tylko z 
   ok(!mecz(k, 4, { bylyKlub: "dom" }).wyp.filter((w) => w.mowca === "ekspert").some((w) => /łem\b/.test(w.tekst)), "ekspertka mówi w rodzaju żeńskim (-łam)");
 }
 
+console.log("• K5: najlepsze duety na kadrę, UEFA, derby i hity; stały duet lokalny");
+{
+  const s = swiat(); const st = stanKomentatorow(s);
+  ok(!hitMeczu([{ klubId: "a", m: 9 }, { klubId: "b", m: 9 }, { klubId: "c", m: 9 }], "a", "b") === false && czolowka(18) === 4 && czolowka(8) === 2, "hit: czołówka tabeli (4 z 18, 2 z 8)");
+  const tab = [..."abcdefghijklmnop"].map((k) => ({ klubId: k, m: 10 }));
+  ok(hitMeczu(tab, "a", "d") && !hitMeczu(tab, "a", "e") && !hitMeczu(tab.map((w) => ({ ...w, m: 4 })), "a", "b"), "hit: obie w czołówce i co najmniej 5 kolejek, inaczej zwykły mecz");
+  const rz = rankingDuetow(st, "zawodowi", "pl", 2026);
+  const nrDuetu = (d: DuetKomentatorow) => wszystkieSloty().find((x) => st.sloty[x.klucz] === d.sprawozdawca.id)!.nr;
+  const kadra = duetMeczuSwiata(s, { dom: "kadra-pl", gosc: "kadra-rywal", poziom: 1, rozgrywki: "kadra" });
+  ok(kadra.waga === "kadra" && nrDuetu(kadra) === rz[0], "kadra seniorów: najlepszy duet zawodowy");
+  const uefa = [..."abcdefghij"].map((k) => duetMeczuSwiata(s, { dom: k, gosc: "x", poziom: 1, rozgrywki: "uefa" }));
+  ok(uefa.every((d) => d.waga === "uefa" && rz.slice(0, 2).includes(nrDuetu(d))), "UEFA: jeden z 2 najlepszych duetów");
+  const hity = [..."abcdefghij"].map((k) => duetMeczuSwiata(s, { dom: k, gosc: "x", poziom: 1, liga: "Ekstraklasa", hit: true }));
+  const derby = [..."abcdefghij"].map((k) => duetMeczuSwiata(s, { dom: k, gosc: "x", poziom: 1, liga: "Ekstraklasa", derby: true }));
+  ok([...hity, ...derby].every((d) => rz.slice(0, 3).includes(nrDuetu(d))) && hity.every((d) => d.waga === "hit") && derby.every((d) => d.waga === "derby"), "Ekstraklasa: hit i derby — jeden z 3 najlepszych duetów");
+  const zwykle = new Set([..."abcdefghijklmnopqrst"].map((k) => nrDuetu(duetMeczuSwiata(s, { dom: k, gosc: "x", poziom: 1, liga: "Ekstraklasa" }))));
+  ok(zwykle.size >= 6, `zwykłe mecze rozłożone na wiele duetów (${zwykle.size} z 12)`);
+  for (const w of WOJEWODZTWA) {
+    const r = rankingDuetow(st, "regionalni", w, 2026);
+    const d = duetMeczuSwiata(s, { dom: `r-${w}`, gosc: "x", poziom: 5, liga: "IV liga", woj: w, derby: true });
+    if (nrDuetu(d) !== r[0] || st.osoby[d.sprawozdawca.id].woj !== w) { ok(false, `regionalne derby ${w}: nie najlepszy duet województwa`); break; }
+  }
+  ok(true, "regionalne derby i hity: lepszy z duetów województwa");
+  const lok = duetMeczuSwiata(s, { dom: "k5-8", gosc: "k5-9", poziom: 8, liga: "Klasa A", woj: "małopolskie" });
+  const lokD = duetMeczuSwiata(s, { dom: "k5-8", gosc: "k5-7", poziom: 8, liga: "Klasa A", woj: "małopolskie", derby: true });
+  ok(lok.sprawozdawca.id === lokD.sprawozdawca.id && !lokD.waga, "lokalnie derby z tym samym, stałym duetem klubu");
+  const z = kopia(s);
+  ok(JSON.stringify(duetMeczuSwiata(z, { dom: "kadra-pl", gosc: "kadra-rywal", poziom: 1, rozgrywki: "kadra" })) === JSON.stringify(kadra), "przydział najlepszych stały po wczytaniu i w kolejnych dniach");
+  const wyp: Wypowiedz[] = [];
+  const kom = new Komentator({ osoba: () => undefined, bramkarz: () => undefined, druzyny: { dom: "Stal Mielec", gosc: "Wisła Kraków" }, poziom: 1, widzow: 1, pojemnosc: 1, ziarno: 3, duet: hity[0] }, (w) => wyp.push(w));
+  kom.przyjmij({ typ: "gwizdek", rodzaj: "start" }, 0); for (let k = 0; k < 40; k++) kom.tik(k * 250);
+  const zh = wyp.find((w) => w.kat === "zap_hit");
+  ok(!!zh && !/\d/.test(zh.tekst) && (/Stali/.test(zh.tekst) || /Stal kontra Wisła/.test(zh.tekst)), `zapowiedź hitu z poprawną odmianą (${zh?.tekst})`);
+}
+
 console.log("• świat gry: nowaGra + 6 sezonów (prawdziwe emerytury)");
 {
   ustawZiarno(4242);
@@ -243,11 +284,26 @@ console.log("• świat gry: nowaGra + 6 sezonów (prawdziwe emerytury)");
   s.mojKlub = s.ligi[2].kluby[0];
   const st = stanKomentatorow(s);
   sprawdzPule(st, s.sezon, "nowa gra");
+  const kontrolaSwiata = (opis: string, kogo: (o: ZapisKomentatora) => boolean) => {
+    const inni = osobySwiata(s), imSw = new Set(inni.filter((x) => x.imie && x.nazwisko).map((x) => `${x.imie} ${x.nazwisko}`)), dnaSw = new Set(inni.filter((x) => x.dna != null).map((x) => x.dna! >>> 0));
+    const wym = Object.values(stanKomentatorow(s).osoby).filter((o) => !o.byly && kogo(o));
+    const ki = wym.filter((o) => imSw.has(`${o.imie} ${o.nazwisko}`)), kd = wym.filter((o) => dnaSw.has(o.dna));
+    ok(wym.length > 0 && !ki.length, `${opis} vs ${inni.length} osób świata: unikalne imię i nazwisko ${wym.length - ki.length}/${wym.length}${ki.length ? " — " + ki.slice(0, 3).map((o) => `${o.imie} ${o.nazwisko}`).join(", ") : ""}`);
+    ok(!kd.length, `${opis} vs osoby świata: unikalne DNA ${wym.length - kd.length}/${wym.length}`);
+  };
+  kontrolaSwiata("nowa gra: wszyscy komentatorzy", () => true);
+  const sezon0 = s.sezon;
   for (let i = 0; i < 6; i++) nowySezon(s);
   const os = sprawdzPule(stanKomentatorow(s), s.sezon, `po 6 sezonach (${s.emerytury?.length} emerytur)`, (id) => (s.kluby[id] ? wojKlubu(s.kluby[id]) : undefined));
   const byli = os.filter((o) => o.byly);
   ok(byli.length >= 3, `emerytowani zawodnicy z naszego świata są ekspertami (${byli.length}: ${byli.slice(0, 3).map((o) => `${o.imie} ${o.nazwisko}, ${o.byly!.klub}`).join("; ")})`);
   ok(byli.every((o) => !czyPrawdziwaOsobaMediow(o.imie, o.nazwisko)), "żaden prawdziwy zawodnik z danych gry nie jest komentatorem");
+  // unikalność 100% w świecie: nowi komentatorzy (przyszli po starcie) nie noszą imienia i nazwiska ani DNA żadnej osoby świata
+  kontrolaSwiata("po 6 sezonach: nowi komentatorzy", (o) => o.z > sezon0);
+  const inni = osobySwiata(s);
+  ok(byli.every((o) => inni.filter((x) => `${x.imie} ${x.nazwisko}` === `${o.imie} ${o.nazwisko}`).length <= 1), "ekspert-były zawodnik nie ma imiennika w świecie");
+  zarejestrujOsobySwiata(() => [{ imie: "Jan", nazwisko: "Spikerski", dna: 12345 }]);
+  ok(osobySwiata(s).some((x) => x.dna === 12345), "inne moduły (np. spikerzy) rejestrują swoje osoby do kontroli unikalności");
   const z = kopia(s);
   const m = { dom: s.ligi[8].kluby[0], gosc: s.ligi[8].kluby[1], poziom: 9, liga: s.ligi[8].nazwa, woj: wojKlubu(s.kluby[s.ligi[8].kluby[0]]) };
   ok(JSON.stringify(duetMeczuSwiata(z, m)) === JSON.stringify(duetMeczuSwiata(s, m)), "zapis/wczytanie świata gry: ten sam duet");

@@ -7,7 +7,7 @@
 // dopowiada i czasem się spiera; w ciszy rozmawiają (pytanie → odpowiedź, zgoda albo spór). Cechy charakteru osób
 // (temperament, odwaga ocen, gadatliwość, wiedza taktyczna, humor, obiektywizm, rodowód eksperta) decydują o doborze zdań.
 // Wnioski eksperta („częściej pod bramką rywala”) liczone wyłącznie ze zdarzeń silnika (okazje i strzały stron).
-import { dopKlubu } from "../../engine/odmiana";
+import { dopKlubu, narzKlubu, zKlubem } from "../../engine/odmiana";
 import { bierOsoby, dopOsoby, narzOsoby } from "../../engine/odmiana";
 import { krotkaNazwa } from "../../engine/generatorTransmisji/kontekst";
 import type { Strona, Zdarzenie3D } from "../three/zdarzenia3d";
@@ -100,7 +100,7 @@ export class Komentator {
   private druzynaPola(s?: Strona): Pola {
     if (!s) return {};
     const d = this.krotkie[s], r = this.krotkie[przeciwna(s)];
-    return { d, dD: dopKlubu(d), r, rD: dopKlubu(r), rS: s === "dom" ? "gości" : "gospodarzy" };
+    return { d, dD: dopKlubu(d), dN: narzKlubu(d), r, rD: dopKlubu(r), rN: narzKlubu(r), zR: zKlubem(r), zD: zKlubem(d), rS: s === "dom" ? "gości" : "gospodarzy" };
   }
   private get wynik() { return `${this.gd}:${this.gg}`; }
   private wspolne(): Pola { return { w: this.wynik, min: String(Math.max(1, this.min)) }; }
@@ -185,7 +185,7 @@ export class Komentator {
       case "gwizdek":
         if (z.rodzaj === "start" && this.ruszyl < -1e8) this.ruszyl = t;
         if (z.rodzaj === "start" && this.powiedz("start", 8, 0.5, t, this.druzynaPola("dom"), true)) // K2: zapowiedź wg profilu transmisji
-          this.pozniej(t, 2600, () => { this.powiedz(this.duet.profil.zapowiedz, 8, 0.4, t + 2600, this.druzynaPola("dom"), true, { wazna: 6000 }); this.pamiecNaStart(t + 2600); });
+          this.pozniej(t, 2600, () => { this.powiedz(this.duet.waga === "hit" ? "zap_hit" : this.duet.waga === "derby" ? "zap_derby" : this.duet.profil.zapowiedz, 8, 0.4, t + 2600, this.druzynaPola("dom"), true, { wazna: 6000 }); this.pamiecNaStart(t + 2600); });
         else if (z.rodzaj === "koniec") this.koniec(t);
         return;
       case "kopniecie": {

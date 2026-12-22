@@ -1,0 +1,37 @@
+# Komentarz meczu 3D — duet komentatorów
+
+Moduł komentarza meczu granego (napisy i głos): duet sprawozdawca + ekspert, profile transmisji, pula ~400 komentatorów świata,
+pamięć, kariery, przydział do meczów i słownik zdań. Wszystko deterministyczne (bez zegara), jeden kod dla 4 karier.
+
+## KROK 0 — organ i źródło (źródeł nie pokazujemy w grze)
+
+Zasada planu: wszystko, co komentator mówi o przepisach i rozgrywkach, ma organ i źródło. Brak źródła → nie robimy tej rzeczy
+albo mówimy neutralnie. Liczby tylko z silnika gry albo ze źródła.
+
+| Punkt | Co mówimy / robimy | Organ | Źródło | Uwagi |
+|---|---|---|---|---|
+| K5 | Przydział najlepszych duetów na kadrę, UEFA, derby i hity | — (decyzja redakcyjna transmisji, nie przepis) | brak przepisu | Zdania neutralne: tylko to, co wynika z kryterium. Derby — z danych gry (ta sama flaga co oprawa 3D). Hit — z tabeli silnika (`tabelaLigi`): obie drużyny w czołówce (4 z 16–18) po ≥ 5 kolejkach. Bez liczb i bez „meczu sezonu”. |
+| K5 | Stały duet lokalny klubu (klasy A–C) | — | brak przepisu | Decyzja planu (sekcja 4). |
+| K6 | Odmiana nazw klubów i osób | — | wspólny moduł gry `engine/odmiana` (reguły polszczyzny) | Nowe zdania K6 nie stawiają nazwy klubu jako podmiotu (liczba mnoga typu „Błękitni”) — tylko dopełniacz, narzędnik, „z/ze”. |
+| K6 | Zdania o akcjach, golach, kartkach, stałych fragmentach | — | — | Zdania opisowe i oceniające, bez twierdzeń o przepisach i bez liczb. |
+| K2 | „Gole na wyjeździe nie liczą się podwójnie od 2021/22” | UEFA | decyzja Komitetu Wykonawczego UEFA z 24.06.2021 (zniesienie zasady bramek na wyjeździe od sezonu 2021/22) | `cisza_uefa` |
+| K2 | Futsal: czas zatrzymywany; od 6. faulu akumulowanego w połowie — rzut z 10 m; 4 sekundy na wznowienie | FIFA | Futsal Laws of the Game (Przepis 7 — czas gry; Przepis 13 — faule akumulowane i drugi punkt karny 10 m; Przepisy 15–17 — 4 sekundy) | `cisza_futsal` |
+| K2 | Plaża: bez remisów; dogrywka 3 minuty, potem rzuty karne | FIFA / BSWW | Beach Soccer Laws of the Game (Przepis 10 — rozstrzygnięcie meczu) | `cisza_plaza` |
+| 1.8 | Dogrywka 2 × 15 minut („trzydzieści minut”) | IFAB | Przepisy Gry, Przepis 7 i „Procedury wyłonienia zwycięzcy” | `dogrywka` |
+| 1.8 | Kartki dla osób funkcyjnych (ławka, sztab) | IFAB | Przepisy Gry, Przepis 12 (osoby funkcyjne zespołu) | `kartkaSztab` |
+| 1.8 | Czerwona kartka — zawodnik opuszcza boisko | IFAB | Przepisy Gry, Przepis 12 | `czerwona` |
+| 1.8 | Spalony; rzut karny | IFAB | Przepisy Gry, Przepisy 11 i 14 | `spalony`, `spalonyBezLiniowych`, `karny` |
+
+Kontrola: `scripts/komentarz3d/tester-pula.ts` (lista kategorii z przepisami ma przypisane źródło; pozycja bez źródła = czerwony)
+i sekcja 73 `scripts/parytet-trybow/tester.ts`.
+
+## Unikalność osób (wymóg gracza: 100%)
+
+- W puli: imię z nazwiskiem, DNA, słownik (powiedzonka + porównanie), brzmienie głosu i charakter (8 cech) — N/N.
+- Względem świata: wymyślony komentator nie nosi imienia i nazwiska ani DNA żadnej osoby świata w chwili, gdy powstaje
+  (zawodnicy, trenerzy klubów, trener gracza, ludzie świata, źródła zarejestrowane przez `zarejestrujOsobySwiata`).
+- Spikerzy (S1–S8, `src/engine/spiker/`, inna gałąź): przy scaleniu moduł spikera rejestruje swoje osoby:
+  `zarejestrujOsobySwiata((s) => osobySpikerow(s))` — wtedy komentator nie powtórzy imienia i nazwiska ani DNA spikera,
+  a tester-pula i parytet 73 liczą ich w „osobach świata”.
+- Generatory zawodników (inny moduł) nie znają komentatorów, więc zawodnik wygenerowany później może dostać imię i nazwisko
+  komentatora. Naprawa po stronie generatorów: zajęte imiona komentatorów w barierze imienników (`engine/osobyGenerowane/bariera`).

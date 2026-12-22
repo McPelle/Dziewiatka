@@ -67,6 +67,9 @@ export const FRAZY_DUETU = {
   eKoniec: ["To był mecz z charakterem.", "Dziękuję, było co komentować.", "Mecz, o którym się jeszcze porozmawia."],
   eKoniecZasluzone: ["Zwycięstwo {dD} zasłużone, więcej sytuacji.", "{d} to dziś lepsza drużyna i wynik to pokazuje."],
   eKoniecRemis: ["Podział punktów, po takim meczu chyba sprawiedliwy.", "Remis, który obie strony muszą zaakceptować."],
+  // ——— K5: mecze wyróżnione (najlepszy duet grupy); tylko to, co wynika z kryterium (derby z danych gry, czołówka tabeli z silnika) ———
+  zap_hit: ["Hit kolejki! Mecz {dD} {zR}, obie drużyny w czołówce tabeli.", "Spotkanie czołówki tabeli — {d} kontra {r}.", "Mecz na szczycie: rywalizacja {dD} {zR}."],
+  zap_derby: ["Derby! Mecz {dD} {zR}, emocje gwarantowane.", "Witamy na derbach! Rywalizacja {dD} {zR}.", "Derbowe emocje: dziś mecz {dD} {zR}."],
   // ——— K3/K4: pamięć, typy i kariera eksperta (liczby tylko z zapisu meczów i z silnika) ———
   eBylyKlub: ["Grałem kiedyś w barwach {dD}. To dla mnie wyjątkowy mecz.", "Barwy {dD} nosiłem przez lata, serce bije mocniej."],
   ePamiec: ["Ostatni nasz mecz tych drużyn: {wp} dla {dD}.", "Pamiętam poprzednie spotkanie: {wp} dla {dD}."],

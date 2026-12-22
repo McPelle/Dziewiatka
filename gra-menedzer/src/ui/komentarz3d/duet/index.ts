@@ -7,3 +7,7 @@ export { PROFILE, profilMeczu, rodzajZMeczu, grupaSzczebla, pucharCentralny, typ
 export { szczebelLigi, type Szczebel } from "./szczebel";
 export { stanKomentatorow, przelomSezonuKomentatorow, duetMeczuSwiata, pamiecDuetu, zapamietajMecz, chemiaDuetu, wszystkieSloty, ROZMIAR_PULI, DUETY, WOJEWODZTWA, type StanKomentatorow, type PamiecMeczu } from "./pula";
 export { osobaZZapisu, nowyZapis, kluczMowy, kluczSlownika, type ZapisKomentatora } from "./osoby";
+export { wagaMeczu, rankingDuetow } from "./pula";
+export { hitMeczu, czolowka } from "./wazne";
+export type { WagaMeczu } from "./typy";
+export { osobySwiata, zarejestrujOsobySwiata } from "./pula";

@@ -2891,7 +2891,7 @@ async function sekcja2117NagrodyHaliPlazy() {
 }
 
 async function sekcjaK1DuetKomentatorow() {
-  console.log("\n73. K1–K4 — duet komentatorów (sprawozdawca + ekspert) na KAŻDYM meczu; stałe DNA osób; bez prawdziwych komentatorów; profile transmisji i szczebel wg struktury województwa; pula ~400 osób w zapisie, pamięć, kariery komentatorów; 4 kariery 1:1");
+  console.log("\n73. K1–K6 — duet komentatorów (sprawozdawca + ekspert) na KAŻDYM meczu; stałe DNA osób; bez prawdziwych komentatorów; profile transmisji i szczebel wg struktury województwa; pula ~400 osób w zapisie, pamięć, kariery komentatorów; najlepsze duety na hity, derby, UEFA i kadrę; tysiące zdań z odmianą; unikalność N/N; 4 kariery 1:1");
   const D = await import("../../src/ui/komentarz3d/duet");
   const { wojKlubu } = await import("../../src/engine/regiony");
   const m = swiatMenedzera() as StanGry, z = swiatZawodnika() as StanGry;
@@ -2926,7 +2926,17 @@ async function sekcjaK1DuetKomentatorow() {
   ok(swm.every((d) => !!d.sprawozdawca && !!d.ekspert && d.sprawozdawca.id !== d.ekspert.id) && JSON.stringify(swm) === JSON.stringify(swz), `K3: każdy klub ma duet z puli, ten sam w obu karierach (${swm.length})`);
   ok(swm.every((d, i) => d.grupa === "zawodowi" || (pm.osoby[d.sprawozdawca.id].woj === wojKlubu(kl[i]) && pm.osoby[d.ekspert.id].woj === wojKlubu(kl[i]))), "K3: regionalny i lokalny duet z województwa klubu (nigdy obcy)");
   const ids = Object.values(pm.osoby);
-  ok(new Set(ids.map((o) => o.dna)).size === ids.length && new Set(ids.map(D.kluczSlownika)).size === ids.length && new Set(ids.map((o) => D.kluczMowy(D.osobaZZapisu(o).mowa))).size === ids.length, "K3: różne DNA, słownik i brzmienie każdej osoby");
+  // unikalność 100% (wymóg gracza): N/N bez wyjątków — w puli i względem osób świata (zawodnicy, trenerzy, ludzie świata)
+  const unik = (st: typeof pm, sezon: number, opis: string, nowiOd?: number) => {
+    const o = Object.values(st.osoby), N = o.length, u = (f: (x: (typeof o)[number]) => unknown) => new Set(o.map(f)).size;
+    const wyniki: [string, number][] = [["imię i nazwisko", u((x) => `${x.imie} ${x.nazwisko}`)], ["DNA", u((x) => x.dna)], ["słownik", u(D.kluczSlownika)],
+      ["głos", u((x) => D.kluczMowy(D.osobaZZapisu(x, sezon).mowa))], ["charakter", u((x) => JSON.stringify(D.osobaZZapisu(x, sezon).cechy))]];
+    ok(wyniki.every(([, n]) => n === N), `${opis}: unikalne ${wyniki.map(([k, n]) => `${k} ${n}/${N}`).join(", ")}`);
+    const sw = D.osobySwiata(km as never), im = new Set(sw.map((x) => `${x.imie} ${x.nazwisko}`)), dn = new Set(sw.filter((x) => x.dna != null).map((x) => x.dna! >>> 0));
+    const wym = o.filter((x) => !x.byly && (nowiOd == null || x.z >= nowiOd)), zle = wym.filter((x) => im.has(`${x.imie} ${x.nazwisko}`) || dn.has(x.dna)).length;
+    ok(zle === 0, `${opis}: ${nowiOd == null ? "komentatorzy" : "nowi komentatorzy"} vs ${sw.length} osób świata — unikalne imię, nazwisko i DNA ${wym.length - zle}/${wym.length}`);
+  };
+  unik(pm, km.sezon, "K3");
   const wczytany = JSON.parse(JSON.stringify(km)) as StanGry;
   ok(JSON.stringify(kl.map((k) => D.duetMeczuSwiata({ ...wczytany, kolejka: (wczytany.kolejka ?? 0) + 7 } as StanGry, ligaMecz(wczytany, k)))) === JSON.stringify(swm), "K3: po zapisie i wczytaniu oraz w kolejnych dniach te same osoby (DNA)");
   D.zapamietajMecz(km, swm[0], { s: km.sezon, d: kl[0].id, g: "rywal", w: "2:0" }); D.zapamietajMecz(kz, swz[0], { s: kz.sezon, d: kl[0].id, g: "rywal", w: "2:0" });
@@ -2937,6 +2947,15 @@ async function sekcjaK1DuetKomentatorow() {
   km.sezon++; kz.sezon++;
   const nm = D.stanKomentatorow(km), nz = D.stanKomentatorow(kz);
   ok(nm.sezon === km.sezon && JSON.stringify(nm) === JSON.stringify(nz) && Object.keys(nm.osoby).length === D.ROZMIAR_PULI, "K4: przełom sezonu (emerytury, awanse, nowi) identyczny w obu karierach");
+  unik(nm, km.sezon, "K4: po przełomie sezonu", km.sezon);
+  // K5: najlepsze duety na kadrę, UEFA, hity i derby — ta sama funkcja w obu karierach, ranking z puli
+  const rz = D.rankingDuetow(nm, "zawodowi", "pl", km.sezon), nrD = (st: typeof nm, d: ReturnType<typeof D.duetMeczuSwiata>) => D.wszystkieSloty().find((x) => st.sloty[x.klucz] === d.sprawozdawca.id)!.nr;
+  const ek = kl.filter((k) => k.poziom === 1);
+  const wazne = (s: StanGry) => [D.duetMeczuSwiata(s, { dom: "kadra-pl", gosc: "kadra-rywal", poziom: 1, rozgrywki: "kadra" }),
+    ...ek.map((k) => D.duetMeczuSwiata(s, { ...ligaMecz(s, k), rozgrywki: "uefa" })), ...ek.map((k) => D.duetMeczuSwiata(s, { ...ligaMecz(s, k), hit: true })), ...ek.map((k) => D.duetMeczuSwiata(s, { ...ligaMecz(s, k), derby: true }))];
+  const wm = wazne(km), wz = wazne(kz);
+  ok(JSON.stringify(wm) === JSON.stringify(wz) && nrD(nm, wm[0]) === rz[0] && wm.slice(1).every((d) => !!d.waga && rz.slice(0, 3).includes(nrD(nm, d))), `K5: kadra — najlepszy duet, UEFA/hity/derby Ekstraklasy — czołówka rankingu, identycznie w obu karierach (${wm.length})`);
+  ok(/hitMeczu\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /tabelaLigi\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")), "K5: hit kolejki z tabeli silnika w meczu granym (obie kariery)");
   ok(/duetMeczuSwiata\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && /zapamietajMecz\(/.test(czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx")) && os.has(path.join(GRA, "src/ui/komentarz3d/duet/pula.ts")), "K3: mecz grany w obu karierach bierze duet z puli i zapisuje pamięć (ten sam moduł)");
 }
 

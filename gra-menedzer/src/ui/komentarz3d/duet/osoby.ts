@@ -101,20 +101,23 @@ function tozsamosc(klucz: string, plec: "M" | "K", rokUr: number, woj: string | 
   return { imie: plec === "K" ? "Anna" : "Jan", nazwisko: plec === "K" ? "Zawiślańska" : "Zawiślański" };
 }
 
-export interface ZajeteWPuli { osoby: Set<string>; dna: Set<number>; slownik: Set<string>; mowa: Set<string> }
-export const pusteZajete = (): ZajeteWPuli => ({ osoby: new Set(), dna: new Set(), slownik: new Set(), mowa: new Set() });
+/** Zajęte w puli (unikalność 100%): imię z nazwiskiem, DNA, słownik i brzmienie komentatorów; `swiat` — pełne imiona innych osób
+ *  świata gry (zawodnicy, trener, spikerzy…) z liczbą wystąpień, `dnaSwiata` — ich DNA. Wymyślony komentator nie może nosić imienia
+ *  i nazwiska żadnej z nich ani mieć ich DNA. */
+export interface ZajeteWPuli { osoby: Set<string>; dna: Set<number>; slownik: Set<string>; mowa: Set<string>; swiat: Map<string, number>; dnaSwiata: Set<number> }
+export const pusteZajete = (): ZajeteWPuli => ({ osoby: new Set(), dna: new Set(), slownik: new Set(), mowa: new Set(), swiat: new Map(), dnaSwiata: new Set() });
 
 /** Nowy zapis osoby z trwałego klucza. `zaj` — zajęte w puli (unikalność DNA, słownika, głosu i imienia z nazwiskiem). */
 export function nowyZapis(klucz: string, rola: RolaKomentatora, grupa: GrupaKomentatorow, sezon: number, o: { woj?: string; zajete?: Set<string>; zaj?: ZajeteWPuli; byly?: { imie: string; nazwisko: string; dna?: number; wiek: number; bramkarz: boolean; dane: BylyZawodnik } } = {}): ZapisKomentatora {
   const id = o.byly ? `kom:byly:${o.byly.dane.zid}` : `kom:${rola === "sprawozdawca" ? "spr" : "eks"}:${klucz}`;
   let dna = o.byly?.dna != null ? o.byly.dna >>> 0 : haszDna(id);
-  for (let p = 1; o.zaj?.dna.has(dna); p++) dna = haszDna(`${id}#${p}`);
+  for (let p = 1; o.zaj?.dna.has(dna) || (!o.byly && o.zaj?.dnaSwiata.has(dna)); p++) dna = haszDna(`${id}#${p}`);
   const L = new Los("komentator", dna);
   const rod: Rodowod = o.byly ? (o.byly.bramkarz ? "bylyBramkarz" : "bylyPilkarz") : losujRodowod(L, rola, grupa);
   const plec: "M" | "K" = o.byly ? "M" : L.szansa(rola === "sprawozdawca" ? 0.12 : rod === "dziennikarz" ? 0.15 : 0.04) ? "K" : "M";
   const wiek = o.byly ? o.byly.wiek : rola === "sprawozdawca" ? L.int(26, 62) : rod === "dziennikarz" ? L.int(30, 66) : L.int(38, 71);
   const rokUr = sezon - wiek;
-  const zajeteImion = new Set([...(o.zajete ?? []), ...(o.zaj?.osoby ?? [])]);
+  const zajeteImion = new Set([...(o.zajete ?? []), ...(o.zaj?.osoby ?? []), ...(o.byly ? [] : o.zaj?.swiat.keys() ?? [])]);
   const { imie, nazwisko } = o.byly ? { imie: o.byly.imie, nazwisko: o.byly.nazwisko } : tozsamosc(id, plec, rokUr, grupa !== "zawodowi" ? o.woj : undefined, zajeteImion);
   // słownik: niepowtarzalna trójka w puli
   const n = POWIEDZONKA[rola].length;
