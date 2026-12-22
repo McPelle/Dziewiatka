@@ -746,6 +746,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 2 | Hala: puchary ZPN — 16 zdobywców i finalistów etapu wojewódzkiego Pucharu Polski w futsalu w zakładce; finał ZPN drużyny osoby w gablocie i raporcie dnia (H9) | `parytet-trybow (100)` [łańcuch] |
 | 3 | Hala: zimowy turniej halowy w tle — klub osoby i kluby z jego ligi, 2 grupy po 4, półfinały A1–B2/B1–A2, finał; raport dnia, gablota, nowa zakładka „Świat” (H10, model gry) | `parytet-trybow (100)` [łańcuch] |
 | 4 | Plaża: Młodzieżowe Mistrzostwa Polski U-21 w tle — 8 drużyn, grupy, półfinały i finał bez remisów; junior plażowy gra w zespole U-21 swojej drużyny; raport dnia, gablota (H13, formuła — model) | `parytet-trybow (100)` [łańcuch] |
+| 5 | Hala: akademia — sekcja futsalu juniorów klubu z sekcją futsalu (kategorie MMP wg wieku, kadra 14, wymóg licencyjny S.01); junior gra MMP w drużynie „<klub> Futsal U-19” (H15) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

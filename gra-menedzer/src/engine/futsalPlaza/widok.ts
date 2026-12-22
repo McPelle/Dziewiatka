@@ -15,6 +15,7 @@ import { widokPucharu } from "./puchar";
 import { finalyOsoby } from "./finaly";
 import { widokMlodziezy } from "./mlodziez";
 import { widokSwiata } from "./rejestrSwiata";
+import { sekcjaJuniorowFutsalu } from "./akademia";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki } from "./rozgrywki";
 
@@ -55,6 +56,8 @@ export function widokFP(s: StanGry, zid: string) {
     mlodziez: widokMlodziezy(st?.mlodziez, zid),
     // 2.1.19 (sesja 3): rozgrywki w tle — turnieje zimowe, kobiety, puchary europejskie, turnieje reprezentacji
     swiat: widokSwiata(s, zid),
+    // 2.1.19 (H15): sekcja futsalu juniorów klubu zawodnika (kategorie MMP, kadra 14, kryterium licencyjne S.01)
+    akademia: sekcjaJuniorowFutsalu(s, z.klubId),
     wnioski: (st?.wnioski ?? []).filter((w) => w.zid === zid),
     // 2.1.9: zapis pochodzi z umowy (negocjacje / aneks) albo — umowy sprzed 2.1.9 — z zasad klubu; prośba o aneks; jak bardzo zależy zawodnikowi
     zapisZUmowy: !!zapisyZawodnika(z)?.halaPlaza, aneksCzeka: (st?.aneksy ?? []).some((a) => a.zid === zid), aneksWSezonie: o?.aneks === sezonDaty(dataB(s)),

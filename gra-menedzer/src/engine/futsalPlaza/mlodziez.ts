@@ -18,6 +18,7 @@ import { tekstFP } from "./rozmowy";
 import { MIASTA, MAKROREGIONY } from "./puchar";
 import { GRUPY_II_LIGI, normWoj } from "./piramida";
 import type { OsobaFP } from "./typy";
+import { druzynaAkademii } from "./akademia";
 
 export type KatMMP = "U-19" | "U-17" | "U-15" | "U-13";
 export const KATEGORIE_MMP: KatMMP[] = ["U-19", "U-17", "U-15", "U-13"];
@@ -198,8 +199,9 @@ function zagrajFinal(s: StanGry, E: EdycjaMMP, clj?: LigaCLJ): boolean {
  *  zastępuje drużynę z turnieju I fazy w jego ZPN (model). Kluby CLJ — zamknięte grono (bez osób). */
 function wstawOsoby(s: StanGry, E: EdycjaMMP, osoby: { z: Zawodnik; o: OsobaFP }[]) {
   for (const { z, o } of osoby) {
-    const u = o.udzial.futsal; if (!u || u.sezon !== E.sezon || E.osoby[z.id] !== undefined || kategoriaOsoby(s, z, E.sezon) !== E.kat) continue;
-    const nazwa = `${u.druzyna} ${E.kat}`;
+    const u = o.udzial.futsal; if (E.osoby[z.id] !== undefined || kategoriaOsoby(s, z, E.sezon) !== E.kat) continue;
+    // 2.1.19 (H15): junior klubu z sekcją futsalu gra MMP w sekcji juniorów własnego klubu (akademia.ts), gdy nie gra futsalu gdzie indziej
+    const nazwa = u && u.sezon === E.sezon ? `${u.druzyna} ${E.kat}` : druzynaAkademii(s, z, E.kat); if (!nazwa) continue;
     const ist = E.druzyny.findIndex((d) => d.nazwa === nazwa); if (ist >= 0) { E.osoby[z.id] = ist; continue; }
     const k = z.klubId ? s.kluby[z.klubId] : undefined; const woj = WOJ.includes(normWoj(k?.woj)) ? normWoj(k?.woj) : "mazowieckie";
     const w = WOJ.indexOf(woj); const wolne = [0, 1, 2, 3].map((i) => w * 4 + i).filter((i) => !Object.values(E.osoby).includes(i));

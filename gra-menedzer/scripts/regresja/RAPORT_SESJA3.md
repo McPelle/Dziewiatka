@@ -29,3 +29,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** formuła turnieju (8 drużyn, grupy, półfinały), termin, granica wieku z nazwy kategorii, drużyny fikcyjne.
 - **Ryzyka:** realna formuła MMP U-21 może być inna (np. eliminacje); brak oficjalnej listy drużyn.
 - **Commit:** commit z kodem punktu w tytule
+
+## H15 — akademia: sekcja futsalu juniorów
+- **Zrobione:** akademia.ts (sekcjaJuniorowFutsalu, druzynaAkademii), wstawianie juniora sekcji do MMP (mlodziez.ts, minimalna zmiana wstawOsoby), sekcja w zakładce Futsal, test w sekcji 100.
+- **Źródło:** PZPN V/85 z 25.05.2021 (S.01), VII/104 z 30.07.2024 art. 3, II/28 z 11.08.2025 art. 3 i 6.
+- **Model gry:** lista klubów z sekcją futsalu, dobór kadry 14 wg oceny halowej.
+- **Ryzyka:** Przepisy Licencyjne 2021 mogą być zastąpione nowszymi; junior bez sekcji w klubie nie gra MMP (jak wcześniej).
+- **Commit:** commit z kodem punktu w tytule

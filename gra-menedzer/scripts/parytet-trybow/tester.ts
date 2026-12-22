@@ -3470,6 +3470,19 @@ async function sekcja100HalaSesja3() {
       sg13.push(E.etapy.map((x: any) => x.mecze.length).join());
     }
     ok(sg13[0] === sg13[1] && sg13[0] === "12,4", "H13: ta sama struktura w obu światach (12 meczów grupowych + 4 o medale)");
+    // H15: akademia — sekcja futsalu juniorów klubu z sekcją futsalu (S.01 Przepisów Licencyjnych futsalu, VII/104 art. 3)
+    const sg15: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza; s.okres = { start: "2026-11-30", dzien: 0 };
+      const k: any = Object.values(s.kluby).find((x: any) => FP.sekcjaFutsalu(s, x.id) && x.zawodnicy.length);
+      const z: any = s.zawodnicy[k.zawodnicy[0]]; z.wiek = 18; delete z.dataUr; const o: any = FS.osobaFP(s, z.id);
+      const A = FP.sekcjaJuniorowFutsalu(s, k.id)!;
+      FP.mlodziezDnia(s, [{ z, o }]); const E = FS.stanFP(s).mlodziez!.mmp["mmp|U-19|2026"]; const my = E.osoby[z.id];
+      ok(A && A.druzyny.some((d) => d.kat === "U-19" && d.kadra.some((x) => x.id === z.id)) && A.druzyny.every((d) => d.kadra.length <= 14) && my !== undefined && E.druzyny[my].nazwa === `${k.nazwa} Futsal U-19`, `${tryb}: H15 — junior klubu z sekcją futsalu (${k.nazwa}) w kadrze U-19 sekcji i w MMP U-19 jako „${E.druzyny[my ?? 0]?.nazwa}”; S.01: ${A.spelniaS01 ? "spełnione" : "niespełnione"}`);
+      const bez: any = Object.values(s.kluby).find((x: any) => !FP.sekcjaFutsalu(s, x.id)); ok(!FP.sekcjaJuniorowFutsalu(s, bez.id), `${tryb}: H15 — klub bez sekcji futsalu nie ma sekcji juniorów`);
+      sg15.push(`${A.druzyny.length}`);
+    }
+    ok(sg15[0] === sg15[1], "H15: ta sama sekcja juniorów w obu światach");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

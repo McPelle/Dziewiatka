@@ -115,6 +115,12 @@ function Dysc({ s, zid, d, w, gracz, akcja, styl }: { s: StanGry; zid: string; d
           ))}
         </Sekcja>
       ) : null}
+      {d === "futsal" && w.akademia ? (
+        <Sekcja tytul={`Sekcja futsalu juniorów · ${w.akademia.klub}`} ikona="🎒" styl={styl}>
+          {w.akademia.druzyny.length ? w.akademia.druzyny.map((x, i) => <WierszDanych key={x.kat} pierwszy={i === 0} etyk={x.nazwa} wart={`${x.kadra.length} zawodników · najlepszy: ${x.kadra[0]?.imie ?? "—"}`} />) : <Text style={st.maly}>Brak juniorów w kategoriach młodzieżowych mistrzostw.</Text>}
+          <Text style={[st.maly, { marginTop: 4, color: w.akademia.spelniaS01 ? "#3fd47f" : "#ff9f43" }]}>{w.akademia.spelniaS01 ? "Drużyny w co najmniej dwóch kategoriach (w tym U-19 lub U-17) — wymóg licencyjny spełniony." : "Licencja wymaga drużyn w co najmniej dwóch kategoriach młodzieżowych, w tym U-19 lub U-17."}</Text>
+        </Sekcja>
+      ) : null}
       {d === "futsal" && w.mlodziez?.clj ? (
         <Sekcja tytul={w.mlodziez.clj.nazwa} ikona="🎓" styl={styl}>
           <WierszDanych pierwszy etyk="Etap" wart={w.mlodziez.clj.koniec ? "zakończona" : `rozegrane kolejki ${w.mlodziez.clj.rozegrane}/${w.mlodziez.clj.kolejek}`} />

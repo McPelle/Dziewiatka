@@ -192,6 +192,11 @@ Brak ogólnopolskiego regulaminu: zimowe turnieje halowe klubów piłki 11-osobo
 - Źródło: Regulamin Rozgrywek Piłki Plażowej na sezon 2026 (uchwała Zarządu PZPN nr II/29 z 19.02.2026): MMP U-21 w katalogu rozgrywek PZPN; wycofanie z MMP U-21 — wykluczenie i 5000 zł (art. 12 ust. 1b); zgłoszenia do 18.05.2026 (art. 5 ust. 4–5); protokół 3–12 (art. 6 ust. 8); punkty 3/2/1 (art. 8 ust. 1).
 - MODEL GRY (regulamin nie podaje formuły): 8 drużyn, 2 grupy po 4, półfinały A1–B2 / B1–A2, o 3. miejsce i finał; trzy dni od drugiej soboty sierpnia, obiekt neutralny; drużyny — zespoły U-21 klubów Ekstraklasy plażowej z gry (inaczej fikcyjne); drużyna osoby: gracz plażowy, który w roku turnieju kończy najwyżej 21 lat (granica kategorii — model z nazwy U-21). Los: `mmpPlazaFP`.
 
+## Akademia — sekcja futsalu juniorów (2.1.19 — H15)
+- Źródła: Przepisy Licencyjne dla klubów futsalu na sezon 2021/2022 i następne (uchwała Zarządu PZPN nr V/85 z 25.05.2021), kryterium S.01 — klub zgłasza drużyny do MMP w futsalu w co najmniej dwóch kategoriach, w tym U-19 albo U-17; uchwała Zarządu PZPN nr VII/104 z 30.07.2024, art. 3 — klub z drużynami w piłce i w futsalu: futsal tylko w sekcji własnego klubu; MMP w futsalu (uchwała II/28 z 11.08.2025): kategorie i wiek (art. 6), kadra na turniej do 14 (art. 3 ust. 3).
+- Gra (`akademia.ts`): juniorzy klubu z sekcją futsalu (kadra U-21 akademii i młodzi zawodnicy kadry) przypisani do kategorii MMP wg art. 6, kadra turniejowa 14 najlepszych halowo; zakładka Futsal pokazuje drużyny sekcji i spełnienie S.01. Osoba-junior takiego klubu bez gry futsalu w innej drużynie gra MMP w drużynie „<klub> Futsal <kategoria>”.
+- Model: które kluby mają sekcję futsalu (bez zmian od 2.0.6); wybór kadry wg oceny halowej. Uwaga: aktualność Przepisów Licencyjnych 2021 na sezon 2026/27 — niezweryfikowana.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.
