@@ -742,7 +742,8 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 
 | # | Nowość (skrót) | Kontrola |
 |---|---|---|
-| 1 | Hala: przepisy futsalu — faule akumulowane (od 6. rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik; oba tryby… | `parytet-trybow (69)` [łańcuch] |
+| 1 | Rezerwy: zawodnik kadry rezerw wyraźnie ponad poziom ligi przechodzi do kadry pierwszego zespołu i schodzi do rezerw jak inni z góry (zasada klubu); oba tryby… | `parytet-trybow (70)` [łańcuch]; `rezerwy/tester` [łańcuch] |
+| 2 | Hala: przepisy futsalu — faule akumulowane (od 6. rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik; oba tryby… | `parytet-trybow (69)` [łańcuch] |
 
 ## 2.1.16 (20.12.2026)
 

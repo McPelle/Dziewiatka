@@ -21,6 +21,8 @@ import { bierOsoby, dopKlubu, imieINazwisko, zKlubu } from "../odmiana";
 import { czTer } from "../audyt2026/rodzaj";
 import { zl } from "../losuj";
 import { przepisyKadry } from "./przepisy";
+import { medianaLigi } from "../rezerwyKlubu/silaRezerw";
+import { POLITYKA_KLUBU, przepisyRezerw } from "../rezerwyKlubu/przepisy";
 import { CENNIK } from "../rynekTransferowy/wycena";
 import { szczebelPoziomu } from "../obsadaSedziowska";
 import { listaZgloszen, przydatnosc } from "./zgloszenie";
@@ -78,6 +80,11 @@ function doRezerw(s: StanGry, z: Zawodnik, k: Klub): Klub | null {
   // do rezerw schodzą młodzi i rezerwowi; zawodnik w sile wieku dużo lepszy od ligi rezerw — raczej odchodzi
   // (także weteran: zawodnik wyraźnie ponad ligę rezerw raczej odchodzi albo kończy karierę, niż ogrywa się w IV lidze — rezerwyKlubu)
   if (z.wiek > 23 && z.umiej > zakresUmiej(rez.poziom)[1] + (z.wiek >= 31 ? 3 : 6)) return null;
+  // 2.1.17: senior „klasy ponad ligę” rezerw (zasada klubu: OVR > mediana samodzielnych klubów ligi + progPonadLige) nie trafia
+  // do kadry rezerw na stałe — tam grałby każdy mecz, omijając limit zejść z pierwszego zespołu (maksPonadLige); klub go
+  // sprzedaje albo rozwiązuje umowę (Wisła II w IV lidze z trzema odsuniętymi zawodnikami I ligi: 32 zwycięstwa w 34 meczach).
+  // Młodzież (wiek bez limitu PZPN) — bez zmian: rezerwy są dla niej, a przy miejscu w kadrze wraca w górę (awansujPonadLige).
+  if (z.wiek > przepisyRezerw(s).centralny.wiekBezLimitu) { const med = medianaLigi(s, rez.poziom); if (med != null && z.umiej > med + POLITYKA_KLUBU.progPonadLige) return null; }
   k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
   z.klubId = rez.id; rez.zawodnicy.push(z.id);
   nadajNumerNowemu(s, rez, z);

@@ -10,6 +10,9 @@
 import type { Klub, StanGry, Zawodnik } from "../types";
 import { rozwinDetale } from "../umiejetnosci";
 import { stanRezerw } from "./minuty";
+import { POLITYKA_KLUBU } from "./przepisy";
+import { przepisyKadry } from "../kadryLimity/przepisy";
+import { nadajNumerNowemu } from "../swiat";
 
 /** O ile średnia najlepszej jedenastki rezerw może przewyższać medianę samodzielnych klubów ligi. */
 //   ujemny zapas: w trakcie sezonu młodzież rezerw rośnie (trening), a zejścia z pierwszej drużyny dokładają ~1 OVR —
@@ -31,6 +34,30 @@ export function medianaLigi(s: StanGry, poziom: number): number | null {
   const l = s.ligi[poziom - 1]; if (!l) return null;
   const v = l.kluby.map((id) => s.kluby[id]).filter((k): k is Klub => !!k && !k.rezerwaDla && k.zawodnicy.length >= 11).map((k) => top11(s, k)).sort((a, b) => a - b);
   return v.length >= 4 ? v[Math.floor(v.length / 2)] : null;
+}
+
+/** 2.1.17: „klasa ponad ligę” we WŁASNEJ kadrze rezerw (Cracovia II — 32 zwycięstwa w 34 meczach IV ligi).
+ *  Zasada klubu (POLITYKA_KLUBU.maksPonadLige) ogranicza zejścia takich zawodników z pierwszego zespołu, ale zawodnik
+ *  zapisany w kadrze rezerw grał w niej każdy mecz — także realny młodzieżowiec, którego korekta nie rusza, a który przez
+ *  sezon wyrósł o kilka punktów ponad ligę. Realnie klub wciąga takiego zawodnika do kadry pierwszego zespołu (trening,
+ *  ławka, lista B młodzieżowców), a w rezerwach gra on tylko wtedy, gdy zejdzie z góry — wg przepisów (48 h, 450 min, 2/3)
+ *  i zasady klubu (najwyżej maksPonadLige w meczu). Przesunięcie w górę: tylko gdy klub-matka ma miejsce w kadrze (limit
+ *  i cel kadry szczebla — bez tego porządki kadrowe AI odesłałyby go z powrotem; w Ekstraklasie tylko młodzieżowiec z listy B,
+ *  bo lista A jest zamknięta), najpierw najsilniejsi. */
+export function awansujPonadLige(s: StanGry, k: Klub): number {
+  const matka = k.rezerwaDla ? s.kluby[k.rezerwaDla] : undefined; if (!matka || matka.wycofany) return 0;
+  const med = medianaLigi(s, k.poziom); if (med == null) return 0;
+  const prog = med + POLITYKA_KLUBU.progPonadLige;
+  const p = przepisyKadry(s, matka.poziom); const miejsc = Math.min(p.limit, p.celAI) - matka.zawodnicy.length;
+  if (miejsc <= 0) return 0;
+  const kand = k.zawodnicy.map((id) => s.zawodnicy[id]).filter((z): z is Zawodnik => !!z && !z.macierzysty && z.wiek >= 16 && z.umiej > prog && (!p.listaB || z.wiek <= p.listaB.wiekMax))
+    .sort((a, b) => b.umiej - a.umiej).slice(0, miejsc);
+  for (const z of kand) {
+    k.zawodnicy = k.zawodnicy.filter((x) => x !== z.id);
+    matka.zawodnicy.push(z.id); z.klubId = matka.id; nadajNumerNowemu(s, matka, z);
+    delete s.niedostepni[z.id];
+  }
+  return kand.length;
 }
 
 /** Korekta jednej drużyny rezerw; zwraca liczbę skorygowanych zawodników. */
@@ -58,7 +85,7 @@ export function korygujSileRezerw(s: StanGry, o: { bezGracza?: boolean } = {}): 
   const rodzina = new Set<string>();
   if (o.bezGracza && moj) { const glowny = moj.rezerwaDla ? s.kluby[moj.rezerwaDla] ?? moj : moj; rodzina.add(glowny.id); for (const k of Object.values(s.kluby)) if (k.rezerwaDla === glowny.id) rodzina.add(k.id); }
   let n = 0;
-  for (const k of Object.values(s.kluby)) if (k.rezerwaDla && !rodzina.has(k.id) && !k.pozaLiga && !k.wycofany) n += korygujRezerwe(s, k);
+  for (const k of Object.values(s.kluby)) if (k.rezerwaDla && !rodzina.has(k.id) && !k.pozaLiga && !k.wycofany) { awansujPonadLige(s, k); n += korygujRezerwe(s, k); }
   stanRezerw(s).silaSezon = s.sezon;
   return n;
 }

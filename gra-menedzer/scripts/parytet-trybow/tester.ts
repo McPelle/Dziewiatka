@@ -2829,6 +2829,38 @@ async function sekcja2116HistoriaHaliPlazy() {
   ok(/PanelHaliPlazy/.test(czytaj("src/ui/smaczki/PanelZycia.tsx")) && /PanelHaliPlazy/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "ten sam panel w obu trybach kariery (1:1)");
 }
 
+async function sekcja2120RezerwyPonadLige() {
+  console.log("\n70. Łatka 2.1.17 — rezerwy: zawodnik kadry rezerw „klasy ponad ligę” przechodzi do kadry pierwszego zespołu (zasada klubu jak przy zejściach z góry)");
+  const SR = await import("../../src/engine/rezerwyKlubu/silaRezerw");
+  const RK = await import("../../src/engine/rezerwyKlubu/przepisy");
+  const KL = await import("../../src/engine/kadryLimity/przepisy");
+  const wynik = (s: any): string => {
+    // ten sam przypadek w obu światach: pierwsza (wg nazwy) drużyna rezerw z porównaniem w lidze i miejscem w kadrze klubu-matki
+    const k = (Object.values(s.kluby) as any[]).filter((x) => x.rezerwaDla && s.kluby[x.rezerwaDla] && SR.medianaLigi(s, x.poziom) != null && x.zawodnicy.length >= 14)
+      .filter((x) => { const m = s.kluby[x.rezerwaDla]; const p = KL.przepisyKadry(s, m.poziom); return Math.min(p.limit, p.celAI) - m.zawodnicy.length >= 1; })
+      .sort((a, b) => a.nazwa.localeCompare(b.nazwa))[0];
+    if (!k) return "brak";
+    const m = s.kluby[k.rezerwaDla]; const prog = SR.medianaLigi(s, k.poziom)! + RK.POLITYKA_KLUBU.progPonadLige;
+    const kopiaK = [...k.zawodnicy], kopiaM = [...m.zawodnicy];
+    const z = k.zawodnicy.map((id: string) => s.zawodnicy[id]).filter((x: any) => !x.macierzysty && x.wiek >= 16 && x.umiej <= prog).sort((a: any, b: any) => a.id.localeCompare(b.id))[0];
+    const u0 = z.umiej, n0 = z.numer; z.umiej = prog + 5;
+    const ponad = k.zawodnicy.filter((id: string) => s.zawodnicy[id].umiej > prog && !s.zawodnicy[id].macierzysty).length;
+    const n = SR.awansujPonadLige(s, k);
+    const r = `${k.nazwa}|${n}|${ponad}|${z.klubId === m.id}|${k.zawodnicy.some((id: string) => s.zawodnicy[id].umiej > prog && !s.zawodnicy[id].macierzysty)}`;
+    // przywrócenie świata (kolejne sekcje)
+    for (const id of [...kopiaK, ...kopiaM]) s.zawodnicy[id].klubId = kopiaK.includes(id) ? k.id : m.id;
+    k.zawodnicy = kopiaK; m.zawodnicy = kopiaM; z.umiej = u0; z.numer = n0;
+    return r;
+  };
+  const a = wynik(swiatMenedzera()), b = wynik(swiatZawodnika());
+  const [, n, ponad, wGorze, zostal] = a.split("|");
+  ok(a !== "brak" && Number(n) >= 1 && Number(n) <= Number(ponad) && wGorze === "true", `zawodnik rezerw ponad ligę (OVR > mediana samodzielnych + ${RK.POLITYKA_KLUBU.progPonadLige}) trafia do kadry klubu-matki (${a})`);
+  ok(zostal === "false" || Number(n) < Number(ponad), "w kadrze rezerw nie zostaje nikt ponad ligę, chyba że klub-matka nie ma miejsca w kadrze");
+  ok(a === b, `ten sam świat i ziarno → ta sama decyzja w świecie menedżera i zawodnika (${b})`);
+  const T = czytaj("src/engine/rezerwyKlubu/silaRezerw.ts");
+  ok(/awansujPonadLige\(s, k\); n \+= korygujRezerwe/.test(T) && /bezGracza/.test(T), "start świata i przełom sezonu (jedno miejsce: korygujSileRezerw) — zespoły klubu gracza bez zmian, w obu trybach kariery tak samo");
+}
+
 async function sekcja2119FauleFutsal() {
   console.log("\n69. Łatka 2.1.17 — hala (tylko dodatek): przepisy futsalu — faule akumulowane (od 6. faulu rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik");
   const FP = await import("../../src/engine/futsalPlaza");
@@ -2997,7 +3029,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
