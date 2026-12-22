@@ -155,3 +155,18 @@ na żywo +0,79:+0,24; obrona + niski pressing — −0,01:−0,58 / −0,23:−0
 (A/B, 400 meczów, szczeble 1, 2, 5) — `modelWyniku.NA_ZYWO.korekta` ×0,958; normy goli symulatora bez zmian (2,72 / 3,15).
 P52: szybki model tła, mecz gracza symulowany i tło na żywo — gole, wygrane gospodarzy, kartki; bezpośrednie czerwone na
 żywo wyrównane do meczu symulowanego (`kartkiNaZywo.czerwonaNaMinute` 0,0003 → 0,00052: Ekstraklasa 0,25 / 0,25 na mecz).
+
+# 2.1.19 — szczeble, fazy gry (P29), plan trenera AI (P33), decyzje wobec sędziego (P109)
+
+Szczeble: `modelWyniku.NA_ZYWO.korekta` (III liga ×1,065, V liga ×1,085, klasa A ×0,975) — symulator sezonów (4 sezony
+szybkie / 3 na żywo, wszystkie szczeble): różnica goli ≤ 0,13 na każdym szczeblu, normy ✓. Druga żółta na żywo:
+`kartkiNaZywo.ostroznoscSzczebla` (waga ukaranego zawodnika przy kolejnym napomnieniu, rośnie w niższych ligach, gdzie żółtych
+jest mniej) — pomiar 300 meczów na szczebel. Uwaga: zerowanie kondycji/kartek w testach par daje sztuczną różnicę ~0,3 gola w
+niższych ligach; przy stanie zawodników jak w sezonie (kopia i przywrócenie) różnica znika (IV liga 3,19 / 3,08).
+P29: `ksztaltZPilka`, `ksztaltBezPilki` (od licencji A / analityka), `poStracie` + istniejące `przejscie` — w `efektTaktyki`.
+P33: `karuzelaTrenerska/planMeczu.ts` — korekta zrównoważonego nastawienia AI (dom/wyjazd z terminarza, forma rywala z wyników
+ligi, ryzyko trenera rywala); jedno źródło (`nastawienieKlubuAI`) dla ligi, meczu na żywo, tła i pucharu; A/B 3300 meczów:
+gole 2,878 / 2,880. P109 (Przepis 12): symulowanie = napomnienie (VAR odwołuje karnego), okazywanie dezaprobaty słowem lub
+gestem = napomnienie, rozmawia kapitan (lub wyznaczony, gdy kapitanem jest bramkarz — `przepisyGry2026.tylkoKapitanObowiazuje`),
+surowość z profilu sędziego (`sedziaNaZywo`). Losowanie z ziarna meczu (`zZiarnem`); AI (kariera symulowana) nie symuluje i nie
+protestuje.

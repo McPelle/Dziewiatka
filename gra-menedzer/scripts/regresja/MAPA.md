@@ -75,6 +75,15 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 * Jak dopisać nową wersję: każda łatka dopisuje sekcję do `parytet-trybow` albo własny tester do łańcucha; gdy linia nie ma
   testera — kontrola w `scripts/regresja/tester.ts` (sekcja „== <wersja>”) i wiersz w tej mapie (`scripts/regresja/MAPA.md`).
 
+## 2.1.19
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Gole i druga żółta kartka tak samo w meczu symulowanym i oglądanym na każdym szczeblu, od Ekstraklasy po klasę C… | `parytet-trybow (74)` [łańcuch] |
+| 2 | Fazy gry w taktyce: ustawienie z piłką i bez piłki, zachowanie po stracie i po odbiorze — działa tak samo w każdym trybie… | `parytet-trybow (74)` [łańcuch] |
+| 3 | Trenerzy rywali przygotowują plan na mecz: forma i styl przeciwnika, gra u siebie i na wyjeździe; plan widać w raporcie skauta… | `parytet-trybow (74)` [łańcuch] |
+| 4 | Kariera zawodnika: symulowanie w polu karnym, reakcja na gwizdek (spokój, rozmowa kapitana, protest) wg przepisów i stylu sędziego… | `parytet-trybow (74, 10)` [łańcuch] |
+
 ## 1.0 (09.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
