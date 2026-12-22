@@ -3,7 +3,8 @@
 // z kolejki (po golu nikt nie chce słyszeć o podaniu sprzed 4 s). Trybuny przyciszają się pod głos (dźwięk przestrzenny).
 // Pobrane „Głosy gry” (neuronowe, src/ui/glosy) mają pierwszeństwo przed głosem systemowym.
 import { mowienieKomentatora } from "../leniwe/dzwiekPrzestrzenny";
-import { glosyAktywne } from "../glosy/stan";
+import { glosyAktywne, silnikGlosow } from "../glosy/stan";
+import { neuronowoWTrybie, trybGlosuB, urzadzenie, type TrybGlosuB } from "./etapGlosuB";
 import { mow } from "../three/glos";
 import { czyWyciszony } from "../three/dzwiek";
 import { wyciszonyMecz } from "../dzwiek/dzwiekMeczu";
@@ -44,6 +45,15 @@ class KolejkaGlosu {
   private mowi: Wypowiedz | null = null; private kolejka: Wypowiedz[] = []; private straznik: ReturnType<typeof setTimeout> | null = null;
   private teraz = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
+  /** K12: tryb głosu neuronowego wg szybkości urządzenia (pełny / oszczędny / systemowy) — odświeżany z pomiarów silnika */
+  private trybB: TrybGlosuB = "pelny";
+  /** K12: przed meczem — rozgrzanie modeli (pierwsza kwestia bez czekania na załadowanie) i tryb z ostatnich pomiarów. */
+  przygotujMecz() {
+    if (!glosyAktywne()) return;
+    this.trybB = trybGlosuB([], urzadzenie());
+    void silnikGlosow().then((m) => { m.rozgrzej(); this.trybB = trybGlosuB(m.pomiary.pierwszaFrazaMs, urzadzenie()); }).catch(() => undefined);
+  }
+  private odswiezTrybB() { if (glosyAktywne()) void silnikGlosow().then((m) => { this.trybB = trybGlosuB(m.pomiary.pierwszaFrazaMs, urzadzenie()); }).catch(() => undefined); }
   powiedz(w: Wypowiedz) {
     if (czyWyciszony() || wyciszonyMecz()) return;
     if (this.mowi && w.prio >= 9 && this.mowi.prio < w.prio) this.przerwij(); // gol przerywa drobiazg
@@ -60,6 +70,7 @@ class KolejkaGlosu {
     while ((w = this.kolejka.shift())) if (this.teraz() - w.t <= w.wazna) break; // nieaktualne wypadają
     if (!w) { mowienieKomentatora(false); return; }
     this.mowi = w; mowienieKomentatora(true);
+    if (w.prio >= 9) this.odswiezTrybB();
     const koniec = () => { if (this.mowi !== w) return; this.mowi = null; if (this.straznik) clearTimeout(this.straznik); this.straznik = null;
       // K11: krótki oddech między wypowiedziami (zmiana mówiącego jak w studiu), gol i karny bez czekania
       const nast = this.kolejka[0]; if (!nast || nast.prio >= 9) this.dalej(); else setTimeout(() => this.dalej(), nast.mowca !== w.mowca ? 260 : 140); };
@@ -68,7 +79,7 @@ class KolejkaGlosu {
     const p = parametryWypowiedzi(g, w.emocja, tempoKomentarza(), mowa, w.kat);
     this.straznik = setTimeout(koniec, 900 + (w.tekst.length * 72) / p.rate);
     // głosy neuronowe: stały profil osoby z jej id i DNA (dwie osoby duetu — dwa różne głosy generatora)
-    if (glosyAktywne()) { mow(w.wymowa ?? w.tekst, "komentator", { kto: w.osoba?.id ?? "komentator-meczu", dna: w.osoba?.dna, wiek: w.osoba?.wiek, plec: w.osoba?.plec ?? "M", emocje: w.emocja, przerwij: false, intonacja: { tempo: (p.rate - 1) * 0.5 } }); return; }
+    if (glosyAktywne() && neuronowoWTrybie(this.trybB, w.prio)) { mow(w.wymowa ?? w.tekst, "komentator", { kto: w.osoba?.id ?? "komentator-meczu", dna: w.osoba?.dna, wiek: w.osoba?.wiek, plec: w.osoba?.plec ?? "M", emocje: w.emocja, przerwij: false, intonacja: { tempo: (p.rate - 1) * 0.5 } }); return; }
     const sy = synteza();
     if (!sy || !g) { koniec(); return; }
     try {

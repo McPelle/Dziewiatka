@@ -12,6 +12,8 @@ import { ZDANIA_DUETU } from "../../src/ui/komentarz3d/frazyOdmiana";
 import { ZRODLA_ZDAN, TWIERDZENIE_O_PRZEPISIE } from "../../src/ui/komentarz3d/zrodla";
 import { wymowaNazwiska, tekstDoWymowy } from "../../src/ui/komentarz3d/wymowa";
 import { skladObsady, rundaPP } from "../../src/engine/generatorSedziow/zasady";
+import { trybGlosuB, neuronowoWTrybie } from "../../src/ui/komentarz3d/etapGlosuB";
+import { readFileSync } from "node:fs";
 import { glosDlaOsoby, parametryWypowiedzi, SPOKOJNE } from "../../src/ui/komentarz3d/wyborGlosu";
 import type { StanGry } from "../../src/engine/types";
 import type { Zdarzenie3D } from "../../src/ui/three/zdarzenia3d";
@@ -192,6 +194,17 @@ console.log("• K11: głos etap A — najlepszy polski głos, płeć osoby, ton
   const gol = parametryWypowiedzi(null, 1, 1, undefined, "gol"), spok = parametryWypowiedzi(null, 0.3, 1, undefined, "sStudioKoniec"), zwykle = parametryWypowiedzi(null, 0.3, 1, undefined, "podanie");
   ok(gol.rate > zwykle.rate && spok.rate < zwykle.rate && spok.pitch < zwykle.pitch, `ton i tempo: gol ${gol.rate.toFixed(2)} > relacja ${zwykle.rate.toFixed(2)} > studio ${spok.rate.toFixed(2)}`);
   ok(["sStudioPrzerwa", "ePrzepisMur", "kTabela", "pDwumecz", "eBohater"].every((k) => SPOKOJNE.test(k)) && !["gol", "karny", "strzal"].some((k) => SPOKOJNE.test(k)), "spokojne kategorie: studio, przepisy, kontekst, puchar — nie akcje");
+}
+
+console.log("• K12: głos etap B — pobrane głosy gry (licencja, offline), tryb wg szybkości urządzenia");
+{
+  ok(trybGlosuB([400, 600, 500]) === "pelny" && trybGlosuB([2500, 2200, 1900]) === "oszczedny" && trybGlosuB([5000, 6000, 4500]) === "systemowy", "tryb z mediany czasu pierwszej frazy: pełny / oszczędny / systemowy");
+  ok(trybGlosuB([], { rdzenie: 2 }) === "oszczedny" && trybGlosuB([], { rdzenie: 8, pamiecGB: 8 }) === "pelny" && trybGlosuB([300, 300, 300], { pamiecGB: 2 }) === "oszczedny", "słaby telefon (≤ 2 rdzenie albo ≤ 2 GB) — od startu oszczędnie");
+  ok(neuronowoWTrybie("oszczedny", 9) && neuronowoWTrybie("oszczedny", 6) && !neuronowoWTrybie("oszczedny", 4) && !neuronowoWTrybie("systemowy", 10) && neuronowoWTrybie("pelny", 1), "oszczędny: głosem neuronowym tylko ważne kwestie (prio ≥ 6), reszta głosem systemowym lub napisem");
+  const lic = readFileSync(new URL("../../src/ui/glosy/licencje.ts", import.meta.url), "utf8");
+  ok(/MIT/.test(lic) && /CC BY 4\.0/.test(lic) && /int8/.test(lic), "licencje modeli (MIT, CC BY 4.0) i kompresja int8 opisane na ekranie licencji");
+  const gk = readFileSync(new URL("../../src/ui/komentarz3d/glosKomentatora.ts", import.meta.url), "utf8");
+  ok(/neuronowoWTrybie\(this\.trybB, w\.prio\)/.test(gk) && /rozgrzej\(\)/.test(gk), "komentarz: tryb B w kolejce głosu i rozgrzanie modeli przed meczem");
 }
 
 console.log(`\n${testy - bledy}/${testy} ${bledy ? "BŁĘDY" : "OK"}`);

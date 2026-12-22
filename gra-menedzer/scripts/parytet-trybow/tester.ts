@@ -2982,6 +2982,7 @@ async function sekcjaK1DuetKomentatorow() {
   ok(!!Zr.ZRODLA_ZDAN.pSuperpuchar && /PZPN/.test(Zr.ZRODLA_ZDAN.pSuperpuchar.organ) && !/karieraZawodnika|mojKlub|Math\.random/.test(czytaj("src/ui/komentarz3d/wymowa.ts")), "K9: Superpuchar ze źródłem PZPN; słownik wymowy bez trybu i losowania");
   ok(/studioPoMeczu\(/.test(czytaj("src/ui/komentarz3d/komentator.ts")) && /oprawa\.studio/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K10: studio z policzonych zdarzeń meczu — ten sam komentator w 4 karierach");
   ok(/glosDlaOsoby\(/.test(czytaj("src/ui/komentarz3d/glosKomentatora.ts")) && !/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/wyborGlosu.ts")), "K11: głos osoby z urządzenia i profilu osoby — bez zależności od trybu kariery");
+  ok(!/karieraZawodnika|mojKlub|tryb\.|zawodnik/.test(czytaj("src/ui/komentarz3d/etapGlosuB.ts")), "K12: tryb głosu B zależy tylko od urządzenia — identyczny w 4 karierach");
 }
 
 async function sekcja2114UmowaButow() {

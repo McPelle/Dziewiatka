@@ -76,6 +76,7 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
     });
     const diag = { zdarzenia: 0, wypowiedzi: [] as string[], statystyka: k.statystyka, duet: [k.duet.sprawozdawca, k.duet.ekspert].map((x) => `${x.rola}: ${x.imie} ${x.nazwisko}`) }; // diagnostyka (testery na buildzie): window.__komentarz3d
     try { const w = window as unknown as { __komentarz3d?: { instancje: number } & typeof diag }; w.__komentarz3d = { ...diag, instancje: (w.__komentarz3d?.instancje ?? 0) + 1 }; } catch { /* */ }
+    if (komentarzGlos()) glosMeczu.przygotujMecz(); // K12: rozgrzanie głosów gry i tryb wg szybkości urządzenia
     const odp = sluchajZdarzen3D((z, t) => { k.przyjmij(z, t); try { const d = (window as unknown as { __komentarz3d: typeof diag }).__komentarz3d; d.zdarzenia++; } catch { /* */ } });
     const zegar = setInterval(() => { const t = performance.now(); k.tik(t); setLinie((l) => (l.some((x) => x.do < t) ? l.filter((x) => x.do >= t) : l)); }, 250);
     return () => { odp(); clearInterval(zegar); glosMeczu.zatrzymaj(); };
