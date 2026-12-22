@@ -47,7 +47,8 @@ import { OSIAGNIECIA_ZAWODNIKA } from "../../engine/osiagniecia"; // ten sam mec
 import { Samouczek, KROKI_ZAWODNIKA } from "../Samouczek"; // powołania — ten sam rejestr co u menedżera
 import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
-import { MojTydzien } from "./MojTydzien"; // P113: tygodniowe podsumowanie
+import { MojTydzien } from "./MojTydzien";
+import { PanelDostepnosci } from "../dostepnosc/PanelDostepnosci"; // P118 // P113: tygodniowe podsumowanie
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
 import { PanelBarazy } from "../PanelBarazy"; // baraże — ten sam panel co na Pulpicie menedżera
 import { SekcjeOkresu } from "../SekcjeOkresu"; // okres przygotowawczy — te same sekcje co u menedżera (podgląd)
@@ -238,6 +239,7 @@ export function KarieraZawodnika({ s, odswiez, onMenu, onNowa, onKarieraTrenera 
         {zak === "wiecej" && <SiatkaDzialow dzialy={DZIALY_ZAWODNIKA} grupy={GRUPY_DZIALOW} kolory={KOLOR_DZIALOW} na={(d) => setZak(d.key)} />}
         {/* 2.1.11: poziom trudności w trakcie kariery (tylko w dół) — ten sam panel co w „Więcej” menedżera; silnik czyta s.trudnosc na bieżąco */}
         {zak === "wiecej" && <View style={{ marginTop: 16 }}><PanelTrudnosci s={s} odswiez={odswiez} /></View>}
+        {zak === "wiecej" && <PanelDostepnosci />}
         {ostatni && !okno && zak !== "kalendarz" ? <KartaDnia r={ostatni} onZamknij={() => setOstatni(null)} /> : null}
         {zak === "poKarierze" && koniec ? (
           <View style={st.karta}>

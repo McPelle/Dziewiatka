@@ -72,3 +72,16 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Parytet:** sekcja 94; dodatkowo przeszły sekcje 7, 21, 52 (hub „Więcej” / „Świat”).
 * **Ryzyka:** wyszukiwanie po całym świecie (kilkadziesiąt tysięcy zawodników) liczone przy każdej literze — na słabym
   telefonie może chwilę trwać; wynik obcięty do 60 pozycji.
+
+## P118 — dostępność
+
+* **Co:** `src/ui/dostepnosc/` — rozmiar tekstu (100/115/130/150%), tryb dla daltonistów (protanopia, deuteranopia,
+  tritanopia): strefy tabeli w palecie Okabe–Ito + znaki ▲ ▼, barwy drużyn na boisku 2D i paskach statystyk meczu
+  (`paraDruzyn`), czytnik ekranu: relacja tekstowa jako obszar na żywo + odczyt nowych linii. Panel w „Więcej” obu karier.
+* **Pliki:** `dostepnosc/{index,kolory,strefy}.ts`, `PanelDostepnosci.tsx`, `README.md`; `WierszTabeli.tsx`, `MeczNaZywo.tsx`
+  (tylko kolory, obszar na żywo i odczyt), `Wiecej.tsx`, `KarieraZawodnika.tsx`.
+* **Źródła (KROK 0):** WCAG 2.1 (1.4.1, 1.4.4, 4.1.3), Machado i in. 2009 (IEEE TVCG), Okabe & Ito 2008 (CUD), CIE 1976 ΔE.
+* **Parytet:** sekcja 95.
+* **Ryzyka:** powiększenie na webie to CSS `zoom` całego dokumentu (tekst i układ razem) — przy 150% na wąskim telefonie
+  więcej przewijania. Napisy i grafika meczu 3D (`komentarz3d/`, `Mecz3D.tsx` — inne sesje) nie mają trybu daltonisty;
+  boisko 2D to widok awaryjny (mecz domyślnie w 3D).

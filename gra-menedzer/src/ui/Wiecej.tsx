@@ -1,4 +1,5 @@
 import { Odtwarzacz } from "./Odtwarzacz";
+import { PanelDostepnosci } from "./dostepnosc/PanelDostepnosci"; // P118
 import { Wyszukiwarka } from "./Wyszukiwarka"; // P116: globalne wyszukiwanie
 import { UstawieniaDzwieku } from "./dzwiek/UstawieniaDzwieku";
 import { UstawieniaRenderera } from "./three/renderer/UstawieniaRenderera";
@@ -160,6 +161,7 @@ export function Wiecej({ s, odswiez }: { s: StanGry; odswiez: () => void }) {
         {/* widżety klubu pod kafelkami działów — menu zaczyna się od razu pod zapisem */}
         <TytulSekcji tytul="Klub i otoczenie" styl={{ marginTop: 20 }} />
         <PanelTrudnosci s={s} odswiez={odswiez} />
+        <PanelDostepnosci />
         <Osiagniecia s={s} odswiez={odswiez} />
         <MapaWojewodztwa s={s} odswiez={odswiez} />
         <WydzialGier s={s} odswiez={odswiez} />

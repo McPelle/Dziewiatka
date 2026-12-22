@@ -3,3 +3,4 @@ Zapis gry: przerwany zapis (np. rozładowany telefon) nie psuje kariery, w „Wc
 Nota meczu z rozbiciem: zobaczysz, co dało plus, a co minus — gole, asysty, czyste konto, kartki, a w meczu granym także odbiory, pojedynki i błędy (raport meczu i oceny w relacji).
 Porównanie zawodników: dodaj 2–3 piłkarzy przyciskiem „⚖ Porównaj” (profil, skauting) i zobacz obok siebie atrybuty, statystyki na 90 minut, kontrakt i wycenę.
 Wyszukiwarka „🔎 Szukaj” (Więcej / Świat): znajdziesz zawodnika, klub, sędziego albo ligę, z filtrami; w skautingu możesz zapisać ulubione filtry misji.
+Dostępność (Więcej): większy tekst, tryb dla daltonistów (tabela ze znakami ▲ ▼, rozróżnialne barwy drużyn) i czytanie komentarza meczu przez czytnik ekranu.

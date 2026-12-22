@@ -1,4 +1,5 @@
 import { wycisz as wyciszMuzyke } from "./muzyka";
+import { koloryDruzyn, przeczytajKomentarz } from "./dostepnosc"; // P118: tryb dla daltonistów i czytnik komentarza
 import { oznaczEkran } from "./stabilnosc/czarnaSkrzynka";
 import { TekstZIkona } from "./Ikona";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "../engine/odmiana";
@@ -285,6 +286,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
     for (const c of nowe) {
       if ((c.tekst.startsWith("🎵") || c.tekst.startsWith("🎤")) && predkosc <= 2) { mow(doGlosu(c.tekst.replace(/^(🎵|🎤)[^„]*„|”$/gu, "")), "kibice", { kto: "kibice-trybuna", plec: "M", emocje: 0.6 }); continue; }
       const wazny = c.typ === "gol" || c.typ === "karny" || c.typ === "var" || (c.typ === "kartka" && c.tekst.includes("🟥")) || (c.typ === "info" && /Koniec|Przerwa/.test(c.tekst));
+      if (wazny || c.typ === "kartka" || predkosc <= 1) mowNa(() => przeczytajKomentarz(`${c.min} ${c.tekst}`)); // P118: czytnik ekranu — komentarz tekstowy (po bramce w 3D, nie przed)
       // łatka 1.8: w widoku 3D komentuje komentarz3d (zdarzenia 3D, w chwili akcji); stary lektor minut tylko w widoku 2D i tylko z głosem w ustawieniach
       if (bez3D && komentarzGlos() && glosWlaczony() && (wazny || (predkosc <= 2 && (c.typ === "akcja" || c.typ === "kartka") && Math.random() < 0.5))) mowNa(() => mow(c.tekst.replace(/\d+:\d+.*$/, ""), "komentator", { emocje: c.typ === "gol" ? 1 : c.typ === "karny" ? 0.6 : 0, przerwij: c.typ === "gol", kto: "komentator", plec: "M" }));
     }
@@ -346,7 +348,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
     return (
       <View style={{ marginVertical: 4 }}>
         <View style={[st.wiersz, { justifyContent: "space-between" }]}><Text style={[st.tekst, { fontWeight: "800" }]}>{proc ? `${a}%` : fmt ? fmt(a) : a}</Text><Text style={st.maly}>{et}</Text><Text style={[st.tekst, { fontWeight: "800" }]}>{proc ? `${b}%` : fmt ? fmt(b) : b}</Text></View>
-        <View style={{ flexDirection: "row", height: 5, borderRadius: 3, overflow: "hidden", backgroundColor: K.karta2 }}><View style={{ flex: a / sum, backgroundColor: M.akcent }} /><View style={{ flex: b / sum, backgroundColor: K.niebieski }} /></View>
+        <View style={{ flexDirection: "row", height: 5, borderRadius: 3, overflow: "hidden", backgroundColor: K.karta2 }}><View style={{ flex: a / sum, backgroundColor: koloryDruzyn(M.akcent, K.niebieski)[0] }} /><View style={{ flex: b / sum, backgroundColor: koloryDruzyn(M.akcent, K.niebieski)[1] }} /></View>
       </View>
     );
   };
@@ -530,7 +532,7 @@ export function MeczNaZywo({ s, para, puchar, zewn, onKoniec, onAnuluj, zawodnik
           <View style={[st.wiersz, { flexWrap: "wrap", marginTop: 6 }]}>
             {([...(m.oczy ? [["oczy", kz ? "👁 Mój mecz" : "👁 Śledzony"]] : []), ["relacja", "📝 Relacja"], ["transmisja", "🎙 Transmisja"], ["staty", "📊 Statystyki"], ["sklady", "👥 Składy"], ...(kz ? [] : [["taktyka", "📋 Taktyka"], ["zmiany", `🔄 Zmiany ${moj.zmiany}/${m.zasady.limit >= 99 ? "∞" : m.zasady.limit}`]])] as [Zakl, string][]).filter(([z]) => !trenerAI || (z !== "taktyka" && z !== "zmiany")).map(([z, t]) => <Btn key={z} t={t} on={() => setZakl(z)} akt={zakl === z} />)}
           </View>
-          <View style={[st.karta, { marginHorizontal: 0 }]}>
+          <View style={[st.karta, { marginHorizontal: 0 }]} accessibilityLiveRegion={zakl === "relacja" ? "polite" : "none"} {...({ "aria-live": zakl === "relacja" ? "polite" : "off" } as object)}>
             {zakl === "relacja" && m.komentarz.slice(odslon?.ukryj ?? 0, 40 + (odslon?.ukryj ?? 0)).map((c, i) => (
               <Text key={i} style={{ color: c.typ === "gol" ? M.akcent : c.typ === "kartka" ? "#ffd84d" : c.typ === "var" ? K.niebieski : K.tekst, fontSize: 12.5, marginVertical: 2.5, fontWeight: c.typ === "gol" ? "800" : "400", fontFamily: CZCIONKA }}>
                 <Text style={{ color: K.szary, fontWeight: "800" }}>{c.min} </Text>{c.tekst}
@@ -643,7 +645,7 @@ function Boisko2D({ s, m }: { s: StanGry; m: MeczLive }) {
       {[m.dom, m.gosc].map((z, j) => z.naBoisku.map((id, i) => {
         const x = j === 0 ? 8 + (i / 11) * 40 + (b.x - 50) * 0.3 : 97 - (i / 11) * 40 + (b.x - 50) * 0.3;
         const y = 8 + ((i * 37) % 52);
-        return <Circle key={id} cx={Math.max(2, Math.min(103, x))} cy={y} r={1.6} fill={j === 0 ? "#ffce47" : "#5aa9ff"} stroke="#000" strokeWidth={0.2} />;
+        return <Circle key={id} cx={Math.max(2, Math.min(103, x))} cy={y} r={1.6} fill={koloryDruzyn("#ffce47", "#5aa9ff")[j === 0 ? 0 : 1]} stroke="#000" strokeWidth={0.2} />;
       }))}
       <Circle cx={b.x * 1.05} cy={b.y * 0.68} r={1} fill="#fff" stroke="#000" strokeWidth={0.2} />
     </Svg>
@@ -664,7 +666,7 @@ function MapaStrzalow({ m }: { m: MeczLive }) {
         <Line x1={52.5} y1={0.5} x2={52.5} y2={67.5} stroke="#cfe" strokeWidth={0.3} />
         <Rect x={0.5} y={13.85} width={16.5} height={40.3} fill="none" stroke="#cfe" strokeWidth={0.3} />
         <Rect x={88} y={13.85} width={16.5} height={40.3} fill="none" stroke="#cfe" strokeWidth={0.3} />
-        {tryb === "strzaly" && m.staty.strzaly.map((p, i) => <Circle key={i} cx={p.x * 1.05} cy={p.y * 0.68} r={0.8 + p.xg * 4} fill={p.gol ? "#ffce47" : "none"} stroke={p.strona === "dom" ? "#ffce47" : "#5aa9ff"} strokeWidth={0.4} />)}
+        {tryb === "strzaly" && m.staty.strzaly.map((p, i) => <Circle key={i} cx={p.x * 1.05} cy={p.y * 0.68} r={0.8 + p.xg * 4} fill={p.gol ? "#ffce47" : "none"} stroke={koloryDruzyn("#ffce47", "#5aa9ff")[p.strona === "dom" ? 0 : 1]} strokeWidth={0.4} />)}
       </Svg>
     </View>
   );

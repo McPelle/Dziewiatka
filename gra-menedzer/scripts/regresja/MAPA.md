@@ -747,6 +747,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 3 | Nota meczu z rozbiciem: co dało plus, a co minus (gole, asysty, czyste konto, kartki, a w meczu granym także odbiory, pojedynki, straty i błąd prowadzący do gola) — w karierze zawodnika i w relacji meczu menedżera | `parytet-trybow (92)` [łańcuch] |
 | 4 | Porównanie 2–3 zawodników obok siebie (atrybuty, statystyki na 90 minut, kontrakt, wycena) — w skautingu, transferach i kadrze; obcych widać tyle, ile wie skaut | `parytet-trybow (93)` [łańcuch] |
 | 5 | Wyszukiwarka „🔎 Szukaj”: zawodnicy, kluby, sędziowie i ligi z filtrami (pozycja, wiek, szczebel, bez klubu, koniec umowy); zapisane filtry misji skauta | `parytet-trybow (94)` [łańcuch] |
+| 6 | Dostępność: rozmiar tekstu 100–150%, tryb dla daltonistów (strefy tabeli ze znakami ▲ ▼, barwy drużyn na boisku 2D i w statystykach), czytnik ekranu dla komentarza tekstowego meczu | `parytet-trybow (95)` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 
