@@ -2923,6 +2923,81 @@ async function sekcja2121PucharyHaliPlazy() {
   ok(/pucharyDnia\(s, osoby\)/.test(D) && /w\.puchary/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "jeden silnik dnia (oba tryby) + sekcja pucharu w zakładce Hala i plaża (ten sam panel w obu karierach)");
 }
 
+async function sekcja2118FinalyHaliPlazy() {
+  console.log("\n82. Łatka 2.1.18 — hala i plaża (wersja streszczona): Superpuchar Polski w futsalu, play-off o mistrzostwo, turniej finałowy MP w piłce plażowej, piramida futsalu z awansami, spadkami i barażami — w tle, 4 kariery 1:1");
+  const FP = await import("../../src/engine/futsalPlaza"); const FS = await import("../../src/engine/futsalPlaza/stan"); const SB = await import("../../src/engine/smaczkiB/stan");
+  // piramida i strefy z regulaminów (Futsal Ekstraklasa 2024/25 i kolejne; PZPN II/25 z 11.08.2025; piłka plażowa 2026)
+  const sf = (k: string, n: number) => Array.from({ length: n }, (_, i) => FP.strefa(k, i + 1, n) ?? "-").join(",");
+  ok(sf("fEkstra", 16) === "playoff,playoff,playoff,playoff,playoff,playoff,playoff,playoff,-,-,-,-,-,spadek,spadek,spadek", "Futsal Ekstraklasa: 1–8 play-off, 14–16 spadek");
+  ok(sf("fI", 12) === "awans,baraz,-,-,-,-,-,-,-,-,spadek,spadek" && sf("fII", 8) === "awans,-,-,-,-,-,spadek,spadek" && sf("fZPN", 8).startsWith("baraz,-"), "I liga: 1 awans, 2 baraż, 11–12 spadek; II liga: 1 awans, 7–8 spadek; III liga ZPN: mistrz — baraż");
+  ok(sf("pEkstra", 10) === "mp,mp,mp,mp,mp,mp,mp,mp,spadek,spadek" && sf("pI", 8).startsWith("awans,awans,-"), "plaża: Ekstraklasa 1–8 → turniej MP, 1 Liga 1–2 awans");
+  const wojI = FP.GRUPY_I_LIGI.flatMap((g) => g.woj), wojII = FP.GRUPY_II_LIGI.flatMap((g) => g.woj);
+  ok(FP.GRUPY_I_LIGI.length === 2 && new Set(wojI).size === 16 && FP.GRUPY_II_LIGI.length === 4 && FP.GRUPY_II_LIGI.every((g) => g.woj.length === 4) && new Set(wojII).size === 16, "I liga: 2 grupy (16 ZPN), II liga: 4 grupy po 4 ZPN");
+  ok(FP.regionLigi("fI", 2, "Łódzkie").id === "PN" && FP.regionLigi("fI", 2, "lubuskie").id === "PD" && FP.regionLigi("fII", 3, "lubuskie").id === "G3" && FP.regionLigi("fEkstra", 1, "lubuskie").id === "PL", "region ligi: łódzkie — grupa północna, lubuskie — południowa / II liga gr. III; Ekstraklasa — cała Polska");
+  ok([2025, 2026, 2027].every((r) => FP.PARY_ZPN[r].length === 8 && new Set(FP.PARY_ZPN[r].flat()).size === 16) && FP.paraZPN(2026, "mazowieckie") === "warmińsko-mazurskie" && FP.paraZPN(2030, "mazowieckie") === FP.paraZPN(2027, "mazowieckie"), "baraże mistrzów III lig: 8 par ZPN na sezon (regulamin), po 2027/28 cykl (model)");
+  const R = FP.ROZGRYWKI; ok(R.find((r) => r.kod === "fI")!.druzyn === 12 && R.find((r) => r.kod === "fII")!.druzyn === 8 && R.find((r) => r.kod === "fEkstra")!.druzyn === 16, "liczebność: Ekstraklasa 16, grupa I ligi 12, grupa II ligi 8");
+  const zagraj = (s: any, L: any) => { L.wyniki = L.terminarz.map((_: any, k: number) => L.terminarz[k].map(([a, b]: [number, number]) => FP.symulujMecz(s, L, k, a, b))); return FP.tabelaFP(L); };
+  const osoba = (s: any, n: number, L: any, druzyna: string, miejsce: number) => { const z: any = Object.values(s.zawodnicy)[n]; const o: any = FS.osobaFP(s, z.id); o.historia.unshift({ dysc: L.dysc, druzyna, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: L.sezon, od: 0, mecze: 10, gole: 1, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 70, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0, miejsce }); return { z, o }; };
+  const zwyc = (m: any) => m.ga !== m.gb || !!m.karne;
+  const wyniki: string[] = [];
+  for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+    // play-off Futsal Ekstraklasy
+    const E = FP.ligaFP(s, "fEkstra", 2026, undefined); const tE = zagraj(s, E); const ost = E.terminy[E.terminy.length - 1];
+    const pE = [osoba(s, 0, E, tE[0].nazwa, 1), osoba(s, 1, E, tE[14].nazwa, 15)];
+    FP.rozliczLige(s, E, pE, ost);
+    const P = FS.stanFP(s).finaly![`po|${E.key}`];
+    const cf = P.mecze.filter((m) => m.etap.startsWith("ćwierćfinał")), f = P.mecze.filter((m) => m.etap.startsWith("finał"));
+    ok(P && P.druzyny.length === 8 && new Set(P.klasyfikacja).size === 8 && cf.length >= 8 && cf.length <= 12 && f.length >= 3 && f.length <= 5 && P.mecze.every(zwyc), `${tryb}: play-off — 8 drużyn, ćwierćfinały do 2 zwycięstw (${cf.length} meczów), finał do 3 (${f.length}), każdy mecz z rozstrzygnięciem`);
+    ok(cf.filter((m) => m.etap.endsWith("mecz 1")).every((m) => m.dom === Math.max(m.a, m.b)) && f.filter((m) => /mecz [23]$/.test(m.etap)).every((m) => m.dom === Math.max(m.a, m.b)), `${tryb}: gospodarze wg regulaminu (ćwierćfinał 1. mecz u niżej sklasyfikowanego, finał 1-2-2)`);
+    ok(pE[1].o.nastepny?.futsal?.kod === "fI" && pE[1].o.nastepny.futsal.ruch === "spadek" && pE[0].o.nastepny?.futsal?.kod === "fEkstra", `${tryb}: 15. miejsce — spadek do I ligi, mistrz rundy zasadniczej zostaje`);
+    for (let d = 0; d <= 50; d += 4) FP.postepFinalu(s, P, pE, (() => { const [y, m, dd] = ost.split("-").map(Number); const x = new Date(y, m - 1, dd + d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; })());
+    const tur = pE[0].o.turnieje.find((x: any) => /Mistrzostwa Polski w futsalu 2026\/27/.test(x.nazwa));
+    ok(P.rozliczone && tur && tur.miejsce === P.klasyfikacja.indexOf(0) + 1 && SB.osobaB(s, pE[0].z.id).log.filter((x: any) => x.punkt === 31).length >= 3, `${tryb}: wyniki ujawniane dzień po dniu, miejsce końcowe z play-off w gablocie (${tur?.miejsce}. miejsce)`);
+    // Superpuchar Polski w futsalu
+    const PP = FP.postepPucharu(s, "futsal", 2026, "2027-06-30", [])!;
+    const SP = FP.superpuchar(s, 2027)!; const mistrz = P.druzyny[P.klasyfikacja[0]].nazwa;
+    const druga = PP.druzyny[PP.zwyciezca!].nazwa === mistrz ? PP.druzyny[PP.finalista!].nazwa : PP.druzyny[PP.zwyciezca!].nazwa;
+    ok(SP.druzyny[0].nazwa === mistrz && SP.druzyny[1].nazwa === druga, `${tryb}: Superpuchar — mistrz Polski (${mistrz}) i zdobywca Pucharu Polski (gdy to samo — finalista): ${druga}`);
+    const fe27 = FP.terminy("fEkstra", 2027, 1)[0]; const [y7, m7, d7] = fe27.split("-").map(Number); const tydz = new Date(y7, m7 - 1, d7 - 7);
+    ok(SP.mecze.length === 1 && SP.mecze[0].dom === -1 && zwyc(SP.mecze[0]) && !SP.mecze[0].dogr && SP.mecze[0].data === `${tydz.getFullYear()}-${String(tydz.getMonth() + 1).padStart(2, "0")}-${String(tydz.getDate()).padStart(2, "0")}`, `${tryb}: jeden mecz, remis → od razu karne (bez dogrywki), termin przed startem sezonu (${SP.mecze[0].data}, model)`);
+    // MP w piłce plażowej
+    const B = FP.ligaFP(s, "pEkstra", 2027, undefined); const tB = zagraj(s, B); const pB = [osoba(s, 2, B, tB[3].nazwa, 4)];
+    FP.rozliczLige(s, B, pB, B.terminy[B.terminy.length - 1]);
+    const MP = FS.stanFP(s).finaly![`mp|${B.key}`];
+    ok(MP && JSON.stringify(MP.grupy) === "[[0,3,4,7],[1,2,5,6]]" && MP.druzyny.map((d) => d.start).join("") === "22110000", `${tryb}: MP — grupy 1-4-5-8 i 2-3-6-7, punkty startowe 2,2,1,1 (regulamin 2026)`);
+    ok(MP.mecze.filter((m) => m.etap.startsWith("grupa")).length === 12 && MP.mecze.every(zwyc) && new Set(MP.klasyfikacja).size === 8, `${tryb}: MP — 12 meczów grupowych, finał i mecz o 3. miejsce, bez remisów`);
+    const tg = FP.tabelaGrupyMP(MP, MP.grupy![0]); ok(tg.reduce((a, x) => a + x.pkt, 0) >= 3 + 6 && tg.reduce((a, x) => a + x.pkt, 0) <= 3 + 18, `${tryb}: tabela grupy — start + 3/2/1 pkt: ${tg.map((x) => x.pkt).join("-")}`);
+    // baraże i awanse
+    const I = FP.ligaFP(s, "fI", 2026, "mazowieckie"); const tI = zagraj(s, I); const pI = [osoba(s, 3, I, tI[1].nazwa, 2), osoba(s, 4, I, tI[0].nazwa, 1), osoba(s, 5, I, tI[11].nazwa, 12)];
+    ok(I.key === "fI|2026|PN" && /grupa północna/.test(I.nazwa) && I.druzyny.length === 12, `${tryb}: I liga — ${I.nazwa} (12 drużyn)`);
+    FP.rozliczLige(s, I, pI, I.terminy[I.terminy.length - 1]);
+    const BI = FS.stanFP(s).finaly!["bar|fI|2026"];
+    { const [m1, m2] = BI.mecze; const x = m1.a, pt = (g: number, h: number) => (g > h ? 3 : g === h ? 1 : 0);
+      const px = pt(m1.ga, m1.gb) + pt(m2.gb, m2.ga), py = pt(m1.gb, m1.ga) + pt(m2.ga, m2.gb), bx = m1.ga + m2.gb, by = m1.gb + m2.ga;
+      const oczek = m2.karne ? FP.wygranyF(m2) : px !== py && !m2.dogr ? (px > py ? x : m1.b) : bx !== by ? (bx > by ? x : m1.b) : -1;
+      ok(BI.mecze.length === 2 && m2.a === m1.b && m1.dom === m1.a && m2.dom === m2.a && BI.klasyfikacja[0] === oczek, `${tryb}: baraż I ligi — mecz i rewanż; awans wg punktów, bramek, dogrywki 2×5, karnych (${m1.ga}:${m1.gb}, ${m2.ga}:${m2.gb}${m2.dogr ? " po dogr." : ""}${m2.karne ? ` k. ${m2.karne.join(":")}` : ""})`); }
+    ok(pI[1].o.nastepny.futsal.kod === "fEkstra" && pI[1].o.nastepny.futsal.ruch === "awans" && pI[2].o.nastepny.futsal.kod === "fII" && pI[2].o.nastepny.futsal.ruch === "spadek", `${tryb}: 1. miejsce — awans do Ekstraklasy, 12. — spadek do II ligi`);
+    FP.postepFinalu(s, BI, pI, "2027-12-31");
+    ok((BI.klasyfikacja[0] === 0) === (pI[0].o.nastepny.futsal.kod === "fEkstra"), `${tryb}: po barażu — ${BI.klasyfikacja[0] === 0 ? "awans" : "zostaje w I lidze"} (zapisane na następny sezon)`);
+    const Z = FP.ligaFP(s, "fZPN", 2026, "mazowieckie"); const tZ = zagraj(s, Z); const pZ = [osoba(s, 6, Z, tZ[0].nazwa, 1)];
+    FP.rozliczLige(s, Z, pZ, Z.terminy[Z.terminy.length - 1]);
+    ok(!!FS.stanFP(s).finaly!["bar|fZPN|2026|mazowieckie-warmińsko-mazurskie"], `${tryb}: mistrz III ligi (mazowieckie) — baraż z mistrzem warmińsko-mazurskiego (pary 2026/27)`);
+    // kontynuacja: propozycja tej samej drużyny w nowym szczeblu (dzień gry)
+    s.okres = { start: "2027-08-02", dzien: 0 }; const kand = pI[1]; delete kand.o.udzial.futsal;
+    FP.finalyDnia(s, [kand]); const ofK = kand.o.oferty.find((x: any) => x.druzyna === tI[0].nazwa);
+    ok(ofK && ofK.ligaKod === "fEkstra" && !kand.o.nastepny.futsal, `${tryb}: przed sezonem drużyna po awansie proponuje dalszą grę — ${ofK?.ligaNazwa}`);
+    // zgodność zapisu: stara liga (sprzed 2.1.18, dawno zakończona) — bez wstecznych rozgrywek
+    const Old = FP.ligaFP(s, "fEkstra", 2024, undefined); zagraj(s, Old); FP.rozliczLige(s, Old, [], "2026-12-01");
+    ok(Old.rozliczona && !FS.stanFP(s).finaly![`po|${Old.key}`] && FP.widokFP(s, pE[0].z.id)!.finaly.length >= 1, `${tryb}: stary zapis — dawno zakończona liga bez wstecznego play-off; widok z sekcją rozgrywek`);
+    wyniki.push(`${P.mecze.length > 0}|${MP.mecze.length}|${BI.mecze.length}|${SP.mecze.length}`);
+  }
+  ok(wyniki[0] === wyniki[1], "ta sama struktura rozgrywek w świecie menedżera i zawodnika (1:1)");
+  const Ft = czytaj("src/engine/futsalPlaza/finaly.ts"), D = czytaj("src/engine/futsalPlaza/dzien.ts"), Pn = czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx");
+  ok(/losFP\(s, "finalyFP"/.test(Ft) && !/symulujMecz|meczPP|"pucharFP"/.test(Ft), "osobny los (losFP \"finalyFP\"); silnik meczów ligowych i pucharów nietknięty");
+  ok(/finalyDnia\(s, osoby\)/.test(D) && /w\.finaly/.test(Pn) && /x\.piramida/.test(Pn) && /PanelHaliPlazy/.test(czytaj("src/ui/smaczki/PanelZycia.tsx")) && /PanelHaliPlazy/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "jeden silnik dnia (oba tryby) + sekcje w zakładce Hala i plaża (ten sam panel w obu karierach)");
+}
+
 async function sekcja2119FauleFutsal() {
   console.log("\n69. Łatka 2.1.17 — hala (tylko dodatek): przepisy futsalu — faule akumulowane (od 6. faulu rzut z 10 m) i 4 sekundy przy wznowieniu wpływają na wynik");
   const FP = await import("../../src/engine/futsalPlaza");
@@ -3271,7 +3346,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [82, sekcja2118FinalyHaliPlazy]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

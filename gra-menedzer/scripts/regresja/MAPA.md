@@ -738,6 +738,16 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.18
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Hala: Superpuchar Polski w futsalu — mistrz Polski i zdobywca Pucharu Polski (lub finalista), jeden mecz, remis → karne; w tle, raport dnia, zakładka, gablota | `parytet-trybow (82)` [łańcuch] |
+| 2 | Hala: mistrz Polski z play-off Futsal Ekstraklasy (ósemka; ćwierćfinały i półfinały do 2 zwycięstw, finał do 3, mecz o 3. miejsce), miejsce końcowe w gablocie | `parytet-trybow (82)` [łańcuch] |
+| 3 | Plaża: turniej finałowy mistrzostw Polski — ósemka Ekstraklasy w grupach 1-4-5-8 i 2-3-6-7, punkty startowe 2/1, punktacja 3/2/1, finał i mecz o 3. miejsce | `parytet-trybow (82)` [łańcuch] |
+| 4 | Hala: piramida futsalu 1:1 — I liga w grupach północ/południe, II liga w 4 grupach wg województw, III ligi ZPN; awanse, spadki, baraże (2. miejsca I ligi, mistrzowie III lig w parach ZPN); strefy w tabeli | `parytet-trybow (82)` [łańcuch] |
+| 5 | Hala i plaża: przed nowym sezonem drużyna proponuje dalszą grę na nowym szczeblu (po awansie / spadku); sekcja „Następny sezon” i piramida w zakładce | `parytet-trybow (82)` [łańcuch] |
+
 ## 2.1.17 (20.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
