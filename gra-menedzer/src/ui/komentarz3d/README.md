@@ -30,6 +30,10 @@ albo mówimy neutralnie. Liczby tylko z silnika gry albo ze źródła.
 | K8 | Druga żółta w meczu = czerwona | IFAB | Przepisy Gry, Przepis 12 | `eDrugaZolta` |
 | K8 | VAR sprawdza bramkę | IFAB / PZPN | Przepisy Gry — Protokół VAR; VAR w Ekstraklasie — Kolegium Sędziów PZPN | `eVar`; w grze tylko liga na szczeblu 1 (niższych lig i pucharów nie zakładamy — brak źródła w danych gry) |
 | K8 | Akumulacja żółtych kartek (pauzy) | PZPN / UEFA | regulaminy dyscyplinarne — progi różne dla rozgrywek | NIE mówimy (bez źródła w danych gry dla każdej ligi) — tylko druga żółta w meczu (IFAB) |
+| K9 | Runda pucharu, finał, dwumecz (wynik 1. meczu, stan dwumeczu) | — (dane gry) | silnik: `meczNaZywo` puchar.nazwa / remis / bilans | `pRunda`, `pFinal`, `pDwumecz…`; bez reguły bramek na wyjeździe (zniesiona — `cisza_uefa`) |
+| K9 | Superpuchar Polski: mistrz kontra zdobywca PP; przy remisie od razu karne | PZPN | uchwały Zarządu PZPN V/81 (2017), VII/92 (16.07.2026) — `engine/przepisyPzpn/rejestr` | `pSuperpuchar` |
+| K9 | VAR w meczu: Ekstraklasa, I liga, PP od 1/32 i Superpuchar | PZPN | Konwencja Sędziowska PZPN, zał. 6 — `generatorSedziow/zasady: skladObsady` | `eVar`; UEFA i kadra — bez twierdzeń o VAR (brak źródła w danych gry) |
+| K9 | Słownik wymowy obcych nazwisk (tylko głos, napis w oryginale) | — | reguły czytania wg języka kraju zawodnika (przybliżenie fonetyczne, nie fakt) | `wymowa.ts` |
 
 Lista w kodzie: `zrodla.ts` (ZRODLA_ZDAN). Kontrola: `scripts/komentarz3d/tester-zdania.ts` (zdanie z twierdzeniem o przepisie w kategorii bez źródła = czerwony), `scripts/komentarz3d/tester-pula.ts`
 i sekcja 73 `scripts/parytet-trybow/tester.ts`.

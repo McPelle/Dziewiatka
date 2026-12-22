@@ -34,7 +34,7 @@ console.log("• słownik: tysiące zdań");
 console.log("• odmiana i pola");
 {
   const POLA = new Set(["k", "kD", "kN", "kB", "c", "cD", "cN", "cB", "gk", "gkD", "gkN", "gkB", "a", "aD", "aN", "aB", "we", "weD", "weN", "weB", "wy", "wyD", "wyN", "wyB",
-    "d", "dD", "dN", "r", "rD", "rN", "rS", "zR", "zD", "w", "min", "wp", "n", "t", "m", "f"]);
+    "d", "dD", "dN", "r", "rD", "rN", "rS", "zR", "zD", "w", "min", "wp", "n", "t", "m", "f", "wd"]);
   const k6 = [...Object.values(RDZENIE).flat(), ...Object.values(DOPOWIEDZENIA).flat()] as string[];
   const nieznane = [...Object.values(ZDANIA), ...Object.values(ZDANIA_DUETU)].flat().flatMap((t) => [...t.matchAll(/\{([a-zA-Z]+)\}/g)].map((m) => m[1])).filter((p) => !POLA.has(p));
   ok(!nieznane.length, `tylko znane pola w zdaniach${nieznane.length ? ": " + [...new Set(nieznane)].join(",") : ""}`);

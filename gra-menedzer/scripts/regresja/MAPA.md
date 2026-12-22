@@ -12,6 +12,13 @@ sprawdzić bez przeglądarki). Kontrole uruchamia się przy KAŻDYM wydaniu:
 Liczby w nawiasach to sekcje/punkty testera (jak w jego nagłówku). Wewnętrzne numery łatek (1.9–1.19, P2–P21) nie pokrywają się
 z numerami wydań — przypisanie jest wg treści linii, nagłówków testerów i historii commitów.
 
+## 2.1.20 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Prawdziwi zawodnicy nie trafiają wypożyczeniem ani transferem AI do lig generowanych (III liga i niżej) | `osoby-generowane/test-nowa-gra` · `parytet-trybow (86)` [łańcuch] |
+| 2 | Komentarz K9: runda pucharu, finał, Superpuchar (regulamin PZPN), dwumecz z wynikiem 1. meczu i stanem dwumeczu, VAR wg składu obsady (Konwencja PZPN), wymowa obcych nazwisk w głosie… | `parytet-trybow (73)` [łańcuch] · `komentarz3d/tester-kontekst` [łańcuch] |
+
 ## Podsumowanie
 
 | | przed: uruchamiane w łańcuchu wydania | przed: jakikolwiek tester istniał (także nieuruchamiany) | po: łańcuch + wszystkie.sh + regresja |

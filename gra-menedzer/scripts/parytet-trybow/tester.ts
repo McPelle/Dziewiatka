@@ -2976,6 +2976,10 @@ async function sekcjaK1DuetKomentatorow() {
   const k8 = ["ePrzepisSpalony", "ePrzepisMur", "ePrzepisRozny", "ePrzepisAut", "ePrzepisKarny", "eDrugaZolta", "eVar"];
   ok(k8.every((k) => !!Zr.ZRODLA_ZDAN[k]?.organ && Zr.ZRODLA_ZDAN[k].zrodlo.length > 10) && k8.every((k) => czytaj("src/ui/komentarz3d/README.md").includes(k)), `K8: ${k8.length} przepisów z organem i źródłem (zrodla.ts, README — KROK 0)`);
   ok(!/karieraZawodnika|mojKlub/.test(czytaj("src/ui/komentarz3d/komentator.ts")) && /this\.przepis\("ePrzepisSpalony"/.test(czytaj("src/ui/komentarz3d/komentator.ts")), "K8: wyjaśnienia przepisów po zdarzeniach silnika — ten sam komentator w 4 karierach");
+  // K9: puchary i kadry — dane pucharu z meczu silnika (oba tryby grają ten sam MeczLive), VAR ze składu obsady PZPN
+  const nap = czytaj("src/ui/komentarz3d/NapisyKomentarza.tsx");
+  ok(/puchar: m\.puchar \? \{ nazwa: m\.puchar\.nazwa/.test(nap) && /skladObsady\(szczebelLigi/.test(nap), "K9: runda, dwumecz i VAR z danych meczu i Konwencji PZPN (wspólne napisy 4 karier)");
+  ok(!!Zr.ZRODLA_ZDAN.pSuperpuchar && /PZPN/.test(Zr.ZRODLA_ZDAN.pSuperpuchar.organ) && !/karieraZawodnika|mojKlub|Math\.random/.test(czytaj("src/ui/komentarz3d/wymowa.ts")), "K9: Superpuchar ze źródłem PZPN; słownik wymowy bez trybu i losowania");
 }
 
 async function sekcja2114UmowaButow() {

@@ -96,6 +96,15 @@ export const FRAZY_DUETU = {
   kGracz: ["Bilans {kD} w tym sezonie: mecze {n}, gole {t}.", "Patrzymy na {kB}: w tym sezonie mecze {n}, bramki {t}."],
   kTaktyka: ["{d} w ustawieniu {f}.", "Ustawienie {dD} na dziś: {f}.", "Trener {dD} wybrał ustawienie {f}."],
   kStyl: ["Plan {dD}: {f}.", "Widać pomysł trenera {dD} — {f}."],
+  // ——— K9: puchary i kadry (runda i dwumecz z silnika; Superpuchar — regulamin PZPN, źródło w zrodla.ts) ———
+  pRunda: ["Gramy: {f}.", "Pucharowa runda: {f}. Przegrany odpada.", "Puchar, {f} — jeden mecz o awans."],
+  pFinal: ["Finał! Gra o trofeum.", "Finał pucharu — wygrany bierze wszystko."],
+  pSuperpuchar: ["Superpuchar Polski: mistrz Polski kontra zdobywca Pucharu Polski.", "W Superpucharze przy remisie od razu rzuty karne."],
+  pDwumeczPierwszy: ["To pierwszy mecz dwumeczu, rozstrzygnięcie w rewanżu.", "Pierwszy mecz dwumeczu — remis tu nikogo nie skreśla."],
+  pDwumeczRewanz: ["Rewanż: w pierwszym meczu {wp} dla {dD}.", "Przed rewanżem przewaga {dD}: {wp} z pierwszego meczu."],
+  pDwumeczRewanzRemis: ["Rewanż: pierwszy mecz zakończył się remisem {wp}.", "Po pierwszym meczu remis {wp}, wszystko otwarte."],
+  pDwumecz: ["W dwumeczu {wd} dla {dD}.", "Stan dwumeczu: {wd} dla {dD}."],
+  pDwumeczRemis: ["W dwumeczu remis {wd}.", "Dwumecz na remis: {wd}."],
   // ——— K8: przepisy (IFAB Przepisy Gry, protokół VAR; źródła w zrodla.ts) — ekspert wyjaśnia po zdarzeniu, raz w meczu ———
   ePrzepisSpalony: ["Spalony: przy podaniu był bliżej bramki niż piłka i przedostatni rywal.", "Za spalonego jest rzut wolny pośredni.",
     "Na własnej połowie nie ma spalonego — tu był już na połowie rywala."],

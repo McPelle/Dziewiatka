@@ -10,6 +10,8 @@ import { duetMeczu, faktyMeczu, type FaktMeczu } from "../../src/ui/komentarz3d/
 import { Komentator, type Wypowiedz } from "../../src/ui/komentarz3d/komentator";
 import { ZDANIA_DUETU } from "../../src/ui/komentarz3d/frazyOdmiana";
 import { ZRODLA_ZDAN, TWIERDZENIE_O_PRZEPISIE } from "../../src/ui/komentarz3d/zrodla";
+import { wymowaNazwiska, tekstDoWymowy } from "../../src/ui/komentarz3d/wymowa";
+import { skladObsady, rundaPP } from "../../src/engine/generatorSedziow/zasady";
 import type { StanGry } from "../../src/engine/types";
 import type { Zdarzenie3D } from "../../src/ui/three/zdarzenia3d";
 import * as fs from "node:fs";
@@ -18,11 +20,11 @@ let testy = 0, bledy = 0;
 const ok = (w: boolean, opis: string) => { testy++; if (!w) { bledy++; console.log("  ✗", opis); } else if (process.env.GADAJ) console.log("  ✓", opis); };
 
 /** Mecz syntetyczny: 90 minut, zdarzenia z listy (minuta → zdarzenie), tik zegara jak w widoku. */
-function mecz(o: { poziom?: number; fakty?: FaktMeczu[]; zd?: Record<number, Zdarzenie3D[]>; ziarno?: number; rozgrywki?: "liga" | "uefa"; osoby?: Record<string, "dom" | "gosc"> }) {
+function mecz(o: { poziom?: number; fakty?: FaktMeczu[]; puchar?: ConstructorParameters<typeof Komentator>[0]["puchar"]; var?: boolean; kraje?: Record<string, string>; zd?: Record<number, Zdarzenie3D[]>; ziarno?: number; rozgrywki?: "liga" | "uefa"; osoby?: Record<string, "dom" | "gosc"> }) {
   const duet = duetMeczu({ dom: "Lech Poznań", gosc: "Pogoń Szczecin", poziom: o.poziom ?? 1, rozgrywki: o.rozgrywki ?? "liga" });
   const wyp: Wypowiedz[] = [];
-  const kom = new Komentator({ osoba: (id) => (o.osoby?.[id] ? { imie: "Jan", nazwisko: id === "z1" ? "Nowak" : "Kowal", strona: o.osoby[id] } : undefined), bramkarz: () => undefined,
-    druzyny: { dom: "Lech Poznań", gosc: "Pogoń Szczecin" }, poziom: o.poziom ?? 1, widzow: 5000, pojemnosc: 10000, ziarno: o.ziarno ?? 7, duet, fakty: o.fakty, liniowi: true }, (w) => wyp.push(w));
+  const kom = new Komentator({ osoba: (id) => (o.osoby?.[id] ? { imie: "Jan", nazwisko: id === "z1" ? "Nowak" : id === "z3" ? "Schweinsteiger" : "Kowal", kraj: o.kraje?.[id], strona: o.osoby[id] } : undefined), bramkarz: () => undefined,
+    druzyny: { dom: "Lech Poznań", gosc: "Pogoń Szczecin" }, poziom: o.poziom ?? 1, widzow: 5000, pojemnosc: 10000, ziarno: o.ziarno ?? 7, duet, fakty: o.fakty, liniowi: true, puchar: o.puchar, var: o.var }, (w) => wyp.push(w));
   let t = 0, gd = 0, gg = 0;
   kom.przyjmij({ typ: "gwizdek", rodzaj: "start" }, t);
   for (let min = 1; min <= 90; min++) {
@@ -128,6 +130,30 @@ console.log("• K8: przepisy ze źródłem (IFAB / PZPN), raz w meczu, bez hali
   kh.przyjmij({ typ: "gwizdek", rodzaj: "start" }, 0);
   for (let i = 1; i < 200; i++) { kh.przyjmij({ typ: "odcinek", zd: "spalony", kto: "x", strona: "dom", x: 0, z: 0 }, i * 9000); for (let k = 0; k < 36; k++) kh.tik(i * 9000 + k * 250); }
   ok(hala.profil.oprawa.streszczony ? !wh.some((x) => k8.includes(x.kat)) : true, "hala i plaża: bez przepisów piłki 11-osobowej");
+}
+
+console.log("• K9: puchary i kadry — runda, finał, Superpuchar, dwumecz z silnika; słownik wymowy; VAR wg składu obsady");
+{
+  ok(wymowaNazwiska("Schweinsteiger", "Niemcy") === "Szwajnsztajger" && wymowaNazwiska("Nowak", "Polska") === "Nowak" && wymowaNazwiska("Guillermo", "Hiszpania") === "Gijermo", `słownik wymowy: ${wymowaNazwiska("Schweinsteiger", "Niemcy")}, ${wymowaNazwiska("Guillermo", "Hiszpania")}`);
+  ok(tekstDoWymowy("Strzał Schweinsteigera!", [{ nazwisko: "Schweinsteiger", kraj: "Niemcy" }]) === "Strzał Szwajnsztajgera!", "wymowa także w formach odmienionych (końcówka zostaje)");
+  const zd: Record<number, Zdarzenie3D[]> = {}; for (let m = 6; m <= 86; m += 5) zd[m] = [{ typ: "odcinek", zd: "strzal", kto: "z3", poprzedni: "z3", strona: "dom", x: 0, z: 0, dystans: 12 }];
+  zd[40] = [{ typ: "gol", strona: "dom", kto: "z3", karny: false, glowka: false, dystans: 10, gd: 1, gg: 0, min: 40 }];
+  const w = mecz({ poziom: 2, zd, osoby: { z3: "dom" }, kraje: { z3: "Niemcy" }, puchar: { nazwa: "STS Puchar Polski — 1/16 finału", dogrywka: true } });
+  const zW = w.filter((x) => x.wymowa); ok(zW.length >= 1 && zW.every((x) => /Szwajnsztajger/.test(x.wymowa!) && /Schweinsteiger/.test(x.tekst)), `głos czyta obce nazwisko wg wymowy, napis w oryginale (${zW.length})`);
+  const r = w.find((x) => x.kat === "pRunda"); ok(!!r && /1\/16 finału/.test(r.tekst), `runda pucharu z nazwy meczu w silniku (${r?.tekst})`);
+  ok(mecz({ puchar: { nazwa: "STS Puchar Polski — Finał", dogrywka: true } }).some((x) => x.kat === "pFinal"), "finał pucharu");
+  const sp = mecz({ puchar: { nazwa: "Superpuchar Polski", dogrywka: false } }).find((x) => x.kat === "pSuperpuchar");
+  ok(!!sp && !!ZRODLA_ZDAN.pSuperpuchar && /PZPN/.test(ZRODLA_ZDAN.pSuperpuchar.organ), `Superpuchar — zdanie z regulaminu PZPN ze źródłem (${sp?.tekst})`);
+  ok(mecz({ puchar: { nazwa: "Liga Konferencji — eliminacje", remis: true } }).some((x) => x.kat === "pDwumeczPierwszy"), "pierwszy mecz dwumeczu");
+  const zg: Record<number, Zdarzenie3D[]> = { 50: [{ typ: "gol", strona: "gosc", kto: "z2", karny: false, glowka: false, dystans: 10, gd: 0, gg: 1, min: 50 }] };
+  const rw = mecz({ puchar: { nazwa: "Liga Konferencji — eliminacje", bilans: { d: 2, g: 0 } }, zd: zg, osoby: { z2: "gosc" } });
+  const pr = rw.find((x) => x.kat === "pDwumeczRewanz"), dw = rw.find((x) => x.kat === "pDwumecz");
+  ok(!!pr && /2:0/.test(pr.tekst) && /Lecha/.test(pr.tekst), `rewanż: wynik 1. meczu z silnika (${pr?.tekst})`);
+  ok(!!dw && /2:1/.test(dw.tekst) && /Lecha/.test(dw.tekst), `stan dwumeczu po golu: 2:0 + 0:1 = 2:1 (${dw?.tekst})`);
+  ok(skladObsady("1liga").var && !skladObsady("2liga").var && skladObsady("4liga", "polski", rundaPP("STS Puchar Polski — 1/32 finału")).var && !skladObsady("4liga", "polski", rundaPP("STS Puchar Polski — runda wstępna")).var, "VAR wg Konwencji Sędziowskiej PZPN: Ekstraklasa, I liga, PP od 1/32 — nie II liga, nie runda wstępna");
+  const gol: Record<number, Zdarzenie3D[]> = { 30: [{ typ: "gol", strona: "dom", kto: "z1", karny: false, glowka: false, dystans: 10, gd: 1, gg: 0, min: 30 }] };
+  let zVar = 0, bezVar = 0; for (let z = 1; z <= 20; z++) { if (mecz({ poziom: 2, var: true, zd: gol, ziarno: z, osoby: { z1: "dom" } }).some((x) => x.kat === "eVar")) zVar++; if (mecz({ poziom: 1, var: false, zd: gol, ziarno: z, osoby: { z1: "dom" } }).some((x) => x.kat === "eVar")) bezVar++; }
+  ok(zVar >= 4 && bezVar === 0, `VAR w komentarzu tylko, gdy obsada ma VAR (${zVar}/20 z VAR, ${bezVar} bez)`);
 }
 
 console.log(`\n${testy - bledy}/${testy} ${bledy ? "BŁĘDY" : "OK"}`);

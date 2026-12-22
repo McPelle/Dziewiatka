@@ -17,6 +17,7 @@ import { MAKS_ZDANIA, ZDANIA, ZDANIA_DUETU } from "./frazyOdmiana";
 import { FRAZY_DUETU, type KategoriaDuetu } from "./frazyDuetu";
 import { duetMeczu, type DuetKomentatorow, type OsobaKomentatora, type RolaKomentatora } from "./duet";
 import type { FaktMeczu } from "./duet/kontekst";
+import { tekstDoWymowy } from "./wymowa";
 
 /** Kategoria zdania: zdania sprawozdawcy (frazy.ts), kwestie duetu (frazyDuetu.ts) i własne powiedzonka osoby. */
 export type KategoriaKomentarza = KategoriaFrazy | KategoriaDuetu | "powiedzonko" | "porownanie";
@@ -54,6 +55,11 @@ export interface KontekstKomentarza {
   naKoniec?: (w: { gd: number; gg: number; typ?: "1" | "X" | "2"; ok?: boolean }) => void;
   /** K7: fakty z danych gry (duet/kontekst: faktyMeczu) — tabela, forma, serie, rewanż, nowi, kariera gracza, taktyka */
   fakty?: readonly FaktMeczu[];
+  /** K9: mecz pucharowy z silnika (meczNaZywo: puchar) — runda w nazwie, dwumecz (remis: 1. mecz; bilans: wynik 1. meczu
+   *  z perspektywy gospodarza rewanżu) */
+  puchar?: { nazwa: string; dogrywka?: boolean; remis?: boolean; bilans?: { d: number; g: number } };
+  /** K8/K9: VAR w tym meczu (generatorSedziow/zasady: skladObsady — Konwencja Sędziowska PZPN zał. 6); brak = liga szczebla 1 */
+  var?: boolean;
   /** stan meczu na starcie widoku (wznowienie) */
   gd?: number; gg?: number; min?: number; polowa?: number;
 }
@@ -68,6 +74,8 @@ export interface Wypowiedz {
   emocja: number;
   /** czas zdarzenia [ms] i ważność: po `wazna` ms zdanie jest nieaktualne (kolejka głosu je wyrzuca) */
   t: number; wazna: number;
+  /** K9: tekst dla głosu — obce nazwiska w zapisie wymowy (wymowa.ts); brak = jak napis */
+  wymowa?: string;
 }
 
 /** Minimalny odstęp od poprzedniego zdania [s] wg priorytetu (ważne — zawsze). */
@@ -97,6 +105,7 @@ export class Komentator {
   /** typ eksperta z przerwy (K3: trafność zależy od wiedzy i dokładności) */
   private typ?: "1" | "X" | "2"; private zakonczony = false; private licznikPowiedziany = false;
   /** K7: fakty już powiedziane; K8: przepisy już wyjaśnione (raz w meczu); żółte kartki zawodników w tym meczu */
+  private obcy = new Map<string, string>();
   private faktyUzyte = new Set<number>(); private przepisy = new Set<string>(); private zolte = new Map<string, number>();
 
   constructor(private k: KontekstKomentarza, private wyjscie: (w: Wypowiedz) => void) {
@@ -110,6 +119,7 @@ export class Komentator {
   private nazw(id?: string) { const o = id ? this.k.osoba(id) : undefined; return o ? { imie: "", nazwisko: o.nazwisko, kraj: o.kraj } : undefined; }
   private osobaPola(pref: string, id?: string): Pola {
     const o = this.nazw(id); if (!o || !o.nazwisko) return {};
+    if (o.kraj && o.kraj !== "Polska") this.obcy.set(o.nazwisko, o.kraj); // K9: słownik wymowy dla głosu
     return { [pref]: o.nazwisko, [pref + "D"]: dopOsoby(o), [pref + "N"]: narzOsoby(o), [pref + "B"]: bierOsoby(o) };
   }
   private druzynaPola(s?: Strona): Pola {
@@ -139,7 +149,8 @@ export class Komentator {
     this.statystyka[kat] = (this.statystyka[kat] ?? 0) + 1;
     // temperament: wybuchowy sprawozdawca mówi przy emocjach szybciej i wyżej, spokojny ekspert — łagodniej
     const tem = osoba.cechy.temperament / 20, em = Math.max(0, Math.min(1, pr.styl.emocja * (mowca === "sprawozdawca" ? emocja * (0.85 + tem * 0.3) : emocja * (0.6 + tem * 0.3))));
-    this.wyjscie({ tekst, kat, prio, emocja: em, t, wazna: o.wazna ?? (prio >= 9 ? 7000 : prio >= 6 ? 3500 : 2200), mowca, osoba });
+    const wymowa = this.obcy.size ? tekstDoWymowy(tekst, [...this.obcy].map(([nazwisko, kraj]) => ({ nazwisko, kraj }))) : tekst;
+    this.wyjscie({ tekst, kat, prio, emocja: em, t, wazna: o.wazna ?? (prio >= 9 ? 7000 : prio >= 6 ? 3500 : 2200), mowca, osoba, ...(wymowa !== tekst ? { wymowa } : {}) });
     return true;
   }
 
@@ -298,7 +309,7 @@ export class Komentator {
     else if (kat === "gol" && this.spr.temperament >= 15 && this.los.szansa(0.5)) kat = "golKrzyk";
     if (!this.powiedz(kat, 10, emocja, t, pola, true) && kat !== "gol") this.powiedz("gol", 10, emocja, t, pola, true);
     // K8: VAR (protokół IFAB) — w grze tylko liga na szczeblu 1 (Ekstraklasa); sprawozdawca wspomina raz w meczu
-    if (this.k.poziom === 1 && this.duet.rozgrywki === "liga" && !this.przepisy.has("eVar") && this.los.szansa(0.5)) { this.przepisy.add("eVar"); this.pozniej(t, 8600, () => { this.powiedz("eVar", 6, 0.3, t + 8600, {}, true, { wazna: 6000 }); }); }
+    if ((this.k.var ?? (this.k.poziom === 1 && this.duet.rozgrywki === "liga")) && !this.przepisy.has("eVar") && this.los.szansa(0.5)) { this.przepisy.add("eVar"); this.pozniej(t, 8600, () => { this.powiedz("eVar", 6, 0.3, t + 8600, {}, true, { wazna: 6000 }); }); }
     if (this.los.szansa(0.1 + this.spr.temperament / 100)) this.pozniej(t, 1400, () => { this.powiedz("powiedzonko", 9, 0.8, t + 1400, {}, true, { wazna: 6000, scisle: true }); });
     // ekspert po golu: krytyka obrony (odwaga), oko byłego bramkarza, rodzaj gola, taktyka (wiedza), emocje (temperament)
     const e = this.eks, rodBr = this.duet.ekspert.rodowod === "bylyBramkarz";
@@ -313,6 +324,12 @@ export class Komentator {
       const t2 = t + 2800;
       if (z.asysta && !z.karny && this.los.szansa(0.55) && this.powiedz("asysta", 8, 0.6, t2, { ...this.osobaPola("a", z.asysta) }, true)) return;
       this.powiedz(roznica > 0 ? "wynikProwadzi" : roznica === 0 ? "wynikRemis" : "wynikGoni", 8, 0.6, t2, this.druzynaPola(z.strona), true);
+    });
+    // K9: rewanż dwumeczu — stan dwumeczu z wyniku 1. meczu (silnik) i bieżącego wyniku
+    const b = this.k.puchar?.bilans;
+    if (b) this.pozniej(t, 6200, () => {
+      const a = b.d + z.gd, c = b.g + z.gg, lider: Strona | undefined = a > c ? "dom" : c > a ? "gosc" : undefined;
+      this.powiedz(lider ? "pDwumecz" : "pDwumeczRemis", 7, 0.5, t + 6200, { ...this.druzynaPola(lider), wd: lider ? `${Math.max(a, c)}:${Math.min(a, c)}` : `${a}:${c}` }, true, { wazna: 6000 });
     });
   }
 
@@ -332,6 +349,7 @@ export class Komentator {
   // ——— K3/K4: pamięć i trafność ———
   /** Po zapowiedzi: ekspert, który grał w jednej z drużyn, albo wspomnienie poprzedniego meczu tych drużyn (wynik z zapisu). */
   private pamiecNaStart(t: number) {
+    if (this.k.puchar) this.pozniej(t, 4600, () => { this.pucharNaStart(t + 4600); }); // K9: runda, Superpuchar, dwumecz
     if (this.k.fakty?.length) this.pozniej(t, 7200, () => { this.fakt(t + 7200, true); }); // K7: fakt z danych gry po zapowiedzi
     const p = this.k.pamiec; if (!p) return;
     if (p.bylyKlub) { this.ekspert(t, 2600, ["eBylyKlub"], this.druzynaPola(p.bylyKlub), 1, 0.45); return; }
@@ -339,6 +357,21 @@ export class Komentator {
     const wyg: Strona | undefined = pp.gd > pp.gg ? "dom" : pp.gg > pp.gd ? "gosc" : undefined;
     const wp = wyg ? `${Math.max(pp.gd, pp.gg)}:${Math.min(pp.gd, pp.gg)}` : `${pp.gd}:${pp.gg}`;
     this.ekspert(t, 2600, [wyg ? "ePamiec" : "ePamiecRemis"], { ...this.druzynaPola(wyg), wp }, 1, 0.35);
+  }
+  /** K9: zapowiedź rundy pucharu (z nazwy meczu w silniku), Superpucharu i dwumeczu (wynik 1. meczu z silnika). */
+  private pucharNaStart(t: number) {
+    const p = this.k.puchar; if (!p) return;
+    if (/Superpuchar Polski/i.test(p.nazwa)) { this.powiedz("pSuperpuchar", 6, 0.4, t, {}, true, { wazna: 7000 }); return; }
+    const b = p.bilans;
+    if (b) {
+      const lider: Strona | undefined = b.d > b.g ? "dom" : b.g > b.d ? "gosc" : undefined;
+      this.powiedz(lider ? "pDwumeczRewanz" : "pDwumeczRewanzRemis", 6, 0.4, t, { ...this.druzynaPola(lider), wp: lider ? `${Math.max(b.d, b.g)}:${Math.min(b.d, b.g)}` : `${b.d}:${b.g}` }, true, { wazna: 7000 });
+      return;
+    }
+    if (p.remis) { this.powiedz("pDwumeczPierwszy", 6, 0.4, t, {}, true, { wazna: 7000 }); return; }
+    const runda = p.nazwa.split(/\s+[—–-]\s+/).slice(1).join(" — ").trim();
+    if (/^fina[łl]$/i.test(runda)) this.powiedz("pFinal", 6, 0.5, t, {}, true, { wazna: 7000 });
+    else if (runda && runda.length <= 32 && !/\d{3,}/.test(runda)) this.powiedz("pRunda", 6, 0.4, t, { f: runda }, true, { wazna: 7000 });
   }
   /** K8: ekspert wyjaśnia przepis po zdarzeniu — raz w meczu na przepis; bez tego w hali i na plaży (inne przepisy). */
   private przepis(kat: KategoriaKomentarza, t: number, ms: number, pola: Pola, szansa: number) {

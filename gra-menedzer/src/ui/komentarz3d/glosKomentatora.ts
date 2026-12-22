@@ -67,11 +67,11 @@ class KolejkaGlosu {
     const p = parametryWypowiedzi(g, w.emocja, tempoKomentarza(), mowa);
     this.straznik = setTimeout(koniec, 900 + (w.tekst.length * 72) / p.rate);
     // głosy neuronowe: stały profil osoby z jej id i DNA (dwie osoby duetu — dwa różne głosy generatora)
-    if (glosyAktywne()) { mow(w.tekst, "komentator", { kto: w.osoba?.id ?? "komentator-meczu", dna: w.osoba?.dna, wiek: w.osoba?.wiek, plec: w.osoba?.plec ?? "M", emocje: w.emocja, przerwij: false, intonacja: { tempo: (p.rate - 1) * 0.5 } }); return; }
+    if (glosyAktywne()) { mow(w.wymowa ?? w.tekst, "komentator", { kto: w.osoba?.id ?? "komentator-meczu", dna: w.osoba?.dna, wiek: w.osoba?.wiek, plec: w.osoba?.plec ?? "M", emocje: w.emocja, przerwij: false, intonacja: { tempo: (p.rate - 1) * 0.5 } }); return; }
     const sy = synteza();
     if (!sy || !g) { koniec(); return; }
     try {
-      const u = new SpeechSynthesisUtterance(w.tekst);
+      const u = new SpeechSynthesisUtterance(w.wymowa ?? w.tekst);
       u.voice = g.glos; u.lang = g.glos.lang || "pl-PL"; u.rate = p.rate; u.pitch = p.pitch; u.volume = 1;
       u.onend = koniec; u.onerror = koniec;
       sy.speak(u);

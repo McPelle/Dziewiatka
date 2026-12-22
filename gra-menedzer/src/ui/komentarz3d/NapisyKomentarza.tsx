@@ -13,6 +13,8 @@ import { glosMeczu } from "./glosKomentatora";
 import { Komentator, type Wypowiedz } from "./komentator";
 import { hasz } from "./bezPowtorzen";
 import { komentarzGlos, komentarzNapisy, subskrybujKomentarz, trybKomentarza } from "./ustawienia";
+import { rundaPP, skladObsady } from "../../engine/generatorSedziow/zasady";
+import { szczebelLigi } from "../../engine/obsadaSedziowska";
 import { duetMeczu, duetMeczuSwiata, faktyMeczu, hitMeczu, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
 import { tabelaLigi } from "../../engine/swiat";
 import { wojKlubu } from "../../engine/regiony";
@@ -53,7 +55,14 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
     const sezonMeczu = s.sezon;
     // K7: kontekst z danych gry (tabela, forma, serie, rewanż, nowi, kariera gracza, taktyka) — stan przed meczem
     const fakty = (() => { try { return faktyMeczu(s, m.dom.klubId, m.gosc.klubId, { puchar: !!m.puchar || !!o.uefa }); } catch { return undefined; } })();
-    const k = new Komentator({ duet, pamiec, fakty,
+    // K8/K9: VAR wg składu obsady (generatorSedziow/zasady — Konwencja Sędziowska PZPN zał. 6): liga wg szczebla, Puchar Polski wg rundy
+    const varMeczu = (() => { try {
+      if (o.uefa || rodzaj.rozgrywki === "kadra") return undefined; // UEFA i kadra: bez twierdzeń (brak źródła w danych gry)
+      const pn = m.puchar?.nazwa, pp = pn ? (/STS Puchar Polski|Superpuchar Polski/i.test(pn) ? "polski" as const : /Puchar Polski \(ZPN\)|wojewódzk/i.test(pn) ? "woj" as const : undefined) : undefined;
+      if (pn && !pp) return undefined;
+      return skladObsady(szczebelLigi(ligaD?.nazwa ?? "", m.poziom ?? 5), pp, pp === "polski" ? rundaPP(pn) : undefined).var;
+    } catch { return undefined; } })();
+    const k = new Komentator({ duet, pamiec, fakty, var: varMeczu, puchar: m.puchar ? { nazwa: m.puchar.nazwa, dogrywka: m.puchar.dogrywka, remis: m.puchar.remis, bilans: m.puchar.bilans } : undefined,
       naKoniec: (w) => { try { zapamietajMecz(s, duet, { s: sezonMeczu, d: m.dom.klubId, g: m.gosc.klubId, w: `${w.gd}:${w.gg}`, ...(w.typ ? { typ: w.typ, ok: !!w.ok } : {}) }); } catch { /* */ } },
       osoba: (id) => { const z = s.zawodnicy[id], sd = strona(id); return z && sd ? { imie: z.imie, nazwisko: z.nazwisko || z.imie, kraj: z.kraj, strona: sd, bramkarz: z.poz === "BR" } : undefined; },
       bramkarz: (sd) => m[sd].naBoisku.find((id) => s.zawodnicy[id]?.poz === "BR"),

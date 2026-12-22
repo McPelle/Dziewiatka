@@ -19,9 +19,10 @@ export const ZRODLA_ZDAN: Record<string, ZrodloZdania> = {
   ePrzepisKarny: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 14 (bramkarz na linii bramkowej do chwili kopnięcia, co najmniej część stopy na linii lub nad nią)" },
   eDrugaZolta: { organ: "IFAB", zrodlo: "Przepisy Gry, Przepis 12 (druga żółta kartka w tym samym meczu — wykluczenie)" },
   eVar: { organ: "IFAB / PZPN", zrodlo: "Przepisy Gry — Protokół VAR (bramka jako sytuacja sprawdzana przez VAR); VAR w PKO BP Ekstraklasie — Kolegium Sędziów PZPN (w grze: tylko liga, szczebel 1)" },
+  pSuperpuchar: { organ: "PZPN", zrodlo: "uchwały Zarządu PZPN V/81 (2017) i VII/92 (16.07.2026) — Superpuchar Polski: mistrz Polski z triumfatorem Pucharu Polski (gdy ten sam klub — z finalistą), przy remisie od razu rzuty karne (engine/przepisyPzpn/rejestr)" },
   cisza_uefa: { organ: "UEFA", zrodlo: "decyzja Komitetu Wykonawczego UEFA z 24.06.2021 — zniesienie zasady bramek na wyjeździe od sezonu 2021/22" },
   cisza_futsal: { organ: "FIFA", zrodlo: "Futsal Laws of the Game: Przepis 7 (czas gry zatrzymywany), Przepis 13 (faule akumulowane, drugi punkt karny 10 m), Przepisy 15–17 (4 sekundy)" },
   cisza_plaza: { organ: "FIFA / BSWW", zrodlo: "Beach Soccer Laws of the Game, Przepis 10 (bez remisów: dogrywka 3 min, potem rzuty karne)" },
 };
 /** Twierdzenia o przepisach (słowa-klucze): zdanie z nimi musi należeć do kategorii z listy ZRODLA_ZDAN. */
-export const TWIERDZENIE_O_PRZEPISIE = /\bVAR\b|spalon(?:ego|y)\b(?=.*\b(?:nie ma|pośredni|bliżej))|\bbezpośrednio\b|\bkartka w meczu|dwie żółte|metr od muru|\d+,\d+ metra|nie ma spalonego|bramkarz \S+ na linii|na linii bramkowej|(?:\d+|jedenastu|dziesięciu|szesnastu)\s+metr|\bsekund|od sezonu|od szóstego|nie liczą się|nie ma remisów|dogrywka trzy|trzydzieści minut|pół godziny|rzutem wolnym|opuścić boisko|jedenastu|10 m|czas gry jest/i;
+export const TWIERDZENIE_O_PRZEPISIE = /od razu rzuty karne|mistrz Polski kontra|\bVAR\b|spalon(?:ego|y)\b(?=.*\b(?:nie ma|pośredni|bliżej))|\bbezpośrednio\b|\bkartka w meczu|dwie żółte|metr od muru|\d+,\d+ metra|nie ma spalonego|bramkarz \S+ na linii|na linii bramkowej|(?:\d+|jedenastu|dziesięciu|szesnastu)\s+metr|\bsekund|od sezonu|od szóstego|nie liczą się|nie ma remisów|dogrywka trzy|trzydzieści minut|pół godziny|rzutem wolnym|opuścić boisko|jedenastu|10 m|czas gry jest/i;
