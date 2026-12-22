@@ -183,3 +183,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** dni, przyrost, zmęczenie, programy.
 - **Ryzyka:** dodatkowy przyrost umiejętności (w granicach istniejącego limitu sezonu) — balans do obserwacji.
 - **Commit:** commit z kodem punktu w tytule
+
+## H42 — przeniesienie umiejętności na boisko 11-osobowe
+- **Zrobione:** przeniesienie.ts (wkład w OVR z wag silnika), sekcja w Historii; test w sekcji 100.
+- **Źródło:** wspólny model umiejętności gry (umiejetnosci.ts) + literatura z README 2.0.6.
+- **Model gry:** wielkość przyrostu (z 2.0.6), brak — wkład liczony wagami silnika.
+- **Ryzyka:** wkład w OVR po zaokrągleniu bywa niewidoczny (ułamki punktu).
+- **Commit:** commit z kodem punktu w tytule

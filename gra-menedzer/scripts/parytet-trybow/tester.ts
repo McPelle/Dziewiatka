@@ -3702,6 +3702,12 @@ async function sekcja100HalaSesja3() {
         ok(n === 4 && dni.every((x) => x === 2 || x === 4) && plaza === 0 && lim === 0, `H41 — 4 treningi futsalu w 2 tygodnie (wtorki i czwartki, program „gra na małej przestrzeni”), plaża poza sezonem — brak, po limicie sezonu — bez przyrostu`);
         sg.push(String(n)); }
       ok(sg[0] === sg[1], "H41: to samo w obu światach"); }
+    // H42: przeniesienie na boisko 11-osobowe — te same umiejętności i wagi OVR silnika
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza;
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId && x.poz !== "BR" && x.pozS && x.pozS !== "BR"); const o: any = FS.osobaFP(s, z.id); const p0 = FP.przeniesienieNa11(z, o).ovr;
+      const { rozwinUmiejetnosc } = await import("../../src/engine/umiejetnosci"); rozwinUmiejetnosc(z, "przyj", 3); rozwinUmiejetnosc(z, "dec", 3);
+      o.boost = { przyj: 3, dec: 3 }; const P = FP.przeniesienieNa11(z, o);
+      ok(P.cechy.length === 2 && P.cechy.every((c: any) => c.waga > 0 && c.wklad > 0) && P.ovr >= p0 && P.wkladOVR > 0, `H42 — przyrost z hali (przyjęcie, decyzje) podnosi OVR zawodnika (${P.pozycja}) w meczu 11-osobowym: ${p0} → ${P.ovr} (wkład ≈ +${P.wkladOVR})`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

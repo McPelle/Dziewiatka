@@ -311,6 +311,9 @@ Moduł `trening.ts`, los `treningFP`. Brak regulacji — model oparty na tej sam
 - Futsal: 2 treningi tygodniowo (wtorek, czwartek) w trakcie gry w drużynie; plaża: 3 (poniedziałek, środa, piątek) od czerwca do sierpnia. Programy: futsal — gra na małej przestrzeni, technika podeszwą i drybling, gra w przewadze i osłabieniu (lotny bramkarz), zwinność i szybkość; plaża — gra w powietrzu i przewrotki, siła i równowaga w piasku, skoczność i gra głową, wytrzymałość. Wybór: gracz (zakładka), AI — program z najsłabszą cechą.
 - Przyrost — ¼ przyrostu z meczu, wspólny limit sezonu z meczami (LIMIT_SEZON 3,5); zmęczenie 2–3 pkt kondycji; trening odpuszczany przed meczem 11-osobowym, przy urazie i kondycji < 45.
 
+## Przeniesienie umiejętności z hali i plaży na boisko 11-osobowe (2.1.19 — H42)
+Moduł `przeniesienie.ts`. Hala i plaża zmieniają te same umiejętności zawodnika, z których korzysta mecz 11-osobowy (`rozwinUmiejetnosc` → detale → OVR pozycji) — przeniesienie jest bezpośrednie i działa tak samo w 4 karierach. Moduł liczy, ile z przyrostu sezonu „pracuje” na pozycji zawodnika: wkład cechy = przyrost × waga cechy w OVR jego pozycji szczegółowej (`WAGI_POZ` silnika). Historia → „Na boisko 11-osobowe”: cechy, wartości, wkład w OVR. Model wpływu — literatura jak w README 2.0.6 (Travassos i in. 2018; Lejeune i in. 1998); liczby wyłącznie z silnika.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

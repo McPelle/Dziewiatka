@@ -296,6 +296,12 @@ function Historia({ w, styl }: { w: WidokFP; styl?: object }) {
       <Sekcja tytul={`Nagrody indywidualne${h.nagrody.length ? ` · ${h.nagrody.length}` : ""}`} ikona="🏅" styl={styl}>
         {h.nagrody.length ? h.nagrody.map((n, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={`${n.znak} ${n.nazwa}`} wart={`${n.opis}${n.wart ? ` · ${n.wart}` : ""}`} />) : <Text style={st.maly}>Król strzelców, najlepszy zawodnik rozgrywek i drużyna sezonu — przyznawane po zakończonych rozgrywkach (trzeba zagrać co najmniej połowę meczów).</Text>}
       </Sekcja>
+      {w.przeniesienie.cechy.length ? (
+        <Sekcja tytul={`Na boisko 11-osobowe · pozycja ${w.przeniesienie.pozycja} (OVR ${w.przeniesienie.ovr})`} ikona="➡️" styl={styl}>
+          {w.przeniesienie.cechy.map((c, i) => <WierszDanych key={c.klucz} pierwszy={i === 0} etyk={`${c.nazwa} (teraz ${c.wartosc})`} wart={`+${PL(c.przyrost, 2)} · na pozycji ${c.wklad > 0 ? `+${PL(c.wklad, 2)} OVR` : "bez znaczenia"}`} />)}
+          <Text style={[st.maly, { marginTop: 4 }]}>Razem w tym sezonie: około +{PL(w.przeniesienie.wkladOVR, 2)} OVR na Twojej pozycji — hala i plaża rozwijają te same umiejętności, z których korzystasz na boisku.</Text>
+        </Sekcja>
+      ) : null}
       <Sekcja tytul="Kariera dwutorowa" ikona="🔀" styl={styl}>
         <WierszDanych pierwszy etyk="Piłka 11-osobowa" wart={`${w.kariera11.mecze} meczów · ${w.kariera11.gole} goli`} />
         <WierszDanych etyk="Futsal" wart={`${h.futsal.mecze} meczów · ${h.futsal.gole} goli${w.glowna === "futsal" ? " · dyscyplina główna" : ""}`} />
