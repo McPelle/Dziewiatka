@@ -2990,21 +2990,21 @@ async function sekcja2114UmowaButow() {
 }
 
 async function sekcja2118Fundament4K() {
-  console.log("\n76. Łatka 2.1.18 — fundament 4K: profile jakości (słaby / średni / wysoki / ULTRA 4K, Auto z rozgrzewką), tekstury do 4096 px, budżet pamięci (iOS) — jeden stan urządzenia dla 4 karier");
+  console.log("\n76. Łatka 2.1.18 — fundament 4K: profile jakości (słaby / średni / wysoki / 4K, Auto z rozgrzewką), tekstury do 4096 px, budżet pamięci (iOS) — jeden stan urządzenia dla 4 karier");
   const { sprawdzenieJakosci4k } = await import("../jakosc4k/tester");
   for (const [w, t] of sprawdzenieJakosci4k()) ok(w, `4K: ${t}`);
   const prof = czytaj("src/ui/jakosc4k/profil.ts");
   ok(!/from "\.\.\/\.\.\/engine|tryb|kariera/i.test(prof.split("\n").filter((l) => l.startsWith("import")).join("\n")) && !/from "three"/.test(prof), "profil zależy tylko od urządzenia (bez trybu gry, bez three.js) — identyczny w menedżerze i zawodniku, symulowanym i granym");
   ok(/<UstawieniaProfilu /.test(czytaj("src/ui/Wiecej.tsx")) && /UstawieniaGrafiki/.test(czytaj("src/ui/zawodnik/SwiatZawodnika.tsx")), "wybór jakości (Auto / profile) w tej samej karcie Grafika w obu karierach (1:1)");
-  const uzycia: [string, RegExp][] = [["src/ui/three/Mecz3D.tsx", /dprSceny\(parametryAktywne\(\)/], ["src/ui/three/Stadion3DWidok.tsx", /dprSceny\(parametryAktywne\(\)/], ["src/ui/three/stadion3d.ts", /skala4k\(2048\)/],
-    ["src/ui/three/stroj3d.ts", /rozmiar4k\(2 \* \(duzy/], ["src/ui/three/herb3d.ts", /obrazHerbu3D\(cel, rozmiar4k\(512\)/], ["src/ui/three/sponsorzyStadionu3d.ts", /skala4k\(Math\.max\(w, h\)\)/],
-    ["src/ui/three/zasoby/murawa.ts", /anizotropia4k\(\)/], ["src/ui/zdjecie/scena3d.ts", /rozmiar4k\(we\.szer/]];
-  ok(uzycia.every(([f, r]) => r.test(czytaj(f))), "jeden potok 4K: mecz, stadion, murawa, stroje, herby 3D, banery, zdjęcie drużyny (rozmiar4k / anizotropia4k / dprSceny)");
+  const uzycia: [string, RegExp][] = [["src/ui/three/Mecz3D.tsx", /dprSceny\(parametryAktywne\(\)/], ["src/ui/three/Stadion3DWidok.tsx", /dprSceny\(parametryAktywne\(\)/], ["src/ui/three/stadion3d.ts", /zrodlo4k\(664 \/ 1024\)/],
+    ["src/ui/three/stroj3d.ts", /zrodlo4k\(\) \/ 2/], ["src/ui/three/herb3d.ts", /obrazHerbu3D\(cel, profilAktywny\(\)\.profil === "ultra" \? zrodlo4k\(\) : rozmiar4k\(512\)/], ["src/ui/three/sponsorzyStadionu3d.ts", /skala4k\(Math\.max\(w, h\)\)/],
+    ["src/ui/three/zasoby/murawa.ts", /anizotropia4k\(\)/], ["src/ui/zdjecie/scena3d.ts", /rozmiar4k\(we\.szer[\s\S]*zrodlo4k\(wy \/ sz\)/]];
+  ok(uzycia.every(([f, r]) => r.test(czytaj(f))), "jeden potok 4K: mecz, stadion, murawa, stroje, herby 3D, banery, zdjęcie drużyny (zrodlo4k / rozmiar4k / anizotropia4k / dprSceny)");
   ok(/zainstalujRozgrzewkeProfilu\(\)/.test(czytaj("src/ui/ds/autoJakosc.ts")) && /lekkaDomyslna\(jestIOS\(\)\)/.test(czytaj("src/ui/leniwe/grafika.ts")) && /lekkaDomyslna\(jestIOS\(\)\)/.test(czytaj("src/ui/three/Stadion3DWidok.tsx")), "Auto: rozgrzewka przy starcie gry, lekka grafika wg profilu (te same reguły w leniwych ekranach i w 3D)");
   const m3 = czytaj("src/ui/three/Mecz3D.tsx"), st3 = czytaj("src/ui/three/stadion3d.ts");
   ok(/samples: probkiMsaa\(parametryAktywne\(\)/.test(m3) && /cien4k\(Math\.min\(o\.cienMaks/.test(czytaj("src/ui/three/tv/oswietlenieTV.ts")) && /mapaCieni\(parametryAktywne\(\), lekka \? 1024 : 2048/.test(st3), "cienie i MSAA z profilu: mecz (kaskada cieni TV, próbki MSAA łańcucha efektów) i stadion");
   ok(/tlumProfilu\(parametryAktywne\(\), !!o\.lekka\)/.test(st3) && /LOD_3D = tl4k\.pelneDo/.test(st3) && /BUDZET_3D = tl4k\.budzet3d/.test(st3), "LOD tłumu z profilu (liczba sylwetek, promień i budżet kibiców 3D) — ten sam stadion w meczu i podglądzie");
-  ok(/Rp = u4k \? rozmiar4k\(3072\) \/ 2 : 256/.test(m3) && /pt\.tex\.dispose\(\)/.test(m3) && /rozmiar4k\(r0, 0\.5\)/.test(czytaj("src/ui/three/pilkaTekstura.ts")), "atlas strojów meczu (ULTRA 2×1536, rezerwacja w budżecie, zwolnienie po meczu) i tekstura piłki (do 2048×1024) przez potok 4K");
+  ok(/Rp = u4k \? zrodlo4k\(\) \/ 2 : 256/.test(m3) && /pt\.tex\.dispose\(\)/.test(m3) && /zrodlo4k\(0\.5\)/.test(czytaj("src/ui/three/pilkaTekstura.ts")), "atlas strojów meczu (4K 2×2048 = 4096, rezerwacja w budżecie, zwolnienie po meczu) i tekstura piłki (4096×2048) ze źródła 4K");
   ok(/0\.5 \* length\(fwidth\(pl\)\)/.test(czytaj("src/ui/three/zasoby/murawa.ts")), "murawa: dalekie linie ciągłe (wygładzanie ze śladu piksela, nie przerywane pod płaskim kątem)");
   ok(/basis_transcoder\.wasm/.test(czytaj("scripts/build-strona.mjs")) && /loadAsync\(z\.zapas\)/.test(czytaj("src/ui/jakosc4k/ktx2.ts")), "KTX2/Basis: transkoder w zasobach PWA (3d/basis, leniwie), zawsze z zapasowym obrazem");
 }
@@ -3047,7 +3047,7 @@ async function sekcja2118OpaskiKlubowe() {
   // 3D: jedno źródło bryły, oba ramiona, tekstury przez potok 4K, znak wodny w scenach
   const W = czytaj("src/ui/three/wyglad3d2110.ts");
   ok(/function opaskaNaRamie3D\(rig: Rig, o: OpaskaKapitana3D, zn: 1 \| -1/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[zn\]/.test(W) && /skorowany\(rig, "Koszulka", g, m, nazwa\)/.test(W), "bryła opaski na lewym albo prawym ramieniu, skórowana jak koszulka (porusza się z ramieniem 1:1)");
-  ok(/rozmiar4k\(OPW, OPH \/ OPW\)/.test(W) && /dostosujTeksture\(t, undefined, \{ nazwa: "opaska-kapitana"/.test(W) && /if \(o\.znak\) znakWodnyOpaski\(g, W4 >= 4096 \? \{ \.\.\.o\.znak, kolor: tonWTon\(o\.kolor, 0\.1\d\) \} : o\.znak\)/.test(W), "tekstura opaski przez potok 4K (ULTRA 4096×512, budżet pamięci) ze znakiem wodnym ton w ton (ULTRA — wyraźniejszy z bliska)");
+  ok(/zrodlo4k\(OPH \/ OPW\)/.test(W) && /dostosujTeksture\(t, undefined, \{ nazwa: "opaska-kapitana"/.test(W) && /if \(o\.znak\) znakWodnyOpaski\(g, W4 >= 4096 \? \{ \.\.\.o\.znak, kolor: tonWTon\(o\.kolor, 0\.1\d\) \} : o\.znak\)/.test(W), "tekstura opaski przez potok 4K (4K 4096×512, budżet pamięci) ze znakiem wodnym ton w ton (4K — wyraźniejszy z bliska)");
   ok(/uv\.push\(\(a \+ Math\.PI\) \/ \(2 \* Math\.PI\), v\)/.test(W) && /OP_C = \{ x: 0\.25 \* 2048, font: 2\d\d/.test(W) && /for \(const u of \[OP_C\.x \/ OPW\]\)/.test(W), "„C”: jedno, duże, na środku zewnętrznej strony ramienia (obwód bez lustra)");
   { const RK2 = await import("../../src/engine/generatorNaszywek/rekawy"); const o = RK2.opaskaNaRekaw({ kolor: "#1e3a8a", obwodka: "#c8102e", napis: "C", znak: {} }, "#c8102e");
     ok(o.kolor === "#1e3a8a" && !!o.krawedz && (o.kontrastKrawedzi ?? 0) >= 3, `klub granat/czerwień na czerwonym rękawie → ${o.kolor} z krawędzią ${o.obwodka} (nie żółć)`); }
@@ -3055,6 +3055,23 @@ async function sekcja2118OpaskiKlubowe() {
   ok(["src/ui/obraz3d/postac.ts", "src/ui/stroj360/scena360.ts"].every((f) => /drugaOpaska3D\(p\)\)/.test(czytaj(f)) && /opaskiDrugie3d: true/.test(czytaj(f))), "opaska żałobna / własna jako bryła 3D (portrety, 360°) — bez nadruku na rękawie");
   ok(/znak: kapitan\.znak/.test(czytaj("src/ui/naszywkiObraz.ts")) && /druzyna: k \? \{ id: klubId/.test(czytaj("src/engine/kompletMeczowy/index.ts")) && ["src/ui/three/CeremoniaMistrzostwa3D.tsx", "src/ui/three/Trofea3D.tsx"].every((f) => /opaskaKlubowa\(kit, \{ id: klub\.id/.test(czytaj(f))),
     "jedno źródło opaski (silnik → strój meczu → mecz, zdjęcie drużyny, 360°, karta, ceremonie) — identycznie w 4 karierach");
+}
+
+async function sekcja2118Zrodlo4K() {
+  console.log("\n83. Łatka 2.1.18 — źródło 4K wszystkich elementów (profil „4K”, niższe profile = zmniejszenie), cały strój 3D w 4K, opaska dopasowana pod pachą, inwentarz 4K");
+  const T = czytaj("src/ui/jakosc4k/tekstury3d.ts"), P = await import("../../src/ui/jakosc4k/profil"), I = await import("../../src/ui/jakosc4k/inwentarz");
+  ok(/export function zrodlo4k\(proporcja = 1\)/.test(T) && P.PARAMETRY.ultra.etykieta === "4K" && P.rozmiarTekstury(P.PARAMETRY.ultra, 4096) === 4096 && P.rozmiarTekstury(P.PARAMETRY.slaby, 4096) === 1024, "źródło 4096; profil nazywa się „4K”; słaby = zmniejszenie do 1024");
+  const sciezki: [string, RegExp, string][] = [
+    ["src/ui/three/Mecz3D.tsx", /Rp = u4k \? zrodlo4k\(\) \/ 2 : 256, Rr = u4k \? zrodlo4k\(0\.5\) \/ 2/, "mecz: atlas stroju 4096 i rękawy 4096×2048"],
+    ["src/ui/three/stroj3d.ts", /o\.teksturaR \?\? zrodlo4k\(\) \/ 2[\s\S]*o\.rekawyR \?\? zrodlo4k\(0\.5\) \/ 2/, "360°, kreator, portret, karta: ten sam atlas 4096"],
+    ["src/ui/three/wyglad3d2110.ts", /const W4 = zrodlo4k\(OPH \/ OPW\)/, "opaska 4096×512"], ["src/ui/three/pilkaTekstura.ts", /zrodlo4k\(0\.5\)/, "piłka 4096×2048"],
+    ["src/ui/three/stadion3d.ts", /zrodlo4k\(664 \/ 1024\) \/ 1024/, "murawa 4096"], ["src/ui/three/sponsorzyStadionu3d.ts", /ZRODLO_4K \/ Math\.max\(w, h\)/, "banery 4096"],
+    ["src/ui/three/herb3d.ts", /zrodlo4k\(\) : rozmiar4k\(512\)/, "herb 4096"], ["src/ui/zdjecie/scena3d.ts", /zrodlo4k\(wy \/ sz\)/, "zdjęcie drużyny 4096"]];
+  for (const [f, re, t] of sciezki) ok(re.test(czytaj(f)), `źródło 4K — ${t} (identycznie w 4 karierach: jedna ścieżka kodu)`);
+  const { n, m } = I.licznik4K(); ok(n >= 9 && n <= m && I.INWENTARZ_4K.every((e) => e.status !== "4K" || !!e.kontrola), `inwentarz 4K: ${n}/${m} elementów ze źródłem 4K (każdy z kontrolą w kodzie)`);
+  const W = czytaj("src/ui/three/wyglad3d2110.ts");
+  ok(/const wagiK: \[number, number\]\[\]\[\] = \[\]/.test(W) && /const pacha = \(a: number\)/.test(W) && /w = d < 0\.87 \? 0/.test(W), "opaska: wagi kości po obwodzie (za koszulką 1:1), pod pachą dociśnięta, bez obwiedni tułowia");
+  ok(/Elementy ze źródłem 4K: \d+\/\d+/.test(czytaj("src/ui/jakosc4k/INWENTARZ_4K.md")) && /KROK 0 — wymogi strojów/.test(czytaj("src/ui/jakosc4k/README.md")), "INWENTARZ_4K.md i README (KROK 0: numery, nazwiska, wymiary wg PZPN/UEFA)");
 }
 
 async function main() {
@@ -3065,7 +3082,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [76, sekcja2118Fundament4K], [79, sekcja2118OpaskiKlubowe]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [76, sekcja2118Fundament4K], [79, sekcja2118OpaskiKlubowe], [83, sekcja2118Zrodlo4K]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

@@ -25,7 +25,7 @@ podpinają do niego następne sceny i zasoby.
 
 ### 1. Profile (`profil.ts`, bez three.js)
 
-| | Słaby | Średni | Wysoki | ULTRA 4K |
+| | Słaby | Średni | Wysoki | 4K |
 |---|---|---|---|---|
 | DPR (sufit) | 1,5 | 2 | 2 | natywny (3×), limit 8,3 Mpx |
 | Maks. tekstura | 1024 | 2048 | 2048 | 4096 |
@@ -39,28 +39,28 @@ podpinają do niego następne sceny i zasoby.
 
 * **Wykrywanie** (`wykryjProfil`, czyste): renderer GPU (programowy → słaby; mapy znanych GPU Adreno/Mali/Immortalis/Xclipse,
   NVIDIA/Radeon/Apple M), `deviceMemory`, rdzenie, test CPU, DPR i ekran, iOS + WebGPU/iOS 26 (klasa iPhone 16/17 Pro Max:
-  440×956 pt, DPR 3 → ULTRA), `MAX_TEXTURE_SIZE` (< 4096 → bez ULTRA, < 2048 → słaby). Starsze iPhone'y zostają na lekkiej
+  440×956 pt, DPR 3 → 4K), `MAX_TEXTURE_SIZE` (< 4096 → bez 4K, < 2048 → słaby). Starsze iPhone'y zostają na lekkiej
   grafice (jak dotąd), Androidy średnie na pełnej (jak dotąd).
 * **Rozgrzewka** (`krokRozgrzewki` + `rozgrzewka.ts`): przy każdej nowej scenie 3D na ekranie 5 s pomiaru, potem 3 s co 20 s.
   Mediana > 125% czasu celu → profil niżej; < 55% przez ≥ 30 s → wyżej, najwyżej do wykrytego sufitu. Wynik w
   `dz_profil_korekta`, tylko w „Auto”. Bieżący mecz dalej ma swoją auto-jakość w locie (Mecz3D) — profil wyznacza jej sufit.
-* **Ustawienia**: Więcej → Ustawienia → Grafika → „Jakość obrazu 3D”: Auto / Słaby / Średni / Wysoki / ULTRA 4K
+* **Ustawienia**: Więcej → Ustawienia → Grafika → „Jakość obrazu 3D”: Auto / Słaby / Średni / Wysoki / 4K
   (`UstawieniaProfilu.tsx`, `dz_profil`). Ręczny wybór ustawia też `dz_lekka` (słaby = lekka), Auto oddaje decyzję.
   Ta sama karta w karierze zawodnika (SwiatZawodnika → Grafika) — **identycznie w 4 karierach**: profil zależy tylko od urządzenia.
-* `lekkaDomyslna(ios)`: przy pustym `dz_lekka` iPhone jest lekki, chyba że profil Auto to wysoki/ULTRA (Pro Max).
+* `lekkaDomyslna(ios)`: przy pustym `dz_lekka` iPhone jest lekki, chyba że profil Auto to wysoki/4K (Pro Max).
 * `dprSceny(p, dpr, w, h, sufitSceny)`: niższe profile mogą tylko obniżyć sufit sceny (dzisiejsza ostrość bez regresji),
-  ULTRA podnosi do natywnego DPR w limicie pikseli 4K.
+  4K podnosi do natywnego DPR w limicie pikseli 4K.
 
 ### 2. Potok tekstur (`tekstury3d.ts`, three.js)
 
-* `rozmiar4k(bazowy, proporcja)` — bazowy = dzisiejsza pełna jakość; ULTRA ×2 (maks. 4096), średni/wysoki bez zmian
+* `rozmiar4k(bazowy, proporcja)` — bazowy = dzisiejsza pełna jakość; 4K ×2 (maks. 4096), średni/wysoki bez zmian
   (maks. 2048), słaby maks. 1024; zawsze ≤ `MAX_TEXTURE_SIZE` i zmniejszane (połowa boku), gdy nie mieści się w budżecie.
 * `skala4k(bazowy)` — mnożnik dla kodu rysującego w stałych współrzędnych (`S` w murawie, `w/h` banerów).
 * `teksturaProceduralna(nazwa, w, h, rysuj)` — nowa tekstura: płótno w rozmiarze profilu, kontekst przeskalowany, mipmapy
   (LinearMipmapLinear), anizotropia, rejestracja w budżecie.
 * `dostosujTeksture(tex, renderer)` / `anizotropia4k()` — anizotropia z profilu ograniczona przez GPU.
 * Podpięte w 2.1.18: mecz (DPR), podgląd stadionu (DPR), murawa PBR (anizotropia, licznik), płótno murawy, banery sponsorów,
-  atlas strojów (2×2048 na ULTRA, klucz pamięci obrazów z sufiksem „u”), herb 3D (512→1024, normalne 256→512), tło zdjęcia
+  atlas strojów (2×2048 na 4K, klucz pamięci obrazów z sufiksem „u”), herb 3D (512→1024, normalne 256→512), tło zdjęcia
   drużyny (do 4096).
 
 ### 3. Tekstury plikowe KTX2 / Basis (`ktx2.ts`)
@@ -76,7 +76,7 @@ podpinają do niego następne sceny i zasoby.
 * `BudzetTekstur`: szacunek bajtów (RGBA 4 B/px + ⅓ mipmapy; ASTC/BC7 1 B/px, ETC1/BC1 0,5 B/px), wpisy wg sceny, szczyt,
   liczba przekroczeń. Tekstura z potoku wyrejestrowuje się sama przy `dispose()`.
 * `zwolnijTeksturySceny(scena, nazwa)` — przy zmianie sceny (tekstury `userData.wspolna` zostają, np. mapy murawy).
-* iOS: niższy sufit budżetu (ULTRA 512 MB) — Safari zamyka kartę po przekroczeniu pamięci WebContent; nowe tekstury
+* iOS: niższy sufit budżetu (4K 512 MB) — Safari zamyka kartę po przekroczeniu pamięci WebContent; nowe tekstury
   zmniejszają się zamiast przekroczyć limit.
 * Diagnostyka: `window.__dz4k.stan(renderer?)` (profil, parametry, budżet, `renderer.info.memory`), `window.__dzRozgrzewka`.
 
@@ -88,15 +88,15 @@ podpinają do niego następne sceny i zasoby.
 
 ## Krok 2 (2.1.18, ciąg dalszy)
 
-* **Cienie** (`mapaCieni`): ULTRA — mapa ×2 (do 4096, w limicie GPU) w kaskadzie cieni meczu (`tv/oswietlenieTV.ts`, także
+* **Cienie** (`mapaCieni`): 4K — mapa ×2 (do 4096, w limicie GPU) w kaskadzie cieni meczu (`tv/oswietlenieTV.ts`, także
   gdy auto-jakość meczu schodzi) i w słońcu stadionu (`stadion3d.ts`); średni przycina do 1024; wysoki/słaby jak dotąd.
-* **MSAA** (`probkiMsaa`): łańcuch efektów meczu 4 próbki jak dotąd; ULTRA przy natywnym 3× — 2 (gęstość pikseli wygładza,
-  oszczędność przepustowości dla 60 kl./s). Podgląd stadionu na ULTRA zawsze z antyaliasingiem.
+* **MSAA** (`probkiMsaa`): łańcuch efektów meczu 4 próbki jak dotąd; 4K przy natywnym 3× — 2 (gęstość pikseli wygładza,
+  oszczędność przepustowości dla 60 kl./s). Podgląd stadionu na 4K zawsze z antyaliasingiem.
 * **Tłum** (`tlumProfilu`, `stadion3d.ts`): lekka 9000 sylwetek bez kibiców 3D, średni/wysoki 22 000 + kibice 3D do 40 m
-  (700 na klatkę), ULTRA 32 000 + kibice 3D do 60 m (1400 na klatkę). `duchTrybuny` to podgląd projektowanej trybuny
+  (700 na klatkę), 4K 32 000 + kibice 3D do 60 m (1400 na klatkę). `duchTrybuny` to podgląd projektowanej trybuny
   (bryła + obrys), nie tłum — nie ma LOD do sterowania.
-* **Atlas strojów meczu** (Mecz3D): ULTRA 2×1536 (rękawy 2×1024), rezerwacja w budżecie od razu (kolejne atlasy mniejsze, gdy
-  brak miejsca), zwolnienie wszystkich atlasów po meczu; inne profile jak dotąd. **Piłka**: do 2048×1024 na ULTRA.
+* **Atlas strojów meczu** (Mecz3D): 4K 2×1536 (rękawy 2×1024), rezerwacja w budżecie od razu (kolejne atlasy mniejsze, gdy
+  brak miejsca), zwolnienie wszystkich atlasów po meczu; inne profile jak dotąd. **Piłka**: do 2048×1024 na 4K.
 * **Linie murawy**: dalekie linie były przerywane pod płaskim kątem — `fwidth(dL)` zanika, gdy czwórka pikseli leży po obu
   stronach środka linii (załamanie `abs()` w SDF). Szerokość wygładzenia teraz także ze śladu piksela (`fwidth(pl)`), linia
   węższa niż piksel poszerzona do ~1,5 px z jasnością wg pokrycia. Poprawka dla wszystkich profili.
@@ -121,17 +121,54 @@ Niczego nie dopisano bez źródła: brakujący regulamin strojów Ekstraklasy zo
 * `edycje.opaskaKapitana(r, { druzyna })` — kolejność: UEFA → reprezentacja → 11.11 → Ekstraklasa → klubowa. Jedno źródło dla meczu, zdjęcia drużyny, 360°, karty, ceremonii i trofeów (4 kariery identycznie).
 * Bryła 3D (`three/wyglad3d2110.ts`): `opaskaNaRamie3D(rig, opaska, ±1)` — pierścień z osi ramienia dociśnięty do rękawa, skórowany jak koszulka (porusza się z ramieniem 1:1); kapitańska na lewym, żałobna / własna z kreatora jako druga bryła (u kapitana na prawym) — portret i 360°.
 * Kolor przy rękawie w tych samych barwach (`opaskaNaRekaw`, opaska klubowa): najpierw druga barwa klubu; gdy żadna nie odcina się od rękawu (kontrast < 3:1) — barwa klubu z **cienką białą/czarną krawędzią** (2,5 mm przy brzegach), nie żółć. Opaska w barwach drużyny: ≥ 97% w każdej grupie.
-* „C”: jedno, duże (212 px na 256 px wysokości taśmy, w proporcjach haftu), na środku ZEWNĘTRZNEJ strony ramienia — do kamery TV; obwód mapowany bez lustra (u 0,25 zewnątrz, 0,5 przód, rzep od tyłu-wewnątrz, szew z tyłu). Znak wodny na ULTRA wyraźniejszy (±17% zamiast ±10%), nadal ton w ton.
+* „C”: jedno, duże (212 px na 256 px wysokości taśmy, w proporcjach haftu), na środku ZEWNĘTRZNEJ strony ramienia — do kamery TV; obwód mapowany bez lustra (u 0,25 zewnątrz, 0,5 przód, rzep od tyłu-wewnątrz, szew z tyłu). Znak wodny na 4K wyraźniejszy (±17% zamiast ±10%), nadal ton w ton.
 * Mecz 3D: opaska żałobna drużyny — czarna bryła 3D na każdym zawodniku (u kapitana na prawym ramieniu), nadruk żałoby na rękawie wyłączony; przy przekazaniu opaski kapitańskiej żałobna przechodzi na drugie ramię.
 * Zrzuty na prawdziwym modelu zawodnika (ten sam kod co Mecz3D): `scratchpad/zrzuty_4k/opaska_postac_*.jpg`.
-* Tekstura: `rozmiar4k(2048)` → ULTRA 4096×512, słaby 1024×128, rejestrowana w budżecie (`opaska-kapitana`, `opaska-wypuklosci`), pamięć podręczna 8 opasek.
+* Tekstura: `rozmiar4k(2048)` → 4K 4096×512, słaby 1024×128, rejestrowana w budżecie (`opaska-kapitana`, `opaska-wypuklosci`), pamięć podręczna 8 opasek.
 * Test: `parytet-trybow --tylko 79` — 100% drużyn w każdej grupie (seniorzy centralni i ZPN, rezerwy, juniorzy U-15/17/19, kluby UEFA, reprezentacje każdej kategorii), kontrast do rękawa ≥ 3:1, znak wodny, regulaminy.
+
+## Źródło 4K i cały strój (2.1.18, wymóg gracza 22.12)
+
+**Wszystko w 4K, od A do Z.** Najwyższy profil nazywa się „4K” (nie „ULTRA”). Każdy element ma źródło 4096 px:
+`zrodlo4k(proporcja)` = `rozmiar4k(ZRODLO_4K)` → profil 4K 4096, wysoki/średni 2048, słaby 1024 (tylko automatyczne
+zmniejszenie, także limitem GPU i wolnym budżetem pamięci). Pełna lista elementów, ich źródło dziś, status i łatka:
+**`INWENTARZ_4K.md`** (dane `inwentarz.ts`; tester: „elementy ze źródłem 4K: N/M”, liczba rośnie z każdą łatką).
+
+| Element | Źródło na profilu 4K |
+|---|---|
+| Strój meczowy (koszulka, spodenki, numery i nazwiska, herb, sponsorzy) — atlas | 4096×4096 |
+| Rękawy (naszywki, sponsor rękawa) | 4096×2048 |
+| Strój na postaci (360°, kreator, portret, karta) | 4096×4096 / 4096×2048 |
+| Opaska kapitana / klubowa / żałobna + wypukłości | 4096×512 |
+| Piłka | 4096×2048 |
+| Murawa | 4096×2656 |
+| Banery sponsorów, telebim | dłuższy bok 4096 |
+| Herb 3D (kalka) | 4096 (normalne 2048) |
+| Zdjęcie drużyny | 4096 |
+
+### KROK 0 — wymogi strojów (numery, nazwiska, wymiary; źródła z `engine/generatorNaszywek/zrodla.ts`)
+
+| Wymóg | Źródło (klucz) | W grze 3D |
+|---|---|---|
+| Numery 1–99; nazwisko NAD numerem, litery 5,5–7,5 cm; herb na lewej piersi ≤ 50 cm²; reklama przód ≤ 350 cm², rękaw ≤ 64 cm², spodenki ≤ 200 cm²; naszywka ligi na prawym rękawie ≤ 81 cm² | Podręcznik marketingowy PZPN 1.–3. Liga 2025/26 (`pmBetclic2526`) | atlas stroju (nadruki z `wzorStroju` — dane i rozmieszczenie bez zmian), rysowany w 4096 |
+| Stałe numery 1–99 w Ekstraklasie; szczegóły stroju w regulaminie strojów Ekstraklasy S.A. (niepublikowany) | `regEkstra2627` | jw. |
+| Dwa komplety, stałe numery w 1. Lidze | `reg123_2627` | jw. |
+| Ligi ZPN: ponumerowane koszulki, bramkarz w innym kolorze, kolizja barw — bez przepisów o reklamach | `ix140` | jw. |
+| UEFA: numer na przodzie spodenek 10–15 cm; nazwisko jednym kolorem, alfabet łaciński, litery ≤ 7,5 cm | UEFA Equipment Regulations 2026 art. 10–11 (`uefaArt10_11`) | jw. |
+
+Dane strojów (`strojeDane`) i rozmieszczenie nadruków należą do innych agentów — ta łatka zmienia wyłącznie rozdzielczość
+i wygląd 3D. Do zrobienia wg inwentarza (2.1.19+): tkanina (kafel splotu 1024), fałdy w ruchu 4096, getry/skarpety, buty,
+rękawice, kołnierze, bielizna, maska zabrudzeń.
+
+### Opaska — dopasowanie (2.1.18)
+* Wagi kości opaski po obwodzie (z powłoki rękawa, wygładzone) — taśma idzie za koszulką 1:1 przy każdym ruchu ramienia.
+* Od strony pachy bez obwiedni koszulki tułowia, taśma dociśnięta do 3 mm — nie staje „płetwą” na piersi przy opuszczonej ręce.
 
 ## Dalej (kolejne kroki 4K)
 
 1. Mapy murawy 4096 jako KTX2: brak w środowisku narzędzi `toktx`/`basisu` — plan: `scripts/generatory/murawa.py` generuje
    4096² (albedo/normalne trawy i gleby), `basisu -uastc -uastc_rdo_l 1 -mipmap` (normalne: `-normal_map`) → ~4 pliki po
    ~3–6 MB w `public3d/tekstury/` (poza paczką startową i sw.js), zapas: obecne mapy z `murawaDane`. Wczytanie przez
-   `ladujTeksture({ ktx2, zapas })` tylko na profilu wysoki/ULTRA; pamięć GPU ~4×21 MB (UASTC→ASTC) zamiast ~4×85 MB.
-2. Pomiar na prawdziwym iPhonie 17 Pro Max (Safari 26): fps meczu na ULTRA i szczyt pamięci (`__dz4k.stan()`).
+   `ladujTeksture({ ktx2, zapas })` tylko na profilu wysoki/4K; pamięć GPU ~4×21 MB (UASTC→ASTC) zamiast ~4×85 MB.
+2. Pomiar na prawdziwym iPhonie 17 Pro Max (Safari 26): fps meczu na 4K i szczyt pamięci (`__dz4k.stan()`).
 3. Pozostałe sceny 3D (szatnia, konferencje, ośrodek, biuro) — DPR i mapy cieni przez `dprSceny` / `mapaCieni`.
