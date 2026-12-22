@@ -171,6 +171,46 @@ export function tydzienTymczasowych(s: StanGry) {
       if (tekst && widac && !koniecSezonu) wiad(s, tekst + (t.kary ? ` Kary związku za brak uprawnień: ${t.kary.toLocaleString("pl")} zł.` : ""));
     }
   }
+  kontrolaLicencjiAI(s); // 2.1.22: pierwsi trenerzy klubów AI bez wymaganej licencji (dane startowe, awans)
+}
+
+/** 2.1.22 (sesja 2): ta sama reguła licencyjna dla pierwszych trenerów WSZYSTKICH klubów AI, co dla gracza i trenera
+ *  tymczasowego — także dla trenerów z danych startowych (dane osób bez zmian: reguła działa w grze) i po awansie.
+ *  • Ekstraklasa i 1. Liga (Podręcznik licencyjny PZPN, P.21 ust. 2): najwyżej 30 dni z trenerem bez UEFA Pro — potem klub
+ *    zatrudnia trenera z licencją (obsadzWakat: rynek trenerów, licencja ≥ wymogu);
+ *  • niższe ligi: licencja o stopień niższa — zgoda warunkowa wydziału gier do końca rundy (jak `zgodaDla`), potem następca;
+ *    więcej niż o stopień — kara za mecz i następca przed kolejnym meczem. Ten sam taryfikator co dla tymczasowych (KARA_MECZ).
+ *  Wołane co kolejkę z tydzienTymczasowych (oba tryby kariery — jeden silnik). Zwraca teksty zmian. */
+export function kontrolaLicencjiAI(s: StanGry): string[] {
+  const K = stanKaruzeli(s); const B = (K.brakLicAI ??= {}); const out: string[] = [];
+  const moj = s.kluby[s.mojKlub];
+  for (const liga of s.ligi) for (const id of liga.kluby) {
+    const k = s.kluby[id];
+    if (!k || id === s.mojKlub || K.tymczasowi[id] || !k.trenerLicencja || k.wlasny) { delete B[id]; continue; }
+    const wym = wymaganaLicencja(k.poziom, liga.nazwa, s.sciezka);
+    if (RANGA_LIC[k.trenerLicencja] >= RANGA_LIC[wym]) { delete B[id]; continue; }
+    const z = zgodaDla(k.poziom, k.trenerLicencja, wym);
+    let r = B[id];
+    if (!r || r.wym !== wym) r = B[id] = { sezon: s.sezon, odKolejki: s.kolejka, wym, zgoda: z };
+    const n = ileKolejekLigi(s, k);
+    const poTerminie = z === "60dni" ? s.kolejka - r.odKolejki >= kolejkiZDni(TYMCZASOWY_TRENER_DNI)
+      : z === "warunkowa" ? r.sezon !== s.sezon || (r.odKolejki < n / 2 ? s.kolejka >= Math.ceil(n / 2) : s.kolejka >= n)
+      : s.kolejka > r.odKolejki || r.sezon !== s.sezon;
+    if (z === "brak" && s.kolejka > r.odKolejki) { const kara = KARA_MECZ[Math.min(8, k.poziom - 1)]; k.kasa -= kara; r.kary = (r.kary ?? 0) + kara; }
+    if (!poTerminie) continue;
+    const stary = `${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}`.trim() || "trener";
+    const ma = k.trenerLicencja;
+    uwolnijTrenera(s, k); obsadzWakat(s, k);
+    const nowy = `${k.trenerImie ?? ""} ${k.trenerNazwisko ?? ""}`.trim();
+    notujZmianeTrenera(s, k, stary, nowy, "zarzad");
+    K.zmiany.push({ klubId: k.id, sezon: s.sezon, kolejka: s.kolejka, kto: nowy, powod: "nastepca" });
+    if (K.zmiany.length > 400) K.zmiany.splice(0, K.zmiany.length - 400);
+    delete B[id];
+    const t = `⚖️ ${k.nazwa}: ${stary} (UEFA ${ma}) nie spełnia wymogu UEFA ${wym === "PRO" ? "Pro" : wym} dla ${liga.nazwa} — ${z === "60dni" ? `po ${TYMCZASOWY_TRENER_DNI} dniach` : z === "warunkowa" ? "po zgodzie warunkowej do końca rundy" : "związek nie dopuszcza takiej różnicy"} nowym trenerem zostaje ${nowy} (UEFA ${k.trenerLicencja === "PRO" ? "Pro" : k.trenerLicencja ?? "—"}).${r.kary ? ` Kary: ${r.kary.toLocaleString("pl")} zł.` : ""}`;
+    out.push(t);
+    if (moj && (k.poziom === moj.poziom || k.poziom <= 2)) wiad(s, t);
+  }
+  return out;
 }
 
 /** Klub gracza zostaje bez trenera (gracz odchodzi): tymczasowy albo od razu następca. Zwraca tekst albo null. */

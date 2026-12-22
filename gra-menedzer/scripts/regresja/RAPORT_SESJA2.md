@@ -371,3 +371,15 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
   bez zmian), `meczNaZywo.ts` — 1 blok, `lista2Reszta/naZywo.ts` — 2 stałe z modułu. Wzorem jest symulacja (kalibrowana);
   przepis: 2 × 45 min (IFAB, Przepis 7). `KALIBRACJA.urazy.naZywoNaMinute` — już nieużywane (zostawione, plik kalibracji).
 * **Parytet:** 139 (+135 zaktualizowana; 10, 17–21, 129 zielone).
+
+## (2) Licencje pierwszych trenerów klubów AI
+
+* **Co:** `karuzelaTrenerska/tymczasowi.ts: kontrolaLicencjiAI` (co kolejkę, z `tydzienTymczasowych` ← `trenerzyWTrakcie` ←
+  `zagrajKolejke`; obie kariery) — ta sama reguła co dla gracza i trenerów tymczasowych: Ekstraklasa i 1. Liga — 30 dni
+  (P.21 ust. 2), niżej — licencja o stopień niższa do końca rundy (zgoda warunkowa), większa różnica — kara za mecz
+  (taryfikator KARA_MECZ) i następca przed kolejnym meczem. Następca z rynku (`obsadzWakat`, licencja ≥ wymogu). Dane startowe
+  (prawdziwe osoby) bez zmian — reguła działa w grze. Stan: `StanKaruzeli.brakLicAI`.
+* **Pomiar:** 3 ścieżki × sezon: na starcie 1 klub poniżej wymogu (Odra Opole, UEFA A w 1. Lidze) → po 4 kolejkach (30 dni)
+  trener z UEFA Pro; po sezonie 0 poniżej wymogu; bez powtórnych wymian.
+* **Źródła (KROK 0):** Podręcznik licencyjny PZPN dla I ligi, P.08 i P.21 (już w `uprawnieniaTrenera.ts`); zgoda warunkowa —
+  istniejąca `zgodaDla` (opis w nagłówku tymczasowi.ts). **Parytet:** 230; 16–19, 22, 137 zielone.

@@ -88,6 +88,8 @@ export interface StanKaruzeli {
   zapowiedz?: { sezon: number; klub: string };
   /** pamięć ostatnio użytych wariantów tekstów (bez powtórek) */
   pamiec: string[];
+  /** 2.1.22: pierwszy trener klubu AI bez wymaganej licencji (dane startowe, awans) — od kiedy, wymóg, zgoda, kary */
+  brakLicAI?: Record<string, { sezon: number; odKolejki: number; wym: "C" | "B" | "A" | "PRO"; zgoda: ZgodaLicencyjna; kary?: number }>;
   /** świeżość po przerwie — bonus na start nowej pracy (jednorazowy) */
   bonusStartu?: number;
 }
