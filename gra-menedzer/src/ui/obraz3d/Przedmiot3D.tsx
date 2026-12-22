@@ -60,6 +60,7 @@ export const PROG_HERBU_3D = 40;
 export function Herb3D({ uri, kolor, rozmiar, children }: { uri: string; kolor?: string; rozmiar: number; children: ReactNode }) {
   const px = pxPrzedmiotu(rozmiar);
   const obraz = useObrazPrzedmiotu({ rodzaj: "herb", uri, kolor, szer: px, wys: px });
-  if (!obraz) return <>{children}</>;
-  return <Image source={{ uri: obraz }} style={{ width: "100%", height: "100%" }} resizeMode="contain" accessibilityIgnoresInvertColors />;
+  const [zly, setZly] = useState<string | null>(null); // 2.1.17: obraz odznaki się nie wczytał (zwolniony blob:) → herb 2D, nie puste pole
+  if (!obraz || zly === obraz) return <>{children}</>;
+  return <Image source={{ uri: obraz }} style={{ width: "100%", height: "100%" }} resizeMode="contain" accessibilityIgnoresInvertColors onError={() => setZly(obraz)} />;
 }

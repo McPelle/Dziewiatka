@@ -7,13 +7,13 @@
 import { Platform } from "react-native";
 import type * as Przedmiot from "./przedmiot";
 import { KolejkaBezczynnosci, dprObrazu, haszKlucza } from "./kolejka";
-import { PamiecObrazow } from "./pamiec";
+import { PamiecObrazow, obrazWidoczny } from "./pamiec";
 import type { OpcjePrzedmiotu } from "./typyPrzedmiotu";
 import { zarejestrujDiag } from "./diag";
 import { webglDostepny } from "../leniwe/stroj3d";
 export type { OpcjePrzedmiotu } from "./typyPrzedmiotu";
 
-export const WERSJA_OBRAZU_PRZEDMIOTU = 1;
+export const WERSJA_OBRAZU_PRZEDMIOTU = 2; // 2.1.17: nowy klucz — puste klatki zapisane przez wersję 1 nie wracają z pamięci
 const pamiec = new PamiecObrazow("przedmioty", { ramKB: 6 * 1024, idbWpisy: 400 });
 const kolejka = new KolejkaBezczynnosci();
 let modul: Promise<typeof Przedmiot> | null = null;
@@ -45,9 +45,9 @@ export function obrazPrzedmiotu(o: OpcjePrzedmiotu, opc: { pilne?: boolean } = {
   const k = kluczPrzedmiotu(o);
   const w = wToku.get(k); if (w) return w;
   const pr = (async () => {
-    const z = await pamiec.czytaj(k); if (z) return z;
+    const z = await pamiec.czytaj(k); if (z && (await obrazWidoczny(z))) return z; // pusta klatka z pamięci → render od nowa
     return kolejka.dodaj(async () => {
-      const z2 = await pamiec.czytaj(k); if (z2) return z2;
+      const z2 = await pamiec.czytaj(k); if (z2 && (await obrazWidoczny(z2))) return z2;
       const m = await zaladuj();
       const wynik = await m.renderujPrzedmiot(o);
       if (!wynik) { porazki++; return null; }

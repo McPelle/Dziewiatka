@@ -286,7 +286,8 @@ export function herbDlaNazwy(s: Pick<StanGry, "kluby"> | undefined, nazwa: strin
   const m = n.match(KRAJ_NAWIAS);
   if (m) {
     const w = m[1].trim(), przed = n.slice(0, m.index).trim();
-    if (narodowoscKraju(w)) { n = przed; kraj = w; }                                     // „Real Madryt (Hiszpania)”
+    if (/^k\.\s/.test(w)) { /* „LKS Rudnik (k. Myślenic)” — „k.” (koło) to część nazwy klubu, nie opis: pełna nazwa */ }
+    else if (narodowoscKraju(w)) { n = przed; kraj = w; }                                     // „Real Madryt (Hiszpania)”
     else if (/^\p{Ll}/u.test(w) || /ekstraklasa|\bME\b|^u-?\d/i.test(w) || !przed) { n = przed || w; opisWNawiasie = true; } // opis małą literą (asystent, tymczasowo…) / drużyna
     else { n = `${przed} ${w}`; zapas = przed; }                                                             // „HNK Hajduk (Split)” → „HNK Hajduk Split”
   }
