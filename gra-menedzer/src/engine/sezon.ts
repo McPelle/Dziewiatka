@@ -23,6 +23,7 @@ import { tydzienListy2, tydzienListy2b, tydzienListy2c, tydzienListy2d, tydzienL
 import { sezonoweNieobecnosci, tydzienRealiow, tydzienRealiow2, tydzienRealiow3, tydzienRealiow4 } from "./realia";
 import { aktualizujExtranet, dataGry, nrDnia, poOstatnimMeczuJesieni } from "./extranet";
 import { oknoWDniu } from "./generatorRynku/okna";
+import { zakazRejestracji } from "./nadzorFinansowy";
 import { sezonKontraktow } from "./kontrakty";
 import { kadraTygodniaAI, oknoKlubu, oknoKtoregokolwiek, pozyskanyWTymSezonie, przelomKadrAI } from "./aktualizacjaSwiata"; // #78 żywy świat: okna wg szczebla klubu, kadry AI na przełomie sezonów
 import { popytKupca, wycenaTransferowa } from "./rynekTransferowy/wycena";
@@ -3501,7 +3502,7 @@ export function rynekAI(s: StanGry, skala = 1) {
   const juniorSet = new Set(s.kluby[s.mojKlub].juniorzy ?? []);
   const ile = Math.max(1, Math.round(losInt(6, 16) * skala));
   for (let t = 0; t < ile; t++) {
-    const kupcy = kluby.filter((k) => oknoKlubu(s, k) && k.zawodnicy.length < przepisyKadry(s, k.poziom).celAI && wolneMiejsca(s, k) > 1 && k.kasa > progZakupuAI(k.poziom)); // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)
+    const kupcy = kluby.filter((k) => oknoKlubu(s, k) && k.zawodnicy.length < przepisyKadry(s, k.poziom).celAI && wolneMiejsca(s, k) > 1 && k.kasa > progZakupuAI(k.poziom) && !zakazRejestracji(s, k.id)); // 2.1.18: zakaz rejestracji za długi (nadzorFinansowy) // rynekTransferowy: próg wg szczebla (klasa B nie ma 60 tys.)
     const buyer = kupcy[losInt(0, Math.max(0, kupcy.length - 1))];
     if (!buyer) continue;
     const sprz = kluby.filter((k) => k.id !== buyer.id && k.zawodnicy.length > 16);

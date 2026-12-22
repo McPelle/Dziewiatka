@@ -3017,6 +3017,67 @@ async function sekcja71StrojeUltra() {
   ok(/bramkarzMeczuZ\(listaR/.test(KM) && !/kompletyBramkarzy\(m\.kat\)/.test(KM), "mecz kadry: bramkarz rywala w swoich kompletach bramkarskich (nie w zapasowym komplecie Polski), kontrast z obiema drużynami");
 }
 
+async function sekcja85NadzorFinansowy() {
+  console.log("\n85. 2.1.18 — P24 zakaz rejestracji za długi (RSTP FIFA 12bis/24), P83 nadzór finansowy licencji (PLE 12.19–12.20), P82 restrukturyzacja/upadłość — gracz = AI");
+  const NF = await import("../../src/engine/nadzorFinansowy");
+  const KL = await import("../../src/engine/kadryLimity/zgloszenie");
+  const DZ = 86_400_000;
+  const { rozpocznijKariere: rozpocznij } = await import("../../src/engine/sezon");
+  const baza = swiatMenedzera();
+  const klub = Object.values(baza.kluby).find((k) => k.poziom === 4 && !k.rezerwaDla && !k.pozaPiramida && k.id !== baza.mojKlub)!;
+  const inny = Object.values(baza.kluby).find((k) => k.poziom === 2 && !k.rezerwaDla && !k.pozaPiramida)!;
+  const obcy = Object.values(baza.zawodnicy).find((z) => z.klubId && z.klubId !== klub.id && s0(z.klubId))!;
+  function s0(id: string) { const k = baza.kluby[id]; return !!k && !k.rezerwaDla && !k.pozaPiramida; }
+  // ten sam klub raz jako klub gracza, raz jako klub AI — identyczny przebieg postępowania
+  const przebieg = (jakoGracz: boolean, splata?: number) => {
+    const s = JSON.parse(JSON.stringify(baza)) as StanGry; (s as { nadzorFin?: unknown }).nadzorFin = undefined;
+    rozpocznij(s, jakoGracz ? klub.id : inny.id);
+    const k = s.kluby[klub.id]; k.kasa = -5_000_000; k.karaPunktowa = 0;
+    const log: string[] = []; const t0 = new Date(2026, 7, 3).getTime();
+    for (let i = 0; i < 90; i++) {
+      const dzis = t0 + i * 7 * DZ;
+      if (splata != null && i === splata) k.kasa = 10_000;
+      NF.krokKlubu(s, k, dzis);
+      const st = NF.stanNF(s).kluby[k.id] ?? {};
+      log.push(`${i}:${st.wezwanie ? "W" : ""}${st.decyzja ? "D" : ""}${st.zakaz?.trwa ? "Z" : ""}${st.zakazLic != null ? "L" : ""}${st.upad?.etap ?? ""}${k.karaPunktowa ?? 0}`);
+      if (i === 16) { (s as { _b?: string | null })._b = KL.blokadaZgloszenia(s, k.id, s.zawodnicy[obcy.id]); (s as { _w?: string | null })._w = KL.blokadaZgloszenia(s, k.id, s.zawodnicy[k.zawodnicy[0]]); }
+    }
+    return { log: log.join(" "), s, k };
+  };
+  const g = przebieg(true), a = przebieg(false);
+  ok(g.log === a.log, "ten sam przebieg zaległości → wezwania → decyzji → zakazu → restrukturyzacji dla klubu gracza i klubu AI");
+  const etapy = a.log.split(" ");
+  const nr = (re: RegExp) => etapy.findIndex((x) => re.test(x.split(":")[1]));
+  const iW = nr(/W/), iD = nr(/D/), iZ = nr(/Z/), iR = nr(/restrukturyzacja/), iU = nr(/uklad/), iX = nr(/upadlosc/);
+  ok(iW === 5 && iD === 7, `RSTP 12bis: wezwanie po > 30 dniach (tydz. ${iW}), decyzja po terminie ≥ 10 dni (tydz. ${iD})`);
+  ok(iZ === iD + 7, `RSTP 24 ust. 4: zakaz rejestracji dopiero po 45 dniach od decyzji (tydz. ${iZ})`);
+  ok(iR > iZ && !/Z/.test(etapy[iR].split(":")[1]), `prawo upadłościowe art. 11 ust. 1a / 21 ust. 1 + RSTP 24 ust. 3 b: restrukturyzacja (tydz. ${iR}) wyłącza zakaz`);
+  ok(iU === iR + 1 && iX > iU + 50 && iX <= iU + 54, `PLE 4.3.8: układ ${iU}, niewykonany w 12 miesięcy → upadłość likwidacyjna (tydz. ${iX})`);
+  ok(a.k.wycofanaZRozgrywek != null && g.k.wycofanaZRozgrywek != null, "PLE 4.3.4 d: licencja wygasa — drużyna wycofana z rozgrywek (gracz i AI)");
+  ok(/F|[1-9]/.test(etapy[9].split(":")[1].replace(/[A-Za-z]/g, "")) && Number(etapy[9].split(":")[1].replace(/[^0-9]/g, "")) >= 1, "PLE 12.19.10: przeterminowane zaległości na 30 września → punkty ujemne (szczebel 4 — także klub AI)");
+  const bl = (a.s as { _b?: string | null })._b, wl = (a.s as { _w?: string | null })._w;
+  ok(!!bl && /Zakaz rejestracji/.test(bl) && wl === null, "zakaz blokuje rejestrację nowego zawodnika (kadryLimity) klubowi AI, a nie własnego (RSTP 25 ust. 3)");
+  ok(!!(g.s as { _b?: string | null })._b, "ta sama blokada dla klubu gracza");
+  // spłata: zakaz zdjęty od razu (RSTP 24 ust. 8 c)
+  const sp = przebieg(false, iZ + 2); const e2 = sp.log.split(" ");
+  ok(/Z/.test(e2[iZ + 1]) && !/[WDZ]/.test(e2[iZ + 2].split(":")[1]) && !/restr|uklad|upadl/.test(sp.log.split(" ").slice(iZ + 2).join(" ")), "spłata całej kwoty → zakaz zdjęty od razu, postępowanie zamknięte");
+  // nadzór finansowy (PLE 12.20.6 e): klub pod nadzorem, dwumiesięczne zaległości → zakaz transferów do końca sezonu licencyjnego
+  {
+    const s = JSON.parse(JSON.stringify(baza)) as StanGry; (s as { nadzorFin?: unknown }).nadzorFin = undefined;
+    const k = s.kluby[klub.id]; k.kasa = -5_000_000;
+    const st = NF.stanNF(s).kluby[k.id] = { nadzor: 2026, od: new Date(2026, 9, 1).getTime(), f09: 2026 };
+    NF.krokKlubu(s, k, new Date(2027, 0, 4).getTime());
+    ok(st.zakazLic === 2026 && st.kw === 20270, "PLE 12.20.6 e: informacja kwartalna, ≥ 2 miesiące zaległości → zakaz transferów (6.2.4 b) w sezonie licencyjnym");
+  }
+  // zawodnik: ten sam świat kariery zawodnika — ta sama funkcja (bez osobnej ścieżki)
+  const zs = swiatZawodnika(); const kz = zs.kluby[klub.id];
+  ok(!!kz && NF.zaleglosc(zs, { ...kz, kasa: -5_000_000 }) === NF.zaleglosc(baza, { ...klub, kasa: -5_000_000 }), "kariera zawodnika: ten sam próg zaległości (tolerancja płynności) co menedżer");
+  ok(/tydzienNadzoru\(s\)/.test(czytaj("src/engine/wydzialGier.ts")) && /zakazRejestracji\(s, s\.mojKlub\)/.test(czytaj("src/engine/wydzialGier.ts")), "wydzialGier: tygodniowa kontrola wszystkich klubów i zakaz klubu gracza z tego samego modułu");
+  ok(!/W\.zakazTransferow = true/.test(czytaj("src/engine/wydzialGier.ts")), "brak osobnej, natychmiastowej ścieżki zakazu tylko dla klubu gracza");
+  ok(/!zakazRejestracji\(s, k\.id\)/.test(czytaj("src/engine/sezon.ts")), "rynek AI (sezon.ts): kupiec z zakazem rejestracji odpada");
+  ok(!/f09 !== s\.sezon/.test(czytaj("src/engine/przepisyPzpn/licencjaCykl.ts")), "F.09 nie jest już liczone osobno tylko dla klubu gracza");
+}
+
 async function sekcja80WspolczynnikiTabeleFP() {
   console.log("\n80. 2.1.18 — P97 współczynniki UEFA z wyników gry (Annex D), P121 tabela futsalu, P136 punktacja plażowa (PZPN 2026)");
   const W = await import("../../src/engine/generatorPucharowEuropejskich/wspolczynniki");
@@ -3117,7 +3178,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [75, sekcja75TabeleKryteria], [80, sekcja80WspolczynnikiTabeleFP]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [75, sekcja75TabeleKryteria], [80, sekcja80WspolczynnikiTabeleFP], [85, sekcja85NadzorFinansowy]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
