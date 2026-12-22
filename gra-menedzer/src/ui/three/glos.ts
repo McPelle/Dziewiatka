@@ -54,7 +54,7 @@ const hash = (t: string) => { let h = 2166136261; for (const c of t) h = Math.im
  * `kto` — stały identyfikator mówiącego (imię i nazwisko / redakcja) → zawsze ten sam głos, wysokość i tempo.
  * `plec` — płeć mówiącego (domyślnie wg roli: dziennikarz losowo wg `kto`, reszta męska).
  */
-export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?: number; kto?: string; plec?: Plec; jezyk?: string; /** intonacja z emocji kwestii (generator rozmów): przesunięcie wysokości i tempa */ intonacja?: { ton?: number; tempo?: number }; /** DNA osoby (engine/dna) — głos spójny z wyglądem */ dna?: number; wiek?: number; /** województwo/okręg — akcent regionalny */ region?: string } = {}) {
+export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?: number; /** 2.1.18: nagłośnienie spikera (filtr głosu) */ naglosnienie?: "pelne" | "skromne" | "megafon"; kto?: string; plec?: Plec; jezyk?: string; /** intonacja z emocji kwestii (generator rozmów): przesunięcie wysokości i tempa */ intonacja?: { ton?: number; tempo?: number }; /** DNA osoby (engine/dna) — głos spójny z wyglądem */ dna?: number; wiek?: number; /** województwo/okręg — akcent regionalny */ region?: string } = {}) {
   const czysty = tekst.replace(/[„"”]/g, "").replace(/[⚽🟨🟥🔄🚑📺🗣📋⏱🏁⏸❗🧤😱🥅📣🎵👕⚠⚖️▶🚩]/gu, "").replace(/\s+/g, " ").trim();
   if (!czysty) return;
   // sceny 3D (zywePostacie/sygnalMowy): usta postaci w rytm wypowiedzi — także przy wyłączonym głosie (tempo tekstu)
@@ -66,7 +66,7 @@ export function mow(tekst: string, rola: Rola, o: { przerwij?: boolean; emocje?:
   const profil = rozsunGlos(profilGlosu(rolaG, { kto: o.kto ?? rola, dna: o.dna ?? os?.dna, plec: o.plec, wiek: o.wiek ?? os?.wiek, region: o.region ?? os?.region, wlasny: wlasnyGlos(o.kto) }));
   if (glosyAktywne() && (!o.jezyk || o.jezyk.startsWith("pl"))) {
     nadajMowe({ typ: "start", rola, kto: o.kto, tekst: czysty, tempo: tempoM, dzwiek: true });
-    void silnikGlosow().then((m) => { if (!m.mowNeuronowo(czysty, rolaG, profil, { przerwij: o.przerwij, emocje: o.emocje, intonacja: o.intonacja })) mowSystemowo(czysty, rola, o, profil, rolaG); })
+    void silnikGlosow().then((m) => { if (!m.mowNeuronowo(czysty, rolaG, profil, { przerwij: o.przerwij, emocje: o.emocje, intonacja: o.intonacja, naglosnienie: o.naglosnienie })) mowSystemowo(czysty, rola, o, profil, rolaG); })
       .catch(() => mowSystemowo(czysty, rola, o, profil, rolaG));
     return;
   }
@@ -97,10 +97,10 @@ function mowSystemowo(czysty: string, rola: Rola, o: Parameters<typeof mow>[2] &
     const zastepczy = !pula.length;
     const bazaTonu = plec === "M" ? (zastepczy ? 0.55 : 0.92) : (zastepczy ? 1.3 : 1.05);
     // indywidualny ton i tempo z generatora głosów (ten sam profil co w głosach neuronowych); brak głosu tej płci → przestrojenie
-    const ws = parametryWebSpeech(profil, rolaG, { emocje: o.emocje, intonacja: o.intonacja });
+    const ws = parametryWebSpeech(profil, rolaG, { emocje: o.emocje, intonacja: o.intonacja, naglosnienie: o.naglosnienie });
     u.pitch = Math.max(0.1, Math.min(2, ws.pitch * bazaTonu / (plec === "M" ? 0.92 : 1.05)));
     u.rate = ws.rate;
-    u.volume = 1;
+    u.volume = ws.volume;
     // synchronizacja ust w scenach 3D: start (od razu i ponownie, gdy głos naprawdę ruszy), granice słów, koniec
     const zd = { rola, kto: o.kto, tekst: czysty, tempo: u.rate, dzwiek: true };
     nadajMowe({ typ: "start", ...zd });
