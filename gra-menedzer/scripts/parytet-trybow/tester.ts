@@ -1207,6 +1207,76 @@ async function sekcja2119Finanse() {
   void SG;
 }
 
+async function sekcja2120StatystykiMeczu() {
+  console.log("\n88. Łatka 2.1.20 — statystyki meczu (P43, P44, P45, P49, P52): ziarno meczu, pełne statystyki, mapy po meczu, na 90', różnice modeli — 4 kariery 1:1");
+  const SM = await import("../../src/engine/statystykiMeczu");
+  const N = await import("../../src/engine/meczNaZywo");
+  const MZ = await import("../../src/engine/mecz");
+  const SL = await import("../../src/engine/statystykiLigowe");
+  const RA = await import("../../src/engine/realizmMeczu/analiza");
+  const { ustawZiarno: uz } = await import("../testy-gry/srodowisko");
+  const raz: string[] = [];
+  for (const [tryb, sw0] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+    const baza = JSON.parse(JSON.stringify(sw0)) as StanGry;
+    const l = baza.ligi[2]; baza.mojKlub = l.kluby[0]; (baza as any).ziarnoMeczow = 2120; baza.trener = "Trener Parytetu"; // światy różnią się tylko nazwą trenera (komentarz meczu)
+    baza.taktyka.sklad = MZ.autoSklad(baza, baza.mojKlub, baza.taktyka.formacja); // klub gracza ze składem (świat testowy startuje bez wyboru klubu)
+    const kop = JSON.stringify(baza);
+    const nowy = () => JSON.parse(kop) as StanGry;
+    // — P43: ten sam stan → ten sam mecz; wznowienie po zapisie; globalne losowanie nietknięte —
+    const graj = (s: StanGry) => { const m = N.rozpocznijMeczNaZywo(s, l.kluby[0], l.kluby[1]); N.dograjDoKonca(s, m); return m; };
+    uz(91); const a = graj(nowy()); const ra = Math.random();
+    uz(92); const b = graj(nowy());
+    uz(91); const rb = Math.random();
+    ok(a.gd === b.gd && a.gg === b.gg && JSON.stringify(a.staty) === JSON.stringify(b.staty) && JSON.stringify(a.gole) === JSON.stringify(b.gole) && typeof a.losM === "number",
+      `${tryb}: P43 ten sam stan gry → ten sam mecz (${a.gd}:${a.gg}, xG ${a.staty.xg.map((x) => x.toFixed(2)).join("–")}) niezależnie od globalnego losowania`);
+    ok(ra === rb, `${tryb}: P43 mecz nie przesuwa globalnego strumienia losowania gry`);
+    const s3 = nowy(); const m3 = N.rozpocznijMeczNaZywo(s3, l.kluby[0], l.kluby[1]); for (let i = 0; i < 30; i++) N.krokMinuty(s3, m3);
+    const m3z = JSON.parse(JSON.stringify(m3)); N.dograjDoKonca(s3, m3); const s4 = nowy(); N.dograjDoKonca(s4, m3z);
+    ok(m3.gd === m3z.gd && m3.gg === m3z.gg && JSON.stringify(m3.staty.xg) === JSON.stringify(m3z.staty.xg), `${tryb}: P43 mecz przerwany w 30. min i wczytany z zapisu kończy się tak samo (${m3.gd}:${m3.gg})`);
+    const sInny = JSON.parse(kop); (sInny as any).ziarnoMeczow = 2121; const c = graj(sInny);
+    ok(JSON.stringify(c.staty) !== JSON.stringify(a.staty), `${tryb}: P43 inne ziarno kariery → inny przebieg meczu`);
+    // — P44: pełne statystyki z toru piłki —
+    const d = a.stP!.d; const zaw = Object.values(a.stP!.zaw);
+    const strzZaw = zaw.reduce((x, v) => x + v[SM.PZ.strzaly], 0);
+    ok(!!a.stP && d.pod[0] > 0 && d.pod[1] > 0 && d.podC[0] <= d.pod[0] && d.podC[1] <= d.pod[1] && d.pk[0] + d.pk[1] > 0 && d.pow[0] + d.pow[1] > 0 && strzZaw > 0 && strzZaw <= a.staty.strz[0] + a.staty.strz[1],
+      `${tryb}: P44 podania ${d.pod.join("–")} (celne ${d.podC.join("–")}), pole karne ${d.pk.join("–")}, w powietrzu ${d.pow.join("–")}, na ziemi ${d.ziem.join("–")}, przechwyty ${d.prz.join("–")}; strzały przypisane ${strzZaw}/${a.staty.strz[0] + a.staty.strz[1]}`);
+    const tab = SM.tabelaPelnych(d, a.staty).map((w) => w[0]);
+    ok(["Podania", "Celność podań", "Akcje w polu karnym", "Pojedynki w powietrzu (wygrane)", "Pojedynki na ziemi (wygrane)", "Przechwyty", "Interwencje bramkarza", "Faule", "Spalone"].every((x) => tab.includes(x)), `${tryb}: P44 tabela obu drużyn (${tab.length} wierszy) — ta sama na żywo i po meczu`);
+    const sT = nowy(); const mT = N.rozpocznijMeczNaZywo(sT, l.kluby[2], l.kluby[3], { tlo: true }); N.dograjDoKonca(sT, mT);
+    ok(!!mT.stP && mT.stP.d.pod[0] > 0, `${tryb}: P44 mecz tła modelem na żywo zbiera te same statystyki`);
+    // — P45 + P49: rozliczenie meczu gracza —
+    const s5 = nowy(); const m5 = graj(s5); MZ.meczZeScenariusza(s5, m5);
+    const zap = SM.statyDlaWyniku(s5, { dom: m5.dom.klubId, gosc: m5.gosc.klubId, gd: m5.gd, gg: m5.gg });
+    const an = RA.analizaDlaWyniku(s5, { dom: m5.dom.klubId, gosc: m5.gosc.klubId, gd: m5.gd, gg: m5.gg });
+    ok(zap?.model === "naZywo" && !!zap.d && zap.d.pod[0] === m5.stP!.d.pod[0] && !!an && an.strzaly.length === m5.staty.strzaly.length && an.cieplo.dom.length === 96,
+      `${tryb}: P45 mecz klubu gracza (nieoglądany) — zapis statystyk i analiza: mapa strzałów (${an?.strzaly.length}), mapy ciepła drużyn i zawodników`);
+    const zid = m5.dom.start.find((id) => (m5.stP!.zaw[id]?.[SM.PZ.pod] ?? 0) > 0)!;
+    const lz = SL.statySezonu(s5, s5.zawodnicy[zid]).razem; const q = SM.na90(lz);
+    ok(lz[SL.LZ.minP] === lz[SL.LZ.min] && lz[SL.LZ.minP] > 0 && lz[SL.LZ.podania] === m5.stP!.zaw[zid][SM.PZ.pod] && (lz[SL.LZ.min] < 90 || q.kluczowe === Math.round((lz[SL.LZ.kluczowe] / lz[SL.LZ.minP]) * 90 * 100) / 100),
+      `${tryb}: P49 liczniki zawodnika z meczu na żywo (min ${lz[SL.LZ.min]}, podania ${lz[SL.LZ.podania]}, xG×100 ${lz[SL.LZ.xg100]}); na 90': gole ${q.gole}, xG ${q.xg}, kluczowe ${q.kluczowe}`);
+    const s6 = nowy(); const dr = (id: string) => ({ klubId: id, sklad: MZ.autoSklad(s6, id, "4-4-2"), formacja: "4-4-2", nastawienie: "zrownowazone" as const });
+    const w6 = MZ.zagrajMecz(s6, dr(l.kluby[4]), dr(l.kluby[5]), false);
+    const z6 = SM.statyDlaWyniku(s6, w6);
+    ok(z6?.model === "szybki" && !z6.d, `${tryb}: P52 mecz modelu szybkiego zapisany jako „szybki” (bez pełnych statystyk — relacja pokazuje ostrzeżenie)`);
+    raz.push(JSON.stringify([a.gd, a.gg, a.staty, a.stP, zap, q, z6?.model]));
+  }
+  ok(raz.length === 2 && raz[0] === raz[1], "1:1 — ten sam mecz, te same statystyki, zapis i wskaźniki w karierze menedżera i zawodnika (ZG, ZS liczą tym samym kodem)");
+  // — P52: pomiar —
+  const P = SM.POMIAR_MODELI;
+  ok(P.szczeble.length >= 4 && P.szczeble.every((x) => x.szybki.mecze >= 600 && x.naZywo.mecze >= 600) && P.ziarno > 0, `P52 pomiar modeli w pliku: ${P.szczeble.length} szczeble × ${P.meczeNaSzczebel} meczów (ziarno ${P.ziarno}, skrypt scripts/statystyki-meczu/pomiar-modeli.ts)`);
+  const r1 = SM.roznicaModeli(1)!;
+  ok(!!r1 && r1.roznice.every((x) => x.szybki !== x.naZywo), `P52 istotne różnice na 1. szczeblu: ${r1.roznice.map((x) => `${x.miara} ${x.szybki}/${x.naZywo}`).join(", ") || "brak"}`);
+  const o = SM.ostrzezenieModelu(1);
+  ok(r1.roznice.length ? !!o && o.includes("Model szybki") : o === null, `P52 ostrzeżenie dla gracza: ${o ?? "(brak istotnych różnic)"}`);
+  // — haki i widoki —
+  const mnz = czytaj("src/engine/meczNaZywo.ts");
+  ok(/function rozpocznijMeczNaZywoBezLosu\(/.test(mnz) && /function krokMinutyBezLosu\(/.test(mnz) && /zLosemMeczu\(m, \(\) => krokMinutyBezLosu\(s, m\)\)/.test(mnz) && /zbierzMinute\(m\)/.test(mnz), "haki w meczNaZywo.ts: start i minuta z ziarnem meczu, zbieranie statystyk na końcu minuty");
+  const rej = czytaj("src/engine/statystykiLigowe/rejestr.ts");
+  ok(/zapiszMeczNaZywo\(/.test(rej) && /zapiszMeczSzybki\(/.test(rej) && /pelne: m\.stP\.zaw/.test(rej), "hak w statystykiLigowe/rejestr.ts: zapis obu modeli i liczniki zawodnika (mecz.ts bez zmian)");
+  const ui = ["src/ui/MeczNaZywo.tsx:PelneStatyLive", "src/ui/mecz/Relacja.tsx:PelneStatyPoMeczu", "src/ui/statystykiLigowe/StatystykiZawodnika.tsx:Na90Kafle", "src/ui/zawodnik/KarieraZawodnika.tsx:Na90Kafle", "src/ui/SkautPanel.tsx:linia90", "src/ui/ProfilZawodnika.tsx:Na90Porownanie", "src/ui/Osiagniecia.tsx:ostrzezenieModelu"];
+  ok(ui.every((x) => { const [f, n] = x.split(":"); return czytaj(f).includes(`<${n}`) || czytaj(f).includes(`${n}(`); }), "widoki: statystyki na żywo i po meczu (relacja wspólna dla obu karier), na 90' w profilu, karierze zawodnika, skautingu i porównaniu, ostrzeżenie w ustawieniach");
+}
+
 // ——— 27. łatka 1.19 B: silnik i balans — jeden kod w obu trybach i w kadrach ———
 async function sekcjaLatka119() {
   console.log("27. Łatka 1.19 B — telebim, selekcjoner kadry A, CLJ, pamięć modułów, smaczki AI, media: jeden silnik");
@@ -3432,7 +3502,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [72, sekcja2120ZniknieteHerby], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [87, sekcja2119Finanse]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [72, sekcja2120ZniknieteHerby], [77, sekcja2121PucharyHaliPlazy], [78, sekcja2122Spikerzy], [87, sekcja2119Finanse], [88, sekcja2120StatystykiMeczu]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

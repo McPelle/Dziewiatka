@@ -738,6 +738,16 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.20 (22.12.2026)
+
+| # | Co działa | Test |
+|---|---|---|
+| 1 | Ziarno meczu: ten sam stan gry daje ten sam mecz (wczytanie zapisu nie zmienia wyniku), przerwany mecz po wczytaniu kończy się tak samo, mecz nie przesuwa losowania reszty świata | `parytet-trybow (88)` [łańcuch] |
+| 2 | Pełne statystyki obu drużyn z przebiegu akcji: podania i celność, akcje w polu karnym, pojedynki w powietrzu i na ziemi, przechwyty, wybicia, interwencje bramkarza, faule, spalone — na żywo i po meczu | `parytet-trybow (88)` [łańcuch] |
+| 3 | Mapa strzałów i mapy ciepła po każdym meczu klubu gracza liczonym na żywo (także nieoglądanym) — ta sama relacja w karierze menedżera i zawodnika | `parytet-trybow (88)` [łańcuch] |
+| 4 | Statystyki na 90 minut (gole, asysty, xG, podania kluczowe, strzały) w profilu, karierze zawodnika, raporcie skauta i porównaniu z kolegą | `parytet-trybow (88)` [łańcuch] |
+| 5 | Model szybki a mecz na żywo: zmierzone różnice (gole, remisy, kartki, urazy) i ostrzeżenie w ustawieniach oraz w relacji meczu policzonego szybko | `parytet-trybow (88)` [łańcuch] |
+
 ## 2.1.19 (22.12.2026)
 
 | # | Co działa | Test |
