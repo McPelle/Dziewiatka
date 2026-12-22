@@ -3296,6 +3296,65 @@ async function sekcja75TabeleKryteria() {
 }
 
 // ——— 84. 2.1.18 — przepisy transferowe FIFA/PZPN (P54, P67, P71, P72, P73): jedna reguła w 4 karierach i w klubach AI ———
+function sekcja89RozgrywkiKadry() {
+  console.log("\n89. 2.1.21 — P96 gospodarz PP, P99 ochrona klubów FIFA, P100 wybór federacji, P101 baraże, P102 CLJ, P104 reorganizacje, P106 hierarchia sztabu");
+  const GP = require("../../src/engine/rozgrywkiKadry/gospodarzPucharu") as typeof import("../../src/engine/rozgrywkiKadry/gospodarzPucharu");
+  const OK = require("../../src/engine/rozgrywkiKadry/ochronaKlubow") as typeof import("../../src/engine/rozgrywkiKadry/ochronaKlubow");
+  const SIL = require("../../src/engine/generatorPucharow/silnik") as typeof import("../../src/engine/generatorPucharow/silnik");
+  const L2R = require("../../src/engine/lista2Reszta") as typeof import("../../src/engine/lista2Reszta");
+  const SMD = require("../../src/engine/smaczki/decyzje") as typeof import("../../src/engine/smaczki/decyzje");
+  const SMS = require("../../src/engine/smaczki/dzien") as typeof import("../../src/engine/smaczki/dzien");
+  const RO = require("../../src/engine/reorganizacja") as typeof import("../../src/engine/reorganizacja");
+  const klon = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+  ustawZiarno(2189); let zs = swiatDlaKreatora(SCIEZKA); const kl0 = klubyStartowe(zs, "amator")[0];
+  zs = stworzKariereZawodnika(zs, { imie: "Bartosz", nazwisko: "Kadrowy", dataUr: "12.03.2006", pozS: "SP", noga: "lewa", wzrost: 183, start: "amator", klubId: kl0.klubId });
+  const hid = (zs as unknown as { karieraZawodnika: { zawodnikId: string } }).karieraZawodnika.zawodnikId;
+  const ms = klon(zs); delete (ms as { karieraZawodnika?: unknown }).karieraZawodnika;
+  // P96 — gospodarz każdej pary PP z jednej reguły (gracz i AI)
+  const pu = czytaj("src/engine/puchar.ts");
+  ok(!/gospodarzNizszy/.test(pu) && (pu.match(/gospodarzPucharu\(s, /g) ?? []).length === 3 && imp("src/engine/puchar.ts", /rozgrywkiKadry\/gospodarzPucharu$/), "P96: mecze AI w PP (3 miejsca) — ta sama reguła gospodarza co mecz gracza (pkt 4.3, 5.2a, 5.2b)");
+  { const kl = Object.values(ms.kluby).filter((k) => !k.pozaLiga); const a = kl.find((k) => k.poziom === 1)!, b = kl.find((k) => k.poziom === 3)!;
+    ok(GP.gospodarzPucharu(ms, a.id, b.id)[0] === b.id && GP.gospodarzPucharu(ms, b.id, a.id)[0] === b.id, "P96: niższa klasa gospodarzem (pkt 5.2b, 6.2–9.2)");
+    const c = kl.filter((k) => k.poziom === 1)[1]; ok(!!c && GP.gospodarzPucharu(ms, a.id, c.id)[0] === a.id, "P96: ta sama klasa — gospodarzem wylosowany jako pierwszy");
+    const sch = SIL.schematWstepnej(ms); if (sch.length) { const [x, y] = sch[0]; ok(GP.gospodarzPucharu(ms, y, x, { glowny: true, runda: 0 })[0] === x, "P96: runda wstępna — gospodarz wg schematu (pkt 4.3), nie wg klasy"); }
+    ok(JSON.stringify(kl.slice(0, 40).map((k, i) => GP.gospodarzPucharu(ms, k.id, kl[(i + 7) % kl.length].id))) === JSON.stringify(kl.slice(0, 40).map((k, i) => GP.gospodarzPucharu(zs, k.id, kl[(i + 7) % kl.length].id))), "P96: te same pary gospodarzy w karierze zawodnika i menedżera"); }
+  // P99 — FIFA Club Protection Programme
+  { const zaw = Object.values(ms.zawodnicy).find((z) => z.klubId && z.kontraktTyp === "zawodowy" && z.pensja > 0 && ms.kluby[z.klubId] && !ms.kluby[z.klubId].pozaLiga);
+    ok(!!zaw, "P99: w świecie jest zawodnik zawodowy z pensją");
+    if (zaw) { ok(OK.odszkodowanieCPP(ms, zaw, 28, "A") === 0 && OK.odszkodowanieCPP(ms, zaw, 40, "U21") === 0, "P99: do 28 dni i kadry młodzieżowe — bez odszkodowania (karencja 28 dni, tylko kadra A)");
+      const k40 = OK.odszkodowanieCPP(ms, zaw, 40, "A"), k400 = OK.odszkodowanieCPP(ms, zaw, 400, "A"), k393 = OK.odszkodowanieCPP(ms, zaw, 393, "A");
+      ok(k40 > 0 && k400 === k393 && k400 > k40, `P99: płatne dni po karencji, najwyżej 365 dni (40 dni: ${k40} zł, 400 dni = 393 dni)`);
+      ok(OK.odszkodowanieCPP(ms, { ...zaw, kontraktTyp: "amator" } as typeof zaw, 60, "A") === 0, "P99: amatorzy poza programem");
+      ok(OK.odszkodowanieCPP(zs, zs.zawodnicy[zaw.id], 60, "A") === OK.odszkodowanieCPP(ms, zaw, 60, "A"), "P99: ta sama kwota w obu trybach (klub AI i klub gracza)");
+      const s = klon(ms); const kk = s.kluby[zaw.klubId!].kasa; const w = OK.wyplacCPP(s, s.zawodnicy[zaw.id], 60, "A"); ok(w > 0 && s.kluby[zaw.klubId!].kasa - kk === w, "P99: wypłata trafia do klubu zawodnika"); }
+    ok(/wyplacCPP\(s, z, u\.dni, m\.kat\)/.test(czytaj("src/engine/generatorReprezentacji/studio.ts")) && /wyplacCPP\(s, z, dni, p\.kat\)/.test(czytaj("src/engine/generatorSwiataReprezentacji/powolania.ts")), "P99: oba tory urazów kadr (Polska i inne federacje) wypłacają odszkodowanie"); }
+  // P100 — postać kariery sama wybiera federację
+  { const s = klon(zs); const z = s.zawodnicy[hid]; (z as typeof z & { obywatelstwo2?: string }).obywatelstwo2 = "Niemcy"; delete z.federacja;
+    L2R.decyzjaFederacjiZawodnika(s, z, "Niemcy"); const o = SMS.osobaS(s, z); const d = o.decyzje.find((x) => x.rodzaj === "federacjaWybor");
+    ok(!!d && d.kto === "osoba" && SMD.mozeWybrac(s, hid, d), "P100: wybór reprezentacji — decyzja postaci (gracz wybiera sam)");
+    if (d) { SMD.rozstrzygnij(s, z, o, d, "pl"); ok(z.federacja === "Polska", "P100: wybór Polski wiąże zawodnika z PZPN"); } }
+  { const s = klon(zs); const z = s.zawodnicy[hid]; (z as typeof z & { obywatelstwo2?: string }).obywatelstwo2 = "Niemcy"; delete z.federacja;
+    L2R.decyzjaFederacjiZawodnika(s, z, "Niemcy"); const o = SMS.osobaS(s, z); const d = o.decyzje.find((x) => x.rodzaj === "federacjaWybor")!; SMD.rozstrzygnij(s, z, o, d, "obca");
+    ok(z.federacja === "Niemcy" && (z.kadraObca?.meczeA ?? 0) >= 1, "P100: wybór drugiej federacji — debiut w kadrze A (RGAS art. 9 liczy mecze)"); }
+  ok(/postacKariery\(s, z\)\) \{ decyzjaFederacjiZawodnika/.test(czytaj("src/engine/lista2Reszta/index.ts")) && /hakDecyzji\("zmianaFederacji"/.test(czytaj("src/engine/lista2Reszta/index.ts")), "P100: także jednorazowa zmiana federacji — wniosek na życzenie postaci (art. 9.2), reszta zawodników jak dotąd");
+  // P101 — baraże: ta sama reguła dla klubu gracza i AI (regulamin 1.–3. Ligi 2026/27 art. 11)
+  { const sz = czytaj("src/engine/sezon.ts");
+    ok(/function regulyBarazy/.test(sz) && /dogrywkaWBarazu/.test(sz) && /przygotujBarazePZPN/.test(sz), "P101: baraże PZPN (półfinały u wyżej sklasyfikowanego, finał, dogrywka i karne) — jeden kod dla wszystkich klubów");
+    ok(!/karieraZawodnika[^\n]{0,80}baraz\(/.test(sz), "P101: format baraży nie zależy od trybu kariery"); }
+  // P102 — CLJ: baraże juniorów z ziarna świata
+  { const lj = czytaj("src/engine/ligaJuniorow.ts"); ok(!/const wygrana = Math\.random\(\)/.test(lj) && /losBarazuJun\(s, gora\.klubId\)/.test(lj), "P102: baraż o CLJ — ten sam wynik w każdej z 4 karier (bez Math.random)"); }
+  // P104 — reorganizacja: ta sama uchwała ZPN w obu trybach
+  { const a = klon(ms), b = klon(zs); const n = 30; const r = Math.ceil(n / 2); let ta: (string | null)[] = [], tb: (string | null)[] = [];
+    for (let i = 0; i < 25; i++) { a.sezon = b.sezon = 2026 + i; ta.push(RO.ogloszenieReorganizacji(a, r, n)); tb.push(RO.ogloszenieReorganizacji(b, r, n)); }
+    ok(JSON.stringify(ta) === JSON.stringify(tb), `P104: te same reorganizacje ZPN w karierze zawodnika i menedżera (${ta.filter(Boolean).length}/25 sezonów)`);
+    ok(/regulaGranicy\(s, x\.i\)/.test(czytaj("src/engine/reorganizacja.ts")), "P104: granice z regulaminem ZPN 2026/27 nie są zmieniane losowo"); }
+  // P106 — hierarchia sztabu dla zawodnika kariery
+  { const SP = require("../../src/engine/rozgrywkiKadry/szansePowolania") as typeof import("../../src/engine/rozgrywkiKadry/szansePowolania");
+    ok(typeof SP.szansePowolania === "function" && /ocenaKandydata\(b, kat\) - ocenaKandydata\(a, kat\)/.test(czytaj("src/engine/rozgrywkiKadry/szansePowolania.ts")), "P106: ranking z tej samej oceny, którą wybiera selekcjoner AI");
+    ok(/szansePowolania\(s, st, zg\.kat, rJ, zg\.od, kz\)/.test(czytaj("src/engine/generatorReprezentacji/studio.ts")), "P106: po ogłoszeniu powołań zawodnik kariery dostaje swoje miejsce w hierarchii");
+    ok(SP.tekstSzansy({ kat: "U21", poz: "OBR", miejsce: 9, limit: 8, braki: ["więcej minut w klubie"] }).includes("9. wśród obrońców"), "P106: tekst hierarchii po polsku"); }
+}
+
 function sekcja84PrzepisyTransferowe() {
   console.log("\n84. P54/P67/P71/P72/P73 (+ 2.1.19 P68–P75, 2.1.20 P78/P79) — badania przed podpisem, płatności warunkowe, agenci FFAR, umowa wstępna, rozwiązanie z ważnej przyczyny");
   const PT = require("../../src/engine/przepisyTransferowe") as typeof import("../../src/engine/przepisyTransferowe");
@@ -3473,7 +3532,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [84, sekcja84PrzepisyTransferowe]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [70, sekcja2120RezerwyPonadLige], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [84, sekcja84PrzepisyTransferowe], [89, sekcja89RozgrywkiKadry]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

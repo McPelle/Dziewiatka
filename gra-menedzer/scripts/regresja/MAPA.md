@@ -738,6 +738,17 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.21 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Puchar Polski: gospodarz każdego meczu (także klubów AI) z regulaminu — runda wstępna wg schematu, w I rundzie zdobywca pucharu ZPN u siebie, dalej niższa klasa… | `parytet-trybow (89)` [łańcuch] |
+| 2 | Program ochrony klubów FIFA: uraz zawodowca na zgrupowaniu kadry A ponad 28 dni — klub dostaje odszkodowanie (pensja po 28 dniach, najwyżej 365 dni); każdy klub… | `parytet-trybow (89)` [łańcuch] |
+| 3 | Zawodnik kariery z podwójnym obywatelstwem sam wybiera reprezentację i sam prosi o jednorazową zmianę federacji… | `parytet-trybow (89)` [łańcuch] |
+| 4 | Baraże o awans: jeden format dla klubu gracza i AI (kontrola łańcucha)… | `parytet-trybow (89)` [łańcuch] |
+| 5 | Baraż juniorów o CLJ i reorganizacje lig ZPN — ten sam wynik w każdej karierze (los z ziarna świata)… | `parytet-trybow (89)` [łańcuch] |
+| 6 | Hierarchia sztabu: niepowołany zawodnik kariery dowiaduje się, które jest miejsce na swojej pozycji i czego mu brakuje… | `parytet-trybow (89)` [łańcuch] |
+
 ## 2.1.20 (22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

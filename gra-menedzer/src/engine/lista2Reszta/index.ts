@@ -26,6 +26,9 @@ import { drugiKrajPolaka, krajDiaspory, maObywatelstwoPolskie, przeszkodaZmianyF
 import { szkolonyWPzpn, ZPN_MLODZIEZOWIEC_SZKOLONY } from "./mlodziezowiec";
 import type { AkademiaL2R, DecyzjaL2R, LicencjaTrenera, OpcjaL2R, RolaAkademii, StanL2R, TrenerAkademii } from "./typy";
 import type { StanGry, Zawodnik } from "../types";
+import { hakDecyzji, nowaDecyzja as decyzjaOsoby } from "../smaczki/decyzje";
+import { osobaS } from "../smaczki/dzien";
+import { wiescK } from "../kontrakty/stan";
 
 export type { StanL2R, DecyzjaL2R } from "./typy";
 
@@ -65,9 +68,9 @@ function szansaPolski(s: StanGry, z: Zawodnik, kraj: string, wplyw: number): num
 }
 
 /** Wybór federacji po powołaniu do pierwszej reprezentacji drugiego kraju. Zwraca tekst rozstrzygnięcia. */
-function rozstrzygnijFederacje(s: StanGry, z: Zawodnik, kraj: string, wplyw: number): string {
+function rozstrzygnijFederacje(s: StanGry, z: Zawodnik, kraj: string, wplyw: number, wybor?: "pl" | "obca"): string {
   if (z.federacja) return `${pelne(z)} już wcześniej związał się z federacją (${z.federacja}).`;
-  if (szansa(szansaPolski(s, z, kraj, wplyw))) {
+  if (wybor ? wybor === "pl" : szansa(szansaPolski(s, z, kraj, wplyw))) {
     z.federacja = "Polska";
     return `🇵🇱 ${pelne(z)} wybrał reprezentację Polski i odmówił federacji ${krajDiaspory(kraj)?.dop ?? kraj}. PZPN może go powoływać do wszystkich kadr.`;
   }
@@ -109,6 +112,7 @@ function federacjeSezonu(s: StanGry, out: string[]) {
     // pierwsza reprezentacja drugiego kraju — wybór wiążący
     if (z.wiek >= 19 && z.umiej >= 60 + sila * 16 && szansa(0.35)) {
       const selekcjoner = kat === "A" || (kat && pasujeDoKat(z, kat));
+      if (postacKariery(s, z)) { decyzjaFederacjiZawodnika(s, z, kraj); continue; } // 2.1.21 (P100): wybór należy do zawodnika (RGAS art. 5–9)
       if (mojZaw || selekcjoner) {
         const opcje: OpcjaL2R[] = mojZaw
           ? [{ id: "polska", etykieta: "Namawiaj na Polskę", opis: "rozmowa z zawodnikiem i rodziną — większa szansa, że wybierze Polskę" },
@@ -135,6 +139,26 @@ function federacjeSezonu(s: StanGry, out: string[]) {
   if (moi.length && szansa(0.6)) out.push(`🛂 W kadrze masz ${moi.length === 1 ? "zawodnika" : "zawodników"} z podwójnym obywatelstwem: ${moi.map((z) => `${pelne(z)} (polskie i ${krajDiaspory(drugaFederacja(z))?.przym ?? drugaFederacja(z)})`).join(", ")}. Mogą grać dla Polski albo dla drugiego kraju — o wyborze przesądzi pierwszy oficjalny mecz pierwszej reprezentacji. PZPN może ich powoływać.`);
 }
 
+// ——— 2.1.21 (P100): postać kariery zawodnika sama wybiera federację (RGAS FIFA art. 5–9) — decyzja w jej sprawach
+// osobistych (smaczki/decyzje: gracz wybiera; bez wyboru do terminu — AI postaci). Pozostali zawodnicy jak dotąd
+// (szansa wg siły drugiej federacji i wpływu klubu/selekcjonera). Te same przepisy art. 9 dla wszystkich.
+const postacKariery = (s: StanGry, z: Zawodnik) => s.karieraZawodnika?.zawodnikId === z.id;
+export function decyzjaFederacjiZawodnika(s: StanGry, z: Zawodnik, kraj: string) {
+  const dop = krajDiaspory(kraj)?.dop ?? kraj;
+  decyzjaOsoby(s, z, osobaS(s, z), { kod: "prywatne", rodzaj: "federacjaWybor", tytul: "Wybór reprezentacji", dni: 7, opcje: [
+    { kod: "pl", tekst: "Wybieram reprezentację Polski", skutki: {} },
+    { kod: "obca", tekst: `Wybieram reprezentację ${dop}`, skutki: {} },
+  ], opis: `Federacja ${dop} chce Cię powołać do pierwszej reprezentacji. Debiut w oficjalnym meczu pierwszej reprezentacji wiąże z federacją — zmiana później tylko raz i tylko na warunkach FIFA.` });
+}
+hakDecyzji("federacjaWybor", (s, z, _o, _d, op) => {
+  const kraj = drugaFederacja(z); if (!kraj || z.federacja) return;
+  wiescK(s, z.id, "🛂", rozstrzygnijFederacje(s, z, kraj, 0, op.kod === "pl" ? "pl" : "obca").replace(/^\S+\s/u, ""));
+});
+hakDecyzji("zmianaFederacji", (s, z, _o, _d, op) => {
+  if (op.kod !== "wniosek" || z.federacja === "Polska" || z.zmianaFederacji) return;
+  wiescK(s, z.id, "🛂", wykonajZmianeFederacji(s, z).replace(/^\S+\s/u, ""));
+});
+
 /** Jednorazowa zmiana federacji na Polskę (wniosek PZPN do FIFA). */
 function zmianyFederacji(s: StanGry, out: string[]) {
   const kat = katSelekcjonera(s);
@@ -153,6 +177,11 @@ function zmianyFederacji(s: StanGry, out: string[]) {
         opcje: [{ id: "wniosek", etykieta: "Złóż wniosek do FIFA" }, { id: "nie", etykieta: "Nie składaj" }], domyslna: "nie", termin: tydzGry(s) + 2, dane: { zid: z.id },
       });
       out.push(`🛂 Selekcjonerze: ${pelne(z)} może zmienić federację na Polskę.${DOPISEK}`);
+    } else if (!przeszkoda && postacKariery(s, z)) {
+      decyzjaOsoby(s, z, osobaS(s, z), { kod: "prywatne", rodzaj: "zmianaFederacji", tytul: "Gra dla Polski", dni: 7, opcje: [
+        { kod: "wniosek", tekst: "Proszę PZPN o wniosek do FIFA — chcę grać dla Polski (zmiana tylko raz)", skutki: {} },
+        { kod: "zostaje", tekst: `Zostaję przy reprezentacji ${krajDiaspory(z.federacja)?.dop ?? z.federacja}`, skutki: {} },
+      ], opis: `Masz polskie obywatelstwo i spełniasz warunki jednorazowej zmiany federacji (maks. 3 mecze w pierwszej reprezentacji przed 21. urodzinami, bez turnieju finałowego, 3 lata przerwy). Wniosek składa PZPN, decyduje FIFA.` });
     } else if (!przeszkoda && szansa(0.5)) {
       const t = wykonajZmianeFederacji(s, z);
       if (mojZaw) out.push(t);

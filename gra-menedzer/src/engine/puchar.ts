@@ -26,6 +26,7 @@ import { PREMIE_PP_CENTRALNY } from "../data/nagrodyCentralne";
 import { oprawaMeczuGracza, type OprawaMeczu } from "./generatorPucharow/oprawa";
 import { dataGry } from "./extranet";
 import { kolejnoscZLosowania, losowanieRundy, losujRundeSilnika, type LosowanieRundy } from "./generatorPucharow/losowanie";
+import { gospodarzPucharu } from "./rozgrywkiKadry/gospodarzPucharu";
 import { awansZInnychOkregow, harmonogramWgDat, paraWstepna, rundaWejscia, schematWstepnej, sprzatnijGosci, uczestnicyCentralni, ulozPary, zdobywcaZpnWStsPP } from "./generatorPucharow/silnik";
 import { wMiejscowosci, doMiejscowosci } from "./audyt2026/miejsce";
 import { przytnijSkrzynke } from "./skrzynka";
@@ -308,7 +309,7 @@ function rozegrajRunde(s: StanGry, pole: string[], dogrywka: boolean, neutralny:
   const los = rundaSts != null ? losowanieSilnika(s, "glowny", rundaSts, pole) : rundaZpn != null ? losowanieSilnika(s, "regionalny", rundaZpn, pole) : undefined; // losowanie.ts (koszyki wg regulaminu)
   const lista = los ? kolejnoscZLosowania(los, pole) : rundaSts != null ? ulozPary(s, rundaSts, tasuj([...pole])) : tasuj([...pole]); // STS PP: schemat rundy wstępnej, koszyki I rundy
   const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
-  for (let i = 0; i + 1 < lista.length; i += 2) { const [d, g] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, d, g, dogrywka, neutralny); pary.push({ dom: d, gosc: g, wynik: x.tekst }); zw.push(x.winner); }
+  for (let i = 0; i + 1 < lista.length; i += 2) { const [d, g] = gospodarzPucharu(s, lista[i], lista[i + 1], { glowny: rundaSts != null, runda: rundaSts }); /* 2.1.21 (P96) */ const x = rozegrajPare(s, d, g, dogrywka, neutralny); pary.push({ dom: d, gosc: g, wynik: x.tekst }); zw.push(x.winner); }
   if (lista.length % 2 === 1) zw.push(lista[lista.length - 1]);
   return { zw, pary };
 }
@@ -362,14 +363,12 @@ function premiaPucharuAI(s: StanGry, runda: number, final: boolean, winner: stri
   if (final) plac(winner, PREMIE_PP_CENTRALNY.zdobywca);
 }
 function rozegrajPare(s: StanGry, aId: string, bId: string, dogrywka = true, neutralny = false): { winner: string; tekst: string } {
-  // (kolejność gospodarz/gość ustala gospodarzNizszy — drużyna z niższej klasy gra u siebie)
+  // (kolejność gospodarz/gość ustala gospodarzPucharu — rozgrywkiKadry/gospodarzPucharu.ts)
   const sila = (id: string) => (s.kluby[id] ? silaKlubu(s, id) : 40) + (s.kluby[id]?.renoma ?? 0.3) * 6;
   const r = rozstrzygnij(sila(aId), sila(bId), { dogrywka, neutralny });
   return { winner: r.zwyciezca === "dom" ? aId : bId, tekst: r.tekst };
 }
 
-/** Regulamin PP (PZPN/ZPN): gospodarzem jest drużyna z niższej klasy rozgrywkowej; przy równych — kolejność z losowania. */
-function gospodarzNizszy(s: StanGry, a: string, b: string): [string, string] { const pa = s.kluby[a]?.pozaLiga ? 99 : s.kluby[a]?.poziom ?? 0, pb = s.kluby[b]?.pozaLiga ? 99 : s.kluby[b]?.poziom ?? 0; return pb > pa ? [b, a] : [a, b]; }
 
 /** Losowanie całej rundy w silniku (generatorPucharow/losowanie.ts): schemat rundy wstępnej, koszyki I rundy STS PP,
  *  od 1/16 i w PP ZPN jeden koszyk; zapisane w p.losowanie — z niego para gracza i wszystkie pozostałe mecze rundy. */
@@ -603,7 +602,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
     // bez losowania silnika: wolne losy (jak w regulaminach ZPN) tylko w rundzie, po której zostaje 2ⁿ drużyn — nie w każdej rundzie
     const graja = losR ? pozostali.length : pozostali.length - wolneDo2n(pozostali.length + 2);
     for (let i = 0; i + 1 < graja; i += 2) {
-      [pozostali[i], pozostali[i + 1]] = gospodarzNizszy(s, pozostali[i], pozostali[i + 1]);
+      [pozostali[i], pozostali[i + 1]] = gospodarzPucharu(s, pozostali[i], pozostali[i + 1], { glowny: p.faza === "glowny", runda: p.runda }); // 2.1.21 (P96): ta sama reguła co mecz gracza
       const r = rozegrajPare(s, pozostali[i], pozostali[i + 1], p.faza === "glowny" || dogrywkaWRundzie(s, rDog), finalGlowny);
       if (p.faza === "glowny") premiaPucharuAI(s, p.runda, finalGlowny, r.winner, r.winner === pozostali[i] ? pozostali[i + 1] : pozostali[i]); // równowaga gracz–AI: premie PZPN także dla klubów AI
       pary.push({ dom: pozostali[i], gosc: pozostali[i + 1], wynik: r.tekst });
@@ -716,7 +715,7 @@ export function rundaPucharuAI(s: StanGry): boolean {
   const losAI = losowanieSilnika(s, p.fazaGry, rundaPrzed, pole);
   const lista = losAI ? kolejnoscZLosowania(losAI, pole) : p.fazaGry === "glowny" ? ulozPary(s, rundaPrzed, tasuj([...pole])) : tasuj([...pole]); const pary: { dom: string; gosc: string; wynik: string }[] = []; const zw: string[] = [];
   const grajaAI = lista.length < 2 ? 0 : losAI ? lista.length - (lista.length % 2) : lista.length - wolneDo2n(lista.length); // bez losowania silnika: wolne losy tylko do 2ⁿ
-  for (let i = 0; i + 1 < grajaAI; i += 2) { [lista[i], lista[i + 1]] = gospodarzNizszy(s, lista[i], lista[i + 1]); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); if (p.fazaGry === "glowny") premiaPucharuAI(s, r, fin, x.winner, x.winner === lista[i] ? lista[i + 1] : lista[i]); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
+  for (let i = 0; i + 1 < grajaAI; i += 2) { [lista[i], lista[i + 1]] = gospodarzPucharu(s, lista[i], lista[i + 1], { glowny: p.fazaGry === "glowny", runda: rundaPrzed }); const x = rozegrajPare(s, lista[i], lista[i + 1], p.fazaGry === "glowny" || dogrywkaWRundzie(s, r), fin && p.fazaGry === "glowny"); if (p.fazaGry === "glowny") premiaPucharuAI(s, r, fin, x.winner, x.winner === lista[i] ? lista[i + 1] : lista[i]); pary.push({ dom: lista[i], gosc: lista[i + 1], wynik: x.tekst }); zw.push(x.winner); }
   const wolneAI = lista.slice(grajaAI); // drużyny z wolnym losem (bez meczu)
   for (const w of wolneAI) zw.push(w);
   const wolnyLos = wolneAI[0];

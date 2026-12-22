@@ -12,6 +12,10 @@ import { zpnGracza } from "./zpn";
 import { rozwinAtrybuty } from "./atrybuty";
 import { zKlubem, imieINazwisko } from "./odmiana";
 import { wLidze } from "./audyt2026/ligi";
+import { rng } from "./generatorWydarzen/los";
+import { stanSwiata } from "./generatorSwiata/stan";
+
+const losBarazuJun = (s: StanGry, klubId: string) => { let z = 0; try { z = stanSwiata(s).ziarno; } catch { /* świat bez kroniki */ } return rng(`barazJun|${z}|${s.sezon}|${klubId}`); };
 
 const KAT: KatJun[] = ["U19", "U17"];
 const MIN_LIGI_JUN = 6; // najmniejsza liga juniorów szczebla (mniej klubów regionu — schodzą do niższej ligi)
@@ -137,7 +141,7 @@ export function awanseSpadkiJun(s: StanGry): void {
     if (gora && liga.poziom === 3) {
       const moj = gora.klubId === s.mojKlub;
       const p = Math.max(0.2, Math.min(0.8, 0.5 + (silaJun(s, gora.klubId, "U19") - bazaJun(2)) / 40));
-      const wygrana = Math.random() < p;
+      const wygrana = losBarazuJun(s, gora.klubId).f() < p; // 2.1.21 (P102): los z ziarna świata — ten sam wynik baraży w każdej z 4 karier
       if (moj) s.wiadomosci.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: wygrana ? `🎉 Juniorzy wygrali dwumecz barażowy o Centralną Ligę Juniorów U-19 — od nowego sezonu gramy w CLJ!` : `💔 Juniorzy przegrali dwumecz barażowy o Centralną Ligę Juniorów U-19 — zostają w lidze makroregionalnej.` });
       if (!wygrana) { if (dol && liga.poziom < maxP) { const k = s.kluby[dol.klubId]; if (k) k.juniorPoziom = Math.min(maxP, (k.juniorPoziom ?? liga.poziom) + 1); } continue; }
     }

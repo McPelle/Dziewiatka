@@ -18,6 +18,7 @@ import { kodKraju, nazwaKraju, PO_KODZIE, silaKat, silaZPunktow } from "./kraje"
 import { hakiDnia, stanSwiata, wiadS } from "./stan";
 import type { Edycja, StanSwiata } from "./typy";
 import { kamienMilowy } from "./smaczki";
+import { wyplacCPP } from "../rozgrywkiKadry/ochronaKlubow";
 import { OKNA_U15, oknaSezonuU15 } from "./u15";
 import { imieINazwisko } from "../odmiana";
 
@@ -213,7 +214,7 @@ export function powrotyZKadr(s: StanGry, sw: StanSwiata, t: string, cichy: boole
     if (p.kat === "A" && zagral) { const k = (z.kadraStat ??= { kraj: nazwaKraju(p.kraj), mecze: 0, gole: 0 }); if (k.kraj === nazwaKraju(p.kraj)) { const przed = k.mecze; k.mecze += zagral; k.gole += gole; if (!przed) k.debiut = p.od; milowy = kamienMilowy(przed, k.mecze); } }
     if (zapiszDorobek(z, p, mecze.slice(0, zagral), zagral, gole) && !milowy) milowy = p.kat === "A" ? "debiut w reprezentacji" : `debiut w kadrze ${p.kat.replace("U", "U-")}`; // historia kariery: wszystkie kategorie, debiut z rywalem, turnieje
     let uraz = "";
-    if (zagral && r.szansa(0.025 * zagral * (1 + pod.strefy / 12))) { const t2 = r.wazone(TYPY_URAZOW.filter((x) => x.lekki || x.dni[1] <= 42), (x) => x.waga)!; const dni = r.int(t2.dni[0], t2.dni[1]); nadajUraz(s, z, t2.typ, dni); uraz = `${t2.typ}, ok. ${dni} dni`; }
+    if (zagral && r.szansa(0.025 * zagral * (1 + pod.strefy / 12))) { const t2 = r.wazone(TYPY_URAZOW.filter((x) => x.lekki || x.dni[1] <= 42), (x) => x.waga)!; const dni = r.int(t2.dni[0], t2.dni[1]); nadajUraz(s, z, t2.typ, dni); uraz = `${t2.typ}, ok. ${dni} dni`; if (p.ob) wyplacCPP(s, z, dni, p.kat); /* 2.1.21 (P99) */ }
     // świadczenia dla klubu (tylko kadry A; Polaków rozlicza generator PZPN)
     if (p.ob && z.klubId && s.kluby[z.klubId]) {
       const msT = p.mecze?.some((id) => /^ms\d/.test(id)); const euroT = p.mecze?.some((id) => /^euro\d/.test(id));

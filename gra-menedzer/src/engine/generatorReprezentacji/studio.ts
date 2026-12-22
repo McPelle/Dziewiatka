@@ -22,6 +22,9 @@ import { decyzjePZPN, poMeczuSelekcjonera, sezonSelekcjonera } from "./selekcjon
 import type { Kat, MeczR, RozgrywkiR, StanReprezentacji, ZgrupowanieR } from "./typy";
 import { imieINazwisko } from "../odmiana";
 import { przytnijSkrzynke } from "../skrzynka";
+import { wyplacCPP } from "../rozgrywkiKadry/ochronaKlubow";
+import { szansePowolania, tekstSzansy } from "../rozgrywkiKadry/szansePowolania";
+import { wiescK } from "../kontrakty/stan";
 
 type SR = StanGry & { reprezentacjePZPN?: StanReprezentacji };
 // Laboratorium/tester: REPR_WYL=1 wyłącza generator bez zmian w skryptach (porównanie przed/po).
@@ -195,6 +198,9 @@ function powolaj(s: StanGry, st: StanReprezentacji, zg: ZgrupowanieR, cichy: boo
   decyzjeKlubowPoPowolaniu(s, st, zg); // 2.0.4: polskie kluby AI mogą zatrzymać juniora poza oknem FIFA (zwolnienia.ts — oba tryby)
   zapamietaj(s, st, powolani.filter((p) => s.zawodnicy[p.id]).map((p) => p.id));
   if (cichy) return;
+  // 2.1.21 (P106): zawodnik kariery bez powołania — miejsce w hierarchii sztabu (ta sama ocena, którą wybiera selekcjoner AI)
+  const kz = s.karieraZawodnika?.zawodnikId;
+  if (kz && !powolani.some((p) => p.id === kz)) { const x = szansePowolania(s, st, zg.kat, rJ, zg.od, kz); if (x && x.miejsce <= x.limit * 2) wiescK(s, kz, "📋", tekstSzansy(x)); }
   const def = KADRY[zg.kat];
   const mecze = zg.mecze.map((id) => st.mecze[id]).filter(Boolean).sort((a, b) => a.data.localeCompare(b.data));
   const rywale = mecze.map((m) => (m.dom === "Polska" ? m.gosc : m.dom));
@@ -230,7 +236,7 @@ function zagraj(s: StanGry, st: StanReprezentacji, m: MeczR, cichy: boolean) {
     s.kadraMecze = [{ sezon: s.sezon, data: m.data.split("-").reverse().join("."), kadra: KADRY[m.kat].nazwa, rywal, gs: pl, gr: ry, typ, strzelcy: strz, moi: w.moi.map((id) => `${s.zawodnicy[id]?.imie} ${s.zawodnicy[id]?.nazwisko}`) }, ...(s.kadraMecze ?? [])].slice(0, 30);
   }
   poMeczuSelekcjonera(s, st, m, pl, ry);
-  for (const u of w.urazy) { const z = s.zawodnicy[u.id]; if (z && zg) { (zg.zwolnieni ??= []).push({ id: u.id, powod: `uraz: ${u.typ}` }); if (z.klubId === s.mojKlub && !cichy) wiadR(s, st, `🚑 ${imieINazwisko(z)} wraca ze zgrupowania (${KADRY[m.kat].nazwa}) z urazem — ${u.typ}, przerwa ok. ${u.dni} dni. Lekarz kadry przesłał dokumentację do klubu.`, true); } else if (zg) (zg.zwolnieni ??= []).push({ id: u.id, powod: `uraz: ${u.typ}` }); }
+  for (const u of w.urazy) { const z = s.zawodnicy[u.id]; if (z) wyplacCPP(s, z, u.dni, m.kat); /* 2.1.21 (P99): program ochrony klubów FIFA */ if (z && zg) { (zg.zwolnieni ??= []).push({ id: u.id, powod: `uraz: ${u.typ}` }); if (z.klubId === s.mojKlub && !cichy) wiadR(s, st, `🚑 ${imieINazwisko(z)} wraca ze zgrupowania (${KADRY[m.kat].nazwa}) z urazem — ${u.typ}, przerwa ok. ${u.dni} dni. Lekarz kadry przesłał dokumentację do klubu.`, true); } else if (zg) (zg.zwolnieni ??= []).push({ id: u.id, powod: `uraz: ${u.typ}` }); }
   if (cichy) return;
   const wynik = `${m.dom} – ${m.gosc} ${m.gd}:${m.gg}${m.karne ? ` (k. ${m.karne[0]}:${m.karne[1]})` : ""}`;
   const strz = [...(m.sd ?? []), ...(m.sg ?? [])].length ? ` · gole: ${[...(m.sd ?? []), ...(m.sg ?? [])].join(", ")}` : "";
