@@ -404,6 +404,8 @@ Moduł `oboz.ts` (los `obozFP`, nowe pole opcjonalne `oboz`); wpływ na grę: me
 - Źródło: uchwała Zarządu PZPN nr VII/104 z 30.07.2024 — prawo gry w drugiej dyscyplinie zależy od klubu macierzystego (art. 5: zawodnik z kontraktem — zgoda klubu w Extranecie, cofnięcie → utrata prawa po 7 dniach); zapis w umowie o hali i plaży (kontrakty/zapisy.ts, 2.1.9).
 - MODEL GRY: terminy okresów przygotowawczych (lato 25.06–31.07, zima 10.01–28.02), wybór gracza (grać w drużynie / jechać na obóz), decyzja menedżera dla zawodników własnego klubu (puszcza / nie puszcza), klub AI zatrzymuje zawodnika z kontraktem z szansą 65% (Ekstraklasa) malejącą o 10 p.p. na szczebel (min. 10%), amatora nie zatrzymuje.
 
+- **P145 — sędziowie plażowi w komentarzu**: Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepisy 5–6 (dwóch sędziów + trzeci sędzia, czwarty sędzia, mierzący czas); obsada z `sedziowie.ts` (H27). Gra: relacja meczu plażowego (H46) zawiera decyzje obu sędziów, trzeciego sędziego i mierzącego czas z nazwiskami z obsady. MODEL GRY: treść i czas wpisów.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

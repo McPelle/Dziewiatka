@@ -3825,6 +3825,9 @@ async function sekcja100HalaSesja3() {
       const pozaOkresem = FP.graWOkresiePrzygotowawczym(s, wl, oW, "2026-10-10").moze; const wlas1 = FP.graWOkresiePrzygotowawczym(s, wl, oW, "2026-07-10").moze;
       FP.zakazOboz(s, wl.id, true); const wlas2 = FP.graWOkresiePrzygotowawczym(s, wl, oW, "2026-07-10");
       ok(pozaOkresem && wlas1 && !wlas2.moze && /menedżer/.test(wlas2.powod!) && (!am || FP.graWOkresiePrzygotowawczym(s, am, oA, "2026-07-10").moze) && !!FP.okresPrzygotowawczy("2027-02-01") && !FP.okresPrzygotowawczy("2027-04-01"), "P144 — okres przygotowawczy (lato 25.06–31.07, zima 10.01–28.02): menedżer może nie puścić zawodnika na mecze hali i plaży, amator gra; poza okresem — bez ograniczeń"); }
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const B = FP.ligaFP(s, "pEkstra", 2027, undefined); const mb = FP.symulujMecz(s, B, 0, B.terminarz[0][0][0], B.terminarz[0][0][1]);
+      const W = FP.relacjaMeczu(s, B, 0, mb); const ob = FP.obsadaFP(s, B, 0, mb.a, mb.b);
+      ok(W.filter((x: any) => x.tekst.includes(ob.sedzia) || x.tekst.includes(ob.drugi)).length >= 3 && W.some((x: any) => /Trzeci sędzia/.test(x.tekst)), "P145 — sędziowie plażowi w komentarzu relacji (obaj sędziowie, trzeci sędzia i mierzący czas z obsady)"); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

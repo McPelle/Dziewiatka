@@ -53,3 +53,4 @@ Plaża: drużyny zgłaszają się wiosną, a zawodnik musi być na liście tydzi
 Plaża: w statystykach widać, ile goli strzeliłeś przewrotką albo nożycami.
 Plaża: drużyna, która nie przyjedzie na mecz, przegrywa walkowerem 0:5 i płaci 1000 zł kary.
 Hala i plaża: w okresie przygotowawczym klubu sam decydujesz, czy grasz w hali i na plaży, czy jedziesz na obóz — a klub może Cię nie puścić.
+Plaża: w relacji meczu słychać sędziów — kto odgwizdał faul, kto pilnuje strefy zmian i mierzy czas.

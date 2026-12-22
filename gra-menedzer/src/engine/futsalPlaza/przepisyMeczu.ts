@@ -260,3 +260,6 @@ dodaj({ kod: "P143", dysc: "plaza", tresc: "Walkower na plaży: 0:5 — za niest
 export function walkowerPlaza(winna: 0 | 1, powod: PowodWalkoweraPlazy): { ga: number; gb: number; kara: number; punktyZwyciezcy: number } {
   const [ga, gb] = winna === 0 ? [0, 5] : [5, 0]; return { ga, gb, kara: powod === "niestawienie" ? 1000 : 0, punktyZwyciezcy: 3 };
 }
+
+// ——— P145: sędziowie plażowi — opis w Zasadach; wpisy w relacji (relacja.ts) z obsady (sedziowie.ts, H27) ———
+dodaj({ kod: "P145", dysc: "plaza", tresc: "Sędziowie na plaży: mecz prowadzi dwóch sędziów, pomagają im trzeci sędzia (pilnuje m.in. strefy zmian) i mierzący czas; ich decyzje widać w relacji meczu." });

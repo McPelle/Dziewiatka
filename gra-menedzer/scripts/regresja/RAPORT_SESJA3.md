@@ -407,3 +407,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** zmiana zachowania: zawodnicy z kontraktem częściej opuszczają lipcowe mecze plażowe i zimowe futsalu — balans do obserwacji.
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P145 — sędziowie plażowi w komentarzu
+- **Zrobione:** wpisy sędziów w relacji plażowej, przepis w Zasadach; test w sekcji 100.
+- **Źródło:** FIFA Beach Soccer LotG 2024/25 Przepisy 5–6.
+- **Model gry:** treść wpisów.
+- **Ryzyka:** —
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule
