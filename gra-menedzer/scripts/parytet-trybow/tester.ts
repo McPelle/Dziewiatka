@@ -2879,8 +2879,10 @@ async function sekcja74PrzepisyIfab() {
   const s = swiatMenedzera() as StanGry; const moj0 = s.mojKlub; s.mojKlub = s.ligi[s.ligi.length - 1].kluby[0];
   const l = s.ligi[0]; const kol0 = s.kolejka; const N = 120;
   const reset = () => { for (const id of [...new Set(l.kluby.flatMap((k) => s.kluby[k].zawodnicy))]) { const z = s.zawodnicy[id]; z.kartki = 0; z.zawieszenie = 0; z.kontuzja = 0; z.kondycja = 100; delete (z as any).uraz; } };
-  const kat = (o: string) => /^rzut karny/.test(o) ? (/powtórka/.test(o) ? "karny-powtórka" : /pośredni/.test(o) ? "karny-pośredni" : "karny-inne") : /^rzut sędziowski po urazie/.test(o) ? "sędziowski-uraz" : /^rzut sędziowski/.test(o) ? "sędziowski" : /^rzut wolny pośredni/.test(o) ? "pośredni" : "wrzut/od bramki";
+  const kat = (o: string) => /^opatrywany|odliczania|ponad 8 s/.test(o) ? "2026" : /^rzut karny/.test(o) ? (/powtórka/.test(o) ? "karny-powtórka" : /pośredni/.test(o) ? "karny-pośredni" : "karny-inne") : /^rzut sędziowski po urazie/.test(o) ? "sędziowski-uraz" : /^rzut sędziowski/.test(o) ? "sędziowski" : /^rzut wolny pośredni/.test(o) ? "pośredni" : "wrzut/od bramki";
   const A: Record<string, number> = {}, B: Record<string, number> = {}; let zgodne = 0, wszystkie = 0;
+  const kat26 = (o: string) => /^opatrywany/.test(o) ? "Law 5.3" : /odliczania/.test(o) ? "5 s" : /ponad 8 s/.test(o) ? "8 s" : null;
+  const A26: Record<string, number> = {}, B26: Record<string, number> = {}; const powS = new Set<string>(), powL = new Set<string>();
   for (let i = 0; i < N; i++) {
     const d = l.kluby[i % l.kluby.length], g = l.kluby[(i + 1 + Math.floor(i / l.kluby.length)) % l.kluby.length]; if (d === g) continue;
     s.kolejka = 500 + i; reset();
@@ -2891,6 +2893,10 @@ async function sekcja74PrzepisyIfab() {
     const minS = ws.filter((e) => ["sędziowski", "pośredni", "wrzut/od bramki"].includes(kat(e.opis)) && e.min <= 88).map((e) => `${e.min}|${e.klubId}|${kat(e.opis)}`);
     const minL = new Set(wl.map((e) => `${e.min}|${e.klubId}|${kat(e.opis)}`));
     wszystkie += minS.length; zgodne += minS.filter((x) => minL.has(x)).length;
+    // P13–P14 (Law 5.3, 5 s, 8 s) i P8 (powody kartek): wpisy obu silników
+    for (const e of ws) { const k = kat26(e.opis); if (k) A26[k] = (A26[k] ?? 0) + 1; } for (const e of wl) { const k = kat26(e.opis); if (k) B26[k] = (B26[k] ?? 0) + 1; }
+    for (const e of w.zdarzenia ?? []) if ((e.typ === "zolta" || e.typ === "czerwona") && / — /.test(e.opis)) powS.add(e.opis.split(" — ").slice(1).join(" — "));
+    for (const k of m.kartki) powL.add(k.opis);
   }
   s.kolejka = kol0; s.mojKlub = moj0;
   const op = (x: Record<string, number>) => Object.entries(x).map(([k, v]) => `${k} ${v}`).join(", ");
@@ -2902,6 +2908,24 @@ async function sekcja74PrzepisyIfab() {
   const kodP = czytaj("src/engine/przepisyIfab/index.ts").replace(/\/\/.*$/gm, "");
   ok(!/Math\.random|karieraZawodnika|mojKlub/.test(kodP) && /Przepis 8\.2/.test(czytaj("src/engine/przepisyIfab/README.md")) && /IFAB/.test(czytaj("src/engine/przepisyIfab/README.md")), "moduł nie losuje Math.random i nie zna trybu; README: organ (IFAB) i przepisy");
   ok(/przepis: "ekierka"/.test(czytaj("src/ui/mecz/Relacja.tsx")), "relacja meczu (obie kariery) pokazuje wpisy przepisów");
+  // E) P13–P14: Law 5.3, odliczanie 5 s i 8 s bramkarza — po prawdziwych sytuacjach, w obu silnikach, te same częstości
+  const S = await import("../../src/engine/przepisyIfab/sytuacje");
+  ok(Array.from({ length: 4000 }, (_, i) => S.opiekaPoFaulu(`t74o|${i}`, "zywo", { kartka: i % 2 === 0, bramkarz: false })).every((o, i) => !o || o.schodzi === (i % 2 !== 0))
+    && Array.from({ length: 2000 }, (_, i) => S.opiekaPoFaulu(`t74b|${i}`, "sym", { kartka: false, bramkarz: true })).every((o) => !o || !o.schodzi), "Law 5.3: opatrywany schodzi na minutę; wyjątki — bramkarz i faul ukarany kartką");
+  ok(Array.from({ length: 3000 }, (_, i) => S.odliczanie5s(`t74c|${i}`, "zywo", "wrzut", { prowadzi: false, min: 30 })).every((x) => !x) && Array.from({ length: 3000 }, (_, i) => S.odliczanie5s(`t74c|${i}`, "zywo", "wrzut", { prowadzi: true, min: 30 })).some((x) => x),
+    "5 s: tylko drużyna grająca na czas (prowadzi albo końcówka) — nie losowo w dowolnej minucie");
+  const t26 = (x: Record<string, number>) => (x["Law 5.3"] ?? 0) + (x["5 s"] ?? 0) + (x["8 s"] ?? 0);
+  ok(["Law 5.3", "5 s"].every((k) => (A26[k] ?? 0) > 0 && (B26[k] ?? 0) > 0) && (A26["8 s"] ?? 0) + (B26["8 s"] ?? 0) > 0, `zdarzenia 2026/27 w obu silnikach (${N} meczów) — symulowany: ${op(A26)}; na żywo: ${op(B26)}`);
+  ok(t26(A26) / Math.max(1, t26(B26)) > 0.7 && t26(A26) / Math.max(1, t26(B26)) < 1.43, `częstość zdarzeń 2026/27 ta sama w obu silnikach (±30%: ${t26(A26)} vs ${t26(B26)})`);
+  ok(!/law53\|\$\{kl\}/.test(kodN) && !/u01Sprzetu\(`5s\|/.test(kodN) && !/Math\.random\(\) < 0\.0012/.test(kodN) && /opiekaPoFauluLive\(s, m, z, kartkaZaFaul/.test(kodN) && /ost\.zdarzenie === "aut" \|\| ost\.zdarzenie === "strzal"/.test(kodN) && /zdarzenie === "obrona"/.test(kodN),
+    "mecz na żywo: Law 5.3 po faulu, 5 s po aucie / strzale obok, 8 s po obronie bramkarza (bez losowania co minutę)");
+  // F) P8: pełna lista powodów kartek (Przepis 12) w obu silnikach
+  const wymagane = ["dyskusje z sędzią", "gra na czas", "symulowanie", "niezachowanie odległości przy stałym fragmencie", "zagranie ręką przerywające obiecującą akcję", "wejście na boisko bez zgody sędziego"];
+  ok(wymagane.every((x) => S.POWODY_ZOLTEJ.some((p) => p.tekst === x)) && S.POWOD_KOSZULKA && ["pozbawienie rywala realnej szansy na bramkę", "brutalny faul", "uderzenie rywala", "obraźliwe słowa lub gesty", "plucie na rywala"].every((x) => S.POWODY_CZERWONEJ.some((p) => p.tekst === x)), "lista powodów: napomnienia (niesportowe zachowanie, dyskusje, opóźnianie, odległość, wejście bez zgody, koszulka) i wykluczenia (DOGSO, poważny faul, gwałtowne zachowanie, obraźliwe słowa, plucie)");
+  const wsp = [...powS].filter((x) => powL.has(x));
+  ok(powS.size >= 8 && powL.size >= 8 && wsp.length >= 7, `powody kartek w obu silnikach (symulowany ${powS.size}, na żywo ${powL.size}, wspólne ${wsp.length})`);
+  ok([1, 2, 3].every((k) => Array.from({ length: 300 }, (_, i) => S.powodCzerwonej(`t74r|${i}`, k as 1 | 2 | 3)).every((p) => p.kara === k && (k === 1 ? /szansy/.test(p.tekst) : k === 3 ? /brutaln|uderzenie/.test(p.tekst) : !/szansy|brutaln|uderzenie/.test(p.tekst)))),
+    "powód czerwonej zgodny z wymiarem kary (rozliczenie meczu: szansa → 1 mecz, brutalny / uderzenie → 3+, pozostałe → 2)");
 }
 
 async function sekcja2118CzerwonaHaliPlazy() {

@@ -54,3 +54,37 @@ Mecz symulowany zna tylko gole z planu (bez niewykorzystanych karnych), dlatego 
 (`przebiegKarnegoZWynikiem`: odrzucanie z tego samego modelu), a obok wykorzystanego karnego dokłada z hasza karny
 niewykorzystany w proporcji modelu meczu na żywo (0,24 : 0,76). Kartki z procedury (zwód, kolejne wyjście bramkarza) liczą się
 jak każda żółta w obu silnikach.
+
+# P13–P14 i P8 — przepisy 2026/27 po sytuacjach meczu i powody kartek (`sytuacje.ts`)
+
+## Przepisy (sprawdzone w KROKU 0 — IFAB, Przepisy Gry 2026/27)
+
+* **Przepis 5.3** — zawodnik opatrywany / oceniany na boisku schodzi i wraca dopiero minutę po wznowieniu gry (czas biegnie);
+  wyjątki: bramkarz, uraz po przewinieniu ukaranym kartką (żółtą lub czerwoną).
+* **Przepisy 15.2 / 16.2** — przy grze na czas sędzia odlicza 5 s; wrzut nie wykonany → wrzut dla rywala, rzut od bramki
+  nie wykonany → rzut rożny dla rywala.
+* **Przepis 12** — bramkarz kontrolujący piłkę rękami w swoim polu karnym dłużej niż 8 s → rzut rożny dla rywala (sędzia
+  pokazuje ręką ostatnie 5 s); kartka dopiero przy powtarzaniu.
+* **Przepis 12 — sankcje dyscyplinarne (w wydaniu 2026/27 punkt 12.4).** Napomnienie: opóźnianie wznowienia gry, dyskusje
+  słowem lub gestem, wejście / powrót / zejście z boiska bez zgody sędziego, niezachowanie wymaganej odległości przy wznowieniu,
+  uporczywe przewinienia, niesportowe zachowanie (symulowanie, przewinienie nierozważne, zagranie ręką / faul przerywający
+  obiecującą akcję, rozpraszanie rywala okrzykiem, zdjęcie koszulki lub zakrycie głowy przy celebracji gola), wejście do strefy
+  przeglądu VAR, nadużywanie gestu „VAR”. Wykluczenie: pozbawienie bramki lub realnej szansy na bramkę (DOGSO — także ręką),
+  poważny rażący faul, gryzienie lub plucie, gwałtowne zachowanie, obraźliwe / obelżywe słowa lub gesty, druga żółta,
+  wejście do pomieszczenia operatorów VAR.
+
+## Powiązanie z sytuacją (oba silniki, ten sam model)
+
+| Przepis | Mecz na żywo / tło (`meczNaZywo.ts`) | Mecz symulowany (`mecz.ts`) |
+|---|---|---|
+| 5.3 | po faulu z tej minuty (także kartka za faul = wyjątek) | po faulach ze statystyk meczu i kartkach za faul |
+| 5 s | koniec poprzedniej akcji: aut → wrzut, strzał obok → rzut od bramki; drużyna prowadzi albo ≥ 80. min | wrzuty z hasza minuty, rzuty od bramki po strzałach niecelnych rywala; wynik w tej minucie z planu goli |
+| 8 s | obrona bramkarza (piłka w rękach); prowadzenie, decyzje bramkarza | obrony bramkarza ze statystyk; jak obok |
+| kartki | powód z listy (waga, prowadzenie w końcówce → więcej gry na czas); koszulka — po golu | ten sam powód z listy; czerwona — powód zgodny z wymiarem kary |
+
+Prawdopodobieństwo na sytuację = cel na mecz / liczba takich sytuacji w danym silniku (`SYTUACJE_NA_MECZ`, pomiar 500 meczów
+Ekstraklasy; dla wrzutu i bramkarza w meczu symulowanym mianownik skalibrowany), więc częstość zdarzeń jest ta sama w obu
+silnikach (sekcja parytetu 74). Cele na mecz — model gry (brak oficjalnych statystyk): Law 5.3 0,55, 5 s przy wrzucie 0,22
+i przy rzucie od bramki 0,14, 8 s 0,11 (przed warunkami). Wagi powodów kartek — model gry; wykluczenia ważone jak rozkład
+kar meczu symulowanego (1 mecz 24,5%, 2 mecze 45,5%, rażące 30%). Koszulka przy celebracji — 2% goli (bez samobójów).
+Szybki model tła bez zdarzeń (`zZdarzeniami: false`) nie zapisuje powodów ani zdarzeń (skrócony zapis zna tylko gole, kartki i urazy).

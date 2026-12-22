@@ -42,6 +42,8 @@ import { kartkaRezerwowego } from "./realia5";
 import type { Nastawienie, Pozycja, PozycjaSzczegolowa, StanGry, Wynik, Zawodnik, Zdarzenie } from "./types";
 import { szczebelRegionalny, zpnSciezki } from "./zpn";
 import { dopKlubu, imieINazwisko } from "./odmiana";
+import { bramkarz8s, czyFaulKartki, minutaSytuacji, POWOD_KOSZULKA, zdjecieKoszulki, odliczanie5s, opiekaPoFaulu, powodCzerwonej, powodZoltej, tekst8s, tekstOdliczania, tekstOpieki, wrzutWMinucie } from "./przepisyIfab/sytuacje"; // P13–P14, P8
+import { h32 as h32Syt } from "./generatorKorkow/kolory";
 import { karnyNiewykorzystany, karnyZPrzepisem, kluczMinuty, przebiegKarnegoZWynikiem, rozneZdarzenia, rzutSedziowskiPoUrazie, tekstRzutuPoUrazie, tekstyKarnego, tekstZdarzenia, zdarzeniaMinuty } from "./przepisyIfab"; // P1–P4: ten sam model co mecz na żywo
 import { przygotowanieMeczu } from "./generatorTreningu/przygotowanie"; // trening → mecz (moduł czysty, bez cykli)
 import { hakMurawyMeczu } from "./murawa/hak"; // murawa gospodarza → tempo, urazy, atut (moduł lekki, bez cykli)
@@ -962,6 +964,60 @@ export function zagrajMecz(s: StanGry, dom: Druzyna, gosc: Druzyna, zZdarzeniami
     };
   }
   if (staty) { staty.rozne[0] += rozneIfab[0]; staty.rozne[1] += rozneIfab[1]; } // P4: rzut rożny po wrzucie / rzucie od bramki do własnej siatki
+  // ——— P8 + P13–P14 (engine/przepisyIfab/sytuacje): powody kartek (Przepis 12) i przepisy 2026/27 po prawdziwych sytuacjach meczu
+  // (faule, wrzuty, strzały niecelne → rzut od bramki, obrony bramkarza) — ten sam model i te same częstości co mecz na żywo. ———
+  if (zZdarzeniami && doliczony && staty) {
+    const ids = [dom.klubId, gosc.klubId], kl0 = `${dom.klubId}|${gosc.klubId}|${s.sezon}|${s.kolejka}`;
+    const golePrzed = (j: number, min: number) => zdarzenia.filter((e) => (e.typ === "gol" || e.typ === "samoboj") && e.klubId === ids[j] && e.min < min).length;
+    const prowadzi = (j: number, min: number) => golePrzed(j, min) > golePrzed(1 - j, min);
+    const nazwaD = (j: number) => dopKlubu(s.kluby[ids[j]].nazwa);
+    const fauleZKartka: [number, number] = [0, 0]; const nowe: Zdarzenie[] = [];
+    for (const e of zdarzenia) {
+      const j = e.klubId === dom.klubId ? 0 : 1;
+      if (e.typ === "zolta" && /^\d+\. żółta$/.test(e.opis)) {
+        const pk = powodZoltej(`ifab|kartka|${kl0}|${e.min <= 45 ? 1 : 2}|${e.min}|${e.zawodnikId}`, { prowadziKoncowka: prowadzi(j, e.min) && e.min >= 70 });
+        e.opis += ` — ${pk.tekst}`; if (pk.faul) fauleZKartka[j]++;
+      } else if (e.typ === "czerwona") {
+        const mt = e.opis.match(/^pauza (\d+)$/); if (!mt) continue;
+        const pc = powodCzerwonej(`ifab|kartka|${kl0}|${e.min <= 45 ? 1 : 2}|${e.min}|${e.zawodnikId}`, (+mt[1] >= 3 ? 3 : +mt[1] === 1 ? 1 : 2) as 1 | 2 | 3);
+        e.opis += ` — ${pc.tekst}`; if (pc.faul) fauleZKartka[j]++;
+      }
+    }
+    // P8: zdjęcie koszulki przy celebracji gola — napomnienie strzelca (ten sam klucz i model co mecz na żywo)
+    for (const e of zdarzenia.filter((x) => x.typ === "gol")) {
+      if (!zdjecieKoszulki(`ifab|kosz|${dom.klubId}|${gosc.klubId}|${s.sezon}|${s.kolejka}|${e.zawodnikId}|${e.min}`)) continue;
+      const z = s.zawodnicy[e.zawodnikId]; if (!z) continue; const pz = s.kluby[e.klubId].poziom;
+      z.kartki++; if (kartaM.get(z.id) !== "czerwona") kartaM.set(z.id, "zolta");
+      { const kz = karaZolta(pz, z.kartki); s.kluby[e.klubId].kasa -= kz; if (e.klubId === s.mojKlub) karaMoja += kz; }
+      nowe.push({ min: e.min, klubId: e.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta — ${POWOD_KOSZULKA}` });
+      if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); nowe.push({ min: 90, klubId: e.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
+    }
+    // Law 5.3: opieka po faulu (faule z kartką — wyjątek; pozostałe faule ze statystyk meczu)
+    for (const j of [0, 1]) {
+      const rywXI = (j ? dom : gosc).sklad, kartkowe = zdarzenia.filter((e) => e.klubId === ids[j] && (e.typ === "zolta" || e.typ === "czerwona") && czyFaulKartki(e.opis));
+      const sytu: { min: number; kartka: boolean }[] = [...kartkowe.map((e) => ({ min: e.min, kartka: true })), ...Array.from({ length: Math.max(0, staty.faule![j] - fauleZKartka[j]) }, (_, i) => ({ min: minutaSytuacji(`ifab|f|${kl0}|${j}|${i}`, doliczony!), kartka: false }))];
+      sytu.forEach((f, i) => {
+        const k = `ifab|l53s|${kl0}|${j}|${i}`, id = rywXI[h32Syt(`${k}|z`) % rywXI.length]; if (!id) return;
+        const o = opiekaPoFaulu(k, "sym", { kartka: f.kartka, bramkarz: s.zawodnicy[id]?.poz === "BR" }); if (!o) return;
+        nowe.push({ min: f.min, klubId: ids[1 - j], typ: "przepis", zawodnikId: id, opis: tekstOpieki(o.schodzi) });
+      });
+    }
+    // Law 15.2 / 16.2: wrzuty (z hasza minuty) i rzuty od bramki (strzały niecelne rywala); Law 12: bramkarz z piłką po obronie
+    for (const [pol, od, doMin] of [[1, 1, 45 + doliczony[0]], [2, 46, 90 + doliczony[1]]] as const) for (let min = od; min <= doMin; min++) {
+      const k = `ifab|wrz|${kl0}|${pol}|${min}`; if (!wrzutWMinucie(k)) continue;
+      const j = h32Syt(`${k}|s`) & 1, mz = pol === 1 ? Math.min(45, min) : min;
+      if (odliczanie5s(`${k}|5`, "sym", "wrzut", { prowadzi: prowadzi(j, mz), min: mz })) nowe.push({ min: mz, klubId: ids[1 - j], typ: "przepis", zawodnikId: "", opis: tekstOdliczania("wrzut", nazwaD(1 - j)) });
+    }
+    for (const j of [0, 1]) {
+      const niecelne = Math.max(0, staty.strz[1 - j] - staty.celne[1 - j]); // rzut od bramki dla j po strzale obok rywala
+      for (let i = 0; i < niecelne; i++) { const k = `ifab|rob|${kl0}|${j}|${i}`, mz = minutaSytuacji(k, doliczony!);
+        if (odliczanie5s(k, "sym", "odBramki", { prowadzi: prowadzi(j, mz), min: mz })) { staty.rozne[1 - j]++; nowe.push({ min: mz, klubId: ids[1 - j], typ: "przepis", zawodnikId: "", opis: tekstOdliczania("rzutOdBramki", nazwaD(1 - j)) }); } }
+      const gk = [...(j ? pG : pD).naBoisku].find((id) => s.zawodnicy[id]?.poz === "BR"); if (!gk) continue;
+      for (let i = 0; i < (staty.obronione?.[j] ?? 0); i++) { const k = `ifab|8s|${kl0}|${j}|${i}`, mz = minutaSytuacji(k, doliczony!);
+        if (bramkarz8s(k, "sym", { prowadzi: prowadzi(j, mz), decyzje: U(s.zawodnicy[gk], "dec") })) { staty.rozne[1 - j]++; nowe.push({ min: mz, klubId: ids[1 - j], typ: "przepis", zawodnikId: gk, opis: tekst8s(nazwaD(1 - j)) }); } }
+    }
+    zdarzenia.push(...nowe); zdarzenia.sort((a, b) => a.min - b.min);
+  }
   // Obsada sędziowska (sedzia) policzona na początku meczu — patrz C2 wyżej.
   if (obserwatorzyMeczu.length || sluchaczeMeczu.length) for (const f of [...obserwatorzyMeczu, ...sluchaczeMeczu]) f({ dom: dom.klubId, gosc: gosc.klubId, gd, gg, zdarzenia, naBoisku: { [dom.klubId]: pD.naBoisku, [gosc.klubId]: pG.naBoisku }, s, puchar: !!opcje?.puchar });
   statystykiSzybkiegoMeczu(s, { dom, gosc, gd, gg, zdarzenia, liniaD: pD.linia, liniaG: pG.linia, naBoiskuD: pD.naBoisku, naBoiskuG: pG.naBoisku, asysty: asyM, puchar: opcje?.puchar, xg: [lamD, lamG] }); // statystyki ligowe: minuty, oceny, kartki wg rozgrywek (engine/statystykiLigowe)
@@ -995,7 +1051,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
       const z = s.zawodnicy[k.id]; if (!z) continue;
       if (k.typ === "zolta") {
         z.kartki++; kartaM.set(z.id, "zolta"); { const kz = karaZolta(pz, z.kartki); s.kluby[zesp.klubId].kasa -= kz; if (zesp.klubId === s.mojKlub) karaMoja += kz; }
-        zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta` });
+        zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "zolta", zawodnikId: z.id, opis: `${z.kartki}. żółta${k.opis ? ` — ${k.opis}` : ""}` }); // P8: powód (Przepis 12), jak w meczu symulowanym
         if (z.kartki % 4 === 0) { const pauza = z.kartki >= 12 ? 2 : 1; z.zawieszenie = Math.max(z.zawieszenie, pauza); zdarzenia.push({ min: 90, klubId: zesp.klubId, typ: "zawieszenie", zawodnikId: z.id, opis: `${z.kartki} żółtych — pauza ${pauza} kol.` }); }
       } else {
         const druga = k.opis === "druga żółta";
@@ -1011,7 +1067,7 @@ export function meczZeScenariusza(s: StanGry, m: import("./meczNaZywo").MeczLive
         kartaM.set(z.id, "czerwona");
         const kara = KARA_CZERWONA[Math.min(8, pz - 1)] * (z.zawieszenie >= 3 ? 2 : 1);
         s.kluby[zesp.klubId].kasa -= kara; if (zesp.klubId === s.mojKlub) karaMoja += kara;
-        zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "czerwona", zawodnikId: z.id, opis: druga ? "druga żółta — pauza 1 kol." : `pauza ${z.zawieszenie}` });
+        zdarzenia.push({ min: k.min, klubId: zesp.klubId, typ: "czerwona", zawodnikId: z.id, opis: druga ? "druga żółta — pauza 1 kol." : `pauza ${z.zawieszenie}${k.opis ? ` — ${k.opis}` : ""}` });
       }
     }
     for (const u of m.urazy.filter((x) => x.klubId === zesp.klubId)) {

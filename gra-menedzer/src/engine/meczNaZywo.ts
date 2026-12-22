@@ -55,6 +55,7 @@ import { losowanieKapitanow, losowanieKarnych, opaskaNaBoisku, przekazanieOpaski
 import { wMiejscowosci } from "./audyt2026/miejsce";
 import { bonusOpanowaniaRytualu, mnoznikFauliRywala, mnoznikKartekCharakteru, wplywStylu } from "./tozsamosc/rdzen"; // 2.1.10: charakter — ten sam mnożnik kartek co mecz w tle i z raportem; 2.1.11: styl gry i rytuał (te same funkcje)
 import { rytualyPrzedMeczem, tekstRytualuTunel } from "./tozsamosc/przedmecz"; // 2.1.11: rytuały w relacji z tunelu
+import { bramkarz8s, odliczanie5s, opiekaPoFaulu, powodCzerwonej, powodZoltej, POWOD_KOSZULKA, tekst8s, tekstOdliczania, tekstOpieki, zdjecieKoszulki } from "./przepisyIfab/sytuacje"; // P13–P14, P8 (wspólne z mecz.ts)
 import { kluczMinuty, przebiegKarnego, rozneZdarzenia, rzutSedziowskiPoUrazie, tekstRzutuPoUrazie, tekstyKarnego, tekstZdarzenia, zdarzeniaMinuty, type WynikKopniecia } from "./przepisyIfab"; // P1–P4: Przepisy 8, 12–16 (wspólne z mecz.ts)
 import {
   aktorzyZDruzyny, budujAkcje, charakterTrenera, czasBronic, czasGonic, formy, golNieuznany, golUznanySporny, karnyPodyktowany, komentarzBledu, Los,
@@ -407,15 +408,7 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     for (const z of [m.dom, m.gosc]) for (const id of z.naBoisku) { const p = s.zawodnicy[id]; if (p) p.kondycja = Math.min(100, p.kondycja + 2); }
     m.komentarz.unshift({ min: minTxt, typ: "info", tekst: cz >= 3 ? "🥤 Przerwa na schłodzenie (upał) — 3 minuty: woda, mokre ręczniki, trenerzy korzystają, żeby przekazać wskazówki. Czas zostanie doliczony." : "🥤 Na wniosek kierowników drużyn sędzia zarządza krótką przerwę na płyny (upał) — najwyżej minuta, czas zostanie doliczony." });
   }
-  // R078 (Przepisy Gry 2025/26): bramkarz trzyma piłkę w rękach dłużej niż 8 sekund → rzut rożny dla rywali
-  if (Math.random() < 0.0012) {
-    const zesp = Math.random() < 0.5 ? m.dom : m.gosc, gk = bramkarz(s, zesp);
-    const roz = zesp === m.dom ? m.gd - m.gg : m.gg - m.gd;
-    if (gk && (roz > 0 || Math.random() < 0.3) && Math.random() < 1.2 - u(gk, "dec") / 100) {
-      const j = zesp === m.dom ? 1 : 0; m.staty.rozne[j]++;
-      m.komentarz.unshift({ min: minTxt, typ: "stały", strona: j ? "gosc" : "dom", tekst: `⏱ ${nz(s, gk.id)} za długo trzyma piłkę w rękach — sędzia odlicza na palcach i po 8 sekundach dyktuje RZUT ROŻNY dla ${dopKlubu(s.kluby[(j ? m.gosc : m.dom).klubId].nazwa)} (nowy przepis gry).` });
-    }
-  }
+  // R078 / Law 12: bramkarz z piłką w rękach ponad 8 s → rzut rożny — po prawdziwej obronie (przepisyIfab2026, engine/przepisyIfab/sytuacje)
   przepisyIfabMinuty(s, m, minZap, minTxt); // P1, P3, P4 (engine/przepisyIfab): rzut sędziowski, rzuty wolne pośrednie, bramka z wrzutu
   przepisyIfab2026(s, m, minTxt); // łatka 1.17: Law 5.3 (minuta poza boiskiem), Law 15/16 (odliczanie 5 s) — engine/przepisyGry2026
   const [lD, lG] = tempoGoli(s, m);
@@ -743,7 +736,8 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     const moje = z.klubId === s.mojKlub;
     const mn = moje && okr === "spokojnie" ? 0.5 : moje && okr === "pressing" ? 1.3 : 1;
     const fRyw = mnoznikFauliRywala((z === m.dom ? m.gosc : m.dom).naBoisku.map((id) => s.zawodnicy[id])); // 2.1.11: dryblerzy rywala wymuszają faule (ten sam mnożnik co mecz w tle)
-    if (szansa(0.13 * mn * sL.faule * fRyw)) m.staty.faule[j]++; else { const kk = komentarzKorzysci(s, sL, (z === m.dom ? m.gosc : m.dom).klubId); if (kk) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: kk }); }
+    const faulTeraz = szansa(0.13 * mn * sL.faule * fRyw); let kartkaZaFaul = false;
+    if (faulTeraz) m.staty.faule[j]++; else { const kk = komentarzKorzysci(s, sL, (z === m.dom ? m.gosc : m.dom).klubId); if (kk) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: kk }); }
     if (!z.naBoisku.length) continue;
     const czasMn = !moje && okr === "czas" ? 1 : moje && okr === "czas" ? 1.4 : 1;
     const temp = temperaturaMeczu(`${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}`); // rozrzut kartek między meczami (sędzia, stawka)
@@ -752,14 +746,19 @@ export function krokMinuty(s: StanGry, m: MeczLive): boolean {
     if (szansa(0.0175 * zSzczebla(KAL.kartkiNaZywo.zolteSzczebla, m.poziom) * temp * mn * czasMn * sL.kartki(z.klubId) * chMn)) {
       const id = wybierzZ(s, z.naBoisku, (p) => (z.zolte.includes(p.id) ? KAL.kartkiNaZywo.ostroznoscPoZoltej : 1) * (p.cechy?.includes("nerwowy") ? 1.55 : 1) * (p.cechy?.includes("profesjonalista") ? 0.8 : 1) * mnoznikKartekCharakteru(p) * wplywStylu(p).kartki * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1)
         * (0.75 + u(p, "agr") / 200) * (1.29 - u(p, "temper") / 200) * (1.168 - u(p, "sport") / 333))!.id;
-      const powodK = moje && okr === "czas" && szansa(0.4) ? "gra na czas" : wybierz(["faul taktyczny", "ostre wejście", "dyskusje z sędzią", "faul od tyłu"]);
-      if (/faul|wejście/.test(powodK)) faulPrzedKartka(s, m, z);
+      // P8 (Przepis 12): pełna lista powodów napomnień — ten sam model co mecz symulowany (engine/przepisyIfab/sytuacje)
+      const roz = z === m.dom ? m.gd - m.gg : m.gg - m.gd;
+      const pk = powodZoltej(`ifab|kartka|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${m.polowa}|${m.min}|${id}`, { prowadziKoncowka: roz > 0 && m.min >= 70 });
+      const powodK = moje && okr === "czas" && szansa(0.4) ? "gra na czas" : pk.tekst;
+      if (pk.faul && powodK !== "gra na czas") { faulPrzedKartka(s, m, z); kartkaZaFaul = true; }
       dajKartke(s, m, z, id, minZap, minTxt, "zolta", powodK);
     } else if (szansa(KAL.kartkiNaZywo.czerwonaNaMinute * zSzczebla(KAL.kartki.czerwoneSzczebla, m.poziom) * temp * mn * sL.kartki(z.klubId) * chMn)) {
       faulPrzedKartka(s, m, z);
       const czerw = wybierzZ(s, z.naBoisku, (p) => (p.cechy?.includes("nerwowy") ? 1.5 : 1) * mnoznikKartekCharakteru(p) * (p.poz === "OBR" || p.poz === "POM" ? 1.3 : p.poz === "BR" ? 0.15 : 1))?.id ?? wybierz(z.naBoisku);
-      dajKartke(s, m, z, czerw, minZap, minTxt, "czerwona", wybierz(["brutalny faul", "przerwanie realnej szansy na bramkę", "uderzenie rywala"]));
+      const pc = powodCzerwonej(`ifab|kartka|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${m.polowa}|${m.min}|${czerw}`); kartkaZaFaul = pc.faul; // P8 (Przepis 12): powody wykluczenia
+      dajKartke(s, m, z, czerw, minZap, minTxt, "czerwona", pc.tekst);
     }
+    if (faulTeraz || kartkaZaFaul) opiekaPoFauluLive(s, m, z, kartkaZaFaul, minZap, minTxt); // P13–P14 / Law 5.3: opieka po prawdziwym faulu
     // zgubiony but (IFAB 4: gra do najbliższej przerwy w grze) — hasz zamiast losowania, by nie przesuwać strumienia RNG meczu
     if (z.naBoisku.length && u01Sprzetu(`but|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${minTxt}|${z.klubId}`) < 0.0007) { const zz = s.zawodnicy[z.naBoisku[h32Sprzetu(`${minTxt}|${z.klubId}`) % z.naBoisku.length]]; if (zz) m.komentarz.unshift({ min: minTxt, typ: "akcja", tekst: zgubionyBut(zz.nazwisko, `${m.dom.klubId}|${minTxt}|${zz.id}`) }); }
     // urazy
@@ -1006,6 +1005,8 @@ function zapiszGol(s: StanGry, m: MeczLive, z: ZespolLive, strona: "dom" | "gosc
   const mojGol = (strona === "dom") === (m.moja === "dom");
   m.komentarz.unshift({ min: minTxt, typ: "gol", strona, tekst: `${tekst}! ${m.gd}:${m.gg}${mojGol ? " — trybuny szaleją!" : ""}` });
   m.wazne = { typ: "gol", strona, id: sid, tekst: `GOL! ${nz(s, sid)}` };
+  if (typ !== "samoboj" && z.naBoisku.includes(sid) && zdjecieKoszulki(`ifab|kosz|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${sid}|${min}`)) // P8: celebracja bez koszulki = żółta
+    dajKartke(s, m, z, sid, min, minTxt, "zolta", POWOD_KOSZULKA);
   // reakcja trenera AI przy linii (charakter z DNA): wściekłość, spokój, notes, tablet…
   { const L = losAkcji(s, m, `gol${m.gole.length}`);
     for (const [zz, strz] of [[z, true], [obr, false]] as [ZespolLive, boolean][]) if (!decydujeGracz(s, zz.klubId) && L.szansa(0.22))
@@ -1030,23 +1031,7 @@ function przepisyIfab2026(s: StanGry, m: MeczLive, minTxt: string) {
     m.pozaBoiskiem = m.pozaBoiskiem.filter((p) => m.min < p.wraca);
   }
   if (m.koniec || przerwa(m)) return;
-  // Law 5.3: opieka medyczna na boisku
-  const h = u01Sprzetu(`law53|${kl}`);
-  if (h < 0.006) {
-    const sd: "dom" | "gosc" = u01Sprzetu(`law53s|${kl}`) < 0.5 ? "dom" : "gosc"; const z = sd === "dom" ? m.dom : m.gosc;
-    const pola = z.naBoisku.filter((x) => !(m.pozaBoiskiem ?? []).some((p) => p.id === x));
-    if (pola.length >= 9) {
-      const id = pola[h32Sprzetu(`law53z|${kl}`) % pola.length];
-      const faulZKartka = m.kartki.some((k) => k.min === m.min && k.klubId !== z.klubId);
-      const bramkarz = s.zawodnicy[id]?.poz === "BR";
-      if (minutaPozaBoiskiem({ bramkarz, faulZKartka })) {
-        z.naBoisku = z.naBoisku.filter((x) => x !== id);
-        (m.pozaBoiskiem ??= []).push({ sd, id, wraca: m.min + 1 + MINUTA_POZA_BOISKIEM });
-        dolicz(m, 0.5);
-        m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🩹 ${nz(s, id)} opatrywany na murawie — po opiece musi zejść i wróci dopiero minutę po wznowieniu gry (nowy przepis gry). ${s.kluby[z.klubId].nazwa} chwilę w osłabieniu.` });
-      } else m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🩹 ${nz(s, id)} opatrywany na murawie — ${bramkarz ? "bramkarz" : "faulowany, rywal ukarany kartką"}, więc może zostać na boisku.` });
-    }
-  }
+  // Law 5.3: opieka medyczna na boisku — po prawdziwym faulu (opiekaPoFauluLive, pętla fauli w krokMinuty)
   // łatka 1.19 C (Law 5.3): krwawiąca rana — zawodnik schodzi, wraca dopiero w czystej (zapasowej) koszulce; numer ten sam
   // (komplet z nazwiskiem, bez nazwiska albo numer z taśmy — wg szczebla). Hasz — strumień RNG meczu bez zmian. Wspólne dla trybów.
   for (const sd of ["dom", "gosc"] as const) {
@@ -1062,21 +1047,46 @@ function przepisyIfab2026(s: StanGry, m: MeczLive, minTxt: string) {
     dolicz(m, 0.5);
     m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: tekstZejsciaKrew(nz(s, id), zk) });
   }
-  // Law 15.2 / 16.2: odliczanie 5 sekund przy grze na czas
-  const h5 = u01Sprzetu(`5s|${kl}`);
-  if (h5 < 0.004) {
-    const zesp = h5 < 0.002 ? m.dom : m.gosc; const roz = zesp === m.dom ? m.gd - m.gg : m.gg - m.gd;
-    if (roz > 0 || m.min >= 80) {
-      const w: Wznowienie = u01Sprzetu(`5sw|${kl}`) < 0.6 ? "wrzut" : "rzutOdBramki";
-      const sk = skutekOdliczania(w); const j = zesp === m.dom ? 1 : 0; const rywal = s.kluby[(j ? m.gosc : m.dom).klubId].nazwa;
-      if (sk.wznowienie === "rozny") m.staty.rozne[j]++;
-      m.komentarz.unshift({ min: minTxt, typ: "stały", strona: j ? "gosc" : "dom", tekst: w === "wrzut"
-        ? `⏱ ${s.kluby[zesp.klubId].nazwa} grają na czas przy wrzucie — sędzia odlicza ${SEKUNDY_ODLICZANIA} sekund i oddaje wrzut ${dopKlubu(rywal)}.`
-        : `⏱ ${s.kluby[zesp.klubId].nazwa} zwlekają z rzutem od bramki — po ${SEKUNDY_ODLICZANIA} sekundach odliczania sędzia dyktuje RZUT ROŻNY dla ${dopKlubu(rywal)}.` });
-    }
+  // Law 15.2 / 16.2 i Law 12 (8 s) — z końca poprzedniej akcji: aut → wrzut, strzał obok → rzut od bramki, obrona → bramkarz z piłką
+  const ost = m.sekwencja[m.sekwencja.length - 1], wzn: "dom" | "gosc" = m.pilka.strona === "dom" ? "gosc" : "dom";
+  if (!ost?.zdarzenie) return;
+  const prow = (sd: "dom" | "gosc") => (sd === "dom" ? m.gd - m.gg : m.gg - m.gd) > 0;
+  const minZ = m.polowa === 1 ? Math.min(45, m.min) : m.min;
+  if (ost.zdarzenie === "aut" || ost.zdarzenie === "strzal") {
+    const w: Wznowienie = ost.zdarzenie === "aut" ? "wrzut" : "rzutOdBramki";
+    if (!odliczanie5s(`ifab|5s|${kl}`, "zywo", w === "wrzut" ? "wrzut" : "odBramki", { prowadzi: prow(wzn), min: m.min })) return;
+    const zesp = wzn === "dom" ? m.dom : m.gosc; const sk = skutekOdliczania(w); const j = zesp === m.dom ? 1 : 0; const rywal = s.kluby[(j ? m.gosc : m.dom).klubId].nazwa;
+    if (sk.wznowienie === "rozny") m.staty.rozne[j]++;
+    m.komentarz.unshift({ min: minTxt, typ: "stały", strona: j ? "gosc" : "dom", tekst: w === "wrzut"
+      ? `⏱ ${s.kluby[zesp.klubId].nazwa} grają na czas przy wrzucie — sędzia odlicza ${SEKUNDY_ODLICZANIA} sekund i oddaje wrzut ${dopKlubu(rywal)}.`
+      : `⏱ ${s.kluby[zesp.klubId].nazwa} zwlekają z rzutem od bramki — po ${SEKUNDY_ODLICZANIA} sekundach odliczania sędzia dyktuje RZUT ROŻNY dla ${dopKlubu(rywal)}.` });
+    (m.przepisy ??= []).push({ min: minZ, klubId: (j ? m.gosc : m.dom).klubId, zawodnikId: "", opis: tekstOdliczania(w, dopKlubu(rywal)) });
+  } else if (ost.zdarzenie === "obrona" && ost.nosnik && s.zawodnicy[ost.nosnik]?.poz === "BR") {
+    const gk = s.zawodnicy[ost.nosnik], zesp = m.dom.naBoisku.includes(gk.id) ? m.dom : m.gosc.naBoisku.includes(gk.id) ? m.gosc : null; if (!zesp) return;
+    const sd = zesp === m.dom ? "dom" : "gosc";
+    if (!bramkarz8s(`ifab|8s|${kl}`, "zywo", { prowadzi: prow(sd), decyzje: u(gk, "dec") })) return;
+    const j = zesp === m.dom ? 1 : 0; m.staty.rozne[j]++; const ryw = dopKlubu(s.kluby[(j ? m.gosc : m.dom).klubId].nazwa);
+    m.komentarz.unshift({ min: minTxt, typ: "stały", strona: j ? "gosc" : "dom", tekst: `⏱ ${nz(s, gk.id)} za długo trzyma piłkę w rękach — sędzia odlicza na palcach i po 8 sekundach dyktuje RZUT ROŻNY dla ${ryw} (nowy przepis gry).` });
+    (m.przepisy ??= []).push({ min: minZ, klubId: (j ? m.gosc : m.dom).klubId, zawodnikId: gk.id, opis: tekst8s(ryw) });
   }
 }
 
+/** Law 5.3 po faulu (pętla fauli): faulowany opatrywany na boisku schodzi na minutę; wyjątki: bramkarz, faul ukarany kartką. */
+function opiekaPoFauluLive(s: StanGry, m: MeczLive, faulujacy: ZespolLive, kartka: boolean, minZap: number, minTxt: string) {
+  if (m.koniec || przerwa(m)) return;
+  const z = faulujacy === m.dom ? m.gosc : m.dom, sd: "dom" | "gosc" = z === m.dom ? "dom" : "gosc";
+  const pola = z.naBoisku.filter((x) => !(m.pozaBoiskiem ?? []).some((q) => q.id === x)); if (pola.length < 9) return;
+  const kl = `ifab|l53|${m.dom.klubId}|${m.gosc.klubId}|${s.sezon}|${s.kolejka}|${m.polowa}|${m.min}|${sd}`;
+  const id = pola[h32Sprzetu(`${kl}|z`) % pola.length]; const bramkarzO = s.zawodnicy[id]?.poz === "BR";
+  const o = opiekaPoFaulu(kl, "zywo", { kartka, bramkarz: bramkarzO }); if (!o) return;
+  if (o.schodzi && minutaPozaBoiskiem({ bramkarz: bramkarzO, faulZKartka: kartka })) {
+    z.naBoisku = z.naBoisku.filter((x) => x !== id);
+    (m.pozaBoiskiem ??= []).push({ sd, id, wraca: m.min + 1 + MINUTA_POZA_BOISKIEM });
+    dolicz(m, 0.5);
+    m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🩹 ${nz(s, id)} opatrywany na murawie po faulu — po opiece musi zejść i wróci dopiero minutę po wznowieniu gry (nowy przepis gry). ${s.kluby[z.klubId].nazwa} chwilę w osłabieniu.` });
+  } else m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🩹 ${nz(s, id)} opatrywany na murawie — ${bramkarzO ? "bramkarz" : "faulowany, rywal ukarany kartką"}, więc może zostać na boisku.` });
+  (m.przepisy ??= []).push({ min: minZap, klubId: z.klubId, zawodnikId: id, opis: tekstOpieki(o.schodzi) });
+}
 /** P1, P3, P4 (engine/przepisyIfab) — zdarzenia minuty z tego samego modelu i klucza co mecz symulowany (mecz.ts):
  *  rzut sędziowski (8.2), rzuty wolne pośrednie (12.2/13), bramka z wrzutu / rzutu od bramki nieuznana (15/16). Hasz — RNG bez zmian. */
 function przepisyIfabMinuty(s: StanGry, m: MeczLive, minZap: number, minTxt: string) {
