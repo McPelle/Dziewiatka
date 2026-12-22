@@ -6,7 +6,9 @@
 // wygaśnięciu kontraktu, bez winy trenera). Wynagrodzenie za okres wypowiedzenia to wierzytelność w upadłości — gra
 // niczego nie wypłaca (brak źródła, ile odzyska masa upadłości).
 import type { StanGry } from "../types";
-import { zapewnijBezPracy } from "../karuzelaTrenerska/bezPracy";
+/** Hak (rejestruje karuzelaTrenerska/bezPracy przy ładowaniu) — bez importu wprost, żeby nie zamknąć cyklu sezon → nadzór → karuzela → dzien → sezon. */
+let hakBezPracy: ((s: StanGry, powod: "wygasl", odprawa: number) => unknown) | undefined;
+export function ustawHakBezPracy(f: (s: StanGry, powod: "wygasl", odprawa: number) => unknown) { hakBezPracy = f; }
 
 /** Okres wypowiedzenia (tygodnie) wg stażu w sezonach — art. 36 § 1 KP; przy upadłości 3 mies. skracane do 1 (art. 36[1]). */
 export function wypowiedzenieTygodnie(sezonyStazu: number, upadlosc = true): number {
@@ -24,6 +26,6 @@ export function koniecPracyTreneraPoUpadlosci(s: StanGry, nazwaKlubu: string): s
   const tyg = wypowiedzenieTygodnie(staz);
   s.zwolniony = true; s.powodWolny = "wygasl"; s.propozycjaTrenera = undefined;
   s.ofertyTrenera = (s.ofertyTrenera ?? []).filter((x) => !x.obecny);
-  zapewnijBezPracy(s, "wygasl", 0);
+  hakBezPracy?.(s, "wygasl", 0);
   return `📄 Syndyk masy upadłości ${nazwaKlubu} wypowiedział Twoją umowę (okres wypowiedzenia ${tyg === 2 ? "2 tygodnie" : "1 miesiąc"}, ze zwolnieniem z obowiązku pracy). Wynagrodzenie za ten okres zgłoszono do masy upadłości. Jesteś wolnym trenerem — możesz przyjmować oferty.`;
 }
