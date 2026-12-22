@@ -32,8 +32,8 @@ export interface ParametryProfilu {
   cienieMiekkie: boolean;
   /** MSAA kontekstu (antialias) */
   antyaliasing: boolean;
-  /** LOD tłumu: udział widzów rysowanych, odległość pełnych sylwetek [m] */
-  tlum: { udzial: number; pelneDo: number };
+  /** LOD tłumu: maks. widzów (sylwetki z atlasu), promień kibiców 3D [m] i ich budżet na klatkę */
+  tlum: { maks: number; pelneDo: number; budzet3d: number };
   /** cel klatek */
   fpsCel: 30 | 60;
   /** budżet pamięci tekstur [MB] (iOS przycinany w budzetTeksturMB) */
@@ -43,10 +43,10 @@ export interface ParametryProfilu {
 }
 
 export const PARAMETRY: Record<ProfilGrafiki, ParametryProfilu> = {
-  slaby: { profil: "slaby", etykieta: "Słaby", dprMaks: 1.5, pikseleMaks: 1.3e6, teksturaMaks: 1024, skalaTekstur: 0.5, anizotropia: 2, cienie: 0, cienieMiekkie: false, antyaliasing: false, tlum: { udzial: 0.35, pelneDo: 25 }, fpsCel: 30, budzetMB: 96, lekka: true },
-  sredni: { profil: "sredni", etykieta: "Średni", dprMaks: 2, pikseleMaks: 3.7e6, teksturaMaks: 2048, skalaTekstur: 1, anizotropia: 4, cienie: 1024, cienieMiekkie: false, antyaliasing: true, tlum: { udzial: 0.6, pelneDo: 40 }, fpsCel: 60, budzetMB: 192, lekka: false },
-  wysoki: { profil: "wysoki", etykieta: "Wysoki", dprMaks: 2, pikseleMaks: 5.9e6, teksturaMaks: 2048, skalaTekstur: 1, anizotropia: 8, cienie: 2048, cienieMiekkie: true, antyaliasing: true, tlum: { udzial: 0.85, pelneDo: 60 }, fpsCel: 60, budzetMB: 384, lekka: false },
-  ultra: { profil: "ultra", etykieta: "ULTRA 4K", dprMaks: 3, pikseleMaks: 8.3e6, teksturaMaks: 4096, skalaTekstur: 2, anizotropia: 16, cienie: 4096, cienieMiekkie: true, antyaliasing: true, tlum: { udzial: 1, pelneDo: 90 }, fpsCel: 60, budzetMB: 768, lekka: false },
+  slaby: { profil: "slaby", etykieta: "Słaby", dprMaks: 1.5, pikseleMaks: 1.3e6, teksturaMaks: 1024, skalaTekstur: 0.5, anizotropia: 2, cienie: 0, cienieMiekkie: false, antyaliasing: false, tlum: { maks: 9000, pelneDo: 0, budzet3d: 0 }, fpsCel: 30, budzetMB: 96, lekka: true },
+  sredni: { profil: "sredni", etykieta: "Średni", dprMaks: 2, pikseleMaks: 3.7e6, teksturaMaks: 2048, skalaTekstur: 1, anizotropia: 4, cienie: 1024, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 22000, pelneDo: 40, budzet3d: 700 }, fpsCel: 60, budzetMB: 192, lekka: false },
+  wysoki: { profil: "wysoki", etykieta: "Wysoki", dprMaks: 2, pikseleMaks: 5.9e6, teksturaMaks: 2048, skalaTekstur: 1, anizotropia: 8, cienie: 2048, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 22000, pelneDo: 40, budzet3d: 700 }, fpsCel: 60, budzetMB: 384, lekka: false },
+  ultra: { profil: "ultra", etykieta: "ULTRA 4K", dprMaks: 3, pikseleMaks: 8.3e6, teksturaMaks: 4096, skalaTekstur: 2, anizotropia: 16, cienie: 4096, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 32000, pelneDo: 60, budzet3d: 1400 }, fpsCel: 60, budzetMB: 768, lekka: false },
 };
 /** iOS (Safari zamyka kartę po przekroczeniu pamięci WebContent): sufit budżetu tekstur [MB] */
 export const BUDZET_IOS_MB: Record<ProfilGrafiki, number> = { slaby: 96, sredni: 160, wysoki: 320, ultra: 512 };
@@ -234,3 +234,22 @@ type Sluchacz = (p: ProfilGrafiki) => void;
 const sluchacze = new Set<Sluchacz>();
 export function naZmianeProfilu(f: Sluchacz): () => void { sluchacze.add(f); return () => { sluchacze.delete(f); }; }
 function powiadom() { const p = profilAktywny().profil; for (const f of sluchacze) { try { f(p); } catch { /* */ } } }
+
+// ——— cienie, antyaliasing, tłum (czyste; sceny podają swoje dotychczasowe wartości jako „bazowe”) ———
+/** Bok mapy cieni: ULTRA podnosi do 4096 (o ile GPU przyjmie), średni przycina do 1024, wysoki/słaby bez zmian względem sceny. */
+export function mapaCieni(p: ParametryProfilu, bazowa: number, gpuMax = 0): number {
+  if (p.profil === "ultra") return Math.max(bazowa, Math.min(bazowa * 2, p.cienie, gpuMax > 0 ? gpuMax : p.cienie)); // ×2 — auto-jakość meczu dalej może zejść
+  if (p.profil === "sredni") return Math.min(bazowa, p.cienie);
+  return bazowa;
+}
+/** Próbki MSAA w łańcuchu efektów (render target): przy natywnym 3× na ULTRA 2 próbki wystarczą (gęstość pikseli wygładza
+ *  krawędzie), oszczędzając przepustowość dla 60 kl./s; inaczej 4 (jak dotąd). Bez antyaliasingu w profilu — 0. */
+export function probkiMsaa(p: ParametryProfilu, dprRenderu: number): number {
+  if (!p.antyaliasing) return 0;
+  return p.profil === "ultra" && dprRenderu >= 2.5 ? 2 : 4;
+}
+/** LOD tłumu sceny: lekka grafika zawsze jak dotąd (9000 sylwetek, bez kibiców 3D). */
+export function tlumProfilu(p: ParametryProfilu, lekka: boolean): { maks: number; pelneDo: number; budzet3d: number } {
+  if (lekka) return { ...PARAMETRY.slaby.tlum };
+  return p.profil === "slaby" ? { ...PARAMETRY.sredni.tlum } : { ...p.tlum }; // ręcznie „słaby” bez lekkiej (gracz włączył pełną) — jak średni
+}

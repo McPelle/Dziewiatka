@@ -82,7 +82,7 @@ export function Stadion3DWidok({ s, swiat, klub, tlo, wysokosc, noc, duch, onPrz
     const zBloomem = !lekka;
     const klKadru = kluczKadruSceny(tlo ? "stadion-tlo" : "stadion", klub.id);
     let naNowePlotno: ((nowe: HTMLCanvasElement, stare: HTMLCanvasElement) => void) | null = null;
-    return startujScene(el, { nazwa: tlo ? "stadion-tlo" : "stadion", kadr: klKadru, antialias: !lekka || !tlo, failIfMajorPerformanceCaveat: false, tylkoWebGL: zBloomem || lekka,
+    return startujScene(el, { nazwa: tlo ? "stadion-tlo" : "stadion", kadr: klKadru, antialias: !lekka || !tlo || parametryAktywne().profil === "ultra", failIfMajorPerformanceCaveat: false, tylkoWebGL: zBloomem || lekka,
       styl: { touchAction: "none" }, naZmianePlotna: (n, st) => naNowePlotno?.(n, st) }, (sz) => {
     const renderer = sz.renderer; // pośrednik: zawsze bieżący renderer fabryki
     let klatki = 0, zEfektami = zBloomem, naEkranie = true;

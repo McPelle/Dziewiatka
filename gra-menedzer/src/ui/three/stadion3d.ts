@@ -3,7 +3,7 @@
 // bandy reklamowe z nazwami sponsorów, tablica wyników, kibice (instancje), otoczenie miasto/wieś, place budowy.
 import { postacOsoby } from "./osoby3d";
 import * as THREE from "three";
-import { anizotropia4k, dostosujTeksture, skala4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — rozdzielczość i anizotropia wg profilu
+import { anizotropia4k, dostosujTeksture, skala4k } from "../jakosc4k/tekstury3d"; import { cechyUrzadzenia, mapaCieni, parametryAktywne, tlumProfilu } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — rozdzielczość i anizotropia wg profilu
 import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
 import { obiekt } from "./zasobyBlender";
 import { KRZESLA_TEX } from "./zasoby/krzesla";
@@ -522,7 +522,8 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   }).filter((o) => Number.isFinite(o.min.x));
   const wsz = zrodla.reduce((a, z) => a + (z.dolne.length + z.gorne.length) / 3, 0);
   // gęsto: miejsca co ~0,55 m w każdym rzędzie; kibic = lekka sylwetka (2 trójkąty) zwrócona do boiska → dużo więcej postaci
-  const ile = Math.min(o.lekka ? 9000 : 22000, Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))));
+  const tl4k = tlumProfilu(parametryAktywne(), !!o.lekka); // 2.1.18: LOD tłumu z profilu (lekka jak dotąd: 9000; ULTRA 32 000, kibice 3D do 60 m)
+  const ile = Math.min(tl4k.maks, Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))));
   if (ile > 0) {
     const frac = ile / wsz;
     // ubiór tłumu (zasoby/ubiorKibicow.ts): barwy klubu i gości w uniformach materiału; pora roku z daty gry (studio pogody
@@ -531,13 +532,13 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
     { let d = new Date(); try { if (s) d = dataGry(s); } catch { /* podgląd bez stanu gry */ } U_UBIOR.uZima.value = zimaZDaty(d); U_UBIOR.uCzapki.value = czapkiZDaty(d); }
     const geoK = new THREE.PlaneGeometry(0.6, 1.2), matK = materialKibica(U_LOD_SPRITE, barwyU);
     // bliski poziom szczegółu: kibic 3D (pełna grafika) — ta sama pozycja, kolor i DNA co sylwetka z atlasu
-    const k3d = o.lekka ? null : materialKibica3D(U_KIB, barwyU), geo3d = o.lekka ? null : geometriaKibica3D(), LOD_3D = 40;
+    const k3d = o.lekka ? null : materialKibica3D(U_KIB, barwyU), geo3d = o.lekka ? null : geometriaKibica3D(), LOD_3D = tl4k.pelneDo || 40;
     // LOD kibiców 3D — wspólny budżet klatki (zgłoszenie agenta meczu: kamera TV z trybuny głównej miała w zasięgu 40 m
     // ok. 3 tys. kibiców 3D × 260 trójkątów ≈ 0,86 mln trójkątów na klatkę). Raz na klatkę (renderer.info.render.frame):
     // kafle poza stożkiem widzenia kamery odpadają, reszta od najbliższych, aż do BUDZET_3D osób; promień LOD R maleje do
     // odległości pierwszego kafla ponad budżet — i ten sam R dostają sylwetki z atlasu (shader zwija je tylko bliżej niż R),
     // więc nie ma dziur ani podwójnych postaci. Dalej zawsze sylwetka (2 trójkąty).
-    const BUDZET_3D = 700, lodKl: { frame: number; cam: THREE.Camera | null; R: number } = { frame: -1, cam: null, R: LOD_3D };
+    const BUDZET_3D = tl4k.budzet3d || 700, lodKl: { frame: number; cam: THREE.Camera | null; R: number } = { frame: -1, cam: null, R: LOD_3D };
     const kafle3d: { im: THREE.InstancedMesh; bx: THREE.Box3; bw?: THREE.Box3; idx: number[]; lim: (cam: THREE.Camera) => number; c: number }[] = [];
     const frustum = new THREE.Frustum(), pmK = new THREE.Matrix4();
     const wybierzLod = (r: THREE.WebGLRenderer, cam: THREE.Camera): number => {
@@ -901,7 +902,7 @@ export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: 
   const slonce = new THREE.DirectionalLight(noc ? 0xfff4dd : wieczor ? 0xffa35a : 0xfff2d8, noc ? 1.6 : wieczor ? 2.6 : 2.4);
   if (noc) slonce.position.set(20, 90, 30); else if (wieczor) slonce.position.set(120, 32, 70); else slonce.position.set(60, 80, 45);
   hemi.intensity *= so.hemi; if (!noc) slonce.intensity *= so.slonce; if (opad === "snieg") hemi.groundColor.set(0x9aa0a8); slonce.shadow.intensity = so.cienMaks; slonce.shadow.radius = so.promienCienia;
-  slonce.castShadow = true; slonce.shadow.mapSize.set(lekka ? 1024 : 2048, lekka ? 1024 : 2048);
+  slonce.castShadow = true; { const m = mapaCieni(parametryAktywne(), lekka ? 1024 : 2048, cechyUrzadzenia().maxTekstura); slonce.shadow.mapSize.set(m, m); } // 2.1.18: ULTRA 4096
   const c = slonce.shadow.camera as THREE.OrthographicCamera; c.left = -75; c.right = 75; c.top = 55; c.bottom = -55; c.near = 10; c.far = 260; slonce.shadow.bias = -0.0004;
   objmijCieniemBoisko(slonce);
   scena.add(slonce);
