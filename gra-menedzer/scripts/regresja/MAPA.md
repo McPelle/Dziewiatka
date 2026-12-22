@@ -744,7 +744,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Fundament 4K: jakość obrazu 3D Auto / Słaby / Średni / Wysoki / ULTRA 4K (wykrywanie urządzenia, pomiar klatek na rozgrzewce z obniżaniem i powrotem), tekstury do 4096 px (murawa, stroje, herby 3D, banery, zdjęcie drużyny), budżet pamięci tekstur (iOS), KTX2/Basis z zapasem; oba tryby… | `parytet-trybow (76)` [łańcuch] |
 | 2 | 4K krok 2: cienie (ULTRA ×2 do 4096) i MSAA z profilu, LOD tłumu (ULTRA 32 000, kibice 3D do 60 m), atlas strojów meczu i piłka w 4K, ciągłe dalekie linie murawy; oba tryby… | `parytet-trybow (76)` [łańcuch] |
-| 3 | Opaski kapitana klubowe: każda drużyna (kluby Ekstraklasa→klasa C, rezerwy, juniorzy, kluby UEFA, reprezentacje) w barwach ze znakiem wodnym ton w ton; opaska rozgrywek tam, gdzie wymaga regulamin (UEFA tylko „C”); tekstura 4K; żałobna/własna jako bryła 3D; oba tryby… [łańcuch] | `parytet-trybow (79)` |
+| 3 | Opaski kapitana klubowe: każda drużyna (kluby Ekstraklasa→klasa C, rezerwy, juniorzy, kluby UEFA, reprezentacje) w barwach ze znakiem wodnym ton w ton; opaska rozgrywek tam, gdzie wymaga regulamin (UEFA tylko „C”); tekstura 4K; duże „C” na zewnątrz ramienia; barwy klubu z cienką krawędzią zamiast żółci (≥95%); żałobna/własna jako bryła 3D (mecz — cała drużyna); oba tryby… [łańcuch] | `parytet-trybow (79)` |
 
 ## 2.1.17 (20.12.2026)
 

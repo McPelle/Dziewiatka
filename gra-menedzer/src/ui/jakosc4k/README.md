@@ -120,11 +120,14 @@ Niczego nie dopisano bez źródła: brakujący regulamin strojów Ekstraklasy zo
 * `engine/generatorBrandinguLig/opaskaKlubowa.ts` — `projektOpaskiKlubowej(drużyna, barwy)`: jeden kolor (drugi kolor klubu, biały → pierwszy), „C”, obwódka = drugi kolor klubu (zamiana przy braku kontrastu zostaje w barwach), **znak wodny ton w ton** — monogram z nazwy właściwej (bez form prawnych, rezerw i kategorii) + wzór splotu (6 wzorów, stały dla drużyny). Kolor znaku: ±10% jasności koloru opaski — widoczny z bliska (360°, zdjęcie, karta), z kamery TV opaska jest jednolita.
 * `edycje.opaskaKapitana(r, { druzyna })` — kolejność: UEFA → reprezentacja → 11.11 → Ekstraklasa → klubowa. Jedno źródło dla meczu, zdjęcia drużyny, 360°, karty, ceremonii i trofeów (4 kariery identycznie).
 * Bryła 3D (`three/wyglad3d2110.ts`): `opaskaNaRamie3D(rig, opaska, ±1)` — pierścień z osi ramienia dociśnięty do rękawa, skórowany jak koszulka (porusza się z ramieniem 1:1); kapitańska na lewym, żałobna / własna z kreatora jako druga bryła (u kapitana na prawym) — portret i 360°.
+* Kolor przy rękawie w tych samych barwach (`opaskaNaRekaw`, opaska klubowa): najpierw druga barwa klubu; gdy żadna nie odcina się od rękawu (kontrast < 3:1) — barwa klubu z **cienką białą/czarną krawędzią** (2,5 mm przy brzegach), nie żółć. Opaska w barwach drużyny: ≥ 97% w każdej grupie.
+* „C”: jedno, duże (212 px na 256 px wysokości taśmy, w proporcjach haftu), na środku ZEWNĘTRZNEJ strony ramienia — do kamery TV; obwód mapowany bez lustra (u 0,25 zewnątrz, 0,5 przód, rzep od tyłu-wewnątrz, szew z tyłu). Znak wodny na ULTRA wyraźniejszy (±17% zamiast ±10%), nadal ton w ton.
+* Mecz 3D: opaska żałobna drużyny — czarna bryła 3D na każdym zawodniku (u kapitana na prawym ramieniu), nadruk żałoby na rękawie wyłączony; przy przekazaniu opaski kapitańskiej żałobna przechodzi na drugie ramię.
+* Zrzuty na prawdziwym modelu zawodnika (ten sam kod co Mecz3D): `scratchpad/zrzuty_4k/opaska_postac_*.jpg`.
 * Tekstura: `rozmiar4k(2048)` → ULTRA 4096×512, słaby 1024×128, rejestrowana w budżecie (`opaska-kapitana`, `opaska-wypuklosci`), pamięć podręczna 8 opasek.
 * Test: `parytet-trybow --tylko 79` — 100% drużyn w każdej grupie (seniorzy centralni i ZPN, rezerwy, juniorzy U-15/17/19, kluby UEFA, reprezentacje każdej kategorii), kontrast do rękawa ≥ 3:1, znak wodny, regulaminy.
 
 ## Dalej (kolejne kroki 4K)
-* Mecz 3D: opaska żałobna jako bryła 3D na wszystkich zawodnikach (dziś nadruk na rękawie z atlasu meczu).
 
 1. Mapy murawy 4096 jako KTX2: brak w środowisku narzędzi `toktx`/`basisu` — plan: `scripts/generatory/murawa.py` generuje
    4096² (albedo/normalne trawy i gleby), `basisu -uastc -uastc_rdo_l 1 -mipmap` (normalne: `-normal_map`) → ~4 pliki po

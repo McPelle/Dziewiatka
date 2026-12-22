@@ -2802,7 +2802,7 @@ async function sekcja2115OpaskaKapitana() {
   const sceny: [string, boolean][] = [["src/ui/three/Mecz3D.tsx", true], ["src/ui/stroj360/scena360.ts", true], ["src/ui/obraz3d/postac.ts", true], ["src/ui/zdjecie/scena3d.ts", true], ["src/ui/three/CeremoniaMistrzostwa3D.tsx", false], ["src/ui/three/Trofea3D.tsx", false]];
   for (const [f, rek] of sceny) { const t = czytaj(f); ok(/opaskaKapitana3D\(/.test(t) && (!rek || (/malujRekawy\([^)]*opaska3d: true/.test(t) && !/malujRekawy\((?![^)]*opaska3d)[^)]*\)/.test(t))), `${f}: opaska kapitana 3D${rek ? " (bez nadruku na rękawie)" : ""}`); }
   const M = czytaj("src/ui/three/Mecz3D.tsx");
-  ok(/const rekawKapitana = [^\n]*\n\s*opaskaKap3d\(sd, id, kap\);/.test(M) && /if \(id === kapitanSd\[sd\]\) opaskaKap3d\(sd, id, true, p\)/.test(M), "mecz: przekazanie opaski (zmiana, czerwona kartka, uraz) — bryła przechodzi z ramienia schodzącego na nowego kapitana");
+  ok(/const rekawKapitana = [^\n]*\n\s*opaskaKap3d\(sd, id, kap\);/.test(M) && /if \(id === kapitanSd\[sd\]( \|\| zalobaSd\[sd\])?\) opaskaKap3d\(sd, id, (true|id === kapitanSd\[sd\]), p\)/.test(M), "mecz: przekazanie opaski (zmiana, czerwona kartka, uraz) — bryła przechodzi z ramienia schodzącego na nowego kapitana");
 }
 async function sekcja2112KadraKlubuZawodnika() {
   console.log("\n65. Łatka 2.1.12 — kariera zawodnika: kadra klubu zawodnika prowadzona jak w każdym klubie AI (tygodniowe uzupełnianie)");
@@ -3023,7 +3023,7 @@ async function sekcja2118OpaskiKlubowe() {
       const rek = GU.kolorRekawa({ koszulka: kit.baza, dodatek: kit.dodatek, wzor: kit.wzor ?? "jednolity", spodenki: kit.baza, getry: kit.baza });
       const na = RK.opaskaNaRekaw(op, rek), barwy = [kit.baza, kit.dodatek].map((x) => x.toLowerCase());
       if (barwy.includes(na.kolor.toLowerCase())) g.zBarw++;
-      if ((!d.kraj || !/^polska$/i.test(d.kraj)) && (!op.znak || !op.znak.monogram) || (!!op.znak && op.znak.kolor.toLowerCase() === op.kolor.toLowerCase()) || na.kontrast < 3) g.zle.push(`${nazwa} → ${op.kolor}/${op.znak?.monogram ?? "—"} (${na.kontrast.toFixed(1)})`);
+      if ((!d.kraj || !/^polska$/i.test(d.kraj)) && (!op.znak || !op.znak.monogram) || (!!op.znak && op.znak.kolor.toLowerCase() === op.kolor.toLowerCase()) || (na.kontrast < 3 && !(na.krawedz && (na.kontrastKrawedzi ?? 0) >= 3))) g.zle.push(`${nazwa} → ${op.kolor}/${op.znak?.monogram ?? "—"} (${na.kontrast.toFixed(1)})`);
     }
   };
   for (const k of RJ.klubyKanonicznie()) {
@@ -3035,8 +3035,8 @@ async function sekcja2118OpaskiKlubowe() {
   for (const kraj of await RZ.krajeZ()) { const r = await RZ.reprezentacjaZ(kraj); if (!r) continue;
     for (const kat of Object.keys(r.kategorie)) { const kit = RZ.kompletyZ(r, kat as never)[0] as unknown as { baza: string; dodatek: string; wzor?: string } | undefined; if (!kit) continue;
       sprawdz(gR, `${kraj} ${kat}`, { id: `${kraj}:${kat}`, nazwa: kraj, kraj, kategoria: kat }, kit, [{ rodzaj: "reprezentacja", poziom: 0 }]); } }
-  for (const [g, x] of [...grupy].sort()) ok(x.druz > 0 && !x.zle.length, `opaska klubowa — ${g}: ${x.druz} drużyn (100%), znak wodny ton w ton (Polska: oficjalna biało-czerwona), kontrast do rękawa ≥ 3:1; w barwach drużyny ${(100 * x.zBarw / Math.max(1, x.n)).toFixed(0)}%${x.zle.length ? ` — ZŁE: ${x.zle.slice(0, 4).join("; ")}` : ""}`);
-  ok([...grupy.values()].reduce((a, x) => a + x.zBarw, 0) / [...grupy.values()].reduce((a, x) => a + x.n, 0) > 0.75, "opaska w barwach drużyny w ponad 75% (reszta: barwy zlewają się z rękawem — kontrast ≥ 3:1 wymusza żółć/czerń/biel)");
+  for (const [g, x] of [...grupy].sort()) ok(x.druz > 0 && !x.zle.length, `opaska klubowa — ${g}: ${x.druz} drużyn (100%), znak wodny ton w ton (Polska: oficjalna biało-czerwona), kontrast do rękawa ≥ 3:1 (opaską albo krawędzią); w barwach drużyny ${(100 * x.zBarw / Math.max(1, x.n)).toFixed(0)}%${x.zle.length ? ` — ZŁE: ${x.zle.slice(0, 4).join("; ")}` : ""}`);
+  ok([...grupy.values()].reduce((a, x) => a + x.zBarw, 0) / [...grupy.values()].reduce((a, x) => a + x.n, 0) >= 0.95, "opaska w barwach drużyny ≥ 95% (gdy barwy zlewają się z rękawem — barwa klubu z cienką białą/czarną krawędzią, nie żółć)");
   // regulaminy: opaska rozgrywek tam, gdzie wymaga (bez znaku wodnego), klubowa — w pozostałych
   const d = { id: "x", nazwa: "Lech Poznań" }, b: [string, string] = ["#1d4ed8", "#ffffff"];
   const uL = ED.opaskaKapitana({ rodzaj: "uefa", fazaUefa: "liga", poziom: 0 } as never, { barwy: b, druzyna: d }), uE = ED.opaskaKapitana({ rodzaj: "uefa", fazaUefa: "eliminacje", poziom: 0 } as never, { barwy: b, druzyna: d });
@@ -3047,7 +3047,11 @@ async function sekcja2118OpaskiKlubowe() {
   // 3D: jedno źródło bryły, oba ramiona, tekstury przez potok 4K, znak wodny w scenach
   const W = czytaj("src/ui/three/wyglad3d2110.ts");
   ok(/function opaskaNaRamie3D\(rig: Rig, o: OpaskaKapitana3D, zn: 1 \| -1/.test(W) && /oblozenieReki\(\[sm\], t0, t1, \[zn\]/.test(W) && /skorowany\(rig, "Koszulka", g, m, nazwa\)/.test(W), "bryła opaski na lewym albo prawym ramieniu, skórowana jak koszulka (porusza się z ramieniem 1:1)");
-  ok(/rozmiar4k\(OPW, OPH \/ OPW\)/.test(W) && /dostosujTeksture\(t, undefined, \{ nazwa: "opaska-kapitana"/.test(W) && /if \(o\.znak\) znakWodnyOpaski\(g, o\.znak\)/.test(W), "tekstura opaski przez potok 4K (ULTRA 4096×512, budżet pamięci) ze znakiem wodnym ton w ton");
+  ok(/rozmiar4k\(OPW, OPH \/ OPW\)/.test(W) && /dostosujTeksture\(t, undefined, \{ nazwa: "opaska-kapitana"/.test(W) && /if \(o\.znak\) znakWodnyOpaski\(g, W4 >= 4096 \? \{ \.\.\.o\.znak, kolor: tonWTon\(o\.kolor, 0\.1\d\) \} : o\.znak\)/.test(W), "tekstura opaski przez potok 4K (ULTRA 4096×512, budżet pamięci) ze znakiem wodnym ton w ton (ULTRA — wyraźniejszy z bliska)");
+  ok(/uv\.push\(\(a \+ Math\.PI\) \/ \(2 \* Math\.PI\), v\)/.test(W) && /OP_C = \{ x: 0\.25 \* 2048, font: 2\d\d/.test(W) && /for \(const u of \[OP_C\.x \/ OPW\]\)/.test(W), "„C”: jedno, duże, na środku zewnętrznej strony ramienia (obwód bez lustra)");
+  { const RK2 = await import("../../src/engine/generatorNaszywek/rekawy"); const o = RK2.opaskaNaRekaw({ kolor: "#1e3a8a", obwodka: "#c8102e", napis: "C", znak: {} }, "#c8102e");
+    ok(o.kolor === "#1e3a8a" && !!o.krawedz && (o.kontrastKrawedzi ?? 0) >= 3, `klub granat/czerwień na czerwonym rękawie → ${o.kolor} z krawędzią ${o.obwodka} (nie żółć)`); }
+  ok(/opaskiDrugie3d: true/.test(czytaj("src/ui/three/Mecz3D.tsx")) && /zalobaSd\[sd\] \? \{ kolor: "#111111" \} : null/.test(czytaj("src/ui/three/Mecz3D.tsx")), "mecz: opaska żałobna jako bryła 3D na każdym zawodniku drużyny (u kapitana na prawym ramieniu)");
   ok(["src/ui/obraz3d/postac.ts", "src/ui/stroj360/scena360.ts"].every((f) => /drugaOpaska3D\(p\)\)/.test(czytaj(f)) && /opaskiDrugie3d: true/.test(czytaj(f))), "opaska żałobna / własna jako bryła 3D (portrety, 360°) — bez nadruku na rękawie");
   ok(/znak: kapitan\.znak/.test(czytaj("src/ui/naszywkiObraz.ts")) && /druzyna: k \? \{ id: klubId/.test(czytaj("src/engine/kompletMeczowy/index.ts")) && ["src/ui/three/CeremoniaMistrzostwa3D.tsx", "src/ui/three/Trofea3D.tsx"].every((f) => /opaskaKlubowa\(kit, \{ id: klub\.id/.test(czytaj(f))),
     "jedno źródło opaski (silnik → strój meczu → mecz, zdjęcie drużyny, 360°, karta, ceremonie) — identycznie w 4 karierach");
