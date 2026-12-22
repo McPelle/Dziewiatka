@@ -32,15 +32,20 @@ function geometriaDziecka(): THREE.BufferGeometry {
 export const czyEskorta = (poziom: number, o: { puchar?: boolean; okazja?: boolean; pusto?: boolean; widzowie: number }) =>
   !o.pusto && o.widzowie > 0 && (poziom <= 3 || !!o.puchar || !!o.okazja);
 
-/** Eskorta: `ile` dzieci; kolory koszulek — strój akademii gospodarzy (dzieci obu drużyn zwykle w barwach gospodarza). */
-export function stworzEskorte(ile: number, kolory: [string, string]): Eskorta3D {
+/** Dziecko eskorty z rejestru ludzi meczu (2.1.19): DNA (rytm kroku) i wzrost w cm — sylwetka bez twarzy (junior < 18). */
+export interface DzieckoEskorty { dna: number; wzrost: number }
+/** Eskorta: `ile` dzieci; kolory koszulek — strój akademii gospodarzy (dzieci obu drużyn zwykle w barwach gospodarza).
+ *  `dzieci` — osoby z rejestru stadionu (te same dzieci akademii, każde ze swoim wzrostem i rytmem kroku). */
+export function stworzEskorte(ile: number, kolory: [string, string], dzieci?: DzieckoEskorty[]): Eskorta3D {
   const im = new THREE.InstancedMesh(geometriaDziecka(), new THREE.MeshLambertMaterial({ vertexColors: true }), ile);
   im.frustumCulled = false; im.castShadow = false;
   const c1 = new THREE.Color(kolory[0]), c2 = new THREE.Color(kolory[1]);
   for (let i = 0; i < ile; i++) im.setColorAt(i, i % 2 ? c2 : c1);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0);
+  const skala = Array.from({ length: ile }, (_, i) => { const w = dzieci?.[i]?.wzrost; return w ? Math.min(1.25, Math.max(0.85, w / 135)) : 1; });
+  const faza = Array.from({ length: ile }, (_, i) => (dzieci?.[i] ? ((dzieci[i].dna >>> 3) % 628) / 100 : i));
   const poz = Array.from({ length: ile }, () => new THREE.Vector3(0, -50, 0)); const kat = new Array(ile).fill(0);
-  const zapisz = (i: number) => { Q.setFromAxisAngle(Y, kat[i]); P.copy(poz[i]); P.y += Math.abs(Math.sin(performance.now() / 160 + i)) * 0.03; im.setMatrixAt(i, M.compose(P, Q, S)); };
+  const zapisz = (i: number) => { Q.setFromAxisAngle(Y, kat[i]); P.copy(poz[i]); P.y += Math.abs(Math.sin(performance.now() / 160 + faza[i])) * 0.03; S.setScalar(skala[i]); im.setMatrixAt(i, M.compose(P, Q, S)); };
   for (let i = 0; i < ile; i++) zapisz(i);
   return {
     obiekt: im, ile,

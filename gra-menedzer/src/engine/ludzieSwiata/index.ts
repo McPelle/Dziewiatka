@@ -15,7 +15,7 @@ import { osobaZKlucza } from "../generatorRozmow/osobowosc";
 import type { StanGry } from "../types";
 import type { FunkcjaSwiata, OsobaSwiata, StanLudziSwiata } from "./typy";
 import { slotLudzi as slot, zakresKlubu, zakresMiasta } from "./odczyt";
-import { obsadzStadion, wczytajLudziMeczu } from "../ludzieMeczu"; // 2.1.18: rejestr stadionów i miast (ludzie meczu) — obsadzany razem z ludźmi świata
+import { ludzieMeczuNowySezon, obsadzStadion, wczytajLudziMeczu } from "../ludzieMeczu"; // 2.1.18: rejestr stadionów i miast (ludzie meczu) — obsadzany razem z ludźmi świata
 export type { FunkcjaSwiata, OsobaSwiata, OdejscieSwiata, StanLudziSwiata } from "./typy";
 
 interface OpisFunkcji { rola: RolaOsoby; ile: number; kobiety: number; wiek: [number, number]; emerytura: number; odejscie: number; zakres: "klub" | "miasto"; nastepca?: { z: FunkcjaSwiata; p: number }; nazwa: [string, string] }
@@ -252,6 +252,7 @@ export function ludzieNowySezon(s: StanGry): number {
   if (L.odeszli.length > 80) L.odeszli = L.odeszli.slice(-80);
   for (const t of wiad.slice(0, 4)) s.wiadomosci?.unshift({ sezon: s.sezon, kolejka: s.kolejka, tekst: t });
   zapewnijLudziSwiata(s);
+  try { ludzieMeczuNowySezon(s); } catch { /* 2.1.19 (L4): rotacja rejestrów stadionów i miast (starzenie, odejścia, nowi) */ }
   return odejsc;
 }
 

@@ -2,9 +2,10 @@
 // piłkochwyty za bramkami, kontenery szatni (klasa A/B), budka spikera, bufet z grillem i ludźmi (dymiący grill), flagi na
 // masztach przy wejściu, zegar, tablica wyników (LED z nazwami i wynikiem / ręczna z blaszanymi cyframi / brak), napis
 // z krzesełek na trybunie głównej. Modele z Blendera (zasoby/detale.ts), postacie z atlasu kibiców (Blender/MPFB) z wyglądem
-// z DNA osób tła (dnaTla + profilWygladu) — każda inna. Tanio: instancje, jedna tekstura tablicy przerysowywana tylko przy zmianie.
+// z DNA osób z rejestru stadionu (strefa T bloku kibiców, 2.1.19) + profilWygladu — każda inna. Tanio: instancje, jedna tekstura tablicy przerysowywana tylko przy zmianie.
 import * as THREE from "three";
-import { haszDna, losDna, dnaTla, profilWygladu } from "../../engine/dna";
+import { haszDna, losDna, profilWygladu } from "../../engine/dna";
+import { dnaKibicaBez } from "../../engine/ludzieMeczu"; // 2.1.19: ludzie przy stadionie z rejestru (strefa T: kolejki, bary, barierki)
 import { czesciDetalu, type Detal } from "./zasobyBlender";
 import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
 import { U_UBIOR, ubiorKibica } from "./zasoby/ubiorKibicow";
@@ -15,6 +16,7 @@ export interface KontekstDetali {
   nazwa: string; skrot: string; poziom: number; poj: number; kol1: string; kol2: string; ks: KsztaltStadionu;
   strony: Partial<Record<BokTrybuny, number>>; y0: number; noc: boolean; snieg: boolean; deszcz: boolean; lekka: boolean;
   tablicaZawieszona?: { x: number; y: number; z: number } | null; dachS: boolean;
+  /** 2.1.19: klub stadionu (rejestr ludzi meczu: blok miejsc) i DNA zajęte w meczu (unikalność) */ klubId?: string; zajeteDna?: Set<number>;
   /** rodzaj tablicy z oprawy szczebla meczu (realizmMeczu: telebim / elektroniczna / ręczna / brak); brak pola — z DNA obiektu */ rodzajTablicy?: "telebim" | "elektroniczna" | "reczna" | "brak";
 }
 /** Barwy i nazwa rozgrywek na tablicy LED (engine/realizmMeczu/oprawaRozgrywek: paleta, krotka; zegar ze stanBelki). */
@@ -59,15 +61,15 @@ function materialLudzi(): THREE.MeshLambertMaterial {
   m.customProgramCacheKey = () => "ludzie-tla";
   _matLudzi = m; return m;
 }
-/** Grupa ludzi tła (stojących) w podanych miejscach — wygląd każdej osoby z DNA tła stadionu. */
-function ludzie(nazwa: string, miejsca: { x: number; z: number; rot: number }[], nr0: number, kol: [string, string] = ["#c8102e", "#ffffff"]): THREE.InstancedMesh | null {
+/** Grupa ludzi tła (stojących) w podanych miejscach — 2.1.19: osoby z rejestru stadionu (strefa T, kolejne numery), stałe między meczami. */
+function ludzie(klubId: string, miejsca: { x: number; z: number; rot: number }[], nr0: number, kol: [string, string] = ["#c8102e", "#ffffff"], zajete?: Set<number>): THREE.InstancedMesh | null {
   if (!miejsca.length) return null;
   const geo = new THREE.PlaneGeometry(0.6, 1.75); geo.translate(0, 0.875, 0);
   const n = miejsca.length, osoba = new Float32Array(n), kurtka = new Float32Array(n * 3), ind = new Float32Array(n);
   const im = new THREE.InstancedMesh(geo, materialLudzi(), n);
   const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color(), osY = new THREE.Vector3(0, 1, 0);
   miejsca.forEach((p, i) => {
-    const dna = dnaTla("kibic", "stadion:" + nazwa, nr0 + i), pr = profilWygladu(dna, "kibic"), r = losDna(dna);
+    const dna = dnaKibicaBez(klubId, "T", 0, nr0 + i, zajete), pr = profilWygladu(dna, "kibic"), r = losDna(dna);
     osoba[i] = Math.floor(r() * KIBICE_N);
     q.setFromAxisAngle(osY, p.rot); mtx.compose(v.set(p.x, 0, p.z), q, sc.set(pr.postura.budowa, pr.postura.wzrost, 1)); im.setMatrixAt(i, mtx);
     const u = ubiorKibica(dna, kol[0], kol[1]); im.setColorAt(i, c.set(u.koszulka)); c.set(u.kurtka).toArray(kurtka, i * 3); ind[i] = ((dna >>> 2) % 9973) / 9973;
@@ -172,7 +174,7 @@ export function dodajDetale(grupa: THREE.Group, k: KontekstDetali): Detale {
   }
   // kibice przy barierce za bramką / na nasypie (niższe ligi bez trybun za bramkami)
   if (p >= 6) for (let i = 0; i < 4 + Math.floor(r() * 10); i++) { const sx = r() < 0.6 ? -1 : 1; ludzieMiejsca.push({ x: sx * (DL / 2 + 4.5 + r() * 2), z: (r() - 0.5) * SZ * 0.8, rot: sx > 0 ? -Math.PI / 2 : Math.PI / 2 }); }
-  { const im = ludzie(k.nazwa, ludzieMiejsca, 0, [k.kol1, k.kol2]); if (im) { im.userData.wyposazenie = "ludzie"; g.add(im); } }
+  { const im = ludzie(k.klubId ?? "stadion:" + k.nazwa, ludzieMiejsca, 0, [k.kol1, k.kol2], k.zajeteDna); if (im) { im.userData.wyposazenie = "ludzie"; g.add(im); } }
   // ——— flagi na masztach przy wejściu (Polska, klub, trzecia: barwy gminy/regionu z DNA) ———
   const flagi: THREE.Mesh[] = [];
   if (p <= 8 && r() < 0.75) {

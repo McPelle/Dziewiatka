@@ -33,7 +33,7 @@ import { GLSL_RUCH, geometriaKibica3D, materialKibica3D } from "./zasoby/kibic3d
 import { GLSL_UBIOR, GLSL_UBIOR_DEKL, U_UBIOR, czapkiZDaty, ubiorKibica, uniformyBarw, zimaZDaty } from "./zasoby/ubiorKibicow";
 import { dataGry } from "../../engine/extranet";
 import { profilWygladu } from "../../engine/dna";
-import { dnaKibicaBez } from "../../engine/ludzieMeczu"; // 2.1.18: kibice z rejestru stadionu (blok miejsc, bijekcja — każdy inny)
+import { dnaKibicaBez, dnaWyjazdowiczaBez } from "../../engine/ludzieMeczu"; // 2.1.18: kibice z rejestru stadionu (blok miejsc, bijekcja — każdy inny)
 import { osobaTlaZDna } from "../../engine/budowaGra";
 
 export { DL, SZ, ustawWymiaryBoiska } from "./trybuny3d";
@@ -259,11 +259,11 @@ export function wysokoscKameryOrbity(grupa: THREE.Object3D, r: number, y: number
   const h = (grupa.userData.wysokoscTrybun as number | undefined) ?? 0;
   return h <= 30 ? y : Math.max(y, r * Math.min(0.9, ((h - 30) / 30) * 0.9));
 }
-export interface OpcjeStadionu { /** 2.1.18: DNA osób meczu (zawodnicy, sztab, służby) — kibic, którego DNA miejsca wypadłoby na nie, dostaje zamiennik (unikalność N/N) */ zajeteDna?: Set<number>; noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
+export interface OpcjeStadionu { /** 2.1.19: loża VIP na trybunie głównej (krzesełka wyłączone z tłumu, zwracane w Stadion3D.lozaVip) */ lozaVip?: boolean; /** 2.1.18: DNA osób meczu (zawodnicy, sztab, służby) — kibic, którego DNA miejsca wypadłoby na nie, dostaje zamiennik (unikalność N/N) */ zajeteDna?: Set<number>; noc: boolean; wieczor?: boolean; snieg: boolean; deszcz: boolean; widzowie: number; budowy?: Budowa[]; lekka?: boolean;
   /** P6: mini-miasto dnia meczowego wokół stadionu (bramy, kasy, parkingi, budki) — tylko widok stadionu z menu */ miniMiasto?: boolean;
   /** mróz w dniu meczu (temperatura ≤ 0 °C z pogody meczu) — zasuwa dach rozsuwany jak deszcz i śnieg */ mroz?: boolean;
   /** rodzaj tablicy wyników z oprawy szczebla meczu (realizmMeczu) — brak: z DNA obiektu */ tablica?: "telebim" | "elektroniczna" | "reczna" | "brak";
-  /** kibice gości w sektorze gości (róg trybuny za bramką gości): barwy i liczba — reagują osobno (emocje gości) */ goscie?: { kolory: [string, string]; ile: number; /** P6: kibice reprezentacji — prawdziwa flaga państwa na kijach */ kraj?: string } }
+  /** kibice gości w sektorze gości (róg trybuny za bramką gości): barwy i liczba — reagują osobno (emocje gości) */ goscie?: { kolory: [string, string]; ile: number; /** P6: kibice reprezentacji — prawdziwa flaga państwa na kijach */ kraj?: string; /** 2.1.19: klub gości — w sektorze siedzą jego wyjazdowicze z rejestru (te same osoby na każdym wyjeździe) */ klubId?: string } }
 /** Bieżące zachowanie trybun (Mecz3D → stadion): emocje gości, doping w rytmie, „och”, gwizdy. */
 export interface ReakcjeTrybun { emG?: number; doping?: number; dopingG?: number; takt?: number; och?: number; gwizdy?: number }
 const OS_Y = new THREE.Vector3(0, 1, 0);
@@ -363,7 +363,7 @@ if (!gl_FrontFacing) { // widok od tyłu (kamera za trybuną): plecy kurtki i ty
 }
 /** Obrys miejsc trybuny (wszystkie krzesełka, nie tylko zajęte) — do ustawiania opraw, transparentów i sektorówek na kibicach. */
 export interface ObrysTrybuny { klucz: string; min: THREE.Vector3; max: THREE.Vector3; srX: number; srZ: number }
-export interface Stadion3D { /** grupa otoczenia (miasto/wieś/OSM) — klin kamery TV */ otoczenie?: THREE.Object3D; /** obrysy trybun z miejscami (S, N, W, E, narożniki…) */ obrysy?: ObrysTrybuny[]; grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number, r?: ReakcjeTrybun) => void; ledy?: Ledy; goscieDiag?: string[];
+export interface Stadion3D { /** 2.1.19: krzesełka loży VIP (x, y, z kolejno) — scena sadza tam osoby z rejestru */ lozaVip?: number[]; /** grupa otoczenia (miasto/wieś/OSM) — klin kamery TV */ otoczenie?: THREE.Object3D; /** obrysy trybun z miejscami (S, N, W, E, narożniki…) */ obrysy?: ObrysTrybuny[]; grupa: THREE.Group; kibice?: THREE.InstancedMesh; kibiceBaza: Float32Array; reflektory: THREE.Object3D[]; siatki: THREE.Mesh[]; aktualizuj: (t: number, emocje: number, r?: ReakcjeTrybun) => void; ledy?: Ledy; goscieDiag?: string[];
   /** tablica wyników (skróty drużyn, wynik, minuta) — przerysowywana tylko przy zmianie */ tablica?: (dom: string, gosc: string, gd: number, gg: number, min: number, karne?: string, oprawa?: OprawaTablicy) => void;
   /** fala meksykańska (0 = brak, 1 = pełna), latarki telefonów, wychodzenie kibiców (ułamek, który wyszedł) */ fala?: (sila: number) => void; latarki?: (wl: boolean) => void; kibiceWychodza?: (ulamek: number) => void }
 
@@ -512,6 +512,8 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   // ——— kibice (instancje; osobno dla każdej trybuny, by chować je razem z trybuną przy kamerze „na trybunie") ———
   // każdy kibic: próg wstawania (różne reakcje), czy ma szalik; młyn (trybuna za bramką gospodarzy) stoi i skacze cały mecz
   const limity: { n: number }[] = [];
+  const lozaMiejsca: number[] = []; // 2.1.19: krzesełka loży VIP (x, y, z)
+  let wyjNr = 0; // 2.1.19: kolejny wyjazdowicz klubu gości (numeracja wspólna dla trybun W i E)
   const goscieDiag: string[] = []; // diagnostyka: ilu kibiców gości w sektorach (tryb deweloperski)
   const rekwizyty: Rekwizyty[] = []; // flagi kibiców (zasoby/flagi.ts)
   const grupyKibicow: { im: THREE.InstancedMesh; baza: Float32Array; prog: Float32Array; mlyn: boolean; szal?: THREE.InstancedMesh; szalIdx?: Int32Array; yaw: Float32Array }[] = [];
@@ -567,10 +569,16 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
     const PRIO: Record<string, number> = { S: 1, L: 1, N: 0.72, W: 0.42, E: 0.42, X: 0.18 };
     const szum = (x: number, y: number) => { const h = Math.sin(Math.floor(x / 3.2) * 12.9898 + Math.floor(y / 1.6) * 78.233) * 43758.5453; return (h - Math.floor(h)) - 0.5; };
     const kand: { zi: number; tier: 0 | 1; i: number; s: number }[] = [];
+    // 2.1.19: loża VIP — środek dolnego poziomu trybuny głównej (S), górne rzędy: krzesełka wyłączone z tłumu, scena sadza tam gości
+    const lozaZ = o.lozaVip ? zrodla.findIndex((z) => z.klucz === "S") : -1, lozaSet = new Set<number>();
+    if (lozaZ >= 0) { const arr = zrodla[lozaZ].dolne, nn = arr.length / 3; let yMax = -Infinity, yMin = Infinity; for (let i = 0; i < nn; i++) if (Math.abs(arr[i * 3]) < 3.4) { yMax = Math.max(yMax, arr[i * 3 + 1]); yMin = Math.min(yMin, arr[i * 3 + 1]); }
+      const yL = yMin + (yMax - yMin) * 0.38; // trzy–cztery rzędy w środkowej części dolnego poziomu (nad ławkami, blisko boiska)
+      for (let i = 0; i < nn; i++) if (Math.abs(arr[i * 3]) < 3.4 && arr[i * 3 + 1] >= yL - 0.7 && arr[i * 3 + 1] <= yL + 0.7) { lozaSet.add(i); lozaMiejsca.push(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]); } }
     zrodla.forEach((z, zi) => {
       const pr = PRIO[z.klucz] ?? 0.4;
       for (const tier of [0, 1] as const) { const arr = tier ? z.gorne : z.dolne; const n = arr.length / 3;
         for (let i = 0; i < n; i++) {
+          if (zi === lozaZ && tier === 0 && lozaSet.has(i)) continue; // loża VIP
           const x = arr[i * 3], y = arr[i * 3 + 1], zz = arr[i * 3 + 2];
           let s = pr - tier * 0.28 - Math.min(1, y / 25) * 0.18 + szum(x + zi * 50, y + tier * 30) * 0.32 + r() * 0.06;
           if (z.klucz === "S" || z.klucz === "N" || z.klucz === "L") s -= (Math.abs(x) / (DL / 2)) * 0.3; // środek trybuny lepszy niż rogi
@@ -597,18 +605,36 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
       let k = 0;
       // każdy kibic = osoba z DNA miejsca (ludzieMeczu: blok stadionu, trybuna i poziom, nr krzesełka) — ten sam karnetowicz co mecz;
       // profilWygladu: wzrost, budowa, barki (macierz), tempo i nerwowość ruchu, styl reakcji, próg wstawania, ubiór, sylwetka z atlasu
-      for (const [arr, lista, gora] of [[z.dolne, dol, 0], [z.gorne, gor, 1]] as [number[], number[], number][]) for (const i of lista) {
-        const dna = dnaKibicaBez(klub.id, z.klucz, gora, i, o.zajeteDna, zamK), pw = profilWygladu(dna, "kibic"), rD = (dna >>> 8) / 16777216; // 2.1.18: karnetowicz z rejestru stadionu (bijekcja miejsca — unikalny)
-        v.set(arr[i * 3] + (rD - 0.5) * 0.15, arr[i * 3 + 1], arr[i * 3 + 2]);
+      const siedz = new Float32Array(n * 3); // miejsce (krzesełko) każdego kibica — do podmiany osoby w sektorze gości
+      const wypelnij = (k: number, dna: number, sx: number, sy: number, sz0: number, idOs: string, gosc: boolean) => {
+        const pw = profilWygladu(dna, "kibic"), rD = (dna >>> 8) / 16777216;
+        v.set(sx + (rD - 0.5) * 0.15, sy, sz0);
         baza[k * 3] = v.x; baza[k * 3 + 1] = v.y; baza[k * 3 + 2] = v.z;
         yaw[k] = Math.atan2(-v.x, -v.z) + (pw.postura.glowa + pw.postura.pochylenie) * 1.5; q.setFromAxisAngle(OS_Y, yaw[k]);
-        { const bd = osobaTlaZDna("kibic", dna, `${klub.id}:${z.klucz}:${gora}:${i}`).budowa, wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
+        { const bd = osobaTlaZDna("kibic", dna, idOs).budowa, wz = bd.wzrost / 179, sz = Math.sqrt(bd.bmi / (26 * wz)) * (0.94 + (pw.postura.barki - 0.94) * 0.5); sc.set(sz, wz, 0.85 + sz * 0.15); v.y -= 0.05 + (1 - wz) * 0.6; } // budowa ciała (engine/budowaGra: osobaTla — także dzieci i młodzież): prawdziwy wzrost i tusza kibica
         mtx.compose(v, q, sc); im.setMatrixAt(k, mtx);
-        { const u = ubiorKibica(dna, kol1, kol2, { mlyn }); im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3); dnaK[k] = dna; } // koszulka + kurtka z DNA (pora roku wybiera warstwę w shaderze)
+        { const u = gosc && o.goscie ? ubiorKibica(dna, o.goscie.kolory[0], o.goscie.kolory[1], { gosc: true }) : ubiorKibica(dna, kol1, kol2, { mlyn }); im.setColorAt(k, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, k * 3); dnaK[k] = dna; } // koszulka + kurtka z DNA (pora roku wybiera warstwę w shaderze)
         kafel[k] = ((dna >>> 11) % KIBICE_N) + (((dna >>> 20) & 1) ? 1000 : 0); // +1000 = odbicie lustrzane
         aDna[k * 4] = ((dna >>> 2) % 9973) / 9973; aDna[k * 4 + 1] = 0.8 * pw.ruch.tempo * pw.ruch.kadencja; aDna[k * 4 + 2] = pw.ruch.nerwowosc; aDna[k * 4 + 3] = (pw.zwyczaje.reakcja + pw.zwyczaje.cieszynka / 8) / 4;
         progDna[k] = Math.min(0.99, Math.max(0.01, 0.15 + pw.ruch.nerwowosc * 0.6 + (pw.mimika.neutralna + 0.6) * 0.2 * (rD - 0.5) * 2)); // nerwowi wstają szybciej
+      };
+      for (const [arr, lista, gora] of [[z.dolne, dol, 0], [z.gorne, gor, 1]] as [number[], number[], number][]) for (const i of lista) {
+        const dna = dnaKibicaBez(klub.id, z.klucz, gora, i, o.zajeteDna, zamK); // 2.1.18: karnetowicz z rejestru stadionu (bijekcja miejsca — unikalny)
+        siedz[k * 3] = arr[i * 3]; siedz[k * 3 + 1] = arr[i * 3 + 1]; siedz[k * 3 + 2] = arr[i * 3 + 2];
+        wypelnij(k, dna, arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2], `${klub.id}:${z.klucz}:${gora}:${i}`, false);
         k++;
+      }
+      // sektor gości: róg trybuny za bramką gości (dolny poziom) — 2.1.19: siedzą tu WYJAZDOWICZE klubu gości (rejestr: ci sami ludzie
+      // co w młynie na jego stadionie — engine/ludzieMeczu dnaKibicaWyjazdowego), nie karnetowicze gospodarzy w cudzych barwach
+      const aGosc = new Float32Array(n);
+      if (o.goscie && o.goscie.ile > 0 && (z.klucz === "W" || z.klucz === "E")) {
+        let ile = 0;
+        // zwarty blok w rogu trybuny za bramką gości (x > 0, ujemne z): najbliżsi narożnika pierwsi, oba poziomy
+        const kand = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3] > 0).sort((p, q) => (baza[p * 3 + 2] + baza[p * 3 + 1] * 0.5) - (baza[q * 3 + 2] + baza[q * 3 + 1] * 0.5));
+        for (const i of kand) { if (ile >= o.goscie.ile) break; aGosc[i] = 1;
+          let dna = dnaK[i], idOs = `${klub.id}:${z.klucz}:g:${i}`;
+          if (o.goscie.klubId) { const w = dnaWyjazdowiczaBez(o.goscie.klubId, wyjNr, o.zajeteDna); dna = w.dna; wyjNr = w.nr + 1; idOs = `wyjazd:${o.goscie.klubId}:${w.nr}`; }
+          wypelnij(i, dna, siedz[i * 3], siedz[i * 3 + 1], siedz[i * 3 + 2], idOs, true); ile++; }
       }
       gK.setAttribute("aDna", new THREE.InstancedBufferAttribute(aDna, 4)); gK.setAttribute("aKurtka", new THREE.InstancedBufferAttribute(aKurtka, 3));
       q.identity(); sc.set(1, 1, 1);
@@ -625,15 +651,6 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
       const prog = progDna;
       // szaliki: ok. 12% kibiców (w młynie 60%) — gruby pasiasty szalik w barwach klubu, unoszony nad głowę i wymachiwany
       gK.setAttribute("aProg", new THREE.InstancedBufferAttribute(Float32Array.from(prog, (p) => (mlyn ? -(0.01 + p) : p)), 1));
-      // sektor gości: róg trybuny za bramką gości (dolny poziom) — barwy gości i osobne reakcje
-      const aGosc = new Float32Array(n);
-      if (o.goscie && o.goscie.ile > 0 && (z.klucz === "W" || z.klucz === "E")) {
-        let ile = 0;
-        // zwarty blok w rogu trybuny za bramką gości (x > 0, ujemne z): najbliżsi narożnika pierwsi, oba poziomy
-        const kand = Array.from({ length: n }, (_, i) => i).filter((i) => baza[i * 3] > 0).sort((p, q) => (baza[p * 3 + 2] + baza[p * 3 + 1] * 0.5) - (baza[q * 3 + 2] + baza[q * 3 + 1] * 0.5));
-        for (const i of kand) { if (ile >= o.goscie.ile) break; aGosc[i] = 1; const u = ubiorKibica(dnaK[i], o.goscie.kolory[0], o.goscie.kolory[1], { gosc: true }); im.setColorAt(i, col.set(u.koszulka)); col.set(u.kurtka).toArray(aKurtka, i * 3); ile++; }
-        if (im.instanceColor) im.instanceColor.needsUpdate = true; (gK.getAttribute("aKurtka") as THREE.InstancedBufferAttribute).needsUpdate = true;
-      }
       gK.setAttribute("aGosc", new THREE.InstancedBufferAttribute(aGosc, 1));
       // kibice 3D: kafle ~14 m (po ok. kilkaset osób) z kopią danych instancji (ta sama osoba = ten sam wygląd i ruch co sylwetka);
       // rysowane tylko kafle w zasięgu LOD — koszt wierzchołków ograniczony do najbliższych kibiców
@@ -747,7 +764,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   }
   // ——— tablica wyników (modele z Blendera w detalach stadionu; prosta bryła tylko, gdy modele jeszcze niewczytane) ———
   const tp = tryb?.tablica;
-  const detale = dodajDetale(grupa, { nazwa: klub.nazwa, skrot: klub.skrot ?? klub.nazwa.slice(0, 3), poziom: klub.poziom, poj, kol1, kol2, ks, strony, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9,
+  const detale = dodajDetale(grupa, { klubId: klub.id, zajeteDna: o.zajeteDna, nazwa: klub.nazwa, skrot: klub.skrot ?? klub.nazwa.slice(0, 3), poziom: klub.poziom, poj, kol1, kol2, ks, strony, y0: klub.poziom <= 3 ? 1.2 : nisko ? 0.5 : 0.9,
     noc: o.noc, snieg: o.snieg, deszcz: o.deszcz, lekka: !!o.lekka, tablicaZawieszona: tp && tp.zawieszona ? { x: tp.x, y: tp.y, z: tp.z } : null, dachS: !!ks.trybuny.S?.dach, rodzajTablicy: o.tablica });
   if (!czesciDetalu("tablica_reczna") && o.tablica !== "brak") {
   const elektr = klub.poziom <= 4;
@@ -855,7 +872,7 @@ transformed.y += abs(sin(uCzas * 4.0 + aFaza)) * 0.15;`);
   fala(0); latarki(false);
   try { dodajSponsorowStadionu(grupa, s, klub, { obrysy, lekka: !!o.lekka, nisko, barierka }); const gs = grupa.getObjectByName("sponsorzyStadionu"); if (gs) oznaczWyposazenie(gs, "reklamy"); } catch { /* reklamy to dodatek — nigdy nie psują sceny */ }
   if (o.miniMiasto) { try { dodajMiniMiasto(grupa, s, klub, { obrysy, lekka: !!o.lekka, noc: o.noc, wieczor: !!o.wieczor, snieg: o.snieg, deszcz: o.deszcz, widzowie: o.widzowie, goscie: o.goscie?.ile, kol1, kol2, skrot: klub.skrot, zasieg: tryb?.zasieg ?? 75 }); } catch { /* mini-miasto to dodatek — nigdy nie psuje sceny */ } }
-  return { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag, otoczenie: otoczenieGr };
+  return { obrysy, grupa, kibice, kibiceBaza, reflektory, siatki, aktualizuj, ledy, tablica: detale.tablica, fala, latarki, kibiceWychodza, goscieDiag, otoczenie: otoczenieGr, lozaVip: lozaMiejsca.length ? lozaMiejsca : undefined };
 }
 
 /** Robotnik budowlany (2.1.12): pełna postać z ubiorem roli (kamizelka z napisem, spodnie robocze, buty, kask) z jednego źródła

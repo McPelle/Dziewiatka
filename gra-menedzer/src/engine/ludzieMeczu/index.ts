@@ -10,7 +10,7 @@
 // bloki kibiców i sygnatury wyglądu (profilWygladu) — przy kolizji kolejne DNA z klucza, zapisane na stałe.
 // JEDEN SILNIK: moduł nie zna trybu gry; obsadzanie woła ludzieSwiata (zapewnijLudziSwiata / zapewnijLudziKlubu) w obu karierach.
 // Deterministycznie: wyłącznie z trwałych kluczy, bez Math.random.
-import { haszDna, losDna, profilWygladu, zajeteDna, type RolaOsoby } from "../dna";
+import { dnaOsoby, haszDna, losDna, profilWygladu, zajeteDna, type RolaOsoby } from "../dna";
 import { osobaZKlucza } from "../generatorRozmow/osobowosc";
 import { osobaSwiata, zakresKlubu, zakresMiasta } from "../ludzieSwiata/odczyt";
 import type { FunkcjaSwiata, OsobaSwiata, StanLudziSwiata } from "../ludzieSwiata/typy";
@@ -37,7 +37,16 @@ export const GRUPY_MECZU: Record<GrupaMeczu, OpisGrupy> = {
   konny: { zakres: "miasto", ile: 4, rola: "policjant", wiek: [24, 52], kobiety: 0.2, cechy: ["stanowczosc", "spokoj", "jezdziectwo"] },
   strazak: { zakres: "miasto", ile: 6, rola: "inna", wiek: [21, 55], kobiety: 0.06, cechy: ["czujnosc", "spokoj", "refleks"] },
   fotoreporter: { zakres: "miasto", ile: 8, rola: "dziennikarz", wiek: [22, 64], kobiety: 0.25, cechy: ["zapal", "cierpliwosc", "refleks"], zeSwiata: [["fotoreporter", 1]] },
+  // 2.1.19: dzieci wyprowadzające piłkarzy (akademia klubu / szkółki partnerskie) — juniorzy: bez prawdziwych twarzy
+  eskorta: { zakres: "klub", ile: 22, rola: "junior", wiek: [6, 12], kobiety: 0.35, cechy: ["zapal", "smialosc", "uwaga"] },
 };
+/**
+ * 2.1.19 (L4) — rotacja rejestru: co sezon każdy starzeje się o rok; kto przekroczy górną granicę wieku grupy (junior dorasta,
+ * pracownik przechodzi na emeryturę), odchodzi; poza tym odchodzi umowny odsetek osób (zmiana pracy, przeprowadzka — mechanika gry,
+ * NIE dane statystyczne). Na miejsce odchodzącego przychodzi nowa osoba (następne pokolenie slotu: nowe DNA, imię, charakter).
+ * Losowanie deterministyczne z klucza osoby i sezonu — w każdej z 4 karier ten sam przebieg. Osoby z ludzi świata — ich własna rotacja.
+ */
+export const ODEJSCIA_ROCZNE: Record<GrupaMeczu, number> = { steward: 0.15, ratownik: 0.08, podajacy: 0, maskotka: 0.1, vip: 0.06, ultras: 0.1, policjant: 0.07, konny: 0.07, strazak: 0.05, fotoreporter: 0.06, eskorta: 0 };
 export const LISTA_GRUP = Object.keys(GRUPY_MECZU) as GrupaMeczu[];
 
 const los = (k: string) => losDna(haszDna(k));
@@ -93,7 +102,7 @@ function kontekst(s: StanGry, L: StanLudziMeczu): Kontekst {
   for (const o of Object.values(L.osoby)) blokiOsob.add(blokDna(o.d));
   return { zajete, sygn, bloki, blokiOsob };
 }
-function nowyZapis(s: StanGry, K: Kontekst, zakres: string, g: GrupaMeczu, nr: number, pok: number): ZapisOsobyMeczu {
+function nowyZapis(s: StanGry, K: Kontekst, zakres: string, g: GrupaMeczu, nr: number, pok: number, sezon = s.sezon): ZapisOsobyMeczu {
   const op = GRUPY_MECZU[g];
   const k = kluczOsobyMeczu(zakres, g, nr, pok);
   const os = osobaZKlucza(k, op.kobiety);
@@ -101,7 +110,7 @@ function nowyZapis(s: StanGry, K: Kontekst, zakres: string, g: GrupaMeczu, nr: n
   let d = os.dna >>> 0, i = 0, sg = sygnaturaWygladu(d, op.rola);
   while (K.zajete.has(d) || K.bloki.has(blokDna(d)) || K.sygn.has(sg)) { d = haszDna(`${k}#u${++i}`); sg = sygnaturaWygladu(d, op.rola); }
   K.zajete.add(d); K.sygn.add(sg); K.blokiOsob.add(blokDna(d));
-  return { d, r: s.sezon - wiek, p: os.plec, g: pok };
+  return { d, r: sezon - wiek, p: os.plec, g: pok };
 }
 const ileZeSwiata = (g: GrupaMeczu) => (GRUPY_MECZU[g].zeSwiata ?? []).reduce((a, [, n]) => a + n, 0);
 
@@ -114,29 +123,57 @@ function przydzielBlok(L: StanLudziMeczu, K: Kontekst, klubId: string): number {
   return b;
 }
 
+/** Czy osoba ze slotu odchodzi w sezonie `y` (wiek ponad granicę grupy albo roczne odejście z klucza i sezonu). */
+export function odchodziWSezonie(zakres: string, g: GrupaMeczu, nr: number, o: ZapisOsobyMeczu, y: number): boolean {
+  const op = GRUPY_MECZU[g];
+  if (y - o.r > op.wiek[1]) return true;
+  return ODEJSCIA_ROCZNE[g] > 0 && los(`${kluczOsobyMeczu(zakres, g, nr, o.g)}|odejscie|${y}`)() < ODEJSCIA_ROCZNE[g];
+}
+/** Rotacja zakresu (klub albo miasto) rok po roku od ostatniej rotacji do bieżącego sezonu. Zwraca liczbę zmian. */
+function rotujZakres(s: StanGry, L: StanLudziMeczu, K: Kontekst, zakres: string, rodzaj: "klub" | "miasto"): number {
+  const rot = (L.rotacja ??= {}), od = rot[zakres] ?? L.zakresy[zakres] ?? s.sezon; let n = 0;
+  for (let y = od + 1; y <= s.sezon; y++) {
+    let odeszli = 0;
+    for (const g of LISTA_GRUP) { const op = GRUPY_MECZU[g]; if (op.zakres !== rodzaj) continue;
+      for (let nr = ileZeSwiata(g); nr < op.ile; nr++) { const sl = slot(zakres, g, nr), o = L.osoby[sl];
+        if (o && odchodziWSezonie(zakres, g, nr, o, y)) { L.osoby[sl] = nowyZapis(s, K, zakres, g, nr, o.g + 1, y); odeszli++; } } }
+    const kr = (L.kronika ??= {}), k = `${zakres}@${y}`; kr[k] = [odeszli, odeszli]; n += odeszli;
+  }
+  rot[zakres] = Math.max(od, s.sezon);
+  return n;
+}
+
 /**
- * Obsadza rejestr stadionu klubu i jego miasta (raz; potem trwały). Podający, którzy skończyli 18 lat, ustępują miejsca
- * kolejnemu juniorowi (następne pokolenie slotu). Zwraca liczbę nowych osób.
+ * Obsadza rejestr stadionu klubu i jego miasta (raz; potem trwały). 2.1.19 (L4): co sezon rotacja wszystkich grup — starzenie,
+ * odejścia (wiek, umowny odsetek), nowe osoby na zwolnionych miejscach; brakujące sloty nowych grup — dopełniane. Zwraca liczbę nowych osób.
  */
 export function obsadzStadion(s: StanGry, klubId: string): number {
   const kl = s.kluby?.[klubId]; if (!kl) return 0;
   const L = stanLudziMeczu(s);
   const zk = zakresKlubu(klubId), zm = zakresMiasta(kl.miasto ?? "");
   const brak = L.zakresy[zk] == null || L.zakresy[zm] == null || L.bloki[klubId] == null;
-  const juniorzyDorosli = Object.entries(L.osoby).some(([sl, o]) => sl.startsWith(`${zk}|podajacy|`) && s.sezon - o.r > GRUPY_MECZU.podajacy.wiek[1]);
-  if (!brak && !juniorzyDorosli) { zapamietajBlok(klubId, L.bloki[klubId]); return 0; }
+  const doRotacji = !brak && ((L.rotacja?.[zk] ?? L.zakresy[zk]) < s.sezon || (L.rotacja?.[zm] ?? L.zakresy[zm]) < s.sezon);
+  const brakSlotow = !brak && LISTA_GRUP.some((g) => !L.osoby[slot(GRUPY_MECZU[g].zakres === "klub" ? zk : zm, g, GRUPY_MECZU[g].ile - 1)]);
+  if (!brak && !doRotacji && !brakSlotow) { zapamietajBlok(klubId, L.bloki[klubId]); return 0; }
   const K = kontekst(s, L);
   let n = 0;
   przydzielBlok(L, K, klubId);
+  if (L.zakresy[zk] != null) n += rotujZakres(s, L, K, zk, "klub");
+  if (L.zakresy[zm] != null) n += rotujZakres(s, L, K, zm, "miasto");
   for (const g of LISTA_GRUP) {
     const op = GRUPY_MECZU[g], zakres = op.zakres === "klub" ? zk : zm;
     for (let nr = ileZeSwiata(g); nr < op.ile; nr++) {
-      const sl = slot(zakres, g, nr), o = L.osoby[sl];
-      if (o && !(g === "podajacy" && s.sezon - o.r > op.wiek[1])) continue;
-      L.osoby[sl] = nowyZapis(s, K, zakres, g, nr, o ? o.g + 1 : 0); n++;
+      const sl = slot(zakres, g, nr); if (L.osoby[sl]) continue;
+      L.osoby[sl] = nowyZapis(s, K, zakres, g, nr, 0); n++;
     }
   }
-  L.zakresy[zk] ??= s.sezon; L.zakresy[zm] ??= s.sezon;
+  L.zakresy[zk] ??= s.sezon; L.zakresy[zm] ??= s.sezon; (L.rotacja ??= {})[zk] ??= s.sezon; L.rotacja[zm] ??= s.sezon;
+  return n;
+}
+/** 2.1.19 (L4): nowy sezon — rotacja rejestrów wszystkich obsadzonych stadionów (te same wyniki niezależnie od chwili wywołania). */
+export function ludzieMeczuNowySezon(s: StanGry): number {
+  const L = czytajStan(s); if (!L) return 0; let n = 0;
+  for (const klubId of Object.keys(L.bloki)) { try { n += obsadzStadion(s, klubId); } catch { /* klub spoza świata */ } }
   return n;
 }
 /** Po wczytaniu zapisu: bloki kibiców do pamięci modułu (sceny 3D). */
@@ -198,6 +235,15 @@ export function dnaKibicaBez(klubId: string, trybuna: string, gora: 0 | 1 | numb
   return d;
 }
 
+/** 2.1.19: WYJAZDOWICZ klubu (kibice gości w sektorze gości): ci sami ludzie, co w młynie na własnym stadionie klubu (dolna trybuna
+ *  za bramką — strefa W, kolejne miejsca od 0). Na każdym wyjeździe ten sam rdzeń (nr 0, 1, 2…), unikalny w meczu: blok stadionu gości
+ *  jest inny niż blok gospodarzy (rejestr), a zajęte DNA (piłkarze, sztab, służby) są pomijane — wtedy następny wyjazdowicz z listy. */
+export function dnaWyjazdowiczaBez(klubId: string, odNr: number, zajete?: Set<number>): { dna: number; nr: number } {
+  let nr = odNr, d = dnaKibicaMiejsca(klubId, "W", 0, nr);
+  if (zajete) while (zajete.has(d) && nr < odNr + 64) d = dnaKibicaMiejsca(klubId, "W", 0, ++nr);
+  return { dna: d, nr };
+}
+
 // ——— wpływ charakteru na grę (tylko tam, gdzie pozwalają przepisy — README, KROK 0) ———
 /**
  * Styl służby porządkowej stadionu: surowość kierownika ds. bezpieczeństwa (ustawa o bezpieczeństwie imprez masowych:
@@ -221,4 +267,11 @@ export const postawaPolicji = (o: Pick<OsobaMeczu, "charakter">): "spokojna" | "
  */
 export function taktykaPolicji(s: StanGry, klubId: string): "deeskalacja" | "sila" {
   return postawaPolicji(osobaMeczu(s, klubId, "policjant", 0)) === "stanowcza" ? "sila" : "deeskalacja";
+}
+
+/** 2.1.19: zapasowa obsada sędziowska (gdy mecz nie ma obsady z kolegium — np. sparing, mecz poza terminarzem): stałe osoby
+ *  okręgu miasta gospodarza (te same na każdym takim meczu w tym mieście), NIGDY z pary klubów. Rola: główny, asystenci, techniczny. */
+export function dnaSedziegoZapasowego(s: StanGry, klubIdGosp: string, rola: "glowny" | "as1" | "as2" | "tech"): number {
+  const z = zakresMiasta(s.kluby?.[klubIdGosp]?.miasto ?? "") || zakresKlubu(klubIdGosp);
+  return dnaOsoby("sedzia", `okreg:${z}:${rola}`);
 }

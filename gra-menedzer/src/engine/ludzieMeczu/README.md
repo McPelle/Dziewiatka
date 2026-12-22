@@ -69,3 +69,19 @@ Przepisy nie podają tych liczb. Nie wpływa ona na wynik.
 - **Sędzia: styl gwizdania**: istniejący wcześniej mechanizm (`generatorSedziow/styl.ts`: `stylZDna`). Bez zmian.
 - Zachowanie 3D (nie wpływa na wynik): surowy steward szybciej dobiega do intruza, stanowczy policjant stoi bez swobodnej
   maniery, maskotka macha i tańczy wg energii i humoru, a po golu gospodarzy skacze.
+
+## Łatka 2.1.19
+
+- **Rotacja co sezon (L4)**: `ludzieMeczuNowySezon` (wołane z `ludzieNowySezon`) dla każdego stadionu i miasta, rok po roku,
+  przelicza odejścia: osoba odchodzi, gdy przekroczy górną granicę wieku grupy albo gdy wypadnie jej odejście w danym sezonie.
+  To deterministyczny los z klucza osoby i sezonu z rocznym wskaźnikiem `ODEJSCIA_ROCZNE`. Na jej miejsce wchodzi nowa osoba,
+  czyli następne pokolenie slotu (nowe DNA, wiek z przedziału grupy). Kto zostaje, ma to samo DNA i jest o rok starszy.
+  Wskaźniki odejść to mechanika gry, nie dane: przepisy i oficjalne statystyki ich nie podają, a na wynik meczu nie wpływają.
+  W `kronika` zapisujemy liczbę zmian w zakresie w danym roku.
+- **Wyjazdowicze**: w sektorze gości siedzą kibice klubu gości z jego własnego bloku miejsc (młyn W, dolny poziom
+  jego stadionu, `dnaWyjazdowiczaBez`). Na każdym wyjeździe są to te same osoby.
+- **Ludzie przy stadionie** (kolejki, bary, barierki, `detaleStadionu`) mają strefę T bloku stadionu.
+- **Eskorta**: 22 dzieci akademii klubu (6–12 lat, juniorzy, zawsze twarz z DNA).
+- **Loża VIP**: VIP-y z rejestru stadionu na krzesełkach środka trybuny głównej (te miejsca nie trafiają do tłumu).
+- **Sędziowie zapasowi** (brak obsady w kalendarzu): stałe osoby okręgu miasta gospodarza (`dnaSedziegoZapasowego`),
+  niezależne od pary klubów.

@@ -1,6 +1,6 @@
 // Łatka 2.1.18 — ludzie meczu: typy stanu (StanGry.ludzieMeczu). Bez importów silnika.
 /** Grupy osób przy meczu z rejestru stadionu (klub gospodarza) albo miasta (policja, straż, media). */
-export type GrupaMeczu = "steward" | "ratownik" | "podajacy" | "maskotka" | "vip" | "ultras" | "policjant" | "konny" | "strazak" | "fotoreporter";
+export type GrupaMeczu = "steward" | "ratownik" | "podajacy" | "maskotka" | "vip" | "ultras" | "policjant" | "konny" | "strazak" | "fotoreporter" | "eskorta";
 
 /** Osoba z rejestru stadionu/miasta (zapis kompaktowy: klucz tożsamości = slot + pokolenie — kluczOsobyMeczu; imię i nazwisko
  *  liczone z klucza — osobaZKlucza). */
@@ -19,6 +19,10 @@ export interface StanLudziMeczu {
   bloki: Record<string, number>;
   /** zakresy obsadzone (sezon obsadzenia) */
   zakresy: Record<string, number>;
+  /** 2.1.19 (L4): ostatni sezon rotacji zakresu (starzenie, odejścia, nowi) — rotacja nadrabiana rok po roku, deterministycznie */
+  rotacja?: Record<string, number>;
+  /** 2.1.19 (L4): kronika zmian (sezon → [odeszli, przyszli]) — do testów i podglądu; tylko liczby */
+  kronika?: Record<string, [number, number]>;
 }
 
 /** Charakter: cechy 1–20 (nazwy wg grupy — CECHY_GRUP). */
