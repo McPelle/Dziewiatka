@@ -16,6 +16,7 @@ import { finalyOsoby } from "./finaly";
 import { widokMlodziezy } from "./mlodziez";
 import { widokSwiata } from "./rejestrSwiata";
 import { sekcjaJuniorowFutsalu } from "./akademia";
+import { HISTORIA_REPREZENTACJI } from "./reprezentacje";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki } from "./rozgrywki";
 
@@ -62,7 +63,7 @@ export function widokFP(s: StanGry, zid: string) {
     // 2.1.9: zapis pochodzi z umowy (negocjacje / aneks) albo — umowy sprzed 2.1.9 — z zasad klubu; prośba o aneks; jak bardzo zależy zawodnikowi
     zapisZUmowy: !!zapisyZawodnika(z)?.halaPlaza, aneksCzeka: (st?.aneksy ?? []).some((a) => a.zid === zid), aneksWSezonie: o?.aneks === sezonDaty(dataB(s)),
     zalezy: prefHalaPlaza(s, z) >= 0.6, maKontrakt: maKontrakt(z),
-    katalog: { mlodziez: FUTSAL_MLODZIEZ, rozgrywki: ROZGRYWKI.map((r) => ({ nazwa: r.nazwa, dysc: NAZWA_DYSC[r.dysc], opis: r.opis })), inne: INNE_ROZGRYWKI, kadry: KADRY_FP },
+    katalog: { historiaRepr: HISTORIA_REPREZENTACJI, mlodziez: FUTSAL_MLODZIEZ, rozgrywki: ROZGRYWKI.map((r) => ({ nazwa: r.nazwa, dysc: NAZWA_DYSC[r.dysc], opis: r.opis })), inne: INNE_ROZGRYWKI, kadry: KADRY_FP },
     zasady: zasadyFPDoUI(),
   };
 }

@@ -3,4 +3,5 @@ import "./zimowe";
 import "./mlodziezPlaza";
 import "./kobiety";
 import "./europa";
+import "./reprezentacje";
 export { swiatDnia, widokSwiata, edycjaSwiata, katalogSwiata } from "./swiat";

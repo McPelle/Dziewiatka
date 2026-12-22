@@ -18,6 +18,7 @@ export interface DefEtapu {
   wchodza?: number[];                 // indeksy drużyn, które dołączają w tym etapie (rozstawione)
   bezAwansu?: number[];               // etap równoległy: drużyny z wcześniejszego etapu, które tu NIE grają (np. Path A / Path B)
   zEtapu?: string[];                  // skąd awansują uczestnicy (domyślnie poprzedni etap)
+  wycinek?: Record<string, [number, number]>; // tylko część awansu etapu źródłowego (np. zwycięzcy grup i najlepszy z drugich)
   neutralny?: boolean; pierwszyUSlabszego?: boolean; bezDogrywki?: boolean; dni?: number[];
   grupyStale?: number[][]; grupaStala?: number[]; // grupy z regulaminu / jedna znana grupa (reszta losowana)            // grupy z regulaminu (regiony, miejsca z tabeli) zamiast losowania
   losuj?: boolean; gospodarzSlabszy?: boolean; // losowanie par (bez rozstawienia) i gospodarz — słabsza drużyna (niższa klasa)
@@ -81,7 +82,7 @@ function doGrup(r: ReturnType<typeof losFP>, ucz: number[], D: DruzynaT[], wielk
 function uczestnicy(E: EdycjaT, defs: DefEtapu[], i: number): number[] | null {
   const d = defs[i]; const zrodla = d.zEtapu ?? (i > 0 ? [defs[i - 1].kod] : []);
   const out: number[] = [];
-  for (const k of zrodla) { const et = E.etapy.find((x) => x.kod === k); if (!et) return null; out.push(...et.awans.filter((x) => !(d.bezAwansu ?? []).includes(x))); }
+  for (const k of zrodla) { const et = E.etapy.find((x) => x.kod === k); if (!et) return null; const w = d.wycinek?.[k]; out.push(...(w ? et.awans.slice(w[0], w[1]) : et.awans).filter((x) => !(d.bezAwansu ?? []).includes(x))); }
   if (i === 0 && !d.wchodza && !d.zEtapu) return E.druzyny.map((_, k) => k); // pierwszy etap bez rozstawienia — wszystkie drużyny
   return [...out, ...(d.wchodza ?? [])];
 }

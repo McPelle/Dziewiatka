@@ -68,7 +68,9 @@ export function swiatDnia(s: StanGry, osoby: OsobyT): void {
       let E = W[key];
       if (!E) { E = { key, kod: K.kod, nazwa: K.nazwa(sezon), dysc: K.dysc, sezon, tag: K.tag, druzyny: K.druzyny(s, sezon, osoby), etapy: [], osoby: {} }; W[key] = E; }
       if (E.koniec) continue;
-      if (K.osoba) for (const { z, o } of osoby) { if (E.osoby[z.id] !== undefined || E.etapy.length) continue; const i = K.osoba(s, z, o, E); if (i !== undefined && i >= 0) E.osoby[z.id] = i; }
+      if (K.osoba) for (const { z, o } of osoby) {
+        if (K.kadra) { const i = K.osoba(s, z, o, E); if (i !== undefined && i >= 0) E.osoby[z.id] = i; else delete E.osoby[z.id]; continue; } // reprezentacja: powołanie na bieżąco
+        if (E.osoby[z.id] !== undefined || E.etapy.length) continue; const i = K.osoba(s, z, o, E); if (i !== undefined && i >= 0) E.osoby[z.id] = i; }
       const defs = K.etapy(sezon, E); const nowe = postepT(s, E, defs, dzis);
       if (nowe.length) wpisy(s, K, E, nowe, osoby, defs);
     }
@@ -82,7 +84,7 @@ export function edycjaSwiata(s: StanGry, kod: string, sezon: number, dzis: strin
   const K = KATALOG.find((x) => x.kod === kod); if (!K) return undefined;
   const W = rozgrywkiSwiata(s); const key = `${kod}|${sezon}`;
   const E = (W[key] ??= { key, kod, nazwa: K.nazwa(sezon), dysc: K.dysc, sezon, tag: K.tag, druzyny: K.druzyny(s, sezon, osoby), etapy: [], osoby: {} });
-  if (K.osoba) for (const { z, o } of osoby) { if (E.osoby[z.id] === undefined && !E.etapy.length) { const i = K.osoba(s, z, o, E); if (i !== undefined && i >= 0) E.osoby[z.id] = i; } }
+  if (K.osoba) for (const { z, o } of osoby) { if (K.kadra || (E.osoby[z.id] === undefined && !E.etapy.length)) { const i = K.osoba(s, z, o, E); if (i !== undefined && i >= 0) E.osoby[z.id] = i; else if (K.kadra) delete E.osoby[z.id]; } }
   const defs = K.etapy(sezon, E); const nowe = postepT(s, E, defs, dzis); if (nowe.length) wpisy(s, K, E, nowe, osoby, defs);
   return E;
 }

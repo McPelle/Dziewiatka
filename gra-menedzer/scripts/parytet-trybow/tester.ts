@@ -3529,6 +3529,22 @@ async function sekcja100HalaSesja3() {
       sg17.push(E.etapy.map((x: any) => x.mecze.length).join());
     }
     ok(sg17[0] === sg17[1], "H17: ta sama struktura w obu światach (1:1)");
+    // H18: Mistrzostwa Europy w futsalu 2030 z eliminacjami (format 2026 — uefa.com), kadra A
+    const sg18: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+      const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); z.wiek = 26; const o: any = FS.osobaFP(s, z.id);
+      const L = FP.ligaFP(s, "fEkstra", 2027, undefined); o.udzial.futsal = { dysc: "futsal", druzyna: L.druzyny[0].nazwa, ligaKey: L.key, ligaNazwa: L.nazwa, sezon: 2027, od: 0, mecze: 0, gole: 0, asysty: 0, zolte: 0, czerwone: 0, minuty: 0, oceny: 0, opuszczone: 0, zwrot: 0, zarobek: 0, mvp: 0 }; o.rating.futsal = 90; z.uraz = undefined;
+      const E = FP.edycjaSwiata(s, "euroFutsal", 2030, "2030-02-28", [{ z, o }])!; const et = (k: string) => E.etapy.find((x: any) => x.kod === k)!;
+      const host = E.druzyny[46].nazwa; const fin = new Set(et("g").grupy!.flat());
+      ok(E.koniec && E.druzyny.length === 47 && FP.KANDYDACI_EURO_2030.includes(host) && et("wst").awans.length === 6 && et("gl").grupy!.length === 10 && et("gl").mecze.length === 120 && et("po").mecze.length === 8 && fin.size === 16 && fin.has(46), `${tryb}: H18 — EURO 2030: gospodarz ${host} (z 7 kandydatów), wstępna 12 → 6, główna 40 drużyn w 10 grupach (mecz i rewanż), 4 baraże, turniej 16 drużyn`);
+      const pl = E.druzyny.findIndex((d: any) => d.polska); const kad = o.kadry.filter((k: any) => k.turniej === E.nazwa);
+      const meczePL = E.etapy.flatMap((x: any) => x.mecze).filter((m: any) => m.a === pl || m.b === pl).length;
+      ok(E.osoby[z.id] === pl && kad.length === meczePL && meczePL >= 6, `${tryb}: H18 — powołany zawodnik gra w meczach Polski (${kad.length} z ${meczePL}), wpisy w historii kadry`);
+      sg18.push(E.etapy.map((x: any) => x.mecze.length).join());
+    }
+    ok(sg18[0] === sg18[1], "H18: ta sama struktura w obu światach (1:1)");
+    ok(FP.HISTORIA_REPREZENTACJI[0].polska.includes("Węgry 2:4"), "H18: EURO 2026 (przed startem gry) — zapis historyczny wyników Polski");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

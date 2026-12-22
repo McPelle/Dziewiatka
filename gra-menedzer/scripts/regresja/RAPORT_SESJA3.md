@@ -57,3 +57,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** liczba klubów na kraj, awans 7 drugich, termin od 2027, siła, etykiety klubów.
 - **Ryzyka:** BSWW nie publikuje formalnych zasad kwalifikacji; format zmienia się co rok.
 - **Commit:** commit z kodem punktu w tytule
+
+## H18 — Mistrzostwa Europy w futsalu z eliminacjami, kadra A
+- **Zrobione:** reprezentacje.ts (EURO futsalu), progKadry() w kadry.ts, powołania na bieżąco w swiat.ts, wycinek awansu w turniej.ts, historia EURO 2026 w zakładce; test w sekcji 100.
+- **Źródło:** uefa.com: format EURO 2026, wyniki EURO 2026, kandydaci EURO 2030.
+- **Model gry:** format eliminacji 2030, terminy, wybór gospodarza losem, skład 16 przy jednym gospodarzu, siła reprezentacji.
+- **Ryzyka:** UEFA ogłosi format i gospodarza 2030 — wtedy trzeba podmienić model; cała runda główna ujawniana naraz.
+- **Commit:** commit z kodem punktu w tytule

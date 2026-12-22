@@ -20,6 +20,12 @@ const PROGI: Record<string, { min: number; poziomMax: number; wiekMax?: number; 
   fU19: { min: 58, poziomMax: 4, wiekMax: 19, dysc: "futsal" },
   pA: { min: 70, poziomMax: 2, wiekMin: 18, dysc: "plaza" },
 };
+/** 2.1.19 (H18/H39): czy osoba spełnia próg powołania do kadry `kod` (ten sam próg co powołania na zgrupowania — model). */
+export function progKadry(s: StanGry, z: Zawodnik, o: OsobaFP, kod: string): boolean {
+  const pr = PROGI[kod]; if (!pr) return false; const u = o.udzial[pr.dysc] ?? o.historia.find((h) => h.dysc === pr.dysc); if (!u || z.uraz) return false;
+  const L = odczytFP(s)?.ligi[u.ligaKey]; const poziom = L?.poziom ?? 9;
+  return poziom <= pr.poziomMax && !(pr.wiekMax && z.wiek > pr.wiekMax) && !(pr.wiekMin && z.wiek < pr.wiekMin) && o.rating[pr.dysc] >= pr.min;
+}
 export const nazwaKadry = (kod: string) => [...KADRY_FP.futsal, ...KADRY_FP.plaza].find((k) => k.kod === kod)?.nazwa ?? kod;
 
 export function kadryFPDnia(s: StanGry, z: Zawodnik, o: OsobaFP): void {

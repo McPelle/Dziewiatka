@@ -170,6 +170,7 @@ export function PanelHaliPlazy({ s, zid, odswiez, styl }: Props) {
           </Sekcja>
           <Sekcja tytul="Reprezentacje" ikona="🏳" styl={styl}>
             {[...w.katalog.kadry.futsal, ...w.katalog.kadry.plaza].map((k, i) => <Text key={k.kod} style={[st.maly, { marginTop: i ? 3 : 0 }]}>• {k.nazwa}</Text>)}
+            {w.katalog.historiaRepr.map((h) => <Text key={h.nazwa} style={[st.maly, { marginTop: 6 }]}>{h.nazwa}: {h.wynik}. Polska — {h.polska}.</Text>)}
           </Sekcja>
           <Sekcja tytul="Sezony i turnieje" ikona="🏆" styl={styl}>
             {w.turnieje.length ? w.turnieje.map((t, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={t.nazwa} wart={`${t.miejsce}. miejsce`} />) : <Text style={st.maly}>Jeszcze żadnych.</Text>}
