@@ -3018,7 +3018,7 @@ async function sekcja71StrojeUltra() {
 }
 
 async function sekcja75TabeleKryteria() {
-  console.log("\n75. P93/P94 — tabele: ostatnie kryterium = losowanie organu (PZPN IX/140 § 16), faza ligowa UEFA — punkty dyscyplinarne (art. 18) przed współczynnikiem");
+  console.log("\n75. P93/P94 — tabele: ostatnie kryterium = losowanie organu (PZPN: ostatnie kryterium regulaminów), faza ligowa UEFA — punkty dyscyplinarne (art. 18) przed współczynnikiem");
   const SW = await import("../../src/engine/swiat"); const TL = await import("../../src/engine/tabelaLosowanie");
   const UE = await import("../../src/engine/generatorPucharowEuropejskich/symulacja");
   // wszystkie mecze 0:0 — każda drużyna równa we wszystkich kryteriach; kolejność wyłącznie z losowania organu

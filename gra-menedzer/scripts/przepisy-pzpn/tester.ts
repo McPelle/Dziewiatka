@@ -122,13 +122,16 @@ for (const sc of pkr) {
   const t3 = kol(3, niepelne), t1 = kol(1, niepelne), t6 = kol(6, niepelne);
   ok(t3.indexOf(A) < t3.indexOf(B), "tabela 2. Ligi: przed rewanżem decyduje bilans bramek (A przed B)");
   ok(t1.indexOf(B) < t1.indexOf(A), "tabela Ekstraklasy: mecz bezpośredni od razu (B przed A)");
-  ok(t6.indexOf(B) < t6.indexOf(A), "tabela ligi ZPN: mecz bezpośredni od razu (B przed A)");
+  // IX/140 § 16 ust. 3 pkt 3 (brzmienie z 25.06.2020, komunikat Zarządu PZPN V/2020): w ligach ZPN, jak w 1.–3. Lidze, mecze
+  // bezpośrednie liczą się dopiero po rozegraniu WSZYSTKICH meczów między drużynami — dawne oczekiwanie „od razu” było nieaktualne
+  ok(t6.indexOf(A) < t6.indexOf(B), "tabela ligi ZPN: przed rewanżem decyduje bilans bramek (A przed B) — IX/140 § 16 ust. 3 pkt 3");
   // po rewanżu 0:0 — komplet meczów A–B: B ma 4 pkt w meczach bezpośrednich → B przed A także w 2. Lidze
   const pelne = [[w(A, B, 0, 1), w(C, D, 0, 0)], [w(B, A, 0, 0), w(D, C, 0, 0)], [w(A, C, 5, 0), w(B, D, 0, 1)]];
   const p3 = kol(3, pelne);
   const tt = tabelaLigi(s, liga(3, pelne)); const pa = tt.find((x) => x.klubId === A)!.pkt, pb = tt.find((x) => x.klubId === B)!.pkt;
   ok(pa === pb, `tabela: test zakłada równe punkty A i B (${pa}/${pb})`);
   ok(p3.indexOf(B) < p3.indexOf(A), "tabela 2. Ligi: po wszystkich meczach bezpośrednich decydują one (B przed A)");
+  { const p6 = kol(6, pelne); ok(p6.indexOf(B) < p6.indexOf(A), "tabela ligi ZPN: po wszystkich meczach bezpośrednich decydują one (B przed A)"); }
 }
 
 // ── 3. Licencja ─────────────────────────────────────────────────────────────────────────────────────────────────

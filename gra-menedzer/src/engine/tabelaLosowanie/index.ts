@@ -1,9 +1,10 @@
-// P93 — ostatnie kryterium kolejności w tabeli ligowej: LOSOWANIE przeprowadzone przez organ prowadzący rozgrywki
-// (uchwała PZPN IX/140 § 16 ust. 3 z późn. zm. — komunikaty Zarządu PZPN V/2018 i V/2020; regulaminy ZPN). Dotąd gra układała
-// takie drużyny alfabetycznie. Losowanie jest deterministyczne (sezon + liga + drużyna), więc ta sama tabela wychodzi w każdej
+// P93 — ostatnie kryterium kolejności w tabeli ligowej: LOSOWANIE przeprowadzone przez organ prowadzący rozgrywki. Uchwała PZPN
+// IX/140 § 16 ust. 3 (brzmienie z 25.06.2020, komunikat Zarządu PZPN V/2020) i Regulamin 1./2./3. Ligi 2025/26 art. 10 ust. 3
+// kończą się na zwycięstwach na wyjeździe — dalszego kryterium nie podają; tam, gdzie regulaminy PZPN je podają (np. Regulamin
+// Ekstraligi, I i II ligi kobiet, kryterium „h”), jest to losowanie przeprowadzone przez organ. Dotąd gra układała takie
+// drużyny alfabetycznie. Losowanie jest deterministyczne (sezon + liga + drużyna), więc ta sama tabela wychodzi w każdej
 // karierze i przy każdym przeliczeniu; wynik losowania trafia do skrzynki (raz na sezon, liga gracza). Źródła — README.md tutaj.
-// Dodatkowy mecz przy równej liczbie punktów: w regulaminach rozgrywek z gry (PZPN 1.–3. Liga 2025/26 art. 10, ligi ZPN) nie
-// występuje — nie dodajemy go.
+// Dodatkowy mecz (baraż): był w IX/140 § 16 ust. 3 pkt 1 lit. f do 2020 r., zmiana z 2020 go usunęła — nie dodajemy go.
 import type { Liga, StanGry } from "../types";
 
 const hS = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; return (h ^ (h >>> 15)) >>> 0; };
