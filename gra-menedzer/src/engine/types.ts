@@ -354,6 +354,10 @@ export interface Taktyka {
   kanal?: "skrzydla" | "mieszany" | "srodek"; // którędy atakujemy
   kontry?: boolean; // nastawienie na kontrataki (oddajemy piłkę, wychodzimy szybko)
   przejscie?: "kontra" | "mieszane" | "utrzymanie"; // zachowanie po odbiorze
+  // P29: fazy gry — kształt z piłką i bez piłki (na bazie formacji) i przejście po stracie (engine/taktyka.ts: efektTaktyki)
+  ksztaltZPilka?: "formacja" | "boczni_wysoko" | "trojka_z_tylu"; // z piłką: jak formacja / boczni obrońcy wysoko (2-3-5) / boczny do środka, trójka z tyłu (3-2-5)
+  ksztaltBezPilki?: "formacja" | "kompaktowy" | "piatka" | "wysoki"; // bez piłki: jak formacja / blok 4-5-1 / obrona piątką / napastnicy zostają z przodu
+  poStracie?: "kontrpressing" | "mieszane" | "powrot"; // przejście po stracie: natychmiastowy odbiór / zależnie od sytuacji / szybki powrót za linię piłki
   graNaCzas?: boolean; // gra na czas przy prowadzeniu (końcówka)
   pulapka?: boolean; // pułapka ofsajdowa
   wznowienie?: "krotko" | "mieszane" | "dlugo" | "szybko"; // zachowanie bramkarza przy wznowieniu

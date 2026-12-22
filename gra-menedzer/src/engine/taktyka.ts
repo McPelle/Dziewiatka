@@ -297,7 +297,7 @@ export function poziomOpcji(s: StanGry): 1 | 2 | 3 {
 }
 /** Jakie opcje wymagają jakiego poziomu (UI pokazuje kłódkę i powód). */
 export const WYMAGANY_POZIOM: Record<string, 1 | 2 | 3> = {
-  pulapka: 2, liniaPressingu: 2, przejscie: 2, wznowienie: 2, sfg: 2, instrukcjeZaw: 2, plany: 2, kryjNaj: 3,
+  pulapka: 2, liniaPressingu: 2, przejscie: 2, poStracie: 2, ksztaltZPilka: 2, ksztaltBezPilki: 3, wznowienie: 2, sfg: 2, instrukcjeZaw: 2, plany: 2, kryjNaj: 3,
 };
 export function dostepnaOpcja(s: StanGry, opcja: keyof typeof WYMAGANY_POZIOM): boolean { return poziomOpcji(s) >= WYMAGANY_POZIOM[opcja]; }
 export const POWOD_BLOKADY: Record<1 | 2 | 3, string> = {
@@ -450,11 +450,29 @@ export function efektTaktyki(s: StanGry, klubId: string, xi: Zawodnik[], opcje: 
   if (P >= 2) {
     const pj = t.przejscie ?? "mieszane";
     if (pj === "kontra") { e.atak *= 1.02; e.przeciek *= 1.02; e.kontra *= 1.2; } else if (pj === "utrzymanie") { e.posiadanie += 3; e.atak *= 0.99; e.przeciek *= 0.985; }
+    // P29: przejście po stracie — kontrpressing (pracowitość, przyspieszenie, agresja) albo powrót za linię piłki (koncentracja)
+    const ps = t.poStracie ?? "mieszane";
+    if (ps === "kontrpressing") { const f = rel([...pom, ...nap], ["prac", "przysp", "agr"]); e.atak *= 1 + 0.025 * J * (0.6 + 0.4 * f); e.przeciek *= 1 + 0.035 * (1 - J) - 0.015 * f * J; e.zmeczenie *= 1.08 * (1.1 - wytrz / 500); e.posiadanie += 2; e.kartki *= 1.06;
+      e.opis.push(f > 0 ? "Kontrpressing: piłka odbierana w kilka sekund po stracie." : "Kontrpressing ponad możliwości — rywal przechodzi pierwszą linię i ma miejsce."); }
+    else if (ps === "powrot") { const f = rel([...obr, ...pom], ["konc", "ust", "prac"]); e.atak *= 0.98; e.przeciek *= 1 - 0.03 * J * (0.6 + 0.4 * f); e.kontra *= 0.95; e.posiadanie -= 2; e.zmeczenie *= 0.97; }
+    // P29: kształt z piłką (na bazie formacji)
+    const kz = t.ksztaltZPilka ?? "formacja";
+    if (kz === "boczni_wysoko") { const f = rel(obr, ["przysp", "dosr", "wytrz"]); e.atak *= 1 + 0.03 * J * (0.5 + 0.5 * f); e.przeciek *= 1.03 - 0.01 * f; e.glowki *= 1.08; e.zmeczenie *= 1.04;
+      e.opis.push(f > 0 ? "Z piłką 2-3-5: boczni obrońcy wysoko dają przewagę na skrzydłach." : "Boczni obrońcy wysoko bez szybkości — za ich plecami zostaje miejsce."); }
+    else if (kz === "trojka_z_tylu") { const f = rel([...obr, ...pom], ["podK", "przyj", "opan"]); e.atak *= 1 + 0.02 * J * f + 0.005; e.przeciek *= 0.985; e.posiadanie += 3; }
     // wznowienie bramkarza
     const wz = t.wznowienie ?? "mieszane";
     if (wz === "krotko") { e.posiadanie += 2; e.przeciek *= 1 + 0.03 * Math.max(0, -rel(br, ["nogi", "opan"]) - rel(obr, ["podK", "przyj"]) / 2); }
     else if (wz === "dlugo") { e.posiadanie -= 2; e.glowki *= 1.05; }
     else if (wz === "szybko") { e.atak *= 1 + 0.02 * rel(br, ["wyrz", "dec"]); e.kontra *= 1.1; }
+  }
+  // P29: kształt bez piłki (na bazie formacji) — zmiana ustawienia między fazami wymaga zgrania (jakość wykonania)
+  if (P >= 3) {
+    const kb = t.ksztaltBezPilki ?? "formacja";
+    if (kb === "kompaktowy") { const f = rel([...pom, ...nap], ["prac", "wytrz"]); e.atak *= 0.98; e.przeciek *= 1 - 0.035 * J * (0.6 + 0.4 * f); e.kontra *= 1.05; e.posiadanie -= 2; e.zmeczenie *= 1.03;
+      e.opis.push("Bez piłki blok 4-5-1: skrzydłowi wracają do linii pomocy."); }
+    else if (kb === "piatka") { e.atak *= 0.97; e.przeciek *= 1 - 0.04 * J; e.glowki *= 0.95; e.posiadanie -= 3; e.dystans *= 1.1; }
+    else if (kb === "wysoki") { const f = rel(nap, ["prac", "przysp"]); e.atak *= 1 + 0.025 * J + 0.01 * f; e.przeciek *= 1.035 - 0.01 * J; e.kontra *= 1.1; }
   }
   // krycie (ogólne)
   if (t.krycie === "za_czlowiekiem") { e.przeciek *= 1 - 0.025 * rel(obr, ["kryc", "konc"]) + 0.01; e.kartki *= 1.06; }
