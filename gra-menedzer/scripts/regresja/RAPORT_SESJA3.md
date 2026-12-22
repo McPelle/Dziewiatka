@@ -447,3 +447,12 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** kolizja z meczem 11-osobowym pokazywana ogólnie (wynik dnia meczu zależy od kalendarza ligi 11-osobowej).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## Podsumowanie sesji 3
+- **Zrobione: 60 z 60 punktów** z polecenia — H8, H9, H10, H13–H24, H27, H29–H33, H35, H37–H39, H41–H43, H45–H50 oraz P122–P128, P130–P135, P137–P145, P147–P150; każdy punkt to osobny commit na `claude/sesja3-hala`.
+- Punkty H26, H28, H34, H36, H40, H44 nie były w poleceniu tej sesji (nie ruszane); H1–H7, H11, H12, H25 i P121, P129, P136, P146 — zrobione wcześniej.
+- Regresja: `npx tsc --noEmit -p .` czysty; parytet trybów — sekcje 66–69, 77, 82 i nowa 100 (136 kontroli) zielone; `scripts/latka206b` zielony.
+- Nowe pola zapisu — wszystkie opcjonalne (stare zapisy bez zmian): `swiat`, `ranking`, `sedziowie`, `trenerzy`, w osobie: `glowna`, `program`, `prasa`, `stroj`, `oboz`, `urazyFP`, `kontrole`, w udziale: `uprawnionyOd`, `ostatni`, `seria`, `przewrotki`.
+- Zmiany zachowania z powodu regulaminowego (opisane w commitach): okna rejestracyjne (H33), kolizja futsal/plaża tego samego dnia (H43), okres przygotowawczy klubu (P144), zmęczenie w zjeździe plażowym (P138).
+- Do decyzji sesji głównej / właścicieli: siatki bramek futsalu i plaży oraz trybuny 3D (moduły właścicieli), podpięcie premii wyceny (P149) w module transferów, import wspólnego modułu `engine/antydoping` przez piłkę 11-osobową (P147).
+- **Zgodność z WSPOLNE_ZASADY:** OK (odstępstwa w H48 naprawione w commicie „zgodność z WSPOLNE_ZASADY”).
