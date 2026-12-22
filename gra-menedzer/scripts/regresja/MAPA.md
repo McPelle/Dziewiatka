@@ -789,6 +789,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 45 | Hala i plaża: zdrowie — uraz z hali i plaży to wspólny uraz zawodnika (wyklucza też z 11-osobowej) + dziennik urazów; plaża bez NNW i dokumentu — brak dopuszczenia (P132) | `parytet-trybow (100)` [łańcuch] |
 | 46 | Hala i plaża: mecz pucharowy bez zwycięzcy — dogrywka 2 × 5 min (plaża 3 min), potem karne; kontrola wszystkich meczów jednorazowych Pucharu Polski (P133) | `parytet-trybow (100)` [łańcuch] |
 | 47 | Hala i plaża: kary sekcji z regulaminów — niestawienie 5000 / 2000 zł (futsal) i 1000 zł (plaża), wycofania 2000 / 5000 zł, trzecia czerwona na plaży — walkower; kara licencyjna w budżecie drużyny (P134) | `parytet-trybow (100)` [łańcuch] |
+| 48 | Hala i plaża: kolejność karnych — strzelają wszyscy uprawnieni (bez wykluczonych i kontuzjowanych), każdy przed drugim rzutem kogokolwiek, liczba wyrównana do rywala (P135) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

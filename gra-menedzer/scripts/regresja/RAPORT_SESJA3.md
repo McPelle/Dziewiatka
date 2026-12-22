@@ -335,3 +335,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** kary nakładane automatycznie tylko licencyjne (inne zdarzenia — niestawienie, wycofanie — nie są symulowane).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P135 — kolejność wykonawców rzutów karnych
+- **Zrobione:** kolejnoscKarnych, tekst w Przepisach meczu; test w sekcji 100.
+- **Źródło:** FIFA Futsal LotG 2025/26 i FIFA Beach Soccer LotG 2024/25, Przepis 10.3.
+- **Model gry:** kolejność wg oceny, bramkarz na końcu.
+- **Ryzyka:** wynik karnych w meczach streszczonych nadal z modelu (3–5 trafień) — kolejność gotowa dla meczu na żywo.
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

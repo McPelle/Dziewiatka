@@ -191,3 +191,16 @@ export const KARY_SEKCJI: { kod: string; dysc: Dyscyplina; opis: string; zl?: nu
 ];
 dodaj({ kod: "P134", dysc: "obie", tresc: "Kary dla drużyn: niestawienie się na mecz — walkower 0:5 i kara (I liga futsalu 5000 zł, II liga 2000 zł, plaża 1000 zł); wycofanie z rozgrywek plażowych — 2000 zł, z mistrzostw — 5000 zł; niespełnione kryterium licencyjne — 100–5000 zł albo 1–5 punktów ujemnych. Na plaży trzecia czerwona kartka w drużynie naraz przerywa mecz — walkower." });
 export const karaSekcji = (kod: string) => KARY_SEKCJI.find((k) => k.kod === kod);
+
+// ——— P135: kolejność wykonawców rzutów karnych ———
+// Przepisy Gry w Futsal FIFA 2025/26 i w Piłkę Nożną Plażową FIFA 2024/25, Przepis 10.3: uprawnieni wszyscy zawodnicy i rezerwowi, poza
+// kontuzjowanymi, którzy opuścili boisko, i wykluczonymi na koniec meczu / dogrywki; każdy uprawniony wykonuje rzut, zanim ktokolwiek wykona drugi;
+// drużyna z większą liczbą uprawnionych może zmniejszyć ich liczbę do liczby rywala; po 5 rzutów, potem do pierwszej różnicy.
+// MODEL GRY: kolejność wewnątrz drużyny — wg skuteczności (ocena wykonawcy), bramkarz na końcu.
+export interface WykonawcaFP { id: string; ocena: number; bramkarz?: boolean; wykluczony?: boolean; kontuzjowany?: boolean }
+dodaj({ kod: "P135", dysc: "obie", tresc: "Rzuty karne: strzelać mogą wszyscy zawodnicy i rezerwowi z protokołu poza wykluczonymi i kontuzjowanymi; każdy musi wykonać rzut, zanim ktoś strzeli drugi raz; drużyna z większą liczbą uprawnionych zmniejsza ją do liczby rywala. Po pięć rzutów, dalej do pierwszej różnicy." });
+export function kolejnoscKarnych(a: WykonawcaFP[], b: WykonawcaFP[], rzutow: number): { a: string[]; b: string[]; uprawnionych: number } {
+  const upr = (l: WykonawcaFP[]) => l.filter((x) => !x.wykluczony && !x.kontuzjowany).sort((x, y) => Number(!!x.bramkarz) - Number(!!y.bramkarz) || y.ocena - x.ocena);
+  const A = upr(a), B = upr(b); const n = Math.min(A.length, B.length); const kol = (l: WykonawcaFP[]) => Array.from({ length: rzutow }, (_, i) => l.slice(0, n)[i % n]?.id ?? "");
+  return { a: kol(A), b: kol(B), uprawnionych: n };
+}

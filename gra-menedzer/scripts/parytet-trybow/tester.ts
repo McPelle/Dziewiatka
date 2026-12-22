@@ -3798,6 +3798,11 @@ async function sekcja100HalaSesja3() {
       const zKara = L.druzyny.map((d: any) => ({ d, l: FP.licencjaDruzyny(s, d.nazwa, "fEkstra", 2026) })).find((x: any) => /zł/.test(x.l.sankcja ?? ""));
       const b = zKara ? FP.budzetDruzyny(s, L, zKara.d.nazwa, 100) : undefined;
       ok(FP.karaSekcji("niestawienie-fI")!.zl === 5000 && FP.karaSekcji("niestawienie-plaza")!.zl === 1000 && FP.karaSekcji("wycofanie-mp-plaza")!.zl === 5000 && (!zKara || b!.koszty.some((k: any) => /kara licencyjna/.test(k.tytul) && k.kwota === Number(zKara.l.sankcja.split(" ")[0]))), `P134 — kary sekcji z regulaminów (5000 / 2000 / 1000 zł, wycofania 2000 / 5000 zł)${zKara ? `; kara licencyjna ${zKara.l.sankcja} w budżecie drużyny ${zKara.d.nazwa}` : ""}`); }
+    { const A = [{ id: "br", ocena: 90, bramkarz: true }, { id: "a1", ocena: 80 }, { id: "a2", ocena: 70 }, { id: "wy", ocena: 99, wykluczony: true }, { id: "a3", ocena: 60 }];
+      const B = [{ id: "b1", ocena: 70 }, { id: "b2", ocena: 60 }, { id: "b3", ocena: 50 }];
+      const K = FP.kolejnoscKarnych(A, B, 7);
+      ok(K.uprawnionych === 3 && K.a.join() === "a1,a2,a3,a1,a2,a3,a1" && !K.a.includes("wy") && !K.a.includes("br") && K.b.slice(0, 3).join() === "b1,b2,b3", "P135 — karne: wykluczony nie strzela, liczba uprawnionych wyrównana do rywala (3), każdy przed drugim rzutem kogokolwiek");
+    }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
