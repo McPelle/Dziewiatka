@@ -17,7 +17,7 @@ import { profil, materialPierscienia, type UniformyOpaski } from "./opaski3d"; /
 import { teksturaNapisuMarki } from "./teksturaLogo";
 import { opaskaNaRekaw } from "../../engine/generatorNaszywek/rekawy";
 import { projektOpaskiKlubowej, tonWTon, type DruzynaOpaski, type ZnakWodnyOpaski } from "../../engine/generatorBrandinguLig/opaskaKlubowa"; // 2.1.18: opaski klubowe
-import { dostosujTeksture, rozmiar4k } from "../jakosc4k/tekstury3d"; // 2.1.18: tekstury opasek przez potok 4K // 2.1.15: opaska kapitana zawsze kontrastowa do rękawa (ten sam generator co nadruk)
+import { dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: tekstury opasek przez potok 4K // 2.1.15: opaska kapitana zawsze kontrastowa do rękawa (ten sam generator co nadruk)
 import { KOLUMNY } from "./wlosy/karty";
 import type { FryzuraMeczowa, PlasterNosa } from "../../engine/wygladDodatki";
 
@@ -606,7 +606,7 @@ function znakWodnyOpaski(g: CanvasRenderingContext2D, z: ZnakWodnyOpaski) {
 }
 export function teksturaOpaskiKapitana(o: OpaskaKapitana3D): THREE.Texture | null {
   if (typeof document === "undefined") return null;
-  const W4 = rozmiar4k(OPW, OPH / OPW), sk = W4 / OPW; // 2.1.18: rozdzielczość wg profilu (ULTRA 4096×512, słaby 1024×128), rysunek w skali
+  const W4 = zrodlo4k(OPH / OPW), sk = W4 / OPW; // 2.1.18: rozdzielczość wg profilu (4K 4096×512, słaby 1024×128), rysunek w skali
   const k = `${o.kolor}|${o.napis}|${o.kolorNapisu ?? ""}|${o.krawedz ? o.obwodka : ""}|${o.znak ? `${o.znak.monogram}:${o.znak.wzor}:${o.znak.kolor}` : ""}|${W4}`; let t = texKapitana.get(k); if (t) return t;
   const c = document.createElement("canvas"); c.width = W4; c.height = Math.round(OPH * sk); const g = c.getContext("2d")!; g.scale(sk, sk);
   const jas = (h: string) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255; };
@@ -616,7 +616,7 @@ export function teksturaOpaskiKapitana(o: OpaskaKapitana3D): THREE.Texture | nul
   let z = 1234567; const los = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   for (let y = 0; y < OPH; y += 4) for (let x = (y / 4) % 2 ? 0 : 3; x < OPW; x += 6) { g.fillStyle = `rgba(${swiatlo},${0.035 + los() * 0.03})`; g.fillRect(x, y, 4, 2); g.fillStyle = `rgba(${cien},${0.05 + los() * 0.03})`; g.fillRect(x, y + 2, 4, 1); }
   for (let i = 0; i < 2600; i++) { const x = los() * OPW, y = los() * OPH; g.fillStyle = `rgba(${los() > 0.5 ? swiatlo : cien},${0.04 + los() * 0.05})`; g.fillRect(x, y, 1 + los() * 5, 1); }
-  if (o.znak) znakWodnyOpaski(g, W4 >= 4096 ? { ...o.znak, kolor: tonWTon(o.kolor, 0.17) } : o.znak); // ULTRA: znak czytelny z bliska (nadal ton w ton)
+  if (o.znak) znakWodnyOpaski(g, W4 >= 4096 ? { ...o.znak, kolor: tonWTon(o.kolor, 0.17) } : o.znak); // 4K: znak czytelny z bliska (nadal ton w ton)
   // cienka krawędź kontrastowa (opaska klubowa w barwach na rękawie w tym samym kolorze) — 2,5 mm przy brzegach
   if (o.krawedz && o.obwodka) { g.fillStyle = o.obwodka; g.fillRect(0, 4, OPW, 13); g.fillRect(0, OPH - 17, OPW, 13); }
   // brzegi zawinięte (ten sam kolor, miękki cień w zagięciu — tkanina, nie pasek farby)
@@ -691,16 +691,30 @@ function geometriaOpaskiKapitana(zr: THREE.BufferGeometry, t0: number, t1: numbe
     // wąskie wypukłości (szew rękawa) wygładzanie ścina — lokalne, płynne podniesienie (dzwon ±10 kierunków), żeby szew nie przebijał taśmy
     const pod = new Array<number>(NA).fill(0); for (let k = 0; k < NA; k++) { const nd = surowe[k] - E[k]; if (nd <= 0) continue; for (let j = -10; j <= 10; j++) { const w = 0.5 + 0.5 * Math.cos((Math.PI * j) / 11); const q = (k + j + NA) % NA; pod[q] = Math.max(pod[q], nd * w); } }
     for (let k = 0; k < NA; k++) E[k] += pod[k] * 1.4 + (poz ? 0 : 0.0005); // zapas na ugięcie skórowanej koszulki (dolny brzeg)
-    for (let k = 0; k < NA; k++) R[poz][k] = Math.max(R[poz][k], E[k] - G + 0.0014); } // E zawiera grubość: spód opaski na materiale (dotyka), wierzch = grubość taśmy
+    // 2.1.18: od strony pachy (±50° wokół a = +π/2) obwiednia materiału to już koszulka TUŁOWIA — tam bez podnoszenia (taśma idzie
+    // po rękawie i chowa się z nim pod pachą, zamiast stawać „płetwą” na piersi)
+    for (let k = 0; k < NA; k++) { const a = (k / NA) * 2 * Math.PI - Math.PI, d = Math.abs(((a - Math.PI / 2 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI), w = d < 0.87 ? 0 : d < 1.3 ? (d - 0.87) / 0.43 : 1;
+      R[poz][k] = Math.max(R[poz][k], R[poz][k] + (E[k] - G + 0.0014 - R[poz][k]) * w); } } // E zawiera grubość: spód opaski na materiale (dotyka), wierzch = grubość taśmy
+  // 2.1.18: przekrój ramienia jest prawie okrągły — kierunki z promieniem dużo większym od mediany to fałdy/pacha tułowia;
+  // opaska ich nie obejmuje (dawniej odstawała od rękawu od strony pachy): promień ≤ mediana × 1,12, płynnie
+  for (const poz of [0, 1]) { const so = R[poz].slice().sort((x, y) => x - y), md = so[so.length >> 1] ?? 0; if (md > 0) for (let k = 0; k < NA; k++) if (R[poz][k] > md * 1.12) R[poz][k] = md * 1.12 + (R[poz][k] - md * 1.12) * 0.15; }
   for (let k = 0; k < NA; k++) if (wz[k] < 0) { let j = 1; while (wz[(k + j) % NA] < 0 && wz[(k - j + NA) % NA] < 0 && j < NA) j++; wz[k] = wz[(k + j) % NA] >= 0 ? wz[(k + j) % NA] : wz[(k - j + NA) % NA]; }
   const pos: number[] = [], nor: number[] = [], si: number[] = [], sw: number[] = [], uv: number[] = [];
-  const punkt = (k: number, tt: number, dr: number, dA: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI, f = (tt - t0) / (t1 - t0), r = R[0][k % NA] * (1 - f) + R[1][k % NA] * f - 0.0011 + dr; // elastyczna taśma ściska koszulkę: wierzch tuż nad materiałem (−1,2 mm względem powłoki z grubością)
+  // 2.1.18: od strony pachy (a ≈ +π/2 — ku tułowiowi) taśma dociśnięta mocniej (do 3 mm): przy opuszczonej ręce rękaw wchodzi tam
+  // w koszulkę tułowia — opaska nie wystaje przed pierś, tylko chowa się razem z rękawem (z innych stron bez zmian)
+  const pacha = (a: number) => { const d = Math.abs(((a - Math.PI / 2 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI); return d < 1.1 ? 0.003 * (0.5 + 0.5 * Math.cos((Math.PI * d) / 1.1)) : 0; };
+  const punkt = (k: number, tt: number, dr: number, dA: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI, f = (tt - t0) / (t1 - t0), r = R[0][k % NA] * (1 - f) + R[1][k % NA] * f - 0.0011 + dr - pacha(a); // elastyczna taśma ściska koszulkę: wierzch tuż nad materiałem (−1,2 mm względem powłoki z grubością)
     return os.O.clone().addScaledVector(os.A, tt + dA).addScaledVector(os.X1, c1 + r * Math.cos(a)).addScaledVector(os.X2, c2 + r * Math.sin(a)); };
   const promien = (k: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI; return os.X1.clone().multiplyScalar(Math.cos(a)).addScaledVector(os.X2, Math.sin(a)).normalize(); };
   // wagi kości: JEDNE dla całej opaski (średnia z powłoki) — taśma porusza się z ramieniem jak całość, brzegi zostają proste
   const wk = new Map<number, number>(); for (let i = 0; i < P.count; i++) for (let c = 0; c < 4; c++) { const w = SW.getComponent(i, c); if (w > 0) wk.set(SI.getComponent(i, c), (wk.get(SI.getComponent(i, c)) ?? 0) + w); }
   const top = [...wk].sort((x, y) => y[1] - x[1]).slice(0, 4), suma = top.reduce((s, x) => s + x[1], 0) || 1;
-  const dodaj = (k: number, p: THREE.Vector3, n: THREE.Vector3, v: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI; pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); uv.push((a + Math.PI) / (2 * Math.PI), v); /* 2.1.18: pełny obwód bez lustra — „C” jedno, czytelne, na zewnątrz ramienia */ for (let c = 0; c < 4; c++) { si.push(top[c]?.[0] ?? 0); sw.push(top[c] ? top[c][1] / suma : 0); } };
+  // 2.1.18: wagi kości PO OBWODZIE — z powłoki rękawa w danym kierunku (wygładzone ±8 kierunków), żeby opaska szła za koszulką 1:1
+  // także przy pasze/barku (dawniej jedne wagi dla całej taśmy — przy opuszczonej ręce odstawała od rękawa od strony tułowia)
+  const wagiK: [number, number][][] = []; for (let k = 0; k < NA; k++) { const m = new Map<number, number>();
+    for (let j = -8; j <= 8; j++) { const i = wz[(k + j + NA) % NA]; if (i < 0) continue; const w0 = 0.5 + 0.5 * Math.cos((Math.PI * j) / 9); for (let c = 0; c < 4; c++) { const w = SW.getComponent(i, c); if (w > 0) m.set(SI.getComponent(i, c), (m.get(SI.getComponent(i, c)) ?? 0) + w * w0); } }
+    const t4 = (m.size ? [...m] : top).sort((x, y) => y[1] - x[1]).slice(0, 4), sm = t4.reduce((q, x) => q + x[1], 0) || suma; wagiK.push(t4.map(([b, w]) => [b, w / sm] as [number, number])); }
+  const dodaj = (k: number, p: THREE.Vector3, n: THREE.Vector3, v: number) => { const a = (k / NA) * 2 * Math.PI - Math.PI; pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); uv.push((a + Math.PI) / (2 * Math.PI), v); /* 2.1.18: pełny obwód bez lustra — „C” jedno, czytelne, na zewnątrz ramienia */ const wk2 = wagiK[((k % NA) + NA) % NA]; for (let c = 0; c < 4; c++) { si.push(wk2[c]?.[0] ?? 0); sw.push(wk2[c]?.[1] ?? 0); } };
   const quad = (a: [number, THREE.Vector3, THREE.Vector3, number], b: typeof a, c: typeof a, e: typeof a) => { for (const x of [a, b, c, a, c, e]) dodaj(x[0], x[1], x[2], x[3]); };
   for (let k = 0; k < NA; k++) {
     const k2 = k + 1, n1 = promien(k), n2 = promien(k2);
@@ -730,7 +744,7 @@ const bumpOpaski = new Map<string, THREE.CanvasTexture>();
  *  pętelki rzepu i schodek zakładki. */
 function wypuklosciOpaski(zC = true): THREE.Texture | null {
   if (typeof document === "undefined") return null;
-  const W4 = rozmiar4k(OPW, OPH / OPW), sk = W4 / OPW, kl = `${zC ? 1 : 0}|${W4}`; const jest = bumpOpaski.get(kl); if (jest) return jest; // 2.1.18: rozdzielczość wg profilu; żałobna/własna — bez „C”
+  const W4 = zrodlo4k(OPH / OPW), sk = W4 / OPW, kl = `${zC ? 1 : 0}|${W4}`; const jest = bumpOpaski.get(kl); if (jest) return jest; // 2.1.18: rozdzielczość wg profilu; żałobna/własna — bez „C”
   const c = document.createElement("canvas"); c.width = W4; c.height = Math.round(OPH * sk); const g = c.getContext("2d")!; g.scale(sk, sk);
   g.fillStyle = "#808080"; g.fillRect(0, 0, OPW, OPH);
   for (let y = 0; y < OPH; y += 4) for (let x = (y / 4) % 2 ? 0 : 3; x < OPW; x += 6) { g.fillStyle = "#a2a2a2"; g.fillRect(x, y, 4, 2); g.fillStyle = "#6a6a6a"; g.fillRect(x, y + 2, 4, 1); } // oczka
