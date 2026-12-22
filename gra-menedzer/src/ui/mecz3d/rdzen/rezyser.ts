@@ -32,7 +32,7 @@ export class Rezyser {
   private v = { poz: [0, 0, 0] as V3, cel: [0, 0, 0] as V3, fov: 0 };
   private fx = 0; private wymusT = 0; private wymusR: RodzajUjecia | null = null; private ostR: RodzajUjecia = "tv"; private bramkaT = 0;
   /** kamera główna stoi po stronie trybuny głównej (−z); `bok` = +1 odwraca (np. stadion z kamerą po drugiej stronie) */
-  constructor(readonly bok: 1 | -1 = -1) { this.teraz = { rodzaj: "tv", poz: [0, 25, bok * (HZ + 31)], cel: [0, 0, 0], fov: 31 }; }
+  constructor(readonly bok: 1 | -1 = -1) { this.teraz = { rodzaj: "tv", poz: [0, 22, bok * (HZ + 36)], cel: [0, 0, 0], fov: 28 }; }
 
   /** Ujęcie docelowe dla stanu sceny (bez wygładzania). */
   docelowe(s: StanSceny): Ujecie {
@@ -52,7 +52,8 @@ export class Rezyser {
     const tx = bx + lead;
     if (Math.abs(tx - this.fx) > 3) this.fx += (tx - this.fx) - Math.sign(tx - this.fx) * 3;
     const cx = kl(this.fx, -HX + 14, HX - 14);
-    return { rodzaj: "tv", poz: [cx * 0.82, 25, this.bok * (HZ + 31)], cel: [cx, 0, kl(bz * 0.5, -12, 12)], fov: 31 };
+    // kamera główna jak w transmisji: ~22 m nad murawą, ~36 m za linią boczną (kąt ~22°), widać ok. 1/3 boiska
+    return { rodzaj: "tv", poz: [cx * 0.82, 22, this.bok * (HZ + 36)], cel: [cx, 0, kl(bz * 0.5, -12, 12)], fov: 28 };
   }
 
   private wymuszone(r: RodzajUjecia, s: StanSceny): Ujecie {

@@ -24,6 +24,14 @@ import { swiatla, zbudujStadion, ustawWymiaryBoiska } from "../three/stadion3d";
 import { animuj, stworzPostac, wyglad3D, type Postac } from "../three/zawodnik3d";
 import { ladujModele } from "../three/pilkarzModel";
 import { stylGry } from "../three/realizm3d/stylGry";
+import { ulepszObraz } from "../three/jakoscObrazu";
+import { materialPilki } from "../three/pilkaTekstura";
+import { pilkaDlaMeczu } from "../../engine/pilki";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { nastepnaMinuta, odgrywaczMeczu, znani } from "./most";
 import { Rezyser, napisZdarzenia, type RodzajUjecia } from "./rdzen/rezyser";
 import { R as R_PILKI } from "./rdzen/pilka";
@@ -76,15 +84,29 @@ export function MeczGrany3D(o: OpcjeMeczuGranego) {
       const W = () => el.clientWidth || 390, H = () => el.clientHeight || 700;
       const dopasuj = () => { const r = reg.rozmiar(W(), H(), devicePixelRatio); u!.setPixelRatio(r.ratio); u!.setSize(W(), H()); };
       dopasuj(); el.appendChild(u.domElement); u.domElement.style.display = "block";
+      // —— obraz: tonemapping Khronos PBR Neutral (barwy strojów i murawy bez przepaleń), miękkie cienie ——
       u.renderer.shadowMap.enabled = reg.jakosc.cienie > 0;
+      u.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      u.renderer.toneMapping = THREE.NeutralToneMapping; u.renderer.toneMappingExposure = o.noc ? 1.12 : 1.0;
+      u.renderer.outputColorSpace = THREE.SRGBColorSpace;
       odswiezLicznikFps(); ustawDopisekFps(reg.opis());
       // —— stadion, światło ——
       ustawWymiaryBoiska(105, 68);
       const lekka = reg.jakosc.tlum < 9000;
       const sw = swiatla(scena, !!o.noc, o.pogoda === "mgla", lekka, false, o.pogoda === "snieg" || o.pogoda === "deszcz" ? o.pogoda : null);
-      if (sw.slonce) { sw.slonce.castShadow = reg.jakosc.cienie > 0; sw.slonce.shadow.mapSize.set(reg.jakosc.cienie > 1 ? 2048 : 1024, reg.jakosc.cienie > 1 ? 2048 : 1024); }
-      const stad = zbudujStadion(s, kD, { noc: !!o.noc, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? 8000, lekka });
+      // mapa cieni: 4096 na szczeblu 4K (iPhone 17 Pro Max), 2048 wysoka, 1024 niżej
+      if (sw.slonce) { const ms = reg.jakosc.nazwa === "4K" ? 4096 : reg.jakosc.cienie > 1 ? 2048 : 1024; sw.slonce.castShadow = reg.jakosc.cienie > 0; sw.slonce.shadow.mapSize.set(ms, ms); }
+      const stad = zbudujStadion(s, kD, { noc: !!o.noc, snieg: o.pogoda === "snieg", deszcz: o.pogoda === "deszcz", widzowie: o.widzowie ?? reg.jakosc.tlum, lekka }); // pełne trybuny na szczeblu 4K (26 tys.), mniej na słabszych
       scena.add(stad.grupa);
+      // ostrość murawy i band w głębi kadru: filtrowanie anizotropowe (kamera TV patrzy pod małym kątem — bez tego murawa się rozmywa)
+      const aniso = Math.min(reg.jakosc.tekstury >= 2048 ? 16 : 4, u.renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
+      scena.traverse((x) => { const mm = (x as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[] | undefined; for (const mt of Array.isArray(mm) ? mm : mm ? [mm] : []) for (const k of ["map", "normalMap", "roughnessMap"] as const) { const tx = mt[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
+      // odbicia (stroje, piłka, bandy): mapa otoczenia z PMREM — tylko WebGL i szczeble ≥ średnia
+      if (u.tryb === "webgl" && reg.jakosc.bloom) { try { const pm = new THREE.PMREMGenerator(u.renderer); scena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scena.environmentIntensity = o.noc ? 0.25 : 0.4; pm.dispose(); } catch { /* bez mapy otoczenia */ } }
+      // cień słońca: ciasne pudło wokół akcji (przesuwane za kamerą) → ostre cienie zawodników przy tej samej mapie
+      const slonce = sw.slonce; if (slonce) { Object.assign(slonce.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 400 }); slonce.shadow.camera.updateProjectionMatrix(); slonce.shadow.bias = -0.00025; slonce.shadow.normalBias = 0.03; }
+      const offSlonca = slonce ? slonce.position.clone().sub(slonce.target.position) : null;
+      if (slonce && !slonce.target.parent) scena.add(slonce.target);
       // —— rdzeń meczu ——
       const od = odgrywaczMeczu(s, m, { tryb: "skrot", pogoda: { mokro: o.pogoda === "deszcz", snieg: o.pogoda === "snieg" } });
       if (ster) od.sterowany = ster;
@@ -103,8 +125,22 @@ export function MeczGrany3D(o: OpcjeMeczuGranego) {
         scena.add(p.g); postacie.set(id, p);
       };
       for (const id of od.ciala.keys()) dodajPostac(id);
-      const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_PILKI * 1.6, 24, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }));
+      // oficjalna piłka rozgrywek (katalog 2026/27: wzór paneli, barwy, znak) — zimą wersja zimowa
+      let matP: THREE.Material; try { matP = materialPilki(pilkaDlaMeczu(s, m as never), { zima: o.pogoda === "snieg", jakosc: reg.jakosc.tekstury >= 2048 ? 2 : 1, lekka }); } catch { matP = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 }); }
+      const pilka = new THREE.Mesh(new THREE.SphereGeometry(R_PILKI * 1.6, 32, 22), matP);
       pilka.castShadow = reg.jakosc.cienie > 0; scena.add(pilka);
+      // cienie kontaktowe postaci (jedna siatka instancjonowana), dalekie postacie bez cienia z mapy (wydajność)
+      try { ulepszObraz({ renderer: u.renderer, scena, kamera }, { kontakt: true, cienieDalekie: reg.jakosc.cienie > 1 ? 55 : 30 }); } catch { /* scena bez szkieletów */ }
+      // blask reflektorów i świateł LED (WebGL, szczeble z efektem „bloom”): nocą mocniej
+      let composer: EffectComposer | null = null;
+      if (u.tryb === "webgl" && reg.jakosc.bloom) {
+        composer = new EffectComposer(u.renderer); composer.addPass(new RenderPass(scena, kamera));
+        composer.addPass(new UnrealBloomPass(new THREE.Vector2(W(), H()), o.noc ? 0.42 : 0.14, 0.55, o.noc ? 0.78 : 0.9));
+        composer.addPass(new OutputPass());
+        // szczebel 4K: okluzja otoczenia (GTAO) — kontakt butów z murawą, fałdy strojów, cień pod daszkiem trybun
+        if (reg.jakosc.nazwa === "4K") { try { ulepszObraz({ renderer: u.renderer, scena, kamera, composer }, { ssao: true }); } catch { /* bez GTAO */ } }
+      }
+      const rysuj = () => { if (composer) { composer.setPixelRatio(u!.renderer.getPixelRatio()); composer.setSize(W(), H()); composer.render(); } else u!.render(scena, kamera); };
       // —— pętla ——
       const flip = () => (m.polowa === 2 || m.polowa === 4 ? -1 : 1); // zmiana stron w 2. połowie (układ wyświetlania)
       let wynik: [number, number] = [m.gd, m.gg], napis: string | null = null, napisT = 0, hudT = 0, ost = performance.now(), acc = 0, ostZd = od.zdarzenia.length, koniec = false;
@@ -158,7 +194,8 @@ export function MeczGrany3D(o: OpcjeMeczuGranego) {
         const sc = st.id ? od.ciala.get(st.id) : undefined;
         const zn = znacznik.current as unknown as HTMLElement | null;
         if (zn && sc) { const v = new THREE.Vector3(sc.p[0] * f, 2.35, sc.p[1] * f).project(kamera); zn.style.transform = `translate(${((v.x + 1) / 2) * W() - 40}px, ${((1 - v.y) / 2) * H() - 30}px)`; zn.style.opacity = v.z < 1 ? "1" : "0"; }
-        u!.render(scena, kamera);
+        if (slonce && offSlonca) { slonce.target.position.set(uj.cel[0], 0, uj.cel[2]); slonce.position.copy(slonce.target.position).add(offSlonca); }
+        rysuj();
         // HUD ~6 razy na sekundę
         hudT -= dt;
         if (hudT <= 0) {

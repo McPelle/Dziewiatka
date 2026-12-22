@@ -4,12 +4,12 @@
 //  • PRZYCISKI KONTEKSTOWE na łuku pod prawym kciukiem: główna akcja największa, przytrzymanie ładuje siłę (pierścień mocy),
 //    puszczenie = wykonanie z siłą 0–1. Zestaw zmienia się płynnie: atak / obrona.
 //      atak:   STRZAŁ · PODANIE · GÓRĄ · PROSTOPADŁE · ZWÓD · OSŁONA
-//      obrona: ODBIÓR · PRESSING · WŚLIZG · ZMIANA · PODWOJENIE · WYJŚCIE BR.
+//      obrona: PRESSING · WŚLIZG · ZMIANA (główne, jak układ wzorca) · ODBIÓR · PODWOJENIE · WYJŚCIE (bramkarza)
 //  Rozstrzygnięcie akcji zostaje w silniku meczu (decyzje „meczu z oczu zawodnika”) — przycisk wybiera decyzję, a w 3D
 //  uruchamia ruch ciała (wślizg, zwód, osłona, doskok) w fizyce rdzenia.
 import { useEffect, useRef, useState } from "react";
 import { Animated, Platform, Text, View, type GestureResponderEvent } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from "react-native-svg";
 
 export type Akcja = "strzal" | "podanieZiemia" | "podanieGora" | "prostopadle" | "zwod" | "oslona" | "odbior" | "pressing" | "wslizg" | "zmiana" | "podwojenie" | "wyjscieBr";
 interface DefPrzycisku { akcja: Akcja; podpis: string; kolor: string; ikona: string; /** przytrzymanie ładuje siłę */ sila?: boolean }
@@ -23,16 +23,19 @@ export const ZESTAWY: Record<"atak" | "obrona", DefPrzycisku[]> = {
     { akcja: "oslona", podpis: "OSŁONA", kolor: "#5f6b7a", ikona: "M12 3 L19 6 V12 C19 16 16 19 12 21 C8 19 5 16 5 12 V6 Z" },
   ],
   obrona: [
-    { akcja: "odbior", podpis: "ODBIÓR", kolor: "#e5383b", ikona: "M5 17 L12 10 L19 17 M8 7 H16" },
     { akcja: "pressing", podpis: "PRESSING", kolor: "#f08c00", sila: true, ikona: "M4 12 H14 M10 7 L15 12 L10 17 M18 6 V18" },
     { akcja: "wslizg", podpis: "WŚLIZG", kolor: "#c2185b", ikona: "M3 17 H15 L20 12 M6 13 L11 9 L14 12" },
     { akcja: "zmiana", podpis: "ZMIANA", kolor: "#5f6b7a", ikona: "M5 9 H17 L14 6 M19 15 H7 L10 18" },
+    { akcja: "odbior", podpis: "ODBIÓR", kolor: "#e5383b", ikona: "M5 17 L12 10 L19 17 M8 7 H16" },
     { akcja: "podwojenie", podpis: "PODWOJENIE", kolor: "#2f7de1", ikona: "M7 9 A3 3 0 1 0 7.01 9 M17 9 A3 3 0 1 0 17.01 9 M3 19 C4 14 10 14 11 19 M13 19 C14 14 20 14 21 19" },
-    { akcja: "wyjscieBr", podpis: "WYJŚCIE BR.", kolor: "#18a87b", ikona: "M6 20 V9 Q6 4 12 4 Q18 4 18 9 V20 M9 13 H15" },
+    { akcja: "wyjscieBr", podpis: "WYJŚCIE", kolor: "#18a87b", ikona: "M6 20 V9 Q6 4 12 4 Q18 4 18 9 V20 M9 13 H15" },
   ],
 };
-/** Układ na łuku (odległości od prawego dolnego rogu): [right, bottom, średnica]. Pierwszy — główny. */
-const UKLAD: [number, number, number][] = [[24, 34, 92], [130, 26, 72], [112, 112, 66], [30, 140, 66], [196, 104, 56], [104, 196, 56]];
+/** Układ (odległości od prawego dolnego rogu): [right, bottom, średnica]. Trzy pierwsze — przyciski główne w trójkącie pod
+ *  kciukiem (jak układ meczu wzorcowego: 3 przyciski zmieniające funkcję), trzy kolejne — akcje dodatkowe, mniejsze i lżejsze. */
+const UKLAD: [number, number, number][] = [[26, 34, 90], [128, 24, 78], [58, 132, 78], [206, 92, 54], [160, 176, 54], [70, 226, 54]];
+/** Akcent zestawu (nasza oprawa): atak — czerwień, obrona — błękit. */
+const AKCENT = { atak: "#ff4b3e", obrona: "#3d8bff" } as const;
 
 const CIEN = Platform.OS === "web" ? ({ boxShadow: "0 4px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.35)" } as object) : { elevation: 6 };
 
@@ -59,23 +62,34 @@ export function Galka({ onZmiana, R = 64 }: { onZmiana: (x: number, y: number, s
   const start = (e: GestureResponderEvent) => { const { locationX, locationY } = e.nativeEvent; pocz.current = [locationX, locationY]; setSrodek([locationX, locationY]); setP([0, 0]); };
   const koniec = () => { setSrodek(null); setP([0, 0]); onZmiana(0, 0, false); };
   const [cx, cy] = srodek ?? [96, 0];
+  const S = (R + 14) * 2, C = R + 14, w = Math.min(1, Math.hypot(p[0], p[1]) / R);
   return (
     <View testID="galka" onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderGrant={start} onResponderMove={ruch} onResponderRelease={koniec} onResponderTerminate={koniec}
       style={{ position: "absolute", left: 0, bottom: 0, width: "45%", height: "55%" }}>
-      <View pointerEvents="none" style={srodek ? { position: "absolute", left: cx - R - 14, top: cy - R - 14 } : { position: "absolute", left: 34, bottom: 34 }}>
-        <Svg width={(R + 14) * 2} height={(R + 14) * 2}>
-          {/* strefa sprintu: zewnętrzny pierścień, zapala się przy wychyleniu ≥ 85% */}
-          <Circle cx={R + 14} cy={R + 14} r={R + 8} stroke={sprint ? "#f4c430" : "rgba(255,255,255,0.22)"} strokeWidth={sprint ? 7 : 4} fill="none" />
-          <Circle cx={R + 14} cy={R + 14} r={R * PROG_SPRINTU} stroke="rgba(255,255,255,0.28)" strokeWidth={1.5} strokeDasharray="4 6" fill="rgba(10,20,34,0.28)" />
+      <View pointerEvents="none" style={srodek ? { position: "absolute", left: cx - C, top: cy - C } : { position: "absolute", left: 30, bottom: 30, opacity: 0.75 }}>
+        <Svg width={S} height={S}>
+          <Defs>
+            <RadialGradient id="gszklo" cx="50%" cy="38%" r="62%"><Stop offset="0" stopColor="#2a3547" stopOpacity={0.55} /><Stop offset="1" stopColor="#070b12" stopOpacity={0.72} /></RadialGradient>
+            <RadialGradient id="ggalka" cx="50%" cy="30%" r="70%"><Stop offset="0" stopColor={sprint ? "#ffe27a" : "#ffffff"} /><Stop offset="1" stopColor={sprint ? "#f4b400" : "#c9d2de"} /></RadialGradient>
+          </Defs>
+          {/* podstawa: szkło + obwódka */}
+          <Circle cx={C} cy={C} r={R} fill="url(#gszklo)" stroke="rgba(255,255,255,0.45)" strokeWidth={1.5} />
+          {/* granica strefy sprintu (85%) */}
+          <Circle cx={C} cy={C} r={R * PROG_SPRINTU} fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth={1} strokeDasharray="3 5" />
+          {/* pierścień sprintu: zapala się przy wychyleniu ≥ 85%, wcześniej rośnie wskaźnik tempa */}
+          <Circle cx={C} cy={C} r={R + 7} fill="none" stroke={sprint ? "#ffc61a" : "rgba(255,255,255,0.12)"} strokeWidth={sprint ? 5 : 3} />
+          {!sprint && w > 0.05 ? <Circle cx={C} cy={C} r={R + 7} fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth={3} strokeDasharray={`${2 * Math.PI * (R + 7) * (w / PROG_SPRINTU)} 9999`} transform={`rotate(-90 ${C} ${C})`} strokeLinecap="round" /> : null}
+          {/* kciuk */}
+          <Circle cx={C + p[0]} cy={C + p[1]} r={25} fill="url(#ggalka)" stroke="rgba(255,255,255,0.95)" strokeWidth={1.5} />
+          <Circle cx={C + p[0]} cy={C + p[1]} r={17} fill="none" stroke="rgba(10,20,34,0.18)" strokeWidth={1} />
         </Svg>
-        <View style={{ position: "absolute", left: R + 14 - 26 + p[0], top: R + 14 - 26 + p[1], width: 52, height: 52, borderRadius: 26, backgroundColor: sprint ? "#f4c430" : "rgba(235,240,246,0.92)", borderWidth: 2, borderColor: "#fff", ...CIEN }} />
-        {sprint ? <Text style={{ position: "absolute", top: -6, width: (R + 14) * 2, textAlign: "center", color: "#f4c430", fontWeight: "900", fontSize: 11, letterSpacing: 2 }}>SPRINT</Text> : null}
+        {sprint ? <Text style={{ position: "absolute", top: -4, width: S, textAlign: "center", color: "#ffc61a", fontWeight: "900", fontSize: 11, letterSpacing: 3 }}>SPRINT</Text> : null}
       </View>
     </View>
   );
 }
 
-function Przycisk({ d, uklad, onAkcja }: { d: DefPrzycisku; uklad: [number, number, number]; onAkcja: (a: Akcja, sila: number) => void }) {
+function Przycisk({ d, uklad, onAkcja, akcent }: { d: DefPrzycisku; uklad: [number, number, number]; onAkcja: (a: Akcja, sila: number) => void; akcent: string }) {
   const [right, bottom, D] = uklad;
   const [sila, setSila] = useState(0); const t0 = useRef(0); const raf = useRef(0);
   const skala = useRef(new Animated.Value(1)).current;
@@ -89,19 +103,24 @@ function Przycisk({ d, uklad, onAkcja }: { d: DefPrzycisku; uklad: [number, numb
     cancelAnimationFrame(raf.current);
     const s = d.sila ? Math.max(0.15, Math.min(1, (Date.now() - t0.current) / 900)) : 1; setSila(0); onAkcja(d.akcja, s);
   };
-  const r = D / 2, obw = 2 * Math.PI * (r - 3);
+  const r = D / 2, obw = 2 * Math.PI * (r - 3), glowny = uklad[2] >= 70;
+  const fs = Math.min(glowny ? 11 : 8.5, (D - 10) / (d.podpis.length * 0.64));
   return (
     <Animated.View testID={`przycisk-${d.akcja}`} onStartShouldSetResponder={() => true} onResponderGrant={wcisk} onResponderRelease={pusc} onResponderTerminate={pusc}
-      style={{ position: "absolute", right, bottom, width: D, height: D, transform: [{ scale: skala }] }}>
-      <View style={{ width: D, height: D, borderRadius: r, backgroundColor: d.kolor, borderWidth: 2, borderColor: "rgba(255,255,255,0.85)", alignItems: "center", justifyContent: "center", ...CIEN }}>
-        <Svg width={D * 0.36} height={D * 0.36} viewBox="0 0 24 24"><Path d={d.ikona} stroke="#fff" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: "#fff", fontWeight: "900", fontSize: D > 80 ? 12 : D > 60 ? 10 : 8.5, letterSpacing: 0.6, marginTop: 1, maxWidth: D - 8 }}>{d.podpis}</Text>
+      style={{ position: "absolute", right, bottom, width: D, height: D, opacity: glowny ? 1 : 0.86, transform: [{ scale: skala }] }}>
+      <Svg width={D} height={D} style={{ position: "absolute", left: 0, top: 0 }}>
+        <Defs>
+          <RadialGradient id={`s-${d.akcja}`} cx="50%" cy="30%" r="75%"><Stop offset="0" stopColor="#334055" stopOpacity={0.82} /><Stop offset="1" stopColor="#060a12" stopOpacity={0.9} /></RadialGradient>
+        </Defs>
+        <Circle cx={r} cy={r} r={r - 2} fill={`url(#s-${d.akcja})`} stroke={glowny ? akcent : "rgba(255,255,255,0.5)"} strokeWidth={glowny ? 2.5 : 1.5} />
+        {/* połysk szkła u góry */}
+        <Path d={`M ${r * 0.42} ${r * 0.55} A ${r * 0.78} ${r * 0.78} 0 0 1 ${r * 1.58} ${r * 0.55}`} stroke="rgba(255,255,255,0.28)" strokeWidth={1.5} fill="none" strokeLinecap="round" />
+        {d.sila && sila > 0 ? <Circle cx={r} cy={r} r={r - 3} stroke={sila > 0.85 ? "#ff4b3e" : "#ffc61a"} strokeWidth={4} fill="none" strokeDasharray={`${obw * sila} ${obw}`} strokeLinecap="round" transform={`rotate(-90 ${r} ${r})`} /> : null}
+      </Svg>
+      <View pointerEvents="none" style={{ width: D, height: D, alignItems: "center", justifyContent: "center" }}>
+        <Svg width={D * 0.34} height={D * 0.34} viewBox="0 0 24 24"><Path d={d.ikona} stroke={glowny ? "#ffffff" : "rgba(255,255,255,0.92)"} strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
+        <Text numberOfLines={1} style={{ color: "#fff", fontWeight: "800", fontSize: fs, letterSpacing: 0.4, marginTop: 2 }}>{d.podpis}</Text>
       </View>
-      {d.sila && sila > 0 ? (
-        <Svg pointerEvents="none" width={D} height={D} style={{ position: "absolute", left: 0, top: 0, transform: [{ rotate: "-90deg" }] }}>
-          <Circle cx={r} cy={r} r={r - 3} stroke={sila > 0.85 ? "#ff4d4d" : "#f4c430"} strokeWidth={5} fill="none" strokeDasharray={`${obw * sila} ${obw}`} strokeLinecap="round" />
-        </Svg>
-      ) : null}
     </Animated.View>
   );
 }
@@ -114,8 +133,8 @@ export function PrzyciskiMeczu({ tryb, onAkcja }: { tryb: "atak" | "obrona"; onA
     Animated.timing(zanik, { toValue: 0, duration: 110, useNativeDriver: Platform.OS !== "web" }).start(() => { setWidoczny(tryb); Animated.timing(zanik, { toValue: 1, duration: 160, useNativeDriver: Platform.OS !== "web" }).start(); });
   }, [tryb]);
   return (
-    <Animated.View pointerEvents="box-none" testID={`przyciski-${widoczny}`} style={{ position: "absolute", right: 0, bottom: 0, width: 270, height: 270, opacity: zanik }}>
-      {ZESTAWY[widoczny].map((d, i) => <Przycisk key={d.akcja} d={d} uklad={UKLAD[i]} onAkcja={onAkcja} />)}
+    <Animated.View pointerEvents="box-none" testID={`przyciski-${widoczny}`} style={{ position: "absolute", right: 0, bottom: 0, width: 290, height: 300, opacity: zanik }}>
+      {ZESTAWY[widoczny].map((d, i) => <Przycisk key={d.akcja} d={d} uklad={UKLAD[i]} onAkcja={onAkcja} akcent={AKCENT[widoczny]} />)}
     </Animated.View>
   );
 }

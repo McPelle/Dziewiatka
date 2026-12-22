@@ -117,3 +117,26 @@ Wszystkie są opisane w `scripts/mecz3d/README.md`.
 - W kontenerze renderowanie jest programowe (SwiftShader), ok. 1–2 kl./s. Liczby klatek z kontenera nie mówią nic o iPhonie.
   Prawdziwy pomiar: licznik klatek na telefonie (Ustawienia → Grafika → „Licznik klatek”).
 - Animacje postaci to na razie istniejące proceduralne `animuj` (bieg, strzał, parada). Motion matching i IK stóp to etap 4.
+
+### Grafika „na maksa” (prośba gracza 22.12): szczebel 4K
+- tonemapping Khronos PBR Neutral (barwy strojów i murawy bez przepaleń), miękkie cienie PCF; mapa cieni 4096 na szczeblu 4K
+  (2048 wysoki, 1024 niżej), pudło cienia ciasno wokół akcji (przesuwane za kamerą) — ostre cienie zawodników;
+- filtrowanie anizotropowe ×16 (murawa z pasami koszenia i bandy ostre w głębi kadru), mapa otoczenia PMREM (odbicia na strojach,
+  piłce, bandach), cienie kontaktowe postaci, okluzja otoczenia GTAO na szczeblu 4K, blask reflektorów (bloom; nocą mocniej);
+- oficjalna piłka rozgrywek z katalogu (wzór, barwy, wersja zimowa), pełne trybuny wg szczebla (4K: 26 tys. kibiców);
+- kamera TV jak w transmisji (ok. 22 m nad murawą, ok. 36 m za linią, kąt ok. 22°), ujęcie zza bramki nad siatką z akcją w kadrze;
+- sterowanie w stylu „szkło” (nasza oprawa, nie kopia gry z filmów): 3 duże przyciski główne w trójkącie (układ wzorca), akcje
+  dodatkowe mniejsze; akcent czerwony w ataku, niebieski w obronie; wszystko wektorowe (ostre w 4K).
+- Tekstury 4K postaci (skóra, twarze, stroje) — agent 4K; scena bierze najwyższy wariant przez jego API.
+
+## Etap 4: potok ruchu (w toku — pierwsze pomiary)
+**Zrobione**: parser BVH i kinematyka prosta (`ruch/bvh.ts`), import 17 klipów CMU (bieg, trucht ze zwrotami, start/stop, chód,
+kopnięcia) do bazy cech motion matchingu (`public3d/ruch/baza-cmu.json`, 1226 klatek, 241 kB — tylko cechy, bez surowych danych CMU),
+wyszukiwanie z histerezą i przejścia inercyjne (`ruch/dopasowanie.ts`), IK dwóch kości i blokada stopy (`ruch/ik.ts`), laboratorium
+ruchu (`scripts/mecz3d/ruch/test_ruchu.ts`). Skala klipów sprawdzona: sprint 7,7 m/s, bieg ~4, trucht ~3, chód 1,4 m/s.
+**Pierwszy pomiar (322 s, 10 zawodników)**: błąd prędkości animacji względem fizyki 1,76 m/s, 3,3 przełączenia/s, a miara poślizgu
+wychodzi zawyżona (próg kontaktu stopy 13 cm łapie prawie każdą klatkę — kostka CMU jest nisko). **Wniosek**: baza jest za mała
+(brak wolnego chodu, kroków w bok i tyłem, zwrotów w miejscu), a próg kontaktu trzeba liczyć z prędkości stopy i minimum wysokości
+klipu. Animacji z motion matchingu NIE włączam jeszcze w scenie (zostaje dotychczasowe `animuj`), dopóki laboratorium ruchu nie
+pokaże poślizgu < 3 cm na krok. Następne kroki: więcej klipów (CMU 69_xx bok/tył, 16_xx zwroty, ACCAD, 100STYLE), przeniesienie
+rotacji na rig modelu (retarget z pozy T z klatki 0), kontakt stopy z prędkości.

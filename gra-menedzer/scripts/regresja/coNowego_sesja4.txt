@@ -6,3 +6,11 @@ Nowy mecz 3D — etap 0 i 1 (sesja 4):
 - Mecz jest powtarzalny: ten sam mecz wygląda zawsze tak samo.
 - Laboratorium meczu: gra rozgrywa tysiące meczów i porównuje je z oficjalnymi statystykami Ekstraklasy, mistrzostw świata FIFA i Ligi Mistrzów UEFA (dystans, sprinty, prędkość, podania).
 - Licznik klatek pokazuje profil telefonu: iPhone 17 Pro Max w jakości 4K i 60 klatkach, a słabsze telefony same płynnie obniżają jakość, najpierw rozdzielczość, potem detale.
+
+Nowy mecz 3D — etap B (sesja 4):
+- Nowy widok meczu: kamera jak w transmisji telewizyjnej, a pod polem karnym ujęcie zza bramki.
+- Tabelka wyniku u góry (herby, skróty, zegar, doliczony czas) i napisy pod nią: SPALONY, RZUT WOLNY, AUT, RZUT OD BRAMKI, RZUT ROŻNY.
+- Sterowanie: gałka pojawia się pod kciukiem, a pełne wychylenie to sprint (bez osobnego przycisku).
+- Przyciski zmieniają się w ataku i w obronie. Przytrzymanie ładuje siłę strzału albo podania. Nowe akcje: prostopadłe, zwód, osłona piłki, podwojenie krycia, wyjście bramkarza.
+- Mini-mapa z ustawieniem i stylem gry, nazwisko nad Twoim zawodnikiem.
+- Grafika w jakości 4K: ostrzejsza murawa, miękkie cienie, odbicia, blask reflektorów nocą, oficjalna piłka rozgrywek, pełne trybuny.
