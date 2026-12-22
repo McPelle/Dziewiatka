@@ -55,6 +55,8 @@ export interface Wypowiedz {
 /** Minimalny odstęp od poprzedniego zdania [s] wg priorytetu (ważne — zawsze). */
 const ODSTEP: [number, number][] = [[7, 0], [6, 1.5], [5, 2], [4, 3], [3, 5], [2, 8], [1, 10], [0, 18]];
 const odstep = (prio: number) => ODSTEP.find(([p]) => prio >= p)?.[1] ?? 18;
+/** Drobiazgi pomijane w komentarzu streszczonym (hala, plaża — K2). */
+const DROBNE = new Set<string>(["podanie", "seria", "dlugie", "prowadzenie", "odbior", "aut"]);
 const przeciwna = (s: Strona): Strona => (s === "dom" ? "gosc" : "dom");
 
 export class Komentator {
@@ -97,21 +99,24 @@ export class Komentator {
   private wspolne(): Pola { return { w: this.wynik, min: String(Math.max(1, this.min)) }; }
 
   /** Mówi (o ile wolno teraz): kategoria → zdanie z worka; `pola` — nazwiska i drużyny. */
-  private powiedz(kat: KategoriaKomentarza, prio: number, emocja: number, t: number, pola: Pola, wymus = false, o: { mowca?: RolaKomentatora; wazna?: number } = {}): boolean {
+  private powiedz(kat: KategoriaKomentarza, prio: number, emocja: number, t: number, pola: Pola, wymus = false, o: { mowca?: RolaKomentatora; wazna?: number; scisle?: boolean } = {}): boolean {
     const odT = (t - this.ostT) / 1000;
+    const pr = this.duet.profil;
+    if (pr.oprawa.streszczony && DROBNE.has(kat)) return false; // K2: hala i plaża — komentarz streszczony
+    if (!pr.styl.krytyka && (kat === "eGolKrytyka" || kat === "ePudloKrytyka" || kat === "eKartkaSpor")) return false; // młodzież: bez ostrej krytyki
     if (!wymus) {
-      if (prio < 7 && odT < odstep(prio)) return false;
+      if (prio < 7 && odT < odstep(prio) * pr.styl.odstep) return false;
       if (prio < 7 && (t - this.ostWazneT) / 1000 < 3.5) return false; // po golu/paradzie chwila oddechu
     }
     const mowca = o.mowca ?? "sprawozdawca", osoba = this.duet[mowca];
     const pula = kat === "powiedzonko" ? osoba.powiedzonka : PULE[kat];
-    const surowy = this.los.wybierz(kat === "powiedzonko" ? `powiedzonko:${mowca}` : kat, pula, { ...this.wspolne(), ...pola }, wymus || prio >= 7);
+    const surowy = this.los.wybierz(kat === "powiedzonko" ? `powiedzonko:${mowca}` : kat, pula, { ...this.wspolne(), ...pola }, !o.scisle && (wymus || prio >= 7));
     if (!surowy) return false;
     const tekst = wRodzaju(surowy, osoba.plec);
     this.ostT = t; this.ostPrio = prio; if (prio >= 7) this.ostWazneT = t;
     this.statystyka[kat] = (this.statystyka[kat] ?? 0) + 1;
     // temperament: wybuchowy sprawozdawca mówi przy emocjach szybciej i wyżej, spokojny ekspert — łagodniej
-    const tem = osoba.cechy.temperament / 20, em = Math.max(0, Math.min(1, mowca === "sprawozdawca" ? emocja * (0.85 + tem * 0.3) : emocja * (0.6 + tem * 0.3)));
+    const tem = osoba.cechy.temperament / 20, em = Math.max(0, Math.min(1, pr.styl.emocja * (mowca === "sprawozdawca" ? emocja * (0.85 + tem * 0.3) : emocja * (0.6 + tem * 0.3))));
     this.wyjscie({ tekst, kat, prio, emocja: em, t, wazna: o.wazna ?? (prio >= 9 ? 7000 : prio >= 6 ? 3500 : 2200), mowca, osoba });
     return true;
   }
@@ -128,7 +133,8 @@ export class Komentator {
   }
   /** Ekspert zabiera głos po `ms`: pierwsza kategoria z listy, którą da się wypełnić. Szansa rośnie z gadatliwością. */
   private ekspert(t: number, ms: number, kandydaci: (KategoriaKomentarza | false | undefined)[], pola: Pola, szansa: number, emocja = 0.4) {
-    const p = Math.min(1, szansa * (0.6 + (this.eks.gadatliwosc / 20) * 0.8));
+    // szansa ≥ 1 — zawsze (analiza w przerwie i po meczu, odpowiedź na pytanie); niżej — wg gadatliwości i profilu transmisji
+    const p = szansa >= 1 ? 1 : Math.min(1, szansa * this.duet.profil.styl.ekspert * (0.6 + (this.eks.gadatliwosc / 20) * 0.8));
     if (p < 1 && !this.los.szansa(p)) return;
     this.pozniej(t, ms, () => {
       const t2 = t + ms;
@@ -170,7 +176,8 @@ export class Komentator {
       }
       case "gwizdek":
         if (z.rodzaj === "start" && this.ruszyl < -1e8) this.ruszyl = t;
-        if (z.rodzaj === "start") this.powiedz("start", 8, 0.5, t, this.druzynaPola("dom"), true);
+        if (z.rodzaj === "start" && this.powiedz("start", 8, 0.5, t, this.druzynaPola("dom"), true)) // K2: zapowiedź wg profilu transmisji
+          this.pozniej(t, 2600, () => { this.powiedz(this.duet.profil.zapowiedz, 8, 0.4, t + 2600, this.druzynaPola("dom"), true, { wazna: 6000 }); });
         else if (z.rodzaj === "koniec") this.koniec(t);
         return;
       case "kopniecie": {
@@ -263,7 +270,7 @@ export class Komentator {
     if (kat === "gol" && this.spr.obiektywizm <= 7 && this.los.szansa(0.6)) { kat = z.strona === "dom" ? "golSwoi" : "golGosciChlodno"; if (z.strona !== "dom") emocja = 0.6; }
     else if (kat === "gol" && this.spr.temperament >= 15 && this.los.szansa(0.5)) kat = "golKrzyk";
     if (!this.powiedz(kat, 10, emocja, t, pola, true) && kat !== "gol") this.powiedz("gol", 10, emocja, t, pola, true);
-    if (this.los.szansa(0.1 + this.spr.temperament / 100)) this.pozniej(t, 1400, () => { this.powiedz("powiedzonko", 9, 0.8, t + 1400, {}, true, { wazna: 6000 }); });
+    if (this.los.szansa(0.1 + this.spr.temperament / 100)) this.pozniej(t, 1400, () => { this.powiedz("powiedzonko", 9, 0.8, t + 1400, {}, true, { wazna: 6000, scisle: true }); });
     // ekspert po golu: krytyka obrony (odwaga), oko byłego bramkarza, rodzaj gola, taktyka (wiedza), emocje (temperament)
     const e = this.eks, rodBr = this.duet.ekspert.rodowod === "bylyBramkarz";
     this.ekspert(t, 5200, [
@@ -296,6 +303,9 @@ export class Komentator {
     let kat: KategoriaFrazy = "cisza";
     const r = this.los.f();
     if (this.min >= 84 && roz <= 1 && r < 0.6) kat = "koncowka";
+    else if (r >= 0.4 && r < 0.62) { // K2: temat z profilu transmisji (klimat szczebla, pucharu, kadry, młodzieży, hali, plaży)
+      if (this.powiedz(this.duet.profil.cisza, 0.5, 0.15, t, {}, false, { mowca: this.los.szansa(0.5) ? "ekspert" : "sprawozdawca" })) return;
+    }
     else if (r < 0.4) {
       kat = this.k.derby && this.los.szansa(0.4) ? "ciszaDerby" : this.k.uefa ? "ciszaUefa"
         : this.k.widzow > 0 && zap < 0.2 && this.k.pojemnosc > 2000 ? "ciszaPuste"

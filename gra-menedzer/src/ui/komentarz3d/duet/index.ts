@@ -3,3 +3,5 @@ export * from "./typy";
 export { duetMeczu, grupaMeczu, kluczDuetu } from "./przydzial";
 export { osobaKomentatora, opisKomentatora, POWIEDZONKA } from "./osoby";
 export { czyPrawdziwaOsobaMediow } from "./prawdziwi";
+export { PROFILE, profilMeczu, rodzajZMeczu, grupaSzczebla, pucharCentralny, type ProfilTransmisji, type IdProfilu, type MeczDoProfilu } from "./profile";
+export { szczebelLigi, type Szczebel } from "./szczebel";

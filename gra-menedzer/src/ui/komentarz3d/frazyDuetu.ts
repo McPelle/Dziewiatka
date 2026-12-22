@@ -56,7 +56,10 @@ export const FRAZY_DUETU = {
   ],
   eCiszaDerby: ["Derby rządzą się swoimi prawami.", "W derbach forma z tabeli nie ma znaczenia.", "Tu się gra też dla kibiców, każdy to czuje."],
   ePrzewaga: ["{d} wyraźnie częściej pod bramką rywala.", "Inicjatywa jest po stronie {dD}.", "Więcej z gry ma {d}, to widać."],
-  eOdpowiedz: ["Moim zdaniem lepiej wygląda {d}.", "Na razie przewagi nie widzę, gra jest wyrównana.", "Trudno wskazać faworyta, obie strony ostrożne."],
+  eOdpowiedz: [
+    "Na razie przewagi nie widzę, gra jest wyrównana.", "Trudno wskazać faworyta, obie strony ostrożne.", "Wyrównany mecz, czekam na pierwszy błąd.",
+    "Jeszcze nikt nie przejął inicjatywy.", "Szanse rozkładają się po równo, to może się zmienić w każdej chwili.", "Obie drużyny szukają swojej drogi do bramki.",
+  ],
   eRiposta: ["Zostanę przy swoim.", "Powtórka pokaże, kto ma rację.", "Jeszcze do tego wrócimy."],
   // ——— ekspert: przerwa i koniec (liczby tylko z silnika: wynik) ———
   ePrzerwa: ["Pierwsza połowa za nami, {w}. W szatni będzie o czym rozmawiać.", "Do przerwy {w}. Trenerzy mają chwilę na poprawki.", "Przy {w} wszystko jeszcze możliwe."],
@@ -64,6 +67,38 @@ export const FRAZY_DUETU = {
   eKoniec: ["To był mecz z charakterem.", "Dziękuję, było co komentować.", "Mecz, o którym się jeszcze porozmawia."],
   eKoniecZasluzone: ["Zwycięstwo {dD} zasłużone, więcej sytuacji.", "{d} to dziś lepsza drużyna i wynik to pokazuje."],
   eKoniecRemis: ["Podział punktów, po takim meczu chyba sprawiedliwy.", "Remis, który obie strony muszą zaakceptować."],
+  // ——— K2: profile transmisji (duet/profile.ts): zapowiedź po pierwszym gwizdku i uwagi w ciszy wg rodzaju meczu ———
+  zap_lokalna: ["Witamy przy boisku! Gramy: {d} kontra {r}.", "Lokalna transmisja, {d} u siebie. Zapraszamy!", "Witamy wszystkich kibiców {dD}!"],
+  cisza_lokalna: [
+    "Na tym poziomie gra się dla miejscowości i dla przyjaciół.", "Wielu z nich po meczu wraca prosto do pracy i do rodzin.",
+    "Kibice znają tu każdego zawodnika po imieniu.", "Szacunek dla amatorów — trenują po pracy, grają z sercem.",
+  ],
+  zap_regionalna: ["Witamy na transmisji: {d} kontra {r}.", "Dzień dobry! Przed nami mecz {dD} z rywalem z regionu."],
+  cisza_regionalna: [
+    "W tej lidze każdy punkt liczy się w walce o awans i utrzymanie.", "Tabela potrafi się tu zmienić po jednej kolejce.",
+    "Na tym szczeblu awans to wielka sprawa dla całego regionu.",
+  ],
+  zap_rezerwy: ["Mecz rezerw {dD} — okazja, by zobaczyć młodych.", "Rezerwy {dD} na boisku, patrzymy na talenty."],
+  cisza_rezerwy: ["W rezerwach formę szlifują też gracze pierwszej drużyny.", "Kto się tu wyróżni, może dostać szansę wyżej."],
+  zap_ligaZawodowa: ["Witamy państwa na stadionie! {d} — {r}, zaczynamy.", "Dobry wieczór! Transmisja: {d} kontra {r}."],
+  cisza_ligaZawodowa: [
+    "Na tym poziomie kluczowe momenty rozstrzygają mecze.", "Każda decyzja trenera będzie analizowana w studiu po meczu.",
+    "Forma z ostatnich tygodni ma w takim meczu znaczenie.",
+  ],
+  zap_pucharWojewodzki: ["Puchar! Tu mały może ograć dużego.", "Mecz pucharowy: {d} kontra {r}. Będzie sensacja?"],
+  cisza_pucharWojewodzki: ["W pucharze ranga ligi nie gra roli.", "Dla mniejszej drużyny to mecz sezonu.", "Sensacje w pucharze zdarzają się co roku."],
+  zap_pucharKrajowy: ["Puchar Polski! {d} kontra {r}, wielkie emocje przed nami.", "Pucharowy wieczór — tu jeden mecz decyduje o wszystkim."],
+  cisza_pucharKrajowy: ["W pucharze nie ma jutra, gra się o wszystko.", "Sensacje to część historii Pucharu Polski.", "Jeden błąd może tu kosztować odpadnięcie."],
+  zap_uefa: ["Europejski wieczór! {d} kontra {r}.", "Dobry wieczór z pucharów europejskich!"],
+  cisza_uefa: ["Od sezonu 2021/22 gole na wyjeździe nie liczą się podwójnie.", "Rywal z zagranicy, inny styl gry — to jest Europa.", "Europejskie puchary to zupełnie inne tempo."],
+  zap_kadra: ["Po hymnie gramy! Reprezentacja na boisku.", "Mecz reprezentacji — zaczynamy! Trzymamy kciuki."],
+  cisza_kadra: ["Gra z orłem na piersi to największy zaszczyt.", "W meczach kadry liczy się każdy szczegół.", "Cały kraj patrzy dziś na ten mecz."],
+  zap_mlodziez: ["Witamy na meczu młodzieży! Patrzymy na talenty.", "Mecz młodzieżowy — dużo zapału i nauki gry."],
+  cisza_mlodziez: ["Na tym etapie najważniejszy jest rozwój, nie wynik.", "Błędy są tu częścią nauki, tak się dorasta w piłce.", "Kto wie, kogo z nich zobaczymy kiedyś wyżej."],
+  zap_futsal: ["Hala gotowa, gramy futsal! Szybki rytm przed nami."],
+  cisza_futsal: ["W futsalu czas gry jest zatrzymywany.", "Od szóstego faulu drużyny w połowie — rzut z 10 metrów.", "Na wznowienie gry są tylko cztery sekundy.", "Lotny bramkarz to broń na końcówkę."],
+  zap_plaza: ["Piasek i widowisko — gramy piłkę plażową!"],
+  cisza_plaza: ["W piłce plażowej nie ma remisów.", "Przy remisie dogrywka trzy minuty, potem rzuty karne.", "Na piasku przewrotki to codzienność."],
 } as const;
 
 export type KategoriaDuetu = keyof typeof FRAZY_DUETU;

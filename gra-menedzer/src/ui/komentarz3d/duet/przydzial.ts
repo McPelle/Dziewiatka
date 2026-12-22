@@ -3,27 +3,27 @@
 // więc ten sam klub u siebie w lidze ma tych samych komentatorów co tydzień, a w pucharze i w Europie inny duet.
 // Lokalnie (klasa A–C) jeden duet klubu na wszystkie mecze u siebie: plan „stały duet przypisany do klubu”.
 // Funkcja nie zna trybu kariery, więc 4 kariery (menedżer i zawodnik, mecz symulowany i grany) dostają ten sam duet.
-// K2 (profile transmisji i mapowanie szczebli wg struktury województwa) podmieni `grupaMeczu`; K5 (najlepsze duety
+// K2: grupa i profil z profilMeczu (szczebel z nazwy ligi wg struktury województwa); K5 (najlepsze duety
 // na hity, derby, UEFA i kadrę) podmieni wybór osób w grupie zawodowej. Kształt wyniku zostaje.
 import { haszDna } from "../../../engine/dna";
 import { osobaKomentatora } from "./osoby";
+import { profilMeczu, type MeczDoProfilu } from "./profile";
 import type { DuetKomentatorow, GrupaKomentatorow, MeczDoPrzydzialu, RodzajRozgrywek } from "./typy";
 
-/** Grupa komentatorów meczu: dyscyplina, młodzież, ranga rozgrywek i szczebel gospodarza (1 Ekstraklasa … 9 klasa C). */
-export function grupaMeczu(m: Pick<MeczDoPrzydzialu, "poziom" | "rozgrywki" | "mlodziez" | "dyscyplina">): GrupaKomentatorow {
-  if (m.dyscyplina === "futsal") return "futsal";
-  if (m.dyscyplina === "plaza") return "plaza";
-  if (m.mlodziez) return "mlodziez";
-  if (m.rozgrywki === "uefa" || m.rozgrywki === "kadra") return "zawodowi";
-  const p = m.poziom || 5;
-  return p <= 3 ? "zawodowi" : p <= 6 ? "regionalni" : "lokalni"; // II liga i wyżej / III liga–okręgówka / klasy A–C
+/** Grupa komentatorów meczu (K2): z profilu transmisji — dyscyplina, młodzież, kadra, UEFA, puchar centralny lub wojewódzki
+ *  i SZCZEBEL z nazwy ligi gospodarza (struktura województwa), numer poziomu tylko rezerwowo. */
+export function grupaMeczu(m: MeczDoProfilu): GrupaKomentatorow {
+  return profilMeczu(m).grupa;
 }
 
 /** Trwały klucz duetu meczu. */
 export function kluczDuetu(m: MeczDoPrzydzialu): { klucz: string; grupa: GrupaKomentatorow; rozgrywki: RodzajRozgrywek } {
   const grupa = grupaMeczu(m), rozgrywki: RodzajRozgrywek = m.rozgrywki ?? "liga";
-  const pp = rozgrywki === "puchar" ? `:${(m.puchar ?? "").toLowerCase().replace(/\s+/g, " ").trim()}` : "";
-  const klucz = grupa === "lokalni" ? `lok|${m.dom}` : `${grupa}|${rozgrywki}${pp}|${m.dom}`;
+  // puchar: nazwa rozgrywek bez rundy („STS Puchar Polski — 1/8 finału” → „sts puchar polski”), więc duet nie zmienia się co rundę
+  const pp = rozgrywki === "puchar" ? `:${(m.puchar ?? "").split(" — ")[0].toLowerCase().replace(/\s+/g, " ").trim()}` : "";
+  // kadra: duet reprezentacji danej kategorii (A, U-21…), ten sam u siebie i na wyjeździe
+  const gosp = rozgrywki === "kadra" ? `kadra:${/\bU-?\s?(\d\d)\b/i.exec(m.puchar ?? "")?.[1] ?? "A"}` : m.dom;
+  const klucz = grupa === "lokalni" ? `lok|${gosp}` : `${grupa}|${rozgrywki}${pp}|${gosp}`;
   return { klucz, grupa, rozgrywki };
 }
 
@@ -35,5 +35,5 @@ export function duetMeczu(m: MeczDoPrzydzialu): DuetKomentatorow {
     woj: m.woj, zajete: new Set([sprawozdawca.imie, sprawozdawca.nazwisko]), bezPowiedzonek: new Set(sprawozdawca.powiedzonka),
   });
   const chemia = (haszDna(`chemia:${klucz}`) % 1000) / 1000;
-  return { klucz, grupa, rozgrywki, sprawozdawca, ekspert, chemia };
+  return { klucz, grupa, rozgrywki, profil: profilMeczu(m), sprawozdawca, ekspert, chemia };
 }

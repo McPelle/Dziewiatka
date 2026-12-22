@@ -34,7 +34,8 @@
 //     sprzętu (korki, rękawice, buty sędziów) — jeden moduł dla obu trybów, bez DOM, pamięć w resetModulow, ten sam świat
 //     → te same oprawy i ten sam przydział sprzętu.
 // 73. K1 — duet komentatorów: sprawozdawca + ekspert na każdym meczu (liga i puchar), identyczny w świecie menedżera i zawodnika,
-//     stałe DNA między dniami, filtr prawdziwych komentatorów i dziennikarzy, kod bez trybu kariery.
+//     stałe DNA między dniami, filtr prawdziwych komentatorów i dziennikarzy, kod bez trybu kariery; K2: profil transmisji
+//     każdego meczu i grupa komentatorów ze szczebla z nazwy ligi (struktura województwa), identyczne w obu trybach.
 // 16. Parytet A–Z w działaniu: trener AI decyduje w meczu na żywo, mecz na żywo trafia do rejestru zawodnika, sparingi trenera AI,
 //     skrzynka zawodnika bez spraw zarządu, osiągnięcia zawodnika, biografia z kreatora, decyzja trenera z młodzieżowcem.
 
@@ -2890,19 +2891,26 @@ async function sekcja2117NagrodyHaliPlazy() {
 }
 
 async function sekcjaK1DuetKomentatorow() {
-  console.log("\n73. K1 — duet komentatorów (sprawozdawca + ekspert) na KAŻDYM meczu; stałe DNA osób; bez prawdziwych komentatorów; 4 kariery 1:1");
+  console.log("\n73. K1–K2 — duet komentatorów (sprawozdawca + ekspert) na KAŻDYM meczu; stałe DNA osób; bez prawdziwych komentatorów; profile transmisji i szczebel wg struktury województwa; 4 kariery 1:1");
   const D = await import("../../src/ui/komentarz3d/duet");
   const { wojKlubu } = await import("../../src/engine/regiony");
   const m = swiatMenedzera() as StanGry, z = swiatZawodnika() as StanGry;
   // ten sam przydział dla każdego klubu u siebie: liga i puchar (mecz symulowany i grany wołają tę samą funkcję, bez trybu)
-  const duety = (s: StanGry) => Object.values(s.kluby).filter((k) => k.poziom > 0).flatMap((k) => (["liga", "puchar"] as const).map((r) => D.duetMeczu({ dom: k.id, gosc: "rywal", poziom: k.poziom, rozgrywki: r, puchar: r === "puchar" ? "Puchar Polski" : undefined, woj: wojKlubu(k) })));
+  // K2: szczebel z nazwy ligi gospodarza (struktura województwa), profil transmisji; puchar centralny i wojewódzki
+  const ligaKlubu = (s: StanGry, id: string) => s.ligi.find((l) => l.kluby.includes(id))?.nazwa;
+  const duety = (s: StanGry) => Object.values(s.kluby).filter((k) => k.poziom > 0).flatMap((k) => (["STS Puchar Polski — 1/32 finału", "Puchar Polski (ZPN) — Runda wstępna", undefined] as const).map((p) =>
+    D.duetMeczu({ dom: k.id, gosc: "rywal", poziom: k.poziom, liga: ligaKlubu(s, k.id), rezerwy: !!k.rezerwaDla, ...D.rodzajZMeczu({ dom: k.id, gosc: "rywal", puchar: p }), woj: wojKlubu(k) })));
   const dm = duety(m), dz = duety(z);
   ok(dm.length > 100 && dm.every((d) => !!d.sprawozdawca && !!d.ekspert && d.sprawozdawca.dna !== d.ekspert.dna), `każdy mecz świata ma 2 komentatorów (${dm.length} przydziałów, liga i puchar)`);
-  ok(JSON.stringify(dm) === JSON.stringify(dz), "menedżer i zawodnik (ten sam świat): identyczne duety, osoby, cechy i głosy");
+  ok(JSON.stringify(dm) === JSON.stringify(dz), "menedżer i zawodnik (ten sam świat): identyczne duety, osoby, cechy, głosy i profile transmisji");
+  const ligowe = dm.filter((d) => d.rozgrywki === "liga");
+  ok(ligowe.every((d, i) => { const k = Object.values(m.kluby).filter((x) => x.poziom > 0)[i]; return d.grupa === D.grupaSzczebla(D.szczebelLigi(ligaKlubu(m, k.id), k.poziom)); }), "K2: grupa komentatorów każdego klubu ze szczebla jego ligi (nazwa z danych, nie numer poziomu)");
+  ok(m.ligi.every((l) => ["zawodowi", "regionalni", "lokalni"].includes(D.grupaMeczu({ poziom: l.poziom, liga: l.nazwa }))) && m.ligi.some((l) => /okręgow/i.test(l.nazwa) && D.grupaMeczu({ poziom: l.poziom, liga: l.nazwa }) === "regionalni"), "K2: każda liga świata ma grupę; okręgówka regionalnie bez względu na numer poziomu");
+  ok(dm.filter((d) => d.rozgrywki === "puchar").every((d) => d.profil.id === "pucharKrajowy" || d.profil.id === "pucharWojewodzki") && dm.every((d) => !!D.PROFILE[d.profil.id]), "K2: każdy mecz ma profil transmisji (liga, STS PP, wojewódzki PP)");
   ok(dm.every((d) => !D.czyPrawdziwaOsobaMediow(d.sprawozdawca.imie, d.sprawozdawca.nazwisko) && !D.czyPrawdziwaOsobaMediow(d.ekspert.imie, d.ekspert.nazwisko)), "żaden komentator nie nosi nazwiska prawdziwego komentatora, dziennikarza ani osoby z danych gry");
   const s2 = { ...m, kolejka: (m.kolejka ?? 0) + 7, sezon: m.sezon + 1 } as StanGry;
   ok(JSON.stringify(duety(s2)) === JSON.stringify(dm), "DNA stałe między dniami i sezonami (klucz duetu bez daty, kolejki i sezonu)");
-  const pliki = ["src/ui/komentarz3d/duet/przydzial.ts", "src/ui/komentarz3d/duet/osoby.ts", "src/ui/komentarz3d/duet/prawdziwi.ts", "src/ui/komentarz3d/komentator.ts", "src/ui/komentarz3d/NapisyKomentarza.tsx"];
+  const pliki = ["src/ui/komentarz3d/duet/przydzial.ts", "src/ui/komentarz3d/duet/osoby.ts", "src/ui/komentarz3d/duet/prawdziwi.ts", "src/ui/komentarz3d/duet/profile.ts", "src/ui/komentarz3d/duet/szczebel.ts", "src/ui/komentarz3d/komentator.ts", "src/ui/komentarz3d/NapisyKomentarza.tsx"];
   ok(pliki.every((f) => !/karieraZawodnika|mojKlub|Math\.random/.test(czytaj(f))), "kod duetu nie rozróżnia trybu kariery i nie losuje (deterministyczny)");
   const os = grafOsiagalnych();
   ok(["src/ui/komentarz3d/NapisyKomentarza.tsx", "src/ui/komentarz3d/duet/przydzial.ts"].every((f) => os.has(path.join(GRA, f))), "duet osiągalny z kariery zawodnika (ten sam Mecz3D i napisy co u menedżera)");

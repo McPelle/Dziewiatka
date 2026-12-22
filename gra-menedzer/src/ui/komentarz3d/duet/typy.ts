@@ -1,6 +1,6 @@
 // Typy duetu komentatorów (K1). Czysty moduł bez importów silnika. Z tych typów korzystają przydział (przydzial.ts),
 // generator osób (osoby.ts), komentator meczu (komentator.ts), napisy i głos.
-// Pod kolejne punkty: K2 (profile transmisji) czyta `GrupaKomentatorow` i `RodzajRozgrywek`, K3/K4 (pula ~400 osób w stanie
+// K2 (profile transmisji, szczebel z nazwy ligi): duet/profile.ts i duet/szczebel.ts. K3/K4 (pula ~400 osób w stanie
 // gry, kariery i emerytury) zastąpią generator z klucza pulą zapisaną w grze. Kształt `OsobaKomentatora` zostaje ten sam.
 
 /** Rola w duecie: sprawozdawca prowadzi akcję, ekspert ocenia, dopowiada i się spiera. */
@@ -67,12 +67,18 @@ export interface DuetKomentatorow {
   rozgrywki: RodzajRozgrywek;
   sprawozdawca: OsobaKomentatora;
   ekspert: OsobaKomentatora;
+  /** K2: profil transmisji meczu (styl, atmosfera, oprawa) */
+  profil: import("./profile").ProfilTransmisji;
   /** chemia duetu 0–1: niska oznacza częstszy spór (K3/K4: rośnie z liczbą wspólnych meczów) */
   chemia: number;
 }
 
 /** Dane meczu potrzebne do przydziału duetu. Bez trybu kariery: ten sam mecz daje ten sam duet w 4 karierach. */
 export interface MeczDoPrzydzialu {
+  /** K2: nazwa ligi gospodarza z danych gry — szczebel wg struktury województwa (duet/szczebel) */
+  liga?: string;
+  /** K2: drużyna rezerw (komentatorzy szczebla, na którym grają) */
+  rezerwy?: boolean;
   /** id klubu gospodarza (stały duet lokalny jest przypisany do gospodarza) */
   dom: string;
   gosc: string;

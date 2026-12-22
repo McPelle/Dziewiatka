@@ -91,6 +91,7 @@ for (const ziarno of [1, 2, 3, 4, 5, 6, 7, 8]) {
   // bez powtórek w oknie 30 wypowiedzi
   let powt = 0;
   wyp.forEach((w, i) => { if (wyp.slice(Math.max(0, i - 30), i).some((x) => x.tekst === w.tekst)) powt++; });
+  if (powt) wyp.forEach((w, i) => { if (wyp.slice(Math.max(0, i - 30), i).some((x) => x.tekst === w.tekst)) console.log("    powt:", w.kat, w.tekst); });
   ok(powt === 0, `ziarno ${ziarno}: brak powtórzeń w oknie 30 zdań (powtórzeń: ${powt})`);
   // tempo: nie zagaduje
   const sr = czas / 1000 / Math.max(1, wyp.length);
