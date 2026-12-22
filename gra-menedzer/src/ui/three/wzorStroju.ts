@@ -190,7 +190,7 @@ function wzorKoszulki(P: Panel, p: ProjektStroju) {
       g.fillStyle = gr; g.fillRect(P.ox, P.oy, P.R, P.R); g.fillStyle = d; break;
     }
     case "tonalny": g.fillStyle = "rgba(0,0,0,0.09)"; for (let i = -2; i <= 2; i++) if (i % 2 === 0) prost(i * 0.09 - 0.035, 0.9, i * 0.09 + 0.035, 1.7); g.fillStyle = d; break; // pasy ton w ton
-    case "jednolity": prost(-0.215, 1.0, -0.19, 1.47); prost(0.19, 1.0, 0.215, 1.47); break; // wstawki boczne
+    case "jednolity": prost(-0.215, 1.0, -0.19, 1.36); prost(0.19, 1.0, 0.215, 1.36); break; // wstawki boczne — 2.1.18: do 1,36 m (pod pachą); dawniej do 1,47 m: rzut z przodu rozlewał górę wstawki w klin między tułowiem a rękawem („płat” przy opasce)
     default: break;
   }
   // rękawy w drugim kolorze; mankiety
@@ -455,7 +455,10 @@ vec4 rekawKolor(vec3 p) {
   vec3 d = p - B; float t = dot(d, ax); float tt = t; vec3 baza = B;
   if (t > Lu) { ax = normalize(D - L); baza = L; d = p - L; t = dot(d, ax); tt = Lu + t; }
   vec3 r = d - ax * t;
-  float w = (1.0 - smoothstep(0.1, 0.112, length(r))) * smoothstep(0.004, 0.014, tt) * step(0.16, p.x * s);
+  // 2.1.18 (biały „płat” przy pasze): niżej na ramieniu tułów leży < 0,1 m od osi — tam rzut rękawa (z mankietem) malował
+  // klin na tułowiu. Promień zasięgu zwęża się z 0,1 m przy barku do 0,082 m od 6 cm wzdłuż osi (sam rękaw ma ~0,07 m).
+  float rMax = mix(0.1, 0.082, smoothstep(0.03, 0.06, tt));
+  float w = (1.0 - smoothstep(rMax, rMax + 0.012, length(r))) * smoothstep(0.004, 0.014, tt) * step(0.16, p.x * s);
   if (w <= 0.0) return vec4(0.0);
   vec3 o = normalize(cross(vec3(0.0, 0.0, 1.0), ax)); if (o.x * s < 0.0) o = -o; // zewnętrzna strona ramienia (prostopadle do osi, w płaszczyźnie ciała)
   vec3 fr = normalize(cross(ax, o)); if (fr.z < 0.0) fr = -fr; // przód rękawa (+z)

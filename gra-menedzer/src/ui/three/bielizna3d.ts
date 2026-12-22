@@ -143,20 +143,25 @@ export function kolorLamowki(kolor: string, ...kandydaci: (string | undefined)[]
 }
 
 /** KOSZULKA: brzeg krótkiego rękawa (cięcie, lamówka, nitka, zawinięcie, odstawanie) i termo w otworze dekoltu. */
-export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: THREE.Color; termo?: string; termoTyp: number }) {
+export function hakKoszulki(m: THREE.Material, o: { krotki: boolean; lamowka: THREE.Color; termo?: string; termoTyp: number; /** 2.1.18: indeksy kości ramion (upperarm/lowerarm l/r) w szkielecie koszulki */ kosciRamion?: [number, number, number, number] }) {
   if (m.userData.bzKosz) { const u = m.userData.bzKosz as { k: U<number>; l: U<THREE.Color>; t: U<THREE.Color>; tt: U<number> }; u.k.value = o.krotki ? 1 : 0; u.l.value.copy(o.lamowka); if (o.termo) u.t.value.set(o.termo); u.tt.value = o.termo ? o.termoTyp : 0; return; }
+  const uKR = { value: new THREE.Vector4(...(o.kosciRamion ?? [-1, -1, -1, -1])) };
   const uK = { value: o.krotki ? 1 : 0 }, uL = { value: o.lamowka.clone() }, uT = { value: new THREE.Color(o.termo ?? "#000000") }, uTT = { value: o.termo ? o.termoTyp : 0 };
   m.userData.bzKosz = { k: uK, l: uL, t: uT, tt: uTT };
   const maKolnierz = !!m.userData.uWzor; // materialStroju (kołnierz kolnierz3d w shaderze)
   lancuch(m, "bzKosz1", (sh) => {
-    Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT });
+    Object.assign(sh.uniforms, { uBzK: uK, uBzL: uL, uBzT: uT, uBzTT: uTT, uBzKR: uKR });
+    // 2.1.18 (biały klin przy pasze): lamówka/cięcie rękawa tylko na wierzchołkach RĘKAWA (waga kości ramienia > 0,93; złącze z tułowiem ma 0,6–0,85) — tułów przy
+    // pasze leży blisko osi ramienia i linii brzegu, więc dawniej dostawał pas lamówki w drugim kolorze stroju
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec4 uBzKR; varying float vBzRam;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvBzRam = 1.0;\n#ifdef USE_SKINNING\nif (uBzKR.x >= 0.0) { vBzRam = 0.0; for (int c = 0; c < 4; c++) { float bi = skinIndex[c]; if (abs(bi - uBzKR.x) < 0.5 || abs(bi - uBzKR.y) < 0.5 || abs(bi - uBzKR.z) < 0.5 || abs(bi - uBzKR.w) < 0.5) vBzRam += skinWeight[c]; } }\n#endif");
     // rękaw odstaje od ramienia przy brzegu (grubość, luz) — tylko na rękawie, przy krótkim rękawie
     vert(sh, "vBzP", `\nif (uBzK > 0.5 && abs(position.x) > 0.2) { float rr, aa; float tt = bzRamie(position, rr, aa); if (rr < 0.11) transformed += objectNormal * ${ODSTEP_REKAWA} * smoothstep(-0.06, 0.0, tt - bzBrzeg(aa)); }`); // 1.6.6: 3 mm — rękaw odstaje od przylegającego termo (1.6.3: 2 mm; wnętrze rękawa = lamówka, bez czarnej szpary)
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>\nuniform float uBzK;\n${sh.vertexShader.includes("float bzRamie(") ? "" : GLSL_RAMIE}`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_SZYJA}`)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vBzP; varying float vBzRam; uniform float uBzK; uniform vec3 uBzL; uniform vec3 uBzT; uniform float uBzTT;\n${GLSL_RAMIE}${GLSL_SZYJA}`)
       .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
 float bzD = 1.0;
-if (uBzK > 0.5 && abs(vBzP.x) > 0.2) { float rr, aa; float tt = bzRamie(vBzP, rr, aa); if (rr < 0.11) { bzD = bzBrzeg(aa) - tt; if (bzD < 0.0) discard; } }`)
+if (uBzK > 0.5 && abs(vBzP.x) > 0.2) { float rr, aa; float tt = bzRamie(vBzP, rr, aa); if (rr < 0.11 && vBzRam > 0.93) { bzD = bzBrzeg(aa) - tt; if (bzD < 0.0) discard; } }`)
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\nif (bzD < 0.045 && !gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) totalEmissiveRadiance += diffuseColor.rgb * 0.38;")
       .replace("#include <alphamap_fragment>", `#include <alphamap_fragment>
 if (bzD < 0.02 && gl_FrontFacing) {
@@ -166,7 +171,7 @@ if (bzD < 0.02 && gl_FrontFacing) {
   diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(0.0, 0.0018, bzD));
 }
 // 1.6.3 (zgłoszenie: czarna/fioletowa szpara pod krótkim rękawem): wnętrze rękawu przy brzegu = podwinięta lamówka, nie ciemne tło
-if (bzD < 0.045 && !gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) diffuseColor.rgb = uBzL * 0.82;
+if (bzD < 0.045 && !gl_FrontFacing && uBzK > 0.5 && abs(vBzP.x) > 0.2) diffuseColor.rgb = mix(uBzL * 0.82, diffuseColor.rgb * 0.55, smoothstep(0.010, 0.014, bzD)); // 2.1.18: podwinięcie tylko 10–14 mm; głębiej wnętrze w kolorze koszulki (dawniej przy pasze widać było biały „płat” wnętrza rękawa)
 ${maKolnierz ? `if (uBzTT > 0.5 && vBzP.y > 1.47 && abs(vBzP.x) < 0.2) { // termo w otworze dekoltu (V, polo, stójka) zamiast skóry
   vec4 kkB = kolnierz3dP(vBzP, uKol, uKolP); float otB = 1.0 - smoothstep(-0.0008, 0.0008, kkB.x);
   diffuseColor.rgb = mix(diffuseColor.rgb, uBzT * 0.93, otB * (1.0 - step(bzGoraTermo(vBzP, uBzTT), vBzP.y)));
