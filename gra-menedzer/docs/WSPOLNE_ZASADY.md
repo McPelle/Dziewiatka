@@ -75,3 +75,8 @@ D13. 4 kariery 1:1, jeden organizm; sesje współpracują, zgłaszają i poprawi
 D14. Wszystkie 220 punktów listy muszą wejść do gry; potem etapy do 3.02 i wszystko nowe — pełne obroty.
 D15. Jakość sprawdzana zrzutami przed pokazaniem graczowi; poprawiamy do skutku.
 D16. RAZ A PORZĄDNIE (gracz 22.12): grafika, silnik i mechanika od razu na 100–200%, jak w nowszych filmach — bez „wersji roboczych” do poprawiania później. Lepiej więcej pracy teraz niż przeróbki. Przed każdym pushem grafiki: porównanie obok siebie z odpowiednim ujęciem W1–W20 (FILMY_ANALIZA) + kontrola kanciastości z każdej strony i z każdej odległości; nie dorównuje → nie wypychasz, poprawiasz dalej. Nic kwadratowego nigdy nie trafia do gałęzi.
+
+## 9. Uzupełnienia (22.12, noc)
+- Sterowanie meczu (decyzja gracza przekazana sesji 4): sprint w gałce (pełne wychylenie = sprint, bez przycisku) + 3 główne przyciski w trójkącie + przyciski dodatkowe kontekstowe (np. prostopadłe, zwód, osłona / odbiór, podwojenie, wyjście bramkarza). To zastępuje FILMY_ANALIZA §7.3 w tej części.
+- Strefy bezpieczne HUD w poziomie (sesja 4 ↔ sesja 7): lewy dół gałka (45%×55%), prawy dół przyciski (290×300 pt), dół środek mini-mapa (~132×86 pt), góra środek belka wyniku — plansze sesji 7 nie wchodzą w te strefy.
+- Właściciele dodatkowo: stadion 3D, trybuny, otoczenie stadionu, bandy → sesja 7 (w 4K, zero schodków/kanciastości); kibice na trybunach (ludzie) → sesja 5; wymiary boiska/bramki/piłki → `src/engine/przepisyIfab/wymiary.ts` (sesja 1; sesja 4 może dodać plik minimalnym commitem „Poprawka w obszarze przepisyIfab”).
