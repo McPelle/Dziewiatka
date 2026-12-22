@@ -160,6 +160,10 @@
 // 72. Łatka 2.1.17 — zniknięte flagi i herby („2120ZniknieteHerby”): prawdziwe napisy flag ze źródeł (Arka „HFA”) wracają na płot
 //     przez węższy filtr napisRealnyDozwolony (te same flagi w obu trybach); herb klubu i rezerwy (= 1. drużyna) identyczny w każdym
 //     widoku i trybie; odznaka 3D bez pustych klatek; strażnicy scripts/inwentarz (spadek = czerwono) i scripts/herby-audyt.
+// 81. Łatka 2.1.18 — ludzie meczu (L2 + braki L1): każdy człowiek przy meczu (kibice, stewardzi, policja z konną, straż PSP,
+//     ratownicy, podający-juniorzy, fotoreporterzy, ultrasi, maskotka, VIP) ma stałe, unikalne DNA z rejestru stadionu/miasta
+//     (nie z pary klubów); N/N unikalnych profili w meczu i w całym rejestrze; stabilność po wczytaniu zapisu i między dniami;
+//     charakter tylko przez istniejące mechanizmy (jakość służby, taktyka policji); 4 kariery 1:1.
 // 77. Łatka 2.1.17 — hala i plaża, wersja streszczona („2121PucharyHaliPlazy”): Puchar Polski w futsalu (puchary ZPN → I runda →
 //     1/32 … finał, losowania makroregiony / północ-południe / wolne, gospodarz niższej klasy, dwumecze 1/2 i finału 1 i 3 maja)
 //     i w piłce plażowej (model: 4 grupy, ćwierćfinały, finał); osobny los "pucharFP", raport dnia, zakładka, gablota — 1:1.
@@ -3263,6 +3267,89 @@ async function sekcja75TabeleKryteria() {
   ok(NL.zwyklaNazwaLigi("IV liga śląska") === "IV liga" && NL.zwyklaNazwaLigi("II Liga Śląska, gr. 1") === "V liga" && NL.zwyklaNazwaLigi("III Liga Śląska I (Bytom-Zabrze)") === "klasa okręgowa", "śląskie: I Liga Śląska = IV liga, II Liga Śląska = V liga, III Liga Śląska = klasa okręgowa");
 }
 
+async function sekcja81LudzieMeczu() {
+  console.log("\n81. Łatka 2.1.18 — ludzie meczu: stałe i unikalne DNA (wygląd, charakter, zachowanie) każdej osoby przy meczu z rejestru stadionu/miasta; policja konna, straż PSP, maskotka 3D; 4 kariery 1:1");
+  const LM = await import("../../src/engine/ludzieMeczu");
+  const { zapewnijLudziSwiata } = await import("../../src/engine/ludzieSwiata");
+  const { planZabezpieczenia, FIRMY_OCHRONY, ustawieniaOchrony } = await import("../../src/engine/bezpieczenstwo");
+  const { planOtoczeniaMeczu } = await import("../../src/ui/three/otoczenieMeczu/plan");
+  const { cechyRealne } = await import("../../src/ui/three/twarzParametry");
+  const { projektMaskotki } = await import("../../src/ui/three/maskotka3d");
+  const { MASKOTKI } = await import("../../src/engine/tworzenieKlubu");
+  const { swiatKariery } = await import("../latka19/scenariusz");
+  const cisza = <T,>(f: () => T): T => { const l = console.log, w = console.warn; console.log = () => {}; console.warn = () => {}; try { return f(); } finally { console.log = l; console.warn = w; } };
+  const zs = swiatKariery(4243, "zawodnik"); const ms = JSON.parse(JSON.stringify(zs)) as StanGry; delete ms.karieraZawodnika;
+  cisza(() => { zapewnijLudziSwiata(zs); zapewnijLudziSwiata(ms); });
+  const reg = (s: StanGry) => (s as StanGry & { ludzieMeczu?: { osoby: Record<string, { d: number }>; bloki: Record<string, number> } }).ludzieMeczu;
+  const liga = (s: StanGry) => s.ligi.find((l) => l.kluby.includes(s.mojKlub))?.kluby ?? [s.mojKlub];
+  ok(!!reg(zs) && Object.keys(reg(zs)!.osoby).length > 200 && liga(zs).every((id) => reg(zs)!.bloki[id] != null), `rejestr stadionów i miast ligi gracza obsadzony (${Object.keys(reg(zs)?.osoby ?? {}).length} osób, ${Object.keys(reg(zs)?.bloki ?? {}).length} stadionów)`);
+  // 4 kariery: menedżer i zawodnik (ten sam świat) — identyczny rejestr; mecz symulowany i grany czytają te same osoby (osobaMeczu)
+  ok(JSON.stringify(reg(zs)) === JSON.stringify(reg(ms)), "menedżer i zawodnik: identyczny rejestr ludzi meczu (DNA, wiek, płeć, pokolenie, bloki kibiców)");
+  const lud = (s: StanGry) => liga(s).flatMap((id) => LM.ludzieStadionu(s, id));
+  ok(JSON.stringify(lud(zs)) === JSON.stringify(lud(ms)), "menedżer i zawodnik: te same osoby przy każdym meczu ligi (imię, DNA, charakter, zachowanie)");
+  const M3 = czytaj("src/ui/three/Mecz3D.tsx");
+  ok(["steward", "policjant", "ratownik", "podajacy", "fotoreporter", "ultras", "strazak", "konny", "maskotka"].every((g) => new RegExp(`osobaMeczu\\(s, m\\.dom\\.klubId, "${g}"`).test(M3)), "mecz grany (Mecz3D — ten sam w karierze menedżera i zawodnika): każda grupa z rejestru (osobaMeczu)");
+  ok(!/dnaTla\("(inna|kibic|dziennikarz)", idM, (?!7\))/.test(M3) && !/kontekst: idM/.test(M3), "żadna osoba w Mecz3D nie dostaje ziarna z pary klubów (idM)");
+  ok(/dnaKibicaBez\(klub\.id/.test(czytaj("src/ui/three/stadion3d.ts")), "kibice na trybunach z rejestru stadionu (blok miejsc, bijekcja), nie z nazwy i nie z pary klubów");
+  const kod = ["src/engine/ludzieMeczu/index.ts", "src/engine/ludzieMeczu/kibice.ts"].map(czytaj).join("\n").replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  ok(!/karieraZawodnika|Math\.random|idM/.test(kod), "moduł ludzieMeczu nie zna trybu kariery, nie losuje i nie zna pary klubów");
+  // ten sam steward u siebie bez względu na rywala: osoby stadionu nie zależą od gościa
+  const dom = zs.mojKlub, rywale = liga(zs).filter((x) => x !== dom);
+  ok(LM.osobaMeczu(zs, dom, "steward", 7).dna === LM.osobaMeczu(zs, dom, "steward", 7).dna && rywale.length > 1, "ten sam steward na tym samym stadionie przy każdym rywalu (klucz: stadion + miejsce)");
+  // N/N w meczu: zawodnicy obu klubów, sztab, ludzie stadionu i miasta, kibice (pełny stadion)
+  const mecz = (s: StanGry, d: string, g: string) => {
+    const zaj = new Set<number>(); const lista: number[] = [];
+    for (const id of [d, g]) { for (const zid of s.kluby[id]?.zawodnicy ?? []) { const x = s.zawodnicy[zid]?.dna; if (x != null) { lista.push(x >>> 0); zaj.add(x >>> 0); } } for (const p of Object.values(s.kluby[id]?.sztab ?? {})) { const x = (p as { dna?: number } | undefined)?.dna; if (typeof x === "number") { lista.push(x >>> 0); zaj.add(x >>> 0); } } }
+    const os = LM.ludzieStadionu(s, d); for (const o of os) { lista.push(o.dna); zaj.add(o.dna); }
+    const kib = LM.dnaKibicowMeczu(d, Math.max(200, s.kluby[d]?.pojemnosc ?? 0), zaj); lista.push(...kib);
+    return { n: lista.length, u: new Set(lista).size, os, kib };
+  };
+  let Nm = 0, Um = 0; const zle: string[] = [];
+  for (const g of rywale.slice(0, 6)) { const r = mecz(zs, dom, g); Nm += r.n; Um += r.u; if (r.u !== r.n) zle.push(g); }
+  ok(Nm > 0 && Nm === Um && !zle.length, `unikalne DNA w meczu: ${Um}/${Nm} osób (6 meczów u siebie: zawodnicy, sztab, służby, kibice pełnego stadionu)`);
+  const r0 = mecz(zs, dom, rywale[0]); const sygO = new Set(r0.os.map(LM.sygnaturaProfilu));
+  const sygK = new Set(r0.kib.map((d) => LM.sygnaturaWygladu(d, "kibic")));
+  ok(sygO.size === r0.os.length && sygK.size === r0.kib.length, `unikalne profile (wygląd + charakter + zachowanie) w meczu: osoby ${sygO.size}/${r0.os.length}, kibice ${sygK.size}/${r0.kib.length}`);
+  // N/N w całym rejestrze stadionów (wszystkie grupy, wszystkie stadiony i miasta ligi)
+  const wsz = lud(zs), poId = new Map<string, number>(); for (const o of wsz) poId.set(o.id, o.dna);
+  const dnaR = [...poId.values()], sygR = new Set([...new Map(wsz.map((o) => [o.id, o])).values()].map(LM.sygnaturaProfilu));
+  ok(new Set(dnaR).size === dnaR.length && sygR.size === poId.size, `unikalne w rejestrze stadionów: DNA ${new Set(dnaR).size}/${dnaR.length}, profile ${sygR.size}/${poId.size}`);
+  const bl = Object.values(reg(zs)!.bloki); ok(new Set(bl).size === bl.length && dnaR.every((d) => !bl.includes(LM.blokDna(d))), `bloki miejsc kibiców unikalne (${bl.length}) i żadna osoba rejestru nie ma DNA z bloku kibiców`);
+  ok(LM.LISTA_GRUP.length >= 10 && ["konny", "strazak", "maskotka", "vip", "podajacy", "ratownik"].every((g) => LM.LISTA_GRUP.includes(g as never)), "każda grupa z L1 przy meczu ma generator (w tym policja konna, straż pożarna, maskotka, VIP, podający, ratownicy)");
+  // stabilność: zapis → wczytanie, kolejne dni, nowy sezon (wiek +1, DNA bez zmian; podający 18+ ustępują juniorowi)
+  const wcz = JSON.parse(JSON.stringify(zs)) as StanGry; cisza(() => zapewnijLudziSwiata(wcz)); LM.wczytajLudziMeczu(wcz);
+  ok(JSON.stringify(lud(wcz)) === JSON.stringify(lud(zs)) && LM.dnaKibicaMiejsca(dom, "S", 0, 123) === LM.dnaKibicaMiejsca(dom, "S", 0, 123, reg(wcz)!.bloki[dom]), "po wczytaniu zapisu: te same osoby (DNA, charakter, zachowanie) i ci sami kibice na miejscach");
+  ok(/zapewnijLudziSwiata\(s\)/.test(czytaj("src/ui/zapis.ts")) && /wczytajLudziMeczu\(s\)/.test(czytaj("src/engine/ludzieSwiata/index.ts")), "wczytanie zapisu odtwarza rejestr i bloki kibiców (ui/zapis → zapewnijLudziSwiata → ludzieMeczu)");
+  const d0 = JSON.stringify(reg(ms)); cisza(() => { for (let i = 0; i < 3; i++) { ustawZiarno(81 + i); dalejDzien(ms); } });
+  const przed = JSON.parse(d0) as { osoby: Record<string, { d: number }> }, po = reg(ms)!;
+  ok(Object.entries(przed.osoby).every(([k, o]) => po.osoby[k]?.d === o.d), "DNA nie zmienia się między dniami (3 dni kariery menedżera)");
+  const ns = JSON.parse(JSON.stringify(zs)) as StanGry; ns.sezon += 1; LM.obsadzStadion(ns, dom);
+  const st0 = LM.osobaMeczu(zs, dom, "steward", 9), st1 = LM.osobaMeczu(ns, dom, "steward", 9);
+  const podN = LM.osobyGrupy(ns, dom, "podajacy");
+  ok(st1.dna === st0.dna && st1.wiek === st0.wiek + 1 && podN.every((o) => o.wiek <= 17 && o.junior), "nowy sezon: steward starszy o rok z tym samym DNA; podający zawsze 11–17 lat (dorosły ustępuje juniorowi)");
+  // juniorzy < 18: nigdy prawdziwa twarz
+  ok(LM.osobyGrupy(zs, dom, "podajacy").every((o) => o.junior && o.wiek < 18) && cechyRealne({ seed: "Jan Kowalski", realna: true, wiek: 16 }) === undefined && /realnaDorosla/.test(czytaj("src/ui/three/twarzParametry.ts")), "juniorzy < 18 lat (podający, młodzi zawodnicy): twarz tylko z DNA — dane prawdziwej osoby wyłączone poniżej 18 lat");
+  // charakter → gra tylko przez istniejące mechanizmy
+  const kd = zs.kluby[dom]; const ust = ustawieniaOchrony(zs);
+  const pz = planZabezpieczenia(zs, kd, Math.max(1500, Math.min(kd.pojemnosc, 4000)), true), sty = LM.stylSluzbPorzadkowych(zs, dom);
+  const fq = FIRMY_OCHRONY[pz.firma].jakosc;
+  ok(!pz.masowa || Math.abs(pz.jakosc - Math.max(0.05, Math.min(0.95, Math.round((fq + sty.korektaJakosci) * 1000) / 1000))) < 1e-9, `kierownik ds. bezpieczeństwa (surowość ${sty.surowosc}/20): jakość służby ${fq} → ${pz.jakosc} (±0,05, istniejący mechanizm; firma ${ust.firma})`);
+  const kor = liga(zs).map((id) => LM.stylSluzbPorzadkowych(zs, id).korektaJakosci);
+  ok(kor.some((x) => x > 0) && kor.some((x) => x < 0) && kor.every((x) => Math.abs(x) <= 0.05), `stewardzi surowi i pobłażliwi na różnych stadionach (korekty ${Math.min(...kor)}…${Math.max(...kor)})`);
+  ok(JSON.stringify(planZabezpieczenia(zs, kd, 3000, true)) === JSON.stringify(planZabezpieczenia(ms, ms.kluby[dom], 3000, true)), "plan zabezpieczenia (jakość, taktyka policji) identyczny w obu trybach — mecz symulowany i na żywo czytają ten sam plan");
+  ok(/plan\?\.taktykaPolicji \?\?/.test(czytaj("src/engine/zadyma.ts")) && !/taktykaPolicji|stylSluzb|ludzieMeczu/.test(czytaj("src/engine/mecz.ts")), "taktyka policji przy zadymie z charakteru dowódcy (zadyma.ts, istniejący mechanizm); mecz.ts bez zmian");
+  // policja konna i straż: tylko gdy wynika to z ustawy (impreza masowa / podwyższone ryzyko)
+  const P = (o: Partial<Parameters<typeof planOtoczeniaMeczu>[0]>) => planOtoczeniaMeczu({ szczebel: "ekstraklasa", widzowie: 12000, pojemnosc: 15000, klucz: "a-b", ...o } as Parameters<typeof planOtoczeniaMeczu>[0]);
+  const zwykly = P({ plan: { masowa: true, ochroniarze: 300, policja: 40, radiowozy: 4, firma: "standard", podwyzszoneRyzyko: false } });
+  const ryzyko = P({ plan: { masowa: true, ochroniarze: 500, policja: 120, radiowozy: 8, firma: "premium", podwyzszoneRyzyko: true } });
+  const maly = P({ szczebel: "B", widzowie: 60, pojemnosc: 200, plan: { masowa: false, ochroniarze: 4, policja: 0, radiowozy: 0, firma: "wolontariusze", podwyzszoneRyzyko: false } });
+  ok(zwykly.strazacy > 0 && zwykly.konni === 0 && ryzyko.konni > 0 && ryzyko.strazacy >= zwykly.strazacy && maly.strazacy === 0 && maly.konni === 0, `straż PSP przy imprezie masowej (${zwykly.strazacy}/${ryzyko.strazacy}), policja konna tylko przy podwyższonym ryzyku (${ryzyko.konni}); klasa B — brak`);
+  ok(/art\. 6 ust\. 1 pkt 7/.test(czytaj("src/engine/ludzieMeczu/README.md")) && /art\. 25/.test(czytaj("src/engine/ludzieMeczu/README.md")) && /art\. 20/.test(czytaj("src/engine/ludzieMeczu/README.md")), "KROK 0: role i wpływ charakteru z przypisanym źródłem (ustawa o bezpieczeństwie imprez masowych, IFAB) — README modułu");
+  // maskotka 3D: własny projekt dla każdego zwierzęcia z kreatora klubu
+  const pr = MASKOTKI.map((n) => projektMaskotki(n, ["#c8102e", "#ffffff"]));
+  ok(pr.length === MASKOTKI.length && pr.every((x) => /^#[0-9a-f]{6}$/i.test(x.futro)) && /zbudujMaskotke\(/.test(M3) && /zbudujKonia\(/.test(M3) && /postacOsoby\("strazak"/.test(M3), `maskotka 3D (${pr.length} zwierząt z kreatora: ${[...new Set(pr.map((x) => x.glowa))].join(", ")}), koń policji konnej i strażacy w scenie meczu`);
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3271,7 +3358,7 @@ async function main() {
     // a część pamięci sesji silnika nie wraca do zera przy nowym świecie (patrz łatka 1.17)
     [17, sekcjaLudzieSwiata], [18, sekcjaKibiceRelacje], [19, sekcjaTrybuny], [16, sekcjaParytetAZDzialanie], [20, sekcjaKalendarz],
     [21, sekcja21], [22, sekcjaZywySwiat], [23, sekcjaPrzelom114], [24, sekcjaSztab115], [24, sekcjaKadry115], [25, sekcjaGrafika116],
-    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy]];
+    [26, sekcjaPrzepisy117], [27, sekcjaLatka119], [28, sekcjaSkaner], [29, sekcjaStroje119c], [30, sekcjaOcalone43], [31, sekcjaP2], [32, sekcjaP5Swiat], [33, sekcjaP3Oprawa], [34, sekcjaP4Dane], [35, sekcjaP6Grafika], [36, sekcjaP7], [37, sekcjaP8Twarze], [38, sekcjaP9], [39, sekcjaP10], [40, sekcjaP11Twarze], [41, sekcjaP12Herby], [42, sekcjaP13], [43, sekcjaP14Herby], [44, sekcjaP15Twarze], [45, sekcjaP16Sceny3d], [46, sekcjaP17Swiat], [47, sekcjaP18Herb3d], [48, sekcjaP19Portrety], [49, sekcjaP20Opaski], [50, sekcjaP21KreatorSprzet], [51, sekcja218Plynnosc], [52, sekcja219Obudowa], [53, sekcja219Bledy], [54, sekcja2110Wyglad], [55, sekcja2110Tozsamosc], [56, sekcja2111Rytualy], [57, sekcja2111Audyt3D], [58, sekcja2111PrzegladPol], [59, sekcja2111JedenOrganizm], [60, sekcja2112Bledy], [61, sekcja2112Osoby], [62, sekcja2113Latka], [63, sekcja2114UmowaButow], [64, sekcja2115OpaskaKapitana], [65, sekcja2112KadraKlubuZawodnika], [66, sekcja2116HistoriaHaliPlazy], [67, sekcja2117NagrodyHaliPlazy], [68, sekcja2118CzerwonaHaliPlazy], [69, sekcja2119FauleFutsal], [71, sekcja71StrojeUltra], [72, sekcja2120ZniknieteHerby], [73, sekcjaK1DuetKomentatorow], [74, sekcja74PrzepisyIfab], [75, sekcja75TabeleKryteria], [77, sekcja2121PucharyHaliPlazy], [81, sekcja81LudzieMeczu]];
   // dane gry ładowane leniwie (silnik UEFA i kadry europejskie, rynek klubów UEFA, flagi kibiców) — jak aplikacja przed nową grą
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).

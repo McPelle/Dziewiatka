@@ -738,6 +738,12 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.18 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Ludzie meczu: każdy kibic, steward, policjant (także konny), strażak, ratownik, podający, fotoreporter, ultras, maskotka i VIP ma stałe, unikalne DNA (wygląd, charakter, zachowanie) z rejestru swojego stadionu lub miasta; surowy albo pobłażliwy kierownik ochrony i stanowczy albo spokojny dowódca policji; maskotka klubu w 3D… | `parytet-trybow (81)` [łańcuch] |
+
 ## 2.1.17 (20.12.2026)
 
 | # | Nowość (skrót) | Kontrola |
