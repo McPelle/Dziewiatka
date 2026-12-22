@@ -94,7 +94,8 @@ import { przerwaWSzatni, regeneracjaSztabu } from "./rownowaga"; // równowaga g
 import { graWRezerwachAI, kompensataPrzygotowan, mnoznikRozwojuKlubu, tygodniePrzygotowanAI } from "./rownowaga/rozwoj"; // rozwój: te same mnożniki dla wszystkich
 import { poMeczuAI } from "./rownowaga/morale";
 import { atmosferaMeczuAI } from "./rownowaga/kalendarzAI";
-import { formacjaKlubuAI, nastawienieKlubuAI } from "./karuzelaTrenerska/formacja"; // N33 + punkt 43: formacja AI (tożsamość trenera, pod rywala, poziom trudności)
+import { formacjaKlubuAI, nastawienieKlubuAI } from "./karuzelaTrenerska/formacja";
+import { planPodRywala } from "./karuzelaTrenerska/planMeczu"; // P33: plan trenera AI na rywala // N33 + punkt 43: formacja AI (tożsamość trenera, pod rywala, poziom trudności)
 import { dopisekStylu, raportSkautaTrenera, tydzienTozsamosci } from "./karuzelaTrenerska/tozsamosc"; // punkt 43: tożsamość taktyczna trenerów AI
 import { zwolnienieAI, tydzienTymczasowych } from "./karuzelaTrenerska/tymczasowi"; // punkt 43: trenerzy tymczasowi klubów AI
 import { egzekwujLimitUE } from "./przepisyKadrowe/limitSpozaUe";
@@ -716,6 +717,13 @@ export function stylRywala(s: StanGry, klubId: string): string {
   return `${nast}, ${f} · ${mocna}${dop}`;
 }
 
+/** P33: plan trenera rywala na mecz z nami (raport skauta) — to samo nastawienie, którym zagra w każdym trybie. */
+function planNaNas(s: StanGry, rywalId: string): { etyk: string; wart: string; alarm?: boolean } {
+  const n = nastawienieKlubuAI(s, rywalId, s.mojKlub), p = planPodRywala(s, rywalId, s.mojKlub);
+  const nz: Record<string, string> = { autobus: "autobus", obronne: "defensywnie", zrownowazone: "zrównoważenie", ofensywne: "ofensywnie" };
+  return { etyk: "Plan na nas", wart: `${nz[n] ?? n}${n === p.nastawienie ? ` — ${p.powod}` : ""}`, alarm: n === "ofensywne" };
+}
+
 /** Scouting rywala: miejsce, forma, siła względem Twojej, gwiazda, najlepszy strzelec, formacja. */
 export function scoutRywala(s: StanGry, rywalId: string) {
   const k = s.kluby[rywalId];
@@ -733,7 +741,7 @@ export function scoutRywala(s: StanGry, rywalId: string) {
   return {
     nazwa: k.nazwa, pozycja: idx + 1, liczba: tab.length, pkt: row?.pkt ?? 0, m: row?.m ?? 0, bz: row?.bz ?? 0, bs: row?.bs ?? 0,
     forma: (row?.forma ?? []).slice(-5), gwiazda, strzelec, sila, mojaSila, ocena, formacja: formacjaAI(rywalId, s), styl: stylRywala(s, rywalId), renoma: k.renoma, poziom: k.poziom,
-    trener: (() => { try { return raportSkautaTrenera(s, rywalId); } catch { return []; } })(), // punkt 43: trener rywala (tożsamość, tymczasowy, zmiana na ławce)
+    trener: (() => { try { return [...raportSkautaTrenera(s, rywalId), planNaNas(s, rywalId)]; } catch { return []; } })(), // punkt 43: trener rywala (tożsamość, tymczasowy, zmiana na ławce)
   };
 }
 
