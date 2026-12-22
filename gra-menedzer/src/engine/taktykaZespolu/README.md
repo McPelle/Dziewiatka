@@ -1,0 +1,65 @@
+# Taktyka zespołu (sesja 6)
+
+Jeden system taktyczny dla **każdego** klubu (gracz, trener AI klubu zawodnika, kluby AI) i dla obu silników meczu:
+symulacji (`engine/mecz.ts`) i meczu na żywo / tła (`engine/meczNaZywo.ts`) — 4 kariery 1:1 (menedżer symulowany/grany,
+zawodnik symulowany/grany). Silniki wołają wyłącznie `hakiMeczu.ts`; moduł nie zna trybu kariery i nie używa `Math.random`
+(losowanie haszem z klucza meczu), więc strumienie losowania silników i determinizm z ziarna zostają.
+
+| punkt | plik | co robi |
+|---|---|---|
+| P30 | `formacje.ts` | 4-3-1-2, 4-2-2-2, 3-4-2-1, 3-2-4-1: sloty i domyślne role; rejestracja w `FORMACJE`/`FORMACJE_SLOTY` jako wpisy niewyliczalne (hasz formacji bazowej AI bez zmian); gracz — lista `formacjeGry`, trener AI — repertuar stylu (`karuzelaTrenerska/tozsamosc`), asystent — ranking (`generatorTaktyki/formacje`) |
+| P31 | `instrukcje.ts` | 7 instrukcji indywidualnych z efektem (atak, obrona, kartki, zmęczenie, waga strzelca, rożne); dobór dla AI i AUTO tymi samymi regułami (`dobierzInstrukcje`) |
+| P32 | `sfg.ts` | plan stałych fragmentów (rożne, wolne, kolejka karnych, auty) — edytor gracza, AUTO i AI; efekty bloku, zasłony i muru; seria karnych |
+| P37 | `kontrTaktyka.ts` | odpowiedź trenera AI na zmianę ustawienia rywala po opóźnieniu zależnym od bystrości (poziom trudności) i elastyczności (DNA trenera), formacja dobrana pod kształt rywala |
+| P38 | `znajomosc.ts` | zgranie instrukcji (`Klub.zgranieInstrukcji`) — każdy klub; trening zgrania (klub gracza); zgranie formacji — istniejące `znajomoscFormacji` |
+| P39 | `odprawa.ts` | odprawa z danymi o rywalu; szczegółowość wg raportu skauta |
+| P42 | `kapitan.ts` | odporność drużyny (kapitan z `engine/kapitanowie`, liderzy) — reakcja po straconym golu, skłonność do kartek |
+| #76 | `auto.ts` | AUTO A–Z: część sesji 6 w `generatorTaktyki/index.ts: zastosujPlan` (każdy tryb, obie kariery) |
+| — | `plan.ts` | `planZespolu` / `efektPlanu` — jeden plan i jeden efekt dla klubu gracza i AI |
+
+## Haki w cudzych modułach (minimalne, opisane w commitach)
+
+* `mecz.ts` (sesja 1): `dodajFormacjeZespolu` po mapach formacji; `taktykaMeczu` → mnożniki goli, kartek, zmęczenia, waga
+  strzelca, plan SFG w `udzialyGoli` i `korektaUdzialow`; `kontraSym` w planie na wynik; `reakcjaPoStracieSym` na 61–90';
+  `kartkiOdKapitana` zamiast premii 0,92 tylko dla klubu gracza; `poMeczuTaktyka` w obu rozliczeniach. Stałe kalibracji bez zmian.
+* `meczNaZywo.ts` (sesja 1): `mnoznikiLive` w `tempoGoli`, `kartkiLive` w szansie kartki, `zmeczenieLive`, `poStracieLive`
+  w `zapiszGol`, `kontrTaktykaLive` w pętli AI, `kolejkaSerii` w `startKarnych`; dawna losowa reakcja na zmianę formacji
+  zostaje tylko dla nastawienia; pole `MeczLive.tz`.
+* `taktyka.ts`: `INSTRUKCJE_ZAW` + `INSTRUKCJE_ZESPOLU`; `udzialyGoli(…, sfg?)` — opcjonalny plan SFG obu drużyn.
+* `przepisyIfab/odleglosci.ts` (sesja 1, nowy plik): liczby Przepisów 13–17 (import zamiast przepisywania).
+* `trening.ts`: zgranie instrukcji z treningu. `karuzelaTrenerska/tozsamosc.ts`: nowe formacje w repertuarze stylów.
+* UI: `TaktykaPanel.tsx` (lista formacji, paski zgrania, cel krycia, edytor SFG, odprawa), `MeczNaZywo.tsx` (lista formacji),
+  `taktyka/EdytorSfg.tsx`, `taktyka/OdprawaRywala.tsx`, `zawodnik/KarieraZawodnika.tsx` (ta sama odprawa na pulpicie).
+
+## KROK 0 — przepisy (organ + źródło)
+
+* **IFAB, Przepisy Gry 2026/27** (theifab.com; w Polsce PZPN „Przepisy Gry”) — liczby w `przepisyIfab/odleglosci.ts`:
+  * Przepis 13.2: przeciwnicy ≥ 9,15 m od piłki; przy murze z **co najmniej 3** obrońców atakujący ≥ **1 m** od muru →
+    w grze zasłona przy murze 3+ działa słabiej (stoi z odstępem), przy murze 1–2 — może stać tuż obok.
+  * Przepis 12.2: przeszkadzanie w poruszaniu się rywala bez kontaktu = rzut wolny pośredni → „blok” przy rożnym w grze to
+    **stojąca** zasłona na drodze kryjącego (dozwolona), nie wbieganie w rywala.
+  * Przepis 14.1 (karny ≥ 9,15 m), 15.2 (wrzut — przeciwnicy ≥ 2 m; z wrzutu nie można zdobyć gola bezpośrednio), 17.2
+    (rożny ≥ 9,15 m). Seria rzutów karnych: Przepis 10 (kolejność wykonawców wyznacza drużyna; obie strzelają tyloma
+    zawodnikami, ilu ma drużyna z mniejszą liczbą — bez zmian, `meczNaZywo.startKarnych`).
+* Kapitan jako rozmówca z sędzią — opis organu w `engine/kapitanowie` (PZPN, Postanowienia do Przepisów Gry 2026/27).
+* Nazwy ustawień (4-3-1-2, 3-2-4-1 …) i instrukcji — ogólna terminologia piłkarska, bez źródła prawnego.
+
+## Model gry (wartości bez źródła — oznaczone, do kalibracji)
+
+Brak publicznych danych o wielkości wpływu poszczególnych instrukcji, bloku, zasłony, zgrania czy kapitana na wynik. Wartości
+są **modelem gry**, dobranym tak, by przeciętna drużyna miała efekt ≈ neutralny (pomiar: średnie łącznych mnożników goli
+na wszystkich szczeblach w przedziale 0,997–1,007; laboratorium — tabela w `scripts/regresja/RAPORT_SESJA6.md`):
+
+* instrukcje: ±0,4–1,2% ataku/obrony na zawodnika wg jego atutów, krycie indywidualne do −10% udziału celu, kartki +1,2%;
+  wszystko × jakość wykonania × (0,6 + 0,4 × zgranie instrukcji), łącznie ograniczone do ±8%;
+* SFG: blok +5% udziału goli z rożnych (×1,4 na krycie indywidualne, ×0,5 na strefę), zasłona +5% (mur 1–2) / +2% (mur 3+),
+  mur 0 → +30%, mur 1–2 → +12% goli z wolnych rywala;
+* poziom narzędzi trenera AI: licencja trenera klubu, bez niej — wg szczebla (1–3: UEFA A, 4–6: UEFA B, niżej: C);
+* zgranie instrukcji: +1 na mecz (0–10), +0,5 za trening zgrania, po zmianie zestawu 40%; start 6;
+* kontrtaktyka: opóźnienie 2–15 min = 13 − 8 × (elastyczność × bystrość) + 0–3; próg zysku kształtu 0,4%;
+* kapitan: po straconym golu 8 minut, atak ×(1 + 0,05·r), kartki ×(1 − 0,3·r); kartki przez mecz ×(1 − 0,08·rk).
+
+## Testy
+
+`npx tsx scripts/parytet-trybow/tester.ts --tylko 180-187` — każdy punkt: to samo w 4 karierach, AI tym samym systemem,
+determinizm. Kalibracja: `npx tsx scripts/laboratorium/symuluj.ts --sezony 0 --poziom 1,3,5,7,9 --mecze 1500 --ziarno 42`.

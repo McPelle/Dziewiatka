@@ -33,6 +33,9 @@
 // 31. Paczka P2 (kibice i marki): filtr przyśpiewek i haseł, „Do boju Polsko” (klubowa wędrująca i kadra), globalny rejestr
 //     sprzętu (korki, rękawice, buty sędziów) — jeden moduł dla obu trybów, bez DOM, pamięć w resetModulow, ten sam świat
 //     → te same oprawy i ten sam przydział sprzętu.
+// 180–187. Sesja 6 — taktyka: P30 formacje 4-3-1-2 / 4-2-2-2 / 3-4-2-1 / 3-2-4-1, P31 instrukcje indywidualne, P32 edytor stałych
+//     fragmentów (Przepis 13), P37 kontrtaktyka AI wg bystrości, P38 zgranie formacji i instrukcji, P39 odprawa z danymi,
+//     P42 kapitan i lider po straconym golu, #76 AUTO A–Z — 4 kariery 1:1, AI tym samym systemem, determinizm z ziarna.
 // 73. K1 — duet komentatorów: sprawozdawca + ekspert na każdym meczu (liga i puchar), identyczny w świecie menedżera i zawodnika,
 //     stałe DNA między dniami, filtr prawdziwych komentatorów i dziennikarzy, kod bez trybu kariery; K2: profil transmisji
 //     każdego meczu i grupa komentatorów ze szczebla z nazwy ligi (struktura województwa), identyczne w obu trybach.
@@ -3295,6 +3298,254 @@ async function sekcja75TabeleKryteria() {
   ok(NL.zwyklaNazwaLigi("IV liga śląska") === "IV liga" && NL.zwyklaNazwaLigi("II Liga Śląska, gr. 1") === "V liga" && NL.zwyklaNazwaLigi("III Liga Śląska I (Bytom-Zabrze)") === "klasa okręgowa", "śląskie: I Liga Śląska = IV liga, II Liga Śląska = V liga, III Liga Śląska = klasa okręgowa");
 }
 
+// ═══════════════ Sesja 6 — taktyka (180–187): P30, P31, P32, P37, P38, P39, P42, #76 ═══════════════
+// Każdy punkt: to samo zachowanie w 4 karierach (menedżer symulowany/grany, zawodnik symulowany/grany: oba silniki wołają
+// te same haki taktykaZespolu/hakiMeczu, kod modułu nie zna trybu, ten sam świat → ten sam wynik), AI używa tego samego
+// systemu, determinizm z ziarna.
+// świat przed wyborem klubu nie ma klubu gracza — sekcje sesji 6 grają klubem z ostatniego miejsca listy Ekstraklasy (oba światy tak samo)
+const klonS6 = (s0: StanGry) => { const s = JSON.parse(JSON.stringify(s0)) as StanGry; if (!s.mojKlub || !s.kluby[s.mojKlub]) { const l = s.ligi[0]; s.mojKlub = l.kluby[l.kluby.length - 1]; } if (!s.taktyka.sklad?.length) s.taktyka.sklad = []; return s; };
+const kodTZ = () => kodModulu("src/engine/taktykaZespolu");
+function wspolneTZ6(nazwa: string) {
+  ok(!/karieraZawodnika|kzStan|trybKariery/.test(kodTZ()), `${nazwa}: moduł taktykaZespolu nie zna trybu kariery (menedżer / zawodnik)`);
+  ok(!/Math\.random/.test(kodTZ()), `${nazwa}: bez Math.random (deterministycznie z ziarna / haszem)`);
+}
+const paraAI6 = (s: StanGry, poziom = 1) => { const l = s.ligi.find((x) => x.poziom === poziom) ?? s.ligi[0]; const k = l.kluby.filter((id) => id !== s.mojKlub); return [k[0], k[1]] as [string, string]; };
+async function graSym6(s: StanGry, a: string, b: string, fa?: string, fb?: string) {
+  const ME = await import("../../src/engine/mecz"); const SZ = await import("../../src/engine/sezon");
+  const f1 = fa ?? SZ.formacjaAI(a, s, b), f2 = fb ?? SZ.formacjaAI(b, s, a);
+  return ME.zagrajMecz(s, { klubId: a, sklad: ME.autoSklad(s, a, f1), formacja: f1, nastawienie: "zrownowazone" }, { klubId: b, sklad: ME.autoSklad(s, b, f2), formacja: f2, nastawienie: "zrownowazone" }, true);
+}
+
+async function sekcja180Formacje() {
+  console.log("\n180. Sesja 6 / P30 — formacje 4-3-1-2, 4-2-2-2, 3-4-2-1, 3-2-4-1: sloty, role, silnik, AI, 4 kariery 1:1");
+  const ME = await import("../../src/engine/mecz"); const F = await import("../../src/engine/taktykaZespolu/formacje");
+  const { ROLE_POZYCJI } = await import("../../src/data/role"); const { KAT_POZ } = await import("../../src/data/pozycje");
+  const PR = await import("../../src/engine/generatorTaktyki/przydzial"); const TZ = await import("../../src/engine/karuzelaTrenerska/tozsamosc");
+  const GT = await import("../../src/engine/generatorTaktyki");
+  const nowe = ["4-3-1-2", "4-2-2-2", "3-4-2-1", "3-2-4-1"];
+  ok(nowe.every((f) => ME.FORMACJE_SLOTY[f]?.length === 11 && ME.FORMACJE_SLOTY[f].filter((p) => p === "BR").length === 1 && ME.FORMACJE[f] && Object.values(ME.FORMACJE[f]).reduce((a, b) => a + b, 0) === 11), "4 formacje w silniku: 11 slotów, jeden bramkarz, liczby linii zgodne ze slotami");
+  ok(nowe.every((f) => !Object.keys(ME.FORMACJE).includes(f)), "wpisy niewyliczalne — hasz formacji bazowej AI (formacjaBazowaAI) i kalibracja ligi bez przesunięcia");
+  ok(nowe.every((f) => F.FORMACJE_ZESPOLU[f].role.every((r, i) => ROLE_POZYCJI[KAT_POZ[F.FORMACJE_ZESPOLU[f].sloty[i]]].some((d) => d.kod === r && !PR.rolaSprzecznaZeSlotem(d, F.FORMACJE_ZESPOLU[f].sloty[i])))), "domyślna rola na każdym slocie istnieje w katalogu ról i nie jest sprzeczna z miejscem");
+  ok(nowe.every((f) => F.formacjeGry(Object.keys(ME.FORMACJE)).includes(f)) && /formacjeGry\(Object\.keys\(FORMACJE\)\)/.test(czytaj("src/ui/TaktykaPanel.tsx")) && /formacjeGry\(Object\.keys\(FORMACJE\)\)/.test(czytaj("src/ui/MeczNaZywo.tsx")), "gracz wybiera je w Taktyce i w meczu na żywo");
+  ok(nowe.every((f) => GT.formacjeAsystenta().includes(f)) && new Set(GT.formacjeAsystenta()).size === GT.formacjeAsystenta().length, "asystent AUTO rozważa je w rankingu formacji (bez duplikatów z wariantami)");
+  const m = klonS6(swiatMenedzera()), z = klonS6(swiatZawodnika());
+  const ul = (s: StanGry) => Object.keys(s.kluby).map((k) => TZ.tozsamoscTrenera(s, k).ulubiona);
+  const uM = ul(m), uZ = ul(z);
+  ok(uM.filter((f) => nowe.includes(f)).length > 0, `trenerzy AI grają nowymi formacjami (ulubiona: ${uM.filter((f) => nowe.includes(f)).length} z ${uM.length} klubów)`);
+  ok(JSON.stringify(uM) === JSON.stringify(uZ), "ta sama tożsamość taktyczna trenerów w świecie menedżera i zawodnika");
+  // każda nowa formacja: wybór XI asystentem (role optymalne, bez sprzecznych) i oba silniki
+  let zle = 0, gole = 0;
+  for (const f of nowe) {
+    const s = klonS6(m);
+    const [a, b] = paraAI6(s, 2);
+    const p = GT.planAsystenta(s, { formacja: f, rywalId: a, uSiebie: true });
+    if (p.formacja !== f || p.xi.length !== 11) zle++;
+    for (const x of p.xi) if (!x.rola || !Object.values(ROLE_POZYCJI).flat().some((r) => r.kod === x.rola)) zle++; // rola z katalogu (zawodnik gra rolą swojej linii)
+    ustawZiarno(180); const w1 = await graSym6(s, a, b, f, "4-4-2"); ustawZiarno(180); const w2 = await graSym6(klonS6(m), a, b, f, "4-4-2");
+    gole += w1.gd + w1.gg; if (r6([w1.gd, w1.gg]) !== r6([w2.gd, w2.gg])) zle++;
+    const ml = rozpocznijMeczNaZywo(s, a, b, { tlo: true, dom: { sklad: (await import("../../src/engine/mecz")).autoSklad(s, a, f), formacja: f, nastawienie: "zrownowazone" } });
+    dograjDoKonca(s, ml); if (!ml.koniec || ml.dom.formacja !== f && !ml.tz) zle++;
+  }
+  ok(zle === 0, `plan asystenta w każdej nowej formacji (11 miejsc, każdy z rolą z katalogu), mecz symulowany deterministyczny (ziarno → ten sam wynik), mecz na żywo do końca (${gole} goli w 4 symulacjach)`);
+  wspolneTZ6("P30");
+}
+
+async function sekcja181Instrukcje() {
+  console.log("\n181. Sesja 6 / P31 — nowe instrukcje indywidualne z efektem w obu silnikach; AI tymi samymi regułami; 4 kariery 1:1");
+  const T = await import("../../src/engine/taktyka"); const I = await import("../../src/engine/taktykaZespolu/instrukcje");
+  const P = await import("../../src/engine/taktykaZespolu/plan"); const H = await import("../../src/engine/taktykaZespolu/hakiMeczu");
+  const ME = await import("../../src/engine/mecz");
+  const kody = ["kryjCzlowieka", "pressWyzwalacz", "doNogi", "zaPlecy", "trzymajSzerokosc", "wracaj", "wykonujAuty"];
+  ok(kody.every((k) => T.INSTRUKCJE_ZAW.some((d) => d.kod === k)) && T.INSTRUKCJE_ZAW.length >= 16, `katalog instrukcji: ${T.INSTRUKCJE_ZAW.length} (było 9) — krycie wskazanego rywala, pressing na sygnał, do nogi, za plecy, szerokość, powrót, auty`);
+  const m = klonS6(swiatMenedzera());
+  const [a, b] = paraAI6(m, 1);
+  const xa = ME.autoSklad(m, a, "4-4-2").map((id) => m.zawodnicy[id]), xb = ME.autoSklad(m, b, "4-4-2").map((id) => m.zawodnicy[id]);
+  const nap = xa.find((z) => z.poz === "NAP")!, obr = xa.find((z) => z.poz === "OBR")!, gw = xb.filter((z) => z.poz === "NAP").sort((x, y) => I.groznosc(y) - I.groznosc(x))[0];
+  const e0 = I.efektInstrukcji(xa, xb, {}, {}, 1, false);
+  const eK = I.efektInstrukcji(xa, xb, { [obr.id]: ["kryjCzlowieka"] }, { [obr.id]: gw.id }, 1, false);
+  const eKbez = I.efektInstrukcji(xa, xb.filter((z) => z.id !== gw.id), { [obr.id]: ["kryjCzlowieka"] }, { [obr.id]: gw.id }, 1, false);
+  ok(e0.atak === 1 && e0.przeciek === 1 && eK.przeciek < 1 && (eK.waga[gw.id] ?? 1) < 1 && eK.kartki > 1 && eKbez.przeciek === 1, "krycie indywidualne: mniej goli rywala i mniej strzałów celu, więcej kartek; cel poza boiskiem — brak efektu");
+  const eZ = I.efektInstrukcji(xa, xb, { [nap.id]: ["zaPlecy"] }, {}, 1, false), eP = I.efektInstrukcji(xa, xb, { [nap.id]: ["pressWyzwalacz"] }, {}, 1, false), eW = I.efektInstrukcji(xa, xb, { [nap.id]: ["wracaj"] }, {}, 1, false);
+  ok(eZ.atak !== 1 && eP.zmeczenie > 1 && eW.przeciek !== 1 && eW.atak < 1, "za plecy / pressing na sygnał / powrót: zmieniają atak, obronę i zmęczenie (wg umiejętności zawodnika)");
+  // AI: plan tymi samymi regułami (dobierzInstrukcje) — instrukcje na szczeblach z narzędziami, brak przy licencji C
+  let zIns = 0, bezNarz = 0, n = 0;
+  for (const l of m.ligi) { const [x, y] = paraAI6(m, l.poziom); if (!x || !y) continue; n++;
+    const p = P.planZespolu(m, x, ME.autoSklad(m, x, "4-4-2").map((id) => m.zawodnicy[id]), ME.autoSklad(m, y, "4-4-2").map((id) => m.zawodnicy[id]));
+    if (Object.keys(p.instr).length) zIns++; if (P.narzedziaKlubu(m, x) < 2 && Object.keys(p.instr).length) bezNarz++; }
+  ok(zIns > 0 && bezNarz === 0, `kluby AI dostają instrukcje tymi samymi regułami co asystent (${zIns}/${n} lig), trener bez narzędzi (licencja C) — żadnych`);
+  // klub gracza: instrukcja → efekt w planie meczu (oba silniki: te same haki)
+  const s = klonS6(m); s.trenerLicencja = "PRO";
+  const moi = ME.autoSklad(s, s.mojKlub, "4-4-2"); s.taktyka.sklad = moi; const nm = moi.map((id) => s.zawodnicy[id]).find((z) => z.poz === "NAP")!;
+  s.taktyka.instrukcjeZaw = { [nm.id]: ["zaPlecy", "pressWyzwalacz"] };
+  const tm = H.taktykaMeczu(s, s.mojKlub, a, moi, ME.autoSklad(s, a, "4-4-2"));
+  ok(JSON.stringify(tm.pD.instr[nm.id]) === JSON.stringify(["zaPlecy", "pressWyzwalacz"]) && (tm.eD.atak !== 1 || tm.eD.zmeczenie !== 1), "instrukcja gracza trafia do planu meczu i zmienia efekt");
+  const mz = czytaj("src/engine/mecz.ts"), ml = czytaj("src/engine/meczNaZywo.ts");
+  ok(/mnoznikiGoli\(tzM\)\[0\]/.test(mz) && /wagaKrycia\(tzM/.test(mz) && /efZ\(d\.klubId\)\.kartki/.test(mz) && /efZ\(d\.klubId\)\.zmeczenie/.test(mz), "mecz symulowany (kariera menedżera i zawodnika): gole, strzelcy, kartki i zmęczenie z planu");
+  ok(/mnoznikiLive\(s, m\)/.test(ml) && /kartkiLive\(s, m/.test(ml) && /zmeczenieLive\(s, m/.test(ml), "mecz na żywo (grany w obu karierach i tła): te same efekty");
+  // ten sam świat → ten sam plan klubu AI w świecie menedżera i zawodnika; determinizm
+  const z = klonS6(swiatZawodnika());
+  const pl = (st: StanGry) => r6(P.planZespolu(st, a, ME.autoSklad(st, a, "4-4-2").map((id) => st.zawodnicy[id]), ME.autoSklad(st, b, "4-4-2").map((id) => st.zawodnicy[id])));
+  ok(pl(m) === pl(z) && pl(m) === pl(klonS6(m)), "ten sam plan klubu w świecie menedżera i zawodnika, za każdym razem");
+  wspolneTZ6("P31");
+}
+
+async function sekcja182Sfg() {
+  console.log("\n182. Sesja 6 / P32 — edytor stałych fragmentów (rożne, wolne z Przepisem 13, karne, auty); AI tym samym planem; 4 kariery 1:1");
+  const S = await import("../../src/engine/taktykaZespolu/sfg"); const IF = await import("../../src/engine/przepisyIfab/odleglosci");
+  const ME = await import("../../src/engine/mecz"); const P = await import("../../src/engine/taktykaZespolu/plan");
+  ok(IF.MUR_PROG_ZAWODNIKOW === 3 && IF.MUR_ODSTEP_ATAKUJACYCH_M === 1 && IF.RZUT_WOLNY_ODLEGLOSC_M === 9.15, "liczby Przepisu 13 w jednym module przepisyIfab (odleglosci.ts)");
+  const kodSfg = czytaj("src/engine/taktykaZespolu/sfg.ts") + czytaj("src/ui/taktyka/EdytorSfg.tsx");
+  ok(/przepisyIfab\/odleglosci/.test(czytaj("src/engine/taktykaZespolu/sfg.ts")) && /przepisyIfab\/odleglosci/.test(czytaj("src/ui/taktyka/EdytorSfg.tsx")) && !/9[.,]15|\b1 m\b/.test(kodSfg.replace(/\/\/[^\n]*/g, "").replace(/\$\{MUR_ODSTEP_ATAKUJACYCH_M\} m/g, "")), "edytor i silnik importują liczby IFAB (bez przepisywania)");
+  const m = klonS6(swiatMenedzera());
+  const s = klonS6(m); s.taktyka.sklad = ME.autoSklad(s, s.mojKlub, "4-4-2");
+  const xi = s.taktyka.sklad.map((id) => s.zawodnicy[id]);
+  const p0 = S.planSfgGracza(s, xi, []);
+  const nowy = [...p0.karne].reverse().filter((id) => s.zawodnicy[id].poz !== "BR");
+  const p = S.ustawPlanSfg(s, (x) => { x.wolne.mur = 2; x.rozne.blok = true; x.rozne.obrona = "strefowe"; x.karne = nowy; x.auty = { wykonawca: xi.find((z) => z.poz === "OBR")!.id, dlugie: true }; });
+  ok(s.wykonawcy?.karne === nowy[0] && s.taktyka.sfg?.mur === "maly" && s.taktyka.sfg?.obronaRoznych === "strefowe" && s.wykonawcy?.wrzut === p.auty.wykonawca && !S.kontrolaPlanuSfg(p, xi).length, "zapis edytora: kolejka karnych, mur, obrona rożnych i auty — zsynchronizowane z polami silnika i wykonawcami");
+  const atak = S.planSfgAuto(m, xi, [], 1), obr3 = { ...atak, wolne: { ...atak.wolne, mur: 3 } }, obr2 = { ...atak, wolne: { ...atak.wolne, mur: 2 } };
+  const z3 = S.efektSfg({ ...atak, wolne: { ...atak.wolne, zaslona: true } }, obr3, 1).wolny, z2 = S.efektSfg({ ...atak, wolne: { ...atak.wolne, zaslona: true } }, obr2, 1).wolny;
+  ok(z3 < z2 && z3 > 1, `Przepis 13: zasłona przy murze z 3+ zawodników (odstęp 1 m) działa słabiej niż przy murze 2-osobowym (${z3.toFixed(3)} < ${z2.toFixed(3)})`);
+  ok(S.efektSfg({ ...atak, rozne: { ...atak.rozne, blok: true, krotko: false } }, { ...atak, rozne: { ...atak.rozne, obrona: "indywidualne" } }, 1).rozny > S.efektSfg({ ...atak, rozne: { ...atak.rozne, blok: true, krotko: false } }, { ...atak, rozne: { ...atak.rozne, obrona: "strefowe" } }, 1).rozny, "blok przy rożnym skuteczniejszy na krycie indywidualne niż na strefę");
+  // seria karnych: kolejka z planu w meczu na żywo (obie drużyny tą samą funkcją)
+  ok(/kolejkaSerii\(s, m\.dom\.klubId/.test(czytaj("src/engine/meczNaZywo.ts")) && /sfgSilnika\(tzM\.pD\)/.test(czytaj("src/engine/mecz.ts")), "plan SFG w obu silnikach (seria karnych w meczu na żywo, udziały goli w symulacji) — dla obu drużyn");
+  const H = await import("../../src/engine/taktykaZespolu/hakiMeczu");
+  const [a, b] = paraAI6(m, 1);
+  const kol = H.kolejkaSerii(s, s.mojKlub, s.taktyka.sklad, ME.autoSklad(s, a, "4-4-2"));
+  ok(kol[0] === nowy[0] && kol.length === 11, "seria po dogrywce: pierwszy strzela wskazany w edytorze, potem kolejka planu");
+  const pA = P.planZespolu(m, a, ME.autoSklad(m, a, "4-4-2").map((id) => m.zawodnicy[id]), ME.autoSklad(m, b, "4-4-2").map((id) => m.zawodnicy[id]));
+  ok(pA.sfg.karne.length >= 10 && m.zawodnicy[pA.sfg.karne[0]].poz !== "BR" && pA.sfg.wolne.mur >= 3 && !!pA.sfg.rozne.obrona, "trener AI: pełny plan SFG tymi samymi regułami co asystent (kolejka karnych, mur, obrona rożnych)");
+  const z = klonS6(swiatZawodnika());
+  const sf = (st: StanGry) => r6(P.planZespolu(st, a, ME.autoSklad(st, a, "4-4-2").map((id) => st.zawodnicy[id]), ME.autoSklad(st, b, "4-4-2").map((id) => st.zawodnicy[id])).sfg);
+  ok(sf(m) === sf(z), "ten sam plan SFG klubu w świecie menedżera i zawodnika");
+  wspolneTZ6("P32");
+}
+
+async function sekcja183Kontra() {
+  console.log("\n183. Sesja 6 / P37 — kontrtaktyka: AI odpowiada na zmianę ustawienia po kilku minutach wg bystrości; 4 kariery 1:1");
+  const K6 = await import("../../src/engine/taktykaZespolu/kontrTaktyka"); const ME = await import("../../src/engine/mecz");
+  const m = klonS6(swiatMenedzera());
+  // bystrość: poziom trudności (przeciw graczowi) skraca reakcję
+  let lat = 0, leg = 0, n = 0;
+  for (const k of Object.keys(m.kluby).slice(0, 200)) {
+    const s1 = { ...m, trudnosc: "latwy" } as StanGry, s2 = { ...m, trudnosc: "legendarny" } as StanGry;
+    const o1 = K6.opoznienieReakcji(s1, k, true, `k|${k}`), o2 = K6.opoznienieReakcji(s2, k, true, `k|${k}`);
+    if (o2 == null) continue; n++; lat += o1 ?? 16; leg += o2;
+  }
+  ok(n > 20 && leg / n < lat / n, `wyższy poziom trudności = bystrzejszy trener rywala: średnio ${(lat / n).toFixed(1)} → ${(leg / n).toFixed(1)} min (${n} trenerów)`);
+  const [a, b] = paraAI6(m, 1);
+  let wybor = 0, lepsza = 0;
+  for (const f of ["3-4-3", "4-3-3", "5-3-2", "3-2-4-1", "4-2-2-2"]) { const odp = K6.kontraNaUstawienie(m, b, f, "4-4-2", 0, false, `t|${f}`); if (odp) { wybor++; if (K6.przewagaKsztaltu(odp, f).razem > K6.przewagaKsztaltu("4-4-2", f).razem) lepsza++; } }
+  ok(wybor > 0 && lepsza === wybor, `odpowiedź dobrana pod KSZTAŁT rywala, nie wynik (${lepsza}/${wybor} odpowiedzi z większą przewagą kształtu)`);
+  // mecz na żywo AI–AI (tło) i mecz z klubem gracza: zmiana ustawienia → reakcja rywala po opóźnieniu, deterministycznie
+  const gra = (st: StanGry, dom: string, gosc: string) => { ustawZiarno(183); const ml = rozpocznijMeczNaZywo(st, dom, gosc, { tlo: true }); for (let i = 0; i < 25; i++) krokMinuty(st, ml); ml.dom.formacja = ml.dom.formacja === "3-4-3" ? "4-3-3" : "3-4-3"; for (let i = 0; i < 20; i++) krokMinuty(st, ml); return ml; };
+  const m1 = gra(klonS6(m), a, b), m2 = gra(klonS6(m), a, b);
+  ok(!!m1.tz && r6(m1.tz) === r6(m2.tz), `mecz na żywo: reakcja trenera AI zapisana i deterministyczna (${m1.tz?.reakcje.map((r) => `${r.min}' ${r.formacja}`).join(", ") || "uparty — bez reakcji"})`);
+  ok(/kontrTaktykaLive\(s, m, \(k\) => !decydujeGracz/.test(czytaj("src/engine/meczNaZywo.ts")) && /kontraSym\(s, rywalId, plan\.formacja/.test(czytaj("src/engine/mecz.ts")), "obie kariery: mecz grany (zmiana gracza albo trenera AI klubu zawodnika — decydujeGracz) i symulowany (plan na wynik 61') tą samą funkcją");
+  ok(!/\(o\.formacja \|\| o\.nastawienie\) && Math\.random/.test(czytaj("src/engine/meczNaZywo.ts")), "dawna losowa reakcja na formację zastąpiona kontrtaktyką (nastawienie — bez zmian)");
+  const z = klonS6(swiatZawodnika());
+  ok(r6(K6.kontraNaUstawienie(m, b, "3-4-3", "4-4-2", 0, false, "x")) === r6(K6.kontraNaUstawienie(z, b, "3-4-3", "4-4-2", 0, false, "x")) && r6(K6.opoznienieReakcji(m, b, false, "x")) === r6(K6.opoznienieReakcji(z, b, false, "x")), "ta sama odpowiedź i minuta w świecie menedżera i zawodnika");
+  wspolneTZ6("P37"); void ME;
+}
+
+async function sekcja184Zgranie() {
+  console.log("\n184. Sesja 6 / P38 — zgranie formacji i instrukcji: rośnie z meczami i treningiem, spada po zmianie; każdy klub; 4 kariery 1:1");
+  const Z = await import("../../src/engine/taktykaZespolu/znajomosc"); const ME = await import("../../src/engine/mecz");
+  const s = klonS6(swiatMenedzera());
+  const [a, b] = paraAI6(s, 1);
+  ustawZiarno(184); await graSym6(s, a, b);
+  const p1 = s.kluby[a].zgranieInstrukcji?.poziom ?? -1; await graSym6(s, a, b); const p2 = s.kluby[a].zgranieInstrukcji?.poziom ?? -1;
+  ok(p1 > 0 && p2 > p1 && !!s.kluby[b].zgranieInstrukcji, `mecz symulowany: zgranie instrukcji klubów AI rośnie (${p1} → ${p2})`);
+  const ml = rozpocznijMeczNaZywo(s, a, b, { tlo: true }); dograjDoKonca(s, ml);
+  const M2 = await import("../../src/engine/mecz"); s.meczLive = ml; M2.meczZeScenariusza(s, ml); s.meczLive = undefined;
+  ok((s.kluby[a].zgranieInstrukcji?.poziom ?? 0) > p2 || p2 >= Z.ZGRANIE_MAX, "mecz na żywo (rozliczenie meczZeScenariusza): ta sama reguła");
+  const g = s.mojKlub; Z.zgranieInstrukcjiPoMeczu(s, g); Z.zgranieInstrukcjiPoMeczu(s, g); const przed = Z.zgranieInstrukcji(s, g);
+  s.taktyka.pressing = s.taktyka.pressing === "wysoki" ? "niski" : "wysoki";
+  const po = Z.zgranieInstrukcji(s, g);
+  ok(po < przed && Z.paskiZgrania(s, 50).zmiana, `zmiana instrukcji: zgranie spada (${Math.round(przed * 100)}% → ${Math.round(po * 100)}%), pasek pokazuje zmianę`);
+  ok(/zgranieInstrukcjiPoMeczu\(s, s\.mojKlub, frac/.test(czytaj("src/engine/trening.ts")) && /paskiZgrania\(s, zg\)/.test(czytaj("src/ui/TaktykaPanel.tsx")), "trening „Zgranie zespołu” podnosi zgranie instrukcji; Taktyka pokazuje paski formacji i instrukcji");
+  const P = await import("../../src/engine/taktykaZespolu/plan"); const I = await import("../../src/engine/taktykaZespolu/instrukcje");
+  const xa = ME.autoSklad(s, a, "4-4-2").map((id) => s.zawodnicy[id]), xb = ME.autoSklad(s, b, "4-4-2").map((id) => s.zawodnicy[id]);
+  const pl = P.planZespolu(s, a, xa, xb); const nap = xa.find((x) => x.poz === "NAP")!;
+  const eMax = P.efektPlanu({ ...pl, instr: { [nap.id]: ["zaPlecy"] }, zgranie: 1 }, pl, xa, xb), eMin = P.efektPlanu({ ...pl, instr: { [nap.id]: ["zaPlecy"] }, zgranie: 0 }, pl, xa, xb);
+  ok(Math.abs(eMax.atak - 1) > Math.abs(eMin.atak - 1) || eMax.atak === 1, "zgrana drużyna wykonuje instrukcje pełniej (efekt rośnie ze zgraniem)"); void I;
+  const z = klonS6(swiatZawodnika()), m = klonS6(swiatMenedzera());
+  ok(Z.kluczAI(m, a) === Z.kluczAI(z, a) && Z.zgranieInstrukcji(m, a) === Z.zgranieInstrukcji(z, a), "ten sam klucz systemu i zgranie klubu w świecie menedżera i zawodnika");
+  wspolneTZ6("P38");
+}
+
+async function sekcja185Odprawa() {
+  console.log("\n185. Sesja 6 / P39 — odprawa przedmeczowa z danymi (mocne/słabe, wykonawcy SFG, 5 meczów, przewidywana XI); 4 kariery 1:1");
+  const O = await import("../../src/engine/taktykaZespolu/odprawa"); const R = await import("../../src/engine/generatorTaktyki/rywal");
+  const SZ = await import("../../src/engine/sezon");
+  const s = klonS6(swiatMenedzera());
+  const r = R.najblizszyRywal(s);
+  ok(!!r, "najbliższy rywal z terminarza");
+  if (!r) return;
+  // ostatnie mecze: dopisane wyniki ligi (najnowszy pierwszy)
+  const liga = s.ligi.find((l) => l.kluby.includes(r.klubId))!;
+  const inny = liga.kluby.filter((k) => k !== r.klubId);
+  liga.wyniki = [0, 1, 2, 3, 4, 5].map((i) => [{ dom: i % 2 ? r.klubId : inny[i], gosc: i % 2 ? inny[i] : r.klubId, gd: i, gg: 1 } as never]);
+  const o1 = O.odprawaPrzedmeczowa(s)!;
+  ok(o1.ostatnie.length === 5 && o1.ostatnie[0].przeciwnik === s.kluby[inny[5]].nazwa, `5 ostatnich meczów (najnowszy: ${o1.ostatnie[0].wynik} ${o1.ostatnie[0].gole.join(":")} z ${o1.ostatnie[0].przeciwnik})`);
+  ok(o1.formacja === SZ.formacjaAI(r.klubId, s, s.mojKlub), "przewidywana formacja = ta, którą rywal zagra w silniku (formacjaAI)");
+  ok(!o1.raport && !o1.xi.length && o1.wykonawcy.length === 1 && o1.mocne.length + o1.slabe.length > 0, "bez raportu skauta: formacja, forma, wykonawca karnych, mocne i słabe strony");
+  s.raportRywala = { klubId: r.klubId, sezon: s.sezon, kolejka: s.kolejka, tekst: [] };
+  const o2 = O.odprawaPrzedmeczowa(s)!;
+  ok(o2.raport && o2.xi.length === 11 && o2.wykonawcy.length >= 3 && !!o2.gwiazda, `z raportem (bonusRaportuRywala): pełna XI, ${o2.wykonawcy.length} wykonawców SFG, gwiazda (${o2.gwiazda?.nazwisko})`);
+  ok(/<OdprawaRywala s=\{s\} \/>/.test(czytaj("src/ui/TaktykaPanel.tsx")) && /<OdprawaRywala s=\{s\} \/>/.test(czytaj("src/ui/zawodnik/KarieraZawodnika.tsx")), "ten sam komponent odprawy w Taktyce menedżera i na pulpicie kariery zawodnika (odprawa trenera)");
+  const z = klonS6(swiatZawodnika()); z.mojKlub = s.mojKlub; z.taktyka = JSON.parse(JSON.stringify(swiatMenedzera().taktyka));
+  const m = klonS6(swiatMenedzera());
+  ok(r6(O.odprawaPrzedmeczowa(m)) === r6(O.odprawaPrzedmeczowa(z)), "ta sama odprawa w świecie menedżera i zawodnika (ten sam klub)");
+  wspolneTZ6("P39");
+}
+
+async function sekcja186Kapitan() {
+  console.log("\n186. Sesja 6 / P42 — kapitan i lider: reakcja po straconym golu (pewność, atak, kartki) i skłonność do kartek; każdy klub; 4 kariery 1:1");
+  const KP = await import("../../src/engine/taktykaZespolu/kapitan"); const H = await import("../../src/engine/taktykaZespolu/hakiMeczu");
+  const ME = await import("../../src/engine/mecz");
+  const s = klonS6(swiatMenedzera()); const [a, b] = paraAI6(s, 1);
+  const xi = ME.autoSklad(s, a, "4-4-2");
+  const o = KP.odpornosc(s, a, xi);
+  ok(!!o.kapitan && xi.includes(o.kapitan) && o.r >= -1 && o.r <= 1, `opaska z hierarchii klubu (engine/kapitanowie), odporność r = ${o.r.toFixed(2)}`);
+  const bez = klonS6(s), z2 = klonS6(s); bez.zawodnicy[o.kapitan!].cechy = (bez.zawodnicy[o.kapitan!].cechy ?? []).filter((c) => c !== "lider"); z2.zawodnicy[o.kapitan!].cechy = [...(bez.zawodnicy[o.kapitan!].cechy ?? []), "lider"];
+  ok(KP.odpornosc(z2, a, xi).r > KP.odpornosc(bez, a, xi).r, "kapitan-lider podnosi odporność drużyny");
+  ok(KP.atakPoStracie(0.8) > 1 && KP.atakPoStracie(-0.8) < 1 && KP.kartkiPoStracie(-0.8) > 1 && KP.kartkiPoStracie(0.8) < 1, "po straconym golu: z liderem drużyna odpowiada i trzyma nerwy, bez lidera siada i fauluje");
+  // mecz na żywo: po golu stan reakcji drużyny, która straciła
+  ustawZiarno(186); const ml = rozpocznijMeczNaZywo(s, a, b, { tlo: true }); let i = 0; while (!ml.gole.length && i++ < 95) krokMinuty(s, ml);
+  const gol = ml.gole[0]; const strac = gol ? (gol.klubId === a ? "gosc" : "dom") : null;
+  ok(!!gol && !!ml.tz?.poStracie[strac!], `mecz na żywo: po golu (${gol?.min}') drużyna, która straciła, ma okno reakcji do ${ml.tz?.poStracie[strac!]?.do}'`);
+  const mz = czytaj("src/engine/mecz.ts");
+  ok(/reakcjaPoStracieSym\(s, dom\.klubId, pD\.linia, gg1\)/.test(mz) && /kartkiOdKapitana\(s, d\.klubId, d\.sklad, z\.id\)/.test(mz) && !/s\.kapitan !== z\.id \? 0\.92/.test(mz), "mecz symulowany: reakcja 61–90' po straconych golach; kapitan tonuje kartki w KAŻDYM klubie (zamiast premii tylko dla gracza)");
+  ok(H.kartkiOdKapitana(s, a, xi, o.kapitan!) === 1 && H.kartkiOdKapitana(s, a, xi, xi.find((x) => x !== o.kapitan)!) === KP.kartkiKapitana(o.rk), "mnożnik kartek: sam kapitan bez mnożnika, reszta wg jego opanowania");
+  const z = klonS6(swiatZawodnika());
+  ok(r6(KP.odpornosc(s, a, xi)) === r6(KP.odpornosc(z, a, xi)), "ta sama odporność w świecie menedżera i zawodnika");
+  wspolneTZ6("P42");
+}
+
+async function sekcja187AutoAZ() {
+  console.log("\n187. Sesja 6 / #76 — asystent AUTO A–Z (formacja, role, instrukcje, SFG, wykonawcy, kapitan) w każdym trybie; trener AI w karierze zawodnika");
+  const GT = await import("../../src/engine/generatorTaktyki"); const AU = await import("../../src/engine/taktykaZespolu/auto");
+  const T = await import("../../src/engine/taktyka");
+  const defDla = (k: string) => T.INSTRUKCJE_ZAW.find((d) => d.kod === k)?.dla;
+  const wyniki: string[] = [];
+  for (const tr of GT.TRYBY_LISTA) {
+    const s = klonS6(swiatMenedzera()); s.trenerLicencja = "PRO";
+    const p = GT.zastosujTryb(s, tr, true);
+    const b = p ? AU.kontrolaAutoZespolu(s, s.taktyka.sklad, defDla) : ["brak planu"];
+    const ileIns = Object.values(s.taktyka.instrukcjeZaw ?? {}).flat().length;
+    wyniki.push(`${tr}: ${p?.formacja ?? "—"}, ${ileIns} instr., karne ${s.zawodnicy[s.taktyka.zespol?.sfg?.karne[0] ?? ""]?.nazwisko ?? "—"}${b.length ? ` ✗ ${b.join("; ")}` : ""}`);
+    ok(!!p && !b.length && !!s.taktyka.zespol?.sfg && !!s.kapitan && Object.keys(s.taktyka.role ?? {}).length >= 10 && !!s.wykonawcy?.karne, `tryb ${tr}: drużyna A–Z poprawna — ${wyniki[wyniki.length - 1]}`);
+  }
+  // kariera zawodnika: trener AI ustawia drużynę tą samą drogą (ustawDruzyneAZ → zastosujPlan → zastosujAutoZespolu)
+  const z = klonS6(swiatZawodnika()); z.trenerLicencja = "PRO";
+  const m = klonS6(swiatMenedzera()); m.trenerLicencja = "PRO"; z.mojKlub = m.mojKlub; z.taktyka = JSON.parse(JSON.stringify(m.taktyka));
+  GT.ustawDruzyneAZ(m, { zastosuj: true, tryb: "menedzer" }); GT.ustawDruzyneAZ(z, { zastosuj: true, tryb: "zawodnik" });
+  ok(r6(m.taktyka.zespol) === r6(z.taktyka.zespol) && r6(m.taktyka.instrukcjeZaw) === r6(z.taktyka.instrukcjeZaw), "ten sam świat → ta sama drużyna AUTO (instrukcje, krycie, SFG) w karierze menedżera i u trenera AI w karierze zawodnika");
+  ok(/zastosujAutoZespolu\(s, p\.xi/.test(czytaj("src/engine/generatorTaktyki/index.ts")), "AUTO A–Z: zastosujPlan woła część sesji 6 (każdy tryb, obie kariery)");
+  wspolneTZ6("#76");
+}
+
 async function main() {
   const chce = (n: number) => !TYLKO || TYLKO.has(n);
   const sekcje: [number, () => void | Promise<void>][] = [[1, sekcjaSwiat], [2, sekcjaRejestry], [3, sekcjaImporty], [4, sekcjaDuplikaty], [5, sekcjaParytetDoc], [6, sekcjaKreatory], [7, sekcjaSwiatZawodnika], [8, sekcjaKreatorKlubu], [9, sekcjaKontrakty], [10, sekcjaMeczZawodnika], [11, sekcjaRozglos], [12, sekcjaKoniecKariery], [13, sekcjaPilkaZimowa], [14, sekcjaKreatory112],
@@ -3308,6 +3559,7 @@ async function main() {
   // (ui/zapis.ts: wczytajDaneGry). Bez tego sekcje bez symuluj() (18, 19 …) grały bez danych, a po sekcji 17 (symuluj je wczytuje)
   // — z danymi: wynik sekcji zależał od tego, co wcześniej działo się w procesie (--tylko 18 ≠ --tylko 17,18).
   await wczytajDaneGry();
+  sekcje.push([180, sekcja180Formacje], [181, sekcja181Instrukcje], [182, sekcja182Sfg], [183, sekcja183Kontra], [184, sekcja184Zgranie], [185, sekcja185Odprawa], [186, sekcja186Kapitan], [187, sekcja187AutoAZ]); // sesja 6 — taktyka
   for (const [n, f] of sekcje) if (chce(n)) await f();
   if (bledy.length) { console.log(`\nBŁĘDY (${bledy.length}):\n  ${bledy.join("\n  ")}`); process.exit(1); }
   console.log("\nOK — parytet trybów: jeden silnik");

@@ -32,14 +32,14 @@ export interface TozsamoscTrenera {
   opisMlodziezy: string;
 }
 
-// Ustawienia typowe dla stylu (wagi). Tylko standardowe klucze FORMACJE (silnik, sloty, zgranie).
+// Ustawienia typowe dla stylu (wagi). Klucze FORMACJE silnika (sloty, zgranie) — także formacje sesji 6 (taktykaZespolu, P30).
 const FORMACJE_STYLU: Record<StylTrenera, [string, number][]> = {
-  posiadanie: [["4-3-3", 3], ["4-2-3-1", 3], ["4-1-4-1", 1.5], ["3-4-3", 1], ["4-4-2 diament", 0.8]],
-  kontra: [["4-4-1-1", 2], ["4-5-1", 2], ["5-3-2", 1.5], ["4-2-3-1", 1.2], ["5-4-1", 0.8]],
+  posiadanie: [["4-3-3", 3], ["4-2-3-1", 3], ["4-1-4-1", 1.5], ["3-4-3", 1], ["4-4-2 diament", 0.8], ["3-2-4-1", 0.8], ["3-4-2-1", 0.5]],
+  kontra: [["4-4-1-1", 2], ["4-5-1", 2], ["5-3-2", 1.5], ["4-2-3-1", 1.2], ["5-4-1", 0.8], ["4-2-2-2", 0.4]],
   dlugie: [["4-4-2", 4], ["4-4-1-1", 1.5], ["5-3-2", 1], ["3-5-2", 0.6]],
   skrzydla: [["4-4-2", 2.5], ["4-3-3", 2], ["4-2-3-1", 2], ["3-4-3", 0.8], ["5-2-3", 0.5]],
-  pressing: [["4-3-3", 2.5], ["4-2-3-1", 2], ["3-4-3", 1], ["4-4-2 diament", 1], ["3-5-2", 1], ["3-4-1-2", 0.6]],
-  bezposredni: [["4-4-2", 2.5], ["3-5-2", 2], ["4-4-2 diament", 1], ["3-4-1-2", 0.8], ["4-3-2-1", 0.6]],
+  pressing: [["4-3-3", 2.5], ["4-2-3-1", 2], ["3-4-3", 1], ["4-4-2 diament", 1], ["3-5-2", 1], ["3-4-1-2", 0.6], ["4-2-2-2", 1]],
+  bezposredni: [["4-4-2", 2.5], ["3-5-2", 2], ["4-4-2 diament", 1], ["3-4-1-2", 0.8], ["4-3-2-1", 0.6], ["4-3-1-2", 0.8]],
 };
 const KRYZYS: [string, number][] = [["5-3-2", 2], ["4-5-1", 2], ["5-4-1", 1.5], ["4-1-4-1", 1.5], ["4-4-1-1", 1]];
 
