@@ -3049,6 +3049,15 @@ async function sekcja75TabeleKryteria() {
   sz.uczestnicy.A.wsp = 10;
   ok(UE.tabelaLP(sz, "LM")[0].k === "B", "pełna równość — kolejność alfabetyczna nazw (UEFA), nie klucza danych");
   ok(/m\.e === "LP"\) \{ w\.zolte/.test(czytaj("src/engine/generatorPucharowEuropejskich/symulacja.ts")), "kartki losowane we wszystkich meczach fazy ligowej (nie tylko polskich klubów) — po wyniku, wynik meczu bez zmian");
+  // zwykła nazwa szczebla (cele zarządu, kronika, historia klubu) dla KAŻDEJ ligi 16 województw — także śląskich
+  // „I/II/III Liga Śląska” (= IV liga, V liga, klasa okręgowa), które dawniej wychodziły jako „I/II/III liga”
+  const NL = await import("../../src/engine/nazwaLigiTekst"); const { nazwaLigi } = await import("../../src/data/nazwyLigOficjalne");
+  const ocz = (n: string) => /ekstraklasa/i.test(n) ? "Ekstraklasa" : /^Betclic 1/.test(n) ? "I liga" : /^Betclic 2/.test(n) ? "II liga" : /^(Betclic 3|III liga)/.test(n) ? "III liga" : /^IV liga/.test(n) ? "IV liga" : /^V liga/.test(n) ? "V liga" : /^klasa okręgowa/i.test(n) ? "klasa okręgowa" : /^klasa a/i.test(n) ? "klasa A" : /^klasa b/i.test(n) ? "klasa B" : /^klasa c/i.test(n) ? "klasa C" : "?";
+  const ligiW = new Map<string, number>(); for (const sc of SCIEZKI) sc.ligi.forEach((l, i) => ligiW.set(l.nazwa, i + 1));
+  // oficjalna nazwa też (bez pomorskiej V ligi: w danych oficjalnych to „Klasa okręgowa” — rozbieżność danych, nazwa wewnętrzna rozstrzyga)
+  const zleN = [...ligiW].filter(([n, p]) => NL.zwyklaNazwaLigi(n, p) !== ocz(n) || (!/^V liga pomorska/.test(n) && NL.zwyklaNazwaLigi(nazwaLigi(n), p) !== ocz(n)));
+  ok(ligiW.size > 400 && !zleN.length, `zwykła nazwa szczebla — ${ligiW.size} lig 16 województw (nazwa wewnętrzna i oficjalna)${zleN.length ? ` — ZŁE: ${zleN.slice(0, 4).map(([n]) => `${n} → ${NL.zwyklaNazwaLigi(n)}`).join("; ")}` : ""}`);
+  ok(NL.zwyklaNazwaLigi("IV liga śląska") === "IV liga" && NL.zwyklaNazwaLigi("II Liga Śląska, gr. 1") === "V liga" && NL.zwyklaNazwaLigi("III Liga Śląska I (Bytom-Zabrze)") === "klasa okręgowa", "śląskie: I Liga Śląska = IV liga, II Liga Śląska = V liga, III Liga Śląska = klasa okręgowa");
 }
 
 async function main() {
