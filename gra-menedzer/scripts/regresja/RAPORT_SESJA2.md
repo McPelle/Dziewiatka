@@ -237,3 +237,11 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Parytet:** sekcja 128.
 * **Ryzyka:** forma zawodników klubu gracza po bardzo słabych meczach spada o 0,5 — lekko zmienia przebiegi; „błąd prowadzący do
   gola” z meczu na żywo nie jest osobnym wyzwalaczem (protokół `Wynik` go nie zapisuje — patrz README P46).
+
+## P55 — urazy zależne od mechanizmu
+
+* **Co:** `urazy.ts: losujUraz` — rodzaj urazu wg gry głową, odbioru, szybkości, zmęczenia i przeciążenia (P53); mechanizm
+  w `Uraz.mech` i w opisie powrotu. Murawa sztuczna — jak dotąd. Częstość urazów bez zmian.
+* **Źródła (KROK 0):** Ekstrand i in. 2011 (BJSM) — jakościowo; liczby normalizowane do średniej (50) i z `ocenaNaMecz`.
+* **Parytet:** sekcja 129.
+* **Luka:** pogoda w meczu nie wpływa na rodzaj urazu (odczyt pogody losuje, a pogoda meczu wymagałaby haka w `mecz.ts`).

@@ -35,3 +35,13 @@ KROK 0 — źródła: brak przepisu; MODEL GRY bez nowych liczb (próg = poziom 
 zapis w `z.tozsamosc.charakter`), `poprosOMentora` / `zostanMentorem` (kariera zawodnika — przez `ustawMentora`).
 DNA osoby to w grze wygląd i stały strumień tożsamości — mentoring go nie zmienia. UI: `ui/szatnia/BlokMentoringu.tsx`
 (panel szatni w obu karierach). Parytet 125.
+
+## P55 (2.1.20) — mechanizm urazu (`urazy.ts: losujUraz`)
+
+KROK 0 — źródła (jakościowe): UEFA Elite Club Injury Study — Ekstrand J., Hägglund M., Waldén M., „Injury incidence and injury
+patterns in professional football”, Br J Sports Med 2011;45:553–558 (urazy mięśniowe ok. 1/3, najczęściej mięśnie dwugłowe uda;
+więcej urazów pod koniec połów — zmęczenie). Liczby gry: waga typu × (0,5 + umiejętność/100) — przeciętna umiejętność (50) bez
+zmian; zmęczenie: kondycja < 75, +1,2%/pkt (ten sam próg i spadek co `mecz.ts: ocenaNaMecz`). Grupy: gra głową → wstrząśnienie;
+odbiór (wślizgi) → staw skokowy, więzadła, łąkotka; szybkość (sprinty) → mięśnie dwugłowe, naciągnięcia, Achilles; zmęczenie
+i przeciążenie (P53) → mięśnie i ścięgna. Mechanizm zapisany w `Uraz.mech`, widoczny w `opisPowrotu`. Częstość urazów — bez
+zmian (liczy mecz / trening). Luka: pogoda w meczu (wymaga haka w `mecz.ts`; w treningu działa już stan boiska). Parytet 129.
