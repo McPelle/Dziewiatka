@@ -414,6 +414,10 @@ Nowy wspólny moduł `engine/antydoping/` (czyste funkcje, bez losu i bez haków
 ## Tygodniowy raport sekcji „Hala i plaża” (2.1.19 — P148)
 Moduł `raportTygodnia.ts`. Dane wyłącznie z silnika: wpisy raportu dnia osoby z ostatnich 7 dni (punkt 31), drużyny osoby, miejsce w tabeli, mecze i gole w sezonie, najważniejsze wydarzenia (waga 3). W poniedziałek — wpis „Tydzień w hali i na plaży” w raporcie dnia osoby, która w tygodniu grała; zakładka Futsal — sekcja „Ten tydzień w hali i na plaży”. MODEL GRY: kategorie wpisów wg ikon.
 
+## Wpływ hali i plaży na wycenę i profil (2.1.19 — P149)
+Moduł `wycena.ts`. Wycena rynkowa należy do modułu transferów / finansów (poza obszarem sesji, bez zmian) — tu szacunek do odczytu: wartość bazowa z silnika (`wartosc`, swiat.ts) + premia z hali i plaży. Profil — statystyki osobno od piłki 11-osobowej (P130), przeniesienie umiejętności (H42), trofea, nagrody, kadra, prasa.
+- MODEL GRY: premia 1% za trofeum (miejsca 1–3), 1% za nagrodę indywidualną, 0,2% za mecz w reprezentacji futsalu / plaży, 0,1% za punkt rozpoznawalności — najwyżej 10%; przyrost umiejętności z hali i plaży jest już w OVR (nie liczony podwójnie). Podpięcie premii do wyceny transferowej — do decyzji właściciela modułu transferów (zgłoszone sesji głównej).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

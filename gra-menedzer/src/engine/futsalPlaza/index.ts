@@ -49,3 +49,4 @@ export { pogodaPlazy, POGODA_PLAZY, type PogodaPlazy } from "./nawierzchnia";
 export { graWOkresiePrzygotowawczym, wyborOboz, zakazOboz, okresPrzygotowawczy, OKRES_PRZYGOTOWAWCZY, obozDoUI } from "./oboz";
 export { kontrolaPoMeczu, KONTROLE_FP } from "./antydopingFP";
 export { raportTygodniaFP, raportTygodniaDnia } from "./raportTygodnia";
+export { wplywNaWycene, PREMIA_WYCENY } from "./wycena";

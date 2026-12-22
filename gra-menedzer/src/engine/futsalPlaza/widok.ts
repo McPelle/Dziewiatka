@@ -37,6 +37,7 @@ import { PRZEPISY_MECZU, imprezaMasowa } from "./przepisyMeczu";
 import { profilFP } from "./profil";
 import { obozDoUI } from "./oboz";
 import { raportTygodniaFP } from "./raportTygodnia";
+import { wplywNaWycene } from "./wycena";
 import { NAZWA_STREFY, piramidaDoUI, strefa } from "./piramida";
 import { rozgrywki, isoFP } from "./rozgrywki";
 
@@ -72,6 +73,7 @@ export function widokFP(s: StanGry, zid: string) {
     prasa: prasaDoUI(o), // H45
     oboz: obozDoUI(o), // P144
     tydzien: raportTygodniaFP(s, zid), // P148
+    wycena: wplywNaWycene(z, o), // P149
     profil: { futsal: profilFP(o, "futsal"), plaza: profilFP(o, "plaza") }, // P130
     urazy: (o as { urazyFP?: { d: number; typ: string; dni: number; dysc: Dyscyplina }[] } | undefined)?.urazyFP ?? [], uraz: z.uraz ? { typ: z.uraz.typ, doDnia: z.uraz.do } : undefined, // P132
     stroj: { wybrany: strojOsoby(o), opcje: STROJ_FP, kolory: KOLORY_FP }, // H49

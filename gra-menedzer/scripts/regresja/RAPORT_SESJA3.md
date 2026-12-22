@@ -431,3 +431,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** dziennik osoby AI jest krótki (12 wpisów) — raport osób AI może być niepełny (gracz: 60 wpisów).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P149 — wpływ hali i plaży na wycenę i profil
+- **Zrobione:** wycena.ts (premia, szacunek), sekcja w Historii; test w sekcji 100.
+- **Źródło:** wartość bazowa — silnik gry (swiat.ts wartosc).
+- **Model gry:** premie procentowe i limit.
+- **Ryzyka:** premia nie wpływa na prawdziwe oferty transferowe, dopóki właściciel modułu transferów jej nie podepnie.
+- **Zgodność z WSPOLNE_ZASADY:** OK — bez zmian w module transferów/finansów (tylko odczyt wartosc)
+- **Commit:** commit z kodem punktu w tytule

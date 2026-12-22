@@ -390,6 +390,13 @@ function Historia({ w, styl, s, zid, akcja }: { w: WidokFP; styl?: object; s: St
         {w.urazy.slice(0, 8).map((u, i) => <Text key={i} style={[st.maly, { marginTop: 2 }]}>• {u.dysc === "futsal" ? "Hala" : "Plaża"}: {u.typ} (ok. {u.dni} dni)</Text>)}
         <Text style={[st.maly, { marginTop: 4 }]}>Na plaży zgłoszenie do drużyny obejmuje ubezpieczenie NNW — bez niego i bez dokumentu nie zagrasz w turnieju.</Text>
       </Sekcja>
+      {w.wycena.skladniki.length ? (
+        <Sekcja tytul={`Hala i plaża a wycena · +${PL(w.wycena.premiaProc)}%`} ikona="💶" styl={styl}>
+          {w.wycena.skladniki.map((x, i) => <WierszDanych key={i} pierwszy={i === 0} etyk={x.co} wart={`+${PL(x.proc * 100)}%`} />)}
+          <WierszDanych etyk="Szacunek (do odczytu)" wart={`${zl(w.wycena.baza)} → ${zl(w.wycena.szacunek)}`} />
+          <Text style={[st.maly, { marginTop: 4 }]}>To szacunek wpływu sukcesów w hali i na plaży — wycenę w transferach liczy rynek.</Text>
+        </Sekcja>
+      ) : null}
       <Sekcja tytul="Kariera dwutorowa" ikona="🔀" styl={styl}>
         <WierszDanych pierwszy etyk="Piłka 11-osobowa" wart={`${w.kariera11.mecze} meczów · ${w.kariera11.gole} goli`} />
         <WierszDanych etyk="Futsal" wart={`${h.futsal.mecze} meczów · ${h.futsal.gole} goli${w.glowna === "futsal" ? " · dyscyplina główna" : ""}`} />

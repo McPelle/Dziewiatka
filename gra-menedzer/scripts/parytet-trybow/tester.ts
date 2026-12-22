@@ -3837,6 +3837,9 @@ async function sekcja100HalaSesja3() {
       s.licznikDni = 100; s.okres = { start: "2026-09-28", dzien: 0 }; const ob = SB.osobaB(s, z.id); SB.logB(s, ob, 31, "🥅", "Mecz A", 1); SB.logB(s, ob, 31, "🥅", "Mecz B", 1); SB.logB(s, ob, 31, "🚑", "Uraz", 3);
       const R = FP.raportTygodniaFP(s, z.id); const pon = FP.raportTygodniaDnia(s, z, o); const wt = (() => { s.okres = { start: "2026-09-29", dzien: 0 }; return FP.raportTygodniaDnia(s, z, o); })();
       ok(R.kategorie["mecz"] === 2 && R.kategorie["uraz"] === 1 && R.druzyny[0].druzyna === L.druzyny[3].nazwa && R.najwazniejsze[0] === "Uraz" && pon && !wt && /Tydzień w hali i na plaży/.test(SB.osobaB(s, z.id).log[0].tekst), "P148 — raport tygodnia: mecze, urazy, drużyna i miejsce w tabeli; wpis w poniedziałek (nie we wtorek)"); }
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; const z: any = Object.values(s.zawodnicy).find((x: any) => x.klubId); const o: any = { turnieje: [{ miejsce: 1 }, { miejsce: 2 }, { miejsce: 5 }], nagrody: [{}], kadry: Array.from({ length: 10 }, () => ({ zagral: true })), prasa: { rozglos: 5 } };
+      const W = FP.wplywNaWycene(z, o); const duzo = FP.wplywNaWycene(z, { ...o, turnieje: Array.from({ length: 40 }, () => ({ miejsce: 1 })) });
+      ok(W.premiaProc === 5.5 && W.szacunek > W.baza && duzo.premiaProc === 10 && !/wycena|wartosc/.test(czytaj("src/engine/futsalPlaza/dzien.ts").replace(/wartosc\(/g, "")), `P149 — wycena: premia z hali i plaży ${W.premiaProc}% (2 trofea, nagroda, 10 meczów kadry, prasa), limit 10%; tylko szacunek do odczytu (moduł transferów bez zmian)`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
