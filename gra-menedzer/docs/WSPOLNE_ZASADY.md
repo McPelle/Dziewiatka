@@ -49,3 +49,11 @@ Liczby przepisowe trzymaj w jednym module (`przepisyIfab` — sesja 1), importuj
 - Wspólne testy (parytet, kalibracja, tsc) muszą być zielone dla CAŁEJ gry, nie tylko dla swoich sekcji — czerwony test cudzej sekcji też zgłaszasz.
 - Filmy gracza → wymiary i ujęcia testowe: `docs/FILMY_ANALIZA.md` (ta gałąź). Obowiązuje wszystkich, którzy robią grafikę, ruch, kamerę lub oprawę.
 - Decyzja gracza 22.12: wzorzec 1:1 = NOWSZE nagrania (Gra B, N1–N14). Starsze (Gra A, F1–F22) tylko jako dodatek tam, gdzie nowsze czegoś nie pokazują (deszcz, dzień z cieniem dachu, kontuzja, seria karnych, odbarwienie przy spalonym). Przy sprzeczności zawsze wygrywa Gra B.
+
+## 7. Orientacja ekranu (decyzja gracza 22.12)
+- Menu i cała kariera: PIONOWO.
+- Mecz (granie przyciskami i oglądanie): AUTOMATYCZNIE POZIOMO, układ 1:1 jak w nowszych filmach gracza (Gra B): kamera, belka wyniku, joystick po lewej, przyciski kontekstowe po prawej, mini-mapa, wszystko widoczne w kadrze poziomym, nic ucięte (bezpieczne marginesy na wycięcie ekranu iPhone'a i pasek home).
+- Android (PWA/APK): pełny ekran + screen.orientation.lock('landscape') przy starcie meczu, unlock po wyjściu.
+- iPhone (Safari/PWA nie pozwala zablokować orientacji ze strony): przy starcie meczu w pionie scena meczu renderuje się obrócona o 90° (układ poziomy) — gracz obraca telefon i ma poziomy mecz nawet z włączoną blokadą obrotu; gdy telefon sam przejdzie w poziom — normalny układ poziomy. Krótka podpowiedź „Obróć telefon” tylko przy pierwszym meczu. Dotyk/joystick przeliczane do obróconego układu.
+- Po meczu automatyczny powrót do pionu.
+- Właściciele: sesja 4 (scena, sterowanie, obrót), sesja 7 (plansze/belka w układzie poziomym). Test: zrzuty iPhone 17 Pro Max poziomo + pionowo-obrócone, żaden element poza kadrem.
