@@ -17,12 +17,13 @@ import { FEDERACJE_FUTSAL } from "./europa";
 import { progKadry, nazwaKadry } from "./kadry";
 import { zarejestruj } from "./swiat";
 import type { DruzynaT } from "./turniej";
+import type { Dyscyplina } from "./typy";
 
 export const UEFA_FUTSAL = [...FEDERACJE_FUTSAL, "Cypr", "Izrael", "Grecja", "Kosowo", "Estonia", "Turcja", "Islandia", "Malta", "Andora", "San Marino", "Gibraltar", "Walia"];
 export const KANDYDACI_EURO_2030 = ["Chorwacja", "Finlandia", "Francja", "Gruzja", "Kazachstan", "Polska", "Hiszpania"];
 /** Turnieje rozegrane przed startem gry — zapis historyczny (źródła w README). */
-export const HISTORIA_REPREZENTACJI = [
-  { nazwa: "Mistrzostwa Europy w futsalu 2026 (Ryga, Kowno, Lublana)", dysc: "futsal" as const, wynik: "mistrz: Hiszpania (5:3 z Portugalią), 3. miejsce: Chorwacja", polska: "faza grupowa: Węgry 2:4, Włochy 0:4, Portugalia 2:3" },
+export const HISTORIA_REPREZENTACJI: { nazwa: string; dysc: Dyscyplina; wynik: string; polska: string }[] = [
+  { nazwa: "Mistrzostwa Europy w futsalu 2026 (Ryga, Kowno, Lublana)", dysc: "futsal", wynik: "mistrz: Hiszpania (5:3 z Portugalią), 3. miejsce: Chorwacja", polska: "faza grupowa: Węgry 2:4, Włochy 0:4, Portugalia 2:3" },
 ];
 const silaRepr = (lista: string[], kraj: string, f: number) => Math.round(86 - Math.max(0, lista.indexOf(kraj)) * 0.95 + (f - 0.5) * 8);
 export const gospodarzEuro2030 = (s: StanGry) => losFP(s, "reprFP", "euro2030", "gospodarz").wybierz(KANDYDACI_EURO_2030);
@@ -98,4 +99,67 @@ zarejestruj({
     { kod: "pf", nazwa: "półfinał", data: `${R}-03-19`, typ: "ko", neutralny: true },
     { kod: "f", nazwa: "finał", data: `${R}-03-21`, typ: "ko", neutralny: true },
   ],
+});
+
+//  • H21 — Mistrzostwa Świata FIFA w futsalu i w piłce nożnej plażowej z eliminacjami europejskimi.
+//    Futsal: uefa.com „2028 Futsal World Cup qualifying: how it works” — MŚ 2028: 7–29.10.2028, 24 drużyny (gospodarz nieogłoszony),
+//    Europa — 7 miejsc (6, gdy gospodarz z UEFA); eliminacje UEFA: runda wstępna 24 drużyny (6 grup po 4, awans 2), runda główna 36 drużyn
+//    (12 grup po 3, mecz i rewanż, plus baraże), runda elitarna 20 drużyn (5 grup po 4, plus baraże). inside.fifa.com — MŚ 2024 (Uzbekistan):
+//    6 grup po 4, potem 1/8 finału; finał Brazylia — Argentyna 2:1, 3. miejsce Ukraina.
+//    Plaża: inside.fifa.com — MŚ 2025 (Seszele, 1–11.05.2025): 16 drużyn, 32 mecze, Brazylia — Białoruś 4:3, 3. miejsce Portugalia; MŚ 2027 —
+//    Salwador (Rada FIFA, 16.12.2026), terminy nieogłoszone; beachsoccer.com — europejskie kwalifikacje do MŚ 2025 (BSWW, Kadyks, 4–13.10.2024):
+//    24 drużyny, 6 grup po 4, 1/8 finału, dwie grupy po 4, dwie najlepsze z grup — 4 miejsca.
+//    FIFA Futsal Women's World Cup 2025 (Filipiny, 21.11–7.12.2025, pierwsza edycja): Brazylia — Portugalia 3:0 — zapis historyczny.
+// MODEL GRY: przejście z rundy głównej do elitarnej (12 zwycięzców + 8 najlepszych drugich; baraże rundy głównej uproszczone), baraże
+// elitarne (4 najlepsze drugie drużyny → 2 dwumecze), terminy eliminacji, uczestnicy spoza Europy i ich siła (kraje z ostatnich MŚ —
+// lista modelowa, bez rozkładu miejsc konfederacji), terminy MŚ plażowych 2027 (maj), kwalifikacje plażowe 2027 jak 2025 (październik 2026),
+// z 1/8 do grup: zwycięzcy w kolejności par; format finałów plażowych: 4 grupy po 4, ćwierćfinały, półfinały, o 3. miejsce i finał (32 mecze).
+HISTORIA_REPREZENTACJI.push(
+  { nazwa: "Mistrzostwa Świata w futsalu 2024 (Uzbekistan)", dysc: "futsal", wynik: "mistrz: Brazylia (2:1 z Argentyną), 3. miejsce: Ukraina", polska: "bez udziału w turnieju finałowym" },
+  { nazwa: "Mistrzostwa Świata w piłce nożnej plażowej 2025 (Seszele)", dysc: "plaza", wynik: "mistrz: Brazylia (4:3 z Białorusią), 3. miejsce: Portugalia", polska: "bez udziału w turnieju finałowym" },
+  { nazwa: "Mistrzostwa Świata kobiet w futsalu 2025 (Filipiny)", dysc: "futsal", wynik: "mistrz: Brazylia (3:0 z Portugalią)", polska: "bez udziału w turnieju finałowym" },
+);
+export const POZA_UEFA_FUTSAL = ["Brazylia", "Argentyna", "Paragwaj", "Kolumbia", "Wenezuela", "Iran", "Japonia", "Tajlandia", "Uzbekistan", "Afganistan", "Maroko", "Angola", "Libia", "Panama", "Kostaryka", "Gwatemala", "Nowa Zelandia"];
+export const POZA_UEFA_PLAZA = ["Brazylia", "Paragwaj", "Argentyna", "Senegal", "Mauretania", "Japonia", "Iran", "Oman", "Tahiti", "Meksyk", "Kolumbia"];
+const EUROPA_PLAZA = ["Portugalia", "Hiszpania", "Włochy", "Białoruś", "Ukraina", "Szwajcaria", "Francja", "Polska", "Niemcy", "Turcja", "Azerbejdżan", "Gruzja", "Grecja", "Węgry", "Czechy", "Estonia", "Łotwa", "Litwa", "Mołdawia", "Rumunia", "Holandia", "Dania", "Anglia", "Norwegia"];
+export const MS = { futsal: { edycja: 2028, uefa: 7, druzyn: 24 }, plaza: { edycja: 2027, gospodarz2027: "Salwador", europa: 4, druzyn: 16 } };
+zarejestruj({
+  kod: "msFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🌍", organ: "FIFA (eliminacje — UEFA)", kadra: nazwaKadry("fA"),
+  nazwa: (R) => `Mistrzostwa Świata w futsalu ${R} (z eliminacjami UEFA)`,
+  edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = MS.futsal.edycja; R <= y + 2; R += 4) out.push({ sezon: R, od: `${R - 2}-07-20` }); return out.filter((x) => x.sezon >= y - 1); },
+  druzyny: (s, R) => {
+    const r = losFP(s, "reprFP", "msFutsal", R, "druzyny"); const eu = [...UEFA_FUTSAL, "Wyspy Owcze"];
+    return [...eu.map((k) => ({ nazwa: k, kraj: k, sila: silaRepr(UEFA_FUTSAL, k, r.f()), polska: k === "Polska" || undefined })),
+      ...POZA_UEFA_FUTSAL.map((k, i) => ({ nazwa: k, kraj: k, sila: Math.round(90 - i * 1.6 + (r.f() - 0.5) * 8) }))];
+  },
+  etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
+    { kod: "wst", nazwa: "eliminacje UEFA — runda wstępna", data: `${R - 1}-01-26`, typ: "grupy", wchodza: N(24, 24), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
+    { kod: "gl", nazwa: "eliminacje UEFA — runda główna", data: `${R - 1}-04-02`, typ: "grupy", wchodza: N(24, 0), grupa: 3, rewanz: true, awans: 1, najlepsze: { miejsce: 2, ile: 8 }, dni: [0, 3, 6, 182, 185, 188] },
+    { kod: "el", nazwa: "eliminacje UEFA — runda elitarna", data: `${R}-03-14`, typ: "grupy", grupa: 4, awans: 1, najlepsze: { miejsce: 2, ile: 4 }, neutralny: true, dni: [0, 2, 4] },
+    { kod: "po", nazwa: "eliminacje UEFA — baraże", data: `${R}-04-14`, typ: "dwumecz", zEtapu: ["el"], wycinek: { el: [5, 9] }, dni: [0, 4] },
+    { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-10-07`, typ: "grupy", zEtapu: ["el", "po"], wycinek: { el: [0, 5] }, wchodza: N(POZA_UEFA_FUTSAL.length, 48), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 4 }, neutralny: true, dni: [0, 3, 6] },
+    { kod: "r16", nazwa: "1/8 finału", data: `${R}-10-16`, typ: "ko", neutralny: true },
+    { kod: "cf", nazwa: "ćwierćfinał", data: `${R}-10-20`, typ: "ko", neutralny: true },
+    { kod: "f4", nazwa: "półfinały, mecz o 3. miejsce i finał", data: `${R}-10-25`, typ: "final4", neutralny: true, dni: [0, 4] },
+  ]; },
+  osoba: polskaKadra("fA"),
+});
+zarejestruj({
+  kod: "msPlaza", dysc: "plaza", rodzaj: "reprezentacje", tag: "reprFP", ikona: "🌍", organ: "FIFA (kwalifikacje europejskie — BSWW)", kadra: nazwaKadry("pA"),
+  nazwa: (R) => `Mistrzostwa Świata w piłce nożnej plażowej ${R} (z kwalifikacjami)`,
+  edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = MS.plaza.edycja; R <= y + 2; R += 2) out.push({ sezon: R, od: `${R - 1}-07-20` }); return out.filter((x) => x.sezon >= y - 1); },
+  druzyny: (s, R) => {
+    const r = losFP(s, "reprFP", "msPlaza", R, "druzyny"); const gosp = R === MS.plaza.edycja ? MS.plaza.gospodarz2027 : "gospodarz (nieogłoszony)";
+    return [...EUROPA_PLAZA.map((k, i) => ({ nazwa: k, kraj: k, sila: Math.round(86 - i * 1.3 + (r.f() - 0.5) * 8), polska: k === "Polska" || undefined })),
+      ...POZA_UEFA_PLAZA.map((k, i) => ({ nazwa: k, kraj: k, sila: Math.round(90 - i * 2 + (r.f() - 0.5) * 8) })), { nazwa: gosp, kraj: gosp, sila: 55 }];
+  },
+  etapy: (R) => { const N = (n: number, od: number) => Array.from({ length: n }, (_, i) => od + i); return [
+    { kod: "kg", nazwa: "kwalifikacje europejskie — faza grupowa", data: `${R - 1}-10-04`, typ: "grupy", wchodza: N(24, 0), grupa: 4, awans: 2, najlepsze: { miejsce: 3, ile: 4 }, neutralny: true, dni: [0, 1, 2] },
+    { kod: "k16", nazwa: "kwalifikacje europejskie — 1/8 finału", data: `${R - 1}-10-08`, typ: "ko", neutralny: true },
+    { kod: "kf", nazwa: "kwalifikacje europejskie — grupy finałowe", data: `${R - 1}-10-10`, typ: "grupy", grupa: 4, awans: 2, neutralny: true, dni: [0, 1, 2] },
+    { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-05-01`, typ: "grupy", zEtapu: ["kf"], wchodza: N(POZA_UEFA_PLAZA.length + 1, 24), grupa: 4, awans: 2, neutralny: true, dni: [0, 2, 4] },
+    { kod: "cf", nazwa: "ćwierćfinał", data: `${R}-05-07`, typ: "ko", neutralny: true },
+    { kod: "f4", nazwa: "półfinały, mecz o 3. miejsce i finał", data: `${R}-05-09`, typ: "final4", neutralny: true, dni: [0, 2] },
+  ]; },
+  osoba: polskaKadra("pA"),
 });

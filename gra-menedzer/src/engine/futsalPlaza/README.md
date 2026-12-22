@@ -231,6 +231,13 @@ Moduł `reprezentacje.ts`, los `reprFP`. Osoba gra w meczach Polski, gdy spełni
 - Gra: wyniki i tabele w zakładce „Świat” (postacie gry to mężczyźni — bez osób w składach).
 - MODEL GRY: skład rundy elitarnej (16 federacji — wyniki rundy głównej 2026 nieznane), baraż = dwumecz 3. i 4. najlepszej drugiej drużyny, finały: 2 grupy po 4, półfinały i finał; następne edycje co 4 lata (2031 …) w tym formacie, gospodarz — los; siła; udział Polski — niezweryfikowany (w grze wg losu i siły).
 
+### Mistrzostwa Świata FIFA — futsal i piłka plażowa, z eliminacjami (H21)
+- Futsal — uefa.com „2028 Futsal World Cup qualifying: how it works”: MŚ 2028 7–29.10.2028, 24 drużyny (gospodarz nieogłoszony), Europa — 7 miejsc (6, gdy gospodarz z UEFA); eliminacje UEFA: runda wstępna 24 drużyny (6 grup po 4, awans 2), runda główna 36 (12 grup po 3, mecz i rewanż, plus baraże), runda elitarna 20 (5 grup po 4, plus baraże). inside.fifa.com — MŚ 2024 (Uzbekistan): 6 grup po 4, potem 1/8 finału; finał Brazylia — Argentyna 2:1, 3. miejsce Ukraina.
+- Plaża — inside.fifa.com: MŚ 2025 (Seszele, 1–11.05.2025), 16 drużyn, 32 mecze, Brazylia — Białoruś 4:3, 3. miejsce Portugalia; MŚ 2027 — Salwador (Rada FIFA, 16.12.2026), terminy nieogłoszone. beachsoccer.com — europejskie kwalifikacje do MŚ 2025 (BSWW, Kadyks, 4–13.10.2024): 24 drużyny, 6 grup po 4, 1/8 finału, dwie grupy po 4, po dwie najlepsze — 4 miejsca.
+- Historia (zakładka Kadry): MŚ 2024 w futsalu, MŚ 2025 na plaży, MŚ kobiet w futsalu 2025 (Filipiny, Brazylia — Portugalia 3:0).
+- Gra: powołany zawodnik (próg kadry A futsalu / plaży — kadry.ts) gra w meczach Polski (historia kadry, raport dnia, gablota). Los `reprFP`.
+- MODEL GRY: przejście z rundy głównej do elitarnej (12 zwycięzców + 8 najlepszych drugich — baraże rundy głównej uproszczone), baraże elitarne (4 najlepsze drugie → 2 dwumecze), terminy eliminacji, uczestnicy spoza Europy i ich siła (kraje z ostatnich turniejów — lista modelowa, bez rozkładu miejsc konfederacji), termin MŚ plażowych 2027 (maj — jak 2025), kwalifikacje plażowe do MŚ 2027 w formacie 2025 (październik 2026), format finałów plażowych: 4 grupy po 4, ćwierćfinały, półfinały, o 3. miejsce, finał (32 mecze jak w 2025), kolejne MŚ plażowe co 2 lata, w futsalu co 4.
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

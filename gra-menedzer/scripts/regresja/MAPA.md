@@ -753,6 +753,7 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 9 | Hala: Mistrzostwa Europy w futsalu 2030 z eliminacjami w tle (runda wstępna, główna 10×4 mecz i rewanż, baraże, finały 16 drużyn); powołany zawodnik gra w meczach Polski — historia kadry; EURO 2026 jako zapis historyczny (H18) | `parytet-trybow (100)` [łańcuch] |
 | 10 | Hala: Mistrzostwa Europy U-19 w futsalu w tle — eliminacje (wstępna 12, główna 7×4) i finał 8 drużyn w Astanie 2027; powołany junior gra w meczach kadry U-19 (H19) | `parytet-trybow (100)` [łańcuch] |
 | 11 | Hala: Mistrzostwa Europy kobiet w futsalu 2027 w tle — runda elitarna 4×4, baraż, finał 8 drużyn w Chorwacji; tabele w zakładce „Świat” (H20) | `parytet-trybow (100)` [łańcuch] |
+| 12 | Hala i plaża: Mistrzostwa Świata FIFA w tle — futsal 2028 (eliminacje UEFA: wstępna, główna 12×3, elitarna 5×4 + baraże → 7 miejsc; finał 24 drużyn) i plaża 2027 w Salwadorze (kwalifikacje 24 → 4 miejsca; finał 16 drużyn, 32 mecze); powołany zawodnik gra w meczach Polski (H21) | `parytet-trybow (100)` [łańcuch] |
 
 ## 2.1.18
 

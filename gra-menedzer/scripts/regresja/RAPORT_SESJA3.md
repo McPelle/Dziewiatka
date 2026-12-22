@@ -78,3 +78,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** skład rundy elitarnej, baraż, format finałów, kolejne edycje.
 - **Ryzyka:** udział Polski w rundzie elitarnej 2026 niezweryfikowany — w grze może być inny niż w rzeczywistości.
 - **Commit:** commit z kodem punktu w tytule
+
+## H21 — Mistrzostwa Świata FIFA w futsalu i w piłce plażowej z eliminacjami
+- **Zrobione:** MŚ futsalu 2028 i MŚ plażowe 2027 (+ kolejne) w reprezentacje.ts, historia MŚ w zakładce Kadry; test w sekcji 100.
+- **Źródło:** uefa.com (format eliminacji MŚ 2028), inside.fifa.com (MŚ 2024, MŚ plażowe 2025, gospodarz 2027, MŚ kobiet 2025), beachsoccer.com (kwalifikacje 2025).
+- **Model gry:** przejścia między rundami, baraże, terminy, uczestnicy spoza Europy, termin MŚ plażowych 2027, format kwalifikacji plażowych 2027.
+- **Ryzyka:** gospodarz MŚ 2028 i terminy MŚ plażowych 2027 nieznane; kwalifikacje plażowe do MŚ 2027 mogły już się odbyć — wynik w grze symulowany.
+- **Commit:** commit z kodem punktu w tytule

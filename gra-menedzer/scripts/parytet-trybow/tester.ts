@@ -3564,6 +3564,18 @@ async function sekcja100HalaSesja3() {
       sg20.push(E.etapy.map((x: any) => x.mecze.length).join());
     }
     ok(sg20[0] === sg20[1], "H20: ta sama struktura w obu światach (1:1)");
+    // H21: MŚ FIFA w futsalu 2028 i w piłce plażowej 2027 z eliminacjami
+    const sg21: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+      const F = FP.edycjaSwiata(s, "msFutsal", 2028, "2028-12-31")!; const et = (E: any, k: string) => E.etapy.find((x: any) => x.kod === k)!;
+      const eu = new Set([...et(F, "el").awans.slice(0, 5), ...et(F, "po").awans.slice(0, 2)]); const fin = et(F, "g").grupy!.flat();
+      ok(F.koniec && et(F, "wst").awans.length === 12 && et(F, "gl").grupy!.length === 12 && et(F, "gl").awans.length === 20 && et(F, "el").grupy!.length === 5 && fin.length === 24 && fin.filter((i: number) => i < 48).length === 7 && [...eu].every((i) => fin.includes(i)) && et(F, "r16").mecze.length === 8, `${tryb}: H21 — MŚ w futsalu 2028: wstępna 24 (6×4), główna 36 (12×3 mecz i rewanż), elitarna 20 (5×4) + baraże → 7 z Europy; finał 24 drużyn (6×4, 1/8 …)`);
+      const P = FP.edycjaSwiata(s, "msPlaza", 2027, "2027-12-31")!; const finP = et(P, "g").grupy!.flat();
+      ok(P.koniec && et(P, "kg").grupy!.length === 6 && et(P, "k16").mecze.length === 8 && et(P, "kf").awans.length === 4 && finP.length === 16 && finP.filter((i: number) => i < 24).length === 4 && P.druzyny[finP.find((i: number) => P.druzyny[i].nazwa === "Salwador")!]?.nazwa === "Salwador" && P.etapy.slice(3).reduce((a: number, x: any) => a + x.mecze.length, 0) === 32 && P.etapy.flatMap((x: any) => x.mecze).every((m: any) => FP.wygranyT(m) >= 0), `${tryb}: H21 — MŚ plażowe 2027 (Salwador): kwalifikacje 24 (6×4 → 1/8 → 2 grupy → 4 miejsca), finał 16 drużyn, 32 mecze, bez remisów`);
+      sg21.push(`${F.etapy.map((x: any) => x.mecze.length).join()}|${P.etapy.map((x: any) => x.mecze.length).join()}`);
+    }
+    ok(sg21[0] === sg21[1], "H21: ta sama struktura w obu światach (1:1)");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
