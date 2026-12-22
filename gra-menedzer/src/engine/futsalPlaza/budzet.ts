@@ -11,6 +11,7 @@ import type { StanGry } from "../types";
 import { losFP, stanFP } from "./stan";
 import { obiektDruzyny } from "./obiekty";
 import { frekwencjaDruzyny } from "./frekwencja";
+import { licencjaLigi } from "./licencja";
 import type { Dyscyplina, LigaFP } from "./typy";
 
 export const NAGRODY_REGULAMINOWE = { superpuchar: [10000, 5000], mmpU19: [6000, 5000, 3000, 2000], plazaKobiety: { mp: 13000, pp: 12000 }, wpisowePlaza: { pEkstra: 1000, pI: 500 }, karyNiestawienie: { fI: 5000, fII: 2000, plaza: 1000 } };
@@ -43,6 +44,8 @@ export function budzetDruzyny(s: StanGry, L: LigaFP, druzyna: string, zwrotZaMec
     { tytul: `premie za zwycięstwa (${wyg})`, kwota: premia * wyg, model: true },
   ];
   if (L.dysc === "plaza" && (L.kod === "pEkstra" || L.kod === "pI")) koszty.push({ tytul: "wpisowe", kwota: NAGRODY_REGULAMINOWE.wpisowePlaza[L.kod] });
+  // P134: kara licencyjna (zł) w kosztach sezonu
+  const lic = licencjaLigi(s, L, druzyna); if (lic?.sankcja && /zł/.test(lic.sankcja)) koszty.push({ tytul: "kara licencyjna (Komisja ds. Licencji Klubowych)", kwota: Number(lic.sankcja.split(" ")[0]) });
   const sum = (x: PozycjaBudzetu[]) => x.reduce((a, y) => a + y.kwota, 0);
   return { druzyna, sezon: L.sezon, przychody, koszty, saldo: sum(przychody) - sum(koszty) };
 }

@@ -43,3 +43,4 @@ Hala i plaża: w profilu zawodnika statystyki futsalu i plaży są osobno — z 
 Hala: mecz w hali, na który można wpuścić co najmniej 300 kibiców, jest imprezą masową — widać to przy obiekcie drużyny.
 Hala i plaża: uraz z hali czy plaży wyklucza też z gry w piłkę 11-osobową, a w Historii jest dziennik urazów; na plaży bez ubezpieczenia NNW nie zagrasz.
 Hala i plaża: w meczu pucharowym remis oznacza dogrywkę 2 × 5 minut (na plaży 3 minuty), a potem rzuty karne.
+Hala i plaża: kary dla drużyn są jak w regulaminach — za niestawienie, wycofanie czy licencję; kara licencyjna widać w budżecie.

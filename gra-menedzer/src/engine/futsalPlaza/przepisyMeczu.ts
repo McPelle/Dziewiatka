@@ -171,3 +171,23 @@ export function dopuszczenieNaPlaze(dokument: boolean, nnw: boolean): { ok: bool
 export const ROZSTRZYGNIECIE = { futsal: { dogrywka: [5, 5], karne: 5, timeoutWDogrywce: false, fauleZDrugiejPolowy: true }, plaza: { dogrywka: [3], karne: 5 } };
 dodaj({ kod: "P133", dysc: "obie", tresc: "Mecz pucharowy bez zwycięzcy: w futsalu dogrywka 2 × 5 minut (faule akumulowane z drugiej połowy liczą się dalej, w dogrywce nie ma time-outów), potem rzuty karne — po 5, a dalej do pierwszej różnicy. W Superpucharze od razu karne. Na plaży dogrywka trwa 3 minuty, potem karne." });
 export const czasDogrywki = (d: Dyscyplina) => ROZSTRZYGNIECIE[d].dogrywka.reduce((a, b) => a + b, 0);
+
+// ——— P134: kary finansowe i dyscyplinarne sekcji ———
+// Kwoty z regulaminów: niestawienie się — I liga futsalu 5000 zł, II liga 2000 zł (PZPN II/25 art. 9 ust. 4); plaża — walkower 0:5 i 1000 zł
+// (PZPN II/29 z 19.02.2026 art. 12 ust. 1), wycofanie z Ekstraklasy / 1 Ligi / Pucharu — 2000 zł (art. 12 ust. 1a), z MP, MMP U-21, MP kobiet —
+// 5000 zł (art. 12 ust. 1b); licencja — 100–5000 zł albo 1–5 pkt ujemnych (Przepisy Licencyjne futsalu, PZPN V/85); kaucja protestu 500 zł
+// (Regulamin FE art. 16, II/25 art. 20, II/29 art. 16); Futsal Ekstraklasa — wycofanie: spadek o dwie klasy i sankcje finansowe (art. 8).
+// Plaża — trzecia jednoczesna czerwona kartka w drużynie: przerwanie meczu i walkower 0:5 (II/29 art. 10 ust. 6). Kary za kartki zawodników —
+// rozwoj / dzien (2.0.6, uproszczone — README „Luki”).
+export const KARY_SEKCJI: { kod: string; dysc: Dyscyplina; opis: string; zl?: number; zlZakres?: [number, number]; pkt?: [number, number]; skutek?: string }[] = [
+  { kod: "niestawienie-fI", dysc: "futsal", opis: "niestawienie się na mecz — I liga futsalu", zl: 5000, skutek: "walkower 0:5" },
+  { kod: "niestawienie-fII", dysc: "futsal", opis: "niestawienie się na mecz — II liga futsalu", zl: 2000, skutek: "walkower 0:5" },
+  { kod: "licencja", dysc: "futsal", opis: "niespełnione kryterium licencyjne", zlZakres: [100, 5000], pkt: [1, 5] },
+  { kod: "wycofanie-fEkstra", dysc: "futsal", opis: "wycofanie z Futsal Ekstraklasy", skutek: "spadek o dwie klasy, sankcje finansowe" },
+  { kod: "niestawienie-plaza", dysc: "plaza", opis: "nieusprawiedliwione niestawienie się na plaży", zl: 1000, skutek: "walkower 0:5" },
+  { kod: "wycofanie-plaza", dysc: "plaza", opis: "wycofanie z Ekstraklasy, 1 Ligi albo Pucharu (plaża)", zl: 2000, skutek: "wykluczenie z rozgrywek" },
+  { kod: "wycofanie-mp-plaza", dysc: "plaza", opis: "wycofanie z MP, MMP U-21 albo MP kobiet (plaża)", zl: 5000, skutek: "wykluczenie" },
+  { kod: "trzecia-czerwona-plaza", dysc: "plaza", opis: "trzecia jednoczesna czerwona kartka w drużynie", skutek: "przerwanie meczu, walkower 0:5" },
+];
+dodaj({ kod: "P134", dysc: "obie", tresc: "Kary dla drużyn: niestawienie się na mecz — walkower 0:5 i kara (I liga futsalu 5000 zł, II liga 2000 zł, plaża 1000 zł); wycofanie z rozgrywek plażowych — 2000 zł, z mistrzostw — 5000 zł; niespełnione kryterium licencyjne — 100–5000 zł albo 1–5 punktów ujemnych. Na plaży trzecia czerwona kartka w drużynie naraz przerywa mecz — walkower." });
+export const karaSekcji = (kod: string) => KARY_SEKCJI.find((k) => k.kod === kod);

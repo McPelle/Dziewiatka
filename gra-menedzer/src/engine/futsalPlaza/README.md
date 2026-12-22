@@ -381,6 +381,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P133 — rozstrzygnięcie meczu pucharowego**: Przepisy Gry w Futsal FIFA 2025/26 — Przepis 10.2 (dogrywka: dwie równe części, każda najwyżej 5 min), 13 (faule akumulowane z drugiej połowy przechodzą na dogrywkę), 7.3 (bez time-outów w dogrywce), 10.3 (karne: po 5, potem do pierwszej różnicy); Puchar Polski w futsalu (PZPN II/29 z 11.08.2025) — remis → dogrywka 2 × 5 min → karne, dwumecze — punkty, bilans, dogrywka, karne; Superpuchar (II/24 art. 6) — od razu karne; plaża — Przepisy Gry w Piłkę Nożną Plażową FIFA 2024/25, Przepis 10.2–10.3 (dogrywka do 3 min, potem karne). W grze działa od 2.1.17 (puchar.ts — `meczPP`: 10/40 i 3/36 tempa goli); tu — przepis w Zasadach, `ROZSTRZYGNIECIE`, `czasDogrywki` i kontrola meczów pucharowych.
 
+- **P134 — kary sekcji**: niestawienie — I liga futsalu 5000 zł, II liga 2000 zł (PZPN II/25 art. 9 ust. 4); plaża — walkower 0:5 i 1000 zł (PZPN II/29 z 19.02.2026 art. 12 ust. 1), wycofanie z Ekstraklasy / 1 Ligi / Pucharu 2000 zł (art. 12 ust. 1a), z MP / MMP U-21 / MP kobiet 5000 zł (art. 12 ust. 1b), trzecia jednoczesna czerwona kartka — przerwanie i walkower 0:5 (art. 10 ust. 6); licencja — 100–5000 zł albo 1–5 pkt (PZPN V/85); kaucja protestu 500 zł; wycofanie z Futsal Ekstraklasy — spadek o dwie klasy i sankcje (Regulamin FE art. 8). Gra: `KARY_SEKCJI`, `karaSekcji`; kara licencyjna w złotych trafia do kosztów budżetu drużyny (H32). Kary za kartki zawodników — bez zmian (2.0.6).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

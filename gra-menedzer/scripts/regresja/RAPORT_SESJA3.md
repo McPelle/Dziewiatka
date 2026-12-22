@@ -327,3 +327,11 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Ryzyka:** przeniesienie fauli akumulowanych do dogrywki nie wpływa na wynik streszczony (tylko w opisie).
 - **Zgodność z WSPOLNE_ZASADY:** OK
 - **Commit:** commit z kodem punktu w tytule
+
+## P134 — kary finansowe i dyscyplinarne sekcji
+- **Zrobione:** KARY_SEKCJI, karaSekcji, kara licencyjna w budzet.ts; test w sekcji 100.
+- **Źródło:** PZPN II/25 art. 9; PZPN II/29 z 19.02.2026 art. 10, 12; PZPN V/85; Regulamin FE art. 8, 16.
+- **Model gry:** —
+- **Ryzyka:** kary nakładane automatycznie tylko licencyjne (inne zdarzenia — niestawienie, wycofanie — nie są symulowane).
+- **Zgodność z WSPOLNE_ZASADY:** OK
+- **Commit:** commit z kodem punktu w tytule

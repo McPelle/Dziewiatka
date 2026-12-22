@@ -3794,6 +3794,10 @@ async function sekcja100HalaSesja3() {
     { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const P = FP.postepPucharu(s, "futsal", 2026, "2027-06-30", [])!;
       const jedn = P.rundy.filter((r: any) => r.daty.length === 1).flatMap((r: any) => (r.mecze ?? []).flat().filter(Boolean));
       ok(FP.czasDogrywki("futsal") === 10 && FP.czasDogrywki("plaza") === 3 && jedn.length > 50 && jedn.every((m: any) => (m.ga !== m.gb || m.karne) && (!m.karne || m.dogr)) && jedn.some((m: any) => m.dogr) && /10 \/ 40/.test(czytaj("src/engine/futsalPlaza/puchar.ts")) && /3 \/ 36/.test(czytaj("src/engine/futsalPlaza/puchar.ts")), `P133 — mecze pucharowe (${jedn.length}): remis → dogrywka 2 × 5 min (plaża 3 min) → karne; każdy z rozstrzygnięciem`); }
+    { const s = JSON.parse(JSON.stringify(swiatMenedzera())) as any; delete s.futsalPlaza; const L = FP.ligaFP(s, "fEkstra", 2026, undefined);
+      const zKara = L.druzyny.map((d: any) => ({ d, l: FP.licencjaDruzyny(s, d.nazwa, "fEkstra", 2026) })).find((x: any) => /zł/.test(x.l.sankcja ?? ""));
+      const b = zKara ? FP.budzetDruzyny(s, L, zKara.d.nazwa, 100) : undefined;
+      ok(FP.karaSekcji("niestawienie-fI")!.zl === 5000 && FP.karaSekcji("niestawienie-plaza")!.zl === 1000 && FP.karaSekcji("wycofanie-mp-plaza")!.zl === 5000 && (!zKara || b!.koszty.some((k: any) => /kara licencyjna/.test(k.tytul) && k.kwota === Number(zKara.l.sankcja.split(" ")[0]))), `P134 — kary sekcji z regulaminów (5000 / 2000 / 1000 zł, wycofania 2000 / 5000 zł)${zKara ? `; kara licencyjna ${zKara.l.sankcja} w budżecie drużyny ${zKara.d.nazwa}` : ""}`); }
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }
