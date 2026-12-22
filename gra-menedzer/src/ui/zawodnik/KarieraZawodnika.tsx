@@ -47,6 +47,7 @@ import { OSIAGNIECIA_ZAWODNIKA } from "../../engine/osiagniecia"; // ten sam mec
 import { Samouczek, KROKI_ZAWODNIKA } from "../Samouczek"; // powołania — ten sam rejestr co u menedżera
 import { SwiatZawodnika, kopiaDoOdczytu } from "./SwiatZawodnika"; // hub „Świat”: ekrany menedżera tylko do odczytu
 import { RaportMeczuZawodnika, kolorNoty, klubPoNazwie, ROLA_MECZU } from "./RaportMeczuZawodnika";
+import { MojTydzien } from "./MojTydzien"; // P113: tygodniowe podsumowanie
 import { SzatniaZawodnika } from "./SzatniaZawodnika"; // 2.0.1: szatnia i trener
 import { PanelBarazy } from "../PanelBarazy"; // baraże — ten sam panel co na Pulpicie menedżera
 import { SekcjeOkresu } from "../SekcjeOkresu"; // okres przygotowawczy — te same sekcje co u menedżera (podgląd)
@@ -353,6 +354,9 @@ function MojZawodnik({ s, pokaz }: { s: StanGry; pokaz: (m: MeczZawodnika) => vo
         {d.rywaleNaPozycji > 0 ? <Text style={[st.maly, { marginTop: 3 }]}>Hierarchia na pozycji: {d.miejsceWHierarchii}. z {d.rywaleNaPozycji}</Text> : null}
         {d.powody.map((x, i) => <Text key={i} style={[st.maly, { color: K.tekst, marginTop: 3 }]}>• {x}</Text>)}
       </Sekcja>
+
+      {/* P113: „Mój tydzień” — podsumowanie minionego tygodnia */}
+      <MojTydzien s={s} />
 
       {/* forma, kondycja, morale */}
       <Sekcja tytul="Forma i samopoczucie" ikona="❤">

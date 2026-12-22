@@ -41,6 +41,7 @@ import { planujSparingiTreneraAI } from "../okres";
 import { odbierzNoweRozglosu } from "../rozglos/stan";
 import { odbierzNoweSmaczkow } from "../smaczki/stan";
 import { odbierzNoweB } from "../smaczkiB/stan";
+import { dopiszDzien, linijkaTygodnia, migawkaTygodnia, otworzTydzien, zamknijTydzien } from "./tydzien"; // P113: „Mój tydzień”
 
 /** Migawka liczników zawodnika przed dniem (różnica po dniu = jego mecz). */
 interface Migawka { sezon: number; min: number; mecze: number; gole: number; asysty: number; zolte: number; mk: number; gk: number; jun?: { sezon: number; kat: string; m: number; g: number; a: number; oc: number } }
@@ -273,6 +274,9 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   const przedTr = stanPrzedTreningiem(s, z, akt, przygotujTrening(s, z, akt));
   const seniorzyDnia = kz.druzyna === "seniorzy";
 
+  // P113: pierwszy dzień nowego tygodnia — stan na koniec minionego (przed dniem) i nowy licznik
+  const tydzDoZamkniecia = otworzTydzien(kz, z, data), m1Tyg = tydzDoZamkniecia ? migawkaTygodnia(z) : null;
+
   const w0 = s.wiadomosci[0];
   dalejDzien(s);
 
@@ -293,6 +297,8 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   for (const w of nowe.filter((x) => x.tekst.startsWith(PREFIKS_KRONIKI)).slice(0, 2)) { wpisy.push(w.tekst); wpisDziennika(s, "🌍", w.tekst, data, "inne", 1); }
   const ur = dzienUrodzin(z); if (urodzinyWDniu(ur, data) && !nowe.some((w) => /🎂/u.test(w.tekst) && w.tekst.includes(z.nazwisko))) { wpisy.push(`🎂 Urodziny — kończysz ${z.wiek} lat. Koledzy z szatni śpiewają „Sto lat”.`); wpisDziennika(s, "🎂", `Urodziny: ${z.wiek} lat.`, data); }
   const raport: RaportDnia = { data: dataWpisu(data), typ: s.okres || typDnia === "okres" ? "okres" : (typDnia as RaportDnia["typ"]), tytul: tyt, wpisy, ...(decyzja ? { decyzja } : {}) };
+  // P113: raport minionego tygodnia (po dalejDzien — raport treningu klubu za ten tydzień już zamknięty przez generator treningów)
+  if (tydzDoZamkniecia && m1Tyg) { const rt = zamknijTydzien(s, kz, z, tydzDoZamkniecia, m1Tyg); if (rt) { raport.tydzien = rt; wpisy.unshift(linijkaTygodnia(rt)); } }
   // mecz drużyny zawodnika
   const mecze: MeczZawodnika[] = !meczowy ? meczSparingu(s, z, data, kolejka0) : kz.druzyna === "seniorzy" ? meczeSeniorow(s, z, m0, typDnia, kolejka0, xi0, lawka0, data, decyzja) : (typDnia === "mecz" ? meczeJuniorow(s, z, m0, data, kolejka0, decyzja) : []);
   // raport.mecz = mecz drużyny z największym udziałem zawodnika (dwa mecze jednego dnia: liga + runda pucharu w ramach kolejki)
@@ -358,6 +364,7 @@ export function dalejDzienZawodnika(s: StanGry): RaportDnia {
   for (const w of odbierzNoweB(s, z.id)) { wpisy.push(`${w.ikona} ${w.tekst}`); if (w.waga >= 2) wpisDziennika(s, w.ikona, w.tekst, undefined, "inne", w.waga); } // 2.0.6 B: życie piłkarza, hala i plaża (engine/smaczkiB, engine/futsalPlaza — te same moduły co u menedżera)
   if (raport.decyzja && !mecze.length) wpisy.push(`🧑‍🏫 ${raport.decyzja.trener}: ${statusTekst(raport.decyzja)}.`);
   wpisUrazu(s, z, data);
+  dopiszDzien(kz, z, raport, akt, trening); // P113: dzień do licznika tygodnia (mecze liczą się z dziennika meczów przy zamknięciu)
   zapamietajZawodnika(s);
   return raport;
 }
