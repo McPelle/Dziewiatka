@@ -6,7 +6,7 @@ import { silaKlubu } from "./swiat";
 // jego zdobywca awansuje do głównego (centralnego) Pucharu Polski, gdzie grają zawodowcy
 // (Ekstraklasa, I–II liga). Kluby zawodowe startują od razu w fazie głównej.
 import { frekwencja } from "./derby";
-import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl, odm } from "./losuj";
+import { los, losInt, szansa, tasuj, wybierz, wybierzWazone, zl, odm, zZiarnem, ziarnoZTekstu } from "./losuj";
 import { autoSklad, meczZeScenariusza, zagrajMecz } from "./mecz";
 import { hakiAsystenta } from "./generatorTaktyki/haki";
 import { planOpraw } from "./oprawy";
@@ -533,7 +533,7 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
       w = { ...w, gd: w.gd + pois(lD / 3 * 0.9), gg: w.gg + pois(lG / 3 * 0.9) };
     }
     if (w.gd === w.gg) { // seria rzutów karnych: 5 + nagła śmierć
-      const ser = seriaKarnych(sD, sG); karne = true;
+      const ser = zZiarnem({ rng: ziarnoZTekstu(`karne|${w.dom}|${w.gosc}|${s.sezon}|${s.kolejka}`) }, () => seriaKarnych(sD, sG)); karne = true; // P5: deterministycznie z meczu
       const a = ser.d.filter(Boolean).length, b = ser.g.filter(Boolean).length; karneTxt = ` (k. ${uSiebie ? a : b}:${uSiebie ? b : a})`;
       if (ser.zwyciezca === "dom") w = { ...w, gd: w.gd + 1 }; else w = { ...w, gg: w.gg + 1 };
       w = { ...w, karne: [a, b] };

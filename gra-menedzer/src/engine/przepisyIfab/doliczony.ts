@@ -3,6 +3,7 @@
 // (meczNaZywo: dolicz) i symulowanego (mecz.ts: z protokołu zdarzeń) — ten sam czas z tych samych zdarzeń.
 // Minuty za zdarzenie — MODEL GRY (IFAB nie podaje wartości).
 import type { Zdarzenie } from "../types";
+import { DOLICZ_GLOWA, minutyChlodzenia } from "./przebieg";
 
 export const DOLICZ = {
   gol: 0.6, zmiana: 0.4, uraz: 1, zolta: 0.15, naCzas: 0.5, czerwona: 0.5, opieka: 0.5, krew: 0.5, powtorkaKarnego: 0.5,
@@ -22,7 +23,7 @@ export function minutyZZdarzen(zd: readonly Zdarzenie[], varCzas: (e: Zdarzenie)
     else if (e.typ === "kontuzja") t = DOLICZ.uraz;
     else if (e.typ === "zolta") t = /gra na czas|opóźnianie/.test(e.opis) ? DOLICZ.naCzas : DOLICZ.zolta;
     else if (e.typ === "czerwona") t = DOLICZ.czerwona;
-    else if (e.typ === "przepis") t = /zszedł na minutę/.test(e.opis) ? DOLICZ.opieka : /powtórka/.test(e.opis) ? DOLICZ.powtorkaKarnego : 0;
+    else if (e.typ === "przepis") t = /zszedł na minutę/.test(e.opis) ? DOLICZ.opieka : /powtórka/.test(e.opis) ? DOLICZ.powtorkaKarnego : /ocena urazu głowy/.test(e.opis) ? DOLICZ_GLOWA : minutyChlodzenia(e.opis);
     else if (e.typ === "var") t = varCzas(e);
     s[j] += t;
   }

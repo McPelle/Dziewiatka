@@ -29,6 +29,7 @@ import { los, szansa, wybierz, rnd } from "../losuj";
 import type { MeczLive, ZespolLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
 import { czKlubu } from "../audyt2026/rodzaj";
+import { tekstOcenyGlowy } from "../przepisyIfab/przebieg";
 
 /** Rozgrywki (kody), w których organizator przyjął protokół dodatkowych zmian z powodu wstrząśnienia mózgu. */
 export const PROTOKOL_WSTRZASNIEN: ReadonlySet<string> = new Set<string>([]);
@@ -69,7 +70,8 @@ function urazyGlowy(s: StanGry, m: MeczLive, p: PamL2R, minZap: number, minTxt: 
     if (kand.length) {
       const id = wybierz(kand), sd = strona(m, z), lekarz = m.poziom <= 4 ? "lekarz drużyny" : m.poziom <= 6 ? "fizjoterapeuta" : "kierownik drużyny z apteczką";
       dolicz(m, 2.5);
-      if (szansa(0.68)) {
+      const wraca = szansa(0.68); (m.przepisy ??= []).push({ min: minZap, klubId: z.klubId, zawodnikId: id, opis: tekstOcenyGlowy(wraca, m.poziom) }); // P15: protokół (ten sam wpis co mecz symulowany)
+      if (wraca) {
         m.komentarz.unshift({ min: minTxt, typ: "uraz", strona: sd, tekst: `🤕 Zderzenie głowami! Sędzia od razu przerywa grę — ${lekarz} bada ${nz(s, id)} przy linii. Po ocenie ${m.poziom <= 4 ? "lekarz potwierdza sędziemu, że" : ""} zawodnik może grać dalej — wraca na boisko z opatrunkiem na głowie.`.replace("  ", " ") });
         (p.glowa ??= {})[id] = 1;
       } else {

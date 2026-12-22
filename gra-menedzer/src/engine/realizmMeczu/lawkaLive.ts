@@ -5,6 +5,7 @@
 // emocji (wynik, czerwone, derby, sporne decyzje) i słowa dopasowane do obsady (sędzia techniczny albo sam główny).
 import { zdarzenieStrefy, NAZWA_ROLI_SZTABU } from "../generatorUbioru";
 import { Los } from "../generatorSwiata/los";
+import { krotkiKartkiSztabu, POWODY_SZTABU } from "../przepisyIfab/sztab";
 import { dopKlubu } from "../odmiana";
 import type { Komentarz, MeczLive } from "../meczNaZywo";
 import type { StanGry } from "../types";
@@ -62,7 +63,7 @@ export function wpisyLawki(s: StanGry, m: MeczLive, R: StanRealizmu, op: OprawaS
       const kto = zd.kto === "trener" ? imieTrenera(s, z.klubId) : NAZWA_ROLI_SZTABU[zd.kto];
       const druga = zd.typ === "zolta" && R.kartkiSztabu.some((k) => k.klubId === z.klubId && k.kto === zd.kto && k.typ === "zolta");
       const typ = druga ? "czerwona" as const : zd.typ;
-      const powod = L.z(typ === "czerwona" ? ["wbiegnięcie na boisko w trakcie gry", "dalsze protesty po żółtej kartce", "niesportowe zachowanie wobec sędziego asystenta"] : typ === "zolta" ? ["wyjście ze strefy technicznej", "protesty po decyzji sędziego", "ironiczne oklaski", "kopnięcie butelki z wodą"] : ["instruowanie przez dwie osoby naraz", "zbyt głośne komentowanie decyzji"]);
+      const powod = L.z([...POWODY_SZTABU[typ]]); // P7: wspólne powody z meczem symulowanym (przepisyIfab/sztab)
       R.kartkiSztabu.push({ min: m.min, klubId: z.klubId, kto: zd.kto, typ, powod, ...(druga ? { dwieZolte: true } : {}) }); R.ileLawki++;
       const kl = dopKlubu(s.kluby[z.klubId].nazwa);
       const wzywa = techniczny ? "Sędzia techniczny wzywa głównego do ławki" : "Sędzia podbiega do ławki";
@@ -70,6 +71,7 @@ export function wpisyLawki(s: StanGry, m: MeczLive, R: StanRealizmu, op: OprawaS
         : typ === "zolta" ? `🟨 ${wzywa} ${kl}: żółta kartka dla ${zd.kto === "trener" ? "trenera" : NAZWA_ROLI_SZTABU[zd.kto].replace(/^asystent/, "asystenta")} — ${powod}.`
         : `🟥 ${druga ? "Druga żółta, w konsekwencji czerwona" : "Czerwona kartka"} dla ${zd.kto === "trener" ? "trenera" : NAZWA_ROLI_SZTABU[zd.kto].replace(/^asystent/, "asystenta")} ${kl} (${powod}) — ${kto} musi opuścić strefę techniczną i dokończy mecz z trybun.`;
       out.push({ min: minTxt, typ: "kartka", strona: z === m.dom ? "dom" : "gosc", tekst });
+      if (typ !== "upomnienie" && (zd.kto === "trener" || zd.kto === "asystent")) (m.przepisy ??= []).push({ min: m.polowa === 1 ? Math.min(45, m.min) : m.min, klubId: z.klubId, zawodnikId: "", opis: krotkiKartkiSztabu(typ, zd.kto, kl, powod) }); // P7: protokół (relacja 4 karier)
       if (typ === "czerwona" && zd.kto === "trener" && z.klubId === s.mojKlub) { R.trenerNaTrybunach = "czerwona"; out.push({ min: minTxt, typ: "taktyka", strona: m.moja, tekst: "🪑 Jesteś na trybunach — okrzyki z linii niedostępne, zmiany przekazuje asystent. Wydział Dyscypliny zajmie się sprawą po meczu." }); }
     }
   }

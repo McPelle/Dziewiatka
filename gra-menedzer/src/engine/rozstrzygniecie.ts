@@ -8,6 +8,8 @@
 
 export interface Rozstrzygniecie { gd: number; gg: number; dogrywka: boolean; karne?: [number, number]; zwyciezca: "dom" | "gosc" | null; tekst: string }
 
+import { rnd } from "./losuj"; // P5: seria karnych z ziarna meczu (poza meczem rnd = Math.random)
+
 function poisson(l: number): number { const L = Math.exp(-Math.max(0.01, l)); let k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; }
 
 /** Oczekiwane gole w 90 minut dla obu stron z różnicy sił (skala umiejętności 1–100). */
@@ -22,10 +24,10 @@ export function seriaKarnych(silaD = 50, silaG = 50): { d: boolean[]; g: boolean
   const d: boolean[] = [], g: boolean[] = [];
   const suma = (a: boolean[]) => a.filter(Boolean).length;
   for (let i = 0; i < 5; i++) {
-    d.push(Math.random() < pD); if (suma(d) > suma(g) + (5 - g.length) || suma(g) > suma(d) + (5 - d.length)) break;
-    g.push(Math.random() < pG); if (suma(d) > suma(g) + (5 - g.length) || suma(g) > suma(d) + (5 - d.length)) break;
+    d.push(rnd() < pD); if (suma(d) > suma(g) + (5 - g.length) || suma(g) > suma(d) + (5 - d.length)) break;
+    g.push(rnd() < pG); if (suma(d) > suma(g) + (5 - g.length) || suma(g) > suma(d) + (5 - d.length)) break;
   }
-  while (suma(d) === suma(g) && d.length < 200) { d.push(Math.random() < pD); g.push(Math.random() < pG); }
+  while (suma(d) === suma(g) && d.length < 200) { d.push(rnd() < pD); g.push(rnd() < pG); }
   if (suma(d) === suma(g)) { d.push(true); g.push(false); } // SIL-062: zabezpieczenie — seria zawsze kończy się decydującym strzałem (wynik spójny ze zwycięzcą)
   return { d, g, zwyciezca: suma(d) > suma(g) ? "dom" : "gosc" };
 }
