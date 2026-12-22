@@ -1,7 +1,7 @@
 import { Odtwarzacz } from "./Odtwarzacz";
 import { UstawieniaDzwieku } from "./dzwiek/UstawieniaDzwieku";
 import { UstawieniaRenderera } from "./three/renderer/UstawieniaRenderera";
-import { UstawieniaProfilu } from "./jakosc4k/UstawieniaProfilu"; // 2.1.18: jakość obrazu 3D (Auto / Słaby / Średni / Wysoki / ULTRA 4K)
+import { UstawieniaProfilu } from "./jakosc4k/UstawieniaProfilu"; // 2.1.18: jakość obrazu 3D (Auto / Słaby / Średni / Wysoki / 4K)
 import { postarzanieZdjec, ustawPostarzanieZdjec } from "../engine/generatorStarzenia"; // generator starzenia: opcja dla osób ze zdjęciem
 import { HistoriaTransferow } from "./HistoriaTransferow";
 import { useEffect, useRef, useState } from "react";

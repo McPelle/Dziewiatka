@@ -15,7 +15,7 @@
 // Logo: logoSponsora (znak + krój z DNA nazwy, przezroczyste tło) — to samo, co na koszulkach, bandach i ekranie sponsorów.
 import { zZaLawkami, type StrefaLawek } from "./liniiBoiska";
 import * as THREE from "three";
-import { dostosujTeksture, skala4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — banery w rozdzielczości profilu
+import { dostosujTeksture, skala4k, zrodlo4k, ZRODLO_4K } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K — banery w rozdzielczości profilu
 import type { Klub, StanGry } from "../../engine/types";
 import type { MeczOpis } from "../../engine/generatorNaszywek/typy";
 import { planReklamStadionu as planSilnika, type NosnikReklamy, type PlanReklamStadionu } from "../../engine/reklamyStadionu";
@@ -61,7 +61,7 @@ export function ledBand(s: StanGry | null, klub: Klub): boolean { try { return p
 
 /** Tekstura z logo (SVG → canvas, przezroczyste tło). Rysowana asynchronicznie; do tego czasu — sam napis. */
 function teksturaLogo(nazwy: string[], w: number, h: number, tlo: string | null, kafelki = false): THREE.CanvasTexture {
-  { const sk = skala4k(Math.max(w, h)); w = Math.max(1, Math.round(w * sk)); h = Math.max(1, Math.round(h * sk)); } // ULTRA: ×2 (rysunek proporcjonalny do w/h)
+  { const sk = Math.max(skala4k(Math.max(w, h)), zrodlo4k(Math.min(w, h) / Math.max(w, h)) >= ZRODLO_4K ? ZRODLO_4K / Math.max(w, h) : 0); w = Math.max(1, Math.round(w * sk)); h = Math.max(1, Math.round(h * sk)); } // źródło 4K: dłuższy bok 4096 na profilu 4K (rysunek proporcjonalny do w/h)
   const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d")!;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; dostosujTeksture(t, undefined, { nazwa: "baner-sponsora", scena: "stadion" }); t.anisotropy = Math.max(4, t.anisotropy);
   const tloRys = () => { x.clearRect(0, 0, w, h); if (tlo) { x.fillStyle = tlo; x.fillRect(0, 0, w, h); } };

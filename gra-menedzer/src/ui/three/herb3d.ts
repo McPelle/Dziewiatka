@@ -25,7 +25,7 @@
 // `utworzHerb3D(grupaPlanszy, { klub: gosp }, { rozmiar: 3, wariant: "zloty", obrot: 0.5 })` (reprezentacje: `{ federacja: kod }`),
 // h.klatka(dt) w pętli meczu, zwolnienie w sprzątaniu sceny. Tekstury tablic/belek 2D dalej z <Herb> — 3D tylko tam, gdzie widać bryłę.
 import * as THREE from "three";
-import { anizotropia4k, rozmiar4k } from "../jakosc4k/tekstury3d"; // 2.1.18: tylko parametry jakości tekstur (fundament 4K)
+import { anizotropia4k, rozmiar4k, zrodlo4k } from "../jakosc4k/tekstury3d"; import { profilAktywny } from "../jakosc4k/profil"; // 2.1.18: tylko parametry jakości tekstur (fundament 4K)
 import { obrazHerbu3D, type CelHerbu3D } from "./herb3dObraz";
 export type { CelHerbu3D } from "./herb3dObraz";
 
@@ -150,7 +150,7 @@ function mapaStudia(): THREE.Texture {
 }
 
 async function zbuduj(cel: CelHerbu3D): Promise<Zasob | null> {
-  const o = await obrazHerbu3D(cel, rozmiar4k(512), 0.9); if (!o) return null;
+  const o = await obrazHerbu3D(cel, profilAktywny().profil === "ultra" ? zrodlo4k() : rozmiar4k(512), 0.9); if (!o) return null;
   await oddaj();
   const m = maska(o.plotno);
   await oddaj();
@@ -165,7 +165,7 @@ async function zbuduj(cel: CelHerbu3D): Promise<Zasob | null> {
   const geo = new THREE.ExtrudeGeometry(ksztalty, { depth: 0.035 * wys, bevelEnabled: true, bevelThickness: 0.018 * wys, bevelSize: 0.011 * wys, bevelSegments: 3, curveSegments: 4, steps: 1 });
   geo.computeBoundingBox(); const bb = geo.boundingBox!;
   await oddaj();
-  const n = mapaNormalnych(o.plotno, rozmiar4k(256));
+  const n = mapaNormalnych(o.plotno, profilAktywny().profil === "ultra" ? zrodlo4k() / 2 : rozmiar4k(256));
   const map = new THREE.CanvasTexture(o.plotno); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = Math.max(4, anizotropia4k());
   const nmap = new THREE.CanvasTexture(n);
   // sylwetka (biała na czarnym — alphaMap czyta kanał zielony) dla rewersu

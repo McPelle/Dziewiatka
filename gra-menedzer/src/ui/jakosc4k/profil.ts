@@ -1,4 +1,4 @@
-// FUNDAMENT 4K (łatka 2.1.18) — profile jakości grafiki 3D: słaby / średni / wysoki / ULTRA-4K. BEZ importu three.js
+// FUNDAMENT 4K (łatka 2.1.18) — profile jakości grafiki 3D: słaby / średni / wysoki / 4K. BEZ importu three.js
 // (ekran ustawień i paczka startowa). Opis całości: README.md w tym katalogu.
 //   • wykryjProfil(cechy) — czysta funkcja: renderer GPU, pamięć, rdzenie, DPR, ekran, iOS/WebGPU, maks. tekstura → profil + powód;
 //   • ustawienie gracza: localStorage dz_profil ("auto" | profil) — Więcej → Ustawienia → Grafika (ta sama karta w obu karierach);
@@ -18,7 +18,7 @@ export interface ParametryProfilu {
   etykieta: string;
   /** maks. gęstość pikseli renderu (DPR) */
   dprMaks: number;
-  /** maks. liczba pikseli bufora renderu (ULTRA: 3840×2160 ≈ 8,3 Mpx) */
+  /** maks. liczba pikseli bufora renderu (4K: 3840×2160 ≈ 8,3 Mpx) */
   pikseleMaks: number;
   /** maks. bok tekstury [px] */
   teksturaMaks: number;
@@ -46,7 +46,7 @@ export const PARAMETRY: Record<ProfilGrafiki, ParametryProfilu> = {
   slaby: { profil: "slaby", etykieta: "Słaby", dprMaks: 1.5, pikseleMaks: 1.3e6, teksturaMaks: 1024, skalaTekstur: 0.5, anizotropia: 2, cienie: 0, cienieMiekkie: false, antyaliasing: false, tlum: { maks: 9000, pelneDo: 0, budzet3d: 0 }, fpsCel: 30, budzetMB: 96, lekka: true },
   sredni: { profil: "sredni", etykieta: "Średni", dprMaks: 2, pikseleMaks: 3.7e6, teksturaMaks: 2048, skalaTekstur: 1, anizotropia: 4, cienie: 1024, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 22000, pelneDo: 40, budzet3d: 700 }, fpsCel: 60, budzetMB: 192, lekka: false },
   wysoki: { profil: "wysoki", etykieta: "Wysoki", dprMaks: 2, pikseleMaks: 5.9e6, teksturaMaks: 2048, skalaTekstur: 1, anizotropia: 8, cienie: 2048, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 22000, pelneDo: 40, budzet3d: 700 }, fpsCel: 60, budzetMB: 384, lekka: false },
-  ultra: { profil: "ultra", etykieta: "ULTRA 4K", dprMaks: 3, pikseleMaks: 8.3e6, teksturaMaks: 4096, skalaTekstur: 2, anizotropia: 16, cienie: 4096, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 32000, pelneDo: 60, budzet3d: 1400 }, fpsCel: 60, budzetMB: 768, lekka: false },
+  ultra: { profil: "ultra", etykieta: "4K", dprMaks: 3, pikseleMaks: 8.3e6, teksturaMaks: 4096, skalaTekstur: 2, anizotropia: 16, cienie: 4096, cienieMiekkie: true, antyaliasing: true, tlum: { maks: 32000, pelneDo: 60, budzet3d: 1400 }, fpsCel: 60, budzetMB: 768, lekka: false },
 };
 /** iOS (Safari zamyka kartę po przekroczeniu pamięci WebContent): sufit budżetu tekstur [MB] */
 export const BUDZET_IOS_MB: Record<ProfilGrafiki, number> = { slaby: 96, sredni: 160, wysoki: 320, ultra: 512 };
@@ -76,14 +76,14 @@ export function iosProMax(c: Pick<CechyUrzadzenia, "ios" | "dpr" | "ekranW" | "e
 /** Wykrycie profilu (czysta funkcja — testowana w scripts/jakosc4k/tester.ts i parytecie 76). */
 export function wykryjProfil(c: CechyUrzadzenia): { profil: ProfilGrafiki; powod: string } {
   const gpu = c.gpu || "";
-  const ogr = (p: ProfilGrafiki, powod: string) => { // GPU, które nie przyjmie tekstury 4096, nie dostaje ULTRA
+  const ogr = (p: ProfilGrafiki, powod: string) => { // GPU, które nie przyjmie tekstury 4096, nie dostaje 4K
     if (p === "ultra" && c.maxTekstura > 0 && c.maxTekstura < 4096) return { profil: "wysoki" as const, powod: `${powod}; GPU bez tekstur 4096` };
     return { profil: p, powod };
   };
   if (PROGRAMOWY.test(gpu)) return { profil: "slaby", powod: "programowy renderer WebGL (brak akceleracji GPU)" };
   if (c.maxTekstura > 0 && c.maxTekstura < 2048) return { profil: "slaby", powod: `GPU z małymi teksturami (${c.maxTekstura})` };
   if (c.ios) {
-    if (iosProMax(c)) return ogr("ultra", "iPhone klasy Pro Max z WebGPU — ULTRA 4K (60 kl./s, budżet pamięci iOS)");
+    if (iosProMax(c)) return ogr("ultra", "iPhone klasy Pro Max z WebGPU — 4K (60 kl./s, budżet pamięci iOS)");
     return { profil: "slaby", powod: "iPhone/iPad — lekka grafika domyślnie (bezpieczna pamięć Safari)" };
   }
   if (c.pamiecGB != null && c.pamiecGB <= 3) return { profil: "slaby", powod: `mało pamięci (${c.pamiecGB} GB)` };
@@ -97,7 +97,7 @@ export function wykryjProfil(c: CechyUrzadzenia): { profil: ProfilGrafiki; powod
   // komputer / tablet bez iOS
   const piks = c.ekranW * c.ekranH * c.dpr * c.dpr;
   if (GPU_DESKTOP_MOCNY.test(gpu) && (c.pamiecGB == null || c.pamiecGB >= 8) && c.rdzenie >= 8)
-    return ogr(piks >= 3840 * 2160 * 0.85 ? "ultra" : "wysoki", piks >= 3840 * 2160 * 0.85 ? "mocne GPU i ekran 4K — ULTRA" : "mocne GPU — wysoki");
+    return ogr(piks >= 3840 * 2160 * 0.85 ? "ultra" : "wysoki", piks >= 3840 * 2160 * 0.85 ? "mocne GPU i ekran 4K — 4K" : "mocne GPU — wysoki");
   if (c.rdzenie <= 4) return { profil: "sredni", powod: `komputer z ${c.rdzenie} rdzeniami` };
   return { profil: "wysoki", powod: "komputer — wysoki" };
 }
@@ -129,7 +129,7 @@ export function krokRozgrzewki(st: StanRozgrzewki, msKlatki: number, teraz: numb
 
 // ——— rozdzielczość renderu i tekstur (czyste) ———
 /** Gęstość pikseli renderu dla sceny: scena podaje własny sufit (np. 2 w meczu, 1,25 w lekkiej grafice); profil może go tylko
- *  obniżyć (dprMaks), a ULTRA podnosi do natywnego DPR ekranu (iPhone Pro Max 3×, monitor 4K) — tylko ponad sufit sceny i tylko
+ *  obniżyć (dprMaks), a 4K podnosi do natywnego DPR ekranu (iPhone Pro Max 3×, monitor 4K) — tylko ponad sufit sceny i tylko
  *  w limicie pikseli 4K (≈ 8,3 Mpx). Dzisiejsza ostrość niższych profili bez zmian (bez regresji), nigdy poniżej 1. */
 export function dprSceny(p: ParametryProfilu, dprUrzadzenia: number, w: number, h: number, sufitSceny = 2): number {
   const dpr = dprUrzadzenia || 1, baza = Math.min(dpr, sufitSceny, p.dprMaks);
@@ -148,7 +148,7 @@ export interface OpcjeRozmiaru {
 }
 export const bajtyTekstury = (w: number, h: number, mipmapy = true, bajtyNaPiksel = 4) => Math.ceil(w * h * bajtyNaPiksel * (mipmapy ? 4 / 3 : 1));
 
-/** Rozmiar tekstury proceduralnej: `bazowy` = dzisiejsza pełna jakość (profil „wysoki”). ULTRA ×2 (do 4096), średni/wysoki
+/** Rozmiar tekstury proceduralnej: `bazowy` = dzisiejsza pełna jakość (profil „wysoki”). 4K ×2 (do 4096), średni/wysoki
  *  bez zmian (do 2048), słaby do 1024 — niższe profile tylko przycinają (bez regresji tam, gdzie kod sam już zmniejsza w lekkiej
  *  grafice). Ograniczenie GPU i budżetu pamięci: bok połówkowany, aż się zmieści. */
 export function rozmiarTekstury(p: ParametryProfilu, bazowy: number, o: OpcjeRozmiaru = {}): number {
@@ -225,7 +225,7 @@ export function zapiszKorekte(nowy: ProfilGrafiki) {
   _aktywny = null; powiadom();
 }
 
-/** „Lekka grafika” wg profilu, gdy gracz nie zdecydował (dz_lekka puste): iPhone domyślnie lekka, chyba że profil ULTRA/wysoki. */
+/** „Lekka grafika” wg profilu, gdy gracz nie zdecydował (dz_lekka puste): iPhone domyślnie lekka, chyba że profil 4K/wysoki. */
 export function lekkaDomyslna(iosDomyslnie: boolean): boolean {
   try { const a = profilAktywny(); if (a.profil === "ultra" || a.profil === "wysoki") return false; return iosDomyslnie; } catch { return iosDomyslnie; }
 }
@@ -236,13 +236,13 @@ export function naZmianeProfilu(f: Sluchacz): () => void { sluchacze.add(f); ret
 function powiadom() { const p = profilAktywny().profil; for (const f of sluchacze) { try { f(p); } catch { /* */ } } }
 
 // ——— cienie, antyaliasing, tłum (czyste; sceny podają swoje dotychczasowe wartości jako „bazowe”) ———
-/** Bok mapy cieni: ULTRA podnosi do 4096 (o ile GPU przyjmie), średni przycina do 1024, wysoki/słaby bez zmian względem sceny. */
+/** Bok mapy cieni: 4K podnosi do 4096 (o ile GPU przyjmie), średni przycina do 1024, wysoki/słaby bez zmian względem sceny. */
 export function mapaCieni(p: ParametryProfilu, bazowa: number, gpuMax = 0): number {
   if (p.profil === "ultra") return Math.max(bazowa, Math.min(bazowa * 2, p.cienie, gpuMax > 0 ? gpuMax : p.cienie)); // ×2 — auto-jakość meczu dalej może zejść
   if (p.profil === "sredni") return Math.min(bazowa, p.cienie);
   return bazowa;
 }
-/** Próbki MSAA w łańcuchu efektów (render target): przy natywnym 3× na ULTRA 2 próbki wystarczą (gęstość pikseli wygładza
+/** Próbki MSAA w łańcuchu efektów (render target): przy natywnym 3× na 4K 2 próbki wystarczą (gęstość pikseli wygładza
  *  krawędzie), oszczędzając przepustowość dla 60 kl./s; inaczej 4 (jak dotąd). Bez antyaliasingu w profilu — 0. */
 export function probkiMsaa(p: ParametryProfilu, dprRenderu: number): number {
   if (!p.antyaliasing) return 0;

@@ -1,5 +1,5 @@
 // FUNDAMENT 4K — potok tekstur three.js: JEDEN mechanizm dla tekstur proceduralnych (murawa, stroje, herby 3D, banery, piłka…).
-//   const r = rozmiar4k(1024);                       // 1024 dziś → 2048 na ULTRA (maks. 4096), przycięte GPU i budżetem pamięci
+//   const r = rozmiar4k(1024);                       // 1024 dziś → 2048 na 4K (maks. 4096), przycięte GPU i budżetem pamięci
 //   const t = teksturaProceduralna("baner", 1024, 256, (g, w, h, s) => { … rysuj w skali s … }, { scena: "stadion" });
 //   dostosujTeksture(tex, renderer, { nazwa: "murawa-albedo", scena: "mecz" }); // anizotropia, mipmapy, rejestracja w budżecie
 //   zwolnijTeksturySceny(scena3d, "mecz");            // przy zmianie sceny: dispose → licznik pamięci w dół
@@ -12,6 +12,11 @@ import { budzetSesji } from "./budzet";
 const gpuMax = () => cechyUrzadzenia().maxTekstura || 0;
 
 /** Rozmiar boku tekstury proceduralnej wg profilu (bazowy = pełna jakość „wysoki”); proporcja = wys./szer. (szacunek pamięci). */
+/** ŹRÓDŁO 4K (wymóg gracza 22.12): każdy element graficzny ma wersję źródłową 4096 px; profile niższe to wyłącznie
+ *  automatyczne zmniejszenie (wysoki/średni 2048, słaby 1024), także przez limit GPU i wolny budżet pamięci. */
+export const ZRODLO_4K = 4096;
+/** Bok tekstury ze źródła 4K dla aktywnego profilu (`proporcja` = wysokość / szerokość). Profil 4K → 4096. */
+export function zrodlo4k(proporcja = 1): number { return rozmiar4k(ZRODLO_4K, proporcja); }
 export function rozmiar4k(bazowy: number, proporcja = 1): number {
   return rozmiarTekstury(parametryAktywne(), bazowy, { gpuMax: gpuMax(), wolneB: budzetSesji().wolneB, proporcja });
 }
@@ -53,7 +58,7 @@ export function dostosujTeksture<T extends THREE.Texture>(t: T, renderer?: { cap
 }
 
 /** Tekstura proceduralna w rozdzielczości profilu. `rysuj` dostaje kontekst już przeskalowany (s = rozmiar/bazowy) — kod rysunku
- *  pisany dla bazowego rozmiaru daje na ULTRA ostrzejszy obraz bez zmian. */
+ *  pisany dla bazowego rozmiaru daje na 4K ostrzejszy obraz bez zmian. */
 export function teksturaProceduralna(nazwa: string, bazW: number, bazH: number, rysuj: (g: CanvasRenderingContext2D, w: number, h: number, s: number) => void,
   o: { scena?: string; srgb?: boolean; powtarzaj?: boolean; renderer?: { capabilities?: { getMaxAnisotropy?: () => number } } } = {}): THREE.CanvasTexture {
   const w = rozmiar4k(bazW, bazH / bazW), s = w / bazW, h = Math.max(1, Math.round(bazH * s));

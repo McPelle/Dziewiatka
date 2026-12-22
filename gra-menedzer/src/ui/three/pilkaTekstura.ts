@@ -3,7 +3,7 @@
 // Bez prawdziwych producentów. Rozdzielczość wg auto-jakości: telefon/tryb lekki 256×128, średni 512×256, wysoki 1024×512;
 // tekstury w pamięci podręcznej (klucz: piłka × zima × rozmiar) — kilka meczów pod rząd nie liczy wzoru ponownie.
 import * as THREE from "three";
-import { anizotropia4k, rozmiar4k, zarejestrujTeksture } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K
+import { anizotropia4k, zarejestrujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; // 2.1.18: fundament 4K
 import { indeksWzoru, kierunekUV } from "../../engine/pilkaRozgrywek/wzory";
 import { barwyNaMecz, type PilkaMeczu } from "../../engine/pilkaRozgrywek";
 import { uriLogo } from "../logoSponsora";
@@ -41,7 +41,7 @@ const PAMIEC = new Map<string, THREE.CanvasTexture>();
 /** Tekstura piłki (sRGB, mipmapy, anizotropia) — wspólna dla wszystkich miejsc sceny. */
 export function teksturaPilki(p: PilkaMeczu, o: { zima: boolean; jakosc: number; lekka: boolean }): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
-  const r0 = rozmiarTeksturyPilki(o.jakosc, o.lekka), r = o.lekka ? r0 : rozmiar4k(r0, 0.5), k = // ULTRA: do 2048×1024
+  const r0 = rozmiarTeksturyPilki(o.jakosc, o.lekka), r = o.lekka ? r0 : Math.max(r0, zrodlo4k(0.5)), k = // źródło 4K: 4096×2048 (niższe profile — zmniejszenie)
     `${p.id}|${p.marka.id}|${o.zima ? 1 : 0}|${r}`;
   const jest = PAMIEC.get(k); if (jest) return jest;
   const c = document.createElement("canvas");

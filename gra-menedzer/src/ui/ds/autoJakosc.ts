@@ -8,7 +8,7 @@
 // Diagnostyka: window.__dzAutoJakosc (powód decyzji). Na natywnych nic nie robi.
 import { Platform } from "react-native";
 import { sondaWebgl } from "../sondaWebgl";
-import { ustawSondeGpu } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — profile słaby/średni/wysoki/ULTRA
+import { ustawSondeGpu } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — profile słaby/średni/wysoki/4K
 import { zainstalujRozgrzewkeProfilu } from "../jakosc4k/rozgrzewka";
 
 const WEB = Platform.OS === "web" && typeof window !== "undefined" && typeof document !== "undefined";

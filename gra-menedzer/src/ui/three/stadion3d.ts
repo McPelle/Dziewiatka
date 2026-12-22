@@ -3,7 +3,7 @@
 // bandy reklamowe z nazwami sponsorów, tablica wyników, kibice (instancje), otoczenie miasto/wieś, place budowy.
 import { postacOsoby } from "./osoby3d";
 import * as THREE from "three";
-import { anizotropia4k, dostosujTeksture, skala4k } from "../jakosc4k/tekstury3d"; import { cechyUrzadzenia, mapaCieni, parametryAktywne, tlumProfilu } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — rozdzielczość i anizotropia wg profilu
+import { anizotropia4k, dostosujTeksture, zrodlo4k } from "../jakosc4k/tekstury3d"; import { cechyUrzadzenia, mapaCieni, parametryAktywne, tlumProfilu } from "../jakosc4k/profil"; // 2.1.18: fundament 4K — rozdzielczość i anizotropia wg profilu
 import { KIBICE_ATLAS, KIBICE_KOL, KIBICE_MASKA, KIBICE_N, KIBICE_WIER } from "./zasoby/kibice";
 import { obiekt } from "./zasobyBlender";
 import { KRZESLA_TEX } from "./zasoby/krzesla";
@@ -64,12 +64,12 @@ function wariantMurawy(klub: Klub, deszcz: boolean): WariantMurawy {
 }
 function teksturaMurawy(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false, w?: WariantMurawy): THREE.CanvasTexture {
   const wr = w ?? { pasy: 18, kratka: true, krzywe: 0, kaluze: false, ziarno: 1, lysiny: 1 };
-  const k = `${sztuczna}|${Math.round(zuzycie * 20)}|${snieg}|${lekka}|${skala4k(2048)}|${JSON.stringify(wr)}|${DL}x${SZ}`; let t = _cacheMurawy.get(k);
+  const k = `${sztuczna}|${Math.round(zuzycie * 20)}|${snieg}|${lekka}|${zrodlo4k(664 / 1024)}|${JSON.stringify(wr)}|${DL}x${SZ}`; let t = _cacheMurawy.get(k);
   if (!t) { if (_cacheMurawy.size > 3) _cacheMurawy.clear(); t = rysujMurawe(sztuczna, Math.round(zuzycie * 20) / 20, snieg, lekka, wr); _cacheMurawy.set(k, t); }
   return t;
 }
 function rysujMurawe(sztuczna: boolean, zuzycie: number, snieg: boolean, lekka = false, w: WariantMurawy = { pasy: 18, kratka: true, krzywe: 0, kaluze: false, ziarno: 1, lysiny: 1 }): THREE.CanvasTexture {
-  const S = lekka ? 1 : 2 * skala4k(2048), c = canvas(1024 * S, 664 * S), g = c.getContext("2d")!; const W = c.width, H = c.height;
+  const S = lekka ? 1 : Math.max(1, Math.round(zrodlo4k(664 / 1024) / 1024)), c = canvas(1024 * S, 664 * S), g = c.getContext("2d")!; const W = c.width, H = c.height;
   const a = sztuczna ? "#2f8f45" : "#3c9c41", b = sztuczna ? "#2a8340" : "#327f36";
   const PASY = w.pasy; let hz = w.ziarno; const los = () => { hz = (Math.imul(hz ^ (hz >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((hz >>> 0) % 10000) / 10000; };
   for (let i = 0; i < PASY; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect((i * W) / PASY, 0, W / PASY + 1, H); }
@@ -522,7 +522,7 @@ if (ny > 0.76 && ny < 0.935 && vPosW.y > 0.4) {
   }).filter((o) => Number.isFinite(o.min.x));
   const wsz = zrodla.reduce((a, z) => a + (z.dolne.length + z.gorne.length) / 3, 0);
   // gęsto: miejsca co ~0,55 m w każdym rzędzie; kibic = lekka sylwetka (2 trójkąty) zwrócona do boiska → dużo więcej postaci
-  const tl4k = tlumProfilu(parametryAktywne(), !!o.lekka); // 2.1.18: LOD tłumu z profilu (lekka jak dotąd: 9000; ULTRA 32 000, kibice 3D do 60 m)
+  const tl4k = tlumProfilu(parametryAktywne(), !!o.lekka); // 2.1.18: LOD tłumu z profilu (lekka jak dotąd: 9000; 4K 32 000, kibice 3D do 60 m)
   const ile = Math.min(tl4k.maks, Math.round(wsz * Math.min(1, o.widzowie / Math.max(1, poj))));
   if (ile > 0) {
     const frac = ile / wsz;
@@ -902,7 +902,7 @@ export function swiatla(scena: THREE.Scene, noc: boolean, mgla: boolean, lekka: 
   const slonce = new THREE.DirectionalLight(noc ? 0xfff4dd : wieczor ? 0xffa35a : 0xfff2d8, noc ? 1.6 : wieczor ? 2.6 : 2.4);
   if (noc) slonce.position.set(20, 90, 30); else if (wieczor) slonce.position.set(120, 32, 70); else slonce.position.set(60, 80, 45);
   hemi.intensity *= so.hemi; if (!noc) slonce.intensity *= so.slonce; if (opad === "snieg") hemi.groundColor.set(0x9aa0a8); slonce.shadow.intensity = so.cienMaks; slonce.shadow.radius = so.promienCienia;
-  slonce.castShadow = true; { const m = mapaCieni(parametryAktywne(), lekka ? 1024 : 2048, cechyUrzadzenia().maxTekstura); slonce.shadow.mapSize.set(m, m); } // 2.1.18: ULTRA 4096
+  slonce.castShadow = true; { const m = mapaCieni(parametryAktywne(), lekka ? 1024 : 2048, cechyUrzadzenia().maxTekstura); slonce.shadow.mapSize.set(m, m); } // 2.1.18: 4K 4096
   const c = slonce.shadow.camera as THREE.OrthographicCamera; c.left = -75; c.right = 75; c.top = 55; c.bottom = -55; c.near = 10; c.far = 260; slonce.shadow.bias = -0.0004;
   objmijCieniemBoisko(slonce);
   scena.add(slonce);

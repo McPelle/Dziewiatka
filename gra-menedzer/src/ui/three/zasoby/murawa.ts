@@ -8,7 +8,7 @@
 // – parametry jakości wg poziomu ligi (Ekstraklasa: hybryda, gęsta, ciemnozielona … klasa C: plamy, koniczyna, zeschnięta)
 // Siatka: PlaneGeometry (boisko DL×SZ albo otoczenie) obrócona -90° wokół X, środek w środku boiska — współrzędne lokalne = metry.
 import * as THREE from "three";
-import { anizotropia4k, zarejestrujTeksture } from "../../jakosc4k/tekstury3d"; // 2.1.18: anizotropia wg profilu (ULTRA 16×), licznik pamięci
+import { anizotropia4k, zarejestrujTeksture } from "../../jakosc4k/tekstury3d"; // 2.1.18: anizotropia wg profilu (4K 16×), licznik pamięci
 import { MUR_MAPA, MUR_MAPA_ZASIEG, MUR_TRAWA_A, MUR_TRAWA_N, MUR_ZIEMIA_A, MUR_ZIEMIA_N } from "./murawaDane";
 import { widokMurawyNazwy } from "../../../engine/murawa/hak";
 import { GLSL_POL_LINII, glslLinii } from "../liniiBoiska";

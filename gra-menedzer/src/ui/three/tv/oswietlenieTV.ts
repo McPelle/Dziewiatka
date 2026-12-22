@@ -171,7 +171,7 @@ export function oswietlenieTV(scena: THREE.Scene, sw: SwiatlaSceny, o: OpcjeOswi
     ? mglaWarstwy(scena, o.pogoda === "mgla" ? 0.32 : o.pogoda === "deszcz" ? 0.12 : 0.1, (scena.fog as THREE.Fog | null)?.color ?? new THREE.Color(0xb9c2c8)) : undefined;
 
   // ——— kaskada cieni ———
-  const cien4k = (b: number) => mapaCieni(parametryAktywne(), b, cechyUrzadzenia().maxTekstura); // 2.1.18: ULTRA — mapa cieni ×2 (do 4096)
+  const cien4k = (b: number) => mapaCieni(parametryAktywne(), b, cechyUrzadzenia().maxTekstura); // 2.1.18: 4K — mapa cieni ×2 (do 4096)
   let polAkt = 0, mapa = cien4k(Math.min(o.cienMaks ?? 2048, o.lekka ? 1024 : 2048)), klatka = 0;
   const _c = new THREE.Vector3(), _kier = new THREE.Vector3();
   const ustawMape = (n: number) => { if (s.shadow.mapSize.x === n) return; s.shadow.mapSize.set(n, n); s.shadow.map?.dispose(); s.shadow.map = null as unknown as THREE.WebGLRenderTarget; };

@@ -28,7 +28,7 @@ const NAZWA_OBRYSU: Record<string, string> = { S: "trybuna główna", N: "trybun
 
 /** Lekka grafika: włączona ręcznie, albo domyślnie na iPhonie/iPadzie (tam ciężkie shadery przygotowują się bardzo długo). */
 export const jestIOS = () => typeof navigator !== "undefined" && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && (navigator as any).maxTouchPoints > 1));
-export const lekkaGrafika = () => { if (typeof window === "undefined") return false; const v = window.localStorage?.getItem("dz_lekka"); return v === "1" || (v === null && lekkaDomyslna(jestIOS())); }; // 2.1.18: iPhone klasy Pro Max (profil ULTRA/wysoki) — pełna grafika
+export const lekkaGrafika = () => { if (typeof window === "undefined") return false; const v = window.localStorage?.getItem("dz_lekka"); return v === "1" || (v === null && lekkaDomyslna(jestIOS())); }; // 2.1.18: iPhone klasy Pro Max (profil 4K/wysoki) — pełna grafika
 /** Leniwy start podglądu (scena tworzona przy zbliżeniu do ekranu); tylko web z IntersectionObserver. */
 const leniwyStart = () => typeof window !== "undefined" && typeof IntersectionObserver !== "undefined";
 export const grafika3D = () => typeof window !== "undefined" && !!window.WebGLRenderingContext && window.localStorage?.getItem("dz_3d") !== "0";

@@ -1,4 +1,4 @@
-// Ustawienia → Grafika: jakość obrazu 3D — Auto / Słaby / Średni / Wysoki / ULTRA 4K (fundament 4K, łatka 2.1.18). Bez three.js.
+// Ustawienia → Grafika: jakość obrazu 3D — Auto / Słaby / Średni / Wysoki / 4K (fundament 4K, łatka 2.1.18). Bez three.js.
 // Ta sama karta w hubie „Więcej” menedżera i w „Świecie” kariery zawodnika (UstawieniaGrafiki) — identycznie w 4 karierach.
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
@@ -21,7 +21,7 @@ export function UstawieniaProfilu({ poZmianie }: { poZmianie?: () => void }) {
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: K.linia, paddingVertical: 8 }}>
       <Text style={st.tekst}>Jakość obrazu 3D</Text>
-      <Text style={st.maly}>„Auto” dobiera jakość do urządzenia i sam ją obniża, gdy obraz przestaje być płynny (i podnosi, gdy jest zapas). ULTRA 4K: tekstury murawy, strojów, herbów i banerów w 4K, pełna rozdzielczość ekranu. Zmiana działa od następnej sceny 3D.</Text>
+      <Text style={st.maly}>„Auto” dobiera jakość do urządzenia i sam ją obniża, gdy obraz przestaje być płynny (i podnosi, gdy jest zapas). 4K: tekstury murawy, strojów, herbów i banerów w 4K, pełna rozdzielczość ekranu. Zmiana działa od następnej sceny 3D.</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 }} accessibilityRole="radiogroup" accessibilityLabel="Jakość obrazu 3D">
         {OPCJE.map((o) => (
           <Pressable key={o.v} accessibilityRole="radio" accessibilityState={{ checked: ust === o.v }} onPress={() => { ustawUstawienieProfilu(o.v); setUst(o.v); odswiez((n) => n + 1); poZmianie?.(); }}
