@@ -1218,7 +1218,7 @@ async function sekcja2120StatystykiMeczu() {
   const raz: string[] = [];
   for (const [tryb, sw0] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
     const baza = JSON.parse(JSON.stringify(sw0)) as StanGry;
-    const l = baza.ligi[2]; baza.mojKlub = l.kluby[0]; (baza as any).ziarnoMeczow = 2120; baza.trener = "Trener Parytetu"; // światy różnią się tylko nazwą trenera (komentarz meczu)
+    const l = baza.ligi[2]; baza.mojKlub = l.kluby[0]; (baza as any).ziarnoMeczow = 2120; // 2.1.21: bez wyrównywania nazwiska trenera — wynik nie zależy od nazwiska (komentarz ma osobny strumień losowania)
     baza.taktyka.sklad = MZ.autoSklad(baza, baza.mojKlub, baza.taktyka.formacja); // klub gracza ze składem (świat testowy startuje bez wyboru klubu)
     const kop = JSON.stringify(baza);
     const nowy = () => JSON.parse(kop) as StanGry;
@@ -1238,7 +1238,7 @@ async function sekcja2120StatystykiMeczu() {
     // — P44: pełne statystyki z toru piłki —
     const d = a.stP!.d; const zaw = Object.values(a.stP!.zaw);
     const strzZaw = zaw.reduce((x, v) => x + v[SM.PZ.strzaly], 0);
-    ok(!!a.stP && d.pod[0] > 0 && d.pod[1] > 0 && d.podC[0] <= d.pod[0] && d.podC[1] <= d.pod[1] && d.pk[0] + d.pk[1] > 0 && d.pow[0] + d.pow[1] > 0 && strzZaw > 0 && strzZaw <= a.staty.strz[0] + a.staty.strz[1],
+    ok(!!a.stP && d.pod[0] > 0 && d.pod[1] > 0 && d.podC[0] <= d.pod[0] && d.podC[1] <= d.pod[1] && d.pk[0] + d.pk[1] > 0 && d.pow[0] + d.pow[1] > 0 && strzZaw > 0 && strzZaw === a.staty.strz[0] + a.staty.strz[1],
       `${tryb}: P44 podania ${d.pod.join("–")} (celne ${d.podC.join("–")}), pole karne ${d.pk.join("–")}, w powietrzu ${d.pow.join("–")}, na ziemi ${d.ziem.join("–")}, przechwyty ${d.prz.join("–")}; strzały przypisane ${strzZaw}/${a.staty.strz[0] + a.staty.strz[1]}`);
     const tab = SM.tabelaPelnych(d, a.staty).map((w) => w[0]);
     ok(["Podania", "Celność podań", "Akcje w polu karnym", "Pojedynki w powietrzu (wygrane)", "Pojedynki na ziemi (wygrane)", "Przechwyty", "Interwencje bramkarza", "Faule", "Spalone"].every((x) => tab.includes(x)), `${tryb}: P44 tabela obu drużyn (${tab.length} wierszy) — ta sama na żywo i po meczu`);
@@ -1258,9 +1258,15 @@ async function sekcja2120StatystykiMeczu() {
     const w6 = MZ.zagrajMecz(s6, dr(l.kluby[4]), dr(l.kluby[5]), false);
     const z6 = SM.statyDlaWyniku(s6, w6);
     ok(z6?.model === "szybki" && !z6.d, `${tryb}: P52 mecz modelu szybkiego zapisany jako „szybki” (bez pełnych statystyk — relacja pokazuje ostrzeżenie)`);
-    raz.push(JSON.stringify([a.gd, a.gg, a.staty, a.stP, zap, q, z6?.model]));
+    // — 2.1.21 (0): nazwisko trenera nie zmienia meczu; mecz tła = mecz oglądany —
+    const sN = nowy(); sN.trener = "Zupełnie Inne Nazwisko"; const aN = graj(sN);
+    ok(aN.gd === a.gd && aN.gg === a.gg && JSON.stringify(aN.staty) === JSON.stringify(a.staty), `${tryb}: 2.1.21 inne nazwisko trenera → ten sam mecz (${aN.gd}:${aN.gg}) — komentarz losuje osobnym strumieniem`);
+    const sT1 = nowy(), sT2 = nowy(); const t1 = N.rozpocznijMeczNaZywo(sT1, l.kluby[2], l.kluby[3], { tlo: true }); N.dograjDoKonca(sT1, t1);
+    const t2 = N.rozpocznijMeczNaZywo(sT2, l.kluby[2], l.kluby[3]); N.dograjDoKonca(sT2, t2);
+    ok(t1.gd === t2.gd && t1.gg === t2.gg && JSON.stringify(t1.staty.xg) === JSON.stringify(t2.staty.xg), `${tryb}: 2.1.21 mecz w tle i oglądany — ten sam wynik (${t1.gd}:${t1.gg}) i xG`);
+    raz.push(JSON.stringify([a.gd, a.gg, a.staty, a.stP, zap, q, z6?.model, await dyscyplina2121(nowy(), tryb)]));
   }
-  ok(raz.length === 2 && raz[0] === raz[1], "1:1 — ten sam mecz, te same statystyki, zapis i wskaźniki w karierze menedżera i zawodnika (ZG, ZS liczą tym samym kodem)");
+  ok(raz.length === 2 && raz[0] === raz[1], "1:1 — ten sam mecz, te same statystyki, zapis, wskaźniki i dyscyplina (2.1.21) w karierze menedżera i zawodnika (ZG, ZS liczą tym samym kodem)");
   // — P52: pomiar —
   const P = SM.POMIAR_MODELI;
   ok(P.szczeble.length >= 4 && P.szczeble.every((x) => x.szybki.mecze >= 600 && x.naZywo.mecze >= 600) && P.ziarno > 0, `P52 pomiar modeli w pliku: ${P.szczeble.length} szczeble × ${P.meczeNaSzczebel} meczów (ziarno ${P.ziarno}, skrypt scripts/statystyki-meczu/pomiar-modeli.ts)`);
@@ -1275,6 +1281,67 @@ async function sekcja2120StatystykiMeczu() {
   ok(/zapiszMeczNaZywo\(/.test(rej) && /zapiszMeczSzybki\(/.test(rej) && /pelne: m\.stP\.zaw/.test(rej), "hak w statystykiLigowe/rejestr.ts: zapis obu modeli i liczniki zawodnika (mecz.ts bez zmian)");
   const ui = ["src/ui/MeczNaZywo.tsx:PelneStatyLive", "src/ui/mecz/Relacja.tsx:PelneStatyPoMeczu", "src/ui/statystykiLigowe/StatystykiZawodnika.tsx:Na90Kafle", "src/ui/zawodnik/KarieraZawodnika.tsx:Na90Kafle", "src/ui/SkautPanel.tsx:linia90", "src/ui/ProfilZawodnika.tsx:Na90Porownanie", "src/ui/Osiagniecia.tsx:ostrzezenieModelu"];
   ok(ui.every((x) => { const [f, n] = x.split(":"); return czytaj(f).includes(`<${n}`) || czytaj(f).includes(`${n}(`); }), "widoki: statystyki na żywo i po meczu (relacja wspólna dla obu karier), na 90' w profilu, karierze zawodnika, skautingu i porównaniu, ostrzeżenie w ustawieniach");
+}
+
+/** 2.1.21 — dyscyplina z listy 150 (P23, P25, P26, P27, P28) na jednym świecie; wynik do porównania 1:1 między karierami. */
+async function dyscyplina2121(s: StanGry, tryb: string): Promise<string> {
+  const KP = await import("../../src/engine/kapitanowie");
+  const RZ = await import("../../src/engine/rozstrzygniecie");
+  const KS = await import("../../src/engine/dyscyplinaRealia/kasowanie");
+  const DY = await import("../../src/engine/dyscyplinaRealia/dyskryminacja");
+  const WI = await import("../../src/engine/dyscyplinaRealia/wideo");
+  const GD = await import("../../src/engine/generatorDyscypliny");
+  const TU = await import("../../src/engine/trybunyKibicow/uefa");
+  const { ustawZiarno: uz } = await import("../testy-gry/srodowisko");
+  const out: unknown[] = []; const mk = s.kluby[s.mojKlub]; const l = s.ligi[mk.poziom - 1]; const ryw = l.kluby.find((x) => x !== mk.id)!;
+  // P23
+  const xi = { dom: s.taktyka.sklad.slice(0, 11), gosc: s.kluby[ryw].zawodnicy.slice(0, 11), sektorGosci: false };
+  const lk = KP.losowanieKarnych(s, mk.id, ryw, "1:1", xi);
+  ok(lk.teksty.length === 2 && /bramk/.test(lk.teksty[0]) && /Drugi rzut monetą/.test(lk.teksty[1]) && !!lk.kapitanDom && (lk.wygral === lk.pierwszy || /oddaje/.test(lk.teksty[1])),
+    `${tryb}: P23 seria karnych — dwa rzuty monetą (bramka, kolejność), kapitanowie z boiska; wygrał ${lk.wygral}, pierwszy strzela ${lk.pierwszy}`);
+  uz(5); const sg = RZ.seriaKarnych(60, 50, "gosc"); uz(5); const sd = RZ.seriaKarnych(50, 60, "dom");
+  ok(JSON.stringify(sg.d) === JSON.stringify(sd.g) && JSON.stringify(sg.g) === JSON.stringify(sd.d) && sg.zwyciezca !== sd.zwyciezca, `${tryb}: P23 seria z kolejnością po losowaniu — goście pierwsi to lustro serii gospodarzy`);
+  ok(/losowanieKarnych\(s, w\.dom, w\.gosc, "sym"\)/.test(czytaj("src/engine/puchar.ts")) && /lk\.teksty/.test(czytaj("src/engine/meczNaZywo.ts")), `${tryb}: P23 procedura w meczu na żywo (relacja) i w symulowanym PP`);
+  out.push(lk);
+  // P25
+  const z = s.zawodnicy[mk.zawodnicy[0]]; z.kartki = 4; z.zawieszenie = 3; KS.ewidencjaPauzZaZolte(s, z.id, 0, 1);
+  const kom = KS.przedawnieniePauzZaZolte(s);
+  ok(z.zawieszenie === 2 && KS.pauzaZaZolte(s, z.id) === 0 && kom.length === 1 && /nie przechodzi/.test(kom[0]), `${tryb}: P25 nowy sezon — pauza za napomnienia przepada (${kom[0]?.slice(0, 70)}…), za czerwoną zostaje (${z.zawieszenie})`);
+  const pp = KS.kartkiNowejEdycjiPP({ zolte: { a: 3, b: 1 }, pauza: { a: 1, b: 2 }, pauzaCz: { b: 1 } });
+  ok(JSON.stringify(pp) === JSON.stringify({ zolte: {}, pauza: { b: 1 }, pauzaCz: { b: 1 } }), `${tryb}: P25 Puchar Polski — nowa edycja: żółte (także z etapu ZPN) anulowane, przechodzi tylko pauza za czerwoną`);
+  const lic = KS.licznikiKartek(s, z);
+  ok(lic[0]?.rozgrywki === "Liga" && lic[0].pauza === 2 && /<Wiersz etyk="Kartki wg rozgrywek"/.test(czytaj("src/ui/ProfilZawodnika.tsx")), `${tryb}: P25 osobne liczniki kartek w profilu (${lic.map((x) => x.rozgrywki).join(", ")})`);
+  out.push(kom, pp, lic);
+  // P26
+  const z2 = s.zawodnicy[mk.zawodnicy[1]]; z2.zawieszenie = 3; mk.kasa = 1e6;
+  const o = GD.orzeczenieSpecjalne(s, { organ: "KD", podmiot: "zawodnik", klubId: mk.id, osobaId: z2.id, osoba: z2.nazwisko, moje: true, pewne: true, wymiar: 3, tresc: "dyskwalifikacja na 3 mecze — poważny faul", podstawa: "test" });
+  o.odwolanie = { status: "mozliwe", termin: s.kolejka + 1, oplata: 750 };
+  const kasa0 = mk.kasa; const t1 = GD.zlozOdwolanie(s, o.id);
+  ok(o.odwolanie.status === "zlozone" && o.odwolanie.wstrzymane === 2 && z2.zawieszenie === 1 && mk.kasa === kasa0 - 750 && /wstrzymane/.test(t1), `${tryb}: P26 odwołanie wstrzymuje wykonanie kary ponad pauzę z automatu (zostaje ${z2.zawieszenie}, wstrzymane ${o.odwolanie.wstrzymane}); kaucja 750 zł`);
+  const D = GD.stanDyscypliny(s); D.ostatnio = undefined; GD.tydzienDyscypliny(s, s.kolejka);
+  const st = o.odwolanie.status; const oczek = ({ utrzymane: 3, zlagodzone: 2, uchylone: 0 } as Record<string, number>)[st];
+  ok(oczek !== undefined && z2.zawieszenie === oczek && !o.odwolanie.wstrzymane && !!o.odwolanie.sklad && !!o.odwolanie.uzasadnienie,
+    `${tryb}: P26 decyzja II instancji (${st}, pauza ${z2.zawieszenie}), skład: ${o.odwolanie.sklad}; uzasadnienie: ${o.odwolanie.uzasadnienie}`);
+  const o2 = GD.orzeczenieSpecjalne(s, { organ: "KD", podmiot: "zawodnik", klubId: mk.id, osobaId: z2.id, osoba: z2.nazwisko, moje: true, pewne: true, wymiar: 2, tresc: "x", podstawa: "test" });
+  o2.odwolanie = { status: "mozliwe", termin: s.kolejka + 1, oplata: 750 };
+  ok(GD.decyzjaKlubuOOdwolaniu(s, o2) && /karieraZawodnika && r <= od\.termin && decyzjaKlubuOOdwolaniu/.test(czytaj("src/engine/generatorDyscypliny/index.ts")) && /!s\.karieraZawodnika/.test(czytaj("src/ui/WydzialDyscypliny.tsx")),
+    `${tryb}: P26 w karierze zawodnika o odwołaniu decyduje klub (reguła), menedżer — przycisk w Wydziale Dyscypliny`);
+  out.push(t1, st, z2.zawieszenie, o.odwolanie.sklad);
+  // P27
+  const a1 = DY.sankcjaDyskryminacjiPzpn(s, mk.id), a2 = DY.sankcjaDyskryminacjiPzpn(s, mk.id), a3 = DY.sankcjaDyskryminacjiPzpn(s, mk.id);
+  ok(a1.pkt === 0 && !a1.bezPublicznosci && a2.pkt === 3 && a2.bezPublicznosci && a3.pkt === 6, `${tryb}: P27 PZPN — 1. naruszenie: kara pieniężna; 2.: ${a2.pkt} pkt i mecz bez publiczności; 3.: ${a3.pkt} pkt (RD art. 67 § 2: do 3 / do 6)`);
+  const tu = TU.karaDyskryminacjiUefa(s, mk.id, true, "t|t", 30); const sk0 = { ...TU.sankcjeUefa(s, mk.id) };
+  TU.kibiceUefa(s, { id: "t", dom: mk.id, gosc: undefined, domNazwa: mk.nazwa, goscNazwa: "Rywal" }); const sk1 = TU.sankcjeUefa(s, mk.id);
+  TU.karaDyskryminacjiUefa(s, mk.id, false, "t2|t2", 30); TU.kibiceUefa(s, { id: "t2", dom: undefined, gosc: mk.id, domNazwa: "Rywal", goscNazwa: mk.nazwa }); const sk2 = TU.sankcjeUefa(s, mk.id);
+  ok(!!tu && /częściowe zamknięcie/.test(tu) && sk0.trybuna === 0 && sk1.trybuna >= 1 && (sk2.bez ?? 0) >= 1 && sk2.wyjazdy >= 1, `${tryb}: P27 UEFA — kara i częściowe zamknięcie od następnego meczu; recydywa: zakaz biletów i mecz bez publiczności (DR art. 14, 25)`);
+  out.push(a2, a3, tu, sk2);
+  // P28
+  let r = 0, sp: ReturnType<typeof WI.pomylkaCoDoOsoby>; const zc = s.zawodnicy[s.taktyka.sklad[5]];
+  for (r = 1; r < 400 && !(sp = WI.pomylkaCoDoOsoby(s, mk.id, zc, r, s.taktyka.sklad)); r++);
+  ok(!!sp && sp.id !== zc.id && /POMYLKA_OSOBY\.zrodlo/.test(czytaj("src/engine/generatorDyscypliny/index.ts")) && /czynNiedostrzezony\(s, mk\.id/.test(czytaj("src/engine/generatorDyscypliny/index.ts")),
+    `${tryb}: P28 pomyłka co do osoby (kolejka ${r}): kara z automatu anulowana, ukarany ${sp?.nazwisko}; czyn niedostrzeżony — kara z nagrania (RD art. 48, 49)`);
+  out.push(r, sp?.id);
+  return JSON.stringify(out);
 }
 
 // ——— 27. łatka 1.19 B: silnik i balans — jeden kod w obu trybach i w kadrach ———

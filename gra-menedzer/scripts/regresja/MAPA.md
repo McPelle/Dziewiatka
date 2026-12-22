@@ -738,6 +738,18 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.21 (22.12.2026)
+
+| # | Co działa | Test |
+|---|---|---|
+| 1 | Wynik meczu nie zależy od nazwiska trenera: komentarz losuje osobnym strumieniem, kadra sędziów bez nazwiska; mecz w tle i oglądany kończą się tak samo | `parytet-trybow (88)` [łańcuch] |
+| 2 | Każdy strzał ma strzelca (dobitki, główki, stałe fragmenty, kontry, karne) — suma strzałów zawodników równa licznikowi drużyny | `parytet-trybow (88)` [łańcuch] |
+| 3 | Seria rzutów karnych: dwa rzuty monetą — sędzia wybiera bramkę (ze względów bezpieczeństwa z dala od sektora gości), kapitan, który wygra drugi, decyduje o kolejności; w relacji meczu na żywo i w pucharze symulowanym | `parytet-trybow (88)` [łańcuch] |
+| 4 | Kary niewykonane: pauza za żółte kartki przepada po sezonie (klub płaci jak za kolejną żółtą), za czerwoną przechodzi; nowa edycja Pucharu Polski — żółte (także z etapu ZPN) anulowane, pauza za czerwoną zostaje; liczniki kartek liga / PP / UEFA w profilu | `parytet-trybow (88)` [łańcuch] |
+| 5 | Odwołanie: kaucja wg szczebla (trener 350 zł), wstrzymanie wykonania kary (poza rygorem i pauzą z automatu), skład Komisji Odwoławczej i uzasadnienie w decyzji; w karierze zawodnika o odwołaniu decyduje klub | `parytet-trybow (88)` [łańcuch] |
+| 6 | Dyskryminacja kibiców po meczu: PZPN — kolejne naruszenie w 2 sezony to punkty ujemne (3, potem 6) i mecz bez publiczności; UEFA — kara i częściowe zamknięcie albo zakaz biletów na wyjazd, recydywa — mecz bez publiczności | `parytet-trybow (88)` [łańcuch] |
+| 7 | Nagranie po meczu: pomyłka co do osoby — kartka anulowana, karę dostaje sprawca; brutalny faul niedostrzeżony przez sędziego — 2 mecze dyskwalifikacji | `parytet-trybow (88)` [łańcuch] |
+
 ## 2.1.20 (22.12.2026)
 
 | # | Co działa | Test |
