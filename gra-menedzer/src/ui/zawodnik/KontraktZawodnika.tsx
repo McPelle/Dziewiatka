@@ -12,6 +12,7 @@ import {
   ZASADY_KONTRAKTOW, stanKontraktow, type OfertaZawodnika, type WarunkiOferty,
 } from "../../engine/kontrakty";
 import { kzStan, mojZawodnik } from "../../engine/karieraZawodnika";
+import { klauzuleTransferowe } from "../../engine/przepisyTransferowe/odsprzedaz";
 import { zl } from "../../engine/losuj";
 import { Sekcja, WierszDanych } from "../komponenty";
 import { GieldaPlotek } from "../GieldaPlotek";
@@ -101,6 +102,7 @@ export function KontraktZawodnika({ s, odswiez }: { s: StanGry; odswiez: () => v
         {z.bonusy && (z.bonusy.gol || z.bonusy.mecz) ? <WierszDanych etyk="Premie" wart={`gol ${zl(z.bonusy.gol)} · mecz ${zl(z.bonusy.mecz)}`} /> : null}
         {z.klauzula ? <WierszDanych etyk="Odstępne" wart={zl(z.klauzula)} /> : null}
         {z.udzialTransferu ? <WierszDanych etyk="Udział w transferze" wart={`${z.udzialTransferu}%`} /> : null}
+        {klauzuleTransferowe(s, z).map(([e, w]) => <WierszDanych key={e} etyk={e} wart={w} />)}
         <KartaZapisow s={s} z={z} gracz odswiez={odswiez} Wiersz={WierszZapisu} />
         {z.macierzysty ? <WierszDanych etyk="Wypożyczenie" wart={`z klubu ${s.kluby[z.macierzysty]?.nazwa ?? ""} do końca sezonu`} /> : null}
         {z.prosiOTransfer ? <Text style={[st.maly, { marginTop: 4 }]}>Klub zgodził się na Twoje odejście — czekasz na oferty.</Text> : null}

@@ -106,7 +106,7 @@ export function opcjaWykupuAI(s: StanGry, z: Zawodnik, sprzedajacy: Klub, kupiec
 export function rozliczWykupyAI(s: StanGry, r: Rng): string[] {
   const out: string[] = [];
   for (const z of Object.values(s.zawodnicy)) {
-    if (!z.wykup || !z.macierzysty || !z.klubId || z.klubId === s.mojKlub) continue; // wykup gracza — zakonczWypozyczenia
+    if (!z.wykup || !z.macierzysty || !z.klubId || (z.klubId === s.mojKlub && !s.karieraZawodnika)) continue; // wykup gracza — zakonczWypozyczenia; 2.1.19: w karierze zawodnika klub wypożyczający to AI
     const kupiec = s.kluby[z.klubId], wlasciciel = s.kluby[z.wykup.klubId];
     if (!kupiec || !wlasciciel) { z.wykup = undefined; continue; }
     const kol = Math.max(1, s.ligi[kupiec.poziom - 1]?.terminarz.length ?? 30);

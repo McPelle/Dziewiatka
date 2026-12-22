@@ -19,7 +19,7 @@ import { prawoGracza, rozpatrzPropozycje } from "./operacje";
 import { dzisTr, losTr, stanRynkuTr } from "./stan";
 import type { StanGry, Zawodnik } from "../types";
 import { czTer } from "../audyt2026/rodzaj";
-import { rozliczenieSzkoleniowe } from "../kontrakty/przepisy";
+import { rozliczMiedzynarodowy } from "../przepisyTransferowe/szkolenie";
 
 function kronika(s: StanGry, t: string, poziom: number, waga = 2, wiad = true): void {
   const st = stanRynkuTr(s);
@@ -135,15 +135,11 @@ function warunekSpelniony(s: StanGry, z: Zawodnik, war: "utrzymanie" | "awans" |
  *  dla innych klubów z gry, które go szkoliły (potrącany z kwoty). Hak: generatorRynku → przyjmijOferteRynku (zagr). */
 export function rozliczWyjazdFIFA(s: StanGry, z: Zawodnik, kwota: number, kierunek: string): string {
   const m = s.kluby[s.mojKlub]; const out: string[] = [];
-  const kat = kwota >= 4_000_000 ? 1 : kwota >= 1_000_000 ? 2 : 3; // kategoria klubu nabywcy (FIFA/UEFA) — szacunek gry po skali transferu
-  void kierunek;
-  // 2.0.2: jedno rozliczenie szkoleniowe dla obu trybów (kontrakty/przepisy.ts: rozliczenieSzkoleniowe)
-  const r = rozliczenieSzkoleniowe(s, z, kwota, kat, m.nazwa);
-  if (r.razemRek > 0) { m.kasa += r.razemRek; out.push(`rekompensata za wyszkolenie od klubu zagranicznego ${zl(r.razemRek)}`); }
-  for (const u of r.solidarnosc) { const k = u.klubId ? s.kluby[u.klubId] : undefined; if (k) k.kasa += u.kwota; }
-  const razem = r.solidarnosc.filter((u) => u.klubId && s.kluby[u.klubId]).reduce((a, u) => a + u.kwota, 0);
-  if (razem > 0) { m.kasa -= razem; out.push(`wkład solidarnościowy dla klubów szkolących ${zl(razem)} (potrącony z kwoty)`); }
-  void kategoriaFIFA; void kalendarzOkien; void rekompensataFIFA; void wkladSolidarnosciowy;
+  void kierunek; void kategoriaFIFA; void kalendarzOkien; void rekompensataFIFA; void wkladSolidarnosciowy;
+  // 2.1.19 (P70): jedno rozliczenie dla wszystkich klubów (przepisyTransferowe/szkolenie.ts → kontrakty/przepisy: rozliczenieSzkoleniowe)
+  const r = rozliczMiedzynarodowy(s, z, m, kwota);
+  if (r.rek > 0) out.push(`rekompensata za wyszkolenie od klubu zagranicznego ${zl(r.rek)}`);
+  if (r.solid > 0) out.push(`wkład solidarnościowy dla klubów szkolących ${zl(r.solid)} (potrącony z kwoty, FIFA Clearing House)`);
   const t = out.length ? `🌍 Rozliczenie FIFA za ${imieINazwisko(z)}: ${out.join("; ")}.` : "";
   if (t) wiadomosc(s, t);
   return t;

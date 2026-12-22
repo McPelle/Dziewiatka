@@ -5,6 +5,8 @@ import { zlozSpor } from "../kontrakty/spory";
 import { stanPT } from "./typy";
 import { wstepneKlubowAI } from "./umowaWstepna";
 import { zaleglosciKlubowAI } from "./rozwiazanie";
+import { odwolaniaAI } from "./wypozyczenia";
+import { wymianyAI } from "./wymiana";
 
 /** Codziennie (generatorRynku → dzienRynku); działa raz na kolejkę ligową. */
 export function dzienPrzepisowTr(s: StanGry): void {
@@ -12,6 +14,8 @@ export function dzienPrzepisowTr(s: StanGry): void {
   const st = stanPT(s); const kl = `${s.sezon}|${s.kolejka}`;
   if (st.kw === kl) return; st.kw = kl;
   wstepneKlubowAI(s);
+  odwolaniaAI(s);
+  wymianyAI(s);
   zaleglosciKlubowAI(s, (zid) => { zlozSpor(s, zid, "rozwiazanie", { bezOplaty: true }); });
 }
 export * from "./badania";
@@ -19,3 +23,7 @@ export * from "./warunkowe";
 export * from "./agenci";
 export * from "./umowaWstepna";
 export * from "./rozwiazanie";
+export * from "./szkolenie";
+export * from "./wypozyczenia";
+export * from "./wymiana";
+export * from "./odsprzedaz";

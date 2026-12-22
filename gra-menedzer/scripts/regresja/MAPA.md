@@ -738,6 +738,16 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 |---|---|---|
 | 1 | Opaska kapitana to prawdziwa opaska 3D, a nie nadruk: równy pierścień dociśnięty do rękawa, jeden kolor, haftowane „C” i rzep z tyłu… | `parytet-trybow (64)` [łańcuch] |
 
+## 2.1.19 (22.12.2026)
+
+| # | Nowość (skrót) | Kontrola |
+|---|---|---|
+| 1 | Klauzula odsprzedaży (sell-on): wypłacana przy każdej kolejnej sprzedaży — także gdy kupuje menedżer i przy wyjeździe klubu AI za granicę; księgowana; zawodnik widzi swoje klauzule w kontrakcie i profilu… | `parytet-trybow (84)` [łańcuch]; `rynek/tester` [wszystkie.sh] |
+| 2 | Wymiana zawodnik + gotówka: jedna wycena i jedno wykonanie (badania obu, księga, sell-on, rejestr) u menedżera, między klubami AI i w ofertach dla zawodnika kariery… | `parytet-trybow (84)` [łańcuch]; `rynek/tester` [wszystkie.sh] |
+| 3 | Rekompensata za wyszkolenie i solidarność FIFA przy wyjeździe za granicę liczone tak samo dla klubów AI jak dla klubu gracza (rejestr Clearing House); ekwiwalent PZPN przy wolnym transferze także w karierze zawodnika i w klubach AI… | `parytet-trybow (84)` [łańcuch]; `rynek/tester` [wszystkie.sh] |
+| 4 | Okno transferowe: kluby AI rejestrują wolnych zawodników poza oknem tylko wg przepisów (do 31 marca, wyjątki); deadline day w karierze zawodnika — więcej ofert, zgoda w oknie rejestruje się po badaniach… | `parytet-trybow (84)` [łańcuch]; `kadry-ceny` [wszystkie.sh] |
+| 5 | Wypożyczenia: opcja / obowiązek wykupu i klauzula odwołania zimą z jednej reguły (AI, kadry AI, zawodnik kariery); kluby AI odwołują wypożyczonych w zimowym oknie, wykup zawodnika kariery rozlicza klub AI… | `parytet-trybow (84)` [łańcuch] |
+
 ## 2.1.18 (22.12.2026)
 
 | # | Nowość (skrót) | Kontrola |

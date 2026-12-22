@@ -9,7 +9,8 @@ import { EURO_NIZSZE, EURO_SREDNIE, EURO_TOP, type EuroKlub } from "../../data/e
 import { losujNarodowosc } from "../../data/narodowosci";
 import { IMIONA, NAZWISKA } from "../../data/nazwy";
 import { chronieniZawodnicy, KADRA, kontraktTyp, koniecUmowy, dlugoscKontraktu, nadajNumerNowemu, nowyZawodnik, pensjaDla, przejscieDoKlubu, zakresUmiej } from "../swiat";
-import { cenaKupna } from "../sezon";
+import { cenaKupna, wyplacOdsprzedaz } from "../sezon";
+import { rozliczMiedzynarodowy } from "../przepisyTransferowe/szkolenie";
 import { zapiszTransfer } from "../rejestrTransferow";
 import { dopKlubu, imieINazwisko } from "../odmiana";
 import { zl } from "../losuj";
@@ -119,12 +120,14 @@ export function wyjazdZaGranice(s: StanGry, z: Zawodnik, k: Kierunek, kwota: num
   klub.zawodnicy = klub.zawodnicy.filter((x) => x !== z.id);
   zapiszTransfer(s, z, klub.nazwa, etykietaZagr(k), "kupno", kwota || undefined);
   if (s.kapitan === z.id) s.kapitan = null;
-  // R009 / RSTP FIFA zał. 5: wkład solidarnościowy 5% przy transferze międzynarodowym — część dla klubu-wychowawcy
-  // (gra: wychowanek z UEFA „homegrown” = ~3 sezony w wieku 15–21 → 1,5% kwoty), gdy to inny klub niż sprzedający.
+  // 2.1.19 (P68/P70): klauzula sell-on poprzedniego klubu i rozliczenie szkoleniowe FIFA (rekompensata + solidarność) —
+  // ta sama reguła co przy wyjeździe zawodnika klubu gracza (przepisyTransferowe/szkolenie.ts)
   let solid = "";
-  if (z.wychowanek && z.wychowanek !== klub.nazwa && kwota > 0) {
-    const w = Object.values(s.kluby).find((x) => x.nazwa === z.wychowanek);
-    if (w) { const kw = Math.round(kwota * 0.015 / 100) * 100; w.kasa += kw; klub.kasa -= kw; solid = w.id === s.mojKlub ? ` Wkład solidarnościowy FIFA dla Was (wychowanek): ${zl(kw)}.` : ""; }
+  if (kwota > 0) {
+    wyplacOdsprzedaz(s, z, kwota, klub.id);
+    const r = rozliczMiedzynarodowy(s, z, klub, kwota);
+    const moj = r.dla.find((x) => x.klubId === s.mojKlub);
+    if (moj) solid = ` Wkład solidarnościowy FIFA dla Was (szkolenie): ${zl(moj.kwota)}.`;
   }
   stanRynku(s).zagr.push({ z: z.id, n: `${imieINazwisko(z)}`, od: klub.nazwa, do: etykietaZagr(k), kraj: k.kraj, s: s.sezon, kw: kwota, t: "wyjazd" });
   przytnijZagr(s);

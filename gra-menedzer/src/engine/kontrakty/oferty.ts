@@ -34,6 +34,11 @@ import { poZmianieKlubu } from "./haki";
 import { rozmowaKontraktowa, type DaneKontraktu, type ScenaKontraktu } from "../generatorRozmow/kontrakty";
 import { ostatniePolRoku, zapiszUmoweWstepna } from "../przepisyTransferowe/umowaWstepna";
 import { wpisPlatformy } from "../przepisyTransferowe/agenci";
+import { zaplacEkwiwalent } from "../przepisyTransferowe/szkolenie";
+import { koncowkaOkna } from "../generatorRynku/okna";
+import { klauzuleWypozyczenia } from "../przepisyTransferowe/wypozyczenia";
+import { kandydatWymiany, wartoscWWymianie, wykonajWymianeKlubow } from "../przepisyTransferowe/wymiana";
+import { imieINazwisko } from "../odmiana";
 import { tekstRozmowy } from "../generatorRozmow/rejestr";
 
 const KONCOWE = new Set(["zrealizowana", "odrzucona", "wygasla"]);
@@ -83,14 +88,14 @@ function dodajOferte(s: StanGry, o: Omit<OfertaZawodnika, "id" | "dzien" | "rund
 }
 
 /** Klub składa ofertę zawodnikowi (wspólne dla rynku, testów, wolnych zawodników). */
-export function zlozOferteZawodnikowi(s: StanGry, z: Zawodnik, klubId: string, typ: TypOferty, kwota: number, zrodlo: OfertaZawodnika["zrodlo"], r: Rng, opcje: { ods?: number; procPensji?: number; potrzeba?: number; wstepna?: boolean } = {}): OfertaZawodnika | null {
+export function zlozOferteZawodnikowi(s: StanGry, z: Zawodnik, klubId: string, typ: TypOferty, kwota: number, zrodlo: OfertaZawodnika["zrodlo"], r: Rng, opcje: { ods?: number; procPensji?: number; potrzeba?: number; wstepna?: boolean; wym?: string } = {}): OfertaZawodnika | null {
   const k = s.kluby[klubId]; if (!k) return null;
   if (otwarte(s, z.id).some((o) => o.klubId === klubId && o.typ === typ)) return null;
   const kontrakt: TypKontraktu = typ === "wypozyczenie" ? typKontraktu(z) : typUmowyKlubu(k.poziom, z.wiek);
   const { start, max } = typ === "wypozyczenie"
     ? (() => { const w: WarunkiOferty = { pensja: z.pensja ?? 0, lata: 1, premia: 0, bonusGol: z.bonusy?.gol ?? 0, bonusMecz: z.bonusy?.mecz ?? 0, klauzula: 0, rola: "rotacja" }; return { start: w, max: w }; })()
     : warunkiKlubu(s, z, klubId, kontrakt, r, opcje.potrzeba ?? 1);
-  const o = dodajOferte(s, { zid: z.id, klubId, typ, kontrakt, kwota, ...(opcje.ods ? { ods: opcje.ods } : {}), ...(opcje.procPensji != null ? { procPensji: opcje.procPensji } : {}), ...(opcje.wstepna ? { wstepna: true } : {}), warunki: start, max, etap: typ === "test" ? "nowa" : "nowa", wazna: dzienK(s) + (typ === "test" ? 5 : 7), zrodlo });
+  const o = dodajOferte(s, { zid: z.id, klubId, typ, kontrakt, kwota, ...(opcje.ods ? { ods: opcje.ods } : {}), ...(opcje.procPensji != null ? { procPensji: opcje.procPensji } : {}), ...(opcje.wstepna ? { wstepna: true } : {}), ...(opcje.wym ? { wym: opcje.wym } : {}), warunki: start, max, etap: typ === "test" ? "nowa" : "nowa", wazna: dzienK(s) + (typ === "test" ? 5 : 7), zrodlo });
   const stary = z.klubId && z.klubId !== k.id ? s.kluby[z.klubId] : undefined;
   const sc: ScenaKontraktu = typ === "test" ? "testZaproszenie" : typ === "wypozyczenie" ? "ofertaWypozyczenia" : typ === "przedluzenie" ? "ofertaPrzedluzenia" : typ === "wolny" ? "ofertaDlaWolnego" : "ofertaKlubu";
   rozmowa(s, o, z, typ === "test" ? "🧪" : typ === "wypozyczenie" ? "🔁" : typ === "przedluzenie" ? "✍️" : "📨", sc, { klub: k, stary, kwota, procPensji: opcje.procPensji ?? 100, ...faktyWarunkow(s, start, kontrakt, k.poziom) });
@@ -126,12 +131,16 @@ export function przegladRynku(s: StanGry, zid: string): void {
   const swiezy = st.prezentacje.some((p) => p.zid === zid && dzienK(s) - p.dzien < 300);
   if (swiezy) { ofertaWlasnegoKlubu(s, z, r); return; }
   // 1) kluby chętne do kupna (żywy rynek menedżera)
-  if (r.szansa(Math.min(0.85, 0.3 * ag.oferty * forma))) {
+  if (r.szansa(Math.min(0.85, 0.3 * ag.oferty * forma * (koncowkaOkna(s, moj.poziom) ? 1.5 : 1)))) { // 2.1.19 (P74): deadline day — gorączka ofert jak u menedżera
     const chetni = chetniNaZawodnika(s, zid, 10).filter((c) => (!m || m.licencja || c.klub.poziom > 3) && c.klub.poziom >= moj.poziom - ag.zasieg);
     const c = r.wazone(chetni, (x) => 1 + x.kwota / 1000 + (x.klub.poziom < moj.poziom ? 2 : 0));
     if (c) {
       const ods = !c.amator && z.wiek <= 23 && moj.poziom >= c.klub.poziom && r.szansa(0.45) ? r.wybierz([10, 15, 20]) : undefined;
-      const o = zlozOferteZawodnikowi(s, z, c.klub.id, "transfer", c.kwota, "rynek", r, { ods, potrzeba: c.opis.includes("pilnie") ? 1.15 : 1 });
+      // 2.1.19 (P69): część ofert to wymiana zawodnik + gotówka (ta sama wycena co u menedżera i w klubach AI)
+      const wz = !c.amator && r.szansa(0.15) ? kandydatWymiany(s, c.klub, z) : undefined;
+      const kw = wz ? Math.max(0, r100(c.kwota - wartoscWWymianie(s, wz, c.klub, moj))) : c.kwota;
+      const o = zlozOferteZawodnikowi(s, z, c.klub.id, "transfer", kw, "rynek", r, { ods: wz ? undefined : ods, potrzeba: c.opis.includes("pilnie") ? 1.15 : 1, wym: wz?.id });
+      if (o && wz) o.dziennik.push(`🔄 Wymiana: ${imieINazwisko(wz)} (${wz.poz}) przechodzi w drugą stronę${kw ? ` + ${zl(kw)} dla ${moj.nazwa}` : ""}.`);
       if (o) plotkaOferty(s, z, c.klub, c.kwota, r);
     }
   }
@@ -258,6 +267,8 @@ export function przyjmijOferte(s: StanGry, id: string): string | null {
   if (o.typ !== "przedluzenie" && o.klubId !== z.klubId && !o.wstepna) { const bl = blokadaZmianyKlubu(s, z, o.klubId); if (bl) return bl; } // łatka 1.17: ta sama reguła co u menedżera (okno dla związanych umową — etap „czekaNaOkno”)
   o.zadanie = { ...o.warunki };
   o.etap = o.typ === "przedluzenie" ? "medyczne" : "zgodaKlubu"; o.odp = dzienK(s) + 1;
+  // 2.1.19 (P74): zgoda w otwartym oknie (także w deadline day) — transfer rejestruje się po badaniach, nawet gdy okno się zamknie
+  if (o.typ !== "przedluzenie" && !o.wstepna && moznaZarejestrowac(s, z, o.klubId)) { o.wOknie = true; if (koncowkaOkna(s, s.kluby[o.klubId]?.poziom ?? 1)) o.dziennik.push("⏳ Deadline day — dokumenty złożone przed zamknięciem okna, rejestracja po badaniach."); }
   (o as OfertaZawodnika & { od?: string }).od = z.klubId ?? undefined;
   rozmowa(s, o, z, "✅", "zgadzamSie", { klub: s.kluby[o.klubId], ...faktyWarunkow(s, o.warunki, o.kontrakt, s.kluby[o.klubId]?.poziom) }, false);
   return null;
@@ -370,7 +381,7 @@ function badania(s: StanGry, o: OfertaZawodnika, z: Zawodnik, k: Klub) {
     wiescK(s, z.id, "📝", `Podpisałeś umowę wstępną z ${k.nazwa}. Obecny klub został zawiadomiony; przejście 1 lipca jako wolny zawodnik.`);
     return;
   }
-  if (moznaZarejestrowac(s, z, k.id) || o.typ === "przedluzenie") wykonaj(s, o, z, k);
+  if (moznaZarejestrowac(s, z, k.id) || o.typ === "przedluzenie" || o.wOknie) wykonaj(s, o, z, k);
   else { o.etap = "czekaNaOkno"; rozmowa(s, o, z, "🗓", "czekaNaOkno", { klub: k }); }
 }
 
@@ -397,6 +408,7 @@ function wykonaj(s: StanGry, o: OfertaZawodnika, z: Zawodnik, k: Klub) {
   if (o.typ === "wypozyczenie") {
     const b = wypozyczDoKlubu(s, z.id, k.id, o.procPensji);
     if (b) { zakoncz(o, "odrzucona", `wypożyczenie nie doszło do skutku: ${b}`); return; }
+    if (stary) { klauzuleWypozyczenia(s, z, stary, k, r); if (z.wykup) opis.push(`${z.wykup.obowiazek ? "obowiązek" : "opcja"} wykupu ${zl(z.wykup.kwota)}`); if (z.odwZima) opis.push("klauzula odwołania zimą"); } // 2.1.19 (P75)
   } else if (o.typ === "przedluzenie") {
     opis.push(...zastosujKontrakt(s, z, o.kontrakt, o.warunki, k));
   } else {
@@ -404,10 +416,18 @@ function wykonaj(s: StanGry, o: OfertaZawodnika, z: Zawodnik, k: Klub) {
     if (stary) {
       stary.juniorzy = (stary.juniorzy ?? []).filter((x) => x !== z.id);
       const typT = ((o as OfertaZawodnika & { typT?: string }).typT ?? (o.kwota > 0 ? "kupno" : "wolny")) as WarunkiAI["typ"];
+      const zw = o.wym ? s.zawodnicy[o.wym] : undefined;
+      if (zw && zw.klubId === k.id) { // 2.1.19 (P69): wymiana — jedno wykonanie (przepisyTransferowe/wymiana.ts)
+        const b = wykonajWymianeKlubow(s, k, zw, stary, z, o.kwota, { zbadany: z.id });
+        if (b) { zakoncz(o, "odrzucona", b); return; }
+        opis.push(`wymiana: ${imieINazwisko(zw)} przechodzi do ${stary.nazwa}`);
+      } else {
       if (o.kwota > 0 && !o.bon) { const b = losujPlatnoscWarunkowa(z, o.kwota, k, r); if (b) o.bon = b; } // 2.1.18 (P67): ta sama reguła co AI–AI
       if (o.bon) o.dziennik.push(`📄 W umowie klubów: bonus ${zl(o.bon.kwota)} ${opisWarunku(o.bon)}.`);
       wykonajTransferAI(s, z, stary, k, { kwota: o.kwota, typ: typT, ...(o.ods ? { ods: o.ods } : {}), ...(o.bon ? { bonus: o.bon } : {}) }, r);
+      }
     } else {
+      { const e = zaplacEkwiwalent(s, z, k.id); if (e.kwota > 0) opis.push(`ekwiwalent za wyszkolenie (PZPN) ${zl(e.kwota)} dla ${e.klub} — płaci ${k.nazwa}`); } // 2.1.19 (P70): jak u menedżera
       s.wolni = s.wolni.filter((x) => x !== z.id);
       z.klubId = k.id; if (!k.zawodnicy.includes(z.id)) k.zawodnicy.push(z.id);
       przejscieDoKlubu(s, z, k.nazwa); zapiszTransfer(s, z, undefined, k.nazwa, o.zrodlo === "test" ? "testy" : "wolny");

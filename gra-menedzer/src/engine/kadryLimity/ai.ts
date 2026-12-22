@@ -28,6 +28,9 @@ import { szczebelPoziomu } from "../obsadaSedziowska";
 import { listaZgloszen, przydatnosc } from "./zgloszenie";
 import type { Rng } from "../generatorWydarzen/los";
 import { badaniaTransferuAI } from "../przepisyTransferowe/badania";
+import { zaplacEkwiwalent } from "../przepisyTransferowe/szkolenie";
+import { blokadaZmianyKlubu } from "../transfery";
+import { klauzuleWypozyczenia } from "../przepisyTransferowe/wypozyczenia";
 import type { Klub, Pozycja, StanGry, Zawodnik } from "../types";
 
 export type Droga = "wypozyczenie" | "rezerwy" | "sprzedaz" | "rozwiazanie" | "powrot";
@@ -72,6 +75,7 @@ function wypozycz(s: StanGry, z: Zawodnik, k: Klub, r: Rng): Klub | null {
   z.pensjaPelna = z.pensja; z.pensja = Math.min(z.pensja, pensjaDla(z.umiej, c.poziom));
   zapiszTransfer(s, z, k.nazwa, c.nazwa, "wypozyczenie");
   nadajNumerNowemu(s, c, z);
+  klauzuleWypozyczenia(s, z, k, c, r); // 2.1.19 (P75): opcja/obowiązek wykupu i odwołanie — jak każde wypożyczenie
   return c;
 }
 function doRezerw(s: StanGry, z: Zawodnik, k: Klub): Klub | null {
@@ -233,6 +237,8 @@ function dobierzWolnego(s: StanGry, k: Klub): boolean {
     return true;
   }
   const z = best;
+  if (blokadaZmianyKlubu(s, z, k.id)) return false; // 2.1.19 (P74): rejestracja wolnego poza oknem tylko wg przepisów (§ 27, 3 kluby w sezonie)
+  zaplacEkwiwalent(s, z, k.id); // 2.1.19 (P70): ekwiwalent PZPN — ta sama reguła co menedżer i zawodnik kariery
   s.wolni = s.wolni.filter((x) => x !== z.id);
   zapiszTransfer(s, z, ostatniKlub(z), k.nazwa, "wolny");
   z.klubId = k.id; k.zawodnicy.push(z.id); z.klauzula = undefined;

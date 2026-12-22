@@ -7,6 +7,7 @@ import { zlMies } from "../przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w 
 import { ligaKlubuZawodnika } from "../sezon";
 import { KALIBRACJA, zSzczebla } from "../kalibracja";
 import { kwotaAI, sufitAmatorski } from "../generatorRynku/umowy";
+import { wykonajWymianeKlubow } from "../przepisyTransferowe/wymiana";
 import { przyjmijOferteRynku } from "../generatorRynku";
 import { oknoSzczebla } from "../generatorRynku/okna";
 import { stanRynku } from "../generatorRynku/stan";
@@ -325,22 +326,9 @@ function wykonajWymiane(s: StanGry, p: Propozycja, doplata: number): string | nu
   if (!oknoOtwarte(s)) { p.st = "wygasla"; p.tekst = "Okno się zamknęło."; return p.tekst; }
   if (doplata > 0 && m.kasa < doplata) { p.st = "odrzucona"; p.tekst = `Brakuje na dopłatę (${zl(doplata)}).`; return p.tekst; }
   if (k.kasa < -doplata) { p.st = "odrzucona"; p.tekst = `${k.nazwa} ${czTer(k.nazwa, "nie ma", "nie mają")} pieniędzy na dopłatę.`; return p.tekst; }
-  m.kasa -= doplata; k.kasa += doplata;
-  const bw = bilansWymiany(s, p.z, p.z2!);
-  // Twój → do partnera
-  m.zawodnicy = m.zawodnicy.filter((x) => x !== mz.id); k.zawodnicy = k.zawodnicy.filter((x) => x !== tz.id);
-  zapiszTransfer(s, mz, m.nazwa, k.nazwa, "wymiana", bw.dlaNich || undefined);
-  mz.klubId = k.id; k.zawodnicy.push(mz.id); przejscieDoKlubu(s, mz, k.nazwa);
-  mz.pensja = Math.max(mz.pensja, pensjaDla(mz.umiej, k.poziom)); mz.kontraktTyp = kontraktTyp(k.poziom);
-  mz.kontraktDo = koniecUmowy(s, dlugoscKontraktu(k.poziom, false, mz.wiek), mz.wiek); delete mz.wystawiony; mz.wystawionyWyp = false; delete mz.klauzula;
-  nadajNumerNowemu(s, k, mz);
-  // zawodnik partnera → do Ciebie
-  zapiszTransfer(s, tz, k.nazwa, m.nazwa, "wymiana", bw.ich || undefined);
-  tz.klubId = m.id; m.zawodnicy.push(tz.id); przejscieDoKlubu(s, tz, m.nazwa);
-  tz.pensja = zadaniePlacowe(s, tz, m.poziom); tz.kontraktTyp = kontraktTyp(m.poziom);
-  tz.kontraktDo = koniecUmowy(s, dlugoscKontraktu(m.poziom, false, tz.wiek), tz.wiek); delete tz.klauzula; delete tz.wystawiony;
-  nadajNumerNowemu(s, m, tz);
-  s.oferty = s.oferty.filter((o) => o.zawodnikId !== mz.id);
+  // 2.1.19 (P69): jedno wykonanie wymiany dla wszystkich (badania obu, księga, sell-on, rejestr) — przepisyTransferowe/wymiana.ts
+  { const b = wykonajWymianeKlubow(s, m, mz, k, tz, doplata); if (b) { p.st = "odrzucona"; p.tekst = b; wiadomosc(s, `❌ Wymiana: ${b}`); return b; } }
+  tz.pensja = zadaniePlacowe(s, tz, m.poziom); // pensja u Ciebie — jak dotąd: żądanie zawodnika na Twoim szczeblu
   uzupelnijSklad(s);
   p.st = "wykonana";
   p.tekst = `Wymiana: ${imieINazwisko(mz)} ↔ ${imieINazwisko(tz)}${doplata > 0 ? `, dopłacasz ${zl(doplata)}` : doplata < 0 ? `, ${k.nazwa} ${czTer(k.nazwa, "dopłaca", "dopłacają")} ${zl(-doplata)}` : ", bez dopłat"}.`;

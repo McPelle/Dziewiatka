@@ -34,6 +34,8 @@ export interface OfertaZawodnika {
   ods?: number;             // % od następnego transferu zastrzeżony przez klub sprzedający
   bad?: import("../przepisyTransferowe/badania").WynikBadan; // 2.1.18 (P54): wynik badań przed podpisem
   bon?: import("../przepisyTransferowe/warunkowe").PlatnoscWarunkowa; // 2.1.18 (P67): płatność warunkowa między klubami
+  wOknie?: boolean;         // 2.1.19 (P74): zgoda w otwartym oknie — rejestracja po badaniach także po jego zamknięciu (jak SIL-030 menedżera)
+  wym?: string;             // 2.1.19 (P69): wymiana — zawodnik klubu kupującego, który przechodzi w drugą stronę
   wstepna?: boolean;        // 2.1.18 (P72): umowa wstępna (ostatnie 6 miesięcy kontraktu, RSTP art. 18 ust. 3)
   procPensji?: number;      // wypożyczenie: % pensji płacony przez klub wypożyczający
   warunki: WarunkiOferty;   // ostatnia propozycja klubu

@@ -1,4 +1,5 @@
 import { NagrodyZawodnika } from "./Trofea";
+import { klauzuleTransferowe } from "../engine/przepisyTransferowe/odsprzedaz"; // 2.1.19 (P68/P75): te same klauzule co w karierze zawodnika
 import { numerNaKoszulce } from "../engine/karieraZawodnika/wspolne"; // 2.1.12: numer juniora kariery
 import { KartaZapisow } from "./umowa/ZapisyUmowy";
 import { bilansSezonu } from "../engine/sezonZawodnika";
@@ -496,6 +497,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                       : `u Was ${s.kluby[z.macierzysty] ? zKlubu(s.kluby[z.macierzysty].nazwa) : "z ?"} (wraca ${(z.wypozyczenieDo ?? s.sezon) + 1})`}
                   />
                 )}
+                {klauzuleTransferowe(s, z).map(([e, w]) => <Wiersz key={e} etyk={e} wart={w} />)}
                 {z.doplataMacierzystego ? <Wiersz etyk="Dopłata macierzystego" wart={`${zl(z.doplataMacierzystego)}/kolejkę`} /> : null}
                 <Wiersz etyk="W sezonie" wart={`${bilansSezonu(s, z).mecze} mecz. · ${bilansSezonu(s, z).gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
                 {(() => { const d = dorobekSpozaKlubu(z); if (!d) return null; const k = statyKlubowe(s, z); return <Wiersz etyk="W obecnym klubie" wart={`${k.mecze} mecz. · ${k.gole} gol. (wcześniej w innym klubie: ${d.mecze} mecz. · ${d.gole} gol.)`} />; })()}

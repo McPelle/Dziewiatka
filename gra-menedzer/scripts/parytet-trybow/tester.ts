@@ -472,7 +472,7 @@ function sekcjaKontrakty() {
     ok(imp("src/engine/karieraZawodnika/rynek.ts", /kontrakty$/) && imp("src/ui/zawodnik/KontraktZawodnika.tsx", /engine\/kontrakty$/), "kariera zawodnika: oferty, negocjacje, agent, portfel, spory z engine/kontrakty");
     ok(imp("src/engine/transfery.ts", /kontrakty\/warunki$/) && imp("src/engine/transfery.ts", /kontrakty\/przepisy$/), "negocjacje menedżera: ta sama ocena warunków (kontrakty/warunki) i walidacja umów (kontrakty/przepisy)");
     ok(imp("src/engine/wydzialGier.ts", /kontrakty\/spory$/), "izba sporów w wydziale gier menedżera = kontrakty/spory");
-    ok(imp("src/engine/rynekTransferowy/sezonowe.ts", /kontrakty\/przepisy$/), "wyjazd za granicę (rekompensata FIFA + solidarność) = kontrakty/przepisy: rozliczenieSzkoleniowe");
+    ok(imp("src/engine/rynekTransferowy/sezonowe.ts", /przepisyTransferowe\/szkolenie$/) && imp("src/engine/przepisyTransferowe/szkolenie.ts", /kontrakty\/przepisy$/), "wyjazd za granicę (rekompensata FIFA + solidarność) = kontrakty/przepisy: rozliczenieSzkoleniowe (przez przepisyTransferowe/szkolenie, wszystkie kluby)");
     ok(imp("src/engine/szatnia/prosby.ts", /kontrakty\/rozmowy$/), "prośby o transfer i kontrakt (szatnia) — wspólne dla obu trybów");
     ok(imp("src/engine/dzien.ts", /^\.\/kontrakty$/) && imp("src/engine/sezon.ts", /^\.\/kontrakty$/), "dzień i przełom sezonu świata wołają moduł kontraktów (oba tryby)");
     ok(imp("src/ui/zawodnik/KontraktZawodnika.tsx", /^\.\.\/GieldaPlotek$/) && imp("src/ui/zawodnik/KontraktZawodnika.tsx", /^\.\.\/Prezentacja$/), "giełda plotek i prezentacja po transferze — te same komponenty co u menedżera");
@@ -3380,6 +3380,45 @@ function sekcja84PrzepisyTransferowe() {
     ok(SP.zlozSpor(s, z.id, "sportowa") === null && z.klubId === null, "P73: rozwiązanie ze sportowo uzasadnionej przyczyny — wolny zawodnik, bez kar");
     ok(/art15KoniecSezonu\(s\)/.test(czytaj("src/engine/sezon.ts")) && /for \(const k of Object\.values\(s\.kluby\)\)/.test(czytaj("src/engine/przepisyTransferowe/rozwiazanie.ts")), "P73: art. 15 we wszystkich klubach (dawniej tylko klub menedżera)");
     ok(imp("src/engine/wydzialGier.ts", /przepisyTransferowe\/rozwiazanie$/) && /zaleglosciKlubowAI/.test(czytaj("src/engine/przepisyTransferowe/index.ts")), "P73: ta sama droga 14bis w klubie menedżera (wydzialGier) i w klubach AI"); }
+  // ——— 2.1.19: P68 sell-on, P69 wymiana, P70 szkolenie, P74 okno, P75 wypożyczenie ———
+  { const s = klon(ms); const kl = Object.values(s.kluby).filter((x) => x.id !== s.mojKlub && x.zawodnicy.length > 12 && !x.rezerwaDla); const [a, b, c] = kl;
+    const z = s.zawodnicy[b.zawodnicy.find((id) => s.zawodnicy[id].kontraktTyp !== "amator") ?? b.zawodnicy[0]]; z.kontraktTyp = "zawodowy"; z.odsprzedaz = { klubId: c.id, proc: 20 };
+    const kc = c.kasa, kb = b.kasa; UM.wykonajTransferAI(s, z, b, a, { kwota: 100_000, typ: "kupno" }, LOS.rng("p68"));
+    ok(c.kasa - kc === 20_000 && kb + 100_000 - b.kasa === 20_000 && !z.odsprzedaz, "P68: sell-on 20% — wypłacony przy kolejnym transferze (sprzedający → poprzedni klub), klauzula jednorazowa");
+    z.odsprzedaz = { klubId: c.id, proc: 15 }; ok(PT.klauzuleTransferowe(s, z).some(([e, w]) => /odsprzedaży/.test(e) && /15%/.test(w)), "P68: klauzula widoczna dla zawodnika (ekran kontraktu i profil)");
+    const S = czytaj("src/engine/sezon.ts");
+    ok((S.match(/wyplacOdsprzedaz\(s, z, (o\.kwota, stary\.id|cena, stary\.id)\)/g) ?? []).length === 2 && /wyplacOdsprzedaz\(s, z, kwota, klub\.id\)/.test(czytaj("src/engine/generatorRynku/zagranica.ts")), "P68: sell-on także przy zakupie przez menedżera i wyjeździe klubu AI za granicę");
+    ok(/ksieguj\(s, benef\.id, payout, "transfery"\)/.test(S) && imp("src/ui/zawodnik/KontraktZawodnika.tsx", /przepisyTransferowe\/odsprzedaz$/) && imp("src/ui/ProfilZawodnika.tsx", /przepisyTransferowe\/odsprzedaz$/), "P68: wypłata w księdze; te same klauzule w obu trybach (UI)"); }
+  { const s = klon(ms); const kl = Object.values(s.kluby).filter((x) => x.id !== s.mojKlub && x.zawodnicy.length > 14 && !x.rezerwaDla && x.poziom <= 3);
+    const [a, b] = kl; const pz = (k: typeof a) => s.zawodnicy[k.zawodnicy.find((id) => s.zawodnicy[id].kontraktTyp === "zawodowy" && !s.zawodnicy[id].macierzysty)!];
+    const za = pz(a), zb = pz(b); const d = PT.doplataWymiany(s, a, za, b, zb);
+    ok(Math.abs(d + PT.doplataWymiany(s, b, zb, a, za)) <= Math.abs(d) * 0.5 + 1000, `P69: wycena wymiany z obu stron spójna (dopłata ${d} zł)`);
+    const w = PT.wykonajWymianeKlubow(s, a, za, b, zb, d);
+    ok(w === null ? za.klubId === b.id && zb.klubId === a.id : /badania/.test(w), `P69: wymiana zawodnik + gotówka — ${w ?? "obaj zmienili klub, rejestr „wymiana”"}`);
+    ok(imp("src/engine/rynekTransferowy/operacje.ts", /przepisyTransferowe\/wymiana$/) && imp("src/engine/kontrakty/oferty.ts", /przepisyTransferowe\/wymiana$/) && /wymianyAI\(s\)/.test(czytaj("src/engine/przepisyTransferowe/index.ts")), "P69: to samo wykonanie u menedżera, w ofertach dla zawodnika kariery i między klubami AI"); }
+  { const s = klon(ms); const kl = Object.values(s.kluby).filter((x) => x.id !== s.mojKlub && x.zawodnicy.length > 10); const [b, c] = kl;
+    const z = s.zawodnicy[b.zawodnicy[0]]; z.wiek = 20; z.wychowanek = c.nazwa; const kc = c.kasa;
+    const r = PT.rozliczMiedzynarodowy(s, z, b, 1_000_000);
+    ok(r.solid > 0 && c.kasa - kc === r.dla.find((x) => x.klubId === c.id)?.kwota && (s.przepisyTr?.ch ?? []).length === 1, `P70: wyjazd za granicę z klubu AI — wkład solidarnościowy dla klubu szkolącego (${r.solid} zł), wpis Clearing House`);
+    ok(!/0\.015/.test(czytaj("src/engine/generatorRynku/zagranica.ts")) && /rozliczMiedzynarodowy\(s, z, m, kwota\)/.test(czytaj("src/engine/rynekTransferowy/sezonowe.ts")), "P70: ta sama reguła FIFA dla wyjazdu z klubu menedżera i AI (bez uproszczonego 1,5%)");
+    const zm = s.zawodnicy[Object.values(s.kluby).find((k) => k.id !== s.mojKlub && k.zawodnicy.length)!.zawodnicy[0]];
+    ok(JSON.stringify(TR.ekwiwalentZaWyszkolenie(s, zm)) === JSON.stringify(PT.ekwiwalentKrajowy(s, zm, s.mojKlub)), "P70: ekwiwalent PZPN (V/88) menedżera = wspólna funkcja");
+    ok(/zaplacEkwiwalent\(s, z, k\.id\)/.test(czytaj("src/engine/kontrakty/oferty.ts")) && /zaplacEkwiwalent\(s, z, k\.id\)/.test(czytaj("src/engine/kadryLimity/ai.ts")), "P70: ekwiwalent przy wolnym transferze także w karierze zawodnika i w klubach AI"); }
+  { const s = klon(ms); const kl = Object.values(s.kluby).filter((x) => x.id !== s.mojKlub && x.zawodnicy.length > 10); const k = kl[0];
+    const z = s.zawodnicy[kl[1].zawodnicy.find((id) => s.zawodnicy[id].poz !== "BR" && (s.zawodnicy[id].kariera ?? []).length)!];
+    kl[1].zawodnicy = kl[1].zawodnicy.filter((x) => x !== z.id); z.klubId = null; const w = z.kariera[z.kariera.length - 1]; w.do = s.sezon; s.wolni.push(z.id);
+    const kw = TR.blokadaZmianyKlubu(s, z, k.id, { okno: false, dzien: new Date(s.sezon + 1, 4, 10) }), ma = TR.blokadaZmianyKlubu(s, z, k.id, { okno: false, dzien: new Date(s.sezon + 1, 2, 10) });
+    ok(!ma && !!kw && /31 marca/.test(kw), `P74: wolny zawodnik poza oknem — do 31 marca tak, w maju nie (${kw ?? "brak blokady"})`);
+    ok(/blokadaZmianyKlubu\(s, z, k\.id\)\) return false/.test(czytaj("src/engine/kadryLimity/ai.ts")), "P74: kluby AI rejestrują wolnych tylko wg tych samych przepisów co menedżer i zawodnik");
+    ok(/o\.wOknie = true/.test(czytaj("src/engine/kontrakty/oferty.ts")) && /\|\| o\.wOknie\) wykonaj/.test(czytaj("src/engine/kontrakty/oferty.ts")), "P74: zgoda w oknie (deadline day) → rejestracja po badaniach także po zamknięciu okna — jak SIL-030 menedżera"); }
+  { const s = klon(ms); const kl = Object.values(s.kluby).filter((x) => x.id !== s.mojKlub && x.zawodnicy.length > 10 && !x.rezerwaDla); const r = LOS.rng("p75"); let op = 0, od = 0;
+    for (let i = 0; i < 60; i++) { const wl = kl[i % kl.length], pl = kl[(i + 1) % kl.length]; const z = s.zawodnicy[wl.zawodnicy[i % wl.zawodnicy.length]]; const k0 = klon(z); z.wiek = 22; z.kontraktTyp = "zawodowy"; delete z.wykup; PT.klauzuleWypozyczenia(s, z, wl.poziom <= pl.poziom ? wl : pl, wl.poziom <= pl.poziom ? pl : wl, r); if (z.wykup) op++; if (z.odwZima) od++; Object.assign(z, { wykup: k0.wykup, odwZima: k0.odwZima, wiek: k0.wiek, kontraktTyp: k0.kontraktTyp }); }
+    ok(op > 0 && od > 0, `P75: klauzule wypożyczenia z jednej reguły (opcja/obowiązek wykupu ${op}/60, odwołanie ${od}/60)`);
+    const [wl, pl] = kl; const z = s.zawodnicy[wl.zawodnicy.find((id) => !s.zawodnicy[id].macierzysty)!];
+    wl.zawodnicy = wl.zawodnicy.filter((x) => x !== z.id); pl.zawodnicy.push(z.id); z.klubId = pl.id; z.macierzysty = wl.id; z.wypozyczenieDo = s.sezon; z.odwZima = true;
+    PT.odwolaj(s, z, wl, pl); ok(z.klubId === wl.id && !z.macierzysty && !z.odwZima && !pl.zawodnicy.includes(z.id), "P75: odwołanie z klauzuli — zawodnik wraca do klubu macierzystego");
+    ok(/u\?\.odwolanieZima \|\| z\.odwZima/.test(czytaj("src/engine/przepisyKadrowe/wypozyczenia.ts")) && /odwolaniaAI\(s\)/.test(czytaj("src/engine/przepisyTransferowe/index.ts")), "P75: klauzula odwołania u menedżera (bez rekompensaty zimą) i decyzja AI — ta sama klauzula");
+    ok(/z\.klubId === s\.mojKlub && !s\.karieraZawodnika\)\) continue/.test(czytaj("src/engine/generatorRynku/umowy.ts")) && /klauzuleWypozyczenia\(s, z, stary, k, r\)/.test(czytaj("src/engine/kontrakty/oferty.ts")), "P75: wypożyczenie zawodnika kariery z opcją wykupu — wykup rozlicza AI jak każdy klub"); }
   ok(/KROK 0/.test(czytaj("src/engine/przepisyTransferowe/README.md")) && /do weryfikacji/.test(czytaj("src/engine/przepisyTransferowe/README.md")), "KROK 0: organ i artykuł w README, niezweryfikowane oznaczone");
   ok(!pliki(path.join(GRA, "src/engine/przepisyTransferowe")).some((f) => /karieraZawodnika|Math\.random\(/.test(fs.readFileSync(f, "utf8").replace(/s\.karieraZawodnika/g, ""))), "moduł bez importów trybu i bez Math.random");
 }

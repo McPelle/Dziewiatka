@@ -162,7 +162,7 @@ export function warunkiPrzerwania(s: StanGry, z: Zawodnik, odwolanie: boolean): 
   const u = umowaZawodnika(s, z.id);
   if (u?.zagr) return { blokada: "Zawodnik z zagranicy — o skróceniu decyduje klub-właściciel; wraca po sezonie.", koszt: 0, opis: "" };
   if (!odwolanie) return { blokada: null, koszt: 0, opis: "" };
-  if (u?.odwolanieZima && ok.nazwa === "zimowe") return { blokada: null, koszt: 0, opis: "klauzula odwołania" };
+  if ((u?.odwolanieZima || z.odwZima) && ok.nazwa === "zimowe") return { blokada: null, koszt: 0, opis: "klauzula odwołania" };
   const koszt = r100(Math.max(1000, z.pensja * 4));
   return { blokada: null, koszt, opis: `rekompensata dla klubu wypożyczającego ${zl(koszt)}` };
 }

@@ -164,6 +164,9 @@ import { badaniaTransferuAI } from "./przepisyTransferowe/badania";
 import { zarejestrujPlatnosc } from "./przepisyTransferowe/warunkowe";
 import { art15KoniecSezonu } from "./przepisyTransferowe/rozwiazanie";
 import { wpisPlatformy } from "./przepisyTransferowe/agenci";
+import { wiescK } from "./kontrakty/stan";
+import { klauzuleWypozyczenia } from "./przepisyTransferowe/wypozyczenia";
+import { losPT } from "./przepisyTransferowe/los";
 import { przytnijSkrzynke } from "./skrzynka";
 import { rozliczM20 } from "./mlodziezowiec20";
 import { ogloszenieFairPlay } from "./fairPlay";
@@ -3545,6 +3548,7 @@ function wypozyczenieAI(s: StanGry, z: Zawodnik, seller: Klub, buyer: Klub) {
   zapiszTransfer(s, z, seller.nazwa, buyer.nazwa, "wypozyczenie");
   nadajNumerNowemu(s, buyer, z);
   wypozyczenieRynkuAI(s, z, seller, buyer); // generatorRynku: część wypożyczeń z opcją / obowiązkiem wykupu
+  klauzuleWypozyczenia(s, z, seller, buyer, losPT(s, "wypAI", z.id, s.sezon)); // 2.1.19 (P75): klauzula odwołania (opcja wykupu już ustalona)
   if (seller.poziom <= 2 && szansa(0.4)) wiadomosc(s, `🔁 Wypożyczenie: ${imieINazwisko(z)} (${z.wiek} l.) ${zKlubu(seller.nazwa)} do ${dopKlubu(buyer.nazwa)} — na rok, żeby się ograć.`);
 }
 
@@ -4473,7 +4477,8 @@ function uzupelnijSkladPoOdejsciu(s: StanGry) {
 }
 
 /** Powrót jednego zawodnika z wypożyczenia do klubu macierzystego (przywraca pensję, numer, rozwój). */
-function wrocZWypozyczenia(s: StanGry, z: Zawodnik) {
+export function wrocZWypozyczenia(s: StanGry, z: Zawodnik) {
+  delete z.odwZima; // 2.1.19 (P75)
   const dom = z.macierzysty ? s.kluby[z.macierzysty] : undefined;
   { const gdzie = z.klubId ? s.kluby[z.klubId]?.nazwa : undefined; const wraca = (dom ?? s.kluby[s.mojKlub])?.nazwa; if (gdzie && wraca && gdzie !== wraca) zapiszTransfer(s, z, gdzie, wraca, "powrot"); }
   if (z.klubId && s.kluby[z.klubId]) s.kluby[z.klubId].zawodnicy = s.kluby[z.klubId].zawodnicy.filter((x) => x !== z.id);
@@ -4647,6 +4652,7 @@ export function negocjujTransfer(s: StanGry, zawodnikId: string, o: OfertaTransf
     const stary = s.kluby[z.klubId];
     stary.zawodnicy = stary.zawodnicy.filter((x) => x !== z.id);
     stary.kasa += o.kwota; // sprzedający dostaje całość od razu (resztę rat finansuje nabywca w kolejnych sezonach)
+    wyplacOdsprzedaz(s, z, o.kwota, stary.id); // 2.1.19 (P68): wcześniejsza klauzula sell-on — płaci sprzedający, także gdy kupuje menedżer
     if ((o.odsprzedazProc ?? 0) > 0) z.odsprzedaz = { klubId: stary.id, proc: Math.min(50, o.odsprzedazProc!) };
     if (raty > 1) {
       const reszta = o.kwota - terazKwota;
@@ -4695,9 +4701,11 @@ export function wyplacOdsprzedaz(s: StanGry, z: Zawodnik, cena: number, sprzedaj
   const benef = s.kluby[z.odsprzedaz.klubId];
   const payout = Math.round((cena * z.odsprzedaz.proc) / 100 / 100) * 100;
   if (benef && benef.id !== sprzedajacyId && payout > 0) {
-    benef.kasa += payout;
+    benef.kasa += payout; ksieguj(s, benef.id, payout, "transfery");
     const sprz = s.kluby[sprzedajacyId];
-    if (sprz) sprz.kasa -= payout;
+    if (sprz) { sprz.kasa -= payout; ksieguj(s, sprz.id, -payout, "transfery"); }
+    if (benef.id === s.mojKlub && sprzedajacyId !== s.mojKlub) wiadomosc(s, `📄 Klauzula odsprzedaży: ${zl(payout)} (${z.odsprzedaz.proc}%) z transferu ${imieINazwisko(z)} wpływa do Waszej kasy.`); // 2.1.19 (P68)
+    if (z.id === s.karieraZawodnika?.zawodnikId) wiescK(s, z.id, "📄", `Klauzula odsprzedaży: ${z.odsprzedaz.proc}% kwoty Twojego transferu (${zl(payout)}) trafia do ${dopKlubu(benef.nazwa)}.`);
     if (sprzedajacyId === s.mojKlub) wiadomosc(s, `📄 Klauzula odsprzedaży: ${zl(payout)} (${z.odsprzedaz.proc}%) trafia do ${dopKlubu(benef.nazwa)} z transferu ${imieINazwisko(z)}.`);
   }
   delete z.odsprzedaz; // jednorazowa — dotyczy najbliższej sprzedaży
@@ -4768,6 +4776,7 @@ export function kup(s: StanGry, zawodnikId: string): string | null {
     if (wazny && !szansa(0.25)) return `${stary.nazwa} nie chce sprzedać ${z.nazwisko} — to ważny zawodnik.`;
     stary.zawodnicy = stary.zawodnicy.filter((x) => x !== z.id);
     stary.kasa += cena;
+    wyplacOdsprzedaz(s, z, cena, stary.id); // 2.1.19 (P68)
     zapiszTransfer(s, z, stary.nazwa, moj.nazwa, cena > 0 ? "kupno" : "wolny", cena);
   } else {
     s.wolni = s.wolni.filter((x) => x !== z.id);

@@ -30,6 +30,7 @@ import { klauzulaKwota } from "./rynekTransferowy/wycena";
 import { przytnijSkrzynke } from "./skrzynka";
 import { realizujWstepnaInnegoKlubu, zapiszUmoweWstepna } from "./przepisyTransferowe/umowaWstepna";
 import { wpisPlatformy } from "./przepisyTransferowe/agenci";
+import { ekwiwalentKrajowy } from "./przepisyTransferowe/szkolenie";
 import { zastosujKontrakt } from "./kontrakty/oferty";
 import { typUmowyKlubu } from "./kontrakty/przepisy";
 import { wiescK } from "./kontrakty/stan";
@@ -246,13 +247,7 @@ export function decyzjaMedyczna(s: StanGry, negId: string, d: "kontynuuj" | "ren
 
 /** Ekwiwalent za wyszkolenie (uchwała PZPN): młody (≤23) podpisujący umowę — jego ostatni klub dostaje rekompensatę. */
 export function ekwiwalentZaWyszkolenie(s: StanGry, z: Zawodnik): { kwota: number; klub?: string } {
-  if (z.wiek > 23) return { kwota: 0 };
-  const ostatni = [...(z.kariera ?? [])].reverse().find((w) => w.klub && w.klub !== s.kluby[s.mojKlub].nazwa);
-  if (!ostatni) return { kwota: 0 };
-  const poz = s.kluby[s.mojKlub].poziom;
-  // R006: ten sam wzór co wszędzie (uchwała PZPN V/88: E = L × W × M; klasy A–C — M = 0)
-  const kwota = ekwiwalentPZPN(z.wiek, poz, s.ligi[poz - 1]?.nazwa ?? "", ligaKlubuZawodnika(s, z));
-  return kwota > 0 ? { kwota, klub: ostatni.klub } : { kwota: 0 };
+  return ekwiwalentKrajowy(s, z, s.mojKlub); // 2.1.19 (P70): jedna reguła dla wszystkich klubów (przepisyTransferowe/szkolenie.ts)
 }
 
 /** Codzienne przetwarzanie negocjacji (wołane z kalendarza). */
