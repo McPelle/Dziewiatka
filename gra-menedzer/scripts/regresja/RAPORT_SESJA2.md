@@ -217,3 +217,13 @@ osierocone `];` i odwołania do nieistniejących funkcji. Przywrócone dosłowni
 * **Źródła (KROK 0):** formuła raportu skauta (bez nowych liczb); agent — model.
 * **Parytet:** sekcja 126.
 * **Ryzyka:** zmiana w wielu ekranach (tylko tekst i sortowanie); logika AI i silnik nadal używają prawdziwego potencjału.
+
+## P64 — odżywianie, sen i regeneracja
+
+* **Co:** dieta i sen już były (`smaczki/dieta.ts`: plany, sen faktyczny, dług snu, kondycja dzień po dniu, dietetyk w sztabie).
+  Teraz sen z planu zawodnika zasila ankietę wellness w monitoringu obciążeń (hak `ustawZrodloSnu`, bez cyklu importów) — więc
+  wpływa na ryzyko urazu (P53) — oraz `regeneracjaZawodnika` w panelu szatni (obie kariery).
+* **Źródła (KROK 0):** istniejący model (zalecenia snu w `smaczki/zasady.ts`); bez nowych liczb.
+* **Parytet:** sekcja 127.
+* **Ryzyka:** dla zawodników z planem diety ankieta wellness zmienia wynik losowania (ten sam ziarno, inna kolejność) — przebieg
+  ich wellness różni się od poprzednich wersji.

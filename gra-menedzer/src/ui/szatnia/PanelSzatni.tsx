@@ -10,7 +10,8 @@ import { Sekcja, SiatkaKafli, WierszDanych } from "../komponenty";
 import { K, st } from "../styl";
 import { rywalizacjaOPozycje } from "../../engine/szatnia/relacjaTrenera";
 import { ryzykoUrazuZawodnika } from "../../engine/generatorTreningu/obciazenia"; // P53
-import { BlokMentoringu } from "./BlokMentoringu"; // P59 // P110: relacja z trenerem i rywalizacja (obie kariery)
+import { BlokMentoringu } from "./BlokMentoringu"; // P59
+import { regeneracjaZawodnika } from "../../engine/smaczki/dieta"; // P64 // P110: relacja z trenerem i rywalizacja (obie kariery)
 
 const PL = (x: number, m = 1) => x.toFixed(m).replace(".", ",");
 const kolor = (v: number, odwrotnie = false) => { const x = odwrotnie ? 100 - v : v; return x >= 65 ? "#3fd47f" : x >= 40 ? "#ffce47" : "#ff6470"; };
@@ -29,6 +30,7 @@ export function PanelSzatni({ s, zid, bez = [], styl, dodatki }: { s: StanGry; z
         <Sekcja tytul="Obciążenie i ryzyko urazu" ikona="📈" styl={styl}>
           <Text style={[st.tekst, { fontWeight: "800", color: kol }]}>{r.monitoring >= 1 ? `ACWR ${r.acwr.toFixed(2).replace(".", ",")} — ${r.strefa.opis} · wellness ${r.wellness}/100` : `Ocena trenera: ${r.strefa.opis}`}</Text>
           <Text style={[st.maly, { marginTop: 3, color: K.tekst }]}>Zalecenie sztabu: {r.zalecenie}.</Text>
+          {(() => { const g = regeneracjaZawodnika(s, zid); return g ? <Text style={[st.maly, { marginTop: 3 }]}>Regeneracja między meczami: dieta {g.plan.toLowerCase()} (nawyki {g.jakosc}/100), sen ok. {g.sen.toFixed(1).replace(".", ",")} h (potrzeba {g.potrzeba.toFixed(1).replace(".", ",")} h){g.dlugSnu >= 3 ? `, dług snu ${g.dlugSnu.toFixed(1).replace(".", ",")} h` : ""} → kondycja {g.kondycjaDzien >= 0 ? "+" : "−"}{Math.abs(g.kondycjaDzien).toFixed(2).replace(".", ",")} dziennie.{g.decyduje ? " Plan zmienisz w zakładce Życie (dieta i sen)." : ""}</Text> : null; })()}
         </Sekcja>); })()}
       {/* P110: relacja z trenerem i rywalizacja o pozycję (wyrównana rywalizacja — rozstrzyga zaufanie) */}
       {(() => { const r = rywalizacjaOPozycje(s, zid); return (

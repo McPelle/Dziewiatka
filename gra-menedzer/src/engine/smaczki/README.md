@@ -63,3 +63,11 @@ Jeden moduł dla obu trybów. Kariera menedżera liczy kadrę i akademię klubu 
 - Netto: uproszczone współczynniki (bez progów podatkowych i kosztów uzyskania przychodu).
 - Termin wyników matury (3 lipca) i ferie zimowe (wspólny model dla województw) — model.
 - Plebiscyty, gazety, radio, portale, pracodawcy — nazwy fikcyjne (bez odpowiedników w rzeczywistości).
+
+## P64 (2.1.20) — dieta, sen i regeneracja między meczami
+
+KROK 0 — źródła: zalecenia snu wg wieku — jak w `dieta.ts`/`zasady.ts` (SEN); bez nowych liczb (plany diety i formuła
+regeneracji — istniejący model). Nowe: `ustawZrodloSnu` — sen faktyczny z planu zawodnika (`dieta.senOst`) zasila ankietę
+wellness monitoringu obciążeń (`generatorTreningu/obciazenia.ts`; wellness → ryzyko urazu P53); `regeneracjaZawodnika` —
+plan, nawyki, sen, dług snu i dzienny wpływ na kondycję (ta sama formuła co `dzienDiety`). UI: panel szatni (obie kariery);
+decyzje — jak dotąd w zakładce Życie (dieta i sen). Parytet 127.
