@@ -99,3 +99,16 @@ export function badaniaWazne(dataBadan: string, dataMeczu: string): boolean {
   const [y, m, d] = dataBadan.split("-").map(Number); const k = new Date(y, m - 1 + EXTRANET.badaniaMiesiecy, d); const iso = `${k.getFullYear()}-${String(k.getMonth() + 1).padStart(2, "0")}-${String(k.getDate()).padStart(2, "0")}`;
   return dataMeczu < iso;
 }
+
+// ——— P126: wiek juniora w seniorskim futsalu ———
+// Regulamin Futsal Ekstraklasy art. 9.14–9.15: małoletni grają w rozgrywkach seniorskich od 16. roku życia; wyjątkowo od 15 lat — za pisemną
+// zgodą rodziców (opiekunów) i z pozytywną opinią przychodni sportowo-lekarskiej (lekarza specjalisty medycyny sportowej). Ekstraliga futsalu
+// kobiet (regulamin 2021/22 i następne, art. 12 ust. 9) — tak samo: od 16, wyjątkowo od 15. Piłka plażowa 2026 (II/29) — regulamin nie określa
+// wieku minimalnego (w grze: jak w futsalu — model, opis w README).
+export const WIEK_SENIORA = { od: 16, wyjatkowoOd: 15 };
+dodaj({ kod: "P126", dysc: "obie", tresc: "Junior w rozgrywkach seniorskich: od 16 lat; wyjątkowo 15-latek — za pisemną zgodą rodziców i z pozytywną opinią lekarza medycyny sportowej. Młodszy junior gra tylko w rozgrywkach młodzieżowych." });
+export function juniorMozeGracSeniorow(wiek: number, zgodaRodzicow = false, opiniaLekarza = false): { moze: boolean; powod: string } {
+  if (wiek >= WIEK_SENIORA.od) return { moze: true, powod: "16 lat lub więcej" };
+  if (wiek >= WIEK_SENIORA.wyjatkowoOd) return zgodaRodzicow && opiniaLekarza ? { moze: true, powod: "15 lat — zgoda rodziców i opinia lekarza sportowego" } : { moze: false, powod: `15 lat — potrzebna ${!zgodaRodzicow ? "pisemna zgoda rodziców" : ""}${!zgodaRodzicow && !opiniaLekarza ? " i " : ""}${!opiniaLekarza ? "opinia lekarza medycyny sportowej" : ""}` };
+  return { moze: false, powod: "poniżej 15 lat — tylko rozgrywki młodzieżowe" };
+}

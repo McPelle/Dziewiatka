@@ -362,6 +362,8 @@ Czyste funkcje i teksty zakładki Zasady → „Przepisy meczu” (w UI bez źr�
 
 - **P125 — uprawnienie w Extranecie**: Regulamin Futsal Ekstraklasy art. 9.6 (wnioski wyłącznie przez Extranet), art. 9.3 (okno letnie do ostatniego piątku przed rundą jesienną, do 16:00), art. 9.13.1 (orzeczenie lekarskie ważne najwyżej 12 miesięcy); uchwała PZPN II/25 art. 10 ust. 1–3 (Extranet), ust. 10–11 (trener lub kierownik potwierdza badania przed meczem), art. 16 ust. 3 (sprawozdanie sędziego w Extranecie w 12 godzin). Gra: `wniosekWTerminie` (granica 16:00 w ostatnim dniu okna), `badaniaWazne`; okna — okna.ts (H33).
 
+- **P126 — junior w seniorach**: Regulamin Futsal Ekstraklasy art. 9.14–9.15 (od 16 lat; wyjątkowo od 15 — pisemna zgoda rodziców / opiekunów i pozytywna opinia przychodni sportowo-lekarskiej); Regulamin Ekstraligi Futsalu Kobiet 2021/22 i następne, art. 12 ust. 9 (tak samo). Piłka plażowa 2026 (II/29) — wieku minimalnego nie określa (MODEL: jak futsal). Gra: `juniorMozeGracSeniorow`; oferty drużyn seniorskich dla osób od 16 lat (dzien.ts — bez zmian od 2.0.6).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

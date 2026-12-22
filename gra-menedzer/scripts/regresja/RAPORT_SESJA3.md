@@ -267,3 +267,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** —
 - **Ryzyka:** gra nie śledzi godziny złożenia wniosku przez gracza (dzień gry bez godzin) — dołączenie w ostatnim dniu okna traktowane jak przed 16:00.
 - **Commit:** commit z kodem punktu w tytule
+
+## P126 — wiek juniora w seniorskim futsalu
+- **Zrobione:** WIEK_SENIORA, juniorMozeGracSeniorow, tekst w Przepisach meczu; test w sekcji 100.
+- **Źródło:** Regulamin FE art. 9.14–9.15; Regulamin Ekstraligi Futsalu Kobiet art. 12 ust. 9.
+- **Model gry:** plaża — jak futsal (brak przepisu).
+- **Ryzyka:** wyjątek 15-latka nie jest dostępny w ofertach gry (oferty od 16 lat) — reguła gotowa.
+- **Commit:** commit z kodem punktu w tytule
