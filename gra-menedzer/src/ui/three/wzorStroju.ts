@@ -4,6 +4,7 @@
 // tył — lustrzanie (widz patrzy na plecy). Wzór (pasy, obręcze, szarfa, połówki, szachownica, rękawy), herb, logo producenta,
 // sponsorzy (wersja jednokolorowa z logoSponsora — nadruk w kontrze do materiału), naszywka ligi, nazwisko i numer.
 // Shader rzutuje panel na tkaninę: nadruk dostaje fałdy, splot i światło materiału (wtopiony, nie naklejony).
+import type { ZnakWodnyOpaski } from "../../engine/generatorBrandinguLig/opaskaKlubowa";
 import { tekstKrojem } from "./krojNapisu"; // 2.1.10
 import type { KrojNapisu } from "../../engine/wygladDodatki";
 import { kolorRekawa } from "../../engine/generatorUbioru";
@@ -31,8 +32,13 @@ export interface EdycjaProjektu {
   herbJubileuszowy?: { od: number; do: number; kolor: string }; piersCharytatywna?: string; kolorNapisow?: string;
 }
 /** Opaski na rękawach: kapitana (lewy rękaw) i czarna żałobna (lewy; u kapitana — prawy). */
-export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string }; zaloba?: boolean;
+export interface OpaskiProjektu { kapitan?: { kolor: string; napis: string; obwodka?: string; /** 2.1.18: znak wodny opaski klubowej */ znak?: ZnakWodnyOpaski }; zaloba?: boolean;
   /** P21: własna opaska zawodnika z kreatora (czarna albo w barwach klubu) — na ramieniu bez opaski kapitana */ wlasna?: "czarna" | "barwy" }
+/** 2.1.18: druga opaska na ramię jako bryła 3D — żałobna drużyny (czarna) ma pierwszeństwo przed własną z kreatora. */
+export function drugaOpaska3D(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad" | "opaski">): { kolor: string } | null {
+  if (p.opaski?.zaloba) return { kolor: "#111111" };
+  const w = kolorOpaskiWlasnej(p); return w ? { kolor: w } : null;
+}
 /** P21: kolor własnej opaski na ramię: czarna albo barwa klubu odróżniająca się od rękawa. */
 export function kolorOpaskiWlasnej(p: Pick<ProjektStroju, "wzor" | "baza" | "dodatek" | "wyglad" | "opaski">): string | undefined {
   const w = p.opaski?.wlasna; if (!w) return undefined; if (w === "czarna") return "#111111";
@@ -359,7 +365,7 @@ export function wejscieRekawow(p: ProjektStroju): WejscieRekawow {
 /** Plan rękawów projektu (do testów i podpowiedzi). */
 export function planRekawowProjektu(p: ProjektStroju): PlanRekawow { return planRekawow(wejscieRekawow(p)); }
 
-export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvasElement, o: { staly?: boolean; /** 2.1.15: opaska kapitana jako bryła 3D (wyglad3d2110.opaskaKapitana3D) — bez nadruku */ opaska3d?: boolean } = {}): Promise<HTMLCanvasElement> {
+export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvasElement, o: { staly?: boolean; /** 2.1.15: opaska kapitana jako bryła 3D (wyglad3d2110.opaskaKapitana3D) — bez nadruku */ opaska3d?: boolean; /** 2.1.18: opaska żałobna / własna też jako bryła 3D (opaskaKapitana3D, argument `druga`) — bez nadruku */ opaskiDrugie3d?: boolean } = {}): Promise<HTMLCanvasElement> {
   R = bokPaneluStroju(R, "rekawy", o.staly);
   const c = plotno ?? document.createElement("canvas"); c.width = 2 * R; c.height = R;
   const g = c.getContext("2d")!; g.clearRect(0, 0, 2 * R, R); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
@@ -373,7 +379,7 @@ export async function malujRekawy(p: ProjektStroju, R = 512, plotno?: HTMLCanvas
     const X = (th: number) => ox + (0.5 + f * th / (2 * Math.PI)) * R, Y = (t: number) => t * ky;
     g.save(); g.beginPath(); g.rect(ox, 0, R, R); g.clip();
     tloRekawa(g, p, ox, R, ky, strona);
-    for (const e of L) if (!(o.opaska3d && e.typ === "opaska")) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p) });
+    for (const e of L) if (!(o.opaska3d && e.typ === "opaska") && !(o.opaskiDrugie3d && e.typ === "zaloba")) await malujElement(g, e, { X, Y, kx, ky, ox, R, f, nasz, kolorRekawa: kolorRekawaProjektu(p) });
     g.restore();
   }
   return c;
