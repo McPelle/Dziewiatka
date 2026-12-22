@@ -160,7 +160,7 @@
 // 77. Łatka 2.1.17 — hala i plaża, wersja streszczona („2121PucharyHaliPlazy”): Puchar Polski w futsalu (puchary ZPN → I runda →
 //     1/32 … finał, losowania makroregiony / północ-południe / wolne, gospodarz niższej klasy, dwumecze 1/2 i finału 1 i 3 maja)
 //     i w piłce plażowej (model: 4 grupy, ćwierćfinały, finał); osobny los "pucharFP", raport dnia, zakładka, gablota — 1:1.
-// 78. Łatka 2.1.18 — spikerzy stadionowi S1–S6 („2122Spikerzy”): S5 życie klubu, S6 trybuny (unikalny repertuar), krok 3 UEFA i walkower (DR art. 27), S3 race/przedmioty/wtargnięcie/zadyma (UBIM, IFAB), S4 procedura UEFA/PZPN; spiker każdego klubu (ludzie świata, filtr prawdziwych nazwisk,
+// 78. Łatka 2.1.18 — spikerzy stadionowi S1–S8 („2122Spikerzy”): S7 za granicą (język gospodarza, polskie napisy), S8 kadry/młodzież/hala i plaża, głos wg szczebla (megafon vs pełne nagłośnienie), S5 życie klubu, S6 trybuny (unikalny repertuar), krok 3 UEFA i walkower (DR art. 27), S3 race/przedmioty/wtargnięcie/zadyma (UBIM, IFAB), S4 procedura UEFA/PZPN; spiker każdego klubu (ludzie świata, filtr prawdziwych nazwisk,
 //     DNA → cechy, styl, zwroty, głos; nagłośnienie wg szczebla, klasa C — megafon), przebieg meczu z odzewem trybun; głos roli
 //     „spiker” i napisy z osobnym przełącznikiem (ui/spiker) — te same komponenty meczu w 4 karierach.
 //
@@ -3037,6 +3037,82 @@ async function sekcja2122Spikerzy() {
     ok(wyniki[0] === wyniki[1], "ten sam rejestr → ten sam repertuar i te same kwestie S5/S6 w świecie menedżera i zawodnika (1:1)");
     const M3 = czytaj("src/ui/three/Mecz3D.tsx");
     ok(/kwestiePrzedmeczoweZycie\(s, m/.test(M3) && /kwestiePrzerwy\(s, m\)/.test(M3) && /kwestieOprawy\(s, m, p\)/.test(M3) && /minutaDopingu\(s, m\)/.test(M3) && /kwestieZbiorki\(s, m, 2\)/.test(M3), "hak: scena 3D (przed meczem, przerwa, oprawy, doping, koniec) — ta sama w karierze menedżera i zawodnika");
+  }
+  { // S7 (za granicą: miejscowy spiker w języku kraju, polskie napisy), S8 (kadry: hymny; młodzież: spokojny ton; hala i plaża), głos wg szczebla
+    const J = SP.JEZYKI as Record<string, any>;
+    const KLUCZE = ["witamy", "mikrofon", "gosci", "gol", "golGosci", "zmiana", "doliczony", "frekwencja", "koniec", "dziekujemy", "zostan", "rasizm", "apel", "hymny"];
+    const render = (j: any) => [j.witamy, j.mikrofon("A B"), j.gosci("X"), j.gol("9", "A B"), j.golGosci("A B"), j.zmiana("X", "A B", "C D"), ...[1, 2, 3, 5].map((n) => j.doliczony(n)), j.frekwencja(12345), j.koniec, j.dziekujemy, j.zostan, j.rasizm, j.apel, j.hymny];
+    const zle: string[] = [];
+    for (const [kod, j] of Object.entries(J)) {
+      if (!KLUCZE.every((k) => j[k]) || !/^[a-z]{2}-[A-Z]{2}$/.test(j.kod)) zle.push(`${kod}: brak pola`);
+      const tx = render(j);
+      if (tx.some((x) => !x || /\$\{|undefined|NaN/.test(x))) zle.push(`${kod}: pusty/niewstawiony`);
+      if (kod !== "pl" && tx.some((x) => /[ąęłńśźżĄĘŁŃŚŹŻ]/.test(x))) zle.push(`${kod}: polskie litery`);
+      if (["uk", "ru", "bg"].includes(kod) && !tx.every((x) => /[А-Яа-яЁёІіЇїЄєҐґЪъ]/.test(x))) zle.push(`${kod}: nie cyrylica`);
+      if (kod === "el" && !tx.every((x) => /[Α-Ωα-ωά-ώ]/.test(x))) zle.push(`${kod}: nie greka`);
+      if (!/12345/.test(j.frekwencja(12345)) || !j.doliczony(3).includes("3")) zle.push(`${kod}: liczby z silnika`);
+      if (!["hu", "tr", "hr"].includes(kod) && j.doliczony(1) === j.doliczony(5).replace("5", "1")) zle.push(`${kod}: liczba mnoga minut`);
+    }
+    ok(zle.length === 0 && Object.keys(J).length >= 20, `zestawy zdań spikera: ${Object.keys(J).length} języków (${Object.keys(J).join(", ")}), komplet ${KLUCZE.length} formuł, bez polskich liter w obcych, właściwe pismo, liczby z silnika, liczba mnoga minut${zle.length ? ` — BŁĘDY: ${zle.join("; ")}` : ""}`);
+    const wyniki: string[] = [];
+    for (const [tryb, sw0] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const st = JSON.parse(JSON.stringify(sw0)) as any; if (tryb === "zawodnik") { st.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata)); st.spikerzy = JSON.parse(JSON.stringify((swiatMenedzera() as any).spikerzy)); }
+      const l = st.ligi[0]; st.mojKlub = l.kluby[l.kluby.length - 1];
+      const polskie = Object.keys(st.kluby).map((id) => SP.spikerMeczu(st, { dom: { klubId: id }, gosc: { klubId: l.kluby[0] }, poziom: st.kluby[id].poziom } as any));
+      ok(polskie.every((x) => !x.jezyk), `${tryb}: w Polsce spiker zawsze Polak — ${polskie.length}/${polskie.length} stadionów po polsku`);
+      // klub zagraniczny z pucharów (jak klubGoscia: krajUefa) — dla każdego kraju UEFA z danych gry
+      const baza = st.kluby[l.kluby[1]]; const obce: any[] = [];
+      for (const kraj of Object.keys(SP.JEZYK_KRAJU).filter((k) => k !== "Polska")) { const id = `uefa-${kraj}`; st.kluby[id] = { ...baza, id, nazwa: `Klub ${kraj}`, krajUefa: kraj, pozaPiramida: true }; obce.push(SP.spikerMeczu(st, { dom: { klubId: id }, gosc: { klubId: st.mojKlub }, poziom: 1, puchar: { nazwa: "Liga Konferencji — faza ligowa" } } as any)); }
+      const wszyscy = [...polskie, ...obce];
+      const im = new Set(wszyscy.map((x) => `${x.imie} ${x.nazwisko}`.toLowerCase())).size;
+      let minOdl = 999; for (let i = 0; i < wszyscy.length; i++) for (let j = i + 1; j < wszyscy.length; j++) minOdl = Math.min(minOdl, SP.odlegloscCech(wszyscy[i].cechy, wszyscy[j].cechy));
+      ok(obce.every((x, i) => x.jezyk === SP.JEZYK_KRAJU[Object.keys(SP.JEZYK_KRAJU).filter((k) => k !== "Polska")[i]]) && im === wszyscy.length && minOdl >= SP.ODLEGLOSC_CHARAKTERU && obce.every((x) => !SP.nazwiskoPrawdziwe(st, x.imie, x.nazwisko)), `${tryb}: za granicą spiker miejscowy w języku kraju (${obce.length} krajów UEFA); unikalni z polskimi: imiona ${im}/${wszyscy.length}, charakter — najmniejsza odległość ${minOdl}`);
+      const de = obce[Object.keys(SP.JEZYK_KRAJU).filter((k) => k !== "Polska").indexOf("Niemcy")];
+      ok(["Leon", "Max", "Niklas", "Jonas", "Tim", "Florian", "Lukas", "Felix"].includes(de.imie), `${tryb}: spiker w Niemczech — ${de.imie} ${de.nazwisko} (pula imion kraju z danych gry)`);
+      // mecz na żywo w Niemczech: polski klub gości
+      const idDe = "uefa-Niemcy"; st.kluby[idDe].zawodnicy = [...st.kluby[l.kluby[1]].zawodnicy];
+      const m: any = rozpocznijMeczNaZywo(st, idDe, st.mojKlub); m.puchar = { nazwa: "Liga Konferencji — faza ligowa", dogrywka: false }; while (!m.koniec) krokMinuty(st, m);
+      const przed = SP.kwestiePrzedmeczoweZycie(st, m);
+      ok(przed.length >= 3 && przed.every((k: any) => k.jezyk === "de-DE" && k.pl) && /herzlich willkommen/i.test(przed[0].tekst) && /witamy/i.test(przed[0].pl), `${tryb}: przed meczem po niemiecku z polskim tłumaczeniem: „${przed[0].tekst.slice(0, 70)}…” / „${przed[0].pl.slice(0, 50)}…”`);
+      const gol = m.gole.find((g: any) => g.typ !== "samoboj");
+      const kg = gol ? SP.kwestieGola(st, m, gol) : [];
+      ok(!gol || (kg.every((k: any) => k.jezyk === "de-DE") && /Tor/.test(kg[0].tekst) && kg[0].pl), `${tryb}: gol po niemiecku (${gol ? kg[0].tekst : "brak gola"})`);
+      const kon = SP.kwestiePozegnania(st, m, { sektorGosci: true });
+      ok(kon.some((k: any) => k.jezyk === "pl-PL" && k.tekst === SP.JEZYKI.pl.zostan) && kon.some((k: any) => /Abpfiff/.test(k.tekst)), `${tryb}: koniec po niemiecku, komunikat dla polskiego sektora gości po polsku (UEFA SSR art. 46)`);
+      ok(SP.kwestiePrzerwy(st, m).length === 0 && SP.kwestieDopingu(st, m).length === 0 && SP.kwestieZyciaKlubu(st, m).length === 0, `${tryb}: za granicą bez polskiego życia klubu i dopingu (brak danych o klubie zagranicznym)`);
+      const rz = SP.komunikatyBezpieczenstwa(st, { jezyk: "de", typ: "transparent", opanowany: false, dyskryminacja: true, sektor: "gosci", poziom: 1, puchar: m.puchar, klucz: "de", nr: 0 });
+      const ra = SP.komunikatyBezpieczenstwa(st, { jezyk: "de", typ: "race", opanowany: false, sektor: "gosci", poziom: 1, puchar: m.puchar, klucz: "de", nr: 0 });
+      ok(/Rassistische/.test(rz.teksty[0]) && rz.przepisy.includes("uefa3kroki") && rz.pl?.[0] === SP.JEZYKI.pl.rasizm && ra.przepisy.length === 0 && !/Straf|Gefängnis/.test(ra.teksty[0]), `${tryb}: za granicą bez polskiej ustawy — rasizm: komunikat procedury UEFA po niemiecku; race: neutralny apel`);
+      // mecz w Polsce z gośćmi z zagranicy: komunikat dla ich sektora w ich języku
+      const mp: any = { ...m, dom: { ...m.dom, klubId: st.mojKlub }, gosc: { ...m.gosc, klubId: "uefa-Hiszpania" } };
+      ok(SP.kwestiePozegnania(st, mp, { sektorGosci: true }).some((k: any) => k.jezyk === "es-ES" && /aficionados visitantes/.test(k.tekst) && k.pl), `${tryb}: mecz UEFA w Polsce — komunikat dla sektora gości z Hiszpanii po hiszpańsku (z napisami)`);
+      // S8: kadry — hymny obu drużyn (UEFA NL art. 50.03), u rywala w jego języku
+      st.kluby["kadra-pl"] = { ...baza, id: "kadra-pl", nazwa: "Polska" }; st.kluby["kadra-rywal"] = { ...baza, id: "kadra-rywal", nazwa: "Szwecja" };
+      const mk: any = { ...m, dom: { ...m.dom, klubId: "kadra-rywal" }, gosc: { ...m.gosc, klubId: "kadra-pl" }, puchar: { nazwa: "Liga Narodów" } };
+      const mkPl: any = { ...mk, dom: { ...mk.dom, klubId: "kadra-pl" }, gosc: { ...mk.gosc, klubId: "kadra-rywal" } };
+      const hs = SP.kwestiePrzedmeczowe(st, mk), hp = SP.kwestiePrzedmeczowe(st, mkPl);
+      ok(hs.some((k: any) => /nationalsångerna/.test(k.tekst) && /hymny/.test(k.pl ?? "")) && hp.some((k: any) => /hymny obu reprezentacji/.test(k.tekst)) && SP.spikerMeczu(st, mk).jezyk === "sv", `${tryb}: kadry — hymny obu drużyn (w Szwecji po szwedzku, w Polsce po polsku; bez kolejności — regulamin jej nie podaje)`);
+      // S8: młodzież — spokojny ton, bez okrzyków
+      const mj: any = { ...m, dom: { ...m.dom, klubId: st.mojKlub }, gosc: { ...m.gosc, klubId: l.kluby[0] }, puchar: { nazwa: "Centralna Liga Juniorów U-19", dogrywka: false } };
+      const sj = SP.spikerMeczu(st, mj);
+      ok(sj.mlodziez && SP.kwestieDopingu(st, mj).length === 0 && SP.kwestiePrzedmeczoweZycie(st, mj).some((k: any) => /młodzieżowych/.test(k.tekst) && k.emocje === 0) && /mlodziez \? 0\.5/.test(czytaj("src/ui/spiker/glosSpikera.ts")), `${tryb}: mecz młodzieżowy — spokojny ton (emocje głosu ×0,5), bez „spiker kontra trybuna”`);
+      wyniki.push(JSON.stringify([obce.map((x) => [x.imie, x.nazwisko, x.jezyk, x.cechy]), hs.map((k: any) => k.tekst)]));
+    }
+    ok(wyniki[0] === wyniki[1], "S7/S8: ten sam rejestr → ci sami spikerzy za granicą i te same kwestie w świecie menedżera i zawodnika (1:1)");
+    // S8: hala i plaża (streszczenie w raporcie meczu)
+    const h1 = SP.spikerHaliPlazy("futsal", { a: 0, b: 1, ga: 3, gb: 2, data: "", z10m: [2, 1] } as any, 0), h2 = SP.spikerHaliPlazy("plaza", { a: 0, b: 1, ga: 4, gb: 3, data: "", dk: true, czerw: [0, 1] } as any, 1), h3 = SP.spikerHaliPlazy("futsal", { a: 0, b: 1, ga: 1, gb: 0, data: "" } as any, 0);
+    ok(!!h1 && /dla nas: 1, dla rywali: 2/.test(h1) && !!h2 && /dogrywkę i rzuty karne/.test(h2) && /dla nas/.test(h2) && !h3 && /spikerHaliPlazy\(L\.dysc, mecz, idx\)/.test(czytaj("src/engine/futsalPlaza/dzien.ts")) && /dk: true/.test(czytaj("src/engine/futsalPlaza/liga.ts")), `hala i plaża (streszczenie): „${h1}” · „${h2}” — tylko zdarzenia liczone przez silnik (przepisy FIFA z README)`);
+    // głos wg szczebla: megafon (klasa C) ≠ pełne nagłośnienie — istniejące filtry generatora głosów (bez zmian w komentarz3d)
+    const G = await import("../../src/ui/glosy/generator"), PR = await import("../../src/ui/glosy/przetwarzanie");
+    const sr = 22050, x = new Float32Array(sr); for (let i = 0; i < sr; i++) { const tt = i / sr, ph = (tt * 120) % 1; x[i] = (ph < 0.05 ? 0.5 : 0) + 0.2 * Math.sin(2 * Math.PI * 600 * tt) * (ph < 0.5 ? 1 : 0.3) + 0.1 * Math.sin(2 * Math.PI * 5000 * tt); }
+    const pasmo = (y: Float32Array) => { let e = 0, tot = 0; const N = 512; for (let s0 = 0; s0 + N < Math.min(y.length, sr); s0 += N * 8) for (let k = 1; k < N / 2; k += 2) { let re = 0, im = 0; for (let j = 0; j < N; j++) { const a = 2 * Math.PI * k * j / N; re += y[s0 + j] * Math.cos(a); im -= y[s0 + j] * Math.sin(a); } const P = re * re + im * im; tot += P; if (k * sr / N >= 4000) e += P; } return e / tot; };
+    const pf = G.profilGlosu("spiker", { kto: "spiker:test", dna: 12345 });
+    const gl: Record<string, { ak: string; db: number; hi: number; ogon: number; vol: number }> = {};
+    for (const ng of ["pelne", "skromne", "megafon"] as const) { const w = G.parametryWypowiedzi(pf, "spiker", { naglosnienie: ng }); const r = PR.przetworzGlos(new Float32Array(x), sr, w.dsp); let og = 0; for (let i = r.sucha; i < r.pcm.length; i++) og += r.pcm[i] * r.pcm[i]; gl[ng] = { ak: w.dsp.akustyka, db: w.dsp.poziomDb, hi: pasmo(r.pcm), ogon: og, vol: G.parametryWebSpeech(pf, "spiker", { naglosnienie: ng }).volume }; }
+    ok(gl.megafon.ak === "telefon" && gl.pelne.ak === "stadion" && gl.megafon.hi < gl.pelne.hi / 5 && gl.megafon.ogon === 0 && gl.pelne.ogon > 0 && gl.skromne.db < gl.pelne.db && gl.megafon.vol < gl.skromne.vol && gl.skromne.vol < gl.pelne.vol, `głos spikera wg szczebla (ten sam silnik DSP): pełne — pogłos stadionu (ogon ${gl.pelne.ogon.toFixed(1)}), pasmo >4 kHz ${(gl.pelne.hi * 100).toFixed(1)}%; megafon — pasmo 320–3400 Hz (>4 kHz ${(gl.megafon.hi * 100).toFixed(2)}%), bez pogłosu; skromne — ciszej (${gl.skromne.db} dB)`);
+    const swC = JSON.parse(JSON.stringify(swiatMenedzera())) as any; let pC = 0; for (let p = 1; p <= swC.ligi.length; p++) if (SP.warunkiNaglosnienia(swC, p).naglosnienie === "megafon") { pC = p; break; }
+    const kC = pC ? swC.ligi[pC - 1].kluby[0] : undefined, kE = swC.ligi[0].kluby[0];
+    ok((!pC || SP.spikerMeczu(swC, { dom: { klubId: kC }, gosc: { klubId: kC }, poziom: pC } as any).naglosnienie === "megafon") && SP.spikerMeczu(swC, { dom: { klubId: kE }, gosc: { klubId: kE }, poziom: 1 } as any).naglosnienie === "pelne" && /naglosnienie: sp\.naglosnienie/.test(czytaj("src/ui/spiker/glosSpikera.ts")) && /naglosnienie: o\.naglosnienie/.test(czytaj("src/ui/three/glos.ts")), `spiker meczu niesie nagłośnienie do głosu: klasa C — megafon${pC ? "" : " (brak klasy C w świecie)"}, Ekstraklasa — pełne`);
   }
   // spiker zależy tylko od danych świata (rejestr ludzi świata), nie od trybu: ten sam rejestr → ci sami spikerzy w obu trybach
   const zm2 = JSON.parse(JSON.stringify(swiatZawodnika())); zm2.ludzieSwiata = JSON.parse(JSON.stringify((swiatMenedzera() as any).ludzieSwiata)); zm2.spikerzy = JSON.parse(JSON.stringify((swiatMenedzera() as any).spikerzy));

@@ -748,6 +748,9 @@ Linii razem: 439, z czego czysto wizualnych (tylko bramka zrzutów): 19.
 | 4 | Krok 3 procedury UEFA przeciw rasizmowi: mecz zakończony, walkower 0:3 dla klubu odpowiedzialnego (chyba że wynik z boiska gorszy) — mecz na żywo i rozliczenie meczu UEFA tą samą funkcją; 1.–3. Liga najwyżej krok 2; katalog przepisów bez zmian po 1.01.2027 | `parytet-trybow (78)` [łańcuch] |
 | 5 | Spiker i życie klubu (S5): minuta ciszy, minuta aplauzu przy pożegnaniu legendy, jubileusz, awans, zbiórka, partnerzy, konkurs w przerwie, sklep kibica | `parytet-trybow (78)` [łańcuch] |
 | 6 | Spiker i trybuny (S6): zapowiedź oprawy gospodarzy, doping „spiker kontra trybuna”, derby — spokojny ton i apel; unikalny repertuar każdego spikera | `parytet-trybow (78)` [łańcuch] |
+| 7 | Spiker za granicą (S7): miejscowy spiker gospodarza mówi w języku kraju (23 języki, reszta po angielsku), polskie napisy z osobnym przełącznikiem; komunikat dla sektora gości w ich języku; w Polsce zawsze Polak | `parytet-trybow (78)` [łańcuch] |
+| 8 | Spiker w kadrach, młodzieży, hali i na plaży (S8): hymny obu drużyn, spokojny ton juniorów, streszczenie w hali i na plaży (faule akumulowane, osłabienie, dogrywka i karne) | `parytet-trybow (78)` [łańcuch] |
+| 9 | Głos spikera wg szczebla: megafon w klasie C (filtr pasmowy, bez pogłosu) ≠ pełne nagłośnienie stadionu | `parytet-trybow (78)` [łańcuch] |
 
 ## 2.1.17 (20.12.2026)
 
