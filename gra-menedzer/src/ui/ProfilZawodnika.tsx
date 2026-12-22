@@ -71,6 +71,7 @@ import { komunikat } from "./okna";
 
 import { StatystykiZawodnika } from "./statystykiLigowe/StatystykiZawodnika"; // punkty 34–35: minuty, oceny, forma
 import { PlanRozwojuKarta } from "./statystykiLigowe/PlanRozwoju"; // punkt 42
+import { licznikiKartek } from "../engine/dyscyplinaRealia/kasowanie";
 import { KartaCeluKariery, KartaOsobowosci } from "./zawodnik/EdytorTozsamosci"; // 2.1.10: osobowość, pochodzenie i cel kariery (oba tryby)
 // komunikaty w stylu gry (ui/okna) — bez systemowych okienek
 const NOGA_NAZWA: Record<string, string> = { prawa: "prawa", lewa: "lewa", obie: "obie (oburęczny)" };
@@ -510,6 +511,7 @@ export function ProfilZawodnika({ s, zawodnikId, onClose, odswiez }: { s: StanGr
                 )}
                 {z.doplataMacierzystego ? <Wiersz etyk="Dopłata macierzystego" wart={`${zl(z.doplataMacierzystego)}/kolejkę`} /> : null}
                 <Wiersz etyk="W sezonie" wart={`${bilansSezonu(s, z).mecze} mecz. · ${bilansSezonu(s, z).gole} gol. · 🟨${z.kartki}${z.zawieszenie ? ` · ⛔${z.zawieszenie}` : ""}`} />
+                {(() => { const l = licznikiKartek(s, z); if (l.length < 2 && !l[0]?.pauza) return null; return <Wiersz etyk="Kartki wg rozgrywek" wart={l.map((x) => `${x.rozgrywki}: 🟨${x.zolte}${x.pauza ? ` ⛔${x.pauza}` : ""}`).join(" · ")} />; })() /* 2.1.21 (P25): osobne liczniki — liga, Puchar Polski, UEFA */}
                 {(() => { const d = dorobekSpozaKlubu(z); if (!d) return null; const k = statyKlubowe(s, z); return <Wiersz etyk="W obecnym klubie" wart={`${k.mecze} mecz. · ${k.gole} gol. (wcześniej w innym klubie: ${d.mecze} mecz. · ${d.gole} gol.)`} />; })()}
                 {z.kontuzja > 0 && <Wiersz etyk="Kontuzja" wart={z.uraz ? opisPowrotu(s, z) : `${odm(z.kontuzja, "kolejka", "kolejki", "kolejek")}`} kolor={K.czerwony} />}
                 {z.uraz && (() => { const e = etapUrazu(s, z); if (!e) return null; const u = z.uraz!; const caly = Math.max(1, u.do - u.od), uplyw = Math.min(caly, caly - e.dni);

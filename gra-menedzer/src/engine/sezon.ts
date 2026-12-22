@@ -9,6 +9,7 @@ import { przelomWlascicieli } from "./zmianaWlasciciela";
 import { mnoznikZwolnieniaStylu, przelomStyluKlubow } from "./aiKlubu/stylKlubu";
 import { premiaZaRole, wartoscDlaKupca, potrzebyKlubu } from "./aiKlubu/potrzeby";
 import { kosztZapisowKolejki, migawkaZapisow, premiePunktoweKolejki, rozliczZapisySezonu } from "./kontrakty/zapisy";
+import { przedawnieniePauzZaZolte } from "./dyscyplinaRealia/kasowanie";
 import { zlMies } from "./przepisyKadrowe/pensje"; // punkt 43 (#19): pensje w zł/mies.
 import { kronikaSezonu } from "./kronikaSwiata";
 import { KALIBRACJA, zSzczebla } from "./kalibracja";
@@ -3232,6 +3233,7 @@ function nowySezonWlasciwy(s: StanGry) {
   const chronieni = chronieniZawodnicy(s); // SIL-087
   rozliczPremieKontraktowe(s); // SIL-034: premie za ostatnią kolejkę sezonu, zanim statystyki się wyzerują
   straznikKarier(s); // ścieżki klubowe: zawodnicy dołożeni w trakcie sezonu, ruchy bez etapu — przed doliczeniem sezonu
+  for (const t of przedawnieniePauzZaZolte(s)) wiadomosc(s, t); // 2.1.21 (P25): RD art. 20 § 4 — pauza za napomnienia nie przechodzi na nowy sezon
   // starzenie, rozwój, emerytury
   for (const k of Object.values(s.kluby)) {
     // SIL-001: kluby poza symulowanymi ligami (poza piramidą, spoza lig, wycofane) nie dostają naboru z akademii ani

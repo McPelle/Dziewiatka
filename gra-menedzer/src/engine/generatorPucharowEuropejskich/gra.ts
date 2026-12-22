@@ -34,7 +34,7 @@ import { KRAJE } from "./wspolczynniki";
 import { MIN_MIEJSC, kategoriaStadionu, karaPirotechnika, pauzaZaZolta, varWMeczu, wymaganaKategoria, ZASADY_MECZU } from "./regulamin";
 import { fmtEur, zl } from "./premie";
 import { finalSezonu, finalyGeneratora } from "./terminy";
-import { kibiceUefa, rejestrujPirotechnikeUefa, zakazWyjazduUefa } from "../trybunyKibicow/uefa"; // łatka 1.10: kary UEFA, zamknięte trybuny, zakaz wyjazdów
+import { karaDyskryminacjiUefa, kibiceUefa, rejestrujPirotechnikeUefa, sankcjeUefa, zakazWyjazduUefa } from "../trybunyKibicow/uefa"; // łatka 1.10: kary UEFA, zamknięte trybuny, zakaz wyjazdów
 import { terminyZgloszen, zglosKadre, zgloszony } from "./kadra";
 import { kalendarzKMS } from "../klubowyMs";
 import { przedMeczemUefa } from "./przedmeczowe";
@@ -192,6 +192,7 @@ function otoczenie(s: StanGry, sz: SezonUefa, m: MeczU) {
     if (kategoriaStadionu(poj) < wym) { const z = znajdzStadionZastepczy(s, kDom, MIN_MIEJSC[wym]); if (z) { m.obiekt = `${z.stadion} (${z.miasto}) — obiekt zastępczy, kat. ${wym} UEFA`; poj = z.pojemnosc ?? poj; } }
     const etap = m.e === "LP" ? 0.3 : ["KPO", "R16", "QF", "SF"].includes(m.e) ? 0.4 : 0.15;
     m.widzowie ??= Math.round(Math.min(poj, poj * (0.55 + etap + R() * 0.2)));
+    if ((sankcjeUefa(s, dom!).bez ?? 0) > 0) m.widzowie = 0; // 2.1.21 (P27): kara UEFA — mecz bez publiczności
   } else {
     const kl = klubPoId(m.d); const kraj = sz.uczestnicy[m.d]?.kraj;
     if (kraj && NEUTRALNE[kraj]) m.obiekt ??= `teren neutralny (${NEUTRALNE[kraj]}) — decyzja UEFA`;
@@ -381,7 +382,11 @@ function grajGracza(s: StanGry, sz: SezonUefa, m: MeczU, k: Kontekst): WynikU {
   const live = s.meczLiveUefa; s.meczLiveUefa = undefined;
   const liveOk = !!live?.koniec && live.dom.klubId === domId && live.gosc.klubId === goscId;
   let w: Wynik = zRozgrywkamiUefa(m.r, ETAPY_ELIM.includes(m.e), () => liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? mojD : rywD, uSiebie ? rywD : mojD, true, { puchar: "polski", mojaStrona: uSiebie ? "dom" : "gosc", ...(m.neutr ? { domAtut: 1 } : {}) }));
-  { const k3 = liveOk ? zakonczenieKrokiem3(s, live!) : undefined; if (k3) { w = { ...w, gd: k3.gd, gg: k3.gg }; wiad(s, k3.tekst); } } // 2.1.18: krok 3 procedury przeciw rasizmowi — UEFA DR art. 27 (spiker/bezpieczenstwo)
+  { const k3 = liveOk ? zakonczenieKrokiem3(s, live!) : undefined; if (k3) { w = { ...w, gd: k3.gd, gg: k3.gg }; wiad(s, k3.tekst); } }
+  if (liveOk) for (const sd of ["gospodarzy", "gosci"] as const) { // 2.1.21 (P27): kary po meczu za dyskryminację (UEFA DR art. 14) — klub, którego sektor
+    const i = (live!.incydenty ?? []).find((x) => x.dyskryminacja && x.sektor === sd); if (!i) continue;
+    const t = karaDyskryminacjiUefa(s, sd === "gospodarzy" ? domId : goscId, sd === "gospodarzy", `${domId}|${goscId}`, i.min); if (t) wiad(s, t);
+  } // 2.1.18: krok 3 procedury przeciw rasizmowi — UEFA DR art. 27 (spiker/bezpieczenstwo)
   s.niedostepni = nied;
   for (const [id, [k0, zw0]] of snap) { const z = s.zawodnicy[id]; if (z) { z.kartki = k0; z.zawieszenie = zw0; } }
   // dogrywka i karne (dwumecz: suma bramek; finał: jeden mecz) — bez goli na wyjeździe

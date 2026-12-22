@@ -221,12 +221,35 @@ export function losowanieKapitanow(s: StanGry, domId: string, goscId: string, xi
   return { wywoluje, moneta, wygral, wybor, rozpoczyna, domAtakuje, kapitanDom: kd, kapitanGosc: kg, proporczyki, teksty };
 }
 
-/** Losowanie przed serią rzutów karnych (Przepis 10.2): moneta decyduje o bramce, druga — kto wybiera kolejność. */
-export function losowanieKarnych(s: StanGry, domId: string, goscId: string, klucz = ""): { pierwszy: "dom" | "gosc"; tekst: string } {
+/** Procedura przed serią rzutów karnych (Przepis 10.2, 2.1.21 — P23): (1) sędzia rzuca monetą, by wybrać bramkę (chyba że
+ *  względy bezpieczeństwa albo stan boiska — wtedy wybiera sam; w grze: bramka przed sektorem gości jest pomijana, gdy są
+ *  kibice gości); (2) drugi rzut monetą — kapitan, który wygra, decyduje, czy jego drużyna strzela pierwsza czy druga.
+ *  Deterministyczne dla meczu (hasz), wspólne dla meczu na żywo i symulowanego. `xi` — składy na boisku (kapitanowie). */
+export interface ProceduraKarnych {
+  pierwszy: "dom" | "gosc"; wygral: "dom" | "gosc"; wywoluje: "dom" | "gosc"; moneta: "orzeł" | "reszka";
+  bramka: "gospodarzy" | "gosci"; bramkaZBezpieczenstwa: boolean; kapitanDom: string | null; kapitanGosc: string | null;
+  tekst: string; teksty: string[];
+}
+export function losowanieKarnych(s: StanGry, domId: string, goscId: string, klucz = "", xi?: { dom: string[]; gosc: string[]; sektorGosci?: boolean }): ProceduraKarnych {
   const h = hash(`karne|${s.sezon}|${s.kolejka}|${domId}|${goscId}|${klucz}`);
-  const wyg: "dom" | "gosc" = h & 1 ? "dom" : "gosc";
-  const sam = ((h >>> 3) % 10) < 8; // zwycięzca losowania prawie zawsze strzela pierwszy
-  const pierwszy = sam ? wyg : wyg === "dom" ? "gosc" : "dom";
+  const kd = xi ? opaskaNaBoisku(s, domId, xi.dom) : null, kg = xi ? opaskaNaBoisku(s, goscId, xi.gosc) : null;
   const nazwa = (sd: "dom" | "gosc") => s.kluby[sd === "dom" ? domId : goscId]?.nazwa ?? "";
-  return { pierwszy, tekst: `🪙 Losowanie przed karnymi wygrywa ${nazwa(wyg)} — ${sam ? "strzela jako pierwszy" : "oddaje pierwszy strzał rywalowi"}.` };
+  const nk = (sd: "dom" | "gosc") => { const id = sd === "dom" ? kd : kg; return id ? `${krotko(s.zawodnicy[id])} (${nazwa(sd)})` : `kapitan ${nazwa(sd) ? `drużyny ${nazwa(sd)}` : ""}`.trim(); };
+  // 1. bramka: rzut monetą sędziego; przy sektorze gości za jedną z bramek sędzia (bezpieczeństwo) wybiera drugą
+  const bramkaZBezpieczenstwa = !!xi?.sektorGosci && ((h >>> 21) & 1) === 1;
+  const bramka: "gospodarzy" | "gosci" = bramkaZBezpieczenstwa ? "gospodarzy" : (h >>> 1) & 1 ? "gospodarzy" : "gosci";
+  // 2. rzut monetą o kolejność: wywołuje kapitan gości (zwyczaj), zwycięzca prawie zawsze strzela pierwszy
+  const wywoluje: "dom" | "gosc" = "gosc";
+  const moneta: "orzeł" | "reszka" = (h >>> 5) & 1 ? "orzeł" : "reszka";
+  const trafil = ((h >>> 7) & 1) === 1;
+  const wygral: "dom" | "gosc" = trafil ? wywoluje : "dom";
+  const sam = ((h >>> 3) % 10) < 8;
+  const pierwszy = sam ? wygral : wygral === "dom" ? "gosc" : "dom";
+  const teksty = [
+    bramkaZBezpieczenstwa ? `🥅 Sędzia ze względów bezpieczeństwa wyznacza bramkę przy trybunie gospodarzy (z dala od sektora gości).`
+      : `🥅 Pierwszy rzut monetą — sędzia wybiera bramkę: seria przy trybunie ${bramka === "gospodarzy" ? "gospodarzy" : "za bramką od strony gości"}.`,
+    `🪙 Drugi rzut monetą: ${nk(wywoluje)} woła „${trafil ? moneta : moneta === "orzeł" ? "reszka" : "orzeł"}”, wypada ${moneta} — wygrywa ${nazwa(wygral)} i ${sam ? "decyduje, że strzela jako pierwszy" : "oddaje pierwszy strzał rywalowi"}.`,
+  ];
+  return { pierwszy, wygral, wywoluje, moneta, bramka, bramkaZBezpieczenstwa, kapitanDom: kd, kapitanGosc: kg, teksty,
+    tekst: `🪙 Losowanie przed karnymi wygrywa ${nazwa(wygral)} — ${sam ? "strzela jako pierwszy" : "oddaje pierwszy strzał rywalowi"}.` };
 }

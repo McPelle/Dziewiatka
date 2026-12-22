@@ -1,5 +1,7 @@
 import { formacjaKlubuAI, nastawienieKlubuAI } from "./karuzelaTrenerska/formacja"; // N33 + punkt 43: formacja i nastawienie AI jak w lidze
 import { lambdy, rozstrzygnij, seriaKarnych } from "./rozstrzygniecie";
+import { losowanieKarnych } from "./kapitanowie";
+import { kartkiNowejEdycjiPP, type KartkiPP } from "./dyscyplinaRealia/kasowanie";
 import { dopKlubu, narzKlubu, zKlubem, imieINazwisko } from "./odmiana";
 import { silaKlubu } from "./swiat";
 // Puchar — jak w Polsce: najpierw wojewódzki (regionalny) Puchar Polski dla amatorów,
@@ -234,7 +236,8 @@ let budowaPucharu = false;
 const zGeneratora = (s: StanGry) => budowaPucharu || !!(s.puchar as (Puchar & { genPP?: number }) | undefined)?.genPP;
 export function nowyPuchar(s: StanGry): Puchar {
   budowaPucharu = true;
-  try { const p = nowyPucharWew(s) as Puchar & { genPP?: number }; p.genPP = 1; return p; } finally { budowaPucharu = false; }
+  const stare = (s.puchar as (Puchar & { kartki?: KartkiPP }) | undefined)?.kartki; // 2.1.21 (P25): RD art. 21 § 2–3
+  try { const p = nowyPucharWew(s) as Puchar & { genPP?: number; kartki?: KartkiPP }; p.genPP = 1; if (stare) p.kartki = kartkiNowejEdycjiPP(stare); return p; } finally { budowaPucharu = false; }
 }
 function nowyPucharWew(s: StanGry): Puchar {
   const poziom = s.kluby[s.mojKlub].poziom;
@@ -495,12 +498,12 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
   let w = liveOk ? meczZeScenariusza(s, live!) : zagrajMecz(s, uSiebie ? moj : ryw, uSiebie ? ryw : moj, true, { ...(finalGlowny ? { domAtut: 1 } : {}), puchar: p.faza === "glowny" ? "polski" : "woj" }); // SIL-049: etap ZPN — obsada wojewódzka
   // Kartki w pucharze: osobna ewidencja; kara za czerwoną odbywana w rozgrywkach, w których ją nałożono (Regulamin Dyscyplinarny PZPN)
   { for (const [id, [k0, zw0]] of kartkiPrzed) { const z0 = s.zawodnicy[id]; if (!z0) continue; z0.kartki = k0; z0.zawieszenie = zw0; }
-    for (const id of pauzuja) pk.pauza[id] = Math.max(0, (pk.pauza[id] ?? 0) - 1);
+    for (const id of pauzuja) pk.pauza[id] = Math.max(0, (pk.pauza[id] ?? 0) - 1); if (pk.pauzaCz) for (const id of pauzuja) if (pk.pauzaCz[id] != null) pk.pauzaCz[id] = Math.min(pk.pauzaCz[id], pk.pauza[id]); // najpierw odbywa się pauza za kartki
     const mojeId = new Set(s.kluby[s.mojKlub].zawodnicy);
     const wm = zpnSciezki(s.sciezka).kod === "WM" && p.faza === "regionalny";
     for (const e of w.zdarzenia ?? []) {
       if (!e.zawodnikId || !mojeId.has(e.zawodnikId)) continue;
-      if (e.typ === "czerwona") { pk.pauza[e.zawodnikId] = (pk.pauza[e.zawodnikId] ?? 0) + 1; continue; }
+      if (e.typ === "czerwona") { pk.pauza[e.zawodnikId] = (pk.pauza[e.zawodnikId] ?? 0) + 1; (pk.pauzaCz ??= {})[e.zawodnikId] = (pk.pauzaCz[e.zawodnikId] ?? 0) + 1; continue; } // 2.1.21 (P25): pauza za czerwoną przechodzi do nowej edycji
       if (e.typ !== "zolta") continue;
       const n = (pk.zolte[e.zawodnikId] = (pk.zolte[e.zawodnikId] ?? 0) + 1);
       const kara = n === 2 ? 1 : n === 4 ? (wm ? 1 : 2) : n >= 6 && n % 2 === 0 ? 2 : 0; // 2. ŻK — 1 mecz, 4. — 2 (WMZPN: 1), każda kolejna parzysta — 2
@@ -533,7 +536,8 @@ export function rundaPucharu(s: StanGry): WynikPucharu {
       w = { ...w, gd: w.gd + pois(lD / 3 * 0.9), gg: w.gg + pois(lG / 3 * 0.9) };
     }
     if (w.gd === w.gg) { // seria rzutów karnych: 5 + nagła śmierć
-      const ser = seriaKarnych(sD, sG); karne = true;
+      const lk = losowanieKarnych(s, w.dom, w.gosc, "sym"); if (s.kluby[s.mojKlub]) wiadomosc(s, lk.teksty.join(" ")); // 2.1.21 (P23): procedura Przepisu 10.2 także w meczu symulowanym
+      const ser = seriaKarnych(sD, sG, lk.pierwszy); karne = true;
       const a = ser.d.filter(Boolean).length, b = ser.g.filter(Boolean).length; karneTxt = ` (k. ${uSiebie ? a : b}:${uSiebie ? b : a})`;
       if (ser.zwyciezca === "dom") w = { ...w, gd: w.gd + 1 }; else w = { ...w, gg: w.gg + 1 };
       w = { ...w, karne: [a, b] };
@@ -789,8 +793,8 @@ export function meczPucharuGracza(s: StanGry): { para: [string, string]; nazwa: 
 }
 
 /** Ewidencja kartek pucharowych zawodników klubu gracza (żółte w sezonie pucharu + mecze pauzy). */
-function kartkiPP(p: Puchar): { zolte: Record<string, number>; pauza: Record<string, number> } {
-  const x = p as Puchar & { kartki?: { zolte: Record<string, number>; pauza: Record<string, number> } };
+function kartkiPP(p: Puchar): KartkiPP {
+  const x = p as Puchar & { kartki?: KartkiPP };
   return (x.kartki ??= { zolte: {}, pauza: {} });
 }
 
