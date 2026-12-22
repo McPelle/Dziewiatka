@@ -7,6 +7,8 @@
 // Klub gracza: z planu bierze dotację, stałych partnerów (umowy wieloletnie, poza negocjowanymi umowami sponsorskimi) i dopłatę
 // właściciela zatwierdzoną NA START sezonu — resztę (bilety, bufet, sklep, sztab, koszty dnia meczowego) liczą istniejące
 // systemy gry.
+import { przelomFinansowania } from "../finanseRealia/finansowanie";
+import { rozliczDotacje } from "../finanseRealia/dotacje";
 import type { Klub, StanGry } from "../types";
 import { pensjaDla } from "../swiat";
 import { klubMatki } from "../rezerwyKlubu/matka";
@@ -161,6 +163,7 @@ export function karaZaDlug(s: StanGry, k: Klub): number {
 /** Przełom sezonów (przed karami PZPN): klauzule spadkowe w kontraktach AI i ratowanie zadłużonych klubów AI —
  *  gmina oddłuża klub, właściciel umarza pożyczki, nowy sponsor, sprzedaż zawodników. Zwraca liczbę uratowanych. */
 export function przelomSezonuFinanse(s: StanGry): number {
+  przelomRealiow(s); // 2.1.19 (P88, P91): rozliczenie dotacji gminy, kapitał własny netto do licencji, pożyczki — każdy klub
   let ile = 0;
   for (const k of Object.values(s.kluby)) {
     if (k.id === s.mojKlub || k.pozaLiga || k.pozaPiramida || k.wycofany || k.rezerwaDla) continue;
@@ -201,5 +204,16 @@ export function premieZwyciestwAmatorow(s: StanGry, liga: { nazwa: string }, wyn
     const id = w.gd > w.gg ? w.dom : w.gosc; const k = s.kluby[id];
     if (!k || id === s.mojKlub || k.rezerwaDla) continue;
     k.kasa -= kw; ksieguj(s, id, -kw, "premie");
+  }
+}
+
+/** Łatka 2.1.19 — przełom sezonu dla wszystkich klubów (ta sama reguła dla AI i gracza): rozliczenie dotacji celowej
+ *  (UFP art. 251–252), ocena kapitału własnego netto (licencja PZPN 12.3), spłata pożyczki podporządkowanej. */
+function przelomRealiow(s: StanGry): void {
+  for (const k of Object.values(s.kluby)) {
+    if (!(k as { finR?: unknown }).finR) continue;
+    const roz = rozliczDotacje(s, k);
+    const msg = przelomFinansowania(s, k);
+    if (k.id === s.mojKlub) { if (roz) wiad(s, roz.tekst); for (const m of msg) wiad(s, m); }
   }
 }
