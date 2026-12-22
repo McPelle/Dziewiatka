@@ -71,3 +71,10 @@ Każdy punkt: zrobione / źródło / co jest modelem / ryzyka / commit.
 - **Model gry:** cykl od 2029, gospodarz od 2029, przydział do rund, brak meczu o 3. miejsce, siła.
 - **Ryzyka:** granica wieku U-19 (rocznik) — z progu kadry gry, nie z regulaminu UEFA (niezweryfikowany rocznik).
 - **Commit:** commit z kodem punktu w tytule
+
+## H20 — Mistrzostwa Europy kobiet w futsalu (katalog)
+- **Zrobione:** EURO kobiet w reprezentacje.ts (rejestr, bez osób), test w sekcji 100.
+- **Źródło:** uefa.com „UEFA Women's Futsal EURO 2027 dates and format”.
+- **Model gry:** skład rundy elitarnej, baraż, format finałów, kolejne edycje.
+- **Ryzyka:** udział Polski w rundzie elitarnej 2026 niezweryfikowany — w grze może być inny niż w rzeczywistości.
+- **Commit:** commit z kodem punktu w tytule

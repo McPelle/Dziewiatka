@@ -226,6 +226,11 @@ Moduł `reprezentacje.ts`, los `reprFP`. Osoba gra w meczach Polski, gdy spełni
 - Gra: reprezentacja Polski U-19 w futsalu gra eliminacje; powołany junior (próg kadry U-19 — kadry.ts) gra w meczach (historia kadry, raport dnia, gablota).
 - MODEL GRY: kolejne edycje co 2 lata (2029, 2031 …) w tym samym formacie i terminach (UEFA nie podaje stałego cyklu), gospodarz od 2029 — los z czołówki federacji, przydział do rund wg siły (25 od rundy głównej, 12 we wstępnej), półfinały A1–B2 / B1–A2, brak meczu o 3. miejsce (źródło go nie wymienia), siła reprezentacji.
 
+### Mistrzostwa Europy kobiet w futsalu (H20, katalog, w tle)
+- Źródło: uefa.com „UEFA Women's Futsal EURO 2027 dates and format” — 4. edycja: Osijek (Chorwacja), 14–21.03.2027, 8 drużyn, odtąd co 4 lata (edycje 2019, 2022, 2023 — turnieje 4 drużyn, wszystkie wygrała Hiszpania); eliminacje: runda główna (marzec 2026, 12 drużyn — przed startem gry), runda elitarna 7–11.10.2026 — 4 grupy po 4, awans zwycięzców i 2 najlepszych drugich; baraż w listopadzie 2026.
+- Gra: wyniki i tabele w zakładce „Świat” (postacie gry to mężczyźni — bez osób w składach).
+- MODEL GRY: skład rundy elitarnej (16 federacji — wyniki rundy głównej 2026 nieznane), baraż = dwumecz 3. i 4. najlepszej drugiej drużyny, finały: 2 grupy po 4, półfinały i finał; następne edycje co 4 lata (2031 …) w tym formacie, gospodarz — los; siła; udział Polski — niezweryfikowany (w grze wg losu i siły).
+
 ## Luki
 - Regulamin plażowy 2026 nie reguluje łączenia z piłką 11-osobową — przyjęto analogię z uchwałą o łączeniu (model).
 - Regulamin plażowy 2027 nieznany — sezon 2027 jak 2026; terminy zjazdów modelowe.

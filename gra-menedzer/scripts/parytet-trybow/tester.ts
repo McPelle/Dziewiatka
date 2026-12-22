@@ -3555,6 +3555,15 @@ async function sekcja100HalaSesja3() {
       sg19.push(E.etapy.map((x: any) => x.mecze.length).join());
     }
     ok(sg19[0] === sg19[1], "H19: ta sama struktura w obu światach (1:1)");
+    // H20: Mistrzostwa Europy kobiet w futsalu 2027 (katalog, w tle)
+    const sg20: string[] = [];
+    for (const [tryb, sw] of [["menedżer", swiatMenedzera()], ["zawodnik", swiatZawodnika()]] as const) {
+      const s = JSON.parse(JSON.stringify(sw)) as any; delete s.futsalPlaza;
+      const E = FP.edycjaSwiata(s, "euroKFutsal", 2027, "2027-04-30")!; const et = (k: string) => E.etapy.find((x: any) => x.kod === k)!; const fin = et("g").grupy!.flat();
+      ok(E.koniec && et("el").grupy!.length === 4 && et("el").awans.length === 8 && et("po").mecze.length === 2 && fin.length === 8 && fin.includes(16) && E.druzyny[16].kraj === "Chorwacja" && !Object.keys(E.osoby).length, `${tryb}: H20 — EURO kobiet 2027: runda elitarna 4×4 (zwycięzcy + 2 najlepsze drugie), baraż, finał w Chorwacji (8 drużyn), bez osób gry`);
+      sg20.push(E.etapy.map((x: any) => x.mecze.length).join());
+    }
+    ok(sg20[0] === sg20[1], "H20: ta sama struktura w obu światach (1:1)");
     ok(/tag: "zimoweFP"/.test(Tz) && /swiatDnia\(s, osoby\)/.test(Dz) && /<Swiat w=\{w\}/.test(czytaj("src/ui/futsalPlaza/PanelHaliPlazy.tsx")), "H10: osobny los (zimoweFP), jeden silnik dnia, zakładka „Świat” (oba tryby)");
   }
 }

@@ -74,3 +74,28 @@ zarejestruj({
   ]; },
   osoba: polskaKadra("fU19"),
 });
+
+//  • H20 — Mistrzostwa Europy kobiet w futsalu (katalog, w tle; postacie gry to mężczyźni — bez osób): uefa.com „UEFA Women's Futsal EURO
+//    2027 dates and format” — 4. edycja: Osijek (Chorwacja), 14–21.03.2027, 8 drużyn, odtąd co 4 lata (2019, 2022, 2023 — turnieje 4 drużyn,
+//    wszystkie wygrała Hiszpania); eliminacje: runda główna (marzec 2026, 12 drużyn — przed startem gry), runda elitarna 7–11.10.2026 — 4 grupy
+//    po 4, awans zwycięzców i 2 najlepszych drugich drużyn; baraż w listopadzie 2026. MODEL GRY: skład rundy elitarnej (16 federacji wg siły —
+//    wyniki rundy głównej 2026 nieznane w grze), baraż = dwumecz 3. i 4. najlepszej drugiej drużyny (listopad), finały: 2 grupy po 4,
+//    półfinały i finał; następna edycja 2031 w tym samym formacie (gospodarz — los). Udział Polski — niezweryfikowany (w grze: losowo wg siły).
+export const KOBIETY_EURO = { edycja: 2027, gospodarz2027: "Chorwacja", coLat: 4, elitarna: 16 };
+zarejestruj({
+  kod: "euroKFutsal", dysc: "futsal", rodzaj: "reprezentacje", tag: "reprFP", ikona: "♀️", organ: "UEFA",
+  nazwa: (R) => `Mistrzostwa Europy kobiet w futsalu ${R} (od rundy elitarnej)`,
+  edycje: (dzis) => { const y = Number(dzis.slice(0, 4)); const out: { sezon: number; od: string }[] = []; for (let R = KOBIETY_EURO.edycja; R <= y + 1; R += KOBIETY_EURO.coLat) out.push({ sezon: R, od: `${R - 1}-07-20` }); return out.filter((x) => x.sezon >= y - 1); },
+  druzyny: (s, R) => {
+    const r = losFP(s, "reprFP", "euroKFutsal", R, "druzyny"); const gosp = R === KOBIETY_EURO.edycja ? KOBIETY_EURO.gospodarz2027 : r.wybierz(UEFA_FUTSAL.slice(0, 12));
+    const el = r.tasuj(UEFA_FUTSAL.filter((k) => k !== gosp).slice(0, 24)).slice(0, KOBIETY_EURO.elitarna);
+    return [...el, gosp].map((k) => ({ nazwa: `${k} (kobiety)`, kraj: k, sila: silaRepr(UEFA_FUTSAL, k, r.f()), polska: k === "Polska" || undefined }));
+  },
+  etapy: (R) => [
+    { kod: "el", nazwa: "eliminacje — runda elitarna", data: `${R - 1}-10-07`, typ: "grupy", wchodza: Array.from({ length: 16 }, (_, i) => i), grupa: 4, awans: 1, najlepsze: { miejsce: 2, ile: 4 }, neutralny: true, dni: [0, 2, 4] },
+    { kod: "po", nazwa: "baraż", data: `${R - 1}-11-20`, typ: "dwumecz", zEtapu: ["el"], wycinek: { el: [6, 8] }, dni: [0, 4] },
+    { kod: "g", nazwa: "turniej finałowy — faza grupowa", data: `${R}-03-14`, typ: "grupy", zEtapu: ["el", "po"], wycinek: { el: [0, 6], po: [0, 1] }, wchodza: [16], grupa: 4, awans: 2, neutralny: true, dni: [0, 1, 3] },
+    { kod: "pf", nazwa: "półfinał", data: `${R}-03-19`, typ: "ko", neutralny: true },
+    { kod: "f", nazwa: "finał", data: `${R}-03-21`, typ: "ko", neutralny: true },
+  ],
+});
