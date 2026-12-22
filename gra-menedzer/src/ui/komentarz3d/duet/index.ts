@@ -11,3 +11,4 @@ export { wagaMeczu, rankingDuetow } from "./pula";
 export { hitMeczu, czolowka } from "./wazne";
 export type { WagaMeczu } from "./typy";
 export { osobySwiata, zarejestrujOsobySwiata } from "./pula";
+export { faktyMeczu, type FaktMeczu, type KategoriaKontekstu } from "./kontekst";

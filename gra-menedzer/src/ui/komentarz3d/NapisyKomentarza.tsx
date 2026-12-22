@@ -13,7 +13,7 @@ import { glosMeczu } from "./glosKomentatora";
 import { Komentator, type Wypowiedz } from "./komentator";
 import { hasz } from "./bezPowtorzen";
 import { komentarzGlos, komentarzNapisy, subskrybujKomentarz, trybKomentarza } from "./ustawienia";
-import { duetMeczu, duetMeczuSwiata, hitMeczu, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
+import { duetMeczu, duetMeczuSwiata, faktyMeczu, hitMeczu, pamiecDuetu, rodzajZMeczu, zapamietajMecz } from "./duet";
 import { tabelaLigi } from "../../engine/swiat";
 import { wojKlubu } from "../../engine/regiony";
 
@@ -51,7 +51,9 @@ export function NapisyKomentarza({ s, m, o, wlaczony = true }: { s: StanGry; m: 
       meczeGospodarza: pm.meczeGospodarza, typy: pm.typy, bylyKlub: bk === m.dom.klubId ? ("dom" as const) : bk === m.gosc.klubId ? ("gosc" as const) : undefined,
     } : undefined;
     const sezonMeczu = s.sezon;
-    const k = new Komentator({ duet, pamiec,
+    // K7: kontekst z danych gry (tabela, forma, serie, rewanż, nowi, kariera gracza, taktyka) — stan przed meczem
+    const fakty = (() => { try { return faktyMeczu(s, m.dom.klubId, m.gosc.klubId, { puchar: !!m.puchar || !!o.uefa }); } catch { return undefined; } })();
+    const k = new Komentator({ duet, pamiec, fakty,
       naKoniec: (w) => { try { zapamietajMecz(s, duet, { s: sezonMeczu, d: m.dom.klubId, g: m.gosc.klubId, w: `${w.gd}:${w.gg}`, ...(w.typ ? { typ: w.typ, ok: !!w.ok } : {}) }); } catch { /* */ } },
       osoba: (id) => { const z = s.zawodnicy[id], sd = strona(id); return z && sd ? { imie: z.imie, nazwisko: z.nazwisko || z.imie, kraj: z.kraj, strona: sd, bramkarz: z.poz === "BR" } : undefined; },
       bramkarz: (sd) => m[sd].naBoisku.find((id) => s.zawodnicy[id]?.poz === "BR"),

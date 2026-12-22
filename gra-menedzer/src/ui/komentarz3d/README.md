@@ -21,6 +21,7 @@ albo mówimy neutralnie. Liczby tylko z silnika gry albo ze źródła.
 | 1.8 | Kartki dla osób funkcyjnych (ławka, sztab) | IFAB | Przepisy Gry, Przepis 12 (osoby funkcyjne zespołu) | `kartkaSztab` |
 | 1.8 | Czerwona kartka — zawodnik opuszcza boisko | IFAB | Przepisy Gry, Przepis 12 | `czerwona` |
 | 1.8, K6 | Spalony (wznowienie rzutem wolnym); rzut karny z 11 m | IFAB | Przepisy Gry, Przepisy 11 i 14 | `spalony`, `spalonyBezLiniowych`, `golKarny`, `eGolKarny` |
+| K7 | Kontekst z danych gry: miejsce w tabeli, lider, ostatnie miejsce, forma (5 meczów), serie, wynik pierwszego meczu w sezonie, nabytki sezonu, bilans piłkarza gracza, ustawienie i plan gry menedżera | — (dane gry, nie przepis) | silnik: `tabelaLigi`, wyniki ligi przed bieżącą kolejką, rejestr transferów, statystyki zawodnika, taktyka | `duet/kontekst.ts` (`faktyMeczu`), kategorie `k…`; liczby tylko z pól silnika; „strefy spadkowej” nie nazywamy (zależy od regulaminu ligi) |
 
 Lista w kodzie: `zrodla.ts` (ZRODLA_ZDAN). Kontrola: `scripts/komentarz3d/tester-zdania.ts` (zdanie z twierdzeniem o przepisie w kategorii bez źródła = czerwony), `scripts/komentarz3d/tester-pula.ts`
 i sekcja 73 `scripts/parytet-trybow/tester.ts`.

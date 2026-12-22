@@ -16,6 +16,7 @@ import { type KategoriaFrazy } from "./frazy";
 import { MAKS_ZDANIA, ZDANIA, ZDANIA_DUETU } from "./frazyOdmiana";
 import { FRAZY_DUETU, type KategoriaDuetu } from "./frazyDuetu";
 import { duetMeczu, type DuetKomentatorow, type OsobaKomentatora, type RolaKomentatora } from "./duet";
+import type { FaktMeczu } from "./duet/kontekst";
 
 /** Kategoria zdania: zdania sprawozdawcy (frazy.ts), kwestie duetu (frazyDuetu.ts) i własne powiedzonka osoby. */
 export type KategoriaKomentarza = KategoriaFrazy | KategoriaDuetu | "powiedzonko" | "porownanie";
@@ -51,6 +52,8 @@ export interface KontekstKomentarza {
   pamiec?: { poprzedni?: { gd: number; gg: number }; meczeGospodarza?: number; typy?: [number, number]; bylyKlub?: Strona };
   /** K3/K4: po końcowym gwizdku — wynik i typ eksperta z przerwy (zapis w pamięci duetu) */
   naKoniec?: (w: { gd: number; gg: number; typ?: "1" | "X" | "2"; ok?: boolean }) => void;
+  /** K7: fakty z danych gry (duet/kontekst: faktyMeczu) — tabela, forma, serie, rewanż, nowi, kariera gracza, taktyka */
+  fakty?: readonly FaktMeczu[];
   /** stan meczu na starcie widoku (wznowienie) */
   gd?: number; gg?: number; min?: number; polowa?: number;
 }
@@ -93,6 +96,8 @@ export class Komentator {
   private akcje = { dom: 0, gosc: 0 }; private akcjePol = { dom: 0, gosc: 0 };
   /** typ eksperta z przerwy (K3: trafność zależy od wiedzy i dokładności) */
   private typ?: "1" | "X" | "2"; private zakonczony = false; private licznikPowiedziany = false;
+  /** K7: fakty już powiedziane */
+  private faktyUzyte = new Set<number>();
 
   constructor(private k: KontekstKomentarza, private wyjscie: (w: Wypowiedz) => void) {
     this.los = new BezPowtorzen(k.ziarno);
@@ -322,12 +327,27 @@ export class Komentator {
   // ——— K3/K4: pamięć i trafność ———
   /** Po zapowiedzi: ekspert, który grał w jednej z drużyn, albo wspomnienie poprzedniego meczu tych drużyn (wynik z zapisu). */
   private pamiecNaStart(t: number) {
+    if (this.k.fakty?.length) this.pozniej(t, 7200, () => { this.fakt(t + 7200, true); }); // K7: fakt z danych gry po zapowiedzi
     const p = this.k.pamiec; if (!p) return;
     if (p.bylyKlub) { this.ekspert(t, 2600, ["eBylyKlub"], this.druzynaPola(p.bylyKlub), 1, 0.45); return; }
     const pp = p.poprzedni; if (!pp) return;
     const wyg: Strona | undefined = pp.gd > pp.gg ? "dom" : pp.gg > pp.gd ? "gosc" : undefined;
     const wp = wyg ? `${Math.max(pp.gd, pp.gg)}:${Math.min(pp.gd, pp.gg)}` : `${pp.gd}:${pp.gg}`;
     this.ekspert(t, 2600, [wyg ? "ePamiec" : "ePamiecRemis"], { ...this.druzynaPola(wyg), wp }, 1, 0.35);
+  }
+  /** K7: jeden fakt z danych gry (najważniejszy jeszcze niepowiedziany, który da się wypełnić — zawodnik musi być w kadrze meczu). */
+  private fakt(t: number, wymus = false): boolean {
+    const f = this.k.fakty; if (!f?.length) return false;
+    for (let i = 0; i < f.length; i++) {
+      if (this.faktyUzyte.has(i)) continue;
+      const x = f[i];
+      const pola: Pola = { ...this.druzynaPola(x.strona), ...(x.osoba ? this.osobaPola("k", x.osoba) : {}), ...x.pola };
+      if (x.osoba && !pola.k) { this.faktyUzyte.add(i); continue; }
+      const mowca: RolaKomentatora = x.kat === "kTaktyka" || x.kat === "kStyl" || x.kat === "kFormaDobra" || x.kat === "kFormaZla" ? "ekspert" : "sprawozdawca";
+      if (this.powiedz(x.kat, 0.5, 0.25, t, pola, wymus, { mowca })) { this.faktyUzyte.add(i); return true; }
+      if (!wymus) return false;
+    }
+    return false;
   }
   /** Typ eksperta w przerwie: trafność rośnie z wiedzą taktyczną i dokładnością (dobry ekspert częściej trafia). */
   private typujWPrzerwie(t: number) {
@@ -356,6 +376,7 @@ export class Komentator {
         : this.k.widzow > 0 && zap < 0.2 && this.k.pojemnosc > 2000 ? "ciszaPuste"
         : this.k.poziom >= 7 || this.k.widzow < 400 ? "ciszaNiskie" : zap > 0.8 && this.k.widzow > 5000 ? "ciszaPelne" : "ciszaSrednie";
     }
+    if (this.k.fakty?.length && this.los.szansa(0.22) && this.fakt(t)) return; // K7: kontekst z danych gry w ciszy
     // rozmowa w ciszy: pytanie sprawozdawcy i odpowiedź eksperta albo uwaga eksperta (taktyka, humor, derby, powiedzonko)
     const pm = this.k.pamiec;
     if (!this.licznikPowiedziany && pm?.meczeGospodarza && pm.meczeGospodarza >= 3 && this.los.szansa(0.3)) { // K4: pamięć duetu (licznik z zapisu)

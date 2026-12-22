@@ -80,6 +80,22 @@ export const FRAZY_DUETU = {
   eTypOk: ["Mój typ z przerwy się sprawdził.", "Typ z przerwy trafiony, to cieszy."],
   eTypZle: ["Tym razem mój typ się nie sprawdził.", "Pomyliłem się w przerwie, przyznaję."],
   eTypy: ["W tym sezonie trafiłem {t} z {n} typów.", "Moje typy w tym sezonie: {t} trafionych na {n}."],
+  // ——— K7: kontekst z danych gry (duet/kontekst.ts: tabela, forma, serie, rewanż, nowi, kariera gracza, taktyka) — liczby z pól silnika ———
+  kLider: ["Na czele tabeli: {d}.", "Gra lider tabeli — {d}.", "{d} prowadzi w tabeli tej ligi.", "Lider ligi, czyli {d}, na boisku."],
+  kOstatni: ["{d} na ostatnim miejscu w tabeli.", "Ostatnie miejsce w tabeli zajmuje {d}.", "Dla {dD} to trudny czas — ostatnie miejsce w tabeli."],
+  kTabela: ["Miejsce {dD} w tabeli: {m}.", "W tabeli {d} na {m}. miejscu.", "Przed meczem {d} na {m}. pozycji w tabeli."],
+  kFormaDobra: ["Wygrane {dD} w ostatnich pięciu meczach: {n}.", "Forma {dD} robi wrażenie — {n} wygranych w pięciu ostatnich meczach."],
+  kFormaZla: ["Porażki {dD} w ostatnich pięciu meczach: {n}.", "Słaba forma {dD}: {n} przegranych w pięciu ostatnich meczach."],
+  kSeriaW: ["Seria zwycięstw {dD}: {n} z rzędu.", "Wygrane {dD} z rzędu: {n}. Czy seria potrwa?"],
+  kSeriaBez: ["Mecze {dD} bez porażki z rzędu: {n}.", "Seria bez porażki {dD} trwa: {n} meczów."],
+  kSeriaP: ["Porażki {dD} z rzędu: {n}. Trzeba to przełamać.", "Seria porażek {dD}: {n} z rzędu."],
+  kSeriaBezW: ["Mecze {dD} bez zwycięstwa z rzędu: {n}.", "Na wygraną {dD} czeka już od {n} meczów."],
+  kRewanz: ["W pierwszym meczu tego sezonu {wp} dla {dD}.", "Jesienią {wp} dla {dD}. Dziś rewanż."],
+  kRewanzRemis: ["W pierwszym meczu tego sezonu remis {wp}.", "Jesienią remis {wp}. Dziś rewanż."],
+  kNowy: ["{k} w barwach {dD} od tego sezonu.", "W kadrze {dD} nabytek tego sezonu: {k}.", "Nabytek tego sezonu w {dN}: {k}."],
+  kGracz: ["Bilans {kD} w tym sezonie: mecze {n}, gole {t}.", "Patrzymy na {kB}: w tym sezonie mecze {n}, bramki {t}."],
+  kTaktyka: ["{d} w ustawieniu {f}.", "Ustawienie {dD} na dziś: {f}.", "Trener {dD} wybrał ustawienie {f}."],
+  kStyl: ["Plan {dD}: {f}.", "Widać pomysł trenera {dD} — {f}."],
   // ——— K2: profile transmisji (duet/profile.ts): zapowiedź po pierwszym gwizdku i uwagi w ciszy wg rodzaju meczu ———
   zap_lokalna: ["Witamy przy boisku! Gramy: {d} kontra {r}.", "Lokalna transmisja, {d} u siebie. Zapraszamy!", "Witamy wszystkich kibiców {dD}!"],
   cisza_lokalna: [
